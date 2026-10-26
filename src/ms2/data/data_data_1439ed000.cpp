@@ -81,6 +81,8 @@ alignas(16) unsigned char DAT_1439f3830[0x800] = {};
 // 0x1439f4030
 alignas(16) unsigned char DAT_1439f4030[0x800] = {};
 double DAT_1439f4830 = 300.0;                                   // 0x1439f4830
+float DAT_1439f4838 = 0.01f;                                    // 0x1439f4838
+float DAT_1439f483c = 0.01f;                                    // 0x1439f483c
 int DAT_1439f4840 = 949;                                        // 0x1439f4840
 bool g_logLoadingError = true;                                  // 0x1439f4844
 // 0x1439f48d0
