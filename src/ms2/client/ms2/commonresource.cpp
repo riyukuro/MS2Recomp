@@ -319,7 +319,7 @@ bool CommonResource::Load()
 // @0x140cca050
 CString CommonResource::GetPath(int nKind)
 {
-    if (nKind == 2)
+    if (nKind == 2 /*GMS2 1*/)
         return CString(m_strSkillPoint2IconPath);
     return CString(m_strSkillPointIconPath);
 }
@@ -333,6 +333,7 @@ CString CommonResource::GetValue(const CString& strKey)
     return strValue;
 }
 
+#ifndef MS2_GMS2
 // @0x140cca5d0
 void CommonResource::CheckInit()
 {
@@ -343,3 +344,4 @@ void CommonResource::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2

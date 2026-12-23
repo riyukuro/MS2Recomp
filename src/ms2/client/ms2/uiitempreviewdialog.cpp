@@ -229,7 +229,7 @@ void UIItemPreviewDialog::FUN_1412d6330(MS2Ptr<CItem> spItem)
         void* pPlayer = WorldService::GetInstance()->GetLocalPlayer();
         spSlot->FUN_1409c3860(spItem.get(), pPlayer, 0xd01);
     }
-    MS2Ptr<ASEquipIcon> spIcon = m_equip->EquipItem(0x81, spItem, MS2Ptr<AScript>(spSlot.operator ASSlot*()), MS2Ptr<Customize>(0));
+    MS2Ptr<ASEquipIcon> spIcon = m_equip->EquipItem(0x81 /*GMS2 "previewItem"*/, spItem, MS2Ptr<AScript>(spSlot.operator ASSlot*()), MS2Ptr<Customize>(0));
     if (spIcon.get() != 0) {
         spIcon->FUN_1409b9240(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIItemPreviewDialog::GetItemTooltip), 0);
     }

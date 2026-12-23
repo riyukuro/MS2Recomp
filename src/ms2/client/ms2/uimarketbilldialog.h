@@ -37,13 +37,19 @@ public:
 
     void SetParam(MS2Ptr<TMarketBillDataParam> spParam);       // 0x140ea7770 take a new parameter and its fixed sums (the callee releases spParam)
     void FUN_140ea7900();                                           // 0x140ea7900 write the fee / payback texts and grow the movie
+#ifndef MS2_GMS2
     float FillFeeTexts(MS2Ptr<ASTextField> spFee, MS2Ptr<ASTextField> spFeeText, const PaymentMap& mapPay);   // 0x140ea7e70 fill the fee texts; the height they gained
     float FillPaybackTexts(MS2Ptr<ASTextField> spPayback, MS2Ptr<ASTextField> spPaybackText, const PaymentMap& mapPay);   // 0x140ea8ab0 the same for the random payback
+#else   // MS2_GMS2
+    inline int FillFeeTexts(ASTextField* spFee, ASTextField* spFeeText, const PaymentMap& mapPay);   // the lines the fee texts gained as a height; there is no random payback
+#endif  // !MS2_GMS2
     MS2Ptr<TMarketBillDataParam> GetParam();                   // 0x140ea8da0 a copy of the parameter
     void InitData();                                           // 0x140ea8df0 "initData": hand the bill rows and the texts to the movie
     CStringW FUN_140ea9710(int nPayType, __int64 nAmount);          // 0x140ea9710 the amount as text
     void AddPrice(int nPayType, __int64 nAmount);              // 0x140ea9770 add to the price of a pay type (and the total)
+#ifndef MS2_GMS2
     void AddRandomPayback(int nPayType, __int64 nAmount);              // 0x140ea9880 add to the random payback of a pay type
+#endif  // !MS2_GMS2
     void AddPayback(int nPayType, __int64 nAmount);              // 0x140ea9970 add to the payback of a pay type
     bool HasUgcMapPackage();                                           // 0x140ea9a70 a row is a UGC map package
     bool HasItemType(const int& nItemType);                       // 0x140ea9c30 a row is an item of the type
@@ -67,7 +73,9 @@ private:
     int m_nMode;                        // +0x180 1 buy as a gift, 3 buy, 4 basket
     PaymentMap m_mapPrice;              // +0x188 the price per pay type
     PaymentMap m_mapPayback;            // +0x1d0 the payback per pay type
+#ifndef MS2_GMS2
     PaymentMap m_mapRandomPayback;      // +0x218 the random payback per pay type
+#endif  // !MS2_GMS2
     __int64 m_nTotal;                   // +0x260 the sum of the prices
     MS2Ptr<TMarketBillDataParam> m_spParam;   // +0x268 what the dialog was opened with
     bool m_bDirty;                      // +0x278 the fee texts need a refresh

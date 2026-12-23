@@ -63,7 +63,11 @@ extern NiFixedString DAT_143ae51d8;                                         // t
 class Unk_TexAnimSvc { public: };
 class NiActorManager;
 namespace egf { class EntityID; }
+#ifndef MS2_GMS2
 namespace egmAnimation { class AnimationService { public: NiActorManager* GetActorManager(const egf::EntityID& kId); }; }   // C3: view of the real class (AnimationService.h clashes with this unit's Ni stand-ins)
+#else   // MS2_GMS2
+#include <egmAnimation/AnimationService.h>
+#endif  // !MS2_GMS2
 egmAnimation::AnimationService* FUN_141b6f910();
 NiObject* FindNodeByName(NiObject* pRoot, const CString* pName);             // child node by name
 class MyPC;

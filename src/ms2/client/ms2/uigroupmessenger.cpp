@@ -171,6 +171,7 @@ class UIUGCEventDispatcher;
 CMyCharacter* GetMyCharacter();
 
 // The member popup menu (ui id 0x4e39).
+#ifndef MS2_GMS2
 class Unk_PopupMenuInfo
 {
 public:
@@ -194,6 +195,9 @@ private:
     Unk_PmA m_infoA;
     Unk_PmB m_infoB;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/popupmenuinfo_gms2.h"
+#endif  // !MS2_GMS2
 class UIPopUpMenu
 {
 public:
@@ -213,6 +217,11 @@ public:
     void FUN_14199fe30(int nGroupId, const CStringW& strName);
 };
 UIInviteGroupDialog* FindInviteGroupDialog(int nUiId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
+#endif  // MS2_GMS2
 
 // One member row of the member list (messengerdata.cpp's entry, built from a group chat member).
 struct Unk_MdEntry
@@ -751,7 +760,7 @@ int UIGroupMessenger::vfunc_28(const char* szMethod, const Scaleform::GFx::Value
 }
 
 // @0x14194a320
-void UIGroupMessenger::FUN_14194a320(int nKind, const CStringW& strName, const CStringW& strText)
+void /*GMS2 __declspec(noinline) void*/ UIGroupMessenger::FUN_14194a320(int nKind, const CStringW& strName, const CStringW& strText)
 {
 }
 MS2_REPLACE_METHOD(0x14194A320, UIGroupMessenger, FUN_14194a320, 20, 0x19CBB9B4);
@@ -918,7 +927,7 @@ int UIGroupMessenger::SendMessengerMode4(int nEmoticonId)
     COutPacket packet(static_cast<int>(SendOp::ChatSticker), 0);
     packet.WriteUInt8(4);
     packet.WriteInt32(nEmoticonId);
-    packet.WriteUnicodeString(GetName());
+    packet.WriteUnicodeString(GetName /*GMS2 GetNameInline*/());
     FUN_140710590(packet);
     return 1;
 }
@@ -1042,6 +1051,13 @@ CString UIGroupMessenger::GetXmlFileName()
     return strFile;
 }
 MS2_REPLACE_METHOD(0x14194B8A0, UIGroupMessenger, GetXmlFileName, 183, 0xCC64DC7C);
+
+#ifdef MS2_GMS2
+__forceinline CStringW UIGroupMessenger::GetNameInline()
+{
+    return m_strName;
+}
+#endif  // MS2_GMS2
 
 // @0x14194b960
 CStringW UIGroupMessenger::GetName()
@@ -1993,7 +2009,7 @@ int UIGroupMessengerBrowser::OpenChatWindow(unsigned nGroupId, int bDeleteSave, 
 }
 
 // @0x141952f20
-UIGroupMessenger* UIGroupMessengerBrowser::FindWindowByGroupId(int nGroupId)
+UIGroupMessenger /*GMS2 __declspec(noinline) UIGroupMessenger*/* UIGroupMessengerBrowser::FindWindowByGroupId(int nGroupId)
 {
     for (POSITION pos = m_windows.GetStartPosition(); pos != 0; m_windows.GetNext(pos))
     {

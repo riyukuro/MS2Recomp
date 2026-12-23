@@ -807,6 +807,7 @@ CSpawnNpcGuaranteeInfo::CSpawnNpcGuaranteeInfo() : m_nFieldId(0), m_nNpcId(0)
 {
 }
 
+#ifndef MS2_GMS2
 // @0x1406ffb80
 void CFieldFeatureChecker::CheckInit()
 {
@@ -817,7 +818,9 @@ void CFieldFeatureChecker::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1406ffc30
 void CFieldMetaTable::CheckInit()
 {
@@ -828,6 +831,7 @@ void CFieldMetaTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140703180
 void CFieldFeatureChecker::SetInit(bool b)

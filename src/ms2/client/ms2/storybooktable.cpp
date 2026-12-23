@@ -164,6 +164,7 @@ int CStoryBookTable::GetMaxPage(int nId)
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x14180cea0
 void CStoryBookTable::CheckInit()
 {
@@ -174,6 +175,7 @@ void CStoryBookTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14180eb20
 void CStoryBookTable::SetInit(bool b)

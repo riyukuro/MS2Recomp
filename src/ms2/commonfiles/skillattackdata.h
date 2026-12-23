@@ -26,6 +26,7 @@ enum SkillPushEaseType { };
 enum SkillPushApplyField { };
 enum SkillStateHit { };
 
+#ifndef MS2_GMS2
 struct SkillArrow
 {
     SkillArrow();                                           // 0x1407dee30
@@ -165,3 +166,6 @@ public:
     SkillAttackMethodType m_eAttackMethodType;              // +0x278
 };
 MS2_CHECK_SIZE(SkillAttackData, 0x280);
+#else   // MS2_GMS2
+#include "ms2/commonfiles/skillattackdata_gms2.h"
+#endif  // !MS2_GMS2

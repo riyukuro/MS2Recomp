@@ -60,3 +60,21 @@ inline CPtred* Unk_SocketRef<CInPacket>::Base(CInPacket* p) { CPtred* result; if
 inline TPtredDummy<CInPacket>* Unk_SocketRef<CInPacket>::New(void*) { return new TPtredDummy<CInPacket>(); }
 inline CInPacket* Unk_SocketRef<CInPacket>::Value(TPtredDummy<CInPacket>* p) { CInPacket* result; if(p==NULL) result=NULL; else result=&p->value; return result; }
 inline CInPacket* Unk_SocketRef<CInPacket>::Create(void*) { return Value(static_cast<TPtredDummy<CInPacket>*>(InitRefCount(New(NULL)))); }
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_CInPacket__SetOffset
+#include "ms2/placeholder/exception.h"
+// The global client has no copy of this one: every caller holds the range check and the throw.
+inline void CInPacket::SetOffset(unsigned offset)
+{
+    if (offset <= (unsigned)m_length)
+    {
+        m_offset = offset;
+        return;
+    }
+    CString text;
+    FormatDecodeError(text, CString("SetOffset"));
+    throw Exception(text, 0x26);
+}
+#endif
+#endif  // MS2_GMS2

@@ -121,10 +121,12 @@ static Unk_1402a9d70 s_unk1402a9d70b(17, 0.75f, 0.25f, 2.25f, 10);
 
 // ---- out-of-unit callees (names describe uses) ----
 using ATL::CAtlArray;
+#ifndef MS2_GMS2
 template<> MS2Ptr<CQuest>::~MS2Ptr();
 template<> CQuest* MS2Ptr<CQuest>::get() const;
 template<> CQuest* MS2Ptr<CQuest>::operator->() const;
 template<> MS2Ptr<CQuest>::MS2Ptr(const MS2Ptr&);
+#endif  // !MS2_GMS2
 
 // The local player: only the level getter (slot 78) is used.
 class Unk_QdActor
@@ -228,7 +230,7 @@ int FUN_14074b050(CQuestData* pData);                           // the quest typ
 int HasProperty(CQuestData* pData, int nKind);
 template <class T> int Unk_ArrayFind(const ATL::CAtlArray<T>& rArray, const T& rValue);   // index of the value, -1 if absent
 __int64 FUN_141aa4980(CQuest* pQuest);                          // when the quest was completed
-bool FUN_14074b090(CQuestData* pData);
+bool FUN_14074b090(CQuestData /*GMS2 CQuestData::Basic*/* pData);
 int FUN_14074b790(int nQuestId);
 CString SelectStringByQuestId(int nQuestId, const CString& strEpic, const CString& strSatisfied, const CString& strRepeat, const CString& strEvent);
 typedef Delegate<bool(int, const CMsgBoxData&)> Unk_MsgBoxCallback;
@@ -283,6 +285,10 @@ class Unk_QdGuide : public UIWorldMapDialog { public: int IsFloating(); };
 class Unk_QdMap : public UIMinimapDialog { public: int IsFloating(); };
 template <class T> T* Unk_GetUI(int nUiId);   // C3: was FUN_140961730 (<UIWorldMapDialog>, actionkeyobject.cpp)
 class UIMinimapDialog* FindMinimapDialog(int);   // C3: was FindMinimapDialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog, UIMinimapDialog, int)
+#endif  // MS2_GMS2
 class UIQuestGuideDialog;
 template <class T> T* Unk_SptGetUI(int nId);   // C3: was FUN_140e888d0
 Scaleform::GFx::Movie* GetMovie(int nMovieId);                                // the movie of a UI layer
@@ -1029,7 +1035,11 @@ CStringW UIQuestDialog::QuestProgressStory(CQuest* pQuest)
             strResult += FUN_14028dfa0(CStringW(L"s_quest_field_quest_link"), nField);
         }
     }
+#ifndef MS2_GMS2
     if (FUN_14074b090(pQuest->GetData().operator->()))
+#else   // MS2_GMS2
+    if (FUN_14074b090(pQuest->GetData()->GetBasic()))
+#endif  // !MS2_GMS2
     {
         CStringW strEnd;
         __int64 nEndTime = pQuest->GetEndTime();
@@ -1365,6 +1375,7 @@ void UIQuestDialog::AddRewardInfo(int nQuestId, ASObj& rOut)
     }
     ASArray items(2);
     unsigned nIndex = 0;
+#ifndef MS2_GMS2
     for (size_t i = 0; i < spData->m_complete.m_choiceRewards.GetCount(); i++)
     {
         CQuestData::QuestRewardItem& rItem = spData->m_complete.m_choiceRewards[i];
@@ -1380,16 +1391,42 @@ void UIQuestDialog::AddRewardInfo(int nQuestId, ASObj& rOut)
             }
         }
     }
+#else   // MS2_GMS2
+    for (size_t i = 0; i < spData->m_complete.m_choiceRewards.GetCount(); i++)
+    {
+        CQuestData::QuestRewardItem& rItem = spData->m_complete.m_choiceRewards[i];
+        CString strBind;
+        strBind.Format("reward%d", nIndex++);
+        CString strIcon = RewardIconName(rItem.m_itemId, rItem.m_count, rItem.m_job, strBind);
+        items.PushString((const char*)strIcon);
+        ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)&(m_opened))->Add(strIcon);
+    }
+    for (size_t i = 0; i < spData->m_complete.m_jobRewards.GetCount(); i++)
+    {
+        CQuestData::QuestRewardItem& rItem = spData->m_complete.m_jobRewards[i];
+        if (rItem.m_itemId != 0)
+        {
+            if (FUN_140748050(&rItem, reinterpret_cast<PC*>(pPlayer)->GetJobGroupId()) != 0)
+            {
+                CString strBind;
+                strBind.Format("reward%d", nIndex++);
+                CString strIcon = RewardIconName(rItem.m_itemId, rItem.m_count, rItem.m_job, strBind);
+                items.PushString((const char*)strIcon);
+                ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)&(m_opened))->Add(strIcon);
+            }
+        }
+    }
+#endif  // !MS2_GMS2
     int nCoin = FUN_140761c60(nQuestId, 1);
     if (nCoin != 0)
     {
         CString strBind;
         strBind.Format("reward%d", nIndex++);
-        CString strIcon = RewardIconName(0x1c9c6dd, GetItemRank(0x1c9c6dd), nCoin, strBind);
+        CString strIcon = RewardIconName(0x1c9c6dd, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(0x1c9c6dd), nCoin, strBind);
         items.PushString((const char*)strIcon);
         ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)&(m_opened))->Add(strIcon);
     }
-    reward.FUN_1409adbe0("items", items.GetValue());
+    reward.FUN_1409adbe0 /*GMS2 reward.PutValue*/("items", items.GetValue());
     rOut.FUN_1409adbe0("reward", reward.GetValue());
 }
 
@@ -1410,7 +1447,7 @@ void UIQuestDialog::AddConditions(int nQuestId, ASObj& rOut)
             int nItemId = (int)spCond->m_code.GetFirstValue();
             CString strTag;
             strTag.Format("summary%d", i);
-            strBind = RewardIconName(nItemId, GetItemRank(nItemId), 1, strTag);
+            strBind = RewardIconName(nItemId, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nItemId), 1, strTag);
             ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)&(m_opened))->Add(strBind);
         }
         cond.SetWStringMember("condition", ConditionText(nQuestId, (int)i));
@@ -1798,7 +1835,11 @@ void UIQuestDialog::GiveUpQuest(int nQuestId)
         return;
     if (spQuest->GetState() != 1)
         return;
+#ifndef MS2_GMS2
     bool bConfirm = FUN_14074b090(spQuest->GetData().operator->()) && spQuest->IsExpired() == 0;
+#else   // MS2_GMS2
+    bool bConfirm = FUN_14074b090(spQuest->GetData()->GetBasic()) && spQuest->IsExpired() == 0;
+#endif  // !MS2_GMS2
     if (bConfirm)
     {
         if (MS2Ptr<CMsgBoxData> box = CreateMessageBox(1, GetStringCommonByKey(L"s_quest_giveup_warning"), 0, L""))

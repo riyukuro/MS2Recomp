@@ -179,7 +179,11 @@ int CItemEnchantLimitTable::Load()
 
 // The item may start an enchant: the item level inside the band of its slot and the grade below the limit.
 #define ITEM_DATA(p) reinterpret_cast<CItemData*>((p)->GetData())
+#ifndef MS2_GMS2
 #define ITEM_DATA_BYTE(p, off) (*(reinterpret_cast<const unsigned char*>((p)->GetData()) + (off)))
+#else   // MS2_GMS2
+#define ITEM_DATA_BYTE(p, off) (reinterpret_cast<const CItemData*>((p)->GetData())->limit.exceptEnchant)
+#endif  // !MS2_GMS2
 
 // @0x14058df90
 int CItemEnchantLimitTable::CanEnchant(CItem* pItem)
@@ -283,6 +287,7 @@ CItemEnchantLimitTable::EnchantLimit::EnchantLimit()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x14058f330
 void CItemEnchantLimitTable::CheckInit()
 {
@@ -293,6 +298,7 @@ void CItemEnchantLimitTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1405902a0
 void CItemEnchantLimitTable::SetInit(bool b)

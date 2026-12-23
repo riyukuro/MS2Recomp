@@ -3,6 +3,10 @@
 // MS2-UNIT: ?\buddy.cpp
 // MS2-RANGE: 0x1401cbd50-0x1401cd310 .text$mn
 // MS2-RANGE: 0x1400b4640-0x1400b4657 .text$di
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_SKIP_ScriptContext_CubeMapInformationService
+#endif  // MS2_GMS2
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\buddy.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include <efd/Point3.h>
@@ -68,8 +72,12 @@ CBuddy::~CBuddy() {}
 CString CBuddy::FUN_1401cc0d0() {
     if (f0 != 0) return CString("offline");
     if (f6 != 0) return CString("away");
+#ifndef MS2_GMS2
     const char* text;
     if (f5 != 0) text = "online"; else text = "offline";
+#else   // MS2_GMS2
+    const char* text = f5 != 0 ? "online" : "offline";
+#endif  // !MS2_GMS2
     return CString(text);
 }
 MS2_REPLACE_METHOD(0x1401CC0D0, CBuddy, FUN_1401cc0d0, 220, 0xE20574BB);

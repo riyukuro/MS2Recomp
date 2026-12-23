@@ -16,7 +16,11 @@ MS2_CHECK_SIZE(UITimerBase,0x188);
 MS2_CHECK_OFFSET(UITimerBase,m_start,0x178);
 class ASGaugeControl;class ASMovieClip;
 class UITimerGaugeDialog : public UITimerBase {
+#ifndef MS2_GMS2
 public:UITimerGaugeDialog();virtual ~UITimerGaugeDialog();virtual CString GetTypeName();virtual void vfunc_72();virtual void OnLoadComplete();virtual void vfunc_26();virtual void vfunc_87(unsigned long,unsigned int);
+#else   // MS2_GMS2
+public:UITimerGaugeDialog();virtual ~UITimerGaugeDialog() = default;virtual CString GetTypeName();virtual void vfunc_72();virtual void OnLoadComplete();virtual void vfunc_26();virtual void vfunc_87(unsigned long,unsigned int);
+#endif  // !MS2_GMS2
  virtual int vfunc_48();
  void FUN_140edf1f0();void UpdateGauge();void UpdateLapEffects();void SetLapIconPosition(MS2Ptr<ASMovieClip>,unsigned int);void CreateLapIcons();
 private:MS2_LAYOUT_FRIEND;

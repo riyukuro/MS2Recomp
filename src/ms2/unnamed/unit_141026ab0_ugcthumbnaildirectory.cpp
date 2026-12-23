@@ -11,7 +11,11 @@ CStringW FUN_14016a730(const char* psz, int n);
 CStringW GetThumbnailDirectory()
 {
     CStringW strPath = FUN_14016a730(".\\Custom\\Thumbnail", 0);
+#ifndef MS2_GMS2
     return CStringW(strPath);
+#else   // MS2_GMS2
+    return strPath;
+#endif  // !MS2_GMS2
 }
 
 // @0x141026b20
@@ -19,5 +23,9 @@ CStringW FUN_141026b20(const CStringW& strTitle)
 {
     CStringW strPath;
     strPath.Format(L"%s/%s.png", (LPCWSTR)GetThumbnailDirectory(), (LPCWSTR)strTitle);
+#ifndef MS2_GMS2
     return CStringW(strPath);
+#else   // MS2_GMS2
+    return strPath;
+#endif  // !MS2_GMS2
 }

@@ -69,11 +69,27 @@ public:
     void SetMainTab(int nMainTab, int);  // 0x140eafdb0
     void UpdateSubTabs();  // 0x140eafde0
     void FUN_140eb0540();  // 0x140eb0540
+#ifndef MS2_GMS2
     void FUN_140eb05b0(int nType, bool bKeep);  // 0x140eb05b0
+#else   // MS2_GMS2
+    void FUN_140eb05b0(int nType);  // 0x140eb05b0
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void FUN_140eb0610(int nType, bool bKeep);  // 0x140eb0610
+#else   // MS2_GMS2
+    void FUN_140eb0610(int nType);  // 0x140eb0610
+#endif  // !MS2_GMS2
     void AddLevelGuide(int nType, int nIndex);  // 0x140eb0bf0
+#ifndef MS2_GMS2
     void FUN_140eb0da0(int nType, bool bKeep);  // 0x140eb0da0
+#else   // MS2_GMS2
+    void FUN_140eb0da0(int nType);  // 0x140eb0da0
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void UpdateRecipePage(int nId, bool bKeep);  // 0x140eb1770
+#else   // MS2_GMS2
+    void UpdateRecipePage(int nId);  // 0x140eb1770
+#endif  // !MS2_GMS2
     void FUN_140eb2460();  // 0x140eb2460
     void FUN_140eb24a0();  // 0x140eb24a0
     void UpdateHousingList();  // 0x140eb2d10
@@ -89,7 +105,9 @@ public:
     int GetMainTabIndex();  // 0x140eb5040
     int GetSubTabIndex();  // 0x140eb5150
     void SetPendingSub(int nType);  // 0x140eb5260
+#ifndef MS2_GMS2
     void SetPendingList(int nType);  // 0x140eb52c0
+#endif  // !MS2_GMS2
     void OnDamagedMyPC(NotifyObject* pNotify);  // 0x140eb5320
     void OnSelectMastery();  // 0x140eb53a0
     void OnSelectList(int nIndex);  // 0x140eb5450
@@ -113,8 +131,10 @@ public:
     int GetSelectedMagicScrollSlot();  // 0x140eb82e0
     int GetSelectedMagicScrollGrade();  // 0x140eb8410
     int HasRequiredLevel(MS2Ptr<CMasteryReceipe> spRec);  // 0x140eb8550
+#ifndef MS2_GMS2
     int GetCachedTypeValue(int nType);  // 0x140eb8630
     void SetTypeValue(int nType, int nValue);  // 0x140eb8670
+#endif  // !MS2_GMS2
     int FUN_140eb86b0();  // 0x140eb86b0
     int GetTypeForSlot(int nSlot);  // 0x140eb89e0
     int FUN_140eb8a90();  // 0x140eb8a90
@@ -141,11 +161,15 @@ private:
     Unk_MasteryCraft m_craft;           // +0x2e4
     int m_2f8;                          // +0x2f8 6, or 10 with feature 0xd1
     int m_nPendingSub;                  // +0x2fc
+#ifndef MS2_GMS2
     int m_nPendingList;                 // +0x300
+#endif  // !MS2_GMS2
     int m_304;                          // +0x304
     int m_308;                          // +0x308
     int m_30c;                          // +0x30c
+#ifndef MS2_GMS2
     int m_310[12];                      // +0x310 per-slot values
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIMasteryDialog, 0x340);
 MS2_CHECK_OFFSET(UIMasteryDialog, m_mastery, 0x188);

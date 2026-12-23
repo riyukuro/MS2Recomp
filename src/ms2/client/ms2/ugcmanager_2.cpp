@@ -209,9 +209,22 @@ class UIMeratMarketDialog
 public:
     void OnBannerImageLoaded(CString strKey, CString strPath, bool bOk);
 };
+#ifndef MS2_GMS2
 template <class T> T* MyPCDialog(int nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, MyPCDialog, T, int)
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> T* Unk_GuildFindDialog(int nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GuildFindDialog, T, int)
+#endif  // !MS2_GMS2
 class UIMeratMarketDialog* FindMeratMarketDialog(int);   // C3: was FindMeratMarketDialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(void*, FindGuildDialog, UIGuildDialog, int)
+MS2_GMS2_FIND_UI(UIMeratMarketDialog*, FindMeratMarketDialog, UIMeratMarketDialog, int)
+#endif  // MS2_GMS2
 // The client platform (the scene-state game service); slot 47 shows a downloaded shop banner.
 class Unk_UgcPlatform
 {

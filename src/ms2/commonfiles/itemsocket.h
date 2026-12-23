@@ -77,11 +77,41 @@ MS2_CHECK_SIZE(TSocketGemStoneInfo, 0x48);
 
 typedef ATL::CAtlArray<MS2Ptr<TSocketGemStoneInfo> > Unk_SocketGemArray;
 
+
+#ifdef MS2_GMS2
+class CItemSocket;
+// IItemTransfer of GMS2 with the names of CItemSocket (see Unk_IItemTransfer in placeholder/citem.h)
+class Unk_ISocketTransfer
+{
+public:
+    virtual int CheckGemsShopSellable() = 0;
+    virtual int FUN_140622750() = 0;
+    virtual int FUN_140622780() = 0;
+    virtual int FUN_140622790() = 0;
+    virtual int CheckNoBoundGem() = 0;
+    virtual int FUN_1406227f0() = 0;
+    virtual int CheckGemsBreakable() = 0;
+    virtual int CheckNoLockedGem() = 0;
+    virtual int CheckGemsMeratMarketRegistrable() = 0;
+    virtual int FUN_1406228b0() = 0;
+    virtual bool HasBoundGem() = 0;
+    virtual bool AllGemsUsableByCharacter(const __int64* pCharacterId) = 0;
+    virtual void GetGemBindOwner(__int64* pCharacterId, CStringW* pName) = 0;
+};
+#endif  // MS2_GMS2
 class CItemSocket : public CPtred
+
+#ifdef MS2_GMS2
+    , public Unk_ISocketTransfer
+#endif  // MS2_GMS2
 {
 public:
     // A per-gemstone test of AllGemsPass (the socket, the gemstone item data, the socket record).
+#ifndef MS2_GMS2
     typedef int (*Unk_GemFilter)(CItemSocket* pSocket, CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+#else   // MS2_GMS2
+    typedef int (CItemSocket::*Unk_GemFilter)(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+#endif  // !MS2_GMS2
 
     CItemSocket();                                  // 0x140620320
     virtual ~CItemSocket();                         // 0x140620400
@@ -139,6 +169,7 @@ public:
     void AccumulateStatOptions(MS2Ptr<CItemOption> spOption);   // 0x140622f10 add the stat options
     void AccumulateSpecialOptions(MS2Ptr<CItemOption> spOption);   // 0x1406230e0 add the special-stat options
 private:
+#ifndef MS2_GMS2
     static int FUN_140622020(CItemSocket*, CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
     static int FUN_1406220f0(CItemSocket*, CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
     static int IsGemTradeable(CItemSocket*, CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
@@ -148,6 +179,17 @@ private:
     static int IsGemShopSellable(CItemSocket*, CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
     static int FUN_1406224d0(CItemSocket*, CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
     static int IsGemBreakable(CItemSocket*, CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+#else   // MS2_GMS2
+    int FUN_140622020(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+    int FUN_1406220f0(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+    int IsGemTradeable(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+    int FUN_1406222c0(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+    int FUN_140622330(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+    int IsGemMeratMarketRegistrable(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+    int IsGemShopSellable(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+    int FUN_1406224d0(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+    int IsGemBreakable(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo);
+#endif  // !MS2_GMS2
 
     unsigned m_nMaxSlot;                            // +0x18
     Unk_SocketGemArray m_aGems;                     // +0x20
@@ -156,4 +198,4 @@ private:
     Unk_SocketGemArray m_aD0;                       // +0xd0
     friend class ASTooltip;                         // astooltip.cpp 0x1409cc800 calls the gem filters IsGemTradeable/IsGemShopSellable
 };
-MS2_CHECK_SIZE(CItemSocket, 0xf0);
+MS2_CHECK_SIZE(CItemSocket, 0xf0 /*GMS2 0xf8*/);

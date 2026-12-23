@@ -75,7 +75,11 @@ public:
     void GetRecords(int nId, std::vector<Unk_ArcadeRecord>& out) const; // 0x1401a3ae0
     RewardPtr GetReward(int nId, int nRound) const;                 // 0x1401a3b40
 
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x1401a9600
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);        // 0x1401abe90
     static bool s_bInit;                // 0x143aac2a0
 

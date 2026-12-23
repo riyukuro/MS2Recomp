@@ -68,6 +68,16 @@ extern int DAT_143ae0fb4;
 extern int DAT_1439f4a7c;
 extern __int64 DAT_143ab2820;
 
+
+#ifdef MS2_GMS2
+template<> __forceinline MS2Ptr<CItemData>& MS2Ptr<CItemData>::operator=(const MS2Ptr& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+#endif  // MS2_GMS2
 // item / cube helpers
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 unsigned FUN_1408a0190(int);
@@ -172,6 +182,46 @@ CUGCBuildValidator::~CUGCBuildValidator()
 {
 }
 
+
+#ifdef MS2_GMS2
+// LoadItemData, expanded in vfunc_1.
+static __forceinline int UBV_LoadItemData(CUGCBuildValidator* p)
+{
+    if (p->m_nMode == 4 || p->m_nMode == 5)
+        return 1;
+    if (p->m_pItem == 0)
+        return 0;
+    p->m_itemData = FUN_14053f870(p->m_pItem->itemId);
+    if (!p->m_itemData)
+        return 0;
+    return 1;
+}
+
+// The body of the base class' start check, expanded in the client's one.
+static __forceinline int UBV_Start(CUGCBuildValidator* p, int nMode, unsigned* pErr)
+{
+    p->m_nMode = nMode;
+    if (p->HasItem() == 0)
+    {
+        *pErr = 0x2a;
+        return 0;
+    }
+    if (UBV_LoadItemData(p) == 0)
+    {
+        *pErr = 3;
+        return 0;
+    }
+    return 1;
+}
+
+// The item may stand on the cube.
+static __forceinline int UBV_CanStack(const Cube* pCube, CItemData* pItem, int nIndoorMask)
+{
+    unsigned nStack = pCube->FUN_1408b4e90(nIndoorMask);
+    unsigned nMask = FUN_1408a0190(pItem->GetSubtype());
+    return (nMask & nStack) != 0;
+}
+#endif  // MS2_GMS2
 // @0x140880790
 int CUGCBuildValidator::vfunc_1(int nMode, unsigned* pErr)
 {
@@ -181,7 +231,11 @@ int CUGCBuildValidator::vfunc_1(int nMode, unsigned* pErr)
         *pErr = 0x2a;
         return 0;
     }
+#ifndef MS2_GMS2
     if (LoadItemData() == 0)
+#else   // MS2_GMS2
+    if (UBV_LoadItemData(this) == 0)
+#endif  // !MS2_GMS2
     {
         *pErr = 3;
         return 0;
@@ -456,7 +510,11 @@ CUGCBuildValidatorCli::~CUGCBuildValidatorCli()
 // @0x1408816d0
 int CUGCBuildValidatorCli::vfunc_1(int nMode, unsigned* pErr)
 {
+#ifndef MS2_GMS2
     if (CUGCBuildValidator::vfunc_1(nMode, pErr) == 0)
+#else   // MS2_GMS2
+    if (UBV_Start(this, nMode, pErr) == 0)
+#endif  // !MS2_GMS2
         return 0;
     PCBase* pPC = ((PCBase*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC == 0)
@@ -502,10 +560,12 @@ int CUGCBuildValidatorCli::vfunc_3(unsigned* pErr)
         MS2Ptr<CItemData> spData = FUN_14053f870(m_pItem->itemId);
         if (spData == 0)
             return 0;
+#ifndef MS2_GMS2
         MS2Ptr<ItemHousing> spIng = TSingleton<CItemDataTable>::GetInstance()->GetHousing(m_pItem->itemId);
         if (spIng == 0)
             return 0;
-        if (spIng->hasPrice != 0)
+#endif  // !MS2_GMS2
+        if (spIng /*GMS2 spData*/->hasPrice /*GMS2 housing.hasPrice*/ != 0)
             return 1;
         int nTotal = DAT_143ab2e20.FUN_1408fc1b0(m_pItem->itemId);
         nTotal += DAT_143ab2e50.FUN_140dfcb00(m_pItem->itemId);
@@ -549,9 +609,16 @@ int CUGCBuildValidatorCli::vfunc_5(unsigned* pErr)
         return 0;
     if (((class MyPC*)(class PCBase*)(pPC))->GetActiveCubeCraft()->GetMode() == 2)
     {
+#ifndef MS2_GMS2
         if ((m_itemData->install.placeable & m_pCube->field44) == 0)
             return 0;
         if ((((class Cube*)(class Cube*)(m_pCube))->FUN_1408b4e90() & FUN_1408a0190(((class CItemData*)(class CItemData*)(m_itemData.operator->()))->GetSubtype())) == 0)
+#else   // MS2_GMS2
+        if ((m_itemData->install.placeable & m_pCube->field44) == 0)
+            return 0;
+        MS2Ptr<CFieldDataCli> spField = ((class Unk_1403ed2d0*)WorldService::GetInstance())->GetFieldData();
+        if (UBV_CanStack(m_pCube, m_itemData.operator->(), spField->m_nIndoorMask) == 0)
+#endif  // !MS2_GMS2
             return 0;
     }
     return 1;
@@ -619,8 +686,10 @@ int CUGCBuildValidatorCli::vfunc_9(unsigned* pErr)
     PCBase* pPC = ((PCBase*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC == 0)
         return 0;
+#ifndef MS2_GMS2
     if (DAT_143ae0fb4 != 0)
         return 1;
+#endif  // !MS2_GMS2
     if (FUN_14053f9c0(m_pItem->itemId) != 0)
     {
         int nA, nB;
@@ -700,8 +769,10 @@ int CUGCBuildValidatorCli::vfunc_10(unsigned* pErr)
     PCBase* pPC = ((PCBase*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC == 0)
         return 0;
+#ifndef MS2_GMS2
     if (DAT_143ae0fb4 != 0)
         return 1;
+#endif  // !MS2_GMS2
     int nMapId = ((class Unk_1403ed2d0*)WorldService::GetInstance())->GetFieldId();
     if (FUN_1408a07b0(nMapId, DAT_1439f4a7c, DAT_143ab2820))
         return 1;
@@ -728,8 +799,10 @@ int CUGCBuildValidatorCli::vfunc_11(unsigned* pErr)
     PCBase* pPC = ((PCBase*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC == 0)
         return 0;
+#ifndef MS2_GMS2
     if (DAT_143ae0fb4 != 0)
         return 1;
+#endif  // !MS2_GMS2
     int nMapId = ((class Unk_1403ed2d0*)WorldService::GetInstance())->GetFieldId();
     if (FUN_1408a07b0(nMapId, DAT_1439f4a7c, DAT_143ab2820))
         return 1;
@@ -756,8 +829,10 @@ int CUGCBuildValidatorCli::vfunc_12(unsigned* pErr)
     PCBase* pPC = ((PCBase*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC == 0)
         return 0;
+#ifndef MS2_GMS2
     if (DAT_143ae0fb4 != 0)
         return 1;
+#endif  // !MS2_GMS2
     if (m_pCubeService->GetOwnerId(spCube->field50, spCube->field54) != reinterpret_cast<PC*>(pPC)->GetAccountId())
         return 0;
     return 1;
@@ -768,6 +843,10 @@ MS2_REPLACE_METHOD(0x140882810, CUGCBuildValidatorCli, vfunc_12, 482, 0xB355055B
 int CUGCBuildValidatorCli::vfunc_13(unsigned* pErr)
 {
     *pErr = 0x1d;
+
+#ifdef MS2_GMS2
+    MS2Ptr<CFieldDataCli> spField = ((class Unk_1403ed2d0*)WorldService::GetInstance())->GetFieldData();
+#endif  // MS2_GMS2
     MS2Ptr<Cube> spCube(m_pCubeService->GetCubeAtCell((Unk_Int3&)m_point));
     if (!spCube != 0)
         return 0;
@@ -788,7 +867,11 @@ int CUGCBuildValidatorCli::vfunc_13(unsigned* pErr)
     {
         if ((m_itemData->install.placeable & m_pCube->field44) == 0)
             return 0;
+#ifndef MS2_GMS2
         if ((((class Cube*)(class Cube*)(m_pCube))->FUN_1408b4e90() & FUN_1408a0190(((class CItemData*)(class CItemData*)(m_itemData.operator->()))->GetSubtype())) == 0)
+#else   // MS2_GMS2
+        if (UBV_CanStack(m_pCube, m_itemData.operator->(), spField->m_nIndoorMask) == 0)
+#endif  // !MS2_GMS2
             return 0;
     }
     if (spCube->field68 != 0)
@@ -827,7 +910,11 @@ int CUGCBuildValidatorCli::vfunc_13(unsigned* pErr)
         MS2Ptr<Cube> spAbove(m_pCubeService->GetCubeAtCell((Unk_Int3&)above));
         if (spAbove.get() != 0)
         {
+#ifndef MS2_GMS2
             if ((((struct ItemInstallData*)(struct ItemInstallData*)(&m_itemData->install))->GetStackable() & spAbove->field44) == 0)
+#else   // MS2_GMS2
+            if ((m_itemData->install.FUN_140352990(spField->m_nIndoorMask) & spAbove->field44) == 0)
+#endif  // !MS2_GMS2
             {
                 *pErr = 0x1f;
                 return 0;
@@ -858,7 +945,11 @@ int CUGCBuildValidatorCli::vfunc_14(unsigned* pErr)
     if (spCube->field48 != 0)
     {
         MS2Ptr<CItemData> spData = FUN_14053f870(((class Cube*)(class Cube*)(spCube.operator->()))->GetItemId());
+#ifndef MS2_GMS2
         if ((spData.get() ? true : false) && spData->install.attachable == 0)
+#else   // MS2_GMS2
+        if (spData.operator->() != 0) if (spData->install.attachable == 0)
+#endif  // !MS2_GMS2
         {
             *pErr = 0x1d;
             return 0;
@@ -976,7 +1067,11 @@ int CUGCBuildValidatorCli::vfunc_20(unsigned* pErr)
             MS2Ptr<CFieldDataCli> spField = ((class Unk_1403ed2d0*)WorldService::GetInstance())->GetFieldData();
             if (!spField != 0)
                 return 0;
+#ifndef MS2_GMS2
             if (((struct ItemInstallData*)(struct ItemInstallData*)(&spData->install))->GetStackable() != 0)
+#else   // MS2_GMS2
+            if (spData->install.FUN_140352990(spField->m_nIndoorMask) != 0)
+#endif  // !MS2_GMS2
             {
                 if (m_pCubeService->FUN_1410d2f40(FUN_1408a03c0((Unk_Int3&)m_point)) == 0)
                 {
@@ -1081,8 +1176,10 @@ int CUGCBuildValidatorCli::vfunc_25(unsigned* pErr)
         return 0;
     if (((class MyPC*)(class PCBase*)(pPC))->GetActiveCubeCraft() == 0)
         return 0;
+#ifndef MS2_GMS2
     if (DAT_143ae0fb4 != 0)
         return 1;
+#endif  // !MS2_GMS2
     if (FUN_1408b5620(m_pItem->itemId) != 0)
     {
         int nA, nB;
@@ -1128,8 +1225,10 @@ int CUGCBuildValidatorCli::vfunc_26(unsigned* pErr)
     PCBase* pPC = ((PCBase*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC == 0)
         return 0;
+#ifndef MS2_GMS2
     if (DAT_143ae0fb4 != 0)
         return 1;
+#endif  // !MS2_GMS2
     if (FUN_1408b5620(m_pItem->itemId) != 0)
     {
         int nA, nB;

@@ -110,7 +110,7 @@ void CMesoMarketProductCli::FillMarketRow(ASObj& row)
 // @0x140d6db30
 void CMesoMarketProductCli::FillCommonRow(ASObj& row)
 {
-    __int64 nBase = *reinterpret_cast<Common::Constants::Value<__int64>*>((char*)((class Unk_CMesoMarketConfig*)GetClientConstants()) + 0x6018)->Get();
+    __int64 nBase = *reinterpret_cast<Common::Constants::Value<__int64>*>((char*)((class Unk_CMesoMarketConfig*)GetClientConstants()) + 0x6018 /*GMS2 0x6620*/)->Get();
     __int64 nUnit = m_n28;
     if (m_n20 > nBase)
         nUnit = nUnit / (m_n20 / nBase);
@@ -118,7 +118,7 @@ void CMesoMarketProductCli::FillCommonRow(ASObj& row)
     row.SetWStringMember("marketSN", FUN_140719a80(m_n18));
     row.SetWStringMember("sellMeso", FUN_1409404f0(m_n20));
     row.SetWStringMember("buyMerat", FUN_14028dfa0<CStringW, CStringW>(CStringW(L"s_mesoMarket_listItem_buyMerat"), FUN_1409404f0(m_n28),
-                                                GetCurrencyIconHtml(*reinterpret_cast<unsigned*>(reinterpret_cast<Common::Constants::Value<int>*>((char*)((class Unk_CMesoMarketConfig*)GetClientConstants()) + 0x6140)->Get()))));
+                                                GetCurrencyIconHtml(*reinterpret_cast<unsigned*>(reinterpret_cast<Common::Constants::Value<int>*>((char*)((class Unk_CMesoMarketConfig*)GetClientConstants()) + 0x6140 /*GMS2 0x6748*/)->Get()))));
     if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xf4))
     {
         row.SetWStringMember("sellMesoText", FUN_14028dfa0<CStringW>(CStringW(L"s_mesoMarket_listItem_sellMesoText"), GetNumberText(m_n20)));

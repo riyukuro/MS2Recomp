@@ -90,7 +90,7 @@ class CEquipItem : public CPtred
 public:
     struct Unk_EquipItemData* GetItemData();                               // the item
     MS2Ptr<CItem> GetItem();                              // the item object holding the model record
-    void FUN_1411dca30(int nSlot, CAtlArray<CString>& aParts);  // attach part names of an equip slot
+    void FUN_1411dca30(int /*GMS2 CString*/ nSlot, CAtlArray<CString>& aParts);  // attach part names of an equip slot
     MS2Ptr<CEquipModel> FindModelByName(const CString& strName);   // 0x1411dc950 the model of one part (C3: was FUN_1411dc950)
 };
 
@@ -132,6 +132,7 @@ void FUN_141422950(const NiMatrix3& kRot, Vector3* pEuler);   // rotation -> eul
 #define FUN_140947900(p) ((const Vector3&)(p)->GetWorldTranslate())
 
 // Depth-first walker over a scene graph (0x30 bytes; unrecovered class). Next(bDescend) yields the next NiAVObject.
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -141,6 +142,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 
@@ -193,14 +197,18 @@ int CCapRotationController::vfunc_3()
 {
     if (InitPart() == 0)
         return 0;
+#ifndef MS2_GMS2
     Unk_CapItem* pItem = reinterpret_cast<Unk_CapItem*>(m_spEquipItem->GetItemData());
+#else   // MS2_GMS2
+    MS2Ptr<Unk_CapItem> pItem = reinterpret_cast<Unk_CapItem*>(m_spEquipItem->GetItemData());
+#endif  // !MS2_GMS2
     if (pItem == 0)
         return 0;
     ResetHighlight();
     ItemModelHead* pData = pItem->FUN_14053ec70();
     m_bUseButton1 = 1;
-    m_bUseButton2 = pData->FUN_140547150();
-    m_bEnabled = pData->FUN_140547130();
+    m_bUseButton2 = pData->FUN_140547150 /*GMS2 HasCapRotation*/();
+    m_bEnabled = pData->FUN_140547130 /*GMS2 HasCapScale*/();
     return 1;
 }
 
@@ -230,7 +238,11 @@ int CCapRotationController::vfunc_29()
 // @0x140b00960
 void CCapRotationController::vfunc_28()
 {
+#ifndef MS2_GMS2
     Unk_CapItem* pItem = reinterpret_cast<Unk_CapItem*>(m_spEquipItem->GetItemData());
+#else   // MS2_GMS2
+    MS2Ptr<Unk_CapItem> pItem = reinterpret_cast<Unk_CapItem*>(m_spEquipItem->GetItemData());
+#endif  // !MS2_GMS2
     if (pItem != 0)
     {
         if (pItem->FUN_14053ec70()->IsCapAttach() != 0)
@@ -335,7 +347,11 @@ void CCapRotationController::vfunc_32(const NiPoint3& kHit, const NiPoint3& kNor
         m_spEquipItem->GetItem()->GetProxy());
     if (pData == 0)
         return;
+#ifndef MS2_GMS2
     Unk_CapItem* pItem = reinterpret_cast<Unk_CapItem*>(m_spEquipItem->GetItemData());
+#else   // MS2_GMS2
+    MS2Ptr<Unk_CapItem> pItem = reinterpret_cast<Unk_CapItem*>(m_spEquipItem->GetItemData());
+#endif  // !MS2_GMS2
     if (pItem == 0)
         return;
     if (pItem->FUN_14053ec70()->IsCapAttach() != 0)

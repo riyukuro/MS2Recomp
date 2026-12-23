@@ -56,13 +56,37 @@ MS2Ptr<CNpcData> FindNpcData(int nNpcId);
 
 // ---- .text$mn ----
 
+#ifdef MS2_GMS2
+// the image has the attribute reader expanded here
+inline int GetLevelRangeAttr(Unk_DcXmlNode* pNode, const char* szName, Unk_DcLevelRange& range)
+{
+    CString str;
+    int nResult = XmlGetAttr((class TiXmlElement*)(pNode), szName, str);
+    if (nResult == 0) {
+        ATL::CAtlArray<unsigned short> values;
+        XmlSplit(str, values, "-");
+        if (values.GetCount() != 2)
+            return 2;
+        unsigned short nLow = values[0];
+        unsigned short nHigh = values[1];
+        range.m_nLow = nLow;
+        range.m_nHigh = nHigh;
+    }
+    return nResult;
+}
+#endif  // MS2_GMS2
+
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's flag (symbols.tsv); a local copy stays false -> "is not initialized" box
 bool CRewardPreviewTable::s_bInit;
 #endif
 
 // @0x140dc2ef0
 RewardPreviewItem::RewardPreviewItem()
+#ifndef MS2_GMS2
     : m_itemTag(RewardPreviewItemTag_None), m_bTradable(false)
+#else   // MS2_GMS2
+    : m_itemTag(RewardPreviewItemTag_None)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -81,7 +105,9 @@ void RewardPreviewItem::Set(ItemDropResult& result)
 {
     m_item.m_itemId = result.m_itemId;
     m_item.SetRank(result.vfunc_o18_1());
+#ifndef MS2_GMS2
     m_bTradable = result.vfunc_o18_3();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140DC3020, RewardPreviewItem, Set, 91, 0x33C979F5);
 
@@ -113,7 +139,11 @@ MS2_REPLACE_METHOD(0x140DC3100, RewardPreviewItem, SetItemTag, 22, 0x6608447B);
 // @0x140dc3120
 bool RewardPreviewItem::GetTradable()
 {
+#ifndef MS2_GMS2
     return m_bTradable;
+#else   // MS2_GMS2
+    return false;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140DC3120, RewardPreviewItem, GetTradable, 15, 0x0B226339);
 
@@ -448,6 +478,7 @@ RewardPreviewItemTag ParseRewardPreviewItemTag(const CString& str)
 }
 MS2_REPLACE(0x140DC4EE0, ParseRewardPreviewItemTag, 96, 0x4240600D);
 
+#ifndef MS2_GMS2
 // @0x140dc6780
 void CRewardPreviewTable::CheckInit()
 {
@@ -458,6 +489,7 @@ void CRewardPreviewTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140dc8f90
 void CRewardPreviewTable::SetInit(bool b)

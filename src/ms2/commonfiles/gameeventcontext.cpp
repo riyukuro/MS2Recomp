@@ -325,7 +325,11 @@ int XmlQuery(class TiXmlElement*, char const*, CStringW&);   // tinyxmlhelper st
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FUN_140873220
 void ParseIntArray(CStringW& str, ATL::CAtlArray<int>& rOut, const wchar_t* pszSep);  // split into ints
 void FUN_1402929a0(const CStringW& str, std::vector<int>& rOut, const wchar_t* pszSep);    // split into ints
+#ifndef MS2_GMS2
 int FUN_140274f40(CStringW& str);                                                // _wtoi
+#else   // MS2_GMS2
+inline int FUN_140274f40(CStringW& str) { return _wtoi(str); }
+#endif  // !MS2_GMS2
 void ShuffleWithSeed(ATL::CAtlArray<int>* arr, int seed);                            // shuffle by the seed
 namespace Common { template <class T> int FindElement(const ATL::CAtlArray<T>& arr, const T& value); }                           // index of the value or -1
 int FUN_1408731e0(TiXmlElement* pElem, const char* pszName, long& nOut);   // tinyxmlhelper int attribute, long overload
@@ -340,6 +344,10 @@ int Parse_1402199e0(const CStringA& value);                         // commonenu
 // XmlEnumName (enum attribute given by name): placeholder/xmlattr.h.
 template <class E> int XmlValueByName(TiXmlElement* pElem, const char* pszName, E& eOut);   // 0x140179060 for Unk_DungeonGroupType: the attribute holds the group name.
 template <> int XmlValueByName(TiXmlElement* pElem, const char* pszName, Unk_DungeonGroupType& eOut);
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/xmlenumvalue_gms2.h"
+#endif  // MS2_GMS2
 
 // Count-prefixed vector streaming.
 template <class T> COutputStream& operator<<(COutputStream& out, const std::vector<T>& vec)
@@ -464,6 +472,11 @@ MS2_REPLACE(0x1403fb9a0, CreateGameEventCashAttend, 82, 0xF5361299);
 CStringW GameEventCashAttend::GetTypeName() { return CStringW(L"GameEventCashAttend"); }
 MS2_REPLACE_METHOD(0x1403fba00, GameEventCashAttend, GetTypeName, 61, 0xB5B435BC);
 
+#ifdef MS2_GMS2
+// @gms 0x1402db0a0 ?FUN_1403fbdc0@GameEventCashAttend@@QEAAHXZ
+int GameEventCashAttend::FUN_1403fbdc0() { return m_i4; }
+#endif  // MS2_GMS2
+
 // @0x1403fba50
 GameEventCashAttend::GameEventCashAttend() : m_i0(0), m_i4(0)
 {
@@ -571,6 +584,7 @@ void BonusGameBlueMarbleSlot::Load(TiXmlElement* pElem)
 }
 MS2_REPLACE_METHOD(0x1403fc6a0, BonusGameBlueMarbleSlot, Load, 106, 0xFB0C60DC);
 
+#ifndef MS2_GMS2
 // @0x1403fc710
 BlueMarbleEventContext::BlueMarbleEventContext(int eventId, const CMsTime& endTime)
     : m_eventId(eventId), m_endTime(endTime), m_consumeItemID(0), m_consumeItemCount(0), m_rewards(10)
@@ -602,6 +616,7 @@ void BlueMarbleEventContext::LoadSlots(TiXmlElement* pElem)
     }
 }
 MS2_REPLACE_METHOD(0x1403fc990, BlueMarbleEventContext, LoadSlots, 297, 0x14879088);
+#endif  // !MS2_GMS2
 
 // @0x1403fcac0
 void BlueMarbleEventContext::AddReward(int round, MS2Ptr<ItemEntity> spItem) { m_rewards.SetAt(round, spItem); }
@@ -1825,6 +1840,19 @@ bool Unk_FieldObjectDropListContext::IsValid()
 }
 MS2_REPLACE_METHOD(0x140403dd0, Unk_FieldObjectDropListContext, IsValid, 181, 0x1E077BD0);
 
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/gamerule.h"
+// @gms 0x1402e0c70 ?Write@Unk_GameRuleC00Context@@QEAAXAEAVCOutputStream@@@Z
+void Unk_GameRuleC00Context::Write(COutputStream& out)
+{
+}
+
+// @gms 0x1402e0c80 ?Read@Unk_GameRuleC00Context@@QEAAXAEAVCInPacket@@@Z
+void Unk_GameRuleC00Context::Read(CInPacket& packet)
+{
+}
+#endif  // MS2_GMS2
 // @0x140403e90
 void Unk_DayItemContext::Write(COutputStream& out)
 {

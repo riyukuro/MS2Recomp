@@ -42,6 +42,10 @@
 #include "ms2/client/ms2/uigroupmessenger.h"
 #include "ms2/placeholder/asuicomponent.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/options_gms2.h"
+#endif  // MS2_GMS2
+
 // return types of the getters this unit calls
 struct Unk_MdState;
 
@@ -65,7 +69,12 @@ class Unk_StatRow : public CPtred
 public:
     int m_nKind;        // +0x18 0 = stat, 1 = special stat
     int m_nId;          // +0x1c
+#ifndef MS2_GMS2
     int m_nValue;       // +0x20
+#else   // MS2_GMS2
+    bool m_bRate;       // +0x20 the value is a rate
+    float m_fValue;     // +0x24
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_StatRow, 0x28);
 
@@ -87,6 +96,11 @@ MS2_CHECK_OFFSET(Unk_ChatWindow, m_pMessenger, 0x50);
 // shared helpers of other units
 Unk_MdState* GetState();
 UIMessengerBrowser* FindMessengerBrowser(int nUiId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
+#endif  // MS2_GMS2
 class Unk_NametagTrophy* GetAchieveManager();   // C3: was GetAchieveManager
 class Unk_BreakSelected* GetPetManager();   // C3: was GetPetManager
 CStringW GetRecordedDateText(CAchieve* pAchieve, int nGrade);
@@ -109,8 +123,8 @@ void FUN_14025a680(CStringW& strText, ATL::CAtlArray<CStringW>& arrOut, const wc
 int FUN_1407181a0(const CStringW& str);
 int FUN_140718200(const CStringW& str);
 unsigned __int64 ParseUInt64W(const CStringW& str);
-bool FUN_14053f8c0(unsigned nUid);
-bool FUN_14053f940(unsigned nUid);
+bool /*GMS2 int*/ FUN_14053f8c0(unsigned nUid);
+bool /*GMS2 int*/ FUN_14053f940(unsigned nUid);
 extern Unk_Inventory g_143ab2a90;                           // the player's inventory
 #include <atlcoll.h>   // 0x1402a9d70 = CAtlMap<unsigned, CStringA>::CAtlMap(nBins, fOptimal, fLo, fHi, nBlock) (conditionutil)
 void FUN_142ca4bc0();                                       // the exe's atexit destructors of the string arrays / marker
@@ -375,9 +389,15 @@ CStringW FUN_140d2b8f0(MS2Ptr<CItem> spItem, const CStringW& strFilter)
                 strLines.Append(strSeparator);
             CStringW strText;
             if (nKind == 0)
+#ifndef MS2_GMS2
                 strText = StringFormat(strLabel, FUN_140631720(spRow->m_nId, spRow->m_nValue, IsStatKindTwo(spRow->m_nId)));
             else if (nKind == 1)
                 strText = StringFormat(strLabel, FUN_140631830(spRow->m_nId, spRow->m_nValue, 0));
+#else   // MS2_GMS2
+                strText = StringFormat(strLabel, FUN_140631720(spRow->m_nId, spRow->m_fValue, spRow->m_bRate));
+            else if (nKind == 1)
+                strText = StringFormat(strLabel, gms2_FormatSpecial(spRow->m_nId, spRow->m_fValue, spRow->m_bRate, 0));
+#endif  // !MS2_GMS2
             strLines.Append(strText);
         }
     }

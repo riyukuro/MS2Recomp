@@ -32,11 +32,17 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // wcformat.h stops at 6 args (uimessenger.cpp adds its own WC_WRAP(7)); the price/fee notices need up to 10.
 WC_WRAP(7)
 WC_WRAP(8)
 WC_WRAP(9)
+#ifndef MS2_GMS2
 WC_WRAP(10)
+#endif  // !MS2_GMS2
 
 // ---- statics of the included headers (internal linkage, one copy per unit) ------------------------------------------
 
@@ -301,7 +307,11 @@ void BlackMarketPageMesoSearch::RefreshPage()
     if (m_58.CompareNoCase("m_mesoSearchPageSingleRange") == 0)
     {
         MS2Ptr<ASTextInput> spToken;
+#ifndef MS2_GMS2
         do { m_30->FUN_140bbe940("m_myToken", spToken); if (spToken == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(245), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+        do { m_30->FUN_140bbe940("m_myToken", spToken); if (spToken == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
         if (spToken)
             spToken->Invoke("setIconHtmlStr", GetCurrencyIconHtml(*GetClientConstants()->MesoMarketBuyPayType.Get()));
     }
@@ -430,7 +440,11 @@ BlackMarketPageMesoRegister::~BlackMarketPageMesoRegister()
 void BlackMarketPageMesoRegister::OnInit()
 {
     BlackMarketPage::OnInit();
+#ifndef MS2_GMS2
     do { m_30->FUN_140bbe940("m_afterTaxMerat", m_spAfterTaxMerat); if (m_spAfterTaxMerat == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(381), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+    do { m_30->FUN_140bbe940("m_afterTaxMerat", m_spAfterTaxMerat); if (m_spAfterTaxMerat == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
     if (m_30->FUN_140bbe7c0("m_mesoDropdown", m_spMesoDropdown))
         m_spMesoDropdown->AddListIndexChangeHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &BlackMarketPageMesoRegister::OnMesoDropdownChanged), 0);
     m_30->FUN_140bbe940("m_mesoSingleRange", m_spSingleRange);

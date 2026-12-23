@@ -22,7 +22,11 @@ public:
     unsigned GetSaveStep() const;                           // 0x1413a2c20
     int GetForce() const;                                   // 0x1413a2c40
     int IsSaveSkipped() const;                              // 0x1413a2c60: no save id, or saving disabled
+#ifndef MS2_GMS2
     int CheckStart(bool* pbOpen, unsigned* pnFailed);      // 0x1413a2ca0: the trigger conditions, then the open conditions
+#else   // MS2_GMS2
+    int CheckStart(unsigned* pnFailed);                    // the open conditions
+#endif  // !MS2_GMS2
     int CheckClose(unsigned* pnFailed);                    // 0x1413a2dd0
     int CheckCancel(unsigned* pnFailed);                   // 0x1413a2e70
     void GetFailedText(CStringW& strOut, bool bTrigger, unsigned nIdx);   // 0x1413a2f30
@@ -32,8 +36,17 @@ public:
     void StopActions();                                     // 0x1413a32a0
     int AreActionsDone();                                  // 0x1413a3330
     bool Load(TiXmlElement* pElem);                        // 0x1413a33c0
+#ifndef MS2_GMS2
     void Clear(bool bNotify);                               // 0x1413a35d0
+#else   // MS2_GMS2
+    void Clear();                                           // no notice to the manager
+    void Clear(bool) { Clear(); }
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void SetState(int nState);                              // 0x1413a3670
+#else   // MS2_GMS2
+    void SetState(int nState) { m_nState = nState; }
+#endif  // !MS2_GMS2
     void UpdateConditions();                                // 0x1413a36b0
     void MoveStartedConditions();                           // 0x1413a3720
     void CollectTriggerValues(std::map<int, int>& mapValues);   // 0x1413a3820
@@ -49,7 +62,9 @@ public:
     unsigned m_nSaveId;                                     // +0x2c
     unsigned m_nSaveStep;                                   // +0x30
     int m_nNoSave;                                          // +0x34
+#ifndef MS2_GMS2
     Unk_GcCondList m_condTrigger;                           // +0x38
+#endif  // !MS2_GMS2
     Unk_GcCondList m_condOpen;                              // +0x58
     Unk_GcCondList m_condClose;                             // +0x78
     Unk_GcCondList m_condCancel;                            // +0x98

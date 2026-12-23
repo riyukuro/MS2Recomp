@@ -28,6 +28,10 @@
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/placeholder/packethandlermanager.h"  // C3: PacketHandlerManager::RegisterHandler/UnregisterHandler
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 
 // The incoming packet stream (a sub-object at +8 of CInPacket) is a virtual reader.
@@ -210,14 +214,22 @@ ASScoreBoardGauge::ASScoreBoardGauge(CString strLinkage)
 {
 }
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x140f9c890
 void ASScoreBoardGauge::Init()
 {
     do {
         FUN_140bc71c0("m_gauge", m_gauge);
         if (m_gauge == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                        MS2_THIS_FILE, MS2_LINE(128), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
 }
 MS2_REPLACE_METHOD(0x140F9C890, ASScoreBoardGauge, Init, 366, 0x30FE2871);

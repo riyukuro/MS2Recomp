@@ -14,6 +14,11 @@ public:
     CPacketBuffer* FUN_140715000(int size,char* data,CPacketBuffer* parent);  // @0x140715000
     void FUN_140715360(void* value);                                // @0x140715360 (stores into the field at +0x10)
     void** FUN_140715db0();                                         // @0x140715db0 (address of the field at +0x10)
+
+#ifdef MS2_GMS2
+    // the constructor, in place (packets that are cut into buffers)
+    __forceinline CPacketBuffer(int size, char* data, CPacketBuffer* parent, const Unk_SocketNew&) { FUN_140715000(size, data, parent); }
+#endif  // MS2_GMS2
 private:
     MS2_LAYOUT_FRIEND;
     int m_size;                                                     // +0x18

@@ -271,7 +271,11 @@ public:
     ATL::CAtlMap<unsigned __int64, int> m_ingredients;              // +0x70 item uid -> count
     int m_nTotal;                                                   // +0xb8
     int m_n_bc;                                                     // +0xbc
+#ifndef MS2_GMS2
     int m_n_c0;                                                     // +0xc0
+#else   // MS2_GMS2
+    static int m_n_c0;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UILapenshardUpgradeTab, 0xc8);
 MS2_CHECK_OFFSET(UILapenshardUpgradeTab, m_ui, 0x50);

@@ -193,7 +193,11 @@ int CItemRePackingScrollTable::Check(MS2Ptr<CItem> pItem, CItemRePackingScrollDa
     int nLevel = pItemData->limit.levelLimit;
     if (nLevel < (int)pData->m_nMinLv || nLevel > (int)pData->m_nMaxLv)
         return 5;
+#ifndef MS2_GMS2
     if (!pItemData->FUN_14053d800())
+#else   // MS2_GMS2
+    if (pItemData->property.tradableCount == 0)
+#endif  // !MS2_GMS2
         return 8;
     if (((CItem*)pItem)->GetTransfer() == 0)
         return 2;
@@ -208,6 +212,7 @@ int CItemRePackingScrollTable::Check(MS2Ptr<CItem> pItem, CItemRePackingScrollDa
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x14061e350
 void CItemRePackingScrollTable::CheckInit()
 {
@@ -218,6 +223,7 @@ void CItemRePackingScrollTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14061f220
 void CItemRePackingScrollTable::SetInit(bool b)

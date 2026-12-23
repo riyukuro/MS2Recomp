@@ -169,6 +169,7 @@ extern CAdventureLevelMission DAT_142ceaec8;
 #define s_defAbility DAT_142ceaea8
 #define s_defMission DAT_142ceaec8
 
+#ifndef MS2_GMS2
 // Attribute readers: the default is returned when the attribute is missing.
 // @0x140197310
 unsigned short FUN_140197310(TiXmlElement* pElem, const char* pszName, unsigned short nDefault)
@@ -205,6 +206,9 @@ float GetFloatAttr(TiXmlElement* pElem, const char* pszName, float fDefault)
         return fDefault;
     return fVal;
 }
+#else   // MS2_GMS2
+// Inline in tixmlelement.h; the image has no copies of the four.
+#endif  // !MS2_GMS2
 
 // @0x1401958b0
 static Unk_ALSkillTable* GetEffectMgr()

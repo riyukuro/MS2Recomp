@@ -47,7 +47,7 @@ class CItemData   // C3: member view for the former free stand-ins
 {
 public:
     bool HasSkinType();
-    bool FUN_14053d2f0();
+    bool /*GMS2 int*/ FUN_14053d2f0 /*GMS2 IsWeaponModel*/();
     bool FUN_14053d5c0();
     bool FUN_14053d600();
 };
@@ -205,7 +205,7 @@ int FUN_140222ce0(MS2Ptr<CItemData> h)
         return 0;
     if (((class CItemData*)(void*)(reinterpret_cast<void*>(h.operator->())))->HasSkinType())
         return 8;
-    if (((class CItemData*)(void*)(reinterpret_cast<void*>(h.operator->())))->FUN_14053d2f0())
+    if (((class CItemData*)(void*)(reinterpret_cast<void*>(h.operator->())))->FUN_14053d2f0 /*GMS2 IsWeaponModel*/())
         return 1;
     if (((class CItemData*)(void*)(reinterpret_cast<void*>(h.operator->())))->FUN_14053d600())
         return 2;

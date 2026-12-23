@@ -75,7 +75,11 @@ public:
     int Reload();                           // 0x1406250e0 reloads when the xml changed on disk
     CItemSocketScrollDataPtr GetData(unsigned int nId);     // 0x140625180 the row for an id (null when missing)
 
+#ifndef MS2_GMS2
     static void CheckInit();                // 0x140625830
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);            // 0x140626700
 
     static bool s_bInit;                    // DAT_143aaffe0

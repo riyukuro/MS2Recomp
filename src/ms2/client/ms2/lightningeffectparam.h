@@ -30,8 +30,10 @@ public:
     float m_fWidth;                 // +0xb0 "width" = 10
     int m_nAlphaMode;               // +0xb4 "alphaMode": SWOOSH 0, STANDARD 1, ADD 2
     int m_nSortingMode;             // +0xb8 "sortingMode": OFF 0, INHERIT 1
+#ifndef MS2_GMS2
     unsigned int m_nTextureChangeTick;   // +0xbc "textureChangeTick"
     bool m_bTextureSequence;        // +0xc0 "textureSequence": next texture in order instead of random
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(LightningEffectParam, 0xc8);
 MS2_CHECK_OFFSET(LightningEffectParam, m_arrTexture, 0x48);
@@ -69,10 +71,12 @@ public:
     ATL::CAtlArray<Vector3> m_arrPath;     // +0x60 centre line
     ATL::CAtlArray<Vector3> m_arrLeft;     // +0x80 centre + width/2 * side
     ATL::CAtlArray<Vector3> m_arrRight;    // +0xa0 centre - width/2 * side
+#ifndef MS2_GMS2
     bool m_bSequence;               // +0xc0 param m_bTextureSequence
     unsigned __int64 m_nSequence;   // +0xc8 last texture index
     unsigned int m_nTick;           // +0xd0 param m_nTextureChangeTick (0 = every update)
     unsigned int m_nLastTick;       // +0xd4
+#endif  // !MS2_GMS2
     const ATL::CAtlArray<Vector3>* m_pPoints;    // +0xd8 the target's point list
     NiPointer<NiTexturingProperty> m_spTexProp;    // +0xe0
     MS2Ptr<LightningEffectParam> m_spParam;        // +0xe8 (pointer at +0xf0)

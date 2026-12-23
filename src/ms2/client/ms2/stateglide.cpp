@@ -53,7 +53,7 @@ public:
     MS2_GL_SLOTS(25, 26, 27, 28, 29) MS2_GL_SLOTS(30, 31, 32, 33, 34)
     MS2_GL_SLOTS(35, 36, 37, 38, 39) MS2_GL_SLOTS(40, 41, 42, 43, 44) MS2_GL_SLOTS(45, 46, 47, 48, 49)
     MS2_GL_SLOTS(50, 51, 52, 53, 54) MS2_GL_SLOTS(55, 56, 57, 58, 59) MS2_GL_SLOTS(60, 61, 62, 63, 64)
-    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67 /*GMS2 vfunc_67(); virtual void gms_slot_68*/();
 #undef MS2_GL_SLOTS
     virtual bool vfunc_68(efd::Point3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };
@@ -81,7 +81,166 @@ efd::Point3 FUN_1408a15b0(Unk_Int3 kCell, efd::Point3& kCentre);     // fills kC
 // The PhysX helper (0x1409f7ca0): ground below a point.
 class Unk_AvPhysicsSvc* GetPhysXHelper();   // C3: was GetPhysXHelper
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+#include "ms2/commonfiles/skilldata_gms2.h"
+
+// @gms 0x140c66050 ?Reset@Unk_GlideMove@@QEAAXXZ
+void Unk_GlideMove::Reset()
+{
+    m_n08 = 0;
+    m_fTime = 0.0f;
+    efd::Point3 kCentre(0.0f, 0.0f, 0.0f);
+    FUN_1408a15b0(FUN_1408a0400(m_pOwner->FUN_1416782e0()), kCentre);
+    m_fStartZ = kCentre.z;
+    m_fGravity = *Client::Constants::GetInstance()->Glide_Gravity.Get() * 0.1f;
+    m_fHeightLimit = *Client::Constants::GetInstance()->Glide_Height_Limit.Get();
+    m_fHorizontalAccelerate = *Client::Constants::GetInstance()->Glide_Horizontal_Accelerate.Get() * 0.01f;
+    m_fHorizontalVelocity = *Client::Constants::GetInstance()->Glide_Horizontal_Velocity.Get() * 0.01f;
+    m_fVerticalAccelerate = *Client::Constants::GetInstance()->Glide_Vertical_Accelerate.Get() * 0.01f;
+    m_fVerticalVelocity = *Client::Constants::GetInstance()->Glide_Vertical_Velocity.Get() * 0.01f;
+    m_fVibrateAmplitude = *Client::Constants::GetInstance()->Glide_Vertical_Vibrate_Amplitude.Get() * 0.01f;
+    m_fVibrateFrequency = *Client::Constants::GetInstance()->Glide_Vertical_Vibrate_Frequency.Get() * 0.001f;
+    m_bEffect = *Client::Constants::GetInstance()->Glide_Effect.Get();
+    m_strEffectRun = *Client::Constants::GetInstance()->Glide_Effect_Run.Get();
+    m_strEffectIdle = *Client::Constants::GetInstance()->Glide_Effect_Idle.Get();
+    m_strAniIdle = *Client::Constants::GetInstance()->Glide_Ani_Idle.Get();
+    m_strAniLeft = *Client::Constants::GetInstance()->Glide_Ani_Left.Get();
+    m_strAniRight = *Client::Constants::GetInstance()->Glide_Ani_Right.Get();
+    m_strAniRun = *Client::Constants::GetInstance()->Glide_Ani_Run.Get();
+    m_fVerticalAccelerateLimit = 0.0f;
+    m_fHorizontalAccelerateLimit = 0.0f;
+    m_bOnGroundDisable = 0;
+    m_bHeightErr = 0;
+    m_bIgnoreHideCastEffect = false;
+    m_bTooHigh = 0;
+}
+
+// @gms 0x140c66400 ?Set@Unk_GlideMove@@QEAAXPEAVStateData@@@Z
+void Unk_GlideMove::Set(StateData* pData)
+{
+    if (pData == 0)
+        return;
+    Reset();
+    StateSkillData* pSkill = dynamic_cast<StateSkillData*>(pData);
+    MS2Ptr<SkillLevelData> spLevel = SkillDataTable::GetSkillLevelData(pSkill->m_nSkill, pSkill->m_nLevel);
+    if (spLevel == 0)
+        return;
+    m_fGravity = spLevel->m_glide.m_fGravity * 0.1f;
+    m_fHeightLimit = spLevel->m_glide.m_fHeightLimit;
+    m_fHorizontalAccelerate = spLevel->m_glide.m_fHorizontalAccelerate * 0.01f;
+    m_fHorizontalVelocity = spLevel->m_glide.m_fHorizontalVelocity * 0.01f;
+    m_fVerticalAccelerate = spLevel->m_glide.m_fVerticalAccelerate * 0.01f;
+    m_fVerticalVelocity = spLevel->m_glide.m_fVerticalVelocity * 0.01f;
+    m_fVibrateAmplitude = spLevel->m_glide.m_fVerticalVibrateAmplitude * 0.01f;
+    m_fVibrateFrequency = spLevel->m_glide.m_fVerticalVibrateFrequency * 0.001f;
+    m_bEffect = spLevel->m_glide.m_bEffect;
+    m_strEffectRun = spLevel->m_glide.m_strEffectRun;
+    m_strEffectIdle = spLevel->m_glide.m_strEffectIdle;
+    m_strAniIdle = spLevel->m_glide.m_strAniIdle;
+    m_strAniLeft = spLevel->m_glide.m_strAniLeft;
+    m_strAniRight = spLevel->m_glide.m_strAniRight;
+    m_strAniRun = spLevel->m_glide.m_strAniRun;
+    m_bOnGroundDisable = spLevel->m_glide.m_bOnGroundDisable;
+    m_fVerticalAccelerateLimit = spLevel->m_glide.m_fGlideVerticalAccelerateLimit * 0.01f;
+    m_fHorizontalAccelerateLimit = spLevel->m_glide.m_fGlideHorizontalAccelerateLimit * 0.01f;
+    if (m_pOwner->GetStateMgr()->GetPrev() == 0x1e)
+    {
+        m_bTooHigh = CheckHeight() == 0;
+        if (m_bTooHigh && m_pOwner->vfunc_108() != 0)
+            ShowSystemNotice(GetStringCommonByKey(L"s_err_skill_maximum_Height"), 1, 1);
+    }
+    SkillMotionData* pMotion = spLevel->GetMotion(0);
+    if (pMotion != 0)
+    {
+        m_strMotionEffect = pMotion->m_property.m_strMotionEffect;
+        m_bIgnoreHideCastEffect = pMotion->m_property.m_bIgnoreOptimalHideCastEffect;
+    }
+}
+
+inline float Unk_GlideMove::GetHorizontalSpeed()
+{
+    float fForward = m_fHorizontalAccelerate * m_fTime;
+    if (!IsNearlyEqual(m_fHorizontalAccelerateLimit, 0))
+        fForward = fForward > m_fHorizontalAccelerateLimit ? m_fHorizontalAccelerateLimit : fForward;
+    float fSpeed = fForward + m_fHorizontalVelocity;
+    if (20.0f < fSpeed)
+        fSpeed = 20.0f;
+    return fSpeed;
+}
+
+// the direction the owner moves to, at a speed
+__forceinline efd::Point3 Unk_GlideMove::GetVelocity(float fSpeed)
+{
+    efd::Point3 kDirection = m_pOwner->CalcMoveDirectionNoYaw(m_pOwner->FUN_14123c360());
+    return kDirection * fSpeed;
+}
+
+// @gms 0x140c66710 ?Update@Unk_GlideMove@@QEAAXM@Z
+void Unk_GlideMove::Update(float fTime)
+{
+    m_fTime += fTime;
+    efd::Point3 kMove = (GetVerticalMove() + GetHorizontalMove()) * fTime;
+    m_pOwner->FUN_141671960(m_fHorizontalVelocity);
+    reinterpret_cast<GameObjectController*>(m_pOwner->GetPhysicsBody())->SetKVelocity(GetVelocity(GetHorizontalSpeed()));
+    reinterpret_cast<Unk_GlOwnerSlots*>(m_pOwner)->vfunc_68(kMove, fTime, 0, 0x10, 1);
+}
+
+// @gms 0x140c66ba0 ?GetVerticalMove@Unk_GlideMove@@QEAA?AVPoint3@efd@@XZ
+efd::Point3 Unk_GlideMove::GetVerticalMove()
+{
+    if (m_bTooHigh)
+        return efd::Point3::ZERO;
+    float fSway;
+    if (IsNearlyEqual(m_fVibrateAmplitude, 0))
+        fSway = 0.0f;
+    else if (IsNearlyEqual(m_fVibrateFrequency, 0))
+        fSway = 0.0f;
+    else
+        fSway = m_fVibrateAmplitude * cosf((m_fTime * 3.1415927f * 2.0f) / m_fVibrateFrequency);
+    float fFall = m_fVerticalAccelerate * m_fTime;
+    if (!IsNearlyEqual(m_fVerticalAccelerateLimit, 0))
+        fFall = fFall > m_fVerticalAccelerateLimit ? m_fVerticalAccelerateLimit : fFall;
+    float fBonus = 0.0f;
+    PC* pActor = efd::DynamicCast<PC, PCBase>(m_pOwner);
+    if (pActor != 0)
+        fBonus = pActor->FUN_141662930(0x73);
+    float fTotal = m_fVerticalVelocity * (fBonus + 1.0f) + fFall;
+    if (!m_bHeightErr)
+    {
+        m_bHeightErr = CheckHeight() == 0;
+        if (m_bHeightErr && m_pOwner->vfunc_108() != 0)
+            ShowSystemNotice(GetStringCommonByKey(L"s_err_skill_maximum_Height"), 1, 1);
+    }
+    float fZ = fSway;
+    if (!m_bHeightErr)
+        fZ = fTotal + fSway - m_fGravity;
+    return efd::Point3::UNIT_Z * fZ;
+}
+
+// @gms 0x140c66db0 ?GetHorizontalMove@Unk_GlideMove@@QEAA?AVPoint3@efd@@XZ
+__declspec(noinline) efd::Point3 Unk_GlideMove::GetHorizontalMove()
+{
+    float fSpeed = GetHorizontalSpeed();
+    efd::Point3 kDirection = m_pOwner->CalcMoveDirectionNoYaw(m_pOwner->FUN_14123c360());
+    return kDirection * fSpeed;
+}
+
+// @gms 0x140c66e80 ?CheckHeight@Unk_GlideMove@@QEAAHXZ
+int Unk_GlideMove::CheckHeight()
+{
+    WorldService* pWorld = WorldService::GetInstance();
+    const efd::Point3& kPos = static_cast<const efd::Point3&>(m_pOwner->vfunc_18());
+    if (pWorld->GetBoundsMax().z - 300.0f < kPos.z)
+        return 0;
+    if (0.0f < m_fHeightLimit && m_fHeightLimit < m_pOwner->vfunc_18().z - m_fStartZ)
+        return 0;
+    return 1;
+}
+#endif  // MS2_GMS2
+
 // @0x1417c8900
+#ifndef MS2_GMS2
 StateGlide::StateGlide(PCBase* pOwner) : StateMoveSkill(pOwner), m_nEffect(0)
 {
     m_fTime = 0;
@@ -94,6 +253,16 @@ StateGlide::StateGlide(PCBase* pOwner) : StateMoveSkill(pOwner), m_nEffect(0)
     m_nAnim = 99;
     m_nMode = 1;
 }
+#else   // MS2_GMS2
+StateGlide::StateGlide(PCBase* pOwner) : StateMoveSkill(pOwner), m_nEffect(0), m_move(pOwner)
+{
+    m_n44 = 0x1e;
+    m_nFallbackState = 5;
+    m_n10 = 99;
+    m_nAnim = 99;
+    m_nMode = 1;
+}
+#endif  // !MS2_GMS2
 
 // @0x1417c89e0
 StateGlide::~StateGlide()
@@ -106,6 +275,7 @@ StateGlide::~StateGlide()
 }
 
 // @0x1417c8a60
+#ifndef MS2_GMS2
 void StateGlide::vfunc_4(StateData* pData)
 {
     StateMoveSkill::vfunc_4(pData);
@@ -153,8 +323,61 @@ void StateGlide::vfunc_4(StateData* pData)
     efd::utf8string strAnim(m_spRow->m_strAniIdle);
     m_pOwner->PlayAnimation(strAnim, m_pOwner->FUN_1416713c0(), false, false);
 }
+#else   // MS2_GMS2
+void StateGlide::vfunc_4(StateData* pData)
+{
+    StateMoveSkill::vfunc_4(pData);
+    StateSkillData* pSkill = dynamic_cast<StateSkillData*>(pData);
+    if (pSkill == 0)
+    {
+        m_pOwner->vfunc_59(1, 0, 0, 0);
+        return;
+    }
+    MS2Ptr<SkillData> spSkill = SkillDataTable::GetSkillData(pSkill->m_nSkill);
+    if (spSkill == 0)
+    {
+        m_pOwner->vfunc_59(1, 0, 0, 0);
+        return;
+    }
+    float fNameTag = spSkill->m_basic.m_kinds.m_fOffsetNameTag;
+    float fHPBar = spSkill->m_basic.m_kinds.m_fOffsetHPBar;
+    m_move.Set(pData);
+    ((GameObjectController*)m_pOwner->GetPhysicsBody())->StopJump();
+    MyPC* pPC = FUN_1417b84b0();
+    if (pPC != 0)
+    {
+        efd::Point3 kPos = reinterpret_cast<Unk_GlOwnerSlots*>(pPC)->vfunc_18();
+        if (((class CPhysXHelper*)GetPhysXHelper())->CheckCapsuleOverlap(reinterpret_cast<const Vector3*>(&kPos)))
+        {
+            pPC->vfunc_59(1, 0, 0, 0);
+            return;
+        }
+        reinterpret_cast<PC*>(pPC)->SendRequestCube();
+        ((CPushControl*)pPC->GetPushControl())->Reset();
+    }
+    m_nAnim = 99;
+    Unk_EffectQuery query;
+    query.m_strName = m_move.GetEffectIdle();
+    query.m_nObject = 0;
+    query.SetActor(m_pOwner->GetObjectId());
+    query.m_bFlag31 = true;
+    m_nEffect = reinterpret_cast<CEffectService*>(((void*)TSingleton<CEffectService>::GetInstance()))->FUN_1411a49c0(*reinterpret_cast<Unk_EffectTarget*>(static_cast<NoticeMessage*>(&query)));
+    m_pOwner->vfunc_47(false);
+    m_pOwner->FUN_141670330(fNameTag);
+    m_pOwner->FUN_141670360(fHPBar);
+    {
+        CString strName = m_move.GetAniIdle();
+        efd::utf8string strAnim(strName);
+        m_pOwner->PlayAnimation(strAnim, m_pOwner->FUN_1416713c0(), false, false);
+    }
+    query.m_strName = m_move.GetMotionEffect();
+    query.m_bFlag31 = m_move.m_bIgnoreHideCastEffect;
+    TSingleton<CEffectService>::GetInstance()->InsertEffect(*reinterpret_cast<Unk_EffectTarget*>(static_cast<NoticeMessage*>(&query)));
+}
+#endif  // !MS2_GMS2
 
 // @0x1417c8f60
+#ifndef MS2_GMS2
 void StateGlide::vfunc_3(double fTime)
 {
     State::vfunc_3(fTime);
@@ -183,8 +406,39 @@ void StateGlide::vfunc_3(double fTime)
     if (((AdditionalCliList*)m_pOwner->FUN_1416749a0())->FUN_140970a00() != 0 || bLand)
         m_pOwner->vfunc_59(1, 0, 0, 0);
 }
+#else   // MS2_GMS2
+void StateGlide::vfunc_3(double fTime)
+{
+    State::vfunc_3(fTime);
+    if (FUN_1417df6a0() == 0)
+        return;
+    if (m_pOwner->GetPhysicsBody() != 0)
+        ((Unk_GlideHit*)(reinterpret_cast<GameObjectController*>(m_pOwner->GetPhysicsBody())->GetHitReport()))->FUN_140cfaf30();
+    m_move.Update((float)fTime);
+    int bLand = 0;
+    if (m_move.m_bOnGroundDisable)
+    {
+        if (m_pOwner->FUN_141671a30() != 0)
+        {
+            bLand = 1;
+        }
+        else
+        {
+            efd::Point3 kPos = reinterpret_cast<Unk_GlOwnerSlots*>(m_pOwner)->vfunc_18();
+            float fDist = 0.0f;
+            if (((class CPhysXHelper*)GetPhysXHelper())->GetGroundDistance(kPos, &fDist, 200.0f) != 0 && fDist < 100.0f)
+                bLand = 1;
+        }
+    }
+    if (m_pOwner->GetClassID() == 0x6200044)
+        bLand = 0;
+    if (((AdditionalCliList*)m_pOwner->FUN_1416749a0())->FUN_140970a00() != 0 || bLand)
+        m_pOwner->vfunc_59(1, 0, 0, 0);
+}
+#endif  // !MS2_GMS2
 
 // @0x1417c9110
+#ifndef MS2_GMS2
 void StateGlide::vfunc_5(int n)
 {
     StateMoveSkill::vfunc_5(n);
@@ -205,6 +459,24 @@ void StateGlide::vfunc_5(int n)
         pPC->FUN_141676060(reinterpret_cast<const NiPoint3&>(efd::Point3::ZERO));
     m_pOwner->FUN_14166f8f0(0, 1);
 }
+#else   // MS2_GMS2
+void StateGlide::vfunc_5(int n)
+{
+    StateMoveSkill::vfunc_5(n);
+    ((GameObjectController*)m_pOwner->GetPhysicsBody())->StopJump();
+    m_pOwner->FUN_141670330(0);
+    m_pOwner->FUN_141670360(0);
+    m_pOwner->vfunc_47(true);
+    reinterpret_cast<CEffectService*>(((void*)TSingleton<CEffectService>::GetInstance()))->FUN_1411a6060(m_nEffect);
+    m_nEffect = 0;
+    m_nAnim = 99;
+    m_move.Reset();
+    MyPC* pPC = FUN_1417b84b0();
+    if (pPC != 0)
+        pPC->FUN_141676060(reinterpret_cast<const NiPoint3&>(efd::Point3::ZERO));
+    m_pOwner->FUN_14166f8f0(0, 1);
+}
+#endif  // !MS2_GMS2
 
 // @0x1417c9250
 void StateGlide::vfunc_7(int n)
@@ -226,6 +498,7 @@ void StateGlide::vfunc_8(double fTime)
 }
 
 // @0x1417c9360
+#ifndef MS2_GMS2
 void StateGlide::vfunc_9(double fTime)
 {
     if (m_nAnim != m_n10)
@@ -263,15 +536,64 @@ void StateGlide::vfunc_9(double fTime)
         m_nAnim = m_n10;
     }
 }
+#else   // MS2_GMS2
+void StateGlide::vfunc_9(double fTime)
+{
+    if (m_nAnim != m_n10)
+    {
+        if (m_nAnim == 99)
+        {
+            if (m_nEffect != 0)
+            {
+                reinterpret_cast<CEffectService*>(((void*)TSingleton<CEffectService>::GetInstance()))->FUN_1411a6060(m_nEffect);
+                Unk_EffectQuery query;
+                query.m_strName = m_move.GetEffectRun();
+                query.m_nObject = 0;
+                query.SetActor(m_pOwner->GetObjectId());
+                query.m_bFlag31 = true;
+                m_nEffect = reinterpret_cast<CEffectService*>(((void*)TSingleton<CEffectService>::GetInstance()))->FUN_1411a49c0(*reinterpret_cast<Unk_EffectTarget*>(static_cast<NoticeMessage*>(&query)));
+            }
+            CString strName = m_move.GetAniRun();
+            efd::utf8string strAnim(strName);
+            m_pOwner->PlayAnimation(strAnim, m_pOwner->FUN_1416713c0(), false, false);
+        }
+        else
+        {
+            if (m_nEffect != 0)
+            {
+                reinterpret_cast<CEffectService*>(((void*)TSingleton<CEffectService>::GetInstance()))->FUN_1411a6060(m_nEffect);
+                Unk_EffectQuery query;
+                query.m_strName = m_move.GetEffectIdle();
+                query.m_nObject = 0;
+                query.SetActor(m_pOwner->GetObjectId());
+                query.m_bFlag31 = true;
+                m_nEffect = reinterpret_cast<CEffectService*>(((void*)TSingleton<CEffectService>::GetInstance()))->FUN_1411a49c0(*reinterpret_cast<Unk_EffectTarget*>(static_cast<NoticeMessage*>(&query)));
+            }
+            CString strName = m_move.GetAniIdle();
+            efd::utf8string strAnim(strName);
+            m_pOwner->PlayAnimation(strAnim, m_pOwner->FUN_1416713c0(), false, false);
+        }
+        m_nAnim = m_n10;
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1417c9660
+#ifndef MS2_GMS2
 bool StateGlide::vfunc_28(MS2Ptr<StateSyncObject> p)
 {
     if (m_spRow == 0)
         return true;
     return m_spRow->m_nId != p->m_n68;
 }
+#else   // MS2_GMS2
+bool StateGlide::vfunc_28(MS2Ptr<StateSyncObject> p)
+{
+    return GetSkillId() != p->m_n64;
+}
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1417c9710
 int StateGlide::vfunc_22(MS2Ptr<StateSyncObject> p)
 {
@@ -396,6 +718,7 @@ MS2Ptr<StateData> StateGlide::vfunc_27()
 {
     return MS2Ptr<StateData>(new StateGlideData());
 }
+#endif  // !MS2_GMS2
 
 // @0x1417ca260
 int StateGlide::vfunc_1()

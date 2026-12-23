@@ -87,6 +87,11 @@ void ShowSystemNotice(const CStringW& text, int nA, int nB);   // notice
 MS2Ptr<CMsgBoxData> CreateMessageBox(int nType, CStringW text, void* pListener, CStringW tag);   // create a message box
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);                // show it
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, GetItemUseDialog, T, int)
+#endif  // MS2_GMS2
+
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(UIItemExtractionScrollDialog::Slot);
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(UIItemExtractionScrollDialog::SlotBag);
 
@@ -345,7 +350,7 @@ void UIItemExtractionScrollDialog::FUN_140e4a920(__int64 nItemUid)
         return;
     }
     MS2Ptr<CItem> spScroll(new CItem);
-    if (!spScroll->FUN_140523c40(spRow->m_nResultItemId, GetItemRank(spRow->m_nResultItemId), 0))
+    if (!spScroll->FUN_140523c40(spRow->m_nResultItemId, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(spRow->m_nResultItemId), 0))
         return;
     MS2Ptr<CItemData> spData(reinterpret_cast<CItemData*>(spScroll->GetData()));
     if (spData == 0)

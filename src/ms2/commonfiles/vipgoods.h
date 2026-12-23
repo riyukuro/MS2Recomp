@@ -108,7 +108,11 @@ public:
     void GetBenefitItems(ATL::CAtlArray<CVIPBenefitItemPtr>& rOut);         // 0x1408f6f20
     void GetGoodsList(ATL::CAtlArray<CVIPGoodsPtr>& rOut);                  // 0x1408f7010
     MS2Ptr<AdditionalLevelData> GetFirstEffect();      // 0x1408f70b0 the skill of the first effect
+#ifndef MS2_GMS2
     static void CheckInit();                       // 0x1408f86b0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit) { s_bInit = bInit; }    // 0x1408fb2a0
     static bool s_bInit;                    // DAT_143ab2630
 

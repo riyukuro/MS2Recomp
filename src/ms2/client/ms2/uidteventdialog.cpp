@@ -66,7 +66,7 @@ class ASTooltip : public AScript
 {
 public:
     ASTooltip(void* pOwner, int a1, int a2);
-    virtual ~ASTooltip();
+    virtual ~ASTooltip /*GMS2 ASTooltip() {} void GmsASTooltip*/();
     int FUN_1409e0d40(class CItem* pItem);
 private:
     void* m_40; void* m_48; void* m_50; void* m_58;
@@ -78,7 +78,7 @@ class CItem
 {
 public:
     CItem();
-    bool FUN_140523c40(int nId, int nRarity, int nFlag);
+    bool /*GMS2 int*/ FUN_140523c40(int nId, int nRarity, int nFlag);
     int FUN_14052b130(int nId, int nRarity, int nFlag);
     void SetCountClamped(int nCount);
 private:
@@ -121,6 +121,12 @@ class Unk_DTSound : public UIAlignWidgetManager { };
 class Unk_140e45740* GetAlignWidgetManager();   // C3: was GetAlignWidgetManager
 
 class UIMinimapDialog* FindMinimapDialog(int);   // C3: was FindMinimapDialog
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiminimapentity.h"
+MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog, UIMinimapDialog, int)
+#endif  // MS2_GMS2
 
 
 // ---- the "{0:02}:{1:02}:{2:02}" formatter (0x140f38940): StringFormat's 3-argument variadic body, but with its own

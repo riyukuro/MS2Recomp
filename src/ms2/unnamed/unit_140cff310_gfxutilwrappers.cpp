@@ -22,6 +22,10 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/client/ms2/uitencentaas2dialog.h"
 #include "ms2/client/ms2/uiwebbrowser.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/camera.h"
 #include "ms2/placeholder/asdisplayobject.h"
 #include "ms2/placeholder/asobj.h"
@@ -83,11 +87,20 @@ public:
 // The child clip lookup is uicashattenddialog's Unk_CadNode::FUN_140bc7400<Unk_CadCheck> (0x140bc7450): the exe folds the
 // movie clip instantiations into that one body. Its result is MS2Ptr<Unk_CadCheck>; this view of it is MS2Ptr<ASMovieClip>
 // for every member, and its dtor is the same body (0x1409b4a90, folded with MS2Ptr<ASMovieClip>'s).
+#ifndef MS2_GMS2
 class Unk_CadCheck;
-template<> class MS2Ptr<Unk_CadCheck> : public MS2Ptr<ASMovieClip> { public: ~MS2Ptr(); };
+template<> class MS2Ptr<Unk_CadCheck> : public MS2Ptr<ASMovieClip> { public: ~MS2Ptr /*GMS2 MS2Ptr() {} void GmsMS2Ptr*/(); };
 class Unk_CadNode : public ASDisplayObjectContainer { public:
-    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName);
+    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName /*GMS2 strName) { return FUN_140bc74a0<T>(m_value, strName); } template<class T> MS2Ptr<T> FUN_140bc74a0(const Scaleform::GFx::Value& v, const CString& strChild*/);
 };
+#else   // MS2_GMS2
+// Every lookup is a template of the original header, so the compiler sees that the result stays in the caller.
+typedef ASMovieClip Unk_CadCheck;
+class Unk_CadNode : public ASDisplayObjectContainer { public:
+    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName) { return FUN_140bc74a0<T>(m_value, strName); }
+    template<class T> MS2Ptr<T> FUN_140bc74a0(const Scaleform::GFx::Value& v, const CString& strName);
+};
+#endif  // !MS2_GMS2
 
 // The child lookups every AS container wrapper has (the six deep searches are the 0x2c1-byte instances, one per child
 // class). +0x18 the movie id, +0x20 the root value (AScript).
@@ -123,11 +136,62 @@ MS2_CHECK_SIZE(ASDisplayObjectContainer, 0x80);
 
 // ---- out-of-unit callees ----
 
+#ifndef MS2_GMS2
 MS2Ptr<ASDisplayObjectContainer> CreateDisplayObjectContainer(int nMovieId, const Scaleform::GFx::Value& v);
 template <class T> MS2Ptr<T> Unk_ASCreate(int nMovieId, const Scaleform::GFx::Value& v);   // C3: was FUN_140acc910 (T = ASButton)
 MS2Ptr<ASCheckBox> CreateCheckBox(int nMovieId, const Scaleform::GFx::Value& v);
 MS2Ptr<ASLabel> CreateASLabel(int nMovieId, const Scaleform::GFx::Value& v);
 MS2Ptr<ASTextField> FUN_1409b41a0(int nMovieId, const Scaleform::GFx::Value& v);
+#else   // MS2_GMS2
+inline MS2Ptr<ASDisplayObjectContainer> CreateDisplayObjectContainer(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<ASDisplayObjectContainer> sp(new ASDisplayObjectContainer(v, nMovieId));
+    return sp;
+}
+template <class T> inline MS2Ptr<T> Unk_ASCreate(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<T> sp(new T(v, nMovieId));
+    return sp;
+}
+inline MS2Ptr<ASCheckBox> CreateCheckBox(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<ASCheckBox> sp(new ASCheckBox(v, nMovieId));
+    return sp;
+}
+inline MS2Ptr<ASLabel> CreateASLabel(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<ASLabel> sp(new ASLabel(v, nMovieId));
+    return sp;
+}
+inline MS2Ptr<ASTextField> FUN_1409b41a0(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<ASTextField> sp(new ASTextField(v, nMovieId));
+    return sp;
+}
+// The search of the attendance window (uicashattenddialog.cpp).
+template<class T> __declspec(noinline) MS2Ptr<T> Unk_CadNode::FUN_140bc74a0(const Scaleform::GFx::Value& v, const CString& strName)
+{
+    MS2Ptr<ASDisplayObjectContainer> spObj = CreateDisplayObjectContainer(m_nMovieId, v);
+    if (!spObj->HasMember("getChildByName"))
+        return MS2Ptr<T>(0);
+    Scaleform::GFx::Value child = spObj->GetChildByName(strName);
+    if (child.IsObject())
+        return Unk_ASCreate<T>(m_nMovieId, child);
+    if (!spObj->HasMember("numChildren"))
+        return MS2Ptr<T>(0);
+    int nCount = spObj->GetNumChildren();
+    for (int i = 0; i < nCount; i++)
+    {
+        Scaleform::GFx::Value sub = spObj->GetChildAt(i);
+        if (!sub.IsObject())
+            continue;
+        MS2Ptr<T> spFound = FUN_140bc74a0<T>(sub, strName);
+        if (spFound.get() != 0)
+            return spFound;
+    }
+    return MS2Ptr<T>(0);
+}
+#endif  // !MS2_GMS2
 
 void FUN_1422c6380(Scaleform::GFx::Value& v, int n);
 void FUN_1422c63f0(Scaleform::GFx::Value& v, int n);
@@ -146,6 +210,11 @@ public:
     Scaleform::GFx::Value UpdateEntity(const char* szMethod, Scaleform::GFx::Value a1, bool a2); // "updateEntity"
 };
 UIWebBrowser* FindWebBrowser(int nUiId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIWebBrowser*, FindWebBrowser_x, UIWebBrowser, int)
+#define FindWebBrowser FindWebBrowser_x
+#endif  // MS2_GMS2
 
 // ---- .text$mn: the movie-child setters ----
 
@@ -395,10 +464,15 @@ void FUN_140d00a70(const Scaleform::GFx::Value& target, const Scaleform::GFx::Va
         return;
     ASDisplayObject a(target, 2);
     ASDisplayObject b(anchor, 2);
+#ifndef MS2_GMS2
     float fLeft = b.GetX();
     float fX = fLeft + (float)b.GetWidthCeil() + (float)nGap;
     float fY = b.GetY();
     a.SetPositionFloat(fX, fY);
+#else   // MS2_GMS2
+    float fX = b.GetX() + (float)b.GetWidthCeil() + (float)nGap;
+    a.SetPositionFloat(fX, b.GetY());
+#endif  // !MS2_GMS2
 }
 
 // @0x140d00b80

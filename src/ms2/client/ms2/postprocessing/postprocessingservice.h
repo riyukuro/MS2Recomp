@@ -166,8 +166,10 @@ public:
     Unk_AfterImageColor m_kBackground;                          // +0x1d8
     efd::SmartPointer<CPlaneReflectionSetting> m_spReflection;  // +0x1e8
     efd::SmartPointer<NiTextureEffect> m_spTextureEffect;       // +0x1f0
+#ifndef MS2_GMS2
     efd::SmartPointer<NiRenderListProcessor> m_spProcessor;     // +0x1f8
     efd::SmartPointer<MS2TextureDensityProcessor> m_spDensity;  // +0x200
+#endif  // !MS2_GMS2
     efd::SmartPointer<CDepthOfFieldManager> m_spDoF;            // +0x208
     bool m_b210;                                                // +0x210 mirrored view active
 };

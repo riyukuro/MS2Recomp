@@ -30,3 +30,10 @@ struct ClassObjectRegistrar
 {
     ClassObjectRegistrar(CStringW strName, ClassObjectCreateFn pfnCreate) { FUN_1401f7fe0()->SetAt(strName, pfnCreate); }
 };
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_ClassObject__dtor
+__declspec(noinline) inline ClassObject::~ClassObject() {}    // the image calls it everywhere
+#endif
+#endif  // MS2_GMS2

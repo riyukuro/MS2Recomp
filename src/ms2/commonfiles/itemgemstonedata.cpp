@@ -51,7 +51,7 @@ class Unk_LaunchOptions* GetLaunchOptions();   // C3: was GetLaunchOptions
 class Unk_LaunchOptions   // C3: member view for the former free stand-ins
 {
 public:
-    bool IsDisableValidate();
+    bool IsDisableValidate /*GMS2 IsValidateData*/();
 };
 extern MS2Ptr<CItemData> FUN_14053f870(int);
 CString FUN_140719210(long n);                                           // number text
@@ -138,7 +138,11 @@ int CItemGemStoneUpgradeTable::Load()
         XmlGetAttr((class TiXmlElement*)(pNode), strLevel, data->m_nSlot);
         XmlGetAttr((class TiXmlElement*)(pNode), strNext, (unsigned&)data->m_nLinked);
         XmlGetAttr((class TiXmlElement*)(pNode), strIcon, data->m_strName);
+#ifndef MS2_GMS2
         if (!((class Unk_LaunchOptions*)(void*)(((void*)GetLaunchOptions())))->IsDisableValidate())
+#else   // MS2_GMS2
+        if (((class Unk_LaunchOptions*)(void*)(((void*)GetLaunchOptions())))->IsValidateData())
+#endif  // !MS2_GMS2
         {
             int nTransfer = 0;
             {
@@ -261,6 +265,7 @@ int CItemGemStoneUpgradeTable::Reload()
     return nResult;
 }
 
+#ifndef MS2_GMS2
 // @0x1405b27c0
 void CItemGemStoneUpgradeTable::CheckInit()
 {
@@ -271,6 +276,7 @@ void CItemGemStoneUpgradeTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1405b36e0
 void CItemGemStoneUpgradeTable::SetInit(bool b)

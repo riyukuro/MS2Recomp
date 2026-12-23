@@ -105,7 +105,11 @@ public:
     static int ParseExceptMap(TiXmlElement* pElem, const char* pszName, ATL::CAtlArray<Unk_MapRange>& aOut);   // 0x140d45660
 
     // @0x140d47ae0
+#ifndef MS2_GMS2
     static void CheckInit();
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x140d49d80
     static void SetInit(bool bInit) { s_bInit = bInit; }
     static bool s_bInit;                                        // DAT_143ac2b28

@@ -172,7 +172,7 @@ void StateHomemade::vfunc_4(StateData* pData)
         GetFunctionCubeService()->CollectHomemadeCubes(aCubes, reinterpret_cast<PC*>(pRider)->GetAccountId());
         for (size_t i = 0; i < aCubes.GetCount(); i++)
         {
-            if (aCubes[i]->FUN_141229000(0) == 0)
+            if (aCubes[i]->FUN_141229000(0 /*GMS2 */) == 0)
                 continue;
             float fDist = (reinterpret_cast<Unk_HmPos*>(m_pOwner)->vfunc_18() - aCubes[i]->GetPosition()).Length();
             if (fDist > *static_cast<Client::Constants*>(GetClientConstants())->MasteryObjectInteractionDistance.Get())
@@ -328,7 +328,7 @@ int StateHomemade::HasCubeInReach(int nMode)
     for (size_t i = 0; i < aCubes.GetCount(); i++)
     {
         MS2Ptr<CHomemadeCubeObject> spCube = aCubes[i];
-        if (nMode != 0 && spCube->FUN_141229000(1) == 0)
+        if (nMode != 0 && spCube->FUN_141229000(1 /*GMS2 */) == 0)
             continue;
         float fDist = (reinterpret_cast<Unk_HmPos*>(m_pOwner)->vfunc_18() - spCube->GetPosition()).Length();
         if (fDist > *static_cast<Client::Constants*>(GetClientConstants())->MasteryObjectInteractionDistance.Get())
@@ -369,7 +369,7 @@ void StateHomemade::SendFunctionCubeMode5()
     std::vector<MS2Ptr<CHomemadeCubeObject> > aUsable;
     for (size_t i = 0; i < m_aCubes.size(); i++)
     {
-        if (m_aCubes[i]->FUN_141229000(0) == 0)
+        if (m_aCubes[i]->FUN_141229000(0 /*GMS2 */) == 0)
             continue;
         aUsable.push_back(m_aCubes[i]);
     }

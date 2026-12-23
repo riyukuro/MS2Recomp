@@ -68,7 +68,11 @@ struct Unk_AuConfig
     Unk_AuCfgValue m_df88;
     Unk_AuCfgValue m_dfe0;              // +0xdfe0 the distance the tooltip shows within
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 CStringW GetStringCommonByKey(const CStringW& str);                    // the localized text of a string key
 void FUN_1422bcd70(Scaleform::GFx::Value* pValue, float f);
 void SetString(Scaleform::GFx::Value* pValue, const char* sz);

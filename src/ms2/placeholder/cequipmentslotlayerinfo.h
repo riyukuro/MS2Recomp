@@ -35,3 +35,13 @@ MS2_CHECK_SIZE(CEquipmentSlotLayerInfo, 0x58);
 MS2_CHECK_OFFSET(CEquipmentSlotLayerInfo, m_end, 0x28);
 MS2_CHECK_OFFSET(CEquipmentSlotLayerInfo, m_nKind, 0x40);
 MS2_CHECK_OFFSET(CEquipmentSlotLayerInfo, m_timer, 0x4c);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CEquipmentSlotLayerInfo__IsActive
+inline bool CEquipmentSlotLayerInfo::IsActive()
+{
+    return m_bActive;
+}
+#endif
+#endif  // MS2_GMS2

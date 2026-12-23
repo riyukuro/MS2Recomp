@@ -71,7 +71,7 @@ int UIHomePasswordDialog::vfunc_65()
 void UIHomePasswordDialog::vfunc_67()
 {
     COutPacket packet(static_cast<int>(SendOp::FunctionCube), 0);
-    packet.WriteUInt8(7);
+    packet.WriteUInt8(7 /*GMS2 6*/);
     packet.WriteUnicodeStringA(m_178);
     FUN_140710590(packet);
     UIDialog::vfunc_67();

@@ -124,6 +124,10 @@ public:
 class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(const CString& strName, MS2Ptr<T>& out); };   // C3: the child binder (0x140bc6d10, uicashattenddialog.cpp)
 // The scrolling list at +0x178: slots 24/25 take the visibility and the slot array.
 #include "ms2/placeholder/asmultiselecttilecachelist.h"   // C3: the gift list is ASTileCacheList (was the stand-in Unk_140bfc2e0); slots 24/25 via ASMultiSelectTileCacheList
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 class UIAllianceQuestDialog : public UIDialog { public: MS2Ptr<ASTileCacheList> FUN_140bfa760(const CString& strName); };   // C3: 0x140bfa760, the list child lookup
 //
 //
@@ -397,11 +401,23 @@ void UIAttendGiftDialog::OnLoadComplete()
     BindDragBar("m_dragBar");
     FUN_14102f870("m_giftList",m_giftList);
     do { m_30->FUN_140bbe640<ASButton>("m_payAttendButton", reinterpret_cast<MS2Ptr<ASButton>&>(m_pay));
+#ifndef MS2_GMS2
     if(m_pay==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(64),__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+    if(m_pay==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
     do { m_30->FUN_140bbe640<ASButton>("m_detailButton", reinterpret_cast<MS2Ptr<ASButton>&>(m_detail));
+#ifndef MS2_GMS2
     if(m_detail==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(65),__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+    if(m_detail==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
     do { m_30->FUN_140bbe640<ASButton>("m_usePointButton", reinterpret_cast<MS2Ptr<ASButton>&>(m_usePoint));
+#ifndef MS2_GMS2
     if(m_usePoint==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(66),__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+    if(m_usePoint==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
     m_buttons.RemoveAll();
     for(unsigned int i=0;i<3;i++) {
         MS2Ptr<ASButton> button;
@@ -454,7 +470,7 @@ void UIAttendGiftDialog::FUN_14102cf30(const Scaleform::GFx::FunctionHandler::Pa
                 if(found.get()!=0) couponUid=found->GetItemUid();
             }
             CStringW text=FUN_14028dfa0(strKey,*(const unsigned*)&remain,m_selected->GetPayCost());
-            MS2Ptr<CMsgBoxData> box=FUN_140d73f20(text,0x19);
+            MS2Ptr<CMsgBoxData> box=FUN_140d73f20(text,0x19 /*GMS2 0x18*/);
             if(box.get()!=0) {
                 box->SetButtonPreset(1);
                 box->SetCheckbox0(GetStringCommonByKey(L"s_attendGift_payAttend_coupon"),couponUid!=0);
@@ -499,7 +515,12 @@ void UIAttendGiftDialog::UpdateEventButtons()
             CStringW strTo=FormatMonthDay(events[i]->GetEndTime());
             m_buttons[i]->vfunc_3(1);
             m_buttons[i]->FUN_1422cdfb0(FUN_14028dfa0<CStringW,CStringW,CStringW>(L"s_attendGift_title_name",strFrom,strTo,events[i]->GetTitleWithPoints()));
+#ifndef MS2_GMS2
             m_buttons[i]->SetSelected(events[i]==m_selected.get());
+#else   // MS2_GMS2
+            int bSelected=m_selected.get()==events[i].get();
+            m_buttons[i]->SetSelected(bSelected);
+#endif  // !MS2_GMS2
         }
     }
 }
@@ -539,7 +560,7 @@ void UIAttendGiftDialog::UpdateGiftList()
                 {
                     MS2Ptr<CItem> item(new CItem);
                     ItemAble* it3=&static_cast<ItemAble&>(*reward.operator->());
-                    if(item->FUN_14052b130(id,it3->vfunc_o18_1(),0)) {
+                    if(item->FUN_14052b130(id,it3 /*GMS2 static_cast<ItemEntity*>(it3)*/->vfunc_o18_1 /*GMS2 FieldRank*/(),0)) {
                         ASTooltip tip(WorldService::GetInstance()->GetLocalPlayer(),8,2);
                         if(tip.FUN_1409e0d40(item.get())) {
                             tip.SetTooltipAlign(1);

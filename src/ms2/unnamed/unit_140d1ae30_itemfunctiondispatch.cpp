@@ -289,9 +289,9 @@ __declspec(selectany) extern errno_t(__cdecl* const ms2_pfnMemmoveS)(void*, size
 // ---- dynamic initializers (.text$di) ----
 
 // @0x1400d1f70
-static ATL::CAtlMap<CStringW, Unk_ItemUseFunc, ATL::CStringElementTraits<CStringW> > s_itemUseFuncs;
+static /*GMS2 ::*/ ATL::CAtlMap<CStringW, Unk_ItemUseFunc, ATL::CStringElementTraits<CStringW> > s_itemUseFuncs;
 // @0x1400d1fc0
-static std::map<unsigned, DWORD> s_itemUseMap;   // item id -> last use tick (the exe type is map<unsigned,unsigned>; stand-in: worldservice.cpp claims the pair ctor names)
+static /*GMS2 ::*/ std::map<unsigned, DWORD> s_itemUseMap;   // item id -> last use tick (the exe type is map<unsigned,unsigned>; stand-in: worldservice.cpp claims the pair ctor names)
 // @0x1400d1ff0
 static CStringW s_strChangeCharName(L"changeCharName");
 // @0x1400d2020
@@ -420,7 +420,9 @@ void RegisterItemUseFuncs()
     s_itemUseFuncs.SetAt(L"ChatEmoticonAdd", ChatEmoticonAdd);
     s_itemUseFuncs.SetAt(L"OpenItemBoxLimitedQuantity", OpenItemBoxLimitedQuantity);
     s_itemUseFuncs.SetAt(L"OpenGachaBox", OpenGachaBox);
+#ifndef MS2_GMS2
     s_itemUseFuncs.SetAt(L"QuestStart", QuestStart);
+#endif  // !MS2_GMS2
 }
 
 // Can the local player use the item now (cooldown, item lock, PC bang / VIP / wedding items, level, job, gender,
@@ -566,7 +568,11 @@ int UseItemCheckCapacity(CItem* pItem, CStringW& strTab, __int64* pnOver)
     {
         int nBoxId = 0;
         if (pRecord->function.name == L"OpenItemBox")
+#ifndef MS2_GMS2
             nBoxId = pRecord->function.arg0;
+#else   // MS2_GMS2
+            nBoxId = pRecord->function.parameter.FUN_1408d1fd0(0, 0);
+#endif  // !MS2_GMS2
         else if (pRecord->function.name == L"OpenItemBoxWithKey")
             nBoxId = ((ItemFunctionArgs&)(pRecord->function.parameter)).FUN_1408d1fd0(5, 0);
         TSingleton<ItemDropTable>::GetInstance()->GetBoxItems(nBoxId, context, drops, false);

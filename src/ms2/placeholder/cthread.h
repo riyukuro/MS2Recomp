@@ -22,3 +22,41 @@ private:
     HANDLE m_thread;
 };
 MS2_CHECK_SIZE(CThread,0x18);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CThread__dtor
+inline CThread::~CThread()
+{
+    FUN_1401d2fa0();
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CThread__FUN_1401d3510
+inline int CThread::FUN_1401d3510(DWORD dwTimeout)
+{
+    if (m_thread == 0)
+        return 1;
+    else if (m_threadId == GetCurrentThreadId())
+        return 0;
+    DWORD dwResult = WaitForSingleObject(m_thread, dwTimeout);
+    if (dwResult != 0)
+        MessageBeep(0x20);
+    return dwResult == 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CThread__ctor
+inline CThread::CThread()
+    : m_threadId(0), m_thread(0)
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CThread__FUN_1401d2fa0
+inline void CThread::FUN_1401d2fa0()
+{
+    m_threadId = 0;
+    HANDLE hThread = (HANDLE)_InterlockedExchangePointer(&m_thread, 0);
+    if (hThread != 0)
+        CloseHandle(hThread);
+}
+#endif
+#endif  // MS2_GMS2

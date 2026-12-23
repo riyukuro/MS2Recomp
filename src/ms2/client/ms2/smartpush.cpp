@@ -158,8 +158,16 @@ class Unk_SpInstrument : public CInstrumentManager
 {
 };
 struct Unk_PmFixedItem* GetInstrumentManager();   // C3: was GetInstrumentManager
+#ifndef MS2_GMS2
 template <class T> T* Unk_FmGetDialog(eUIClassID nId);   // 0x140cdee10 for UISystemShopDialog (fishingmanager)
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_FmGetDialog, T, eUIClassID)
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> T* Unk_ImGetDialog(int nId);   // C3: was FUN_140d0c040
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_ImGetDialog, T, int)
+#endif  // !MS2_GMS2
 
 // The local player as a game object: only slot 18 (the position, efd::Point3 by value) is used.
 class Unk_SpGameObj
@@ -1268,7 +1276,7 @@ int CSmartPushAutoFunctionCubeObject::vfunc_6()
     if (!((class Unk_SpHome*)Unk_AkoHouseSvc::GetInstance())->FUN_1410d5640())
         return 0;
     CHomemadeCubeObject* pCube = FUN_140dd4230();
-    if (pCube != 0 && pCube->FUN_141229000(1) != 0)
+    if (pCube != 0 && pCube->FUN_141229000(1 /*GMS2 */) != 0)
         return 1;
     return 0;
 }
@@ -1503,6 +1511,7 @@ CStringW CSmartPushAutoFarmingBuff::GetTypeName()
     return CStringW(L"CSmartPushAutoFarmingBuff");
 }
 
+#ifndef MS2_GMS2
 // @0x140dd5340
 int FindBestBuffItemId(int nAbility)
 {
@@ -1538,6 +1547,7 @@ int FindBestBuffItemId(int nAbility)
     }
     return nItemId;
 }
+#endif  // !MS2_GMS2
 
 // @0x140dd7930
 void CSmartPush::vfunc_2()

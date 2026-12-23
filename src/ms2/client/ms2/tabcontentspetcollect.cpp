@@ -132,7 +132,7 @@ class Unk_ModelViewCamera   // uimodelview.h's camera preset (0x30), unit-local 
     int n28, n2c;
 };
 typedef Unk_ModelViewCamera Unk_PetBoxCameraData; MS2_CHECK_SIZE(Unk_ModelViewCamera, 0x30);
-float FUN_141b48480(int a, int b);
+float FUN_141b48480(int a, int /*GMS2 const CString&*/ b);
 // (Unk_ModelViewCamera::ApplyRideeCamera is declared in the camera class above)
 class Unk_PcActor
 {
@@ -212,7 +212,7 @@ void TabContentsPetCollect::SetTotalCount()
         }
         CStringW strTotal = FUN_14028dfa0<int>(CStringW(L"s_pet_collect_collect_total_cout"), nCount);
         ASObj obj(2);
-        obj.SetWStringMember("total", strTotal);
+        obj.SetWStringMember /*GMS2 obj.PutWString*/("total", strTotal);
         m_ui->FUN_140acd1f0("setTotalCount", AScript(obj));
     }
 }
@@ -270,7 +270,7 @@ MS2_REPLACE_METHOD(0x140cacc30, TabContentsPetCollect, FUN_140cacc30, 166, 0xC8B
         MS2Ptr<CPetData> spPet = TSingleton<CPetDataTable>::GetInstance()->Find(*pPet); \
         if (spPet == 0) \
             continue; \
-        MS2Ptr<CNpcData> spNpc = FindNpcData(spPet->GetId()); \
+        MS2Ptr<CNpcData> spNpc = FindNpcData(spPet->GetId /*GMS2 GetNpcId*/()); \
         if (spNpc == 0) \
             continue; \
         int nGrade = GetPetManager()->GetCountByKey(*pPet); \
@@ -279,7 +279,7 @@ MS2_REPLACE_METHOD(0x140cacc30, TabContentsPetCollect, FUN_140cacc30, 166, 0xC8B
         CString strIcon; \
         MS2Ptr<CItemData> spData = FUN_14053f870(spPet->GetItemId(1)); \
         if (spData.get() != 0) \
-            strIcon = spData->GetIconPath(); \
+            strIcon = spData->GetIconPath /*GMS2 GetPlainIconPath*/(); \
         objPet.SetStringMember("iconPath", strIcon); \
         objPet.SetMemberUInt("petID", *pPet); \
         objPet.SetIntMember("grade", nGrade); \
@@ -522,7 +522,7 @@ void TabContentsPetCollect::vfunc_7(void* a1, TPtr<Unk_UISwfEntity_25> a2, void*
     kCamera.target += pActor->vfunc_18();
     kCamera.eye += kCamera.target;
     reinterpret_cast<Unk_PcCamera*>(reinterpret_cast<UIAvatarBase*>(m_avatar.operator->())->GetView().operator->())->vfunc_13(kCamera);
-    float fScale = FUN_141b48480(0xb, 0);
+    float fScale = FUN_141b48480(0xb, 0 /*GMS2 ""*/);
     m_avatar->vfunc_19(fScale, 0);
 }
 MS2_REPLACE_METHOD(0x140cae970, TabContentsPetCollect, vfunc_7, 654, 0x0C22A2BD);
@@ -546,7 +546,7 @@ int TabContentsPetCollect::vfunc_o178_0(void* pAvatar)
     Unk_PcActor* pActor = reinterpret_cast<Unk_PcActor*>(m_avatar->vfunc_24());
     if (pActor == 0)
         return 0;
-    float fScale = FUN_141b48480(0xb, 0);
+    float fScale = FUN_141b48480(0xb, 0 /*GMS2 ""*/);
     m_avatar->vfunc_19(fScale, 1);
     return 1;
 }

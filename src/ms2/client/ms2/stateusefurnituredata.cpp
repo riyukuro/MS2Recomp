@@ -40,9 +40,15 @@
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x70];
     CString m_str70;                                         // +0x70
     char m_pad_78[0xb8 - 0x78];
+#else   // MS2_GMS2
+    char m_pad_00[0x90];
+    CString m_str70;   // +0x90
+    char m_pad_98[0x50];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);
 
@@ -52,7 +58,7 @@ MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);
 class Unk_PCBaseComp_b18 : public CPtred
 {
 public:
-    char m_pad_18[0x38];
+    char m_pad_18[0x38 /*GMS2 0x44*/];
     Vector3 m_vPos50;                                // +0x50
 };
 class CSkillRecord : public Unk_PCBaseComp_b18 {};
@@ -99,9 +105,11 @@ template <> CFunctionCubeObject* MS2Ptr<CFunctionCubeObject>::get() const;      
 template <> bool MS2Ptr<CFunctionCubeObject>::operator==(CFunctionCubeObject* p) const;   // 0x140965280
 template <> MS2Ptr<CFunctionCubeObject>& MS2Ptr<CFunctionCubeObject>::operator=(const MS2Ptr& o);   // 0x140dd7170
 template <> MS2Ptr<CFunctionCubeObject>& MS2Ptr<CFunctionCubeObject>::operator=(int);   // 0x141126230
+#ifndef MS2_GMS2
 template <> MS2Ptr<FunctionCubeData>::MS2Ptr(const MS2Ptr& o);                  // 0x140ca60f0
 template <> MS2Ptr<FunctionCubeData>::~MS2Ptr();                                // 0x140ca62a0
 template <> FunctionCubeData* MS2Ptr<FunctionCubeData>::operator->() const;     // 0x1409658d0
+#endif  // !MS2_GMS2
 
 // A Point3 of a derived type, so vfunc_19 copies kPos twice as the exe does.
 struct Unk_UfDirRet : public efd::Point3
@@ -304,12 +312,12 @@ void StateUseFurniture::vfunc_8(double fTime)
         pPC->vfunc_59(3, 0, 0, 0);
     else
     {
-        MS2Ptr<CSkillRecord> spRec = pPC->vfunc_104(true, false, false);
+        MS2Ptr<CSkillRecord> spRec = pPC->vfunc_104(true, false /*GMS2 true*/, false);
         if (spRec.get() != 0)
         {
             spRec->m_vPos50 = m_vPos;
             pPC->vfunc_19(reinterpret_cast<const efd::Point3&>(m_vPos));
-            pPC->vfunc_102(spRec);
+            pPC->vfunc_102(spRec /*GMS2 spRec, 1*/);
         }
     }
 }

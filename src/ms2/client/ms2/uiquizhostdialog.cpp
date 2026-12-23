@@ -19,6 +19,16 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/ms2format.h"
+CStringW FUN_14028dfa0(const CStringW& key, const fmt::ArgList& args);
+
+static __forceinline CStringW gms2_StringByKey(CStringW strKey)
+{
+    return FUN_14028dfa0(strKey, fmt::ArgList());
+}
+#endif  // MS2_GMS2
+
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 
 // The SWF dialog object handed around by the UI library (the exe's dynamic_cast targets).
@@ -144,7 +154,11 @@ void SendQuestion(UIQuizHostDialog* pDialog, const CStringW& strQuestion)
 void OnFinishEvent(UIQuizHostDialog* pDialog)
 {
     if (pDialog->m_nRound < 2) {
+#ifndef MS2_GMS2
         CStringW strText = GetStringByKey(CStringW(L"s_ugcox_finish_fail_by_round"));
+#else   // MS2_GMS2
+        CStringW strText = gms2_StringByKey(CStringW(L"s_ugcox_finish_fail_by_round"));
+#endif  // !MS2_GMS2
         FUN_1412751b0(strText, 20);
     } else {
         FUN_140dff970();

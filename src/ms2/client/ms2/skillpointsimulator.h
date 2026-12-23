@@ -14,6 +14,7 @@
 #include "ms2/placeholder/ascript.h"
 #include "ms2/placeholder/cptred.h"
 
+#ifndef MS2_GMS2
 class CSkillPointSimulator : public CPtred
 {
 public:
@@ -65,3 +66,6 @@ private:
 MS2_CHECK_SIZE(CSkillPointSimulator, 0x150);
 MS2_CHECK_OFFSET(CSkillPointSimulator, m_mapEdit, 0x70);
 MS2_CHECK_OFFSET(CSkillPointSimulator, m_mapExtra, 0x140);
+#else   // MS2_GMS2
+#include "ms2/client/ms2/skillpointsimulator_gms2.h"
+#endif  // !MS2_GMS2

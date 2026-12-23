@@ -70,8 +70,10 @@ void Unk_PerfLog::LogInterval(const char* pszFormat, ...)
     unsigned long nDeltaFirst = nNow - m_nFirstTick;
     if (!bEmpty) {
         m_nCount++;
+#ifndef MS2_GMS2
         Unk_PerfLogInfo(GetLogString(), 0, 0, 1, L"[{0}_{1}:{2} {3}/{4}]",
                         m_strLabel, m_nCount, m_strMessage, nDeltaLast, nDeltaFirst);
+#endif  // !MS2_GMS2
     }
     m_nLastTick = nNow;
 

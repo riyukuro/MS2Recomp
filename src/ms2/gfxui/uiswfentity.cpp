@@ -350,7 +350,7 @@ void UISwfEntity::FUN_1422dc450()
         GetAlignWidgetManager()->RequestLayout(0);
     else
         vfunc_43();
-    if (m_30.get())
+    if (m_30.get /*GMS2 m_30.operator->*/())
         m_60 = 0;
 }
 MS2_REPLACE_METHOD(0x1422DC450, UISwfEntity, FUN_1422dc450, 109, 0x311852C0);
@@ -422,7 +422,7 @@ void UISwfEntity::vfunc_19()
         GetAlignWidgetManager()->RequestLayout(1);
     else
         vfunc_43();
-    if (m_30.get())
+    if (m_30.get /*GMS2 m_30.operator->*/())
         m_60 = 0;
 }
 MS2_REPLACE_METHOD(0x1422DC580, UISwfEntity, vfunc_19, 127, 0x1E072301);

@@ -102,18 +102,18 @@ public:
 
     CLockCriticalSection lock;
     ItemMap items;
-    ItemArray slots[15];
-    int extraSlots[15];
+    ItemArray slots[15 /*GMS2 17*/];
+    int extraSlots[15 /*GMS2 17*/];
     int autoEquipEnabled;
     __int64 pendingItem;
     ATL::CAtlList<ItemPtr> autoEquipQueue;
     ATL::CAtlList<__int64> excludedItems;
 };
-MS2_CHECK_SIZE(Unk_Inventory, 0x2e8);
+MS2_CHECK_SIZE(Unk_Inventory, 0x2e8 /*GMS2 0x330*/);
 MS2_CHECK_OFFSET(Unk_Inventory, items, 0x30);
 MS2_CHECK_OFFSET(Unk_Inventory, slots, 0x60);
-MS2_CHECK_OFFSET(Unk_Inventory, extraSlots, 0x240);
-MS2_CHECK_OFFSET(Unk_Inventory, autoEquipEnabled, 0x27c);
-MS2_CHECK_OFFSET(Unk_Inventory, pendingItem, 0x280);
-MS2_CHECK_OFFSET(Unk_Inventory, autoEquipQueue, 0x288);
-MS2_CHECK_OFFSET(Unk_Inventory, excludedItems, 0x2b8);
+MS2_CHECK_OFFSET(Unk_Inventory, extraSlots, 0x240 /*GMS2 0x280*/);
+MS2_CHECK_OFFSET(Unk_Inventory, autoEquipEnabled, 0x27c /*GMS2 0x2c4*/);
+MS2_CHECK_OFFSET(Unk_Inventory, pendingItem, 0x280 /*GMS2 0x2c8*/);
+MS2_CHECK_OFFSET(Unk_Inventory, autoEquipQueue, 0x288 /*GMS2 0x2d0*/);
+MS2_CHECK_OFFSET(Unk_Inventory, excludedItems, 0x2b8 /*GMS2 0x300*/);

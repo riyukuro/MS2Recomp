@@ -110,12 +110,16 @@ public:
 
     static int LoadTable();                                 // 0x140978fd0 Table/addressName.xml
     static Unk_AddressPtr GetAddress(int nMapCode, int nBlockCode);    // 0x1409794b0
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x14097a370
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x14097beb0
 
     // Display texts (invented names): the string table 3 entry of an id, or empty when the row does not exist.
     static CStringW GetText(int nId);                                               // 0x140979570
-    static CStringW GetTextChecked(int nId, int nType, int nUnused);                // 0x1409795f0
+    static /*GMS2 __declspec(noinline) static*/ CStringW GetTextChecked(int nId, int nType, int nUnused);                // 0x1409795f0
     static CStringW FormatChecked(int nId, int nType, int nUnused, CStringW strArg);  // 0x1409796e0
     static CStringW GetBuddyText(__int64 nCharId, int nId, int nType, int nUnused);   // 0x1409797c0
     static CStringW FormatBuddy(__int64 nCharId, int nId, int nType, int nUnused, CStringW strArg);  // 0x1409798a0

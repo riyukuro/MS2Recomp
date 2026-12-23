@@ -114,7 +114,11 @@ bool CItemSocketSystemUtil::EnableSocketUnlockFunction::Init(MS2Ptr<CItem> pItem
 {
     if (pItem == (CItem*)0 || pItem.get()->GetSocket() == 0)
         return false;
+#ifndef MS2_GMS2
     m_n18 = ((class CItemData*)(void*)(pItem.get()->GetData()))->GetOriginOrItemId();
+#else   // MS2_GMS2
+    m_n18 = pItem.get()->GetItemId();
+#endif  // !MS2_GMS2
     m_n1C = pItem.get()->GetRarity();
     m_n20 = pItem.get()->GetItemUid();
     m_n28 = ((class CItemSocket*)(void*)(pItem.get()->GetSocket()))->GetOpenSlotCount();
@@ -130,7 +134,11 @@ bool CItemSocketSystemUtil::EnableSocketUnlockFunction::Matches(MS2Ptr<CItem> pI
         return false;
     if (m_n20 == (unsigned __int64)pItem.get()->GetItemUid())
         return false;
+#ifndef MS2_GMS2
     if (m_n18 != ((class CItemData*)(void*)(pItem.get()->GetData()))->GetOriginOrItemId() || m_n1C != pItem.get()->GetRarity())
+#else   // MS2_GMS2
+    if (m_n18 != pItem.get()->GetItemId() || m_n1C != pItem.get()->GetRarity())
+#endif  // !MS2_GMS2
         return false;
     void* pEnhance = pItem.get()->GetSocket();
     if (pEnhance == 0 || ((class CItemSocket*)(void*)(pEnhance))->GetMaxSlot() == 0)
@@ -172,7 +180,11 @@ public:
     unsigned int GetSaleGemStoneUpgradeRate();
 };
 void* GetGameRule();
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 int FUN_1406198a0(int nBase, float fRate);                          // (int)(nBase * fRate + 1e-6)
 unsigned int FUN_140482050(unsigned int, unsigned int);  // C3: the definition's signature
 class Unk_BmPriceMgr* GetLuaClient();   // C3: was GetLuaClient
@@ -181,7 +193,15 @@ class CLua   // C3: member view for the former free stand-ins
 public:
     bool CalcItemSocketMaxCount(int, int, unsigned short, int, int*);
     int Round(double, int);
+
+#ifdef MS2_GMS2
+    bool CalcGemStonePutOffPrice(int nGrade, unsigned short nLevel, int nSkinType, int* pTag, int* pCount);
+#endif  // MS2_GMS2
 };
+
+#ifdef MS2_GMS2
+class CLuaClient;
+#endif  // MS2_GMS2
 CStringW GetIconCodeName(int nType);                                  // the name of a slot type
 CStringW GetStringCommon(int nStringId);                              // a string table text
 
@@ -1170,7 +1190,12 @@ bool FUN_14062a3d0(MS2Ptr<CItem> spItem, int nSlot, MS2Ptr<CItem> spGem, Delegat
     unsigned short nRate = FUN_140626f20(spGem->GetItemId());
     int nFeeItem = 0;
     int nFeeCount = 0;
+#ifndef MS2_GMS2
     FUN_1406284f0(nRate, spItem->GetData()->GetSkinType(), &nFeeItem, &nFeeCount);
+#else   // MS2_GMS2
+    if (!((CLua*)(void*)TSingleton<CLuaClient>::GetInstance())->CalcGemStonePutOffPrice(spItem->GetRarity(), nRate, spItem->GetData()->GetSkinType(), &nFeeItem, &nFeeCount))
+        return false;
+#endif  // !MS2_GMS2
     CStringW strMsg;
     int nSocketNo = nTarget + 1;
     unsigned nFeeName = TSingleton<CItemDataTable>::GetInstance()->GetTagItemId((ItemTagKey)nFeeItem);
@@ -1240,7 +1265,11 @@ CStringW FUN_14062b020(MS2Ptr<CItemOption> spOption)
             MS2Ptr<BaseOption> spBase = mapRandom.GetValueAt(pos);
             if (spBase == (BaseOption*)0)
                 continue;
+#ifndef MS2_GMS2
             return FUN_140631600(nType, spBase.get());
+#else   // MS2_GMS2
+            return gms2_FormatGemStat(nType, spBase);
+#endif  // !MS2_GMS2
         }
     }
     Unk_SocketSpecialMap& mapExtra = spOption->GetSpecialMap(0);
@@ -1270,6 +1299,7 @@ MS2_REPLACE(0x14062AD80, FUN_14062ad80, 215, 0x5D6DA17D);
 
 // @0x14062aeb0
 CStringW FUN_14062aeb0(int nItemId, int nRank)
+#ifndef MS2_GMS2
 {
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == (CItemData*)0)
@@ -1278,6 +1308,13 @@ CStringW FUN_14062aeb0(int nItemId, int nRank)
     MS2Ptr<CItemOption> spOption = reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->CreateOption(spData, nRank, &kRandom);
     return FUN_14062b020(spOption);
 }
+#else   // MS2_GMS2
+{
+    Unk_Random kRandom(0);
+    MS2Ptr<CItemOption> spOption = reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->CreateOption(nItemId, nRank, &kRandom);
+    return FUN_14062b020(spOption);
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x14062AEB0, FUN_14062aeb0, 351, 0x74D6C1BF);
 
 // @0x14062ae60
@@ -1445,8 +1482,9 @@ MS2Ptr<CItemSocketData> CItemSocketTable::Find(unsigned nItemId, int nGrade)
 MS2_REPLACE_METHOD(0x14062D330, CItemSocketTable, Find, 366, 0x63FC37F3);
 
 // @0x14062d4b0
-unsigned CItemSocketTable::GetMaxSocketCount(int nSocketId, int nGrade, MS2Ptr<CItemData> spData)
+unsigned CItemSocketTable::GetMaxSocketCount(int nSocketId, int nGrade, MS2Ptr<CItemData /*GMS2 CItem*/> spData)
 {
+#ifndef MS2_GMS2
     if (spData == 0)
         return 0;
     if (!IsSocketFeatureEnabled(spData))
@@ -1466,12 +1504,33 @@ unsigned CItemSocketTable::GetMaxSocketCount(int nSocketId, int nGrade, MS2Ptr<C
     if (spRow == 0)
         return 0;
     return spRow->m_nMaxCount;
+#else   // MS2_GMS2
+    if (spData == 0 || spData->GetData() == 0)
+        return 0;
+    if (!IsSocketFeatureEnabled(spData))
+        return 0;
+    if (spData->IsLapenshard())
+        return 0;
+    if (nSocketId == 0)
+    {
+        unsigned nLevel = spData->GetRequiredLevel();
+        MS2Ptr<CItemData> spRow(spData->GetData());
+        int nCount = 0;
+        ((class CLua*)(void*)(((void*)GetLuaClient())))->CalcItemSocketMaxCount(spRow->GetEquipSubtype(), nGrade, (unsigned short)nLevel, spRow->GetSkinType(), &nCount);
+        return nCount;
+    }
+    MS2Ptr<CItemSocketData> spRow = Find(nSocketId, nGrade);
+    if (spRow == 0)
+        return 0;
+    return spRow->m_nMaxCount;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14062D4B0, CItemSocketTable, GetMaxSocketCount, 557, 0x9F3A57AF);
 
 // @0x14062d6f0
-unsigned CItemSocketTable::GetInitialSocketCount(int nSocketId, int nGrade, MS2Ptr<CItemData> spData)
+unsigned CItemSocketTable::GetInitialSocketCount(int nSocketId, int nGrade, MS2Ptr<CItemData /*GMS2 CItem*/> spData)
 {
+#ifndef MS2_GMS2
     unsigned nCount = 0;
     if (nSocketId == 0)
         return 0;
@@ -1486,6 +1545,22 @@ unsigned CItemSocketTable::GetInitialSocketCount(int nSocketId, int nGrade, MS2P
     if (nOpenType == 0)
         nCount = spRow->m_range.m_min;
     return nCount;
+#else   // MS2_GMS2
+    unsigned nCount = 0;
+    if (nSocketId == 0)
+        return 0;
+    if (spData == 0 || spData->GetData() == 0)
+        return 0;
+    if (!IsSocketFeatureEnabled(spData))
+        return 1;
+    MS2Ptr<CItemSocketData> spRow = Find(nSocketId, nGrade);
+    if (spRow == 0)
+        return 0;
+    int nOpenType = spRow->m_nOpenType;
+    if (nOpenType == 0)
+        nCount = spRow->m_range.m_min;
+    return nCount;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14062D6F0, CItemSocketTable, GetInitialSocketCount, 400, 0x7C262BE8);
 
@@ -1496,18 +1571,19 @@ bool CItemSocketTable::FUN_14062d890(int nArg1, int nArg2, int nArg3, MS2Ptr<CIt
 }
 
 // @0x14062d8d0
-bool CItemSocketTable::IsSocketFeatureEnabled(MS2Ptr<CItemData> spData)
+bool CItemSocketTable::IsSocketFeatureEnabled(MS2Ptr<CItemData /*GMS2 CItem*/> spData)
 {
     bool bEnabled = ((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0x2e);
     if (bEnabled && (spData.get() != 0 ? true : false))
     {
-        if (spData->HasSkinType())
+        if (spData->HasSkinType /*GMS2 HasSkin*/())
             bEnabled = ((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0x5e);
     }
     return bEnabled;
 }
 MS2_REPLACE_METHOD(0x14062D8D0, CItemSocketTable, IsSocketFeatureEnabled, 166, 0xE858BA21);
 
+#ifndef MS2_GMS2
 // @0x14062d980
 bool CItemSocketTable::FUN_14062d980(MS2Ptr<CItemData> spData, int nGrade)
 {
@@ -1526,6 +1602,7 @@ bool CItemSocketTable::FUN_14062d980(MS2Ptr<CItemData> spData, int nGrade)
     return false;
 }
 MS2_REPLACE_METHOD(0x14062D980, CItemSocketTable, FUN_14062d980, 454, 0xA0BEA5F1);
+#endif  // !MS2_GMS2
 
 // @0x14062db50
 int CItemSocketTable::Reload()
@@ -1574,7 +1651,7 @@ CStringW GetStatCommonText(unsigned nStat);             // the stat name
 CStringW FormatInt(int nValue);
 CStringW FormatRatePercent(float fValue);
 CStringW FUN_1409e0970(int nStat, int nValue);
-CStringW FUN_1409e0bf0(int nStat, int nValue);
+CStringW FUN_1409e0bf0(int nStat, int /*GMS2 float*/ nValue);
 int FUN_14080c370(unsigned nTier, eJobCode eJob, ATL::CAtlArray<unsigned>* paSa);   // the SA types a tier grants a job
 enum Unk_LevelEntry; void FUN_140222be0(ATL::CAtlArray<Unk_LevelEntry>& aJobs);   // the job ids (the unit_1402226b0 def)
 class Unk_ObjTable { };
@@ -1594,8 +1671,18 @@ MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 CStringW FUN_140631830(int nStat, int nValue, CItemData* pData);
 CStringW FUN_140630ea0(int nSaType, int nValue, CItemData* pData);
 __int64 ScaleValue(__int64 nValue, float fRate);
-void FUN_1406334d0(CStringW& str);
+void /*GMS2 __forceinline void*/ FUN_1406334d0(CStringW& str);
 
+#ifdef MS2_GMS2
+CStringW gms2_FormatSpecialRate(int nSaType, float fRate, CItemData* pData);
+CStringW gms2_FormatSkillTierRate(int nSaType, float fValue, CItemData* pData);
+CStringW FUN_1409e0a10(const CStringW& strFormat, int nValue);
+CStringW FUN_1409e0cb0(const CStringW& strFormat, float fRate);
+enum SAType;
+CStringW gms2_FormatSpecialValue(int nSaType, int nValue, CItemData* pData);
+#endif  // MS2_GMS2
+
+#ifndef MS2_GMS2
 // @0x14062fa00
 CItemStatus::CItemStatus(unsigned nItemId, unsigned nRarity, unsigned nArg)
 {
@@ -1609,6 +1696,25 @@ CItemStatus::CItemStatus(CItemOption* pOption, CItemEnchantInfo* pEnchant, Unlim
     : m_spOption(pOption), m_spEnchant(pEnchant), m_spUnlimited(pUnlimited)
 {
 }
+#else   // MS2_GMS2
+// @gms 0x1403a02d0 ??0CItemStatus@@QEAA@III@Z
+CItemStatus::CItemStatus(unsigned nItemId, unsigned nRarity, unsigned nArg)
+{
+    m_spOption.AssignRaw(new CItemOption());
+    m_spEnchant.AssignRaw(new CItemEnchantInfo(nItemId, nRarity));
+    m_spStat.AssignRaw(new StatOption());
+    m_spSpecial.AssignRaw(new SpecialOption());
+    m_spUnlimited.AssignRaw(new UnlimitedEnchantInfo(nItemId, nRarity));
+}
+
+// @gms 0x1403ace10 ??0CItemStatus@@QEAA@PEAVCItemOption@@PEAVCItemEnchantInfo@@PEAVUnlimitedEnchantInfo@@@Z
+CItemStatus::CItemStatus(CItemOption* pOption, CItemEnchantInfo* pEnchant, UnlimitedEnchantInfo* pUnlimited)
+    : m_spOption(pOption), m_spEnchant(pEnchant), m_spUnlimited(pUnlimited)
+{
+    m_spStat.AssignRaw(new StatOption());
+    m_spSpecial.AssignRaw(new SpecialOption());
+}
+#endif  // !MS2_GMS2
 
 // @0x140631d70
 CItemUgc::CItemUgc()
@@ -1848,6 +1954,7 @@ void CItemCustomMusicScore::Reset()
 }
 MS2_REPLACE_METHOD(0x1406328C0, CItemCustomMusicScore, Reset, 204, 0x4570B3DE);
 
+#ifndef MS2_GMS2
 // @0x14062fbc0
 MS2Ptr<CItemStatus> CItemStatus::Clone()
 {
@@ -2092,6 +2199,269 @@ int CItemStatus::CopyGroup4From(MS2Ptr<CItemStatus> spOther)
     return bChanged;
 }
 MS2_REPLACE_METHOD(0x1406308A0, CItemStatus, CopyGroup4From, 1103, 0xFA56D793);
+#else   // MS2_GMS2
+// @gms 0x1403a04e0 ?Clone@CItemStatus@@QEAA?AV?$MS2Ptr@VCItemStatus@@@@XZ
+MS2Ptr<CItemStatus> CItemStatus::Clone()
+{
+    return MS2Ptr<CItemStatus>(new CItemStatus(m_spOption->Clone(), m_spEnchant->Clone(), m_spUnlimited->Clone()));
+}
+
+// @gms 0x1403a0680 ?WriteToStream@CItemStatus@@QEAAXAEAVCOutputStream@@@Z
+void CItemStatus::WriteToStream(COutputStream& out)
+{
+    m_spOption->Serialize(out);
+    m_spEnchant->Write(reinterpret_cast<Unk_EnchantWrite&>(out));
+    m_spUnlimited->WriteToStream(out);
+}
+
+// @gms 0x1403a06d0 ?ReadFromStream@CItemStatus@@QEAAXAEAVCInputStream@@@Z
+void CItemStatus::ReadFromStream(CInputStream& in)
+{
+    m_spOption->Deserialize(in);
+    m_spEnchant->Read(reinterpret_cast<Unk_EnchantRead&>(in));
+    m_spUnlimited->ReadFromStream(in);
+}
+
+// @gms 0x1403a0720 ?SetGroup3Active@CItemStatus@@QEAAX_N@Z
+void CItemStatus::SetGroup3Active(bool bActive)
+{
+    m_spOption->SetGroup3Active(bActive);
+}
+
+// @gms 0x1403a0730 ?AddStatValues@CItemStatus@@QEAAHV?$MS2Ptr@VStatOption@@@@H@Z
+int CItemStatus::AddStatValues(MS2Ptr<StatOption> spOut, int nType)
+{
+    int bFound = 0;
+    for (int i = 0; i < 4; ++i)
+    {
+        MS2Ptr<StatOption> spOption = m_spOption->GetStatOption(i, nType);
+        if (spOption != 0 && spOption->m_n18 != 0)
+        {
+            spOut->Accumulate(spOption);
+            bFound = 1;
+        }
+    }
+    return bFound;
+}
+
+// @gms 0x1403a0850 ?AddSpecialValues@CItemStatus@@QEAAHV?$MS2Ptr@VSpecialOption@@@@H@Z
+int CItemStatus::AddSpecialValues(MS2Ptr<SpecialOption> spOut, int nType)
+{
+    int bFound = 0;
+    for (int i = 0; i < 4; ++i)
+    {
+        MS2Ptr<SpecialOption> spOption = m_spOption->GetSpecialOption(i, nType);
+        if (spOption != 0 && spOption->m_n18 != 0)
+        {
+            spOut->Accumulate(spOption);
+            bFound = 1;
+        }
+    }
+    return bFound;
+}
+
+// @gms 0x1403a0970 ?GetStatValue@CItemStatus@@QEAAHV?$MS2Ptr@VStatOption@@@@IHHH@Z
+int CItemStatus::GetStatValue(MS2Ptr<StatOption> spOut, unsigned nType, int nWhich, int nSub, int bActiveOnly)
+{
+    int bFound = 0;
+    if (nWhich == 3 || nWhich == 0)
+    {
+        if (nSub == 9)
+        {
+            spOut->Assign(m_spOption->SumStatValue(nType, bActiveOnly));
+            bFound = 1;
+        }
+        else
+        {
+            MS2Ptr<StatOption> spOption = m_spOption->GetStatOption(nSub, nType);
+            if (spOption != 0 && (spOption->m_n18 != 0 || !bActiveOnly))
+            {
+                spOut->Assign(spOption);
+                bFound = 1;
+            }
+        }
+    }
+    if (nWhich == 3 || nWhich == 1)
+    {
+        MS2Ptr<StatOption> spOption = m_spEnchant->GetOption(nType);
+        if (spOption != 0)
+        {
+            spOut->Accumulate(spOption);
+            bFound = 1;
+        }
+    }
+    if (nWhich == 3 || nWhich == 2)
+    {
+        MS2Ptr<StatOption> spOption = m_spUnlimited->FindOption(nType);
+        if (spOption != 0)
+        {
+            spOut->Accumulate(spOption);
+            bFound = 1;
+        }
+    }
+    return bFound;
+}
+
+// @gms 0x1403a0b90 ?GetSpecialValue@CItemStatus@@QEAAHV?$MS2Ptr@VSpecialOption@@@@IHHH@Z
+int CItemStatus::GetSpecialValue(MS2Ptr<SpecialOption> spOut, unsigned nType, int nWhich, int nSub, int bActiveOnly)
+{
+    if (nWhich == 3 || nWhich == 0)
+    {
+        if (nSub == 9)
+        {
+            spOut->Assign(m_spOption->SumSpecialValue(nType, bActiveOnly));
+        }
+        else
+        {
+            MS2Ptr<SpecialOption> spOption = m_spOption->GetSpecialOption(nSub, nType);
+            if (spOption != 0 && (spOption->m_n18 != 0 || !bActiveOnly))
+                spOut->Assign(spOption);
+        }
+    }
+    if ((nWhich == 3 || nWhich == 2) && nSub == 9)
+        spOut->Assign(m_spUnlimited->FindSecondaryOption(nType));
+    if (spOut->HasRate())
+        return 1;
+    if (spOut->HasValue ())
+        return 1;
+    return 0;
+}
+
+// @gms 0x1403a0d90 ?HasOptionEntry@CItemStatus@@QEAAHHHI@Z
+int CItemStatus::HasOptionEntry(int nSub, int nWhich, unsigned nType)
+{
+    if (nSub != 9)
+    {
+        if (nWhich == 0)
+        {
+            StatOption* pOption = m_spOption->GetStatOption(nSub, nType).get();
+            if (pOption != 0)
+                return true;
+        }
+        else if (nWhich == 1)
+        {
+            SpecialOption* pOption = m_spOption->GetSpecialOption(nSub, nType).get();
+            if (pOption != 0)
+                return true;
+        }
+    }
+    return false;
+}
+
+// @gms 0x1403a0e70 ?GetStatRate@CItemStatus@@QEAAMIHH@Z
+float CItemStatus::GetStatRate(unsigned nType, int nWhich, int nSub)
+{
+    m_spStat->Clear();
+    GetStatValue(m_spStat, nType, nWhich, nSub, 1);
+    return m_spStat->m_fRate;
+}
+
+// @gms 0x1403a0ef0 ?GetStatValue@CItemStatus@@QEAA_JIHH@Z
+__int64 CItemStatus::GetStatValue(unsigned nType, int nWhich, int nSub)
+{
+    m_spStat->Clear();
+    GetStatValue(m_spStat, nType, nWhich, nSub, 1);
+    return m_spStat->m_nValue;
+}
+
+// @gms 0x1403a0f70 ?GetSpecialRate@CItemStatus@@QEAAMIHH@Z
+float CItemStatus::GetSpecialRate(unsigned nType, int nWhich, int nSub)
+{
+    m_spSpecial->Clear();
+    GetSpecialValue(m_spSpecial, nType, nWhich, nSub, 1);
+    return m_spSpecial->GetRate();
+}
+
+// @gms 0x1403a0ff0 ?GetSpecialValue@CItemStatus@@QEAAMIHH@Z
+float CItemStatus::GetSpecialValue(unsigned nType, int nWhich, int nSub)
+{
+    m_spSpecial->Clear();
+    GetSpecialValue(m_spSpecial, nType, nWhich, nSub, 1);
+    return m_spSpecial->GetValue();
+}
+
+// @gms 0x1403a1070 ?GetSpecialRateText@CItemStatus@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HIPEAX@Z
+CStringW CItemStatus::GetSpecialRateText(int nSub, unsigned nType, void* pData)
+{
+    CStringW str;
+    m_spSpecial->Clear();
+    GetSpecialValue(m_spSpecial, nType, 0, nSub, 1);
+    str = gms2_FormatSpecialRate(nType, m_spSpecial->GetRate() * 100.0f, reinterpret_cast<CItemData*>(pData));
+    return str;
+}
+
+// @gms 0x1403a1150 ?GetSpecialStatText@CItemStatus@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HIPEAX@Z
+CStringW CItemStatus::GetSpecialStatText(int nSub, unsigned nType, void* pData)
+{
+    CStringW str;
+    m_spSpecial->Clear();
+    GetSpecialValue(m_spSpecial, nType, 0, nSub, 1);
+    str = gms2_FormatSpecialValue(nType, (int)m_spSpecial->GetValue(), reinterpret_cast<CItemData*>(pData));
+    return str;
+}
+
+// @gms 0x1403a1220 ?GenerateOptions@CItemStatus@@QEAAXHHH@Z
+void CItemStatus::GenerateOptions(int nItemId, int nRank, int nSeed)
+{
+    Unk_Random kRandom(nSeed);
+    m_spOption = reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->CreateOption(nItemId, nRank, &kRandom);
+}
+
+// @gms 0x1403a1330 ?HasGroup4Options@CItemStatus@@QEAAHXZ
+int CItemStatus::HasGroup4Options()
+{
+    return m_spOption->GetLastMergeStep();
+}
+
+// @gms 0x1403a1340 ?ClearGroup4Options@CItemStatus@@QEAAXXZ
+void CItemStatus::ClearGroup4Options()
+{
+    switch (HasGroup4Options())
+    {
+    case 1: m_spOption->ClearGroup(4); break;
+    case 2: m_spOption->ClearGroup(5); break;
+    case 3: m_spOption->ClearGroup(6); break;
+    case 4: m_spOption->ClearGroup(7); break;
+    case 5: m_spOption->ClearGroup(8); break;
+    }
+}
+
+// @gms 0x1403a13e0 ?CopyGroup4From@CItemStatus@@QEAAHV?$MS2Ptr@VCItemStatus@@@@@Z
+int CItemStatus::CopyGroup4From(MS2Ptr<CItemStatus> spOther)
+{
+    if (spOther.IsNull()) return 0;
+    int bChanged = 0;
+    for (unsigned i = 0; i < 0x23; ++i)
+    {
+        int nId = i;
+        MS2Ptr<StatOption> spSource = spOther->m_spOption->GetStatOption(4, nId);
+        if (spSource != 0)
+        {
+            MS2Ptr<StatOption> spCopy(new StatOption());
+            spCopy->Assign(spSource);
+            m_spOption->TrySetStatOption(4, nId, spCopy);
+            if (m_spOption->GetMergeId(4) == 0)
+                m_spOption->SetMergeId(spOther->m_spOption->GetMergeId(4), 4);
+            bChanged = 1;
+        }
+    }
+    for (unsigned i = 0; i < 0xb4; ++i)
+    {
+        int nId = i;
+        MS2Ptr<SpecialOption> spSource = spOther->m_spOption->GetSpecialOption(4, nId);
+        if (spSource != 0)
+        {
+            MS2Ptr<SpecialOption> spCopy(new SpecialOption());
+            spCopy->Assign(spSource);
+            m_spOption->TrySetSpecialOption(4, nId, spCopy);
+            if (m_spOption->GetMergeId(4) == 0)
+                m_spOption->SetMergeId(spOther->m_spOption->GetMergeId(4), 4);
+            bChanged = 1;
+        }
+    }
+    return bChanged;
+}
+#endif  // !MS2_GMS2
 
 // @0x140630d00
 unsigned CItemStatus::GetEnchantLevel()
@@ -2100,19 +2470,23 @@ unsigned CItemStatus::GetEnchantLevel()
 }
 MS2_REPLACE_METHOD(0x140630D00, CItemStatus, GetEnchantLevel, 39, 0x3E09AE77);
 
+#ifndef MS2_GMS2
 // @0x140630d30
 CItemOption* CItemStatus::GetOption()
 {
     return m_spOption;
 }
 MS2_REPLACE_METHOD(0x140630D30, CItemStatus, GetOption, 31, 0xF8C26528);
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140630d60
 CItemEnchantInfo* CItemStatus::GetEnchant()
 {
     return m_spEnchant;
 }
 MS2_REPLACE_METHOD(0x140630D60, CItemStatus, GetEnchant, 31, 0xA4FF07D8);
+#endif  // !MS2_GMS2
 
 // @0x140630d90
 Unk_ItemPlusInfo* CItemStatus::GetUnlimitedEnchantInfo()
@@ -2128,6 +2502,7 @@ bool CItemStatus::IsRatioStat(int nType)
 }
 MS2_REPLACE_METHOD(0x140630DC0, CItemStatus, IsRatioStat, 59, 0x69FAA13A);
 
+#ifndef MS2_GMS2
 // @0x140630e10
 CStringW GetSATypeName(int nSaType)
 {
@@ -2136,6 +2511,273 @@ CStringW GetSATypeName(int nSaType)
     return str;
 }
 MS2_REPLACE(0x140630E10, GetSATypeName, 128, 0x6BB2121D);
+#else   // MS2_GMS2
+// @0x140630e10
+// GMS2: no table, the string ids and keys stand in the code.
+CStringW GetSATypeName(int nSaType)
+{
+    CStringW str;
+    switch (nSaType)
+    {
+    case 0x1: str = GetStringCommon(0x100); break;
+    case 0x2: str = GetStringCommon(0x103); break;
+    case 0x3: str = GetStringCommon(0x106); break;
+    case 0x4: str = GetStringCommon(0x109); break;
+    case 0x5: str = GetStringCommon(0x10c); break;
+    case 0x6: str = GetStringCommon(0x10f); break;
+    case 0x7: str = GetStringCommon(0x175); break;
+    case 0x8: str = GetStringCommon(0x112); break;
+    case 0x9: str = GetStringCommon(0x115); break;
+    case 0xa: str = GetStringCommon(0x118); break;
+    case 0xb: str = GetStringCommon(0x11b); break;
+    case 0xc: str = GetStringCommon(0x11e); break;
+    case 0xd: str = GetStringCommon(0x12a); break;
+    case 0xe: str = GetStringCommon(0x12d); break;
+    case 0xf: str = GetStringCommon(0x130); break;
+    case 0x10: str = GetStringCommon(0x121); break;
+    case 0x11: str = GetStringCommon(0x124); break;
+    case 0x12: str = GetStringCommon(0x139); break;
+    case 0x13: str = GetStringCommon(0x13c); break;
+    case 0x14: str = GetStringCommon(0x13f); break;
+    case 0x15: str = GetStringCommon(0x142); break;
+    case 0x16: str = GetStringCommon(0x145); break;
+    case 0x17: str = GetStringCommon(0x148); break;
+    case 0x18: str = GetStringCommon(0x14b); break;
+    case 0x19: str = GetStringCommon(0x14e); break;
+    case 0x1a: str = GetStringCommon(0x151); break;
+    case 0x1b: str = GetStringCommon(0x154); break;
+    case 0x30: str = GetStringCommon(0x190); break;
+    case 0x1c: str = GetStringCommon(0x157); break;
+    case 0x1d: str = GetStringCommon(0x15a); break;
+    case 0x1e: str = GetStringCommon(0x15d); break;
+    case 0x1f: str = GetStringCommon(0x160); break;
+    case 0x20: str = GetStringCommon(0x163); break;
+    case 0x21: str = GetStringCommon(0x166); break;
+    case 0x22: str = GetStringCommon(0x127); break;
+    case 0x23: str = GetStringCommon(0x133); break;
+    case 0x24: str = GetStringCommon(0x169); break;
+    case 0x25: str = GetStringCommon(0x16f); break;
+    case 0x26: str = GetStringCommon(0x172); break;
+    case 0x27: str = GetStringCommon(0x16c); break;
+    case 0x28: str = GetStringCommon(0x178); break;
+    case 0x29: str = GetStringCommon(0x17b); break;
+    case 0x2a: str = GetStringCommon(0x17e); break;
+    case 0x2b: str = GetStringCommon(0x181); break;
+    case 0x2c: str = GetStringCommon(0x184); break;
+    case 0x2d: str = GetStringCommon(0x187); break;
+    case 0x2e: str = GetStringCommon(0x18a); break;
+    case 0x2f: str = GetStringCommon(0x18d); break;
+    case 0x31: str = GetStringCommon(0x193); break;
+    case 0x32: str = GetStringCommon(0x196); break;
+    case 0x36: str = GetStringCommon(0x214); break;
+    case 0x37: str = GetStringCommon(0x217); break;
+    case 0x3b: str = GetStringCommon(0x199); break;
+    case 0x3c: str = GetStringCommon(0x19c); break;
+    case 0x3d: str = GetStringCommon(0x19f); break;
+#if __has_include("names/satype_names.inl")   // the key names of the global client, not part of the public tree
+#include "names/satype_names.inl"
+#endif
+    default: str = FormatStringId(0xff, reinterpret_cast<SAType&>(nSaType)); break;
+    }
+    return str;
+}
+MS2_REPLACE(0x140630E10, GetSATypeName, 128, 0x6BB2121D);
+
+// The text of a special ability with a rate (in percent).
+// @gms 0x1403a3db0 ?gms2_FormatSpecialRate@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HMPEAVCItemData@@@Z
+CStringW gms2_FormatSpecialRate(int nSaType, float fValue, CItemData* pData)
+{
+    CStringW str;
+    if (IsSkillLevelUpTier(nSaType))
+        return gms2_FormatSkillTierRate(nSaType, fValue, pData);
+    switch (nSaType)
+    {
+    case 0x1: str = FormatStringId(0x102, fValue); break;
+    case 0x2: str = FormatStringId(0x105, fValue); break;
+    case 0x3: str = FormatStringId(0x108, fValue); break;
+    case 0x4: str = FormatStringId(0x10b, fValue); break;
+    case 0x5: str = FormatStringId(0x10e, fValue); break;
+    case 0x6: str = FormatStringId(0x111, fValue); break;
+    case 0x7: str = FormatStringId(0x176, fValue); break;
+    case 0x8: str = FormatStringId(0x114, fValue); break;
+    case 0x9: str = FormatStringId(0x117, fValue); break;
+    case 0xa: str = FormatStringId(0x11a, fValue); break;
+    case 0xb: str = FormatStringId(0x11d, fValue); break;
+    case 0xc: str = FormatStringId(0x120, fValue); break;
+    case 0xd: str = FormatStringId(0x12c, fValue); break;
+    case 0xe: str = FormatStringId(0x12f, fValue); break;
+    case 0xf: str = FormatStringId(0x132, fValue); break;
+    case 0x10: str = FormatStringId(0x123, fValue); break;
+    case 0x11: str = FormatStringId(0x126, fValue); break;
+    case 0x12: str = FormatStringId(0x13b, fValue); break;
+    case 0x13: str = FormatStringId(0x13e, fValue); break;
+    case 0x14: str = FormatStringId(0x141, fValue); break;
+    case 0x15: str = FormatStringId(0x144, fValue); break;
+    case 0x16: str = FormatStringId(0x147, fValue); break;
+    case 0x17: str = FormatStringId(0x14a, fValue); break;
+    case 0x18: str = FormatStringId(0x14c, fValue); break;
+    case 0x19: str = FormatStringId(0x14f, fValue); break;
+    case 0x1a: str = FormatStringId(0x152, fValue); break;
+    case 0x1b: str = FormatStringId(0x155, fValue); break;
+    case 0x30: str = FormatStringId(0x191, fValue); break;
+    case 0x1c: str = FormatStringId(0x159, fValue); break;
+    case 0x1d: str = FormatStringId(0x15c, fValue); break;
+    case 0x1e: str = FormatStringId(0x15f, fValue); break;
+    case 0x1f: str = FormatStringId(0x162, fValue); break;
+    case 0x20: str = FormatStringId(0x165, fValue); break;
+    case 0x21: str = FormatStringId(0x168, fValue); break;
+    case 0x22: str = FormatStringId(0x129, fValue); break;
+    case 0x23: str = FormatStringId(0x135, fValue); break;
+    case 0x24: str = FormatStringId(0x16b, fValue); break;
+    case 0x25: str = FormatStringId(0x170, fValue); break;
+    case 0x26: str = FormatStringId(0x173, fValue); break;
+    case 0x27: str = FormatStringId(0x16e, fValue); break;
+    case 0x28: str = FormatStringId(0x179, fValue); break;
+    case 0x29: str = FormatStringId(0x17c, fValue); break;
+    case 0x2a: str = FormatStringId(0x17f, fValue); break;
+    case 0x2b: str = FormatStringId(0x182, fValue); break;
+    case 0x2c: str = FormatStringId(0x185, fValue); break;
+    case 0x2d: str = FormatStringId(0x188, fValue); break;
+    case 0x2e: str = FormatStringId(0x18b, fValue); break;
+    case 0x2f: str = FormatStringId(0x18e, fValue); break;
+    case 0x31: str = FormatStringId(0x195, fValue); break;
+    case 0x32: str = FormatStringId(0x198, fValue); break;
+    case 0x36: str = FormatStringId(0x215, fValue); break;
+    case 0x37: str = FormatStringId(0x219, fValue); break;
+    case 0x3b: str = FormatStringId(0x19b, fValue); break;
+    case 0x3c: str = FormatStringId(0x19e, fValue); break;
+    case 0x3d: str = FormatStringId(0x1a1, fValue); break;
+#if __has_include("names/satype_rates.inl")   // the key names of the global client, not part of the public tree
+#include "names/satype_rates.inl"
+#endif
+    default: str = FormatStringId(0xff, reinterpret_cast<SAType&>(nSaType)); break;
+    }
+    return str;
+}
+
+// The text of a special ability with a plain value.
+// @gms 0x1403a7e70 ?gms2_FormatSpecialValue@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HHPEAVCItemData@@@Z
+CStringW gms2_FormatSpecialValue(int nSaType, int nValue, CItemData* pData)
+{
+    CStringW str;
+    if (IsSkillLevelUpTier(nSaType))
+        return FUN_140630ea0(nSaType, nValue, pData);
+    switch (nSaType)
+    {
+    case 0x1: str = FormatStringId(0x101, nValue); break;
+    case 0x2: str = FormatStringId(0x104, nValue); break;
+    case 0x3: str = FormatStringId(0x107, nValue); break;
+    case 0x4: str = FormatStringId(0x10a, nValue); break;
+    case 0x5: str = FormatStringId(0x10d, nValue); break;
+    case 0x6: str = FormatStringId(0x110, nValue); break;
+    case 0x7: str = FormatStringId(0x177, nValue); break;
+    case 0x8: str = FormatStringId(0x113, nValue); break;
+    case 0x9: str = FormatStringId(0x116, nValue); break;
+    case 0xa: str = FormatStringId(0x119, nValue); break;
+    case 0xb: str = FormatStringId(0x11c, nValue); break;
+    case 0xc: str = FormatStringId(0x11f, nValue); break;
+    case 0xd: str = FormatStringId(0x12b, nValue); break;
+    case 0xe: str = FormatStringId(0x12e, nValue); break;
+    case 0xf: str = FormatStringId(0x131, nValue); break;
+    case 0x10: str = FormatStringId(0x122, nValue); break;
+    case 0x11: str = FormatStringId(0x125, nValue); break;
+    case 0x12: str = FormatStringId(0x13a, nValue); break;
+    case 0x13: str = FormatStringId(0x13d, nValue); break;
+    case 0x14: str = FormatStringId(0x140, nValue); break;
+    case 0x15: str = FormatStringId(0x143, nValue); break;
+    case 0x16: str = FormatStringId(0x146, nValue); break;
+    case 0x17: str = FormatStringId(0x149, nValue); break;
+    case 0x18: str = FormatStringId(0x14d, nValue); break;
+    case 0x19: str = FormatStringId(0x150, nValue); break;
+    case 0x1a: str = FormatStringId(0x153, nValue); break;
+    case 0x1b: str = FormatStringId(0x156, nValue); break;
+    case 0x30: str = FormatStringId(0x192, nValue); break;
+    case 0x1c: str = FormatStringId(0x158, nValue); break;
+    case 0x1d: str = FormatStringId(0x15b, nValue); break;
+    case 0x1e: str = FormatStringId(0x15e, nValue); break;
+    case 0x1f: str = FormatStringId(0x161, nValue); break;
+    case 0x20: str = FormatStringId(0x164, nValue); break;
+    case 0x21: str = FormatStringId(0x167, nValue); break;
+    case 0x22: str = FormatStringId(0x128, nValue); break;
+    case 0x23: str = FormatStringId(0x134, nValue); break;
+    case 0x24: str = FormatStringId(0x16a, nValue); break;
+    case 0x25: str = FormatStringId(0x171, nValue); break;
+    case 0x26: str = FormatStringId(0x174, nValue); break;
+    case 0x27: str = FormatStringId(0x16d, nValue); break;
+    case 0x28: str = FormatStringId(0x17a, nValue); break;
+    case 0x29: str = FormatStringId(0x17d, nValue); break;
+    case 0x2a: str = FormatStringId(0x180, nValue); break;
+    case 0x2b: str = FormatStringId(0x183, nValue); break;
+    case 0x2c: str = FormatStringId(0x186, nValue); break;
+    case 0x2d: str = FormatStringId(0x189, nValue); break;
+    case 0x2e: str = FormatStringId(0x18c, nValue); break;
+    case 0x2f: str = FormatStringId(0x18f, nValue); break;
+    case 0x31: str = FormatStringId(0x194, nValue); break;
+    case 0x32: str = FormatStringId(0x197, nValue); break;
+    case 0x36: str = FormatStringId(0x216, nValue); break;
+    case 0x37: str = FormatStringId(0x218, nValue); break;
+    case 0x3b: str = FormatStringId(0x19a, nValue); break;
+    case 0x3c: str = FormatStringId(0x19d, nValue); break;
+    case 0x3d: str = FormatStringId(0x1a0, nValue); break;
+#if __has_include("names/satype_values.inl")   // the key names of the global client, not part of the public tree
+#include "names/satype_values.inl"
+#endif
+    default: str = FormatStringId(0xff, reinterpret_cast<SAType&>(nSaType)); break;
+    }
+    return str;
+}
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// @gms 0x1403ab7f0 ?gms2_FormatSkillTierRate@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HMPEAVCItemData@@@Z
+// One line per job that can use the option, built from its skill list. The job the player
+// is on gets the active form.
+CStringW gms2_FormatSkillTierRate(int nSaType, float fValue, CItemData* pData)
+{
+    CStringW strResult;
+    Unk_Actor* pActor = ((class Unk_Actor*)((class WorldService*)(class Unk_ObjTable*)(((class Unk_ObjTable*)WorldService::GetInstance())))->GetLocalPlayer());
+    if (pActor == 0)
+        return strResult;
+    if (IsSkillLevelUpTier(nSaType) != 0)
+    {
+        ATL::CAtlArray<int> aJobs;
+        FUN_140222be0(reinterpret_cast<ATL::CAtlArray<Unk_LevelEntry>&>(aJobs));
+        for (unsigned i = 0; i < aJobs.GetCount(); i++)
+        {
+            int nJob = aJobs[i];
+            int bMyJob = ((class PC*)(class Unk_Actor*)(pActor))->GetJobGroupId() == nJob;
+            if (pData != 0 && pData->IsJobAllowed(nJob) == 0)
+                continue;
+            ATL::CAtlArray<unsigned> aSa;
+            FUN_14080c370(GetSkillTier(nSaType), (eJobCode)nJob, &aSa);
+            if (((ATL::CAtlArray<unsigned int, ATL::CElementTraits<unsigned int>>*)&(aSa))->IsEmpty())
+                continue;
+            CStringW strJob =
+                ((class CStringTable*)TSingleton<CStringTable>::GetInstance())->FUN_141811980(6, TSingleton<JobTable>::GetInstance()->GetSubJob1(nJob));
+            CStringW strList;
+            for (unsigned k = 0; k < aSa.GetCount(); k++)
+            {
+                unsigned* pSa = &aSa[k];
+                strList.Append(StringFormat(L", {0}", ((class CStringTable*)TSingleton<CStringTable>::GetInstance())->FUN_141811980(4, *pSa)));
+            }
+            FUN_1406334d0(strList);
+            if (strResult.IsEmpty())
+                strResult.Append(GetSATypeName(nSaType));
+            CStringW strLine;
+            if (!strResult.IsEmpty())
+                strLine.Append(L"\n   -");
+            unsigned short nTier = (unsigned short)(int)fValue;
+            strLine.Append(
+                FUN_14028dfa0(CStringW(L"s_item_opt_sa_skill_levelup_tier_r"), strJob, strList, nTier));
+            if (bMyJob)
+                strLine =
+                    FUN_14028dfa0<CStringW>(CStringW(L"s_item_opt_sa_skill_levelup_tier_r_active"), strLine);
+            strResult.Append(strLine);
+        }
+    }
+    return strResult;
+}
+#endif  // MS2_GMS2
 
 // @0x140630ea0
 // One line per job that can use the option, built from its skill list. The job the player
@@ -2187,6 +2829,7 @@ CStringW FUN_140630ea0(int nSaType, int nValue, CItemData* pData)
 }
 MS2_REPLACE(0x140630EA0, FUN_140630ea0, 1348, 0xF81FC732);
 
+#ifndef MS2_GMS2
 // @0x1406313f0
 CStringW GetStatOptionText(int nStat, BaseOption* pBase)
 {
@@ -2241,16 +2884,101 @@ CStringW FUN_140631830(int nStat, int nValue, CItemData* pData)
     return str;
 }
 MS2_REPLACE(0x140631830, FUN_140631830, 437, 0xF776E1D4);
+#else   // MS2_GMS2
+// @gms 0x1403ac340 ?GetStatOptionText@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV?$MS2Ptr@VStatOption@@@@@Z
+CStringW GetStatOptionText(int nStat, MS2Ptr<StatOption> spOption)
+{
+    CStringW str;
+    if (spOption->HasRate())
+        str = FormatStringId(0x49e, gms2_FormatStatCommonText(nStat), FormatRatePercent(spOption->GetRate()));
+    else if (spOption->HasValue ())
+        str = FormatStringId(0x49e, gms2_FormatStatCommonText(nStat), FormatInt((int)spOption->GetValue()));
+    return str;
+}
+
+// @gms 0x1403ac530 ?FUN_140631600@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV?$MS2Ptr@VStatOption@@@@@Z
+CStringW FUN_140631600(int nStat, MS2Ptr<StatOption> spOption)
+{
+    CStringW str;
+    if (spOption->HasRate())
+        str = FUN_1409e0bf0(nStat, spOption->GetRate());
+    else if (spOption->HasValue ())
+        str = FUN_1409e0970(nStat, (int)spOption->GetValue());
+    return str;
+}
+
+// @gms 0x1403ac630 ?FUN_140631720@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HM_N@Z
+CStringW FUN_140631720(int nStat, float fValue, bool bRate)
+{
+    CStringW str;
+    if (bRate)
+        str = FUN_1409e0bf0(nStat, fValue);
+    else
+        str = FUN_1409e0970(nStat, (int)fValue);
+    return str;
+}
+
+// The stat text of a gem: the two weapon attack stats have texts of their own.
+// @gms 0x1403ac6e0 ?gms2_FormatGemStat@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV?$MS2Ptr@VStatOption@@@@@Z
+CStringW gms2_FormatGemStat(int nStat, MS2Ptr<StatOption> spOption)
+{
+    CStringW str;
+    switch (nStat)
+    {
+    case 0x1b:
+    case 0x1c:
+        if (spOption->HasRate())
+            str = FUN_1409e0cb0(GetStringCommon(0x503), spOption->GetRate());
+        else if (spOption->HasValue ())
+            str = FUN_1409e0a10(GetStringCommon(0x4e0), (int)spOption->GetValue());
+        break;
+    default:
+        if (spOption->HasRate())
+            str = FUN_1409e0bf0(nStat, spOption->GetRate());
+        else if (spOption->HasValue ())
+            str = FUN_1409e0970(nStat, (int)spOption->GetValue());
+        break;
+    }
+    return str;
+}
+
+// @gms 0x1403ac8d0 ?FUN_140631830@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV?$MS2Ptr@VSpecialOption@@@@PEAVCItemData@@@Z
+CStringW FUN_140631830(int nStat, MS2Ptr<SpecialOption> spOption, CItemData* pData)
+{
+    CStringW str;
+    if (spOption->HasRate())
+        str = gms2_FormatSpecialRate(nStat, spOption->GetRate() * 100.0f, pData);
+    else if (spOption->HasValue ())
+        str = gms2_FormatSpecialValue(nStat, (int)spOption->GetValue(), pData);
+    return str;
+}
+
+// @gms 0x1403ac9f0 ?gms2_FormatSpecial@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HM_NPEAVCItemData@@@Z
+CStringW gms2_FormatSpecial(int nStat, float fValue, bool bRate, CItemData* pData)
+{
+    CStringW str;
+    if (bRate)
+        str = gms2_FormatSpecialRate(nStat, fValue * 100.0f, pData);
+    else
+        str = gms2_FormatSpecialValue(nStat, (int)fValue, pData);
+    return str;
+}
+#endif  // !MS2_GMS2
 
 // @0x1406319f0
 CStringW GetBuffName(int nBuffId, unsigned short nLevel)
 {
     CStringW str;
+#ifndef MS2_GMS2
     str = ((class CStringTable*)TSingleton<CStringTable>::GetInstance())->FUN_141812290(nBuffId, nLevel, CString("name"));
+#else   // MS2_GMS2
+    str = FormatStringId(0x213, ((class CStringTable*)TSingleton<CStringTable>::GetInstance())->FUN_141812290(nBuffId, nLevel, CString("name")));
+#endif  // !MS2_GMS2
     return str;
 }
 MS2_REPLACE(0x1406319F0, GetBuffName, 240, 0xFB0E0A77);
 
+#ifndef MS2_GMS2
 // @0x140631af0
 CStringW GetEnchantStatText(int nStat, MS2Ptr<BaseOption> spBase, CItemStatus* pStatus)
 {
@@ -2269,9 +2997,29 @@ CStringW GetEnchantStatText(int nStat, MS2Ptr<BaseOption> spBase, CItemStatus* p
     return strResult;
 }
 MS2_REPLACE(0x140631AF0, GetEnchantStatText, 475, 0xFEACA2BC);
+#else   // MS2_GMS2
+// @gms 0x1403acbc0 ?GetEnchantStatText@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV?$MS2Ptr@VStatOption@@@@PEAVCItemStatus@@@Z
+CStringW GetEnchantStatText(int nStat, MS2Ptr<StatOption> spOption, CItemStatus* pStatus)
+{
+    CStringW strResult;
+    if (spOption->HasRate())
+    {
+        __int64 nBase = pStatus->GetStatValue(nStat, 0, 0) + pStatus->GetStatValue(nStat, 0, 1);
+        __int64 nExtra = (__int64)((float)nBase * spOption->m_fRate);
+        CStringW strUnused;
+        if (nExtra == 0)
+            strResult = FormatStringId(0x49f, GetStatCommonText(nStat));
+        else
+            strResult = FUN_1409e0970(nStat, (int)nExtra);
+    }
+    else if (spOption->HasValue ())
+        strResult = FUN_1409e0970(nStat, (int)spOption->GetValue());
+    return strResult;
+}
+#endif  // !MS2_GMS2
 
 // @0x1406334d0
-void FUN_1406334d0(CStringW& str)
+void /*GMS2 __forceinline void*/ FUN_1406334d0(CStringW& str)
 {
     if (str.IsEmpty())
         return;
@@ -2419,7 +3167,7 @@ bool FUN_140633d50(MS2Ptr<CItem> spItem)
 MS2_REPLACE(0x140633D50, FUN_140633d50, 221, 0x00269DAF);
 
 // @0x140633e40
-bool FUN_140633e40(MS2Ptr<CItem> spItem, int* pReason)
+bool /*GMS2 __declspec(noinline) bool*/ FUN_140633e40(MS2Ptr<CItem> spItem, int* pReason)
 {
     *pReason = 0;
     if (spItem == (CItem*)0)
@@ -2620,14 +3368,24 @@ CItemTransfer::CItemBinding& CItemTransfer::CItemBinding::operator=(const CItemB
 
 // @0x140634820
 CItemTransfer::CItemTransfer()
+#ifndef MS2_GMS2
     : m_pItem(0), m_nRule(0), m_n24(0), m_nType(0), m_b2C(0), m_nCount(0), m_nMax(0), m_b38(0), m_b39(0), m_b3A(0),
       m_b3B(0), m_b3C(0), m_b3D(0), m_b3E(0), m_b3F(0), m_b40(0), m_b41(0), m_b42(0)
 {
+#else   // MS2_GMS2
+{
+    m_pItem = 0; m_nRule = 0; m_n24 = 0; m_nType = 0; m_b2C = 0; m_nCount = 0; m_nMax = 0; m_b3F = 0;
+    m_b38 = 0; m_b39 = 0; m_b3B = 0; m_b3C = 0; m_b3D = 0; m_b3E = 1; m_b40 = 0; m_b41 = 0; m_b42 = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x140634930
 CItemTransfer::~CItemTransfer()
 {
+
+#ifdef MS2_GMS2
+    m_pItem = 0;
+#endif  // MS2_GMS2
 }
 
 // @0x140634970
@@ -2637,6 +3395,62 @@ void CItemTransfer::SetItem(CItem* pItem)
 }
 MS2_REPLACE_METHOD(0x140634970, CItemTransfer, SetItem, 25, 0xAB8BF0FB);
 
+
+#ifdef MS2_GMS2
+// @0x140635ae0
+unsigned CItemTransfer::ComputeRule(int nType, CItemData* pData, int nId)
+{
+    if (pData == 0)
+        return 0;
+    unsigned nRule = 0;
+    switch (nType)
+    {
+    case 0:
+        if (nId < pData->limit.tradeLimitRank)
+            nRule = 4;
+        else if (pData->property.tradableCount > 0)
+            nRule |= 0x10;
+        break;
+    case 1:
+        if (pData->property.tradableCount > 0)
+            nRule |= 0x10;
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 7:
+        nRule = 8;
+        if (pData->property.tradableCount > 0)
+            nRule |= 0x10;
+        else if (nId < pData->limit.tradeLimitRank)
+            nRule |= 4;
+        break;
+    case 6:
+        if (pData->property.tradableCount == 0)
+            nRule = 4;
+        else if (nId < pData->limit.tradeLimitRank)
+            nRule = 4;
+        else if (pData->property.tradableCount > 0)
+            nRule |= 0x10;
+        break;
+    }
+    if (nId < pData->limit.tradeLimitRank && (nRule & 4) != 0)
+        nRule |= 2;
+    return nRule;
+}
+
+// @0x140635a60
+void CItemTransfer::RefreshRule()
+{
+    if (m_pItem == 0)
+        return;
+    if (m_pItem->GetData() == 0)
+        return;
+    CItemData* pData = reinterpret_cast<CItemData*>(m_pItem->GetData());
+    m_nRule = ComputeRule(m_nType, pData, m_pItem->GetRarity());
+}
+#endif  // MS2_GMS2
 // @0x140634990
 void CItemTransfer::InitFromItem(CItem* pItem)
 {
@@ -2647,12 +3461,20 @@ void CItemTransfer::InitFromItem(CItem* pItem)
         if (pData != 0)
         {
             m_nType = pData->limit.transferType;
+#ifndef MS2_GMS2
             m_b39 = (unsigned char)pData->limit.shopSell;
             if (pData->limit.enableBreak == 0)
                 m_b3E = 1;
             m_b3A = pData->CanRegisterMeratMarket() ? true : false;
             m_nCount = pData->FUN_14053d800() ? 1 : 0;
             m_b41 = ((class CItemSocketTable*)GetItemSocketTable())->FUN_14062d980(reinterpret_cast<CItemData*>(pItem->GetData()), pItem->GetRarity());
+#else   // MS2_GMS2
+            m_b39 = pData->limit.shopSell;
+            m_b3E = pData->limit.enableBreak == 0;
+            m_b3A = pData->CanRegisterMeratMarket();
+            m_nCount = pData->property.tradableCount;
+            m_b41 = pData->limit.IsSocketTransferEnabled();
+#endif  // !MS2_GMS2
             m_b42 = m_b41;
             RefreshRule();
         }
@@ -2690,7 +3512,7 @@ MS2_REPLACE_METHOD(0x140634CC0, CItemTransfer, FUN_140634cc0, 57, 0xF1D55D66);
 void CItemTransfer::vfunc_1(COutputStream& out)
 {
     out.WriteInt32(m_nRule);
-    out.WriteBool(m_b38);
+    out.WriteBool /*GMS2 out.WriteUInt8*/(m_b38);
     out.WriteInt32(m_nCount);
     out.WriteInt32(m_nMax);
     out.WriteUInt8(m_b3F);
@@ -2711,11 +3533,16 @@ MS2_REPLACE_METHOD(0x140634D00, CItemTransfer, vfunc_1, 288, 0xD1BB41E7);
 void CItemTransfer::vfunc_2(CInputStream& in)
 {
     m_nRule = in.ReadInt32();
-    m_b38 = in.ReadBool();
+    m_b38 = in.ReadBool /*GMS2 in.ReadUInt8*/();
     m_nCount = in.ReadInt32();
     m_nMax = in.ReadInt32();
+#ifndef MS2_GMS2
     m_b3F = (bool)in.ReadUInt8();
     m_b42 = (bool)in.ReadUInt8();
+#else   // MS2_GMS2
+    m_b3F = in.ReadUInt8();
+    m_b42 = in.ReadUInt8();
+#endif  // !MS2_GMS2
     bool bBinding = in.ReadBool();
     if (bBinding)
     {
@@ -2923,7 +3750,7 @@ unsigned CItemTransfer::CanDestroy()
         return 0;
     if (FUN_140635870() == 0)
         return 0;
-    return m_nRule & 4;
+    return m_nRule & 4 /*GMS2 2*/;
 }
 MS2_REPLACE_METHOD(0x140635520, CItemTransfer, CanDestroy, 79, 0x47E3BE8B);
 
@@ -2994,7 +3821,11 @@ int CItemTransfer::CanBreak()
 {
     if (m_pItem == 0)
         return 0;
+#ifndef MS2_GMS2
     if (m_b3F != 0)
+#else   // MS2_GMS2
+    if (m_b3F == 1)
+#endif  // !MS2_GMS2
         return 0;
     if (m_b3E != 0)
         return 0;
@@ -3081,6 +3912,7 @@ void CItemTransfer::GetBindingInfo(__int64* pId, CStringW* pName)
 }
 MS2_REPLACE_METHOD(0x1406359C0, CItemTransfer, GetBindingInfo, 143, 0x27AF4741);
 
+#ifndef MS2_GMS2
 // @0x140635a60
 void CItemTransfer::RefreshRule()
 {
@@ -3122,6 +3954,7 @@ unsigned CItemTransfer::ComputeRule(int nType, CItemData* pData, int nId)
     return nRule;
 }
 MS2_REPLACE(0x140635AE0, CItemTransfer::ComputeRule, 136, 0x921CFB58);
+#endif  // !MS2_GMS2
 
 // @0x140635b90
 bool HasFlags(unsigned a, unsigned b)

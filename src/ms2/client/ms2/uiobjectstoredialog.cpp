@@ -149,7 +149,7 @@ void UIObjectStoreDialog::vfunc_66()
 void UIObjectStoreDialog::vfunc_67()
 {
     COutPacket packet(static_cast<int>(SendOp::FunctionCube), 0);
-    packet.WriteUInt8(7);
+    packet.WriteUInt8(7 /*GMS2 6*/);
     packet.WriteUnicodeStringA(m_190);
     FUN_140710590(packet);
     ((class UIStatusEventDispatcher*)TSingleton<UIStatusEventDispatcher>::GetInstance())->FUN_141b0cd90(static_cast<UIStatusEventListener*>(this));

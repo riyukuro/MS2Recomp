@@ -93,7 +93,11 @@ public:
     CStringW GetSrcFile();
     CStringW GetDstFile();
     int GetState();
+#ifndef MS2_GMS2
     int ConvertTexture(const CStringW& strSrc, int nSize, bool bPng);
+#else   // MS2_GMS2
+    __declspec(noinline) int ConvertTexture(const CStringW& strSrc, int nSize);   // always DXT5 .dds
+#endif  // !MS2_GMS2
     int ConvertIcon(const CStringW& strSrc);
     int ConvertThumbnail(const CStringW& strSrc);
     int ConvertMemory(const CStringW& strSrc, const void* pData, int nSize);
@@ -137,9 +141,17 @@ struct Unk_UgcFileResult
 };
 MS2_CHECK_SIZE(Unk_UgcFileResult, 0x20);
 
+#ifndef MS2_GMS2
 Unk_UgcFileResult ChangeFormat(int nType, MS2Ptr<CUploadFile> pUploadFile, int nSize, bool bPng);
+#else   // MS2_GMS2
+Unk_UgcFileResult ChangeFormat(int nType, MS2Ptr<CUploadFile> pUploadFile, int nSize);
+#endif  // !MS2_GMS2
 Unk_UgcFileResult SaveIconImage(CStringW strFile);                      // 0x14186cc30 (ugcmanager_1.cpp)
+#ifndef MS2_GMS2
 efd::SmartPointer<NiTexture> LoadUgcTexture(const CStringW& strPath, int nSize, bool bPng);
+#else   // MS2_GMS2
+efd::SmartPointer<NiTexture> LoadUgcTexture(const CStringW& strPath, int nSize);
+#endif  // !MS2_GMS2
 efd::SmartPointer<NiTexture> LoadCachedTexture(const CStringW& strPath);
 int ConvertIconFile(const CStringW& strPath);
 

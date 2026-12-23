@@ -18,9 +18,15 @@ class PCBase;
 class Unk_StateDataArg : public CPtred
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_18[0x58];
     CString m_strAnim;         // +0x70 animation name
     char m_pad_78[0x40];
+#else   // MS2_GMS2
+    char m_pad_18[0x78];
+    CString m_strAnim;   // +0x90
+    char m_pad_98[0x50];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_StateDataArg, 0xb8);
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_strAnim, 0x70);

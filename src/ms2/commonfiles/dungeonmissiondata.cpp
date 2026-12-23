@@ -36,7 +36,12 @@ int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FU
 class Unk_CommonLog
 {
 public:
+#ifndef MS2_GMS2
     void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message);
+#else   // MS2_GMS2
+    void FUN_1406535b0(unsigned __int64, unsigned __int64, int, const wchar_t*, const fmt::ArgList&);
+    void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message) { FUN_1406535b0(a, b, flags, message, fmt::ArgList()); }
+#endif  // !MS2_GMS2
 };
 class CLogString* GetLogString();
 
@@ -70,6 +75,14 @@ static ClassObjectRegistrar s_regUseSkill(L"DungeonMissionDataUseSkill", Dungeon
 
 // ---- DungeonMissionData ----
 
+#ifdef MS2_GMS2
+// @gms 0x14027d950 ??0DungeonMissionData@@QEAA@XZ
+DungeonMissionData::DungeonMissionData()
+    : m_id(0), m_maxScore(0), m_applyCount(1), m_isPenaltyType(false)
+{
+}
+#endif  // MS2_GMS2
+
 // @0x140314830
 ClassObject* DungeonMissionData::CreateObject()
 {
@@ -84,11 +97,13 @@ CStringW DungeonMissionData::GetTypeName()
 }
 MS2_REPLACE_METHOD(0x140314890, DungeonMissionData, GetTypeName, 61, 0x21FE0D43);
 
+#ifndef MS2_GMS2
 // @0x1403148e0
 DungeonMissionData::DungeonMissionData()
     : m_id(0), m_maxScore(0), m_applyCount(1), m_isPenaltyType(false)
 {
 }
+#endif  // !MS2_GMS2
 
 // @0x140314960
 bool DungeonMissionData::Load(TiXmlElement* pElem)

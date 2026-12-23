@@ -35,7 +35,7 @@ struct Unk_TamingCfg
 {
     char m_pad_0000[0x2c8];
     Unk_TamingCfgFloat m_2c8;
-    char m_pad_0320[0x8468 - 0x2c8 - sizeof(Unk_TamingCfgFloat)];
+    char m_pad_0320[0x8468 /*GMS2 0x8af0*/ - 0x2c8 - sizeof(Unk_TamingCfgFloat)];
     Unk_AdvCfgExp m_8468;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())

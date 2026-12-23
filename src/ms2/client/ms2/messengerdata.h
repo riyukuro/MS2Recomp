@@ -29,14 +29,16 @@ struct NoticeSetting
     int m_nUser;                                    // +0x04 "user"
     int m_nTrade;                                   // +0x08 "trade"
     int m_nCommunity;                               // +0x0c "community"
+#ifndef MS2_GMS2
     int m_nFriend;                                  // +0x10 "friend"
     int m_nGuild;                                   // +0x14 "guild"
     int m_nClub;                                    // +0x18 "club"
     int m_nParty;                                   // +0x1c "party"
     int m_nMentoring;                               // +0x20 "mentoring"
     int m_nEtc;                                     // +0x24 "etc"
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(NoticeSetting, 0x28);
+MS2_CHECK_SIZE(NoticeSetting, 0x28 /*GMS2 0x10*/);
 
 // "System" group (3 switches).
 struct SystemSetting
@@ -120,7 +122,7 @@ public:
     RequireSetting m_require;                       // +0x44
     SubjectSetting m_subject;                       // +0x60
 };
-MS2_CHECK_SIZE(PanelSetting, 0x8c);
+MS2_CHECK_SIZE(PanelSetting, 0x8c /*GMS2 0x74*/);
 
 class TalkLog : public CPtred
 {
@@ -160,7 +162,7 @@ public:
     CStringW m_strName;                             // +0x28 "tabName"
     PanelSetting m_panel;                           // +0x30
 };
-MS2_CHECK_SIZE(TalkTab, 0xc0);
+MS2_CHECK_SIZE(TalkTab, 0xc0 /*GMS2 0xa8*/);
 
 }   // namespace MessengerData
 

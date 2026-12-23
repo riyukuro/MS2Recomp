@@ -423,6 +423,7 @@ CNametagSymbolData::CNametagSymbolData()
 }
 
 
+#ifndef MS2_GMS2
 // @0x1406c7330
 void CNametagSymbolTable::CheckInit()
 {
@@ -433,6 +434,7 @@ void CNametagSymbolTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1406c75c0
 int Unk_NametagActor::GetGmGrade()

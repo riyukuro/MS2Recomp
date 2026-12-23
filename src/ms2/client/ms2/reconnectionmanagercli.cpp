@@ -174,8 +174,10 @@ void CReconnectionManagerCli::BeginReconnect(unsigned code) {
     m_cli.m_session = GetNetworkService()->GetSocketSequence();
     PostMessageA(reinterpret_cast<efd::Win32PlatformService*>(FUN_140aadf80())->GetWindowRef(), 0x46b, (WPARAM)code, 0);
     ShowProgress(1, m_cli.m_maxAttempts);
+#ifndef MS2_GMS2
     CStringW text(L"[DEBUG] * PreReconnect");
     ShowSystemNotice(text, 1, 1);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140AAD340, CReconnectionManagerCli, BeginReconnect, 264, 0x7A30D3FA);
 
@@ -185,10 +187,12 @@ bool CReconnectionManagerCli::AttemptReconnect() {
     unsigned now = GetTickCountMs2();
     m_cli.m_attempt = m_cli.m_attempt + 1;
     m_cli.m_lastTick = now;
+#ifndef MS2_GMS2
     {
         CStringW text(L"[DEBUG] * Reconnecting...");
         ShowSystemNotice(text, 1, 1);
     }
+#endif  // !MS2_GMS2
     ShowProgress(m_cli.m_attempt, m_cli.m_maxAttempts);
     if (m_cli.m_deadline != 0 && (unsigned)m_cli.m_deadline > now) return false;
     int ok = GetNetworkService()->ConnectTo(CString(m_cli.m_host), m_cli.m_port, 1, 1, 1);
@@ -209,21 +213,27 @@ void CReconnectionManagerCli::OnReconnectResult(int ok) {
         m_cli.m_lastError = 0;
         m_cli.m_startTick = 0;
         m_cli.m_lastTick = 0;
+#ifndef MS2_GMS2
         CStringW text(L"[DEBUG] * PostReconnect. succeed");
         ShowSystemNotice(text, 1, 1);
+#endif  // !MS2_GMS2
     } else {
+#ifndef MS2_GMS2
         CStringW text(L"[DEBUG] !!! PostReconnect. failed");
         ShowSystemNotice(text, 1, 1);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x140AAD5C0, CReconnectionManagerCli, OnReconnectResult, 271, 0x3FCE6E1F);
 
 // @0x140aad6e0
 void CReconnectionManagerCli::OnReconnectFailed(int error) {
+#ifndef MS2_GMS2
     {
         CStringW text(L"[DEBUG] !! ReconnectFailed");
         ShowSystemNotice(text, 1, 1);
     }
+#endif  // !MS2_GMS2
     m_cli.m_lastError = error;
     if (IsFatalReconnectError(error) == 1 || IsReconnectTimedOut() == 1) {
         HideProgress();

@@ -60,6 +60,14 @@
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/filesystem.h"
 #include "ms2/commonfiles/itemdatatable.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/luautil.h"
+#include "ms2/commonfiles/itemoptiondata_gms2.h"
+#include "ms2/placeholder/options_gms2.h"
+bool IsNearlyEqual(float a, float b);
+unsigned short gms2_GetOptionLevel(int nCount, int nIndex);   // the enchant level from which the option of a place counts
+#endif  // MS2_GMS2
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 #include "ms2/placeholder/clockcriticalsection.h"   // Unk_CriticalSectionLock (was a local lock view)
 class Unk_XmlNode   // C3: member view for the former element stand-ins
@@ -117,9 +125,17 @@ bool CItemRemakeScrollTable::s_bInit;
 
 // @0x140615410
 CItemRemakeScrollData::CItemRemakeScrollData()
+#ifndef MS2_GMS2
     : m_nLevelMin(0), m_nLevelMax(0), m_nPetKind(0), m_nLockOption(RemakeScrollOpValueNone),
       m_nOptionKind(RemakeScrollOpKindNone), m_nOptionValue(RemakeScrollOpValueNone)
+#else   // MS2_GMS2
+    : m_nLevelMin(0), m_nLevelMax(0), m_nPetKind(0)
+#endif  // !MS2_GMS2
 {
+
+#ifdef MS2_GMS2
+    memset(&m_nLockOption, 0, sizeof(m_nLockOption) + sizeof(m_aKind) + sizeof(m_aValue));   // the five numbers after the pet kind
+#endif  // MS2_GMS2
 }
 
 // @0x1406154d0
@@ -158,6 +174,7 @@ int CItemRemakeScrollTable::Load()
         Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml 형식이 잘못 되었습니다[<ms2> {0}]", strPath);
         return 1;
     }
+#ifndef MS2_GMS2
     for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("remakeScroll")); pNode != 0;
          pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("remakeScroll")))
     {
@@ -182,6 +199,63 @@ int CItemRemakeScrollTable::Load()
         Unk_CriticalSectionLock lock(m_lock, 1);
         m_map.SetAt(nId, spData);
     }
+#else   // MS2_GMS2
+    CStringA strRow("remakeScroll");
+    CStringA strId("id");
+    CStringA strMinLv("minLv");
+    CStringA strMaxLv("maxLv");
+    CStringA strRank("rank");
+    CStringA strSlot("slot");
+    CStringA strItem("item");
+    CStringA strLock("representOpValue");
+    CStringA strMainKind("mainOpKind");
+    CStringA strMainValue("mainOpValue");
+    CStringA strAddKind("addOpKind");
+    CStringA strAddValue("addOpValue");
+    CStringA strOnlyPet("onlyPet");
+    for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild(strRow)); pNode != 0;
+         pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling(strRow)))
+    {
+        if (!IsElementFeatureEnabled((struct Unk_XmlElement*)(pNode)))
+            continue;
+        int nId = 0;
+        XmlGetAttr(pNode, strId, nId);
+        if (nId == 0)
+            continue;
+        CItemRemakeScrollDataPtr spData(new CItemRemakeScrollData);
+        if (spData == 0)
+            continue;
+        XmlGetAttr(pNode, strMinLv, spData->m_nLevelMin);
+        XmlGetAttr(pNode, strMaxLv, spData->m_nLevelMax);
+        XmlTokenList(pNode, strRank, spData->m_arrRanks);
+        XmlTokenList(pNode, strSlot, spData->m_arrSlots);
+        XmlGetAttr(pNode, strOnlyPet, spData->m_nPetKind);
+        ATL::CAtlArray<unsigned> items;
+        XmlTokenList(pNode, strItem, items);
+        for (size_t i = 0; i < items.GetCount(); i++)
+        {
+            if (items[i] != 0)
+                spData->m_arrItemTypes.Add(items[i]);
+        }
+        int nLock = 0;
+        XmlGetAttr(pNode, strLock, nLock);
+        spData->m_nLockOption = (RemakeScrollOpValue)nLock;
+        int nMainKind = 0;
+        int nMainValue = 0;
+        XmlGetAttr(pNode, strMainKind, nMainKind);
+        XmlGetAttr(pNode, strMainValue, nMainValue);
+        spData->m_aKind[0] = nMainKind;
+        spData->m_aValue[0] = nMainValue;
+        int nAddKind = 0;
+        int nAddValue = 0;
+        XmlGetAttr(pNode, strAddKind, nAddKind);
+        XmlGetAttr(pNode, strAddValue, nAddValue);
+        spData->m_aKind[1] = nAddKind;
+        spData->m_aValue[1] = nAddValue;
+        Unk_CriticalSectionLock lock(m_lock, 1);
+        m_map.SetAt(nId, spData);
+    }
+#endif  // !MS2_GMS2
     SetInit(true);
     return 1;
 }
@@ -206,6 +280,7 @@ CItemRemakeScrollDataPtr CItemRemakeScrollTable::GetData(int nId)
     return spData;
 }
 
+#ifndef MS2_GMS2
 // @0x14061b280
 void CItemRemakeScrollTable::CheckInit()
 {
@@ -216,6 +291,7 @@ void CItemRemakeScrollTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14061c620
 void CItemRemakeScrollTable::SetInit(bool b)
@@ -238,6 +314,7 @@ void FUN_140615ca0(MS2Ptr<CItem> item, int nGroup, ATL::CAtlArray<MS2Ptr<CItemRe
             for (POSITION pos = stats.GetStartPosition(); pos != 0; stats.GetNext(pos))
             {
                 int nStat = stats.GetKeyAt(pos);
+#ifndef MS2_GMS2
                 MS2Ptr<BaseOption> spBase(stats.GetValueAt(pos));
                 if (spBase == 0)
                     continue;
@@ -251,6 +328,23 @@ void FUN_140615ca0(MS2Ptr<CItem> item, int nGroup, ATL::CAtlArray<MS2Ptr<CItemRe
                     spInfo->m_nId = nStat;
                     out.Add(spInfo);
                 }
+#else   // MS2_GMS2
+                MS2Ptr<StatOption> spOption(stats.GetValueAt(pos));
+                if (spOption == 0)
+                    continue;
+                float fMin = 0.0f;
+                float fMax = 0.0f;
+                ((class CItemOptionTable*)GetItemOptionTable())->GetStatRollRange(fMin, fMax, item, nStat, nGroup);
+                if (IsNearlyEqual(fMax, spOption->GetTextValue()))
+                {
+                    MS2Ptr<CItemRemakeOptionUtil::TStatInfo> spInfo(new CItemRemakeOptionUtil::TStatInfo);
+                    spInfo->m_nKind = 0;
+                    spInfo->m_fValue = spOption->HasRate() ? spOption->GetRate() : (float)spOption->GetValue();
+                    spInfo->m_bRate = spOption->HasRate();
+                    spInfo->m_nId = nStat;
+                    out.Add(spInfo);
+                }
+#endif  // !MS2_GMS2
             }
         }
         Unk_SocketSpecialMap& specials = spOption->GetSpecialMap(nGroup);
@@ -259,6 +353,7 @@ void FUN_140615ca0(MS2Ptr<CItem> item, int nGroup, ATL::CAtlArray<MS2Ptr<CItemRe
             for (POSITION pos = specials.GetStartPosition(); pos != 0; specials.GetNext(pos))
             {
                 int nSpecial = specials.GetKeyAt(pos);
+#ifndef MS2_GMS2
                 MS2Ptr<BaseOption> spBase(specials.GetValueAt(pos));
                 if (spBase == 0)
                     continue;
@@ -272,10 +367,58 @@ void FUN_140615ca0(MS2Ptr<CItem> item, int nGroup, ATL::CAtlArray<MS2Ptr<CItemRe
                     spInfo->m_nId = nSpecial;
                     out.Add(spInfo);
                 }
+#else   // MS2_GMS2
+                MS2Ptr<SpecialOption> spOption(specials.GetValueAt(pos));
+                if (spOption == 0)
+                    continue;
+                float fMin = 0.0f;
+                float fMax = 0.0f;
+                ((class CItemOptionTable*)GetItemOptionTable())->GetSpecialRollRange(fMin, fMax, item, nSpecial, nGroup);
+                if (IsNearlyEqual(fMax, spOption->GetTextValue()))
+                {
+                    MS2Ptr<CItemRemakeOptionUtil::TStatInfo> spInfo(new CItemRemakeOptionUtil::TStatInfo);
+                    spInfo->m_nKind = 1;
+                    spInfo->m_fValue = spOption->HasRate() ? spOption->GetRate() : (float)spOption->GetValue();
+                    spInfo->m_bRate = spOption->HasRate();
+                    spInfo->m_nId = nSpecial;
+                    out.Add(spInfo);
+                }
+#endif  // !MS2_GMS2
             }
         }
     }
 }
+
+#ifdef MS2_GMS2
+// The option groups a scroll rolls anew: 1 the main options, 2 the added ones. A scroll that only locks counts as group 1.
+// @gms 0x140391480 ?GetRemakeGroups@@YA_NV?$MS2Ptr@VCItemRemakeScrollData@@@@AEAV?$CAtlArray@HV?$CElementTraits@H@ATL@@@ATL@@@Z
+bool GetRemakeGroups(MS2Ptr<CItemRemakeScrollData> spScroll, ATL::CAtlArray<int>& out)
+{
+    out.RemoveAll();
+    if (spScroll != 0)
+    {
+        bool bMain = false;
+        for (int i = 0; i < 2; i++)
+        {
+            if (spScroll->m_aKind[i] != 0 || spScroll->m_aValue[i] != 0)
+            {
+                int nGroup;
+                if (i == 0)
+                    nGroup = 1;
+                else if (i == 1)
+                    nGroup = 2;
+                else
+                    continue;
+                out.Add(nGroup);
+                bMain = nGroup == 1;
+            }
+        }
+        if (!bMain && spScroll->m_nLockOption != 0)
+            out.Add(1);
+    }
+    return out.GetCount() != 0;
+}
+#endif  // MS2_GMS2
 
 // Whether a remake scroll can be used on an item: 0 = yes, else the error (1 no item / not a pet, 2 no data, 3 the
 // options do not allow it, 4 slot, 5 rank, 6 level, 7 remake disabled, 8 item, 10 no scroll, 11 no option value).
@@ -314,6 +457,7 @@ int FUN_140616170(MS2Ptr<CItem> item, MS2Ptr<CItemRemakeScrollData> spScroll)
     int nLevel = spData->limit.levelLimit;
     if (nLevel < spScroll->m_nLevelMin || nLevel > spScroll->m_nLevelMax)
         return 6;
+#ifndef MS2_GMS2
     if (spScroll->m_nOptionValue == 0)
         return 0xb;
     int bExclusive = spData->FUN_14053d600();
@@ -353,6 +497,51 @@ int FUN_140616170(MS2Ptr<CItem> item, MS2Ptr<CItemRemakeScrollData> spScroll)
         if (nExclusive > 1)
             return 3;
     }
+#else   // MS2_GMS2
+    ATL::CAtlArray<int> groups;
+    if (!GetRemakeGroups(spScroll, groups))
+        return 0xb;
+    int nRarity = item->GetRarity();
+    int bExclusive = spData->FUN_14053d600();
+    for (size_t i = 0; i < groups.GetCount(); i++)
+    {
+        int nGroup = groups[i];
+        MS2Ptr<CItemOptionData> spOptionData = ((class CItemOptionTable*)GetItemOptionTable())->FindOption(spData->option.FUN_1403540c0(nGroup), nRarity);
+        Unk_SocketSpecialMap& specials = spOption->GetSpecialMap(nGroup);
+        Unk_EnchantMap& stats = spOption->GetStatMap(nGroup);
+        if (specials.IsEmpty() && stats.IsEmpty())
+            return 3;
+        unsigned nExclusive = 0;
+        for (POSITION pos = stats.GetStartPosition(); pos != 0; stats.GetNext(pos))
+        {
+            int nStat = stats.GetKeyAt(pos);
+            if (spOptionData->FindStat(nGroup, nStat).get() == 0)
+                return 3;
+            if (bExclusive)
+            {
+                CString strName(GetStatName(nStat));
+                bool bFound = ((class CItemOptionTable*)GetItemOptionTable())->FindOptionNameList(strName).get() != 0;
+                if (bFound)
+                    nExclusive++;
+            }
+        }
+        for (POSITION pos = specials.GetStartPosition(); pos != 0; specials.GetNext(pos))
+        {
+            int nSpecial = specials.GetKeyAt(pos);
+            if (spOptionData->FindSpecial(nGroup, nSpecial).get() == 0)
+                return 3;
+            if (bExclusive)
+            {
+                CString strName(FUN_14081d380(nSpecial));
+                bool bFound = ((class CItemOptionTable*)GetItemOptionTable())->FindOptionNameList(strName).get() != 0;
+                if (bFound)
+                    nExclusive++;
+            }
+        }
+        if (nExclusive > 1)
+            return 3;
+    }
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -411,13 +600,13 @@ int GetLockItemId(MS2Ptr<CItem> item)
         return nId;
     MS2Ptr<CItemData> spData(item->GetData());
     if (spData->FUN_14053d600())
-        nId = 0x66;
-    else if (spData->FUN_14053d2f0())
-        nId = 0x65;
+        nId = 0x66 /*GMS2 0x6a*/;
+    else if (spData->FUN_14053d2f0 /*GMS2 IsWeaponModel*/())
+        nId = 0x65 /*GMS2 0x69*/;
     else if (spData->FUN_14053d5c0())
-        nId = 0x67;
+        nId = 0x67 /*GMS2 0x6b*/;
     else if (spData->IsPetItem())
-        nId = 0x68;
+        nId = 0x68 /*GMS2 0x6c*/;
     return nId;
 }
 
@@ -441,7 +630,7 @@ bool CanLockOptions(MS2Ptr<CItem> item)
     MS2Ptr<CItemData> spData(item->GetData());
     if (spData->FUN_14053d600())
         return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x8a);
-    else if (spData->FUN_14053d2f0())
+    else if (spData->FUN_14053d2f0 /*GMS2 IsWeaponModel*/())
         return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x89);
     else if (spData->FUN_14053d5c0())
         return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x8b);
@@ -494,6 +683,7 @@ RemakeOption::~RemakeOption()
 void RemakeOption::vfunc_1(COutputStream& out)
 {
     RemakeOptionBase::vfunc_1(out);
+#ifndef MS2_GMS2
     int nCount = (int)reinterpret_cast<Unk_RemakeOptionPairs&>(m_options).size();
     out.WriteUInt8((unsigned char)nCount);
     if (0 < nCount)
@@ -505,6 +695,16 @@ void RemakeOption::vfunc_1(COutputStream& out)
             out.WriteInt16((short)option.second);
         }
     }
+#else   // MS2_GMS2
+    int nCount = m_spOptions != 0 ? (int)m_spOptions->size() : 0;
+    out.WriteUInt8((unsigned char)nCount);
+    for (int i = 0; i < nCount; i++)
+    {
+        std::pair<eItemOptionGroup, int>& option = m_spOptions->at(i);
+        out.WriteUInt8((unsigned char)option.first);
+        out.WriteInt16((short)option.second);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140617450
@@ -512,6 +712,7 @@ void RemakeOption::vfunc_2(CInPacket& in)
 {
     RemakeOptionBase::vfunc_2(in);
     int nCount = in.ReadUInt8();
+#ifndef MS2_GMS2
     if (nCount > 0)
     {
         reinterpret_cast<Unk_RemakeOptionPairs&>(m_options).reserve(nCount);
@@ -522,6 +723,19 @@ void RemakeOption::vfunc_2(CInPacket& in)
             reinterpret_cast<Unk_RemakeOptionPairs&>(m_options).push_back(std::pair<int, int>(nIndex, nValue));
         }
     }
+#else   // MS2_GMS2
+    if (nCount > 0)
+    {
+        m_spOptions = Unk_SocketNew(0);
+        m_spOptions->reserve(nCount);
+        for (int i = 0; i < nCount; i++)
+        {
+            eItemOptionGroup eGroup = (eItemOptionGroup)in.ReadUInt8();
+            int nValue = (unsigned short)in.ReadInt16();
+            m_spOptions->push_back(std::pair<eItemOptionGroup, int>(eGroup, nValue));
+        }
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140617560
@@ -534,7 +748,11 @@ RemakeOptionDebug::RemakeOptionDebug()
 void RemakeOptionDebug::vfunc_1(COutputStream& out)
 {
     RemakeOption::vfunc_1(out);
+#ifndef MS2_GMS2
     out.WriteUInt8((unsigned char)m_kind);
+#else   // MS2_GMS2
+    out.WriteBool(m_kind);
+#endif  // !MS2_GMS2
     out.WriteInt32(m_value);
 }
 
@@ -542,7 +760,11 @@ void RemakeOptionDebug::vfunc_1(COutputStream& out)
 void RemakeOptionDebug::vfunc_2(CInPacket& in)
 {
     RemakeOption::vfunc_2(in);
+#ifndef MS2_GMS2
     m_kind = in.ReadUInt8();
+#else   // MS2_GMS2
+    m_kind = in.ReadBool();
+#endif  // !MS2_GMS2
     m_value = in.ReadInt32();
 }
 
@@ -644,6 +866,7 @@ void RemakeOption::vfunc_1(COutputStream& out)
     out.WriteInt64(m_itemUid);
     out.WriteInt64(m_ingredientUid);
     out.WriteBool(m_bLocked);
+#ifndef MS2_GMS2
     int nCount = (int)reinterpret_cast<Unk_RemakeOptionPairs&>(m_options).size();
     out.WriteUInt8((unsigned char)nCount);
     if (0 < nCount)
@@ -655,6 +878,16 @@ void RemakeOption::vfunc_1(COutputStream& out)
             out.WriteInt16((short)option.second);
         }
     }
+#else   // MS2_GMS2
+    int nCount = m_spOptions != 0 ? (int)m_spOptions->size() : 0;
+    out.WriteUInt8((unsigned char)nCount);
+    for (int i = 0; i < nCount; i++)
+    {
+        std::pair<eItemOptionGroup, int>& option = m_spOptions->at(i);
+        out.WriteUInt8((unsigned char)option.first);
+        out.WriteInt16((short)option.second);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140617bb0
@@ -665,6 +898,7 @@ void RemakeOption::vfunc_2(CInPacket& in)
     m_ingredientUid = in.ReadInt64();
     m_bLocked = in.ReadBool();
     int nCount = in.ReadUInt8();
+#ifndef MS2_GMS2
     if (nCount > 0)
     {
         reinterpret_cast<Unk_RemakeOptionPairs&>(m_options).reserve(nCount);
@@ -675,6 +909,19 @@ void RemakeOption::vfunc_2(CInPacket& in)
             reinterpret_cast<Unk_RemakeOptionPairs&>(m_options).push_back(std::pair<int, int>(nIndex, nValue));
         }
     }
+#else   // MS2_GMS2
+    if (nCount > 0)
+    {
+        m_spOptions = Unk_SocketNew(0);
+        m_spOptions->reserve(nCount);
+        for (int i = 0; i < nCount; i++)
+        {
+            eItemOptionGroup eGroup = (eItemOptionGroup)in.ReadUInt8();
+            int nValue = (unsigned short)in.ReadInt16();
+            m_spOptions->push_back(std::pair<eItemOptionGroup, int>(eGroup, nValue));
+        }
+    }
+#endif  // !MS2_GMS2
 }
 
 }
@@ -721,9 +968,14 @@ CStringW GetOptionText(Unk_RemakeStat& stat, unsigned* pCount)
     const CStringW& strRange = bFinal ? GetStringCommonByKey(L"s_itemremake_option_with_range") : CStringW(L"");
     const CStringW& strRangeR = bFinal ? GetStringCommonByKey(L"s_itemremake_option_with_range_r") : CStringW(L"");
     bool bBest = false;
+
+#ifdef MS2_GMS2
+    float fMin = 0.0f;
+    float fMax = 0.0f;
+#endif  // MS2_GMS2
     Unk_OptionTextMap names(10);
     if (item->IsPetItem() != 0 && nGroup == 2)
-        spOption->FUN_1405cb900(nGroup, names);
+        spOption->FUN_1405cb900(nGroup /*GMS2 nGroup, 3*/, names);
     else
     {
         int nRow = 0;
@@ -750,6 +1002,7 @@ CStringW GetOptionText(Unk_RemakeStat& stat, unsigned* pCount)
             Unk_EnchantMap::CPair* pPair = stats.Lookup(nStat);
             if (pPair == 0)
                 continue;
+#ifndef MS2_GMS2
             MS2Ptr<BaseOption> spBase(pPair->m_value);
             if (!spBase)
                 continue;
@@ -777,6 +1030,28 @@ CStringW GetOptionText(Unk_RemakeStat& stat, unsigned* pCount)
                 strText.Append(StringFormat<CStringW>(strRowBest, strValue));
             else
                 strText.Append(StringFormat<CStringW>(strRow, strValue));
+#else   // MS2_GMS2
+            MS2Ptr<StatOption> spStat(pPair->m_value);
+            if (!spStat)
+                continue;
+            CStringW strName;
+            strName = FUN_140631600(nStat, spStat);
+            ((class CItemOptionTable*)GetItemOptionTable())->GetStatRollRange(fMin, fMax, item, nStat, nGroup);
+            bBest = IsNearlyEqual(fMax, spStat->GetTextValue());
+            if (bBest)
+                strName = StringFormat<CStringW>(strBest, strName);
+            CStringW strValue;
+            if (!strRange.IsEmpty())
+                strValue = StringFormat(spStat->HasRate() ? strRangeR : strRange, strName, fMin, fMax);
+            else
+                strValue = strName;
+            if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x102) && item->IsPetItem())
+                strValue = FUN_14028dfa0<CStringW>(L"s_tooltip_itemoption_stat_row_pet_level", strValue, (unsigned)gms2_GetOptionLevel(nNames, nCount));
+            if (bBest == true || ((class CItemOptionTable*)GetItemOptionTable())->GetStatRollGrade(item, nStat, nGroup, spStat->GetAmount()) != 0)
+                strText.Append(StringFormat<CStringW>(strRowBest, strValue));
+            else
+                strText.Append(StringFormat<CStringW>(strRow, strValue));
+#endif  // !MS2_GMS2
             nCount++;
             continue;
         }
@@ -786,6 +1061,7 @@ CStringW GetOptionText(Unk_RemakeStat& stat, unsigned* pCount)
             Unk_SocketSpecialMap::CPair* pPair = specials.Lookup(nSpecial);
             if (pPair == 0)
                 continue;
+#ifndef MS2_GMS2
             MS2Ptr<BaseOption> spBase(pPair->m_value);
             if (!spBase)
                 continue;
@@ -813,6 +1089,27 @@ CStringW GetOptionText(Unk_RemakeStat& stat, unsigned* pCount)
                 strText.Append(StringFormat<CStringW>(strRowBest, strValue));
             else
                 strText.Append(StringFormat<CStringW>(strRow, strValue));
+#else   // MS2_GMS2
+            MS2Ptr<SpecialOption> spSpecial(pPair->m_value);
+            if (!spSpecial)
+                continue;
+            CStringW strName = FUN_140631830(nSpecial, spSpecial, item->GetData());
+            ((class CItemOptionTable*)GetItemOptionTable())->GetSpecialRollRange(fMin, fMax, item, nSpecial, nGroup);
+            bBest = IsNearlyEqual(fMax, spSpecial->GetTextValue());
+            if (bBest)
+                strName = StringFormat<CStringW>(strBest, strName);
+            CStringW strValue;
+            if (!strRange.IsEmpty())
+                strValue = StringFormat(spSpecial->HasRate() ? strRangeR : strRange, strName, fMin, fMax);
+            else
+                strValue = strName;
+            if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x102) && item->IsPetItem())
+                strValue = FUN_14028dfa0<CStringW>(L"s_tooltip_itemoption_stat_row_pet_level", strValue, (unsigned)gms2_GetOptionLevel(nNames, nCount));
+            if (bBest == true || ((class CItemOptionTable*)GetItemOptionTable())->GetSpecialRollGrade(item, nSpecial, nGroup, spSpecial->GetAmount()) != 0)
+                strText.Append(StringFormat<CStringW>(strRowBest, strValue));
+            else
+                strText.Append(StringFormat<CStringW>(strRow, strValue));
+#endif  // !MS2_GMS2
             nCount++;
             continue;
         }
@@ -821,6 +1118,55 @@ CStringW GetOptionText(Unk_RemakeStat& stat, unsigned* pCount)
         *pCount = nCount;
     return strText;
 }
+
+#ifdef MS2_GMS2
+// The text of the main option of an item (the first one that its base values do not already carry).
+// @gms 0x140393b60 ?GetMainOptionText@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$MS2Ptr@VCItem@@@@_N@Z
+CStringW GetMainOptionText(MS2Ptr<CItem> spItem, bool bRange)
+{
+    if (spItem == 0)
+        return CStringW(L"");
+    MS2Ptr<CItemOption> spOption(spItem->GetStatus()->m_spOption);
+    if (spOption == 0)
+        return CStringW(L"");
+    Unk_EnchantMap& stats = spOption->GetStatMap(1);
+    ItemProperty& property = spItem->GetData()->property;
+    const CStringW& strBest = GetStringCommon(0x4a0);
+    const CStringW& strRowBest = GetStringCommonByKey(L"s_tooltip_itemoption_stat_row_best");
+    const CStringW& strRow = GetStringCommonByKey(L"s_tooltip_itemoption_stat_row");
+    const CStringW& strRange = bRange ? GetStringCommonByKey(L"s_itemremake_option_with_range") : CStringW(L"");
+    const CStringW& strRangeR = bRange ? GetStringCommonByKey(L"s_itemremake_option_with_range_r") : CStringW(L"");
+    bool bBest = false;
+    float fMin = 0.0f;
+    float fMax = 0.0f;
+    CStringW strText;
+    for (POSITION pos = stats.GetStartPosition(); pos != 0; stats.GetNext(pos))
+    {
+        int nStat = stats.GetKeyAt(pos);
+        MS2Ptr<StatOption> spStat(stats.GetValueAt(pos));
+        CStringW strName;
+        if (property.FUN_140352150(1, nStat) != 0)
+        {
+            strName = FUN_140631600(nStat, spStat);
+            ((class CItemOptionTable*)GetItemOptionTable())->GetStatRollRange(fMin, fMax, spItem, nStat, 1);
+            bBest = IsNearlyEqual(fMax, spStat->GetTextValue());
+            if (bBest)
+                strName = StringFormat<CStringW>(strBest, strName);
+            CStringW strValue;
+            if (!strRange.IsEmpty())
+                strValue = StringFormat(spStat->HasRate() ? strRangeR : strRange, strName, fMin, fMax);
+            else
+                strValue = strName;
+            if (bBest == true || ((class CItemOptionTable*)GetItemOptionTable())->GetStatRollGrade(spItem, nStat, 1, spStat->GetAmount()) != 0)
+                strText.Append(StringFormat<CStringW>(strRowBest, strValue));
+            else
+                strText.Append(StringFormat<CStringW>(strRow, strValue));
+            break;
+        }
+    }
+    return strText;
+}
+#endif  // MS2_GMS2
 
 // The text of the locked options (the rows of the option text at the given indices).
 // @0x140619070
@@ -866,7 +1212,7 @@ bool Unk_RemakeStat::FUN_140619290(int nOption, int& nIndex, int& nValue)
     Unk_SocketSpecialMap& specials = spOption->GetSpecialMap(nGroup);
     Unk_OptionTextMap names(10);
     if (item->IsPetItem() != 0 && nGroup == 2)
-        spOption->FUN_1405cb900(nGroup, names);
+        spOption->FUN_1405cb900(nGroup /*GMS2 nGroup, 3*/, names);
     else
     {
         int nRow = 0;
@@ -938,3 +1284,17 @@ int FUN_1406198a0(int nValue, float fRate)
 MS2_EMIT_CRT_MEMMOVE_S();
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9b280-0x142c9b2b0 .text$yd
+
+#ifdef MS2_GMS2
+// @gms 0x140390410 ?GetItemRemakeCost@@YA_NHHHGPEAVUnk_RemakeCost@@@Z
+bool GetItemRemakeCost(int a, int b, int c, unsigned short d, Unk_RemakeCost* pCost)
+{
+    return ((CLua*)GetLuaClient())->CalcItemRemakeIngredient(a, b, c, d, pCost);
+}
+
+// @gms 0x140390450 ?GetPetRemakeCost@@YA_NHHIPEAVUnk_RemakeCost@@@Z
+bool GetPetRemakeCost(int a, int b, unsigned c, Unk_RemakeCost* pCost)
+{
+    return ((CLua*)GetLuaClient())->CalcPetRemakeIngredient(a, b, c, pCost);
+}
+#endif  // MS2_GMS2

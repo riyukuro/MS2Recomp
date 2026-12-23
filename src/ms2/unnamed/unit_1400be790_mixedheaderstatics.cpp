@@ -79,6 +79,7 @@ ATL::CAtlArray<unsigned int> DAT_143ab3098;
 #else
 extern ATL::CAtlArray<unsigned int> DAT_143ab3098;
 #endif
+#ifndef MS2_GMS2
 #ifndef MS2_HOOK_DLL   // s_obj32e8: the exe's object at 0x143ab32e8, which other units reach as DAT_143ab32e8 (the hook DLL binds it)
 Unk_Be790B DAT_143ab32e8;
 #else
@@ -89,6 +90,11 @@ std::map<int, long> DAT_143ab32f8;
 #else
 extern std::map<int, long> DAT_143ab32f8;
 #endif
+#else   // MS2_GMS2
+#include "ms2/commonfiles/skillpoint_gms2.h"
+SkillPointSourceMap DAT_143ab32e8;
+SubJobPointMap DAT_143ab32f8;
+#endif  // !MS2_GMS2
 #ifndef MS2_HOOK_DLL   // s_obj2a30: the exe's object at 0x143ab2a30, which other units reach as DAT_143ab2a30 (the hook DLL binds it)
 std::set<unsigned __int64> DAT_143ab2a30;
 #else

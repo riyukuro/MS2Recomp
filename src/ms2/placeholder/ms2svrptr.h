@@ -21,7 +21,11 @@ public:
     MS2SvrPtr(decltype(nullptr)) { m_p = 0; }   // null literal (itemgachaboxtable.cpp: the exe's copy takes a 64-bit argument)
     MS2SvrPtr(T* p) { m_p = p; AddRef(); }
     MS2SvrPtr(const MS2SvrPtr& o) { m_p = o.m_p; AddRef(); }
+#ifndef MS2_GMS2
     MS2SvrPtr(MS2SvrPtr&& o) { m_p = o.m_p; o.m_p = 0; }  // move: steal
+#else   // MS2_GMS2
+    // no move constructor: `return p;` copies, which adds a reference and then drops the local's
+#endif  // !MS2_GMS2
     ~MS2SvrPtr() { Release(); }
     MS2SvrPtr& operator=(const MS2SvrPtr& o)
     {

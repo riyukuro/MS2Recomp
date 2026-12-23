@@ -90,3 +90,20 @@ public:
     Unk_PhysXSceneHandle* m_apScene[2];         // +0x18 default / item scene
 };
 MS2_CHECK_SIZE(CPhysXHelper, 0x28);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_RayCastInfo__ctor
+inline Unk_RayCastInfo::Unk_RayCastInfo()
+{
+    m_maxDist = 0;
+    m_groups = -1;
+    m_20 = 0;
+    m_28 = 0;
+    m_hitEntity = 0;
+    m_hitActor = 0;
+    m_hitShape = 0;
+    m_hitDist = 0;
+}
+#endif
+#endif  // MS2_GMS2

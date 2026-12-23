@@ -64,6 +64,11 @@
 #include "ms2/placeholder/cugcmanager.h"   // C3: CUgcManager::FUN_141885880
 #include <egf/EntityID.h>
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+#include "ms2/placeholder/cgloabalfactor.h"
+#endif  // MS2_GMS2
+
 class Unk_ItemEquipData : public CItemData
 {
 };
@@ -283,10 +288,39 @@ int CItem::FUN_140526c30()
 }
 MS2_REPLACE_METHOD(0x140526C30, CItem, FUN_140526c30, 14, 0xD1D12A47);
 
+#ifdef MS2_GMS2
+int GetSlotType(CString strName);                  // the number of a slot name
+
+// @gms 0x140339430 ?SetEquipSlotName@CItem@@QEAAXV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+void CItem::SetEquipSlotName(CString strSlot)
+{
+    m_68 = GetSlotType(strSlot);
+    m_strEquipSlot = strSlot;
+}
+
+// @gms 0x140339490 ?GetEquipSlotName@CItem@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString CItem::GetEquipSlotName()
+{
+    return m_strEquipSlot;
+}
+
+// @gms 0x140339fb0 ?GetWornSlotName@CItem@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString CItem::GetWornSlotName()
+{
+    if (m_68 != 0x14 && m_spData->model.GetFirstGroupType() == 0x13)
+        return m_strEquipSlot;
+    return m_spData->model.GetFirstGroupName();
+}
+#endif  // MS2_GMS2
+
 // @0x140526c10
 void CItem::FUN_140526c10(int v)
 {
     m_68 = v;
+
+#ifdef MS2_GMS2
+    m_strEquipSlot = FUN_1405451e0(v);
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140526C10, CItem, FUN_140526c10, 22, 0x2659249B);
 
@@ -300,7 +334,7 @@ MS2_REPLACE_METHOD(0x140526C50, CItem, GetCount, 14, 0x69D980EB);
 // @0x140526e40
 int CItem::FUN_140526e40()
 {
-    return m_70;
+    return m_70 /*GMS2 m_7c*/;
 }
 MS2_REPLACE_METHOD(0x140526E40, CItem, FUN_140526e40, 14, 0x81E2A10F);
 
@@ -462,6 +496,11 @@ MS2_REPLACE_METHOD(0x140528C20, CItem, GetPetLevel, 18, 0xB3C569C6);
 void CItem::SetPetLevel(unsigned short v)
 {
     m_cc = v;
+
+#ifdef MS2_GMS2
+    if (m_spStatus != 0 && m_spStatus->GetOption() != 0)
+        m_spStatus->GetOption()->UpdateActiveOptions(v);
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140528BF0, CItem, SetPetLevel, 28, 0xF1E0B56E);
 
@@ -583,9 +622,17 @@ MS2_REPLACE_METHOD(0x140525E00, CItem, HasWeddingLimit, 74, 0xAE2063CB);
 // @0x140525e50
 int CItem::FUN_140525e50(int nGender, int nCategory)
 {
+#ifndef MS2_GMS2
     if (!m_spData->FUN_14053cae0(nGender, nCategory))
         return 0;
     return FUN_140525eb0(nGender, nCategory);
+#else   // MS2_GMS2
+    if (m_spData.get() == 0)
+        return 0;
+    if (!m_spData->FUN_14053cae0(nGender, nCategory))
+        return 0;
+    return FUN_140525eb0(nGender, nCategory);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140525E50, CItem, FUN_140525e50, 86, 0xCD65FAD7);
 
@@ -649,12 +696,20 @@ int CItem::IsGenderAllowed(int nGender)
 }
 MS2_REPLACE_METHOD(0x1405267D0, CItem, IsGenderAllowed, 49, 0xC0D977A0);
 
+#ifndef MS2_GMS2
 // @0x140526810
 int CItem::CanUseAtLevel(unsigned short nLevel)
 {
     return m_spData->IsLevelAllowed(nLevel);
 }
 MS2_REPLACE_METHOD(0x140526810, CItem, CanUseAtLevel, 51, 0xAFB2B386);
+#else   // MS2_GMS2
+// @gms 0x1403390b0 ?CanUseAtLevel@CItem@@QEAAHAEBG@Z
+int CItem::CanUseAtLevel(const unsigned short& nLevel)
+{
+    return m_spData->IsLevelAllowed(nLevel, m_64);
+}
+#endif  // !MS2_GMS2
 
 // MS2-PIN: ?IsNull@?$MS2Ptr@VCItemData@@@@QEBA_NXZ 0x1402ffd90
 
@@ -674,10 +729,12 @@ void Unk_MusicNoteBlock::Reset()
 }
 MS2_REPLACE_METHOD(0x14052D040, Unk_MusicNoteBlock, Reset, 69, 0x99410530);
 
+#ifndef MS2_GMS2
 // @0x14052c0f0
 CItemTransfer::CItemBinding::CItemBinding() : m_n18(0)
 {
 }
+#endif  // !MS2_GMS2
 
 // @0x14052c4e0: CItemTransfer::CItemBinding::~CItemBinding() is implicit (no vftable store in the exe)
 
@@ -704,6 +761,7 @@ CItemCustomMusicScore::CItemCustomMusicScore()
     Reset();
 }
 
+#ifndef MS2_GMS2
 // @0x140523790
 CItem::CItem()
     : m_strName("")
@@ -756,15 +814,79 @@ CItem::CItem()
     , m_19c(0)
 {
 }
+#else   // MS2_GMS2
+// @gms 0x140336290 ??0CItem@@QEAA@XZ
+CItem::CItem()
+    : m_2c(0)
+    , m_30(0)
+    , m_34(0)
+    , m_38(0)
+    , m_3c(0)
+    , m_40(0)
+    , m_48(0)
+    , m_50(0)
+    , m_58(0)
+    , m_5c(-1)
+    , m_60(-1)
+    , m_64(0)
+    , m_68(0x14)   // no slot
+    , m_strEquipSlot("")
+    , m_6c(1)
+    , m_7c(0)
+    , m_70(0)
+    , m_80(0)
+    , m_88(0)
+    , m_90(0)
+    , m_98(0)
+    , m_9c(0)
+    , m_a0(0)
+    , m_a4(0)
+    , m_a8(0)
+    , m_b0(0)
+    , m_b4(0)
+    , m_strB8("")
+    , m_c0(0)
+    , m_c8(0)
+    , m_cc(1)
+    , m_d0(0)
+    , m_d4(0)
+    , m_d8(0)
+    , m_dc(0)
+    , m_spData(0)
+    , m_spStatus(0)
+    , m_spProxy(0)
+    , m_spUgc(0)
+    , m_spGem(0)
+    , m_spTransfer(0)
+    , m_spMusic(0)
+    , m_spCouple(0)
+    , m_spBinding(0)
+    , m_198(0)
+    , m_19c(0)
+{
+    m_strName = "";
+    m_20 = 0;
+    m_24 = -1;
+    m_28 = 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x140523b00
 CItem::~CItem()
 {
 }
 
-bool FUN_14053f8c0(unsigned int);  // C3: the definition's signature
-bool FUN_14053f940(unsigned int);  // C3: the definition's signature
+bool /*GMS2 int*/ FUN_14053f8c0(unsigned int);  // C3: the definition's signature
+bool /*GMS2 int*/ FUN_14053f940(unsigned int);  // C3: the definition's signature
 int FUN_14053f990(int);  // C3: the definition's signature
+
+#ifdef MS2_GMS2
+int IsMesoItemId(unsigned nItemId);
+int IsItem90000011(unsigned nItemId);
+int IsItem90000004(unsigned nItemId);
+int IsItem90000015(unsigned nItemId);
+int IsItem90000016(unsigned nItemId);
+#endif  // MS2_GMS2
 
 // @0x140524240
 void CItem::vfunc_1()
@@ -772,11 +894,13 @@ void CItem::vfunc_1()
 }
 MS2_REPLACE_METHOD(0x140524240, CItem, vfunc_1, 6, 0xA9AF6E37);
 
+#ifndef MS2_GMS2
 // @0x1405268c0
 void CItem::vfunc_2()
 {
 }
 MS2_REPLACE_METHOD(0x1405268C0, CItem, vfunc_2, 6, 0xA9AF6E37);
+#endif  // !MS2_GMS2
 
 // @0x140526d80
 void CItem::vfunc_3(int)
@@ -795,6 +919,10 @@ int CItem::vfunc_4()
 }
 MS2_REPLACE_METHOD(0x140526DC0, CItem, vfunc_4, 81, 0x28A974E4);
 
+
+#ifdef MS2_GMS2
+// @gms 0x140337c40 ?WriteItemBody@CItem@@UEAAX_J@Z
+#endif  // MS2_GMS2
 // @0x140525590
 void CItem::WriteItemBody(__int64 n)
 {
@@ -802,6 +930,10 @@ void CItem::WriteItemBody(__int64 n)
 }
 MS2_REPLACE_METHOD(0x140525590, CItem, WriteItemBody, 64, 0xECB9E513);
 
+
+#ifdef MS2_GMS2
+// @gms 0x140337c60 ?ReadProxyFromPacket@CItem@@UEAAXAEAVCInPacket@@@Z
+#endif  // MS2_GMS2
 // @0x1405255e0
 void CItem::ReadProxyFromPacket(CInPacket& pkt)
 {
@@ -836,10 +968,17 @@ MS2_REPLACE_METHOD(0x140525790, CItem, FUN_140525790, 81, 0x1FD1AC30);
 // @0x1405257f0
 int CItem::IsStackable()
 {
+#ifndef MS2_GMS2
     if (FUN_140527a20() != 0)
         return 0;
     if (FUN_140525c60() != 0 && m_spData->period.usePeriod > 0)
         return 0;
+#else   // MS2_GMS2
+    if (!GetWornSlotName().IsEmpty())
+        return 0;
+    if (m_80 > 0 && m_spData->period.usePeriod > 0)
+        return 0;
+#endif  // !MS2_GMS2
     if (m_spData->property.slotMax > 1)
         return 1;
     return 0;
@@ -849,21 +988,32 @@ MS2_REPLACE_METHOD(0x1405257F0, CItem, IsStackable, 115, 0xC01347F9);
 // @0x1405258b0
 int CItem::HasSkin()
 {
+#ifndef MS2_GMS2
     return m_spData->HasSkinType();
+#else   // MS2_GMS2
+    if (m_spData.get() == 0)
+        return 0;
+    return m_spData->HasSkinType();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1405258B0, CItem, HasSkin, 44, 0x1E0F1D2F);
 
 // @0x1405258f0
 int CItem::IsMeso()
 {
-    return FUN_14053f8c0(GetItemId());
+    return FUN_14053f8c0 /*GMS2 IsMesoItemId*/(GetItemId());
 }
 MS2_REPLACE_METHOD(0x1405258F0, CItem, IsMeso, 34, 0xB579842C);
 
 // @0x140525920
 int CItem::IsMerat()
 {
+#ifndef MS2_GMS2
     return FUN_14053f940(GetItemId());
+#else   // MS2_GMS2
+    return IsItem90000011(m_spData != 0 ? m_spData->GetItemId() : 0) || IsItem90000004(m_spData != 0 ? m_spData->GetItemId() : 0)
+        || IsItem90000015(m_spData != 0 ? m_spData->GetItemId() : 0) || IsItem90000016(m_spData != 0 ? m_spData->GetItemId() : 0);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140525920, CItem, IsMerat, 34, 0xA303E991);
 
@@ -1071,12 +1221,14 @@ CItemCoupleInfo& CItemCoupleInfo::operator=(const CItemCoupleInfo& o)
     return *this;
 }
 
+#ifndef MS2_GMS2
 // @0x14052d1c0
 __int64 CItemTransfer::CItemBinding::FUN_14052d1c0()
 {
     return m_n18;
 }
 MS2_REPLACE_METHOD(0x14052D1C0, CItemTransfer::CItemBinding, FUN_14052d1c0, 15, 0xBBB219C9);
+#endif  // !MS2_GMS2
 
 // @0x140527840
 Unk_ItemEquipData* CItem::GetData()
@@ -1224,6 +1376,15 @@ int CItem::GetRemainingRePackingCount()
 }
 MS2_REPLACE_METHOD(0x140527580, CItem, GetRemainingRePackingCount, 100, 0xDED28C8F);
 
+
+#ifdef MS2_GMS2
+// The sell price caps by item grade, a table in the constants.
+struct Unk_TierPrices
+{
+    char m_pad[0xa8b8];
+    ATL::CAtlArray<Common::Constants::Value<unsigned int>*> m_tierItems;   // +0xa8b8
+};
+#endif  // MS2_GMS2
 // @0x140527640
 __int64 CItem::GetTotalSellPrice()
 {
@@ -1234,7 +1395,22 @@ MS2_REPLACE_METHOD(0x140527640, CItem, GetTotalSellPrice, 36, 0x1268982F);
 // @0x140527670
 __int64 CItem::GetSellPrice()
 {
+#ifndef MS2_GMS2
     return m_spData->GetSellPrice(GetRarity());
+#else   // MS2_GMS2
+    __int64 nPrice = m_spData->property.GetSellPrice(m_64);
+    if (m_spData->FUN_14053cbc0() && !m_spData->HasSkinType())
+    {
+        __int64 nCustom = 0;
+        m_spData->property.sellPriceCustom.Lookup(GetRarity(), nCustom);
+        if (nCustom == 0 && (unsigned short)m_spData->limit.levelLimit >= 0x39)
+        {
+            nPrice = reinterpret_cast<Unk_TierPrices*>(GetClientConstants())->m_tierItems[m_64]->Read();
+            nPrice = (__int64)(TSingleton<CGloabalFactor>::GetInstance()->GetMultiControlFactor(3, m_64) * (float)nPrice);
+        }
+    }
+    return nPrice;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140527670, CItem, GetSellPrice, 59, 0xD7F60E55);
 
@@ -1265,6 +1441,7 @@ int CItem::GetIconCode()
 }
 MS2_REPLACE_METHOD(0x140527760, CItem, GetIconCode, 69, 0xAC97522B);
 
+#ifndef MS2_GMS2
 // @0x1405277e0
 bool CItem::HasStringTag(int n)
 {
@@ -1273,13 +1450,30 @@ bool CItem::HasStringTag(int n)
     return false;
 }
 MS2_REPLACE_METHOD(0x1405277E0, CItem, HasStringTag, 77, 0x4F881743);
+#else   // MS2_GMS2
+// @gms 0x140339ea0 ?HasStringTag@CItem@@QEAA_NHH@Z
+bool CItem::HasStringTag(int nTag, int nRarity)
+{
+    if (nRarity != 0 && m_64 != nRarity)
+        return false;
+    if (m_spData.get() != 0)
+        return m_spData->model.HasStringTag(nTag);
+    return false;
+}
+#endif  // !MS2_GMS2
 
 // @0x140527a20
 unsigned CItem::FUN_140527a20()
 {
+#ifndef MS2_GMS2
     if (m_68 != 0 && m_spData->FUN_14053d510())
         return m_68;
     return m_spData->GetModelOrEmpty()->GetFirstGroupType();
+#else   // MS2_GMS2
+    if (m_68 != 0x14 && m_spData->model.GetFirstGroupType() == 0x13)   // 0x14 = no slot
+        return m_68;
+    return m_spData->model.GetFirstGroupType();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140527A20, CItem, FUN_140527a20, 104, 0x946235F9);
 
@@ -1298,6 +1492,16 @@ unsigned short CItem::GetLevelLimit()
     return m_spData->limit.levelLimit;
 }
 MS2_REPLACE_METHOD(0x1405282D0, CItem, GetLevelLimit, 40, 0x5F468EB9);
+
+#ifdef MS2_GMS2
+// @gms 0x140339410 ?GetVariationKind@CItem@@QEAAHXZ
+int CItem::GetVariationKind()
+{
+    if (m_spData.get() == 0)
+        return 4;
+    return m_spData->FUN_14053e530();
+}
+#endif  // MS2_GMS2
 
 // @0x140528930
 bool CItem::IsExpired()
@@ -1360,18 +1564,31 @@ MS2_REPLACE_METHOD(0x140525F60, CItem, HasUgcId, 87, 0x14B28FAE);
 // ---- w98 batch 1: table-row / UGC delegations
 extern int g_ItemFunctionFlags[4];   // 0x142d568c0
 
+#ifdef MS2_GMS2
+static const char* s_pszHeadSlots[] = {"HR", "FA", "FD", "ER"};
+#endif  // MS2_GMS2
+
 // @0x140525c00
 int CItem::IsStoryBook()
 {
+#ifndef MS2_GMS2
     if (m_spData.IsNull())
         return 0;
     return m_spData->function.name == L"StoryBook";
+#else   // MS2_GMS2
+    if (m_spData.get() == 0)
+        return 0;
+    if (m_spData->GetType() != 0xa)
+        return 0;
+    return m_spData->function.name == L"StoryBook";
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140525C00, CItem, IsStoryBook, 87, 0xBF027633);
 
 // @0x140525cf0
 int CItem::HasAnyEquipSlotOf()
 {
+#ifndef MS2_GMS2
     if (m_spData.IsNull())
         return 0;
     int nCount = 4;
@@ -1381,6 +1598,21 @@ int CItem::HasAnyEquipSlotOf()
             return 1;
     }
     return 0;
+#else   // MS2_GMS2
+    if (m_spData.get() == 0)
+        return 0;
+    for (int i = 0; i < 4; i++)
+    {
+        int bHas;
+        {
+            CString strSlot(s_pszHeadSlots[i]);
+            bHas = m_spData->model.HasSlotName(strSlot);
+        }
+        if (bHas)
+            return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140525CF0, CItem, HasAnyEquipSlotOf, 171, 0xC6A23014);
 
@@ -1418,9 +1650,25 @@ MS2_REPLACE_METHOD(0x140526060, CItem, FUN_140526060, 145, 0x57D9062C);
 // @0x140526850
 bool CItem::FUN_140526850()
 {
+#ifndef MS2_GMS2
     if (!(!GetData()->FUN_14053cbc0() && GetCount() != 1 && IsStackable() != 0 && !FUN_140528e20()))
         return false;
     return true;
+#else   // MS2_GMS2
+    if (m_spData->FUN_14053cbc0())
+        return false;
+    if (m_6c == 1)
+        return false;
+    if (!GetWornSlotName().IsEmpty())
+        return false;
+    if (m_80 > 0 && m_spData->period.usePeriod > 0)
+        return false;
+    if (m_spData->property.slotMax <= 1)
+        return false;
+    if (FUN_140528e20())
+        return false;
+    return true;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140526850, CItem, FUN_140526850, 91, 0xCCCB08AA);
 
@@ -1544,6 +1792,7 @@ MS2_REPLACE_METHOD(0x1405275F0, CItem, FUN_1405275f0, 65, 0x42D1E6C9);
 // @0x1405290b0
 void CItem::UpdateItemLevel()
 {
+#ifndef MS2_GMS2
     if (!GetData()->FUN_14053cbc0())
     {
         m_b4 = 0;
@@ -1563,6 +1812,25 @@ void CItem::UpdateItemLevel()
         m_b4 = m_b4 + nBonus;
     }
     m_b0 = m_b4 + nBase;
+#else   // MS2_GMS2
+    if (!m_spData->FUN_14053cbc0())
+    {
+        m_b0 = 0;
+        m_b4 = 0;
+        return;
+    }
+    int nBase = 0;
+    int nSlotType = m_spData->GetEquipSubtype();
+    ((CLua*)GetLuaClient())->CalcItemLevel((float)m_spData->property.gearScore, m_64, nSlotType, GetEnchantLevel(), m_spData->limit.levelLimit, &nBase, &m_b4);
+    if (m_spStatus != 0)
+    {
+        UnlimitedEnchantInfo* pPlus = m_spStatus->GetUnlimitedEnchantInfo();
+        int nPlus;
+        if (pPlus != 0 && (nPlus = pPlus->GetLevel()) > 0)
+            m_b4 += ((CLua*)GetLuaClient())->CalcUnlimitedEnchantItemLevel(nPlus, m_spData->GetGearScore(), nSlotType);
+    }
+    m_b0 = m_b4 + nBase;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1405290B0, CItem, UpdateItemLevel, 314, 0x1A68A1AB);
 
@@ -1628,6 +1896,7 @@ MS2_REPLACE_METHOD(0x140526F50, CItem, FUN_140526f50, 93, 0x5DBC915F);
 // @0x14052a170
 int CItem::FUN_14052a170()
 {
+#ifndef MS2_GMS2
     if (m_24 != -1)
         return m_24;
     int nKind = 0;
@@ -1638,6 +1907,18 @@ int CItem::FUN_14052a170()
     else if (GetData()->property.flag08 != 0)
         nKind = 3;
     return nKind;
+#else   // MS2_GMS2
+    if (m_24 != -1)
+        return m_24;
+    int nKind = 0;
+    if (m_spData->property.skin != 0)
+        nKind = 1;
+    else if (m_spData->IsCashItem())
+        nKind = 0;
+    else if (m_spData->property.flag08 != 0)
+        nKind = 3;
+    return nKind;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14052A170, CItem, FUN_14052a170, 143, 0xF8F11542);
 
@@ -1680,11 +1961,13 @@ int CItem::FUN_14052a580(void* pArg)
 }
 MS2_REPLACE_METHOD(0x14052A580, CItem, FUN_14052a580, 145, 0x2731BEF2);
 
+#ifndef MS2_GMS2
 // @0x14052d1b0
 const CStringW& CItemTransfer::CItemBinding::FUN_14052d1b0()
 {
     return m_str20;
 }
+#endif  // !MS2_GMS2
 
 // @0x140528cc0
 bool CItem::CanBeItemLocked()
@@ -1716,6 +1999,7 @@ MS2_REPLACE_METHOD(0x140528CC0, CItem, CanBeItemLocked, 178, 0xE2BEDD66);
 // @0x140528980
 bool CItem::FUN_140528980()
 {
+#ifndef MS2_GMS2
     if (IsExpired() && IsPetItem() == 0)
     {
         if (!GetData()->HasMaidId())
@@ -1735,9 +2019,30 @@ bool CItem::FUN_140528980()
         }
     }
     return true;
+#else   // MS2_GMS2
+    if (IsExpired() && !m_spData->IsPetItem())
+    {
+        if (m_spData.get() == 0 || !m_spData->HasMaidId())
+            return false;
+    }
+    if (m_spData->IsScoreItem())
+    {
+        if (!FUN_140525730() && FUN_140527340() < 1)
+            return false;
+        if (FUN_140525680())
+        {
+            if (m_spMusic == 0)
+                return false;
+            if ((unsigned)m_spMusic->m_n38 > 1)
+                return false;
+        }
+    }
+    return true;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140528980, CItem, FUN_140528980, 210, 0xC3F33C70);
 
+#ifndef MS2_GMS2
 // @0x140525680
 bool CItem::FUN_140525680()
 {
@@ -1749,17 +2054,39 @@ bool CItem::FUN_140525680()
     return spIng->IsCustomNote();
 }
 MS2_REPLACE_METHOD(0x140525680, CItem, FUN_140525680, 170, 0x68FB8AA6);
+#else   // MS2_GMS2
+// @gms 0x140337e30 ?FUN_140525680@CItem@@QEAAHXZ
+int CItem::FUN_140525680()
+{
+    if (m_spData->IsScoreItem() && m_spData->musicScore.isCustomNote == true)
+        return 1;
+    return 0;
+}
+
+// The same test as the two functions below expand it.
+static __forceinline bool IsCustomScore(CItemData* pData)
+{
+    if (!pData->IsScoreItem())
+        return false;
+    return pData->musicScore.isCustomNote == true;
+}
+#endif  // !MS2_GMS2
 
 // @0x140525980
 int CItem::IsCurrency()
 {
+#ifndef MS2_GMS2
     return IsMeso() || IsMerat() || IsToken();
+#else   // MS2_GMS2
+    return IsMesoItemId(GetItemId()) || IsMerat() || IsToken();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140525980, CItem, IsCurrency, 78, 0xEC17A787);
 
 // @0x140525a80
 int CItem::FUN_140525a80()
 {
+#ifndef MS2_GMS2
     if (m_spData.IsNull())
         return 0;
     switch (m_spData->GetType())
@@ -1786,6 +2113,33 @@ int CItem::FUN_140525a80()
     if ((unsigned)m_spData->GetShopId() > 0)
         return 1;
     return 0;
+#else   // MS2_GMS2
+    if (m_spData.get() == 0)
+        return 0;
+    switch (m_spData->GetType())
+    {
+    case 1:
+        if (HasCubeTextureMesh() != 0 && HasUgcId() == 0)
+            return 1;
+        break;
+    case 2:
+    case 5:
+    case 9:
+    case 0xb:
+    case 0xc:
+        return 1;
+    }
+    if (m_spData->HasFunction())
+    {
+        CStringW* pName = &m_spData->function.name;
+        if (*pName == L"RecallParty" || *pName == L"TreasureMap")
+            return 0;
+        return 1;
+    }
+    if (m_spData->FUN_1403441e0())
+        return 1;
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140525A80, CItem, FUN_140525a80, 340, 0x9FD5B6B6);
 
@@ -1830,10 +2184,17 @@ MS2_REPLACE_METHOD(0x140526390, CItem, FUN_140526390, 213, 0xDBB250D2);
 // @0x140526470
 int CItem::CanRemakeOption(unsigned nSlot)
 {
+#ifndef MS2_GMS2
     unsigned nResult;
     if (IsPetItem())
         return FUN_140526670(nSlot, &nResult);
     return FUN_1405264c0(nSlot, &nResult);
+#else   // MS2_GMS2
+    unsigned nResult;
+    if (m_spData->IsPetItem())
+        return FUN_140526670(nSlot, &nResult);
+    return FUN_1405264c0(nSlot, &nResult);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140526470, CItem, CanRemakeOption, 72, 0x8C36A151);
 
@@ -1969,11 +2330,17 @@ int CItem::FUN_140525c60()
 MS2_REPLACE_METHOD(0x140525C60, CItem, FUN_140525c60, 51, 0x6105C5B1);
 
 // @0x140527a90
-unsigned CItem::GetEquipSlot(size_t nIndex)
+unsigned CItem::GetEquipSlot(size_t /*GMS2 int*/ nIndex)
 {
+#ifndef MS2_GMS2
     if (m_68 != 0 && m_spData->FUN_14053d510())
         return m_68;
     return m_spData->GetModelOrEmpty()->GetGroup(nIndex)->GetType();
+#else   // MS2_GMS2
+    if (m_68 != 0x14 && m_spData->model.GetGroup(nIndex)->type == 0x13)   // 0x14 = no slot
+        return m_68;
+    return m_spData->model.GetGroup(nIndex)->type;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140527A90, CItem, GetEquipSlot, 122, 0x4D291B02);
 
@@ -2124,6 +2491,7 @@ CString CItem::FUN_140529f60(int nA, int nB, int nC, unsigned nD)
 MS2_REPLACE_METHOD(0x140529F60, CItem, FUN_140529f60, 97, 0xF4F758D0);
 
 // @0x14052a060
+#ifndef MS2_GMS2
 int CItem::FUN_14052a060()
 {
     MS2Ptr<ItemOptionRandom> spOption = reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->GetRandom(m_spData->FUN_14053eff0(GetRarity()));
@@ -2132,14 +2500,36 @@ int CItem::FUN_14052a060()
     return spOption->GetPickCount(GetRarity());
 }
 MS2_REPLACE_METHOD(0x14052A060, CItem, FUN_14052a060, 197, 0x509A0B26);
+#else   // MS2_GMS2
+// @gms 0x14033bdf0 ?FUN_14052a060@CItem@@QEAAXHAEAH0@Z
+void CItem::FUN_14052a060(int nGroup, int& nMin, int& nMax)
+{
+    MS2Ptr<CItemOptionData> spOption = reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->FindOption(m_spData->option.FUN_1403540c0(nGroup), m_64);
+    if (spOption != 0)
+    {
+        std::pair<int, int> range = spOption->GetPickCount(nGroup);
+        nMin = range.first;
+        nMax = range.second;
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x14052b370
+#ifndef MS2_GMS2
 void CItem::FUN_14052b370()
 {
     int nMax = ((CItemSocketTable*)GetItemSocketTable())->GetInitialSocketCount(m_spData->property.socketDataId, GetRarity(),
         MS2Ptr<CItemData>(GetData()));
     FUN_14052b420(nMax);
 }
+#else   // MS2_GMS2
+// @gms 0x14033cac0 ?FUN_14052b370@CItem@@QEAAHXZ
+int CItem::FUN_14052b370()
+{
+    int nMax = ((CItemSocketTable*)GetItemSocketTable())->GetInitialSocketCount(m_spData->property.socketDataId, m_64, MS2Ptr<CItem>(this));
+    return FUN_14052b420(nMax);
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14052B370, CItem, FUN_14052b370, 162, 0x8FD3EAB9);
 
 // @0x14052b420
@@ -2153,8 +2543,12 @@ int CItem::FUN_14052b420(unsigned nMax)
         return 1;
     if (FUN_140525c60() != 0)
         return 1;
+#ifndef MS2_GMS2
     unsigned nCur = ((CItemSocketTable*)GetItemSocketTable())->GetMaxSocketCount(m_spData->property.socketDataId, GetRarity(),
         MS2Ptr<CItemData>(GetData()));
+#else   // MS2_GMS2
+    unsigned nCur = ((CItemSocketTable*)GetItemSocketTable())->GetMaxSocketCount(m_spData->property.socketDataId, GetRarity(), MS2Ptr<CItem>(this));
+#endif  // !MS2_GMS2
     unsigned nUse = nCur < nMax ? nCur : nMax;
     MS2Ptr<CItemSocket> spSocket = m_spSocket;
     if (static_cast<CItemSocket*>(spSocket) != 0)
@@ -2224,13 +2618,19 @@ MS2_REPLACE_METHOD(0x14052B670, CItem, FUN_14052b670, 154, 0xE6542247);
 // MS2-FUNCTIONAL: the by-value parameter's destructor is the folded exe copy 0x14027e150 (outside the unit); the body is identical
 void CItem::FUN_14052b870(Unk_ItemSlot188 slot)
 {
+#ifndef MS2_GMS2
     m_slot188 = slot;
+#endif  // !MS2_GMS2
 }
 
 // @0x14052b8c0
 Unk_ItemSlot188 CItem::FUN_14052b8c0()
 {
+#ifndef MS2_GMS2
     return m_slot188;
+#else   // MS2_GMS2
+    return Unk_ItemSlot188();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14052B8C0, CItem, FUN_14052b8c0, 67, 0xBDDFB3B2);
 
@@ -2261,6 +2661,7 @@ CStringW CItem::GetDisplayName()
 MS2_REPLACE_METHOD(0x140528010, CItem, GetDisplayName, 322, 0x89EAC3CB);
 
 // @0x140527b10
+#ifndef MS2_GMS2
 CStringW CItem::FUN_140527b10()
 {
     CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, GetItemId());
@@ -2308,6 +2709,94 @@ CStringW CItem::FUN_140527b10()
     }
     return strName;
 }
+#else   // MS2_GMS2
+// @gms 0x14033a0e0 ?FUN_140527b10@CItem@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
+CStringW CItem::FUN_140527b10()
+{
+    CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, GetItemId());
+    if (static_cast<CItemUgc*>(m_spUgc) != 0)
+    {
+        return GetUgcItemName(&m_spUgc->m_look, strName);
+    }
+    else if (GetData()->IsScoreItem())
+    {
+        return GetMusicTitle();
+    }
+    else if (IsPetItem() != 0)
+    {
+        if (m_strB8.GetLength() > 0)
+            strName = m_strB8;
+        MS2Ptr<CPetData> spRow = reinterpret_cast<CPetDataTable*>(GetPetDataTable())->Find((unsigned)GetData()->GetPetId());
+        if (spRow.get() != 0)
+        {
+            if (spRow->m_nType == 1)
+                return FormatStringId(0xcf2, strName);
+            else
+                return FormatStringId(0xcf1, strName);
+        }
+        return strName;
+    }
+    else if (!m_spData.IsNull() && m_spData->HasOpenGachaBoxFunction())
+    {
+        // A gacha box and the coin item of a box are shown with the season of the box.
+        ItemGachaBoxTable* pTable = TSingleton<ItemGachaBoxTable>::GetInstance();
+        if (pTable != 0)
+        {
+            int nSeason = pTable->GetSeasonByCoinOrBoxItemId(m_spData->GetOpenGachaBoxParam0());
+            if (nSeason != 0)
+                return FUN_14028dfa0(CStringW(L"s_common_gacha_item_name"), strName, nSeason);
+            return strName;
+        }
+    }
+    else if (!m_spData.IsNull() && m_spData->IsGachaCoinItem())
+    {
+        ItemGachaBoxTable* pTable = TSingleton<ItemGachaBoxTable>::GetInstance();
+        if (pTable != 0)
+        {
+            int nSeason = pTable->GetSeasonByCoinOrBoxItemId(GetItemId());
+            if (nSeason != 0)
+                return FUN_14028dfa0(CStringW(L"s_common_gacha_item_name"), strName, nSeason);
+            return strName;
+        }
+    }
+    else if (IsGem() != 0)
+    {
+        CStringW strGem = GetGemName();
+        if (!strGem.IsEmpty())
+            return strName + strGem;
+    }
+    // A title item shows how many of its titles are collected.
+    CStringW strFull;
+    unsigned nMax = m_spData->title.maxCount;
+    unsigned nCount = m_7c;
+    if (nMax == 0)
+    {
+        strFull.Format(L"%s", (LPCWSTR)strName);
+    }
+    else if (nCount < nMax)
+    {
+        if (nCount == 0)
+            strFull = FormatStringId(0x588, strName);
+        else
+            strFull = FormatStringId(0x589, nCount, strName);
+    }
+    else
+    {
+        strFull = FormatStringId(0x58a, strName);
+    }
+    unsigned short nUnlimited = GetStatus()->GetUnlimitedEnchantInfo()->GetLevel();
+    if (nUnlimited > 0)
+        return FUN_14028dfa0(CStringW(L"s_word_item_unlimited_enchant"), nUnlimited, strFull);
+    unsigned short nEnchant = GetStatus()->GetEnchantLevel();
+    if (nEnchant > 0)
+    {
+        CStringW strFormatted;
+        strFormatted.Format(L"+%d %s", nEnchant, (LPCWSTR)strFull);
+        return strFormatted;
+    }
+    return strFull;
+}
+#endif  // !MS2_GMS2
 
 // @0x140528160
 CStringW CItem::FUN_140528160()
@@ -2318,6 +2807,7 @@ CStringW CItem::FUN_140528160()
 // @0x140528590
 CString CItem::GetIconPath()
 {
+#ifndef MS2_GMS2
     if (m_strName.GetLength() > 0)
         return m_strName;
     if ((static_cast<CItemUgc*>(m_spUgc) != 0 ? true : false) && m_spUgc.get()->FUN_1406320e0() != 0)
@@ -2331,6 +2821,21 @@ CString CItem::GetIconPath()
     if ((static_cast<CItemGem*>(m_spGem) != 0 ? true : false) && m_spGem->FUN_1405a7c60() != 0)
         return ToCString(m_spGem->FUN_1405a7cc0(), 0);
     return m_spData->GetIconPath();
+#else   // MS2_GMS2
+    if (m_strName.GetLength() > 0)
+        return m_strName;
+    if ((static_cast<CItemUgc*>(m_spUgc) != 0 ? true : false) && m_spUgc.get()->FUN_1406320e0() != 0)
+    {
+        if (m_spUgc->FUN_1406321a0() == 1)
+            return m_spData->property.slotIcon;
+        return ToCString(m_spUgc->GetLookLocalPath(), 0);
+    }
+    if (m_spData->IsScoreItem())
+        return GetMusicIconPath();
+    if ((static_cast<CItemGem*>(m_spGem) != 0 ? true : false) && m_spGem->FUN_1405a7c60() != 0)
+        return ToCString(m_spGem->FUN_1405a7cc0(), 0);
+    return m_spData->property.slotIcon;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140528590, CItem, GetIconPath, 669, 0x0B183905);
 
@@ -2362,6 +2867,7 @@ MS2_REPLACE_METHOD(0x140528E80, CItem, FUN_140528e80, 254, 0x4CEA5801);
 // @0x140528f90
 int CItem::FUN_140528f90()
 {
+#ifndef MS2_GMS2
     CItemStatus* pEnchant = GetStatus();
     if (pEnchant == 0)
         return 0;
@@ -2387,6 +2893,38 @@ int CItem::FUN_140528f90()
         nRate = GetItemEnchantUtil()->FUN_140594720(nLevel);
     }
     return nRate;
+#else   // MS2_GMS2
+    if (m_spStatus == 0)
+        return 0;
+    CItemEnchantInfo* pInfo = m_spStatus->GetEnchant();
+    if (pInfo == 0)
+        return 0;
+    int nExp = 0;
+    int nLevel = m_spStatus->GetEnchant()->GetLevel() + 1;
+    unsigned short nItemLevel = m_spData != 0 ? m_spData->limit.levelLimit : 0;
+    int nSlotType = m_spData->GetEquipSubtype();
+    if (pInfo->GetCharge() != 0)
+    {
+        switch (pInfo->GetVersion())
+        {
+        case 0:
+            ((CLua*)GetLuaClient())->CalcEnchantExpGainExp(nItemLevel, m_64, nLevel, nSlotType, &nExp);
+            break;
+        case 1:
+            ((CLua*)GetLuaClient())->CalcEnchantExpGainExpNew(nItemLevel, m_64, nLevel, nSlotType, &nExp);
+            break;
+        }
+    }
+    else if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x113))
+    {
+        ((CLua*)GetLuaClient())->CalcEnchantExpGainExpNew(nItemLevel, m_64, nLevel, nSlotType, &nExp);
+    }
+    else if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc4))
+    {
+        ((CLua*)GetLuaClient())->CalcEnchantExpGainExp(nItemLevel, m_64, nLevel, nSlotType, &nExp);
+    }
+    return nExp;
+#endif  // !MS2_GMS2
 }
 
 // @0x1405296c0
@@ -2427,6 +2965,7 @@ int CItem::GetMusicDuration()
 {
     if (!GetData()->IsScoreItem())
         return 0;
+#ifndef MS2_GMS2
     if (FUN_140525680())
     {
         if (m_spMusic == NULL)
@@ -2437,6 +2976,13 @@ int CItem::GetMusicDuration()
     if (spIng == NULL)
         return 0;
     return spIng->GetPlayTime();
+#else   // MS2_GMS2
+    if (!IsCustomScore(m_spData.get()))
+        return m_spData->musicScore.GetPlayTime();
+    if (m_spMusic == NULL)
+        return 0;
+    return m_spMusic->m_n18;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1405299A0, CItem, GetMusicDuration, 250, 0xCFD163E1);
 
@@ -2451,7 +2997,11 @@ CString CItem::GetMusicIconPath()
         if (static_cast<CInstrumentCategoryData*>(spInfo) != 0)
             return spInfo->m_strIcon;
     }
+#ifndef MS2_GMS2
     return m_spData->GetIconPath();
+#else   // MS2_GMS2
+    return m_spData->property.slotIcon;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140529CB0, CItem, GetMusicIconPath, 284, 0x5CFDCA28);
 
@@ -2459,6 +3009,7 @@ MS2_REPLACE_METHOD(0x140529CB0, CItem, GetMusicIconPath, 284, 0x5CFDCA28);
 // @0x14052a620
 int AreStatsEqual(MS2Ptr<CItem> spFirst, MS2Ptr<CItem> spSecond)
 {
+#ifndef MS2_GMS2
     for (unsigned i = 0; i < 0x23; ++i)
     {
         unsigned nKey = i;
@@ -2475,6 +3026,30 @@ int AreStatsEqual(MS2Ptr<CItem> spFirst, MS2Ptr<CItem> spSecond)
         if (nA - nB)
             return 0;
     }
+#else   // MS2_GMS2
+    for (unsigned i = 0; i < 0x23; ++i)
+    {
+        MS2Ptr<StatOption> spA(new StatOption);
+        spFirst->GetStatus()->GetStatValue(spA, i, 0, 9, 1);
+        MS2Ptr<StatOption> spB(new StatOption);
+        spSecond->GetStatus()->GetStatValue(spB, i, 0, 9, 1);
+        if (spA->GetRate() - spB->GetRate() > 0.001f)
+            return 0;
+        if (spA->GetValue() != spB->GetValue())
+            return 0;
+    }
+    for (unsigned j = 1; j < 0xb4; ++j)
+    {
+        MS2Ptr<SpecialOption> spA(new SpecialOption);
+        spFirst->GetStatus()->GetSpecialValue(spA, j, 3, 9, 1);
+        MS2Ptr<SpecialOption> spB(new SpecialOption);
+        spSecond->GetStatus()->GetSpecialValue(spB, j, 3, 9, 1);
+        if (spA->GetRate() - spB->GetRate() > 0.001f)
+            return 0;
+        if (spA->GetValue() - spB->GetValue() > 0.001f)
+            return 0;
+    }
+#endif  // !MS2_GMS2
     return 1;
 }
 
@@ -2564,6 +3139,7 @@ CStringW CItem::FUN_140529aa0()
 {
     if (!GetData()->IsScoreItem())
         return CStringW(L"");
+#ifndef MS2_GMS2
     if (FUN_140525680())
     {
         if (m_spMusic == NULL)
@@ -2577,6 +3153,16 @@ CStringW CItem::FUN_140529aa0()
     if (spIng == NULL)
         return CStringW(L"");
     return spIng->GetRecommendCategoryName();
+#else   // MS2_GMS2
+    if (!IsCustomScore(m_spData.get()))
+        return m_spData->musicScore.GetRecommendCategoryName();
+    if (m_spMusic == NULL)
+        return CStringW(L"");
+    MS2Ptr<CInstrumentCategoryData> spInfo = reinterpret_cast<CInstrumentDataTable*>(GetInstrumentDataTable())->GetCategory(m_spMusic->m_n1c);
+    if (spInfo == NULL)
+        return CStringW(L"");
+    return spInfo->GetName();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140529AA0, CItem, FUN_140529aa0, 516, 0x85FDBEFF);
 
@@ -2591,7 +3177,11 @@ int CItem::GetItemKind()
         nKind = 5;
     else if (m_spData->IsCashItem())
         nKind = 0;
+#ifndef MS2_GMS2
     else if (m_spData->HasSkinType())
+#else   // MS2_GMS2
+    else if (m_spData->property.skin != 0)
+#endif  // !MS2_GMS2
         nKind = 1;
     else if (m_spData->GetType() == 2)
         nKind = 2;
@@ -2609,6 +3199,7 @@ int CItem::FUN_14052b130(int nItemId, int nRarity, int nAmount)
     if (!FUN_140523c40(nItemId, nRarity, nAmount))
         return 0;
     m_19c = 1;
+#ifndef MS2_GMS2
     m_spStatus->GenerateOptions(nItemId, GetRarity(), nAmount);
     if (GetData()->IsScoreItem())
     {
@@ -2618,6 +3209,13 @@ int CItem::FUN_14052b130(int nItemId, int nRarity, int nAmount)
     }
     if (IsGem() != 0 && (static_cast<CItemGem*>(m_spGem) != 0 ? true : false))
         m_spGem->CreateGem(m_spData->FUN_14053e900(), m_spData->GetParam1());
+#else   // MS2_GMS2
+    m_spStatus->GenerateOptions(nItemId, nRarity, nAmount);
+    if (m_spData->IsScoreItem())
+        FUN_140527320(m_spData->musicScore.GetPlayCount());
+    if (m_spData != 0 && m_spData->IsGemItem() && m_spGem != 0)
+        m_spGem->CreateGem(m_spData->gem);
+#endif  // !MS2_GMS2
     return 1;
 }
 MS2_REPLACE_METHOD(0x14052B130, CItem, FUN_14052b130, 416, 0xB502F344);
@@ -2650,11 +3248,19 @@ int CItem::InitWithCount(int nItemId, int nRarity, int nAmount, int n6c)
 }
 MS2_REPLACE_METHOD(0x14052B2E0, CItem, InitWithCount, 77, 0x982D1C2E);
 
+
+#ifdef MS2_GMS2
+// @gms 0x140337890 ?ReadFromStream@CItem@@UEAAXAEAVCInputStream@@@Z
+#endif  // MS2_GMS2
 // @0x140524eb0
 // MS2-FUNCTIONAL: the UGC manager call's temporaries (null key, MS2Ptr<CItem>) are laid out differently (the exe hoists both temp addresses and uses an 8-byte-larger frame); behaviour identical
 void CItem::ReadFromStream(CInputStream& in)
 {
     m_6c = in.ReadInt32();
+
+#ifdef MS2_GMS2
+    m_7c = in.ReadInt32();
+#endif  // MS2_GMS2
     m_60 = in.ReadInt32();
     m_90 = in.ReadInt64();
     m_80 = in.ReadInt64();
@@ -2749,15 +3355,29 @@ MS2Ptr<CItem> CItem::Clone()
         spNew->m_spBinding.AssignRaw(new CItemTransfer::CItemBinding);
         spNew->m_spBinding->FUN_1406347d0(m_spBinding->FUN_14052d1c0(), m_spBinding->FUN_14052d1b0());
     }
+#ifndef MS2_GMS2
     if (static_cast<CPtred*>(m_slot188) != 0)
         spNew->m_slot188 = static_cast<NpcShopItemLife*>(m_slot188.get())->Clone();
+#endif  // !MS2_GMS2
     spNew->UpdateItemLevel();
     return spNew;
 }
 
 // ---- w101 batch 11: item create
+
+#ifdef MS2_GMS2
+// @gms 0x140337f40 ?FUN_14053d270@CItem@@QEAAHXZ
+int CItem::FUN_14053d270()
+{
+    return m_spData->FUN_14053d270();
+}
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+// @gms 0x140336970 ?FUN_140523c40@CItem@@UEAAHHHH@Z
+#endif  // MS2_GMS2
 // @0x140523c40
-bool CItem::FUN_140523c40(int nItemId, int nRarity, int nStatusArg)
+bool /*GMS2 int*/ CItem::FUN_140523c40(int nItemId, int nRarity, int nStatusArg)
 {
     m_spData = FUN_14053f870(nItemId);
     if (m_spData.IsNull())
@@ -2765,12 +3385,16 @@ bool CItem::FUN_140523c40(int nItemId, int nRarity, int nStatusArg)
         Unk_AdditionalLog<unsigned>(GetLogString(), 1, 0x13, L"Item 정보를 읽을 수 없습니다.itemID {0}", reinterpret_cast<const unsigned&>(nItemId));
         return false;
     }
+#ifndef MS2_GMS2
     if (m_spData->GetRank() == 0)
         FUN_140526bf0(nRarity);
     else
         FUN_140526bf0(m_spData->GetRank());
+#else   // MS2_GMS2
+    FUN_140526bf0(nRarity);
+#endif  // !MS2_GMS2
     reinterpret_cast<Unk_PayloadPtr<CItemExtraData>&>(m_spProxy) = m_spData->CreateExtraData();
-    m_spStatus.AssignRaw(new CItemStatus(nItemId, GetRarity(), nStatusArg));
+    m_spStatus.AssignRaw(new CItemStatus(nItemId, GetRarity() /*GMS2 nRarity*/, nStatusArg));
     if (HasCubeTextureMesh() != 0 || FUN_140526010() != 0)
         m_spUgc.AssignRaw(new CItemUgc);
     if (IsGem() != 0)
@@ -2789,16 +3413,26 @@ bool CItem::FUN_140523c40(int nItemId, int nRarity, int nStatusArg)
     UpdateItemLevel();
     m_d8 = static_cast<CItemExtractionTable*>(GetItemExtractionTable())->HasRow(nItemId);
     m_spBinding.AssignRaw(new CItemTransfer::CItemBinding);
+#ifndef MS2_GMS2
     vfunc_2();
+#endif  // !MS2_GMS2
     return true;
 }
 MS2_REPLACE_METHOD(0x140523C40, CItem, FUN_140523c40, 1529, 0x46F3A047);
 
 // ---- w101 batch 11: item write
+
+#ifdef MS2_GMS2
+// @gms 0x140337620 ?WriteToStream@CItem@@UEAAXAEAVCOutputStream@@@Z
+#endif  // MS2_GMS2
 // @0x140524ad0
 void CItem::WriteToStream(COutputStream& out)
 {
     out.WriteInt32(m_6c);
+
+#ifdef MS2_GMS2
+    out.WriteInt32(m_7c);
+#endif  // MS2_GMS2
     out.WriteInt32(m_60);
     out.WriteInt64(m_90);
     out.WriteInt64(m_80);
@@ -2905,7 +3539,9 @@ CItemBreakIngredientTable::~CItemBreakIngredientTable()
 // @0x14052dfa0
 int CItemBreakIngredientTable::Reload()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock guard(m_lock, 1);
+#endif  // !MS2_GMS2
     LoadBreakItems();
     LoadGachaBoxes();
     return 1;
@@ -2917,8 +3553,10 @@ int CItemBreakIngredientTable::LoadBreakItems()
 {
     m_mapBreak.RemoveAll();
     CString strPath = GetXmlPath("Table", "itemBreakIngredient.xml");
+#ifndef MS2_GMS2
     m_spCache.AssignRaw(new CCacheData);
     m_spCache->SetPath(strPath);
+#endif  // !MS2_GMS2
     TiXmlDocument doc;
     if (GetFileSystem()->LoadXmlFile(&doc, (const char*)strPath, 0, true, false) == 0)
         return 0;
@@ -2961,7 +3599,9 @@ int CItemBreakIngredientTable::LoadGachaBoxes()
 {
     if (TSingleton<ItemGachaBoxTable>::GetInstance() == 0)
         return 0;
+#ifndef MS2_GMS2
     m_mapGacha.RemoveAll();
+#endif  // !MS2_GMS2
     std::vector<GachaBoxDataPtr> boxes;
     TSingleton<ItemGachaBoxTable>::GetInstance()->GetAllBoxes(boxes);
     for (size_t i = 0; i < boxes.size(); i++)
@@ -2970,7 +3610,11 @@ int CItemBreakIngredientTable::LoadGachaBoxes()
             continue;
         IngredientPtr spIngredients(new CIngredientContainer);
         spIngredients->FUN_14026bbf0(boxes[i]->m_nCoinItemID, boxes[i]->m_nCoinItemAmount);
+#ifndef MS2_GMS2
         m_mapGacha.SetAt(boxes[i]->m_nRandomBoxID, spIngredients);
+#else   // MS2_GMS2
+        m_mapBreak.SetAt(boxes[i]->m_nCoinItemID, spIngredients);  // one table: the coin breaks into its own cost
+#endif  // !MS2_GMS2
     }
     return 1;
 }
@@ -2978,15 +3622,18 @@ int CItemBreakIngredientTable::LoadGachaBoxes()
 // @0x14052e650
 CItemBreakIngredientTable::IngredientPtr CItemBreakIngredientTable::GetBreakItem(int nItemId)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock guard(m_lock, 1);
     if (FUN_1401d1320(m_spCache.get()) != 0)
         LoadBreakItems();
+#endif  // !MS2_GMS2
     IngredientPtr spResult(0);
     m_mapBreak.Lookup(nItemId, spResult);
     return spResult;
 }
 MS2_REPLACE_METHOD(0x14052E650, CItemBreakIngredientTable, GetBreakItem, 203, 0xF14D16F6);
 
+#ifndef MS2_GMS2
 // @0x14052e730
 CItemBreakIngredientTable::IngredientPtr CItemBreakIngredientTable::GetGachaBox(int nBoxId)
 {
@@ -2997,6 +3644,7 @@ CItemBreakIngredientTable::IngredientPtr CItemBreakIngredientTable::GetGachaBox(
     m_mapGacha.Lookup(nBoxId, spResult);
     return spResult;
 }
+#endif  // !MS2_GMS2
 
 // @0x14052e810
 CItemBreakIngredientTable::IngredientPtr CItemBreakIngredientTable::GetIngredients(int nItemId, int nGrade, int nEnchant)
@@ -3007,10 +3655,16 @@ CItemBreakIngredientTable::IngredientPtr CItemBreakIngredientTable::GetIngredien
         MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
         if (spItem.get() != 0)
         {
+#ifndef MS2_GMS2
             int nEnableBreak = spItem->limit.enableBreak;
             if (nEnableBreak == 0 || nEnableBreak == 2)
                 return spResult;
             if (spItem->HasSkinType())
+#else   // MS2_GMS2
+            if (!spItem->limit.IsBreakEnabled())
+                return spResult;
+            if (spItem->HasSkinType() == 1)
+#endif  // !MS2_GMS2
             {
                 spResult = new CIngredientContainer;
                 if (spResult.get() != 0)

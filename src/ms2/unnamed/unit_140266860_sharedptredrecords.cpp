@@ -107,7 +107,9 @@ QuestMask::QuestMask()
 // @0x1402668b0
 // MS2-FUNCTIONAL: CAtlArray<Unk_Z16i>::Copy is the exe free function FUN_140280a70 owned by commonstruct_2; the callee symbol cannot pair
 QuestMask::QuestMask(const QuestMask& rOther)
+#ifndef MS2_GMS2
     : m_nEnable(1)
+#endif  // !MS2_GMS2
 {
     m_aRanges.Copy(rOther.m_aRanges);
 }
@@ -170,6 +172,7 @@ Unk_KeyedRef::Unk_KeyedRef(int nKey, void* pData, void* pRef)
     reinterpret_cast<MS2Ptr<CUgcItemLook>*>(&m_ref)->MS2Ptr<CUgcItemLook>::MS2Ptr((CUgcItemLook*)pRef);
 }
 
+#ifndef MS2_GMS2
 // @0x140266c70
 BaseOption::BaseOption()
 {
@@ -280,3 +283,4 @@ void InvokeEffectOption::Read(Unk_EnchantRead& rIn)
     m_fC = rIn.vfunc_5();
     m_nA = rIn.vfunc_3();
 }
+#endif  // !MS2_GMS2

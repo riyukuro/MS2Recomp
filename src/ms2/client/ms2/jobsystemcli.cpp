@@ -4,6 +4,7 @@
 // MS2-PIN: ??_GJobSystemCli@@UEAAPEAXI@Z 0x140a6e6d0
 //
 // File name assumed (the class name; the exe has no assert path for it).
+#ifndef MS2_GMS2
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\jobsystemcli.cpp"    // assumed
 
 #include "ms2/placeholder/ms2stdafx.h"
@@ -257,3 +258,4 @@ JobSystemCli::Request::Request()
 // @0x140a6e6b0 JobSystemCli::~JobSystemCli is implicit (a bare call into the base destructor, no vftable store).
 
 MS2_EMIT_CRT_MEMMOVE_S();
+#endif  // !MS2_GMS2

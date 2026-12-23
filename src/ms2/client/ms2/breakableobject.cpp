@@ -39,6 +39,7 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -46,6 +47,11 @@ public:
     ~NoticeMessage();
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include <float.h>
+#include "ms2/placeholder/effectquery.h"
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#endif  // !MS2_GMS2
 
 namespace ecr { class SceneGraphService; }
 
@@ -79,6 +85,17 @@ public:
 egmAnimation::AnimationService* FUN_141b6f910();
 bool Unk_IsFinite(const efd::Point3& pt);                           // all three coordinates are finite
 
+#ifdef MS2_GMS2
+// The same test as an int, expanded where the image has it expanded.
+static __forceinline int Unk_IsFiniteHere(const efd::Point3& pt)
+{
+    if ((_fpclass((double)pt.x) & 0x207) != 0 || (_fpclass((double)pt.y) & 0x207) != 0 || (_fpclass((double)pt.z) & 0x207) != 0)
+        return 0;
+    else
+        return 1;
+}
+#endif  // MS2_GMS2
+
 // ---- inline helpers (COMDATs this obj instantiated first) ----
 // The entity manager service.
 // @0x140ae11e0
@@ -91,7 +108,11 @@ inline egf::EntityManager* GetEntityManager()
 // @0x140ae1c10
 inline int FUN_140ae1c10()
 {
+#ifndef MS2_GMS2
     return std::max(DAT_1439f8208, DAT_143ae2960);
+#else   // MS2_GMS2
+    return DAT_1439f8208;
+#endif  // !MS2_GMS2
 }
 
 // Fades the model's alpha from fFrom to fTo: hold fDelay seconds, then fDuration seconds; idOwner is told at the end.
@@ -232,9 +253,15 @@ MS2Ptr<CBoxCollision> CBreakableObject::GetBox()
 // @0x140ade030
 void CBreakableObject::FUN_140ade030(int nHitter, int nKind)
 {
+#ifndef MS2_GMS2
     Common::Constants::Value<float>* pVolume = (nKind == 1 || nKind == 2)
         ? &static_cast<Client::Constants*>(GetClientConstants())->VolumeMyPcToBreakableObject
         : &static_cast<Client::Constants*>(GetClientConstants())->VolumePcToBreakableObject;
+#else   // MS2_GMS2
+    Common::Constants::Value<float>* pVolume = nKind == 1
+        ? &static_cast<Client::Constants*>(GetClientConstants())->VolumeMyPcToBreakableObject
+        : &static_cast<Client::Constants*>(GetClientConstants())->VolumePcToBreakableObject;
+#endif  // !MS2_GMS2
     float fVolume = pVolume->Read();
     TSingleton<CEffectService>::GetInstance()->PlayHitSound(nHitter, m_nHitSound, nKind, reinterpret_cast<NiPoint3&>(m_ptPos), fVolume);
     m_kHitTimer.Start(1000);
@@ -279,7 +306,15 @@ void CBreakableObject::SetState(int nState, unsigned int nDelay)
     {
         if (m_fSpeed == 0.0f && m_strIdleEffect.IsEmpty())
         {
+#ifndef MS2_GMS2
             MarkDynamic();
+#else   // MS2_GMS2
+            if (!m_bDetached && m_spEntity != 0)
+            {
+                ((MS2SceneGraphService*)GetSceneGraphService())->MarkEntityDynamic(m_spEntity);
+                m_bDetached = true;
+            }
+#endif  // !MS2_GMS2
             UnmarkDynamic(5000);
         }
         FUN_140ae07d0(1);
@@ -305,7 +340,15 @@ void CBreakableObject::SetState(int nState, unsigned int nDelay)
     }
     if (m_nState == 6)
     {
+#ifndef MS2_GMS2
         MarkDynamic();
+#else   // MS2_GMS2
+        if (!m_bDetached && m_spEntity != 0)
+        {
+            ((MS2SceneGraphService*)GetSceneGraphService())->MarkEntityDynamic(m_spEntity);
+            m_bDetached = true;
+        }
+#endif  // !MS2_GMS2
         MakeNxBoxController();
         FUN_140ae0a90(m_strDamageEffect);
         if (m_bHasAnim != 0 && !m_aDamageAnims.IsEmpty())
@@ -318,7 +361,15 @@ void CBreakableObject::SetState(int nState, unsigned int nDelay)
     }
     else if (m_nState == 3)
     {
+#ifndef MS2_GMS2
         MarkDynamic();
+#else   // MS2_GMS2
+        if (!m_bDetached && m_spEntity != 0)
+        {
+            ((MS2SceneGraphService*)GetSceneGraphService())->MarkEntityDynamic(m_spEntity);
+            m_bDetached = true;
+        }
+#endif  // !MS2_GMS2
         ReleasePhysicsActor();
         FUN_140ae0a90(m_strDeadEffect);
         if (m_bHasAnim != 0 && !m_aReviveAnims.IsEmpty())
@@ -360,8 +411,10 @@ MS2_REPLACE_METHOD(0x140adeaa0, CBreakableObject, FUN_140adeaa0, 0, 0);
 void CBreakableObject::Update(int nNow)
 {
     m_ptVelocity = efd::Point3::ZERO;
+#ifndef MS2_GMS2
     if (static_cast<MS2EntityManagerService*>(GetEntityManager())->IsEntityDirty(m_spEntity))
         FUN_140adf9d0(m_spEntity);
+#endif  // !MS2_GMS2
     if (m_kDetachTimer.IsExpired())
     {
         m_kDetachTimer.Reset();
@@ -422,7 +475,22 @@ void CBreakableObject::Update(int nNow)
         }
         efd::Point3 ptOld = GetPtPos();
         efd::Point3 ptOffset = m_ptMoveDir * m_fSpeed * FUN_14028d280(nPos);
+#ifndef MS2_GMS2
         SetPosition(m_ptPosBase + ptOffset);
+#else   // MS2_GMS2
+        // SetPosition, expanded here
+        [this](efd::Point3 ptPos)
+        {
+            if ((egf::Entity*)m_spEntity != 0 && m_ptPos != ptPos)
+            {
+                if (!Unk_IsFiniteHere(ptPos))
+                    return;
+                m_ptPos = ptPos;
+                m_spEntity->SetPropertyValue(0xfd95ca52, m_ptPos);
+                m_bActorDirty = 1;
+            }
+        }(m_ptPosBase + ptOffset);
+#endif  // !MS2_GMS2
         m_ptVelocity = GetPtPos() - ptOld;
         m_ptVelocity.Unitize();
     }
@@ -782,7 +850,12 @@ void CBreakableObject::UpdateShadow(int bShow)
         NiAVObject* pRoot = FUN_141b6efc0(m_spEntity);
         if (pRoot != 0 && m_bShadow && (IsTombStone() == 0 || m_nState != 5))
         {
+#ifndef MS2_GMS2
             bool bShadow = FUN_140ae1c10() >= TSingleton<CGraphicOptionTable>::GetInstance()->GetShadowOption(5);
+#else   // MS2_GMS2
+            int nQuality = FUN_140ae1c10();
+            bool bShadow = nQuality >= TSingleton<CGraphicOptionTable>::GetInstance()->GetShadowOption(5);
+#endif  // !MS2_GMS2
             SetShadowCaster(pRoot, bShadow);
         }
     }
@@ -836,7 +909,11 @@ void CBreakableObject::FUN_140ae0c20(egf::Entity* pEntity)
     {
         int nIndex = rand() % m_aRegenAnims.GetCount();
         efd::utf8string strAnim(m_aRegenAnims[nIndex]);
+#ifndef MS2_GMS2
         static_cast<Unk_CachedEntity*>(pEntity)->SetPropertyValue(0x3ff293c8, strAnim);
+#else   // MS2_GMS2
+        static_cast<Unk_CachedEntity*>(pEntity)->SetPropertyValueHere<efd::utf8string>(0x3ff293c8, strAnim);
+#endif  // !MS2_GMS2
     }
 }
 

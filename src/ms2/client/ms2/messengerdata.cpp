@@ -24,6 +24,10 @@
 #include "ms2/placeholder/fittingdollpc.h"
 #include "ms2/placeholder/cpartymember.h"
 #include "ms2/client/ms2/groupchatmanager.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/gfxmanager.h"
+#endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731e0
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);   // C3: was FUN_140873420
 class TiXmlElement* XmlChild(class TiXmlElement*, char const*, bool);
@@ -184,7 +188,7 @@ public:
     int m_nClass;                                                           // +0x34
     unsigned char m_pad_38[4];
     unsigned short m_nLevel;                                                // +0x3c
-    unsigned char m_pad_3e[0x11a];
+    unsigned char m_pad_3e[0x11a /*GMS2 0x112*/];
     int m_nState;                                                           // +0x158
 };
 class Unk_MdSrcD
@@ -234,8 +238,10 @@ Unk_MdRooms* GetGroupChatManager();
 // @0x141480c70
 MessengerData::NoticeSetting::NoticeSetting()
 {
-    m_nAll = 1; m_nUser = 1; m_nTrade = 1; m_nCommunity = 1; m_nFriend = 1;
+    m_nAll = 1; m_nUser = 1; m_nTrade = 1; m_nCommunity = 1; m_nFriend /*GMS2 m_nCommunity*/ = 1;
+#ifndef MS2_GMS2
     m_nGuild = 1; m_nClub = 1; m_nParty = 1; m_nMentoring = 1; m_nEtc = 1;
+#endif  // !MS2_GMS2
 }
 
 // @0x141480d00
@@ -248,14 +254,20 @@ int MessengerData::NoticeSetting::FUN_141480d00(Unk_MdXml* pXml)
     XmlGetAttr((class TiXmlElement*)(pNotice), "user", m_nUser);
     XmlGetAttr((class TiXmlElement*)(pNotice), "trade", m_nTrade);
     XmlGetAttr((class TiXmlElement*)(pNotice), "community", m_nCommunity);
+#ifndef MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pNotice), "friend", m_nFriend);
     XmlGetAttr((class TiXmlElement*)(pNotice), "guild", m_nGuild);
     XmlGetAttr((class TiXmlElement*)(pNotice), "club", m_nClub);
     XmlGetAttr((class TiXmlElement*)(pNotice), "party", m_nParty);
     XmlGetAttr((class TiXmlElement*)(pNotice), "mentoring", m_nMentoring);
     XmlGetAttr((class TiXmlElement*)(pNotice), "etc", m_nEtc);
+#endif  // !MS2_GMS2
     int nAll;
+#ifndef MS2_GMS2
     if (m_nUser == 0 && m_nTrade == 0 && m_nCommunity == 0 && m_nFriend == 0 && m_nGuild == 0 && m_nClub == 0 && m_nParty == 0 && m_nMentoring == 0 && m_nEtc == 0)
+#else   // MS2_GMS2
+    if (m_nUser == 0 && m_nTrade == 0 && m_nCommunity == 0)
+#endif  // !MS2_GMS2
         nAll = 0;
     else
         nAll = 1;
@@ -275,12 +287,14 @@ int MessengerData::NoticeSetting::FUN_141480ef0(Unk_MdXml* pXml)
         XmlSetAttr((class TiXmlElement*)(pNotice), "user", m_nUser);
         XmlSetAttr((class TiXmlElement*)(pNotice), "trade", m_nTrade);
         XmlSetAttr((class TiXmlElement*)(pNotice), "community", m_nCommunity);
+#ifndef MS2_GMS2
         XmlSetAttr((class TiXmlElement*)(pNotice), "friend", m_nFriend);
         XmlSetAttr((class TiXmlElement*)(pNotice), "guild", m_nGuild);
         XmlSetAttr((class TiXmlElement*)(pNotice), "club", m_nClub);
         XmlSetAttr((class TiXmlElement*)(pNotice), "party", m_nParty);
         XmlSetAttr((class TiXmlElement*)(pNotice), "mentoring", m_nMentoring);
         XmlSetAttr((class TiXmlElement*)(pNotice), "etc", m_nEtc);
+#endif  // !MS2_GMS2
         return 1;
     }
     return 0;
@@ -289,7 +303,7 @@ int MessengerData::NoticeSetting::FUN_141480ef0(Unk_MdXml* pXml)
 // @0x141481040
 int MessengerData::NoticeSetting::FUN_141481040(int nType)
 {
-    if (nType >= 10 && nType <= 0x12)
+    if (nType >= 10 && nType <= 0x12 /*GMS2 0xc*/)
     {
         if (m_nAll == 0)
             return 1;
@@ -297,6 +311,7 @@ int MessengerData::NoticeSetting::FUN_141481040(int nType)
             return m_nUser == 0;
         if (nType == 0xb)
             return m_nCommunity == 0;
+#ifndef MS2_GMS2
         if (nType == 0xc)
             return m_nFriend == 0;
         if (nType == 0xd)
@@ -309,7 +324,8 @@ int MessengerData::NoticeSetting::FUN_141481040(int nType)
             return m_nMentoring == 0;
         if (nType == 0x11)
             return m_nEtc == 0;
-        if (nType == 0x12)
+#endif  // !MS2_GMS2
+        if (nType == 0x12 /*GMS2 0xc*/)
             return m_nTrade == 0;
     }
     return 0;
@@ -358,13 +374,13 @@ int MessengerData::SystemSetting::FUN_141481320(Unk_MdXml* pXml)
 // @0x1414813b0
 int MessengerData::SystemSetting::FUN_1414813b0(int nType)
 {
-    if (nType == 0x13 || nType == 0x14)
+    if (nType == 0x13 /*GMS2 0xd*/ || nType == 0x14 /*GMS2 0xe*/)
     {
         if (m_nAll == 0)
             return 1;
-        if (nType == 0x13)
+        if (nType == 0x13 /*GMS2 0xd*/)
             return m_nEvent == 0;
-        if (nType == 0x14)
+        if (nType == 0x14 /*GMS2 0xe*/)
             return m_nNotice == 0;
     }
     return 0;
@@ -459,7 +475,7 @@ int MessengerData::RequireSetting::FUN_1414817b0(Unk_MdXml* pXml)
 // @0x1414818b0
 int MessengerData::RequireSetting::FUN_1414818b0(int nType)
 {
-    if (nType == 5 || nType == 6 || nType == 8 || nType == 9 || nType == 7 || nType == 0x1c)
+    if (nType == 5 || nType == 6 || nType == 8 || nType == 9 || nType == 7 || nType == 0x1c /*GMS2 0x16*/)
     {
         if (m_nAll == 0)
             return 1;
@@ -473,7 +489,7 @@ int MessengerData::RequireSetting::FUN_1414818b0(int nType)
             return m_nExperience == 0;
         if (nType == 9)
             return m_nItem == 0;
-        if (nType == 0x1c)
+        if (nType == 0x1c /*GMS2 0x16*/)
             return m_nAuth == 0;
     }
     return 0;
@@ -543,31 +559,31 @@ int MessengerData::SubjectSetting::FUN_141481cf0(Unk_MdXml* pXml)
 // @0x141481e90
 int MessengerData::SubjectSetting::FUN_141481e90(int nType)
 {
-    if (nType == 0x1d)
+    if (nType == 0x1d /*GMS2 0x17*/)
         return 0;
-    if (nType == 0x17 || nType == 0x15 || nType == 0x16 || nType == 1 || nType == 2 || nType == 3 || nType == 0x18 || nType == 0x1a || nType == 0x19 || nType == 0x1b || nType == 4)
+    if (nType == 0x17 /*GMS2 0x11*/ || nType == 0x15 /*GMS2 0xf*/ || nType == 0x16 /*GMS2 0x10*/ || nType == 1 || nType == 2 || nType == 3 || nType == 0x18 /*GMS2 0x12*/ || nType == 0x1a /*GMS2 0x14*/ || nType == 0x19 /*GMS2 0x13*/ || nType == 0x1b /*GMS2 0x15*/ || nType == 4)
     {
         if (m_nAll == 0)
             return 1;
-        if (nType == 0x17)
+        if (nType == 0x17 /*GMS2 0x11*/)
             return m_nSuper == 0;
-        if (nType == 0x15)
+        if (nType == 0x15 /*GMS2 0xf*/)
             return m_nWorld == 0;
-        if (nType == 0x16)
+        if (nType == 0x16 /*GMS2 0x10*/)
             return m_nChannel == 0;
         if (nType == 1)
             return m_nSocial == 0;
         if (nType == 2)
             return m_nParty == 0;
-        if (nType == 3 || nType == 0x18)
+        if (nType == 3 || nType == 0x18 /*GMS2 0x12*/)
             return m_nGuild == 0;
         if (nType == 4)
             return m_nWhisper == 0;
-        if (nType == 0x1a)
+        if (nType == 0x1a /*GMS2 0x14*/)
             return m_nClub == 0;
-        if (nType == 0x19)
+        if (nType == 0x19 /*GMS2 0x13*/)
             return m_nPartyInvite == 0;
-        if (nType == 0x1b)
+        if (nType == 0x1b /*GMS2 0x15*/)
             return m_nDungeonHelp == 0;
     }
     return 0;
@@ -741,7 +757,14 @@ int MessengerData::TalkTab::FUN_141482880(Unk_MdXml* pXml)
 // @0x141482940
 CStringW MessengerData::TalkTab::FUN_141482940()
 {
+#ifndef MS2_GMS2
     return m_strName;
+#else   // MS2_GMS2
+    CStringW strText = GetGFxManager()->Localize(FUN_14016a600(m_strName, 0));
+    if (strText.IsEmpty())
+        return m_strName;
+    return strText;
+#endif  // !MS2_GMS2
 }
 
 // @0x141482990
@@ -849,15 +872,15 @@ Unk_MdState* GetState()
 int FUN_141482f00(int nType)
 {
     if (nType == 0x10 || nType == 0x19)
-        return 0x17;
+        return 0x17 /*GMS2 0x11*/;
     if (nType == 0xb || nType == 0x16)
-        return 0x15;
+        return 0x15 /*GMS2 0xf*/;
     if (nType == 0xc)
-        return 0x16;
+        return 0x16 /*GMS2 0x10*/;
     if (nType == 8)
         return 3;
     if (nType == 0x12)
-        return 0x18;
+        return 0x18 /*GMS2 0x12*/;
     if (nType == 7)
         return 2;
     if (nType == 3)
@@ -865,9 +888,9 @@ int FUN_141482f00(int nType)
     if (nType == 4)
         return 4;
     if (nType == 0xf)
-        return 0x11;
+        return 0x11 /*GMS2 0xb*/;
     if (nType == 0x14)
-        return 0x1a;
+        return 0x1a /*GMS2 0x14*/;
     return 1;
 }
 

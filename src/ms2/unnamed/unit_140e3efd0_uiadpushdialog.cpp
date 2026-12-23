@@ -65,6 +65,10 @@
 #include "ms2/gfxui/uialignwidget.h"
 #include "ms2/placeholder/cmeratmarketman.h"
 #include "ms2/commonfiles/meratmarketbasketinfo.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/asradiobutton.h"
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/client/ms2/uidteventdialog.h"
 
@@ -113,6 +117,11 @@ class Unk_140e45740 : public UIAlignWidgetManager { };
 class GFxManager { public: void GetStageSize(int nMovieId, int* pnWidth, int* pnHeight); };   // the stage size of a movie
 Unk_AltStringMgr* GetGFxManager();
 class UIMinimapDialog* FindMinimapDialog(int);   // C3: was FindMinimapDialog
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiminimapentity.h"
+MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog, UIMinimapDialog, int)
+#endif  // MS2_GMS2
 template <class T> T* FindCliDialog(int id);   // gameeventcli.cpp
 int FUN_1422dc430(UIObject* p);
 Unk_140e45740* GetAlignWidgetManager();

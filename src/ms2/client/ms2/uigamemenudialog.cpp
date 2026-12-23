@@ -111,6 +111,13 @@ static CString s_strMenuSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "
 #include <efd/SmartPointer.h>   // C3: efd::SmartPointer<CubeMapInformationService>
 #include "ms2/client/ms2/ridee.h"    // C3: efd::SmartPointer<Ridee>
 #include "ms2/commonfiles/characterability.h"    // C3: CCharacterAbilityTable::FUN_1401e0450, CCharacterAbility
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/maplesurvival.h"
+#include "ms2/client/ms2/partymanager.h"
+#include "ms2/client/ms2/survivaltable.h"
+#include "ms2/placeholder/iclientplatform.h"
+#endif  // MS2_GMS2
 #undef MS2_STATICS_A_BEFORE_CONDITION
 static UICommon::CMyPCKeyInputController s_keyInput;                // @0x140113840
 
@@ -220,19 +227,19 @@ public:
 class Unk_GmTable
 {
 public:
-    char m_pad_0[0x61f8];
+    char m_pad_0[0x61f8 /*GMS2 0x6800*/];
     Unk_GmConstInt m_61f8;
-    char m_pad_61fc[0x62a8 - 0x61fc];
+    char m_pad_61fc[0x62a8 /*GMS2 0x68b0*/ - 0x61fc /*GMS2 0x6804*/];
     Unk_GmConstInt m_62a8;
-    char m_pad_62ac[0x6358 - 0x62ac];
+    char m_pad_62ac[0x6358 /*GMS2 0x6960*/ - 0x62ac /*GMS2 0x68b4*/];
     Unk_GmConstInt m_6358;
-    char m_pad_635c[0x6dd0 - 0x635c];
+    char m_pad_635c[0x6dd0 /*GMS2 0x73d8*/ - 0x635c /*GMS2 0x6964*/];
     Unk_GmConstInt m_6dd0;
-    char m_pad_6dd4[0x8c10 - 0x6dd4];
+    char m_pad_6dd4[0x8c10 /*GMS2 0x9298*/ - 0x6dd4 /*GMS2 0x73dc*/];
     Unk_GmConstLevel m_8c10;
-    char m_pad_8c14[0x8c68 - 0x8c14];
+    char m_pad_8c14[0x8c68 /*GMS2 0x92f0*/ - 0x8c14 /*GMS2 0x929c*/];
     Unk_GmConstLevel m_8c68;
-    char m_pad_8c6c[0x8de0 - 0x8c6c];
+    char m_pad_8c6c[0x8de0 /*GMS2 0x94c0*/ - 0x8c6c /*GMS2 0x92f4*/];
     Unk_GmConstInt m_8de0;
 };
 class Unk_GmBreakFlag { public: int FUN_1402c4c90(int nKind); };
@@ -244,11 +251,26 @@ class Unk_AttendTable   // C3: member view (real class not in this TU)
 public:
     int GetValue(int, unsigned int, int const&);
 };
+
+#ifdef MS2_GMS2
+class Unk_GmCondObj   // the condition of a menu record: slot 2 tells whether it holds
+{
+public:
+    virtual void vfunc_0(); virtual void vfunc_1();
+    virtual int vfunc_2();
+};
+#endif  // MS2_GMS2
 class Unk_GpCondRef   // C3: member view (real class not in this TU)
 {
 public:
+#ifndef MS2_GMS2
     bool FUN_140c1d130() const;
     int FUN_140c1cdc0();
+#else   // MS2_GMS2
+    bool FUN_140c1d130() const { return m_p == 0; }
+    int FUN_140c1cdc0() { return m_p->vfunc_2(); }
+    Unk_GmCondObj* m_p;
+#endif  // !MS2_GMS2
 };
 class Unk_GmMenuRange
 {
@@ -468,6 +490,20 @@ public:
     virtual void vfunc_144() = 0;
     virtual void vfunc_145() = 0;
     virtual void vfunc_146() = 0;
+
+#ifdef MS2_GMS2
+    virtual void gms_slot_147() = 0;
+    virtual void gms_slot_148() = 0;
+    virtual void gms_slot_149() = 0;
+    virtual void gms_slot_150() = 0;
+    virtual void gms_slot_151() = 0;
+    virtual void gms_slot_152() = 0;
+    virtual void gms_slot_153() = 0;
+    virtual void gms_slot_154() = 0;
+    virtual void gms_slot_155() = 0;
+    virtual void gms_slot_156() = 0;
+    virtual void gms_slot_157() = 0;
+#endif  // MS2_GMS2
     virtual void vfunc_147(Unk_GmSlot* p) = 0;
 };
 
@@ -483,6 +519,13 @@ class Unk_GmDtPackets { public: void FUN_140da5180(int, Delegate<void(CInPacket&
 class Unk_GmDtEvents;
 class Unk_GmMentorConfig { public:  };
 class Unk_RuManager { public: class Unk_RuMentoring* GetMentoring(); };   // C3: member view (was FUN_14041d160)
+
+#ifdef MS2_GMS2
+inline Unk_RuMentoring* Unk_RuManager::GetMentoring()
+{
+    return reinterpret_cast<Unk_RuMentoring*>(reinterpret_cast<char*>(this) + 0x448);
+}
+#endif  // MS2_GMS2
 class CKeyTable { public: CStringW GetActionKeyName(int nId, int n); };   // C3: the real CKeyTable member (local view)   // member (this=rcx, hidden return=rdx)
 class Unk_GmShieldUIScale;
 class Unk_GmUtilHolder;
@@ -784,13 +827,32 @@ bool IsTargetRefNull(Unk_GmTargetRef* p);
 bool IsMenuRefEqual(Unk_GmMenuRef* p, void* pOther);
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uigalleryeventdialog.h"
+template <class T> MS2_GMS2_FIND_UI(T*, FindUIDialog, T, int)
+template <> MS2_GMS2_FIND_UI_CALLED(UITimeRunEventDialog*, FindUIDialog<UITimeRunEventDialog>, UITimeRunEventDialog, int)
+template <class T> MS2_GMS2_FIND_UI(T*, FindCliDialog, T, int)
+template <class T> MS2_GMS2_FIND_UI(T*, FindDTDialog, T, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_MMDialog, T, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_SSGGetDialog, T, int)
+template <> MS2_GMS2_FIND_UI_CALLED(UIVIPDialog*, Unk_SSGGetDialog<UIVIPDialog>, UIVIPDialog, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
+MS2_GMS2_FIND_UI(UICoupleDanceEventDialog*, FindCoupleDanceEventDialog, UICoupleDanceEventDialog, int)
+__forceinline UIFamePointBoardDialog* FindFamePointBoardDialog(int);
+__forceinline UILearningQuestDialog* FindLearningQuestDialog(int);
+__forceinline UIWorldChampionRewardDialog* FindWorldChampionRewardDialog(int);
+#endif  // MS2_GMS2
+
 // @0x141935f20
 UIGameMenuDialog::UIGameMenuDialog()
     : m_bPetUpdate(false)
 {
     m_bFlag258 = false;
     m_bFlag259 = false;
+#ifndef MS2_GMS2
     m_bFlag25a = false;
+#endif  // !MS2_GMS2
     m_nDirty = 0;
     reinterpret_cast<GameEventUserValueManager*>((class Unk_GmDtEvents*)GetGameEventUserValueManager())->RegisterListener(0x69, Delegate<void(GameEventVariable*)>(this, &UIGameMenuDialog::FUN_14193b320));
     ((class PacketHandlerManager*)GetPacketHandlerManager())->RegisterHandler(0x10b, Delegate<void(CInPacket&)>(this, &UIGameMenuDialog::FUN_14193b2f0));
@@ -915,7 +977,7 @@ int UIGameMenuDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value
             } else if (((Unk_GmMenuEntry*)ref.operator->())->m_nOpenUi != 0) {
                 TSingleton<CUIService>::GetInstance()->ToggleDialog((eUIClassID)(((Unk_GmMenuEntry*)ref.operator->())->m_nOpenUi));
             }
-            if (((Unk_GmMenuEntry*)ref.operator->())->m_18 < 0x41)
+            if (((Unk_GmMenuEntry*)ref.operator->())->m_18 < 0x41 /*GMS2 0x40*/)
                 reinterpret_cast<CGuideManager*>(FUN_1409331e0())->AddTrigger((CGuideManager::TriggerType)0x1f, ((Unk_GmMenuEntry*)ref.operator->())->m_18, 0);
             return 1;
         }
@@ -1210,6 +1272,11 @@ void UIGameMenuDialog::FUN_1419381f0(CInPacket& packet)
     case 7:
     case 8:
     case 9:
+
+#ifdef MS2_GMS2
+    case 0x36:
+        ModifyMenuEntity(0x38);
+#endif  // MS2_GMS2
         FUN_14193a120();
         break;
     }
@@ -1258,6 +1325,7 @@ void UIGameMenuDialog::UpdateSkillUpgradeNotify()
     PC* pPc = ((PC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == NULL)
         return;
+#ifndef MS2_GMS2
     int bHas = 0;
     std::vector<JobSkillPtr> list;
     ((JobSystem*)((class PC*)(class PCBase*)(pPc))->GetJobSystem())->GetSkills(list, 0, true);
@@ -1271,6 +1339,22 @@ void UIGameMenuDialog::UpdateSkillUpgradeNotify()
             break;
         }
     }
+#else   // MS2_GMS2
+    int bHas = 0;
+    int types[2] = { 0, 1 };
+    for (unsigned i = 0; i < 2; i++) {
+        JobSkillList list;
+        if (((JobSystem*)((class PC*)(class PCBase*)(pPc))->GetJobSystem())->GetSkills(list, 0, types[i], 1) != 0) {
+            for (POSITION pos = list.GetHeadPosition(); pos != 0; list.GetNext(pos)) {
+                JobSkillPtr e = list.GetAt(pos);
+                if (UISkillBookTreeDialog::CanUpgrade(e, ((class MyPC*)(class PCBase*)(pPc))->GetRemainingSkillPoints(e->GetJobLevel()))) {
+                    bHas = 1;
+                    break;
+                }
+            }
+        }
+    }
+#endif  // !MS2_GMS2
     SetMenuNotifyUp(10, bHas);
 }
 
@@ -1583,6 +1667,24 @@ void UIGameMenuDialog::OnNotifySurvivalState(NotifyObject*)
 // @0x14193a120
 void UIGameMenuDialog::FUN_14193a120()
 {
+
+#ifdef MS2_GMS2
+    // the event tag of the Maple Survival entry: the buff line, then the "in the queue" line
+    CStringW strText(L"");
+    int bKillExp = !IsNearlyEqual(((class CGameRule*)GetGameRule())->FUN_14047d4e0(), 0);
+    int bTimeExp = !IsNearlyEqual(((class CGameRule*)GetGameRule())->FUN_14047d5c0(), 0);
+    if (bKillExp || bTimeExp)
+        strText += GetStringCommonByKey(L"s_eventtag_gamemenu_mushking_royal_buff");
+    int nState = TSingleton<CMapleSurvivalManager>::GetInstance()->GetState();
+    int bMatching = TSingleton<CPartyManager>::GetInstance()->IsSurvivalSquadRegistered();
+    if (nState == CMapleSurvivalManager::STATE_MATCHING || bMatching)
+    {
+        if (strText.GetLength() != 0)
+            strText += L"\n";
+        strText += GetStringCommonByKey(L"s_eventtag_gamemenu_mushking_royal");
+    }
+    m_menuText.SetAt((EMenuKey)0x38, strText);
+#endif  // MS2_GMS2
     UpdateEventPopups();
 }
 
@@ -1886,7 +1988,7 @@ void UIGameMenuDialog::FUN_14193bbe0()
     } else if (m_bFlag258 != false) {
         TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)nId);
     } else {
-        MS2Ptr<CMsgBoxData> box = CreateMessageBoxWithCallback(L"$s_msgbox_ugc_turms_content", 0x1e,
+        MS2Ptr<CMsgBoxData> box = CreateMessageBoxWithCallback(L"$s_msgbox_ugc_turms_content", 0x1e /*GMS2 0x1d*/,
                                                 Delegate<bool(int, const CMsgBoxData&)>(this, &UIGameMenuDialog::FUN_14193d8a0));
         if (box.get() != 0) {
             {
@@ -2023,7 +2125,7 @@ void UIGameMenuDialog::FUN_14193c780()
 {
     if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0x81))
         return;
-    if (reinterpret_cast<CContentShutdown&>(((class Unk_GmBreakFlags*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x3f)) != 0)
+    if (reinterpret_cast<CContentShutdown&>(((class Unk_GmBreakFlags*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x3f /*GMS2 0x41*/)) != 0)
         FUN_141275260(0x2f7, 1, 1);
     else
         ((class Unk_GmNet*)((void*)GetClientPlatform()))->vfunc_66();
@@ -2032,7 +2134,7 @@ void UIGameMenuDialog::FUN_14193c780()
 // @0x14193c800
 void UIGameMenuDialog::FUN_14193c800()
 {
-    if (reinterpret_cast<CContentShutdown&>(((class Unk_GmBreakFlags*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x3c)) == 1) {
+    if (reinterpret_cast<CContentShutdown&>(((class Unk_GmBreakFlags*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x3c /*GMS2 0x3e*/)) == 1) {
         FUN_141275260(0x2f7, 1, 1);
         return;
     }
@@ -2059,7 +2161,7 @@ void UIGameMenuDialog::FUN_14193c930()
         ShowSystemNotice(GetStringCommonByKey(L"s_mentoring_error_season"), 1, 1);
         return;
     }
-    if (reinterpret_cast<CContentShutdown&>(((class Unk_GmBreakFlags*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x4a)) != 0) {
+    if (reinterpret_cast<CContentShutdown&>(((class Unk_GmBreakFlags*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x4a /*GMS2 0x4c*/)) != 0) {
         FUN_141275260(0x2f7, 1, 1);
         return;
     }
@@ -2077,13 +2179,23 @@ void UIGameMenuDialog::FUN_14193c930()
             ShowSystemNotice(FUN_14028dfa0<CStringW>(CStringW(L"s_mentoring_error_mentor_none_mentor"), strName), 1, 1);
     } else {
         if (((class CMentoringManager*)(void*)(((void*)TSingleton<CMentoringManager>::GetInstance())))->FUN_140b71580() == 4) {
+#ifndef MS2_GMS2
             if ((unsigned int)pPc->vfunc_78() < *reinterpret_cast<Common::Constants::Value<unsigned int>*>(&((class Unk_GmTable*)GetClientConstants())->m_8c10)->Get()) {
+#else   // MS2_GMS2
+            const unsigned int& nLevel = *reinterpret_cast<Common::Constants::Value<unsigned int>*>(&((class Unk_GmTable*)GetClientConstants())->m_8c10)->Get();
+            if ((unsigned int)pPc->vfunc_78() < nLevel) {
+#endif  // !MS2_GMS2
                 ShowSystemNotice(GetStringCommonByKey(L"s_mentoring_error_mentor_candidate_level"), 1, 1);
                 return;
             }
         }
         if (((class CMentoringManager*)(void*)(((void*)TSingleton<CMentoringManager>::GetInstance())))->FUN_140b71580() == 1) {
+#ifndef MS2_GMS2
             if ((unsigned int)pPc->vfunc_78() < *reinterpret_cast<Common::Constants::Value<unsigned int>*>(&((class Unk_GmTable*)GetClientConstants())->m_8c68)->Get()) {
+#else   // MS2_GMS2
+            const unsigned int& nLevel = *reinterpret_cast<Common::Constants::Value<unsigned int>*>(&((class Unk_GmTable*)GetClientConstants())->m_8c68)->Get();
+            if ((unsigned int)pPc->vfunc_78() < nLevel) {
+#endif  // !MS2_GMS2
                 ShowSystemNotice(GetStringCommonByKey(L"s_mentoring_error_mentee_candidate_level"), 1, 1);
                 return;
             }
@@ -2225,6 +2337,66 @@ void UIGameMenuDialog::vfunc_ugc_5()
         return;
     UpdateContractAndHomeMenu();
 }
+
+#ifdef MS2_GMS2
+// The menu actions that only the global client has.
+
+// The publisher platform of the global client; m_nPlatform 2 is the second one of its platforms.
+class CClientPlatformNexonAmerica : public IClientPlatform
+{
+public:
+    char m_unk8[8];
+    int m_nPlatform;            // +0x10
+};
+
+WC_WRAP(12)
+
+// @gms 0x140d4d580 ?TogglePlatformDialog@UIGameMenuDialog@@QEAAXXZ
+void UIGameMenuDialog::TogglePlatformDialog()
+{
+    CClientPlatformNexonAmerica* pPlatform = dynamic_cast<CClientPlatformNexonAmerica*>(GetClientPlatform());
+    if (pPlatform && pPlatform->m_nPlatform == 2)
+        TSingleton<CUIService>::GetInstance()->ToggleDialog((eUIClassID)0x4f82);
+    else
+        TSingleton<CUIService>::GetInstance()->ToggleDialog((eUIClassID)0x4f78);
+}
+
+// The survival button: closes the lobby, opens it while a period runs, or says when the next period is.
+// @gms 0x140d4d8a0 ?ToggleSurvivalDialog@UIGameMenuDialog@@QEAAXXZ
+void UIGameMenuDialog::ToggleSurvivalDialog()
+{
+    if (TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)0x4f6c)) {
+        TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4f6c);
+        return;
+    }
+    if (TSingleton<CSurvivalTable>::GetInstance()->IsOpen()) {
+        if (((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xb0))
+            TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4f7a);
+        else
+            TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4f6c);
+        return;
+    }
+    SurvivalOpenTime time = TSingleton<CSurvivalTable>::GetInstance()->GetOpenTime();
+    if (time.m_tStart == CMsTime(0) || time.m_tEnd == CMsTime(0)) {
+        ShowSystemNotice(GetStringCommonByKey(L"s_maple_survival_game_menu_no_next_period"), 1, 1);
+        return;
+    }
+    CMsTime tStart(time.m_tStart);
+    CMsTime tEnd(time.m_tEnd);
+    ShowSystemNotice(FUN_14028dfa0(CStringW(L"s_maple_survival_game_menu_next_period"),
+                                   tStart.GetYear(), tStart.GetMonth(), tStart.GetDay(), tStart.GetHour(), tStart.GetMinute(), tStart.GetSecond(),
+                                   tEnd.GetYear(), tEnd.GetMonth(), tEnd.GetDay(), tEnd.GetHour(), tEnd.GetMinute(), tEnd.GetSecond()), 1, 1);
+}
+
+// @gms 0x140d4dc50 ?ToggleCashMarketDialog@UIGameMenuDialog@@QEAAXXZ
+void UIGameMenuDialog::ToggleCashMarketDialog()
+{
+    if (!TSingleton<CCashMarketMan>::GetInstance()->GetFlag())
+        FUN_140d73bc0(0xa83, 0, 0, CStringW(L""));
+    else
+        TSingleton<CUIService>::GetInstance()->ToggleDialog((eUIClassID)0x4f96);
+}
+#endif  // MS2_GMS2
 
 // @0x14193d6a0
 void UIGameMenuDialog::vfunc_ugc_6()

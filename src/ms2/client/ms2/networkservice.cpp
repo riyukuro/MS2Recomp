@@ -309,6 +309,12 @@ public:
     void FUN_140db9040(CStringW& strText);
 };
 void* FindServerListDialog(int);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(void*, FindServerListDialog, UIServerListDialog, int)
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
+#endif  // MS2_GMS2
 class Unk_NetworkRefresh { public: virtual void vfunc_0();virtual void vfunc_1(); };
 class Unk_Hud* GetUIServerEventDispatcher();   // C3: was GetUIServerEventDispatcher
 extern int DAT_143add400[];
@@ -332,6 +338,7 @@ void FUN_1405340b0(void*,__int64);
 CStringW GetStringCommon(int);
 #include "ms2/placeholder/blockformat.h"   // C3: BlockFormat<...> over FUN_14028dee0 by its real name (was BlockFormat(int, const ArgList&))
 enum eUIClassID : int;   // uiservice.h
+#ifndef MS2_GMS2
 class CUIService   // C3: member view for the former free stand-ins
 {
 public:
@@ -339,11 +346,14 @@ public:
     void FUN_141adbfb0(void* p);
     MS2Ptr<UIObject> FindObject(eUIClassID nClass);   // 0x141adcea0 (was Unk_NetworkUIManager::FUN_141adcea0)
 };
+#endif  // !MS2_GMS2
 // Their units define s_instance; declaring the getters keeps os.h's generic s_instance from being instantiated here
 // (cl takes `template<> T* TSingleton<T>::s_instance;` for a definition).
 template<> CTradeManagerEx* TSingleton<CTradeManagerEx>::GetInstance();
 template<> CNPSMan* TSingleton<CNPSMan>::GetInstance();
+#ifndef MS2_GMS2
 template<> CUIService* TSingleton<CUIService>::GetInstance();
+#endif  // !MS2_GMS2
 // Unk_NetworkTransfer (the transfer answer read by 0x1407a4c60) is serverpacketdef.h's; its inline ctor / implicit dtor
 // are pinned above.
 
@@ -404,7 +414,29 @@ public:
     struct Unk_BuddySettings& GetSettings();
 };
 bool FUN_140b83ec0();
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+#include "ms2/client/ms2/maplesurvival.h"
+#include "ms2/placeholder/cxmldata.h"
+#include "ms2/placeholder/wcformat.h"
+void gms2_WriteLog(void* log, int level, int category, const wchar_t* format, const fmt::ArgList& args);
+CStringW FUN_140719900(CStringW str);                            // quotes a message argument
+inline void CMsgBoxData::AddStringArg(CStringW str) { m_args.Add(FUN_140719900(str)); }
+CStringW FUN_1407196b0(long n);
+CStringW FUN_140719630(int n);
+inline void gms2_AddArg(CMsgBoxData* box, unsigned value) { box->m_args.Add(FUN_1407196b0(value)); }
+inline void gms2_AddArg(CMsgBoxData* box, int value) { box->m_args.Add(FUN_140719630(value)); }
+CStringW FUN_140719a80(__int64 n);
+inline void gms2_AddArg(CMsgBoxData* box, __int64 value) { box->m_args.Add(FUN_140719a80(value)); }
+void FUN_141275460(int nStringId, int nA, int nB, const fmt::ArgList& args);
+template <class A> void Unk_AkoMessage(int nStringId, int nA, int nB, const A& x)
+{
+    const fmt::internal::ArgArray<1>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(x)};
+    FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(x), values));
+}
+#endif  // !MS2_GMS2
 void FUN_140534050(void*,int);int FUN_14025a620(class Unk_ConstVal*);   // C3: was FUN_14025a620
 template <class A, class B> CStringW FormatStringId(int nId, const A& a, const B& b); template <class A> CStringW FormatStringId(int nId, const A& a);
 void ShowSystemNotice(const CStringW&,int,int);void FUN_140b84010(int);   // C3: was FUN_140b84010
@@ -445,7 +477,9 @@ inline TSingleton<CNetworkService>::TSingleton() { s_instance=static_cast<CNetwo
 // @0x141538060
 CNetworkService::CNetworkService() : m_connectionCount(0) {
     GetOrCreateBufferCryptManager();
+#ifndef MS2_GMS2
     m_sendMin=0; m_sendMax=0; m_receiveMin=0; m_receiveMax=0;
+#endif  // !MS2_GMS2
     m_pingSequence=1;
     FUN_141538570();
 }
@@ -532,7 +566,7 @@ void CNetworkService::SendSystemShop(int first,int second) { COutPacket packet(s
 void CNetworkService::SendResponseVersion() {
     FUN_141543190(((void*)TSingleton<COnlinePatchManagerCli>::GetInstance()),1);
     Unk_NetworkHello hello;
-    hello.version=0x9dd;hello.locale=((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->GetLevel();hello.build=GetRegion();
+    hello.version=0x9dd /*GMS2 0xc*/;hello.locale=((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->GetLevel();hello.build=GetRegion();
     COutPacket packet(static_cast<int>(SendOp::ResponseVersion),0);WriteLoginHello((Unk_LoginHello*)&hello,&packet);FUN_140710590(packet);
 }
 // @0x141538d50
@@ -560,10 +594,12 @@ void CNetworkService::ProcessReceivedPackets() {
             Unk_InPtr packet;
             if(Unk_LockGuard guard=m_receiveLock) {} else {
                 if(m_received.IsEmpty()) break;
+#ifndef MS2_GMS2
                 unsigned now=GetTickCountMs2();
                 unsigned due=m_receiveTimes.GetHead();
                 if(now<due) break;
                 m_receiveTimes.RemoveHead();
+#endif  // !MS2_GMS2
                 packet=m_received.RemoveHead();
             }
             DispatchPacket(*packet);
@@ -619,6 +655,7 @@ efd::AsyncResult CNetworkService::OnInit() { return efd::AsyncResult_Complete; }
 // @0x141539450
 efd::AsyncResult CNetworkService::OnTick() {
     if(TSingleton<CAntiHackManager>::GetInstance()!=0) TSingleton<CAntiHackManager>::GetInstance()->FUN_1409a33d0();
+#ifndef MS2_GMS2
     unsigned now=GetTickCountMs2();
     while(!m_sends.empty()) {
         const unsigned& due=m_sends.front().first;
@@ -626,6 +663,7 @@ efd::AsyncResult CNetworkService::OnTick() {
         COutPacket* packet=m_sends.front().second;
         m_socket.SendPacket(*packet); delete packet; m_sends.pop();
     }
+#endif  // !MS2_GMS2
     return efd::AsyncResult_Pending;
 }
 // @0x141539560
@@ -640,15 +678,21 @@ bool CNetworkService::OnFoundersMsgBoxResult(int result,const CMsgBoxData&) {
     return true;
 }
 // @0x141539630
+#ifndef MS2_GMS2
 void CNetworkService::ClearReceiveQueue() { if(Unk_LockGuard guard=m_receiveLock) {} else { m_received.RemoveAll();m_receiveTimes.RemoveAll(); } }
+#else   // MS2_GMS2
+void CNetworkService::ClearReceiveQueue() { if(Unk_LockGuard guard=m_receiveLock) {} else { m_received.RemoveAll(); } }
+#endif  // !MS2_GMS2
 // @0x1415396b0
 void CNetworkService::QueueReceivedPacket(Unk_InPtr packet) {
     if(Unk_LockGuard guard=m_receiveLock) {} else {
         m_received.AddTail(packet);
+#ifndef MS2_GMS2
         unsigned time=GetTickCountMs2();
         if(m_receiveMax>m_receiveMin) time+=GetRandomRange(m_receiveMax-m_receiveMin, m_receiveMin);
         else if(m_receiveMax==m_receiveMin) time+=m_receiveMin;
         m_receiveTimes.AddTail(time);
+#endif  // !MS2_GMS2
     }
 }
 // @0x1415397d0
@@ -711,6 +755,11 @@ void CNetworkService::DispatchPacket(CInPacket& packet) {
     case static_cast<int>(RecvOp::BuddyBadge): OnBuddyBadge(packet); break;
     case static_cast<int>(RecvOp::SuperWorldChat): FUN_14153f8c0(packet); break;
     case static_cast<int>(RecvOp::Microgame): OnMicrogamePacket(TSingleton<CMicroGameManagerCli>::GetInstance(), packet); break;
+
+#ifdef MS2_GMS2
+    case 0x11b: TSingleton<CMapleSurvivalManager>::GetInstance()->OnPacket(packet); break;
+    case 0x124: gms2_OnMsgBox(packet); break;
+#endif  // MS2_GMS2
     case static_cast<int>(RecvOp::DynamicBanword): OnDynamicBanWords(packet); break;
     case static_cast<int>(RecvOp::RequestSystemInfo): OnSystemInfoRequest(packet); break;
     case 0x127: FUN_14153fae0(packet); break;
@@ -722,6 +771,7 @@ void CNetworkService::DispatchPacket(CInPacket& packet) {
 }
 // @0x14153a020
 void CNetworkService::SendPacket(COutPacket& input) {
+#ifndef MS2_GMS2
     if(m_sendMin!=m_sendMax) {
         unsigned time=GetTickCountMs2();
         if(m_sendMin>=m_sendMax) time+=m_sendMin;
@@ -732,6 +782,9 @@ void CNetworkService::SendPacket(COutPacket& input) {
         m_sends.push(std::make_pair(time,packet));
     }
     else m_socket.SendPacket(input);
+#else   // MS2_GMS2
+    m_socket.SendPacket(input);
+#endif  // !MS2_GMS2
 }
 // @0x14153a1d0
 void CNetworkService::FUN_14153a1d0(unsigned first,unsigned second) { m_socket.SetKeys(first,second); }
@@ -780,12 +833,14 @@ void CNetworkService::OnTimeSyncResponse(CInPacket& input) {
     }
     case 2: SendTimeSyncRequest(); break;
     case 3: { __int64 time=input.ReadInt64();reinterpret_cast<Unk_NetworkClientInfo*>(TSingleton<CMainSystem>::GetInstance())->FUN_141473530(time); break; }
+#ifndef MS2_GMS2
     case 4: {
         __int64 time=input.ReadInt64();
         UIUpperHudDialog* dialog=Unk_GsFindUI<UIUpperHudDialog>((eUIClassID)0x4ebe);
         if(!dialog) break;
         ((class UIUpperHudDialog*)(void*)(dialog))->SetVersionText(GetServerTime(), time);
     }
+#endif  // !MS2_GMS2
     }
 }
 // @0x14153a780
@@ -818,16 +873,27 @@ void CNetworkService::OnGvg(CInPacket& input) {
         case 25: { Unk_SocketOptions options;((class Unk_CommonFourInts*)(struct Unk_SocketOptions*)(&options))->Read(input);m_socket.SetOptions(options);break; }
         case 42: GetMyCharacter()->GetRecord()->OnRates(input);break;
         case 43: {
+#ifndef MS2_GMS2
             ReconnectionOptions options;options.Read(input);
             if(((void*)TSingleton<CReconnectionManagerCli>::GetInstance())!=0) {
                 ((CReconnectionManagerCli*)TSingleton<CReconnectionManagerCli>::GetInstance())->SetOptions(&options);int enabled=options.GetValue(0)==1;
                 if(enabled) { int value=options.GetValue(1); m_socket.m_out->SetLimit(value); }
+#else   // MS2_GMS2
+            ReconnectionOptions options;options.Read(input);
+            if(((void*)TSingleton<CReconnectionManagerCli>::GetInstance())!=0) {
+                ((CReconnectionManagerCli*)TSingleton<CReconnectionManagerCli>::GetInstance())->SetOptions(&options);int enabled=options.m_values[0]==1;
+                if(enabled) { int value=options.m_values[1]; m_socket.m_out->SetLimit(value); }
+#endif  // !MS2_GMS2
                 m_socket.m_out->SetCaptureEnabled(enabled);
             }
         }
             break;
         case 34: DAT_143ab2964=input.ReadInt16();DAT_143ab2970=input.ReadInt32();DAT_143ab2974=input.ReadInt32();break;
+#ifndef MS2_GMS2
         default: Unk_AdditionalLog(GetLogString(),1,0x53,L"Unknown GVGroupType");MS2_ASSERT_AT(0x30c,0);break;
+#else   // MS2_GMS2
+        default: gms2_WriteLog(GetLogString(),1,0x53,L"Unknown GVGroupType",fmt::ArgList());break;
+#endif  // !MS2_GMS2
         }
     }
 }
@@ -835,16 +901,16 @@ void CNetworkService::OnGvg(CInPacket& input) {
 void CNetworkService::OnRequestVersion(CInPacket& input) {
     try {
         Unk_NetworkHandshake handshake;reinterpret_cast<Unk_SPDC*>(&handshake)->ReadFrom(&static_cast<CInputStream&>(input));
-        if(handshake.version==0x9dd) {
+        if(handshake.version==0x9dd /*GMS2 0xc*/) {
             if(handshake.patch==1&&FUN_141541bc0(((void*)TSingleton<COnlinePatchManagerCli>::GetInstance()))==0) {
                 if(SendPatchFileList()==true) return;
             } else if(handshake.patch==2) {
             } else if(handshake.patch==0) ((class COnlinePatchManagerCli*)(void*)(((void*)TSingleton<COnlinePatchManagerCli>::GetInstance())))->DeletePatchFiles("./DataPatch/");
             FUN_141543190(((void*)TSingleton<COnlinePatchManagerCli>::GetInstance()),1);
-            Unk_NetworkHello hello;hello.version=0x9dd;hello.locale=((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->GetLevel();hello.build=GetRegion();
+            Unk_NetworkHello hello;hello.version=0x9dd /*GMS2 0xc*/;hello.locale=((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->GetLevel();hello.build=GetRegion();
             COutPacket packet(static_cast<int>(SendOp::ResponseVersion),0);WriteLoginHello((Unk_LoginHello*)&hello,&packet);FUN_140710590(packet);
         } else {
-            FUN_140d73bc0(0x214,0,0,s_forceLogin);FUN_140d86260()->vfunc_58(0x214,0);throw Exception(0);
+            FUN_140d73bc0(0x214 /*GMS2 0x220*/,0,0,s_forceLogin);FUN_140d86260()->vfunc_58(0x214 /*GMS2 0x220*/,0);throw Exception(0);
         }
     } catch(Exception&) {}
 }
@@ -853,7 +919,7 @@ void CNetworkService::OnDataPatch(CInPacket& input) { FUN_140a84960(((void*)TSin
 // @0x14153af70
 void CNetworkService::OnVersionResult(CInPacket&) {
     UIObject* loading=FindUIObject(0x3ed);if(loading) loading->vfunc_3();
-    FUN_140d73bc0(0x214,0,0,s_forceLogin);FUN_140d86260()->vfunc_58(0x214,0);
+    FUN_140d73bc0(0x214 /*GMS2 0x220*/,0,0,s_forceLogin);FUN_140d86260()->vfunc_58(0x214 /*GMS2 0x220*/,0);
 }
 // @0x14153b010
 void CNetworkService::OnRequestKey(CInPacket&) {
@@ -913,7 +979,11 @@ void CNetworkService::OnLoginToGame(CInPacket& input) {
         DAT_1439f4a78=2;DAT_143ab2874=0;((class WorldService*)(class Unk_NetworkWorld*)(reinterpret_cast<Unk_NetworkWorld*>(WorldService::GetInstance())))->FUN_141bbc580(0, result.field);MyPC::FUN_1415308d0();
     } else if(code==0x31) {
         if(Unk_MessageBoxPtr data=CreateMessageBox(10,GetStringCommonByKey(L"s_char_rename_input"),0,s_changeInvalidCharName)) {
+#ifndef MS2_GMS2
             CStringW empty=L"";MS2_BOX(data)->Append<__int64>(result.character);
+#else   // MS2_GMS2
+            CStringW empty=L"";gms2_AddArg(MS2_BOX(data),result.character);
+#endif  // !MS2_GMS2
             MS2_BOX(data)->SetInput(2,empty,12,0,0);FUN_140d73c60(data);
         }
     } else if(code==0x1a) {
@@ -996,11 +1066,20 @@ void CNetworkService::OnLoginResult(CInPacket& input) {
         FUN_140d86260()->vfunc_23(0x389,"AuthFailed_UserRestrict");
         CStringW reason=reply.message;
         __time64_t st=reply.start,et=reply.end;CMsTime start(st),end(et);
+#ifndef MS2_GMS2
         int es=end.GetSecond(),em=end.GetMinute(),eh=end.GetHour(),ed=end.GetDay(),emon=end.GetMonth(),ey=end.GetYear();
         int ss=start.GetSecond(),sm=start.GetMinute(),sh=start.GetHour(),sd=start.GetDay(),smon=start.GetMonth(),sy=start.GetYear();
         CStringW text=BlockFormat<int, int, int, int, int, int, int, int, int, int, int, int, CStringW>(0x21a,sy,smon,sd,sh,sm,ss,ey,emon,ed,eh,em,es,reason);
+#else   // MS2_GMS2
+        CStringW text=BlockFormat(0x226,start.GetYear(),start.GetMonth(),start.GetDay(),start.GetHour(),start.GetMinute(),start.GetSecond(),
+            end.GetYear(),end.GetMonth(),end.GetDay(),end.GetHour(),end.GetMinute(),end.GetSecond(),reason);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         Unk_MessageBoxPtr data=CreateMessageBox(0x10,text,0,L"");
         if(data.operator CMsgBoxData*()) { MS2_BOX(data)->SetTitle(GetStringCommon(0x219));FUN_140d73c60(data); }
+#else   // MS2_GMS2
+        if(Unk_MessageBoxPtr data=CreateMessageBox(0xf,text,0,L"")) { MS2_BOX(data)->SetTitle(GetStringCommon(0x225));FUN_140d73c60(data); }
+#endif  // !MS2_GMS2
     } else if(result==11||result==12) {
         CStringW text=reply.message;CStringW tag=result==12?s_maintenanceExit:CStringW(L"");text.Replace(L"\\n",L"\n");
         FUN_140d86260()->vfunc_23(0x38a,"AuthFailed_Maintenance");
@@ -1046,17 +1125,26 @@ void CNetworkService::OnLoginResult(CInPacket& input) {
         Unk_MessageBoxPtr data=FUN_140d73f20(GetStringCommonByKey(L"s_founderspack_need"),1);
         MS2_BOX(data)->SetCallback(Delegate<bool(int,const CMsgBoxData&)>(this,&CNetworkService::OnFoundersMsgBoxResult));
         MS2_BOX(data)->FUN_141a024a0(0);
+#ifndef MS2_GMS2
         { CStringW empty=L"";CStringW close=L"s_gamemode_rpg_close";
         MS2_BOX(data)->SetButtonLabels(GetStringCommon(0x47d),GetStringCommonByKey(close),empty); }
+#else   // MS2_GMS2
+        MS2_BOX(data)->SetButtonLabels(GetStringCommon(0x490),GetStringCommonByKey(L"s_gamemode_rpg_close"),L"");
+#endif  // !MS2_GMS2
         FUN_140d73c60(data);
     } else {
         FUN_140d86260()->vfunc_23(0x395,"AuthFailed_LoginFailedOthers");DAT_143ab29d8="";DAT_143ab2a28="";
         int message=FUN_140cc1fb0(result);
-        if(message==0x218) {
+        if(message==0x218 /*GMS2 0x224*/) {
             CStringW text=L"";
+#ifndef MS2_GMS2
             if(((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsRegionJP()&&error==0x4e2e) { RawString errors;text=errors.Get((ERawString)0x17); }
             if(text.IsEmpty()) text=BlockFormat<int>(message,error);
-            FUN_140d86260()->vfunc_58(0x218,0);ShowMessageBox(text,0,0,L"");
+#else   // MS2_GMS2
+            ((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsRegionJP();
+            if(text.IsEmpty()) text=BlockFormat<int>(message,error);
+#endif  // !MS2_GMS2
+            FUN_140d86260()->vfunc_58(0x218 /*GMS2 0x224*/,0);ShowMessageBox(text,0,0,L"");
         } else { FUN_140d86260()->vfunc_59(result);FUN_140d73bc0(message,0,0,L""); }
     }
     if(((class GFxSceneService*)(void*)(((void*)CUserMail::GetGFxSceneService())))->GetSceneId()==0x6200009) {
@@ -1086,10 +1174,24 @@ void CNetworkService::OnRoomStageDungeon(CInPacket& input) {
         int value=input.ReadInt32();
         int flag=input.ReadUInt8();
         bool enabled=input.ReadBool();
+
+#ifdef MS2_GMS2
+        int nGms28=input.ReadInt32();
+        GetMyCharacter()->gms2_SetStage28(nGms28);
+#endif  // MS2_GMS2
         ((class CMyCharacter*)(void*)(((void*)GetMyCharacter())))->CreateStage(value, flag, enabled);
         break;
     }
+#ifndef MS2_GMS2
     case 1: ((class CMyCharacter*)(void*)(((void*)GetMyCharacter())))->ClearStage(); break;
+#else   // MS2_GMS2
+    case 1: {
+        int nGms28=input.ReadInt32();
+        GetMyCharacter()->gms2_SetStage28(nGms28);
+        GetMyCharacter()->ClearStage();
+        break;
+    }
+#endif  // !MS2_GMS2
     }
 }
 // @0x14153e280
@@ -1123,7 +1225,11 @@ void CNetworkService::OnBuddyEmote(CInPacket& input) {
         Unk_MessageBoxPtr data=CreateMessageBox(1,FormatStringId<CStringW, CStringW>(0xce5,targetName,TSingleton<CStringTable>::GetInstance()->FUN_141811980(4,emotion)),0,s_coupleEmotion);
         if(((MS2Ptr<CMsgBoxData>*)&(data))->IsNull()) { MS2_ASSERT_AT(0x665,"pData" && 0);return; }
         MS2_BOX(data)->Append<unsigned int>(emotion);MS2_BOX(data)->Append<__int64>(targetId);MS2_BOX(data)->AddStringArg(targetName);
+#ifndef MS2_GMS2
         MS2_BOX(data)->SetTimer(FUN_14025a620((class Unk_ConstVal*)(reinterpret_cast<char*>(((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())))+0x3838)),1,GetStringCommon(0x2b8));MS2_BOX(data)->FUN_141a02460(1);MS2_BOX(data)->SetModaless(1);MS2_BOX(data)->FUN_141a024a0(0);FUN_140d73c60(data);
+#else   // MS2_GMS2
+        MS2_BOX(data)->SetTimer(*TSingleton<Client::Constants>::GetInstance()->CoupleEmotionRequestDuration.Get(),1,GetStringCommon(0x2c6));MS2_BOX(data)->FUN_141a02460(1);MS2_BOX(data)->SetModaless(1);MS2_BOX(data)->FUN_141a024a0(0);FUN_140d73c60(data);
+#endif  // !MS2_GMS2
         COutPacket packet(static_cast<int>(SendOp::BuddyEmote),0);packet.WriteUInt8(1);packet.WriteInt64(targetId);FUN_140710590(packet);
     } break;
     case 1: {
@@ -1223,6 +1329,55 @@ void CNetworkService::OnSystemInfoRequest(CInPacket&) {
 // @0x14153fae0
 void CNetworkService::FUN_14153fae0(CInPacket&) {}
 
+#ifdef MS2_GMS2
+// Packet 0x124: asks whether a gift of merets (mode 0) or of a provider pack item (mode 2) is taken.
+// @gms 0x140b64430 ?gms2_OnMsgBox@CNetworkService@@QEAAXAEAVCInPacket@@@Z
+void CNetworkService::gms2_OnMsgBox(CInPacket& input) {
+    int kind=input.ReadUInt8();
+    if(kind==0) {
+        int id=input.ReadInt32();
+        CStringW name=input.ReadUnicodeString();
+        Unk_MessageBoxPtr data=FUN_140d73f20(FUN_14028dfa0(L"s_founderspack_ask_recv_merat",name),1);
+        MS2_BOX(data)->SetCallback(Delegate<bool(int,const CMsgBoxData&)>(this,&CNetworkService::gms2_OnMeretGiftAnswer));
+        MS2_BOX(data)->FUN_141a024a0(0);
+        gms2_AddArg(MS2_BOX(data),(unsigned)id);
+        FUN_140d73c60(data);
+    } else if(kind==2) {
+        int id=input.ReadInt32();
+        int second=input.ReadInt32();
+        int itemId=input.ReadInt32();
+        CStringW name=input.ReadUnicodeString();
+        CStringW itemName=TSingleton<CStringTable>::GetInstance()->FUN_141811980(1,itemId);
+        Unk_MessageBoxPtr data=FUN_140d73f20(FUN_14028dfa0(L"s_provider_pack_ask_recv_unique",name,itemName),1);
+        MS2_BOX(data)->SetCallback(Delegate<bool(int,const CMsgBoxData&)>(this,&CNetworkService::gms2_OnItemGiftAnswer));
+        MS2_BOX(data)->FUN_141a024a0(0);
+        gms2_AddArg(MS2_BOX(data),(unsigned)id);
+        gms2_AddArg(MS2_BOX(data),second);
+        FUN_140d73c60(data);
+    }
+}
+// The answer to mode 0.
+// @gms 0x140b5edf0 ?gms2_OnMeretGiftAnswer@CNetworkService@@QEAA_NHAEBVCMsgBoxData@@@Z
+bool CNetworkService::gms2_OnMeretGiftAnswer(int result,const CMsgBoxData& data) {
+    bool ok=result==0;
+    int id=0;
+    if(data.m_args.GetCount()>0) id=FUN_140718200(data.m_args[0]);
+    COutPacket packet(0xb5,0);packet.WriteUInt8(1);packet.WriteInt32(id);packet.WriteBool(ok);FUN_140710590(packet);
+    return true;
+}
+// The answer to mode 2.
+// @gms 0x140b5eef0 ?gms2_OnItemGiftAnswer@CNetworkService@@QEAA_NHAEBVCMsgBoxData@@@Z
+bool CNetworkService::gms2_OnItemGiftAnswer(int result,const CMsgBoxData& data) {
+    bool ok=result==0;
+    int first=0;
+    int second=0;
+    if(data.m_args.GetCount()>0) first=FUN_140718200(data.m_args[0]);
+    if(data.m_args.GetCount()>1) second=FUN_1407181a0(data.m_args[1]);
+    COutPacket packet(0xb5,0);packet.WriteUInt8(3);packet.WriteInt32(first);packet.WriteInt32(second);packet.WriteBool(ok);FUN_140710590(packet);
+    return true;
+}
+#endif  // MS2_GMS2
+
 // @0x14153fb00
 Unk_NetworkLatency::Unk_NetworkLatency() { Reset(); }
 // @0x14153fb70
@@ -1231,17 +1386,56 @@ void Unk_NetworkLatency::Reset() { minimum=0;maximum=0;average=0;Clear(); }
 void Unk_NetworkLatency::Clear() { if(Unk_LockGuard guard=lock) {} else { sent.RemoveAll();samples.RemoveAll(); } }
 // @0x14153fc30
 void Unk_NetworkLatency::Sent(unsigned sequence) { if(Unk_LockGuard guard=lock) {} else { sent.SetAt(sequence,GetTickCountMs2()); } }
+
+#ifdef MS2_GMS2
+// Received empties its copy of the samples in place; Clear and the destructor call the shared RemoveAll.
+// MS2_GMS2_LIB forceinline ATL::CRBTree<int, int>::RemoveAll
+// The search in that copy is expanded too; the other maps call the shared one.
+struct Unk_LatencyTag { unsigned value; };
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_LatencyTag>::Find
+struct Unk_LatencyFind : ATL::CRBTree<unsigned, Unk_LatencyTag> {
+    __forceinline CPair* At(unsigned key) { return Find(key); }
+};
+struct Unk_LatencyInsert : ATL::CRBTree<unsigned, unsigned> {
+    __forceinline void Insert(unsigned key, unsigned value) { RBInsert(key, value); }
+};
+struct Unk_LatencyCopy {
+    union { ATL::CRBMap<unsigned, unsigned> map; };
+    __forceinline void SetAt(unsigned key, unsigned value)
+    {
+        Unk_LatencyFind::CPair* node = reinterpret_cast<Unk_LatencyFind&>(map).At(key);
+        if (node == NULL)
+            reinterpret_cast<Unk_LatencyInsert&>(map).Insert(key, value);
+        else
+            node->m_value.value = value;
+    }
+    __forceinline Unk_LatencyCopy() : map() {}
+    __forceinline ~Unk_LatencyCopy()
+    {
+        reinterpret_cast<ATL::CRBTree<int, int>&>(map).RemoveAll();
+    }
+};
+#endif  // MS2_GMS2
 // @0x14153fca0
 void Unk_NetworkLatency::Received(unsigned sequence) {
     unsigned now=GetTickCountMs2(),start=0,elapsed=0;
+#ifndef MS2_GMS2
     ATL::CRBMap<unsigned,unsigned> copy;
+#else   // MS2_GMS2
+    Unk_LatencyCopy held;
+    ATL::CRBMap<unsigned, unsigned>& copy = held.map;
+#endif  // !MS2_GMS2
     if(Unk_LockGuard guard=lock) {} else {
         sent.Lookup(sequence,start);sent.RemoveKey(sequence);
         if(start==0) return;
         elapsed=now-start;
         samples.SetAt(sequence,elapsed);
         if(samples.GetCount()>5) { POSITION head=samples.GetHeadPosition(); samples.RemoveAt(head); }
+#ifndef MS2_GMS2
         CopyMap(copy,samples);
+#else   // MS2_GMS2
+        for(POSITION pos=samples.GetHeadPosition();pos;samples.GetNext(pos)) held.SetAt(samples.GetKeyAt(pos),samples.GetValueAt(pos));
+#endif  // !MS2_GMS2
     }
     if(copy.GetCount()<=0) return;
     unsigned minValue=UINT_MAX,maxValue=0,total=0;
@@ -1279,7 +1473,11 @@ inline CBufferCryptManager* GetOrCreateBufferCryptManager() {
 }
 // @0x141541700
 inline void DestroyBufferCryptManager() {
+#ifndef MS2_GMS2
     if(TSingleton<CBufferCryptManager>::s_instance!=0) { delete GetBufferCryptManager();TSingleton<CBufferCryptManager>::s_instance=0; }
+#else   // MS2_GMS2
+    if(CBufferCryptManager* manager=TSingleton<CBufferCryptManager>::s_instance) { delete manager;TSingleton<CBufferCryptManager>::s_instance=0; }
+#endif  // !MS2_GMS2
 }
 
 // @0x141541bc0

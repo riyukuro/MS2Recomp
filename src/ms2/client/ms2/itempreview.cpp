@@ -72,7 +72,7 @@ int FUN_1408b5f70(int nItemId);                                         // the c
 MS2Ptr<CItem> CreateItemFromData(MS2Ptr<CItemData> spData, int nGrade);   // a new item of a data row
 
 // ?\uiugcitemeditdialog.cpp helpers of the preview
-float FUN_141b48480(int nSet, int nIndex);                              // default angle
+float FUN_141b48480(int nSet, int /*GMS2 const CString&*/ nIndex);                              // default angle
 float GetPreviewFrameWidth(int nType);                                         // default angle of a lapenshard / accessory type
 bool FUN_141b48710(MS2Ptr<CItemData> spData);
 bool IsPreviewable(MS2Ptr<CItemData> spData);                           // the item can be previewed
@@ -247,7 +247,11 @@ MS2Ptr<CItem> ItemPreview::CreatePreviewItem(MS2Ptr<CItem> spItem)
             return 0;
         CItemGem* pGem = spCopy->GetGem();
         if (pGem && pGem->GetGem().IsNull())
+#ifndef MS2_GMS2
             pGem->CreateGem(spData->FUN_14053e900(), spData->GetParam1());
+#else   // MS2_GMS2
+            pGem->CreateGem(spData->gem);
+#endif  // !MS2_GMS2
         return spCopy;
     }
     return spItem->Clone();
@@ -381,18 +385,18 @@ void ItemPreview::SetupCameraForItem(MS2Ptr<CItem> spItem)
     if (spData == 0)
         return;
 
-    int nModelType = spData->GetModelOrEmpty()->GetFirstGroupType();
-    if (nModelType != 0 && spData->FUN_14053cbc0())
+    int /*GMS2 const CString&*/ nModelType = spData->GetModelOrEmpty()->GetFirstGroupType /*GMS2 GetFirstGroupName*/();
+    if (nModelType /*GMS2 (nModelType.Compare("") != 0)*/ != 0 && spData->FUN_14053cbc0())
         m_spAvatar->vfunc_19(FUN_141b48480(1, nModelType), 0);
     else if (spData->IsInstallItem())
     {
         if (FUN_1408b5f70(nItemId))
-            m_spAvatar->vfunc_19(FUN_141b48480(0xb, 0), 0);
+            m_spAvatar->vfunc_19(FUN_141b48480(0xb, 0 /*GMS2 ""*/), 0);
         else
-            m_spAvatar->vfunc_19(FUN_141b48480(6, 0), 0);
+            m_spAvatar->vfunc_19(FUN_141b48480(6, 0 /*GMS2 ""*/), 0);
     }
     else if (spData->IsPetItem())
-        m_spAvatar->vfunc_19(FUN_141b48480(0xb, 0), 0);
+        m_spAvatar->vfunc_19(FUN_141b48480(0xb, 0 /*GMS2 ""*/), 0);
     else if (spData->IsGemItem())
         m_spAvatar->vfunc_19(GetPreviewFrameWidth(spData->FUN_14053e900()), 0);
 
@@ -494,7 +498,7 @@ void ItemPreview::ResetCamera()
     GameObject* pObj = m_spAvatar->vfunc_23();
     if (pObj == 0)
         return;
-    m_spAvatar->vfunc_19(FUN_141b48480(1, 0), 0);
+    m_spAvatar->vfunc_19(FUN_141b48480(1, 0 /*GMS2 ""*/), 0);
     Unk_ModelViewCamera kCamera;
     UIAvatarPC* pAvatarPC = dynamic_cast<UIAvatarPC*>((UIAvatarBase*)m_spAvatar);
     if (pAvatarPC)

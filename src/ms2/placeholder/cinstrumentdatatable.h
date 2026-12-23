@@ -80,7 +80,11 @@ public:
 
     static CStringW GetCategoryNameById(int nCategoryId);   // 0x14072cdf0 ("" when missing)
     static CString GetCategoryIconById(int nCategoryId);    // 0x14072ceb0 ("" when missing)
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x14072d7c0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x14072f4b0
 
     static bool s_bInit;                                    // 0x143ab0b98

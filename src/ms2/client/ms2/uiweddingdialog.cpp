@@ -58,11 +58,20 @@ class CUgcManager;
 extern __int64 DAT_143ab2828;                                   // the own character id
 
 class Unk_140bccd50* GetPacketHandlerManager();   // C3: was FUN_140bccd50
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void* GetLocalPlayer();
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 bool FUN_140930b40();
 CStringW FormatYearMonthDayHour(const CMsTime& kTime);                   // the date text
@@ -301,9 +310,12 @@ void UIWeddingDialog::FUN_140fc81a0(CInPacket& packet)
 {
     if (FUN_140930b40())
         return;
+#ifndef MS2_GMS2
     PCBase* pPC = ((class PCBase*)((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer());
     if (!pPC)
         return;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     bool bMarried = false;
     int nState = WeddingManager::GetInstance()->GetWeddingProxy()->m_nState;
     if (nState >= 2)
@@ -350,8 +362,8 @@ void UIWeddingDialog::FUN_140fc8470()
         for (PageMap::iterator it = m_pages.begin(); it != m_pages.end(); ++it)
         {
             ASObj row(2);
-            row.SetStringMember("page", it->second->vfunc_6());
-            row.SetWStringMember("label", it->second->vfunc_7());
+            row.SetStringMember /*GMS2 row.PutString*/("page", it->second->vfunc_6());
+            row.SetWStringMember /*GMS2 row.PutWString*/("label", it->second->vfunc_7());
             spTab.operator->()->AddItem(row);
         }
         spTab.operator->()->SetSelectedIndex(m_nTab);
@@ -372,7 +384,7 @@ void UIWeddingDialog::FUN_140fc86c0(ASObj& data)
         nMax = nMin;
     __int64 nCurrent = nExp - nMin;
     __int64 nRange = nMax - nMin;
-    ((class AScript&)(data)).SetIntMember("minExp", 0);
+    ((class AScript&)(data)).SetIntMember /*GMS2 .PutInt*/("minExp", 0);
     data.FUN_1409c1180("maxExp", nRange);
     data.FUN_1409c1180("current", nCurrent);
     data.SetWStringMember("exp", FUN_14028dfa0(CStringW(L"s_wedding_dialog_wedding_exp"), nCurrent, nRange));

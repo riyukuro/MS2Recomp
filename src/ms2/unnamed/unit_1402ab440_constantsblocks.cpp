@@ -282,7 +282,9 @@ bool Constants::Test()
         {
             CString msg = Unk_SocketFormat("Constants::Test() failed with key : {0}, is_set : {1}, has_key: {2}, order : {3}",
                                        obj->GetKey(), obj->IsDefined(), obj->HasKey(), i + 1);
+#ifndef MS2_GMS2
             MessageBoxA(NULL, msg, "Constants error", 0);
+#endif  // !MS2_GMS2
         }
     }
     return true;
@@ -1001,9 +1003,11 @@ void Common::Constants::vfunc_0()
     WarpOpenContinent.Define("WarpOpenContinent", &warpOpenContinent);
     BlackMarketSellEndDay.Define("BlackMarketSellEndDay", 7);
     MailExpiryDays.Define("MailExpiryDays", 30);
+#ifndef MS2_GMS2
     MailExpiryDaysPremium.Define("MailExpiryDaysPremium", 365);
     MailExpiryDaysBlackMarket.Define("MailExpiryDaysBlackMarket", 60);
     MailExpiryDaysFittingDoll.Define("MailExpiryDaysFittingDoll", 60);
+#endif  // !MS2_GMS2
     TradeMinMeso.Define("TradeMinMeso", 100);
     TradeMaxMeso.Define("TradeMaxMeso", 300000000);
     TradeFeePercent.Define("TradeFeePercent", 10);
@@ -1178,10 +1182,14 @@ void Common::Constants::vfunc_0()
     EnchantEquipIngredientMaxSuccessProb.Define("EnchantEquipIngredientMaxSuccessProb", 10000u);
     EnchantItemBindingRequireLevel.Define("EnchantItemBindingRequireLevel", 1u);
     HomePVPRevivalItemId.Define("HomePVPRevivalItemId", 50200911u);
+#ifndef MS2_GMS2
     GetOr("SummonRideSkillID", &SummonRideSkillID, 80000001);
+#endif  // !MS2_GMS2
     GetOr("HoldAttackSkillID", &HoldAttackSkillID, 10700252);
+#ifndef MS2_GMS2
     GetOr("GlideItemSkillID", &GlideItemSkillID, 80010001);
     GetOr("GmGlideSkillID", &GmGlideSkillID, 19900011);
+#endif  // !MS2_GMS2
     SellPriceNormalMax.Define("SellPriceNormalMax", 0u);
     SellPriceRareMax.Define("SellPriceRareMax", 0u);
     SellPriceEliteMax.Define("SellPriceEliteMax", 0u);
@@ -1230,22 +1238,32 @@ void Common::Constants::vfunc_0()
     WeddingHallModifyLimitHour.Define("WeddingHallModifyLimitHour", 3u);
     WeddingDivorceRequireMarriageDay.Define("WeddingDivorceRequireMarriageDay", 30u);
     PaybackStartDate.Define("PaybackStartDate", 0);
+#ifndef MS2_GMS2
     PaybackEndDate.Define("PaybackEndDate", 0);
+#endif  // !MS2_GMS2
     PaybackRewardMinutes.Define("PaybackRewardMinutes", 5);
     unsigned short adventureLevel = 30;
+#ifndef MS2_GMS2
     AdventureProtectedRequireLevel.Define("AdventureProtectedRequireLevel", adventureLevel);
     AdventureProtectedRequireQuest.Define("AdventureProtectedRequireQuest", 50001605u);
     AdventureProtectedCharCreateTime.Define("AdventureProtectedCharCreateTime", 72);
     DeleteAccountPendingDay.Define("DeleteAccountPendingDay", 60u);
+#endif  // !MS2_GMS2
     unsigned pendingDay = (int)DeleteAccountPendingDay.Read() < 7 ? 7 : DeleteAccountPendingDay.Read();
     DeleteAccountPendingDay.Set(pendingDay);
+#ifndef MS2_GMS2
     PvpOnePunchRewardItem.Define("PvpOnePunchRewardItem", 0);
+#endif  // !MS2_GMS2
     for (int i = 0; i < 10; i++)
     {
+#ifndef MS2_GMS2
         PvpOnePunchRewardCount[i].Define(StringFormat("PvpOnePunchReward{0}Count", i + 1), 0);
+#endif  // !MS2_GMS2
     }
+#ifndef MS2_GMS2
     PvpOnePunchScoreNpcKill.Define("PvpOnePunchScoreNpcKill", -7);
     BothHandGearScorePenaltyDiv.Define("BothHandGearScorePenaltyDiv", 4.0f);
+#endif  // !MS2_GMS2
 
 }
 
@@ -1319,7 +1337,9 @@ bool Common::Constants::LoadFiles()
     files.Add(Unk_ConstFile(GetXmlPath("Table", "colorConstants.xml"), true));
     if (!reinterpret_cast<Unk_ConstFileSystem*>(GetFileSystem())->FUN_140398190())
     {
+#ifndef MS2_GMS2
         files.Add(Unk_ConstFile(GetXmlDebugPath("testConstants.xml"), false));
+#endif  // !MS2_GMS2
     }
     cacheRefs.RemoveAll();
     for (size_t i = 0; i < files.GetCount(); i++)
@@ -1546,7 +1566,9 @@ void Client::Constants::vfunc_0()
     GetOr("BirthdayFieldID", &BirthdayFieldID, 19);
     MouseCursorHideTime.Define("MouseCursorHideTime", 30u);
     AutoHideGroupAlpha.Define("AutoHideGroupAlpha", 0.6f);
+#ifndef MS2_GMS2
     AutoHideGroupHitVisibleTick.Define("AutoHideGroupHitVisibleTick", 3000u);
+#endif  // !MS2_GMS2
     NameColorDeadDuration.Define("NameColorDeadDuration", 2000u);
     ShopProbInfoUrl.Define("ShopProbInfoUrl", "");
     RegionServerUrl_de.Define("RegionServerUrl_de", "");
@@ -1567,11 +1589,13 @@ void Client::Constants::vfunc_0()
     Lookup("DungeonRewardFailEmotions", &DungeonRewardFailEmotions);
     DiscordAppID.Define("DiscordAppID", "555204064091045904");
     ItemGachaBoxProbabilityUrl.Define("ItemGachaBoxProbabilityUrl", "");
+#ifndef MS2_GMS2
     DeleteAccountTermsUrl.Define("DeleteAccountTermsUrl", "");
     PersonalInfoAgreementURL.Define("PersonalInfoAgreementURL", "");
     TencentUserConsultationWebPage.Define("TencentUserConsultationWebPage", "");
     TencentPricavyGuideWebPage.Define("TencentPricavyGuideWebPage", "");
     TencentThirdPartyInformationSharingListWebPage.Define("TencentThirdPartyInformationSharingListWebPage", "");
+#endif  // !MS2_GMS2
 }
 
 

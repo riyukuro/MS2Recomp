@@ -38,7 +38,9 @@ public:
     Unk_CubePtr(int);
     Unk_CubePtr(const Unk_CubeNewTag&);                     // fresh object
     Unk_CubePtr(const Unk_CubePtr& o);                      // copy + AddRef
+#ifndef MS2_GMS2
     Unk_CubePtr(Unk_CubePtr&& o);                           // move (a returned local)
+#endif  // !MS2_GMS2
     ~Unk_CubePtr();
     Unk_CubePtr& operator=(const Unk_CubePtr& o);
     Unk_CubePtr& operator=(const Unk_CubeNewTag&);
@@ -63,7 +65,9 @@ template <class T> Unk_CubePtr<T>::Unk_CubePtr() { m_p = 0; }
 template <class T> Unk_CubePtr<T>::Unk_CubePtr(int) { m_p = 0; }
 template <class T> Unk_CubePtr<T>::Unk_CubePtr(const Unk_CubeNewTag&) { m_p = 0; Make(); }
 template <class T> Unk_CubePtr<T>::Unk_CubePtr(const Unk_CubePtr& o) { m_p = o.m_p; AddRef(); }
+#ifndef MS2_GMS2
 template <class T> Unk_CubePtr<T>::Unk_CubePtr(Unk_CubePtr&& o) { m_p = o.m_p; o.m_p = 0; }
+#endif  // !MS2_GMS2
 template <class T> Unk_CubePtr<T>::~Unk_CubePtr() { Release(); }
 template <class T> Unk_CubePtr<T>& Unk_CubePtr<T>::operator=(const Unk_CubePtr& o)
 {
@@ -199,7 +203,11 @@ public:
         // ~TabInfo (0x140888dd0) is implicit: the exe stores no vftable in it.
 
         CStringW m_strName;             // +0x18
+#ifndef MS2_GMS2
         unsigned int m_nCategory;       // +0x20 "category"
+#else   // MS2_GMS2
+        CStringW m_strCategory;         // +0x20 "category": a list of string ids
+#endif  // !MS2_GMS2
         ATL::CAtlArray<TabPtr> m_children;  // +0x28
         int m_nDelegator;               // +0x48 "delegator"
     };
@@ -228,6 +236,25 @@ public:
     typedef ATL::CAtlMap<ECubeCategory, InteriorPtr> InteriorMap;
     typedef ATL::CRBMap<unsigned int, MenuPtr> MenuSortMap;
 
+#ifdef MS2_GMS2
+    // The trophy (and its level) that an item needs before it can be placed.
+    struct Unk_CubeTrophy
+    {
+        unsigned m_nTrophyId;
+        unsigned m_nTrophyLevel;
+        Unk_CubeTrophy(unsigned nTrophyId, unsigned nTrophyLevel)
+            : m_nTrophyId(nTrophyId), m_nTrophyLevel(nTrophyLevel)
+        {
+        }
+        bool operator<(const Unk_CubeTrophy& o) const
+        {
+            if (m_nTrophyId != o.m_nTrophyId)
+                return m_nTrophyId < o.m_nTrophyId;
+            return m_nTrophyLevel < o.m_nTrophyLevel;
+        }
+    };
+#endif  // MS2_GMS2
+
     static void SetInit(bool b);        // 0x14088cc90
     static bool s_bInit;                // 0x143ab2130
 
@@ -244,7 +271,12 @@ public:
     int AddMenuById(int nNameId, int nOrder);                       // 0x140886790 name looked up in the string table
     int AddMenu(CStringW strName, int nOrder);                      // 0x1408867f0 returns the new filter
     void RemoveMenu(int nFilter);                                   // 0x140886920
+#ifndef MS2_GMS2
     bool HasAnyField(const std::vector<unsigned int>& fields);      // 0x140886a40
+#else   // MS2_GMS2
+    bool GetTabCategories(ATL::CAtlList<CStringW>& out);            // 0x1404a7d60
+    bool LoadTrophies();                                            // 0x1404a7db0 itemName.xml
+#endif  // !MS2_GMS2
 
     void LoadMenus();                                              // 0x140886af0 cubeCategory.xml
     void LoadInteriors();                                            // 0x140886fc0 ugcCubeDefaultCategory.xml
@@ -264,5 +296,10 @@ private:
     TabMap m_tabs;                      // +0x58 tab tree per category
     InteriorMap m_interiors;            // +0xa0 default interior per category
     InteriorMap m_bonusInteriors;       // +0xe8 only the ones with a housing bonus
+#ifndef MS2_GMS2
     std::set<unsigned int> m_tabCategories; // +0x130 every category a tab leaf refers to
+#else   // MS2_GMS2
+    ATL::CAtlList<CStringW> m_tabCategories;    // +0x130 every category a tab leaf refers to
+    std::set<Unk_CubeTrophy> m_trophies;        // +0x160 the trophies that unlock player-made cubes
+#endif  // !MS2_GMS2
 };

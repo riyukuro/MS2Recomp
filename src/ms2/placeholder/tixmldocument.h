@@ -7,11 +7,38 @@
 enum TiXmlEncoding { TIXML_ENCODING_UNKNOWN, TIXML_ENCODING_UTF8, TIXML_ENCODING_LEGACY };
 #endif
 #ifndef TINYXML_INCLUDED   // C3: commonfiles/tinyxml.h, when included first, supplies the real class (sounddatatable.cpp)
+
+#ifdef MS2_GMS2
+// The GMS2 build expands the empty destructor of TiXmlDocument at every use: the error text, then the node base.
+struct Unk_TiXmlDocumentNode   // = TiXmlNode
+{
+    Unk_TiXmlDocumentNode();
+    Unk_TiXmlDocumentNode(int nType);
+    virtual ~Unk_TiXmlDocumentNode();
+    void* m_08; void* m_10; void* m_18; void* m_20; void* m_28; void* m_30;
+    void* m_38; void* m_40; void* m_48;
+};
+struct Unk_TiXmlDocumentText   // = TiXmlString
+{
+    ~Unk_TiXmlDocumentText() { if (m_rep != &s_nullrep) delete[] (int*)m_rep; }
+    Unk_TiXmlDocumentText& assign(const char* psz, size_t nLength);
+    void* m_rep;
+    static __int64 s_nullrep;
+};
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 class TiXmlDocument {
+#else   // MS2_GMS2
+class TiXmlDocument : public Unk_TiXmlDocumentNode {
+#endif  // !MS2_GMS2
 public:
     TiXmlDocument();
     TiXmlDocument(const TiXmlDocument& rhs);                                   // 0x140870c70
+#ifndef MS2_GMS2
     virtual ~TiXmlDocument();
+#else   // MS2_GMS2
+    virtual ~TiXmlDocument() {}
+#endif  // !MS2_GMS2
     // Virtual slots 1..16 (vftable 0x142ce6780). The To*() accessors are TiXmlNode's inline virtuals in the original;
     // they are flattened into this placeholder (achievedata.cpp emits their COMDATs with the vftable).
     virtual void Print(FILE* pFile, int nDepth) const;                          // slot 1, 0x140871470 (tinyxmlhelper.cpp)
@@ -36,8 +63,12 @@ protected: virtual class TiXmlNode* Clone() const; public:                      
     TiXmlDocument& operator=(const TiXmlDocument& rhs);                        // 0x140870cf0
     bool LoadMemory(const char* buf, unsigned length, TiXmlEncoding encoding); // 0x140870d70 (tinyxml.cpp)
 private:
+#ifndef MS2_GMS2
     void* m_08; void* m_10; void* m_18; void* m_20; void* m_28; void* m_30;
     void* m_38; void* m_40; void* m_48; void* m_50; void* m_58; void* m_60; void* m_68;
+#else   // MS2_GMS2
+    void* m_50; Unk_TiXmlDocumentText m_58; void* m_60; void* m_68;
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(TiXmlDocument,0x70);
 #endif

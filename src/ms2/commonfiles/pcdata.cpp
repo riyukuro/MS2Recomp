@@ -46,6 +46,10 @@ CPCData::CPCData()
     memset(m_a48, 0, sizeof(m_a48));
     memset(m_a160, 0, sizeof(m_a160));
     memset(m_a278, 0, sizeof(m_a278));
+
+#ifdef MS2_GMS2
+    memset(&m_map390, 0, sizeof(m_map390));
+#endif  // MS2_GMS2
     memset(m_an410, 0, sizeof(m_an410));
 }
 
@@ -64,11 +68,17 @@ void CPCData::Write(COutputStream& out)
     out.WriteBytes(m_a48, 0x118);
     out.WriteBytes(m_a160, 0x118);
     out.WriteBytes(m_a278, 0x118);
+#ifndef MS2_GMS2
     out.WriteInt32((int)m_map390.size());
     for (std::pair<const Unk_PcMapKey, int> entry : m_map390) {
         out.WriteInt16((short)entry.first);
         out.WriteInt32(entry.second);
     }
+#else   // MS2_GMS2
+    out.WriteBytes(m_map390.m_statRate, sizeof(m_map390.m_statRate));
+    out.WriteBytes(m_map390.m_sa[0], sizeof(m_map390.m_sa[0]));
+    out.WriteBytes(m_map390.m_sa[1], sizeof(m_map390.m_sa[1]));
+#endif  // !MS2_GMS2
     out.WriteUnicodeStringA(m_str3a0);
     out.WriteUnicodeString(m_str3a8);
     out.WriteUnicodeString(m_str3b0);
@@ -112,12 +122,18 @@ void CPCData::Read(CInputStream& in)
     in.ReadBytes(m_a48, 0x118);
     in.ReadBytes(m_a160, 0x118);
     in.ReadBytes(m_a278, 0x118);
+#ifndef MS2_GMS2
     int nPairs = in.ReadInt32();
     for (int i = 0; i < nPairs; i++) {
         Unk_PcMapKey nKey = (Unk_PcMapKey)(unsigned short)in.ReadInt16();
         int nValue = in.ReadInt32();
         m_map390[nKey] = nValue;
     }
+#else   // MS2_GMS2
+    in.ReadBytes(m_map390.m_statRate, sizeof(m_map390.m_statRate));
+    in.ReadBytes(m_map390.m_sa[0], sizeof(m_map390.m_sa[0]));
+    in.ReadBytes(m_map390.m_sa[1], sizeof(m_map390.m_sa[1]));
+#endif  // !MS2_GMS2
     m_str3a0 = in.ReadUnicodeStringA();
     m_str3a8 = in.ReadUnicodeString();
     m_str3b0 = in.ReadUnicodeString();

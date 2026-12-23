@@ -21,6 +21,10 @@
 // ---- unit-local views of the exe objects and unrecovered callees --------------------------------------------------------
 
 int FUN_140b7f6a0(void* pSvc, const egf::EntityID& kId);   // C3: the real free function (def in statebannerdata)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/animsequence_gms2.h"
+#endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 

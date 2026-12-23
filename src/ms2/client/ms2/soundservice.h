@@ -103,10 +103,17 @@ public:
     std::vector<FMOD::Sound*> m_vecBanks;                       // +0x40 the opened voice FSB streams
     std::map<CStringA, Unk_SoundTag> m_mapTags;                 // +0x58 sub sound name -> tag
     float m_fVolume;                                            // +0x68
+#ifndef MS2_GMS2
     FMOD::Sound* m_pNetSound;                                   // +0x70
     CNetStreamSound* m_pNetStream;                              // +0x78
     std::list<CStringW> m_listMessages;                         // +0x80 net stream status messages
     float m_fMessageTimer;                                      // +0x90
+#else   // MS2_GMS2
+    static FMOD::Sound* m_pNetSound;   // not a member in GMS2
+    static CNetStreamSound* m_pNetStream;   // not a member in GMS2
+    static std::list<CStringW> m_listMessages;   // not a member in GMS2
+    static float m_fMessageTimer;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CSoundService, 0x98);
 MS2_CHECK_OFFSET(CSoundService, m_vecBanks, 0x40);

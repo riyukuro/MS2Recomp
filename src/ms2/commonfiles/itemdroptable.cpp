@@ -197,6 +197,7 @@ int GetRandomRange(int, int);  // C3: the definition's signature
 bool IsNearlyEqual(float a, float b);                       // a == b (within epsilon)
 CString ToCString(const char* pszName, int nFlags);     // undecorated class name
 
+#ifndef MS2_GMS2
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's flag (symbols.tsv); a local copy stays false -> "is not initialized" box
 bool ItemDropTable::s_bInit;
 #endif
@@ -1690,3 +1691,4 @@ void ItemDropTable::SetInit(bool b)
 {
     s_bInit = b;
 }
+#endif  // !MS2_GMS2

@@ -185,6 +185,7 @@ CExpTable::~CExpTable()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x140356ca0
 void CExpTable::CheckInit()
 {
@@ -195,6 +196,7 @@ void CExpTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1403527a0
 bool CExpTable::Load()

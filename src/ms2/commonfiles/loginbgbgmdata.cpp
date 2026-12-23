@@ -127,9 +127,11 @@ bool LoginBgBgmTable::Load()
         unsigned nParams = bgmParams.size();
         if (nIds > nParams)
         {
+#ifndef MS2_GMS2
             Unk_ItemDataLog<CString, CString>(GetLogString(), 2, 0x13,
                           L"[<ms2> loginBgBgm.xml bgmID count != bgmParam count. clientPropertyBgDay : {0}]",
                           strPath, strBgDay);
+#endif  // !MS2_GMS2
             for (unsigned n = 0; n < nIds - nParams; n++)
                 bgmParams.push_back(5);
         }
@@ -145,8 +147,10 @@ bool LoginBgBgmTable::Load()
             unsigned nMonth = *it;
             if (nMonth > 12)
             {
+#ifndef MS2_GMS2
                 Unk_ItemDataLog<CString, CString>(GetLogString(), 2, 0x13, L"[<ms2> loginBgBgm.xml month > 12. clientPropertyBgDay : {0}]",
                               strPath, strBgDay);
+#endif  // !MS2_GMS2
                 continue;
             }
             m_byMonth[nMonth].push_back(spData);
@@ -192,7 +196,9 @@ void LoginBgBgmTable::SelectCurrent()
     int nCandidates = candidates.size();
     if (nCandidates == 0)
     {
+#ifndef MS2_GMS2
         Unk_AdditionalLog(GetLogString(), 2, 0x13, L"[<ms2> LoginBgBgmTable::Get candidateVector size 0 error");
+#endif  // !MS2_GMS2
         return;
     }
     m_spCurrent = candidates[(unsigned)GetRandomRange(nCandidates, 0)];

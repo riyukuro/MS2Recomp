@@ -26,6 +26,10 @@ void FUN_140201180(unsigned char* payload, COutputStream& stream);   // C3: the 
 #include "ms2/placeholder/singletonclass.h"
 #include "ms2/client/ms2/uimessageboxdata.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 static CString s_marketSort[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};
 static CString s_shopSort[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_jobCode = "jobCode";
@@ -48,23 +52,41 @@ public:
         FUN_1422bccb0(&args[0], value);
         return reinterpret_cast<AScript*>(this)->FUN_1422bb8f0(method, args);
     }
+#ifndef MS2_GMS2
     template<class T> MS2Ptr<T> GetChild(const CString& name) {
         Scaleform::GFx::Value child = reinterpret_cast<AScript*>(this)->GetMember(name);
         if (child.IsObject())
             return CreateGameEntity(m_id, child);
         return MS2Ptr<T>(0);
     }
+#else   // MS2_GMS2
+    template<class T> __declspec(noinline) MS2Ptr<T> GetChild(const CString& name) {
+        Scaleform::GFx::Value child = reinterpret_cast<AScript*>(this)->GetMember(name);
+        if (child.IsObject())
+            return MS2Ptr<T>(new T(child, m_id));
+        return MS2Ptr<T>(0);
+    }
+#endif  // !MS2_GMS2
 private:
     int m_id;
 };
 class Unk_ReportDialogAccess : public UIDialog {
 public:
+#ifndef MS2_GMS2
     template<class T> MS2Ptr<T> GetChild(const CString& name) {
         if (m_30 == NULL)
             return MS2Ptr<T>(0);
         return reinterpret_cast<Unk_ReportScript*>(m_30.operator->())->GetChild<T>(name);
     }
     template<class T> MS2Ptr<T> GetChild(const CString& name, MS2Ptr<T>& out) {
+#else   // MS2_GMS2
+    template<class T> __forceinline MS2Ptr<T> GetChild(const CString& name) {
+        if (m_30 == NULL)
+            return MS2Ptr<T>(0);
+        return reinterpret_cast<Unk_ReportScript*>(m_30.operator->())->GetChild<T>(name);
+    }
+    template<class T> __forceinline MS2Ptr<T> GetChild(const CString& name, MS2Ptr<T>& out) {
+#endif  // !MS2_GMS2
         out = GetChild<T>(name);
         return out;
     }
@@ -555,7 +577,11 @@ bool UITencentUserReportPage::IsBlockChecked()
 {
     MS2Ptr<ASCheckBox> check;
     if ((m_entity.get() ? true : false) && m_entity->FUN_140c12010("m_checkBoxBlock", check))
+#ifndef MS2_GMS2
         return check->IsSelected();
+#else   // MS2_GMS2
+        return check->IsSelected() == 1;
+#endif  // !MS2_GMS2
     return false;
 }
 MS2_REPLACE_METHOD(0x140EDDAC0, UITencentUserReportPage, IsBlockChecked, 376, 0xB7891EA5);

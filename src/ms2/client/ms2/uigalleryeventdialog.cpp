@@ -120,6 +120,11 @@ MS2Ptr<CItem> CreateItem(int, int);
 class Unk_ItemPreview* GetItemPreviewMgr();
 void* FUN_14025e7c0();
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIRewardNotify*, FindRewardNotify, UIRewardNotify, int)
+#endif  // MS2_GMS2
+
 // @0x140c165e0
 UIGalleryEventDialog::UIGalleryEventDialog() : m_binder("UIGalleryEvent_QuestReward")
 {

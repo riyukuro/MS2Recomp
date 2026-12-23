@@ -118,6 +118,7 @@ public:
     void ApplyConstants();                          // 0x14031e840
     DungeonRewardCoupon* GetCoupon();               // 0x14031e8a0
 
+#ifndef MS2_GMS2
     unsigned m_dungeonRoomID;                       // +0x18
     DungeonGroupType m_groupType;                   // +0x1c
     CStringW m_20;                                  // +0x20
@@ -187,8 +188,96 @@ public:
     unsigned m_dungeonScaleStatID;                  // +0x1f0
     DungeonRoundGroup* m_pRoundGroup;               // +0x1f8 linked by the table
     DungeonRewardCoupon* m_pCoupon;                 // +0x200 linked by the table
+#else   // MS2_GMS2
+    unsigned m_dungeonRoomID;                       // +0x18
+    CStringW m_20;                                  // +0x20
+    unsigned short m_dungeonLevel;                  // +0x28
+    char m_gms2a[0x2];
+    int m_limitEnter;                               // +0x2c "playType": 0, 1 limitReward, 2 limitEnter
+    DungeonGroupType m_groupType;                   // +0x30
+    int m_clearValue;                               // +0x34
+    int m_cooldownType;                             // +0x38 "cooldownType"
+    int m_sortOrder;                                // +0x3c
+    int m_cooldownValue;                            // +0x40
+    unsigned m_rewardCount;                         // +0x44
+    unsigned m_subRewardCount;                      // +0x48
+    bool m_isAccountReward;                         // +0x4c
+    unsigned m_unionRewardID;                       // +0x50
+    unsigned m_roundID;                             // +0x54
+    __int64 m_rewardExp;                            // +0x58
+    float m_rewardExpRate;                          // +0x60
+    __int64 m_rewardMeso;                           // +0x68
+    std::vector<unsigned> m_rewardLimitedDropBoxIds;// +0x70
+    std::vector<unsigned> m_rewardLimitedDropBoxIds2;// +0x88
+    std::vector<unsigned> m_rewardUnlimitedDropBoxIds;// +0xa0
+    unsigned m_seasonRankRewardID;                  // +0xb8
+    std::vector<unsigned> m_rewardDropBoxIds;       // +0xc0 the three lists together
+    int m_scoreBonusId;                             // +0xd8
+    unsigned m_extraRewardItemType;                 // +0xdc an item tag
+    unsigned m_extraRewardTicketTableID;            // +0xe0
+    unsigned m_extraRewardTicketBaseCount;          // +0xe4
+    unsigned m_lobbyFieldID;                        // +0xe8
+    ATL::CAtlArray<unsigned> m_fieldIDs;            // +0xf0
+    int m_durationSeconds;                          // +0x110 "durationTick"
+    bool m_isExpireTimeOut;                         // +0x114
+    DungeonTimerType m_timerType;                   // +0x118
+    unsigned m_minUserCount;                        // +0x11c
+    unsigned m_maxUserCount;                        // +0x120
+    unsigned m_gearScore;                           // +0x124
+    int m_limitAchieveID;                           // +0x128
+    unsigned short m_limitPlayerLevel;              // +0x12c
+    char m_gms12e[0x2];
+    int m_limitVIP;                                 // +0x130
+    Unk_PartyBits m_limitDayOfWeeks;                // +0x134
+    bool m_isLimitTime;                             // +0x135
+    bool m_limitMesoRevival;                        // +0x136
+    bool m_limitMeratRevival;                       // +0x137
+    std::vector<unsigned> m_limitClearDungeon;      // +0x138
+    std::vector<unsigned> m_limitAdditionalEffects; // +0x150
+    bool m_limitRecommendWeapon;                    // +0x168
+    unsigned m_defaultRevivalLimitCount;            // +0x16c
+    CString m_dungeonBanner;                        // +0x170
+    CString m_bossIcon;                             // +0x178
+    int m_isTimeUp;                                 // +0x180
+    bool m_isUseBossIcon;                           // +0x184
+    DungeonBossRankingType m_bossRankingType;       // +0x188
+    unsigned m_bossRanking;                         // +0x18c
+    CStringW m_openPeriodTag;                       // +0x190
+    CMsTime m_openPeriodDate;                       // +0x198
+    bool m_isRandomField;                           // +0x1a8
+    bool m_isPartyOnly;                             // +0x1a9
+    bool m_isChangeMaxUser;                         // +0x1aa
+    unsigned m_playerCountFactorID;                 // +0x1ac
+    int m_customMonsterLevel;                       // +0x1b0
+    int m_chaosDamageMeter;                         // +0x1b4
+    bool m_isMoveOutToBackupField;                  // +0x1b8
+    int m_dungeonHelperRequireClearCount;           // +0x1bc
+    bool m_dungeonHelperManualChange;               // +0x1c0
+    bool m_isUseFindMember;                         // +0x1c1
+    std::vector<unsigned> m_findHelperRewardDropBoxIds;// +0x1c8
+    std::vector<unsigned> m_findHelperExtraRewardDropBoxIds;// +0x1e0
+    bool m_isUseRandomMatch;                        // +0x1f8
+    bool m_isDisableRandomMatch;                    // +0x1f9
+    bool m_isLeaveAfterCloseReward;                 // +0x1fa
+    std::vector<unsigned> m_partyMissions;          // +0x200
+    std::vector<unsigned> m_userMissions;           // +0x218
+    int m_requireRole;                              // +0x230
+    unsigned m_rankTableID;                         // +0x234
+    DungeonRoundGroup* m_pRoundGroup;               // +0x238
+    DungeonRewardCoupon* m_pCoupon;                 // +0x240
+    unsigned m_representID;                         // +0x248
+    unsigned m_dungeonScaleStatID;                  // +0x24c
+    static int m_clearKillNpc;                      // not a member in GMS2
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(DungeonRoom, 0x208);
+#else   // MS2_GMS2
+MS2_GMS2_CHECK_SIZE(DungeonRoom, 0x250);
+MS2_GMS2_CHECK_OFFSET(DungeonRoom, m_rewardDropBoxIds, 0xc0);
+MS2_GMS2_CHECK_OFFSET(DungeonRoom, m_findHelperExtraRewardDropBoxIds, 0x1e0);
+MS2_GMS2_CHECK_OFFSET(DungeonRoom, m_requireRole, 0x230);
+#endif  // !MS2_GMS2
 MS2_CHECK_OFFSET(DungeonRoom, m_rewardLimitedDropBoxIds, 0x68);
 MS2_CHECK_OFFSET(DungeonRoom, m_fieldIDs, 0xc8);
 MS2_CHECK_OFFSET(DungeonRoom, m_limitDayOfWeeks, 0x106);
@@ -372,6 +461,7 @@ public:
     bool LoadUnitedWeeklyRewards(TiXmlElement* pElem);         // 0x140322530
 
     // @0x140336680
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit)
@@ -381,6 +471,9 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x140336e80
     static void SetInit(bool bInit) { s_bInit = bInit; }
 
@@ -409,3 +502,17 @@ MS2_CHECK_OFFSET(DungeonRoomTable, m_rankRequires, 0x90);
 MS2_CHECK_OFFSET(DungeonRoomTable, m_matchRooms, 0xb8);
 MS2_CHECK_OFFSET(DungeonRoomTable, m_startDate, 0xd8);
 MS2_CHECK_OFFSET(DungeonRoomTable, m_reverseRaidRooms, 0xf0);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_DungeonRoomTable__GetRoom
+inline DungeonRoomPtr DungeonRoomTable::GetRoom(unsigned nRoomId)
+{
+    CheckInit();
+    std::map<unsigned, DungeonRoomPtr>::iterator it = m_rooms.find(nRoomId);
+    if (it != m_rooms.end())
+        return it->second;
+    return 0;
+}
+#endif
+#endif  // MS2_GMS2

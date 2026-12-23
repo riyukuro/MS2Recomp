@@ -49,6 +49,14 @@ template <class T> void MS2Ptr<T>::Release()
         m_p = 0;
     }
 }
+
+#ifdef MS2_GMS2
+// The last reference goes through a copy of the pointer when the unit does not know the class (CPtred is no visible base of it then),
+// else through the member. Our units often see more of a class than the original ones: gms2/map/relcopy.tsv has the types per unit.
+template <class T> struct Gms2UnknownClass { enum { value = 0 }; };
+#define MS2_GMS2_UNKNOWN_CLASS(T) template <> struct Gms2UnknownClass<T > { enum { value = 1 }; };
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> void MS2Ptr<T>::ReleaseImpl(void*)
 {
     if (CPtred::ReleasePtred((CPtred*)m_p) == 0)   // (CPtred*): reinterpret for an incomplete T (commonstruct_2: CUserLimitHistory) - relies on CPtred at offset 0
@@ -57,3 +65,30 @@ template <class T> void MS2Ptr<T>::ReleaseImpl(void*)
         CPtred::DeletePtred((CPtred*)m_p);
     }
 }
+#else   // MS2_GMS2
+#ifdef MS2_GMS2_RELMARK
+template <class T> void Gms2ReleaseMark(T*);        // relcopy.py: tells the type of each place, never linked
+#endif
+template <class T> void MS2Ptr<T>::ReleaseImpl(void*)
+{
+#ifdef MS2_GMS2_RELMARK
+    if (CPtred::ReleasePtred((CPtred*)m_p) == 0)
+        Gms2ReleaseMark(m_p);
+#else
+    if (Gms2UnknownClass<T>::value)
+    {
+        CPtred* p = (CPtred*)m_p;
+        if (CPtred::ReleasePtred(p) == 0)
+        {
+            CPtred::AddRefPtred(p);
+            CPtred::DeletePtred(p);
+        }
+    }
+    else if (CPtred::ReleasePtred((CPtred*)m_p) == 0)
+    {
+        Reference(m_p);
+        CPtred::DeletePtred((CPtred*)m_p);
+    }
+#endif
+}
+#endif  // !MS2_GMS2

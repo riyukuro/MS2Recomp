@@ -17,8 +17,10 @@
 // NxMath::cos / sin (NxMat33::rotX / rotZ) call the CRT through the exe's IAT.
 extern "C" float (__cdecl* __imp_cosf)(float);
 extern "C" float (__cdecl* __imp_sinf)(float);
+#ifndef MS2_GMS2
 #define cosf(x) __imp_cosf(x)
 #define sinf(x) __imp_sinf(x)
+#endif  // !MS2_GMS2
 #include <NiMesh.h>
 #include <NiDataStreamElementLock.h>
 #include <NiCommonSemantics.h>

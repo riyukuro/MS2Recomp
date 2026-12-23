@@ -43,7 +43,11 @@ void FUN_1422c6380(Scaleform::GFx::Value& value, int nGroup);
 void FUN_1422c63f0(Scaleform::GFx::Value& value, int nGroup);
 
 
+#ifndef MS2_GMS2
 extern int g_nDebugUI;                  // 0x143ae0fc0 (name invented): debug UI information on
+#else   // MS2_GMS2
+static const int g_nDebugUI = 0;   // the debug displays are compiled out
+#endif  // !MS2_GMS2
 
 void FUN_141901420(int n, int nUIType);
 CStringW FUN_140718650(const CString& str);                 // CString -> CStringW
@@ -199,12 +203,14 @@ MS2_REPLACE_METHOD(0x14131E230, UIObject, vfunc_45, 2216, 0x306BF590);
 void UIObject::OnLoadInit()
 {
     UISwfEntity::OnLoadInit();
+#ifndef MS2_GMS2
     if (g_nDebugUI) {
         CString strName = m_20.Mid(0, m_20.ReverseFind('_'));
         strName = strName.Mid(0, strName.ReverseFind('_'));
         strName.Format("Swf Name : %s", (const char*)strName);
         FUN_1412751b0(FUN_140718650(strName), 0x14);
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14131EAE0, UIObject, OnLoadInit, 272, 0x5906B2D0);
 
@@ -216,6 +222,7 @@ MS2_REPLACE_METHOD(0x14131EAE0, UIObject, OnLoadInit, 272, 0x5906B2D0);
 void UIObject::OnLoadComplete()
 {
     UISwfEntity::OnLoadComplete();
+#ifndef MS2_GMS2
     int nGroup = FUN_1422db730();
     if (nGroup == 2) {
         ASUIComponent* p = dynamic_cast<ASUIComponent*>((AScript*)m_30);
@@ -224,6 +231,7 @@ void UIObject::OnLoadComplete()
             FUN_1422c6380(p->GetValue(), nGroup);
         }
     }
+#endif  // !MS2_GMS2
 }
 #endif
 // Not hooked: builds a DelegateImpl with the DLL's vftable/RTTI and hands it to the exe (see section 9).
@@ -232,12 +240,14 @@ void UIObject::OnLoadComplete()
 void UIObject::vfunc_26()
 {
     UISwfEntity::vfunc_26();
+#ifndef MS2_GMS2
     int nGroup = FUN_1422db730();
     if (nGroup == 2) {
         ASUIComponent* p = dynamic_cast<ASUIComponent*>((AScript*)m_30);
         if (p)
             FUN_1422c63f0(p->GetValue(), FUN_1422db730());
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14131ED10, UIObject, vfunc_26, 145, 0xF503749B);
 
@@ -271,6 +281,7 @@ void UIObject::vfunc_42(GfxException* pException)
 MS2_REPLACE_METHOD(0x14131EE90, UIObject, vfunc_42, 74, 0x59E38CB2);
 
 // @0x14131eee0
+#ifndef MS2_GMS2
 void UIObject::vfunc_51(const Scaleform::GFx::FunctionHandler::Params& params)
 {
     if (m_30 == NULL)
@@ -285,5 +296,6 @@ void UIObject::vfunc_51(const Scaleform::GFx::FunctionHandler::Params& params)
     }
 }
 MS2_REPLACE_METHOD(0x14131EEE0, UIObject, vfunc_51, 280, 0x46F4F902);
+#endif  // !MS2_GMS2
 
 MS2_EMIT_CRT_MEMMOVE_S();  // memmove_s 0x14131f570

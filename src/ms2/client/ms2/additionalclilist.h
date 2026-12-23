@@ -47,12 +47,23 @@ public:
     void FUN_14096fc00(int nKey);                           // drop a record
     MS2Ptr<AdditionalCli> FUN_14096fc80(int nKey);          // a record by key
     MS2Ptr<AdditionalCli> FindEnabledByEventBuffType(int nType);         // the first active record of an event buff type
+#ifndef MS2_GMS2
     MS2Ptr<AdditionalCli> FUN_14096fe60(unsigned nId, unsigned short nLevel, unsigned nCount, bool bAll, int nCompare);
     int FUN_140970020(unsigned nId, unsigned short nLevel, unsigned nCount, int nCompare);
+#else   // MS2_GMS2
+    MS2Ptr<AdditionalCli> FUN_14096fe60(unsigned nId, unsigned short nLevel, unsigned nCount, bool bAll);
+    __forceinline MS2Ptr<AdditionalCli> FUN_14096fe60(unsigned nId, unsigned short nLevel, unsigned nCount, bool bAll, int) { return FUN_14096fe60(nId, nLevel, nCount, bAll); }
+    int FUN_140970020(unsigned nId, unsigned short nLevel, unsigned nCount);        // a count must be equal: no compare sign here
+    __forceinline int FUN_140970020(unsigned nId, unsigned short nLevel, unsigned nCount, int) { return FUN_140970020(nId, nLevel, nCount); }
+#endif  // !MS2_GMS2
     int HasEnabledWithMainType(int nType);                           // an active record of a main type
     int HasEnabledWithEventBuffType(int nType);                           // an active record of an event buff type
     int HasEnabledInGroup(int nGroup);                          // an active record of a group
+#ifndef MS2_GMS2
     bool IsItemSlotDisabled(int nSlot);                          // the item slot is disabled
+#else   // MS2_GMS2
+    int IsItemSlotDisabled(int nSlot);
+#endif  // !MS2_GMS2
     void Update(double dTime);                       // per-frame update
     void ClearAll();                                   // clear
     float GetScaleMultiplier();                                  // scale
@@ -71,7 +82,11 @@ public:
     int GetForceApplyTarget();                                    // force apply target
     unsigned GetSuperArmor();                               // super armor (the skill's when higher)
     unsigned FUN_140970bf0();                               // skill use disable mask
+#ifndef MS2_GMS2
     int FUN_140970c10(SkillAttackData* pAttack, int nPush); // the super armor resists the attack
+#else   // MS2_GMS2
+    int FUN_140970c10(MS2Ptr<SkillAttackData> pAttack, int nPush);
+#endif  // !MS2_GMS2
     bool IsInfinitySP();                                   // infinity sp
     unsigned GetOverlapCount(unsigned nId, unsigned short nLevel);   // overlap count of a record
     int TryGetFixedZRotation(float& fOut);                         // fixed z rotation
@@ -85,7 +100,14 @@ public:
     int HasEnabledWithIdAndCaster(int nId, int nCaster);                // an active record of an id by a caster
     void FUN_1409713b0();                                   // stun state
     CString GetStunAnimation();                                // stun animation
+#ifndef MS2_GMS2
     int GetSpecialAbility(SAType eType);                        // special ability value
+#else   // MS2_GMS2
+    float GetSpecialAbility(SAType eType);                      // special ability value
+    float GetSpecialAbilityRate(SAType eType);
+    float GetStatRate(int nStat);
+    __int64 GetStatValue(int nStat);
+#endif  // !MS2_GMS2
     void CollectInvokeEffectStats(StatMap& skills, StatMap& effects);  // invoke effect options per skill / effect
     void FUN_140972380(CSpecialEffectCtx* pCtx);            // run the special effects of a kind
     void SetDirty();                                   // dirty
@@ -113,6 +135,7 @@ public:
     Map m_map;                                              // +0x00 key -> record (block size 10)
     PCBase* m_pOwner;                                       // +0x30
     float m_fAlpha;                                         // +0x38 (1.0)
+#ifndef MS2_GMS2
     AdditionalLevelData::StatusProperty m_status;           // +0x40
     AdditionalLevelData::MotionProperty m_motion;           // +0xa0
     AdditionalLevelData::ConsumeProperty m_consume;         // +0x168
@@ -123,10 +146,36 @@ public:
     int m_nForceApplyTarget;                                // +0x180
     bool m_bInfinitySP;                                     // +0x184
     unsigned m_nSkillUseDisable;                            // +0x188 the last notified mask
+#else   // MS2_GMS2
+    // the sums of the records: the properties of an AdditionalLevelData (its +0x28 to +0xe88) as one block
+    char m_gms40[0x1c];
+    int m_bInfinitySP;                                      // +0x5c
+    char m_gms60[0x64];
+    int m_bPvpOnOff;                                        // +0xc4
+    int m_gmsc8[8];
+    int m_nForceApplyTarget;                                // +0xe8
+    int m_gmsec[9];
+    int m_bDisableRevivalHere;                              // +0x110
+    int m_gms114[45];
+    AdditionalLevelData::StatusProperty m_status;           // +0x1c8
+    AdditionalLevelData::FinalStatusProperty m_finalStatus; // +0x9f8
+    AdditionalLevelData::MotionProperty m_motion;           // +0xba0
+    char m_gmsc80[0x64];
+    AdditionalLevelData::ConsumeProperty m_consume;         // +0xce4
+    char m_gmscf0[0xdc];
+    int m_nInvincible;                                      // +0xdcc
+    char m_gmsdd0[0xd0];
+    unsigned m_nSkillUseDisable;                            // +0xea0 the last notified mask
+    static unsigned m_nItemSlotDisable;   // not a member in GMS2
+#endif  // !MS2_GMS2
     int m_bDirty;                                           // +0x18c
     MS2Ptr<AdditionalCli> m_spShield;                       // +0x190
 };
 MS2_CHECK_SIZE(AdditionalCliList, 0x1a0);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(AdditionalCliList, 0xeb8);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(AdditionalCliList, m_status, 0x40);
 MS2_CHECK_OFFSET(AdditionalCliList, m_motion, 0xa0);
 MS2_CHECK_OFFSET(AdditionalCliList, m_consume, 0x168);

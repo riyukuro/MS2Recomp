@@ -29,8 +29,10 @@ public:
     virtual int vfunc_48() = 0;                                             // 48 _purecall: UI type id (e.g. 20094)
     virtual void vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs);   // 49 0x14131edf0 "getTooltip" (empty)
     virtual void vfunc_50(Scaleform::GFx::Value* pRetVal, ASData* pArgs);   // 50 0x14131ee10 "playSystemSound": FUN_141276180(name, "")
+#ifndef MS2_GMS2
     // 51 0x14131eee0 AS tooltip callback (bound in OnLoadComplete as a Delegate<void(const Params&)>): debug builds
     // show "[Debug SWF Name]\nUI{0}.swf" in *params.pRetVal. No class overrides it.
     virtual void vfunc_51(const Scaleform::GFx::FunctionHandler::Params& params);
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIObject, 0x68);

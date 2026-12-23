@@ -533,7 +533,7 @@ int CompareFishIds(const int* pA, const int* pB)
         {
             CStringW strA = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x1d, nA);
             CStringW strB = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x1d, nB);
-            return __imp_wcscmp(strA.GetBuffer(0), strB.GetBuffer(0));
+            return __imp_wcscmp /*GMS2 wcscmp*/(strA.GetBuffer(0), strB.GetBuffer(0));
         }
         else
             return fishA->m_nRank > fishB->m_nRank ? 1 : -1;

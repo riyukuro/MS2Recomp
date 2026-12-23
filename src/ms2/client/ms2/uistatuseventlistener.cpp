@@ -99,6 +99,10 @@ class Unk_StItemNames;
 #include "ms2/placeholder/uiswfentitymanager.h"   // C3: UISwfEntityManager::FUN_1422d4dd0/e20
 #include "ms2/commonfiles/exptable.h"   // C3: CExpTable::GetNextExp
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // The inventory dialog (UI id 0x4e2d) the store window is placed next to.
 class UIInventoryDialog : public UIDialog { };
 template<class T> T* Unk_BreakDialog(int);   // C3: was FUN_1405344f0
@@ -190,11 +194,19 @@ class Unk_StCandList { public: char m_pad[0x40]; };
 
 // ---- UIStatusEventListener -------------------------------------------------------------------------------------------
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)   // the same for the constructor
+#endif  // MS2_GMS2
 // @0x141b0cc00
 UIStatusEventListener::UIStatusEventListener()
 {
 }
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)   // own source file in the original: the dialogs of this unit call it
+#endif  // MS2_GMS2
 // @0x141b0cc20
 UIStatusEventListener::~UIStatusEventListener()
 {

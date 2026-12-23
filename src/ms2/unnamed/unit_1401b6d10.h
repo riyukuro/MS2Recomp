@@ -58,7 +58,11 @@ public:
     static int LoadTable();                                // 0x1401b7260 Table/banner.xml into the two maps
     static Unk_BannerPtr GetBanner(int nId);                // 0x1401b7610
     static void GetBannersOfField(int nFieldId, ATL::CRBMap<unsigned, Unk_BannerPtr>& out);    // 0x1401b76c0
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1401b8430
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x1401ba590
 
     static bool s_bInit;                                    // 0x143aac2f8

@@ -66,8 +66,8 @@ template <class A> CStringW FormatStringId(int nId, const A& a);                
 CStringW FUN_1409404f0(__int64 n);                                  // a number with thousand separators
 int FUN_1408a09d0(unsigned* pnItem, __int64* pnPrice, int nMapId, int nGroup);   // the sale price (item, amount)
 int FUN_1408a0b80(unsigned* pnItem, __int64* pnPrice, int nMapId, int nGroup);   // the extension price
-bool FUN_14053f8c0(unsigned nItemId);
-bool FUN_14053f940(unsigned nItemId);   // C3: the definition's signature
+bool /*GMS2 int*/ FUN_14053f8c0(unsigned nItemId);
+bool /*GMS2 int*/ FUN_14053f940(unsigned nItemId);   // C3: the definition's signature
 
 int FUN_1418fc760(const char* szEvent, void* a2, int a3, void* a4);
 void FUN_140d73bc0(int nStrId, int nType, void* p, CStringW tag);
@@ -287,6 +287,7 @@ int UIRealEstateSell::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
 
 extern int DAT_143ae2b34;                                           // 1: the markers are MS2 flag bits instead of extra data (instancing)
 extern NiFixedString DAT_143ae51c0;
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -296,6 +297,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28; void* m_pad_30;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 void FUN_1410865e0(class NiObjectNET*, class NiFixedString const&, bool);   // C3: was FUN_1410865e0
 void SetUnlightable(NiAVObject* pkObject);

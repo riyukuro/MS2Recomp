@@ -17,6 +17,19 @@ class Unk_WsC_GameObj;
 // The item shown by a drop is created by name of its drop effect; MS2Ptr<ItemDropEffect> plus its +8 test helpers.
 typedef MS2Ptr<ItemDropEffect> Unk_DropEffectPtr;
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/itemdata.h"
+// GMS2: the item keeps its own copy of the drop effect; read like the pointer of the other version.
+struct Unk_DropEffectCopy
+{
+    ItemDropEffect m_effect;
+    ItemDropEffect* operator->() { return &m_effect; }
+    ItemDropEffect* get() { return &m_effect; }
+    void operator=(const MS2Ptr<ItemDropEffect>& sp) { m_effect = *sp; }
+    bool operator==(int) const { return false; }
+};
+#endif  // MS2_GMS2
+
 class CDropItem : public GameObject
 {
     EE_DECLARE_CLASS1(CDropItem, 0x06200011, GameObject);
@@ -36,8 +49,8 @@ public:
     virtual void EndOfSequence(NiActorManager* pkManager, NiActorManager::SequenceID eSequenceID,
         NiControllerSequence* pkSeq, float fEventTime);                     // 0x14118d700
 
-    int InitDrop(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId);                 // build the item and its model
-    int FUN_14118d1c0(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId, const ATL::CAtlList<__int64>& kOwners);   // set the owners, init
+    int InitDrop(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId /*GMS2 nOwnerObjId, int nExtra*/);                 // build the item and its model
+    int FUN_14118d1c0(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId, const ATL::CAtlList<__int64>& kOwners /*GMS2 kOwners, int nExtra*/);   // set the owners, init
     int InitWithOwners(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId, __int64 nOwner);   // add one owner, init
     void SetIconTexture(NiAVObject* pRoot);                                      // the "Item_Icon:0" texture of the item
     void SetState(int nState);                                         // enter a state
@@ -84,7 +97,15 @@ public:
 
 public:
     MS2_LAYOUT_FRIEND;
+#ifndef MS2_GMS2
     int m_nAmount;                      // +0x140
+#else   // MS2_GMS2
+    static int m_nAmount;   // not a member in GMS2
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+    __int64 m_gms130[2];
+#endif  // MS2_GMS2
     float m_fElapsed;                   // +0x144 time in the state
     float m_fSpawnTime;                 // +0x148
     __int64 m_n64Meso;                  // +0x150 the meso amount of a meso drop
@@ -111,7 +132,11 @@ public:
     int m_nOwnerType;                   // +0x244 0 / 1 = owners only, 2 = anyone
     int m_nDropKind;                    // +0x248
     int m_n24c;                         // +0x24c
+#ifndef MS2_GMS2
     MS2Ptr<ItemDropEffect> m_spEffect;  // +0x250
+#else   // MS2_GMS2
+    Unk_DropEffectCopy m_spEffect;
+#endif  // !MS2_GMS2
     unsigned int m_nTick;               // +0x260
     int m_n264;                         // +0x264
     void (CDropItem::*m_pfnState)(double fTime, GameObject* pTarget);  // +0x268 the state update
@@ -125,3 +150,12 @@ public:
     int m_n29c;                         // +0x29c
 };
 MS2_CHECK_SIZE(CDropItem, 0x2a0);
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_CDropItem__GetItem
+inline CItem* CDropItem::GetItem() { return m_spItem.get(); }
+#endif
+#ifndef MS2_GMS2_SKIP_CDropItem__FUN_141192840
+inline void CDropItem::FUN_141192840(int nValue) { m_n294 = nValue; }
+#endif
+#endif  // MS2_GMS2

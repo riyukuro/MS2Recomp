@@ -173,6 +173,7 @@ Unk_ExchangeItemRef::Unk_ExchangeItemRef()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x140595ee0
 void CItemExchangeScrollTable::CheckInit()
 {
@@ -183,6 +184,7 @@ void CItemExchangeScrollTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140596db0
 void CItemExchangeScrollTable::SetInit(bool b)

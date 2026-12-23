@@ -50,7 +50,7 @@ template <> MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source);
 class Unk_ItemEquipData
 {
 public:
-    unsigned char m_unk00[0x10c];
+    unsigned char m_unk00[0x10c /*GMS2 0x2e4*/];
     int m_nAttackMaterial;                                  // +0x10c
 };
 class Unk_SrPC;
@@ -58,7 +58,7 @@ class Unk_SrPC;
 // The buffs of an actor (AdditionalCli is RTTI CPtred, ?\additionalcli.cpp; only its level data is read).
 struct Unk_SrBuffLevel
 {
-    unsigned char m_unk00[0x298];
+    unsigned char m_unk00[0x298 /*GMS2 0xd90*/];
     int m_nDotDamageType;                                   // +0x298
 };
 
@@ -68,6 +68,7 @@ struct Unk_SrBuffLevel
 bool SkillTargetRecord::Init(unsigned long long nTagId, unsigned long long nTagSub, int nOwnerId,
     int nCasterId, int nSkillId, short nLevel, int nMotion, Vector3 ptDir, int n80, int n84,
     int nAttack, int n8c)
+#ifndef MS2_GMS2
 {
     m_spSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
     if (m_spSkill == 0)
@@ -90,23 +91,59 @@ bool SkillTargetRecord::Init(unsigned long long nTagId, unsigned long long nTagS
     m_n8c = n8c;
     return true;
 }
+#else   // MS2_GMS2
+{
+    m_spLinked = 0;
+    m_n80 = n80;
+    m_nTagId = nTagId;
+    m_nTagSub = nTagSub;
+    m_nOwnerId = nOwnerId;
+    m_nTimeMode = reinterpret_cast<Unk_SrWorld*>(WorldService::GetInstance())->FUN_141bd19d0(m_nOwnerId);
+    m_nCasterId = nCasterId;
+    m_nSkillId = nSkillId;
+    m_nSkillLevel = nLevel;
+    m_spSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
+    m_spLevel = SkillDataTable::GetSkillLevelData(nSkillId, nLevel);
+    m_n84 = n84;
+    if (m_spSkill == 0 || m_spLevel == 0)
+        return false;
+    m_nMotion = nMotion;
+    m_ptDir = ptDir;
+    m_nAttack = nAttack;
+    m_n8c = n8c;
+    m_nStartTick = 0;
+    return true;
+}
+#endif  // !MS2_GMS2
 
 // @0x141759010
 SkillMotionData* SkillTargetRecord::GetMotionData()
 {
+#ifndef MS2_GMS2
     return m_spLevel->GetMotion(m_nMotion);
+#else   // MS2_GMS2
+    return m_spLevel ? m_spLevel->GetMotion(m_nMotion) : 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x141759050
 SkillAttackData* SkillTargetRecord::GetAttackData()
 {
+#ifndef MS2_GMS2
     return m_spLevel->GetAttack(m_nMotion, m_nAttack);
+#else   // MS2_GMS2
+    return m_spLevel ? m_spLevel->GetAttack(m_nMotion, m_nAttack) : 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x141759090
 int SkillTargetRecord::FUN_141759090()
 {
+#ifndef MS2_GMS2
     return m_spLevel->FUN_1408043f0(m_nMotion, m_nAttack);
+#else   // MS2_GMS2
+    return m_spLevel && m_spLevel->FUN_1408043f0(m_nMotion, m_nAttack) ? 1 : 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1417590d0
@@ -142,12 +179,26 @@ int SkillTargetRecord::GetStartTick()
 // @0x1417591b0
 void SkillTargetRecord::FUN_1417591b0()
 {
+#ifndef MS2_GMS2
     Unk_SrEntity* pOwner = reinterpret_cast<Unk_SrEntity*>(WorldService::GetInstance()->FUN_141bd1200(m_nOwnerId));
     if (pOwner == 0)
         return;
     Unk_SrMyPC* pMe = reinterpret_cast<Unk_SrMyPC*>(efd::DynamicCast<MyPC, PCBase>(reinterpret_cast<PCBase*>(pOwner)));
+#else   // MS2_GMS2
+    PCBase* pOwner = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1200(m_nOwnerId));
+    if (pOwner == 0)
+        return;
+    void* pCast = 0;
+    if (!pOwner->TypeCast(0x6200004, &pCast))
+        return;
+    Unk_SrMyPC* pMe = static_cast<Unk_SrMyPC*>(pCast);
+#endif  // !MS2_GMS2
     if (pMe != 0) {
+#ifndef MS2_GMS2
         int nState = pMe->GetCurStateId();
+#else   // MS2_GMS2
+        int nState = reinterpret_cast<PCBase*>(pMe)->GetCurStateId();
+#endif  // !MS2_GMS2
         if (nState == 0x10) {
             Unk_SrState* pState = reinterpret_cast<Unk_SrState*>(pMe->FUN_14166ccb0());
             if (pState != 0)
@@ -158,6 +209,7 @@ void SkillTargetRecord::FUN_1417591b0()
 
 // ---- CSkillRecord ----
 
+#ifndef MS2_GMS2
 // @0x141759260
 CSkillRecord::CSkillRecord()
     : m_nTick(0), m_nSendTick(0), m_nSendCount(0), m_nCastId(0), m_ptPos(DAT_143b01a60), m_ptDir(DAT_143b01a60),
@@ -165,12 +217,31 @@ CSkillRecord::CSkillRecord()
       m_nAttack(0), m_nAttackIndex(0), m_n98(0), m_n9c(0), m_nA0(0), m_nA4(0), m_nA8(0), m_bAC(false), m_bAD(true), m_bAE(false), m_nB0(0), m_bEnd(false), m_n1b8(0)
 {
 }
+#else   // MS2_GMS2
+// @gms 0x140c35850 ??0CSkillRecord@@QEAA@XZ
+CSkillRecord::CSkillRecord()
+    : m_nB0(0)
+{
+    m_nA4 = 0;
+    m_nA8 = 0;
+    m_n104 = 0;
+    m_fCooldown = 0;
+    m_n1b8 = 0;
+    m_nSendTick = 0;
+    m_nSendCount = 0;
+    m_n98 = 0;
+    m_n9c = 0;
+    m_bAE = false;
+    m_bAC = 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x141759520
 CSkillRecord::~CSkillRecord()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x1417595d0
 bool CSkillRecord::Init(Unk_InventorySkillRequest& kReq)
 {
@@ -193,6 +264,62 @@ bool CSkillRecord::Init(Unk_InventorySkillRequest& kReq)
     m_n1b8 = kReq.m_n40;
     return true;
 }
+#else   // MS2_GMS2
+// @gms 0x140c35b60 ?Init@CSkillRecord@@QEAAHH_JHGHVPoint3@efd@@11@Z
+int CSkillRecord::Init(int nTick, __int64 nCastId, int nSkillId, unsigned short nLevel, int nMotion, Vector3 ptPos,
+    Vector3 ptDir, Vector3 ptRot)
+{
+    m_nTick = 0;
+    m_nSendTick = 0;
+    m_nCastId = 0;
+    m_nSkillId = 0;
+    m_nLevel = 0;
+    m_spSkill = 0;
+    m_spLevel = 0;
+    m_nMotion = 0;
+    m_fDuration = 0;
+    m_fElapsed = 0;
+    m_f80 = 0;
+    m_n84 = 0;
+    m_nA0 = 0;
+    m_n88 = 0;
+    m_nAttack = 0;
+    m_ptDir = DAT_143b01a60;
+    m_ptRot = DAT_143b01a60;
+    m_nAttackIndex = 0;
+    m_bEnd = 0;
+    m_n98 = 0;
+    m_n9c = 0;
+    m_nSendCount = 0;
+    m_bAE = false;
+    m_nB0 = 0;
+    m_mapC0.RemoveAll();
+    m_nTick = nTick;
+    m_nSendTick = nTick;
+    m_nLevel = nLevel;
+    m_nCastId = nCastId;
+    m_nSkillId = nSkillId;
+    m_nMotion = nMotion;
+    m_spSkill = SkillDataTable::GetSkillData(nSkillId);
+    m_spLevel = SkillDataTable::GetSkillLevelData(nSkillId, nLevel);
+    if (m_spSkill == 0 || m_spLevel == 0)
+        return 0;
+    m_ptPos = ptPos;
+    m_ptDir = ptDir;
+    m_ptRot = ptRot;
+    return 1;
+}
+
+// @gms 0x140c35df0 ?Init@CSkillRecord@@QEAAHH_JHGHVPoint3@efd@@11_N@Z
+int CSkillRecord::Init(int nTick, __int64 nCastId, int nSkillId, unsigned short nLevel, int nMotion, Vector3 ptPos,
+    Vector3 ptDir, Vector3 ptRot, bool b)
+{
+    if (!Init(nTick, nCastId, nSkillId, nLevel, nMotion, ptPos, ptDir, ptRot))
+        return 0;
+    m_bAE = b;
+    return 1;
+}
+#endif  // !MS2_GMS2
 
 // @0x141759830
 SkillMotionData* CSkillRecord::GetMotionData()
@@ -200,6 +327,7 @@ SkillMotionData* CSkillRecord::GetMotionData()
     return m_spLevel ? m_spLevel->GetMotion(m_nMotion) : 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1417598a0
 const CString& CSkillRecord::FUN_1417598a0()
 {
@@ -217,6 +345,25 @@ const CString& CSkillRecord::FUN_141759920()
 {
     return m_spLevel->GetMotionEffect(4, m_nMotion);
 }
+#else   // MS2_GMS2
+// @gms 0x140c35ee0 ?FUN_1417598a0@CSkillRecord@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString CSkillRecord::FUN_1417598a0()
+{
+    return m_spLevel ? m_spLevel->GetMotionEffect(3, m_nMotion, 0) : CString(static_cast<const char*>(0));
+}
+
+// @gms 0x140c35f90 ?FUN_1417598e0@CSkillRecord@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString CSkillRecord::FUN_1417598e0()
+{
+    return m_spLevel ? m_spLevel->GetMotionEffect(4, m_nMotion, 0) : CString(static_cast<const char*>(0));
+}
+
+// @gms 0x140c36040 ?FUN_141759920@CSkillRecord@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString CSkillRecord::FUN_141759920()
+{
+    return m_spLevel ? m_spLevel->GetMotionEffect(5, m_nMotion, 0) : CString(static_cast<const char*>(0));
+}
+#endif  // !MS2_GMS2
 
 // @0x141759960
 unsigned CSkillRecord::GetSkillId()
@@ -236,6 +383,7 @@ __int64 CSkillRecord::FUN_1417599c0()
     return m_n1b8;
 }
 
+#ifndef MS2_GMS2
 // @0x1417599e0
 __int64 CSkillRecord::GetCooldownKey()
 {
@@ -243,6 +391,7 @@ __int64 CSkillRecord::GetCooldownKey()
         return 0;
     return m_spLevel->GetMotionKey(m_nMotion);
 }
+#endif  // !MS2_GMS2
 
 // @0x141759a50
 bool CSkillRecord::FUN_141759a50()
@@ -252,7 +401,7 @@ bool CSkillRecord::FUN_141759a50()
     SkillMotionData* pMotion = m_spLevel->GetMotion(m_nMotion);
     if (pMotion == 0)
         return false;
-    return pMotion->m_bA0;
+    return pMotion->m_bA0 /*GMS2 m_property.m_bIgnoreOptimalHideCastEffect*/;
 }
 
 // @0x141759ad0
@@ -261,14 +410,14 @@ float CSkillRecord::FUN_141759ad0()
     SkillMotionData* pMotion = GetMotionData();
     if (pMotion == 0)
         return 0;
-    if (pMotion->m_fB8 != 0)
+    if (pMotion->m_fB8 /*GMS2 m_property.m_fMoveDistance*/ != 0)
         return 0;
     if (m_fCooldown != 0)
         return 0;
     if (reinterpret_cast<const efd::Point3&>(m_ptDir) == reinterpret_cast<const efd::Point3&>(DAT_143b01a60))
         return 0;
     else
-        return pMotion->m_fAC;
+        return pMotion->m_fAC /*GMS2 m_property.m_fKeyMove*/;
 }
 
 // @0x141759b60
@@ -278,7 +427,7 @@ float CSkillRecord::FUN_141759b60(double dDelta)
     if (pMotion == 0)
         return 0;
     float fResult = 0;
-    float fRate = IsNearlyEqual(pMotion->m_fB8, 0) ? pMotion->m_fAC : pMotion->m_fB8;
+    float fRate = IsNearlyEqual(pMotion->m_fB8 /*GMS2 m_property.m_fMoveDistance*/, 0) ? pMotion->m_fAC /*GMS2 m_property.m_fKeyMove*/ : pMotion->m_fB8 /*GMS2 m_property.m_fMoveDistance*/;
     fRate = IsNearlyEqual(m_fCooldown, 0) ? fRate : m_fCooldown;
     fRate = FromPercent(fRate);
     if (m_fDuration > 0 && m_fElapsed < m_fDuration) {
@@ -409,9 +558,16 @@ float CSkillRecord::GetRemainingDuration()
 // @0x14175a210
 int CSkillRecord::GetSuperArmor()
 {
+#ifndef MS2_GMS2
     if (AdditionalCliList::FUN_1409726e0(m_spSkill->m_nSuperArmor, m_spSkill->m_eSuperArmorApplyFieldType))
         return m_spSkill->m_nSuperArmor;
     return 0;
+#else   // MS2_GMS2
+    SkillData* pSkill = m_spSkill;
+    if (AdditionalCliList::FUN_1409726e0(pSkill->m_basic.m_stateAttr.m_nSuperArmor, pSkill->m_basic.m_stateAttr.m_eSuperArmorApplyFieldType))
+        return pSkill->m_basic.m_stateAttr.m_nSuperArmor;
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14175a280
@@ -474,7 +630,11 @@ int CDamageRecord::Init(unsigned long long nTagId, unsigned long long nTagSub, i
     m_nSkillId = nSkillId;
     m_nLevel = nLevel;
     m_spSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
+#ifndef MS2_GMS2
     m_spLevel = m_spSkill->GetLevelData(nLevel);
+#else   // MS2_GMS2
+    m_spLevel = SkillDataTable::GetSkillLevelData(nSkillId, nLevel);
+#endif  // !MS2_GMS2
     m_nMotion = nMotion;
     m_nAttack = nAttack;
     m_ptPos = ptPos;
@@ -503,6 +663,7 @@ SkillAttackData* CDamageRecord::GetAttackData()
     return m_spLevel ? m_spLevel->GetAttack(m_nMotion, m_nAttack) : 0;
 }
 
+#ifndef MS2_GMS2
 // @0x14175a920
 int CDamageRecord::GetNameIndex()
 {
@@ -511,6 +672,7 @@ int CDamageRecord::GetNameIndex()
         return 0;
     return pAttack->m_damage.m_nNameIndex;
 }
+#endif  // !MS2_GMS2
 
 // @0x14175a960
 CString CDamageRecord::GetEffectHit()
@@ -636,7 +798,7 @@ CDotDamageRecord::CDotDamageRecord()
 }
 
 // @0x14175aff0
-int CDotDamageRecord::Init(int nOwnerId, int nCasterId, int nEffectLevel, int nType, __int64 nDamage)
+int CDotDamageRecord::Init(int nOwnerId, int nCasterId, int nEffectLevel, int nType, __int64 /*GMS2 int*/ nDamage)
 {
     m_nOwnerId = nOwnerId;
     m_nCasterId = nCasterId;
@@ -683,7 +845,11 @@ int CSplashDamageRecord::Init(int nCasterId, int nOwnerId, unsigned long long nT
     m_nSkillId = nSkillId;
     m_nLevel = nLevel;
     m_spSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
+#ifndef MS2_GMS2
     m_spLevel = m_spSkill->GetLevelData(nLevel);
+#else   // MS2_GMS2
+    m_spLevel = SkillDataTable::GetSkillLevelData(nSkillId, nLevel);
+#endif  // !MS2_GMS2
     m_nMotion = nMotion;
     m_nAttack = nAttack;
     m_ptPos = ptPos;

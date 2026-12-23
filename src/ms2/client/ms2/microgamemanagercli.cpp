@@ -64,7 +64,11 @@ public:
     char m_pad[0x3890];
     Unk_McSlot m_boxSeconds;
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 class Unk_McUIMgr { public: };
 
@@ -116,6 +120,12 @@ bool FUN_140b73d60(void* pThis, int nType, CInPacket& packet);
 bool FUN_140b751b0(void* pThis, int nType, CInPacket& packet);
 static bool FUN_140b768a0(const CStringW& strTag);
 UICoupleDanceEventDialog* FindCoupleDanceEventDialog(int nId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UICoupleDanceEventDialog*, FindCoupleDanceEventDialog_x, UICoupleDanceEventDialog, int)
+#define FindCoupleDanceEventDialog FindCoupleDanceEventDialog_x
+MS2_GMS2_FIND_UI(UIRewardNotify*, FindRewardNotify, UIRewardNotify, int)
+#endif  // MS2_GMS2
 
 // Opcode 0x114: one of the two switches handles the sub type.
 // @0x140b73cc0
@@ -688,6 +698,10 @@ void CMsgBoxData::AddStringArg(CStringW str)
 }
 
 // The couple dance event dialog (UI type 0x4f71) if it is open.
+
+#ifdef MS2_GMS2
+#undef FindCoupleDanceEventDialog
+#endif  // MS2_GMS2
 // @0x140b769d0
 UICoupleDanceEventDialog* FindCoupleDanceEventDialog(int nId)
 {
@@ -699,6 +713,10 @@ UICoupleDanceEventDialog* FindCoupleDanceEventDialog(int nId)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FindCoupleDanceEventDialog FindCoupleDanceEventDialog_x
+#endif  // MS2_GMS2
 
 // The nIndex-th string argument.
 // @0x140b76a70

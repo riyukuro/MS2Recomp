@@ -59,7 +59,11 @@ public:
     void SetSuspended(bool b);                                          // 0x1411b98e0
     void LoadBenchmark();                                               // 0x1411b9900 effect_benchmark.xml
 
+#ifndef MS2_GMS2
     static void CheckInit();                                            // 0x1411bb610
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                                        // 0x1411bb6c0
 
     static bool s_bInit;                                                // 0x143ad1ae8
@@ -67,7 +71,9 @@ public:
 private:
     MS2_LAYOUT_FRIEND;
     Unk_SkipRow m_rows[0x17];                                           // +0x10
+#ifndef MS2_GMS2
     CCacheData m_cache;                                                 // +0x238
+#endif  // !MS2_GMS2
     CountMap m_mapLimit;                                                // +0x260 per-name limit
     CountMap m_mapCount;                                                // +0x270 per-name live count
     int m_nMaxCount;                                                    // +0x280

@@ -57,6 +57,7 @@ class Unk_HwService : public efd::ISystemService { };
 
 // Depth-first walker over a scene graph (0x30 bytes: the base ctor 0x14098c730 fills up to +0x2c; unrecovered class,
 // see nifanimationservice.cpp).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -66,6 +67,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 
@@ -428,7 +432,11 @@ MS2_REPLACE(0x1413FA2E0, FUN_1413fa2e0, 44, 0x7EEE2184);
 efd::Color GetEntityColor(egf::Entity* pEntity)
 {
     efd::Color kValue(0.70588237f, 0.70588237f, 0.70588237f);
+#ifndef MS2_GMS2
     FUN_140b27ec0((void*)(pEntity), 0x213f5f94, (void*)(&kValue));
+#else   // MS2_GMS2
+    pEntity->GetPropertyValue(0x213f5f94, kValue);
+#endif  // !MS2_GMS2
     return kValue;
 }
 MS2_REPLACE(0x1413FA320, GetEntityColor, 102, 0xE69C262A);

@@ -19,6 +19,7 @@
 #include "ms2/placeholder/cptred.h"
 #include "ms2/placeholder/skilldata.h"
 
+#ifndef MS2_GMS2
 class JobSkill : public CPtred
 {
 public:
@@ -97,3 +98,6 @@ MS2_CHECK_SIZE(JobSystem, 0xb0);   // JobSystemCli stores its first member at +0
 MS2_CHECK_OFFSET(JobSystem, m_usedPoints, 0x48);
 MS2_CHECK_OFFSET(JobSystem, m_spJob, 0x60);
 MS2_CHECK_OFFSET(JobSystem, m_skills, 0x70);
+#else   // MS2_GMS2
+#include "ms2/commonfiles/jobsystem_gms2.h"
+#endif  // !MS2_GMS2

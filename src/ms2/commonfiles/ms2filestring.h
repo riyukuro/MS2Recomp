@@ -315,8 +315,10 @@ public:
     CPackDecodeFunctor m_decodeShort;
     unsigned int m_magic;
     std::map<unsigned int, HANDLE> m_handles;
+#ifndef MS2_GMS2
     LONGLONG m_elapsed;
     LARGE_INTEGER m_start;
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(CPackFile, m_index, 0x20);
 MS2_CHECK_OFFSET(CPackFile, m_stream, 0x50);

@@ -1,0 +1,14 @@
+#unit	marker	choice
+?\triggeractioncli.cpp	CameraMgr__GetTargetMode	hide
+?\triggerservice.cpp	CameraMgr__GetTargetMode	hide
+?\uicameradialog.cpp	CameraMgr__GetTargetMode	hide
+?\localtargetcameramode.cpp	CameraMgr__GetTargetMode	hide
+?\autofindtaxistation.cpp	CameraMgr__GetTargetMode	hide
+?\triggeractioncli.cpp	CameraMgr__FUN_140aed720	hide
+client\ms2\scenestatemulti.cpp	CameraMgr__FUN_140aed720	hide
+?\triggeractioncli.cpp	ClassObject__dtor	hide
+unit_140b0f4c0	GameObject__GetObjectId	hide
+?\questmasktable.cpp	GetStringCommon	hide
+client\ms2\ridee.cpp	IsNearlyEqual	hide
+?\breakableobject.cpp	Timer__IsExpired	hide
+?\breakableobject.cpp	FUN_14028d260	hide

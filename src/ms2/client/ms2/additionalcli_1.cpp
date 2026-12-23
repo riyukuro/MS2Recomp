@@ -34,6 +34,7 @@
 
 CLogString* GetLogString();   // the game log (0x140166440)
 
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -43,6 +44,9 @@ public:
     void SetLookupId(int nId);   // 0x140a531b0
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 
 class Unk_WsC_GameObj : public GameObject {};
 // The shield bar entity behind PCBase vfunc_81 (UIShieldBar::Entity, uishieldbar.h).
@@ -55,6 +59,10 @@ public:
 int GetServerTick();   // C3: was GetServerTick
 bool IsUpperTargetId(int nObjectId);                          // 0x140930110 the object is the local player
 UIMainPlayerInfo* FindMainPlayerInfo(int nClass);                // 0x140931900 the main player info dialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMainPlayerInfo*, FindMainPlayerInfo, UIMainPlayerInfo, int)
+#endif  // MS2_GMS2
 NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);            // 0x141b6efc0 the scene node of an entity
 
 // The stance bar argument (UIStanceBar::FUN_140ba2390); the exe zero-initializes it.
@@ -147,9 +155,11 @@ void AdditionalCli::DecodeModifyPacket(PCBase* pOwner, unsigned nFlags, const Un
 {
     if (pOwner == 0)
     {
+#ifndef MS2_GMS2
         Unk_AcLog(GetLogString(), 0, 0, 0x134,
                   L"CAdditionalEffect::DecodeModifyPacket pcBase NULL AdditionalEffect ID : {0}, Level{1}", m_nId,
                   m_nLevel);
+#endif  // !MS2_GMS2
         return;
     }
     m_pOwner = pOwner;
@@ -163,10 +173,12 @@ void AdditionalCli::DecodeModifyPacket(PCBase* pOwner, unsigned nFlags, const Un
         if (spLevel == 0)
         {
             // The exe's state record holds the id / level as unsigned / unsigned short (one log instantiation).
+#ifndef MS2_GMS2
             Unk_AcLog(GetLogString(), 0, 0, 0x134,
                       L"CAdditionalEffect::DecodeModifyPacket NotFound AdditionalEffect ID : {0}, Level{1}",
                       reinterpret_cast<const unsigned&>(state.m_n8),
                       reinterpret_cast<const unsigned short&>(state.m_nC));
+#endif  // !MS2_GMS2
             return;
         }
         m_spLevel = spLevel;

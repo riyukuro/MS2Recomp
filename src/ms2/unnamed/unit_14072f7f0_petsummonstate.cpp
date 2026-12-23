@@ -23,9 +23,9 @@ struct Unk_SlotValueTable {
 };
 
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
-bool FUN_14053f8c0(unsigned nItemId);
+bool /*GMS2 int*/ FUN_14053f8c0(unsigned nItemId);
 bool FUN_14053f900(unsigned nItemId);
-bool FUN_14053f940(unsigned nItemId);
+bool /*GMS2 int*/ FUN_14053f940(unsigned nItemId);
 int FUN_14053f990(int nId);
 int FUN_14072f890(int nState);
 

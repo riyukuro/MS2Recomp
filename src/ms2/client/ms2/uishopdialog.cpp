@@ -358,7 +358,11 @@ public:
     void InitColorsFromPalette(class CItemData*);
 };
 MS2Ptr<CMsgBoxData> FUN_14151f820();                                // the shown modal message box
-int FUN_140ec1950(MS2Ptr<CItem> spItem);                            // the equip slot of an item
+int /*GMS2 CStringA*/ FUN_140ec1950(MS2Ptr<CItem> spItem);                            // the equip slot of an item
+
+#ifdef MS2_GMS2
+CString GetSlotName(int nType);                                     // the name of an equip slot
+#endif  // MS2_GMS2
 MS2Ptr<CItem> FUN_141b05180(MS2Ptr<CNpcShopMeratItemCli> spItem);   // the preview item of a merat item
 
 extern __int64 DAT_143ab2898;                                       // the meso of the player
@@ -424,6 +428,19 @@ void* FUN_14025e7c0();   // C3: was FUN_14025e7c0
 class GameObject;
 class AvatarPC;
 namespace efd { template <> AvatarPC* DynamicCast<AvatarPC, GameObject>(GameObject* p); }
+
+#ifdef MS2_GMS2
+namespace efd
+{
+template <> __forceinline AvatarPC* DynamicCast<AvatarPC, GameObject>(GameObject* p)
+{
+    void* pValue = 0;
+    if (p != 0 && p->TypeCast(0x6200044, &pValue))
+        return (AvatarPC*)pValue;
+    return 0;
+}
+}
+#endif  // MS2_GMS2
 class Unk_ShopAvatarView
 {
 public:
@@ -444,6 +461,10 @@ class ASDialog : public ASDisplayObject
 {
 };
 UIMaidRecipeListDialog* GetMaidRecipeListDialog(int nUiId);           // the recipe list dialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMaidRecipeListDialog*, GetMaidRecipeListDialog, UIMaidRecipeListDialog, int)
+#endif  // MS2_GMS2
 UIInteriorPreviewDialog* GetInteriorPreviewDialog(int nUiId);          // the interior (ugc map) preview dialog
 
 int FUN_14028cb70(const CStringW& strText, ATL::CAtlArray<CStringW>& arrOut, const wchar_t* pszSep, int nExpected);   // split
@@ -460,6 +481,10 @@ public:
    // FUN_14025e7a0(): the localizer
 CStringW GetItemDisplayName(unsigned int nItemId);                                    // the item's name
 CStringW FUN_1401aa6a0(int nNpcId);                                     // the npc's name
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/npcname_gms2.h"
+#endif  // MS2_GMS2
 __int64 GetCurrencyAmount(int nType, __int64 nArg, int nArg2);              // the owned currency amount
 class ASButton;
 void FUN_14134a480(AScript& root, const CString& strName, MS2Ptr<ASButton>* pOut);   // bind a child of the root
@@ -612,8 +637,11 @@ MS2_REPLACE_METHOD(0x141AF2BE0, UIShopDialog, GetTypeName, 61, 0x14B4119C);
 // @0x141af2c30
 int UIShopDialog::vfunc_65()
 {
+#ifndef MS2_GMS2
     if (TSingleton<CShopCategoryTable>::GetInstance())
         TSingleton<CShopCategoryTable>::GetInstance()->Reload(0);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     if (!UIDialog::vfunc_65())
         return 0;
     TSingleton<UIStatusEventDispatcher>::GetInstance()->FUN_141b0cd00(static_cast<UIStatusEventListener*>(this));
@@ -632,9 +660,12 @@ void UIShopDialog::vfunc_66()
         m_189 = pInv->vfunc_55() == 0 ? 1 : 0;
         if (m_189 == 0)
         {
+#ifndef MS2_GMS2
             int nLocked = TSingleton<ItemGachaBoxTable>::GetInstance()->GetCoinItemIdByShopId(m_nShopId);
             if (nLocked != 0)
                 return;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
             if (m_30.get())
             {
                 Unk_ShopUIMsg msg;
@@ -855,7 +886,7 @@ void UIShopDialog::OnLoadComplete()
         data.SetWStringMember("title", strTitle);
         ASDataProvider tabs(2);
         FillTabs(tabs);
-        data.FUN_1409adbe0("dpTab", Scaleform::GFx::Value(tabs.GetValue()));
+        data.FUN_1409adbe0 /*GMS2 data.PutValue*/("dpTab", Scaleform::GFx::Value(tabs.GetValue()));
         CStringW strNotice;
         if (m_nShopType == 3) {
             CStringW strKey(L"s_shop_text_notice_pssb");
@@ -2643,7 +2674,7 @@ void UIShopDialog::CloseShop()
     {
         MS2Ptr<CMsgBoxData> spBox = FUN_14151f820();
         if ((CMsgBoxData*)spBox) {
-            if (spBox->GetType() == 0x12 || spBox->GetExtra().Find(L"buyItem,", 0) == 0)
+            if (spBox->GetType() == 0x12 /*GMS2 0x11*/ || spBox->GetExtra().Find(L"buyItem,", 0) == 0)
                 FUN_14151f200();
         }
     }
@@ -2750,16 +2781,21 @@ void UIShopDialog::AddPreviewIcon(MS2Ptr<CItem> spItem)
         spSlot->FUN_1409c3860(spItem.get(), pPlayer, 0xd01);
     }
     int nSlot = spItem->FUN_140526c30();
-    if (((CItemData*)spData ? true : false) && spData->FUN_14053d2f0()) {
+    if (((CItemData*)spData ? true : false) && spData->FUN_14053d2f0 /*GMS2 IsWeaponModel*/()) {
         int nHand = 0;
         nHand = m_spEquip->GetHandSlot(spData);
-        if (nHand != 0) {
+        if (nHand != 0 /*GMS2 0x14*/) {
             nSlot = nHand;
             spItem->FUN_140526c10(nHand);
         }
     }
+#ifndef MS2_GMS2
     int nEquipSlot = nSlot;
     if (nEquipSlot == 0)
+#else   // MS2_GMS2
+    CString nEquipSlot = GetSlotName(nSlot);
+    if (nEquipSlot == "")
+#endif  // !MS2_GMS2
         nEquipSlot = FUN_140ec1950(spItem);
     MS2Ptr<ASEquipIcon> spIcon = m_spEquip->EquipItem(nEquipSlot, spItem, MS2Ptr<AScript>((ASSlot*)spSlot), MS2Ptr<Customize>(0));
     if (spIcon.get()) {
@@ -2959,7 +2995,11 @@ int UIShopDialog::PopulateProduct(ASSlot& data, MS2Ptr<CNpcShopProductCli> spPro
         if (spEvent.get() != 0)
             SetProductPoints(data, spEvent, spProduct);
         CStringW strFunction(spData->function.name);
+#ifndef MS2_GMS2
         data.SetBoolMember("showRecipe", spData->HasMaidId());
+#else   // MS2_GMS2
+        data.SetIntMember("showRecipe", spData->HasMaidId());
+#endif  // !MS2_GMS2
         data.SetBoolMember("showPreview", strFunction == L"UGCMapPackage");
     }
     return 1;
@@ -3017,7 +3057,11 @@ int UIShopDialog::PopulateMerat(ASSlot& data, MS2Ptr<CNpcShopMeratItemCli> spIte
         data.SetMemberUInt("itemID", nItemId);
         static_cast<Unk_ShopRowObj&>(static_cast<ASObj&>(data)).FUN_141b07000("productType", GetProductType(spItem.operator->()));
         CStringW strFunction(spData->function.name);
+#ifndef MS2_GMS2
         data.SetBoolMember("showRecipe", spData->HasMaidId());
+#else   // MS2_GMS2
+        data.SetIntMember("showRecipe", spData->HasMaidId());
+#endif  // !MS2_GMS2
         data.SetBoolMember("showPreview", strFunction == L"UGCMapPackage");
         data.SetMemberUInt("level", spData->limit.levelLimit);
         data.SetIconPathString(spData->GetIconPath());
@@ -3056,7 +3100,11 @@ int UIShopDialog::PopulateNewProduct(ASSlot& data, MS2Ptr<CNpcShopProductNewCli>
         static_cast<Unk_ShopRowObj&>(static_cast<ASObj&>(data)).FUN_141b07000("productType", spProduct->FUN_140db5ee0());
         data.FUN_140fbd930("saleTag", spProduct->vfunc_2());
         CStringW strFunction(spData->function.name);
+#ifndef MS2_GMS2
         data.SetBoolMember("showRecipe", spData->HasMaidId());
+#else   // MS2_GMS2
+        data.SetIntMember("showRecipe", spData->HasMaidId());
+#endif  // !MS2_GMS2
         data.SetBoolMember("showPreview", strFunction == L"UGCMapPackage");
         SetProductBackground(data, MS2Ptr<CNpcShopProductBase>(spProduct.get()), spEvent);
     }
@@ -3418,7 +3466,7 @@ void UIShopDialog::OnEquipmentChanged(const Scaleform::GFx::FunctionHandler::Par
         MS2Ptr<CItem> spItem = pIcon->GetItem();
         MS2Ptr<CItemData> spData(reinterpret_cast<CItemData*>(spItem->GetData()));
         if ((CItemData*)spData != 0) {
-            if (spData->GetType() == 0x19) {
+            if (spData->GetType /*GMS2 GetSubtype*/() == 0x19 /*GMS2 0x11*/) {
                 ATL::CAtlArray<MS2Ptr<CItemData> > first;
                 ATL::CAtlArray<MS2Ptr<CItemData> > second;
                 FUN_1418bf430(spData, &first, &second);
@@ -3509,14 +3557,16 @@ void UIShopDialog::Unequip(ASData& args)
     CString strSlot = args.FUN_1422b8d30();
     Scaleform::GFx::Value value = args.PopValue();
     AScript obj(value, 2);
+#ifndef MS2_GMS2
     int nSlot = ParseUInt(strSlot);
+#endif  // !MS2_GMS2
     CString strGuid;
     obj.TryGetString("itemGUID", strGuid);
     unsigned __int64 nUid = FUN_140718350(strGuid);
     if (m_spPreview.get())
         m_spPreview->FUN_140d3fac0(nUid);
     if (m_spEquip.get())
-        m_spEquip->FUN_140e2a640(nSlot);
+        m_spEquip->FUN_140e2a640(nSlot /*GMS2 strSlot*/);
 }
 MS2_REPLACE_METHOD(0x141B04530, UIShopDialog, Unequip, 326, 0x585F5052);
 

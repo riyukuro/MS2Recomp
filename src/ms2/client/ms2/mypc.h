@@ -116,12 +116,20 @@ public:
     virtual void vfunc_14();                                // 14 0x141521630
     virtual int vfunc_108();                                // 108 0x141521650
     virtual int vfunc_63();                                 // 63 0x141521670
+#ifndef MS2_GMS2
     virtual void vfunc_110();                               // 110 0x1415216a0
+#else   // MS2_GMS2
+    void vfunc_110();
+#endif  // !MS2_GMS2
     virtual void vfunc_66(int n);                           // 66 0x1415216c0
     virtual void vfunc_90(void* p);                         // 90 0x141521760
     virtual void vfunc_91(void* p);                         // 91 0x1415219a0
-    virtual MS2Ptr<CSkillRecord> vfunc_104(bool a, bool b, bool c);  // 104 0x1415219d0
-    virtual bool vfunc_102(MS2Ptr<CSkillRecord> skill);     // 102 0x141521fc0
+    virtual MS2Ptr<CSkillRecord> vfunc_104(bool /*GMS2 int*/ a, bool /*GMS2 int*/ b, bool /*GMS2 int*/ c);  // 104 0x1415219d0
+
+#ifdef MS2_GMS2
+    MS2Ptr<CSkillRecord> CreateKeySkillRecord(int nSkillId, unsigned short nLevel, int nRemap, int nShow, int nKey);
+#endif  // MS2_GMS2
+    virtual bool /*GMS2 int*/ vfunc_102(MS2Ptr<CSkillRecord> skill /*GMS2 skill, int nRemap*/);     // 102 0x141521fc0
     virtual void vfunc_59(int nState, StateData* pData, int nSub, int bForce);   // 59 0x141522c60
     virtual int vfunc_58();                                 // 58 0x141522cc0
     virtual void vfunc_67(efd::Point3* pDir, efd::Point3* pSide);// 67 0x141522ce0
@@ -129,7 +137,11 @@ public:
     virtual void vfunc_127(CItem* pItem, int n);            // 127 0x141522eb0
     virtual void vfunc_128(CItem* pItem, int n);            // 128 0x141522f60
     virtual void vfunc_94(int n);                           // 94 0x141523010
+#ifndef MS2_GMS2
     virtual void vfunc_112(void* p, int n);                 // 112 0x1415231f0
+#else   // MS2_GMS2
+    virtual void vfunc_112(int nDamage, int n);
+#endif  // !MS2_GMS2
     virtual void vfunc_113(void* p);                        // 113 0x1415232d0
     virtual MS2Ptr<Unk_PCBaseComp_a58> vfunc_80();          // 80 0x141523390
     virtual MS2Ptr<Unk_PCBaseComp_a68> vfunc_81();          // 81 0x141523480
@@ -138,7 +150,16 @@ public:
     virtual UISwfEntity* vfunc_88();                        // 88 0x141523670
     virtual int vfunc_137();                                // 137 0x141523720
     virtual void vfunc_135(int a, int b, void* p);          // 135 0x1415238d0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_134();                           // 134 0x141523ae0
+#else   // MS2_GMS2
+    CStringW vfunc_134();
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+    virtual void FUN_14165d300(int nA, int nB, int nC);
+    virtual void FUN_14165d550(int bHide);
+#endif  // MS2_GMS2
     virtual bool vfunc_146();                               // 146 0x141523b70
     virtual void vfunc_120(MS2Ptr<RideOnAction> spAction);  // 120 0x14152c460 (by value)
     virtual void vfunc_121(MS2Ptr<RideOffAction> spAction);   // 121 0x14152c670
@@ -186,8 +207,12 @@ public:
     int FUN_141528970();                                    // open the item remake option talk
     int FUN_1415283c0(int nKind);                           // enter the home convenience state
     int FUN_1415286a0();                                    // enter the home convenience state 3
-    int FUN_141525480(int nSkillId, bool bRemap);           // the skill (switched by buffs) may be cast
+    int FUN_141525480(int nSkillId, bool /*GMS2 int*/ bRemap);           // the skill (switched by buffs) may be cast
     void FUN_141526c80(int& nSkillId, unsigned short& nLevel);   // switch the skill by the casting skill / buffs
+
+#ifdef MS2_GMS2
+    int FUN_140b4f4f0(int nSkillId, int nRemap, bool bItemSkill);   // the same as FUN_141525480 with the item skill flag
+#endif  // MS2_GMS2
     int FUN_141529620();
     int FUN_141529ae0(int nMapId, int nA, int nB, __int64 nC);   // check the portal lock, then stop
     void SendRequestMoveFieldMode3();
@@ -237,15 +262,20 @@ public:
     void FUN_1415294f0(int nObjectId, __int64 nExp);                                // the nearest talkable npc
     void SendRequestMoveFieldMode4();                                   // request the house design mode (packet 0x6c 4)
     void SendRequestMoveFieldMode5();                                   // request the blueprint mode (packet 0x6c 5)
-    bool FUN_141525580(MS2Ptr<class CSkillRecord> spRecord);   // the record may be cast now
+    bool /*GMS2 int*/ FUN_141525580(MS2Ptr<class CSkillRecord> spRecord /*GMS2 spRecord, int nRemap*/);   // the record may be cast now
     void FUN_141525ff0(MS2Ptr<class CSkillRecord> spRecord, float fElapsed);   // send the cast
     void FUN_141524a80(bool bForce);                        // stop moving for a cast
     void FUN_14152b2d0(__int64 nItemUid);                   // summon the pet of an inventory item
     MS2Ptr<CItem> FUN_14152e2f0(MS2Ptr<CItem> spItem);       // the worn item spItem would replace
     MS2Ptr<class CStatPointManager> GetStatPointManager();        // the stat point manager handle (uihighlightgamemenu.cpp)
     bool FUN_1415302e0(int nItemId);                         // the cube item is locked (housing level, achievement)
+#ifndef MS2_GMS2
     void FUN_141523e60(CItem* pItem, int* pStatDiff, int* pSpecialDiff, int* pScoreDiff);   // the stat change of equipping pItem
     static void FUN_141531470(ATL::CAtlArray<MS2Ptr<CItem> >& aItems, int* pStats, int* pSpecials, int* pScore);   // sum the items' stats
+#else   // MS2_GMS2
+    void FUN_141523e60(CItem* pItem, __int64* pStatDiff, float* pStatRateDiff, float* pSpecialDiff, float* pSpecialRateDiff, int* pScoreDiff);
+    static void FUN_141531470(ATL::CAtlArray<MS2Ptr<CItem> >& aItems, float* pStatRates, __int64* pStats, float* pSpecialRates, float* pSpecials, int* pScore);
+#endif  // !MS2_GMS2
     void SendRequestRideMode3(int nId);                            // packet 0x40 3
     void SendRequestRideMode4();                                   // packet 0x40 4 (camera reset first)
     void SendRequestRideMode6(unsigned char n);                    // packet 0x40 6
@@ -285,6 +315,7 @@ public:
     int TryUseChairOrBed(int nSide, int nType);                // sit (0xbadf0a13) or lie (0xc13e30c8) on a nearby object
 
     StateLocalController m_kStateCtl;                       // +0x12e8
+#ifndef MS2_GMS2
     Unk_ActionKeyManager m_kActionKeys;                       // +0x1338
     CSkillSystem m_kSkillSystem;                            // +0x13d8
     CGetExp* m_pGetExp;                                     // +0x15c8 (created on the first exp gain)
@@ -296,25 +327,55 @@ public:
     int m_n15dc;
     int m_n15e0;                                            // +0x15e0
     int m_n15e4;                                            // +0x15e4
+#else   // MS2_GMS2
+    CSkillSystem m_kSkillSystem;                            // +0x2958
+    CGetExp* m_pGetExp;                                     // +0x2b98
+    int m_b15d6;                                            // +0x2ba0 (below the field's floor)
+    int m_n15d0;                                            // +0x2ba4 = 0x7fffffff
+    Unk_ActionKeyManager m_kActionKeys;                     // +0x2ba8
+    int m_n15d8;                                            // +0x2c48
+    int m_gms2c4c;
+    int m_n15e0;                                            // +0x2c50
+    static bool m_b15d5;                                    // not in the GMS2 object
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     int m_bMapDirty;                                        // +0x15e8 (set when a counted entry changes)
+#endif  // !MS2_GMS2
     int m_n15ec;                                            // +0x15ec
     int m_n15f0;                                            // +0x15f0
     std::set<unsigned> m_set15f8;                                // +0x15f8
     MS2Ptr<Unk_PCBaseComp_b18> m_sp1608;                    // +0x1608
     MS2Ptr<UserUGCMapInfo> m_sp1618;                      // +0x1618
+#ifndef MS2_GMS2
     MS2Ptr<CHomePrivilege> m_spHomePrivilege;               // +0x1628
+#else   // MS2_GMS2
+    int m_n15e4;                                            // +0x2c90
+    // m_spHomePrivilege stands at +0x2e00 in GMS2
+#endif  // !MS2_GMS2
     PCBase* m_pObserved;                                    // +0x1638 the observed actor
     int m_n1640;                                            // +0x1640
     int m_n1644;                                            // +0x1644
+
+#ifdef MS2_GMS2
+    bool m_b15d4;                                           // +0x2ca8
+#endif  // MS2_GMS2
     __int64 m_n1648;                                        // +0x1648
     ATL::CAtlList<__int64> m_list1650;                      // +0x1650
     ATL::CAtlList<__int64> m_list1680;                      // +0x1680
     ATL::CAtlMap<Unk_MyPCLapenSlot, unsigned int> m_map16b0;   // +0x16b0 slot -> item id
     ATL::CAtlMap<unsigned int, unsigned int> m_map16f8;     // +0x16f8 item id -> equipped count
     ATL::CAtlMap<unsigned int, unsigned short> m_map1740;   // +0x1740 item group -> highest grade
+#ifndef MS2_GMS2
     Unk_CloneTimer m_timer1788;                             // +0x1788
     Vector3 m_pos1790;                              // +0x1790
     int m_n179c;                                            // +0x179c
+#else   // MS2_GMS2
+    int m_bMapDirty;                                        // +0x2df0
+    static int m_n179c;                                     // not in the GMS2 object
+    Unk_CloneTimer m_timer1788;                             // +0x2df4
+    static Vector3 m_pos1790;                               // not in the GMS2 object
+    MS2Ptr<CHomePrivilege> m_spHomePrivilege;               // +0x2e00
+#endif  // !MS2_GMS2
     Unk_MyPCPortalMove m_kPortalMove;                       // +0x17a0
     ATL::CAtlMap<Unk_MyPCLapenSlot, DWORD> m_map17c0;      // +0x17c0 slot -> tick of the last change
 };
@@ -330,3 +391,32 @@ MS2_CHECK_OFFSET(MyPC, m_timer1788, 0x1788);
 MS2_CHECK_OFFSET(MyPC, m_kPortalMove, 0x17a0);
 MS2_CHECK_OFFSET(MyPC, m_map17c0, 0x17c0);
 MS2_CHECK_SIZE(MyPC, 0x1808);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_OFFSET(MyPC, m_kStateCtl, 0x2908);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_kSkillSystem, 0x2958);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_pGetExp, 0x2b98);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_n15d0, 0x2ba4);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_kActionKeys, 0x2ba8);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_n15d8, 0x2c48);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_n15ec, 0x2c54);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_set15f8, 0x2c60);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_pObserved, 0x2c98);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_n1648, 0x2cb0);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_list1650, 0x2cb8);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_map16b0, 0x2d18);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_map1740, 0x2da8);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_kPortalMove, 0x2e10);
+MS2_GMS2_CHECK_OFFSET(MyPC, m_map17c0, 0x2e30);
+MS2_GMS2_CHECK_SIZE(MyPC, 0x2e78);
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_MyPC__GetSkillSystem
+inline CSkillSystem* MyPC::GetSkillSystem()
+{
+    return &m_kSkillSystem;
+}
+#endif
+#endif  // MS2_GMS2

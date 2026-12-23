@@ -66,7 +66,7 @@ public:
     int HasPinned(int nQuestId);                                // 0x141a9c430
     int IsInCurrentTab(int nQuestId);                           // 0x141a9c470
     void RemovePinned(int nQuestId);                            // 0x141a9c4d0
-    void CollectQuests(ATL::CAtlArray<MS2Ptr<CQuest> >& rOut, unsigned nChapter);   // 0x141a9c560
+    void /*GMS2 __declspec(noinline) void*/ CollectQuests(ATL::CAtlArray<MS2Ptr<CQuest> >& rOut, unsigned nChapter);   // 0x141a9c560
     int GetTab();                                               // 0x141a9c6d0 "m_tab" (4 without the strip)
     int GetSubTab();                                            // 0x141a9c780 "m_subTab" (3 without the strip)
     int GetSubTabFilter();                                      // 0x141a9c830

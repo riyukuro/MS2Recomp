@@ -23,7 +23,11 @@ public:
     void Reload();                                          // 0x141021140 (name invented)
     CStringW GetScript(unsigned __int64 nId);               // 0x141021170 (name invented)
 
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1410218b0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x1410227c0
 
     static bool s_bInit;                                    // 0x143acce40

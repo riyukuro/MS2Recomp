@@ -99,3 +99,13 @@ MS2_CHECK_SIZE(CAdBannerManager, 0x68);
 class CInputStream;
 void ReadBanners(CAdBannerManager& manager, CInputStream& stream);   // 0x14016e060 read the banner list (adbannermanagercli)
 MS2_CHECK_OFFSET(CAdBannerManager, m_typeNames, 0x20);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_AdbPtr__dtor
+inline Unk_AdbPtr::~Unk_AdbPtr() { Release(); }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_AdbPtr__ctor
+inline Unk_AdbPtr::Unk_AdbPtr(const Unk_AdbPtr& o) { m_p = o.m_p; AddRef(); }
+#endif
+#endif  // MS2_GMS2

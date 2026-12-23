@@ -16,6 +16,7 @@ class Unk_PopupMenu* FindPopupMenu(int nDialogId);              // the open dial
 
 // The menu request (callers build it on the stack). ctor 0x140c302f0, dtor 0x140c304c0.
 // Copied from uipartydialog.h (keep the two in sync).
+#ifndef MS2_GMS2
 class Unk_PopupMenuInfo
 {
 public:
@@ -40,6 +41,9 @@ public:
     Unk_PmB m_infoB;
 };
 MS2_CHECK_SIZE(Unk_PopupMenuInfo, 0x80);
+#else   // MS2_GMS2
+#include "ms2/placeholder/popupmenuinfo_gms2.h"
+#endif  // !MS2_GMS2
 
 class UIPopUpMenu
 {

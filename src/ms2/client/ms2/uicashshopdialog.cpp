@@ -138,6 +138,11 @@
 #include "uimessagebox.h"
 #include "uimessageboxdata.h"
 #include "cashunlockdialog.h"
+
+#ifdef MS2_GMS2
+#include "cashchargedialog.h"
+#include "ms2/placeholder/ccontentshutdownmanager.h"
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/commonstringtable.h"
 #include "ms2/placeholder/asbilldata.h"
 #include "ms2/placeholder/asdata.h"
@@ -209,6 +214,11 @@ class Unk_CashPlayer;
 
 class Unk_CashUiMgr { public: void FUN_141adc530(int uiId); };
 UIMarketBillDialog* FindMarketBillDialog(int uiId);                        // the open dialog of a UI id
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIMarketBillDialog*, FindMarketBillDialog, UIMarketBillDialog, int)
+#endif  // MS2_GMS2
 
 class Unk_CashMsgBox : public CMsgBoxData { public: };
 
@@ -812,7 +822,7 @@ void UICashShopDialog::FUN_141035e40()
 {
     ATL::CAtlArray<MS2Ptr<CCashInventoryProduct> >& rows = TSingleton<CCashMarketMan>::GetInstance()->GetInventoryProducts();
     if (MS2Ptr<ASButton> spNext = GetChild<ASButton>("m_btnNext")) {
-        int bFullPage = rows.GetCount() == 0x1e;
+        int bFullPage = rows.GetCount() == 0x1e /*GMS2 0x24*/;
         spNext->SetEnabled(bFullPage);
     }
     if (MS2Ptr<ASButton> spPrev = GetChild<ASButton>("m_btnPrev"))
@@ -848,7 +858,7 @@ void UICashShopDialog::FUN_1410360c0()
         MS2Ptr<AScript> spRow(new AScript(2));
         spRow->SetStringMember("productSN", Unk_SocketFormat("{0}", *reinterpret_cast<unsigned*>(&spProduct->m_data.m_n18)));
         spRow->SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spProduct->m_data.m_n28));
-        spRow->SetStringMember("iconPath", spItem->GetIconPath());
+        spRow->SetStringMember("iconPath", spItem->GetIconPath /*GMS2 GetPlainIconPath*/());
         spRow->SetIntMember("saleTag", spProduct->m_data.m_n38);
         __int64 nPrice = spProduct->m_data.m_n30;
         __int64 nSalePrice = spProduct->m_n1c;
@@ -910,7 +920,7 @@ void UICashShopDialog::FUN_141036ca0()
         MS2Ptr<ASObj> spRow(new ASObj(2));
         spRow->SetStringMember("productSN", Unk_SocketFormat("{0}", *reinterpret_cast<unsigned*>(&spProduct->m_data.m_n18)));
         spRow->SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spProduct->m_data.m_n28));
-        spRow->SetStringMember("iconPath", spItem->GetIconPath());
+        spRow->SetStringMember("iconPath", spItem->GetIconPath /*GMS2 GetPlainIconPath*/());
         spRow->SetIntMember("saleTag", spProduct->m_data.m_n38);
         __int64 nPrice = spProduct->m_data.m_n30;
         __int64 nSalePrice = spProduct->m_n1c;
@@ -950,11 +960,48 @@ void UICashShopDialog::FUN_141037360()
 }
 
 // @0x141037880
+#ifndef MS2_GMS2
 void UICashShopDialog::OnChargeCash()
 {
     CString strUrl = GetCashShopPayUrl(DAT_143ab2840);
     reinterpret_cast<Unk_CashWorld*>(WorldService::GetInstance())->FUN_141bd9990(strUrl);
 }
+#else   // MS2_GMS2
+// The global client opens the charge page in its own window while content 0x34 is on; m_n2c8 is 1 until it closes.
+__declspec(noinline) void UICashShopDialog::OnChargeCash()
+{
+    CString strAccount(DAT_143ab2a40);
+    if (strAccount.IsEmpty())
+    {
+        // "this account cannot charge"
+        ShowMessageBox(L"\ucda9\uc804\ud560 \uc218 \uc5c6\ub294 \uacc4\uc815\uc785\ub2c8\ub2e4.", 0, 0, L"");
+    }
+    else if (reinterpret_cast<CContentShutdown&>(reinterpret_cast<char*>(TSingleton<CContentShutdownManager>::GetInstance())[8]).Get((CContentShutdown::Content)0x34) == 1)
+    {
+        if (m_n2c8 != 1)
+        {
+            if (m_p2c0 != 0)
+            {
+                delete m_p2c0;
+                m_p2c0 = 0;
+            }
+            m_p2c0 = new CCashChargeDialog(0);
+            if (static_cast<CCashChargeDialog*>(m_p2c0)->Create(0x94, CWnd::FromHandle(((efd::Win32PlatformService*)FUN_140aadf80())->GetWindowRef())) != 0)
+            {
+                m_n2c8 = 1;
+                static_cast<CCashChargeDialog*>(m_p2c0)->Navigate((LPCSTR)GetChargeUrl());
+                static_cast<CCashChargeDialog*>(m_p2c0)->CenterOnScreen();
+                static_cast<CCashChargeDialog*>(m_p2c0)->ShowWindow(SW_SHOW);
+            }
+        }
+    }
+    else
+    {
+        CString strUrl = GetCashShopPayUrl(DAT_143ab2840);
+        reinterpret_cast<Unk_CashWorld*>(WorldService::GetInstance())->FUN_141bd9990(strUrl);
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1410378d0
 CString UICashShopDialog::GetChargeUrl()
@@ -1012,12 +1059,12 @@ bool UICashShopDialog::CanReceiveItem(int nItemId, int* pnReason, int* pnTab)
         if (*pnTab == -1) {
         }
         else if (g_143ab2a90.IsExtraSlotsMaxed(*pnTab) != 0) {
-            *pnReason = 0xa5b;
+            *pnReason = 0xa5b /*GMS2 0xa75*/;
             return false;
         }
     }
     else if (spItem->HasExpandCharacterSlotFunction() != 0 && DAT_1439f4a84 >= DAT_1439f4a88) {
-        *pnReason = 0xa5c;
+        *pnReason = 0xa5c /*GMS2 0xa76*/;
         return false;
     }
     return true;
@@ -1134,10 +1181,12 @@ bool UICashShopDialog::OnGift(MS2Ptr<TMarketBillDataParam> spParam, const Paymen
         return false;
     if (spParam == 0)
         return false;
+#ifndef MS2_GMS2
     if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x111) == true && (unsigned char)DAT_143ab2943 != 7) {
         FUN_140d73bc0(0xd56, 0, 0, CStringW(L""));
         return false;
     }
+#endif  // !MS2_GMS2
     MS2Ptr<TCashShopBillDataParam> spCash(dynamic_cast<TCashShopBillDataParam*>(spParam.get()));
     if (spCash == 0)
         return false;

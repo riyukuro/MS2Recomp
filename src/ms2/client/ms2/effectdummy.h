@@ -5,6 +5,10 @@
 #include "ms2/ms2layout.h"
 #include <afx.h>
 #include <vector>
+
+#ifdef MS2_GMS2
+#include <string>
+#endif  // MS2_GMS2
 #include "ms2/placeholder/cptred.h"
 #include "ms2/placeholder/ms2svrptr.h"
 #include <NiPoint3.h>
@@ -13,6 +17,7 @@ class TiXmlNode;
 class TiXmlElement;   // game TinyXML element (see effectdummy.cpp)
 
 
+#ifndef MS2_GMS2
 class CEffectDummy : public CPtred
 {
 public:
@@ -41,10 +46,44 @@ public:
     CString m_strParentNode;                                // +0x38 <attachInfo parentNode>
     NiPoint3 m_vTranslate;                             // +0x40 <transform translate>
 };
+#else   // MS2_GMS2
+class CEffectDummy          // a plain record: no base, the names are std::string
+{
+public:
+    CEffectDummy();
+    CEffectDummy(const CEffectDummy& o);
+    ~CEffectDummy();
+
+    CEffectDummy& operator=(const CEffectDummy& o);
+    bool operator==(const CEffectDummy& o) const;
+    bool operator!=(const CEffectDummy& o) const;
+    CEffectDummy* Clone() const;
+    void CopyTo(CEffectDummy* pDest) const;
+    void Parse(TiXmlElement* pNode);
+    void SetName(const char* s) { m_strName = s; }
+    void SetParentNode(const char* s) { m_strParentNode = s; }
+    void SetTranslate(const NiPoint3& v) { m_vTranslate = v; }
+    const char* GetName() const { return m_strName.c_str(); }
+    const char* GetParentNode() const { return m_strParentNode.c_str(); }
+    const NiPoint3& GetTranslate() const { return m_vTranslate; }
+
+    std::string m_strName;                                  // +0x00 <dummy name>
+    std::string m_strParentNode;                            // +0x20 <attachInfo parentNode>
+    float m_fScale;                                         // +0x40 <transform scale>
+    NiPoint3 m_vTranslate;                                  // +0x44 <transform translate>
+    NiPoint3 m_vRotation;                                   // +0x50 <transform rotation>
+    int m_bApplyWorldTransform;                             // +0x5c <attachInfo applyWorldTransform>
+    int m_bApplyLocalScale;                                 // +0x60 <attachInfo applyLocalScale>
+};
+MS2_GMS2_CHECK_OFFSET(CEffectDummy, m_strParentNode, 0x20);
+MS2_GMS2_CHECK_OFFSET(CEffectDummy, m_vTranslate, 0x44);
+MS2_GMS2_CHECK_OFFSET(CEffectDummy, m_bApplyLocalScale, 0x60);
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(CEffectDummy, 0x50);
 MS2_CHECK_OFFSET(CEffectDummy, m_strName, 0x30);
 MS2_CHECK_OFFSET(CEffectDummy, m_vTranslate, 0x40);
 
+#ifndef MS2_GMS2
 // The exe's MS2SvrPtr<CEffectDummy> has a real copy ctor (copy + AddRef, 0x140a521d0) and a move ctor (steal, 0x140a521a0);
 // the shared placeholder's non-const-lvalue "steal" ctor would pick the wrong one for `return *it` and push_back, so the
 // class is specialised here with the same layout and the remaining members unchanged.
@@ -119,3 +158,4 @@ public:
     std::vector<DummyPtr> m_dummies;                        // +0x18
 };
 MS2_CHECK_SIZE(EffectDummyGroup, 0x30);
+#endif  // !MS2_GMS2

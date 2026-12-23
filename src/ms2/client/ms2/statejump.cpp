@@ -38,10 +38,18 @@ float FUN_14059d930(float f);                              // 0x14059d930 fabs
 __int64 FUN_14028d260(float f);                                // 0x14028d260 round to ms  (C3: the definition's __int64 return, read as int)
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 Vector3 FUN_140a0b080(const Vector3& kFrom, const Vector3& kTo, const Vector3& kUp);   // C3: the definer's signature (0x140a0b080), look-at angles
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/lookatangles_gms2.h"
+#endif  // MS2_GMS2
 #define DAT_143a08cf8 (*(efd::Point3*)&efd::Point3::UNIT_Z)                          // the up axis
 
 // The animation service: the sequence id of the model.
 int FUN_140b7f6a0(void* pSvc, const egf::EntityID& kId);   // C3: the real free function (def in statebannerdata)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/animsequence_gms2.h"
+#endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 
@@ -49,7 +57,11 @@ egmAnimation::AnimationService* FUN_141b6f910();
 class Unk_JpConsts { public: char m_pad[0x48e8]; };
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<float>::Get() is 0x140298f40
 class Unk_JpScale { public: };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 // The actor's physics body.
 inline GameObjectController* JpBody(PCBase* p) { return reinterpret_cast<GameObjectController*>(p->GetPhysicsBody()); }
@@ -224,8 +236,10 @@ void StateJump::vfunc_8(double fTime)
         m_n10 = 0x27;
     if (pPC != 0 && pBuff->IsActionKeyPressed(0x30d41))
     {
+#ifndef MS2_GMS2
         if (!IsJumpTimeElapsed())
             return;
+#endif  // !MS2_GMS2
         egf::Entity* pEntity = reinterpret_cast<PC*>(pPC)->FUN_141659af0(1);
         if (pEntity != 0)
         {
@@ -252,7 +266,11 @@ void StateJump::vfunc_8(double fTime)
     }
     else
     {
+#ifndef MS2_GMS2
         if (!FUN_1417b9460() && pPC != 0 && IsJumpTimeElapsed() && FUN_1417d6620() == 0)
+#else   // MS2_GMS2
+        if (!FUN_1417b9460() && FUN_1417d6620() == 0 && pPC != 0)
+#endif  // !MS2_GMS2
         {
             if (pPC->GetRidee())
             {

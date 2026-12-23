@@ -32,7 +32,7 @@ public:
     unsigned __int64 m_50, m_58;    // +0x50, +0x58 (u32 reads, zero-extended)
     CStringW m_60;                  // +0x60
     CStringW memo;                  // +0x68
-    Unk_GuildArray m_70;            // +0x70 0x20-byte array object (ctor 0x1401bfbd0, dtor 0x1401bff10)
+    Unk_GuildArray /*GMS2 ATL::CAtlArray<unsigned char>*/ m_70;            // +0x70 0x20-byte array object (ctor 0x1401bfbd0, dtor 0x1401bff10)
     __int64 m_90;                   // +0x90
     unsigned short m_98;            // +0x98
     int m_9c;                       // +0x9c

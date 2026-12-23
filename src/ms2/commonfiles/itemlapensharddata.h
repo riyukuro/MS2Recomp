@@ -32,17 +32,22 @@ public:
     int m_nNext;                            // +0x20 "NextItemID": the item this one upgrades to (0 = none)
     unsigned m_nMask;                       // +0x24 "EquipPart" bit mask (default 7)
     unsigned m_nMinCount;                   // +0x28 "GroupLapenshardMinCount"
+#ifndef MS2_GMS2
     __int64 m_nMeso;                        // +0x30 "meso"
     MS2SvrPtr<CIngredientContainer> m_spIngredients;    // +0x38 "IngredientItemID1..4" / "IngredientCount1..4"
+#else   // MS2_GMS2
+    CIngredientContainer m_ingredients;     // +0x30 "IngredientItemID1..4" / "IngredientCount1..4"
+    __int64 m_nMeso;                        // +0x60 "meso"
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(CItemLapenshardData, 0x48);
+MS2_CHECK_SIZE(CItemLapenshardData, 0x48 /*GMS2 0x68*/);
 MS2_CHECK_OFFSET(CItemLapenshardData, m_nGroup, 0x18);
 MS2_CHECK_OFFSET(CItemLapenshardData, m_nLevel, 0x1c);
 MS2_CHECK_OFFSET(CItemLapenshardData, m_nNext, 0x20);
 MS2_CHECK_OFFSET(CItemLapenshardData, m_nMask, 0x24);
 MS2_CHECK_OFFSET(CItemLapenshardData, m_nMinCount, 0x28);
-MS2_CHECK_OFFSET(CItemLapenshardData, m_nMeso, 0x30);
-MS2_CHECK_OFFSET(CItemLapenshardData, m_spIngredients, 0x38);
+MS2_CHECK_OFFSET(CItemLapenshardData, m_nMeso, 0x30 /*GMS2 0x60*/);
+MS2_CHECK_OFFSET(CItemLapenshardData, m_spIngredients /*GMS2 m_ingredients*/, 0x38 /*GMS2 0x30*/);
 
 // Bases (RTTI): TSingleton at +0, CCacheData at +0x8, CValidData at +0x30; 0x1b8 bytes.
 class CItemLapenshardTable : public TSingleton<CItemLapenshardTable>, public CCacheData,
@@ -72,7 +77,11 @@ public:
     int HasUpgrade(int nItemId);                               // 0x1405b5a50
     unsigned GetFirstItem(int nGroup);                          // 0x1405b5af0
     unsigned GetItem(int nGroup, unsigned short nLevel);        // 0x1405b5ba0
+#ifndef MS2_GMS2
     static void CheckInit();                                    // 0x1405b7430
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                                // 0x1405bccd0
 
     static bool s_bInit;                                        // 0x143aafda0

@@ -1,0 +1,18 @@
+#gms_va	kms_va	why
+140b5d5d0	1415381c0	~CNetworkService
+1406ca400	140cc1fb0	login error to string id, called by OnLoginResult
+14030f640	1404cbcd0	CGuildSkill::IsUsable, called by the guild skill use
+14030c7e0	1404c83e0	~CGuildJoinRequestSchCond, called by the join request search
+140b8dee0	1416314c0	called by the party search dispatcher
+140b8d520	141630db0	dungeon group list, called by the party result handler
+14055e170	140a03620	AddRecord with the record constructor expanded
+14055e0b0	140a03530	the dungeon room test of the record group, called by the three record functions
+14055e420	140a03870	record by id, called by the two amount functions
+14055ea60	140a04150	removes the record of one group
+140cbd520	14185b200	table reset, called first by the trade reset
+1401eb950	1401c9cb0	finds the block of an action, called by the block manager
+140953450	14116bdc0	constructor called by world service 1, body same
+1405d45a0	140b21190	opens the reward list window (0x4efc), command 11
+1405d45c0	0	command 9, GMS2 only
+140846cd0	140f3ae40	expense reward window: close if open, show when the room exists
+14055e3b0	140a037d0	adds an amount to one record, called by the damage recorder

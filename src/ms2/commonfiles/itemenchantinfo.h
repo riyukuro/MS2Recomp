@@ -54,7 +54,11 @@ class CItemEnchantInfo : public CPtred {
 public:
     CItemEnchantInfo(int,int);
     ~CItemEnchantInfo() = default;
+#ifndef MS2_GMS2
     static int Version() { return 1; }
+#else   // MS2_GMS2
+    static int Version();   // the new charge rule is a feature
+#endif  // !MS2_GMS2
     MS2Ptr<CItemEnchantInfo> Clone();
     void Reset();
     int GetAttemptCount();
@@ -90,10 +94,18 @@ public:
     void FUN_14058ce60();
 private:
     MS2_LAYOUT_FRIEND;
+#ifndef MS2_GMS2
     int m_id,m_rarity,m_level,m_charge,m_version;
+#else   // MS2_GMS2
+    int m_level,m_charge,m_version;
+#endif  // !MS2_GMS2
     Unk_EnchantHistory m_history;
     Unk_EnchantMap m_options;
     bool m_dirty;
+
+#ifdef MS2_GMS2
+    int m_id,m_rarity;   // +0x8c, +0x90
+#endif  // MS2_GMS2
 };
 MS2_CHECK_SIZE(CItemEnchantInfo,0x98);
 MS2_CHECK_OFFSET(CItemEnchantInfo,m_history,0x30);

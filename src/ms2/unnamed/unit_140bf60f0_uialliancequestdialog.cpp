@@ -124,6 +124,10 @@ class Unk_NpcTableCli* GetNpcDataTableCli();   // C3: was GetNpcDataTableCli
 CString FUN_140cc2c70(const CString& strPath);                          // the full path of an illust
 CStringW FUN_1401aa6a0(int nId);                                        // npc name
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/npcname_gms2.h"
+#endif  // MS2_GMS2
+
 // out-of-unit callees (names describe uses)
 class Unk_BmPriceMgr* GetLuaClient();   // C3: was GetLuaClient
 class Unk_AqInventory { public: char m_pad; };
@@ -506,7 +510,7 @@ void UIAllianceQuestDialog::FUN_140bf7630()
             row.FUN_1409c0e60("group", L"");
             row.FUN_1409c0e60("desc", L"");
             row.FUN_1409c0e60("exp", L"");
-            row.SetIntMember("enabled", 0);
+            row.SetIntMember /*GMS2 row.PutInt*/("enabled", 0);
             row.FUN_1409c0e60("buttonStr", L"");
             row.SetWStringMember("complete", strRequire);
             reinterpret_cast<ASCoreList*>(spList.operator->())->AddItem(row);   // C3: the ASCoreList method
@@ -536,11 +540,11 @@ void UIAllianceQuestDialog::FUN_140bf7630()
                 strGrade = "Special";
             ASObj row(2);
             row.SetMemberUInt("id", nQuest);
-            row.SetWStringMember("group", GetQuestName(nQuest));
-            row.SetWStringMember("desc", GetQuestDescFameUI(nQuest));
-            row.SetStringMember("grade", strGrade);
-            row.SetWStringMember("exp", strReward);
-            row.SetBoolMember("expIcon", FUN_140761ba0(nQuest, 1) != 0);
+            row.SetWStringMember /*GMS2 row.PutWString*/("group", GetQuestName(nQuest));
+            row.SetWStringMember /*GMS2 row.PutWString*/("desc", GetQuestDescFameUI(nQuest));
+            row.SetStringMember /*GMS2 row.PutString*/("grade", strGrade);
+            row.SetWStringMember /*GMS2 row.PutWString*/("exp", strReward);
+            row.SetBoolMember /*GMS2 row.PutBool*/("expIcon", FUN_140761ba0(nQuest, 1) != 0);
             if (spData->m_complete.m_choiceRewards.GetCount() > 0)
             {
                 const CQuestData::QuestRewardItem& rItem = spData->m_complete.m_choiceRewards[0];
@@ -585,8 +589,8 @@ void UIAllianceQuestDialog::FUN_140bf7630()
                 strButton = GetStringCommonByKey(L"s_alliance_quest_complete");
                 bEnabled = ((class CQuestManager*)FUN_140764020())->IsQuestComplete(nQuest);
             }
-            row.SetIntMember("enabled", bEnabled);
-            row.SetWStringMember("buttonStr", strButton);
+            row.SetIntMember /*GMS2 row.PutInt*/("enabled", bEnabled);
+            row.SetWStringMember /*GMS2 row.PutWString*/("buttonStr", strButton);
             reinterpret_cast<ASCoreList*>(spList.operator->())->AddItem(row);   // C3: the ASCoreList method
         }
         reinterpret_cast<ASButton*>(spList.operator->())->vfunc_24(true);   // C3: slot 24 validateNow
@@ -619,7 +623,11 @@ int UIAllianceQuestDialog::CanAcceptAllQuests()
         MS2Ptr<CQuestData> spData = GetQuestData(nQuest);
         if (!spData)
             continue;
+#ifndef MS2_GMS2
         if (FUN_14074b070(spData.get()) != 2 && FUN_14074b070(spData.get()) != 3)
+#else   // MS2_GMS2
+        if (spData->m_20 != 2 && spData->m_20 != 3)
+#endif  // !MS2_GMS2
             continue;
         if (spData->m_require.m_unrequireGroup.GetCount() != 0)
             continue;
@@ -641,7 +649,11 @@ int UIAllianceQuestDialog::CanCompleteAllQuests()
         MS2Ptr<CQuestData> spData = GetQuestData(nQuest);
         if (!spData)
             continue;
+#ifndef MS2_GMS2
         if (FUN_14074b070(spData.get()) != 2 && FUN_14074b070(spData.get()) != 3)
+#else   // MS2_GMS2
+        if (spData->m_20 != 2 && spData->m_20 != 3)
+#endif  // !MS2_GMS2
             continue;
         if (((class CQuestManager*)FUN_140764020())->FUN_140746ba0(nQuest, 0, 0) != 0)
             continue;
@@ -726,7 +738,11 @@ void UIAllianceQuestDialog::CollectAcceptableQuests()
         MS2Ptr<CQuestData> spData = GetQuestData(nQuest);
         if (!spData)
             continue;
+#ifndef MS2_GMS2
         if (FUN_14074b070(spData.get()) != 2 && FUN_14074b070(spData.get()) != 3)
+#else   // MS2_GMS2
+        if (spData->m_20 != 2 && spData->m_20 != 3)
+#endif  // !MS2_GMS2
             continue;
         if (spData->m_require.m_unrequireGroup.GetCount() != 0)
             continue;
@@ -748,7 +764,11 @@ void UIAllianceQuestDialog::CollectCompletableQuests()
         MS2Ptr<CQuestData> spData = GetQuestData(nQuest);
         if (!spData)
             continue;
+#ifndef MS2_GMS2
         if (FUN_14074b070(spData.get()) != 2 && FUN_14074b070(spData.get()) != 3)
+#else   // MS2_GMS2
+        if (spData->m_20 != 2 && spData->m_20 != 3)
+#endif  // !MS2_GMS2
             continue;
         if (((class CQuestManager*)FUN_140764020())->FUN_140746ba0(nQuest, 0, 0) != 0)
             continue;

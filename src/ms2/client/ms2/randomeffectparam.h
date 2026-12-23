@@ -37,6 +37,12 @@ private:
 };
 MS2_CHECK_SIZE(Unk_Random, 0x40);
 
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_Unk_Random__dtor
+inline Unk_Random::~Unk_Random() {}
+#endif
+#endif  // MS2_GMS2
+
 // 0x68 bytes. ctor 0x1416f4e10, implicit dtor 0x1416f4eb0.
 class Unk_WeightedPicker
 {

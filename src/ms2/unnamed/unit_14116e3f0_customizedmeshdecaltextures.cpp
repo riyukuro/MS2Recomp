@@ -65,7 +65,7 @@ void SetFloatsExtraData(NiObjectNET* pObject, const NiFixedString& kKey, unsigne
 // Applies the skin decal: a private copy of the texturing property gets the decal parameters, the decal texture as shader map 1
 // and (bTint) the tint mask as shader map 2 with its three colours.
 // @0x14116e3f0
-bool FUN_14116e3f0(NiMesh* pMesh, float fA, float fB, float fC, float fD, int bTint, const CString& strTexture,
+bool FUN_14116e3f0(NiMesh* pMesh, float fA, float fB, float fC, float fD, int bTint, const CString& strTexture /*GMS2 strTexture, const CString& strControl*/,
     const NiColor& kColor0, const NiColor& kColor1, const NiColor& kColor2)
 {
     NiTexturingProperty* pTexturing = NiDynamicCast(NiTexturingProperty, pMesh->GetProperty(8));

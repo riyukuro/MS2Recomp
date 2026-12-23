@@ -45,9 +45,9 @@ CStringW FUN_14062ad80(MS2Ptr<CItem> spItem);               // the gemstone desc
 // movie clip instantiations into that one body. Its result is MS2Ptr<Unk_CadCheck>; this view of it is MS2Ptr<ASMovieClip>
 // for every member, and its dtor is the same body (0x1409b4a90, folded with MS2Ptr<ASMovieClip>'s).
 class Unk_CadCheck;
-template<> class MS2Ptr<Unk_CadCheck> : public MS2Ptr<ASMovieClip> { public: ~MS2Ptr(); };
+template<> class MS2Ptr<Unk_CadCheck> : public MS2Ptr<ASMovieClip> { public: ~MS2Ptr /*GMS2 MS2Ptr() {} void GmsMS2Ptr*/(); };
 class Unk_CadNode : public ASDisplayObjectContainer { public:
-    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName);
+    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName /*GMS2 strName) { return FUN_140bc74a0<T>(m_value, strName); } template<class T> MS2Ptr<T> FUN_140bc74a0(const Scaleform::GFx::Value& v, const CString& strChild*/);
 };
 // The child lookups of the AS container wrappers (defined in unit_140cff310_gfxutilwrappers).
 class Unk_Finder : public ASDisplayObjectContainer
@@ -155,7 +155,7 @@ void GemStoneSlot::SetSlotText(ASSlot* pSlot, MS2Ptr<CItem> spItem, bool bLocked
         strText = FUN_14062ad80(spItem);
     else
         strText = bLocked ? L"$s_itemsocketsystem_gemstonemanage_msg_socket_lock" : L"$s_itemsocketsystem_gemstonemanage_msg_socket_empty";
-    ((class AScript*)(pSlot))->SetWStringMember("text", strText);
+    ((class AScript*)(pSlot))->SetWStringMember /*GMS2 PutWString*/("text", strText);
 }
 
 // @0x140cfddf0

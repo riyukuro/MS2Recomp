@@ -117,7 +117,11 @@ void UpperHpBarEntity::SetClip(MS2Ptr<ASUIComponent> clip){
 MS2_REPLACE_METHOD(0x141B4A8B0, UpperHpBarEntity, SetClip, 686, 0x8A562DEA);
 
 // @0x141b4ab70
+#ifndef MS2_GMS2
 bool UpperHpBarEntity::DestroyEntity(const int& id){if(m_id!=id)return false;m_id=0;m_hp=0;if(m_clip.get())m_clip->Invoke("destroyEntity",GetFontName(id));return true;}
+#else   // MS2_GMS2
+bool UpperHpBarEntity::DestroyEntity(const int& id){if(m_id!=id)return false;m_id=0;m_hp=0;if(m_clip.get()){CString strId=GetFontName(id);m_clip->Invoke("destroyEntity",strId);}return true;}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141B4AB70, UpperHpBarEntity, DestroyEntity, 215, 0xE47BB395);
 
 // @0x141b4ac50
@@ -287,10 +291,18 @@ void UIUpperHpBar::vfunc_o70_2(const void* pId){
  if(entity.DestroyEntity(kind))m_current=0;
 }
 MS2_REPLACE_METHOD_VIA(0x141B4C3E0, UIUpperHpBar, UIEntityEventListener, vfunc_o70_2, 203, 0xF66E7D53);
+
+#ifdef MS2_GMS2
+int IsUpperHpBarHidden();   // uinametag.cpp: the name tag mode was set on a survival field
+#endif  // MS2_GMS2
 // @0x141b4c510
 void UIUpperHpBar::FUN_141b4c510(PCBase* actor,int kind){
  if(m_30==0)return;
  if((((CUIService*)(TSingleton<CUIService>::GetInstance()))->IsDialogOpen((eUIClassID)(0x4e96)))!=0||(((CUIService*)(TSingleton<CUIService>::GetInstance()))->IsDialogOpen((eUIClassID)(0x4ec4)))!=0)return;
+
+#ifdef MS2_GMS2
+ if(IsUpperHpBarHidden()!=0)return;
+#endif  // MS2_GMS2
  UpperHpBarEntity& e=GetEntity(actor);
  if(!FUN_141b4d630(e,kind,((class GameObject*)(void*)(actor))->GetObjectId()))return;
  if(!TryShowEntity(e))return;
@@ -333,7 +345,7 @@ void UIUpperHpBar::FUN_141b4c510(PCBase* actor,int kind){
   bool changed=ui->FUN_141986d30()!=0&&buff.get()!=ui->GetBuff().get();
   if(changed)ui->vfunc_3();
   if(buff.get()!=0){
-   if(*(int*)((char*)buff.operator->()->GetLevelData()+0x2b0)!=0)ui->SetBuff(buff);
+   if(*(int*)((char*)buff.operator->()->GetLevelData()+0x2b0 /*GMS2 0xdc8*/)!=0)ui->SetBuff(buff);
   }
  }
  m_current=&e;

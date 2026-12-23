@@ -419,8 +419,8 @@ void UIVIPGoodsShopDialog::OnClickBuyGoods(int nGoodsId)
     if (pPlayer == 0)
         return;
     if (((class PC*)(class PCBase*)(pPlayer))->IsVip() != 0) {
-        unsigned nDays = *reinterpret_cast<Common::Constants::Value<unsigned int>*>((Unk_VgConstUInt*)(((unsigned char*)GetClientConstants()) + 0x6f40))->Get();
-        __int64 nWindow = *reinterpret_cast<Common::Constants::Value<unsigned int>*>((Unk_VgConstUInt*)(((unsigned char*)GetClientConstants()) + 0x6f40))->Get() * 60 * 60 * 24;
+        unsigned nDays = *reinterpret_cast<Common::Constants::Value<unsigned int>*>((Unk_VgConstUInt*)(((unsigned char*)GetClientConstants()) + 0x6f40 /*GMS2 0x7548*/))->Get();
+        __int64 nWindow = *reinterpret_cast<Common::Constants::Value<unsigned int>*>((Unk_VgConstUInt*)(((unsigned char*)GetClientConstants()) + 0x6f40 /*GMS2 0x7548*/))->Get() * 60 * 60 * 24;
         if (((class PC*)(class PCBase*)(pPlayer))->FUN_141662e90() - GetServerTime() > nWindow) {
             CMsTime until(((class PC*)(class PCBase*)(pPlayer))->FUN_141662e90() - nWindow);
             int nMinute = until.GetMinute();

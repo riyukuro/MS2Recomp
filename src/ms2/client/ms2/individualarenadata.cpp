@@ -139,6 +139,7 @@ CIndividualArenaDataTable::DataPtr CIndividualArenaDataTable::GetData(int nArena
     return p;
 }
 
+#ifndef MS2_GMS2
 // @0x14051b1c0
 void CIndividualArenaDataTable::CheckInit()
 {
@@ -149,6 +150,7 @@ void CIndividualArenaDataTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14051c4f0
 void CIndividualArenaDataTable::SetInit(bool b)

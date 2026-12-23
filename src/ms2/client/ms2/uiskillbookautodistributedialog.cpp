@@ -211,7 +211,7 @@ int UISkillBookAutoDistributeDialog::vfunc_28(const char* szMethod, const Scalef
             m_nSelected = data.PopInt() - 1;
             if (m_names.GetCount() > m_nSelected)
             {
-                CStringW strText = FUN_14028dfa0<CStringW>(L"s_msg_skillbook_auto_distribute_msgbox", GetStringCommonByKey(m_names[m_nSelected]));
+                CStringW strText = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(L"s_msg_skillbook_auto_distribute_msgbox", GetStringCommonByKey(m_names[m_nSelected]));
                 ShowMessageBox(strText, 1, static_cast<IMessageListener*>(this), L"onDistribute");
             }
         }
@@ -363,13 +363,19 @@ typedef Delegate<bool(int, const CMsgBoxData&)> SkillBoxDelegate;
 typedef Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)> SkillClickDelegate;
 
 // job code -> (rank -> skill points), and job code -> extra skill points (data of other units).
+#ifndef MS2_GMS2
 struct Unk_Be790B : public std::map<int, std::map<int, long> > {};
 extern Unk_Be790B DAT_143ab32e8;
 extern std::map<int, long> DAT_143ab32f8;
+#endif  // !MS2_GMS2
 
 // ---- unit-local views of exe objects (the skill window) ----
 
 class Unk_PCSkillTree : public CSkillTierOptionManager { };   // the tier option level
+
+#ifdef MS2_GMS2
+class Unk_PCBaseBuffs { public: unsigned short GetSkillLevel(unsigned nSkillId); };   // bonus levels of the active effects
+#endif  // MS2_GMS2
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 class JobTable;
 UIRewardNotify* FindRewardNotify(int nWindow);
@@ -408,18 +414,31 @@ void ShowSystemNotice(const CStringW& strText, int nA, int nB);                /
 void FUN_1412751b0(const CStringW& strText, int nType);                     // toast
 int PlaySystemSound(const CString& strSound, const CString& strOption);      // play a sound
 void FUN_140a36d00(const CString& strPrefix);                                     // clear the slot list of the movie
+#ifndef MS2_GMS2
 void FUN_140a36c30(const CString& strPrefix, std::vector<JobSkillPtr>& skills);   // fill it
+#else   // MS2_GMS2
+void FUN_140a36c30(const CString& strPrefix, JobSkillList& skills);   // fill it
+#endif  // !MS2_GMS2
 class Unk_SoundSink* GetKeyTable();   // C3: was GetKeyTable
 class CKeyTable   // C3: member view (ckeytable.h)
 {
 public:
     int FUN_140a700b0();                                    // the current quick slot page
 };
+
+#ifdef MS2_GMS2
+inline int CKeyTable::FUN_140a700b0()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1a8);   // the page
+}
+#endif  // MS2_GMS2
 int FUN_14092fac0(int nSkillId, int nA, __int64 nB, int nPage);                // register a shortcut
 int PlaySystemSound(const CString& strSound, const CString& strOption);      // play a sound
 MS2Ptr<CMsgBoxData> CreateMessageBox(int nType, CStringW text, void* pListener, CStringW tag);   // create a message box
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);                                // show it
+#ifndef MS2_GMS2
 unsigned short FUN_1406438e0(JobSkillData* pData, unsigned short nLevel);
+#endif  // !MS2_GMS2
 
 // the three view classes of the movie children (vfunc 24 repaints)
 class Unk_SkillPacketView : public UIDialog { public: void FUN_vfunc_79_base(CInPacket& packet); };
@@ -524,6 +543,15 @@ void UISkillBookTreeDialog::vfunc_67()
 // @0x140ec5460
 int UISkillBookTreeDialog::vfunc_73()
 {
+
+#ifdef MS2_GMS2
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xae))
+    {
+        MS2Ptr<CFieldDataCli> spField = ((WorldService*)(WorldService::GetInstance()))->GetFieldData();
+        if (spField != 0 && spField->IsSurvivalField())
+            return 0;
+    }
+#endif  // MS2_GMS2
     return UIDialog::vfunc_73();
 }
 
@@ -551,8 +579,19 @@ void UISkillBookTreeDialog::vfunc_26()
 // @0x140ecb130
 int UISkillBookTreeDialog::GetJobSkillPoint(int nJobLevel)
 {
+#ifndef MS2_GMS2
     std::map<int, long> points = DAT_143ab32e8[nJobLevel];
     return points[m_nJobLevel];
+#else   // MS2_GMS2
+    SubJobPointMapPtr spPoints;
+    unsigned nPoint = 0;
+    if (DAT_143ab32e8.Lookup((Unk_SkillPointSource)nJobLevel, spPoints))
+    {
+        if (spPoints.get() != 0)
+            spPoints->Lookup(reinterpret_cast<T_eSubJobLevel&>(m_nJobLevel), nPoint);
+    }
+    return nPoint;
+#endif  // !MS2_GMS2
 }
 
 // @0x140ecf2d0
@@ -636,7 +675,7 @@ int UISkillBookTreeDialog::CheckApply(bool bNotify)
     if (((class Unk_SkillService*)((void*)GetClientPlatform()))->State() == 1)
     {
         if (bNotify == true)
-            ShowMessageBox(FUN_14028dee0(0x688, *reinterpret_cast<Common::Constants::Value<int>*>(((char*)GetClientConstants()) + 0x6aa8)->Get(), BlockFormat(0x5c0)), 0, 0, L"");
+            ShowMessageBox(FUN_14028dee0(0x688, *reinterpret_cast<Common::Constants::Value<int>*>(((char*)GetClientConstants()) + 0x6aa8 /*GMS2 0x70b0*/)->Get(), BlockFormat(0x5c0)), 0, 0, L"");
         return 1;
     }
     return 0;
@@ -655,7 +694,7 @@ void UISkillBookTreeDialog::PlayChangeEffect(int nSkillId)
 // @0x140ecc850
 void UISkillBookTreeDialog::UpdateSubJobLevel()
 {
-    m_30->Invoke("SetSelectedSubJobLevel", m_nJobLevel - 1);
+    m_30->Invoke("SetSelectedSubJobLevel", m_nJobLevel - 1 /*GMS2 0*/);
 }
 
 // @0x140ecb540
@@ -715,7 +754,7 @@ void UISkillBookTreeDialog::RegisterShortcut(int nSkillId)
 bool UISkillBookTreeDialog::AddPaidTab(CStringW strName)
 {
     SelectTab(AddTab(strName, 1));
-    RequestTree(m_nShownTabId, 0, 0);
+    RequestTree(m_nShownTabId, 0, 0 /*GMS2 2*/);
     RefreshTabButtons(1);
     RefreshSlots(0);
     return true;
@@ -730,7 +769,7 @@ void UISkillBookTreeDialog::RenameTab(__int64 nTabId, CStringW strName)
     spTab->m_strName = strName;
     if (m_30.get() != 0)
         m_30->Invoke("renameTab", (unsigned __int64)nTabId, CStringW(strName));
-    RequestTree(nTabId, 0, 0);
+    RequestTree(nTabId, 0, 0 /*GMS2 2*/);
 }
 
 // @0x140ecb300
@@ -745,6 +784,7 @@ void UISkillBookTreeDialog::RefreshSlots(int bKeep)
         return;
     if (bKeep == 0)
     {
+#ifndef MS2_GMS2
         std::vector<JobSkillPtr> skills;
         m_spSimulator->GetMerged(skills, 0);
         FUN_140a36d00(m_strSlotPrefix);
@@ -761,6 +801,20 @@ void UISkillBookTreeDialog::RefreshSlots(int bKeep)
             m_slotOrder.SetAt(spSkill->GetID(), nSlot);
             nIndex++;
         }
+#else   // MS2_GMS2
+        JobSkillList skills;
+        m_spSimulator->GetMerged(skills, 2);
+        FUN_140a36d00(m_strSlotPrefix);
+        FUN_140a36c30(m_strSlotPrefix, skills);
+        m_slotOrder.RemoveAll();
+        int nIndex = 0;
+        for (POSITION pos = skills.GetHeadPosition(); pos != 0; skills.GetNext(pos))
+        {
+            JobSkillPtr spSkill = skills.GetAt(pos);
+            m_slotOrder.SetAt(spSkill->GetID(), nIndex);
+            nIndex++;
+        }
+#endif  // !MS2_GMS2
     }
     RefreshJob();
     if (bKeep != 0)
@@ -782,15 +836,25 @@ __int64 UISkillBookTreeDialog::AddTab(const CStringW& strName, int bFree)
         return 0;
     MS2Ptr<CSkillBookTreeTabConfig> spTab(new CSkillBookTreeTabConfig);
     spTab->m_strName = strName;
+#ifndef MS2_GMS2
     std::vector<JobSkillPtr> skills;
     ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetSkills(skills, 0, true);
+#else   // MS2_GMS2
+    JobSkillList skills;
+    ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetSkills(skills, 0, 0, 1);
+    ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetSkills(skills, 0, 1, 1);
+#endif  // !MS2_GMS2
     MS2Ptr<CSkillPointSimulator> spSim(new CSkillPointSimulator);
+#ifndef MS2_GMS2
     spSim->Reset(pPlayer->vfunc_78(), reinterpret_cast<PC*>(pPlayer)->GetSubJob(), skills, DAT_143ab32f8, GetCharacterLevel(pPlayer));
+#else   // MS2_GMS2
+    spSim->Reset(pPlayer->vfunc_78(), reinterpret_cast<PC*>(pPlayer)->GetSubJob(), skills, DAT_143ab32f8);
+#endif  // !MS2_GMS2
     if (bFree != 0)
-        spSim->ResetRank(0);
+        spSim->ResetRank(0 /*GMS2 2*/);
     ATL::CAtlArray<unsigned> ids;
     ATL::CAtlArray<unsigned> points;
-    spSim->GetUsedPoints(ids, points, 0);
+    spSim->GetUsedPoints(ids, points, 0 /*GMS2 2*/);
     for (unsigned i = 0; i < ids.GetCount(); i++)
     {
         unsigned nSkill = ids[i];
@@ -810,10 +874,20 @@ void UISkillBookTreeDialog::LoadTab(MS2Ptr<CSkillBookTreeTabConfig> spTab)
     MyPC* pPlayer = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
         return;
+#ifndef MS2_GMS2
     std::vector<JobSkillPtr> skills;
     ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetSkills(skills, 0, true);
+#else   // MS2_GMS2
+    JobSkillList skills;
+    ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetSkills(skills, 0, 0, 1);
+    ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetSkills(skills, 0, 1, 1);
+#endif  // !MS2_GMS2
     MS2Ptr<CSkillPointSimulator> spSim(new CSkillPointSimulator);
+#ifndef MS2_GMS2
     spSim->Reset(pPlayer->vfunc_78(), reinterpret_cast<PC*>(pPlayer)->GetSubJob(), skills, DAT_143ab32f8, GetCharacterLevel(pPlayer));
+#else   // MS2_GMS2
+    spSim->Reset(pPlayer->vfunc_78(), reinterpret_cast<PC*>(pPlayer)->GetSubJob(), skills, DAT_143ab32f8);
+#endif  // !MS2_GMS2
     ATL::CAtlArray<unsigned> ids;
     ATL::CAtlArray<unsigned> points;
     for (POSITION pos = spTab->m_slots.GetStartPosition(); pos != 0; spTab->m_slots.GetNext(pos))
@@ -824,7 +898,7 @@ void UISkillBookTreeDialog::LoadTab(MS2Ptr<CSkillBookTreeTabConfig> spTab)
         points.Add(nPoint);
     }
     spSim->AutoDistribute(ids, points);
-    spSim->Commit(0);
+    spSim->Commit(0 /*GMS2 2*/);
     m_simulators.SetAt(spTab->m_nId, spSim);
 }
 
@@ -841,12 +915,22 @@ void UISkillBookTreeDialog::RefreshTabs(__int64 nTabId)
     if (!m_simulators.Lookup(spTab->m_nId, spSim))
         return;
     spTab->m_slots.RemoveAll();
+#ifndef MS2_GMS2
     std::vector<JobSkillPtr> skills;
     ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetSkills(skills, 0, true);
+#else   // MS2_GMS2
+    JobSkillList skills;
+    ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetSkills(skills, 0, 0, 1);
+    ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetSkills(skills, 0, 1, 1);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     spSim->Reset(pPlayer->vfunc_78(), reinterpret_cast<PC*>(pPlayer)->GetSubJob(), skills, DAT_143ab32f8, GetCharacterLevel(pPlayer));
+#else   // MS2_GMS2
+    spSim->Reset(pPlayer->vfunc_78(), reinterpret_cast<PC*>(pPlayer)->GetSubJob(), skills, DAT_143ab32f8);
+#endif  // !MS2_GMS2
     ATL::CAtlArray<unsigned> ids;
     ATL::CAtlArray<unsigned> points;
-    spSim->GetUsedPoints(ids, points, 0);
+    spSim->GetUsedPoints(ids, points, 0 /*GMS2 2*/);
     for (unsigned i = 0; i < ids.GetCount(); i++)
     {
         unsigned nSkill = ids[i];
@@ -937,9 +1021,9 @@ bool UISkillBookTreeDialog::OnCloseConfirm(int nResult, const CMsgBoxData& box)
 {
     if (nResult == 0)
     {
-        RequestTree(0, 0, 0);
+        RequestTree(0, 0, 0 /*GMS2 2*/);
         SelectTab(m_nTabId);
-        RequestJob(0, 0, 0);
+        RequestJob(0, 0, 0 /*GMS2 2*/);
         FUN_1412751b0(GetStringCommonByKey(L"s_msg_skillbook_apply_skill"), 0x14);
     }
     FUN_14151f200();
@@ -952,20 +1036,20 @@ bool UISkillBookTreeDialog::OnResetConfirm(int nResult, const CMsgBoxData& box)
 {
     if (nResult == 0)
     {
-        int nRank = 0;
+        int nRank = 0 /*GMS2 2*/;
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xca))
         {
             int nArgs = box.FUN_141a02e50(0, 0);
-        if (nArgs > 1)
+        if (nArgs > 1 /*GMS2 0*/)
             {
                 bool bFirst = const_cast<CMsgBoxData&>(box).IsCheckbox0Checked();
                 bool bSecond = const_cast<CMsgBoxData&>(box).IsCheckbox1Checked();
                 if (bFirst && bSecond)
-                    nRank = 0;
+                    nRank = 0 /*GMS2 2*/;
                 else if (bFirst)
-                    nRank = 1;
+                    nRank = 1 /*GMS2 0*/;
                 else if (bSecond)
-                    nRank = 2;
+                    nRank = 2 /*GMS2 1*/;
             }
         }
         m_spSimulator->ResetRank(nRank);
@@ -982,7 +1066,7 @@ bool UISkillBookTreeDialog::OnResetConfirm(int nResult, const CMsgBoxData& box)
         {
             RefreshSlots(1);
         }
-        FUN_1412751b0(GetStringCommonByKey(L"s_msg_skillbook_reset_skill"), 0x14);
+        FUN_1412751b0(GetStringCommonByKey(L"s_msg_skillbook_reset_skill"), 0x14 /*GMS2 0xe*/);
     }
     FUN_14151f200();
     return true;
@@ -993,22 +1077,22 @@ bool UISkillBookTreeDialog::OnApplyConfirm(int nResult, const CMsgBoxData& box)
 {
     if (nResult == 0)
     {
-        int nRank = 0;
+        int nRank = 0 /*GMS2 2*/;
         int nArgs = box.FUN_141a02e50(0, 0);
-        if (nArgs > 1)
+        if (nArgs > 1 /*GMS2 0*/)
         {
             bool bFirst = const_cast<CMsgBoxData&>(box).IsCheckbox0Checked();
             bool bSecond = const_cast<CMsgBoxData&>(box).IsCheckbox1Checked();
             if (bFirst && bSecond)
-                nRank = 0;
+                nRank = 0 /*GMS2 2*/;
             else if (bFirst)
-                nRank = 1;
+                nRank = 1 /*GMS2 0*/;
             else if (bSecond)
-                nRank = 2;
+                nRank = 2 /*GMS2 1*/;
         }
         RequestTree(m_nShownTabId, 0, nRank);
         RequestJob(0, 0, nRank);
-        FUN_1412751b0(GetStringCommonByKey(L"s_msg_skillbook_apply_skill"), 0x14);
+        FUN_1412751b0(GetStringCommonByKey(L"s_msg_skillbook_apply_skill"), 0x14 /*GMS2 0xe*/);
     }
     FUN_14151f200();
     return true;
@@ -1023,8 +1107,8 @@ bool UISkillBookTreeDialog::OnApplyTabConfirm(int nResult, const CMsgBoxData& bo
         if (spTab == 0)
             return false;
         m_nTabId = spTab->m_nId;
-        RequestTree(0, 1, 0);
-        RequestJob(0, 1, 0);
+        RequestTree(0, 1, 0 /*GMS2 2*/);
+        RequestJob(0, 1, 0 /*GMS2 2*/);
         ShowSystemNotice(FUN_14028dfa0<CStringW>(L"s_skillbook_tree_config_apply_tab", spTab->m_strName), 1, 1);
     }
     FUN_14151f200();
@@ -1075,7 +1159,9 @@ bool UISkillBookTreeDialog::OnAddTabConfirm(int nResult, const CMsgBoxData& box)
             return false;
         Unk_BlockList command(0x4f2d);
         command.Add("AddTab", CStringW(strName), 0);
+#ifndef MS2_GMS2
         command.SetEnabled(true);
+#endif  // !MS2_GMS2
         if (((class Unk_SkillService*)((void*)GetClientPlatform()))->Execute(command) == 1)
             return AddPaidTab(CStringW(strName));
     }
@@ -1097,7 +1183,7 @@ bool UISkillBookTreeDialog::OnAddTabPayConfirm(int nResult, const CMsgBoxData& b
             if (spCoupon.get() != 0)
                 bHasCoupon = 1;
         }
-        unsigned __int64 nPrice = *reinterpret_cast<Common::Constants::Value<unsigned int>*>(((char*)GetClientConstants()) + 0x8bb8)->Get();
+        unsigned __int64 nPrice = *reinterpret_cast<Common::Constants::Value<unsigned int>*>(((char*)GetClientConstants()) + 0x8bb8 /*GMS2 0x9240*/)->Get();
         int bEnough = 0;
         if (((class Unk_SkillService*)((void*)GetClientPlatform()))->HasMoney(nPrice) == true)
             bEnough = 1;
@@ -1191,16 +1277,23 @@ void UISkillBookTreeDialog::RequestJob(int bConfirm, int bAll, int nRank)
         return;
     if (IsCurrentTab(m_nShownTabId) == 0)
     {
-        RequestTree(m_nShownTabId, nRank, 0);
+        RequestTree(m_nShownTabId, nRank, 0 /*GMS2 2*/);
         return;
     }
+#ifndef MS2_GMS2
     std::vector<JobSkillPtr> skills;
     if (bAll != 0)
         m_spSimulator->GetSnapshot(skills, 0);
+#else   // MS2_GMS2
+    JobSkillList skills;
+    if (bAll != 0)
+        m_spSimulator->GetSnapshot(skills, 2);
+#endif  // !MS2_GMS2
     else
         m_spSimulator->GetMerged(skills, nRank);
     COutPacket packet(static_cast<int>(SendOp::Job), 0);
     packet.Encode1(bConfirm != 0 ? 0xb : 9);
+#ifndef MS2_GMS2
     packet.Encode4(skills.size());
     std::vector<JobSkillPtr>& range = skills;
     JobSkillPtr* it = ((std::vector<MS2Ptr<JobSkill>, std::allocator<MS2Ptr<JobSkill>>>*)(void*)(&range))->_Unchecked_begin();
@@ -1212,14 +1305,31 @@ void UISkillBookTreeDialog::RequestJob(int bConfirm, int bAll, int nRank)
         packet.Encode2(spSkill->m_nLevel);
         packet.WriteBool(spSkill->m_bLearned);
     }
+#else   // MS2_GMS2
+    packet.Encode4((unsigned)skills.GetCount());
+    for (POSITION pos = skills.GetHeadPosition(); pos != 0; skills.GetNext(pos))
+    {
+        JobSkillPtr spSkill = skills.GetAt(pos);
+        if (spSkill == 0)
+            continue;
+        packet.Encode4(spSkill->GetID());
+        packet.Encode2(spSkill->m_nLevel);
+        packet.WriteBool(spSkill->m_bLearned != 0);
+    }
+#endif  // !MS2_GMS2
     FUN_140710590(packet);
     m_nWaitServer = 1;
+#ifndef MS2_GMS2
     std::vector<JobSkillPtr> applied;
+#else   // MS2_GMS2
+    JobSkillList applied;
+#endif  // !MS2_GMS2
     if (bAll == 0)
     {
         m_spSimulator->GetChanged(applied, nRank);
         m_spSimulator->Commit(nRank);
     }
+#ifndef MS2_GMS2
     std::vector<JobSkillPtr>& range2 = applied;
     JobSkillPtr* it2 = ((std::vector<MS2Ptr<JobSkill>, std::allocator<MS2Ptr<JobSkill>>>*)(void*)(&range2))->_Unchecked_begin();
     JobSkillPtr* itEnd2 = ((std::vector<MS2Ptr<JobSkill>, std::allocator<MS2Ptr<JobSkill>>>*)(void*)(&range2))->_Unchecked_end();
@@ -1228,6 +1338,15 @@ void UISkillBookTreeDialog::RequestJob(int bConfirm, int bAll, int nRank)
         JobSkillPtr& spSkill = *it2;
         PlayChangeEffect(spSkill->GetID());
     }
+#else   // MS2_GMS2
+    for (POSITION pos = applied.GetHeadPosition(); pos != 0; applied.GetNext(pos))
+    {
+        JobSkillPtr spSkill = applied.GetAt(pos);
+        if (spSkill == 0)
+            continue;
+        PlayChangeEffect(spSkill->GetID());
+    }
+#endif  // !MS2_GMS2
     PlaySystemSound("System_Skillbook_Skill_Fixed_01", "");
 }
 
@@ -1249,11 +1368,11 @@ void UISkillBookTreeDialog::PromptReset()
         int nLevel = TSingleton<JobTable>::GetInstance()->GetJobRank(reinterpret_cast<PC*>(pPlayer)->GetSubJob());
         if (nLevel > 0)
         {
-            spBox = CreateMessageBox(0x19, GetStringCommonByKey(L"s_msg_skillbook_reset_desc"), 0, L"");
+            spBox = CreateMessageBox(0x19 /*GMS2 0x18*/, GetStringCommonByKey(L"s_msg_skillbook_reset_desc"), 0, L"");
             spBox->SetButtonPreset(1);
             spBox->SetCheckboxMust(1);
-            spBox->SetCheckbox0(GetStringCommonByKey(L"s_msg_skillbook_skill_level_0"), m_nJobLevel == 1);
-            spBox->SetCheckbox1(GetStringCommonByKey(L"s_msg_skillbook_skill_level_1"), m_nJobLevel == 2);
+            spBox->SetCheckbox0(GetStringCommonByKey(L"s_msg_skillbook_skill_level_0"), m_nJobLevel == 1 /*GMS2 0*/);
+            spBox->SetCheckbox1(GetStringCommonByKey(L"s_msg_skillbook_skill_level_1"), m_nJobLevel == 2 /*GMS2 1*/);
         }
         else
         {
@@ -1302,12 +1421,12 @@ void UISkillBookTreeDialog::ApplyDistribute(unsigned int nIndex)
         return;
     if (IsCurrentTab(m_nShownTabId) != 0)
     {
-        RequestTree(m_nShownTabId, 0, 0);
-        RequestJob(1, 0, 0);
+        RequestTree(m_nShownTabId, 0, 0 /*GMS2 2*/);
+        RequestJob(1, 0, 0 /*GMS2 2*/);
     }
     else
     {
-        RequestTree(m_nShownTabId, 0, 0);
+        RequestTree(m_nShownTabId, 0, 0 /*GMS2 2*/);
         RefreshSlots(1);
         PlaySystemSound("System_Skillbook_Skill_Fixed_01", "");
     }
@@ -1394,6 +1513,7 @@ void UISkillBookTreeDialog::RequireSkillEffect(int nSkillId, int bFlag)
         return;
     if (m_spSimulator->CanLevelUp(nSkillId) != 0)
         return;
+#ifndef MS2_GMS2
     MyPC* pPlayer = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
         return;
@@ -1408,6 +1528,13 @@ void UISkillBookTreeDialog::RequireSkillEffect(int nSkillId, int bFlag)
         return;
     ATL::CAtlArray<unsigned>& requireIds = spData->m_requireSkillIDs;
     ATL::CAtlArray<unsigned short>& requireLevels = spData->m_requireSkillLevels;
+#else   // MS2_GMS2
+    MS2Ptr<SkillLevelData> spLevel = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(spSkill->GetID(), spSkill->m_nLevel);
+    if (spLevel == 0)
+        return;
+    const ATL::CAtlArray<unsigned>& requireIds = ((const Unk_SkillRequirement*)spLevel.get())->m_skillIds;
+    const ATL::CAtlArray<unsigned short>& requireLevels = ((const Unk_SkillRequirement*)spLevel.get())->m_skillLevels;
+#endif  // !MS2_GMS2
     for (unsigned i = 0; i < requireIds.GetCount(); i++)
     {
         JobSkillPtr spRequire = m_spSimulator->GetEditSkill(requireIds[i]);
@@ -1416,7 +1543,11 @@ void UISkillBookTreeDialog::RequireSkillEffect(int nSkillId, int bFlag)
         if (!spRequire->m_bLearned || spRequire->m_nLevel < requireLevels[i])
         {
             CStringW strText = FUN_14028dfa0(CStringW(L"s_mag_skillbook_skillslot_require_level"), requireLevels[i]);
+#ifndef MS2_GMS2
             m_30->Invoke("requireSkillEffect", (int)spRequire->GetID(), bFlag, CStringW(strText));
+#else   // MS2_GMS2
+            m_30->Invoke("requireSkillEffect", (unsigned long)spRequire->GetID(), bFlag, CStringW(strText));
+#endif  // !MS2_GMS2
         }
     }
 }
@@ -1430,17 +1561,26 @@ void UISkillBookTreeDialog::OnPointClick(const Scaleform::GFx::FunctionHandler::
     if (pPlayer == 0)
         return;
     unsigned nBase = JobSystem::GetLevelSkillPoint(pPlayer->vfunc_78(), m_nJobLevel);
+#ifndef MS2_GMS2
     unsigned nExtra = DAT_143ab32f8[m_nJobLevel];
+#else   // MS2_GMS2
+    unsigned nExtra = 0;
+    DAT_143ab32f8.Lookup((T_eSubJobLevel)m_nJobLevel, nExtra);
+#endif  // !MS2_GMS2
     CStringW strText;
     if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xca))
     {
-        unsigned short nLimit = *(unsigned short*)(((char*)GetClientConstants()) + 0x9718);
-        if (m_nJobLevel == 2)
-            nLimit = *(unsigned short*)(((char*)GetClientConstants()) + 0x971a);
+        unsigned short nLimit = *(unsigned short*)(((char*)GetClientConstants()) + 0x9718 /*GMS2 0x9fb8*/);
+        if (m_nJobLevel == 2 /*GMS2 1*/)
+            nLimit = *(unsigned short*)(((char*)GetClientConstants()) + 0x971a /*GMS2 0x9fba*/);
         unsigned nFirst = GetJobSkillPoint(1);
         unsigned nSecond = GetJobSkillPoint(2);
         unsigned nSum = nBase + nExtra;
+#ifndef MS2_GMS2
         unsigned nTotal = nSum + GetCharacterLevel(pPlayer);
+#else   // MS2_GMS2
+        unsigned nTotal = nSum;
+#endif  // !MS2_GMS2
         strText = FUN_14028dfa0(CStringW(L"s_msg_skillbook_skillpoint_tooltip_jobchange"), nTotal, nBase, nSecond, nFirst, nLimit);
     }
     else
@@ -1448,7 +1588,11 @@ void UISkillBookTreeDialog::OnPointClick(const Scaleform::GFx::FunctionHandler::
         unsigned nFirst = GetJobSkillPoint(1);
         unsigned nSecond = GetJobSkillPoint(2);
         unsigned nSum = nBase + nExtra;
+#ifndef MS2_GMS2
         unsigned nTotal = nSum + GetCharacterLevel(pPlayer);
+#else   // MS2_GMS2
+        unsigned nTotal = nSum;
+#endif  // !MS2_GMS2
         strText = FUN_14028dfa0(CStringW(L"s_msg_skillbook_skillpoint_tooltip"), nTotal, nBase, nSecond, nFirst);
     }
     ASTooltip tooltip(pPlayer, 1, 2);
@@ -1530,9 +1674,14 @@ void UISkillBookTreeDialog::RefreshJobSkills(int nJobCode)
     {
         if (MS2Ptr<ASMovieClip> spBody = static_cast<Unk_SkillDlgView*>(static_cast<UIDialog*>(this))->GetChild<ASMovieClip>("m_skillTreeBody"))
         {
+#ifndef MS2_GMS2
             CString strJob = "job0";
             if (m_nJobLevel == 2)
                 strJob = "job1";
+#else   // MS2_GMS2
+            CString strJob;
+            strJob.Format("job%d", m_nJobLevel);
+#endif  // !MS2_GMS2
             spBody->vfunc_15(strJob);
             if (MS2Ptr<ASMovieClip> spJob = spBody->FUN_1409b4560(strJob))
             {
@@ -1544,6 +1693,7 @@ void UISkillBookTreeDialog::RefreshJobSkills(int nJobCode)
                 }
             }
         }
+#ifndef MS2_GMS2
         for (int i = 1; i < 3; i++)
         {
             CString strButton;
@@ -1551,6 +1701,12 @@ void UISkillBookTreeDialog::RefreshJobSkills(int nJobCode)
                 strButton = "m_subJobBtn0";
             else if (i == 2)
                 strButton = "m_subJobBtn1";
+#else   // MS2_GMS2
+        for (unsigned i = 0; i < 2; i++)
+        {
+            CString strButton;
+            strButton.Format("m_subJobBtn%d", i);
+#endif  // !MS2_GMS2
             if (MS2Ptr<ASMovieClip> spButton = static_cast<Unk_SkillDlgView*>(static_cast<UIDialog*>(this))->GetChild<ASMovieClip>(strButton))
             {
                 if (nJobCode == 1 && i > 0)
@@ -1589,7 +1745,7 @@ void UISkillBookTreeDialog::RefreshJobSkills(int nJobCode)
         strFrame.Format("_%d", nJobCode);
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xca))
         {
-            if (m_nJobLevel == 2)
+            if (m_nJobLevel == 2 /*GMS2 1*/)
                 spLine->vfunc_3(0);
             else
                 spLine->vfunc_15(strFrame);
@@ -1669,7 +1825,11 @@ unsigned short UISkillBookTreeDialog::GetLevelValue(MS2Ptr<JobSkill> spSkill)
         unsigned short nTier = pPlayer->GetSkillTree()->GetSkillLevel(spSkill->GetID());
         unsigned short nUnused = 0;
         unsigned short nOwned = spSkill->m_bLearned ? spSkill->m_nLevel : 0;
+#ifndef MS2_GMS2
         unsigned short nBonus = nTier;
+#else   // MS2_GMS2
+        unsigned short nBonus = nTier + pPlayer->FUN_1416749a0()->GetSkillLevel(spSkill->GetID());
+#endif  // !MS2_GMS2
         return spData->GetMaxLevel() < nOwned + nBonus ? spData->GetMaxLevel() : nOwned + nBonus;
     }
     return spSkill->m_nLevel;
@@ -1688,18 +1848,24 @@ CStringW UISkillBookTreeDialog::GetLevelText(MS2Ptr<JobSkill> spSkill)
     if (spData == 0)
         return L"";
     unsigned short nTier = pPlayer->GetSkillTree()->GetSkillLevel(spSkill->GetID());
+#ifndef MS2_GMS2
     unsigned short nUnused = 0;
     unsigned short nTierLevel = nTier;
+#else   // MS2_GMS2
+    unsigned nSkillId = spSkill->GetID();
+    unsigned short nBuff = pPlayer->FUN_1416749a0()->GetSkillLevel(nSkillId);
+    unsigned short nTierLevel = nTier + nBuff;
+#endif  // !MS2_GMS2
     if (IsChangedSkill(spSkill))
     {
-        unsigned short nMax = spData->FUN_1407e9ac0();
+        unsigned short nMax = spData->FUN_1407e9ac0 /*GMS2 GetMaxLevel*/();
         return FUN_14028dfa0(CStringW(L"s_msg_skillbook_job_and_level_change"), nLevel, nMax);
     }
     else if (nTierLevel > 0)
     {
-        return FUN_14028dfa0(CStringW(L"s_mag_skillbook_job_and_level_tier"), nLevel, spData->FUN_1407e9ac0());
+        return FUN_14028dfa0(CStringW(L"s_mag_skillbook_job_and_level_tier"), nLevel, spData->FUN_1407e9ac0 /*GMS2 GetMaxLevel*/());
     }
-    return FUN_14028dfa0(CStringW(L"s_mag_skillbook_job_and_level"), nLevel, spData->FUN_1407e9ac0());
+    return FUN_14028dfa0(CStringW(L"s_mag_skillbook_job_and_level"), nLevel, spData->FUN_1407e9ac0 /*GMS2 GetMaxLevel*/());
 }
 
 // @0x140ece300
@@ -1710,6 +1876,7 @@ int UISkillBookTreeDialog::FillSkill(MS2Ptr<JobSkill> spSkill, ASObj& info)
         return 0;
     if (spSkill == 0)
         return 0;
+#ifndef MS2_GMS2
     MS2Ptr<SkillData> spData = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(spSkill->GetID());
     if (spData == 0)
         return 0;
@@ -1721,14 +1888,32 @@ int UISkillBookTreeDialog::FillSkill(MS2Ptr<JobSkill> spSkill, ASObj& info)
         return 0;
     CPoint pos = spSkill->GetData()->m_uiPosition;
     bool bHighlight = !bDisable && spSkill->GetData()->m_uiHighlight;
+#else   // MS2_GMS2
+    bool bLearn = IsLearnable(spSkill);
+    bool bPassive = spSkill->GetSkillType() == 1;
+    bool bNew = spSkill->m_bChanged != 0;
+    bool bChange = IsChangedSkill(spSkill);
+    bool bDisable = IsDisabled(spSkill);
+    NiPoint3 pos = ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetJobClass()->GetData()->GetUiPosition(spSkill->GetID());
+    bool bHighlight = !bDisable && ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetJobClass()->GetData()->IsUiHighlight(spSkill->GetID());
+#endif  // !MS2_GMS2
     int nIndex = 0;
     m_slotOrder.Lookup(spSkill->GetID(), nIndex);
     info.SetMemberUInt("index", nIndex);
+#ifndef MS2_GMS2
     info.SetIntMember("x", pos.x);
     info.SetIntMember("y", pos.y);
+#else   // MS2_GMS2
+    info.SetMemberFloat("x", pos.x);
+    info.SetMemberFloat("y", pos.y);
+#endif  // !MS2_GMS2
     info.SetMemberUInt("skillID", spSkill->GetID());
     info.SetBoolMember("passive", bPassive);
+#ifndef MS2_GMS2
     info.SetBoolMember("newSkill", spSkill->m_bChanged);
+#else   // MS2_GMS2
+    info.SetBoolMember("newSkill", bNew);
+#endif  // !MS2_GMS2
     info.SetBoolMember("change", bChange);
     info.SetBoolMember("learn", bLearn);
     info.SetBoolMember("disable", bDisable);
@@ -1754,7 +1939,7 @@ void UISkillBookTreeDialog::RefreshAll()
     for (POSITION pos = skills.GetStartPosition(); pos != 0; skills.GetNext(pos))
     {
         JobSkillPtr spSkill = skills.GetValueAt(pos);
-        if (spSkill->m_bExtra)
+        if (spSkill->m_bExtra /*GMS2 m_bExtra == 1*/)
             continue;
         int nJobLevel = spSkill->GetJobLevel();
         if (nJobLevel != m_nJobLevel)
@@ -1783,7 +1968,7 @@ void UISkillBookTreeDialog::RefreshTree()
     for (POSITION pos = skills.GetStartPosition(); pos != 0; skills.GetNext(pos))
     {
         JobSkillPtr spSkill = skills.GetValueAt(pos);
-        if (spSkill->m_bExtra)
+        if (spSkill->m_bExtra /*GMS2 m_bExtra == 1*/)
             continue;
         MS2Ptr<SkillData> spData = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(spSkill->GetID());
         if (!spData)
@@ -1817,12 +2002,19 @@ bool UISkillBookTreeDialog::CanLevelUp(int nSkillId, unsigned short nLevel, int 
     MyPC* pPlayer = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
         return false;
+#ifndef MS2_GMS2
     MS2Ptr<SkillData> spData = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
     if (!spData)
         return false;
     if (spData->FUN_1407e9ac0() <= nLevel)
         return false;
     return CanReachLevel(nSkillId, nLevel + 1, bCheck);
+#else   // MS2_GMS2
+    MS2Ptr<SkillData> spData = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
+    if (spData && spData->GetMaxLevel() > nLevel)
+        return CanReachLevel(nSkillId, ++nLevel, bCheck);
+    return false;
+#endif  // !MS2_GMS2
 }
 
 // @0x140ecf840
@@ -1846,6 +2038,7 @@ bool UISkillBookTreeDialog::CanReachLevel(int nSkillId, unsigned short nLevel, i
     MyPC* pPlayer = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
         return false;
+#ifndef MS2_GMS2
     JobDataPtr spJob = ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetJobData();
     if (spJob == 0)
         return false;
@@ -1873,6 +2066,34 @@ bool UISkillBookTreeDialog::CanReachLevel(int nSkillId, unsigned short nLevel, i
         if (((class CQuestManagerCommon*)(reinterpret_cast<char*>(pPlayer->GetQuestManager()) + 0x10))->IsQuestRewarded(spData->m_requireQuestID) == 0)
             return false;
     }
+#else   // MS2_GMS2
+    MS2Ptr<SkillLevelData> spLevel = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(nSkillId, nLevel);
+    if (!spLevel)
+        return false;
+    if (((const Unk_SkillRequirement*)spLevel.get())->m_nLevel > pPlayer->vfunc_78())
+        return false;
+    JobSkillPtr spSkill = ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->FindSkill(nSkillId);
+    if (spSkill == 0)
+        return false;
+    if (spSkill->m_nSubJob > ((class PC*)(class MyPC*)(pPlayer))->GetSubJob())
+        return false;
+    const ATL::CAtlArray<unsigned>& skillIds = ((const Unk_SkillRequirement*)spLevel.get())->m_skillIds;
+    const ATL::CAtlArray<unsigned short>& skillLevels = ((const Unk_SkillRequirement*)spLevel.get())->m_skillLevels;
+    for (unsigned i = 0; i < skillIds.GetCount(); i++)
+    {
+        if (!((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->vfunc_2(skillIds[i]))
+            return false;
+        if (pPlayer->GetSkillLevel(skillIds[i]) < skillLevels[i])
+            return false;
+    }
+    const ATL::CAtlArray<unsigned>& questIds = ((const Unk_SkillRequirement*)spLevel.get())->m_questIds;
+    for (unsigned i = 0; i < questIds.GetCount(); i++)
+    {
+        unsigned nQuest = questIds[i];
+        if (((class CQuestManagerCommon*)(reinterpret_cast<char*>(pPlayer->GetQuestManager()) + 0x10))->IsQuestRewarded(nQuest) == 0)
+            return false;
+    }
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -2072,7 +2293,7 @@ void UISkillBookTreeDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const CStri
         if (spData == 0)
             return;
         unsigned short nLevel = GetLevelValue(spSkill);
-        if (!(spData->FUN_1407e9ac0() > nLevel))
+        if (!(spData->FUN_1407e9ac0 /*GMS2 GetMaxLevel*/() > nLevel))
             return;
         unsigned short nNext = nLevel;
         if (IsLearnable(spSkill))
@@ -2130,19 +2351,19 @@ int UISkillBookTreeDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::
             int nLevel = TSingleton<JobTable>::GetInstance()->GetJobRank(reinterpret_cast<PC*>(pPlayer)->GetSubJob());
             if (nLevel > 1)
             {
-                spBox = CreateMessageBox(0x19, GetStringCommonByKey(L"s_msg_skillbook_apply_skill_joblevel"), 0, L"");
+                spBox = CreateMessageBox(0x19 /*GMS2 0x18*/, GetStringCommonByKey(L"s_msg_skillbook_apply_skill_joblevel"), 0, L"");
                 spBox->SetButtonPreset(1);
                 spBox->SetCheckboxMust(1);
-                spBox->SetCheckbox0(GetStringCommonByKey(L"s_msg_skillbook_skill_level_0"), m_nJobLevel == 1);
-                spBox->SetCheckbox1(GetStringCommonByKey(L"s_msg_skillbook_skill_level_1"), m_nJobLevel == 2);
+                spBox->SetCheckbox0(GetStringCommonByKey(L"s_msg_skillbook_skill_level_0"), m_nJobLevel == 1 /*GMS2 0*/);
+                spBox->SetCheckbox1(GetStringCommonByKey(L"s_msg_skillbook_skill_level_1"), m_nJobLevel == 2 /*GMS2 1*/);
                 spBox->Append<int>(nLevel);
                 spBox->SetCallback(SkillBoxDelegate(this, &UISkillBookTreeDialog::OnApplyConfirm));
                 FUN_140d73c60(spBox);
                 return 1;
             }
         }
-        RequestTree(m_nShownTabId, 0, 0);
-        RequestJob(0, 0, 0);
+        RequestTree(m_nShownTabId, 0, 0 /*GMS2 2*/);
+        RequestJob(0, 0, 0 /*GMS2 2*/);
         FUN_1412751b0(GetStringCommonByKey(L"s_msg_skillbook_apply_skill"), 0x14);
         return 1;
     }
@@ -2256,7 +2477,7 @@ int UISkillBookTreeDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::
             int nValue = 0;
             int nType = ((class CFeatureManager*)FUN_140166410())->FUN_14036d6d0() ? 10 : 3;
             CStringW strMoney = FUN_1418fe870(nType, &nValue, 0);
-            CStringW strText = FUN_14028dfa0(CStringW(L"s_skillbook_tree_config_payment_add_tab"), *reinterpret_cast<Common::Constants::Value<unsigned int>*>(((char*)GetClientConstants()) + 0x8bb8)->Get(), strMoney);
+            CStringW strText = FUN_14028dfa0(CStringW(L"s_skillbook_tree_config_payment_add_tab"), *reinterpret_cast<Common::Constants::Value<unsigned int>*>(((char*)GetClientConstants()) + 0x8bb8 /*GMS2 0x9240*/)->Get(), strMoney);
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x19, strText, 0, L"");
             if (spBox.get() != 0)
             {

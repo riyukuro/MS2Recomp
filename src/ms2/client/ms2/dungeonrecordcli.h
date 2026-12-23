@@ -71,7 +71,7 @@ public:
     float GetRateA();                                       // 0x140b22620
     float GetRateB();                                       // 0x140b22640
     short GetRoomScore60(unsigned nRoomID);                 // 0x140b22660
-    unsigned short GetRoomScore68(unsigned nRoomID);        // 0x140b226f0
+    unsigned /*GMS2 signed*/ short GetRoomScore68(unsigned nRoomID);        // 0x140b226f0
     int GetTotalScore();                                    // 0x140b22780
     long GetRoomValue5c(unsigned nRoomID);                  // 0x140b22890
     int GetRankRewardCount(unsigned nRank);                 // 0x140b22910
@@ -80,6 +80,10 @@ public:
     int GetRoomBonusCount(unsigned nRoomID);                // 0x140b22b40
     void GetSeasonRooms(std::vector<DungeonRoomPtr>& out);  // 0x140b22bc0
     void ShowLackExtraTicket(unsigned nRoomID);             // 0x140b22cb0
+
+#ifdef MS2_GMS2
+    void OnExpenseReward(CInPacket& packet);                // cmd 9
+#endif  // MS2_GMS2
 
     ATL::CRBMap<unsigned, DungeonRecordCliPtr> m_records;   // +0x18 room id -> record
     ATL::CAtlMap<unsigned, DungeonRankRewardPtr> m_rewards; // +0x48 rank -> reward

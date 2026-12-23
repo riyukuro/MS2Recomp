@@ -88,7 +88,11 @@ public:
     void Add(CLoadingDescriptionCache::DescPtr spDesc);     // 0x14144e5b0
     CStringW GetRandomTip();                                // 0x14144e640 a text valid now, or ""
     int LoadXml(CString strPath);                           // 0x14144eab0
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x14144f5a0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit) { s_bInit = bInit; }    // 0x14144fa30
     static bool s_bInit;                                    // DAT_143adc948
 private:

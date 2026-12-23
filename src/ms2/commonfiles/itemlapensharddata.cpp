@@ -68,7 +68,7 @@ class Unk_LaunchOptions* GetLaunchOptions();   // C3: was GetLaunchOptions
 class Unk_LaunchOptions   // C3: member view for the former free stand-ins
 {
 public:
-    bool IsDisableValidate();
+    bool IsDisableValidate /*GMS2 IsValidateData*/();
 };
 extern MS2Ptr<CItemData> FUN_14053f870(int);
 CString FUN_140719210(long n);                                           // number text
@@ -114,7 +114,9 @@ bool CItemLapenshardTable::s_bInit;
 // @0x1405b4080
 CItemLapenshardData::CItemLapenshardData() : m_nGroup(0), m_nLevel(0), m_nNext(0), m_nMask(0), m_nMinCount(0), m_nMeso(0)
 {
+#ifndef MS2_GMS2
     m_spIngredients = new CIngredientContainer;
+#endif  // !MS2_GMS2
 }
 
 // @0x1405b4170
@@ -123,6 +125,7 @@ CItemLapenshardData::~CItemLapenshardData()
 }
 
 // @0x1405b41b0
+#ifndef MS2_GMS2
 MS2SvrPtr<CIngredientContainer> CItemLapenshardData::GetIngredients(int nScale)
 {
     if (nScale == 0)
@@ -146,6 +149,7 @@ MS2SvrPtr<CIngredientContainer> CItemLapenshardData::GetIngredients(int nScale)
     }
     return spResult;
 }
+#endif  // !MS2_GMS2
 
 // @0x1405b44b0
 CItemLapenshardTable::CItemLapenshardTable() : m_rows(17, 0.75f, 0.25f, 2.25f, 10), m_slotKinds(17, 0.75f, 0.25f, 2.25f, 10),
@@ -225,7 +229,11 @@ int CItemLapenshardTable::Load()
         XmlGetAttr((class TiXmlElement*)(pNode), strNext, (unsigned&)data->m_nNext);
         XmlGetAttr((class TiXmlElement*)(pNode), strMinCount, (unsigned&)data->m_nMinCount);
         XmlGetAttr((class TiXmlElement*)(pNode), strMeso, data->m_nMeso);
+#ifndef MS2_GMS2
         if (!((class Unk_LaunchOptions*)(void*)(((void*)GetLaunchOptions())))->IsDisableValidate())
+#else   // MS2_GMS2
+        if (((class Unk_LaunchOptions*)(void*)(((void*)GetLaunchOptions())))->IsValidateData())
+#endif  // !MS2_GMS2
         {
             int nTransfer = 0;
             {
@@ -242,7 +250,11 @@ int CItemLapenshardTable::Load()
                               nItemId, nNextId, strPath);
             }
         }
+#ifndef MS2_GMS2
         data->m_spIngredients->Reserve(4);
+#else   // MS2_GMS2
+        data->m_ingredients.Reserve(4);
+#endif  // !MS2_GMS2
         for (unsigned i = 0; i < 4; i++)
         {
             CString strNumber = FUN_140719210(i + 1);
@@ -266,7 +278,11 @@ int CItemLapenshardTable::Load()
                     }
                     Unk_IngRef info(new CIngredientInfo(nId, nAmount, 0));
                     Unk_LapenIngredientTag(info.operator->(), nTag);
+#ifndef MS2_GMS2
                     data->m_spIngredients->AddIngredient(info);
+#else   // MS2_GMS2
+                    data->m_ingredients.AddIngredient(info);
+#endif  // !MS2_GMS2
                 }
             }
         }
@@ -339,8 +355,10 @@ int CItemLapenshardTable::Reload()
 CItemLapenshardTable::DataPtr CItemLapenshardTable::Get(int nItemId)
 {
     CheckInit();
+#ifndef MS2_GMS2
     if (FUN_1401d1320(&static_cast<CCacheData&>(*this)))
         Reload();
+#endif  // !MS2_GMS2
     DataPtr data(0);
     if (Unk_LockGuard guard = m_lock)
     {
@@ -423,8 +441,10 @@ int CItemLapenshardTable::HasUpgrade(int nItemId)
 unsigned CItemLapenshardTable::GetFirstItem(int nGroup)
 {
     CheckInit();
+#ifndef MS2_GMS2
     if (FUN_1401d1320(&static_cast<CCacheData&>(*this)))
         Reload();
+#endif  // !MS2_GMS2
     unsigned nItem = 0;
     if (Unk_LockGuard guard = m_lock)
     {
@@ -440,8 +460,10 @@ unsigned CItemLapenshardTable::GetFirstItem(int nGroup)
 unsigned CItemLapenshardTable::GetItem(int nGroup, unsigned short nLevel)
 {
     CheckInit();
+#ifndef MS2_GMS2
     if (FUN_1401d1320(&static_cast<CCacheData&>(*this)))
         Reload();
+#endif  // !MS2_GMS2
     unsigned nItem = 0;
     if (Unk_LockGuard guard = m_lock)
     {
@@ -582,6 +604,7 @@ void Unk_LapenPreview::Read(CInPacket& p)
     m_nRate = p.ReadInt32();
 }
 
+#ifndef MS2_GMS2
 // @0x1405b7430
 void CItemLapenshardTable::CheckInit()
 {
@@ -592,6 +615,7 @@ void CItemLapenshardTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1405bccd0
 void CItemLapenshardTable::SetInit(bool b)

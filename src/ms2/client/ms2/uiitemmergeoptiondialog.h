@@ -86,17 +86,26 @@ private:
     void RequestInfo();                                         // 0x1419d2180
     void RequestPreview();                                      // 0x1419d21e0
     void RequestSelection();                                    // 0x1419d2260
+#ifndef MS2_GMS2
     void RequestMerge();                                        // 0x1419d22d0
+#else   // MS2_GMS2
+    void RequestMerge(__int64 nItemUid, __int64 nMaterialUid);
+#endif  // !MS2_GMS2
     void RequestChoice(unsigned char nChoice);                  // 0x1419d2350
     void RequestMaterial();                                     // 0x1419d23c0
     void RequestResultTalk();                                   // 0x1419d2440
+#ifndef MS2_GMS2
     int CheckMerge();                                           // 0x1419d2540 0 ok, else an error code (1..4)
+#else   // MS2_GMS2
+    int CheckMerge(__int64 nItemUid, __int64 nMaterialUid);     // 0 ok, else an error code (1..4)
+#endif  // !MS2_GMS2
     MS2Ptr<CItem> FindMergeItem(unsigned __int64 nUid);         // 0x1419d2890
     CStringW GetCurrentOption(MS2Ptr<CItem> spItem);            // 0x1419d28e0 the first option of the item as text
     void ShowMissingItem(int nItemId);                          // 0x1419d2ca0
     void SetPhase(int nPhase);                                  // 0x1419d2db0
     int GetPhase();                                             // 0x1419d2dd0
 
+#ifndef MS2_GMS2
     unsigned __int64 m_188;                                     // +0x188
     ATL::CAtlArray<void*> m_items190;                           // +0x190 the uids of the material items
     MS2Ptr<CItemMergeOptionProxy> m_spProxy;                    // +0x1b0
@@ -105,11 +114,21 @@ private:
     unsigned int m_nTalkId;                                     // +0x1d0 npc talk id of the result
     int m_nPhase;                                               // +0x1d4
     bool m_bSpecial;                                            // +0x1d8 the item has special options
+#else   // MS2_GMS2
+    unsigned __int64 m_188;                                     // +0x180
+    ATL::CAtlArray<void*> m_items190;                           // +0x188 the uids of the material items
+    ATL::CAtlMap<int, MS2Ptr<CItemMergeOptionProxy> > m_proxies;   // +0x1a8 by merge step (the dialog shows step 1)
+    unsigned __int64 m_nItemUid;                                // +0x1f0 the item to merge
+    unsigned __int64 m_nMaterialUid;                            // +0x1f8 the material item
+    unsigned int m_nTalkId;                                     // +0x200 npc talk id of the result
+#endif  // !MS2_GMS2
     std::map<std::pair<Unk_StatType, Unk_SocketSpecialStat>, int> m_optionOrder;           // +0x1e0 (stat id, special id) -> display order
 };
 MS2_CHECK_SIZE(UIItemMergeOptionDialog, 0x1f0);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(UIItemMergeOptionDialog, m_items190, 0x190);
 MS2_CHECK_OFFSET(UIItemMergeOptionDialog, m_spProxy, 0x1b0);
 MS2_CHECK_OFFSET(UIItemMergeOptionDialog, m_nItemUid, 0x1c0);
 MS2_CHECK_OFFSET(UIItemMergeOptionDialog, m_nPhase, 0x1d4);
 MS2_CHECK_OFFSET(UIItemMergeOptionDialog, m_optionOrder, 0x1e0);
+#endif  // !MS2_GMS2

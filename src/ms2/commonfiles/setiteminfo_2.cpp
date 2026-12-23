@@ -67,7 +67,11 @@ void CSetItemManager::AddItemCount(int nItemId, __int64 nUid, eSetItemLayer::T n
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
     if (spItem == 0)
         return;
+#ifndef MS2_GMS2
     if (!SetItemTable::GetInstance()->HasSetItem(spItem->GetOriginOrItemId()))
+#else   // MS2_GMS2
+    if (!gms2_HasSetItem(spItem))
+#endif  // !MS2_GMS2
         return;
     std::vector<MS2Ptr<SetItemInfo> > sets;
     SetItemTable::GetInstance()->GetSetItemInfos(spItem->GetOriginOrItemId(), sets);
@@ -103,7 +107,11 @@ void CSetItemManager::RemoveItem(int nItemId, __int64 nUid, eSetItemLayer::T nLa
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
     if (spItem == 0)
         return;
+#ifndef MS2_GMS2
     if (!SetItemTable::GetInstance()->HasSetItem(spItem->GetOriginOrItemId()))
+#else   // MS2_GMS2
+    if (!gms2_HasSetItem(spItem))
+#endif  // !MS2_GMS2
         return;
     std::vector<MS2Ptr<SetItemInfo> > sets;
     SetItemTable::GetInstance()->GetSetItemInfos(spItem->GetOriginOrItemId(), sets);
@@ -138,7 +146,11 @@ void CSetItemManager::AddItem(int nItemId, __int64 nUid, eSetItemLayer::T nLayer
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
     if (spItem == 0)
         return;
+#ifndef MS2_GMS2
     if (!SetItemTable::GetInstance()->HasSetItem(spItem->GetOriginOrItemId()))
+#else   // MS2_GMS2
+    if (!gms2_HasSetItem(spItem))
+#endif  // !MS2_GMS2
         return;
     std::vector<MS2Ptr<SetItemInfo> > sets;
     SetItemTable::GetInstance()->GetSetItemInfos(spItem->GetOriginOrItemId(), sets);
@@ -189,7 +201,11 @@ void CSetItemManager::RemoveItemByUid(int nItemId, __int64 nUid, eSetItemLayer::
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
     if (spItem == 0)
         return;
+#ifndef MS2_GMS2
     if (!SetItemTable::GetInstance()->HasSetItem(spItem->GetOriginOrItemId()))
+#else   // MS2_GMS2
+    if (!gms2_HasSetItem(spItem))
+#endif  // !MS2_GMS2
         return;
     std::vector<MS2Ptr<SetItemInfo> > sets;
     SetItemTable::GetInstance()->GetSetItemInfos(spItem->GetOriginOrItemId(), sets);
@@ -241,7 +257,11 @@ void CSetItemManager::Refresh()
 {
     Unk_CriticalSectionLock lock(m_lock, 1);
     m_options.RemoveAll();
+#ifndef MS2_GMS2
     m_specials.clear();
+#else   // MS2_GMS2
+    m_specials.RemoveAll();
+#endif  // !MS2_GMS2
     m_effects.RemoveAll();
     if (m_proxies->empty() == true)
         return;
@@ -261,6 +281,7 @@ void CSetItemManager::Refresh()
             MS2Ptr<SetItemOptionPart> spPart = parts[j];
             if (bActive)
             {
+#ifndef MS2_GMS2
                 spPart->ForEachStat([this](const std::pair<SetItemOptionPart::StatKey, MS2Ptr<BaseOption> >& entry) {
                     if (entry.second->HasValue())
                     {
@@ -275,6 +296,30 @@ void CSetItemManager::Refresh()
                     if (entry.second->HasValue())
                         m_specials[(const SAType&)entry.first] += entry.second->GetValue();
                 });
+#else   // MS2_GMS2
+                spPart->ForEachStat([this](const std::pair<SetItemOptionPart::StatKey, MS2Ptr<BaseOption> >& entry) {
+                    const MS2Ptr<StatOption>& spEntry = reinterpret_cast<const MS2Ptr<StatOption>&>(entry.second);
+                    if (spEntry->IsSet())
+                    {
+                        MS2Ptr<StatOption> spOption;
+                        if (!m_options.Lookup((int)entry.first, spOption))
+                            spOption.AssignRaw(new StatOption);
+                        spOption->Accumulate(spEntry);
+                        m_options.SetAt((int)entry.first, spOption);
+                    }
+                });
+                spPart->ForEachSpecial([this](const std::pair<SetItemOptionPart::SpecialKey, MS2Ptr<BaseOption> >& entry) {
+                    const MS2Ptr<SpecialOption>& spEntry = reinterpret_cast<const MS2Ptr<SpecialOption>&>(entry.second);
+                    if (spEntry->IsSet())
+                    {
+                        MS2Ptr<SpecialOption> spOption;
+                        if (!m_specials.Lookup((int)entry.first, spOption))
+                            spOption.AssignRaw(new SpecialOption);
+                        spOption->Accumulate(spEntry);
+                        m_specials.SetAt((int)entry.first, spOption);
+                    }
+                });
+#endif  // !MS2_GMS2
             }
             ATL::CAtlArray<int>& effectIds = spPart->GetEffectIds();
             ATL::CAtlArray<unsigned short>& effectLevels = spPart->GetEffectLevels();
@@ -299,6 +344,7 @@ void CSetItemManager::GetList(UidList& out)
     out.AddTailList(&m_effects);
 }
 
+#ifndef MS2_GMS2
 // @0x1407b0c00
 MS2Ptr<BaseOption> CSetItemManager::GetOption(int nStat)
 {
@@ -308,27 +354,68 @@ MS2Ptr<BaseOption> CSetItemManager::GetOption(int nStat)
     return spOption;
 }
 MS2_REPLACE_METHOD(0x1407B0C00, CSetItemManager, GetOption, 160, 0x1BBE78DF);
+#else   // MS2_GMS2
+// @gms 0x140450480 ?GetOption@CSetItemManager@@QEAA?AV?$MS2Ptr@VStatOption@@@@H@Z
+MS2Ptr<StatOption> CSetItemManager::GetOption(int nStat)
+{
+    MS2Ptr<StatOption> spOption;
+    Unk_CriticalSectionLock lock(m_lock, 1);
+    m_options.Lookup(nStat, spOption);
+    return spOption;
+}
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1407b0cb0
 int CSetItemManager::GetSpecialAbility(SAType nType)
 {
     Unk_CriticalSectionLock lock(m_lock, 1);
     return m_specials[nType];
 }
+#else   // MS2_GMS2
+// @gms 0x140450530 ?GetSpecialOption@CSetItemManager@@QEAA?AV?$MS2Ptr@VSpecialOption@@@@H@Z
+MS2Ptr<SpecialOption> CSetItemManager::GetSpecialOption(int nType)
+{
+    MS2Ptr<SpecialOption> spOption;
+    Unk_CriticalSectionLock lock(m_lock, 1);
+    m_specials.Lookup(nType, spOption);
+    return spOption;
+}
+#endif  // !MS2_GMS2
 
 // @0x1407b0d20
 int CSetItemManager::HasOptions()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_lock, 1);
     return m_options.IsEmpty() == 0 ? 1 : 0;
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+    }
+    else
+    {
+        return m_options.IsEmpty() == 0 ? 1 : 0;
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1407B0D20, CSetItemManager, HasOptions, 106, 0x07E01EC5);
 
 // @0x1407b0d90
 int CSetItemManager::HasSpecialAbilities()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_lock, 1);
     return m_specials.empty() == 0 ? 1 : 0;
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+    }
+    else
+    {
+        return m_specials.IsEmpty() == 0 ? 1 : 0;
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1407B0D90, CSetItemManager, HasSpecialAbilities, 108, 0x68EEE267);
 

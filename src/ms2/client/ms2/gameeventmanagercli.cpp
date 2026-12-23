@@ -211,7 +211,9 @@ void GameEventManagerCli::Packet3(CInPacket& packet)
 // @0x140ceb730
 bool GameEventManagerCli::Add(MS2Ptr<GameEvent> gameEvent)
 {
+#ifndef MS2_GMS2
     MS2_ASSERT_AT(MS2_LINE(149), gameEvent->GetID() != 0);
+#endif  // !MS2_GMS2
     if (m_events.Lookup(gameEvent->GetID()) != 0)
         return false;
     gameEvent->OnStart();
@@ -224,7 +226,9 @@ MS2_REPLACE_METHOD(0x140CEB730, GameEventManagerCli, Add, 324, 0x68C780EB);
 // @0x140ceb880
 void GameEventManagerCli::Remove(MS2Ptr<GameEvent> gameEvent)
 {
+#ifndef MS2_GMS2
     MS2_ASSERT_AT(MS2_LINE(164), gameEvent->GetID() != 0);
+#endif  // !MS2_GMS2
     gameEvent->vfunc_6();
     m_events.RemoveKey(gameEvent->GetID());
     if (m_states.find(gameEvent->GetName()) != m_states.end())
@@ -1035,9 +1039,11 @@ int CGameMenuTable::RegisterDefs()
     {
         CGameMenuDef* pDef = new CGameMenuDef();
         pDef->m_nId = 64;
+#ifndef MS2_GMS2
         pDef->m_strName = "longtermattendgift";
         pDef->m_strLabel = "$s_gamemenu_popup_longtermattendgift";
         pDef->m_strTooltip = L"s_tooltip_gamemenu_longtermattendgift";
+#endif  // !MS2_GMS2
         pDef->m_nUiId = 0x4f98;
         pDef->m_onClick.Bind(pGameMenu, &UIGameMenuDialog::OpenLongTermAttendGiftDialog);
         m_defs.SetAt(pDef->m_nId, pDef);

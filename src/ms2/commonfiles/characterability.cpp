@@ -61,7 +61,7 @@ struct Unk_CaSlot { int m_n; };
 class Unk_CaState
 {
 public:
-    char m_pad[0x6c60];
+    char m_pad[0x6c60 /*GMS2 0x7268*/];
     Unk_CaSlot m_slot;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -296,6 +296,7 @@ int FUN_1401e0800(unsigned short nLevel)
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x1401e1690
 void CCharacterAbilityTable::CheckInit()
 {
@@ -306,6 +307,7 @@ void CCharacterAbilityTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1401e3b00
 void CCharacterAbilityTable::SetInit(bool b)

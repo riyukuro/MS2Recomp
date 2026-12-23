@@ -68,7 +68,11 @@ public:
     int LoadItemDefine();              // 0x1401b4460 itemDefine.xml
     int LoadBankType();                // 0x1401b47a0 bankType.xml
 
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x1401b5570
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);        // 0x1401b6910
 
     static bool s_bInit;                // 0x143aac2b8

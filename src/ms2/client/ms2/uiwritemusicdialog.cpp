@@ -274,6 +274,7 @@ private:
 
 
 
+#ifndef MS2_GMS2
 class TiXmlText
 {
 public:
@@ -283,6 +284,24 @@ public:
 private:
     void* m_pad[(0x58 - 8) / sizeof(void*)];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/tixmldocument.h"
+// The image expands the constructor, the CDATA switch and the empty destructor.
+class TiXmlText : public Unk_TiXmlDocumentNode
+{
+public:
+    TiXmlText(const char* szText) : Unk_TiXmlDocumentNode(4)
+    {
+        reinterpret_cast<Unk_TiXmlDocumentText&>(m_38).assign(szText, strlen(szText));
+        m_bCData = false;
+    }
+    virtual ~TiXmlText() {}
+    void SetCDATA(bool bCData) { m_bCData = bCData; }
+private:
+    bool m_bCData;                                                          // +0x50
+};
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 class TiXmlDeclaration
 {
 public:
@@ -291,6 +310,9 @@ public:
 private:
     void* m_pad[(0x68 - 8) / sizeof(void*)];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/tixmldeclaration_gms2.h"
+#endif  // !MS2_GMS2
 // C3 #12: was a local TiXml view
 
 
@@ -387,16 +409,16 @@ void UIWriteMusicDialog::OnLoadComplete()
         MS2_FOR_EACH(auto entry, list)
         {
             ASObj row(2);
-            row.SetIntMember("id", entry.first);
-            row.SetWStringMember("label", CStringW(entry.second));
+            row.SetIntMember /*GMS2 row.PutInt*/("id", entry.first);
+            row.SetWStringMember /*GMS2 row.PutWString*/("label", CStringW(entry.second));
             provider.PushValue(Scaleform::GFx::Value(row.GetValue()));
         }
-        obj.FUN_1409adbe0("dpRecommandInstrument", Scaleform::GFx::Value(provider.GetValue()));
-        obj.SetIntMember("selectedIndexRecommandInstrument", 0);
+        obj.FUN_1409adbe0 /*GMS2 obj.PutValue*/("dpRecommandInstrument", Scaleform::GFx::Value(provider.GetValue()));
+        obj.SetIntMember /*GMS2 obj.PutInt*/("selectedIndexRecommandInstrument", 0);
         bool bReadOnly = m_nMode == 2;
-        obj.SetBoolMember("readOnly", bReadOnly);
+        obj.SetBoolMember /*GMS2 obj.PutBool*/("readOnly", bReadOnly);
         if (bReadOnly)
-            obj.SetWStringMember("title", m_spItem->GetMusicTitle());
+            obj.SetWStringMember /*GMS2 obj.PutWString*/("title", m_spItem->GetMusicTitle());
         m_30->Invoke("initData", Scaleform::GFx::Value(obj.GetValue()));
         m_spTabs = m_30->FUN_140be23c0<ASButtonBar>("m_tabMusic");
         if (!m_strText.IsEmpty())
@@ -1270,13 +1292,21 @@ void UIWriteMusicDialog::SaveMmlFile(const CStringW& strPath)
         SetMusicScoreDirty(false);
 }
 
+
+#ifdef MS2_GMS2
+struct Unk_WmXmlChildView { char m_pad_00[0x28]; Unk_WmXmlNode* m_pFirstChild; };   // the first child of a TiXmlNode
+#endif  // MS2_GMS2
 // @0x140ff3230
 bool UIWriteMusicDialog::FUN_140ff3230(TiXmlElement* pElem, int nMax, CString& strOut, int* pnTotal)
 {
     strOut.Empty();
     if (pElem == 0)
         return false;
+#ifndef MS2_GMS2
     Unk_WmXmlNode* pChild = ((class Unk_WmXmlNode*)((class TiXmlNode*)(class TiXmlElement*)(pElem))->FirstChild());
+#else   // MS2_GMS2
+    Unk_WmXmlNode* pChild = reinterpret_cast<Unk_WmXmlChildView*>(pElem)->m_pFirstChild;
+#endif  // !MS2_GMS2
     if (pChild == 0)
         return false;
     TiXmlElement* pText = pChild->ToText();

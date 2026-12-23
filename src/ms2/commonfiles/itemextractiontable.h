@@ -18,6 +18,10 @@ public:
     CExtractionItemInfo();                  // 0x140596fb0
     // The destructor (0x140597920) and deleting destructor (0x140597a70) are implicit.
 
+
+#ifdef MS2_GMS2
+    unsigned int m_nTryCount;               // +0x18 "TryCount"
+#endif  // MS2_GMS2
     unsigned int m_nScrollCount;            // +0x18 "ScrollCount" (zero is rejected by the loader)
     unsigned int m_nTargetItemId;           // +0x1c "TargetItemID" (the map key)
     unsigned int m_nResultItemId;           // +0x20 "ResultItemID"

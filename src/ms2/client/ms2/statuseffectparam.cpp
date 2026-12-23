@@ -34,6 +34,7 @@ bool IsNearlyEqual(float a, float b);                               // nearly eq
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 
 // Depth-first walker over a scene graph (0x38 bytes; unrecovered class).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -43,8 +44,11 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28; void* m_pad_30;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
-MS2_CHECK_SIZE(Unk_SceneWalker, 0x38);
+MS2_CHECK_SIZE(Unk_SceneWalker, 0x38 /*GMS2 0x30*/);
 
 // A material-table entry; only its state word (+0x540) is read here. Its exe accessor (0x1427542f0) lies in the
 // statically linked runtime range that the hook DLL does not map, so it is expressed inline instead.

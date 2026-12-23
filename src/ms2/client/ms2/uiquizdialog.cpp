@@ -34,6 +34,14 @@ void FUN_140cffca0(const Scaleform::GFx::Value& root, CString strName, CString s
 
 MS2Ptr<AScript> FUN_1409e7dc0(int nMovieId, const Scaleform::GFx::Value& v);
 
+#ifdef MS2_GMS2
+inline MS2Ptr<AScript> FUN_1409e7dc0(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<AScript> sp(new ASObj(v, nMovieId));
+    return sp;
+}
+#endif  // MS2_GMS2
+
 // @0x14129b3f0
 template <class T> inline MS2Ptr<T> Unk_ASCreate(int nMovieId, const Scaleform::GFx::Value& v)
 {

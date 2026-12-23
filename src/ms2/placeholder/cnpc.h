@@ -14,6 +14,10 @@
 #include "ms2/client/ms2/questmanager_2.h"       // Unk_QmNpcQuestState (+0xdf0)
 #include <efd/Matrix3.h>
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/blackmarketitemoption.h"  // Unk_BmBoxPtr
+#endif  // MS2_GMS2
+
 class SkillLevelData;
 class NxActor;
 class CMaid;                 // commonfiles/maid.h
@@ -86,7 +90,7 @@ public:
     virtual int vfunc_58() override;                        // 0x14108fcf0
     virtual int vfunc_64() override;                        // 0x14108fd90
     virtual void vfunc_66(int n) override;                  // 0x1410935b0
-    virtual bool vfunc_68(void* a, double t, int b, unsigned c, int d) override;   // 0x141092d20
+    virtual bool /*GMS2 void*/ vfunc_68(void* a, double t, int b, unsigned c, int d) override;   // 0x141092d20
     virtual int vfunc_69() override;                        // 0x141094640
     virtual Unk_PCBaseFxLib* vfunc_70() override;           // 0x14108fd60
     virtual CStringW vfunc_77() override;                   // 0x141090bd0
@@ -99,19 +103,34 @@ public:
     virtual MS2Ptr<Unk_PCBaseComp_aa8> vfunc_85() override; // 0x1410904c0
     virtual void vfunc_90(void* p) override;                // 0x1410909a0
     virtual float vfunc_98(float f) override;               // 0x141090950
+#ifndef MS2_GMS2
     virtual void vfunc_111(void* p, int a, int b, efd::Point3 kPos) override;   // 0x141090620
     virtual void vfunc_112(void* p, int n) override;        // 0x141090740
+#else   // MS2_GMS2
+    virtual void vfunc_111(int nDamage, int a, int b, efd::Point3 kPos) override;
+    virtual void vfunc_112(int nDamage, int n) override;
+#endif  // !MS2_GMS2
     virtual void vfunc_113(void* p) override;               // 0x141090820
     virtual float vfunc_115(float a, float b, float c, float d, int nFlag, int* pOut) override;   // 0x141090850
     virtual int vfunc_116() override;                       // 0x141090ba0
     virtual const char* vfunc_123(int n) override;          // 0x1410905c0
 
     // new virtuals
+#ifndef MS2_GMS2
     virtual int vfunc_124(int nNpcId);                      // 0x141090d60 set up from the npc table row
     virtual void vfunc_125(int n);                          // 0x141091210
     virtual void vfunc_126(int a, int b);                   // 0x1410916a0
     virtual int vfunc_127();                                // 0x141091740
     virtual int vfunc_128();                               // 0x141091760
+#else   // MS2_GMS2
+    virtual int vfunc_124(int nNpcId);                      // 133
+    virtual void vfunc_126(int a, int b);                   // 134 0x1409063c0
+    virtual void vfunc_125(int n);                          // 135 0x140906410
+    virtual int gms_vfunc_136();                            // 136 0x140906740 a value of the npc table row
+    virtual int vfunc_128();                                // 137 0x140907490
+    virtual void FlushDamageText();                         // 138 0x140907880
+    virtual int vfunc_127();                                // 139 0x140907ce0
+#endif  // !MS2_GMS2
 
     // non-virtual members called from other units
     MS2Ptr<NpcDataCli> GetNpcData();                     // copy of the npc row (+0xd50)
@@ -138,7 +157,9 @@ public:
     int GetNpcType();                                    // npc type (0: no row)
     int GetKind();                                    // kind (0: no row)
     MS2Ptr<CMaid> GetMaid();                          // the maid behind the npc (+0xe48 uid)
+#ifndef MS2_GMS2
     void FlushDamageText();                                   // flush the accumulated damage text (+0xe60)
+#endif  // !MS2_GMS2
     void FUN_141095240(__int64 n);
     unsigned int GetQuestId();                           // quest state: quest id
     int GetQuestIcon();                                    // quest state: icon
@@ -204,7 +225,11 @@ public:
     int m_nE10;                                             // +0xe10
     int m_nE14;                                             // +0xe14
     CNpcVibrate m_vibrate;                                  // +0xe18
+#ifndef MS2_GMS2
     char m_cE40;                                            // +0xe40
+#else   // MS2_GMS2
+    Unk_BmBoxPtr<ATL::CAtlArray<unsigned> > m_spQuestIds;   // the quests of this npc (QuestDataTable), not only a flag
+#endif  // !MS2_GMS2
     __int64 m_nE48;                                         // +0xe48
     char m_cE50;                                            // +0xe50
     unsigned m_nE54;                                          // +0xe54 effect handle (released by the dtor)
@@ -221,15 +246,44 @@ public:
     int m_nEC0;                                             // +0xec0
     int m_nEC4;                                             // +0xec4 effect handle (ReleaseOwnerEffect)
     CString m_strEC8;                                       // +0xec8
+#ifndef MS2_GMS2
     CString m_strED0;                                       // +0xed0
+#else   // MS2_GMS2
+    // m_strED0 stands at the end in GMS2
+#endif  // !MS2_GMS2
     CString m_strED8;                                       // +0xed8
     __int64 m_nEE0;                                         // +0xee0
     Timer m_timerEE8;                                       // +0xee8
     int m_nF20;                                             // +0xf20
     MS2Ptr<CRandomTargetEffect> m_spF28;                    // +0xf28
     bool m_cF38;                                            // +0xf38
+
+#ifdef MS2_GMS2
+    CString m_strED0;                                       // +0x1ce8
+#endif  // MS2_GMS2
 };
 MS2_CHECK_SIZE(CNpc, 0xf40);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_OFFSET(CNpc, m_spNpcData, 0x1af8);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_pD60, 0x1b08);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_spSkillRow, 0x1b18);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_unkDB0, 0x1b58);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_questState, 0x1b98);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_vibrate, 0x1bc0);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_spQuestIds, 0x1be8);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_nE48, 0x1bf8);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_nE54, 0x1c04);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_arrE68, 0x1c18);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_nEA8, 0x1c58);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_nOwnerId, 0x1c6c);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_strEC8, 0x1c78);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_strED8, 0x1c80);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_timerEE8, 0x1c90);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_nF20, 0x1cc8);
+MS2_GMS2_CHECK_OFFSET(CNpc, m_cF38, 0x1ce0);
+MS2_GMS2_CHECK_SIZE(CNpc, 0x1cf0);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(CNpc, m_spNpcData, 0xd50);
 MS2_CHECK_OFFSET(CNpc, m_spSkillRow, 0xd70);
 MS2_CHECK_OFFSET(CNpc, m_unkD88, 0xd88);
@@ -244,3 +298,13 @@ MS2_CHECK_OFFSET(CNpc, m_strEC8, 0xec8);
 MS2_CHECK_OFFSET(CNpc, m_timerEE8, 0xee8);
 MS2_CHECK_OFFSET(CNpc, m_spF28, 0xf28);
 MS2_CHECK_OFFSET(CNpc, m_cF38, 0xf38);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CNpc__GetNpcData
+inline MS2Ptr<NpcDataCli> CNpc::GetNpcData()
+{
+    return m_spNpcData;
+}
+#endif
+#endif  // MS2_GMS2

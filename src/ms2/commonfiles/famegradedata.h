@@ -183,7 +183,11 @@ public:
     int GetSeasonRequireLvBySeason(Unk_FameSeason nSeason);            // 0x14035b590
     SeasonPtr GetSeason(Unk_FameAlliance nAlliance);                     // 0x14035b620
 
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x14035f740
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);        // 0x1403655a0
 
     static bool s_bInit;                // 0x143aaeb18

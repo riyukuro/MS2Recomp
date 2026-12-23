@@ -38,6 +38,10 @@ public:
     MS2_SF_SLOTS(55, 56, 57, 58, 59) MS2_SF_SLOTS(60, 61, 62, 63, 64)
 #undef MS2_SF_SLOTS
     virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_68a();
+#endif  // MS2_GMS2
     virtual bool vfunc_68(Vector3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
     // 0x141674b60 local dir -> world dir: C3: PCBase::CalcMoveDirectionNoYaw (pcbase.h)
 };

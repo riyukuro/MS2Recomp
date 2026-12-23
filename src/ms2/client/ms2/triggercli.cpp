@@ -61,7 +61,7 @@ CStringW GetStringCommon(int nId);                            // string table en
 // The service that resolves a cube object id (class id 0x06100017; only one lookup is used here).
 struct Unk_TrgObject
 {
-    char m_pad00[0xb4];
+    char m_pad00[0xb4 /*GMS2 0xc8*/];
     int m_nItemId;                                          // +0xb4
 };
 MS2_CHECK_OFFSET(Unk_TrgObject, m_nItemId, 0xb4);
@@ -185,9 +185,11 @@ int TriggerCli::LoadBuffer(CFileSystem::BufferPtr spBuffer)
 // @0x141199da0
 int TriggerCli::LoadEditorTable()
 {
+#ifndef MS2_GMS2
     int nEnabled = 0;
     if (nEnabled == 0)
         return 0;
+#endif  // !MS2_GMS2
     CString strPath = GetXmlPath("Table/Server", "triggerEditor.xml");
     TiXmlDocument doc;
     if (GetFileSystem()->LoadXmlFile(&doc, (const char*)strPath, 0, true, false) == 0)

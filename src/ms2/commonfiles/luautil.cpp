@@ -24,6 +24,10 @@
 #include "ms2/commonfiles/featuremanager.h"
 #include "ms2/commonfiles/filesystem.h"
 #include "ms2/commonfiles/itemdatatable.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/gamerule.h"
+#endif  // MS2_GMS2
 #include <cmath>
 #include "ms2/commonfiles/os.h"
 
@@ -54,6 +58,16 @@ int LuaPrintWarn(lua_State*);
 void LuaPrint(lua_State*, int);
 extern "C" double (__cdecl* __imp_floor)(double);          // the exe imports floor from the UCRT
 
+
+#ifdef MS2_GMS2
+// The rate (1/10000) an event takes off the pet remake cost: a field of the game rule behind the ones laid out so far.
+class Unk_PetRemakeRule
+{
+public:
+    int GetReducedCount(unsigned nCount);   // gamerule.cpp
+};
+
+#endif  // MS2_GMS2
 // @0x140672770
 CLua::CLua() : m_bError(false) {}
 
@@ -147,7 +161,9 @@ bool CLua::CLuaContext::Call()
     }
     catch (Exception& e)
     {
+#ifndef MS2_GMS2
         MessageBoxA(0, e.GetText(), "Lua Error", 0);
+#endif  // !MS2_GMS2
         return false;
     }
     return true;
@@ -238,10 +254,16 @@ void CLua::CLuaContext::End() { lua_settop(m_pState, m_nTop); }
 // @0x140673040
 void CLua::CLuaContext::Error()
 {
+#ifndef MS2_GMS2
     ((class CLua*)GetLuaClient())->m_bError = true;
+#else   // MS2_GMS2
+    TSingleton<CLuaClient>::GetInstance()->m_bError = true;
+#endif  // !MS2_GMS2
     CString strMessage;
     strMessage.Format("[Lua_Err] %s", (const char*)FUN_140188f50(lua_tolstring(m_pState, -1, 0), 0));
+#ifndef MS2_GMS2
     MessageBoxA(0, strMessage, "Lua Error", 0);
+#endif  // !MS2_GMS2
     throw Exception(strMessage);
 }
 
@@ -286,7 +308,11 @@ void CLua::Update()
         if (FUN_1401d1320(m_scripts[i].operator->()))
         {
             if (!vfunc_1())
+#ifndef MS2_GMS2
             Unk_AdditionalLog(GetLogString(), 1, 0xd, L"BindFunctions() failed at Lua::Update");
+#else   // MS2_GMS2
+                gms2_WriteLog(GetLogString(), 1, 0xd, L"BindFunctions() failed at Lua::Update", fmt::ArgList());
+#endif  // !MS2_GMS2
             return;
         }
     }
@@ -313,8 +339,15 @@ void CLua::Validate()
     }
     CalcMsiR(0, 0);
     CalcRmsiR(0);
+#ifndef MS2_GMS2
     CalcPcAsiR(0, 0);
     CalcNpcAsiR(0, 0);
+#else   // MS2_GMS2
+    CalcPcAsiR(0, 0, 0);
+    CalcNpcAsiR(0, 0);
+    CalcNpcCap(0, 0, 0);
+    CalcPcCap(1, 0, 0, 0, 0, 0, 0);
+#endif  // !MS2_GMS2
     CalcMarketRegisterFee(0, "");
     CalcResolvePaneltyPrice(0, 0, 0);
     CalcKillCountBonusExpRate(0);
@@ -466,6 +499,10 @@ float CLua::CalcMsiR(long long p2, int unused) {
     } else {
         context->Select("calc_msiR");
         context->Push((double)p2);
+
+#ifdef MS2_GMS2
+        context->Push((double)unused);
+#endif  // MS2_GMS2
         if (!context->Call()) { return 0; }
         return (float)context->Number(1);
     }
@@ -488,6 +525,7 @@ float CLua::CalcRmsiR(long long p2) {
     }
 }
 
+#ifndef MS2_GMS2
 // @0x140674420
 float CLua::CalcPcAsiR(long long p2, float p3) {
     ContextPtr context=GetContext();
@@ -505,6 +543,23 @@ float CLua::CalcPcAsiR(long long p2, float p3) {
         return (float)context->Number(1);
     }
 }
+#else   // MS2_GMS2
+// @gms 0x1403d0db0 ?CalcPcAsiR@CLua@@QEAAM_JMH@Z
+float CLua::CalcPcAsiR(long long a, float b, int nMapType) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_pc_asiR");
+        context->Push((double)a);
+        context->Push((double)b);
+        context->Push((double)nMapType);
+        if (!context->Call()) { return 0; }
+        return (float)context->Number(1);
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1406745e0
 float CLua::CalcNpcAsiR(long long p2, float p3) {
@@ -524,6 +579,7 @@ float CLua::CalcNpcAsiR(long long p2, float p3) {
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1406747a0
 float CLua::FUN_1406747a0(int job,long long attack,long long defense,long long level,long long bonus,long long rate) {
     double factor=0.0;
@@ -558,6 +614,58 @@ float CLua::FUN_140674a70(long long value,float rate,long long bonus) {
     }
     return (float)result;
 }
+#else   // MS2_GMS2
+// @gms 0x1403d10e0 ?CalcNpcCap@CLua@@QEAAM_J00@Z
+float CLua::CalcNpcCap(long long a, long long b, long long c) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_npc_cap");
+        context->Push((double)a);
+        context->Push((double)b);
+        context->Push((double)c);
+        if (!context->Call()) { return 0; }
+        return (float)context->Number(1);
+    }
+}
+
+// @gms 0x1403d1290 ?CalcPcCap@CLua@@QEAAMH_J000MH@Z
+float CLua::CalcPcCap(int nJob, long long a, long long b, long long c, long long d, float e, int nLevel) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_pc_cap");
+        context->Push((double)nJob);
+        context->Push((double)a);
+        context->Push((double)b);
+        context->Push((double)c);
+        context->Push((double)d);
+        context->Push((double)e);
+        context->Push((double)nLevel);
+        if (!context->Call()) { return 0; }
+        return (float)context->Number(1);
+    }
+}
+
+// @gms 0x1403d14b0 ?CalcCad@CLua@@QEAAMMH@Z
+float CLua::CalcCad(float a, int nLevel) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_cad");
+        context->Push((double)a);
+        context->Push((double)nLevel);
+        if (!context->Call()) { return 0; }
+        return (float)context->Number(1);
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x140674bb0
 long long CLua::CalcMarketRegisterFee(int p2, const CString& p3) {
@@ -1101,7 +1209,7 @@ unsigned int CLua::CalcCraftReceipeRequireItemCount(unsigned int p2, unsigned in
 }
 
 // @0x140677fe0
-double CLua::CalcGatheringObjectgSuccessProp(unsigned int p2, unsigned int p3, unsigned int p4) {
+double CLua::CalcGatheringObjectgSuccessProp(unsigned int p2, unsigned int p3, unsigned int p4 /*GMS2 p4, int nFactor*/) {
     ContextPtr context=GetContext();
     if (!context) {
         return 0;
@@ -1113,7 +1221,7 @@ double CLua::CalcGatheringObjectgSuccessProp(unsigned int p2, unsigned int p3, u
         context->Push((long long)p2);
         context->Push((long long)p3);
         context->Push((long long)p4);
-        context->Push((long long)1);
+        context->Push((long long)1 /*GMS2 nFactor*/);
         if (!context->Call()) { return 0; }
         return (double)context->Number(1);
     }
@@ -1469,8 +1577,14 @@ bool CLua::CalcBlueprintCreateCost(int* item,long long* price) {
 void CLuaClient::Validate()
 {
     CLua::Validate();
+#ifndef MS2_GMS2
     CalcRevivalPrice(0);
     CalcPcDamage(0, 0, 0, 0, 0);
+#else   // MS2_GMS2
+    CalcJmiR(0);
+    CalcRevivalPrice(0);
+    CalcPcDamage(0, 0, 0, 0, 0);
+#endif  // !MS2_GMS2
 }
 
 // @0x14067a440
@@ -1607,8 +1721,8 @@ unsigned int CLua::CalePcDefenseScore(const Unk_DefenseScore* score) {
         context->Push(score->m_50 * 0.01f);
         context->Push(score->m_54 * 0.01f);
         context->Push(score->m_58 * 0.01f);
-        context->Push((double)score->m_60);
-        context->Push((double)score->m_64);
+        context->Push((double)score->m_60 /*GMS2 m_5c*/);
+        context->Push((double)score->m_64 /*GMS2 m_60*/);
         context->Push((long long)score->m_68);
         context->Push((long long)score->m_70);
         if(!context->Call()) return 0;
@@ -1684,3 +1798,416 @@ void LuaPrint(lua_State* pState, int nLevel)
         FUN_1412751b0(strText, 0x14);
     }
 }
+
+#ifdef MS2_GMS2
+// ---- formulas only the GMS2 scripts have
+// @gms 0x1403d3a60 ?CalcItemRemakeIngredient@CLua@@QEAA_NHHHGPEAVUnk_RemakeCost@@@Z
+bool CLua::CalcItemRemakeIngredient(int a, int b, int c, unsigned short d, Unk_RemakeCost* pCost) {
+    ContextPtr context=GetContext();
+    if (!context) { return false; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x10e))
+            context->Select("calcGetItemRemakeIngredientNew");
+        else
+            context->Select("calcGetItemRemakeIngredient");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        context->Push((long long)d);
+        if (!context->Call()) { return false; }
+        MS2Ptr<CIngredientContainer> spList = pCost->m_spIngredients;
+        if (spList != 0) {
+            for (int i = 1; i <= 6; i += 2) {
+                int nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(CString(context->String(i)));
+                int nCount = (int)context->Integer(i + 1);
+                spList->FUN_14026bd10(nTag, nCount);
+            }
+        }
+        return true;
+    }
+}
+
+// @gms 0x1403d3cd0 ?CalcPetRemakeIngredient@CLua@@QEAA_NHHIPEAVUnk_RemakeCost@@@Z
+bool CLua::CalcPetRemakeIngredient(int a, int b, unsigned c, Unk_RemakeCost* pCost) {
+    ContextPtr context=GetContext();
+    if (!context) { return false; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calcGetPetRemakeIngredient");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        if (!context->Call()) { return false; }
+        MS2Ptr<CIngredientContainer> spList = pCost->m_spIngredients;
+        if (spList != 0) {
+            for (int i = 1; i <= 6; i += 2) {
+                int nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(CString(context->String(i)));
+                int nCount = (int)context->Integer(i + 1);
+                if (nTag == 0x64)
+                    nCount = reinterpret_cast<Unk_PetRemakeRule*>(TSingleton<CGameRule>::GetInstance())->GetReducedCount(nCount);
+                spList->FUN_14026bd10(nTag, nCount);
+            }
+        }
+        return true;
+    }
+}
+
+// @gms 0x1403d3f20 ?CalcGemStonePutOffPrice@CLua@@QEAA_NHGHPEAH0@Z
+bool CLua::CalcGemStonePutOffPrice(int a, unsigned short b, int c, int* pTag, int* pCount) {
+    ContextPtr context=GetContext();
+    if (!context) { return false; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calcGetGemStonePutOffPrice");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        if (!context->Call()) { return false; }
+        *pTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(CString(context->String(1)));
+        *pCount = (int)context->Integer(2);
+        return true;
+    }
+}
+
+// @gms 0x1403d4570 ?CalcItemSocketUnlockIngredient@CLua@@QEAA_NHHGIHAEAVCIngredientContainer@@@Z
+bool CLua::CalcItemSocketUnlockIngredient(int a, int b, unsigned short c, unsigned d, int e, CIngredientContainer& rList) {
+    ContextPtr context=GetContext();
+    if (!context) { return false; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calcItemSocketUnlockIngredient");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        context->Push((long long)d);
+        context->Push((long long)e);
+        if (!context->Call()) { return false; }
+        int nKinds = (int)context->Integer(1);
+        if (nKinds > 0) {
+            for (int i = 2; i < nKinds * 2 + 2; i += 2) {
+                int nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(CString(context->String(i)));
+                int nCount = (int)context->Integer(i + 1);
+                rList.FUN_14026bd10(nTag, nCount);
+            }
+        }
+        return true;
+    }
+}
+
+// @gms 0x1403d47e0 ?CalcItemSocketTransferPrice@CLua@@QEAA_NHHPEAH0@Z
+bool CLua::CalcItemSocketTransferPrice(int a, int b, int* pTag, int* pCount) {
+    ContextPtr context=GetContext();
+    if (!context) { return false; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calcItemSocketTransferPrice");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        if (!context->Call()) { return false; }
+        if (context->Integer(1) != 0) {
+            *pTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(CString(context->String(2)));
+            *pCount = (int)context->Integer(3);
+            return true;
+        }
+        return false;
+    }
+}
+
+// @gms 0x1403d5380 ?CalcEnchantExpGainExp@CLua@@QEAAXGHHHPEAH@Z
+void CLua::CalcEnchantExpGainExp(unsigned short a, int b, int c, int d, int* pExp) {
+    ContextPtr context=GetContext();
+    if (!context) { return; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calcEnchantExpGainExp");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        context->Push((long long)d);
+        if (!context->Call()) { return; }
+        *pExp = (int)context->Number(1);
+    }
+}
+
+// @gms 0x1403d54f0 ?CalcEnchantExpGainExpNew@CLua@@QEAAXGHHHPEAH@Z
+void CLua::CalcEnchantExpGainExpNew(unsigned short a, int b, int c, int d, int* pExp) {
+    ContextPtr context=GetContext();
+    if (!context) { return; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calcEnchantExpGainExpNew");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        context->Push((long long)d);
+        if (!context->Call()) { return; }
+        *pExp = (int)context->Number(1);
+    }
+}
+
+// @gms 0x1403d5660 ?CalcItemLevel@CLua@@QEAAXMHHHIPEAH0@Z
+void CLua::CalcItemLevel(float a, int b, int c, int d, unsigned e, int* pBase, int* pBonus) {
+    ContextPtr context=GetContext();
+    if (!context) { return; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calcItemLevel");
+        context->Push((double)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        context->Push((long long)d);
+        context->Push((long long)e);
+        if (!context->Call()) { return; }
+        *pBase = (int)context->Number(1);
+        *pBonus = (int)context->Number(2);
+    }
+}
+
+// @gms 0x1403d70b0 ?CalcSurvivalRating@CLua@@QEAAHHHH@Z
+int CLua::CalcSurvivalRating(int a, int b, int c) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_SurvivalRating");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        if (!context->Call()) { return 0; }
+        return context->Integer(1);
+    }
+}
+
+// @gms 0x1403d7230 ?CalcSurvivalExp@CLua@@QEAAHHHHHMM@Z
+int CLua::CalcSurvivalExp(int a, int b, int c, int d, float e, float f) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_SurvivalExp");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        context->Push((long long)d);
+        context->Push((double)e);
+        context->Push((double)f);
+        if (!context->Call()) { return 0; }
+        return context->Integer(1);
+    }
+}
+
+// @gms 0x1403d7410 ?CalcSurvivalCoin@CLua@@QEAAHHHHHPEAH00@Z
+int CLua::CalcSurvivalCoin(int a, int b, int c, int d, int* pA, int* pB, int* pC) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_SurvivalCoin");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        context->Push((long long)d);
+        if (!context->Call()) { return 0; }
+        int nCoin = (int)context->Integer(1);
+        int nB = (int)context->Integer(2);
+        int nC = (int)context->Integer(3);
+        if (nCoin != 0) {
+            *pA = nCoin;
+            *pB = nB;
+            *pC = nC;
+        }
+        return nCoin;
+    }
+}
+
+// @gms 0x1403d7620 ?CalcSurvivalCharacterExp@CLua@@QEAAHHHHHH@Z
+int CLua::CalcSurvivalCharacterExp(int a, int b, int c, int d, int e) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_SurvivalCharacterExp");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        context->Push((long long)d);
+        context->Push((long long)e);
+        if (!context->Call()) { return 0; }
+        return context->Integer(1);
+    }
+}
+
+// @gms 0x1403d77e0 ?CalcSurvivalAdventureFactor@CLua@@QEAAMHHHH@Z
+float CLua::CalcSurvivalAdventureFactor(int a, int b, int c, int d) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_SurvivalAdventureFactor");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        context->Push((long long)d);
+        if (!context->Call()) { return 0; }
+        return (float)context->Number(1);
+    }
+}
+
+// @gms 0x1403d7990 ?CalcSurvivalMatchingInfo@CLua@@QEAA_NHPEAH0H@Z
+bool CLua::CalcSurvivalMatchingInfo(int a, int* pA, int* pB, int b) {
+    ContextPtr context=GetContext();
+    if (!context) { return false; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_SurvivalMatchingInfo");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        if (!context->Call()) { return false; }
+        *pA = (int)context->Integer(1);
+        *pB = (int)context->Integer(2);
+        return true;
+    }
+}
+
+// @gms 0x1403d7b30 ?CalcSurvivalObservingExp@CLua@@QEAAHHH@Z
+int CLua::CalcSurvivalObservingExp(int a, int b) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_SurvivalObservingExp");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        if (!context->Call()) { return 0; }
+        return context->Integer(1);
+    }
+}
+
+// @gms 0x1403d7ca0 ?CalcSurvivalObservingCoin@CLua@@QEAAHHHPEAH00@Z
+int CLua::CalcSurvivalObservingCoin(int a, int b, int* pA, int* pB, int* pC) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_SurvivalObservingCoin");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        if (!context->Call()) { return 0; }
+        int nCoin = (int)context->Integer(1);
+        int nB = (int)context->Integer(2);
+        int nC = (int)context->Integer(3);
+        if (nCoin != 0) {
+            *pA = nCoin;
+            *pB = nB;
+            *pC = nC;
+        }
+        return nCoin;
+    }
+}
+
+// @gms 0x1403d7e90 ?CalcSurvivalObservingCharacterExp@CLua@@QEAAHHHH@Z
+int CLua::CalcSurvivalObservingCharacterExp(int a, int b, int c) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_SurvivalObservingCharacterExp");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        context->Push((long long)c);
+        if (!context->Call()) { return 0; }
+        return context->Integer(1);
+    }
+}
+
+// @gms 0x1403d8010 ?CalcSurvivalObservingAdventureFactor@CLua@@QEAAMHH@Z
+float CLua::CalcSurvivalObservingAdventureFactor(int a, int b) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_SurvivalObservingAdventureFactor");
+        context->Push((long long)a);
+        context->Push((long long)b);
+        if (!context->Call()) { return 0; }
+        return (float)context->Number(1);
+    }
+}
+
+// @gms 0x1403d83a0 ?CalcOptionRange@CLua@@QEAAXPEBDHIHHMHIHPEAM1@Z
+void CLua::CalcOptionRange(const char* pszName, int a, unsigned b, int c, int d, float e, int f, unsigned g, int h, float* pMin, float* pMax) {
+    ContextPtr context=GetContext();
+    if (!context) { return; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select(pszName);
+        context->Push((double)a);
+        context->Push((double)b);
+        context->Push((double)c);
+        context->Push((double)d);
+        context->Push((double)e);
+        context->Push((double)f);
+        context->Push((double)g);
+        context->Push((double)h);
+        if (!context->Call()) { return; }
+        *pMin = (float)context->Number(1);
+        *pMax = (float)context->Number(2);
+    }
+}
+
+// @gms 0x1403d85f0 ?CalcOptionRange@CLua@@QEAAXPEBDHIHHMHIHPEA_J1@Z
+void CLua::CalcOptionRange(const char* pszName, int a, unsigned b, int c, int d, float e, int f, unsigned g, int h, long long* pMin, long long* pMax) {
+    ContextPtr context=GetContext();
+    if (!context) { return; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select(pszName);
+        context->Push((double)a);
+        context->Push((double)b);
+        context->Push((double)c);
+        context->Push((double)d);
+        context->Push((double)e);
+        context->Push((double)f);
+        context->Push((double)g);
+        context->Push((double)h);
+        if (!context->Call()) { return; }
+        *pMin = (long long)context->Number(1);
+        *pMax = (long long)context->Number(2);
+    }
+}
+
+// @gms 0x1403d8ae0 ?CalcJmiR@CLua@@QEAAM_J@Z
+float CLua::CalcJmiR(long long a) {
+    ContextPtr context=GetContext();
+    if (!context) { return 0; }
+    if (Unk_LockGuard guard = context->m_lock) {
+        __assume(0);
+    } else {
+        context->Select("calc_jmiR");
+        context->Push((double)a);
+        if (!context->Call()) { return 0; }
+        return (float)context->Number(1);
+    }
+}
+#endif  // MS2_GMS2

@@ -45,7 +45,7 @@ class Unk_InventoryListener* GetItemEventDispatcher();   // C3: was GetItemEvent
 struct Unk_GuildConstInt { char m_b[0x58]; };
 struct Unk_AuConfig                                              // the account config; only four int constants are read
 {
-    char m_pad[0x44a8];
+    char m_pad[0x44a8 /*GMS2 0x4b60*/];
     Unk_GuildConstInt m_44a8, m_4500, m_4558, m_45b0;
 };
 MS2_CHECK_SIZE(Unk_AuConfig, 0x4608);
@@ -73,6 +73,11 @@ template <class T> void Unk_AkoMessage(int, int, int, const T&);   // C3: was FU
 void FUN_140720e50(void* pDest, void* pSrc, unsigned __int64 nCount);
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 Unk_SSGDlg4e47* GetStoreDialog(int nId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(Unk_SSGDlg4e47*, GetStoreDialog_x, UIStoreDialog, int)
+#define GetStoreDialog GetStoreDialog_x
+#endif  // MS2_GMS2
 class Unk_Inventory; extern Unk_Inventory g_143ab2a90;   // C3: was extern char DAT_143ab2a90 (the inventory)
 extern __int64 DAT_143ab2828;
 extern int g_upperTargetId;
@@ -616,7 +621,7 @@ void FUN_140de2dc0(void*, __int64 nId, int nSlot, int nCount, MS2Ptr<CItemData> 
     FUN_1401fbaf0(reinterpret_cast<unsigned char*>(&request), packet);
     FUN_140710590(packet);
     if (pSound.get() != 0) {
-        TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), pSound->GetMaterialSoundName(), CString(""), 0, 0, 1.0f, 0);
+        TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), pSound->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, 0, 1.0f, 0);
     }
 }
 
@@ -643,7 +648,7 @@ void FUN_140de31f0(CStore* pStore, __int64 nId, int nSlot, int nCount, MS2Ptr<CI
     packet.WriteInt32(nCount);
     FUN_140710590(packet);
     if (pSound.get() != 0) {
-        TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), pSound->GetMaterialSoundName(), CString(""), 0, 0, 1.0f, 0);
+        TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), pSound->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, 0, 1.0f, 0);
     }
 }
 
@@ -940,6 +945,10 @@ void CStore::ReadItem(CInPacket* pPacket)
     }
 }
 
+
+#ifdef MS2_GMS2
+#undef GetStoreDialog
+#endif  // MS2_GMS2
 // @0x140de48d0
 Unk_SSGDlg4e47* GetStoreDialog(int nId)
 {
@@ -951,6 +960,10 @@ Unk_SSGDlg4e47* GetStoreDialog(int nId)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define GetStoreDialog GetStoreDialog_x
+#endif  // MS2_GMS2
 
 // @0x140de4970
 CStore::MoveRequest::MoveRequest()

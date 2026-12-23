@@ -31,7 +31,9 @@ public:
     virtual int vfunc_3(const char* event, const Scaleform::GFx::Value* args, int count) { return 0; }
     virtual void vfunc_4(MS2Ptr<AScript> root);
     virtual void vfunc_5(CInPacket* packet) {}
+#ifndef MS2_GMS2
     virtual void vfunc_6();
+#endif  // !MS2_GMS2
     virtual void vfunc_7(MS2Ptr<AScript> root);
     virtual void vfunc_8(CInPacket* packet);
 
@@ -52,9 +54,18 @@ public:
     bool RemoveItemAt(int index, const CString& name, CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<Unk_SocketPageBag> control);
     bool AddItemToBag(MS2Ptr<CItem> item, const CString& name, CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<Unk_SocketPageBag> control);
     void ClearListSelection(MS2Ptr<Unk_SocketPageBag> control);
+#ifndef MS2_GMS2
     void BuildIngredientRows(const CString& name, CIngredientContainer& ingredients, ASObj& data, CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, __int64* price, MS2Ptr<SaleParam> sale);
+#else   // MS2_GMS2
+    // no meso instead of missing ingredients in GMS2: the two functions have no price
+    void BuildIngredientRows(const CString& name, CIngredientContainer& ingredients, ASObj& data, CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, MS2Ptr<SaleParam> sale);
+#endif  // !MS2_GMS2
     void SetSlotNew(int index, bool isNew);
+#ifndef MS2_GMS2
     void UpdateIngredientCounts(const CString& name, const CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, __int64* price, MS2Ptr<SaleParam> sale);
+#else   // MS2_GMS2
+    void UpdateIngredientCounts(const CString& name, const CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, MS2Ptr<SaleParam> sale);
+#endif  // !MS2_GMS2
     int GetOwnedItemCount(MS2Ptr<CItem> item, MS2Ptr<CItem> excluded);
     int FUN_140f6e6e0();
     void FUN_140f6e700(__int64 uid);

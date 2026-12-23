@@ -111,8 +111,8 @@ public:
     void Log(const char* szFormat, ...);                  // log line (GFxRenderSingleThread reset failures)
     void FUN_1422b09a0();                                           // reload the string tables
     int FUN_1422b09d0(CString a, CString b, int n);                 // m_pfn110(a, b, n) (0 without callback)
-    int HandleWindowMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);   // GFxService::vfunc_18
-    int FUN_1422b0bc0(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);   // GFxService::vfunc_19 (every window message)
+    int /*GMS2 virtual int*/ HandleWindowMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);   // GFxService::vfunc_18
+    int /*GMS2 virtual int*/ FUN_1422b0bc0(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);   // GFxService::vfunc_19 (every window message)
     CString GetIme();                                        // the path of the IME movie
     Scaleform::Ptr<Scaleform::File> GetCachedFile(Scaleform::String strPath);   // the cached memory file of a path
     void SetCachedFile(Scaleform::String strPath, Scaleform::Ptr<Scaleform::File> pFile);   // cache (NULL: drop) it
@@ -172,7 +172,9 @@ private:
     Scaleform::Lock m_lockFiles;                                    // +0x188 guards m_mapFiles
     CRBMap<Scaleform::String, Scaleform::Ptr<Scaleform::File> > m_mapFiles;   // +0x1b0
     CStringW m_strComposition;                                      // +0x1e0 the last IME composition string
+#ifndef MS2_GMS2
     bool m_1e8;                                                     // +0x1e8 movies reloaded
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(GFxManager, m_lock, 0x10);
 MS2_CHECK_OFFSET(GFxManager, m_mapMovies, 0x48);
@@ -184,6 +186,6 @@ MS2_CHECK_OFFSET(GFxManager, m_anStageWidth, 0x148);
 MS2_CHECK_OFFSET(GFxManager, m_180, 0x180);
 MS2_CHECK_OFFSET(GFxManager, m_mapFiles, 0x1b0);
 MS2_CHECK_OFFSET(GFxManager, m_1e8, 0x1e8);
-MS2_CHECK_SIZE(GFxManager, 0x1f0);
+MS2_CHECK_SIZE(GFxManager, 0x1f0 /*GMS2 0x1e8*/);
 class Unk_AltStringMgr* GetGFxManager();   // the singleton (0x14025e7a0, commonstringtable.cpp, the definer's signature)
 #define GetGFxManager() (reinterpret_cast<GFxManager*>(GetGFxManager()))

@@ -54,6 +54,10 @@ class Unk_PCBaseBuffs : public AdditionalCliList {};
 class Unk_RankWorld { public: PCBase* GetLocalPlayer(); };          // the local player
 class Unk_RankUIService { public: void FUN_141adc530(int nUiId); }; // close
 UIGameRankingDialog* FUN_140b2d030(int nUiId);                      // GetDialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIGameRankingDialog*, FUN_140b2d030, UIGameRankingDialog, int)
+#endif  // MS2_GMS2
 class UIWebBrowser* FindWebBrowser(int nUiId);                       // GetDialog
 class Unk_RankClientState { public: };
 struct Unk_RankClientFlags { unsigned char m_0; unsigned char m_observer; };
@@ -406,7 +410,11 @@ void UIRankPvPDialog::FUN_140f95090(const Scaleform::GFx::FunctionHandler::Param
 {
     if (m_30 == 0)
         return;
+#ifndef MS2_GMS2
     int nTab = UserDataToInt(params.pUserData);
+#else   // MS2_GMS2
+    int nTab = (int)(__int64)params.pUserData;
+#endif  // !MS2_GMS2
     if (nTab == 0)
     {
         m_registerPage->vfunc_3(1);

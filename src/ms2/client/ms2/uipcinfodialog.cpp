@@ -97,6 +97,19 @@ template <> MS2Ptr<ASButton> UISwfEntity::GetChild<ASButton>(const CString& strN
 template <> MS2Ptr<ASDropdownMenu> UISwfEntity::GetChild<ASDropdownMenu>(const CString& strName);
 namespace efd { template <> AvatarPC* DynamicCast<AvatarPC, GameObject>(GameObject* p); }
 
+#ifdef MS2_GMS2
+namespace efd
+{
+template <> __forceinline AvatarPC* DynamicCast<AvatarPC, GameObject>(GameObject* p)
+{
+    void* pValue = 0;
+    if (p != 0 && p->TypeCast(0x6200044, &pValue))
+        return (AvatarPC*)pValue;
+    return 0;
+}
+}
+#endif  // MS2_GMS2
+
 // The component calls shared by the button / label / combo / clip wrappers of the children (ASUIComponent and ASMovieClip
 // in the exe; the placeholder headers do not carry them yet).
 class Unk_PciComp : public ASButton
@@ -137,6 +150,10 @@ class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 class Unk_PciUIMgr { public: void FUN_141adc530(int nId); };
 
 class Unk_PciMyPC : public PC {};   class MyPC { public: MS2Ptr<CStatPointManager> GetStatPointManager(); };   // C3: member view (GetStatPointManager is MyPC's)
+
+#ifdef MS2_GMS2
+float RateToPercent(float fRate);
+#endif  // MS2_GMS2
 class Unk_PciFieldInfo : public CPtred
 {
 public:
@@ -156,16 +173,22 @@ NiColor FUN_141b6dea0(unsigned int nColor);                     // a colour valu
 
 class Unk_PciCfgU16 { };
 unsigned short FUN_140ba4b30(class Unk_ALConstU16* pValue);
+#ifndef MS2_GMS2
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<float>::Get() is 0x140298f40
+#else   // MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+#endif  // !MS2_GMS2
 class Unk_PciCfgFloat { public: };
 struct Unk_PciConstants
 {
-    char m_pad_0[0x9298];
+    char m_pad_0[0x9298 /*GMS2 0x9a88*/];
     Unk_PciCfgU16 m_9298;                                       // +0x9298 the adventure level of the reason text
     char m_pad_9299[0xae10 - 0x9299];
     Unk_PciCfgFloat m_ae10;                                     // +0xae10 the doubled ring divisor
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 class Unk_BmPriceMgr* GetLuaClient();   // C3: was GetLuaClient
 
 class UIWebBrowser* FindWebBrowser(int nId);
@@ -304,7 +327,11 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
     *reinterpret_cast<Unk_PciStatBlock*>(spInfo->m_aStats0) = *reinterpret_cast<const Unk_PciStatBlock*>(data.m_a48);
     *reinterpret_cast<Unk_PciStatBlock*>(spInfo->m_aStats1) = *reinterpret_cast<const Unk_PciStatBlock*>(data.m_a160);
     *reinterpret_cast<Unk_PciStatBlock*>(spInfo->m_aStats2) = *reinterpret_cast<const Unk_PciStatBlock*>(data.m_a278);
+#ifndef MS2_GMS2
     spInfo->m_3b0 = reinterpret_cast<const std::map<SAType, int>&>(data.m_map390);
+#else   // MS2_GMS2
+    spInfo->m_3b0 = data.m_map390;
+#endif  // !MS2_GMS2
     spInfo->m_3c0 = 0;
     spInfo->m_3c4 = data.m_n3c;
     spInfo->m_3d4 = data.m_n3f8;
@@ -322,7 +349,9 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
     spInfo->m_strGuildEmblemPath = data.m_str428;
     spInfo->m_strGuildName = data.m_str420;
     spInfo->m_nGuildId = data.m_n430;
+#ifndef MS2_GMS2
     spInfo->m_nGuildEmblem = data.m_n438;
+#endif  // !MS2_GMS2
 
     CPCDataPack::ItemArray aEquip;
     CPCDataPack::ItemArray aGems;
@@ -346,7 +375,12 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
     unsigned int nLeftMin = 0;
     unsigned int nRightMax = 0;
     unsigned int nLeftMax = 0;
+#ifndef MS2_GMS2
     int nRings = 0;
+#else   // MS2_GMS2
+    int bRight = 0;
+    int bLeft = 0;
+#endif  // !MS2_GMS2
     int nCount = (int)aEquip.GetCount();
     for (int i = 0; i < nCount; i++)
     {
@@ -382,15 +416,25 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
         {
             nRightMin = nMin;
             nRightMax = nMax;
+#ifndef MS2_GMS2
             if (spData->FUN_14053d510())
                 nRings++;
+#else   // MS2_GMS2
+            if (spData->model.GetFirstGroupType() == 0x13)
+                bRight = 1;
+#endif  // !MS2_GMS2
         }
         else if (nSlot == 5)
         {
             nLeftMin = nMin;
             nLeftMax = nMax;
+#ifndef MS2_GMS2
             if (spData->FUN_14053d510())
                 nRings++;
+#else   // MS2_GMS2
+            if (spData->model.GetFirstGroupType() == 0x13)
+                bLeft = 1;
+#endif  // !MS2_GMS2
         }
         else
         {
@@ -398,6 +442,7 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
             nAttackMax += nMax;
         }
     }
+#ifndef MS2_GMS2
     Unk_PciRange range;
     float fDivisor = *reinterpret_cast<Common::Constants::Value<float>*>(&((struct Unk_PciConstants*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_ae10)->Get();
     switch (nRings)
@@ -430,6 +475,24 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
     }
     spInfo->m_3cc = nAttackMin;
     spInfo->m_3d0 = nAttackMax;
+#else   // MS2_GMS2
+    // Two one-handed weapons count together by the Lua rule; without the feature only the left slot counts.
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xe2) && (bLeft || (bRight && nLeftMin == 0)))
+    {
+        unsigned int nRight = bRight ? nRightMin : 0;
+        unsigned int nLow = nRight < nLeftMin ? nRight : nLeftMin;
+        unsigned int nHigh = nRight > nLeftMin ? nRight : nLeftMin;
+        unsigned int nLowMax = nRightMax < nLeftMax ? nRightMax : nLeftMax;
+        unsigned int nHighMax = nRightMax > nLeftMax ? nRightMax : nLeftMax;
+        int nAddMin = 0;
+        int nAddMax = 0;
+        ((class CLua*)GetLuaClient())->CalcOHItemAdditionalLevel(nLow, nHigh, nLowMax, nHighMax, &nAddMin, &nAddMax);
+        nLeftMin = nAddMin;
+        nLeftMax = nAddMax;
+    }
+    spInfo->m_3cc = nAttackMin + nLeftMin;
+    spInfo->m_3d0 = nAttackMax + nLeftMax;
+#endif  // !MS2_GMS2
 
     spInfo->m_aItems.Copy(aGems);
     size_t nGems = aGems.GetCount();
@@ -775,7 +838,12 @@ void UIPCInfoDialog::FUN_14132f020(const Scaleform::GFx::FunctionHandler::Params
     CStringW strText;
     if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xbd))
     {
+#ifndef MS2_GMS2
         if ((unsigned short)pPC->vfunc_78() >= FUN_140ba4b30((class Unk_ALConstU16*)&((struct Unk_PciConstants*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_9298))
+#else   // MS2_GMS2
+        unsigned short nReasonLevel = *reinterpret_cast<Common::Constants::Value<unsigned short>*>(&((Unk_PciConstants*)TSingleton<Client::Constants>::GetInstance())->m_9298)->Get();
+        if ((unsigned short)pPC->vfunc_78() >= nReasonLevel)
+#endif  // !MS2_GMS2
         {
             strText = FUN_14028dfa0(CStringW(L"s_char_info_stat_point_by_reason_with_adventure_level"),
                                     (unsigned int)((MyPC*)pPC)->GetStatPointManager()->GetTotal(),
@@ -820,7 +888,11 @@ void UIPCInfoDialog::GetWeddingTooltip(const Scaleform::GFx::FunctionHandler::Pa
             break;
         case 2:
         {
+#ifndef MS2_GMS2
             int nDays = GetDayNumberDifference(m_spInfo->m_nGuildEmblem, GetServerTime());
+#else   // MS2_GMS2
+            int nDays = GetDayNumberDifference(m_spInfo->m_nGuildId, GetServerTime());
+#endif  // !MS2_GMS2
             strText = FUN_14028dfa0(CStringW(L"s_wedding_state_marriage"), strPartner, nDays);
             break;
         }
@@ -905,7 +977,12 @@ void UIPCInfoDialog::vfunc_86()
         CStringW strValue = StringFormat(L"{0}", reinterpret_cast<const unsigned int&>(m_spInfo->m_3cc));
         SetChildText((*spItemLevel).FUN_1422bb890(), "detail", strDetail);
         SetChildText((*spItemLevel).FUN_1422bb890(), "value", strValue);
+#ifndef MS2_GMS2
         spItemLevel->Invoke("changeTooltipText", reinterpret_cast<GFxManager*>(GetGFxManager())->Localize("$s_tooltip_myinfo_stat_itemLevel_ohAdditional"));
+#else   // MS2_GMS2
+        if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xe2))
+            spItemLevel->Invoke("changeTooltipText", reinterpret_cast<GFxManager*>(GetGFxManager())->Localize("$s_tooltip_myinfo_stat_itemLevel_ohAdditional"));
+#endif  // !MS2_GMS2
     }
     if (MS2Ptr<ASLabel> spAttack = GetChild<ASLabel>("m_attackInfo"))
     {
@@ -950,6 +1027,7 @@ void UIPCInfoDialog::vfunc_86()
         ASArray aStats(2);
         int nIndex = 0;
         int nGroup = 0;
+#ifndef MS2_GMS2
         aStats.PushValue(BuildBasicStatRow(4, nGroup, nIndex++));
         aStats.PushValue(BuildBasicStatRow(7, nGroup, nIndex++));
         aStats.PushValue(BuildBasicStatRow(10, nGroup, nIndex++));
@@ -1007,6 +1085,62 @@ void UIPCInfoDialog::vfunc_86()
         aStats.PushValue(BuildSpecialStatRow(0x24, nGroup, nIndex++));
         aStats.PushValue(BuildBasicStatRow(5, nGroup, nIndex++));
         aStats.PushValue(BuildSpecialStatRow(0x37, nGroup, nIndex++));
+#else   // MS2_GMS2
+        aStats.PushValue(BuildBasicStatRow(4, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(7, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(10, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(1, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(2, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(3, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0xe, nGroup, nIndex++, true));
+        nIndex = 0;
+        nGroup++;
+        aStats.PushValue(BuildBasicStatRow(0x1b, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0x21, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0x17, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0x18, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0x1f, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x1a, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x1b, nGroup, nIndex++, true));
+        aStats.PushValue(BuildBasicStatRow(0xf, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0x11, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0x12, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x18, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x19, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x13, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x12, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x17, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x16, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x14, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x15, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0xc, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(7, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x10, nGroup, nIndex++, true));
+        aStats.PushValue(BuildBasicStatRow(0xd, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x23, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x36, nGroup, nIndex++, false));
+        nIndex = 0;
+        nGroup++;
+        aStats.PushValue(BuildBasicStatRow(0x14, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0x19, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0x1a, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0x10, nGroup, nIndex++, false));
+        aStats.PushValue(BuildBasicStatRow(0x13, nGroup, nIndex++, false));
+        aStats.PushValue(BuildSpecialStatRow(0x25, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x26, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x1d, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x1c, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x21, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x20, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x1e, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x1f, nGroup, nIndex++, true));
+        aStats.PushValue(BuildBasicStatRow(0x15, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x22, nGroup, nIndex++, true));
+        aStats.PushValue(BuildSpecialStatRow(0x24, nGroup, nIndex++, true));
+        aStats.PushValue(BuildBasicStatRow(5, nGroup, nIndex++, false));
+        aStats.PushValue(BuildSpecialStatRow(0x37, nGroup, nIndex++, false));
+#endif  // !MS2_GMS2
         spLabels->Invoke(s_strSetData, aStats.GetValue());
     }
     vfunc_87();
@@ -1441,7 +1575,7 @@ __int64 UIPCInfoDialog::GetOffenseScore()
         score.m_10 = m_spInfo->m_aStats0[0xa];
         score.m_18 = GetBasicStat(0xe, &fA, &fB, &fC);
         score.m_20 = GetAverageStat();
-        score.m_28 = (__int64)GetBasicStat(0x1d, &fA, &fB, &fC);
+        score.m_28 = (__int64)GetBasicStat(0x1d /*GMS2 0x21*/, &fA, &fB, &fC);
         score.m_30 = (__int64)GetBasicStat(0x17, &fA, &fB, &fC);
         score.m_38 = (__int64)GetBasicStat(0x18, &fA, &fB, &fC);
         score.m_40 = GetBasicStat(0x1f, &fA, &fB, &fC);
@@ -1465,7 +1599,7 @@ __int64 UIPCInfoDialog::GetOffenseScore()
         score.m_98 = GetSpecialStat(0x23, true, &fA, &fB, &fC);
         score.m_a0 = (__int64)GetSpecialStat(0x36, false, &fA, &fB, &fC);
         score.m_a8 = m_spInfo->FUN_140dbaa10();
-        score.m_b0 = (__int64)GetBasicStat(0x1e, &fA, &fB, &fC);
+        score.m_b0 = (__int64)GetBasicStat(0x1e /*GMS2 0x22*/, &fA, &fB, &fC);
         score.m_b8 = GetSpecialStat(0xb1, true, &fA, &fB, &fC);
         score.m_bc = GetSpecialStat(0xb2, true, &fA, &fB, &fC);
         return (int)((class CLua*)GetLuaClient())->CalePcOffenseScore(&score);
@@ -1477,6 +1611,7 @@ __int64 UIPCInfoDialog::GetOffenseScore()
     __int64 nMeanAttack = GetAverageStat();
     __int64 nAttackMin = m_spInfo->m_aStats2[0x17];
     __int64 nAttackMax = m_spInfo->m_aStats2[0x18];
+#ifndef MS2_GMS2
     float fA1, fB1, fC1;
     __int64 nCritical = (__int64)GetSpecialStat(0xcb, false, &fA1, &fB1, &fC1);
     __int64 nPierce = m_spInfo->m_aStats2[0x12];
@@ -1489,6 +1624,10 @@ __int64 UIPCInfoDialog::GetOffenseScore()
     float fA3, fB3, fC3;
     __int64 nCritDamage = (__int64)GetSpecialStat(0xcd, false, &fA3, &fB3, &fC3);
     float fDamage = ((class CLua*)GetLuaClient())->FUN_1406747a0(m_spInfo->m_1c, nDex, nLuk, nBase, nAccuracy, nCritDamage);
+#else   // MS2_GMS2
+    float fCritRate = ((class CLua*)GetLuaClient())->CalcCad((float)m_spInfo->m_aStats2[0x12], nFieldLevel);
+    float fDamage = ((class CLua*)GetLuaClient())->CalcPcCap(m_spInfo->m_1c, m_spInfo->m_aStats2[3], m_spInfo->m_aStats2[0x11], 0x32, 0, 0.0f, nFieldLevel);
+#endif  // !MS2_GMS2
     __int64 nScore = ((class CLua*)GetLuaClient())->CalcPcDamage(nMeanAttack, nAttackMin, nAttackMax, fCritRate, fDamage);
     return nScore;
 }
@@ -1519,9 +1658,14 @@ __int64 UIPCInfoDialog::GetDefenseScore()
         score.m_50 = GetSpecialStat(0x1e, true, &fA, &fB, &fC);
         score.m_54 = GetSpecialStat(0x1f, true, &fA, &fB, &fC);
         score.m_58 = GetBasicStat(0x15, &fA, &fB, &fC);
+#ifndef MS2_GMS2
         score.m_5c = GetSpecialStat(0xcc, true, &fA, &fB, &fC);
         score.m_60 = GetSpecialStat(0x22, true, &fA, &fB, &fC);
         score.m_64 = GetSpecialStat(0x24, true, &fA, &fB, &fC);
+#else   // MS2_GMS2
+        score.m_5c = GetSpecialStat(0x22, true, &fA, &fB, &fC);
+        score.m_60 = GetSpecialStat(0x24, true, &fA, &fB, &fC);
+#endif  // !MS2_GMS2
         score.m_68 = (__int64)GetBasicStat(5, &fA, &fB, &fC);
         score.m_70 = (__int64)GetSpecialStat(0x37, false, &fA, &fB, &fC);
         return (int)((class CLua*)GetLuaClient())->CalePcDefenseScore(&score);
@@ -1562,6 +1706,7 @@ MS2_REPLACE_METHOD(0x141335830, UIPCInfoDialog, GetStatBonus, 261, 0xB140EADA);
 // @0x141335940
 float UIPCInfoDialog::GetBasicStat(int nStat, float* pfBase, float* pfBonus, float* pfTotal)
 {
+#ifndef MS2_GMS2
     if (m_spInfo == 0)
         return 0.0f;
     *pfBase = (float)m_spInfo->m_aStats1[nStat];
@@ -1601,6 +1746,39 @@ float UIPCInfoDialog::GetBasicStat(int nStat, float* pfBase, float* pfBonus, flo
         *pfTotal = *pfTotal + (float)nAccuracy;
     }
     return *pfTotal;
+#else   // MS2_GMS2
+    if (m_spInfo == 0)
+        return 0.0f;
+    int nFieldLevel = 0;
+    MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+    if (spField.get() != 0)
+        nFieldLevel = reinterpret_cast<Unk_PciFieldInfo*>(spField.operator->())->m_4c;
+    *pfBase = (float)m_spInfo->m_aStats1[nStat];
+    *pfBonus = (float)m_spInfo->m_aStats0[nStat] - *pfBase;
+    *pfTotal = (float)m_spInfo->m_aStats2[nStat];
+    if (nStat == 4 || nStat == 10 || nStat == 7)
+    {
+        *pfTotal = (float)m_spInfo->m_aStats0[nStat];
+    }
+    else if (nStat == 0x1b || nStat == 0x1c)
+    {
+        *pfBase = 0.0f;
+        *pfBonus = (float)GetAverageStat();
+        *pfTotal = *pfBonus;
+    }
+    else if (nStat == 0x1f || nStat == 0x15)
+    {
+        *pfBonus = m_spInfo->m_3b0.m_statRate[nStat];
+        *pfTotal = *pfBonus + *pfBase;
+    }
+    else if (nStat == 0x12)
+    {
+        *pfBase = ((class CLua*)GetLuaClient())->CalcCad(*pfBase, nFieldLevel) * 100.0f;
+        *pfTotal = ((class CLua*)GetLuaClient())->CalcCad(*pfTotal, nFieldLevel) * 100.0f;
+        *pfBonus = *pfBonus * 0.1f;
+    }
+    return *pfTotal;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141335940, UIPCInfoDialog, GetBasicStat, 981, 0x24B9E42C);
 
@@ -1610,12 +1788,20 @@ float UIPCInfoDialog::GetSpecialStat(int nStat, bool bTenth, float* pfBase, floa
     if (m_spInfo == 0)
         return 0.0f;
     *pfBase = 0.0f;
+#ifndef MS2_GMS2
     int nValue = m_spInfo->m_3b0[*reinterpret_cast<SAType*>(&nStat)];
     float fValue;
     if (bTenth)
         fValue = (float)nValue / 10.0f;
     else
         fValue = (float)nValue;
+#else   // MS2_GMS2
+    float fValue;
+    if (bTenth)
+        fValue = RateToPercent(m_spInfo->m_3b0.m_sa[0][nStat]);
+    else
+        fValue = m_spInfo->m_3b0.m_sa[1][nStat];
+#endif  // !MS2_GMS2
     *pfBonus = fValue;
     *pfTotal = *pfBase + *pfBonus;
     return *pfTotal;
@@ -1623,7 +1809,7 @@ float UIPCInfoDialog::GetSpecialStat(int nStat, bool bTenth, float* pfBase, floa
 MS2_REPLACE_METHOD(0x141335D20, UIPCInfoDialog, GetSpecialStat, 214, 0x0D7C0D7A);
 
 // @0x141335e00
-Scaleform::GFx::Value UIPCInfoDialog::BuildBasicStatRow(int nStat, int nContainer, int nLabel)
+Scaleform::GFx::Value UIPCInfoDialog::BuildBasicStatRow(int nStat, int nContainer, int nLabel /*GMS2 nLabel, int bRate*/)
 {
     ASObj row(2);
     if (m_spInfo == 0)
@@ -1632,6 +1818,7 @@ Scaleform::GFx::Value UIPCInfoDialog::BuildBasicStatRow(int nStat, int nContaine
     float fBonus = 0.0f;
     float fTotal = 0.0f;
     GetBasicStat(nStat, &fBase, &fBonus, &fTotal);
+#ifndef MS2_GMS2
     bool bRate = false;
     switch (nStat)
     {
@@ -1643,6 +1830,8 @@ Scaleform::GFx::Value UIPCInfoDialog::BuildBasicStatRow(int nStat, int nContaine
         bRate = true;
         break;
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     CStringW strValue;
     if (bRate)
     {
@@ -1682,11 +1871,12 @@ Scaleform::GFx::Value UIPCInfoDialog::BuildBasicStatRow(int nStat, int nContaine
 MS2_REPLACE_METHOD(0x141335E00, UIPCInfoDialog, BuildBasicStatRow, 1482, 0x18ADFFFD);
 
 // @0x1413363d0
-Scaleform::GFx::Value UIPCInfoDialog::BuildSpecialStatRow(int nStat, int nContainer, int nLabel)
+Scaleform::GFx::Value UIPCInfoDialog::BuildSpecialStatRow(int nStat, int nContainer, int nLabel /*GMS2 nLabel, int bTenth*/)
 {
     ASObj row(2);
     if (m_spInfo == 0)
         return row.GetValue();
+#ifndef MS2_GMS2
     bool bTenth = true;
     switch (nStat)
     {
@@ -1695,6 +1885,8 @@ Scaleform::GFx::Value UIPCInfoDialog::BuildSpecialStatRow(int nStat, int nContai
         bTenth = false;
         break;
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     float fBase = 0.0f;
     float fBonus = 0.0f;
     float fTotal = 0.0f;
@@ -1914,7 +2106,7 @@ int CompareTitleNames(const void* p1, const void* p2)
     const int* pn2 = (const int*)p2;
     CStringW str1 = FUN_141b720b0(*pn1, 0);
     CStringW str2 = FUN_141b720b0(*pn2, 0);
-    return __imp_wcscmp(str1.GetBuffer(0), str2.GetBuffer(0));
+    return __imp_wcscmp /*GMS2 wcscmp*/(str1.GetBuffer(0), str2.GetBuffer(0));
 }
 MS2_REPLACE(0x141337900, CompareTitleNames, 169, 0xE4127450);
 

@@ -136,6 +136,10 @@
 #include "ms2/placeholder/wcformat.h"
 #include "ms2/placeholder/packethandlermanager.h"
 #include "ms2/placeholder/asgaugecontrol.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/asradiobutton.h"
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/gameeventuservalue.h"
 #include "ms2/commonfiles/attendgiftdatagroup.h"   // AttendGiftDataGroupPtr, the day group
 
@@ -217,6 +221,10 @@ template<> MS2Ptr<Unk_CadCheck>::~MS2Ptr();
 template<> Unk_CadCheck* MS2Ptr<Unk_CadCheck>::operator->() const;
 #else
 #include "ms2/placeholder/ms2ptr_impl.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 template<> inline MS2Ptr<Unk_CadCheck> Unk_ASCreate<Unk_CadCheck>(int n,const Scaleform::GFx::Value& v)
 {
     MS2Ptr<Unk_CadCheck> sp(static_cast<Unk_CadCheck*>(new ASMovieClip(v, n)));
@@ -256,15 +264,35 @@ UICashAttendGifList::UICashAttendGifList(UICashAttendDialog* pDialog,MS2Ptr<ASIt
 {
     m_clip->SetDataHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this,&UICashAttendGifList::FUN_140bc2620),0);
     do { m_clip->FUN_140bc71c0("m_bg1",m_bg1);
+#ifndef MS2_GMS2
     if(m_bg1==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(29),__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+    if(m_bg1==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
     do { m_clip->FUN_140bc71c0("m_bg2",m_bg2);
+#ifndef MS2_GMS2
     if(m_bg2==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(30),__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+    if(m_bg2==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
     do { m_clip->FUN_140bc71c0("m_disabled",m_disabled);
+#ifndef MS2_GMS2
     if(m_disabled==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(31),__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+    if(m_disabled==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
     if(!FUN_140bc7a40((*m_clip).FUN_1422bb890(),"m_rewardItem",5,m_rewardItems,0))
+#ifndef MS2_GMS2
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(34),__FUNCTION__));
+#else   // MS2_GMS2
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     if(!FUN_140bc7a40((*m_clip).FUN_1422bb890(),"m_check",5,m_checks,0))
+#ifndef MS2_GMS2
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(37),__FUNCTION__));
+#else   // MS2_GMS2
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     std::vector<MS2Ptr<Unk_CadCheck> >& vChecks=m_checks;
     std::vector<MS2Ptr<Unk_CadCheck> >::const_iterator itEnd=vChecks.end();
     for(std::vector<MS2Ptr<Unk_CadCheck> >::const_iterator it=vChecks.begin();it!=itEnd;++it) {
@@ -343,11 +371,23 @@ void UICashAttendDialog::OnLoadComplete()
     BindCloseButton("m_closeButton");
     BindDragBar("m_dragBar");
     do { m_30->FUN_140bbe640<ASButton>("m_usePointButton", reinterpret_cast<MS2Ptr<ASButton>&>(m_usePointButton));
+#ifndef MS2_GMS2
     if(m_usePointButton==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(136),__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+    if(m_usePointButton==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
     do { m_30->FUN_140bc7340("m_giftLists",m_giftList);
+#ifndef MS2_GMS2
     if(m_giftList==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(137),__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+    if(m_giftList==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
     do { static_cast<Unk_CadScript*>(m_30.operator->())->FUN_140bc6e60("m_progressGauge",m_progressGauge);
+#ifndef MS2_GMS2
     if(m_progressGauge==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(138),__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+    if(m_progressGauge==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
     for(unsigned int i=1;i<=5;i++) {
         MS2Ptr<ASItemRendererBase> spClip;
         if(FUN_140bc7070(StringFormat("m_giftList{0}",i),spClip).get()) {
@@ -476,10 +516,20 @@ void UICashAttendDialog::RefreshEventButtons()
         m_eventButtons[i]->FUN_1422cdfb0(events[i]->GetEventName());
         SetChildVisible((*m_eventButtons[i]).FUN_1422bb890(),"m_lock",!GetMyCharacter()->HasTime(events[i]->GetID()));
         m_eventButtons[i]->SetTooltipText(events[i]->GetDesc());
+#ifndef MS2_GMS2
         m_eventButtons[i]->SetSelected(events[i]==m_selected.get());
+#else   // MS2_GMS2
+        bool bSelected=events[i].get()==m_selected.get();
+        m_eventButtons[i]->SetSelected(bSelected);
+#endif  // !MS2_GMS2
         MS2Ptr<ASItemSlot> spSlot;
         if(m_eventButtons[i]->FUN_140bc7100("m_slot",spSlot).get()) {
+#ifndef MS2_GMS2
             int nRarity=GetItemRank(events[i]->FUN_1403fbdc0());
+#else   // MS2_GMS2
+            Unk_GmsItemRankTable* pRanks=(Unk_GmsItemRankTable*)gms2_g_143aab4f8;
+            int nRarity=pRanks->GetRankOrOne(events[i]->FUN_1403fbdc0());
+#endif  // !MS2_GMS2
             spSlot->SetItem(events[i]->FUN_1403fbdc0(),nRarity,0);
         }
     }

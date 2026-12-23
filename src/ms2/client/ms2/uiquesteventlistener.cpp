@@ -64,10 +64,12 @@
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<int>::Get
 
 // Out-of-line instantiations (questmanager_2.cpp pattern): the exe calls these rather than inlining them.
+#ifndef MS2_GMS2
 template<> MS2Ptr<CQuest>::~MS2Ptr();
 template<> CQuest* MS2Ptr<CQuest>::get() const;
 template<> CQuest* MS2Ptr<CQuest>::operator->() const;
 template<> MS2Ptr<CQuest>::MS2Ptr(const MS2Ptr&);
+#endif  // !MS2_GMS2
 template<> CStringA StringFormat<int, unsigned int>(const char* format, const int& v0, const unsigned int& v1);   // 0x141aaf900 below
 
 class TiXmlElement;
@@ -110,12 +112,12 @@ void* FUN_140764020();   // C3: was FUN_140764020
 
 struct Unk_QgCfgInt { void* m_unknown; };
 struct Unk_QgCfg {
-    char m_pad_0[0x4078];
+    char m_pad_0[0x4078 /*GMS2 0x4730*/];
     Unk_QgCfgInt m_4078;                                                    // max tracked quests
-    char m_pad_4080[0x40d0 - 0x4080];
+    char m_pad_4080[0x40d0 /*GMS2 0x4788*/ - 0x4080 /*GMS2 0x4738*/];
     Unk_QgCfgInt m_40d0;                                                    // max tracked quests (second)
 };
-MS2_CHECK_OFFSET(Unk_QgCfg, m_40d0, 0x40d0);
+MS2_CHECK_OFFSET(Unk_QgCfg, m_40d0, 0x40d0 /*GMS2 0x4788*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 CQuestNavigator* GetQuestNavigator();
@@ -134,7 +136,7 @@ CStringW GetQuestCompleteText(int nQuestId);
 CStringW GetChapterName(int nChapter);
 CString GetAllianceSymbol(int nAlliance);
 bool FUN_1407640c0(CQuestData* pData);
-bool FUN_14074b090(CQuestData* pData);
+bool FUN_14074b090(CQuestData /*GMS2 CQuestData::Basic*/* pData);
 int FUN_14074b050(CQuestData* pData);
 int FUN_14074b790(int nQuestId);
 MS2Ptr<CQuestData> GetQuestData(int nQuestId);
@@ -176,12 +178,20 @@ static UICommon::CMyPCKeyInputController s_keyInputController;
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // @0x141aa86e0
+#ifndef MS2_GMS2
 UIQuestEventListener::UIQuestEventListener()
+#else   // MS2_GMS2
+__declspec(noinline) UIQuestEventListener::UIQuestEventListener()   // own source file in the original: the dialogs of this unit call it
+#endif  // !MS2_GMS2
 {
 }
 
 // @0x141aa8700
+#ifndef MS2_GMS2
 UIQuestEventListener::~UIQuestEventListener()
+#else   // MS2_GMS2
+__declspec(noinline) UIQuestEventListener::~UIQuestEventListener()   // own source file in the original: the dialogs of this unit call it
+#endif  // !MS2_GMS2
 {
 }
 
@@ -858,7 +868,11 @@ void UIQuestGuideDialog::SetQuestPeriod(ASObj& obj, CQuest* pQuest)
 {
     if (pQuest == NULL)
         return;
+#ifndef MS2_GMS2
     if (FUN_14074b090(pQuest->GetData().operator->())) {
+#else   // MS2_GMS2
+    if (FUN_14074b090(pQuest->GetData()->GetBasic())) {
+#endif  // !MS2_GMS2
         CStringW strPeriod;
         int bExpired = pQuest->IsExpired();
         if (bExpired) {
@@ -885,7 +899,11 @@ void UIQuestGuideDialog::SetQuestNavigationState(ASObj& obj, CQuest* pQuest)
     int bNavi = 0;
     int nTracing = 0;
     if (((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0x77)) {
+#ifndef MS2_GMS2
         bNavi = pQuest->GetFlag() != 0;
+#else   // MS2_GMS2
+        bNavi = pQuest->GetFlag();
+#endif  // !MS2_GMS2
         nTracing = GetQuestNavigator()->IsSelected(pQuest->GetQuestId());
     }
     obj.SetIntMember("navi", bNavi);

@@ -165,7 +165,16 @@ void FUN_14025a680(CStringW& str, ATL::CAtlArray<CStringW>& out, const wchar_t* 
 void ParseIntArray(CStringW& str, ATL::CAtlArray<int>& out, const wchar_t* pszDelim);
 void Unk_AdditionalLog(CLogString* pLog, int nLevel, int nCategory, const wchar_t* pszText);
 CLogString* GetLogString();   // C3: was TSingleton<CLogString>::GetInstance (0x140166440)
+#ifndef MS2_GMS2
 class Unk_CommonLog { public: void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message); };
+#else   // MS2_GMS2
+class Unk_CommonLog
+{
+public:
+    void FUN_1406535b0(unsigned __int64, unsigned __int64, int, const wchar_t*, const fmt::ArgList&);
+    void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message) { FUN_1406535b0(a, b, flags, message, fmt::ArgList()); }
+};
+#endif  // !MS2_GMS2
 
 // The unit's log calls (FMT_VARIADIC-style wrappers over CLogString::FUN_1406535b0).
 class Unk_NpcShopLog : public CLogString
@@ -1678,7 +1687,7 @@ void AddNpcShopCache(const CString& strPath)
 CBeautyShopItem::CBeautyShopItem()
     : m_nItemId(0), m_nWeight(0), m_nSaleTag(0), m_nRequireLevel(0), m_nAchieveId(0), m_nAchieveGrade(0)
 {
-    m_payment.SetFeature(0x10b);
+    m_payment.SetFeature(0x10b /*GMS2 0x124*/);
 }
 
 // @0x1406e3740
@@ -1746,7 +1755,7 @@ int CBeautyShopItem::ValidatePrice(CString& strError)
 }
 
 // @0x1406e3bc0
-__int64 CBeautyShopItem::GetPrice()
+__int64 /*GMS2 int*/ CBeautyShopItem::GetPrice()
 {
     return m_payment.GetAmount();
 }
@@ -1772,8 +1781,8 @@ MS2_REPLACE_METHOD(0x1406E3C20, CBeautyShopItem, GetPaymentItemId, 31, 0xE77E2D9
 CBeautyShopDataCommon::CBeautyShopDataCommon()
     : m_nShopId(0), m_nCategory(0), m_nDisplayCouponId(0), m_b24(false), m_nReturnCouponId(0), m_n2c(0), m_b30(false)
 {
-    m_payment.SetFeature(0x10b);
-    m_recolorPayment.SetFeature(0x10b);
+    m_payment.SetFeature(0x10b /*GMS2 0x124*/);
+    m_recolorPayment.SetFeature(0x10b /*GMS2 0x124*/);
 }
 
 // @0x1406e3d30
@@ -2016,8 +2025,10 @@ void CBeautyShopData::AddShopItemGroup(MS2Ptr<CBeautyShopItemGroup> spGroup)
     if (!bAdded)
     {
         __int64 nKey = spGroup->GetKey();
+#ifndef MS2_GMS2
         static_cast<Unk_NpcShopLog*>(GetLogString())->Log(0, 0, 0x2d, L"{0} failed. shopid={1}, itemGroupKey={2}", L"CBeautyShopData::AddShopItemGroup",
                           m_nShopId, nKey);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -2027,8 +2038,10 @@ Unk_BeautyGroupRef CBeautyShopData::GetShopItemGroup()
     Unk_BeautyGroupRef spGroup = m_spGroups->GetCurrentGroup();
     if (spGroup == 0)
     {
+#ifndef MS2_GMS2
         static_cast<Unk_NpcShopLog*>(GetLogString())->Log(0, 0, 0x2d, L"{0} failed. pShopItemGroup is null. There are no products on sale. shopid={1}",
                           L"CBeautyShopData::GetShopItemGroup", m_nShopId);
+#endif  // !MS2_GMS2
         MS2_ASSERT_AT(0x998, FALSE);
         return Unk_BeautyGroupRef(0);
     }
@@ -2042,8 +2055,10 @@ void CBeautyShopData::GetShopItemGroupList(
     m_spGroups->GetUpcomingGroups(out);
     if (out.size() == 0)
     {
+#ifndef MS2_GMS2
         static_cast<Unk_NpcShopLog*>(GetLogString())->Log(0, 0, 0x2d, L"{0} failed. pShopItemGroup is null. There are no products on sale. shopid={1}",
                           L"CBeautyShopData::GetShopItemGroupList", m_nShopId);
+#endif  // !MS2_GMS2
         MS2_ASSERT_AT(0x9a6, FALSE);
     }
 }
@@ -2140,8 +2155,13 @@ void CBeautyShopDataCli::Read(CInPacket& in)
     m_nReturnCouponId = in.ReadInt32();
     m_n2c = in.ReadInt32();
     m_b30 = in.ReadBool();
+#ifndef MS2_GMS2
     GetPayment().Read(in);
     GetRecolorPayment().Read(in);
+#else   // MS2_GMS2
+    m_payment.Read(in);
+    m_recolorPayment.Read(in);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1406E5420, CBeautyShopDataCli, Read, 383, 0x3CF7E27E);
 

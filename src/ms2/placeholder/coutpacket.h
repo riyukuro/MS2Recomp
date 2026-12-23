@@ -72,3 +72,12 @@ MS2_CHECK_SIZE(COutPacket, 0x38);
 
 // Sends `packet` through the client socket (0x140710590: gets the socket singleton 0x140714f90, null-checked).
 void FUN_140710590(COutPacket& packet);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_COutPacket__inlines
+#include "ms2/commonfiles/packet.h"
+#endif
+// The constructor is called at all 896 places of the image: no inline body here.
+#define MS2_GMS2_LATE_FUN_140710590    // body: ms2_gms2_late.h
+#endif  // MS2_GMS2

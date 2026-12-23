@@ -1,0 +1,33 @@
+140c365d0	141759fe0	sets the ended flag at +0xa0
+140bb1a30	141673890	casts a skill record, remap as argument
+140c032c0	141706260	casts a skill record on a ride, remap as argument
+140c3e450	0	the record creation with the item skill flag, only in the global client
+1403eedc0	1406a62b0	buy packet of the Merat market, without the five last members
+1403eee20	1406a63c0	buy packet of the Merat market, without the five last members
+1403eeeb0	1406a63f0	buy packet of the Merat market, without the five last members
+1403eef90	1406a65e0	buy packet of the Merat market, without the five last members
+14060da60	140b96560	the state row of the pet remake tab, called by every expanded SetState
+14060f110	140b98430	the preview reply of the pet remake tab
+140d81180	1419971e0	this adjust of the item event listener base
+1409923f0	141200010	model vector accessors in source order (offsets +0x4c)
+140992410	141200040	model vector accessors in source order (offsets +0x4c)
+140992430	141200070	model vector accessors in source order (offsets +0x58)
+140992450	1412000a0	model vector accessors in source order (offsets +0x58)
+140992470	1412000d0	model vector accessors in source order (offsets +0x70)
+140992490	141200100	model vector accessors in source order (offsets +0x70)
+1409924b0	141200130	model vector accessors in source order (offsets +0x64)
+1409924d0	141200160	model vector accessors in source order (offsets +0x64)
+140c0fb90	141712a90	emotion packet of the field scene: modes 0, 1, 3
+140c15430	14171bd90	token balance packet of the field scene: same reads and cases
+1409cb530	14125fdf0	copies the sound settings
+1409cb960	141260450	copies the background sound flag
+1409c7d90	14125c880	status flag defaults, called from the page constructor
+1409c96d0	14125dff0	copies the graphic state, a call from the option page
+1409c87c0	14125d160	sets the two chat balloon flags
+140ad4210	14142a680	restores the saved keys
+1409c9b00	14125e4b0	empty, called with the graphic state
+1409c9b80	14125e5b0	empty, called with the graphic state
+140741cb0	140db5e20	the product's item id, called from the repurchase list
+140806ff0	140edbcf0	the item branch of the report block: block list 3, then a notice about the blocked target
+14075c340	140de5dd0	constructor; the destructor is the next function
+14075c380	140de5e30	destructor

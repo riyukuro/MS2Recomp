@@ -68,7 +68,11 @@ public:
     static Unk_CcSkillPtr GetSkill(unsigned nSkillId);           // 0x140dcacd0
     static Unk_CcSkillListPtr GetJobSkills(Unk_CcJob nJob);       // 0x140dcada0
     static __int64 GetBaseSP(Unk_CcJob nJob);          // 0x140dcae70 (50 when the job has no row)
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x140dcbc60
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x140dcea70
 
     static bool s_bInit;                        // 0x143ac49c0

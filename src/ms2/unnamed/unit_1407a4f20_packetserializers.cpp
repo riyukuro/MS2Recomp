@@ -726,7 +726,7 @@ public:
 void FUN_1407a9940(COutPacket& packet, StringIdInterfaceBase& body) { FUN_14084f270(body, packet); }
 // @0x1407a7a50
 COutSendNoticePacket::COutSendNoticePacket(unsigned char kind, int flags, CString text, unsigned short extra)
-    : COutPacket(static_cast<int>(SendOp::EnchantScroll), 0)
+    : COutPacket(static_cast<int>(SendOp::EnchantScroll /*GMS2 GlobalPortal*/), 0)
 {
     Encode1(kind);
     Encode2(flags);
@@ -735,7 +735,7 @@ COutSendNoticePacket::COutSendNoticePacket(unsigned char kind, int flags, CStrin
 }
 // @0x1407a7b80
 COutSendNoticePacket::COutSendNoticePacket(unsigned char kind, int flags, unsigned int stringId, unsigned short extra)
-    : COutPacket(static_cast<int>(SendOp::EnchantScroll), 0)
+    : COutPacket(static_cast<int>(SendOp::EnchantScroll /*GMS2 GlobalPortal*/), 0)
 {
     Encode1(kind);
     Encode2(flags);
@@ -744,7 +744,7 @@ COutSendNoticePacket::COutSendNoticePacket(unsigned char kind, int flags, unsign
 }
 // @0x1407a7c80
 COutSendNoticePacket::COutSendNoticePacket(unsigned char kind, int flags, StringIdInterfaceBase& body, unsigned short extra)
-    : COutPacket(static_cast<int>(SendOp::EnchantScroll), 0)
+    : COutPacket(static_cast<int>(SendOp::EnchantScroll /*GMS2 GlobalPortal*/), 0)
 {
     Encode1(kind);
     Encode2(flags);
@@ -778,14 +778,18 @@ Unk_SSGUserChat::Unk_SSGUserChat(CInPacket& in)
     m_18 = StringIdInterface(in).FUN_141024e60();
 }
 
-struct Unk_1407a8050 { int m_00, m_04; __int64 m_08; int m_10; int m_14; int m_18; };
+struct Unk_1407a8050 { int m_00, m_04; __int64 m_08; int /*GMS2 CString*/ m_10; int m_14; int m_18; };
 // @0x1407a8050
 void FUN_1407a8050(Unk_1407a8050& v, COutputStream& out)
 {
     out.WriteInt32(v.m_00);
     out.WriteInt32(v.m_04);
     out.WriteInt64(v.m_08);
+#ifndef MS2_GMS2
     out.WriteUInt8((unsigned char)v.m_10);
+#else   // MS2_GMS2
+    out.WriteUnicodeStringA(v.m_10);
+#endif  // !MS2_GMS2
     out.WriteInt32(v.m_14);
     out.WriteUInt8((unsigned char)v.m_18);
 }
@@ -795,7 +799,11 @@ void FUN_1407a8100(Unk_1407a8050& v, CInputStream& in)
     v.m_00 = in.ReadInt32();
     v.m_04 = in.ReadInt32();
     v.m_08 = in.ReadInt64();
+#ifndef MS2_GMS2
     v.m_10 = in.ReadUInt8();
+#else   // MS2_GMS2
+    v.m_10 = in.ReadUnicodeStringA();
+#endif  // !MS2_GMS2
     v.m_14 = in.ReadInt32();
     v.m_18 = in.ReadUInt8();
 }
@@ -921,8 +929,14 @@ void FUN_1407a8820(Unk_1407a8820& v, COutputStream& out)
 // @0x1407a8b20
 void FUN_1407a8b20(Unk_1407a8820& v, CInputStream& in)
 {
+#ifndef MS2_GMS2
     v.m_00 = in.ReadUInt8();
     switch (v.m_00) {
+#else   // MS2_GMS2
+    unsigned char kind = in.ReadUInt8();
+    v.m_00 = kind;
+    switch (kind) {
+#endif  // !MS2_GMS2
     case 1:
         v.m_08 = in.ReadInt64();
         v.m_30 = in.ReadInt64();
@@ -1069,8 +1083,10 @@ void FUN_1407a9710(Unk_1407a9690& v, CInPacket& in)
 }
 
 // ---- COMDAT bodies --------------------------------------------------------------------------------------------------
+#ifndef MS2_GMS2
 StringIdInterface::~StringIdInterface() {}               // @0x1407ab030
 StringIdInterfaceBase::~StringIdInterfaceBase() {}       // @0x1407ab060
+#endif  // !MS2_GMS2
 
 // ---- hooks (functional, non-COMDAT, non-ctor bodies) ----------------------------------------------------------------
 MS2_REPLACE(0x1407A5500, FUN_1407a5500, 789, 0xDF1D088C);

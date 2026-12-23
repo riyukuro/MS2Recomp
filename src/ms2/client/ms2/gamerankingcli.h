@@ -351,6 +351,15 @@ public:
         Key(const CGameRankingParam* pParam);               // 0x140b35710
         ~Key();                                             // 0x140b35780
         void Clear();                                       // 0x140b357b0
+
+#ifdef MS2_GMS2
+        __forceinline Key(int nType, int nSub, int nDate)
+        {
+            m_type = nType;
+            m_sub = nSub;
+            m_date = nDate;
+        }
+#endif  // MS2_GMS2
         int GetCategory() const;                            // 0x140b357e0 (the board group of the type)
         Key& operator=(const Key& o);                       // 0x140b35820
         bool operator==(const Key& o) const
@@ -504,6 +513,10 @@ MS2_GAMERANKING_RECORD(BossDamageDate);
 MS2_GAMERANKING_RECORD(BossDamageAmount);
 MS2_GAMERANKING_LIST(BossRumbleCount, ATL::CStringElementTraits<CStringW>);
 MS2_GAMERANKING_RECORD(BossRumbleRecord);
+
+#ifdef MS2_GMS2
+MS2_GAMERANKING_LIST(Survival, ATL::CStringElementTraits<CStringW>);
+#endif  // MS2_GMS2
 MS2_GAMERANKING_LIST(WorldChampion, ATL::CStringElementTraits<CStringW>);
 MS2_GAMERANKING_LIST(BossColosseum, ATL::CStringElementTraits<CStringW>);
 

@@ -63,6 +63,10 @@ static CString s_strIconPath = "iconPath";
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 #include "ms2/gfxui/notifyhandler.h"   // C3: Unk_NotifyContext::FUN_1422c8e90/f10/f70
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // @0x140f26120 the string table text formatted with the npc name and a literal
 CStringW FUN_140f26120(CStringW strKey, const CStringW& strName, const wchar_t (&sz)[3])
 {
@@ -167,7 +171,7 @@ void UIBossRewardPreviewDialog::SlotBag::FUN_140f25400()
     {
         ItemEntity* pEntry = &list.GetAt(pos);
         MS2Ptr<CItem> spItem(new CItem());
-        if (spItem->FUN_14052b130(pEntry->m_itemId, pEntry->vfunc_o18_1(), 0) != 0)
+        if (spItem->FUN_14052b130(pEntry->m_itemId, pEntry->vfunc_o18_1 /*GMS2 FieldRank*/(), 0) != 0)
             m_items.Add(spItem);
     }
 }

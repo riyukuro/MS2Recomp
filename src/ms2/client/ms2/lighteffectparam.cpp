@@ -239,7 +239,9 @@ void CLightEffectParam::vfunc_1(TiXmlElement* pNode)
         LIGHT_PARSE_COLOR(m_clrSpecular, pLight, "specular", strSpecular, arrSpecular);
         XmlGetAttr((class TiXmlElement*)(pLight), "dimmer", m_fDimmer);
         XmlGetAttr((class TiXmlElement*)(pLight), "range", m_fRange);
+#ifndef MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pLight), "usePreDataTransform", m_bUsePreDataTransform);
+#endif  // !MS2_GMS2
     }
     TiXmlElement* pAtt = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->FirstChild("attenuation"));
     if (pAtt != 0)
@@ -326,6 +328,7 @@ bool CLightEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarget
     m_spOuter = spNode;
     m_spLightNode = spNode;
 
+#ifndef MS2_GMS2
     if (pLightParam->m_bUsePreDataTransform && reinterpret_cast<const Unk_LightTarget*>(pTarget)->m_pPreData != 0)
     {
         NiTransform kXform;
@@ -337,6 +340,9 @@ bool CLightEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarget
     {
         spNode->SetTranslation(reinterpret_cast<const efd::Point3&>(m_ptTranslate));
     }
+#else   // MS2_GMS2
+    spNode->SetTranslation(reinterpret_cast<const efd::Point3&>(m_ptTranslate));
+#endif  // !MS2_GMS2
 
     if (pShadow != 0)
     {

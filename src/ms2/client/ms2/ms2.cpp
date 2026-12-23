@@ -567,6 +567,10 @@ static CString s_strStun2 = "stun";
 // @0x1400f86f0
 static egf::EntityID s_pointer2(0);
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/kfmhandlelist_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- MS2
 // @0x141489aa0
 MS2::MS2()
@@ -701,7 +705,11 @@ void MS2::Precache()
     if (!spSceneGraphService->Cache("urn:Precache", 0, s_kPrecacheCategory, kSceneGraphHandles))
         spSceneGraphService->UnCacheHandles(kSceneGraphHandles);
 
+#ifndef MS2_GMS2
     efd::vector<egmAnimation::KFMCache::KFMCacheHandle> kKFMHandles;
+#else   // MS2_GMS2
+    KfmHandleList kKFMHandles;
+#endif  // !MS2_GMS2
     egmAnimation::AnimationService* pAnimationService =
         m_spServiceManager->GetSystemServiceAs<egmAnimation::AnimationService>();
     if (!pAnimationService->Cache("urn:Precache", 0, s_kPrecacheCategory, kKFMHandles))
@@ -739,7 +747,11 @@ void MS2::MessageLoop()
             }
         } else {
             Tick();
+#ifndef MS2_GMS2
             int nFrameTime = GetFrameTimeLimit((char*)GetOptimizer());
+#else   // MS2_GMS2
+            int nFrameTime = *(int*)((char*)TSingleton<COptimizer>::GetInstance() + 100);
+#endif  // !MS2_GMS2
             if (nFrameTime) {
                 DWORD dwNow = GetTickCountMs2();
                 int nElapsed = dwNow - m_uiLastTickTime;
@@ -760,6 +772,7 @@ MS2_REPLACE_METHOD(0x14148A820, MS2, MessageLoop, 372, 0x6165E8A6);
 
 
 MS2_CHECK_SIZE(TiXmlElement, 0x90);
+#ifndef MS2_GMS2
 class TiXmlDeclaration   // C3: member view
 {
 public:
@@ -769,6 +782,9 @@ private:
     void* m_data[0xc];
 };
 MS2_CHECK_SIZE(TiXmlDeclaration, 0x68);
+#else   // MS2_GMS2
+#include "ms2/placeholder/tixmldeclaration_gms2.h"
+#endif  // !MS2_GMS2
 class TiXmlComment   // C3: member view (the inline ctor's COMDAT is emitted by blindmanager.cpp)
 {
 public:
@@ -1631,10 +1647,12 @@ BOOL CGameApp::InitInstance()
     Unk_GameLog(GetLogString(), 0, 0, 1, L"==============================");
     Unk_GameLog(GetLogString(), 0, 0, 1, L"Game Start: [build={0}] [tick={1}]", FUN_14028dbd0(),
                 GetTickCountMs2());
+#ifndef MS2_GMS2
     if (!GetLogString()->Start(0, THREAD_PRIORITY_LOWEST, 0, 0, 0))
         throw Exception(CString("LogString thread failed"));
     Unk_SingletonCreator<ClientLogManager>::CreateInstance();
     reinterpret_cast<Unk_PerfLog&>(m_profiler).LogInterval("StartUp");
+#endif  // !MS2_GMS2
     SetThreadLocale(0x412);
     GetClientPlatform()->vfunc_28();
     if (DAT_143ac2fd4 != 0 && FUN_1406c34b0() == 0)
@@ -1664,6 +1682,7 @@ BOOL CGameApp::InitInstance()
         delete[] pszRevisions;
         fclose(pRevisions);
     }
+#ifndef MS2_GMS2
     char szUserName[16];
     char szComputerName[16];
     DWORD dwSize = sizeof(szUserName);
@@ -1672,6 +1691,7 @@ BOOL CGameApp::InitInstance()
     CString strMachine;
     strMachine.Format("ComputerName [%s] UserName [%s]", szComputerName, szUserName);
     TSingleton<CrashManagerCli>::GetInstance()->AddLogLine(strMachine);
+#endif  // !MS2_GMS2
     Unk_SingletonCreator<CNPSMan>::CreateInstance();
     MS2::SetWorkingDirectory(false);
     if (IsNexonPlatform() == 1)
@@ -1734,6 +1754,7 @@ BOOL CGameApp::InitInstance()
         FUN_141b6fcf0(Unk_TextFormat(kErrors.Get((ERawString)0)).Arg(0x29), L"", 0);
         return FALSE;
     }
+#ifndef MS2_GMS2
     if (TSingleton<CFileSystem>::GetInstance()->FUN_1403981d0())
     {
         Unk_SingletonCreator<CIgnoreFile>::CreateInstance();
@@ -1744,6 +1765,7 @@ BOOL CGameApp::InitInstance()
             TSingleton<CIgnoreFile>::GetInstance()->Load(std::string("./data/xmldebug/ignorepackfile.xml"),
                 GetArchiveMode(TSingleton<CFileSystem>::GetInstance()));
     }
+#endif  // !MS2_GMS2
     if (TSingleton<CFileSystem>::GetInstance()->FUN_140398190())
         FUN_1416275e0();
     else
@@ -1902,7 +1924,9 @@ BOOL CGameApp::InitInstance()
     Unk_SingletonCreator<CDynamicBanWordManager>::CreateInstance();
     if (!TSingleton<CLuaClient>::GetInstance()->vfunc_1())
     {
+#ifndef MS2_GMS2
         AfxMessageBox("error lua function");
+#endif  // !MS2_GMS2
         FUN_141b6fcf0(Unk_TextFormat(kErrors.Get((ERawString)0)).Arg(0x33), L"", 0);
         return FALSE;
     }
@@ -2451,11 +2475,14 @@ void EngineLog::Write(efd::UInt16 uiModule, efd::UInt8 uiLevel, const char* pszM
 efd::utf8string MakeWindowTitle()
 {
     CString strPid("");
+#ifndef MS2_GMS2
     strPid.Format(" [PID:%u]", GetCurrentProcessId());
+#endif  // !MS2_GMS2
     CString strVersion;
     efd::utf8string strTitle(FUN_14028dc80(0xc3b));
     CString strServer = Unk_SocketFormat(" - S:{0}, {1}", CFeatureManager::GetInstance()->GetLevel(), CFeatureManager::GetInstance()->GetLocaleName());
     strTitle += " (x64)";
+#ifndef MS2_GMS2
     strVersion.Format(" (Ver.%X)", 0x9dd);
     if (DAT_143ab0248 == 1 || DAT_143ab0248 == 2 || DAT_143ab0248 == 3)
         strVersion.Format(" (Ver.%d.%02d.%d)", 1, 0x13, 0x9dd);
@@ -2465,6 +2492,7 @@ efd::utf8string MakeWindowTitle()
     CString strBuild;
     strBuild.Format(" Build Time : %s %s", (const char*)FormatCompileDate(CString("Apr 13 2022")), "17:38:18");
     strTitle += strBuild;
+#endif  // !MS2_GMS2
     return strTitle;
 }
 MS2_REPLACE(0x141492410, MakeWindowTitle, 779, 0x9C281391);

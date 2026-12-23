@@ -49,9 +49,11 @@ private:
     CStringW m_names[3];                                    // +0x1b0 sender name
     int m_fields[3];                                        // +0x1c8 field id
     MS2Ptr<ASMovieClip> m_clips[3];                         // +0x1d8
+#ifndef MS2_GMS2
     int m_nOffset;                                          // +0x208 (SetOffset)
     bool m_bActive;                                         // +0x20c (IsActive)
     int m_nCount;                                           // +0x210 popups showing
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIRecallScrollNotifyDialog, 0x218);
 MS2_CHECK_OFFSET(UIRecallScrollNotifyDialog, m_tick, 0x178);
@@ -59,6 +61,8 @@ MS2_CHECK_OFFSET(UIRecallScrollNotifyDialog, m_times, 0x180);
 MS2_CHECK_OFFSET(UIRecallScrollNotifyDialog, m_names, 0x1b0);
 MS2_CHECK_OFFSET(UIRecallScrollNotifyDialog, m_fields, 0x1c8);
 MS2_CHECK_OFFSET(UIRecallScrollNotifyDialog, m_clips, 0x1d8);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(UIRecallScrollNotifyDialog, m_nOffset, 0x208);
 MS2_CHECK_OFFSET(UIRecallScrollNotifyDialog, m_bActive, 0x20c);
 MS2_CHECK_OFFSET(UIRecallScrollNotifyDialog, m_nCount, 0x210);
+#endif  // !MS2_GMS2

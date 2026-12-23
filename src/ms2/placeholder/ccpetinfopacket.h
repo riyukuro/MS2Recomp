@@ -58,3 +58,19 @@ MS2_CHECK_SIZE(CCPetInfoPacket::Info,0xd8);
 MS2_CHECK_OFFSET(CCPetInfoPacket::Info,identity,0x18);
 MS2_CHECK_OFFSET(CCPetInfoPacket::Info,options,0x68);
 MS2_CHECK_OFFSET(CCPetInfoPacket::Info,flags,0xb0);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_PetOptions__dtor
+inline inline Unk_PetOptions::~Unk_PetOptions()
+{
+
+}
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_PetIdentity__dtor
+inline inline Unk_PetIdentity::~Unk_PetIdentity()
+{
+
+}
+#endif
+#endif  // MS2_GMS2

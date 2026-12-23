@@ -69,6 +69,13 @@ int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FU
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned short&);   // C3: was FUN_1408731a0
 bool IsElementAvailable(struct Unk_XmlElement*);   // C3: was IsElementAvailable
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/citemdata.h"
+int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);
+CString FUN_14071ae20(const CString& strFile);
+MS2Ptr<CItemData> FUN_14053f870(int nItemId);
+#endif  // MS2_GMS2
+
 // The statics of this unit: two enum name tables around a name -> id map.
 static CString s_strSortNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static ATL::CAtlMap<CString, int, ATL::CStringElementTraits<CString> > s_mapNames(17, 0.75f, 0.25f, 2.25f, 10);
@@ -90,7 +97,7 @@ UGCCubeCategoryTable::SortInfo::SortInfo()
 
 // @0x140886010
 UGCCubeCategoryTable::TabInfo::TabInfo()
-    : m_strName(L""), m_nCategory(0), m_nDelegator(1)
+    : m_strName(L""), m_nCategory /*GMS2 m_strCategory*/(0 /*GMS2 L""*/), m_nDelegator(1)
 {
 }
 
@@ -209,6 +216,7 @@ void UGCCubeCategoryTable::RemoveMenu(int nFilter)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x140886a40
 bool UGCCubeCategoryTable::HasAnyField(const std::vector<unsigned int>& fields)
 {
@@ -219,12 +227,64 @@ bool UGCCubeCategoryTable::HasAnyField(const std::vector<unsigned int>& fields)
     }
     return false;
 }
+#else   // MS2_GMS2
+// @gms 0x1404a7d60 ?GetTabCategories@UGCCubeCategoryTable@@QEAA_NAEAV?$CAtlList@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@@ATL@@@Z
+bool UGCCubeCategoryTable::GetTabCategories(ATL::CAtlList<CStringW>& out)
+{
+    for (POSITION pos = m_tabCategories.GetHeadPosition(); pos != NULL;)
+    {
+        out.AddTail(m_tabCategories.GetAt(pos));
+        m_tabCategories.GetNext(pos);
+    }
+    return out.GetCount() > 0;
+}
+
+// Collects the trophies of every player-made install item.
+// @gms 0x1404a7db0 ?LoadTrophies@UGCCubeCategoryTable@@QEAA_NXZ
+bool UGCCubeCategoryTable::LoadTrophies()
+{
+    m_trophies.clear();
+    CString strPath = FUN_14071ae20("itemName.xml");
+    TiXmlDocument doc;
+    if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false) == 0)
+        return false;
+    TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
+    if (pRoot == 0)
+        return false;
+    for (TiXmlElement* pKey = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("key")); pKey != 0; pKey = ((class TiXmlElement*)((class Unk_XmlNode*)(pKey))->NextSibling("key")))
+    {
+        if (!IsElementAvailable((struct Unk_XmlElement*)(pKey)))
+            continue;
+        int nItemId;
+        XmlGetAttr(pKey, "id", nItemId);
+        CStringA strClass;
+        XmlGetAttr(pKey, "class", strClass);
+        if (strClass != L"UGC")
+            continue;
+        MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
+        if (spItem == 0)
+            continue;
+        if (!spItem->IsInstallItem())
+            continue;
+        unsigned nTrophyId = spItem->housing.trophyID;
+        unsigned nTrophyLevel = spItem->housing.trophyLevel;
+        Unk_CubeTrophy trophy(nTrophyId, nTrophyLevel);
+        if (trophy.m_nTrophyId != 0 && m_trophies.find(trophy) == m_trophies.end())
+            m_trophies.insert(trophy);
+    }
+    return true;
+}
+#endif  // !MS2_GMS2
 
 // @0x140886af0
 void UGCCubeCategoryTable::LoadMenus()
 {
     TiXmlDocument doc;
+#ifndef MS2_GMS2
     if (GetFileSystem()->LoadXmlFile(&doc, *GetPath(), 0, true, false) != 0)
+#else   // MS2_GMS2
+    if (GetFileSystem()->LoadXmlFile(&doc, GetPath(), 0, false) != 0)
+#endif  // !MS2_GMS2
     {
         TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
         if (pRoot != 0)
@@ -324,7 +384,14 @@ void UGCCubeCategoryTable::ReadTabChildren(int nCategory, TiXmlElement* pElem, T
         parent->m_children.Add(child);
         ReadTabChildren(nCategory, pTab, child);
         if (menu->m_nDelegator == 0 || child->m_nDelegator == 0)
+#ifndef MS2_GMS2
             m_tabCategories.insert(child->m_nCategory);
+#else   // MS2_GMS2
+        {
+            if (m_tabCategories.Find(child->m_strCategory) == NULL)
+                m_tabCategories.AddTail(child->m_strCategory);
+        }
+#endif  // !MS2_GMS2
     }
 }
 
@@ -341,6 +408,17 @@ void UGCCubeCategoryTable::ReadTabsInto(int nCategory, TiXmlElement* pElem, TabA
     }
 }
 
+
+#ifdef MS2_GMS2
+// The attribute, or a default when the element has none (expanded in its callers).
+static inline CStringW XmlAttrOr(TiXmlElement* pElem, const char* pszName, CStringW strDefault)
+{
+    CStringW str;
+    if (XmlGetAttr(pElem, pszName, str) != 0)
+        return strDefault;
+    return str;
+}
+#endif  // MS2_GMS2
 // @0x140887530
 UGCCubeCategoryTable::TabPtr UGCCubeCategoryTable::ReadTab(TiXmlElement* pElem)
 {
@@ -349,8 +427,15 @@ UGCCubeCategoryTable::TabPtr UGCCubeCategoryTable::ReadTab(TiXmlElement* pElem)
     TabPtr tab((Unk_CubeNewTag(0)));
     int nName = 0;
     XmlGetAttr((class TiXmlElement*)(pElem), "name", *(unsigned int*)&static_cast<int&>(nName));
+#ifndef MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "delegator", tab->m_nDelegator);
     XmlGetAttr((class TiXmlElement*)(pElem), "category", *(unsigned int*)&static_cast<int&>(reinterpret_cast<int&>(tab->m_nCategory)));
+#else   // MS2_GMS2
+    int nDelegator = 1;
+    XmlGetAttr(pElem, "delegator", nDelegator);
+    tab->m_strCategory = XmlAttrOr(pElem, "category", L"");
+    tab->m_nDelegator = nDelegator;
+#endif  // !MS2_GMS2
     tab->m_strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x32, nName);
     return tab;
 }
@@ -521,7 +606,9 @@ int FUN_14088db90(int nType)
 MS2_REPLACE_METHOD(0x140886460, UGCCubeCategoryTable, Load, 36, 0x64F5B865);
 MS2_REPLACE_METHOD(0x140886640, UGCCubeCategoryTable, GetBonusInteriors, 17, 0xBFC59ABB);
 MS2_REPLACE_METHOD(0x140886920, UGCCubeCategoryTable, RemoveMenu, 281, 0x59D503FA);
+#ifndef MS2_GMS2
 MS2_REPLACE_METHOD(0x140886A40, UGCCubeCategoryTable, HasAnyField, 160, 0x9FECD42D);
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140886AF0, UGCCubeCategoryTable, LoadMenus, 1226, 0x979BE594);
 MS2_REPLACE_METHOD(0x140886FC0, UGCCubeCategoryTable, LoadInteriors, 621, 0x051C8BC4);
 MS2_REPLACE(0x14088DA20, ConvertPriceType, 66, 0x2F3EA80B);

@@ -135,6 +135,11 @@ class UIItemTreasureMapDialog { public: MS2Ptr<ASMovieClip> FUN_140c57ce0(const 
 #include "ms2/placeholder/notifysystem.h"
 #include "ms2/commonfiles/achievedata.h"
 #include "ms2/placeholder/astooltip.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/asradiobutton.h"
+#include "ms2/placeholder/clientconstants.h"
+#endif  // MS2_GMS2
 #include <algorithm>
 #include "ms2/placeholder/wcformat.h"
 #include "ms2/ms2format.h"
@@ -144,6 +149,12 @@ class UIItemTreasureMapDialog { public: MS2Ptr<ASMovieClip> FUN_140c57ce0(const 
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/placeholder/formatstringid.h"
 #include "ms2/placeholder/blockformat.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/inventory.h"
+extern Unk_Inventory g_143ab2a90;                                   // the inventory
+CStringW GetDayOfWeekName(int nDay);                                // the name of a day of the week
+#endif  // MS2_GMS2
 
 #define MS2_ASCRIPT_INL_ASSERT(line, expression) \
     (void)((!!(expression)) || (_wassert(_CRT_WIDE(#expression), L"e:\\build\\kr\\22_04\\ms2code\\client\\gfxlib\\ascript.inl", (unsigned)(line)), 0))
@@ -164,6 +175,10 @@ MS2Ptr<CMsgBoxData> FUN_140d74090(Delegate<bool(int, const CMsgBoxData&)> cb, CS
 MS2Ptr<CMsgBoxData> FUN_140d73f20(CStringW strText, int nType);                         // a box to fill in
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);                                            // show a box
 void FUN_140f73320(CMsgBoxData* box, bool b);                                          // set the box's bool flag (unit_140f6c680)
+
+#ifdef MS2_GMS2
+CStringW FUN_140719730(bool b);                                                        // a bool as text
+#endif  // MS2_GMS2
 void ShowMessageBox(CStringW strText, int nA, void* pListener, CStringW strTitle);                // simple notice box
 void ShowSystemNotice(const CStringW& strText, int nA, int nB);                            // system chat notice
 void ShowEnterLimitMessage(int nRoomId, int nCount);
@@ -241,6 +256,10 @@ public:
 
 // The actor's buffs as this unit reads them (additionalclilist.h).
 #include "ms2/client/ms2/additionalclilist.h"   // C3: AdditionalCliList (the local member view is gone)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 //
 //
 //
@@ -291,7 +310,11 @@ template <class T> MS2Ptr<T> Unk_Finder::FUN_1412bc730(const CString& strName, M
     return outControl;
 }
 
+#ifndef MS2_GMS2
 #define DR_SWF_ERROR(line) new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(line), __FUNCTION__))
+#else   // MS2_GMS2
+#define DR_SWF_ERROR(line) new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"))
+#endif  // !MS2_GMS2
 
 // ======== UIDungeonRoomRankPanel ========
 
@@ -668,7 +691,16 @@ void UIDungeonRoomInfo::RefreshSubTabVisibility()
     {
         m_subPanels[4]->vfunc_4(true);
         m_subTabButtons[4]->vfunc_4(true);
+#ifndef MS2_GMS2
         m_subTabButtons[4]->SetTooltipText(GetStringByKey(L"s_dungeonRoom_seasonRankBar_tooltip"));
+#else   // MS2_GMS2
+        // The global client names the day the season rank is counted; the text is empty outside a season.
+        CStringW strTooltip;
+        CMsTime tNow(GetServerTime());
+        if (MS2Ptr<DungeonSeason> spSeason = TSingleton<DungeonRoomTable>::GetInstance()->GetCurrentSeason(tNow))
+            strTooltip = FUN_14028dfa0<CStringW>(L"s_dungeonRoom_seasonRankBar_tooltip", GetDayOfWeekName(spSeason->m_dayOfWeeks));
+        m_subTabButtons[4]->SetTooltipText(strTooltip);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x1412ADFC0, UIDungeonRoomInfo, RefreshSubTabVisibility, 733, 0x403F334A);
@@ -905,7 +937,11 @@ void UIDungeonRoomInfo::RefreshNormalReward()
     }
     else
     {
+#ifndef MS2_GMS2
         CStringW strPeriod = spRewardRoom->GetCooldownType() == 2 ? GetStringCommonByKey(L"s_dungeonRoom_reward_daily") : GetStringCommonByKey(L"s_dungeonRoom_reward_weekly");
+#else   // MS2_GMS2
+        CStringW strPeriod = spRewardRoom->m_cooldownType == 2 ? GetStringCommonByKey(L"s_dungeonRoom_reward_daily") : GetStringCommonByKey(L"s_dungeonRoom_reward_weekly");
+#endif  // !MS2_GMS2
         if (spRewardRoom->m_isAccountReward)
             strPeriod += GetStringCommonByKey(L"s_dungeonRoom_reward_account");
         CStringW strText = StringFormat<CStringW, CStringW>(L"{0} {1}", strPeriod, GetWeeklyRewardCountText(spRewardRoom->GetDungeonRoomID()));
@@ -1354,6 +1390,16 @@ void UIDungeonRoomInfo::OnAddExtraRewardCount(const ASParams& params)
         return;
     }
     MS2Ptr<CItem> spItem;
+
+#ifdef MS2_GMS2
+    __int64 nItemUid = 0;
+    if (int nTag = spRewardRoom->GetCouponTicketTag())
+    {
+        spItem = g_143ab2a90.FindItemByTag(nTag);
+        if (spItem)
+            nItemUid = spItem->GetItemUid();
+    }
+#endif  // MS2_GMS2
     unsigned nCost = GetMyCharacter()->GetRecord()->GetExtraTicketCost(spRewardRoom);
     if (nCost == 0)
         return;
@@ -1362,12 +1408,22 @@ void UIDungeonRoomInfo::OnAddExtraRewardCount(const ASParams& params)
     CStringW strMsg = FUN_14028dfa0(CStringW(L"s_dungeonRoom_use_extra_count_item"), strItem, nCost, strRoom);
     if (spRewardRoom->GetCooldownType() == 1)
         strMsg = FUN_14028dfa0(CStringW(L"s_dungeonRoom_use_extra_count_item_week"), strItem, nCost, strRoom);
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> box = FUN_140d73f20(strMsg, 1);
+#else   // MS2_GMS2
+    MS2Ptr<CMsgBoxData> box = FUN_140d73f20(strMsg, spItem ? 0x18 : 1);   // 0x18: with a check box
+#endif  // !MS2_GMS2
     if (box)
     {
         box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIDungeonRoomInfo::OnUseExtraRewardItem));
         box->SetButtonPreset(1);
         box->Append<unsigned>(spRewardRoom->GetDungeonRoomID());
+
+#ifdef MS2_GMS2
+        box->Append<__int64>(nItemUid);
+        if (spItem)
+            box->SetCheckbox0(FUN_14028dfa0(CStringW(L"s_dungeonRoom_use_extra_coupon"), spItem->FUN_140527b10()), true);
+#endif  // MS2_GMS2
         FUN_140d73c60(box);
     }
 }
@@ -1486,7 +1542,7 @@ void UIDungeonRoomInfo::OnFavoriteMark(const ASParams& params)
     if (m_favoriteMark == 0)
         return;
     COutPacket packet(static_cast<int>(SendOp::RoomDungeon));
-    packet.Encode1(0x18);
+    packet.Encode1(0x18 /*GMS2 0x19*/);
     packet.Encode4(m_spRoom->GetDungeonRoomID());
     packet.COutPacket::WriteBool(m_favoriteMark->IsSelected());
     FUN_140710590(packet);
@@ -1498,9 +1554,20 @@ bool UIDungeonRoomInfo::OnUseExtraRewardItem(int nButton, const CMsgBoxData& box
 {
     if (nButton == 0)
     {
+
+#ifdef MS2_GMS2
+        bool bUseCoupon = const_cast<CMsgBoxData&>(box).IsCheckbox0Checked();
+        __int64 nItemUid = box.FUN_141a02f10(1, 0);
+        if (!bUseCoupon)
+            nItemUid = 0;
+#endif  // MS2_GMS2
         COutPacket packet(static_cast<int>(SendOp::RoomDungeon));
         packet.Encode1(8);
         packet.Encode4(box.FUN_141a02e90(0, 0));
+
+#ifdef MS2_GMS2
+        packet.Encode8(nItemUid);
+#endif  // MS2_GMS2
         FUN_140710590(packet);
     }
     return true;
@@ -1556,7 +1623,7 @@ MS2_REPLACE_METHOD(0x1412B55C0, UIDungeonRoomInfo, OnChangeExpertConfirm, 59, 0x
 void UIDungeonRoomInfo::RequestFindHelper(unsigned nRoomId)
 {
     COutPacket packet(static_cast<int>(SendOp::RoomDungeon));
-    packet.Encode1(0xf);
+    packet.Encode1(0xf /*GMS2 0x10*/);
     packet.Encode4(nRoomId);
     FUN_140710590(packet);
 }
@@ -1566,7 +1633,7 @@ MS2_REPLACE_METHOD(0x1412B5610, UIDungeonRoomInfo, RequestFindHelper, 93, 0xA787
 void UIDungeonRoomInfo::RequestFindMember(unsigned nRoomId)
 {
     COutPacket packet(static_cast<int>(SendOp::RoomDungeon));
-    packet.Encode1(0x10);
+    packet.Encode1(0x10 /*GMS2 0x11*/);
     packet.Encode4(nRoomId);
     FUN_140710590(packet);
 }
@@ -1576,7 +1643,7 @@ MS2_REPLACE_METHOD(0x1412B5680, UIDungeonRoomInfo, RequestFindMember, 93, 0x6272
 void UIDungeonRoomInfo::RequestChangeExpert(unsigned nRoomId)
 {
     COutPacket packet(static_cast<int>(SendOp::RoomDungeon));
-    packet.Encode1(0x11);
+    packet.Encode1(0x11 /*GMS2 0x12*/);
     packet.Encode4(nRoomId);
     FUN_140710590(packet);
 }
@@ -1690,7 +1757,12 @@ bool UIDungeonRoomInfo::AskExtraTicketEnter(bool bParty)
         {
             box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIDungeonRoomInfo::OnUseExtraTicketEnter));
             box->SetButtonPreset(1);
+#ifndef MS2_GMS2
             FUN_140f73320(box.operator->(), bParty);
+#else   // MS2_GMS2
+            CMsgBoxData* pBox = box;
+            pBox->m_args.Add(FUN_140719730(bParty));
+#endif  // !MS2_GMS2
             FUN_140d73c60(box);
         }
     }
@@ -2013,7 +2085,7 @@ void UIDungeonRoomDialog::OnRoomPacket(CInPacket& packet)
     switch (nCmd)
     {
     case 6:
-    case 20:
+    case 20 /*GMS2 0x15*/:
         if (FUN_141924630())
             Refresh();
         break;
@@ -2140,18 +2212,114 @@ void UIDungeonRoomDialog::RefreshSeasonSummary()
 {
     if (m_30 == 0)
         return;
+#ifndef MS2_GMS2
     if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x72))
         static_cast<ASUIComponent*>(m_1f0)->vfunc_4(false);
     else if (!m_spRoom->IsSeasonRankRoom())
         static_cast<ASUIComponent*>(m_1f0)->vfunc_4(false);
     else
         static_cast<ASUIComponent*>(m_1f0)->vfunc_4(false);
+#else   // MS2_GMS2
+    // The global client shows the season gauge: own total of the season out of the most a season can give.
+    if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x7f))
+    {
+        static_cast<ASUIComponent*>(m_1f0)->vfunc_4(false);
+        return;
+    }
+    if (!m_spRoom->IsSeasonRankRoom())
+    {
+        static_cast<ASUIComponent*>(m_1f0)->vfunc_4(false);
+        return;
+    }
+    CMsTime tNow(GetServerTime());
+    MS2Ptr<DungeonSeason> spSeason = TSingleton<DungeonRoomTable>::GetInstance()->GetCurrentSeason(tNow);
+    if (spSeason == 0)
+    {
+        static_cast<ASUIComponent*>(m_1f0)->vfunc_4(false);
+        return;
+    }
+    static_cast<ASUIComponent*>(m_1f0)->vfunc_4(true);
+    int nTotal = GetMyCharacter()->GetRecord()->GetTotalScore();
+    m_220->SetValue(nTotal, spSeason->m_maxSeasonScore);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1412B9370, UIDungeonRoomDialog, RefreshSeasonSummary, 234, 0x76B6D762);
+
+#ifdef MS2_GMS2
+// The records of the season by score, best first, then by dungeon id.
+struct SeasonRecordOrder
+{
+    bool operator()(const DungeonRecordCliPtr& a, const DungeonRecordCliPtr& b) const
+    {
+        if (a->GetRaw68() == b->GetRaw68())
+            return a->GetDungeonRoomID() < b->GetDungeonRoomID();
+        return a->GetRaw68() > b->GetRaw68();
+    }
+};
+
+static inline CStringW GetSeasonRankText(int nRank)
+{
+    switch (nRank)
+    {
+    case 1:
+        return FUN_14028dfa0(L"s_dungeon_rank_reward_c");
+    case 2:
+        return FUN_14028dfa0(L"s_dungeon_rank_reward_b");
+    case 3:
+        return FUN_14028dfa0(L"s_dungeon_rank_reward_a");
+    case 4:
+        return FUN_14028dfa0(L"s_dungeon_rank_reward_s");
+    case 5:
+        return FUN_14028dfa0(L"s_dungeon_rank_reward_sp");
+    default:
+        return FUN_14028dfa0(L"s_dungeon_rank_reward_unknown");
+    }
+}
+#endif  // MS2_GMS2
 
 // @0x1412b9460
 void UIDungeonRoomDialog::FUN_1412b9460()
 {
+
+#ifdef MS2_GMS2
+    // The global client writes the season summary here: reset day and level, the season name, the total and a line per dungeon.
+    m_188.Empty();
+    if (m_30 == 0)
+        return;
+    CMsTime tNow(GetServerTime());
+    MS2Ptr<DungeonSeason> spSeason = TSingleton<DungeonRoomTable>::GetInstance()->GetCurrentSeason(tNow);
+    if (spSeason == 0)
+        return;
+    int nTotal = GetMyCharacter()->GetRecord()->GetTotalScore();
+    int nMax = spSeason->m_maxSeasonScore;
+    m_188 += FUN_14028dfa0<CStringW, unsigned>(L"s_dungeonRoom_seasonSummary_tooltip1", GetDayOfWeekName(spSeason->m_dayOfWeeks),
+        reinterpret_cast<const unsigned&>(TSingleton<Client::Constants>::GetInstance()->DungeonSeasonRankMinLevel));
+    m_188 += FUN_14028dfa0(L"s_dungeonRoom_seasonSummary_tooltip2");
+    m_188 += TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x42, spSeason->m_seasonID);
+    std::vector<DungeonRecordCliPtr> records;
+    GetMyCharacter()->GetRecord()->GetScoredRecords(records);
+    m_188 += FUN_14028dfa0(L"s_dungeonRoom_seasonSummary_tooltip3", nTotal, nMax);
+    if (records.empty())
+    {
+        m_188 += FUN_14028dfa0(L"s_dungeonRoom_seasonSummary_tooltip3_none");
+        return;
+    }
+    std::sort(records.begin(), records.end(), SeasonRecordOrder());
+    for (unsigned i = 0; i < records.size(); i++)
+    {
+        DungeonRoomPtr spRoom = TSingleton<DungeonRoomTable>::GetInstance()->GetRoom(records[i]->GetDungeonRoomID());
+        if (spRoom == 0)
+            continue;
+        if (!spRoom->IsSeasonRankRoom())
+            continue;
+        short nMaxScore = TSingleton<DungeonRoomTable>::GetInstance()->GetMaxScore(spRoom);
+        CStringW strRank = GetSeasonRankText(spRoom->GetRank(records[i]->GetRaw68()));
+        short nScore = records[i]->GetRaw68();
+        m_188 += FUN_14028dfa0(L"s_dungeonRoom_seasonSummary_tooltip3_sub",
+            TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, spRoom->GetDungeonRoomID()),
+            TranslateEnumDungeonGroup(spRoom->m_groupType), strRank, nScore, nMaxScore);
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x1412b9470

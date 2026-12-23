@@ -47,7 +47,11 @@ public:
     int Load();                                                 // 0x1405b0dc0 itemGemstoneUpgrade.xml
     DataPtr FindData(unsigned nId);                        // 0x1405b1a60 find a row (an empty pointer for none)
     int Reload();                                               // 0x1405b1b50 clears the rows and loads again
+#ifndef MS2_GMS2
     static void CheckInit();                                    // 0x1405b27c0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                                // 0x1405b36e0
 
     static bool s_bInit;                                        // 0x143aafd20

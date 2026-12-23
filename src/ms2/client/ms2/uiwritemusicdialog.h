@@ -45,9 +45,17 @@ struct Unk_WmScore
     int m_nInstrument;                                                      // +0x0c the instrument category
     CStringW m_strTitle;                                                    // +0x10
     CString m_strMml;                                                       // +0x18 the tabs joined by ":"
+#ifndef MS2_GMS2
     int m_nType;                                                            // +0x20 10
+#else   // MS2_GMS2
+    static int m_nType;   // not a member in GMS2
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
     Unk_WmScore() : m_nItemUid(0), m_nLength(0), m_nInstrument(0), m_nType(10) {}
+#else   // MS2_GMS2
+    Unk_WmScore() : m_nItemUid(0), m_nLength(0), m_nInstrument(0) {}
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_WmScore, 0x28);
 

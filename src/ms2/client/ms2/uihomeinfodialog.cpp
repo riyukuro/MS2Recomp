@@ -141,13 +141,13 @@ public:
 struct Unk_HiConstUInt { char m_pad_00[0x58]; };
 struct Unk_HiConstTable
 {
-    char m_pad_00[0x66d0];
+    char m_pad_00[0x66d0 /*GMS2 0x6cd8*/];
     Unk_HiConstUInt m_bank;                                         // +0x66d0
-    char m_pad_6728[0x67e0 - 0x66d0 - sizeof(Unk_HiConstUInt)];
+    char m_pad_6728[0x67e0 /*GMS2 0x6de8*/ - 0x66d0 /*GMS2 0x6cd8*/ - sizeof(Unk_HiConstUInt)];
     Unk_HiConstUInt m_doctor;                                       // +0x67e0
 };
-MS2_CHECK_OFFSET(Unk_HiConstTable, m_bank, 0x66d0);
-MS2_CHECK_OFFSET(Unk_HiConstTable, m_doctor, 0x67e0);
+MS2_CHECK_OFFSET(Unk_HiConstTable, m_bank, 0x66d0 /*GMS2 0x6cd8*/);
+MS2_CHECK_OFFSET(Unk_HiConstTable, m_doctor, 0x67e0 /*GMS2 0x6de8*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 class UISystemMenuDialog : public UIObject
@@ -187,6 +187,11 @@ int GetNumberTextLength(__int64 nValue, int bGrouped);
 UIHomeSaveSlotDialog* GetHomeSaveSlotDialog(int nUiId);
 void FUN_1422bccb0(Scaleform::GFx::Value* pValue, int n);
 void FUN_1422bcea0(Scaleform::GFx::Value* pValue, const wchar_t* psz);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIHomeSaveSlotDialog*, GetHomeSaveSlotDialog, UIHomeSaveSlotDialog, int)
+#endif  // MS2_GMS2
 
 MS2Ptr<CMsgBoxData> CreateMessageBox(int nType, CStringW strText, void* p, CStringW strTag);
 MS2Ptr<CMsgBoxData> FUN_140d73e40(int nType, int nStrId, void* p, CStringW strTag);

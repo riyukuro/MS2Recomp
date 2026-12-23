@@ -57,3 +57,14 @@ private:
     template<> inline void Unk_SocketPtr<__VA_ARGS__>::ReleaseImpl(void*)                                               \
     { CPtred* base=Unk_SocketRef<__VA_ARGS__>::Base(p); if(CPtred::ReleasePtred(base)==0) { Reference(base); CPtred::DeletePtred(base); } }
 MS2_SOCKETPTR_BOXED(CInPacket)
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_InitRefCount
+inline CPtred* InitRefCount(CPtred* p)
+{
+    p->m_nRef = 1;
+    return p;
+}
+#endif
+#endif  // MS2_GMS2

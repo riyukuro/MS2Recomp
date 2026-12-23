@@ -131,7 +131,7 @@ void UIEnchantSelectDialog::OnTypeButtonClick(const Scaleform::GFx::FunctionHand
     }
     if (nNpcId > 0)
     {
-        if (CTalkScript* pScript = FUN_140856820(nNpcId, *reinterpret_cast<Common::Constants::Value<int>*>(((char*)GetClientConstants()) + 0x69a0)->Get()).get())
+        if (CTalkScript* pScript = FUN_140856820(nNpcId, *reinterpret_cast<Common::Constants::Value<int>*>(((char*)GetClientConstants()) + 0x69a0 /*GMS2 0x6fa8*/)->Get()).get())
         {
             ((class Unk_MyPCSurvival*)TSingleton<UITalkManager>::GetInstance())->BeginTalkWithoutNpc(MS2Ptr<CTalkScript>(pScript), nNpcId, 2, 0);
             ((class Unk_MyPCSurvival*)TSingleton<UITalkManager>::GetInstance())->FUN_141b1eb90(CStringA("ItemEnchantDialog"), CStringA(strMode));

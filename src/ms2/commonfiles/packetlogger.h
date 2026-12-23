@@ -56,3 +56,18 @@ MS2_CHECK_OFFSET(CPacketLogger,m_receiveNames,0x90);
 MS2_CHECK_OFFSET(CPacketLogger,m_timer,0xc8);
 MS2_CHECK_OFFSET(CPacketLogger,m_sendRate,0xd0);
 MS2_CHECK_OFFSET(CPacketLogger,m_receiveRate,0xd8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CPacketLogger__LogSend
+inline void CPacketLogger::LogSend(int opcode,const Unk_LogOutPacket& packet) {
+    if(!m_enabled)return;
+    {
+        if(m_receiveBytes<0x100000)m_receiveBytes+=reinterpret_cast<const COutPacket&>(packet).GetLength();
+        if(m_file.m_h && ShouldSend(opcode,packet)) {
+            CString format=Timestamp(0);Write(format,DescribeSend(opcode,packet));m_lastSend=opcode;
+        }
+    }
+}
+#endif
+#endif  // MS2_GMS2

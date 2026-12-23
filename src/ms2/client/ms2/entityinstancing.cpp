@@ -199,11 +199,20 @@ NiAVObject* FUN_141b6efc0(egf::Entity*);
 NiNode * FUN_1413fa030(egf::Entity *);  // C3: the definition's signature
 void SetCachedBoolProperty(class Unk_CachedEntity*, unsigned int, bool const&);   // C3: was FUN_14098c6e0
 ecr::RenderService* GetRenderService();
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     bool FUN_141bc7b20(unsigned __int64 const&);
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 void FUN_1410865e0(NiObjectNET*, const NiFixedString&, bool);
 extern NiFixedString DAT_143ae51d0;

@@ -32,7 +32,17 @@ class NiDX9RenderState;
 // The main 3D view -> camera -> view frustum (near/far at +0x10/+0x14).
 class NiFrustum { public: float m_fLeft, m_fRight, m_fTop, m_fBottom, m_fNear, m_fFar; bool m_bOrtho; };
 class NiCamera { public: const NiFrustum& GetViewFrustum() const; };       // C3: member view (0x1409a8de0)
+#ifndef MS2_GMS2
 class Ni3DRenderView { public: NiCamera* GetCamera() const; };             // C3: member view (0x1409a8a60)
+#else   // MS2_GMS2
+class Ni3DRenderView                                                      // the camera getter is always expanded
+{
+    char m_pad00[0x38];
+    NiCamera* m_pCamera;                                                  // +0x38
+public:
+    NiCamera* GetCamera() const { return m_pCamera; }
+};
+#endif  // !MS2_GMS2
 class Ni3DRenderView* FindRenderView();   // C3: was FindRenderView
 class NiRenderer   // C3: member view for the former free stand-ins
 {

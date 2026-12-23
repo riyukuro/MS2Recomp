@@ -31,6 +31,7 @@
 // MS2-PINS-END tplpin
 // MS2-PIN: ??_7JobTable@@6B?$TSingleton@VJobTable@@@@@ 0x142d6e0a8
 // MS2-PIN: ??_7JobTable@@6B?$CValidData@VJobTable@@@@@ 0x142d6e0b8
+#ifndef MS2_GMS2
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\jobtable.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "jobtable.h"
@@ -396,3 +397,4 @@ Unk_JobCode JobTable::GetSubJob1(int nJobGroup)
     return spJob->GetSubJob1();
 }
 MS2_REPLACE_METHOD(0x140644BB0, JobTable, GetSubJob1, 127, 0x4EBB30A6);
+#endif  // !MS2_GMS2

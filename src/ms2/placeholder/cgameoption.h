@@ -115,7 +115,11 @@ public:
     Unk_LgState m_language;                                 // +0x198 ctor 0x14125f090
     Unk_GpState m_gamepad;                                  // +0x1a0 ctor 0x14125f290
     Unk_GoChroma m_chroma;                                  // +0x1b0 ctor 0x141261670
+#ifndef MS2_GMS2
     Unk_GoMember<Unk_PiAgreeState> m_agree;                               // +0x1b4 ctor 0x141261cf0
+#else   // MS2_GMS2
+    static Unk_GoMember<Unk_PiAgreeState> m_agree;   // not a member in GMS2
+#endif  // !MS2_GMS2
     TiXmlDocument m_docGame;                                // +0x1c0
     TiXmlDocument m_docGameDefault;                         // +0x230
     TiXmlDocument m_docAccount;                             // +0x2a0
@@ -127,3 +131,28 @@ public:
     char m_pad465[3];
 };
 MS2_CHECK_SIZE(CGameOption, 0x468);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CGameOption__FUN_140d13c70
+inline Unk_SoundState* CGameOption::FUN_140d13c70() { return &m_sound; }
+#endif
+#ifndef MS2_GMS2_SKIP_CGameOption__FUN_140cfd260
+inline Unk_GoConnect* CGameOption::FUN_140cfd260()
+{
+    return &m_connect;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CGameOption__GetStatus
+inline Unk_StatusState* CGameOption::GetStatus() { return &m_status; }
+#endif
+#ifndef MS2_GMS2_SKIP_CGameOption__FUN_1411b1f30
+inline Unk_SoundFlag* CGameOption::FUN_1411b1f30() { return &m_soundChar; }
+#endif
+#ifndef MS2_GMS2_SKIP_CGameOption__FUN_141248630
+inline Unk_BattleState* CGameOption::FUN_141248630()
+{
+    return &m_battle;
+}
+#endif
+#endif  // MS2_GMS2

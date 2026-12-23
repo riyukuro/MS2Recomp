@@ -221,7 +221,14 @@ CString CSoundDataTable::GetPath()
 void CSoundDataTable::SetLanguage(int nLanguage)
 {
     CString strFile;
+#ifndef MS2_GMS2
     strFile.Format("soundDataTable_%s.xml", (const char*)FUN_1406522f0(nLanguage));
+#else   // MS2_GMS2
+    {
+        CString strLanguage = FUN_1406522f0(nLanguage);
+        strFile.Format("soundDataTable_%s.xml", (const char*)strLanguage);
+    }
+#endif  // !MS2_GMS2
     CString strDir("Table");
     m_strPath = GetXmlPath(strDir, strFile);
 }

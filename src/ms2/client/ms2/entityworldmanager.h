@@ -150,3 +150,19 @@ MS2_CHECK_OFFSET(EntityWorldManager, loader, 0x98);
 MS2_CHECK_OFFSET(EntityWorldManager, mapGroups, 0xb0);
 MS2_CHECK_OFFSET(EntityWorldManager, unusedAssets, 0xc8);
 MS2_CHECK_OFFSET(EntityWorldManager, services, 0x110);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_EntityWorldManager__FindEntity
+inline  egf::Entity* EntityWorldManager::FindEntity(const egf::EntityID& id) {
+    egf::EntityID kInvalid(0ull);
+    if (id != kInvalid) {
+        auto it = worlds[currentMap].allEntities.find(id);
+        if (it != worlds[currentMap].allEntities.end()) return it->second;
+        egf::Entity* entity = entities->LookupEntity(id);
+        if (entity != nullptr) return entity;
+    }
+    return nullptr;
+}
+#endif
+#endif  // MS2_GMS2

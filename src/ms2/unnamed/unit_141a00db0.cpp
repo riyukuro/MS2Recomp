@@ -35,10 +35,18 @@ CMsgBoxData::CMsgBoxData(int nType)
       m_bAgreement(false),
       m_nRetraction(0),
       m_nFlags(0),
+
+#ifdef MS2_GMS2
+      m_n1fc(0),
+#endif  // MS2_GMS2
       m_20c(false),
       m_bModaless(false),
       m_20e(true),
+#ifndef MS2_GMS2
       m_20f(false),
+#else   // MS2_GMS2
+      m_20f(1),
+#endif  // !MS2_GMS2
       m_strAlign{"left", "center", "right", "justify"},
       m_nAlign(4)
 {
@@ -287,6 +295,7 @@ void CMsgBoxData::SetCharacterInfo(__int64 nCharId, const CStringW& strName, int
 }
 MS2_REPLACE_METHOD(0x141A022A0, CMsgBoxData, SetCharacterInfo, 431, 0x6722233A);
 
+#ifndef MS2_GMS2
 // @0x141a02460
 void CMsgBoxData::FUN_141a02460(int)
 {
@@ -314,6 +323,31 @@ void CMsgBoxData::FUN_141a024c0()
     m_20f = true;
 }
 MS2_REPLACE_METHOD(0x141A024C0, CMsgBoxData, FUN_141a024c0, 18, 0x4ED51B3A);
+#else   // MS2_GMS2
+// @0x141a02460
+void CMsgBoxData::FUN_141a02460(int n)
+{
+    m_20c = n;
+}
+
+// @0x141a02480
+void CMsgBoxData::SetModaless(int n)
+{
+    m_bModaless = n;
+}
+
+// @0x141a024a0
+void CMsgBoxData::FUN_141a024a0(int n)
+{
+    m_20e = n;
+}
+
+// @0x141a024c0
+void CMsgBoxData::FUN_141a024c0(int n)
+{
+    m_20f = n;
+}
+#endif  // !MS2_GMS2
 
 // @0x141a024e0
 void CMsgBoxData::SetCheckbox0(CStringW str, bool bSelected)
@@ -429,6 +463,7 @@ void CMsgBoxData::SetRequiredItems(const ATL::CAtlArray<ItemEntity>& items)
 }
 MS2_REPLACE_METHOD(0x141A02A30, CMsgBoxData, SetRequiredItems, 43, 0x2983810C);
 
+#ifndef MS2_GMS2
 // @0x141a02a70
 void CMsgBoxData::FUN_141a02a70(CStringW strTitle, CString strUrl)
 {
@@ -437,6 +472,7 @@ void CMsgBoxData::FUN_141a02a70(CStringW strTitle, CString strUrl)
     m_strLinkUrl = strUrl;
 }
 MS2_REPLACE_METHOD(0x141A02A70, CMsgBoxData, FUN_141a02a70, 132, 0x95F33E05);
+#endif  // !MS2_GMS2
 
 // @0x141a02b00
 void CMsgBoxData::SetChoices(const CStringW& strDefault, ATL::CAtlList<CStringW>& list)
@@ -538,12 +574,14 @@ const Delegate<bool(int, const CMsgBoxData&)>& CMsgBoxData::FUN_141a02da0() cons
 }
 MS2_REPLACE_METHOD(0x141A02DA0, CMsgBoxData, FUN_141a02da0, 17, 0x1807320D);
 
+#ifndef MS2_GMS2
 // @0x141a02dc0
 CString CMsgBoxData::GetLinkUrl() const
 {
     return m_strLinkUrl;
 }
 MS2_REPLACE_METHOD(0x141A02DC0, CMsgBoxData, GetLinkUrl, 68, 0xD8467B00);
+#endif  // !MS2_GMS2
 
 // @0x141a02e10
 bool CMsgBoxData::FUN_141a02e10(int nIndex, bool bDefault) const
@@ -641,9 +679,13 @@ MS2_REPLACE_METHOD(0x141A030B0, CMsgBoxData, HasDefaultButton, 63, 0x375D54B6);
 // @0x141a03100
 bool CMsgBoxData::FUN_141a03100() const
 {
+#ifndef MS2_GMS2
     if (m_20f)
         return false;
     return true;
+#else   // MS2_GMS2
+    return m_20f != 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141A03100, CMsgBoxData, FUN_141a03100, 28, 0x0ADD16BD);
 

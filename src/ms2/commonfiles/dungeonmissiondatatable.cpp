@@ -26,7 +26,12 @@ template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_
 class Unk_CommonLog
 {
 public:
+#ifndef MS2_GMS2
     void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message);
+#else   // MS2_GMS2
+    void FUN_1406535b0(unsigned __int64, unsigned __int64, int, const wchar_t*, const fmt::ArgList&);
+    void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message) { FUN_1406535b0(a, b, flags, message, fmt::ArgList()); }
+#endif  // !MS2_GMS2
 };
 class CLogString* GetLogString();
 

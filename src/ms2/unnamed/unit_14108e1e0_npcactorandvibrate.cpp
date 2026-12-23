@@ -191,7 +191,11 @@ static CQuestMaskTable* GetQuestMaskTable()
 }
 Unk_NpcTableCli* GetNpcDataTableCli();
 class UIDamageText { public: void FUN_141912a80(GameObject* pObj, int nValue, int n); };
+#ifndef MS2_GMS2
 template<class T> T* Unk_DmgFindUI(int nUiId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_DmgFindUI, T, int)
+#endif  // !MS2_GMS2
 class CStringTable { public: CStringW FUN_141811980(int nKind, int nId); };
 // The views of pc.cpp: the world's object relation, the effect service's hit sounds / event effects, the local player.
 class MyPC { public: void FUN_14152e240(unsigned n); int FUN_14152e280(unsigned n); };
@@ -270,6 +274,7 @@ public:
 };
 class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
 // Depth-first walker over a scene graph (util.cpp).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -279,6 +284,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28; void* m_pad_30;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 
 class Unk_Svc764020;
@@ -379,7 +387,11 @@ class GameObjectController { public: void SetGroups(unsigned int nFlags); public
 };
 class PCBase;
 class UIUpperHpBar { public: void FUN_141b4c510(PCBase* pNpc, int nTargetId); };
+#ifndef MS2_GMS2
 template<class T> T* Unk_AcFindUI(eUIClassID nClass);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_AcFindUI, T, eUIClassID)
+#endif  // !MS2_GMS2
 extern int g_upperTargetId;                                         // 0x143ab2864
 
 MS2Ptr<CNpcData> FindNpcData(int nNpcId);                         // the common npc row
@@ -462,6 +474,17 @@ void CNpcVibrate::Update(float fTime, efd::Point3& kPos, CNpc* pOwner)
 
 // ---- CNpc ----
 
+#ifdef MS2_GMS2
+inline void Unk_QmNpcQuestState::Reset()
+{
+    m_icon = 0xb;
+    m_state = 4;
+    m_questId = 0;
+    m_text = L"";
+    m_npcId = 0;
+}
+#endif  // MS2_GMS2
+
 // @0x14108e420
 CNpc::CNpc()
     : m_pD60(0), m_pD68(0), m_cEAC(0), m_nEB0(0), m_nEB4(0), m_nOwnerId(0), m_nEC0(0), m_nEC4(0), m_spF28(0), m_cF38(0)
@@ -498,7 +521,9 @@ CNpc::CNpc()
     m_nDE4 = 0;
     m_nE60 = 0;
     m_nE10 = 0;
+#ifndef MS2_GMS2
     m_cE40 = 0;
+#endif  // !MS2_GMS2
     m_nE48 = 0;
     m_nE14 = 0;
     m_cE50 = 0;
@@ -512,9 +537,47 @@ CNpc::CNpc()
     m_nF20 = 0;
 }
 
+#ifdef MS2_GMS2
+struct Unk_CameraModeView
+{
+    virtual void vfunc_0();
+    virtual int vfunc_1();
+};
+// The type of the current camera mode, expanded in the image.
+inline int CameraMgr::GetModeType()
+{
+    Unk_CameraModeView* pMode = *(Unk_CameraModeView**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->vfunc_1();
+    return 0;
+}
+// A client constant, expanded in the functions below (the others call Value::Get).
+template <class T> __forceinline T& ReadConstant(Common::Constants::Value<T>& kValue)
+{
+    if (!kValue.m_defined)
+        kValue.Error("constants is not set");
+    return kValue.m_value;
+}
+// The value once loaded, else the caller's default.
+template <class T> __forceinline const T& ReadConstant(Common::Constants::Value<T>& kValue, const T& kDefault)
+{
+    if (kValue.m_loaded)
+        return kValue.m_value;
+    if (!kValue.HasKey())
+        kValue.Error("constants has no key");
+    return kDefault;
+}
+void FUN_140a38a50(class Unk_CachedEntity* pEntity, unsigned int nId, const efd::Point3& kValue);
+inline StateDeadNPCData::StateDeadNPCData(bool b) { m_b18 = b; }
+#endif  // MS2_GMS2
+
 // @0x14108ef30
 CNpc::~CNpc()
 {
+
+#ifdef MS2_GMS2
+    m_spQuestIds = 0;
+#endif  // MS2_GMS2
     if (m_nE54 > 0)
         ((class CEffectService*)(class CEffectService*)(TSingleton<CEffectService>::GetInstance()))->FUN_1411a6060(m_nE54);
     ReleaseOwnerEffect();
@@ -533,7 +596,7 @@ int CNpc::vfunc_10()
         }
         WorldService::GetInstance()->AddCombatBgmTracker(GetEntityID());
         ((class COptimizer*)GetOptimizer())->AddSuppressor(GetEntityID());
-        if ((m_spNpcData->m_nClass == 3 || m_spNpcData->m_nClass == 4) && vfunc_116() == 0)
+        if ((m_spNpcData->m_nClass == 3 || m_spNpcData->m_nClass == 4) && vfunc_116 /*GMS2 gms_vfunc_136*/() == 0)
             ((class COptimizer*)GetOptimizer())->FUN_14109ac50(0);
     }
     m_strED0 = m_spNpcData->m_dead.GetRandomDefaultAction();
@@ -546,14 +609,14 @@ int CNpc::vfunc_10()
             NoticeMessage kQuery;
             kQuery.m_strName = m_spNpcData->m_strKeepEffect;
             kQuery.SetActor(GetObjectId());
-            kQuery.m_nObject = m_spNpcData->IsBoss() ? 6 : 5;
+            kQuery.m_nObject = m_spNpcData->IsBoss() ? 6 /*GMS2 4*/ : 5 /*GMS2 3*/;
             m_nE54 = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(reinterpret_cast<Unk_EffectTarget&>(kQuery));
         }
         if (!m_spNpcData->m_strCreateEffect.IsEmpty()) {
             NoticeMessage kQuery;
             kQuery.m_strName = m_spNpcData->m_strCreateEffect;
             kQuery.SetActor(GetObjectId());
-            kQuery.m_nObject = m_spNpcData->IsBoss() ? 6 : 5;
+            kQuery.m_nObject = m_spNpcData->IsBoss() ? 6 /*GMS2 4*/ : 5 /*GMS2 3*/;
             TSingleton<CEffectService>::GetInstance()->InsertEffect(reinterpret_cast<Unk_EffectTarget&>(kQuery));
         }
         FUN_1410947e0();
@@ -576,7 +639,11 @@ int CNpc::vfunc_10()
         RefreshQuestState();
     }
     UIUpperHpBar* pUpper;
-    if (m_spNpcData->HasPropertyTag(4) == true && (pUpper = Unk_AcFindUI<UIUpperHpBar>((eUIClassID)0x4e3d)) != NULL && IsDead() == 0)
+#ifndef MS2_GMS2
+    if (m_spNpcData->HasPropertyTag(4 /*GMS2 3*/) == true && (pUpper = Unk_AcFindUI<UIUpperHpBar>((eUIClassID)0x4e3d)) != NULL && IsDead() == 0)
+#else   // MS2_GMS2
+    if (m_spNpcData->HasPropertyTag(4 /*GMS2 3*/) == true && (pUpper = Unk_AcFindUI<UIUpperHpBar>((eUIClassID)0x4e3d)) != NULL && IsDeadState() == 0)
+#endif  // !MS2_GMS2
         pUpper->FUN_141b4c510(reinterpret_cast<PCBase*>(this), g_upperTargetId);
     return 1;
 }
@@ -655,8 +722,8 @@ void CNpc::vfunc_28(void* p)
 int CNpc::vfunc_58()
 {
     if (GetNpcData()->IsBoss())
-        return 6;
-    return 5;
+        return 6 /*GMS2 4*/;
+    return 5 /*GMS2 3*/;
 }
 
 // @0x14108fd60
@@ -714,10 +781,18 @@ MS2Ptr<Unk_PCBaseComp_a78> CNpc::vfunc_82()
         return MS2Ptr<Unk_PCBaseComp_a78>(0);
     if (m_spA78.get() != 0)
         return m_spA78;
+#ifndef MS2_GMS2
     if (GetNpcData().operator->()->GetNametag()) {
+#else   // MS2_GMS2
+    if (GetNpcData().operator->()->m_bNametag) {
+#endif  // !MS2_GMS2
         Unk_PCBaseComp_a78* pTag = (m_spA78 = reinterpret_cast<const MS2Ptr<Unk_PCBaseComp_a78>&>(static_cast<const MS2Ptr<UINameTag::Entity>&>(CreateNameTagEntity(m_unk_70)))).get();
         if (pTag != 0) {
+#ifndef MS2_GMS2
             m_spA78->FUN_141a5e4c0(GetNpcData()->GetUnknown12());
+#else   // MS2_GMS2
+            m_spA78->FUN_141a5e4c0(GetNpcData()->m_nNametagSize);
+#endif  // !MS2_GMS2
             m_spA78->FUN_141a5e500(((class NpcDataCli*)(class NpcDataCli*)(GetNpcData().operator->()))->GetClassConstant());
             m_spA78->vfunc_2();
         }
@@ -740,7 +815,11 @@ MS2Ptr<Unk_PCBaseComp_a88> CNpc::vfunc_83()
 {
     if (((class COptimizer*)GetOptimizer())->FUN_1409f7ea0() != 0 && FUN_14123dbd0() == 0)
         return MS2Ptr<Unk_PCBaseComp_a88>(0);
-    if (m_spA88.IsNull() && vfunc_116() > 0)
+#ifndef MS2_GMS2
+    if (m_spA88.IsNull() && vfunc_116 /*GMS2 gms_vfunc_136*/() > 0)
+#else   // MS2_GMS2
+    if (m_spA88.IsNull() && gms_vfunc_136() != 0)
+#endif  // !MS2_GMS2
         m_spA88 = reinterpret_cast<const MS2Ptr<Unk_PCBaseComp_a88>&>(static_cast<const MS2Ptr<UIEmoticon::Entity>&>(GetEmoticonEntity(m_unk_70)));
     return m_spA88;
 }
@@ -765,17 +844,35 @@ const char* CNpc::vfunc_123(int n)
 }
 
 // @0x141090620
+#ifndef MS2_GMS2
 void CNpc::vfunc_111(void* p, int a, int b, efd::Point3 kPos)
+#else   // MS2_GMS2
+// @gms 0x140907680 ?vfunc_111@CNpc@@UEAAXHHHVPoint3@efd@@@Z
+void CNpc::vfunc_111(int p, int a, int b, efd::Point3 kPos)
+#endif  // !MS2_GMS2
 {
+#ifndef MS2_GMS2
     if (IsDead() != 0 && GetNpcData()->GetCorpseHitAble() != 0)
+#else   // MS2_GMS2
+    if (IsDeadState() != 0 && GetNpcData()->GetCorpseHitAble() != 0)
+#endif  // !MS2_GMS2
         return;
     PCBase::vfunc_111(p, a, b, kPos);
 }
 
 // @0x141090740
+#ifndef MS2_GMS2
 void CNpc::vfunc_112(void* p, int n)
+#else   // MS2_GMS2
+// @gms 0x140907790 ?vfunc_112@CNpc@@UEAAXHH@Z
+void CNpc::vfunc_112(int p, int n)
+#endif  // !MS2_GMS2
 {
+#ifndef MS2_GMS2
     if (IsDead() != 0 && GetNpcData()->GetCorpseHitAble() != 0)
+#else   // MS2_GMS2
+    if (IsDeadState() != 0 && GetNpcData()->GetCorpseHitAble() != 0)
+#endif  // !MS2_GMS2
         return;
     PCBase::vfunc_112(p, n);
 }
@@ -929,10 +1026,19 @@ void CNpc::ApplySyncBlock(CByteBuffer& buf)
             }
         } else {
             if (strAnim.Find("Run_", 0) == 0) {
+#ifndef MS2_GMS2
                 float fRunSpeed = GetNpcData()->m_model.m_fAniSpeed * vfunc_97();
                 fSpeed = fRunSpeed;
                 float fDist = (static_cast<const efd::Point3&>(vfunc_18()) - reinterpret_cast<efd::Point3&>(ptPos)).Length();
                 if (30.0f < fDist) {
+#else   // MS2_GMS2
+                fSpeed = GetNpcData()->m_model.m_fAniSpeed;
+                bool bFixedSpeed = GetNpcData()->m_model.m_gms10;
+                if (!bFixedSpeed)
+                    fSpeed *= vfunc_97();
+                float fDistSqr = (static_cast<const efd::Point3&>(vfunc_18()) - reinterpret_cast<efd::Point3&>(ptPos)).SqrLength();
+                if (900.0f < fDistSqr) {
+#endif  // !MS2_GMS2
                     efd::Point3 kAhead = reinterpret_cast<efd::Point3&>(ptPos) + reinterpret_cast<efd::Point3&>(ptVel) * 0.3f;
                     float fFromSelf = (kAhead - static_cast<const efd::Point3&>(vfunc_18())).Length();
                     float fFromPos = (kAhead - reinterpret_cast<efd::Point3&>(ptPos)).Length();
@@ -1047,13 +1153,15 @@ void CNpc::FUN_141092c50(CInPacket& packet)
 }
 
 // @0x141092d20
-bool CNpc::vfunc_68(void* a, double t, int b, unsigned c, int d)
+bool /*GMS2 void*/ CNpc::vfunc_68(void* a, double t, int b, unsigned c, int d)
 {
+#ifndef MS2_GMS2
     return false;
+#endif  // !MS2_GMS2
 }
 
 // @0x141092d40
-void CNpc::FUN_141092d40(CString strAnim)
+void /*GMS2 __declspec(noinline) void*/ CNpc::FUN_141092d40(CString strAnim)
 {
     if ((unsigned char)m_cEAC != 0) {
         if (FUN_14166dc50() != "Bore_A" && strAnim == "Bore_A") {
@@ -1188,7 +1296,11 @@ void CNpc::vfunc_66(int n)
     PCBase::vfunc_66(n);
     if (n != 0)
     {
+#ifndef MS2_GMS2
         if (IsDead() == 0 && (vfunc_80().get() ? true : false))
+#else   // MS2_GMS2
+        if (IsDeadState() == 0 && (vfunc_80().get() ? true : false))
+#endif  // !MS2_GMS2
             vfunc_80()->FUN_141992180(FUN_141670a00(4), FUN_141670a30(4));
         FUN_1410943b0(this, 1);
     }
@@ -1274,7 +1386,11 @@ void CNpc::RefreshQuestState()
     bool bNoData = GetNpcData().IsNull();
     if (bNoData) return;
     if (vfunc_116() == 0) return;
+#ifndef MS2_GMS2
     if ((unsigned char)m_cE40 == 0) return;
+#else   // MS2_GMS2
+    if (m_spQuestIds.get() == 0 || m_spQuestIds->GetCount() == 0) return;
+#endif  // !MS2_GMS2
     m_questState.Reset();
     ((class CQuestManager*)(class Unk_Svc764020*)(reinterpret_cast<Unk_Svc764020*>(FUN_140764020())))->GetNpcQuestState(GetNpcId(), &m_questState, 0);
     if (nIcon != m_questState.m_icon || nState != m_questState.m_state) {
@@ -1381,10 +1497,20 @@ bool CNpc::IsInTalkRange()
     if (m_spNpcData->HasPropertyTag(0x1a))
         return true;
     float fDefault = 400.0f;
+#ifndef MS2_GMS2
     float fRange = reinterpret_cast<Common::Constants::Value<float>*>((char*)GetClientConstants() + 0x218)->Get(fDefault) + m_spNpcData->m_capsule.m_fRadius;
+#else   // MS2_GMS2
+    float fRange = ReadConstant(GetClientConstants()->TalkableDistance, fDefault) + m_spNpcData->m_capsule.m_fRadius;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     if (reinterpret_cast<GameObject*>(this)->FUN_140f4a450() > fRange)
         return false;
     return true;
+#else   // MS2_GMS2
+    if (fRange >= reinterpret_cast<GameObject*>(this)->FUN_140f4a450())
+        return true;
+    return false;
+#endif  // !MS2_GMS2
 }
 
 // Shows the npc's talk script line n: the balloon text (names filled in for a maid) and the line's sound, then restarts
@@ -1417,7 +1543,11 @@ void CNpc::vfunc_43(float f)
     if (f > 0.0f) {
         vfunc_126(0, 0);
     } else {
+#ifndef MS2_GMS2
         if (IsDead() == 0)
+#else   // MS2_GMS2
+        if (IsDeadState() == 0)
+#endif  // !MS2_GMS2
             vfunc_126(1, 0);
     }
 }
@@ -1467,10 +1597,19 @@ void CNpc::FUN_1410947e0()
     MS2Ptr<CItemData> spItem = FUN_14053f870(m_nEA8);
     if (spItem == 0)
         return;
+#ifndef MS2_GMS2
     CString strNif = CItemDataTable::GetInstance()->GetGradeNif((ItemGradeKey)1);
+#else   // MS2_GMS2
+    CString strNif;                             // the item's own box, else the grade's
+    if (spItem->drop.assetName.IsEmpty())
+        strNif = CItemDataTable::GetInstance()->GetGradeNif((ItemGradeKey)1);
+    else
+        strNif = spItem->drop.assetName;
+#endif  // !MS2_GMS2
     strNif += ".nif";
     m_spC40 = ((class CNifLoadingService*)GetNifLoadingService())->Load(FUN_140cc2ba0("Item", strNif), false, 5, 0, 0);
     efd::SmartPointer<NiNode> spRoot = (NiNode*)FUN_141675150("Eff_UI");
+#ifndef MS2_GMS2
     {
         Unk_SceneWalker kWalker((NiAVObject*)(m_spC40));
         NiAVObject* pObj;
@@ -1480,6 +1619,29 @@ void CNpc::FUN_1410947e0()
                 pRender->SetName("Item_Box");
         }
     }
+#else   // MS2_GMS2
+    {
+        ATL::CAtlList<NiAVObject*> kQueue;      // the last one added first
+        NiAVObject* pFirst = m_spC40;
+        kQueue.RemoveAll();
+        kQueue.AddTail(pFirst);
+        while (!kQueue.IsEmpty()) {
+            NiAVObject* pObj = kQueue.RemoveTail();
+            NiNode* pNode = NiDynamicCast(NiNode, pObj);
+            if (pNode != 0) {
+                int nCount = pNode->GetArrayCount();
+                for (int i = 0; i < nCount; i++) {
+                    NiAVObject* pChild = pNode->GetAt(i);
+                    if (pChild != 0)
+                        kQueue.AddTail(pChild);
+                }
+            }
+            NiRenderObject* pRender = NiDynamicCast(NiRenderObject, pObj);
+            if (pRender != 0 && pRender->GetName() == "Editable Mesh")
+                pRender->SetName("Item_Box");
+        }
+    }
+#endif  // !MS2_GMS2
     if ((spRoot ? true : false) && (m_spC40 ? true : false)) {
         spRoot->AttachChild(m_spC40, false);
         NiAVObject* pIcon;
@@ -1488,7 +1650,11 @@ void CNpc::FUN_1410947e0()
             NiTexturingProperty* pTexturing = NiDynamicCast(NiTexturingProperty, pIcon->GetProperty(8));
             NiTexturingProperty::Map* pMap;
             if (pTexturing != 0 && (pMap = pTexturing->GetBaseMap()) != 0) {
+#ifndef MS2_GMS2
                 CString strIcon = spItem->GetIconPath();
+#else   // MS2_GMS2
+                CString strIcon(spItem->property.slotIcon);
+#endif  // !MS2_GMS2
                 ToLower(strIcon);
                 if (!strIcon.IsEmpty())
                     pMap->SetTexture(((class CNifLoadingService*)GetNifLoadingService())->GetTexture(CString(strIcon), 5));
@@ -1585,7 +1751,7 @@ void CNpc::AttachOwnerEffect()
         return;
     NoticeMessage kQuery;
     kQuery.m_strName = m_strEC8;
-    kQuery.m_nObject = 6;
+    kQuery.m_nObject = 6 /*GMS2 4*/;
     kQuery.SetActor(pActor->GetObjectId());
     kQuery.m_bFlag31 = true;
     m_nEC4 = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(reinterpret_cast<Unk_EffectTarget&>(kQuery));
@@ -1706,9 +1872,18 @@ void CNpc::MakeDeadPhysXActor()
     efd::Matrix3 kRot;
     kRot.MakeIdentity();
     if (m_spSkillRow.get() != 0) {
+#ifndef MS2_GMS2
         fPushUp = FromPercent(m_spSkillRow->GetSkill()->m_block170.m_fUp) * m_spNpcData->m_push.m_fUp;
         fPushBack = FromPercent(m_spSkillRow->GetSkill()->m_block170.m_fBack) * m_spNpcData->m_push.m_fBack;
+#else   // MS2_GMS2
+        fPushUp = FromPercent(m_spSkillRow->m_push.m_fUp) * m_spNpcData->m_push.m_fUp;
+        fPushBack = FromPercent(m_spSkillRow->m_push.m_fBack) * m_spNpcData->m_push.m_fBack;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         static float s_fRate = GetClientConstants()->NPCRandomDeadPushRate.Read();
+#else   // MS2_GMS2
+        static float s_fRate = ReadConstant(GetClientConstants()->NPCRandomDeadPushRate);
+#endif  // !MS2_GMS2
         fPushBack = fPushBack * (1.0f + FUN_14109ace0() * s_fRate);
         fPushUp = fPushUp * (1.0f + FUN_14109ace0() * s_fRate);
         if (IsNearlyEqual(fPushBack, 0.0f) && IsNearlyEqual(fPushUp, 0.0f))
@@ -1845,8 +2020,13 @@ void CNpc::vfunc_33(void* a, efd::Point3 kHit)
     PCBase* pPlayer = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
     int nOwnerRel = WorldService::GetInstance()->FUN_141bd19d0(static_cast<CDamageRecord*>(a)->m_nOwnerId);
     bool bBoss = GetNpcData()->IsBoss();
+#ifndef MS2_GMS2
     SkillAttackData* pAttack = static_cast<CDamageRecord*>(a)->GetAttackData();
     if (pAttack != 0 && pAttack->m_damage.m_nInvokeEffectDisable == 0)
+#else   // MS2_GMS2
+    SkillAttackData* pAttack = static_cast<CDamageRecord*>(a)->GetAttackData();
+    if (pAttack != 0 && pAttack->m_damage.m_nInvokeEffectDisable == 0)
+#endif  // !MS2_GMS2
         reinterpret_cast<AdditionalCliList&>(m_unk_748).PlayInvokeEffectsByEvent(1);
     if (bBoss && nOwnerRel == 1) {
         if (TSingleton<CameraMgr>::GetInstance()->GetModeType() == 0x12) {
@@ -1856,15 +2036,25 @@ void CNpc::vfunc_33(void* a, efd::Point3 kHit)
         }
     }
     if (static_cast<CDamageRecord*>(a)->GetTotalDamage() < 0) {
+#ifndef MS2_GMS2
         FUN_141098fb0(1);
+#else   // MS2_GMS2
+        FUN_141098fb0(static_cast<CDamageRecord*>(a)->gms_vfunc_10());
+#endif  // !MS2_GMS2
         FUN_14166ccb0()->vfunc_6();
         if (nOwnerRel == 1) {
             float fFadeIn = DAT_1439f6ff4;
             float fFadeOut = DAT_1439f6ff8;
             AddColorBoost(m_spNpcData->m_fDamagedColorScale, fFadeIn, fFadeOut);
             float fAmp = m_spNpcData->m_fDamagedVibrateAmp;
+#ifndef MS2_GMS2
             if (pAttack != 0)
                 fAmp = fAmp * pAttack->m_damage.m_fDamagedVibrateRatio;
+#else   // MS2_GMS2
+            SkillAttackData* pHit = static_cast<CDamageRecord*>(a)->GetAttackData();
+            if (pHit != 0)
+                fAmp = fAmp * pHit->m_damage.m_fDamagedVibrateRatio;
+#endif  // !MS2_GMS2
             if (0.0f < m_spNpcData->m_fDamagedVibrateDuration && 0.0f < fAmp)
                 m_vibrate.Start(fNow, fNow + m_spNpcData->m_fDamagedVibrateDuration, fAmp);
             if (bBoss)
@@ -1873,8 +2063,13 @@ void CNpc::vfunc_33(void* a, efd::Point3 kHit)
         m_spSkillRow = static_cast<CDamageRecord*>(a)->m_spLevel;
         m_nD80 = static_cast<CDamageRecord*>(a)->GetAttackData()->m_nDirection;
         if (pPlayer != NULL && static_cast<CDamageRecord*>(a)->m_nOwnerId != pPlayer->GetObjectId()) {
+#ifndef MS2_GMS2
             Common::Constants::Value<float>* pVolume = nOwnerRel != 1 && nOwnerRel != 2 ? &GetClientConstants()->VolumePcToNpc : &GetClientConstants()->VolumeMyPcToNpc;
             float fVolume = pVolume->Read();
+#else   // MS2_GMS2
+            Common::Constants::Value<float>* pVolume = nOwnerRel == 1 ? &GetClientConstants()->VolumeMyPcToNpc : &GetClientConstants()->VolumePcToNpc;
+            float fVolume = ReadConstant(*pVolume);
+#endif  // !MS2_GMS2
             TSingleton<CEffectService>::GetInstance()->PlayHitSound(static_cast<CDamageRecord*>(a)->GetAttackMaterial(),
                 m_spNpcData->m_nDefenceMaterial, nOwnerRel, vfunc_18(), fVolume);
         }
@@ -1888,7 +2083,11 @@ void CNpc::vfunc_33(void* a, efd::Point3 kHit)
         m_unkD88.SetCol(1, kForward);
         m_unkD88.SetCol(2, efd::Point3::UNIT_Z);
     }
+#ifndef MS2_GMS2
     if (IsDead() == 0 && FUN_141670a00(4) == 0) {
+#else   // MS2_GMS2
+    if (IsDeadState() == 0 && FUN_141670a00(4) == 0) {
+#endif  // !MS2_GMS2
         MakeDeadPhysXActor();
         vfunc_125(1);
         if (nOwnerRel == 1) {
@@ -1901,7 +2100,9 @@ void CNpc::vfunc_33(void* a, efd::Point3 kHit)
             }
         }
     }
+#ifndef MS2_GMS2
     CDPSMeterSystem::GetInstance()->OnDamage(MS2Ptr<CDamageRecord>(static_cast<CDamageRecord*>(a)));
+#endif  // !MS2_GMS2
     vfunc_113(static_cast<CDamageRecord*>(a));
 }
 
@@ -1928,12 +2129,21 @@ void CNpc::vfunc_34(void* p)
         int nMaterial = spBuff->GetLevelData()->m_dotDamage.m_nSoundMaterial;
         if (nMaterial == 0)
             break;
+#ifndef MS2_GMS2
         Common::Constants::Value<float>* pVolume = nOwnerRel != 1 && nOwnerRel != 2 ? &GetClientConstants()->VolumePcToNpc : &GetClientConstants()->VolumeMyPcToNpc;
         float fVolume = pVolume->Read();
+#else   // MS2_GMS2
+        Common::Constants::Value<float>* pVolume = nOwnerRel == 1 ? &GetClientConstants()->VolumeMyPcToNpc : &GetClientConstants()->VolumePcToNpc;
+        float fVolume = ReadConstant(*pVolume);
+#endif  // !MS2_GMS2
         TSingleton<CEffectService>::GetInstance()->PlayHitSound(nMaterial, m_spNpcData->m_nDefenceMaterial,
             nOwnerRel, vfunc_18(), fVolume);
     } while (0);
+#ifndef MS2_GMS2
     if (IsDead() == 0 && FUN_141670a00(4) == 0) {
+#else   // MS2_GMS2
+    if (IsDeadState() == 0 && FUN_141670a00(4) == 0) {
+#endif  // !MS2_GMS2
         vfunc_125(1);
         PCBase* pPlayer = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
         if (nOwnerRel == 1) {
@@ -1946,7 +2156,9 @@ void CNpc::vfunc_34(void* p)
             }
         }
     }
+#ifndef MS2_GMS2
     CDPSMeterSystem::GetInstance()->OnDotDamage(MS2Ptr<CDotDamageRecord>(static_cast<CDotDamageRecord*>(p)));
+#endif  // !MS2_GMS2
     vfunc_113(static_cast<CDotDamageRecord*>(p));
 }
 
@@ -1957,7 +2169,7 @@ void CNpc::vfunc_34(void* p)
 void CNpc::vfunc_35(void* p)
 {
     GameObject::vfunc_35(p);
-    if (m_spNpcData.get() != 0 && m_spNpcData->HasPropertyTag(0x1d))
+    if (m_spNpcData.get() != 0 && m_spNpcData->HasPropertyTag(0x1d /*GMS2 0x1c*/))
         FUN_141671c20(MS2Ptr<CDamageRecord>(static_cast<CSplashDamageRecord*>(p)));
     else
         OnSplashDamageRecord(MS2Ptr<CSplashDamageRecord>(static_cast<CSplashDamageRecord*>(p)));
@@ -1974,16 +2186,29 @@ void CNpc::vfunc_35(void* p)
         }
     }
     if (static_cast<CSplashDamageRecord*>(p)->GetTotalDamage() < 0) {
+#ifndef MS2_GMS2
         FUN_141098fb0(1);
+#else   // MS2_GMS2
+        FUN_141098fb0(static_cast<CSplashDamageRecord*>(p)->gms_vfunc_10());
+#endif  // !MS2_GMS2
         FUN_14166ccb0()->vfunc_6();
+#ifndef MS2_GMS2
         Common::Constants::Value<float>* pVolume = nOwnerRel != 1 && nOwnerRel != 2 ? &GetClientConstants()->VolumePcToNpc : &GetClientConstants()->VolumeMyPcToNpc;
         float fVolume = pVolume->Read();
+#else   // MS2_GMS2
+        Common::Constants::Value<float>* pVolume = nOwnerRel == 1 ? &GetClientConstants()->VolumeMyPcToNpc : &GetClientConstants()->VolumePcToNpc;
+        float fVolume = ReadConstant(*pVolume);
+#endif  // !MS2_GMS2
         TSingleton<CEffectService>::GetInstance()->PlayHitSound(static_cast<CSplashDamageRecord*>(p)->GetAttackMaterial(),
             m_spNpcData->m_nDefenceMaterial, nOwnerRel, vfunc_18(), fVolume);
         m_spSkillRow = static_cast<CSplashDamageRecord*>(p)->m_spLevel;
         m_nD80 = static_cast<CSplashDamageRecord*>(p)->GetAttackData()->m_nDirection;
     }
+#ifndef MS2_GMS2
     if (IsDead() == 0 && FUN_141670a00(4) == 0) {
+#else   // MS2_GMS2
+    if (IsDeadState() == 0 && FUN_141670a00(4) == 0) {
+#endif  // !MS2_GMS2
         MakeDeadPhysXActor();
         vfunc_125(1);
         PCBase* pPlayer = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
@@ -1997,7 +2222,9 @@ void CNpc::vfunc_35(void* p)
             }
         }
     }
+#ifndef MS2_GMS2
     CDPSMeterSystem::GetInstance()->OnSplashDamage(MS2Ptr<CSplashDamageRecord>(static_cast<CSplashDamageRecord*>(p)));
+#endif  // !MS2_GMS2
     vfunc_113(static_cast<CSplashDamageRecord*>(p));
 }
 
@@ -2013,7 +2240,7 @@ void CNpc::FUN_141098fb0(int nKind)
     if (!strEffect.IsEmpty()) {
         NoticeMessage kQuery;
         kQuery.m_strName = strEffect;
-        kQuery.m_nObject = GetNpcData()->IsBoss() ? 6 : 5;
+        kQuery.m_nObject = GetNpcData()->IsBoss() ? 6 /*GMS2 4*/ : 5 /*GMS2 3*/;
         kQuery.SetActor(GetObjectId());
         TSingleton<CEffectService>::GetInstance()->InsertEffect(reinterpret_cast<Unk_EffectTarget&>(kQuery));
     }
@@ -2030,11 +2257,20 @@ void CNpc::TurnTowardTargetYaw(float fTime)
     NiPoint3 kRot = vfunc_20();
     if (((class COptimizer*)GetOptimizer())->FUN_14109a9d0() != 0 && IsNearlyEqual(kRot.z, m_f934))
         return;
+#ifndef MS2_GMS2
     SetTargetYaw(NormalizeAngle(m_f934));
     float fDelta = m_f934 - kRot.z;
+#else   // MS2_GMS2
+    m_f934 = NormalizeAngle(m_f934);
+    float fDelta = m_f934 - kRot.z;
+#endif  // !MS2_GMS2
     fDelta = NormalizeAngle(fDelta);
     float fSpeed = FUN_14059d930(fDelta) / 0.1f;
+#ifndef MS2_GMS2
     float fRate = fSpeed > m_spNpcData->m_fRotationSpeed ? m_spNpcData->m_fRotationSpeed : fSpeed;
+#else   // MS2_GMS2
+    float fRate = m_spNpcData->m_fRotationSpeed < fSpeed ? m_spNpcData->m_fRotationSpeed : fSpeed;
+#endif  // !MS2_GMS2
     float fStep = GetSign(fDelta) * fRate * fTime;
     if (FUN_14059d930(fDelta) < FUN_14059d930(fStep))
         kRot.z = m_f934;
@@ -2074,23 +2310,47 @@ void CNpc::UpdateMonologue(float fTime)
 void CNpc::ResetMonologueTimer()
 {
     m_nDE0 = 0;
+#ifndef MS2_GMS2
     unsigned int nRandom = FUN_140a35ca0(GetClientConstants()->MonologueRandom.Get());
     if (nRandom != 0) {
         int nObjectId = GetObjectId();
         Unk_Random kRandom(nObjectId * GetRandomRange(nRandom, 0));
+#else   // MS2_GMS2
+    unsigned int nRandom = ReadConstant(GetClientConstants()->MonologueRandom).value;
+    if (nRandom != 0) {
+        int nRoll = GetRandomRange(nRandom, 0);
+        nRoll *= GetObjectId();
+        Unk_Random kRandom(nRoll);
+#endif  // !MS2_GMS2
         m_nDE4 = kRandom.FUN_1407684c0() % nRandom;
     }
 }
+
+#ifdef MS2_GMS2
+// The converting assignment of the pointer class, called in the image.
+__declspec(noinline) MS2Ptr<NpcDataCli>& AssignNpcData(MS2Ptr<NpcDataCli>& spTo, const MS2Ptr<NpcDataCli>& spFrom)
+{
+    spTo = spFrom;
+    return spTo;
+}
+#endif  // MS2_GMS2
 
 // Sets the npc up from its table row: model, name, collision size, quest flag and the random-target effect.
 // @0x141090d60
 int CNpc::vfunc_124(int nNpcId)
 {
     m_posD40 = efd::Point3::ZERO;
+#ifndef MS2_GMS2
     m_spNpcData = reinterpret_cast<NpcDataTableCli*>(GetNpcDataTableCli())->Find(nNpcId);
     if (m_spNpcData.IsNull())
         return 0;
     if (m_strED8.IsEmpty())
+#else   // MS2_GMS2
+    AssignNpcData(m_spNpcData, reinterpret_cast<const MS2Ptr<NpcDataCli>&>(static_cast<const MS2Ptr<CNpcData>&>(FindNpcData(nNpcId))));
+    if (m_spNpcData.IsNull())
+        return 0;
+    if (m_strED8.IsEmpty())
+#endif  // !MS2_GMS2
         FUN_141095190(m_spNpcData->m_model.m_strKfm);
     if (m_strED8.IsEmpty())
         return 0;
@@ -2102,7 +2362,11 @@ int CNpc::vfunc_124(int nNpcId)
     vfunc_59(0, 0, 0, 0);
     m_fScaleAC = m_spNpcData->m_model.m_fScale;
     if (m_spNpcData->GetFriendly() != 0)
+#ifndef MS2_GMS2
         m_cE40 = TSingleton<QuestDataTable>::GetInstance()->HasNpcQuests(nNpcId);
+#else   // MS2_GMS2
+        m_spQuestIds = QuestDataTable::GetQuestIdsByNpc(nNpcId);
+#endif  // !MS2_GMS2
     m_nEB8 = GetQuestMaskTable()->HasNpcMask(this);
     PCBase* pPlayer = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
     if (pPlayer != NULL) {
@@ -2150,7 +2414,11 @@ void CNpc::vfunc_125(int bShow)
         WorldService::GetInstance()->RemoveCombatBgmTracker(GetEntityID());
     if (m_nEA8 != 0)
         DetachEffectUiNode();
+#ifndef MS2_GMS2
     m_timerEE8.Start(Client::Constants::GetInstance()->NameColorDeadDuration.Read());
+#else   // MS2_GMS2
+    m_timerEE8.Start(ReadConstant(GetClientConstants()->NameColorDeadDuration));
+#endif  // !MS2_GMS2
 }
 
 // Places the collision boxes: the model-bound boxes at their named nodes, the free boxes at the actor, and the corpse
@@ -2180,7 +2448,11 @@ void CNpc::vfunc_50()
             static_cast<const efd::Point3&>(vfunc_18()) + efd::Point3(0.0f, 0.0f, m_unk_108),
             static_cast<const efd::Point3&>(vfunc_20()), GetScale());
     }
+#ifndef MS2_GMS2
     if (IsDead() != 0 && GetNpcData()->GetCorpseHitAble() != 0) {
+#else   // MS2_GMS2
+    if (IsDeadState() != 0 && GetNpcData()->GetCorpseHitAble() != 0) {
+#endif  // !MS2_GMS2
         Unk_GoAttachment* pAttachment = vfunc_26();
         if (pAttachment == NULL)
             return;
@@ -2244,7 +2516,7 @@ void CNpc::vfunc_49()
     int nLodHi = pMgr->GetShadowOption(nKind);
     int nLodLo = pMgr->GetShadowOptionOffset(nKind);
     float fUnused = 1.0f;
-    m_spShadow = NiNew CObjectShadow(this, nLodHi, nLodLo, m_spNpcData->m_fShadowScale, 1.0f);
+    m_spShadow = NiNew CObjectShadow(this, nLodHi, nLodLo, m_spNpcData->m_fShadowScale, 1.0f /*GMS2 m_spNpcData->m_fShadowBias*/);
     SetShadowVisible(m_bUnkB8);
 }
 
@@ -2279,11 +2551,22 @@ void PreloadNpcData(unsigned int nNpcId)
 {
     MS2Ptr<CNpcData> spData = FindNpcData(nNpcId);
     if (spData.get() != 0) {
+#ifndef MS2_GMS2
         for (unsigned __int64 i = 0; i < spData->m_skill.GetCount(); i++) {
             const std::pair<unsigned int, unsigned short>& kSkill = spData->m_skill.GetSkill(i);
             ((class SkillDataTableCli*)(class SkillDataTableCli*)(TSingleton<SkillDataTableCli>::GetInstance()))->PreloadSkill(kSkill.first, kSkill.second, 4);
         }
+#else   // MS2_GMS2
+        for (int i = 0; i < spData->m_skill.Count(); i++) {
+            Unk_NpcSkill::Row kSkill = spData->m_skill.GetAt(i);
+            SkillDataTableCli::PreloadSkill(kSkill.m_nId, kSkill.m_nLevel, 4);
+        }
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         TSingleton<CEmotionManager>::GetInstance()->GetNpcTable()->LoadTextures(spData->GetId(), "");
+#else   // MS2_GMS2
+        TSingleton<CEmotionManager>::GetInstance()->GetNpcTable()->LoadTextures(spData->m_nId, "");
+#endif  // !MS2_GMS2
     }
 }
 
@@ -2369,10 +2652,14 @@ void CNpc::vfunc_53(float fTime)
             vfunc_19(kNewPos);
         }
     }
-    TurnTowardTargetYaw(fTime);
+    TurnTowardTargetYaw /*GMS2 CNpc::TurnTowardTargetYaw*/(fTime);
     FUN_141097a30();
     UpdateMonologue(fTime);
+#ifndef MS2_GMS2
     if ((unsigned char)m_cE40 != 0 && 1000 < (unsigned int)(GetTickCountMs2() - m_nE14)) {
+#else   // MS2_GMS2
+    if (m_spQuestIds.get() != 0 && 1000 < (unsigned int)(GetTickCountMs2() - m_nE14)) {
+#endif  // !MS2_GMS2
         m_nE14 = GetTickCountMs2();
         m_nE10 = 1;
     }
@@ -2386,7 +2673,11 @@ void CNpc::vfunc_53(float fTime)
                     if (m_timerEE8.IsExpired() != 0 && static_cast<Unk_PCBaseComp_a78*>(m_spA78.operator->())->FUN_141a5e690() != 0) {
                         static_cast<Unk_PCBaseComp_a78*>(m_spA78.operator->())->FUN_140f48dc0(0);
                         m_timerEE8.Reset();
+#ifndef MS2_GMS2
                     } else if (IsDead() != 0) {
+#else   // MS2_GMS2
+                    } else if (IsDeadState() != 0) {
+#endif  // !MS2_GMS2
                         m_spA78->FUN_141a5e500(NpcConstantValue(reinterpret_cast<Unk_NpcConstant<unsigned>*>(&Client::Constants::GetInstance()->NameTagColorDead)));
                     } else {
                         m_spA78->FUN_141a5e500(((class NpcDataCli*)(class NpcDataCli*)(GetNpcData().operator->()))->GetClassConstant());
@@ -2410,7 +2701,11 @@ void CNpc::vfunc_53(float fTime)
         if (reinterpret_cast<unsigned char&>(GetClientConstants()->m_unk8) != 0) {
             Unk_PCBaseComp_a78* pTag = (m_spA78 = reinterpret_cast<const MS2Ptr<Unk_PCBaseComp_a78>&>(static_cast<const MS2Ptr<UINameTag::Entity>&>(CreateNameTagEntity(m_unk_70)))).get();
             if (pTag != 0) {
-                m_spA78->FUN_141a5e4c0(GetNpcData()->GetUnknown12());
+    #ifndef MS2_GMS2
+            m_spA78->FUN_141a5e4c0(GetNpcData()->GetUnknown12());
+#else   // MS2_GMS2
+            m_spA78->FUN_141a5e4c0(GetNpcData()->m_nNametagSize);
+#endif  // !MS2_GMS2
                 m_spA78->FUN_141a5e500(((class NpcDataCli*)(class NpcDataCli*)(GetNpcData().operator->()))->GetClassConstant());
                 m_spA78->vfunc_2();
             }
@@ -2420,7 +2715,11 @@ void CNpc::vfunc_53(float fTime)
         NiPoint3 kPos = vfunc_18();
         m_vibrate.Update(fNow, reinterpret_cast<efd::Point3&>(kPos), this);
         if (m_unk_80 != NULL)
+#ifndef MS2_GMS2
             static_cast<egf::Entity*>(m_unk_80)->SetPropertyValue<efd::Point3>(0xfd95ca52, reinterpret_cast<efd::Point3&>(kPos));
+#else   // MS2_GMS2
+            FUN_140a38a50(reinterpret_cast<Unk_CachedEntity*>(m_unk_80), 0xfd95ca52, reinterpret_cast<efd::Point3&>(kPos));
+#endif  // !MS2_GMS2
     }
     FUN_141093eb0();
     if (m_spF28.get() != 0)

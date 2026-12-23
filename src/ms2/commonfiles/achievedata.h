@@ -65,7 +65,11 @@ public:
 
     // The table (loaded from Achieve\*.xml, see LoadAll/Load in achievedata.cpp).
     static bool s_bInit;                // 0x143aab3a0
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x140165670
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit);    // 0x14016a500
     static int GetSurvivalFlag(int nId);                // 0x14015be50
     static int HasRewardSkill(unsigned nId, int nGrade);   // 0x14015bed0
@@ -89,7 +93,11 @@ public:
     int m_pad_44;
     CString m_strIcon;                  // +0x48 ("icon")
     int m_nNoticePercent;               // +0x50 ("noticePercent", ctor: 1)
+#ifndef MS2_GMS2
     int m_pad_54;
+#else   // MS2_GMS2
+    bool m_b54, m_b55;                  // cleared by the constructor
+#endif  // !MS2_GMS2
     CStringW m_strFeature;              // +0x58 ("feature")
     CString m_strLocale;                // +0x60 ("locale")
     int m_nLocking;                     // +0x68 ("locking")

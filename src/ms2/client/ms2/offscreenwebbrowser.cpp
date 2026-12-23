@@ -80,6 +80,10 @@ unsigned int ParseUInt(const CStringA& str);                        // string ->
 int GetBannerLinkKind(const CStringA& strKind);     // banner link kind
 template <class T> T* FindDTDialog(int nId);                   // the dialog of a class id (<UIAttendGiftDialog> 0x140c053e0)
 UIMeratMarketDialog* FindMeratMarketDialog(int nUIClassID);            // the dialog of a class id
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMeratMarketDialog*, FindMeratMarketDialog, UIMeratMarketDialog, int)
+#endif  // MS2_GMS2
 UIWebBrowser* FindWebBrowser(int nUIClassID);    // the dialog of a class id
 
 // UTF-8 -> multi-byte in the given code page (0: the game's). Header inline (COMDAT 0x14161a290).

@@ -99,6 +99,12 @@
 #include "ms2/ms2format.h"
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<unsigned int>::Get
 #include "ms2/placeholder/propertycache.h"
+
+#ifdef MS2_GMS2
+#include <NxPhysics.h>
+#include <NiActorManager.h>
+#include <egmAnimation/AnimationService.h>
+#endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);   // C3: was FUN_140873420
 class UIMinimapDialog;
 class Unk_CachedEntity;
@@ -160,6 +166,21 @@ static char s_dat_143ac4e80[8];
 static Unk_RegMarker s_dat_143ac4e80_init = (reinterpret_cast<egf::EntityID*>(&s_dat_143ac4e80)->egf::EntityID::EntityID(0), Unk_RegMarker());
 
 // ---- TriggerActionCli ----
+
+#ifdef MS2_GMS2
+// Expanded in TriggerObjectCamera::vfunc_4.
+inline float CameraMgr::FUN_140ad4b40()
+{
+    if (m_spMode.get())
+        return m_spMode->FUN_140ad4b30();
+    return 0.0f;
+}
+
+// expanded in SetArgs, the TriggerTransitionCli ctor and LoadActions
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CStringW>::Copy
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<TriggerActionCli> >::Copy
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<TriggerActionCli> >::GrowBuffer
+#endif  // MS2_GMS2
 
 // @0x140de4d10
 CStringW TriggerActionCli::GetTypeName()
@@ -396,6 +417,13 @@ void NxCreateBox(class NxBox&, class NxBounds3 const&, class NxMat34 const&);   
 bool NxBoxContainsPoint(class NxBox const&, class NxVec3 const&);   // C3: was FUN_140adc610
 NxVec3 Point3ToNxVec3(const efd::Point3& v);                         // efd::Point3 -> NxVec3 (C3: was Unk_CtbVec3 (const Vector3&))
 
+#ifdef MS2_GMS2
+static __forceinline bool BoxContainsPoint(const NxBox& kBox, const NxVec3& kPoint)
+{
+    return NxGetUtilLib()->NxBoxContainsPoint(kBox, kPoint);
+}
+#endif  // MS2_GMS2
+
 // @0x140de5f60
 bool TriggerObject::Contains(const Vector3& pt)
 {
@@ -420,8 +448,13 @@ bool TriggerObject::Contains(const Vector3& pt)
         pose.M.id();
         pose.M.rotZ((ptRot.z * 3.1415927f) / 180.0f);
         NxBox obb;
+#ifndef MS2_GMS2
         NxCreateBox(obb, bounds, pose);
         return NxBoxContainsPoint(obb, static_cast<const NxVec3&>(Point3ToNxVec3(reinterpret_cast<const efd::Point3&>(pt))));
+#else   // MS2_GMS2
+        NxGetUtilLib()->NxCreateBox(obb, bounds, pose);
+        return BoxContainsPoint(obb, static_cast<const NxVec3&>(Point3ToNxVec3(reinterpret_cast<const efd::Point3&>(pt))));
+#endif  // !MS2_GMS2
     }
     return false;
 }
@@ -507,7 +540,31 @@ public:
 };
 
 // world / animation services
+#ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce); };
+#else   // MS2_GMS2
+class Unk_AnimSvc : public egmAnimation::AnimationService   // expanded by TriggerObjectActor::vfunc_2
+{
+public:
+    __forceinline bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce)
+    {
+        ActorEntry* pEntry;
+        if (!ContainsEntity(entityID, pEntry))
+            return false;
+        AssetData* pAssetData = pEntry->m_spAssetData;
+        if (!pAssetData)
+            return false;
+        NiActorManager::SequenceID sequenceID = pAssetData->m_sequenceIDs[sequenceName];
+        if (sequenceID == NiActorManager::INVALID_SEQUENCE_ID)
+            return false;
+        pEntry->m_currentSequenceID = sequenceID;
+        NiActorManager* pActorManager = pEntry->m_spActorManager;
+        if (!pActorManager)
+            return false;
+        return pActorManager->SetTargetAnimation(sequenceID, fBlend, bForce);
+    }
+};
+#endif  // !MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 NiAVObject * FUN_141b6efc0(egf::Entity *);  // C3: the definition's signature
@@ -742,7 +799,11 @@ void TriggerObjectRope::vfunc_2(Unk_TriggerEvent* pEvent, bool bSkipFx)
     int nFade = (&pEvent->m_arg)->vfunc_3();
     float fFade = (float)nFade * 0.1f;
     bool bOk = WorldService::GetInstance()->FadeEntity(TRIG_ENT()->GetEntityID(), bShow, fFade);
+#ifndef MS2_GMS2
     SetCachedBoolProperty((Unk_CachedEntity *)(TRIG_ENT()), 0x4df0c0de, bFlag);
+#else   // MS2_GMS2
+    reinterpret_cast<Unk_CachedEntity*>(TRIG_ENT())->SetPropertyValue<bool>(0x4df0c0de, bFlag);
+#endif  // !MS2_GMS2
     FUN_140b60e40(TRIG_ENT_RAW(), bShow);
     if (bOk && !bSkipFx)
     {
@@ -834,10 +895,46 @@ public:
     Unk_NodeQueue(NiAVObject* pRoot);           // 0x14098cb80
     ~Unk_NodeQueue();                           // 0x14098cf00
     NiAVObject* Next(bool descend);
+
+#ifdef MS2_GMS2
+    Unk_NodeQueue(const NiAVObjectPtr& spRoot);
+#endif  // MS2_GMS2
 private:
     ATL::CAtlList<NiAVObject*> pending;
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+
+#ifdef MS2_GMS2
+// Expanded in TriggerObjectCamera::vfunc_3.
+// MS2_GMS2_LIB forceinline ATL::CAtlList<NiAVObject*>::RemoveTail
+__forceinline Unk_NodeQueue::Unk_NodeQueue(const NiAVObjectPtr& spRoot)
+{
+    NiAVObject* pRoot = spRoot;
+    pending.RemoveAll();
+    pending.AddTail(pRoot);
+}
+__forceinline NiAVObject* Unk_NodeQueue::Next(bool descend)
+{
+    if (pending.IsEmpty())
+        return NULL;
+    NiAVObject* pkNode = pending.RemoveTail();
+    if (descend)
+    {
+        NiNode* pkParent = NiDynamicCast(NiNode, pkNode);
+        if (pkParent)
+        {
+            int nCount = pkParent->GetArrayCount();
+            for (int i = 0; i < nCount; i++)
+            {
+                NiAVObject* pkChild = pkParent->GetAt(i);
+                if (pkChild)
+                    pending.AddTail(pkChild);
+            }
+        }
+    }
+    return pkNode;
+}
+#endif  // MS2_GMS2
 
 // @0x140de7d40
 TriggerObjectCamera::TriggerObjectCamera()
@@ -1013,7 +1110,7 @@ void* FUN_140947490(void* pOut, unsigned nId, void* pValue, int nType);
 
 // @0x140de8a40
 // Unk_CachedEntity::CachePropertyValue<efd::AssetID> as a free function: saves the old AssetID once per caching session.
-void FUN_140de8a40(egf::Entity* pEntity, unsigned nId, void* pValue)
+void /*GMS2 __declspec(noinline) void*/ FUN_140de8a40(egf::Entity* pEntity, unsigned nId, void* pValue)
 {
     if (((Unk_CachedEntity*)pEntity)->m_bCaching)
     {
@@ -1124,7 +1221,7 @@ void TriggerStateCli::Save(void* pNode)
 // @0x140de9d40
 int TriggerStateCli::Validate(int* pnReason)
 {
-    if (m_onEnter.GetCount() > *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((void*)GetClientConstants()) + 0x5758)->Get())
+    if (m_onEnter.GetCount() > *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((void*)GetClientConstants()) + 0x5758 /*GMS2 0x5e10*/)->Get())
     {
         *pnReason = 1;
         return 0;
@@ -1147,7 +1244,7 @@ int TriggerStateCli::Validate(int* pnReason)
         *pnReason = 2;
         return 0;
     }
-    if (m_transitions.GetCount() > *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((void*)GetClientConstants()) + 0x57b0)->Get())
+    if (m_transitions.GetCount() > *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((void*)GetClientConstants()) + 0x57b0 /*GMS2 0x5e68*/)->Get())
     {
         *pnReason = 3;
         return 0;
@@ -1162,7 +1259,7 @@ int TriggerStateCli::Validate(int* pnReason)
                 *pnReason = 9;
                 return 0;
             }
-            if (pTrans->m_actions.GetCount() > *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((void*)GetClientConstants()) + 0x5808)->Get())
+            if (pTrans->m_actions.GetCount() > *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((void*)GetClientConstants()) + 0x5808 /*GMS2 0x5ec0*/)->Get())
             {
                 *pnReason = 5;
                 return 0;
@@ -1322,7 +1419,11 @@ TriggerTransitionCli::TriggerTransitionCli(const MS2Ptr<TriggerConditionCli>& sp
                                            CStringW strTarget)
     : m_spCond(spCond), m_strTarget(strTarget)
 {
+#ifndef MS2_GMS2
     m_actions.Copy(rActions);
+#else   // MS2_GMS2
+    m_actions.Append(rActions);
+#endif  // !MS2_GMS2
 }
 
 // The exe dtor only destroys members and bases; a user-provided body adds a vptr store.

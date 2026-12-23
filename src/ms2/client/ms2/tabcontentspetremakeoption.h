@@ -158,7 +158,10 @@ public:
     ATL::CAtlArray<IdCount> m_ingredients;              // +0x70
     ATL::CAtlList<MS2Ptr<PetRemakeOptionBase> > m_parts;   // +0x90
     int m_nState;                                       // +0xc0
+#ifndef MS2_GMS2
     MS2Ptr<PetRemakeOptionBoard> m_board;               // +0xc8
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     MS2Ptr<ASUIComponent> m_ui;                         // +0xd8
 };
 MS2_CHECK_SIZE(TabContentsPetRemakeOption, 0xe8);

@@ -18,9 +18,32 @@ CString StringFormat(const char* format, const fmt::ArgList& args);
 CStringW StringFormat(const wchar_t* format, const fmt::ArgList& args);
 FMT_VARIADIC(CString, StringFormat, const char*)
 FMT_VARIADIC_W(CStringW, StringFormat, const wchar_t*)
+#ifndef MS2_GMS2
 CStringW StringFormat(const wchar_t* format);    // 0x1402a61e0: no arguments (out of line)
+#else   // MS2_GMS2
+__forceinline CStringW StringFormat(const wchar_t* format) { return StringFormat(format, fmt::ArgList()); }
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// The exceptions of the global client do not name the place in the source: the text has the first argument only.
+inline CString StringFormat(const char*, const char (&szError)[13], const char*, int, const char*)
+{
+    return StringFormat("GfxError:{0}", szError);
+}
+#endif  // MS2_GMS2
 
 // The exe has a second, name-wise unknown formatter with the same signature (0x1402bf9a0: forwards to StringFormat, as the
 // socket code uses it). Some units' FMT_VARIADIC instances call it instead of 0x1401dca30; the name is invented.
 CString Unk_SocketFormat(const char* format, const fmt::ArgList& args);
 FMT_VARIADIC(CString, Unk_SocketFormat, const char*)
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#define MS2_GMS2_LATE_StringFormat    // body: ms2_gms2_late.h
+#ifndef MS2_GMS2_SKIP_Unk_SocketFormat
+inline CString Unk_SocketFormat(const char* format, const fmt::ArgList& args)
+{
+    return StringFormat(format, args);
+}
+#endif
+#endif  // MS2_GMS2

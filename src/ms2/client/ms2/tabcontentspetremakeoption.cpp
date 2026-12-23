@@ -59,13 +59,21 @@
 #include "hook/ms2hook.h"
 
 // MS2Ptr<ASUIComponent>: the exe shares every member except these four, which are COMDATs of the evolution unit.
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASUIComponent>::MS2Ptr(MS2Ptr<ASUIComponent>&& o);                 // 0x140acd480
 template <> MS2Ptr<ASUIComponent>::MS2Ptr(int nNull);                                   // 0x140acd4b0
 template <> MS2Ptr<ASUIComponent>::MS2Ptr(ASUIComponent* p);                            // 0x140acd4d0
 template <> bool MS2Ptr<ASUIComponent>::operator==(ASUIComponent* p) const;             // 0x140acd940
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 extern template class MS2Ptr<ASUIComponent>;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 extern template class MS2Ptr<ASMovieClip>;
+#ifndef MS2_GMS2
 extern template class MS2Ptr<CItem>;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 extern template class MS2Ptr<CItemData>;
 extern template class MS2Ptr<CItemOption>;
 extern template class MS2Ptr<CPetData>;
@@ -101,7 +109,10 @@ typedef TabContentsPetRemakeOption::IdCount IdCount;
 
 // The item bag control inside a section clip is an ASTileList. Its binder specialization is defined in
 // tabcontentspetevolution.cpp.
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASTileList> AScript::FUN_140accef0<ASTileList>(const CString& strName);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // CItem::FUN_140527840's record: the item data (its <function> name at +0x290 and arguments at +0x2b0).
 class Unk_ItemEquipData : public CItemData {};
@@ -169,12 +180,32 @@ class Unk_140166430* GetItemOptionTable();   // C3: was GetItemOptionTable
 class UIPetSystemDialog : public UIDialog { public: void FUN_140e73590(int bEnable); };
 class Unk_PetUIManager { public: };
 class Unk_PetSocketPage;
+#ifndef MS2_GMS2
 class UIMyInfoDialog* FindMyInfoDialog(int);   // C3: was FindMyInfoDialog
 class UIMyInfoDialog   // C3: member view for the former free stand-ins
 {
 public:
     void MarkDirty();
 };
+#else   // MS2_GMS2
+class UIMyInfoDialog : public UIDialog
+{
+public:
+    void MarkDirty();
+};
+inline UIMyInfoDialog* FindMyInfoDialog(eUIClassID nClass)
+{
+    if (TSingleton<CUIService>::GetInstance())
+    {
+        MS2Ptr<UIObject> spObject = TSingleton<CUIService>::GetInstance()->FindObject(nClass);
+        if (spObject.get())
+            return dynamic_cast<UIMyInfoDialog*>(spObject.operator->());
+    }
+    return 0;
+}
+class Unk_RemakeCost;
+bool GetPetRemakeCost(int nRemakeCount, int nRarity, unsigned nTamingGroupId, Unk_RemakeCost* pCost);
+#endif  // !MS2_GMS2
 
 // The item of an uid in the inventory or the equipment.
 ItemPtr FUN_1419be700(unsigned __int64 uid);
@@ -273,6 +304,18 @@ void PetRemakeOptionPetCard::vfunc_2()
     m_strBag.Empty();
 }
 MS2_REPLACE_METHOD(0x140B91550, PetRemakeOptionPetCard, vfunc_2, 49, 0xFA2E0C11);
+
+#ifdef MS2_GMS2
+void TabContentsPetRemakeOption::FUN_140b95220(CAtlArray<unsigned __int64>& out)
+{
+    out.Copy(m_petCards);
+}
+
+void TabContentsPetRemakeOption::GetIngredients(CAtlArray<IdCount>& out)
+{
+    out.Copy(m_ingredients);
+}
+#endif  // MS2_GMS2
 
 // @0x140b91590
 void PetRemakeOptionPetCard::vfunc_4()
@@ -401,6 +444,7 @@ void PetRemakeOptionBoard::vfunc_3()
             submit->FUN_1422cdfb0(GetStringCommonByKey(strKey));
         }
     }
+#ifndef MS2_GMS2
     bool bDebug = ((class CInputKeyHandler*)(class Unk_PetLocale*)(((class Unk_PetLocale*)FUN_14025e7c0())))->IsDebugMode();
     {
         if (MS2Ptr<ASButton> debug = board->FUN_140acce30<ASButton>("m_debug"))
@@ -415,6 +459,15 @@ void PetRemakeOptionBoard::vfunc_3()
         if (MS2Ptr<ASMovieClip> count = board->FUN_1409b4560("m_debugEnchantCount"))
             count->vfunc_4(bDebug);
     }
+#else   // MS2_GMS2
+    {
+        if (MS2Ptr<ASButton> debug = board->FUN_140acce30<ASButton>("m_debug"))
+        {
+            bool bDebug = ((class CInputKeyHandler*)(class Unk_PetLocale*)(((class Unk_PetLocale*)FUN_14025e7c0())))->IsDebugMode();
+            debug->vfunc_4(bDebug);
+        }
+    }
+#endif  // !MS2_GMS2
     m_strBag = "PetRemakeOptionBoardTarget";
 }
 
@@ -495,6 +548,7 @@ void PetRemakeOptionBoard::vfunc_7(int nSelect)
         apply.vfunc_1(pkt);
         FUN_140710590(pkt);
     }
+#ifndef MS2_GMS2
     else
     {
         COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
@@ -502,6 +556,7 @@ void PetRemakeOptionBoard::vfunc_7(int nSelect)
         pkt.Encode1(2);
         FUN_140710590(pkt);
     }
+#endif  // !MS2_GMS2
     Unk_RemakeStat stat(2, ItemPtr(picked), true);
     CStringW strFinal = GetOptionText(stat, 0);
     ASObj obj(2);
@@ -606,10 +661,19 @@ int PetRemakeOptionBoard::FillIngredientList(ASObj& obj, MS2Ptr<CItem> item)
     int nRemakeCount = item->GetRemakeCount();
     CItemRemakeOptionIngredient ingredient;
     MS2Ptr<CItemData> data(item->GetData());
+#ifndef MS2_GMS2
     MS2Ptr<CPetData> pet = TSingleton<CPetDataTable>::GetInstance()->Find(item->GetData()->GetPetId());
+#else   // MS2_GMS2
+    CPetDataTable* pTable = TSingleton<CPetDataTable>::GetInstance();
+    MS2Ptr<CPetData> pet = pTable->Find(item->GetData()->GetPetId());
+#endif  // !MS2_GMS2
     if (pet == 0)
         return 0;
+#ifndef MS2_GMS2
     ((class CItemOptionTable*)GetItemOptionTable())->CalcPetRemakeCost(nRemakeCount, item->GetRarity(), ingredient);
+#else   // MS2_GMS2
+    GetPetRemakeCost(nRemakeCount, item->GetRarity(), pet->m_nTamingGroupId, reinterpret_cast<Unk_RemakeCost*>(&ingredient));
+#endif  // !MS2_GMS2
     MS2SvrPtr<CIngredientContainer> container(
         static_cast<const MS2SvrPtr<CIngredientContainer>&>(ingredient.m_spContainer));
     if (container == 0)
@@ -624,7 +688,9 @@ int PetRemakeOptionBoard::FillIngredientList(ASObj& obj, MS2Ptr<CItem> item)
     if (player != 0)
         nRate = (unsigned)(__int64)(reinterpret_cast<CEquipment*>(((class Unk_PetEquipSet*)((class PC*)(class Unk_PetPlayer*)(player))->GetEquipment()))->GetAbilityRate((SAType)0xad) * 10000.0f);
     int nSale = FUN_140616c50(MS2Ptr<CItemData>(data), &nDiscount, nRate);
+#ifndef MS2_GMS2
     __int64 nFee = 0;
+#endif  // !MS2_GMS2
     int bEnough = 1;
     for (size_t i = 0; i < nList; i++)
     {
@@ -634,7 +700,9 @@ int PetRemakeOptionBoard::FillIngredientList(ASObj& obj, MS2Ptr<CItem> item)
         ASObj entry(2);
         unsigned nItemId = ref->GetItemId();
         int nNeed = ref->m_c;
+#ifndef MS2_GMS2
         int nType = ref->m_b;
+#endif  // !MS2_GMS2
         int nRank = GetItemRank(nItemId);
         CItem* pIngredient = new CItem();
         if (pIngredient->InitWithCount(nItemId, nRank, 0, nNeed) != 0)
@@ -643,16 +711,25 @@ int PetRemakeOptionBoard::FillIngredientList(ASObj& obj, MS2Ptr<CItem> item)
             reinterpret_cast<AScript*>(&entry)->SetStringMember("binding", BindItemToSlot(pIngredient, CString(strKey), m_names));
             int nHave = FUN_140b94340(ItemPtr(pIngredient));
             int nCount = nSale != 0 ? GetDiscountedIngredientCount(nNeed, nDiscount) : nNeed;
+#ifndef MS2_GMS2
             if (nType != 0x60 && nHave < nCount)
                 bEnough = 0;
             if (nType == 0x60 && nCount > nHave && DAT_143ab2898 < (nFee = (__int64)((nCount - nHave) * 1000)))
                 bEnough = 0;
+#endif  // !MS2_GMS2
             entry.SetWStringMember("countText", GetIngredientCountText(nHave, nCount));
             list.PushObj(entry);
+
+#ifdef MS2_GMS2
+            if (nHave < nCount)
+                bEnough = 0;
+#endif  // MS2_GMS2
         }
     }
     obj.FUN_1409eb1d0("ingredient", list);
+#ifndef MS2_GMS2
     obj.SetWStringMember("remakeFee", FUN_14028dfa0(CStringW(L"s_itemenchant_fee"), FUN_1409404f0(nFee)));
+#endif  // !MS2_GMS2
     MS2Ptr<ASUIComponent> board = m_ui->FUN_140accfb0<ASUIComponent>("m_petRemakeOptionBoard");
     if (board)
     {
@@ -700,6 +777,15 @@ int PetRemakeOptionBoard::FUN_140b94340(MS2Ptr<CItem> item)
 
 // ---- TabContentsPetRemakeOption ----
 
+#ifdef MS2_GMS2
+// The states are one lower than in the Korean client: 0 nothing, 1 pet chosen, 2 ingredient chosen, 3 request sent, 4 applying.
+void TabContentsPetRemakeOption::SetState(int nState)
+{
+    m_nState = nState;
+    FUN_140b96560();
+}
+#endif  // MS2_GMS2
+
 // @0x140b94400
 TabContentsPetRemakeOption::TabContentsPetRemakeOption()
     : PetSystemTabContents(), m_uidPet(0), m_uidIngredient(0), m_pet(0), m_petNext(0), m_nPetIndex(0), m_nIngredientIndex(-1), m_parts(10),
@@ -708,8 +794,12 @@ TabContentsPetRemakeOption::TabContentsPetRemakeOption()
     m_parts.AddTail(new PetRemakeOptionPetCard(this));
     if (((class CFeatureManager*)(class Unk_PetFeatures*)(((class Unk_PetFeatures*)FUN_140166410())))->IsFeatureEnabled(0x9b) == true)
         m_parts.AddTail(new PetRemakeOptionPetIngredient(this));
+#ifndef MS2_GMS2
     m_board.AssignRaw(new PetRemakeOptionBoard(this));
     m_parts.AddTail(m_board);
+#else   // MS2_GMS2
+    m_parts.AddTail(new PetRemakeOptionBoard(this));
+#endif  // !MS2_GMS2
 }
 
 // @0x140b94710
@@ -786,14 +876,17 @@ void TabContentsPetRemakeOption::vfunc_3(MS2Ptr<ASUIComponent> ui)
         p->vfunc_4();
         p->vfunc_3();
     }
+#ifndef MS2_GMS2
     SetState(0);
     FUN_140b967c0(0);
     COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
     pkt.Encode1(6);
     pkt.Encode1(2);
     FUN_140710590(pkt);
+#endif  // !MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // @0x140b94c90
 int TabContentsPetRemakeOption::vfunc_6(const char* szEvent, const Scaleform::GFx::Value* pArgs, unsigned nArgs)
 {
@@ -850,6 +943,8 @@ int TabContentsPetRemakeOption::vfunc_6(const char* szEvent, const Scaleform::GF
     }
     return 0;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140b94fa0
 int TabContentsPetRemakeOption::vfunc_8()
@@ -858,6 +953,7 @@ int TabContentsPetRemakeOption::vfunc_8()
 }
 MS2_REPLACE_METHOD(0x140B94FA0, TabContentsPetRemakeOption, vfunc_8, 11, 0xA6B3D596);
 
+#ifndef MS2_GMS2
 // @0x140b94fc0
 void TabContentsPetRemakeOption::vfunc_9(void* pPacket)
 {
@@ -876,6 +972,8 @@ void TabContentsPetRemakeOption::vfunc_9(void* pPacket)
     else if (nKind == 5)
         OnRemakeError((CInPacket*)pPacket);
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140b950b0
 void TabContentsPetRemakeOption::vfunc_10(void* pItem, bool b)
@@ -884,7 +982,7 @@ void TabContentsPetRemakeOption::vfunc_10(void* pItem, bool b)
         return;
     if (!((CItem*)pItem)->IsPetItem())
         return;
-    SetState(1);
+    SetState(1 /*GMS2 0*/);
     m_uidPet = 0;
     m_pet = 0;
     RebuildPetCards();
@@ -919,6 +1017,7 @@ MS2Ptr<CItem> TabContentsPetRemakeOption::GetPetNext()
 }
 MS2_REPLACE_METHOD(0x140B951D0, TabContentsPetRemakeOption, GetPetNext, 65, 0x1EA85501);
 
+#ifndef MS2_GMS2
 // @0x140b95220
 void TabContentsPetRemakeOption::FUN_140b95220(CAtlArray<unsigned __int64>& out)
 {
@@ -932,6 +1031,8 @@ void TabContentsPetRemakeOption::GetIngredients(CAtlArray<IdCount>& out)
     out.Copy(m_ingredients);
 }
 MS2_REPLACE_METHOD(0x140B95250, TabContentsPetRemakeOption, GetIngredients, 41, 0xDBAB1BE9);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140b95280
 void TabContentsPetRemakeOption::FUN_140b95280(int bUsePoint)
@@ -942,7 +1043,7 @@ void TabContentsPetRemakeOption::FUN_140b95280(int bUsePoint)
     Unk_PetPlayer* player = ((Unk_PetPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (player == 0)
         return;
-    if (reinterpret_cast<CContentShutdown&>(((class Unk_PetFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x4d)) != 0)
+    if (reinterpret_cast<CContentShutdown&>(((class Unk_PetFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x4d /*GMS2 0x4f*/)) != 0)
     {
         FUN_141275260(0x2f7, 1, 1);
     }
@@ -1014,7 +1115,7 @@ void TabContentsPetRemakeOption::SendChangeAttributesMode7()
     Unk_PetPlayer* player = ((Unk_PetPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (player == 0)
         return;
-    if (reinterpret_cast<CContentShutdown&>(((class Unk_PetFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x4d)) != 0)
+    if (reinterpret_cast<CContentShutdown&>(((class Unk_PetFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x4d /*GMS2 0x4f*/)) != 0)
     {
         FUN_141275260(0x2f7, 1, 1);
     }
@@ -1022,7 +1123,7 @@ void TabContentsPetRemakeOption::SendChangeAttributesMode7()
     {
         if (DAT_143ab2914 < 0x32)
             return;
-        SetState(4);
+        SetState(4 /*GMS2 3*/);
         CCItemRemakeOptionPacket::RemakeOptionDebug debug;
         debug.m_18 = m_uidPet;
         COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
@@ -1032,6 +1133,7 @@ void TabContentsPetRemakeOption::SendChangeAttributesMode7()
     }
 }
 
+#ifndef MS2_GMS2
 // @0x140b95db0
 void TabContentsPetRemakeOption::FUN_140b95db0(ASData* pData)
 {
@@ -1065,6 +1167,8 @@ void TabContentsPetRemakeOption::FUN_140b95db0(ASData* pData)
         FUN_140710590(pkt);
     }
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140b95f90
 void TabContentsPetRemakeOption::SendRemakeRequest()
@@ -1083,7 +1187,11 @@ void TabContentsPetRemakeOption::SendRemakeRequest()
     CCItemRemakeOptionPacket::RemakeOption remake;
     remake.m_18 = m_uidPet;
     remake.m_20 = m_uidIngredient;
+#ifndef MS2_GMS2
     Unk_RemakeLockOpt lockOpt;
+#else   // MS2_GMS2
+    std::pair<eItemOptionGroup, int> lockOpt;
+#endif  // !MS2_GMS2
     if (aLocked.GetCount() > 0)
     {
         int nLockId = GetLockItemId(ItemPtr(pet));
@@ -1104,17 +1212,26 @@ void TabContentsPetRemakeOption::SendRemakeRequest()
             return;
         }
         Unk_RemakeStat stat(2, ItemPtr(pet), false);
+
+#ifdef MS2_GMS2
+        remake.m_spOptions = Unk_SocketNew(0);
+#endif  // MS2_GMS2
         for (size_t i = 0; i < aLocked.GetCount(); i++)
         {
+#ifndef MS2_GMS2
             if (stat.FUN_140619290(aLocked[i], lockOpt.m_nIndex, lockOpt.m_nValue))
                 remake.m_options.push_back(lockOpt);
+#else   // MS2_GMS2
+            if (stat.FUN_140619290(aLocked[i], (int&)lockOpt.first, lockOpt.second))
+                remake.m_spOptions->push_back(lockOpt);
+#endif  // !MS2_GMS2
         }
     }
     COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
     pkt.Encode1(0);
     remake.vfunc_1(pkt);
     FUN_140710590(pkt);
-    SetState(4);
+    SetState(4 /*GMS2 3*/);
     FUN_140b967c0(0);
 }
 
@@ -1136,6 +1253,7 @@ bool TabContentsPetRemakeOption::FUN_140b964f0(int nResult, const CMsgBoxData& b
 }
 MS2_REPLACE_METHOD(0x140B964F0, TabContentsPetRemakeOption, FUN_140b964f0, 42, 0x92ECD424);
 
+#ifndef MS2_GMS2
 // @0x140b96520
 void TabContentsPetRemakeOption::SetState(int nState)
 {
@@ -1143,11 +1261,13 @@ void TabContentsPetRemakeOption::SetState(int nState)
     FUN_140b96560();
 }
 MS2_REPLACE_METHOD(0x140B96520, TabContentsPetRemakeOption, SetState, 43, 0x4279C4C8);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140b96560
 void TabContentsPetRemakeOption::FUN_140b96560()
 {
-    if (m_nState == 2 || m_nState == 3)
+    if (m_nState == 2 /*GMS2 1*/ || m_nState == 3 /*GMS2 2*/)
     {
         MS2Ptr<ASUIComponent> ingredient = m_ui->FUN_140accfb0<ASUIComponent>("m_remakeOptionIngredient");
         if (ingredient)
@@ -1215,9 +1335,15 @@ void TabContentsPetRemakeOption::ApplyRemadeItem(MS2Ptr<CItem> item)
     }
     m_pet = item;
     ((class CEquipment*)(class Unk_PetEquipSet*)(((class Unk_PetEquipSet*)((class PC*)(class Unk_PetPlayer*)(player))->GetEquipment())))->FUN_1411e7660();
+#ifndef MS2_GMS2
     Unk_PetSocketPage* page = ((class Unk_PetSocketPage*)FindMyInfoDialog(0x2711));
     if (page != 0)
         ((class UIMyInfoDialog*)(class Unk_PetSocketPage*)(page))->MarkDirty();
+#else   // MS2_GMS2
+    UIMyInfoDialog* page = FindMyInfoDialog((eUIClassID)0x2711);
+    if (page != 0)
+        page->MarkDirty();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140B96960, TabContentsPetRemakeOption, ApplyRemadeItem, 491, 0x387E2EE7);
 
@@ -1248,7 +1374,12 @@ void TabContentsPetRemakeOption::RebuildPetCards()
         ItemPtr item = g_143ab2a90.FindItemByUid(ids[i]);
         if (item == 0)
             continue;
+#ifndef MS2_GMS2
         MS2Ptr<CPetData> pet = TSingleton<CPetDataTable>::GetInstance()->Find(item->GetData()->GetPetId());
+#else   // MS2_GMS2
+        CPetDataTable* pTable = TSingleton<CPetDataTable>::GetInstance();
+        MS2Ptr<CPetData> pet = pTable->Find(item->GetData()->GetPetId());
+#endif  // !MS2_GMS2
         if (pet == 0)
             continue;
         if (item.operator->()->CanRemakeOption(2) == 0)
@@ -1275,7 +1406,7 @@ void TabContentsPetRemakeOption::RebuildIngredients()
         if (uid == 0)
             continue;
         int nItemId = data->GetStringTag();
-        if (nItemId != 0x68)
+        if (nItemId != 0x68 /*GMS2 0x6c*/)
             continue;
         unsigned nCount = g_143ab2a90.FUN_140a5f060(item->GetItemUid());
         if (nCount == 0)
@@ -1300,7 +1431,11 @@ void TabContentsPetRemakeOption::RebuildIngredients()
 // @0x140b97170
 void TabContentsPetRemakeOption::FUN_140b97170(int nIndex)
 {
+#ifndef MS2_GMS2
     if (m_nState == 0 || m_nState == 4)
+#else   // MS2_GMS2
+    if (m_nState == 3)
+#endif  // !MS2_GMS2
         return;
     if (!(nIndex >= 0 && nIndex < (int)m_petCards.GetCount()))
         return;
@@ -1315,21 +1450,21 @@ void TabContentsPetRemakeOption::FUN_140b97170(int nIndex)
     m_pet = item;
     m_nPetIndex = nIndex;
     m_uidPet = m_petCards[nIndex];
-    SetState(2);
+    SetState(2 /*GMS2 1*/);
     vfunc_2(0xe);
 }
 
 // @0x140b972f0
 void TabContentsPetRemakeOption::FUN_140b972f0(int nIndex)
 {
-    if (m_nState == 4)
+    if (m_nState == 4 /*GMS2 3*/)
         return;
     if (nIndex < 0 || nIndex >= (int)m_ingredients.GetCount())
         return;
     m_nIngredientIndex = nIndex;
     IdCount entry = m_ingredients[nIndex];
     m_uidIngredient = entry.first;
-    SetState(3);
+    SetState(3 /*GMS2 2*/);
     vfunc_2(0xb);
 }
 
@@ -1375,7 +1510,7 @@ MS2_REPLACE_METHOD(0x140B973B0, TabContentsPetRemakeOption, OnGetEnableLockOptio
 // @0x140b97870
 void TabContentsPetRemakeOption::OnClickApply(ASData* pData)
 {
-    SetState(5);
+    SetState(5 /*GMS2 4*/);
     int nSelect = pData->PopInt();
     if (nSelect == -1)
     {
@@ -1401,7 +1536,7 @@ void TabContentsPetRemakeOption::OnClickRetry()
         if (MS2Ptr<ASTileList> bag = card->FUN_140accef0<ASTileList>("m_itemBag"))
             bag->SetSelectedIndex(m_nPetIndex);
     }
-    SetState(2);
+    SetState(2 /*GMS2 1*/);
     vfunc_2(0xe);
 }
 
@@ -1446,6 +1581,7 @@ void TabContentsPetRemakeOption::FUN_140b97bf0(CAtlArray<unsigned __int64>& arr,
 }
 MS2_REPLACE_METHOD(0x140B97BF0, TabContentsPetRemakeOption, FUN_140b97bf0, 141, 0x428153B5);
 
+#ifndef MS2_GMS2
 // @0x140b97c90
 void TabContentsPetRemakeOption::OnRemakeResult(CInPacket* pPacket)
 {
@@ -1514,7 +1650,10 @@ void TabContentsPetRemakeOption::OnRemakeResult(CInPacket* pPacket)
         board->Invoke("SetBasicInfo", obj.GetValue());
     }
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140b98430
 void TabContentsPetRemakeOption::OnRemakePreview(CInPacket* pPacket)
 {
@@ -1527,6 +1666,8 @@ void TabContentsPetRemakeOption::OnRemakePreview(CInPacket* pPacket)
     FUN_140b988d0(apply.m_uid);
 }
 MS2_REPLACE_METHOD(0x140B98430, TabContentsPetRemakeOption, OnRemakePreview, 229, 0xB20D8B32);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140b98520
 void TabContentsPetRemakeOption::OnRemakeApplied(CInPacket* pPacket)
@@ -1546,8 +1687,13 @@ void TabContentsPetRemakeOption::OnRemakeError(CInPacket* pPacket)
 {
     int nKind = pPacket->ReadUInt8();
     Unk_RemakeError eError = (Unk_RemakeError)pPacket->ReadInt32();
+#ifndef MS2_GMS2
     if (GetState() == 4 && nKind == 0)
         SetState(2);
+#else   // MS2_GMS2
+    if (GetState() == 3 && nKind == 0)
+        SetState(1);
+#endif  // !MS2_GMS2
     CStringW strKey;
     bool bMsgBox = false;
     switch (eError)
@@ -1614,6 +1760,99 @@ void TabContentsPetRemakeOption::FUN_140b98ad0(int nItemId)
     FUN_1412751b0(strMsg, 0x14);
 }
 MS2_REPLACE_METHOD(0x140B98AD0, TabContentsPetRemakeOption, FUN_140b98ad0, 256, 0x0184AC03);
+
+#ifdef MS2_GMS2
+// The global client keeps the preview, applied and error replies only (kinds 1, 2 and 4).
+void TabContentsPetRemakeOption::OnRemakePreview(CInPacket* pPacket)
+{
+    if (m_pet == 0)
+        return;
+    m_petNext = m_pet->Clone();
+    CCItemRemakeOptionPacket::ApplyOptionClient apply;
+    apply.m_item = m_petNext;
+    apply.vfunc_2(*pPacket);
+    m_pet->SetRemakeCount(m_petNext->GetRemakeCount());
+    m_pet->CopyTransferFrom(ItemPtr(m_petNext));
+    ItemPtr ingredient = g_143ab2a90.FindItemByUid(apply.m_uid);
+    if (ingredient == 0)
+    {
+        CStringW strMsg = GetStringCommonByKey(L"s_itemremake_error_server_not_in_inven");
+        ShowSystemNotice(strMsg, 1, 1);
+    }
+    else
+    {
+        NotifyRemakeResult(ItemPtr(m_pet), ItemPtr(m_petNext));
+        RebuildIngredients();
+        vfunc_2(0xb);
+    }
+}
+
+void TabContentsPetRemakeOption::vfunc_9(void* pPacket)
+{
+    if (((CInPacket*)pPacket)->GetOpcode() != 0xca)
+        return;
+    if (m_ui == 0)
+        return;
+    FUN_140b967c0(1);
+    int nKind = ((CInPacket*)pPacket)->ReadUInt8();
+    if (nKind == 1)
+        OnRemakePreview((CInPacket*)pPacket);
+    else if (nKind == 2)
+        OnRemakeApplied((CInPacket*)pPacket);
+    else if (nKind == 4)
+        OnRemakeError((CInPacket*)pPacket);
+}
+
+int TabContentsPetRemakeOption::vfunc_6(const char* szEvent, const Scaleform::GFx::Value* pArgs, unsigned nArgs)
+{
+    if (_stricmp("OnSelectPetCard", szEvent) == 0)
+    {
+        ASData data;
+        if (data.SetArgsIfAny(pArgs, nArgs) != 0)
+        {
+            int nIndex = data.PopInt();
+            FUN_140b97170(nIndex);
+        }
+        return 1;
+    }
+    else if (_stricmp("OnSelectPetIngredient", szEvent) == 0)
+    {
+        ASData data;
+        if (data.SetArgsIfAny(pArgs, nArgs) != 0)
+        {
+            int nIndex = data.PopInt();
+            FUN_140b972f0(nIndex);
+        }
+        return 1;
+    }
+    else if (_stricmp("OnPetRemakeOption", szEvent) == 0)
+    {
+        FUN_140b95280(0);
+        return 1;
+    }
+    else if (_stricmp("GetEnableLockOption", szEvent) == 0)
+    {
+        ASData data;
+        if (data.SetArgsIfAny(pArgs, nArgs) != 0)
+            OnGetEnableLockOption(&data);
+    }
+    else if (_stricmp("OnClickApply", szEvent) == 0)
+    {
+        ASData data;
+        if (data.SetArgsIfAny(pArgs, nArgs) != 0)
+            OnClickApply(&data);
+    }
+    else if (_stricmp("OnClickRetry", szEvent) == 0)
+    {
+        OnClickRetry();
+    }
+    else if (_stricmp("OnDebug", szEvent) == 0)
+    {
+        SendChangeAttributesMode7();
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 
 // ---- the option list of the remake record: push_back(const&) is this unit's COMDAT ----
 

@@ -53,10 +53,18 @@ MS2_CHECK_SIZE(TiXmlElement, 0x90);
 // The TinyXML members and the string converters this file calls but does not own.
 class TiXmlAttribute   // C3: member view for the former free stand-ins
 {
+#ifndef MS2_GMS2
 public:
     char const* Name() const;
     class TiXmlAttribute const* Next() const;
     char const* Value() const;
+#else   // MS2_GMS2
+    struct Rep { size_t size, capacity; char str[1]; };      // the string buffer of TiXmlString
+public:
+    char const* Name() const { return reinterpret_cast<Rep* const*>(this)[4]->str; }
+    class TiXmlAttribute const* Next() const;
+    char const* Value() const { return reinterpret_cast<Rep* const*>(this)[5]->str; }
+#endif  // !MS2_GMS2
 };
 
 CStringA FUN_14016a600(const wchar_t* psz, int nLength);                // narrows a wide string

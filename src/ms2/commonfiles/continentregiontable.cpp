@@ -86,6 +86,7 @@ ContinentInfo::ContinentInfo()
     m_nRepresentWorldmapContinent = 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1402c5b50
 void CContinentRegionTable::CheckInit()
 {
@@ -96,6 +97,7 @@ void CContinentRegionTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1402c6a20
 void CContinentRegionTable::SetInit(bool b)

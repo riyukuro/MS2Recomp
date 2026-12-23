@@ -35,6 +35,7 @@ extern "C" _ACRTIMP void __cdecl _wassert(wchar_t const* _Message, wchar_t const
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/unk_1402a9d70.h"
 #include "hook/ms2hook.h"
+#ifndef MS2_GMS2
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
 public:
@@ -1205,3 +1206,4 @@ void SkillMotionData::Load(TiXmlElement* pElem)
     XmlGetAttr((class TiXmlElement*)(pElem), "aniSkipTime", reinterpret_cast<float&>(m_fAniSkipTime));
 }
 
+#endif  // !MS2_GMS2

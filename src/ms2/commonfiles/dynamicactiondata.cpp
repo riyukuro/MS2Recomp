@@ -174,6 +174,7 @@ void CDynamicActionData::Load()
     SetInit(true);
 }
 
+#ifndef MS2_GMS2
 // @0x1403481e0
 void CDynamicActionData::CheckInit()
 {
@@ -184,6 +185,7 @@ void CDynamicActionData::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1403488a0
 void CDynamicActionData::SetInit(bool b)

@@ -140,7 +140,11 @@ public:
     void Reload();                                              // 0x1417933d0 (clear and Load)
     void ReloadIfChanged();                                       // reload when a table file changed
 
+#ifndef MS2_GMS2
     static void CheckInit();                                    // 0x1417a3890
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                                // 0x1417a6920
     static bool s_bInit;                                        // 0x143aea270
 

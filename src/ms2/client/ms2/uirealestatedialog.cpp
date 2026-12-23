@@ -116,8 +116,8 @@ namespace Scaleform { namespace GFx { class Movie; } }
 Scaleform::GFx::Movie* GetMovie(int nMovieId);                                // the movie of a UI layer
 class Unk_ReObj : public ASObj { public: void FUN_141ab5b30(const char* szName, int n); };
 
-bool FUN_14053f8c0(unsigned nItemId);                               // the item is meso
-bool FUN_14053f940(unsigned nItemId);                               // the item is merat
+bool /*GMS2 int*/ FUN_14053f8c0(unsigned nItemId);                               // the item is meso
+bool /*GMS2 int*/ FUN_14053f940(unsigned nItemId);                               // the item is merat
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 int FUN_1408a0d30(int nGroup, Unk_UGCGroup& rResult, int nMapId);
 int FUN_1408a09d0(unsigned* pnItem, __int64* pnPrice, int nMapId, int nGroup);

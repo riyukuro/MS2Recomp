@@ -22,8 +22,12 @@ struct Unk_SkillUsePayload
 {
     Unk_SkillUsePayload()                                   // 0x1417f5990
         : m_nCastId(0), m_nTick(0), m_nSkillId(0), m_nLevel(0), m_nMotion(0), m_ptPos(0, 0, 0), m_ptDir(0, 0, 0),
+#ifndef MS2_GMS2
           m_ptRot(0, 0, 0), m_fCooldown(0), m_nElapsed(0), m_bAE(false), m_n48(0), m_bAttached(false), m_nAttachId(0),
           m_n60(0)
+#else   // MS2_GMS2
+          m_ptRot(0, 0, 0), m_fCooldown(0), m_nElapsed(0), m_bAE(false), m_n48(0), m_bAttached(false), m_nAttachId(0)
+#endif  // !MS2_GMS2
     {
     }
 
@@ -42,10 +46,12 @@ struct Unk_SkillUsePayload
     bool m_bAttached;                                       // +0x50 the cast is attached to an npc node (feature 0xae)
     int m_nAttachId;                                        // +0x54 the npc's object id
     CString m_strAttachNode;                                // +0x58 the node name
+#ifndef MS2_GMS2
     __int64 m_n60;                                          // +0x60 CSkillRecord::FUN_1417599e0 (the cooldown key)
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_SkillUsePayload, m_ptPos, 0x14);
 MS2_CHECK_OFFSET(Unk_SkillUsePayload, m_fCooldown, 0x38);
 MS2_CHECK_OFFSET(Unk_SkillUsePayload, m_n48, 0x48);
 MS2_CHECK_OFFSET(Unk_SkillUsePayload, m_strAttachNode, 0x58);
-MS2_CHECK_SIZE(Unk_SkillUsePayload, 0x68);
+MS2_CHECK_SIZE(Unk_SkillUsePayload, 0x68 /*GMS2 0x60*/);

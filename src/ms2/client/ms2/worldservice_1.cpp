@@ -210,6 +210,194 @@ typedef ATL::CAtlMap<int, MS2Ptr<Unk_WsEffect848> > Unk_Ws1M848;
 typedef ATL::CAtlMap<int, efd::SmartPointer<Unk_WsEntity738> > Unk_Ws1M738;
 typedef ATL::CAtlMap<unsigned __int64, MS2Ptr<Unk_GoField> > Unk_Ws1M2f8;
 typedef ATL::CAtlMap<unsigned __int64, efd::SmartPointer<CSkillMagicControlGuide> > Unk_Ws1M5a0;
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/os.h"                         // Unk_OSInput
+#include "ms2/commonfiles/groggydata_gms2.h"
+#include "ms2/placeholder/cinputkeyhandler.h"
+#include "ms2/placeholder/uiswfentitymanager.h"
+#include <efd/Point2.h>
+// The two removals of a field object and of its proxy object are expanded in the global client's build.
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<unsigned, efd::SmartPointer<WsReal::Ent738> >::RemoveNode
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<int, MS2Ptr<CPortal> >::RemoveNode
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<int, MS2Ptr<CPortal> >::RemoveKey
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<int, MS2Ptr<CProxyGameObject> >::RemoveNode
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<int, MS2Ptr<CProxyGameObject> >::RemoveKey
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<__int64, MS2Ptr<Unk_WsMapV11> >::RemoveNode
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<__int64, MS2Ptr<Unk_WsMapV11> >::RemoveAtPos
+// OnEntityRemoved: the removals from four trees are expanded, the one from the vibrator map is called.
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CStringA, MS2Ptr<Unk_WsMarker> >::SwapNode
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CStringA, MS2Ptr<Unk_WsMarker> >::RBDelete
+// MS2_GMS2_LIB forceinline ATL::CRBTree<egf::Entity*, MS2Ptr<Unk_WsMarker> >::SwapNode
+// MS2_GMS2_LIB forceinline ATL::CRBTree<egf::Entity*, MS2Ptr<Unk_WsMarker> >::RBDelete
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CStringA, MS2Ptr<CLiftableObject> >::SwapNode
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CStringA, MS2Ptr<CLiftableObject> >::RBDelete
+// MS2_GMS2_LIB forceinline ATL::CRBTree<egf::Entity*, egf::Entity*>::SwapNode
+// MS2_GMS2_LIB forceinline ATL::CRBTree<egf::Entity*, egf::Entity*>::RBDelete
+// MS2_GMS2_LIB noinline ATL::CAtlMap<__int64, MS2Ptr<Unk_WsMapV11> >::RemoveKey
+// the target list of a random effect grows in place
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<int>::Add/1
+// a vector's clear() with the element loop in place
+template <class T> __forceinline void Unk_WsClear(std::vector<T>* v)
+{
+    std::_Destroy_range(v->_Myfirst(), v->_Mylast(), v->_Getal());
+    v->_Mylast() = v->_Myfirst();
+}
+// GMS2 build (/O2): the map accessors the methods below reach through these names are the ATL members, inlined.
+struct Unk_WsA_FieldRef;
+struct Unk_WsA_RegRef;
+struct Unk_WsA_Val16;
+struct Unk_WsC_TagPtr;
+struct Unk_WsF_EntRef;
+class Unk_WsB_Active;
+class Unk_WsB_Lift;
+class Unk_WsB_Marker;
+class Unk_WsB_Spawn;
+typedef ATL::CAtlMap<unsigned, TPtrValue<ATL::CAtlList<efd::SmartPointer<egf::Entity> > > > Unk_WsM208;
+typedef ATL::CRBMap<unsigned __int64, MS2Ptr<Unk_WsMapV9> > Unk_WsF6a8;
+template <class TMap> inline void* Unk_WsValueAt(void* map, void* pos)
+{
+    return &static_cast<TMap*>(map)->GetValueAt(static_cast<POSITION>(pos));
+}
+template <class TMap, class TKey, class TOut> inline bool Unk_WsMapLookup(void* map, const TKey& key, TOut* out)
+{
+    return static_cast<TMap*>(map)->Lookup(key, *reinterpret_cast<decltype(TMap::CPair::m_value)*>(out));
+}
+template <class TMap, class TKey, class TOut> inline bool Unk_WsTreeLookup(void* map, const TKey& key, TOut* out)
+{
+    const typename TMap::CPair* p = static_cast<TMap*>(map)->Lookup(key);
+    if (!p)
+        return false;
+    *reinterpret_cast<decltype(TMap::CPair::m_value)*>(out) = p->m_value;
+    return true;
+}
+inline void* GetValueAt(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1M1>(map, pos); }
+inline void* FUN_141c00370(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1M738>(map, pos); }
+inline void* FUN_141c003e0(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1M848>(map, pos); }
+inline void* FUN_141c00450(void* map, void* pos) { return Unk_WsValueAt<Unk_WsM208>(map, pos); }
+inline void* FUN_141c004c0(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1M3a0>(map, pos); }
+inline Unk_WsV3a0* FUN_141c004c0_G(void* map, void* pos) { return static_cast<Unk_WsV3a0*>(Unk_WsValueAt<Unk_Ws1M3a0>(map, pos)); }
+inline MS2Ptr<FieldProperty>* FUN_141c00530(void* map, void* pos) { return static_cast<MS2Ptr<FieldProperty>*>(Unk_WsValueAt<Unk_Ws1M780>(map, pos)); }
+inline MS2Ptr<Unk_WsB_Active>* FUN_141c005a0(void* map, void* pos) { return static_cast<MS2Ptr<Unk_WsB_Active>*>(Unk_WsValueAt<Unk_Ws1M420>(map, pos)); }
+inline void* FUN_141c00610(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1M2f8>(map, pos); }
+inline void* FUN_141c00680(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1F1>(map, pos); }
+inline void* FUN_141c006e0(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1F2>(map, pos); }
+inline Unk_WsV1a8* FUN_141c00740(void* map, void* pos) { return static_cast<Unk_WsV1a8*>(Unk_WsValueAt<Unk_Ws1F1a8>(map, pos)); }
+inline void* FUN_141c007a0(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1F5>(map, pos); }
+inline MS2Ptr<UgcBannerObject>* FUN_141c00800(void* map, void* pos) { return static_cast<MS2Ptr<UgcBannerObject>*>(Unk_WsValueAt<Unk_Ws1F708>(map, pos)); }
+inline Unk_WsV6d8* FUN_141c00860(void* map, void* pos) { return static_cast<Unk_WsV6d8*>(Unk_WsValueAt<Unk_Ws1F8>(map, pos)); }
+inline efd::SmartPointer<Unk_WsB_Spawn>* FUN_141c008c0(void* map, void* pos) { return static_cast<efd::SmartPointer<Unk_WsB_Spawn>*>(Unk_WsValueAt<Unk_Ws1F10>(map, pos)); }
+inline void* FUN_141c00920(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1F11>(map, pos); }
+inline Unk_WsF_EntRef* FUN_141c00920_F(void* map, void* pos) { return static_cast<Unk_WsF_EntRef*>(Unk_WsValueAt<Unk_Ws1F11>(map, pos)); }
+inline void* FUN_141c00980(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1F4b0>(map, pos); }
+inline MS2Ptr<Unk_WsB_Marker>* FUN_141c00980_B(void* map, void* pos) { return static_cast<MS2Ptr<Unk_WsB_Marker>*>(Unk_WsValueAt<Unk_Ws1F4b0>(map, pos)); }
+inline Unk_WsV4b0* FUN_141c00980_G(void* map, void* pos) { return static_cast<Unk_WsV4b0*>(Unk_WsValueAt<Unk_Ws1F4b0>(map, pos)); }
+inline void* FUN_141c009e0(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1F13>(map, pos); }
+inline void* FUN_141c00a40(void* map, void* pos) { return Unk_WsValueAt<Unk_Ws1F14>(map, pos); }
+inline CString* FUN_141bfed20(void* map, void* pos)
+{
+    return const_cast<CString*>(&static_cast<Unk_Ws1F11*>(map)->GetKeyAt(static_cast<POSITION>(pos)));
+}
+struct Unk_WsQuery
+{
+    virtual void vfunc_0(); virtual void vfunc_1(); virtual void vfunc_2(); virtual void vfunc_3(); virtual void vfunc_4();
+    virtual bool QueryClass(unsigned nId, void** ppOut);   // 5 (+0x28)
+};
+inline void* FUN_141204220(void* p)
+{
+    void* pOut = 0;
+    if (p != 0 && static_cast<Unk_WsQuery*>(p)->QueryClass(0x6200016, &pOut))
+        return pOut;
+    else
+        return 0;
+}
+inline float GetDistance(Vector3 a, Vector3 b)
+{
+    return (b - a).Length();
+}
+inline float GetPlanarDistance(Vector3 a, Vector3 b)
+{
+    a.z = 0.0f;
+    b.z = 0.0f;
+    return (b - a).Length();
+}
+inline float Unk_WsPlanarDistanceA(Vector3 a, Vector3 b)
+{
+    a.z = 0.0f;
+    b.z = 0.0f;
+    a = (b - a);
+    return a.Length();
+}
+// the tree step the "closest" searches call out of line
+struct Unk_NpcNode;
+struct Unk_NpcTree { Unk_NpcNode* Successor(Unk_NpcNode* p); };
+inline void* Unk_WsNext(void* map, void* pos) { return static_cast<Unk_NpcTree*>(map)->Successor(static_cast<Unk_NpcNode*>(pos)); }
+inline void* Unk_WsQueryClass(void* p, unsigned nId)
+{
+    void* pOut = 0;
+    if (p != 0 && static_cast<Unk_WsQuery*>(p)->QueryClass(nId, &pOut))
+        return pOut;
+    else
+        return 0;
+}
+// the cast to a player, in place
+template <class T, class F> __forceinline T* Unk_WsCast(F* p)
+{
+    void* pOut = 0;
+    if (p != 0 && reinterpret_cast<Unk_WsQuery*>(p)->QueryClass(0x6200003, &pOut))
+        return static_cast<T*>(pOut);
+    return 0;
+}
+namespace efd { using ::Unk_WsCast; }
+// one step of a walk over a tree map, in place (the successor search stays a call)
+__forceinline void Unk_WsStep(void* map, void*& pos)
+{
+    if (pos == 0)
+        AtlThrow(E_FAIL);
+    pos = static_cast<Unk_NpcTree*>(map)->Successor(static_cast<Unk_NpcNode*>(pos));
+}
+// the raw pointer of an MS2Ptr (pointer at +8)
+inline unsigned __int64 FUN_141bf7d60(void* p) { return static_cast<unsigned __int64*>(p)[1]; }
+inline unsigned __int64 FUN_141bf7db0(void* p) { return static_cast<unsigned __int64*>(p)[1]; }
+inline unsigned __int64 FUN_141bf7d90(void* p) { return static_cast<unsigned __int64*>(p)[1]; }
+inline unsigned __int64 FUN_141bf7ca0(void* p) { return static_cast<unsigned __int64*>(p)[1]; }
+struct Unk_CMISSink { virtual void AddDependency(unsigned nId, int nRequired); };
+inline void Unk_CMISNotifyA(Unk_CMISSink* pSink, int nRequired) { pSink->AddDependency(0x610001a, nRequired); }
+class CUGCBallObject;
+class GameObject;
+inline CUGCBallObject* FUN_140dee810(GameObject* pObj)
+{
+    void* pOut = 0;
+    if (pObj != 0 && reinterpret_cast<Unk_WsQuery*>(pObj)->QueryClass(0x6200073, &pOut))
+        return static_cast<CUGCBallObject*>(pOut);
+    else
+        return 0;
+}
+__forceinline bool FUN_141c06aa0(void* map, unsigned key, Unk_WsA_FieldRef* out) { return Unk_WsMapLookup<Unk_Ws1M1>(map, key, out); }
+__forceinline bool FUN_141c06b10(void* map, unsigned key, Unk_WsA_Val16* out) { return Unk_WsMapLookup<Unk_Ws1M848>(map, key, out); }
+__forceinline bool FUN_141c06b80(void* map, unsigned key, Unk_WsC_TagPtr* out) { return Unk_WsMapLookup<Unk_WsM208>(map, key, out); }
+__forceinline bool FUN_141c06b80(void* map, unsigned key, Unk_WsP16* out) { return Unk_WsMapLookup<Unk_WsM208>(map, key, out); }
+__forceinline bool FUN_141c06ca0(void* map, unsigned key, Unk_WsA_RegRef* out) { return Unk_WsMapLookup<Unk_Ws1M3a0>(map, key, out); }
+inline void* FUN_141c06a60(void* map, unsigned key) { return static_cast<Unk_Ws1M1*>(map)->Lookup(key); }
+inline void* FUN_141c06c60(void* map, unsigned key) { return static_cast<Unk_Ws1M3a0*>(map)->Lookup(key); }
+inline bool FindMarker(void* map, CString& key, MS2Ptr<Unk_WsB_Marker>& out) { return Unk_WsTreeLookup<Unk_Ws1F4b0>(map, key, &out); }
+inline bool FUN_141c070c0(void* map, unsigned __int64* key, MS2Ptr<Unk_WsB_Marker>& out)
+{
+    return Unk_WsTreeLookup<Unk_Ws1F4e0>(map, *reinterpret_cast<egf::Entity**>(key), &out);
+}
+inline bool FUN_141c07140(void* map, const CString& key, efd::SmartPointer<Unk_WsB_Spawn>& out) { return Unk_WsTreeLookup<Unk_Ws1F10>(map, key, &out); }
+inline bool FUN_141c07290(void* map, const CString& key, MS2Ptr<CInteractObject>& out) { return Unk_WsTreeLookup<Unk_Ws1F13>(map, key, &out); }
+inline bool FUN_141c072e0(void* map, CString& key, MS2Ptr<Unk_WsB_Lift>& out) { return Unk_WsTreeLookup<Unk_Ws1F14>(map, key, &out); }
+inline bool FUN_141c07360(void* map, const unsigned __int64* pKey, Unk_WsA_Val16* out) { return Unk_WsTreeLookup<Unk_Ws1F15>(map, *reinterpret_cast<const egf::EntityID*>(pKey), out); }
+inline void FUN_141c1b880(void* map, CString& key, MS2Ptr<Unk_WsB_Marker>& value)
+{
+    static_cast<Unk_Ws1F4b0*>(map)->SetAt(key, reinterpret_cast<MS2Ptr<Unk_RideeFieldObj>&>(value));
+}
+inline void FUN_141c1b730(void* map, unsigned __int64* key, MS2Ptr<Unk_WsB_Marker>& value)
+{
+    static_cast<Unk_Ws1F4e0*>(map)->SetAt(*reinterpret_cast<egf::Entity**>(key), reinterpret_cast<MS2Ptr<Unk_RideeFieldObj>&>(value));
+}
+#endif  // MS2_GMS2
 class ApplyEffect;
 class CFilePreload;
 class CGameOption;
@@ -517,7 +705,15 @@ template <> class TSingleton<BGTransparencyMgr>   // bgtransparencymgr.h's speci
 {
 public:
     static BGTransparencyMgr* GetInstance();      // 0x14123ee80
+
+#ifdef MS2_GMS2
+    static BGTransparencyMgr* s_instance;
+#endif  // MS2_GMS2
 };
+
+#ifdef MS2_GMS2
+inline BGTransparencyMgr* TSingleton<BGTransparencyMgr>::GetInstance() { return TSingleton<BGTransparencyMgr>::s_instance; }
+#endif  // MS2_GMS2
 class ApplyEffect   // C3: member view for the former free stand-ins
 {
 public:
@@ -581,6 +777,32 @@ public:
 public:
     efd::Point3 FUN_140a17e10();   // C3: was Unk_WsA_Camera/Unk_WsB_Cam::FUN_140a17e10
 };
+
+#ifdef MS2_GMS2
+struct Unk_CameraModeView
+{
+    virtual void vfunc_0();
+    virtual int vfunc_1();
+};
+// The type of the current mode, expanded in the image.
+inline int CameraMgr::GetModeType()
+{
+    Unk_CameraModeView* pMode = *(Unk_CameraModeView**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->vfunc_1();
+    return 0;
+}
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+inline int CameraMgr::FUN_140a18070() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1b0); }
+inline efd::Point3 CameraMgr::FUN_140a17e10()
+{
+    if (char* pMode = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0x120))
+        return *reinterpret_cast<const efd::Point3*>(pMode + 0x2c);
+    return efd::Point3::ZERO;
+}
+#endif  // MS2_GMS2
 class CMainSystem   // C3: member view for the former free stand-ins
 {
 public:
@@ -621,7 +843,22 @@ void WorldService::FUN_141bbbe00()
 }
 MS2_REPLACE_METHOD(0x141BBBE00, WorldService, FUN_141bbbe00, 48, 0xB6B93DC7);
 
+#ifdef MS2_GMS2
+class SurvivalFieldData   // maplesurvivalui.h
+{
+public:
+    bool IsSquadField() const;
+};
+inline struct Unk_ChaosOpt* Unk_ChaosSettings::FUN_140e09150() { return reinterpret_cast<struct Unk_ChaosOpt*>(reinterpret_cast<char*>(this) + 0x18); }
+__forceinline void Unk_WsShowOptions(bool b)
+{
+    ((struct Unk_WsE09150*)((class Unk_ChaosSettings*)(void*)(((void*)TSingleton<CGameOption>::GetInstance())))->FUN_140e09150())->m_14 = b;
+    ((struct Unk_WsE09150*)((class Unk_ChaosSettings*)(void*)(((void*)TSingleton<CGameOption>::GetInstance())))->FUN_140e09150())->m_15 = b;
+}
+#endif  // MS2_GMS2
+
 void FUN_141610450(int);
+#ifndef MS2_GMS2
 // @0x141bbc4e0
 void WorldService::FUN_141bbc4e0()
 {
@@ -631,6 +868,8 @@ void WorldService::FUN_141bbc4e0()
     int n = reinterpret_cast<Unk_WsPtred298*>(m_298.operator->())->m_258;
     FUN_141610450(n);
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BBC4E0, WorldService, FUN_141bbc4e0, 139, 0xD5B5C96E);
 
 // @0x141bbf9f0
@@ -814,6 +1053,7 @@ public:
     void FUN_1422ba210();   // C3: was free FUN_1422ba210
 };
 // @0x141bca240
+#ifndef MS2_GMS2
 void WorldService::FUN_141bca240()
 {
     if (!GetLocalPlayer())
@@ -832,6 +1072,8 @@ void WorldService::FUN_141bca240()
     }
     ((class CUIService*)(void*)(((void*)TSingleton<CUIService>::GetInstance())))->FUN_141adb880();
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BCA240, WorldService, FUN_141bca240, 144, 0x48834F39);
 
 // @0x141bca390
@@ -853,6 +1095,7 @@ public:
 };
 // (was) void FUN_141bff0b0(void* map, void** pos);              // m_0e8.GetNext
 // @0x141bca630
+#ifndef MS2_GMS2
 void WorldService::FUN_141bca630()
 {
     for (void* pos = reinterpret_cast<Unk_Ws1F5*>(&m_0e8)->GetHeadPosition(); pos; reinterpret_cast<Unk_Ws1F5*>(&m_0e8)->GetNext(reinterpret_cast<POSITION&>(pos)))
@@ -862,6 +1105,18 @@ void WorldService::FUN_141bca630()
             ((CUGCBallObject*)q)->FUN_140ded6d0();
     }
 }
+#else   // MS2_GMS2
+__forceinline void Unk_WsResetBalls(WorldService* pWorld)
+{
+    for (void* pos = reinterpret_cast<Unk_Ws1F5*>(&pWorld->m_0e8)->GetHeadPosition(); pos; reinterpret_cast<Unk_Ws1F5*>(&pWorld->m_0e8)->GetNext(reinterpret_cast<POSITION&>(pos)))
+    {
+        void* p = (GameObject*)*(efd::SmartPointer<GameObject>*)FUN_141c007a0(&pWorld->m_0e8, pos);
+        if (void* q = FUN_140dee810((GameObject*)p))
+            ((CUGCBallObject*)q)->FUN_140ded6d0();
+    }
+}
+void WorldService::FUN_141bca630() { Unk_WsResetBalls(this); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BCA630, WorldService, FUN_141bca630, 144, 0x3A417F2A);
 
 // (was) void* FUN_141bfec10(void* map);                         // m_510.GetHeadPosition
@@ -1263,11 +1518,12 @@ class Unk_WsB_MapInfo : public CPtred
 public:
     int m_kind;                     // +0x18 (1 = the instance map kind that uses the stage BGM)
     char m_pad_1c[0x4c - 0x1c];
+#ifndef MS2_GMS2
     int m_4c;                       // +0x4c (3 = special map type)
-    char m_pad_50[0xac - 0x50];
+    char m_pad_50[0xac /*GMS2 0x134*/ - 0x50];
     int m_ac;                       // +0xac
     int m_b0;                       // +0xb0
-    char m_pad_b4[0x188 - 0xb4];
+    char m_pad_b4[0x188 /*GMS2 0x220*/ - 0xb4 /*GMS2 0x13c*/];
     int m_bgmId;                    // +0x188
     int m_bgmParam;                 // +0x18c
     float m_bgmValue;               // +0x190
@@ -1276,12 +1532,27 @@ public:
     float m_combatBgmValue;         // +0x19c
     char m_pad_1a0[0x1cc - 0x1a0];
     int m_1cc;                      // +0x1cc passed to the shadow/UI object by FUN_141bc72f0
+#else   // MS2_GMS2
+    int m_4c;                       // +0x4c (3 = special map type)
+    char m_pad_50[0x134 - 0x50];
+    int m_ac;                       // +0x134
+    int m_b0;                       // +0x138
+    char m_pad_13c[0x220 - 0x13c];
+    int m_bgmId;                    // +0x220
+    int m_bgmParam;                 // +0x224
+    float m_bgmValue;               // +0x228
+    int m_combatBgmId;              // +0x22c
+    int m_combatBgmParam;           // +0x230
+    float m_combatBgmValue;         // +0x234
+    char m_pad_238[0x264 - 0x238];
+    int m_1cc;                      // +0x264
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_WsB_MapInfo, m_4c, 0x4c);
-MS2_CHECK_OFFSET(Unk_WsB_MapInfo, m_ac, 0xac);
-MS2_CHECK_OFFSET(Unk_WsB_MapInfo, m_b0, 0xb0);
-MS2_CHECK_OFFSET(Unk_WsB_MapInfo, m_bgmId, 0x188);
-MS2_CHECK_OFFSET(Unk_WsB_MapInfo, m_combatBgmValue, 0x19c);
+MS2_CHECK_OFFSET(Unk_WsB_MapInfo, m_ac, 0xac /*GMS2 0x134*/);
+MS2_CHECK_OFFSET(Unk_WsB_MapInfo, m_b0, 0xb0 /*GMS2 0x138*/);
+MS2_CHECK_OFFSET(Unk_WsB_MapInfo, m_bgmId, 0x188 /*GMS2 0x220*/);
+MS2_CHECK_OFFSET(Unk_WsB_MapInfo, m_combatBgmValue, 0x19c /*GMS2 0x234*/);
 
 // Bounding sphere at +0x40 of the objects stored in m_1d8.
 struct Unk_WsB_Sphere { float x, y, z, radius; };
@@ -1366,14 +1637,27 @@ public:
     virtual void vfunc_57();
     virtual void vfunc_58();
     virtual void vfunc_59();
+#ifndef MS2_GMS2
     virtual void vfunc_60();
     virtual void vfunc_61();
     virtual void vfunc_62();
+#else   // MS2_GMS2
+    void vfunc_60();
+    void vfunc_61();
+    void vfunc_62();
+#endif  // !MS2_GMS2
     virtual void vfunc_63();
     virtual void vfunc_64();
     virtual int vfunc_65();                      // 0x208: rejects the channel change when 1
     virtual void vfunc_66();
     virtual void vfunc_67();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_65();
+    virtual void gms_vfunc_66();
+    virtual void gms_vfunc_67();
+    virtual void gms_vfunc_68();
+#endif  // MS2_GMS2
     virtual void vfunc_68();
     virtual void vfunc_69();
     virtual void vfunc_70();
@@ -1396,6 +1680,10 @@ public:
     virtual void vfunc_87();
     virtual void vfunc_88();
     virtual void vfunc_89();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_91();
+#endif  // MS2_GMS2
     virtual void vfunc_90();
     virtual void vfunc_91();
     virtual void vfunc_92();
@@ -1410,13 +1698,31 @@ public:
     virtual void vfunc_101();
     virtual void vfunc_102();
     virtual MS2Ptr<class Unk_WsB_ZoneDef> vfunc_103();   // 0x338: the zone definition of a zone-type actor (kind 0x10)
+#ifndef MS2_GMS2
     virtual void vfunc_104();
     virtual void vfunc_105();
+#else   // MS2_GMS2
+    virtual void vfunc_105();
+    virtual void vfunc_104();
+    virtual void gms_vfunc_108();
+#endif  // !MS2_GMS2
     virtual void vfunc_106();
     virtual void vfunc_107();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_111();
+    virtual void gms_vfunc_112();
+    virtual void gms_vfunc_113();
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
     virtual void vfunc_108();
     virtual void vfunc_109();
     virtual void vfunc_110();
+#else   // MS2_GMS2
+    virtual void vfunc_109();
+    virtual void vfunc_108();
+    void vfunc_110();
+#endif  // !MS2_GMS2
     virtual void vfunc_111();
     virtual void vfunc_112();
     virtual void vfunc_113();
@@ -1660,6 +1966,7 @@ public:
 typedef efd::SmartPointer<egf::Entity> Unk_WsC_EntityPtr;           // copy ctor 0x1408a7ed0, dtor 0x1408a8720
 typedef ATL::CAtlList<Unk_WsC_EntityPtr> Unk_WsC_EntityList;        // head at +0, count at +0x10 (0x1409f2490/0x1409f24c0)
 void FUN_141c1f4d0(void* tagPtr);                                   // add a ref (TPtrValue AddRef)
+#ifndef MS2_GMS2
 struct Unk_WsC_TagPtr
 {
     Unk_WsC_TagPtr() : m_unk(0), m_list(0) {}
@@ -1672,6 +1979,15 @@ struct Unk_WsC_TagPtr
     void* m_unk;                                                    // +0
     Unk_WsC_EntityList* m_list;                                     // +8
 };
+#else   // MS2_GMS2
+struct Unk_WsC_TagPtr : public Unk_PCEntListPtr   // the handle itself: every step of it is expanded in the image
+{
+    Unk_WsC_TagPtr() {}
+    Unk_WsC_TagPtr(int) {}
+    Unk_WsC_TagPtr(const Unk_WsC_TagPtr& o) : Unk_PCEntListPtr(static_cast<const Unk_PCEntListPtr&>(o)) {}
+    bool IsNull() const { return get() == 0; }
+};
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(Unk_WsC_TagPtr, 16);
 
 // Entity property getters (typed wrappers over egf::Entity::GetPropertyValueUnsafe with a fixed class id).
@@ -1757,10 +2073,16 @@ MS2_CHECK_OFFSET(Unk_WsC_Config, m_d0, 0xd0);
 // The per-object data record (game object +0xd50) as the range check reads it.
 struct Unk_WsC_ObjData
 {
+#ifndef MS2_GMS2
     char m_pad0[0x2d8];
     float m_rangeBonus;                                             // +0x2d8
 };
 MS2_CHECK_OFFSET(Unk_WsC_ObjData, m_rangeBonus, 0x2d8);
+#else   // MS2_GMS2
+    char m_pad0[0x4a8];
+    float m_rangeBonus;                                             // +0x4a8
+};
+#endif  // !MS2_GMS2
 
 // ---- types of the field-load routine FUN_141bcda90 (all pointees are CPtred-derived game classes behind MS2Ptr) ----
 // The exe keeps a second MS2Ptr/vector instantiation for this pointee (MS2Ptr ctor 0x141bf1840, dtor 0x141bf5660,
@@ -1791,6 +2113,7 @@ public:
     virtual void vfunc_3();
     virtual void SetTime(float t);                                  // slot 4
 };
+#ifndef MS2_GMS2
 class NoticeMessage                                                 // C3: unit-local view (0x70 bytes)
 {
 public:
@@ -1802,6 +2125,9 @@ public:
     NiAVObject* m_node;                                             // +0x10 NiPointer
     void* m_pad_18[(0x70 - 0x18) / 8];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(NoticeMessage, 0x70);
 // (the breakable / liftable loop pointees are the real CBreakableObject (0x2c0) and CLiftableObject (0x120))
 //
@@ -1970,6 +2296,21 @@ public:
 typedef efd::SmartPointer<Unk_WsC_GameObj> Unk_WsC_GameObjPtr;      // copy ctor 0x140c20410, dtor 0x140aac150 ...
 typedef ATL::CAtlList<Unk_WsC_GameObjPtr> Unk_Ws1GoList;    // the instantiation m_178's folded list members belong to
 
+#ifdef MS2_GMS2
+// The same list under a second element name: one collector has the whole AddTail in place, the others call it.
+struct Unk_WsListObj : Unk_WsC_GameObj {};
+typedef efd::SmartPointer<Unk_WsListObj> Unk_WsListObjPtr;
+typedef ATL::CAtlList<Unk_WsListObjPtr> Unk_WsListInPlace;
+// MS2_GMS2_LIB forceinline ATL::CAtlList<Unk_WsListObjPtr>::GetFreeNode
+// MS2_GMS2_LIB forceinline ATL::CAtlList<Unk_WsListObjPtr>::NewNode/3
+// MS2_GMS2_LIB forceinline ATL::CAtlList<Unk_WsListObjPtr>::AddTail/1
+// The removal of a field object calls the AddTail of the timed effects.
+// MS2_GMS2_LIB noinline ATL::CAtlList<efd::SmartPointer<GameObject> >::AddTail/1
+// The shutdown calls the clear of the callback set, its body does not go in place there.
+typedef std::_Tree<std::_Tset_traits<IWorldServiceCallback*, std::less<IWorldServiceCallback*>, std::allocator<IWorldServiceCallback*>, 0> > Unk_WsCallbackTree;
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tset_traits<IWorldServiceCallback*, std::less<IWorldServiceCallback*>, std::allocator<IWorldServiceCallback*>, 0> >::clear
+#endif  // MS2_GMS2
+
 
 
 
@@ -1994,6 +2335,7 @@ public:
 // m_298 target (CFieldDataCli) viewed as the local player (reached with reinterpret_cast): fields at their proven offsets.
 struct Unk_WsD_Player : public CPtred
 {
+#ifndef MS2_GMS2
     char pad_18[0xec];
     int m_104;   // +0x104 class/job index
     char pad_108[0x4c];
@@ -2008,7 +2350,23 @@ struct Unk_WsD_Player : public CPtred
     char m_250;   // +0x250
     char pad_251[0x7];
     int m_258;   // +0x258
+#else   // MS2_GMS2
+    char pad_18[0x7c];
+    float m_23c;   // +0x94
+    float m_240;   // +0x98
+    float m_154;   // +0x9c
+    char pad_a0[0xc];
+    char m_250;   // +0xac
+    char pad_ad[0x7];
+    int m_258;   // +0xb4
+    char pad_b8[0xcc];
+    int m_104;   // +0x184 the channel group id
+    char pad_188[0xfc];
+    float m_1ec;   // +0x284
+    char m_1f0;   // +0x288
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(Unk_WsD_Player, m_154, 0x154);
 MS2_CHECK_OFFSET(Unk_WsD_Player, m_1ec, 0x1ec);
 MS2_CHECK_OFFSET(Unk_WsD_Player, m_1f0, 0x1f0);
@@ -2016,6 +2374,11 @@ MS2_CHECK_OFFSET(Unk_WsD_Player, m_23c, 0x23c);
 MS2_CHECK_OFFSET(Unk_WsD_Player, m_240, 0x240);
 MS2_CHECK_OFFSET(Unk_WsD_Player, m_250, 0x250);
 MS2_CHECK_OFFSET(Unk_WsD_Player, m_258, 0x258);
+#else   // MS2_GMS2
+MS2_GMS2_CHECK_OFFSET(Unk_WsD_Player, m_104, 0x184);
+MS2_GMS2_CHECK_OFFSET(Unk_WsD_Player, m_1ec, 0x284);
+MS2_GMS2_CHECK_OFFSET(Unk_WsD_Player, m_1f0, 0x288);
+#endif  // !MS2_GMS2
 
 // Object with a virtual SetFlag at slot 47 (values of m_0b8).
 class Unk_WsD_FlagObj
@@ -2051,7 +2414,7 @@ struct Unk_WsD_Constants
 {
     char pad_0[0x1b88];
     Unk_WsD_ConstEntry m_1b88;
-    char pad_1bd8[0xe2b8 - 0x1b88 - sizeof(Unk_WsD_ConstEntry)];
+    char pad_1bd8[0xe2b8 /*GMS2 0xe560*/ - 0x1b88 - sizeof(Unk_WsD_ConstEntry)];
     Unk_WsD_ConstEntry m_e2b8;                          // float
     Unk_WsD_ConstEntryInt m_e310;                       // int
 };
@@ -2093,6 +2456,7 @@ public:
 };
 
 // Depth-first walker over a scene graph (0x30 bytes; same class as util.cpp's).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -2102,6 +2466,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 // A listener held in m_048 (vtable slots 5 and 6 are the notifications fired by DispatchPendingNotifications).
 class Unk_WsD_Listener
 {
@@ -2475,20 +2842,25 @@ struct Unk_WsF_TagObj
 {
     char pad0[0x18];
     unsigned __int64 tagId;                             // +0x18
-    char pad1[0x18];
+    char pad1[0x18 /*GMS2 0x20*/];
     Unk_WsF_Fld38 f38;                                  // +0x38
     Unk_WsF_Fld48 f48;                                  // +0x48
     unsigned f58;                                       // +0x58
+#ifndef MS2_GMS2
     unsigned f5c;                                       // +0x5c
     char pad2[0x2c];
+#else   // MS2_GMS2
+    char pad2[0x2c];
+    unsigned f5c;                                       // +0x90 (a new field pair sits in front of the target fields)
+#endif  // !MS2_GMS2
     unsigned f8c;                                       // +0x8c
     Unk_WsF_EnteredSet entered;                         // +0x90
 };
 MS2_CHECK_OFFSET(Unk_WsF_TagObj, tagId, 0x18);
-MS2_CHECK_OFFSET(Unk_WsF_TagObj, f38, 0x38);
-MS2_CHECK_OFFSET(Unk_WsF_TagObj, f58, 0x58);
-MS2_CHECK_OFFSET(Unk_WsF_TagObj, f8c, 0x8c);
-MS2_CHECK_OFFSET(Unk_WsF_TagObj, entered, 0x90);
+MS2_CHECK_OFFSET(Unk_WsF_TagObj, f38, 0x38 /*GMS2 0x40*/);
+MS2_CHECK_OFFSET(Unk_WsF_TagObj, f58, 0x58 /*GMS2 0x60*/);
+MS2_CHECK_OFFSET(Unk_WsF_TagObj, f8c, 0x8c /*GMS2 0x94*/);
+MS2_CHECK_OFFSET(Unk_WsF_TagObj, entered, 0x90 /*GMS2 0x98*/);
 // Value object of m_3f0 (the range definition); +0x18 is a level.
 struct Unk_WsF_ValObj { char pad[0x18]; int level; };
 
@@ -2497,8 +2869,8 @@ typedef MS2Ptr<Unk_FcTag> Unk_WsF_KeyPtr;
 typedef MS2Ptr<Unk_FcArea> Unk_WsF_ValPtr;
 
 // Handles used to read the local player's tag level.
-struct Unk_WsF_ItemInfo { char pad[0x10c]; int tagLevel; };
-MS2_CHECK_OFFSET(Unk_WsF_ItemInfo, tagLevel, 0x10c);
+struct Unk_WsF_ItemInfo { char pad[0x10c /*GMS2 0x2e4*/]; int tagLevel; };
+MS2_CHECK_OFFSET(Unk_WsF_ItemInfo, tagLevel, 0x10c /*GMS2 0x2e4*/);
 
 // Value of m_468 (a game object reference, +8 pointer; dtor FUN_1410b4290).
 typedef MS2Ptr<Unk_WsB_Vibrator> Unk_WsF_PcRef;                     // m_468 values: ctor 0x141bf1490, dtor 0x1410b4290, -> 0x1410b4310
@@ -2513,9 +2885,9 @@ template <> CubeMapInformationService* efd::SmartPointer<CubeMapInformationServi
 struct Unk_WsF_Guid { unsigned __int64 v; Unk_WsF_Guid(const Unk_WsF_Guid& o); };
 struct Unk_WsF_PlaceInfo { char pad[0x1c]; unsigned minTick; };
 struct Unk_WsF_PlaceRef { void* vt; Unk_WsF_PlaceInfo* p; };
-struct Unk_WsF_Place { char pad[0x80]; Unk_WsF_PlaceRef info; };
+struct Unk_WsF_Place { char pad[0x80 /*GMS2 0x90*/]; Unk_WsF_PlaceRef info; };
 
-MS2_CHECK_OFFSET(Unk_WsF_Place, info, 0x80);
+MS2_CHECK_OFFSET(Unk_WsF_Place, info, 0x80 /*GMS2 0x90*/);
 
 struct Unk_WsF_Pt { float v[3]; Unk_WsF_Pt(); };      // NiPoint3-like point (trivial copy / assign)
 struct Unk_WsF_PtP { float x, y, z; };                // plain (ctor-less) point
@@ -2544,6 +2916,19 @@ struct Unk_WsTagLeave                                   // worldservice_4 (same 
     Unk_WsTagLeave();                                   // 0x141bf3460 (inline in worldservice_4)
     ~Unk_WsTagLeave();                                  // 0x141bf5ff0 (worldservice_4)
 };
+
+#ifdef MS2_GMS2
+inline Unk_WsF_Pt::Unk_WsF_Pt() {}
+inline Unk_WsTagEnter::Unk_WsTagEnter() : name(""), tagId(0), f38(0), f48(0), f58(0), f5c(0), f8c(0)
+{
+    pos.v[0] = 0;
+    pos.v[1] = 0;
+    pos.v[2] = 0;
+}
+inline Unk_WsTagEnter::~Unk_WsTagEnter() {}
+inline Unk_WsTagLeave::Unk_WsTagLeave() : name(""), tagId(0), f38(0), f48(0), f58(0), f5c(0) {}
+inline Unk_WsTagLeave::~Unk_WsTagLeave() {}
+#endif  // MS2_GMS2
 
 // Sensor component (behind m_118 values / m_4b0 values / a player-base member); only used through free helpers.
 class Unk_WsF_Sensor
@@ -2773,8 +3158,12 @@ class Unk_WsG_Optimizer;                                             // singleto
 class Unk_WsG_WorldHook;                                             // singleton FUN_14123ee80_G
 class Unk_WsG_Worker;                                                // singleton FUN_1411f91b0_G
 class Unk_WsG_Region;                                                // m_930 element (a trigger region)
+#ifndef MS2_GMS2
 class Unk_WsG_Zone { public: unsigned char m_pad[0xa4]; float m_range; float m_value; };   // +0xa4 / +0xa8
 MS2_CHECK_OFFSET(Unk_WsG_Zone, m_value, 0xa8);
+#else   // MS2_GMS2
+class Unk_WsG_Zone { public: unsigned char m_pad[0x19c]; float m_range; float m_value; };   // +0x19c / +0x1a0
+#endif  // !MS2_GMS2
 
 class Unk_WsG_Sys6a840 { public: virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
     virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07(); virtual void vf08();
@@ -2825,13 +3214,13 @@ struct Unk_WsG_Constants
     Unk_WsG_ConstEntry m_playerHeight;                               // +0x1b88
     Unk_WsG_ConstEntry m_zoneDefault;                                // +0x1be0
     Unk_WsG_ConstEntry m_propDefault;                                // +0x1c38
-    unsigned char m_pad1[0xd038 - 0x1c90];
+    unsigned char m_pad1[0xd038 /*GMS2 0xd228*/ - 0x1c90];
     Unk_WsG_ConstEntry m_nearDistance;                               // +0xd038
     Unk_WsG_ConstEntry m_nearValue;                                  // +0xd090
 };
 MS2_CHECK_OFFSET(Unk_WsG_Constants, m_playerHeight, 0x1b88);
 MS2_CHECK_OFFSET(Unk_WsG_Constants, m_propDefault, 0x1c38);
-MS2_CHECK_OFFSET(Unk_WsG_Constants, m_nearValue, 0xd090);
+MS2_CHECK_OFFSET(Unk_WsG_Constants, m_nearValue, 0xd090 /*GMS2 0xd280*/);
 
 // 16-byte ref handles: pointer at +8 (ref count via the pointee's slots 1/2).
 struct Unk_WsG_Ref16 { void* m_unk; void* m_p; };
@@ -3014,6 +3403,10 @@ public:
 #include <atlcoll.h>
 // Types (unit-local stand-ins for classes whose real names are unknown).
 class Unk_FcAnimSvc { public: efd::Category GetCatAnim(); };   // C3: functioncubeobject.cpp's view (0x141235eb0, the Category copy of +0x120)
+
+#ifdef MS2_GMS2
+inline efd::Category Unk_FcAnimSvc::GetCatAnim() { return *reinterpret_cast<efd::Category*>(reinterpret_cast<char*>(this) + 0x120); }
+#endif  // MS2_GMS2
 class Unk_WsME_UpdateMgr;                    // per-frame callback registry singleton (DAT_143ab6730)
 class Unk_WsME_Optimizer;                    // COptimizer singleton (DAT_143ab50c0)
 class Unk_WsME_WorldHook;                    // singleton (DAT_143ab5c68) that registers/unregisters WorldService
@@ -3116,6 +3509,11 @@ template <> efd::SmartPointer<Unk_SSGNpc>::SmartPointer(Unk_SSGNpc* pObject);   
 CString* FUN_140b78af0(void* npc, CString* out);        // copy of the object's name (+0x148)
 void* FUN_140764020();
 class COptimizer { public: int FUN_1409f7ea0(); void Update(); void Reset(); void RemoveSelectedPlayer(unsigned int); void FUN_141c1ca80(int); void WriteSystemInfoToCrashLog(); };   // C3: member view
+
+#ifdef MS2_GMS2
+extern int DAT_143ae2b40;
+inline int COptimizer::FUN_1409f7ea0() { return DAT_143ae2b40; }
+#endif  // MS2_GMS2
 class Unk_AvModeSvc* GetOptimizer();                                // COptimizer singleton (avatarpc.cpp)
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
 struct Unk_WsA_Val16 { unsigned char raw[16]; };
@@ -3155,8 +3553,13 @@ int WorldService::OnObjectCreated(GameObject* obj, int bFullInit, unsigned camer
         bAdded = true;
         ((class CQuestManager*)(void*)(FUN_140764020()))->AddPlayerToQuestTargets((class PCBase*)(pc));
     }
+#ifndef MS2_GMS2
     else if (void* npc = ((void*)FUN_140a38a00((class Unk_BossObject*)(obj))))
         reinterpret_cast<Unk_Ws1F4*>(&m_148)->SetAt(obj->GetObjectId(), reinterpret_cast<const efd::SmartPointer<CNpc>&>(static_cast<const efd::SmartPointer<Unk_SSGNpc>&>((Unk_SSGNpc*)npc)));
+#else   // MS2_GMS2
+    else if (CNpc* npc = efd::DynamicCast<CNpc, GameObject>(obj))
+        reinterpret_cast<Unk_Ws1F4*>(&m_148)->SetAt(obj->GetObjectId(), efd::SmartPointer<CNpc>(npc));
+#endif  // !MS2_GMS2
     else if (GameObject* ball = (GameObject*)FUN_140dee810(obj))
         reinterpret_cast<WsReal::Map738*>(&m_738)->SetAt(ball->GetObjectId(), reinterpret_cast<const efd::SmartPointer<WsReal::Ent738>&>(static_cast<const efd::SmartPointer<Unk_WsEntity738>&>(reinterpret_cast<Unk_WsEntity738*>(ball))));
     else if (CReactor* reactor = efd::DynamicCast<CReactor, GameObject>(obj))
@@ -3201,11 +3604,13 @@ int FUN_141b6fc50(const CString& what, const CString& where, unsigned n);
 // @0x141bbb7f0
 void WorldService::FUN_141bbb7f0(GameObject* obj, int bImmediate)
 {
+#ifndef MS2_GMS2
     if (m_97c != 0)
     {
         FUN_141b6fc50("Emptying", "Error", 0);
         throw 13;
     }
+#endif  // !MS2_GMS2
     if (((class CameraMgr*)(void*)(((void*)TSingleton<CameraMgr>::GetInstance())))->FUN_140a18070() != 0)
     {
         if ((void*)reinterpret_cast<CameraMgr*>(((void*)TSingleton<CameraMgr>::GetInstance()))->FUN_140a38d60() == obj)
@@ -3231,7 +3636,7 @@ void WorldService::FUN_141bbb7f0(GameObject* obj, int bImmediate)
     {
         *(double*)&obj->m_unk_18 = ((class CMainSystem*)(void*)(((void*)TSingleton<CMainSystem>::GetInstance())))->GetGameTime();      // creation time
         ((ATL::CAtlList<efd::SmartPointer<GameObject>, ATL::CElementTraits<efd::SmartPointer<GameObject>>>*)(void*)(&m_178))->AddTail(obj);
-        if (((class COptimizer*)GetOptimizer())->FUN_1409f7ea0() != 0 && obj->GetEntity() != 0 && efd::DynamicCast<PC, GameObject>(obj) != 0)
+        if (((class COptimizer*)GetOptimizer())->FUN_1409f7ea0() != 0 && obj->GetEntity() != 0 && efd::DynamicCast /*GMS2 Unk_WsCast*/<PC, GameObject>(obj) != 0)
         {
             bool c = false;
             reinterpret_cast<egf::Entity*>(obj->GetEntity())->SetPropertyValue<bool>(0xa0b6b179, c);
@@ -3240,7 +3645,14 @@ void WorldService::FUN_141bbb7f0(GameObject* obj, int bImmediate)
     else
         obj->vfunc_14();
     if (((void*)((efd::SmartPointer<MyPC>*)(void*)(&m_2d8))->data()) == obj)
+#ifndef MS2_GMS2
         SetMyPC(0);
+#else   // MS2_GMS2
+    {
+        SetMyPC(0);
+        GetUISwfEntityManager()->GmsVfunc_3();
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141BBB7F0, WorldService, FUN_141bbb7f0, 1124, 0x52B96AA2);
 
@@ -3297,9 +3709,14 @@ int WorldService::LoadMap(int mapId, int arg2, int arg3)
     if (m_state == 2 && mapId == m_284)
         return 0;
     if (((void*)GetLogString()) != 0)
+#ifndef MS2_GMS2
         Unk_AdditionalLog<unsigned>(GetLogString(), 0xb, 0x132, L"Map Load ID [{0:08}]", reinterpret_cast<const unsigned&>(mapId));
+#else   // MS2_GMS2
+        ;
+#endif  // !MS2_GMS2
     efd::SmartPointer<Unk_WsA_Ref> guard((Unk_WsA_Ref*)egf::g_bapiContext.GetSystemServiceAs<ecr::SceneGraphService>());
     reinterpret_cast<MS2SceneGraphService*>(guard.data())->SetPauseUpdate(1);
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> fieldData = CFieldDataCli::Find(mapId);
     if (fieldData == 0)
         return 0;
@@ -3311,6 +3728,14 @@ int WorldService::LoadMap(int mapId, int arg2, int arg3)
         if (((void*)TSingleton<LoginBgBgmTable>::GetInstance()) != 0)
             ((class LoginBgBgmTable*)(void*)(((void*)TSingleton<LoginBgBgmTable>::GetInstance())))->SelectCurrent();
     }
+#else   // MS2_GMS2
+    // GMS2: no cast to the client record, no table to clear and no music choice for the login map
+    MS2Ptr<CFieldData> fieldData = CFieldData::FindField(mapId);
+    if (fieldData == 0)
+        return 0;
+    m_298 = reinterpret_cast<MS2Ptr<CFieldDataCli>&>(fieldData);
+    FUN_141bbc4e0();
+#endif  // !MS2_GMS2
     CString urn;
     urn.Format("urn:emergent-world:%s", (const char*)((Unk_WsA_FieldData*)m_298.operator->())->m_name);
     m_284 = mapId;
@@ -3323,7 +3748,15 @@ int WorldService::LoadMap(int mapId, int arg2, int arg3)
     ((class CubeMapInformationService*)(void*)(guard2.data()))->FUN_1410b76d0();
     ((MS2Ptr<Unk_WsPtredaa0>*)(void*)(&m_aa0))->AssignRaw((class Unk_WsPtredaa0*)(new CRandomTargetEffectController));
     ApplyFieldFog();
+#ifndef MS2_GMS2
     FUN_141bbbe00();
+#else   // MS2_GMS2
+    // GMS2: both display options are off on a survival map played in squads
+    if (reinterpret_cast<SurvivalFieldData*>(m_298.operator->())->IsSquadField())
+        Unk_WsShowOptions(false);
+    else
+        Unk_WsShowOptions(true);
+#endif  // !MS2_GMS2
     return 1;
 }
 MS2_REPLACE_METHOD(0x141BBBE40, WorldService, LoadMap, 904, 0x3AEC04B1);
@@ -3347,6 +3780,15 @@ public:
 //
 //
 class Unk_DevDebugInfo* GetDebugHelper();
+
+#ifdef MS2_GMS2
+template <> class TSingleton<RoomTimerManager>   // the specialization of roomtimermanager.h (s_instance is defined there)
+{
+public:
+    static RoomTimerManager* s_instance;
+};
+struct Unk_WsTimers { static RoomTimerManager* GetInstance() { return TSingleton<RoomTimerManager>::s_instance; } };
+#endif  // MS2_GMS2
 // @0x141bbc1d0
 int WorldService::FUN_141bbc1d0(const char* urn, int arg2)
 {
@@ -3369,8 +3811,13 @@ int WorldService::FUN_141bbc1d0(const char* urn, int arg2)
     m_ae8 = 0;
     m_aec = 0;
     m_ae4 = 0;
+#ifndef MS2_GMS2
     if (Unk_TimerPlayer::Get() != 0)
         ((class RoomTimerManager*)(void*)(Unk_TimerPlayer::Get()))->Reset();
+#else   // MS2_GMS2
+    if (RoomTimerManager* pTimers = Unk_WsTimers::GetInstance())
+        pTimers->Reset();
+#endif  // !MS2_GMS2
     m_804 = 0;
     m_800 = 0;
     m_808 = 0;
@@ -3401,7 +3848,12 @@ struct Unk_WsA_Iter { void* p; };
 typedef std::map<egf::EntityID, efd::SmartPointer<egf::Entity> > Unk_Ws1EntMap;   // m_2e8 as the exe's find/end see it
 struct Unk_WsA_IdPair { unsigned __int64 key; egf::Entity* value; };
 void FUN_141beed10(void* map, void* result, const Unk_WsA_IdPair* pr);          // m_2e8.insert
+#ifndef MS2_GMS2
 int FUN_140ae1c10();
+#else   // MS2_GMS2
+extern int DAT_1439f8208;                                  // the shadow quality
+inline int FUN_140ae1c10() { return DAT_1439f8208; }       // GMS2: no forced quality beside it
+#endif  // !MS2_GMS2
 class CGraphicOptionTable   // C3: member view for the former free stand-ins
 {
 public:
@@ -3425,7 +3877,12 @@ void WorldService::FUN_141bbd490(egf::Entity* entity, void* sceneNode)
                 typedef std::map<egf::EntityID, efd::SmartPointer<egf::Entity> > Unk_WsA_EntMap;
                 reinterpret_cast<Unk_WsA_EntMap*>(&m_2e8)->insert(std::make_pair(entity->GetEntityID(), entity));
             }
+#ifndef MS2_GMS2
             bool bLimit = FUN_140ae1c10() >= ((class CGraphicOptionTable*)(void*)(((void*)TSingleton<CGraphicOptionTable>::GetInstance())))->GetShadowOption(5);
+#else   // MS2_GMS2
+            int nQuality = FUN_140ae1c10();
+            bool bLimit = nQuality >= ((class CGraphicOptionTable*)(void*)(((void*)TSingleton<CGraphicOptionTable>::GetInstance())))->GetShadowOption(5);
+#endif  // !MS2_GMS2
             if (!bLimit)
                 SetShadowCaster((NiAVObject*)sceneNode, bLimit);
         }
@@ -3497,7 +3954,7 @@ void WorldService::OnEntityRemoved(const egf::EntityChangeMessage* pMsg, efd::Ca
             }
         }
         reinterpret_cast<Unk_Ws1M11*>(&m_468)->RemoveKey(ent->GetEntityIDValue());
-        reinterpret_cast<Unk_Ws1M9*>(&m_420)->RemoveKey(ent->GetEntityIDValue());
+        reinterpret_cast<Unk_Ws1M9 /*GMS2 Unk_Ws1M420*/*>(&m_420)->RemoveKey(ent->GetEntityIDValue());
         for (void* pos = reinterpret_cast<Unk_Ws1F11*>(&m_5e8)->GetHeadPosition(); pos != 0; reinterpret_cast<Unk_Ws1F11*>(&m_5e8)->GetNext(reinterpret_cast<POSITION&>(pos)))
         {
             if (((const efd::SmartPointer<egf::Entity>*)(const void*)(FUN_141c00920(&m_5e8, pos)))->operator==(ent))
@@ -3599,9 +4056,15 @@ void WorldService::OnActorAdded(const egmAnimation::ActorAddedMessage* pMsg, efd
 {
     egf::Entity* ent = pMsg->m_pEntity;
     Unk_WsA_ObjPtr obj;
+#ifndef MS2_GMS2
     unsigned __int64 id = ent->GetEntityIDValue();
+#endif  // !MS2_GMS2
     MS2Ptr<CInteractObject> prop(0);
+#ifndef MS2_GMS2
     if (reinterpret_cast<Unk_Ws1F17*>(&m_0b8)->Lookup(id, obj))
+#else   // MS2_GMS2
+    if (reinterpret_cast<Unk_Ws1F17*>(&m_0b8)->Lookup(ent->GetEntityIDValue(), obj))
+#endif  // !MS2_GMS2
     {
         obj->vfunc_12();
         MS2Ptr<GameObjectEffectNifCtx> info;
@@ -3658,8 +4121,12 @@ void WorldService::FUN_141bbfe30(const ecr::SceneGraphAddedMessage* pMsg, efd::C
             reinterpret_cast<std::set<egf::EntityID>&>(m_1e8[group]).insert(ent->GetEntityID());
         }
     }
+#ifndef MS2_GMS2
     if (m_340)
         m_340.get()->AddEntity(ent);
+#else   // MS2_GMS2
+    // GMS2: no wireframe manager
+#endif  // !MS2_GMS2
     Unk_WsA_ObjPtr go(reinterpret_cast<GameObject*>(FindObjectByEntityId(ent->GetEntityID())));
     if (go)
         go->vfunc_13((void*)pMsg, targetChannel);
@@ -3687,8 +4154,11 @@ void WorldService::FUN_141bc0290(const ecr::SceneGraphRemovedMessage* pMsg, efd:
             m_1d8.erase(it);
             TSingleton<BGTransparencyMgr>::GetInstance()->EraseEntity(ent.data());
         }
+#ifndef MS2_GMS2
         if (m_340)
             m_340.get()->RemoveEntity(ent.data());
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     }
     OnSceneGraphRemoved(((void*)((class ApplyEffect*)(void*)(((void*)TSingleton<ApplyEffect>::GetInstance())))->GetSoftParticles()), pMsg, targetChannel);
 }
@@ -3771,6 +4241,19 @@ const void* GetAssetURN(const void* assetID);          // asset id -> name objec
 template <class T> void Unk_FileLog(class CLogString*, int, int, const wchar_t*, const T&);   // 0x1403a1280 for T = const char*
 template <class T, class U> void Unk_WsLog2(class CLogString*, int, int, const wchar_t*, const T&, const U&);   // worldservice_2.cpp (0x141bdd240)
 class NxScene* GetScene(class Unk_PhysXSceneHandle*);   // C3: was GetScene
+
+#ifdef MS2_GMS2
+// Both are read in place by the global client's build.
+inline const void* GetAssetURN(const void* assetID) { return static_cast<const char*>(assetID) + 8; }
+// So is the log call with two arguments (the form of ms2_gms2_log.h).
+template <class T, class U>
+inline void Unk_WsLog2(CLogString* log, int level, int category, const wchar_t* format, const T& a, const U& b)
+{
+    const typename fmt::internal::ArgArray<2>::Type values = {MS2_GMS2_LOG_VALUE(a), MS2_GMS2_LOG_VALUE(b)};
+    gms2_WriteLog(log, level, category, format, fmt::ArgList(fmt::internal::make_type(a, b), values));
+}
+inline class NxScene* GetScene(class Unk_PhysXSceneHandle* pHandle) { return *reinterpret_cast<class NxScene**>(reinterpret_cast<char*>(pHandle) + 0x70); }
+#endif  // MS2_GMS2
 // the load result, read straight from the parameter each time as the exe does
 #define MS2_WS_LOADMSG reinterpret_cast<const Unk_WsA_LoadResult*>(pMsg)
 // @0x141bc0a70
@@ -3847,6 +4330,16 @@ MS2_REPLACE_METHOD(0x141BC0A70, WorldService, FUN_141bc0a70, 1233, 0x1D6A9D92);
 
 // ---- 0x141bc0ff0 ----
 template <class T> int Unk_ArrayFind(const ATL::CAtlArray<T>& rArray, const T& rValue);   // index of the value, -1 if absent (0x140408410)
+
+#ifdef MS2_GMS2
+template <class T> inline int Unk_ArrayFind(const ATL::CAtlArray<T>& rArray, const T& rValue)
+{
+    for (int i = 0; i < (int)rArray.GetCount(); ++i)
+        if (rArray[i] == rValue)
+            return i;
+    return -1;
+}
+#endif  // MS2_GMS2
 #define DAT_143b01a60 (*(Vector3*)&efd::Point3::ZERO)          // C3: was extern Vector3 DAT_143b01a60
 class Unk_LobbyActor;                                                     // scenestatemulti.cpp's lobby actor, m_0b8's value type in the exe
 typedef ATL::CRBTree<unsigned __int64, efd::SmartPointer<Unk_LobbyActor>, ATL::CElementTraits<unsigned __int64>, ATL::CElementTraits<efd::SmartPointer<Unk_LobbyActor>>> Unk_WsLobbyTree;   // m_0b8 as the exe instantiates it
@@ -3916,9 +4409,13 @@ class Unk_GoAnchor { public: virtual void vfunc_0(); virtual void vfunc_1(); }; 
 // @0x141bc12b0
 void WorldService::FUN_141bc12b0()
 {
+#ifndef MS2_GMS2
     int (*filter)(Unk_WsC_GameObj*) = 0;
     if (reinterpret_cast<Unk_WsProxyMgr*>(&m_890)->GetEnabledCount() != 0)
         ((class Unk_ProxyMgr*)(void*)(&m_890))->FUN_1416c3730();
+#else   // MS2_GMS2
+    int (*filter)(Unk_WsC_GameObj*) = 0;   // GMS2: no debug drawing of the proxies here
+#endif  // !MS2_GMS2
     if (MS2_WS_FLAG(DAT_143ae95e2))
     {
         if (MS2_WS_FLAG(DAT_143ae95e3))
@@ -4185,11 +4682,11 @@ void WorldService::RemoveRegionSkillObject(int id)
         ref->Reset();
         ref->FadeOutEffects();
     }
-    reinterpret_cast<Unk_Ws1M6*>(&m_3a0)->RemoveKey(id);
+    reinterpret_cast<Unk_Ws1M6 /*GMS2 Unk_Ws1M3a0*/*>(&m_3a0)->RemoveKey(id);
 }
 MS2_REPLACE_METHOD(0x141BC33D0, WorldService, RemoveRegionSkillObject, 145, 0x92FE9A97);
 
-class Unk_WsA_KeyInfo { public: unsigned char m_pad00[0x40]; int m_flag; };          // +0x40 nonzero = registrable
+class Unk_WsA_KeyInfo { public: unsigned char m_pad00[0x40 /*GMS2 0x44*/]; int m_flag; };          // +0x40 nonzero = registrable
 MS2_CHECK_OFFSET(Unk_WsA_KeyInfo, m_flag, 0x40);
 class SkillTargetRecord   // C3: member view for the former free stand-ins
 {
@@ -4274,6 +4771,12 @@ MS2_REPLACE_METHOD(0x141BC49C0, WorldService, FUN_141bc49c0, 318, 0xB8450AA9);
 
 void FUN_141c1b880(void* map, CString& key, MS2Ptr<Unk_WsB_Marker>& value);               // m_4b0.SetAt
 void FUN_141c1b730(void* map, unsigned __int64* key, MS2Ptr<Unk_WsB_Marker>& value);       // m_4e0.SetAt
+
+#ifdef MS2_GMS2
+// Both insertions are expanded in the global client's build.
+// MS2_GMS2_LIB forceinline ATL::CRBMap<CString, MS2Ptr<Unk_WsB_Marker> >::SetAt
+// MS2_GMS2_LIB forceinline ATL::CRBMap<egf::Entity*, MS2Ptr<Unk_WsB_Marker> >::SetAt
+#endif  // MS2_GMS2
 // @0x141bc4b10
 void WorldService::AddMarker(MS2Ptr<Unk_WsB_Marker> marker)
 {
@@ -4342,8 +4845,13 @@ MS2_REPLACE_METHOD(0x141BC4F10, WorldService, FindMarkerByEntity, 162, 0xFDFD7BD
 void FUN_140b27f00(void* ent, unsigned id, void* p);        // egf::Entity property set (fieldpropertycli.cpp)
 // 0x1406c3780 = Unk_Rgb3b::ToColor; 0x140b27a80/0x140b27c60 are the light properties' by-value colour getters (fieldpropertycli.h)
 //
+#ifndef MS2_GMS2
 void* FUN_140b285a0(void* obj);                         // list head position
 void* FUN_140b285b0(void*);   // list head element
+#else   // MS2_GMS2
+inline void* FUN_140b285a0(void* obj) { return reinterpret_cast<void*>(static_cast<Unk_WsB_EntityList*>(obj)->GetCount()); }
+inline void* FUN_140b285b0(void* obj) { return &static_cast<Unk_WsB_EntityList*>(obj)->GetHead(); }
+#endif  // !MS2_GMS2
 float FUN_140381730(FieldPropertyAmbientLight* p);      // m_fValue
 float FUN_1403819b0(FieldPropertyDirectionalLight* p);  // m_fValue
 // lighteffectparam.h's colour type is efd::Color (its header clashes with this TU's includes, so include Color.h).
@@ -4502,6 +5010,10 @@ void WorldService::AddProp(MS2Ptr<CInteractObject> prop)
         return;
     reinterpret_cast<Unk_Ws1F13*>(&m_678)->SetAt(reinterpret_cast<CInteractObject*>(prop.operator->())->GetName(), reinterpret_cast<const MS2Ptr<CInteractObject>&>(prop));
     reinterpret_cast<Unk_Ws1F15*>(&m_6a8)->SetAt(reinterpret_cast<CInteractObject*>(prop.operator->())->GetEntityID(), reinterpret_cast<const MS2Ptr<CInteractObject>&>(prop));
+
+#ifdef MS2_GMS2
+    if (TSingleton<CInputKeyHandler>::GetInstance()->IsDebugMode())
+#endif  // MS2_GMS2
     ShowDebugTooltip(prop);   // after-add hook (part D): a copy the callee releases (0x140a7b410)
 }
 MS2_REPLACE_METHOD(0x141BC5C40, WorldService, AddProp, 276, 0x6EC45631);
@@ -4679,6 +5191,19 @@ MS2_REPLACE_METHOD(0x141BC6930, WorldService, FUN_141bc6930, 234, 0xC61F8A8F);
 
 class UIMinimapDialog* FindMinimapDialog(int);   // C3: was FindMinimapDialog
 #include "ms2/client/ms2/uiminimapentity.h"   // C3: UIMinimapDialog::FUN_141a391f0 0x141a391f0 shows/updates the prop
+
+#ifdef MS2_GMS2
+__forceinline UIMinimapDialog* FindMinimapDialog(int nId)
+{
+    if (TSingleton<CUIService>::GetInstance())
+    {
+        MS2Ptr<UIObject> p = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)(nId));
+        if (p.get())
+            return dynamic_cast<UIMinimapDialog*>((UIObject*)p);
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 // Refreshes the debug tooltip and the minimap marker of a prop after its state changed.
 // @0x141bc6af0
 void WorldService::FUN_141bc6af0(Unk_WsP16& handle)   // handle is an MS2Ptr<Prop>
@@ -4769,6 +5294,7 @@ MS2_REPLACE_METHOD(0x141BC6FB0, WorldService, FUN_141bc6fb0, 302, 0x1F0CE558);
 
 // FieldProperty registered for a property type id, null if absent.
 // @0x141bcab60
+#ifndef MS2_GMS2
 FieldProperty* WorldService::FindFieldProperty(unsigned type)
 {
     MS2Ptr<FieldProperty> found;
@@ -4776,6 +5302,22 @@ FieldProperty* WorldService::FindFieldProperty(unsigned type)
         return found.get();
     return 0;
 }
+#else   // MS2_GMS2
+__forceinline FieldProperty* Unk_WsFindProperty(WorldService* pWorld, unsigned type)
+{
+    MS2Ptr<FieldProperty> found;
+    if (reinterpret_cast<Unk_Ws1M7*>(&pWorld->m_780)->Lookup(reinterpret_cast<const Unk_WsMapKey7&>(type), reinterpret_cast<MS2Ptr<Unk_WsMapV7>&>(found)))
+        return found.get();
+    return 0;
+}
+FieldProperty* WorldService::FindFieldProperty(unsigned type)
+{
+    MS2Ptr<FieldProperty> found;
+    if (reinterpret_cast<Unk_Ws1M7*>(&m_780)->Lookup(reinterpret_cast<const Unk_WsMapKey7&>(type), reinterpret_cast<MS2Ptr<Unk_WsMapV7>&>(found)))
+        return found.get();
+    return 0;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BCAB60, WorldService, FindFieldProperty, 130, 0xB4FDE37B);
 
 // Pushes the shadow flag and the map's value to the service, then rebuilds it.
@@ -4792,7 +5334,9 @@ void WorldService::FUN_141bc72f0()
         ((class HardwareInstancingService*)(void*)(svc.operator->()))->SetCellSize(value);
         ((class HardwareInstancingService*)(void*)(svc.operator->()))->BuildInstancings();
     }
+#ifndef MS2_GMS2
     FUN_141bdb690();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141BC72F0, WorldService, FUN_141bc72f0, 220, 0xDD58EB78);
 
@@ -4853,6 +5397,7 @@ void WorldService::FUN_141bc7b80(int force)
 {
     if (m_298 == 0)
         return;
+#ifndef MS2_GMS2
     if (reinterpret_cast<Unk_WsB_MapInfo*>(m_298.operator->())->m_kind == 1 && ((void*)TSingleton<LoginBgBgmTable>::GetInstance()) != 0)
     {
         std::pair<unsigned, unsigned> bgm = ((class LoginBgBgmTable*)(void*)TSingleton<LoginBgBgmTable>::GetInstance())->GetBgm();
@@ -4863,6 +5408,8 @@ void WorldService::FUN_141bc7b80(int force)
             return;
         }
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     if (reinterpret_cast<Unk_WsB_MapInfo*>(m_298.operator->())->m_bgmId != 0)
     {
         if (((class CSoundEventMgr*)(void*)(((void*)TSingleton<CSoundEventMgr>::GetInstance())))->PlayMusic(reinterpret_cast<Unk_WsB_MapInfo*>(m_298.operator->())->m_bgmId, 0.0f, 0x80, force) != 0)
@@ -4943,6 +5490,7 @@ int WorldService::FUN_141bc80c0(int channel)
     Unk_WsB_Actor* actor = static_cast<Unk_WsB_Actor*>(GetLocalPlayer());
     if (actor == 0)
         return 0;
+#ifndef MS2_GMS2
     if (GetCurrentChannel() == channel)
         return 0;
     if (FUN_14092f660())
@@ -4965,6 +5513,30 @@ int WorldService::FUN_141bc80c0(int channel)
         FUN_141275260(0x62c, 1, 1);
         return 0;
     }
+#else   // MS2_GMS2
+    if (GetCurrentChannel() == channel)
+        return 0;
+    if (FUN_14092f660())
+    {
+        FUN_141275260(0x642, 1, 1);
+        return 0;
+    }
+    if (FUN_140930b10())
+    {
+        FUN_141275260(0x642, 1, 1);
+        return 0;
+    }
+    if (actor->vfunc_65() == 1)
+    {
+        FUN_141275260(0x643, 1, 1);
+        return 0;
+    }
+    if (reinterpret_cast<PCBase*>(actor)->IsDeadState() == 1 || reinterpret_cast<PCBase*>(actor)->FUN_140bac4d0() == 1)
+    {
+        FUN_141275260(0x644, 1, 1);
+        return 0;
+    }
+#endif  // !MS2_GMS2
     reinterpret_cast<MyPC*>(actor)->SendFunctionCube();
     int value;
     reinterpret_cast<Unk_PayloadZero*>(&value)->Unk_PayloadZero::Unk_PayloadZero();
@@ -5091,9 +5663,22 @@ void WorldService::FUN_141bc9480(CString name)
 }
 MS2_REPLACE_METHOD(0x141BC9480, WorldService, FUN_141bc9480, 214, 0x9B2A23EC);
 
+#ifndef MS2_GMS2
 extern const char DAT_142ffa83c[];                                                          // marker model name
+#else   // MS2_GMS2
+#define DAT_142ffa83c "Mesh"
+#endif  // !MS2_GMS2
 void FUN_140de0cb0(efd::AssetID* dst, const efd::utf8string& urn);
 bool FUN_14122e000(struct Unk_FcAnimName const&, char const*);   // C3: was FUN_14122e000
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the "names differ" test is expanded here.
+bool FUN_140de8e30(const efd::utf8string& kName, const char* psz);
+inline bool FUN_14122e000(const Unk_FcAnimName& kName, const char* psz)
+{
+    return !FUN_140de8e30(reinterpret_cast<const efd::utf8string&>(kName), psz);
+}
+#endif  // MS2_GMS2
 void SetAssetIdProperty(egf::Entity* entity, unsigned propId, efd::AssetID* value);
 // Switches the scene graph asset of the named entity and shows (1) or hides (2) it.
 // @0x141bc9560
@@ -5193,7 +5778,11 @@ void WorldService::RemoveProxyObject(unsigned id)
         if (notice.get() != 0)
             ((Unk_WsB_NoticeMgr*)GetEntityEventDispatcher())->HideNotice(notice);
     }
+#ifndef MS2_GMS2
     ((ATL::CAtlMap<unsigned int, MS2Ptr<CProxyGameObject>, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<MS2Ptr<CProxyGameObject>>>*)(void*)(&m_930))->RemoveKey(id);
+#else   // MS2_GMS2
+    reinterpret_cast<ATL::CAtlMap<int, MS2Ptr<CProxyGameObject> >*>(&m_930)->RemoveKey((int)id);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141BC9B30, WorldService, RemoveProxyObject, 158, 0xC7D79BDD);
 
@@ -5279,8 +5868,13 @@ int WorldService::SetGravity(float z)
                     continue;
                 if (entity->SetPropertyValue<efd::Point3>(0xdac090b8, reinterpret_cast<const efd::Point3&>(target)) == 0)
                 {
+#ifndef MS2_GMS2
                     FUN_141bca630();
                     return 1;
+#else   // MS2_GMS2
+                    Unk_WsResetBalls(this);
+                    return 1;
+#endif  // !MS2_GMS2
                 }
             }
         }
@@ -5358,7 +5952,7 @@ void WorldService::RemoveFieldProperty(void* pMsg)
     if (!reinterpret_cast<Unk_Ws1M7*>(&m_780)->Lookup(reinterpret_cast<const Unk_WsMapKey7&>(type), reinterpret_cast<MS2Ptr<Unk_WsMapV7>&>(prop)))
         return;
     prop->vfunc_5();
-    reinterpret_cast<Unk_Ws1M7*>(&m_780)->RemoveKey(reinterpret_cast<const Unk_WsMapKey7&>(type));
+    reinterpret_cast<Unk_Ws1M7 /*GMS2 Unk_Ws1M780*/*>(&m_780)->RemoveKey(reinterpret_cast<const Unk_WsMapKey7 /*GMS2 Unk_FieldPropertyType*/&>(type));
 }
 MS2_REPLACE_METHOD(0x141BCA9B0, WorldService, RemoveFieldProperty, 194, 0x137E83DF);
 
@@ -5500,6 +6094,7 @@ float GetDistance2D(NiPoint3 a, NiPoint3 b);                                    
 //
 // Finds the closest force zone around the actor and accumulates its push / lift velocity.
 // @0x141bc8420
+#ifndef MS2_GMS2
 bool WorldService::FUN_141bc8420(Unk_WsB_Actor* actor, float dt, int* lifted, Vector3* velocity)
 {
     bool changed = false;
@@ -5607,6 +6202,130 @@ bool WorldService::FUN_141bc8420(Unk_WsB_Actor* actor, float dt, int* lifted, Ve
     return changed;
 }
 MS2_REPLACE_METHOD(0x141BC8420, WorldService, FUN_141bc8420, 2511, 0xCF1BD1FE);
+#else   // MS2_GMS2
+// The global client returns the velocity itself, leaves out knocked down players and holds the parameters by a
+// smart pointer while it looks at them.
+class Unk_WsGmsZone : public CPtred
+{
+public:
+    char m_pad_18[0xc8 - sizeof(CPtred)];
+    float m_push;                   // +0xc8
+    float m_lift;                   // +0xcc
+    float m_outer;                  // +0xd0
+    float m_inner;                  // +0xd4
+    float m_baseZ;                  // +0xd8
+};
+MS2_GMS2_CHECK_OFFSET(Unk_WsGmsZone, m_push, 0xc8);
+__forceinline float Unk_WsZoneDistance(const Vector3& a, const Vector3& b)
+{
+    float y = a.y - b.y;
+    float x = a.x - b.x;
+    return sqrtf(x * x + y * y);
+}
+Vector3 WorldService::FUN_141bc8420(Unk_WsB_Actor* actor, float dt, int* lifted)
+{
+    *lifted = 0;
+    efd::Point3 velocity = efd::Point3::ZERO;
+    float best = 3.402823466e+38f;
+    MS2Ptr<Unk_WsGmsZone> zone;
+    Vector3 zonePos = DAT_143b01a60;
+    if (reinterpret_cast<PCBase*>(actor)->IsDeadState() || reinterpret_cast<PCBase*>(actor)->FUN_140bac4d0())
+        return reinterpret_cast<const Vector3&>(velocity);
+    Vector3 playerPos = actor->GetPosition();
+    Unk_Ws1M3a0& regions = reinterpret_cast<Unk_Ws1M3a0&>(m_3a0);
+    for (POSITION pos = regions.GetStartPosition(); pos != 0; regions.GetNext(pos))
+    {
+        CRegionSkillObject* obj = regions.GetValueAt(pos).get();
+        MS2Ptr<Unk_WsGmsZone> p(reinterpret_cast<MS2Ptr<Unk_WsGmsZone>&>(obj->m_pAttr).get());
+        if (IsNearlyEqual(p->m_push, 0.0f) && IsNearlyEqual(p->m_lift, 0.0f))
+            continue;
+        if (IsNearlyEqual(p->m_outer, 0.0f) || IsNearlyEqual(p->m_baseZ, 0.0f))
+            continue;
+        Vector3 centre = obj->GetFirstPoint();
+        float dist = Unk_WsZoneDistance(centre, playerPos);
+        if (dist > p->m_outer)
+            continue;
+        if (dist < p->m_inner)
+            continue;
+        if (playerPos.z > centre.z + p->m_baseZ)
+            continue;
+        if (playerPos.z + 105.0f < centre.z)
+            continue;
+        if (dist < best)
+        {
+            best = dist;
+            zone = p;
+            zonePos = obj->GetFirstPoint();
+        }
+    }
+    for (POSITION pos = m_148.GetHeadPosition(); pos != 0; m_148.GetNext(pos))
+    {
+        Unk_WsB_Actor* other = *reinterpret_cast<Unk_WsB_Actor**>(&m_148.GetValueAt(pos));
+        if (other == 0)
+            continue;
+        if (reinterpret_cast<PCBase*>(other)->GetCurStateId() != 0x10)
+            continue;
+        MS2Ptr<Unk_WsB_ZoneDef> def = other->vfunc_103();
+        if (def == 0)
+            continue;
+        MS2Ptr<Unk_WsGmsZone> p(reinterpret_cast<Unk_WsGmsZone*>(((class CSkillRecord*)(class Unk_WsB_ZoneDef*)(def.operator->()))->GetMotionData()));
+        if (p == 0)
+            continue;
+        if (IsNearlyEqual(p->m_push, 0.0f) && IsNearlyEqual(p->m_lift, 0.0f))
+            continue;
+        if (IsNearlyEqual(p->m_outer, 0.0f) || IsNearlyEqual(p->m_baseZ, 0.0f))
+            continue;
+        Vector3 centre = other->GetPosition();
+        float dist = Unk_WsZoneDistance(centre, playerPos);
+        if (dist > p->m_outer)
+            continue;
+        if (dist < p->m_inner)
+            continue;
+        if (playerPos.z > centre.z + p->m_baseZ)
+            continue;
+        if (playerPos.z + 105.0f < centre.z)
+            continue;
+        if (dist < best)
+        {
+            best = dist;
+            zone = p;
+            zonePos = other->GetPosition();
+        }
+    }
+    if (zone != 0)
+    {
+        if (zone->m_push < 0.0f)
+        {
+            if (best > zone->m_inner)
+            {
+                efd::Point2 dir(playerPos.x - zonePos.x, playerPos.y - zonePos.y);
+                dir.Unitize();
+                float amount = (zone->m_push * dt < best - zone->m_inner) ? zone->m_push * dt : best - zone->m_inner;
+                velocity = efd::Point3(dir.x * amount, dir.y * amount, 0.0f);
+            }
+        }
+        else if (zone->m_push > 0.0f)
+        {
+            efd::Point2 dir(playerPos.x - zonePos.x, playerPos.y - zonePos.y);
+            dir.Unitize();
+            float amount = (zone->m_outer - best < zone->m_push * dt) ? zone->m_outer - best : zone->m_push * dt;
+            velocity = efd::Point3(dir.x * amount, dir.y * amount, 0.0f);
+        }
+        if (zone->m_lift != 0.0f)
+        {
+            float lift = 0.0f;
+            if (zone->m_lift > 0.0f)
+            {
+                float top = zonePos.z + zone->m_baseZ - playerPos.z;
+                lift = (top > 0.0f) ? top : 0.0f;
+                *lifted = 1;
+            }
+            velocity += efd::Point3::UNIT_Z * ((zone->m_lift * dt < lift) ? zone->m_lift * dt : lift);
+        }
+    }
+    return reinterpret_cast<const Vector3&>(velocity);
+}
+#endif  // !MS2_GMS2
 
 // Detaches and deletes the attached objects found below a scene root.
 // @0x141bc7100
@@ -5705,6 +6424,7 @@ public:
     void FUN_14142bb10();   // C3: was free FUN_14142bb10
 };
 void* FUN_14025e7c0();
+#ifndef MS2_GMS2
 class CInputKeyHandler   // C3: member view for the former free stand-ins
 {
 public:
@@ -5712,6 +6432,7 @@ public:
     bool IsKeyDown(int nKey, bool bDebugOnly, int nLevel);
     bool InjectKeyRelease(int nKey);
 };
+#endif  // !MS2_GMS2
 class CAutoFindTaxiStation   // C3: member view for the former free stand-ins
 {
 public:
@@ -5772,6 +6493,7 @@ void WorldService::FUN_141bcf9c0()
 MS2_REPLACE_METHOD(0x141BCF9C0, WorldService, FUN_141bcf9c0, 29, 0x569BE258);
 
 // @0x141bcf9f0
+#ifndef MS2_GMS2
 void WorldService::OnGameStart()
 {
     reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyGameStart()));
@@ -5780,14 +6502,55 @@ void WorldService::OnGameStart()
     FUN_140710590(packet);
     ResetIdleTimer();
 }
+#else   // MS2_GMS2
+__forceinline void Unk_WsOnGameStart(WorldService* pWorld)
+{
+    reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyGameStart()));
+    COutPacket packet(static_cast<int>(SendOp::Attendance), 0);
+    packet.WriteUInt8(1);
+    FUN_140710590(packet);
+    pWorld->ResetIdleTimer();
+}
+void WorldService::OnGameStart() { Unk_WsOnGameStart(this); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BCF9F0, WorldService, OnGameStart, 215, 0xCDF7A5C2);
 
 // @0x141bcfad0
+#ifndef MS2_GMS2
 void WorldService::NotifyChangeServer()
 {
     reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new ::NotifyChangeServer()));
 }
+#else   // MS2_GMS2
+__forceinline void Unk_WsNotifyChangeServer()
+{
+    reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new ::NotifyChangeServer()));
+}
+void WorldService::NotifyChangeServer() { Unk_WsNotifyChangeServer(); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BCFAD0, WorldService, NotifyChangeServer, 141, 0xB9666938);
+
+#ifdef MS2_GMS2
+// @0x141bca240
+void WorldService::FUN_141bca240()
+{
+    if (!GetLocalPlayer())
+        return;
+    if (((class GFxSceneService*)(void*)(((void*)CUserMail::GetGFxSceneService())))->GetSubSceneId() == 0x620001b)
+        return;
+    if (m_2b8)
+    {
+        Unk_WsOnGameStart(this);
+        m_2b8 = 0;
+    }
+    if (m_2bc)
+    {
+        Unk_WsNotifyChangeServer();
+        m_2bc = 0;
+    }
+    ((class CUIService*)(void*)(((void*)TSingleton<CUIService>::GetInstance())))->FUN_141adb880();
+}
+#endif  // MS2_GMS2
 
 // @0x141bcfb70
 int WorldService::IsServiceRunning()
@@ -5927,10 +6690,17 @@ MS2_REPLACE_METHOD(0x141BD0220, WorldService, FUN_141bd0220, 491, 0x24BE2162);
 // @0x141bd0420
 Unk_WsC_TagPtr WorldService::FUN_141bd0420(unsigned key)
 {
+#ifndef MS2_GMS2
     Unk_WsC_TagPtr tags;
     if (!FUN_141c06b80(&m_208, key, &tags))
         return 0;
     return tags;
+#else   // MS2_GMS2
+    Unk_WsC_TagPtr tags;
+    if (static_cast<Unk_WsM208*>(static_cast<void*>(&m_208))->Lookup(key, tags))
+        return tags;
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141BD0420, WorldService, FUN_141bd0420, 168, 0x2D2E6E0D);
 
@@ -6147,7 +6917,11 @@ Unk_WsC_GameObj* WorldService::FindObjectById(int id)
 MS2_REPLACE_METHOD(0x141BD1180, WorldService, FindObjectById, 109, 0xE58E3B6C);
 
 // C3: efd::DynamicCast<PC, Unk_WsC_GameObj> 0x140961420 (class 0x6200003)
+#ifndef MS2_GMS2
 class CNpc* CastToNpc(const efd::SmartPointer<GameObject>&);     // cast to class 0x6200028
+#else   // MS2_GMS2
+inline class CNpc* CastToNpc(const efd::SmartPointer<GameObject>& sp) { return efd::DynamicCast<CNpc>(sp); }
+#endif  // !MS2_GMS2
 // (FUN_141bdd5e0: efd::DynamicCast<CPet, CNpc>(efd::SmartPointer<CNpc>&), class 0x6200074)
 // @0x141bd1200
 Unk_WsC_GameObj* WorldService::FUN_141bd1200(int id)
@@ -6257,13 +7031,18 @@ void WorldService::FUN_141bd1750(ATL::CAtlList<Unk_WsC_GameObjPtr>* out)
         Unk_WsC_GameObjPtr obj = *static_cast<Unk_WsC_GameObjPtr*>(((void*)&((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&m_118))->GetValueAt((struct __POSITION*)(p))));
         if (obj->GetClassId() != 0x6200046)
             continue;
+#ifndef MS2_GMS2
         out->AddTail(obj);
+#else   // MS2_GMS2
+        reinterpret_cast<Unk_WsListInPlace*>(out)->AddTail(reinterpret_cast<const Unk_WsListObjPtr&>(obj));
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x141BD1750, WorldService, FUN_141bd1750, 205, 0x73C44E13);
 
                     // display name of an npc (member: this=rcx, hidden return=rdx)
 // @0x141bd1830
+#ifndef MS2_GMS2
 CStringW WorldService::GetObjectName(int id)
 {
     Unk_WsC_GameObjPtr sp = FindObjectById(id);
@@ -6280,6 +7059,27 @@ CStringW WorldService::GetObjectName(int id)
     }
     return CStringW(L"");
 }
+#else   // MS2_GMS2
+__forceinline Unk_WsC_GameObj* Unk_WsFindObject(void* map, int id)
+{
+    if (id == 0)
+        return 0;
+    Unk_WsC_GameObjPtr sp;
+    static_cast<Unk_Ws1F5*>(map)->Lookup(id, reinterpret_cast<efd::SmartPointer<GameObject>&>(sp));
+    return sp;
+}
+CStringW WorldService::GetObjectName(int id)
+{
+    Unk_WsC_GameObjPtr sp = Unk_WsFindObject(&m_0e8, id);
+    if (!sp)
+        return CStringW(L"");
+    if (CNpc* npc = static_cast<CNpc*>(Unk_WsQueryClass((Unk_WsC_GameObj*)sp, 0x6200028)))
+        return npc->GetName();
+    else if (Unk_WsC_GameObj* pc = static_cast<Unk_WsC_GameObj*>(Unk_WsQueryClass((Unk_WsC_GameObj*)sp, 0x6200003)))
+        return pc->GetName();
+    return CStringW(L"");
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BD1830, WorldService, GetObjectName, 318, 0x266B91D0);
 
 // @0x141bd1980
@@ -6311,13 +7111,22 @@ MS2_REPLACE_METHOD(0x141BD1A10, WorldService, GetObjectKind, 50, 0xF2F56B97);
 
 // opaque ATL map walk (COMDATs by VA)
 // (was) void* FUN_141bfeb30(ATL::CRBMap<unsigned, Unk_WsV0e8>* map);                       // m_0e8.GetHeadPosition
+#ifndef MS2_GMS2
 Unk_WsC_GameObjPtr* FUN_141c007a0(ATL::CRBMap<unsigned, Unk_WsV0e8>* map, void* pos);   // m_0e8.GetValueAt
+#else   // MS2_GMS2
+inline Unk_WsC_GameObjPtr* FUN_141c007a0(ATL::CRBMap<unsigned, Unk_WsV0e8>* map, void* pos) { return static_cast<Unk_WsC_GameObjPtr*>(Unk_WsValueAt<Unk_Ws1F5>(map, pos)); }
+#endif  // !MS2_GMS2
 // (was) void FUN_141bff0b0(ATL::CRBMap<unsigned, Unk_WsV0e8>* map, void** pos);            // m_0e8.GetNext
 Unk_WsC_GameObj* FUN_1417411e0(Unk_WsC_GameObj* p);                                // cast to class 0x6200011
 // (FUN_1417411e0_B: efd::DynamicCast<CDropItem, GameObject>(GameObject*), the m_0e8 value's actor handle)
 class Unk_BreakSelected* GetPetManager();   // C3: was GetPetManager
+#ifndef MS2_GMS2
 float LengthSquared(const Vector3& v);                                     // squared length
+#else   // MS2_GMS2
+inline float LengthSquared(const Vector3& v) { return v.x * v.x + v.y * v.y + v.z * v.z; }
+#endif  // !MS2_GMS2
 // @0x141bd1a50
+#ifndef MS2_GMS2
 Unk_WsC_GameObj* WorldService::FUN_141bd1a50(Unk_WsC_GameObj* self)
 {
     if (self == 0)
@@ -6357,6 +7166,55 @@ Unk_WsC_GameObj* WorldService::FUN_141bd1a50(Unk_WsC_GameObj* self)
     }
     return best;
 }
+#else   // MS2_GMS2
+struct Unk_WsDropState { char m_pad0[0x31c]; int m_31c; };     // a pickup that is being taken already
+inline float Unk_WsDistanceSquared(const Vector3& a, const Vector3& b)
+{
+    float x = a.x - b.x;
+    float y = a.y - b.y;
+    float z = a.z - b.z;
+    return x * x + y * y + z * z;
+}
+Unk_WsC_GameObj* WorldService::FUN_141bd1a50(Unk_WsC_GameObj* self)
+{
+    if (self == 0)
+        return 0;
+    Unk_WsC_GameObj* player = static_cast<Unk_WsC_GameObj*>(GetLocalPlayer());
+    if (player == 0)
+        return 0;
+    Unk_WsC_GameObj* best = 0;
+    float bestDist = FLT_MAX;
+    for (void* pos = reinterpret_cast<Unk_Ws1F5*>(&m_0e8)->GetHeadPosition(); pos; pos = Unk_WsNext(&m_0e8, pos))
+    {
+        Unk_WsC_GameObj* mob = (Unk_WsC_GameObj*)efd::DynamicCast<CDropItem, GameObject>((GameObject* const&)(GameObject*)*(efd::SmartPointer<GameObject>*)FUN_141c007a0(&m_0e8, pos));
+        if (mob == 0)
+            continue;
+        CItem* data = (CItem*)((CDropItem*)mob)->GetItem();
+        if (data == 0)
+            continue;
+        if (reinterpret_cast<Unk_WsDropState*>(mob)->m_31c != 0)
+            continue;
+        if (((CDropItem*)mob)->GetDropKind() == 0x3ed)
+        {
+            if (reinterpret_cast<GameObject*>(player)->GetObjectId() == ((CDropItem*)mob)->GetOwnerObjId())
+                continue;
+            if (((Unk_WsC_Config*)((CPetManager*)(void*)GetPetManager())->GetInfo())->m_d0 == 0)
+                continue;
+        }
+        if (!((CDropItem*)mob)->FUN_141190120(self->GetPosition(), 1, 0))
+            continue;
+        if (!FUN_14072fa70((Unk_SlotValueTable*)&((Unk_WsC_Config*)((CPetManager*)(void*)GetPetManager())->GetInfo())->m_grid, data->GetItemId(), data->GetRarity()))
+            continue;
+        float d = Unk_WsDistanceSquared(self->GetPosition(), mob->GetPosition());
+        if (d < bestDist)
+        {
+            bestDist = d;
+            best = mob;
+        }
+    }
+    return best;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BD1A50, WorldService, FUN_141bd1a50, 689, 0xEC8DDEAF);
 
 // @0x141bd1d10
@@ -6688,6 +7546,23 @@ Unk_WsC_MsgBoxPtr CreateMessageBox(int a, CStringW text, void* b, CStringW capti
 CStringW GetStringCommon(int stringId);                                               // string table lookup
 void FUN_140d73c60(Unk_WsC_MsgBoxPtr box);                                          // show
 void RemoveUnusedModels(egf::FlatModelManager* fm);
+
+#ifdef MS2_GMS2
+// The small accessors the image expands when the map has finished loading.
+inline void COptimizer::FUN_141c1ca80(int n) { *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x6c) = n; }
+inline void* GetControllerManager(void* p) { return *reinterpret_cast<void**>(static_cast<char*>(p) + 0x30); }
+inline float Unk_SeqAccess::FUN_140a53fa0(NiControllerSequence* p) { return *reinterpret_cast<float*>(reinterpret_cast<char*>(p) + 0x78); }
+inline int Unk_AkoLiftTarget::GetId() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x18); }
+inline int Unk_PpInteract::IsGuildPoster() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34) == 7; }
+// AddMarker, expanded at its one call from the map load.
+static __forceinline void Unk_WsAddMarkerInPlace(void* pNames, void* pEntities, MS2Ptr<Unk_WsB_Marker> marker)
+{
+    typedef ATL::CRBMap<CString, MS2Ptr<Unk_WsB_Marker> > MarkerNameMap;
+    static_cast<MarkerNameMap*>(pNames)->SetAt(reinterpret_cast<CBreakableObject*>(marker.operator->())->GetName(), marker);
+    typedef ATL::CRBMap<egf::Entity*, MS2Ptr<Unk_WsB_Marker> > MarkerEntityMap;
+    static_cast<MarkerEntityMap*>(pEntities)->SetAt(reinterpret_cast<CBreakableObject*>(marker.operator->())->GetEntity().data(), marker);
+}
+#endif  // MS2_GMS2
 // @0x141bcda90
 void WorldService::FUN_141bcda90()
 {
@@ -6741,9 +7616,9 @@ void WorldService::FUN_141bcda90()
                             efd::utf8string cfgName;
                             ent->GetPropertyValue<efd::utf8string>(0x86cdf438, cfgName);
                             NoticeMessage cfg;
-                            cfg.m_name = cfgName.c_str();
-                            cfg.m_flags = 0;
-                            ((efd::SmartPointer<NiAVObject>*)(void*)(&cfg.m_node))->operator=(((NiAVObject*)(void*)NiObject::DynamicCast(&NiNode::ms_RTTI, (class NiObject const*)(void*)(FUN_141b6ef70(ent->GetEntityID())))));
+                            cfg.m_name /*GMS2 cfg.m_strName*/ = cfgName.c_str();
+                            cfg.m_flags /*GMS2 cfg.m_nObject*/ = 0;
+                            ((efd::SmartPointer<NiAVObject>*)(void*)(&cfg.m_node /*GMS2 cfg.m_spNode*/))->operator=(((NiAVObject*)(void*)NiObject::DynamicCast(&NiNode::ms_RTTI, (class NiObject const*)(void*)(FUN_141b6ef70(ent->GetEntityID())))));
                             int handle = ((class CEffectService*)(void*)(((void*)TSingleton<CEffectService>::GetInstance())))->FUN_1411a49c0(*(class Unk_EffectTarget*)(&cfg));
                             if (handle != 0)
                                 ((ATL::CRBMap<unsigned __int64, int, ATL::CElementTraits<unsigned __int64>, ATL::CElementTraits<int>>*)(void*)(&m_648))->SetAt(ent->GetEntityIDValue(), handle);
@@ -6764,7 +7639,11 @@ void WorldService::FUN_141bcda90()
                 egf::Entity* ent = tags->GetAt(p);
                 MS2Ptr<CBreakableObject> obj(new CBreakableObject);
                 if (obj->vfunc_1(ent, 2) != 0)
+#ifndef MS2_GMS2
                     AddMarker(reinterpret_cast<MS2Ptr<Unk_WsB_Marker>&>(obj));
+#else   // MS2_GMS2
+                    Unk_WsAddMarkerInPlace(&m_4b0, &m_4e0, reinterpret_cast<MS2Ptr<Unk_WsB_Marker>&>(obj));
+#endif  // !MS2_GMS2
             }
         }
     }
@@ -6990,12 +7869,20 @@ void* FUN_141bf8700(void*);   // C3: was FUN_141bf8700
 void WorldService::SetShadowEnabled(char b)
 {
     efd::SmartPointer<Unk_WsA_Ref> svc((Unk_WsA_Ref*)egf::g_bapiContext.GetSystemServiceAs<Unk_HwService>());
+#ifndef MS2_GMS2
     for (Unk_Ws2e8Real::iterator it = reinterpret_cast<Unk_Ws2e8Real&>(m_2e8).begin(); it != reinterpret_cast<Unk_Ws2e8Real&>(m_2e8).end(); FUN_141bf8700(&it))
     {
         char* node = (char*)FUN_141bf7e70(&it) + 8;
         if (reinterpret_cast<void*>(reinterpret_cast<const egf::EntityPtr*>(node)->operator egf::Entity*()))
         {
             void* graph = FUN_141b6efc0(reinterpret_cast<const egf::EntityPtr*>(node)->operator egf::Entity*());
+#else   // MS2_GMS2
+    for (Unk_Ws2e8Real::iterator it = reinterpret_cast<Unk_Ws2e8Real&>(m_2e8).begin(); it != reinterpret_cast<Unk_Ws2e8Real&>(m_2e8).end(); ++it)
+    {
+        if (it->second)
+        {
+            void* graph = FUN_141b6efc0(it->second);
+#endif  // !MS2_GMS2
             if (graph)
                 SetShadowCaster((NiAVObject*)graph, reinterpret_cast<bool&>(b));
         }
@@ -7166,6 +8053,7 @@ MS2_REPLACE_METHOD(0x141BD3AE0, WorldService, FUN_141bd3ae0, 277, 0x97EE0FA4);
 
 typedef ATL::CRBMap<unsigned __int64, Unk_WsV0b8> Unk_WsD_Map0b8;
 // @0x141bd3c00
+#ifndef MS2_GMS2
 void WorldService::FUN_141bd3c00(bool b)
 {
     m_8f0 = b;
@@ -7176,7 +8064,31 @@ void WorldService::FUN_141bd3c00(bool b)
         ((Unk_WsD_FlagObj*)sp.operator->())->SetFlag(b);
     }
 }
+#else   // MS2_GMS2
+__forceinline void Unk_WsHideLobbyObjects(WorldService* pWorld, bool b)
+{
+    pWorld->m_8f0 = b;
+    void* pos = ((void*)((Unk_WsLobbyTree*)(void*)(&pWorld->m_0b8))->GetHeadPosition());
+    while (pos)
+    {
+        Unk_WsA_ObjPtr sp(*(Unk_WsA_ObjPtr*)&((Unk_WsLobbyTree*)(void*)(&pWorld->m_0b8))->GetNext(*(__POSITION**)(void**)(&pos))->m_value);
+        ((Unk_WsD_FlagObj*)sp.operator->())->SetFlag(b);
+    }
+}
+void WorldService::FUN_141bd3c00(bool b) { Unk_WsHideLobbyObjects(this, b); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BD3C00, WorldService, FUN_141bd3c00, 169, 0xD242A9D8);
+
+#ifdef MS2_GMS2
+// @0x141bbc4e0
+void WorldService::FUN_141bbc4e0()
+{
+    // GMS2: hides or shows the lobby objects only, nothing follows
+    if (m_298 == 0)
+        return;
+    Unk_WsHideLobbyObjects(this, (unsigned char)reinterpret_cast<Unk_WsPtred298*>(m_298.operator->())->m_1f0 == 0);
+}
+#endif  // MS2_GMS2
 
 // @0x141bd3cb0
 void WorldService::FUN_141bd3cb0(bool b) { m_914 = b; }
@@ -7238,7 +8150,11 @@ void WorldService::FUN_141bd3ec0(int id, char b)
 }
 MS2_REPLACE_METHOD(0x141BD3EC0, WorldService, FUN_141bd3ec0, 282, 0x8D373786);
 
+#ifndef MS2_GMS2
 unsigned* GetKeyAt(void* map, void* pos);          // m_148 key at pos
+#else   // MS2_GMS2
+inline const unsigned* GetKeyAt(void* map, void* pos) { return &static_cast<Unk_Ws1F4*>(map)->GetKeyAt(static_cast<POSITION>(pos)); }   // m_148 key at pos
+#endif  // !MS2_GMS2
 // key of the m_148 entry whose object has this id, else 0
 // @0x141bd3fe0
 unsigned WorldService::FUN_141bd3fe0(int id)
@@ -7299,6 +8215,7 @@ unsigned __int64 FUN_141bf7d60(void*);                  // operator->
 typedef MS2Ptr<GameObjectEffectNifCtx> Unk_WsD_EffectRef;   // m_848 value
 // effect message (add all): read the effect map from the stream and apply every effect to its entity
 // @0x141bd42f0
+#ifndef MS2_GMS2
 void WorldService::FUN_141bd42f0(void* pMsg)
 {
     *(class CInputStream*)(&static_cast<Unk_WsD_EffectMsg*>(pMsg)->m_stream) >> *reinterpret_cast<ATL::CAtlMap<unsigned, MS2Ptr<GameObjectEffectNifCtx> >*>(&m_848);
@@ -7312,6 +8229,42 @@ void WorldService::FUN_141bd42f0(void* pMsg)
                       ((Unk_WsA_EffectInfo*)FUN_141bf7d60(&sp))->m_rotation);
     }
 }
+#else   // MS2_GMS2
+template <class T> __forceinline CInputStream& Unk_WsReadRef(CInputStream& in, MS2Ptr<T>& sp)
+{
+    sp.AssignRaw(new T);
+    FUN_140474900(in, *sp);
+    return in;
+}
+template <class K, class V, class KTraits, class VTraits> __forceinline CInputStream& Unk_WsReadMap(CInputStream& in, ATL::CAtlMap<K, V, KTraits, VTraits>& map)
+{
+    unsigned nCount = in.ReadInt32();
+    for (unsigned i = 0; i < nCount; ++i)
+    {
+        V value;
+        K key;
+        Unk_WsReadRef(reinterpret_cast<CInputStream&>(reinterpret_cast<Unk_OSInput&>(in).Read6(key)), value);
+        map.SetAt(key, value);
+    }
+    return in;
+}
+void WorldService::FUN_141bd42f0(void* pMsg)
+{
+    typedef ATL::CAtlMap<unsigned, MS2Ptr<GameObjectEffectNifCtx> > EffectMap;
+    Unk_WsReadMap(*(class CInputStream*)(&static_cast<Unk_WsD_EffectMsg*>(pMsg)->m_stream), *reinterpret_cast<EffectMap*>(&m_848));
+    for (POSITION pos = reinterpret_cast<EffectMap*>(&m_848)->GetStartPosition(); pos; reinterpret_cast<EffectMap*>(&m_848)->GetNext(pos))
+    {
+        MS2Ptr<GameObjectEffectNifCtx> sp = reinterpret_cast<EffectMap*>(&m_848)->GetValueAt(pos);
+        GameObjectEffectNifCtx* ctx = sp.operator->();
+        void* entity = FUN_141bd1200(ctx->GetGameOID());
+        if (entity != 0 && reinterpret_cast<GameObject*>(entity)->FUN_14123dbd0() != 0)
+        {
+            Unk_WsA_EffectInfo* info = (Unk_WsA_EffectInfo*)ctx;
+            ((class PCBase*)(void*)(entity))->FUN_141678ad0(info->m_name, reinterpret_cast<bool&>(info->m_flag), info->m_scale, info->m_rotation);
+        }
+    }
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BD42F0, WorldService, FUN_141bd42f0, 410, 0xB4F0114C);
 
 // effect message (add one): read one effect, register it in m_848 and apply it
@@ -7361,7 +8314,11 @@ int WorldService::FUN_141bd4700(const std::set<unsigned __int64>& ids, Vector3* 
         return 0;
     float bestDist = 3.402823466e+38f;
     Unk_WsD_Actor* best = 0;
+#ifndef MS2_GMS2
     for (void* pos = ((void*)((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&m_118))->GetHeadPosition()); pos; m_118.GetNext(reinterpret_cast<POSITION&>(pos)))
+#else   // MS2_GMS2
+    for (void* pos = ((void*)((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&m_118))->GetHeadPosition()); pos; pos = Unk_WsNext(&m_118, pos))
+#endif  // !MS2_GMS2
     {
         Unk_WsD_Actor* obj = (Unk_WsD_Actor*)((void*)(void*)((ATL::CComPtrBase<Unk_RtePlayer>*)((void*)&((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&m_118))->GetValueAt((struct __POSITION*)(pos))))->operator Unk_RtePlayer*());
         if (obj->GetClassId() == 0x6200044)
@@ -7375,7 +8332,12 @@ int WorldService::FUN_141bd4700(const std::set<unsigned __int64>& ids, Vector3* 
         if (reinterpret_cast<PCBase*>(obj)->FUN_141656a80() == reinterpret_cast<PCBase*>(player)->FUN_141656a80())
             continue;
         unsigned __int64 id = reinterpret_cast<PCBase*>(obj)->FUN_141656a80();
+#ifndef MS2_GMS2
         if (ids.find(id) == ids.end())
+#else   // MS2_GMS2
+        std::set<unsigned __int64>::const_iterator it = ids.lower_bound(id);
+        if (it == ids.end() || id < *it)
+#endif  // !MS2_GMS2
             continue;
         float d = GetPlanarDistance(player->GetPosition(), obj->GetPosition());
         if (d < bestDist)
@@ -7412,7 +8374,11 @@ int WorldService::FindNearestNpcById(const std::set<unsigned>& ids, Vector3* pOu
     for (void* pos = (void*)((ATL::CRBTree<unsigned int, efd::SmartPointer<CNpc>, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<efd::SmartPointer<CNpc>>>*)(void*)(&m_148))->GetHeadPosition(); pos; ((ATL::CRBTree<unsigned int, efd::SmartPointer<CNpc>, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<efd::SmartPointer<CNpc>>>*)(void*)(&m_148))->GetNext(reinterpret_cast<POSITION&>(pos)))
     {
         Unk_WsD_Ref148 sp(((ATL::CRBTree<unsigned int, efd::SmartPointer<CNpc>, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<efd::SmartPointer<CNpc>>>*)(void*)(&m_148))->GetValueAt((POSITION)(pos)));
+#ifndef MS2_GMS2
         if (reinterpret_cast<PCBase*>((void*)sp.operator->())->IsDead() != 0)
+#else   // MS2_GMS2
+        if (reinterpret_cast<PCBase*>((void*)sp.operator->())->IsDeadState() != 0)
+#endif  // !MS2_GMS2
             continue;
         unsigned id = ((class CNpc*)(void*)((void*)sp.operator->()))->GetNpcId();
         if (ids.find(id) == ids.end())
@@ -7483,7 +8449,7 @@ int WorldService::FindNearestInteractObject(const std::set<int>& ids, Vector3* p
         int id = reinterpret_cast<CInteractObject*>(sp.operator->())->GetRowId();
         if (ids.find(id) == ids.end())
             continue;
-        float d = GetPlanarDistance(player->GetPosition(), reinterpret_cast<CInteractObject*>(sp.operator->())->GetPos());
+        float d = GetPlanarDistance /*GMS2 Unk_WsPlanarDistanceA*/(player->GetPosition(), reinterpret_cast<CInteractObject*>(sp.operator->())->GetPos());
         if (d < bestDist)
         {
             bestDist = d;
@@ -7638,6 +8604,7 @@ MS2_REPLACE_METHOD(0x141BD5FF0, WorldService, DispatchPendingNotifications, 363,
 
 // handle n1 entities of the near list m_088 and n2 of the far list m_098
 // @0x141bd6170
+#ifndef MS2_GMS2
 void WorldService::FUN_141bd6170(int n1, int n2)
 {
     for (int i = 0; i < n1; ++i)
@@ -7651,6 +8618,22 @@ void WorldService::FUN_141bd6170(int n1, int n2)
         m_098.pop_front();
     }
 }
+#else   // MS2_GMS2
+__forceinline void Unk_WsWorkVisibility(WorldService* pWorld, int n1, int n2)
+{
+    for (int i = 0; i < n1; ++i)
+    {
+        pWorld->UpdateEntityVisibility(pWorld->m_088.front().p);
+        pWorld->m_088.pop_front();
+    }
+    for (int j = 0; j < n2; ++j)
+    {
+        pWorld->UpdateEntityVisibility(pWorld->m_098.front().p);
+        pWorld->m_098.pop_front();
+    }
+}
+void WorldService::FUN_141bd6170(int n1, int n2) { Unk_WsWorkVisibility(this, n1, n2); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BD6170, WorldService, FUN_141bd6170, 189, 0xF01A0641);
 
 // opaque COMDATs by VA (entity property accessors)
@@ -7674,9 +8657,9 @@ void WorldService::UpdateEntityVisibility(void* entity)
                 if (visible)
                 {
                     bool off = false;
-                    SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0xa0b6b179, off);
+                    SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0xa0b6b179, off /*GMS2 false*/);
                     bool on = true;
-                    SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0x2a7fd9f4, on);
+                    SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0x2a7fd9f4, on /*GMS2 true*/);
                 }
                 m_088.push_back(*reinterpret_cast<Unk_WsElem*>(&entity));
                 return;
@@ -7694,7 +8677,7 @@ void WorldService::UpdateEntityVisibility(void* entity)
     {
         SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0xa0b6b179, inRange);
         bool outRange = !inRange;
-        SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0x2a7fd9f4, outRange);
+        SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0x2a7fd9f4, outRange /*GMS2 !inRange*/);
     }
     if (FUN_14059d930(dist - maxDist) < 1000.0f)
         m_088.push_back(*reinterpret_cast<Unk_WsElem*>(&entity));
@@ -7735,9 +8718,22 @@ void WorldService::FUN_141bd6520()
 }
 MS2_REPLACE_METHOD(0x141BD6520, WorldService, FUN_141bd6520, 349, 0xBF17F72D);
 
+#ifndef MS2_GMS2
 float FUN_141032e60(void* camera);
+#else   // MS2_GMS2
+struct Unk_WsCameraView { char m_pad_00[0x118]; MS2Ptr<CCameraMode> m_spMode; };    // the camera manager's mode
+inline float FUN_141032e60(void* camera)
+{
+    CCameraMode* pMode = static_cast<Unk_WsCameraView*>(camera)->m_spMode;
+    return pMode ? pMode->vfunc_22() * 180.0f / 3.1415927f : 0.0f;
+}
+#endif  // !MS2_GMS2
 // (MS2_WS_MYPC: see l.5136)
+#ifndef MS2_GMS2
 float Ceil(float f);                           // ceilf
+#else   // MS2_GMS2
+inline float Ceil(float f) { return ceilf(f); }
+#endif  // !MS2_GMS2
 // retune the view distance (m_0b4) from the camera and queue the m_088 / m_098 backlog
 // @0x141bd6690
 void WorldService::FUN_141bd6690()
@@ -7751,7 +8747,11 @@ void WorldService::FUN_141bd6690()
                 m_0b4 = 8000.0f;
         }
         m_0a8 = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(((class CameraMgr*)(void*)(((void*)TSingleton<CameraMgr>::GetInstance())))->FUN_140a17e10()));
+#ifndef MS2_GMS2
         FUN_141bd6170((int)Ceil((float)m_088.size() / 60.0f), (int)Ceil((float)m_098.size() / 300.0f));
+#else   // MS2_GMS2
+        Unk_WsWorkVisibility(this, (int)Ceil((float)m_088.size() / 60.0f), (int)Ceil((float)m_098.size() / 300.0f));
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x141BD6690, WorldService, FUN_141bd6690, 371, 0x64AF5C83);
@@ -7782,10 +8782,17 @@ void* FUN_140965780(void* sp);                          // SmartPointer get
 // @0x141bd6810
 void WorldService::FUN_141bd6810(char flag)
 {
+#ifndef MS2_GMS2
     FieldPropertySightRange* range = dynamic_cast<FieldPropertySightRange*>(FindFieldProperty(6));
     if (!range)
     {
         m_a90.reset();
+#else   // MS2_GMS2
+    FieldPropertySightRange* range = dynamic_cast<FieldPropertySightRange*>(Unk_WsFindProperty(this, 6));
+    if (!range)
+    {
+        m_a90.reset();
+#endif  // !MS2_GMS2
         m_a80 = 0;
         m_a98 = 0;
         return;
@@ -7832,7 +8839,17 @@ float FUN_1403812c0(FieldPropertySightRange* r);        // range.m_f1c
 float FUN_1403812e0(FieldPropertySightRange* r);        // range.m_f20
 float FUN_140381300(FieldPropertySightRange* r);        // range.m_f24
 bool FUN_141bd71e0(float dist, float limit, float* pFade);
+#ifndef MS2_GMS2
 class PCBase* FUN_1417dfaa0(class PCBase*);   // C3: was FUN_1417dfaa0
+#else   // MS2_GMS2
+inline PCBase* FUN_1417dfaa0(PCBase* p)
+{
+    PCBase* pOut = 0;
+    if (p != 0 && p->TypeCast(0x620004f, (void**)&pOut))
+        return pOut;
+    return 0;
+}
+#endif  // !MS2_GMS2
 void* GetEntityID(void* npc, void* nameBuf);          // display name
 void SetEntityHighlight(egf::EntityID id, bool a, unsigned b, bool c);   // nameplate fade
 // @0x141bd6c40
@@ -7877,7 +8894,11 @@ void WorldService::UpdateNpcVisibility(void* npcPtr, Vector3* center, FieldPrope
         return;
     bool special = false;
     int cls = reinterpret_cast<GameObject*>(npc)->FUN_14123bea0() ? reinterpret_cast<PCBase*>(npc)->GetCurStateId() : ((class PCBase*)(void*)(npc))->FUN_14166c960();
+#ifndef MS2_GMS2
     if (cls == 0xc || cls == 0x3f)
+#else   // MS2_GMS2
+    if (cls == 0xc || cls == 0x3f || cls == 0x42)   // 0x42: a state only the global client has
+#endif  // !MS2_GMS2
         special = true;
     bool hasOwner = efd::DynamicCast<CNpc, PCBase>((class PCBase*)(npc)) != 0;
     switch (state)
@@ -8092,7 +9113,11 @@ void WorldService::UpdateZoneFading()
         ((Unk_WsD_FadeObj*)MS2_WS_MYPC(m_2d8))->SetAlpha(std::min<float>(a, *fadeAlpha), false);
         ((class PC*)(void*)(MS2_WS_MYPC(m_2d8)))->SetFaded(true);
     }
+#ifndef MS2_GMS2
     for (void* pos = ((void*)((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&m_118))->GetHeadPosition()); pos; m_118.GetNext(reinterpret_cast<POSITION&>(pos)))
+#else   // MS2_GMS2
+    for (void* pos = ((void*)((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&m_118))->GetHeadPosition()); pos; pos = Unk_WsNext(&m_118, pos))
+#endif  // !MS2_GMS2
     {
         TPtr<PC> holder = reinterpret_cast<const TPtr<PC>&>(m_118.GetValueAt(reinterpret_cast<POSITION>(pos)));
         if (reinterpret_cast<const TPtr<PCBase>&>(holder) == 0)
@@ -8311,7 +9336,7 @@ bool WorldService::FUN_141bd8860(void* pNpc)
             if (it != WS_MAP990.end())
             {
                 bool on = true;
-                SetCachedBoolProperty((class Unk_CachedEntity*)(ent.data()), 0xa0b6b179, on);
+                SetCachedBoolProperty((class Unk_CachedEntity*)(ent.data()), 0xa0b6b179, on /*GMS2 true*/);
                 WS_SHOWER(pNpc)->SetAlpha(it->second->GetAlpha());
                 WS_MAP990.erase(it);
                 WS_MAP980.insert(std::make_pair(WS_SHOWER(pNpc)->GetEntityID(), WS_SHOWER(pNpc)));
@@ -8320,7 +9345,7 @@ bool WorldService::FUN_141bd8860(void* pNpc)
             else if (!visible)
             {
                 bool on = true;
-                SetCachedBoolProperty((class Unk_CachedEntity*)(ent.data()), 0xa0b6b179, on);
+                SetCachedBoolProperty((class Unk_CachedEntity*)(ent.data()), 0xa0b6b179, on /*GMS2 true*/);
                 WS_MAP980.insert(std::make_pair(WS_SHOWER(pNpc)->GetEntityID(), WS_SHOWER(pNpc)));
                 return true;
             }
@@ -8368,7 +9393,7 @@ bool WorldService::FUN_141bd8ae0(void* pNpc)
             if (it != WS_MAP980.end())
             {
                 bool on = true;
-                SetCachedBoolProperty((class Unk_CachedEntity*)(ent.data()), 0xa0b6b179, on);
+                SetCachedBoolProperty((class Unk_CachedEntity*)(ent.data()), 0xa0b6b179, on /*GMS2 true*/);
                 WS_HIDER(pNpc)->SetAlpha(it->second->GetAlpha());
                 WS_MAP980.erase(it);                        // 0x141bee5d0: releases the shower
                 hidden = true;
@@ -8378,7 +9403,7 @@ bool WorldService::FUN_141bd8ae0(void* pNpc)
                 if (flagged)
                     reinterpret_cast<HardwareInstancingService*>(mgr.operator->())->FUN_1413d6e60(ent, false);
                 bool on = true;
-                SetCachedBoolProperty((class Unk_CachedEntity*)(ent.data()), 0xa0b6b179, on);
+                SetCachedBoolProperty((class Unk_CachedEntity*)(ent.data()), 0xa0b6b179, on /*GMS2 true*/);
                 WS_MAP990.insert(std::make_pair(WS_HIDER(pNpc)->GetEntityID(), WS_HIDER(pNpc)));   // add-refs the hider
                 return true;
             }
@@ -8434,7 +9459,11 @@ void WorldService::StartTimeScale(float scale, float scale2, float duration, int
     m_9c0 = scale;
     m_9c4 = scale2;
     m_9bc = mode;
+#ifndef MS2_GMS2
     m_9b8 = GetTickCountMs2() + (int)FUN_14028d260(duration);
+#else   // MS2_GMS2
+    m_9b8 = (int)FUN_14028d260(duration) + GetTickCountMs2();
+#endif  // !MS2_GMS2
     m_9c8 = GetTickCountMs2();
     ((class CMainSystem*)(void*)(((void*)TSingleton<CMainSystem>::GetInstance())))->SetTimeScale(scale);
 }
@@ -8495,6 +9524,7 @@ MS2_REPLACE_METHOD(0x141BD9410, WorldService, ShowDebugTooltip, 905, 0x5C6D96DE)
 void FUN_141bf1870(Unk_WsP16* self, const Unk_WsVad0* src);   // holder copy ctor
 // remove the debug tooltip of an object
 // @0x141bd97a0
+#ifndef MS2_GMS2
 void WorldService::RemoveDebugTooltip(unsigned __int64 id)
 {
     if (m_ad0.find(id) != m_ad0.end())
@@ -8506,6 +9536,21 @@ void WorldService::RemoveDebugTooltip(unsigned __int64 id)
         reinterpret_cast<WsReal::Mapad0&>(m_ad0).erase(id);
     }
 }
+#else   // MS2_GMS2
+void WorldService::RemoveDebugTooltip(unsigned __int64 id)
+{
+    typedef std::map<unsigned __int64, MS2Ptr<UIDebugTooltip> > TipMap;
+    TipMap& tips = reinterpret_cast<TipMap&>(m_ad0);
+    if (tips.find(id) != tips.end())
+    {
+        MS2Ptr<UIDebugTooltip> tip = tips[id];
+        tip->FUN_14191aa70();
+        std::pair<TipMap::iterator, TipMap::iterator> range = tips.equal_range(id);   // erase(id), in place
+        std::distance(range.first, range.second);
+        tips.erase(range.first, range.second);
+    }
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BD97A0, WorldService, RemoveDebugTooltip, 198, 0x97D72F07);
 
 extern int DAT_143add400[];                             // per-class table
@@ -8621,7 +9666,7 @@ MS2_REPLACE_METHOD(0x141BD9DA0, WorldService, FUN_141bd9da0, 173, 0x270BEE45);
 // @0x141bd9c20
 void WorldService::FUN_141bd9c20(Unk_WsD_Msg* msg)
 {
-    char kind = (&msg->m_body)->GetKind();
+    char /*GMS2 unsigned char*/ kind = (&msg->m_body)->GetKind();
     switch (kind)
     {
     case 0:
@@ -8748,10 +9793,18 @@ void WorldService::FUN_141bda490(unsigned key, void* pOutList)
     Unk_WsC_TagPtr holder = FUN_141bd0420(key);
     if (holder == (Unk_WsB_EntityList*)0)
         return;
+#ifndef MS2_GMS2
     ((std::vector<efd::SmartPointer<egf::Entity>, std::allocator<efd::SmartPointer<egf::Entity>>>*)(void*)(pOutList))->clear();
+#else   // MS2_GMS2
+    Unk_WsClear(static_cast<std::vector<efd::SmartPointer<egf::Entity> >*>(pOutList));
+#endif  // !MS2_GMS2
     ((std::vector<efd::SmartPointer<egf::Entity>, std::allocator<efd::SmartPointer<egf::Entity>>>*)(void*)(pOutList))->reserve(reinterpret_cast<unsigned __int64>(FUN_140b285a0(holder.operator->())));
     for (void* pos = ((void*)((ATL::CAtlList<efd::SmartPointer<egf::Entity>, ATL::CElementTraits<efd::SmartPointer<egf::Entity>>>*)(void*)(holder.operator->()))->GetHeadPosition()); pos; ((ATL::CAtlList<efd::SmartPointer<egf::Entity>, ATL::CElementTraits<efd::SmartPointer<egf::Entity>>>*)(void*)(holder.operator->()))->GetNext(reinterpret_cast<POSITION&>(pos)))
+#ifndef MS2_GMS2
         PushBackEntityPtr(pOutList, ((void*)&((ATL::CAtlList<efd::SmartPointer<egf::Entity>, ATL::CElementTraits<efd::SmartPointer<egf::Entity>>>*)(void*)(holder.operator->()))->GetAt((struct __POSITION*)(pos))));
+#else   // MS2_GMS2
+        static_cast<std::vector<efd::SmartPointer<egf::Entity> >*>(pOutList)->push_back(reinterpret_cast<ATL::CAtlList<efd::SmartPointer<egf::Entity> >*>(holder.operator->())->GetAt(reinterpret_cast<POSITION>(pos)));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141BDA490, WorldService, FUN_141bda490, 232, 0x3DE57349);
 
@@ -8884,7 +9937,11 @@ void WorldService::SetResearchDialogStatus(CStringA text)
 }
 MS2_REPLACE_METHOD(0x141BDAC80, WorldService, SetResearchDialogStatus, 108, 0x2545F22D);
 
+#ifndef MS2_GMS2
 unsigned __int64 FUN_141bf7d80(void*);                         // operator->
+#else   // MS2_GMS2
+inline unsigned __int64 FUN_141bf7d80(void* p) { return reinterpret_cast<unsigned __int64>(static_cast<MS2Ptr<Unk_WsPtredaa0>*>(p)->operator->()); }
+#endif  // !MS2_GMS2
 // (the CRandomTargetEffectController member view is above WorldService::LoadMap)
 //
 //
@@ -8897,7 +9954,7 @@ void WorldService::FUN_141bdad00(int kind, Unk_WsD_Msg* msg)
         return;
     switch (kind)
     {
-    case 0x17:
+    case 0x17 /*GMS2 0x16*/:
     {
         CAtlArray<int> ids;
         unsigned count = (&msg->m_body)->ReadInt();
@@ -8907,7 +9964,7 @@ void WorldService::FUN_141bdad00(int kind, Unk_WsD_Msg* msg)
         ((class CRandomTargetEffectController*)(void*)FUN_141bf7d80(&m_aa0))->StartSequence(reinterpret_cast<const CAtlArray<unsigned int>&>(ids), name);
         return;
     }
-    case 0x18:
+    case 0x18 /*GMS2 0x17*/:
     {
         CAtlArray<int> ids;
         unsigned count = (&msg->m_body)->ReadInt();
@@ -8917,7 +9974,7 @@ void WorldService::FUN_141bdad00(int kind, Unk_WsD_Msg* msg)
         ((class CRandomTargetEffectController*)(void*)FUN_141bf7d80(&m_aa0))->StartFlicker(reinterpret_cast<const CAtlArray<unsigned int>&>(ids), name);
         return;
     }
-    case 0x19:
+    case 0x19 /*GMS2 0x18*/:
         ((class CRandomTargetEffectController*)(void*)(FUN_141bf7d80(&m_aa0)))->Stop();
         break;
     }
@@ -9161,6 +10218,12 @@ class SkillLevelData   // C3: member view for the former free stand-ins
 public:
     unsigned short GetLevel();
 };
+
+#ifdef MS2_GMS2
+// Read in place by the global client's build: the skill id at +0x28, the level at +0x24.
+inline unsigned int SkillData::GetId() { return *reinterpret_cast<const unsigned*>(reinterpret_cast<const char*>(this) + 0x28); }
+inline unsigned short SkillLevelData::GetLevel() { return *reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(this) + 0x24); }
+#endif  // MS2_GMS2
 Unk_UtilFloat3 CopyFloat3(const Unk_UtilFloat3* pVec);              // identity copy (util.cpp)
 //
 // effects
@@ -9319,6 +10382,12 @@ void WorldService::FUN_141bc3560()
     }
 
     // Objects (m_118) carrying a sensor that the local player does not own: enter packet 0x2a.
+
+#ifdef MS2_GMS2
+    bool bEnemyRescuable = false;                       // knocked down players of the other side count too where the map allows it
+    if (MS2Ptr<CGroggyData> spGroggy = GetGroggyData(GetFieldId()))
+        bEnemyRescuable = spGroggy->m_bEnemyRescuable;
+#endif  // MS2_GMS2
     for (void* gp = ((void*)((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&m_118))->GetHeadPosition()); gp != 0; m_118.GetNext(reinterpret_cast<POSITION&>(gp)))
     {
         Unk_WsF_GameObj* obj = ((Unk_WsF_GameObj*)(void*)((ATL::CComPtrBase<Unk_RtePlayer>*)((void*)&((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&m_118))->GetValueAt((struct __POSITION*)(gp))))->operator Unk_RtePlayer*());
@@ -9330,7 +10399,11 @@ void WorldService::FUN_141bc3560()
         void* localPlayer = GetLocalPlayer();
         if (localPlayer == 0)
             continue;
+#ifndef MS2_GMS2
         if (obj->IsOwnedBy(GetLocalPlayer()))
+#else   // MS2_GMS2
+        if (!(reinterpret_cast<PCBase*>(obj)->FUN_140bac4d0() && bEnemyRescuable) && obj->IsOwnedBy(GetLocalPlayer()))
+#endif  // !MS2_GMS2
             continue;
 
         int bFound = 0;
@@ -9408,12 +10481,16 @@ public:
     void BindClock();
     void Update();
 };
+#ifndef MS2_GMS2
 class CFileSystem* GetFileSystem();   // C3: was FUN_140166420
 class CFileSystem   // C3: member view for the former free stand-ins
 {
 public:
     void PurgeExpiredCache();
 };
+#else   // MS2_GMS2
+#include "ms2/commonfiles/filesystem.h"
+#endif  // !MS2_GMS2
 // m_1a8 head: register a freshly created object
 // (GetCount 0x141bfe6a0 is the m_848 map's)
 Unk_WsV1a8* FUN_141c00740(void*, void*);               // m_1a8.GetValueAt
@@ -9611,7 +10688,11 @@ efd::AsyncResult WorldService::OnTick()
                     for (unsigned __int64 i = 0; i < entries->GetCount(); ++i)
                     {
                         MS2Ptr<CItemLoadInfo> entry(entries->GetAt(i));
+#ifndef MS2_GMS2
                         if (FUN_141bf7c90(&entry))
+#else   // MS2_GMS2
+                        if (entry.get() != 0)
+#endif  // !MS2_GMS2
                         {
                             if (entry->m_type == 0)
                                 reinterpret_cast<PC*>(actor)->FUN_141656580(entry->m_item, (__int64)&entry->m_nifs);
@@ -9623,7 +10704,11 @@ efd::AsyncResult WorldService::OnTick()
                     }
                     ((class PC*)(class Unk_WsG_Actor*)(actor))->FUN_141656710();
                     int classId = actor->GetClassId();
+#ifndef MS2_GMS2
                     if (classId == 0x6200004 || classId == 0x6200046)
+#else   // MS2_GMS2
+                    if (classId == 0x6200004 || classId == 0x6200044 || classId == 0x6200046)
+#endif  // !MS2_GMS2
                         ((class Unk_WsG_Sys6a840*)GetItemEventDispatcher())->OnSpecialActorRefreshed(classId, actorId);
                 }
             }
@@ -9733,8 +10818,10 @@ efd::AsyncResult WorldService::OnTick()
 
     if (((class CameraMgr*)(class Unk_WsG_Camera*)(G_Camera()))->FUN_140a18070() != 0)
         ((class CameraMgr*)(class Unk_WsG_Camera*)(G_Camera()))->Update(dt);
+#ifndef MS2_GMS2
     UpdateAmbientLight(dt);
     UpdateDirectionalLight(dt);
+#endif  // !MS2_GMS2
 
     // ---- expire timed effects (one per frame) ----
     for (void* pos = reinterpret_cast<Unk_Ws1GoList*>(&m_178)->GetHeadPosition(); pos != 0;)
@@ -9763,7 +10850,11 @@ efd::AsyncResult WorldService::OnTick()
             Unk_WsG_RegionRef entry(((ATL::CAtlMap<unsigned int, MS2Ptr<CProxyGameObject>, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<MS2Ptr<CProxyGameObject>>>*)(void*)(&m_930))->GetValueAt((struct __POSITION*)(pos)));
             if (reinterpret_cast<CProxyGameObject*>(entry.operator->())->FUN_1416c2090())
             {
+#ifndef MS2_GMS2
                 MS2Ptr<CNpcData> zone(reinterpret_cast<CProxyGameObject*>(entry.operator->())->GetNpcData());
+#else   // MS2_GMS2
+                MS2Ptr<NpcDataCli> zone = reinterpret_cast<CProxyGameObject*>(entry.operator->())->GetNpcData();
+#endif  // !MS2_GMS2
                 if (((Unk_WsG_Zone*)(void*)zone.get()) != 0 && 0.0f < MS2_WS_ZONE(zone)->m_range && bestValue < MS2_WS_ZONE(zone)->m_value)
                 {
                     float dist = GetPlanarDistance(G_Player(&m_2d8)->GetPosition(), reinterpret_cast<CProxyGameObject*>(entry.operator->())->GetPosition());
@@ -9838,12 +10929,18 @@ efd::AsyncResult WorldService::OnTick()
         UpdateLiftConditions();
         FUN_141bd3ae0();
     }
+#ifndef MS2_GMS2
     ((class CDebugConsole*)(class Unk_WsG_Sys168200*)(((class Unk_WsG_Sys168200*)CDebugConsole::GetInstance())))->FUN_141168540();
+#endif  // !MS2_GMS2
     m_928 = 0;
 
     // ---- camera zoom controller follows the ambience result ----
     int camMode = ((class CameraMgr*)(class Unk_WsG_Camera*)(G_Camera()))->GetModeType();
+#ifndef MS2_GMS2
     if (camMode == 2 || camMode == 0x13)
+#else   // MS2_GMS2
+    if (camMode == 2)
+#endif  // !MS2_GMS2
     {
         Unk_WsG_CamCtl* ctl = ((class Unk_WsG_CamCtl*)((class CameraMgr*)(class Unk_WsG_Camera*)(G_Camera()))->GetMode());
         if (ctl != 0)
@@ -9976,7 +11073,11 @@ int WorldService::FUN_141bbc580(int resetFlag, int mapId)
     m_2b4 = 0;
     m_2a8 = 1;
 
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> mapInfo = CFieldDataCli::Find(mapId);
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> mapInfo = CFieldData::FindField(mapId);
+#endif  // !MS2_GMS2
     if (mapInfo.get())
     {
         CString urn;
@@ -9990,6 +11091,7 @@ int WorldService::FUN_141bbc580(int resetFlag, int mapId)
     ((class COptimizer*)(void*)(GetOptimizer()))->Reset();
     SetProxyVisible(0);
 
+#ifndef MS2_GMS2
     ecrPhysX::PropService* pPropService = reinterpret_cast<Unk_ServiceManager*>(GetServiceManager())->GetSystemServiceAs<ecrPhysX::PropService>();
     if (pPropService)
     {
@@ -10000,6 +11102,7 @@ int WorldService::FUN_141bbc580(int resetFlag, int mapId)
         sceneName = FUN_1414d7990(sceneName);
         pPropService->SetDebugRender(sceneName, false);
     }
+#endif  // !MS2_GMS2
 
     for (std::map<unsigned __int64, Unk_WsVad0>::iterator it = m_ad0.begin(); it != m_ad0.end(); ++it)
         reinterpret_cast<MS2Ptr<UIDebugTooltip>&>(it->second)->FUN_14191aa70();
@@ -10088,8 +11191,11 @@ int WorldService::FUN_141bbc580(int resetFlag, int mapId)
     reinterpret_cast<Unk_Ws1M2f8*>(&m_2f8)->RemoveAll();
     ((std::_Tree<std::_Tmap_traits<egf::EntityID, __int64, std::less<egf::EntityID>, std::allocator<std::pair<egf::EntityID const, __int64>>, 0>>*)(void*)(&m_ab0))->clear();
     m_348 = (Unk_WsElem*)0;
+#ifndef MS2_GMS2
     if (m_340)
         ((class CWireframeManager*)(class CWireframeManager*)(m_340.get()))->ClearEntities();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     ClearFieldProperties();
     if (GetTextureLayerManager())
         ((class LayerManager*)(class TextureLayerManager*)(GetTextureLayerManager()))->Clear();
@@ -10143,7 +11249,11 @@ MS2_REPLACE_METHOD(0x141BBC580, WorldService, FUN_141bbc580, 3841, 0x78BD0E2F);
 // ==== functions from part I ====
 
 
+#ifndef MS2_GMS2
 extern unsigned char DAT_142ffa104[];                                      // "Box"
+#else   // MS2_GMS2
+#define DAT_142ffa104 "Box"
+#endif  // !MS2_GMS2
 
 // ---- callees ----
 // void FUN_140aeb540(void* camera, egf::EntityID id, Unk_WsI_CameraTarget* pTarget);   (CameraMgr::SaveSetting)
@@ -10184,7 +11294,11 @@ unsigned __int64 FUN_141bf7ad0(void*, void*); // m_ab0[key]
 // sounds / logs
 void Unk_AdditionalLog(class CLogString*, int, int, wchar_t const*);   // C3: was FUN_1401859c0
 bool FUN_140de8e30(const std::string& s, const char* lit);      // equals
+#ifndef MS2_GMS2
 bool FUN_140de8e30(const efd::utf8string& s, const char* lit);
+#else   // MS2_GMS2
+inline bool FUN_140de8e30(const efd::utf8string& s, const char* lit) { return s == lit; }
+#endif  // !MS2_GMS2
 void* FUN_140876480(void* out, int cat);                        // memory hint helper, returns int*
 void* FUN_14208a860(size_t cb, int hint);                       // operator new with hint
 // m_348 viewed as worldservice_5's efd::SmartPointer<Unk_Ws5RefA> (operator== 0x141bf7200)
@@ -10422,6 +11536,7 @@ void WorldService::FUN_141bbd640(const egf::EntityChangeMessage* pMsg, efd::Cate
             const bool waiting = true;
             SetCachedBoolProperty((class Unk_CachedEntity*)(pEntity), 0x2a7fd9f4, waiting);
         }
+#ifndef MS2_GMS2
         efd::AssetID asset;
         if (pEntity->GetPropertyValue<efd::AssetID>(0x770e5fc6, asset) == 0)
         {
@@ -10435,6 +11550,7 @@ void WorldService::FUN_141bbd640(const egf::EntityChangeMessage* pMsg, efd::Cate
                     ((class CEffectService*)(void*)(((void*)TSingleton<CEffectService>::GetInstance())))->FUN_1411ab090(category.c_str());
             }
         }
+#endif  // !MS2_GMS2
     }
 
     if (pEntity->GetModel()->ContainsModel(0x88e407ac))
@@ -10517,7 +11633,9 @@ void WorldService::FUN_141bbd640(const egf::EntityChangeMessage* pMsg, efd::Cate
         if (m_ad0.find(entityId) == m_ad0.end())
         {
             CStringA nameText;
+#ifndef MS2_GMS2
             nameText.Format("Portal( %d )", portalId);
+#endif  // !MS2_GMS2
             CStringW descText;
             descText.Format(L"Target ID(%d), FieldID(%d, %s)", targetId, fieldId,
                             (LPCWSTR)TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, fieldId));
@@ -10563,7 +11681,10 @@ efd::AsyncResult WorldService::OnInit()
     m_spMessageService->Subscribe(this, ((Unk_FcAnimSvc*)FUN_141b6f910())->GetCatAnim());
     FUN_141773630(((void*)((class ApplyEffect*)(void*)(((void*)TSingleton<ApplyEffect>::GetInstance())))->GetSoftParticles()));
 
+#ifndef MS2_GMS2
     m_340 = new (efd::MemHint(efd::MemHint::NONE)) CWireframeManager;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
     ((CCrashManager*)(void*)TSingleton<CrashManagerCli>::GetInstance())->AddCallback(TFunctor<void, EmptyParam>(this, &WorldService::WriteCrashLog));
     ((CCrashManager*)(void*)TSingleton<CrashManagerCli>::GetInstance())->AddCallback(TFunctor<void, EmptyParam>((COptimizer*)(void*)GetOptimizer(), &COptimizer::WriteSystemInfoToCrashLog));
@@ -10590,6 +11711,7 @@ efd::AsyncResult WorldService::OnShutdown()
         m_spMessageService->Unsubscribe(this, egfPhysX::kCAT_egfPhysXMessage);
         m_spMessageService->Unsubscribe(this, ((Unk_FcAnimSvc*)FUN_141b6f910())->GetCatAnim());
     }
+#ifndef MS2_GMS2
     m_340 = 0;
     if (m_8c8)
     {
@@ -10601,6 +11723,7 @@ efd::AsyncResult WorldService::OnShutdown()
         delete m_8d0;
         m_8d0 = 0;
     }
+#endif  // !MS2_GMS2
     ((std::_Tree<std::_Tset_traits<IWorldServiceCallback *, std::less<IWorldServiceCallback *>, std::allocator<IWorldServiceCallback *>, 0>>*)(void*)(&m_048))->clear();               // std::set<void*>::clear (this copy; unit_141bb15d0 owns the table row of the other one)
     FUN_141bbc580(0, 0);
     if (((Unk_WsME_Worker*)(void*)TSingleton<CItemLoader>::GetInstance()))
@@ -10741,7 +11864,11 @@ void FUN_141bd56b0(WorldService* self)
 
         if (checkObjects)
         {
+#ifndef MS2_GMS2
             for (void* pos2 = ((void*)((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&self->m_118))->GetHeadPosition()); pos2 != 0; self->m_118.GetNext(reinterpret_cast<POSITION&>(pos2)))
+#else   // MS2_GMS2
+            for (void* pos2 = ((void*)((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&self->m_118))->GetHeadPosition()); pos2 != 0; Unk_WsStep(&self->m_118, pos2))
+#endif  // !MS2_GMS2
             {
                 Unk_WsC_GameObj* obj = ((Unk_WsC_GameObj*)(void*)((ATL::CComPtrBase<Unk_RtePlayer>*)((void*)&((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(void*)(&self->m_118))->GetValueAt((struct __POSITION*)(pos2))))->operator Unk_RtePlayer*());
                 Vector3 at = obj->GetPosition();
@@ -10778,8 +11905,13 @@ MS2_REPLACE(0x141BD56B0, FUN_141bd56b0, 2013, 0xE62FBE45);
 Unk_WsD_LockGuard* FUN_140163940(Unk_WsD_LockGuard* g, CLockCriticalSection* lock);
 int FUN_140164a80(Unk_WsD_LockGuard* g);
 void FUN_1401643b0(Unk_WsD_LockGuard* g);
+#ifndef MS2_GMS2
 unsigned __int64 FUN_141bf7b90(void*, unsigned __int64);   // m_a00[i]
 unsigned __int64 FUN_141bf7bc0(void*, unsigned __int64);   // m_a18[i]
+#else   // MS2_GMS2
+inline unsigned __int64 FUN_141bf7b90(void* v, unsigned __int64 i) { return reinterpret_cast<unsigned __int64>(static_cast<std::vector<Unk_WsVa00>*>(v)->data() + i); }
+inline unsigned __int64 FUN_141bf7bc0(void* v, unsigned __int64 i) { return reinterpret_cast<unsigned __int64>(static_cast<std::vector<Unk_WsVa18>*>(v)->data() + i); }
+#endif  // !MS2_GMS2
 // apply the queued (name, text) entries to their display-image props, then clear the queue
 // @0x141bdb1b0
 void FUN_141bdb1b0(WorldService* self)
@@ -10824,7 +11956,11 @@ void FUN_141bdb390(WorldService* self)
                 continue;
             img->ApplyRankEntry(rank);
         }
+#ifndef MS2_GMS2
         self->m_a18.clear();
+#else   // MS2_GMS2
+        Unk_WsClear(&self->m_a18);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE(0x141BDB390, FUN_141bdb390, 515, 0xC36C8B1B);
@@ -10834,12 +11970,24 @@ MS2_REPLACE(0x141BDB390, FUN_141bdb390, 515, 0xC36C8B1B);
 // ==== functions from part J ====
 
 
+#ifndef MS2_GMS2
 extern const char DAT_142ffa22c[];                       // map-id prefix tokens (two-digit category of "%08d")
 extern const char DAT_142ffa244[];
 extern const char DAT_142ffa25c[];
 extern const char DAT_142ffa29c[];
 extern const char DAT_142ffa2ac[];
+#else   // MS2_GMS2
+#define DAT_142ffa22c "00"
+#define DAT_142ffa244 "01"
+#define DAT_142ffa25c "02"
+#define DAT_142ffa29c "03"
+#define DAT_142ffa2ac "04"
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 size_t FUN_141c2eee0(const efd::utf8string* s);              // utf8string::size
+#else   // MS2_GMS2
+inline size_t FUN_141c2eee0(const efd::utf8string* s) { return s->size(); }
+#endif  // !MS2_GMS2
 bool FUN_140de8e30(const efd::utf8string& a, const char* lit);   // utf8string equals C string
 // map category from the eight-digit zero padded id: digits 2..3 select the kind (0..4), default 2
 // @0x141bd34b0

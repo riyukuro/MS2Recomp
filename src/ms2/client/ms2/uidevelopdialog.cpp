@@ -84,11 +84,23 @@ public:
 // The 16-byte handle FUN_1409e7dc0 looks the movie root up with.
 MS2Ptr<AScript> FUN_1409e7dc0(int nLayer, const Scaleform::GFx::Value& v);
 
+#ifdef MS2_GMS2
+inline MS2Ptr<AScript> FUN_1409e7dc0(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<AScript> sp(new ASObj(v, nMovieId));
+    return sp;
+}
+#endif  // MS2_GMS2
+
 namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 #define DAT_143b059e8 (*(char*)&egf::g_bapiContext)          // C3: was extern char DAT_143b059e8
 class Unk_ServiceManager* GetServiceManager();
 struct Unk_DvCell { char m_00; };                                       // the cell GetPropService reads
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
+
+#ifdef MS2_GMS2
+extern int g_nReloadMagicData;                                          // magicdata.cpp
+#endif  // MS2_GMS2
 void SetHardwareInstancing(bool b);
 class CMainSystem;
 class CMainSystem   // C3: member view for the former free stand-ins
@@ -180,7 +192,7 @@ void UIDevelopDialog::OnLoadComplete()
     obj.SetBoolMember("physXDebugRender", bPhysXDebug);
     obj.SetBoolMember("enableEffect", TSingleton<CEffectService>::GetInstance()->IsEnabled());
     obj.SetBoolMember("showInstancing", m_bShowInstancing);
-    obj.SetBoolMember("reloadMagicData", false);
+    obj.SetBoolMember("reloadMagicData", false /*GMS2 g_nReloadMagicData != 0*/);
     obj.SetMemberFloat("gameSpeed", 1.0f);
     obj.SetBoolMember("oneInstancing", m_bOneInstancing);
     obj.SetMemberFloat("dropItemHeight", m_fDropItemHeight);
@@ -234,6 +246,12 @@ int UIDevelopDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value*
         return 1;
     }
     else if (_stricmp("OnCheckReloadMagicData", szMethod) == 0) {
+
+#ifdef MS2_GMS2
+        ASData data;
+        if (data.SetArgsIfAny(pArgs, nArgs))
+            g_nReloadMagicData = data.PopBool();
+#endif  // MS2_GMS2
         return 1;
     }
     else if (_stricmp("OnCheckPropertyVisualizer", szMethod) == 0) {

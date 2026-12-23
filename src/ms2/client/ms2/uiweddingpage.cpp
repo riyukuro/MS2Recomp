@@ -459,9 +459,9 @@ void UIWeddingPageMission::UpdateQuestList()
             CStringW strDesc = GetQuestSummary(spQuest->GetQuestId(), 0);
             ASObj row(2);
             row.SetMemberUInt("id", spQuest->GetQuestId());
-            row.SetWStringMember("desc", CStringW(strDesc));
-            row.SetIntMember("satisfied", spQuest->IsComplete());
-            row.SetIntMember("completed", spQuest->IsRewarded());
+            row.SetWStringMember /*GMS2 row.PutWString*/("desc", CStringW(strDesc));
+            row.SetIntMember /*GMS2 row.PutInt*/("satisfied", spQuest->IsComplete());
+            row.SetIntMember /*GMS2 row.PutInt*/("completed", spQuest->IsRewarded());
             row.FUN_1409c1180("exp", spData->m_complete.m_weddingExp);
             const ATL::CAtlArray<CQuestData::QuestRewardItem>& rewards = spData->m_complete.m_choiceRewards;
             if (rewards.GetCount() > 0)

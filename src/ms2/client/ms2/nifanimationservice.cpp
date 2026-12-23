@@ -27,6 +27,7 @@
 #include "hook/ms2hook.h"
 
 // Depth-first walker over a NIF scene graph (0x30 bytes: the base ctor 0x14098c730 fills up to +0x2c; unrecovered class). Next(bDescend) yields the next NiAVObject.
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -36,6 +37,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 

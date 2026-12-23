@@ -86,6 +86,10 @@ unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 //
 //
 #include "ms2/commonfiles/adventureleveltablehelper.h"   // DAT_143ab3318 is a map of CAdventureLevelMissionData
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+#include "ms2/commonfiles/itemdefaultdata.h"
+#endif  // !MS2_GMS2
 // DAT_143ab32d8 is a std::set<Unk_TrophyKey> (was the Unk_ProxyStaticTreeB stand-in). The key is itemdatatable.h's,
 // repeated token for token: that header pulls in guilddef_1.h, whose Unk_IntTriple clashes with this unit's.
 struct Unk_TrophyKey
@@ -399,7 +403,9 @@ void CCNPlatformProxy::vfunc_1() {
   m_68 = 0;
   m_70 = 0;
   m_74 = 0;
+#ifndef MS2_GMS2
   m_78 = 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408E7F50, CCNPlatformProxy, vfunc_1, 203, 0xAF96764B);
 
@@ -422,7 +428,9 @@ void CCNPlatformProxy::vfunc_2(CPlatformProxy *p) {
   m_68 = q->m_68;
   m_70 = q->m_70;
   m_74 = q->m_74;
+#ifndef MS2_GMS2
   m_78 = q->m_78;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408E8030, CCNPlatformProxy, vfunc_2, 274, 0x754E57DD);
 
@@ -440,7 +448,9 @@ void CCNPlatformProxy::vfunc_3(COutputStream &s) {
   s.WriteInt64(m_68);
   s.WriteInt32(m_70);
   s.WriteUInt8(m_74);
+#ifndef MS2_GMS2
   s.WriteInt32(m_78);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408E8150, CCNPlatformProxy, vfunc_3, 333, 0x6E9A8C02);
 
@@ -458,7 +468,9 @@ void CCNPlatformProxy::vfunc_4(CInputStream &s) {
   m_68 = s.ReadInt64();
   m_70 = s.ReadInt32();
   m_74 = s.ReadUInt8();
+#ifndef MS2_GMS2
   m_78 = s.ReadInt32();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408E82B0, CCNPlatformProxy, vfunc_4, 343, 0xC11FE026);
 
@@ -467,7 +479,9 @@ void CCNPlatformProxy::vfunc_5(COutputStream &s) {
   s.WriteInt32(m_70);
   s.WriteInt64(m_28);
   s.WriteUInt8(m_74);
+#ifndef MS2_GMS2
   s.WriteInt32(m_78);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408E8410, CCNPlatformProxy, vfunc_5, 117, 0xEA4DFB02);
 
@@ -476,7 +490,9 @@ void CCNPlatformProxy::vfunc_6(CInPacket &p) {
   m_70 = PROXY_INPUT(p)->vfunc_3();
   m_28 = PROXY_INPUT(p)->vfunc_4();
   m_74 = PROXY_INPUT(p)->vfunc_1();
+#ifndef MS2_GMS2
   m_78 = PROXY_INPUT(p)->vfunc_3();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408E8490, CCNPlatformProxy, vfunc_6, 191, 0x55A39773);
 
@@ -588,6 +604,12 @@ void CNAPlatformProxy::vfunc_3(COutputStream &s) {
   s.WriteInt64(vfunc_44());
   s.WriteUInt8(vfunc_46());
   s.WriteString(vfunc_48());
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+  s.WriteString(vfunc_62());
+  s.WriteString(vfunc_64());
+  s.WriteString(vfunc_66());
+#endif  // !MS2_GMS2
   s.WriteString(vfunc_58());
   s.WriteInt64(m_78);
   s.WriteInt64(m_80);
@@ -607,6 +629,12 @@ void CNAPlatformProxy::vfunc_4(CInputStream &s) {
   vfunc_45(s.ReadInt64());
   vfunc_47(s.ReadUInt8());
   vfunc_49(s.ReadString());
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+  vfunc_63(s.ReadString());
+  vfunc_65(s.ReadString());
+  vfunc_67(s.ReadString());
+#endif  // !MS2_GMS2
   vfunc_59(s.ReadString());
   m_78 = s.ReadInt64();
   m_80 = s.ReadInt64();
@@ -1079,7 +1107,9 @@ void Unk_UserProxy::Reset() {
   FUN_1408f0a30("");
   m_1b8.RemoveAll();
   m_1e8.RemoveAll();
+#ifndef MS2_GMS2
   m_218 = "";
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408EBE30, Unk_UserProxy, Reset, 1059, 0xE44D8782);
 
@@ -1165,7 +1195,9 @@ void Unk_UserProxy::Encode(COutputStream &s) {
   s.WriteUInt8(m_24);
   s.WriteInt64(m_18);
   s.WriteInt32(m_20);
+#ifndef MS2_GMS2
   s.WriteUnicodeStringA(m_218);
+#endif  // !MS2_GMS2
   s.WriteInt32(m_28);
   s.WriteInt32(m_2c);
   s.WriteInt32(m_30);
@@ -1238,7 +1270,9 @@ void Unk_UserProxy::Decode(CInPacket *p) {
   m_24 = PROXY_STREAM(p)->ReadUInt8();
   m_18 = PROXY_STREAM(p)->ReadInt64();
   m_20 = PROXY_STREAM(p)->ReadInt32();
+#ifndef MS2_GMS2
   m_218 = PROXY_STREAM(p)->ReadUnicodeStringA();
+#endif  // !MS2_GMS2
   m_28 = PROXY_STREAM(p)->ReadInt32();
   m_2c = PROXY_STREAM(p)->ReadInt32();
   m_30 = PROXY_STREAM(p)->ReadInt32();
@@ -1464,7 +1498,9 @@ void Unk_UserProxy::CopyFrom(const Unk_UserProxy &p) {
   m_24 = p.m_24;
   m_18 = p.m_18;
   m_20 = p.m_20;
+#ifndef MS2_GMS2
   m_218 = p.m_218;
+#endif  // !MS2_GMS2
   m_28 = p.m_28;
   m_2c = p.m_2c;
   m_30 = p.m_30;
@@ -1936,7 +1972,7 @@ void Unk_UserProxy::FUN_1408f1e60() {
   m_34 = 1;
   m_14 = rand() % 2 ? 1 : 0;
   MS2Ptr<CItem> item(new CItem());
-  if (item->FUN_140523c40(0x9a1d21, 1, 0)) {
+  if (item->FUN_140523c40(0x9a1d21 /*GMS2 CItemDefaultData::FUN_140583f00(m_14)*/, 1, 0)) {
     Unk_UserProxyItemData *data = item->GetProxy();
     if (data) {
       for (int i = 0; i < 2; ++i)
@@ -2150,6 +2186,7 @@ __int64 CCNPlatformProxy::vfunc_33() { return m_68; }
 // @0x1408f3420
 __int64 CPlatformProxy::vfunc_33() { return 0; }
 
+#ifndef MS2_GMS2
 // @0x1408f34b0
 int CCNPlatformProxy::vfunc_60() { return m_78; }
 
@@ -2161,6 +2198,7 @@ int CKRPlatformProxy::vfunc_60() { return 0; }
 
 // @0x1408f34e0
 int CNAPlatformProxy::vfunc_60() { return 0; }
+#endif  // !MS2_GMS2
 
 // @0x1408f34f0
 __int64 CCNPlatformProxy::vfunc_18() { return m_38; }
@@ -2428,6 +2466,7 @@ void CCNPlatformProxy::vfunc_32(int p) { m_60 = p; }
 // @0x1408f4100
 void CPlatformProxy::vfunc_32(int p) {}
 
+#ifndef MS2_GMS2
 // @0x1408f4110
 void CCNPlatformProxy::vfunc_61(int p) { m_78 = p; }
 
@@ -2439,6 +2478,7 @@ void CKRPlatformProxy::vfunc_61(int p) {}
 
 // @0x1408f4150
 void CNAPlatformProxy::vfunc_61(int p) {}
+#endif  // !MS2_GMS2
 
 // @0x1408f4160
 void CCNPlatformProxy::vfunc_19(__int64 p) { m_38 = p; }
@@ -2610,7 +2650,7 @@ void Unk_UserProxyBits::Trim() {
 // @0x1408f4c40
 CStringW UITriggerEditorDialog::Message::FUN_1408f4c40() {
   if (m_nKind == 0)
-    return L"\0";
+    return L"\0" /*GMS2 ""*/;
   switch (m_nKind) {
   case 1:
     return L"";

@@ -27,6 +27,10 @@ public:
     virtual ~UISwfEntityManager();                                                              // 0 0x1422d0af0 (??_G 0x1422d57c0)
     virtual void vfunc_1();                                                                     // 1 loaded movies: FUN_1422dc450
     virtual void vfunc_2();                                                                     // 2 loaded movies: slot 11 (scenes: shown only)
+
+#ifdef MS2_GMS2
+    virtual void GmsVfunc_3();                                                                  // GMS2 only: loaded movies: slot 12 (scenes: shown only); the slots below move by one
+#endif  // MS2_GMS2
     virtual void vfunc_3();                                                                     // 3 loaded movies: slot 12 (scenes: shown only)
     virtual void vfunc_4();                                                                     // 4 render device lost (slot 16)
     virtual bool vfunc_5();                                                                     // 5 render device restored (slot 17)

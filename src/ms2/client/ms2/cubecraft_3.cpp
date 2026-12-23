@@ -59,6 +59,7 @@
 
 // This scene traversal helper owns a 0x30-byte ATL list. Its constructor
 // (14098cb80), traversal (14098e0d0), and destructor (14098cf00) are external.
+#ifndef MS2_GMS2
 class Unk_NodeQueue {
 public:
     Unk_NodeQueue(NiAVObject*);
@@ -68,6 +69,9 @@ private:
     ATL::CAtlList<NiAVObject*> pending;
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 
 class CNifLoadingService {
 public:
@@ -90,10 +94,19 @@ void EulerToMatrix(const efd::Point3&, NiMatrix3&);
 int FUN_14123c660(GameObject*);
 void FUN_14123c300(GameObject*, float);
 void FUN_14121c170(GameObject*, NiFixedString);
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 public:
     void FUN_141bbb7f0(class GameObject*, int);   // C3: was free FUN_141bbb7f0
 };

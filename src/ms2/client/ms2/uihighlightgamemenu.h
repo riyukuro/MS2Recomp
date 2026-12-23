@@ -65,7 +65,9 @@ public:
     virtual void vfunc_21(void* pItem);                 // UIItemEventListener 21 0x140c22df0
     virtual void vfunc_22(void* pItem);                 // UIItemEventListener 22 0x140c22ea0
 
+#ifndef MS2_GMS2
     bool IsActive();                               // 0x140c22ce0 the icon count is non-zero
+#endif  // !MS2_GMS2
     void SetSocketBit(int* pPos, bool bSet);           // 0x140c244b0 set a socket bit
     void UpdateMenu();                               // ask every action, send the "setMenu" list
     int  HasBetterEquipmentInBag();                               // "inven": a better piece of equipment is in the bag
@@ -82,9 +84,11 @@ private:
     ATL::CAtlMap<CString, Action, ATL::CStringElementTraits<CString> > m_actions;   // +0x188 icon name -> predicate
     __int64 m_nScrollItem;                              // +0x1d0 the enchant scroll found
     __int64 m_nTargetItem;                              // +0x1d8 the item it can be used on
+#ifndef MS2_GMS2
     int m_nCount;                                       // +0x1e0 icons shown
     int m_nMargin;                                      // +0x1e4
     bool m_bActive;                                     // +0x1e8
+#endif  // !MS2_GMS2
     Unk_HlBits m_bitsGem;                            // +0x1e9
     Unk_HlBits m_bitsSocket;                         // +0x1ea
     char m_pad_1eb[5];

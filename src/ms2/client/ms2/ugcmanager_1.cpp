@@ -445,7 +445,11 @@ MS2_REPLACE_METHOD(0x14186a590, CUgcImageConverter, GetState, 14, 0xC2D0886F);
 
 // An item texture: DXT5 .dds (or A8R8G8B8 .png), nSize square or the source size.
 // @0x14186a5b0
+#ifndef MS2_GMS2
 int CUgcImageConverter::ConvertTexture(const CStringW& strSrc, int nSize, bool bPng)
+#else   // MS2_GMS2
+int CUgcImageConverter::ConvertTexture(const CStringW& strSrc, int nSize)
+#endif  // !MS2_GMS2
 {
     int nResult = 1;
     m_strSrcFile = strSrc;
@@ -461,11 +465,13 @@ int CUgcImageConverter::ConvertTexture(const CStringW& strSrc, int nSize, bool b
     m_nState = 1;
     D3DFORMAT eFormat = D3DFMT_DXT5;
     D3DXIMAGE_FILEFORMAT eFileFormat = D3DXIFF_DDS;
+#ifndef MS2_GMS2
     if (bPng)
     {
         eFormat = D3DFMT_A8R8G8B8;
         eFileFormat = D3DXIFF_PNG;
     }
+#endif  // !MS2_GMS2
     if (nSize == 0)
         nResult = Convert(eFormat, m_nWidth, m_nHeight, m_nMipLevels);
     else
@@ -801,7 +807,11 @@ MS2_REPLACE_METHOD(0x14186b930, CUgcImageConverter, Save, 128, 0x258C734C);
 
 // Converts an upload's local file for its UGC type; the result names the source and the converted file.
 // @0x14186b9c0
+#ifndef MS2_GMS2
 Unk_UgcFileResult ChangeFormat(int nType, MS2Ptr<CUploadFile> pUploadFile, int nSize, bool bPng)
+#else   // MS2_GMS2
+Unk_UgcFileResult ChangeFormat(int nType, MS2Ptr<CUploadFile> pUploadFile, int nSize)
+#endif  // !MS2_GMS2
 {
     Unk_UgcFileResult result;
     try
@@ -812,7 +822,11 @@ Unk_UgcFileResult ChangeFormat(int nType, MS2Ptr<CUploadFile> pUploadFile, int n
         int nResult = 1;
         CUgcImageConverter converter;
         if (nType == 1 || nType == 3 || nType == 2 || nType == 7)
+#ifndef MS2_GMS2
             nResult = converter.ConvertTexture(strPath, nSize, bPng);
+#else   // MS2_GMS2
+            nResult = converter.ConvertTexture(strPath, nSize);
+#endif  // !MS2_GMS2
         else if (nType == 9)
             nResult = converter.ConvertBanner(strPath);
         else if (nType == 5 || nType == 6 || nType == 8 || nType == 0xca || nType == 0xa)
@@ -837,7 +851,11 @@ MS2_REPLACE(0x14186b9c0, ChangeFormat, 866, 0x95460236);
 
 // A texture from an image file; a .jpg goes through the converter first.
 // @0x14186bd30
+#ifndef MS2_GMS2
 NiTexturePtr LoadUgcTexture(const CStringW& strPath, int nSize, bool bPng)
+#else   // MS2_GMS2
+NiTexturePtr LoadUgcTexture(const CStringW& strPath, int nSize)
+#endif  // !MS2_GMS2
 {
     int nResult;
     CAtlArray<CStringW> parts;
@@ -851,9 +869,15 @@ NiTexturePtr LoadUgcTexture(const CStringW& strPath, int nSize, bool bPng)
     if (operator==(strExt, L".jpg"))
     {
         CUgcImageConverter converter;
+#ifndef MS2_GMS2
         nResult = converter.ConvertTexture(strPath, nSize, bPng);
         if (nResult != 0)
             return NULL;
+#else   // MS2_GMS2
+        nResult = converter.ConvertTexture(strPath, nSize);
+        if (nResult != 0)
+            return NULL;
+#endif  // !MS2_GMS2
         bConverted = TRUE;
         strConverted = converter.GetDstFile();
     }
@@ -875,7 +899,7 @@ NiTexturePtr LoadCachedTexture(const CStringW& strPath)
     NiTexturePtr spTexture = reinterpret_cast<Unk_UgcTextureCache*>(GetNifLoadingService())->FUN_141553eb0(strKey, NULL);
     if (spTexture != NULL)
         return spTexture;
-    efd::utf8string strFile(FUN_140390ea0(strPath, 0));
+    efd::utf8string strFile(FUN_140390ea0(strPath, 0 /*GMS2 0xfde9*/));
     NiImageConverter* pkConverter = NiDynamicCast(NiDevImageConverter, GetImageConverter());
     NiPixelDataPtr spPixelData = pkConverter->ReadImageFile(strFile.c_str(), NULL);
     NiTexturePtr spLoaded = reinterpret_cast<Unk_UgcTextureCache*>(GetNifLoadingService())->FUN_1415534d0(strKey, spPixelData, 5);
@@ -1024,7 +1048,11 @@ Unk_UgcFileResult SaveIconImage(CStringW strFile)
         strPath = ((class Unk_UgcClientPaths*)GetCommonResource())->m_strCaptureFile;
         if (_access(strPath, 0) == 0)
             FUN_14028e900(strPath);
+#ifndef MS2_GMS2
         NiTexturePtr spTexture = LoadUgcTexture(strFile, 0x30, true);
+#else   // MS2_GMS2
+        NiTexturePtr spTexture = LoadUgcTexture(strFile, 0x30);
+#endif  // !MS2_GMS2
         if (SaveTextureToFileA(&strPath, D3DXIFF_PNG, spTexture) == 0)
             throw Exception("WriteToFile", 0x16);
         result.m_strName = "";

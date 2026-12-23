@@ -160,7 +160,7 @@ void UIHomeInsideOptionDialog::OnLoadComplete()
                 if (spRow == 0)
                     continue;
                 ASObj item(2);
-                item.SetWStringMember("label", spRow->m_strName);
+                item.SetWStringMember /*GMS2 item.PutWString*/("label", spRow->m_strName);
                 spCombo.operator->()->AddItemRow(item);
             }
             spCombo.operator->()->SetSelectedIndex(static_cast<unsigned int>(setting.m_nCamera));

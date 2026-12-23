@@ -26,7 +26,11 @@ public:
     void SetString(const CStringW& strKey, const CStringW& strText);   // 0x14087f0f0 into the run time map
     bool RemoveString(const CStringW& strKey);              // 0x14087f140 from the run time map
 
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x14087f7b0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit);                        // 0x1408805c0
 
     static bool s_bInit;                                    // DAT_143ab2078

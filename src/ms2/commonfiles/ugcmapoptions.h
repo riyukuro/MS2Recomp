@@ -58,9 +58,11 @@ public:
     unsigned char m_n58;
     CStringW m_str60;
     __int64 m_n68;
+#ifndef MS2_GMS2
     unsigned char m_n70;
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(CubeSalable, 0x78);
+MS2_CHECK_SIZE(CubeSalable, 0x78 /*GMS2 0x70*/);
 MS2_CHECK_OFFSET(CubeSalable, m_str60, 0x60);
 
 // RTTI UGCMapEnterBlockInfo, 0x28 bytes (scenestategame.cpp's Unk_MyPCPortalLock).

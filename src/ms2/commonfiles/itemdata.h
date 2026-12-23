@@ -52,7 +52,11 @@ public:
     DataPtr Get(int nId);               // 0x140539b70 reloads first when the file changed
     bool Reload();                      // 0x140539c70
 
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x14053a3f0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);        // 0x14053b310
 
     static bool s_bInit;                // 0x143aaf3c0
@@ -89,6 +93,7 @@ MS2_CHECK_OFFSET(CItemChangeBeautyTable, m_data, 0x60);
 //};
 //MS2_CHECK_SIZE(ModelNameEntry, 0x38);
 
+#ifndef MS2_GMS2
 struct ModelFloatList               // <scale> element, 0x28 bytes
 {
     ModelFloatList();               // 0x140544b10
@@ -173,6 +178,7 @@ struct ModelGroup                   // 0x38 bytes (also the unit's third static,
     int type;                       // +0x30 "name"
 };
 MS2_CHECK_SIZE(ModelGroup, 0x38);
+#endif  // !MS2_GMS2
 
 // RTTI MsTransform (0x38): the <capTransform> of an item's <customize> block (ctor and readers in
 // commonfiles\itemdatastruct.cpp; the implicit dtor 0x140552590 and ??_G 0x140552c20 are COMDATs there).
@@ -188,6 +194,7 @@ public:
 };
 MS2_CHECK_SIZE(MsTransform, 0x38);
 
+#ifndef MS2_GMS2
 struct ItemModelHead                // <customize> block, 0x50 bytes at ItemModelData +0x48
 {
     ItemModelHead();                // 0x140546a00
@@ -259,6 +266,7 @@ MS2_CHECK_SIZE(ItemModelData, 0xe0);
 MS2_CHECK_OFFSET(ItemModelData, groups, 0x30);
 MS2_CHECK_OFFSET(ItemModelData, head, 0x48);
 MS2_CHECK_OFFSET(ItemModelData, resource, 0xc8);
+#endif  // !MS2_GMS2
 
 // <drop> rows of the item drop table: three small CPtred-derived records (destructors in itemdatastruct.cpp).
 class DropNifData : public CPtred   // 0x20 bytes
@@ -274,6 +282,7 @@ public:
 };
 MS2_CHECK_SIZE(DropNifData, 0x20);
 
+#ifndef MS2_GMS2
 class ItemDropEffect : public CPtred    // 0x88 bytes
 {
 public:
@@ -300,16 +309,31 @@ public:
     CString getSoundID;             // +0x80
 };
 MS2_CHECK_SIZE(ItemDropEffect, 0x88);
+#endif  // !MS2_GMS2
 
 class ItemColorEx : public CPtred   // 0x48 bytes
 {
 public:
     ItemColorEx(const int& nId);    // 0x140543940
     virtual ~ItemColorEx() = default;   // COMDAT 0x1405524a0 (no vptr store)
+#ifndef MS2_GMS2
     int m_nId;                      // +0x18
     int m_nColor;                   // +0x1c (default -1)
     bool m_bFlag;                   // +0x20
     int m_n24, m_n28, m_n2c, m_n30, m_n34, m_n38;
     int m_aValues[3];               // +0x3c
+#else   // MS2_GMS2
+    int m_n38;                      // +0x18 "palette" (the shown colour)
+    int m_aValues[3];               // +0x1c "ch0" "ch1" "ch2"
+    int m_nId;                      // +0x28
+    int m_nColor;                   // +0x2c "colorSN" (default -1)
+    bool m_bFlag;                   // +0x30 "show2color"
+    int m_n24, m_n28, m_n2c;        // +0x34 "achieveID" "achieveGrade" "stringKey"
+    int m_n30, m_n34;               // +0x40 "ch0_eye" "ch2_eye"
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(ItemColorEx, 0x48);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/citemdata.h"   // the model classes of the GMS2 client
+#endif  // MS2_GMS2

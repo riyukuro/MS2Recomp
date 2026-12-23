@@ -15,6 +15,7 @@
 class CItemData;
 class CItem;
 
+#ifndef MS2_GMS2
 class CItemMergeOptionTable : public TSingleton<CItemMergeOptionTable>,
                               public CValidData<CItemMergeOptionTable>
 {
@@ -47,3 +48,61 @@ private:
     std::map<std::pair<int, int>, DataPtr> m_data;          // +0x10 (item category, part) -> slot data
 };
 MS2_CHECK_SIZE(CItemMergeOptionTable, 0x20);
+#else   // MS2_GMS2
+#include "ms2/placeholder/options_gms2.h"
+// The key of the two tables: an item (itemMergeOptionBase.xml) or a material (itemMergeOptionMaterial.xml), the merge step
+// and the equip part (-1 for every part).
+struct Unk_MergeKey
+{
+    Unk_MergeKey(int nId, int nStep, int nPart) : m_nId(nId), m_nStep(nStep), m_nPart(nPart) {}
+    bool operator<(const Unk_MergeKey& o) const
+    {
+        if (m_nId == o.m_nId)
+        {
+            if (m_nStep == o.m_nStep)
+                return m_nPart < o.m_nPart;
+            return m_nStep < o.m_nStep;
+        }
+        return m_nId < o.m_nId;
+    }
+    int m_nId;
+    int m_nStep;
+    int m_nPart;
+};
+class CItemMergeOptionTable : public TSingleton<CItemMergeOptionTable>,
+                              public CValidData<CItemMergeOptionTable>
+{
+public:
+    typedef MS2Ptr<CItemMergeOptionData> DataPtr;
+    typedef std::map<Unk_MergeKey, DataPtr> DataMap;
+
+    CItemMergeOptionTable();
+    virtual ~CItemMergeOptionTable();
+
+    int LoadItemMergeOptionBase();
+    DataPtr GetMergeData(MS2Ptr<CItem> spItem, MS2Ptr<CItem> spMaterial, int nStep);  // null when the pair cannot merge
+    int GetMergeKind(int nItemId);                  // 1: the ranges depend on the item, 2: on the material alone, 0: no merge scroll
+    int IsStaticStat(int nMaterialId, int nStat);
+    int IsStaticSpecial(int nMaterialId, int nSpecial);
+    int GetStatStep(int nMaterialId, int nStat);    // the merge step of an option, -1 when it has none
+    int GetSpecialStep(int nMaterialId, int nSpecial);
+    int IsStatInBestRange(int nItemId, int nMaterialId, int nStep, int nStat, MS2Ptr<StatOption> spValue);
+    int IsSpecialInBestRange(int nItemId, int nMaterialId, int nStep, int nSpecial, MS2Ptr<SpecialOption> spValue);
+    int IsStatAtMaximum(int nItemId, int nMaterialId, int nStep, int nStat, MS2Ptr<StatOption> spValue);
+    int IsSpecialAtMaximum(int nItemId, int nMaterialId, int nStep, int nSpecial, MS2Ptr<SpecialOption> spValue);
+    CItemMergeOptionVariation* GetStatRange(int nMaterialId, int nStat);    // the whole range, null when it has none
+    CItemMergeOptionVariation* GetSpecialRange(int nMaterialId, int nSpecial);
+    CStringW GetMergeOptionDescription(MS2Ptr<CItem> spItem, int nFlag);    // the description of an item's merge options
+    DataPtr FindMergeData(int nItemId, int nMaterialId, int nStep);
+    DataPtr FindMaterialData(int nMaterialId, int nStep);
+    DataPtr FindBaseData(int nItemId, int nMaterialId, int nStep);
+
+    static bool s_bInit;                                    // the "initialized" flag of CValidData
+    static void SetInit(bool b);
+
+private:
+    DataMap m_base;                                         // +0x10 itemMergeOptionBase.xml
+    DataMap m_material;                                     // +0x20 itemMergeOptionMaterial.xml
+};
+MS2_GMS2_CHECK_SIZE(CItemMergeOptionTable, 0x30);
+#endif  // !MS2_GMS2

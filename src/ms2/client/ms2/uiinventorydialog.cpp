@@ -206,6 +206,11 @@
 #include "ms2/client/ms2/groupchatmanager.h"
 #include "ms2/client/ms2/inventory.h"
 #include "ms2/client/ms2/partymanager.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/maplesurvival.h"
+#include "ms2/client/ms2/maplesurvivalui.h"
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/invenslot.h"
 #include "ms2/client/ms2/mypc.h"
 #include "ms2/client/ms2/pcbase.h"
@@ -356,6 +361,21 @@ template <class T> T* GetItemUseDialog(int nId);                    // C3: was F
 class Unk_SSGDlg4e47* GetStoreDialog(int);   // C3: was GetStoreDialog
 UIItemGetOptionDialog* FUN_140cbe260(int nUiId);
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uidialog.h"
+#include "ms2/client/ms2/uiitemlockdialog.h"
+#include "ms2/client/ms2/uiitemextractionscrolldialog.h"
+#include "ms2/client/ms2/uipetextractionscrolldialog.h"
+#include "ms2/client/ms2/uistatuseventlistener.h"
+__declspec(noinline) MS2_GMS2_FIND_UI(UIDialog*, FindDialog, UIDialog, int)
+template <class T> __forceinline MS2_GMS2_FIND_UI(T*, Unk_LockDialog, T, int)
+template <class T> __forceinline MS2_GMS2_FIND_UI(T*, Unk_FindBreakDialog, T, int)
+template <class T> MS2_GMS2_FIND_UI(T*, GetItemUseDialog, T, int)
+__forceinline MS2_GMS2_FIND_UI(Unk_SSGDlg4e47*, GetStoreDialog, UIStoreDialog, int)
+MS2_GMS2_FIND_UI(UIItemGetOptionDialog*, FUN_140cbe260, UIItemGetOptionDialog, int)
+#endif  // MS2_GMS2
+
 // The UI service.
 class Unk_InvUIService : public CUIService
 {
@@ -385,6 +405,10 @@ CStringW FUN_14028dee0(int nId, const fmt::ArgList& args);
 FMT_VARIADIC_W(CStringW, FUN_14028dee0, int)
 #include "ms2/placeholder/blockformat.h"   // C3: BlockFormat<int> (0x1408116a0) over FUN_14028dee0
 #include "ms2/commonfiles/scriptptr.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 CStringW FUN_1413fa9b0(const CStringW& str);                        // lower case
 CStringW FUN_1409404f0(__int64 n);                                  // a number with thousand separators
 int FUN_14028cb70(const CStringW& str, ATL::CAtlArray<CStringW>& out, const wchar_t* szDelim, int nMax);
@@ -409,13 +433,21 @@ enum Unk_InvTab
     INV_TAB_QUEST = 5,
     INV_TAB_GEM = 6,
     INV_TAB_MISC = 7,
-    INV_TAB_MASTERY = 8,
-    INV_TAB_PET = 9,
-    INV_TAB_ACTIVESKILL = 10,
-    INV_TAB_COIN = 11,
-    INV_TAB_BADGE = 12,
-    INV_TAB_LAPENSHARD = 13,
-    INV_TAB_PIECE = 14,
+
+#ifdef MS2_GMS2
+    INV_TAB_8 = 8,                                              // only cleared when the window closes
+#endif  // MS2_GMS2
+    INV_TAB_MASTERY = 8 /*GMS2 9*/,
+    INV_TAB_PET = 9 /*GMS2 10*/,
+    INV_TAB_ACTIVESKILL = 10 /*GMS2 11*/,
+    INV_TAB_COIN = 11 /*GMS2 12*/,
+    INV_TAB_BADGE = 12 /*GMS2 13*/,
+
+#ifdef MS2_GMS2
+    INV_TAB_SURVIVAL = 14,
+#endif  // MS2_GMS2
+    INV_TAB_LAPENSHARD = 13 /*GMS2 15*/,
+    INV_TAB_PIECE = 14 /*GMS2 16*/,
 };
 
 template <> MS2Ptr<ASTextField> UISwfEntity::GetChild<ASTextField>(const CString& strName); template <> MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName); // owned by uibingoeventdialog (0x140bb4cf0) / unit_140ba6b20 (0x140ba7930); the generic GetChild<T> (uiswfentity.inl) below, one COMDAT per wrapper class.
@@ -449,12 +481,14 @@ template <> MS2Ptr<ASTextInput> UISwfEntity::GetChild<ASTextInput>(const CString
     return m_30->FUN_140bbe880<ASTextInput>(strName);
 }
 // exe 0x140e6d820: the text getter 0x140c436d0.
+#ifndef MS2_GMS2
 template <> inline MS2Ptr<ASLabel> UISwfEntity::GetChild<ASLabel>(const CString& strName)   // inline: uiotherpetsystemdialog defines it too
 {
     if (m_30 == 0)
         return MS2Ptr<ASLabel>(0);
     return m_30->FUN_140c436d0<ASLabel>(strName);
 }
+#endif  // !MS2_GMS2
 
 // ---- statics (.text$di, in init order): the headers' statics, the user list keys, the break sounds ----------------------
 #ifndef MS2_HOOK_DLL
@@ -483,7 +517,11 @@ int UIInventoryDialog::s_nAlignMode;
 
 // @0x141996ec0
 UIInventoryDialog::UIInventoryDialog()
+#ifndef MS2_GMS2
     : m_188(GetTypeName()), m_190(0), m_194(0), m_198(0), m_19c(0), m_1a0(-1), m_1a4(0)
+#else   // MS2_GMS2
+    : m_gms180(efd::Point2::ZERO), m_188(GetTypeName()), m_190(0), m_194(0), m_19c(0), m_1a0(-1), m_1a4(0), m_1d8(L"")
+#endif  // !MS2_GMS2
 {
     m_88 = 1;
     m_5c = 1;
@@ -541,6 +579,10 @@ void UIInventoryDialog::vfunc_67()
     FUN_14199be00(INV_TAB_LIFE);
     FUN_14199be00(INV_TAB_MISC);
     FUN_14199be00(INV_TAB_SUMMON);
+
+#ifdef MS2_GMS2
+    FUN_14199be00(INV_TAB_8);
+#endif  // MS2_GMS2
     FUN_14199be00(INV_TAB_SKIN);
     FUN_14199be00(INV_TAB_GEM);
     FUN_14199be00(INV_TAB_QUEST);
@@ -551,12 +593,24 @@ void UIInventoryDialog::vfunc_67()
     FUN_14199be00(INV_TAB_ACTIVESKILL);
     FUN_14199be00(INV_TAB_COIN);
     FUN_14199be00(INV_TAB_BADGE);
+
+#ifdef MS2_GMS2
+    FUN_14199be00(INV_TAB_SURVIVAL);
+#endif  // MS2_GMS2
     FUN_14199be00(INV_TAB_PIECE);
     FUN_14140ed60(m_188);
     UIDialog::vfunc_67();
+
+#ifdef MS2_GMS2
+    m_gms180 = efd::Point2::ZERO;
+#endif  // MS2_GMS2
     m_190 = 0;
     m_19c = 0;
     m_1a8.RemoveAll();
+
+#ifdef MS2_GMS2
+    m_1d8 = L"";
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141997330, UIInventoryDialog, vfunc_67, 420, 0);
 
@@ -727,8 +781,12 @@ void UIInventoryDialog::OnLoadComplete()
     do {
         m_30->FUN_140c57d70("m_itemBagEx", m_210);
         if (m_210 == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                       MS2_THIS_FILE, MS2_LINE(0x154), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     UpdateButtonState();
     ASTextInput* pSearch = m_30->FUN_140bbe940("m_inputSearch", m_1e0).get();
@@ -748,9 +806,9 @@ MS2_REPLACE_METHOD(0x141997DD0, UIInventoryDialog, OnLoadComplete, 1103, 0);
 void UIInventoryDialog::vfunc_26()
 {
     UIDialog::vfunc_26();
-    m_210.AssignRaw(0);
-    m_1c8.AssignRaw(0);
-    m_1e0.AssignRaw(0);
+    m_210.AssignRaw /*GMS2 m_210.operator=*/(0);
+    m_1c8.AssignRaw /*GMS2 m_1c8.operator=*/(0);
+    m_1e0.AssignRaw /*GMS2 m_1e0.operator=*/(0);
 }
 #ifndef MS2_STANDALONE
 namespace {
@@ -836,7 +894,7 @@ int UIInventoryDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
     if (_stricmp("OnClickSort", szMethod) == 0)
     {
         int nTab = GetSelectedTab();
-        if (nTab >= 0 && nTab < 0xf)
+        if (nTab >= 0 && nTab < 0xf /*GMS2 0x11*/)
         {
             if (g_143ab2a90.GetItemCount(nTab) == 0)
                 return 1;
@@ -919,7 +977,7 @@ int UIInventoryDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
     }
     else if (_stricmp("onClickItemMerge", szMethod) == 0)
     {
-        if (((CContentShutdown*)(((char*)FUN_14025e7b0()) + 8))->Get((CContentShutdown::Content)0x39) == 1)
+        if (((CContentShutdown*)(((char*)FUN_14025e7b0()) + 8))->Get((CContentShutdown::Content)0x39 /*GMS2 0x3a*/) == 1)
         {
             FUN_141275260(0x2f7, 1, 1);
             return 1;
@@ -1080,7 +1138,11 @@ void UIInventoryDialog::FUN_141999d40(int nTab)
     if (m_1c8.get())
     {
         int nIdx = GetTabButtonIndex(nTab);
+#ifndef MS2_GMS2
         m_1c8->SetSelectedIndex(nIdx);
+#else   // MS2_GMS2
+        reinterpret_cast<ASCoreList*>(m_1c8.operator->())->SetSelectedIndex(nIdx);   // the image calls the list's function
+#endif  // !MS2_GMS2
         m_1c8->vfunc_24(true);
     }
     else
@@ -1098,7 +1160,7 @@ int UIInventoryDialog::GetSelectedTab()
 MS2_REPLACE_METHOD(0x141999DE0, UIInventoryDialog, GetSelectedTab, 17, 0);
 
 // @0x141999e00
-void UIInventoryDialog::FUN_141999e00()
+void /*GMS2 __declspec(noinline) void*/ UIInventoryDialog::FUN_141999e00()
 {
     m_19c = 7;
 }
@@ -1146,8 +1208,8 @@ void UIInventoryDialog::UpdateButtonState()
     if (((class PC*)(class MyPC*)(pPc))->FUN_141658f30() != 0 || ((class PC*)(class MyPC*)(pPc))->IsVip() != 0)
         bBank = 1;
     UIDialog* pLock = reinterpret_cast<UIDialog*>(Unk_LockDialog<UIItemLockDialog>(0x4f08));
-    UIDialog* pBreak = reinterpret_cast<UIDialog*>(Unk_BreakDialog<UIItemBreakDialog>(0x4e8d));
-    UIDialog* pDonation = reinterpret_cast<UIDialog*>(Unk_BreakDialog<UIItemBreakDonationDialog>(0x4e8e));
+    UIDialog* pBreak = reinterpret_cast<UIDialog*>(Unk_BreakDialog /*GMS2 Unk_FindBreakDialog*/<UIItemBreakDialog>(0x4e8d));
+    UIDialog* pDonation = reinterpret_cast<UIDialog*>(Unk_BreakDialog /*GMS2 Unk_FindBreakDialog*/<UIItemBreakDonationDialog>(0x4e8e));
     UIDialog* pDlg4 = reinterpret_cast<UIDialog*>(GetItemUseDialog<UIItemExtractionScrollDialog>(0x4f49));
     UIDialog* pDlg5 = reinterpret_cast<UIDialog*>(GetItemUseDialog<UIPetExtractionScrollDialog>(0x4f4a));
     if (pLock == 0 && pBreak == 0 && pDlg4 == 0 && pDlg5 == 0)
@@ -1290,7 +1352,34 @@ MS2_REPLACE_METHOD(0x14199A910, UIInventoryDialog, OnClickOpenBank, 390, 0);
 // @0x14199aaa0
 void UIInventoryDialog::OnClickItemEnchant()
 {
+#ifndef MS2_GMS2
     (((CUIService*)(TSingleton<CUIService>::GetInstance()))->ToggleDialog((eUIClassID)(0x4e91)));
+#else   // MS2_GMS2
+    // The enchant npc's talk opens the window; with one of the two features the window opens on its own.
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc4) != true && ((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x113) != true)
+    {
+        CString strPortal;
+        strPortal = "lottery";
+        MyPC* pPc = (MyPC*)WorldService::GetInstance()->GetLocalPlayer();
+        if (pPc != 0 && pPc->vfunc_65() == 1)
+        {
+            CStringW strKey(L"s_error_talk_battle_state_force_talk");
+            ShowSystemNotice(GetStringCommonByKey(strKey), 1, 1);
+            return;
+        }
+        int nNpcId = *GetClientConstants()->EnchantMasterScriptID.Get();
+        int nScriptId = 0xa7dabc;
+        if (CTalkScript* pScript = FUN_140856820(nScriptId, nNpcId).get())
+        {
+            TSingleton<UITalkManager>::GetInstance()->BeginTalkWithoutNpc(MS2Ptr<CTalkScript>(pScript), nScriptId, 2, 0);
+            TSingleton<UITalkManager>::GetInstance()->FUN_141b1eb90(CString("ItemEnchantDialog"), strPortal);
+        }
+    }
+    else
+    {
+        (((CUIService*)(TSingleton<CUIService>::GetInstance()))->ToggleDialog((eUIClassID)(0x4e92)));
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14199AAA0, UIInventoryDialog, OnClickItemEnchant, 32, 0);
 
@@ -1375,7 +1464,11 @@ bool UIInventoryDialog::OnCoupleEffectSendConfirm(int nResult, const CMsgBoxData
         {
             CStringW strEmpty(L"");
             spBox->SetInput(2, strEmpty, 0xc, 0, 0);
+#ifndef MS2_GMS2
             spBox->Append<__int64>(nItemUid);
+#else   // MS2_GMS2
+            spBox->AppendInt64(nItemUid);
+#endif  // !MS2_GMS2
             spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIInventoryDialog::FUN_14199ac30));
             FUN_140d73c60(spBox);
         }
@@ -1464,6 +1557,7 @@ void UIInventoryDialog::FUN_14199b800(CStringW strText)
 MS2_REPLACE_METHOD(0x14199B800, UIInventoryDialog, FUN_14199b800, 490, 0);
 
 // @0x14199ba10
+#ifndef MS2_GMS2
 void UIInventoryDialog::FUN_14199ba10()
 {
     if (m_210 == 0)
@@ -1478,6 +1572,21 @@ void UIInventoryDialog::FUN_14199ba10()
     m_210->vfunc_24(true);
     m_19c &= ~4;
 }
+#else   // MS2_GMS2
+void UIInventoryDialog::FUN_14199ba10()
+{
+    int nCount = g_143ab2a90.GetSlotCount(m_194);
+    FUN_14140ed60(m_188);
+    CreateSlotBag(m_188, m_194, nCount);
+    MS2Ptr<ASTileList> spBag = m_30 != 0 ? m_30->FUN_140accef0<ASTileList>("m_itemBag") : MS2Ptr<ASTileList>(0);
+    if (spBag != 0)
+    {
+        spBag->SetStringMember("bagId", m_188);
+        spBag->vfunc_24(true);
+    }
+    m_19c &= ~4;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14199BA10, UIInventoryDialog, FUN_14199ba10, 395, 0);
 
 // @0x14199bbb0
@@ -1544,7 +1653,7 @@ void UIInventoryDialog::FUN_14199bed0(const __int64& nMesos)
     {
         __int64 nMax = std::min<__int64>(50000, DAT_143ab2898);
         int nMin = 10;
-        Unk_InvNotice(0xee, 1, 1, nMin, FUN_1409404f0(nMax));
+        Unk_InvNotice(0xee /*GMS2 0xed*/, 1, 1, nMin, FUN_1409404f0(nMax));
     }
     else
     {
@@ -1573,6 +1682,10 @@ void UIInventoryDialog::vfunc_66()
     {
         if (ASDialog* pAs = dynamic_cast<ASDialog*>((AScript*)m_30))
         {
+
+#ifdef MS2_GMS2
+            pAs->GetPosition(&m_gms180.x, &m_gms180.y);
+#endif  // MS2_GMS2
             if (UIDialog* pDlg = FindDialog(m_190))
                 FUN_141275c30(pDlg, this, efd::Point2::ZERO, efd::Point2::ZERO);
         }
@@ -1598,7 +1711,7 @@ MS2_REPLACE_METHOD(0x14199C0D0, UIInventoryDialog, UpdateExpandLabel, 337, 0);
 void UIInventoryDialog::SendRequestItemInventory(int nTab, bool bStack)
 {
     COutPacket packet(static_cast<int>(SendOp::RequestItemInventory), 0);
-    packet.WriteUInt8(8);
+    packet.WriteUInt8(8 /*GMS2 0xa*/);
     packet.WriteUInt8((unsigned char)nTab);
     packet.WriteBool(bStack);
     FUN_140710590(packet);
@@ -1752,6 +1865,17 @@ MS2_REPLACE_METHOD(0x14199CA90, UIInventoryDialog, FUN_14199ca90, 1831, 0);
 void UIInventoryDialog::BuildTabList()
 {
     m_1f0.RemoveAll();
+
+#ifdef MS2_GMS2
+    // a Maple Survival field adds its own tab in front and opens on it
+    if (reinterpret_cast<SurvivalFieldData*>(WorldService::GetInstance()->GetFieldData().operator->())->IsSurvivalField() == true)
+    {
+        m_1f0.Add(std::pair<CString, int>("survival", INV_TAB_SURVIVAL));
+        m_194 = INV_TAB_SURVIVAL;
+    }
+    else if (m_194 == INV_TAB_SURVIVAL)
+        m_194 = INV_TAB_EQUIP;
+#endif  // MS2_GMS2
     m_1f0.Add(std::pair<CString, int>("equip", INV_TAB_EQUIP));
     m_1f0.Add(std::pair<CString, int>("skin", INV_TAB_SKIN));
     m_1f0.Add(std::pair<CString, int>("summon", INV_TAB_SUMMON));
@@ -2243,6 +2367,17 @@ MS2_REPLACE_METHOD(0x1419A0B20, UIInviteGroupDialog, FUN_1419a0b20, 234, 0);
 class Unk_IbBreakBag;
 class ItemBreakSlotBag;
 ItemBreakSlotBag* FUN_1414109f0(NotifyContext::BindData* pBind);               // DynamicCast to the item break bag
+
+#ifdef MS2_GMS2
+inline ItemBreakSlotBag* FUN_1414109f0(NotifyContext::BindData* p)
+{
+    ItemBreakSlotBag* pBag = 0;
+    if (p != 0 && p->TypeCast(0x620005c, (void**)&pBag))
+        return pBag;
+    else
+        return 0;
+}
+#endif  // MS2_GMS2
 void FUN_1414109a0(class DragSlotBag*, int);   // C3: was FUN_1414109a0
 void FUN_141410780(const CString& strName);                         // drop the item break bag of a name
 void FUN_1414106d0(const CString& strName);                         // create the item break bag of a name
@@ -2259,7 +2394,13 @@ template<class T> T* Unk_BreakDialog(int);   // C3: was FUN_1405344f0           
 class Unk_McInventoryDialog   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     void AddFlags(unsigned int);
+#else   // MS2_GMS2
+    void AddFlags(unsigned int n) { m_19c |= n; }
+    char m_pad[0x198];
+    unsigned int m_19c;                                         // +0x198
+#endif  // !MS2_GMS2
 };
    // the rarity names
 class Unk_IbAnalytics;
@@ -2566,7 +2707,7 @@ void UIItemBreakDialog::OnLoadComplete()
     {
         unsigned nIndex = 0;
         ASObj equip(2);
-        equip.SetIntMember("type", INV_TAB_EQUIP);
+        equip.SetIntMember /*GMS2 equip.PutInt*/("type", INV_TAB_EQUIP);
         equip.SetWStringMember("label", GetGFxManager()->Localize("$s_inventory_tab_equip"));
         spType->AddItemRow(equip);
         m_200.insert(std::make_pair(INV_TAB_EQUIP, nIndex));
@@ -2574,7 +2715,7 @@ void UIItemBreakDialog::OnLoadComplete()
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x3a))
         {
             ASObj skin(2);
-            skin.SetIntMember("type", INV_TAB_SKIN);
+            skin.SetIntMember /*GMS2 skin.PutInt*/("type", INV_TAB_SKIN);
             skin.SetWStringMember("label", GetGFxManager()->Localize("$s_inventory_tab_skin"));
             spType->AddItemRow(skin);
             m_200.insert(std::make_pair(INV_TAB_SKIN, nIndex));
@@ -2583,7 +2724,7 @@ void UIItemBreakDialog::OnLoadComplete()
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x2e))
         {
             ASObj gem(2);
-            gem.SetIntMember("type", INV_TAB_GEM);
+            gem.SetIntMember /*GMS2 gem.PutInt*/("type", INV_TAB_GEM);
             gem.SetWStringMember("label", GetGFxManager()->Localize("$s_inventory_tab_gem"));
             spType->AddItemRow(gem);
             m_200.insert(std::make_pair(INV_TAB_GEM, nIndex));
@@ -2591,7 +2732,7 @@ void UIItemBreakDialog::OnLoadComplete()
         }
         ASObj pet(2);
         pet.SetIntMember("type", INV_TAB_PET);
-        pet.SetWStringMember("label", GetGFxManager()->Localize("$s_inventory_tab_pet"));
+        pet.SetWStringMember /*GMS2 pet.PutWString*/("label", GetGFxManager()->Localize("$s_inventory_tab_pet"));
         spType->AddItemRow(pet);
         m_200.insert(std::make_pair(INV_TAB_PET, nIndex));
         nIndex++;
@@ -2611,7 +2752,7 @@ void UIItemBreakDialog::OnLoadComplete()
         {
             ASObj rank(2);
             int nRankId = nRank;
-            rank.SetIntMember("rank", nRank);
+            rank.SetIntMember /*GMS2 rank.PutInt*/("rank", nRank);
             rank.SetWStringMember("label", StringFormat(L"{0} {1}", TSingleton<CStringTable>::GetInstance()->GetRankName(nRankId), strOrBelow));
             spRank->AddItemRow(rank);
         }
@@ -2635,7 +2776,7 @@ MS2_REPLACE_METHOD(0x1419A2CE0, UIItemBreakDialog, vfunc_67, 128, 0);
 // @0x1419a2d70
 int UIItemBreakDialog::vfunc_73()
 {
-    UIDialog* pDonation = reinterpret_cast<UIDialog*>(Unk_BreakDialog<UIItemBreakDonationDialog>(0x4e8e));
+    UIDialog* pDonation = reinterpret_cast<UIDialog*>(Unk_BreakDialog /*GMS2 Unk_FindBreakDialog*/<UIItemBreakDonationDialog>(0x4e8e));
     if (pDonation != 0)
         return pDonation->FUN_141924630() == 0;
     return UIItemBreakBase::vfunc_73();
@@ -2881,13 +3022,13 @@ void UIItemBreakDialog::FUN_1419a44d0(CInPacket* pPacket)
         ASObj row(2);
         {
             CString strBinding = BindPreviewItem(nItemId);
-            row.SetStringMember("slotBinding", CString(strBinding));
-            row.SetBoolMember("toggle", false);
-            row.SetWStringMember("text", CStringW(strText));
+            row.SetStringMember /*GMS2 row.PutString*/("slotBinding", CString(strBinding));
+            row.SetBoolMember /*GMS2 row.PutBool*/("toggle", false);
+            row.SetWStringMember /*GMS2 row.PutWString*/("text", CStringW(strText));
         }
         rows.PushValue(Scaleform::GFx::Value(row.GetValue()));
     }
-    data.FUN_1409adbe0("dp", Scaleform::GFx::Value(rows.GetValue()));
+    data.FUN_1409adbe0 /*GMS2 data.PutValue*/("dp", Scaleform::GFx::Value(rows.GetValue()));
     m_30->Invoke("setPreview", data);
 }
 MS2_REPLACE_METHOD(0x1419A44D0, UIItemBreakDialog, FUN_1419a44d0, 1478, 0);
@@ -2957,7 +3098,7 @@ MS2_REPLACE_METHOD(0x1419A4EF0, UIItemBreakDonationDialog, vfunc_67, 118, 0);
 // @0x1419a4f70
 int UIItemBreakDonationDialog::vfunc_73()
 {
-    UIDialog* pBreak = reinterpret_cast<UIDialog*>(Unk_BreakDialog<UIItemBreakDialog>(0x4e8d));
+    UIDialog* pBreak = reinterpret_cast<UIDialog*>(Unk_BreakDialog /*GMS2 Unk_FindBreakDialog*/<UIItemBreakDialog>(0x4e8d));
     if (pBreak != 0)
         return pBreak->FUN_141924630() == 0;
     return UIItemBreakBase::vfunc_73();

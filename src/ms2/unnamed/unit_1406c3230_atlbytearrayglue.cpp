@@ -87,7 +87,9 @@ int FUN_1406c34b0() { return 0; }
 // @0x1406c34c0
 int IsNexonPlatform()
 {
+#ifndef MS2_GMS2
     if (FUN_1406c34b0() == 0) return 0;
+#endif  // !MS2_GMS2
     return 1;
 }
 

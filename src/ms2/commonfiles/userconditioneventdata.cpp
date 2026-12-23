@@ -217,6 +217,7 @@ CUserConditionEventData::Ptr CUserConditionEventData::GetEvent(int nId)
 }
 #endif
 
+#ifndef MS2_GMS2
 // @0x1408d3a70
 void CUserConditionEventData::CheckInit()
 {
@@ -227,6 +228,7 @@ void CUserConditionEventData::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1408d4d30
 void CUserConditionEventData::SetInit(bool b)

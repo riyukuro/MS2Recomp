@@ -16,3 +16,35 @@ MS2_CHECK_SIZE(Unk_LockGuard,8);
 // pointer), dtor 0x1401b5120. Many units keep their own copy under an Unk_ name (Unk_FieldLock, Unk_PetLock, ...).
 class Unk_CriticalSectionLock { public: Unk_CriticalSectionLock(CLockCriticalSection&, int); Unk_CriticalSectionLock(CLockCriticalSection*, int); ~Unk_CriticalSectionLock(); private: CLockCriticalSection* m_p; };
 MS2_CHECK_SIZE(Unk_CriticalSectionLock,8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CLockCriticalSection__ctor
+inline CLockCriticalSection::CLockCriticalSection() { InitializeCriticalSectionAndSpinCount(this ? &section : 0, 4000); }
+#endif
+#ifndef MS2_GMS2_SKIP_CLockCriticalSection__dtor
+inline CLockCriticalSection::~CLockCriticalSection() { DeleteCriticalSection(this ? &section : 0); }
+#endif
+#ifndef MS2_GMS2_SKIP_CLockCriticalSection__vfunc_1
+inline void CLockCriticalSection::vfunc_1() { EnterCriticalSection(this ? &section : 0); }
+#endif
+#ifndef MS2_GMS2_SKIP_CLockCriticalSection__vfunc_2
+inline void CLockCriticalSection::vfunc_2() { LeaveCriticalSection(this ? &section : 0); }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_LockGuard__ctor
+inline Unk_LockGuard::Unk_LockGuard(CLockCriticalSection& lock) { p = &lock; lock.vfunc_1(); }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_LockGuard__op_int
+inline Unk_LockGuard::operator int() { return 0; }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_LockGuard__dtor
+inline Unk_LockGuard::~Unk_LockGuard() { static_cast<CLockCriticalSection*>(p)->vfunc_2(); }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_CriticalSectionLock__ctor
+inline Unk_CriticalSectionLock::Unk_CriticalSectionLock(CLockCriticalSection& lock, int bLock) { m_p = &lock; if (bLock) lock.vfunc_1(); }
+inline Unk_CriticalSectionLock::Unk_CriticalSectionLock(CLockCriticalSection* pLock, int bLock) { m_p = pLock; if (bLock) pLock->vfunc_1(); }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_CriticalSectionLock__dtor
+inline Unk_CriticalSectionLock::~Unk_CriticalSectionLock() { if (m_p) m_p->vfunc_2(); }
+#endif
+#endif  // MS2_GMS2

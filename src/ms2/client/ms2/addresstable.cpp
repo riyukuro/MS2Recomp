@@ -171,6 +171,7 @@ Unk_AddressPtr CAddressTable::GetAddress(int nMapCode, int nBlockCode)
     return address;
 }
 
+#ifndef MS2_GMS2
 // @0x14097a370
 void CAddressTable::CheckInit()
 {
@@ -181,6 +182,7 @@ void CAddressTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14097beb0
 void CAddressTable::SetInit(bool b)

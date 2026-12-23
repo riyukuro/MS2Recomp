@@ -20,7 +20,9 @@ public:
     Unk_BlockPtr(int) : m_p(0) {}
     explicit Unk_BlockPtr(T* p) : m_p(p) { AddRef(); }   // 0x140a31810 for T=CBlockChecker
     Unk_BlockPtr(const Unk_BlockPtr& p) : m_p(p.m_p) { AddRef(); }
+#ifndef MS2_GMS2
     Unk_BlockPtr(Unk_BlockPtr&& p) : m_p(p.m_p) { p.m_p=0; }
+#endif  // !MS2_GMS2
     ~Unk_BlockPtr() { Release(); }
     Unk_BlockPtr& operator=(const Unk_BlockPtr& p) { p.AddRef();Release();m_p=p.m_p;return *this; }
     Unk_BlockPtr& operator=(int) { Release();return *this; }
@@ -54,7 +56,7 @@ public:
     BlockPtr SetExpiry(__int64,__int64);
     void Clear();
     bool IsExpired(BlockPtr);
-    bool IsBlockedAction(int,int);
+    bool /*GMS2 static bool*/ IsBlockedAction(int,int);
 private:
     MS2_LAYOUT_FRIEND;
     ATL::CAtlArray<BlockPtr> m_records;
@@ -63,3 +65,13 @@ MS2_CHECK_SIZE(CBlockChecker,0x38);
 MS2_CHECK_OFFSET(CBlockChecker,m_records,0x18);
 CStringW GetBlockActionMessage(const BlockPtr&,int);
 int GetBlockMessageId(int,int);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CBlockChecker__FindAction
+inline BlockPtr CBlockChecker::FindAction(int action) {
+    for(int i=1;i<11;++i) { if(IsExpired(m_records[i])) continue; if(IsBlockedAction(i,action)) return m_records[i]; }
+    return BlockPtr(0);
+}
+#endif
+#endif  // MS2_GMS2

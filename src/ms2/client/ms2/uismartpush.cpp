@@ -103,7 +103,7 @@ void UISmartPush::vfunc_43()
 {
     MS2Ptr<ASGameEntity> spEntity(dynamic_cast<ASGameEntity*>((AScript*)m_30));
     if (spEntity.get() != 0)
-        spEntity->vfunc_2(7, 0x1b4, (FUN_1418dd0d0() + 0x5a) * -1);
+        spEntity->vfunc_2(7, 0x1b4 /*GMS2 0*/, (FUN_1418dd0d0() + 0x5a /*GMS2 0x64*/) * -1);
 }
 
 // @0x140fa3d00

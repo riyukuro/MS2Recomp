@@ -196,7 +196,9 @@ public:
 };
 
 // "m_mainTab" / "m_gradeGroup" (a button group: selectedIndex).
+#ifndef MS2_GMS2
 template<> MS2Ptr<ASEventDispatcher> AScript::FUN_140eb9cf0<ASEventDispatcher>(const CString& strName);
+#endif  // !MS2_GMS2
 // "m_guideBar" of the level control.
 using Unk_MGuide = ASUIComponent;   // C3 type identity: Unk_MGuide stood in for ASUIComponent
 // "m_levelControl" / "m_magicScrollControl".
@@ -237,14 +239,27 @@ public:
 };
 class CAchieveManager { public: BOOL IsGradeCleared(unsigned nId, int nGrade); };   // C3: member view (achievemanager.h)
 class Unk_NametagTrophy* GetAchieveManager();   // C3: was GetAchieveManager
-int IsHousingItemUnlocked(MS2Ptr<ItemHousing> spFurn);
-int FUN_140eb8eb0(MS2Ptr<ItemHousing> spFurn);
+int IsHousingItemUnlocked(MS2Ptr<ItemHousing /*GMS2 CItemData*/> spFurn);
+int FUN_140eb8eb0(MS2Ptr<ItemHousing /*GMS2 CItemData*/> spFurn);
 bool FUN_140ebb1e0(const Scaleform::GFx::Value* v);                // Value::IsInt
 // (FUN_140889fd0 decl gone: 0x140889fd0 is the real InteriorMap CNode::GetHash, reached through FindNextNode below)
 // ---- housing / furniture / scroll tables ----
 class CMasteryInteriorTable;
 CMasteryInteriorTable* GetMasteryInteriorTable();
+#ifndef MS2_GMS2
 namespace Common { template <class T> int FindElement(const ATL::CAtlArray<T>& arr, const T& v); }   // C3: was FUN_1402bacf0; index of the value (-1 when absent)
+#else   // MS2_GMS2
+namespace Common
+{
+template <class T> __forceinline int FindElement(const ATL::CAtlArray<T>& arr, const T& v)   // index of the value, -1 = absent
+{
+    for (int i = 0; i < (int)arr.GetCount(); i++)
+        if (arr[i] == v)
+            return i;
+    return -1;
+}
+}
+#endif  // !MS2_GMS2
 extern ATL::CAtlArray<int> DAT_143ab32b8;   // scenestategame.cpp
 class Unk_MHouseRec : public CPtred { public: char m_pad[8]; unsigned short m_nLevel; };    // m_nLevel +0x20
 typedef ATL::CAtlMap<unsigned int, MS2Ptr<Unk_MHouseRec> > Unk_MHouseMap;
@@ -255,7 +270,13 @@ typedef ATL::CAtlMap<unsigned int, MS2Ptr<Unk_MHouseRec> > Unk_MHouseMap;
 
 
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
-typedef ATL::CAtlArray<MS2Ptr<ItemHousing> > Unk_MFurnArray;
+typedef ATL::CAtlArray<MS2Ptr<ItemHousing /*GMS2 CItemData*/> > Unk_MFurnArray;
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/astilelist.h"
+// the furniture of one category, from the item rows loaded so far (itemdata.cpp)
+void GetHousingItemsByCategory(int nCategory, ATL::CAtlArray<MS2Ptr<CItemData> >& out);
+#endif  // MS2_GMS2
 // The warehouse item table (warehouseitem.h CWarehouseItemTable::FUN_1408fbe90): the first stored item with this id, as a
 // 16-byte MS2Ptr (hidden return; the exe tests it with MS2Ptr::operator! 0x140534e50 and releases the temp).
 #include "ms2/client/ms2/warehouseitem.h"     // DAT_143ab2e20, the warehouse item table
@@ -278,6 +299,10 @@ public:
 };
 class Unk_BmPriceMgr* GetLuaClient();   // C3: was GetLuaClient
 #include "ms2/client/ms2/equipment.h"   // CEquipment (was a local member view)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 int FUN_1406198a0(int n, float f);
 __int64 ScaleByRate(unsigned n, float f);
 CStringW FUN_14183e9c0(CStringW str, int nRank);
@@ -290,6 +315,11 @@ extern ATL::CAtlMap<unsigned int, int> DAT_143ab31a0;   // scenestategame.cpp
 extern __int64 DAT_143ab2898;
 extern unsigned short DAT_143ab291c;
 extern __int64 DAT_143ab2930;
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
+#endif  // MS2_GMS2
 
 // a page array (ctor 0x1422deec0)
 class Unk_MPageArray : public ASArray {};
@@ -359,14 +389,18 @@ UIMasteryDialog::UIMasteryDialog()
     SetIconType(&m_require, 1);
     SetIconType(&m_mastery, 0x11);
     m_nPendingSub = 0;
+#ifndef MS2_GMS2
     m_nPendingList = 0;
+#endif  // !MS2_GMS2
     m_304 = 0;
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(CStringW(L"NotifyDamagedMyPC"), Delegate<void(NotifyObject*)>(this, &UIMasteryDialog::OnDamagedMyPC));
     if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xd1))
         m_2f8 = 10;
     else
         m_2f8 = 6;
+#ifndef MS2_GMS2
     memset(&m_310, 0, 0x30);
+#endif  // !MS2_GMS2
 }
 
 // @0x140eae2d0
@@ -435,7 +469,13 @@ void UIMasteryDialog::OnLoadComplete()
         spScrollCtrl->Invoke("setSelectedSlotIndex", GetDefaultWeaponSlot() - 1);
     if (MS2Ptr<ASEventDispatcher> spMainTab = FindControl("m_mainTab"))
         spMainTab->Invoke("setSelectedButtonByIndex", m_nMainTab);
+#ifndef MS2_GMS2
     do { m_30->FUN_140bbe640("m_magicScroll", m_magicScroll); if (m_magicScroll == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(272), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+    m_30->FUN_140bbe640("m_magicScroll", m_magicScroll);
+    if (m_magicScroll == 0)
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x5a))
         m_magicScroll->vfunc_3(0);
     FUN_140eb7e30();
@@ -463,7 +503,7 @@ void UIMasteryDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
             ItemEntity* pEntry = FUN_1409670c0()->FirstItem(nId);
             if (pEntry) {
                 MS2Ptr<CItem> spItem(new CItem);
-                if (spItem->FUN_140523c40(pEntry->m_itemId, pEntry->vfunc_o18_1(), 0)) {
+                if (spItem->FUN_140523c40(pEntry->m_itemId, pEntry->vfunc_o18_1 /*GMS2 FieldRank*/(), 0)) {
                     ASTooltip tip(((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer()), 0x800, 2);
                     if (tip.FUN_1409e0d40(spItem.get())) {
                         tip.SetTooltipAlign(7);
@@ -632,6 +672,7 @@ void UIMasteryDialog::vfunc_72()
         }
         m_craft.m_nPending = 0;
     }
+#ifndef MS2_GMS2
     if (m_nPendingSub != 0) {
         FUN_140eb05b0(m_nPendingSub, true);
         if (FUN_140eb8a90() == m_nPendingList)
@@ -646,6 +687,13 @@ void UIMasteryDialog::vfunc_72()
         m_nPendingList = 0;
     }
 }
+#else   // MS2_GMS2
+    if (m_nPendingSub != 0) {
+        FUN_140eb05b0(m_nPendingSub);
+        m_nPendingSub = 0;
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x140eafdb0
 void UIMasteryDialog::SetMainTab(int nMainTab, int)
@@ -707,6 +755,7 @@ void UIMasteryDialog::FUN_140eb0540()
     m_30->Invoke("removePage");
 }
 
+#ifndef MS2_GMS2
 // @0x140eb05b0
 void UIMasteryDialog::FUN_140eb05b0(int nType, bool bKeep)
 {
@@ -715,7 +764,18 @@ void UIMasteryDialog::FUN_140eb05b0(int nType, bool bKeep)
     FUN_140eb0610(nType, bKeep);
     FUN_140eb0da0(nType, bKeep);
 }
+#else   // MS2_GMS2
+// @gms 0x1407e8070 ?FUN_140eb05b0@UIMasteryDialog@@QEAAXH@Z
+void UIMasteryDialog::FUN_140eb05b0(int nType)
+{
+    if (FUN_140eb8a90() != nType)
+        return;
+    FUN_140eb0610(nType);
+    FUN_140eb0da0(nType);
+}
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140eb0610
 void UIMasteryDialog::FUN_140eb0610(int nType, bool bKeep)
 {
@@ -758,6 +818,35 @@ void UIMasteryDialog::FUN_140eb0610(int nType, bool bKeep)
         }
     }
 }
+#else   // MS2_GMS2
+// The grade bar is rebuilt on every change; nothing is kept per type.
+// @gms 0x1407e80b0 ?FUN_140eb0610@UIMasteryDialog@@QEAAXH@Z
+void UIMasteryDialog::FUN_140eb0610(int nType)
+{
+    MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+    if (!pPc)
+        return;
+    if (MS2Ptr<ASUIComponent> spLevel = GetChild<ASUIComponent>("m_levelControl")) {
+        m_mastery.FUN_140d43990();
+        spLevel->Invoke("removeGradeAll");
+        int nNow = (int)reinterpret_cast<PC*>(pPc)->GetMastery(nType);
+        int nCount = FUN_1409670c0()->MaxGrade(nType);
+        ASArray arr(2);
+        for (int i = 1; i <= nCount; i++) {
+            ASObj obj(2);
+            FUN_140eb6920(nType, i, obj);
+            reinterpret_cast<Unk_MArray&>(arr).PushObj(obj);
+        }
+        spLevel->FUN_140eba060("setGrade", arr, nNow);
+        int nGrade = FUN_1409670c0()->Grade(nType, nNow);
+        int nMaxGrade = FUN_1409670c0()->MaxGrade(nType);
+        int nBase = FUN_1409670c0()->Value(nType, nGrade);
+        int nNext = FUN_1409670c0()->Value(nType, nGrade + 1);
+        CStringW strGrade = StringFormat(L"{0} {1}", FUN_1409670c0()->TypeName(nType), FUN_1409670c0()->GradeName(nType, nGrade));
+        reinterpret_cast<Unk_MLevelCtrl*>(spLevel.operator->())->FUN_140eb9f50("setPcGrade", nNow - nBase, nNext - nBase, strGrade, nGrade == nMaxGrade);
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x140eb0bf0
 void UIMasteryDialog::AddLevelGuide(int nType, int nIndex)
@@ -774,6 +863,7 @@ void UIMasteryDialog::AddLevelGuide(int nType, int nIndex)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x140eb0da0
 void UIMasteryDialog::FUN_140eb0da0(int nType, bool bKeep)
 {
@@ -795,13 +885,13 @@ void UIMasteryDialog::FUN_140eb0da0(int nType, bool bKeep)
                     if (((class Unk_MPoints*)TSingleton<CMasteryManager>::GetInstance())->FUN_140b6d330(recs[i]->m_nId) == 0)
                         continue;
                     ASObj row(2);
-                    row.SetIntMember("id", spRec->m_nId);
+                    row.SetIntMember /*GMS2 row.PutInt*/("id", spRec->m_nId);
                     row.SetWStringMember("name", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x2f, spRec->m_nId));
                     row.SetWStringMember("state", GetRecipeStateText(MS2Ptr<CMasteryReceipe>(spRec)));
-                    row.SetBoolMember("active", (nMastery >= (unsigned int)spRec->m_nRequireMastery && HasRequiredLevel(MS2Ptr<CMasteryReceipe>(spRec)) != 0) ? true : false);
+                    row.SetBoolMember /*GMS2 row.PutBool*/("active", (nMastery >= (unsigned int)spRec->m_nRequireMastery && HasRequiredLevel(MS2Ptr<CMasteryReceipe>(spRec)) != 0) ? true : false);
                     row.SetStringMember("icon", spRec->IconPath());
                     if (nType == 0xb && spRec->m_rewards.GetCount() > 0)
-                        row.FUN_1409adc90("grade", spRec->m_rewards[0].vfunc_o18_1());
+                        row.FUN_1409adc90("grade", spRec->m_rewards[0].vfunc_o18_1 /*GMS2 .FieldRank*/());
                     if (nRow >= nFirst && nRow <= nFirst + 5) {
                         spList->FUN_1422e1970(nRow, row);
                         spList->SetRendererData(nRow, row);
@@ -832,22 +922,60 @@ void UIMasteryDialog::FUN_140eb0da0(int nType, bool bKeep)
                 row.SetBoolMember("active", (nMastery >= (unsigned int)spRec->m_nRequireMastery && HasRequiredLevel(MS2Ptr<CMasteryReceipe>(spRec)) != 0) ? true : false);
                 row.SetStringMember("icon", spRec->IconPath());
                 if (nType == 0xb && spRec->m_rewards.GetCount() > 0)
-                    row.FUN_1409adc90("grade", spRec->m_rewards[0].vfunc_o18_1());
+                    row.FUN_1409adc90("grade", spRec->m_rewards[0].vfunc_o18_1 /*GMS2 .FieldRank*/());
                 spList->AddItem(row);
             }
             RestoreListSelection();
         }
     }
 }
+#else   // MS2_GMS2
+// @gms 0x1407e87a0 ?FUN_140eb0da0@UIMasteryDialog@@QEAAXH@Z
+void UIMasteryDialog::FUN_140eb0da0(int nType)
+{
+    MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+    if (!pPc)
+        return;
+    FUN_140eb0540();
+    unsigned int nMastery = reinterpret_cast<PC*>(pPc)->GetMastery(nType);
+    if (MS2Ptr<ASScrollingList> spList = GetChild<ASScrollingList>("m_objectList")) {
+        spList->FUN_1422dd1d0();
+        static_cast<ASObj*>(static_cast<AScript*>(spList.operator->()))->FUN_1409c0dc0("itemRendererName", "UIMasteryDialog_renderer_mastery");
+        spList->SetIntMember("rowHeight", 0x4c);
+        Unk_MRecArray recs;
+        FUN_1409670c0()->Receipes(nType, recs);
+        for (size_t i = 0; i < recs.GetCount(); i++) {
+            MS2Ptr<CMasteryReceipe> spRec(recs[i]);
+            if (((class Unk_MPoints*)TSingleton<CMasteryManager>::GetInstance())->FUN_140b6d330(recs[i]->m_nId) == 0)
+                continue;
+            ASObj row(2);
+            row.SetIntMember("id", spRec->m_nId);
+            row.SetWStringMember("name", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x2f, spRec->m_nId));
+            row.SetWStringMember("state", GetRecipeStateText(MS2Ptr<CMasteryReceipe>(spRec)));
+            row.SetBoolMember("active", (nMastery >= (unsigned int)spRec->m_nRequireMastery && HasRequiredLevel(MS2Ptr<CMasteryReceipe>(spRec)) != 0) ? true : false);
+            row.SetStringMember("icon", spRec->IconPath());
+            if (nType == 0xb && spRec->m_rewards.GetCount() > 0)
+                row.FUN_1409adc90("grade", spRec->m_rewards[0].vfunc_o18_1 /*GMS2 .FieldRank*/());
+            spList->AddItem(row);
+        }
+        RestoreListSelection();
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x140eb1770
+#ifndef MS2_GMS2
 void UIMasteryDialog::UpdateRecipePage(int nId, bool bKeep)
+#else   // MS2_GMS2
+void UIMasteryDialog::UpdateRecipePage(int nId)
+#endif  // !MS2_GMS2
 {
     if ((*(const MS2Ptr<AScript>*)(&m_30) == 0))
         return;
     MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (!pPc)
         return;
+#ifndef MS2_GMS2
     if (bKeep) {
         if (m_30.get()) {
             MS2Ptr<CMasteryReceipe> spRec = FUN_1409670c0()->Find(nId);
@@ -870,6 +998,7 @@ void UIMasteryDialog::UpdateRecipePage(int nId, bool bKeep)
             m_30->Invoke("refreshPage", page);
         }
     } else {
+#endif  // !MS2_GMS2
         FUN_140eb0540();
         if (m_30.get()) {
             MS2Ptr<CMasteryReceipe> spRec = FUN_1409670c0()->Find(nId);
@@ -880,7 +1009,7 @@ void UIMasteryDialog::UpdateRecipePage(int nId, bool bKeep)
             for (size_t i = 0; i < spRec->m_rewards.GetCount(); i++) {
                 ItemEntity& rew = spRec->m_rewards[i];
                 int nRank = CalcAdjustedItemCount(spRec->m_nType, spRec->m_nRequireMastery, &rew);
-                page.SetStringMember(Unk_SocketFormat<unsigned __int64>("binding{0}", i), m_reward.BindNewItem(rew.m_itemId, rew.vfunc_o18_1(), nRank));
+                page.SetStringMember(Unk_SocketFormat<unsigned __int64>("binding{0}", i), m_reward.BindNewItem(rew.m_itemId, rew.vfunc_o18_1 /*GMS2 rew.FieldRank*/(), nRank));
             }
             int bEnough = 1;
             for (size_t i = 0; i < spRec->m_ingredients.FUN_14026bee0(); i++) {
@@ -894,7 +1023,7 @@ void UIMasteryDialog::UpdateRecipePage(int nId, bool bKeep)
                 if (nHave < nNeed)
                     bEnough = 0;
                 int nItem = ref->GetItemId();
-                int nItemRank = GetItemRank(nItem);
+                int nItemRank = GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nItem);
                 int nCount = ref->m_c;
                 CStringW strCnt = GetIngredientCountText(nHave, nNeed);
                 ASObj req(2);
@@ -903,20 +1032,22 @@ void UIMasteryDialog::UpdateRecipePage(int nId, bool bKeep)
                 page.FUN_1409eb270(Unk_SocketFormat<unsigned __int64>("require{0}", i), req);
             }
             int bState = HasRequiredLevel(MS2Ptr<CMasteryReceipe>(spRec));
-            page.SetIntMember("id", nId);
+            page.SetIntMember /*GMS2 page.PutInt*/("id", nId);
             page.SetWStringMember("name", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x2f, nId));
             page.SetWStringMember("mastery", FUN_14028dfa0(CStringW(L"s_mastery_reward_mastery"), (unsigned)FUN_140eb8120(MS2Ptr<CMasteryReceipe>(spRec))));
             page.SetWStringMember("desc", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x30, nId));
             page.SetWStringMember("place", CStringW(spRec->m_strHabitat));
             page.SetStringMember("icon", spRec->IconPath());
             page.FUN_1409c1180("meso", spRec->m_nRequireMeso);
-            page.SetBoolMember("enabled", bCanCraft && bEnough && bState);
-            page.SetBoolMember("debug", ((class CInputKeyHandler*)(class Unk_MDebug*)(((class Unk_MDebug*)FUN_14025e7c0())))->IsDebugMode());
+            page.SetBoolMember /*GMS2 page.PutBool*/("enabled", bCanCraft && bEnough && bState);
+            page.SetBoolMember /*GMS2 page.PutBool*/("debug", ((class CInputKeyHandler*)(class Unk_MDebug*)(((class Unk_MDebug*)FUN_14025e7c0())))->IsDebugMode());
             if (spRec->m_nType == 0xb && spRec->m_rewards.GetCount() > 0)
-                page.FUN_1409adc90("grade", spRec->m_rewards[0].vfunc_o18_1());
+                page.FUN_1409adc90 /*GMS2 page.PutInt*/("grade", spRec->m_rewards[0].vfunc_o18_1 /*GMS2 .FieldRank*/());
             m_30->Invoke("setPage", page);
         }
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x140eb2460
@@ -964,7 +1095,7 @@ void UIMasteryDialog::FUN_140eb24a0()
             row.SetStringMember("state", CString(strState));
             if (items.GetCount() > 0) {
                 MS2Ptr<ItemEntity> spItem0(items[0]);
-                row.SetStringMember("binding", m_mastery.BindNewItem(spItem0->m_itemId, spItem0->vfunc_o18_1(), spItem0->m_count));
+                row.SetStringMember("binding", m_mastery.BindNewItem(spItem0->m_itemId, spItem0->vfunc_o18_1 /*GMS2 FieldRank*/(), spItem0->m_count));
             }
             reinterpret_cast<Unk_MArray&>(rows).PushObj(row);
         }
@@ -1011,6 +1142,16 @@ void UIMasteryDialog::UpdateHousingList()
     }
 }
 
+#ifdef MS2_GMS2
+static __forceinline Scaleform::GFx::Value InvokePage(AScript* pScript, const char* szMethod, const ASDataProvider& page)
+{
+    ASArgList args;
+    args.resize(1);
+    FUN_1422bce40(&args[0], page);
+    return pScript->FUN_1422bb8f0(szMethod, args);
+}
+#endif  // MS2_GMS2
+
 // @0x140eb3010
 void UIMasteryDialog::FUN_140eb3010(int nId)
 {
@@ -1025,10 +1166,15 @@ void UIMasteryDialog::FUN_140eb3010(int nId)
         return;
     if (m_30.get()) {
         Unk_MFurnArray furn;
+#ifndef MS2_GMS2
         TSingleton<CItemDataTable>::GetInstance()->GetHousingByCategory(nId, furn);
+#else   // MS2_GMS2
+        GetHousingItemsByCategory(nId, furn);
+#endif  // !MS2_GMS2
         qsort(furn.GetData(), furn.GetCount(), 0x10, &UIMasteryDialog::CompareHousingItems);
         ASDataProvider page(2);
         for (size_t i = 0; i < furn.GetCount(); i++) {
+#ifndef MS2_GMS2
             MS2Ptr<ItemHousing> spFurn(furn[i]);
             MS2Ptr<CItemData> spDef = FUN_14053f870(spFurn->GetItemId());
             if (spDef == 0)
@@ -1039,9 +1185,24 @@ void UIMasteryDialog::FUN_140eb3010(int nId)
             row.SetMemberUInt("id", spFurn->GetItemId());
             row.SetStringMember("icon", spDef->GetIconPath());
             row.SetBoolMember("lock", IsHousingItemUnlocked(MS2Ptr<ItemHousing>(spFurn)) == 0);
+#else   // MS2_GMS2
+            MS2Ptr<CItemData> spFurn(furn[i]);
+            if (spFurn == 0)
+                continue;
+            if (!spFurn->housing.hasPrice && !DAT_143ab2e20.FindItemById(spFurn->model.id))
+                continue;
+            ASObj row(2);
+            row.SetMemberUInt("id", spFurn->model.id);
+            row.SetStringMember("icon", spFurn->GetIconPath());
+            row.SetBoolMember("lock", IsHousingItemUnlocked(MS2Ptr<CItemData>(spFurn)) == 0);
+#endif  // !MS2_GMS2
             reinterpret_cast<Unk_MPageArray&>(page).PushObj(row);
         }
+#ifndef MS2_GMS2
         MPage(m_30)->Invoke("setPage", reinterpret_cast<const ASDataProvider&>(page));
+#else   // MS2_GMS2
+        InvokePage(m_30.get(), "setPage", page);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -1088,7 +1249,7 @@ void UIMasteryDialog::UpdateMagicScrollList()
             MS2Ptr<CEnchantScrollRecipe> spRec(recs[i]);
             if (spRec->m_nSlot != nSlot)
                 continue;
-            CStringW strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x35, spRec->m_nId), spRec->m_scroll.vfunc_o18_1());
+            CStringW strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x35, spRec->m_nId), spRec->m_scroll.vfunc_o18_1 /*GMS2 m_scroll.FieldRank*/());
             CStringW strState = FUN_14028dfa0(CStringW(L"s_mastery_magicscroll_list_state"), spRec->m_nMaxLv);
             ASObj row(2);
             row.SetIntMember("id", spRec->m_nId);
@@ -1096,7 +1257,7 @@ void UIMasteryDialog::UpdateMagicScrollList()
             row.SetWStringMember("state", CStringW(strState));
             row.SetIntMember("active", 1);
             row.SetStringMember("icon", spRec->GetRewardName());
-            row.FUN_1409adc90("grade", spRec->m_scroll.vfunc_o18_1());
+            row.FUN_1409adc90("grade", spRec->m_scroll.vfunc_o18_1 /*GMS2 m_scroll.FieldRank*/());
             spList->AddItem(row);
         }
         if (MS2Ptr<ASUIComponent> spCtrl2 = GetChild<ASUIComponent>("m_magicScrollControl")) {
@@ -1125,10 +1286,10 @@ void UIMasteryDialog::UpdateMagicScrollPage(int nId)
         return;
     ASObj page(2);
     ItemEntity& res = spRec->m_scroll;
-    page.SetStringMember("binding0", m_reward.BindNewItem(res.m_itemId, res.vfunc_o18_1(), res.m_count));
+    page.SetStringMember("binding0", m_reward.BindNewItem(res.m_itemId, res.vfunc_o18_1 /*GMS2 res.FieldRank*/(), res.m_count));
     for (size_t i = 0; i < spRec->m_rewards.GetCount(); i++) {
         ItemEntity& rew = spRec->m_rewards[i];
-        page.SetStringMember(Unk_SocketFormat<unsigned __int64>("binding{0}", i + 1), m_reward.BindNewItem(rew.m_itemId, rew.vfunc_o18_1(), rew.m_count));
+        page.SetStringMember(Unk_SocketFormat<unsigned __int64>("binding{0}", i + 1), m_reward.BindNewItem(rew.m_itemId, rew.vfunc_o18_1 /*GMS2 rew.FieldRank*/(), rew.m_count));
     }
     int bEnough = 1;
     for (size_t i = 0; i < spRec->m_ingredients.FUN_14026bee0(); i++) {
@@ -1144,7 +1305,7 @@ void UIMasteryDialog::UpdateMagicScrollPage(int nId)
         if (nHave < nNeed)
             bEnough = 0;
         CStringW strCnt = GetIngredientCountText(nHave, nNeed);
-        int nRank = GetItemRank(ref->m_a);
+        int nRank = GetItemRank /*GMS2 gms2_GetItemRankRaw*/(ref->m_a);
         ASObj req(2);
         req.SetStringMember("binding", m_require.BindNewItem(ref->m_a, nRank, ref->m_c));
         req.SetWStringMember("itemCnt", CStringW(strCnt));
@@ -1154,12 +1315,12 @@ void UIMasteryDialog::UpdateMagicScrollPage(int nId)
     int nSlot = GetSelectedMagicScrollSlot();
     if (nSlot == 1 || nSlot == 3 || nSlot == 2)
         bWarn = (nSlot == GetDefaultWeaponSlot());
-    CStringW strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x35, nId), spRec->m_scroll.vfunc_o18_1());
+    CStringW strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x35, nId), spRec->m_scroll.vfunc_o18_1 /*GMS2 m_scroll.FieldRank*/());
     CStringW strState = FUN_14028dfa0(CStringW(L"s_mastery_magicscroll_list_state"), spRec->m_nMaxLv);
     page.SetIntMember("id", nId);
     page.SetWStringMember("name", CStringW(strName));
     page.SetStringMember("icon", spRec->GetRewardName());
-    page.FUN_1409adc90("grade", spRec->m_scroll.vfunc_o18_1());
+    page.FUN_1409adc90("grade", spRec->m_scroll.vfunc_o18_1 /*GMS2 m_scroll.FieldRank*/());
     page.FUN_1409c1180("meso", spRec->m_nMeso);
     page.SetWStringMember("mastery", CStringW(strState));
     page.SetBoolMember("enabled", bEnough && !m_craft.HasTotal());
@@ -1199,7 +1360,9 @@ bool UIMasteryDialog::OnRecipeCraftCountInput(int nResult, const CMsgBoxData& bo
 {
     if (nResult != 0)
         return true;
+#ifndef MS2_GMS2
     CancelCraft();
+#endif  // !MS2_GMS2
     CStringW strInput = box.FUN_141a02d50();
     strInput.Remove(L',');
     m_craft.m_nType = 0;
@@ -1207,6 +1370,10 @@ bool UIMasteryDialog::OnRecipeCraftCountInput(int nResult, const CMsgBoxData& bo
     m_craft.m_nId = box.FUN_141a02e50(0, 0);
     m_craft.m_nDone = 1;
     m_craft.m_nPending = 1;
+
+#ifdef MS2_GMS2
+    UpdateRecipePage(m_craft.m_nId);
+#endif  // MS2_GMS2
     return true;
 }
 
@@ -1215,7 +1382,9 @@ bool UIMasteryDialog::OnMagicScrollCraftConfirm(int nResult, const CMsgBoxData& 
 {
     if (nResult != 0)
         return true;
+#ifndef MS2_GMS2
     CancelCraft();
+#endif  // !MS2_GMS2
     CStringW strInput = box.FUN_141a02d50();
     strInput.Remove(L',');
     m_craft.m_nType = 1;
@@ -1288,6 +1457,7 @@ void UIMasteryDialog::SetPendingSub(int nType)
     m_nPendingSub = nType;
 }
 
+#ifndef MS2_GMS2
 // @0x140eb52c0
 void UIMasteryDialog::SetPendingList(int nType)
 {
@@ -1297,6 +1467,7 @@ void UIMasteryDialog::SetPendingList(int nType)
         return;
     m_nPendingList = nType;
 }
+#endif  // !MS2_GMS2
 
 // @0x140eb5320
 void UIMasteryDialog::OnDamagedMyPC(NotifyObject* pNotify)
@@ -1316,7 +1487,11 @@ void UIMasteryDialog::OnSelectMastery()
     switch (GetMainTabIndex()) {
     case 0:
     case 1:
+#ifndef MS2_GMS2
         FUN_140eb05b0(FUN_140eb8a90(), false);
+#else   // MS2_GMS2
+        FUN_140eb05b0(FUN_140eb8a90());
+#endif  // !MS2_GMS2
         break;
     case 2:
         switch (FUN_140eb86b0()) {
@@ -1324,7 +1499,11 @@ void UIMasteryDialog::OnSelectMastery()
             FUN_140eb2460();
             break;
         case 9:
+#ifndef MS2_GMS2
             FUN_140eb05b0(FUN_140eb8a90(), false);
+#else   // MS2_GMS2
+            FUN_140eb05b0(FUN_140eb8a90());
+#endif  // !MS2_GMS2
             break;
         }
         break;
@@ -1340,7 +1519,11 @@ void UIMasteryDialog::OnSelectList(int nIndex)
     switch (GetMainTabIndex()) {
     case 0:
     case 1:
+#ifndef MS2_GMS2
         UpdateRecipePage(nIndex, false);
+#else   // MS2_GMS2
+        UpdateRecipePage(nIndex);
+#endif  // !MS2_GMS2
         break;
     case 2:
         switch (FUN_140eb86b0()) {
@@ -1348,7 +1531,11 @@ void UIMasteryDialog::OnSelectList(int nIndex)
             FUN_140eb3010(nIndex);
             break;
         case 9:
+#ifndef MS2_GMS2
             UpdateRecipePage(nIndex, false);
+#else   // MS2_GMS2
+            UpdateRecipePage(nIndex);
+#endif  // !MS2_GMS2
             break;
         }
         break;
@@ -1375,14 +1562,14 @@ void UIMasteryDialog::FUN_140eb55e0(int nId)
     if (spRec->m_rewards.GetCount() > 0) {
         ItemEntity& rew = spRec->m_rewards[0];
         MS2Ptr<CItem> spItem(new CItem);
-        if (!spItem->FUN_140523c40(rew.m_itemId, rew.vfunc_o18_1(), 0))
+        if (!spItem->FUN_140523c40(rew.m_itemId, rew.vfunc_o18_1 /*GMS2 rew.FieldRank*/(), 0))
             return;
         ATL::CAtlArray<ItemEntity> ingredients;
         for (size_t i = 0; i < spRec->m_ingredients.FUN_14026bee0(); i++) {
             Unk_IngRef ref = spRec->m_ingredients.FUN_14026bdc0(i);
             ItemEntity ent;
             ent.m_itemId = ref->GetItemId();
-            ent.SetRank(GetItemRank(ent.m_itemId));
+            ent.SetRank(GetItemRank /*GMS2 gms2_GetItemRankRaw*/(ent.m_itemId));
             ent.m_count = CalcIngredientCount(spRec->m_nType, spRec->m_nRequireMastery, ref->m_c);
             ingredients.Add(ent);
         }
@@ -1418,7 +1605,7 @@ void UIMasteryDialog::CraftMagicScroll(int nId)
     if (spRec->m_scroll.m_itemId != 0 || spRec->m_rewards.GetCount() > 0) {
         ItemEntity& rew = spRec->m_scroll;
         MS2Ptr<CItem> spItem(new CItem);
-        if (!spItem->FUN_140523c40(rew.m_itemId, rew.vfunc_o18_1(), 0))
+        if (!spItem->FUN_140523c40(rew.m_itemId, rew.vfunc_o18_1 /*GMS2 rew.FieldRank*/(), 0))
             return;
         ATL::CAtlArray<ItemEntity> ingredients;
         for (size_t i = 0; i < spRec->m_ingredients.FUN_14026bee0(); i++) {
@@ -1428,7 +1615,7 @@ void UIMasteryDialog::CraftMagicScroll(int nId)
             ItemEntity ent;
             ent.m_itemId = ref->m_a;
             ent.m_count = ref->m_c;
-            ent.SetRank(GetItemRank(ref->m_a));
+            ent.SetRank(GetItemRank /*GMS2 gms2_GetItemRankRaw*/(ref->m_a));
             ingredients.Add(ent);
         }
         if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x23, GetStringCommonByKey(L"s_magicscroll_craft_messagebox_desc"), static_cast<IMessageListener*>(this), CStringW(L""))) {
@@ -1454,7 +1641,11 @@ void UIMasteryDialog::FUN_140eb6660(void* pArg)
     if (nTab == 1) {
         int nType = FUN_140eb8a90();
         if (FUN_1409670c0()->HasTypeIngredient(nType, nItemId) != 0)
+#ifndef MS2_GMS2
             SetPendingList(nType);
+#else   // MS2_GMS2
+            FUN_140eb0da0(nType);
+#endif  // !MS2_GMS2
     } else if (nTab == 3) {
         if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x5a))
             return;
@@ -1482,6 +1673,19 @@ void UIMasteryDialog::FUN_140eb6660(void* pArg)
     }
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x1407efce0 ?FindText@@YAHAEBV?$CAtlArray@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@ATL@@PEBD@Z
+int FindText(const ATL::CAtlArray<CString>& arr, const char* sz)
+{
+    for (int i = 0; i < (int)arr.GetCount(); i++)
+    {
+        if (arr[i].Compare(sz) == 0)
+            return i;
+    }
+    return -1;
+}
+#endif  // MS2_GMS2
 // @0x140eb6870
 int UIMasteryDialog::GetDefaultWeaponSlot()
 {
@@ -1491,7 +1695,17 @@ int UIMasteryDialog::GetDefaultWeaponSlot()
     MS2Ptr<JobData> spJob = TSingleton<JobTable>::GetInstance()->GetJobData(reinterpret_cast<PC*>(pPc)->GetJobGroupId());
     if (spJob.IsNull())
         return 0;
+#ifndef MS2_GMS2
     return spJob->m_defaultWeaponSlot;
+#else   // MS2_GMS2
+    if (FindText(spJob->m_defaultWeaponSlot, "OH") != -1)
+        return 2;
+    if (FindText(spJob->m_defaultWeaponSlot, "LH") != -1 && FindText(spJob->m_defaultWeaponSlot, "RH") != -1)
+        return 3;
+    if (FindText(spJob->m_defaultWeaponSlot, "LH") != -1 || FindText(spJob->m_defaultWeaponSlot, "RH") != -1)
+        return 1;
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x140eb6920
@@ -1517,7 +1731,7 @@ void UIMasteryDialog::FUN_140eb6920(int nType, int nIndex, ASObj& obj)
     FUN_1409670c0()->Rewards(nId, reinterpret_cast<PC*>(pPc)->GetJobGroupId(), items);
     if (items.GetCount() > 0) {
         MS2Ptr<ItemEntity> spItem0(items[0]);
-        obj.SetStringMember("binding", m_mastery.BindNewItem(spItem0->m_itemId, spItem0->vfunc_o18_1(), spItem0->m_count));
+        obj.SetStringMember("binding", m_mastery.BindNewItem(spItem0->m_itemId, spItem0->vfunc_o18_1 /*GMS2 FieldRank*/(), spItem0->m_count));
     }
 }
 
@@ -1574,7 +1788,7 @@ int UIMasteryDialog::GetMaxCraftCount(int nKind, int nId)
             if (ref->m_b != 0) {
                 nHave = g_143ab2a90.FUN_140a5f7b0(ref->m_b, 0);
             } else {
-                int nRank = GetItemRank(ref->m_a);
+                int nRank = GetItemRank /*GMS2 gms2_GetItemRankRaw*/(ref->m_a);
                 nHave = g_143ab2a90.FUN_140a5f180(ref->m_a, nRank);
             }
             int nNeed = ref->m_c;
@@ -1793,6 +2007,7 @@ int UIMasteryDialog::HasRequiredLevel(MS2Ptr<CMasteryReceipe> spRec)
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x140eb8630
 int UIMasteryDialog::GetCachedTypeValue(int nType)
 {
@@ -1800,7 +2015,9 @@ int UIMasteryDialog::GetCachedTypeValue(int nType)
         return 0;
     return m_310[nType];
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140eb8670
 void UIMasteryDialog::SetTypeValue(int nType, int nValue)
 {
@@ -1808,6 +2025,7 @@ void UIMasteryDialog::SetTypeValue(int nType, int nValue)
         return;
     m_310[nType] = nValue;
 }
+#endif  // !MS2_GMS2
 
 // @0x140eb86b0
 int UIMasteryDialog::FUN_140eb86b0()
@@ -1917,35 +2135,39 @@ void UIMasteryDialog::RestoreListSelection()
         spList->vfunc_24(true);
         spList->SetSelectedIndex(m_268[nSlot]);
         spList->vfunc_24(true);
+#ifndef MS2_GMS2
         spList->SetScrollPosition(m_scroll[nSlot]);
+#else   // MS2_GMS2
+        reinterpret_cast<ASTileList*>(spList.get())->SetScrollPosition(m_scroll[nSlot]);
+#endif  // !MS2_GMS2
         spList->vfunc_24(true);
         m_304 = 0;
     }
 }
 
 // @0x140eb8cd0
-int IsHousingItemUnlocked(MS2Ptr<ItemHousing> spFurn)
+int IsHousingItemUnlocked(MS2Ptr<ItemHousing /*GMS2 CItemData*/> spFurn)
 {
-    if (spFurn->priceCount == 3)
+    if (spFurn->priceCount /*GMS2 housing.priceCount*/ == 3)
         return 1;
-    if (DAT_143ab291c < spFurn->interiorLevel)
+    if (DAT_143ab291c < spFurn->interiorLevel /*GMS2 housing.interiorLevel*/)
         return 0;
-    UGCCubeCategoryTable::InteriorPtr spHouse = TSingleton<UGCCubeCategoryTable>::GetInstance()->GetInterior(spFurn->categoryIndex);
+    UGCCubeCategoryTable::InteriorPtr spHouse = TSingleton<UGCCubeCategoryTable>::GetInstance()->GetInterior(spFurn->categoryIndex /*GMS2 housing.categoryIndex*/);
     if (reinterpret_cast<MS2Ptr<Unk_MHouseRec>&>(spHouse).IsNull())
         return 0;
     if (DAT_143ab291c < spHouse->m_nRequireLevel)
         return 0;
-    if (spFurn->trophyID == 0)
+    if (spFurn->trophyID /*GMS2 housing.trophyID*/ == 0)
         return 1;
-    return ((class CAchieveManager*)GetAchieveManager())->IsGradeCleared(spFurn->trophyID, spFurn->trophyLevel);
+    return ((class CAchieveManager*)GetAchieveManager())->IsGradeCleared(spFurn->trophyID /*GMS2 housing.trophyID*/, spFurn->trophyLevel /*GMS2 housing.trophyLevel*/);
 }
 
 // @0x140eb8eb0
-int FUN_140eb8eb0(MS2Ptr<ItemHousing> spFurn)
+int FUN_140eb8eb0(MS2Ptr<ItemHousing /*GMS2 CItemData*/> spFurn)
 {
-    if (spFurn->priceCount == 1)
+    if (spFurn->priceCount /*GMS2 housing.priceCount*/ == 1)
         return 1;
-    if (spFurn->priceCount == 3)
+    if (spFurn->priceCount /*GMS2 housing.priceCount*/ == 3)
         return 2;
     return 3;
 }
@@ -1953,8 +2175,8 @@ int FUN_140eb8eb0(MS2Ptr<ItemHousing> spFurn)
 // @0x140eb8f40
 int UIMasteryDialog::CompareHousingItems(const void* pA, const void* pB)
 {
-    MS2Ptr<ItemHousing> spA = *(const MS2Ptr<ItemHousing>*)pA;
-    MS2Ptr<ItemHousing> spB = *(const MS2Ptr<ItemHousing>*)pB;
+    MS2Ptr<ItemHousing /*GMS2 CItemData*/> spA = *(const MS2Ptr<ItemHousing /*GMS2 CItemData*/>*)pA;
+    MS2Ptr<ItemHousing /*GMS2 CItemData*/> spB = *(const MS2Ptr<ItemHousing /*GMS2 CItemData*/>*)pB;
     int nLockA = IsHousingItemUnlocked(spA);
     int nLockB = IsHousingItemUnlocked(spB);
     if (nLockA == nLockB) {
@@ -1962,7 +2184,7 @@ int UIMasteryDialog::CompareHousingItems(const void* pA, const void* pB)
         int nKindA = FUN_140eb8eb0(spA);
         nKindB = FUN_140eb8eb0(spB);
         if (nKindA == nKindB)
-            return spA->price > spB->price ? 1 : -1;
+            return spA->price /*GMS2 housing.price*/ > spB->price /*GMS2 housing.price*/ ? 1 : -1;
         return nKindA > nKindB ? 1 : -1;
     }
     return nLockA != 0 ? -1 : 1;
@@ -2004,6 +2226,7 @@ MS2Ptr<ASEventDispatcher> CreateEventDispatcher(int nMovieId, const Scaleform::G
     return sp;
 }
 
+#ifndef MS2_GMS2
 // @0x140eb9cf0
 template<> MS2Ptr<ASEventDispatcher> AScript::FUN_140eb9cf0<ASEventDispatcher>(const CString& strName)
 {
@@ -2012,6 +2235,7 @@ template<> MS2Ptr<ASEventDispatcher> AScript::FUN_140eb9cf0<ASEventDispatcher>(c
         return CreateEventDispatcher(m_nMovieId, v);
     return MS2Ptr<ASEventDispatcher>(0);
 }
+#endif  // !MS2_GMS2
 
 // @0x140eb9db0
 MS2Ptr<ASEventDispatcher> UIMasteryDialog::FindControl(const CString& strName)
@@ -2154,7 +2378,11 @@ void* FUN_140ebac90(void* p, unsigned int nFlags)
 // @0x140ebacd0
 void* FUN_140ebacd0(void* p, unsigned int nFlags)
 {
+#ifndef MS2_GMS2
     reinterpret_cast<MS2Ptr<ItemHousing>*>(p)->MS2Ptr<ItemHousing>::~MS2Ptr();
+#else   // MS2_GMS2
+    reinterpret_cast<MS2Ptr<CItemData>*>(p)->MS2Ptr<CItemData>::~MS2Ptr();
+#endif  // !MS2_GMS2
     if (nFlags & 1)
         operator delete(p, (size_t)0x10);
     return p;

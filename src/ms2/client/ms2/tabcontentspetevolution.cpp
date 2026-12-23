@@ -62,10 +62,12 @@
 #include "ms2/placeholder/fittingdollpc.h"  // C3: PC
 
 // MS2Ptr<ASUIComponent>: the exe shares every member except these four, which are COMDATs of this unit.
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASUIComponent>::MS2Ptr(MS2Ptr<ASUIComponent>&& o);                 // 0x140acd480
 template <> MS2Ptr<ASUIComponent>::MS2Ptr(int nNull);                                   // 0x140acd4b0
 template <> MS2Ptr<ASUIComponent>::MS2Ptr(ASUIComponent* p);                            // 0x140acd4d0
 template <> bool MS2Ptr<ASUIComponent>::operator==(ASUIComponent* p) const;             // 0x140acd940
+#endif  // !MS2_GMS2
 extern template class MS2Ptr<ASUIComponent>;
 extern template class MS2Ptr<ASMovieClip>;
 extern template class MS2Ptr<CItem>;
@@ -127,7 +129,7 @@ struct Unk_BanConfig* FUN_14025e7b0();   // C3: was FUN_14025e7b0
 
 // Client configuration: the pet class that may be evolved by points sits at +0x84c0.
 class Unk_PetUIntSlot { public: };
-class Unk_PetConfig { public: unsigned char m_pad[0x84c0]; Unk_PetUIntSlot m_petClass; };
+class Unk_PetConfig { public: unsigned char m_pad[0x84c0 /*GMS2 0x8b48*/]; Unk_PetUIntSlot m_petClass; };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 // Locale/build switches (debug buttons).
@@ -197,30 +199,38 @@ typedef TabContentsPetEvolution::IdCount IdCount;
 // ---- glue: AS child control binding ----
 
 // @0x140acd480
+#ifndef MS2_GMS2
 template <> inline MS2Ptr<ASUIComponent>::MS2Ptr(MS2Ptr<ASUIComponent>&& o)
 {
     m_p = o.m_p;
     o.m_p = 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x140acd4b0
+#ifndef MS2_GMS2
 template <> inline MS2Ptr<ASUIComponent>::MS2Ptr(int)
 {
     m_p = 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x140acd4d0
+#ifndef MS2_GMS2
 template <> inline MS2Ptr<ASUIComponent>::MS2Ptr(ASUIComponent* p)
 {
     m_p = p;
     AddRef();
 }
+#endif  // !MS2_GMS2
 
 // @0x140acd940
+#ifndef MS2_GMS2
 template <> inline bool MS2Ptr<ASUIComponent>::operator==(ASUIComponent* p) const
 {
     return m_p == p;
 }
+#endif  // !MS2_GMS2
 
 template <class T> inline MS2Ptr<T> Unk_ASCreate(int nMovieId, const Scaleform::GFx::Value& v)
 {
@@ -703,7 +713,7 @@ void PetEvolutionPetEnchant::FUN_140ac9e20(ASObj& obj)
     ((class CItem*)(class CItem*)(preview))->CopyTransferFrom(ItemPtr(pet));
     ((CItem*)(preview))->SetPetLevel(nGrade);
     if (((class Unk_PetItemInfo*)((class CItem*)(class CItem*)(preview))->GetStatus()) != 0)
-        ((class Unk_PetItemInfo*)((class CItem*)(class CItem*)(preview))->GetStatus())->m_pet->CopyGroup2From(info->m_pet);
+        ((class Unk_PetItemInfo*)((class CItem*)(class CItem*)(preview))->GetStatus())->m_pet->CopyGroup2From /*GMS2 CopyGroupFrom*/(info->m_pet /*GMS2 m_pet, 2*/);
     MS2Ptr<ASUIComponent> ench = m_ui->FUN_140accfb0<ASUIComponent>("m_petEnchant");
     if (ench == 0)
         return;
@@ -898,7 +908,7 @@ void TabContentsPetEvolution::OnPetEnchant(int bUsePoint)
     Unk_PetPlayer* player = ((Unk_PetPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (player == 0)
         return;
-    if (reinterpret_cast<CContentShutdown&>(((class Unk_PetFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x67)) != 0)
+    if (reinterpret_cast<CContentShutdown&>(((class Unk_PetFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x67 /*GMS2 0x6a*/)) != 0)
     {
         FUN_141275260(0x2f7, 1, 1);
     }

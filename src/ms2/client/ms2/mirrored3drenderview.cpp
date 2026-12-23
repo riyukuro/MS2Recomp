@@ -77,7 +77,11 @@ void CMirrored3DRenderView::SetCameraData(const NiRect<float>& kViewport)
         pkDevice->SetClipPlane(0, kClip);
 
         NiDX9RenderState* pkState = NiDX9Renderer::GetRenderer()->GetRenderState();
+#ifndef MS2_GMS2
         ((class Unk_DevCaps*)(class NiDX9RenderState*)(pkState))->SetEnabled(true);
+#else   // MS2_GMS2
+        *(BOOL*)((char*)pkState + 0x104) = TRUE;
+#endif  // !MS2_GMS2
         pkState->SetRenderState(D3DRS_CLIPPLANEENABLE, 1);
     }
 }

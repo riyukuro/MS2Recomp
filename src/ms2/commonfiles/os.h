@@ -78,3 +78,13 @@ public:
     Unk_OSInput& Read12(ATL::CTime&);
     Unk_OSInput& Read13(Unk_OSNumber&);
 };
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_OSInput__Read0
+inline Unk_OSInput& Unk_OSInput::Read0(bool& value) { value=vfunc_0(); return *this; }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_OSInput__Read9
+inline Unk_OSInput& Unk_OSInput::Read9(float& value) { value=vfunc_5(); return *this; }
+#endif
+#endif  // MS2_GMS2

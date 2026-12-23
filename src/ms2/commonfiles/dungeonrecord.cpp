@@ -86,7 +86,11 @@ inline COutputStream& operator<<(COutputStream& out, Unk_DungeonTimedValue<unsig
 // @0x14031b800
 DungeonRecord::DungeonRecord()
     : m_dungeonRoomID(0), m_expire(0), m_bonusRewardCount(0), m_bonusCount(0), m_usedBonusCount(0), m_5c(0), m_60(-1),
+#ifndef MS2_GMS2
       m_68(0), m_pRoom(0)
+#else   // MS2_GMS2
+      m_68Expire(0), m_68(0), m_pRoom(0)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -207,7 +211,12 @@ CInputStream& operator>>(CInputStream& in, DungeonRecord& record)
     in >> record.m_extraCount;
     reinterpret_cast<Unk_OSInput&>(in).Read5(record.m_5c);
     reinterpret_cast<Unk_OSInput&>(in).Read3(reinterpret_cast<unsigned short&>(record.m_60));
+#ifndef MS2_GMS2
     in >> record.m_68;
+#else   // MS2_GMS2
+    reinterpret_cast<Unk_OSInput&>(in).Read8(reinterpret_cast<unsigned __int64&>(record.m_68Expire));
+    reinterpret_cast<Unk_OSInput&>(in).Read3(record.m_68);
+#endif  // !MS2_GMS2
     in >> record.m_flags;
     record.ResolveRoom();
     return in;
@@ -224,7 +233,12 @@ COutputStream& operator<<(COutputStream& out, DungeonRecord& record)
     out << record.m_extraCount;
     WriteLong(out, record.m_5c);
     FUN_14070f8e0(out, record.m_60);
+#ifndef MS2_GMS2
     out << record.m_68;
+#else   // MS2_GMS2
+    FUN_14070fa20(out, record.m_68Expire);
+    FUN_14070f8e0(out, record.m_68);
+#endif  // !MS2_GMS2
     out << record.m_flags;
     return out;
 }

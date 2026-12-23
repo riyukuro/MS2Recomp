@@ -12,6 +12,7 @@ class ItemColorEx;
 class CItemData;
 template <class T> class MS2Ptr;
 
+#ifndef MS2_GMS2
 // One colour slot: three palette values, the running palette index and the delay (ctor 0x140598b80).
 class EquipColorInfo : public CPtred {
 public:
@@ -72,6 +73,48 @@ protected:
     std::vector<ColorPtr> m_colors;                              // +0x40
 };
 MS2_CHECK_SIZE(CItemExtraData,0x58);
+#else   // MS2_GMS2
+// The item has one colour here: its values are part of the object, and there is no colour cycle.
+class CItemExtraData : public CPtred {
+public:
+    CItemExtraData();                                            // 0x140364d30
+    virtual ~CItemExtraData();
+    virtual int vfunc_1(const CItemExtraData*);
+    virtual int vfunc_2(const CItemExtraData*);
+    virtual void vfunc_3(const CItemExtraData*);
+    virtual void vfunc_4(CItemData*);
+    virtual void vfunc_5(COutputStream&);
+    virtual void vfunc_6(CInputStream&);
+    virtual void vfunc_7(COutputStream&);
+    virtual void vfunc_8(CInputStream&);
+    bool IsSameColor(const ItemColorEx&, MS2Ptr<CItemData>);
+    int MatchesColor(const ItemColorEx& kColor, MS2Ptr<CItemData> spData);
+    int HasSameKindAndRgb(const CItemExtraData* pOther);
+    int FUN_140599970(const CItemExtraData* pOther);
+    void InitColorsFromPalette(CItemData* pData);
+    void SetSlotColor(const ItemColorEx* pColor, bool bExtra);
+    void SetSlotRgbFromArray(ATL::CAtlArray<int>& aValues);
+    void SetSlotRgbComponent(int nIndex, const int& nValue);
+    int GetCurrentRgbComponent(unsigned nIndex);
+    int GetSlotColorId();
+    int GetSlotPaletteId();
+    void SetPick(int n);
+    int GetPick();
+    // The callers' text names a colour slot (and its delay); there is only one.
+    __forceinline void SetSlotColor(const ItemColorEx* pColor, bool bExtra, int, unsigned) { SetSlotColor(pColor, bExtra); }
+    __forceinline void SetSlotRgbFromArray(ATL::CAtlArray<int>& aValues, unsigned) { SetSlotRgbFromArray(aValues); }
+    __forceinline void SetSlotRgbComponent(int nIndex, const int& nValue, unsigned) { SetSlotRgbComponent(nIndex, nValue); }
+    __forceinline int GetSlotColorId(unsigned) { return GetSlotColorId(); }
+    __forceinline int GetSlotPaletteId(unsigned) { return GetSlotPaletteId(); }
+protected:
+    int m_aRgb[3];                                               // +0x18
+    int m_n24;                                                   // +0x24 colour number (-1)
+    int m_n28;                                                   // +0x28 palette
+    int m_nPick;                                                 // +0x2c the preset picked at random (-1)
+    int m_nKind;                                                 // +0x30 0 plain, 1 decal, 2 hair, 3 cap
+};
+MS2_CHECK_SIZE(CItemExtraData, 0x38);
+#endif  // !MS2_GMS2
 
 // The extra-data subclasses CItemData::FUN_14053e6c0 allocates per item kind.
 class CDecalExtraData : public CItemExtraData {     // decal items, 0x68 bytes
@@ -84,7 +127,7 @@ public:
     virtual void vfunc_6(CInputStream&);
     float m_f58, m_f5c, m_f60, m_f64;               // +0x58 the decal block values (scale / offset)
 };
-MS2_CHECK_SIZE(CDecalExtraData,0x68);
+MS2_CHECK_SIZE(CDecalExtraData,0x68 /*GMS2 0x48*/);
 class CHairExtraData : public CItemExtraData {      // hair items, 0xa0 bytes
 public:
     CHairExtraData();                               // 0x14059a8a0
@@ -99,7 +142,7 @@ public:
     Vector3 m_aPt2[2];                      // +0x78
     int m_bUseScale, m_bUsePt2, m_bUsePt1;          // +0x90 +0x94 +0x98 which of the values the item lets the player override
 };
-MS2_CHECK_SIZE(CHairExtraData,0xa0);
+MS2_CHECK_SIZE(CHairExtraData,0xa0 /*GMS2 0x80*/);
 class CCapExtraData : public CItemExtraData {       // cap items, 0x90 bytes
 public:
     CCapExtraData();                                // 0x14059b350
@@ -114,4 +157,4 @@ public:
     Vector3 m_aPt2[1];                      // +0x74
     Vector3 m_aPt3[1];                      // +0x80
 };
-MS2_CHECK_SIZE(CCapExtraData,0x90);
+MS2_CHECK_SIZE(CCapExtraData,0x90 /*GMS2 0x70*/);

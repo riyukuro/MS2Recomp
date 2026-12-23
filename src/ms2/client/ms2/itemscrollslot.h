@@ -55,3 +55,17 @@ MS2_CHECK_OFFSET(ItemScrollSlot, m_spItem, 0x98);
 MS2_CHECK_OFFSET(ItemScrollSlot, m_nFlags, 0xa8);
 MS2_CHECK_OFFSET(ItemScrollSlot, m_fnDrop, 0xb0);
 MS2_CHECK_OFFSET(ItemScrollSlot, m_fnRemove, 0xb8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_FUN_140d42c30
+inline ItemScrollSlot* FUN_140d42c30(NotifyContext::BindData* p)
+{
+    ItemScrollSlot* pSlot = 0;
+    if (p != 0 && p->TypeCast(0x6200034, (void**)&pSlot))
+        return pSlot;
+    else
+        return 0;
+}
+#endif
+#endif  // MS2_GMS2

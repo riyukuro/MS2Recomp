@@ -148,6 +148,14 @@ public:
     void GetNpcKinds(std::set<Unk_GuildNpcKind>&);
     MS2Ptr<GuildRaid> GetRaid(unsigned); void GetRaidIds(std::vector<unsigned>&);
     MS2Ptr<GuildRaidReward> GetRaidReward(int);
+
+#ifdef MS2_GMS2
+    bool LoadGuildExp();                            // Table/GuildExp.xml into m_gms10 and m_gms28
+    int GetOldLevelValue(int kind);                 // the value of a kind 1..14 from the table at +0xa0
+
+    std::vector<int> m_gms10;                       // +0x10 exp of each level while GuildSystem01 is off
+    int m_gms28;                                    // +0x28
+#endif  // MS2_GMS2
     std::map<int,MS2Ptr<GuildProperty>> property;
     std::map<int,std::vector<MS2Ptr<GuildSkill>>> skill;
     std::map<int,MS2Ptr<GuildEvent>> event;
@@ -155,10 +163,21 @@ public:
     std::map<std::pair<Unk_GuildNpcKind,int>,MS2Ptr<GuildNpc>> npc;
     std::map<unsigned,MS2Ptr<GuildRaid>> raid;
     std::map<int,MS2Ptr<GuildRaidReward>> reward;
+#ifndef MS2_GMS2
     float questFactors[300][5];
     int contribution[10];
+#else   // MS2_GMS2
+    int m_gmsa0[15];                                // +0xa0
+    float questFactors[300][5];                     // +0xdc
+    int contribution[10];                           // +0x184c
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuildXmlData,0x1818);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_OFFSET(CGuildXmlData, property, 0x30);
+MS2_GMS2_CHECK_OFFSET(CGuildXmlData, questFactors, 0xdc);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(CGuildXmlData,property,0x10);
 MS2_CHECK_OFFSET(CGuildXmlData,questFactors,0x80);
 MS2_CHECK_OFFSET(CGuildXmlData,contribution,0x17f0);

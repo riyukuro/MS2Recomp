@@ -130,6 +130,7 @@ int CWeaponActionTable::IsAllowed(int nRightHand, int nLeftHand)
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x141b754d0
 void CWeaponActionTable::CheckInit()
 {
@@ -140,6 +141,7 @@ void CWeaponActionTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x141b76740
 void CWeaponActionTable::SetInit(bool b)

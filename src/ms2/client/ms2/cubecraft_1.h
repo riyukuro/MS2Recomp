@@ -117,7 +117,7 @@ public:
     virtual void vfunc_23(int n) override;                  // 23  0x1410a3d70
     virtual void vfunc_53(float f) override;                // 53  0x1410a3e70
     virtual void vfunc_67(efd::Point3* pDir, efd::Point3* pSide) override;   // 67  0x1410a3a60
-    virtual bool vfunc_68(void* a, double t, int b, unsigned c, int d) override;   // 68 0x1410a3b20
+    virtual bool /*GMS2 void*/ vfunc_68(void* a, double t, int b, unsigned c, int d) override;   // 68 0x1410a3b20
     virtual void vfunc_125(double fTime) override;          // 125 0x1410a23c0
     virtual void vfunc_127() override;                      // 127 0x1410a34f0
     virtual void vfunc_128() override;                      // 128 0x1410a3560
@@ -238,9 +238,21 @@ public:
 
     MS2Ptr<Unk_SkillMagicInfo> m_spInfo;                    // +0xda8
     efd::Point3 m_kAim;                                     // +0xdb8 (assigned with Point3::operator= 0x140194470)
+#ifndef MS2_GMS2
     bool m_bControl;                                        // +0xdc4
+#endif  // !MS2_GMS2
     float m_fDc8;                                           // +0xdc8
     float m_fDcc;                                           // +0xdcc
     bool m_bReleased;                                       // +0xdd0
 };
 MS2_CHECK_SIZE(CSkillMagicControlGuide, 0xdd8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_FUN_1410a77e0
+inline void FUN_1410a77e0(CGuideObject* pActor, float f)
+{
+    pActor->m_fBF0 = f;
+}
+#endif
+#endif  // MS2_GMS2

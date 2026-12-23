@@ -143,11 +143,18 @@ public:
     void ApplySkillSetToQuickSlots(MS2Ptr<CSkillSet> spSet);
     int FUN_140a700b0();                                    // the current quick slot page
 };
+
+#ifdef MS2_GMS2
+inline int CKeyTable::FUN_140a700b0()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1a8);   // the page
+}
+#endif  // MS2_GMS2
 class Unk_MpKeyTable
 {
 public:
     int GetPageCount();
-    char m_pad_00[0x1a0];
+    char m_pad_00[0x1a0 /*GMS2 0x1b0*/];
     ATL::CAtlArray<ATL::CAtlMap<unsigned int, Unk_SsQuickEntry> > m_1a0;   // +0x1a0 the pages (CKeyTable::m_quickSlots)
 };
 class Unk_SoundSink* GetKeyTable();   // C3: was GetKeyTable
@@ -381,6 +388,11 @@ template <> MS2Ptr<ASEffectManager> UISwfEntity::GetChild<ASEffectManager>(const
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+#ifdef MS2_GMS2
+// the map of waiting buffs: the removal by key is expanded at its three uses
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<int, MS2Ptr<AdditionalCli> >::RemoveKey
+#endif  // MS2_GMS2
 
 // @0x1419ee140
 UIMainPlayerInfo::UIMainPlayerInfo()

@@ -113,12 +113,13 @@ class Unk_RideeConstVal { char m_pad_00[0x58]; };
 class Unk_RideeConsts
 {
 public:
-    char m_pad_00[0x33c0];
+    char m_pad_00[0x33c0 /*GMS2 0x3a20*/];
     Unk_RideeConstVal m_rideSummonCastTime;                 // +0x33c0
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 // @0x140781d80
+#ifndef MS2_GMS2
 RideeData::Rider::Rider()
     : m_nPassengerId(-1), m_strRideBone(""), m_vTranslation(0, 0, 0), m_vRotation(0, 0, 0), m_strAniPC("Ride_Idle_A"),
       m_strAniPCIdle(""), m_strAniPCRun(""), m_strAniPCJump(""), m_strAniPCSPIdle(""), m_strAniPCSPRun(""),
@@ -129,6 +130,18 @@ RideeData::Rider::Rider()
     m_nNameTagHide = 0;
     m_nUseRidingNavi = 0;
 }
+#else   // MS2_GMS2
+RideeData::Rider::Rider()
+    : m_strRideBone(""), m_vTranslation(0, 0, 0), m_vRotation(0, 0, 0), m_strAniPC("Ride_Idle_A"),
+      m_strAniPCIdle(""), m_strAniPCRun(""), m_strAniPCJump(""), m_strAniPCSPIdle(""), m_strAniPCSPRun(""),
+      m_strAniPCSPJump("")
+{
+    m_fNameTagOffsetY = 0;
+    m_fHpBarOffsetY = 0;
+    m_nNameTagHide = 0;
+    m_nUseRidingNavi = 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x140781ef0
 bool RideeData::Rider::FUN_140781ef0(const Rider& o)
@@ -244,6 +257,7 @@ MS2_REPLACE(0x140785590, FUN_140785590, 131, 0xC1297A01);
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\unknown_140781d80.cpp"
 
 // @0x140782860
+#ifndef MS2_GMS2
 RideeData::Basic::Basic()
     : m_nId(0), m_nType(0), m_strKfm(""), m_strKfm2(""), m_strNif(""), m_fScale(1.0f), m_nHideRider(0),
       m_nBattleLife(1), m_nEnableRideOffUI(0), m_nUseRidingUI(0), m_nHidePCInfo(0), m_nSkillSetId(0),
@@ -255,6 +269,20 @@ RideeData::Basic::Basic()
 {
     m_fSummonCastTime = (float)*reinterpret_cast<Common::Constants::Value<int>*>(&reinterpret_cast<Unk_RideeConsts*>(GetClientConstants())->m_rideSummonCastTime)->Get();
 }
+#else   // MS2_GMS2
+RideeData::Basic::Basic()
+    : m_nId(0), m_nType(0), m_strKfm(""), m_strKfm2(""), m_strNif(""), m_fScale(0), m_nHideRider(0),
+      m_nBattleLife(1), m_nEnableRideOffUI(0), m_nUseRidingUI(0), m_nHidePCInfo(0), m_nUseAdjustLevelGapDamage(0),
+      m_nSkillSetId(0), m_fWalkSpeed(0), m_fRunSpeed(0), m_fRunXSpeed(0), m_fSwimSpeed(0), m_nEnableSwim(0),
+      m_strIdleXMotion("Attack_01_A"), m_strRunXMotion("Attack_01_B"), m_nRunXConsumeEp(0), m_nFallDamageDown(0),
+      m_nShowRideeNameTag(0), m_nDisablePickUp(0), m_nDisableHideOnBush(0), m_strPressXEffectIdle(""),
+      m_strReleaseXEffectIdle(""), m_strPressXEffectRun(""), m_strReleaseXEffectRun(""),
+      m_strPressXEffectIdleNonstop(""), m_strPressXEffectRunNonstop(""), m_strLoopEffect(""),
+      m_strRideOffBySkillEffect("")
+{
+    m_fSummonCastTime = (float)*reinterpret_cast<Common::Constants::Value<int>*>(&reinterpret_cast<Unk_RideeConsts*>(GetClientConstants())->m_rideSummonCastTime)->Get();
+}
+#endif  // !MS2_GMS2
 
 // @0x140782b10
 bool RideeData::Basic::FUN_140782b10(const Basic& o)
@@ -313,8 +341,10 @@ bool RideeData::Basic::FUN_140782b10(const Basic& o)
         return 1;
     if (m_strPressXEffectRun != o.m_strPressXEffectRun)
         return 1;
+#ifndef MS2_GMS2
     if (m_strA0 != o.m_strA0)
         return 1;
+#endif  // !MS2_GMS2
     if (m_strPressXEffectIdleNonstop != o.m_strPressXEffectIdleNonstop)
         return 1;
     if (m_strPressXEffectRunNonstop != o.m_strPressXEffectRunNonstop)
@@ -337,6 +367,7 @@ int RideeData::Basic::vfunc_0()
 MS2_REPLACE_METHOD(0x140782f90, RideeData::Basic, vfunc_0, 11, 0x30025ED0);
 
 // @0x140782fb0
+#ifndef MS2_GMS2
 int RideeData::Basic::FUN_140782fb0(TiXmlElement* pRoot)
 {
     TiXmlElement* pBasic = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("basic"));
@@ -383,8 +414,147 @@ int RideeData::Basic::FUN_140782fb0(TiXmlElement* pRoot)
     m_spRider->FUN_140782110(pBasic);
     return 1;
 }
+#else   // MS2_GMS2
+int RideeData::Basic::FUN_140782fb0(TiXmlElement* pRoot)
+{
+    TiXmlElement* pBasic = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("basic"));
+    if (pBasic == 0)
+        return 1;
+    Unk_RiderPtr spRider(Unk_SocketNew(0));
+    XmlGetAttr((class TiXmlElement*)(pBasic), "id", *(unsigned int*)&static_cast<int&>(m_nId));
+    m_nType = FUN_140785190(FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("type"), 0));
+    XmlGetAttr((class TiXmlElement*)(pBasic), "kfm", m_strKfm);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "kfm2", m_strKfm2);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "nif", m_strNif);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "scale", m_fScale);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "nameTagOffsetY", spRider->m_fNameTagOffsetY);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "hpBarOffsetY", spRider->m_fHpBarOffsetY);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "nameTagHide", spRider->m_nNameTagHide);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "useRidingNavi", spRider->m_nUseRidingNavi);
+    XmlGetBool((class TiXmlElement*)(pBasic), "hideRider", *(int*)(&m_nHideRider));
+    FUN_140785590(pBasic, "hidePCInfo", &m_nHidePCInfo);
+    XmlGetBool((class TiXmlElement*)(pBasic), "battleLife", *(int*)(&m_nBattleLife));
+    XmlGetBool((class TiXmlElement*)(pBasic), "enableRideOffUI", *(int*)(&m_nEnableRideOffUI));
+    XmlGetBool((class TiXmlElement*)(pBasic), "useRidingUI", *(int*)(&m_nUseRidingUI));
+    XmlGetBool((class TiXmlElement*)(pBasic), "useAdjustLevelGapDamage", *(int*)(&m_nUseAdjustLevelGapDamage));
+    XmlGetAttr((class TiXmlElement*)(pBasic), "skillSetID", *(unsigned int*)&static_cast<int&>(m_nSkillSetId));
+    XmlGetBool((class TiXmlElement*)(pBasic), "showRideeNameTag", *(int*)(&m_nShowRideeNameTag));
+    XmlGetAttr((class TiXmlElement*)(pBasic), "disablePickUp", m_nDisablePickUp);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "disableHideOnBush", m_nDisableHideOnBush);
+    spRider->m_strRideBone = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideBone"), 0);
+    CString strTranslation = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideTranslation"), 0);
+    ATL::CAtlArray<float> translation;
+    XmlSplit(strTranslation, translation, ",");
+    if (translation.GetCount() == 3)
+        spRider->m_vTranslation = efd::Point3(translation[0], translation[1], translation[2]);
+    CString strRotation = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideRotation"), 0);
+    ATL::CAtlArray<float> rotation;
+    XmlSplit(strRotation, rotation, ",");
+    if (rotation.GetCount() == 3)
+        spRider->m_vRotation = efd::Point3(rotation[0], rotation[1], rotation[2]);
+    if (XmlGetAttr((class TiXmlElement*)(pBasic), "rideSummonCastTime", m_fSummonCastTime) == 0)
+        m_fSummonCastTime = m_fSummonCastTime * 1000.0f;
+    XmlGetAttr((class TiXmlElement*)(pBasic), "walkSpeed", m_fWalkSpeed);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "runSpeed", m_fRunSpeed);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "runXSpeed", m_fRunXSpeed);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "swimSpeed", m_fSwimSpeed);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "enableSwim", m_nEnableSwim);
+    spRider->m_strAniPC = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideAniPC"), 0);
+    spRider->m_strAniPCIdle = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideAniPC_Idle"), 0);
+    if (spRider->m_strAniPCIdle.IsEmpty())
+        spRider->m_strAniPCIdle = spRider->m_strAniPC;
+    spRider->m_strAniPCRun = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideAniPC_Run"), 0);
+    if (spRider->m_strAniPCRun.IsEmpty())
+        spRider->m_strAniPCRun = spRider->m_strAniPC;
+    spRider->m_strAniPCJump = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideAniPC_Jump"), 0);
+    if (spRider->m_strAniPCJump.IsEmpty())
+        spRider->m_strAniPCJump = spRider->m_strAniPC;
+    spRider->m_strAniPCSPIdle = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideAniPC_SP_Idle"), 0);
+    if (spRider->m_strAniPCSPIdle.IsEmpty())
+        spRider->m_strAniPCSPIdle = spRider->m_strAniPC;
+    spRider->m_strAniPCSPRun = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideAniPC_SP_Run"), 0);
+    if (spRider->m_strAniPCSPRun.IsEmpty())
+        spRider->m_strAniPCSPRun = spRider->m_strAniPC;
+    spRider->m_strAniPCSPJump = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideAniPC_SP_Jump"), 0);
+    if (spRider->m_strAniPCSPJump.IsEmpty())
+        spRider->m_strAniPCSPJump = spRider->m_strAniPC;
+    m_strIdleXMotion = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("idleXMotion"), 0);
+    m_strRunXMotion = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("runXMotion"), 0);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "runXConsumeEp", m_nRunXConsumeEp);
+    XmlGetAttr((class TiXmlElement*)(pBasic), "fallDamageDown", m_nFallDamageDown);
+    m_strPressXEffectIdle = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("pressXEffectIdle"), 0);
+    m_strReleaseXEffectIdle = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("releaseXEffectIdle"), 0);
+    m_strPressXEffectRun = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("pressXEffectRun"), 0);
+    m_strReleaseXEffectRun = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("releaseXEffectRun"), 0);
+    m_strPressXEffectIdleNonstop = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("pressXEffectIdleNonstop"), 0);
+    m_strPressXEffectRunNonstop = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("pressXEffectRunNonstop"), 0);
+    m_strLoopEffect = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("loopEffect"), 0);
+    m_strRideOffBySkillEffect = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("rideOffBySkillEffect"), 0);
+    m_spRider = spRider;
+    return 1;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140782fb0, RideeData::Basic, FUN_140782fb0, 1792, 0x70B88C0C);
 
+
+#ifdef MS2_GMS2
+// @gms 0x140440080 ?LoadPassengers@Basic@RideeData@@QEAAHI@Z
+int RideeData::Basic::LoadPassengers(unsigned nId)
+{
+    CString strPath;
+    strPath.Format("./Data/Xml/Riding/Passenger/%08d.xml", nId);
+    TiXmlDocument doc;
+    if (reinterpret_cast<Unk_140166420*>(GetFileSystem())->LoadXmlFile(&doc, strPath, 0, true, false) == 0)
+        return 0;
+    TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
+    if (pRoot == 0)
+        return 0;
+    for (TiXmlElement* pSeat = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("ridepassenger")); pSeat != 0; pSeat = ((class TiXmlElement*)((class Unk_XmlNode*)(pSeat))->NextSibling("ridepassenger")))
+    {
+        if (pSeat == 0)
+            continue;
+        Unk_RiderPtr spRider(Unk_SocketNew(0));
+        XmlGetAttr((class TiXmlElement*)(pSeat), "id", *(unsigned int*)&static_cast<int&>(spRider->m_nId));
+        XmlGetAttr((class TiXmlElement*)(pSeat), "passengerid", spRider->m_nPassengerId);
+        spRider->m_strRideBone = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pSeat))->Attribute("rideBone"), 0);
+        CString strTranslation = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pSeat))->Attribute("rideTranslation"), 0);
+        ATL::CAtlArray<float> translation;
+        XmlSplit(strTranslation, translation, ",");
+        if (translation.GetCount() == 3)
+            spRider->m_vTranslation = efd::Point3(translation[0], translation[1], translation[2]);
+        CString strRotation = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pSeat))->Attribute("rideRotation"), 0);
+        ATL::CAtlArray<float> rotation;
+        XmlSplit(strRotation, rotation, ",");
+        if (rotation.GetCount() == 3)
+            spRider->m_vRotation = efd::Point3(rotation[0], rotation[1], rotation[2]);
+        spRider->m_strAniPC = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pSeat))->Attribute("rideAniPC"), 0);
+        spRider->m_strAniPCIdle = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pSeat))->Attribute("rideAniPC_Idle"), 0);
+        if (spRider->m_strAniPCIdle.IsEmpty())
+            spRider->m_strAniPCIdle = spRider->m_strAniPC;
+        spRider->m_strAniPCRun = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pSeat))->Attribute("rideAniPC_Run"), 0);
+        if (spRider->m_strAniPCRun.IsEmpty())
+            spRider->m_strAniPCRun = spRider->m_strAniPC;
+        spRider->m_strAniPCJump = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pSeat))->Attribute("rideAniPC_Jump"), 0);
+        if (spRider->m_strAniPCJump.IsEmpty())
+            spRider->m_strAniPCJump = spRider->m_strAniPC;
+        spRider->m_strAniPCSPIdle = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pSeat))->Attribute("rideAniPC_SP_Idle"), 0);
+        if (spRider->m_strAniPCSPIdle.IsEmpty())
+            spRider->m_strAniPCSPIdle = spRider->m_strAniPC;
+        spRider->m_strAniPCSPRun = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pSeat))->Attribute("rideAniPC_SP_Run"), 0);
+        if (spRider->m_strAniPCSPRun.IsEmpty())
+            spRider->m_strAniPCSPRun = spRider->m_strAniPC;
+        spRider->m_strAniPCSPJump = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pSeat))->Attribute("rideAniPC_SP_Jump"), 0);
+        if (spRider->m_strAniPCSPJump.IsEmpty())
+            spRider->m_strAniPCSPJump = spRider->m_strAniPC;
+        XmlGetAttr((class TiXmlElement*)(pSeat), "nameTagOffsetY", spRider->m_fNameTagOffsetY);
+        XmlGetAttr((class TiXmlElement*)(pSeat), "hpBarOffsetY", spRider->m_fHpBarOffsetY);
+        XmlGetAttr((class TiXmlElement*)(pSeat), "nameTagHide", spRider->m_nNameTagHide);
+        XmlGetAttr((class TiXmlElement*)(pSeat), "useRidingNavi", spRider->m_nUseRidingNavi);
+        m_passengers.SetAt(spRider->m_nPassengerId, spRider);
+    }
+    return 1;
+}
+#endif  // MS2_GMS2
 // @0x1407836c0
 int RideeData::Collision::FUN_1407836c0(TiXmlElement*)
 {
@@ -393,9 +563,15 @@ int RideeData::Collision::FUN_1407836c0(TiXmlElement*)
 MS2_REPLACE_METHOD(0x1407836c0, RideeData::Collision, FUN_1407836c0, 16, 0x32804D89);
 
 // @0x1407836e0
+#ifndef MS2_GMS2
 RideeData::Collision::Collision() : m_fWidth(100.0f), m_fHeight(100.0f), m_fDepth(100.0f), m_bPhysic(0)
 {
 }
+#else   // MS2_GMS2
+RideeData::Collision::Collision() : m_bPhysic(0)
+{
+}
+#endif  // !MS2_GMS2
 
 // @0x140783760
 bool RideeData::Collision::FUN_140783760(const Collision& o)
@@ -425,6 +601,10 @@ int RideeData::Collision::FUN_140783800(TiXmlElement* pRoot)
     TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("collision"));
     if (pNode == 0)
         return 1;
+
+#ifdef MS2_GMS2
+    m_strShape = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pNode))->Attribute("shape"), 0);
+#endif  // MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pNode), "width", m_fWidth);
     XmlGetAttr((class TiXmlElement*)(pNode), "height", m_fHeight);
     XmlGetAttr((class TiXmlElement*)(pNode), "depth", m_fDepth);
@@ -433,6 +613,23 @@ int RideeData::Collision::FUN_140783800(TiXmlElement* pRoot)
 }
 MS2_REPLACE_METHOD(0x140783800, RideeData::Collision, FUN_140783800, 177, 0xEB27F6C1);
 
+
+#ifdef MS2_GMS2
+int RideeData::Capsule::vfunc_0()
+{
+    return 1;
+}
+// @gms 0x1404409c0 ?Load@Capsule@RideeData@@QEAAHPEAVTiXmlElement@@@Z
+int RideeData::Capsule::Load(TiXmlElement* pRoot)
+{
+    TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("capsule"));
+    if (pNode == 0)
+        return 1;
+    XmlGetAttr((class TiXmlElement*)(pNode), "radius", m_fRadius);
+    XmlGetAttr((class TiXmlElement*)(pNode), "height", m_fHeight);
+    return 1;
+}
+#endif  // MS2_GMS2
 // @0x1407838c0
 int RideeData::Shadow::FUN_1407838c0(TiXmlElement*)
 {
@@ -441,9 +638,15 @@ int RideeData::Shadow::FUN_1407838c0(TiXmlElement*)
 MS2_REPLACE_METHOD(0x1407838c0, RideeData::Shadow, FUN_1407838c0, 16, 0x32804D89);
 
 // @0x1407838e0
+#ifndef MS2_GMS2
 RideeData::Shadow::Shadow() : m_fScale(150.0f)
 {
 }
+#else   // MS2_GMS2
+RideeData::Shadow::Shadow()
+{
+}
+#endif  // !MS2_GMS2
 
 // @0x140783930
 bool RideeData::Shadow::FUN_140783930(const Shadow& o)
@@ -468,6 +671,10 @@ int RideeData::Shadow::FUN_140783980(TiXmlElement* pRoot)
     if (pNode == 0)
         return 1;
     XmlGetAttr((class TiXmlElement*)(pNode), "scale", m_fScale);
+
+#ifdef MS2_GMS2
+    XmlGetAttr((class TiXmlElement*)(pNode), "bias", m_fBias);
+#endif  // MS2_GMS2
     return 1;
 }
 MS2_REPLACE_METHOD(0x140783980, RideeData::Shadow, FUN_140783980, 90, 0x7F1DFB79);
@@ -674,8 +881,10 @@ bool CRideeData::IsDifferent(const CRideeData& o)
         return 1;
     if (m_faceCamera.FUN_140783a70(o.m_faceCamera))
         return 1;
+#ifndef MS2_GMS2
     if (m_passengers.FUN_140783fb0(o.m_passengers))
         return 1;
+#endif  // !MS2_GMS2
     return 0;
 }
 MS2_REPLACE_METHOD(0x140784390, CRideeData, IsDifferent, 277, 0x98E2C4B7);
@@ -704,10 +913,21 @@ Unk_RiderPtr CRideeData::GetDefaultRider()
 MS2_REPLACE_METHOD(0x140784970, CRideeData, GetDefaultRider, 67, 0x571C2301);
 
 // @0x1407849c0
+#ifndef MS2_GMS2
 Unk_RiderPtr CRideeData::GetPassenger(int nIndex)
 {
     return m_passengers.FUN_1407841b0(nIndex);
 }
+#else   // MS2_GMS2
+Unk_RiderPtr CRideeData::GetPassenger(int nIndex)
+{
+    if (m_basic.m_passengers.GetCount() <= (size_t)nIndex)
+        return Unk_RiderPtr(nullptr);
+    Unk_RiderPtr spRider;
+    m_basic.m_passengers.Lookup(nIndex, spRider);
+    return spRider;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1407849c0, CRideeData, GetPassenger, 77, 0x44B7A6B5);
 
 // @0x1407844b0
@@ -738,11 +958,21 @@ bool FUN_1407845b0(CString strPath, std::vector<CRideeDataPtr>& rOut)
         CRideeDataPtr spData(new CRideeData);
         spData->SetPath(strPath);
         spData->m_basic.FUN_140782fb0(pNode);
+
+#ifdef MS2_GMS2
+        spData->m_basic.LoadPassengers(spData->m_basic.m_nId);
+#endif  // MS2_GMS2
         spData->m_collision.FUN_140783800(pNode);
+
+#ifdef MS2_GMS2
+        spData->m_capsule.Load(pNode);
+#endif  // MS2_GMS2
         spData->m_shadow.FUN_140783980(pNode);
         spData->m_stat.FUN_140783e60(pNode);
         spData->m_faceCamera.FUN_140783b00(pNode);
+#ifndef MS2_GMS2
         spData->m_passengers.FUN_140784010(pNode);
+#endif  // !MS2_GMS2
         rOut.push_back(spData);
     }
     return true;
@@ -768,11 +998,21 @@ CRideeDataPtr LoadRiding(unsigned nId)
         spResult = new CRideeData;
         spResult->SetPath(strPath);
         spResult->m_basic.FUN_140782fb0(pNode);
+
+#ifdef MS2_GMS2
+        spResult->m_basic.LoadPassengers(nId);
+#endif  // MS2_GMS2
         spResult->m_collision.FUN_140783800(pNode);
+
+#ifdef MS2_GMS2
+        spResult->m_capsule.Load(pNode);
+#endif  // MS2_GMS2
         spResult->m_shadow.FUN_140783980(pNode);
         spResult->m_stat.FUN_140783e60(pNode);
         spResult->m_faceCamera.FUN_140783b00(pNode);
+#ifndef MS2_GMS2
         spResult->m_passengers.FUN_140784010(pNode);
+#endif  // !MS2_GMS2
         LoadRidingEffectDummy(spResult);
         if (Unk_LockGuard guard = s_lock) {} else
             s_cache.SetAt(nId, spResult);

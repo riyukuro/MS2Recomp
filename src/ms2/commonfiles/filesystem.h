@@ -63,13 +63,21 @@ public:
     typedef ATL::CRBMap<CString, BufferPtr, ATL::CStringElementTraits<CString>> Cache;
     CFileSystem();
     virtual ~CFileSystem();
+#ifndef MS2_GMS2
     int FUN_140396770(unsigned char mode, int archiveMode);
+#else   // MS2_GMS2
+    int FUN_140396770(int mode, int archiveMode);
+#endif  // !MS2_GMS2
     int ReloadPatchArchives(const char* directory);
     int LoadFileData(const char* path, void** data, unsigned __int64* size, std::string* actualPath);
     int LoadXmlFile(TiXmlDocument* document, const char* path, int encoding, bool warn, bool localOnly);
     BufferPtr GetFileBuffer(const char* path, int cacheMode, int flag);
     bool FUN_140398190();
+#ifndef MS2_GMS2
     bool HasAlternatePaths();
+#else   // MS2_GMS2
+    int HasAlternatePaths() { return alternatePaths; }
+#endif  // !MS2_GMS2
     bool FUN_1403981d0();
     int LoadXmlFromBuffer(TiXmlDocument* document, BufferPtr buffer);
     int LoadXmlFromString(TiXmlDocument* document, const CStringW& xml);
@@ -91,10 +99,16 @@ public:
                                 unsigned char** output, unsigned long capacity);
     void ClearCache();
     void PurgeExpiredCache();
+#ifndef MS2_GMS2
     void SetUseAlternatePaths(int enabled);
+#endif  // !MS2_GMS2
     std::string GetLocalePath(std::string path);
     std::string FUN_14039bb50(std::string path);
+#ifndef MS2_GMS2
     bool FUN_14039bf70();
+#else   // MS2_GMS2
+    bool FUN_14039bf70() { return false; }  // packed data: loose files are never read
+#endif  // !MS2_GMS2
     void TrimSpaces(std::string& path);
     std::string NormalizePath(std::string path, bool checkFile);
     BufferPtr FUN_14039c810(std::string path, int flag);
@@ -110,8 +124,18 @@ public:
     int FUN_14039faf0(std::string path);
     int FUN_1403a0320(const char* path, void** data, unsigned __int64* size, std::string* actualPath);
     void FUN_14039ee50();
+#ifndef MS2_GMS2
     bool HasPathPrefix(const std::string& path, const std::string& prefix);
+#else   // MS2_GMS2
+    int HasPathPrefix(const std::string& path, const std::string& prefix)
+    {
+        size_t length = prefix.length();
+        if (path.length() >= length) return path.compare(0, length, prefix, 0, length) == 0;
+        return 0;
+    }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
     CLockCriticalSection cacheLock;
     Cache cache;
     bool packed;
@@ -129,6 +153,27 @@ public:
     std::string stringDirectory;
     std::map<std::string, std::string> texturePaths[3];
     int archiveMode;
+#else   // MS2_GMS2
+    Cache cache;
+    CLockCriticalSection cacheLock;
+    int packed;
+    std::string workingDirectory;
+    std::vector<Unk_FileArchive*> archives;
+    std::vector<std::string> paths;
+    CLockCriticalSection characterLock;
+    unsigned characterMask;
+    LARGE_INTEGER frequency;                         // performance counter, read when the archives are opened
+    int alternatePaths;                              // the cache mode OpenGfxFile passes on
+    int m_gms104;
+    std::vector<Unk_FileArchive*> patchArchives;
+    std::string effectDirectory;
+    std::string mapDirectory;
+    std::string modelDirectory;
+    std::string stringDirectory;
+    std::map<std::string, std::string> texturePaths[3];
+    int mode;
+    int archiveMode;
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CFileSystem, 0x1c8);
 MS2_CHECK_OFFSET(CFileSystem, cacheLock, 8);
@@ -154,3 +199,23 @@ void FUN_1403992a0(CString pattern, CString directory, std::vector<CString>& out
 void FUN_140399620(CString pattern, CString directory, ATL::CAtlArray<CString>& output, CString exclude, bool localOnly = false);
 void FUN_140399c50(CString pattern, CString directory, ATL::CAtlArray<CString>& output, CString exclude);
 void FUN_140399de0(CString pattern, CString directory, std::vector<CString>& output, CString exclude);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CFileSystem, 0x1d8);
+MS2_GMS2_CHECK_OFFSET(CFileSystem, cacheLock, 0x38);
+MS2_GMS2_CHECK_OFFSET(CFileSystem, packed, 0x68);
+MS2_GMS2_CHECK_OFFSET(CFileSystem, paths, 0xa8);
+MS2_GMS2_CHECK_OFFSET(CFileSystem, characterMask, 0xf0);
+MS2_GMS2_CHECK_OFFSET(CFileSystem, patchArchives, 0x108);
+MS2_GMS2_CHECK_OFFSET(CFileSystem, texturePaths, 0x1a0);
+MS2_GMS2_CHECK_OFFSET(CFileSystem, mode, 0x1d0);
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CFileSystem__FUN_140398190
+inline bool CFileSystem::FUN_140398190() { return packed != 0; }
+#endif
+#ifndef MS2_GMS2_SKIP_CFileSystem__FUN_140398640
+inline int CFileSystem::FUN_140398640(std::string path, bool checkFile) {  // no ignore list in this version
+    return 0;
+}
+#endif
+#endif  // MS2_GMS2

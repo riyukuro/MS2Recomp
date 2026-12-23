@@ -42,6 +42,10 @@
 #include "ms2/placeholder/clientconstants.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 static CString s_sortNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static UICommon::CMyPCKeyInputController s_keyInput;
 
@@ -57,6 +61,10 @@ private: void* p178; void* p180; int m_type;
 // The dynamic_cast view: the exe casts to UIUGCImageUploadDialog (RTTI names are compared, so casting to
 // Unk_BpImageDialog always gave NULL).
 class UIUGCImageUploadDialog { public: virtual ~UIUGCImageUploadDialog(); };
+
+#ifdef MS2_GMS2
+__forceinline Unk_BpImageDialog* FUN_140c38e50();
+#endif  // MS2_GMS2
 // @0x140c38e50
 Unk_BpImageDialog* FUN_140c38e50() {
     CUIService* mgr = TSingleton<CUIService>::GetInstance();
@@ -5161,13 +5169,20 @@ public:
     void* p9eb8;
     Common::Constants::Value<int> minLength; Common::Constants::Value<int> maxLength;
 };
-MS2_CHECK_OFFSET(Unk_BpSettings, minLength, 0x9ec0);
-MS2_CHECK_OFFSET(Unk_BpSettings, maxLength, 0x9f18);
+MS2_CHECK_OFFSET(Unk_BpSettings, minLength, 0x9ec0 /*GMS2 0xa758*/);
+MS2_CHECK_OFFSET(Unk_BpSettings, maxLength, 0x9f18 /*GMS2 0xa7b0*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
+#ifndef MS2_GMS2
 #define BP_BIND(bind, name, member, line) do { \
     m_30->bind(name, member); \
     if (member == NULL) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(line), __FUNCTION__)); \
 } while (0)
+#else   // MS2_GMS2
+#define BP_BIND(bind, name, member, line) do { \
+    m_30->bind(name, member); \
+    if (member == NULL) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); \
+} while (0)
+#endif  // !MS2_GMS2
 
 template<> class Delegate<bool(int, const CMsgBoxData&)> {
 public:
@@ -5213,7 +5228,7 @@ void FUN_140d73c60(MS2Ptr<CMsgBoxData>);
 MS2Ptr<CMsgBoxData> ShowTermsMessageBoxWithCallback(int, const CStringW&, const CStringW&, Delegate<bool(int, const CMsgBoxData&)>);
 void ShowMessageBox(CStringW, int, void*, CStringW);
 CStringW GetStringCommonByKey(const CStringW&);
-void FUN_1412750f0(CItem*, int, int, int);
+void /*GMS2 int*/ FUN_1412750f0(CItem*, int, int, int);
 class Unk_BpIdentity {
 public:
     void* p0;
@@ -5316,7 +5331,7 @@ void UIItemBlueprintCreateDialog::OnItemEditComplete(Unk_BpItem* item) {
     CStringW text = GetStringCommonByKey(L"s_blueprint_msg_item_edit_complete");
     MS2Ptr<CMsgBoxData> message = CreateMessageBox(0x11, text, 0, L"");
     if (message == NULL) return;
-    FUN_1412750f0(reinterpret_cast<CItem*>(item), reinterpret_cast<CItem*>(item)->GetCount(), 0x2ba, 0x2b9);
+    FUN_1412750f0(reinterpret_cast<CItem*>(item), reinterpret_cast<CItem*>(item)->GetCount(), 0x2ba /*GMS2 0x2c8*/, 0x2b9);
     CStringW name = GetTrimmedName();
     message->SetItemEntry(m_item, name, 1, 0, -1, -1, 1);
     message->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemBlueprintCreateDialog::FUN_140c37f90));
@@ -5407,7 +5422,7 @@ void UIItemBlueprintCreateDialog::OnCreateClick(const Scaleform::GFx::FunctionHa
     if (static_cast<unsigned __int64>(upload->m_itemUid) > 0) item = g_143ab2a90.FindItemByUid(upload->m_itemUid);
     CStringW price;
     if (item == NULL) price = FUN_14028dfa0<CStringW>(L"s_ugc_item_edit_terms_price", FUN_1418fec00(m_fee.first, m_fee.second, false));
-    ShowTermsMessageBoxWithCallback(10, FUN_14028dfa0<CStringW>(L"s_ugc_item_edit_terms", price),
+    ShowTermsMessageBoxWithCallback(10, FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(L"s_ugc_item_edit_terms", price),
         GetStringCommonByKey(L"s_ugc_edit_terms_text_content"),
         Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemBlueprintCreateDialog::FUN_140c37d50));
 }

@@ -16,6 +16,7 @@
 #include <new>
 #include "ms2/client/ms2/notifychangebuff.h"   // C3: NotifyAddLiftable
 #include "ms2/client/ms2/cubemapinformationservice_3.h"   // C3: CubeMapInformationService::GetCubeByKey
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -23,6 +24,9 @@ public:
     ~NoticeMessage();
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 class CubeMapInformationService;   // C3: efd::SmartPointer<CubeMapInformationService>::operator->
 
 // ---- unrecovered helpers (declared with their exe signatures) ----
@@ -111,6 +115,20 @@ void FUN_140ae1e80(NiAVObject* pComp, float fA, float fB, float fC, float fD, eg
 void SetNodeAlpha(NiAVObject* pComp, float fA, bool bB);
 void SetShadowCaster(class NiAVObject*, bool);   // C3: was SetShadowCaster
 int FUN_140ae1c10();
+
+#ifdef MS2_GMS2
+#include <NiPoint2.h>
+extern int DAT_1439f8208;                                           // the shadow quality in use
+void StartAlphaAnimation(NiAVObject* pRoot, ATL::CAtlArray<NiPoint2>& aKeys, egf::EntityID idOwner);
+// Fades a model (the body of FUN_140ae1e80 without its test).
+__forceinline void FadeNode(NiAVObject* pRoot, float fFrom, float fTo, float fDelay, float fDuration, egf::EntityID idOwner)
+{
+    ATL::CAtlArray<NiPoint2> aKeys;
+    aKeys.Add(NiPoint2(fDelay, fFrom));
+    aKeys.Add(NiPoint2(fDuration, fTo));
+    StartAlphaAnimation(pRoot, aKeys, idOwner);
+}
+#endif  // MS2_GMS2
 class CGraphicOptionTable   // C3: member view for the former free stand-ins
 {
 public:
@@ -388,7 +406,11 @@ void CLiftableObject::SetActive(bool bActive)
         {
             void* pComp = FUN_141b6efc0(reinterpret_cast<egf::Entity*>(m_ent.data()));
             if (pComp != 0)
+#ifndef MS2_GMS2
                 FUN_140ae1e80((NiAVObject*)pComp, 1.0f, 0.0f, 0.0f, FUN_14028d280(500), ((egf::Entity*)(class Unk_Entity*)(m_ent.operator->()))->GetEntityID());
+#else   // MS2_GMS2
+                FadeNode((NiAVObject*)pComp, 1.0f, 0.0f, 0.0f, FUN_14028d280(500), ((egf::Entity*)(class Unk_Entity*)(m_ent.operator->()))->GetEntityID());
+#endif  // !MS2_GMS2
         }
         m_timer.Start(500);
     }
@@ -405,7 +427,12 @@ void CLiftableObject::FUN_141448050(bool bActive)
         void* pComp = FUN_141b6efc0(reinterpret_cast<egf::Entity*>(m_ent.data()));
         if (pComp != 0 && m_b108 != 0)
         {
+#ifndef MS2_GMS2
             bool bOn = FUN_140ae1c10() >= ((class CGraphicOptionTable*)(void*)(((void*)TSingleton<CGraphicOptionTable>::GetInstance())))->GetShadowOption(5);
+#else   // MS2_GMS2
+            int nQuality = DAT_1439f8208;
+            bool bOn = nQuality >= ((class CGraphicOptionTable*)(void*)(((void*)TSingleton<CGraphicOptionTable>::GetInstance())))->GetShadowOption(5);
+#endif  // !MS2_GMS2
             SetShadowCaster((class NiAVObject*)(pComp), bOn);
         }
     }

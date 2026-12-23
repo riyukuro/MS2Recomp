@@ -32,7 +32,11 @@
 #include <efd/Point3.h>        // C3: efd::Point3::UNIT_Z (g_143a08cf8)
 template <class T> class TSingleton;
 class CameraMgr;
+#ifndef MS2_GMS2
 template <> class TSingleton<CameraMgr> { public: static CameraMgr* GetInstance(); };   // C3: 0x1409478c0, as camera.h declares it
+#else   // MS2_GMS2
+template <> class TSingleton<CameraMgr> { public: static CameraMgr* s_instance; static CameraMgr* GetInstance() { return s_instance; } };
+#endif  // !MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

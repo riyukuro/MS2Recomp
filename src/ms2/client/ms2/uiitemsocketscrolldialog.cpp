@@ -209,7 +209,9 @@ void UIItemSocketScrollDialog::OnItemSocketScrollPacket(CInPacket& packet)
 // @0x140f64ac0
 void UIItemSocketScrollDialog::OnLoadComplete()
 {
+#ifndef MS2_GMS2
     UIDialog::OnLoadComplete();
+#endif  // !MS2_GMS2
     CItemSocketScrollTable::GetInstance()->Reload();
     SetHasItem(0);
     FUN_140d42540(m_strSlot, m_nScrollUid, m_spItem);

@@ -43,15 +43,20 @@
 #include "ms2/placeholder/effectquery.h"
 #include "ms2/client/ms2/uihudentity.h"
 
+#ifdef MS2_GMS2
+// The image calls the assignment from a C string in this file.
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
+
 // ---- unit-local views of the exe objects and unrecovered callees --------------------------------------------------------
 
 // The npc's data record (uinametag.cpp owns the full one; only the "talkable" flag is read here).
 struct Unk_TalkNpcData
 {
-    char m_pad_00[0x8a];
-    unsigned char m_bTalkable;                             // +0x8a
+    char m_pad_00[0x8a /*GMS2 0x150*/];
+    unsigned char /*GMS2 int*/ m_bTalkable;                             // +0x8a
 };
-MS2_CHECK_OFFSET(Unk_TalkNpcData, m_bTalkable, 0x8a);
+MS2_CHECK_OFFSET(Unk_TalkNpcData, m_bTalkable, 0x8a /*GMS2 0x150*/);
 
 // The talk manager and the npc it is talking to (cinematiccomponent.cpp owns the full view).
 class Unk_CinNpc;

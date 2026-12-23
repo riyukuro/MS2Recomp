@@ -60,6 +60,17 @@
 #include "ms2/placeholder/cstringtable.h"
 #include "ms2/client/ms2/worldservice.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/itemremakeoption.h"
+#include "ms2/placeholder/astextfield.h"
+#include "ms2/client/ms2/iteminfoslot.h"
+#include "ms2/gfxui/notifyhandler.h"
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uipetsystemdialog.h"
+class Unk_RemakeCost;
+bool GetItemRemakeCost(int nItemType, int nRemakeCount, int nRarity, unsigned short nLevelLimit, Unk_RemakeCost* pCost);
+#endif  // MS2_GMS2
+
 // return types of the getters this unit calls
 class Unk_InventoryListener;
 
@@ -81,6 +92,10 @@ public:
     int GetItemCountByTag(int itemId, int a);
     void ReplaceItem(CItem* item);
     int FUN_140a5f7b0(int itemId, int a);
+
+#ifdef MS2_GMS2
+    int FUN_140a5f180(int itemId, int nRarity);
+#endif  // MS2_GMS2
     void GetItemsInCategory(int tab, CAtlArray<MS2Ptr<CItem> >& out);
 };
 extern Unk_Inventory g_143ab2a90;
@@ -134,7 +149,19 @@ MS2Ptr<CMsgBoxData> ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)> 
 void FUN_1412761e0(MS2Ptr<AScript> pScript, int bShow);
 class Unk_PetDialog : public UIDialog { public: };
 class UIPetSystemDialog;
+#ifndef MS2_GMS2
 template <class T> T* Unk_PetGetDialog(int nId);   // C3: was FUN_140b99ba0 (<UIPetSystemDialog>)
+#else   // MS2_GMS2
+template <class T> __forceinline T* Unk_PetGetDialog(int nId)
+{
+    if (TSingleton<CUIService>::GetInstance() != 0) {
+        MS2Ptr<UIObject> obj = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)nId);
+        if (obj.get())
+            return dynamic_cast<T*>(obj.operator->());
+    }
+    return 0;
+}
+#endif  // !MS2_GMS2
 void* FUN_14025e7c0();   // C3: was FUN_14025e7c0
 
 // The item event hub as the game's GetItemEventDispatcher singleton accessor sees it (the same object as UIItemEventDispatcher).
@@ -148,6 +175,7 @@ public:
 };
 Unk_InventoryListener* GetItemEventDispatcher();
 
+#ifndef MS2_GMS2
 // The remake stat of an item (the 0x20 byte record the stat text is built from).
 class Unk_RemakeStat
 {
@@ -161,6 +189,7 @@ public:
     __int64 m_18;
 };
 MS2_CHECK_SIZE(Unk_RemakeStat, 0x20);
+#endif  // !MS2_GMS2
 int GetLockItemId(MS2Ptr<CItem> item);
 unsigned GetLockItemLevel(MS2Ptr<CItem> item);
 CStringW FUN_140619760(int a, unsigned b);
@@ -238,7 +267,7 @@ CString UIItemRemakeOptionDialog::vfunc_7()
 void UIItemRemakeOptionDialog::OnLoadComplete()
 {
     UIItemModifyDialogBase::OnLoadComplete();
-    SetState(0);
+    SetState(0 /*GMS2 1*/);
     FUN_14129dd50();
     reinterpret_cast<Unk_ItemEventSystem*>(GetItemEventDispatcher())->FUN_1419cae20(static_cast<UIItemEventListener*>(this));
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(CStringW(L"NotifyGameEventChanged"),
@@ -248,11 +277,13 @@ void UIItemRemakeOptionDialog::OnLoadComplete()
         if (pane->FUN_141924630() != 0)
             pane->vfunc_67();
     }
+#ifndef MS2_GMS2
     FUN_1412761e0(MS2Ptr<AScript>(m_30), 0);
     COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
     pkt.WriteUInt8(6);
     pkt.WriteUInt8(1);
     FUN_140710590(pkt);
+#endif  // !MS2_GMS2
 }
 
 // @0x14129d4d0
@@ -263,10 +294,14 @@ int UIItemRemakeOptionDialog::vfunc_28(const char* szMethod, const Scaleform::GF
     if (_stricmp(szMethod, "onSelectItem") == 0) {
         ASData data;
         if (data.SetArgsIfAny(pArgs, nArgs) != 0) {
+#ifndef MS2_GMS2
             CString strUid = data.FUN_1422b8d30();
             unsigned __int64 uid = FUN_140718350(strUid);
             unsigned int bSelected = data.PopBool();
             SendChangeAttributesMode4(uid);
+#else   // MS2_GMS2
+            OnSelectItem(&data);
+#endif  // !MS2_GMS2
         }
         return 1;
     } else if (_stricmp("onClickRemake", szMethod) == 0) {
@@ -286,10 +321,12 @@ int UIItemRemakeOptionDialog::vfunc_28(const char* szMethod, const Scaleform::GF
         ASData data;
         if (data.SetArgsIfAny(pArgs, nArgs) != 0)
             OnClickForceRemake(&data);
+#ifndef MS2_GMS2
     } else if (_stricmp("onClickCompareEnchant", szMethod) == 0) {
         ASData data;
         if (data.SetArgsIfAny(pArgs, nArgs) != 0)
             OnClickCompareEnchant(&data);
+#endif  // !MS2_GMS2
     } else if (_stricmp("GetEnableLockOption", szMethod) == 0) {
         ASData data;
         if (data.SetArgsIfAny(pArgs, nArgs) != 0)
@@ -327,17 +364,21 @@ void UIItemRemakeOptionDialog::vfunc_79(void* pPacket)
         return;
     FUN_1412761e0(MS2Ptr<AScript>(m_30), 1);
     int kind = static_cast<CInPacket*>(pPacket)->ReadUInt8();
+#ifndef MS2_GMS2
     if (kind == 6)
         FUN_1412a2c50(static_cast<CInPacket*>(pPacket));
     else if (kind == 4)
         FUN_14129f940(static_cast<CInPacket*>(pPacket));
     else if (kind == 1)
+#else   // MS2_GMS2
+    if (kind == 1)
+#endif  // !MS2_GMS2
         FUN_1412a30f0(static_cast<CInPacket*>(pPacket));
     else if (kind == 2)
         FUN_1412a3330(static_cast<CInPacket*>(pPacket));
-    else if (kind == 8)
+    else if (kind == 8 /*GMS2 6*/)
         FUN_1412a3460(static_cast<CInPacket*>(pPacket));
-    else if (kind == 5)
+    else if (kind == 5 /*GMS2 4*/)
         OnRemakeError(static_cast<CInPacket*>(pPacket));
 }
 
@@ -346,7 +387,7 @@ int UIItemRemakeOptionDialog::vfunc_13()
 {
     if (m_enchantAni == 0)
         return 0;
-    if ((((class CInputKeyHandler*)FUN_14025e7c0())->IsActionKeyPressed(0x493e2, 0, 0) || ((class CInputKeyHandler*)FUN_14025e7c0())->IsEscapePressed()) && GetState() == 3)
+    if ((((class CInputKeyHandler*)FUN_14025e7c0())->IsActionKeyPressed(0x493e2, 0, 0) || ((class CInputKeyHandler*)FUN_14025e7c0())->IsEscapePressed()) && GetState() == 3 /*GMS2 2*/)
         return 1;
     return 0;
 }
@@ -356,11 +397,15 @@ void UIItemRemakeOptionDialog::OnGameEventChanged(NotifyObject* pNotify)
 {
     if (m_enchantAni == 0)
         return;
-    if (GetState() != 2 || m_cur == 0)
+    if (GetState() != 2 /*GMS2 1*/ || m_cur == 0)
         return;
     NotifyGameEventChanged* changed = dynamic_cast<NotifyGameEventChanged*>(pNotify);
     if (changed != 0 && operator==(changed->m_eventName, "SaleRemake"))
+#ifndef MS2_GMS2
         FUN_1412a1600(MS2Ptr<CItem>(m_cur));
+#else   // MS2_GMS2
+        UpdateIngredientCounts(MS2Ptr<CItem>(m_cur));
+#endif  // !MS2_GMS2
 }
 
 // @0x14129dd50
@@ -424,23 +469,35 @@ void UIItemRemakeOptionDialog::OnClickForceRemake(ASData* pData)
     dbg.m_18 = uid;
     dbg.m_kind = 1;
     dbg.m_value = 300;
-    SetState(3);
+    SetState(3 /*GMS2 2*/);
+#ifndef MS2_GMS2
     Unk_RemakeLockOpt lockOpt;
+#else   // MS2_GMS2
+    std::pair<eItemOptionGroup, int> lockOpt;
+#endif  // !MS2_GMS2
     if (option >= 0) {
         if (m_optionCount <= 1) {
             NOTICE(GetStringByKey(L"s_itemremake_notice_disable_lock_item_option_error_count"));
             return;
         }
         Unk_RemakeStat stat(m_remakeMode, MS2Ptr<CItem>(item), false);
+#ifndef MS2_GMS2
         if (stat.FUN_140619290(option, lockOpt.m_nIndex, lockOpt.m_nValue))
             dbg.m_options.push_back(lockOpt);
+#else   // MS2_GMS2
+        if (stat.FUN_140619290(option, (int&)lockOpt.first, lockOpt.second)) {
+            dbg.m_spOptions = Unk_SocketNew(0);
+            dbg.m_spOptions->push_back(lockOpt);
+        }
+#endif  // !MS2_GMS2
     }
     COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
-    pkt.Encode1(7);
+    pkt.Encode1(7 /*GMS2 5*/);
     dbg.vfunc_1(pkt);
     FUN_140710590(pkt);
 }
 
+#ifndef MS2_GMS2
 // @0x14129e530
 void UIItemRemakeOptionDialog::OnClickCompareEnchant(ASData* pData)
 {
@@ -482,6 +539,7 @@ void UIItemRemakeOptionDialog::OnClickCompareEnchant(ASData* pData)
     dbg.vfunc_1(pkt);
     FUN_140710590(pkt);
 }
+#endif  // !MS2_GMS2
 
 // @0x14129e950
 void UIItemRemakeOptionDialog::OnClickRemake(ASData* pData)
@@ -521,7 +579,7 @@ void UIItemRemakeOptionDialog::OnClickApply(ASData* pData)
 {
     if (m_enchantAni == 0)
         return;
-    SetState(4);
+    SetState(4 /*GMS2 3*/);
     int select = pData->PopInt();
     if (select == -1) {
         CStringW strMsg = GetStringCommonByKey(L"s_itemremake_error_server_fail_apply_option");
@@ -539,11 +597,13 @@ void UIItemRemakeOptionDialog::OnClickApply(ASData* pData)
             apply.vfunc_1(pkt);
             FUN_140710590(pkt);
             bApplied = true;
+#ifndef MS2_GMS2
         } else {
             COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
             pkt.Encode1(3);
             pkt.Encode1(1);
             FUN_140710590(pkt);
+#endif  // !MS2_GMS2
         }
         Unk_RemakeStat stat(m_remakeMode, picked, true);
         CStringW finalText = FormatOptionText(L"s_itemremake_final_random_option", stat, 0);
@@ -598,6 +658,7 @@ void UIItemRemakeOptionDialog::OnEndRemakeAni()
     vfunc_85(0x66);
 }
 
+#ifndef MS2_GMS2
 // @0x14129f740
 void UIItemRemakeOptionDialog::SendChangeAttributesMode4(unsigned __int64 uid)
 {
@@ -621,8 +682,10 @@ void UIItemRemakeOptionDialog::SendChangeAttributesMode4(unsigned __int64 uid)
     pkt.Encode8(item->GetItemUid());
     FUN_140710590(pkt);
 }
+#endif  // !MS2_GMS2
 
 // @0x14129f940
+#ifndef MS2_GMS2
 void UIItemRemakeOptionDialog::FUN_14129f940(CInPacket* pPacket)
 {
     unsigned __int64 uid = pPacket->ReadInt64();
@@ -630,6 +693,17 @@ void UIItemRemakeOptionDialog::FUN_14129f940(CInPacket* pPacket)
     ingredients.Read(*pPacket);
     ResetSelection();
     SetState(2);
+#else   // MS2_GMS2
+// The client selects the item itself: no answer of the server is waited for.
+// @gms 0x1409ec180 ?OnSelectItem@UIItemRemakeOptionDialog@@QEAAXPEAVASData@@@Z
+void UIItemRemakeOptionDialog::OnSelectItem(ASData* pData)
+{
+    ResetSelection();
+    SetState(1);
+    CString strUid = pData->FUN_1422b8d30();
+    unsigned __int64 uid = FUN_140718350(strUid);
+    unsigned int bSelected = pData->PopBool();
+#endif  // !MS2_GMS2
     MS2Ptr<CItem> item = FindItemByUid(uid);
     if (item == 0) {
         CStringW strMsg = GetStringCommonByKey(L"s_itemremake_error_server_not_in_inven");
@@ -652,17 +726,23 @@ void UIItemRemakeOptionDialog::FUN_14129f940(CInPacket* pPacket)
         CStringW strCount = FUN_14028dfa0<int>(L"s_itemremake_remake_count", remakeCount);
         obj.SetWStringMember("remakeCount", strCount);
         FUN_1412a0cd0(obj, MS2Ptr<CItem>(m_cur));
+#ifndef MS2_GMS2
         FUN_1412a0e30(obj, MS2Ptr<CItem>(m_cur), &ingredients);
+#else   // MS2_GMS2
+        FUN_1412a0e30(obj, MS2Ptr<CItem>(m_cur));
+#endif  // !MS2_GMS2
         CStringW strKey(L"s_itemremake_cur_random_option");
         unsigned optionCount = 0;
         Unk_RemakeStat stat(m_remakeMode, MS2Ptr<CItem>(m_cur), true);
         CStringW option = FormatOptionText(strKey, stat, &optionCount);
         bool bEnableLock = CanLockOptions(MS2Ptr<CItem>(m_cur));
         m_optionCount = optionCount;
+#ifndef MS2_GMS2
         CString guid = FUN_140719530(uid);
+#endif  // !MS2_GMS2
         obj.SetWStringMember("option", CStringW(option));
         obj.SetMemberUInt("optionCount", optionCount);
-        obj.SetStringMember("guid", CString(guid));
+        obj.SetStringMember("guid", CString(guid /*GMS2 strUid*/));
         obj.SetBoolMember("enableLock", bEnableLock);
         m_enchantAni->Invoke("playEnchant", obj.GetValue());
         vfunc_85(100);
@@ -695,12 +775,12 @@ void UIItemRemakeOptionDialog::FUN_1412a0460(const Scaleform::GFx::FunctionHandl
         return;
     if (DAT_143ab2914 < 0x32)
         return;
-    if (GetState() != 2)
+    if (GetState() != 2 /*GMS2 1*/)
         return;
     CCItemRemakeOptionPacket::ForceFillIngredient fill;
     fill.m_uid = m_cur->GetItemUid();
     COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
-    pkt.Encode1(8);
+    pkt.Encode1(8 /*GMS2 6*/);
     fill.vfunc_1(pkt);
     FUN_140710590(pkt);
 }
@@ -712,13 +792,13 @@ void UIItemRemakeOptionDialog::FUN_1412a0550(const Scaleform::GFx::FunctionHandl
         return;
     if (DAT_143ab2914 < 0x32)
         return;
-    if (GetState() != 2)
+    if (GetState() != 2 /*GMS2 1*/)
         return;
     CCItemRemakeOptionPacket::ForceFillIngredient fill;
     fill.m_uid = m_cur->GetItemUid();
     fill.m_count = 10;
     COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
-    pkt.Encode1(8);
+    pkt.Encode1(8 /*GMS2 6*/);
     fill.vfunc_1(pkt);
     FUN_140710590(pkt);
 }
@@ -765,12 +845,17 @@ void UIItemRemakeOptionDialog::ReleaseSlotKeys()
 // @0x1412a0900
 Unk_EnSlot* UIItemRemakeOptionDialog::FUN_1412a0900(const CString& name)
 {
+#ifndef MS2_GMS2
     Unk_EnSlot* slot = reinterpret_cast<Unk_EnSlot*>(FindItemInfoSlot(name));
+#else   // MS2_GMS2
+    Unk_EnSlot* slot = reinterpret_cast<Unk_EnSlot*>(GetItemInfoSlot(Unk_NotifyContext::FindBinding(name)));
+#endif  // !MS2_GMS2
     if (slot != 0)
         return slot;
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1412a0940
 bool UIItemRemakeOptionDialog::CanPayRemakePrice(MS2Ptr<CItem> item)
 {
@@ -809,6 +894,36 @@ bool UIItemRemakeOptionDialog::CanPayRemakePrice(MS2Ptr<CItem> item)
     }
     return true;
 }
+#else   // MS2_GMS2
+bool UIItemRemakeOptionDialog::CanPayRemakePrice(MS2Ptr<CItem> item)
+{
+    if (item == 0)
+        return false;
+    unsigned discount = 0;
+    unsigned rate = 0;
+    MyPC* pc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+    if (pc != 0)
+        rate = (unsigned)(__int64)(reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pc)->GetEquipment())->GetAbilityRate((SAType)0xa9) * 10000.0f);
+    int bSale = FUN_140616b60(MS2Ptr<CItemData>(reinterpret_cast<CItemData*>(item->GetData())), &discount, rate);
+    size_t count = m_names1b8.GetCount();
+    for (size_t i = 0; i < count; ++i) {
+        Unk_EnSlot* slot = FUN_1412a0900(m_names1b8[i]);
+        if (slot == 0)
+            continue;
+        MS2Ptr<CItem> slotItem = slot->vfunc_25();
+        if (slotItem == 0 || slotItem->GetData() == 0)
+            continue;
+        int need = slotItem->GetCount();
+        int price = bSale != 0 ? GetDiscountedIngredientCount(need, discount) : need;
+        int have = FUN_1412a1c80(MS2Ptr<CItem>(slotItem));
+        if (have < price) {
+            FUN_1412752d0(L"s_itemremake_error_server_lack_price", 1);
+            return false;
+        }
+    }
+    return true;
+}
+#endif  // !MS2_GMS2
 
 // @0x1412a0cd0
 void UIItemRemakeOptionDialog::FUN_1412a0cd0(ASObj& obj, MS2Ptr<CItem> item)
@@ -819,6 +934,7 @@ void UIItemRemakeOptionDialog::FUN_1412a0cd0(ASObj& obj, MS2Ptr<CItem> item)
         BindItemToSlot(item.get(), Unk_SocketFormat("{0}.selectedItem", GetTypeName()), m_names198));
 }
 
+#ifndef MS2_GMS2
 // @0x1412a0e30
 void UIItemRemakeOptionDialog::FUN_1412a0e30(ASObj& obj, MS2Ptr<CItem> item, CIngredientContainer* ingredients)
 {
@@ -866,12 +982,113 @@ void UIItemRemakeOptionDialog::FUN_1412a0e30(ASObj& obj, MS2Ptr<CItem> item, CIn
     if (0 < fee)
         obj.SetWStringMember("remakeFee", FUN_14028dfa0<CStringW>(CStringW(L"s_itemenchant_fee"), FUN_1409404f0(fee)));
 }
+#else   // MS2_GMS2
+// The client asks the remake formula for the ingredients.
+// @gms 0x1409ed3c0 ?FUN_1412a0e30@UIItemRemakeOptionDialog@@QEAAXAEAVAScript@@V?$MS2Ptr@VCItem@@@@@Z
+void UIItemRemakeOptionDialog::FUN_1412a0e30(ASObj& obj, MS2Ptr<CItem> item)
+{
+    if (item == 0 || item->GetData() == 0)
+        return;
+    int nRemakeCount = item->GetRemakeCount();
+    CItemRemakeOptionIngredient ingredient;
+    MS2Ptr<CItemData> data(reinterpret_cast<CItemData*>(item->GetData()));
+    GetItemRemakeCost(data->model.category, nRemakeCount, item->GetRarity(), item->GetLevelLimit(), reinterpret_cast<Unk_RemakeCost*>(&ingredient));
+    MS2SvrPtr<CIngredientContainer> container(
+        static_cast<const MS2SvrPtr<CIngredientContainer>&>(ingredient.m_spContainer));
+    if (container == 0)
+        return;
+    const std::vector<MS2Ptr<CIngredientInfo> >* pList =
+        reinterpret_cast<const std::vector<MS2Ptr<CIngredientInfo> >*>(container->FUN_14026c230());
+    size_t nList = pList->size();
+    ASArray list(2);
+    unsigned discount = 0;
+    unsigned rate = 0;
+    MyPC* pc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+    if (pc != 0)
+        rate = (unsigned)(__int64)(reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pc)->GetEquipment())->GetAbilityRate((SAType)0xa9) * 10000.0f);
+    int bSale = FUN_140616b60(MS2Ptr<CItemData>(data), &discount, rate);
+    for (size_t i = 0; i < nList; i++) {
+        MS2Ptr<CIngredientInfo> ref(pList->at(i));
+        if (ref == 0 || ref->IsEmpty())
+            continue;
+        ASObj entry(2);
+        unsigned itemId = ref->GetItemId();
+        int count = ref->m_c;
+        int rank = GetItemRank(itemId);
+        CItem* pIngredient = new CItem();
+        if (pIngredient->InitWithCount(itemId, rank, 0, count) != 0) {
+            CString bagKey = StringFormat("{0}.ingredient.{1}", GetTypeName(), i);
+            entry.SetStringMember("binding", BindItemToSlot(pIngredient, CString(bagKey), m_names1b8));
+            int have = FUN_1412a1c80(MS2Ptr<CItem>(pIngredient));
+            if (bSale != 0)
+                count = GetDiscountedIngredientCount(count, discount);
+            entry.SetWStringMember("countText", GetIngredientCountText(have, count));
+            list.PushObj(entry);
+        }
+    }
+    CStringW saleDesc;
+    if (bSale == 1) {
+        float rateText = (float)discount * 0.01f;
+        saleDesc = FUN_14028dfa0<float>(CStringW(L"s_itemremake_sale_desc"), rateText);
+    } else if (bSale == 2) {
+        float rateText = (float)discount * 0.01f;
+        saleDesc = FUN_14028dfa0<float>(CStringW(L"s_itemremake_sa_sale_desc"), rateText);
+    }
+    obj.SetWStringMember("saleDesc", CStringW(saleDesc));
+    obj.FUN_1409eb1d0("ingredient", list);
+}
 
+// The sale has changed: the counts and the sale line of the shown item are written again.
+// @gms 0x1409edc00 ?UpdateIngredientCounts@UIItemRemakeOptionDialog@@QEAAXV?$MS2Ptr@VCItem@@@@@Z
+void UIItemRemakeOptionDialog::UpdateIngredientCounts(MS2Ptr<CItem> item)
+{
+    if (m_enchantAni == 0 || item == 0 || item->GetData() == 0)
+        return;
+    unsigned discount = 0;
+    unsigned rate = 0;
+    MyPC* pc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+    if (pc != 0)
+        rate = (unsigned)(__int64)(reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pc)->GetEquipment())->GetAbilityRate((SAType)0xa9) * 10000.0f);
+    int bSale = FUN_140616b60(MS2Ptr<CItemData>(reinterpret_cast<CItemData*>(item->GetData())), &discount, rate);
+    size_t count = m_names1b8.GetCount();
+    for (size_t i = 0; i < count; ++i) {
+        Unk_EnSlot* slot = FUN_1412a0900(m_names1b8[i]);
+        if (slot == 0)
+            continue;
+        MS2Ptr<CItem> slotItem = slot->vfunc_25();
+        if (slotItem == 0)
+            continue;
+        int need = slotItem->GetCount();
+        int have = g_143ab2a90.FUN_140a5f180(slotItem->GetItemId(), slotItem->GetRarity());
+        if (bSale != 0)
+            need = GetDiscountedIngredientCount(need, discount);
+        reinterpret_cast<ItemInfoSlot*>(slot)->SetCountText(have, need);
+    }
+    MS2Ptr<ASMovieClip> info = m_enchantAni->FUN_1409b4560("remakeOptionInfo");
+    if (info) {
+        MS2Ptr<ASTextField> desc = info->FUN_1409b4620("m_saleDesc");
+        if (desc.get() != 0) {
+            CStringW saleDesc;
+            if (bSale == 1) {
+                float rateText = (float)discount * 0.01f;
+                saleDesc = FUN_14028dfa0<float>(CStringW(L"s_itemremake_sale_desc"), rateText);
+            } else if (bSale == 2) {
+                float rateText = (float)discount * 0.01f;
+                saleDesc = FUN_14028dfa0<float>(CStringW(L"s_itemremake_sa_sale_desc"), rateText);
+            }
+            desc->SetTextHTMLW(saleDesc);
+        }
+    }
+}
+#endif  // !MS2_GMS2
+
+#ifndef MS2_GMS2
 // @0x1412a1600
 void UIItemRemakeOptionDialog::FUN_1412a1600(MS2Ptr<CItem> item)
 {
     SendChangeAttributesMode4(item->GetItemUid());
 }
+#endif  // !MS2_GMS2
 
 // @0x1412a1650
 void UIItemRemakeOptionDialog::FUN_1412a1650(MS2Ptr<CItem> item)
@@ -1005,7 +1222,11 @@ void UIItemRemakeOptionDialog::SendRemakeRequest(unsigned __int64 uid, int nOpti
     }
     CCItemRemakeOptionPacket::RemakeOption option;
     option.m_18 = uid;
+#ifndef MS2_GMS2
     Unk_RemakeLockOpt lockOpt;
+#else   // MS2_GMS2
+    std::pair<eItemOptionGroup, int> lockOpt;
+#endif  // !MS2_GMS2
     if (nOption >= 0) {
         if (m_optionCount <= 1) {
             NOTICE(GetStringByKey(CStringW(L"s_itemremake_notice_disable_lock_item_option_error_count")));
@@ -1024,15 +1245,22 @@ void UIItemRemakeOptionDialog::SendRemakeRequest(unsigned __int64 uid, int nOpti
             return;
         }
         Unk_RemakeStat stat(m_remakeMode, MS2Ptr<CItem>(item), false);
+#ifndef MS2_GMS2
         if (stat.FUN_140619290(nOption, lockOpt.m_nIndex, lockOpt.m_nValue))
             option.m_options.push_back(lockOpt);
+#else   // MS2_GMS2
+        if (stat.FUN_140619290(nOption, (int&)lockOpt.first, lockOpt.second)) {
+            option.m_spOptions = Unk_SocketNew(0);
+            option.m_spOptions->push_back(lockOpt);
+        }
+#endif  // !MS2_GMS2
     }
     COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
     pkt.Encode1(0);
     option.vfunc_1(pkt);
     FUN_140710590(pkt);
     FUN_1412761e0(MS2Ptr<AScript>(m_30), 0);
-    SetState(3);
+    SetState(3 /*GMS2 2*/);
 }
 
 // @0x1412a2a50
@@ -1056,6 +1284,7 @@ void UIItemRemakeOptionDialog::ResetSelection()
     m_optionCount = 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1412a2b40
 void UIItemRemakeOptionDialog::ShowPrevOptionItemNotExist(unsigned nItemId)
 {
@@ -1064,7 +1293,9 @@ void UIItemRemakeOptionDialog::ShowPrevOptionItemNotExist(unsigned nItemId)
     ShowMessageBox(CStringW(text), 0, 0, CStringW(L""));
     FUN_1412751b0(text, 0x14);
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1412a2c50
 void UIItemRemakeOptionDialog::FUN_1412a2c50(CInPacket* pPacket)
 {
@@ -1105,6 +1336,7 @@ void UIItemRemakeOptionDialog::FUN_1412a2c50(CInPacket* pPacket)
     m_cur->SetRemakeCount(m_new->GetRemakeCount());
     ShowRemakeResult(MS2Ptr<CItem>(m_cur), MS2Ptr<CItem>(m_new));
 }
+#endif  // !MS2_GMS2
 
 // @0x1412a30f0
 void UIItemRemakeOptionDialog::FUN_1412a30f0(CInPacket* pPacket)
@@ -1145,9 +1377,13 @@ void UIItemRemakeOptionDialog::FUN_1412a3460(CInPacket* pPacket)
         return;
     if (DAT_143ab2914 < 0x32)
         return;
-    if (GetState() != 2)
+    if (GetState() != 2 /*GMS2 1*/)
         return;
+#ifndef MS2_GMS2
     FUN_1412a1600(MS2Ptr<CItem>(m_cur));
+#else   // MS2_GMS2
+    UpdateIngredientCounts(MS2Ptr<CItem>(m_cur));
+#endif  // !MS2_GMS2
 }
 
 // @0x1412a34f0
@@ -1155,8 +1391,8 @@ void UIItemRemakeOptionDialog::OnRemakeError(CInPacket* pPacket)
 {
     unsigned bFlag = pPacket->ReadUInt8();
     int nCode = pPacket->ReadInt32();
-    if (GetState() == 3 && bFlag == 0)
-        SetState(2);
+    if (GetState() == 3 /*GMS2 2*/ && bFlag == 0)
+        SetState(2 /*GMS2 1*/);
     CStringW text;
     bool bMsgBox = false;
     switch (nCode) {

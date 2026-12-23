@@ -70,6 +70,11 @@ class PaybackTable;
 class Unk_MeratButtonHelper;
 Unk_MeratButtonHelper* GetPaybackManager();                             // the payback manager
 UIMarketBillDialog* FindMarketBillDialog(int nUiId);                       // the bill dialog of a UI id
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uimarketbilldialog.h"
+MS2_GMS2_FIND_UI(UIMarketBillDialog*, FindMarketBillDialog, UIMarketBillDialog, int)
+#endif  // MS2_GMS2
 void FUN_140d73bc0(int nStrId, int nType, void* p, CStringW tag);   // notice by string id
 void FUN_141275260(int nStringId, int nA, int nB);                  // notice by string id
 MS2Ptr<CItem> CreateItem(int nItemId, int nGrade);               // a preview item

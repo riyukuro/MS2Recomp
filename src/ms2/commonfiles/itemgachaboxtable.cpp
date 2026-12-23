@@ -113,7 +113,9 @@ void ItemGachaBoxTable::Load()
         XmlGetAttr((class TiXmlElement*)(pNode), "coinItemID", reinterpret_cast<unsigned&>(spBox->m_nCoinItemID));
         XmlGetAttr((class TiXmlElement*)(pNode), "coinItemAmount", reinterpret_cast<unsigned&>(spBox->m_nCoinItemAmount));
         XmlGetAttr((class TiXmlElement*)(pNode), "seasonNumberOnIcon", spBox->m_bSeasonNumberOnIcon);
+#ifndef MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pNode), "paymentIconTag", reinterpret_cast<unsigned&>(spBox->m_nPaymentIconTag));
+#endif  // !MS2_GMS2
         int nKey = spBox->m_nRandomBoxID;
         m_map[nKey] = spBox;
     }
@@ -191,7 +193,11 @@ int ItemGachaBoxTable::FUN_14059e6a0(int nItemID)
     ItemDropContext ctx;
     if (operator==(item->function.name, L"OpenItemBox"))
     {
+#ifndef MS2_GMS2
         int nId = item->function.arg0;
+#else   // MS2_GMS2
+        int nId = item->function.parameter.FUN_1408d1fd0(0, 0);
+#endif  // !MS2_GMS2
         TSingleton<ItemDropTable>::GetInstance()->GetBoxItems(nId, ctx, drops, true);
     }
     else if (operator==(item->function.name, L"OpenItemBoxWithKey"))

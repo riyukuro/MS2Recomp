@@ -74,6 +74,10 @@ static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
 
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 
 
 
@@ -229,32 +233,52 @@ void UIDebugGuideDialog::OnLoadInit()
     do {
         m_30->FUN_140bc7340("m_leftList", m_leftList);
         if (m_leftList == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                       MS2_THIS_FILE, MS2_LINE(107), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     do {
         m_30->FUN_140bc7340("m_rightList", m_rightList);
         if (m_rightList == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                       MS2_THIS_FILE, MS2_LINE(108), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     do {
         m_30->FUN_140bbe640("m_executeButton", m_executeButton);
         if (m_executeButton == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                       MS2_THIS_FILE, MS2_LINE(109), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     do {
         m_30->FUN_140bbe640("m_multiExecuteButton", m_multiExecuteButton);
         if (m_multiExecuteButton == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                       MS2_THIS_FILE, MS2_LINE(110), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     do {
         m_30->FUN_140bbe940("m_input", m_input);
         if (m_input == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                       MS2_THIS_FILE, MS2_LINE(111), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     BindDragBar("m_dragBar");
     BindCloseButton("m_closeButton");

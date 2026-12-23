@@ -68,10 +68,10 @@ public:
     void RefreshButtons(int n);                                  // refresh the buttons
     void FUN_1419b0700();                                       // send the basket (0x23/0x16)
     int BuildBillRows(ASArray* pRows, int* pTotal);             // the bill rows
-    int OpenBill();                                        // open the bill
+    int /*GMS2 __declspec(noinline) int*/ OpenBill();                                        // open the bill
     MS2Ptr<CItem> AddCurrentItemToBasket(int nItemId);                   // move the previewed item into the basket
     MS2Ptr<CItem> RemoveBasketItem(int nItemId);                   // take an item out of the basket
-    __int64 GetTotalPrice();                                    // the basket price
+    __int64 /*GMS2 int*/ GetTotalPrice();                                    // the basket price
     int FUN_1419b1760(int* pCoupons);                           // the player can pay; coupons used
     bool HasCoupon(int bCoupon);                            // a coupon is owned
     int GetCouponCount(int bCoupon);                             // coupons owned
@@ -116,3 +116,12 @@ MS2_CHECK_OFFSET(UIItemColoringDialog, m_268, 0x268);
 MS2_CHECK_OFFSET(UIItemColoringDialog, m_278, 0x278);
 MS2_CHECK_OFFSET(UIItemColoringDialog, m_2a8, 0x2a8);
 MS2_CHECK_OFFSET(UIItemColoringDialog, m_2d8, 0x2d8);
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_UIItemColoringDialog__GetSaleEventId
+inline int UIItemColoringDialog::GetSaleEventId()
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<char*>(&m_1a8) + 0x18);   // the sale event id
+}
+#endif
+#endif  // MS2_GMS2

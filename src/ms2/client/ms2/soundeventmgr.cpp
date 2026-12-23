@@ -599,8 +599,12 @@ void CSoundEventEffect::vfunc_4()
     if (m_spSound.get() != 0)
     {
         if (GetLogString() != 0)
+#ifndef MS2_GMS2
             Unk_SoundLog(GetLogString(), 0xc, 0x12f, L"Start SoundID {0} volume {1} {2}", m_spSound->GetName(),
                          m_fVolume, CEffectService::FUN_1411a8ae0(m_unk_18));
+#else   // MS2_GMS2
+            ;
+#endif  // !MS2_GMS2
         m_spSound->SetPosition(reinterpret_cast<const Vector3&>(reinterpret_cast<NiAVObject*>(m_spRoot.operator->())->GetWorldTranslate()));
         m_spSound->SetVolume(m_fVolume);
         if (!m_spSound->Start())
@@ -683,6 +687,7 @@ int CSoundEventEffect::vfunc_12()
 CSoundEvent::CSoundEvent(FMOD::Event* pEvent, CString strName)
     : m_pRange(0), m_pEvent(pEvent), m_nStarted(0), m_nStopped(0), m_strName(strName)
 {
+#ifndef MS2_GMS2
     float fMin;
     float fMax;
     if (m_pEvent->getProperty("3DMinDistance", &fMin, true) == FMOD_OK)
@@ -707,6 +712,7 @@ CSoundEvent::CSoundEvent(FMOD::Event* pEvent, CString strName)
             m_pRange = pRange;
         }
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x14177a800
@@ -715,8 +721,10 @@ CSoundEvent::~CSoundEvent()
     m_pEvent->stop(true);
     m_pEvent->release(true, true);
     m_pEvent = 0;
+#ifndef MS2_GMS2
     if (m_pRange != 0)
         delete m_pRange;
+#endif  // !MS2_GMS2
 }
 
 // @0x14177a8d0
@@ -893,7 +901,9 @@ CSoundEventMgr::CSoundEventMgr()
 {
     for (unsigned i = 0; i < 11; ++i)
         m_apCategory[i] = 0;
+#ifndef MS2_GMS2
     m_n118 = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14177aea0
@@ -983,11 +993,13 @@ MS2Ptr<CSoundEvent> CSoundEventMgr::FUN_14177b6a0(const char* pszName)
         switch (nResult)
         {
         case FMOD_ERR_EVENT_FAILED:
+#ifndef MS2_GMS2
             if (GetLogString() != 0)
             {
                 const char* pszError = GetFmodErrorString(nResult);
                 Unk_SoundLog(GetLogString(), 0xc, 0x12f, L"SoundID:{0} Code:{1}({2})", pszName, nResult, pszError);
             }
+#endif  // !MS2_GMS2
             break;
         default:
             const char* pszError = GetFmodErrorString(nResult);
@@ -996,7 +1008,11 @@ MS2Ptr<CSoundEvent> CSoundEventMgr::FUN_14177b6a0(const char* pszName)
         return MS2Ptr<CSoundEvent>(0);
     }
     if (GetLogString() != 0)
+#ifndef MS2_GMS2
         Unk_FileLog<const char*>(GetLogString(), 0xc, 0x12f, L"SoundID {0}", pszName);
+#else   // MS2_GMS2
+        ;
+#endif  // !MS2_GMS2
     return MS2Ptr<CSoundEvent>(new CSoundEvent(pEvent, CString(pszName)));
 }
 
@@ -1509,7 +1525,9 @@ void CSoundEventMgr::RemoveEnvironmentSound(Unk_EntityPtr spEntity)
             efd::utf8string strEvent;
             static_cast<egf::Entity*>(it->first)->GetPropertyValue<efd::utf8string>(0xed530c5f, strEvent);
             const char* pszEvent = strEvent.c_str();
+#ifndef MS2_GMS2
             Unk_FileLog<const char*>(GetLogString(), 0xc, 0x12f, L"Remove Environment Sound [{0}]", pszEvent);
+#endif  // !MS2_GMS2
             if (it->second.get())
                 it->second->StopOrReset(0);
             m_mapEnvSounds.erase(it);
@@ -1814,7 +1832,9 @@ void CSoundEventMgr::FUN_14177e1c0()
 // @0x14177e2e0
 void CSoundEventMgr::FUN_14177e2e0(int bFlag)
 {
+#ifndef MS2_GMS2
     m_n118 = bFlag;
+#endif  // !MS2_GMS2
     if (bFlag != 0)
     {
         for (std::map<Unk_EntityPtr, MS2Ptr<CSoundEvent> >::iterator it = m_mapEnvSounds.begin();

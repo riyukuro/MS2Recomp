@@ -98,6 +98,10 @@ public:
     MS2_EW_SLOTS(60, 61, 62, 63, 64) MS2_EW_SLOTS(65, 66, 67, 68, 69) MS2_EW_SLOTS(70, 71, 72, 73, 74)
 #undef MS2_EW_SLOTS
     virtual void vfunc_75(); virtual void vfunc_76(); virtual void vfunc_77();
+
+#ifdef MS2_GMS2
+    virtual void gms_slot_78();
+#endif  // MS2_GMS2
     virtual unsigned short vfunc_78();                                  // the level
 };
 #define Unk_EwActorLevel(pActor) reinterpret_cast<Unk_EwActorSlots*>(pActor)->vfunc_78()
@@ -365,10 +369,22 @@ int UILevelUpPackageWidgetDialog::vfunc_85(ASObj& rObj)
     if (!spData)
         return 0;
     CQuestData::QuestRewardItem* pReward = 0;
+#ifndef MS2_GMS2
     for (size_t i = 0; i < spData->m_complete.m_choiceRewards.GetCount(); i++) {
+#else   // MS2_GMS2
+    for (size_t i = 0; i < spData->m_complete.m_jobRewards.GetCount(); i++) {
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         CQuestData::QuestRewardItem& item = spData->m_complete.m_choiceRewards[i];
+#else   // MS2_GMS2
+        CQuestData::QuestRewardItem& item = spData->m_complete.m_jobRewards[i];
+#endif  // !MS2_GMS2
         if (item.m_itemId != 0 && FUN_140748050(&item, static_cast<Unk_EwSelf*>(pSelf)->GetJobGroupId()) != 0)
+#ifndef MS2_GMS2
             pReward = &spData->m_complete.m_choiceRewards[i];
+#else   // MS2_GMS2
+            pReward = &spData->m_complete.m_jobRewards[i];
+#endif  // !MS2_GMS2
     }
     rObj.FUN_1409c0dc0("title", "$s_levelup_package_widget");
     rObj.SetStringMember("binding", m_178->BindNewItem(pReward->m_itemId, pReward->m_count, pReward->m_job));

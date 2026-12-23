@@ -28,8 +28,12 @@ public:
     virtual ~UIBlueMarbleGameDialog() = default;                        //  0 0x140f24ac0 (??_G 0x140f24b40)
     virtual CString GetTypeName();                                          //  1 0x140f21680 "BlueMarbleGameDialog"
     virtual void OnLoadInit();                                          // 20 0x140f217f0 ask the server for the board
+#ifndef MS2_GMS2
     virtual void OnLoadComplete();                                      // 22 0x140f216d0
     virtual void vfunc_26();                                            // 26 0x140f216f0 release the bound reward items
+#else   // MS2_GMS2
+    virtual int vfunc_65();
+#endif  // !MS2_GMS2
     virtual int vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);
                                                                         // 28 0x140f22350
     virtual int vfunc_48() { return 0x4f15; }                           // 48 0x140f24b80 UI type id
@@ -42,7 +46,7 @@ public:
     void FUN_140f22bb0(int nPosition);                                  // send the round rewards ("onReward")
     void FUN_140f22fe0(int nDice1, int nDice2, int nKind);              // "onDice": the roll result
     void FUN_140f23200(int nAction, int nArg, int nPrevPosition);       // "onActionNotify*" / walk / fly
-    void FUN_140f23590(int nItemId, int nRarity, int nCount);           // "onRewardNotify"
+    void FUN_140f23590(int nItemId, int nRarity, int nCount /*GMS2 nCount, int nShow*/);           // "onRewardNotify"
     void FUN_140f237e0(int nPrevPosition, int nPosition);               // reward notify when a round is passed
     void UpdateDiceButton();                                               // "updateDiceButton"
     void UpdateCoinCount();                                               // m_coinCount text

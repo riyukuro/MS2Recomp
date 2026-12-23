@@ -159,6 +159,31 @@ public:
 };
 MS2_CHECK_SIZE(UIMinimapEntityMapObject, 0x78);
 
+#ifdef MS2_GMS2
+// The marker of an apartment building with a plot for sale.
+class SalesInfo : public CPtred
+{
+public:
+    virtual ~SalesInfo();
+
+    int m_nA;                                                   // the plot
+    efd::Point3 m_pos;
+    CStringW m_str;                                             // the address text
+    bool m_showEmoticon;
+    int m_nSellType;
+};
+
+class UIMinimapEntityApart : public UIMinimapEntity
+{
+public:
+    explicit UIMinimapEntityApart(MS2Ptr<SalesInfo> spInfo) : UIMinimapEntity(5), m_info(spInfo) {}
+    virtual void GetText(CStringW& strText, ASObj& data);
+
+    MS2Ptr<SalesInfo> m_info;                                   // +0x68
+};
+MS2_CHECK_SIZE(UIMinimapEntityApart, 0x78);
+#endif  // MS2_GMS2
+
 // The taxi station marker (0x70). vftable 0x142fca958.
 class UIMinimapEntityTaxi : public UIMinimapEntity
 {
@@ -226,6 +251,10 @@ public:
     typedef ATL::CAtlMap<unsigned __int64, EntityPtr> BuddyMap;
     typedef ATL::CAtlMap<CString, EntityPtr, CStringElementTraits<CString> > NamedMap;
     typedef ATL::CAtlMap<int, EntityPtr> EntityMap;
+
+#ifdef MS2_GMS2
+    typedef ATL::CRBMap<CStringW, EntityPtr> MarkMap;
+#endif  // MS2_GMS2
     typedef TPtrValue<ATL::CAtlList<unsigned __int64> > HomeListPtr;
     typedef ATL::CAtlMap<int, HomeListPtr> HomeMap;
     typedef ATL::CAtlMap<CString, MS2Ptr<TShowAttr>, CStringElementTraits<CString> > ShowAttrMap;
@@ -311,9 +340,20 @@ public:
     bool FUN_141a3e7d0(EntityPtr spEntity);                     // CreateEntity
     void BuildEntities();                                       // BuildEntities
     void BuildBuddyHomes();                                       // BuildBuddyHomes
-    void BuildNamed();                                       // BuildNamed
+    void /*GMS2 __forceinline void*/ BuildNamed();                                       // BuildNamed
     void BuildTriggers();                                       // BuildTriggers
     void BuildMapObjects();                                       // BuildMapObjects
+
+#ifdef MS2_GMS2
+    void BuildApartments();
+    void AddMark(const CStringW& strName, unsigned int nRadius, const efd::Point3& kPos);
+    void RefreshMark(const CStringW& strName);
+    void MoveMark(const CStringW& strName, unsigned int nRadius, const efd::Point3& kPos);
+    void UpdateMark(EntityPtr spEntity, unsigned int nRadius, const efd::Point3& kPos);
+    void GetMarkSize(unsigned int nRadius, const efd::Point3& kPos, unsigned int& nWidth, unsigned int& nHeight);
+    void RemoveMark(const CStringW& strName);
+    void RemoveMarkEntities(MarkMap& map);
+#endif  // MS2_GMS2
     void RemoveField();                                       // RemoveField
     void RemoveProxy(ProxyPtr spProxy);                       // RemoveProxy
     void FUN_141a3f730(MS2Ptr<ASMovieClip> spClip, ProxyPtr spProxy);   // RemoveClip
@@ -327,6 +367,10 @@ public:
     void RefreshPortal(ProxyPtr spProxy, EntityPtr spEntity);   // RefreshPortal
     void RefreshNpc(ProxyPtr spProxy, EntityPtr spEntity);   // RefreshNpc
     void RefreshOtherPlayer(ProxyPtr spProxy, EntityPtr spEntity);   // RefreshOtherPlayer
+
+#ifdef MS2_GMS2
+    bool IsShownInSurvival(ProxyPtr spProxy);
+#endif  // MS2_GMS2
     void RefreshPet(ProxyPtr spProxy, EntityPtr spEntity);   // RefreshPet
     void RefreshNamed();                                       // RefreshNamed
     void UpdateNamedFrame(MS2Ptr<CInteractObject> spObject, EntityPtr spEntity);   // UpdateNamedFrame
@@ -388,9 +432,17 @@ public:
     EntityPtr m_telescope;                                      // +0x278
     EntityPtr m_player;                                         // +0x288
     PingMap m_pings;                                            // +0x298
+
+#ifdef MS2_GMS2
+    MarkMap m_marks;                                            // the storm marks by icon name
+#endif  // MS2_GMS2
     ProxyMap m_proxies;                                         // +0x2c8
     BuddyMap m_buddies;                                         // +0x2f8
     NamedMap m_named;                                           // +0x340
+
+#ifdef MS2_GMS2
+    EntityMap m_apartments;                                     // by plot
+#endif  // MS2_GMS2
     EntityMap m_triggers;                                       // +0x388
     EntityMap m_objects;                                        // +0x3d0
     HomeMap m_homes;                                            // +0x418
@@ -419,3 +471,26 @@ MS2_CHECK_OFFSET(UIMinimapDialog, m_460, 0x460);
 MS2_CHECK_OFFSET(UIMinimapDialog, m_timer46c, 0x46c);
 MS2_CHECK_OFFSET(UIMinimapDialog, m_47c, 0x47c);
 MS2_CHECK_OFFSET(UIMinimapDialog, m_alignment, 0x480);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UIMinimapDialog__FUN_141a3e7d0
+MS2Ptr<ASMovieClip> FUN_1409b40c0(int nMovieId, const Scaleform::GFx::Value& v);
+inline bool UIMinimapDialog::FUN_141a3e7d0(EntityPtr spEntity)
+{
+    if (m_30 == 0)
+        return false;
+    if (spEntity == 0 || spEntity->m_icon.IsEmpty())
+        return false;
+    ASObj data(2);
+    spEntity->BuildData(data, m_viewport);
+    Scaleform::GFx::Value value = m_30->Invoke("createEntity", data);
+    if (((Scaleform::GFx::Value*)&static_cast<class Scaleform::GFx::Value const&>(value))->IsObject()) {
+        spEntity->m_clip = FUN_1409b40c0(m_28, value);
+        if (static_cast<ASMovieClip*>(spEntity->m_clip) != 0)
+            return true;
+    }
+    return false;
+}
+#endif
+#endif  // MS2_GMS2

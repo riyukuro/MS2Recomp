@@ -41,7 +41,11 @@ public:
     CStringW GetArg(int n);                                     // 0x140de4f00
     unsigned int GetArgCount();                                 // 0x140de4f60
     int GetIntArg0();                                           // 0x140de4f90 (0 unless two or more arguments)
+#ifndef MS2_GMS2
     ATL::CAtlArray<CStringW>* GetArgs();                        // 0x140de4ff0
+#else   // MS2_GMS2
+    __declspec(noinline) ATL::CAtlArray<CStringW>* GetArgs();
+#endif  // !MS2_GMS2
 
     ATL::CAtlArray<CStringW> m_args;                            // +0x18
     CStringW m_strName;                                         // +0x38
@@ -59,7 +63,7 @@ public:
     virtual CStringW GetTypeName();                                 // 0x140de55d0 L"TriggerConditionCli"
     virtual void vfunc_2(void* pNode);                          // 0x140de5aa0 loads arg1..arg6
 
-    static MS2Ptr<TriggerConditionCli> Create(void* pNode);     // 0x140de5690
+    static /*GMS2 static __declspec(noinline)*/ MS2Ptr<TriggerConditionCli> Create(void* pNode);     // 0x140de5690
     void SetArgs(const ATL::CAtlArray<CStringW>& rArgs);        // 0x140de5880
     void SetName(CStringW strName);                             // 0x140de58b0
     void SetNot(int bNot);                                      // 0x140de5900
@@ -67,8 +71,12 @@ public:
     CStringW GetArg(int n) const;                               // 0x140de5970
     int GetIntArg0();                                           // 0x140de59d0
     unsigned int GetArgCount();                                 // 0x140de5a30
+#ifndef MS2_GMS2
     ATL::CAtlArray<CStringW>* GetArgs();                        // 0x140de5a60
-    int GetNot();                                               // 0x140de5a80
+#else   // MS2_GMS2
+    __declspec(noinline) ATL::CAtlArray<CStringW>* GetArgs();
+#endif  // !MS2_GMS2
+    int /*GMS2 int __declspec(noinline)*/ GetNot();                                               // 0x140de5a80
 
     CStringW m_strName;                                         // +0x18
     int m_bNot;                                                 // +0x20 name started with '!'

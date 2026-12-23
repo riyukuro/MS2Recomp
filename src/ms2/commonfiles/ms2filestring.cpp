@@ -167,9 +167,14 @@ extern std::string g_strLocaleDir2;        // locale resource folder (string fil
 extern std::string g_strLocaleDir;         // default resource folder
 
 // @0x1406af2f0
+#ifndef MS2_GMS2
 CPackFile::CPackFile() : m_remaining(0), m_magic(MS2_PACK_MAGIC_V1), m_elapsed(0) {
     m_start.QuadPart = 0;
 }
+#else   // MS2_GMS2
+CPackFile::CPackFile() : m_remaining(0), m_magic(MS2_PACK_MAGIC_V1) {
+}
+#endif  // !MS2_GMS2
 
 // @0x1406af3e0
 CPackFile::~CPackFile() {
@@ -479,7 +484,9 @@ CPackFileHeaderVerBase* CPackFile::GetHeader(std::string path) {
 // @0x1406b1c20
 int CPackFile::Inflate(HANDLE file, CPackFileHeaderVerBase* header, unsigned char** out, unsigned __int64 capacity,
                        unsigned __int64* written) {
+#ifndef MS2_GMS2
     QueryPerformanceCounter(&m_start);
+#endif  // !MS2_GMS2
     DWORD read = 0;
     m_stream.avail_in = 0;
     unsigned char* encoded = new unsigned char[header->GetEncodedSize()];
@@ -514,9 +521,11 @@ int CPackFile::Inflate(HANDLE file, CPackFileHeaderVerBase* header, unsigned cha
         *written = decodedSize;
         memcpy(*out, decoded, decodedSize);
         delete[] decoded;
+#ifndef MS2_GMS2
         LARGE_INTEGER now;
         QueryPerformanceCounter(&now);
         m_elapsed = now.QuadPart - m_start.QuadPart;
+#endif  // !MS2_GMS2
         return 1;
     } else {
         int done = 0;
@@ -563,9 +572,11 @@ int CPackFile::Inflate(HANDLE file, CPackFileHeaderVerBase* header, unsigned cha
             *written = capacity - m_stream.avail_out;
     }
     delete[] decoded;
+#ifndef MS2_GMS2
     LARGE_INTEGER end;
     QueryPerformanceCounter(&end);
     m_elapsed = end.QuadPart - m_start.QuadPart;
+#endif  // !MS2_GMS2
     return 1;
 }
 
@@ -954,7 +965,7 @@ char* CMS2FileString::Encode(std::string name) {
 extern "C" size_t (__cdecl* __imp_wcslen)(const wchar_t*);
 // @0x1406be510
 char* CMS2FileString::ToMultiByte(const wchar_t* text) {
-    size_t size = __imp_wcslen(text) * 2 + 2;
+    size_t size = __imp_wcslen /*GMS2 wcslen*/(text) * 2 + 2;
     char* out = new char[size];
     WideCharToMultiByte(CP_ACP, 0, text, -1, out, (int)size, NULL, NULL);
     return out;

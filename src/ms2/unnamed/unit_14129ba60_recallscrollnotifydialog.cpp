@@ -56,9 +56,11 @@ __int64 GetServerTime();                                // the server time
 // @0x14129ba60
 UIRecallScrollNotifyDialog::UIRecallScrollNotifyDialog()
 {
+#ifndef MS2_GMS2
     m_nOffset = 0;
     m_bActive = false;
     m_nCount = 0;
+#endif  // !MS2_GMS2
     for (int i = 0; i < 3; i++) {
         m_times[i] = 0;
         m_names[i] = L"";
@@ -132,7 +134,11 @@ void UIRecallScrollNotifyDialog::vfunc_43()
 {
     ASDialog* pDialog = dynamic_cast<ASDialog*>((AScript*)m_30);
     if (pDialog != 0)
+#ifndef MS2_GMS2
         pDialog->vfunc_2(2, 0, FUN_1418dd0d0() * -1 + m_nOffset);
+#else   // MS2_GMS2
+        pDialog->vfunc_2(2, 0, FUN_1418dd0d0() * -1);
+#endif  // !MS2_GMS2
 }
 
 // @0x14129c140
@@ -185,14 +191,18 @@ void UIRecallScrollNotifyDialog::vfunc_72()
         return;
     if (m_tick.Check(1000) != 0) {
         CMsTime now(GetServerTime());
+#ifndef MS2_GMS2
         int nActive = 0;
+#endif  // !MS2_GMS2
         for (int i = 0; i < 3; i++) {
             CMsTime zero(0);
             if (m_times[i] == zero)
                 continue;
             if (m_clips[i].get() != 0 ? true : false) {
                 if (m_clips[i]->GetVisible()) {
+#ifndef MS2_GMS2
                     nActive = nActive + 1;
+#endif  // !MS2_GMS2
                     if (now > m_times[i]) {
                         reinterpret_cast<Unk_RsScript*>(m_30.operator->())->Invoke("CloseNotify", i);
                     } else {
@@ -202,18 +212,22 @@ void UIRecallScrollNotifyDialog::vfunc_72()
                 }
             }
         }
+#ifndef MS2_GMS2
         if (m_nCount != nActive) {
             m_nCount = nActive;
             SetActive(m_nCount != 0);
         }
+#endif  // !MS2_GMS2
     }
 }
 
+#ifndef MS2_GMS2
 // @0x14129c8e0
 void UIRecallScrollNotifyDialog::SetOffset(int nOffset) { m_nOffset = nOffset; }
 
 // @0x14129c900
 bool UIRecallScrollNotifyDialog::IsActive() { return m_bActive; }
+#endif  // !MS2_GMS2
 
 // @0x14129c920
 void UIRecallScrollNotifyDialog::OpenNotify(int nSlot, __time64_t nTime, const CStringW& strName, int nField)
@@ -256,7 +270,9 @@ CStringW UIRecallScrollNotifyDialog::FUN_14129cb50(ATL::CTimeSpan span)
 // @0x14129cc60
 void UIRecallScrollNotifyDialog::SetActive(bool bActive)
 {
+#ifndef MS2_GMS2
     m_bActive = bActive;
+#endif  // !MS2_GMS2
     if (((class UIBottomCenterAlignManager*)GetUIBottomCenterAlignManager()) != 0)
         ((class UIBottomCenterAlignManager*)GetUIBottomCenterAlignManager())->FUN_140bc1730();
 }

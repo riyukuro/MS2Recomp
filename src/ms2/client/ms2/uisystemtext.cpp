@@ -306,7 +306,7 @@ void UISystemText::ShowTimedMessage(const CStringW& strText, int nType, int nDur
 // @0x141b16550
 void FUN_141b16550(unsigned short n)
 {
-    Unk_StMessage(0x803, 3, 1, n);
+    Unk_StMessage(0x803 /*GMS2 0x823*/, 3, 1, n);
 }
 
 // @0x141b16580

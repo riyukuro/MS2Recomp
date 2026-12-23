@@ -24,11 +24,18 @@ class GameObjectController { public: class GameObjectControllerHitReport * GetHi
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x64];
     int m_n64;                              // +0x64
     char m_pad_68[0x70 - 0x68];
     CString m_str70;                        // +0x70
     char m_pad_78[0xb8 - 0x78];
+#else   // MS2_GMS2
+    char m_pad_00[0x98];
+    int m_n64;   // +0x98
+    CString m_str70;   // +0xa0
+    char m_pad_a8[0x40];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_n64, 0x64);
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);

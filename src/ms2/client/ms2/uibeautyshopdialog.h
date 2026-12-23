@@ -126,7 +126,10 @@ private:
     int m_290;                                          // +0x290 mode (0 none, 1 hair, 2 style save, 3, 4 skin)
     unsigned m_294;                                     // +0x294 owned style slots
     unsigned m_298;                                     // +0x298 used style slots
+#ifndef MS2_GMS2
     __int64 m_2a0;                                      // +0x2a0
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     int m_2a8;                                          // +0x2a8
     int m_2ac;                                          // +0x2ac preview with the cap
     int m_2b0;                                          // +0x2b0 the player wears a cap

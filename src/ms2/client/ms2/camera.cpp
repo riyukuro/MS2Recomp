@@ -74,6 +74,10 @@
 // The exe's memcpy_s copy calls memset/memcpy (no /Oi expansion): the pragma must precede its inline definition.
 #include <vcruntime_string.h>
 #pragma function(memcpy, memset)
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_EXPAND_CameraSetting
+#endif  // MS2_GMS2
 #define NOMINMAX
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/client/ms2/entityworldmanager.h"
@@ -222,7 +226,11 @@ struct Unk_CameraConsts
     Unk_CameraConstValue m_kCameraSpeed2;                               // +0x1ad8
     Unk_CameraConstValue m_kCameraSpeed3;                               // +0x1b30
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 float FUN_1409f25a0(float f);                                           // cos
 float FUN_1409f2310(float f);                                           // sin
 Unk_CameraSetting* FUN_140947880(CCameraMode* p);                       // &p->m_setting
@@ -284,6 +292,7 @@ NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);                            // t
 //
 //
 // Depth-first walker over a scene graph (0x30 bytes; unrecovered class).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -293,6 +302,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 extern unsigned int DAT_143af62d4;                                      // client area width
@@ -802,8 +814,10 @@ void CameraMgr::FUN_140ae9ed0(egf::Entity* pEntity, const Vector3* pLook, const 
     m_1d0 = 0;
     m_1b0 = 1;
     m_bFlyBy = 0;
+#ifndef MS2_GMS2
     LoadTestCamerValue();
     m_testCache.SetPath("./data/xml/table/TestCamerValue.xml");
+#endif  // !MS2_GMS2
 }
 
 // @0x140aea4c0
@@ -811,11 +825,13 @@ void CameraMgr::Update(float fTime)
 {
     if (m_spMode.IsNull())
         return;
+#ifndef MS2_GMS2
     if (FUN_1401d1320(&m_testCache))
     {
         m_spMode->vfunc_31();
         m_testCache.SetPath("./data/xml/table/TestCamerValue.xml");
     }
+#endif  // !MS2_GMS2
     if (m_nPendingMode)
     {
         SetMode(m_nPendingMode, 1);
@@ -1555,10 +1571,18 @@ bool CameraMgr::FUN_140af0700(const efd::Point3& kWorld, NiPoint3& kScreen)
     ecr::RenderSurface* pSurface = GetRenderService()->GetActiveRenderSurface();
     if (!pSurface)
         return false;
+#ifndef MS2_GMS2
     if (!pSurface->GetCamera())
         return false;
     NiPoint3 kPt(kWorld);
     if (!pSurface->GetCamera()->WorldPtToScreenPt3(kPt, ((efd::Point3&)kScreen).x, kScreen.y, kScreen.z))
+#else   // MS2_GMS2
+    NiCamera* pCamera = pSurface->GetCamera();
+    if (!pCamera)
+        return false;
+    NiPoint3 kPt(kWorld);
+    if (!pCamera->WorldPtToScreenPt3(kPt, ((efd::Point3&)kScreen).x, kScreen.y, kScreen.z))
+#endif  // !MS2_GMS2
         return false;
     kScreen.z = kScreen.z;
     kScreen.x = kScreen.x * (float)DAT_143af62d4;
@@ -1731,12 +1755,14 @@ void CameraMgr::FUN_140aeb950(CLocalTargetCameraMode* pMode)
     {
         if (pMode->FUN_140af8600())
         {
+#ifndef MS2_GMS2
             if (FUN_1401d1320(&m_mapCache))
             {
                 m_setups.clear();
                 m_290.clear();
                 LoadMapLocalTargetCamera(((class WorldService*)(class Unk_GameContext*)(reinterpret_cast<Unk_GameContext*>(WorldService::GetInstance())))->GetFieldId());
             }
+#endif  // !MS2_GMS2
             DWORD nId = pMode->FUN_140af7e10();
             std::vector<Unk_CameraSetup>& setups = m_setups[nId];
             if (!setups.empty())
@@ -1772,7 +1798,9 @@ void CameraMgr::LoadMapLocalTargetCamera(unsigned int nMapId)
     TiXmlDocument doc;
     if (!GetFileSystem()->LoadXmlFile(&doc, strPath, 0, true, false))
         return;
+#ifndef MS2_GMS2
     m_mapCache.SetPath(strPath);
+#endif  // !MS2_GMS2
     TiXmlElement* pRoot = (TiXmlElement*)reinterpret_cast<Unk_XmlNode*>(&doc)->FirstChild("ms2");
     if (!pRoot)
         return;
@@ -1876,7 +1904,9 @@ void CameraMgr::LoadMapCamera(unsigned int nMapId)
     TiXmlDocument doc;
     if (!GetFileSystem()->LoadXmlFile(&doc, strPath, 0, true, false))
         return;
+#ifndef MS2_GMS2
     m_mapCache.SetPath(strPath);
+#endif  // !MS2_GMS2
     TiXmlElement* pRoot = (TiXmlElement*)reinterpret_cast<Unk_XmlNode*>(&doc)->FirstChild("ms2");
     if (!pRoot)
         return;
@@ -2299,15 +2329,27 @@ void CameraMgr::FUN_140af0e40(const CCameraMoveEffectParam* pParam)
     }
     if (m_effect.m_spCameraNode)
     {
+#ifndef MS2_GMS2
         m_effect.m_fStart = ((class CMainSystem*)(class Unk_Clock*)(reinterpret_cast<Unk_Clock*>(TSingleton<CMainSystem>::GetInstance())))->GetGameTime() + pParam->m_fStartDelay;
+#else   // MS2_GMS2
+        m_effect.m_fStart = pParam->m_fStartDelay + TSingleton<CMainSystem>::GetInstance()->GetGameTime();
+#endif  // !MS2_GMS2
         NiTimeController* pTime = spCam->GetControllers();
         while (pTime)
         {
+#ifndef MS2_GMS2
             if (pTime->GetEndKeyTime() > m_effect.m_fMaxTime)
                 m_effect.m_fMaxTime = pTime->GetEndKeyTime();
             pTime = pTime->GetNext();
         }
         m_effect.m_spCameraNode->Update(0.0f, true);
+#else   // MS2_GMS2
+            if (m_effect.m_fMaxTime < pTime->GetEndKeyTime())
+                m_effect.m_fMaxTime = pTime->GetEndKeyTime();
+            pTime = pTime->GetNext();
+        }
+        m_effect.m_spCameraNode->Update(0.0f, true);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x140AF0E40, CameraMgr, FUN_140af0e40, 3131, 0xFC2F851F);

@@ -18,7 +18,11 @@ public:
     void vfunc_2() override;                            // 0x140c48380
     int vfunc_3(const char*, const Scaleform::GFx::Value*, int) override;   // 0x140c48430
     void vfunc_5(CInPacket*) override;                  // 0x140c483b0
+#ifndef MS2_GMS2
     void vfunc_6() override;                            // 0x140c48820 redraw both items after a swap
+#else   // MS2_GMS2
+    void vfunc_6();                                     // no such slot in GMS2, which has no swap page
+#endif  // !MS2_GMS2
     void vfunc_7(MS2Ptr<AScript>) override;             // 0x140c47eb0
     void FUN_140c48c70(CInPacket*);                     // operation 9: a gemstone was put into the target
     void SendItemSocketSystemMode8(CInPacket*);                     // operation 0xb: a gemstone was taken off the source

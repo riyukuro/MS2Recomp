@@ -298,7 +298,11 @@ int UIHudEntity::TimerEntity::vfunc_8(int n)
 
 // @0x140f49590
 UIHudEntity::UIHudEntity()
+#ifndef MS2_GMS2
     : m_68(0), m_70(""), m_78(10), m_a8(17, 0.75f, 0.25f, 2.25f, 10)
+#else   // MS2_GMS2
+    : m_68(0), m_strAnchor("Eff_UI"), m_70(""), m_78(10), m_a8(17, 0.75f, 0.25f, 2.25f, 10)
+#endif  // !MS2_GMS2
 {
     m_28 = FUN_141277f40();
 }

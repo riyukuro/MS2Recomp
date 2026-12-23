@@ -562,6 +562,12 @@ template <class T> T* Unk_GetUI(int nUiType);
    // names of ids
 UIMessenger* FindMessengerByName(CString strName);                       // Unk_GetUI<UIMessenger> by name
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
+MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
+#endif  // MS2_GMS2
+
 class TiXmlElement
 {
 public:
@@ -787,6 +793,7 @@ void UIMessenger::OnLoadComplete()
     ReselectCurrentTab();
 }
 
+#ifndef MS2_GMS2
 // @0x141a0a3a0
 void UIMessenger::vfunc_26()
 {
@@ -794,6 +801,7 @@ void UIMessenger::vfunc_26()
     m_2e0 = 0;
     m_2f0 = 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x141a0a3f0
 void UIMessenger::vfunc_43()
@@ -858,11 +866,13 @@ int UIMessenger::vfunc_13()
         {
             if (!m_textInput->GetFocused())
                 return 0;
+#ifndef MS2_GMS2
             if (!m_strLastWhisper.IsEmpty())
             {
                 SetInputText(m_strLastWhisper, 1);
                 return 1;
             }
+#endif  // !MS2_GMS2
             FUN_141a14760();
             return 1;
         }
@@ -888,6 +898,7 @@ void UIMessenger::vfunc_15()
     }
 }
 
+#ifndef MS2_GMS2
 // @0x141a0d880
 void UIMessenger::SetExtraComponentsVisible(bool bVisible)
 {
@@ -896,6 +907,7 @@ void UIMessenger::SetExtraComponentsVisible(bool bVisible)
     if (m_2f0.get())
         m_2f0->vfunc_4(bVisible);
 }
+#endif  // !MS2_GMS2
 
 // MS2-FUNCTIONAL: control flow / temporaries differ from the exe (functional-first)
 // @0x141a0d930
@@ -1429,7 +1441,14 @@ int UIMessenger::SendEmoticon(int nEmoticonId)
     COutPacket packet(static_cast<int>(SendOp::ChatSticker), 0);
     packet.WriteUInt8(3);
     packet.WriteInt32(nEmoticonId);
+#ifndef MS2_GMS2
     packet.WriteUnicodeString(GetName());
+#else   // MS2_GMS2
+    {
+        CStringW strName = m_strName;
+        packet.WriteUnicodeString(strName);
+    }
+#endif  // !MS2_GMS2
     packet.WriteUInt8(FUN_141a144a0());
     FUN_140710590(packet);
     return 1;
@@ -1559,7 +1578,7 @@ void UIMessenger::FUN_141a11e30()
             m_textInput->SetFocused(1);
             BeginWhisper(m_pBrowser->m_strWhisperTarget);
         }
-        else if (m_pBrowser->m_1b0 == 0x1a)
+        else if (m_pBrowser->m_1b0 == 0x1a /*GMS2 0x14*/)
         {
             m_textInput->SetFocused(1);
             BeginTalk(m_pBrowser->m_1a8);
@@ -1585,7 +1604,9 @@ int UIMessenger::FUN_141a12260()
             spInput->SetFocused(0);
             spInput->SetHtmlTextW(L"<FONT></FONT>");
             spInput->vfunc_24(1);
+#ifndef MS2_GMS2
             SetExtraComponentsVisible(0);
+#endif  // !MS2_GMS2
             return 1;
         }
     }
@@ -1717,12 +1738,12 @@ void UIMessenger::ShowEmoticonPreview(std::list<ChatEmoticonDataPtr>& emoticons)
         item.SetWStringMember("imgPath", spEmo->m_strImagePath);
         item.SetIntMember("width", spEmo->m_nWidth);
         item.SetIntMember("height", spEmo->m_nHeight);
-        item.SetBoolMember("favorite", spCli->IsEmoticonFavorite(spEmo->m_nId));
+        item.SetBoolMember /*GMS2 item.PutBool*/("favorite", spCli->IsEmoticonFavorite(spEmo->m_nId));
         arr.PushBack(item.GetValue());
     }
     if (arr.GetArraySize() <= 0)
         return;
-    data.FUN_1409adbe0("emoticonDatas", arr);
+    data.FUN_1409adbe0 /*GMS2 data.PutValue*/("emoticonDatas", arr);
     pDialog->Invoke("openChatEmoticonPreview", data.GetValue());
 }
 
@@ -1988,7 +2009,11 @@ bool UIMessenger::ExecuteEmotionCommand(const CStringW& strText)
     MyPC* pPlayer = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
         return false;
+#ifndef MS2_GMS2
     ATL::CAtlArray<MS2Ptr<CSkillSystem::stEmotion> > emotions;
+#else   // MS2_GMS2
+    ATL::CAtlArray<CSkillSystem::stEmotion> emotions;
+#endif  // !MS2_GMS2
     pPlayer->GetSkillSystem()->GetValidEmotions(emotions);
     if (emotions.GetCount() == 0)
         return false;
@@ -2004,7 +2029,11 @@ bool UIMessenger::ExecuteEmotionCommand(const CStringW& strText)
         strCommand.TrimRight();
         for (size_t i = 0; i < emotions.GetCount(); i++)
         {
+#ifndef MS2_GMS2
             MS2Ptr<CDynamicActionData> spKeywords = CDynamicActionData::Find(emotions[i]->m_id);
+#else   // MS2_GMS2
+            MS2Ptr<CDynamicActionData> spKeywords = CDynamicActionData::Find(emotions[i].m_id);
+#endif  // !MS2_GMS2
             if (spKeywords == 0)
                 return false;
             for (size_t j = 0; j < spKeywords->m_reserved.GetCount(); j++)
@@ -2207,6 +2236,15 @@ void UIMessenger::vfunc_94(const CStringW& strText)
         FUN_141a13200();
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x140dd9980 ?GmsVfunc_95@UIMessenger@@UEAAXXZ
+void UIMessenger::GmsVfunc_95()
+{
+    if (GetInputChatType() == 0x18)
+        FUN_141a13210();
+}
+#endif  // MS2_GMS2
 // @0x141a162e0
 void UIMessenger::vfunc_95(const CStringW& strTarget)
 {
@@ -2280,7 +2318,12 @@ void UIMessenger::vfunc_98(const CStringW& strName, const CString& strWindow)
 }
 
 // @0x141a16730
+#ifndef MS2_GMS2
 void UIMessenger::FUN_141a16730(const CStringW& strName, int nX, int nY, int nWidth, int nHeight, int nTarget)
+#else   // MS2_GMS2
+// @gms 0x140dd9ec0 ?FUN_141a16730@UIMessenger@@UEAAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@3@MM@Z
+void UIMessenger::FUN_141a16730(const CStringW& strName, const CString& strWindow, float fX, float fY)
+#endif  // !MS2_GMS2
 {
     MS2Ptr<TalkTab> spTab = FindTabByName(strName);
     if (!spTab)
@@ -2292,7 +2335,11 @@ void UIMessenger::FUN_141a16730(const CStringW& strName, int nX, int nY, int nWi
         ATL::CAtlArray<MS2Ptr<TalkTab> > tabs;
         tabs.Add(spTab);
         if (((class Unk_MsgState*)GetState())->m_pBrowser != 0)
+#ifndef MS2_GMS2
             ((class Unk_MsgState*)GetState())->m_pBrowser->CreateWindowWithTabs(tabs, nX, nY, nWidth, nHeight, nTarget);
+#else   // MS2_GMS2
+            ((class Unk_MsgState*)GetState())->m_pBrowser->CreateWindowWithTabs(tabs, fX, fY, 540, 270);
+#endif  // !MS2_GMS2
         ReselectCurrentTab();
         vfunc_4();
     }
@@ -2626,6 +2673,11 @@ class Unk_SingletonObj* GetCommonResource();   // C3: was Unk_MbConfig*
 template <class T> T* Unk_SptGetUI(int nUiId);   // C3: was FUN_140e88970
 CLogString* GetLogString();
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_SptGetUI, T, int)
+#endif  // MS2_GMS2
+
 extern MessengerData::ScreenSetting DAT_143adda48;                 // messengerdata.cpp: the shared screen look
 extern int g_upperTargetId;                                          // the own object id
 extern unsigned long s_color25;                                    // the system notice colour
@@ -2634,8 +2686,8 @@ CStringW FUN_1401aa6a0(int n);                                      // to string
 template <class A, class B> CStringW FormatStringId(int nId, const A& a, const B& b);
 void FUN_141275260(int nStringId, int nA, int nB);                  // a system message by id
 int PlaySystemSound(const CString& strSound, const CString& strB);    // plays a system sound
-void FUN_141275150(CItem* pItem, int nCount, int nOld, int nManyId, int nOneId);   // inventory count message
-void FUN_1412750f0(CItem* pItem, int nSlot, int nManyId, int nOneId);
+void /*GMS2 int*/ FUN_141275150(CItem* pItem, int nCount, int nOld, int nManyId, int nOneId);   // inventory count message
+void /*GMS2 int*/ FUN_1412750f0(CItem* pItem, int nSlot, int nManyId, int nOneId);
 CStringW TranslateEnumDungeonGroup(unsigned int nGroupType);                             // the dungeon group name
 struct Unk_ThMsg; struct Unk_ThWedding;   // C3: texttohtml's names of the line / extra block (Unk_1407a5330 / Unk_1407a5820 here)
 CStringW FUN_14183f310(const Unk_ThMsg& line, const CStringW& strText, unsigned nFontSize);   // the html line
@@ -2987,7 +3039,7 @@ void UIMessengerBrowser::FUN_141a22ee0(CInPacket& packet)
     int nValue = packet.ReadInt32();
     CStringW strValue = FUN_1401aa6a0(nValue);
     CStringW strMessage = FormatStringId<CStringW, CStringW>(0x898, strName, strValue);
-    FUN_141a247c0(strMessage, 0x14);
+    FUN_141a247c0(strMessage, 0x14 /*GMS2 0xe*/);
 }
 
 // @0x141a22fc0
@@ -2996,7 +3048,7 @@ void UIMessengerBrowser::FUN_141a22fc0(CInPacket& packet)
     int nValue = packet.ReadInt32();
     CStringW strValue = FUN_1401aa6a0(nValue);
     CStringW strMessage = FormatStringId<CStringW>(0xaf2, strValue);
-    FUN_141a247c0(strMessage, 0x14);
+    FUN_141a247c0(strMessage, 0x14 /*GMS2 0xe*/);
 }
 
 // @0x141a23060
@@ -3173,8 +3225,13 @@ void UIMessengerBrowser::LoadDefaultWindows()
 }
 
 // @0x141a24160
+#ifndef MS2_GMS2
 void UIMessengerBrowser::CreateWindowWithTabs(const ATL::CAtlArray<MS2Ptr<TalkTab> >& tabs, int nX, int nY, int nWidth,
                                        int nHeight, int nTarget)
+#else   // MS2_GMS2
+// @gms 0x140dde7a0 ?CreateWindowWithTabs@UIMessengerBrowser@@QEAAXAEBV?$CAtlArray@V?$MS2Ptr@VTalkTab@MessengerData@@@@V?$CElementTraits@V?$MS2Ptr@VTalkTab@MessengerData@@@@@ATL@@@ATL@@MMHH@Z
+void UIMessengerBrowser::CreateWindowWithTabs(const ATL::CAtlArray<MS2Ptr<TalkTab> >& tabs, float nX, float nY, int nWidth, int nHeight)
+#endif  // !MS2_GMS2
 {
     TiXmlDocument doc;
     if (((void*)DocRootElement(&doc)) == 0)
@@ -3188,7 +3245,9 @@ void UIMessengerBrowser::CreateWindowWithTabs(const ATL::CAtlArray<MS2Ptr<TalkTa
     XmlSetAttr((class TiXmlElement*)(pRoot), "offsetY", nY);
     XmlSetAttr((class TiXmlElement*)(pRoot), "alignType", 5);
     XmlSetAttr((class TiXmlElement*)(pRoot), "additive", 0);
+#ifndef MS2_GMS2
     XmlSetAttr((class TiXmlElement*)(pRoot), "targetSelectedIndex", nTarget);
+#endif  // !MS2_GMS2
     for (unsigned i = 0; i < tabs.GetCount(); i++)
     {
         MS2Ptr<TalkTab> spTab = tabs[i];
@@ -3278,6 +3337,7 @@ void UIMessengerBrowser::FUN_141a24890(CItem* pItem, unsigned nCount, int nManyI
             strFormat = GetStringCommon(nOneId);
         strText = StringFormat<CStringW>(strFormat, strItem);
     }
+#ifndef MS2_GMS2
     int nBefore = pItem->GetCount() - nCount;
     if (((class Unk_MsgKeys*)FUN_14025e7c0())->IsDebugMode())
     {
@@ -3286,6 +3346,19 @@ void UIMessengerBrowser::FUN_141a24890(CItem* pItem, unsigned nCount, int nManyI
         strDebug = StringFormat(L"[Count:{0}] [ {1} -> {2} ]", nCount, nBefore, nNow);
         strText.AppendFormat(strDebug);
     }
+#else   // MS2_GMS2
+    int nBefore = pItem->GetCount() - nCount;
+    if (((class Unk_MsgKeys*)FUN_14025e7c0())->IsDebugMode())
+    {
+        CStringW strDebug;
+        if (nBefore > 0)
+        {
+            unsigned nNow = pItem->GetCount();
+            strDebug = StringFormat(L"[ {0} -> {1} ]", nBefore, nNow);
+        }
+        strText.AppendFormat(strDebug);
+    }
+#endif  // !MS2_GMS2
     FUN_141a247c0(strText, 9);
 }
 
@@ -3519,7 +3592,7 @@ void UIMessengerBrowser::vfunc_3(void* pItem, bool bMoved)
 // @0x141a25dc0
 void UIMessengerBrowser::vfunc_4(void* pItem, int nOld)
 {
-    FUN_141275150((CItem*)pItem, ((CItem*)pItem)->GetCount(), nOld, 0x2ba, 0x2b9);
+    FUN_141275150((CItem*)pItem, ((CItem*)pItem)->GetCount(), nOld, 0x2ba, 0x2b9 /*GMS2 0x2c7*/);
 }
 
 // @0x141a25e10
@@ -3527,13 +3600,13 @@ void UIMessengerBrowser::vfunc_5(void* pItem, int nSlot)
 {
     if (((CItem*)pItem)->FUN_140526010() != 0)
         return;
-    FUN_1412750f0((CItem*)pItem, nSlot, 0x2ba, 0x2b9);
+    FUN_1412750f0((CItem*)pItem, nSlot, 0x2ba /*GMS2 0x2c8*/, 0x2b9);
 }
 
 // @0x141a25e60
 void UIMessengerBrowser::vfunc_17(void* pItem, int nSlot)
 {
-    FUN_1412750f0((CItem*)pItem, nSlot, 0x2ba, 0x2b9);
+    FUN_1412750f0((CItem*)pItem, nSlot, 0x2ba /*GMS2 0x2c8*/, 0x2b9);
 }
 
 // @0x141a25ea0
@@ -3964,6 +4037,14 @@ int UIMessenger::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pAr
             vfunc_94(data.FUN_1422b8f40());
         return 1;
     }
+
+#ifdef MS2_GMS2
+    else if (_stricmp("eventChangeInput", szMethod) == 0)
+    {
+        GmsVfunc_95();
+        return 1;
+    }
+#endif  // MS2_GMS2
     else if (_stricmp("eventWhisperTarget", szMethod) == 0)
     {
         ASData data;
@@ -4030,12 +4111,19 @@ int UIMessenger::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pAr
         if (data.SetArgsIfAny(pArgs, nArgs))
         {
             CStringW strName = data.FUN_1422b8f40();
+#ifndef MS2_GMS2
             int nX = (int)data.PopFloat();
             int nY = (int)data.PopFloat();
             int nWidth = (int)data.PopFloat();
             int nHeight = (int)data.PopFloat();
             int nTarget = data.PopInt();
             FUN_141a16730(strName, nX, nY, nWidth, nHeight, nTarget);
+#else   // MS2_GMS2
+            CString strWindow = data.FUN_1422b8d30();
+            float fX = data.PopFloat();
+            float fY = data.PopFloat();
+            FUN_141a16730(strName, strWindow, fX, fY);
+#endif  // !MS2_GMS2
         }
         return 1;
     }
@@ -4102,6 +4190,12 @@ int FUN_1418fccc0(int nMsg, unsigned __int64 p2, unsigned __int64 p3, CStringW* 
 CStringW FUN_1413fa9b0(const CStringW& str);                        // lower case copy
 UIMessengerBrowser* FindMessengerBrowser(int nUiId);                       // Unk_GetUI<UIMessengerBrowser>
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
+#endif  // MS2_GMS2
+
+#ifndef MS2_GMS2
 // MS2-FUNCTIONAL: the slash command popup; temporaries differ from the exe (functional-first)
 // @0x141a0cab0
 int UIMessenger::vfunc_74(int a1, void* p2, void* p3)
@@ -4200,6 +4294,7 @@ int UIMessenger::vfunc_74(int a1, void* p2, void* p3)
     }
     return 0;
 }
+#endif  // !MS2_GMS2
 
 class Unk_ClubManager* GetClubClientManager(); template <> void MS2Ptr<CClubCli>::AddRef() const; template <> void MS2Ptr<CClubCli>::Release(); // clubcli.cpp (CPtred at +0xd8); C3: GetClubClientManager was CClubClientManager*
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);                       // the item table record
@@ -4617,6 +4712,11 @@ void FUN_140dff3a0(__int64 nId, const CStringW& strName, __int64 nFee, int nMax,
 UIMeratMarketDialog* FindMeratMarketDialog(int nUiId);
 __int64 ParseInt64W(const CStringW& str);
 int FUN_1407181a0(const CStringW& str);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIMeratMarketDialog*, FindMeratMarketDialog, UIMeratMarketDialog, int)
+#endif  // MS2_GMS2
 
 // MS2-FUNCTIONAL: control flow / temporaries differ from the exe (functional-first)
 // @0x141a0a900

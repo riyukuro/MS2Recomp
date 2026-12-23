@@ -110,3 +110,13 @@ MS2_CHECK_OFFSET(WeddingManager, m_invited, 0x1e8);
 MS2_CHECK_OFFSET(WeddingManager, m_strTarget, 0x200);
 MS2_CHECK_OFFSET(WeddingManager, m_tickets, 0x218);
 MS2_CHECK_SIZE(WeddingManager, 0x228);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_WeddingManager__GetWeddingProxy
+inline WeddingProxy* WeddingManager::GetWeddingProxy()
+{
+    return &m_proxy;
+}
+#endif
+#endif  // MS2_GMS2

@@ -122,9 +122,27 @@ class Unk_XmlNode   // C3: member view for the former free stand-ins
 public:
     class Unk_XmlNode* FirstChild(char const*);
 };
+#ifndef MS2_GMS2
 class UIWeddingGuestDialog* FUN_140fe6700(int);   // C3: was FUN_140fe6700
 template <class T> T* Unk_UgcGetDialog(int nId);
+#else   // MS2_GMS2
+template <class T> inline T* Unk_UgcGetDialog(int nId)
+{
+    if (CUIService::GetInstance())
+    {
+        MS2Ptr<UIObject> p = CUIService::GetInstance()->FindObject((eUIClassID)nId);
+        if (p.get())
+            return dynamic_cast<T*>((UIObject*)p);
+    }
+    return 0;
+}
+inline UIWeddingGuestDialog* FUN_140fe6700(int nId) { return Unk_UgcGetDialog<UIWeddingGuestDialog>(nId); }
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> T* Unk_GaGetUI(int nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GaGetUI, T, int)
+#endif  // !MS2_GMS2
 void FUN_140d73ff0(CStringW text);                              // screen notice
 void FUN_14151f200();                                           // close the open modal box
 MS2Ptr<CMsgBoxData> ShowMessageBoxWithCallback(CStringW text, int nType, Delegate<bool(int, const CMsgBoxData&)> cb);   // confirm box
@@ -142,7 +160,13 @@ CStringW FUN_1409404f0(__int64 n);                              // formatted num
 class Unk_NametagActor   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     int GetGmGrade();
+#else   // MS2_GMS2
+    int GetGmGrade() { return m_nGmGrade; }
+    char m_pad_0[0x2760];
+    int m_nGmGrade;                                                 // +0x2760
+#endif  // !MS2_GMS2
 };
 bool IsGenderPairAllowed(unsigned char nGenderA, unsigned char nGenderB);
 void AddMinutes(CMsTime& time, int minutes);                     // commonfiles/timeutil
@@ -159,6 +183,29 @@ class Unk_WmField;
 class CubeMapInformationService : public efd::ISystemService { public: static const efd::ClassID CLASS_ID = 0x06100017; int FUN_1410d2f10(); bool FUN_1410c35c0(); };   // C3: was the Unk_Service6100017 base view
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
 // C3: Unk_Service6100017 was CubeMapInformationService (the view above)
+
+#ifdef MS2_GMS2
+inline SidePopupTalkParam::SidePopupTalkParam()
+    : m_nKind(0), m_nNpcId(0)
+{
+}
+inline WeddingHallTicket& WeddingHallTicket::operator=(const WeddingHallTicket& other)
+{
+    CPtred::operator=(other);
+    m_nWeddingHallSN = other.m_nWeddingHallSN;
+    m_nPackageId = other.m_nPackageId;
+    m_nHallId = other.m_nHallId;
+    m_bPublic = other.m_bPublic;
+    m_nBookingAccSN = other.m_nBookingAccSN;
+    m_nBookingCharSN = other.m_nBookingCharSN;
+    m_nTime = other.m_nTime;
+    m_strGroom = other.m_strGroom;
+    m_strBride = other.m_strBride;
+    m_fee.FUN_14026e780(other.m_fee);
+    m_nReservationCouponId = other.m_nReservationCouponId;
+    return *this;
+}
+#endif  // MS2_GMS2
 //
 namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 #define DAT_143b059e8 egf::g_bapiContext
@@ -374,6 +421,7 @@ void WeddingManager::SendReservationCancel()
 {
     int error = m_proxy.CheckReservation(m_ticket, DAT_143ab2828);
     if (error != 0) {
+#ifndef MS2_GMS2
         ShowError(error);
     } else {
         COutPacket packet(static_cast<int>(SendOp::Wedding), 0);
@@ -381,11 +429,21 @@ void WeddingManager::SendReservationCancel()
         FUN_140710590(packet);
     }
 }
+#else   // MS2_GMS2
+        ShowError(error);
+        return;
+    }
+    COutPacket packet(static_cast<int>(SendOp::Wedding), 0);
+    packet.Encode1(0x10);
+    FUN_140710590(packet);
+}
+#endif  // !MS2_GMS2
 
 // @0x141b86750
 void WeddingManager::SendInvitation(unsigned __int64 id)
 {
     if (!IsWeddingEnabled()) {
+#ifndef MS2_GMS2
         ShowError(0x12);
     } else {
         COutPacket packet(static_cast<int>(SendOp::Wedding), 0);
@@ -394,6 +452,16 @@ void WeddingManager::SendInvitation(unsigned __int64 id)
         FUN_140710590(packet);
     }
 }
+#else   // MS2_GMS2
+        ShowError(0x12);
+        return;
+    }
+    COutPacket packet(static_cast<int>(SendOp::Wedding), 0);
+    packet.Encode1(0x1a);
+    packet.Encode8(id);
+    FUN_140710590(packet);
+}
+#endif  // !MS2_GMS2
 
 // @0x141b87160
 const WeddingHallTicket& WeddingManager::GetTicket()
@@ -449,7 +517,7 @@ bool WeddingManager::OnReservationAnswer(int result, const CMsgBoxData& box)
 {
     COutPacket packet(static_cast<int>(SendOp::Wedding), 0);
     packet.Encode1(0xe);
-    int answer;
+    int /*GMS2 unsigned short*/ answer;
     if (result == 0)
         answer = 7;
     else
@@ -464,7 +532,7 @@ bool WeddingManager::OnReservationCancelAnswer(int result, const CMsgBoxData& bo
 {
     COutPacket packet(static_cast<int>(SendOp::Wedding), 0);
     packet.Encode1(0x12);
-    int answer;
+    int /*GMS2 unsigned short*/ answer;
     if (result == 0)
         answer = 9;
     else
@@ -479,7 +547,7 @@ bool WeddingManager::OnDivorceAnswer(int result, const CMsgBoxData& box)
 {
     COutPacket packet(static_cast<int>(SendOp::Wedding), 0);
     packet.Encode1(9);
-    int answer;
+    int /*GMS2 unsigned short*/ answer;
     if (result == 0)
         answer = 0xd;
     else
@@ -647,7 +715,7 @@ void WeddingManager::ShowStep()
                 CStringW blank(L"");
                 box->SetInput(2, blank, 0, 0, 0);
             }
-            box->SetCheckbox0(GetStringByKey(CStringW(L"s_wedding_enter_nickname_confirm_checkbox")), 0);
+            box->SetCheckbox0(GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_wedding_enter_nickname_confirm_checkbox")), 0);
             box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &WeddingManager::OnNicknameAnswer));
             FUN_140d73c60(box);
         }
@@ -679,10 +747,10 @@ void WeddingManager::ShowStepResult(int result)
         CStringW message;
         switch (result) {
         case 1:
-            message = GetStringByKey(CStringW(L"s_wedding_mutual_agree_start_acting"));
+            message = GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_wedding_mutual_agree_start_acting"));
             break;
         case 2:
-            message = GetStringByKey(CStringW(L"s_wedding_mutual_agree_end_acting"));
+            message = GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_wedding_mutual_agree_end_acting"));
             break;
         default:
             return;
@@ -751,7 +819,7 @@ bool WeddingManager::OnNoRefundAnswer(int result, const CMsgBoxData& box)
 {
     COutPacket packet(static_cast<int>(SendOp::Wedding), 0);
     packet.Encode1(0x11);
-    int answer;
+    int /*GMS2 unsigned short*/ answer;
     if (result == 0)
         answer = 9;
     else
@@ -766,7 +834,7 @@ bool WeddingManager::OnReservationChangeAnswer(int result, const CMsgBoxData& bo
 {
     COutPacket packet(static_cast<int>(SendOp::Wedding), 0);
     packet.Encode1(0x15);
-    int answer;
+    int /*GMS2 unsigned short*/ answer;
     if (result == 0)
         answer = 0xb;
     else
@@ -947,7 +1015,7 @@ void WeddingManager::RefreshTickets()
         CMsTime start(ticket.m_nTime);
         AddMinutes(start, 15);
         int fieldId = hall->GetFieldId(IsNightTime(ticket.m_nTime));
-        param->m_str78 = StringFormat("{0}", start.Get());
+        param->m_str78 = StringFormat /*GMS2 Unk_SocketFormat*/("{0}", start.Get());
         param->m_strUserValue = FUN_141b71910(id);
         param->m_extra.SetAt("groom", ticket.m_strGroom);
         param->m_extra.SetAt("bride", ticket.m_strBride);

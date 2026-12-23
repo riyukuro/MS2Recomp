@@ -98,7 +98,22 @@ void GetPartModels(Unk_PonyPlayer* pPlayer, CEquipModel** ppFirst, CEquipModel**
 void* FUN_141200ab0(CEquipModel* pModel);                       // m_unk_20
 void SetLocalTransform(CEquipModel* pModel, void* pXform);          // set the model transform
 void GetLocalTransform(CEquipModel* pModel, NiTransform* pXform);   // the model transform
+#ifndef MS2_GMS2
 UICameraEditDialog* FindCameraEditDialog(eUIClassID nId);
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uicameraeditdialog.h"
+// The camera dialog.
+inline UICameraEditDialog* FindCameraEditDialog(eUIClassID nClass)
+{
+    if (TSingleton<CUIService>::GetInstance())
+    {
+        MS2Ptr<UIObject> spObject = TSingleton<CUIService>::GetInstance()->FindObject(nClass);
+        if (spObject.get())
+            return dynamic_cast<UICameraEditDialog*>(spObject.operator->());
+    }
+    return 0;
+}
+#endif  // !MS2_GMS2
 Unk_ServiceManager* GetServiceManager();                            // the framework's service manager
 ecrPhysX::PropService* GetPropService(struct Unk_DvCell* pFramework);
 efd::utf8string FUN_1414d7990(const efd::utf8string& strName);  // the scene name of a PhysX scene key

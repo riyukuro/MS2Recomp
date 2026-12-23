@@ -91,6 +91,7 @@
 #include "ms2/placeholder/gfxmanager.h"
 #include "ms2/placeholder/gfxservice.h"
 #include "ms2/placeholder/asdisplayobject.h"
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -98,6 +99,9 @@ public:
     ~NoticeMessage();
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 
 // The unit includes the statics six more times (without the pointer object), then the class-info and skill/stun.
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
@@ -159,8 +163,12 @@ float FUN_14028d280(unsigned n);            // milliseconds -> seconds
 class Unk_PCBaseComp_b18 : public CPtred
 {
 public:
-    char m_pad_18[0x18];
+    char m_pad_18[0x18 /*GMS2 0x20*/];
     MS2Ptr<SkillData> m_table30;
+
+#ifdef MS2_GMS2
+    MS2Ptr<SkillLevelData> m_spLevel;
+#endif  // MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_SkillBlockA4, m_bChargingSkill, 0x09);   // C3: SkillData +0xad, read below (was the row view Unk_SkillRow)
 
@@ -413,7 +421,7 @@ void CStateManager::FUN_1417db550(StateSyncObject* pReq)
                 }
                 if (pReq->m_nState != 0x10)
                 {
-                    if (spComp->m_table30->m_blockA4.m_bChargingSkill != 0)
+                    if (spComp->m_table30 /*GMS2 m_spLevel*/->m_blockA4.m_bChargingSkill /*GMS2 m_combo.m_bChargingSkill*/ != 0)
                         bApply = 1;
                 }
             }
@@ -736,6 +744,7 @@ int StateMoveSkill::GetSkillId()
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1417df430
 long long StateMoveSkill::FUN_1417df430()
 {
@@ -743,6 +752,7 @@ long long StateMoveSkill::FUN_1417df430()
         return 0;
     return (long long)m_spRec->m_nEp;
 }
+#endif  // !MS2_GMS2
 
 // @0x1417df480
 int StateMoveSkill::vfunc_36()

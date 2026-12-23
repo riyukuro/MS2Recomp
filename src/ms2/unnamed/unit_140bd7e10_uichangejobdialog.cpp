@@ -110,7 +110,7 @@ void UIChangeJobDialog::FUN_140bd8040(int nJobCode)
         return;
 
     ASObj obj(2);
-    obj.FUN_140bd0d90("jobcode", spData->m_nChangeSubJobCode);
+    obj.FUN_140bd0d90 /*GMS2 obj.PutInt*/("jobcode", spData->m_nChangeSubJobCode);
     obj.SetWStringMember("jobName", CStringW(spData->m_strJobName));
     obj.SetWStringMember("desc", CStringW(spData->m_strDesc));
     obj.SetWStringMember("skilldesc1", CStringW(spData->m_strSkillDesc1));
@@ -139,14 +139,14 @@ void UIChangeJobDialog::FUN_140bd8040(int nJobCode)
             continue;
         ASObj skill(2);
         skill.SetMemberUInt("id", spData->m_skills2[i]);
-        skill.SetStringMember("icon", CString(reinterpret_cast<Unk_CjSkillRow*>(spSkill.operator->())->m_strIcon));
+        skill.SetStringMember /*GMS2 skill.PutString*/("icon", CString(reinterpret_cast<Unk_CjSkillRow*>(spSkill.operator->())->m_strIcon));
         ASTooltip tooltip(WorldService::GetInstance()->GetLocalPlayer(), 0x10, 2);
         if (tooltip.FUN_1409e1c50(spData->m_skills2[i], 1, 1) != 0)
             skill.FUN_1409adbe0("tooltip", tooltip.GetValue());
         skills2.PushValue(skill.GetValue());
     }
-    obj.FUN_1409adbe0("skills1", skills1.GetValue());
-    obj.FUN_1409adbe0("skills2", skills2.GetValue());
+    obj.FUN_1409adbe0 /*GMS2 obj.PutValue*/("skills1", skills1.GetValue());
+    obj.FUN_1409adbe0 /*GMS2 obj.PutValue*/("skills2", skills2.GetValue());
     m_30->Invoke("setData", obj.GetValue());
 }
 

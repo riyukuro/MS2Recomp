@@ -237,7 +237,7 @@ CString UIItemEventOpenBoxDialog::BindBoxItem(unsigned nItemId)
     CString strKey;
     strKey.Format("%s_%d", (const char*)GetTypeName(), nItemId);
     MS2Ptr<CItem> spItem(new CItem);
-    if (spItem->FUN_140523c40(nItemId, GetItemRank(nItemId), 0) == 0)
+    if (spItem->FUN_140523c40(nItemId, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nItemId), 0) == 0)
         return "";
     CreateItemInfoSlot(strKey, MS2Ptr<CItem>(spItem), 0, 0, 0);
     m_1e8 = strKey;

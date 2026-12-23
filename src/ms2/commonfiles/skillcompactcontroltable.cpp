@@ -192,6 +192,7 @@ CCompactControlSkill::CCompactControlSkill()
 
 // MS2-PIN: ??1CCompactControlSkill@@UEAA@XZ 0x140dcb800 ; implicit dtor (no vftable store)
 
+#ifndef MS2_GMS2
 // @0x140dcbc60
 void CSkillCompactControlTable::CheckInit()
 {
@@ -202,6 +203,7 @@ void CSkillCompactControlTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140dcea70
 void CSkillCompactControlTable::SetInit(bool b)

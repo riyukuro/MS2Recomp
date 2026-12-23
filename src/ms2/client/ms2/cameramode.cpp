@@ -93,6 +93,20 @@ CCameraMode::~CCameraMode()
 {
 }
 
+
+#ifdef MS2_GMS2
+void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);     // sets a point property
+inline void Unk_CameraOwner::FUN_140a38dc0(Vector3 pt)
+{
+    if (m_10)
+        FUN_140a38a50(reinterpret_cast<Unk_CachedEntity*>(m_10), 0xfd95ca52, pt);
+}
+inline void Unk_CameraOwner::FUN_140a38e00(Vector3 pt)
+{
+    if (m_10)
+        FUN_140a38a50(reinterpret_cast<Unk_CachedEntity*>(m_10), 0x68c7c29d, pt);
+}
+#endif  // MS2_GMS2
 // @0x140afd570
 void CCameraMode::vfunc_3(Vector3 pt)
 {
@@ -153,6 +167,16 @@ void CCameraMode::vfunc_10()
 {
 }
 
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+template<> egf::PropertyResult Unk_CachedEntity::SetPropertyValue<float>(egf::PropertyID propID, const float& data);   // always called
+inline void Unk_CameraOwner::FUN_140947940(float f)
+{
+    if (m_10)
+        reinterpret_cast<Unk_CachedEntity*>(m_10)->SetPropertyValue<float>(0x88b558f6, f);
+}
+#endif  // MS2_GMS2
 // @0x140afd790
 void CCameraMode::vfunc_11(float f)
 {

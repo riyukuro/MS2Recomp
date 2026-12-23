@@ -23,6 +23,7 @@ class Unk_ItemPlusInfo;
 
 // Opaque parts defined in their own units; only the allocation sizes and constructors are known here.
 // The status block of an item (CItem +0xf8): the option record, the enchant record and the unlimited-enchant record.
+#ifndef MS2_GMS2
 class CItemStatus : public CPtred
 {
 public:
@@ -54,6 +55,46 @@ public:
     MS2Ptr<UnlimitedEnchantInfo> m_spUnlimited;     // +0x38
 };
 MS2_CHECK_SIZE(CItemStatus, 0x48);
+#else   // MS2_GMS2
+// GMS2: a stat option and a special option of its own take the sums (nWhich: 0 item, 1 enchant, 2 unlimited enchant, 3 all; nSub: the group, 9 all).
+class CItemStatus : public CPtred
+{
+public:
+    CItemStatus(unsigned, unsigned, unsigned);
+    CItemStatus(CItemOption* pOption, CItemEnchantInfo* pEnchant, UnlimitedEnchantInfo* pUnlimited);
+    CItemEnchantInfo* GetEnchant() { return m_spEnchant; }   // always expanded
+    Unk_ItemPlusInfo* GetUnlimitedEnchantInfo();
+    CItemOption* GetOption() { return m_spOption; }     // always expanded
+    void GenerateOptions(int, int, int);
+    void WriteToStream(COutputStream&);
+    MS2Ptr<CItemStatus> Clone();
+    void ReadFromStream(CInputStream&);
+    void SetGroup3Active(bool bActive);
+    int AddStatValues(MS2Ptr<StatOption> spOut, int nType);            // the active options of the item's own groups
+    int AddSpecialValues(MS2Ptr<SpecialOption> spOut, int nType);
+    int GetStatValue(MS2Ptr<StatOption> spOut, unsigned nType, int nWhich, int nSub, int bActiveOnly);
+    int GetSpecialValue(MS2Ptr<SpecialOption> spOut, unsigned nType, int nWhich, int nSub, int bActiveOnly);
+    int HasOptionEntry(int nSub, int nWhich, unsigned nType);
+    float GetStatRate(unsigned nType, int nWhich, int nSub);
+    __int64 GetStatValue(unsigned nType, int nWhich, int nSub);
+    float GetSpecialRate(unsigned nType, int nWhich, int nSub);
+    float GetSpecialValue(unsigned nType, int nWhich, int nSub);
+    CStringW GetSpecialRateText(int nSub, unsigned nType, void* pArg);
+    CStringW GetSpecialStatText(int nSub, unsigned nType, void* pArg);
+    unsigned GetEnchantLevel();
+    bool IsRatioStat(int nType);
+    int HasGroup4Options();                             // the last merge step, 0 when none
+    void ClearGroup4Options();
+    int CopyGroup4From(MS2Ptr<CItemStatus> spOther);
+
+    MS2Ptr<CItemOption> m_spOption;             // +0x18
+    MS2Ptr<CItemEnchantInfo> m_spEnchant;       // +0x28
+    MS2Ptr<StatOption> m_spStat;                // +0x38
+    MS2Ptr<SpecialOption> m_spSpecial;          // +0x48
+    MS2Ptr<UnlimitedEnchantInfo> m_spUnlimited; // +0x58
+};
+MS2_GMS2_CHECK_SIZE(CItemStatus, 0x68);
+#endif  // !MS2_GMS2
 class CItemUgc : public CPtred
 {
 public:
@@ -121,6 +162,20 @@ public:
 };
 MS2_CHECK_SIZE(CItemTransfer::CItemBinding, 0x28);
 
+#ifdef MS2_GMS2
+inline CItemTransfer::CItemBinding::CItemBinding() : m_n18(0)
+{
+}
+inline __int64 CItemTransfer::CItemBinding::FUN_14052d1c0()
+{
+    return m_n18;
+}
+inline const CStringW& CItemTransfer::CItemBinding::FUN_14052d1b0()
+{
+    return m_str20;
+}
+#endif  // MS2_GMS2
+
 // CItemCoupleInfo, 0x30 bytes.
 class CItemCoupleInfo : public CPtred
 {
@@ -186,7 +241,9 @@ public:
     int LoadBreakItems();                   // 0x14052e010 itemBreakIngredient.xml
     int LoadGachaBoxes();                   // 0x14052e490 coin cost of every gacha box
     IngredientPtr GetBreakItem(int nItemId);    // 0x14052e650
+#ifndef MS2_GMS2
     IngredientPtr GetGachaBox(int nBoxId);      // 0x14052e730
+#endif  // !MS2_GMS2
     IngredientPtr GetIngredients(int nItemId, int nGrade, int nEnchant);    // 0x14052e810
 
 private:
@@ -194,10 +251,24 @@ private:
     CLockCriticalSection m_lock;            // +0x08
     MS2Ptr<CCacheData> m_spCache;           // +0x38
     IngredientMap m_mapBreak;               // +0x48 itemID -> ingredients
+#ifndef MS2_GMS2
     IngredientMap m_mapGacha;               // +0x90 gacha box id -> coin cost
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(CItemBreakIngredientTable, 0xd8);
+MS2_CHECK_SIZE(CItemBreakIngredientTable, 0xd8 /*GMS2 0x90*/);
 MS2_CHECK_OFFSET(CItemBreakIngredientTable, m_lock, 0x08);
 MS2_CHECK_OFFSET(CItemBreakIngredientTable, m_spCache, 0x38);
 MS2_CHECK_OFFSET(CItemBreakIngredientTable, m_mapBreak, 0x48);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CItemBreakIngredientTable, m_mapGacha, 0x90);
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CItemStatus__GetEnchant
+inline CItemEnchantInfo* CItemStatus::GetEnchant()
+{
+    return m_spEnchant;
+}
+#endif
+#endif  // MS2_GMS2

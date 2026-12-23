@@ -41,3 +41,12 @@ public:
 };
 MS2_CHECK_SIZE(CSceneStateBase, 0x10);
 MS2_CHECK_OFFSET(CSceneStateBase, m_nEnterTime, 0x0c);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CSceneStateBase__OnPacket
+inline void CSceneStateBase::OnPacket(CInPacket& packet)
+{
+}
+#endif
+#endif  // MS2_GMS2

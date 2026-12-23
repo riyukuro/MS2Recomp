@@ -154,6 +154,10 @@
 #include "ms2/gfxui/uialignwidget.h"
 #include "ms2/placeholder/notifysystem.h"
 #include "ms2/placeholder/cgamemenutable.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/stormmanager.h"
+#endif  // MS2_GMS2
 class CGameOption;
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
 
@@ -309,6 +313,10 @@ class Unk_UisScene                                                  // UISceneEn
 {
 public:
     virtual void vfunc_0(); virtual void vfunc_1(); virtual void vfunc_2(); virtual void vfunc_3(); virtual void vfunc_4(); virtual void vfunc_5(); virtual void vfunc_6(); virtual void vfunc_7(); virtual void vfunc_8(); virtual void vfunc_9(); virtual void vfunc_10(); virtual void vfunc_11(); virtual void vfunc_12(); virtual void vfunc_13(); virtual void vfunc_14(); virtual void vfunc_15(); virtual void vfunc_16(); virtual void vfunc_17(); virtual void vfunc_18(); virtual void vfunc_19(); virtual void vfunc_20(); virtual void vfunc_21(); virtual void vfunc_22(); virtual void vfunc_23(); virtual void vfunc_24(); virtual void vfunc_25(); virtual void vfunc_26(); virtual void vfunc_27(); virtual void vfunc_28(); virtual void vfunc_29(); virtual void vfunc_30(); virtual void vfunc_31(); virtual void vfunc_32(); virtual void vfunc_33(); virtual void vfunc_34(); virtual void vfunc_35(); virtual void vfunc_36(); virtual void vfunc_37(); virtual void vfunc_38(); virtual void vfunc_39(); virtual void vfunc_40(); virtual void vfunc_41(); virtual void vfunc_42(); virtual void vfunc_43(); virtual void vfunc_44(); virtual void vfunc_45(); virtual void vfunc_46(); virtual void vfunc_47(); virtual void vfunc_48(); virtual void vfunc_49(); virtual void vfunc_50(); virtual void vfunc_51(); virtual void vfunc_52(); virtual void vfunc_53(); virtual void vfunc_54(); virtual void vfunc_55(); virtual void vfunc_56(); virtual void vfunc_57(); virtual void vfunc_58(); virtual void vfunc_59(); virtual void vfunc_60(); virtual void vfunc_61();
+
+#ifdef MS2_GMS2
+    virtual void vfunc_gms62();
+#endif  // MS2_GMS2
     virtual int vfunc_62();
     virtual int vfunc_63();
 };
@@ -500,9 +508,27 @@ void CUIService::ClearAllUI()
 }
 MS2_REPLACE_METHOD(0x141ad9350, CUIService, ClearAllUI, 79, 0xD2BAAC08);
 
+#ifdef MS2_GMS2
+inline CString Unk_UisCopyString(const CString& str)
+{
+    return str;
+}
+__forceinline void Unk_UisSplit(CString& str, CAtlArray<CString>* pOut, const char* pszSep)   // Unk_SplitImplA of achievedata.cpp
+{
+    int nPos = 0;
+    CString strTok = str.Tokenize(pszSep, nPos);
+    while (!strTok.IsEmpty())
+    {
+        pOut->Add(Unk_UisCopyString(strTok));
+        strTok = str.Tokenize(pszSep, nPos);
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x141ad9650
 void CUIService::LoadBackgroundMovie()
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = ((class Unk_UisWorld*)WorldService::GetInstance())->GetFieldData();
     if (spField == 0)
         return;
@@ -526,6 +552,24 @@ void CUIService::LoadBackgroundMovie()
         GFxMovieBackground* pBg = EE_NEW GFxMovieBackground(strBg, spField->m_nVScroll, spField->m_nHScroll);
         ((GFxManager*)(Unk_UisMovieMgr*)(reinterpret_cast<Unk_UisMovieMgr*>(GetGFxManager())))->LoadBackgroundMovie((GFxMovie*)(void*)(pBg));
     }
+#else   // MS2_GMS2
+    // No movie of the day for the login field: the list of the field data is all there is.
+    MS2Ptr<CFieldData> spData = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (CFieldDataCli* pField = (CFieldDataCli*)spData.get())
+    {
+        CAtlArray<CString> arr;
+        Unk_UisSplit(pField->m_strBgDay, &arr, ",");
+        if (!arr.IsEmpty())
+        {
+            CString strBg = arr[(size_t)rand() % arr.GetCount()];
+            if (!strBg.IsEmpty())
+            {
+                GFxMovieBackground* pBg = EE_NEW GFxMovieBackground(strBg, ((CFieldDataCli*)spData.get())->m_nVScroll, ((CFieldDataCli*)spData.get())->m_nHScroll);
+                ((GFxManager*)(Unk_UisMovieMgr*)(reinterpret_cast<Unk_UisMovieMgr*>(GetGFxManager())))->LoadBackgroundMovie((GFxMovie*)(void*)(pBg));
+            }
+        }
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141ad9650, CUIService, LoadBackgroundMovie, 805, 0x6765F254);
 
@@ -610,7 +654,7 @@ void CUIService::FUN_141ad9c40(MS2Ptr<CGemBase> spGem)
 {
     GFxMovieDamage* pDamage = dynamic_cast<GFxMovieDamage*>(((GFxManager*)(Unk_UisMovieMgr*)(reinterpret_cast<Unk_UisMovieMgr*>(GetGFxManager())))->FindMovie(1));
     if (pDamage != 0)
-        pDamage->LoadDamageFont(FUN_140719190(spGem->GetGemId()));
+        pDamage->LoadDamageFont(FUN_140719190 /*GMS2 CStringA*/(spGem->GetGemId()));
 }
 MS2_REPLACE_METHOD(0x141ad9c40, CUIService, FUN_141ad9c40, 174, 0x2F761BAF);
 
@@ -619,7 +663,7 @@ void CUIService::FUN_141ad9d00(MS2Ptr<CGemBase> spGem)
 {
     GFxMovieDamage* pDamage = dynamic_cast<GFxMovieDamage*>(((GFxManager*)(Unk_UisMovieMgr*)(reinterpret_cast<Unk_UisMovieMgr*>(GetGFxManager())))->FindMovie(1));
     if (pDamage != 0)
-        pDamage->FUN_140b61b80(FUN_140719190(spGem->GetGemId()));
+        pDamage->FUN_140b61b80(FUN_140719190 /*GMS2 CStringA*/(spGem->GetGemId()));
 }
 MS2_REPLACE_METHOD(0x141ad9d00, CUIService, FUN_141ad9d00, 174, 0x5D6CDB34);
 
@@ -825,7 +869,10 @@ void CUIService::FUN_141ada6f0(int nScene)
         m_listClose.AddTail((eUIClassID)0x4f70);
         m_listClose.AddTail((eUIClassID)0x4f72);
         m_listClose.AddTail((eUIClassID)0x4e88);
+#ifndef MS2_GMS2
         m_listClose.AddTail((eUIClassID)0x4f9a);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         SetMovieLayerVisible(8, true);
     } else if (nScene == 0x620001f) {
         SetMovieLayerVisible(0xb, true);
@@ -892,10 +939,18 @@ void CUIService::FUN_141adad20(int nScene)
         FUN_141add0b0((eUIClassID)0x4f5c);
         FUN_141add0b0((eUIClassID)0x4f60);
         FUN_141add0b0((eUIClassID)0x4f70);
+
+#ifdef MS2_GMS2
+        FUN_141add0b0((eUIClassID)0x4f66);
+#endif  // MS2_GMS2
         FUN_141add0b0((eUIClassID)0x4f72);
         FUN_141add0b0((eUIClassID)0x4f73);
+#ifndef MS2_GMS2
         FUN_141add0b0((eUIClassID)0x4e88);
         FUN_141add0b0((eUIClassID)0x4f9a);
+#else   // MS2_GMS2
+        FUN_141add0b0((eUIClassID)0x4e89);
+#endif  // !MS2_GMS2
     } else if (nScene == 0x620001f) {
     } else if (nScene == 0x6200031) {
         FUN_141add0b0((eUIClassID)0x4e40);
@@ -925,6 +980,25 @@ public:
     virtual void vfunc_2();                                         // MS2: slot 2 (0x10) hide
     virtual void vfunc_3();                                         // MS2: slot 3 (0x18) show
 };
+#ifdef MS2_GMS2
+MS2Ptr<UIObject> CUIService::FindObject(eUIClassID nClass)
+{
+    MS2Ptr<UIObject> spObj = 0;
+    if (m_mapA.Lookup(nClass, spObj))
+        return spObj;
+    return 0;
+}
+
+class UISlimeEventBar : public UIObject   // its real class: uislimeeventbar.h
+{
+public:
+    UISlimeEventBar();
+    int vfunc_48();
+
+    char m_pad[0xf0 - sizeof(UIObject)];
+};
+#endif  // MS2_GMS2
+
 // @0x141adafd0
 void CUIService::HideWorldUI(int nScene)
 {
@@ -954,7 +1028,11 @@ void CUIService::HideWorldUI(int nScene)
         ((class UISwfEntity*)(void*)(p))->LoadSwf(7, 0, 0);
     if (void* p = Unk_GetUI<UIBanner>(0x4e30))
         ((class UISwfEntity*)(void*)(p))->LoadSwf(7, 0, 0);
+#ifndef MS2_GMS2
     if (void* p = ((void*)GetSlimeEventBar(0x4e65)))
+#else   // MS2_GMS2
+    if (void* p = Unk_UisFind<UISlimeEventBar>((eUIClassID)0x4e66))
+#endif  // !MS2_GMS2
         ((class UISwfEntity*)(void*)(p))->LoadSwf(3, 0, 0);
     if (nScene != 0x6200009 && nScene != 0x620000b) {
         if (UISystemText* p = FindSystemText(0x4e41))
@@ -1024,8 +1102,14 @@ int CUIService::CloseAllDialogs()
         m_mapDlg.GetNext(pos);
         MS2Ptr<UIDialog> spDlg = m_mapDlg.GetValueAt(cur);
         if (spDlg) {
+#ifndef MS2_GMS2
             if (IsDialogClosable(spDlg))
                 spDlg->vfunc_67();
+#else   // MS2_GMS2
+            if (IsDialogClosable(spDlg) == 0)
+                continue;
+            spDlg->vfunc_67();
+#endif  // !MS2_GMS2
         }
     }
     if (UIGroupMessengerBrowser* pBrowser = FindGroupMessengerBrowser(eUI_4e93))
@@ -1039,7 +1123,14 @@ int CUIService::CloseAllDialogs()
 class Unk_C2UiMgr   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     bool FUN_1410af770();
+#else   // MS2_GMS2
+    bool FUN_1410af770() { return m_bInput; }
+private:
+    char m_pad_00[0xa];
+    bool m_bInput;                      // +0x0a
+#endif  // !MS2_GMS2
 };
 class PC   // C3: member view for the former free stand-ins
 {
@@ -1107,6 +1198,15 @@ MS2_REPLACE_METHOD(0x141add1f0, CUIService, FUN_141add1f0, 24, 0x56AAF3CF);
 // @0x141add210
 void CUIService::ShowLackMeratAsk()
 {
+
+#ifdef MS2_GMS2
+    if (static_cast<CFeatureManager*>(((void*)FUN_140166410()))->IsFeatureEnabled(0x128))
+    {
+        if (MS2Ptr<CMsgBoxData> spBox = FUN_140d73f20(GetStringCommonByKey(L"s_cannot_charge_merat"), 0))
+            FUN_140d73c60(spBox);
+        return;
+    }
+#endif  // MS2_GMS2
     if (MS2Ptr<CMsgBoxData> spBox = FUN_140d73f20(GetStringCommonByKey(L"s_err_lack_merat_ask"), 1))
     {
         spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &CUIService::FUN_141add940));
@@ -1114,10 +1214,30 @@ void CUIService::ShowLackMeratAsk()
     }
 }
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/iclientplatform.h"
+
+void FUN_1418fe1c0(const CString& strUrl);                       // open a url
+
+// The platform of the North American publisher; type 2 opens the Meso market in the browser.
+class CClientPlatformNexonAmerica : public IClientPlatform
+{
+public:
+    char m_pad_08[8];
+    int m_nType;                        // +0x10
+};
+#endif  // MS2_GMS2
+
 // @0x141add390
 void CUIService::ShowLackMesoMarketTokenAsk()
 {
     CStringW strText = GetStringCommonByKey(L"s_err_lack_meso_makret_token_ask");
+
+#ifdef MS2_GMS2
+    CClientPlatformNexonAmerica* pPlatform = dynamic_cast<CClientPlatformNexonAmerica*>(GetClientPlatform());
+    if (pPlatform && pPlatform->m_nType == 2)
+        strText = GetStringCommonByKey(L"s_err_lack_meso_makret_token_ask_steam");
+#endif  // MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = FUN_140d73f20(strText, 1);
     if (spBox == 0)
         return;
@@ -1125,11 +1245,24 @@ void CUIService::ShowLackMesoMarketTokenAsk()
     FUN_140d73c60(spBox);
 }
 
+#ifdef MS2_GMS2
+CStringW FUN_140719900(CStringW str);                            // quotes a message argument
+
+inline void CMsgBoxData::AddStringArg(CStringW str)
+{
+    m_args.Add(FUN_140719900(str));
+}
+#endif  // MS2_GMS2
+
 // @0x141add520
 void CUIService::FUN_141add520(CStringW strText, CStringW strArg)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = FUN_140d73f20(strText, 1);
     if (spBox.get() != 0)
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> spBox = FUN_140d73f20(strText, 1))
+#endif  // !MS2_GMS2
     {
         spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &CUIService::FUN_141add880));
         spBox->AddStringArg(CStringW(strArg));
@@ -1174,10 +1307,17 @@ void CUIService::FUN_141adbd60(int n)
 MS2_REPLACE_METHOD(0x141adbd60, CUIService, FUN_141adbd60, 25, 0x829D7DFA);
 
 // @0x141adbd80
+#ifndef MS2_GMS2
 int CUIService::FUN_141adbd80()
 {
     return m_n124 == 0;
 }
+#else   // MS2_GMS2
+void CUIService::FUN_141adbd80(int n)
+{
+    m_n124 = n == 0;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141adbd80, CUIService, FUN_141adbd80, 47, 0xBD024086);
 
 // @0x141adbdc0
@@ -1231,9 +1371,14 @@ MS2_REPLACE_METHOD(0x141adbf00, CUIService, FUN_141adbf00, 37, 0xCC1A7CE0);
 // @0x141adbf30
 void CUIService::PlayCurrentCutScene()
 {
+#ifndef MS2_GMS2
     void* p = ((void*)FindCutSceneMovie(0x4e7e));
     if (p != 0)
         ((UICutSceneMovie*)p)->PlayCurrentScene();
+#else   // MS2_GMS2
+    if (UICutSceneMovie* p = Unk_UisFind<UICutSceneMovie>((eUIClassID)0x4e7f))
+        p->PlayCurrentScene();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141adbf30, CUIService, PlayCurrentCutScene, 47, 0xAF6C57BE);
 
@@ -1313,10 +1458,48 @@ void CUIService::FUN_141adb880()
 }
 MS2_REPLACE_METHOD(0x141adb880, CUIService, FUN_141adb880, 113, 0xAC706AB4);
 
+#ifdef MS2_GMS2
+void CUIService::SetMode(int nMode)
+{
+    if (m_b120)
+        m_n11c = nMode;
+    else
+    {
+        m_nMode = nMode;
+        m_n11c = 0;
+    }
+}
+
+int CUIService::GetMode()
+{
+    return m_nMode;
+}
+
+int CUIService::GetValidMode()
+{
+    int nMode = 0;
+    if (!m_b120 && m_n11c != 0)
+        SetMode(m_n11c);
+    nMode = GetMode();
+    if (nMode != 0x3ed)
+    {
+        UIObject* pDlg = FindUIObject(nMode);
+        if (pDlg == 0 || pDlg->GetScript() == 0)
+            SetMode(0x3ed);
+        nMode = GetMode();
+    }
+    return nMode;
+}
+#endif  // MS2_GMS2
+
 // @0x141adb900
 void CUIService::FUN_141adb900(int n)
 {
+#ifndef MS2_GMS2
     UIUpperHpBar* pHpBar = Unk_AcFindUI<UIUpperHpBar>((eUIClassID)0x4e3d);
+#else   // MS2_GMS2
+    UIUpperHpBar* pHpBar = Unk_UisFind<UIUpperHpBar>((eUIClassID)0x4e3d);
+#endif  // !MS2_GMS2
     if (pHpBar != 0)
         pHpBar->FUN_141b4d0a0();
     UILoadingProgress* pLoading = static_cast<UILoadingProgress*>(FindUIObject(GetValidMode()));
@@ -1342,10 +1525,23 @@ void CUIService::FUN_141adb9c0(const CStringW& str, int a, int b)
 }
 MS2_REPLACE_METHOD(0x141adb9c0, CUIService, FUN_141adb9c0, 115, 0x60FA7A5A);
 
+#ifdef MS2_GMS2
+int CUIService::GetFieldNameId()
+{
+    if (((class GFxSceneService*)(class Unk_UisSceneMgr*)(((Unk_UisSceneMgr*)CUserMail::GetGFxSceneService())))->FUN_1422b9ea0() != 0)
+        return 0;
+    MS2Ptr<CFieldDataCli> spField = ((class Unk_UisWorld*)WorldService::GetInstance())->GetFieldData();
+    if (!spField)
+        return 0;
+    return spField->m_nFieldName;
+}
+#endif  // MS2_GMS2
+
 // @0x141adba40
 void CUIService::FUN_141adba40()
 {
     DAT_143af62e0 = 1;
+#ifndef MS2_GMS2
     if (GetFieldNameId() != 0)
     {
         UISystemText* pText = FindSystemText(0x4e41);
@@ -1356,6 +1552,23 @@ void CUIService::FUN_141adba40()
             pText->ShowMessage(str, 7, 0);
         }
     }
+#else   // MS2_GMS2
+    if (((class GFxSceneService*)(class Unk_UisSceneMgr*)(((Unk_UisSceneMgr*)CUserMail::GetGFxSceneService())))->FUN_1422b9ea0() == 0)
+    {
+        int nName = 0;
+        if (MS2Ptr<CFieldDataCli> spField = ((class Unk_UisWorld*)WorldService::GetInstance())->GetFieldData())
+            nName = spField->m_nFieldName;
+        if (nName != 0)
+        {
+            if (UISystemText* pText = FindSystemText(0x4e41))
+            {
+                CStringW str = L"";
+                ((CubeMapInformationService*)Unk_AkoHouseSvc::GetInstance())->FUN_1410c3330(&str);
+                pText->ShowMessage(str, 7, 0);
+            }
+        }
+    }
+#endif  // !MS2_GMS2
     ChromaSDK::GetChromaManager()->SetState(-1);
 }
 MS2_REPLACE_METHOD(0x141adba40, CUIService, FUN_141adba40, 174, 0x72FCEE36);
@@ -1395,6 +1608,7 @@ void CUIService::FUN_141adbfb0(void* p)
 MS2_REPLACE_METHOD(0x141adbfb0, CUIService, FUN_141adbfb0, 154, 0x95C19AB4);
 
 // @0x141add6e0
+#ifndef MS2_GMS2
 void CUIService::SetMode(int nMode)
 {
     if (m_b120)
@@ -1405,9 +1619,12 @@ void CUIService::SetMode(int nMode)
         m_n11c = 0;
     }
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141add6e0, CUIService, SetMode, 73, 0x4ED8E211);
 
 // @0x141add730
+#ifndef MS2_GMS2
 int CUIService::GetValidMode()
 {
     int nMode = 0;
@@ -1423,13 +1640,18 @@ int CUIService::GetValidMode()
     }
     return nMode;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141add730, CUIService, GetValidMode, 295, 0x6A8E9128);
 
 // @0x141add860
+#ifndef MS2_GMS2
 int CUIService::GetMode()
 {
     return m_nMode;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141add860, CUIService, GetMode, 17, 0xCF7F4092);
 
 // @0x141add880
@@ -1441,7 +1663,11 @@ bool CUIService::FUN_141add880(int nResult, const CMsgBoxData& box)
         if (str.IsEmpty()) {
             OpenDialog(eUI_4ec1);
         } else {
+#ifndef MS2_GMS2
             UIMeratMarketDialog* pDlg = FindMeratMarketDialog(eUI_4ec1);
+#else   // MS2_GMS2
+            UIMeratMarketDialog* pDlg = Unk_UisFind<UIMeratMarketDialog>((eUIClassID)0x4ec2);
+#endif  // !MS2_GMS2
             if (pDlg != 0) {
                 pDlg->SearchByText(str);
             }
@@ -1456,8 +1682,12 @@ bool CUIService::FUN_141add940(int nResult, const CMsgBoxData&)
 {
     if (nResult == 0) {
         if (static_cast<CFeatureManager*>(((void*)FUN_140166410()))->IsFeatureEnabled(0xc2) == 0) {
+#ifndef MS2_GMS2
             FUN_140d73cd0();
             return false;
+#else   // MS2_GMS2
+            FUN_140d73cd0();
+#endif  // !MS2_GMS2
         }
         FUN_140d86260()->vfunc_45();
     }
@@ -1471,16 +1701,34 @@ bool CUIService::FUN_141add9b0(int nResult, const CMsgBoxData&)
     if (nResult != 0) {
         return true;
     }
+#ifndef MS2_GMS2
     if (!static_cast<CFeatureManager*>(((void*)FUN_140166410()))->IsFeatureEnabled(0xc2)) {
         FUN_140d73cd0();
         return false;
     }
+#else   // MS2_GMS2
+    CClientPlatformNexonAmerica* pPlatform = dynamic_cast<CClientPlatformNexonAmerica*>(GetClientPlatform());
+    if (pPlatform && pPlatform->m_nType == 2) {
+        Common::Constants::Value<CString>& kUrl = TSingleton<Client::Constants>::GetInstance()->MesoMarketTokenDetailUrl;
+        if (!kUrl.m_defined)
+            kUrl.Error("constants is not set");
+        CString strUrl = kUrl.m_value;
+        if (strUrl.IsEmpty() == true)
+            return true;
+        FUN_1418fe1c0(strUrl);
+        return true;
+    }
+    if (!static_cast<CFeatureManager*>(((void*)FUN_140166410()))->IsFeatureEnabled(0xd6)) {
+        FUN_140d73cd0();
+    }
+#endif  // !MS2_GMS2
     FUN_140d86260()->vfunc_45();
     return true;
 }
 MS2_REPLACE_METHOD(0x141add9b0, CUIService, FUN_141add9b0, 99, 0x19D19D27);
 
 // @0x141aec350
+#ifndef MS2_GMS2
 int CUIService::GetFieldNameId()
 {
     if (((class GFxSceneService*)(class Unk_UisSceneMgr*)(((Unk_UisSceneMgr*)CUserMail::GetGFxSceneService())))->FUN_1422b9ea0() != 0)
@@ -1490,6 +1738,8 @@ int CUIService::GetFieldNameId()
         return 0;
     return spField->m_nFieldName;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141aec350, CUIService, GetFieldNameId, 138, 0x476DE331);
 
 // @0x141adc050
@@ -1713,6 +1963,7 @@ MS2Ptr<UIDialog> CUIService::FindDialog(eUIClassID nClass)
 MS2_REPLACE_METHOD(0x141aec130, CUIService, FindDialog, 171, 0x03CB6013);
 
 // @0x141adcea0
+#ifndef MS2_GMS2
 MS2Ptr<UIObject> CUIService::FindObject(eUIClassID nClass)
 {
     MS2Ptr<UIObject> spObj = 0;
@@ -1720,6 +1971,8 @@ MS2Ptr<UIObject> CUIService::FindObject(eUIClassID nClass)
         return spObj;
     return 0;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141adcea0, CUIService, FindObject, 169, 0xB0798820);
 
 // @0x141adcf50
@@ -1873,14 +2126,29 @@ efd::SyncResult CUIService::OnPreInit(efd::IDependencyRegistrar* pRegistrar)
 }
 
 // @0x141adeb70
+#ifdef MS2_GMS2
+struct Unk_UisClickStep { virtual void vfunc_0(); virtual void vfunc_1(); virtual void vfunc_2(); virtual void vfunc_3(); virtual NiRenderTargetGroup* vfunc_4(); };
+#endif  // MS2_GMS2
+
 efd::AsyncResult CUIService::OnInit()
 {
     m_pWorldSvc30 = m_pServiceManager->GetSystemServiceAs<ecr::RenderService>();
+#ifndef MS2_GMS2
     m_pEntitySvc28 = GetPhysWorldService(m_pServiceManager);
+#else   // MS2_GMS2
+    m_pEntitySvc28 = m_pServiceManager->GetSystemServiceAs<WorldService>();
+#endif  // !MS2_GMS2
     void* pWorld = ((ecr::RenderService*)m_pWorldSvc30)->GetActiveRenderSurface();
     if (pWorld == 0)
         return efd::AsyncResult_Pending;                        // no world yet: called again next tick
+#ifndef MS2_GMS2
     CreateClickRenderSteps();
+#else   // MS2_GMS2
+    // The global client has no render steps of its own here: only the size of the target is kept.
+    NiRenderTargetGroup* pTarget = ((struct Unk_UisClickStep*)NiDynamicCast(NiClickRenderStep, ((ecr::RenderSurface*)pWorld)->GetRenderStep()))->vfunc_4();
+    DAT_143af62d4 = pTarget->GetWidth(0);
+    DAT_143af62d8 = pTarget->GetHeight(0);
+#endif  // !MS2_GMS2
     CreateAllDialogs();
     NiDX9Renderer* pEvt = (NiDX9Renderer*)NiDynamicCast(NiDX9Renderer, NiRenderer::GetRenderer());
     pEvt->AddResetNotificationFunc(&CUIService::OnDeviceReset, this);
@@ -1933,6 +2201,7 @@ efd::AsyncResult CUIService::OnTick()
         }
         pDlg->vfunc_72();
     }
+#ifndef MS2_GMS2
     if (m_spDebugClick)
         m_spDebugClick->ProcessScene();
     FUN_141aec9c0();
@@ -1942,12 +2211,19 @@ efd::AsyncResult CUIService::OnTick()
         ((UIAlignWidgetManager*)GetAlignWidgetManager())->RequestLayout(1);
         m_cache.SetPath(m_strTable);
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     return efd::AsyncResult_Pending;
 }
 
 // @0x141adeff0
 efd::AsyncResult CUIService::OnShutdown()
 {
+
+#ifdef MS2_GMS2
+    if (TSingleton<CStormManager>::GetInstance())
+        TSingleton<CStormManager>::GetInstance()->Clear();
+#endif  // MS2_GMS2
     if ((NiDefaultClickRenderStep*)*reinterpret_cast<efd::SmartPointer<NiDefaultClickRenderStep>*>(&m_x38) != 0)
     {
         ecr::RenderService* pWorld = m_pServiceManager->GetSystemServiceAs<ecr::RenderService>();
@@ -1957,13 +2233,20 @@ efd::AsyncResult CUIService::OnShutdown()
             if (pRoot != 0)
             {
                 pRoot->RemoveRenderStep((NiDefaultClickRenderStep*)*reinterpret_cast<efd::SmartPointer<NiDefaultClickRenderStep>*>(&m_x38));
+#ifndef MS2_GMS2
                 ClearRenderClicks(reinterpret_cast<efd::SmartPointer<NiDefaultClickRenderStep>*>(&m_x38)->operator->());
+#else   // MS2_GMS2
+                reinterpret_cast<efd::SmartPointer<NiDefaultClickRenderStep>*>(&m_x38)->operator->()->RemoveAllRenderClicks();
+#endif  // !MS2_GMS2
                 *reinterpret_cast<efd::SmartPointer<NiDefaultClickRenderStep>*>(&m_x38) = (NiDefaultClickRenderStep*)0;
             }
         }
     }
+#ifndef MS2_GMS2
     if (m_spDebugClick)
         m_spDebugClick = 0;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     FUN_141aece70();
     return efd::AsyncResult_Complete;
 }
@@ -2013,7 +2296,10 @@ class UIFameContentsNotify : public UIObject { public: UIFameContentsNotify(); i
 class UICommunityPopup : public UIObject { public: UICommunityPopup(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 140be99c0
 class UIMicroGameRps : public UIObject { public: UIMicroGameRps(); int vfunc_48(); char m_pad[0x78 - sizeof(UIObject)]; };   // 140e66040
 class UIMicroGameCoupleDance : public UIObject { public: UIMicroGameCoupleDance(); int vfunc_48(); char m_pad[0x98 - sizeof(UIObject)]; };   // 140e63e60
+#ifndef MS2_GMS2
 class UISlimeEventBar : public UIObject { public: UISlimeEventBar(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 1419935a0
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 class UIChangeJobEffect : public UIObject { public: UIChangeJobEffect(); int vfunc_48(); char m_pad[0x78 - sizeof(UIObject)]; };   // 140bd09e0
 class UIMicroGameCoupleDanceMessage : public UIObject { public: UIMicroGameCoupleDanceMessage(); int vfunc_48(); char m_pad[0x70 - sizeof(UIObject)]; };   // 140e65990
 class UILapenshardShieldBar : public UIObject { public: UILapenshardShieldBar(); int vfunc_48(); char m_pad[0xa8 - sizeof(UIObject)]; };   // 140c5efa0
@@ -2781,6 +3067,7 @@ float FUN_141276460();
 // @0x141adda20
 int FUN_141adda20()
 {
+#ifndef MS2_GMS2
     int nScene = ((class GFxSceneService*)(class Unk_UisSceneMgr*)(((Unk_UisSceneMgr*)CUserMail::GetGFxSceneService())))->GetSubSceneId();
     if (((GFxManager*)(Unk_UisMovieMgr*)(reinterpret_cast<Unk_UisMovieMgr*>(GetGFxManager())))->IsArchive() == 0
         && ((class MS2InputService*)(void*)(((void*)FUN_140a58540())))->IsKeyDownGated(0x1d, 0)
@@ -2797,6 +3084,17 @@ int FUN_141adda20()
     }
     if (nScene == 0x620001d && ((class CInputKeyHandler*)(void*)(FUN_14025e7c0()))->IsEscapePressed())
         return FUN_1418fcb70();
+#else   // MS2_GMS2
+    ((GFxManager*)(Unk_UisMovieMgr*)(reinterpret_cast<Unk_UisMovieMgr*>(GetGFxManager())))->IsArchive();
+    if (((class CInputKeyHandler*)(void*)(FUN_14025e7c0()))->IsEscapePressed() && ((class Unk_C2UiMgr*)(void*)(((void*)GetUISwfEntityManager())))->FUN_1410af770())
+    {
+        GetUISwfEntityManager()->SetEnabled(false);
+        return 1;
+    }
+    if (((class GFxSceneService*)(class Unk_UisSceneMgr*)(((Unk_UisSceneMgr*)CUserMail::GetGFxSceneService())))->GetSubSceneId() == 0x620001d
+        && ((class CInputKeyHandler*)(void*)(FUN_14025e7c0()))->IsEscapePressed())
+        return FUN_1418fcb70();
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -2863,7 +3161,14 @@ void* GetActiveCamera();
 struct Unk_VtmObjectTable   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     unsigned __int64 GetObjectCount();
+#else   // MS2_GMS2
+    unsigned __int64 GetObjectCount() { return m_nCount; }
+private:
+    char m_pad_00[0x18];
+    unsigned __int64 m_nCount;          // +0x18
+#endif  // !MS2_GMS2
 };
 
 // The dialog's state fields are protected; the unit reads them through these two inline accessors.
@@ -2878,6 +3183,7 @@ struct Unk_UisDlgPeek : public UIDialog
 // @0x141aec690
 void CUIService::FUN_141aec690()
 {
+#ifndef MS2_GMS2
     if (((class CInputKeyHandler*)(void*)(FUN_14025e7c0()))->FUN_14116d7a0(0xf) != 0)
         return;
     if (((class CInputKeyHandler*)(void*)(FUN_14025e7c0()))->WasKeyPressed(0x19, 1, 0) && ((class CInputKeyHandler*)(void*)(FUN_14025e7c0()))->IsKeyDown(0x1d, 1, 0))
@@ -2887,6 +3193,9 @@ void CUIService::FUN_141aec690()
     }
     if (((class CInputKeyHandler*)(void*)(FUN_14025e7c0()))->WasKeyPressed(0x3b, 1, 0) && ((class CInputKeyHandler*)(void*)(FUN_14025e7c0()))->IsKeyDown(0x1d, 1, 0))
         ToggleDialog((eUIClassID)0x4ea9);
+#else   // MS2_GMS2
+    ((class CInputKeyHandler*)(void*)(FUN_14025e7c0()))->FUN_14116d7a0(0xf);
+#endif  // !MS2_GMS2
 }
 
 // @0x141aec760
@@ -3185,7 +3494,7 @@ static void GetNumericText(const Unk_UisAsParams& params)
 void FUN_141ade430(void* p, int nMovieId)
 {
     CStringW strFeatures;
-    for (int i = 1; i < 0x118; ++i)
+    for (int i = 1; i < 0x118 /*GMS2 0x129*/; ++i)
     {
         int nFeature = i;
         if (!static_cast<CFeatureManager*>(((void*)FUN_140166410()))->IsFeatureEnabled(nFeature))

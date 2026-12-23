@@ -63,7 +63,11 @@ CLogString* GetLogString();                                                 // t
 int Parse_140219a50(const CString& strType);                                // the server type name -> id
 void FUN_14025a680(CStringW& str, ATL::CAtlArray<CStringW>& rOut, const wchar_t* pszSep);   // split
 void FUN_140291e40(CStringW strName, char bOn, void* pszTag);
+#ifndef MS2_GMS2
 class Unk_LaunchOptions { public: void FUN_1406af150(); };
+#else   // MS2_GMS2
+class Unk_LaunchOptions { public: void FUN_1406af150(); void SetValidateData(); };
+#endif  // !MS2_GMS2
 class Unk_LaunchOptions* GetLaunchOptions();   // C3: was GetLaunchOptions
 
 // The enum customization of the log formatter for the feature id: fmt's generic format_arg (fmt/format.h), the same
@@ -669,23 +673,41 @@ bool CFeatureTable::Init()
     Unk_FeatureId n270 = (Unk_FeatureId)270;
     m_map.SetAt(L"WaterGunBattle", n270);
     Unk_FeatureId n271 = (Unk_FeatureId)271;
+#ifndef MS2_GMS2
     m_map.SetAt(L"GemStoneSwap", n271);
+#endif  // !MS2_GMS2
     Unk_FeatureId n272 = (Unk_FeatureId)272;
+#ifndef MS2_GMS2
     m_map.SetAt(L"GuildPvP", n272);
+#endif  // !MS2_GMS2
     Unk_FeatureId n273 = (Unk_FeatureId)273;
+#ifndef MS2_GMS2
     m_map.SetAt(L"AdventureProtect", n273);
+#endif  // !MS2_GMS2
     Unk_FeatureId n274 = (Unk_FeatureId)274;
+#ifndef MS2_GMS2
     m_map.SetAt(L"DeleteAccount", n274);
+#endif  // !MS2_GMS2
     Unk_FeatureId n275 = (Unk_FeatureId)275;
+#ifndef MS2_GMS2
     m_map.SetAt(L"ProbabilityLogReport", n275);
+#endif  // !MS2_GMS2
     Unk_FeatureId n276 = (Unk_FeatureId)276;
+#ifndef MS2_GMS2
     m_map.SetAt(L"ProbabilityLogWriteDb", n276);
+#endif  // !MS2_GMS2
     Unk_FeatureId n277 = (Unk_FeatureId)277;
+#ifndef MS2_GMS2
     m_map.SetAt(L"ProbabilityLogUseStatistics", n277);
+#endif  // !MS2_GMS2
     Unk_FeatureId n278 = (Unk_FeatureId)278;
+#ifndef MS2_GMS2
     m_map.SetAt(L"ProbabilityLogReportForTest", n278);
+#endif  // !MS2_GMS2
     Unk_FeatureId n279 = (Unk_FeatureId)279;
+#ifndef MS2_GMS2
     m_map.SetAt(L"PersonalInfoAgreement", n279);
+#endif  // !MS2_GMS2
     if (m_map.GetCount() != 0x117)
     {
         Unk_AdditionalLog(GetLogString(), 1, 0x13, L"xml \xd615\xc2dd\xc774 \xc798\xbabb \xb418\xc5c8\xc2b5\xb2c8\xb2e4" L"CFeatureTable::Init : can't find featureName.");
@@ -743,8 +765,15 @@ bool CFeatureManager::Init()
         return false;
     SetInit(true);
     if (IsFeatureEnabled(2))
+#ifndef MS2_GMS2
         GetLaunchOptions()->FUN_1406af150();
     return true;
+#else   // MS2_GMS2
+        GetLaunchOptions()->FUN_1406af150();
+    if (IsTestServerType())
+        GetLaunchOptions()->SetValidateData();
+    return true;
+#endif  // !MS2_GMS2
 }
 
 // @0x14036cd30
@@ -800,9 +829,15 @@ bool CFeatureManager::LoadFeature()
          pFeature = pFeature->NextSiblingElement("feature"))
     {
         CStringW strName;
+#ifndef MS2_GMS2
         int nLevel = 0;
         XmlGetAttr((class TiXmlElement*)(pFeature), "name", strName);
+#else   // MS2_GMS2
+        int nLevel = 0x7fffffff;   // a row without a level for this locale never switches on
+        XmlGetAttr((class TiXmlElement*)(pFeature), "name", strName);
+#endif  // !MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pFeature), ToCString(FUN_140651390(), 0), nLevel);
+#ifndef MS2_GMS2
         if (nLevel == 0)
             continue;
         m_nameLevels.SetAt(strName, nLevel);
@@ -810,6 +845,20 @@ bool CFeatureManager::LoadFeature()
         if (CFeatureTable::GetInstance()->m_map.Lookup(strName, nId))
             m_idLevels.SetAt(nId, nLevel);
         FUN_140291e40(CStringW(strName), (char)(nLevel <= m_nLevel ? true : false), (void*)"feature");
+#else   // MS2_GMS2
+        bool bOn = false;
+        if (nLevel <= m_nLevel)
+            bOn = true;
+        m_nameOn.SetAt(strName, bOn);
+        m_nameLevels.SetAt(strName, nLevel);
+        Unk_FeatureId nId = (Unk_FeatureId)1;
+        if (CFeatureTable::GetInstance()->m_map.Lookup(strName, nId))
+        {
+            m_idOn.SetAt(nId, bOn);
+            m_idLevels.SetAt(nId, nLevel);
+        }
+        FUN_140291e40(CStringW(strName), bOn, (void*)"feature");
+#endif  // !MS2_GMS2
     }
     return true;
 }
@@ -834,11 +883,17 @@ bool CFeatureManager::IsFeatureEnabledByName(const CStringW& strName)
     CheckInit();
     if (strName.IsEmpty())
         return true;
+#ifndef MS2_GMS2
     int nLevel = 0;
     if (m_nameLevels.Lookup(strName, nLevel))
         return nLevel <= m_nLevel;
     Unk_FeatureLog(GetLogString(), 1, 0x13, L"Feature Unknown Feature Name: {0}", strName);
     return false;
+#else   // MS2_GMS2
+    bool bOn = false;
+    m_nameOn.Lookup(strName, bOn);
+    return bOn;
+#endif  // !MS2_GMS2
 }
 
 // @0x14036d570
@@ -849,6 +904,7 @@ bool CFeatureManager::IsFeatureEnabled(int nFeature)
         return false;
     if (nFeature == 1)
         return true;
+#ifndef MS2_GMS2
     int nLevel = 0;
     if (m_idLevels.Lookup(*reinterpret_cast<const Unk_FeatureId*>(&nFeature), nLevel))
         return nLevel <= m_nLevel;
@@ -856,7 +912,28 @@ bool CFeatureManager::IsFeatureEnabled(int nFeature)
                      *reinterpret_cast<const Unk_FeatureId*>(&nFeature));
     MS2_ASSERT_AT(0xb3, 0);
     return false;
+#else   // MS2_GMS2
+    const ATL::CAtlMap<Unk_FeatureId, bool>::CPair* pOn = m_idOn.Lookup(static_cast<Unk_FeatureId>(nFeature));
+    if (pOn != 0)
+        return pOn->m_value;
+    return false;
+#endif  // !MS2_GMS2
 }
+
+#ifdef MS2_GMS2
+// The test of IsFeatureEnabled without CheckInit, expanded in its callers
+static __forceinline bool IsFeatureOn(const ATL::CAtlMap<Unk_FeatureId, bool>& mapOn, int nFeature)
+{
+    if (nFeature == 0)
+        return false;
+    if (nFeature == 1)
+        return true;
+    const ATL::CAtlMap<Unk_FeatureId, bool>::CPair* pOn = mapOn.Lookup(static_cast<Unk_FeatureId>(nFeature));
+    if (pOn != 0)
+        return pOn->m_value;
+    return false;
+}
+#endif  // MS2_GMS2
 
 // @0x14036d650
 bool CFeatureManager::FUN_14036d650()
@@ -885,9 +962,16 @@ bool CFeatureManager::FUN_14036d6d0()
 // @0x14036d710
 bool CFeatureManager::FUN_14036d710(int nFeature)
 {
+#ifndef MS2_GMS2
     if (!FUN_14036d6d0())
         return false;
     return GetInstance()->IsFeatureEnabled(nFeature);
+#else   // MS2_GMS2
+    CFeatureManager* pManager = s_instance;
+    if (!IsFeatureOn(pManager->m_idOn, 0x50))
+        return false;
+    return IsFeatureOn(pManager->m_idOn, nFeature);
+#endif  // !MS2_GMS2
 }
 
 // @0x14036d750
@@ -947,6 +1031,7 @@ CStringW CFeatureManager::GetFeatureNameById(int nFeature)
 // @0x14036db20
 int CFeatureManager::GetLevelCap()
 {
+#ifndef MS2_GMS2
     if (IsFeatureEnabled(0x2c))
         return 99;
     else if (IsFeatureEnabled(0x2b))
@@ -962,6 +1047,23 @@ int CFeatureManager::GetLevelCap()
     else if (IsFeatureEnabled(0x26))
         return 55;
     return 50;
+#else   // MS2_GMS2
+    if (IsFeatureOn(m_idOn, 0x39))
+        return 99;
+    if (IsFeatureOn(m_idOn, 0x38))
+        return 90;
+    if (IsFeatureOn(m_idOn, 0x37))
+        return 80;
+    if (IsFeatureOn(m_idOn, 0x36))
+        return 70;
+    if (IsFeatureOn(m_idOn, 0x35))
+        return 65;
+    if (IsFeatureOn(m_idOn, 0x34))
+        return 60;
+    if (IsFeatureOn(m_idOn, 0x33))
+        return 55;
+    return 50;
+#endif  // !MS2_GMS2
 }
 
 // @0x14036dc20

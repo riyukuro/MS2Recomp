@@ -121,7 +121,7 @@ class PCBase   // C3: member view (real class not in this TU)
 public:
     void AddStateFlags(unsigned int);
     void RemoveStateFlags(unsigned int);
-    int IsDead();
+    int IsDead /*GMS2 IsDeadState(); int FUN_140bac4d0(); __forceinline int IsDead() { return IsDeadState() != 0 || FUN_140bac4d0() != 0; } int GmsDead*/();
 };
 class Unk_RankActor
 {
@@ -452,7 +452,11 @@ bool CPvpRankDuelComponent::RequestCancelMatch()
     Unk_RankComPtr<Unk_RankActor> spActor(((class Unk_RankActor*)((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer()));
     if (spActor == 0)
         return false;
+#ifndef MS2_GMS2
     if (((PCBase*)(spActor).operator->())->IsDead() == 1)
+#else   // MS2_GMS2
+    if (((PCBase*)(spActor).operator->())->IsDeadState() == 1 || ((PCBase*)(spActor).operator->())->FUN_140bac4d0() == 1)
+#endif  // !MS2_GMS2
     {
         FUN_141275260(0x279, 1, 1);
         return false;

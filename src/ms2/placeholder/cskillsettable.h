@@ -31,12 +31,31 @@ public:
     unsigned m_nId;                                         // +0x18 "id"
     int m_nVersion;                                         // +0x1c "version" (1 by default)
     int m_nSlotLock;                                        // +0x20 "slotLock" (1 by default)
+#ifndef MS2_GMS2
     std::vector<unsigned> m_arrSkillIds;                    // +0x28 "skillIDs"
     std::vector<unsigned short> m_arrSkillLevels;           // +0x40 "skillLevels"
     std::vector<unsigned> m_arrLearnSkillIds;               // +0x58 "learnSkillIDs"
     std::vector<unsigned short> m_arrLearnSkillLevels;      // +0x70 "learnSkillLevels"
     std::vector<unsigned> m_arrItemIds;                     // +0x88 "itemIDs"
+#else   // MS2_GMS2
+    // An item of the set (the rows of the global client have no learn skills).
+    bool HasItem(unsigned nItemId)
+    {
+        size_t nCount = m_arrItemIds.GetCount();
+        for (unsigned i = 0; i < nCount; ++i)
+        {
+            if (m_arrItemIds[i] == nItemId)
+                return true;
+        }
+        return false;
+    }
+
+    ATL::CAtlArray<unsigned> m_arrSkillIds;                 // +0x28 "skillIDs"
+    ATL::CAtlArray<unsigned short> m_arrSkillLevels;        // +0x48 "skillLevels"
+    ATL::CAtlArray<unsigned> m_arrItemIds;                  // +0x68 "itemIDs"
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(CSkillSet, 0xa0);
 MS2_CHECK_OFFSET(CSkillSet, m_nId, 0x18);
 MS2_CHECK_OFFSET(CSkillSet, m_arrSkillIds, 0x28);
@@ -44,6 +63,12 @@ MS2_CHECK_OFFSET(CSkillSet, m_arrSkillLevels, 0x40);
 MS2_CHECK_OFFSET(CSkillSet, m_arrLearnSkillIds, 0x58);
 MS2_CHECK_OFFSET(CSkillSet, m_arrLearnSkillLevels, 0x70);
 MS2_CHECK_OFFSET(CSkillSet, m_arrItemIds, 0x88);
+#else   // MS2_GMS2
+MS2_CHECK_SIZE(CSkillSet, 0x88);
+MS2_CHECK_OFFSET(CSkillSet, m_arrSkillIds, 0x28);
+MS2_CHECK_OFFSET(CSkillSet, m_arrSkillLevels, 0x48);
+MS2_CHECK_OFFSET(CSkillSet, m_arrItemIds, 0x68);
+#endif  // !MS2_GMS2
 
 typedef MS2Ptr<CSkillSet> CSkillSetPtr;
 
@@ -57,7 +82,11 @@ public:
     int Init();                                             // 0x1408097c0 (Load, then marks the table initialized)
     int Load();                                             // 0x140809930 parses the xml into the map (0 on a bad file)
 
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x14080a610
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x14080b4e0
 
     static bool s_bInit;                                    // 0x143ab18d0

@@ -128,3 +128,8 @@ MS2_CHECK_OFFSET(State, m_n14, 0x14);
 MS2_CHECK_OFFSET(State, m_ids, 0x18);
 MS2_CHECK_OFFSET(State, m_n28, 0x28);
 MS2_CHECK_OFFSET(State, m_spData, 0x30);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#define MS2_GMS2_LATE_State__FUN_1417b9460    // body: ms2_gms2_late.h
+#endif  // MS2_GMS2

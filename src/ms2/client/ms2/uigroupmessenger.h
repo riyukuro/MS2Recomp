@@ -74,7 +74,7 @@ public:
 
     void FUN_14194a320(int nKind, const CStringW& strName, const CStringW& strText);    // empty
     void AddInvitedMessage(int nKind, const CStringW& strName, const CStringW& strOther);   // invited
-    void FUN_14194a3c0(int nKind, const CStringW& strName, int nMode);      // joined / refused
+    void /*GMS2 __declspec(noinline) void*/ FUN_14194a3c0(int nKind, const CStringW& strName, int nMode);      // joined / refused
     void AddMemberOnlineMessage(int nKind, const CStringW& strName);                 // left
     void AddMemberOfflineMessage(int nKind, const CStringW& strName);                 // kicked
     void AddChatMessage(int nKind, const CStringW& strName, const CStringW& strMsg);     // a member's line
@@ -89,6 +89,10 @@ public:
     int IsUserList();                                                    // the member list is shown
     CString GetXmlFileName();                                                // the settings file name
     CStringW GetName();                                               // the chat name
+
+#ifdef MS2_GMS2
+    CStringW GetNameInline();                                         // GetName at the places where it is expanded
+#endif  // MS2_GMS2
     unsigned GetGroupId();                                               // the group id
     int IsGroupMember(__int64 nCharacterId);                                // is a member
     CStringW FUN_14194ba80(unsigned __int64 nCharacterId);                  // a member's name

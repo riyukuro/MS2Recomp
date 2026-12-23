@@ -18,11 +18,15 @@
 class TiXmlElement;
 
 // Common base of the riding table sections: one pure virtual (vftable 0x142d8a8d8).
+#ifndef MS2_GMS2
 class IDataCheck
 {
 public:
     virtual int vfunc_0() = 0;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/idatacheck_gms2.h"
+#endif  // !MS2_GMS2
 
 namespace RideeData
 {
@@ -33,7 +37,12 @@ namespace RideeData
         bool FUN_140781ef0(const Rider& o);                 // differs
         void FUN_140782110(TiXmlElement* pNode);           // load one seat
 
+#ifndef MS2_GMS2
         int m_nPassengerId;                                 // +0x00 "passengerid"
+#else   // MS2_GMS2
+        int m_nId;                                          // +0x00 "id" of the seat list's own file
+        int m_nPassengerId;                                 // +0x04 "passengerid"
+#endif  // !MS2_GMS2
         CString m_strRideBone;                              // +0x08 "rideBone"
         efd::Point3 m_vTranslation;                         // +0x10 "rideTranslation"
         efd::Point3 m_vRotation;                            // +0x1c "rideRotation"
@@ -86,6 +95,7 @@ namespace RideeData
         bool FUN_140782b10(const Basic& o);                 // differs
         int FUN_140782fb0(TiXmlElement* pRoot);            // load <basic> (+ the default seat)
 
+#ifndef MS2_GMS2
         int m_nId;                                          // +0x08 "id"
         int m_nParentId;                                    // +0x0c "pID"
         int m_nType;                                        // +0x10 "type" (default / battle / object)
@@ -121,8 +131,52 @@ namespace RideeData
         CString m_strLoopEffect;                            // +0xb8
         CString m_strRideOffBySkillEffect;                  // +0xc0
         Unk_RiderPtr m_spRider;                             // +0xc8 the default seat
+#else   // MS2_GMS2
+        int LoadPassengers(unsigned nId);                   // 0x140440080 Riding/Passenger/<id>.xml (name invented)
+
+        int m_nId;                                          // +0x08 "id"
+        int m_nType;                                        // +0x0c "type" (default / battle / object)
+        CString m_strKfm;                                   // +0x10 "kfm"
+        CString m_strKfm2;                                  // +0x18 "kfm2"
+        CString m_strNif;                                   // +0x20 "nif"
+        float m_fScale;                                     // +0x28 "scale"
+        int m_nHideRider;                                   // +0x2c
+        int m_nBattleLife;                                  // +0x30
+        int m_nEnableRideOffUI;                             // +0x34
+        int m_nUseRidingUI;                                 // +0x38
+        int m_nHidePCInfo;                                  // +0x3c
+        int m_nUseAdjustLevelGapDamage;                     // +0x40
+        int m_nSkillSetId;                                  // +0x44
+        float m_fSummonCastTime;                            // +0x48 "rideSummonCastTime" (ms)
+        float m_fWalkSpeed;                                 // +0x4c
+        float m_fRunSpeed;                                  // +0x50
+        float m_fRunXSpeed;                                 // +0x54
+        float m_fSwimSpeed;                                 // +0x58
+        int m_nEnableSwim;                                  // +0x5c
+        CString m_strIdleXMotion;                           // +0x60
+        CString m_strRunXMotion;                            // +0x68
+        __int64 m_nRunXConsumeEp;                           // +0x70
+        int m_nFallDamageDown;                              // +0x78
+        int m_nShowRideeNameTag;                            // +0x7c
+        int m_nDisablePickUp;                               // +0x80
+        int m_nDisableHideOnBush;                           // +0x84
+        CString m_strPressXEffectIdle;                      // +0x88
+        CString m_strReleaseXEffectIdle;                    // +0x90
+        CString m_strPressXEffectRun;                       // +0x98
+        CString m_strReleaseXEffectRun;                     // +0xa0
+        CString m_strPressXEffectIdleNonstop;               // +0xa8
+        CString m_strPressXEffectRunNonstop;                // +0xb0
+        CString m_strLoopEffect;                            // +0xb8
+        CString m_strRideOffBySkillEffect;                  // +0xc0
+        Unk_RiderPtr m_spRider;                             // +0xc8 the default seat
+        ATL::CAtlMap<int, Unk_RiderPtr> m_passengers;       // +0xd8 the other seats by passenger id
+#endif  // !MS2_GMS2
     };
+#ifndef MS2_GMS2
     MS2_CHECK_SIZE(Basic, 0xd8);
+#else   // MS2_GMS2
+    MS2_GMS2_CHECK_SIZE(Basic, 0x120);
+#endif  // !MS2_GMS2
 
     // <collision>: the PhysX box. vftable 0x142d8a8f8.
     class Collision : public IDataCheck
@@ -134,12 +188,37 @@ namespace RideeData
         bool FUN_140783760(const Collision& o);             // differs
         int FUN_140783800(TiXmlElement* pRoot);            // load <collision>
 
+#ifndef MS2_GMS2
         float m_fWidth;                                     // +0x08
         float m_fHeight;                                    // +0x0c
         float m_fDepth;                                     // +0x10
         bool m_bPhysic;                                     // +0x14
+#else   // MS2_GMS2
+        CString m_strShape;                                 // +0x08 "shape"
+        float m_fWidth;                                     // +0x10
+        float m_fHeight;                                    // +0x14
+        float m_fDepth;                                     // +0x18
+        bool m_bPhysic;                                     // +0x1c
+#endif  // !MS2_GMS2
     };
+#ifndef MS2_GMS2
     MS2_CHECK_SIZE(Collision, 0x18);
+#else   // MS2_GMS2
+    MS2_GMS2_CHECK_SIZE(Collision, 0x20);
+
+    // <capsule>, only in this client (class and member names invented). vftable 0x1418ddd58.
+    class Capsule : public IDataCheck
+    {
+    public:
+        Capsule() {}
+        virtual int vfunc_0();
+        int Load(TiXmlElement* pRoot);                      // 0x1404409c0
+
+        float m_fRadius;                                    // +0x08
+        float m_fHeight;                                    // +0x0c
+    };
+    MS2_GMS2_CHECK_SIZE(Capsule, 0x10);
+#endif  // !MS2_GMS2
 
     // <shadow>. vftable 0x142d8a908.
     class Shadow : public IDataCheck
@@ -152,6 +231,10 @@ namespace RideeData
         int FUN_140783980(TiXmlElement* pRoot);            // load <shadow>
 
         float m_fScale;                                     // +0x08
+
+#ifdef MS2_GMS2
+        float m_fBias;                                      // +0x0c
+#endif  // MS2_GMS2
     };
     MS2_CHECK_SIZE(Shadow, 0x10);
 
@@ -216,6 +299,7 @@ public:
     Unk_RiderPtr GetDefaultRider();                           // the default seat
     Unk_RiderPtr GetPassenger(int nIndex);                 // seat nIndex of the passengers
 
+#ifndef MS2_GMS2
     RideeData::Basic m_basic;                               // +0x28
     RideeData::Collision m_collision;                       // +0x100
     RideeData::Shadow m_shadow;                             // +0x118
@@ -229,6 +313,17 @@ MS2_CHECK_OFFSET(CRideeData, m_collision, 0x100);
 MS2_CHECK_OFFSET(CRideeData, m_stat, 0x128);
 MS2_CHECK_OFFSET(CRideeData, m_passengers, 0x268);
 MS2_CHECK_OFFSET(CRideeData, m_effectDummies, 0x280);
+#else   // MS2_GMS2
+    RideeData::Basic m_basic;                               // +0x28
+    RideeData::Collision m_collision;                       // +0x148
+    RideeData::Capsule m_capsule;                           // +0x168
+    RideeData::Shadow m_shadow;                             // +0x178
+    RideeData::Stat m_stat;                                 // +0x188
+    RideeData::FaceCamera m_faceCamera;                     // +0x2a8
+    std::vector<CEffectDummy> m_effectDummies;              // +0x2c8
+};
+MS2_GMS2_CHECK_SIZE(CRideeData, 0x2e0);
+#endif  // !MS2_GMS2
 
 typedef MS2SvrPtr<CRideeData> CRideeDataPtr;
 CRideeDataPtr GetRideeData(unsigned nId);                  // the riding row of an id (unit_140781d80)

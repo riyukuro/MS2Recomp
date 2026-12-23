@@ -163,7 +163,11 @@ protected:
     int m_90;                           // timer period
     float m_94;                         // range limit (vfunc_58)
     Timer m_98;                         // +0x98
+#ifndef MS2_GMS2
     int m_d0;                           // UI type id (set in OnLoadInit)
+#else   // MS2_GMS2
+    static int m_d0;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIPopupEntity, 0xd8);
 MS2_CHECK_OFFSET(UIPopupEntity, m_68, 0x68);

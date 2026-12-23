@@ -1,0 +1,13 @@
+#kms_from	shift	first class (GMS2 id = KMS id + shift from here on; read from the id getters of the 388 / 400 window vftables)
+3ed	0	UILoadingProgress
+4e5d	1	UIRewardNotify
+4edf	2	UIIndividualDPSDialog
+4ef4	3	UIItemAutoUseOptionDialog
+4f63	4	UIGamePadMenuDialog
+4f64	5	UIUGCPVPControlDialog
+4f65	6	UIKeySettingSelectDialog
+4f66	7	UIAdventureLevelExpBar
+4f67	8	UIAdventureLevelDialog
+4f70	11	UIMicroGameCoupleDance
+4f75	14	UIHighlightGameMenu
+4f88	15	UIItemMultiOpenBoxDialog

@@ -52,7 +52,11 @@ public:
     // 0x14061d670: why an item can't be re-packed with the scroll row (0 = fine; the values are error codes)
     static int Check(MS2Ptr<CItem> pItem, CItemRePackingScrollDataPtr pData);
 
+#ifndef MS2_GMS2
     static void CheckInit();                // 0x14061e350
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);            // 0x14061f220
 
     static bool s_bInit;                    // DAT_143aaff60

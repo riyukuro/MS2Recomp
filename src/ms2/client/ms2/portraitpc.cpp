@@ -229,7 +229,11 @@ void PortraitPC::vfunc_143()
     {
         MS2Ptr<CEquipItem> spEquip = reinterpret_cast<MS2Ptr<CEquipItem>&>(((ATL::CAtlArray<MS2Ptr<CItem>, ATL::CElementTraits<MS2Ptr<CItem>>>*)(Unk_PtItemList*)&(reinterpret_cast<Unk_PtItemList&>(m_kListD48)))->GetAt(i));
         if (spEquip.get() != 0)
+#ifndef MS2_GMS2
             ((class CEquipment*)(struct Unk_PCEquipSet*)(&m_kEquipDE0))->EquipItem(MS2Ptr<CItem>(reinterpret_cast<MS2Ptr<CItem>&>(spEquip)));
+#else   // MS2_GMS2
+            ((class CEquipment*)(struct Unk_PCEquipSet*)(&m_kEquipDE0))->EquipItem(reinterpret_cast<CItem*>(spEquip.get()));
+#endif  // !MS2_GMS2
     }
     vfunc_139();
     ((ATL::CAtlArray<MS2Ptr<CItem>, ATL::CElementTraits<MS2Ptr<CItem>>>*)(Unk_PtItemList*)&(reinterpret_cast<Unk_PtItemList&>(m_kListD48)))->RemoveAll();

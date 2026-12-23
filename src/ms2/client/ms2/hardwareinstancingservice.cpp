@@ -308,6 +308,10 @@ class Unk_CMISGlue   // C3: member view for the former free stand-ins
 public:
     int Global();
 };
+
+#ifdef MS2_GMS2
+extern int gms2_g_142122f54;   // entities are put into instancing groups that may grow
+#endif  // MS2_GMS2
 void Unk_CMISNotifyA(struct Unk_CMISSink*, int);   // C3: was FUN_1410db460
 
 // ---- entities ----
@@ -715,7 +719,11 @@ int HardwareInstancingService::AddEntityToInstancing(EntityInstancing* pInstanci
     pEntity->GetPropertyValue<bool>(0x23f9860e, bInstanced);
     if (!bInstanced)
         return 0;
+#ifndef MS2_GMS2
     if (((class Unk_CMISGlue*)(class COptimizer*)(((class COptimizer*)GetOptimizer())))->Global() != 0)
+#else   // MS2_GMS2
+    if (gms2_g_142122f54 != 0)
+#endif  // !MS2_GMS2
     {
         int nCount = pInstancing->GetActiveCount();
         if (nCount + 1 > pInstancing->GetCapacity())

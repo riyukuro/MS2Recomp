@@ -1,0 +1,60 @@
+0x0001	140b5f31d	140b60c10	?OnRequestVersion@CNetworkService@@QEAAXAEAVCInPacket@@@Z
+0x0002	140b5f341	140e47330	?FindTalkCinematic@@YAPEAVUITalkCinematic@@H@Z
+0x0003	140b5f32d	140585e30	?FUN_140a84960@@YAXPEAXAEAVCInPacket@@@Z
+0x0004	140b5f419	140b60ea0	?OnRequestKey@CNetworkService@@QEAAXAEAVCInPacket@@@Z
+0x0005	140b5f429	140595170	?OnReconnectPacket@CReconnectionManagerCli@@QEAAXPEAVCInPacket@@@Z
+0x0006	140b5f446	140202bf0	?DiscardAcked@COutPacketBuffer@@QEAAXI@Z
+0x0007	140b5f4c9		
+0x0008	140b5f4d8	1402026c0	?RetransmitClientPackets@COutPacketBuffer@@QEAAXPEAVCGameSocket@@I@Z
+0x000a	140b5f542	140b62020	?OnLoginResult@CNetworkService@@QEAAXAEAVCInPacket@@@Z
+0x000d	140b5f552	140c79880	?FUN_1417e25a0@CStateService@@QEAAHH@Z
+0x000e	140b5f665	140b613c0	?OnLoginToGame@CNetworkService@@QEAAXAEAVCInPacket@@@Z
+0x000f	140b5f675	140ecabb0	?FUN_141bbc580@WorldService@@QEAAHHH@Z
+0x0010	140b5f767	140242a90	?FUN_14028bd10@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
+0x0011	140b5f87e	140af7dc0	
+0x0012	140b5f9de	140af7e70	?GetElapsedTime@CMainSystem@@QEAAHXZ
+0x0013	140b5fa51	14044aca0	
+0x0014	140b5fae5	140edf8a0	
+0x0053	140b5fb1f	140be4b30	?OnQuest@CQuestManager@@QEAAXAEAVCInPacket@@@Z
+0x0054	140b5fb33	140b86ae0	?OnParty@CPartyManager@@QEAAXAEAVCInPacket@@@Z
+0x005f	140b5fb47	1404eaa30	?OnPacket@CAchieveManager@@QEAAXAEAVCByteBuffer@@@Z
+0x006d	140b5fb5b	140cde230	?OnUgc@CUgcManager@@QEAAXAEAVCInPacket@@@Z
+0x006e	140b5fb6f	140720690	?OnMeretMarket@CMeratMarketMan@@QEAAXAEAVCInPacket@@@Z
+0x006f	140b5fb83	140b60960	?OnGvg@CNetworkService@@QEAAXAEAVCInPacket@@@Z
+0x0071	140b5fb93	140ad2530	?OnKeyTable@CKeyTable@@QEAAXAEAVCInPacket@@@Z
+0x0074	140b5fba7	140b61af0	?OnRelocateWorld@CNetworkService@@QEAAXAEAVCInPacket@@@Z
+0x0084	140b5fbb7	140cbe550	?OnTrade@CTradeManagerEx@@QEAAXAEAVCInPacket@@@Z
+0x008c	140b5fbcb	140a91fd0	?FUN_1413b6370@CGuildManager@@QEAAXAEAVCInPacket@@@Z
+0x008d	140b5fbdf	140a7dfd0	?OnGroupChat@CGroupChatManager@@QEAAXPEAVCInPacket@@@Z
+0x008f	140b5fbf3	140438750	
+0x0095	140b5fc07	140737170	
+0x009a	140b5fc21	140568ae0	?OnBlackMarket@CBlackMarketMan@@QEAAXAEAVCInPacket@@@Z
+0x009b	140b5fc35	14072da70	?OnMesoMarket@CMesoMarketMan@@QEAAXAEAVCInPacket@@@Z
+0x00a9	140b5fc49	140b61d80	?OnDynamicChannel@CNetworkService@@QEAAXAEAVCInPacket@@@Z
+0x00ab	140b5fc59	14071e3e0	?OnPacket@CManufactureManager@@QEAAXPEAVCInPacket@@@Z
+0x00af	140b5fc6d	1405c2510	?OnCash@CCashMarketMan@@QEAAXAEAVCInPacket@@@Z
+0x00b1	140b5fc81	140737170	
+0x00b5	140b5fda7	1405018c0	
+0x00ba	140b5fc9b		
+0x00bd	140b5fcc4	140b8d900	?OnMatchParty@CPartyManager@@QEAAXAEAVCInPacket@@@Z
+0x00c8	140b5fcd8	14044aae0	
+0x00ce	140b5fdcf	1406ae150	?OnResponsePet@CPetManager@@QEAAXAEAVCInPacket@@@Z
+0x00d2	140b5fd2e	1409d7fa0	?FUN_141275260@@YAXHHH@Z
+0x00d4	140b5fd59	140737170	
+0x00d7	140b5fd73	140737170	
+0x00e1	140b5fde3	14083c4d0	?OnCharacterAbility@CCharacterAbilityManager@@QEAAXAEAVCInPacket@@@Z
+0x00e8	140b5f509	140737170	
+0x00ef	140b5fd8d	140737170	
+0x00f0	140b5fd45	1405d87b0	?OnPacket@CGameRankingCli@@QEAAXAEAVCByteBuffer@@@Z
+0x00f8	140b5fdbb	1405cd440	
+0x010c	140b5fee9	1405f0fc0	?OnPacket@CMentoringManager@@QEAAXAEAVCInPacket@@@Z
+0x010f	140b5fefd	140b63360	?OnBuddyEmote@CNetworkService@@QEAAXAEAVCInPacket@@@Z
+0x0110	140b5ff0d	140ee01f0	?FUN_141bd1530@WorldService@@QEAAPEAVUnk_WsC_GameObj@@_J@Z
+0x0112	140b5fecc	140ed94e0	
+0x0114	140b6002e	140edfec0	?FindPCById@WorldService@@QEAAPEAVUnk_WsC_GameObj@@H@Z
+0x0116	140b6011e	1405f2d00	?OnMicrogamePacket@@YAXPEAXAEAVCInPacket@@@Z
+0x011b	140b60132	14057ff20	??0NotifyKillPlayer@@QEAA@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@0@Z
+0x0124	140b60146	140b64430	?OnDynamicBanWords@CNetworkService@@QEAAXAEAVCInPacket@@@Z
+0x0126	140b60156	14028c810	
+0x0127	140b60174	14023ff30	??0CClientHardwareInfo@@QEAA@XZ
+0x012f	140b6022e	140588ba0	?OnPaybackPacket@PaybackManagerClient@@QEAAXAEAVCInPacket@@@Z

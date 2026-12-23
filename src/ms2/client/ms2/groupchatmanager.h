@@ -17,7 +17,9 @@ class CGroupChat;
 // pointee in each of the two TUs of this unit; the original template name is unknown.
 template <class T> class Unk_ChatPtr {
 public:
+#ifndef MS2_GMS2
     Unk_ChatPtr(Unk_ChatPtr&& o) { m_p = o.m_p; o.m_p = 0; }
+#endif  // !MS2_GMS2
     Unk_ChatPtr(const Unk_ChatPtr& o) { m_p = o.m_p; AddRef(); }
     Unk_ChatPtr(int) { m_p = 0; }
     Unk_ChatPtr(T* p) { m_p = p; AddRef(); }

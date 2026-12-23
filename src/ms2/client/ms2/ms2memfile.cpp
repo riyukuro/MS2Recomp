@@ -523,7 +523,11 @@ Scaleform::File* OpenGfxFile(CString strPath)
     Scaleform::File* pFile = 0;
     char szExt[MAX_PATH];
     _splitpath(strPath, 0, 0, 0, szExt);
+#ifndef MS2_GMS2
     CFileSystem::BufferPtr buffer = GetFileSystem()->GetFileBuffer(strPath, GetFileSystem()->HasAlternatePaths() ? 1 : 0, 1);
+#else   // MS2_GMS2
+    CFileSystem::BufferPtr buffer = GetFileSystem()->GetFileBuffer(strPath, GetFileSystem()->HasAlternatePaths(), 1);
+#endif  // !MS2_GMS2
     if (buffer.get() != 0)
         pFile = new ScaleformMemFile(strPath, buffer.get());
     return pFile;

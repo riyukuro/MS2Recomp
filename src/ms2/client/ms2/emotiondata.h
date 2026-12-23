@@ -142,6 +142,7 @@ public:
     CEmotionTable* GetItemTable();                          // 0x1411bf1b0
     CEmotionTable* GetNpcTable();                           // 0x1411bf1e0
     // @0x1411c0570
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit)
@@ -151,6 +152,9 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x1411c4fe0
     static void SetInit(bool bInit) { s_bInit = bInit; }
     static bool s_bInit;                                    // DAT_143ad1ae9

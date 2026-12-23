@@ -202,7 +202,7 @@ FMT_VARIADIC_W(CStringW, FUN_14028dee0, int)
 int GetServerTick();   // C3: was FUN_141472bc0
 
 // The item helpers.
-bool FUN_14053f8c0(unsigned int);   // C3: was FUN_14053f8c0
+bool /*GMS2 int*/ FUN_14053f8c0(unsigned int);   // C3: was FUN_14053f8c0
 bool FUN_14053f900(unsigned int);   // C3: was FUN_14053f900
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 class Unk_AvPhysicsSvc* GetPhysXHelper();   // C3: was GetPhysXHelper
@@ -841,11 +841,36 @@ void CFishingManager::SendFishingMode1()
     FUN_140710590(pkt);
 }
 
+#ifdef MS2_GMS2
+// FindCube expanded in the manager's own functions; the fishing line calls it.
+static __forceinline MS2Ptr<CFishCube> FindCubeHere(CFishingManager* p, unsigned nCell)
+{
+    MS2Ptr<CFishCube> cube(0);
+    p->m_cubes.Lookup(nCell, cube);
+    return cube;
+}
+// The random text expanded for the casting bar; the chat balloons call FUN_140cddc70.
+static __forceinline CStringW BarText(const ATL::CAtlArray<CString>& texts)
+{
+    int nCount = (int)texts.GetCount();
+    if (nCount != 0)
+    {
+        unsigned nIndex = GetRandomRange(nCount, 0);
+        return GetStringCommonByKey(FUN_14016a730(texts[nIndex], 0));
+    }
+    return CStringW(L"");
+}
+#endif  // MS2_GMS2
+
 // @0x140cdb110
 // MS2-FUNCTIONAL: register allocation / temporary layout differs from the exe
 int CFishingManager::FUN_140cdb110(efd::Point3 kPos)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFishCube> cube = FindCube(FUN_1408a13d0(reinterpret_cast<NiPoint3&>(kPos)));
+#else   // MS2_GMS2
+    MS2Ptr<CFishCube> cube = FindCubeHere(this, FUN_1408a13d0(reinterpret_cast<NiPoint3&>(kPos)));
+#endif  // !MS2_GMS2
     if (cube.IsNull())
         return 0;
     if (cube->m_a == 0)
@@ -866,7 +891,11 @@ MS2_REPLACE_METHOD(0x140CDB1E0, CFishingManager, SendFishingMode9, 97, 0x3BC9DD3
 // @0x140cdb250
 int CFishingManager::FUN_140cdb250()
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFishCube> cube = FindCube(FUN_140cdc950());
+#else   // MS2_GMS2
+    MS2Ptr<CFishCube> cube = FindCubeHere(this, FUN_140cdc950());
+#endif  // !MS2_GMS2
     if (cube.IsNull())
         return 0;
     if (cube->m_a == 0)
@@ -949,7 +978,7 @@ void CFishingManager::Update()
                 Unk_CastingParam param;
                 param.m_str18 = "showBlue";
                 param.m_str20 = "blue";
-                param.m_str28 = FUN_140cddc70(texts);
+                param.m_str28 = FUN_140cddc70 /*GMS2 BarText*/(texts);
                 param.m_nDuration = 5000;
                 pBar->RestartCasting(static_cast<ICastingEventListener*>(this), &param);
             }
@@ -1093,9 +1122,17 @@ int CFishingManager::FUN_140cdbe80()
     MS2Ptr<SkillLevelData> add = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(data->GetSkillId(), data->GetSkillLevel());
     if (add.IsNull())
         return 0;
+#ifndef MS2_GMS2
     if (add->m_vAdditional.size() == 0)
         return 0;
     return add->m_vAdditional[0]->m_nAdditionalID;
+#else   // MS2_GMS2
+    if (add->m_vConditionSkill.IsEmpty())
+        return 0;
+    if (add->m_vConditionSkill[0]->m_arrSkillID.IsEmpty())
+        return 0;
+    return add->m_vConditionSkill[0]->m_arrSkillID[0];
+#endif  // !MS2_GMS2
 }
 
 // @0x140cdc000
@@ -1347,7 +1384,11 @@ MS2_REPLACE_METHOD(0x140CDD030, CFishingManager, FUN_140cdd030, 439, 0x93841DF5)
 void CFishingManager::FUN_140cdd1f0()
 {
     FUN_140cdc9d0(0x76, 0x7b);
+#ifndef MS2_GMS2
     MS2Ptr<CFishCube> cube = FindCube(FUN_140cdc950());
+#else   // MS2_GMS2
+    MS2Ptr<CFishCube> cube = FindCubeHere(this, FUN_140cdc950());
+#endif  // !MS2_GMS2
     if (cube.IsNull())
         return;
     Unk_FmCastingBar* pBar = ((class Unk_FmCastingBar*)GetCastingBar(0x4e72));
@@ -1359,7 +1400,7 @@ void CFishingManager::FUN_140cdd1f0()
         if (m_bCountdown != 0)
             nDuration = m_nBiteEnd - GetServerTick();
         CStringW strEnd(L"");
-        pBar->StartCastingText(static_cast<ICastingEventListener*>(this), FUN_140cddc70(texts), nDuration, false, true, strEnd);
+        pBar->StartCastingText(static_cast<ICastingEventListener*>(this), FUN_140cddc70 /*GMS2 BarText*/(texts), nDuration, false, true, strEnd);
     }
     Unk_FmPC* pPC = ((Unk_FmPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC != 0)

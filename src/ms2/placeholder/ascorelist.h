@@ -135,3 +135,13 @@ public:
     void FUN_140f1fe00(const CString& strMember, __int64* pOut);        // 0x140f1fe00 the selected entry's member (inline COMDAT, defined in uiblackmarketpagemeso.cpp)
 };
 MS2_CHECK_SIZE(ASDropdownMenu, 0x88);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_ASCoreList__GetDataProvider
+inline MS2Ptr<ASDataProvider> ASCoreList::GetDataProvider()
+{
+    return FUN_1422de460<ASDataProvider>("dataProvider");
+}
+#endif
+#endif  // MS2_GMS2

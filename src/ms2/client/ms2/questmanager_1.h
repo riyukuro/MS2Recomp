@@ -30,7 +30,7 @@ public:
     CQuest();
     virtual ~CQuest();
     virtual int Init(int id, int state);
-    virtual unsigned char GetFlag();
+    virtual unsigned char /*GMS2 int*/ GetFlag();
     virtual int GetTrackingState();
     virtual void FUN_140d73960();
     virtual void FUN_140d73950();

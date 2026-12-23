@@ -56,36 +56,45 @@ CSkillSet::~CSkillSet()
 // @0x140809410
 int CSkillSet::HasSkill(int nSkillId, unsigned short nLevel)
 {
+#ifndef MS2_GMS2
     size_t nCount = m_arrSkillIds.size();
     for (size_t i = 0; i < nCount; ++i)
+#else   // MS2_GMS2
+    size_t nCount = m_arrSkillIds.GetCount();
+    for (unsigned int i = 0; i < nCount; ++i)
+#endif  // !MS2_GMS2
     {
         if (m_arrSkillIds[i] == (unsigned)nSkillId && (nLevel == 0 || nLevel == m_arrSkillLevels[i]))
             return 1;
     }
+#ifndef MS2_GMS2
     nCount = m_arrLearnSkillIds.size();
     for (size_t i = 0; i < nCount; ++i)
     {
         if (m_arrLearnSkillIds[i] == (unsigned)nSkillId && (nLevel == 0 || nLevel == m_arrLearnSkillLevels[i]))
             return 1;
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 
 // @0x140809560
 unsigned short CSkillSet::GetSkillLevel(int nSkillId)
 {
-    size_t nCount = m_arrSkillIds.size();
+    size_t nCount = m_arrSkillIds.size /*GMS2 m_arrSkillIds.GetCount*/();
     for (unsigned int i = 0; i < nCount; ++i)
     {
         if (m_arrSkillIds[i] == (unsigned)nSkillId)
             return m_arrSkillLevels[i];
     }
+#ifndef MS2_GMS2
     nCount = m_arrLearnSkillIds.size();
     for (size_t i = 0; i < nCount; ++i)
     {
         if (m_arrLearnSkillIds[i] == (unsigned)nSkillId)
             return m_arrLearnSkillLevels[i];
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -154,29 +163,36 @@ int CSkillSetTable::Load()
         XmlGetBool((class TiXmlElement*)(pNode), "slotLock", spSet->m_nSlotLock);
         CString strSkillIds = Unk_ReadString((class Unk_XmlNode*)(pNode), "skillIDs", CString(""));
         CString strSkillLevels = Unk_ReadString((class Unk_XmlNode*)(pNode), "skillLevels", CString(""));
+#ifndef MS2_GMS2
         CString strLearnIds = Unk_ReadString((class Unk_XmlNode*)(pNode), "learnSkillIDs", CString(""));
         CString strLearnLevels = Unk_ReadString((class Unk_XmlNode*)(pNode), "learnSkillLevels", CString(""));
+#endif  // !MS2_GMS2
         CString strItemIds = Unk_ReadString((class Unk_XmlNode*)(pNode), "itemIDs", CString(""));
         XmlSplit(strSkillIds, spSet->m_arrSkillIds, ",");
         XmlSplit(strSkillLevels, spSet->m_arrSkillLevels, ",");
+#ifndef MS2_GMS2
         XmlSplit(strLearnIds, spSet->m_arrLearnSkillIds, ",");
         XmlSplit(strLearnLevels, spSet->m_arrLearnSkillLevels, ",");
+#endif  // !MS2_GMS2
         XmlSplit(strItemIds, spSet->m_arrItemIds, ",");
-        if (spSet->m_arrSkillIds.size() != spSet->m_arrSkillLevels.size())
+        if (spSet->m_arrSkillIds.size /*GMS2 m_arrSkillIds.GetCount*/() != spSet->m_arrSkillLevels.size /*GMS2 m_arrSkillLevels.GetCount*/())
         {
             Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml 형식이 잘못 되었습니다[<ms2> {0}]", strPath);
             return 0;
         }
+#ifndef MS2_GMS2
         if (spSet->m_arrLearnSkillIds.size() != spSet->m_arrLearnSkillLevels.size())
         {
             Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml 형식이 잘못 되었습니다[<ms2> {0}]", strPath);
             return 0;
         }
+#endif  // !MS2_GMS2
         m_map.SetAt(spSet->m_nId, spSet);
     }
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x14080a610
 void CSkillSetTable::CheckInit()
 {
@@ -187,6 +203,7 @@ void CSkillSetTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14080b4e0
 void CSkillSetTable::SetInit(bool b)

@@ -41,7 +41,7 @@ void CGuideConditionCountInDoorInstallItem::vfunc_5()
 MS2_REPLACE_METHOD(0x1413A9A50, CGuideConditionCountInDoorInstallItem, vfunc_5, 101, 0x956B69E9);
 
 // @0x1413a9ac0
-int CGuideConditionCountInDoorInstallItem::FUN_1413a9ac0()
+int /*GMS2 __declspec(noinline) int*/ CGuideConditionCountInDoorInstallItem::FUN_1413a9ac0()
 {
     ATL::CAtlArray<MS2Ptr<CItem> > items;
     g_143ab2a90.GetItemsInCategory(4, items);

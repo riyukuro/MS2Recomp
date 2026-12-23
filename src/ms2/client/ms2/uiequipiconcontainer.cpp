@@ -47,6 +47,7 @@ UIEquipIconContainer::~UIEquipIconContainer()
     m_28.RemoveAll();
 }
 
+#ifndef MS2_GMS2
 // @0x140e2a090
 MS2Ptr<ASEquipIcon> UIEquipIconContainer::EquipItem(int nSlot, MS2Ptr<CItem> pItem, MS2Ptr<AScript> pSrc, MS2Ptr<Customize> pOutfit)
 {
@@ -94,9 +95,59 @@ MS2Ptr<ASEquipIcon> UIEquipIconContainer::EquipItem(int nSlot, MS2Ptr<CItem> pIt
     return pIcon;
 }
 
+#else   // MS2_GMS2
+int GetSlotType(CString strName);                                           // the number of a slot name
+// @gms 0x140785340 ?EquipItem@UIEquipIconContainer@@QEAA?AV?$MS2Ptr@VASEquipIcon@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$MS2Ptr@VCItem@@@@V?$MS2Ptr@VAScript@@@@V?$MS2Ptr@VCustomize@@@@@Z
+MS2Ptr<ASEquipIcon> UIEquipIconContainer::EquipItem(const CStringA& nSlot, MS2Ptr<CItem> pItem, MS2Ptr<AScript> pSrc, MS2Ptr<Customize> pOutfit)
+{
+    MS2Ptr<ASEquipIcon> pIcon = GetEquipIcon(nSlot);
+    if (pIcon == 0)
+        pIcon = CreateEquipIcon(nSlot, pItem, pSrc);
+    else
+        pIcon = ChangeEquipIcon(pIcon, nSlot, pItem, pSrc);
+    if (nSlot == "CL" || nSlot == "PA" || nSlot == "LH" || nSlot == "RH")
+    {
+        if (pOutfit == 0)
+            return pIcon;
+        CStringA nOther;
+        if (nSlot == "CL")
+            nOther = "PA";
+        else if (nSlot == "PA")
+            nOther = "CL";
+        else if (nSlot == "LH")
+            nOther = "RH";
+        else if (nSlot == "RH")
+            nOther = "LH";
+        MS2Ptr<ASEquipIcon> pOther = GetEquipIcon(nOther);
+        if (pOther.get() != 0)
+        {
+            Customize::ItemMap mapItems(17, 0.75f, 0.25f, 2.25f, 10);
+            pOutfit->GetAddedItems(mapItems);
+            bool bRemove = true;
+            for (POSITION pos = mapItems.GetStartPosition(); pos != 0; mapItems.GetNext(pos))
+            {
+                MS2Ptr<CItem> pOne = mapItems.GetValueAt(pos);
+                if (pOne == 0)
+                    continue;
+                if (((CItem*)pOne)->GetItemId() == pOther->GetItemId())
+                    bRemove = false;
+            }
+            if (bRemove)
+            {
+                UnEquipItem(nOther);
+                pOther = 0;
+            }
+        }
+        if ((bool)pItem.get() && ((CItem*)pItem)->GetData() && ((CItem*)pItem)->GetData()->IsAnyHandModel())
+            m_70 = GetSlotType(nSlot);
+    }
+    return pIcon;
+}
+
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140E2A090, UIEquipIconContainer, EquipItem, 1436, 0xC34A9A15);
 // @0x140e2a640
-void UIEquipIconContainer::FUN_140e2a640(int nSlot)
+void UIEquipIconContainer::FUN_140e2a640(int /*GMS2 const CStringA&*/ nSlot)
 {
     UnEquipItem(nSlot);
 }
@@ -120,7 +171,7 @@ void UIEquipIconContainer::SetVisible(int nVisible)
 
 MS2_REPLACE_METHOD(0x140E2A6E0, UIEquipIconContainer, SetVisible, 82, 0xF786E9B1);
 // @0x140e2a740
-MS2Ptr<ASEquipIcon> UIEquipIconContainer::GetEquipIcon(int nSlot)
+MS2Ptr<ASEquipIcon> UIEquipIconContainer::GetEquipIcon(int /*GMS2 const CStringA&*/ nSlot)
 {
     MS2Ptr<ASEquipIcon> pIcon(0);
     if (!m_28.IsEmpty())
@@ -132,10 +183,10 @@ MS2_REPLACE_METHOD(0x140E2A740, UIEquipIconContainer, GetEquipIcon, 145, 0xCB8B7
 // @0x140e2a7e0
 int UIEquipIconContainer::GetHandSlot(MS2Ptr<CItemData> pItem)
 {
-    if (!reinterpret_cast<Unk_ItemEquipData*>(pItem.operator->())->FUN_14053d510())
-        return 0;
-    MS2Ptr<ASEquipIcon> pA = GetEquipIcon(4);
-    MS2Ptr<ASEquipIcon> pB = GetEquipIcon(5);
+    if (!reinterpret_cast<Unk_ItemEquipData*>(pItem.operator->())->FUN_14053d510 /*GMS2 IsAnyHandModel*/())
+        return 0 /*GMS2 0x14*/;
+    MS2Ptr<ASEquipIcon> pA = GetEquipIcon(4 /*GMS2 "LH"*/);
+    MS2Ptr<ASEquipIcon> pB = GetEquipIcon(5 /*GMS2 "RH"*/);
     if (pA == 0 && pB == 0)
         return 5;
     if (pA == 0)
@@ -146,7 +197,7 @@ int UIEquipIconContainer::GetHandSlot(MS2Ptr<CItemData> pItem)
 }
 
 // @0x140e2a990
-MS2Ptr<ASEquipIcon> UIEquipIconContainer::CreateEquipIcon(int nSlot, MS2Ptr<CItem> pItem, MS2Ptr<AScript> pSrc)
+MS2Ptr<ASEquipIcon> UIEquipIconContainer::CreateEquipIcon(int /*GMS2 const CStringA&*/ nSlot, MS2Ptr<CItem> pItem, MS2Ptr<AScript> pSrc)
 {
     if (pSrc == 0)
         return MS2Ptr<ASEquipIcon>(0);
@@ -158,7 +209,11 @@ MS2Ptr<ASEquipIcon> UIEquipIconContainer::CreateEquipIcon(int nSlot, MS2Ptr<CIte
     m_28.SetAt(nSlot, pIcon);
     if (m_18.get() != 0)
     {
+#ifndef MS2_GMS2
         Scaleform::GFx::Value vInfo = m_18->Invoke("equipItem", (unsigned int)nSlot, Scaleform::GFx::Value(pSrc->GetValue()));
+#else   // MS2_GMS2
+        Scaleform::GFx::Value vInfo = m_18->Invoke("equipItem", nSlot, Scaleform::GFx::Value(pSrc->GetValue()));
+#endif  // !MS2_GMS2
         MS2Ptr<ASUIComponent> pComp(new ASUIComponent(vInfo, 2));
         pIcon->FUN_1409b91a0(pComp);
     }
@@ -167,7 +222,7 @@ MS2Ptr<ASEquipIcon> UIEquipIconContainer::CreateEquipIcon(int nSlot, MS2Ptr<CIte
 
 MS2_REPLACE_METHOD(0x140E2A990, UIEquipIconContainer, CreateEquipIcon, 976, 0x1FEF0C2F);
 // @0x140e2ad70
-MS2Ptr<ASEquipIcon> UIEquipIconContainer::ChangeEquipIcon(MS2Ptr<ASEquipIcon> pIcon, int nSlot, MS2Ptr<CItem> pItem, MS2Ptr<AScript> pSrc)
+MS2Ptr<ASEquipIcon> UIEquipIconContainer::ChangeEquipIcon(MS2Ptr<ASEquipIcon> pIcon, int /*GMS2 const CStringA&*/ nSlot, MS2Ptr<CItem> pItem, MS2Ptr<AScript> pSrc)
 {
     if (pIcon == 0)
         return MS2Ptr<ASEquipIcon>(0);
@@ -175,14 +230,18 @@ MS2Ptr<ASEquipIcon> UIEquipIconContainer::ChangeEquipIcon(MS2Ptr<ASEquipIcon> pI
     pIcon->SetItem(pItem);
     if ((bool)m_18.get() && (bool)pIcon->FUN_1409b92e0().get())
     {
+#ifndef MS2_GMS2
         m_18->Invoke("changeEquipItem", Scaleform::GFx::Value(pIcon->FUN_1409b92e0()->GetValue()), FUN_140719210(nSlot), Scaleform::GFx::Value(pSrc->GetValue()));
+#else   // MS2_GMS2
+        m_18->Invoke("changeEquipItem", Scaleform::GFx::Value(pIcon->FUN_1409b92e0()->GetValue()), nSlot, Scaleform::GFx::Value(pSrc->GetValue()));
+#endif  // !MS2_GMS2
     }
     return pIcon;
 }
 
 MS2_REPLACE_METHOD(0x140E2AD70, UIEquipIconContainer, ChangeEquipIcon, 962, 0x0958F663);
 // @0x140e2b140
-void UIEquipIconContainer::UnEquipItem(int nSlot)
+void UIEquipIconContainer::UnEquipItem(int /*GMS2 const CStringA&*/ nSlot)
 {
     if (m_28.IsEmpty())
         return;
@@ -197,6 +256,7 @@ void UIEquipIconContainer::UnEquipItem(int nSlot)
 }
 
 MS2_REPLACE_METHOD(0x140E2B140, UIEquipIconContainer, UnEquipItem, 395, 0x38131CDE);
+#ifndef MS2_GMS2
 // @0x140e2b2d0
 // MS2-FUNCTIONAL: frame is 0x10 larger (the exe's ASArgList is 0x18 bytes; the shared asdata.h placeholder says 0x20)
 inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, unsigned int a1, Scaleform::GFx::Value a2)
@@ -207,6 +267,17 @@ inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, unsigned int 
     SetValue(&args[1], a2);
     return FUN_1422bb8f0(szMethod, args);
 }
+#else   // MS2_GMS2
+// @gms 0x140786790 ?Invoke@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V234@@Z
+inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, CString a1, Scaleform::GFx::Value a2)
+{
+    ASArgList args;
+    args.resize(2);
+    SetString(&args[0], a1);
+    SetValue(&args[1], a2);
+    return FUN_1422bb8f0(szMethod, args);
+}
+#endif  // !MS2_GMS2
 
 // @0x140e2b3d0
 // MS2-FUNCTIONAL: frame is 0x10 larger (the exe's ASArgList is 0x18 bytes; the shared asdata.h placeholder says 0x20)

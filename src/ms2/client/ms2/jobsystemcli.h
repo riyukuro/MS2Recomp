@@ -8,6 +8,7 @@
 
 class PCBase;
 
+#ifndef MS2_GMS2
 class JobSystemCli : public JobSystem
 {
 public:
@@ -49,3 +50,6 @@ private:
 };
 MS2_CHECK_SIZE(JobSystemCli, 0xb8);
 MS2_CHECK_OFFSET(JobSystemCli, m_pOwner, 0xb0);
+#else   // MS2_GMS2
+#include "ms2/client/ms2/jobsystemcli_gms2.h"
+#endif  // !MS2_GMS2

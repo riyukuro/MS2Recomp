@@ -444,6 +444,27 @@ void UISwfEntityManager::vfunc_2()
 }
 MS2_REPLACE_METHOD(0x1422D23B0, UISwfEntityManager, vfunc_2, 354, 0xD666BB04);
 
+
+#ifdef MS2_GMS2
+// @gms 0x1412df040 ?GmsVfunc_3@UISwfEntityManager@@UEAAXXZ
+void UISwfEntityManager::GmsVfunc_3()
+{
+    POSITION pos = m_listLoaded.GetHeadPosition();
+    while (pos)
+    {
+        POSITION posCur = pos;
+        m_listLoaded.GetNext(pos);
+        MS2Ptr<UISwfEntity> sp(GetLoadedEntity(posCur));
+        if (sp)
+        {
+            MS2Ptr<UISceneEntity> spScene(dynamic_cast<UISceneEntity*>(sp.get()));
+            if ((bool)spScene && !spScene->IsShown())
+                continue;
+            sp->GmsVfunc_12();
+        }
+    }
+}
+#endif  // MS2_GMS2
 // @0x1422d2520
 void UISwfEntityManager::vfunc_3()
 {

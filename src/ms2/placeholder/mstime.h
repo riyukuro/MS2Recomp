@@ -35,12 +35,12 @@ public:
     ATL::CTimeSpan operator-(const CMsTime&) const;                 // 0x1406c4a20
     CMsTime operator-(ATL::CTimeSpan span) const;                   // 0x1406c4a80
     CMsTime operator+(ATL::CTimeSpan span) const;                   // 0x1406c4ae0
-    bool operator==(const CMsTime&) const;                          // 0x1406c4b40
-    bool operator!=(const CMsTime&) const;                          // 0x1406c4ba0
-    bool operator<(const CMsTime&) const;                           // 0x1406c4c00
-    bool operator>(const CMsTime&) const;                           // 0x1406c4c60
-    bool operator<=(const CMsTime&) const;                          // 0x1406c4cc0
-    bool operator>=(const CMsTime&) const;                          // 0x1406c4d20
+    bool operator==(const CMsTime&) const /*GMS2 const throw()*/;                          // 0x1406c4b40
+    bool operator!=(const CMsTime&) const /*GMS2 const throw()*/;                          // 0x1406c4ba0
+    bool operator<(const CMsTime&) const /*GMS2 const throw()*/;                           // 0x1406c4c00
+    bool operator>(const CMsTime&) const /*GMS2 const throw()*/;                           // 0x1406c4c60
+    bool operator<=(const CMsTime&) const /*GMS2 const throw()*/;                          // 0x1406c4cc0
+    bool operator>=(const CMsTime&) const /*GMS2 const throw()*/;                          // 0x1406c4d20
     bool IsNull() const;                                            // 0x1406c4d80 (GetTime() == 0)
     int GetYear() const;                                            // 0x1406c4dc0
     int GetMonth() const;                                           // 0x1406c4e30
@@ -83,3 +83,21 @@ public:
 };
 MS2_CHECK_SIZE(CMsTime,16);
 MS2_CHECK_OFFSET(CMsTime, m_bLocal, 8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CMsTime__ctor
+inline CMsTime::CMsTime(__time64_t t)
+{
+    Init(t, false);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CMsTime__SetTimeZone
+inline void CMsTime::SetTimeZone(int zoneSeconds, int dstHours)
+{
+    s_bTimeZoneSet = true;
+    s_nZoneSeconds = zoneSeconds;
+    s_nDstHours = dstHours;
+}
+#endif
+#endif  // MS2_GMS2

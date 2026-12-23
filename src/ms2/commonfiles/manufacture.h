@@ -28,3 +28,13 @@ public:
     int m_3c;                                               // +0x3c
 };
 MS2_CHECK_SIZE(CManufacture, 0x40);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CManufacture__GetDuration
+inline int CManufacture::GetDuration()
+{
+    return m_38;
+}
+#endif
+#endif  // MS2_GMS2

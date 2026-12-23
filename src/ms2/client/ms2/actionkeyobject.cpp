@@ -1091,7 +1091,7 @@ MS2_REPLACE_METHOD(0x140956290, PortalAction, OpenDungeonRoomDialog, 119, 0x70B8
 void PortalAction::SendRoomDungeon()
 {
     COutPacket packet(static_cast<int>(SendOp::RoomDungeon));
-    packet.Encode1(9);
+    packet.Encode1(9 /*GMS2 0xa*/);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x140956310, PortalAction, SendRoomDungeon, 75, 0xAAB9ED2B);
@@ -1239,6 +1239,11 @@ void BuyCubeAction::vfunc_2()
         if (UIRealEstateDialog* pDialog = Unk_GetUI<UIRealEstateDialog>(0x4e76))
             pDialog->SetGroupAndMapId(m_n18, WorldService::GetInstance()->GetFieldId());
     }
+
+#ifdef MS2_GMS2
+    else if (nError == 0x22)
+        TSingleton<CUIService>::GetInstance()->ShowLackMeratAsk();
+#endif  // MS2_GMS2
     else
     {
         ShowMessageBox(spHouse->GetMessageText(nError), 0, 0, L"");
@@ -1671,7 +1676,11 @@ Unk_WsC_GameObj* InteractNpcAction::FindInteractNpc()
     }
     if (!pNpc)
         return 0;
+#ifndef MS2_GMS2
     if (reinterpret_cast<PCBase*>(pNpc)->IsDead() == 1)
+#else   // MS2_GMS2
+    if (reinterpret_cast<PCBase*>(pNpc)->IsDeadState() == 1)
+#endif  // !MS2_GMS2
         return 0;
     if (reinterpret_cast<CNpc*>(pNpc)->GetNpcData()->m_interact.m_strFunction.GetLength() < 1)
         return 0;
@@ -2246,6 +2255,10 @@ int HoldAction::vfunc_1()
     return 1;
 }
 MS2_REPLACE_METHOD(0x14095C060, HoldAction, vfunc_1, 649, 0x9CD66B21);
+
+#ifdef MS2_GMS2
+extern Unk_Inventory g_143ab2a90;
+#endif  // MS2_GMS2
 // @0x14095c2f0
 void HoldAction::vfunc_2()
 {
@@ -2262,6 +2275,18 @@ void HoldAction::vfunc_2()
         return;
     if (pPlayer->GetCurStateId() == 0x20)
     {
+
+#ifdef MS2_GMS2
+        if (m_nNpcId == 11400002)                      // the glider of the survival maps: use it as an item
+        {
+            unsigned nItemId = SURVIVAL_GLIDER_ITEM;
+            pPlayer->m_kSkinValues.GetUInt(SURVIVAL_SKIN_GLIDER, nItemId);
+            MS2Ptr<CItem> spItem = g_143ab2a90.FUN_140a5e2e0(nItemId);
+            if (spItem && reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053c8b0() && spItem->FUN_140528980() == true
+                && g_143ab2a90.FUN_140a635f0(spItem.get()) == 1)
+                return;
+        }
+#endif  // MS2_GMS2
         pPlayer->vfunc_59(6, 0, 0, 0);
     }
     else if (pPlayer->GetRidee())
@@ -2663,7 +2688,7 @@ MS2_REPLACE_METHOD(0x14095E110, HomemadeCubeAction, vfunc_6, 685, 0x2F692C76);
 // @0x14095e440
 int HomemadeCubeAction::IsCubeUsable(MS2Ptr<CHomemadeCubeObject> spCube)
 {
-    return spCube->FUN_141229000(1);
+    return spCube->FUN_141229000(1 /*GMS2 */);
 }
 MS2_REPLACE_METHOD(0x14095E440, HomemadeCubeAction, IsCubeUsable, 66, 0xCD5963F8);
 // @0x14095e0d0
@@ -3052,7 +3077,7 @@ CStringW QuestUserFindAction::vfunc_6()
     CStringW strKey = L"s_action_questUserFind";
     CStringW strQuestKey;
     strQuestKey.Format(L"%s_%d", (const wchar_t*)strKey, m_n20);
-    CStringW strText = FUN_14028dfa0<CStringW>(strQuestKey, strName);
+    CStringW strText = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(strQuestKey, strName);
     if (!strText.IsEmpty())
         return strText;
     return FUN_14028dfa0<CStringW>(strKey, strName);

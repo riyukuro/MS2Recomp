@@ -104,3 +104,16 @@ MS2_CHECK_SIZE(CMainSystem, 0xd0);
 MS2_CHECK_OFFSET(CMainSystem, m_pScheduler, 0x28);
 MS2_CHECK_OFFSET(CMainSystem, m_strDataPath, 0xa8);
 MS2_CHECK_OFFSET(CMainSystem, m_kCategory, 0xc8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+__int64 GetServerTime();
+#ifndef MS2_GMS2_SKIP_GetServerTime
+inline __int64 GetServerTime()
+{
+    CMainSystem* p = TSingleton<CMainSystem>::s_instance;
+    return p == 0 ? 0 : p->GetServerTime();
+}
+#endif
+#define MS2_GMS2_LATE_CMainSystem__GetGameTime    // body: ms2_gms2_late.h
+#endif  // MS2_GMS2

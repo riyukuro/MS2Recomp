@@ -1,0 +1,32 @@
+56706 functions of 1754 units: exact 51355 near 2723 miss 2202 callee 251 nosym 126 nofile 49; exact+callee 91.0%
+rows paired by their own evidence: 46242 of 51238 exact or callee (90.2%)
+rows named by objname.py because an object of ours has the same code, so exact by selection: 5364 of 5468 exact or callee (98.1%)
+
+share of the whole image, primary functions
+bucket	functions	paired	in units we build	exact or callee	same code as KMS (matched there, not exact here)	exact by count	by bytes	with same code by count	by bytes
+all	71014	57761	50914	45919	14773	64.7%	44.6%	85.5%	60.5%
+game	39817	33508	37203	33015	443	82.9%	62.6%	84.0%	63.1%
+engine	14023	11548	1526	1386	10510	9.9%	8.3%	84.8%	72.8%
+scaleform	10965	9188	9845	9257	1081	84.4%	75.4%	94.3%	80.9%
+boundary	2855	471	2096	2045	127	71.6%	55.1%	76.1%	57.0%
+lib:Lua	977	933	3	2	878	0.2%	0.0%	90.1%	65.7%
+lib:CEF	929	896	125	119	784	12.8%	18.2%	97.2%	93.4%
+cri	483	482	0	0	468	0.0%	0.0%	96.9%	3.5%
+lib:Crypto++	267	248	50	43	199	16.1%	8.5%	90.6%	77.1%
+lib:expat	157	108	1	1	88	0.6%	0.6%	56.7%	30.9%
+lib:libjpeg	151	151	1	0	140	0.0%	0.0%	92.7%	83.6%
+lib:libpng	104	25	0	0	1	0.0%	0.0%	1.0%	0.2%
+lib:fmt	80	27	2	2	1	2.5%	0.3%	3.8%	0.6%
+lib:PathEngine / PhysX	63	45	47	39	2	61.9%	36.2%	65.1%	40.2%
+crt	46	46	0	0	0	0.0%	0.0%	0.0%	0.0%
+lib:zlib	31	30	0	0	21	0.0%	0.0%	67.7%	57.7%
+lib:PCRE	25	16	0	0	7	0.0%	0.0%	28.0%	3.4%
+lib:Other	23	23	4	4	19	17.4%	6.5%	100.0%	100.0%
+lib:Unidentified	10	10	5	5	4	50.0%	7.4%	90.0%	100.0%
+lib:nxa	5	3	3	0	0	0.0%	0.0%	0.0%	0.0%
+lib:PC-bang check	3	3	3	1	0	33.3%	2.5%	33.3%	2.5%
+
+units that do not compile (3)
+client/ms2/cameramode.cpp
+client/ms2/uiadditionalcontroldialog.cpp
+client/ms2/uitimergaugedialog.cpp

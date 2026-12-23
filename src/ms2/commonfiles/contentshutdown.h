@@ -7,7 +7,7 @@ class Unk_ShutdownInput;
 class CContentShutdown {
 public:
     CContentShutdown();   // inline COMDAT: Clear()
-    enum Content { None = 0, End = 117 };
+    enum Content { None = 0, End = 117 /*GMS2 118*/ };
     void Encode(Unk_ShutdownOutput&);
     void Decode(Unk_ShutdownInput&);
     int Get(Content);

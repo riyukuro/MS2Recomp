@@ -189,6 +189,7 @@ RankingArenaData* CRankingArenaDataTable::GetGradeOfRating(int nRating)
         return &m_aGrades[nFound - 1];
 }
 
+#ifndef MS2_GMS2
 // @0x1407692e0
 void CRankingArenaDataTable::CheckInit()
 {
@@ -199,6 +200,7 @@ void CRankingArenaDataTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // the UCRT memmove_s this TU's CString code inlines
 // @0x1407693a0

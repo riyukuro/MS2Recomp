@@ -40,7 +40,11 @@ public:
 class Unk_PvPRankEntry
 {
 public:
+#ifndef MS2_GMS2
     bool HasRank();                                           // the player has a rank
+#else   // MS2_GMS2
+    bool HasRank() { return m_nDamage > 0; }                  // the player has a rank
+#endif  // !MS2_GMS2
 
     __int64 m_nCharId;                  // +0x00
     CStringW m_strName;                 // +0x08
@@ -56,7 +60,11 @@ class Unk_PvPRankTable { };                                         // the rank 
 class Unk_PvPRankService                                            // the game-mode service
 {
 public:
+#ifndef MS2_GMS2
     Unk_PvPRankEntry* GetRankEntry(int nRank);                     // the row of a rank
+#else   // MS2_GMS2
+    Unk_PvPRankEntry* GetRankEntry(int nRank) { return (Unk_PvPRankEntry*)reinterpret_cast<Unk_PvpTimer*>(&m_table)->FUN_141017fb0(nRank); }
+#endif  // !MS2_GMS2
     int GetRankCount() { return reinterpret_cast<Unk_PvpTimer*>(&m_table)->GetRowCount(); }         // 0x141344a80 the row count
 private:
     void* m_pad_00;
@@ -71,7 +79,22 @@ MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 
 // The AS root with the two-argument Invoke ("showLastResult").
 class Unk_PrScript : public AScript { };
+#ifndef MS2_GMS2
 class Unk_RsScript { public: Scaleform::GFx::Value FUN_14129cce0(const char* szMethod, int a1, CStringW a2); };   // C3: unit-local view (def in unit_14129ba60); Invoke(int, string)
+#else   // MS2_GMS2
+class Unk_RsScript
+{
+public:
+    Scaleform::GFx::Value FUN_14129cce0(const char* szMethod, int a1, CStringW a2)
+    {
+        ASArgList args;
+        args.resize(2);
+        FUN_1422bccb0(&args[0], a1);
+        FUN_1422bcea0(&args[1], (const wchar_t*)a2);
+        return reinterpret_cast<AScript*>(this)->FUN_1422bb8f0(szMethod, args);
+    }
+};
+#endif  // !MS2_GMS2
 
 template <class A, class B> CStringW FormatStringId(int nId, const A& a, const B& b);
 int FUN_1418fc760(const char* szEvent, void* a2, int a3, void* a4);
@@ -80,8 +103,11 @@ void FUN_140710590(COutPacket& packet);
 // @0x1413439a0
 UIPvPResultDialog::UIPvPResultDialog()
 {
+#ifndef MS2_GMS2
     m_178 = 2;
     m_17c = 0x55d4a86;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     m_180 = -1;
     SetTweenEnabled(1);
 }
@@ -160,15 +186,16 @@ void UIPvPResultDialog::SetLastResult(int nRank)
     CStringW strText(L"");
     if (0 < m_180)
     {
-        strText = FormatStringId<CStringW, int>(0x401, TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, m_17c), m_180);
+        strText = FormatStringId<CStringW, int>(0x401, TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, m_17c /*GMS2 0x55d4a86*/), m_180);
         m_30->Invoke("setRewardText", strText);
-        MS2Ptr<CItemData> spItem = FUN_14053f870(m_17c);
+        MS2Ptr<CItemData> spItem = FUN_14053f870(m_17c /*GMS2 0x55d4a86*/);
         if ((CItemData*)spItem != 0)
             m_30->Invoke("setRewardIcon", reinterpret_cast<Unk_PrItemData*>(spItem.operator->())->GetIconPath());
     }
     reinterpret_cast<Unk_RsScript*>(m_30.operator->())->FUN_14129cce0("showLastResult", m_180, strText);
 }
 
+#ifndef MS2_GMS2
 // @0x1413440a0
 void UIPvPResultDialog::FUN_1413440a0()
 {
@@ -180,6 +207,8 @@ void UIPvPResultDialog::FUN_1413440a0()
         m_17c = reinterpret_cast<CPvPInfo*>(pPC->GetPvPInfo().operator->())->GetRewardItemId();
     }
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x141344210
 bool UIPvPResultDialog::FUN_141344210(ASObj* pObj, int nRank, Unk_PvPRankEntry* pEntry)
@@ -191,7 +220,7 @@ bool UIPvPResultDialog::FUN_141344210(ASObj* pObj, int nRank, Unk_PvPRankEntry* 
         return false;
     PCBase* pOther = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1530(pEntry->m_nCharId));
     CString strIcon("");
-    MS2Ptr<CItemData> spItem = FUN_14053f870(m_17c);
+    MS2Ptr<CItemData> spItem = FUN_14053f870(m_17c /*GMS2 0x55d4a86*/);
     if ((CItemData*)spItem != 0)
         strIcon = reinterpret_cast<Unk_PrItemData*>(spItem.operator->())->GetIconPath();
     pObj->SetIntMember("rank", nRank);
@@ -212,6 +241,7 @@ bool UIPvPResultDialog::FUN_141344210(ASObj* pObj, int nRank, Unk_PvPRankEntry* 
         else
             pObj->SetIntMember("job", 0);
         int nCount = 0;
+#ifndef MS2_GMS2
         if (pEntry->m_bOnline == 0)
         {
             nCount = 0;
@@ -238,6 +268,23 @@ bool UIPvPResultDialog::FUN_141344210(ASObj* pObj, int nRank, Unk_PvPRankEntry* 
             else if (m_178 == 5)
                 nCount = *Client::Constants::GetInstance()->PvpOnePunchRewardCount[9].Get();
         }
+#else   // MS2_GMS2
+        if (pEntry->m_bOnline)
+        {
+            if (pEntry->HasRank())
+            {
+                if (0 < nRank && nRank < 11)
+                {
+                    nCount = *Client::Constants::GetInstance()->PvpFFARewardCount[nRank - 1].Get();
+                    nCount = nCount + *Client::Constants::GetInstance()->PvpFFAAdditionRewardRate.Get() * pEntry->m_nKill;
+                }
+            }
+            else
+            {
+                nCount = *Client::Constants::GetInstance()->PvpFFARewardCount[9].Get();
+            }
+        }
+#endif  // !MS2_GMS2
         pObj->SetStringMember("rewardIcon", strIcon);
         pObj->SetIntMember("rewardCount", nCount);
     }

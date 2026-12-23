@@ -354,6 +354,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/stanceleveldata.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cstringtable.h"
+#endif  // MS2_GMS2
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
 public:
@@ -689,6 +693,7 @@ int AdditionalActionSkill::FUN_140170b50(TiXmlElement* pElem, CString strName)
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x140170b90
 AdditionalData::AdditionalData()
     : m_nID(0), m_eMainType(BuffMainType_None), m_bIsDebuff(false), m_nCategory(0),
@@ -888,11 +893,16 @@ AdditionalData* AdditionalLevelData::GetParent()
     return m_pParent;
 }
 MS2_REPLACE_METHOD(0x140171800, AdditionalLevelData, GetParent, 15, 0xBBB219C9);
+#endif  // !MS2_GMS2
 
 // @0x140171820
 unsigned AdditionalLevelData::GetID()
 {
+#ifndef MS2_GMS2
     return m_pParent->GetID();
+#else   // MS2_GMS2
+    return m_nID;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140171820, AdditionalLevelData, GetID, 28, 0x38E5F7D7);
 
@@ -913,17 +923,26 @@ MS2_REPLACE_METHOD(0x140171870, AdditionalLevelData, GetGroup, 14, 0xBA6447E3);
 // @0x140171890
 bool AdditionalLevelData::IsBuff()
 {
+#ifndef MS2_GMS2
     return !m_pParent->IsDebuff();
+#else   // MS2_GMS2
+    return m_nBuffType == 1;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140171890, AdditionalLevelData, IsBuff, 58, 0xD2D99F17);
 
 // @0x1401718d0
 BuffMainType AdditionalLevelData::GetMainType()
 {
+#ifndef MS2_GMS2
     return m_pParent->GetMainType();
+#else   // MS2_GMS2
+    return m_eMainType;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1401718d0, AdditionalLevelData, GetMainType, 28, 0x8D70E619);
 
+#ifndef MS2_GMS2
 // @0x140171900
 bool AdditionalLevelData::IsDifferent(const AdditionalLevelData& o)
 {
@@ -1387,6 +1406,7 @@ bool AdditionalLevelData::Load(TiXmlElement* pElem)
     return true;
 }
 MS2_REPLACE_METHOD(0x140172a30, AdditionalLevelData, Load, 9369, 0xE0D30C1F);
+#endif  // !MS2_GMS2
 
 // @0x140174ee0
 bool AdditionalLevelData::HasRevival()
@@ -1441,6 +1461,7 @@ bool AdditionalLevelData::IsDotBuff()
 }
 MS2_REPLACE_METHOD(0x140175110, AdditionalLevelData, IsDotBuff, 90, 0x02CC46B3);
 
+#ifndef MS2_GMS2
 // @0x140175170
 bool AdditionalLevelData::HasChainSkill()
 {
@@ -1452,6 +1473,7 @@ bool AdditionalLevelData::HasChainSkill()
     return false;
 }
 MS2_REPLACE_METHOD(0x140175170, AdditionalLevelData, HasChainSkill, 115, 0xFCC34BD1);
+#endif  // !MS2_GMS2
 
 // @0x1401751f0
 bool AdditionalLevelData::IsSpread()
@@ -1482,19 +1504,20 @@ bool AdditionalLevelData::IsHideBuffIcon()
 MS2_REPLACE_METHOD(0x140175290, AdditionalLevelData, IsHideBuffIcon, 70, 0x1C424E11);
 
 // @0x1401752e0
-bool AdditionalLevelData::IsInfinitySP()
+bool /*GMS2 int*/ AdditionalLevelData::IsInfinitySP()
 {
     return m_ui.m_bInfinitySP;
 }
 MS2_REPLACE_METHOD(0x1401752e0, AdditionalLevelData, IsInfinitySP, 18, 0x3D345621);
 
 // @0x140175300
-bool AdditionalLevelData::IsVisibleItemOption()
+bool /*GMS2 int*/ AdditionalLevelData::IsVisibleItemOption()
 {
     return m_ui.m_bVisibleItemOption;
 }
 MS2_REPLACE_METHOD(0x140175300, AdditionalLevelData, IsVisibleItemOption, 18, 0x01DAD13E);
 
+#ifndef MS2_GMS2
 // @0x140175320
 void AdditionalLevelData::LoadOverlapKeepEffect(TiXmlElement* pElem)
 {
@@ -1540,6 +1563,7 @@ void AdditionalLevelData::LoadOverlapKeepEffect(TiXmlElement* pElem)
     }
 }
 MS2_REPLACE_METHOD(0x140175320, AdditionalLevelData, LoadOverlapKeepEffect, 911, 0x7D2DB257);
+#endif  // !MS2_GMS2
 
 // @0x1401756c0
 CString AdditionalLevelData::GetIcon()
@@ -1574,6 +1598,7 @@ bool AdditionalLevelData::HasSA(SAType eType) const
 }
 MS2_REPLACE_METHOD(0x140175790, AdditionalLevelData, HasSA, 90, 0x98781FA0);
 
+#ifndef MS2_GMS2
 // @0x1401757f0
 void AdditionalLevelData::LoadCondition(TiXmlElement* pElem)
 {
@@ -1633,6 +1658,7 @@ void AdditionalLevelData::LoadCondition(TiXmlElement* pElem)
     }
 }
 MS2_REPLACE_METHOD(0x1401757f0, AdditionalLevelData, LoadCondition, 1923, 0x4B39D991);
+#endif  // !MS2_GMS2
 
 // @0x140175f80
 void Unk_AdditionalOwner::Encode(COutputStream* pStream)
@@ -1743,7 +1769,9 @@ inline bool AdditionalLevelData::MotionProperty::IsDifferent(const MotionPropert
     if (m_nNoFly != o.m_nNoFly) return true;
     if (m_nSuperArmor != o.m_nSuperArmor) return true;
     if (m_eSuperArmorApplyFieldType != o.m_eSuperArmorApplyFieldType) return true;
+#ifndef MS2_GMS2
     if (!IsSameVector(m_vClearCondition, o.m_vClearCondition)) return true;
+#endif  // !MS2_GMS2
     if (m_nSkillUseDisable != o.m_nSkillUseDisable) return true;
     if (m_setSkillUseDisableIDs != o.m_setSkillUseDisableIDs) return true;
     if (m_fFixedZRotation != o.m_fFixedZRotation) return true;
@@ -1768,7 +1796,11 @@ inline void AdditionalLevelData::MotionProperty::Clear()
     m_eSuperArmorApplyFieldType = ApplyFieldType_None;
     m_nSkillUseDisable = 0;
     m_bIgnoreOptimalHideStartEffect = false;
+#ifndef MS2_GMS2
     m_vClearCondition.clear();
+#else   // MS2_GMS2
+    m_listClearCondition.RemoveAll();
+#endif  // !MS2_GMS2
     m_setSkillUseDisableIDs.clear();
     m_fFixedZRotation = 0;
     m_strStunAnimation.Empty();
@@ -1907,6 +1939,7 @@ bool AdditionalLevelData::ShieldProperty::FUN_140192900()
     return m_nHpValue != 0 || !IsNearlyEqual(m_fHpByTargetMaxHP, 0.0f);
 }
 
+#ifndef MS2_GMS2
 // @0x140192950
 inline bool AdditionalLevelData::InvokeEffectProperty::IsDifferent(const InvokeEffectProperty& o)
 {
@@ -1919,12 +1952,13 @@ inline bool AdditionalLevelData::InvokeEffectProperty::IsDifferent(const InvokeE
     if (m_vRates != o.m_vRates) return true;
     return false;
 }
+#endif  // !MS2_GMS2
 
 // @0x140192ac0
 int AdditionalLevelData::InvokeEffectProperty::FUN_140192ac0()
 {
     return (m_nSkillID != 0 || m_nEffectID != 0 || m_nSkillGroupID != 0 || m_nEffectGroupID != 0)
-        && !m_vTypes.empty() && !m_vValues.empty() && !m_vRates.empty();
+        && !m_vTypes.empty /*GMS2 m_vTypes.IsEmpty*/() && !m_vValues.empty /*GMS2 m_vValues.IsEmpty*/() && !m_vRates.empty /*GMS2 m_vRates.IsEmpty*/();
 }
 
 // @0x140192b60

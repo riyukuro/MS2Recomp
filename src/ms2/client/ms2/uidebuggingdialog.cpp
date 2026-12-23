@@ -60,6 +60,7 @@ class Unk_DbgEffectMgr
 {
 public:
 };
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: member view for the former free stand-ins
 {
 public:
@@ -68,6 +69,9 @@ public:
     void SetActor(int);
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 struct Unk_DbgConfig { char m_pad[0x2e8]; CString m_strMarkerEffect; };   // the client config
 class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
 struct Unk_DbgApp : public CWindowService { };         // cursor position
@@ -77,6 +81,7 @@ class Unk_ServiceManager* GetServiceManager();   // C3: was GetServiceManager
 ecr::SceneGraphService* FUN_1413f98b0();                                // the scene graph service
 #define DAT_143b01a60 (*(Vector3*)&efd::Point3::ZERO)          // C3: was extern Vector3 DAT_143b01a60
 // Depth-first walker over a scene graph (0x38 bytes; unrecovered class, symbols-manual rows shared with util.cpp).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -86,8 +91,11 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28; void* m_pad_30;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
-MS2_CHECK_SIZE(Unk_SceneWalker, 0x38);
+MS2_CHECK_SIZE(Unk_SceneWalker, 0x38 /*GMS2 0x30*/);
 void* FUN_140876480(void* pOut, int nCat);
 void* FUN_14208a860(unsigned __int64 nSize, unsigned nCat);
 CStringW FUN_14016a730(const char* sz, int n);                          // narrow text -> CStringW

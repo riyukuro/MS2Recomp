@@ -74,7 +74,11 @@ public:
     TabPtr FindTab(int nCategory, int nTabId);                              // 0x1407cb520
     TabPtr FindSubTab(TabPtr spTab, int nTabId);                            // 0x1407cb740 recursive
 
+#ifndef MS2_GMS2
     static void CheckInit();                                                // 0x1407cc720
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit) { s_bInit = bInit; }                    // 0x1407cda50
     static bool s_bInit;                                                    // DAT_143ab0fe8
 

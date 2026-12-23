@@ -170,7 +170,11 @@ bool CooltimeManager::Use(unsigned nCooltimeId)
         if (now < itReady->second)
         {
             if (GetLogString() != 0)
+#ifndef MS2_GMS2
                 Unk_AdditionalLog<unsigned>(GetLogString(), 0xb, 0x136, L"cooltimeID:{0} Has cooldown", nCooltimeId);
+#else   // MS2_GMS2
+                ;
+#endif  // !MS2_GMS2
             return false;
         }
         itReady->second = now + itTick->second;

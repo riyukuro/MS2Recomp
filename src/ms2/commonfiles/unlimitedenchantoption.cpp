@@ -13,7 +13,9 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\unlimitedenchantoption.cpp"
 // The exe's memcpy_s is a plain call (no /Oi expansion); the pragma must precede the inline copy.
 #include <vcruntime_string.h>
+#ifndef MS2_GMS2
 #pragma function(memcpy, memset)
+#endif  // !MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include <errno.h>
 #include <string.h>

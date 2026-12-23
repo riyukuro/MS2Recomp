@@ -39,7 +39,7 @@ public:
     MS2Ptr<CBlackMarketProduct> FindOwnProduct(unsigned __int64 qwId);   // product of the own list
     void AddSearchProduct(MS2Ptr<CBlackMarketProduct> sp);     // add to the search result
     MS2Ptr<CBlackMarketProduct> FindSearchProduct(unsigned __int64 qwId);   // product of the search result
-    size_t GetOwnProductCount();                                 // size of the own list
+    size_t /*GMS2 unsigned*/ GetOwnProductCount();                                 // size of the own list
     void GetOwnProducts(ProductList& out);                   // the own list as a list
     void OnOwnProductList(CInPacket& packet);                  // 1: the whole own list
     void OnOwnProductAdded(CInPacket& packet);                  // 2: one new own product

@@ -107,6 +107,10 @@ void* GetGameRule();   // C3: was GetGameRule
 
 // The animation registry: the default sequence of a model.
 int FUN_140b7f6a0(void* pSvc, const egf::EntityID& kId);   // C3: the real free function (def in statebannerdata)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/animsequence_gms2.h"
+#endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 
@@ -127,6 +131,10 @@ MS2_CHECK_SIZE(Unk_MgDanceText, 0x10);
 class Unk_PCMove { public: Vector3 GetMoveDirection(); };   // C3: view of the real class (unit_141682f80)
 class Unk_MgBuffMgr { public: };
 Vector3 FUN_140a0b080(const Vector3& kEnd, const Vector3& kStart, const Vector3& kUp);   // 0x140a0b080 look-at euler
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/lookatangles_gms2.h"
+#endif  // MS2_GMS2
 CString FUN_1401d4330(const wchar_t* psz, int nCodePage);       // 0x1401d4330 wide to ansi
 CString FUN_1409a2360(const char* psz, int nCodePage);          // 0x1409a2360
 CStringW GetStringByKey(CStringW str);                    // 0x140298ea0 string-table lookup of a key
@@ -134,6 +142,11 @@ void FUN_141275260(int nStringId, int nA, int nB);       // 0x141275260 notice b
 int GetRandomRange(int, int);   // C3: was GetRandomRange
 extern Unk_Inventory g_143ab2a90;                        // the rps event's context table
 class UICoupleDanceEventDialog* FindCoupleDanceEventDialog(int);   // C3: was FindCoupleDanceEventDialog
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uicoupledanceeventdialog.h"
+MS2_GMS2_FIND_UI(UICoupleDanceEventDialog*, FindCoupleDanceEventDialog, UICoupleDanceEventDialog, int)
+#endif  // MS2_GMS2
 
 // The scene-graph probes of the placement test (see statecoupleemotion.cpp: the same helper sits in that obj).
 class CPhysXHelper

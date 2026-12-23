@@ -44,9 +44,9 @@ int GetLanguage();                                                // the locale 
 class CMsgBoxData : public CPtred
 {
 public:
-    char m_pad[0x2a0 - sizeof(CPtred)];
+    char m_pad[0x2a0 /*GMS2 0x278*/ - sizeof(CPtred)];
 };
-MS2_CHECK_SIZE(CMsgBoxData, 0x2a0);
+MS2_CHECK_SIZE(CMsgBoxData, 0x2a0 /*GMS2 0x278*/);
 typedef MS2Ptr<CMsgBoxData> Unk_MsgBoxPtr;
 Unk_MsgBoxPtr CreateMessageBox(int nType, CStringW text, void* p, CStringW tag);
 void FUN_14151f150(Unk_MsgBoxPtr box);
@@ -64,6 +64,7 @@ template <class T> inline MS2Ptr<T> Unk_ASCreate(int nMovieId, const Scaleform::
     return sp;
 }
 
+#ifndef MS2_GMS2
 // @0x140c26ea0
 template <> MS2Ptr<ASTextArea> AScript::FUN_140accef0<ASTextArea>(const CString& strName)
 {
@@ -72,6 +73,7 @@ template <> MS2Ptr<ASTextArea> AScript::FUN_140accef0<ASTextArea>(const CString&
         return Unk_ASCreate<ASTextArea>(m_nMovieId, v);
     return MS2Ptr<ASTextArea>(0);
 }
+#endif  // !MS2_GMS2
 
 // @0x140c26f60
 template <> MS2Ptr<ASTextArea> UISwfEntity::GetChild<ASTextArea>(const CString& strName)

@@ -50,6 +50,10 @@
 #include "ms2/client/ms2/pcbase.h"
 #include "ms2/placeholder/asbutton.h"
 
+#ifdef MS2_GMS2
+#include <math.h>
+#endif  // MS2_GMS2
+
 // ---- header statics ----
 static CString s_strMaviewClose("System_MaviewClose");                      // @0x14011f460
 static CString s_strMaviewOpen("System_MaviewOpen");                        // @0x14011f490
@@ -70,7 +74,7 @@ class Unk_WbWorld { public: PCBase* GetLocalPlayer(); };
 class Unk_WbInt { public: int m_n; char m_pad_04[0x54]; };                  // one value of the client constants
 class Unk_WbBool { public: bool m_b; char m_pad_01[0x57]; };
 class Unk_WbConsts { public:
-    char m_pad_0000[0x8620];
+    char m_pad_0000[0x8620 /*GMS2 0x8ca8*/];
     Unk_WbInt m_8620;
     Unk_WbInt m_8678;
     Unk_WbInt m_86d0;
@@ -159,7 +163,10 @@ void UIWebBrowser::OnLoadComplete()
     unsigned nWidth = (unsigned)(m_nSmallSize / fScale);
     unsigned nHeight = (unsigned)(m_nSmallSize / fScale);
     FUN_14135eda0(nWidth, nHeight);
+#ifndef MS2_GMS2
     if (m_b18d != 0)
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         reinterpret_cast<Unk_WbBrowserMgr*>(TSingleton<CWebBrowserService>::GetInstance())->SendNewsNotification(1, m_nBrowserId);
     ASDialog* pDlg = dynamic_cast<ASDialog*>((AScript*)m_30);
     if (pDlg != 0)
@@ -167,8 +174,8 @@ void UIWebBrowser::OnLoadComplete()
         float x = 0;
         float y = 0;
         pDlg->GetPosition(&x, &y);
-        x = Floor(x);
-        y = Floor(y);
+        x = Floor /*GMS2 floorf*/(x);
+        y = Floor /*GMS2 floorf*/(y);
         pDlg->SetPositionFloat(x, y);
     }
     if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x5c) == 0)
@@ -177,8 +184,11 @@ void UIWebBrowser::OnLoadComplete()
             m_strUrl = m_strStored;
     }
     vfunc_84(1);
+#ifndef MS2_GMS2
     if (m_b18d == 0)
         vfunc_89("");
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 
 // @0x141b50250

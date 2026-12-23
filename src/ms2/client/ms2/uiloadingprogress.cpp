@@ -44,7 +44,11 @@ class NiDX9Renderer   // C3: member view for the former free stand-ins
 {
 public:
     static const NiRTTI ms_RTTI;   // C3: was DAT_143d6eb58
+#ifndef MS2_GMS2
     bool IsDeviceLost() const;
+#else   // MS2_GMS2
+    bool IsDeviceLost() const { return *(reinterpret_cast<const bool*>(this) + 0x850); }
+#endif  // !MS2_GMS2
 };
 class Ni2DBuffer* GetScreenshotBuffer(int);   // C3: was FUN_14184e5d0
 class NiDX9TextureData   // C3: member view for the former free stand-ins
@@ -55,6 +59,11 @@ public:
 int FUN_141277f50();                                                // next UI layer
 int GetFadeOutFlag(WorldService* pWorld);
 extern unsigned DAT_143af62d4, DAT_143af62d8; extern int DAT_143ab2874;
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UICutSceneMovie*, FindCutSceneMovie, UICutSceneMovie, int)
+#endif  // MS2_GMS2
 
 // @0x1419df870
 UILoadingProgress::UILoadingProgress()
@@ -91,7 +100,7 @@ void UILoadingProgress::StartProgress(int nMap)
     if (pPlayer != 0)
     {
         bShowGuide = (unsigned int)(*reinterpret_cast<unsigned short (**)(void*)>(*reinterpret_cast<char**>(pPlayer) + 0x270))(pPlayer)
-            < *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((class Unk_LpConstants*)GetClientConstants()) + 0x6e28)->Get();   // level below the guide limit
+            < *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((class Unk_LpConstants*)GetClientConstants()) + 0x6e28 /*GMS2 0x7430*/)->Get();   // level below the guide limit
     }
     if (m_30.get() != 0)
     {
@@ -227,7 +236,12 @@ void UILoadingProgress::vfunc_25(void* p1, TPtr<Unk_UISwfEntity_25> p2, void* p3
         FUN_1419e07a0();
         void* pTex = ((void*)((class NiTexture*)(void*)(m_78.operator->()))->GetRendererData());
         if (pTex != 0)
+#ifndef MS2_GMS2
             reinterpret_cast<Scaleform::Render::D3D9::Texture*>(pChild)->Initialize(reinterpret_cast<IDirect3DTexture9 *>(((class NiDX9TextureData*)(void*)(pTex))->GetD3DTexture()));
+#else   // MS2_GMS2
+            // the texture of the renderer data, read in place
+            reinterpret_cast<Scaleform::Render::D3D9::Texture*>(pChild)->Initialize(*reinterpret_cast<IDirect3DTexture9**>(reinterpret_cast<char*>(pTex) + 0x70));
+#endif  // !MS2_GMS2
     }
 }
 

@@ -101,7 +101,7 @@ public:
     virtual int vfunc_58();                                 // 58  0x1409f5540 return 1
     virtual void vfunc_59(int nState, StateData* pData, int nSub, int bForce);   // 59  0x1409f5210
     virtual float vfunc_95();                               // 95  0x1409f5510
-    virtual bool vfunc_102(MS2Ptr<CSkillRecord> skill);     // 102 0x1409f5340 plays the skill's state
+    virtual bool /*GMS2 int*/ vfunc_102(MS2Ptr<CSkillRecord> skill /*GMS2 skill, int nRemap*/);     // 102 0x1409f5340 plays the skill's state
     virtual void vfunc_127(CItem* pItem, int n);            // 127 0x1409f5150
     virtual void vfunc_128(CItem* pItem, int n);            // 128 0x1409f51d0
     virtual void vfunc_142();                               // 142 0x1409f52e0

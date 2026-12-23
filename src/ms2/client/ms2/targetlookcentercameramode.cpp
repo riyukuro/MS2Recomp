@@ -16,7 +16,11 @@
 #include <NiPoint3.h>
 template <class T> class TSingleton;
 class CameraMgr { public: Vector3 FUN_140a38d00(); void FUN_140a38d90(Vector3 pt); class Unk_CameraTargetEntity* FUN_140a38d60(); };   // C3: member view (bosstargetcamera.cpp)
+#ifndef MS2_GMS2
 template <> class TSingleton<CameraMgr> { public: static CameraMgr* GetInstance(); };   // C3: 0x1409478c0, as camera.h declares it
+#else   // MS2_GMS2
+template <> class TSingleton<CameraMgr> { public: static CameraMgr* s_instance; static CameraMgr* GetInstance() { return s_instance; } };
+#endif  // !MS2_GMS2
 
 extern "C" float (__cdecl* __imp_atan2f)(float, float);      // the exe calls atan2f through its import
 

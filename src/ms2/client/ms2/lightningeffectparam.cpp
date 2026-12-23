@@ -70,7 +70,7 @@ class CameraMgr { public: NiPoint3 FUN_140af0250(); };
 void DetachFromParent(class NiAVObject*);   // C3: was DetachFromParent
 
 // Random float (about -1..1), tick counter, camera direction.
-float FUN_14109ace0();
+float /*GMS2 __forceinline float FUN_14109ace0() { return -1.0f + (2.0f * (float)rand()) / 32767.0f; } float*/ FUN_14109ace0();
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 
 // Resource manager (singleton 0x140a0afd0): texture load by path. 0x140cc2ba0 joins directory + file name.
@@ -107,8 +107,10 @@ const NiRTTI LightningEffect::ms_RTTI("LightningEffect", &CEffect::ms_RTTI);
 
 // @0x14144b790
 LightningEffectParam::LightningEffectParam()
-    : CEffectParam(0x10), m_fSpread(1.0f), m_fJointLen(32.0f), m_fWidth(10.0f), m_nAlphaMode(0), m_nSortingMode(0),
+    : CEffectParam(0x10), m_fSpread(1.0f), m_fJointLen(32.0f), m_fWidth(10.0f), m_nAlphaMode(0), m_nSortingMode(0 /*GMS2 0) // */),
+#ifndef MS2_GMS2
       m_nTextureChangeTick(0), m_bTextureSequence(false)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -122,8 +124,10 @@ void LightningEffectParam::vfunc_1(TiXmlElement* pNode)
     XmlGetAttr((class TiXmlElement*)(pNode), "spread", m_fSpread);
     XmlGetAttr((class TiXmlElement*)(pNode), "jointLen", m_fJointLen);
     XmlGetAttr((class TiXmlElement*)(pNode), "width", m_fWidth);
+#ifndef MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pNode), "textureChangeTick", *(unsigned long*)&(m_nTextureChangeTick));
     XmlGetAttr((class TiXmlElement*)(pNode), "textureSequence", m_bTextureSequence);
+#endif  // !MS2_GMS2
     CString strAlpha = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pNode))->Attribute("alphaMode"), 0);
     if (strAlpha.GetLength() > 0)
     {
@@ -157,8 +161,10 @@ CEffectPtr LightningEffectParam::vfunc_6()
 
 // @0x14144bba0
 LightningEffect::LightningEffect()
-    : m_spRoot(0), m_sp38(0), m_spMesh(0), m_spTarget(0), m_nUVSets(1), m_bSequence(false), m_nSequence(0),
+    : m_spRoot(0), m_sp38(0), m_spMesh(0), m_spTarget(0), m_nUVSets(1 /*GMS2 1), m_spTexProp(0) // */), m_bSequence(false), m_nSequence(0),
+#ifndef MS2_GMS2
       m_nTick(0), m_nLastTick(0), m_spTexProp(0)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -180,8 +186,10 @@ bool LightningEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTar
     m_fSpread = pLightning->m_fSpread;
     m_fJointLen = pLightning->m_fJointLen;
     m_fWidth = pLightning->m_fWidth;
+#ifndef MS2_GMS2
     m_bSequence = pLightning->m_bTextureSequence;
     m_nTick = pLightning->m_nTextureChangeTick;
+#endif  // !MS2_GMS2
     if (m_spTarget == (NiNode*)0 || m_pPoints == 0)
         return false;
 
@@ -322,6 +330,7 @@ void LightningEffect::Rebuild()
         nClass = 0;
     else if (!(fDist > 512.0f))
         nClass = 1;
+#ifndef MS2_GMS2
     bool bUpdate = true;
     if (m_nTick != 0)
     {
@@ -347,6 +356,11 @@ void LightningEffect::Rebuild()
             nIndex = (unsigned __int64)(__int64)rand() % nTextures;
         }
     }
+#else   // MS2_GMS2
+    unsigned int nIndex = (unsigned int)m_spParam->m_arrTexture[nClass].GetCount();
+    if (nIndex != 0)
+        nIndex = (unsigned int)rand() % nIndex;
+#endif  // !MS2_GMS2
     CString strName = m_spParam->m_arrTexture[nClass][(size_t)nIndex];
     ((class NiTexturingProperty*)(class NiTexturingProperty*)(m_spTexProp))->SetBaseTexture((class NiTexture*)(((class CNifLoadingService*)GetNifLoadingService())->GetTexture(FUN_140cc2ba0("Effect/Textures", strName), 5).operator NiTexture*()));
     m_spMesh->GetMesh()->UpdateProperties();

@@ -24,3 +24,13 @@ MS2_CHECK_OFFSET(UIModalDialog, m_178, 0x178);
 int IsModalDialogShown();
 void SetModalDialogId(int nId);
 void ClearModalDialogId(int nId);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UIModalDialog__dtor
+extern int DAT_143af4400;
+inline UIModalDialog::~UIModalDialog() {
+    DAT_143af4400 = 0;
+}
+#endif
+#endif  // MS2_GMS2

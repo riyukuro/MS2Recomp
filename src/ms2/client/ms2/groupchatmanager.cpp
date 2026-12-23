@@ -21,6 +21,11 @@
 #include "worldservice.h"
 #include "ms2/client/ms2/uimessageboxdata.h"   // C3: CMsgBoxData::GetExtra
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/fielddatacli.h"
+#include "ms2/placeholder/ms2ptr_impl.h"   // GMS2: the pointer functions are expanded
+#endif  // MS2_GMS2
+
 // ---------------------------------------------------------------------------------------------------------------
 // Unit-local views of exe objects used by the packet handlers.
 // ---------------------------------------------------------------------------------------------------------------
@@ -125,7 +130,9 @@ public:
     virtual CStringW vfunc_77();
 };
 // The flags of the field data row (tested by HasLimitContent).
+#ifndef MS2_GMS2
 class CFieldData { public: int HasLimitContent(unsigned nFlags); };   // C3: member view (fielddata.h)
+#endif  // !MS2_GMS2
 // The chat window controller (+0x50 of the UI root GetState).
 class Unk_ChatUI {
 public:
@@ -176,7 +183,7 @@ CGroupChatMember::CGroupChatMember() {
 // @0x14137b080
 CGroupChatMember::~CGroupChatMember() {}
 // @0x14137b0c0
-int CGroupChatMember::ReadFromPacket(CInPacket* packet) {
+int /*GMS2 __declspec(noinline) int*/ CGroupChatMember::ReadFromPacket(CInPacket* packet) {
     m_state = packet->ReadUInt8();
     if (m_state == 1) {
         m_proxy.FUN_1408eeb60(packet);
@@ -195,18 +202,61 @@ CGroupChat::CGroupChat() : m_oid(0) {}
 // @0x14137b200
 CGroupChat::~CGroupChat() { m_members.RemoveAll(); }
 // @0x14137b260
-unsigned CGroupChat::GetOid() const { return m_oid; }
+unsigned /*GMS2 __declspec(noinline) unsigned*/ CGroupChat::GetOid() const { return m_oid; }
 MS2_REPLACE_METHOD(0x14137B260, CGroupChat, GetOid, 14, 0x72E52537);
+
+#ifdef MS2_GMS2
+// The read of a whole room has the read and the insertion of a member in place; the other callers call them.
+static __forceinline int Unk_GcReadMember(CGroupChatMember* pMember, CInPacket* packet) {
+    pMember->m_state = packet->ReadUInt8();
+    if (pMember->m_state == 1) {
+        pMember->m_proxy.FUN_1408eeb60(packet);
+    } else if (pMember->m_state == 2) {
+        pMember->m_proxy.FUN_1408eeb60(packet);
+    }
+    return 1;
+}
+// The member map's SetAt, expanded with AddMember in the packet reader.
+struct Unk_GcMemberMap : public ATL::CRBMap<CStringW, Unk_ChatMemberPtr> {
+    __forceinline void SetAtInPlace(const CStringW& key, const Unk_ChatMemberPtr& value) {
+        CPair* pNode = Find(key);
+        if (pNode == NULL)
+            RBInsert(key, value);
+        else
+            pNode->m_value = value;
+    }
+};
+static __forceinline int Unk_GcAddMember(CGroupChat* pChat, Unk_ChatMemberPtr member) {
+    if (member == 0)
+        return 0;
+    if (Unk_LockGuard guard = pChat->m_lock) {
+        __assume(0);
+    } else {
+        if ((int)pChat->m_members.GetCount() >= 0x14)
+            return 0;
+        static_cast<Unk_GcMemberMap&>(pChat->m_members).SetAtInPlace(member->m_proxy.GetName(), member);
+        return 1;
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x14137b280
 int CGroupChat::ReadFromPacket(CInPacket* packet) {
     m_oid = packet->ReadInt32();
     int count = packet->ReadUInt8();
     for (int i = 0; i < count; ++i) {
         Unk_ChatMemberPtr member(new CGroupChatMember);
+#ifndef MS2_GMS2
         if (member->ReadFromPacket(packet) == 0)
             return 0;
         if (AddMember(member) == 0)
             return 0;
+#else   // MS2_GMS2
+        if (Unk_GcReadMember(member.operator->(), packet) == 0)
+            return 0;
+        if (Unk_GcAddMember(this, member) == 0)
+            return 0;
+#endif  // !MS2_GMS2
     }
     return 1;
 }
@@ -246,7 +296,7 @@ int CGroupChat::AddMember(Unk_ChatMemberPtr member) {
     if (Unk_LockGuard guard = m_lock) {
         __assume(0);
     } else {
-        if (GetMemberCount() >= 0x14)
+        if (GetMemberCount /*GMS2 (int)m_members.GetCount*/() >= 0x14)
             return 0;
         m_members.SetAt(member->m_proxy.GetName(), member);
         return 1;
@@ -298,7 +348,7 @@ Unk_ChatMemberPtr CGroupChat::FindMemberByName(CStringW name) {
 }
 MS2_REPLACE_METHOD(0x14137BA10, CGroupChat, FindMemberByName, 184, 0xE63309F5);
 // @0x14137bad0
-int CGroupChat::GetMemberCount() { return (int)m_members.GetCount(); }
+int /*GMS2 __declspec(noinline) int*/ CGroupChat::GetMemberCount() { return (int)m_members.GetCount(); }
 MS2_REPLACE_METHOD(0x14137BAD0, CGroupChat, GetMemberCount, 31, 0x80E102A6);
 // @0x14137bb00
 int CGroupChat::FUN_14137bb00() {
@@ -395,25 +445,25 @@ void CGroupChatManager::DumpChats() {
         CStringW line;
         {
             CStringW rule(L"----------------------------------------");
-            FUN_1412751b0(rule, 0x14);
+            FUN_1412751b0(rule, 0x14 /*GMS2 0xe*/);
         }
         line.Format(L"GroupChat count = %d", GetChatCount());
-        FUN_1412751b0(line, 0x14);
+        FUN_1412751b0(line, 0x14 /*GMS2 0xe*/);
         for (POSITION pos = m_chats.GetHeadPosition(); pos; m_chats.GetNext(pos)) {
             Unk_ChatPtrChat chat = m_chats.GetValueAt(pos);
             if (chat == 0)
                 continue;
             {
                 CStringW title(L"[Group Chat]");
-                FUN_1412751b0(title, 0x14);
+                FUN_1412751b0(title, 0x14 /*GMS2 0xe*/);
             }
             line.Format(L"oid = %d", chat->GetOid());
-            FUN_1412751b0(line, 0x14);
+            FUN_1412751b0(line, 0x14 /*GMS2 0xe*/);
             line.Format(L"member count = %d (%d)", chat->GetMemberCount(), chat->FUN_14137bb00());
-            FUN_1412751b0(line, 0x14);
+            FUN_1412751b0(line, 0x14 /*GMS2 0xe*/);
         }
         CStringW rule(L"----------------------------------------");
-        FUN_1412751b0(rule, 0x14);
+        FUN_1412751b0(rule, 0x14 /*GMS2 0xe*/);
     }
 }
 MS2_REPLACE_METHOD(0x14137E1C0, CGroupChatManager, DumpChats, 577, 0x0018B9BA);

@@ -101,7 +101,7 @@ class Unk_PopupMenuInfo
 {
 public:
     Unk_PopupMenuInfo(float x, float y, int a, int b, int c, CString str, void* p);
-    ~Unk_PopupMenuInfo();
+    ~Unk_PopupMenuInfo /*GMS2 Unk_PopupMenuInfo() {} void GmsUnk_PopupMenuInfo*/();
 private:
     // 0x80 bytes as scalars (an array would add a /GS cookie the exe's frame lacks)
     void* m_00; void* m_08; void* m_10; void* m_18; void* m_20; void* m_28; void* m_30; void* m_38; void* m_40;
@@ -114,6 +114,11 @@ public:
     void FUN_141a7eb60(const Unk_PopupMenuInfo& info, MS2Ptr<CProxyGameObject> spProxy, int nType);
 };
 Unk_PopupMenu* FindPopupMenu(int nUiId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
+#endif  // MS2_GMS2
 
 void SetChildText(const Scaleform::GFx::Value& root, CString strName, CStringW strText);   // set a text clip's text
 CStringW FUN_140719630(int n);                                      // the number as text

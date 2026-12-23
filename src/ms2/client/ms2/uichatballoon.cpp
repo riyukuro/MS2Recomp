@@ -111,6 +111,12 @@ int FUN_141b710a0(unsigned short wc);
 int FUN_14151f6e0();
 void FUN_140d73bc0(int nStrId, int nType, void* p, CStringW tag);
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UICutSceneMovie*, FindCutSceneMovie, UICutSceneMovie, int)
+MS2_GMS2_FIND_UI(void*, FindGuideEvent, UIGuideEvent, int)
+#endif  // MS2_GMS2
+
 // @0x1418fafd0
 UIChatBalloon::Entity::Entity(int nLayer, const Scaleform::GFx::Value& clip, int nActorId)
     : TimerEntity(nLayer, clip, nActorId), m_a0(0), m_a8(""), m_b0(L"")
@@ -508,7 +514,7 @@ void FUN_1418fc840(MS2Ptr<ASDropdownMenu> list, int nItemId, int nSelRank)
             int nRank = i;
             ASObj row(2);
             row.SetWStringMember("label", TSingleton<CStringTable>::GetInstance()->GetRankName(nRank));
-            row.SetIntMember("itemRank", i);
+            row.SetIntMember /*GMS2 row.PutInt*/("itemRank", i);
             if (nRank == nSelRank)
                 nSel = list->GetItemCount();
             list->AddItemRow(row);

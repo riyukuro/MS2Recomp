@@ -167,6 +167,12 @@ public:
     void OnDynamicBanWords(CInPacket&);
     void OnSystemInfoRequest(CInPacket&);
     void FUN_14153fae0(CInPacket&);
+
+#ifdef MS2_GMS2
+    void gms2_OnMsgBox(CInPacket&);
+    bool gms2_OnMeretGiftAnswer(int,const class CMsgBoxData&);
+    bool gms2_OnItemGiftAnswer(int,const class CMsgBoxData&);
+#endif  // MS2_GMS2
 private:
     MS2_LAYOUT_FRIEND;
     Unk_NetworkLatency m_latency;
@@ -175,9 +181,11 @@ private:
     int m_connectionState,m_connectionCount;
     CLockCriticalSection m_receiveLock;
     ATL::CAtlList<Unk_InPtr> m_received;
+#ifndef MS2_GMS2
     ATL::CAtlList<DWORD> m_receiveTimes; // DWORD: distinct from the packet unit's CAtlList<unsigned> copy (0x140203150)
     std::queue<std::pair<unsigned,COutPacket*>> m_sends;
     unsigned m_sendMin,m_sendMax,m_receiveMin,m_receiveMax;
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CNetworkService,0x350);
 MS2_CHECK_OFFSET(CNetworkService,m_latency,0x28);

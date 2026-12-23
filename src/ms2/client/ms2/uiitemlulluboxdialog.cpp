@@ -73,9 +73,21 @@ static CString s_strItemSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "
 #include <errno.h>
 #include <string.h>
 #include "ms2/commonfiles/os.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 // C3: Unk_140acd6e0 (the button view) is ASButton itself.
 class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(const CString& strName, MS2Ptr<T>& out); };   // C3: the child binder (0x140bc6d10, uicashattenddialog.cpp)
 class UIItemTreasureMapDialog { public: MS2Ptr<ASMovieClip> FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out); };   // bind a child
+
+#ifdef MS2_GMS2
+inline MS2Ptr<ASMovieClip> UIItemTreasureMapDialog::FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out)
+{
+    out = reinterpret_cast<UISwfEntity*>(this)->GetChild<ASMovieClip>(strName);
+    return out;
+}
+#endif  // MS2_GMS2
 static CString s_sndOpen = "LulluOpenBox_Open";
 static CString s_sndSpecial = "LulluOpenBox_SpecialItem_Get";
 static CString s_snd10 = "LulluOpenBox_10Items_Open";
@@ -211,7 +223,7 @@ void UIItemLulluBoxDialog::vfunc_79(void* p)
         if (m_30 == 0)
             return;
         m_sent = false;
-        unsigned reset = LULLUBOX_PKT->ReadUInt8();
+        unsigned /*GMS2 unsigned char*/ reset = LULLUBOX_PKT->ReadUInt8();
         if (reset == 0) {
             m_result.clear();
             m_special2.clear();
@@ -511,7 +523,7 @@ bool UIItemLulluBoxDialog::FUN_140e9d2b0()
     param->m_bEnabled = true;
     FUN_14141f860(m_bagId, (int)items.GetCount(), &items, param);
     ASObj obj(2);
-    obj.SetStringMember("bagId", m_bagId);
+    obj.SetStringMember /*GMS2 obj.PutString*/("bagId", m_bagId);
     m_30->Invoke("initItemData", obj.GetValue());
     FUN_140e9cde0((int)items.GetCount());
     return true;

@@ -65,6 +65,11 @@ struct Unk_EntityAccess : egf::Entity {
     egf::PropertyResult Set(unsigned id, const void* p, unsigned t) { return SetPropertyValueUnsafe(id, p, t); }
 };
 
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
@@ -73,12 +78,19 @@ public:
     void* GetLocalPlayer();
     void SetMusicConcert(void* p, int n);
     Unk_WsC_TagPtr FUN_141bd0420(unsigned key);   // the entities of a model
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 class CEffectService;
 class CUIService;
 class CameraMgr;
+#ifndef MS2_GMS2
 template<> CameraMgr* TSingleton<CameraMgr>::GetInstance();   // actioncameramode.cpp defines it
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 class PCBase   // C3: member view for the former free stand-ins
 {
 public:

@@ -6,6 +6,7 @@
 // MS2-PIN: ?get@?$MS2Ptr@VJobSkill@@@@QEBAPEAVJobSkill@@XZ 0x140abf080
 // MS2-PINS-BEGIN tplpin
 // MS2-PINS-END tplpin
+#ifndef MS2_GMS2
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\skillpointsimulator.cpp"   // guessed (no asserts)
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/client/ms2/skillpointsimulator.h"
@@ -323,7 +324,7 @@ void CSkillPointSimulator::GetChanged(std::vector<JobSkillPtr>& out, int nRank)
         m_mapSnapshot.Lookup(spEdit->GetID(), spOld);
         if (spOld == 0)
             continue;
-        if (nRank != 0 && nRank != spEdit->GetJobLevel())
+        if (nRank != 0 /*GMS2 2*/ && nRank != spEdit->GetJobLevel())
             continue;
         if (spOld->m_bLearned != spEdit->m_bLearned)
         {
@@ -349,7 +350,7 @@ void CSkillPointSimulator::GetMerged(std::vector<JobSkillPtr>& out, int nRank)
         m_mapSnapshot.Lookup(spEdit->GetID(), spOld);
         if (spOld == 0)
             continue;
-        if (nRank != 0 && nRank != spEdit->GetJobLevel())
+        if (nRank != 0 /*GMS2 2*/ && nRank != spEdit->GetJobLevel())
             out.push_back(spOld);
         else
             out.push_back(spEdit);
@@ -364,7 +365,7 @@ void CSkillPointSimulator::GetSnapshot(std::vector<JobSkillPtr>& out, int nRank)
         JobSkillPtr sp = m_mapSnapshot.GetValueAt(pos);
         if (sp == 0)
             continue;
-        if (nRank != 0)
+        if (nRank != 0 /*GMS2 2*/)
         {
             if (nRank != sp->GetJobLevel())
                 continue;
@@ -406,7 +407,7 @@ void CSkillPointSimulator::ResetRank(int nRank)
         JobSkillPtr sp = m_mapEdit.GetValueAt(pos);
         if (sp == 0)
             continue;
-        if (nRank != 0)
+        if (nRank != 0 /*GMS2 2*/)
         {
             if (sp->GetJobLevel() != nRank)
                 continue;
@@ -424,10 +425,10 @@ void CSkillPointSimulator::ResetRank(int nRank)
 // @0x140abe1e0
 int CSkillPointSimulator::AutoDistribute(ATL::CAtlArray<unsigned>& order, ATL::CAtlArray<unsigned>& counts)
 {
-    ResetRank(0);
+    ResetRank(0 /*GMS2 2*/);
     if (m_nRemain == 0)
         return 0;
-    for (int nRank = 1; nRank < 3; nRank++)
+    for (int nRank = 1 /*GMS2 0*/; nRank < 3 /*GMS2 2*/; nRank++)
     {
         unsigned nPoints = GetRemainPoints(nRank);
         while (nPoints > 0)
@@ -486,7 +487,7 @@ void CSkillPointSimulator::GetUsedPoints(ATL::CAtlArray<unsigned>& ids, ATL::CAt
         JobSkillPtr sp = m_mapEdit.GetValueAt(pos);
         if (sp == 0)
             continue;
-        if (nRank != 0)
+        if (nRank != 0 /*GMS2 2*/)
         {
             if (nRank != sp->GetJobLevel())
             {
@@ -507,7 +508,7 @@ void CSkillPointSimulator::GetUsedPoints(ATL::CAtlArray<unsigned>& ids, ATL::CAt
 void CSkillPointSimulator::Commit(int nRank)
 {
     SkillMap keep(17, 0.75f, 0.25f, 2.25f, 10);
-    if (nRank != 0)
+    if (nRank != 0 /*GMS2 2*/)
     {
         for (POSITION pos = m_mapSnapshot.GetStartPosition(); pos != 0; m_mapSnapshot.GetNext(pos))
         {
@@ -536,3 +537,4 @@ void CSkillPointSimulator::Commit(int nRank)
         m_mapSnapshot.SetAt(sp->GetID(), sp);
     }
 }
+#endif  // !MS2_GMS2

@@ -39,7 +39,10 @@ protected:
 class NiRenderObject { public: static const NiRTTI ms_RTTI; };     // C3: was extern char DAT_143afa7d0
 extern int DAT_143ae2b34;
 class CameraMgr;
+#ifndef MS2_GMS2
 template<> CameraMgr* TSingleton<CameraMgr>::GetInstance();   // actioncameramode.cpp defines it
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 class CameraMgr   // C3: member view for the former free stand-ins
 {
 public:

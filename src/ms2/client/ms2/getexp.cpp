@@ -43,6 +43,7 @@ CString s_strEffDummy = "Eff_Dummy";                             // @0x1400eb770
 #include "ms2/client/ms2/randomeffectparam.h"
 #include <efd/ClassInfo.h>
 #include <algorithm>
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -51,6 +52,9 @@ public:
     void SetActor(int nActor);                                      // 0x140a53190
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};   // @0x1400eb910
 static CString s_strSkill2 = "skill";                // @0x1400eb9d0
 static CString s_strStun2 = "stun";                  // @0x1400eba00

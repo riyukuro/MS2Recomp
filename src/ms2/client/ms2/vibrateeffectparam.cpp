@@ -51,10 +51,10 @@ public:
 class Unk_ClientConfig
 {
 public:
-    char m_pad_0000[0x90a0];
+    char m_pad_0000[0x90a0 /*GMS2 0x9890*/];
     Unk_VibrateScale m_90a0;
 };
-namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance() /*GMS2 { return s_instance; } static Client::Constants* s_instance*/; }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 
 // @0x141b72630
 CVibrateEffectParam::CVibrateEffectParam()
@@ -100,7 +100,7 @@ bool CVibrateEffectParam::vfunc_7(Unk_EffectTarget* p)
 {
     if (CEffectParam::vfunc_7(p))
         return true;
-    if (p->m_nKind == 3)
+    if (p->m_nKind == 3 /*GMS2 2*/)
         return true;
     return false;
 }

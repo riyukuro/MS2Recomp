@@ -68,6 +68,10 @@ public:
     static class Unk_AkoHouseSvc* GetInstance();
 };
 
+#ifdef MS2_GMS2
+inline Unk_AkoHouseSvc* Unk_AkoHouseSvc::GetInstance() { return reinterpret_cast<Unk_AkoHouseSvc*>(TSingleton<CubeMapInformationService>::s_instance); }
+#endif  // MS2_GMS2
+
       // the content switches
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 class Unk_UhpBlockFlags { public: int FUN_1402c4c90(int nFlag); };       // blocked-action flag set
@@ -76,11 +80,20 @@ struct Unk_BanConfig* FUN_14025e7b0();   // C3: was FUN_14025e7b0
 
 class Unk_UhpWorld;
 class Unk_UhpPc;
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void* GetLocalPlayer();
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 
 // The UI service: dialogs by UI type.
@@ -254,7 +267,12 @@ void UIUGCHousingPointDialog::RefreshInfo()
     unsigned short nNext = nGrade + 1;
     __int64 nPoint = reinterpret_cast<CubeMapInformationService*>(Unk_AkoHouseSvc::GetInstance())->FUN_1410d4fa0();
     __int64 nMaxPoint = reinterpret_cast<CubeMapInformationService*>(Unk_AkoHouseSvc::GetInstance())->FUN_1410d50c0();
+#ifndef MS2_GMS2
     bool bMaster = GetMasteryInteriorTable()->GetMaxGrade() < nNext ? true : false;
+#else   // MS2_GMS2
+    int nMaxGrade = GetMasteryInteriorTable()->m_nMaxGrade;
+    bool bMaster = nMaxGrade < nNext ? true : false;
+#endif  // !MS2_GMS2
     ASObj obj(2);
     obj.FUN_1409c48f0("interiorLevel", nGrade);
     obj.SetWStringMember("interiorTitle", FormatStringId(0x6fe, nGrade));
@@ -330,7 +348,7 @@ void UIUGCHousingPointDialog::vfunc_84()
     bool bExtend = true;
     if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xe4))
         bShrink = false;
-    if (reinterpret_cast<CContentShutdown&>(((struct Unk_UhpConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(99)) != 0)
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_UhpConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(99 /*GMS2 0x66*/)) != 0)
         bShrink = false;
     reinterpret_cast<CubeMapInformationService*>(Unk_AkoHouseSvc::GetInstance())->FUN_1410d27c0(reinterpret_cast<PC*>(pPc)->GetAccountId(), 1, &nNpcCount, &nNpcLimit);
     reinterpret_cast<CubeMapInformationService*>(Unk_AkoHouseSvc::GetInstance())->FUN_1410d27c0(reinterpret_cast<PC*>(pPc)->GetAccountId(), 2, &nPortalCount, &nPortalLimit);

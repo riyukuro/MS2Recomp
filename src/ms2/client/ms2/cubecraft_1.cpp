@@ -124,6 +124,7 @@ extern NiFixedString DAT_143ae50a0;                               // extra data 
 
 inline const Vector3& SP(const efd::Point3& p) { return *(const Vector3*)&p; }
 
+#ifndef MS2_GMS2
 class Unk_NodeQueue {
 public:
     Unk_NodeQueue(NiAVObject* pRoot);
@@ -133,6 +134,9 @@ private:
     ATL::CAtlList<NiAVObject*> pending;
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 class CNifLoadingService {
 public:
     NiAVObjectPtr Load(CString, bool, int, int, int);
@@ -190,7 +194,12 @@ class Unk_SkillMagicInfo : public CPtred
 public:
     long long m_n18;                                            // +0x18
     int m_nSkillId;                                             // +0x20
+#ifndef MS2_GMS2
     char m_pad_24[0x38 - 0x24];
+#else   // MS2_GMS2
+    unsigned short m_nLevel;                                    // +0x24
+    char m_pad_26[0x38 - 0x26];
+#endif  // !MS2_GMS2
     Unk_MagicTargetList m_targets;                              // +0x38
     char m_pad_40[0x58 - 0x40];
 };
@@ -202,6 +211,11 @@ long long FUN_1410a7630();
 MS2_CHECK_OFFSET(SkillData, m_block150, 0x150);   // C3: the skill row read by CSkillMagicControlGuide::FUN_1410a5ea0 (was the row view Unk_SkillRow)
 void FUN_1409f7320(efd::Matrix3*);
 #include "ms2/client/ms2/gameobject.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/stateskill.h"
+#include "ms2/client/ms2/skillrecord.h"
+#endif  // MS2_GMS2
 class Unk_ServiceManager* GetServiceManager();   // C3: was GetServiceManager
 // The reference-counted service interfaces the lookups below call through (slots 1/2 AddRef/Release, 5 the typed
 // query, 14 the service by id).
@@ -221,7 +235,7 @@ public:
 void* FUN_1410a6920(Unk_CcSvcIf*);
 float GetDistance(Vector3 a, Vector3 b);   // C3: actionkeyobject.cpp's definition (0x140966f00)
 // the exe takes the PCBase as this and the hidden return slot in rdx (a free declaration swapped them)
-struct Unk_CcActorPos { char m_pad[0xbf4]; efd::Point3 m_posBF4; efd::Point3 FUN_1410a7590() const; };   // PCBase's +0xbf4 position
+struct Unk_CcActorPos { char m_pad[0xbf4 /*GMS2 0x190c*/]; efd::Point3 m_posBF4; efd::Point3 FUN_1410a7590() const; };   // PCBase's +0xbf4 position
 float FUN_1410a7600(PCBase*);
 void FUN_1410a77e0(CGuideObject*, float);
 
@@ -231,6 +245,11 @@ public:
     CStateManager(PCBase* pOwner);                              // 0x1417da7a0
     void RegisterState(int nId, class State* pState);           // AddState
     void FUN_1417db2e0(class StateSyncObject* pRecord);          // feed a record
+
+#ifdef MS2_GMS2
+    int GetCur();
+    class State* GetState();
+#endif  // MS2_GMS2
 private:
     char m_pad_18[0x98 - 0x18];
 };
@@ -241,6 +260,7 @@ class StateSyncObject : public CPtred
 public: void FUN_1408356f0(class CInPacket& packet);         // the record read
     int m_nType;                                                // +0x18
     int m_nObjId;                                               // +0x1c
+#ifndef MS2_GMS2
     efd::Point3 m_pos20;
     efd::Point3 m_pos2c;
     char m_pad_38[4];
@@ -252,6 +272,23 @@ public: void FUN_1408356f0(class CInPacket& packet);         // the record read
     float m_fa4;                                                // +0xa4
     int m_na8;
     int m_nac;
+#else   // MS2_GMS2
+    int m_n20;
+    int m_n24;
+    unsigned short m_us28;
+    efd::Point3 m_pos20;                                        // +0x2c
+    efd::Point3 m_pos2c;
+    char m_pad_44[4];
+    efd::Point3 m_pos3c;                                        // +0x48
+    efd::Point3 m_pos48;
+    int m_n54;                                                  // +0x60
+    float m_f58;
+    char m_pad_68[0xd0 - 0x68];
+    int m_nd0;                                                  // the elapsed time
+    float m_fa4;                                                // +0xd4
+    int m_na8;
+    int m_nac;
+#endif  // !MS2_GMS2
 };
 MS2Ptr<StateSyncObject> CreateStateSyncObject(int nType);
 class Unk_GuideRecord : public StateSyncObject { };         // the controller's record type (cubecraft_1.h; GetCurrent / FUN_1417b7670)
@@ -390,7 +427,9 @@ int CGuideObject::vfunc_116()
 void CGuideObject::vfunc_125(double fTime)
 {
     ((class Unk_PCMove*)(void*)(&m_unk_6d8))->UpdateMoveDirection();
+#ifndef MS2_GMS2
     UpdateTargetYawFromLook();
+#endif  // !MS2_GMS2
     reinterpret_cast<Unk_CcStateMgr*>(PCBase::FUN_14166ccb0())->vfunc_8(fTime);
 }
 
@@ -432,6 +471,11 @@ void CGuideObject::vfunc_126()
             m_ctrl.vfunc_0();
         MS2Ptr<StateSyncObject> spNew = CreateStateSyncObject(GetCurStateId());
         spNew->m_nObjId = FUN_14166cc80();
+
+#ifdef MS2_GMS2
+        spNew->m_n24 = 0;
+        spNew->m_us28 = 0;
+#endif  // MS2_GMS2
         spNew->m_pos3c = m_pos98;
         spNew->m_pos20 = vfunc_18();
         spNew->m_pos2c = vfunc_20();
@@ -439,6 +483,10 @@ void CGuideObject::vfunc_126()
         spNew->m_pos48 = NiPoint3::ZERO;
         spNew->m_n54 = reinterpret_cast<Unk_GuideCamera*>(TSingleton<CameraMgr>::GetInstance())->GetModeType();
         spNew->m_fa4 = FUN_1410a7600(this);
+
+#ifdef MS2_GMS2
+        spNew->m_nd0 = TSingleton<CMainSystem>::GetInstance()->GetElapsedTime();
+#endif  // MS2_GMS2
         spNew->m_nac = reinterpret_cast<Unk_GuideApp*>(TSingleton<CMainSystem>::GetInstance())->GetServerTick();
         if (m_bBusy)
             spNew->m_pos3c = NiPoint3::ZERO;
@@ -753,9 +801,15 @@ void CConstructionGuideObject::FUN_1410a3190()
             kB.z = (float)(int)((kB.z + 89.0f) / 90.0f) * 90.0f;
     }
     kC.z = kB.z - kA.z;
+#ifndef MS2_GMS2
     NiMatrix3 kRot;
     EulerToMatrix(kC, kRot);
     m_spLiftNode->SetRotate(kRot);
+#else   // MS2_GMS2
+    efd::Matrix3 kRot;
+    EulerToMatrix(kC, reinterpret_cast<NiMatrix3&>(kRot));
+    m_spLiftNode->SetRotate(reinterpret_cast<const NiMatrix3&>(kRot));
+#endif  // !MS2_GMS2
 }
 
 // @0x1410a34f0
@@ -776,7 +830,7 @@ void CConstructionGuideObject::vfunc_128()
     {
         NoticeMessage kReq;
         kReq.m_strName = ((struct Unk_GuideConfig*)GetCommonResource())->m_strLiftEffect;
-        kReq.m_nObject = 7;
+        kReq.m_nObject = 7 /*GMS2 5*/;
         kReq.SetActor(pOwner->GetObjectId());
         TSingleton<CEffectService>::GetInstance()->InsertEffect(*reinterpret_cast<Unk_EffectTarget*>(&kReq));
         ((class PC*)(class PCBase*)(pOwner))->SetGuide(efd::SmartPointer<CGuideObject>((CGuideObject*)0), 0);
@@ -861,6 +915,7 @@ void CConstructionGuideObject::vfunc_67(efd::Point3* pDir, efd::Point3* pSide)
 }
 
 // @0x1410a3b20
+#ifndef MS2_GMS2
 bool CConstructionGuideObject::vfunc_68(void* a, double t, int b, unsigned c, int d)
 {
     PCBase* pOwner = GetOwner();
@@ -882,6 +937,29 @@ bool CConstructionGuideObject::vfunc_68(void* a, double t, int b, unsigned c, in
     }
     return bResult;
 }
+#else   // MS2_GMS2
+void CConstructionGuideObject::vfunc_68(void* a, double t, int b, unsigned c, int d)
+{
+    PCBase* pOwner = GetOwner();
+    if (pOwner == 0)
+        return;
+    m_bBusy = false;
+    NiPoint3 kBefore = vfunc_18();
+    {
+        efd::Point3 kMove = *(efd::Point3*)a;
+        PCBase::vfunc_68((void*)&kMove, t, b, 0, 1);
+    }
+    if (*(efd::Point3*)a != efd::Point3::ZERO && m_bLocal)
+    {
+        efd::SmartPointer<CubeMapInformationService> spGrid((CubeMapInformationService*)egf::g_bapiContext.GetSystemServiceAs<CubeMapInformationService>());
+        if (((Unk_CubeGridSvc*)spGrid.operator->())->FUN_1410cdd80(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(vfunc_18())), reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(vfunc_20())), 200.0f, DAT_143ab2398) == 0)
+        {
+            vfunc_19(reinterpret_cast<const efd::Point3&>(kBefore));
+            m_bBusy = true;
+        }
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1410a3d70
 void CConstructionGuideObject::vfunc_23(int n)
@@ -1179,7 +1257,7 @@ void CFishingGuideObject::vfunc_53(float f)
         FUN_1410a4cb0();
     if (efd::ClassInfo::IsKindOf(pOwner ? pOwner->GetClassDesc() : NULL, 0x6200004))
     {
-        if (reinterpret_cast<AdditionalCliList*>(pOwner->FUN_1416749a0())->HasEnabledWithMainType(7) != 0)
+        if (reinterpret_cast<AdditionalCliList*>(pOwner->FUN_1416749a0())->HasEnabledWithMainType(7 /*GMS2 0x80*/) != 0)
         {
           if (m_nEffectB == 0)
           {
@@ -1281,10 +1359,14 @@ void CFishingGuideObject::UpdateLureEffect()
 CSkillMagicControlGuide::CSkillMagicControlGuide()
     : m_spInfo(0)
     , m_kAim(reinterpret_cast<const efd::Point3&>(DAT_143b01a60))
+#ifndef MS2_GMS2
     , m_bControl(false)
+#endif  // !MS2_GMS2
     , m_fDc8(0.0f)
     , m_fDcc(0.0f)
+#ifndef MS2_GMS2
     , m_bReleased(false)
+#endif  // !MS2_GMS2
 {
     SetOwner(&m_unk_6d8, this);
     m_spStateMgr.AssignRaw(new CStateManager(this));
@@ -1308,23 +1390,33 @@ int CSkillMagicControlGuide::FUN_1410a5ea0(int nOwnerId, efd::Point3 kPos, efd::
     float fAngle = GameObject::DirectionToNegYawRadians(kDir);
     kRot.MakeZRotation(fAngle);
     efd::Point3 kFwd = DAT_143a08d08;
+#ifndef MS2_GMS2
     FUN_140a0b1f0(reinterpret_cast<const NiMatrix3&>(kRot), reinterpret_cast<efd::Point3&>(kFwd));
+#else   // MS2_GMS2
+    kRot.ToEulerAnglesXYZ(kFwd.x, kFwd.y, kFwd.z);
+    kFwd = efd::Point3(kFwd.x * 57.295776f, kFwd.y * 57.295776f, kFwd.z * 57.295776f);
+#endif  // !MS2_GMS2
     if (CGuideObject::vfunc_124(nOwnerId, kPos, kFwd, pOwner) == 0)
         return 0;
     m_spInfo = spInfo;
     m_kAim = kPos;
+#ifndef MS2_GMS2
     MS2Ptr<SkillData> kRow = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(m_spInfo->m_nSkillId);
+#else   // MS2_GMS2
+    MS2Ptr<SkillLevelData> kRow = SkillDataTable::GetSkillLevelData(m_spInfo->m_nSkillId, m_spInfo->m_nLevel);
+#endif  // !MS2_GMS2
     // (the row is returned by value)
     if (kRow.get() != 0)
     {
-        m_fDc8 = kRow.operator->()->m_block150.m_fMoveSpeed;
-        m_fDcc = kRow.operator->()->m_block150.m_fMaxDistance;
+        m_fDc8 = kRow.operator->()->m_block150.m_fMoveSpeed /*GMS2 m_magicControl.m_fMoveSpeed*/;
+        m_fDcc = kRow.operator->()->m_block150.m_fMaxDistance /*GMS2 m_magicControl.m_fMaxDistance*/;
     }
     // kRow released by its dtor
     return 1;
 }
 
 // @0x1410a60e0
+#ifndef MS2_GMS2
 void CSkillMagicControlGuide::vfunc_127()
 {
     PCBase* pOwner = GetOwner();
@@ -1351,10 +1443,34 @@ void CSkillMagicControlGuide::vfunc_127()
             pHost->FocusConstructionGuideCamera(this);
     }
 }
+#else   // MS2_GMS2
+void CSkillMagicControlGuide::vfunc_127()
+{
+    MyPC* pHost = (MyPC*)efd::DynamicCast<Unk_AkoMyPC>(GetOwner());
+    if (pHost != 0)
+        pHost->FocusConstructionGuideCamera(this);
+    PCBase* pOwner = GetOwner();
+    if (pOwner != 0)
+    {
+        ((class PC*)(class PCBase*)(pOwner))->FUN_1416624e0(2);
+        ((class PC*)(class PCBase*)(pOwner))->SetGuide(efd::SmartPointer<CGuideObject>(this), 2);
+        if (!m_bLocal)
+        {
+            for (void* pos = GetHeadPosition(&m_spInfo->m_targets); pos != 0; GetNext(&m_spInfo->m_targets, &pos))
+            {
+                Unk_MagicTarget* pTarget = GetAt(&m_spInfo->m_targets, pos)->get();
+                MS2Ptr<CMagicModel> spModel(new CMagicModel());
+                spModel.get()->Init(Unk_MagicTagPtr(reinterpret_cast<Unk_FcTag*>(pTarget)), Unk_MagicTagPtr(0), reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(vfunc_18())), 1, 1, 0);
+            }
+        }
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1410a63d0
 void CSkillMagicControlGuide::vfunc_128()
 {
+#ifndef MS2_GMS2
     PCBase* pOwner = GetOwner();
     if (pOwner != 0)
     {
@@ -1363,6 +1479,21 @@ void CSkillMagicControlGuide::vfunc_128()
             ReleaseGuide();
     }
     WorldService::GetInstance()->RemoveRefObject(efd::SmartPointer<CSkillMagicControlGuide>(this));
+#else   // MS2_GMS2
+    CGuideObject::vfunc_128();
+    PCBase* pOwner = GetOwner();
+    if (pOwner != 0)
+    {
+        ((class PC*)(class PCBase*)(pOwner))->SetGuide(efd::SmartPointer<CGuideObject>(0), 2);
+        if (pOwner->GetStateMgr()->GetCur() == 0x10)
+        {
+            StateSkill* pState = static_cast<StateSkill*>(pOwner->GetStateMgr()->GetState());
+            MS2Ptr<CSkillRecord> spRecord = pState->GetRecord();
+            if (spRecord.get() != 0 && spRecord->m_nCastId == m_spInfo->m_n18)
+                pOwner->vfunc_59(1, 0, 0, 0);
+        }
+    }
+#endif  // !MS2_GMS2
     ((CMagicService*)FUN_1410a7630())->RemoveCasterModels(m_spInfo->m_n18, 1, 1);
 }
 
@@ -1384,12 +1515,14 @@ void CSkillMagicControlGuide::ReleaseGuide()
     if (pOwner == 0)
         return;
     ((class PC*)(class PCBase*)(pOwner))->SetGuide(efd::SmartPointer<CGuideObject>(0), 2);
+#ifndef MS2_GMS2
     if (m_bControl)
     {
         MyPC* pHost = (MyPC*)efd::DynamicCast<Unk_AkoMyPC>(pOwner);
         if (pHost != 0)
             pHost->FUN_14152a700(this);
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x1410a65c0

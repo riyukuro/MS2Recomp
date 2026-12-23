@@ -35,3 +35,21 @@ private:
     Scaleform::Ptr<Scaleform::GFx::FunctionHandler> m_spHandler;    // +0x40
 };
 MS2_CHECK_SIZE(ASFunction, 0x48);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_ASFunction__ctor
+Scaleform::GFx::Movie* GetMovie(int nMovieId);
+inline ASFunction::ASFunction(const Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>& cb, __int64 nUser, int nMovieId)
+    : AScript(nMovieId)
+{
+    m_value.SetNull();
+    Scaleform::GFx::Movie* pMovie = GetMovie(m_nMovieId);
+    if (pMovie) {
+        Scaleform::Ptr<Scaleform::GFx::FunctionHandler> spHandler = *new ASFunctionHandlerCtx(cb);
+        m_spHandler = spHandler;
+        pMovie->CreateFunction(&m_value, m_spHandler, (void*)nUser);
+    }
+}
+#endif
+#endif  // MS2_GMS2

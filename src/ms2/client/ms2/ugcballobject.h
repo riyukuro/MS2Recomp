@@ -19,9 +19,13 @@ struct Unk_UbTag
 {
     MS2_LAYOUT_FRIEND;
     void* m_pad_00[12];
+
+#ifdef MS2_GMS2
+    int m_n60;                                      // +0x60
+#endif  // MS2_GMS2
     Vector3 m_ptPos;                                // +0x60
 };
-MS2_CHECK_OFFSET(Unk_UbTag, m_ptPos, 0x60);
+MS2_CHECK_OFFSET(Unk_UbTag, m_ptPos, 0x60 /*GMS2 0x64*/);
 
 class CUGCBallObject : public GameObject
 {

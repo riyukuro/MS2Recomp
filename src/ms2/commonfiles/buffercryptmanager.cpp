@@ -69,8 +69,8 @@ CXORCrypter::~CXORCrypter()
 // @0x1401cd3b0
 void CXORCrypter::Init()
 {
-    Unk_Random kKey0(0x9dd);
-    Unk_Random kKey1(0x13ba);
+    Unk_Random kKey0(0x9dd /*GMS2 0xc*/);
+    Unk_Random kKey1(0x13ba /*GMS2 0x18*/);
 
     m_pKey = new BYTE[2];
     m_pKey[0] = (BYTE)(FUN_1407680d0(&kKey0) * 255.0f);
@@ -133,7 +133,7 @@ void CTableCrypter::Init()
     ATL::CAtlArray<int> kValues;
     for (int i = 0; i <= 0xff; ++i)
         kValues.Add(i);
-    ShuffleWithSeed(&kValues, 0x6148c9);
+    ShuffleWithSeed(&kValues, 0x6148c9 /*GMS2 0x90*/);
 
     for (int i = 0; i <= 0xff; ++i)
     {

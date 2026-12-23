@@ -55,7 +55,11 @@ struct Unk_SchedTarget
 class WeddingManager   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     class WeddingProxy* GetWeddingProxy();
+#else   // MS2_GMS2
+    class WeddingProxy* GetWeddingProxy() { return reinterpret_cast<class WeddingProxy*>(reinterpret_cast<char*>(this) + 8); }
+#endif  // !MS2_GMS2
 };
 
 // The hall table: is the hour taken?
@@ -233,6 +237,7 @@ CStringW UIWeddingHallReservationPageSchedule::vfunc_9()
 // @0x140fe3b50
 CStringW UIWeddingHallReservationPageSchedule::vfunc_10(bool bStart)
 {
+#ifndef MS2_GMS2
     if (bStart)
     {
         CStringW strPrev(L"s_wedding_reservation_prev");
@@ -240,6 +245,18 @@ CStringW UIWeddingHallReservationPageSchedule::vfunc_10(bool bStart)
     }
     CStringW strNext(L"s_wedding_reservation_next");
     return GetStringCommonByKey(strNext);
+#else   // MS2_GMS2
+    if (bStart)
+    {
+        CStringW strStart(L"s_wedding_reservation_prev");
+        return GetStringCommonByKey(strStart);
+    }
+    else
+    {
+        CStringW strEnd(L"s_wedding_reservation_next");
+        return GetStringCommonByKey(strEnd);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140fe3c10

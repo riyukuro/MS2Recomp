@@ -39,8 +39,13 @@ MS2_CHECK_SIZE(Unk_IngVec, 24);
 
 class CIngredientInfo : public CPtred {
 public:
+#ifndef MS2_GMS2
     CIngredientInfo();                     // 0x14027d830
     CIngredientInfo(int a, int b, int c);  // 0x14027d7d0
+#else   // MS2_GMS2
+    CIngredientInfo() : m_a(0), m_b(0), m_c(0) {}
+    CIngredientInfo(int a, int b, int c) : m_a(a), m_b(c), m_c(b) {}
+#endif  // !MS2_GMS2
     // ~CIngredientInfo (0x14027e620) is implicit.
     void Write(COutputStream&);
     void Read(CInPacket&);
@@ -111,6 +116,7 @@ public:
 };
 
 // std::map<unsigned,int> (16 bytes) and std::vector<ItemEntity> (24 bytes)
+#ifndef MS2_GMS2
 class Unk_RewardMap {
 public:
     Unk_RewardMap();                       // 0x14027d600
@@ -126,6 +132,10 @@ public:
     void* m_head; size_t m_size;
 };
 MS2_CHECK_SIZE(Unk_RewardMap, 16);
+#else   // MS2_GMS2
+#include <map>
+typedef std::map<int, int> Unk_RewardMap;
+#endif  // !MS2_GMS2
 // std::vector<ItemEntity> (24 bytes). Unk_ItemVec is the old stand-in name. Its COMDATs are the std::vector members:
 // ctor 0x14027d6c0, ~ 0x14027e420 (commonstruct_2), size 0x14028b470, push_back(&&) 0x14028b2a0, rbegin 0x14028b360,
 // end 0x14028aa30, begin 0x14028a200, clear 0x14028a590, _Tidy 0x140289740.
@@ -366,3 +376,21 @@ __int64 FUN_14086ba60(const __int64&, int);
 // void FUN_14027f590(Unk_It*);  (no users)
 // FUN_14027bf30 (std::find_if with c450's [key] predicate): declared in CIngredientContainer::FindIngredient
 // (0x14027c480 = std::next<LHist::iterator>, commonstruct_2)
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_FUN_140274fc0
+inline void FUN_140274fc0(CStringW& text, void* ids, const wchar_t* delims)
+{
+    int pos = 0;
+    CStringW token = text.Tokenize(delims, pos);
+    while (!token.IsEmpty()) {
+        reinterpret_cast<ATL::CAtlArray<unsigned>*>(ids)->Add(FUN_140274f40(token));
+        token = text.Tokenize(delims, pos);
+    }
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CIngredientContainer__FUN_14026c230
+inline Unk_IngVec* CIngredientContainer::FUN_14026c230() { return &m_items; }
+#endif
+#endif  // MS2_GMS2

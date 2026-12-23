@@ -51,3 +51,15 @@ public:
     CString m_strText;                                              // +0x170 DDX_Text 0x40c
 };
 MS2_CHECK_SIZE(CErrorNotificationDlg, 0x178);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CMemoryDepletionDlg__FUN_140d53570
+inline // The method only destroys its by-value argument (the client's out-of-memory path in util.cpp calls it with the
+// localized caption before DoModal, alongside the class's real text setter 0x141b72590).
+void CMemoryDepletionDlg::FUN_140d53570(CString strText)
+{
+    (void)strText;
+}
+#endif
+#endif  // MS2_GMS2

@@ -25,7 +25,11 @@
 #include "ms2/placeholder/cgameoption.h"
 
 // Options block read by the scene-graph message callbacks (the Unk_AeGameOption view below).
+#ifndef MS2_GMS2
 class Unk_PPGraphicsOptions { public: bool IsSoftParticlesEnabled(); };     // 0x1416b1d40, byte +0x1b
+#else   // MS2_GMS2
+class Unk_PPGraphicsOptions { public: bool IsSoftParticlesEnabled() { return m_b1b; } char m_pad[0x1b]; bool m_b1b; };
+#endif  // !MS2_GMS2
 class Unk_AeGameOption { public: class Unk_AeGraphicOption* GetGraphicOption(); };   // C3: unit-local view (def in applyeffect)
 
 // The second scene view as the post-processing service sees it: only the click getter.
@@ -40,6 +44,7 @@ public:
 };
 
 // Depth-first walker over a scene graph (0x38 bytes; see nifeffectparam.cpp).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -49,6 +54,9 @@ public:
 private:
     void* m_pad[6];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 

@@ -192,7 +192,7 @@ void UITriggerEditorDialog::vfunc_67()
 {
     m_bFolded = 0;
     COutPacket packet(static_cast<int>(SendOp::FunctionCube), 0);
-    packet.WriteUInt8(7);
+    packet.WriteUInt8(7 /*GMS2 6*/);
     packet.WriteUnicodeStringA(m_strCube);
     FUN_140710590(packet);
     UIDialog::vfunc_67();
@@ -348,7 +348,7 @@ bool UITriggerEditorDialog::SendTriggerMode22(int nResult, const CMsgBoxData& da
     if (nResult == 0)
     {
         COutPacket packet(static_cast<int>(SendOp::Trigger), 0);
-        packet.WriteUInt8(0x16);
+        packet.WriteUInt8(0x16 /*GMS2 0x15*/);
         packet.WriteInt32(m_nCubeId);
         FUN_140710590(packet);
     }

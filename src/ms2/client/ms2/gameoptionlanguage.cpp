@@ -299,7 +299,7 @@ void CGameOptionLanguage::FUN_140cfbf50()
                         strRegion = "stage";
                     ASObj item(2);
                     item.SetWStringMember("label", FUN_140cfca90(CString(strRegion)));
-                    item.SetIntMember("index", 0);
+                    item.SetIntMember /*GMS2 item.PutInt*/("index", 0);
                     list->AddItemRow(item);
                     list->SetMenuRowCount(1);
                     list->SetSelectedIndex(0);
@@ -311,7 +311,7 @@ void CGameOptionLanguage::FUN_140cfbf50()
                     {
                         ASObj item(2);
                         CString strCode(row->m_regions.GetAt(i));
-                        item.SetWStringMember("label", FUN_140cfca90(CString(row->m_regions.GetAt(i))));
+                        item.SetWStringMember /*GMS2 item.PutWString*/("label", FUN_140cfca90(CString(row->m_regions.GetAt(i))));
                         item.FUN_140cfd170("index", FUN_140651b00(CString(strCode)));
                         list->AddItemRow(item);
                     }
@@ -331,7 +331,7 @@ void CGameOptionLanguage::FUN_140cfbf50()
                 {
                     ASObj item(2);
                     CString strCode(row->m_voices.GetAt(i));
-                    item.SetWStringMember("label", FUN_140cfca00(CString(strCode)));
+                    item.SetWStringMember /*GMS2 item.PutWString*/("label", FUN_140cfca00(CString(strCode)));
                     item.FUN_140cfd0d0("index", GetLanguageId(CString(strCode)));
                     list->AddItemRow(item);
                 }

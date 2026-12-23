@@ -103,23 +103,50 @@ public:
 
 private:
     MS2_LAYOUT_FRIEND;
+
+#ifdef MS2_GMS2
+    efd::Point2 m_gms180;                                       // +0x180 the window position before the placement
+#endif  // MS2_GMS2
     CString m_188;                                              // +0x188 the bag name (GetTypeName())
     int m_190;                                                  // +0x190 the dialog placed next to ("openWindowPos")
     int m_194;                                                  // +0x194 the tab
+#ifndef MS2_GMS2
     int m_198;                                                  // +0x198
+#else   // MS2_GMS2
+    static int m_198;   // not a member in GMS2
+#endif  // !MS2_GMS2
     int m_19c;                                                  // +0x19c pending refreshes: 1 new marks, 2 expand text, 4 bag
     int m_1a0;                                                  // +0x1a0 the previous tab
     int m_1a4;                                                  // +0x1a4 the open item dialog (1 break, 2 donation, 3 lock, 4/5)
     ATL::CAtlArray<int> m_1a8;                                  // +0x1a8 tab -> button index
+
+#ifdef MS2_GMS2
+    MS2Ptr<ASTileList> m_210;                                   // +0x210 "m_itemBagEx"
+#endif  // MS2_GMS2
     MS2Ptr<ASButtonBar> m_1c8;                                  // +0x1c8 "m_tab"
     CStringW m_1d8;                                             // +0x1d8 the search text
     MS2Ptr<ASTextInput> m_1e0;                                  // +0x1e0 "m_inputSearch"
     ATL::CAtlArray<std::pair<CString, int> > m_1f0;             // +0x1f0 the tabs (name, tab)
+#ifndef MS2_GMS2
     MS2Ptr<ASTileList> m_210;                                   // +0x210 "m_itemBagEx"
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void* m_220;                                                // +0x220
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIInventoryDialog, 0x228);
 MS2_CHECK_OFFSET(UIInventoryDialog, m_188, 0x188);
 MS2_CHECK_OFFSET(UIInventoryDialog, m_1a8, 0x1a8);
 MS2_CHECK_OFFSET(UIInventoryDialog, m_1f0, 0x1f0);
 MS2_CHECK_OFFSET(UIInventoryDialog, m_210, 0x210);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UIInventoryDialog__FUN_141999e00
+inline void UIInventoryDialog::FUN_141999e00()
+{
+    m_19c = 7;
+}
+#endif
+#endif  // MS2_GMS2

@@ -149,7 +149,11 @@ void CGuideConditionAnyOne::vfunc_2(TiXmlElement* pElem)
 int CGuideConditionAnyOne::vfunc_3()
 {
     for (unsigned i = 0; i < GE_CONDS(m_conds).GetCount(); ++i) {
+#ifndef MS2_GMS2
         if (EvaluateCondition(GE_CONDS(m_conds)[i].operator->()) != 0)
+#else   // MS2_GMS2
+        if (GE_CONDS(m_conds)[i]->vfunc_3() != 0)
+#endif  // !MS2_GMS2
             return 1;
     }
     return 0;
@@ -204,7 +208,11 @@ bool CGuideConditionAllOf::vfunc_6(Unk_GcCondList* pFailed)
 int CGuideConditionAllOf::vfunc_3()
 {
     for (unsigned i = 0; i < GE_CONDS(m_conds).GetCount(); ++i) {
+#ifndef MS2_GMS2
         if (EvaluateCondition(GE_CONDS(m_conds)[i].operator->()) == 0)
+#else   // MS2_GMS2
+        if (GE_CONDS(m_conds)[i]->vfunc_3() == 0)
+#endif  // !MS2_GMS2
             return 0;
     }
     return 1;

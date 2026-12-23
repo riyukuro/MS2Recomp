@@ -101,3 +101,13 @@ MS2_CHECK_OFFSET(GameObjectController, m_spActorData, 0xa0);
 MS2_CHECK_OFFSET(GameObjectController, m_kFallTimer, 0xa8);
 MS2_CHECK_OFFSET(GameObjectController, m_pOwner, 0xf0);
 MS2_CHECK_SIZE(GameObjectController, 0xf8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_GameObjectController__SetKVelocity
+inline void GameObjectController::SetKVelocity(efd::Point3 kVelocity)
+{
+    m_kVelocity = kVelocity;
+}
+#endif
+#endif  // MS2_GMS2

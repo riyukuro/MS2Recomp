@@ -61,6 +61,11 @@
 #include "ms2/ms2format.h"
 #include "ms2/commonfiles/dynamicactiondata.h"   // C3: CDynamicActionData::Find
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/jobsystem.h"
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // header statics
 static CString s_strSkill1 = "skill";
 static CString s_strStun1 = "stun";
@@ -113,9 +118,12 @@ int Unk_DaSlot::IsSet() const
 // @0x14192ac30
 UIDynamicActionDialog::UIDynamicActionDialog()
 {
+#ifndef MS2_GMS2
     m_5c = 1;
     m_1b0 = false;
     m_1b1 = false;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     SetTweenEnabled(1);
 }
 
@@ -132,9 +140,12 @@ int UIDynamicActionDialog::vfunc_65()
     if (!UIDialog::vfunc_65())
         return 0;
     m_178.Clear();
+#ifndef MS2_GMS2
     m_1b8.Empty();
     m_1b0 = false;
     m_1b1 = false;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     return 1;
 }
 MS2_REPLACE_METHOD(0x14192AD70, UIDynamicActionDialog, vfunc_65, 100, 0);
@@ -184,6 +195,7 @@ void UIDynamicActionDialog::OnLoadInit()
 }
 MS2_REPLACE_METHOD(0x14192AFF0, UIDynamicActionDialog, OnLoadInit, 452, 0);
 
+#ifndef MS2_GMS2
 // @0x14192b1c0
 void UIDynamicActionDialog::OnLoadComplete()
 {
@@ -195,22 +207,40 @@ void UIDynamicActionDialog::OnLoadComplete()
     }
 }
 MS2_REPLACE_METHOD(0x14192B1C0, UIDynamicActionDialog, OnLoadComplete, 369, 0);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x14192b340
 void UIDynamicActionDialog::vfunc_26()
 {
     UIDialog::vfunc_26();
+#ifndef MS2_GMS2
     reinterpret_cast<MS2Ptr<Unk_CoupleInput>&>(m_1a0).AssignRaw(0);   // the exe calls the twin at 0x140bf1810
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     reinterpret_cast<NotifySystem*>(FUN_140939a10())->UnregisterNotify(CStringW(L"NotifyLearnEmotion"), Delegate<void(NotifyObject*)>(this, &UIDynamicActionDialog::FUN_14192c630));
     reinterpret_cast<NotifySystem*>(FUN_140939a10())->UnregisterNotify(CStringW(L"NotifyClearAchieve"), Delegate<void(NotifyObject*)>(this, &UIDynamicActionDialog::FUN_14192c660));
 }
 MS2_REPLACE_METHOD(0x14192B340, UIDynamicActionDialog, vfunc_26, 463, 0);
+
+#ifdef MS2_GMS2
+__forceinline int UIDynamicActionDialog::BindAction(int nKey, unsigned __int64 nAction)
+{
+    if (GetKeyTable()->SetKeyBindingAndSync(nKey, 2, nAction, 0, 0) != 0) {
+        FUN_14192c6b0();
+        GetKeyTable()->FUN_14142a8b0(nAction);
+        return 1;
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 
 // @0x14192b520
 int UIDynamicActionDialog::vfunc_13()
 {
     if (vfunc_55() != 0)
         return 0;
+#ifndef MS2_GMS2
     if (UIDialog::vfunc_13() != 0)
         return 1;
     if (((Unk_DaInputState*)FUN_14025e7c0())->WasKeyPressed(0x1c, 0, 0) != 0) {
@@ -226,6 +256,8 @@ int UIDynamicActionDialog::vfunc_13()
             }
         }
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     if (m_178.m_0 != 0)
         return 0;
     if (m_178.IsSet()) {
@@ -234,7 +266,7 @@ int UIDynamicActionDialog::vfunc_13()
             if (GetKeyTable()->IsKeyRebindable(nKey) != 0) {
                 if (IsKeyUnbound(nKey) != 0) {
                     unsigned __int64 nAction = (unsigned)m_178.m_4;
-                    if (FUN_14192df00(nKey, nAction) != 0)
+                    if (FUN_14192df00 /*GMS2 BindAction*/(nKey, nAction) != 0)
                         m_178.Clear();
                 } else {
                     m_178.m_0 = 1;
@@ -273,10 +305,17 @@ void UIDynamicActionDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pAr
     MS2Ptr<CDynamicActionData> spData = CDynamicActionData::Find(nAction);
     if (spData.IsNull())
         return;
+#ifndef MS2_GMS2
     std::map<unsigned int, MS2Ptr<Unk_Emotion> >::iterator it = m_190.find(nAction);
     if (it == m_190.end())
         return;
     __int64 nPeriod = it->second->m_28;
+#else   // MS2_GMS2
+    std::map<unsigned int, Unk_Emotion >::iterator it = m_190.find(nAction);
+    if (it == m_190.end())
+        return;
+    __int64 nPeriod = it->second.m_28;
+#endif  // !MS2_GMS2
     ASTooltip tooltip(WorldService::GetInstance()->GetLocalPlayer(), 0x10, 2);
     if (FUN_1409e1b80(&tooltip, nAction, 0) != 0) {
         ASObj stat(2);
@@ -341,6 +380,7 @@ int UIDynamicActionDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::
                 return 0;
             PreviewAction(nAction);
         }
+#ifndef MS2_GMS2
     } else if (_stricmp(szMethod, "onFavoriteSort") == 0) {
         ASData data;
         if (data.SetArgsIfAny(pArgs, nArgs) == 0)
@@ -380,6 +420,8 @@ int UIDynamicActionDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::
             return 0;
         CStringW strSearch = data.FUN_1422b8f40();
         SetSearchText(strSearch);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     }
     return 0;
 }
@@ -399,17 +441,25 @@ void UIDynamicActionDialog::FUN_14192c660(NotifyObject* pNotify)
 }
 MS2_REPLACE_METHOD(0x14192C660, UIDynamicActionDialog, FUN_14192c660, 29, 0);
 
+#ifndef MS2_GMS2
 // @0x14192c690
 void UIDynamicActionDialog::FUN_14192c690(const Scaleform::GFx::FunctionHandler::Params& params)
 {
 }
 MS2_REPLACE_METHOD(0x14192C690, UIDynamicActionDialog, FUN_14192c690, 11, 0);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x14192c6b0
 void UIDynamicActionDialog::FUN_14192c6b0()
 {
+
+#ifdef MS2_GMS2
+    int nFocus = 0;
+#endif  // MS2_GMS2
     m_190.clear();
     ASDialog* pDlg = dynamic_cast<ASDialog*>(static_cast<AScript*>(m_30));
+#ifndef MS2_GMS2
     if (pDlg == 0)
         return;
     MyPC* pPlayer = static_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
@@ -433,6 +483,45 @@ void UIDynamicActionDialog::FUN_14192c6b0()
         FUN_14192d100();
     else
         FUN_14192ca70();
+#else   // MS2_GMS2
+    if (pDlg == 0)
+        return;
+    ASArray actions(2);
+    MyPC* pPlayer = static_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
+    if (pPlayer == 0)
+        return;
+    ATL::CAtlArray<Unk_Emotion> list;
+    pPlayer->GetSkillSystem()->GetValidEmotions(reinterpret_cast<ATL::CAtlArray<CSkillSystem::stEmotion>&>(list));
+    int nMode = pPlayer->GetSkillSystem()->SetShowError(0);
+    for (size_t i = 0; i < list.GetCount(); i++) {
+        unsigned int nId = list[i].m_id;
+        int nNew = list[i].m_isNew;
+        SkillData* pSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nId);
+        if (pSkill == 0)
+            continue;
+        if (!GetSkillKind(pSkill)->IsDynamicAction())
+            continue;
+        if (nNew != 0)
+            nFocus = nId;
+        int nLocked = !pPlayer->GetSkillSystem()->FUN_141765b80(nId);   // the skill system refuses it now
+        int nKey = GetKeyTable()->FindKeyByActionAndPriority(nId, 0);
+        CString strName = GetSkillName(pSkill);
+        CStringW strKey = GetKeyTable()->GetKeyName(nKey);
+        ASObj action(2);
+        action.SetMemberUInt("id", nId);
+        action.SetWStringMember("key", strKey);
+        action.PutInt("isNew", nNew);
+        action.PutInt("isLocked", nLocked);
+        action.SetStringMember("iconPath", pSkill->m_basic.m_ui.m_strIcon);
+        actions.PushObj(action);
+        m_190.insert(std::make_pair(nId, list[i]));
+    }
+    pPlayer->GetSkillSystem()->SetShowError(nMode);
+    PadEntriesToGrid(actions);
+    pDlg->InvokeWithArray("buildActions", actions);
+    if (nFocus != 0)
+        SetFocusByEmotion(nFocus);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14192C6B0, UIDynamicActionDialog, FUN_14192c6b0, 621, 0);
 
@@ -459,6 +548,7 @@ MS2_REPLACE_METHOD(0x14192C9B0, UIDynamicActionDialog, UseAction, 79, 0);
 
 // The skill preview dialog (UI id 0x4ec3), when it exists.
 // @0x14192e1f0
+#ifndef MS2_GMS2
 UISkillPreviewDialog* GetSkillPreviewDialog(int nDialog)
 {
     if (TSingleton<CUIService>::GetInstance() != 0) {
@@ -468,6 +558,9 @@ UISkillPreviewDialog* GetSkillPreviewDialog(int nDialog)
     }
     return 0;
 }
+#else   // MS2_GMS2
+MS2_GMS2_FIND_UI(UISkillPreviewDialog*, GetSkillPreviewDialog, UISkillPreviewDialog, int)
+#endif  // !MS2_GMS2
 
 // @0x14192ca10
 void UIDynamicActionDialog::PreviewAction(int nAction)
@@ -480,6 +573,7 @@ void UIDynamicActionDialog::PreviewAction(int nAction)
 }
 MS2_REPLACE_METHOD(0x14192CA10, UIDynamicActionDialog, PreviewAction, 78, 0);
 
+#ifndef MS2_GMS2
 // @0x14192ca70
 void UIDynamicActionDialog::FUN_14192ca70()
 {
@@ -537,7 +631,7 @@ void UIDynamicActionDialog::FUN_14192ca70()
             action.SetWStringMember("key", strKey);
             action.SetIntMember("isNew", nNew);
             action.SetIntMember("isLocked", 0);
-            action.SetStringMember("iconPath", pSkill->m_strIcon);
+            action.SetStringMember("iconPath", pSkill->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/);
             action.SetBoolMember("isFavorite", bFavorite);
             actions.PushObj(action);
         }
@@ -606,7 +700,7 @@ void UIDynamicActionDialog::FUN_14192d100()
             action.SetWStringMember("key", strKey);
             action.SetIntMember("isNew", nNew);
             action.SetIntMember("isLocked", 0);
-            action.SetStringMember("iconPath", pSkill->m_strIcon);
+            action.SetStringMember("iconPath", pSkill->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/);
             action.SetBoolMember("isFavorite", bFavorite);
             actions.PushObj(action);
         }
@@ -617,7 +711,10 @@ void UIDynamicActionDialog::FUN_14192d100()
     }
 }
 MS2_REPLACE_METHOD(0x14192D100, UIDynamicActionDialog, FUN_14192d100, 1659, 0);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x14192d790
 void UIDynamicActionDialog::SetSearchText(CStringW strSearch)
 {
@@ -627,6 +724,8 @@ void UIDynamicActionDialog::SetSearchText(CStringW strSearch)
     FUN_14192c6b0();
 }
 MS2_REPLACE_METHOD(0x14192D790, UIDynamicActionDialog, SetSearchText, 124, 0);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x14192d820
 CStringW UIDynamicActionDialog::GetActionKeywords(unsigned int nAction)
@@ -645,8 +744,13 @@ MS2_REPLACE_METHOD(0x14192D820, UIDynamicActionDialog, GetActionKeywords, 311, 0
 // @0x14192d960
 void UIDynamicActionDialog::PadEntriesToGrid(ASArray& arr)
 {
+#ifndef MS2_GMS2
     int nRounded = (int)(std::ceil((float)arr.GetLength() / 6.0f) * 6.0f);
     int nMissing = (nRounded > 0x18 ? nRounded : 0x18) - arr.GetLength();
+#else   // MS2_GMS2
+    int nRounded = (int)(std::ceil((float)arr.GetLength() / 5.0f) * 5.0f);
+    int nMissing = (nRounded > 0xf ? nRounded : 0xf) - arr.GetLength();
+#endif  // !MS2_GMS2
     if (nMissing < 0)
         return;
     for (int i = 0; i < nMissing; i++) {

@@ -16,6 +16,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees (names describe uses) ----
 class ASDialog : public ASDisplayObject {};
 
@@ -102,7 +106,11 @@ void UIOxQuizDialog::UpdateCoolTime()
 // @0x140e6e6c0
 void UIOxQuizDialog::SetQuizPromoteCooltime(float fRemain, float fTotal)
 {
+#ifndef MS2_GMS2
     if (ASDialog* pDialog = dynamic_cast<ASDialog*>((AScript*)m_30))
+#else   // MS2_GMS2
+    if (ASDialog* pDialog = dynamic_cast<ASDialog*>(m_30.operator->()))
+#endif  // !MS2_GMS2
         pDialog->Invoke("setQuizPromoteCooltime", fRemain, fTotal, GetStringCommon(0x5ce), GetStringCommon(0x5cc),
                         GetStringCommon(0x5ca), GetStringCommon(0x5cb));
     m_178 = GetTickCountMs2() - (unsigned)((fTotal - fRemain) * 1000.0f);

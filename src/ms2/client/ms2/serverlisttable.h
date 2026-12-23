@@ -40,7 +40,11 @@ public:
     InfoPtr GetServer(DWORD nId);       // 0x141751bf0
     InfoPtr GetFirstServer();           // 0x141751cb0
 
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x141752370 (a CValidData<T> static in the original, probably)
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);        // 0x141753350
 
     static bool s_bInit;                // 0x143ae95b8

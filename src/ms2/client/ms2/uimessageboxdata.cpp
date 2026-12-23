@@ -77,13 +77,27 @@ int FUN_14151f9c0();                                                // the modal
 class Unk_MsgPopup : public UISwfEntity { };
 class UIMessageBox* FindMessageBox(int);   // C3: was FindMessageBox
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uimessagebox.h"
+MS2_GMS2_FIND_UI(UIMessageBox*, FindMessageBox, UIMessageBox, int)
+#endif  // MS2_GMS2
+
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 class Unk_140166410* FUN_140166410();
 class GFxManager { public: CStringW Localize(const CString& strKey); };   // C3: the real member (0x1422b0570, a $-key's localized string)
 class Unk_AltStringMgr* GetGFxManager();   // the GFxManager singleton (0x14025e7a0, commonstringtable.cpp, the definer's signature)
 typedef Common::Constants::Value<int> Unk_MsgOption;
-class Unk_MsgGlobals { public: char m_pad_0[0xdf30]; Unk_MsgOption m_dfOption30; Unk_MsgOption m_dfOption88; };
+class Unk_MsgGlobals { public: char m_pad_0[0xdf30 /*GMS2 0xe1d8*/]; Unk_MsgOption m_dfOption30; Unk_MsgOption m_dfOption88; };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
+#ifndef MS2_GMS2
 class MS2InputService { public: int GetPadKind() const; };   // C3: member view
+#else   // MS2_GMS2
+class MS2InputService { public: int GetPadKind() const { return m_nPadKind; } char m_pad_00[0x11c]; int m_nPadKind; };
+#endif  // !MS2_GMS2
 MS2InputService* FUN_140a58540();
 
 CClubDataTable* GetClubDataTable();
@@ -104,7 +118,7 @@ bool ParseBoolW(const CStringW& str);
 int CMsgBoxData::FillObj(ASObj& obj)
 {
     obj.SetStringMember("boxType", ToCString(GetBoxTypeName(m_nType), 0));
-    obj.FUN_141a07250("sID", m_nId);
+    obj.FUN_141a07250 /*GMS2 obj.PutInt*/("sID", m_nId);
     obj.SetWStringMember("msg", m_strMsg);
     obj.SetWStringMember("msg2", m_strMsg2);
     obj.SetWStringMember("btnLabel0", m_strBtn0);
@@ -216,11 +230,13 @@ int CMsgBoxData::FillObj(ASObj& obj)
         obj.SetIntMember("width", m_nWidth);
         obj.SetIntMember("height", m_nHeight);
     }
+#ifndef MS2_GMS2
     if ((m_nFlags & 0x40) != 0 && !m_strLinkTitle.IsEmpty())
     {
         obj.SetWStringMember("hyperLinkTitle", m_strLinkTitle);
         obj.SetStringMember("hyperLinkUrl", m_strLinkUrl);
     }
+#endif  // !MS2_GMS2
     if (((CFeatureManager*)FUN_140166410())->FUN_14036d710(0x61))
         obj.SetBoolMember("rbmerat", true);
     if (!m_values.empty())
@@ -363,8 +379,8 @@ void CMsgBoxData::SetLayoutAndSound()
     switch (m_nType)
     {
     case 1:
-    case 0x14:
-    case 0x18:
+    case 0x14 /*GMS2 0x13*/:
+    case 0x18 /*GMS2 0x17*/:
         SetButtonPreset(1);
         break;
     case 0:
@@ -380,15 +396,17 @@ void CMsgBoxData::SetLayoutAndSound()
     case 0xb:
     case 0xc:
     case 0xd:
+#ifndef MS2_GMS2
     case 0xf:
-    case 0x12:
-    case 0x15:
-    case 0x16:
-    case 0x19:
-    case 0x1a:
+#endif  // !MS2_GMS2
+    case 0x12 /*GMS2 0x11*/:
+    case 0x15 /*GMS2 0x14*/:
+    case 0x16 /*GMS2 0x15*/:
+    case 0x19 /*GMS2 0x18*/:
+    case 0x1a /*GMS2 0x19*/:
         SetButtonPreset(2);
         break;
-    case 0x17:
+    case 0x17 /*GMS2 0x16*/:
         SetButtonPreset(5);
         break;
     default:
@@ -403,47 +421,49 @@ void CMsgBoxData::FillObjByType(ASObj& obj)
 {
     switch (m_nType)
     {
-    case 0x14:
+    case 0x14 /*GMS2 0x13*/:
         FillCharProfileObj(obj);
         break;
-    case 0x15:
+    case 0x15 /*GMS2 0x14*/:
         FillGroupObj(obj);
         break;
-    case 0x16:
+    case 0x16 /*GMS2 0x15*/:
         FillGroupListObj(obj);
         break;
-    case 0x1b:
-    case 0x1c:
-    case 0x1f:
+    case 0x1b /*GMS2 0x1a*/:
+    case 0x1c /*GMS2 0x1b*/:
+    case 0x1f /*GMS2 0x1e*/:
         WriteAgreement(obj);
         break;
-    case 0x1d:
+    case 0x1d /*GMS2 0x1c*/:
         WriteRetraction(obj);
         break;
-    case 0x20:
-    case 0x24:
-    case 0x26:
+    case 0x20 /*GMS2 0x1f*/:
+    case 0x24 /*GMS2 0x23*/:
+    case 0x26 /*GMS2 0x25*/:
         FillBuffObj(obj);
         break;
-    case 0x1e:
+    case 0x1e /*GMS2 0x1d*/:
         FillUgcNoticeObj(obj);
         break;
-    case 0x21:
+    case 0x21 /*GMS2 0x20*/:
         FillItemLockConfirmObj(obj);
         break;
-    case 0x23:
+    case 0x23 /*GMS2 0x22*/:
         FillRequireItemsObj(obj);
         break;
-    case 0x25:
+    case 0x25 /*GMS2 0x24*/:
         FUN_141a05f30(obj);
         FillBuffObj(obj);
         break;
     case 6:
         FillInputSelectList(obj);
         break;
+#ifndef MS2_GMS2
     case 0xf:
         FillTwoLabelObj(obj);
         break;
+#endif  // !MS2_GMS2
     }
 }
 
@@ -454,6 +474,19 @@ void CMsgBoxData::FillCharProfileObj(ASObj& obj)
     obj.SetWStringMember("charDetail", m_strCharDetail);
     obj.SetWStringMember("profile", m_strProfile);
 }
+
+#ifdef MS2_GMS2
+inline CStringW CMsgBoxData::FUN_141a02fd0(int nIndex, CStringW strDefault) const
+{
+    FUN_140b76a70(nIndex, strDefault);
+    return strDefault;
+}
+inline int CMsgBoxData::FUN_141a02e50(int nIndex, int nDefault) const
+{
+    GetArg<int>(nIndex, nDefault);
+    return nDefault;
+}
+#endif  // MS2_GMS2
 
 // @0x141a05470
 void CMsgBoxData::FillGroupObj(ASObj& obj)
@@ -520,6 +553,10 @@ void CMsgBoxData::FillItemLockConfirmObj(ASObj& obj)
     CStringW strDisable = reinterpret_cast<GFxManager*>(GetGFxManager())->Localize("$s_itemlock_msgbox_lock_desc_disable");
     if (((CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x2e) == true)
         strDisable += reinterpret_cast<GFxManager*>(GetGFxManager())->Localize("$s_itemlock_msgbox_lock_desc_disable_socket");
+
+#ifdef MS2_GMS2
+    if (((CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x19) == true)
+#endif  // MS2_GMS2
     strDisable += reinterpret_cast<GFxManager*>(GetGFxManager())->Localize("$s_itemlock_msgbox_lock_desc_disable_remakeoption");
     CStringW strDesc = StringFormat<CStringW, CStringW>(L"{0}\n\n{1}", strEnable, strDisable);
     obj.SetWStringMember("itemLockConfirmDesc", strDesc);
@@ -649,36 +686,38 @@ CString GetBoxTypeName(int nType)
     case 0xc: return CString("input_apartment");
     case 0xd: return CString("input_item");
     case 0xe: return CString("input_checkbox");
+#ifndef MS2_GMS2
     case 0xf: return CString("input_multi");
-    case 0x10: return CString("scrollText");
-    case 0x11: return CString("itemNotify");
-    case 0x12: return CString("shopTrade");
-    case 0x13: return CString("maintenance");
-    case 0x14: return CString("profile_ok");
-    case 0x15: return CString("groupEdit");
-    case 0x16: return CString("groupList");
-    case 0x17: return CString("imageYesNo");
-    case 0x18: return CString("vertical");
-    case 0x19: return CString("checkBox");
-    case 0x1a: return CString("checkbox_slot");
-    case 0x1b: return CString("terms");
-    case 0x1c: return CString("terms_coupon");
-    case 0x1d: return CString("market_retract");
-    case 0x1e: return CString("ugcterms");
-    case 0x1f: return CString("simple_terms");
-    case 0x20: return CString("buffNotify");
-    case 0x24: return CString("buffNotify_autoAction");
-    case 0x21: return CString("itemlock_confirm");
-    case 0x22: return CString("itemlock_notify");
+#endif  // !MS2_GMS2
+    case 0x10 /*GMS2 0xf*/: return CString("scrollText");
+    case 0x11 /*GMS2 0x10*/: return CString("itemNotify");
+    case 0x12 /*GMS2 0x11*/: return CString("shopTrade");
+    case 0x13 /*GMS2 0x12*/: return CString("maintenance");
+    case 0x14 /*GMS2 0x13*/: return CString("profile_ok");
+    case 0x15 /*GMS2 0x14*/: return CString("groupEdit");
+    case 0x16 /*GMS2 0x15*/: return CString("groupList");
+    case 0x17 /*GMS2 0x16*/: return CString("imageYesNo");
+    case 0x18 /*GMS2 0x17*/: return CString("vertical");
+    case 0x19 /*GMS2 0x18*/: return CString("checkBox");
+    case 0x1a /*GMS2 0x19*/: return CString("checkbox_slot");
+    case 0x1b /*GMS2 0x1a*/: return CString("terms");
+    case 0x1c /*GMS2 0x1b*/: return CString("terms_coupon");
+    case 0x1d /*GMS2 0x1c*/: return CString("market_retract");
+    case 0x1e /*GMS2 0x1d*/: return CString("ugcterms");
+    case 0x1f /*GMS2 0x1e*/: return CString("simple_terms");
+    case 0x20 /*GMS2 0x1f*/: return CString("buffNotify");
+    case 0x24 /*GMS2 0x23*/: return CString("buffNotify_autoAction");
+    case 0x21 /*GMS2 0x20*/: return CString("itemlock_confirm");
+    case 0x22 /*GMS2 0x21*/: return CString("itemlock_notify");
     case 3: return CString("three_button");
     case 4: return CString("three_button_title");
-    case 0x23: return CString("itemCrafting");
-    case 0x25: return CString("clubbuff");
-    case 0x26: return CString("buffNotify_inputBox");
-    case 0x27: return CString("ugcevent");
-    case 0x28: return CString("monologue");
-    case 0x29: return CString("multiOpenBox");
-    case 0x2a: return CString("two_slot");
+    case 0x23 /*GMS2 0x22*/: return CString("itemCrafting");
+    case 0x25 /*GMS2 0x24*/: return CString("clubbuff");
+    case 0x26 /*GMS2 0x25*/: return CString("buffNotify_inputBox");
+    case 0x27 /*GMS2 0x26*/: return CString("ugcevent");
+    case 0x28 /*GMS2 0x27*/: return CString("monologue");
+    case 0x29 /*GMS2 0x28*/: return CString("multiOpenBox");
+    case 0x2a /*GMS2 0x29*/: return CString("two_slot");
     default: return CString("ok");
     }
 }

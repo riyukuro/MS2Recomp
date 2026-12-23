@@ -79,6 +79,7 @@ extern "C" _ACRTIMP void __cdecl _wassert(wchar_t const* _Message, wchar_t const
 #include "ms2/commonfiles/filesystem.h"
 #include "ms2/commonfiles/stanceleveldata.h"
 #include "ms2/placeholder/clockcriticalsection.h"   // Unk_CriticalSectionLock (was a local lock view)
+#ifndef MS2_GMS2
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
 public:
@@ -1408,3 +1409,4 @@ int LoadXml(TiXmlDocument& doc, const char* pszPath)
 }
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9c090-0x142c9c0d0 .text$yd
+#endif  // !MS2_GMS2

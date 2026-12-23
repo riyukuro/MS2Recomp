@@ -29,6 +29,40 @@ int StoreUnicodeString(const CStringW&,unsigned char*);
 int StoreFloat(float,unsigned char*);
 int StoreBytes(void const *, unsigned int, unsigned char *);  // C3: the definition's signature
 struct Unk_StreamTest { unsigned char byte; int number; CStringW text; };
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has the size, store, reserve and decode helpers expanded in this unit.
+#include "ms2/placeholder/exception.h"
+inline int FUN_14020abc0(const unsigned char&) { return 1; }
+inline int GetInt16Size(const short&) { return 2; }
+inline int GetInt32Size(const int&) { return 4; }
+inline int GetInt64Size(const __int64&) { return 8; }
+inline __int64 GetStringSize(const CString& s) { return (__int64)s.GetLength() + 2; }
+inline __int64 GetUnicodeStringSize(const CStringW& s) { return (__int64)s.GetLength() * 2 + 2; }
+inline int FUN_14020ac40(unsigned char v, unsigned char* dst) { *dst = v; return FUN_14020abc0(v); }
+inline int StoreInt16(short v, unsigned char* dst) { *(short*)dst = v; return GetInt16Size(v); }
+inline int StoreInt32(int v, unsigned char* dst) { *(int*)dst = v; return GetInt32Size(v); }
+inline int StoreInt64(__int64 v, unsigned char* dst) { *(__int64*)dst = v; return GetInt64Size(v); }
+inline int StoreBytes(const void* data, unsigned count, unsigned char* dst) { memcpy(dst, data, count); return count; }
+inline int StoreString(const CString& s, unsigned char* dst)
+{ *(unsigned short*)dst = (unsigned short)s.GetLength(); memcpy(dst + 2, (const char*)s, (size_t)s.GetLength()); return GetStringSize(s); }
+inline int StoreUnicodeString(const CStringW& s, unsigned char* dst)
+{ *(unsigned short*)dst = (unsigned short)s.GetLength(); memcpy(dst + 2, (const wchar_t*)s, (size_t)s.GetLength() * 2); return GetUnicodeStringSize(s); }
+inline int StoreFloat(float v, unsigned char* dst) { *(float*)dst = v; int n = (int)(__int64)v; return GetInt32Size(n); }
+#define MS2_DECODE_FAIL(hint) { CString text; FormatDecodeError(text, CString(hint)); throw Exception(text, 0x26); }
+inline int CIOBuffer::Decode1(unsigned char& value, const unsigned char* data, unsigned size)
+{ if (size < sizeof(unsigned char)) MS2_DECODE_FAIL("Decode1"); value = *data; return 1; }
+inline int CIOBuffer::Decode2(short& value, const unsigned char* data, unsigned size)
+{ if (size < sizeof(short)) MS2_DECODE_FAIL("Decode2"); value = *(const short*)data; return 2; }
+inline int CIOBuffer::Decode4(int& value, const unsigned char* data, unsigned size)
+{ if (size < sizeof(int)) MS2_DECODE_FAIL("Decode4"); value = *(const int*)data; return 4; }
+inline int CIOBuffer::Decode8(__int64& value, const unsigned char* data, unsigned size)
+{ if (size < sizeof(__int64)) MS2_DECODE_FAIL("Decode8"); value = *(const __int64*)data; return 8; }
+inline int CIOBuffer::Decodef(float& value, const unsigned char* data, unsigned size)
+{ if (size < sizeof(float)) MS2_DECODE_FAIL("Decodef"); value = *(const float*)data; return 4; }
+inline int CIOBuffer::DecodeBuffer(void* dest, int count, const unsigned char* data, unsigned size)
+{ if (size < (unsigned)count) MS2_DECODE_FAIL("DecodeBuffer"); memcpy(dest, data, (unsigned)count); return count; }
+#endif  // MS2_GMS2
 // @0x140838d50
 std::string CByteBuffer::ToHex() const {
     std::string result; result.reserve(m_uLength<<1);
@@ -70,7 +104,11 @@ MS2_REPLACE_METHOD(0x140839710, CByteBuffer, Compress, 444, 0x44DF5BC1);
 bool CByteBuffer::Uncompress(CByteBuffer& dest) const {
     unsigned length=GetLength(); unsigned result=0;
     const CByteBuffer& source=*this;
+#ifndef MS2_GMS2
     if(length<=4) return false;
+#else   // MS2_GMS2
+    if(length<=4) {if(length==4&&source[0]==0&&source[1]==0&&source[2]==0&&source[3]==0)return false;return false;}
+#endif  // !MS2_GMS2
     unsigned n=(source[0]<<24)|(source[1]<<16)|(source[2]<<8)|source[3];
     unsigned long len=n>1?n:1;
     if(len>=0x80000000u) return false;

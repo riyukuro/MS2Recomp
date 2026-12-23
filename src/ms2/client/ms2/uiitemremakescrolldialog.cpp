@@ -91,7 +91,10 @@ class Unk_RemakeStat
 {
 public:
     Unk_RemakeStat(unsigned mode, MS2Ptr<CItem> item, bool bFinal);   // 0x140617de0
+#ifndef MS2_GMS2
     ~Unk_RemakeStat();                                                // 0x14061ac50
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     bool FUN_140619290(int index, int& opt, int& value);
     unsigned m_mode;
     int m_pad4;
@@ -471,7 +474,11 @@ void UIItemRemakeScrollDialog::SendRemakeRequest(unsigned __int64 nOptionUid, in
     option.m_scrollUid = m_nScrollUid;
     option.m_itemUid = m_spTarget->GetItemUid();
     option.m_ingredientUid = m_nIngredientUid;
+#ifndef MS2_GMS2
     Unk_RemakeLockOpt lockOpt;
+#else   // MS2_GMS2
+    std::pair<eItemOptionGroup, int> lockOpt;
+#endif  // !MS2_GMS2
     ATL::CAtlArray<int> aLocked;
     GetLockedOptionIndexes(aLocked);
     bool bLock = aLocked.GetCount() > 0;
@@ -501,13 +508,22 @@ void UIItemRemakeScrollDialog::SendRemakeRequest(unsigned __int64 nOptionUid, in
             NOTICE(FUN_14028dfa0<CStringW>(CStringW(L"s_itemremake_notice_disable_lock_item_option_when_click_remake"), lockText));
             return;
         }
+
+#ifdef MS2_GMS2
+        option.m_spOptions = Unk_SocketNew(0);
+#endif  // MS2_GMS2
         for (size_t i = 0; i < aLocked.GetCount(); i++)
         {
             if (aLocked[i] >= 0)
             {
                 Unk_RemakeStat stat(2, MS2Ptr<CItem>(spItem), false);
+#ifndef MS2_GMS2
                 if (stat.FUN_140619290(aLocked[i], lockOpt.m_nIndex, lockOpt.m_nValue))
                     option.m_options.push_back(lockOpt);
+#else   // MS2_GMS2
+                if (stat.FUN_140619290(aLocked[i], (int&)lockOpt.first, lockOpt.second))
+                    option.m_spOptions->push_back(lockOpt);
+#endif  // !MS2_GMS2
             }
             else
                 option.m_bLocked = true;
@@ -662,7 +678,7 @@ void UIItemRemakeScrollDialog::FUN_140f5ae60(ASData& data)
             }
             unsigned nLockLevel = GetLockItemLevel(MS2Ptr<CItem>(m_spTarget));
             CStringW lockText = FUN_140619760(nLockId, nLockLevel);
-            strAsk = FUN_14028dfa0<CStringW>(CStringW(L"s_itemremake_ask_lock_item_option"), lockText);
+            strAsk = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_itemremake_ask_lock_item_option"), lockText);
         }
         MS2Ptr<CMsgBoxData> box = ShowYesNoMessageBox(RmMsgBoxFn(this, &UIItemRemakeScrollDialog::OnLockOptionMsgBox), CStringW(strAsk));
         if (box.get() != 0)
@@ -772,7 +788,7 @@ void UIItemRemakeScrollDialog::GetEnableLockOption(ASData& data)
             if (nHas == 0)
             {
                 CStringW lockText = FUN_140619760(nLockId, nLockLevel);
-                NOTICE(FUN_14028dfa0<CStringW>(CStringW(L"s_itemremake_notice_disable_lock_item_option"), lockText));
+                NOTICE(FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_itemremake_notice_disable_lock_item_option"), lockText));
             }
         }
     }
@@ -808,9 +824,9 @@ void UIItemRemakeScrollDialog::FUN_140f5c340()
     strOptions.Append(GetOptionText(stat, (unsigned*)&nCount));
     nCount += nHead;
     m_nOptionCount = nCount;
-    CStringW strText = FUN_14028dfa0<CStringW>(CStringW(L"s_itemremake_scroll_cur_option"), strOptions);
+    CStringW strText = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_itemremake_scroll_cur_option"), strOptions);
     if (m_nPet != 0)
-        strText = FUN_14028dfa0<CStringW>(CStringW(L"s_itemremake_scroll_pet_cur_option"), strOptions);
+        strText = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_itemremake_scroll_pet_cur_option"), strOptions);
     bool bLock = CanLockOptions(MS2Ptr<CItem>(m_spTarget));
     RM_SCRIPT()->FUN_140f5fe90("showOption", CStringW(strText), nCount, bLock);
 }
@@ -836,8 +852,8 @@ void UIItemRemakeScrollDialog::ShowSelectOption()
     stat.m_item = spNew;
     CStringW strNewOptions = FUN_140f5e240(MS2Ptr<CItem>(spNew), 1);
     strNewOptions.Append(GetOptionText(stat, 0));
-    CStringW strCurText = FUN_14028dfa0<CStringW>(CStringW(strCur), strCurOptions);
-    CStringW strNewText = FUN_14028dfa0<CStringW>(CStringW(strNew), strNewOptions);
+    CStringW strCurText = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(strCur), strCurOptions);
+    CStringW strNewText = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(strNew), strNewOptions);
     int nFlag = 0;
     RM_SCRIPT()->Invoke("selectOption", CStringW(strCurText), CStringW(strNewText), nFlag);
 }
@@ -855,9 +871,9 @@ void UIItemRemakeScrollDialog::ShowComplete(MS2Ptr<CItem> spItem)
     CStringW strDesc = FUN_140f5e240(MS2Ptr<CItem>(spItem), 1);
     Unk_RemakeStat stat(2, MS2Ptr<CItem>(spItem), true);
     strDesc.Append(GetOptionText(stat, 0));
-    CStringW strText = FUN_14028dfa0<CStringW>(CStringW(L"s_itemremake_scroll_final_option"), strDesc);
+    CStringW strText = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_itemremake_scroll_final_option"), strDesc);
     if (m_nPet != 0)
-        strText = FUN_14028dfa0<CStringW>(CStringW(L"s_itemremake_scroll_pet_final_option"), strDesc);
+        strText = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_itemremake_scroll_pet_final_option"), strDesc);
     RM_SCRIPT()->FUN_140f5ff80("complete", CStringW(strText), m_bFinal);
     FUN_140f5d140(MS2Ptr<CItem>(spItem));
     MS2Ptr<CItem> spIngredient = g_143ab2a90.FindItemByUid(m_nIngredientUid);
@@ -1002,6 +1018,28 @@ bool UIItemRemakeScrollDialog::GetScrollLimitNotice(MS2Ptr<CItemRemakeScrollData
     return true;
 }
 
+#ifdef MS2_GMS2
+CStringW GetMainOptionText(MS2Ptr<CItem> spItem, bool bRange);   // the main option of the item as a tooltip row
+
+// The key prefix of a scroll description line: 0 the main options, 1 the added ones.
+static inline CStringW GetScrollDescPrefix(int nIndex, int nPetKind)
+{
+    if (nIndex == 0)
+    {
+        if (nPetKind != 0)
+            return L"s_itemremake_scroll_desc_main_option_pet_";
+        return L"s_itemremake_scroll_desc_main_option_";
+    }
+    if (nIndex == 1)
+    {
+        if (nPetKind != 0)
+            return L"s_itemremake_scroll_desc_add_option_pet_";
+        return L"s_itemremake_scroll_desc_add_option_";
+    }
+    return L"";
+}
+#endif  // MS2_GMS2
+
 // @0x140f5dd50
 bool UIItemRemakeScrollDialog::GetScrollDescription(MS2Ptr<CItem> spItem, MS2Ptr<CItemRemakeScrollData> spRow, CStringW& strDesc)
 {
@@ -1009,6 +1047,7 @@ bool UIItemRemakeScrollDialog::GetScrollDescription(MS2Ptr<CItem> spItem, MS2Ptr
         return false;
     CStringW strName = spItem->FUN_140528160();
     CStringW strText;
+#ifndef MS2_GMS2
     if (spRow->m_nOptionValue != 0)
     {
         int nKind = spRow->m_nOptionKind;
@@ -1024,6 +1063,26 @@ bool UIItemRemakeScrollDialog::GetScrollDescription(MS2Ptr<CItem> spItem, MS2Ptr
         strText.Append(L"\n");
         strText.Append(GetStringCommonByKey(strKeyValue));
     }
+#else   // MS2_GMS2
+    for (int i = 0; i < 2; i++)
+    {
+        int nKind = spRow->m_aKind[i];
+        int nValue = spRow->m_aValue[i];
+        if (nKind != 0 || nValue != 0)
+        {
+            if (!strText.IsEmpty())
+                strText.Append(L"\n");
+            CStringW strPrefix = GetScrollDescPrefix(i, spRow->m_nPetKind);
+            CStringW strKeyKind(strPrefix);
+            strKeyKind.Append(GetOptionKindKeySuffix(nKind));
+            strText.Append(GetStringCommonByKey(strKeyKind));
+            CStringW strKeyValue(strPrefix);
+            strKeyValue.Append(GetOptionValueKeySuffix(nValue));
+            strText.Append(L"\n");
+            strText.Append(GetStringCommonByKey(strKeyValue));
+        }
+    }
+#endif  // !MS2_GMS2
     if (spRow->m_nLockOption != 0)
     {
         ATL::CAtlArray<unsigned>* pSlots = &spRow->m_arrSlots;
@@ -1058,6 +1117,15 @@ void UIItemRemakeScrollDialog::SetStateAndShow(int nState)
 // @0x140f5e240
 CStringW UIItemRemakeScrollDialog::FUN_140f5e240(MS2Ptr<CItem> spItem, bool bUnk)
 {
+
+#ifdef MS2_GMS2
+    if (m_bLockOption)
+    {
+        CStringW strText = GetMainOptionText(spItem, bUnk);
+        if (!strText.IsEmpty())
+            return FUN_14028dfa0<CStringW>(L"s_itemremake_scroll_main_option_with_color", strText);
+    }
+#endif  // MS2_GMS2
     return CStringW(L"");
 }
 

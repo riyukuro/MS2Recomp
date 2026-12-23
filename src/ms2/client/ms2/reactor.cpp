@@ -50,6 +50,7 @@ EE_IMPLEMENT_CONCRETE_CLASS_INFO(CReactor);
 #include "ms2/commonfiles/usermail.h"  // C3: CUserMail::FUN_1408e57f0 (the scene-service global)
 #include <efd/SmartPointer.h>   // C3: efd::SmartPointer<CubeMapInformationService>::operator->
 #include <egmAnimation/AnimationService.h>   // C3: AnimationService::AssetData::GetSequenceName
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -57,6 +58,9 @@ public:
     ~NoticeMessage();
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 #undef MS2_STATICS_A_BEFORE_CONDITION
 
 // The object holds two copies of the header's static data (the second without the extra handle).
@@ -130,6 +134,10 @@ class GameEventUserValue; extern GameEventUserValue DAT_143ab2fc0;   // userprox
 
 // Game-event record of the event manager (0x1401c0d90 -> FUN_14047d230).
 bool ContainsId(ATL::CAtlArray<unsigned>& rIds, unsigned nId);   // conditionutil.cpp
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+#endif  // MS2_GMS2
 void* GetGameRule();   // C3: was GetGameRule
 
 // Placement check: field grid (service behind 0x143b059e8), map data of the world, actor helpers.
@@ -329,6 +337,7 @@ void CReactor::UpdateConnectedEffect()
     if (pPc == 0)
         return;
     unsigned __int64 nId = ((class PCBase*)(class PCBase*)(pPc))->FUN_141656a80();
+#ifndef MS2_GMS2
     bool bFound = m_setPlayers.find(nId) != m_setPlayers.end();
     MS2Ptr<ReactorData> spData = GetData();
     if (spData.IsNull())
@@ -337,6 +346,11 @@ void CReactor::UpdateConnectedEffect()
         return;
     }
     if (bFound)
+#else   // MS2_GMS2
+    std::set<unsigned __int64>::iterator itPlayer = m_setPlayers.find(nId);
+    MS2Ptr<ReactorData> spData = m_spData;
+    if (itPlayer != m_setPlayers.end())
+#endif  // !MS2_GMS2
         AddEffect(spData->m_strConnectedEffect);
     else
         RemoveEffect(spData->m_strConnectedEffect);
@@ -509,7 +523,11 @@ void CReactor::vfunc_9(void* p)
 {
     GameObject::vfunc_9(p);
     bool bValue = false;
+#ifndef MS2_GMS2
     SetCachedBoolProperty((class Unk_CachedEntity*)((egf::Entity*)p), 0x2a7fd9f4, bValue);
+#else   // MS2_GMS2
+    ((class Unk_CachedEntity*)((egf::Entity*)p))->SetPropertyValueHere<bool>(0x2a7fd9f4, bValue);
+#endif  // !MS2_GMS2
 }
 
 // @0x140b7a1b0
@@ -572,8 +590,22 @@ int CheckReactorGameEvent(PCBase* pPc, int nReactorId)
     if (spRec->m_eventId != nEvent)
         return 4;
     int nField = WorldService::GetInstance()->GetFieldId();
+#ifndef MS2_GMS2
     if (!ContainsId(spRec->m_30, nField))
         return 5;
+#else   // MS2_GMS2
+    bool bField = false;
+    for (size_t i = 0, n = spRec->m_30.GetCount(); i < n; ++i)
+    {
+        if (spRec->m_30[i] == (unsigned)nField)
+        {
+            bField = true;
+            break;
+        }
+    }
+    if (!bField)
+        return 5;
+#endif  // !MS2_GMS2
     int nDummy = 0;
     int nCount = g_attendTable.GetValue(0x76d, nEvent, nDummy);
     if (nCount >= spRec->m_28)

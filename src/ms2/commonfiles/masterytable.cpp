@@ -73,6 +73,16 @@ bool IsNearlyEqual(float fValue, float fTolerance);                          // 
 // Item counts the player holds back by the production limit (id -> count; the exe global named by the zone unit).
 extern ATL::CAtlMap<int, int> g_143ab3150;
 
+#ifdef MS2_GMS2
+extern ATL::CAtlMap<int, int> gms2_g_142042670;   // the same for the player's own home
+class CubeMapInformationService   // member view
+{
+public:
+    int FUN_1410d2f10();
+    bool FUN_1410d5640();
+};
+#endif  // MS2_GMS2
+
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's flag (symbols.tsv); a local copy stays false -> "is not initialized" box
 bool CMasteryTable::s_bInit;
 #endif
@@ -615,6 +625,7 @@ int CMasteryTable::LimitState(int nReceipeId)
     ReceipePtr sp = Find(nReceipeId);
     if (!sp)
         return 3;
+#ifndef MS2_GMS2
     int nHeld = 0;
     g_143ab3150.Lookup(nReceipeId, nHeld);
     double dLimit = ((class CLua*)GetLuaClient())->CalcGatheringObjectgSuccessProp(nHeld, sp->m_nHighPropLimit, sp->m_nNormalPropLimit);
@@ -626,6 +637,35 @@ int CMasteryTable::LimitState(int nReceipeId)
         return 1;
     else
         return 2;
+#else   // MS2_GMS2
+    int nHeld = 0;
+    int nFactor = 1;
+    // In a player's own home the home objects have a count of their own.
+    if (((class CubeMapInformationService*)GetCubeMapInformationService())->FUN_1410d2f10() && (unsigned)(sp->m_nType - 5) <= 1
+        && (nFactor = ((class CubeMapInformationService*)GetCubeMapInformationService())->FUN_1410d5640()) == 0)
+        gms2_g_142042670.Lookup(nReceipeId, nHeld);
+    else
+        g_143ab3150.Lookup(nReceipeId, nHeld);
+    double dLimit = ((class CLua*)GetLuaClient())->CalcGatheringObjectgSuccessProp(nHeld, sp->m_nHighPropLimit, sp->m_nNormalPropLimit, nFactor);
+    if (IsNearlyEqual((float)dLimit, 0.0f))
+        return 3;
+    if (nFactor != 0)
+    {
+        if ((unsigned)nHeld < sp->m_nHighPropLimit)
+            return 0;
+        else if ((unsigned)nHeld < sp->m_nNormalPropLimit)
+            return 1;
+        else
+            return 2;
+    }
+    double dHigh = ((class CLua*)GetLuaClient())->CalcGatheringObjectgSuccessProp(sp->m_nHighPropLimit, sp->m_nHighPropLimit, sp->m_nNormalPropLimit, 1);
+    double dNormal = ((class CLua*)GetLuaClient())->CalcGatheringObjectgSuccessProp(sp->m_nNormalPropLimit, sp->m_nHighPropLimit, sp->m_nNormalPropLimit, 1);
+    if (dLimit >= dHigh)
+        return 0;
+    if (dLimit >= dNormal)
+        return 1;
+    return 2;
+#endif  // !MS2_GMS2
 }
 
 // @0x14066bdd0
@@ -685,7 +725,11 @@ CStringW CMasteryTable::SuccessDescription(int nType, int nReceipeId, int nColor
         return FUN_14028dfa0<CStringW>(CStringW(L"s_mastery_success_prop_yellow"), strText);
     case 2:
     case 3:
+#ifndef MS2_GMS2
         return FUN_14028dfa0<CStringW>(CStringW(L"s_mastery_success_prop_red"), strText);
+#else   // MS2_GMS2
+        return FormatKeyText(CStringW(L"s_mastery_success_prop_red"), strText);
+#endif  // !MS2_GMS2
     }
     return CStringW(L"");
 }
@@ -705,6 +749,7 @@ CMasteryTable::IngredientListPtr CMasteryTable::IngredientReceipes(unsigned nIte
     return sp;
 }
 
+#ifndef MS2_GMS2
 // @0x14066de70
 void CMasteryTable::CheckInit()
 {
@@ -715,6 +760,7 @@ void CMasteryTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140671e30
 void CMasteryTable::SetInit(bool b)

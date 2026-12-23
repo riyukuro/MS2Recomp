@@ -128,7 +128,11 @@ CStringW CLoadingDescriptionTable::GetRandomTip()
     {
         if (FUN_1401d1320(m_spData) != 0)
         {
+#ifndef MS2_GMS2
             if (LoadXml(CString(*m_spData->GetPath())) == 0)
+#else   // MS2_GMS2
+            if (LoadXml(m_spData->GetPath()) == 0)
+#endif  // !MS2_GMS2
                 return CStringW(L"");
         }
         CMsTime now(_time64(0));
@@ -206,6 +210,7 @@ CLoadingDescriptionCache::CLoadingDescriptionCache()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x14144f5a0
 void CLoadingDescriptionTable::CheckInit()
 {
@@ -216,3 +221,4 @@ void CLoadingDescriptionTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2

@@ -1,0 +1,4 @@
+#unit	kms	file	declarations	symbol
+functioncubeobject.cpp	1407089d0	ms2/commonfiles/objectdata.cpp		??0RewardItem@CObjectData@@QEAA@XZ
+functioncubeobject.cpp	140ae13d0	ms2/client/ms2/breakableobject.cpp		??0CGlobalKeyTextCallback@@QEAA@XZ
+questnavigator.cpp	140a0b080	ms2/client/ms2/beameffect.cpp		?FUN_140a0b080@@YA?AVPoint3@efd@@AEBV12@00@Z

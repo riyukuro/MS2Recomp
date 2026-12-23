@@ -20,6 +20,10 @@ class CSkillSet;
 struct Unk_InventorySkillRequest;
 class Unk_PCBaseComp_b18;
 
+#ifdef MS2_GMS2
+class CSkill;                                               // skill_gms2.h
+#endif  // MS2_GMS2
+
 // One cooldown of the table at CSkillSystem +0x20 (0x28 bytes): the key is the cooldown key of the skill
 // (group << 32 | id); times are the millisecond clock.
 struct Unk_SkillCooltime
@@ -51,6 +55,7 @@ MS2_CHECK_SIZE(Unk_SkillCooltime, 0x28);
 class CSkillSystem
 {
 public:
+#ifndef MS2_GMS2
     // One learned emotion (RTTI CSkillSystem::stEmotion, 0x40). ctor 0x141764340, deleting dtor 0x14176cfe0.
     class stEmotion : public CPtred
     {
@@ -65,12 +70,29 @@ public:
         bool m_bPermanent;                                  // +0x38
         bool m_bFavorite;                                   // +0x39
     };
+#else   // MS2_GMS2
+    // One learned emotion (0x18): a plain value, without the permanent, favorite and sort members.
+    struct stEmotion
+    {
+        int m_isNew;                                        // +0x00
+        int m_id;                                           // +0x04 the emotion (skill) id
+        unsigned short m_level;                             // +0x08
+        __int64 m_nExpire;                                  // +0x10 (0: never)
+    };
+#endif  // !MS2_GMS2
 
     CSkillSystem();                                         // 0x1417646d0
     virtual ~CSkillSystem();                                // 0x141764900
     int Init(MyPC* pOwner);                        // init with the owner
     void Update(float fDelta);                       // per-frame update
     MS2Ptr<CSkillRecord> CreateSkillRecord(Unk_InventorySkillRequest& kReq);   // build the record of a request
+
+#ifdef MS2_GMS2
+    // level 0: the learned level (remap 0) or 1; nShow: turn the owner to the target; nKey: the record's +0xfc
+    MS2Ptr<CSkillRecord> CreateSkillRecord(int nSkillId, unsigned short nLevel, int nRemap, int nShow, int nKey);
+    // the same with the item skill flag of the record (+0x110)
+    MS2Ptr<CSkillRecord> CreateSkillRecord(int nSkillId, unsigned short nLevel, int nRemap, int nShow, int nKey, bool bItemSkill);
+#endif  // MS2_GMS2
     void AddSkillSet(int nSkillId);                       // add a temporary skill
     void ApplySkillSet();                                   // refresh the skill slots
     MS2Ptr<CSkillSet> GetSkillSet();               // the temporary (ridee) skill set, if any
@@ -85,17 +107,30 @@ public:
     int IsEmotionLearned(unsigned int nSkillId, unsigned short nLevel);   // the emotion is learned
     void FUN_1417664e0(unsigned nStart, int nSkillId, float fCool, float fCombo, int bCombo);   // start a cooldown
     void OnRechargeSkillUsed(MS2Ptr<CSkillRecord> spRecord);
+#ifndef MS2_GMS2
     int GetRechargeRemainCount(class SkillData* pData);              // the skill's use-count condition
+#else   // MS2_GMS2
+    int GetRechargeRemainCount(MS2Ptr<SkillData> pData);
+#endif  // !MS2_GMS2
     int FUN_141766230(int nSkillId, float* pRemain, float* pTotal, int* pByItem, int nFlag);   // the cooldown of a skill
     int SetShowError(int n);                               // set m_18, return the old
     int SetCastAllowed(int n);                               // set m_88, return the old
+#ifndef MS2_GMS2
     unsigned char FUN_141765a70(int nSkillId);              // the skill may be cast
+#else   // MS2_GMS2
+    int FUN_141765a70(int nSkillId, int* pError);           // the skill may be cast; pError: the stat that is missing
+    int FUN_141765a70(int nSkillId) { int nError = 0; return FUN_141765a70(nSkillId, &nError); }
+#endif  // !MS2_GMS2
 
     // not called outside the unit
     int GetCastSkillId(SkillData* pData);                    // the skill id to cast for a skill row
     int FUN_141764be0(int nSkillId);                        // the skill the equipped weapon swaps in
     MS2Ptr<SkillLevelData> FUN_141764c80(int nSkillId);     // the learned level of a skill
+#ifndef MS2_GMS2
     bool FUN_141765b80(int nSkillId);                       // the skill may be cast (by a row of the table)
+#else   // MS2_GMS2
+    int FUN_141765b80(int nSkillId);                        // the conditions of the skill hold
+#endif  // !MS2_GMS2
     int GetCastAllowed();                                    // m_88
     int HasCooltime();                                    // the cooldown table is not empty
     void FUN_141765de0();                                   // end every cooldown
@@ -110,16 +145,33 @@ public:
     void FUN_141767df0(int bOn);                            // enable or disable the skill use
     CStringW GetCompactConfigName(unsigned __int64 nKey);          // the name of the compact control config of a key
     void SetRechargeUsesById(int nSkillId, int nUses);            // set the use count of a skill
+#ifndef MS2_GMS2
     void SetRechargeUses(SkillData* pData, int nUses);        // set the use count of a recharge id
+#else   // MS2_GMS2
+    void SetRechargeUses(MS2Ptr<SkillData> pData, int nUses);
+#endif  // !MS2_GMS2
     int GetRechargeUsesById(int nSkillId);                        // the use count of a skill
+#ifndef MS2_GMS2
     int GetRechargeUses(SkillData* pData);                    // the use count of a recharge id
+#else   // MS2_GMS2
+    int GetRechargeUses(MS2Ptr<SkillData> pData);
+#endif  // !MS2_GMS2
     int GetRechargeCountById(int nSkillId);                        // the uses left of a skill
     void FUN_1417687e0(Unk_SkillCooltime* pCool);           // an over cooldown restores a use
     void FUN_141768a50();                                   // restart the recharge of the skills with uses
     void FUN_141768d40(MS2Ptr<SkillData> spSkill);          // start the recharge tick
     int GetRechargeTick(MS2Ptr<SkillData> spSkill);           // the recharge tick
+#ifndef MS2_GMS2
     void AddEmotion(int nId, unsigned short nLevel, __int64 nStart, __int64 nEnd, bool bPermanent, bool bFavorite, int bNew);   // learn an emotion
+
+#ifdef MS2_GMS2
+    void AddEmotion(int nId, unsigned short nLevel, __int64 nExpire, int bNew);   // the global client has one time and no flags
+#endif  // MS2_GMS2
     void GetValidEmotions(ATL::CAtlArray<MS2Ptr<stEmotion> >& arrOut);   // the emotions that are valid now
+#else   // MS2_GMS2
+    void AddEmotion(int nId, unsigned short nLevel, __int64 nExpire, int bNew);   // learn an emotion
+    void GetValidEmotions(ATL::CAtlArray<stEmotion>& arrOut);   // the emotions that are valid now
+#endif  // !MS2_GMS2
     void ClearEmotions();                                   // forget the emotions
     void FUN_141769280();                                   // the emotions are not new
     static void FUN_141769440(int nError);                  // tell why a skill cannot be cast (static: the exe passes ecx only)
@@ -130,15 +182,37 @@ public:
     int FUN_14176a8c0(SkillData* pData, Unk_InventorySkillRequest* pReq);   // the conditions of the skill
     __int64 FUN_14176b960(int nSkillId, __int64 nBase);     // the cost after the reductions
     MS2Ptr<SkillLevelData> FUN_14176b7c0(int nSkillId, unsigned short nLevel);   // the highest learned level not above nLevel
+#ifndef MS2_GMS2
     MS2Ptr<stEmotion> FUN_14176ba90(int nId);               // emotion by id
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+    // The checks of one use, see skillsystem_gms2.cpp.
+    int GetCastSkillId(MS2Ptr<CSkill> spUse);               // the jump skill of a skill while the owner is in the air
+    int GetOutputSkillId(MS2Ptr<CSkill> spUse);             // the skill the running combo turns it into
+    MS2Ptr<CSkill> GetSkill(unsigned nSkillId);             // the kept object of a skill at the owner's level
+    MS2Ptr<CSkill> MakeSkillUse(int nSkillId, unsigned short nLevel, int nRemap, int nKey, bool bItemSkill);
+    int CheckRemapped(MS2Ptr<CSkill> spUse, int* pError);
+    int CheckUse(MS2Ptr<CSkill> spUse, int nRemap, int nKey, int* pError, int* pNotice);
+    int CheckCost(MS2Ptr<CSkill> spUse, int* pError);
+    int CheckConditions(MS2Ptr<CSkill> spUse);
+#endif  // MS2_GMS2
 
     MS2_LAYOUT_FRIEND;
     MyPC* m_pOwner;                                         // +0x08
     float m_fLastCastTime;                                  // +0x10
     int m_nLastCastSkill;                                   // +0x14
+
+#ifdef MS2_GMS2
+    ATL::CAtlMap<unsigned, MS2Ptr<CSkill> > m_mapSkill;     // +0x18 the skill of each used id, with its level
+#endif  // MS2_GMS2
     int m_nShowError;                                       // +0x18 (1)
     ATL::CAtlMap<unsigned __int64, Unk_SkillCooltime> m_mapCooltime;   // +0x20 by the cooldown key
+#ifndef MS2_GMS2
     std::vector<MS2Ptr<stEmotion> > m_vEmotions;            // +0x68
+#else   // MS2_GMS2
+    ATL::CAtlArray<stEmotion> m_vEmotions;                  // +0xb0
+#endif  // !MS2_GMS2
     int m_nGroundState;                                     // +0x80
     float m_fGroundDistance;                                // +0x84
     int m_nCastAllowed;                                     // +0x88
@@ -156,6 +230,15 @@ public:
     ATL::CAtlMap<unsigned, unsigned> m_mapRechargeTick;       // +0x1a8
 };
 MS2_CHECK_SIZE(CSkillSystem, 0x1f0);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_OFFSET(CSkillSystem, m_mapCooltime, 0x68);
+MS2_GMS2_CHECK_OFFSET(CSkillSystem, m_vEmotions, 0xb0);
+MS2_GMS2_CHECK_OFFSET(CSkillSystem, m_lstCompact, 0x148);
+MS2_GMS2_CHECK_OFFSET(CSkillSystem, m_spSkillSet, 0x190);
+MS2_GMS2_CHECK_OFFSET(CSkillSystem, m_mapUses, 0x1b0);
+MS2_GMS2_CHECK_SIZE(CSkillSystem, 0x240);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(CSkillSystem, m_mapCooltime, 0x20);
 MS2_CHECK_OFFSET(CSkillSystem, m_vEmotions, 0x68);
 MS2_CHECK_OFFSET(CSkillSystem, m_lstLapenSkills, 0x90);

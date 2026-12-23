@@ -55,7 +55,11 @@ MS2_CHECK_SIZE(Unk_LaunchBitset<4>, 1);
 int FUN_14028c3e0(const CString& str, ATL::CAtlArray<CString>& rOut, const char* szSep, int nMax);   // split, at most nMax parts
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
 void Unk_SplitImplA(CString& str, ATL::CAtlArray<CString>* pOut, const char* szSep);   // split
+#ifndef MS2_GMS2
 class Unk_LaunchOptions { public: void ParseOption(const CString& strKey, const CString& strValue); };
+#else   // MS2_GMS2
+class Unk_LaunchOptions { public: void ParseOption(CString strKey, CString strValue); };
+#endif  // !MS2_GMS2
 Unk_LaunchOptions* GetLaunchOptions();
 int IsNexonPlatform();                                                            // the Nexon platform is on
 class CFeatureManager { public: static void SetServerTypeName(CString strEnv); };   // C3: member view;                                             // "-env" / the default "Dev"
@@ -131,7 +135,9 @@ int FUN_1414b1230()
     }
     if (IsNexonPlatform() == 0)
     {
+#ifndef MS2_GMS2
         FUN_1414b21d0();
+#endif  // !MS2_GMS2
         if (g_nArgc >= 2)
         {
             for (int j = 1; j < g_nArgc; j++)
@@ -145,8 +151,12 @@ int FUN_1414b1230()
 // @0x1414b1380
 CString FUN_1414b1380(int)
 {
+#ifndef MS2_GMS2
     CString str("");
     return CString(str);
+#else   // MS2_GMS2
+    return "";
+#endif  // !MS2_GMS2
 }
 
 // @0x1414b13f0

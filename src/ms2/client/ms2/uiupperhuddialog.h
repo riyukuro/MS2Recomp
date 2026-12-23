@@ -160,7 +160,10 @@ protected:
     int m_nBrowserId;                           // +0x180
     SIZE m_size;                                // +0x184 view size
     bool m_bVisible;                            // +0x18c
+#ifndef MS2_GMS2
     bool m_b18d;                                // +0x18d
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     CString m_strUrl;                           // +0x190 url waiting for the render target
 };
 MS2_CHECK_SIZE(UIWebBrowserBase, 0x198);

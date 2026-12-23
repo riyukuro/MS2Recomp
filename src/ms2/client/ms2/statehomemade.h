@@ -43,7 +43,11 @@ public:
 
     int m_n48;                                              // +0x48 casting finished
     MS2Ptr<StateHomemadeData> m_spHarvest;                  // +0x50 the data of the running harvest
+#ifndef MS2_GMS2
     std::vector<MS2Ptr<CHomemadeCubeObject> > m_aCubes;     // +0x60 homemade cubes in reach
+#else   // MS2_GMS2
+    static std::vector<MS2Ptr<CHomemadeCubeObject> > m_aCubes;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(StateHomemade, 0x78);
 MS2_CHECK_OFFSET(StateHomemade, m_n48, 0x48);

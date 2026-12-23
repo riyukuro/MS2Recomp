@@ -8,6 +8,10 @@
 #include "ms2/placeholder/uidialog.h"
 #include "ms2/placeholder/ascript.h"
 
+#ifdef MS2_GMS2
+class CMsgBoxData;
+#endif  // MS2_GMS2
+
 class ASButton;
 
 class UIKeySettingSelectDialog : public UIDialog
@@ -22,8 +26,17 @@ public:
 
     void FUN_140c58690(const Scaleform::GFx::FunctionHandler::Params& params);   // a button was clicked
 
+#ifdef MS2_GMS2
+    bool OnAskUseGamepad(int nButton, const CMsgBoxData& box);     // "use the gamepad?" answered
+    bool OnNoGamepad(int nButton, const CMsgBoxData& box);         // "no gamepad connected" closed
+#endif  // MS2_GMS2
+
 private:
     MS2Ptr<ASButton> m_button1;                                 // +0x178 "m_button1"
     MS2Ptr<ASButton> m_button2;                                 // +0x188 "m_button2"
+
+#ifdef MS2_GMS2
+    int m_nAskGamepad;                                          // +0x190 after the choice ask for the gamepad layout
+#endif  // MS2_GMS2
 };
 MS2_CHECK_SIZE(UIKeySettingSelectDialog, 0x198);

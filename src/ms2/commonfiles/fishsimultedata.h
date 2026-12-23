@@ -81,6 +81,7 @@ public:
     // ~CFishingRodData() is implicit (0x1403b3a10, no vftable store)
     int  Load(TiXmlElement* pNode);                                // 0x1403b1a20
 
+#ifndef MS2_GMS2
     unsigned m_nRodCode;                                            // +0x18 "rodCode"
     unsigned m_nMasteryLimit;                                          // +0x1c "fishMasteryLimit"
     unsigned m_nAddMastery;                                          // +0x20 "addFishMastery"
@@ -88,6 +89,16 @@ public:
     CString m_strChair;                                             // +0x28 "chair"
     CString m_strLureEffect;                                        // +0x30 "fishLureEffect"
     CString m_strChairEffect;                                       // +0x38 "fishingChairEffect"
+#else   // MS2_GMS2
+    unsigned m_nRodCode;                            // +0x18
+    unsigned m_nMasteryLimit;                       // +0x1c
+    unsigned m_nAddMastery;                         // +0x20
+    unsigned m_nReduceTime;                         // +0x24
+    unsigned m_nItemCode;                           // +0x28 "itemCode"
+    CString m_strChair;                             // +0x30
+    CString m_strLureEffect;                        // +0x38
+    CString m_strChairEffect;                       // +0x40
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CFishingRodData, 0x40);
 
@@ -136,7 +147,11 @@ public:
     CStringW FUN_1403b2ee0(unsigned nFishId);                       // "$map:<id>$, ..." of the (up to three) maps of a fish
     void GetFishIdsByHabitat(ATL::CAtlArray<unsigned int>* pOut, int nHabitat, int bBookOnly);   // fish ids of a habitat
 
+#ifndef MS2_GMS2
     static void CheckInit();                                        // 0x1403b3f70
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                                    // 0x1403b6cf0
     // 0x1403b4750; the filter's slot DAT_143aaecf0 is the one TSingleton<CReservedWordTable>::s_instance every
     // CReservedWordTable user shares (a static of its own would be a second copy).

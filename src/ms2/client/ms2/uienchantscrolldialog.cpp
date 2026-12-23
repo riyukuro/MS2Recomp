@@ -58,12 +58,17 @@ class Unk_Inventory { public: MS2Ptr<CItem> FindItemByUid(__int64 uid); };
 extern Unk_Inventory g_143ab2a90;   // the real global (0x143ab2a90)
 
 // The enchant data of an item (CItem::FUN_1405278a0).
+#ifndef MS2_GMS2
 class CItemStatus
 {
 public:
     int GetStatValue(unsigned nType, int nWhich, int nSub);
     float GetEnchantRatio(unsigned nType);
 };
+#else   // MS2_GMS2
+#include "ms2/commonfiles/item.h"
+bool IsNearlyEqual(float fA, float fB);
+#endif  // !MS2_GMS2
 
 class Unk_EsUiMgr { public:  void FUN_141adc530(int uiId); };
 
@@ -327,13 +332,13 @@ void UIEnchantScrollDialog::UpdateScrollInfo()
             strTypes.AppendFormat(L"%s, ", (LPCWSTR)TSingleton<CStringTable>::GetInstance()->FUN_141811980(8, m_equipTypes[i]));
         strTypes.TrimRight(L", ");
         ASObj data(2);
-        data.SetWStringMember("itemGUID", FUN_141b71910(0));
-        data.FUN_140f3f020("scrollType", m_nType);
-        data.SetStringMember("bindID", GetTypeName());
-        data.SetIntMember("ready", 0);
-        data.SetWStringMember("desc", GetScrollDescription(spScroll));
-        data.SetWStringMember("limit", BlockFormat(0xb6d, strLevel, strRanks, strTypes));
-        data.SetWStringMember("failDesc", FUN_140f3e730());
+        data.SetWStringMember /*GMS2 data.PutWString*/("itemGUID", FUN_141b71910(0));
+        data.FUN_140f3f020 /*GMS2 data.PutInt*/("scrollType", m_nType);
+        data.SetStringMember /*GMS2 data.PutString*/("bindID", GetTypeName());
+        data.SetIntMember /*GMS2 data.PutInt*/("ready", 0);
+        data.SetWStringMember /*GMS2 data.PutWString*/("desc", GetScrollDescription(spScroll));
+        data.SetWStringMember /*GMS2 data.PutWString*/("limit", BlockFormat(0xb6d, strLevel, strRanks, strTypes));
+        data.SetWStringMember /*GMS2 data.PutWString*/("failDesc", FUN_140f3e730());
         ((MS2Ptr<AScript>*)(&m_30))->operator->()->Invoke("setData", data);
     }
 }
@@ -368,6 +373,14 @@ CStringW UIEnchantScrollDialog::GetItemNameAtLevel(int nLevel, MS2Ptr<CItem> spI
     return strName;
 }
 
+
+#ifdef MS2_GMS2
+// the base value of a stat with the enchant part of group 0
+static __forceinline __int64 gms2_GetBaseStatValue(CItem* pItem, unsigned nStat)
+{
+    return pItem->GetStatus()->GetStatValue(nStat, 0, 1) + pItem->GetStatus()->GetStatValue(nStat, 0, 0);
+}
+#endif  // MS2_GMS2
 // @0x140f3d5b0
 void UIEnchantScrollDialog::FUN_140f3d5b0(MS2Ptr<CItem> spItem, ASObj& rData, CInPacket& packet)
 {
@@ -376,7 +389,12 @@ void UIEnchantScrollDialog::FUN_140f3d5b0(MS2Ptr<CItem> spItem, ASObj& rData, CI
     for (size_t i = 0; i < nCount; i++) {
         MS2Ptr<BaseOption> spOpt(new BaseOption());
         int nKey = (unsigned short)packet.ReadInt16();
+#ifndef MS2_GMS2
         spOpt->SetValue(packet.ReadInt32());
+#else   // MS2_GMS2
+        spOpt->m_fRate = packet.ReadFloat();
+        spOpt->m_nValue = (unsigned)packet.ReadInt32();
+#endif  // !MS2_GMS2
         map.SetAt(nKey, spOpt);
     }
     ASArray list(2);
@@ -387,6 +405,7 @@ void UIEnchantScrollDialog::FUN_140f3d5b0(MS2Ptr<CItem> spItem, ASObj& rData, CI
             continue;
         if (spOpt->HasValue()) {
             ASObj obj(2);
+#ifndef MS2_GMS2
             __int64 nBase = reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetStatValue(nKey, 0, 0);
             float fExtra = reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetEnchantRatio(nKey);
             float fRate = spOpt->GetRate();
@@ -394,6 +413,22 @@ void UIEnchantScrollDialog::FUN_140f3d5b0(MS2Ptr<CItem> spItem, ASObj& rData, CI
             __int64 nAfter = ScaleValue(nBase, fExtra + fRate);
             CStringW strBefore = StringFormat(L"{0}", nBefore);
             CStringW strAfter = StringFormat(L"{0}", nAfter);
+#else   // MS2_GMS2
+            __int64 nBase = gms2_GetBaseStatValue(spItem.get(), nKey);
+            float fExtra = spItem->GetStatus()->GetStatRate(nKey, 1, 9);
+            __int64 nBefore = (__int64)((float)nBase * fExtra);
+            __int64 nAfter = (__int64)((float)nBase * spOpt->m_fRate);
+            CStringW strBefore;
+            if (nBefore == 0 && !IsNearlyEqual(fExtra, 0.0f))
+                strBefore = GetStringCommon(0x58f);
+            else
+                strBefore = StringFormat(L"{0}", nBefore);
+            CStringW strAfter;
+            if (nAfter == 0)
+                strAfter = GetStringCommon(0x58f);
+            else
+                strAfter = StringFormat(L"{0}", nAfter);
+#endif  // !MS2_GMS2
             CStringW strName = GetStatValueText(nKey);
             strName.Replace(L"{0}", L"");
             obj.SetWStringMember("statName", strName);
@@ -414,7 +449,12 @@ void UIEnchantScrollDialog::FUN_140f3db20(MS2Ptr<CItem> spItem, ASObj& rData, CI
     for (size_t i = 0; i < nLow; i++) {
         MS2Ptr<BaseOption> spOpt(new BaseOption());
         int nKey = (unsigned short)packet.ReadInt16();
+#ifndef MS2_GMS2
         spOpt->SetValue(packet.ReadInt32());
+#else   // MS2_GMS2
+        spOpt->m_fRate = packet.ReadFloat();
+        spOpt->m_nValue = (unsigned)packet.ReadInt32();
+#endif  // !MS2_GMS2
         mapLow.SetAt(nKey, spOpt);
         if (FindKeyIndex(keys, nKey) == -1)
             keys.Add(nKey);
@@ -424,7 +464,12 @@ void UIEnchantScrollDialog::FUN_140f3db20(MS2Ptr<CItem> spItem, ASObj& rData, CI
     for (size_t i = 0; i < nHigh; i++) {
         MS2Ptr<BaseOption> spOpt(new BaseOption());
         int nKey = (unsigned short)packet.ReadInt16();
+#ifndef MS2_GMS2
         spOpt->SetValue(packet.ReadInt32());
+#else   // MS2_GMS2
+        spOpt->m_fRate = packet.ReadFloat();
+        spOpt->m_nValue = (unsigned)packet.ReadInt32();
+#endif  // !MS2_GMS2
         mapHigh.SetAt(nKey, spOpt);
         if (FindKeyIndex(keys, nKey) == -1)
             keys.Add(nKey);
@@ -441,6 +486,7 @@ void UIEnchantScrollDialog::FUN_140f3db20(MS2Ptr<CItem> spItem, ASObj& rData, CI
         if (spLow->HasValue()) {
             if (spHigh->HasValue()) {
                 ASObj obj(2);
+#ifndef MS2_GMS2
                 __int64 nBase = reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetStatValue(nKey, 0, 0);
                 float fExtra = reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetEnchantRatio(nKey);
                 float fRateLow = spLow->GetRate();
@@ -450,6 +496,23 @@ void UIEnchantScrollDialog::FUN_140f3db20(MS2Ptr<CItem> spItem, ASObj& rData, CI
                 __int64 nAfterHigh = ScaleValue(nBase, fExtra + fRateHigh);
                 CStringW strBefore = StringFormat(L"{0}", nBefore);
                 CStringW strAfter = StringFormat(L"{0}~{1}", nAfterLow, nAfterHigh);
+#else   // MS2_GMS2
+                __int64 nBase = gms2_GetBaseStatValue(spItem.get(), nKey);
+                float fExtra = spItem->GetStatus()->GetStatRate(nKey, 1, 9);
+                __int64 nBefore = (__int64)((float)nBase * fExtra);
+                __int64 nAfterLow = (__int64)((float)nBase * spLow->m_fRate);
+                __int64 nAfterHigh = (__int64)((float)nBase * spHigh->m_fRate);
+                CStringW strBefore;
+                if (nBefore == 0 && !IsNearlyEqual(fExtra, 0.0f))
+                    strBefore = GetStringCommon(0x58f);
+                else
+                    strBefore = StringFormat(L"{0}", nBefore);
+                CStringW strAfter;
+                if (nAfterLow == 0 && nAfterHigh == 0)
+                    strAfter = GetStringCommon(0x58f);
+                else
+                    strAfter = StringFormat(L"{0}~{1}", nAfterLow, nAfterHigh);
+#endif  // !MS2_GMS2
                 CStringW strName = GetStatValueText(nKey);
                 strName.Replace(L"{0}", L"");
                 obj.SetWStringMember("statName", strName);

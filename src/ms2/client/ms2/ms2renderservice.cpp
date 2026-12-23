@@ -546,6 +546,7 @@ template<> CStringA StringFormat<const char*, const char*, const char*>(const ch
 // @0x1414ecc00
 static unsigned int Unk_RsShaderError(const char* pcMsg, NiShaderError eErr, bool bRecoverable)
 {
+#ifndef MS2_GMS2
     CStringA text;
     NiString kNifPath((size_t)0x100);
     NiString kNodeName((size_t)0x100);
@@ -554,11 +555,16 @@ static unsigned int Unk_RsShaderError(const char* pcMsg, NiShaderError eErr, boo
     } else {
         text = Unk_SocketFormat("Shader Error\260\241 \271\337\273\375\307\337\275\300\264\317\264\331.\n\n\270\266\301\366\270\267 \275\307\307\340\265\310 \300\314\306\345\306\256\n{0}\n\n\270\266\301\366\270\267 \275\307\307\340\265\310 \270\312 \300\314\306\345\306\256\n{1}\n\n.\264\375\307\301 \306\304\300\317\300\273 \273\375\274\272\307\317\275\303\260\332\275\300\264\317\261\356?", TSingleton<CEffectService>::GetInstance()/*C3:TSingleton<CEffectService>::GetInstance*/->FUN_1411aad50(), TSingleton<CEffectService>::GetInstance()/*C3:TSingleton<CEffectService>::GetInstance*/->FUN_1411aaeb0());
     }
+#endif  // !MS2_GMS2
     Unk_RsLog3(GetLogString(), 1, 0x133, L"Code:{0:X} bRecoverable:{1} {2}", eErr, bRecoverable, pcMsg);
+#ifndef MS2_GMS2
     if (MessageBoxA(0, text, "Shader error", 4) == 6) {
         reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("[%x][bRecoverable %d] %s", eErr, (unsigned int)bRecoverable, pcMsg);
         throw 0xd;
     }
+#else   // MS2_GMS2
+    reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("[%x][bRecoverable %d] %s", eErr, (unsigned int)bRecoverable, pcMsg);
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -790,6 +796,7 @@ efd::AsyncResult MS2RenderService::OnShutdown()
         delete m_pRendererDesc;
         m_pRendererDesc = 0;
     }
+#ifndef MS2_GMS2
     NiRenderer* pRenderer = m_spRenderer;
     if (m_spRenderer) {
         NiRenderer* pSame = pRenderer;
@@ -798,6 +805,7 @@ efd::AsyncResult MS2RenderService::OnShutdown()
             DAT_143d6eb40 = 0;
         }
     }
+#endif  // !MS2_GMS2
     efd::AsyncResult result = ecr::RenderService::OnShutdown();
     if (m_spRenderer) {
         m_spRenderer->SetCallbackObject(0);

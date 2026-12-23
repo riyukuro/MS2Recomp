@@ -26,8 +26,13 @@ public:
     ATL::CAtlArray<unsigned> m_arrItemTypes;                // +0x40 "item" the allowed item ids (empty: unrestricted)
     ATL::CAtlArray<unsigned> m_arrRanks;                    // +0x60 "rank" the allowed ranks
     RemakeScrollOpValue m_nLockOption;                      // +0x80 "representOpValue" option locking enabled
+#ifndef MS2_GMS2
     RemakeScrollOpKind m_nOptionKind;                       // +0x84 "addOpKind" index for the kind text (kind_x / kind_o)
     RemakeScrollOpValue m_nOptionValue;                     // +0x88 "addOpValue" index for the value text; 0: none
+#else   // MS2_GMS2
+    int m_aKind[2];                                         // +0x84 "mainOpKind" / "addOpKind" per option group
+    int m_aValue[2];                                        // +0x8c "mainOpValue" / "addOpValue"
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CItemRemakeScrollData, 0x90);
 MS2_CHECK_OFFSET(CItemRemakeScrollData, m_arrSlots, 0x20);

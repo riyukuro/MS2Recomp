@@ -17,7 +17,11 @@ class CItemDefaultData
 public:
     static int FUN_140583f00(int nTable);           // default value of kind 2 in the table, 0 if the index is out of range
     static int IsValidTableIndex(int nTable);           // 1 if nTable is 0 or 1
+#ifndef MS2_GMS2
     static void CheckInit();                        // message box "<class> is not initialized" until the tables are loaded
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static ATL::CAtlMap<Unk_ItemDefaultKind, int> ms_aMaps[2];      // 0x143aafa40, 0x48 bytes each
 };
 

@@ -32,6 +32,10 @@
 #include "ms2/client/ms2/gameeventcli.h"
 #include "ms2/commonfiles/itemgift.h"
 #include "ms2/placeholder/ms2ptr_impl.h"   // C3: MS2Ptr<GameEventAttendGiftCli> (was Unk_DTPtr of Unk_DTEntry; Unk_DTEntry = GameEventAttendGiftCli)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 template<> inline bool MS2Ptr<ItemGift>::operator==(ItemGift* p)const{return m_p==p;}
 class Unk_BonusBar* GetGameEventUserValueManager();
 
@@ -65,9 +69,21 @@ MS2_REPLACE_METHOD(0x140C038A0, UIDTAttendPopup, vfunc_65, 37, 0x630C43C0);
 // @0x140c038d0
 void UIDTAttendPopup::OnLoadComplete(){
  UIDialog::OnLoadComplete();BindDragBar("m_dragBar");
+#ifndef MS2_GMS2
  do{m_30->FUN_140bc71c0("m_item",m_item);if(m_item==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(49),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+ do{m_30->FUN_140bc71c0("m_item",m_item);if(m_item==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
  do{m_item->FUN_140beaf20("m_time",m_time);if(m_time==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(50),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+ do{m_item->FUN_140beaf20("m_time",m_time);if(m_time==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
  do{m_item->FUN_140bc7100("m_icon",m_icon);if(m_icon==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(51),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+ do{m_item->FUN_140bc7100("m_icon",m_icon);if(m_icon==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
  m_item->FUN_1422c2a70(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this,&UIDTAttendPopup::OnClick),(void*)0);
  MS2Ptr<GameEventAttendGiftCli> e=GetCurrent();if(e.get()){UpdateIcon();SetTime(e->FUN_140ce3a20());}
 }

@@ -275,6 +275,7 @@ bool IsFirstUseRedMerat(int n)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x140812a90
 void CSmartPushTable::CheckInit()
 {
@@ -285,6 +286,7 @@ void CSmartPushTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140815130
 void CSmartPushTable::SetInit(bool b)

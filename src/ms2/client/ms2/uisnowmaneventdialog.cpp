@@ -65,7 +65,11 @@ template<class T> bool Contains(T& values, int n) {
     }
     return false;
 }
+#ifndef MS2_GMS2
 class CItemData : public CPtred { public: CString GetIconPath(); };   // C3: member view (itemdata.cpp)
+#else   // MS2_GMS2
+class CItemData : public CPtred { public: CString GetIconPath(int bCustom); };
+#endif  // !MS2_GMS2
 MS2Ptr<CItemData> FUN_14053f870(int);
 void FUN_140710590(COutPacket&);
 
@@ -450,7 +454,11 @@ CString UISnowmanEventDialog::GetItemIconPath(int itemId)
     MS2Ptr<CItemData> item = FUN_14053f870(itemId);
     if (item.IsNull())
         return "";
+#ifndef MS2_GMS2
     return item->GetIconPath();
+#else   // MS2_GMS2
+    return item->GetIconPath(0);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140E96500, UISnowmanEventDialog, GetItemIconPath, 211, 0x675DA32B);
 

@@ -65,10 +65,12 @@
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<unsigned int>::Get
 
 // MS2Ptr<ASUIComponent>: the exe shares every member except these four, which are COMDATs of the evolution unit.
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASUIComponent>::MS2Ptr(MS2Ptr<ASUIComponent>&& o);                 // 0x140acd480
 template <> MS2Ptr<ASUIComponent>::MS2Ptr(int nNull);                                   // 0x140acd4b0
 template <> MS2Ptr<ASUIComponent>::MS2Ptr(ASUIComponent* p);                            // 0x140acd4d0
 template <> bool MS2Ptr<ASUIComponent>::operator==(ASUIComponent* p) const;             // 0x140acd940
+#endif  // !MS2_GMS2
 extern template class MS2Ptr<ASUIComponent>;
 extern template class MS2Ptr<ASMovieClip>;
 extern template class MS2Ptr<CItem>;
@@ -156,9 +158,9 @@ class Unk_PetUIntSlot { public: };
 class Unk_PetConfig
 {
 public:
-    unsigned char m_pad[0x84c0];
+    unsigned char m_pad[0x84c0 /*GMS2 0x8b48*/];
     Unk_PetUIntSlot m_petClass;
-    unsigned char m_pad_84c4[0x8d18 - 0x84c0 - sizeof(Unk_PetUIntSlot)];
+    unsigned char m_pad_84c4[0x8d18 /*GMS2 0x93f8*/ - 0x84c0 /*GMS2 0x8b48*/ - sizeof(Unk_PetUIntSlot)];
     Unk_PetUIntSlot m_bonusLimit;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -219,9 +221,12 @@ typedef TabContentsPetCompose::IdCount IdCount;
 
 // ---- glue: AS child control binding (the specializations and the Value helpers are COMDATs of the evolution unit) ----
 
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASButton> AScript::FUN_140acce30<ASButton>(const CString& strName);       // 0x140acce30
 template <> MS2Ptr<ASTileList> AScript::FUN_140accef0<ASTileList>(const CString& strName);     // 0x140accef0
 template <> MS2Ptr<ASUIComponent> AScript::FUN_140accfb0<ASUIComponent>(const CString& strName);        // 0x140accfb0
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140cb6990
 inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, __int64 a1, __int64 a2)
@@ -535,8 +540,14 @@ void PetComposePetEnchant::FUN_140cb34b0()
         __int64 nCost = 0;
         if (((class CItem*)(class CItem*)(item))->IsPetItem())
         {
+#ifndef MS2_GMS2
             __int64 nExp = ((class CItem*)(class CItem*)(item))->GetPetExp();
             nCost = ((class Unk_PetRecipe*)GetLuaClient())->CalcPetEnchantCost(pet->GetRarity(), item->GetRarity(), ((class CItem*)(class CItem*)(item))->GetPetLevel(), nExp);
+#else   // MS2_GMS2
+            __int64 nExp = ((class CItem*)(class CItem*)(item))->GetPetExp();
+            unsigned short nPetLevel = ((class CItem*)(class CItem*)(item))->GetPetLevel();
+            nCost = ((class Unk_PetRecipe*)GetLuaClient())->CalcPetEnchantCost(pet->GetRarity(), item->GetRarity(), nPetLevel, nExp);
+#endif  // !MS2_GMS2
         }
         else
         {
@@ -754,7 +765,7 @@ void TabContentsPetCompose::SendComposeRequest(int bUsePoint)
     Unk_PetPlayer* player = ((Unk_PetPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (player == 0)
         return;
-    if (reinterpret_cast<CContentShutdown&>(((class Unk_PetFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x37)) != 0)
+    if (reinterpret_cast<CContentShutdown&>(((class Unk_PetFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x37 /*GMS2 0x38*/)) != 0)
     {
         FUN_141275260(0x2f7, 1, 1);
     }
@@ -908,7 +919,12 @@ void TabContentsPetCompose::FUN_140cb5600()
         ItemPtr item = g_143ab2a90.FindItemByUid(pets[i]);
         if (item == 0)
             continue;
+#ifndef MS2_GMS2
         MS2Ptr<CPetData> row = TSingleton<CPetDataTable>::GetInstance()->Find(((class CItemData*)(class Unk_ItemEquipData*)(item->GetData()))->GetPetId());
+#else   // MS2_GMS2
+        CPetDataTable* pTable = TSingleton<CPetDataTable>::GetInstance();
+        MS2Ptr<CPetData> row = pTable->Find(((class CItemData*)(class Unk_ItemEquipData*)(item->GetData()))->GetPetId());
+#endif  // !MS2_GMS2
         if (row == 0)
             continue;
         if (row->m_nType == 0)
@@ -925,7 +941,11 @@ void TabContentsPetCompose::FUN_140cb5600()
         MS2Ptr<CItemData> data(item->GetData());
         if (data == 0)
             continue;
+#ifndef MS2_GMS2
         if (data->GetStringTag() != 0xd8)
+#else   // MS2_GMS2
+        if (data->function.name != L"AddPetEXP")
+#endif  // !MS2_GMS2
             continue;
         m_candidates.Add(item->GetItemUid());
     }

@@ -125,8 +125,16 @@ MS2Ptr<ASMovieClip> FUN_1409b40c0(int nMovieId, const Scaleform::GFx::Value& v);
 CStringW BlockFormat(int nStringId);                              // a string table text
 void ShowMessageBox(CStringW strText, int nType, void* pListener, CStringW strTag);   // message box
 void FUN_14151f200();
+#ifndef MS2_GMS2
 template <class T> T* Unk_AcFindUI(eUIClassID nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_AcFindUI, T, eUIClassID)
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 UIDamageEffect* GetDamageEffect(int nId);
+#else   // MS2_GMS2
+MS2_GMS2_FIND_UI(UIDamageEffect*, GetDamageEffect, UIDamageEffect, int)
+#endif  // !MS2_GMS2
 
 struct Unk_PmFixedItem* GetInstrumentManager();   // the CInstrumentManager instance (definer's form, petmanager.cpp)
 
@@ -550,11 +558,13 @@ void CGameOptionSoundDefault::vfunc_6()
             }
         }
     }
+#ifndef MS2_GMS2
     {
         MS2Ptr<ASSlider> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabSlider(CString("m_charSoundStep"), -1);
         if (static_cast<ASSlider*>(sp) != 0)
             sp->SetValue((float)m_state.m_n28);
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141256E90, CGameOptionSoundDefault, vfunc_6, 3054, 0x71243925);
 
@@ -632,11 +642,13 @@ void CGameOptionSoundDefault::vfunc_7()
                 m_state.m_b30 = spOff->IsSelected() ? true : false;
         }
     }
+#ifndef MS2_GMS2
     {
         MS2Ptr<ASSlider> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabSlider(CString("m_charSoundStep"), -1);
         if (static_cast<ASSlider*>(sp) != 0)
             m_state.m_n28 = (int)sp->GetValue();
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141257A90, CGameOptionSoundDefault, vfunc_7, 2817, 0x76C79C43);
 
@@ -675,7 +687,7 @@ MS2_REPLACE_METHOD(0x1412586E0, CGameOptionSoundDefault, GetTypeName, 61, 0xC94F
 // @0x141258730
 int CGameOptionSoundDefault::vfunc_14()
 {
-    if (memcmp(&m_state, TSingleton<CGameOption>::GetInstance()->FUN_140d13c70(), 0x34) == 0)
+    if (memcmp(&m_state, TSingleton<CGameOption>::GetInstance()->FUN_140d13c70(), 0x34 /*GMS2 0x30*/) == 0)
         return 0;
     if (memcmp(&m_flag, TSingleton<CGameOption>::GetInstance()->FUN_1411b1f30(), 1) == 0)
         return 0;
@@ -713,6 +725,13 @@ CGameOptionStatus::CGameOptionStatus(int nId, int nType)
 CGameOptionStatus::~CGameOptionStatus()
 {
 }
+
+#ifdef MS2_GMS2
+
+#ifndef MS2_GMS2_SKIP_CGameOption__GetStatusChar
+inline Unk_StatusFlag* CGameOption::GetStatusChar() { return &m_statusChar; }
+#endif
+#endif  // MS2_GMS2
 
 // @0x141258a50
 void CGameOptionStatus::vfunc_3(int n)
@@ -849,6 +868,14 @@ void CGameOptionStatus::vfunc_6()
             if (static_cast<ASCheckBox*>(sp) != 0)
                 sp->SetSelected(m_state.m_bDisplayHideMyPet);
         }
+
+#ifdef MS2_GMS2
+        {
+            MS2Ptr<ASCheckBox> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabCheckBox(CString("m_displayHideOtherPet"), -1);
+            if (static_cast<ASCheckBox*>(sp) != 0)
+                sp->SetSelected(m_state.m_bDisplayHideOtherPet);
+        }
+#endif  // MS2_GMS2
     }
     {
         MS2Ptr<ASCheckBox> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabCheckBox(CString("m_displayHideSmartPush"), -1);
@@ -978,6 +1005,14 @@ void CGameOptionStatus::vfunc_7()
             if (static_cast<ASCheckBox*>(sp) != 0)
                 m_state.m_bDisplayHideMyPet = sp->IsSelected() ? true : false;
         }
+
+#ifdef MS2_GMS2
+        {
+            MS2Ptr<ASCheckBox> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabCheckBox(CString("m_displayHideOtherPet"), -1);
+            if (static_cast<ASCheckBox*>(sp) != 0)
+                m_state.m_bDisplayHideOtherPet = sp->IsSelected() ? true : false;
+        }
+#endif  // MS2_GMS2
     }
     {
         MS2Ptr<ASCheckBox> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabCheckBox(CString("m_displayHideSmartPush"), -1);
@@ -1014,10 +1049,12 @@ void CGameOptionStatus::vfunc_10()
     UIAdventureLevelExpBar* pAdvBar = Unk_GsFindUI<UIAdventureLevelExpBar>((eUIClassID)0x4f66);
     if (pAdvBar != 0)
         pAdvBar->SetPointVisible(m_state.m_bDisplayExpValue);
+#ifndef MS2_GMS2
     if (m_state.m_bDisplayShowOnlyMyPet != TSingleton<CGameOption>::GetInstance()->GetStatus()->m_bDisplayShowOnlyMyPet)
         FUN_14125b130(m_state.m_bDisplayShowOnlyMyPet);
     if (m_state.m_bDisplayHideMyPet != TSingleton<CGameOption>::GetInstance()->GetStatus()->m_bDisplayHideMyPet)
         FUN_14125b140(m_state.m_bDisplayHideMyPet);
+#endif  // !MS2_GMS2
     FUN_14125c5a0(TSingleton<CGameOption>::GetInstance()->GetStatus(), &m_state);
     FUN_14125c950(TSingleton<CGameOption>::GetInstance()->GetStatusChar(), &m_flag);
     TSingleton<CGameOption>::GetInstance()->SaveCharacterSettings();
@@ -1192,11 +1229,28 @@ MS2_REPLACE(0x14125B720, SetCameraFovStep, 61, 0x96BC0594);
 // @0x14125b770
 Unk_InterfaceState::Unk_InterfaceState()
 {
+#ifndef MS2_GMS2
     FUN_14125b7a0(this);
+#else   // MS2_GMS2
+    m_b00 = false;
+    m_b01 = true;
+    m_b02 = true;
+    m_b03 = false;
+    m_b04 = false;
+    m_f08 = 1.0f;
+    m_n0c = 100;
+    m_n10 = 100;
+    m_b14 = true;
+    m_b15 = true;
+#endif  // !MS2_GMS2
     // (an out-of-line ctor: CGameOption and the option page own one by value)
 }
 MS2_REPLACE_CTOR(0x14125B770, Unk_InterfaceState, 29, 0xFD4A1B24);
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x14125b7a0
 void FUN_14125b7a0(Unk_InterfaceState* p)
 {
@@ -1331,13 +1385,42 @@ MS2_REPLACE(0x14125BD20, FUN_14125bd20, 122, 0x29455619);
 // @0x14125bda0
 Unk_StatusState::Unk_StatusState()
 {
+#ifndef MS2_GMS2
     FUN_14125bdd0(this);
+#else   // MS2_GMS2
+    this->m_bDisplayMyName = true;
+    this->m_bDisplayPlayerSymbol = true;
+    this->m_bDisplayFriendlyName = true;
+    this->m_bDisplayEnemyName = true;
+    this->m_bDisplayNpcName = true;
+    this->m_bDisplayMonsterName = false;
+    this->m_bDisplayMonsterGaugeValue = true;
+    this->m_bDisplayExpValue = true;
+    this->m_bDisplayOnlyMyEffectToMonster = false;
+    this->m_bDisplayMyHpGauge = false;
+    this->m_bDisplayMyShieldGauge = true;
+    this->m_bDisplayPartyHpGauge = false;
+    this->m_bDisplayPartyShieldGauge = true;
+    this->m_bDisplayMonsterHpGauge = false;
+    this->m_bDisplayNormalChatBalloon = true;
+    this->m_bDisplayPartyChatBalloon = true;
+    this->m_bDisplayGuildChatBalloon = true;
+    this->m_bDisplayShowOnlyMyPet = false;
+    this->m_bDisplayHideMyPet = false;
+    this->m_bDisplayHideOtherPet = false;
+    this->m_bDisplayHideSmartPush = false;
+    this->m_bDisplayHideHighlightMenu = false;
+    this->m_n18 = 0;
+    this->m_bDisplayPcIllust = false;
+    if (TSingleton<CFeatureManager>::GetInstance()->IsRegionKR())
+        this->m_bDisplayPcIllust = true;
+#endif  // !MS2_GMS2
     // (an out-of-line ctor: CGameOption and the option page own one by value)
 }
 MS2_REPLACE_CTOR(0x14125BDA0, Unk_StatusState, 29, 0xFD4A1B24);
 
 // @0x14125bdd0
-void FUN_14125bdd0(Unk_StatusState* p)
+void /*GMS2 __declspec(noinline) void*/ FUN_14125bdd0(Unk_StatusState* p)
 {
     p->m_bDisplayMyName = true;
     p->m_bDisplayPlayerSymbol = true;
@@ -1358,6 +1441,10 @@ void FUN_14125bdd0(Unk_StatusState* p)
     p->m_bDisplayGuildChatBalloon = true;
     p->m_bDisplayShowOnlyMyPet = false;
     p->m_bDisplayHideMyPet = false;
+
+#ifdef MS2_GMS2
+    p->m_bDisplayHideOtherPet = false;
+#endif  // MS2_GMS2
     p->m_bDisplayHideSmartPush = false;
     p->m_bDisplayHideHighlightMenu = false;
     p->m_n18 = 0;
@@ -1391,6 +1478,10 @@ int LoadGameOptionStatus(Unk_StatusState* p, TiXmlDocument* pDoc)
     ReadGameOptionBool(pDoc, "status", "DisplayGuildChatBalloon", &p->m_bDisplayGuildChatBalloon);
     ReadGameOptionBool(pDoc, "status", "DisplayShowOnlyMyPet", &p->m_bDisplayShowOnlyMyPet);
     ReadGameOptionBool(pDoc, "status", "DisplayHideMyPet", &p->m_bDisplayHideMyPet);
+
+#ifdef MS2_GMS2
+    ReadGameOptionBool(pDoc, "status", "DisplayHideOtherPet", &p->m_bDisplayHideOtherPet);
+#endif  // MS2_GMS2
     ReadGameOptionBool(pDoc, "status", "DisplayHideSmartPush", &p->m_bDisplayHideSmartPush);
     ReadGameOptionBool(pDoc, "status", "DisplayHideHighlightMenu", &p->m_bDisplayHideHighlightMenu);
     if (p->m_n18 < 0)
@@ -1425,6 +1516,10 @@ void SaveGameOptionStatus(Unk_StatusState* p, TiXmlDocument* pDoc)
     WriteGameOptionBool(pDoc, "status", "DisplayGuildChatBalloon", p->m_bDisplayGuildChatBalloon);
     WriteGameOptionBool(pDoc, "status", "DisplayShowOnlyMyPet", p->m_bDisplayShowOnlyMyPet);
     WriteGameOptionBool(pDoc, "status", "DisplayHideMyPet", p->m_bDisplayHideMyPet);
+
+#ifdef MS2_GMS2
+    WriteGameOptionBool(pDoc, "status", "DisplayHideOtherPet", p->m_bDisplayHideOtherPet);
+#endif  // MS2_GMS2
     WriteGameOptionBool(pDoc, "status", "DisplayHideSmartPush", p->m_bDisplayHideSmartPush);
     WriteGameOptionBool(pDoc, "status", "DisplayHideHighlightMenu", p->m_bDisplayHideHighlightMenu);
 }
@@ -1473,8 +1568,12 @@ int FUN_14125c5d0(Unk_StatusState* p, int nNpcId, int* pnType, int* pnValue)
         }
         else
         {
+#ifndef MS2_GMS2
             int nLevel = (unsigned short)pPlayer->vfunc_78();
-            if (abs(nLevel - spNpc->GetLevel()) > *reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(GetClientConstants()) + 0xcf88)->Get())
+            if (abs(nLevel - spNpc->GetLevel()) > *reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(GetClientConstants()) + 0xcf88 /*GMS2 0xd178*/)->Get())
+#else   // MS2_GMS2
+            if (*reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(GetClientConstants()) + 0xd178)->Get() < abs((unsigned short)pPlayer->vfunc_78() - spNpc->GetLevel()))
+#endif  // !MS2_GMS2
                 return 0;
             *pnType = 0;
             return 1;
@@ -1500,6 +1599,10 @@ int FUN_14125c820(const Unk_StatusState* p, int nType)
 }
 MS2_REPLACE(0x14125C820, FUN_14125c820, 84, 0x5B5B7B67);
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x14125c880
 Unk_StatusFlag::Unk_StatusFlag()
 {
@@ -1680,7 +1783,9 @@ void FUN_14125d160(Unk_CommunityStateA* p)
 {
     p->m_bDisplayMyChatBalloon = true;
     p->m_bDisplayOtherChatBalloon = true;
+#ifndef MS2_GMS2
     p->m_bDisableSingleRiding = false;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x14125D160, FUN_14125d160, 32, 0xFCBEDFB9);
 
@@ -1689,7 +1794,9 @@ int LoadGameOptionCommunityA(Unk_CommunityStateA* p, TiXmlDocument* pDoc)
 {
     ReadGameOptionBool(pDoc, "community", "displayMyChatBalloon", &p->m_bDisplayMyChatBalloon);
     ReadGameOptionBool(pDoc, "community", "displayOtherChatBalloon", &p->m_bDisplayOtherChatBalloon);
+#ifndef MS2_GMS2
     ReadGameOptionBool(pDoc, "community", "disableSingleRiding", &p->m_bDisableSingleRiding);
+#endif  // !MS2_GMS2
     return 1;
 }
 MS2_REPLACE(0x14125D190, LoadGameOptionCommunityA, 127, 0x605F6137);
@@ -1699,7 +1806,9 @@ void SaveGameOptionCommunityA(Unk_CommunityStateA* p, TiXmlDocument* pDoc)
 {
     WriteGameOptionBool(pDoc, "community", "displayMyChatBalloon", p->m_bDisplayMyChatBalloon);
     WriteGameOptionBool(pDoc, "community", "displayOtherChatBalloon", p->m_bDisplayOtherChatBalloon);
+#ifndef MS2_GMS2
     WriteGameOptionBool(pDoc, "community", "disableSingleRiding", p->m_bDisableSingleRiding);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x14125D220, SaveGameOptionCommunityA, 120, 0x2160F316);
 
@@ -1717,8 +1826,10 @@ bool FUN_14125d2d0(const Unk_CommunityStateA* p, const Unk_CommunityStateA* q)
         return true;
     if (p->m_bDisplayOtherChatBalloon != q->m_bDisplayOtherChatBalloon)
         return true;
+#ifndef MS2_GMS2
     if (p->m_bDisableSingleRiding != q->m_bDisableSingleRiding)
         return true;
+#endif  // !MS2_GMS2
     return false;
 }
 MS2_REPLACE(0x14125D2D0, FUN_14125d2d0, 89, 0x69F743A1);
@@ -1845,6 +1956,7 @@ struct Unk_GoRawMode
     int m_nHeight;
     int m_nFormat;
 };
+#ifndef MS2_GMS2
 struct Unk_GoModeSource
 {
     Unk_GoRawMode* GetMode(unsigned int nIndex);          // the nIndex-th mode (or null)
@@ -1855,6 +1967,26 @@ class Unk_GoGfxDevice
 public:
     Unk_GoModeSource* GetModes();                               // +0x728 the display mode source
 };
+#else   // MS2_GMS2
+struct Unk_GoModeSource
+{
+    Unk_GoRawMode* GetMode(unsigned int nIndex) { return m_ppModes[nIndex]; }
+    unsigned int GetModeCount() { return m_nModes; }
+
+    char m_pad[0x460];
+    Unk_GoRawMode** m_ppModes;                                  // +0x460
+    unsigned short m_nMaxModes;                                 // +0x468
+    unsigned short m_nModes;                                    // +0x46a
+};
+class Unk_GoGfxDevice
+{
+public:
+    Unk_GoModeSource* GetModes() { return m_pModes; }
+
+    char m_pad[0x728];
+    Unk_GoModeSource* m_pModes;                                 // +0x728
+};
+#endif  // !MS2_GMS2
 // The application window.
 class Unk_GsApp
 {
@@ -2021,9 +2153,15 @@ MS2_REPLACE(0x14125DFF0, FUN_14125dff0, 32, 0x03873F7C);
 // @0x14125e020
 bool IsFogEnabled(const Unk_GraphicState* p)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
     if (static_cast<CFieldDataCli*>(spField) != 0 && ((Unk_GsFieldFlags*)spField.operator->())->m_b1fd == false)
         return false;
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId());
+    if (spField != NULL && spField->m_bFog == false)
+        return false;
+#endif  // !MS2_GMS2
     return p->m_b18;
 }
 MS2_REPLACE(0x14125E020, IsFogEnabled, 128, 0x83CC57EA);
@@ -2031,9 +2169,15 @@ MS2_REPLACE(0x14125E020, IsFogEnabled, 128, 0x83CC57EA);
 // @0x14125e0b0
 bool IsHdrEnabled(const Unk_GraphicState* p)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
     if (static_cast<CFieldDataCli*>(spField) != 0 && ((Unk_GsFieldFlags*)spField.operator->())->m_b220 == false)
         return false;
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId());
+    if (spField != NULL && spField->m_bHdr == false)
+        return false;
+#endif  // !MS2_GMS2
     return p->m_bHdr;
 }
 MS2_REPLACE(0x14125E0B0, IsHdrEnabled, 128, 0xE039F315);
@@ -2048,9 +2192,15 @@ MS2_REPLACE(0x14125E140, FUN_14125e140, 15, 0x1AEA23D8);
 // @0x14125e160
 bool IsOuterGlowEnabled(const Unk_GraphicState* p)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
     if (static_cast<CFieldDataCli*>(spField) != 0 && ((Unk_GsFieldFlags*)spField.operator->())->m_b1fc == false)
         return false;
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId());
+    if (spField != NULL && spField->m_gmsd8 == false)
+        return false;
+#endif  // !MS2_GMS2
     return p->m_b1e;
 }
 MS2_REPLACE(0x14125E160, IsOuterGlowEnabled, 128, 0x9EA98AE1);
@@ -2103,7 +2253,11 @@ void SetShimmer(Unk_GraphicState* p, int b)
         if (pStep != 0 && pStep->GetActive())
             ((PostProcessingService*)Unk_AeFeatureMgr::FUN_1409a8b20())->ToggleStep(0xc, true);
         char cOff = 0;
+#ifndef MS2_GMS2
         FUN_1409a5850(DAT_143ae53c0, (const bool*)&cOff, 1);
+#else   // MS2_GMS2
+        gms2_UpdateGlobalShaderConstant(DAT_143ae53c0, 1, &cOff);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE(0x14125E3B0, SetShimmer, 249, 0x8F21A58B);
@@ -2312,7 +2466,9 @@ void FUN_14125ec50(Unk_GraphicState2* p)
     p->m_bShowCustom = false;
     p->m_nCustomInput = 0;
     p->m_b10 = true;
+#ifndef MS2_GMS2
     p->m_bShowPhysx = false;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x14125EC50, FUN_14125ec50, 92, 0x97A4BCCF);
 
@@ -2326,7 +2482,9 @@ int LoadGameOptionOptimizer(Unk_GraphicState2* p, TiXmlDocument* pDoc)
     ReadGameOptionBool(pDoc, "optimizer", "showParty", &p->m_bShowParty);
     ReadGameOptionBool(pDoc, "optimizer", "showCustom", &p->m_bShowCustom);
     ReadGameOptionInt(pDoc, "optimizer", "customCount", &p->m_nCustomInput);
+#ifndef MS2_GMS2
     ReadGameOptionBool(pDoc, "optimizer", "showphysx", &p->m_bShowPhysx);
+#endif  // !MS2_GMS2
     if (p->m_nOptimalHide < 0)
         p->m_nOptimalHide = 0;
     if (p->m_nOptimalHide > 2)
@@ -2345,7 +2503,9 @@ void SaveGameOptionOptimizer(Unk_GraphicState2* p, TiXmlDocument* pDoc)
     WriteGameOptionBool(pDoc, "optimizer", "showParty", p->m_bShowParty);
     WriteGameOptionBool(pDoc, "optimizer", "showCustom", p->m_bShowCustom);
     WriteGameOptionInt(pDoc, "optimizer", "customCount", p->m_nCustomInput);
+#ifndef MS2_GMS2
     WriteGameOptionBool(pDoc, "optimizer", "showphysx", p->m_bShowPhysx);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x14125EE30, SaveGameOptionOptimizer, 288, 0x73ED29C2);
 
@@ -2385,6 +2545,10 @@ MS2_REPLACE(0x14125EF90, FUN_14125ef90, 248, 0xD4DDBD27);
 // The gamepad input switch (MS2InputService).
 MS2InputService* FUN_140a58540();
 UIMainPlayerInfo* FindMainPlayerInfo(int nUiId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMainPlayerInfo*, FindMainPlayerInfo, UIMainPlayerInfo, int)
+#endif  // MS2_GMS2
 extern int g_bAppActive;                                       // input enabled
 extern int DAT_143ab0248;                                       // the service region (0 Korea, 1 Japan, 2 global, 3 China)
 class Unk_ItemEquipData : public CItemData {};                  // CItem::FUN_140527840's record
@@ -2412,7 +2576,11 @@ struct Unk_GsConnect
 CStringA FUN_140719530(unsigned __int64 nId);
 template <class T> T XmlConvert(const CString& str);
 template <> unsigned __int64 XmlConvert<unsigned __int64>(const CString& str);   // C3: was FUN_1404082e0
+#ifndef MS2_GMS2
 template <class T> CString Unk_SocketFormat(const char* szFormat, const T& a);   // C3: was FUN_1402bad60
+#else   // MS2_GMS2
+#include "ms2/ms2format.h"
+#endif  // !MS2_GMS2
 // The auto looting block (Unk_GoAutoLoot).
 struct Unk_GsAutoLoot
 {
@@ -2448,7 +2616,12 @@ MS2Ptr<CQuestData> GetQuestData(int nQuestId);                 // the quest tabl
 bool IsEpicQuest(CQuestData* pQuest);                         // epic
 bool FUN_140764080(CQuestData* pQuest);
 bool FUN_1407640c0(CQuestData* pQuest);                         // repeat
+#ifndef MS2_GMS2
 int FUN_14074b050(CQuestData* pQuest);                          // the quest type
+#else   // MS2_GMS2
+inline int FUN_14074b050(CQuestData* pQuest) { return *(int*)((char*)pQuest + 0x30); }
+inline int FUN_14074b070(CQuestData* pQuest) { return *(int*)((char*)pQuest + 0x34); }
+#endif  // !MS2_GMS2
 void ParseIdList(CString& str, Unk_GsIdArray* pArr, const char* pszTokens);
 void FUN_141260ce0(Unk_GsConnect* p);
 void FUN_141260550(Unk_GsConnect* p);
@@ -2530,7 +2703,7 @@ void FUN_14125f2c0(Unk_GpState* p)
     p->m_bVibration = false;
     p->m_fSensitivityH = 0.25f;
     p->m_fSensitivityV = 0.25f;
-    p->m_nLStickSensitivity = *reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(GetClientConstants()) + 0xe5b0)->Get();
+    p->m_nLStickSensitivity = *reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(GetClientConstants()) + 0xe5b0 /*GMS2 0xe8b8*/)->Get();
 }
 MS2_REPLACE(0x14125F2C0, FUN_14125f2c0, 105, 0x15717390);
 
@@ -2603,11 +2776,31 @@ MS2_REPLACE(0x14125F670, SetGamepadEnabled, 152, 0xA1D71C34);
 // @0x14125f710
 Unk_SoundState::Unk_SoundState()
 {
+#ifndef MS2_GMS2
     FUN_14125f740(this);
+#else   // MS2_GMS2
+    m_b00 = false;
+    m_b01 = false;
+    m_nMainSoundStep = 0;
+    m_nEffectSoundStep = 0;
+    m_nEnviromentSoundStep = 0;
+    m_nUiSoundStep = 0;
+    m_nNpcSoundStep = 0;
+    m_nBossSoundStep = 0;
+    m_nBgmSoundStep = 0;
+    m_nSystemSoundStep = 0;
+    m_nMovieSoundStep = 0;
+    m_n2c = 10;
+    m_b30 = true;
+#endif  // !MS2_GMS2
     // (an out-of-line ctor: CGameOption and the option page own one by value)
 }
 MS2_REPLACE_CTOR(0x14125F710, Unk_SoundState, 29, 0xFD4A1B24);
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x14125f740
 void FUN_14125f740(Unk_SoundState* p)
 {
@@ -2622,7 +2815,9 @@ void FUN_14125f740(Unk_SoundState* p)
     p->m_nBgmSoundStep = 0;
     p->m_nSystemSoundStep = 0;
     p->m_nMovieSoundStep = 0;
+#ifndef MS2_GMS2
     p->m_n28 = 7;
+#endif  // !MS2_GMS2
     p->m_n2c = 10;
     p->m_b30 = true;
 }
@@ -2643,7 +2838,9 @@ int LoadGameOptionSound(Unk_SoundState* p, TiXmlDocument* pDoc)
     ReadGameOptionInt(pDoc, "sound", "systemSoundStep", &p->m_nSystemSoundStep);
     ReadGameOptionInt(pDoc, "sound", "movieSoundStep", &p->m_nMovieSoundStep);
     ReadGameOptionInt(pDoc, "sound", "instrumentSoundStep", &p->m_n2c);
+#ifndef MS2_GMS2
     ReadGameOptionInt(pDoc, "sound", "charSoundStep", &p->m_n28);
+#endif  // !MS2_GMS2
     ReadGameOptionBool(pDoc, "sound", "bOffBgmWhilePlayInstrument", &p->m_b30);
     if (p->m_nMainSoundStep < 0)
         p->m_nMainSoundStep = 0;
@@ -2685,10 +2882,12 @@ int LoadGameOptionSound(Unk_SoundState* p, TiXmlDocument* pDoc)
         p->m_n2c = 0;
     if (p->m_n2c > 10)
         p->m_n2c = 10;
+#ifndef MS2_GMS2
     if (p->m_n28 < 0)
         p->m_n28 = 0;
     if (p->m_n28 > 10)
         p->m_n28 = 10;
+#endif  // !MS2_GMS2
     return 1;
 }
 MS2_REPLACE(0x14125F7F0, LoadGameOptionSound, 1029, 0x16C55A33);
@@ -2708,11 +2907,17 @@ void SaveGameOptionSound(Unk_SoundState* p, TiXmlDocument* pDoc)
     WriteGameOptionInt(pDoc, "sound", "systemSoundStep", p->m_nSystemSoundStep);
     WriteGameOptionInt(pDoc, "sound", "movieSoundStep", p->m_nMovieSoundStep);
     WriteGameOptionInt(pDoc, "sound", "instrumentSoundStep", p->m_n2c);
+#ifndef MS2_GMS2
     WriteGameOptionInt(pDoc, "sound", "charSoundStep", p->m_n28);
+#endif  // !MS2_GMS2
     WriteGameOptionBool(pDoc, "sound", "bOffBgmWhilePlayInstrument", p->m_b30);
 }
 MS2_REPLACE(0x14125FC00, SaveGameOptionSound, 483, 0x0F3B23E0);
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x14125fdf0
 void FUN_14125fdf0(Unk_SoundState* pDst, const Unk_SoundState* pSrc)
 {
@@ -2769,7 +2974,7 @@ float GetCategoryVolume(Unk_SoundState* p, int nCategory)
     if (nCategory == 4)
         return (float)(p->m_nNpcSoundStep * p->m_nMainSoundStep) / 100.0f;
     if (nCategory == 7)
-        return (float)(p->m_n28 * p->m_nMainSoundStep) / 100.0f;
+        return (float)(p->m_n28 /*GMS2 m_nNpcSoundStep*/ * p->m_nMainSoundStep) / 100.0f;
     if (nCategory == 5)
         return (float)(p->m_nSystemSoundStep * p->m_nMainSoundStep) / 100.0f;
     if (nCategory == 8)
@@ -2835,6 +3040,10 @@ void FUN_141260410(Unk_SoundFlag* p, TiXmlDocument* pDoc)
 }
 MS2_REPLACE(0x141260410, FUN_141260410, 52, 0x42DE2D8F);
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x141260450
 void FUN_141260450(Unk_SoundFlag* pDst, const Unk_SoundFlag* pSrc)
 {
@@ -2917,7 +3126,15 @@ void FUN_1412608d0(Unk_GsConnect* pDst, const Unk_GsConnect* pSrc)
     pDst->m_strCharName = pSrc->m_strCharName;
     pDst->m_bSaveUserName = pSrc->m_bSaveUserName;
     pDst->m_bLoginByLocaleName = pSrc->m_bLoginByLocaleName;
+#ifndef MS2_GMS2
     (*(ATL::CAtlArray<unsigned __int64>*)&pDst->m_charList).Copy(*(const ATL::CAtlArray<unsigned __int64>*)&pSrc->m_charList);
+#else   // MS2_GMS2
+    ATL::CAtlArray<unsigned __int64>& aDst = *(ATL::CAtlArray<unsigned __int64>*)&pDst->m_charList;
+    const ATL::CAtlArray<unsigned __int64>& aSrc = *(const ATL::CAtlArray<unsigned __int64>*)&pSrc->m_charList;
+    if (!aDst.SetCount(aSrc.GetCount()))
+        AtlThrow(E_OUTOFMEMORY);
+    ATL::CElementTraits<unsigned __int64>::CopyElements(aDst.GetData(), aSrc.GetData(), aSrc.GetCount());
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x1412608D0, FUN_1412608d0, 224, 0x583AC658);
 
@@ -3101,6 +3318,7 @@ bool FUN_141261340(Unk_GsAutoLoot* p, CItem* pItem, bool bAuto)
 {
     if (bAuto && !p->m_bOther)
         return false;
+#ifndef MS2_GMS2
     if (FUN_14053f900(pItem->GetItemId()))
         return true;
     PCBase* pPC = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
@@ -3126,6 +3344,35 @@ bool FUN_141261340(Unk_GsAutoLoot* p, CItem* pItem, bool bAuto)
             return true;
         return false;
     }
+#else   // MS2_GMS2
+    if (WorldService::GetInstance()->GetFieldData()->IsSurvivalField())
+        return false;
+    if (FUN_14053f900(pItem->GetItemId()))
+        return true;
+    PCBase* pPC = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
+    if (pPC == 0)
+        return false;
+    if ((unsigned short)pPC->vfunc_78() < 1)
+        return false;
+    if (pItem->IsPetItem() != 0)
+        return p->m_bPet;
+    if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_140338a30() || reinterpret_cast<Unk_GmsItem*>(pItem)->F_140338a50())
+        return p->m_bGemStone;
+    if (pItem->IsMeso() != 0)
+        return p->m_bMeso;
+    if (pItem->IsMerat() != 0)
+        return p->m_bMerat;
+    if (pItem->IsToken() != 0)
+        return p->m_bToken;
+    if (pItem->FUN_14053d270())
+        return p->m_bConsume;
+    if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_140337ce0())
+    {
+        if (p->m_bEquip && pItem->GetRarity() >= p->m_nEquipGrade)
+            return true;
+        return false;
+    }
+#endif  // !MS2_GMS2
     return p->m_bEtc;
 }
 MS2_REPLACE(0x141261340, FUN_141261340, 453, 0xF0E6FCE8);
@@ -3820,14 +4067,14 @@ void WriteGameOptionStringW(TiXmlDocument* pDoc, const char* pszSection, const c
         TiXmlElement* pSection = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild(pszSection));
         if (pSection != 0)
         {
-            pSection->SetAttribute(pszKey, FUN_140390ea0(strValue, 0));
+            pSection->SetAttribute(pszKey, FUN_140390ea0(strValue, 0 /*GMS2 0xfde9*/));
         }
         else
         {
             TiXmlElement* pNew = new TiXmlElement(pszSection);
             if (pNew != 0)
             {
-                pNew->SetAttribute(pszKey, FUN_140390ea0(strValue, 0));
+                pNew->SetAttribute(pszKey, FUN_140390ea0(strValue, 0 /*GMS2 0xfde9*/));
                 pRoot->LinkEndChild(pNew);
             }
         }
@@ -4079,3 +4326,10 @@ MS2_EMIT_CRT_MEMMOVE_S_COPY(2);
 
 // MS2-PIN: ??__Es_pointer1@@YAXXZ 0x1400ead40
 // MS2-RANGE: 0x142cae0f0-0x142cae240 .text$yd
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/optiontab_gms2.h"
+MS2_GMS2_OPTION_LOOKUP(Unk_GpDialog, GetTabCheckBox, ASCheckBox)
+MS2_GMS2_OPTION_LOOKUP(Unk_GpDialog, GetTabSlider, ASSlider)
+MS2_GMS2_OPTION_LOOKUP(Unk_LgDialog, FUN_140cfcf10, ASDropdownMenu)
+#endif  // MS2_GMS2

@@ -262,6 +262,7 @@ CArcadeRewardData::CArcadeRewardData()
     m_nMeso = 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1401a9600
 void CArcadeDataTable::CheckInit()
 {
@@ -272,6 +273,7 @@ void CArcadeDataTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1401abe90
 void CArcadeDataTable::SetInit(bool b)

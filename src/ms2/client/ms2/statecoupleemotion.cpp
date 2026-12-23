@@ -69,6 +69,7 @@ public:
 class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
 
 // Depth-first walk over a scene graph (0x30-byte iterator).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -77,6 +78,9 @@ public:
     NiAVObject* Next(bool bDescend);                                       // 0x14098e0d0 next object (0 at the end)
     void* m_p[6];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 
 // Time and client services.
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
@@ -109,6 +113,10 @@ Unk_CeBuffMgr* FUN_14166d240(PCBase* p);                                   // 0x
 
 // Entity registry / game objects.
 int FUN_140b7f6a0(void* pRegistry, const egf::EntityID& kEntity);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/animsequence_gms2.h"
+#endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();                           // 0x141b6f910 (util.cpp); the call casts to Unk_CeRegistry
 
@@ -119,7 +127,7 @@ void FUN_141275260(int nStringId, int nA, int nB);                         // 0x
 
 // The game's constants table, the slot holding the maximum distance of a couple emotion (+0x37e0).
 class Unk_CeConstSlot { public: char m_pad0[1]; };
-class Unk_CeConsts { public: char m_pad0[0x37e0]; Unk_CeConstSlot m_maxDist; };
+class Unk_CeConsts { public: char m_pad0[0x37e0 /*GMS2 0x3e98*/]; Unk_CeConstSlot m_maxDist; };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 // Opaque scene-graph and math helpers of the placement search (free-function form).
@@ -174,6 +182,7 @@ StateCoupleEmotionData::StateCoupleEmotionData()
 void StateCoupleEmotionData::vfunc_1(Unk_StateDataArg* p)
 {
     StateData::vfunc_1(p);
+#ifndef MS2_GMS2
     StateSyncObjectCoupleEmotion* pSync = dynamic_cast<StateSyncObjectCoupleEmotion*>(p);
     if (pSync == 0)
         return;
@@ -183,6 +192,15 @@ void StateCoupleEmotionData::vfunc_1(Unk_StateDataArg* p)
     pSync->m_nC0 = (unsigned char)m_nAni;
     pSync->m_posD0 = m_posStart;
     pSync->m_posC4 = m_posEnd;
+#else   // MS2_GMS2
+    StateSyncObject* pSync = (StateSyncObject*)p;
+    pSync->m_n64 = m_nEmotion;
+    pSync->m_nPartner = m_nPartnerId;
+    pSync->m_nRequester = m_nRequesterId;
+    pSync->m_nAni = (unsigned char)m_nAni;
+    pSync->m_posStart = m_posStart;
+    pSync->m_posEnd = m_posEnd;
+#endif  // !MS2_GMS2
 }
 
 // The reverse of vfunc_1.
@@ -190,6 +208,7 @@ void StateCoupleEmotionData::vfunc_1(Unk_StateDataArg* p)
 void StateCoupleEmotionData::vfunc_2(Unk_StateDataArg* p)
 {
     StateData::vfunc_2(p);
+#ifndef MS2_GMS2
     StateSyncObjectCoupleEmotion* pSync = dynamic_cast<StateSyncObjectCoupleEmotion*>(p);
     if (pSync == 0)
         return;
@@ -199,6 +218,15 @@ void StateCoupleEmotionData::vfunc_2(Unk_StateDataArg* p)
     m_nAni = pSync->m_nC0;
     m_posStart = pSync->m_posD0;
     m_posEnd = pSync->m_posC4;
+#else   // MS2_GMS2
+    StateSyncObject* pSync = (StateSyncObject*)p;
+    m_nEmotion = pSync->m_n64;
+    m_nPartnerId = pSync->m_nPartner;
+    m_nRequesterId = pSync->m_nRequester;
+    m_nAni = pSync->m_nAni;
+    m_posStart = pSync->m_posStart;
+    m_posEnd = pSync->m_posEnd;
+#endif  // !MS2_GMS2
 }
 
 // ---- CoupleEmotionAnimInfo --------------------------------------------------------------------------------------------
@@ -436,9 +464,9 @@ void StateCoupleEmotion::vfunc_4(StateData* pData)
         return;
     if (reinterpret_cast<SkillData*>(spRow.operator->())->GetMainType() != 0xf)
         return;
-    m_pOwner->FUN_141670330((float)spRow.operator->()->m_nOffsetNameTag);
+    m_pOwner->FUN_141670330((float)spRow.operator->()->m_nOffsetNameTag /*GMS2 m_basic.m_kinds.m_fOffsetNameTag*/);
     bool bRequester = IsRequester();
-    if (!m_spAnimInfo->Init(reinterpret_cast<SkillData*>(spRow.operator->())->GetParam1(), reinterpret_cast<PC*>(pOwnerPC)->GetGender(), reinterpret_cast<PC*>(pPartner)->GetGender(), bRequester))
+    if (!m_spAnimInfo->Init(reinterpret_cast<SkillData*>(spRow.operator->())->GetParam1 /*GMS2 GetEmotionType*/(), reinterpret_cast<PC*>(pOwnerPC)->GetGender(), reinterpret_cast<PC*>(pPartner)->GetGender(), bRequester))
         return;
     if (!m_spAnimInfo->Load(m_spCoupleData->m_nAni))
         return;
@@ -475,7 +503,12 @@ void StateCoupleEmotion::vfunc_5(int n)
     {
         if (n != 0x3a)
             break;
+#ifndef MS2_GMS2
         pOwnerPC->SetRotationAndTargetYaw(m_posSaved);
+#else   // MS2_GMS2
+        pOwnerPC->vfunc_21(m_posSaved);
+        pOwnerPC->SetTargetYaw(m_posSaved.z);
+#endif  // !MS2_GMS2
     } while (0);
     DetachFromParent((NiAVObject*)(NiNode*)m_spLoopEffectNode);
     m_spLoopEffectNode = (NiNode*)0;
@@ -508,10 +541,15 @@ void StateCoupleEmotion::vfunc_3(double fTime)
         }
         break;
     case 0x96:
+#ifndef MS2_GMS2
         if (pPartner->GetCurStateId() != 0x3a)
             Stop(0);
         else if (pPartner->FUN_14166cc80() < 0x95)
             Stop(0);
+#else   // MS2_GMS2
+        if (pPartner->GetCurStateId() != 0x3a || pPartner->FUN_14166cc80() < 0x95)
+            Stop(0);
+#endif  // !MS2_GMS2
         break;
     }
     switch (GetStateId())
@@ -1015,7 +1053,9 @@ CStringA StateCoupleEmotion::GetCurAniName()
     int nAni = m_spCoupleData->m_nAni;
     if (nAni < 0 || nAni > m_spAnimInfo->GetLastAni())
     {
+#ifndef MS2_GMS2
         Unk_ShopLog<int>(GetLogString(), 2, 99, L"StateCoupleEmotion::GetCurStateAniName Out of Range:{0}", nAni);
+#endif  // !MS2_GMS2
         return CStringA("");
     }
     return m_spAnimInfo->GetAniName(nAni);

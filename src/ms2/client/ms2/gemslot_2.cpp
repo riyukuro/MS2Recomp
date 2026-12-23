@@ -46,13 +46,22 @@ public:
 class Unk_WsPtred298 : public CPtred
 {
 public:
-    char m_pad[0x152 - 0x18];
+    char m_pad[0x152 /*GMS2 0x1ee*/ - 0x18];
     bool m_bFlag152;
 };
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: local view (worldservice.h redefines Unk_WsPtred298)
 {
 public:
+#ifndef MS2_GMS2
     static WorldService* GetInstance();             // 0x1403ed2d0
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
     void* GetLocalPlayer();                          // the local player's actor
     MS2Ptr<CFieldDataCli> GetFieldData();          // the world's field record (m_298, viewed as Unk_WsPtred298)
 };
@@ -476,7 +485,7 @@ bool EquipGem(MS2Ptr<CItem> spItem, int nSlot, int nFlag)
     {
         MS2Ptr<CItemData> spData(spItem->GetData());
         if (spData.get() != 0)
-            TSingleton<CEffectService>::GetInstance()->FUN_1411a5110("ms2sound/sound/item", spData->GetMaterialSoundName(), "", 0, 0, 1.0f, 0);
+            TSingleton<CEffectService>::GetInstance()->FUN_1411a5110("ms2sound/sound/item", spData->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), "", 0, 0, 1.0f, 0);
     }
     return true;
 }
@@ -503,7 +512,7 @@ bool UnequipGem(MS2Ptr<CItem> spItem)
     {
         MS2Ptr<CItemData> spData(spItem->GetData());
         if (spData.get() != 0)
-            TSingleton<CEffectService>::GetInstance()->FUN_1411a5110("ms2sound/sound/item", spData->GetMaterialSoundName(), "", 0, 0, 1.0f, 0);
+            TSingleton<CEffectService>::GetInstance()->FUN_1411a5110("ms2sound/sound/item", spData->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), "", 0, 0, 1.0f, 0);
     }
     return true;
 }

@@ -30,8 +30,11 @@ public:
     bool FUN_141344210(ASObj* pObj, int nRank, Unk_PvPRankEntry* pEntry);   // fill one row object
     void FUN_141344780(int nRank);                              // push all rows, then SetLastResult
 
+#ifndef MS2_GMS2
     int m_178;                                                  // +0x178 mode (2 = free-for-all, 5 = one punch)
     int m_17c;                                                  // +0x17c reward item id
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     int m_180;                                                  // +0x180 own rank (-1 = none)
 };
 MS2_CHECK_SIZE(UIPvPResultDialog, 0x188);

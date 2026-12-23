@@ -62,6 +62,11 @@ CStringW GetStringCommon(int nId);
 CStringW BlockFormat(int nId);
 void FUN_1412751b0(const CStringW& strText, int nColor);                    // add a chat message
 UIRewardNotify* FindRewardNotify(int nId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIRewardNotify*, FindRewardNotify, UIRewardNotify, int)
+#endif  // MS2_GMS2
 bool FUN_1406a5720();
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 class CFeatureManager { public: bool IsFeatureEnabled(int nFeature); };   // C3: unit-local view
@@ -190,7 +195,7 @@ void FUN_1413606c0(__int64 nAmount, int nType, int nRest, bool bAdditional)
         PCBase* pPC = ((class PCBase*)((class WorldService*)(struct Unk_WsWorld*)(reinterpret_cast<Unk_WsWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
         if (pPC != 0)
         {
-            if ((((class PC*)(class PCBase*)(pPC))->FUN_141658fa0() & *reinterpret_cast<Common::Constants::Value<unsigned int>*>(((unsigned char*)GetClientConstants()) + 0x5910)->Get()) != 0 && (nType == 0x15 || nType == 0xea61))
+            if ((((class PC*)(class PCBase*)(pPC))->FUN_141658fa0() & *reinterpret_cast<Common::Constants::Value<unsigned int>*>(((unsigned char*)GetClientConstants()) + 0x5910 /*GMS2 0x5fc8*/)->Get()) != 0 && (nType == 0x15 || nType == 0xea61))
                 strA += GetStringCommon(0x2c5);
         }
     }
@@ -233,7 +238,7 @@ void FUN_1413612c0(__int64 nAmount, int nType)
         PCBase* pPC = ((class PCBase*)((class WorldService*)(struct Unk_WsWorld*)(reinterpret_cast<Unk_WsWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
         if (pPC != 0)
         {
-            if ((((class PC*)(class PCBase*)(pPC))->FUN_141658fa0() & *reinterpret_cast<Common::Constants::Value<unsigned int>*>(((unsigned char*)GetClientConstants()) + 0x5968)->Get()) != 0 && (nType == 0x15 || nType == 0xea61))
+            if ((((class PC*)(class PCBase*)(pPC))->FUN_141658fa0() & *reinterpret_cast<Common::Constants::Value<unsigned int>*>(((unsigned char*)GetClientConstants()) + 0x5968 /*GMS2 0x6020*/)->Get()) != 0 && (nType == 0x15 || nType == 0xea61))
                 strText += FormatStringId<CStringW>(0x2c5, strNum);
         }
         FUN_1412751b0(strText, 5);

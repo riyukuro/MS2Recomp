@@ -137,7 +137,7 @@ void UISkillPreviewDialog::FUN_140e93e70(int skill, unsigned short level)
     if (!m_avatar->IsLoaded()) return;
     MS2Ptr<SkillData> data = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(skill);
     if (data.IsNull()) { MS2_ASSERT_AT(162, 0); return; }
-    if (data->IsEmotion()) m_avatar->FUN_1418bce80(skill);
+    if (data->IsEmotion /*GMS2 m_basic.m_kinds.IsEmotion*/()) m_avatar->FUN_1418bce80(skill);
     else m_avatar->FUN_1418bcf60(skill, level);
     m_skill = 0;
     m_level = 0;

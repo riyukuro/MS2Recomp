@@ -24,15 +24,23 @@
 #include "ms2/placeholder/uiswfentitymanager.h"
 #include "ms2/commonfiles/commonstringtable.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local declarations (names describe uses, not original class names) ----
 
 class Unk_PsConfig
 {
 public:
-    unsigned char m_pad_0[0xe770];
+    unsigned char m_pad_0[0xe770 /*GMS2 0xead0*/];
     std::vector<int> m_e770;
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 CStringW GetStringCommon(int nId);                    // string table
 CStringW FUN_140719630(int n);                      // "%d"
@@ -161,11 +169,31 @@ void UIPartySearchRegisterDialog::OnLoadComplete()
     }
     else
     {
+#ifndef MS2_GMS2
         do { m_30->FUN_140bbe7c0("m_maxUserCountCombo", m_1b0); if (m_1b0 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(72), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+        do { m_30->FUN_140bbe7c0("m_maxUserCountCombo", m_1b0); if (m_1b0 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         do { m_30->FUN_140bbe940("m_inputTitle", m_1c0); if (m_1c0 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(73), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+        do { m_30->FUN_140bbe940("m_inputTitle", m_1c0); if (m_1c0 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         do { m_30->FUN_140c12010("m_checkAllowAutoJoin", m_1d0); if (m_1d0 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(74), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+        do { m_30->FUN_140c12010("m_checkAllowAutoJoin", m_1d0); if (m_1d0 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         do { m_30->FUN_140bbe640("m_btnRegister", m_1e0); if (m_1e0 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(75), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+        do { m_30->FUN_140bbe640("m_btnRegister", m_1e0); if (m_1e0 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         do { m_30->FUN_140bbe640("m_btnRemove", m_1f0); if (m_1f0 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(76), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+        do { m_30->FUN_140bbe640("m_btnRemove", m_1f0); if (m_1f0 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
 
         m_1b0->ClearItems();
         m_1b0->SetMenuRowCount((unsigned int)((class Unk_PsConfig*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_e770.size());
@@ -351,7 +379,11 @@ void UIPartySearchRegisterDialog::OnRegisterClicked(const Scaleform::GFx::Functi
         return;
     m_180.m_text = m_1c0->GetText();
     m_180.m_text.Trim();
+#ifndef MS2_GMS2
     m_180.m_flag = m_1d0->IsSelected();
+#else   // MS2_GMS2
+    m_180.m_flag = m_1d0->IsSelected() != 0;
+#endif  // !MS2_GMS2
     if (ValidateAndSendRegistration(&m_180, 0) != 0)
         vfunc_67();
 }

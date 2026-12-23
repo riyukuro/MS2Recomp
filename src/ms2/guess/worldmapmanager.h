@@ -65,6 +65,10 @@ public:
     int BuildFieldSearch(unsigned field, ASObj* script, bool mission);         // 0x141b98440
     int BuildNameSearch(CStringW search, ASObj* script);                        // 0x141b984a0
     void BuildNpcRewardPreview(int npc, ASObj* script);                         // 0x141b99dc0
+
+#ifdef MS2_GMS2
+    void BuildDungeonRewardPreview(unsigned nDungeonId, ASObj* script);         // 140ec2310 the same for a dungeon room, on script itself
+#endif  // MS2_GMS2
     void SetDungeonScript(MS2Ptr<UIWorldMap::IconInfo> info, ASObj* script, int variant);   // 0x141b9a1e0
     void SetEventIconInfo(unsigned id, MS2Ptr<EventIconInfo> info);             // 0x141b9a300
     void RemoveEventIconInfo(unsigned id);                                      // 0x141b9a360
@@ -93,3 +97,19 @@ MS2_CHECK_OFFSET(WorldMapManager, m_78, 0x78);
 MS2_CHECK_OFFSET(WorldMapManager, m_80, 0x80);
 MS2_CHECK_OFFSET(WorldMapManager, m_c8, 0xc8);
 MS2_CHECK_OFFSET(WorldMapManager, m_d8, 0xd8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_WorldMapManager__GetOrAddIconInfo
+inline MS2Ptr<UIWorldMap::IconInfo> WorldMapManager::GetOrAddIconInfo(unsigned id)
+{
+    if (m_28.find(id) == m_28.end())
+    {
+        MS2Ptr<UIWorldMap::IconInfo> spInfo(Unk_BmNewTag(0));
+        spInfo->m_18 = id;
+        m_28[id] = spInfo;
+    }
+    return m_28[id];
+}
+#endif
+#endif  // MS2_GMS2

@@ -47,6 +47,23 @@ void FUN_14071a7e0(unsigned int id, unsigned int* hi, unsigned int* lo)
     *lo = t % 100;
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x14041a590 ?GetItemXmlPath@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@Z
+CStringA GetItemXmlPath(unsigned int id)
+{
+    int t = id / 100000;
+    int hi = t / 100;
+    int lo = t % 100;
+    CStringA s;
+    s.Format("%d/%02d/%08d.xml", hi, lo, id);
+    {
+        CStringA sub("item");
+        s = GetXmlPath(sub, s);
+    }
+    return s;
+}
+#endif  // MS2_GMS2
 // @0x14071a840
 CStringA GetItemPresetPath(const CStringA& dir, const CStringA& name)
 {
@@ -131,6 +148,20 @@ CStringA FUN_14071ae20(const CStringA& file)
     CStringA sub("String");
     return GetXmlPath(sub, file);
 }
+
+#ifdef MS2_GMS2
+// @gms 0x14041aca0 ?GetNpcScriptPath@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
+CStringA GetNpcScriptPath(int id)
+{
+    CStringA s;
+    s.Format("%08d.xml", id);
+    {
+        CStringA sub("Script/Npc");
+        s = GetXmlPath(sub, s);
+    }
+    return s;
+}
+#endif  // MS2_GMS2
 
 // @0x14071ae90
 CStringW GetCustomMusicPath(const CStringW& name)

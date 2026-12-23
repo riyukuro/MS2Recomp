@@ -18,7 +18,11 @@ public:
     CCacheData(const CCacheData& kOther);   // 0x1401d2670
     virtual ~CCacheData();              // 0x1401d1100
 
+#ifndef MS2_GMS2
     CString* GetPath();           // address of the path string
+#else   // MS2_GMS2
+    CString GetPath();            // the path, by value (0x1401f0880)
+#endif  // !MS2_GMS2
     bool SetPath(CString strPath);    // records the loaded cache path and its file time, by value
     int GetFileWriteTime(CString strPath, FILETIME* pTime);    // reads the last-write time of the file
 
@@ -31,3 +35,18 @@ private:
 MS2_CHECK_SIZE(CCacheData, 0x28);
 MS2_CHECK_OFFSET(CCacheData, m_ftWrite, 0x18);
 MS2_CHECK_OFFSET(CCacheData, m_strPath, 0x20);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#define MS2_GMS2_LATE_CCacheData__SetPath    // body: ms2_gms2_late.h
+#ifndef MS2_GMS2_SKIP_CCacheData__dtor
+inline CCacheData::~CCacheData()
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CCacheData__ctor
+inline CCacheData::CCacheData()
+{
+}
+#endif
+#endif  // MS2_GMS2

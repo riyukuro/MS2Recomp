@@ -180,3 +180,13 @@ public:
 };
 MS2_CHECK_SIZE(ConfigParser, 0x30);
 MS2_CHECK_SIZE(FontConfigSet, 0x20);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_FontConfigSet__ctor
+inline FontConfigSet::FontConfigSet()
+    : nCurrent(0)
+{
+}
+#endif
+#endif  // MS2_GMS2

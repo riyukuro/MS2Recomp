@@ -45,7 +45,7 @@ class Unk_BmConstInt { public: };
 class Unk_BmConstants
 {
 public:
-    char m_pad[0x6aa8];
+    char m_pad[0x6aa8 /*GMS2 0x70b0*/];
     Unk_BmConstInt m_nRegisterFee;                      // +0x6aa8
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -289,7 +289,7 @@ MS2Ptr<CBlackMarketProduct> CBlackMarketMan::FindSearchProduct(unsigned __int64 
 }
 
 // @0x140a210b0
-size_t CBlackMarketMan::GetOwnProductCount()
+size_t /*GMS2 unsigned*/ CBlackMarketMan::GetOwnProductCount()
 {
     return m_mapOwn.GetCount();
 }

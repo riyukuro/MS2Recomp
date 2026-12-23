@@ -50,7 +50,11 @@ public:
     virtual void vfunc_33();
     // @0x140a38d30
     virtual Vector3 vfunc_35() { return m_78; }
+#ifndef MS2_GMS2
     virtual void vfunc_37();                                                // recompute the eye from the angles
+#else   // MS2_GMS2
+    void vfunc_37();                                                        // not virtual in GMS2: the slots below move by one
+#endif  // !MS2_GMS2
     virtual BOOL vfunc_38(Vector3 ptPos, Vector3 ptRot);    // view frustum blocked?
     virtual void vfunc_39(double fTime);                                    // smooth the pose towards m_d8
 

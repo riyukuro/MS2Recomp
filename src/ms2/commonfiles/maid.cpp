@@ -581,6 +581,7 @@ MS2_REPLACE_METHOD(0x14067FD60, CMaidManufactureMsgTable, Find, 171, 0x91047537)
 
 // ---- init flags -------------------------------------------------------------------------------------------------------
 
+#ifndef MS2_GMS2
 // @0x1406815b0
 void CMaidDescTable::CheckInit()
 {
@@ -591,7 +592,9 @@ void CMaidDescTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140681660
 void CMaidExpTable::CheckInit()
 {
@@ -602,7 +605,9 @@ void CMaidExpTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140681710
 void CMaidInfoTable::CheckInit()
 {
@@ -613,7 +618,9 @@ void CMaidInfoTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1406817c0
 void CMaidManufactureMsgTable::CheckInit()
 {
@@ -624,6 +631,7 @@ void CMaidManufactureMsgTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1406840f0
 void CMaidDescTable::SetInit(bool b)

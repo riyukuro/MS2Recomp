@@ -114,6 +114,7 @@ public:
     ChatEmoticonCachedDataPtr GetCachedData();                      // the current cached set (reloaded when a file changed)
 
     // @0x1401f1ef0
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit)
@@ -123,6 +124,9 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x1401f1fa0
     static void SetInit(bool bInit) { s_bInit = bInit; }
 
@@ -132,3 +136,19 @@ public:
 };
 MS2_CHECK_SIZE(CChatEmoticonTable, 0x20);
 MS2_CHECK_OFFSET(CChatEmoticonTable, m_spData, 0x10);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CChatEmoticonTable__GetEmoticon
+inline ChatEmoticonDataPtr CChatEmoticonTable::GetEmoticon(unsigned int nEmoticonId)
+{
+    CheckInit();
+    ChatEmoticonCachedDataPtr spData = GetCachedData();
+    if (!spData)
+        return 0;
+    if (spData->m_emoticons.find(nEmoticonId) == spData->m_emoticons.end())
+        return 0;
+    return spData->m_emoticons[nEmoticonId];
+}
+#endif
+#endif  // MS2_GMS2

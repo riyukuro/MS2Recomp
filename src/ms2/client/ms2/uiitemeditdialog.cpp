@@ -78,6 +78,7 @@ struct Unk_IEEffectRequest
     void* m_pad_10[(0x70 - 0x10) / 8];
 };
 MS2_CHECK_SIZE(Unk_IEEffectRequest, 0x70);
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: member view for the former free stand-ins
 {
 public:
@@ -86,6 +87,9 @@ public:
     void SetActor(int);
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 struct Unk_IEEffectPaths { char m_pad_0[0x2e0]; CString m_hairApply; };   // +0x2e0
 class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
 
@@ -102,7 +106,11 @@ struct Unk_IEConstants
     Unk_AvTextCfg m_cc50;                       // +0xcc50 the item edit guide
 };
 MS2_CHECK_OFFSET(Unk_IEConstants, m_cc50, 0xcc50);
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 // The player and its equipment.
 struct Unk_EquipItemData : CItemData {};
@@ -192,6 +200,11 @@ MS2Ptr<CMsgBoxData> ShowMessageBoxWithCallback(CStringW strText, int nType, Dele
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> spBox);
 CStringW GetStringCommon(int nId);
 CStringW GetStringCommonByKey(const CStringW& strKey);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UICameraEditDialog*, FindCameraEditDialog, UICameraEditDialog, eUIClassID)
+#endif  // MS2_GMS2
 
 MS2_EMIT_CRT_MEMMOVE_S();
 
@@ -308,7 +321,7 @@ void UIItemEditDialog::vfunc_79(void* p)
 {
     UIDialog::vfunc_79(p);
     int nType = static_cast<CInPacket*>(p)->GetOpcode();
-    if (nType != 0x31)
+    if (nType != 0x31 /*GMS2 0x32*/)
         return;
     m_1b0 = 0;
     int nMode = static_cast<CInPacket*>(p)->ReadUInt8();

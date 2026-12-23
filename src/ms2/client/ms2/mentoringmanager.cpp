@@ -65,7 +65,7 @@ UIInviteMentoringDialog* FUN_140b6f4c0(int nId);            // unit ?\menteesear
 
 // ---- inline helpers of the unit's headers ---------------------------------------------------------------------------
 // Moves the read position of the packet back by one byte (the protocol byte is read again by the payload reader).
-inline void FUN_140b736c0(CInPacket& packet, int nDelta)
+inline /*GMS2 __declspec(noinline)*/ void FUN_140b736c0(CInPacket& packet, int nDelta)
 {
     packet.SetOffset(packet.m_offset + nDelta);
 }
@@ -90,7 +90,11 @@ struct Unk_MMResultPacket1                                  // protocol 1 (0x140
 {
     unsigned char protocol, result;
     int value;
+#ifndef MS2_GMS2
     Unk_MMResultPacket1() : protocol(1), result(0), value(0) {}
+#else   // MS2_GMS2
+    Unk_MMResultPacket1() : protocol(1), result(0) {}
+#endif  // !MS2_GMS2
 };
 struct Unk_MMListPacket3                                    // protocol 3 (0x140b73050)
 {

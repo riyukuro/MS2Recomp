@@ -190,11 +190,11 @@ class ItemInfoSlot* CastToItemInfoSlot(NotifyContext::BindData* pBind);   // the
 class Unk_MrdEquipOut { public: };
 
 // Constant blocks of the config singleton (offsets proven by the callers below).
-#define MrdFeeValue() (((Unk_MrdValueI64*)((char*)GetClientConstants() + 0x4710)))
-#define MrdSaleDayValue() (((Unk_MrdValueInt*)((char*)GetClientConstants() + 0x4770)))
-#define MrdMinPriceValue() (((Unk_MrdValueMoney*)((char*)GetClientConstants() + 0x4608)))
-#define MrdMaxPriceValue() (((Unk_MrdValueMoney*)((char*)GetClientConstants() + 0x4660)))
-#define MrdTagLimitValue() (((Unk_MrdValueInt*)((char*)GetClientConstants() + 0x9f70)))
+#define MrdFeeValue() (((Unk_MrdValueI64*)((char*)GetClientConstants() + 0x4710 /*GMS2 0x4dc8*/)))
+#define MrdSaleDayValue() (((Unk_MrdValueInt*)((char*)GetClientConstants() + 0x4770 /*GMS2 0x4e28*/)))
+#define MrdMinPriceValue() (((Unk_MrdValueMoney*)((char*)GetClientConstants() + 0x4608 /*GMS2 0x4cc0*/)))
+#define MrdMaxPriceValue() (((Unk_MrdValueMoney*)((char*)GetClientConstants() + 0x4660 /*GMS2 0x4d18*/)))
+#define MrdTagLimitValue() (((Unk_MrdValueInt*)((char*)GetClientConstants() + 0x9f70 /*GMS2 0xa808*/)))
 
 // The "initData" call: key, a flag and the two AS objects.
 // @0x14131cc10
@@ -697,8 +697,12 @@ bool UIMeratMarketRegisterDialog::IsAlreadyListed(MS2Ptr<CItem> spItem)
         return false;
     if (spItem->HasCubeTextureMesh() != 0 || spItem->FUN_140526010() != 0)
     {
+#ifndef MS2_GMS2
         Unk_ItemUgcInfo* pUgc = spItem->GetUgcInfo();
         return ((class Unk_MrdMarket*)GetMeratMarketMan())->FindProductByDesignUid(pUgc->m_nUgcUid).get() != 0;
+#else   // MS2_GMS2
+        return ((class Unk_MrdMarket*)GetMeratMarketMan())->FindProductByDesignUid(spItem->GetUgcInfo()->m_nUgcUid).get() != 0;
+#endif  // !MS2_GMS2
     }
     else if (spItem->FUN_140525790())
     {

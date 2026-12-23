@@ -25,8 +25,10 @@ public:
     std::list<TFunctor<void, EmptyParam> >& GetShutdownCallbacks();    // the shutdown callbacks
 private:
     MS2_LAYOUT_FRIEND;
+#ifndef MS2_GMS2
     CLockCriticalSection m_lock;                            // +0x70
     ATL::CRBMap<DWORD, CString> m_map;                      // +0xa0 log entries by id
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CrashManagerCli, 0xd0);
 

@@ -89,14 +89,21 @@ public:
     int m_c0;                                                       // +0xc0
     unsigned char m_c4;                                             // +0xc4
     MS2SvrPtr<CNpcShopBuyPeriod> m_c8;                              // +0xc8 the buy period
+#ifndef MS2_GMS2
     MS2SvrPtr<CPtred> m_d8;                                         // +0xd8 the item life (NpcShopItemLife; = CItem's slot +0x188 type)
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CNpcShopProductCli, 0xe8);
 MS2_CHECK_OFFSET(CNpcShopProductCli, m_98, 0x98);
 MS2_CHECK_OFFSET(CNpcShopProductCli, m_a0, 0xa0);
 MS2_CHECK_OFFSET(CNpcShopProductCli, m_b0, 0xb0);
 MS2_CHECK_OFFSET(CNpcShopProductCli, m_c8, 0xc8);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CNpcShopProductCli, m_d8, 0xd8);
+#else   // MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CNpcShopProductCli, 0xd8);
+#endif  // !MS2_GMS2
 
 class CNpcShopProductNewCli : public CNpcShopProductBase
 {

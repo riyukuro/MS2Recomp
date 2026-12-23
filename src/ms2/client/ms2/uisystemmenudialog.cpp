@@ -100,10 +100,10 @@ extern int DAT_143ab0248;                                   // client country
 class Unk_SmSlot { public: char m_data[0x58]; };
 struct Unk_SmConsts
 {
-    char m_pad_0[0xcfe0];
+    char m_pad_0[0xcfe0 /*GMS2 0xd1d0*/];
     Unk_SmSlot m_cfe0;
 };
-MS2_CHECK_OFFSET(Unk_SmConsts, m_cfe0, 0xcfe0);
+MS2_CHECK_OFFSET(Unk_SmConsts, m_cfe0, 0xcfe0 /*GMS2 0xd1d0*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 class Unk_SmUiMgr { public: void FUN_141adc530(int nUiId); };
@@ -115,6 +115,10 @@ int FUN_1418fc760(char const*, void*, int, void*);   // C3: was FUN_1418fc760
 int FUN_1418fd280();
 int GetCurrentChannel();
 void* FindServerListDialog(int);   // C3: was FindServerListDialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(void*, FindServerListDialog, UIServerListDialog, int)
+#endif  // MS2_GMS2
 void FUN_14151f200();
 void ShowLeaveWarning(void*);   // C3: was ShowLeaveWarning
 CStringW GetStringCommon(int nStringId);

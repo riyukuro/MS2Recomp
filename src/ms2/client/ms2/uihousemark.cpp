@@ -107,15 +107,15 @@ struct Unk_HouseMarkCfg
     char m_pad_1298[0x8];
     Unk_HouseMarkCfgFloat m_1298;                                   // the height below the player
     Unk_HouseMarkCfgFloat m_12f0;                                   // the height above the player
-    char m_pad_1348[0x4180 - 0x1348];
+    char m_pad_1348[0x4180 /*GMS2 0x4838*/ - 0x1348];
     Unk_HouseMarkCfgValue m_4180;                                   // the waiting time
-    char m_pad_41d8[0x4390 - 0x41d8];
+    char m_pad_41d8[0x4390 /*GMS2 0x4a48*/ - 0x41d8 /*GMS2 0x4890*/];
     Unk_HouseMarkCfgInt m_4390;                                     // the popup time
 };
 MS2_CHECK_OFFSET(Unk_HouseMarkCfg, m_1298, 0x1298);
 MS2_CHECK_OFFSET(Unk_HouseMarkCfg, m_12f0, 0x12f0);
-MS2_CHECK_OFFSET(Unk_HouseMarkCfg, m_4180, 0x4180);
-MS2_CHECK_OFFSET(Unk_HouseMarkCfg, m_4390, 0x4390);
+MS2_CHECK_OFFSET(Unk_HouseMarkCfg, m_4180, 0x4180 /*GMS2 0x4838*/);
+MS2_CHECK_OFFSET(Unk_HouseMarkCfg, m_4390, 0x4390 /*GMS2 0x4a48*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 class Unk_HouseMarkUIScale;
@@ -140,8 +140,8 @@ int FUN_1408a0890(int nMapId, int nGroup, int* pnResult);
 int FUN_1408a09d0(unsigned* pnItem, __int64* pnPrice, int nMapId, int nGroup);
 int FUN_1408a0d30(int nGroup, Unk_UGCGroup& group, int nMapId);
 Unk_CubeOwnerPtr FindCubeOwner(Unk_CubeOwners& owners, int nGroup, int nBlock);
-bool FUN_14053f8c0(unsigned nItem);
-bool FUN_14053f940(unsigned nItem);
+bool /*GMS2 int*/ FUN_14053f8c0(unsigned nItem);
+bool /*GMS2 int*/ FUN_14053f940(unsigned nItem);
 void FUN_1422bccb0(Scaleform::GFx::Value* pValue, int n);
 void FUN_1422bcea0(Scaleform::GFx::Value* pValue, const wchar_t* psz);
 
@@ -149,7 +149,11 @@ MS2Ptr<CMsgBoxData> CreateMessageBoxWithCallback(CStringW strText, int nType, De
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
 bool FUN_141900c80(int nResult, const CMsgBoxData& box);
 
+#ifndef MS2_GMS2
 extern int g_nDebugUI;                                           // debug switch
+#else   // MS2_GMS2
+static const int g_nDebugUI = 0;   // the debug displays are compiled out
+#endif  // !MS2_GMS2
 
 // ---- UIHouseMarkEntity ----
 
@@ -213,7 +217,10 @@ void UIHouseMarkEntity::Update()
     }
     UpdateScreenPosition();
     UpdateSaleState();
+#ifndef MS2_GMS2
     UpdateDebugText();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14198B100, UIHouseMarkEntity, Update, 326, 0x2316292E);
 
@@ -326,6 +333,10 @@ void UIHouseMarkEntity::UpdateSaleState()
     if (m_n44 != nSub)
     {
         m_n44 = nSub;
+
+#ifdef MS2_GMS2
+        SetApart(nSub == 2);
+#endif  // MS2_GMS2
         if (nState != 1)
             SetWaitingProgress(0);
     }
@@ -490,6 +501,25 @@ void UIHouseMarkEntity::SetIconType(int nIconType)
 }
 MS2_REPLACE_METHOD(0x14198C210, UIHouseMarkEntity, SetIconType, 334, 0x1EB4943A);
 
+#ifdef MS2_GMS2
+// The apartment look of the mark: 0 house plot, 1 apartment, 2 apartment sold for merets.
+// @gms 0x140d7b540 ?SetApart@UIHouseMarkEntity@@QEAAX_N@Z
+void UIHouseMarkEntity::SetApart(bool bApart)
+{
+    if (m_clip == NULL)
+        return;
+    bool bShow = m_b28 ? bApart : false;
+    Unk_UGCGroup group;
+    if (FUN_1408a0d30(m_nId, group, WorldService::GetInstance()->GetFieldId()) != 0)
+    {
+        int nApart = 0;
+        if (bShow)
+            nApart = group.FUN_1408ad2f0() != 0 ? 2 : 1;
+        m_clip->Invoke("setApart", nApart);
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x14198c370
 void UIHouseMarkEntity::SetWaitingProgress(int nProgress)
 {
@@ -515,7 +545,7 @@ void UIHouseMarkEntity::FUN_14198c410()
         UIRealEstateDialog* pDlg = Unk_GetUI<UIRealEstateDialog>(0x4e76);
         if (pDlg != NULL && pDlg->FUN_141924630() == 0)
         {
-            MS2Ptr<CMsgBoxData> box = CreateMessageBoxWithCallback(CStringW(L"$s_msgbox_ugc_turms_content"), 0x1e,
+            MS2Ptr<CMsgBoxData> box = CreateMessageBoxWithCallback(CStringW(L"$s_msgbox_ugc_turms_content"), 0x1e /*GMS2 0x1d*/,
                                                     Delegate<bool(int, const CMsgBoxData&)>(this, &UIHouseMarkEntity::OnTermsResult));
             if (box.get() != NULL)
             {
@@ -547,6 +577,10 @@ void UIHouseMarkEntity::ShowAfterReset()
     SetVisible(true);
     m_bReset = false;
     SetIconType(m_nIconType);
+
+#ifdef MS2_GMS2
+    SetApart(m_n44 == 2);
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14198C610, UIHouseMarkEntity, ShowAfterReset, 81, 0x4755A41F);
 

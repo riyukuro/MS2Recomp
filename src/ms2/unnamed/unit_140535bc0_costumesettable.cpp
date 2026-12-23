@@ -68,14 +68,16 @@ Unk_LaunchOptions* GetLaunchOptions();
 class Unk_LaunchOptions   // C3: member view for the former free stand-ins
 {
 public:
-    bool IsDisableValidate();
+    bool IsDisableValidate /*GMS2 IsValidateData*/();
 };
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
+#ifndef MS2_GMS2
 class ItemModelData   // C3: member view for the former free stand-ins
 {
 public:
     int GetFirstGroupType() const;
 };
+#endif  // !MS2_GMS2
 unsigned char FUN_1401d1320(CCacheData*);
 
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's singleton and init flag (symbols-manual.tsv)
@@ -221,7 +223,11 @@ int CostumeSetTable::LoadXml()
                 XmlGetAttr((class TiXmlElement*)(pNode), strAttr, nItemId);
                 if (nItemId == 0)
                     continue;
+#ifndef MS2_GMS2
                 if (!((class Unk_LaunchOptions*)(void*)(GetLaunchOptions()))->IsDisableValidate())
+#else   // MS2_GMS2
+                if (((class Unk_LaunchOptions*)(void*)(GetLaunchOptions()))->IsValidateData())
+#endif  // !MS2_GMS2
                 {
                     MS2Ptr<CItemData> item = FUN_14053f870(nItemId);
                     if (item == 0)
@@ -244,6 +250,7 @@ int CostumeSetTable::LoadXml()
 }
 #endif
 
+#ifndef MS2_GMS2
 // @0x1405371d0
 void CostumeSetTable::CheckInit()
 {
@@ -254,6 +261,7 @@ void CostumeSetTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140539250
 MS2_EMIT_CRT_MEMMOVE_S();

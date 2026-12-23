@@ -312,6 +312,7 @@ private:
 };
 MS2_CHECK_SIZE(ItemOptionRandom, 0x48);
 
+#ifndef MS2_GMS2
 // A reroll request (server side; a CPtred box): the option to reroll, the stats kept and the probability log.
 class Unk_1405e74c0 : public CPtred
 {
@@ -341,3 +342,4 @@ public:
     ATL::CAtlArray<CString> m_names;            // +0x28
 };
 MS2_CHECK_OFFSET(Unk_ItemOptionPreset, m_names, 0x28);
+#endif  // !MS2_GMS2

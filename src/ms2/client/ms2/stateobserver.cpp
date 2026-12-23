@@ -70,15 +70,25 @@ static Unk_1402a9d70 s_condition0(17, 0.75f, 0.25f, 2.25f, 10);
 class StateSyncObject : public CPtred
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_18[0x70 - sizeof(CPtred)];
     CStringA m_str70;                                       // +0x70
+#else   // MS2_GMS2
+    char m_pad_18[0x78];
+    CStringA m_str70;   // +0x90
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(StateSyncObject, m_str70, 0x70);
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x70];
     CStringA m_str70;                                       // +0x70
+#else   // MS2_GMS2
+    char m_pad_00[0x90];
+    CStringA m_str70;   // +0x90
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);
 
@@ -411,6 +421,10 @@ void StateObserver::FUN_140ac45e0()
         pInfo->SetHideReason(8, false);
     reinterpret_cast<CUIService*>(TSingleton<CUIService>::GetInstance())->FUN_141add120((eUIClassID)0x4e43, 0);
     reinterpret_cast<CUIService*>(TSingleton<CUIService>::GetInstance())->FUN_141add120((eUIClassID)0x4e28, 0);
+
+#ifdef MS2_GMS2
+    reinterpret_cast<CUIService*>(TSingleton<CUIService>::GetInstance())->CloseDialog((eUIClassID)0x4f6a);
+#endif  // MS2_GMS2
     reinterpret_cast<NotifySystem *>(FUN_140939a10())->RegisterNotify(L"NotifyKillPlayer", Delegate<void(NotifyObject*)>(this, &StateObserver::FUN_140ac4dc0));
 }
 
@@ -431,6 +445,10 @@ void StateObserver::FUN_140ac4760()
         pInfo->SetHideReason(8, true);
     reinterpret_cast<CUIService*>(TSingleton<CUIService>::GetInstance())->FUN_141add120((eUIClassID)0x4e43, 1);
     reinterpret_cast<CUIService*>(TSingleton<CUIService>::GetInstance())->FUN_141add120((eUIClassID)0x4e28, 1);
+
+#ifdef MS2_GMS2
+    reinterpret_cast<CUIService*>(TSingleton<CUIService>::GetInstance())->CloseDialog((eUIClassID)0x4f6a);
+#endif  // MS2_GMS2
     reinterpret_cast<NotifySystem *>(FUN_140939a10())->UnregisterNotify(L"NotifyKillPlayer", Delegate<void(NotifyObject*)>(this, &StateObserver::FUN_140ac4dc0));
 }
 

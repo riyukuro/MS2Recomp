@@ -41,6 +41,10 @@
 #include "ms2/client/ms2/chatemoticoncli.h"
 #include "ms2/client/ms2/uimainplayerinfo.h"
 #include "ms2/placeholder/notifysystem.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/iclientplatform.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/packethandlermanager.h"  // C3: PacketHandlerManager::RegisterHandler/UnregisterHandler
 #include "ms2/commonfiles/os.h"   // C3: Unk_OSInput::Read6, Read8
 
@@ -71,6 +75,11 @@ public:
 class Unk_140bccd50* GetPacketHandlerManager();   // C3: was FUN_140bccd50
 class Unk_SingletonObj* FUN_140939a10();   // C3: the NotifySystem (calls cast back)
 UIMainPlayerInfo* FindMainPlayerInfo(int nUiId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIMainPlayerInfo*, FindMainPlayerInfo, UIMainPlayerInfo, int)
+#endif  // MS2_GMS2
 __int64 GetServerTime();                        // server time
 int GetServerTick();                            // tick count
 
@@ -124,6 +133,10 @@ void CMyCharacter::ClearDungeonState()
     if (m_spRecord != 0)
         m_spRecord->Clear();
     m_nExpire = 0;
+
+#ifdef MS2_GMS2
+    m_nGms28 = 0;
+#endif  // MS2_GMS2
     m_times.RemoveAll();
     m_states.clear();
     ClearStage();
@@ -187,11 +200,20 @@ void CMyCharacter::CreateStage(int nA, int nB, bool bFlag)
 {
     m_spStage.AssignRaw(new RoomStageDungeonCli(nA, nB));
     m_spStage->SetFlag(bFlag);
+
+#ifdef MS2_GMS2
+    GetClientPlatform()->OnDungeonStart();
+#endif  // MS2_GMS2
 }
 
 // @0x140d9f4b0
 void CMyCharacter::ClearStage()
 {
+
+#ifdef MS2_GMS2
+    GetClientPlatform()->OnDungeonEnd();
+    m_nGms28 = 0;
+#endif  // MS2_GMS2
     m_spStage = 0;
 }
 
@@ -200,6 +222,14 @@ MS2Ptr<RoomStageDungeonCli> CMyCharacter::GetStage()
 {
     return m_spStage;
 }
+
+#ifdef MS2_GMS2
+// @gms 0x14073e460 ?gms2_SetStage28@CMyCharacter@@QEAAXH@Z
+void CMyCharacter::gms2_SetStage28(int n)
+{
+    m_nGms28 = n;
+}
+#endif  // MS2_GMS2
 
 // @0x140d9f530
 bool CMyCharacter::HasTime(int nId)

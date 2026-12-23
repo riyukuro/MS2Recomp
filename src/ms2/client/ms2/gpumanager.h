@@ -147,3 +147,36 @@ public:
     Timer m_timer;                                      // +0x40
 };
 MS2_CHECK_SIZE(GPUManager, 0x78);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_NvidiaGPU__ctor
+inline NvidiaGPU::NvidiaGPU()
+{
+    m_hModule = 0;
+    m_nGpus = 0;
+    m_pGpus = 0;
+    m_nA8 = 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_GPUBass__dtor
+inline GPUBass::~GPUBass()
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_GPUManager__Update
+inline void GPUManager::Update()
+{
+    m_elapsed += TSingleton<CMainSystem>::GetInstance()->GetDeltaTime();
+    if (0.1f > m_elapsed) {
+        m_elapsed = 0;
+    } else if (m_timer.IsExpired() != 0) {
+        if (m_gpu != 0) {
+            m_gpu->vfunc_3(&m_30, &m_34);
+            m_gpu->vfunc_5(&m_20, &m_28);
+        }
+        m_timer.Start(1000);
+    }
+}
+#endif
+#endif  // MS2_GMS2

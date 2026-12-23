@@ -1,0 +1,30 @@
+#unit	macro	text	why
+uicoupleactiondialog.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	WorldService::GetLocalPlayer is always called in the image of this unit
+uicameraeditdialog.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	WorldService::GetLocalPlayer is always called in the image of this unit
+uiitemremakescrolldialog.cpp	MS2_GMS2_SKIP_FUN_14028dfa0__W	1	the image calls the one-string instance of the key formatter in this unit
+uiattendgiftdialog.cpp	MS2_GMS2_SKIP_GameEvent__GetID	1	GameEvent::GetID is always called in the image of this unit
+uicashattenddialog.cpp	MS2_GMS2_SKIP_GameEvent__GetID	1	GameEvent::GetID is always called in the image of this unit
+uicameraeditdialog.cpp	MS2_GMS2_SKIP_CItemData__FUN_14053d2b0	1	the test for a whole-body garment is a call in the image of this unit
+uimyinfodialog.cpp	MS2_GMS2_SKIP_Timer__IsExpired	1	Timer::IsExpired is always called in the image of this unit
+uimessageboxdata.cpp	MS2_GMS2_SKIP_Timer__IsExpired	1	Timer::IsExpired is always called in the image of this unit
+uimusicconcertdialog.cpp	MS2_GMS2_SKIP_CameraMgr__GetMode	1	CameraMgr::GetMode is always called in the image of this unit
+gameeventcli.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	WorldService::GetLocalPlayer is always called in the image of this unit
+uiitemenchantdialog.cpp	MS2_GMS2_SKIP_CItem__GetData	1	CItem::GetData is always called in the image of this unit
+uiitemenchantdialog.cpp	MS2_GMS2_SKIP_AScript__SetWStringMember	1	AScript::SetWStringMember is always called in the image of this unit
+uidungeonroomdialog.cpp	MS2_GMS2_SKIP_AScript__FUN_140bc7340	1	the unit has its own body
+uicashattenddialog.cpp	MS2_GMS2_SKIP_AScript__FUN_140bc7340	1	the unit has its own body
+uicashattenddialog.cpp	MS2_GMS2_SKIP_AScript__FUN_140bc71c0	1	the unit has its own body
+uigamedictionarydialog.cpp	MS2_GMS2_SKIP_CNpcData__GetLevel	1	CNpcData::GetLevel is called in the image of this unit
+worldmapmanager.cpp	MS2_GMS2_SKIP_CNpcData__GetLevel	1	CNpcData::GetLevel is called in the image of this unit
+uimessagebox.cpp	MS2_GMS2_UB_141a03070	1	CMsgBoxData::IsModaless is called in the image of this unit
+uidynamicactiondialog.cpp	MS2_GMS2_SKIP_ASCoreList__GetDataProvider	1	ASCoreList::GetDataProvider is called in the image of this unit
+uicoupleactiondialog.cpp	MS2_GMS2_SKIP_ASCoreList__GetDataProvider	1	ASCoreList::GetDataProvider is called in the image of this unit
+uiblackmarketpage.cpp	MS2_GMS2_SKIP_AScript__I140bd2cb0	1	the image calls the one-array Invoke in this unit
+uiblackmarketpage.cpp	MS2_GMS2_SKIP_AScript__FUN_1409c48f0	1	the short member setter is called in the image of this unit
+uimessenger.cpp	MS2_GMS2_UB_14034a230	1	CDynamicBanWordManager::FilterText is called in the image of this unit
+uimessenger.cpp	MS2_GMS2_UB_1413621e0	1	CUserCommandCli::ExecuteInternal is called in the image of this unit
+uibeautyshopdialog.cpp	MS2_GMS2_SKIP_GetStringCommon	1	GetStringCommon is called in the image of this unit
+uimasterydialog.cpp	MS2_GMS2_UB_14066ba00	1	CMasteryTable::IsProductionType is called in the image of this unit
+uimeratmarketcommon.cpp	MS2_GMS2_SKIP_CItemData__IsGenderAllowed	1	CItemData::IsGenderAllowed is called in the image of this unit
+uiminimapentity.cpp	MS2_GMS2_SKIP_CNpcData__GetFriendly	1	the image calls 1403fd5d0 in the npc tooltip and icon functions
+uiminimapentity.cpp	MS2_GMS2_SKIP_Unk_UGCGroup__dtor	1	the image expands the destructor of the plot group

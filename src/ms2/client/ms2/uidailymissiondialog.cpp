@@ -418,7 +418,7 @@ void UIDailyMissionDialog::RefreshGroupTabs()
                 strKey = "newbee";
             ASObj row(2);
             ((class AScript&)(row)).SetWStringMember("label", GetStringCommonByKey(StringFormat(L"s_daily_mission_{0}", strKey)));
-            ((class AScript&)(row)).SetIntMember("enabled", FUN_140c02320(nGroup));
+            ((class AScript&)(row)).SetIntMember /*GMS2 .PutInt*/("enabled", FUN_140c02320(nGroup));
             spTab.operator->()->AddItem(row);
         }
         spTab.operator->()->SetSelectedIndex(0);

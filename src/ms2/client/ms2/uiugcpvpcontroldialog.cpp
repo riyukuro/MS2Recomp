@@ -73,7 +73,7 @@ void UIUGCPVPControlDialog::OnLoadComplete()
     UIDialog::OnLoadComplete();
     BindDragBar("m_dragBar");
     BindCloseButton("m_btnClose");
-    if (m_30.get() != 0) {
+    if (m_30.get /*GMS2 m_30.operator->*/() != 0) {
         reinterpret_cast<Unk_PvpAS*>(m_30.operator->())->FUN_140fb59b0("setData", m_b178, m_b179, m_b17a, m_b17b, m_b17c, m_b17d);
     }
 }

@@ -30,7 +30,11 @@ public:
     void FUN_141910660();                                           // "onHide" and leave the status listeners
     void FUN_141910700();                                           // enter the status listeners, push the HP now
     void FUN_141910ab0();                                           // read the threshold and the fade from the options
+#ifndef MS2_GMS2
     static void FUN_141910b10(void*, void* a1);                     // empty (the first argument is unnamed)
+#else   // MS2_GMS2
+    static void FUN_141910b10(void*, int a1  );                     // empty (the first argument is unnamed)
+#endif  // !MS2_GMS2
     void SetAlpha(float fAlpha);                               // "setAlpha" when the movie is up
 
 private:

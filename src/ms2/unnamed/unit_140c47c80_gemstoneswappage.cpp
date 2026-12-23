@@ -642,16 +642,21 @@ bool ItemSocketSystemPageGemstoneSwap::GetSwapPriceText(MS2Ptr<CItem> item, CStr
     Unk_GsCosts::iterator it = costs.begin();
     Unk_GsCosts::iterator last = costs.end();
     CStringW list;
+#ifndef MS2_GMS2
     __int64 fee = 0;
+#endif  // !MS2_GMS2
     for (; it != last; ++it) {
         int itemId = reinterpret_cast<CItemDataTable*>(reinterpret_cast<Unk_GsIngTable*>(TSingleton<CItemDataTable>::GetInstance()))->GetTagItemId((ItemTagKey)it->first);
         int grade = GetItemRank(itemId);
         int have = g_143ab2a90.GetItemCountByTag(it->first, grade);
         if (have < it->second) {
+#ifndef MS2_GMS2
             if (it->first != Unk_GsCostTag_Meso) {
+#endif  // !MS2_GMS2
                 int lack = it->second - have;
                 text = FUN_14028dfa0<CStringW, int>(CStringW(L"s_itemsocketsystem_socket_swap_price"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, itemId), lack);
                 return false;
+#ifndef MS2_GMS2
             }
             int lack = it->second - have;
             fee += (unsigned)(lack * 1000);
@@ -660,6 +665,7 @@ bool ItemSocketSystemPageGemstoneSwap::GetSwapPriceText(MS2Ptr<CItem> item, CStr
                 text = FUN_14028dfa0<CStringW, int>(CStringW(L"s_itemsocketsystem_socket_swap_price"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, itemId), lackFee);
                 return false;
             }
+#endif  // !MS2_GMS2
         }
         if (!list.IsEmpty())
             list += L",";
@@ -667,8 +673,10 @@ bool ItemSocketSystemPageGemstoneSwap::GetSwapPriceText(MS2Ptr<CItem> item, CStr
     }
     if (costs.size() > 0) {
         text = FUN_14028dfa0<CStringW>(CStringW(L"s_itemsocketsystem_socket_swap_confirm"), list);
+#ifndef MS2_GMS2
         if (fee != 0)
             text.Append(L"\n" + FUN_14028dfa0<CStringW>(CStringW(L"s_itemenchant_fee"), FUN_1409404f0(fee)));
+#endif  // !MS2_GMS2
     } else {
         CStringW key(L"s_itemsocketsystem_socket_swap_confirm_free");
         text = GetStringCommonByKey(key);

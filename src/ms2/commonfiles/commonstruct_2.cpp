@@ -538,7 +538,9 @@ template MS2Ptr<CUserLimitHistory>::MS2Ptr(const MS2Ptr<CUserLimitHistory>&);
 // @0x14027ccb0
 template PLog::MS2Ptr(const PLog&);
 // @0x14027ccf0
+#ifndef MS2_GMS2
 template MS2SvrPtr<CPtred>::MS2SvrPtr(MS2SvrPtr<CPtred>&&);
+#endif  // !MS2_GMS2
 // @0x14027cd20
 template MS2SvrPtr<CPtred>::MS2SvrPtr(CPtred*);
 
@@ -660,7 +662,9 @@ Unk_CommonBytes4* FUN_14027d5c0(Unk_CommonBytes4* t) noexcept { memset(&t->raw, 
 // @0x14027d5e0
 Unk_HistList::Unk_HistList() { FUN_14027cdf0(reinterpret_cast<Unk_PairHolder*>(this)); }   // the std::list ctor; was the free FUN_14027d5e0(Unk_PairHolder*), aliased from this name
 // @0x14027d600
+#ifndef MS2_GMS2
 Unk_RewardMap::Unk_RewardMap() { char loc; FUN_14027cf40(reinterpret_cast<Unk_PairHolder*>(this), (i64)&loc); }   // the std::map ctor; was the free FUN_14027d600(Unk_PairHolder*), aliased from this name
+#endif  // !MS2_GMS2
 // @0x14027d630
 template std::reverse_iterator<VItem::iterator>::reverse_iterator(VItem::iterator);
 // @0x14027d650
@@ -697,9 +701,11 @@ inline CAdditionalEvent::CAdditionalEvent() { FUN_14027c650(&events, 10); }  // 
 void Unk_AnchorAdditionalEvent(CAdditionalEvent* p) { p->CAdditionalEvent::~CAdditionalEvent(); new (p) CAdditionalEvent; }
 
 // @0x14027d7d0
+#ifndef MS2_GMS2
 CIngredientInfo::CIngredientInfo(int a, int b, int c) : m_a(a), m_b(c), m_c(b) {}
 // @0x14027d830
 CIngredientInfo::CIngredientInfo() : m_a(0), m_b(0), m_c(0) {}
+#endif  // !MS2_GMS2
 
 // @0x14027d900
 Unk_CommonPrice::Unk_CommonPrice(int type, int subType, __int64 amount) : m_type(type), m_subType(subType), m_amount(amount) {}
@@ -829,7 +835,9 @@ Unk_HistList::~Unk_HistList() { reinterpret_cast<LHist*>(this)->_Tidy(); FUN_140
 // @0x14027e200
 typedef std::_Tree<std::_Tmap_traits<int, int, std::less<int>, std::allocator<std::pair<const int, int> >, false> > TreeII; template TreeII::~_Tree();   // C3: was FUN_14027e200 calling FUN_1402895f0 (_Tidy) + FUN_14027e230
 // @0x14027e3d0
+#ifndef MS2_GMS2
 Unk_RewardMap::~Unk_RewardMap() { reinterpret_cast<TreeII*>(this)->TreeII::~_Tree(); }
+#endif  // !MS2_GMS2
 
 // std::_Uninitialized_backout dtors: destroy [first,last)
 // @0x14027e260
@@ -1020,11 +1028,13 @@ Unk_E24* FUN_14027f0c0(Unk_Arr24* t, u64 i) { if (i >= t->size) ATL::AtlThrowImp
 
 struct Unk_UIPair { unsigned first; int second; };
 // @0x14027f180
+#ifndef MS2_GMS2
 int& Unk_RewardMap::FUN_14027f180(unsigned& key)
 {
     i64 loc;
     return reinterpret_cast<MapII::iterator*>(FUN_14027c4c0((i64)this, (i64)&loc, (i64)&key))->operator->()->second;
 }
+#endif  // !MS2_GMS2
 // @0x14027f1c0
 CString* Unk_StrVec::GetAt(size_t i) { return (CString*)*(i64*)(i64)&reinterpret_cast<VStr*>((i64)this)->_Myfirst() + i; }
 // @0x14027f1f0

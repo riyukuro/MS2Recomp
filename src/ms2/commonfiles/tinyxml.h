@@ -1788,3 +1788,14 @@ private:
 
 #endif
 
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_DocRootElement
+TiXmlElement* GetFirstChildElement(TiXmlDocument* pDoc);
+inline TiXmlElement* DocRootElement(TiXmlDocument* pDoc)
+{
+    return GetFirstChildElement(pDoc);
+}
+#endif
+#endif  // MS2_GMS2

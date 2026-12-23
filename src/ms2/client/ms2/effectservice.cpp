@@ -1128,6 +1128,7 @@ class Unk_EsCamera : public CameraMgr
 };
 CString FUN_1401d4330(const wchar_t* psz, int n);              // wide to multi-byte
 // Depth-first walker over a scene graph (0x30 bytes; unrecovered class, same as util.cpp).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -1137,6 +1138,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 // Objects with a "fade" virtual (slot 41).
@@ -1296,8 +1300,14 @@ unsigned CEffectService::InsertEffect(Unk_EffectTarget& kTarget)
         return 0;
     pSkip->AddCount(kTarget.m_strName);
     if (((void*)GetLogString()) != 0)
+#ifndef MS2_GMS2
         Unk_SkillTableLog<unsigned, CString>(GetLogString(), 0xc, 0x133, L"InsertEffect OID[{0}] Name[{1}]", nId, kTarget.m_strName);
+#else   // MS2_GMS2
+        ;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     FUN_1411ab010(kTarget.m_strName);
+#endif  // !MS2_GMS2
     if (!reinterpret_cast<Delegate<void(unsigned int, CString, bool)>&>(reinterpret_cast<NoticeMessage&>(kTarget).GetCallback()).IsNull())
         reinterpret_cast<Delegate<void(unsigned int, CString, bool)>&>(reinterpret_cast<NoticeMessage&>(kTarget).GetCallback())(nId, kTarget.m_strName, true);
     return nId;
@@ -2314,7 +2324,9 @@ efd::AsyncResult CEffectService::OnTick()
                 itEffect = pGroup->RemoveEffect(itEffect);
                 if (((void*)GetLogString()) != 0) {
                     unsigned nId = pGroup->GetId();
+#ifndef MS2_GMS2
                     Unk_SkillTableLog<unsigned, CString>(GetLogString(), 0xc, 0x133, L"Remove Effect OID[{0}] [{1}]", nId, spEffect->GetName());
+#endif  // !MS2_GMS2
                 }
             } else {
                 if (spEffect->vfunc_12() == 3) {
@@ -2467,6 +2479,7 @@ Unk_EsEffectGroup* CEffectService::FUN_1411aac40(unsigned nId)
 }
 MS2_REPLACE_METHOD(0x1411aac40, CEffectService, FUN_1411aac40, 260, 0x005316CD);
 
+#ifndef MS2_GMS2
 // @0x1411aad50
 CString CEffectService::FUN_1411aad50()
 {
@@ -2510,6 +2523,7 @@ void CEffectService::FUN_1411ab090(CString strName)
     m_a1b0.Add(strName);
 }
 MS2_REPLACE_METHOD(0x1411ab090, CEffectService, FUN_1411ab090, 116, 0xB4C1ACF2);
+#endif  // !MS2_GMS2
 
 // @0x1411b0140
 Unk_EsEffectGroup::~Unk_EsEffectGroup()

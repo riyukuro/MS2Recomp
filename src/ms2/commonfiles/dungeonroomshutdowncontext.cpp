@@ -28,6 +28,10 @@ int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FU
 // Out-of-unit helpers.
 template <class E> int XmlValueByName(TiXmlElement* pElem, const char* pszName, E& eOut);   // enum attribute by name
 template <> int XmlValueByName(TiXmlElement* pElem, const char* pszName, Unk_DungeonGroupType& eOut);   // 0x140179060 (defined in additionalactionadditional.cpp)
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/xmlenumvalue_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/tixmlelement.h"   // C3: was a local TiXml view; the shared reduced view has the same names
 //
 //

@@ -34,13 +34,17 @@ NiAVObject* FUN_141b6efc0(egf::Entity* p);                               // enti
 class PCBase   // C3: member view for the former free stand-ins
 {
 public:
-    int IsDead();
+    int IsDead /*GMS2 IsDeadState(); int FUN_140bac4d0(); __forceinline int IsDead() { return IsDeadState() != 0 || FUN_140bac4d0() != 0; } int GmsDead*/();
 };
 bool IsNearlyEqual(float a, float b);                       // nearly equal
 void DetachFromParent(class NiAVObject*);   // C3: was DetachFromParent
 void SetNodeAlpha(NiAVObject* pNode, float fAlpha, bool bFlag);  // apply an alpha to the node tree
 void FUN_140a01250(efd::Point3 kAngles, efd::Point3* pForward, efd::Point3* pRight);   // euler angles -> axes
 Vector3 FUN_140a0b080(const Vector3& kEnd, const Vector3& kStart, const Vector3& kUp);   // look-at angles; C3: the definer's signature (beameffect)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/lookatangles_gms2.h"
+#endif  // MS2_GMS2
 
 // Spawn request handed to the effect manager (0x70 bytes, the frames of FUN_140acf570 / FUN_140acee90 leave no more).
 struct Unk_TeRequest
@@ -55,6 +59,7 @@ struct Unk_TeRequest
     char m_pad_20[0x70 - 0x20];
 };
 MS2_CHECK_SIZE(Unk_TeRequest, 0x70);
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: member view for the former free stand-ins
 {
 public:
@@ -63,6 +68,9 @@ public:
     void SetActor(int);
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 
 // The effect manager singleton (0x1403ed280).
 

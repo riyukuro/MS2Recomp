@@ -72,7 +72,11 @@ struct Unk_TrigPvpB
     int m_18, m_1c;
     __int64 m_20;
     unsigned __int64 m_28, m_30;
+#ifndef MS2_GMS2
     int m_38, m_3c, m_40, m_44;
+#else   // MS2_GMS2
+    int m_38, m_3c;
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_TrigPvpB, 0x48);
 void FUN_140743bc0(Unk_TrigPvpA* pBlock, COutputStream* pOut);         // encode

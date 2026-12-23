@@ -40,6 +40,7 @@
 // ---- unit-local views of exe objects ----
 
 // Depth-first walker over a scene graph (0x30 bytes; unrecovered class, ?\util.cpp declares it 0x38).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -50,6 +51,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 

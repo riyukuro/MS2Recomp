@@ -597,7 +597,11 @@ int CBaseCollision::TestShape(efd::Point3 kPos, efd::Point3 kRight, efd::Point3 
             float fDistSq = NxGetUtilLib()->NxSegmentOBBSqrDist(kSegment, Point3ToNxVec3(kBoxCenter),
                                                                 pTargetBox->m_kBox.GetExtents(), pTargetBox->m_kBox.GetRot(),
                                                                 NULL, NULL);
+#ifndef MS2_GMS2
             float fLimit = std::min(150.0f, pRing->m_fOuterRadius - pRing->m_fInnerRadius);
+#else   // MS2_GMS2
+            float fLimit = pRing->m_fOuterRadius - pRing->m_fInnerRadius;
+#endif  // !MS2_GMS2
             bHit = fLimit > fDistSq;
         }
         if (bHit)
@@ -731,7 +735,11 @@ int CBaseCollision::Intersect(CBaseCollision* pShape, CBaseCollision* pTarget)
                 float fDistSq = NxGetUtilLib()->NxSegmentOBBSqrDist(kSegment, Point3ToNxVec3(kBoxCenter),
                                                                     pBox->m_kBox.GetExtents(),
                                                                     pBox->m_kBox.GetRot(), NULL, NULL);
+#ifndef MS2_GMS2
                 float fLimit = std::min(150.0f, pRing->m_fOuterRadius - pRing->m_fInnerRadius);
+#else   // MS2_GMS2
+                float fLimit = pRing->m_fOuterRadius - pRing->m_fInnerRadius;
+#endif  // !MS2_GMS2
                 bHit = fLimit > fDistSq;
             }
         }

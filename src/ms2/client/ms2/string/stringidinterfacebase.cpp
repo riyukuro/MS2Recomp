@@ -65,7 +65,9 @@ std::auto_ptr<PvpStringMap> MakePvpStringMap()
     PVPStringId id14 = PVPStringId(14);
     strings->SetAt(L"s_freeforallwin", id14);
     PVPStringId id15 = PVPStringId(15);
+#ifndef MS2_GMS2
     strings->SetAt(L"s_onepunchwin", id15);
+#endif  // !MS2_GMS2
     PVPStringId id16 = PVPStringId(16);
     strings->SetAt(L"s_guilddualprepare", id16);
     PVPStringId id17 = PVPStringId(17);

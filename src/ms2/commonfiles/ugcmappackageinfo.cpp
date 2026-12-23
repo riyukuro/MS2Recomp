@@ -29,7 +29,11 @@ int XmlGetAttr(class TiXmlElement*, char const*, float&);   // C3: was FUN_14087
 int XmlGetAttr(class TiXmlElement*, char const*, bool&);   // C3: was FUN_1408730a0
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
 int XmlQuery(class TiXmlElement*, char const*, int&);   // C3: was FUN_140873890
+#ifndef MS2_GMS2
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140177de0 (CAtlArray<int>)
+#else   // MS2_GMS2
+#include "ms2/placeholder/xmlattr.h"
+#endif  // !MS2_GMS2
 //
 unsigned char FUN_1401d1320(CCacheData*);
 
@@ -39,14 +43,20 @@ static CLockCriticalSection s_lock;
 static UGCMapPackageCache s_cache;
 
 // @0x1408b9860
+#ifndef MS2_GMS2
 UGCMapPackageInfo::UGCMapPackageInfo() : m_nItemId(0), m_nItemCount(1), m_offsetCubePoint(0, 0, 0)
+#else   // MS2_GMS2
+UGCMapPackageInfo::UGCMapPackageInfo() : m_nItemId(0), m_offsetCubePoint(0, 0, 0)
+#endif  // !MS2_GMS2
 {
     //
     //
     //
     m_fRotation = 0;
     m_nWallDir = 0;
+#ifndef MS2_GMS2
     m_bNotPlace = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1408ba070
@@ -70,6 +80,7 @@ static int FUN_1408ba070(void* pNode, const char* pszName, int* pOut)
 #undef MS2_THIS_FILE
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\ugcmappackageinfo.cpp"
 // @0x1408ba3b0
+#ifndef MS2_GMS2
 static Unk_Int3* ParseInt3(Unk_Int3* out, CString& text)
 {
     {
@@ -90,25 +101,52 @@ static Unk_Int3* ParseInt3(Unk_Int3* out, CString& text)
     }
     return out;
 }
+#else   // MS2_GMS2
+static __forceinline Unk_Int3 ParseInt3(const CString& text)
+{
+    ATL::CAtlArray<unsigned> parts;
+    XmlSplit(text, parts, ",");
+    if (parts.GetCount() == 3)
+        return Unk_Int3(parts[0], parts[1], parts[2]);
+    return Unk_Int3(0, 0, 0);
+}
+#endif  // !MS2_GMS2
 
 // @0x1408b98f0
 void UGCMapPackageInfo::LoadFromXml(void* pXmlNode)
 {
     XmlGetAttr((class TiXmlElement*)(pXmlNode), "itemID", *(unsigned int*)&static_cast<int&>(m_nItemId));
+#ifndef MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pXmlNode), "itemCount", *(unsigned int*)&static_cast<int&>(m_nItemCount));
+#endif  // !MS2_GMS2
     CString strPoint;
     XmlGetAttr((class TiXmlElement*)(pXmlNode), "offsetCubePoint3", strPoint);
+#ifndef MS2_GMS2
     Unk_Int3 tmp;
     ParseInt3(&tmp, strPoint);
     m_offsetCubePoint = tmp;
+#else   // MS2_GMS2
+    m_offsetCubePoint = ParseInt3(strPoint);
+#endif  // !MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pXmlNode), "rotation", m_fRotation);
+#ifndef MS2_GMS2
     FUN_1408ba070(pXmlNode, "wallDir", &m_nWallDir);
     XmlGetAttr((class TiXmlElement*)(pXmlNode), "isNotPlace", m_bNotPlace);
+#else   // MS2_GMS2
+    bool bWallDir = false;
+    XmlGetAttr((class TiXmlElement*)(pXmlNode), "wallDir", bWallDir);
+    m_nWallDir = bWallDir;
+#endif  // !MS2_GMS2
 }
 
 // @0x1408b9a00
 CUGCMapPackageData::CUGCMapPackageData()
 {
+
+#ifdef MS2_GMS2
+    m_strIndoorSizeType = "";
+    m_cubes.RemoveAll();
+#endif  // MS2_GMS2
 }
 
 // @0x1408b9a60
@@ -120,8 +158,13 @@ CUGCMapPackageData::~CUGCMapPackageData()
 // @0x1408b9ab0
 int CUGCMapPackageData::FUN_1408b9ab0(int nItemId)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(s_lock, 1);
     int nCount = 0;
+#else   // MS2_GMS2
+    int nCount = 0;
+    Unk_CriticalSectionLock lock(s_lock, 1);
+#endif  // !MS2_GMS2
     for (unsigned int i = 0; i < m_cubes.GetCount(); ++i)
     {
         UGCMapPackageInfoPtr p(static_cast<const UGCMapPackageInfoPtr&>(m_cubes[i]));

@@ -68,6 +68,10 @@ class SkillDataTableCli;
 
 UITalkCinematic* FindTalkCinematic(int nId);
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#endif  // MS2_GMS2
+
 void FUN_1422bce00(Scaleform::GFx::Value* pValue, unsigned __int64 n);   // GallerySet: 64-bit value
 void FUN_1422bce40(Scaleform::GFx::Value* pValue, const AScript& obj);
 CString ToCString(const char* pszName, int nFlags);          // undecorated class name
@@ -94,6 +98,7 @@ Scaleform::GFx::Value Unk_JcInvokeSkill::FUN_1419dc5e0(const char* szMethod, uns
 }
 
 #ifndef MS2_HOOK_DLL
+#ifndef MS2_GMS2
 // @0x1419dcf80
 void UIJobChangeDialog::FUN_1419dcf80()
 {
@@ -104,6 +109,12 @@ void UIJobChangeDialog::FUN_1419dcf80()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#else   // MS2_GMS2
+// No message in the global client.
+inline void UIJobChangeDialog::FUN_1419dcf80()
+{
+}
+#endif  // !MS2_GMS2
 #endif
 
 // @0x1419db000

@@ -123,8 +123,13 @@ public:
     int m_20c;                                                  // +0x20c the second refresh flag
     bool m_210;                                                 // +0x210 a buff changed
     Timer m_218;                                                // +0x218 the refresh delay
+#ifndef MS2_GMS2
     int m_250;                                                  // +0x250 stat points added but not sent
     bool m_254;                                                 // +0x254 the points were sent
+#else   // MS2_GMS2
+    static int m_250;    // the global client keeps no unsent stat points
+    static bool m_254;   // not a member in GMS2
+#endif  // !MS2_GMS2
     MS2Ptr<ASTextField> m_258;                                  // +0x258 the codi tab period text
     Unk_IntervalTimer m_268;                                             // +0x268 the period tick holder
     bool m_270;                                                 // +0x270 a period is shown

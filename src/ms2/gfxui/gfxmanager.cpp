@@ -95,7 +95,9 @@ GFxManager::GFxManager()
         m_anStageWidth[i] = 0;
         m_anStageHeight[i] = 0;
     }
+#ifndef MS2_GMS2
     m_1e8 = false;
+#endif  // !MS2_GMS2
 }
 
 // @0x1422ad3a0
@@ -1243,7 +1245,9 @@ void GFxManager::ReloadMovies()
         LoadHeadUpDisplayMovie(m_hWnd, m_strHeadUpDisplay);
         LoadPostDisplayMovie(m_hWnd, m_strPostDisplay);
         m_lock.Unlock();
+#ifndef MS2_GMS2
         m_1e8 = true;
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x1422B24F0, GFxManager, ReloadMovies, 607, 0xCFD7D4E3);
@@ -1258,18 +1262,22 @@ bool GFxManager::FUN_1422b2760()
 }
 MS2_REPLACE_METHOD(0x1422B2760, GFxManager, FUN_1422b2760, 88, 0xEC84D83A);
 
+#ifndef MS2_GMS2
 // @0x1422b27c0
 bool GFxManager::FUN_1422b27c0()
 {
     return m_1e8;
 }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1422B27C0, GFxManager, FUN_1422b27c0, 18, 0xCD131F6C);
 
+#ifndef MS2_GMS2
 // @0x1422b27e0
 void GFxManager::FUN_1422b27e0(bool b)
 {
     m_1e8 = b;
 }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1422B27E0, GFxManager, FUN_1422b27e0, 26, 0xBB8E686C);
 
 

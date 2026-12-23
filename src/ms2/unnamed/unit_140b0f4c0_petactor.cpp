@@ -55,6 +55,7 @@ class CScriptContent;
 #include "ms2/commonfiles/contentshutdown.h"  // C3: CContentShutdown::Get
 #include "ms2/ms2format.h"   // C3: StringFormat<CStringW, CStringW> (was FUN_140656190)
 #include "ms2/placeholder/cpetmanager.h"   // C3: CPetManager::GetInfo / UseItemById / FindItemById
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -63,6 +64,9 @@ public:
     void SetActor(int nActor);                              // 0x140a53190
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 class CUserMail { public: static __int64 GetGFxSceneService(); };  // C3: member view (0x1408e57f0, the scene-service global)
 
 // return types of the getters this unit calls
@@ -78,7 +82,9 @@ class Unk_WsC_GameObj : public GameObject { };
 
 // The game options: the status flags at +0x34 (m_bDisplayShowOnlyMyPet +0x12, m_bDisplayHideMyPet +0x13).
 // @0x140b123b0
+#ifndef MS2_GMS2
 Unk_StatusState* CGameOption::GetStatus() { return &m_status; }
+#endif  // !MS2_GMS2
 
 // The game-mode flags of the client config (a blocked-action set at +8).
 struct Unk_PetBanFlags { int FUN_1402c4c90(int nFlag); };
@@ -156,9 +162,13 @@ class Unk_AkoMyPC;
 template <> Unk_AkoMyPC* efd::DynamicCast<Unk_AkoMyPC, PCBase>(PCBase* Source);   // C3: was FUN_1409613d0
 
 // The field object of an actor keeps an item pointer at +0x1a0.
-struct Unk_PetFieldObj { char m_pad_00[0x1a0]; MS2Ptr<CItem> m_spItem; };
+struct Unk_PetFieldObj { char m_pad_00[0x1a0 /*GMS2 0x198*/]; MS2Ptr<CItem> m_spItem; };
 // @0x140b12380
 inline CItem* CDropItem::GetItem() { return reinterpret_cast<Unk_PetFieldObj*>(this)->m_spItem.get(); }
+
+#ifdef MS2_GMS2
+MS2Ptr<CNpcData> FindNpcData(int nNpcId);
+#endif  // MS2_GMS2
 
 // @0x140b120b0 the efd cast of a world object to a player
 inline PCBase* FUN_140b120b0(GameObject* p)
@@ -181,7 +191,17 @@ public:
     efd::SmartPointer<Unk_SSGNpc> m_spNpc;                  // +0x18
 };
 MS2_CHECK_SIZE(NotifyRemoveNpc, 0x20);
+#ifndef MS2_GMS2
 template <> efd::SmartPointer<Unk_SSGNpc>::SmartPointer(Unk_SSGNpc* pObject);   // 0x140aabff0
+#else   // MS2_GMS2
+struct Unk_SSGNpcRef { virtual void vfunc_0(); virtual void AddRef(); };
+template <> __forceinline efd::SmartPointer<Unk_SSGNpc>::SmartPointer(Unk_SSGNpc* pObject)
+{
+    m_pObject = pObject;
+    if (pObject)
+        reinterpret_cast<Unk_SSGNpcRef*>(pObject)->AddRef();
+}
+#endif  // !MS2_GMS2
 template <> efd::SmartPointer<Unk_SSGNpc>::~SmartPointer();                          // 0x140a7b530
 class Unk_SingletonObj* FUN_140939a10();   // C3: was FUN_140939a10
 
@@ -241,9 +261,19 @@ CPet::~CPet()
 // @0x140b0f930
 int CPet::vfunc_124(int nNpcId)
 {
+#ifndef MS2_GMS2
     if (CNpc::vfunc_124(nNpcId) == 0)
         return 0;
     return 1;
+#else   // MS2_GMS2
+    if (CNpc::vfunc_124(nNpcId) != 0)
+    {
+        reinterpret_cast<MS2Ptr<CNpcData>&>(m_spNpcData) = FindNpcData(nNpcId);  // the row is read again: the pet may change its npc
+        if (m_spNpcData.get() != 0)
+            return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x140b0f970
@@ -350,7 +380,11 @@ void CPet::vfunc_52(double fTime)
         fScale = fScale * 2.0f;
     FUN_14123c330(fScale);
     float fRatio = GetScale() / GetScaleAC();
+#ifndef MS2_GMS2
     if (fRatio != m_fScaleA8)
+#else   // MS2_GMS2
+    if (m_fScaleA8 != fRatio)
+#endif  // !MS2_GMS2
     {
         int bDown = m_fScaleA8 - fRatio > 0.0f ? 0 : 1;
         float fStep = 3.0f * (float)fTime;
@@ -394,7 +428,7 @@ int CPet::FUN_140b10150()
         return 0;
     if (TSingleton<CGameOption>::GetInstance()->GetStatus()->m_bDisplayHideMyPet != 0 && pOwner->GetClassID() == 0x6200004)
         return 1;
-    else if (TSingleton<CGameOption>::GetInstance()->GetStatus()->m_bDisplayShowOnlyMyPet != 0 && pOwner->GetClassID() != 0x6200004)
+    else if (TSingleton<CGameOption>::GetInstance()->GetStatus()->m_bDisplayShowOnlyMyPet /*GMS2 m_bDisplayHideOtherPet*/ != 0 && pOwner->GetClassID() != 0x6200004)
         return 1;
     if (IsHidden())
         return 1;
@@ -671,7 +705,11 @@ int CPet::FUN_140b11180()
         MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
         if (spData == 0)
             return 0;
+#ifndef MS2_GMS2
         if (CanUseSkill(pOwner->GetCurStateId(), spData->GetSkillId(), spData->GetSkillLevel()) != 0)
+#else   // MS2_GMS2
+        if (CanUseSkill(pOwner->GetCurStateId(), spData->skill.skillId, spData->skill.skillLevel) != 0)
+#endif  // !MS2_GMS2
         {
             if (reinterpret_cast<CPetManager*>(((class CPetManager*)GetPetManager())->FUN_140c8b430())->UseItemById(nItemId) != 0)
                 return 1;
@@ -746,7 +784,11 @@ void CPet::PlayEffect(CString strEffect)
 {
     NoticeMessage kTarget;   // C3: was Unk_EffectTarget
     ((Unk_EffectTarget&)(kTarget)).m_strName = strEffect;
+#ifndef MS2_GMS2
     ((Unk_EffectTarget&)(kTarget)).m_nKind = vfunc_58();
+#else   // MS2_GMS2
+    ((Unk_EffectTarget&)(kTarget)).m_nKind = 1;
+#endif  // !MS2_GMS2
     kTarget.SetActor(GetObjectId());
     TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(((Unk_EffectTarget&)(kTarget)));
 }
@@ -776,7 +818,11 @@ int FUN_140b118f0(int nItemId, PCBase* pPC)
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == 0)
         return 0;
+#ifndef MS2_GMS2
     if (static_cast<MyPC*>(pPC)->GetSkillSystem()->FUN_141765fe0(spData->GetSkillId(), 0) > 0.0f)
+#else   // MS2_GMS2
+    if (static_cast<MyPC*>(pPC)->GetSkillSystem()->FUN_141765fe0(spData->skill.skillId, 0) > 0.0f)
+#endif  // !MS2_GMS2
         return 1;
     return 0;
 }
@@ -787,9 +833,14 @@ unsigned HasAdditionalSkill(int nItemId, PCBase* pPC)
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == 0)
         return 0;
+#ifndef MS2_GMS2
     MS2Ptr<SkillLevelData> spLevel = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillLevelData(spData->GetSkillId(), spData->GetSkillLevel());
+#else   // MS2_GMS2
+    MS2Ptr<SkillLevelData> spLevel = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillLevelData(spData->skill.skillId, spData->skill.skillLevel);
+#endif  // !MS2_GMS2
     if (spLevel == 0)
         return 0;
+#ifndef MS2_GMS2
     std::vector<MS2Ptr<SkillActionAdditional> >& vElems = spLevel->m_vAdditional;
     for (MS2Ptr<SkillActionAdditional>* it = vElems._Unchecked_begin(), *itEnd = vElems._Unchecked_end(); it != itEnd; ++it)
     {
@@ -801,6 +852,21 @@ unsigned HasAdditionalSkill(int nItemId, PCBase* pPC)
             return e->m_nAdditionalID != 0 ? 1 : 0;
         }
     }
+#else   // MS2_GMS2
+    // one conditionSkill record holds a list of effects: all of them must be active
+    for (unsigned i = 0; i < spLevel->m_vConditionSkill.GetCount(); i++)
+    {
+        MS2Ptr<SkillActionSkill> spSkill = spLevel->m_vConditionSkill[i];
+        if (spSkill == 0)
+            continue;
+        for (unsigned j = 0; j < spSkill->m_arrSkillID.GetCount(); j++)
+        {
+            if (!pPC->FUN_1416749a0()->FUN_140970020(spSkill->m_arrSkillID[j], spSkill->m_arrLevel[j], 0, 1))
+                return 0;
+        }
+        return spSkill->m_arrSkillID.GetCount() != 0;
+    }
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -833,7 +899,11 @@ int FUN_140b11c20(Unk_PetFoodBook* pBook, PCBase* pPC)
             continue;
         if (HasAdditionalSkill(kRule.m_nItemId, pPC) != 0)
             continue;
+#ifndef MS2_GMS2
         if (fPercent <= kRule.m_fRate && kRule.m_fRate < fBest)
+#else   // MS2_GMS2
+        if (fPercent <= kRule.m_fRate && fBest > kRule.m_fRate)
+#endif  // !MS2_GMS2
         {
             nBest = kRule.m_nItemId;
             fBest = kRule.m_fRate;
@@ -868,7 +938,11 @@ int FindPetFoodItem(Unk_PetFoodBook* pBook, PCBase* pPC)
             if (spData->CanUseAtLevel(pPC->vfunc_78()) == 0)
                 continue;
         }
+#ifndef MS2_GMS2
         if (fPercent <= kRule.m_fRate && kRule.m_fRate < fBest)
+#else   // MS2_GMS2
+        if (fPercent <= kRule.m_fRate && fBest > kRule.m_fRate)
+#endif  // !MS2_GMS2
         {
             nBest = kRule.m_nItemId;
             fBest = kRule.m_fRate;

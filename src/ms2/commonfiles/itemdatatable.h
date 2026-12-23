@@ -71,6 +71,29 @@ struct Unk_TrophyKey   // (trophyID, trophyLevel) of a housing row: the key of C
 };
 MS2_CHECK_SIZE(Unk_TrophyKey, 0x8);
 
+#ifdef MS2_GMS2
+enum ItemColorKey {};   // the key of the color maps
+
+class ItemColorRow : public CPtred   // <color id ch0 ch1 ch2>, <typeColor ...>
+{
+public:
+    ItemColorRow() : unknown18(0), ch0(0), ch1(0), ch2(0) {}    // 0x14034ce20
+    virtual ~ItemColorRow() = default;
+    int unknown18;                                          // +0x18
+    unsigned ch0, ch1, ch2;                                 // +0x1c
+};
+MS2_GMS2_CHECK_SIZE(ItemColorRow, 0x28);
+
+class ItemTextureParam : public CPtred   // <texture id name type>
+{
+public:
+    virtual ~ItemTextureParam() = default;
+    ATL::CAtlArray<int> m_aTypes;                           // +0x18 item id / 10000000
+    CString m_strName;                                      // +0x38
+};
+MS2_GMS2_CHECK_SIZE(ItemTextureParam, 0x40);
+#endif  // MS2_GMS2
+
 class CItemDataTable : public CCacheData,
                        public TSingleton<CItemDataTable>,
                        public CValidData<CItemDataTable>
@@ -135,6 +158,7 @@ public:
     void ResetAllItemData();                                                // 0x140559690
     CString GetDefaultUiMaterialSound();                                    // 0x140559750
 
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit)
@@ -144,6 +168,14 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+    MS2Ptr<ItemDropEffect> GetDropEffect(CString strDisplay);   // 0x140357060 a row of the drop item asset table
+    int GetAttributeTagByName(const CStringW& strName);     // 0x140358850
+    MS2Ptr<ItemColorRow> GetColor(ItemColorKey eColor);     // 0x140357480
+    MS2Ptr<ItemColorRow> GetTypeColor(ItemColorKey eColor); // 0x140357530
+    CString GetTextureName(unsigned nItemId);               // 0x1403575e0
+#endif  // !MS2_GMS2
     static void SetInit(bool b) { s_bInit = b; }
     static bool s_bInit;                                                    // 0x143aaf964
 
@@ -174,6 +206,7 @@ private:
     int GetEnchantKey(int nWeapon, int nLevel);                             // 0x14055fce0
 
     MS2_LAYOUT_FRIEND;
+#ifndef MS2_GMS2
     CLockCriticalSection m_csModel;                                         // +0x38
     std::map<unsigned, ModelPtr> m_mapModel;                                // +0x68
     std::map<unsigned, MS2Ptr<ItemMusicScore> > m_mapMusicScore;               // +0x78
@@ -198,5 +231,30 @@ private:
     std::vector<unsigned> m_vec448;                                         // +0x448
     ATL::CAtlMap<int, int> m_mapWeaponSpeed;                                // +0x460
     ATL::CAtlMap<int, float> m_mapRevisionRatio;                            // +0x4a8
+#else   // MS2_GMS2
+    void LoadColors(TiXmlElement* pRoot);                                   // 0x1403596c0 <color>, <typeColor>
+    void LoadTextures(TiXmlElement* pRoot);                                 // 0x140359c40 <texture>
+    // The items, the models and the palettes are in tables of their own; this one keeps only Table/ItemData.xml.
+    static ATL::CAtlMap<int, Unk_BmPtr<CColorPaletteInfo> > m_mapPalette;   // 0x14203fcc0
+    static ATL::CAtlMap<unsigned, CString> m_mapUiMaterialSound;
+    ATL::CAtlMap<int, MS2Ptr<ItemTextureParam> > m_mapTexture;              // +0x38 <texture> by id
+    ATL::CAtlMap<ItemGradeKey, CString> m_mapGradeNif;                      // +0x80
+    ATL::CAtlMap<ItemGradeKey, CString> m_mapGradePetNif;                   // +0xc8
+    ATL::CAtlMap<ItemGradeKey, CString> m_mapGradeEffect;                   // +0x110
+    ATL::CAtlMap<ItemGradeKey, unsigned> m_mapTextColor;                    // +0x158
+    ATL::CAtlMap<ItemColorKey, MS2Ptr<ItemColorRow> > m_mapColor;           // +0x1a0 <color> by id
+    ATL::CAtlMap<ItemColorKey, MS2Ptr<ItemColorRow> > m_mapTypeColor;       // +0x1e8 <typeColor> by id
+    ATL::CAtlMap<CString, MS2Ptr<ItemDropEffect>, ATL::CStringElementTraits<CString> > m_mapDropAsset; // +0x230 by name
+    ATL::CAtlMap<int, CString> m_mapEnchant;                                // +0x278 by GetEnchantKey
+    ATL::CAtlMap<int, CString> m_mapUnlimitedEnchant;                       // +0x2c0 by weapon
+    ATL::CAtlMap<ItemTagKey, MS2Ptr<ItemTagParam> > m_mapTag;               // +0x308
+    ATL::CAtlMap<CStringW, int, ATL::CStringElementTraits<CStringW> > m_mapAttributeTag;    // +0x350
+    ATL::CAtlMap<int, int> m_mapWeaponSpeed;                                // +0x398
+    ATL::CAtlMap<int, float> m_mapRevisionRatio;                            // +0x3e0
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(CItemDataTable, 0x4f0);
+#else   // MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CItemDataTable, 0x428);
+#endif  // !MS2_GMS2

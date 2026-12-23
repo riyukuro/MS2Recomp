@@ -28,7 +28,9 @@ public:
     Unk_MailAttachPtr(int);                                   // 0x140692990
     Unk_MailAttachPtr(CMailAttachItem*);                      // 0x1406929b0
     Unk_MailAttachPtr(const Unk_MailAttachPtr&);              // 0x140692950
+#ifndef MS2_GMS2
     Unk_MailAttachPtr(Unk_MailAttachPtr&&);                   // 0x140692920
+#endif  // !MS2_GMS2
     ~Unk_MailAttachPtr();                                     // 0x140692bc0
     Unk_MailAttachPtr& operator=(const Unk_MailAttachPtr&);   // 0x140692d40
     Unk_MailAttachPtr& operator=(int);                        // 0x140692d80
@@ -65,6 +67,47 @@ public:
 };
 MS2_CHECK_SIZE(CMailAttachItem, 0x40);
 MS2_CHECK_OFFSET(CMailAttachItem, m_item, 0x30);
+
+#ifdef MS2_GMS2
+// the pointer's members are inline for every user but the unit that defines them
+#ifndef MS2_GMS2_MAILATTACH_IMPL
+inline void Unk_MailAttachPtr::Reference(CMailAttachItem* value) { CPtred::AddRefPtred(value); }
+inline void Unk_MailAttachPtr::AddRefImpl(void*) const { Reference(p); }
+inline void Unk_MailAttachPtr::AddRef() const { if (p) AddRefImpl(0); }
+inline void Unk_MailAttachPtr::ReleaseImpl(void*)
+{
+    if (CPtred::ReleasePtred(p) == 0)
+    {
+        Reference(p);
+        CPtred::DeletePtred(p);
+    }
+}
+inline void Unk_MailAttachPtr::Release()
+{
+    if (p)
+    {
+        ReleaseImpl(0);
+        p = 0;
+    }
+}
+inline Unk_MailAttachPtr::Unk_MailAttachPtr() { p = 0; }
+inline Unk_MailAttachPtr::Unk_MailAttachPtr(int) { p = 0; }
+inline Unk_MailAttachPtr::Unk_MailAttachPtr(CMailAttachItem* value) { p = value; AddRef(); }
+inline Unk_MailAttachPtr::Unk_MailAttachPtr(const Unk_MailAttachPtr& o) { p = o.p; AddRef(); }
+inline Unk_MailAttachPtr::~Unk_MailAttachPtr() { Release(); }
+inline Unk_MailAttachPtr& Unk_MailAttachPtr::operator=(const Unk_MailAttachPtr& o)
+{
+    o.AddRef();
+    Release();
+    p = o.p;
+    return *this;
+}
+inline Unk_MailAttachPtr& Unk_MailAttachPtr::operator=(int) { Release(); return *this; }
+inline bool Unk_MailAttachPtr::operator==(CMailAttachItem* value) const { return p == value; }
+inline CMailAttachItem* Unk_MailAttachPtr::get() const { return p; }
+inline CMailAttachItem* Unk_MailAttachPtr::operator->() const { return p; }
+#endif
+#endif  // MS2_GMS2
 
 class CMailAdItem : public CPtred {
 public:

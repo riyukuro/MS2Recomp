@@ -38,6 +38,7 @@ extern int DAT_143ae2b34;                                           // nonzero: 
 extern NiFixedString DAT_143ae51c0;                                 // extra data key of unlightable meshes
 
 // Breadth-first queue of scene-graph nodes (0x30 bytes; alphaanimation.cpp defines the members).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -51,6 +52,9 @@ private:
     ATL::CAtlList<NiAVObject*> m_list;
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 
 // UIModelView (?\uimodelview.cpp, vftable 0x142e51298, 18 slots; not recovered). Only slot 12 is called here.
 // MS2: slot 12 (0x140e67350): shows the nodes of arr in the view; spRoot by value (callee-destroyed).

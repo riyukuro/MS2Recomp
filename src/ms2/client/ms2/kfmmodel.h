@@ -84,7 +84,7 @@ public:
     virtual void vfunc_28(void* pPos, void* pMatrix3, float fScale);   // 0x14143fc70
     virtual void vfunc_29(void* pPos, void* pRotDeg, float fScale);   // 0x14143fb10
     virtual void vfunc_30(void* pPos, void* pRot, float fScale);       // 0x14143fd30
-    virtual void vfunc_31();                                // 0x14143fe10
+    virtual /*GMS2 */ void vfunc_31();                                // 0x14143fe10
     virtual void vfunc_32(int n);                           // 0x14143f2a0
     virtual int vfunc_33();                                 // 0x14143e0d0
     virtual void vfunc_34();                                // 0x14143e160
@@ -124,7 +124,10 @@ public:
     MS2_LAYOUT_FRIEND;
     int m_nUpdateHR;                                // +0x120 (vfunc_10 pending)
     int m_nUpdateTransform;                         // +0x124 (vfunc_11 pending)
+#ifndef MS2_GMS2
     unsigned char m_bPhysicsLoaded;                 // +0x128 set by vfunc_33
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     egf::EntityPtr m_spEntity;                      // +0x130
     efd::SmartPointer<IEquipModelForceApplier> m_pPhysics;   // +0x138 intrusive-counted force applier (FUN_1414423d0 assigns)
 };

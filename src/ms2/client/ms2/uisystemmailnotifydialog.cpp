@@ -163,15 +163,29 @@ class Unk_Finder : public ASDisplayObjectContainer { public: MS2Ptr<ASButton> FU
 class Unk_SingletonObj* FUN_140939a10();   // C3: was FUN_140939a10
 class UIMessengerBrowser { public: void FUN_141a25770(CStringW strCmd, bool b); };   // the chat window: run a command
 class UIMessengerBrowser* FindMessengerBrowser(int);   // C3: was FindMessengerBrowser
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
+#endif  // MS2_GMS2
 class Unk_SmPlayer : public PC { };                        // the job of the player
 class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(const CString& strName, MS2Ptr<T>& out); };   // bind a child
 class UIItemTreasureMapDialog { public: MS2Ptr<ASMovieClip> FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out); };   // bind a child
 class Unk_SmPlayers { public: Unk_SmPlayer* GetLocalPlayer(); };
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void* GetLocalPlayer();   // C3: the real member (0x141bd0cc0, the local player)
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
       // text of a string id
 void* GetGameRule();   // C3: was GetGameRule

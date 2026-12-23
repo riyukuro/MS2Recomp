@@ -447,12 +447,14 @@ inline Unk_LockGuard::~Unk_LockGuard()
     static_cast<CLockCriticalSection*>(p)->vfunc_2();
 }
 
+#ifndef MS2_GMS2
 // @0x140164670
 inline TiXmlDocument::~TiXmlDocument()
 {
     reinterpret_cast<TiXmlString*>(&m_58)->TiXmlString::~TiXmlString();
     reinterpret_cast<TiXmlNode*>(this)->TiXmlNode::~TiXmlNode();
 }
+#endif  // !MS2_GMS2
 
 // The table lock shared with the cache code (cachedata.cpp owns it; no named symbol in the unit tables).
 extern CLockCriticalSection g_cacheLock;            // 0x143aac550
@@ -637,19 +639,20 @@ inline bool Unk_ArrayEqual(const ATL::CAtlArray<CStringW>& a, const ATL::CAtlArr
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's flag (symbols.tsv); a local copy stays false -> "is not initialized" box
 bool CAchieveData::s_bInit;                                             // 0x143aab3a0
 #endif
-static ATL::CAtlMap<unsigned, MS2Ptr<CAchieveData> > s_mapData;         // 0x143aab3e0 (achievement id -> data)
+static /*GMS2 ::*/ ATL::CAtlMap<unsigned, MS2Ptr<CAchieveData> > s_mapData;         // 0x143aab3e0 (achievement id -> data)
 #ifndef MS2_HOOK_DLL   // s_listData: the exe's object at 0x143aab428, which other units reach as DAT_143aab428 (the hook DLL binds it)
 ATL::CAtlList<MS2Ptr<CAchieveData> > DAT_143aab428;                 // 0x143aab428 (load order)
 #else
 extern ATL::CAtlList<MS2Ptr<CAchieveData> > DAT_143aab428;
 #endif
 static CLockCriticalSection s_lock;                                     // 0x143aab478
-static ATL::CAtlMap<unsigned, int> s_mapSeen;                           // 0x143aab4b0 (ids reported by MarkSeen)
+static /*GMS2 ::*/ ATL::CAtlMap<unsigned, int> s_mapSeen;                           // 0x143aab4b0 (ids reported by MarkSeen)
 typedef std::pair<unsigned, int> Unk_RewardKey;                         // (achievement id, grade)
-static std::map<Unk_RewardKey, std::pair<int, int> > s_mapSkill;        // 0x143aab468 (reward type 4)
-static std::map<Unk_RewardKey, int> s_mapStat;                          // 0x143aab458 (reward type 3)
+static /*GMS2 ::*/ std::map<Unk_RewardKey, std::pair<int, int> > s_mapSkill;        // 0x143aab468 (reward type 4)
+static /*GMS2 ::*/ std::map<Unk_RewardKey, int> s_mapStat;                          // 0x143aab458 (reward type 3)
 
 // @0x140165670
+#ifndef MS2_GMS2
 inline void CAchieveData::CheckInit()
 {
     if (!s_bInit)
@@ -659,6 +662,7 @@ inline void CAchieveData::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 // @0x14016a500
 inline void CAchieveData::SetInit(bool bInit)
 {
@@ -727,6 +731,11 @@ CAchieveData::CAchieveData()
     m_nMaxGrade = 0;
     m_nFirstGrade = 0x7fffffff;
     m_nNoticePercent = 1;
+
+#ifdef MS2_GMS2
+    m_b54 = false;
+    m_b55 = false;
+#endif  // MS2_GMS2
     m_nAccount = 0;
     m_nLocking = 0;
     m_nRequireType = 0;

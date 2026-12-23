@@ -118,6 +118,7 @@ void TiXmlBase::EncodeString( const TIXML_STRING& str, TIXML_STRING* outString )
 }
 
 
+#ifndef MS2_GMS2
 TiXmlNode::TiXmlNode( NodeType _type ) : TiXmlBase(), parent( 0 ), type( _type ), firstChild( 0 ), lastChild( 0 ), value(), prev( 0 ), next( 0 )	// MS2: member initializers (the exe constructs value between lastChild and prev)
 {
 }
@@ -126,6 +127,29 @@ TiXmlNode::TiXmlNode( NodeType _type ) : TiXmlBase(), parent( 0 ), type( _type )
 TiXmlNode::TiXmlNode( NodeType _type, const TIXML_STRING& _value ) : TiXmlBase(), parent( 0 ), type( _type ), firstChild( 0 ), lastChild( 0 ), value( _value ), prev( 0 ), next( 0 )
 {
 }
+#else   // MS2_GMS2
+TiXmlNode::TiXmlNode( NodeType _type )
+	: TiXmlBase()
+{
+	parent = 0;
+	type = _type;
+	firstChild = 0;
+	lastChild = 0;
+	prev = 0;
+	next = 0;
+}
+
+TiXmlNode::TiXmlNode( NodeType _type, const TIXML_STRING& _value )
+	: TiXmlBase(), value( _value )
+{
+	parent = 0;
+	type = _type;
+	firstChild = 0;
+	lastChild = 0;
+	prev = 0;
+	next = 0;
+}
+#endif  // !MS2_GMS2
 
 
 TiXmlNode::~TiXmlNode()

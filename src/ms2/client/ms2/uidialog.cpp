@@ -197,7 +197,11 @@ CString JoinPath(const CString& strRoot, const CString& strPath);    // path joi
 // @0x1419231f0
 UIDialog::UIDialog()
     : m_68(1), m_6c(0), m_70(0), m_74(0), m_78(0), m_7c(1), m_80(1), m_84(0), m_88(0), m_8c(1), m_c0(2), m_c4(0),
+#ifndef MS2_GMS2
       m_d8(efd::Point2::ZERO), m_e0(4), m_158(0), m_15c(0), m_160(0), m_164(0), m_168(true)
+#else   // MS2_GMS2
+      m_d8(efd::Point2::ZERO), m_e0(4), m_158(0), m_15c(0), m_160(0), m_164(0)
+#endif  // !MS2_GMS2
 {
     m_2c = 0x19;
     m_c8 = s_strDialogOpen;
@@ -629,7 +633,11 @@ void UIDialog::vfunc_68()
         m_c4 = nTween;
     }
     if (((class Unk_140166440*)GetLogString()))
+#ifndef MS2_GMS2
         Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 0xb, 0x131, L"Close Dialog [{0}]", GetTypeName());
+#else   // MS2_GMS2
+        ;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141924df0, UIDialog, vfunc_68, 425, 0x36D99C6E);
 
@@ -665,8 +673,13 @@ MS2_REPLACE_METHOD(0x141925030, UIDialog, vfunc_72, 6, 0xA9AF6E37);
 // @0x141925040
 int UIDialog::vfunc_73()
 {
+#ifndef MS2_GMS2
     if (IsDialogLimited(GetTypeName()) || (WorldService::GetInstance()->HasTutorial() && !FUN_141926960())) {
         FUN_141275260(0x88b, 1, 1);
+#else   // MS2_GMS2
+    if (IsDialogLimited(GetTypeName())) {
+        FUN_141275260(0x8ab, 1, 1);
+#endif  // !MS2_GMS2
         return 0;
     }
     if (DAT_143af62dc)
@@ -1106,6 +1119,7 @@ CString UIDialog::GetTypeNameWithIndex(int n)
 }
 MS2_REPLACE_METHOD(0x1419268a0, UIDialog, GetTypeNameWithIndex, 177, 0x6DE46A52);
 
+#ifndef MS2_GMS2
 // @0x141926960
 bool UIDialog::FUN_141926960()
 {
@@ -1119,6 +1133,7 @@ void UIDialog::FUN_141926980(bool b)
     m_168 = b;
 }
 MS2_REPLACE_METHOD(0x141926980, UIDialog, FUN_141926980, 26, 0x67EC19EC);
+#endif  // !MS2_GMS2
 
 // @0x141926e30
 template <class T> MS2Ptr<T> UIDialog::FUN_141926e30(const CString& strName)

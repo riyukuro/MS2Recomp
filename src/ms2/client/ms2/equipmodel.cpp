@@ -147,6 +147,7 @@ template<> CStateService* TSingleton<CStateService>::GetInstance();   // statema
 void FUN_1401bf970(void* out, void* p); char FUN_1401b5240(void* p, int n);
 char FUN_1401b50d0(void* p);   void* FUN_140203c60(void* p);   void* FUN_140203510(void* out, int n);
 
+#ifndef MS2_GMS2
 class CItemData   // C3: member view for the former free stand-ins
 {
 public:
@@ -160,11 +161,14 @@ bool FUN_14053d510();
 bool FUN_14053e370();
 struct ItemModelHead* FUN_14053ec70();
 };
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 struct ItemModelHead   // C3: member view for the former free stand-ins
 {
 public:
 bool IsCapAttach();
 };
+#endif  // !MS2_GMS2
 class CItemExtraData   // C3: member view for the former free stand-ins
 {
 public:
@@ -173,12 +177,18 @@ bool AdvanceCycle();
 
 class CGameOption;
 void* FUN_1412041d0(void* p); void* FUN_141204220(void* p); void* GetGraphicState(void* p);
+#ifndef MS2_GMS2
 class ModelGroup   // C3: member view for the former free stand-ins
 {
 public:
 int GetType() const;
 };
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 int FUN_1405451c0(CString& s);
+#else   // MS2_GMS2
+int GetSlotType(CString strSlot);
+#endif  // !MS2_GMS2
 // strings / names
 void* FUN_1409989e0(void* out, const char* psz);
 
@@ -187,6 +197,7 @@ char FUN_140184310(CString* a, void* psz);
 CString ToCString(const char* psz, int n);
 // scene objects
 // Breadth-first walk over an object's subtree (0x30 bytes, like Unk_NodeWalker in uichaoslightdialog.h).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -196,6 +207,9 @@ public:
 private:
     void* m_a[6];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_MeshWalker;   // C3: was a local stand-in for Unk_NodeQueue
 
 // The animation service's protected actor table (ContainsEntity, ActorEntry, AssetData), opened up for the model loader.
@@ -238,7 +252,7 @@ struct Unk_EmEntity : Unk_EmSlots56
 {
     virtual void vfunc_56(); virtual void vfunc_57();
     virtual int vfunc_58();         // 58 the effect object id
-    virtual void vfunc_59(); virtual void vfunc_60(); virtual void vfunc_61(); virtual void vfunc_62(); virtual void vfunc_63(); virtual void vfunc_64();
+    virtual void vfunc_59(); virtual void vfunc_60(); virtual void vfunc_61(); virtual void /*GMS2 int*/ vfunc_62(); virtual void vfunc_63(); virtual void vfunc_64();
     virtual int vfunc_65();         // 65 nonzero selects the alternate (A1/A3) part names
 };
 // The interface query at slot 5 (FUN_1412041d0 / FUN_141204220).
@@ -275,11 +289,11 @@ MS2_CHECK_OFFSET(Unk_PartInfo, m_aLists, 0x128);
 // The owner entity's per-slot attach points (FUN_140527870's result).
 struct Unk_EntityPoints
 {
-    char m_pad_00[0x60];
+    char m_pad_00[0x60 /*GMS2 0x40*/];
     NiPoint3 m_aPos[2];             // +0x60 m_vPos
     NiPoint3 m_aPos78[1];           // +0x78 the second point array
 };
-MS2_CHECK_OFFSET(Unk_EntityPoints, m_aPos78, 0x78);
+MS2_CHECK_OFFSET(Unk_EntityPoints, m_aPos78, 0x78 /*GMS2 0x58*/);
 
 // One element (0x38 bytes) of the part's attach list.
 
@@ -395,7 +409,7 @@ void FUN_141203db0(CEquipModel* self);
 // @0x1411ffa10
 CEquipModel::CEquipModel(MS2Ptr<CEquipItem> spOwner, void* p18, void* p20)
     : m_unk_18(p18), m_unk_20(p20), m_spOwner(spOwner), m_str38(""), m_nState(0), m_map78(17, 0.75f, 0.25f, 2.25f, 10),
-      m_listC0(10), m_unk_f0(0), m_spNode(0), m_b110(false), m_b111(false)
+      m_listC0(10), m_unk_f0(0), m_spNode(0 /*GMS2 0), m_gms44(0), m_b111(false) // */), m_b110(false), m_b111(false)
 {
     m_fScale44 = 1.0f;
     m_pos48 = *(NiPoint3*)&DAT_143b01a60;
@@ -403,10 +417,12 @@ CEquipModel::CEquipModel(MS2Ptr<CEquipItem> spOwner, void* p18, void* p20)
     m_pos60 = *(NiPoint3*)&DAT_143b01a60;
     m_pos6c = *(NiPoint3*)&DAT_143b01a60;
     (*reinterpret_cast<efd::SmartPointer<NiAVObject>*>(&m_unk_f0) = (NiAVObject*)(void*)(0));
+#ifndef MS2_GMS2
     if (((void*)reinterpret_cast<MS2Ptr<CEquipItem>*>(&m_spOwner)->operator CEquipItem*()) ? true : false) {
         if (((void*)((class CEquipItem*)(void*)(OWNER(this)))->GetItemData()) != 0)
             m_b110 = ((class CItemData*)(void*)(((void*)((class CEquipItem*)(void*)(OWNER(this)))->GetItemData())))->FUN_14053e370();
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x1411ffcb0
@@ -440,6 +456,7 @@ void CEquipModel::vfunc_17()
         FUN_1412034e0(this);
 }
 
+#ifndef MS2_GMS2
 // @0x1411ffee0
 void FUN_1411ffee0(CEquipModel* self, double fTime)
 {
@@ -451,6 +468,7 @@ void FUN_1411ffee0(CEquipModel* self, double fTime)
             self->vfunc_11();
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1411fff90
 int CEquipModel::vfunc_20()
@@ -604,7 +622,7 @@ void FUN_141200390(CEquipModel* self, const CString& kName)
 }
 
 // @0x141200820
-void* GetOwnerPC(CEquipModel* self)
+void /*GMS2 __declspec(noinline) void*/* GetOwnerPC(CEquipModel* self)
 {
     return efd::DynamicCast<PC, GameObject>((GameObject*)(GetOwnerObject(self)));
 }
@@ -809,6 +827,7 @@ void FUN_141201180(CEquipModel* self, const CString& kName)
 
 // Writes pPt into the owner entity's per-slot point array at +0x60 (m_vPos).
 // @0x1412014f0
+#ifndef MS2_GMS2
 void FUN_1412014f0(CEquipModel* self, void* pPt)
 {
     MS2Ptr<CEquipItem> spOwn = self->FUN_141200a40();
@@ -823,9 +842,29 @@ void FUN_1412014f0(CEquipModel* self, void* pPt)
             *reinterpret_cast<efd::Point3*>(p->m_aPos + pInfo->m_nSlot) = *reinterpret_cast<const efd::Point3*>(pPt);
     }
 }
+#else   // MS2_GMS2
+// @gms 0x140acd320 ?FUN_1412014f0@@YAXPEAVCEquipModel@@VPoint3@efd@@@Z
+void FUN_1412014f0(CEquipModel* self, efd::Point3 kPt)
+{
+    if (self == NULL)
+        return;
+    MS2Ptr<CEquipItem> spOwn = self->FUN_141200a40();
+    if (spOwn == NULL)
+        return;
+    Unk_PartInfo* pInfo = (Unk_PartInfo*)FUN_141200ab0(self);
+    if (pInfo == 0)
+        return;
+    if (pInfo->m_n24 != 0 && ((CItemData*)EQUIP(spOwn)->GetItemData())->FUN_14053cfd0() != 0) {
+        Unk_EntityPoints* p = (Unk_EntityPoints*)EQUIP(spOwn)->GetItem()->GetProxy();
+        if (p != 0)
+            p->m_aPos[pInfo->m_nSlot] = kPt;
+    }
+}
+#endif  // !MS2_GMS2
 
 // Same for the point array at +0x78.
 // @0x141201620
+#ifndef MS2_GMS2
 void FUN_141201620(CEquipModel* self, void* pPt)
 {
     MS2Ptr<CEquipItem> spOwn = self->FUN_141200a40();
@@ -840,6 +879,25 @@ void FUN_141201620(CEquipModel* self, void* pPt)
             *reinterpret_cast<efd::Point3*>(p->m_aPos78 + pInfo->m_nSlot) = *reinterpret_cast<const efd::Point3*>(pPt);
     }
 }
+#else   // MS2_GMS2
+// @gms 0x140acd410 ?FUN_141201620@@YAXPEAVCEquipModel@@VPoint3@efd@@@Z
+void FUN_141201620(CEquipModel* self, efd::Point3 kPt)
+{
+    if (self == NULL)
+        return;
+    MS2Ptr<CEquipItem> spOwn = self->FUN_141200a40();
+    if (spOwn == NULL)
+        return;
+    Unk_PartInfo* pInfo = (Unk_PartInfo*)FUN_141200ab0(self);
+    if (pInfo == 0)
+        return;
+    if (pInfo->m_n24 != 0 && ((CItemData*)EQUIP(spOwn)->GetItemData())->FUN_14053cfd0() != 0) {
+        Unk_EntityPoints* p = (Unk_EntityPoints*)EQUIP(spOwn)->GetItem()->GetProxy();
+        if (p != 0)
+            p->m_aPos78[pInfo->m_nSlot] = kPt;
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x141201750
 void CEquipModel::vfunc_32(int n)
@@ -1068,15 +1126,28 @@ CString CEquipModel::GetModelPath()
 }
 
 // @0x141202940
+#ifndef MS2_GMS2
 int FUN_141202940(CEquipModel* self)
+#else   // MS2_GMS2
+// @gms 0x140994e90 ?FUN_141202940@CEquipModel@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString CEquipModel::FUN_141202940()
+#endif  // !MS2_GMS2
 {
-    CItem* p = self->GetItem().get();
+    CItem* p = self /*GMS2 this*/->GetItem().get();
     if (p != 0) {
         if (((class CItemData*)(void*)(((void*)((class CItem*)(void*)(p))->GetData())))->FUN_14053d510() != 0) {
+#ifndef MS2_GMS2
             return ((class CItem*)(void*)(p))->FUN_140526c30();
+#else   // MS2_GMS2
+            return ((class CItem*)(void*)(p))->GetEquipSlotName();
+#endif  // !MS2_GMS2
         }
     }
+#ifndef MS2_GMS2
     return ((class ModelGroup*)(void*)(self->m_unk_18))->GetType();
+#else   // MS2_GMS2
+    return *(CString*)(void*)(m_unk_18);   // the group's name
+#endif  // !MS2_GMS2
 }
 
 // The part's name; the left/right counterpart is swapped in for the second hand's weapon.
@@ -1087,7 +1158,11 @@ CString CEquipModel::GetPartName()
     if (p != 0) {
         if (((class CItemData*)(void*)(((void*)((class CItem*)(void*)(p))->GetData())))->FUN_14053d510() != 0) {
             CString kName(((Unk_PartInfo*)m_unk_20)->m_strName);
+#ifndef MS2_GMS2
             if (((class CItem*)(void*)(p))->FUN_140526c30() == 4) {
+#else   // MS2_GMS2
+            if (((class CItem*)(void*)(p))->GetEquipSlotName() == "LH") {
+#endif  // !MS2_GMS2
                 int nL = kName.Replace("_L_", "_R_");
                 int nS = kName.Replace(" L ", " R ");
                 if (nL + nS == 0) {
@@ -1104,8 +1179,13 @@ CString CEquipModel::GetPartName()
 // @0x141202b70
 unsigned FUN_141202b70(CEquipModel* self)
 {
+#ifndef MS2_GMS2
     const CString& kName = self->GetPartName();
-    return FUN_1405451c0(const_cast<CString&>(kName));
+    return FUN_1405451c0 /*GMS2 GetSlotType*/(const_cast<CString&>(kName));
+#else   // MS2_GMS2
+    CString kName = self->GetPartName();
+    return FUN_1405451c0 /*GMS2 GetSlotType*/(kName);
+#endif  // !MS2_GMS2
 }
 
 // (Re)applies the primary and secondary effect slots from the owner's template record.
@@ -1117,6 +1197,7 @@ void FUN_141202bd0(CEquipModel* self)
     void* pEnt = GetOwnerPC(self);
     if (pEnt == 0)
         return;
+#ifndef MS2_GMS2
     Unk_EquipTpl* pTpl = (Unk_EquipTpl*)((void*)((class CEquipItem*)(void*)(OWNER(self)))->GetItemData());
     if (pTpl == 0)
         return;
@@ -1127,6 +1208,18 @@ void FUN_141202bd0(CEquipModel* self)
         FUN_141202d20(self, 0, &pTpl->m_strA0, pTpl->m_bFlagA, 0);
         FUN_141202d20(self, 1, &pTpl->m_strA2, pTpl->m_bFlagB, 1);
     }
+#else   // MS2_GMS2
+    MS2Ptr<CItemData> spData = (CItemData*)EQUIP(self->m_spOwner)->GetItemData();
+    if (spData == 0)
+        return;
+    if (((Unk_EmEntity*)pEnt)->vfunc_62() != 0) {
+        FUN_141202d20(self, 0, &spData->effect.battleIdle, spData->effect.sameBattleIdle, 0);
+        FUN_141202d20(self, 1, &spData->effect.characterBattleIdle, spData->effect.sameCharacterBattleIdle, 1);
+    } else {
+        FUN_141202d20(self, 0, &spData->effect.idle, spData->effect.sameBattleIdle, 0);
+        FUN_141202d20(self, 1, &spData->effect.characterIdle, spData->effect.sameCharacterBattleIdle, 1);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x141202d20
@@ -1283,6 +1376,7 @@ void FUN_141203660(CEquipModel* self, int nSlot, CString kName, void* pNode)
 // @0x141203830
 CString CEquipModel::FUN_141203830()
 {
+#ifndef MS2_GMS2
     if ((*reinterpret_cast<MS2Ptr<CEquipItem>*>(&this->m_spOwner) == (CEquipItem*)0) != 0)
         return CString("");
     MS2Ptr<CItem> kId = ((class CEquipItem*)(void*)(OWNER(this)))->GetItem();
@@ -1315,6 +1409,39 @@ CString CEquipModel::FUN_141203830()
         }
     }
     return ((class CItem*)(void*)(kId.operator->()))->GetEnchantNif();
+#else   // MS2_GMS2
+    if (m_spOwner == 0)
+        return CString("");
+    MS2Ptr<CItem> spItem = EQUIP(m_spOwner)->GetItem();
+    if (spItem == 0)
+        return CString("");
+    MS2Ptr<CItemData> spData = (CItemData*)EQUIP(m_spOwner)->GetItemData();
+    if (spData == 0)
+        return CString("");
+    if (!spData->model.IsWeapon())
+        return CString("");
+    if (spData->property.skinType != 0) {
+        PC* pOwner = EQUIP(m_spOwner)->GetPC();
+        if (pOwner != 0) {
+            MS2Ptr<CEquipItem> spPart = pOwner->GetEquipItemLayer0(spItem->FUN_140527a20());
+            if (spPart != 0) {
+                MS2Ptr<CItem> spPartItem = spPart->GetItem();
+                if (spPartItem == 0)
+                    return CString("");
+                MS2Ptr<CItemData> spPartData = (CItemData*)spPart->GetItemData();
+                if (spPartData == 0)
+                    return CString("");
+                if (!spPartData->model.IsWeapon())
+                    return CString("");
+                int nShape = spData->effect.enchantShape;
+                if (nShape >= 100)
+                    return spPartItem->FUN_140529f60(spData->GetEquipSubtype(), spPartItem->GetEnchantLevel(), spPartItem->GetPlusLevel(), nShape);
+                return spPartItem->GetEnchantNif();
+            }
+        }
+    }
+    return spItem->GetEnchantNif();
+#endif  // !MS2_GMS2
 }
 
 // Whether effects may be created for pEnt: not for the owner's entity classes flagged off.

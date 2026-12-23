@@ -309,7 +309,7 @@ bool UITypingGameDialog::IsDigitKeyPressed(unsigned nDigit)
 void UITypingGameDialog::SuccessGameProgress()
 {
     COutPacket packet(static_cast<int>(SendOp::Trigger), 0);
-    packet.WriteUInt8(9);
+    packet.WriteUInt8(9 /*GMS2 8*/);
     packet.WriteUInt8(0xc);
     packet.WriteInt32(1);
     FUN_140710590(packet);
@@ -320,7 +320,7 @@ void UITypingGameDialog::SuccessGameProgress()
 void UITypingGameDialog::FailGameProgress()
 {
     COutPacket packet(static_cast<int>(SendOp::Trigger), 0);
-    packet.WriteUInt8(9);
+    packet.WriteUInt8(9 /*GMS2 8*/);
     packet.WriteUInt8(0xc);
     packet.WriteInt32(0);
     FUN_140710590(packet);

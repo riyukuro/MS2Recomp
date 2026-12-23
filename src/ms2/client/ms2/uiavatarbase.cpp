@@ -110,7 +110,7 @@ template <class A, class B, class C>
 void Unk_EquipLog(CLogString* log, int level, int category, const wchar_t* format, const A& a, const B& b, const C& c);  // equipment.cpp, 3-argument log
 void FUN_1418c1dd0(NiAVObject* pNode, Unk_NiMatrix3* pRot, const Unk_NiPoint3& kPivot, const Unk_NiPoint3& kPos);   // rotates about a pivot
 int GetPreviewKind(int nKind);                                           // camera set of a kind
-float FUN_141b48480(int nSet, int nIndex);                              // default angle
+float FUN_141b48480(int nSet, int /*GMS2 const CString&*/ nIndex);                              // default angle
 #define DAT_143b01a60 (*(Vector3*)&efd::Point3::ZERO)          // C3: was extern Vector3 DAT_143b01a60
 
 // The swf entity the avatar is dragged onto, and its point (the width / height are ints here).
@@ -325,7 +325,11 @@ void UIAvatarBase::vfunc_13(float rx, float ry, float rz, const Vector3* pPivot,
         NormalizeAngle(&rz);
         SetVector3(&m_kAngleBase, rx, ry, rz);
         if (((void*)GetLogString()))
+#ifndef MS2_GMS2
             Unk_EquipLog(GetLogString(), 0xb, 0x135, L"avatarDegree: {0}, {1}, {2}", m_kAngleBase.x, m_kAngleBase.y, m_kAngleBase.z);
+#else   // MS2_GMS2
+            ;
+#endif  // !MS2_GMS2
         Unk_NiMatrix3 kRot;
         ((efd::Matrix3*)(struct Unk_NiMatrix3*)(&kRot))->MakeIdentity();
         float fRadX = (rx * 3.1415927f) / 180.0f;
@@ -830,7 +834,7 @@ void UIAvatarBase::FUN_1418ba340(int bUpdate)
     FUN_1418ba410(&kAngle);
     vfunc_9(kAngle.x, kAngle.y, kAngle.z, 0);
     int nSet = GetPreviewKind(GetKind());
-    vfunc_19(FUN_141b48480(nSet, 0), bUpdate);
+    vfunc_19(FUN_141b48480(nSet, 0 /*GMS2 ""*/), bUpdate);
 }
 MS2_REPLACE_METHOD(0x1418BA340, UIAvatarBase, FUN_1418ba340, 160, 0xB1D02095);
 
@@ -881,7 +885,11 @@ float FUN_1418bffd0(Common::Constants::Value<int>* pValue);                     
 
 MS2Ptr<CItemData> FUN_1403bb3b0(const MS2Ptr<CItemData>& sp);
 
+#ifndef MS2_GMS2
 int FUN_141423cf0(__int64, struct Unk_UgcExtra const&, struct Unk_UgcPlayer*, int);   // C3: was FUN_141423cf0
+#else   // MS2_GMS2
+int FUN_141423cf0(__int64, struct Unk_UgcExtra const&, struct Unk_UgcPlayer*);         // no index: one colour set per item
+#endif  // !MS2_GMS2
 Unk_CharEquip FUN_141b6dea0(unsigned uColor);                           // colour value -> equip record
 
 unsigned int FUN_141420a30(unsigned int, class CItem*, class AvatarPC*);   // C3: was FUN_141420a30
@@ -1050,7 +1058,11 @@ void UIAvatarPC::FUN_1418bafa0(CItem* pItem, int nEffect)
         MS2Ptr<ItemColorEx> kRow = TSingleton<CItemDataTable>::GetInstance()->GetPaletteColor(nEffect, 0);
         if (kRow == 0)
             return;
+#ifndef MS2_GMS2
         FUN_141423cf0(pItem->GetItemUid(), *(struct Unk_UgcExtra const*)&(*kRow), (struct Unk_UgcPlayer*)(pAvatar), 0);
+#else   // MS2_GMS2
+        FUN_141423cf0(pItem->GetItemUid(), *(struct Unk_UgcExtra const*)&(*kRow), (struct Unk_UgcPlayer*)(pAvatar));
+#endif  // !MS2_GMS2
     }
 }
 
@@ -1063,6 +1075,10 @@ bool UIAvatarPC::FUN_1418bb0c0(CItem* pItem)
 bool FUN_1418bf430(MS2Ptr<CItemData> spData, ATL::CAtlArray<MS2Ptr<CItemData> >* pItems, ATL::CAtlArray<MS2Ptr<CItemData> >* pOthers);   // walks the drops of a cube item set
 int FUN_141420f10(CItemData* pData, AvatarPC* pAvatar);                 // the customize id of an item data
 __int64 GenerateUniqueId();                                                // next item uid
+
+#ifdef MS2_GMS2
+CString GetSlotName(int nType);                                           // the name of an equip slot
+#endif  // MS2_GMS2
 MS2_REPLACE_METHOD(0x1418BB0C0, UIAvatarPC, FUN_1418bb0c0, 37, 0xF0568DFA);
 
 // @0x1418bb0f0
@@ -1071,7 +1087,7 @@ bool UIAvatarPC::FUN_1418bb0f0(CItem* pItem, int nEffect)
     if (m_spCustomize == 0 || pItem == 0)
         return false;
     MS2Ptr<CItemData> spData(((class CItemData*)((class CItem*)(class CItem*)(pItem))->GetData()));
-    if (spData == 0 || ((class CItemData*)(class CItemData*)(spData.operator->()))->GetType() != 0x19)
+    if (spData == 0 || ((class CItemData*)(class CItemData*)(spData.operator->()))->GetType /*GMS2 GetSubtype*/() != 0x19 /*GMS2 0x11*/)
         return false;
     ATL::CAtlArray<MS2Ptr<CItemData> > kItems;
     ATL::CAtlArray<MS2Ptr<CItemData> > kOthers;
@@ -1096,7 +1112,7 @@ bool UIAvatarPC::FUN_1418bb2a0(MS2Ptr<CItemData> spData, int nEffect, ATL::CAtlA
         return false;
     if (spData == 0)
         return false;
-    if (((class CItemData*)(class CItemData*)(spData.operator->()))->GetType() != 0x19)
+    if (((class CItemData*)(class CItemData*)(spData.operator->()))->GetType /*GMS2 GetSubtype*/() != 0x19 /*GMS2 0x11*/)
         return false;
     if (((ATL::CAtlArray<MS2Ptr<CItemData>, ATL::CElementTraits<MS2Ptr<CItemData>>>*)(void*)(pItems))->IsEmpty())
         return false;
@@ -1131,8 +1147,13 @@ bool UIAvatarPC::FUN_1418bb3f0(Unk_AvPackageKey* pKey, int nEffect, ATL::CAtlArr
         if (spItem == 0)
             continue;
         spItem->FUN_140523c40(spItemData->GetItemId(), 1, 0);
+#ifndef MS2_GMS2
         int nCustomizeId = FUN_141420f10(spItemData.get(), GetAvatarPC());
         ((class CItem*)(class CItem*)(spItem.operator->()))->FUN_140526c10(nCustomizeId);
+#else   // MS2_GMS2
+        CStringA nCustomizeId = GetSlotName(FUN_141420f10(spItemData.get(), GetAvatarPC()));
+        spItem->SetEquipSlotName(nCustomizeId);
+#endif  // !MS2_GMS2
         spItem->SetItemUid(GenerateUniqueId());
         ((class CItem*)(class CItem*)(spItem.operator->()))->SetObjectId(vfunc_25());
         if (FUN_1418bd350(&kItemKey, nCustomizeId))
@@ -1153,16 +1174,36 @@ bool UIAvatarPC::FUN_1418bb3f0(Unk_AvPackageKey* pKey, int nEffect, ATL::CAtlArr
         MS2Ptr<CItemData> spData(((class CItemData*)((class CItem*)(class CItem*)(spItem.operator->()))->GetData()));
         if (((class CItemData*)(class CItemData*)(spData.operator->()))->FUN_14053d2b0())
         {
+#ifndef MS2_GMS2
             spNew->FUN_1418bf9b0((Unk_InventoryEquipSlot)8, MS2Ptr<CItem>(spItem));
+#else   // MS2_GMS2
+            spNew->FUN_1418bf9b0(CStringA("CL"), MS2Ptr<CItem>(spItem));
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
             spNew->FUN_1418bf9b0((Unk_InventoryEquipSlot)9, MS2Ptr<CItem>(spItem));
+#else   // MS2_GMS2
+            spNew->FUN_1418bf9b0(CStringA("PA"), MS2Ptr<CItem>(spItem));
+#endif  // !MS2_GMS2
         }
         else if (((class CItemData*)(class CItemData*)(spData.operator->()))->FUN_14053d460())
         {
+#ifndef MS2_GMS2
             spNew->FUN_1418bf9b0((Unk_InventoryEquipSlot)4, MS2Ptr<CItem>(spItem));
+#else   // MS2_GMS2
+            spNew->FUN_1418bf9b0(CStringA("LH"), MS2Ptr<CItem>(spItem));
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
             spNew->FUN_1418bf9b0((Unk_InventoryEquipSlot)5, MS2Ptr<CItem>(spItem));
+#else   // MS2_GMS2
+            spNew->FUN_1418bf9b0(CStringA("RH"), MS2Ptr<CItem>(spItem));
+#endif  // !MS2_GMS2
         }
         else
+#ifndef MS2_GMS2
             spNew->FUN_1418bf9b0((Unk_InventoryEquipSlot)spItem.operator->()->FUN_140526c30(), MS2Ptr<CItem>(spItem));
+#else   // MS2_GMS2
+            spNew->FUN_1418bf9b0(spItem.operator->()->GetEquipSlotName(), MS2Ptr<CItem>(spItem));
+#endif  // !MS2_GMS2
     }
     static_cast<Unk_AvPackageMapView&>(m_mapPackages).FUN_1418c0f00(Unk_AvPackagePair(*pKey, spNew));
     return !spNew->IsEmpty();
@@ -1304,7 +1345,11 @@ void UIAvatarPC::FUN_1418bc380(CItem* pItem)
     if (m_spCustomize.get())
     {
         m_spCustomize->Unequip(pItem);
+#ifndef MS2_GMS2
         int nCustomizeId = FUN_141420a30(((class CItemData*)(class CItemData*)(((class CItemData*)((class CItem*)(class CItem*)(pItem))->GetData())))->GetModelOrEmpty()->GetGroup(0)->GetType(), pItem, (class AvatarPC*)(pPlayer));
+#else   // MS2_GMS2
+        int nCustomizeId = FUN_141420a30(((class CItemData*)(class CItemData*)(((class CItemData*)((class CItem*)(class CItem*)(pItem))->GetData())))->GetModelOrEmpty()->GetGroup(0)->type, pItem, (class AvatarPC*)(pPlayer));
+#endif  // !MS2_GMS2
         MS2Ptr<CItemData> spData(((class CItemData*)((class CItem*)(class CItem*)(pItem))->GetData()));
         if (spData.get())
             m_spCustomize->ApplyItem(MS2Ptr<CItem>(pItem), nCustomizeId);
@@ -1598,9 +1643,9 @@ bool UIAvatarPC::HasPackages()
 MS2_REPLACE_METHOD(0x1418BD300, UIAvatarPC, HasPackages, 63, 0xFA23326B);
 
 // @0x1418bd350
-bool UIAvatarPC::FUN_1418bd350(Unk_AvPackageKey* pKeyOut, int nItemId)
+bool UIAvatarPC::FUN_1418bd350(Unk_AvPackageKey* pKeyOut, int /*GMS2 const CStringA&*/ nItemId)
 {
-    if (m_mapPackages.empty() || nItemId == 0)
+    if (m_mapPackages.empty() || nItemId /*GMS2 !nItemId.IsEmpty()*/ == 0)
         return false;
     MS2Ptr<CItem> spFound(0);
     for (std::map<Unk_AvPackageKey, MS2Ptr<CAvatarPackageEquip> >::iterator it = m_mapPackages.begin();
@@ -1609,7 +1654,11 @@ bool UIAvatarPC::FUN_1418bd350(Unk_AvPackageKey* pKeyOut, int nItemId)
         MS2Ptr<CAvatarPackageEquip> spPackage(it->second);
         if (spPackage == 0)
             continue;
+#ifndef MS2_GMS2
         spFound = spPackage->FUN_1418bfc00((Unk_InventoryEquipSlot)nItemId);
+#else   // MS2_GMS2
+        spFound = spPackage->FUN_1418bfc00(nItemId);
+#endif  // !MS2_GMS2
         if (spFound.get())
         {
             *pKeyOut = it->first;
@@ -1620,9 +1669,9 @@ bool UIAvatarPC::FUN_1418bd350(Unk_AvPackageKey* pKeyOut, int nItemId)
 }
 
 // @0x1418bd510
-MS2Ptr<CItem> UIAvatarPC::FUN_1418bd510(int nItemId)
+MS2Ptr<CItem> UIAvatarPC::FUN_1418bd510(int /*GMS2 const CStringA&*/ nItemId)
 {
-    if (m_mapPackages.empty() || nItemId == 0)
+    if (m_mapPackages.empty() || nItemId /*GMS2 !nItemId.IsEmpty()*/ == 0)
         return MS2Ptr<CItem>(0);
     MS2Ptr<CItem> spFound(0);
     for (std::map<Unk_AvPackageKey, MS2Ptr<CAvatarPackageEquip> >::iterator it = m_mapPackages.begin();
@@ -1631,7 +1680,11 @@ MS2Ptr<CItem> UIAvatarPC::FUN_1418bd510(int nItemId)
         MS2Ptr<CAvatarPackageEquip> spPackage(it->second);
         if (spPackage == 0)
             continue;
+#ifndef MS2_GMS2
         spFound = spPackage->FUN_1418bfc00((Unk_InventoryEquipSlot)nItemId);
+#else   // MS2_GMS2
+        spFound = spPackage->FUN_1418bfc00(nItemId);
+#endif  // !MS2_GMS2
         if (spFound.get())
             return spFound;
     }
@@ -1748,7 +1801,7 @@ MS2_REPLACE_METHOD(0x1418BDAE0, UIAvatarCube, FUN_1418bdae0, 195, 0x801587E0);
 // @0x1418bdbb0
 void UIAvatarCube::vfunc_22()
 {
-    float fAngle = FUN_141b48480(GetPreviewKind(GetKind()), 0);
+    float fAngle = FUN_141b48480(GetPreviewKind(GetKind()), 0 /*GMS2 ""*/);
     vfunc_19(fAngle, 0);
 }
 MS2_REPLACE_METHOD(0x1418BDBB0, UIAvatarCube, vfunc_22, 74, 0x7F20A675);
@@ -1884,7 +1937,7 @@ MS2_REPLACE_METHOD(0x1418BE340, UIAvatarRidee, FUN_1418be340, 195, 0x8032C0BF);
 // @0x1418be410
 void UIAvatarRidee::vfunc_22()
 {
-    float fAngle = FUN_141b48480(GetPreviewKind(GetKind()), 0);
+    float fAngle = FUN_141b48480(GetPreviewKind(GetKind()), 0 /*GMS2 ""*/);
     vfunc_19(fAngle, 0);
 }
 MS2_REPLACE_METHOD(0x1418BE410, UIAvatarRidee, vfunc_22, 74, 0x28660A3D);
@@ -1961,7 +2014,7 @@ MS2_REPLACE_METHOD(0x1418BE810, UIAvatarRidee, GetRow, 67, 0xAA3AAE8D);
 int UIAvatarRidee::vfunc_4(GameObject* pObj)
 {
     int nRet = UIAvatarBase::vfunc_4(pObj);
-    float fAngle = FUN_141b48480(GetPreviewKind(GetKind()), 0);
+    float fAngle = FUN_141b48480(GetPreviewKind(GetKind()), 0 /*GMS2 ""*/);
     vfunc_19(fAngle, 0);
     return nRet;
 }
@@ -2021,7 +2074,7 @@ MS2_REPLACE_METHOD(0x1418BEAF0, UIAvatarPet, FUN_1418beaf0, 126, 0x9094177A);
 // @0x1418beb80
 void UIAvatarPet::vfunc_22()
 {
-    float fAngle = FUN_141b48480(GetPreviewKind(GetKind()), 0);
+    float fAngle = FUN_141b48480(GetPreviewKind(GetKind()), 0 /*GMS2 ""*/);
     vfunc_19(fAngle, 0);
 }
 MS2_REPLACE_METHOD(0x1418BEB80, UIAvatarPet, vfunc_22, 74, 0xAE818566);
@@ -2229,7 +2282,7 @@ bool FUN_1418bf500(int nDepth, MS2Ptr<CItemData> spData, ATL::CAtlArray<MS2Ptr<C
         MS2Ptr<CItemData> spItem = FUN_14053f870(kDrop.m_itemId);
         if (!spItem)
             continue;
-        if (((class CItemData*)(class CItemData*)(spItem.operator->()))->GetType() != 0x19)
+        if (((class CItemData*)(class CItemData*)(spItem.operator->()))->GetType /*GMS2 GetSubtype*/() != 0x19 /*GMS2 0x11*/)
         {
             if (((class CItemData*)(class CItemData*)(spItem.operator->()))->FUN_14053cbc0())
                 pItems->Add(spItem);
@@ -2290,7 +2343,7 @@ void CAvatarPackageEquip::FUN_1418bf980()
 MS2_REPLACE_METHOD(0x1418BF980, CAvatarPackageEquip, FUN_1418bf980, 31, 0x3AF2174B);
 
 // @0x1418bf9b0
-void CAvatarPackageEquip::FUN_1418bf9b0(Unk_InventoryEquipSlot nSlot, MS2Ptr<CItem> spItem)
+void CAvatarPackageEquip::FUN_1418bf9b0(Unk_InventoryEquipSlot /*GMS2 const CStringA&*/ nSlot, MS2Ptr<CItem> spItem)
 {
     m_mapItems.SetAt(nSlot, spItem);
 }
@@ -2331,7 +2384,7 @@ bool CAvatarPackageEquip::FUN_1418bfb00(UIAvatarPC* pOwner)
 MS2_REPLACE_METHOD(0x1418BFB00, CAvatarPackageEquip, FUN_1418bfb00, 238, 0x1CF66422);
 
 // @0x1418bfc00
-MS2Ptr<CItem> CAvatarPackageEquip::FUN_1418bfc00(Unk_InventoryEquipSlot nSlot)
+MS2Ptr<CItem> CAvatarPackageEquip::FUN_1418bfc00(Unk_InventoryEquipSlot /*GMS2 const CStringA&*/ nSlot)
 {
     if (m_mapItems.IsEmpty())
         return MS2Ptr<CItem>(0);

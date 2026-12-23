@@ -92,7 +92,7 @@ public:
     CSkillCollisionManager();                           // 0x141754490
     virtual ~CSkillCollisionManager();
 private:
-    char m_pad[0x80 - 0x8];
+    char m_pad[0x80 /*GMS2 0x38*/ - 0x8];
 };
 
 // Unrecovered helpers.
@@ -291,6 +291,7 @@ DWORD CMainSystem::GetTimeByKind(int nKind)
 {
     if (nKind == 0)
         return (DWORD)GetGameTime();
+#ifndef MS2_GMS2
     BOOL bServerTick = FALSE;
     switch (nKind)
     {
@@ -304,6 +305,9 @@ DWORD CMainSystem::GetTimeByKind(int nKind)
         break;
     }
     if (bServerTick)
+#else   // MS2_GMS2
+    if (nKind == 4)
+#endif  // !MS2_GMS2
         return GetServerTick();
     return FUN_14028d260((float)GetGameTime());
 }

@@ -228,7 +228,7 @@ void UIPetExtractionScrollDialog::vfunc_79(void* pPacket)
         return;
     if (static_cast<CInPacket*>(pPacket)->GetOpcode() != 0x108)
         return;
-    unsigned nResult = static_cast<CInPacket*>(pPacket)->ReadUInt8();
+    unsigned /*GMS2 unsigned char*/ nResult = static_cast<CInPacket*>(pPacket)->ReadUInt8();
     switch (nResult)
     {
     case 0:
@@ -342,7 +342,7 @@ void UIPetExtractionScrollDialog::FUN_140e71d40(__int64 nItemUid)
     if (spGemData.IsNull())
         return;
     MS2Ptr<CItem> spResult(new CItem);
-    if (!spResult->FUN_140523c40(nGemItemId, GetItemRank(nGemItemId), 0))
+    if (!spResult->FUN_140523c40(nGemItemId, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nGemItemId), 0))
         return;
     MS2Ptr<CItemData> spData(spResult->GetData());
     if (spData.IsNull())
@@ -352,7 +352,11 @@ void UIPetExtractionScrollDialog::FUN_140e71d40(__int64 nItemUid)
     CItemGem* pGem = spResult->GetGem();
     if (pGem == 0)
         return;
+#ifndef MS2_GMS2
     pGem->CreateGem(spData->FUN_14053e900(), spData->GetParam1());
+#else   // MS2_GMS2
+    pGem->CreateGem(spData->gem);
+#endif  // !MS2_GMS2
     MS2Ptr<CGemBase> spGem = pGem->GetGem();
     if (spGem.IsNull())
         return;
@@ -362,7 +366,11 @@ void UIPetExtractionScrollDialog::FUN_140e71d40(__int64 nItemUid)
     if (pSkin == 0)
         return;
     pSkin->m_nPetId = nPetId;
+#ifndef MS2_GMS2
     unsigned nSockets = reinterpret_cast<CItemSocketTable*>(GetItemSocketTable())->GetMaxSocketCount(spData->property.socketDataId, spResult->GetRarity(), spResult->GetData());
+#else   // MS2_GMS2
+    unsigned nSockets = reinterpret_cast<CItemSocketTable*>(GetItemSocketTable())->GetMaxSocketCount(spData->property.socketDataId, spResult->GetRarity(), spResult);
+#endif  // !MS2_GMS2
     CItemSocket* pSocket = spResult->GetSocket();
     if (pSocket != 0)
         pSocket->InitSlots(nSockets, 0);

@@ -18,6 +18,10 @@
 class TiXmlElement;    // xml element
 
 // One <pets> row.
+
+#ifdef MS2_GMS2
+enum EPetItemRank { PET_ITEM_RANK_FIRST = 1 };
+#endif  // MS2_GMS2
 class CPetData : public CPtred
 {
 public:
@@ -27,6 +31,7 @@ public:
     int GetItemId(int nKind);                               // 0x1407287e0 "itemIDs" or, when 0, the pet id
     unsigned int GetId();                                   // 0x140728820
 
+#ifndef MS2_GMS2
     int m_nType;                                            // +0x18 "type"
     bool m_bEnablePetExtraction;                            // +0x1c "enablePetExtraction"
     bool m_bCollectPreview;                                 // +0x1d "isCollectPreview" (default true)
@@ -44,10 +49,35 @@ public:
     unsigned int m_nItemIds;                                // +0xac "itemIDs"
     std::vector<std::pair<unsigned int, unsigned short> > m_additionalEffects;   // +0xb0 "additionalEffectID/Level"
     unsigned int m_nId;                                     // +0xc8 "code"
+#else   // MS2_GMS2
+    int m_nType;                                            // +0x18 "type"
+    unsigned int m_nId;                                     // +0x1c "code"
+    unsigned int m_nNpcId;                                  // +0x20 "npcID"
+    unsigned int GetNpcId() const { return m_nNpcId; }
+    unsigned int m_nCollectGroupId;                         // +0x24 "collectGroupId"
+    bool m_bCollectPreview;                                 // +0x28 "isCollectPreview" (default true)
+    unsigned int m_nTamingGroupId;                          // +0x2c "tamingGroupID"
+    ATL::CAtlArray<CStringA> m_tamingAiPresets;             // +0x30 "tamingAiPresets"
+    ATL::CAtlMap<int, unsigned short> m_passiveSkills;      // +0x50 "passiveSkillId" -> "passiveSkillLevel"
+    float m_fWarpDistance;                                  // +0x98 "warpDistance" (1500)
+    float m_fTraceDistance;                                 // +0x9c "traceDistance" (300)
+    float m_fBattleTraceDistance;                           // +0xa0 "battleTraceDistance" (600)
+    float m_fNameTagOffsetY;                                // +0xa4 "nameTagOffsetY"
+    bool m_bEnablePetExtraction;                            // +0xa8 "enablePetExtraction"
+    unsigned int m_nSlotNum;                                // +0xac "slotNum"
+    unsigned short m_nOptionLevel;                          // +0xb0 "optionLevel"
+    float m_fConstantOptionFactor;                          // +0xb4 "constantOptionFactor"
+    ATL::CAtlMap<EPetItemRank, int> m_itemIds;              // +0xb8 "itemIDs": item id by rank, from 1
+    std::vector<std::pair<unsigned int, unsigned short> > m_additionalEffects;   // +0x100 "additionalEffectID/Level"
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CPetData, 0xd0);
 MS2_CHECK_OFFSET(CPetData, m_passiveSkills, 0x48);
 MS2_CHECK_OFFSET(CPetData, m_additionalEffects, 0xb0);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CPetData, 0x118);
+#endif  // MS2_GMS2
 
 class CPetDataTable : public TSingleton<CPetDataTable>, public CValidData<CPetDataTable>, public CCacheData
 {
@@ -73,3 +103,10 @@ private:
     ATL::CAtlMap<CStringA, PetPtr, ATL::CStringElementTraits<CStringA> > m_petsByKfm;   // +0xe8 taming pets by model kfm
 };
 MS2_CHECK_SIZE(CPetDataTable, 0x130);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CPetData__GetId
+inline unsigned int CPetData::GetId() { return m_nId; }
+#endif
+#endif  // MS2_GMS2

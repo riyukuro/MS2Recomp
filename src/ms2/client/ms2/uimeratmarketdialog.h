@@ -197,7 +197,9 @@ public:
     virtual bool vfunc_17();                                        // 17 0x1412eba50
     virtual void vfunc_26();                                        // 26 0x1412eba90 drop the movie children
     virtual int vfunc_46();                                         // 46 0x1412ebb90 bind "m_probInfo"
+#ifndef MS2_GMS2
     virtual void vfunc_72();                                        // 72 0x1412eb730 per frame
+#endif  // !MS2_GMS2
     virtual int vfunc_73();                                         // 73 0x1412ece80 may open
     virtual void vfunc_79(void* p);                                 // 79 0x1412ecee0
     virtual void vfunc_oa0_14(void* a1, int a2);                    // UIStatusEventListener 14 0x1412ecf10 blue merat
@@ -232,13 +234,13 @@ public:
     void UnloadRenderTarget();                                                                                  // 0x1412f76f0
     void ClearLists();                                                                                          // 0x1412f77b0
     bool ShowEquipIcons(UIAvatarBase* pAvatar, int nSlot, bool bClear);                                         // 0x1412f7800
-    bool EquipPackageIcon(UIAvatarBase* pAvatar, int nSlot, int nIcon);                                         // 0x1412f7bc0
+    bool EquipPackageIcon(UIAvatarBase* pAvatar, int nSlot, int /*GMS2 const CStringA&*/ nIcon);                                         // 0x1412f7bc0
     bool OnAvatarEquipChanged(const int* pItemId, bool* pChanged, bool* pFlag1, bool* pFlag2);                  // 0x1412f7f90
     void SplitPackageItems(const CMeratMarketPremiumProduct& premium, ATL::CAtlArray<MS2Ptr<CItemData> >& arrFirst,
                            ATL::CAtlArray<MS2Ptr<CItemData> >& arrSecond);                                      // 0x1412f73d0
     // foreign (other fragments)
     void SetSlotKind(int nKind);                                                                                // 0x141308440 foreign
-    void AddPreviewSlot(MS2Ptr<CItem> spItem, MS2Ptr<CMeratMarketProduct> spProduct, int nEvent, int nIndex,
+    void AddPreviewSlot(MS2Ptr<CItem> spItem, MS2Ptr<CMeratMarketProduct> spProduct, int /*GMS2 const CStringA&*/ nEvent, int nIndex,
                         int nSlotKind, MS2Ptr<CItemData> spData);                                               // 0x1412efee0 foreign
     void InitAvatars();                                             // 0x1412f81e0
     bool SetPreview(int nIndex, MS2Ptr<UIAvatarBase> spPreview);    // 0x1412f9130
@@ -288,7 +290,9 @@ public:
     void OnClickUnequipAll();                                       // 0x1412ff9a0
     void OnClickBuyMerat();                                         // 0x1412ffb40
     void OnClickBuy(const CStringA& strMovie, ASData& data);         // 0x1412ffb80 "OnClickBuy"
+#ifndef MS2_GMS2
     void OnClickRandomSalePick(const CStringA& strName, ASData& data);   // 0x1413000d0
+#endif  // !MS2_GMS2
     void OnClickBuyEquipAll(const CStringA& strMovie);              // 0x141300470 buy everything on the preview model
     // foreign (other fragments)
     void OnSelectLimited(UIMeratMarketDialogUtil::ASOutData& out);  // 0x141305e70 foreign
@@ -389,8 +393,10 @@ public:
     void OnGameEventChanged(NotifyObject* pNotify);                 // 0x14130b970
     void OnBlindTarget(NotifyObject* pNotify);                      // 0x14130ba70
     void OnUgcDownloadComplete(NotifyObject* pNotify);              // 0x14130bba0
+#ifndef MS2_GMS2
     CMsTime GetOpenTime();                                          // 0x14130bea0
     void SetOpenTime(CMsTime time);                                 // 0x14130bee0
+#endif  // !MS2_GMS2
     void BuildItemList(int nKind);                                  // 0x14130c670
     void UpdateNotice(const CStringW& strNotice);                   // 0x14130c5b0
     void RefreshLimitedTab(bool bSkip);                             // 0x14130ce70
@@ -490,8 +496,10 @@ public:
     int m_62c;                                                      // +0x62c
     CStringA m_630;                                                 // +0x630
     bool m_638;                                                     // +0x638
+#ifndef MS2_GMS2
     __int64 m_640;                                                  // +0x640
     CMsTime m_openTime;                                             // +0x648
+#endif  // !MS2_GMS2
     bool m_658;                                                     // +0x658
 };
 MS2_CHECK_SIZE(UIMeratMarketDialog::TDirtySearch, 0x20);
@@ -510,4 +518,26 @@ MS2_CHECK_OFFSET(UIMeratMarketDialog, m_query, 0x4a8);
 MS2_CHECK_OFFSET(UIMeratMarketDialog, m_spTabButtonGroup, 0x510);
 MS2_CHECK_OFFSET(UIMeratMarketDialog, m_spLayerPage, 0x590);
 MS2_CHECK_OFFSET(UIMeratMarketDialog, m_620, 0x620);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(UIMeratMarketDialog, m_openTime, 0x648);
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_MmViewScope__dtor
+inline Unk_MmViewScope::~Unk_MmViewScope()
+{
+    m_spFilter = 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_MmViewScope__ctor
+__forceinline Unk_MmViewScope::Unk_MmViewScope(MS2Ptr<UIMeratMarketCommon::WeaponType> spWeapon)
+    : m_bDebug(false), m_spFilter(spWeapon)
+{
+}
+__forceinline Unk_MmViewScope::Unk_MmViewScope()
+    : m_bDebug(false), m_spFilter(0)
+{
+}
+#endif
+#endif  // MS2_GMS2

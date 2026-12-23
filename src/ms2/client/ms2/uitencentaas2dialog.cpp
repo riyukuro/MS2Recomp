@@ -33,7 +33,7 @@ class Unk_AasConstInt { public: int m_n; char m_pad_04[0x54]; };            // o
 class Unk_AasConsts
 {
 public:
-    char m_pad_0000[0xdbc0];
+    char m_pad_0000[0xdbc0 /*GMS2 0xde08*/];
     Unk_AasConstInt m_nWidth;                                               // +0xdbc0
     Unk_AasConstInt m_nHeight;                                              // +0xdc18
 };

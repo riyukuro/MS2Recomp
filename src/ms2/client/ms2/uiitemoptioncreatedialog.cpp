@@ -85,7 +85,11 @@ template <> MS2Ptr<ASDropdownMenu> UISwfEntity::GetChild<ASDropdownMenu>(const C
 
 MS2Ptr<CItemData> FUN_14053f870(int);          // the item row (NULL: no such item)
 class Unk_140166430* GetItemOptionTable();   // C3: was GetItemOptionTable
+#ifndef MS2_GMS2
 int FUN_1405451c0(CStringA&);                 // the item group index of a group name
+#else   // MS2_GMS2
+int GetSlotType(CString strSlot);
+#endif  // !MS2_GMS2
 const CString& GetStatName(unsigned nStat);                 // the xml name of a stat (stat.cpp)
 CStringW GetStatCommonText(unsigned nStat);                 // GetStatCommonText (stat.cpp)
 CStringW GetSATypeName(int nSpecial);                       // text of a special ability
@@ -425,7 +429,7 @@ void UIItemOptionCreateDialog::UpdateItemList(const CString& strGroup, const CSt
                     list->AddItem(row);
             } else {
                 if (item->GetModelOrEmpty()->GetGroupCount() < 2) {
-                    if (item->GetModelOrEmpty()->HasGroupType(FUN_1405451c0(const_cast<CStringA&>(strGroup))))
+                    if (item->GetModelOrEmpty()->HasGroupType(FUN_1405451c0 /*GMS2 GetSlotType*/(const_cast<CStringA&>(strGroup))))
                         list->AddItem(row);
                 }
             }

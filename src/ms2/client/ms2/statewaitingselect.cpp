@@ -18,6 +18,10 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/client/ms2/weaponactiontable.h"   // C3: CWeaponAction (PC::GetWeaponAction)
 #include "ms2/ms2recover.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/skilloverlapcompare.h"
+#endif  // MS2_GMS2
 #include "hook/ms2hook.h"
 
 // ---- unit-local views of the exe objects and unrecovered callees --------------------------------------------------------
@@ -40,12 +44,28 @@ struct Unk_InventorySkillRequest
     __int64 item;
 };
 MS2_CHECK_SIZE(Unk_InventorySkillRequest, 0x48);
+
+#ifdef MS2_GMS2
+int GetServerTick();
+__int64 GenerateUniqueId();
+#endif  // MS2_GMS2
 class CSkillRecord : public CPtred                                  // RTTI, 0x1c0 (?\skillrecord.cpp)
 {
 public:
     CSkillRecord();                                                 // 0x141759260
     bool Init(Unk_InventorySkillRequest& kReq);
+
+#ifdef MS2_GMS2
+    int Init(int nTick, __int64 nCastId, int nSkillId, unsigned short nLevel, int nMotion, efd::Point3 ptPos,
+        efd::Point3 ptDir, efd::Point3 ptRot);
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
     char m_pad_18[0x1c0 - 0x18];
+#else   // MS2_GMS2
+    char m_pad_18[0x48 - 0x18];
+    MS2Ptr<SkillLevelData> m_spLevel;                               // +0x48
+    char m_pad_58[0x1d0 - 0x58];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CSkillRecord, 0x1c0);
 
@@ -114,12 +134,18 @@ void StateWaitingSelect::vfunc_2(int n)
             MS2Ptr<CWeaponAction> spEquip = reinterpret_cast<PC*>(pPC)->GetWeaponAction();
             if (spEquip.get() != 0)
             {
+#ifndef MS2_GMS2
                 Unk_InventorySkillRequest kReq(spEquip->m_nNormalAttack, 1);
                 kReq.origin = pPC->vfunc_18();
                 kReq.fValue = pPC->vfunc_20().z;
                 MS2Ptr<CSkillRecord> spSkill(new CSkillRecord);
                 if (spSkill->Init(kReq))
-                    pPC->vfunc_102(spSkill);
+#else   // MS2_GMS2
+                MS2Ptr<CSkillRecord> spSkill(new CSkillRecord);
+                if (spSkill->Init(GetServerTick(), GenerateUniqueId(), spEquip->m_nNormalAttack, 1, 0, pPC->vfunc_18(),
+                        efd::Point3::ZERO, pPC->vfunc_20()))
+#endif  // !MS2_GMS2
+                    pPC->vfunc_102(spSkill /*GMS2 spSkill, spSkill->m_spLevel->HasSequenceName() != 0*/);
             }
         }
         break;

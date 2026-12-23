@@ -89,3 +89,17 @@ MS2_CHECK_OFFSET(UIItemExchangeScrollDialog, m_spScroll, 0x1d0);
 MS2_CHECK_OFFSET(UIItemExchangeScrollDialog, m_spExchange, 0x1f0);
 MS2_CHECK_OFFSET(UIItemExchangeScrollDialog, m_spIngredients, 0x200);
 MS2_CHECK_OFFSET(UIItemExchangeScrollDialog, m_spDebugAdd10, 0x220);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UIItemExchangeScrollDialog__GetExchangeErrorCode
+inline unsigned UIItemExchangeScrollDialog::GetExchangeErrorCode(unsigned nCount)
+{
+    MS2Ptr<CExchangeItemInfo> spInfo(m_spExchange);
+    if (spInfo == 0)
+        return 1;
+    unsigned nError = CheckExchangeRequirements(spInfo->GetMeso(), &spInfo->m_receipe, &spInfo->m_require, nCount);
+    return nError;
+}
+#endif
+#endif  // MS2_GMS2

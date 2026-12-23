@@ -179,7 +179,7 @@ class ASTooltip : public AScript
 {
 public:
     ASTooltip(int a1, int a2);
-    virtual ~ASTooltip();
+    virtual ~ASTooltip /*GMS2 ASTooltip() {} void GmsASTooltip*/();
     int ApplyTextTooltip(const CStringW& strText);     // set the text (0: empty)
     void SetTooltipAlign(int nType);                  // tooltip layout
 private:
@@ -279,7 +279,7 @@ class CBeautyShopItem : public CPtred
 public:
     CBeautyShopItem();                               // 0x1406e3690
     void Read(CInPacket& in);
-    __int64 GetPrice();
+    __int64 /*GMS2 int*/ GetPrice();
 private:
     char m_body[0x68 - sizeof(CPtred)];
 };
@@ -298,6 +298,10 @@ public:
     int FUN_141658f30();
     MS2Ptr<CEquipItem> FUN_141655e10(int nSlot);
     class Unk_MyPCEquip* GetGemEquip();
+
+#ifdef MS2_GMS2
+    int GetGender();
+#endif  // MS2_GMS2
 };
 int GetGender(PCBase* pPc);                 // gender
 void FUN_14166cc40(PCBase* pPc, int n);
@@ -342,7 +346,17 @@ class IClientPlatform* GetClientPlatform();   // C3: was void* FUN_140d86260()
 class Unk_BSConstI64 { public: __int64 FUN_1402bac90(); char m_pad[0x58]; };
 class Unk_BSConstInt { public: int FUN_140ec2b60(); char m_pad[0x58]; };
 struct Unk_BSConstUInt { char m_pad[0x58]; };
+#ifndef MS2_GMS2
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<CString>::Get() is 0x140298f80
+#else   // MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+template <> inline CString* Common::Constants::Value<CString>::Get()
+{
+    if (!m_defined)
+        Error("constants is not set");
+    return &m_value;
+}
+#endif  // !MS2_GMS2
 class Unk_StringOptionEntry   // C3: layout view of Common::Constants::Value<CString> (its Get() is 0x140298f80)
 {
 public:
@@ -365,7 +379,10 @@ MS2_CHECK_OFFSET(Unk_BSConstants, m_hairGuide, 0xccb0);
 MS2_CHECK_OFFSET(Unk_BSConstants, m_makeUpGuide, 0xcd10);
 MS2_CHECK_OFFSET(Unk_BSConstants, m_extendCount, 0x6518);
 MS2_CHECK_OFFSET(Unk_BSConstants, m_maxExtend, 0x65c8);
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // The hair apply effect.
 struct Unk_BSEffectRequest
@@ -393,14 +410,24 @@ public:
     void FUN_1419caeb0(UIItemEventListener* pListener);
 };
 class Unk_InventoryListener* GetItemEventDispatcher();   // C3: was GetItemEventDispatcher
+#ifndef MS2_GMS2
 class UICameraEditDialog* FindCameraEditDialog(eUIClassID nId);
 class UICameraEditDialog { public: void SetEnableFlagIfHidden(int n); };
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uicameraeditdialog.h"
+#endif  // !MS2_GMS2
 class Unk_BSSound;
 class GFxSceneService   // C3: member view for the former free stand-ins
 {
 public:
     int SetSubScene(int);
 };
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/itemdefaultdata.h"
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UICameraEditDialog*, FindCameraEditDialog, UICameraEditDialog, eUIClassID)
+#endif  // MS2_GMS2
 
 // Message boxes and strings.
 MS2Ptr<CMsgBoxData> FUN_140d73f20(CStringW strText, int nType);
@@ -413,6 +440,12 @@ CStringW GetStringCommon(int nId);
 CStringW FUN_1409eadb0(int nId, const CStringW& a, const CStringW& b, const CStringW& c);
 CStringW FUN_1409404f0(__int64 n);                  // a crossed-out price
 CStringW FUN_1409eb450(int n);
+
+#ifdef MS2_GMS2
+CStringW FUN_1407196b0(long n);
+CStringW FUN_14083cb20(const CStringW& str);
+inline CStringW FUN_1409eb450(int n) { return FUN_14083cb20(FUN_1407196b0(n)); }
+#endif  // MS2_GMS2
 void ShowSystemNotice(const CStringW& strText, int nA, int nB);
 void FUN_1412752d0(const CStringW& strKey, int nType);
 void FUN_141275260(int nStringId, int nA, int nB);
@@ -502,7 +535,11 @@ inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, float a1, int
 
 // @0x1418c3630
 UIBeautyShopDialog::UIBeautyShopDialog()
+#ifndef MS2_GMS2
     : m_1c8(0), m_278(0), m_290(0), m_2a0(0), m_2a8(0), m_2ac(0), m_2b0(0), m_2b4(0), m_2b5(0), m_2d8(0), m_2dc(0),
+#else   // MS2_GMS2
+    : m_1c8(0), m_278(0), m_290(0), m_2a8(0), m_2ac(0), m_2b0(0), m_2b4(0), m_2b5(0), m_2d8(0), m_2dc(0),
+#endif  // !MS2_GMS2
       m_2e0(0), m_2e4(-1)
 {
     m_2c = 0xc;
@@ -534,7 +571,10 @@ void UIBeautyShopDialog::vfunc_67()
     m_290 = 0;
     m_298 = 0;
     m_294 = 0;
+#ifndef MS2_GMS2
     m_2a0 = 0;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     reinterpret_cast<CBeautyShopDataCommon*>(&m_1d0)->Reset();
     m_1b8 = 0;
     m_1c8 = 0;
@@ -1060,7 +1100,11 @@ void UIBeautyShopDialog::vfunc_86()
     ASObj item(2);
     if (GetShopKind() == 4)
     {
+#ifndef MS2_GMS2
         int nItemId = 0x9a1d21;
+#else   // MS2_GMS2
+        int nItemId = CItemDefaultData::FUN_140583f00(((class PC*)(class PCBase*)(pPc))->GetGender());   // one skin item per gender
+#endif  // !MS2_GMS2
         MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
         if (spData == 0)
             return;
@@ -1337,7 +1381,11 @@ void UIBeautyShopDialog::ApplyPalette(int nPalette, int nColor)
 {
     if (m_1b8 == 0)
         return;
+#ifndef MS2_GMS2
     m_1b8->ApplyPalette(nPalette, nColor, 0);
+#else   // MS2_GMS2
+    m_1b8->ApplyPalette(nPalette, nColor);
+#endif  // !MS2_GMS2
 }
 
 // @0x1418c77c0
@@ -1345,7 +1393,11 @@ void UIBeautyShopDialog::SetColors(int nA, int nB)
 {
     if (m_1b8 == 0)
         return;
+#ifndef MS2_GMS2
     m_1b8->SetColors(nA, nB, 0);
+#else   // MS2_GMS2
+    m_1b8->SetColors(nA, nB);
+#endif  // !MS2_GMS2
 }
 
 // @0x1418c7830
@@ -1517,7 +1569,10 @@ void UIBeautyShopDialog::OnBeautyShopPacket(CInPacket& packet)
         m_1d0.Read(packet);
         m_294 = packet.ReadUInt8();
         m_298 = packet.ReadUInt8();
+#ifndef MS2_GMS2
         m_2a0 = packet.ReadInt64();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         size_t nCount = (unsigned short)packet.ReadInt16();
         if (nCount > 0)
         {
@@ -1586,6 +1641,7 @@ void UIBeautyShopDialog::OnBeautyShopPacket(CInPacket& packet)
             Unk_BSResult nResult = (Unk_BSResult)packet.ReadInt32();
             unsigned nPrice = 0;
             Unk_BSFee* pFee = GetFee(&nPrice);
+#ifndef MS2_GMS2
             switch ((int)nResult)
             {
             case 2:
@@ -1607,6 +1663,25 @@ void UIBeautyShopDialog::OnBeautyShopPacket(CInPacket& packet)
                               Delegate<bool(int, const CMsgBoxData&)>(this, &UIBeautyShopDialog::FUN_1418c9960));
                 break;
             default:
+#else   // MS2_GMS2
+            switch ((int)nResult)   // the codes from the colour error on are one lower, no text of its own for 7
+            {
+            case 2:
+                FUN_14134a2e0(pFee);
+                break;
+            case 0xb:
+                ShowMessageBoxWithCallback(GetStringCommonByKey(L"s_beauty_msg_error_color"), 0, FUN_140b240b0());
+                break;
+            case 0x13:
+                FUN_14134a120(4, 0, 0);
+                break;
+            case 0x12:
+                ShowMessageBoxWithCallback(GetStringCommonByKey(L"s_beauty_msg_error_style_slot_max"), 0, FUN_140b240b0());
+                break;
+            case 0x11:
+                break;
+            default:
+#endif  // !MS2_GMS2
                 ShowMessageBoxWithCallback(BlockFormat(0x272, nResult), 0,
                               Delegate<bool(int, const CMsgBoxData&)>(this, &UIBeautyShopDialog::FUN_1418c9960));
             }
@@ -1653,7 +1728,10 @@ int UIBeautyShopDialog::FUN_1418c8ee0()
         FUN_1418caec0();
     m_1b8->SelectSlot(nSlot);
     m_1b8->SetPalette(GetPaletteId(m_1b8->GetEditItemId()));
+#ifndef MS2_GMS2
     m_1b8->FUN_140cd38f0(MS2Ptr<Customize::BeautyShopContext>(new Customize::BeautyShopContext(GetSaleEventId(), m_2a0)));
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     FUN_1418c7ab0();
     ShowItem(m_1b8->GetEditItemId());
     vfunc_84();
@@ -1852,7 +1930,10 @@ int UIBeautyShopDialog::FUN_1418c9f20()
         packet.WriteUInt8(7);
         packet.WriteInt32(nEvent);
         packet.WriteUInt8(IItemCustomizeEventListener::m_10 ? 1 : 0);
+#ifndef MS2_GMS2
         packet.WriteInt64(m_2a0);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         FUN_140710590(packet);
     }
     else
@@ -2092,12 +2173,20 @@ void UIBeautyShopDialog::SetGuideInfo(ASObj& out)
         if (nShopKind == 1)
         {
             strCategory = "hair";
+#ifndef MS2_GMS2
             strPath = *reinterpret_cast<Common::Constants::Value<CString>*>(&((struct Unk_BSConstants*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_hairGuide)->Get();
+#else   // MS2_GMS2
+            strPath = *TSingleton<Client::Constants>::GetInstance()->hairGuideMoviePath.Get();
+#endif  // !MS2_GMS2
         }
         else if (nShopKind == 2)
         {
             strCategory = "makeUp";
+#ifndef MS2_GMS2
             strPath = *reinterpret_cast<Common::Constants::Value<CString>*>(&((struct Unk_BSConstants*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_makeUpGuide)->Get();
+#else   // MS2_GMS2
+            strPath = *TSingleton<Client::Constants>::GetInstance()->makeUpGuideMoviePath.Get();
+#endif  // !MS2_GMS2
         }
         out.SetStringMember("guideCategory", CString(strCategory));
         out.SetStringMember("guideMoviePath", CString(strPath));
@@ -2229,6 +2318,12 @@ class UIWeddingHallReservationDialog* GetWeddingHallReservationDialog(int);   //
 class UIWeddingHallReservationDialog { public: __int64 GetHallPrice(); };                               // the price of the market purchase
 bool FUN_140eabc00(CStringW* pLabel, CStringW* pSum, __int64 nPrice);        // the meret price strings
 void FUN_141349f30(CStringW& strOut, int nFeeType, int nCurrency, unsigned nPrice, const CString& strCurrency);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_SSGGetDialog, T, int)
+MS2_GMS2_FIND_UI(UIWeddingHallReservationDialog*, GetWeddingHallReservationDialog, UIWeddingHallReservationDialog, int)
+#endif  // MS2_GMS2
 
 // @0x1418ce0c0
 static UIBeautyShopStyleDialog* FindBeautyShopStyleDialog(int nId)

@@ -32,11 +32,19 @@
 class Unk_StateDataArg                                   // the state-sync record (slots 1/2 of StateData)
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x64];
     int m_n64;                                           // +0x64 the reaction id
     char m_pad_68[0x70 - 0x68];
     CString m_str70;                                     // +0x70 the animation name
     char m_pad_78[0xb8 - 0x78];
+#else   // MS2_GMS2
+    char m_pad_00[0x24];
+    int m_n64;   // +0x24
+    char m_pad_28[0x68];
+    CString m_str70;   // +0x90
+    char m_pad_98[0x50];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_n64, 0x64);
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);
@@ -48,8 +56,16 @@ class Unk_WsB_Spawn : public CReactor {};   // kRef: the SmartPointer<CReactor> 
 struct Unk_CastingParam; // The casting bar request (see statenurturing.cpp): duration, flags, speed and four texts.
 struct Unk_CastInfo
 {
+#ifndef MS2_GMS2
     Unk_CastInfo();                                      // 0x140ac2eb0
-    ~Unk_CastInfo();                                     // 0x140ac3070
+#else   // MS2_GMS2
+    Unk_CastInfo() : m_nDuration(0), m_b4(false), m_b5(true), m_f8(0.0f), m_fC(1.0f), m_n10(0)
+    {
+        m_str20 = "yellow";
+        m_str18 = "show";
+    }
+#endif  // !MS2_GMS2
+    ~Unk_CastInfo /*GMS2 Unk_CastInfo() {} void GmsUnk_CastInfo*/();                                     // 0x140ac3070
     int m_nDuration;                                     // +0x00
     bool m_b4;                                           // +0x04
     bool m_b5;                                           // +0x05
@@ -86,7 +102,7 @@ public:
     MS2_SR_SLOTS(40, 41, 42, 43, 44) MS2_SR_SLOTS(45, 46, 47, 48, 49) MS2_SR_SLOTS(50, 51, 52, 53, 54)
     MS2_SR_SLOTS(55, 56, 57, 58, 59) MS2_SR_SLOTS(60, 61, 62, 63, 64)
 #undef MS2_SR_SLOTS
-    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67 /*GMS2 vfunc_67(); virtual void gms_slot_68*/();
     virtual bool vfunc_68(efd::Point3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };
 CString FUN_1409a2360(const char* psz, int nCodePage);          // 0x1409a2360
@@ -373,3 +389,9 @@ MS2_EMIT_CRT_MEMMOVE_S();
 // MS2-RANGE: 0x1400c93b0-0x1400c9520 .text$di
 // MS2-RANGE: 0x142ca12a0-0x142ca1330 .text$yd
 #include "ms2/placeholder/header_statics_a.h"
+
+#ifdef MS2_GMS2
+// The image calls the assignment from a C string in this file.
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+inline MS2Ptr<ReactorData> CReactor::GetData() { return m_spData; }
+#endif  // MS2_GMS2

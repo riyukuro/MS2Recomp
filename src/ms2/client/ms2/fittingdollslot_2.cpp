@@ -45,13 +45,22 @@ class Unk_FdWorld
 public:
     PCBase* GetLocalPlayer();                                // the local player
 };
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     class Unk_WsC_GameObj* FindPCById(int id);   // C3: the real member (0x141bd1290, an object by id)
     void* GetLocalPlayer();   // C3: the real member (0x141bd0cc0, the local player)
     class Unk_WsC_GameObj* FUN_141bd1530(__int64 id);   // C3: the real member (0x141bd1530, the actor of an entity id)
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 
 // The effect service (TSingleton<CEffectService>, as effectservice.h declares it): plays the item sound.
@@ -190,7 +199,7 @@ int FittingDollSlot::vfunc_21()
     MS2Ptr<CItem> spItem = vfunc_25();
     if (spItem.get() != 0)
         TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"),
-            ((CItem*)spItem)->GetData()->GetMaterialSoundName(), CString(""), 0, 0, 1.0f, 0);
+            ((CItem*)spItem)->GetData()->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, 0, 1.0f, 0);
     return 1;
 }
 MS2_REPLACE_METHOD(0x14121d4a0, FittingDollSlot, vfunc_21, 360, 0x889F2550);

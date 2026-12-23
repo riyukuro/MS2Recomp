@@ -50,6 +50,7 @@ public:
 
     int m_nState;                       // +0x18 state id
     int m_nSub;                         // +0x1c sub state id
+#ifndef MS2_GMS2
     efd::Point3 m_pos20;                // +0x20 position
     efd::Point3 m_dir2c;                // +0x2c direction
     unsigned char m_nDirFlags;          // +0x38 m_vel3c x/y packed as -1/0/1 (bits 0-1, 2-3), 0x80 = sent as floats
@@ -72,8 +73,46 @@ public:
     int m_nA8;                          // +0xa8 already-fired flag
     int m_nAC;                          // +0xac server tick (Ridee::FUN_141706650)
     void* m_pB0;                        // +0xb0
+#else   // MS2_GMS2
+    Unk_PartyBits m_optional;           // +0x20 the fields that follow: 0 skill, 1 object, 2 hold, 3 text, 4 +0x98, 5 couple emotion
+    int m_n64;                          // +0x24 skill or emotion id (bit 0)
+    unsigned short m_n6c;               // +0x28 skill level (bit 0)
+    efd::Point3 m_pos20;                // +0x2c position
+    efd::Point3 m_dir2c;                // +0x38 direction
+    unsigned char m_nDirFlags;          // +0x44
+    efd::Point3 m_vel3c;                // +0x48 velocity
+    efd::Point3 m_pos48;                // +0x54
+    int m_n54;                          // +0x60
+    float m_f58;                        // +0x64
+    float m_fTime;                      // +0x68
+    efd::Point3 m_pos78;                // +0x6c (bit 1)
+    CStringA m_str88;                   // +0x78 object name (bit 1)
+    int m_n90;                          // +0x80 (bit 2)
+    CStringA m_str98;                   // +0x88 (bit 2)
+    CStringA m_str70;                   // +0x90 (bit 3)
+    int m_gms98;                        // +0x98 (bit 4)
+    CStringA m_gmsA0;                   // +0xa0 (bit 4)
+    int m_nRequester;                   // +0xa8 couple emotion (bit 5): KMS has a subclass for it
+    int m_nPartner;                     // +0xac (bit 5)
+    unsigned char m_nAni;               // +0xb0 (bit 5)
+    efd::Point3 m_posEnd;               // +0xb4 (bit 5)
+    efd::Point3 m_posStart;             // +0xc0 (bit 5)
+    int m_nA0;                          // +0xcc (0x7fffffff = unset)
+    int m_gmsD0;                        // +0xd0
+    float m_fA4;                        // +0xd4
+    int m_nA8;                          // +0xd8 already-fired flag
+    int m_nAC;                          // +0xdc server tick
+    void* m_pB0;                        // +0xe0
+    static int m_n68;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(StateSyncObject, 0xb8);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(StateSyncObject, 0xe8);
+MS2_GMS2_CHECK_OFFSET(StateSyncObject, m_str70, 0x90);
+MS2_GMS2_CHECK_OFFSET(StateSyncObject, m_nA0, 0xcc);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(StateSyncObject, m_optional, 0x60);
 MS2_CHECK_OFFSET(StateSyncObject, m_str70, 0x70);
 MS2_CHECK_OFFSET(StateSyncObject, m_str98, 0x98);

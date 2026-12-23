@@ -156,7 +156,7 @@ public:
     Unk_Int3 StepCellInDirection(Unk_Int3 pt, int nDir);
     Unk_Int3 FUN_1410bac00(Vector3 ptDir);
     int FUN_1410bb950(Unk_Int3 pt);
-    void FUN_1410bba60(int nKey);
+    void /*GMS2 int*/ FUN_1410bba60(int nKey);
     int FUN_1410bbab0(int nKey);
     void FUN_1410bbc00(int nKey, int nUnused);
     void FUN_1410bbcd0(int nKey, int nFlag);
@@ -275,6 +275,10 @@ public:
     bool FUN_1410be0c0(Unk_Int3 pt, int nGroup, int nFloor, struct Unk_CMISCell* pVal);
     int FUN_1410ce310();
     int TryGetHouseMarkPosition(int nKey, Vector3* pOut);
+
+#ifdef MS2_GMS2
+    void GetSalesInfos(int nSellType, std::vector<MS2Ptr<class SalesInfo> >& out);
+#endif  // MS2_GMS2
     CStringW GetOwnerName(int nA, int nB);
     void SendRequestCubeMode68(__int64 nId);
     int FUN_1410c3000();
@@ -504,3 +508,13 @@ MS2_CHECK_OFFSET(CubeMapInformationService,f480,0x480);
 MS2_CHECK_OFFSET(CubeMapInformationService,f490,0x490);
 MS2_CHECK_OFFSET(CubeMapInformationService,f498,0x498);
 MS2_CHECK_SIZE(CubeMapInformationService,0x4a8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CubeMapInformationService__FUN_1410c3470
+inline int CubeMapInformationService::FUN_1410c3470() { return f2f8; }
+#endif
+#ifndef MS2_GMS2_SKIP_CubeMapInformationService__FUN_1410c34b0
+inline int CubeMapInformationService::FUN_1410c34b0() { return f2fc; }
+#endif
+#endif  // MS2_GMS2

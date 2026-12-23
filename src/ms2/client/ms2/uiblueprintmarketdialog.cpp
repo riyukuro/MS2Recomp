@@ -71,6 +71,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/placeholder/cinputkeyhandler.h"  // C3: CInputKeyHandler::FUN_14116d9c0
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 #define MS2_ASCRIPT_INL_ASSERT(line, expression) \
     (void)((!!(expression)) || (_wassert(_CRT_WIDE(#expression), L"e:\\build\\kr\\22_04\\ms2code\\client\\gfxlib\\ascript.inl", (unsigned)(line)), 0))
 
@@ -156,10 +160,12 @@ template <class T> MS2Ptr<T> Unk_BpCreate(int nMovieId, const Scaleform::GFx::Va
 
 template <> MS2Ptr<ASDropdownMenu> Unk_BpCreate<ASDropdownMenu>(int nMovieId, const Scaleform::GFx::Value& v);
 template <> MS2Ptr<ASTextInput> Unk_BpCreate<ASTextInput>(int nMovieId, const Scaleform::GFx::Value& v);
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASButton> AScript::FUN_140bbe640<ASButton>(const CString& strName, MS2Ptr<ASButton>& outChild);
 template <> MS2Ptr<ASDropdownMenu> AScript::FUN_140bbe7c0<ASDropdownMenu>(const CString& strName, MS2Ptr<ASDropdownMenu>& outChild);
 template <> MS2Ptr<ASTextInput> AScript::FUN_140bbe880<ASTextInput>(const CString& strName);
 template <> MS2Ptr<ASTextInput> AScript::FUN_140bbe940<ASTextInput>(const CString& strName, MS2Ptr<ASTextInput>& outChild);
+#endif  // !MS2_GMS2
 template <> TMarketBillDataParam::BuyCallback& TMarketBillDataParam::BuyCallback::operator=(const Delegate& o);
 template <> TMarketBillDataParam::GiftCallback& TMarketBillDataParam::GiftCallback::operator=(const Delegate& o);
 
@@ -201,11 +207,23 @@ void UIBlueprintMarketDialog::OnLoadComplete()
 {
     UIDialog::OnLoadComplete();
     do { m_30->FUN_140bbe640<ASButton>("m_search", m_search);
+#ifndef MS2_GMS2
     if (m_search == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(0x4f), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+    if (m_search == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
     do { m_30->FUN_140bbe940<ASTextInput>("m_inputSearch", m_inputSearch);
+#ifndef MS2_GMS2
     if (m_inputSearch == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(0x50), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+    if (m_inputSearch == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
     do { m_30->FUN_140bbe7c0<ASDropdownMenu>("m_sort", m_sort);
+#ifndef MS2_GMS2
     if (m_sort == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(0x51), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+    if (m_sort == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
     if (m_search.get() != 0)
         m_search->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIBlueprintMarketDialog::OnSearch), 0);
     ASObj data(2);
@@ -428,7 +446,7 @@ void UIBlueprintMarketDialog::ShowSearchResult(int nPage, int nFirst, int nLast,
         ASObj info(2);
         info.SetBoolMember("isPrevList", bPrev);
         info.SetIntMember("curPage", nPage);
-        info.SetBoolMember("isSearchItemLink", false);
+        info.SetBoolMember /*GMS2 info.PutBool*/("isSearchItemLink", false);
         info.SetBoolMember("isEndPage", bEndPage);
         m_30->FUN_140bbeb40("buildItemList", items, nCount, true, Scaleform::GFx::Value(info.GetValue()));
         if (!strNotice.IsEmpty() && bFirstPage && nCount == 0)
@@ -516,7 +534,7 @@ MS2Ptr<TMeratMarketBillDataParam> UIBlueprintMarketDialog::CreateBillParam(const
 MS2_REPLACE_METHOD(0x140bbc280, UIBlueprintMarketDialog, CreateBillParam, 0, 0);
 
 // @0x140bbc510
-void UIBlueprintMarketDialog::BuildPage(int nFirst, int nLast)
+void /*GMS2 __declspec(noinline) void*/ UIBlueprintMarketDialog::BuildPage(int nFirst, int nLast)
 {
     if (m_30 == 0)
         return;
@@ -812,6 +830,7 @@ template <> MS2Ptr<ASTextInput> Unk_BpCreate<ASTextInput>(int nMovieId, const Sc
     return sp;
 }
 
+#ifndef MS2_GMS2
 // @0x140bbe640
 template <> MS2Ptr<ASButton> AScript::FUN_140bbe640<ASButton>(const CString& strName, MS2Ptr<ASButton>& outChild)
 {
@@ -819,6 +838,7 @@ template <> MS2Ptr<ASButton> AScript::FUN_140bbe640<ASButton>(const CString& str
     outChild = FUN_140acce30<ASButton>(strName);
     return outChild;
 }
+#endif  // !MS2_GMS2
 
 // @0x140bbe700
 MS2Ptr<ASDropdownMenu> AScript::GetDropdownMenu(const CString& strName)
@@ -829,6 +849,7 @@ MS2Ptr<ASDropdownMenu> AScript::GetDropdownMenu(const CString& strName)
     return MS2Ptr<ASDropdownMenu>(0);
 }
 
+#ifndef MS2_GMS2
 // @0x140bbe7c0
 template <> MS2Ptr<ASDropdownMenu> AScript::FUN_140bbe7c0<ASDropdownMenu>(const CString& strName, MS2Ptr<ASDropdownMenu>& outChild)
 {
@@ -836,7 +857,9 @@ template <> MS2Ptr<ASDropdownMenu> AScript::FUN_140bbe7c0<ASDropdownMenu>(const 
     outChild = GetDropdownMenu(strName);
     return outChild;
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140bbe880
 template <> MS2Ptr<ASTextInput> AScript::FUN_140bbe880<ASTextInput>(const CString& strName)
 {
@@ -845,7 +868,9 @@ template <> MS2Ptr<ASTextInput> AScript::FUN_140bbe880<ASTextInput>(const CStrin
         return Unk_BpCreate<ASTextInput>(m_nMovieId, v);
     return MS2Ptr<ASTextInput>(0);
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140bbe940
 template <> MS2Ptr<ASTextInput> AScript::FUN_140bbe940<ASTextInput>(const CString& strName, MS2Ptr<ASTextInput>& outChild)
 {
@@ -853,9 +878,10 @@ template <> MS2Ptr<ASTextInput> AScript::FUN_140bbe940<ASTextInput>(const CStrin
     outChild = FUN_140bbe880<ASTextInput>(strName);
     return outChild;
 }
+#endif  // !MS2_GMS2
 
 // @0x140bbeaa0
-inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, const ASDataProvider& a1)
+inline /*GMS2 __forceinline*/ Scaleform::GFx::Value AScript::Invoke(const char* szMethod, const ASDataProvider& a1)
 {
     ASArgList args;
     args.resize(1);
@@ -864,7 +890,7 @@ inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, const ASDataP
 }
 
 // @0x140bbeb40
-Scaleform::GFx::Value AScript::FUN_140bbeb40(const char* szMethod, const ASArray& a1, int a2, bool a3, Scaleform::GFx::Value a4)
+Scaleform::GFx::Value /*GMS2 Value __forceinline*/ AScript::FUN_140bbeb40(const char* szMethod, const ASArray& a1, int a2, bool a3, Scaleform::GFx::Value a4)
 {
     ASArgList args;
     args.resize(4);
@@ -876,7 +902,7 @@ Scaleform::GFx::Value AScript::FUN_140bbeb40(const char* szMethod, const ASArray
 }
 
 // @0x140bbec80
-Scaleform::GFx::Value AScript::FUN_140bbec80(const char* szMethod, ASDataProvider a1, int a2, bool a3)
+Scaleform::GFx::Value /*GMS2 Value __forceinline*/ AScript::FUN_140bbec80(const char* szMethod, ASDataProvider a1, int a2, bool a3)
 {
     ASArgList args;
     args.resize(3);
@@ -935,20 +961,32 @@ TMeratMarketBillDataParam::TMeratMarketBillDataParam()
 }
 
 // @0x140bbfb50
+#ifndef MS2_GMS2
 TMarketBillDataParam::TooltipCallback::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+#endif  // !MS2_GMS2
 // @0x140bbfbb0
+#ifndef MS2_GMS2
 template <> TMarketBillDataParam::CancelCallback::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+#endif  // !MS2_GMS2
 // @0x140bbfc10
+#ifndef MS2_GMS2
 template <> TMarketBillDataParam::BuyCallback::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+#endif  // !MS2_GMS2
 // @0x140bbfc70
+#ifndef MS2_GMS2
 template <> TMarketBillDataParam::GiftCallback::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+#endif  // !MS2_GMS2
 
 // @0x140bbfe00
 TMarketBillDataParam::TooltipCallback::DelegateImplBase::~DelegateImplBase() {}
 // @0x140bbfe20
+#ifndef MS2_GMS2
 template <> TMarketBillDataParam::BuyCallback::DelegateImplBase::~DelegateImplBase() {}
+#endif  // !MS2_GMS2
 // @0x140bbfe40
+#ifndef MS2_GMS2
 template <> TMarketBillDataParam::GiftCallback::DelegateImplBase::~DelegateImplBase() {}
+#endif  // !MS2_GMS2
 
 // @0x140bbfe60
 Unk_MmViewScope::~Unk_MmViewScope()

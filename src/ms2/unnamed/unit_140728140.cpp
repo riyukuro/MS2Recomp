@@ -69,6 +69,19 @@ static void ParseUShortList(CStringW& str, std::vector<unsigned short>& rOut, co
     }
 }
 
+
+#ifdef MS2_GMS2
+static void ParseUIntList(CStringW& str, std::vector<unsigned int>& rOut, const wchar_t* pszSep)
+{
+    int nPos = 0;
+    CStringW strToken = str.Tokenize(pszSep, nPos);
+    while (!strToken.IsEmpty())
+    {
+        rOut.push_back(_wtoi(strToken));
+        strToken = str.Tokenize(pszSep, nPos);
+    }
+}
+#endif  // MS2_GMS2
 // @0x140729460
 #undef MS2_THIS_FILE
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\tinyxmlhelper.h"
@@ -93,10 +106,17 @@ static int FUN_140729460(TiXmlElement* pElem, const char* pszName, int* pnOut)
 
 // @0x140728140
 CPetData::CPetData()
+#ifndef MS2_GMS2
     : m_nType(0), m_bEnablePetExtraction(false), m_bCollectPreview(true), m_nCollectGroupId(0), m_nTamingGroupId(0),
       m_passiveSkills(17, 0.75f, 0.25f, 2.25f, 10), m_fWarpDistance(1500.0f), m_fTraceDistance(300.0f),
       m_fBattleTraceDistance(600.0f), m_fNameTagOffsetY(0.0f), m_nSlotNum(0), m_nOptionLevel(0),
       m_fConstantOptionFactor(0.0f), m_nItemIds(0), m_nId(0)
+#else   // MS2_GMS2
+    : m_nType(0), m_nId(0), m_nNpcId(0), m_nCollectGroupId(0), m_bCollectPreview(true), m_nTamingGroupId(0),
+      m_passiveSkills(17, 0.75f, 0.25f, 2.25f, 10), m_fWarpDistance(1500.0f), m_fTraceDistance(300.0f),
+      m_fBattleTraceDistance(600.0f), m_fNameTagOffsetY(0.0f), m_bEnablePetExtraction(false), m_nSlotNum(0),
+      m_nOptionLevel(0), m_fConstantOptionFactor(0.0f), m_itemIds(17, 0.75f, 0.25f, 2.25f, 10)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -115,7 +135,22 @@ bool CPetData::Load(TiXmlElement* pNode)
     XmlGetAttr((class TiXmlElement*)(pNode), "isCollectPreview", m_bCollectPreview);
     XmlGetAttr((class TiXmlElement*)(pNode), "tamingGroupID", m_nTamingGroupId);
     XmlGetAttr((class TiXmlElement*)(pNode), "enablePetExtraction", m_bEnablePetExtraction);
+#ifndef MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pNode), "itemIDs", m_nItemIds);
+#else   // MS2_GMS2
+    XmlGetAttr((class TiXmlElement*)(pNode), "npcID", m_nNpcId);
+    ATL::CAtlArray<unsigned int> itemIds;
+    XmlSplit(Unk_ReadString((class Unk_XmlNode*)(pNode), "itemIDs", CString("")), itemIds, ",");
+    if (itemIds.GetCount() == 0)
+        m_itemIds.SetAt((EPetItemRank)1, m_nId);
+    else if (itemIds.GetCount() == 1)
+        m_itemIds.SetAt((EPetItemRank)1, itemIds[0]);
+    else
+    {
+        for (unsigned int i = 0; i < itemIds.GetCount(); ++i)
+            m_itemIds.SetAt((EPetItemRank)(i + 1), itemIds[i]);
+    }
+#endif  // !MS2_GMS2
     Unk_SplitA(const_cast<CStringA&>(static_cast<const CStringA&>(Unk_ReadString((class Unk_XmlNode*)(pNode), "tamingAiPresets", CString("")))), (ATL::CAtlArray<CStringA>*)(&m_tamingAiPresets), ",");
     unsigned int nSkillId = 0;
     unsigned short nSkillLevel = 0;
@@ -135,7 +170,11 @@ bool CPetData::Load(TiXmlElement* pNode)
         XmlGetAttr((class TiXmlElement*)(pNode), "additionalEffectLevel", strLevels);
         std::vector<unsigned int> ids;
         std::vector<unsigned short> levels;
+#ifndef MS2_GMS2
         FUN_1402929a0(strIds, reinterpret_cast<std::vector<int>&>(ids), L",");
+#else   // MS2_GMS2
+        ParseUIntList(strIds, ids, L",");
+#endif  // !MS2_GMS2
         ParseUShortList(strLevels, levels, L",");
         int nCount = (int)(std::min)(ids.size(), levels.size());
         for (int i = 0; i < nCount; ++i)
@@ -150,9 +189,18 @@ bool CPetData::Load(TiXmlElement* pNode)
 // @0x1407287e0
 int CPetData::GetItemId(int nKind)
 {
+#ifndef MS2_GMS2
     if (m_nItemIds == 0)
         return m_nId;
     return m_nItemIds;
+#else   // MS2_GMS2
+    int nItemId = 0;
+    if (m_itemIds.GetCount() == 1)
+        m_itemIds.Lookup((EPetItemRank)1, nItemId);
+    else
+        m_itemIds.Lookup((EPetItemRank)nKind, nItemId);
+    return nItemId;
+#endif  // !MS2_GMS2
 }
 
 // @0x140728820
@@ -176,6 +224,13 @@ bool CPetDataTable::Load()
     return true;
 }
 
+
+#ifdef MS2_GMS2
+int CPetDataTable::Contains(CString strKfm)
+{
+    return m_petsByKfm.Lookup(strKfm) != 0;
+}
+#endif  // MS2_GMS2
 // @0x140728a70
 bool CPetDataTable::LoadProperties()
 {
@@ -189,8 +244,11 @@ bool CPetDataTable::LoadProperties()
         Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml 형식이 잘못 되었습니다[<ms2> {0}]", strPath);
         return false;
     }
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_lock, 1);
     SetPath(CString(strPath));
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     m_pets.RemoveAll();
     m_petsByKfm.RemoveAll();
     std::vector<TiXmlElement*> nodes;
@@ -209,9 +267,15 @@ bool CPetDataTable::LoadProperties()
             continue;
         }
         m_pets.SetAt(spPet->GetId(), spPet);
+#ifndef MS2_GMS2
         if (spPet->m_nType == 1 && spPet->m_nTamingGroupId != 0)
         {
             MS2Ptr<CNpcData> spNpc = FindNpcData(spPet->GetId());
+#else   // MS2_GMS2
+        if (spPet->m_nType == 1 && spPet->m_nNpcId != 0 && spPet->m_nTamingGroupId != 0)
+        {
+            MS2Ptr<CNpcData> spNpc = FindNpcData(spPet->m_nNpcId);
+#endif  // !MS2_GMS2
             if (spNpc.get() != 0)
             {
                 if (Contains(spNpc->m_model.m_strKfm))
@@ -246,10 +310,14 @@ bool CPetDataTable::LoadCollectGroups()
 // @0x1407290f0
 CPetDataTable::PetPtr CPetDataTable::Find(unsigned int nPetId)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_lock, 1);
     if (FUN_1401d1320(&static_cast<CCacheData&>(*this)) != 0)
         LoadProperties();
     PetPtr spPet;
+#else   // MS2_GMS2
+    PetPtr spPet;
+#endif  // !MS2_GMS2
     m_pets.Lookup(nPetId, spPet);
     return spPet;
 }
@@ -257,14 +325,19 @@ CPetDataTable::PetPtr CPetDataTable::Find(unsigned int nPetId)
 // @0x1407291c0
 CPetDataTable::PetPtr CPetDataTable::Find(CString strKfm)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_lock, 1);
     if (FUN_1401d1320(&static_cast<CCacheData&>(*this)) != 0)
         LoadProperties();
     PetPtr spPet;
+#else   // MS2_GMS2
+    PetPtr spPet;
+#endif  // !MS2_GMS2
     m_petsByKfm.Lookup(strKfm, spPet);
     return spPet;
 }
 
+#ifndef MS2_GMS2
 // @0x1407292a0
 int CPetDataTable::Contains(CString strKfm)
 {
@@ -273,3 +346,5 @@ int CPetDataTable::Contains(CString strKfm)
         LoadProperties();
     return m_petsByKfm.Lookup(strKfm) != 0;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2

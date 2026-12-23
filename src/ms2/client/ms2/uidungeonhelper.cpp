@@ -72,6 +72,10 @@
 #include "ms2/client/ms2/uimessageboxdata.h"
 #include "ms2/placeholder/formatstringid.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // Unit-local declarations; the unidentified names describe uses rather than original class names.
 class CMyCharacter* GetMyCharacter();   // C3: was GetMyCharacter
 __int64 GetServerTime();
@@ -169,12 +173,20 @@ UIDungeonSearchUnitedReward::UIDungeonSearchUnitedReward()
 {
 }
 
+#ifndef MS2_GMS2
 #define DH_BIND(call, member, line) do { \
     call; \
     if (member == NULL) \
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", \
                                                   MS2_THIS_FILE, MS2_LINE(line), __FUNCTION__)); \
 } while (0)
+#else   // MS2_GMS2
+#define DH_BIND(call, member, line) do { \
+    call; \
+    if (member == NULL) \
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); \
+} while (0)
+#endif  // !MS2_GMS2
 
 // @0x140e12e40
 bool UIDungeonSearchUnitedReward::Init(MS2Ptr<ASMovieClip> root)
@@ -292,7 +304,7 @@ bool UIDungeonSearchUnitedReward::SendRoomDungeon(int nResult, const CMsgBoxData
 {
     if (nResult == 0) {
         COutPacket packet(static_cast<int>(SendOp::RoomDungeon), 0);
-        packet.Encode1(0x15);
+        packet.Encode1(0x15 /*GMS2 0x16*/);
         FUN_140710590(packet);
     }
     return true;

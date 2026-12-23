@@ -90,9 +90,19 @@ public:
     void Reset();
     __int64 p00; CStringW name; CString code; int f18; CStringW f20,f28; CString f30;
     __int64 f38,f40; CStringW f48; __int64 f50,f58; int f60; __int64 f68,f70; CStringW f78;
+#ifndef MS2_GMS2
     int f80,f84,f88,f8c,f90,f94,f98,f9c,fa0,fa4,fa8,fac,fb0,fb4,fb8,fbc; __int64 fc0,fc8; Unk_GuildArray array;
+#else   // MS2_GMS2
+    int f80,f84,f88,f8c,f90,f94,f98,f9c,fa0,fa4,fa8,fb8,fbc; __int64 fc0,fc8; ATL::CAtlArray<unsigned char> array;
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_GuildProfile,0xf0);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_OFFSET(Unk_GuildProfile, fb8, 0xac);
+MS2_GMS2_CHECK_OFFSET(Unk_GuildProfile, array, 0xc8);
+MS2_GMS2_CHECK_SIZE(Unk_GuildProfile, 0xe8);
+#endif  // MS2_GMS2
 class CGuildPVPHistoryData : public CPtred {
 public:
     CGuildPVPHistoryData();
@@ -253,7 +263,12 @@ public:
     void ReadPacket(CInPacket* in);
     void Write(COutputStream& out);
     void ReadStream(CInputStream& in);
+#ifndef MS2_GMS2
     __int64 f18; Unk_GuildMemberData data; int fb0,fb4; CStringW fb8; int fc0; __int64 fc8,fd0,fd8; int fe0,fe4,fe8,fec,ff0; __int64 ff8; CGuildMemberRaid raid; int f158;
+#else   // MS2_GMS2
+    __int64 f18; Unk_GuildMemberData data; int fb0,fb4; CStringW fb8; __int64 fc8,fd0,fd8; int fe0,fe4,fe8,fec,ff0; __int64 ff8; CGuildMemberRaid raid; int f158;
+    static int fc0;       // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuildMember,0x160);
 
@@ -368,6 +383,10 @@ public:
     CStringW FUN_1404ccfa0(); void FUN_1404cd030(CStringW v);
     CStringW GetNotice(); void SetNotice(CStringW v);
     int GetCapacity(); void SetMaxMemberCount(int v);
+
+#ifdef MS2_GMS2
+    int CanExtendCapacity();                            // the bought capacity exists (old guild system) and is below 70
+#endif  // MS2_GMS2
     void SetMaster(__int64 a,__int64 b,CStringW c,int unused);   // every caller passes 1 as the last argument
     __int64 FUN_1404cd3b0(); __int64 FUN_1404cd420(); CStringW GetMasterName();
     __int64 FUN_1404cd530(); void FUN_1404cd5b0(__int64 v);
@@ -453,7 +472,12 @@ public:
     // @0x1404d3fe0 / 0x1404d4060: the Unk_GuildStrRec (de)serializers are free helpers in guilddef_1.cpp.
     CLockCriticalSection lock; __int64 f38; CStringW f40; CString f48; int f50; CStringW f58,f60; __int64 f68,f70,f78; CStringW f80; __int64 f88,f90; CStringW f98;
     ATL::CAtlArray<MS2Ptr<CGuildGrade> > fa0; int fc0,fc4; __int64 fc8,fd0; CStringW fd8; Unk_GuildSeason season;   // MS2: fa0 holds the grades (CAtlArray<MS2Ptr<CGuildGrade>> RemoveAll 0x1404f86e0 / SetCount 0x1404f9b50 / SetAt 0x1404f9730)
+#ifndef MS2_GMS2
     int f130,f134,f138,f13c,f140,f144,f148,f14c,f150=1000,f154,f158,f15c,f160,f164,f168,f16c;
+#else   // MS2_GMS2
+    int f130,f134,f138,f13c,f140,f144,f148,f14c,f150=1000,f154,f158,f15c,f160,f168,f16c;
+    static int f164;   // not a member in GMS2
+#endif  // !MS2_GMS2
     ATL::CAtlMap<int,Unk_GuildStrEntry> f170; CGuildStorage storage;
     ATL::CAtlMap<int,MS2Ptr<CGuildSkill> > f238;                 // skills by id
     ATL::CAtlMap<int,MS2Ptr<CGuildCustomEvent> > f280;           // custom events by id

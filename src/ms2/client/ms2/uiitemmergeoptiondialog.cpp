@@ -213,7 +213,7 @@ public:
 };
 
 // The npc talk state is TSingleton<UITalkManager>; the local player's record (FUN_1401d3200).
-class Unk_MergePlayerCfg { public: char m_pad_00[0x69f8]; Common::Constants::Value<int> m_talk; };
+class Unk_MergePlayerCfg { public: char m_pad_00[0x69f8 /*GMS2 0x7000*/]; Common::Constants::Value<int> m_talk; };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 // The inventory.
@@ -244,6 +244,28 @@ CStringW GetStringByKey(CStringW strKey);
 template <class T1> CStringW FUN_14028dfa0(CStringW strKey, const T1& a1);
 template <class T1, class T2> CStringW FUN_14028dfa0(CStringW strKey, const T1& a1, const T2& a2);
 CStringW FUN_1409404f0(__int64 nMeso);                      // a meso amount as text
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/options_gms2.h"
+CStringW FUN_14083cb20(const CStringW& str);
+
+// The name of a numbered script member ("option1", "step1").
+template <class T> inline CString NumberedName(const char* szFormat, T n)
+{
+    return StringFormat(szFormat, n);
+}
+
+// The place of an uid in a list, -1 when it is not there.
+inline int FindUid(const ATL::CAtlArray<unsigned __int64>& uids, const unsigned __int64& nUid)
+{
+    for (int i = 0; i < (int)uids.GetCount(); i++)
+    {
+        if (uids[i] == nUid)
+            return i;
+    }
+    return -1;
+}
+#endif  // MS2_GMS2
 CStringW FUN_141811980(int nTable, int nId);
 void ShowSystemNotice(const CStringW& text, int nA, int nB);
 void FUN_1412751b0(const CStringW& text, int n);
@@ -267,7 +289,7 @@ CStringW GetSATypeName(int nSpecial);                       // the special abili
 CStringW FormatInt(int n);                              // an integer as text
 CStringW FormatRatePercent(float f);                            // a rate as text
 CStringW FUN_1409e0970(int nStat, int nValue);              // a stat value as an integer text
-CStringW FUN_1409e0bf0(int nStat, int nValue);              // a stat value as a rate text
+CStringW FUN_1409e0bf0(int nStat, int /*GMS2 float*/ nValue);              // a stat value as a rate text
 CStringW FUN_140631600(int nStat, BaseOption* pOption);     // the option line of a stat
 CStringW FUN_140631830(int nSpecial, int nValue, CItemData* pData);   // the option line of a special ability
 struct SpecialAbilityInfo;
@@ -298,6 +320,7 @@ MS2Ptr<CItem> UIItemMergeOptionDialog::FindMergeItem(unsigned __int64 nUid)
     return FUN_1419be700(nUid);
 }
 
+#ifndef MS2_GMS2
 // @0x1419d2db0
 void UIItemMergeOptionDialog::SetPhase(int nPhase)
 {
@@ -366,6 +389,64 @@ UIItemMergeOptionDialog::UIItemMergeOptionDialog()
     m_optionOrder[std::make_pair((Unk_StatType)5, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
     m_optionOrder[std::make_pair((Unk_StatType)-1, (Unk_SocketSpecialStat)55)] = (int)m_optionOrder.size();
 }
+#else   // MS2_GMS2
+UIItemMergeOptionDialog::UIItemMergeOptionDialog()
+{
+    m_nItemUid = 0;
+    m_nMaterialUid = 0;
+    m_2c = 0x1b;
+    m_optionOrder[std::make_pair((Unk_StatType)4, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)7, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)10, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)0, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)1, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)2, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)3, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)14, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)27, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)33, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)23, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)24, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)31, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)26)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)27)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)15, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)17, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)18, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)24)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)25)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)19)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)18)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)23)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)22)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)20)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)21)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)12)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)7)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)16)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)13, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)35)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)54)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)20, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)25, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)26, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)16, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)19, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)37)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)38)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)29)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)28)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)33)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)32)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)30)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)31)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)21, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)34)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)36)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)5, (Unk_SocketSpecialStat)0)] = (int)m_optionOrder.size();
+    m_optionOrder[std::make_pair((Unk_StatType)35, (Unk_SocketSpecialStat)55)] = (int)m_optionOrder.size();
+}
+#endif  // !MS2_GMS2
 
 // @0x1419ce3d0
 UIItemMergeOptionDialog::~UIItemMergeOptionDialog()
@@ -404,13 +485,17 @@ void UIItemMergeOptionDialog::OnLoadComplete()
 {
     UIDialog::OnLoadComplete();
     ((class Unk_ItemEventSystem*)GetItemEventDispatcher())->FUN_1419cae20(this);
+#ifndef MS2_GMS2
     SetPhase(0);
+#endif  // !MS2_GMS2
     ResetMergeItems();
     ShowMergePrice(MS2Ptr<CItem>(0));
     if (m_30.get() != 0)
         static_cast<ASObj*>(m_30.operator->())->SetBoolMember("m_useDebug", ((class Unk_MergeFeature*)FUN_14025e7c0())->IsDebugMode());
     TSingleton<CUIService>::GetInstance()->FUN_141adc190();
+#ifndef MS2_GMS2
     RequestInfo();
+#endif  // !MS2_GMS2
 }
 
 // @0x1419ce750
@@ -419,10 +504,12 @@ void UIItemMergeOptionDialog::vfunc_67()
     FUN_14123a190(GetTypeName() + "_MergeSlotBag");
     FUN_14123a190(GetTypeName() + "_MaterialSlotBag");
     UIDialog::vfunc_67();
+#ifndef MS2_GMS2
     m_nItemUid = 0;
     m_nMaterialUid = 0;
     m_bSpecial = false;
     SetPhase(0);
+#endif  // !MS2_GMS2
     ((class Unk_ItemEventSystem*)GetItemEventDispatcher())->FUN_1419caeb0(this);
 }
 
@@ -433,8 +520,10 @@ int UIItemMergeOptionDialog::vfunc_13()
         return 0;
     if (((class Unk_MergeFeature*)FUN_14025e7c0())->IsActionKeyPressed(0x493e2, 0, 0) || ((class Unk_MergeFeature*)FUN_14025e7c0())->IsEscapePressed())
     {
+#ifndef MS2_GMS2
         if (GetPhase() == 4 || GetPhase() == 5)
             return 1;
+#endif  // !MS2_GMS2
     }
     return 0;
 }
@@ -450,8 +539,14 @@ void UIItemMergeOptionDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const CSt
     UIObject::vfunc_45(pRetVal, strMethod, pArgs);
     if (_stricmp("isMergeable", strMethod) == 0)
     {
+#ifndef MS2_GMS2
         Scaleform::GFx::Value value(true);
         *pRetVal = value;
+#else   // MS2_GMS2
+        Scaleform::GFx::Value value;
+        value.SetBoolean(true);
+        *pRetVal = value;
+#endif  // !MS2_GMS2
     }
     else if (_stricmp("getTooltipByGUID", strMethod) == 0)
     {
@@ -502,6 +597,7 @@ void UIItemMergeOptionDialog::vfunc_43()
         pFallback->vfunc_2(1, 0, 0);
 }
 
+#ifndef MS2_GMS2
 // @0x1419ceea0
 int UIItemMergeOptionDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs)
 {
@@ -584,6 +680,80 @@ int UIItemMergeOptionDialog::vfunc_28(const char* szMethod, const Scaleform::GFx
     }
     return 0;
 }
+#else   // MS2_GMS2
+int UIItemMergeOptionDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs)
+{
+    if (UIDialog::vfunc_28(szMethod, pArgs, nArgs) != 0)
+        return 1;
+    if (_stricmp(szMethod, "onMergeItemSelect") == 0)
+    {
+        ASData data;
+        if (data.SetArgsIfAny(pArgs, nArgs) != 0)
+        {
+            m_nItemUid = FUN_141b71960(data.FUN_1422b8d30());
+            RequestSelection();
+        }
+        return 1;
+    }
+    else if (_stricmp(szMethod, "onMaterialItemSelect") == 0)
+    {
+        ASData data;
+        if (data.SetArgsIfAny(pArgs, nArgs) != 0)
+        {
+            m_nMaterialUid = FUN_141b71960(data.FUN_1422b8d30());
+            RequestPreview();
+        }
+    }
+    if (_stricmp(szMethod, "onMerge") == 0)
+    {
+        ASData data;
+        if (data.SetArgsIfAny(pArgs, nArgs) != 0)
+        {
+            __int64 nItemUid = FUN_141b71960(data.FUN_1422b8d30());
+            __int64 nMaterialUid = FUN_141b71960(data.FUN_1422b8d30());
+            int nError = CheckMerge(nItemUid, nMaterialUid);
+            if (nError != 0)
+            {
+                ShowMergeError(nError);
+                return 1;
+            }
+            MS2Ptr<CItem> spItem = FindMergeItem(nItemUid);
+            if (reinterpret_cast<CItemStatus*>(spItem->GetStatus())->HasGroup4Options())
+            {
+                MS2Ptr<CMsgBoxData> spBox = FUN_140d73f20(GetStringCommonByKey(L"s_item_merge_option_warn"), 1);
+                spBox->Append(nItemUid);
+                spBox->Append(nMaterialUid);
+                spBox->FUN_141a024a0(0);
+                spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemMergeOptionDialog::ConfirmMerge));
+                FUN_140d73c60(spBox);
+            }
+            else
+            {
+                RequestMerge(nItemUid, nMaterialUid);
+            }
+        }
+        return 1;
+    }
+    else if (_stricmp(szMethod, "onShowResult") == 0)
+    {
+        RequestResultTalk();
+        return 1;
+    }
+    else if (_stricmp(szMethod, "onResetDialog") == 0)
+    {
+        ResetMergeItems();
+        ShowMergePrice(MS2Ptr<CItem>(0));
+        return 1;
+    }
+    else if (_stricmp(szMethod, "onDebug") == 0)
+    {
+        if (DAT_143ab2914 >= 50)
+            RequestMaterial();
+        return 1;
+    }
+    return 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x1419cf520
 void UIItemMergeOptionDialog::vfunc_15()
@@ -652,7 +822,7 @@ void UIItemMergeOptionDialog::RefreshSelectedIngredient()
         ASObj obj(2);
         obj.SetStringMember("iconPath", spMaterialData->GetIconPath());
         obj.FUN_1409adc90("itemGrade", spMaterial->GetRarity());
-        obj.SetIntMember("index", Unk_BreakFind(reinterpret_cast<const ATL::CAtlArray<unsigned __int64>&>(m_items190), m_nMaterialUid));
+        obj.SetIntMember("index", Unk_BreakFind /*GMS2 FindUid*/(reinterpret_cast<const ATL::CAtlArray<unsigned __int64>&>(m_items190), m_nMaterialUid));
         obj.SetWStringMember("itemGUID", FUN_141b71910(spMaterial->GetItemUid()));
         m_30->Invoke("setIngredient", obj);
     }
@@ -661,11 +831,17 @@ void UIItemMergeOptionDialog::RefreshSelectedIngredient()
 // @0x1419cfd10
 void UIItemMergeOptionDialog::ApplyMergeItem(MS2Ptr<CItem> spItem)
 {
+
+#ifdef MS2_GMS2
+    MS2Ptr<CItemMergeOptionProxy> spProxy;
+    if (!m_proxies.Lookup(1, spProxy))
+        return;
+#endif  // MS2_GMS2
     int nReady = 1;
     ASObj list(2);
-    for (size_t i = 0; i < m_spProxy->m_ingredients.FUN_14026bee0(); ++i)
+    for (size_t i = 0; i < m_spProxy /*GMS2 spProxy*/->m_ingredients.FUN_14026bee0(); ++i)
     {
-        Unk_IngRef ref = m_spProxy->m_ingredients.FUN_14026bdc0(i);
+        Unk_IngRef ref = m_spProxy /*GMS2 spProxy*/->m_ingredients.FUN_14026bdc0(i);
         MS2Ptr<CItemData> spData = FUN_14053f870(ref->GetItemId());
         if (!spData)
             continue;
@@ -682,7 +858,7 @@ void UIItemMergeOptionDialog::ApplyMergeItem(MS2Ptr<CItem> spItem)
         }
         ASObj entry(2);
         entry.SetStringMember("iconPath", spData->GetIconPath());
-        entry.FUN_1409adc90("itemGrade", GetItemRank(ref->GetItemId()));
+        entry.FUN_1409adc90("itemGrade", GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)GetItemOptionTable())->GetRank*/(ref->GetItemId()));
         entry.SetWStringMember("itemCount", FUN_14028dfa0(strKey, nHave, reinterpret_cast<const unsigned&>(ref->m_c)));
         entry.SetMemberUInt("itemID", ref->GetItemId());
         list.FUN_1409eb270(StringFormat("ingredient{0}", i + 1), entry);
@@ -692,6 +868,7 @@ void UIItemMergeOptionDialog::ApplyMergeItem(MS2Ptr<CItem> spItem)
         m_30->Invoke("setStaticIngredient", list);
 }
 
+#ifndef MS2_GMS2
 // @0x1419d0140
 void UIItemMergeOptionDialog::ShowOptionPreview(MS2Ptr<CItem> spItem)
 {
@@ -774,6 +951,95 @@ void UIItemMergeOptionDialog::ShowOptionPreview(MS2Ptr<CItem> spItem)
     if (m_30.get() != 0)
         m_30->Invoke("setOptionPreview", obj);
 }
+#else   // MS2_GMS2
+// The options the first merge step can roll, with their ranges.
+void UIItemMergeOptionDialog::ShowOptionPreview(MS2Ptr<CItem> spItem)
+{
+    MS2Ptr<CItemMergeOptionProxy> spProxy;
+    if (!m_proxies.Lookup(1, spProxy))
+        return;
+    std::vector<std::pair<Unk_StatType, Unk_SocketSpecialStat> > options;
+    for (POSITION pos = spProxy->m_normal.GetStartPosition(); pos != 0; spProxy->m_normal.GetNext(pos))
+        options.push_back(std::make_pair((Unk_StatType)spProxy->m_normal.GetKeyAt(pos), (Unk_SocketSpecialStat)0));
+    for (POSITION pos = spProxy->m_special.GetStartPosition(); pos != 0; spProxy->m_special.GetNext(pos))
+        options.push_back(std::make_pair((Unk_StatType)0x23, (const Unk_SocketSpecialStat&)spProxy->m_special.GetKeyAt(pos)));
+    std::sort(options.begin(), options.end(), OptionLess(&m_optionOrder));
+    CStringW strResult;
+    int nStep = spProxy->m_nStep;
+    ASObj obj(2);
+    obj.SetIntMember("currentGrade", 1);
+    for (size_t i = 0; i < options.size(); ++i)
+    {
+        int nNormal = options[i].first;
+        int nSpecial = options[i].second;
+        if (nNormal != 0x23)
+        {
+            if (ATL::CAtlMap<MergeNormalOption, CItemMergeOptionVariation>::CPair* pPair = spProxy->m_normal.Lookup((MergeNormalOption)nNormal))
+            {
+                CStringW strText;
+                if (pPair->m_value.m_range.IsSet())
+                {
+                    CStringW strMin = FormatInt((int)pPair->m_value.m_range.m_min);
+                    CStringW strMax = FormatInt((int)pPair->m_value.m_range.m_max);
+                    strText = StringFormat(L"{0} {1}~{2}", GetStatCommonText(nNormal), strMin, strMax);
+                }
+                else if (pPair->m_value.m_rate.IsSet())
+                {
+                    CStringW strMin = FormatRatePercent(pPair->m_value.m_rate.m_min);
+                    CStringW strMax = FormatRatePercent(pPair->m_value.m_rate.m_max);
+                    strText = StringFormat(L"{0} {1}~{2}", GetStatCommonText(nNormal), strMin, strMax);
+                }
+                if (strText.GetLength() != 0)
+                {
+                    if (strResult.GetLength() != 0)
+                        strResult += L"\n";
+                    if (nStep == 1)
+                        strResult += FUN_14028dfa0(CStringW(L"s_item_merge_option_current"), strText);
+                    else
+                        strResult += FUN_14028dfa0(CStringW(L"s_item_merge_option_another"), strText);
+                }
+            }
+        }
+        else if (nSpecial != 0)
+        {
+            if (ATL::CAtlMap<MergeSpecialOption, CItemMergeOptionVariation>::CPair* pPair = spProxy->m_special.Lookup((MergeSpecialOption)nSpecial))
+            {
+                CStringW strText;
+                if (pPair->m_value.m_range.IsSet())
+                {
+                    CStringW strMin = FormatInt((int)pPair->m_value.m_range.m_min);
+                    CStringW strMax = FormatInt((int)pPair->m_value.m_range.m_max);
+                    strText = StringFormat(L"{0} {1}~{2}", GetSATypeName(nSpecial), strMin, strMax);
+                }
+                else if (pPair->m_value.m_rate.IsSet())
+                {
+                    CStringW strMin = FormatRatePercent(pPair->m_value.m_rate.m_min);
+                    CStringW strMax = FormatRatePercent(pPair->m_value.m_rate.m_max);
+                    strText = StringFormat(L"{0} {1}~{2}", GetSATypeName(nSpecial), strMin, strMax);
+                }
+                if (strText.GetLength() != 0)
+                {
+                    if (strResult.GetLength() != 0)
+                        strResult += L"\n";
+                    if (nStep == 1)
+                        strResult += FUN_14028dfa0(CStringW(L"s_item_merge_option_current"), strText);
+                    else
+                        strResult += FUN_14028dfa0(CStringW(L"s_item_merge_option_another"), strText);
+                }
+            }
+        }
+    }
+    CStringW strTitle;
+    if (nStep == 1)
+        strTitle = FUN_14028dfa0(CStringW(L"s_item_merge_option_grade_current"), spProxy->m_nStep);
+    else
+        strTitle = FUN_14028dfa0(CStringW(L"s_item_merge_option_grade_another"), spProxy->m_nStep);
+    obj.SetWStringMember(NumberedName("step{0}", spProxy->m_nStep), strTitle);
+    obj.SetWStringMember(NumberedName("option{0}", spProxy->m_nStep), strResult);
+    if (m_30.get() != 0)
+        m_30->Invoke("setOptionPreview", obj);
+}
+#endif  // !MS2_GMS2
 
 // @0x1419d0ba0
 void UIItemMergeOptionDialog::RefreshMaterialBag()
@@ -788,13 +1054,33 @@ void UIItemMergeOptionDialog::RefreshMaterialBag()
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1419d0d90
 void UIItemMergeOptionDialog::ShowMergePrice(MS2Ptr<CItem> spItem)
 {
     if (MS2Ptr<ASButton> spButton = GetChild<ASButton>("m_merge"))
         spButton->FUN_1422cdfb0(FUN_14028dfa0(CStringW(L"s_item_merge_option_consume_meso"), FUN_1409404f0(m_spProxy->m_nMeso)));
 }
+#else   // MS2_GMS2
+void UIItemMergeOptionDialog::ShowMergePrice(MS2Ptr<CItem> spItem)
+{
+    __int64 nMeso = 0;
+    if (spItem.get() != 0)
+    {
+        MS2Ptr<CItemMergeOptionProxy> spProxy;
+        if (m_proxies.Lookup(1, spProxy))
+            nMeso = spProxy->m_nMeso;
+    }
+    if (MS2Ptr<ASButton> spButton = GetChild<ASButton>("m_merge"))
+    {
+        CStringW strMeso = FUN_14083cb20(FUN_1409404f0(nMeso));
+        CStringW strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_consume_meso"), strMeso);
+        spButton->FUN_1422cdfb0(strText);
+    }
+}
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1419d0ef0
 void UIItemMergeOptionDialog::FUN_1419d0ef0(CInPacket& packet)
 {
@@ -831,6 +1117,7 @@ void UIItemMergeOptionDialog::FUN_1419d0ef0(CInPacket& packet)
         }
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1419d11b0
 void UIItemMergeOptionDialog::FUN_1419d11b0(CInPacket& packet)
@@ -841,15 +1128,30 @@ void UIItemMergeOptionDialog::FUN_1419d11b0(CInPacket& packet)
         m_items190.Add(reinterpret_cast<void*>(packet.ReadInt64()));
     RefreshMaterialBag();
     if (m_30.get() != 0)
+#ifndef MS2_GMS2
         static_cast<Unk_MergeDialogAS*>(m_30.operator->())->FUN_140fdd6b0("setSelectItem", m_nItemUid, m_bSpecial);
+#else   // MS2_GMS2
+        m_30->FUN_140c1c8c0("setSelectItem", m_nItemUid);
+#endif  // !MS2_GMS2
 }
 
 // @0x1419d12f0
 void UIItemMergeOptionDialog::FUN_1419d12f0(CInPacket& packet)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CItemMergeOptionProxy> spProxy(new CItemMergeOptionProxy);
     spProxy->Read(packet);
     m_spProxy = spProxy;
+#else   // MS2_GMS2
+    m_proxies.RemoveAll();
+    int nCount = packet.ReadInt32();
+    for (int i = 0; i < nCount; i++)
+    {
+        MS2Ptr<CItemMergeOptionProxy> spProxy(new CItemMergeOptionProxy);
+        spProxy->Read(packet);
+        m_proxies.SetAt(spProxy->m_nStep, spProxy);
+    }
+#endif  // !MS2_GMS2
     MS2Ptr<CItem> spItem = FindMergeItem(m_nItemUid);
     if (spItem.get() != 0)
     {
@@ -860,6 +1162,7 @@ void UIItemMergeOptionDialog::FUN_1419d12f0(CInPacket& packet)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1419d1490
 void UIItemMergeOptionDialog::FUN_1419d1490(int nNormal, int nSpecial, int nValue)
 {
@@ -908,7 +1211,9 @@ void UIItemMergeOptionDialog::FUN_1419d1490(int nNormal, int nSpecial, int nValu
     }
     SetPhase(4);
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1419d1ad0
 void UIItemMergeOptionDialog::ShowMergeResult(MS2Ptr<CItem> spItem)
 {
@@ -926,6 +1231,56 @@ void UIItemMergeOptionDialog::ShowMergeResult(MS2Ptr<CItem> spItem)
     m_nTalkId = 0;
     SetPhase(6);
 }
+#else   // MS2_GMS2
+void UIItemMergeOptionDialog::ShowMergeResult(MS2Ptr<CItem> spItem)
+{
+    reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetStatValue(0x1b, 0, 0);
+    reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetStatValue(0x1c, 0, 0);
+    reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetStatRate(0x1b, 1, 0);
+    reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetStatRate(0x1c, 1, 0);
+    ASObj obj(2);
+    obj.SetStringMember("iconPath", reinterpret_cast<CItemData*>(spItem->GetData())->GetIconPath());
+    obj.SetIntMember("itemGrade", spItem->GetRarity());
+    obj.SetWStringMember("itemName", spItem->FUN_140528160());
+    for (size_t nGroup = 4; nGroup < 9; nGroup++)
+    {
+        Unk_EnchantMap& stats = reinterpret_cast<CItemStatus*>(spItem->GetStatus())->m_spOption->GetStatMap((int)nGroup);
+        Unk_SocketSpecialMap& specials = reinterpret_cast<CItemStatus*>(spItem->GetStatus())->m_spOption->GetSpecialMap((int)nGroup);
+        for (POSITION pos = stats.GetStartPosition(); pos != 0; stats.GetNext(pos))
+        {
+            int nStat = stats.GetKeyAt(pos);
+            MS2Ptr<StatOption> spOption(stats.GetValueAt(pos));
+            if (spOption && spOption->IsSet())
+            {
+                int nStep = (int)nGroup - 3;
+                CStringW strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_result"), nStep, FUN_140631600(nStat, spOption));
+                obj.SetWStringMember(NumberedName("option{0}", nGroup - 3), strText);
+            }
+        }
+        for (POSITION pos = specials.GetStartPosition(); pos != 0; specials.GetNext(pos))
+        {
+            int nSpecial = specials.GetKeyAt(pos);
+            MS2Ptr<SpecialOption> spOption(specials.GetValueAt(pos));
+            if (spOption && spOption->IsSet())
+            {
+                int nStep = (int)nGroup - 3;
+                CStringW strText;
+                if (IsSkillLevelUpTier(nSpecial) != 0)
+                    strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_result"), nStep, GetSATypeName(nSpecial));
+                else
+                    strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_result"), nStep, FUN_140631830(nSpecial, spOption, 0));
+                obj.SetWStringMember(NumberedName("option{0}", nGroup - 3), strText);
+            }
+        }
+    }
+    if (m_30.get() != 0)
+    {
+        m_30->Invoke("setResult", obj);
+        m_30->Invoke("onMerge");
+    }
+    m_nTalkId = 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x1419d1d20
 void UIItemMergeOptionDialog::ShowMergeError(int nError)
@@ -959,6 +1314,7 @@ void UIItemMergeOptionDialog::ShowMergeError(int nError)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1419d2140
 bool UIItemMergeOptionDialog::ConfirmMerge(int nButton, const CMsgBoxData& box)
 {
@@ -967,7 +1323,20 @@ bool UIItemMergeOptionDialog::ConfirmMerge(int nButton, const CMsgBoxData& box)
     RequestMerge();
     return true;
 }
+#else   // MS2_GMS2
+// @gms 0x140da6b90 ?ConfirmMerge@UIItemMergeOptionDialog@@AEAA_NHAEBVCMsgBoxData@@@Z
+bool UIItemMergeOptionDialog::ConfirmMerge(int nButton, const CMsgBoxData& box)
+{
+    if (nButton != 0)
+        return true;
+    __int64 nItemUid = box.FUN_141a02f10(0, 0);
+    __int64 nMaterialUid = box.FUN_141a02f10(1, 0);
+    RequestMerge(nItemUid, nMaterialUid);
+    return true;
+}
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1419d2180
 void UIItemMergeOptionDialog::RequestInfo()
 {
@@ -975,26 +1344,28 @@ void UIItemMergeOptionDialog::RequestInfo()
     packet.WriteUInt8(0);
     FUN_140710590(packet);
 }
+#endif  // !MS2_GMS2
 
 // @0x1419d21e0
-void UIItemMergeOptionDialog::RequestPreview()
+void /*GMS2 __forceinline void*/ UIItemMergeOptionDialog::RequestPreview()
 {
     COutPacket packet(static_cast<int>(SendOp::ItemMerge), 0);
-    packet.WriteUInt8(2);
+    packet.WriteUInt8(2 /*GMS2 1*/);
     packet.WriteInt64(m_nItemUid);
     packet.WriteInt64(m_nMaterialUid);
     FUN_140710590(packet);
 }
 
 // @0x1419d2260
-void UIItemMergeOptionDialog::RequestSelection()
+void /*GMS2 __forceinline void*/ UIItemMergeOptionDialog::RequestSelection()
 {
     COutPacket packet(static_cast<int>(SendOp::ItemMerge), 0);
-    packet.WriteUInt8(1);
+    packet.WriteUInt8(1 /*GMS2 0*/);
     packet.WriteInt64(m_nItemUid);
     FUN_140710590(packet);
 }
 
+#ifndef MS2_GMS2
 // @0x1419d22d0
 void UIItemMergeOptionDialog::RequestMerge()
 {
@@ -1004,7 +1375,18 @@ void UIItemMergeOptionDialog::RequestMerge()
     packet.WriteInt64(m_nMaterialUid);
     FUN_140710590(packet);
 }
+#else   // MS2_GMS2
+__forceinline void UIItemMergeOptionDialog::RequestMerge(__int64 nItemUid, __int64 nMaterialUid)
+{
+    COutPacket packet(static_cast<int>(SendOp::ItemMerge), 0);
+    packet.WriteUInt8(2);
+    packet.WriteInt64(nItemUid);
+    packet.WriteInt64(nMaterialUid);
+    FUN_140710590(packet);
+}
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1419d2350
 void UIItemMergeOptionDialog::RequestChoice(unsigned char nChoice)
 {
@@ -1013,19 +1395,20 @@ void UIItemMergeOptionDialog::RequestChoice(unsigned char nChoice)
     packet.WriteUInt8(nChoice);
     FUN_140710590(packet);
 }
+#endif  // !MS2_GMS2
 
 // @0x1419d23c0
-void UIItemMergeOptionDialog::RequestMaterial()
+void /*GMS2 __forceinline void*/ UIItemMergeOptionDialog::RequestMaterial()
 {
     COutPacket packet(static_cast<int>(SendOp::ItemMerge), 0);
-    packet.WriteUInt8(7);
+    packet.WriteUInt8(7 /*GMS2 5*/);
     packet.WriteInt64(m_nItemUid);
     packet.WriteInt64(m_nMaterialUid);
     FUN_140710590(packet);
 }
 
 // @0x1419d2440
-void UIItemMergeOptionDialog::RequestResultTalk()
+void /*GMS2 __forceinline void*/ UIItemMergeOptionDialog::RequestResultTalk()
 {
     COutPacket packet(static_cast<int>(SendOp::NpcTalk), 0);
     if (TSingleton<UITalkManager>::GetInstance()->FUN_141b213c0() != 0)
@@ -1046,6 +1429,7 @@ void UIItemMergeOptionDialog::RequestResultTalk()
     FUN_140710590(packet);
 }
 
+#ifndef MS2_GMS2
 // @0x1419d2540
 int UIItemMergeOptionDialog::CheckMerge()
 {
@@ -1073,6 +1457,37 @@ int UIItemMergeOptionDialog::CheckMerge()
     }
     return 0;
 }
+#else   // MS2_GMS2
+// @gms 0x140da6cc0 ?CheckMerge@UIItemMergeOptionDialog@@AEAAH_J0@Z
+int UIItemMergeOptionDialog::CheckMerge(__int64 nItemUid, __int64 nMaterialUid)
+{
+    MS2Ptr<CItem> spItem = FindMergeItem(nItemUid);
+    MS2Ptr<CItem> spMaterial = g_143ab2a90.FindItemByUid(nMaterialUid);
+    if (!spItem)
+        return 3;
+    if (!spMaterial)
+        return 4;
+    MS2Ptr<CItemMergeOptionProxy> spProxy;
+    if (m_proxies.Lookup(1, spProxy))
+    {
+        if (DAT_143ab2898 < spProxy->m_nMeso)
+            return 2;
+        for (size_t i = 0; i < spProxy->m_ingredients.FUN_14026bee0(); ++i)
+        {
+            Unk_IngRef ref = spProxy->m_ingredients.FUN_14026bdc0(i);
+            CIngredientInfo* pInfo = ref.get();
+            int nHave;
+            if (pInfo->m_b != 0)
+                nHave = g_143ab2a90.GetItemCountByTag(pInfo->m_b, 0);
+            else
+                nHave = g_143ab2a90.FUN_140a5f180(pInfo->GetItemId(), 0);
+            if (nHave < pInfo->m_c)
+                return 1;
+        }
+    }
+    return 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x1419d27e0
 int UIItemMergeOptionDialog::CanShowTooltip(ItemInfoSlot& slot)
@@ -1082,6 +1497,7 @@ int UIItemMergeOptionDialog::CanShowTooltip(ItemInfoSlot& slot)
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1419d28e0
 CStringW UIItemMergeOptionDialog::GetCurrentOption(MS2Ptr<CItem> spItem)
 {
@@ -1121,7 +1537,9 @@ CStringW UIItemMergeOptionDialog::GetCurrentOption(MS2Ptr<CItem> spItem)
     }
     return CStringW(L"");
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1419d2ca0
 void UIItemMergeOptionDialog::ShowMissingItem(int nItemId)
 {
@@ -1130,6 +1548,7 @@ void UIItemMergeOptionDialog::ShowMissingItem(int nItemId)
     ShowMessageBox(CStringW(strText), 0, 0, CStringW(L""));
     FUN_1412751b0(strText, 0x14);
 }
+#endif  // !MS2_GMS2
 
 // Is the item still in the bag (an equipped one is not)?
 // @0x1419d2df0
@@ -1164,11 +1583,13 @@ static int CompareMergeItems(const void* pLeft, const void* pRight)
     return FUN_1419d2eb0(spLeft) > FUN_1419d2eb0(spRight) ? -1 : 1;
 }
 
+#ifndef MS2_GMS2
 // @0x1419d36b0
 static CItemMergeOptionProxy* NewMergeOptionProxy(void* pUnused)
 {
     return new CItemMergeOptionProxy();
 }
+#endif  // !MS2_GMS2
 
 // The sort functor of the option preview.
 // @0x1419d7300
@@ -1209,6 +1630,7 @@ bool UIItemMergeOptionDialog::OptionLess::operator()(const std::pair<Unk_StatTyp
 //
 //
 
+#ifndef MS2_GMS2
 // @0x1419d7720
 struct Unk_TePtrAccess
 {
@@ -1226,20 +1648,23 @@ static MS2Ptr<CItemMergeOptionProxy>& FUN_1419d7530(MS2Ptr<CItemMergeOptionProxy
     return sp;
 }
 
+#endif  // !MS2_GMS2
 // @0x1419d7570
 CStringW UIItemMergeOptionDialog::OptionLess::GetName(const std::pair<Unk_StatType, Unk_SocketSpecialStat>& option)
 {
-    if (option.first != -1)
+    if (option.first != -1 /*GMS2 0x23*/)
         return GetStatCommonText(option.first);
     if (option.second != 0)
         return GetSATypeName(option.second);
     return CStringW(L"");
 }
 
+#ifndef MS2_GMS2
 static CItemMergeOptionProxy* FUN_1419d7750(void* pUnused)
 {
     return static_cast<CItemMergeOptionProxy*>(InitRefCount(NewMergeOptionProxy(0)));
 }
+#endif  // !MS2_GMS2
 
 // MS2-PIN: ??$?0$$QEAU?$pair@W4Unk_StatType@@W4Unk_SocketSpecialStat@@@std@@$$Z$$V@?$pair@$$CBU?$pair@W4Unk_StatType@@W4Unk_SocketSpecialStat@@@std@@H@std@@QEAA@Upiecewise_construct_t@1@V?$tuple@$$QEAU?$pair@W4Unk_StatType@@W4Unk_SocketSpecialStat@@@std@@@1@V?$tuple@$$V@1@@Z 0x1419d30a0 ; sfk: enum pair retype of ??$?0$$QEAU?$pair@HH@std@@$$Z$$V@?$pair@$$CBU?$pair@HH@std@@H@std@@QEAA@Upiecewise_construct_t@1@V?$tuple@$$QEAU?$pair@HH@std@@@1@V?$tuple@$$V@1@@Z
 // MS2-PIN: ??$?0$$V@?$_Compressed_pair@V?$allocator@U?$_Tree_node@U?$pair@$$CBU?$pair@W4Unk_StatType@@W4Unk_SocketSpecialStat@@@std@@H@std@@PEAX@std@@@std@@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBU?$pair@W4Unk_StatType@@W4Unk_SocketSpecialStat@@@std@@H@std@@@std@@@2@$00@std@@QEAA@U_Zero_then_variadic_args_t@1@@Z 0x1419d30f0 ; sfk: enum pair retype of ??$?0$$V@?$_Compressed_pair@V?$allocator@U?$_Tree_node@U?$pair@$$CBU?$pair@HH@std@@H@std@@PEAX@std@@@std@@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBU?$pair@HH@std@@H@std@@@std@@@2@$00@std@@QEAA@U_Zero_then_variadic_args_t@1@@Z

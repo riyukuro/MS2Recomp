@@ -143,7 +143,11 @@ public:
     TSingleton();                                                       // 0x140af5dd0 (inline, camera.cpp)
     virtual ~TSingleton() { s_instance = 0; }                           // 0x140af6a20
     static CameraMgr* s_instance;                                       // 0x143ab3700
+#ifndef MS2_GMS2
     static CameraMgr* GetInstance();                    // 0x1409478c0
+#else   // MS2_GMS2
+    static CameraMgr* GetInstance() { return s_instance; }
+#endif  // !MS2_GMS2
 };
 
 typedef ATL::CRBMap<egf::Entity*, Unk_CameraSetup> Unk_EntityCameraSetupMap;
@@ -241,9 +245,17 @@ public:
     void FUN_140ad4ff0(float f);                                        // (another obj)
 
     // @0x140af2520
+#ifndef MS2_GMS2
     CCameraMode* GetMode() { return m_spMode.get(); }
+#else   // MS2_GMS2
+    CCameraMode* GetMode();
+#endif  // !MS2_GMS2
     // @0x140af24f0
+#ifndef MS2_GMS2
     CCameraMode* GetTargetMode() { return m_spTargetMode.get(); }
+#else   // MS2_GMS2
+    CCameraMode* GetTargetMode();
+#endif  // !MS2_GMS2
     // @0x140af7e30
     int GetModeType() { if (m_spMode.get()) return m_spMode->vfunc_1(); return 0; }
     // @0x140af7f00
@@ -261,7 +273,11 @@ public:
     // @0x140af8290
     Vector3 FUN_140af8290() { if (m_spMode.get()) return m_spMode->FUN_140af8260(); return g_143b01a60; }
     // @0x140aed720
+#ifndef MS2_GMS2
     void FUN_140aed720(const Unk_CameraSetting& setting) { m_setting = setting; }
+#else   // MS2_GMS2
+    void FUN_140aed720(const Unk_CameraSetting& setting);
+#endif  // !MS2_GMS2
     // @0x140af7f70
     egf::Entity* FUN_140af7f70() { return (m_pCamera && m_pCamera->GetCameraEntity()) ? m_pCamera->GetCameraEntity() : 0; }
     // @0x140af9a70
@@ -315,9 +331,24 @@ public:
     std::map<DWORD, DWORD> m_290;                                                 // +0x290
     MS2Ptr<CMapCameraData> m_spMapCameraData;                           // +0x2a0
     Unk_EntityCameraSetupMap m_entitySetups;                            // +0x2b0
+#ifndef MS2_GMS2
     CCacheData m_testCache;                                             // +0x2e0
     CCacheData m_mapCache;                                              // +0x308
+#endif  // !MS2_GMS2
 };
+
+#ifdef MS2_GMS2
+// Units that call it in the image get the SKIP macro.
+#ifndef MS2_GMS2_SKIP_CameraMgr__GetMode
+inline CCameraMode* CameraMgr::GetMode() { return m_spMode.get(); }
+#endif
+#ifndef MS2_GMS2_SKIP_CameraMgr__GetTargetMode
+inline CCameraMode* CameraMgr::GetTargetMode() { return m_spTargetMode.get(); }
+#endif
+#ifndef MS2_GMS2_SKIP_CameraMgr__FUN_140aed720
+inline void CameraMgr::FUN_140aed720(const Unk_CameraSetting& setting) { m_setting = setting; }
+#endif
+#endif  // MS2_GMS2
 MS2_CHECK_SIZE(CameraMgr, 0x330);
 MS2_CHECK_OFFSET(CameraMgr, m_flyBy, 0x34);
 MS2_CHECK_OFFSET(CameraMgr, m_savedSettings, 0xb8);
@@ -331,3 +362,24 @@ MS2_CHECK_OFFSET(CameraMgr, m_spMapCameraData, 0x2a0);
 MS2_CHECK_OFFSET(CameraMgr, m_entitySetups, 0x2b0);
 MS2_CHECK_OFFSET(CameraMgr, m_testCache, 0x2e0);
 MS2_CHECK_OFFSET(CameraMgr, m_mapCache, 0x308);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CameraMgr__FUN_140a18070
+inline int CameraMgr::FUN_140a18070() { return m_1b0; }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_CameraFlyBy__ctor
+inline Unk_CameraFlyBy::Unk_CameraFlyBy()
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CameraMgr__FUN_140b67d10
+inline float CameraMgr::FUN_140b67d10()   // C3: was Unk_CameraManager::FUN_140b67d10
+{
+    MS2Ptr<CCameraMode>& spMode = *(MS2Ptr<CCameraMode>*)((char*)this + 0x118);     // the current camera mode
+    if (spMode.get())
+        return spMode->vfunc_17();
+    return 0.0f;
+}
+#endif
+#endif  // MS2_GMS2

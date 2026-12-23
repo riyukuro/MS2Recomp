@@ -6,6 +6,11 @@
 #include <NiColor.h>
 #include <set>
 #include "ms2/commonfiles/pvpinfo.h"           // MS2Ptr<CPvPInfo> at PC+0x1240 (PC::GetPvPInfo copies it inline)
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/syncvaluemap.h"
+class CPotentialAbilityManager;
+#endif  // MS2_GMS2
 class CItem;
 class NiAVObject;
 class NiColor;
@@ -72,6 +77,10 @@ struct Unk_PCEquipSet
     void FUN_1411e7680();                                   // refresh (CEquipment)
     MS2Ptr<CEquipmentSlotLayerInfo> GetTitle();            // 0x140d29440 the codi (outfit) tab period (defined in unit_140d1ae30)
     unsigned char unknown0[0x188];
+
+#ifdef MS2_GMS2
+    unsigned char m_gms188[0x730];
+#endif  // MS2_GMS2
     MS2Ptr<CEquipmentSlotLayerInfo> m_spTitle;              // +0x188 (new CEquipmentSlotLayerInfo(2))
 };   // FUN_1411e1780 (itemgem.cpp): the worn item of an equip slot   // the PC's equipment holder (+0xde0); methods FUN_1411e3de0/e3000/e22c0
 class Unk_PCD88;      // +0xd88 target (ClonePC::vfunc_12 releases it via FUN_140a35900)
@@ -136,9 +145,15 @@ public:
     virtual void vfunc_44(void* p);                         // 44 0x14165dd80
     virtual void vfunc_52(double fTime);                    // 52 0x141651d80
     virtual int vfunc_57();                                 // 57 0x141653ce0
+#ifndef MS2_GMS2
     virtual CString vfunc_60();                             // 60 0x141658a30
     virtual int vfunc_61();                                 // 61 0x141658b80
     virtual bool vfunc_62();                                // 62 0x141658c40
+#else   // MS2_GMS2
+    virtual CString vfunc_60();                             // 130
+    virtual int vfunc_61();                                 // 131
+    virtual bool vfunc_62();                                // 132
+#endif  // !MS2_GMS2
     virtual void vfunc_66(int n);                           // 66 0x1416544f0
     virtual int vfunc_69();                                 // 69 0x14165f480
     virtual void vfunc_71(MS2Ptr<Unk_PCBaseFxSet> spSet);   // 71 0x14165ff00
@@ -170,9 +185,18 @@ public:
     virtual void vfunc_131(short n);                        // 131 0x141657820: word +0xddc = n
     virtual int vfunc_132(CItem* pItem, int n, bool b);     // 132 0x141657e20
     virtual int vfunc_133(CItem* pItem, bool b);            // 133 0x141657dc0: vfunc_132(pItem, pItem->FUN_140527a20(), b)
+#ifndef MS2_GMS2
     virtual CStringW vfunc_134();                           // 134 0x141658cd0 (hidden return; PC: L"")
+#else   // MS2_GMS2
+    CStringW vfunc_134();
+#endif  // !MS2_GMS2
     virtual void vfunc_135(int a, int b, void* p);          // 135 0x141659450
     virtual void vfunc_136(const CString& strModel, const efd::utf8string& kAnim, float fBlend);   // 136 0x14165c240 play an animation on the equipment
+
+#ifdef MS2_GMS2
+    virtual void FUN_14165d300(int nA, int nB, int nC);
+    virtual void FUN_14165d550(int bHide);
+#endif  // MS2_GMS2
     virtual int vfunc_137();                                // 137 0x14165d6d0
     virtual void vfunc_138(NiAVObject* pRoot, int n, const Unk_CharEquip* pEquip);  // 138 0x14165f050
     virtual void vfunc_139();                               // 139 0x14165efa0
@@ -183,6 +207,10 @@ public:
     virtual void vfunc_144();                               // 144 0x141660f80
     virtual int vfunc_145();                                // 145 0x141661be0: return 1 (ClonePC: 0)
     virtual bool vfunc_146();                               // 146 0x141662e50
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_157();
+#endif  // MS2_GMS2
     // PC TU members (w539)
     void FUN_141653740(int nTargetId, int nCasterId, int nKind, int nFlag);   // an effect event of a target
     JobSystemCli* GetJobSystem();                          // the job system
@@ -253,6 +281,12 @@ public:
     class Unk_MyPCEmotion* GetHeldItem();                 // the playing emotion (actionkeyobject.cpp)
     // @0x140967420
     MS2Ptr<CPvPInfo> GetPvPInfo() { return m_spInteractMode; }   // COMDAT in actionkeyobject.cpp's range
+
+#ifdef MS2_GMS2
+    MS2Ptr<CPcTailCount> GetTailCount() { return m_spTailCount; }
+    void ReadTailCount(CInPacket& packet);                  // takes the new count over into the tail effect
+    void ApplySkin(SurvivalSkinKind eKind);                 // puts a changed skin into use
+#endif  // MS2_GMS2
     // FUN_1416767d0 (the position; the ride's when riding) is PCBase's, returning NiPoint3 (pcbase.h)
     void FUN_141660000(__int64 nValue);
     void FUN_141661ba0(int n);                              // scenestategame packet (state reset flag)
@@ -308,7 +342,7 @@ public:
     float FUN_1416628b0(int nOption, unsigned nKey);        // an invoke effect option rate of the equipment
     float FUN_1416628f0(int nOption, unsigned nKey);        // an invoke effect option count of the equipment
     float FUN_141662930(int nSpecial);                      // a special ability rate of the equipment
-    int FUN_141662980(int nSpecial);                        // a special ability total of the equipment
+    int /*GMS2 float*/ FUN_141662980(int nSpecial);                        // a special ability total of the equipment
     void FUN_141662da0(int n);                              // +0x1198 (refreshes the equipment)
     __int64 FUN_141662e90();                                // +0x1190 the VIP end time
     int FUN_141663040();                                    // +0xd80
@@ -347,8 +381,12 @@ public:
     void FUN_1416615f0(float fDelta);                       // the +0x1054 timer tick
     void FUN_1416616a0(unsigned int nDelay);                // blink the model alpha (faster nDelay ms after +0x1064)
     void FUN_141661880(int bEnable, int nValue, const CubeItemInfo* pInfo);   // enter / leave the cube mode (+0x1000 / +0x1008)
+#ifndef MS2_GMS2
     void FUN_14165d300(int nA, int nB, int nC);             // PCBase member (pcbase.cpp; scenestategame 0x5d)
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void FUN_14165d550(int bHide);                          // the tomb stone breaks (bHide: hide its entity)
+#endif  // !MS2_GMS2
     void FUN_1416629d0(Vector3 kPos, Vector3 kRot);   // scenestategame 0x141721a30
     MS2Ptr<Unk_PCWaterGunInfo> GetWaterGunInfo();             // the water gun battle info (+0x1260)
     void FUN_141662640(__int64 nValue);                      // scenestategame 0x1417340f0
@@ -390,6 +428,10 @@ public:
     void FUN_141662890(__int64 nValue);
     MS2Ptr<Unk_HsInfo> GetHideAndSeekInfo();                     // the hide and seek record (scenestategame 0x12b)
     MS2Ptr<Unk_PCSkillTree> GetSkillTree();                // copy of the skill tree at +0x1110 (scenestategame 0x49)
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_LATE_PC__GetSkillTree
+#endif  // MS2_GMS2
     CString FUN_1416612e0();                                // the profile image key (wedding partner icons, unit_140fdab30)
     // additionalcli.cpp (the buff list)
     void AddAdditionalTailEffect(AdditionalCli* pCli);                // a tail effect record was added
@@ -431,7 +473,16 @@ public:
     Unk_PCEquipSet m_kEquipDE0;                             // +0xde0 equip holder (FUN_1411e3de0)
 #endif
     Unk_PCItemCooldowns m_kItemsF78;                        // +0xf78 (GetItemCooldowns)
+#ifndef MS2_GMS2
     MS2Ptr<JobSystemCli> m_spJobFB8;                        // +0xfb8 (GetJobSystem)
+#else   // MS2_GMS2
+    static MS2Ptr<JobSystemCli> m_spJobFB8;                 // GMS2 holds the job system by value
+#ifdef MS2_PC_REAL_EQUIPMENT
+    JobSystemCli m_kJobGms2490;                             // +0x2490 (GetJobSystem)
+#else
+    char m_kJobGms2490[0xc0];                               // +0x2490 JobSystemCli
+#endif
+#endif  // !MS2_GMS2
     MS2Ptr<Unk_PCActionTimer> m_spFC8;                      // +0xfc8
     MS2Ptr<Unk_PCLinkFD8> m_spFD8;                          // +0xfd8 (FUN_141657730)
     __int64 m_nFE8;                                         // +0xfe8 (FUN_141658e80 / FUN_141658eb0)
@@ -466,6 +517,10 @@ public:
     short m_n10f8;                                          // +0x10f8
     int m_n10fc;                                            // +0x10fc
     MS2Ptr<CSetItemManager> m_spSetItems;                   // +0x1100 the set item bonuses (GetSetItems)
+
+#ifdef MS2_GMS2
+    MS2Ptr<CPotentialAbilityManager> m_spPotentialAbility;  // +0x2698
+#endif  // MS2_GMS2
     MS2Ptr<CSkillTierOptionManager> m_spSkillTier1110;      // +0x1110 (GetSkillTree)
     MS2Ptr<CStatPointManager> m_spStatPoint1120;            // +0x1120
     MS2Ptr<CostumeManager> m_spCostume;                     // +0x1130 the costume sets (additionalcli.cpp)
@@ -495,10 +550,18 @@ public:
     int m_n1208;                                            // +0x1208
     short m_n120c;                                          // +0x120c
     std::set<unsigned int> m_set1210;                       // +0x1210
+
+#ifdef MS2_GMS2
+    CSyncValueMap m_kSkinValues;                            // +0x27b8 the skins of the survival maps, by SurvivalSkinKind
+#endif  // MS2_GMS2
     int m_n1220;                                            // +0x1220
     bool m_b1224;                                           // +0x1224 (FUN_1416642c0)
     efd::SmartPointer<CGuideObject> m_spGuide1228[3];       // +0x1228 the cube guides (SetGuide)
     MS2Ptr<CPvPInfo> m_spInteractMode;                      // +0x1240 the pvp point / team / mode
+
+#ifdef MS2_GMS2
+    MS2Ptr<CPcTailCount> m_spTailCount;                     // +0x2860
+#endif  // MS2_GMS2
     MS2Ptr<HideAndSeek::Info> m_spHideAndSeek1250;          // +0x1250
     MS2Ptr<WaterGunBattleInfo> m_spWaterGun1260;            // +0x1260
     MS2Ptr<CTailEffectObject> m_spTailEffect1270;           // +0x1270
@@ -542,6 +605,36 @@ MS2_CHECK_OFFSET(PC, m_spCostume, 0x1130);
 MS2_CHECK_OFFSET(PC, m_spInteractMode, 0x1240);
 MS2_CHECK_SIZE(PC, 0x12e0); // deleting dtor 1416678b0
 
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_OFFSET(PC, m_kListD48, 0x1af0);
+MS2_GMS2_CHECK_OFFSET(PC, m_spWeaponActionD70, 0x1b18);
+MS2_GMS2_CHECK_OFFSET(PC, m_colorD98, 0x1b40);
+MS2_GMS2_CHECK_OFFSET(PC, m_strNameDC8, 0x1b70);
+MS2_GMS2_CHECK_OFFSET(PC, m_kEquipDE0, 0x1b88);
+MS2_GMS2_CHECK_OFFSET(PC, m_kItemsF78, 0x2450);
+MS2_GMS2_CHECK_OFFSET(PC, m_nFE8, 0x2570);
+MS2_GMS2_CHECK_OFFSET(PC, m_spCube1008, 0x2590);
+MS2_GMS2_CHECK_OFFSET(PC, m_spItem1040, 0x25c8);
+MS2_GMS2_CHECK_OFFSET(PC, m_kGemEquip1078, 0x2600);
+MS2_GMS2_CHECK_OFFSET(PC, m_n10e8, 0x2670);
+MS2_GMS2_CHECK_OFFSET(PC, m_spSetItems, 0x2688);
+MS2_GMS2_CHECK_OFFSET(PC, m_n1140, 0x26d8);
+MS2_GMS2_CHECK_OFFSET(PC, m_aMastery1150, 0x26e8);
+MS2_GMS2_CHECK_OFFSET(PC, m_f1180, 0x2718);
+MS2_GMS2_CHECK_OFFSET(PC, m_set11a8, 0x2740);
+MS2_GMS2_CHECK_OFFSET(PC, m_spItem11b8, 0x2750);
+MS2_GMS2_CHECK_OFFSET(PC, m_spCouple11d8, 0x2770);
+MS2_GMS2_CHECK_OFFSET(PC, m_set1210, 0x27a8);
+MS2_GMS2_CHECK_OFFSET(PC, m_n1220, 0x2830);
+MS2_GMS2_CHECK_OFFSET(PC, m_spGuide1228, 0x2838);
+MS2_GMS2_CHECK_OFFSET(PC, m_spInteractMode, 0x2850);
+MS2_GMS2_CHECK_OFFSET(PC, m_spHideAndSeek1250, 0x2870);
+MS2_GMS2_CHECK_OFFSET(PC, m_spTailEffect1270, 0x2890);
+MS2_GMS2_CHECK_OFFSET(PC, m_mapTail1280, 0x28a0);
+MS2_GMS2_CHECK_OFFSET(PC, m_spRandomTarget12c8, 0x28e8);
+MS2_GMS2_CHECK_SIZE(PC, 0x2900);
+#endif  // MS2_GMS2
+
 // The fitting doll: a PC-derived actor the cube fitting-doll UI dresses up (?\fittingdollslot.cpp, 0x14121b350-0x14121ced0).
 // Size 0x1300 (??_G 0x14121cca0). vftable 0x142ec2b60 (147 slots), CallbackObject vftable 0x142ec3000 (dtor thunk 0x14121cc8c).
 // efd: GetClassDesc 0x14121cd80, TypeCast 0x14121cf50 / 0x14121cfa0, ms_ClassInfo 0x143ad3290, SetupClassInfo 0x14121cef0.
@@ -556,7 +649,7 @@ public:
     virtual void vfunc_19(efd::Point3 kPos);                // 19  0x14121c1c0
     virtual void vfunc_24(int) { m_unk_40 = 0; }            // 24  0x14121ced0
     virtual void vfunc_53(float f);                         // 53  0x14121bf80
-    virtual bool vfunc_68(void* a, double t, int b, unsigned c, int d);   // 68 0x14121bf60
+    virtual bool /*GMS2 void*/ vfunc_68(void* a, double t, int b, unsigned c, int d);   // 68 0x14121bf60
     virtual MS2Ptr<Unk_PCBaseComp_a58> vfunc_80();          // 80  0x14121ce10
     virtual MS2Ptr<Unk_PCBaseComp_a78> vfunc_82();          // 82  0x14121ce50
     virtual MS2Ptr<Unk_PCBaseComp_a88> vfunc_83();          // 83  0x14121cd90
@@ -582,3 +675,13 @@ public:
 };
 MS2_CHECK_SIZE(FittingDollPC, 0x1300); // deleting dtor 14121cca0
 MS2_CHECK_OFFSET(FittingDollPC, parentName, 0x12f8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_PCEquipSet__GetTitle
+inline MS2Ptr<CEquipmentSlotLayerInfo> Unk_PCEquipSet::GetTitle()
+{
+    return m_spTitle;
+}
+#endif
+#endif  // MS2_GMS2

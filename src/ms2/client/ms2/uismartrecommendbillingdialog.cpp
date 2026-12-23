@@ -71,10 +71,10 @@ class Unk_SrClock;
 struct Unk_SrConstUInt { char m_pad_00[0x58]; };
 struct Unk_SrConstTable
 {
-    char m_pad_00[0xce80];
+    char m_pad_00[0xce80 /*GMS2 0xd070*/];
     Unk_SrConstUInt m_closeDelay;                               // +0xce80
 };
-MS2_CHECK_OFFSET(Unk_SrConstTable, m_closeDelay, 0xce80);
+MS2_CHECK_OFFSET(Unk_SrConstTable, m_closeDelay, 0xce80 /*GMS2 0xd070*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 void SetUInt(Scaleform::GFx::Value* pValue, unsigned int n);
@@ -82,6 +82,10 @@ void SetString(Scaleform::GFx::Value* pValue, const char* psz);
 void FUN_1422bccb0(Scaleform::GFx::Value* pValue, int n);
 void FUN_1422bcea0(Scaleform::GFx::Value* pValue, const wchar_t* psz);
 UIRewardNotify* FindRewardNotify(int uiType);                      // GetDialog<UIRewardNotify>
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIRewardNotify*, FindRewardNotify, UIRewardNotify, int)
+#endif  // MS2_GMS2
 CStringW FUN_1409404f0(__int64 nMeso);                          // the meso price text
 int PlaySystemSound(const CString& strSound, const CString& strArg);
 void CreateItemInfoSlot(const CString& strKey, MS2Ptr<CItem> spItem, int a1, int a2, int a3);   // preview the item

@@ -42,10 +42,19 @@ class ASDialog : public ASGameEntity
 };
 
 // WorldService singleton (FUN_1403ed2d0).
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
     MS2Ptr<CFieldDataCli> GetFieldData();   // C3: the real member (0x141bd30a0, copy of m_298)
 };
 
@@ -59,6 +68,12 @@ MS2Ptr<CMsgBoxData> FUN_140d73f20(CStringW text, int nType);    // create a mess
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);                    // show it
 void FUN_140710590(COutPacket& packet);                         // send the packet
 class UIMinimapDialog* FindMinimapDialog(int);   // C3: was FindMinimapDialog
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiminimapentity.h"
+MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog, UIMinimapDialog, int)
+#endif  // MS2_GMS2
 
 // @0x140f3fb10
 UIEnterEventFieldDialog::UIEnterEventFieldDialog()

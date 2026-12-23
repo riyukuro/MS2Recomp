@@ -394,12 +394,12 @@ void UIRewardNotify::FUN_141abffa0(int nEmotionId)
 {
     MS2Ptr<SkillData> ref = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(nEmotionId);
     if (ref.get()) {
-        if (!ref->IsEmotion())
+        if (!ref->IsEmotion /*GMS2 m_basic.m_kinds.IsEmotion*/())
             return;
         MS2Ptr<AScript> pObj(new ASObj(2));
         RN_OBJ(pObj)->FUN_1409c0dc0("type", "icon");
         RN_OBJ(pObj)->SetWStringMember("msg", FormatStringId(0x85b, TSingleton<CStringTable>::GetInstance()->FUN_141811980(4, nEmotionId)));
-        RN_OBJ(pObj)->SetWStringMember("icon", FUN_14016a730(ref->m_strIcon, 0));
+        RN_OBJ(pObj)->SetWStringMember("icon", FUN_14016a730(ref->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/, 0));
         RN_OBJ(pObj)->SetIntMember("grade", 1);
         AppendReward(pObj);
     }
@@ -416,12 +416,21 @@ public:
 // @0x141ac0210
 void UIRewardNotify::FUN_141ac0210(PC* pPlayer)
 {
+#ifndef MS2_GMS2
     std::vector<JobSkillPtr> list;
+#else   // MS2_GMS2
+    JobSkillList list;
+#endif  // !MS2_GMS2
     ((class PC*)(class PC*)(pPlayer))->GetJobSystem()->GetSkills(list, 1, true);
     int bAny = 0;
+#ifndef MS2_GMS2
     std::vector<JobSkillPtr>& rList = list;
     for (JobSkillPtr* it = rList._Unchecked_begin(), *itEnd = rList._Unchecked_end(); it != itEnd; it++) {
         JobSkillPtr& learn = *it;
+#else   // MS2_GMS2
+    for (POSITION pos = list.GetHeadPosition(); pos != 0; list.GetNext(pos)) {
+        JobSkillPtr learn = list.GetAt(pos);
+#endif  // !MS2_GMS2
         MS2Ptr<SkillData> ref = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(learn->GetID());
         if (ref.IsNull())
             continue;
@@ -430,8 +439,12 @@ void UIRewardNotify::FUN_141ac0210(PC* pPlayer)
             MS2Ptr<AScript> pObj(new ASObj(2));
             RN_OBJ(pObj)->FUN_1409c0dc0("type", "learn_skill");
             RN_OBJ(pObj)->SetWStringMember("msg", FormatStringId(0x804, TSingleton<CStringTable>::GetInstance()->FUN_141811980(4, learn->GetID())));
+#ifndef MS2_GMS2
             RN_OBJ(pObj)->SetIntMember("skillType", ref->FUN_1407e9de0() != 0);
-            RN_OBJ(pObj)->SetStringMember("skillIconPath", ref->m_strIcon);
+#else   // MS2_GMS2
+            RN_OBJ(pObj)->SetIntMember("skillType", learn->GetSkillType());
+#endif  // !MS2_GMS2
+            RN_OBJ(pObj)->SetStringMember("skillIconPath", ref->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/);
             AppendReward(pObj);
         }
     }
@@ -450,11 +463,15 @@ void UIRewardNotify::FUN_141ac05d0(int nSkillId, CStringW strMsg, int nSkillType
     RN_OBJ(pObj)->FUN_1409c0dc0("type", "skill_msg");
     RN_OBJ(pObj)->SetWStringMember("msg", strMsg);
     if (nSkillType == 0) {
+#ifndef MS2_GMS2
         RN_OBJ(pObj)->SetIntMember("skillType", ref->FUN_1407e9de0() != 0);
+#else   // MS2_GMS2
+        RN_OBJ(pObj)->SetIntMember("skillType", ref->m_basic.m_kinds.m_eMainType);
+#endif  // !MS2_GMS2
     } else {
         RN_OBJ(pObj)->SetIntMember("skillType", DAT_1439fa004);
     }
-    RN_OBJ(pObj)->SetStringMember("skillIconPath", ref->m_strIcon);
+    RN_OBJ(pObj)->SetStringMember("skillIconPath", ref->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/);
     AppendReward(pObj);
 }
 MS2_REPLACE_METHOD(0x141ac05d0, UIRewardNotify, FUN_141ac05d0, 641, 0xFD5E4298);
@@ -589,8 +606,13 @@ void UIRewardNotify::FUN_141ac1950(int nPoint, int nKind)
     MS2Ptr<AScript> pObj(new ASObj(2));
     RN_OBJ(pObj)->FUN_1409c0dc0("type", "icon");
     CStringW strKey = L"s_reward_notify_skill_point";
+#ifndef MS2_GMS2
     if (nKind == 2)
         strKey = L"s_reward_notify_skill_point_sub_1";
+#else   // MS2_GMS2
+    if (nKind != 0)
+        strKey.Format(L"s_reward_notify_skill_point_sub_%d", nKind);
+#endif  // !MS2_GMS2
     RN_OBJ(pObj)->SetWStringMember("msg", FUN_14028dfa0(strKey, nPoint));
     RN_OBJ(pObj)->SetStringMember("icon", ((class CommonResource*)GetCommonResource())->GetPath(nKind));
     AppendReward(pObj);
@@ -834,6 +856,11 @@ class Unk_RLPackets { public: void FUN_140da5180(int, Delegate<void(CInPacket&)>
 class Unk_140bccd50* GetPacketHandlerManager();   // C3: was FUN_140bccd50
 class UITalkCinematic* FindTalkCinematic(int);   // C3: was FindTalkCinematic
 UIRewardNotify* FindRewardNotify(int nId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uirewardnotify.h"
+MS2_GMS2_FIND_UI(UIRewardNotify*, FindRewardNotify, UIRewardNotify, int)
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/commonutil.h"
 #include "ms2/placeholder/packethandlermanager.h"  // C3: PacketHandlerManager::RegisterHandler/UnregisterHandler
 void* FUN_14025e7c0();
@@ -1052,7 +1079,7 @@ void UIRouletteDialog::FUN_141ac5a30()
                 m_binds.Add(strBind);
             }
         }
-        pDlg->SetIntMember("selectedIndex", 1);
+        pDlg->SetIntMember /*GMS2 PutInt*/("selectedIndex", 1);
     }
 }
 MS2_REPLACE_METHOD(0x141ac5a30, UIRouletteDialog, FUN_141ac5a30, 1071, 0x93B7D820);

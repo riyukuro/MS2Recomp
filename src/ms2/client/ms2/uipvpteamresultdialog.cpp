@@ -84,7 +84,7 @@ class Unk_PtConst { public: unsigned int m_n; };
 class Unk_PtConfig
 {
 public:
-    char m_pad_0[0x4f70];
+    char m_pad_0[0x4f70 /*GMS2 0x5628*/];
     Unk_PtConst m_rewardItem;                                   // +0x4f70
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())

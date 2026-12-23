@@ -141,6 +141,23 @@ class PC;   // C3: completed by fittingdollpc.h further down; efd::DynamicCast<P
 int XmlGetAttr(class TiXmlElement*, char const*, class NiPoint3&);   // C3: was FUN_1408746f0
 void FUN_140ad4ff0(class CameraMgr* pCam, float fValue);   // the camera scale setter; C3: the definer's signature (unit_140ad1860_mousecontroller)
 
+#ifdef MS2_GMS2
+// The image has these three expanded at every call of this unit.
+extern Vector3 DAT_143b01a60;
+inline efd::Point3 CameraMgr::FUN_140a17e10()
+{
+    if (m_spMode.get() != 0)
+        return m_spMode->FUN_1409f2540();
+    return reinterpret_cast<const efd::Point3&>(DAT_143b01a60);
+}
+inline void FUN_140ad4ff0(class CameraMgr* pCam, float fValue)
+{
+    if (pCam->m_spMode.get() != 0)
+        pCam->m_spMode->vfunc_11(fValue);
+}
+inline void CameraMgrMoveTo(CameraMgr* pMgr, Vector3 vPos);
+#endif  // MS2_GMS2
+
 // The camera manager's "move the current camera mode to a point" helper (a CameraMgr inline).
 // @0x1418df360
 void CameraMgrMoveTo(CameraMgr* pMgr, Vector3 vPos)
@@ -794,7 +811,7 @@ int UICartoonDialog::FUN_1418e0070(int nPage, ASObj* pPage)
         if (spBook->m_pages.Lookup(nPage, spPage))
         {
             pPage->SetStringMember("img", spPage->m_strImage);
-            pPage->SetWStringMember("str", spPage->m_strText);
+            pPage->SetWStringMember /*GMS2 PutWString*/("str", spPage->m_strText);
             pPage->SetStringMember("valign", spPage->m_strVAlign);
             return 1;
         }
@@ -1169,6 +1186,14 @@ UIDialog* FindDialog(int nClass);                                // the open dia
 // The scene / app / popup.
 CSceneStateMulti* GetSceneStateMulti();
 void* FUN_140aadf80();
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/statemanager.h"
+inline CSceneStateMulti* GetSceneStateMulti()
+{
+    return static_cast<CSceneStateMulti*>(TSingleton<CStateService>::GetInstance()->GetCurrent().operator CSceneStateBase*());
+}
+#endif  // MS2_GMS2
 class Unk_InventoryListener* GetItemEventDispatcher();   // C3: was GetItemEventDispatcher
 class Unk_ItemEventSystem   // C3: member view for the former free stand-ins
 {
@@ -1176,7 +1201,9 @@ public:
     void FUN_1419cae20(class UIItemEventListener*);
     void FUN_1419caeb0(class UIItemEventListener*);
 };
+#ifndef MS2_GMS2
 UICameraEditDialog* FindCameraEditDialog(eUIClassID nClass);
+#endif  // !MS2_GMS2
 template <class T> T* Unk_MMDialog(int nId);   // C3: was FUN_140b72de0 (<UICharacterListDialog>, mentoringmanager.cpp)
 class UICharacterListDialog   // C3: member view for the former free stand-ins
 {
@@ -1184,6 +1211,14 @@ public:
     int GetCharacterCount();
 };
 int FUN_140222b30(int nGender, int n);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uidialog.h"
+MS2_GMS2_FIND_UI(UIDialog*, FindDialog, UIDialog, int)
+MS2_GMS2_FIND_UI(UICameraEditDialog*, FindCameraEditDialog, UICameraEditDialog, eUIClassID)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_MMDialog, T, int)
+#endif  // MS2_GMS2
 
 // The item customize controller's extra members and the part it edits.
 
@@ -1226,7 +1261,11 @@ unsigned int Float3ToArgb(struct Unk_UtilFloat3 const*);   // C3: was FUN_141b6d
 CString FUN_140719210(long n);
 class IClientPlatform* GetClientPlatform();   // C3: was void* FUN_140d86260()
 int FUN_141424580(MS2Ptr<CEquipItem> spEquip, unsigned int* pnColor, int n);        // the colour of the worn item (spEquip by value)
+#ifndef MS2_GMS2
 struct Unk_UgcItemData; int FUN_1414248a0(Unk_UgcItemData* pData, __int64 nKey, int* pOut);   // itemugcmesh (nKey = const int*)
+#else   // MS2_GMS2
+int FUN_1414248a0(MS2Ptr<CItemData> spData, const int& nKey, int* pOut);   // itemugcmesh
+#endif  // !MS2_GMS2
 void FUN_140710590(COutPacket& packet);                                     // send
 void WriteItemInfo(ASObj& row, MS2Ptr<CItemData> spData, bool b);            // fill a list row (spData by value)
 class Unk_CcScript : public AScript
@@ -1449,7 +1488,7 @@ void UICharacterCreateDialog::vfunc_79(void* p)
             Popdown();
         }
         break;
-    case 0x46:
+    case 0x46 /*GMS2 0x47*/:
         OnCreateCharacterAnswer(static_cast<CInPacket*>(p));
         break;
     }
@@ -1705,7 +1744,11 @@ int UICharacterCreateDialog::FUN_1418e3f50(const CStringW& strName)
     {
         MS2Ptr<CItem> spItem = aEquips.GetAt(pos)->GetItem();
         kCreate.m_items.WriteInt32(spItem->GetItemId());
+#ifndef MS2_GMS2
         kCreate.m_items.WriteUInt8((unsigned char)spItem->FUN_140526c30());
+#else   // MS2_GMS2
+        kCreate.m_items.WriteUnicodeStringA(spItem->GetEquipSlotName());
+#endif  // !MS2_GMS2
         Unk_CcProxy* pProxy = reinterpret_cast<Unk_CcProxy*>(spItem->GetProxy());
         pProxy->vfunc_5(&static_cast<COutputStream&>(kCreate.m_items));
     }
@@ -1747,12 +1790,17 @@ void UICharacterCreateDialog::GetItemTabAndCategory(CItemData* pData, int* pnTab
 }
 
 // @0x1418e4380
+#ifndef MS2_GMS2
 int UICharacterCreateDialog::FUN_1418e4380(int nTab, int nCategory, MS2Ptr<CItemData> spData)
+#else   // MS2_GMS2
+int UICharacterCreateDialog::FUN_1418e4380(int nTab, int nCategory, const ItemModelData* pModel)
+#endif  // !MS2_GMS2
 {
     if (nTab == 0)
     {
         switch (nCategory)
         {
+#ifndef MS2_GMS2
         case 0:
             return spData->FUN_14053cfd0();
         case 1:
@@ -1767,6 +1815,22 @@ int UICharacterCreateDialog::FUN_1418e4380(int nTab, int nCategory, MS2Ptr<CItem
             return spData->GetEquipSubtype() == 0xf || spData->FUN_14053d2b0();
         case 6:
             return spData->GetEquipSubtype() == 0x11;
+#else   // MS2_GMS2
+        case 0:
+            return pModel->IsHair();
+        case 1:
+            return pModel->IsFace();
+        case 2:
+            return pModel->IsMakeup();
+        case 3:
+            return pModel->HasNoSlot();
+        case 4:
+            return pModel->HasGroupType(8);
+        case 5:
+            return pModel->HasGroupType(9) || pModel->IsOverall();
+        case 6:
+            return pModel->HasGroupType(0xb);
+#endif  // !MS2_GMS2
         }
     }
     return 0;
@@ -1778,7 +1842,11 @@ int UICharacterCreateDialog::SelectItemById(int nTab, int nCategory, int nItemId
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (!spData)
         return 0;
+#ifndef MS2_GMS2
     return FUN_1418e4380(nTab, nCategory, MS2Ptr<CItemData>(spData));
+#else   // MS2_GMS2
+    return FUN_1418e4380(nTab, nCategory, &spData->model);
+#endif  // !MS2_GMS2
 }
 
 // @0x1418e46c0
@@ -1826,7 +1894,11 @@ void UICharacterCreateDialog::FUN_1418e47e0(int nTab, int nCategory)
         int nGender = pPc->GetGender();
         if (nTab == 0 && nCategory == 3)
         {
+#ifndef MS2_GMS2
             MS2Ptr<DefaultItemData> spRow(new DefaultItemData(0x9a1d21, 0));
+#else   // MS2_GMS2
+            MS2Ptr<DefaultItemData> spRow(new DefaultItemData(CItemDefaultData::FUN_140583f00(nGender), 0));
+#endif  // !MS2_GMS2
             m_aRows.Add(spRow);
         }
         else
@@ -1934,12 +2006,16 @@ void UICharacterCreateDialog::BuildCurrentItems()
         FUN_141424580(MS2Ptr<CEquipItem>(spEquip), (unsigned int*)&nColor, 0);
         ASObj kRow(2);
         CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId);
-        kRow.SetWStringMember("itemname", CStringW(strName));
+        kRow.SetWStringMember /*GMS2 kRow.PutWString*/("itemname", CStringW(strName));
         kRow.SetMemberUInt("itemid", nItemId);
         int& nOutColor = nColor;
         if ((unsigned)pData->FUN_14053e260() > 0)
         {
+#ifndef MS2_GMS2
             FUN_1414248a0(reinterpret_cast<Unk_UgcItemData*>((CItemData*)pData), reinterpret_cast<__int64>(&nColor), &nOutColor);
+#else   // MS2_GMS2
+            FUN_1414248a0(MS2Ptr<CItemData>(pData), nColor, &nOutColor);
+#endif  // !MS2_GMS2
             kRow.FUN_1409c4990("itemcolor", nOutColor);
         }
         kRow.SetIntMember("tab", nTab);
@@ -1950,22 +2026,35 @@ void UICharacterCreateDialog::BuildCurrentItems()
         kRow.SetIntMember("linkCategory", nLink);
         aItems.PushValue(Scaleform::GFx::Value(kRow.GetValue()));
     }
+#ifndef MS2_GMS2
     MS2Ptr<CItemData> spDefault = FUN_14053f870(0x9a1d21);
+#else   // MS2_GMS2
+    int nSkinItem = CItemDefaultData::FUN_140583f00(pPc->GetGender());   // one skin item per gender
+    MS2Ptr<CItemData> spDefault = FUN_14053f870(nSkinItem);
+#endif  // !MS2_GMS2
     if (spDefault.get() != 0)
     {
         int nSkin;
         FUN_1414239e0((unsigned int*)(&nSkin), 0, (struct Unk_UgcPlayer*)(pPc));
         int nColor = nSkin;
+#ifndef MS2_GMS2
         FUN_1414248a0(reinterpret_cast<Unk_UgcItemData*>((CItemData*)spDefault), reinterpret_cast<__int64>(&nSkin), &nColor);
+#else   // MS2_GMS2
+        FUN_1414248a0(spDefault, nSkin, &nColor);
+#endif  // !MS2_GMS2
         int nTab;
         int nCategory;
         GetItemTabAndCategory(spDefault, &nTab, &nCategory);
         ASObj kRow(2);
         kRow.FUN_1409c0e60("itemname", L"");
+#ifndef MS2_GMS2
         kRow.SetIntMember("itemid", 0x9a1d21);
+#else   // MS2_GMS2
+        kRow.SetMemberUInt("itemid", nSkinItem);
+#endif  // !MS2_GMS2
         kRow.FUN_1409c4990("itemcolor", nColor);
-        kRow.SetIntMember("tab", nTab);
-        kRow.SetIntMember("category", nCategory);
+        kRow.SetIntMember /*GMS2 kRow.PutInt*/("tab", nTab);
+        kRow.SetIntMember /*GMS2 kRow.PutInt*/("category", nCategory);
         aItems.PushValue(Scaleform::GFx::Value(kRow.GetValue()));
     }
     m_30->InvokeWithArray("buildCurrentItems", aItems);
@@ -2075,25 +2164,46 @@ void UICharacterCreateDialog::BuildCustom(MS2Ptr<CItemData> spData)
         if ((nFlags & 8) != 0)
         {
             ASArray aPositions(2);
+#ifndef MS2_GMS2
             const std::vector<MS2Ptr<ItemCustom> >* pList = 0;
+#else   // MS2_GMS2
+            const ATL::CAtlArray<ModelDecalCustom>* pList = 0;
+#endif  // !MS2_GMS2
             int nCurPos = pPart->vfunc_17();
             if (spData->FUN_14053d070())
             {
+#ifndef MS2_GMS2
                 CharacterDecalData* pDecal = spData->GetModelOrEmpty()->GetDecalData();
+#else   // MS2_GMS2
+                MS2Ptr<CharacterDecalData> pDecal = GetItemDecalData(spData->GetModelOrEmpty()->id);
+#endif  // !MS2_GMS2
                 if (pDecal != 0)
                     pList = pDecal->GetCustoms();
             }
+#ifndef MS2_GMS2
             else if (spData->GetModelOrEmpty()->GetGroupCount() > 0
                 && spData->GetModelOrEmpty()->GetGroup(0)->GetPartCount() > 1)
                 pList = &spData->GetModelOrEmpty()->GetGroup(0)->GetPart(1)->customs;
+#else   // MS2_GMS2
+            else if (!spData->model.groups.IsEmpty() && spData->model.groups[0].parts.GetCount() > 1)
+                pList = &spData->model.groups[0].parts[1].customs;
+#endif  // !MS2_GMS2
             if (pList != 0)
             {
+#ifndef MS2_GMS2
                 for (int i = 0; i < (int)pList->size(); i++)
+#else   // MS2_GMS2
+                for (int i = 0; i < (int)pList->GetCount(); i++)
+#endif  // !MS2_GMS2
                 {
                     ASObj kPos(2);
                     kPos.SetIntMember("id", i);
+#ifndef MS2_GMS2
                     const MS2Ptr<ItemCustom>& spCustom = (*pList)[i];
                     kPos.SetStringMember("iconpath", spCustom->name);
+#else   // MS2_GMS2
+                    kPos.SetStringMember("iconpath", (*pList)[i].icon);
+#endif  // !MS2_GMS2
                     if (i == nCurPos)
                         kPos.SetIntMember("selected", 1);
                     aPositions.PushValue(Scaleform::GFx::Value(kPos.GetValue()));
@@ -2237,7 +2347,11 @@ int UICharacterCreateDialog::FUN_1418e6950(int nItemId, int nTab, int nCategory)
         return 0;
     if (*(int*)((char*)spData.get() + 0x13c) != pPc->GetGender() && *(int*)((char*)spData.get() + 0x13c) != 2)
         return 0;
+#ifndef MS2_GMS2
     if (FUN_1418e4380(nTab, nCategory, MS2Ptr<CItemData>(spData)))
+#else   // MS2_GMS2
+    if (FUN_1418e4380(nTab, nCategory, &spData->model))
+#endif  // !MS2_GMS2
         return 1;
     return 0;
 }
@@ -2336,7 +2450,11 @@ void UICharacterCreateDialog::OnChangeColor(int nColor)
 {
     if (m_spCustomize == 0)
         return;
+#ifndef MS2_GMS2
     ((class Customize*)(class Customize*)(m_spCustomize))->ApplyColor(nColor, 0);
+#else   // MS2_GMS2
+    ((class Customize*)(class Customize*)(m_spCustomize))->ApplyColor(nColor);
+#endif  // !MS2_GMS2
     m_nCurItemId = m_spCustomize->GetEditItemId();
 }
 

@@ -133,7 +133,7 @@ void FusionSlotBag::FUN_14123a650(ItemInfoSlot& slot, ASSlot& as)
 {
     MS2Ptr<CItem> spItem = slot.vfunc_25();
     if (spItem.get() != 0)
-        as.SetBoolMember("mergeStep", ((CItem*)spItem)->GetStatus()->HasGroup4Options());
+        as.SetBoolMember /*GMS2 as.SetIntMember*/("mergeStep", ((CItem*)spItem)->GetStatus()->HasGroup4Options());
 }
 
 // @0x14123a960

@@ -1,0 +1,1006 @@
+#gms_va	kms_va	why
+140416060	140710500	COutPacket ctor: (packet, opcode, 0) before the writes of every sender
+140416100	140710590	sends the packet after the writes of every sender
+140d3c6a0	1419252f0	UIDialog::vfunc_27: releases the pointer at +0x98
+140d3cdc0	141925a50	UIDialog::vfunc_28: the slot after vfunc_27 in the dialog vtable, called by the derived dialogs' vfunc_28
+140edf8a0	141bd0cc0	WorldService::GetLocalPlayer: returns the member at +0x2d8
+140af7e90	141473640	CMainSystem::GetServerTime: called with the main system in rcx; the free function around it is inlined
+14049c830	1408731e0	XmlGetAttr int overload: a jump to QueryIntAttribute, between the unsigned short and unsigned ones
+14049c850	140873260	XmlGetAttr long overload: a jump to the same body, between the unsigned and unsigned long ones
+1403c0ef0	1406530d0	CLogString (level, category, format, ArgList): 42 bytes, forwards to 1403c0f20; the KMS log template which it was paired with is inlined here
+140203af0	14020b630	COutPacket::EnsureBufferCapacity: (packet, byte count) before every inlined write
+1412d0ac0	1422bccb0	sets a script value to an int: called with (value, int) by every Invoke body
+140133a20	14121cdd0	slots FittingDollPC:88
+140134430	1409f2f80	slots Ridee:7
+14015a860	1409f2fc0	slots Ridee:3
+14015a890	1409f2fe0	slots Ridee:1
+140553710	1409f2fb0	slots Ridee:25
+140554cf0	1409f4fa0	slots AvatarPC:147
+140554d70	1409f5090	slots AvatarPC:14
+140554e80	1409f5150	slots AvatarPC:127
+140554f00	1409f51d0	slots AvatarPC:128
+140554f30	1409f5210	slots AvatarPC:59
+140554fe0	1409f52e0	slots AvatarPC:142
+140555020	1409f5340	slots AvatarPC:102
+140555650	1409f59f0	slots AvatarPC:10
+140555740	1409f5b70	slots AvatarPC:12
+1405557b0	1409f5c00	slots AvatarPC:53
+1405566b0	1409f7a40	slots AvatarPC:8
+140576de0	140a4ed00	slots CubeSpawnObject:124
+140577120	140a4f0b0	slots CubeSpawnObject:85
+1405777b0	140a4f710	slots CubeSpawnObject:9
+1405779e0	140a4f9f0	slots CubeSpawnObject:12
+140577ac0	140a4fab0	slots CubeSpawnObject:11
+140577b00	140a4faf0	slots CubeSpawnObject:53
+140577b80	140a4ff50	slots CubeSpawnObject:8
+1405c8240	140b0f930	slots CPet:124
+1405c8370	140b0f9d0	slots CPet:97
+1405c8450	140b0fb90	slots CPet:53
+1405c8670	140b0fca0	slots CPet:89
+1405c8780	140b0fdf0	slots CPet:16
+1405c87f0	140b0f970	slots CPet:126
+1405c88a0	140b0ff40	slots CPet:52
+1405c9650	140b11050	slots CPet:129
+1405c9e00	140b12310	slots CPet:8
+140901c90	141086b70	slots ClonePC:9
+140901e30	141086bc0	slots ClonePC:147
+140901ea0	141086c30	slots ClonePC:139
+140902020	141086ec0	slots ClonePC:149
+140902600	1410875f0	slots ClonePC:12
+1409026b0	1410876b0	slots ClonePC:14
+140902dd0	141087c90	slots ClonePC:56
+140902df0	141087cd0	slots ClonePC:55
+140902e10	141087d20	slots ClonePC:151
+140903460	1410884f0	slots ClonePC:152
+1409039d0	14108bbf0	slots ClonePC:8
+1409047b0	141090d60	slots CNpc:124
+140905860	14108f0a0	slots CNpc:10
+140905d80	14108f710	slots CNpc:12
+1409060d0	14108fb00	slots CNpc:14
+140906160	14108fcf0	slots CNpc:58
+140906410	1410916a0	slots CNpc:126
+1409068d0	14108fe10	slots CNpc:79
+140906920	14108fe90	slots CNpc:80
+140906aa0	141090030	slots CNpc:82
+140906c80	1410902f0	slots CNpc:84
+140906d80	1410903b0	slots CNpc:83
+140906ec0	1410904c0	slots CNpc:85
+140906fe0	1410905c0	slots CNpc:123
+1409072d0	1410935b0	slots CNpc:66
+140907680	141090620	slots CNpc:111
+140907790	141090740	slots CNpc:112
+1409079d0	141090850	slots CNpc:115
+140907ab0	141090950	slots CNpc:98
+140907af0	1410909a0	slots CNpc:90
+140907bf0	141090bd0	slots CNpc:77
+140908110	141090cd0	slots CNpc:32
+140908750	1410945c0	slots CNpc:43
+1409087b0	141094640	slots CNpc:69
+1409092f0	141095bd0	slots CNpc:50
+140909780	141096340	slots CNpc:51
+140909980	1410965d0	slots CNpc:49
+14090ab80	141097c40	slots CNpc:33
+14090b170	141098390	slots CNpc:34
+14090b550	141098940	slots CNpc:35
+14090bb20	1410952f0	slots CNpc:53
+14090cd30	14109a400	slots CNpc:8
+14090f810	1410a0ff0	slots CGuideObject:124
+14090f930	1410a1190	slots CGuideObject:116
+14090f970	1410a11e0	slots CGuideObject:125
+14090f9c0	1410a1240	slots CGuideObject:115
+14090fab0	1410a1340	slots CGuideObject:126
+14090fdc0	1410a1780	slots CGuideObject:127
+14090fe20	1410a17d0	slots CGuideObject:128
+14090fe90	1410a1830	slots CGuideObject:129
+14090ff70	1410a1930	slots CGuideObject:53
+1409109d0	1410a23c0	slots CConstructionGuideObject:125
+140910d80	1410a2a30	slots CConstructionGuideObject:14
+1409113d0	1410a34f0	slots CConstructionGuideObject:127
+140911470	1410a3560	slots CConstructionGuideObject:128
+140911570	1410a3640	slots CConstructionGuideObject:10
+1409115d0	1410a36c0	slots CConstructionGuideObject:11
+140911b00	1410a3a60	slots CConstructionGuideObject:67
+140911b90	1410a3b20	slots CConstructionGuideObject:68
+140911d80	1410a3d70	slots CConstructionGuideObject:23
+140911e10	1410a3e70	slots CConstructionGuideObject:53
+140912290	1410a4480	slots CFishingGuideObject:124
+1409124d0	1410a4720	slots CFishingGuideObject:127
+140912670	1410a48c0	slots CFishingGuideObject:128
+140912760	1410a4a20	slots CFishingGuideObject:11
+140912920	1410a4bc0	slots CFishingGuideObject:10
+140912d80	1410a5120	slots CFishingGuideObject:24
+140912f20	1410a5330	slots CFishingGuideObject:53
+140914250	1410a7240	slots CConstructionGuideObject:8
+1409142a0	1410a72a0	slots CFishingGuideObject:8
+140914440	1410a7300	slots CGuideObject:8
+14099eb30	14121bec0	slots FittingDollPC:10
+14099eb80	14121bf10	slots FittingDollPC:12
+14099ebd0	14121bf80	slots FittingDollPC:53
+14099ed80	14121c1c0	slots FittingDollPC:19
+14099edd0	14121c230	slots FittingDollPC:138
+14099f5e0	14121cca0	slots FittingDollPC:8
+1409b30b0	14123b9b0	slots Ridee:11
+1409b30e0	14123b9f0	slots Ridee:13
+1409b3590	14123bec0	slots Ridee:17
+1409b3980	14123c3a0	slots Ridee:22
+1409b3c50	14123c790	slots Ridee:29
+1409b3ea0	14123c9f0	slots Ridee:30
+1409b3f60	14123cad0	slots Ridee:31
+1409b46c0	14123cf10	slots Ridee:33
+1409b4750	14123cfb0	slots Ridee:34
+1409b47e0	14123d040	slots Ridee:35
+1409b4870	14123d0e0	slots Ridee:36
+1409b49d0	14123d250	slots Ridee:38
+1409b4f70	14123d650	slots Ridee:40
+1409b50b0	14123d6f0	slots Ridee:42
+1409b5120	14123d750	slots Ridee:41
+1409b55b0	14123d9c0	slots Ridee:43
+1409b55c0	14123d9f0	slots Ridee:44
+1409b5650	14123da30	slots Ridee:46
+1409b5730	14123db10	slots Ridee:47
+1409b5840	14123dd10	slots Ridee:50
+1409b5930	14123de70	slots Ridee:51
+1409b5cf0	14123e220	slots Ridee:54
+1409b5de0	14123e3f0	slots Ridee:56
+1409b5e10	14123e450	slots Ridee:55
+140b4cf90	1415213b0	slots MyPC:22
+140b4d020	141522ce0	slots MyPC:67
+140b4d0a0	141521430	slots MyPC:10
+140b4d170	141521560	slots MyPC:12
+140b4db80	141522c60	slots MyPC:59
+140b4e770	1415219d0	slots MyPC:104
+140b4eb40	141521fc0	slots MyPC:102
+140b50b00	1415216c0	slots MyPC:66
+140b51120	141521760	slots MyPC:90
+140b51390	141522d40	slots MyPC:125
+140b51550	141522eb0	slots MyPC:127
+140b51600	141522f60	slots MyPC:128
+140b516a0	141523010	slots MyPC:94
+140b52660	141523720	slots MyPC:137
+140b52840	1415231f0	slots MyPC:112
+140b52980	141523390	slots MyPC:80
+140b52aa0	141523480	slots MyPC:81
+140b52bc0	141523570	slots MyPC:83
+140b52ce0	141523670	slots MyPC:88
+140b546c0	1415238d0	slots MyPC:135
+140b548c0	141521670	slots MyPC:63
+140b56690	14152c460	slots MyPC:120
+140b56880	14152c670	slots MyPC:121
+140b58830	1415232d0	slots MyPC:113
+140b5b0d0	141530950	slots MyPC:53
+140b5baf0	141531310	slots MyPC:49
+140b5ccf0	141533430	slots MyPC:8
+140b98600	141651300	slots PC:9
+140b98650	141651370	slots PC:10
+140b988a0	1416515a0	slots PC:12
+140b98d20	141651bb0	slots PC:14
+140b98e00	141651d00	slots PC:15
+140b98e30	141651d40	slots PC:16
+140b98ea0	141651d80	slots PC:52
+140b99100	141652030	slots PC:31
+140b99140	141652080	slots PC:33
+140b996a0	1416529f0	slots PC:34
+140b99930	141652e20	slots PC:35
+140b99ea0	1416537d0	slots PC:59
+140b99f10	141653840	slots PC:124
+140b9a880	1416544f0	slots PC:66
+140b9aa90	141654850	slots PC:99
+140b9ad20	141654900	slots PC:125
+140b9b430	141655230	slots PC:126
+140b9ba50	141655a30	slots PC:118
+140b9c0e0	1416561e0	slots PC:120
+140b9c1b0	1416562d0	slots PC:121
+140b9c280	1416563c0	slots PC:127
+140b9c310	1416564a0	slots PC:128
+140b9c8d0	141656af0	slots PC:74
+140b9ca70	141656ba0	slots PC:129
+140b9cab0	141656c00	slots PC:130
+140b9cb00	141656c70	slots PC:77
+140b9cc60	141656db0	slots PC:80
+140b9ce70	141656f80	slots PC:81
+140b9cfc0	141657100	slots PC:82
+140b9d150	1416572b0	slots PC:84
+140b9d270	1416573b0	slots PC:85
+140b9d370	141657470	slots PC:86
+140b9d4b0	1416575b0	slots PC:87
+140b9d5b0	141657670	slots PC:83
+140b9d7f0	141657820	slots PC:131
+140b9d870	141657910	slots PC:90
+140b9db20	141657dc0	slots PC:133
+140b9db80	141657e20	slots PC:132
+140b9f220	141659450	slots PC:135
+140ba1830	14165c240	slots PC:136
+140ba1970	14165c320	slots PC:23
+140ba2eb0	14165d6d0	slots PC:137
+140ba3080	14165d8d0	slots PC:40
+140ba32b0	14165dad0	slots PC:42
+140ba3570	14165dd80	slots PC:44
+140ba3cc0	14165e4a0	slots PC:95
+140ba3d10	14165e500	slots PC:115
+140ba3f20	14165ebe0	slots PC:116
+140ba4240	14165efa0	slots PC:139
+140ba46d0	14165f480	slots PC:69
+140ba4890	14165f5d0	slots PC:122
+140ba4be0	14165f720	slots PC:107
+140ba5160	14165fec0	slots PC:113
+140ba5190	14165ff00	slots PC:71
+140ba53a0	141660240	slots PC:53
+140ba5a10	141660740	slots PC:142
+140ba5bf0	141660920	slots PC:143
+140ba60f0	141660e00	slots PC:49
+140ba6230	141660f80	slots PC:144
+140ba74f0	141662160	slots PC:24
+140ba9d90	1416678b0	slots PC:8
+140baad80	14166b470	slots Ridee:9
+140baafd0	14166b550	slots CubeSpawnObject:10
+140bab380	14166b810	slots CGuideObject:12
+140bab3d0	14166b880	slots Ridee:14
+140bab480	14166b990	slots Ridee:15
+140bab4c0	14166b9e0	slots Ridee:16
+140bab730	14166bb10	slots Ridee:19
+140bab7b0	14166bbe0	slots Ridee:18
+140bab800	14166bc50	slots Ridee:20
+140bab850	14166bb60	slots CubeSpawnObject:21
+140bab8f0	14166bdd0	slots Ridee:32
+140bab970	14166bcc0	slots Ridee:37
+140babe60	14166c5b0	slots Ridee:23
+140babed0	14166c640	slots Ridee:52
+140babfd0	14166c800	slots Ridee:59
+140bac4b0	14166ce00	slots Ridee:63
+140bac560	14166cef0	slots Ridee:66
+140bac580	14166cf40	slots CubeSpawnObject:67
+140bad450	14166e100	slots Ridee:68
+140bae760	14166fa30	slots Ridee:71
+140bae7c0	14166fa70	slots Ridee:73
+140bae990	14166fbf0	slots Ridee:74
+140baea20	14166fc70	slots Ridee:75
+140baeab0	14166fcf0	slots Ridee:76
+140baeb00	14166fd50	slots Ridee:77
+140baf010	141670450	slots CubeSpawnObject:89
+140baf370	141670a90	slots Ridee:90
+140baf8a0	141671130	slots Ridee:93
+140bafc80	141671620	slots Ridee:95
+140bafcc0	141671680	slots Ridee:96
+140bafe00	1416718d0	slots Ridee:98
+140baff40	141671b70	slots Ridee:99
+140bb09a0	141672910	slots Ridee:100
+140bb0d50	141672de0	slots Ridee:101
+140bb1a30	141673890	slots CubeSpawnObject:102
+140bb1a90	1416738c0	slots CubeSpawnObject:103
+140bb1b70	141673a10	slots CubeSpawnObject:105
+140bb2080	141674020	slots Ridee:107
+140bb26f0	141674750	slots Ridee:106
+140bb2b00	141674c60	slots Ridee:111
+140bb2c10	141674d80	slots Ridee:112
+140bb2e20	141674ec0	slots Ridee:113
+140bb3260	1416752f0	slots Ridee:118
+140bb33e0	141675450	slots CubeSpawnObject:119
+140bb49f0	141676b90	slots Ridee:120
+140bb4fa0	1416773f0	slots Ridee:121
+140bb59e0	1416781c0	slots CubeSpawnObject:122
+140bb6660	1416790b0	slots CubeSpawnObject:123
+140bb69d0	141679450	slots PCBase:53
+140bb8130	14167f670	slots PCBase:8
+140bc45b0	141699d60	slots PortraitPC:149
+140bc4800	141699fc0	slots PortraitPC:147
+140bc4860	14169a040	slots PortraitPC:14
+140bc49b0	14169a200	slots PortraitPC:10
+140bc4ae0	14169a3d0	slots PortraitPC:143
+140bc4c20	14169a4f0	slots PortraitPC:53
+140bc4f80	14169abf0	slots PortraitPC:8
+140c01820	141704750	slots Ridee:10
+140c01b50	141704c80	slots Ridee:12
+140c021f0	141705270	slots Ridee:24
+140c02300	1417053a0	slots Ridee:21
+140c02380	141705430	slots Ridee:105
+140c025a0	141705640	slots Ridee:119
+140c03200	141706180	slots Ridee:67
+140c03280	1417061e0	slots Ridee:104
+140c032c0	141706260	slots Ridee:102
+140c03380	141706320	slots Ridee:49
+140c03d20	141707010	slots Ridee:103
+140c043b0	1417077a0	slots Ridee:80
+140c044e0	1417078d0	slots Ridee:89
+140c045e0	1417079f0	slots Ridee:53
+140c054d0	141708a30	slots Ridee:8
+1401c5eb0	14015ad30	CAtlMap<int,__int64>::SetAt: key and value by value, called so by the survival item map
+1407d1ae0	140f24650	AScript::Invoke(method, int, int, int): called by the survival result window
+1412cec40	1422b7f70	ASData::AddInt: stores an int value and appends it
+1412ceca0	1422b8030	ASData::AddUInt
+1412ced00	1422b80f0	ASData::AddFloat
+1412ced60	1422b8160	ASData::AddDouble
+1412cedc0	1422b8270	ASData::AddObj
+1412cee50	1422b8310	ASData::AddWString
+1412ceeb0	1422b81c0	ASData::AddInt64
+1412cef20	1422b8370	ASData::AddSize
+1412cef90	1422b7fd0	ASData::AddBool
+1412ceff0	1422b9620	callers 190/214
+1405a4e10	140acd1f0	callers 31/33
+14056f0c0	140a2f620	callers 31/31
+1401f7b70	1401e7120	callers 13/16
+140cd7430	141882450	callers 14/15
+140730b60	140d73c60	callers 255/281
+1407cf390	141931d80	same body, AScript::Invoke of three unsigned numbers
+14041a110	140719a00	the text of a number; 1409404f0 (it with separators) is expanded everywhere
+1403451e0	140557f70	CItemDataTable::GetItemData, called by the wrapper 1403451c0
+140344690	14053dc20	returns the item skill id, called by the skin window
+1403446a0	14053dc40	returns the item skill level, called by the skin window
+140ba8b40	141663ea0	stops the tail effect before a skin preview
+140cf8060	1418b9bc0	copy of the view pointer at +0x30
+1404463a0	140792460	the lobby reads the season name through it
+140444560	140790d50	the lobby turns the rating into a grade with it
+1412d35b0	1422c0320	the pass window places its info buttons with it
+140578ce0	140a509d0	registers the display slot of the pass item
+140578e40	140a50ac0	unregisters it
+140578cc0	140a50980	the item id of a display slot
+140529980	1409c27c0	icon of a skin slot
+1405254a0	1409bb460	setSlotData with a slot by value
+14034f570	0	a function of the slot block (no slot), not of the item row
+14034f5c0	0	a function of the slot block (CP), not of the item row
+14034f610	0	a function of the slot block (ER), not of the item row
+14034f660	0	a function of the slot block (EA), not of the item row
+14034f6b0	0	a function of the slot block (HR), not of the item row
+14034f700	0	a function of the slot block (FD), not of the item row
+14034f750	0	a function of the slot block (FA), not of the item row
+14034f890	0	a function of the slot block (FD), not of the item row
+14034f8e0	0	a function of the slot block (CL and PA), not of the item row
+14034f930	0	a function of the slot block (weapon), not of the item row
+14034f9f0	0	a function of the slot block (one hand), not of the item row
+14034fa70	0	a function of the slot block (both hands), not of the item row
+14034faf0	0	a function of the slot block (OH), not of the item row
+14034efa0	0	reads <basic> and <slots>, not the item row
+1401f5960	0	not the writer of the customize block
+140353e40	0	reads <tool>
+140343900	14053cc00	the item type test with type 7
+140343940	14053cc80	the item type test with type 9
+1403438c0	14053cbc0	the item type test with type 1
+1403438e0	14053d270	the item type test with type 2
+140343d20	14053d2b0	the item type test with an overall
+1403387d0	0	a CItem wrapper of 1403449f0
+14038a450	0	the rank from another table
+140349780	0	the item category by id
+140349dd0	0	Load of the palette table, not of the item table
+14035c0c0	14055f090	AddItemTag: edx = the tag, r8 = the name
+1405218d0	1409b4560	GetChild of an ASMovieClip: member by name, a new wrapper
+1405a4ad0	0	GetChild of an ASUIComponent, not a pointer release
+1412d0020	0	calls a script method, not a null test
+140160d00	0	a tree insert, not the constants list
+1402395e0	0	InvokeEffectOption::Read, not a destructor
+14044ec30	1407af5b0	set item manager, by order in the unit
+14044ecf0	1407af660	set item manager, by order in the unit
+14044f0a0	1407afa80	set item manager, by order in the unit
+14044f270	1407afd10	set item manager, by order in the unit
+14044f7d0	1407b02e0	set item manager, by order in the unit
+14044fc00	1407b0750	set item manager, by order in the unit
+1404503f0	1407b0b90	set item manager, by order in the unit
+1404505e0	1407b0d20	set item manager, by order in the unit
+140450640	1407b0d90	set item manager, by order in the unit
+1404506a0	1407b0e70	set item manager, by order in the unit
+140c87100	0	looks up a row of the hit pause table by the "%d_%d_%s" key, not FindSkillAttack
+140441fe0	0	Unk_SocketPtr<Rider>::ResetNew out of line, not the ctor of TPtredDummy<Rider>
+14027de10	140314f20	creates the object, the constructor (DungeonMissionDataPlayTime) is expanded in it
+14027ea90	140315a10	creates the object, the constructor (DungeonMissionDataTrigger) is expanded in it
+1406e2c30	140ce27f0	creates the object, the constructor (GameEventOntimeCli) is expanded in it
+1406e2e80	140ce29f0	creates the object, the constructor (GameEventGameMenuPopupCli) is expanded in it
+1406e2ff0	140ce2ba0	creates the object, the constructor (GameEventEventFieldPopupCli) is expanded in it
+1406e3130	140ce2d30	creates the object, the constructor (GameEventDTRewardCli) is expanded in it
+1406e3390	140ce3030	creates the object, the constructor (GameEventSaleAutoFishingCli) is expanded in it
+1406e3450	140ce3140	creates the object, the constructor (GameEventSaleAutoPlayInstrumentCli) is expanded in it
+1406e3510	140ce3250	creates the object, the constructor (GameEventAttendGiftCli) is expanded in it
+1406e4110	140ce3b70	creates the object, the constructor (GameEventCashAttendCli) is expanded in it
+1406e4ca0	140ce4640	creates the object, the constructor (GameEventDungeonExtraRewardCli) is expanded in it
+1406e4d80	140ce4770	creates the object, the constructor (GameEventMeratMarketNoticeCli) is expanded in it
+1406e4f10	140ce4970	creates the object, the constructor (GameEventUpdateStringCli) is expanded in it
+1406e51c0	140ce4d50	creates the object, the constructor (GameEventWorldmapIconCli) is expanded in it
+1406e5650	140ce51e0	creates the object, the constructor (GameEventStringBoardCli) is expanded in it
+1406e57c0	140ce53c0	creates the object, the constructor (GameEventSnowmanCli) is expanded in it
+1406e5a40	140ce56e0	creates the object, the constructor (GameEventRpsCli) is expanded in it
+1406e5db0	140ce5aa0	creates the object, the constructor (GameEventCoupleDanceCli) is expanded in it
+1406e6100	140ce5ed0	creates the object, the constructor (GameEventCustomTriggerStringCli) is expanded in it
+1406e6380	140ce6120	creates the object, the constructor (GameEventBurningLevelupCli) is expanded in it
+14075b840	140de4cb0	creates the object, the constructor (TriggerActionCli) is expanded in it
+140a7fd00	141382df0	creates the object, the constructor (CGuideActionMinimapMaximize) is expanded in it
+140a80760	141383860	creates the object, the constructor (CGuideActionLimitDialog) is expanded in it
+140a80b50	141383c00	creates the object, the constructor (CGuideActionUITutorial) is expanded in it
+140a81040	141384080	creates the object, the constructor (CGuideActionUITextBase) is expanded in it
+140a811c0	1413842a0	creates the object, the constructor (CGuideActionUISummary) is expanded in it
+140a826c0	141385620	creates the object, the constructor (CGuideActionSequenceCamera) is expanded in it
+140a892b0	1413a58e0	creates the object, the constructor (CGuideConditionFalse) is expanded in it
+140a89640	1413a5e90	creates the object, the constructor (CGuideConditionTimeout) is expanded in it
+140a89760	1413a6010	creates the object, the constructor (CGuideConditionDialog) is expanded in it
+140a89ae0	1413a6580	creates the object, the constructor (CGuideConditionInput) is expanded in it
+140a89cf0	1413a68b0	creates the object, the constructor (CGuideConditionActionInput) is expanded in it
+140a89f20	1413a6bc0	creates the object, the constructor (CGuideConditionReturnPortal) is expanded in it
+140a89fd0	1413a6ca0	creates the object, the constructor (CGuideConditionPortalEnable) is expanded in it
+140a8a180	1413a6e30	creates the object, the constructor (CGuideConditionPosition) is expanded in it
+140a8a760	1413a73a0	creates the object, the constructor (CGuideConditionState) is expanded in it
+140a8a840	1413a74c0	creates the object, the constructor (CGuideConditionInteractable) is expanded in it
+140a8aa20	1413a76f0	creates the object, the constructor (CGuideConditionMovement) is expanded in it
+140a8aca0	1413a79a0	creates the object, the constructor (CGuideConditionInventoryTab) is expanded in it
+140a8ae30	1413a7ad0	creates the object, the constructor (CGuideConditionGameScene) is expanded in it
+140a8aef0	1413a7bc0	creates the object, the constructor (CGuideConditionNext) is expanded in it
+140a8b040	1413a7d70	creates the object, the constructor (CGuideConditionQuestSatisfied) is expanded in it
+140a8b110	1413a7e60	creates the object, the constructor (CGuideConditionQuestComplete) is expanded in it
+140a8b1e0	1413a7fc0	creates the object, the constructor (CGuideConditionQuestProgress) is expanded in it
+140a8b2b0	1413a8120	creates the object, the constructor (CGuideConditionDead) is expanded in it
+140a8b390	1413a8270	creates the object, the constructor (CGuideConditionConstructMode) is expanded in it
+140a8b600	1413a85f0	creates the object, the constructor (CGuideConditionConstructable) is expanded in it
+140a8b6e0	1413a86f0	creates the object, the constructor (CGuideConditionIsMyHome) is expanded in it
+140a8b7b0	1413a87d0	creates the object, the constructor (CGuideConditionAchieveTab) is expanded in it
+140a8b950	1413a8900	creates the object, the constructor (CGuideConditionEquipItem) is expanded in it
+140a8bc20	1413a8eb0	creates the object, the constructor (CGuideConditionUgcManagementTab) is expanded in it
+140a8bda0	1413a8fc0	creates the object, the constructor (CGuideConditionDesignItem) is expanded in it
+140a8c0a0	1413a9320	creates the object, the constructor (CGuideConditionExistItem) is expanded in it
+140a8c250	1413a9610	creates the object, the constructor (CGuideConditionCountItem) is expanded in it
+140a8c3f0	1413a9900	creates the object, the constructor (CGuideConditionCountInDoorInstallItem) is expanded in it
+140a8c6d0	1413a9bc0	creates the object, the constructor (CGuideConditionFieldId) is expanded in it
+140a8c8a0	1413a9f10	creates the object, the constructor (CGuideConditionContinentCode) is expanded in it
+140a8c9d0	1413aa070	creates the object, the constructor (CGuideConditionAnyOne) is expanded in it
+140a8cd50	1413aa2e0	creates the object, the constructor (CGuideConditionAllOf) is expanded in it
+140a8d070	1413aa580	creates the object, the constructor (CGuideConditionAchieveExistTrophy) is expanded in it
+140a8d1b0	1413aa7e0	creates the object, the constructor (CGuideConditionGuideOpen) is expanded in it
+140a8d330	1413aaa50	creates the object, the constructor (CGuideConditionGuideClear) is expanded in it
+140a8d460	1413aac80	creates the object, the constructor (CGuideConditionExistShortcut) is expanded in it
+140a8d5b0	1413aaed0	creates the object, the constructor (CGuideConditionUgcCollectMoney) is expanded in it
+140a8d670	1413aafc0	creates the object, the constructor (CGuideConditionCanObserveMode) is expanded in it
+140a8d820	1413ab0e0	creates the object, the constructor (CGuideConditionMyPlayerLevel) is expanded in it
+140a8d910	1413ab250	creates the object, the constructor (CGuideConditionMoney) is expanded in it
+140a8d9c0	1413ab350	creates the object, the constructor (CGuideConditionPlaceUgcCube) is expanded in it
+140a8db90	1413ab750	creates the object, the constructor (CGuideConditionPlaceUgcCubeItem) is expanded in it
+140a8ddf0	1413abb80	creates the object, the constructor (CGuideConditionPlaceUgcCubeByIconType) is expanded in it
+140a8df20	1413abd90	creates the object, the constructor (CGuideConditionInteractObject) is expanded in it
+140a8e340	1413ac120	creates the object, the constructor (CGuideConditionLastClosedTextTip) is expanded in it
+140a8e570	1413ac3a0	creates the object, the constructor (CGuideConditionConstructSlot) is expanded in it
+140a8e6c0	1413ac5f0	creates the object, the constructor (CGuideConditionTitle) is expanded in it
+140a8e830	1413ac790	creates the object, the constructor (CGuideConditionServerTime) is expanded in it
+140a8ebf0	1413acd60	creates the object, the constructor (CGuideConditionHasManufacture) is expanded in it
+140a8eca0	1413ace40	creates the object, the constructor (CGuideConditionHasMoney) is expanded in it
+140a8ef40	1413ad3b0	creates the object, the constructor (CGuideConditionGuildPvpPeriod) is expanded in it
+140a8f010	1413ad4c0	creates the object, the constructor (CGuideConditionRealEstateExpireDays) is expanded in it
+140a8f180	1413ad660	creates the object, the constructor (CGuideConditionUgcProductExpireDays) is expanded in it
+140a8f2f0	1413ad7e0	creates the object, the constructor (CGuideConditionJobCode) is expanded in it
+140a8f3d0	1413ad950	creates the object, the constructor (CGuideConditionSubJobCode) is expanded in it
+140a8f5c0	1413adb00	creates the object, the constructor (CGuideConditionBattleState) is expanded in it
+140a8f6a0	1413adc60	creates the object, the constructor (CGuideConditionSummonPet) is expanded in it
+140a8f780	1413add70	creates the object, the constructor (CGuideConditionJoinGuild) is expanded in it
+140a8f840	1413ade50	creates the object, the constructor (CGuideConditionMenuExpand) is expanded in it
+140a8fa50	1413ae0c0	creates the object, the constructor (CGuideConditionSelectItemEnchant) is expanded in it
+140a8fbd0	1413ae1d0	creates the object, the constructor (CGuideConditionMasteryMainTabIndex) is expanded in it
+140a8fcb0	1413ae2e0	creates the object, the constructor (CGuideConditionMasterySubTabIndex) is expanded in it
+140a8fd90	1413ae3f0	creates the object, the constructor (CGuideConditionPlayInstrumentTabIndex) is expanded in it
+140a8fe70	1413ae500	creates the object, the constructor (CGuideConditionPlayInstrumentHasSelectItem) is expanded in it
+140a8ff50	1413ae600	creates the object, the constructor (CGuideConditionPlayingInstrument) is expanded in it
+140a90060	1413ae730	creates the object, the constructor (CGuideConditionCubeHolderSelectItem) is expanded in it
+140a90130	1413ae840	creates the object, the constructor (CGuideConditionHasStatPoint) is expanded in it
+140a90250	1413ae990	creates the object, the constructor (CGuideConditionMentoringPage) is expanded in it
+140a908d0	1413af280	creates the object, the constructor (CGuideConditionContract) is expanded in it
+140ede7e0	141bcfad0	creates the object, the constructor (NotifyChangeServer) is expanded in it
+1402094d0	140211b20	creates the object, the constructor (ClubBuffData@CClubDataTable) is expanded in it
+140d3c950	1419254f0	UIDialog::vfunc_17: tests the base result, slot 18
+140d3c710	141925330	UIDialog::vfunc_18: slot 19
+1412e2160	1422dc580	UISwfEntity::vfunc_19: slot 20
+140d3cf20	141925c50	UIDialog::vfunc_41: makes the ASDialog from the root value
+140d3d0d0	141925d60	UIDialog::vfunc_42: slot 43
+140a43320	14131ee10	slot position in the class table: vfunc_50@UIObject
+140a432e0	14131edb0	slot position in the class table: vfunc_47@UIObject
+140686920	1422dc6c0	slot position in the class table: vfunc_25@UISwfEntity
+1412e22f0	1422dc960	slot position in the class table: vfunc_44@UISwfEntity
+1402a63f0	14038fe50	slot position in the class table: AlgorithmName@Algorithm@CryptoPP
+140852e00	140f49de0	slot position in the class table: vfunc_41@UIHudEntity
+140852910	140f49950	slot position in the class table: vfunc_15@UIHudEntity
+1408528d0	140f49900	slot position in the class table: vfunc_26@UIHudEntity
+1412e1c70	1422dc8c0	slot position in the class table: vfunc_41@UISwfEntity
+1408fcba0	14107f850	slot position in the class table: vfunc_5@CSelectableDistractorCinematicComponent
+1407b54a0	140e74360	slot position in the class table: vfunc_25@UIPetSystemDialog
+1403d0150	140673670	slot position in the class table: GetContext@CLua
+1412ec7f0	1422f0070	slot position in the class table: vfunc_17@GFxMovieMain
+1412e0890	1422d2d70	slot position in the class table: vfunc_12@UISwfEntityManager
+14119e410	142027870	slot position in the class table: EntityChanged@LightService@ecr
+140e55260	141af7de0	slot position in the class table: vfunc_46@UIShopDialog
+140dadc90	1419e0550	slot position in the class table: vfunc_41@UILoadingProgress
+140da9350	1419d96d0	slot position in the class table: OnLoadInit@UIItemGetOptionDialog
+140d427a0	141930cc0	slot position in the class table: vfunc_5@UIEntityEventDispatcher
+140d32570	14190f070	slot position in the class table: vfunc_26@UICutSceneMovie
+140d16cc0	1418e3120	slot position in the class table: vfunc_26@UICharacterCreateDialog
+140d0bea0	1418d5150	slot position in the class table: vfunc_45@UICommunityDialog
+140d00100	1418c42e0	slot position in the class table: vfunc_26@UIBeautyShopDialog
+140ce7fb0	1418a0580	slot position in the class table: vfunc_3@CUgcViewerBanner
+140cb2050	14184ace0	slot position in the class table: OnLoadComplete@UITextureDensityDialog
+140abacc0	1414092c0	slot position in the class table: vfunc_26@InvenSlot
+140a8d000	1413aa500	slot position in the class table: vfunc_3@CGuideConditionAllOf
+140a5b0f0	141344be0	slot position in the class table: OnLoadComplete@UIPvPTeamFlagGagueDialog
+140a5a030	141343b70	slot position in the class table: OnLoadComplete@UIPvPResultDialog
+140a1be10	1412ebb90	slot position in the class table: vfunc_46@UIMeratMarketDialog
+1409e9340	14129bd70	slot position in the class table: vfunc_26@UIRecallScrollNotifyDialog
+1408e6340	141045a60	slot position in the class table: vfunc_1@ChaosLightEffectParam
+1408b0b00	140fd8640	slot position in the class table: vfunc_3@UIWeddingGuestPageStranger
+140899c60	140faf4d0	slot position in the class table: OnLoadComplete@UIUGCModelHouseDialog
+140897520	140facbe0	slot position in the class table: OnLoadComplete@UIUGCExtraCNDialog
+140843f10	140f35550	slot position in the class table: OnLoadComplete@UIDarkStreamScoreDialog
+14080dfc0	140ee58b0	slot position in the class table: OnLoadComplete@UITypingGameDialog
+1407fa020	140ec7890	slot position in the class table: vfunc_79@UISkillBookTreeDialog
+1407dd520	140ea1e00	slot position in the class table: vfunc_12@UILearningQuestDialog
+1407bb930	140e7dd20	slot position in the class table: OnLoadComplete@UIQuizHostDialog
+1407b81e0	140e78270	slot position in the class table: OnLoadComplete@UIPrizeMoneyDialog
+1407a60e0	140e5e470	slot position in the class table: vfunc_49@UIMentoringDialog
+1407a6080	140e5e3e0	slot position in the class table: vfunc_45@UIMentoringDialog
+1407a5fe0	140e5e3b0	slot position in the class table: OnLoadComplete@UIMentoringDialog
+140786fc0	140e2cf60	slot position in the class table: vfunc_26@UIGameRankingDialog
+14077a000	140e18140	slot position in the class table: vfunc_26@UIDungeonLobby
+1406a6240	140c7dc20	slot position in the class table: vfunc_48@CClientPlatformTencent
+140688d90	140c61de0	slot position in the class table: vfunc_25@UILapenshardSystemDialog
+14066a2d0	140c2bd70	slot position in the class table: OnLoadComplete@UIHomeResizeDialog
+14065fa00	140c1a4b0	slot position in the class table: vfunc_26@UIGameModeSelectDialog
+140606fb0	140b8e560	slot position in the class table: vfunc_27@StateReact
+1405df580	140b379e0	slot position in the class table: Merge@GuildTrophy@GameRanking
+1405534c0	1409f2a00	slot position in the class table: vfunc_59@AvatarCube
+1405283d0	1409c0170	slot position in the class table: vfunc_7@ASMeratMarketHomeProduct
+140526440	1409bc8b0	slot position in the class table: vfunc_1@ASMeratMarketProduct
+1402a6d20	140390de0	slot position in the class table: PutModifiable2@FilterWithBufferedInput@CryptoPP
+1402a6cf0	140390cf0	slot position in the class table: Put2@FilterWithBufferedInput@CryptoPP
+140e72350	141b26a80	slot position in the class table: vfunc_26@UITimerDialog
+140e2f440	141ababd0	slot position in the class table: vfunc_13@UIRevivalDialog
+140d43fc0	141932bc0	slot position in the class table: vfunc_41@UIExpBar
+140d35180	141911c20	slot position in the class table: vfunc_28@UIDamageText
+140d319f0	14190b060	slot position in the class table: vfunc_41@UICutSceneCinematic
+1407bdf90	140e7fe90	slot position in the class table: OnLoadComplete@UIReconnectTopLayerNotify
+140647160	140bec570	slot position in the class table: vfunc_13@UICoupleActionDialog
+14061b7e0	140ba7710	slot position in the class table: vfunc_41@UIAdventureLevelExpBar
+140e90640	141b4c330	slot position in the class table: vfunc_15@UIUpperHpBar
+140e90590	141b4c260	slot position in the class table: vfunc_43@UIUpperHpBar
+140e904d0	141b4c1f0	slot position in the class table: vfunc_41@UIUpperHpBar
+140e086d0	141a7d3a0	slot position in the class table: vfunc_41@UIPopupEntity
+140dfa570	141a599d0	slot position in the class table: vfunc_oa0_3@UIMyInfoDialog
+140de9e30	141a38b10	slot position in the class table: vfunc_oa0_1@UIMinimapDialog
+140dbe0d0	1419f5a60	slot position in the class table: vfunc_26@UIMassiveEvent
+140dbe020	1419f5a30	slot position in the class table: vfunc_15@UIMassiveEvent
+140dac570	1419df510	slot position in the class table: vfunc_41@UIKillCount
+140dac4d0	1419df490	slot position in the class table: vfunc_15@UIKillCount
+140dac410	1419df3a0	slot position in the class table: vfunc_43@UIKillCount
+140d7bfb0	14198cac0	slot position in the class table: OnLoadComplete@UIHouseMark
+140d7bcb0	14198c900	slot position in the class table: vfunc_15@UIHouseMark
+140d42fb0	141931d10	slot position in the class table: vfunc_41@UIEpProgress
+140d3a690	14191b060	slot position in the class table: vfunc_15@UIDebugTooltip
+140d399d0	141917a20	slot position in the class table: vfunc_41@UIDamageText
+140d351a0	141911c70	slot position in the class table: vfunc_43@UIDamageText
+140d2d970	141906d20	slot position in the class table: vfunc_41@UICubeUGCHead
+140d2d5e0	141906a80	slot position in the class table: vfunc_15@UICubeUGCHead
+140d08200	1418ced90	slot position in the class table: vfunc_15@UIBirdHead
+1408dacb0	1410317a0	slot position in the class table: vfunc_15@UIBootyPopup
+14089ebb0	140fb4e60	slot position in the class table: vfunc_28@UIUGCCubeNoticePopup
+14089e9e0	140fb4dc0	slot position in the class table: vfunc_15@UIUGCCubeNoticePopup
+140773ed0	140e0dbb0	slot position in the class table: OnLoadComplete@UIDamageFont
+14073bd00	140d900c0	slot position in the class table: LoadKFMTool@ResponseData@MS2KFMFactory
+1406a58b0	140c78cf0	slot position in the class table: vfunc_74@CClientPlatformNexonKorea
+14049c250	140872050	slot position in the class table: Visit@TiXmlPrinter
+14049c190	140871fd0	slot position in the class table: Visit@TiXmlPrinter
+14049c020	140871e80	slot position in the class table: Visit@TiXmlPrinter
+14049bed0	140871d60	slot position in the class table: VisitExit@TiXmlPrinter
+14049a870	140870670	slot position in the class table: Clone@TiXmlDeclaration
+14049a460	1408702d0	slot position in the class table: Print@TiXmlText
+140499cc0	14086fb40	slot position in the class table: Clone@TiXmlElement
+1402a6b30	140390aa0	slot position in the class table: MoveInto@?$AlgorithmParametersTemplate@VConstByteArrayParameter@CryptoPP
+140dac4b0	1419df440	slot position in the class table: vfunc_28@UIKillCount
+140d3a7f0	14191b0f0	slot position in the class table: vfunc_28@UIDebugTooltip
+140d2d7b0	141906b10	slot position in the class table: vfunc_28@UICubeUGCHead
+140d08350	1418cee20	slot position in the class table: vfunc_28@UIBirdHead
+140ce6890	14189e950	slot position in the class table: vfunc_3@?$DelegateImpl@P6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL
+140ce6830	14189e880	slot position in the class table: vfunc_2@?$DelegateImpl@P6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL
+140ce67f0	14189e3a0	slot position in the class table: vfunc_1@?$DelegateImpl@P6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL
+1408dae80	141031840	slot position in the class table: vfunc_28@UIBootyPopup
+14061dba0	140bac880	slot position in the class table: vfunc_1@UIBannerEventListenerCoupleDance
+14061d710	140bac2f0	slot position in the class table: vfunc_1@UIBannerEventListenerRpsGame
+14049bd60	140871bc0	slot position in the class table: VisitEnter@TiXmlPrinter
+1402a6b80	140390ae0	slot position in the class table: MoveInto@?$AlgorithmParametersTemplate@_N@CryptoPP
+1402a6580	1403900d0	slot position in the class table: AssignValue@?$AlgorithmParametersTemplate@_N@CryptoPP
+1412ded00	1422d2520	UISwfEntityManager::vfunc_3 calls the overridden slot of the entities; the image has one more function before it
+1412df040	0	GMS2 only: calls the entities' extra slot 12
+140dd9980	0	UIMessenger slot order: one more function at slot 95, the tab-to-window function at slot 100
+140dd99b0	141a162e0	UIMessenger slot order: one more function at slot 95, the tab-to-window function at slot 100
+140dd99c0	141a16310	UIMessenger slot order: one more function at slot 95, the tab-to-window function at slot 100
+140dd9aa0	141a16400	UIMessenger slot order: one more function at slot 95, the tab-to-window function at slot 100
+140dd9d30	141a165c0	UIMessenger slot order: one more function at slot 95, the tab-to-window function at slot 100
+140dd9ec0	141a16730	UIMessenger slot order: one more function at slot 95, the tab-to-window function at slot 100
+140dd9970	141a162a0	UIMessenger slot order: one more function at slot 95, the tab-to-window function at slot 100
+140a6e150	14135f410	slot position in the class table: vfunc_17@UIWebBrowserBase
+140e93730	141b50380	slot position in the class table: vfunc_43@UIWebBrowser
+140e7d010	141b33550	slot position in the class table: vfunc_43@UITriggerTimerDialog
+140e7cfb0	141b33480	slot position in the class table: vfunc_28@UITriggerTimerDialog
+140dad9e0	1419e02e0	slot position in the class table: OnLoadComplete@UILoadingProgress
+14066a300	140c2bdb0	slot position in the class table: vfunc_43@UIHomeResizeDialog
+140e2f460	141abac00	slot position in the class table: vfunc_28@UIRevivalDialog
+140de83c0	141a36e90	slot position in the class table: vfunc_43@UIMinimapDialog
+140dcfc80	141a0a3f0	slot position in the class table: vfunc_43@UIMessenger
+140d973c0	1419bfc20	slot position in the class table: vfunc_43@UIItemEnchantDialog
+140d11e90	1418dda90	slot position in the class table: vfunc_15@UICameraEditDialog
+140cb21e0	14184ada0	slot position in the class table: vfunc_28@UITextureDensityDialog
+140a63de0	1413524b0	slot position in the class table: vfunc_43@UITokenPocketDialog
+140a5c7c0	141346270	slot position in the class table: vfunc_43@UIPvPTeamResultDialog
+140a595e0	141342e10	slot position in the class table: vfunc_43@UIPvPKillLogDialog
+140a595c0	141342dc0	slot position in the class table: vfunc_28@UIPvPKillLogDialog
+140a110e0	1412db5c0	slot position in the class table: vfunc_43@UIMaidRecipeListDialog
+140a0cea0	1412d5c40	slot position in the class table: vfunc_28@UIItemPreviewDialog
+1408a8710	140fc2510	slot position in the class table: vfunc_28@UIWeddingAffinityDialog
+1408a7850	140fc1300	slot position in the class table: vfunc_43@UIWatchAGameDialog
+1407bcb60	140e7ebf0	slot position in the class table: vfunc_43@UIQuizOXSelectDialog
+1407b8210	140e782a0	slot position in the class table: vfunc_43@UIPrizeMoneyDialog
+1407af130	140e6c6c0	slot position in the class table: vfunc_43@UINpcDuelHPBarDialog
+14065f4b0	140c19a30	slot position in the class table: vfunc_43@UIGameMakerMainDialog
+1407c92f0	140e93930	slot position in the class table: vfunc_28@UISkillPreviewDialog
+140a6e110	0	slot position gives its KMS function to another one
+140d0f3a0	1418d9570	slot 1 of 12; the last three slots of our table are not in the image
+140d0f410	1418d9600	slot 2 of 12; the last three slots of our table are not in the image
+140d0f480	1418d9690	slot 3 of 12; the last three slots of our table are not in the image
+140d0f4f0	1418d9720	slot 4 of 12; the last three slots of our table are not in the image
+140d0f570	1418d97b0	slot 5 of 12; the last three slots of our table are not in the image
+140d0f5e0	1418d9840	slot 6 of 12; the last three slots of our table are not in the image
+140d0f650	1418d98d0	slot 7 of 12; the last three slots of our table are not in the image
+140d0f6c0	1418d9960	slot 8 of 12; the last three slots of our table are not in the image
+140d0f730	1418d99f0	slot 9 of 12; the last three slots of our table are not in the image
+140d0f7a0	1418d9a80	slot 10 of 12; the last three slots of our table are not in the image
+140d0f820	1418d9b10	slot 11 of 12; the last three slots of our table are not in the image
+140dbabe0	1419efec0	status listener slot 3
+140dbac70	1419effe0	status listener slot 4
+140d7a190	141986c50	slot position in the class table: vfunc_41@UIHeadUpDisplay
+140a6de70	14135f0b0	slot position in the class table: vfunc_25@UIWebBrowserBase
+140a69c90	14135b0a0	slot position in the class table: vfunc_41@UIVideoContents
+140dad9b0	1419e02b0	slot position in the class table: vfunc_17@UILoadingProgress
+140dad970	1419e0280	slot position in the class table: vfunc_16@UILoadingProgress
+140a6de00	14135f040	slot position in the class table: vfunc_26@UIWebBrowserBase
+140e84f90	141b3d180	slot position in the class table: vfunc_26@UIUGCItemEditDialog
+140e84ba0	141b3ccd0	slot position in the class table: vfunc_17@UIUGCItemEditDialog
+140e84b70	141b3cca0	slot position in the class table: vfunc_16@UIUGCItemEditDialog
+140e84990	141b3cac0	slot position in the class table: vfunc_25@UIUGCItemEditDialog
+140e55550	141af8070	slot position in the class table: vfunc_25@UIShopDialog
+140e554e0	141af8030	slot position in the class table: vfunc_17@UIShopDialog
+140e55470	141af8000	slot position in the class table: vfunc_16@UIShopDialog
+140e55070	141af7d00	slot position in the class table: vfunc_26@UIShopDialog
+140e54ff0	141af7cc0	slot position in the class table: vfunc_18@UIShopDialog
+140e38530	141ac7830	slot position in the class table: vfunc_14@UISceneGame
+140e384c0	141ac7650	slot position in the class table: vfunc_13@UISceneGame
+140dfc7d0	141a5d410	slot position in the class table: vfunc_17@UIMyInfoDialog
+140dfc770	141a5d3e0	slot position in the class table: vfunc_16@UIMyInfoDialog
+140dfc520	141a5d0c0	slot position in the class table: vfunc_25@UIMyInfoDialog
+140df8ef0	141a58b90	slot position in the class table: vfunc_26@UIMyInfoDialog
+140de8630	141a37010	slot position in the class table: vfunc_18@UIMinimapDialog
+140de8380	141a36e50	slot position in the class table: vfunc_17@UIMinimapDialog
+140dbfff0	1419f74a0	slot position in the class table: vfunc_43@UIMessageBox
+140db9aa0	1419efce0	slot position in the class table: vfunc_17@UIMainPlayerInfo
+140db9a70	1419efcb0	slot position in the class table: vfunc_16@UIMainPlayerInfo
+140db9830	1419efa60	slot position in the class table: vfunc_25@UIMainPlayerInfo
+140db95c0	1419ef820	slot position in the class table: vfunc_15@UIMainPlayerInfo
+140db8fa0	1419ef330	slot position in the class table: vfunc_26@UIMainPlayerInfo
+140d800d0	141995410	slot position in the class table: vfunc_23@UIIntroMovie
+140d800a0	1419953e0	slot position in the class table: OnLoadComplete@UIIntroMovie
+140d479f0	141937980	slot position in the class table: vfunc_15@UIGameMenuDialog
+140d47980	141937940	slot position in the class table: vfunc_17@UIGameMenuDialog
+140d47920	141937910	slot position in the class table: vfunc_16@UIGameMenuDialog
+140d47490	141937290	slot position in the class table: vfunc_25@UIGameMenuDialog
+140d46cf0	1419369e0	slot position in the class table: vfunc_26@UIGameMenuDialog
+140d32e00	14190f7d0	slot position in the class table: vfunc_31@UICutSceneMovie
+140d32da0	14190f760	slot position in the class table: vfunc_30@UICutSceneMovie
+140d16d30	1418e3160	slot position in the class table: vfunc_12@UICharacterCreateDialog
+140d16c10	1418e3050	slot position in the class table: vfunc_13@UICharacterCreateDialog
+140d124c0	1418dded0	slot position in the class table: vfunc_39@UICameraEditDialog
+140d12360	1418ddcd0	slot position in the class table: vfunc_38@UICameraEditDialog
+140d12340	1418ddc80	slot position in the class table: vfunc_28@UICameraEditDialog
+140d11250	1418dccc0	slot position in the class table: vfunc_43@UIBuildBtnGuide
+140d01150	1418c5410	slot position in the class table: vfunc_45@UIBeautyShopDialog
+140d00170	1418c4320	slot position in the class table: vfunc_46@UIBeautyShopDialog
+140a53f40	1413373b0	slot position in the class table: vfunc_17@UIPCInfoDialog
+140a53ee0	141337380	slot position in the class table: vfunc_16@UIPCInfoDialog
+140a53c80	141337040	slot position in the class table: vfunc_25@UIPCInfoDialog
+140a4bf20	14132d600	slot position in the class table: vfunc_26@UIPCInfoDialog
+140a1bb50	1412eba90	slot position in the class table: vfunc_26@UIMeratMarketDialog
+140a1bae0	1412eba50	slot position in the class table: vfunc_17@UIMeratMarketDialog
+140a1bab0	1412eba20	slot position in the class table: vfunc_16@UIMeratMarketDialog
+140a1b8f0	1412eb7c0	slot position in the class table: vfunc_25@UIMeratMarketDialog
+140a1b630	1412eb2c0	slot position in the class table: vfunc_15@UIMeratMarketDialog
+140a0d1f0	1412d6020	slot position in the class table: vfunc_17@UIItemPreviewDialog
+140a0d190	1412d5ff0	slot position in the class table: vfunc_16@UIItemPreviewDialog
+140a0cf10	1412d5cb0	slot position in the class table: vfunc_25@UIItemPreviewDialog
+140a0cbf0	1412d59e0	slot position in the class table: vfunc_26@UIItemPreviewDialog
+14084b540	140f40e50	slot position in the class table: vfunc_43@UIEventIntroduce
+1407ca590	140e950b0	slot position in the class table: vfunc_44@UISnowmanEventDialog
+1407ca160	140e94ba0	slot position in the class table: vfunc_45@UISnowmanEventDialog
+1407c96c0	140e93d00	slot position in the class table: vfunc_17@UISkillPreviewDialog
+1407c9660	140e93cd0	slot position in the class table: vfunc_16@UISkillPreviewDialog
+1407c9360	140e939f0	slot position in the class table: vfunc_25@UISkillPreviewDialog
+1407bdfc0	140e7fec0	slot position in the class table: vfunc_43@UIReconnectTopLayerNotify
+14079d350	140e4f5d0	slot position in the class table: vfunc_17@UIItemPetBoxDialog
+14079d320	140e4f5a0	slot position in the class table: vfunc_16@UIItemPetBoxDialog
+14079d0e0	140e4f2e0	slot position in the class table: vfunc_25@UIItemPetBoxDialog
+14079c190	140e4e370	slot position in the class table: vfunc_26@UIItemPetBoxDialog
+140793330	140e40550	slot position in the class table: vfunc_44@UIAdPushDialog
+1407932a0	140e404c0	slot position in the class table: vfunc_43@UIAdPushDialog
+14077f020	140e220f0	slot position in the class table: vfunc_17@UIDungeonRewardDialog
+14077efb0	140e220c0	slot position in the class table: vfunc_16@UIDungeonRewardDialog
+14077ed60	140e21dc0	slot position in the class table: vfunc_25@UIDungeonRewardDialog
+14077e080	140e21050	slot position in the class table: vfunc_26@UIDungeonRewardDialog
+140774a70	140e0e840	slot position in the class table: vfunc_17@UIDungeonClosingPhotoDialog
+140774a40	140e0e810	slot position in the class table: vfunc_16@UIDungeonClosingPhotoDialog
+1407747c0	140e0e510	slot position in the class table: vfunc_25@UIDungeonClosingPhotoDialog
+140df9550	141a593e0	slot position in the class table: vfunc_15@UIMyInfoDialog
+140d34f30	141911a70	slot position in the class table: vfunc_15@UIDamageText
+140d12550	1418ddfc0	slot position in the class table: vfunc_32@UICameraEditDialog
+1407ca4a0	140e95010	slot position in the class table: vfunc_43@UISnowmanEventDialog
+1407c9100	140e93800	slot position in the class table: vfunc_26@UISkillPreviewDialog
+140d803b0	1419956b0	slot position in the class table: vfunc_30@UIIntroMovie
+140d12690	1418de110	slot position in the class table: vfunc_36@UICameraEditDialog
+140d125e0	1418de060	slot position in the class table: vfunc_35@UICameraEditDialog
+140d12590	1418de010	slot position in the class table: vfunc_33@UICameraEditDialog
+140d112f0	1418dcd60	slot position in the class table: vfunc_28@UIBuildBtnGuide
+140baf530	141670cd0	PCBase slot 93
+140baf540	141670d10	PCBase slot 94
+140a43390	14131ee90	UIObject slot 43
+140b9a280	141653ce0	PC slot 57
+140b9ac50	0	GMS2 only slot 68 of PC
+1412e55e0	1422e3790	ASButtonBar::GetSelectedLabel; UIMessenger::GetSelectedTabName is expanded
+140419b20	140719190	int to CStringA, next to the wide one; FUN_1405a7e80 only forwards to it
+140344100	14053d840	CItemData type 0xd
+1403edf80	1406a5040	IsShopTab: 10 to 12
+1403fd610	1406ccf40	CNpcData::IsBoss
+140343670	14053c940	CItemData::IsGenderAllowed
+140343380	14053c510	CItemData::GetItemId
+140906850	141093270	CNpc::GetNpcData
+140dc9dc0	141a02460	CMsgBoxData setter +0x200
+140dc9dd0	141a02480	CMsgBoxData::SetModaless
+140dc9fe0	141a02770	CMsgBoxData::SetSize
+14033aad0	1405282d0	CItem::GetLevelLimit
+14097f430	1411dc7a0	CEquipItem::GetItem: returns the member in GMS2
+1402a89e0	140398640	CFileSystem ignore test: always 0 in this version, called with (string, false)
+140cfe9d0	1418bfc00	equip icon container: called by the same dialogs with the slot name
+140cfe6b0	1418bf9b0	equip icon container, same call order
+140cfe540	1418bf800	equip icon container, same call order
+140cfbbb0	1418bd200	equip icon container, same call order
+140cfbc40	1418bd300	equip icon container, same call order
+140e5be70	141aff600	UIShopDialog::AddPreviewIcon
+140343db0	14053d510	CItemData predicate, same callers
+140343d70	14053d2f0	CItemData predicate, same callers
+140a34f80	14130a770	UIMeratMarketDialog::FindPreview, same callers
+1401d34c0	140aafef0	looks up an additional effect level by id and level in the static additional map
+1404631c0	1407ee3b0	lookup in the static skill group map
+14042af50	14074cad0	collects all static quests of one type (11 = all)
+14042b8e0	14074cde0	collects the type 5 quests with the flag value
+14042bac0	14074cf20	collects the keys of the chapter map
+14042b410	14074d140	walks the sorted quest list, required level and job test
+14042b250	14074d410	copies the remote accept list
+14042b3b0	14074e0d0	copies the list at 14210d5d0
+14042ae50	14074d360	lookup by key in the map at 142040700
+14042b140	14074d080	copies the auto start list and appends the list of the map id
+140430720	1407503f0	follow-up links and chapter order, called by LoadQuestData
+140431720	140750f30	dependent quest marks, called by LoadQuestData
+140431480	140750ea0	qsort of the list at 14210d520
+140431c90	14074e0f0	lookup by npc id in the map at 142040890
+140431da0	14074df70	lookup by key and index in the two maps at 14210d540
+140431e60	14074e2c0	lookup in the tree at 14210d4f0
+140431f00	14074e560	id range test over all quests
+1404320e0	14074e390	group pick kind from the map at 142040840
+1404321a0	14074e450	group pick count from the map at 142040840
+140431b10	1407511e0	clears every quest map and list
+140431320	140750d90	qsort of the quest list of every npc
+14029e1d0	140374140	lookup in the field table under its lock, null for id 0
+1409d8050	1412752d0	system notice by string key; one more parameter in GMS2 (always 1)
+1409d81d0	1412753b0	system text; one more parameter in GMS2 (log it)
+1409d8140	141275360	timed system text; one more parameter in GMS2 (log it)
+140349740	14053fdd0	icon path; takes a flag for the second path in GMS2
+140a374e0	14130d150	collect state of the market dialog
+1403b86a0	140639210	skill by id; a member with an object in GMS2
+14037bb10	1405cb900	option texts; one more int in GMS2
+140c35b60	1417595d0	skill record; level list arguments added in GMS2
+1401e7060	1401c3200	CAtlArray<BYTE>::SetCount
+140437960	1407684c0	raw random number
+140437540	1407685b0	random number in a range
+1412cf9d0	1409c1770	Value::GetMember
+140e8cc80	0	float scale by slot and name
+1406d9b90	0	equip slot list, not the shop kind
+1403149b0	0	guild member by index
+1402aef70	14039d530	the file search calls it for the archives, with the array itself
+1402af9e0	14039deb0	the file search calls it for loose files, with the array itself
+140396c40	0	item socket gem getter
+140396c90	140620320	order of the class, slots of IItemTransfer
+140396e00	140620400	order of the class, slots of IItemTransfer
+140396ed0	140620490	order of the class, slots of IItemTransfer
+140397180	1406205e0	order of the class, slots of IItemTransfer
+140397320	140620700	order of the class, slots of IItemTransfer
+1403974c0	140620840	order of the class, slots of IItemTransfer
+140397650	140620940	order of the class, slots of IItemTransfer
+1403976e0	140620a20	order of the class, slots of IItemTransfer
+1403976f0	140620a50	order of the class, slots of IItemTransfer
+140397700	140620a70	order of the class, slots of IItemTransfer
+1403997a0	140622720	order of the class, slots of IItemTransfer
+1403997e0	140622750	order of the class, slots of IItemTransfer
+140399820	140622780	order of the class, slots of IItemTransfer
+140399830	140622790	order of the class, slots of IItemTransfer
+140399870	1406227c0	order of the class, slots of IItemTransfer
+140399890	1406227f0	order of the class, slots of IItemTransfer
+1403998d0	140622820	order of the class, slots of IItemTransfer
+140399910	140622850	order of the class, slots of IItemTransfer
+140399a60	140622880	order of the class, slots of IItemTransfer
+140399aa0	1406228b0	order of the class, slots of IItemTransfer
+140399ab0	1406228d0	order of the class, slots of IItemTransfer
+140399b90	140622a00	order of the class, slots of IItemTransfer
+140399c80	140622b40	order of the class, slots of IItemTransfer
+1403aebd0	140634930	order of the class, slots of IItemTransfer
+1403aec60	140634990	order of the class, slots of IItemTransfer
+1403aee30	140634b30	order of the class, slots of IItemTransfer
+1403af310	140634fa0	order of the class, slots of IItemTransfer
+1403af330	140634fe0	order of the class, slots of IItemTransfer
+1403af380	140635070	order of the class, slots of IItemTransfer
+1403af3e0	140635100	order of the class, slots of IItemTransfer
+1403af3f0	140635120	order of the class, slots of IItemTransfer
+1403af400	140635160	order of the class, slots of IItemTransfer
+1403af410	1406351f0	order of the class, slots of IItemTransfer
+1403af4e0	1406352b0	order of the class, slots of IItemTransfer
+1403af550	140635300	order of the class, slots of IItemTransfer
+1403af560	140635320	order of the class, slots of IItemTransfer
+1403af590	140635350	order of the class, slots of IItemTransfer
+1403af630	140635420	order of the class, slots of IItemTransfer
+1403af690	1406354d0	order of the class, slots of IItemTransfer
+1403af6d0	140635520	order of the class, slots of IItemTransfer
+1403af720	140635580	order of the class, slots of IItemTransfer
+1403af730	140635590	order of the class, slots of IItemTransfer
+1403af790	140635630	order of the class, slots of IItemTransfer
+1403af7e0	140635690	order of the class, slots of IItemTransfer
+1403af850	140635770	order of the class, slots of IItemTransfer
+1403af8f0	140635870	order of the class, slots of IItemTransfer
+1403af920	1406358c0	order of the class, slots of IItemTransfer
+1403af960	140635900	order of the class, slots of IItemTransfer
+1403af980	140635940	order of the class, slots of IItemTransfer
+1403af990	140635980	order of the class, slots of IItemTransfer
+1403af9b0	1406359c0	order of the class, slots of IItemTransfer
+1403af9f0	140635a60	order of the class, slots of IItemTransfer
+1403afb20	140635ae0	order of the class, slots of IItemTransfer
+140218840	140229a50	vote of the callers
+140267110	1402c4c90	vote of the callers
+1405b26c0	140ae7de0	vote of the callers
+140c04390	141707750	vote of the callers
+1403bc060	140644bb0	order of the class, slots of IItemTransfer
+140c034b0	141706540	vote of the callers
+1401e2fe0	1401baa00	vote of the callers
+140343c60	14053d1f0	callers and field
+140343c70	14053d210	callers and field
+140338770	140525db0	callers, passes on to 140343c60
+140338790	140525e00	callers, passes on to 140343c70
+140bacd50	14166d8b0	vtable slot 67: SetTargetYaw
+140baced0	14166dad0	vtable slot 68: yaw between two directions
+140c37180	14175af50	vtable slot of CDamageRecord
+140c371b0	14175aeb0	vtable slot of CDamageRecord
+140c372a0	14175b070	vtable slot of CDamageRecord
+140c37340	14175b130	vtable slot of CDamageRecord
+140c36d60	14175a850	vtable slot of CDamageRecord
+140c36f40	14175a8b0	vtable slot of CDamageRecord
+140bb2900	141674a10	vtable slot 112: CalcMoveDirection
+140bb2a50	141674b60	vtable slot 113: CalcMoveDirectionNoYaw
+140bb5d20	141678680	vtable slot 128: GetSkillUseDisableMask
+140baf1f0	141670700	vtable slot 91: SetCurrentStat
+140bacf20	0	turns the target yaw toward a look vector, GMS2 only
+140bb6d00	14166c9b0	slot 130 of PCBase, vfunc_60
+140bb6d30	14166ca00	slot 131 of PCBase, vfunc_61
+140bb6d40	14166ca10	slot 132 of PCBase, vfunc_62
+14042a9e0	14074c9d0	GetQuestById; the evidence row named GetQuestData
+1404bb1f0	1408b41c0	UserUGCMapInfo: the 0x6b/0x14 packet, the stream writer expanded
+1402451f0	14028dee0	the formatter itself (id, ArgList); the evidence row named the one-text wrapper
+1402452a0	14028dfa0	the formatter itself (key, ArgList); the evidence row named the one-text wrapper
+1401e9de0	1401d02a0	StringFormat(text, ArgList); the evidence row named the one-text wrapper
+14052dda0	1409c6dc0	call vote: SetTooltipAlign: called in 40 rows where ours calls it; the text is 193 bytes in GMS2
+140528f60	0	call vote: another member setter with the shape of the KMS SetTooltipAlign
+1402f3620	140429c80	call vote: CGameEventValueBingo::Get
+140679280	140c43790	call vote: FindWebBrowser
+1405d1210	140b19090	call vote: FindClubDialog
+1401f0930	1401d1320	call vote: file changed since load: returns 0 in GMS2
+14028f860	14034f0c0	call vote: CAtlArray<ItemEntity>::Add
+1409b0a90	141232660	call vote: CollectHomemadeCubes
+1409b0da0	141232810	call vote: CollectNurturingCubes
+140364bb0	140597580	call vote: CItemExtractionTable::GetData
+140210a50	1402226b0	call vote: FUN_1402226b0
+14099f310	14121c6e0	call vote: FittingDollPC::FUN_14121c6e0
+1402112b0	140222e10	call vote: IsValidGemType
+140ba5220	14165ffc0	call vote: PC::FUN_14165ffc0
+140be45e0	1416cb8b0	call vote: CQuestManager::GetQuestsFiltered
+140466f90	140804270	call vote: SkillLevelData::GetMotionCount
+1408cd3c0	141017f80	call vote: Unk_PvpTimer::GetRowCount
+14081dce0	140f01070	call vote: FUN_140f01070
+140521140	140171890	call vote: AdditionalLevelData::IsBuff
+14032dfd0	140a5f780	call vote: GetItemCountByTag
+1405a4f80	1409bb7b0	call vote: AScript copy constructor
+140b9a9f0	141654730	call vote: PC::GetSubJob (GetJobRank has the same code)
+1401f5680	14054b6b0	call vote: ItemModelData::GetDecalData
+1405de6e0	140b35780	call vote: CGameRankingParam::Key destructor
+14033d020	14052bd00	call vote: FormatStringId<CStringW>
+1405cd0b0	140b15640	the image removes the invite here (RemoveInvite)
+1405cd230	140b156b0	returns the invite (FindInvite)
+140339ad0	140527640	CItem::GetTotalSellPrice: sell price times count (the neighbour 1405275f0 was a wrong pair)
+140bace50	14166da60	PCBase: jump strength, called by StateJump::vfunc_4 at the same place
+140bafd50	141671940	PCBase: reads the move speed, called by StateJump::vfunc_4 at the same place
+140bafd70	141671990	PCBase: writes the scale at +0x15b0, follows the move speed setter
+140bafd60	141671960	PCBase: writes the move speed, follows its getter
+140ba8ff0	141664200	PC::GetHideAndSeekInfo
+14039ec80	14062b020	the first option text of an option record (the pair with 14062aeb0 was wrong)
+14039eb90	14062aeb0	gem stone option text by item id and rank
+140399e40	140622d00	CItemSocket::RebuildStats: called for both option maps
+14039a000	140622f10	CItemSocket::AccumulateStatOptions
+14039a2e0	1406230e0	CItemSocket::AccumulateSpecialOptions
+1403ac6e0	0	gms2_FormatGemStat: no KMS twin
+1404780e0	0	stat table row code, no engine function
+14047aee0	0	stat table row code, no engine function
+14047b0e0	0	stat table row code, no engine function
+140375bb0	0	merge kind of an item, no KMS twin (written with its own tag)
+14052c0f0	1409c5210	row of a stat option in the tooltip
+14052c450	1409c56f0	row of a special option in the tooltip
+140379e90	0
+14037d620	0	CItemOptionData::Option::Reroll: GMS2 only (value and rate rolls of nine option groups)
+140386540	0	CItemOptionData::Reroll: GMS2 only
+140386ea0	0	CItemOptionData::GetGroup: GMS2 only (the option group, made when missing)
+1403b2ee0	0	CItemVariationTable::LoadVariation: GMS2 only (own table class)
+1401ccde0	1401752e0	AdditionalLevelData::IsInfinitySP: returns the int at +0x44
+1401ccdf0	140175300	AdditionalLevelData::IsVisibleItemOption: returns the int at +0x48
+1404ba6d0	1408b34b0	CubeItemInfo copy constructor, CopyFrom expanded
+1404ba820	1408b3520	CubeItemInfo(item id, instance id, count, look)
+1404ba940	1408b3630	CubeItemInfo(packet)
+1404bb120	0	UserUGCMapInfo::Clear, GMS2 only
+1404bb170	1408b4020	UserUGCMapInfo: sets all fields
+1404bbe70	1408b53d0	IsDoNotInstallBlueprint
+140b0e840	141480c70	notice switches, all on
+140b0e870	141480d00	its load
+140b0e950	141480ef0	its save
+140b0e9f0	141481040	its line type test
+140b0ea40	141481210	system switches, all on
+140b0eb30	141481320	its save
+140b0ebc0	1414813b0	its line type test
+140b0ec00	141481440	screen look defaults
+140b0ed50	1414815d0	require switches, all on
+140b0efb0	1414818b0	its line type test
+140b0f030	141481a10	subject switches, all on
+140b0f3b0	141481e90	its line type test
+140b0f5b0	141482220	panel load
+140b0f970	141482340	panel save
+140b0fca0	141482460	panel line type test
+140a96af0	0	no twin: the evidence pair was wrong
+14028d4b0	140a50ea0	effect dummy record of the global client
+14028d560	140a50e00	effect dummy record of the global client
+14028d5c0	140a50f20	effect dummy record of the global client
+14028d5f0	140a50f50	effect dummy record of the global client
+14028d720	140a510b0	effect dummy record of the global client
+14028d860	140a51100	effect dummy record of the global client
+14028dac0	140a513d0	effect dummy record of the global client
+14020b100	140a40280	effect dummy record of the global client
+14020b2a0	140a40180	effect dummy record of the global client
+14020b340	140a40230	effect dummy record of the global client
+1401abeb0	142724050	compress: calls deflate, no level argument
+1401abf80	1427241d0	uncompress: called by CByteBuffer::Uncompress
+14047dc00	140839710	CByteBuffer::Compress: writes the length bytes
+14047dd80	1408398e0	CByteBuffer::Uncompress: reads the length bytes
+140c99630	141813970	LoadItemDescriptions: the id map at +0x88, no file
+140c9a500	141814750	loads one description file
+140c9a7f0	141814a20	the same with a tag list
+140c9a0c0	141814310	loads the string files with one attribute
+140c9aaf0	141814cf0	loads the level description files
+140c9b640	141815160	text of an id and level
+140c9b940	141815650	reads one row
+140c9b7e0	1418154e0	four tags
+140c9bb40	1418158b0	five tags
+140c98a80	1418128c0	set item name
+140c98d50	141812a80	home set item name
+140c99c00	141813f10	race names
+1403577b0	140556af0	item revision ratio of a weapon kind
+1409edc00	0	the remake option dialog refreshes its ingredient counts; no KMS twin
+14025d5d0	1402b7590	Constants::Register: every Value<T> constructor calls it with itself
+140160d00	0	not Constants::Register
+1409eb3b0	14129e190	OnClickForceRemake of the item remake option dialog
+1409efaa0	0	makes the locked option list of the remake request, not the dialog base method
+140875360	140f78f30	sale rate and ingredient counts of the upgrade page; the record ctor is expanded in it
+1403446c0	0	getter of the model category of an item, not the KMS cost function
+140bac240	14166cb30	called by the two functions that set and clear a hide reason; the same body
+140ba6990	141661820	the function the combo preload calls with the two sets; empty in the KMS image
+1404d4320	1408fe070	getter of the water gun flag, called by the team function of the player
+1404d4340	1408fe0b0	getter of the water gun value, called there too
+1409827b0	0	getter of the friendly value of the equipment
+14075c340	140de5dd0	constructor of the trigger object (the pair pointed at the destructor behind it)
+1404199b0	140719090	text to a list of numbers (the pair named the getter that calls it)
+140418fe0	1407186a0	narrow copy of a wide string (the pair named the getter that calls it)
+1406f60a0	140d026e0	the deep child search for a container
+1406f63a0	140d029b0	the deep child search for a label
+14050fab0	0	CAtlList::AddTail, folded with the walker entry by the vote
+140bbbc80	1416892f0	CPhysXHelper::CastRay: its callers pass the helper and a ray record (was paired with the hit report constructor inside it)
+14090f6b0	1410a0e80	the constructor of the guide object calls the PCBase constructor first

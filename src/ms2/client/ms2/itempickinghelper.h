@@ -106,3 +106,14 @@ MS2_CHECK_OFFSET(CItemPickingHelper, m_spPicker, 0x20);
 MS2_CHECK_OFFSET(CItemPickingHelper, m_targets, 0x28);
 MS2_CHECK_OFFSET(CItemPickingHelper, m_nPicked, 0x48);
 MS2_CHECK_OFFSET(CItemPickingHelper, m_spLast, 0x60);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_PickMeshPtr__dtor
+inline Unk_PickMeshPtr::~Unk_PickMeshPtr()
+{
+    if (m_p != 0)
+        ((class NiRefObject*)(void*)(m_p))->DecRefCount();
+}
+#endif
+#endif  // MS2_GMS2

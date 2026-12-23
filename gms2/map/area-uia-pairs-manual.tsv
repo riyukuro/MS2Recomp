@@ -1,0 +1,107 @@
+#gms_va	kms_va	why
+140d6b5c0	14196a320	CreateChampionshipPage: builds the championship page of the guild window (pairs.tsv has it with 141973610)
+1406d7bf0	140cd0ca0	Customize::Equipment::SendAdded: packet 0x23 mode 3, without the sale id
+1406d7e00	140cd0ea0	Customize::Equipment::SendModified: packet 0x23 mode 5
+1406d7ff0	140cd0fd0	Customize::Equipment::SendRemoved: packet 0x23 mode 4
+140d03560	1418c80b0	OnBeautyShopPacket: the beauty shop packets, without the sale id
+14081ce50	1403e8960	std::map<int,int> operator[]
+140cfb6e0	1418bcd80	UIAvatarPC::ApplyPose
+14083a3b0	140f267d0	SlotBag::TypeCast (void**); same code as the next one, order of the Korean client
+14083a430	140f26820	SlotBag::TypeCast (const void**)
+140857f80	140f50ba0	SlotBag::TypeCast (void**); same code as the next one, order of the Korean client
+140858000	140f50bf0	SlotBag::TypeCast (const void**)
+14079a4f0	140e4bd50	SlotBag::TypeCast (void**); same code as the next one, order of the Korean client
+14079a570	140e4bda0	SlotBag::TypeCast (const void**)
+140d152b0	1418e1a00	UICastingBar::OnCastingComplete
+140d1ae50	140e2b2d0	AScript::Invoke(name, int, uint, wstr, wstr)
+14062ce40	140bc4230	cash attend window: opens the message box of an attend
+14062cf20	140bc4260	UICashAttendDialog::OnAttendMsgBox
+1408e3770	14103c660	CStringT::AppendFormat
+1408410e0	140f30370	GetSceneStateMulti
+140d209d0	1418ef290	UICharacterListDialog::SortCharacters
+140d22800	1418f13d0	character list window: sends character management mode 2
+14077ce50	140e1bb70	UIDungeonSearchDialog::UpdateSubButtonVisibility
+140d47680	1419375a0	UIGameMenuDialog second base slot 8
+1406619c0	140c1c8c0	AScript::Invoke(name, uint64)
+140662f50	140c1f740	AScript::Invoke(name, int, Value, array)
+140d81a00	141997920	inventory window listener slot 25: forwards to slot 11 of the bag
+140d81a60	141997980	inventory window listener slot 26: forwards to slot 12 of the bag (pairs.tsv has 140d81ac0, which is vfunc_26)
+140d95350	1419bd710	UIItemEditDialog: checks before the save
+140869ac0	140f67650	socket scroll window: packet handler
+14086abf0	140f69c10	UIItemSocketSystemDialog::SelectTab
+14068e110	140c68e60	UILapenshardUpgradeTab::ChangeIngredientCount
+1407df6a0	140ea3910	UILearningQuestDialog::MarkDirty
+140dbd560	1419f3280	UIMainPlayerInfo::LoadRenderTarget
+1407f0100	140eb8eb0	mastery window: count of a housing item
+140a24830	1412f7690	UIMeratMarketDialog::LoadRenderTarget
+140a34a10	14130a000	UIMeratMarketDialog::FindProductInTab
+140a36500	14130be10	UIMeratMarketDialog::OnChangeEnableFeature
+140de03c0	141a25d40	UIMessengerBrowser slot 2
+140df9a20	141a599a0	UIMyInfoDialog listener slot 2; six slots with the same code, order of the Korean client
+140df9a70	141a59a30	UIMyInfoDialog listener slot 5
+140df9ac0	141a59a60	UIMyInfoDialog listener slot 6
+140df9b10	141a59aa0	UIMyInfoDialog listener slot 9
+140df9b60	141a59b70	UIMyInfoDialog listener slot 29
+140df9bb0	141a59ba0	UIMyInfoDialog listener slot 30
+140dfbfe0	141a5c220	UIMyInfoDialog: feature change handler
+140dfcb10	141a5d5d0	UIMyInfoDialog::LoadRenderTarget
+140dfcb70	141a5d630	UIMyInfoDialog::UnloadRenderTarget
+1409e75e0	141293680	UIDevelopDialog::OnClickApplyDropItemHeight
+1409e7750	141293730	UIDevelopDialog::OnClickApplyDropItemPeriod
+140d81ac0	1419979e0	UIInventoryDialog::vfunc_26(item id): pairs.tsv has it with the listener slot 26
+1407e5be0	140eabdc0	the rows of a given pay type list as text; the row helper is expanded in the image
+1409ffcf0	1412b9460	UIDungeonRoomDialog season summary text (empty in the other client)
+1404b9050	1408ad2f0	the price currency of a plot is merets
+140d7b8c0	14198c670	click on the mark; the terms box is expanded in it
+1404b9040	1408ad2c0	the price currency of a plot is mesos
+140d7c420	14198d3c0	Invoke with an int and six strings
+1402447d0	14028d760	called at the same place as in the Korean client
+14030f5a0	1404cbbf0	called at the same place as in the Korean client
+14031c250	1404d7c20	called at the same place as in the Korean client
+140371f40	1405b5fd0	called at the same place as in the Korean client
+1403f9ef0	1406c49e0	called at the same place as in the Korean client
+140434f00	140763210	called at the same place as in the Korean client
+140497ad0	14086be30	called at the same place as in the Korean client
+140552cc0	1409f1e20	called at the same place as in the Korean client
+140569aa0	140a210b0	called at the same place as in the Korean client
+1405f0d30	140b71750	called at the same place as in the Korean client
+140658970	140c0e770	called at the same place as in the Korean client
+14068e990	140c69fb0	called at the same place as in the Korean client
+1406bab40	140caa1a0	called at the same place as in the Korean client
+1406da600	140cd3160	called at the same place as in the Korean client
+140715120	140d40120	called at the same place as in the Korean client
+140723700	140d56160	called at the same place as in the Korean client
+14073e5c0	140d9f530	called at the same place as in the Korean client
+140785b80	140e2a6e0	called at the same place as in the Korean client
+14079fac0	140e52a80	called at the same place as in the Korean client
+140902480	1410873b0	called at the same place as in the Korean client
+140a91d80	1413b6160	called at the same place as in the Korean client
+140ba7a20	141662830	called at the same place as in the Korean client
+140d0d2e0	1418d6930	called at the same place as in the Korean client
+140d77730	141976e00	called at the same place as in the Korean client
+140de2160	141a2cae0	called at the same place as in the Korean client
+1412e2040	1422dc450	called at the same place as in the Korean client
+1406299e0	0	formatted exception text with one argument; not the button lookup
+140629a20	140bbe640	lookup of a button by its path
+140588e50	140a8b290	TogglePaybackDialog: opens or closes the payback window; the availability test is expanded in it
+140d13020	0	the image stores its argument at +0x1ec, the Korean function stores 0
+1409eb3b0	14129e190	UIItemRemakeOptionDialog::OnClickForceRemake: developer remake to a chosen value (packet mode 5)
+140d75960	0	the image function buys the next capacity step of the guild; it is not the memo handler
+140d84750	14199aaa0	UIInventoryDialog::OnClickItemEnchant: the enchant npc talk with the portal name, or the window with a feature on
+1403fd660	1406cd060	CNpcData::GetLevel
+1402db0a0	1403fbdc0	GameEventCashAttendCli: item id at +0xd4
+1408267b0	140f0bec0	BlackMarketRequest::SetProduct
+14077cba0	140e1b930	UIDungeonSearchDialog: packet 0x2b mode 0xd (mode 0xc in the Korean client)
+14077cc30	140e1b990	UIDungeonSearchDialog: packet 0x2b mode 0xe (0xd)
+14077ccc0	140e1b9f0	UIDungeonSearchDialog: packet 0x2b mode 0xf (0xe)
+1409fc5c0	1412b5610	UIDungeonRoomInfo::RequestFindHelper: packet 0x2b mode 0x10 (0xf)
+1409fc680	1412b5680	UIDungeonRoomInfo::RequestFindMember: packet 0x2b mode 0x11 (0x10)
+1409fc740	1412b56f0	UIDungeonRoomInfo::RequestChangeExpert: packet 0x2b mode 0x12 (0x11)
+1405c1800	140b04c40	CCashChargeDialog::Navigate: called by UICashShopDialog::OnChargeCash with the address
+1405c18c0	140b04cf0	CCashChargeDialog::CenterOnScreen: called after Navigate
+1402d9f90	1403fcac0	BlueMarbleEventContext::AddReward: called by the event's loader for every reward
+14028c660	14034a230	CDynamicBanWordManager::FilterText: same calls and order
+140894cf0	140fa99b0	UIHomeOptionDialog::SetHomeOpenType: called by vfunc_28, packet 0x37 mode 0x18
+140894f30	140fa9a50	UIHomeOptionDialog::SetPermissionRow: called by vfunc_28, packet 0x37 modes 0x2a and 0x2b
+14077c8b0	140e1b6f0	UIDungeonSearchDialog::OnRewardResetPacket: reads the mode byte, the reset is expanded in it
+14077c950	140e1b760	UIDungeonSearchDialog::OnUnitedRewardReset: the message and the united reward panel

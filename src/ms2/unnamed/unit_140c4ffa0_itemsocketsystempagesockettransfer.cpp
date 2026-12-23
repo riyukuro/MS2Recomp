@@ -529,17 +529,25 @@ void ItemSocketSystemPageSocketTransfer::FillIngredientData(ASObj& data)
     int itemId = 0;
     int price = 0;
     GetSocketTransferCost(level, flag, &itemId, &price);
+#ifndef MS2_GMS2
     __int64 fee = 0;
+#endif  // !MS2_GMS2
     CIngredientContainer cost(1);
     price = price < 0 ? 0 : price;
     ((class CIngredientContainer*)(class CIngredientContainer*)(&cost))->FUN_14026bd10(itemId, price);
+#ifndef MS2_GMS2
     BuildIngredientRows(m_ingredientName, cost, data, m_ingredients, MS2Ptr<CItem>(m_source), &fee, MS2Ptr<SaleParam>(0));
+#else   // MS2_GMS2
+    BuildIngredientRows(m_ingredientName, cost, data, m_ingredients, MS2Ptr<CItem>(m_source), MS2Ptr<SaleParam>(0));
+#endif  // !MS2_GMS2
     int slotFlags = 0x405;
     int slotSize = 0x20;
     CreateItemInfoSlot(m_targetName, MS2Ptr<CItem>(m_target), 0, slotFlags, slotSize);
     data.SetStringMember("ingredientEquipSlotId", m_targetName);
+#ifndef MS2_GMS2
     if (fee != 0)
         data.SetWStringMember("transferFee", FUN_14028dfa0<CStringW>(CStringW(L"s_itemenchant_fee"), FUN_1409404f0(fee)));
+#endif  // !MS2_GMS2
 }
 
 // @0x140c52f10
@@ -635,8 +643,12 @@ void ItemSocketSystemPageSocketTransfer::FUN_140c53920(CInPacket* packet)
         return;
     if (m_state != 1)
         return;
+#ifndef MS2_GMS2
     __int64 price = 0;
     UpdateIngredientCounts(m_ingredientName, m_ingredients, MS2Ptr<CItem>(m_source), &price, MS2Ptr<SaleParam>(0));
+#else   // MS2_GMS2
+    UpdateIngredientCounts(m_ingredientName, m_ingredients, MS2Ptr<CItem>(m_source), MS2Ptr<SaleParam>(0));
+#endif  // !MS2_GMS2
 }
 
 // @0x140c53a70

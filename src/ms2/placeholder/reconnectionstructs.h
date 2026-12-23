@@ -13,7 +13,9 @@ class CInputStream;
 class ReconnectionOptions : public CPtred {
 public:
     ReconnectionOptions();                                  // 0x1402083b0
+#ifndef MS2_GMS2
     virtual ~ReconnectionOptions();
+#endif  // !MS2_GMS2
     ReconnectionOptions& Assign(const ReconnectionOptions& src);   // copies the 0x2c payload bytes at +0x18
     void Read(CInputStream& in);                   // 11 x Decode4
     int GetValue(int index);                           // inline COMDAT: bounds-asserts 0..10, returns m_values[index]
@@ -25,7 +27,9 @@ MS2_CHECK_SIZE(ReconnectionOptions, 0x48);
 class ReconnectionContext : public CPtred {
 public:
     ReconnectionContext();                                  // 0x140208560
+#ifndef MS2_GMS2
     virtual ~ReconnectionContext();
+#endif  // !MS2_GMS2
     void Reset();                                   // reset
     void Write(COutputStream& out) const;
     int m_18; CString m_20; int m_28;
@@ -36,7 +40,9 @@ MS2_CHECK_SIZE(ReconnectionContext, 0x30);
 class ReconnectionContextCli : public CPtred {
 public:
     ReconnectionContextCli();                               // 0x140208720
+#ifndef MS2_GMS2
     virtual ~ReconnectionContextCli();
+#endif  // !MS2_GMS2
     void Reset();                                   // reset
     int m_attempt;          // +0x18
     int m_maxAttempts;      // +0x1c

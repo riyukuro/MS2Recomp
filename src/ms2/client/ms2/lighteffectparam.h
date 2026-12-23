@@ -66,7 +66,11 @@ public:
     float m_fAttConstant;           // +0xa4 1.0
     float m_fAttLinear;             // +0xa8
     float m_fAttQuadratic;          // +0xac
+#ifndef MS2_GMS2
     bool m_bUsePreDataTransform;    // +0xb0
+#else   // MS2_GMS2
+    static bool m_bUsePreDataTransform;   // not a member in GMS2
+#endif  // !MS2_GMS2
     Unk_LightUpdateBits m_update;   // +0xb1 <update translate/rotation/scale>
 };
 MS2_CHECK_SIZE(CLightEffectParam, 0xb8);
@@ -74,8 +78,10 @@ MS2_CHECK_OFFSET(CLightEffectParam, m_strParentNode, 0x70);
 MS2_CHECK_OFFSET(CLightEffectParam, m_ptTranslate, 0x78);
 MS2_CHECK_OFFSET(CLightEffectParam, m_clrSpecular, 0x90);
 MS2_CHECK_OFFSET(CLightEffectParam, m_fDimmer, 0x9c);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CLightEffectParam, m_bUsePreDataTransform, 0xb0);
-MS2_CHECK_OFFSET(CLightEffectParam, m_update, 0xb1);
+#endif  // !MS2_GMS2
+MS2_CHECK_OFFSET(CLightEffectParam, m_update, 0xb1 /*GMS2 0xb0*/);
 
 // 0x88 bytes. vftable 0x142f8b3e8 (14 slots). dtor 0x14144a240, ??_G 0x14144b510. RTTI "CLightEffect" 0x143adc900.
 class CLightEffect : public TransitionEffect

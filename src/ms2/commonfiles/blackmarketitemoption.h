@@ -231,10 +231,10 @@ MS2_CHECK_OFFSET(CDBBlackMarketProductInfo, m_list, 0x40);
 class Unk_BmItemData : public CPtred
 {
 public:
-    unsigned char m_pad18[0x120];
+    unsigned char m_pad18[0x120 /*GMS2 0x1b0*/];
     unsigned int m_nGroup;                  // +0x138
 };
-MS2_CHECK_OFFSET(Unk_BmItemData, m_nGroup, 0x138);
+MS2_CHECK_OFFSET(Unk_BmItemData, m_nGroup, 0x138 /*GMS2 0x1c8*/);
 
 // One product listed on the black market (at least 0x90 bytes, vftable: the deleting dtor only).
 class CBlackMarketProduct : public CPtred
@@ -385,7 +385,11 @@ public:
     TabPtr GetTab(unsigned int nId);    // 0x1401c45b0
     static void ReadTabs(TiXmlElement* pElem, TabList* pOut, TabMap* pById, CStringA* pCategories);  // 0x1401c4670 (static: rcx = pElem)
 
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x1401c60f0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);        // 0x1401c9180
 
     static bool s_bInit;                // 0x143aac4e0
@@ -407,6 +411,10 @@ MS2_CHECK_OFFSET(CBlackMarketTable, m_tabById, 0xd8);
 class CBlackMarketUtil
 {
 public:
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x1401c04d0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static bool s_bInit;                // 0x143aac3d0
 };

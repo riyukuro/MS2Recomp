@@ -72,3 +72,34 @@ public:
     CMsTime m_end;                  // +0x10
 };
 MS2_CHECK_SIZE(TimeRange, 0x20);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Timer__Start
+inline void Timer::Start(unsigned int ms)
+{
+    m_nPeriod = ms;
+    m_nPauseTime = 0;
+    m_fLastRatio = 0.0f;
+    m_nStart = (int)FUN_1408688e0();
+    m_nEnd = m_nStart + ms;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_Timer__FUN_1408688e0
+class Unk_ServiceManager* GetServiceManager();
+__forceinline __int64 Timer::FUN_1408688e0()
+{
+    if (m_pClock == 0)
+        m_pClock = ((efd::ServiceManager*)GetServiceManager())->GetClock(0xe001001b);
+    return (__int64)(m_pClock->GetCurrentTime() * 1000.0);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_Timer__IsExpired
+inline int Timer::IsExpired()
+{
+    if (m_nPeriod == 0)
+        return false;
+    return GetElapsed() >= GetPeriod();
+}
+#endif
+#endif  // MS2_GMS2

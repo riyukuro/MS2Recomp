@@ -33,14 +33,22 @@ template <class T> void Unk_FileLog(class CLogString*, int, int, const wchar_t*,
 // its writers in free-function form (`this` first): InsertEndChild,
 // SetAttribute for string, int, bool, Point3-like and float values, SaveFile.
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
+#ifndef MS2_GMS2
 class TiXmlDeclaration { public: TiXmlDeclaration(const char* pszVersion, const char* pszEncoding, const char* pszStandalone);
     private: void* m_pad[0x68 / sizeof(void*)]; };                                                                // ctor 0x1408704d0
+#else   // MS2_GMS2
+#include "ms2/placeholder/tixmldeclaration_gms2.h"
+#endif  // !MS2_GMS2
 // C3 #12: was a local TiXml view
 
 
 
 
 
+
+#ifdef MS2_GMS2
+void XmlSetAttr(class TiXmlElement*, char const*, const char*);
+#endif  // MS2_GMS2
 void XmlSetAttr(class TiXmlElement*, char const*, CString const&);   // C3: was FUN_140874050
 void XmlSetAttr(class TiXmlElement*, char const*, int);   // C3: was FUN_140873ca0
 void XmlSetAttr(class TiXmlElement*, char const*, bool);   // C3: was FUN_140873bc0
@@ -96,7 +104,11 @@ int CPCEffectDummy::Find(const char* pszName, CEffectDummy& kOut)
     {
         for (std::vector<CEffectDummy>::iterator itRow = it->second.begin(); itRow != it->second.end(); ++itRow)
         {
+#ifndef MS2_GMS2
             if ((itRow->GetName() == pszName))
+#else   // MS2_GMS2
+            if (itRow->m_strName == pszName)
+#endif  // !MS2_GMS2
             {
                 kOut = *itRow;
                 return 1;
@@ -141,6 +153,10 @@ int CPCEffectDummy::Save(const char* pszPath)
     void* pGroup = new TiXmlElement("effectdummy");
     ((void*)((class TiXmlNode*)(void*)(pRoot))->LinkEndChild((class TiXmlNode*)(pGroup)));
     void* pDummy = 0;
+
+#ifdef MS2_GMS2
+    char szValue[256];
+#endif  // MS2_GMS2
     for (std::map<int, std::vector<CEffectDummy> >::iterator it = m_dummies.begin(); it != m_dummies.end(); ++it)
     {
         for (std::vector<CEffectDummy>::iterator itRow = it->second.begin(); itRow != it->second.end(); ++itRow)
@@ -154,11 +170,25 @@ int CPCEffectDummy::Save(const char* pszPath)
             void* pTransform = new TiXmlElement("transform");
             ((void*)((class TiXmlNode*)(void*)(pDummy))->LinkEndChild((class TiXmlNode*)(pTransform)));
             XmlSetAttr((class TiXmlElement*)(pAttach), "parentNode", itRow->GetParentNode());
+#ifndef MS2_GMS2
             XmlSetAttr((class TiXmlElement*)(pAttach), "applyWorldTransform", itRow->m_bApplyWorldTransform);
             XmlSetAttr((class TiXmlElement*)(pAttach), "applyLocalScale", itRow->m_bApplyLocalScale);
+#else   // MS2_GMS2
+            XmlSetAttr((class TiXmlElement*)(pAttach), "applyWorldTransform", itRow->m_bApplyWorldTransform ? "true" : "false");
+            XmlSetAttr((class TiXmlElement*)(pAttach), "applyLocalScale", itRow->m_bApplyLocalScale ? "true" : "false");
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
             XmlSetAttr((class TiXmlElement*)(pTransform), "translate", itRow->GetTranslate());
             XmlSetAttr((class TiXmlElement*)(pTransform), "rotation", itRow->m_vRotation);
             XmlSetAttr((class TiXmlElement*)(pTransform), "scale", itRow->m_fScale);
+#else   // MS2_GMS2
+            sprintf(szValue, "%f, %f, %f", itRow->m_vTranslate.x, itRow->m_vTranslate.y, itRow->m_vTranslate.z);
+            XmlSetAttr((class TiXmlElement*)(pTransform), "translate", szValue);
+            sprintf(szValue, "%f, %f, %f", itRow->m_vRotation.x, itRow->m_vRotation.y, itRow->m_vRotation.z);
+            XmlSetAttr((class TiXmlElement*)(pTransform), "rotation", szValue);
+            sprintf(szValue, "%f", itRow->m_fScale);
+            XmlSetAttr((class TiXmlElement*)(pTransform), "scale", szValue);
+#endif  // !MS2_GMS2
         }
     }
     return doc.SaveFile(pszPath);

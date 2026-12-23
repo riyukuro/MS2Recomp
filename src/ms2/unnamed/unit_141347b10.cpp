@@ -521,7 +521,7 @@ void ShowItemMessageBox(MS2Ptr<CItem> spItem, CStringW strText, const CString& s
 {
     if (spItem == 0)
         return;
-    MS2Ptr<CMsgBoxData> spBox(new CMsgBoxData(0x11));
+    MS2Ptr<CMsgBoxData> spBox(new CMsgBoxData(0x11 /*GMS2 0x10*/));
     spBox->SetMsg(strText);
     spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(FUN_141349e10));
     if (!strUrl.IsEmpty())

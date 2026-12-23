@@ -150,6 +150,10 @@ struct Unk_MsgBoxItems
 };
 MS2_CHECK_SIZE(Unk_MsgBoxItems, 0x40);
 
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_LATE_CMsgBoxData__Append    // body: ms2_gms2_late.h
+#endif  // MS2_GMS2
 class CMsgBoxData : public CPtred
 {
 public:
@@ -199,7 +203,11 @@ public:
     void FUN_141a02460(int n);
     void SetModaless(int n);
     void FUN_141a024a0(int n);
+#ifndef MS2_GMS2
     void FUN_141a024c0();                                           // m_20f = true
+#else   // MS2_GMS2
+    void FUN_141a024c0(int n = 0);
+#endif  // !MS2_GMS2
     void SetAgreement(bool b);
     void SetSize(int nWidth, int nHeight);
     void SetItemEntry(MS2Ptr<CItem> spItem, const CStringW& strName, int nA, int nB, int nC, int nD, int nE);   // item entry
@@ -306,25 +314,44 @@ public:
     CStringW m_strCharName;                                         // +0x1d8
     CStringW m_strCharDetail;                                       // +0x1e0
     CStringW m_strProfile;                                          // +0x1e8
+#ifndef MS2_GMS2
     CStringW m_strLinkTitle;                                        // +0x1f0
     CString m_strLinkUrl;                                           // +0x1f8
+#endif  // !MS2_GMS2
     bool m_bAgreement;                                              // +0x200
     int m_nRetraction;                                              // +0x204
     unsigned int m_nFlags;                                          // +0x208
+#ifndef MS2_GMS2
     bool m_20c;                                                     // +0x20c
     bool m_bModaless;                                               // +0x20d
     bool m_20e;                                                     // +0x20e
     bool m_20f;                                                     // +0x20f
+#else   // MS2_GMS2
+    int m_n1fc;                                                     // +0x1fc
+    int m_20c;                                                      // +0x200
+    int m_bModaless;                                                // +0x204
+    int m_20e;                                                      // +0x208
+    int m_20f;                                                      // +0x20c, set by default
+#endif  // !MS2_GMS2
     CString m_strSound;                                             // +0x210 sound event name
     CStringW m_str218;                                              // +0x218
     Delegate<bool(int, const CMsgBoxData&)> m_callback;             // +0x220
     ATL::CAtlArray<CStringW> m_args;                                // +0x228
     Scaleform::GFx::Value m_movie;                                  // +0x248
+#ifndef MS2_GMS2
     CString m_strAlign[4];                                          // +0x268 left, center, right, justify
     int m_nAlign;                                                   // +0x288 4: none
+#else   // MS2_GMS2
+    static CString m_strAlign[4];   // not a member in GMS2
+    static int m_nAlign;   // not a member in GMS2
+#endif  // !MS2_GMS2
     std::map<CString, Scaleform::GFx::Value> m_values;              // +0x290
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(CMsgBoxData, 0x2a0);
+#else   // MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CMsgBoxData, 0x278);
+#endif  // !MS2_GMS2
 MS2_CHECK_OFFSET(CMsgBoxData, m_nType, 0x20);
 MS2_CHECK_OFFSET(CMsgBoxData, m_spItem, 0x80);
 MS2_CHECK_OFFSET(CMsgBoxData, m_timer, 0xa0);
@@ -333,7 +360,11 @@ MS2_CHECK_OFFSET(CMsgBoxData, m_input, 0x110);
 MS2_CHECK_OFFSET(CMsgBoxData, m_checks, 0x140);
 MS2_CHECK_OFFSET(CMsgBoxData, m_choices, 0x158);
 MS2_CHECK_OFFSET(CMsgBoxData, m_reqItems, 0x190);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CMsgBoxData, m_nFlags, 0x208);
+#else   // MS2_GMS2
+MS2_CHECK_OFFSET(CMsgBoxData, m_nFlags, 0x1f8);
+#endif  // !MS2_GMS2
 MS2_CHECK_OFFSET(CMsgBoxData, m_strSound, 0x210);
 MS2_CHECK_OFFSET(CMsgBoxData, m_callback, 0x220);
 MS2_CHECK_OFFSET(CMsgBoxData, m_args, 0x228);
@@ -343,5 +374,88 @@ MS2_CHECK_OFFSET(CMsgBoxData, m_values, 0x290);
 
 // The result callback's operator() (0x141a07c10) null-checks first. Declared here so every unit that calls the callback
 // emits this body: the generic Delegate operator() has no check, and the linker keeps one COMDAT copy arbitrarily.
+#ifndef MS2_GMS2
 template <class R> R ThrowInvalidCall();    // <bool> 0x1405625e0 (itemdatatable.cpp)
+#else   // MS2_GMS2
+template <class R> __declspec(noreturn) R ThrowInvalidCall();    // the image has it as a call that never returns
+#endif  // !MS2_GMS2
 template <> inline bool Delegate<bool(int, const CMsgBoxData&)>::operator()(int a1, const CMsgBoxData& a2) const { if (m_pImpl == 0) ThrowInvalidCall<bool>(); return m_pImpl->Invoke(a1, a2); }
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CMsgBoxData__FUN_140b76a70
+CStringW FUN_140718600(const CStringW& str);
+inline bool CMsgBoxData::FUN_140b76a70(unsigned int nIndex, CStringW& strOut) const
+{
+    if (nIndex >= m_args.GetCount())
+        return false;
+    strOut = FUN_140718600(m_args[nIndex]);
+    return true;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CMsgBoxData__SetModaless
+inline void CMsgBoxData::SetModaless(int n)
+{
+    m_bModaless = n;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CMsgBoxData__FUN_141a02460
+inline void CMsgBoxData::FUN_141a02460(int n)
+{
+    m_20c = n;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CMsgBoxData__SetAgreement
+inline void CMsgBoxData::SetAgreement(bool b)
+{
+    m_bAgreement = b;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CMsgBoxData__SetSize
+inline void CMsgBoxData::SetSize(int nWidth, int nHeight)
+{
+    m_nFlags |= 0x10;
+    m_nWidth = nWidth;
+    m_nHeight = nHeight;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CMsgBoxData__SetCallback
+inline void CMsgBoxData::SetCallback(Delegate<bool(int, const CMsgBoxData&)> cb)
+{
+    m_callback = cb;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CMsgBoxData__AppendInt64
+CStringW FUN_140719a00(__int64 n);
+inline void CMsgBoxData::AppendInt64(__int64 n)
+{
+    m_args.Add(FUN_140719a00(n));
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CMsgBoxData__SetListener
+inline void CMsgBoxData::SetListener(void* p)
+{
+    m_18 = p;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CMsgBoxData__FUN_140b19130
+unsigned __int64 ParseUInt64W(const CStringW& str);
+inline bool CMsgBoxData::FUN_140b19130(unsigned nIndex, __int64& nValue) const
+{
+    if (!(nIndex < m_args.GetCount()))
+        return false;
+    nValue = ParseUInt64W(m_args[nIndex]);
+    return true;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CMsgBoxData__GetArg
+int FUN_1407181a0(const CStringW& str);
+template <> inline bool CMsgBoxData::GetArg<int>(unsigned nIndex, int& out) const
+{
+    if (nIndex >= m_args.GetCount())
+        return false;
+    out = FUN_1407181a0(m_args[nIndex]);
+    return true;
+}
+#endif
+#endif  // MS2_GMS2

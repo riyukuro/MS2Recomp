@@ -27,7 +27,9 @@ MS2MessageService::MS2MessageService()
 // @0x140d96710
 MS2MessageService::~MS2MessageService()
 {
+#ifndef MS2_GMS2
     Unk_AdditionalLog((class CLogString*)(((void*)GetLogString())), 0xc, 0x13, L"~MS2MessageService()\n");
+#endif  // !MS2_GMS2
     if (m_pMessageList != NULL)
     {
         EE_DELETE m_pMessageList;

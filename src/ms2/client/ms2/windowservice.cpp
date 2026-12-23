@@ -550,7 +550,7 @@ LRESULT CALLBACK Unk_WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
                 {
                     ShowMessageBox(strMessage, 0, 0, CStringW(L""));
                     if (GetClientPlatform() != 0)
-                        GetClientPlatform()->vfunc_58(0x20f, nCode);
+                        GetClientPlatform()->vfunc_58(0x20f /*GMS2 0x21b*/, nCode);
                 }
             }
         }
@@ -617,7 +617,7 @@ LRESULT CALLBACK Unk_WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
             int nCode = (int)wParam;
             ShowMessageBoxWithCallback(BlockFormat<int>(0x20e, nCode), 0, Delegate<bool(int, const CMsgBoxData&)>(FUN_141902530));
             if (GetClientPlatform() != 0)
-                GetClientPlatform()->vfunc_58(0x20e, nCode);
+                GetClientPlatform()->vfunc_58(0x20e /*GMS2 0x21a*/, nCode);
         }
     }
     else if (uMsg == 0x468)
@@ -975,7 +975,7 @@ void FUN_141b93a20(unsigned nArg)
 {
     TSingleton<CUIService>::GetInstance()->HideLoadingProgress();
     FUN_140d73bc0(0xae, 0, 0, s_forceLogin);
-    GetClientPlatform()->vfunc_58(0xae, nArg);
+    GetClientPlatform()->vfunc_58(0xae /*GMS2 0xad*/, nArg);
 }
 
 // @0x141b93aa0
@@ -983,7 +983,7 @@ void FUN_141b93aa0()
 {
     TSingleton<CUIService>::GetInstance()->HideLoadingProgress();
     ShowMessageBox(BlockFormat<int>(0x20f, 0), 0, 0, s_forceLogin);
-    GetClientPlatform()->vfunc_58(0x20f, 0);
+    GetClientPlatform()->vfunc_58(0x20f /*GMS2 0x21b*/, 0);
 }
 
 TSingleton<CWindowService>::TSingleton() { s_instance = static_cast<CWindowService*>(this); }

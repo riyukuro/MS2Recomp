@@ -73,6 +73,10 @@
 // MS2-PIN: ??0?$MS2Ptr@VUnk_PCBaseComp_a68@@@@QEAA@XZ 0x14167e0b0
 #define NOMINMAX
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\pcbase.cpp"
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_OWN_PCBase__IsDead   // this unit defines it out of line
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "pcbase.h"
 #include <cmath>
@@ -149,7 +153,7 @@ public:
 
     char m_pad_10[0x28 - sizeof(CPtred)];
     __int64 m_nTagId;                                               // +0x28
-    char m_pad_30[0x8c - 0x30];
+    char m_pad_30[0x8c /*GMS2 0x58*/ - 0x30];
     int m_n8c;                                                      // +0x8c
 };
 
@@ -200,6 +204,10 @@ template <> MS2Ptr<CSkillRecord>::~MS2Ptr();                                    
 // The argument of vfunc_71/73 (passed as MS2Ptr by value; the callee releases it).
 class Unk_PCBaseEmoAnim : public CPtred {};                          // the effect set's +0x30 animation record
 class CTextureAnimationData : public CPtred {}; template <> MS2Ptr<CTextureAnimationData>::operator CTextureAnimationData*() const;   // 0x1411c0200
+
+#ifdef MS2_GMS2
+template <> __forceinline MS2Ptr<CTextureAnimationData>::operator CTextureAnimationData*() const { return get(); }
+#endif  // MS2_GMS2
 class Unk_PCBaseFxSet : public CPtred
 {
 public:
@@ -251,6 +259,16 @@ class CEmotionManager { public: CEmotionTable* GetItemTable(); };
 class Unk_PCBaseFxLib;
 class CPet;
 namespace efd { template <> CPet* DynamicCast<CPet, PCBase>(PCBase* p); }
+
+#ifdef MS2_GMS2
+template <> __forceinline CPet* efd::DynamicCast<CPet, PCBase>(PCBase* p)
+{
+    void* pOut = 0;
+    if (p != 0 && (*(bool (***)(const void*, unsigned, void**))p)[5](p, 0x6200074, &pOut))
+        return (CPet*)pOut;
+    return 0;
+}
+#endif  // MS2_GMS2
 template <> bool MS2Ptr<CEmotionData>::operator==(CEmotionData* p) const;
 template <> bool MS2Ptr<CEmotionGroup>::operator==(CEmotionGroup* p) const;
 
@@ -324,6 +342,7 @@ void UpdateShadow(CObjectShadow* pShadow, int n, const void* pPos, const void* p
 
 // An effect request handed to the effect manager (0x70; ctor 0x140a52ef0 / dtor 0x1405a89e0, same functions as
 // effectquery.h's Unk_EffectQuery whose placeholder layout is only 0x10 bytes).
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: member view (real class not in this TU)
 {
 public:
@@ -332,6 +351,9 @@ public:
     void SetActor(int);
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 class Unk_PCBaseFxQuery
 {
 public:
@@ -376,9 +398,9 @@ public:
 class Unk_PCBaseSkillLevel                                          // skill level row (FUN_140803f60)
 {
 public:
-    char m_pad_00[0x168];
+    char m_pad_00[0x168 /*GMS2 0x178*/];
     Unk_PCBaseSkillFlag m_168;                                      // +0x168 nonzero: shows damage numbers
-    char m_pad_169[0x1cc - 0x169];
+    char m_pad_169[0x1cc - 0x169 /*GMS2 0x171*/];
     float m_fPushDistance;                                          // +0x1cc
     float m_fPush1d0;                                               // +0x1d0
     char m_pad_1d4[4];
@@ -389,14 +411,31 @@ public:
     int m_nPush1e8;                                                 // +0x1e8
     int m_nPushPriority;                                            // +0x1ec
 };
-MS2_CHECK_OFFSET(Unk_PCBaseSkillLevel, m_nPushPriority, 0x1ec);
+MS2_CHECK_OFFSET(Unk_PCBaseSkillLevel, m_nPushPriority, 0x1ec /*GMS2 0x1f4*/);
 class Unk_PCBaseSkillData;         // the skill's kind (0x12: shows the miss effect)
 class CDamageRecord : public CPtred
 {
 public:
     SkillData* GetSkillData();
+#ifndef MS2_GMS2
     SkillAttackData* GetAttackData();
     __int64 GetTotalDamage();                                        // the tick's damage
+#else   // MS2_GMS2
+    virtual void gms_vfunc_1();
+    virtual void gms_vfunc_2();
+    virtual void gms_vfunc_3();
+    virtual void gms_vfunc_4();
+    virtual void gms_vfunc_5();
+    virtual SkillAttackData* GetAttackData();
+    virtual void gms_vfunc_7();
+    virtual __int64 GetTotalDamage();
+    virtual void gms_vfunc_9();
+    virtual void gms_vfunc_10();
+    virtual void gms_vfunc_11();
+    virtual void gms_vfunc_12();
+    virtual void gms_vfunc_13();
+    virtual void gms_vfunc_14();
+#endif  // !MS2_GMS2
     char m_pad_18[0x2c - 0x18];
     int m_n2c;                                                      // +0x2c the attacker's object id
     char m_pad_30[0x60 - 0x30];
@@ -416,7 +455,11 @@ class CDotDamageRecord : public CDamageRecord
 {
 public:
     virtual ~CDotDamageRecord();                                    // 0x14175b590
+#ifndef MS2_GMS2
     int GetFirstType();                                            // the tick's damage kind
+#else   // MS2_GMS2
+    virtual int GetFirstType();
+#endif  // !MS2_GMS2
     char m_pad_d8[0xe0 - 0xd8];
 };
 MS2_CHECK_SIZE(CDotDamageRecord, 0xe0);
@@ -434,7 +477,11 @@ public:
     char m_pad_00[0x8350];
     Unk_PCBaseConstStr m_8350;                                      // +0x8350 the miss effect name
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 // A moving field object (platform; scenestategame.cpp/state.cpp); held by MS2Ptr, so a CPtred.
 class CBreakableObject   // C3: member view (real class not in this TU)
@@ -477,6 +524,7 @@ MS2_CHECK_SIZE(Unk_InventorySkillRequest, 0x48);
 class Unk_PCBaseSkillRow
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x34];
     bool m_b34;                                                     // +0x34 keeps the running skill's aim
     char m_pad_35[0x74 - 0x35];
@@ -489,27 +537,62 @@ public:
     float m_f164;                                                   // +0x164 the detect radius (0: from the level row)
     float m_f168;                                                   // +0x168 the detect height (0: 150)
     int m_n16c;                                                     // +0x16c nonzero: store the target distance
+#else   // MS2_GMS2
+    char m_pad_00[0xb8];
+    int m_b34;                                                      // +0xb8
+    char m_pad_bc[0x10c - 0xbc];
+    int m_n74;                                                      // +0x10c
+    int m_n78;                                                      // +0x110
+    char m_pad_114[0x124 - 0x114];
+    int m_n88;                                                      // +0x124
+#endif  // !MS2_GMS2
 };
 // The skill's level data (MS2Ptr at CSkillRecord +0x40).
+#ifndef MS2_GMS2
 class Unk_PCBaseSkillObj { public:  };   // the detect radius
+#else   // MS2_GMS2
+class Unk_PCBaseSkillObj   // the target search is part of the level row
+{
+public:
+    char m_pad_00[0xd00];
+    float m_f160;                                                   // +0xd00
+    float m_f164;                                                   // +0xd04
+    float m_f168;                                                   // +0xd08
+    int m_n16c;                                                     // +0xd0c
+};
+#endif  // !MS2_GMS2
 // The skill's cast shape (FUN_14175a000).
 class Unk_PCBaseSkillCast
 {
 public:
-    char m_pad_00[0xb4];
+    char m_pad_00[0xb4 /*GMS2 0xb0*/];
     efd::Point3 m_kOffset;                                          // +0xb4 the detect centre, in the caster's frame
     float m_fRaise;                                                 // +0xc0
-    char m_pad_c4[0xcc - 0xc4];
+    char m_pad_c4[0xcc - 0xc4 /*GMS2 0xc0*/];
     int m_nTargetKind;                                              // +0xcc
 };
+
+#ifdef MS2_GMS2
+int GetServerTick();
+#endif  // MS2_GMS2
 class CSkillRecord : public CPtred                                  // RTTI, 0x1c0 (?\skillrecord.cpp)
 {
 public:
     CSkillRecord();                                                 // 0x141759260
     bool Init(Unk_InventorySkillRequest& kReq);
+
+#ifdef MS2_GMS2
+    int Init(int nTick, __int64 nCastId, int nSkillId, unsigned short nLevel, int nMotion, efd::Point3 ptPos,
+        efd::Point3 ptDir, efd::Point3 ptRot);
+#endif  // MS2_GMS2
     unsigned int GetSkillId();                                      // the skill id
+
+#ifdef MS2_GMS2
+    unsigned int GetId() { return m_nId; }
+#endif  // MS2_GMS2
     int FUN_141759f70();                                            // nonzero: the cast shape has no offset
     SkillAttackData* GetCurrentAttackData(); int FUN_141759e40();
+#ifndef MS2_GMS2
     char m_pad_18[0x30 - 0x18];
     MS2Ptr<Unk_PCBaseSkillRow> m_sp30;                              // +0x30
     MS2Ptr<Unk_PCBaseSkillObj> m_sp40;                              // +0x40
@@ -522,6 +605,21 @@ public:
     char m_pad_90[4];
     int m_n94;                                                      // +0x94
     char m_pad_98[0x1c0 - 0x98];
+#else   // MS2_GMS2
+    char m_pad_18[0x30 - 0x18];
+    unsigned int m_nId;                                             // +0x30
+    int m_n34;                                                      // +0x34
+    MS2Ptr<Unk_PCBaseSkillRow> m_sp30;                              // +0x38
+    MS2Ptr<Unk_PCBaseSkillObj> m_sp40;                              // +0x48
+    int m_n8c;                                                      // +0x58 the motion
+    efd::Point3 m_k50;                                              // +0x5c the caster's position
+    efd::Point3 m_k5c;                                              // +0x68 the target position
+    efd::Point3 m_k68;                                              // +0x74 the direction
+    float m_f74;                                                    // +0x80 the target distance
+    char m_pad_84[0x9c - 0x84];
+    int m_n94;                                                      // +0x9c
+    char m_pad_a0[0x1d0 - 0xa0];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(CSkillRecord, m_k68, 0x68);
 // The skill state (State subclass while the state manager is in state 0x10).
@@ -587,6 +685,17 @@ extern CString DAT_143ae32c8;                                       // the "deni
 class CLogString; template <class T, class U>
 void Unk_ItemDataLog(CLogString* log, int level, int category, const wchar_t* format, const T& first, const U& second);
 
+#ifdef MS2_GMS2
+#include "ms2/fmt/format.h"
+void gms2_WriteLog(void* log, int level, int category, const wchar_t* format, const fmt::ArgList& args);
+template <class T, class U>
+__forceinline void Unk_ItemDataLog(CLogString* log, int level, int category, const wchar_t* format, const char* first, const char* second)
+{
+    const fmt::internal::ArgArray<2>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(first), fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(second)};
+    gms2_WriteLog(log, level, category, format, fmt::ArgList(fmt::internal::make_type(first, second), values));
+}
+#endif  // MS2_GMS2
+
 
 
 class CLogString* GetLogString();   // C3: was FUN_140166440
@@ -641,9 +750,13 @@ public:
 class UIDamageText
 {
 public:
-    void FUN_141911e90(PCBase* pActor, __int64 nValue, int nType, int nTargetId, const efd::Point3& kPos);
+    void FUN_141911e90(PCBase* pActor, __int64 /*GMS2 int*/ nValue, int nType, int nTargetId, const efd::Point3& kPos);
 };
+#ifndef MS2_GMS2
 template <class T> T* Unk_DmgFindUI(int nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_DmgFindUI, T, int)
+#endif  // !MS2_GMS2
 // The DPS meter (RTTI UIDPSDialog, UI id 0x4e44).
 class UIDPSDialog : public UIDialog
 {
@@ -671,14 +784,22 @@ class UIKillCount   // C3: member view (real class not in this TU)
 public:
     void OnNpcKilled(void*);
 };
+#ifndef MS2_GMS2
 template <class T> T* MyPCDialog(int nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, MyPCDialog, T, int)
+#endif  // !MS2_GMS2
 class Unk_UpperActor;
 class UIUpperHpBar
 {
 public:
     void FUN_141b4c510(PCBase* pActor, int nId);
 };
+#ifndef MS2_GMS2
 template <class T> T* Unk_AcFindUI(eUIClassID nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_AcFindUI, T, eUIClassID)
+#endif  // !MS2_GMS2
 
 
 
@@ -705,7 +826,11 @@ NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);
 CString FUN_140188f50(const char* psz, int nCodePage);              // multibyte copy (0 = default code page)
 void SetShadowCaster(NiAVObject* pNode, bool bShadow);
 
+#ifndef MS2_GMS2
 void NormalizeDegrees(float* pfAngle);                                 // wrap degrees into [0, 360)
+#else   // MS2_GMS2
+float NormalizeDegrees(float fDegrees);
+#endif  // !MS2_GMS2
 void FUN_140291bc0(struct Unk_CommonVec3*);   // C3: was FUN_140291bc0
 void RefreshHpBar(int nActorId);                                   // hp bar
 void FUN_140e863f0(int nActorId);                                   // shield bar
@@ -734,6 +859,7 @@ class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
 CString JoinPath(const CString& strRoot, const CString& strFile);   // path join
 void FUN_141b70cb0(class NiAVObject*, float, struct Unk_Colc const&, float);   // C3: was FUN_141b70cb0
 // Depth-first walker over a scene graph (0x38; util.cpp).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -743,6 +869,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 extern NiFixedString DAT_143ae5470[9][30];
@@ -771,6 +900,14 @@ void FUN_140a01250(efd::Point3 kDir, efd::Point3* pForward, efd::Point3* pRight)
 bool Unk_IsFinite(const efd::Point3& kPt);                          // a usable (non-sentinel) point
 float FUN_141224f30(float fX, float fY);                            // atan2-style heading                         // "<part>NN" dummy names (unit_1416bc380)
 static CString s_partNames[] = {"Head", "Body", "Back", "RHand", "LHand", "RFoot", "LFoot", "Tail", "Hold_Point"};
+
+#ifdef MS2_GMS2
+// The same test, written into the slide step.
+static __forceinline bool Unk_PCBaseIsFinite(const efd::Point3& kPt)
+{
+    return (_fpclass((double)kPt.x) & 0x207) == 0 && (_fpclass((double)kPt.y) & 0x207) == 0 && (_fpclass((double)kPt.z) & 0x207) == 0;
+}
+#endif  // MS2_GMS2
 static ATL::CAtlMap<unsigned int, CString> s_conditions(17, .75f, .25f, 2.25f, 10);
 #ifndef MS2_HOOK_DLL   // s_strNotice: the exe's object at 0x143ae32c8, which other units reach as DAT_143ae32c8 (the hook DLL binds it)
 CString DAT_143ae32c8("system_notice_error_warningNotThisPlace");
@@ -782,14 +919,14 @@ extern CString DAT_143ae32c8;
 
 // The ctor is pinned (the line table starts at the brace, below the initializer list).
 PCBase::PCBase()
-    : m_unk_150(0), m_unk_158(0), m_unk_15c(0), m_unk_160(0), m_unk_1bc(0), m_unk_620(25.0f, 105.0f),
+    : m_unk_150(0), m_unk_158 /*GMS2 m_unk_180(Unk_NoInit()), m_unk_190(Unk_NoInit()), m_unk_1a0(Unk_NoInit()), m_unk_158*/(0), m_unk_15c(0), m_unk_160(0), m_unk_1bc(0), m_unk_620(25.0f, 105.0f),
       m_unk_748(this), m_unk_8e8(10), m_pos920(reinterpret_cast<const NiPoint3&>(efd::Point3::ZERO)), m_f92c(1.0f), m_f930(1.0f), m_f934(0.0f),
       m_f938(1.0f), m_str940(""), m_str948(""), m_str958(""), m_str960(""), m_unk_968(0), m_unk_9a8(0),
       m_pos9ac(efd::Point3::ZERO), m_unk_9c4(0), m_f9c8(0.0f), m_b9d0(true), m_b9d1(true), m_unk_a50(1), m_spA58(0),
       m_spA78(0), m_spA88(0), m_spA98(0), m_spAA8(0), m_spAB8(0), m_unk_ad8(0), m_unk_af4(0x7fffffff), m_unk_af8(0),
       m_spB00(0), m_spB10(0), m_spB18(0), m_mapB28(17, .75f, .25f, 2.25f, 10), m_unk_b70(0), m_nUidB78(0),
       m_unk_b80(0), m_unk_b88(10), m_unk_bb8(10), m_spBE8(0), m_fBF0(0.0f), m_posBF4(reinterpret_cast<const NiPoint3&>(efd::Point3::ZERO)), m_unk_c00(0),
-      m_unk_c04(1), m_unk_c0c(0), m_posC10(efd::Point3::ZERO), m_spC38(0), m_spC40(0), m_unk_c48(5), m_unk_c50(0),
+      m_unk_c04(1), m_unk_c0c /*GMS2 m_unk_c08(0), m_unk_c0c*/(0), m_posC10(efd::Point3::ZERO), m_spC38(0), m_spC40(0), m_unk_c48(5), m_unk_c50(0),
       m_unk_c60(0), m_unk_c64(0), m_unk_c68(0), m_mapCA8(17, .75f, .25f, 2.25f, 10), m_unk_d20(0)
 {
     m_str88 = "GameObject";
@@ -805,6 +942,10 @@ PCBase::PCBase()
     m_posAE8 = reinterpret_cast<const NiPoint3&>(efd::Point3::ZERO);
     m_timerC70.Start(1000);
     m_spBE8 = 0;
+
+#ifdef MS2_GMS2
+    m_gms1804 = reinterpret_cast<const NiPoint3&>(efd::Point3::ZERO);
+#endif  // MS2_GMS2
     m_mapB28.RemoveAll();
 }
 
@@ -909,7 +1050,7 @@ MS2_REPLACE_METHOD(0x14166bb10, PCBase, vfunc_19, 68, 0x8E98DEA5);
 int PCBase::vfunc_10()
 {
     GameObject::vfunc_10();
-    SetTargetYaw(vfunc_20().z);
+    SetTargetYaw /*GMS2 m_f934 = */(vfunc_20().z);
     FUN_141671960(m_unk_180.m_z);
     m_unk_150 = (Unk_PCBaseBody*)new GameObjectController();
     m_unk_150->CreateController(this, (egf::Entity*)m_unk_80, static_cast<const efd::Point3&>(vfunc_18()), m_unk_620.y, m_unk_620.x);
@@ -957,11 +1098,19 @@ MS2_REPLACE_METHOD(0x14166bc50, PCBase, vfunc_20, 99, 0xA554E806);
 // @0x14166bcc0
 NiPoint3 PCBase::vfunc_37()
 {
+#ifndef MS2_GMS2
     efd::Point3 kOffset(0, 0, 0);
+#else   // MS2_GMS2
+    NiPoint3 kOffset(0, 0, 0);
+#endif  // !MS2_GMS2
     vfunc_51(&kOffset);
     if (Unk_GoAttachment* pAttach = vfunc_26())
         kOffset.z += pAttach->vfunc_6() * 0.5f;
+#ifndef MS2_GMS2
     return (const NiPoint3&)kOffset;
+#else   // MS2_GMS2
+    return kOffset;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14166bcc0, PCBase, vfunc_37, 166, 0x76F42DDD);
 
@@ -1064,7 +1213,11 @@ void PCBase::vfunc_52(double fTime)
     if (GetClassID() != 0x6200016)
         FUN_14123c330(m_unk_748.GetScaleMultiplier());
     float fScale = GetScale() / GetScaleAC();
+#ifndef MS2_GMS2
     if (fScale != m_fScaleA8) {
+#else   // MS2_GMS2
+    if (m_fScaleA8 != fScale) {
+#endif  // !MS2_GMS2
         BOOL bDown = m_fScaleA8 - fScale > 0.0f ? FALSE : TRUE;
         float fStep = 3.0f * (float)fTime;
         if (bDown)
@@ -1119,6 +1272,13 @@ int PCBase::GetCurStateId()
     return m_spStateMgr->GetCur();
 }
 MS2_REPLACE_METHOD(0x14166c930, PCBase, GetCurStateId, 41, 0xB1D51893);
+
+#ifdef MS2_GMS2
+int PCBase::FUN_140bac4d0()
+{
+    return m_spStateMgr->GetCur() == 0x42;
+}
+#endif  // MS2_GMS2
 
 // @0x14166c960
 int PCBase::FUN_14166c960()
@@ -1252,11 +1412,19 @@ int PCBase::vfunc_63()
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x14166ce30
 int PCBase::IsDead()
 {
     return m_unk_15c;
 }
+#else   // MS2_GMS2
+// @gms 0x140bac500 ?IsDeadState@PCBase@@QEAAHXZ
+int PCBase::IsDeadState()
+{
+    return m_unk_15c;
+}
+#endif  // !MS2_GMS2
 
 // @0x14166ce50
 void PCBase::FUN_14166ce50(int n)
@@ -1377,7 +1545,11 @@ void PCBase::SetLookDirection(efd::Point3 kDir, int bTurn, int bResetTilt)
     float fX, fY, fZ;
     kRot.ToEulerAnglesXYZ(fX, fY, fZ);
     efd::Point3 kAngles(0, 0, fZ * 180.0f / 3.1415927f);
+#ifndef MS2_GMS2
     NormalizeDegrees(&kAngles.z);
+#else   // MS2_GMS2
+    kAngles.z = NormalizeDegrees(kAngles.z);
+#endif  // !MS2_GMS2
     SetTargetYaw(kAngles.z);
     if (bResetTilt)
         vfunc_22(efd::Point3::ZERO);
@@ -1390,10 +1562,15 @@ MS2_REPLACE_METHOD(0x14166d430, PCBase, SetLookDirection, 493, 0x7EEA4855);
 void PCBase::TurnTowardTargetYaw(float fTime)
 {
     NiPoint3 kRot = vfunc_20();
+#ifndef MS2_GMS2
     if (kRot.z == m_f934)
         return;
     NormalizeDegrees(&m_f934);
     if (kRot.z < m_f934) {
+#else   // MS2_GMS2
+    m_f934 = NormalizeDegrees(m_f934);
+    if (m_f934 > kRot.z) {
+#endif  // !MS2_GMS2
         if (m_f934 - kRot.z > 180.0f)
             kRot.z -= GetTurnSpeed() * fTime;
         else
@@ -1401,18 +1578,39 @@ void PCBase::TurnTowardTargetYaw(float fTime)
         if (kRot.z > m_f934)
             kRot.z = m_f934;
     }
+#ifndef MS2_GMS2
     else if (kRot.z > m_f934) {
+#else   // MS2_GMS2
+    else if (m_f934 < kRot.z) {
+#endif  // !MS2_GMS2
         if (kRot.z - m_f934 > 180.0f)
             kRot.z += GetTurnSpeed() * fTime;
         else
             kRot.z -= GetTurnSpeed() * fTime;
+#ifndef MS2_GMS2
         if (kRot.z < m_f934)
+#else   // MS2_GMS2
+        if (m_f934 > kRot.z)
+#endif  // !MS2_GMS2
             kRot.z = m_f934;
     }
     FUN_140291bc0((struct Unk_CommonVec3*)(&kRot));
     vfunc_21(static_cast<efd::Point3&>(kRot));
 }
 MS2_REPLACE_METHOD(0x14166d630, PCBase, TurnTowardTargetYaw, 480, 0x758C90FC);
+
+#ifdef MS2_GMS2
+// @gms 0x140bacf20 ?UpdateTargetYaw@PCBase@@QEAAMAEBVPoint3@efd@@0@Z
+float PCBase::UpdateTargetYaw(const efd::Point3& kLook, const efd::Point3& kDir)
+{
+    m_f934 = FUN_14166dad0(kLook, kDir);
+    if (m_f934 < 0.0f)
+        m_f934 += 360.0f;
+    if (m_f934 >= 360.0f)
+        m_f934 -= 360.0f;
+    return m_f934;
+}
+#endif  // MS2_GMS2
 
 // @0x14166d820
 void PCBase::UpdateTargetYawFromLook()
@@ -1422,7 +1620,11 @@ void PCBase::UpdateTargetYawFromLook()
         efd::Point3 kA;
         efd::Point3 kB;
         vfunc_67(&kA, &kB);
+#ifndef MS2_GMS2
         SetTargetYaw(FUN_14166dad0(kLook, kB));
+#else   // MS2_GMS2
+        UpdateTargetYaw(kLook, kB);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x14166d820, PCBase, UpdateTargetYawFromLook, 135, 0xF230AF85);
@@ -1474,7 +1676,11 @@ float PCBase::GetTargetYaw()
 // @0x14166da60
 float PCBase::FUN_14166da60()
 {
+#ifndef MS2_GMS2
     return m_f930 * ((float)m_unk_1c0[2][0x16] / 100.0f);
+#else   // MS2_GMS2
+    return ((class CLua*)GetLuaClient())->CalcJmiR(FUN_141670a00(0x16)) * m_f930;
+#endif  // !MS2_GMS2
 }
 
 // @0x14166dab0
@@ -1488,12 +1694,16 @@ float PCBase::FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir)
 {
     float fA = atan2(kDir.y, kDir.x) * 180.0f / 3.1415927f;
     float fB = atan2(kLook.x, kLook.y) * 180.0f / 3.1415927f;
+#ifndef MS2_GMS2
     float fAngle = fA + fB;
     if (fAngle < 0.0f)
         fAngle += 360.0f;
     if (fAngle >= 360.0f)
         fAngle -= 360.0f;
     return fAngle;
+#else   // MS2_GMS2
+    return fA + fB;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14166dad0, PCBase, FUN_14166dad0, 210, 0x20A23D56);
 
@@ -1758,6 +1968,7 @@ efd::utf8string& PCBase::FUN_14166e0d0()
 MS2_REPLACE_METHOD(0x14166e0d0, PCBase, FUN_14166e0d0, 39, 0x04A60983);
 
 // @0x14166e100
+#ifndef MS2_GMS2
 // The per-frame move step: pMove is the efd::Point3 move of this frame (in/out, in 1/100 units), nFlags the
 // controller flags, bNoVelocity skips the body's own velocity. True when the actor's position changed.
 bool PCBase::vfunc_68(void* pMove, double dTime, int b, unsigned nFlags, int bNoVelocity)
@@ -1870,6 +2081,131 @@ bool PCBase::vfunc_68(void* pMove, double dTime, int b, unsigned nFlags, int bNo
     return bMoved;
 }
 MS2_REPLACE_METHOD(0x14166e100, PCBase, vfunc_68, 2779, 0xBB0D06D1);
+#else   // MS2_GMS2
+// The move step of one frame. pMove is the efd::Point3 move of this frame (in/out, in 1/100 units), nFlags the
+// controller flags, bNoVelocity skips the body's own velocity. Every step of the way is kept in m_moveTrace.
+void PCBase::vfunc_68(void* pMove, double dTime, int b, unsigned nFlags, int bNoVelocity)
+{
+    efd::Point3& kMove = *static_cast<efd::Point3*>(pMove);
+    m_moveTrace.m_kRequested = kMove;
+    m_unk_c68 = 0;
+    if (m_unk_150 == 0)
+        return;
+    nFlags |= GetIgnoreCollisionGroups();
+    int nLifted = 0;
+    Vector3 kZone = WorldService::GetInstance()->FUN_141bc8420((Unk_WsB_Actor*)(PCBase*)(this), (float)dTime, &nLifted);
+    efd::Point3& kPush = reinterpret_cast<efd::Point3&>(kZone);
+    kPush *= 0.01f;
+    m_moveTrace.m_kPush = kPush;
+    if (nLifted != 0)
+        bNoVelocity = 1;
+    if (m_unk_150->IsOnGround() && !m_unk_150->IsLift() && !m_unk_150->GetFallTime()
+        && !WorldService::GetInstance()->FUN_141bc9a80() && m_unk_150->GetHitReport()->GetEntityID() != egf::kENTITY_INVALID
+        && kMove == efd::Point3::ZERO)
+        bNoVelocity = 1;
+    if (bNoVelocity == 0) {
+        efd::Point3 kVel = m_unk_150->FUN_1412407f0((float)dTime, vfunc_99(0) && kMove == efd::Point3::ZERO);
+        int nState = m_spStateMgr->GetCur();
+        if (nState != 2 && nState != 5 && nState != 6) {
+            if ((nState == 0x10 && m_unk_150->IsJumping()) == 0) {
+                kVel.x = 0.0f;
+                kVel.y = 0.0f;
+            }
+        }
+        kMove = kMove + kVel;
+        m_moveTrace.m_kAfterVelocity = kMove;
+        m_moveTrace.m_kVelocity = kVel;
+    }
+    kMove += kPush;
+    m_moveTrace.m_kAfterPush = kMove;
+
+    // Carried along by the entity stood on (a moving platform).
+    NiPoint3 kEntPos = m_posAE8;
+    egf::EntityID kEntId = m_unk_150->GetHitReport()->GetEntityID();
+    if (kEntId != egf::kENTITY_INVALID) {
+        Unk_PCBaseEntity* pEntity = (Unk_PCBaseEntity*)m_unk_150->GetHitReport()->GetEntity();
+        if (pEntity != 0) {
+            reinterpret_cast<egf::Entity*>(pEntity)->GetPropertyValue<efd::Point3>(0xfd95ca52, (efd::Point3&)(kEntPos));
+            m_unk_af4 = FUN_1408a13d0(kEntPos);
+            m_gms1804 = vfunc_18();
+            {
+                MS2Ptr<Unk_WsB_Marker> spField = WorldService::GetInstance()->FindMarkerByEntity(pEntity);
+                if (spField != 0 && ((CBreakableObject*)(spField).operator->())->GetPtVelocity() != efd::Point3::ZERO)
+                    ((CBreakableObject*)(spField).operator->())->UpdateTimeScale();
+            }
+            if (kEntId == m_unk_ae0) {
+                MS2Ptr<Unk_WsB_Marker> spField = WorldService::GetInstance()->FindMarkerByEntity(pEntity);
+                if (spField != 0) {
+                    efd::Point3 kDelta = kEntPos - m_posAE8;
+                    m_moveTrace.m_kPlatform = kDelta;
+                    if (!(kDelta.z > 0.0f)) {
+                        kMove += kDelta * 0.01f;
+                        m_moveTrace.m_kAfterPlatform = kMove;
+                    } else {
+                        vfunc_19(vfunc_18() + kDelta);
+                    }
+                }
+            }
+        }
+    }
+    m_posAE8 = kEntPos;
+    m_unk_ae0 = kEntId;
+
+    m_moveTrace.m_kFinalMove = kMove;
+    m_moveTrace.m_kFeetBefore = m_unk_150->GetFeetPosition();
+    if (kMove != efd::Point3::ZERO) {
+        if (Unk_IsFinite(kMove))
+            m_unk_150->Move(kMove, nFlags);
+        else
+            m_unk_150->Move(efd::Point3::ZERO, nFlags);
+    }
+    m_moveTrace.m_kFeetAfter = m_unk_150->GetFeetPosition();
+    if (!Unk_IsFinite(m_moveTrace.m_kFeetAfter)) {
+        vfunc_19(m_moveTrace.m_kFeetBefore);
+        kMove = efd::Point3::ZERO;
+    }
+    int nColl = m_unk_150->GetCollisionFlags();
+    if (nColl & 4) {
+        m_f9cc = 0.0f;
+    } else if (nColl & 1) {
+        if (m_unk_c68 == 0)
+            m_unk_c68 = m_unk_150->FUN_1412412b0();
+    } else if (vfunc_99(0)) {
+        m_f9cc = 0.0f;
+    }
+
+    // Slide off a blocking wall.
+    efd::Point3 kBodyPos = m_unk_150->GetFeetPosition();
+    efd::Point3 kNormal;
+    if (WorldService::GetInstance()->FUN_141bd36f0(reinterpret_cast<Vector3&>(kBodyPos), reinterpret_cast<Vector3*>(&kNormal)) == 0) {
+        if (kNormal.z != 0.0f && kMove.z < 0.0f)
+            kNormal.z = 0.0f;
+        if (kNormal != efd::Point3::ZERO) {
+            m_moveTrace.m_kBeforeSlide = kMove;
+            efd::Point3 kSlide(-(kNormal.x * kMove.x), -(kNormal.y * kMove.y), -(kNormal.z * kMove.z));
+            m_moveTrace.m_kSlide = kSlide;
+            kSlide = Unk_PCBaseIsFinite(kSlide) ? kSlide : efd::Point3::ZERO;
+            efd::Point3 kPrev = m_unk_150->GetFeetPosition();
+            m_unk_150->Move(kSlide, nFlags);
+            kBodyPos = m_unk_150->GetFeetPosition();
+            m_moveTrace.m_kFeetAfterSlide = m_unk_150->GetFeetPosition();
+            if (!Unk_PCBaseIsFinite(kBodyPos)) {
+                vfunc_19(kPrev);
+                kMove = efd::Point3::ZERO;
+                kBodyPos = kPrev;
+            }
+        }
+    }
+    GameObject::vfunc_19(kBodyPos);
+    if (TSingleton<CameraMgr>::GetInstance()->IsLocalTargetMode() != 0) {
+        if ((GameObject*)TSingleton<CameraMgr>::GetInstance()->FUN_140a38d60() == this && TSingleton<CameraMgr>::GetInstance()->FUN_140aed3e0())
+            TurnTowardTargetYaw((float)dTime);
+    } else {
+        TurnTowardTargetYaw((float)dTime);
+    }
+    m_moveTrace.m_kEnd = vfunc_18();
+}
+#endif  // !MS2_GMS2
 
 // @0x14166e0a0
 void PCBase::FUN_14166e0a0()
@@ -2277,7 +2613,7 @@ MS2_REPLACE_METHOD(0x141671680, PCBase, vfunc_96, 142, 0x5A4E0AB6);
 // @0x1416718d0
 float PCBase::vfunc_98(float f)
 {
-    return ((class CLua*)GetLuaClient())->CalcPcAsiR(FUN_141670a00(0xd), f);
+    return ((class CLua*)GetLuaClient())->CalcPcAsiR(FUN_141670a00(0xd), f /*GMS2 f, GetMapType()*/);
 }
 MS2_REPLACE_METHOD(0x1416718d0, PCBase, vfunc_98, 67, 0x9F70B920);
 
@@ -2581,7 +2917,11 @@ void PCBase::vfunc_100(MS2Ptr<CSkillRecord> spSkill, int n)
         else if (((class CFeatureManager*)(class Unk_PCBaseOptions*)(((class Unk_PCBaseOptions*)FUN_140166410())))->IsFeatureEnabled(0xca) && nMode == 2)
             bKeep = 1;
         State* pState = m_spStateMgr->GetState();
+#ifndef MS2_GMS2
         if (bKeep && ((class StateSkill*)(class State*)(pState))->GetSkillId() == spSkill->GetSkillId() && spSkill->m_sp30->m_b34) {
+#else   // MS2_GMS2
+        if (bKeep && spSkill->m_nId == ((class StateSkill*)(class State*)(pState))->GetSkillId() && spSkill->m_sp30->m_b34) {
+#endif  // !MS2_GMS2
             MS2Ptr<CSkillRecord> spCur = static_cast<Unk_PCBaseSkillState*>(pState)->GetRecord();
             if (spCur.get()) {
                 bAim = 0;
@@ -2612,16 +2952,22 @@ void PCBase::vfunc_101(MS2Ptr<CSkillRecord> spSkill, int n, void* pRot)
         return;
     if (spSkill->m_sp30->m_n74 == 0)
         return;
+#ifndef MS2_GMS2
     Unk_PCBaseSkillCast* pCast = reinterpret_cast<Unk_PCBaseSkillCast*>(spSkill->GetCurrentAttackData());
     if (pCast == 0)
         return;
+#else   // MS2_GMS2
+    MS2Ptr<Unk_PCBaseSkillCast> pCast(reinterpret_cast<Unk_PCBaseSkillCast*>(spSkill->GetCurrentAttackData()));
+    if (pCast.get() == 0)
+        return;
+#endif  // !MS2_GMS2
     CCylinderCollision kCyl;
-    kCyl.m_fRadius = spSkill->m_sp30->m_f164;
+    kCyl.m_fRadius = spSkill->m_sp30 /*GMS2 m_sp40*/->m_f164;
     if (IsNearlyEqual(kCyl.m_fRadius, 0.0f))
         kCyl.m_fRadius = ((SkillLevelData*)(spSkill->m_sp40).operator->())->GetAttackRangeValue(spSkill->m_n8c, spSkill->m_n94);
     NiPoint3 kPos = vfunc_18();
     kCyl.m_fHeight = 150.0f;
-    float fHeight = spSkill->m_sp30->m_f168;
+    float fHeight = spSkill->m_sp30 /*GMS2 m_sp40*/->m_f168;
     if (!IsNearlyEqual(fHeight, 0.0f)) {
         kCyl.m_fHeight = fHeight;
         kPos.z -= fHeight * 0.5f;
@@ -2652,7 +2998,7 @@ void PCBase::vfunc_101(MS2Ptr<CSkillRecord> spSkill, int n, void* pRot)
         return;
     GameObject* pTarget = 0;
     int nPick = spSkill->m_sp30->m_n78;
-    float fAngle = spSkill->m_sp30->m_f160;
+    float fAngle = spSkill->m_sp30 /*GMS2 m_sp40*/->m_f160;
     efd::Point3 kAim = GameObject::RotationToDirection(*static_cast<NiPoint3*>(pRot));
     switch (nPick) {
     case 0:
@@ -2684,7 +3030,7 @@ void PCBase::vfunc_101(MS2Ptr<CSkillRecord> spSkill, int n, void* pRot)
     if (n)
         SetTargetYaw(kAngles.z);
     *static_cast<efd::Point3*>(pRot) = kAngles;
-    if (spSkill->m_sp30->m_n16c) {
+    if (spSkill->m_sp30 /*GMS2 m_sp40*/->m_n16c) {
         spSkill->m_f74 = GetDistance(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pObj->vfunc_30(this))), reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(vfunc_18())));
         if (spSkill->m_f74 > 100.0f)
             spSkill->m_f74 -= 100.0f;
@@ -2693,9 +3039,9 @@ void PCBase::vfunc_101(MS2Ptr<CSkillRecord> spSkill, int n, void* pRot)
 MS2_REPLACE_METHOD(0x141672de0, PCBase, vfunc_101, 2726, 0xE7371410);
 
 // @0x141673890
-bool PCBase::vfunc_102(MS2Ptr<CSkillRecord> skill)
+bool /*GMS2 int*/ PCBase::vfunc_102(MS2Ptr<CSkillRecord> skill /*GMS2 skill, int nRemap*/)
 {
-    return true;
+    return true /*GMS2 1*/;
 }
 MS2_REPLACE_METHOD(0x141673890, PCBase, vfunc_102, 39, 0xDCF00779);
 
@@ -2713,7 +3059,7 @@ MS2Ptr<Unk_PCBaseComp_b18> PCBase::vfunc_103()
 MS2_REPLACE_METHOD(0x1416738c0, PCBase, vfunc_103, 233, 0xF71E697F);
 
 // @0x1416739c0
-MS2Ptr<CSkillRecord> PCBase::vfunc_104(bool a, bool b, bool c)
+MS2Ptr<CSkillRecord> PCBase::vfunc_104(bool /*GMS2 int*/ a, bool /*GMS2 int*/ b, bool /*GMS2 int*/ c)
 {
     return MS2Ptr<CSkillRecord>(0);
 }
@@ -2834,13 +3180,14 @@ efd::Point3 PCBase::CalcMoveDirection(efd::Point3 kDir, float* pYaw)
         vfunc_67(&kSide, &kFront);
         kRet = kDir.y * kSide + kDir.x * kFront;
         kRet.Unitize();
-        *pYaw = FUN_14166dad0(kDir, kFront);
+        *pYaw = FUN_14166dad0 /*GMS2 UpdateTargetYaw*/(kDir, kFront);
     }
     return kRet;
 }
 MS2_REPLACE_METHOD(0x141674a10, PCBase, CalcMoveDirection, 323, 0xCA310BE2);
 
 // @0x141674c60
+#ifndef MS2_GMS2
 void PCBase::vfunc_111(void* p, int a, int b, efd::Point3 kPos)
 {
     __int64 nValue = abs(reinterpret_cast<__int64>(p));
@@ -2862,10 +3209,25 @@ void PCBase::vfunc_111(void* p, int a, int b, efd::Point3 kPos)
         }
     }
 }
+#else   // MS2_GMS2
+// @gms 0x140bb2b00 ?vfunc_111@PCBase@@UEAAXHHHVPoint3@efd@@@Z
+void PCBase::vfunc_111(int nDamage, int a, int b, efd::Point3 kPos)
+{
+    int nValue = abs(nDamage);
+    UIDamageText* pDamage = MyPCDialog<UIDamageText>(0x4e32);
+    if (pDamage != 0)
+        pDamage->FUN_141911e90(this, nValue, a, b, kPos);
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141674c60, PCBase, vfunc_111, 276, 0xDD2381FF);
 
 // @0x141674d80
+#ifndef MS2_GMS2
 void PCBase::vfunc_112(void* p, int n)
+#else   // MS2_GMS2
+// @gms 0x140bb2c10 ?vfunc_112@PCBase@@UEAAXHH@Z
+void PCBase::vfunc_112(int nDamage, int n)
+#endif  // !MS2_GMS2
 {
     PCBase* pLocal = ((PCBase*)WorldService::GetInstance()->GetLocalPlayer());
     if (pLocal != 0 && n == pLocal->GetObjectId()) {
@@ -2873,7 +3235,11 @@ void PCBase::vfunc_112(void* p, int n)
         if (pTargetUI != 0)
             pTargetUI->OnNpcKilled((void*)(PCBase*)(this));
     }
+#ifndef MS2_GMS2
     UIUpperHpBar* pUpper = Unk_AcFindUI<UIUpperHpBar>((eUIClassID)0x4e3d);
+#else   // MS2_GMS2
+    UIUpperHpBar* pUpper = MyPCDialog<UIUpperHpBar>(0x4e3d);
+#endif  // !MS2_GMS2
     if (pUpper != 0)
         pUpper->FUN_141b4c510(this, n);
     MS2Ptr<Unk_PCBaseComp_a58> spBar = vfunc_80();
@@ -2887,7 +3253,7 @@ MS2_REPLACE_METHOD(0x141674d80, PCBase, vfunc_112, 302, 0x0D7211D8);
 // @0x141673b40
 int PCBase::FUN_141673b40(MS2Ptr<Unk_PCBaseComp_b18> spItem)
 {
-    if (spItem.IsNull() || reinterpret_cast<CSkillRecord*>(spItem.operator->())->GetSkillId() == 0)
+    if (spItem.IsNull() || reinterpret_cast<CSkillRecord*>(spItem.operator->())->GetSkillId /*GMS2 GetId*/() == 0)
         return 0;
     StateSkill::PlayCastStartEffect(this, reinterpret_cast<MS2Ptr<CSkillRecord>&>(spItem));
     return 1;
@@ -3338,9 +3704,11 @@ void PCBase::vfunc_120(MS2Ptr<RideOnAction> spAction)
         if (spNameTag.get())
             spNameTag->FUN_140f48d80();
     }
+#ifndef MS2_GMS2
     PC* pPC = efd::DynamicCast<PC, PCBase>(this);
     if (pPC)
         pPC->FUN_1416642c0(spAction->m_b28);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141676b90, PCBase, vfunc_120, 2127, 0x4D932F9C);
 
@@ -3634,9 +4002,17 @@ MS2_REPLACE_METHOD(0x141679220, PCBase, HasAnimSequence, 73, 0x7A70E4CC);
 int PCBase::HasFreePassengerSeat()
 {
     if (GetRidee() != 0)
+#ifndef MS2_GMS2
         return (int)m_mapB28.GetCount() < (int)GetRidee()->GetData()->m_passengers.FUN_140784180();
     else
         return 0;
+#else   // MS2_GMS2
+    {
+        if (m_mapB28.GetCount() < GetRidee()->GetData()->m_basic.m_passengers.GetCount())
+            return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1416765b0, PCBase, HasFreePassengerSeat, 181, 0x26DE6170);
 
@@ -3676,11 +4052,22 @@ void PCBase::FUN_14166ed70(int nEmotion)
     MS2Ptr<SkillData> spRow = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(nEmotion);
     if (spRow == 0)
         return;
+#ifndef MS2_GMS2
     if (GetCurStateId() == 0xb) {
         Unk_PCBaseState0b* pState = static_cast<Unk_PCBaseState0b*>(FUN_14166ccb0());
         if (pState->FUN_14167f950() == (spRow).operator->()->GetParamStr())
             return;
     }
+#else   // MS2_GMS2
+    CString strEmotion = (spRow).operator->()->GetEmotion();
+    if (strEmotion.GetLength() < 1)
+        return;
+    if (GetCurStateId() == 0xb) {
+        Unk_PCBaseState0b* pState = static_cast<Unk_PCBaseState0b*>(FUN_14166ccb0());
+        if (pState->FUN_14167f950() == strEmotion)
+            return;
+    }
+#endif  // !MS2_GMS2
     vfunc_59(0xb, new StateEmotionData(nEmotion), 0, 1);
 }
 MS2_REPLACE_METHOD(0x14166ED70, PCBase, FUN_14166ed70, 396, 0x285198E6);
@@ -3763,7 +4150,7 @@ GameObject* PCBase::FUN_141679800(CAtlArray<efd::SmartPointer<GameObject> >& arr
             int nDead = 0;
             PCBase* pPC = efd::DynamicCast<PCBase, GameObject>(pTarget);
             if (pPC != 0)
-                nDead = pPC->IsDead();
+                nDead = pPC->IsDead /*GMS2 IsDeadState*/();
             if (nDead != 0)
             {
                 int bPick = 0;
@@ -3826,7 +4213,7 @@ GameObject* PCBase::FUN_141679ad0(CAtlArray<efd::SmartPointer<GameObject> >& arr
             int nDead = 0;
             PCBase* pPC = efd::DynamicCast<PCBase, GameObject>(pTarget);
             if (pPC != 0)
-                nDead = pPC->IsDead();
+                nDead = pPC->IsDead /*GMS2 IsDeadState*/();
             if (nDead != 0)
             {
                 int bPick = 0;
@@ -3926,7 +4313,7 @@ void PCBase::FUN_141671c20(MS2Ptr<CDamageRecord> spRecord)
     Unk_PCBaseSkillLevel* pLevel = reinterpret_cast<Unk_PCBaseSkillLevel*>(spRecord->GetAttackData());
     if (pLevel == 0)
         return;
-    if (((SkillDamage*)(Unk_PCBaseSkillFlag*)&(pLevel->m_168))->HasDamage() != 0) {
+    if (((SkillDamage*)(Unk_PCBaseSkillFlag*)&(pLevel->m_168))->HasDamage() != 0 /*GMS2 0 || ((skill::PetTaming*)((char*)pLevel + 0x25c))->HasPoint() != 0*/) {
         if (WorldService::GetInstance()->IsOutsideSightRange((Vector3*)&(const NiPoint3&)vfunc_18()))
             return;
         unsigned int nCount = spRecord->m_arrDamage.GetCount();
@@ -3934,9 +4321,17 @@ void PCBase::FUN_141671c20(MS2Ptr<CDamageRecord> spRecord)
             __int64 nTotal = 0;
             for (unsigned int i = 0; i < nCount; i++) {
                 nTotal += spRecord->m_arrDamage[i];
+#ifndef MS2_GMS2
                 vfunc_111(reinterpret_cast<void*>(spRecord->m_arrDamage[i]), spRecord->m_arrTypes[i], spRecord->m_n2c, spRecord->m_kPos);
+#else   // MS2_GMS2
+                vfunc_111((int)(spRecord->m_arrDamage[i]), spRecord->m_arrTypes[i], spRecord->m_n2c, spRecord->m_kPos);
+#endif  // !MS2_GMS2
             }
+#ifndef MS2_GMS2
             vfunc_112(reinterpret_cast<void*>(nTotal), spRecord->m_n2c);
+#else   // MS2_GMS2
+            vfunc_112((int)(nTotal), spRecord->m_n2c);
+#endif  // !MS2_GMS2
         }
     }
     else if (reinterpret_cast<SkillData*>(spRecord->GetSkillData())->GetMainType() == 0x12) {
@@ -3961,8 +4356,13 @@ void PCBase::OnDotDamageRecord(MS2Ptr<CDotDamageRecord> spRecord)
         return;
     if (WorldService::GetInstance()->IsOutsideSightRange((Vector3*)&(const NiPoint3&)vfunc_18()))
         return;
+#ifndef MS2_GMS2
     vfunc_111(reinterpret_cast<void*>(spRecord->GetTotalDamage()), spRecord->GetFirstType(), spRecord->m_n2c, efd::Point3::ZERO);
     vfunc_112(reinterpret_cast<void*>(spRecord->GetTotalDamage()), spRecord->m_n2c);
+#else   // MS2_GMS2
+    vfunc_111((int)(spRecord->GetTotalDamage()), spRecord->GetFirstType(), spRecord->m_n2c, efd::Point3::ZERO);
+    vfunc_112((int)(spRecord->GetTotalDamage()), spRecord->m_n2c);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141672020, PCBase, OnDotDamageRecord, 412, 0xA04BB489);
 
@@ -3974,7 +4374,7 @@ void PCBase::OnSplashDamageRecord(MS2Ptr<CSplashDamageRecord> spRecord)
     Unk_PCBaseSkillLevel* pLevel = reinterpret_cast<Unk_PCBaseSkillLevel*>(spRecord->GetAttackData());
     if (pLevel == 0)
         return;
-    if (((SkillDamage*)(Unk_PCBaseSkillFlag*)&(pLevel->m_168))->HasDamage() != 0) {
+    if (((SkillDamage*)(Unk_PCBaseSkillFlag*)&(pLevel->m_168))->HasDamage() != 0 /*GMS2 0 || ((skill::PetTaming*)((char*)pLevel + 0x25c))->HasPoint() != 0*/) {
         if (WorldService::GetInstance()->IsOutsideSightRange((Vector3*)&(const NiPoint3&)vfunc_18()))
             return;
         __int64 nTotal = 0;
@@ -3982,9 +4382,17 @@ void PCBase::OnSplashDamageRecord(MS2Ptr<CSplashDamageRecord> spRecord)
         if (nCount > 0) {
             for (unsigned int i = 0; i < nCount; i++) {
                 nTotal += spRecord->m_arrDamage[i];
+#ifndef MS2_GMS2
                 vfunc_111(reinterpret_cast<void*>(spRecord->m_arrDamage[i]), spRecord->m_arrTypes[i], spRecord->m_n2c, efd::Point3::ZERO);
+#else   // MS2_GMS2
+                vfunc_111((int)(spRecord->m_arrDamage[i]), spRecord->m_arrTypes[i], spRecord->m_n2c, efd::Point3::ZERO);
+#endif  // !MS2_GMS2
             }
+#ifndef MS2_GMS2
             vfunc_112(reinterpret_cast<void*>(nTotal), spRecord->m_n2c);
+#else   // MS2_GMS2
+            vfunc_112((int)(nTotal), spRecord->m_n2c);
+#endif  // !MS2_GMS2
         }
     }
     else if (reinterpret_cast<SkillData*>(spRecord->GetSkillData())->GetMainType() == 0x12) {
@@ -4072,7 +4480,11 @@ void PCBase::FUN_141678360()
             if (((egf::Entity*)kRay.m_hitEntity)->GetEntityID() != (GetPhysicsBody()->GetHitReport())->GetEntityID())
             {
                 MS2Ptr<Unk_WsB_Marker> spObj = WorldService::GetInstance()->FindMarkerByEntity((egf::Entity*)kRay.m_hitEntity);
+#ifndef MS2_GMS2
                 if (reinterpret_cast<MS2Ptr<Unk_RideeFieldObj>&>(spObj).get())
+#else   // MS2_GMS2
+                if (reinterpret_cast<MS2Ptr<Unk_RideeFieldObj>&>(spObj).operator->() != 0)
+#endif  // !MS2_GMS2
                 {
                     efd::Point3 kNormalUp = ((CBreakableObject*)(spObj).operator->())->GetPtVelocity();
                     if (kNormalUp.z > 0.0f && kRay.m_hitDist <= 50.0f)
@@ -4104,12 +4516,19 @@ void PCBase::FUN_1416788d0()
         }
     }
     else {
+#ifndef MS2_GMS2
         Unk_InventorySkillRequest kReq(0x1312d0b, 1);
         kReq.origin = vfunc_18();
         kReq.fValue = GetTargetYaw();
         MS2Ptr<CSkillRecord> spSkill(new CSkillRecord);
         if (spSkill->Init(kReq))
             vfunc_102(spSkill);
+#else   // MS2_GMS2
+        MS2Ptr<CSkillRecord> spSkill(new CSkillRecord);
+        if (spSkill->Init(GetServerTick(), GenerateSerialId(), 0x1312d0b, 1, 0, vfunc_18(), efd::Point3::ZERO,
+                efd::Point3(0, 0, GetTargetYaw())) && spSkill->m_sp40 != 0)
+            vfunc_102(spSkill, reinterpret_cast<SkillLevelData*>(spSkill->m_sp40.get())->HasSequenceName() != 0);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x1416788d0, PCBase, FUN_1416788d0, 504, 0xE79706B1);
@@ -4184,6 +4603,16 @@ void PCBase::vfunc_107(MS2Ptr<CDamageRecord> spRecord, float fScale)
 }
 MS2_REPLACE_METHOD(0x141674020, PCBase, vfunc_107, 1821, 0x048E418F);
 
+
+#ifdef MS2_GMS2
+// the finite test, expanded here only
+static __forceinline int IsFiniteMove(const efd::Point3& kPoint)
+{
+    if ((_fpclass(kPoint.x) & 0x207) != 0 || (_fpclass(kPoint.y) & 0x207) != 0 || (_fpclass(kPoint.z) & 0x207) != 0)
+        return 0;
+    return 1;
+}
+#endif  // MS2_GMS2
 // @0x141674750
 void PCBase::vfunc_106(const efd::Point3& kMove, double dTime, int nFlags)
 {
@@ -4195,7 +4624,7 @@ void PCBase::vfunc_106(const efd::Point3& kMove, double dTime, int nFlags)
         else
             m_unk_150->Move(kMove, nFlags);
         efd::Point3 kNew = m_unk_150->GetFeetPosition();
-        if (!Unk_IsFinite(kNew))
+        if (!Unk_IsFinite /*GMS2 IsFiniteMove*/(kNew))
         {
             vfunc_19(kOld);
             kNew = kOld;
@@ -4222,8 +4651,10 @@ bool PCBase::FUN_141674ef0(const CEffectDummy& kDummy)
         pParent = NiDynamicCast(NiNode, pRoot->GetObjectByName(kParentName));
     }
     if (pParent == 0) {
+#ifndef MS2_GMS2
         Unk_ItemDataLog<CString, CString>(GetLogString(), 1, 0x13, L"EffectDummy의 부모를 찾을 수 없습니다.effectDummy[{0}] - [{1}] ",
                                        kDummy.GetName(), kDummy.GetParentNode());
+#endif  // !MS2_GMS2
         return false;
     }
     EffectNode* pNode;
@@ -4362,10 +4793,14 @@ void PCBase::SendFallDamage()
     if (FUN_141675ed0() == 0) {
         float fHeight = m_posC10.z - vfunc_18().z;
         if (fHeight > 0.0f) {
+#ifndef MS2_GMS2
             Unk_PCBaseFallDamage kFall;
             kFall.m_fHeight = fHeight;
+#else   // MS2_GMS2
+            float fFall = fHeight;
+#endif  // !MS2_GMS2
             COutPacket kPacket(static_cast<int>(SendOp::StateFallDamage), 0);
-            WriteFallDamageHeight(reinterpret_cast<unsigned char*>(&kFall), kPacket);
+            WriteFallDamageHeight(reinterpret_cast<unsigned char*>(&kFall /*GMS2 fFall*/), kPacket);
             FUN_140710590(kPacket);
         }
     }

@@ -26,6 +26,10 @@
 #include "ms2/commonfiles/banktable.h"
 #include "ms2/commonfiles/featuremanager.h"
 #include "ms2/commonfiles/objectdata.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/timeutil.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "hook/ms2hook.h"
 
@@ -39,8 +43,8 @@ efd::Point3 FUN_1408a15b0(Unk_Int3 kCell, efd::Point3& kOffset);   // the world 
 // @0x1408b3260
 UGCMapOptions::UGCMapOptions()
 {
-    m_n48 = 10;
-    m_n49 = 5;
+    m_n48 = 10 /*GMS2 4*/;
+    m_n49 = 5 /*GMS2 3*/;
     m_byteOptions.clear();
     m_intOptions.clear();
     m_n70 = 0;
@@ -52,13 +56,63 @@ UGCMapOptions::UGCMapOptions()
 // ---- CubeSalable ---------------------------------------------------------------------------------------------------
 
 // @0x1408b3340
+#ifndef MS2_GMS2
 CubeSalable::CubeSalable()
     : m_n18(0), m_n20(0), m_n24(0), m_n28(0), m_n2c(0), m_n30(0), m_n38(0), m_str40(""), m_str48(""), m_n50(0), m_n58(0),
       m_str60(""), m_n68(0), m_n70(0)
 {
 }
+#else   // MS2_GMS2
+CubeSalable::CubeSalable()
+{
+    m_n18 = 0;
+    m_n20 = 0;
+    m_n24 = 0;
+    m_n28 = 0;
+    m_n2c = 0;
+    m_n30 = 0;
+    m_n38 = 0;
+    m_str40 = "";
+    m_str48 = "";
+    m_n50 = 0;
+    m_n58 = 0;
+    m_str60 = "";
+    m_n68 = 0;
+}
+#endif  // !MS2_GMS2
 
 // ---- CubeItemInfo --------------------------------------------------------------------------------------------------
+
+#ifdef MS2_GMS2
+// the bodies of CopyFrom and of the packet reader, expanded in the constructors
+static __forceinline void UMO_CopyItem(CubeItemInfo* pItem, const CubeItemInfo* pSrc)
+{
+    pItem->Clear();
+    if (pSrc == 0)
+        return;
+    pItem->itemId = pSrc->itemId;
+    pItem->instanceId = pSrc->instanceId;
+    pItem->count = pSrc->count;
+    if (pSrc->look.get() != 0)
+    {
+        pItem->look.AssignRaw(new CUgcItemLook);
+        pItem->look->CopyFrom(pSrc->look.get());
+    }
+}
+
+static __forceinline void UMO_ReadItem(CubeItemInfo* pItem, CInPacket& packet)
+{
+    pItem->Clear();
+    pItem->itemId = packet.ReadInt32();
+    pItem->instanceId = packet.ReadInt64();
+    pItem->count = packet.ReadInt64();
+    if (packet.ReadUInt8())
+    {
+        pItem->look.AssignRaw(new CUgcItemLook);
+        pItem->look->Read(packet);
+    }
+}
+#endif  // MS2_GMS2
 
 // @0x1408b3450
 CubeItemInfo::CubeItemInfo()
@@ -70,7 +124,11 @@ CubeItemInfo::CubeItemInfo()
 CubeItemInfo::CubeItemInfo(const CubeItemInfo& src)
 {
     Clear();
+#ifndef MS2_GMS2
     CopyFrom(&src);
+#else   // MS2_GMS2
+    UMO_CopyItem(this, &src);
+#endif  // !MS2_GMS2
 }
 
 // @0x1408b3520
@@ -90,7 +148,11 @@ CubeItemInfo::CubeItemInfo(int nItemId, __int64 nInstanceId, __int64 nCount, CUg
 // @0x1408b3630
 CubeItemInfo::CubeItemInfo(CInPacket& packet)
 {
+#ifndef MS2_GMS2
     FUN_1408b3aa0(packet);
+#else   // MS2_GMS2
+    UMO_ReadItem(this, packet);
+#endif  // !MS2_GMS2
 }
 
 // @0x1408b36a0
@@ -237,29 +299,64 @@ UGCMapBlock::UGCMapBlock() : m_n18(0), m_n20(0), m_n24(0), m_n28(0), m_n2c(0), m
 // ---- UserUGCMapInfo ------------------------------------------------------------------------------------------------
 
 // @0x1408b3f10
+#ifndef MS2_GMS2
 UserUGCMapInfo::UserUGCMapInfo() : m_n18(0), m_n1c(0), m_n20(0), m_n24(0), m_str28(""), m_n30(0), m_n38(0), m_n40(0)
 {
     if (TSingleton<CFeatureManager>::GetInstance()->IsRegionCN())
         m_n40 = 2;
 }
+#else   // MS2_GMS2
+UserUGCMapInfo::UserUGCMapInfo() : m_n18(0), m_n1c(0), m_n20(0), m_n24(0), m_n28(0), m_str28(""), m_n30(0), m_n38(0),
+      m_bExpired(1)
+{
+}
+#endif  // !MS2_GMS2
 
 // @0x1408b3fe0
 UserUGCMapInfo::~UserUGCMapInfo()
 {
 }
 
+#ifdef MS2_GMS2
+// Clears all but the character id.
+// @gms 0x1404bb120 ?Clear@UserUGCMapInfo@@QEAAXXZ
+void UserUGCMapInfo::Clear()
+{
+    m_n1c = 0;
+    m_n20 = 0;
+    m_n24 = 0;
+    m_n28 = 0;
+    m_str28 = L"";
+    m_n30 = 0;
+    m_n38 = 0;
+    m_bExpired = 1;
+}
+#endif  // MS2_GMS2
+
 // @0x1408b4020
+#ifndef MS2_GMS2
 void UserUGCMapInfo::FUN_1408b4020(int n18, int n1c, int n20, int n24, CStringW str28, __int64 n30, __int64 n38,
                                    unsigned char n40)
+#else   // MS2_GMS2
+void UserUGCMapInfo::FUN_1408b4020(int n18, int n1c, int n20, int n24, int n28, CStringW str28, __int64 n30, __int64 n38)
+#endif  // !MS2_GMS2
 {
     m_n18 = n18;
     m_n1c = n1c;
     m_n20 = n20;
     m_n24 = n24;
+
+#ifdef MS2_GMS2
+    m_n28 = n28;
+#endif  // MS2_GMS2
     m_str28 = str28;
     m_n30 = n30;
     m_n38 = n38;
+#ifndef MS2_GMS2
     m_n40 = n40;
+#else   // MS2_GMS2
+    m_bExpired = GetServerTime() >= n38;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408B4020, UserUGCMapInfo, FUN_1408b4020, 163, 0xE18692C1);
 
@@ -270,10 +367,16 @@ void UserUGCMapInfo::CopyFrom(Unk_BmPtr<UserUGCMapInfo> spOther)
     m_n1c = spOther->m_n1c;
     m_n20 = spOther->m_n20;
     m_n24 = spOther->m_n24;
+
+#ifdef MS2_GMS2
+    m_n28 = spOther->m_n28;
+#endif  // MS2_GMS2
     m_str28 = spOther->m_str28;
     m_n30 = spOther->m_n30;
     m_n38 = spOther->m_n38;
+#ifndef MS2_GMS2
     m_n40 = spOther->m_n40;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408B40D0, UserUGCMapInfo, CopyFrom, 222, 0x94FC9250);
 
@@ -281,9 +384,21 @@ MS2_REPLACE_METHOD(0x1408B40D0, UserUGCMapInfo, CopyFrom, 222, 0x94FC9250);
 // @0x1408b41c0
 void UserUGCMapInfo::FUN_1408b41c0(COutPacket& packet, int nFlag) const
 {
-    packet.FUN_140710740(0x69, 0, 1);
+    packet.FUN_140710740(0x69 /*GMS2 0x6b*/, 0, 1);
     packet.WriteUInt8(0x14);
+#ifndef MS2_GMS2
     FUN_1408b4450(packet, nFlag);
+#else   // MS2_GMS2
+    packet.WriteInt32(m_n18);
+    packet.WriteInt32(m_n1c);
+    packet.WriteInt32(m_n20);
+    packet.WriteInt32(m_n24);
+    packet.WriteInt32(m_n28);
+    packet.WriteUnicodeString(m_str28);
+    packet.WriteInt64(m_n30);
+    packet.WriteInt64(m_n38);
+    packet.WriteUInt8(nFlag);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408B41C0, UserUGCMapInfo, FUN_1408b41c0, 86, 0x3B8F3AB2);
 
@@ -294,11 +409,17 @@ void UserUGCMapInfo::FUN_1408b4220(CInPacket& packet, int* pResult)
     m_n1c = packet.ReadInt32();
     m_n20 = packet.ReadInt32();
     m_n24 = packet.ReadInt32();
+
+#ifdef MS2_GMS2
+    m_n28 = packet.ReadInt32();
+#endif  // MS2_GMS2
     m_str28 = packet.ReadUnicodeString();
     m_n30 = packet.ReadInt64();
     m_n38 = packet.ReadInt64();
     *pResult = packet.ReadUInt8();
+#ifndef MS2_GMS2
     m_n40 = packet.ReadUInt8();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408B4220, UserUGCMapInfo, FUN_1408b4220, 552, 0x37BCDCDE);
 
@@ -309,11 +430,17 @@ void UserUGCMapInfo::FUN_1408b4450(COutputStream& stream, int nFlag) const
     stream.WriteInt32(m_n1c);
     stream.WriteInt32(m_n20);
     stream.WriteInt32(m_n24);
+
+#ifdef MS2_GMS2
+    stream.WriteInt32(m_n28);
+#endif  // MS2_GMS2
     stream.WriteUnicodeString(m_str28);
     stream.WriteInt64(m_n30);
     stream.WriteInt64(m_n38);
     stream.WriteUInt8(nFlag);
+#ifndef MS2_GMS2
     stream.WriteUInt8(m_n40);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1408B4450, UserUGCMapInfo, FUN_1408b4450, 254, 0x4785F72F);
 
@@ -399,6 +526,10 @@ int NoticeCubeInfo::GetN20() const
 Cube::Cube() : entity(0)
 {
     entity = 0;
+
+#ifdef MS2_GMS2
+    m_gms20 = 0;
+#endif  // MS2_GMS2
     item = new CubeItemInfo;
     (Unk_Int3&)position = Unk_Int3(0, 0, -1);
     field44 = 0;
@@ -408,6 +539,10 @@ Cube::Cube() : entity(0)
     field4c = 0;
     field58 = 0;
     field5c = 0;
+
+#ifdef MS2_GMS2
+    m_nStackableD = 0;
+#endif  // MS2_GMS2
     field60 = 0;
     field64 = 0;
     field68 = 0;
@@ -419,6 +554,10 @@ Cube::Cube() : entity(0)
     weapon = 0;
     fieldAc = 0;
     fieldB0 = 0;
+
+#ifdef MS2_GMS2
+    m_nFuncCode = 0;
+#endif  // MS2_GMS2
     fieldB4 = 0;
     fieldB8 = 0.0f;
     pointBc = reinterpret_cast<const NiPoint3&>(static_cast<const Vector3&>(Vector3(0.0f, 0.0f, 0.0f)));
@@ -441,10 +580,19 @@ Cube::~Cube()
 }
 
 // @0x1408b4e90
+#ifndef MS2_GMS2
 unsigned Cube::FUN_1408b4e90() const
 {
     return field5c;
 }
+#else   // MS2_GMS2
+unsigned Cube::FUN_1408b4e90(int nIndoorMask) const
+{
+    if (nIndoorMask == 4)
+        return m_nStackableD;
+    return field5c;
+}
+#endif  // !MS2_GMS2
 
 // Holds this item (pInfo 0: holds no valid item).
 // @0x1408b4eb0
@@ -486,6 +634,25 @@ CUgcItemLook* Cube::GetLook()
 }
 MS2_REPLACE_METHOD(0x1408B4F80, Cube, GetLook, 43, 0xA69DCEC9);
 
+
+#ifdef MS2_GMS2
+// Cube::FUN_1408b51d0, expanded in OnEntityCreated.
+static __forceinline int UMO_ApplyLook(Cube* pCube)
+{
+    if (pCube->entity == 0)
+        return 0;
+    if (pCube->item->FUN_1408b3860() == 0)
+        return 0;
+    CStringA strPath;
+    if (pCube->item->look == 0)
+        return 0;
+    strPath = GetDownloadFilePath(2, CStringA(pCube->item->look->m_strUrl));
+    if (_access(strPath, 4) != 0)
+        return 0;
+    TSingleton<CUgcManager>::GetInstance()->FUN_1418873c0(pCube);
+    return 1;
+}
+#endif  // MS2_GMS2
 // The cube's entity was created: show the downloaded look image, or queue its download.
 // @0x1408b4fd0
 void Cube::OnEntityCreated(egf::Entity* pEntity)
@@ -501,7 +668,11 @@ void Cube::OnEntityCreated(egf::Entity* pEntity)
         return;
     strPath = GetDownloadFilePath(2, CStringA(item->look->m_strUrl));
     if (_access(strPath, 4) == 0)
+#ifndef MS2_GMS2
         FUN_1408b51d0();
+#else   // MS2_GMS2
+        UMO_ApplyLook(this);
+#endif  // !MS2_GMS2
     else
         TSingleton<CUgcManager>::GetInstance()->DownloadCubeLook(item.get(), entity->GetEntityID());
 }
@@ -542,10 +713,14 @@ int IsDoNotInstallBlueprint(int nItemId)
 {
     if (nItemId == 0)
         return 0;
+#ifndef MS2_GMS2
     MS2Ptr<ItemHousing> spHousing = TSingleton<CItemDataTable>::GetInstance()->GetHousing(nItemId);
+#else   // MS2_GMS2
+    MS2Ptr<CItemData> spHousing = FUN_14053f870(nItemId);
+#endif  // !MS2_GMS2
     if (spHousing == 0)
         return 0;
-    if (spHousing->doNotInstallBlueprint)
+    if (spHousing->doNotInstallBlueprint /*GMS2 housing.doNotInstallBlueprint*/)
         return 1;
     return 0;
 }
@@ -592,6 +767,17 @@ MS2_REPLACE(0x1408B5570, FUN_1408b5570, 160, 0xFD49CD99);
 
 int FUN_1408b56c0(MS2Ptr<CItemData> spItem);
 
+#ifdef MS2_GMS2
+static __forceinline int UMO_SummonsNpc(MS2Ptr<CItemData> spItem)
+{
+    if (!spItem)
+        return 0;
+    if (spItem->GetMaidId() > 0 && FUN_1407075a0(spItem->install.objCode))
+        return 1;
+    return 0;
+}
+#endif  // MS2_GMS2
+
 // @0x1408b5620
 int FUN_1408b5620(int nItemId)
 {
@@ -600,7 +786,7 @@ int FUN_1408b5620(int nItemId)
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
     if (!spItem)
         return 0;
-    return FUN_1408b56c0(spItem);
+    return FUN_1408b56c0 /*GMS2 UMO_SummonsNpc*/(spItem);
 }
 MS2_REPLACE(0x1408B5620, FUN_1408b5620, 147, 0x0B03CCEE);
 
@@ -633,6 +819,17 @@ MS2_REPLACE(0x1408B5770, FUN_1408b5770, 160, 0x8F729D27);
 
 int FUN_1408b58c0(MS2Ptr<CItemData> spItem);
 
+#ifdef MS2_GMS2
+static __forceinline int UMO_TriggerTool(MS2Ptr<CItemData> spItem)
+{
+    if (spItem == 0)
+        return 0;
+    if (FUN_140707660(spItem->install.objCode))
+        return 1;
+    return 0;
+}
+#endif  // MS2_GMS2
+
 // @0x1408b5820
 int FUN_1408b5820(int nItemId)
 {
@@ -641,7 +838,7 @@ int FUN_1408b5820(int nItemId)
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
     if (!spItem)
         return 0;
-    return FUN_1408b58c0(spItem);
+    return FUN_1408b58c0 /*GMS2 UMO_TriggerTool*/(spItem);
 }
 MS2_REPLACE(0x1408B5820, FUN_1408b5820, 147, 0x99721A18);
 
@@ -824,10 +1021,14 @@ MS2_REPLACE(0x1408B6020, FUN_1408b6020, 246, 0xDB54E2DE);
 // @0x1408b6120
 int HasTrophy(unsigned nItemId)
 {
+#ifndef MS2_GMS2
     MS2Ptr<ItemHousing> spHousing = TSingleton<CItemDataTable>::GetInstance()->GetHousing(nItemId);
+#else   // MS2_GMS2
+    MS2Ptr<CItemData> spHousing = FUN_14053f870(nItemId);
+#endif  // !MS2_GMS2
     if (spHousing == 0)
         return 0;
-    if (spHousing->trophyID > 0)
+    if (spHousing->trophyID /*GMS2 housing.trophyID*/ > 0)
         return 1;
     return 0;
 }

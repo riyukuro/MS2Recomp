@@ -362,7 +362,9 @@ void FUN_140997ab0(egf::EntityPtr spEntity, NiActorManager::CallbackObject* pCb)
                 }
                 const char* pszResult = kResult.c_str();
                 const char* pszKey = (const char*)kText;
+#ifndef MS2_GMS2
                 Unk_FileLog(GetLogString(), 12, 0x13, L"skip text {0} - [{1}]", pszKey, pszResult);
+#endif  // !MS2_GMS2
                 continue;
             }
             pMgr->RegisterCallback(NiActorManager::TEXT_KEY_EVENT, uiSeq, kText);
@@ -403,7 +405,7 @@ void CGlobalKeyTextCallback::TextKeyEvent(NiActorManager* pkManager, NiActorMana
     {
         NoticeMessage kRequest;
         kRequest.m_strName = strKey.Right(strKey.GetLength() - 9);
-        kRequest.m_nObject = 7;
+        kRequest.m_nObject = 7 /*GMS2 5*/;
         if (DAT_143ae2b30 != 0)
         {
             NiActorManager::CallbackObject* pCb = pkManager->GetCallbackObject();

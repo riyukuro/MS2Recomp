@@ -53,6 +53,7 @@ int FUN_140873420(TiXmlElement* pElem, const char* pszName, CStringW& strOut);
 // The row table (DAT_143ab1a40, constructed by skilltieroptionmanager.cpp's static init range); m_specialTo in the source.
 extern std::vector<SpecialAbilityInfo> DAT_143ab1a40;
 
+#ifndef MS2_GMS2
 // The name table key order: case insensitive (FUN_1408222c0).
 struct Unk_SANameLess
 {
@@ -64,6 +65,7 @@ bool Unk_SANameLess::operator()(const CStringA& strA, const CStringA& strB) cons
 {
     return strA.CompareNoCase(strB) < 0;
 }
+#endif  // !MS2_GMS2
 
 // The row vector is constructed and destroyed by other units' static init ranges; its ctor/dtor COMDATs
 // (0x140821660 ... 0x140821a90) live in this range, so instantiate them here.
@@ -74,18 +76,23 @@ void Unk_SpecialToAnchor(void* pMem)
 }
 
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's globals (symbols-manual.tsv)
+#ifndef MS2_GMS2
 // @0x1400bd070
 std::map<CStringA, SAType, Unk_SANameLess> g_mapSANameToType;
+#endif  // !MS2_GMS2
 // @0x1400bd0a0
 Unk_SpecialAbilityMap g_kSpecialAbilityMap;
 // @0x1400bd0f0
 ATL::CAtlMap<eSpecialAbility, Unk_SAListPtr> g_mapSAAbilityList;
 #else
+#ifndef MS2_GMS2
 extern std::map<CStringA, SAType, Unk_SANameLess> g_mapSANameToType;
+#endif  // !MS2_GMS2
 extern Unk_SpecialAbilityMap g_kSpecialAbilityMap;
 extern ATL::CAtlMap<eSpecialAbility, Unk_SAListPtr> g_mapSAAbilityList;
 #endif
 
+#ifndef MS2_GMS2
 // @0x14081c780
 SpecialAbilityInfo::SpecialAbilityInfo()
     : m_nValueType(0)
@@ -219,7 +226,79 @@ int LoadStringSpecialAbilityName(std::map<int, CStringW>& mapNames)
     }
     return 1;
 }
+#else   // MS2_GMS2
+bool FUN_1401d3720(CStringA& str);     // to lower case
 
+// @gms 0x14046fe30 ??0SpecialAbilityInfo@@QEAA@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+SpecialAbilityInfo::SpecialAbilityInfo(CStringA strKey)
+    : m_strKey(strKey)
+{
+    FUN_1401d3720(m_strKey);
+    m_strTarget = m_strKey + "_target";
+    m_strRateBase = m_strKey + "_rate_base";
+    m_strValueBase = m_strKey + "_value_base";
+    m_strValue = m_strKey + "value";
+    m_strRate = m_strKey + "rate";
+}
+
+// @gms 0x140470190 ?FUN_14081c880@@YAHXZ
+int FUN_14081c880()
+{
+    DAT_143ab1a40.clear();
+    DAT_143ab1a40.resize(0xb4);
+#if __has_include("names/special_abilities.inl")   // the key names of the global client, not part of the public tree
+#include "names/special_abilities.inl"
+#endif
+    // The special abilities that have a string of their own (g_kSpecialAbilityMap: ability -> string id).
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x74, 0x5a995d2);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x75, 0x5a995cc);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x76, 0x5a995ce);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x77, 0x5a995d4);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x78, 0x5a995d5);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x79, 0x5a995d6);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x7a, 0x5a995d7);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x7b, 0x5a995d8);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x7c, 0x5a995d9);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x7d, 0x5a995da);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x7e, 0x5a995db);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x7f, 0x5a995dc);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x80, 0x5a995dd);
+    g_kSpecialAbilityMap.SetAt((Unk_SocketSpecialStat)0x9b, 0x5a995d0);
+    {
+        Unk_SAListPtr spList;
+        spList = Unk_BmNewTag(0);
+        spList->AddTail((eSpecialAbility)0x18);
+        spList->AddTail((eSpecialAbility)0x19);
+        spList->AddTail((eSpecialAbility)0x12);
+        spList->AddTail((eSpecialAbility)0x13);
+        spList->AddTail((eSpecialAbility)0x14);
+        spList->AddTail((eSpecialAbility)0x15);
+        spList->AddTail((eSpecialAbility)0x16);
+        spList->AddTail((eSpecialAbility)0x17);
+        spList->AddTail((eSpecialAbility)0x7);
+        spList->AddTail((eSpecialAbility)0x9);
+        spList->AddTail((eSpecialAbility)0xa);
+        spList->AddTail((eSpecialAbility)0xb);
+        spList->AddTail((eSpecialAbility)0xc);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0x18, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0x19, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0x12, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0x13, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0x14, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0x15, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0x16, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0x17, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0x7, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0x9, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0xa, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0xb, spList);
+        g_mapSAAbilityList.SetAt((eSpecialAbility)0xc, spList);
+    }
+    return 1;
+}
+#endif  // !MS2_GMS2
+
+#ifndef MS2_GMS2
 // @0x14081d260 the row index of a name (case insensitive), 0 if there is none
 unsigned FUN_14081d260(const CStringA& strName)
 {
@@ -240,13 +319,27 @@ SAType GetSATypeByName(const CStringA& strName)
     MS2_ASSERT_AT(0xa6, 0);
     return SAType_None;
 }
+#else   // MS2_GMS2
+// @gms 0x1404764c0 ?FUN_14081d260@@YAIAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+unsigned FUN_14081d260(const CStringA& strName)     // the row index of a name (case insensitive), 0xb4 if there is none
+{
+    CStringA strKey((const char*)strName);
+    for (unsigned i = 0; i < DAT_143ab1a40.size(); i++)
+    {
+        const SpecialAbilityInfo& kInfo = DAT_143ab1a40[i];
+        if (kInfo.m_strKey.CompareNoCase(strKey) == 0)
+            return i;
+    }
+    return 0xb4;
+}
+#endif  // !MS2_GMS2
 
 // @0x14081d380 the option key of a row
 const CStringA& FUN_14081d380(int nIndex)
 {
     static CStringA s_strEmpty;
     unsigned saIdx = nIndex;
-    if (nIndex >= 0xcf)
+    if (nIndex >= 0xcf /*GMS2 0xb4*/)
         return s_strEmpty;
     return DAT_143ab1a40[saIdx].m_strKey;
 }
@@ -254,13 +347,14 @@ const CStringA& FUN_14081d380(int nIndex)
 // @0x14081d420
 bool FUN_14081d420(int nIndex)
 {
-    if (nIndex >= 0xcf)
+    if (nIndex >= 0xcf /*GMS2 0xb4*/)
         return false;
     return !DAT_143ab1a40[nIndex].m_strKey.IsEmpty();
 }
 
 // @0x14081d480
 int FUN_14081d480(int nType)
+#ifndef MS2_GMS2
 {
     switch (nType)
     {
@@ -296,6 +390,15 @@ int FUN_14081d480(int nType)
         return 0;
     }
 }
+#else   // MS2_GMS2
+{
+    if (nType >= 0 && nType <= 0x1c)
+        return nType + 7;
+    if (nType == 0x1f || nType == 0x20)
+        return nType + 5;
+    return 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x14081d650 the option has one of the abilities of the group
 int HasSpecialAbility(MS2Ptr<CItemOption> spOption, int nGroup, unsigned nType)
@@ -331,6 +434,7 @@ int FUN_14081d830(int nType)
 
 // @0x14081d8a0
 int FUN_14081d8a0(int nType)
+#ifndef MS2_GMS2
 {
     switch (nType)
     {
@@ -343,9 +447,24 @@ int FUN_14081d8a0(int nType)
         return 0;
     }
 }
+#else   // MS2_GMS2
+{
+    switch (nType)
+    {
+    case 1:
+    case 2:
+    case 0x38:
+    case 0x39:
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x14081d8e0
 int FUN_14081d8e0(int nType)
+#ifndef MS2_GMS2
 {
     switch (nType)
     {
@@ -362,9 +481,17 @@ int FUN_14081d8e0(int nType)
         return 0;
     }
 }
+#else   // MS2_GMS2
+{
+    if (nType >= 3 && nType <= 0x37 || nType == 0x3a)
+        return 1;
+    return 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x14081d980
 int FUN_14081d980(int nValue)
+#ifndef MS2_GMS2
 {
     switch (nValue)
     {
@@ -380,6 +507,23 @@ int FUN_14081d980(int nValue)
         return 0;
     }
 }
+#else   // MS2_GMS2
+{
+    if (nValue >= 0x12 && nValue <= 0x17)
+        return nValue + 0x1a;
+    if (nValue >= 0x1c && nValue <= 0x21)
+        return nValue + 0x16;
+    switch (nValue)
+    {
+    case 0x25:
+        return 0x2a;
+    case 0x26:
+        return 0x2b;
+    default:
+        return 0;
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x14081d9e0 the ability is a skill level up tier (0x4d - 0x5a)
 int IsSkillLevelUpTier(int nType)
@@ -456,6 +600,7 @@ int FUN_14081da60(int nType, int nItemId)
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x14081dc50 the value is a plain number
 bool FUN_14081dc50(int nIndex)
 {
@@ -481,5 +626,24 @@ SAType FindSpecialAbilityByName(const CStringA& strName)
 {
     return GetSATypeByName(strName);
 }
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// An id with a row of its own (62, 63 and 76 have none).
+// @gms 0x140476650 ?gms2_IsSpecialAbilityId@@YA_NH@Z
+bool gms2_IsSpecialAbilityId(int nId)
+{
+    if (nId >= 0xb4)
+        return false;
+    return !DAT_143ab1a40[nId].m_strKey.IsEmpty();
+}
+
+// The templates of the table.
+// @gms 0x140476c40 ??$_Destroy_range1@V?$allocator@USpecialAbilityInfo@@@std@@@std@@YAXPEAUSpecialAbilityInfo@@0AEAV?$allocator@USpecialAbilityInfo@@@0@U?$integral_constant@_N$0A@@0@@Z
+// @gms 0x140476cb0 ??$_Resize@V<lambda_1b166745bb68486c70e76729b2a49b21>@@@?$vector@USpecialAbilityInfo@@V?$allocator@USpecialAbilityInfo@@@std@@@std@@AEAAX_KV<lambda_1b166745bb68486c70e76729b2a49b21>@@@Z
+// @gms 0x140476fc0 ??1SpecialAbilityInfo@@QEAA@XZ
+// @gms 0x140477010 ??4SpecialAbilityInfo@@QEAAAEAU0@$$QEAU0@@Z
+// @gms 0x140477080 ??R<lambda_1b166745bb68486c70e76729b2a49b21>@@QEBAPEAUSpecialAbilityInfo@@PEAU1@_K@Z
+#endif  // MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9c330-0x142c9c3b0 .text$yd

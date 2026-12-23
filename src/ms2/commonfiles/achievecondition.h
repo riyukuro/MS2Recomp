@@ -95,3 +95,19 @@ MS2_CHECK_OFFSET(CAchieve, m_pData, 0x20);
 MS2_CHECK_OFFSET(CAchieve, m_cond, 0x50);
 MS2_CHECK_OFFSET(CAchieve, m_mapValue, 0x90);
 MS2_CHECK_OFFSET(CAchieve, m_d8, 0xd8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CAchieve__GetId
+inline inline unsigned CAchieve::GetId()
+{
+    return m_nId;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CAchieve__GetDataRef
+inline inline MS2Ptr<CAchieveData> CAchieve::GetDataRef()
+{
+    return m_pData;
+}
+#endif
+#endif  // MS2_GMS2

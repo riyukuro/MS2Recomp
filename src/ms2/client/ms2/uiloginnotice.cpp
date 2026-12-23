@@ -12,6 +12,10 @@
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/placeholder/asbutton.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 class Unk_LoginNoticeManager
 {
 public:
@@ -44,8 +48,12 @@ void UILoginNotice::OnLoadComplete()
     do {
         m_30->FUN_140bbe640("m_createButton", m_createButton);
         if (m_createButton == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                       MS2_THIS_FILE, MS2_LINE(26), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     if (m_createButton.get())
         m_createButton->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UILoginNotice::OnClickCreateButton), 0);

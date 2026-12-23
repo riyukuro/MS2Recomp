@@ -369,7 +369,7 @@ public:
     virtual void vfunc_51(); virtual void vfunc_52(); virtual void vfunc_53(); virtual void vfunc_54();
     virtual void vfunc_55(); virtual void vfunc_56(); virtual void vfunc_57(); virtual void vfunc_58();
     virtual void vfunc_59(int a, int b, int c, int d);  // 0x1d8 state change
-    virtual void vfunc_60(); virtual void vfunc_61(); virtual void vfunc_62();
+    virtual void /*GMS2 int*/ vfunc_60(); virtual void vfunc_61(); virtual void vfunc_62();
     virtual int vfunc_63();                             // 0x1f8
 };
 class Unk_GsGround : public CubeMapInformationService { };
@@ -733,6 +733,10 @@ public:
     virtual void vfunc_6();                             // 0x30
 };
 namespace ChromaSDK { class IChromaManager; IChromaManager* GetChromaManager(); }
+
+#ifdef MS2_GMS2
+namespace ChromaSDK { extern IChromaManager* g_pChromaManager; }
+#endif  // MS2_GMS2
 struct Unk_MdState* GetState();   // C3: was GetState
 class UIMessengerBrowser   // C3: member view for the former free stand-ins
 {
@@ -780,7 +784,11 @@ int UISceneGameCinematicCutScene::vfunc_48(int n)
     WorldService::GetInstance()->FUN_141bd3c00(false);
     ((class Unk_GsUI*)TSingleton<CUIService>::GetInstance())->FUN_141ad9e50(m_6c);
     ((class Unk_GsUI*)TSingleton<CUIService>::GetInstance())->FUN_141ada6f0(m_6c);
+#ifndef MS2_GMS2
     ((Unk_GsCineMgr*)ChromaSDK::GetChromaManager())->vfunc_10(0xb);
+#else   // MS2_GMS2
+    ((Unk_GsCineMgr*)ChromaSDK::g_pChromaManager)->vfunc_10(0xb);
+#endif  // !MS2_GMS2
     return GetSceneId();
 }
 MS2_REPLACE_METHOD(0x141ac9520, UISceneGameCinematicCutScene, vfunc_48, 237, 0x608CA992);
@@ -793,7 +801,11 @@ int UISceneGameCinematicCutScene::vfunc_49(int n)
     WorldService::GetInstance()->FUN_141bd3c00(true);
     ((class Unk_GsUI*)TSingleton<CUIService>::GetInstance())->FUN_141ada610(m_6c);
     ((class Unk_GsUI*)TSingleton<CUIService>::GetInstance())->FUN_141adad20(m_6c);
+#ifndef MS2_GMS2
     ((Unk_GsCineMgr*)ChromaSDK::GetChromaManager())->vfunc_10(0);
+#else   // MS2_GMS2
+    ((Unk_GsCineMgr*)ChromaSDK::g_pChromaManager)->vfunc_10(0);
+#endif  // !MS2_GMS2
     return GetSceneId();
 }
 MS2_REPLACE_METHOD(0x141ac9620, UISceneGameCinematicCutScene, vfunc_49, 158, 0x0B53EFBE);
@@ -1001,6 +1013,11 @@ public:
 class Unk_SoundSink* GetKeyTable();   // C3: was GetKeyTable
 class Unk_Restrictions* FUN_1409331e0();   // C3: was FUN_1409331e0
 UIMinimapDialog* FindMinimapDialog(int nId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog, UIMinimapDialog, int)
+MS2_GMS2_FIND_UI(UIMassiveEvent*, FindMassiveEvent, UIMassiveEvent, int)
+#endif  // MS2_GMS2
 class UIGameMenuDialog* FindGameMenuDialog(int);   // C3: was FindGameMenuDialog
 class Unk_140166410* FUN_140166410();
 int FUN_140ae1c10();
@@ -1046,8 +1063,12 @@ int UISceneGamePlay::vfunc_48(int n)
     FUN_141acc5a0(((class Unk_GsHudInfo*)((class Unk_ChaosSettings*)(void*)((void*)TSingleton<CGameOption>::GetInstance()))->FUN_140e09150())->m_8);
     if (((Unk_GsPlayer*)WorldService::GetInstance()->GetLocalPlayer()) != 0) {
         if (FUN_141acc6c0(n) != 0) {
+#ifndef MS2_GMS2
             if (m_6c == 0x620001d) ((class Unk_GsUI*)TSingleton<CUIService>::GetInstance())->FUN_141adb4c0(1);
             if (((Unk_C2UiMgr*)(Unk_GsTutMgr*)(((class Unk_GsTutMgr*)GetUISwfEntityManager())))->FUN_1410af770() != 0) GetGFxManager()->FUN_1422aed30(true);
+#else   // MS2_GMS2
+            if (m_6c == 0x620001d) ((class Unk_GsUI*)TSingleton<CUIService>::GetInstance())->FUN_141adb4c0(1);
+#endif  // !MS2_GMS2
         } else {
             ((class Unk_GsUI*)TSingleton<CUIService>::GetInstance())->FUN_141ad9e50(m_6c);
             ((class Unk_GsUI*)TSingleton<CUIService>::GetInstance())->FUN_141ada6f0(m_6c);
@@ -1112,7 +1133,7 @@ int UISceneGamePlay::vfunc_14()
         return 1;
     } else if (((Unk_GsLogin*)FUN_14025e7c0())->IsActionKeyPressed(0x493e2, 0, 0) != 0) {
         Unk_GsPlayer* pPlayer = ((Unk_GsPlayer*)WorldService::GetInstance()->GetLocalPlayer());
-        if (pPlayer != 0 && reinterpret_cast<PCBase*>(pPlayer)->IsDead() == 0 && pPlayer->vfunc_63() != 0) ((Unk_GsMode*)Unk_PlayerActionState((struct Unk_MiPlayer*)(pPlayer)))->ActivateCurrentAction();
+        if (pPlayer != 0 && reinterpret_cast<PCBase*>(pPlayer)->IsDead() == 0 && pPlayer->vfunc_63 /*GMS2 vfunc_60*/() != 0) ((Unk_GsMode*)Unk_PlayerActionState((struct Unk_MiPlayer*)(pPlayer)))->ActivateCurrentAction();
         return 0;
     }
     return 0;
@@ -1428,7 +1449,7 @@ int UISceneGamePlay::HandleDebugHotkeys()
     }
     else if (((CInputKeyHandler*)FUN_14025e7c0())->IsActionKeyDown(0x493e2, false, 0)) {
         Unk_GsPlayer* pPlayer = ((Unk_GsPlayer*)WorldService::GetInstance()->GetLocalPlayer());
-        if (pPlayer != 0 && reinterpret_cast<PCBase*>(pPlayer)->IsDead() == 0 && pPlayer->vfunc_63() != 0) {
+        if (pPlayer != 0 && reinterpret_cast<PCBase*>(pPlayer)->IsDead() == 0 && pPlayer->vfunc_63 /*GMS2 vfunc_60*/() != 0) {
             if (((Unk_GsMode*)Unk_PlayerActionState((struct Unk_MiPlayer*)(pPlayer)))->TryActivateCurrentAction()) {
             }
             else if (((Unk_GsLogin*)FUN_14025e7c0())->IsActionKeyPressed(0x493e2, 0, 0)) ((Unk_GsMode*)Unk_PlayerActionState((struct Unk_MiPlayer*)(pPlayer)))->ActivateCurrentAction();
@@ -1694,7 +1715,7 @@ int UISceneGameScreenShot::vfunc_48(int n)
     egf::Entity* pEntity;
     while (TSingleton<EntityWorldManager>::GetInstance()->NextAllEntity(kIter, pEntity)) {
         bool bSkip = false;
-        bool bChar = pEntity->GetModel()->ContainsModel(DAT_142fdef20) || pEntity->GetModel()->ContainsModel("Actor");
+        bool bChar = pEntity->GetModel()->ContainsModel(DAT_142fdef20 /*GMS2 "Mesh"*/) || pEntity->GetModel()->ContainsModel("Actor");
         if (bChar) {
             efd::SmartPointer<Unk_HwService> spSvc(egf::g_bapiContext.GetSystemServiceAs<Unk_HwService>());
             if ((Unk_HwService*)spSvc != 0) {

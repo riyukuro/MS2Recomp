@@ -1,0 +1,162 @@
+#kms symbol	GMS2 return code	why
+?FUN_1401d1320@@YAEPEAVCCacheData@@@Z	H	39 callers test eax
+?IsSelected@ASButton@@QEAA_NXZ	H	13 callers test eax
+?HasPoint@CPvPInfo@@QEAA_NXZ	H	5 callers test eax
+?FUN_140525790@CItem@@QEAA_NXZ	H	5 callers test eax
+?FUN_140525680@CItem@@QEAA_NXZ	H	3 callers test eax
+?FUN_140525730@CItem@@QEAA_NXZ	H	3 callers test eax
+?Unk_IsFinite@@YA_NAEBVPoint3@efd@@@Z	H	4 callers test eax
+?FUN_14053f900@@YA_NI@Z	H	3 callers test eax
+?IsEmotion@SkillData@@QEAA_NXZ	H	3 callers test eax
+?FUN_14074b090@@YA_NPEAVCQuestData@@@Z	H	3 callers test eax
+?IsConfigPath@CFileSystem@@QEAA_NV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	H	3 callers test eax
+?HasGroup4Options@CItemStatus@@QEAA_NXZ	H	2 callers test eax
+?FUN_141a03050@CMsgBoxData@@QEBA_NXZ	H	2 callers test eax
+?IsModaless@CMsgBoxData@@QEBA_NXZ	H	2 callers test eax
+?IsMode3@CPvPInfo@@QEAA_NXZ	H	the caller tests eax
+?IsDisableRevivalHere@AdditionalCliList@@QEAA_NXZ	H	the caller tests eax
+?IsInfinitySP@AdditionalCliList@@QEAA_NXZ	H	the caller tests eax
+?IsMinimap@CNpcData@@QEBA_NXZ	H	the caller tests eax
+?IsJobRecommended@ItemLimit@@QEAAHH@Z	_N	8 callers test al
+?IsScoreItem@CItemData@@QEAA_NXZ	H	46 call sites of the image test eax, none al
+?HasGroupType@ItemModelData@@QEBA_NH@Z	H	39 call sites of the image test eax, none al
+?IsPetItem@CItemData@@QEAA_NXZ	H	25 call sites of the image test eax, none al
+?FUN_14053cbc0@CItemData@@QEAA_NXZ	H	20 call sites of the image test eax, none al
+?FUN_14053cd50@CItemData@@QEAA_NXZ	H	19 call sites of the image test eax, none al
+?IsInstallItem@CItemData@@QEAA_NXZ	H	17 call sites of the image test eax, none al
+?HasSequenceName@SkillLevelData@@QEAA_NXZ	H	16 call sites of the image test eax, none al
+?HasCubeTextureMesh@CItemData@@QEAA_NXZ	H	16 call sites of the image test eax, none al
+?IsGemItem@CItemData@@QEAA_NXZ	H	15 call sites of the image test eax, none al
+?IsRideItem@CItemData@@QEAA_NXZ	H	14 call sites of the image test eax, none al
+?HasMaidId@CItemData@@QEAA_NXZ	H	13 call sites of the image test eax, none al
+?HasSkinType@CItemData@@QEAA_NXZ	H	10 call sites of the image test eax, none al
+?Init@CSkillRecord@@QEAA_NAEAUUnk_InventorySkillRequest@@@Z	H	9 call sites of the image test eax, none al
+?Init@SkillTargetRecord@@QEAA_N_K0HHHFHVPoint3@efd@@HHHH@Z	H	8 call sites of the image test eax, none al
+?IsCompleted@CAchieveManager@@QEAA_NI@Z	H	8 call sites of the image test eax, none al
+?FUN_14053d2b0@CItemData@@QEAA_NXZ	H	8 call sites of the image test eax, none al
+?IsPCBangItem@CItemData@@QEAA_NXZ	H	8 call sites of the image test eax, none al
+?IsStackable@CItemData@@QEAA_NXZ	H	8 call sites of the image test eax, none al
+?IsGradeCleared@CAchieveManager@@QEAA_NIH@Z	H	7 call sites of the image test eax, none al
+?IsFunctionName@CItemData@@QEAA_NAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z	H	7 call sites of the image test eax, none al
+?IsCashItem@CItemData@@QEAA_NXZ	H	5 call sites of the image test eax, none al
+?FUN_1417df6a0@StateMoveSkill@@QEAA_NXZ	H	4 call sites of the image test eax, none al
+?HasOpenGachaBoxFunction@CItemData@@QEAA_NXZ	H	4 call sites of the image test eax, none al
+?Matches@CAchieveCategory@@QEAA_NI@Z	H	3 call sites of the image test eax, none al
+?HasAdditionalEffect@CItemData@@QEAA_NXZ	H	3 call sites of the image test eax, none al
+?FUN_14053d550@CItemData@@QEAA_NXZ	H	3 call sites of the image test eax, none al
+?HasFunction@CItemData@@QEAA_NXZ	H	3 call sites of the image test eax, none al
+?IsGroupSalableAndUnowned@CubeMapInformationService@@QEAA_NH@Z	H	2 call sites of the image test eax, none al
+?CanExchange@UIItemExchangeScrollDialog@@QEAA_NI@Z	H	2 call sites of the image test eax, none al
+?FUN_140768040@@YA_NI@Z	H	2 call sites of the image test eax, none al
+?IsGachaCoinItem@CItemData@@QEAA_NXZ	H	2 call sites of the image test eax, none al
+?IsPieceItem@CItemData@@QEAA_NXZ	H	2 call sites of the image test eax, none al
+?IsBeautyItem@CItemData@@QEAA_NXZ	H	2 call sites of the image test eax, none al
+?DirectoryExists@CFileSystem@@QEAA_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	H	2 call sites of the image test eax, none al
+?SetPath@CCacheData@@QEAA_NV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	H	2 call sites of the image test eax, none al
+?FUN_141765b80@CSkillSystem@@QEAA_NH@Z	H	1 call site of the image test eax, none al
+?FUN_141765a70@CSkillSystem@@QEAAEH@Z	H	1 call site of the image test eax, none al
+?Get@CPCEffectDummy@@QEAA_NHIAEAVCEffectDummy@@@Z	H	1 call site of the image test eax, none al
+?FUN_141526730@MyPC@@QEAA_NHPEAI@Z	H	1 call site of the image test eax, none al
+?FUN_141525580@MyPC@@QEAA_NV?$MS2Ptr@VCSkillRecord@@@@@Z	H	1 call site of the image test eax, none al
+?GetFirstError@TriggerCli@@QEAA_NAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z	H	1 call site of the image test eax, none al
+?Validate@TriggerStateCli@@QEAA_NPEAH@Z	H	1 call site of the image test eax, none al
+?UseItemByDataId@CPetInventory@@QEAA_NH@Z	H	1 call site of the image test eax, none al
+?UseItemById@CPetInventory@@QEAA_NH@Z	H	1 call site of the image test eax, none al
+?Load@SetItemOptionPart@@QEAA_NPEAVTiXmlElement@@@Z	H	1 call site of the image test eax, none al
+?LoadItemOptionVariation@CItemOptionTable@@QEAA_NXZ	H	1 call site of the image test eax, none al
+?Load@CItemMergeOptionData@@QEAA_NPEAVTiXmlElement@@@Z	H	1 call site of the image test eax, none al
+?FUN_14053d270@CItemData@@QEAA_NXZ	H	1 call site of the image test eax, none al
+?FUN_14053c710@CItemData@@QEAA_NXZ	H	1 call site of the image test eax, none al
+?HasTermTag@CGameRule@@QEAA_NAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z	H	1 call site of the image test eax, none al
+?IsAvailable@CAchieveData@@QEAA_NXZ	H	1 call site of the image test eax, none al
+?GetItem@CEquipItem@@QEAA?AV?$MS2Ptr@VCItem@@@@XZ	AEBV?$MS2Ptr@VCItem@@@@	the image returns the address of the member
+?LoadQuestData@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?GetQuestById@QuestDataTable@@QEAA?AV?$MS2Ptr@VCQuestData@@@@H@Z	S	the callers pass no object; its data are statics
+?CollectQuestsByType@QuestDataTable@@QEAAXAEAV?$CAtlArray@V?$MS2Ptr@VCQuestData@@@@V?$CElementTraits@V?$MS2Ptr@VCQuestData@@@@@ATL@@@ATL@@H@Z	S	the callers pass no object; its data are statics
+?GetQuestIdsByMap@QuestDataTable@@QEAAXHAEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?CollectType3QuestsByGuideType@QuestDataTable@@QEAAXAEAV?$CAtlArray@V?$MS2Ptr@VCQuestData@@@@V?$CElementTraits@V?$MS2Ptr@VCQuestData@@@@@ATL@@@ATL@@H@Z	S	the callers pass no object; its data are statics
+?CollectEventMissionQuests@QuestDataTable@@QEAAXAEAV?$CAtlArray@V?$MS2Ptr@VCQuestData@@@@V?$CElementTraits@V?$MS2Ptr@VCQuestData@@@@@ATL@@@ATL@@H@Z	S	the callers pass no object; its data are statics
+?GetChapterIds@QuestDataTable@@QEAAXAEAV?$CAtlArray@HV?$CElementTraits@H@ATL@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?GetQuestIdsByChapter@QuestDataTable@@QEAAXHAEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?GetAutoStartAndMapQuestIds@QuestDataTable@@QEAAXHAEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?GetQuestIdsBelowLevelForJob@QuestDataTable@@QEAAXGHAEAV?$vector@IV?$allocator@I@std@@@std@@@Z	S	the callers pass no object; its data are statics
+?GetQuestIdsByAlliance@QuestDataTable@@QEAAXW4Unk_FameAlliance@@AEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?FUN_14074d360@QuestDataTable@@QEAAXIAEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?GetRemoteAcceptQuestIds@QuestDataTable@@QEAAXAEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?SortQuestChains@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?GetQuestIdsByKey@QuestDataTable@@QEAA?AV?$Unk_BmBoxPtr@V?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@@IH@Z	S	the callers pass no object; its data are statics
+?HasNpcQuests@QuestDataTable@@QEAA_NI@Z	S	the callers pass no object; its data are statics
+?FUN_14074e0d0@QuestDataTable@@QEAAAEAV?$vector@IV?$allocator@I@std@@@std@@XZ	S	the callers pass no object; its data are statics
+?GetQuestIdsByNpc@QuestDataTable@@QEAAPEAV?$vector@IV?$allocator@I@std@@@std@@H@Z	S	the callers pass no object; its data are statics
+?GetChapterRegionCode@QuestDataTable@@QEAAIH@Z	S	the callers pass no object; its data are statics
+?GetChapterContinentCode@QuestDataTable@@QEAAIH@Z	S	the callers pass no object; its data are statics
+?FUN_14074e2c0@QuestDataTable@@QEAAIH@Z	S	the callers pass no object; its data are statics
+?GetGroupPickKind@QuestDataTable@@QEAAHH@Z	S	the callers pass no object; its data are statics
+?GetGroupPickCount@QuestDataTable@@QEAAHH@Z	S	the callers pass no object; its data are statics
+?FUN_14074e510@QuestDataTable@@QEAAHH@Z	S	the callers pass no object; its data are statics
+?FUN_14074e560@QuestDataTable@@QEAAHII@Z	S	the callers pass no object; its data are statics
+?FUN_14074e6c0@QuestDataTable@@QEAAXHHHAEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?CollectDependentQuests@QuestDataTable@@QEAAXHAEAV?$CAtlMap@IHV?$CElementTraits@I@ATL@@V?$CElementTraits@H@2@@ATL@@@Z	S	the callers pass no object; its data are statics
+?CollectChainQuestIds@QuestDataTable@@QEAAXHV?$Unk_BmBoxPtr@V?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@@V?$MS2Ptr@VCQuestData@@@@H@Z	S	the callers pass no object; its data are statics
+?FUN_14074ee30@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?BuildIndexes@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?BuildChapterFieldCodes@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?LoadQuestGroupTable@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?FUN_1407503f0@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?SortNpcQuestIds@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?SortQuestIdsByLevel@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?FUN_140750f30@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?Clear@QuestDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?LoadSkillData@SkillDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?FUN_1407ee1d0@Unk_CsgSkillTable@@QEAA?AVUnk_SkillRowRef@@H@Z	S	the callers pass no object; its data are statics
+?GetSkillData@SkillDataTable@@QEAA?AV?$MS2Ptr@VSkillData@@@@I@Z	S	the callers pass no object; its data are statics
+?GetSkillLevelData@SkillDataTable@@QEAA?AV?$MS2Ptr@VSkillLevelData@@@@IG@Z	S	the callers pass no object; its data are statics
+?GetGroupSkills@SkillDataTable@@QEAAPEAV?$set@IU?$less@I@std@@V?$allocator@I@2@@std@@I@Z	S	the callers pass no object; its data are statics
+?GetGlideData@SkillDataTable@@QEAA?AV?$MS2Ptr@VSkillGlideData@@@@H@Z	S	the callers pass no object; its data are statics
+?LoadSkillFile@SkillDataTable@@QEAAXV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?AddSkill@SkillDataTable@@QEAAXV?$MS2Ptr@VSkillData@@@@@Z	S	the callers pass no object; its data are statics
+?IndexSensors@SkillDataTable@@QEAAXV?$MS2Ptr@VSkillData@@@@@Z	S	the callers pass no object; its data are statics
+?MarkFinishSkill@SkillDataTable@@QEAAXV?$MS2Ptr@VSkillData@@@@@Z	S	the callers pass no object; its data are statics
+?FindSkillFiles@SkillDataTable@@QEAAXAEAV?$vector@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$allocator@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@std@@@std@@@Z	S	the callers pass no object; its data are statics
+?FindAdditionalFiles@SkillDataTable@@QEAAXAEAV?$vector@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$allocator@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@std@@@std@@@Z	S	the callers pass no object; its data are statics
+?LoadGlideData@SkillDataTable@@QEAAXXZ	S	the callers pass no object; its data are statics
+?FindSkillAttack@SkillDataTableCli@@QEAAPEAVSkillAttackData@@IGV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?PreloadSkill@SkillDataTableCli@@QEAAXIGH@Z	S	the callers pass no object; its data are statics
+?PreloadAdditional@SkillDataTableCli@@QEAAXIGH@Z	S	the callers pass no object; its data are statics
+?CheckAdditionalChain@SkillDataTableCli@@QEAA_NV?$MS2Ptr@VSkillLevelData@@@@I@Z	S	the callers pass no object; its data are statics
+?CheckSkillChain@SkillDataTableCli@@QEAAHIGIGI@Z	S	the callers pass no object; its data are statics
+?GetSkillIds@SkillDataTableCli@@QEAAXAEAV?$set@IU?$less@I@std@@V?$allocator@I@2@@std@@@Z	S	the callers pass no object; its data are statics
+?GetGlides@SkillDataTableCli@@QEAAXAEAV?$vector@V?$MS2Ptr@VSkillGlideData@@@@V?$allocator@V?$MS2Ptr@VSkillGlideData@@@@@std@@@std@@@Z	S	the callers pass no object; its data are statics
+?GetAdditional@SkillDataTableCli@@QEAA?AV?$MS2Ptr@VAdditionalData@@@@I@Z	S	the callers pass no object; its data are statics
+?GetAdditionalLevel@SkillDataTableCli@@QEAA?AV?$MS2Ptr@VAdditionalLevelData@@@@_K@Z	S	the callers pass no object; its data are statics
+?FUN_140aafef0@SkillDataTableCli@@QEAA?AV?$MS2Ptr@VAdditionalLevelData@@@@HG@Z	S	the callers pass no object; its data are statics
+?GetAdditionalGroup@SkillDataTableCli@@QEAAPEAV?$set@IU?$less@I@std@@V?$allocator@I@2@@std@@I@Z	S	the callers pass no object; its data are statics
+?GetAdditionals@SkillDataTableCli@@QEAA?AV?$vector@V?$MS2Ptr@VAdditionalData@@@@V?$allocator@V?$MS2Ptr@VAdditionalData@@@@@std@@@std@@XZ	S	the callers pass no object; its data are statics
+?GetUiMaterialSound@CItemDataTable@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@Z	S	the callers pass no object; its data are statics
+?GetPaletteColor@CItemDataTable@@QEAA?AV?$MS2Ptr@VItemColorEx@@@@HI@Z	S	the callers pass no object; its data are statics
+?GetPaletteColorBySN@CItemDataTable@@QEAA?AV?$MS2Ptr@VItemColorEx@@@@HH@Z	S	the callers pass no object; its data are statics
+?GetPaletteColors@CItemDataTable@@QEAA?AV?$Unk_BmBoxPtr@V?$CAtlArray@V?$MS2Ptr@VItemColorEx@@@@V?$CElementTraits@V?$MS2Ptr@VItemColorEx@@@@@ATL@@@ATL@@@@H@Z	S	the callers pass no object; its data are statics
+?GetPaletteColorOrRandom@CItemDataTable@@QEAA?AV?$MS2Ptr@VItemColorEx@@@@HH@Z	S	the callers pass no object; its data are statics
+?FindPaletteColor@CItemDataTable@@QEAA?AV?$MS2Ptr@VItemColorEx@@@@HAEBH@Z	S	the callers pass no object; its data are statics
+?FindPaletteColor@CItemDataTable@@QEAA?AV?$MS2Ptr@VItemColorEx@@@@HV?$MS2Ptr@VCItemData@@@@V?$Delegate@$$A6A_NAEBVItemColorEx@@V?$MS2Ptr@VCItemData@@@@@Z@@@Z	S	the callers pass no object; its data are statics
+?FindPaletteColor@CItemDataTable@@QEAA?AV?$MS2Ptr@VItemColorEx@@@@HAEBH0@Z	S	the callers pass no object; its data are statics
+?GetDefaultUiMaterialSound@CItemDataTable@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ	S	the callers pass no object; its data are statics
+?LoadUiMaterialSound@CItemDataTable@@AEAAXXZ	S	the callers pass no object; its data are statics
+?LoadColorPalette@CItemDataTable@@AEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	S	the callers pass no object; its data are statics
+?IsMode1@CPvPInfo@@QEAA_NXZ	H	the callers test eax
+?IsMode2@CPvPInfo@@QEAA_NXZ	H	the callers test eax
+?IsMode3@CPvPInfo@@QEAA_NXZ	H	the callers test eax
+?IsMode10@CPvPInfo@@QEAA_NXZ	H	the callers test eax
+?FUN_140398640@CFileSystem@@QEAA_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_N@Z	H	the callers test eax
+?FUN_1412752d0@@YAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z	+int nLog = 1	the image takes the log flag here; every caller gives 1
+?FUN_141275360@@YAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z	+int nLog = 1	one more parameter: log it
+?ShowSystemText@@YAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z	+int nLog = 0	one more parameter: log it
+?FindFiles@@YAXV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@0AEAV?$CAtlArray@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@2@0_N@Z	-bool	the image takes four arguments; nothing asks for loose files only
+?FUN_140399620@@YAXV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@0AEAV?$CAtlArray@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@2@0_N@Z	-bool	the image takes four arguments; nothing asks for loose files only
+?FindStatByName@@YAHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	value	the function destroys its argument
+?GetNametag@NpcDataCli@@QEAA_NXZ	H	4 callers test eax
+?FUN_1405471d0@ItemModelHead@@QEAA_NXZ	H	6 callers test eax
+?ApplyConstantOptions@CItemOptionTable@@QEAA_NV?$MS2Ptr@VCItemOption@@@@HH@Z	H	the caller tests eax, the body returns 1
+?IsValid@Unk_DcLevelRange@@QEBA_NXZ	H	the caller tests eax, the body returns 1
+?FUN_14028d260@@YA_JM@Z	I	all 44 callers use the 32-bit result
+?FUN_14036dc40@CFeatureManager@@QEAAHXZ	G	both callers in the image take the low 16 bits

@@ -1,0 +1,11 @@
+1405b6990	140aed720	copies the setting to +0xc and calls its operator=
+1405c87f0	140b0fe30	slot CPet:135, vfunc_125
+1405c8330	140b0f970	slot CPet:134, vfunc_126
+140906410	141091210	slot CNpc:135, vfunc_125
+1409063c0	1410916a0	slot CNpc:134, vfunc_126
+1409a5530	141225080	constructor of the cube object (both table pointers), not of its data row
+14042c5b0	0	LoadQuestFile, no pair: the loader of one quest file with the record loader expanded
+140433d60	140761f00	the quest list request, split and sent in one function
+14097e4d0	0	tree _Erase of map<unsigned, set<unsigned>>, not of the quest map
+14097e690	0	tree erase of map<unsigned, set<unsigned>>, not of the quest map
+14075c340	140de5dd0	TriggerObject constructor (the destructor is 14075c380)

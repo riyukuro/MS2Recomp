@@ -188,10 +188,19 @@ CCacheData::~CCacheData()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x1401d1140
 CString* CCacheData::GetPath()
+#else   // MS2_GMS2
+// @gms 0x1401f0880 ?GetPath@CCacheData@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString CCacheData::GetPath()
+#endif  // !MS2_GMS2
 {
+#ifndef MS2_GMS2
     return &m_strPath;
+#else   // MS2_GMS2
+    return m_strPath;
+#endif  // !MS2_GMS2
 }
 
 // @0x1401d1160
@@ -214,6 +223,7 @@ bool CCacheData::SetPath(CString strPath)
 // @0x1401d1320
 unsigned char FUN_1401d1320(CCacheData* pData)
 {
+#ifndef MS2_GMS2
     if (GetFileSystem()->FUN_140398190())
     {
         return 0;
@@ -234,6 +244,9 @@ unsigned char FUN_1401d1320(CCacheData* pData)
             return 0;
         }
     }
+#else   // MS2_GMS2
+    return 0;               // the data files are not watched
+#endif  // !MS2_GMS2
 }
 
 void OnFileChanged(CString strPath);
@@ -262,7 +275,9 @@ void OnFileChanged(CString strPath)
             return;
         if (nTry > 20)
             return;
+#ifndef MS2_GMS2
         Unk_FileLog(GetLogString(), 12, 0x13, L"try = {0} file = {1}", nTry, (const char*)CString(strPath));
+#endif  // !MS2_GMS2
         Sleep(100);
     } while (dwError == ERROR_SHARING_VIOLATION);
     if (dwError != 0)
@@ -292,9 +307,13 @@ void OnFileChanged(CString strPath)
 // @0x1401d1730
 unsigned char FUN_1401d1730(CString strPath, FILETIME* pTime)
 {
+#ifndef MS2_GMS2
     ToLower(strPath);
     Unk_CriticalSectionLock kGuard(g_cacheLock, 1);
     return s_map.Lookup(strPath, *pTime);
+#else   // MS2_GMS2
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1401d17b0
@@ -306,6 +325,7 @@ void SetFileChangeListener(Unk_FileChangeFunctor kListener)
 // @0x1401d17f0
 int CCacheData::GetFileWriteTime(CString strPath, FILETIME* pTime)
 {
+#ifndef MS2_GMS2
     if (GetFileSystem()->FUN_140398190())
     {
         GetSystemTimeAsFileTime(pTime);
@@ -322,6 +342,10 @@ int CCacheData::GetFileWriteTime(CString strPath, FILETIME* pTime)
         CloseHandle(hFile);
         return 1;
     }
+#else   // MS2_GMS2
+    GetSystemTimeAsFileTime(pTime);
+    return 1;
+#endif  // !MS2_GMS2
 }
 
 // @0x1401d1940
@@ -334,6 +358,7 @@ CDirWatcher::CDirWatcher()
 unsigned int CDirWatcher::vfunc_1(void*, Unk_140659080& kStart)
 {
     kStart.FUN_1401d42d0();
+#ifndef MS2_GMS2
     srand(GetTickCountMs());
     CString strRoot("./data/");
     m_hDir = CreateFileA(strRoot, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING,
@@ -374,6 +399,7 @@ unsigned int CDirWatcher::vfunc_1(void*, Unk_140659080& kStart)
             break;
         }
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 

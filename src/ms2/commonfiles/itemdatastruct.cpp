@@ -202,6 +202,7 @@ static CString s_sortNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", 
 static UICommon::CMyPCKeyInputController s_keyInput;                // 0x143aaf5a0
 #endif
 
+#ifndef MS2_GMS2
 // @0x1405434a0
 DropNifData::DropNifData()
     : m_nTypeId(0), m_nUnk1c(0)
@@ -2161,3 +2162,1857 @@ CStringW ItemModelData::GetName()
 {
     return name;
 }
+#else   // MS2_GMS2
+#include "itemdatatable.h"
+#include "ms2/placeholder/clockcriticalsection.h"
+#include "ms2/placeholder/cxmldata.h"
+#include "ms2_gms2_log.h"
+// The GMS2 blocks (citemdata_gms2.h): every reader looks for its own element below the root of the item file and returns 1
+// when the element is missing too; only <basic> with its locale list and <slots> can refuse the item.
+
+MS2_GMS2_LOG2(Unk_ItemDataLog, CLogString)
+
+// An enum attribute given as a number; the member keeps its value when the attribute is missing.
+template <class E> static __forceinline void XmlQueryValue(TiXmlElement* pElem, const char* pszName, E& eOut)
+{
+    int nValue = 0;
+    if (XmlQuery(pElem, pszName, nValue) == 0)
+        eOut = (E)nValue;
+}
+void Unk_SplitA(CString& str, ATL::CAtlArray<CStringW>* pOut, const char* pszSep);
+static __forceinline CString ToText(const char* psz)
+{
+    return psz;
+}
+static __forceinline CStringW ReadStringW(TiXmlElement* pElem, const char* pszName, CStringW strDefault)
+{
+    CStringW str;
+    if (XmlGetAttr(pElem, pszName, str) != 0)
+        return strDefault;
+    return str;
+}
+static inline TiXmlElement* FirstChild(TiXmlElement* pElem, const char* pszName)
+{
+    return (TiXmlElement*)((Unk_XmlNode*)pElem)->FirstChild(pszName);
+}
+static inline TiXmlElement* NextSibling(TiXmlElement* pElem, const char* pszName)
+{
+    return (TiXmlElement*)((Unk_XmlNode*)pElem)->NextSibling(pszName);
+}
+
+int XmlQuery(class TiXmlElement*, char const*, int&);
+int ReadGameOptionInt(class TiXmlElement*, char const*, int&);
+void ParseVector3(const CString& str, efd::Point3& ptOut);
+bool IsElementAvailable(struct Unk_XmlElement*);
+void LoadCapTransform(TiXmlElement* pElem, ItemCapTransform& out);          // 0x14049dc40
+int GetSlotType(CString strName);                                           // 0x14034e960 the number of a slot name
+int GetFunctionTagByName(const CStringW& strName);                          // 0x140354530
+CStringW GetFunctionTagName(int nTag);                                      // 0x1403544e0
+int XmlGetAttr(class TiXmlElement*, char const*, __int64&);
+int XmlGetBool(class TiXmlElement*, char const*, bool&);
+extern CFeatureManager* g_pFeatureManager;                                  // 0x142109d08
+static inline CFeatureManager* GetFeatureManager() { return g_pFeatureManager; }
+extern CPriceTable* g_pPriceTable;                                          // 0x14210c6a0
+extern CLockCriticalSection s_lockItem;                                     // 0x14203fbf0 (itemdata.cpp)
+extern ATL::CAtlMap<unsigned, MS2Ptr<ItemMaterialSound> > s_mapMaterialSound;   // 0x14203fc70
+extern int g_nRegion;                                                       // 0x14210c590
+static ModelFloatList s_emptyFloatList;                                     // 0x14203fd38
+static CString s_strEmpty;                                                  // 0x14210c618
+
+// @gms 0x14034c980 ??0ItemDropEffect@@QEAA@XZ
+ItemDropEffect::ItemDropEffect()
+    : typeID(-1), flag1c(true), flag1d(false), unknown20(0), unknown24(50.0f), scale(1.0f), getAniSpeed(0), dropAniSpeed(0),
+      beAniSpeed(0), shadowBias(0), shadowScale(0), bounceHeight(30.0f), bouncePeriod(1.0f), getAni(0, 0, 0),
+      dropAni(0, 0, 0), beAni(0, 0, 0), translation(0, 0, 0), beEffect(""), assetName(""), dropNif(""),
+      dropDisplay(""), unknown98("")
+{
+}
+
+// @gms 0x14034ca70 ?LoadItem@ItemDropEffect@@QEAAHPEAVTiXmlElement@@@Z
+int ItemDropEffect::LoadItem(TiXmlElement* pElem)
+{
+    TiXmlElement* pDrop = FirstChild(pElem, "drop");
+    if (pDrop != 0)
+    {
+        dropNif = Unk_ReadString((Unk_XmlNode*)pDrop, "dropNif", "");
+        dropDisplay = Unk_ReadString((Unk_XmlNode*)pDrop, "dropDisplay", "");
+        MS2Ptr<ItemDropEffect> spEffect = TSingleton<CItemDataTable>::GetInstance()->GetDropEffect(dropDisplay);
+        if (spEffect != 0)
+        {
+            CString strNif = dropNif;
+            CString strDisplay = dropDisplay;
+            *this = *spEffect;
+            flag1c = false;
+            dropNif = strNif;
+            dropDisplay = strDisplay;
+            assetName = strNif;
+            ATL::CAtlArray<CString> parts;
+            Unk_SplitA(assetName, &parts, ".");
+            if (parts.GetCount() == 2 && parts[1] == "nif")
+            {
+                flag1c = false;
+                assetName = parts[0];
+            }
+        }
+    }
+    return 1;
+}
+
+// @gms 0x14034cd50 ?FUN_14034cd50@ItemDropEffect@@QEAAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int ItemDropEffect::FUN_14034cd50(CString strDisplay)
+{
+    MS2Ptr<ItemDropEffect> spEffect = TSingleton<CItemDataTable>::GetInstance()->GetDropEffect(strDisplay);
+    if (spEffect == 0)
+        return 0;
+    *this = *spEffect;
+    return 1;
+}
+
+// @gms 0x14034cec0 ??0ModelNamedColor@@QEAA@XZ
+ModelNamedColor::ModelNamedColor()
+    : name(""), soft(0.01f)
+{
+    memset(&posz, 0, 0xc);
+}
+
+// @gms 0x14034cf00 ??0ModelPart@@QEAA@XZ
+ModelPart::ModelPart()
+    : name0(""), name8(""), name10(""), isNif(0), pony(0), zalign(0), replace(0), earfold(0), ani(0), emotionhide(0),
+      gender(2), capscale(1.0f), mantlescale(1.0f), ponyIndex(0), weapon(0), placeable(0)
+{
+}
+
+// @gms 0x14034d060 ?Load@ModelPart@@QEAAHPEAVTiXmlElement@@@Z
+int ModelPart::Load(TiXmlElement* pElem)
+{
+    XmlGetAttr(pElem, "name", name0);
+    XmlGetAttr(pElem, "selfnode", name8);
+    XmlGetAttr(pElem, "targetnode", name10);
+    XmlGetAttr(pElem, "attachnode", name18);
+    name0.TrimRight();
+    if (name0.Right(4) == ".nif")
+    {
+        isNif = 1;
+    }
+    else
+    {
+        isNif = 0;
+        if (name0.Find("urn:gamebryo-animation:") == -1)
+            name0 = "urn:gamebryo-animation:" + name0;
+    }
+    XmlGetAttr(pElem, "pony", pony);
+    XmlGetAttr(pElem, "zalign", zalign);
+    XmlGetAttr(pElem, "replace", replace);
+    XmlGetAttr(pElem, "earfold", earfold);
+    XmlGetAttr(pElem, "ani", ani);
+    XmlGetAttr(pElem, "emotionhide", emotionhide);
+    XmlGetAttr(pElem, "gender", gender);
+    XmlGetAttr(pElem, "capscale", capscale);
+    XmlGetAttr(pElem, "mantlescale", mantlescale);
+    XmlGetAttr(pElem, "weapon", weapon);
+    XmlGetAttr(pElem, "placeable", placeable);
+    for (TiXmlElement* pCustom = FirstChild(pElem, "custom"); pCustom != 0;
+         pCustom = NextSibling(pCustom, "custom"))
+    {
+        CString strIcon = Unk_ReadString((Unk_XmlNode*)pCustom, "icon", "");
+        CString strPosition = Unk_ReadString((Unk_XmlNode*)pCustom, "position", "");
+        CString strRotation = Unk_ReadString((Unk_XmlNode*)pCustom, "rotation", "");
+        if ((const char*)strPosition != 0 && (const char*)strRotation != 0)
+        {
+            efd::Point3 ptPosition;
+            efd::Point3 ptRotation;
+            ParseVector3(strPosition, ptPosition);
+            ParseVector3(strRotation, ptRotation);
+            ModelDecalCustom custom;
+            custom.position = *(ModelFloat3*)&ptPosition;
+            custom.rotation = *(ModelFloat3*)&ptRotation;
+            custom.icon = strIcon;
+            customs.Add(custom);
+        }
+    }
+    for (TiXmlElement* pRotation = FirstChild(pElem, "userrotation"); pRotation != 0;
+         pRotation = NextSibling(pRotation, "userrotation"))
+    {
+        const char* pszAxis = pRotation->Attribute("axis");
+        if (pszAxis != 0)
+        {
+        if (_stricmp(pszAxis, "x") == 0)
+        {
+            XmlGetAttr(pRotation, "min", rotationMin.x);
+            XmlGetAttr(pRotation, "max", rotationMax.x);
+            ATL::CAtlArray<float> values;
+            CString strDefault = Unk_ReadString((class Unk_XmlNode*)(pRotation), "default", "");
+            XmlSplit(strDefault, values, ",");
+            points.SetCount(values.GetCount());
+            for (unsigned i = 0; i < points.GetCount(); i++)
+                points[i].x = values[i];
+        }
+        else if (_stricmp(pszAxis, "y") == 0)
+        {
+            XmlGetAttr(pRotation, "min", rotationMin.y);
+            XmlGetAttr(pRotation, "max", rotationMax.y);
+            ATL::CAtlArray<float> values;
+            CString strDefault = Unk_ReadString((class Unk_XmlNode*)(pRotation), "default", "");
+            XmlSplit(strDefault, values, ",");
+            points.SetCount(values.GetCount());
+            for (unsigned i = 0; i < points.GetCount(); i++)
+                points[i].y = values[i];
+        }
+        else if (_stricmp(pszAxis, "z") == 0)
+        {
+            XmlGetAttr(pRotation, "min", rotationMin.z);
+            XmlGetAttr(pRotation, "max", rotationMax.z);
+            ATL::CAtlArray<float> values;
+            CString strDefault = Unk_ReadString((class Unk_XmlNode*)(pRotation), "default", "");
+            XmlSplit(strDefault, values, ",");
+            points.SetCount(values.GetCount());
+            for (unsigned i = 0; i < points.GetCount(); i++)
+                points[i].z = values[i];
+        }
+        }
+    }
+    int nJoint = 0;
+    for (TiXmlElement* pJoint = FirstChild(pElem, "jointangle"); pJoint != 0;
+         pJoint = NextSibling(pJoint, "jointangle"))
+    {
+        if (nJoint == 4)
+            break;
+        const char* pszName = pJoint->Attribute("name");
+        ModelNamedColor& color = colors[nJoint++];
+        color.name = pszName;
+        XmlGetAttr(pJoint, "soft", color.soft);
+        XmlGetAttr(pJoint, "posz", color.posz);
+        XmlGetAttr(pJoint, "zero", color.zero);
+        XmlGetAttr(pJoint, "negz", color.negz);
+    }
+    {
+        CString strCapHair = Unk_ReadString((class Unk_XmlNode*)(pElem), "capHair", "");
+        ATL::CAtlArray<CString> capHairs;
+        Unk_SplitA(strCapHair, &capHairs, ",");
+        char chKey = 'B';
+        for (unsigned i = 0; i < capHairs.GetCount(); i++)
+        {
+            CString strKey(chKey++, 1);
+            properties.insert(std::make_pair(strKey, capHairs[i]));
+        }
+    }
+    for (TiXmlElement* pDummy = FirstChild(pElem, "dummy"); pDummy != 0;
+         pDummy = NextSibling(pDummy, "dummy"))
+    {
+        ItemDummyInfo entry;
+        entry.Load(pDummy);
+        if (entry.targetnode.IsEmpty())
+            entry.targetnode = name10;
+        if (entry.gender == 2)
+        {
+            entries[0].push_back(entry);
+            entries[1].push_back(entry);
+        }
+        else
+        {
+            entries[entry.gender].push_back(entry);
+        }
+    }
+    TiXmlElement* pPhysX = FirstChild(pElem, "physx");
+    if (pPhysX != 0)
+    {
+        CString strAction = Unk_ReadString((class Unk_XmlNode*)(pPhysX), "action", "");
+        Unk_SplitA(strAction, &names, ", ");
+    }
+    return 1;
+}
+
+// @gms 0x14034de90 ?IsWornBy@ModelPart@@QEBAHHH@Z
+int ModelPart::IsWornBy(int nGender, int nWeapon) const
+{
+    if (gender != 2 && gender != nGender)
+        return 0;
+    if (weapon != 0 && nWeapon != 0 && weapon != nWeapon)
+        return 0;
+    return 1;
+}
+
+// @gms 0x14034dec0 ??0ModelFloatList@@QEAA@XZ
+ModelFloatList::ModelFloatList()
+    : maxValue(1.0f), minValue(0), reverse(0)
+{
+}
+
+// @gms 0x14034def0 ?Load@ModelFloatList@@QEAAHPEAVTiXmlElement@@@Z
+int ModelFloatList::Load(TiXmlElement* pElem)
+{
+    CString strValue = Unk_ReadString((Unk_XmlNode*)pElem, "value", "");
+    XmlSplit(strValue, values, ",");
+    XmlGetAttr(pElem, "min", minValue);
+    XmlGetAttr(pElem, "max", maxValue);
+    XmlGetAttr(pElem, "reverse", reverse);
+    return 1;
+}
+
+// @gms 0x14034dff0 ?GetRandomValue@ModelFloatList@@QEBAMXZ
+float ModelFloatList::GetRandomValue() const
+{
+    if (values.IsEmpty())
+        return 1.0f;
+    return values[rand() % values.GetCount()];
+}
+
+// @gms 0x14034e060 ??0ModelDecal@@QEAA@XZ
+ModelDecal::ModelDecal()
+    : name0(""), name8("")
+{
+}
+
+// @gms 0x14034e0c0 ?Read@ModelDecal@@QEAAHPEAVTiXmlElement@@@Z
+int ModelDecal::Read(TiXmlElement* pElem)
+{
+    name0 = ToText(pElem->Attribute("texture"));
+    name8 = ToText(pElem->Attribute("controlTexture"));
+    for (TiXmlElement* p = FirstChild(pElem, "custom"); p != 0; p = NextSibling(p, "custom"))
+    {
+        CString strIcon = Unk_ReadString((Unk_XmlNode*)p, "icon", "");
+        CString strPosition = Unk_ReadString((Unk_XmlNode*)p, "position", "");
+        CString strRotation = Unk_ReadString((Unk_XmlNode*)p, "rotation", "");
+        if ((const char*)strPosition != 0 && (const char*)strRotation != 0)
+        {
+            efd::Point3 ptPosition;
+            efd::Point3 ptRotation;
+            ParseVector3(strPosition, ptPosition);
+            ParseVector3(strRotation, ptRotation);
+            ModelDecalCustom custom;
+            custom.position = *(ModelFloat3*)&ptPosition;
+            custom.rotation = *(ModelFloat3*)&ptRotation;
+            custom.icon = strIcon;
+            customs.Add(custom);
+        }
+    }
+    return 1;
+}
+
+// @gms 0x14034e4b0 ??0ModelGroup@@QEAA@XZ
+ModelGroup::ModelGroup()
+    : name(""), type(0x14)
+{
+}
+
+// @gms 0x14034e560 ?Load@ModelGroup@@QEAAXPEAVTiXmlElement@@@Z
+void ModelGroup::Load(TiXmlElement* pElem)
+{
+    XmlGetAttr(pElem, "name", name);
+    type = GetSlotType(name);
+    int nPony = 0;
+    for (TiXmlElement* p = FirstChild(pElem, "asset"); p != 0; p = NextSibling(p, "asset"))
+    {
+        parts.Add();
+        ModelPart& part = parts[parts.GetCount() - 1];
+        part.Load(p);
+        if (part.pony != 0)
+            part.ponyIndex = nPony++;
+    }
+    for (TiXmlElement* p = FirstChild(pElem, "scale"); p != 0; p = NextSibling(p, "scale"))
+    {
+        floats.Add();
+        floats[floats.GetCount() - 1].Load(p);
+    }
+    TiXmlElement* pDecal = FirstChild(pElem, "decal");
+    if (pDecal != 0)
+        decal.Read(pDecal);
+}
+
+// @gms 0x14034e800 ?GetFloatList@ModelGroup@@QEBAPEBUModelFloatList@@H@Z
+const ModelFloatList* ModelGroup::GetFloatList(int nIndex) const
+{
+    if (0 <= nIndex && nIndex < (int)floats.GetCount())
+        return &floats[nIndex];
+    return &s_emptyFloatList;
+}
+
+// @gms 0x14034e850 ?GetFloatListSize@ModelGroup@@QEBAHXZ
+int ModelGroup::GetFloatListSize() const
+{
+    return (int)floats.GetCount();
+}
+
+// @gms 0x14034e860 ?GetRandomScale@ModelGroup@@QEBAMH@Z
+float ModelGroup::GetRandomScale(int nIndex) const
+{
+    return GetFloatList(nIndex)->GetRandomValue();
+}
+
+// @gms 0x14034e8f0 ?SetPartName@ModelGroup@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+void ModelGroup::SetPartName(const CString& strName)
+{
+    for (unsigned i = 0; i < parts.GetCount(); i++)
+        parts[i].name0 = strName;
+}
+
+// @gms 0x14034e960 ?GetSlotType@@YAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int GetSlotType(CString strName)
+{
+    if (strName == "SK") return 0;
+    if (strName == "HR") return 1;
+    if (strName == "FA") return 2;
+    if (strName == "FD") return 3;
+    if (strName == "LH") return 4;
+    if (strName == "RH") return 5;
+    if (strName == "CP") return 6;
+    if (strName == "MT") return 7;
+    if (strName == "CL") return 8;
+    if (strName == "PA") return 9;
+    if (strName == "GL") return 10;
+    if (strName == "SH") return 0xb;
+    if (strName == "FH") return 0xc;
+    if (strName == "EY") return 0xd;
+    if (strName == "EA") return 0xe;
+    if (strName == "PD") return 0xf;
+    if (strName == "RI") return 0x10;
+    if (strName == "BE") return 0x11;
+    if (strName == "ER") return 0x12;
+    if (strName == "OH") return 0x13;
+    return 0x14;
+}
+
+// @gms 0x14034ecb0 ?GetSlotName@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
+CString GetSlotName(int nType)
+{
+    switch (nType)
+    {
+    case 0: return "SK";
+    case 1: return "HR";
+    case 2: return "FA";
+    case 3: return "FD";
+    case 4: return "LH";
+    case 5: return "RH";
+    case 6: return "CP";
+    case 7: return "MT";
+    case 8: return "CL";
+    case 9: return "PA";
+    case 10: return "GL";
+    case 0xb: return "SH";
+    case 0xc: return "FH";
+    case 0xd: return "EY";
+    case 0xe: return "EA";
+    case 0xf: return "PD";
+    case 0x10: return "RI";
+    case 0x11: return "BE";
+    case 0x12: return "ER";
+    case 0x13: return "OH";
+    }
+    return "";
+}
+
+// ---- ItemModelData ------------------------------------------------------------------------------------------------------
+// @gms 0x14034ef40 ??0ItemModelData@@QEAA@XZ
+ItemModelData::ItemModelData()
+    : id(0), originID(0), friendly(1), category(0), stringTag(0)
+{
+}
+
+// @gms 0x14034efa0 ?Load@ItemModelData@@QEAAHPEAVTiXmlElement@@@Z
+int ItemModelData::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* pBasic = FirstChild(pElem, "basic");
+    if (pBasic != 0)
+    {
+        CString strId;
+        strId.Format("%.8d", id);
+        category = id / 100000 % 100;
+        int nOrigin;
+        if (XmlGetAttr(pBasic, "originID", nOrigin) != 0)
+            nOrigin = 0;
+        originID = nOrigin;
+        XmlGetAttr(pBasic, "friendly", friendly);
+        {
+            CString strStringTag;
+            XmlGetAttr(pBasic, "stringTag", strStringTag);
+            stringTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(strStringTag);
+        }
+        {
+            ATL::CAtlArray<CStringW> tags;
+            {
+                CString strTags;
+                if (XmlGetAttr(pBasic, "attributeTag", strTags) == 0)
+                    Unk_SplitA(strTags, &tags, ",");
+            }
+            for (size_t i = 0; i < tags.GetCount(); i++)
+            {
+                CStringW& strTag = tags[i];
+                strTag.Trim();
+                int nTag = TSingleton<CItemDataTable>::GetInstance()->GetAttributeTagByName(strTag);
+                if (nTag != 0)
+                    attributeTags.set(nTag);
+            }
+        }
+        if (!IsElementAvailable((struct Unk_XmlElement*)pBasic))
+            return 0;
+        CStringW strLocale;
+        XmlGetAttr(pBasic, "locale", strLocale);
+        if (!GetFeatureManager()->IsLocaleInList(strLocale))
+            return 0;
+    }
+    TiXmlElement* pSlots = FirstChild(pElem, "slots");
+    if (pSlots != 0)
+    {
+        for (TiXmlElement* pSlot = FirstChild(pSlots, "slot"); pSlot != 0; pSlot = NextSibling(pSlot, "slot"))
+        {
+            groups.Add();
+            groups[groups.GetCount() - 1].Load(pSlot);
+        }
+        return 1;
+    }
+    // "the xml format is wrong [<slots> ItemData]"
+    gms2_WriteLog(GetLogString(), 1, 0x13,
+                  L"xml \ud615\uc2dd\uc774 \uc798\ubabb \ub418\uc5c8\uc2b5\ub2c8\ub2e4[<slots> ItemData]", fmt::ArgList());
+    return 0;
+}
+
+// @gms 0x14034f310 ?GetGroupCount@ItemModelData@@QEBAHXZ
+int ItemModelData::GetGroupCount() const
+{
+    return (int)groups.GetCount();
+}
+
+// @gms 0x14034f320 ?GetFirstGroupName@ItemModelData@@QEBAAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+const CString& ItemModelData::GetFirstGroupName() const
+{
+    if (groups.IsEmpty())
+        return s_strEmpty;
+    return groups[0].name;
+}
+
+// @gms 0x14034f360 ?GetFirstGroupType@ItemModelData@@QEBAHXZ
+int ItemModelData::GetFirstGroupType() const
+{
+    if (groups.IsEmpty())
+        return 0x14;
+    return groups[0].type;
+}
+
+// @gms 0x14034f3a0 ?GetGroup@ItemModelData@@QEBAPEBUModelGroup@@H@Z
+const ModelGroup* ItemModelData::GetGroup(int nIndex) const
+{
+    static ModelGroup s_empty;
+    if (0 <= nIndex && nIndex < (int)groups.GetCount())
+        return &groups[nIndex];
+    return &s_empty;
+}
+
+// @gms 0x14034f470 ?HasStringTag@ItemModelData@@QEBA_NH@Z
+bool ItemModelData::HasStringTag(int nTag) const
+{
+    return stringTag == nTag;
+}
+
+// @gms 0x14034f480 ?HasAttributeTag@ItemModelData@@QEBA_NH@Z
+bool ItemModelData::HasAttributeTag(int nTag) const
+{
+    if (nTag >= 2)
+        return false;
+    return attributeTags.test(nTag);
+}
+
+// @gms 0x14034f4d0 ?SetPartName@ItemModelData@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+void ItemModelData::SetPartName(const CString& strName)
+{
+    for (unsigned i = 0; i < groups.GetCount(); i++)
+        groups[i].SetPartName(strName);
+}
+
+// @gms 0x14034f570 ?HasNoSlot@ItemModelData@@QEBAHXZ
+int ItemModelData::HasNoSlot() const
+{
+    return GetFirstGroupName() == "";
+}
+
+// @gms 0x14034f5c0 ?IsCap@ItemModelData@@QEBAHXZ
+int ItemModelData::IsCap() const
+{
+    return GetFirstGroupName() == "CP";
+}
+
+// @gms 0x14034f610 ?IsEar@ItemModelData@@QEBAHXZ
+int ItemModelData::IsEar() const
+{
+    return GetFirstGroupName() == "ER";
+}
+
+// @gms 0x14034f660 ?IsEarring@ItemModelData@@QEBAHXZ
+int ItemModelData::IsEarring() const
+{
+    return GetFirstGroupName() == "EA";
+}
+
+// @gms 0x14034f6b0 ?IsHair@ItemModelData@@QEBAHXZ
+int ItemModelData::IsHair() const
+{
+    return GetFirstGroupName() == "HR";
+}
+
+// @gms 0x14034f700 ?IsFaceDecal@ItemModelData@@QEBAHXZ
+int ItemModelData::IsFaceDecal() const
+{
+    return GetFirstGroupName() == "FD";
+}
+
+// @gms 0x14034f750 ?IsFace@ItemModelData@@QEBAHXZ
+int ItemModelData::IsFace() const
+{
+    return GetFirstGroupName() == "FA";
+}
+
+// @gms 0x14034f7a0 ?IsGlove@ItemModelData@@QEBAHXZ
+int ItemModelData::IsGlove() const
+{
+    return GetFirstGroupName() == "GL";
+}
+
+// @gms 0x14034f7f0 ?IsShoes@ItemModelData@@QEBAHXZ
+int ItemModelData::IsShoes() const
+{
+    return GetFirstGroupName() == "SH";
+}
+
+// @gms 0x14034f840 ?IsMantle@ItemModelData@@QEBAHXZ
+int ItemModelData::IsMantle() const
+{
+    return GetFirstGroupName() == "MT";
+}
+
+// @gms 0x14034f890 ?IsMakeup@ItemModelData@@QEBAHXZ
+int ItemModelData::IsMakeup() const
+{
+    return GetFirstGroupName() == "FD";
+}
+
+// @gms 0x14034f8e0 ?IsOverall@ItemModelData@@QEBAHXZ
+int ItemModelData::IsOverall() const
+{
+    return HasGroupType(8) && HasGroupType(9);
+}
+
+// @gms 0x14034f930 ?IsWeapon@ItemModelData@@QEBAHXZ
+int ItemModelData::IsWeapon() const
+{
+    if (IsAnyHand() || IsOneHand() || IsTwoHand())
+        return 1;
+    return 0;
+}
+
+// @gms 0x14034f9f0 ?IsOneHand@ItemModelData@@QEBAHXZ
+int ItemModelData::IsOneHand() const
+{
+    if (GetFirstGroupName() == "OH" || (!IsTwoHand() && (HasGroupType(5) || HasGroupType(4))))
+        return 1;
+    return 0;
+}
+
+// @gms 0x14034fa70 ?IsTwoHand@ItemModelData@@QEBAHXZ
+int ItemModelData::IsTwoHand() const
+{
+    if (GetFirstGroupName() == "OH")
+        return 0;
+    return HasGroupType(5) && HasGroupType(4);
+}
+
+// @gms 0x14034faf0 ?IsAnyHand@ItemModelData@@QEBAHXZ
+int ItemModelData::IsAnyHand() const
+{
+    return GetFirstGroupName() == "OH";
+}
+
+// @gms 0x14034fb40 ?HasSlotName@ItemModelData@@QEBAHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int ItemModelData::HasSlotName(const CString& strName) const
+{
+    for (unsigned i = 0; i < groups.GetCount(); i++)
+    {
+        if (groups[i].name == "OH")
+            return strName == "RH" || strName == "LH";
+        if (groups[i].name == strName)
+            return 1;
+    }
+    return 0;
+}
+
+// @gms 0x14034fc30 ?HasGroupType@ItemModelData@@QEBAHH@Z
+int ItemModelData::HasGroupType(int nType) const
+{
+    for (unsigned i = 0; i < groups.GetCount(); i++)
+    {
+        if (groups[i].type == 0x13)
+            return nType == 4 || nType == 5;
+        if (groups[i].type == nType)
+            return 1;
+    }
+    return 0;
+}
+
+// ---- ItemLimit ----------------------------------------------------------------------------------------------------------
+// @gms 0x140350150 ??0ItemLimit@@QEAA@XZ
+ItemLimit::ItemLimit()
+    : levelLimit(1), levelLimitMax(0), genderLimit(2), transferType(0), transferTypeVersion(0), unknown68(0), unknown6c(-1),
+      shopSell(0), enableBreak(0), enableRegisterMeratMarket(0), tradeLimitRank(4), exceptEnchant(0), flag6a(0), wedding(0),
+      vipLevel(0), enableSocketTransfer(true)
+{
+}
+
+// @gms 0x140350210 ?Load@ItemLimit@@QEAAHPEAVTiXmlElement@@@Z
+int ItemLimit::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "limit");
+    if (p != 0)
+    {
+        XmlGetAttr(p, "genderLimit", genderLimit);
+        XmlGetAttr(p, "levelLimit", levelLimit);
+        XmlGetAttr(p, "levelLimitMax", levelLimitMax);
+        XmlGetAttr(p, "transferType", transferType);
+        XmlGetAttr(p, "transferTypeVersion", transferTypeVersion);
+        if (GetFeatureManager()->IsFeatureEnabled(0x92))
+        {
+            if (p->Attribute("globalTransferType") != 0)
+                XmlGetAttr(p, "globalTransferType", transferType);
+            if (GetFeatureManager()->IsFeatureEnabled(0x93))
+            {
+                if (p->Attribute("globalTransferTypeNA") != 0)
+                    XmlGetAttr(p, "globalTransferTypeNA", transferType);
+            }
+        }
+        XmlGetAttr(p, "shopSell", shopSell);
+        XmlGetAttr(p, "enableBreak", enableBreak);
+        XmlGetAttr(p, "enableRegisterMeratMarket", enableRegisterMeratMarket);
+        XmlGetAttr(p, "exceptEnchant", exceptEnchant);
+        XmlGetAttr(p, "vip", flag6a);
+        XmlGetAttr(p, "wedding", wedding);
+        XmlQueryValue(p, "tradeLimitRank", tradeLimitRank);
+        XmlGetAttr(p, "vipLevel", vipLevel);
+        XmlGetBool(p, "enableSocketTransfer", enableSocketTransfer);
+        CString strJobs = Unk_ReadString((Unk_XmlNode*)p, "jobLimit", "");
+        XmlSplit(strJobs, jobLimit, ",");
+        CString strDisabled = Unk_ReadString((Unk_XmlNode*)p, "disableJobLimit", "");
+        XmlSplit(strDisabled, disableJobLimit, ",");
+        CString strRecommended = Unk_ReadString((Unk_XmlNode*)p, "recommendJobs", "");
+        XmlSplitImpl(strRecommended, recommendJobs, ",");
+    }
+    return 1;
+}
+
+// @gms 0x140350640 ?IsJobAllowed@ItemLimit@@QEAA_NH@Z
+bool ItemLimit::IsJobAllowed(int nJob)
+{
+    if (nJob == 0)
+        return false;
+    for (unsigned i = 0; i < disableJobLimit.GetCount(); i++)
+    {
+        if (disableJobLimit[i] == nJob)
+            return false;
+    }
+    for (unsigned i = 0; i < jobLimit.GetCount(); i++)
+    {
+        unsigned nLimit = jobLimit[i];
+        if (nLimit <= 1 || nLimit == nJob)
+            return true;
+    }
+    return jobLimit.IsEmpty();
+}
+
+// @gms 0x1403506e0 ?IsJobRecommended@ItemLimit@@QEAAHH@Z
+int ItemLimit::IsJobRecommended(int nJob)
+{
+    if (recommendJobs.find(0) != recommendJobs.end())
+        return 1;
+    return recommendJobs.find(nJob) != recommendJobs.end();
+}
+
+// @gms 0x140350770 ?HasJobLimit@ItemLimit@@QEAA_NXZ
+bool ItemLimit::HasJobLimit()
+{
+    if (disableJobLimit.IsEmpty())
+    {
+        if (jobLimit.IsEmpty())
+            return false;
+        for (unsigned i = 0; i < jobLimit.GetCount(); i++)
+        {
+            unsigned nLimit = jobLimit[i];
+            if (nLimit <= 1)
+                return false;
+        }
+    }
+    return true;
+}
+
+// @gms 0x1403507d0 ?FUN_1403507d0@ItemLimit@@QEAA_NXZ
+bool ItemLimit::FUN_1403507d0()
+{
+    return transferType == 0 || transferType == 6;
+}
+
+// @gms 0x140350850 ?FUN_140350850@ItemLimit@@QEAAHXZ
+int ItemLimit::FUN_140350850()
+{
+    if ((2 <= transferType && transferType <= 5) || transferType == 7)
+        return 1;
+    return 0;
+}
+
+// @gms 0x1403507f0 ?IsShopSell@ItemLimit@@QEAAHXZ
+int ItemLimit::IsShopSell()
+{
+    return shopSell;
+}
+
+// @gms 0x140350800 ?IsBreakEnabled@ItemLimit@@QEAAHXZ
+int ItemLimit::IsBreakEnabled()
+{
+    return enableBreak;
+}
+
+// @gms 0x140350810 ?IsMeratMarketAllowed@ItemLimit@@QEAAHXZ
+int ItemLimit::IsMeratMarketAllowed()
+{
+    return enableRegisterMeratMarket;
+}
+
+// @gms 0x140350820 ?IsSocketTransferEnabled@ItemLimit@@QEAA_NXZ
+bool ItemLimit::IsSocketTransferEnabled()
+{
+    return enableSocketTransfer;
+}
+
+// @gms 0x140350870 ?GetRecommendJobMask@ItemLimit@@QEAAIXZ
+unsigned ItemLimit::GetRecommendJobMask()
+{
+    if (recommendJobs.empty())
+        return 0xfff;
+    if (recommendJobs.find(0) != recommendJobs.end())
+        return 0xfff;
+    unsigned nFlags = 0;
+    for (int nJob : recommendJobs)
+        nFlags |= FUN_1402227e0(nJob, 0);
+    return nFlags;
+}
+
+// @gms 0x140350970 ?GetJobLimitMask@ItemLimit@@QEAAIXZ
+unsigned ItemLimit::GetJobLimitMask()
+{
+    if (jobLimit.IsEmpty())
+        return 0;
+    unsigned nFlags = 0;
+    size_t nCount = jobLimit.GetCount();
+    for (size_t i = 0; i < nCount; i++)
+    {
+        unsigned nJob = jobLimit[i];
+        if (nJob == 0)
+            return 0xfff;
+        nFlags |= FUN_1402227e0(nJob, 0);
+    }
+    return nFlags;
+}
+
+// ---- small blocks -------------------------------------------------------------------------------------------------------
+
+// @gms 0x140350a00 ??0ItemTitle@@QEAA@XZ
+ItemTitle::ItemTitle()
+    : maxCount(0)
+{
+}
+
+// @gms 0x140350a10 ?Load@ItemTitle@@QEAAHPEAVTiXmlElement@@@Z
+int ItemTitle::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "title");
+    if (p != 0)
+        XmlGetAttr(p, "maxCount", maxCount);
+    return 1;
+}
+
+// @gms 0x140350a70 ??0ItemPeriod@@QEAA@XZ
+ItemPeriod::ItemPeriod()
+    : usePeriod(0), expirationType(ItemExpirationTypeNone), numberOfWeeksMonths(0)
+{
+}
+
+// @gms 0x140350aa0 ?Load@ItemPeriod@@QEAAHPEAVTiXmlElement@@@Z
+int ItemPeriod::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "life");
+    if (p != 0)
+    {
+        ATL::CAtlArray<int> values;
+        CString strPeriod;
+        XmlGetAttr(p, "usePeriod", usePeriod);
+        XmlGetAttr(p, "expirationPeriod", strPeriod);
+        XmlSplit(strPeriod, values, "-");
+        if (values.GetCount() == 6)
+            expiration = CMsTime(values[0], values[1], values[2], values[3], values[4], values[5]);
+        XmlGetAttr(p, "expirationType", reinterpret_cast<int&>(expirationType));
+        XmlGetAttr(p, "numberOfWeeksMonths", numberOfWeeksMonths);
+    }
+    return 1;
+}
+
+// @gms 0x140350c50 ??0ItemMaterialSound@@QEAA@XZ
+ItemMaterialSound::ItemMaterialSound()
+    : name("09200001"), name20("09200002")
+{
+}
+
+// @gms 0x140350cb0 ?Load@ItemMaterialSound@@QEAAHPEAVTiXmlElement@@@Z
+int ItemMaterialSound::Load(TiXmlElement* pElem)
+{
+    if (Unk_LockGuard guard = s_lockItem) {} else
+    {
+        TiXmlElement* p = FirstChild(pElem, "material");
+        if (p != 0)
+        {
+            unsigned nSound = 0;
+            XmlGetAttr(p, "ui", reinterpret_cast<int&>(nSound));
+            MS2Ptr<ItemMaterialSound> spSound;
+            if (s_mapMaterialSound.Lookup(nSound, spSound))
+            {
+                name = spSound->name;
+                name20 = spSound->name20;
+            }
+        }
+    }
+    return 1;
+}
+
+// @gms 0x140350df0 ??0ItemSkill@@QEAA@XZ
+ItemSkill::ItemSkill()
+    : skillId(0), skillLevel(1)
+{
+}
+
+// @gms 0x140350e10 ?LoadXml@ItemSkill@@QEAAHPEAVTiXmlElement@@@Z
+int ItemSkill::LoadXml(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "skill");
+    if (p != 0)
+    {
+        XmlGetAttr(p, "skillID", skillId);
+        XmlGetAttr(p, "skillLevel", skillLevel);
+    }
+    return 1;
+}
+
+// @gms 0x140350e90 ??0ItemObjectWeaponSkill@@QEAA@XZ
+ItemObjectWeaponSkill::ItemObjectWeaponSkill()
+    : skillId(0), skillLevel(1)
+{
+}
+
+// @gms 0x140350eb0 ?LoadXml@ItemObjectWeaponSkill@@QEAAHPEAVTiXmlElement@@@Z
+int ItemObjectWeaponSkill::LoadXml(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "objectWeaponSkill");
+    if (p != 0)
+    {
+        XmlGetAttr(p, "skillID", skillId);
+        XmlGetAttr(p, "skillLevel", skillLevel);
+    }
+    return 1;
+}
+
+// @gms 0x140350f30 ??0ItemMutation@@QEAA@XZ
+ItemMutation::ItemMutation()
+    : interval(2), changeeffect("")
+{
+}
+
+// @gms 0x140350f80 ?Load@ItemMutation@@QEAAHPEAVTiXmlElement@@@Z
+int ItemMutation::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "mutation");
+    if (p != 0)
+    {
+        XmlGetAttr(p, "interval", interval);
+        Unk_SplitA(ToText(p->Attribute("assets")), &assets, ",");
+        XmlSplit(ToText(p->Attribute("skills")), skills, ",");
+        XmlGetAttr(p, "changeeffect", changeeffect);
+    }
+    return 1;
+}
+
+// ---- ItemModelHead ------------------------------------------------------------------------------------------------------
+// @gms 0x140351080 ??0ItemModelHead@@QEAA@XZ
+ItemModelHead::ItemModelHead()
+    : color(0), colordetail(0), defaultColorIndex(-1)
+{
+    memset(&hairPony, 0, 0x2c);
+    memset(&ch0, 0, 0xc);
+}
+
+// @gms 0x1403510d0 ?Load@ItemModelHead@@QEAAHPEAVTiXmlElement@@@Z
+int ItemModelHead::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "customize");
+    if (p != 0)
+    {
+        ReadGameOptionInt(p, "colorPalette", colorPalette);
+        ReadGameOptionInt(p, "color", color);
+        ReadGameOptionInt(p, "ch0", ch0);
+        ReadGameOptionInt(p, "ch1", ch1);
+        ReadGameOptionInt(p, "ch2", ch2);
+        XmlGetAttr(p, "colordetail", colordetail);
+        XmlGetAttr(p, "defaultColorIndex", defaultColorIndex);
+        TiXmlElement* pHair = FirstChild(p, "HR");
+        if (pHair != 0)
+        {
+            XmlGetAttr(pHair, "scale", hairScale);
+            XmlGetAttr(pHair, "pony", hairPony);
+        }
+        TiXmlElement* pDecal = FirstChild(p, "FD");
+        if (pDecal != 0)
+        {
+            ReadGameOptionInt(pDecal, "translation", decalTranslation);
+            XmlGetAttr(pDecal, "rotation", decalRotation);
+            ReadGameOptionInt(pDecal, "scale", decalScale);
+        }
+        TiXmlElement* pCap = FirstChild(p, "CP");
+        if (pCap != 0)
+        {
+            XmlGetAttr(pCap, "xrotation", xrotation);
+            XmlGetAttr(pCap, "yrotation", yrotation);
+            XmlGetAttr(pCap, "zrotation", zrotation);
+            ReadGameOptionInt(pCap, "scale", capScale);
+            ReadGameOptionInt(pCap, "attach", attach);
+            for (TiXmlElement* pTransform = FirstChild(pCap, "transform"); pTransform != 0;
+                 pTransform = NextSibling(pTransform, "transform"))
+            {
+                ItemCapTransform transform;
+                LoadCapTransform(pTransform, transform);
+                capTransforms.Add(transform);
+            }
+        }
+        XmlGetAttr(p, "colorPalette", reinterpret_cast<unsigned&>(colorPalette));
+    }
+    return 1;
+}
+
+// @gms 0x140351450 ?HasScale@ItemModelHead@@QEBAHXZ
+int ItemModelHead::HasScale() const
+{
+    return hairPony || hairScale || decalScale || capScale;
+}
+
+// @gms 0x140351480 ?HasRotation@ItemModelHead@@QEBAHXZ
+int ItemModelHead::HasRotation() const
+{
+    return decalRotation || xrotation || yrotation || zrotation;
+}
+
+// @gms 0x1403514b0 ?HasTranslation@ItemModelHead@@QEBAHXZ
+int ItemModelHead::HasTranslation() const
+{
+    return hairPony || decalTranslation;
+}
+
+// @gms 0x1403514d0 ?GetColorFlag@ItemModelHead@@QEBAHXZ
+int ItemModelHead::GetColorFlag() const
+{
+    return color;
+}
+
+// @gms 0x1403514e0 ?GetColorDetail@ItemModelHead@@QEBAHXZ
+int ItemModelHead::GetColorDetail() const
+{
+    return colordetail;
+}
+
+// @gms 0x1403514f0 ?FUN_1403514f0@ItemModelHead@@QEBAHXZ
+int ItemModelHead::FUN_1403514f0() const
+{
+    return color || colordetail;
+}
+
+// @gms 0x140351510 ?FUN_140351510@ItemModelHead@@QEBAHXZ
+int ItemModelHead::FUN_140351510() const
+{
+    return FUN_1403514f0() || HasRotation() || HasTranslation() || HasScale();
+}
+
+// @gms 0x140351560 ?FUN_140351560@ItemModelHead@@QEBAHXZ
+int ItemModelHead::FUN_140351560() const
+{
+    return HasRotation() || HasTranslation() || HasScale();
+}
+
+// @gms 0x1403515b0 ?HasPalette@ItemModelHead@@QEBA_NXZ
+bool ItemModelHead::HasPalette() const
+{
+    return FUN_1403514f0() && colorPalette;
+}
+
+// @gms 0x1403515d0 ??0ItemMaterial@@QEAA@XZ
+ItemMaterial::ItemMaterial()
+    : unknown0(0), attack(0)
+{
+}
+
+// @gms 0x1403515e0 ?Load@ItemMaterial@@QEAAHPEAVTiXmlElement@@@Z
+int ItemMaterial::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "material");
+    if (p != 0)
+    {
+        XmlGetAttr(p, "ui", unknown0);
+        XmlGetAttr(p, "attack", attack);
+    }
+    return 1;
+}
+
+// ---- ItemProperty -------------------------------------------------------------------------------------------------------
+// @gms 0x1403516a0 ??0ItemProperty@@QEAA@XZ
+ItemProperty::ItemProperty()
+    : lifeExp(0), attackExp(0), adventureExp(0), skin(0), skinType(0), flag08(0), flag09(0), collection(0), doNotPreview(0),
+      doNotSkipRender(0), applyFatiguePenalty(0), survival(0), useSurvival(0), slotMax(1), slotIcon("icon0.png"),
+      movie(""), presetPath(""), type(0), subtype(0), representOption(-1),
+      reference(0), gearScore(0), tradableCount(0), tradableCountDeduction(0),
+      unlimitedEnchantMaxGrade(0), unknown160(0), unknown164(0), unknown168(-1), socketDataId(0), rePackingLimitCount(0),
+      rePackingItemConsumeCount(0), unknown178(0), unknown17c(0), moveDisable(0), disableDrop(false)
+{
+}
+
+// @gms 0x140351960 ?Load@ItemProperty@@QEAAHPEAVTiXmlElement@@@Z
+int ItemProperty::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "property");
+    if (p != 0)
+    {
+        XmlGetAttr(p, "skin", skin);
+        XmlGetAttr(p, "skinType", skinType);
+        XmlGetAttr(p, "slotMax", slotMax);
+        slotMax = min(slotMax, 99999u);
+        XmlQueryValue(p, "type", type);
+        XmlQueryValue(p, "subtype", subtype);
+        XmlQueryValue(p, "itemGroup", itemGroup);
+        XmlGetAttr(p, "collection", collection);
+        XmlGetAttr(p, "doNotPreview", doNotPreview);
+        XmlGetAttr(p, "doNotSkipRender", doNotSkipRender);
+        XmlGetAttr(p, "survival", survival);
+        XmlGetAttr(p, "useSurvival", useSurvival);
+        XmlGetAttr(p, "applyFatiguePenalty", applyFatiguePenalty);
+        XmlGetAttr(p, "category", category);
+        XmlGetAttr(p, "blackMarketCategory", blackMarketCategory);
+        XmlGetAttr(p, "iconCode", iconCode);
+        XmlQueryValue(p, "representOption", representOption);
+        if (representOption == -1)
+            representOption = 0x23;
+        XmlGetAttr(p, "slotIcon", slotIcon);
+        XmlGetAttr(p, "slotIconCustom", slotIconCustom);
+        XmlGetAttr(p, "movie", movie);
+        XmlGetAttr(p, "xmlData", xmlData);
+        XmlGetAttr(p, "presetPath", presetPath);
+        XmlGetAttr(p, "remakeDisable", remakeDisable);
+        TiXmlElement* pSell = FirstChild(p, "sell");
+        if (pSell != 0)
+        {
+            ATL::CAtlArray<__int64> prices;
+            XmlSplit(Unk_ReadString((Unk_XmlNode*)pSell, "price", ""), prices, ",");
+            for (size_t i = 0; i < prices.GetCount(); i++)
+            {
+                unsigned nGrade = (unsigned)i + 1;
+                __int64 nPrice = prices[i];
+                if (0 < nPrice)
+                    sellPrice[nGrade] = nPrice;
+            }
+            ATL::CAtlArray<__int64> customPrices;
+            XmlSplit(Unk_ReadString((Unk_XmlNode*)pSell, "priceCustom", ""), customPrices, ",");
+            for (size_t i = 0; i < customPrices.GetCount(); i++)
+            {
+                unsigned nGrade = (unsigned)i + 1;
+                __int64 nPrice = customPrices[i];
+                if (0 < nPrice)
+                    sellPriceCustom[nGrade] = nPrice;
+            }
+        }
+        TiXmlElement* pExp = FirstChild(p, "exp");
+        if (pExp != 0)
+        {
+            XmlGetAttr(pExp, "attackExp", attackExp);
+            XmlGetAttr(pExp, "lifeExp", lifeExp);
+            XmlGetAttr(pExp, "adventureExp", adventureExp);
+        }
+        XmlGetAttr(p, "reference", reference);
+        XmlGetAttr(p, "gearScore", gearScore);
+        XmlGetAttr(p, "tradableCount", tradableCount);
+        XmlGetAttr(p, "tradableCountDeduction", tradableCountDeduction);
+        XmlGetAttr(p, "unlimitedEnchantMaxGrade", unlimitedEnchantMaxGrade);
+        if (GetFeatureManager()->IsFeatureEnabled(0x92))
+        {
+            if (p->Attribute("globalTradableCount") != 0)
+                XmlGetAttr(p, "globalTradableCount", tradableCount);
+            if (p->Attribute("globalTradableCountDeduction") != 0)
+                XmlGetAttr(p, "globalTradableCountDeduction", tradableCountDeduction);
+        }
+        if (GetFeatureManager()->IsFeatureEnabled(0x93) && p->Attribute("globalTradableCountNA") != 0)
+            XmlGetAttr(p, "globalTradableCountNA", tradableCount);
+        XmlGetAttr(p, "rePackingLimitCount", rePackingLimitCount);
+        XmlGetAttr(p, "rePackingItemConsumeCount", rePackingItemConsumeCount);
+        if (GetFeatureManager()->IsFeatureEnabled(0x92) && p->Attribute("globalRePackingLimitCount") != 0)
+            XmlGetAttr(p, "globalRePackingLimitCount", rePackingLimitCount);
+        if (GetFeatureManager()->IsFeatureEnabled(0x92) && p->Attribute("globalRePackingItemConsumeCount") != 0)
+            XmlGetAttr(p, "globalRePackingItemConsumeCount", rePackingItemConsumeCount);
+        CString strScrolls;
+        XmlGetAttr(p, "rePackingScrollID", strScrolls);
+        if (!strScrolls.IsEmpty())
+            XmlSplit(strScrolls, rePackingScrollID, ",");
+        if (GetFeatureManager()->IsFeatureEnabled(0x92) && p->Attribute("globalRePackingScrollID") != 0)
+        {
+            CString strGlobalScrolls;
+            XmlGetAttr(p, "globalRePackingScrollID", strGlobalScrolls);
+            if (!strGlobalScrolls.IsEmpty())
+                XmlSplit(strGlobalScrolls, rePackingScrollID, ",");
+        }
+        XmlGetAttr(p, "socketDataId", socketDataId);
+        CStringW strTags;
+        XmlGetAttr(p, "functionTags", strTags);
+        SetFunctionTags(strTags);
+        XmlGetAttr(p, "moveDisable", moveDisable);
+        XmlGetBool(p, "disableDrop", disableDrop);
+    }
+    return 1;
+}
+
+// @gms 0x140352150 ?FUN_140352150@ItemProperty@@QEAAHI_J@Z
+int ItemProperty::FUN_140352150(unsigned nGrade, __int64 nOption)
+{
+    if (1 < nGrade)
+        return 0;
+    if (nOption == representOption)
+        return 1;
+    if (nOption == 0x1b)
+    {
+        if (representOption == 0x1c)
+            return 1;
+    }
+    else if (nOption == 0x1c)
+    {
+        if (representOption == 0x1b)
+            return 1;
+    }
+    return 0;
+}
+
+// @gms 0x140352190 ?GetSellPrice@ItemProperty@@QEAA_JH@Z
+__int64 ItemProperty::GetSellPrice(int nRarity)
+{
+    __int64 nPrice = 0;
+    if (sellPriceCustom.Lookup(nRarity, nPrice))
+        return nPrice;
+    if (sellPrice.Lookup(nRarity, nPrice))
+        return nPrice;
+    return 0;
+}
+
+// @gms 0x140352210 ?SetFunctionTags@ItemProperty@@QEAAXV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
+void ItemProperty::SetFunctionTags(CStringW strTags)
+{
+    functionTags.clear();
+    std::vector<CStringW> tags;
+    int nPos = 0;
+    CStringW strToken = strTags.Tokenize(L",", nPos);
+    while (!strToken.IsEmpty())
+    {
+        tags.push_back(strToken);
+        strToken = strTags.Tokenize(L",", nPos);
+    }
+    for (unsigned i = 0; i < tags.size(); i++)
+    {
+        if (GetFunctionTagByName(tags[i]))
+            functionTags.insert(1);
+    }
+}
+
+// @gms 0x140352440 ?HasFunctionTag@ItemProperty@@QEAA_NH@Z
+bool ItemProperty::HasFunctionTag(int nTag)
+{
+    return functionTags.find(nTag) != functionTags.end();
+}
+
+// @gms 0x140352490 ?GetFunctionTags@ItemProperty@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
+CStringW ItemProperty::GetFunctionTags()
+{
+    if (functionTags.empty())
+        return L"";
+    CStringW strTags;
+    int nLast = (int)functionTags.size() - 1;
+    for (int nTag : functionTags)
+    {
+        if (nLast == 0)
+            strTags += StringFormat(L"{0}", GetFunctionTagName(nTag));
+        else
+            strTags += StringFormat(L"{0},", GetFunctionTagName(nTag));
+    }
+    return strTags;
+}
+
+// ---- ItemInstallData, ItemHousing ---------------------------------------------------------------------------------------
+// @gms 0x1403526c0 ??0ItemInstallData@@QEAA@XZ
+ItemInstallData::ItemInstallData()
+    : asset(""), preset(""), space(0), placeable(0), stackable(0), stackableD(0), attachable(0), wall(0), cubeProp(0),
+      animatable(0), generatePhysX(0), unchangeable(0), cannotStackAttach(0), objCode(0), funcCode(0), staticAngle(0),
+      indoor(0), physXdimension(0, 0, 0), bankType(0), useInstancing(true)
+{
+}
+
+// @gms 0x140352750 ?Load@ItemInstallData@@QEAAHPEAVTiXmlElement@@@Z
+int ItemInstallData::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "install");
+    if (p != 0)
+    {
+        XmlGetAttr(p, "placeable", placeable);
+        XmlGetAttr(p, "unchangeable", unchangeable);
+        XmlGetAttr(p, "cannotStackAttach", cannotStackAttach);
+        XmlGetAttr(p, "stackable", stackable);
+        XmlGetAttr(p, "stackableD", stackableD);
+        XmlGetAttr(p, "attachable", attachable);
+        XmlGetAttr(p, "wall", wall);
+        XmlGetAttr(p, "generatePhysX", generatePhysX);
+        XmlGetAttr(p, "cubeProp", cubeProp);
+        XmlGetAttr(p, "space", space);
+        XmlGetAttr(p, "animatable", animatable);
+        XmlQueryValue(p, "funcCode", funcCode);
+        XmlGetAttr(p, "objCode", objCode);
+        XmlGetAttr(p, "staticAngle", staticAngle);
+        XmlGetAttr(p, "indoor", indoor);
+        XmlGetAttr(p, "bankType", bankType);
+        XmlGetAttr(p, "asset", asset);
+        XmlGetAttr(p, "preset", preset);
+        XmlGetAttr(p, "mapAttribute", mapAttribute);
+        XmlGetAttr(p, "propCollisionGroup", propCollisionGroup);
+        XmlGetAttr(p, "useInstancing", useInstancing);
+        const char* pszDimension = p->Attribute("physXdimension");
+        if (pszDimension != 0)
+            physXdimension = FUN_14028f060(ToText(pszDimension));
+    }
+    return 1;
+}
+
+// @gms 0x140352990 ?FUN_140352990@ItemInstallData@@QEAAHH@Z
+int ItemInstallData::FUN_140352990(int nSide)
+{
+    if (nSide == 4)
+        return stackableD;
+    return stackable;
+}
+
+// @gms 0x1403529b0 ?FUN_140548cd0@ItemInstallData@@QEAA_NXZ
+bool ItemInstallData::FUN_140548cd0()
+{
+    return (unsigned)(space & 6) > 0;
+}
+
+// @gms 0x1403529c0 ?FUN_140548d10@ItemInstallData@@QEAA_NXZ
+bool ItemInstallData::FUN_140548d10()
+{
+    return (space & 1) != 0;
+}
+
+// @gms 0x1403529f0 ??0ItemHousing@@QEAA@XZ
+ItemHousing::ItemHousing()
+    : price(0), categoryTag(L""), filter(ItemHousingFilterDefault), categoryIndex(ItemHousingCategoryDefault), priceCount(1),
+      trophyID(0), trophyLevel(1), interiorLevel(1), hasPrice(false), setItemID(0), doNotInstallBlueprint(false)
+{
+}
+
+// @gms 0x140352a70 ?LoadXml@ItemHousing@@QEAAHPEAVTiXmlElement@@H@Z
+int ItemHousing::LoadXml(TiXmlElement* pElem, int nItemId)
+{
+    TiXmlElement* p = FirstChild(pElem, "housing");
+    if (p != 0)
+    {
+        unsigned nFilter = 0;
+        XmlGetAttr(p, "filter", nFilter);
+        unsigned nCategory = 0;
+        XmlGetAttr(p, "categoryIndex", nCategory);
+        XmlGetAttr(p, "categoryTag", categoryTag);
+        unsigned nTrophy = 0;
+        XmlGetAttr(p, "trophyID", nTrophy);
+        XmlGetAttr(p, "trophyLevel", trophyLevel);
+        XmlGetAttr(p, "interiorLevel", interiorLevel);
+        filter = (ItemHousingFilter)nFilter;
+        categoryIndex = (ItemHousingCategory)nCategory;
+        trophyID = nTrophy;
+        g_pPriceTable->GetHousing(nItemId, &hasPrice, &price, &priceCount);
+        XmlGetAttr(p, "setItemID", setItemID);
+        XmlGetBool(p, "doNotInstallBlueprint", doNotInstallBlueprint);
+    }
+    return 1;
+}
+
+// @gms 0x140352bc0 ?FUN_140549470@ItemHousing@@QEAAHH_J0@Z
+int ItemHousing::FUN_140549470(int nItemId, __int64 nUid, __int64 nUgc)
+{
+    if (!hasPrice)
+        return 0;
+    if (HasMaidId(nItemId) && FUN_141901d20(nItemId, nUid, nUgc))
+        return 0;
+    return 1;
+}
+
+// ---- small blocks -------------------------------------------------------------------------------------------------------
+
+// @gms 0x140352c30 ??0ItemFusion@@QEAA@XZ
+ItemFusion::ItemFusion()
+    : fusionable(0)
+{
+}
+
+// @gms 0x140352c40 ?LoadXml@ItemFusion@@QEAAHPEAVTiXmlElement@@@Z
+int ItemFusion::LoadXml(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "fusion");
+    if (p != 0)
+        XmlGetAttr(p, "fusionable", fusionable);
+    return 1;
+}
+
+// @gms 0x140352ca0 ??0ItemPet@@QEAA@XZ
+ItemPet::ItemPet()
+    : petID(0)
+{
+}
+
+// @gms 0x140352cb0 ?Load@ItemPet@@QEAAHPEAVTiXmlElement@@@Z
+int ItemPet::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "pet");
+    if (p != 0)
+        XmlGetAttr(p, "petID", petID);
+    return 1;
+}
+
+// @gms 0x140352d10 ??0ItemRide@@QEAA@XZ
+ItemRide::ItemRide()
+    : rideBuildScale(0), rideMonster(0)
+{
+}
+
+// @gms 0x140352d20 ?Load@ItemRide@@QEAAHPEAVTiXmlElement@@@Z
+int ItemRide::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "ride");
+    if (p != 0)
+    {
+        XmlGetAttr(p, "rideBuildScale", rideBuildScale);
+        XmlGetAttr(p, "rideMonster", rideMonster);
+    }
+    return 1;
+}
+
+// @gms 0x140352da0 ??0ItemCutting@@QEAA@XZ
+ItemCutting::ItemCutting()
+{
+}
+
+// @gms 0x140352df0 ?Load@ItemCutting@@QEAAHPEAVTiXmlElement@@@Z
+int ItemCutting::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* pCutting = FirstChild(pElem, "cutting");
+    if (pCutting != 0)
+    {
+        for (TiXmlElement* pMesh = FirstChild(pCutting, "mesh"); pMesh != 0; pMesh = NextSibling(pMesh, "mesh"))
+        {
+            CString strName = Unk_ReadString((Unk_XmlNode*)pMesh, "name", "");
+            if (!strName.IsEmpty())
+            {
+                int nGender = 3;
+                XmlGetAttr(pMesh, "gender", nGender);
+                if (nGender == 0 || nGender == 2)
+                    names.AddTail(strName);
+                if (nGender == 1 || nGender == 2)
+                    femaleNames.AddTail(strName);
+            }
+        }
+    }
+    return 1;
+}
+
+// @gms 0x140352f60 ??0ItemUccMesh@@QEAA@XZ
+ItemUccMesh::ItemUccMesh()
+{
+}
+
+// @gms 0x140352f80 ?LoadXml@ItemUccMesh@@QEAAHPEAVTiXmlElement@@@Z
+int ItemUccMesh::LoadXml(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "ucc");
+    if (p != 0)
+        XmlGetAttr(p, "mesh", mesh);
+    return 1;
+}
+
+// @gms 0x140352fe0 ??0ItemEffect@@QEAA@XZ
+ItemEffect::ItemEffect()
+    : enchantShape(1), sameBattleIdle(false), sameCharacterBattleIdle(false)
+{
+}
+
+// @gms 0x140353030 ?Load@ItemEffect@@QEAAHPEAVTiXmlElement@@@Z
+int ItemEffect::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "effect");
+    if (p != 0)
+    {
+        XmlGetAttr(p, "enchantShape", enchantShape);
+        XmlGetAttr(p, "idle", idle);
+        XmlGetAttr(p, "battleIdle", battleIdle);
+        XmlGetAttr(p, "characterIdle", characterIdle);
+        XmlGetAttr(p, "characterBattleIdle", characterBattleIdle);
+        if (!idle.IsEmpty() && idle.CompareNoCase(battleIdle) == 0)
+            sameBattleIdle = true;
+        if (!characterIdle.IsEmpty() && characterIdle.CompareNoCase(characterBattleIdle) == 0)
+            sameCharacterBattleIdle = true;
+    }
+    return 1;
+}
+
+// @gms 0x140353180 ??0ItemGem@@QEAA@XZ
+ItemGem::ItemGem()
+    : system(0)
+{
+}
+
+// @gms 0x1403531c0 ?Load@ItemGem@@QEAAHPEAVTiXmlElement@@@Z
+int ItemGem::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "gem");
+    if (p != 0)
+    {
+        XmlQueryValue(p, "system", system);
+        property = Unk_ReadString((Unk_XmlNode*)p, "property", "");
+    }
+    return 1;
+}
+
+// @gms 0x1403532d0 ??0ItemAdditionalEffect@@QEAA@XZ
+ItemAdditionalEffect::ItemAdditionalEffect()
+    : dropEffect(0)
+{
+}
+
+// @gms 0x140353300 ?Load@ItemAdditionalEffect@@QEAAHPEAVTiXmlElement@@@Z
+int ItemAdditionalEffect::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "AdditionalEffect");
+    if (p != 0)
+    {
+        CString strIds = Unk_ReadString((Unk_XmlNode*)p, "id", "");
+        XmlSplit(strIds, ids, ",");
+        CString strLevels = Unk_ReadString((Unk_XmlNode*)p, "level", "");
+        XmlSplit(strLevels, levels, ",");
+        XmlGetBool(p, "dropEffect", dropEffect);
+    }
+    return 1;
+}
+
+// @gms 0x140353480 ?GetFirstId@ItemAdditionalEffect@@QEAAIXZ
+unsigned ItemAdditionalEffect::GetFirstId()
+{
+    if (ids.IsEmpty())
+        return 0;
+    return ids[0];
+}
+
+// @gms 0x1403534b0 ?GetFirstLevel@ItemAdditionalEffect@@QEAAGXZ
+unsigned short ItemAdditionalEffect::GetFirstLevel()
+{
+    if (levels.IsEmpty())
+        return 0;
+    return levels[0];
+}
+
+// ---- ItemFunction -------------------------------------------------------------------------------------------------------
+
+// @gms 0x1403534f0 ??0ItemFunction@@QEAA@XZ
+ItemFunction::ItemFunction()
+    : onlyShadowContinent(0)
+{
+}
+
+// @gms 0x140353540 ?Load@ItemFunction@@QEAAHPEAVTiXmlElement@@@Z
+int ItemFunction::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "function");
+    if (p != 0)
+    {
+        name = ReadStringW(p, "name", L"");
+        CStringW strParameter = ReadStringW(p, "parameter", L"");
+        // "<key=value,...>" is parsed as xml values, anything else as a comma separated argument list
+        bool bXml = strParameter.GetLength() > 1 && strParameter.Left(1) == L"<" && strParameter.Right(1) == L">";
+        if (bXml)
+            xml.ParseValues(strParameter);
+        else
+            parameter.FUN_1408d1e00(strParameter, L",");
+        XmlGetAttr(p, "onlyShadowContinent", onlyShadowContinent);
+        if (FUN_14054a350() == 0)
+            // "the xml format is wrong ItemFunction!! [name] [parameter]"
+            Unk_ItemDataLog(GetLogString(), 1, 0x13,
+                            L"xml \ud615\uc2dd\uc774 \uc798\ubabb \ub418\uc5c8\uc2b5\ub2c8\ub2e4ItemFunction!! [{0}] [{1}]",
+                            FUN_1401d4330(name, 0), FUN_1401d4330(strParameter, 0));
+    }
+    return 1;
+}
+
+// @gms 0x1403538d0 ?FUN_14054a350@ItemFunction@@QEAAHXZ
+int ItemFunction::FUN_14054a350()
+{
+    if (name == L"ExpandInven")
+    {
+        if (parameter.GetArgCount() < 1)
+            return 0;
+        unsigned nCount = parameter.FUN_1408d1fd0(0, 0);
+        if (nCount % 6 != 0)
+            return 0;
+    }
+    return 1;
+}
+
+// @gms 0x140353940 ?GetBoxIds@ItemFunction@@QEAA_NAEAV?$vector@HV?$allocator@H@std@@@std@@@Z
+bool ItemFunction::GetBoxIds(std::vector<int>& ids)
+{
+    if (name == L"OpenItemBox")
+    {
+        ids.reserve(1);
+        ids.push_back(parameter.FUN_1408d1fd0(3, 0));
+        return true;
+    }
+    else if (name == L"OpenItemBoxWithKey")
+    {
+        ids.reserve(1);
+        ids.push_back(parameter.FUN_1408d1fd0(5, 0));
+        return true;
+    }
+    else if ((name == L"OpenItemBoxLullu" || name == L"OpenItemBoxLulluSimple") && !xml.IsEmpty())
+    {
+        std::vector<int> common = xml.GetIntArray(L"commonBoxId", std::vector<int>());
+        std::vector<int> uncommon = xml.GetIntArray(L"unCommonBoxId", std::vector<int>());
+        ids.reserve(common.size() + uncommon.size());
+        ids.insert(ids.end(), common.begin(), common.end());
+        ids.insert(ids.end(), uncommon.begin(), uncommon.end());
+        return !ids.empty();
+    }
+    else if (name == L"OpenGachaBox")
+    {
+        GachaBoxDataPtr spBox = ItemGachaBoxTable::GetInstance()->GetBox(parameter.FUN_1408d1fd0(0, 0));
+        if (spBox == 0)
+            return false;
+        ids.reserve(1);
+        ids.push_back(spBox->m_nIndividualDropBoxID);
+        return !ids.empty();
+    }
+    return false;
+}
+
+// ---- ItemTool, ItemOptionData, ItemMaid, ItemPCBang, ItemMusicScore, ItemShop --------------------------------------------
+// @gms 0x140353df0 ??0ItemTool@@QEAA@XZ
+ItemTool::ItemTool()
+    : itemPreset(""), itemPresetPath("")
+{
+}
+
+// @gms 0x140353e40 ?Load@ItemTool@@QEAAHPEAVTiXmlElement@@@Z
+int ItemTool::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "tool");
+    if (p != 0)
+    {
+        itemPreset = p->Attribute("itemPreset");
+        itemPresetPath = p->Attribute("itemPresetPath");
+    }
+    return 1;
+}
+
+// @gms 0x140353ed0 ??0ItemOptionData@@QEAA@XZ
+ItemOptionData::ItemOptionData()
+    : optionLevelFactor(1.0f), unknown4(0), optionRandom(0)
+{
+    memset(&makeType, 0, 0x20);
+    memset(&unknown18[5], 0, 0x2c);
+}
+
+// @gms 0x140353f10 ?Load@ItemOptionData@@QEAAHPEAVTiXmlElement@@@Z
+int ItemOptionData::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "option");
+    if (p != 0)
+    {
+        int aMakeType[3];
+        XmlGetAttr(p, "title", titleID);
+        XmlGetAttr(p, "static", staticID);
+        XmlGetAttr(p, "random", randomID);
+        XmlGetAttr(p, "constant", constantID);
+        XmlGetAttr(p, "staticMakeType", aMakeType[1]);
+        XmlGetAttr(p, "randomMakeType", aMakeType[2]);
+        XmlGetAttr(p, "constantMakeType", aMakeType[0]);
+        XmlGetAttr(p, "optionRandom", optionRandom);
+        XmlGetAttr(p, "optionLevelFactor", optionLevelFactor);
+        if (GetFeatureManager()->IsFeatureEnabled(0x88) || GetFeatureManager()->IsFeatureEnabled(0xc0)
+            || GetFeatureManager()->IsFeatureEnabled(0x106))
+        {
+            if (p->Attribute("globalOptionLevelFactor") != 0)
+                XmlGetAttr(p, "globalOptionLevelFactor", optionLevelFactor);
+        }
+        XmlGetAttr(p, "optionID", optionID);
+        makeType[1] = aMakeType[1];
+        makeType[2] = aMakeType[2];
+        makeType[0] = aMakeType[0];
+    }
+    return 1;
+}
+
+// @gms 0x1403540c0 ?FUN_1403540c0@ItemOptionData@@QEAAIH@Z
+unsigned ItemOptionData::FUN_1403540c0(int nKind)
+{
+    if (g_nRegion == 1)
+        return (&constantID)[nKind];
+    if (g_nRegion == 2 || makeType[nKind] == 2)
+        return optionID;
+    return (&constantID)[nKind];
+}
+
+// @gms 0x140354110 ?GetMakeType@ItemOptionData@@QEAAHH@Z
+int ItemOptionData::GetMakeType(int nKind)
+{
+    return makeType[nKind];
+}
+
+// @gms 0x140354130 ?GetOptionRandom@ItemOptionData@@QEAAHXZ
+int ItemOptionData::GetOptionRandom()
+{
+    return optionRandom;
+}
+
+// @gms 0x140354160 ??0ItemMaid@@QEAA@XZ
+ItemMaid::ItemMaid()
+    : maidID(0)
+{
+}
+
+// @gms 0x140354170 ?Load@ItemMaid@@QEAAHPEAVTiXmlElement@@@Z
+int ItemMaid::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "maid");
+    if (p != 0)
+        XmlGetAttr(p, "maidID", maidID);
+    return 1;
+}
+
+// @gms 0x1403541d0 ??0ItemPCBang@@QEAA@XZ
+ItemPCBang::ItemPCBang()
+    : PCBang(0)
+{
+}
+
+// @gms 0x1403541e0 ?Load@ItemPCBang@@QEAAHPEAVTiXmlElement@@@Z
+int ItemPCBang::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "PCBang");
+    if (p != 0)
+        XmlGetAttr(p, "PCBang", PCBang);
+    return 1;
+}
+
+// @gms 0x140354240 ??0ItemMusicScore@@QEAA@XZ
+ItemMusicScore::ItemMusicScore()
+    : playCount(0), masteryValue(0), masteryValueMax(0), isCustomNote(false), recommendCategoryId(0), noteLengthMax(0)
+{
+}
+
+// @gms 0x140354280 ?LoadXml@ItemMusicScore@@QEAAHPEAVTiXmlElement@@@Z
+int ItemMusicScore::LoadXml(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "MusicScore");
+    if (p != 0)
+    {
+        XmlGetAttr(p, "playCount", playCount);
+        XmlGetAttr(p, "masteryValue", masteryValue);
+        XmlGetAttr(p, "masteryValueMax", masteryValueMax);
+        XmlGetAttr(p, "isCustomNote", isCustomNote);
+        XmlGetAttr(p, "noteLengthMax", noteLengthMax);
+        XmlGetAttr(p, "fileName", fileName);
+        XmlGetAttr(p, "playTime", playTime);
+        XmlGetAttr(p, "recommendCategoryId", recommendCategoryId);
+    }
+    return 1;
+}
+
+// @gms 0x140354370 ?IsCustomNote@ItemMusicScore@@QEAA_NXZ
+bool ItemMusicScore::IsCustomNote()
+{
+    return isCustomNote;
+}
+
+// @gms 0x140354380 ?GetNoteLengthMax@ItemMusicScore@@QEAAHXZ
+int ItemMusicScore::GetNoteLengthMax()
+{
+    return noteLengthMax;
+}
+
+// @gms 0x140354390 ?GetPlayTime@ItemMusicScore@@QEAAHXZ
+int ItemMusicScore::GetPlayTime()
+{
+    return playTime;
+}
+
+// @gms 0x1403543a0 ?GetPlayCount@ItemMusicScore@@QEAAHXZ
+int ItemMusicScore::GetPlayCount()
+{
+    return playCount;
+}
+
+// @gms 0x1403543b0 ?GetRecommendCategoryName@ItemMusicScore@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
+CStringW ItemMusicScore::GetRecommendCategoryName()
+{
+    MS2Ptr<CInstrumentCategoryData> spInfo = TSingleton<CInstrumentDataTable>::GetInstance()->GetCategory(recommendCategoryId);
+    if (spInfo == 0)
+        return L"";
+    return spInfo->GetName();
+}
+
+// @gms 0x140354450 ?GetMasteryValue@ItemMusicScore@@QEAAHXZ
+int ItemMusicScore::GetMasteryValue()
+{
+    return masteryValue;
+}
+
+// @gms 0x140354460 ?GetMasteryValueMax@ItemMusicScore@@QEAAHXZ
+int ItemMusicScore::GetMasteryValueMax()
+{
+    return masteryValueMax;
+}
+
+// @gms 0x140354470 ??0ItemShop@@QEAA@XZ
+ItemShop::ItemShop()
+    : systemShopID(0)
+{
+}
+
+// @gms 0x140354480 ?Load@ItemShop@@QEAAHPEAVTiXmlElement@@@Z
+int ItemShop::Load(TiXmlElement* pElem)
+{
+    TiXmlElement* p = FirstChild(pElem, "Shop");
+    if (p != 0)
+        XmlGetAttr(p, "systemShopID", systemShopID);
+    return 1;
+}
+
+// @gms 0x1403544e0 ?GetFunctionTagName@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z
+CStringW GetFunctionTagName(int nTag)
+{
+    if (nTag == 0)
+        return L"";
+    if (nTag != 1)
+        return L"";
+    return L"piece";
+}
+
+// @gms 0x140354530 ?GetFunctionTagByName@@YAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
+int GetFunctionTagByName(const CStringW& strName)
+{
+    if (!strName.IsEmpty() && strName == L"piece")
+        return 1;
+    return 0;
+}
+#endif  // !MS2_GMS2

@@ -58,11 +58,22 @@ public:
     unsigned char m_usedBonusCount;                 // +0x58 not serialised
     long m_5c;                                      // +0x5c
     short m_60;                                     // +0x60 -1 when unset
+#ifndef MS2_GMS2
     Unk_DungeonTimedValue<unsigned short> m_68;     // +0x68
     Unk_PartyBits m_flags;                          // +0x78
     DungeonRoom* m_pRoom;                           // +0x80 resolved from the room table
+#else   // MS2_GMS2
+    __int64 m_68Expire;                             // +0x68
+    unsigned short m_68;                            // +0x70
+    Unk_PartyBits m_flags;                          // +0x72
+    DungeonRoom* m_pRoom;                           // +0x78 resolved from the room table
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(DungeonRecord, 0x88);
+#else   // MS2_GMS2
+MS2_GMS2_CHECK_SIZE(DungeonRecord, 0x80);
+#endif  // !MS2_GMS2
 MS2_CHECK_OFFSET(DungeonRecord, m_clearCount, 0x30);
 MS2_CHECK_OFFSET(DungeonRecord, m_68, 0x68);
 MS2_CHECK_OFFSET(DungeonRecord, m_flags, 0x78);

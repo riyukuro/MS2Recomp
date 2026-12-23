@@ -198,6 +198,7 @@ int SetItemTable::FUN_1407c52d0()
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x1407c7710
 void SetItemTable::CheckInit()
 {
@@ -208,6 +209,7 @@ void SetItemTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1407c8620
 void SetItemTable::SetInit(bool b)

@@ -154,7 +154,11 @@ void CFieldMission::Complete(CInPacket& packet)
         case 3: {
             notify->FUN_141ac1950(row->m_nValue, row->m_nSubJob);
             CStringW key = L"s_reward_notify_skill_point";
+#ifndef MS2_GMS2
             if (row->m_nSubJob == 2) key = L"s_reward_notify_skill_point_sub_1";
+#else   // MS2_GMS2
+            if (row->m_nSubJob != 0) key.Format(L"s_reward_notify_skill_point_sub_%d", row->m_nSubJob);
+#endif  // !MS2_GMS2
             FUN_1412751b0(FUN_14028dfa0<int>(key, row->m_nValue), 0x14);
         }
             break;
@@ -229,7 +233,11 @@ void CMentoringMission::ShowExpired() {}
 int CMentoringMission::IsExpired()
 {
     if (CQuestCommon::IsExpired()) return 1;
+#ifndef MS2_GMS2
     if (reinterpret_cast<CGameEventValueMentoring*>(reinterpret_cast<Unk_RuManager*>(TSingleton<CGameEventValueManager>::GetInstance())->GetMentoring())->HasId(GetQuestId()) == 0) return 1;
+#else   // MS2_GMS2
+    if (reinterpret_cast<CGameEventValueMentoring*>((char*)TSingleton<CGameEventValueManager>::GetInstance() + 0x448)->HasId(GetQuestId()) == 0) return 1;
+#endif  // !MS2_GMS2
     if (((class CMentoringManager*)(void*)(TSingleton<CMentoringManager>::GetInstance()))->FUN_140b71580() != 2) return 1;
     return 0;
 }

@@ -28,7 +28,10 @@ MS2Ptr<ASGameEntity> CreateGameEntity(int n, const Scaleform::GFx::Value& v);   
 // The camera (FUN_1409478c0): projects a world point to the screen.
 class NiPoint3;
 class CameraMgr { public: bool FUN_140af0700(const efd::Point3& kWorld, NiPoint3& kScreen); };   // C3: world to screen (was a Unk_PeCamera view)
+#ifndef MS2_GMS2
 template<> CameraMgr* TSingleton<CameraMgr>::GetInstance();   // C3: the real accessor (0x1409478c0; actioncameramode.cpp defines it)
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // The ui scale service: scale of a layer.
 class Unk_PeScale;

@@ -120,7 +120,9 @@ private:
     int m_180;                                                  // +0x180 mode (1 add buddy, 2 add ban, 3 ..., 4 edit memo, 5 home block name)
     CStringW m_188;                                             // +0x188 the entered name
     unsigned __int64 m_190;                                     // +0x190 the buddy id
+#ifndef MS2_GMS2
     __int64 m_198;                                              // +0x198
+#endif  // !MS2_GMS2
     CStringW m_1a0;                                             // +0x1a0 the entered memo
 };
 MS2_CHECK_SIZE(UICommunityQueryDialog, 0x1a8);

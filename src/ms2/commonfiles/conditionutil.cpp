@@ -274,11 +274,13 @@ inline void Unk_ConditionLog(CLogString* log, unsigned __int64 a, unsigned __int
     log->LogWarning(a, b, category, format, fmt::ArgList(fmt::internal::make_type(first, second, third), args));
 }
 
+#ifndef MS2_GMS2
 // @0x1402a61e0
 CStringW StringFormat(const wchar_t* format)
 {
     return StringFormat(format, fmt::ArgList());
 }
+#endif  // !MS2_GMS2
 
 // ---------------------------------------------------------------------------------------------------------------
 // CConditionCommonData
@@ -550,7 +552,9 @@ void RegisterConditionTypes()
     AddCondition(CString("item_destroy"), 7, 8);
     AddCondition(CString("item_collect"), 8, 8);
     AddCondition(CString("item_collect_revise"), 10, 8);
+#ifndef MS2_GMS2
     AddCondition(CString("item_collect_script_function"), 0xb, 8);
+#endif  // !MS2_GMS2
     AddCondition(CString("donation_item"), 0x119, 0x42);
     AddCondition(CString("donation_type"), 0x11a, 0x42);
     AddCondition(CString("run"), 0x8c, 0xf);
@@ -1012,7 +1016,7 @@ bool CQuestConditionCheckerUserFind::Check(CConditionCommonData* pData, Conditio
         MS2_ASSERT_AT(0x2a, 0);
         return false;
     }
-    if (pContext->FUN_1402a90e0() != 0x11f)
+    if (pContext->FUN_1402a90e0() != 0x11f /*GMS2 0x11e*/)
     {
         MS2_ASSERT_AT(0x30, 0);
         return false;

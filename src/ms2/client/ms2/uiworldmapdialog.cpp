@@ -284,7 +284,10 @@ MS2_REPLACE_METHOD(0x141B54350, UIWorldMapDialog, GetTypeName, 61, 0x85A1F562);
 // @0x141b543a0
 int UIWorldMapDialog::vfunc_65()
 {
+#ifndef MS2_GMS2
     ((class WorldMapManager*)GetWorldMapManager())->PollChangedFiles();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     if (vfunc_55() == 0)
     {
         if (m_30.get() != 0)
@@ -1757,11 +1760,20 @@ void UIWorldMapDialog::CollectNpcQuests(ATL::CAtlMap<int, MS2Ptr<CQuestData> >& 
     for (POSITION pos = spNpcs.get()->GetHeadPosition(); pos != NULL; spNpcs.get()->GetNext(pos))
     {
         int nNpc = spNpcs.get()->GetAt(pos);
+#ifndef MS2_GMS2
         std::vector<unsigned>* pQuestIds = TSingleton<QuestDataTable>::GetInstance()->GetQuestIdsByNpc(nNpc);
         if (pQuestIds == 0)
             continue;
         for (int nQuestId : *pQuestIds)
         {
+#else   // MS2_GMS2
+        QuestDataTable::IdsPtr spQuestIds = QuestDataTable::GetQuestIdsByNpc(nNpc);
+        if (spQuestIds.get() == 0)
+            continue;
+        for (size_t i = 0; i < spQuestIds->GetCount(); i++)
+        {
+            int nQuestId = spQuestIds->GetAt(i);
+#endif  // !MS2_GMS2
             MS2Ptr<CQuestData> spQuest = TSingleton<QuestDataTable>::GetInstance()->GetQuestById(nQuestId);
             if (!spQuest)
                 continue;

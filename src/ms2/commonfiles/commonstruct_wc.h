@@ -63,7 +63,11 @@ i64* FUN_140274d60(i64*, i64, i64, Unk_StlTag, Unk_StlTag);
 // _Compressed_pair<_Empty, pointer> whose (_One_then_variadic_args_t) ctor stores the pointer at offset 0.
 struct Unk_WcPtrPair { i64 m_0; Unk_WcPtrPair* FUN_140274c50(i64); };
 i64 FUN_140274cb0(i64, Unk_StlTag, i64);
+#ifndef MS2_GMS2
 int FUN_140274f40(CStringW&);
+#else   // MS2_GMS2
+inline int FUN_140274f40(CStringW& text) { return _wtoi((const wchar_t*)text); }
+#endif  // !MS2_GMS2
 CString FUN_140274f70(CStringW&);
 void FUN_140277230(i64, i64, i64);
 void FUN_140277280(i64, i64, i64);

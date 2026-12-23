@@ -48,7 +48,11 @@ public:
     char m_pad[0x48e8];
     Unk_FallScale m_scale;
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 // The actor's buff set: the knock-back direction.
 #include "ms2/placeholder/nipoint3.h"   // C3: Vector3, the return type of Unk_PCMove::GetMoveDirection
@@ -71,7 +75,7 @@ class Unk_FallTable { };   // C3: the 16-byte MS2Ptr<SkillData>; was a FUN_14063
 class Unk_PCBaseComp_b18 : public CPtred
 {
 public:
-    char m_pad_18[0x18];
+    char m_pad_18[0x18 /*GMS2 0x20*/];
     Unk_FallTable m_table30;
 };
 class CSkillRecord : public Unk_PCBaseComp_b18 {};
@@ -169,13 +173,25 @@ void StateFall::vfunc_8(double fTime)
     Unk_FallBuff* pBuff = (Unk_FallBuff*)m_pOwner->FUN_14166d240();
     reinterpret_cast<Unk_FallPointSlots*>(m_pOwner)->vfunc_22(
         reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<Unk_PCMove*>(pBuff)->GetMoveDirection())));
-    MS2Ptr<CSkillRecord> spRec = m_pOwner->vfunc_104(true, false, false);
+    MS2Ptr<CSkillRecord> spRec = m_pOwner->vfunc_104(true, false /*GMS2 true*/, false);
     if (spRec.get() != 0)
     {
+#ifndef MS2_GMS2
         if (reinterpret_cast<MS2Ptr<SkillData>&>(spRec->m_table30)->FUN_1407e9bd0() == 0x1d ||
             reinterpret_cast<MS2Ptr<SkillData>&>(spRec->m_table30)->FUN_1407e9bd0() == 0x20 ||
             reinterpret_cast<MS2Ptr<SkillData>&>(spRec->m_table30)->FUN_1407e9d70())
             m_pOwner->vfunc_102(spRec);
+#else   // MS2_GMS2
+        SkillData* pData = reinterpret_cast<MS2Ptr<SkillData>&>(spRec->m_table30).get();
+        if (pData->GetState() == 0x1e)                       // a skill of this state also starts in the air
+            m_pOwner->vfunc_102(spRec, 1);
+        else if (pData->GetState() == 0x1d)
+            m_pOwner->vfunc_102(spRec, 1);
+        else if (pData->GetState() == 0x20)
+            m_pOwner->vfunc_102(spRec, 1);
+        else if (pData->FUN_1407e9d70())
+            m_pOwner->vfunc_102(spRec, 1);
+#endif  // !MS2_GMS2
     }
     else if (pPC->GetRidee() != 0)
     {

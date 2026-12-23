@@ -132,3 +132,19 @@ public:
     static void Write(efd::UInt16 uiModule, efd::UInt8 uiLevel, const char* pszMessage);       // 0x141492230
 };
 MS2_CHECK_SIZE(EngineLog, 8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_StepProfiler__ctor
+inline Unk_StepProfiler::Unk_StepProfiler(CString strName)
+    : m_strName(strName), m_strStep(), m_uiStepStart(0), m_uiStart(0), m_nStep(0), m_pListener(0)
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_StepProfiler__dtor
+inline Unk_StepProfiler::~Unk_StepProfiler()
+{
+    m_pListener = 0;
+}
+#endif
+#endif  // MS2_GMS2

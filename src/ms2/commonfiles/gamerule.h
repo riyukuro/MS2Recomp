@@ -137,7 +137,18 @@ public:
 MS2_CHECK_SIZE(UgcMapCommendationGMEvent, 0x30);
 
 // The context of 0xc00 (set / get only; no reader in the exe). Name invented.
+#ifndef MS2_GMS2
 class Unk_GameRuleC00Context : public CPtred {};
+#else   // MS2_GMS2
+// The play rewards of Maple Survival (GameEventSurvivalPlayRewards): the reward item by the place reached.
+class Unk_GameRuleC00Context : public CPtred {
+public:
+    void Write(COutputStream& out);                 // 0x1402e0c70 (empty)
+    void Read(CInPacket& packet);                   // 0x1402e0c80 (empty)
+    ATL::CAtlMap<unsigned, MS2Ptr<ItemEntity> > m_items; // +0x18
+};
+MS2_CHECK_SIZE(Unk_GameRuleC00Context, 0x60);
+#endif  // !MS2_GMS2
 // The item tag rewards of 0xd48: the reward items of the events whose tag list contains a tag. Name invented.
 class Unk_ItemTagRewardContext : public CPtred {
 public:
@@ -168,6 +179,18 @@ BOOL FUN_140475fa0(int reason);
 __int64 GetNextExp(unsigned short value);
 CString GetGameReasonName(int reason);                          // GameReason_* name
 
+
+#ifdef MS2_GMS2
+// GMS2: one rate instead of the map by event (the events set and clear it, the getters read it).
+struct Unk_GameRuleSingleRate
+{
+    int m_nRate;
+    Unk_GameRuleSingleRate() : m_nRate(0) {}
+    void Set(unsigned long, int, unsigned long nRate) { m_nRate = nRate; }
+    void Remove(unsigned long, int) { m_nRate = 0; }
+    unsigned long Get(int, unsigned long) { return m_nRate; }
+};
+#endif  // MS2_GMS2
 class CGameRule : public TSingleton<CGameRule>
 {
 public:
@@ -180,7 +203,11 @@ public:
     void SetTransferItemBound(bool bBound) { m_transferItemBound = bBound; }
 
     void ClearEvents();                                   // clears the events
+#ifndef MS2_GMS2
     void SetAdventureLevelBonusExpRate(int nEventId, int nRate);            // adventure level bonus exp rate
+#else   // MS2_GMS2
+    void SetAdventureLevelBonusExpRate(int nRate);
+#endif  // !MS2_GMS2
     void RemoveAdventureLevelBonusExpRate(int nEventId);                       // ... removed
     __int64 CalcAdventureLevelBonusExp(__int64 value);
     unsigned GetAdventureLevelBonusExpRate();
@@ -198,7 +225,12 @@ public:
     __int64 GetPetChangeNameMerat();
     void AddHotTimeEvent(int eventId, MS2Ptr<SAHotTimeEventContext> spContext);
     void RemoveHotTimeEvent(int eventId);
+#ifndef MS2_GMS2
     int FUN_1404774a0(unsigned key, int bAll);
+#else   // MS2_GMS2
+    float FUN_1404774a0(unsigned key, int bAll);
+    float GetHotTimeRate(unsigned key, int bAll);
+#endif  // !MS2_GMS2
     void GetHotTimeEvents(ATL::CAtlList<MS2Ptr<SAHotTimeEventContext> >& list);
     int HasHotTime(int bPcBang);
     int FUN_1404776f0(int key);
@@ -386,24 +418,44 @@ public:
     void GetItemTagRewards(CStringW tag, std::vector<ItemEntity>& out);
     void AddItemTagReward(int key, MS2Ptr<Unk_ItemTagRewardContext> spContext);
     void RemoveItemTagReward(int key);
+#ifndef MS2_GMS2
     void SetPetMasteryRate(int eventId, int value);                                   // GameEventPetMastery
     void RemovePetMasteryRate(int eventId);
+#else   // MS2_GMS2
+    void SetPetMasteryRate(int value);
+#endif  // !MS2_GMS2
     int ApplyPetMasteryBonus(int value);
     bool IsPetMasteryEventActive();
+#ifndef MS2_GMS2
     void FUN_14047f180(int eventId, int value);
     void FUN_14047f1f0(int eventId);
+#else   // MS2_GMS2
+    void FUN_14047f180(int value);
+#endif  // !MS2_GMS2
     int FUN_14047f260(int value);
     bool FUN_14047f300();
+#ifndef MS2_GMS2
     void SetPetBattleExpRate(int eventId, int rate);                                    // GameEventPetBattleExp
     void RemovePetBattleExpRate(int eventId);
+#else   // MS2_GMS2
+    void SetPetBattleExpRate(int value);
+#endif  // !MS2_GMS2
     __int64 ApplyPetBattleExpBonus(__int64 value);
     unsigned GetPetComposeSaleRate();
+#ifndef MS2_GMS2
     void SetPetComposeSaleRate(int eventId, int rate);                                    // GameEventPetComposeSale
     void RemovePetComposeSaleRate(int eventId);
+#else   // MS2_GMS2
+    void SetPetComposeSaleRate(int value);
+#endif  // !MS2_GMS2
     __int64 ApplyPetComposeSale(__int64 value);
     unsigned ApplyPetCrystalSale(unsigned value);
+#ifndef MS2_GMS2
     void SetPetCrystalSaleRate(int nEventId, int nRate);                                 // pet crystal sale rate
     void RemovePetCrystalSaleRate(int nEventId);                                            // ... removed
+#else   // MS2_GMS2
+    void SetPetCrystalSaleRate(int value);
+#endif  // !MS2_GMS2
     unsigned GetLapenshardUpgradeSaleRate();
     void SetLapenshardUpgradeSaleRate(int nEventId, int nRate);                                 // lapenshard upgrade (RGB) sale rate
     void RemoveLapenshardUpgradeSaleRate(int nEventId);                                            // ... removed
@@ -415,20 +467,55 @@ private:
     CLockCriticalSection m_8;
     ATL::CAtlMap<int, MS2Ptr<SAHotTimeEventContext> > m_38;
     CLockCriticalSection m_80;
+
+#ifdef MS2_GMS2
+    float m_hotTimeRate[0xb4];                              // +0xb0 by special ability id
+    float m_hotTimeValue[0xb4];                             // +0x380
+    float m_pcBangRate[0xb4];                               // +0x650 ... of the PC bang events
+    float m_pcBangValue[0xb4];                              // +0x920
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
     std::map<int, int> m_b0;                                // SA hot time sums
+#else   // MS2_GMS2
+    static std::map<int, int> m_b0;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     std::map<int, int> m_c0;                                // ... of the PC bang events
+#else   // MS2_GMS2
+    static std::map<int, int> m_c0;   // not a member in GMS2
+#endif  // !MS2_GMS2
     int m_d0;
     int m_d4;
     CLockCriticalSection m_d8;
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_108;
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_108;
+#endif  // !MS2_GMS2
     CLockCriticalSection m_128;
     ATL::CAtlMap<unsigned long, int> m_158[2];              // beauty shop sales
     CLockCriticalSection m_1e8;
     ATL::CAtlMap<int, int> m_218;
+#ifndef MS2_GMS2
     CLockCriticalSection m_260;
+#else   // MS2_GMS2
+    static CLockCriticalSection m_260;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_290;               // chat sales
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_290;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_2b0;
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_2b0;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_2d0;
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_2d0;
+#endif  // !MS2_GMS2
     ATL::CAtlMap<int, MS2Ptr<MesoRevivalEventContext> > m_2f0;
     CLockCriticalSection m_338;
     int m_368;
@@ -446,26 +533,54 @@ private:
     ATL::CAtlMap<int, CStringW> m_488;                      // user conditions
     CLockCriticalSection m_4d0;
     ATL::CAtlMap<int, MS2Ptr<OntimeEventContext> > m_500;
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_548;               // enchant sale
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_548;
+#endif  // !MS2_GMS2
     Unk_GameRuleRateMap<Unk_RemakeSaleItemType> m_568;      // remake sale per item type
     Unk_GameRuleRateMap<unsigned long> m_588;               // gem stone upgrade sale
     CLockCriticalSection m_5a8;
     ATL::CAtlMap<CStringW, MS2Ptr<EventQuestContext>, ATL::CStringElementTraits<CStringW> > m_5d8;
+#ifndef MS2_GMS2
     CLockCriticalSection m_620;
+#else   // MS2_GMS2
+    static CLockCriticalSection m_620;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     std::unordered_map<CStringW, MS2Ptr<TermTagContext> > m_650;
+#else   // MS2_GMS2
+    static std::unordered_map<CStringW, MS2Ptr<TermTagContext> > m_650;   // not a member in GMS2
+#endif  // !MS2_GMS2
     int m_690;                                              // black market fee discount
     __int64 m_698;
     __int64 m_6a0;
     int m_6a8;
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_6b0;               // UGC map contract sale
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_6b0;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_6d0;               // UGC map extension sale
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_6d0;
+#endif  // !MS2_GMS2
     int m_6f0;
     int m_6f4;
     CStringW m_6f8;
     int m_700;
     CStringW m_708;
+#ifndef MS2_GMS2
     CLockCriticalSection m_710;
+#else   // MS2_GMS2
+    static CLockCriticalSection m_710;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     MS2Ptr<DungeonRoomShutdownContext> m_740;
+#else   // MS2_GMS2
+    static MS2Ptr<DungeonRoomShutdownContext> m_740;   // not a member in GMS2
+#endif  // !MS2_GMS2
     CLockCriticalSection m_750;
     MS2Ptr<DungeonRoomShutdownContext> m_780;
     CLockCriticalSection m_790;
@@ -478,7 +593,11 @@ private:
     ATL::CAtlMap<unsigned, MS2Ptr<SkillUpgradeSaleEventContext> > m_890;
     MS2Ptr<BlueMarbleEventContext> m_8d8;
     int m_8e8;
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_8f0;               // UGC design sale
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_8f0;
+#endif  // !MS2_GMS2
     bool m_910;
     CMsTime m_918;
     CLockCriticalSection m_928;
@@ -520,20 +639,72 @@ private:
     bool m_d10;
     CLockCriticalSection m_d18;
     std::map<unsigned, MS2Ptr<Unk_ItemTagRewardContext> > m_d48;
+#ifndef MS2_GMS2
     CLockCriticalSection m_d58;
+#else   // MS2_GMS2
+    static CLockCriticalSection m_d58;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_d88;
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_d88;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     CLockCriticalSection m_da8;
+#else   // MS2_GMS2
+    static CLockCriticalSection m_da8;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_dd8;
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_dd8;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     CLockCriticalSection m_df8;
+#else   // MS2_GMS2
+    static CLockCriticalSection m_df8;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_e28;
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_e28;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     CLockCriticalSection m_e48;
+#else   // MS2_GMS2
+    static CLockCriticalSection m_e48;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_e78;
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_e78;
+#endif  // !MS2_GMS2
     MS2Ptr<TimeRunEventContext> m_e98;
+#ifndef MS2_GMS2
     CLockCriticalSection m_ea8;
+#else   // MS2_GMS2
+    static CLockCriticalSection m_ea8;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_ed8;
+#else   // MS2_GMS2
+    Unk_GameRuleSingleRate m_ed8;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     MS2Ptr<LongTermAttendGiftContext> m_ef8;
+#else   // MS2_GMS2
+    static MS2Ptr<LongTermAttendGiftContext> m_ef8;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     CLockCriticalSection m_f08;
+#else   // MS2_GMS2
+    static CLockCriticalSection m_f08;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_GameRuleRateMap<unsigned long> m_f38;
+#else   // MS2_GMS2
+    static Unk_GameRuleRateMap<unsigned long> m_f38;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGameRule, 0xf58);
 MS2_CHECK_OFFSET(CGameRule, m_38, 0x38);

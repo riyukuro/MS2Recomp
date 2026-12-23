@@ -224,9 +224,9 @@ struct Unk_MmConstSlot { char m_pad[8]; };
 class Unk_MmConfig
 {
 public:
-    char m_pad_0[0x47c8];
+    char m_pad_0[0x47c8 /*GMS2 0x4e00 + 0x80*/];
     Unk_MmConstSlot m_sellerLimit;                              // +0x47c8 the merat amount of a UGC seller
-    char m_pad_47d0[0x6aa8 - 0x47c8 - sizeof(Unk_MmConstSlot)];
+    char m_pad_47d0[0x6aa8 /*GMS2 0x70b0*/ - 0x47c8 /*GMS2 0x4e00 - 0x80*/ - sizeof(Unk_MmConstSlot)];
     Unk_MmConstSlot m_pcBangLevel;                              // +0x6aa8 the PC bang level needed
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -684,6 +684,7 @@ void CMeratMarketMan::SendMeretMarketMode33(ATL::CAtlArray<unsigned __int64>& id
     FUN_140710590(packet);
 }
 
+#ifndef MS2_GMS2
 // Refresh the random-sale products of the open dialog once a day.
 // @0x140d553a0
 void CMeratMarketMan::RefreshRandomSaleProducts()
@@ -715,6 +716,7 @@ void CMeratMarketMan::RefreshRandomSaleProducts()
     }
     pDialog->SetOpenTime(now);
 }
+#endif  // !MS2_GMS2
 
 // Add a UGC product; true when it is new.
 // @0x140d55620
@@ -1594,7 +1596,14 @@ __int64 CMeratMarketMan::FUN_140d5a1b0()
 // @0x140d5a1d0
 __int64 CMeratMarketMan::GetSellerLimit()
 {
+#ifndef MS2_GMS2
     return *reinterpret_cast<Common::Constants::Value<__int64>*>(&((class Unk_MmConfig*)GetClientConstants())->m_sellerLimit)->Get();
+#else   // MS2_GMS2
+    Common::Constants::Value<__int64>* pLimit = reinterpret_cast<Common::Constants::Value<__int64>*>(&((class Unk_MmConfig*)GetClientConstants())->m_sellerLimit);
+    if (!pLimit->m_defined)
+        pLimit->Error("constants is not set");
+    return pLimit->m_value;
+#endif  // !MS2_GMS2
 }
 
 // A dialog closed.
@@ -2641,10 +2650,14 @@ void CMeratMarketMan::OnBuySucceeded(CInPacket& packet)
                 else {
                     CMeratMarketPremiumProduct& premium = spProduct->m_premium;
                     premium.m_nBuyCount = nBuyCount;
+#ifndef MS2_GMS2
                     if (premium.m_nType == 6)
                         premium.m_nHomeSoldCount = nSoldCount;
                     else
                         premium.m_nSoldCount = nSoldCount;
+#else   // MS2_GMS2
+                    premium.m_nSoldCount = nSoldCount;
+#endif  // !MS2_GMS2
                     if (premium.HasLimit()) {
                         UIMeratMarketDialog* pDialog = FindMeratMarketDialog(0x4ec1);
                         if (pDialog != 0)
@@ -2695,7 +2708,7 @@ void CMeratMarketMan::RefreshAfterBuyFailure(CMeratMarketPacket::BuyPacket& buy,
     Unk_MeratProductKey key = buy.m_key;
     __int64 nBookMarkId = buy.m_n38;
     if (buy.m_n48 != 0) {
-        if (nError == 0x9d) {
+        if (nError == 0x9d /*GMS2 0x9c*/) {
             int nPremiumId = key.m_nPremiumId;
             if (m_n2a8 == 4) {
                 UIShopDialog* pShop = Unk_BreakDialog<UIShopDialog>(0x4e3b);
@@ -3068,6 +3081,7 @@ void CMeratMarketBuy::FUN_140d604c0(MS2Ptr<ASMeratMarketBuyBillData> spBill, int
             int n30 = spBill->GetSelectedOption();
             pPacket->m_n30 = n30;
             pPacket->m_n34 = nFlag;
+#ifndef MS2_GMS2
             if (spProduct->m_premium.m_nType == 6) {
                 pPacket->m_n74 = spProduct->m_premium.m_n170;
                 pPacket->m_n70 = spProduct->m_premium.m_n16c;
@@ -3075,6 +3089,8 @@ void CMeratMarketBuy::FUN_140d604c0(MS2Ptr<ASMeratMarketBuyBillData> spBill, int
             }
             if (spProduct->m_premium.m_nType == 7 || spProduct->m_premium.m_nType == 8)
                 pPacket->m_n88 = spProduct->m_premium.m_n1b0;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         }
         else {
             pPacket->m_n34 = nFlag;

@@ -25,7 +25,7 @@ struct Unk_McConstVal;
 struct Unk_McConstVal { void* m_0; void* m_8; };
 struct Unk_McConfig
 {
-    char m_pad_00[0xa2e8];
+    char m_pad_00[0xa2e8 /*GMS2 0xab08*/];
     Unk_McConstVal m_multiOpenMax;                               // +0xa2e8
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -43,7 +43,7 @@ class UIInventoryDialog;
 template<class T> T* Unk_BreakDialog(int);   // C3: was Unk_McInventoryDialog* FUN_1405344f0 (calls cast back)
 
 // @0x140c3f350
-UIItemMultiOpenBoxDialog::UIItemMultiOpenBoxDialog() : m_180(0), m_184(0), m_190(0), m_194(0), m_198(0)
+UIItemMultiOpenBoxDialog::UIItemMultiOpenBoxDialog() : m_180(0), m_184(0), m_190(0), m_194(0), m_198 /*GMS2 m_19c(0), m_198*/(0)
 {
     SetTweenEnabled(1);
 }

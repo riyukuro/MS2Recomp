@@ -370,14 +370,14 @@ void UIBingoEventDialog::OnLoadComplete()
     if (m_free.m_slot.get() != 0)
     {
         int id = ref->m_freeItemId;
-        BINGO_SLOT(m_free.m_slot)->SetItem(id, GetItemRank(id), 1);
+        BINGO_SLOT(m_free.m_slot)->SetItem(id, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(id), 1);
         BINGO_SLOT(m_free.m_slot)->FUN_1409ba6d0();
     }
     m_cash.m_slot = GetChild<ASItemSlot>("m_cashItemSlot");
     if (m_cash.m_slot.get() != 0)
     {
         int id = ref->m_cashItemId;
-        BINGO_SLOT(m_cash.m_slot)->SetItem(id, GetItemRank(id), 1);
+        BINGO_SLOT(m_cash.m_slot)->SetItem(id, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(id), 1);
         BINGO_SLOT(m_cash.m_slot)->FUN_1409ba6d0();
     }
     m_free.FUN_140bb7fd0();
@@ -613,7 +613,7 @@ void UIBingoEventDialog::OnClickCell(const Scaleform::GFx::FunctionHandler::Para
         int nItemId = ref->m_freeItemId;
         Unk_InventoryItemKey key;
         key.m_id = nItemId;
-        key.m_rarity = GetItemRank(nItemId);
+        key.m_rarity = GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nItemId);
         int nCount = g_143ab2a90.GetItemCountByFilter(&key.m_id);
         if (nCount <= 0)
             return;
@@ -632,7 +632,7 @@ void UIBingoEventDialog::OnClickCell(const Scaleform::GFx::FunctionHandler::Para
         int nItemId = ref->m_cashItemId;
         Unk_InventoryItemKey key;
         key.m_id = nItemId;
-        key.m_rarity = GetItemRank(nItemId);
+        key.m_rarity = GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nItemId);
         int nCount = g_143ab2a90.GetItemCountByFilter(&key.m_id);
         if (nCount <= 0)
             return;
@@ -805,10 +805,10 @@ void UIBingoEventDialog::UpdateItemCounts()
     int nCashId = ref->m_cashItemId;
     Unk_InventoryItemKey freeKey;
     freeKey.m_id = nFreeId;
-    freeKey.m_rarity = GetItemRank(nFreeId);
+    freeKey.m_rarity = GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nFreeId);
     Unk_InventoryItemKey cashKey;
     cashKey.m_id = nCashId;
-    cashKey.m_rarity = GetItemRank(nCashId);
+    cashKey.m_rarity = GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nCashId);
     int nFree = g_143ab2a90.GetItemCountByFilter(&freeKey.m_id);
     int nCash = g_143ab2a90.GetItemCountByFilter(&cashKey.m_id);
     if (m_free.m_text.get() != 0)

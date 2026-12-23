@@ -99,7 +99,11 @@ public:
     int LoadFile(const CString& strPath);   // 0x1406360a0 parses the xml into the map
     NpcJobDataPtr GetData(int nNpcId);      // 0x1406362f0 the row of an npc (null when missing)
 
+#ifndef MS2_GMS2
     static void CheckInit();                // 0x1406369e0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);            // 0x1406378b0
 
     static bool s_bInit;                    // DAT_143ab01a0

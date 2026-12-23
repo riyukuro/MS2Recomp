@@ -13,3 +13,10 @@ public:
     virtual void OnCastingFinished() {}    // 0 0x140ac3240
     virtual void OnCastingCancelled() {}   // 1 0x140ac3250
 };
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_ICastingEventListener__ctor
+inline ICastingEventListener::ICastingEventListener() throw() {}
+#endif
+#endif  // MS2_GMS2

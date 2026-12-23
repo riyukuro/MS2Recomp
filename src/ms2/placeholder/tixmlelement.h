@@ -97,3 +97,59 @@ private:
 };
 
 #endif // TINYXML_INCLUDED
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_FUN_1401bf530
+int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);
+inline CStringW FUN_1401bf530(TiXmlElement* pElem, const char* pszName, CStringW strDefault)
+{
+    CStringW strValue;
+    if (XmlGetAttr((class TiXmlElement*)(pElem), pszName, strValue) != 0)
+    {
+        return strDefault;
+    }
+    return strValue;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_FUN_140197310
+int XmlGetAttr(class TiXmlElement*, char const*, unsigned short&);
+inline unsigned short FUN_140197310(TiXmlElement* pElem, const char* pszName, unsigned short nDefault)
+{
+    unsigned short nVal;
+    if (XmlGetAttr(pElem, pszName, nVal) != 0)
+        return nDefault;
+    return nVal;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_GetIntAttr
+int XmlGetAttr(class TiXmlElement*, char const*, int&);
+inline int GetIntAttr(TiXmlElement* pElem, const char* pszName, int nDefault)
+{
+    int nVal;
+    if (XmlGetAttr(pElem, pszName, nVal) != 0)
+        return nDefault;
+    return nVal;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_GetUIntAttr
+int XmlGetAttr(class TiXmlElement*, char const*, unsigned&);
+inline unsigned GetUIntAttr(TiXmlElement* pElem, const char* pszName, unsigned nDefault)
+{
+    unsigned nVal;
+    if (XmlGetAttr(pElem, pszName, nVal) != 0)
+        return nDefault;
+    return nVal;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_GetFloatAttr
+int XmlGetAttr(class TiXmlElement*, char const*, float&);
+inline float GetFloatAttr(TiXmlElement* pElem, const char* pszName, float fDefault)
+{
+    float fVal;
+    if (XmlGetAttr(pElem, pszName, fVal) != 0)
+        return fDefault;
+    return fVal;
+}
+#endif
+#endif  // MS2_GMS2

@@ -78,8 +78,16 @@ int FUN_141421690(CItem* pItem);                                    // the item 
 int FUN_141423650(unsigned int*, int, struct Unk_UgcPlayer*);   // C3: was FUN_141423650
 int FUN_1414239e0(unsigned int*, int, struct Unk_UgcPlayer*);   // C3: was FUN_1414239e0
 int FUN_141423760(const ItemColorEx& kColor, PC* pPc);              // dye the body
+#ifndef MS2_GMS2
 int FUN_141423cf0(__int64, struct Unk_UgcExtra const&, struct Unk_UgcPlayer*, int);   // C3: was FUN_141423cf0
+#else   // MS2_GMS2
+int FUN_141423cf0(__int64, struct Unk_UgcExtra const&, struct Unk_UgcPlayer*);         // no index: one colour set per item
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 int FUN_141423fb0(__int64, void*, int, struct Unk_UgcPlayer*, int);   // C3: was FUN_141423fb0
+#else   // MS2_GMS2
+int FUN_141423fb0(__int64, void*, int, struct Unk_UgcPlayer*);
+#endif  // !MS2_GMS2
 int FUN_141424230(__int64, struct Unk_UgcPlayer*);   // C3: was FUN_141424230
 int FUN_141424760(MS2Ptr<CItem> spItem, unsigned int* pnColor, int nSlot, struct Unk_UgcPlayer* pPlayer);   // itemugcmesh.cpp's signature
 NiPointer<CItemCustomizeController> FUN_1414131e0(MS2Ptr<CEquipItem> spEquip, PC* pPc, IItemCustomizeEventListener* pListener);
@@ -299,16 +307,16 @@ unsigned Customize::EditItems::GetFlags()
     unsigned nFlags = 0;
     if (m_spData == 0)
         return nFlags;
-    if (m_spData.operator->()->FUN_14053ec70()->FUN_140547130()) {
+    if (m_spData.operator->()->FUN_14053ec70()->FUN_140547130 /*GMS2 HasScale*/()) {
         CItemMorphController* pMorph = NiDynamicCast(CItemMorphController, m_spController);
         if (pMorph)
             nFlags |= 2;
         else
             nFlags |= 1;
     }
-    if (m_spData.operator->()->FUN_14053ec70()->FUN_140547150())
+    if (m_spData.operator->()->FUN_14053ec70()->FUN_140547150 /*GMS2 HasRotation*/())
         nFlags |= 4;
-    if (m_spData.operator->()->FUN_14053ec70()->FUN_140547170())
+    if (m_spData.operator->()->FUN_14053ec70()->FUN_140547170 /*GMS2 HasTranslation*/())
         nFlags |= 8;
     return nFlags;
 }
@@ -417,7 +425,11 @@ int Customize::EditItems::GetDragging()
 MS2_REPLACE_METHOD(0x140CCB860, Customize::EditItems, GetDragging, 92, 0xA06624A9);
 
 // @0x140ccb8d0
+#ifndef MS2_GMS2
 int Customize::EditItems::ApplyColor(int nIndex, int n)
+#else   // MS2_GMS2
+int Customize::EditItems::ApplyColor(int nIndex)
+#endif  // !MS2_GMS2
 {
     if (m_spData == 0 || nIndex < 0)
         return 0;
@@ -432,13 +444,21 @@ int Customize::EditItems::ApplyColor(int nIndex, int n)
         return 0;
     if (m_spData->IsAvatarColorItem())
         return FUN_141423760(*spColor, pPc);
+#ifndef MS2_GMS2
     return FUN_141423cf0(GetItemUid(), *(struct Unk_UgcExtra const*)&static_cast<class ItemColorEx const&>(*spColor), (struct Unk_UgcPlayer*)(pPc), n);
+#else   // MS2_GMS2
+    return FUN_141423cf0(GetItemUid(), *(struct Unk_UgcExtra const*)&static_cast<class ItemColorEx const&>(*spColor), (struct Unk_UgcPlayer*)(pPc));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140CCB8D0, Customize::EditItems, ApplyColor, 392, 0x58D78622);
 
 // @0x140ccba60
 // MS2-FUNCTIONAL: written from the decompile; temp slots / branch layout differ (permuter lane)
+#ifndef MS2_GMS2
 int Customize::EditItems::ApplyPalette(int nPalette, int nIndex, int n)
+#else   // MS2_GMS2
+int Customize::EditItems::ApplyPalette(int nPalette, int nIndex)
+#endif  // !MS2_GMS2
 {
     if (m_spData == 0 || nPalette == 0)
         return 0;
@@ -453,11 +473,19 @@ int Customize::EditItems::ApplyPalette(int nPalette, int nIndex, int n)
         return 0;
     if (m_spData->IsAvatarColorItem())
         return FUN_141423760(*spColor, pPc);
+#ifndef MS2_GMS2
     return FUN_141423cf0(GetItemUid(), *(struct Unk_UgcExtra const*)&static_cast<class ItemColorEx const&>(*spColor), (struct Unk_UgcPlayer*)(pPc), n);
+#else   // MS2_GMS2
+    return FUN_141423cf0(GetItemUid(), *(struct Unk_UgcExtra const*)&static_cast<class ItemColorEx const&>(*spColor), (struct Unk_UgcPlayer*)(pPc));
+#endif  // !MS2_GMS2
 }
 
 // @0x140ccbc00
+#ifndef MS2_GMS2
 int Customize::EditItems::SetColors(const int& nColor, int nSlot, int n)
+#else   // MS2_GMS2
+int Customize::EditItems::SetColors(const int& nColor, int nSlot)
+#endif  // !MS2_GMS2
 {
     if (m_spData == 0)
         return 0;
@@ -466,7 +494,11 @@ int Customize::EditItems::SetColors(const int& nColor, int nSlot, int n)
         return 0;
     if (m_spData->IsAvatarColorItem())
         return FUN_141423650((unsigned int*)(&nColor), nSlot, (struct Unk_UgcPlayer*)(pPc));
+#ifndef MS2_GMS2
     return FUN_141423fb0(GetItemUid(), (void*)(&nColor), nSlot, (struct Unk_UgcPlayer*)(pPc), n);
+#else   // MS2_GMS2
+    return FUN_141423fb0(GetItemUid(), (void*)(&nColor), nSlot, (struct Unk_UgcPlayer*)(pPc));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140CCBC00, Customize::EditItems, SetColors, 180, 0x155EB85E);
 
@@ -613,7 +645,11 @@ void Customize::CloneItems::RestoreSlot(Unk_InventoryEquipSlot eSlot)
     }
     MS2Ptr<CEquipItem> spEquip = pPc->FUN_141655e10(eSlot);
     bool bWorn = (spEquip.get() ? true : false) && (spEquip->GetItem().get() ? true : false) && spEquip->GetItem()->GetData();
+#ifndef MS2_GMS2
     if (bWorn)
+#else   // MS2_GMS2
+    if (bWorn && ((ItemModelData*)((char*)spEquip->GetItem()->GetData() + 0x148))->HasNoSlot() == 0)
+#endif  // !MS2_GMS2
         pPc->vfunc_128(spEquip->GetItem().get(), 1);
 }
 
@@ -684,7 +720,7 @@ void Customize::CloneItems::Apply(MS2Ptr<CItem> spItem, Unk_InventoryEquipSlot e
                 } else {
                     CItemData* pData = static_cast<CItemData*>(spEquip->GetItemData());
                     if (pData)
-                        bEquip = pData->FUN_14053d460() || pData->FUN_14053d2b0();
+                        bEquip = pData->FUN_14053d460 /*GMS2 IsTwoHandModel*/() || pData->FUN_14053d2b0();
                 }
             } else {
                 bEquip = true;
@@ -1449,18 +1485,24 @@ void Customize::Equipment::SendAdded(MS2Ptr<CItem> spItem)
         return;
     if (spItem == 0)
         return;
+#ifndef MS2_GMS2
     __int64 nContext = 0;
     if (m_pOwner) {
         MS2Ptr<BeautyShopContext> spContext = m_pOwner->FUN_140cd3940();
         if (spContext.get())
             nContext = spContext->m_20;
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     COutPacket packet(static_cast<int>(SendOp::Beauty), 0);
     packet.WriteUInt8(3);
     packet.WriteUInt8(m_pListener->GetShopId());
     packet.WriteUInt8(m_pListener->UseFreeTry());
     packet.WriteInt32(spItem->GetItemId());
+#ifndef MS2_GMS2
     packet.WriteInt64(nContext);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     spItem->WriteItemBody(reinterpret_cast<__int64>(&packet));     // writes the item's extra data (citem.h types it __int64)
     FUN_140710590(packet);
     ResetCapPosition(spItem);
@@ -1690,8 +1732,11 @@ bool Customize::EquipItemId(int nItemId)
         MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
         if (spData == 0)
             return false;
+#ifndef MS2_GMS2
         if (spData->IsAvatarColorItem())
             return false;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         if (!spData->IsGenderAllowed(pPc->GetGender()))
             return false;
     }
@@ -2010,38 +2055,62 @@ int Customize::HasSelectedChangeFlag2()
 MS2_REPLACE_METHOD(0x140CD3000, Customize, HasSelectedChangeFlag2, 339, 0x5B75FB50);
 
 // @0x140cd3160
+#ifndef MS2_GMS2
 int Customize::ApplyColor(int nIndex, int n)
+#else   // MS2_GMS2
+int Customize::ApplyColor(int nIndex)
+#endif  // !MS2_GMS2
 {
     if (m_spEquipment == 0)
         return 0;
     MS2Ptr<EditItems> spEdit = m_spEquipment->GetEditItems();
     if (spEdit == 0)
         return 0;
+#ifndef MS2_GMS2
     return spEdit->ApplyColor(nIndex, n);
+#else   // MS2_GMS2
+    return spEdit->ApplyColor(nIndex);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140CD3160, Customize, ApplyColor, 181, 0xF6DBB63E);
 
 // @0x140cd3220
+#ifndef MS2_GMS2
 int Customize::ApplyPalette(int nPalette, int nColor, int n)
+#else   // MS2_GMS2
+int Customize::ApplyPalette(int nPalette, int nColor)
+#endif  // !MS2_GMS2
 {
     if (m_spEquipment == 0)
         return 0;
     MS2Ptr<EditItems> spEdit = m_spEquipment->GetEditItems();
     if (spEdit == 0)
         return 0;
+#ifndef MS2_GMS2
     return spEdit->ApplyPalette(nPalette, nColor, n);
+#else   // MS2_GMS2
+    return spEdit->ApplyPalette(nPalette, nColor);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140CD3220, Customize, ApplyPalette, 191, 0x1DDB03AE);
 
 // @0x140cd32f0
+#ifndef MS2_GMS2
 int Customize::SetColors(const int& nPalette, int nColor, int n)
+#else   // MS2_GMS2
+int Customize::SetColors(const int& nPalette, int nColor)
+#endif  // !MS2_GMS2
 {
     if (m_spEquipment == 0)
         return 0;
     MS2Ptr<EditItems> spEdit = m_spEquipment->GetEditItems();
     if (spEdit == 0)
         return 0;
+#ifndef MS2_GMS2
     return spEdit->SetColors(nPalette, nColor, n);
+#else   // MS2_GMS2
+    return spEdit->SetColors(nPalette, nColor);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140CD32F0, Customize, SetColors, 193, 0xF366EAE5);
 
@@ -2072,7 +2141,11 @@ void Customize::FUN_140cd3480(int bApply, int nPalette)
             m_spEquipment->GetCloneItems()->GetAdded(items);
             if (!items.IsEmpty()) {
                 for (POSITION pos = items.GetStartPosition(); pos != 0; items.GetNext(pos))
+#ifndef MS2_GMS2
                     FUN_141423cf0(items.GetKeyAt(pos), *(struct Unk_UgcExtra const*)&static_cast<class ItemColorEx const&>(*spColor), (struct Unk_UgcPlayer*)(pPc), 0);
+#else   // MS2_GMS2
+                    FUN_141423cf0(items.GetKeyAt(pos), *(struct Unk_UgcExtra const*)&static_cast<class ItemColorEx const&>(*spColor), (struct Unk_UgcPlayer*)(pPc));
+#endif  // !MS2_GMS2
             }
         }
     } else {
@@ -2130,6 +2203,7 @@ void Customize::SetPalette(int nPalette)
 }
 MS2_REPLACE_METHOD(0x140CD38D0, Customize, SetPalette, 22, 0xFE13C11F);
 
+#ifndef MS2_GMS2
 // @0x140cd38f0
 void Customize::FUN_140cd38f0(MS2Ptr<BeautyShopContext> spContext)
 {
@@ -2143,6 +2217,8 @@ MS2Ptr<Customize::BeautyShopContext> Customize::FUN_140cd3940()
     return m_spContext;
 }
 MS2_REPLACE_METHOD(0x140CD3940, Customize, FUN_140cd3940, 65, 0xC5BCF492);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140cd3990
 void Customize::RebuildEquipment()

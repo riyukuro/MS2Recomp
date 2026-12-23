@@ -28,9 +28,14 @@ public:
     void PreloadSkill(unsigned nSkillId, unsigned short nLevel, int nPriority);                     // 0x140aae720
     void PreloadAdditional(unsigned nId, unsigned short nLevel, int nPriority);                     // 0x140aaf190
     // Recursion guards for skill -> additional effect -> skill chains (false: the chain loops back).
+#ifndef MS2_GMS2
     bool CheckAdditionalChain(MS2Ptr<SkillLevelData> spLevel, unsigned nDepth);                          // 0x140aaf6a0
     int CheckSkillChain(unsigned nId, unsigned short nLevel, unsigned nSkillId, unsigned short nSkillLevel,
                         unsigned nDepth);                                                             // 0x140aaf8c0
+#else   // MS2_GMS2
+    static int CheckAdditionalChain(MS2Ptr<SkillData> spSkill, MS2Ptr<SkillLevelData> spLevel, int nDepth);   // a whole skill or one level
+    static int CheckSkillChain(unsigned nId, unsigned short nLevel, unsigned nSkillId, unsigned short nSkillLevel, int nDepth);
+#endif  // !MS2_GMS2
     void GetSkillIds(std::set<unsigned>& out);                                                      // 0x140aafb20
     void GetGlides(std::vector<MS2Ptr<SkillGlideData> >& out);                                      // 0x140aafc30 (sorted by id)
     MS2Ptr<AdditionalData> GetAdditional(unsigned nId);                                             // 0x140aafd60
@@ -41,11 +46,24 @@ public:
     std::vector<MS2Ptr<AdditionalData> > GetAdditionals();                                          // 0x140ab0080
     virtual void LoadAdditionalFile(CString strPath);       // 0x140ab0180 (slot 0)
 
+#ifndef MS2_GMS2
     CLockCriticalSection m_csAdditional;                                    // +0x148
     std::unordered_map<unsigned, MS2Ptr<AdditionalData> > m_additionals;    // +0x178
     std::map<unsigned, std::set<unsigned> > m_additionalGroups;             // +0x1b8 first-level group -> ids
+#else   // MS2_GMS2
+    static CLockCriticalSection m_csAdditional;                             // 0x1420375a0
+    typedef ATL::CAtlMap<unsigned, MS2Ptr<AdditionalData> > AdditionalMap;
+    static ATL::CRBMap<unsigned, MS2Ptr<AdditionalData> > m_additionals;    // the effects read so far
+    static ATL::CAtlMap<unsigned, TPtrValue<AdditionalMap> > m_additionalGroups;    // first-level group -> the effects read so far
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(SkillDataTableCli, 0x1c8);
 MS2_CHECK_OFFSET(SkillDataTableCli, m_csAdditional, 0x148);
 MS2_CHECK_OFFSET(SkillDataTableCli, m_additionals, 0x178);
 MS2_CHECK_OFFSET(SkillDataTableCli, m_additionalGroups, 0x1b8);
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#endif  // MS2_GMS2

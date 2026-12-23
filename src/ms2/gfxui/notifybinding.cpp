@@ -25,6 +25,11 @@ NotifyBinding::NotifyBinding(Unk_NotifyContext* pContext)
 // @0x142301140
 void NotifyBinding::CreateBindingImpl(const Params& params)
 {
+
+#ifdef MS2_GMS2
+    if (this == NULL)
+        return;
+#endif  // MS2_GMS2
     const char* szName = params.pArgs[0].GetString();
     const Scaleform::GFx::Value& vTarget = params.pArgs[1];
     const Scaleform::GFx::Value& vData = params.pArgs[2];

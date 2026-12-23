@@ -41,7 +41,9 @@ public:
     TPtr(QuestMask* p) { m_p = p; AddRef(); }
     TPtr(const Unk_BmNewTag&) { m_p = 0; Make(); }
     TPtr(const TPtr& o) { m_p = o.m_p; AddRef(); }
+#ifndef MS2_GMS2
     TPtr(TPtr&& o) { m_p = o.m_p; o.m_p = 0; }
+#endif  // !MS2_GMS2
     ~TPtr() { Release(); }
     TPtr& operator=(const TPtr& o) { o.AddRef(); Release(); m_p = o.m_p; return *this; }
     TPtr& operator=(const Unk_BmNewTag&) { Make(); return *this; }

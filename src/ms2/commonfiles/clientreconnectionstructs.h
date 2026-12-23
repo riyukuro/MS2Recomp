@@ -88,7 +88,7 @@ public:
     volatile int m_resending;                    // +0x18
     int m_value;                        // +0x1c
     volatile int m_captureEnabled;               // +0x20
-    unsigned m_limit;                   // +0x24
+    unsigned /*GMS2 volatile unsigned*/ m_limit;                   // +0x24
     volatile unsigned m_capturedSize;            // +0x28
     unsigned m_sequence;                // +0x2c
     volatile int m_pendingSize;                  // +0x30

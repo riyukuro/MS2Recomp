@@ -310,7 +310,7 @@ void UIItemExchangeScrollDialog::FUN_140f514c0(const Unk_ExchangeItemRef* pRef, 
         MS2Ptr<CItemData> spData = FUN_14053f870(pRef->m_nId);
         if (spData.get() != 0)
             slot.SetWStringMember("level", FUN_14028dfa0(CStringW(L"s_itemslot_exchange_level"),
-                                                      *reinterpret_cast<const unsigned*>(reinterpret_cast<char*>(spData.operator->()) + 0x138)));
+                                                      *reinterpret_cast<const unsigned*>(reinterpret_cast<char*>(spData.operator->()) + 0x138 /*GMS2 0x1c8*/)));
     }
     slot.SetStringMember("binding", CString(strBind));
     slot.SetWStringMember("name", CStringW(strText));
@@ -321,7 +321,7 @@ void UIItemExchangeScrollDialog::FUN_140f514c0(const Unk_ExchangeItemRef* pRef, 
 void UIItemExchangeScrollDialog::WriteIngredientSlot(CIngredientInfo* pIng, CString strKey, ASObj& obj, unsigned char nFlags, int nMul)
 {
     MS2Ptr<CItem> spItem(new CItem());
-    if (spItem->FUN_14052b130(pIng->GetItemId(), GetItemRank(pIng->GetItemId()), 0) == 0)
+    if (spItem->FUN_14052b130(pIng->GetItemId(), GetItemRank /*GMS2 gms2_GetItemRankRaw*/(pIng->GetItemId()), 0) == 0)
         return;
     ItemInfoSlot::CreateParam param;
     param.m_spItem = spItem;

@@ -28,6 +28,7 @@
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/placeholder/cgameoption.h"
 #include "ms2/placeholder/ckeytable.h"
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -36,6 +37,9 @@ public:
     void SetActor(int nActor);   // 0x140a53190
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 

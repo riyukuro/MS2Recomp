@@ -226,3 +226,22 @@ template <uintptr_t VA, class T> struct Global {
 #define MS2_ORIGINAL(va, Sig) static_assert(false, "MS2_ORIGINAL is hook-DLL only")
 
 #endif  // MS2_STANDALONE
+
+#ifdef MS2_GMS2
+// The matcher reads the functions themselves. A registration calls the function from a thunk, and with that second caller /O2 no
+// longer expands a helper that has one call in the program.
+#undef MS2_REPLACE_IMPL
+#undef MS2_REPLACE
+#undef MS2_REPLACE_METHOD
+#undef MS2_REPLACE_METHOD_VIA
+#undef MS2_REPLACE_OVERLOAD
+#undef MS2_REPLACE_CTOR
+#undef MS2_REPLACE_DTOR
+#define MS2_REPLACE_IMPL(va, fnptr, nameStr, glen, ghash) static_assert(true, "")
+#define MS2_REPLACE(va, function, glen, ghash) static_assert(true, "")
+#define MS2_REPLACE_METHOD(va, Class, Method, glen, ghash) static_assert(true, "")
+#define MS2_REPLACE_METHOD_VIA(va, Class, Base, Method, glen, ghash) static_assert(true, "")
+#define MS2_REPLACE_OVERLOAD(va, Sig, function, glen, ghash) static_assert(true, "")
+#define MS2_REPLACE_CTOR(va, Class, glen, ghash) static_assert(true, "")
+#define MS2_REPLACE_DTOR(va, Class, glen, ghash) static_assert(true, "")
+#endif  // MS2_GMS2

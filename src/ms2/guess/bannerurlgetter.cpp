@@ -127,12 +127,18 @@ void CBannerUrlGetter::RequestFile()
 // ---- Delegate<void(NotifyObject*)> glue (the pair / forward / DelegateImpl COMDATs pair automatically) ----
 
 // @0x1409fb800
+#ifndef MS2_GMS2
 template<> Delegate<void(NotifyObject*)>::~Delegate() { if (m_pImpl) delete m_pImpl; }
+#endif  // !MS2_GMS2
 
 // @0x1409fb7e0
+#ifndef MS2_GMS2
 template<> Delegate<void(NotifyObject*)>::DelegateImplBase::DelegateImplBase() {}
+#endif  // !MS2_GMS2
 // @0x1409fb880
+#ifndef MS2_GMS2
 template<> Delegate<void(NotifyObject*)>::DelegateImplBase::~DelegateImplBase() {}
+#endif  // !MS2_GMS2
 
 // @0x1409fb8a0
 AdBannerData* Unk_AdbPtr::get() const { return m_p; }

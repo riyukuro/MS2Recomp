@@ -28,7 +28,7 @@
 // ---- file statics (.text$di) ----
 // The ids of the loaded fonts, saved by SaveLoadedFontIds (vfunc_11) and reloaded by FUN_140b621a0 (mutable: the functions
 // that read it are not hooked).
-static ATL::CAtlArray<unsigned> s_arrSavedFontIds;                                  // 0x143abb070 @0x1400c81c0
+static /*GMS2 ::*/ ATL::CAtlArray<unsigned> s_arrSavedFontIds;                                  // 0x143abb070 @0x1400c81c0
 const NiRTTI GFxMovieDamage::ms_RTTI("GFxMovieDamage", &GFxMovieEventHandler::ms_RTTI);   // 0x143abb060 @0x1400c81f0
 #ifndef MS2_HOOK_DLL
 #define MS2_STATICS_A_BEFORE_CONDITION "ms2/client/ms2/gfxmoviedamage_statics.h"
@@ -261,8 +261,8 @@ void GFxMovieDamage::UnloadExpiredFonts()
     // The limits are set twice (defaults 10 fonts / 600 s, then 0 / 60 s).
     size_t nMinCount = 10;
     __int64 nLifeTime = 600;
-    nMinCount = 0;
-    nLifeTime = 60;
+    nMinCount = 0 /*GMS2 10*/;
+    nLifeTime = 60 /*GMS2 0x258*/;
     if (m_90.GetCount() > nMinCount)
     {
         ATL::CAtlArray<MS2Ptr<UIDamageFont> > arrExpired;

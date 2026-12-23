@@ -25,3 +25,12 @@ public:
 MS2_CHECK_SIZE(CDebugHelper, 0x40);
 MS2_CHECK_OFFSET(CDebugHelper, m_pRoot, 0x8);
 MS2_CHECK_OFFSET(CDebugHelper, m_meshes, 0x10);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CDebugHelper__ctor
+inline CDebugHelper::CDebugHelper() : m_pRoot(0), m_meshes(10)
+{
+}
+#endif
+#endif  // MS2_GMS2

@@ -167,6 +167,10 @@ public:
     KeyMap m_keysBackup;                                    // +0x78 (BackupKeys / RestoreKeysFromBackup)
     ATL::CRBMultiMap<unsigned __int64, int, ATL::CElementTraits<unsigned __int64>, KeyTraits> m_actionKeys; // +0xa8 action -> keys
     ATL::CRBMultiMap<unsigned int, int, ATL::CElementTraits<unsigned int>, KeyTraits> m_d8; // +0xd8 slot -> keys
+
+#ifdef MS2_GMS2
+    std::map<int, int> m_gms108;
+#endif  // MS2_GMS2
     KeyPairMap m_pairKeys;                                  // +0x108 left/right modifier twins
     KeyPairMap m_shortKeys;                                 // +0x150
     int m_nQuickSlotPage;                                   // +0x198
@@ -189,3 +193,15 @@ MS2_CHECK_OFFSET(CKeyTable, m_settings, 0x260);
 
 class Unk_SoundSink* GetKeyTable();   // the instance (0x1409331f0, the definer's signature: it returns TSingleton<CKeyTable>::s_instance)
 #define GetKeyTable() (reinterpret_cast<CKeyTable*>(GetKeyTable()))   // read as the CKeyTable
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CKeyTable__FindKeyByQuickSlot
+inline int CKeyTable::FindKeyByQuickSlot(unsigned nIndex, int nPriority)
+{
+    if (m_quickSlotActions.GetCount() <= nIndex)
+        return 0;
+    return FindKeyByActionAndPriority(m_quickSlotActions[(int)nIndex], nPriority);
+}
+#endif
+#endif  // MS2_GMS2

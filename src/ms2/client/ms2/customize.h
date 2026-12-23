@@ -54,9 +54,15 @@ public:
         void SelectId(int nItemId);                             // 0x140ccb680
         void SelectUid(__int64 nUid);                           // 0x140ccb7d0
         int GetDragging();                                      // 0x140ccb860
+#ifndef MS2_GMS2
         int ApplyColor(int nIndex, int n);                      // 0x140ccb8d0
         int ApplyPalette(int nPalette, int nIndex, int n);      // 0x140ccba60
         int SetColors(const int& nColor, int nSlot, int n);     // 0x140ccbc00
+#else   // MS2_GMS2
+        int ApplyColor(int nIndex);
+        int ApplyPalette(int nPalette, int nIndex);
+        int SetColors(const int& nColor, int nSlot);
+#endif  // !MS2_GMS2
         int GetColors(int* pnColor, int nSlot);                 // 0x140ccbcc0
         PC* GetPC();                                            // 0x140ccbd90
 
@@ -192,9 +198,15 @@ public:
     int FUN_140cd2c20();                        // changed
     int IsEditItemColorChanged();                        // a colour is previewed
     int HasSelectedChangeFlag2();                        // a crop is previewed
+#ifndef MS2_GMS2
     int ApplyColor(int nIndex, int n);       // apply a palette colour
     int ApplyPalette(int nPalette, int nColor, int n);
     int SetColors(const int& nPalette, int nColor, int n);
+#else   // MS2_GMS2
+    int ApplyColor(int nIndex);             // apply a palette colour
+    int ApplyPalette(int nPalette, int nColor);
+    int SetColors(const int& nPalette, int nColor);
+#endif  // !MS2_GMS2
     int GetColors(int* pnColor, int nSlot);
     void FUN_140cd3480(int bApply, int nPalette);               // dye every added item with the palette
     void GetAddedItems(ItemMap& out);           // the added items
@@ -202,8 +214,11 @@ public:
     void FUN_140cd3820();                       // forget the kept previews
     unsigned GetPalette();                    // m_nPalette
     void SetPalette(int nPalette);
+#ifndef MS2_GMS2
     void FUN_140cd38f0(MS2Ptr<BeautyShopContext> spContext);
     MS2Ptr<BeautyShopContext> FUN_140cd3940();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     void RebuildEquipment();                       // rebuild the equipment, keep the selection
     void ReapplyHiddenSlots();                       // re-hide the hidden slots
     PC* GetPlayer();                        // the player
@@ -221,7 +236,10 @@ public:
     ATL::CAtlList<Unk_InventoryEquipSlot> m_lstHiddenSlots;     // +0x40 slots with the "Customize" tag
     bool m_bPreview;                                            // +0x70
     int m_nPalette;                                             // +0x74
+#ifndef MS2_GMS2
     MS2Ptr<BeautyShopContext> m_spContext;                      // +0x78
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Customize, 0x88);
 MS2_CHECK_OFFSET(Customize, m_nObjectId, 0x20);

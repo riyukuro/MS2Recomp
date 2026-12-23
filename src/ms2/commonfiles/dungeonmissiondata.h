@@ -174,3 +174,13 @@ public:
     virtual bool Load(TiXmlElement* pElem);                // 0x140315ac0
 };
 MS2_CHECK_SIZE(DungeonMissionDataTrigger, 0x30);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_DungeonMissionData__ctor
+inline DungeonMissionData::DungeonMissionData()
+    : m_id(0), m_maxScore(0), m_applyCount(1), m_isPenaltyType(false)
+{
+}
+#endif
+#endif  // MS2_GMS2

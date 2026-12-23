@@ -32,6 +32,7 @@
 // ---- unit-local views of exe objects ----
 
 // Breadth-first queue of scene-graph nodes (0x30 bytes, ?\alphaanimation.cpp).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -47,6 +48,9 @@ private:
     void* m_p4;
     void* m_p5;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 
 // The blend state of an alpha property that the shells overwrite and restore.
 struct Unk_BlendState

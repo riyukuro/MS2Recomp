@@ -67,6 +67,11 @@ class UIInventoryDialog;
 template<class T> T* Unk_BreakDialog(int);   // C3: was Unk_SsDialog* FUN_1405344f0 (calls cast back)
 class Unk_SSGDlg4e47* GetStoreDialog(int);   // C3: was GetStoreDialog
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(Unk_SSGDlg4e47*, GetStoreDialog, UIStoreDialog, int)
+#endif  // MS2_GMS2
+
 // The quest event dispatcher (GetQuestEventDispatcher) the slot registers with.
 UIQuestEventDispatcher* GetQuestEventDispatcher();
 // The item event hub (GetItemEventDispatcher) the bag registers with.
@@ -90,7 +95,7 @@ void* FUN_14025e7c0();   // C3: was FUN_14025e7c0
 // The account state (a flag at +0xa9c).
 struct Unk_InventoryAccount
 {
-    unsigned char prefix[0xa9c];
+    unsigned char prefix[0xa9c /*GMS2 0x1404*/];
     bool flag;
     bool FUN_140a6a0d0();
 };
@@ -371,7 +376,7 @@ int StoreSlot::vfunc_18(void* p)
                 {
                     if (spItem->GetData() != 0)
                         TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"),
-                            spItem->GetData()->GetMaterialSoundName(), CString(""), 0, 0, 1.0f, 0);
+                            spItem->GetData()->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, 0, 1.0f, 0);
                 }
             }
             return pFrom->vfunc_11();
@@ -405,7 +410,7 @@ int StoreSlot::vfunc_21()
     MS2Ptr<CItem> spItem = MS2_STORE_TABLE.Find(m_nStoreItemId);
     if (spItem.get() != 0)
         TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"),
-            spItem->GetData()->GetMaterialSoundName(), CString(""), 0, 0, 1.0f, 0);
+            spItem->GetData()->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, 0, 1.0f, 0);
     return vfunc_10();
 }
 
@@ -645,9 +650,15 @@ StoreSlotBag::~StoreSlotBag()
 int StoreSlotBag::FindSlotIndexByItemName(CStringW strSearch)
 {
     int nResult = -1;
+#ifndef MS2_GMS2
     for (std::pair<const int, CString> entry : m_slots)
     {
         StoreSlot* pSlot = efd::DynamicCast<StoreSlot>(GetSlotByName(entry.second));
+#else   // MS2_GMS2
+    for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos))
+    {
+        StoreSlot* pSlot = efd::DynamicCast<StoreSlot>(GetSlotByName(m_slots.GetAt(pos)->m_value));
+#endif  // !MS2_GMS2
         if (pSlot != 0)
         {
             int nIndex = pSlot->FUN_141808b10(strSearch);

@@ -83,11 +83,20 @@ class Unk_LgMsgBox { public: virtual int vfunc_0(); virtual void vfunc_1(); virt
     virtual void vfunc_23(int nId, const char* szName); };   // FUN_140d86260: slot 0 is the region count, slot 23 shows a message box
 
 class CUIService;
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     int FUN_141bcfbd0();
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 class Unk_AltStringMgr* GetGFxManager();   // C3: was GetGFxManager
 void* FUN_14025e7c0();   // C3: was FUN_14025e7c0
@@ -107,7 +116,12 @@ int FUN_1418fc760(char const*, void*, int, void*);   // C3: was FUN_1418fc760
 GFxMovieBackground* FUN_140e85550(const NiRTTI* pRtti, GFxMovie* pObj);
 UIIntroMovie* FindIntroMovie(int nUiId);
 class UIDialog* FindDialog(int);   // C3: was FindDialog
+#ifndef MS2_GMS2
 int FUN_140e85580(class Unk_SmPlayerState*);   // C3: was FUN_140e85580
+#else   // MS2_GMS2
+class Unk_SmPlayerState;
+inline int FUN_140e85580(Unk_SmPlayerState* p) { return *(int*)((char*)p + 8); }
+#endif  // !MS2_GMS2
 class CFeatureManager   // C3: member view for the former free stand-ins
 {
 public:
@@ -459,7 +473,10 @@ bool UISceneLogin::IsRegionListUsed()
 void UISceneLogin::SetButtonFlags(ASObj* pObj)
 {
     bool bOption = false;
+#ifndef MS2_GMS2
     bOption = true;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     bool bShowExit = (m_nExitFlag == 1);
     bool bShowOption = bOption;
     bool bShowPrev = (((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xd8) == 1);

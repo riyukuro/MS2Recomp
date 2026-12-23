@@ -112,6 +112,14 @@ class CFileSystem* GetFileSystem();   // C3: was FUN_140166420
 class Unk_NcNode {};   // C3 #8: its dead FUN_140165cf0 / FUN_140168650 members removed
 class CLogString* GetLogString();   // C3: was FUN_140166440
 void Unk_AdditionalLog(class CLogString*, int, int, wchar_t const*);   // C3: was FUN_1401859c0
+
+#ifdef MS2_GMS2
+#include "ms2_gms2_log.h"
+inline void Unk_AdditionalLog(CLogString* log, int level, int category, const wchar_t* format)
+{
+    gms2_WriteLog(log, level, category, format, fmt::ArgList());
+}
+#endif  // MS2_GMS2
 void FindFiles(CString strPattern, CString strDir, CAtlArray<CString>& output, CString strExclude, bool bLocalOnly);
 CStringW FUN_1401bf530(TiXmlElement* pNode, const char* szAttr, CStringW strDefault);
 
@@ -308,7 +316,9 @@ void UINpcCreateDialog::vfunc_3(MS2Ptr<CProxyGameObject> spActor)
 // @0x141a6b2e0
 void UINpcCreateDialog::ReadNpcFromFile()
 {
+#ifndef MS2_GMS2
     Unk_AdditionalLog((class CLogString*)(((void*)GetLogString())), 0xc, 0x13, L"ReadNpcFromFile");
+#endif  // !MS2_GMS2
     m_files.clear();
     CAtlArray<CString> files;
     FindFiles(CString(".xml"), CString("./Data/Xml/") + "NpcData/", files, CString(""), false);
@@ -327,7 +337,9 @@ void UINpcCreateDialog::ReadNpcFromFile()
         }
     }
     m_bFilesRead = true;
+#ifndef MS2_GMS2
     Unk_AdditionalLog((class CLogString*)(((void*)GetLogString())), 0xc, 0x13, L"End ReadNpcFromFile");
+#endif  // !MS2_GMS2
     ReadNpcAll();
 }
 
@@ -353,13 +365,17 @@ CStringW UINpcCreateDialog::GetNpcKindName(int nType, int bFriendly)
 // @0x141a6b800
 void UINpcCreateDialog::ReadNpcAll()
 {
+#ifndef MS2_GMS2
     Unk_AdditionalLog((class CLogString*)(((void*)GetLogString())), 0xc, 0x13, L"ReadNpcAll");
+#endif  // !MS2_GMS2
     for (unsigned __int64 i = 0; i < m_files.size(); i++) {
         CStringW strId = m_files[i];
         unsigned nNpc = FUN_140718200(strId);
         FindNpcData(nNpc);
     }
+#ifndef MS2_GMS2
     Unk_AdditionalLog((class CLogString*)(((void*)GetLogString())), 0xc, 0x13, L"End ReadNpcAll");
+#endif  // !MS2_GMS2
 }
 
 // @0x141a6b8f0

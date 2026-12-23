@@ -109,11 +109,11 @@ void CItemLockManager::OnItemLockPacket(CInPacket& packet)
         {
             Unk_LockResult nResult = (Unk_LockResult)packet.ReadInt32();
             if (nResult == 1)
-                FUN_141275260(0xc45, 1, 1);
+                FUN_141275260(0xc45 /*GMS2 0xc61*/, 1, 1);
             else if (nResult == 3)
                 FUN_141275260(0x43, 1, 1);
             else
-                Unk_LockMessage(0xc45, 1, 1, nResult);
+                Unk_LockMessage(0xc45 /*GMS2 0xc61*/, 1, 1, nResult);
         }
         pDialog->UpdateLockButtons();
     }

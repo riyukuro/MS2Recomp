@@ -53,8 +53,11 @@ struct Unk_PvPObsInfo
 {
     Unk_PvPObsInput m_a;                // +0x00
     Unk_PvPObsInput m_b;                // +0x20
+#ifndef MS2_GMS2
     int m_nCenter;                      // +0x40 the center camera team
     int m_44;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_PvPObsInfo, 0x48);
 
@@ -80,17 +83,26 @@ public:
     void FUN_141a91b40();                                       // send both fighters to the movie
     void SetFighterHp(__int64 nCharId, __int64 nHp, __int64 nMaxHp);   // a fighter's hp bar
     void StartClosingUI();                                       // "startClosingUI"
+#ifndef MS2_GMS2
     int FUN_141a92ce0();                                        // m_1c8
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 private:
     MS2_LAYOUT_FRIEND;
     Unk_PvPObsSide m_178;                                       // +0x178 left fighter
     Unk_PvPObsSide m_1a0;                                       // +0x1a0 right fighter
+#ifndef MS2_GMS2
     int m_1c8;                                                  // +0x1c8 center camera team (0 = none)
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     int m_1cc;                                                  // +0x1cc the countdown effect was started
     unsigned m_1d0;                                             // +0x1d0 countdown effect id
     bool m_1d4;                                                 // +0x1d4 duel match
+#ifndef MS2_GMS2
     bool m_1d5;                                                 // +0x1d5 spectating (not one of the fighters)
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIPvPObserverDialog, 0x1d8);
 MS2_CHECK_OFFSET(UIPvPObserverDialog, m_178, 0x178);

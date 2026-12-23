@@ -35,9 +35,15 @@ static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "Price
 class Unk_StateDataArg                                   // the state-sync record (slots 1/2 of StateData)
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x70];
     CString m_str70;                                     // +0x70 the taxi id as text
     char m_pad_78[0xb8 - 0x78];
+#else   // MS2_GMS2
+    char m_pad_00[0x90];
+    CString m_str70;   // +0x90
+    char m_pad_98[0x50];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);
 
@@ -132,12 +138,25 @@ StateTaxiCallData::StateTaxiCallData(int nTaxiId)
     m_nTaxiId = nTaxiId;
 }
 
+#ifdef MS2_GMS2
+// The GMS2 image goes through an inlined wrapper here: the result is read from its slot, not from the returned pointer.
+inline CString NumberText(int n)
+{
+    return FUN_1405a7e80(n);
+}
+#define FUN_1405a7e80(n) NumberText(n)
+#endif  // MS2_GMS2
+
 // @0x1417fcfc0
 void StateTaxiCallData::vfunc_1(Unk_StateDataArg* p)
 {
     StateData::vfunc_1(p);
     p->m_str70 = FUN_1405a7e80(m_nTaxiId);
 }
+
+#ifdef MS2_GMS2
+#undef FUN_1405a7e80
+#endif  // MS2_GMS2
 
 // @0x1417fd040
 void StateTaxiCallData::vfunc_2(Unk_StateDataArg* p)

@@ -56,6 +56,11 @@ CString GetXmlPath(const CString& strDir, const CString& strFile);  // data file
 CString ToCString(const char* psz, int n);
 CLogString* GetLogString();
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);                       // the item data of an id
+
+#ifdef MS2_GMS2
+int IsEquipItemId(int nItemId);
+int XmlQuery(TiXmlElement* pElem, const char* pszName, int& nOut);
+#endif  // MS2_GMS2
 // The one-argument log of additionalactionadditional.cpp (an FMT_VARIADIC instance it emitted first).
 template <class T> void Unk_AdditionalLog(class CLogString*, int, int, const wchar_t*, const T&);
 
@@ -170,9 +175,16 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
     if (TiXmlElement* pItem = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("item")))
     {
         XmlGetAttr((class TiXmlElement*)(pItem), "code", reinterpret_cast<unsigned int&>(m_item.m_nCode));
+#ifndef MS2_GMS2
         Unk_ReadRank((class Unk_XmlNode*)(pItem), "rank", &m_item.m_nRank);
+#else   // MS2_GMS2
+        int nRank = 0;
+        if (XmlQuery(pItem, "rank", nRank) == 0)
+            m_item.m_nRank = nRank;
+#endif  // !MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pItem), "consume", reinterpret_cast<unsigned int&>(m_item.m_nConsume));
         XmlGetAttr((class TiXmlElement*)(pItem), "checkCount", reinterpret_cast<int&>(m_item.m_nCheckCount));
+#ifndef MS2_GMS2
         MS2Ptr<CItemData> spItem = FUN_14053f870(m_item.m_nCode);
         if (spItem)
         {
@@ -182,6 +194,13 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
                 return false;
             }
         }
+#else   // MS2_GMS2
+        if (IsEquipItemId(m_item.m_nCode) && m_item.m_nConsume > 1)
+        {
+            Unk_AdditionalLog<unsigned>(GetLogString(), 1, 0x13, L"InteractObjectData : consume item error {0}", m_item.m_nCode);
+            return false;
+        }
+#endif  // !MS2_GMS2
     }
     if (TiXmlElement* pCondition = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("conditionAdditionalEffect")))
     {
@@ -190,7 +209,11 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
         if (!strId.IsEmpty() && strId != "0")
         {
             std::vector<unsigned> aId;
+#ifndef MS2_GMS2
             std::vector<unsigned short> aLevel;
+#else   // MS2_GMS2
+            std::vector<short> aLevel;
+#endif  // !MS2_GMS2
             XmlTokenList(pCondition, "id", aId);
             XmlTokenList(pCondition, "level", aLevel);
             if (aId.size() != aLevel.size())
@@ -202,7 +225,7 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
             m_aReqItem.m_aItem.reserve(aId.size());
             for (size_t i = 0; i < aId.size(); i++)
             {
-                Unk_InteractReqItem item(aId[i], aLevel[i]);
+                Unk_InteractReqItem item(aId[i], aLevel /*GMS2 (unsigned short&)aLevel*/[i]);
                 m_aReqItem.m_aItem.push_back(item);
             }
         }
@@ -227,14 +250,32 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
     }
     if (TiXmlElement* pDrop = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("drop")))
     {
+#ifndef MS2_GMS2
         XmlTokenList(pDrop, "globalDropBoxId", m_drop.m_aGlobalDropBoxId);
         XmlTokenList(pDrop, "individualDropBoxId", m_drop.m_aIndividualDropBoxId);
         CString strLevel = Unk_ReadString((class Unk_XmlNode*)(pDrop), "objectLevel", CString(""));
+#else   // MS2_GMS2
+        CString strGlobal = Unk_ReadString((class Unk_XmlNode*)(pDrop), "globalDropBoxId", CString(""));
+        CString strIndividual = Unk_ReadString((class Unk_XmlNode*)(pDrop), "individualDropBoxId", CString(""));
+        CString strLevel = Unk_ReadString((class Unk_XmlNode*)(pDrop), "objectLevel", CString(""));
+        XmlSplit(strGlobal, m_drop.m_aGlobalDropBoxId, ",");
+        XmlSplit(strIndividual, m_drop.m_aIndividualDropBoxId, ",");
+#endif  // !MS2_GMS2
         if (strLevel.CompareNoCase("mapLevel") == 0)
             m_drop.m_nObjectLevel = -1;
+
+#ifdef MS2_GMS2
+        else if (strLevel.CompareNoCase("DungeonLevel") == 0)
+            m_drop.m_nObjectLevel = -2;
+#endif  // MS2_GMS2
         else
             m_drop.m_nObjectLevel = atoi(strLevel);
+#ifndef MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pDrop), "objectDropRank", reinterpret_cast<int&>(m_drop.m_nObjectDropRank));
+#else   // MS2_GMS2
+        if (XmlGetAttr((class TiXmlElement*)(pDrop), "objectDropRank", m_drop.m_nObjectDropRank) != 0)
+            m_drop.m_nObjectDropRank = 1;
+#endif  // !MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pDrop), "dropHeight", reinterpret_cast<int&>(m_drop.m_nDropHeight));
         XmlGetAttr((class TiXmlElement*)(pDrop), "dropDistance", reinterpret_cast<int&>(m_drop.m_nDropDistance));
     }
@@ -297,14 +338,14 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
             CString strProp;
             ATL::CAtlArray<int> aCode;
             ATL::CAtlArray<int> aLevel;
-            ATL::CAtlArray<int> aProp;
+            ATL::CAtlArray<int> aProp /*GMS2 aRate*/;
             XmlGetAttr((class TiXmlElement*)(pInvoke), "code", strCode);
             XmlGetAttr((class TiXmlElement*)(pInvoke), "level", strLevel);
             XmlGetAttr((class TiXmlElement*)(pInvoke), "prop", strProp);
             XmlSplit(strCode, aCode, "[], ");
             XmlSplit(strLevel, aLevel, "[], ");
-            XmlSplit(strProp, aProp, "[], ");
-            bool bPaired = aCode.GetCount() == aLevel.GetCount() && aCode.GetCount() == aProp.GetCount() ? true : false;
+            XmlSplit(strProp, aProp /*GMS2 aRate*/, "[], ");
+            bool bPaired = aCode.GetCount() == aLevel.GetCount() && aCode.GetCount() == aProp /*GMS2 aRate*/.GetCount() ? true : false;
             if (!bPaired)
             {
                 Unk_InteractLog(GetLogString(), 1, 0x13,
@@ -320,7 +361,7 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
                 AdditionalEffect effect;
                 effect.m_nCode = aCode[i];
                 effect.m_nLevel = (unsigned short)aLevel[i];
-                effect.m_nProp = aProp[i];
+                effect.m_nProp = aProp /*GMS2 aRate*/[i];
                 m_aInvoke.Add(effect);
             }
         }
@@ -481,6 +522,7 @@ void CInteractObjectData::GetAll(ATL::CAtlArray<MS2Ptr<CInteractObjectData> >& a
 MS2_REPLACE(0x14051F800, CInteractObjectData::GetAll, 148, 0x99417458);
 
 // @0x140521650
+#ifndef MS2_GMS2
 inline void CInteractObjectData::CheckInit()
 {
     if (!s_bInit)
@@ -490,6 +532,7 @@ inline void CInteractObjectData::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140522ce0
 inline void CInteractObjectData::SetInit(bool bInit)

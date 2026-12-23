@@ -377,7 +377,7 @@ void UICharacterCreateSelectDialog::FUN_140f2fa00(int nJobCode)
 {
     if (GetRegion() == 1)
     {
-        MS2Ptr<CMsgBoxData> box = CreateMessageBoxWithCallback(CStringW(L"$s_msgbox_ugc_turms_content"), 0x1e,
+        MS2Ptr<CMsgBoxData> box = CreateMessageBoxWithCallback(CStringW(L"$s_msgbox_ugc_turms_content"), 0x1e /*GMS2 0x1d*/,
             Delegate<bool(int, const CMsgBoxData&)>(this, &UICharacterCreateSelectDialog::FUN_140f301d0));
         if (box.get() != 0)
         {

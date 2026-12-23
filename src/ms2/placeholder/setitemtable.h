@@ -34,7 +34,11 @@ public:
     bool HasSetItem(unsigned nItemId) const;                         // 0x1407c51f0 the item is a piece of some set
     void GetSetItemInfos(unsigned nItemId, std::vector<SetItemInfoPtr>& sets);   // 0x1407c5250 every set of an item
 
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1407c7710
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x1407c8620
 
     static bool s_bInit;                                    // DAT_143ab0fa8

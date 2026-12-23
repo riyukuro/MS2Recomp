@@ -74,7 +74,11 @@ int CCashCallManager::FUN_140b030b0(int nCallType)
     bool bOwned = false;
     for (unsigned i = 0; i < DAT_143ab3058.GetCount(); i++)
     {
+#ifndef MS2_GMS2
         if (nCallType == DAT_143ab3058[i])
+#else   // MS2_GMS2
+        if (DAT_143ab3058[i] == nCallType)
+#endif  // !MS2_GMS2
         {
             bOwned = true;
             break;
@@ -122,7 +126,7 @@ int CCashCallManager::FUN_140b030b0(int nCallType)
         {
             if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x83) != 0)
             {
-                if (GetMeratBalance() < *reinterpret_cast<Common::Constants::Value<__int64>*>(((char*)GetClientConstants()) + 0x8aa8)->Get())
+                if (GetMeratBalance() < *reinterpret_cast<Common::Constants::Value<__int64>*>(((char*)GetClientConstants()) + 0x8aa8 /*GMS2 0x9130*/)->Get())
                     return 0;
                 nKind = 3;
             }

@@ -55,7 +55,7 @@ public:
 // The proxy data of the item (CItem::FUN_140527870): the four makeup values at +0x58..+0x64 (x, y, scale, angle).
 struct Unk_MakeupProxyData
 {
-    char m_pad_00[0x58];
+    char m_pad_00[0x58 /*GMS2 0x38*/];
     float m_fX;                                                 // +0x58
     float m_fY;                                                 // +0x5c
     float m_fScale;                                             // +0x60
@@ -87,7 +87,7 @@ void* FUN_140aadf80();   // C3: was FUN_140aadf80
 struct Unk_MakeupConfigFloat { char m_pad[0x58]; };
 struct Unk_MakeupConfig
 {
-    char m_pad_0000[0x2de8];
+    char m_pad_0000[0x2de8 /*GMS2 0x3340*/];
     Unk_MakeupConfigFloat m_2de8;                               // wheel step
     Unk_MakeupConfigFloat m_2e40;                               // drag scale
 };
@@ -152,9 +152,9 @@ CMakeupController::~CMakeupController()
 // @0x141476430
 int CMakeupController::vfunc_3()
 {
-    m_bUseButton1 = m_spEquipItem->GetItemData()->FUN_14053ec70()->FUN_140547170();
-    m_bUseButton2 = m_spEquipItem->GetItemData()->FUN_14053ec70()->FUN_140547150();
-    m_bEnabled = m_spEquipItem->GetItemData()->FUN_14053ec70()->FUN_140547130();
+    m_bUseButton1 = m_spEquipItem->GetItemData()->FUN_14053ec70()->FUN_140547170 /*GMS2 HasDecalTranslation*/();
+    m_bUseButton2 = m_spEquipItem->GetItemData()->FUN_14053ec70()->FUN_140547150 /*GMS2 HasDecalRotation*/();
+    m_bEnabled = m_spEquipItem->GetItemData()->FUN_14053ec70()->FUN_140547130 /*GMS2 HasDecalScale*/();
     m_spScale = new (efd::MemHint(efd::MemHint::NONE)) CScaleModifier;
     m_fWheelStep = reinterpret_cast<Common::Constants::Value<float>*>(&((struct Unk_MakeupConfig*)GetClientConstants())->m_2de8)->Read();
     m_fDragScale = reinterpret_cast<Common::Constants::Value<float>*>(&((struct Unk_MakeupConfig*)GetClientConstants())->m_2e40)->Read();
@@ -201,7 +201,11 @@ float CMakeupController::vfunc_18()
 // @0x141476740
 const Unk_CustomizeRange* CMakeupController::vfunc_23()
 {
+#ifndef MS2_GMS2
     return reinterpret_cast<const Unk_CustomizeRange*>(m_spEquipItem->GetItemData()->GetModelOrEmpty()->GetGroup(0)->GetFloatList(0));
+#else   // MS2_GMS2
+    return reinterpret_cast<const Unk_CustomizeRange*>(m_spEquipItem->GetItemData()->GetModelOrEmpty()->groups[0].GetFloatList(0));
+#endif  // !MS2_GMS2
 }
 
 // @0x141476790
@@ -251,7 +255,7 @@ void CMakeupController::vfunc_16()
             NiFloatsExtraData* pExtra = MAKEUP_FACE_EXTRA();
             if (pExtra != 0)
             {
-                if (pItem->FUN_14053ec70()->FUN_140547130() != 0)
+                if (pItem->FUN_14053ec70()->FUN_140547130 /*GMS2 HasDecalScale*/() != 0)
                 {
                     float fMin = vfunc_19();
                     float fMax = vfunc_20();
@@ -260,12 +264,12 @@ void CMakeupController::vfunc_16()
                     fValue = fMin + fValue * fRange;
                     vfunc_42(fValue, pExtra);
                 }
-                if (pItem->FUN_14053ec70()->FUN_140547150() != 0)
+                if (pItem->FUN_14053ec70()->FUN_140547150 /*GMS2 HasDecalRotation*/() != 0)
                 {
                     float fRand = FUN_140768090();
                     vfunc_43(fRand * 2.0f * 3.1415927f - 3.1415927f, pExtra);
                 }
-                if (pItem->FUN_14053ec70()->FUN_140547170() != 0)
+                if (pItem->FUN_14053ec70()->FUN_140547170 /*GMS2 HasDecalTranslation*/() != 0)
                 {
                     float fX = FUN_140768090();
                     float fY = FUN_140768090();
@@ -298,6 +302,7 @@ void CMakeupController::vfunc_9(int nIndex)
 {
     if (nIndex >= 0)
     {
+#ifndef MS2_GMS2
         CharacterDecalData* pOwner = m_spEquipItem->GetItemData()->GetModelOrEmpty()->GetDecalData();
         if (pOwner != 0)
         {
@@ -308,6 +313,17 @@ void CMakeupController::vfunc_9(int nIndex)
                 vfunc_44(reinterpret_cast<Unk_MakeupPreset*>(pPreset->operator->())->m_fX, reinterpret_cast<Unk_MakeupPreset*>(pPreset->operator->())->m_fY, 0);
             }
         }
+#else   // MS2_GMS2
+        MS2Ptr<CharacterDecalData> spOwner = GetItemDecalData(m_spEquipItem->GetItemData()->GetModelOrEmpty()->id);
+        if (spOwner)
+        {
+            if ((int)spOwner->customs.GetCount() > nIndex)
+            {
+                const ModelDecalCustom& kPreset = spOwner->customs[nIndex];
+                vfunc_44(kPreset.position.x, kPreset.position.y, 0);
+            }
+        }
+#endif  // !MS2_GMS2
         m_nPresetIndex = nIndex;
     }
 }
@@ -479,7 +495,7 @@ void CMakeupController::SaveToProxy()
 {
     if (m_spEquipItem.get() != 0)
     {
-        bool bFace = (m_spEquipItem.get() ? true : false) && ((class CItem*)(class CItem*)((CItem*)m_spEquipItem->GetItem()))->FUN_140527a20() == 3;
+        bool bFace = (m_spEquipItem.get() ? true : false) && ((class CItem*)(class CItem*)((CItem*)m_spEquipItem->GetItem()))->FUN_140527a20 /*GMS2 GetWornSlotName*/() == 3 /*GMS2 "FD"*/;
         if (bFace && m_spFaceMesh.FUN_141412c90() != 0)
         {
             NiFloatsExtraData* pExtra = MAKEUP_FACE_EXTRA();
@@ -496,7 +512,7 @@ void CMakeupController::LoadFromProxy()
 {
     if (m_spEquipItem.get() != 0)
     {
-        bool bFace = ((class CItem*)(class CItem*)((CItem*)m_spEquipItem->GetItem()))->FUN_140527a20() == 3;
+        bool bFace = ((class CItem*)(class CItem*)((CItem*)m_spEquipItem->GetItem()))->FUN_140527a20 /*GMS2 GetWornSlotName*/() == 3 /*GMS2 "FD"*/;
         if (bFace && m_spFaceMesh.FUN_141412c90() != 0)
         {
             Unk_MakeupProxyData* pData = ((struct Unk_MakeupProxyData*)((class CItem*)(class CItem*)((CItem*)m_spEquipItem->GetItem()))->GetProxy());
@@ -569,11 +585,17 @@ int GetPresetCount(MS2Ptr<CEquipItem> spItem)
 {
     if (spItem.get() != 0)
     {
+#ifndef MS2_GMS2
         CharacterDecalData* pOwner = spItem->GetItemData()->GetModelOrEmpty()->GetDecalData();
         if (pOwner != 0)
         {
             return (int)pOwner->GetCustoms()->size();
         }
+#else   // MS2_GMS2
+        MS2Ptr<CharacterDecalData> spOwner = GetItemDecalData(spItem->GetItem()->GetItemId());
+        if (spOwner)
+            return (int)spOwner->customs.GetCount();
+#endif  // !MS2_GMS2
     }
     return 0;
 }

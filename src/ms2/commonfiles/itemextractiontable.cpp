@@ -34,7 +34,7 @@ CString GetXmlPath(const CString& strDir, const CString& strFile);        // Tab
 
 // @0x140596fb0
 CExtractionItemInfo::CExtractionItemInfo()
-    : m_nScrollCount(0), m_nTargetItemId(0), m_nResultItemId(0)
+    : m_nScrollCount(0 /*GMS2 0), m_nTryCount(0*/), m_nTargetItemId(0), m_nResultItemId(0)
 {
 }
 
@@ -65,14 +65,39 @@ void CItemExtractionTable::Load()
     for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("key")); pNode != 0; pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("key")))
     {
         CExtractionItemInfoPtr spInfo(new CExtractionItemInfo);
+
+#ifdef MS2_GMS2
+        XmlGetAttr((class TiXmlElement*)(pNode), "TryCount", spInfo->m_nTryCount);
+#endif  // MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pNode), "ScrollCount", spInfo->m_nScrollCount);
         XmlGetAttr((class TiXmlElement*)(pNode), "TargetItemID", spInfo->m_nTargetItemId);
         XmlGetAttr((class TiXmlElement*)(pNode), "ResultItemID", spInfo->m_nResultItemId);
+
+#ifdef MS2_GMS2
+        if (spInfo->m_nTryCount < 1)
+        {
+            Unk_AchieveLog<CString>(GetLogString(), 2, 0x13, L"\uac12\uc774 0 \uc785\ub2c8\ub2e4.[<ms2> {0}][TryCount]", strPath);
+            continue;
+        }
+#endif  // MS2_GMS2
         if (spInfo->m_nScrollCount < 1)
         {
             Unk_AchieveLog<CString>(GetLogString(), 2, 0x13, L"값이 0 입니다.[<ms2> {0}][ScrollCount]", strPath);
             continue;
         }
+
+#ifdef MS2_GMS2
+        if (spInfo->m_nTargetItemId < 1)
+        {
+            Unk_AchieveLog<CString>(GetLogString(), 2, 0x13, L"\uac12\uc774 0 \uc785\ub2c8\ub2e4.[<ms2> {0}][TargetItemID]", strPath);
+            continue;
+        }
+        if (spInfo->m_nResultItemId < 1)
+        {
+            Unk_AchieveLog<CString>(GetLogString(), 2, 0x13, L"\uac12\uc774 0 \uc785\ub2c8\ub2e4.[<ms2> {0}][ResultItemID]", strPath);
+            continue;
+        }
+#endif  // MS2_GMS2
         m_map.SetAt(spInfo->m_nTargetItemId, spInfo);
     }
 }

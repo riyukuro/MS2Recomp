@@ -263,6 +263,7 @@ Unk_NpcSkill::Unk_NpcSkill()
 }
 
 // @0x1406c8e60
+#ifndef MS2_GMS2
 bool Unk_NpcSkill::operator!=(const Unk_NpcSkill& o) const
 {
     if (m_aIds != o.m_aIds)
@@ -273,16 +274,22 @@ bool Unk_NpcSkill::operator!=(const Unk_NpcSkill& o) const
         return true;
     return false;
 }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1406C8E60, Unk_NpcSkill, operator!=, 124, 0xCA3B4011);
 
 // @0x1406c8ef0
 bool Unk_NpcSkill::IsEmpty() const
 {
+#ifndef MS2_GMS2
     return m_aIds.empty();
+#else   // MS2_GMS2
+    return m_aRows.IsEmpty();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1406C8EF0, Unk_NpcSkill, IsEmpty, 27, 0x2A07118A);
 
 // @0x1406c8f20
+#ifndef MS2_GMS2
 std::pair<unsigned, unsigned short> Unk_NpcSkill::GetSkill(size_t nIndex) const
 {
     if (nIndex >= m_aIds.size())
@@ -292,12 +299,44 @@ std::pair<unsigned, unsigned short> Unk_NpcSkill::GetSkill(size_t nIndex) const
         nLevel = m_aLevels[nIndex];
     return std::pair<unsigned, unsigned short>(m_aIds[nIndex], nLevel);
 }
+#else   // MS2_GMS2
+// @gms 0x1403fc8a0 ?GetAt@Unk_NpcSkill@@QEBA?AURow@1@H@Z
+Unk_NpcSkill::Row Unk_NpcSkill::GetAt(int nIndex) const
+{
+    if (nIndex >= (int)m_aRows.GetCount()) {
+        Row kNone;
+        return kNone;
+    }
+    return m_aRows[nIndex];
+}
+
+// @gms 0x1403fc900 ?GetRandom@Unk_NpcSkill@@QEBA?AURow@1@XZ
+Unk_NpcSkill::Row Unk_NpcSkill::GetRandom() const
+{
+    int nCount = (int)m_aRows.GetCount();
+    if (nCount == 0) {
+        Row kNone;
+        return kNone;
+    }
+    return GetAt(rand() % nCount);
+}
+
+// @gms 0x1403fc9b0 ?Count@Unk_NpcSkill@@QEBAHXZ
+int Unk_NpcSkill::Count() const
+{
+    return (int)m_aRows.GetCount();
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1406C8F20, Unk_NpcSkill, GetSkill, 166, 0x4AF7E218);
 
 // @0x1406c8fd0
 size_t Unk_NpcSkill::GetCount() const
 {
+#ifndef MS2_GMS2
     return m_aIds.size();
+#else   // MS2_GMS2
+    return m_aRows.GetCount();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1406C8FD0, Unk_NpcSkill, GetCount, 27, 0x78AA60A3);
 
@@ -335,7 +374,11 @@ bool Unk_NpcShape::operator!=(const Unk_NpcShape& o) const
 MS2_REPLACE_METHOD(0x1406C90A0, Unk_NpcShape, operator!=, 194, 0xE683F9A6);
 
 // @0x1406c9170
+#ifndef MS2_GMS2
 CNpcData::NodeCollision::NodeCollision() : m_vVolume(0.0f, 0.0f, 0.0f), m_vOffset(0.0f, 0.0f, 0.0f)
+#else   // MS2_GMS2
+CNpcData::NodeCollision::NodeCollision() : m_vVolume(0.0f, 0.0f, 0.0f)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -573,6 +616,7 @@ void Unk_NpcEffect::WriteXml(TiXmlElement*) const
 MS2_REPLACE_METHOD(0x1406C9EC0, Unk_NpcEffect, WriteXml, 11, 0x02239C70);
 
 // @0x1406c9ee0
+#ifndef MS2_GMS2
 bool Unk_NpcEffect::operator!=(const Unk_NpcEffect& o) const
 {
     if (!IsSameArray(m_aCodes, o.m_aCodes))
@@ -587,6 +631,7 @@ bool Unk_NpcEffect::operator!=(const Unk_NpcEffect& o) const
         return true;
     return false;
 }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1406C9EE0, Unk_NpcEffect, operator!=, 201, 0x5587FF37);
 
 // @0x1406c9fb0
@@ -929,7 +974,7 @@ MS2_REPLACE_METHOD(0x1406CD150, CNpcData, GetNpcTypeGroup, 161, 0x8908A403);
 // @0x1406cd200
 bool CNpcData::HasPropertyTag(int nTag) const
 {
-    if (nTag >= 31)
+    if (nTag >= 31 /*GMS2 0x1d*/)
         return false;
     return m_propertyTags.test(nTag);
 }
@@ -954,7 +999,11 @@ MS2_REPLACE_METHOD(0x1406CD280, CNpcData, HasEventTag, 51, 0xDF75FC8C);
 // @0x1406cd2c0
 bool CNpcData::HasSkill() const
 {
+#ifndef MS2_GMS2
     return m_skill.m_aIds.size() > 0;
+#else   // MS2_GMS2
+    return m_skill.m_aRows.GetCount() > 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1406CD2C0, CNpcData, HasSkill, 61, 0x6BCE268B);
 
@@ -968,7 +1017,16 @@ MS2_REPLACE_METHOD(0x1406CD310, CNpcData, GetRace, 14, 0x828204CF);
 // --- Table/NpcRegionSpawnData.xml and the NpcData xml cache ---------------------------------------------------------
 
 class CLogString* GetLogString();
+#ifndef MS2_GMS2
 class Unk_CommonLog { public: void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message); };
+#else   // MS2_GMS2
+class Unk_CommonLog
+{
+public:
+    void FUN_1406535b0(unsigned __int64, unsigned __int64, int, const wchar_t*, const fmt::ArgList&);
+    void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message) { FUN_1406535b0(a, b, flags, message, fmt::ArgList()); }
+};
+#endif  // !MS2_GMS2
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
 CString GetXmlPath(const CString& strDir, const CString& strFile);
 int FUN_1408731e0(TiXmlElement*, const char*, int&);
@@ -1252,7 +1310,9 @@ void CNpcDataTable::LoadRegionSpawn()
     TiXmlDocument doc;
     if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, true, false) == 0)
     {
+#ifndef MS2_GMS2
         reinterpret_cast<Unk_CommonLog*>(GetLogString())->Log(0, 0, 0xc, L"NpcDataTable.cpp:Init : File not found NpcRegionSpawnData.xml");
+#endif  // !MS2_GMS2
         return;
     }
     TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
@@ -1564,9 +1624,55 @@ bool CNpcData::LoadXml(TiXmlElement* pElem)
     TiXmlElement* pSkill = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("skill"));
     if (pSkill)
     {
+#ifndef MS2_GMS2
         XmlTokenList(pSkill, "ids", m_skill.m_aIds);
         XmlGetShortList(pSkill, "levels", reinterpret_cast<std::vector<short>&>(m_skill.m_aLevels));
         XmlTokenList(pSkill, "probs", m_skill.m_aProbs);
+#else   // MS2_GMS2
+        ATL::CAtlArray<unsigned> aIds;
+        ATL::CAtlArray<unsigned short> aLevels;
+        ATL::CAtlArray<unsigned> aPriorities;
+        ATL::CAtlArray<unsigned> aProbs;
+        XmlTokenList(pSkill, "ids", aIds);
+        XmlTokenList(pSkill, "levels", aLevels);
+        XmlTokenList(pSkill, "priorities", aPriorities);
+        XmlTokenList(pSkill, "probs", aProbs);
+        const size_t nCount = aIds.GetCount();
+        while (aLevels.GetCount() < nCount)
+            aLevels.Add(1);
+        while (aPriorities.GetCount() < nCount)
+            aPriorities.Add(0);
+        while (aProbs.GetCount() < nCount)
+            aProbs.Add(1);
+        // A row goes before the first one with a lower priority; equal priorities keep the order of the file.
+        for (size_t i = 0; i < aPriorities.GetCount(); ++i) {
+            for (size_t j = 0; j < i; ++j) {
+                const unsigned nPriority = aPriorities[i];
+                if (aPriorities[j] < nPriority) {
+                    const unsigned nId = aIds[i];
+                    const unsigned short nLevel = aLevels[i];
+                    const unsigned nProb = aProbs[i];
+                    aIds.RemoveAt(i);
+                    aLevels.RemoveAt(i);
+                    aPriorities.RemoveAt(i);
+                    aProbs.RemoveAt(i);
+                    aIds.InsertAt(j, nId);
+                    aLevels.InsertAt(j, nLevel);
+                    aPriorities.InsertAt(j, nPriority);
+                    aProbs.InsertAt(j, nProb);
+                }
+            }
+        }
+        for (size_t i = 0; i < aIds.GetCount(); ++i) {
+            Unk_NpcSkill::Row kRow;
+            kRow.m_nId = aIds[i];
+            kRow.m_nLevel = aLevels[i];
+            m_skill.m_aRows.Add(kRow);
+            m_skill.m_aPriorities.Add(aPriorities[i]);
+            m_skill.m_aProbs.Add(aProbs[i]);
+        }
+        m_skill.m_strCoolDown = pSkill->Attribute("coolDown");
+#endif  // !MS2_GMS2
     }
     TiXmlElement* pAdditionalEffect = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("additionalEffect"));
     if (pAdditionalEffect)
@@ -1720,6 +1826,18 @@ bool CNpcData::LoadXml(TiXmlElement* pElem)
     }
     return true;
 }
+
+#ifdef MS2_GMS2
+// @gms 0x1404025a0 ?GetNpcTypeOfKind@@YAHH@Z
+int GetNpcTypeOfKind(int nKind)
+{
+    if (nKind == 1 || (nKind >= 11 && nKind <= 29))
+        return 1;
+    if (nKind >= 30 && nKind <= 39)
+        return 4;
+    return nKind;
+}
+#endif  // MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9b7e0-0x142c9b860 .text$yd
 

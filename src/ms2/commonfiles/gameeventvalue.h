@@ -579,3 +579,14 @@ public:
     std::map<unsigned long, Contexts> m_groups;                         // +0x40 Get20 ->
 };
 MS2_CHECK_SIZE(CGameEventValueEventShopNpc, 0x50);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CGameEventValueBingo__Get
+inline MS2Ptr<BingoContext> CGameEventValueBingo::Get()
+{
+    Unk_CriticalSectionLock lock(m_lock, 1);
+    return m_spContext;
+}
+#endif
+#endif  // MS2_GMS2

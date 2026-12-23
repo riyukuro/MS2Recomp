@@ -281,7 +281,7 @@ void* Unk_Sdd_2cd0(CGuildStorage* self, unsigned int flags) { self->CGuildStorag
 // @0x1404f2d10
 void* Unk_Sdd_2d10(CGuildStorage::CGuildStroageHistory* self, unsigned int flags) { self->CGuildStorage::CGuildStroageHistory::~CGuildStroageHistory(); if (flags & 1) operator delete(self, 128); return self; }
 // @0x1404f2d50
-void* Unk_Sdd_2d50(CGuildXmlData* self, unsigned int flags) { self->CGuildXmlData::~CGuildXmlData(); if (flags & 1) operator delete(self, 6168); return self; }
+void* Unk_Sdd_2d50(CGuildXmlData* self, unsigned int flags) { self->CGuildXmlData::~CGuildXmlData(); if (flags & 1) operator delete(self, 6168 /*GMS2 0x1878*/); return self; }
 // @0x1404f2ed0
 void* Unk_Sdd_2ed0(CNpcShopProductProxy* self, unsigned int flags) { self->CNpcShopProductProxy::~CNpcShopProductProxy(); if (flags & 1) operator delete(self, 40); return self; }
 // @0x1404f2f10

@@ -1670,6 +1670,7 @@ void PostProcessingService::FUN_1416a44d0(const egf::EntityChangeMessage* pMessa
 }
 
 // Swap the main click's render-list processor with the texture-density one (debug view).
+#ifndef MS2_GMS2
 // @0x1416a4570
 void PostProcessingService::SetDensityProcessorActive(bool bEnable)
 {
@@ -1701,6 +1702,7 @@ int PostProcessingService::GetDensityMode()
     return m_spDensity->GetMode();
 }
 MS2_REPLACE_METHOD(0x1416a46a0, PostProcessingService, GetDensityMode, 41, 0x16BD3474);
+#endif  // !MS2_GMS2
 
 // Toggle the outline click (and its step 16).
 // @0x1416a46d0
@@ -1805,7 +1807,9 @@ efd::AsyncResult PostProcessingService::OnInit()
     SetClickActive(8, true);
     SetClickActive(10, true);
 
+#ifndef MS2_GMS2
     m_spProcessor = m_spDensity = NiNew MS2TextureDensityProcessor();
+#endif  // !MS2_GMS2
     if ((CDepthOfFieldManager*)m_spDoF == 0)
     {
         m_spDoF = NiNew CDepthOfFieldManager();

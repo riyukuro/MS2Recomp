@@ -15,6 +15,10 @@
 #include "ms2/placeholder/asobj.h"
 #include "ms2/placeholder/asbutton.h"
 #include "ms2/placeholder/asmultiselecttilecachelist.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/asradiobutton.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/coutpacket.h"
 #include "ms2/placeholder/citem.h"
 #include "ms2/placeholder/citemdata.h"

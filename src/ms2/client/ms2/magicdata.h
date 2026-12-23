@@ -29,6 +29,7 @@ public:
     CMagicData& operator=(const CMagicData& kOther);                // 0x141468f10 (the implicit copy assignment)
     int HasControlPoints();                                            // 0x14145c180 any control point is not the zero point
 
+#ifndef MS2_GMS2
     Vector3 m_ptFireOffset;                                 // +0x18 fireOffsetPosition
     Vector3 m_ptFireFixed;                                  // +0x24 fireFixedPosition
     CString m_strFireNode;                                          // +0x30 fireNode
@@ -56,8 +57,42 @@ public:
     int m_nIgnoreCancelAtSpawnTime;                                 // +0xb0 ignoreCancelAtSpawnTime
     int m_nIgnorePhysxTestInitPosition;                             // +0xb4 ignorePhysxTestInitPosition
     int m_nTraceTargetOffsetPos;                                    // +0xb8 traceTargetOffsetPos
+#else   // MS2_GMS2
+    Vector3 m_ptFireOffset;                         // +0x18
+    Vector3 m_ptFireFixed;                          // +0x24
+    CString m_strFireNode;                          // +0x30
+    float m_fLifeTime;                              // +0x38
+    float m_fDelayTime;                             // +0x3c
+    float m_fSpawnTime;                             // +0x40
+    int m_nIgnoreCancelAtSpawnTime;                 // +0x44
+    float m_fVelocity;                              // +0x48
+    float m_fDistance;                              // +0x4c
+    float m_fSpeed;                                 // +0x50
+    Vector3 m_ptDirection;                          // +0x54
+    float m_fDirRotZ;                               // +0x60
+    float m_fNonTargetMoveDistance;                 // +0x64
+    float m_fDestroyTime;                           // +0x68
+    Vector3 m_ptControl[2];                         // +0x6c
+    float m_fControlRate;                           // +0x84
+    Vector3 m_ptControlEnd;                         // +0x88
+    float m_fTraceTargetDuration;                   // +0x94
+    int m_nTraceTargetOffsetPos;                    // +0x98
+    int m_nLookAtType;                              // +0x9c
+    int m_nCatmullRom;                              // +0xa0
+    int m_nRotation;                                // +0xa4
+    int m_nExplosionByDestroy;                      // +0xa8
+    int m_nIgnorePhysxTestInitPosition;             // +0xac
+    unsigned m_nPiercingAttackInterval;             // +0xb0
+    unsigned char m_nPiercingAttackMaxTargetCount;  // +0xb4
+    unsigned m_nMoveEndHoldDuration;                // +0xb8
+    char m_gmsbc[0x4];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CMagicData, 0xc0);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CMagicData, 0xc0);
+#endif  // MS2_GMS2
 
 // The <type> element of magicPath.xml: the <move> records of one magic id, boxed so the id table can share it. The exe's
 // RTTI calls the element pointer TPtr<CMagicData> and the box TPtredDummy<CAtlArray<TPtr<CMagicData>>>.
@@ -223,7 +258,9 @@ public:
     int m_n534;
     int m_n538;
     int m_n53C;
+#ifndef MS2_GMS2
     __int64 m_nCollision;                                           // +0x540 handle of the debug collision shape
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CMagic, 0x548);
 

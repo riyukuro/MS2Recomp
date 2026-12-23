@@ -14,6 +14,10 @@
 #include "ms2/placeholder/mstime.h"
 #include "ms2/commonfiles/stream.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/optiontable_gms2.h"
+#endif  // MS2_GMS2
+
 // The key of the stat map of CPCData (an enum-like id; only the low 16 bits go out on the wire).
 enum Unk_PcMapKey : unsigned { };
 
@@ -37,7 +41,11 @@ public:
     unsigned char m_a48[0x118];                             // +0x48
     unsigned char m_a160[0x118];                            // +0x160
     unsigned char m_a278[0x118];                            // +0x278
+#ifndef MS2_GMS2
     std::map<Unk_PcMapKey, int> m_map390;                  // +0x390 (key goes out as a short)
+#else   // MS2_GMS2
+    Unk_OptionTable m_map390;
+#endif  // !MS2_GMS2
     CString m_str3a0;                                       // +0x3a0
     CStringW m_str3a8;                                      // +0x3a8
     CStringW m_str3b0;                                      // +0x3b0
@@ -58,7 +66,11 @@ public:
     CStringW m_str420;                                      // +0x420
     CStringW m_str428;                                      // +0x428
     __int64 m_n430;                                         // +0x430
+#ifndef MS2_GMS2
     __int64 m_n438;                                         // +0x438
+#else   // MS2_GMS2
+    static __int64 m_n438;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CPCData, 0x440);
 MS2_CHECK_OFFSET(CPCData, m_str28, 0x28);

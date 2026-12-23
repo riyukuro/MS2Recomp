@@ -159,6 +159,7 @@ bool CInputKeyHandler::IsEnterPressed(bool bAlt)
         return true;
     if (GetKeyTable()->IsActionKeyPressed(0x49408) != 0)
         return true;
+#ifndef MS2_GMS2
     if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xb5) == true)
     {
         if (*reinterpret_cast<unsigned char*>(GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance()))) != 0)
@@ -172,6 +173,13 @@ bool CInputKeyHandler::IsEnterPressed(bool bAlt)
         if (GetKeyTable()->IsActionKeyPressed(0x493e2) != 0)
             return true;
     }
+#else   // MS2_GMS2
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc9) == true
+        && *reinterpret_cast<unsigned char*>(GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance()))) != 0
+        && reinterpret_cast<Unk_KhUI*>(TSingleton<CUIService>::GetInstance())->IsTextFieldFocused() == 0
+        && GetKeyTable()->IsActionKeyPressed(0x493e2) != 0)
+        return true;
+#endif  // !MS2_GMS2
     return false;
 }
 MS2_REPLACE_METHOD(0x14116D890, CInputKeyHandler, IsEnterPressed, 180, 0x2308ADB8);

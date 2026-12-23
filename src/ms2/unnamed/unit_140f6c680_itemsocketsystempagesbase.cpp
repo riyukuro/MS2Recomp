@@ -147,6 +147,10 @@
 #include "ms2/placeholder/asbutton.h"
 #include "ms2/commonfiles/os.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cluaclient.h"
+#endif  // MS2_GMS2
+
 // return types of the getters this unit calls
 class Unk_140166410;
 class Unk_InventoryListener;
@@ -229,6 +233,28 @@ void CreateItemInfoSlot(const CString&, MS2Ptr<CItem>, int, int, int);
 CStringW GetIngredientCountText(unsigned, unsigned);
 void FUN_14141f860(const CString&, int, void*, MS2Ptr<ItemSlotBag::CreateParam>);
 DragSlotBag* FUN_140c54570(const CString&);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMyInfoDialog*, FindMyInfoDialog_x, UIMyInfoDialog, int)
+
+__forceinline DragSlotBag* FindDragSlotBag(const CString& strName)     // FUN_140c54570 is expanded in both users
+{
+    NotifyContext::BindData* pBind = Unk_NotifyContext::FindBinding(strName);
+    DragSlotBag* pBag = 0;
+    if (pBind != 0 && pBind->TypeCast(0x6202736, (void**)&pBag))
+        return pBag;
+    return 0;
+}
+
+__forceinline ItemSlotBag* FindItemSlotBag(const CString& strName)     // the same for FUN_140c54590
+{
+    NotifyContext::BindData* pBind = Unk_NotifyContext::FindBinding(strName);
+    ItemSlotBag* pBag = 0;
+    if (pBind != 0 && pBind->TypeCast(0x620002e, (void**)&pBag))
+        return pBag;
+    return 0;
+}
+#endif  // MS2_GMS2
 void ResizeItemSlotBag(ItemSlotBag*, int);
 class ASItemBag   // C3: member view for the former free stand-ins
 {
@@ -299,12 +325,23 @@ struct Unk_SSGGemEquip {
     int m_nSlot;
     MS2Ptr<TSocketGemStoneInfo> m_spGem;
 };
+#ifndef MS2_GMS2
 struct Unk_SSGGemUnequip {
     Unk_SSGGemUnequip() : m_nItemUid(0), m_nGemUid(0), m_nSlot(0) {}    // 0x140c4de20
     __int64 m_nItemUid;
     __int64 m_nGemUid;
     int m_nSlot;
 };
+#else   // MS2_GMS2
+// the record is the item uid and the slot; the gem uid is not in it
+struct Unk_SSGGemUnequip {
+    Unk_SSGGemUnequip() : m_nItemUid(0), m_nSlot(0) {}
+    __int64 m_nItemUid;
+    int m_nSlot;
+};
+void FUN_1401fb9f0(unsigned char* payload, void* inputPacket);
+void FUN_1401fd190(unsigned char* payload, COutputStream& stream);
+#endif  // !MS2_GMS2
 namespace CCItemSocketSystemPacket {
 // the debug fill-ingredient request (unit_140c4ffa0 declares the same record)
 class ForceFillIngredient {
@@ -423,7 +460,7 @@ void ItemSocketSystemPageBase::vfunc_2()
         Unk_SocketPagePlayer* player = ((class Unk_SocketPagePlayer*)((class WorldService*)(class Unk_SocketPageWorld*)(reinterpret_cast<Unk_SocketPageWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
         if (player != 0)
             ((class CEquipment*)(class Unk_SocketPageInventory*)(((class Unk_SocketPageInventory*)((class PC*)(class Unk_SocketPagePlayer*)(player))->GetEquipment())))->FUN_1411e7660();
-        Unk_SocketPageDialog* dialog = ((class Unk_SocketPageDialog*)FindMyInfoDialog(10001));
+        Unk_SocketPageDialog* dialog = ((class Unk_SocketPageDialog*)FindMyInfoDialog /*GMS2 FindMyInfoDialog_x*/(10001));
         if (dialog != 0)
             ((class UIMyInfoDialog*)(class Unk_SocketPageDialog*)(dialog))->MarkDirty();
     }
@@ -434,21 +471,30 @@ MS2_REPLACE_METHOD(0x140F6C780, ItemSocketSystemPageBase, vfunc_2, 132, 0x78E9C6
 // @0x140f6c810
 void ItemSocketSystemPageBase::vfunc_4(MS2Ptr<AScript> root)
 {
+#ifndef MS2_GMS2
     ((class CItemGemStoneUpgradeTable*)(class CItemGemStoneUpgradeTable*)(GetItemGemStoneUpgradeTable()))->Reload();
+#endif  // !MS2_GMS2
     vfunc_7(root);
     if (m_root.get() != 0)
         m_root->vfunc_3(1);
 }
 MS2_REPLACE_METHOD(0x140F6C810, ItemSocketSystemPageBase, vfunc_4, 168, 0x44925C2B);
 
+#ifndef MS2_GMS2
 // @0x140f6c8c0
 void ItemSocketSystemPageBase::vfunc_6() {}
+#endif  // !MS2_GMS2
 
 // @0x140f6c8d0
 void ItemSocketSystemPageBase::vfunc_7(MS2Ptr<AScript> root)
 {
+#ifndef MS2_GMS2
     if (m_root.get() != 0)
         FUN_140f6d620(1);
+#else   // MS2_GMS2
+    if (m_root.get() != 0)
+        FUN_1412761e0(MS2Ptr<AScript>(m_root), 1);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140F6C8D0, ItemSocketSystemPageBase, vfunc_7, 76, 0xBED2B8DC);
 
@@ -664,7 +710,7 @@ bool ItemSocketSystemPageBase::RemoveItemAt(int index, const CString& name, CAtl
         return false;
     items.RemoveAt(index, 1);
     int count = static_cast<int>(items.GetCount());
-    DragSlotBag* bag = FUN_140c54570(name);
+    DragSlotBag* bag = FUN_140c54570 /*GMS2 FindDragSlotBag*/(name);
     if (bag == 0)
         return false;
     ItemSlotBag* itemBag = dynamic_cast<ItemSlotBag*>(bag);
@@ -682,7 +728,7 @@ bool ItemSocketSystemPageBase::RemoveItemAt(int index, const CString& name, CAtl
 // @0x140f6db00
 bool ItemSocketSystemPageBase::AddItemToBag(MS2Ptr<CItem> item, const CString& name, CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<Unk_SocketPageBag> control)
 {
-    DragSlotBag* bag = FUN_140c54570(name);
+    DragSlotBag* bag = FUN_140c54570 /*GMS2 FindDragSlotBag*/(name);
     if (bag == 0)
         return false;
     int index = static_cast<int>(items.GetCount());
@@ -705,9 +751,15 @@ void ItemSocketSystemPageBase::ClearListSelection(MS2Ptr<Unk_SocketPageBag> cont
 }
 
 // @0x140f6dc70
+#ifndef MS2_GMS2
 void ItemSocketSystemPageBase::BuildIngredientRows(const CString& name, CIngredientContainer& ingredients, ASObj& data, CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, __int64* price, MS2Ptr<SaleParam> sale)
+#else   // MS2_GMS2
+void ItemSocketSystemPageBase::BuildIngredientRows(const CString& name, CIngredientContainer& ingredients, ASObj& data, CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, MS2Ptr<SaleParam> sale)
+#endif  // !MS2_GMS2
 {
+#ifndef MS2_GMS2
     *price = 0;
+#endif  // !MS2_GMS2
     const std::vector<MS2Ptr<CIngredientInfo> >* entries =
         reinterpret_cast<const std::vector<MS2Ptr<CIngredientInfo> >*>(ingredients.FUN_14026c230());
     size_t count = entries->size();
@@ -744,18 +796,26 @@ void ItemSocketSystemPageBase::BuildIngredientRows(const CString& name, CIngredi
         unsigned needed = enabled != 0 ? FUN_140627b80(baseNeeded, rate) : baseNeeded;
         row.SetWStringMember("countText", GetIngredientCountText(owned, needed));
         rows.PushValue(row.GetValue());
+#ifndef MS2_GMS2
         if (owned < needed) {
             if (item->FUN_140526320() != 0)
                 *price += static_cast<unsigned __int64>((needed - owned) * 1000);
         }
+#endif  // !MS2_GMS2
     }
     data.FUN_1409adbe0("ingredient", rows.GetValue());
 }
 
 // @0x140f6e250
+#ifndef MS2_GMS2
 void ItemSocketSystemPageBase::UpdateIngredientCounts(const CString& name, const CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, __int64* price, MS2Ptr<SaleParam> sale)
+#else   // MS2_GMS2
+void ItemSocketSystemPageBase::UpdateIngredientCounts(const CString& name, const CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, MS2Ptr<SaleParam> sale)
+#endif  // !MS2_GMS2
 {
+#ifndef MS2_GMS2
     *price = 0;
+#endif  // !MS2_GMS2
     int rate = 0;
     int enabled = 0;
     if (sale.get() != 0) {
@@ -775,10 +835,12 @@ void ItemSocketSystemPageBase::UpdateIngredientCounts(const CString& name, const
         int baseNeeded = item->GetCount();
         int needed = enabled != 0 ? FUN_140627b80(baseNeeded, rate) : baseNeeded;
         ((class ItemInfoSlot*)(class ItemInfoSlot*)(slot))->SetCountText(owned, needed);
+#ifndef MS2_GMS2
         if (owned < needed) {
             if (item->FUN_140526320() != 0)
                 *price += static_cast<__int64>((needed - owned) * 1000);
         }
+#endif  // !MS2_GMS2
     }
 }
 
@@ -818,7 +880,11 @@ void ItemSocketSystemPageBase::FUN_140f6e700(__int64 uid)
     bool restore = false;
     MS2Ptr<CItem> item = FUN_141425750(uid, &restore);
     if (restore == true)
+#ifndef MS2_GMS2
         SetRestoreInventory();
+#else   // MS2_GMS2
+        m_restoreInventory = true;
+#endif  // !MS2_GMS2
 }
 
 // @0x140f6e780
@@ -1121,7 +1187,7 @@ void ItemSocketSystemPageGemStoneManage::FUN_140f70c70()
             continue;
         m_gems.Add(item);
     }
-    ItemSlotBag* bag = FUN_140c54590(m_gemName);
+    ItemSlotBag* bag = FUN_140c54590 /*GMS2 FindItemSlotBag*/(m_gemName);
     if (bag != 0) {
         ResizeItemSlotBag(bag, (int)m_gems.GetCount());
         if (m_gemControl.get() != 0)
@@ -1192,15 +1258,23 @@ void ItemSocketSystemPageGemStoneManage::FUN_140f71530(int slot)
     unsigned short rate = FUN_140626f20(gemId);
     int costItemId = 0;
     int costCount = 0;
+#ifndef MS2_GMS2
     FUN_1406284f0(rate, m_selected->GetData()->GetSkinType(), &costItemId, &costCount);
+#else   // MS2_GMS2
+    if (!((CLua*)TSingleton<CLuaClient>::GetInstance())->CalcGemStonePutOffPrice(m_selected->GetRarity(), rate, m_selected->GetData()->GetSkinType(), &costItemId, &costCount))
+        return;
+#endif  // !MS2_GMS2
     MS2Ptr<CMsgBoxData> box(0);
     int shown = slot + 1;
     bool lack = false;
+#ifndef MS2_GMS2
     __int64 fee = 0;
+#endif  // !MS2_GMS2
     int itemId = TSingleton<CItemDataTable>::GetInstance()->GetTagItemId((ItemTagKey)costItemId);
     if (costCount > 0) {
         int grade = GetItemRank(itemId);
         int have = g_143ab2a90.GetItemCountByTag(costItemId, grade);
+#ifndef MS2_GMS2
         if (have < costCount) {
             if (costItemId == 0x60) {
                 unsigned missing = costCount - have;
@@ -1211,11 +1285,16 @@ void ItemSocketSystemPageGemStoneManage::FUN_140f71530(int slot)
                 lack = true;
             }
         }
+#else   // MS2_GMS2
+        lack = have < costCount;
+#endif  // !MS2_GMS2
         CStringW name = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, itemId);
         CStringW msg = FUN_14028dfa0(L"s_itemsocketsystem_msg_ask_gemstone_put_off", shown, costCount);
+#ifndef MS2_GMS2
         if (fee != 0)
             msg.Append(L"\n" + FUN_14028dfa0(L"s_itemenchant_fee", FUN_1409404f0(fee)));
-        box = CreateMessageBox(0x1a, msg, 0, L"");
+#endif  // !MS2_GMS2
+        box = CreateMessageBox(0x1a /*GMS2 0x19*/, msg, 0, L"");
         if (box == 0)
             return;
         CStringW countText;
@@ -1233,7 +1312,11 @@ void ItemSocketSystemPageGemStoneManage::FUN_140f71530(int slot)
     }
     box->FUN_141a024a0(0);
     box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &ItemSocketSystemPageGemStoneManage::FUN_140f72c80));
+#ifndef MS2_GMS2
     box->Append<int>(slot);
+#else   // MS2_GMS2
+    ((ATL::CAtlArray<CStringW>*)(void*)(&box->m_args))->Add(FUN_140719630(slot));     // Append<int>, expanded here
+#endif  // !MS2_GMS2
     FUN_140f73320(box.operator->(), lack);
     FUN_140d73c60(box);
 }
@@ -1300,6 +1383,10 @@ void ItemSocketSystemPageGemStoneManage::FUN_140f72460(CInPacket* packet)
     if (info == 0)
         return;
     int nSlot = result.m_nSlot;
+
+#ifdef MS2_GMS2
+    item->GetSocket()->SetGemInfo(nSlot, MS2Ptr<TSocketGemStoneInfo>(info));
+#endif  // MS2_GMS2
     ClearListSelection(m_gemControl);
     MS2Ptr<CGemStoneItem> record = GetGemAt(m_sockets, nSlot);
     if (record == 0)
@@ -1323,13 +1410,21 @@ void ItemSocketSystemPageGemStoneManage::FUN_140f727e0(CInPacket* packet)
     if (m_root == 0)
         return;
     Unk_SSGGemUnequip result;
+#ifndef MS2_GMS2
     FUN_140628be0(result, *packet);
+#else   // MS2_GMS2
+    FUN_1401fb9f0((unsigned char*)&result, packet);
+#endif  // !MS2_GMS2
     __int64 nItemUid = result.m_nItemUid;
     bool restore = false;
     MS2Ptr<CItem> item = FUN_141425750(nItemUid, &restore);
     if (item == 0 || item->GetSocket() == 0)
         return;
     int nSlot = result.m_nSlot;
+
+#ifdef MS2_GMS2
+    item->GetSocket()->RemoveGem(nSlot);
+#endif  // MS2_GMS2
     ClearListSelection(m_gemControl);
     MS2Ptr<CGemStoneItem> record = GetGemAt(m_sockets, nSlot);
     if (record == 0)
@@ -1406,7 +1501,11 @@ bool ItemSocketSystemPageGemStoneManage::FUN_140f72c80(int button, const CMsgBox
         msg.m_nSlot = slot;
         COutPacket out(static_cast<int>(SendOp::ItemSocketSystem), 0);
         out.Encode1(10);
+#ifndef MS2_GMS2
         FUN_140628b70(msg, out);
+#else   // MS2_GMS2
+        FUN_1401fd190((unsigned char*)&msg, out);
+#endif  // !MS2_GMS2
         FUN_140710590(out);
     }
     return true;
@@ -1813,7 +1912,9 @@ void ItemSocketSystemPageGemStoneUpgrade::FUN_140f76970()
     if (player != 0)
         bonus = (unsigned)(reinterpret_cast<CEquipment*>(((class Unk_SocketPageInventory*)((class PC*)(class Unk_SocketPagePlayer*)(player))->GetEquipment()))->GetAbilityRate((SAType)0xac) * 10000.0f);
     int sale = FUN_140627a20(row->m_nMask, &rate, bonus);
+#ifndef MS2_GMS2
     __int64 fee = 0;
+#endif  // !MS2_GMS2
     size_t count = m_ingredients.GetCount();
     for (size_t i = 0; i < count; ++i) {
         MS2Ptr<CItem> ingredient(m_ingredients.GetAt(i));
@@ -1823,18 +1924,22 @@ void ItemSocketSystemPageGemStoneUpgrade::FUN_140f76970()
         int need = sale != 0 ? FUN_140627b80(baseNeed, rate) : baseNeed;
         int have = GetOwnedItemCount(ingredient, m_selected);
         if (have < need) {
+#ifndef MS2_GMS2
             if (ingredient->FUN_140526320()) {
                 fee = (need - have) * 1000;
                 continue;
             }
+#endif  // !MS2_GMS2
             FUN_1412752d0(L"s_itemsocketsystem_error_lack_price", 1);
             return;
         }
     }
+#ifndef MS2_GMS2
     if (DAT_143ab2898 < fee) {
         FUN_1412752d0(L"s_itemsocketsystem_error_lack_price", 1);
         return;
     }
+#endif  // !MS2_GMS2
     CCItemSocketSystemPacket::GemStoneUpgrade msg;
     msg.m_nGemUid = uid;
     if (record.get() != 0) {
@@ -1938,9 +2043,14 @@ void ItemSocketSystemPageGemStoneUpgrade::FUN_140f77950(ASObj& data)
             bonus = (unsigned)(reinterpret_cast<CEquipment*>(((class Unk_SocketPageInventory*)((class PC*)(class Unk_SocketPagePlayer*)(player))->GetEquipment()))->GetAbilityRate((SAType)0xac) * 10000.0f);
         sale->enabled = FUN_140627a20(row->m_nMask, reinterpret_cast<unsigned*>(&sale->rate), bonus);
     }
+#ifndef MS2_GMS2
     __int64 fee = 0;
     BuildIngredientRows(m_ingredientsName, static_cast<Unk_GemStoneUpgradeRow*>(row.get())->m_ingredients, data,
                   m_ingredients, m_selected, &fee, sale);
+#else   // MS2_GMS2
+    BuildIngredientRows(m_ingredientsName, static_cast<Unk_GemStoneUpgradeRow*>(row.get())->m_ingredients, data,
+                  m_ingredients, m_selected, sale);
+#endif  // !MS2_GMS2
     int icon = 0x405;
     int flags = 0x20;
     int linked = row->m_nLinked;
@@ -1948,10 +2058,12 @@ void ItemSocketSystemPageGemStoneUpgrade::FUN_140f77950(ASObj& data)
     CreateItemInfoSlot(m_nextName, m_next, 0, icon, flags);
     data.SetWStringMember("newItemName", m_next->FUN_140528160());
     data.SetStringMember("newItemBinding", m_nextName);
+#ifndef MS2_GMS2
     if (fee != 0) {
         CStringW text = FUN_14028dfa0(CStringW(L"s_itemenchant_fee"), FUN_1409404f0(fee));
         data.SetWStringMember("upgradeFee", text);
     }
+#endif  // !MS2_GMS2
     CStringW desc;
     if (sale.get() != 0) {
         if (sale->enabled == 1) {
@@ -1982,8 +2094,12 @@ void ItemSocketSystemPageGemStoneUpgrade::FUN_140f78110(MS2Ptr<CItem> item)
             bonus = (unsigned)(reinterpret_cast<CEquipment*>(((class Unk_SocketPageInventory*)((class PC*)(class Unk_SocketPagePlayer*)(player))->GetEquipment()))->GetAbilityRate((SAType)0xac) * 10000.0f);
         sale->enabled = FUN_140627a20(row->m_nMask, reinterpret_cast<unsigned*>(&sale->rate), bonus);
     }
+#ifndef MS2_GMS2
     __int64 fee = 0;
     UpdateIngredientCounts(m_ingredientsName, m_ingredients, item, &fee, sale);
+#else   // MS2_GMS2
+    UpdateIngredientCounts(m_ingredientsName, m_ingredients, item, sale);
+#endif  // !MS2_GMS2
     if (MS2Ptr<ASMovieClip> content = m_root->FUN_1409b4560("m_content")) {
         MS2Ptr<ASTextField> desc = content->FUN_1409b4620("m_saleDesc");
         if (desc.get() != 0) {
@@ -1994,12 +2110,14 @@ void ItemSocketSystemPageGemStoneUpgrade::FUN_140f78110(MS2Ptr<CItem> item)
             }
             desc->SetTextHTMLW(text);
         }
+#ifndef MS2_GMS2
         // the fee text goes to the sale text field, as in the exe
         MS2Ptr<ASTextField> feeField = content->FUN_1409b4620("m_upgradeFee");
         if (feeField.get() != 0) {
             CStringW text = FUN_14028dfa0(L"s_itemenchant_fee", FUN_1409404f0(fee));
             desc->SetTextHTMLW(text);
         }
+#endif  // !MS2_GMS2
     }
 }
 
@@ -2093,8 +2211,12 @@ void ItemSocketSystemPageGemStoneUpgrade::FUN_140f78f30(CInPacket*)
             bonus = (unsigned)(reinterpret_cast<CEquipment*>(((class Unk_SocketPageInventory*)((class PC*)(class Unk_SocketPagePlayer*)(player))->GetEquipment()))->GetAbilityRate((SAType)0xac) * 10000.0f);
         sale->enabled = FUN_140627a20(row->m_nMask, reinterpret_cast<unsigned*>(&sale->rate), bonus);
     }
+#ifndef MS2_GMS2
     __int64 fee = 0;
     UpdateIngredientCounts(m_ingredientsName, m_ingredients, m_selected, &fee, sale);
+#else   // MS2_GMS2
+    UpdateIngredientCounts(m_ingredientsName, m_ingredients, m_selected, sale);
+#endif  // !MS2_GMS2
 }
 
 // @0x140f79210

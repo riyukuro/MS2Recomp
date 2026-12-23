@@ -29,10 +29,16 @@ class ItemDropPicker
 public:
     struct Entry
     {
+#ifndef MS2_GMS2
         Entry() : weight(0), index(0) {}
+#else   // MS2_GMS2
+        Entry() : weight(0) {}
+#endif  // !MS2_GMS2
         T value;
         unsigned weight;
+#ifndef MS2_GMS2
         int index;                                          // insertion order
+#endif  // !MS2_GMS2
     };
 
     ItemDropPicker() : m_total(0) {}
@@ -45,9 +51,12 @@ public:
         Entry entry;
         entry.value = value;
         entry.weight = weight;
+#ifndef MS2_GMS2
         entry.index = (int)m_entries.size();
+#endif  // !MS2_GMS2
         m_entries.insert(std::make_pair(m_total, entry));
     }
+#ifndef MS2_GMS2
     bool Pick(Entry& out) const
     {
         if (m_total == 0)
@@ -69,6 +78,19 @@ public:
         }
         return false;
     }
+#else   // MS2_GMS2
+    bool Pick(T& out) const
+    {
+        if (m_total == 0)
+            return false;
+        unsigned roll = FUN_140767ff0() % m_total + 1;
+        typename std::map<unsigned, Entry>::const_iterator it = m_entries.lower_bound(roll);
+        if (it == m_entries.end())
+            return false;
+        out = it->second.value;
+        return true;
+    }
+#endif  // !MS2_GMS2
     bool Query(T value)
     {
         for (typename std::map<unsigned, Entry>::const_iterator it = m_entries.begin(); it != m_entries.end(); ++it)
@@ -104,7 +126,11 @@ public:
                 remainder += weight;
                 continue;
             }
+#ifndef MS2_GMS2
             unsigned scaled = weight * rate;
+#else   // MS2_GMS2
+            unsigned scaled = (int)(weight * rate);
+#endif  // !MS2_GMS2
             Register(scaled, it->second.value);
             remainder -= scaled - weight;
         }
@@ -155,9 +181,14 @@ class ItemDropData;
 class ItemDropFilter
 {
 public:
+#ifndef MS2_GMS2
     virtual bool Accept(ItemDropData* pData) = 0;
+#else   // MS2_GMS2
+    virtual BOOL Accept(class CItemDrop* pDrop) = 0;
+#endif  // !MS2_GMS2
 };
 
+#ifndef MS2_GMS2
 class ItemDropData : public CPtred
 {
 public:
@@ -472,3 +503,6 @@ private:
 };
 MS2_CHECK_SIZE(ItemDropTable, 0x110);
 MS2_CHECK_OFFSET(ItemDropTable, m_lock, 0xd0);
+#else   // MS2_GMS2
+#include "ms2/commonfiles/itemdroptable_gms2.h"
+#endif  // !MS2_GMS2

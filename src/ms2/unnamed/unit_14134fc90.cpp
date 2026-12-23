@@ -45,11 +45,20 @@ class Unk_DemolishWorld
 public:
     Unk_DemolishPC* GetLocalPlayer();                            // the local player
 };
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void* GetLocalPlayer();   // C3: the real member (0x141bd0cc0, the local player)
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
     MS2Ptr<CFieldDataCli> GetFieldData();   // C3: the real member (0x141bd30a0, copy of m_298)
 };
 
@@ -64,6 +73,10 @@ class Unk_AkoHouseSvc   // C3: member view for the former free stand-ins
 public:
     static class Unk_AkoHouseSvc* GetInstance();
 };
+
+#ifdef MS2_GMS2
+inline Unk_AkoHouseSvc* Unk_AkoHouseSvc::GetInstance() { return reinterpret_cast<Unk_AkoHouseSvc*>(TSingleton<CubeMapInformationService>::s_instance); }
+#endif  // MS2_GMS2
 
 // The notice dispatcher (FUN_140939a10).
 class Unk_SingletonObj* FUN_140939a10();   // the NotifySystem instance (0x140939a10, the definer's signature)

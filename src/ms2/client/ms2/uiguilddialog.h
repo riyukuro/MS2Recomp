@@ -93,6 +93,11 @@ public:
     void FUN_141973220();                                       // the raid history
     void UpdateChampionshipInfo();                                       // the championship info
     void UpdateAttendBackground();                                       // show the attendance mark
+
+#ifdef MS2_GMS2
+    void ShowAttendBackground();   // the body of UpdateAttendBackground, expanded at its callers in this file
+    void InitializePages();        // the body of InitializeGuildDialog, the same way
+#endif  // MS2_GMS2
     void FUN_141973b20(const CStringW& strName);                // refresh a member's row
     void RemoveMember(const CStringW& strName);                // "removeMember"
     void RefreshMembersOfGrade(int nGrade);                             // grade renamed: refresh its members
@@ -109,6 +114,10 @@ public:
     bool OnCreateGuild(const CStringW& strName);                // "createGuild"
     bool OnChangeNotify(const CStringW& strText);                // "changeNotify"
     bool OnChangeMemo(const CStringW& strName);                // request by name ("changeMemo")
+
+#ifdef MS2_GMS2
+    bool OnExtendCapacity();                                   // "extendCapacity"
+#endif  // MS2_GMS2
     bool OnBreakGuild();                                       // request a refresh
     bool OpenRealtimeRankPage();                                       // open the realtime rank page
     bool OpenRankPage();                                       // open the rank page

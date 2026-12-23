@@ -49,9 +49,9 @@ unsigned short FUN_140ba4b30(class Unk_ALConstU16* p);   // C3: was a Unk_AdvCfg
 class Unk_AdvGlobals
 {
 public:
-    char m_pad_0000[0x91e8];
+    char m_pad_0000[0x91e8 /*GMS2 0x99d8*/];
     Unk_AdvCfgExp m_91e8;
-    char m_pad_91e9[0x9298 - 0x91e9];
+    char m_pad_91e9[0x9298 /*GMS2 0x9a88*/ - 0x91e9 /*GMS2 0x99d9*/];
     Unk_AdvCfgLevel m_9298;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -89,8 +89,10 @@ public:
 };
 
 // The null tests of m_30 / the holder come from other units.
+#ifndef MS2_GMS2
 template <> bool MS2Ptr<AScript>::operator==(AScript* p) const;
 template <> MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName);
+#endif  // !MS2_GMS2
 MS2Ptr<ASGameEntity> CreateGameEntity(int nUiId, const Scaleform::GFx::Value& root);
 struct Unk_AdvPtrView { void* m_pad_00; void* m_p; };
 
@@ -289,12 +291,14 @@ MS2Ptr<ASGameEntity>& MovePtr(MS2Ptr<ASGameEntity>& kDst, MS2Ptr<ASGameEntity>& 
 }
 
 // @0x140ba7930
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName)
 {
     if (m_30 == 0)
         return MS2Ptr<ASMovieClip>(0);
     return m_30->FUN_1409b4560(strName);
 }
+#endif  // !MS2_GMS2
 
 // @0x140ba79c0
 Scaleform::GFx::Value Unk_AdvEntity::FUN_140ba79c0(const char* szMethod, float a1, float a2, CStringW a3, bool a4)

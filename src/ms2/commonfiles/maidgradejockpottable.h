@@ -68,7 +68,11 @@ public:
     int Load();                                 // 0x1406847c0
     double GetJackpotRate(int nGrade);          // 0x140684b00
     double GetFeelRate(int nGrade, int nFeel);  // 0x140684b60
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x14068a360
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x14068dec0
     static bool s_bInit;                        // 0x143ab03c0
 
@@ -88,7 +92,11 @@ public:
     int Load();                                 // 0x140684ea0
     int Validate();                             // 0x1406855a0
     MS2Ptr<CMaidRecipe> Find(int nId);          // 0x1406855c0
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x14068a4c0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x14068dee0
     static bool s_bInit;                        // 0x143ab03d0
 
@@ -107,7 +115,11 @@ public:
     int Load();                                 // 0x140685760
     RecipeList Find(int nGroupId);              // 0x140685da0
     int GetRequireLevel(int nGroupId, int nRecipeId, int& rnLevel);   // 0x140685e60
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x14068a410
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x14068ded0
     static bool s_bInit;                        // 0x143ab03e0
 

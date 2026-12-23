@@ -112,7 +112,7 @@ void UIUGCCubeBillDialog::OnLoadComplete()
         CStringW strAmount = FUN_1418fec00(nPayType, nAmount, bAlt);
         if (nPayType == 1)
         {
-            ((class AScript&)(obj)).SetWStringMember("meso", CStringW(strAmount));
+            ((class AScript&)(obj)).SetWStringMember /*GMS2 .PutWString*/("meso", CStringW(strAmount));
         }
         else if (nPayType == 3)
         {
@@ -138,8 +138,8 @@ void UIUGCCubeBillDialog::OnLoadComplete()
                         int nType = kRow.first;
                         __int64 nMoney = kRow.second;
                         ASObj objRow(2);
-                        ((class AScript&)(objRow)).SetWStringMember("name", FUN_1418fe5d0(nType));
-                        ((class AScript&)(objRow)).SetWStringMember("money", FUN_1418fec00(3, nMoney, bAlt));
+                        ((class AScript&)(objRow)).SetWStringMember /*GMS2 .PutWString*/("name", FUN_1418fe5d0(nType));
+                        ((class AScript&)(objRow)).SetWStringMember /*GMS2 .PutWString*/("money", FUN_1418fec00(3, nMoney, bAlt));
                         arrMerats.PushValue(objRow.GetValue());
                     }
                     obj.FUN_140c16160("merats", ASArray(arrMerats));

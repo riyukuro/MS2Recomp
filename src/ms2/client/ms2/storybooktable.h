@@ -52,7 +52,11 @@ public:
     CStoryBookDataPtr GetData(int nId);     // 0x14180c400 the book for an id (null when missing)
     int GetMaxPage(int nId);                // 0x14180c490 the book's highest page number (0 when missing)
 
+#ifndef MS2_GMS2
     static void CheckInit();                // 0x14180cea0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);            // 0x14180eb20
 
     static bool s_bInit;                    // DAT_143aeef28

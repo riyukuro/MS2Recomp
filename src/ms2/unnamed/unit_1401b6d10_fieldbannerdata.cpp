@@ -242,6 +242,7 @@ void CFieldBannerData::GetBannersOfField(int nFieldId, ATL::CRBMap<unsigned, Unk
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1401b8430
 void CFieldBannerData::CheckInit()
 {
@@ -252,6 +253,7 @@ void CFieldBannerData::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1401ba590
 void CFieldBannerData::SetInit(bool b)

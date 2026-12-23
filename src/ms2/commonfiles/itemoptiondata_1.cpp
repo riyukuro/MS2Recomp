@@ -11,6 +11,10 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/ms2recover.h"
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/stat.h"
+#endif  // MS2_GMS2
+
 static CString s_sortNames[]={"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
 
 // The option table (CItemOptionTable; GetItemOptionTable returns the singleton).
@@ -29,6 +33,7 @@ template<class Map> void CopyEnchantMap(Map& to,const Map& from) {
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1405caed0
 CItemOption::CItemOption(unsigned nItemId) : m_nItemId(nItemId) {
     ClearAll();
@@ -191,7 +196,7 @@ int CItemOption::HasSpecialAbility() {
     const Unk_SpecialAbilityMap& kMap=g_kSpecialAbilityMap;
     for (POSITION pos=kMap.GetStartPosition();pos;kMap.GetNext(pos)) {
         Unk_SocketSpecialStat eStat=kMap.GetKeyAt(pos);
-        for (size_t i=0;i<5;i++) {
+        for (size_t i=0;i<5 /*GMS2 9*/;i++) {
             MS2Ptr<BaseOption> spOption=GetSpecialOption((int)i,eStat);
             if (spOption.get()!=0) return 1;
         }
@@ -205,7 +210,7 @@ void CItemOption::CollectSpecialAbilityValues(ATL::CAtlMap<unsigned, unsigned sh
     for (POSITION pos=kMap.GetStartPosition();pos;kMap.GetNext(pos)) {
         Unk_SocketSpecialStat eStat=kMap.GetKeyAt(pos);
         unsigned nAbility=kMap.GetValueAt(pos);
-        for (size_t i=0;i<5;i++) {
+        for (size_t i=0;i<5 /*GMS2 9*/;i++) {
             MS2Ptr<BaseOption> spOption=GetSpecialOption((int)i,eStat);
             if (spOption.get()!=0) {
                 unsigned short nValue=0;
@@ -302,5 +307,334 @@ bool CItemOption::HasSameGroupOptions(int nGroup, CItemOption* pOther) const {
     }
     return true;
 }
+#else   // MS2_GMS2
+extern std::vector<StatDefinition> s_definitions;              // stat.cpp
+extern std::vector<SpecialAbilityInfo> DAT_143ab1a40;           // specialability.cpp
+// The display order of the options by name and kind (a record of the option table).
+class Unk_OptionOrder : public CPtred { public: int GetOrder(int nKind, CString strName); };
+class Unk_OptionOrderOwner { public: MS2Ptr<Unk_OptionOrder> GetOptionOrder(); };
+unsigned short gms2_GetOptionLevel(int nCount, int nIndex);    // the enchant level from which the option of a place counts
+int FindStatByName(const CString& strName);
+unsigned FUN_14081d260(const CString& strName);     // the special stat of a name
+
+// The copy that Clone expands; the group functions call theirs.
+template<class Map> __forceinline void CopyOptionMap(Map& to,const Map& from) {
+    for (POSITION pos=from.GetStartPosition();pos;from.GetNext(pos)) {
+        to.SetAt(from.GetKeyAt(pos),from.GetValueAt(pos));
+    }
+}
+
+// @gms 0x14037b010 ??0CItemOption@@QEAA@XZ
+CItemOption::CItemOption() {
+    ClearAll();
+}
+
+// @gms 0x14037b0b0 ?Clone@CItemOption@@QEAA?AV?$MS2Ptr@VCItemOption@@@@XZ
+MS2Ptr<CItemOption> CItemOption::Clone() {
+    MS2Ptr<CItemOption> spCopy(new CItemOption());
+    spCopy->SetGroup3Active(m_bGroup3);
+    spCopy->SetItem(m_nItemId,m_nRank);
+    for (int i=0;i<9;i++) {
+        CopyOptionMap(spCopy->m_aStat[i],m_aStat[i]);
+        CopyOptionMap(spCopy->m_aSpecial[i],m_aSpecial[i]);
+        spCopy->m_aMergeId[i]=m_aMergeId[i];
+    }
+    return spCopy;
+}
+
+// @gms 0x14037b350 ?ClearAll@CItemOption@@QEAAXXZ
+void CItemOption::ClearAll() {
+    m_bGroup3=false;
+    m_nItemId=0;
+    m_nRank=0;
+    for (int i=0;i<9;i++) {
+        m_aStat[i].RemoveAll();
+        m_aSpecial[i].RemoveAll();
+        m_aMergeId[i]=0;
+    }
+}
+
+// @gms 0x14037b3c0 ?ClearGroups@CItemOption@@QEAAXXZ
+void CItemOption::ClearGroups() {
+    for (int i=0;i<9;i++) {
+        m_aStat[i].RemoveAll();
+        m_aSpecial[i].RemoveAll();
+        m_aMergeId[i]=0;
+    }
+}
+
+// @gms 0x14037b430 ?ClearGroup@CItemOption@@QEAAXH@Z
+void CItemOption::ClearGroup(int nGroup) {
+    if (nGroup<0 || nGroup>=9) return;
+    m_aStat[nGroup].RemoveAll();
+    m_aSpecial[nGroup].RemoveAll();
+    m_aMergeId[nGroup]=0;
+}
+
+// @gms 0x14037b490 ?SetGroup3Active@CItemOption@@QEAAX_N@Z
+void CItemOption::SetGroup3Active(bool bActive) {
+    m_bGroup3=bActive;
+}
+
+// @gms 0x14037b4a0 ?TrySetStatOption@CItemOption@@QEAAHHHV?$MS2Ptr@VStatOption@@@@@Z
+int CItemOption::TrySetStatOption(int nGroup, int nStat, MS2Ptr<StatOption> spOption) {
+    if (!spOption->IsSet()) return 0;
+    m_aStat[nGroup].SetAt(nStat,spOption);
+    return 1;
+}
+
+// @gms 0x14037b5a0 ?TrySetSpecialOption@CItemOption@@QEAAHHIV?$MS2Ptr@VSpecialOption@@@@@Z
+int CItemOption::TrySetSpecialOption(int nGroup, unsigned nStat, MS2Ptr<SpecialOption> spOption) {
+    if (!spOption->IsSet()) return 0;
+    m_aSpecial[nGroup].SetAt(reinterpret_cast<const Unk_SocketSpecialStat&>(nStat),spOption);
+    return 1;
+}
+
+// @gms 0x14037b6a0 ?SetItem@CItemOption@@QEAAXIH@Z
+void CItemOption::SetItem(unsigned nItemId, int nRank) {
+    m_nItemId=nItemId;
+    m_nRank=nRank;
+}
+
+// @gms 0x14037b6b0 ?GetItemId@CItemOption@@QEAAIXZ
+unsigned CItemOption::GetItemId() {
+    return m_nItemId;
+}
+
+// @gms 0x14037b6c0 ?GetRank@CItemOption@@QEAAHXZ
+int CItemOption::GetRank() {
+    return m_nRank;
+}
+
+// @gms 0x14037b6d0 ?SetMergeId@CItemOption@@QEAAXHH@Z
+void CItemOption::SetMergeId(int nValue, int nGroup) {
+    if (nGroup<0 || nGroup>=9) return;
+    m_aMergeId[nGroup]=nValue;
+}
+
+// @gms 0x14037b6f0 ?GetMergeId@CItemOption@@QEAAHH@Z
+int CItemOption::GetMergeId(int nGroup) {
+    if (nGroup<0 || nGroup>=9) return 0;
+    return m_aMergeId[nGroup];
+}
+
+// @gms 0x14037b710 ?SumStatValue@CItemOption@@QEAA?AV?$MS2Ptr@VStatOption@@@@IH@Z
+MS2Ptr<StatOption> CItemOption::SumStatValue(unsigned nType, int bActiveOnly) {
+    MS2Ptr<StatOption> spSum(new StatOption);
+    for (size_t i=0;i<9;i++) {
+        MS2Ptr<StatOption> spOption=GetStatOption((int)i,nType);
+        if (spOption!=0 && (spOption->m_n18!=0 || !bActiveOnly)) {
+            if (spOption->HasValue ()) spSum->m_nValue+=spOption->m_nValue;
+            if (spOption->HasRate()) spSum->m_fRate=spOption->m_fRate+spSum->m_fRate;
+        }
+    }
+    return spSum;
+}
+
+// @gms 0x14037b890 ?GetStatOption@CItemOption@@QEAA?AV?$MS2Ptr@VStatOption@@@@HH@Z
+MS2Ptr<StatOption> CItemOption::GetStatOption(int nGroup, int nStat) {
+    if (nGroup==3 && !m_bGroup3) return MS2Ptr<StatOption>(0);
+    Unk_EnchantMap::CPair* pPair=m_aStat[nGroup].Lookup(nStat);
+    if (pPair==NULL) return MS2Ptr<StatOption>(0);
+    return pPair->m_value;
+}
+
+// @gms 0x14037b900 ?SumSpecialValue@CItemOption@@QEAA?AV?$MS2Ptr@VSpecialOption@@@@IH@Z
+MS2Ptr<SpecialOption> CItemOption::SumSpecialValue(unsigned nType, int bActiveOnly) {
+    MS2Ptr<SpecialOption> spSum(new SpecialOption);
+    for (size_t i=0;i<9;i++) {
+        MS2Ptr<SpecialOption> spOption=GetSpecialOption((int)i,nType);
+        if (spOption!=0 && (spOption->m_n18!=0 || !bActiveOnly))
+            spSum->Accumulate(spOption);
+    }
+    return spSum;
+}
+
+// @gms 0x14037ba60 ?GetSpecialOption@CItemOption@@QEAA?AV?$MS2Ptr@VSpecialOption@@@@HI@Z
+MS2Ptr<SpecialOption> CItemOption::GetSpecialOption(int nGroup, unsigned nType) {
+    Unk_SocketSpecialMap::CPair* pPair=m_aSpecial[nGroup].Lookup(reinterpret_cast<const Unk_SocketSpecialStat&>(nType));
+    if (pPair==NULL) return MS2Ptr<SpecialOption>(0);
+    return pPair->m_value;
+}
+
+// @gms 0x14037bad0 ?GetStatMap@CItemOption@@QEAAAEAV?$CAtlMap@HV?$MS2Ptr@VStatOption@@@@UUnk_EnchantKeyTraits@@V?$CElementTraits@V?$MS2Ptr@VStatOption@@@@@ATL@@@ATL@@H@Z
+Unk_EnchantMap& CItemOption::GetStatMap(int nGroup) {
+    return m_aStat[nGroup];
+}
+
+// @gms 0x14037baf0 ?GetSpecialMap@CItemOption@@QEAAAEAV?$CAtlMap@W4Unk_SocketSpecialStat@@V?$MS2Ptr@VSpecialOption@@@@V?$CElementTraits@W4Unk_SocketSpecialStat@@@ATL@@V?$CElementTraits@V?$MS2Ptr@VSpecialOption@@@@@4@@ATL@@H@Z
+Unk_SocketSpecialMap& CItemOption::GetSpecialMap(int nGroup) {
+    return m_aSpecial[nGroup];
+}
+
+// @gms 0x14037bb10 ?FUN_1405cb900@CItemOption@@QEAAXHHAEAV?$CRBMap@IV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@I@2@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@ATL@@@Z
+void CItemOption::FUN_1405cb900(int nGroup, int nKind, Unk_OptionTextMap& kOut) {
+    for (POSITION pos=m_aStat[nGroup].GetStartPosition();pos;m_aStat[nGroup].GetNext(pos)) {
+        int nStat=m_aStat[nGroup].GetKeyAt(pos);
+        MS2Ptr<StatOption> spOption=m_aStat[nGroup].GetValueAt(pos);
+        CString strName;
+        if (spOption->HasRate()) strName=s_definitions[nStat].m_strRate;
+        else if (spOption->HasValue ()) strName=s_definitions[nStat].m_strValue;
+        unsigned nOrder=reinterpret_cast<Unk_OptionOrderOwner*>(GetItemOptionTable())->GetOptionOrder()->GetOrder(nKind,strName);
+        CString strKey((const char*)GetStatName((unsigned)nStat));
+        kOut.SetAt(nOrder,strKey);
+    }
+    for (POSITION pos=m_aSpecial[nGroup].GetStartPosition();pos;m_aSpecial[nGroup].GetNext(pos)) {
+        Unk_SocketSpecialStat eStat=m_aSpecial[nGroup].GetKeyAt(pos);
+        MS2Ptr<SpecialOption> spOption=m_aSpecial[nGroup].GetValueAt(pos);
+        CString strName;
+        if (spOption->HasRate()) strName=DAT_143ab1a40[eStat].m_strRate;
+        else if (spOption->HasValue ()) strName=DAT_143ab1a40[eStat].m_strValue;
+        unsigned nOrder=reinterpret_cast<Unk_OptionOrderOwner*>(GetItemOptionTable())->GetOptionOrder()->GetOrder(nKind,strName);
+        CString strKey((const char*)FUN_14081d380(eStat));
+        kOut.SetAt(nOrder,strKey);
+    }
+}
+
+// @gms 0x14037bf50 ?UpdateActiveOptions@CItemOption@@QEAAXG@Z
+void CItemOption::UpdateActiveOptions(unsigned short nLevel) {
+    Unk_OptionTextMap kNames;
+    FUN_1405cb900(2,3,kNames);
+    int nIndex=0;
+    int nCount=(int)kNames.GetCount();
+    for (POSITION pos=kNames.GetHeadPosition();pos;kNames.GetNext(pos)) {
+        int bActive=nLevel>=gms2_GetOptionLevel(nCount,nIndex);
+        const CString& strName=kNames.GetValueAt(pos);
+        int nStat=FindStatByName(strName);
+        if (nStat!=0x23) {
+            MS2Ptr<StatOption> spOption;
+            if (m_aStat[2].Lookup(nStat,spOption)) spOption->m_n18=bActive;
+            nIndex++;
+        }
+        else {
+            unsigned nSpecial=FUN_14081d260(strName);
+            if (nSpecial!=0xb4) {
+                MS2Ptr<SpecialOption> spOption;
+                if (m_aSpecial[2].Lookup(reinterpret_cast<const Unk_SocketSpecialStat&>(nSpecial),spOption)) spOption->m_n18=bActive;
+                nIndex++;
+            }
+        }
+    }
+}
+
+// @gms 0x14037c210 ?GetGroupOptionCount@CItemOption@@QEAAHH@Z
+int CItemOption::GetGroupOptionCount(int nGroup) {
+    return (int)(m_aStat[nGroup].GetCount()+m_aSpecial[nGroup].GetCount());
+}
+
+// @gms 0x14037c230 ?HasAbilitySpecial@CItemOption@@QEBAHH@Z
+BOOL CItemOption::HasAbilitySpecial(int nGroup) const {
+    const Unk_SocketSpecialMap& kMap=m_aSpecial[nGroup];
+    for (POSITION pos=kMap.GetStartPosition();pos;kMap.GetNext(pos)) {
+        if (FUN_14081d830(kMap.GetKeyAt(pos))!=0) return TRUE;
+    }
+    return FALSE;
+}
+
+// @gms 0x14037c300 ?HasSpecialAbility@CItemOption@@QEAAHXZ
+int CItemOption::HasSpecialAbility() {
+    const Unk_SpecialAbilityMap& kMap=g_kSpecialAbilityMap;
+    for (POSITION pos=kMap.GetStartPosition();pos;kMap.GetNext(pos)) {
+        Unk_SocketSpecialStat eStat=kMap.GetKeyAt(pos);
+        for (size_t i=0;i<9;i++) {
+            MS2Ptr<SpecialOption> spOption=GetSpecialOption((int)i,eStat);
+            if (spOption!=0) return 1;
+        }
+    }
+    return 0;
+}
+
+// @gms 0x14037c450 ?CollectSpecialAbilityValues@CItemOption@@QEAAXAEAV?$CAtlMap@IGV?$CElementTraits@I@ATL@@V?$CElementTraits@G@2@@ATL@@@Z
+void CItemOption::CollectSpecialAbilityValues(ATL::CAtlMap<unsigned, unsigned short>& kOut) {
+    const Unk_SpecialAbilityMap& kMap=g_kSpecialAbilityMap;
+    for (POSITION pos=kMap.GetStartPosition();pos;kMap.GetNext(pos)) {
+        Unk_SocketSpecialStat eStat=kMap.GetKeyAt(pos);
+        unsigned nAbility=kMap.GetValueAt(pos);
+        for (size_t i=0;i<9;i++) {
+            MS2Ptr<SpecialOption> spOption=GetSpecialOption((int)i,eStat);
+            if (spOption!=0) {
+                unsigned short nValue=0;
+                kOut.Lookup(nAbility,nValue);
+                nValue+=(unsigned short)(int)spOption->GetValue();
+                kOut.SetAt(nAbility,nValue);
+            }
+        }
+    }
+}
+
+// @gms 0x14037c660 ?Serialize@CItemOption@@QEAAXAEAVCOutputStream@@@Z
+void CItemOption::Serialize(COutputStream& kOut) {
+    kOut.WriteUInt8(m_bGroup3);
+    for (unsigned i=0;i<9;i++) {
+        kOut.WriteInt16((short)m_aStat[i].GetCount());
+        for (POSITION pos=m_aStat[i].GetStartPosition();pos;m_aStat[i].GetNext(pos)) {
+            int nStat=m_aStat[i].GetKeyAt(pos);
+            MS2Ptr<StatOption> spOption=m_aStat[i].GetValueAt(pos);
+            kOut.WriteInt16((short)nStat);
+            spOption->Write(kOut);
+        }
+        kOut.WriteInt16((short)m_aSpecial[i].GetCount());
+        for (POSITION pos=m_aSpecial[i].GetStartPosition();pos;m_aSpecial[i].GetNext(pos)) {
+            Unk_SocketSpecialStat eStat=m_aSpecial[i].GetKeyAt(pos);
+            MS2Ptr<SpecialOption> spOption=m_aSpecial[i].GetValueAt(pos);
+            kOut.WriteInt16((short)eStat);
+            spOption->Write(kOut);
+        }
+        kOut.WriteInt32(m_aMergeId[i]);
+    }
+}
+
+// @gms 0x14037c900 ?Deserialize@CItemOption@@QEAAXAEAVCInputStream@@@Z
+void CItemOption::Deserialize(CInputStream& kIn) {
+    ClearAll();
+    m_bGroup3=kIn.ReadUInt8()==1;
+    for (unsigned i=0;i<9;i++) {
+        unsigned nCount=(unsigned short)kIn.ReadInt16();
+        for (unsigned j=0;j<nCount;j++) {
+            MS2Ptr<StatOption> spOption(new StatOption);
+            int nStat=(unsigned short)kIn.ReadInt16();
+            spOption->Read(kIn);
+            m_aStat[i].SetAt(nStat,spOption);
+        }
+        unsigned nSpecialCount=(unsigned short)kIn.ReadInt16();
+        for (unsigned j=0;j<nSpecialCount;j++) {
+            MS2Ptr<SpecialOption> spOption(new SpecialOption);
+            Unk_SocketSpecialStat eStat=(Unk_SocketSpecialStat)(unsigned short)kIn.ReadInt16();
+            spOption->Read(kIn);
+            m_aSpecial[i].SetAt(eStat,spOption);
+        }
+        m_aMergeId[i]=kIn.ReadInt32();
+    }
+}
+
+// @gms 0x14037cb10 ?GetLastMergeStep@CItemOption@@QEAAHXZ
+int CItemOption::GetLastMergeStep() {
+    if (m_aStat[8].GetCount()!=0 || m_aSpecial[8].GetCount()!=0) return 5;
+    if (m_aStat[7].GetCount()!=0 || m_aSpecial[7].GetCount()!=0) return 4;
+    if (m_aStat[6].GetCount()!=0 || m_aSpecial[6].GetCount()!=0) return 3;
+    if (m_aStat[5].GetCount()!=0 || m_aSpecial[5].GetCount()!=0) return 2;
+    if (m_aStat[4].GetCount()!=0 || m_aSpecial[4].GetCount()!=0) return 1;
+    return 0;
+}
+
+// @gms 0x14037cba0 ?CopyGroupFrom@CItemOption@@QEAAHV?$MS2Ptr@VCItemOption@@@@H@Z
+int CItemOption::CopyGroupFrom(MS2Ptr<CItemOption> spSource, int nGroup) {
+    if (spSource==0) return 0;
+    m_aStat[nGroup].RemoveAll();
+    m_aSpecial[nGroup].RemoveAll();
+    CopyEnchantMap(m_aStat[nGroup],spSource->m_aStat[nGroup]);
+    CopyEnchantMap(m_aSpecial[nGroup],spSource->m_aSpecial[nGroup]);
+    return 1;
+}
+
+// @gms 0x14037cc90 ?SetGroup@CItemOption@@QEAAHHAEBV?$CAtlMap@HV?$MS2Ptr@VStatOption@@@@UUnk_EnchantKeyTraits@@V?$CElementTraits@V?$MS2Ptr@VStatOption@@@@@ATL@@@ATL@@AEBV?$CAtlMap@W4Unk_SocketSpecialStat@@V?$MS2Ptr@VSpecialOption@@@@V?$CElementTraits@W4Unk_SocketSpecialStat@@@ATL@@V?$CElementTraits@V?$MS2Ptr@VSpecialOption@@@@@4@@3@@Z
+BOOL CItemOption::SetGroup(int nGroup, const Unk_EnchantMap& kStat, const Unk_SocketSpecialMap& kSpecial) {
+    m_aStat[nGroup].RemoveAll();
+    m_aSpecial[nGroup].RemoveAll();
+    CopyEnchantMap(m_aStat[nGroup],kStat);
+    CopyEnchantMap(m_aSpecial[nGroup],kSpecial);
+    return TRUE;
+}
+#endif  // !MS2_GMS2
 
 MS2_EMIT_CRT_MEMMOVE_S();

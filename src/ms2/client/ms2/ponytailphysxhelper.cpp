@@ -60,7 +60,11 @@
 #include <efd/File.h>
 class NiActorManager;
 namespace egf { class EntityID; }
+#ifndef MS2_GMS2
 namespace egmAnimation { class AnimationService { public: NiActorManager* GetActorManager(const egf::EntityID& kId); }; }   // C3: view of the real class (AnimationService.h clashes with this unit's Ni stand-ins)
+#else   // MS2_GMS2
+#include <egmAnimation/AnimationService.h>
+#endif  // !MS2_GMS2
 
 // ---- exe data ----
 #ifdef MS2_HOOK_DLL
@@ -113,7 +117,11 @@ void FUN_1412021f0(class CEquipModel*, class NiTransform*);   // C3: was FUN_141
 namespace efd { class Point3; } void FUN_1412024f0(class CEquipModel*, class NiPoint3*, efd::Point3*, float*, void*, void*, void*);   // equipmodel.cpp
 void FUN_141200e30(class CEquipModel*, int);   // C3: was FUN_141200e30
 float GetPartScale(CEquipModel* pPart, int nIndex);         // customize value nIndex of the part
+#ifndef MS2_GMS2
 void SetPartScale(MS2Ptr<CEquipModel> spPart, int nIndex, float fValue);   // stores value nIndex
+#else   // MS2_GMS2
+void SetPartScale(CEquipModel* pPart, int nIndex, float fValue);   // stores value nIndex
+#endif  // !MS2_GMS2
 void SetPartTransform(CEquipModel* pPart, const Vector3& kPos, const Vector3& kEuler, float fScale);
 void FUN_141422950(class NiMatrix3 const&, Vector3*);   // C3: was FUN_141422950
 void* FUN_141200ab0(class CEquipModel*);
@@ -122,9 +130,37 @@ void FUN_141202480(class CEquipModel*, class NiPoint3*, float*, void*, void*, vo
 // Preset list inside the part facts (+0x58).
 #define PONY_PRESETS(pInfo) ((const std::vector<MS2Ptr<ItemCustom> >*)((char*)(pInfo) + 0x58)) // the part info's preset array
 
+#ifdef MS2_GMS2
+// This image keeps the presets by value in an array (0x20 bytes each).
+struct Unk_PonyPreset
+{
+    efd::Point3 m_kPos;
+    efd::Point3 m_kEuler;
+    float m_f18;
+    float m_f1c;
+};
+void* FUN_141200ab0(class CEquipModel*);
+
+// Number of presets of a part.
+static inline int GetPresetCount(MS2Ptr<CEquipModel> spPart)
+{
+    if (spPart.get())
+    {
+        void* pInfo = FUN_141200ab0(spPart.get());
+        if (pInfo != 0)
+            return (int)((CAtlArray<Unk_PonyPreset>*)((char*)pInfo + 0x58))->GetCount();
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
+
 // Geometry / scene helpers.
 void FUN_140a01250(efd::Point3 ptRot, efd::Point3* pForward, efd::Point3* pRight);   // basis from a z rotation (C3: the definer's signature, 0x140a01250)
 Vector3 FUN_140a0b080(const Vector3& kEnd, const Vector3& kStart, const Vector3& kUp);   // euler of a look-at
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/lookatangles_gms2.h"
+#endif  // MS2_GMS2
 NiAVObject* FUN_141167cf0(const CString& strName);              // scene node by name
 
 // PhysX glue (?\kfmmodel.cpp, ?\equipmodelforceapplier.cpp, client\ms2\physxhelper.cpp).
@@ -240,8 +276,12 @@ Unk_PonyPart::Unk_PonyPart()
 void Unk_PonyPart::Reset()
 {
     m_fValue = 0;
+#ifndef MS2_GMS2
     Unk_NiPoint3 kZero(DAT_143a08cf8);
     m_kAnchor = static_cast<NiPoint3&&>(reinterpret_cast<NiPoint3&>(kZero));
+#else   // MS2_GMS2
+    m_kAnchor = NiPoint3(efd::Point3::UNIT_Z);
+#endif  // !MS2_GMS2
     m_kRest.MakeIdentity();
     m_kStart.MakeIdentity();
     m_kPose.MakeIdentity();
@@ -306,9 +346,9 @@ int CPonyTailController::vfunc_3()
             FUN_1416955b0(1, 0, &CPonyTailController::GetPartLocalTransform, 0);
         }
     }
-    m_fSensitivity = reinterpret_cast<Common::Constants::Value<float>*>(((char*)GetClientConstants()) + 0x2e98)->Read();
-    m_bEnabled = m_spEquipItem->GetItemData()->FUN_14053ec70()->FUN_140547130();
-    m_bUseButton1 = m_spEquipItem->GetItemData()->FUN_14053ec70()->FUN_140547170();
+    m_fSensitivity = reinterpret_cast<Common::Constants::Value<float>*>(((char*)GetClientConstants()) + 0x2e98 /*GMS2 0x33f0*/)->Read();
+    m_bEnabled = m_spEquipItem->GetItemData()->FUN_14053ec70()->FUN_140547130 /*GMS2 HasScale*/();
+    m_bUseButton1 = m_spEquipItem->GetItemData()->FUN_14053ec70()->FUN_140547170 /*GMS2 HasTranslation*/();
     return 1;
 }
 
@@ -427,7 +467,7 @@ void CPonyTailController::vfunc_14(float fValue)
     FUN_141695220();
     m_kFirst.m_kStart.m_fScale = fCur;
     m_kSecond.m_kStart.m_fScale = fCur;
-    SetPartScale(spFirst, 0, fCur);
+    SetPartScale(spFirst /*GMS2 spFirst.get()*/, 0, fCur);
     FUN_1416955b0(1, 0, &CPonyTailController::GetPartLocalTransform, 0);
     if (m_pListener)
         static_cast<Unk_PonyListener*>(m_pListener)->vfunc_2(this, fCur, 0);
@@ -525,7 +565,11 @@ Vector3 CPonyTailController::MirrorPoint(const Vector3& kOrigin, const Vector3& 
     Vector3 kPlane = kOrigin;
     kPlane.z = kPoint.z;
     kPlane = (kPoint - kPlane);
+#ifndef MS2_GMS2
     return (kPoint - reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(kAxis) * 2.0f * (((efd::Point3*)&(kPlane))->Dot(*(class efd::Point3 const*)&(kAxis))))));
+#else   // MS2_GMS2
+    return kPoint - kAxis * 2.0f * kPlane.Dot(kAxis);
+#endif  // !MS2_GMS2
 }
 
 // @0x141692db0
@@ -565,6 +609,7 @@ void CPonyTailController::vfunc_30(const NiPoint3& kPos)
         }
     }
     FUN_141695220();
+#ifndef MS2_GMS2
     m_nValue = 0;
     if (m_kFirst.m_spModel.get())
     {
@@ -572,6 +617,12 @@ void CPonyTailController::vfunc_30(const NiPoint3& kPos)
         if (pInfo != 0)
             m_nValue = (int)PONY_PRESETS(pInfo)->size();
     }
+#else   // MS2_GMS2
+    if (m_kFirst.m_spModel.get())
+        m_nValue = GetPresetCount(m_kFirst.m_spModel);
+    else
+        m_nValue = 0;
+#endif  // !MS2_GMS2
     if (m_pListener)
         static_cast<Unk_PonyListener*>(m_pListener)->vfunc_1(this);
 }
@@ -816,7 +867,16 @@ void CPonyTailController::GetPartLocalTransform(MS2Ptr<CEquipModel> spPart, NiNo
         NiTransform kInverse;
         ((NiTransform*)((void*)&((class NiAVObject*)(void*)(pRoot))->GetWorldTransform()))->Invert(kInverse);
         NiTransform kLocal = GetModelTransform(spPart.get());
+#ifndef MS2_GMS2
         kLocal = kInverse * kLocal;
+#else   // MS2_GMS2
+        // the engine's product of two transforms, written out as the image has it
+        NiTransform kProduct;
+        kProduct.m_fScale = kInverse.m_fScale * kLocal.m_fScale;
+        kProduct.m_Rotate = kInverse.m_Rotate * kLocal.m_Rotate;
+        kProduct.m_Translate = kInverse.m_Translate + kInverse.m_fScale * (kInverse.m_Rotate * kLocal.m_Translate);
+        kLocal = kProduct;
+#endif  // !MS2_GMS2
         kPos = reinterpret_cast<const Vector3&>(kLocal.m_Translate);
         FUN_141422950(*(class NiMatrix3 const*)&static_cast<class NiTransform const&>(kLocal), &kEuler);
         fScale = kLocal.m_fScale;
@@ -835,6 +895,7 @@ void CPonyTailController::GetPresetTransform(MS2Ptr<CEquipModel> spPart, NiNode*
     Unk_PickPartInfo* pInfo = ((Unk_PickPartInfo*)FUN_141200ab0((class CEquipModel*)(spPart.operator->())));
     if (pInfo != 0)
     {
+#ifndef MS2_GMS2
         if (PONY_PRESETS(pInfo)->empty() == 0)
         {
             if (nIndex < (int)PONY_PRESETS(pInfo)->size())
@@ -844,6 +905,18 @@ void CPonyTailController::GetPresetTransform(MS2Ptr<CEquipModel> spPart, NiNode*
                 kEuler = reinterpret_cast<Vector3&>(pEntry->unknown24);
             }
         }
+#else   // MS2_GMS2
+        CAtlArray<Unk_PonyPreset>& aPresets = *(CAtlArray<Unk_PonyPreset>*)((char*)pInfo + 0x58);
+        if (aPresets.IsEmpty() == false)
+        {
+            if (nIndex < (int)aPresets.GetCount())
+            {
+                const Unk_PonyPreset& kPreset = aPresets[nIndex];
+                kPos = kPreset.m_kPos;
+                kEuler = kPreset.m_kEuler;
+            }
+        }
+#endif  // !MS2_GMS2
     }
     fScale = vfunc_21();
 }
@@ -975,7 +1048,7 @@ void GetPartModels(Unk_PonyPlayer* pPlayer, CEquipModel** ppFirst, CEquipModel**
     CString strPart1;
     CString strPart2;
     CAtlArray<CString> aNames;
-    spItem->FUN_1411dca30(1, aNames);
+    spItem->FUN_1411dca30(1 /*GMS2 "HR"*/, aNames);
     if (aNames.GetCount() >= 2)
         strPart1 = aNames[1];
     if (aNames.GetCount() >= 3)
@@ -1025,7 +1098,11 @@ float FUN_141696cf0(const float* pValues, const Unk_PonyJointEntry* pEntry)
 // @0x141696de0
 void SetJointLimitSoftDesc(NxJointLimitSoftDesc* pLimit, float fValue)
 {
+#ifndef MS2_GMS2
     if (FUN_1409a8f90(&fValue) == 0)
+#else   // MS2_GMS2
+    if (_fpclass(fValue) & (_FPCLASS_SNAN | _FPCLASS_QNAN | _FPCLASS_NINF | _FPCLASS_PINF))
+#endif  // !MS2_GMS2
     {
         if (DAT_143afc898 != 0)
         {

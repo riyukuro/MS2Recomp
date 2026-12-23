@@ -25,9 +25,13 @@ public:
     TPtrValue(const Unk_GrNewTag&) { m_p = 0; Make(); }
 #ifdef MS2_TPTRVALUE_MOVE
     // maidgradejockpottable.cpp: the exe's std glue copies lvalues with the add-ref ctor and moves with the stealing one
+#ifndef MS2_GMS2
     TPtrValue(TPtrValue&& o) { m_p = o.m_p; o.m_p = 0; }
+#endif  // !MS2_GMS2
 #else
+#ifndef MS2_GMS2
     TPtrValue(TPtrValue& o) { m_p = o.m_p; o.m_p = 0; }
+#endif  // !MS2_GMS2
 #endif
     TPtrValue(const TPtrValue& o) { m_p = o.m_p; AddRef(); }
     ~TPtrValue() { Release(); }

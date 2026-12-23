@@ -1,0 +1,47 @@
+#unit	macro	text	why
+avatarpc.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+equipment.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statecashcalldata.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statecoupleemotion.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+stateemotionidle.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+stateglide.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+stateholddata.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statehomeconvenient.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statehomemade.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statejump.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statemanager.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statemicrogame.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statenurturing.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+stateskill.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statestun.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statesummon.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+statewaitingselect.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+stateweddingemotiondata.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+ugcmanager_1.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+ugcviewerequip.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+uiavatarbase.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+unit_140ad5280_statetreewateringcontext.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+unit_14108e1e0_npcactorandvibrate.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
+breakableobject.cpp	EE_MS2_UTF8_ASSIGN_CSTR_CALL	1	utf8string = const char* is always called in the image of this unit
+planereflectionsetting.cpp	EE_MS2_UTF8_ASSIGN_CSTR_CALL	1	utf8string = const char* is always called in the image of this unit
+statedead.cpp	EE_MS2_UTF8_ASSIGN_CSTR_CALL	1	utf8string = const char* is always called in the image of this unit
+stateinteractdata.cpp	EE_MS2_UTF8_ASSIGN_CSTR_CALL	1	utf8string = const char* is always called in the image of this unit
+statereact.cpp	EE_MS2_UTF8_ASSIGN_CSTR_CALL	1	utf8string = const char* is always called in the image of this unit
+statetalk.cpp	EE_MS2_UTF8_ASSIGN_CSTR_CALL	1	utf8string = const char* is always called in the image of this unit
+scenestategame.cpp	MS2_GMS2_SKIP_PCBase__GetCurStateId	1	the image of this unit always calls GetCurStateId
+statecoupleemotion.cpp	MS2_GMS2_SKIP_PCBase__GetCurStateId	1	the image of this unit always calls GetCurStateId
+uiscenegame.cpp	MS2_GMS2_SKIP_CInputKeyHandler__IsKeyDown	1	the image calls IsKeyDown here (vfunc_15)
+equipment.cpp	MS2_GMS2_SKIP_CItem__GetData	1	CItem::GetData is called in the image of this unit
+uitalkcinematic.cpp	MS2_GMS2_SKIP_CInputKeyHandler__WasKeyPressed	1	the image calls it
+uiitemmergeoptiondialog.cpp	MS2_GMS2_SKIP_CItem__GetData	1	CItem::GetData is called in the image of this unit
+consolecameramode.cpp	MS2_GMS2_SKIP_CInputKeyHandler__IsKeyDown	1	the image calls IsKeyDown here (vfunc_9)
+rpgcameramode.cpp	MS2_GMS2_SKIP_CInputKeyHandler__IsKeyDown	1	the image calls IsKeyDown here (vfunc_9)
+uiitemmergeoptiondialog.cpp	MS2_GMS2_SKIP_AScript__dtor	1	the image of this unit always calls the AScript destructor
+uiitemmergeoptiondialog.cpp	MS2_GMS2_SKIP_AScript__ctor	1	called in the image of this unit
+uiitemmergeoptiondialog.cpp	MS2_GMS2_SKIP_AScript__SetStringMember	1	called in the image of this unit
+uiitemmergeoptiondialog.cpp	MS2_GMS2_SKIP_AScript__SetWStringMember	1	called in the image of this unit
+unit_14129cfa0_itemremakeoptiondialog.cpp	MS2_GMS2_SKIP_ASData__PopBool	1	the image calls PopBool in this unit
+unit_14129cfa0_itemremakeoptiondialog.cpp	MS2_GMS2_SKIP_COutPacket__ctor	1	the image calls the packet constructor in this unit
+uibeautyshopdialog.cpp	MS2_GMS2_SKIP_GetStringCommon	1	GetStringCommon is called in the image of this unit
+cubemotionmanager.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls it in this unit
+camera.cpp	MS2_GMS2_SKIP_WorldService__GetFieldId	1	the image calls it in this unit

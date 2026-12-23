@@ -103,7 +103,9 @@ int CGuideConditionDialog::vfunc_8()
 void CGuideConditionDialog::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 3;
+#endif  // !MS2_GMS2
     if (m_b1c != 0)
         throw std::exception("Dialog is Not Allow Keword 'not'");
     XmlGetAttr((class TiXmlElement*)(pElem), "dialogName", m_strDialog);

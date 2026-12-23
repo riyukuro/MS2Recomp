@@ -71,6 +71,10 @@ public:
     unsigned m_nOverlapCount;                               // +0x24 (1)
     int m_bEnabled;                                         // +0x28 (1)
     int m_bSuspended;                                       // +0x2c
+
+#ifdef MS2_GMS2
+    MS2Ptr<AdditionalLevelData> m_spLevel;                  // +0x68
+#endif  // MS2_GMS2
     __int64 m_nShieldValue;                                 // +0x30
     __int64 m_nShieldMax;                                   // +0x38 (not set by the ctor)
     int m_b40;                                              // +0x40 from the field enter list
@@ -80,7 +84,9 @@ public:
     unsigned m_nId;                                         // +0x58
     unsigned short m_nLevel;                                // +0x5c
     unsigned m_nKeepEffect;                                 // +0x60 CEffectService id of the keep effect
+#ifndef MS2_GMS2
     MS2Ptr<AdditionalLevelData> m_spLevel;                  // +0x68
+#endif  // !MS2_GMS2
 };
 #endif
 MS2_CHECK_SIZE(AdditionalCli, 0x78);
@@ -94,3 +100,13 @@ public:
     AdditionalCustomCli(PCBase* pOwner, int nKey, int nId, unsigned nEndTick, unsigned nCount);   // 0x14096dcb0
 };
 MS2_CHECK_SIZE(AdditionalCustomCli, 0x78);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_AdditionalCli__GetLevelData
+inline AdditionalLevelData* AdditionalCli::GetLevelData()
+{
+    return m_spLevel.get();
+}
+#endif
+#endif  // MS2_GMS2

@@ -63,6 +63,10 @@ public:
     void FUN_14198c410();                                           // the button: contract terms, then the contract UI
     void FUN_14198c5a0();                                           // open the contract UI (0x4e76)
     void ShowAfterReset();                                           // show again after a reset
+
+#ifdef MS2_GMS2
+    void SetApart(bool bApart);      // the apartment look of the mark
+#endif  // MS2_GMS2
     void FUN_14198c670(const Scaleform::GFx::FunctionHandler::Params& params);    // click
     void OnRollOver(const Scaleform::GFx::FunctionHandler::Params& params);    // roll over
     void OnRollOut(const Scaleform::GFx::FunctionHandler::Params& params);    // roll out

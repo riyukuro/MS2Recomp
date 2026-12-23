@@ -367,7 +367,9 @@ void UIGameOptionDialog::FUN_141943480()
     }
     bool bUnused = false;   // the exe stores this byte and never reads it
     ((MS2Ptr<AScript>*)(&m_30))->operator->()->Invoke("setTabComponent", m_nTab, m_bSimple, false);
+#ifndef MS2_GMS2
     FUN_141943940();
+#endif  // !MS2_GMS2
 }
 
 // @0x1419436e0

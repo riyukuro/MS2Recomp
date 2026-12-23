@@ -176,6 +176,10 @@ void FUN_14151f200();
 // The game menu dialog found by UI type (0x140938b90).
 UIGameMenuDialog* FindGameMenuDialog(int);   // C3: was FindGameMenuDialog
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#endif  // MS2_GMS2
+
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140178270 (std::vector<int>)
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -344,12 +348,12 @@ void UICoupleDanceEventDialog::RefreshRewardData()
     ASArray items(2);
     for (size_t i = 0; i < pEvent->m_dailyItems.size(); i++) {
         ASObj item(2);
-        item.SetStringMember("binding", m_180.BindNewItem(pEvent->m_dailyItems[i].begin()->m_itemId, ((ItemAble&)*pEvent->m_dailyItems[i].begin().operator->()).vfunc_o18_1(),
+        item.SetStringMember /*GMS2 item.PutString*/("binding", m_180.BindNewItem(pEvent->m_dailyItems[i].begin()->m_itemId, ((ItemAble&)*pEvent->m_dailyItems[i].begin().operator->()).vfunc_o18_1(),
                                                           pEvent->m_dailyItems[i].begin()->m_count));
         if (i >= states.size()) {
-            item.SetBoolMember("received", false);
-            item.SetBoolMember("completed", false);
-            item.SetBoolMember("isBonus", false);
+            item.SetBoolMember /*GMS2 item.PutBool*/("received", false);
+            item.SetBoolMember /*GMS2 item.PutBool*/("completed", false);
+            item.SetBoolMember /*GMS2 item.PutBool*/("isBonus", false);
         } else {
             switch (states[i]) {
             case 1:
@@ -381,7 +385,7 @@ void UICoupleDanceEventDialog::RefreshRewardData()
         }
         items.PushValue(item.GetValue());
     }
-    root.FUN_1409adbe0("rewardInfos", items.GetValue());
+    root.FUN_1409adbe0 /*GMS2 root.PutValue*/("rewardInfos", items.GetValue());
     m_30->Invoke("setData", root.GetValue());
 }
 MS2_REPLACE_METHOD(0x140BFD5E0, UICoupleDanceEventDialog, RefreshRewardData, 1554, 0xDF39C04A);

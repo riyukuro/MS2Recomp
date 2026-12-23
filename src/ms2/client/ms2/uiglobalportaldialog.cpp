@@ -144,7 +144,7 @@ void UIGlobalPortalDialog::vfunc_72()
     PC* pPlayer = static_cast<PC*>(((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer());
     if (pPlayer == 0)
         return;
-    unsigned short nLimit = *reinterpret_cast<unsigned short*>(reinterpret_cast<Common::Constants::Value<unsigned int>*>(((char*)GetClientConstants()) + 0xe150)->Get());
+    unsigned short nLimit = *reinterpret_cast<unsigned short*>(reinterpret_cast<Common::Constants::Value<unsigned int>*>(((char*)GetClientConstants()) + 0xe150 /*GMS2 0xe3f8*/)->Get());
     if (nLimit != 0 && (unsigned short)pPlayer->vfunc_78() < nLimit)
     {
         m_nRetryTime = 0;

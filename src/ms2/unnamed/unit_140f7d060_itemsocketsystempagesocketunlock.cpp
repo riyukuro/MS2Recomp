@@ -83,6 +83,11 @@ public:
 };
 enum SAType;   // C3: the special ability type (commonfiles/additionalactionadditional.h)
 #include "ms2/client/ms2/equipment.h"   // CEquipment (was a local member view)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cluaclient.h"
+#include "ms2/commonfiles/luautil.h"
+#endif  // MS2_GMS2
 // The player's inventory (global 0x143ab2a90).
 extern Unk_Inventory g_143ab2a90;
 extern int DAT_143ab2914;
@@ -122,6 +127,17 @@ MS2Ptr<CMsgBoxData> FUN_140d74090(Delegate<bool(int, const CMsgBoxData&)> cb, CS
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
 DragSlotBag* FUN_140c54570(const CString& name);
 ItemSlotBag* FUN_140c54590(const CString& name);
+
+#ifdef MS2_GMS2
+__forceinline ItemSlotBag* FindItemSlotBag(const CString& strName)     // FUN_140c54590 is expanded in its user
+{
+    NotifyContext::BindData* pBind = FindBinding(strName);
+    ItemSlotBag* pBag = 0;
+    if (pBind != 0 && pBind->TypeCast(0x620002e, (void**)&pBag))
+        return pBag;
+    return 0;
+}
+#endif  // MS2_GMS2
 class Unk_ItemEventSystem {
 public:
     void FUN_1419cae20(UIItemEventListener* listener);      // register (once)
@@ -143,7 +159,11 @@ MS2_CHECK_SIZE(ASListItemRenderer, 0x88);
 
 // The packet records of the page (the encoders are free functions of commonfiles\itemsocketsystemutil.cpp).
 struct Unk_SockUidList {
+#ifndef MS2_GMS2
     Unk_SockUidList() : m_nUid(0) {}                                // 0x140f83b00
+#else   // MS2_GMS2
+    Unk_SockUidList() { m_nUid = 0; }                               // the list is made first
+#endif  // !MS2_GMS2
     ~Unk_SockUidList() {}                                           // 0x140f83bd0
     __int64 m_nUid;
     std::vector<__int64> m_aUids;
@@ -443,7 +463,7 @@ void ItemSocketSystemPageSocketUnlock::FUN_140f7ec20()
             m_ingredientEquips.Add(item);
         }
     }
-    ItemSlotBag* bag = FUN_140c54590(m_slots1Name);
+    ItemSlotBag* bag = FUN_140c54590 /*GMS2 FindItemSlotBag*/(m_slots1Name);
     if (bag != 0) {
         ResizeItemSlotBag(bag, (int)m_ingredientEquips.GetCount());
         if (m_ingredientControl.get() != 0)
@@ -655,8 +675,16 @@ void ItemSocketSystemPageSocketUnlock::RequestUnlock()
     if (player != 0)
         bonus = (unsigned)(reinterpret_cast<CEquipment*>(((class Unk_TrInventory*)((class PC*)(class Unk_TrPlayer*)(player))->GetEquipment()))->GetAbilityRate((SAType)0xb3) * 10000.0f);
     int sale = FUN_140627ac0(flag, &rate, bonus);
+#ifndef MS2_GMS2
     CIngredientContainer cost;
     GetSocketUnlockCost(m_selected->GetRarity(), m_selected->GetRequiredLevel(), flag, &cost);
+#else   // MS2_GMS2
+    int type = data->GetModelCategory();
+    unsigned openCount = socket->GetOpenSlotCount();
+    CIngredientContainer cost;
+    if (!((CLua*)TSingleton<CLuaClient>::GetInstance())->CalcItemSocketUnlockIngredient(type, m_selected->GetRarity(), m_selected->GetRequiredLevel(), openCount, flag, cost))
+        return;
+#endif  // !MS2_GMS2
     const std::vector<MS2Ptr<CIngredientInfo> >* entries =
         reinterpret_cast<const std::vector<MS2Ptr<CIngredientInfo> >*>(cost.FUN_14026c230());
     size_t entryCount = entries->size();
@@ -670,12 +698,14 @@ void ItemSocketSystemPageSocketUnlock::RequestUnlock()
         int baseNeed = ingredient->m_c;
         int need = sale != 0 ? FUN_140627b80(baseNeed, rate) : baseNeed;
         if (have < need) {
+#ifndef MS2_GMS2
             if (ingredient->m_b == 0x60) {
                 unsigned missing = need - have;
                 __int64 fee = missing * 1000;
                 if (fee <= DAT_143ab2898)
                     continue;
             }
+#endif  // !MS2_GMS2
             FUN_1412752d0(L"s_itemsocketsystem_error_lack_price", 1);
             return;
         }
@@ -768,9 +798,18 @@ void ItemSocketSystemPageSocketUnlock::FUN_140f81100(ASObj& data)
     if (socket == 0)
         return;
     MS2Ptr<CItemData> itemData(m_selected->GetData());
+#ifndef MS2_GMS2
     CIngredientContainer cost;
     int flag = itemData->GetSkinType();
     GetSocketUnlockCost(m_selected->GetRarity(), m_selected->GetRequiredLevel(), flag, &cost);
+#else   // MS2_GMS2
+    int type = itemData->GetModelCategory();
+    unsigned openCount = socket->GetOpenSlotCount();
+    CIngredientContainer cost;
+    int flag = itemData->GetSkinType();
+    if (!((CLua*)TSingleton<CLuaClient>::GetInstance())->CalcItemSocketUnlockIngredient(type, m_selected->GetRarity(), m_selected->GetRequiredLevel(), openCount, flag, cost))
+        return;
+#endif  // !MS2_GMS2
     MS2Ptr<SaleParam> sale(new SaleParam);
     if (sale.get() != 0) {
         unsigned bonus = 0;
@@ -779,10 +818,14 @@ void ItemSocketSystemPageSocketUnlock::FUN_140f81100(ASObj& data)
             bonus = (unsigned)(reinterpret_cast<CEquipment*>(((class Unk_TrInventory*)((class PC*)(class Unk_TrPlayer*)(player))->GetEquipment()))->GetAbilityRate((SAType)0xb3) * 10000.0f);
         sale->enabled = FUN_140627ac0(flag, reinterpret_cast<unsigned*>(&sale->rate), bonus);
     }
+#ifndef MS2_GMS2
     __int64 fee = 0;
     BuildIngredientRows(m_ingredientName, cost, data, m_ingredients, MS2Ptr<CItem>(m_selected), &fee, MS2Ptr<SaleParam>(sale));
     if (fee != 0)
         data.SetWStringMember("unlockFee", FUN_14028dfa0<CStringW>(CStringW(L"s_itemenchant_fee"), FUN_1409404f0(fee)));
+#else   // MS2_GMS2
+    BuildIngredientRows(m_ingredientName, cost, data, m_ingredients, MS2Ptr<CItem>(m_selected), MS2Ptr<SaleParam>(sale));
+#endif  // !MS2_GMS2
     int icon = 0x405;
     int flags = 0x20;
     MS2Ptr<CItem> equipItem(0);
@@ -944,8 +987,12 @@ void ItemSocketSystemPageSocketUnlock::FUN_140f826b0(CInPacket*)
         int flag = m_selected->GetData()->GetSkinType();
         sale->enabled = FUN_140627ac0(flag, reinterpret_cast<unsigned*>(&sale->rate), bonus);
     }
+#ifndef MS2_GMS2
     __int64 price = 0;
     UpdateIngredientCounts(m_ingredientName, m_ingredients, MS2Ptr<CItem>(m_selected), &price, MS2Ptr<SaleParam>(sale));
+#else   // MS2_GMS2
+    UpdateIngredientCounts(m_ingredientName, m_ingredients, MS2Ptr<CItem>(m_selected), MS2Ptr<SaleParam>(sale));
+#endif  // !MS2_GMS2
 }
 
 // @0x140f82940

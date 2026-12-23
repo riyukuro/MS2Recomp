@@ -50,11 +50,13 @@ extern "C" unsigned char __identifier("?DAT_143afc898@@3DA");   // assertions th
 
 // ---- out-of-unit types and callees (bound to the exe by their FUN_<va> names) ----
 void* FUN_141200a90(CEquipModel* pModel);                           // the model's info record (CEquipModel +0x18)
+#ifndef MS2_GMS2
 class ModelGroup   // C3: member view for the former free stand-ins
 {
 public:
     int GetType() const;
 };
+#endif  // !MS2_GMS2
 
 // The owner record's entity reference: a smart pointer to an object that carries the world id (+0x58).
 
@@ -106,7 +108,11 @@ template <class T> T* GetService() { return GetServiceManager()->GetSystemServic
 // @0x141209640
 IEquipModelForceApplierPtr CreateForceApplier(CEquipModel* pModel)
 {
+#ifndef MS2_GMS2
     if (!(pModel && FUN_141200a90(pModel) && ((class ModelGroup*)(void*)(FUN_141200a90(pModel)))->GetType() == 7)) {
+#else   // MS2_GMS2
+    if (!(pModel && FUN_141200a90(pModel) && ((class ModelGroup*)(void*)(FUN_141200a90(pModel)))->type == 7)) {
+#endif  // !MS2_GMS2
         return IEquipModelForceApplierPtr(EE_NEW EquipModelNullApplier());
     }
     return IEquipModelForceApplierPtr(EE_NEW EquipModelWindApplier(pModel));
@@ -173,12 +179,12 @@ void EquipModelWindApplier::OnTick(double fDeltaTime)
     }
 
     if (!(m_fElapsed < m_fPeriod)) {
-        static float s_fVariance = reinterpret_cast<Common::Constants::Value<float>*>(((char*)GetClientConstants()) + 0x2f48)->Read();
-        static float s_fBase = reinterpret_cast<Common::Constants::Value<float>*>(((char*)GetClientConstants()) + 0x2fa0)->Read();
+        static float s_fVariance = reinterpret_cast<Common::Constants::Value<float>*>(((char*)GetClientConstants()) + 0x2f48 /*GMS2 0x34a0*/)->Read();
+        static float s_fBase = reinterpret_cast<Common::Constants::Value<float>*>(((char*)GetClientConstants()) + 0x2fa0 /*GMS2 0x34f8*/)->Read();
         m_fPeriod = s_fBase + s_fVariance * (rand() / 32767.0f - 0.5f);
         m_fElapsed = 0;
     }
-    static float s_fStrength = reinterpret_cast<Common::Constants::Value<float>*>(((char*)GetClientConstants()) + 0x2ff8)->Read();
+    static float s_fStrength = reinterpret_cast<Common::Constants::Value<float>*>(((char*)GetClientConstants()) + 0x2ff8 /*GMS2 0x3550*/)->Read();
     float fGust = s_fStrength * (float)fDeltaTime * (FUN_1409f2310((m_fElapsed / m_fPeriod) * 2.0f * 3.1415927f - 3.1415927f) + 1.0f);
     m_fElapsed = (float)(m_fElapsed + fDeltaTime);
 

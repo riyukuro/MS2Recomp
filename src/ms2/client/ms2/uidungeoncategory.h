@@ -53,7 +53,11 @@ public:
     unsigned short GetMaxSubTabLevel(int nTab);                     // the highest sub tab level
     int FUN_140c09030(int nTab, unsigned short nLevel);         // the sub tab of a level (else the last one)
 
+#ifndef MS2_GMS2
     static void CheckInit();                                    // 0x140c09910
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                                // 0x140c0ab90
     static bool s_bInit;                                        // 0x143abdff0
 

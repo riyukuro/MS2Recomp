@@ -62,6 +62,11 @@
 #include "ms2/placeholder/cpetdatatable.h"
 #include "ms2/placeholder/formatstringid.h"
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/itemgachaboxtable.h"
+#include "ms2/placeholder/wcformat.h"
+#endif  // MS2_GMS2
+
 // ---- statics (.text$di) ----
 
 static CString s_strShopItemSell("shop_itemsell");
@@ -83,7 +88,7 @@ public:
     MS2Ptr<CItem> GetItem();                                  // the item object holding the proxy data
     void FUN_1411dd150();
     void FUN_1411dcd00();
-    void FUN_1411dca30(int nSlot, CAtlArray<CString>& aParts);      // attach part names of an equip slot
+    void FUN_1411dca30(int /*GMS2 CString*/ nSlot, CAtlArray<CString>& aParts);      // attach part names of an equip slot
     void GetModels(CAtlArray<MS2Ptr<CEquipModel> >& aOut);  // 0x1411dcc80 the item's model parts (C3: was FUN_1411dcc80)
 };
 
@@ -93,7 +98,7 @@ struct Unk_UgcColorList
 };
 struct Unk_UgcExtra
 {
-    char m_pad[0x18];
+    char m_pad[0x18 /*GMS2 0x28*/];
     int m_nType;                                                    // +0x18
 };
 struct Unk_UgcPosePt
@@ -125,7 +130,7 @@ struct Unk_UgcPartInfo
 {
     char m_pad[0x48];
     int m_nSlot;                                                    // +0x48
-    char m_pad4c[0x118 - 0x4c];
+    char m_pad4c[0x118 /*GMS2 0x130*/ - 0x4c];
     std::map<CString, CString> m_names;                             // +0x118
 };
 
@@ -143,6 +148,7 @@ struct Unk_UgcRoot
 };
 
 // Breadth-first queue of scene-graph nodes (0x30 bytes; alphaanimation.cpp defines the members).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -156,6 +162,9 @@ private:
     ATL::CAtlList<NiAVObject*> m_list;
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 
 void SetItemScale(MS2Ptr<CEquipItem> spItem, int nIndex, float fValue);
 int FUN_141424580(MS2Ptr<CEquipItem> spItem, unsigned* pOut, int nIndex);
@@ -163,8 +172,13 @@ void FUN_141422b30(CEquipModel* pPart, std::set<NiAVObjectPtr>& kNodes, const Ve
                    float fScale);
 NiAVObjectPtr FindMeshByName(NiAVObjectPtr spRoot, const CString& strName);
 class CEquipModel;                                                  // equipmodel.cpp: the real type of CEquipModel
+#ifndef MS2_GMS2
 void FUN_1412014f0(CEquipModel* pPart, void* pOffset);              // stores the offset
 void FUN_141201620(CEquipModel* pPart, void* pEuler);               // stores the euler
+#else   // MS2_GMS2
+void FUN_1412014f0(CEquipModel* pPart, efd::Point3 kOffset);        // stores the offset
+void FUN_141201620(CEquipModel* pPart, efd::Point3 kEuler);         // stores the euler
+#endif  // !MS2_GMS2
 void* FUN_141200ab0(CEquipModel* pPart);                            // the part's model facts
 std::set<NiAVObjectPtr>* GetRoots(CEquipModel* pPart);         // the part's node set
 void FUN_141201cb0(CEquipModel* pPart, std::set<NiAVObjectPtr>& kOut);   // copies the node set of the part
@@ -187,7 +201,7 @@ template <class T, class U>
 void Unk_ItemDataLog(CLogString* log, int level, int category, const wchar_t* format, const T& first, const U& second);   // C3: was FUN_14054c030 (itemdatastruct.cpp)
 void FUN_140710590(COutPacket& kPacket);
 int PlaySystemSound(const CString& strSound, const CString& strArg);
-void FUN_1412750f0(class CItem* pItem, int nCount, int nA, int nB);
+void /*GMS2 int*/ FUN_1412750f0(class CItem* pItem, int nCount, int nA, int nB);
 void FUN_1412751b0(const CStringW& strText, int nType);
 CStringW GetStringCommonByKey(const CStringW& str);
 
@@ -249,7 +263,7 @@ CString FUN_141421ab0(MS2Ptr<CEquipItem> spItem, const CString& strSuffix)
     if (aParts.IsEmpty())
         return "";
     CAtlArray<CString> aNames;
-    spItem->FUN_1411dca30(1, aNames);
+    spItem->FUN_1411dca30(1 /*GMS2 "HR"*/, aNames);
     if (aNames.IsEmpty())
         return "";
     CString& strFirst = aNames[0];
@@ -347,12 +361,22 @@ float GetPartScale(CEquipModel* pPart, int nIndex)
 }
 
 // @0x1414225d0
+#ifndef MS2_GMS2
 void SetPartScale(MS2Ptr<CEquipModel> spPart, int nIndex, float fValue)
 {
     if (!spPart)
         return;
     SetItemScale(spPart->FUN_141200a40(), nIndex, fValue);
 }
+#else   // MS2_GMS2
+// @gms 0x140acd0f0 ?SetPartScale@@YAXPEAVCEquipModel@@HM@Z
+void SetPartScale(CEquipModel* pPart, int nIndex, float fValue)
+{
+    if (pPart == 0)
+        return;
+    SetItemScale(pPart->FUN_141200a40(), nIndex, fValue);
+}
+#endif  // !MS2_GMS2
 
 // @0x141422660
 void SetItemScale(MS2Ptr<CEquipItem> spItem, int nIndex, float fValue)
@@ -374,6 +398,7 @@ void SetItemScale(MS2Ptr<CEquipItem> spItem, int nIndex, float fValue)
 }
 
 // @0x141422840
+#ifndef MS2_GMS2
 void SetPartTransform(CEquipModel* pPart, const Vector3& kPos, const Vector3& kEuler, float fScale)
 {
     if (pPart == 0)
@@ -384,6 +409,18 @@ void SetPartTransform(CEquipModel* pPart, const Vector3& kPos, const Vector3& kE
     FUN_141201620(pPart, const_cast<Vector3*>(&kEuler));
     FUN_141422b30(pPart, *GetRoots(pPart), kPos, kEuler, fScale);
 }
+#else   // MS2_GMS2
+void SetPartTransform(CEquipModel* pPart, const Vector3& kPos, const Vector3& kEuler, float fScale)
+{
+    if (pPart == 0)
+        return;
+    SetPartScale(pPart, 0, fScale);
+    SetPartScale(pPart, 1, fScale);
+    FUN_1412014f0(pPart, kPos);
+    FUN_141201620(pPart, kEuler);
+    FUN_141422b30(pPart, *GetRoots(pPart), kPos, kEuler, fScale);
+}
+#endif  // !MS2_GMS2
 
 // @0x141422950 - transform -> euler angles in degrees
 void FUN_141422950(const NiMatrix3& kRot, Vector3* pEuler)
@@ -395,6 +432,7 @@ void FUN_141422950(const NiMatrix3& kRot, Vector3* pEuler)
 }
 
 // @0x141422a00
+#ifndef MS2_GMS2
 void SetPartTransformFromMatrix(CEquipModel* pPart, Vector3 kPos, const NiMatrix3& kRot, float fScale)
 {
     if (pPart == 0)
@@ -407,6 +445,20 @@ void SetPartTransformFromMatrix(CEquipModel* pPart, Vector3 kPos, const NiMatrix
     FUN_141201620(pPart, &kEuler);
     FUN_141422b30(pPart, *GetRoots(pPart), kPos, kEuler, fScale);
 }
+#else   // MS2_GMS2
+void SetPartTransformFromMatrix(CEquipModel* pPart, Vector3 kPos, const NiMatrix3& kRot, float fScale)
+{
+    if (pPart == 0)
+        return;
+    Vector3 kEuler;
+    FUN_141422950(kRot, &kEuler);
+    SetPartScale(pPart, 0, fScale);
+    SetPartScale(pPart, 1, fScale);
+    FUN_1412014f0(pPart, kPos);
+    FUN_141201620(pPart, kEuler);
+    FUN_141422b30(pPart, *GetRoots(pPart), kPos, kEuler, fScale);
+}
+#endif  // !MS2_GMS2
 
 
 // @0x141422b30 - applies a pose to every node of the part's node set
@@ -579,7 +631,7 @@ int FUN_141423650(unsigned* pArgb, int nSlot, Unk_UgcPlayer* pPlayer)
 // A saved look record; only the two colour words are read.
 struct Unk_UgcLook
 {
-    char m_pad[0x3c];
+    char m_pad[0x3c /*GMS2 0x1c*/];
     unsigned m_aColor[2];                                           // +0x3c
 };
 
@@ -674,7 +726,11 @@ int FUN_141423a70(__int64 nUid, const Unk_UgcColorList& kColors, Unk_UgcPlayer* 
 }
 
 // @0x141423cf0
+#ifndef MS2_GMS2
 int FUN_141423cf0(__int64 nUid, const Unk_UgcExtra& kExtra, Unk_UgcPlayer* pPlayer, int nIndex)
+#else   // MS2_GMS2
+int FUN_141423cf0(__int64 nUid, const Unk_UgcExtra& kExtra, Unk_UgcPlayer* pPlayer)
+#endif  // !MS2_GMS2
 {
     if (nUid == 0)
         return 0;
@@ -692,8 +748,12 @@ int FUN_141423cf0(__int64 nUid, const Unk_UgcExtra& kExtra, Unk_UgcPlayer* pPlay
         return 0;
     bool bFlag = false;
     if (kExtra.m_nType == FUN_140f02bc0())
-        bFlag = reinterpret_cast<Unk_UgcItemData*>(spItem->GetItemData())->FUN_14053d020() == 1;
+        bFlag = reinterpret_cast<Unk_UgcItemData*>(spItem->GetItemData())->FUN_14053d020 /*GMS2 IsFaceModel*/() == 1;
+#ifndef MS2_GMS2
     pProxy->SetSlotColor((const ItemColorEx*)&kExtra, bFlag, reinterpret_cast<Unk_UgcItemData*>(spItem->GetItemData())->FUN_14053e310(nIndex), nIndex);
+#else   // MS2_GMS2
+    pProxy->SetSlotColor((const ItemColorEx*)&kExtra, bFlag);
+#endif  // !MS2_GMS2
     spItem->FUN_1411dd150();
     spItem->FUN_1411dcd00();
     pPlayer->RefreshLook();
@@ -701,7 +761,11 @@ int FUN_141423cf0(__int64 nUid, const Unk_UgcExtra& kExtra, Unk_UgcPlayer* pPlay
 }
 
 // @0x141423fb0
+#ifndef MS2_GMS2
 int FUN_141423fb0(__int64 nUid, void* pColor, int nIndex, Unk_UgcPlayer* pPlayer, int nValue)
+#else   // MS2_GMS2
+int FUN_141423fb0(__int64 nUid, void* pColor, int nIndex, Unk_UgcPlayer* pPlayer)
+#endif  // !MS2_GMS2
 {
     if (nIndex >= 3 || nIndex < 0)
         return 0;
@@ -717,7 +781,11 @@ int FUN_141423fb0(__int64 nUid, void* pColor, int nIndex, Unk_UgcPlayer* pPlayer
     MS2Ptr<Unk_UgcProxy> spProxy((Unk_UgcProxy*)spItem->GetItem()->GetProxy());
     if (spProxy == 0)
         return 0;
+#ifndef MS2_GMS2
     spProxy->SetSlotRgbComponent(nIndex, *(const int*)pColor, nValue);
+#else   // MS2_GMS2
+    spProxy->SetSlotRgbComponent(nIndex, *(const int*)pColor);
+#endif  // !MS2_GMS2
     spItem->FUN_1411dd150();
     spItem->FUN_1411dcd00();
     pPlayer->RefreshLook();
@@ -793,6 +861,7 @@ int FUN_141424760(MS2Ptr<CItem> spItem, unsigned* pOut, int nIndex, Unk_UgcPlaye
 }
 
 // @0x1414248a0
+#ifndef MS2_GMS2
 int FUN_1414248a0(Unk_UgcItemData* pData, __int64 nKey, int* pOut)
 {
     if (pData == 0)
@@ -806,6 +875,22 @@ int FUN_1414248a0(Unk_UgcItemData* pData, __int64 nKey, int* pOut)
     *pOut = kRow->m_n38;
     return 1;
 }
+#else   // MS2_GMS2
+// @gms 0x140acf1c0 ?FUN_1414248a0@@YAHV?$MS2Ptr@VCItemData@@@@AEBHPEAH@Z
+int FUN_1414248a0(MS2Ptr<CItemData> spData, const int& nKey, int* pOut)
+{
+    if (spData == 0)
+        return 0;
+    int nItemId = spData->FUN_14053e260();
+    if (nItemId == 0)
+        return 0;
+    MS2Ptr<ItemColorEx> kRow = TSingleton<CItemDataTable>::GetInstance()->FindPaletteColor(nItemId, nKey);
+    if (kRow == 0)
+        return 0;
+    *pOut = kRow->m_n38;
+    return 1;
+}
+#endif  // !MS2_GMS2
 
 // @0x141424970 - true when the item has a colour table row for the colours of the equipped item
 int FUN_141424970(MS2Ptr<CItem> spItem, Unk_UgcPlayer* pPlayer)
@@ -1011,6 +1096,7 @@ bool FUN_1414258e0(__int64 nUid)
 // ---- item names ----
 
 // @0x141425950 - display name of an item; a linked item (kind 0xb) is shown through its link-kind string
+#ifndef MS2_GMS2
 CStringW GetItemDisplayName(unsigned nItemId)
 {
     CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId);
@@ -1032,6 +1118,50 @@ CStringW GetItemDisplayName(unsigned nItemId)
     }
     return strName;
 }
+#else   // MS2_GMS2
+CStringW GetItemDisplayName(unsigned nItemId)
+{
+    CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId);
+    MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
+    if (spData == 0)
+        return TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId);
+    if (((Unk_UgcItemData*)spData.operator->())->GetType() == 0xb)
+    {
+        CStringW strLinked = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, ((Unk_UgcItemData*)spData.operator->())->GetPetId());
+        MS2Ptr<CPetData> kRow = TSingleton<CPetDataTable>::GetInstance()->Find(((Unk_UgcItemData*)spData.operator->())->GetPetId());
+        if (kRow.get())
+        {
+            if (kRow->m_nType == 1)
+                return FormatStringId(0xcf2, strLinked);
+            else
+                return FormatStringId(0xcf1, strLinked);
+        }
+        return strLinked;
+    }
+    // A gacha box and the coin item of a box are shown with the season of the box.
+    if (spData->HasOpenGachaBoxFunction())
+    {
+        ItemGachaBoxTable* pTable = TSingleton<ItemGachaBoxTable>::GetInstance();
+        if (pTable != 0)
+        {
+            int nSeason = pTable->GetSeasonByCoinOrBoxItemId(spData->GetOpenGachaBoxParam0());
+            if (nSeason != 0)
+                return FUN_14028dfa0(CStringW(L"s_common_gacha_item_name"), strName, (unsigned)nSeason);
+        }
+    }
+    else if (spData->IsGachaCoinItem())
+    {
+        ItemGachaBoxTable* pTable = TSingleton<ItemGachaBoxTable>::GetInstance();
+        if (pTable != 0)
+        {
+            int nSeason = pTable->GetSeasonByCoinOrBoxItemId(nItemId);
+            if (nSeason != 0)
+                return FUN_14028dfa0(CStringW(L"s_common_gacha_item_name"), strName, (unsigned)nSeason);
+        }
+    }
+    return strName;
+}
+#endif  // !MS2_GMS2
 
 // @0x141425c00 - name of the first item of a category
 CStringW FUN_141425c00(int nCategory)
@@ -1064,7 +1194,11 @@ void LogNodeTree(NiAVObject* pObj, int nDepth)
         strIndent += "\t";
     CString strName((const char*)pObj->GetName());
     if (GetLogString() != 0)
+#ifndef MS2_GMS2
         Unk_ItemDataLog(GetLogString(), 0xb, 0x12d, L"{0}>({1})", strIndent, strName);
+#else   // MS2_GMS2
+        ;
+#endif  // !MS2_GMS2
     if (pObj->IsNode())
     {
         NiNode* pNode = NiDynamicCast(NiNode, pObj);
@@ -1104,7 +1238,7 @@ void RequestSellItem(__int64 nUid, int nCount, void* pCallback)
         PlaySystemSound(s_strShopItemSell, strEmpty);   // the exe's 0x143adc208 is this static; the data_bss_game blob of that name is never constructed
     }
     if (pCallback != 0)
-        FUN_1412750f0((class CItem*)pCallback, nCount, 0x28b, 0x28a);
+        FUN_1412750f0((class CItem*)pCallback, nCount, 0x28b /*GMS2 0x298*/, 0x28a /*GMS2 0x297*/);
 }
 
 // @0x141427580
@@ -1141,7 +1275,11 @@ bool CItemUgcMeshContainer::FUN_141426170(MS2Ptr<CEquipItem> spItem)
 {
     if (spItem == 0)
         return false;
+#ifndef MS2_GMS2
     Unk_UgcItemData* pData = reinterpret_cast<Unk_UgcItemData*>(spItem->GetItemData());
+#else   // MS2_GMS2
+    MS2Ptr<Unk_UgcItemData> pData = reinterpret_cast<Unk_UgcItemData*>(spItem->GetItemData());
+#endif  // !MS2_GMS2
     if (pData == 0)
         return false;
     if (!pData->HasCubeTextureMesh())
@@ -1185,7 +1323,7 @@ bool CItemUgcMeshContainer::FUN_141426540(MS2Ptr<CItemData> spData, NiAVObjectPt
         return false;
     m_meshes.RemoveAll();
     CAtlArray<CString> aNames;
-    GetPartNames(aNames, spData.get());
+    GetPartNames(aNames, spData.get() /*GMS2 spData*/);
     if (aNames.IsEmpty())
         return false;
     for (size_t i = 0; i < aNames.GetCount(); i++)
@@ -1199,6 +1337,7 @@ bool CItemUgcMeshContainer::FUN_141426540(MS2Ptr<CItemData> spData, NiAVObjectPt
 }
 
 // @0x141426750 - the attach-part names of an item (the comma list at +0x208), plus the ankle part of shoes
+#ifndef MS2_GMS2
 void CItemUgcMeshContainer::GetPartNames(CAtlArray<CString>& aNames, void* pItemData)
 {
     aNames.RemoveAll();
@@ -1207,6 +1346,23 @@ void CItemUgcMeshContainer::GetPartNames(CAtlArray<CString>& aNames, void* pItem
     if (strParts == DAT_142f1106c)
         aNames.Add("SH_Ankle");
 }
+#else   // MS2_GMS2
+// @gms 0x140ad1310 ?GetPartNames@CItemUgcMeshContainer@@QEAAXAEAV?$CAtlArray@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@ATL@@V?$MS2Ptr@VCItemData@@@@@Z
+void CItemUgcMeshContainer::GetPartNames(CAtlArray<CString>& aNames, MS2Ptr<CItemData> spItemData)
+{
+    aNames.RemoveAll();
+    CString strParts(*(CString*)((char*)spItemData.get() + 0x5e8));   // cubeTextureName
+    int nPos = 0;
+    CString strToken = strParts.Tokenize(",", nPos);
+    while (!strToken.IsEmpty())
+    {
+        aNames.Add(CString(strToken));
+        strToken = strParts.Tokenize(",", nPos);
+    }
+    if (strParts.Compare("SH") == 0)
+        aNames.Add("SH_Ankle");
+}
+#endif  // !MS2_GMS2
 
 // @0x141426810
 void CItemUgcMeshContainer::SetTextureOnMeshes(NiTexture* pTexture)

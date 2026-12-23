@@ -147,7 +147,7 @@ void PaybackManagerClient::GetMenuButton(CStringW& strButton, bool& bShow)
 // @0x140a8b290
 void PaybackManagerClient::TogglePaybackDialog()
 {
-    if (!IsAvailable(1))
+    if (!IsAvailable /*GMS2 IsEnabled*/(1))
         return;
     if (TSingleton<PaybackTable>::GetInstance()->IsResetWindow() == 1)
         FUN_140d73bc0(0xd4f, 0, 0, CStringW(L""));

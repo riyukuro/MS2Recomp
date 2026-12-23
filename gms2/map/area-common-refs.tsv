@@ -1,0 +1,13 @@
+#symbol	gms_va
+?GetRandomRank@CItemOptionTable@@QEBAHHHGH_N@Z	140389080
+?HasRank@CItemOptionTable@@QEAAHHH@Z	140389de0
+?RollSmartDrop@CItemOptionTable@@QEAA_NH@Z	140389290
+?s_bInit@ItemDropTable@@2_NA	14210a3e0
+?XmlQueryInt@@YAHPEAVTiXmlElement@@PEBDAEAH@Z	14049cd00
+?DAT_1439f8208@@3HA	142061564
+?FUN_1406535b0@CLogString@@QEAAX_K0HPEB_WAEBVArgList@fmt@@@Z	1403c13e0
+?FUN_1406535b0@Unk_CommonLog@@QEAAX_K0HPEB_WAEBVArgList@fmt@@@Z	1403c13e0
+?gms2_SetItemTitleCount@@YAXPEAVCItem@@H@Z	140339620
+?gms2_IsItemTitleComplete@@YAHPEAVCItem@@@Z	140338820
+??0Unk_SSGMachineId@@QEAA@XZ	1403d9b70
+?AddEmotion@CSkillSystem@@QEAAXHG_JH@Z	140c42310

@@ -34,6 +34,10 @@
 #undef min
 #undef max
 #include <NxVec3.h>       // C3: NxVec3 locals (was Unk_CtbVec3)
+
+#ifdef MS2_GMS2
+#include <NxPhysics.h>
+#endif  // MS2_GMS2
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 
@@ -127,7 +131,11 @@ int Unk_PortalBox::FUN_14169b080(egf::Entity* pEntity)
     m_pose.t.z = ptPos.z;
     m_pose.M.id();
     m_pose.M.rotZ((ptRot.z * 3.1415927f) / 180.0f);
+#ifndef MS2_GMS2
     NxCreateBox(m_obb, m_bounds, m_pose);
+#else   // MS2_GMS2
+    NxGetUtilLib()->NxCreateBox(m_obb, m_bounds, m_pose);
+#endif  // !MS2_GMS2
     NxVec3 vCenter(ptCenter.x, ptCenter.y, ptCenter.z);
     m_obb.center += vCenter;   // move the box centre (0x140adbf00)
     return 1;
@@ -136,7 +144,12 @@ int Unk_PortalBox::FUN_14169b080(egf::Entity* pEntity)
 // @0x14169b2e0
 int Unk_PortalBox::ContainsPoint(const Vector3* pPoint)
 {
+#ifndef MS2_GMS2
     return NxBoxContainsPoint(m_obb, static_cast<const NxVec3&>(NxVec3(pPoint->x, pPoint->y, pPoint->z))) != 0;
+#else   // MS2_GMS2
+    NxVec3 kPoint(pPoint->x, pPoint->y, pPoint->z);
+    return NxGetUtilLib()->NxBoxContainsPoint(m_obb, kPoint) != 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14169b350
@@ -212,13 +225,23 @@ int CPortal::ApplyMinimapTexture()
         }
         if (pPlane != 0 && NiObject::IsExactKindOf(&NiMesh::ms_RTTI, (class NiObject const*)(pPlane)))
         {
+#ifndef MS2_GMS2
             NiTexturingProperty* pTexProp = (NiTexturingProperty*)NiObject::DynamicCast(&NiTexturingProperty::ms_RTTI, (class NiObject const*)(pPlane->GetProperty(NiProperty::TEXTURING)));
+#else   // MS2_GMS2
+            NiObject* pProp = pPlane->GetProperty(NiProperty::TEXTURING);
+            NiTexturingProperty* pTexProp = NiDynamicCast(NiTexturingProperty, pProp);
+#endif  // !MS2_GMS2
             if (pTexProp != 0)
             {
                 NiTexturingProperty::Map* pMap = ((class NiTexturingProperty*)(class NiTexturingProperty*)(pTexProp))->GetBaseMap();
                 if (pMap != 0)
                 {
+#ifndef MS2_GMS2
                     MS2Ptr<CFieldDataCli> spMap = CFieldDataCli::Find(nMapId);
+#else   // MS2_GMS2
+                    MS2Ptr<CFieldData> spField = CFieldData::FindField(nMapId, 0);
+                    CFieldDataCli* spMap = static_cast<CFieldDataCli*>((CFieldData*)spField);
+#endif  // !MS2_GMS2
                     if (spMap ? true : false)
                     {
                         if (spMap->m_spMinimap ? true : false)

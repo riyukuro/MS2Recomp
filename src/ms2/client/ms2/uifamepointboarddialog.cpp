@@ -136,7 +136,7 @@ void UIFamePointBoardDialog::RebuildTabs()
             row.SetWStringMember("label", GetAllianceName(nAlliance));
             row.SetStringMember("alliance", GetAllianceSymbol(nAlliance));
             row.SetWStringMember("grade", FUN_140762ee0(nAlliance, GetFamePoints(nAlliance)));
-            row.SetIntMember("allianceCode", nAlliance);
+            row.SetIntMember /*GMS2 row.PutInt*/("allianceCode", nAlliance);
             spTab->AddItem(row);
         }
         spTab->SetSelectedIndex(0);
@@ -155,8 +155,8 @@ void UIFamePointBoardDialog::SetAllianceData(int nAlliance)
     data.SetWStringMember("allianceName", GetAllianceName(nAlliance));
     data.SetWStringMember("allianceGrade", FUN_140762ee0(nAlliance, GetFamePoints((Unk_FameAlliance)nAlliance)));
     data.SetStringMember("alliance", GetAllianceSymbol(nAlliance));
-    data.SetIntMember("currentFame", nCurrent);
-    data.SetIntMember("maxFame", nMax);
+    data.SetIntMember /*GMS2 data.PutInt*/("currentFame", nCurrent);
+    data.SetIntMember /*GMS2 data.PutInt*/("maxFame", nMax);
     data.SetWStringMember("famePoint", strPoint);
     CMsTime timeNow(GetServerTime());
     ASArray logs(2);
@@ -190,8 +190,8 @@ void UIFamePointBoardDialog::SetAllianceData(int nAlliance)
             strDate = FUN_14028dfa0(CStringW(L"s_fame_point_board_time1"), nMinutes);
         }
         ASObj line(2);
-        line.SetWStringMember("msg", strMsg);
-        line.SetWStringMember("date", strDate);
+        line.SetWStringMember /*GMS2 line.PutWString*/("msg", strMsg);
+        line.SetWStringMember /*GMS2 line.PutWString*/("date", strDate);
         logs.PushObj(line);
     }
     data.FUN_140c16160("log", logs);

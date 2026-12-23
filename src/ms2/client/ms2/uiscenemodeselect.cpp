@@ -29,11 +29,20 @@ class Unk_SmLogin;                                      // FUN_14025e7c0
 
 class Unk_SmUIMgr;
 class CUIService;
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     int FUN_141bcfbd0();
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 class Unk_AltStringMgr* GetGFxManager();   // C3: was GetGFxManager
 void* FUN_14025e7c0();   // C3: was FUN_14025e7c0

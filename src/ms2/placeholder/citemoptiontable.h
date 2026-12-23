@@ -22,7 +22,11 @@ public:
     int RollVariation(unsigned nStatId, Unk_Random* pRandom);
     int FUN_1405f6230(unsigned nStatId);
     int FUN_1405f62c0(unsigned nStatId);
+#ifndef MS2_GMS2
     Unk_OptionNameListPtr FindOptionNameList(const CString& strName);     // the exclusive group of a stat name (null: none)
+#else   // MS2_GMS2
+    Unk_OptionNameListPtr FindOptionNameList(CString strName);
+#endif  // !MS2_GMS2
 private:
     MS2_LAYOUT_FRIEND;
     char m_pad_10[0x118 - 0x10];

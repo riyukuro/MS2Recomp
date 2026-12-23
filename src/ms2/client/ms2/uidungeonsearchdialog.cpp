@@ -105,6 +105,12 @@
 #include "ms2/placeholder/asbutton.h"  // C3: ASButton::FUN_1422ce240
 #include "ms2/client/ms2/uimessageboxdata.h"  // C3: CMsgBoxData
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+template <>
+MS2Ptr<ASMovieClip>& MS2Ptr<ASMovieClip>::operator=(const MS2Ptr<ASMovieClip>&);   // one shared copy, always called
+#endif  // MS2_GMS2
+
 // ---- unit-local placeholders (unrecovered classes / helpers; promote to src/ms2/placeholder/ when shared) ----
 
 // The stream sub-object is opaque (void*) so cl cannot devirtualize the reads (no exe symbol for them).
@@ -139,7 +145,7 @@ class Unk_DsRoom : public CPtred
 {
 public:
 private:
-    unsigned char m_pad_18[0x199];
+    unsigned char m_pad_18[0x199 /*GMS2 0x1e1*/];
 public:
     unsigned char m_bHidden;                            // +0x1b1
 };
@@ -300,22 +306,43 @@ void FUN_140d73ff0(CStringW);
 
 UIDungeonSearchSelectDialog* FUN_140e1cfe0(int nUIType);
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
+inline UIDungeonSearchSelectDialog* FUN_140e1cfe0(int);
+#endif  // MS2_GMS2
+
 class ASLabel;   // The array loaders build an ASDisplayObjectContainer over a Value; one child getter COMDAT per wrapper class.
 class Unk_Finder : public ASDisplayObjectContainer   // C3: was Unk_DsNode; the child getters 0x140d01c90 / 0x140d01dd0 (unit_140cff310)
 {
 public:
+#ifndef MS2_GMS2
     MS2Ptr<ASButton> FindButton(const CString& strName);
     MS2Ptr<ASLabel> FindLabel(const CString& strName);   // C3: the getter returns MS2Ptr<ASLabel>
+#else   // MS2_GMS2
+    MS2Ptr<ASButton> FUN_140d01e70(const Scaleform::GFx::Value& root, const CString& strName);
+    MS2Ptr<ASLabel> FUN_140d029b0(const Scaleform::GFx::Value& root, const CString& strName);
+    MS2Ptr<ASButton> FindButton(const CString& strName) { return FUN_140d01e70(m_value, strName); }
+    MS2Ptr<ASLabel> FindLabel(const CString& strName) { return FUN_140d029b0(m_value, strName); }
+#endif  // !MS2_GMS2
 };
 bool FUN_140e1cc40(const Scaleform::GFx::Value& root, CString strName, unsigned nCount, std::vector<MS2Ptr<ASButton> >& out, unsigned nStart);
 bool FUN_140e1ce10(const Scaleform::GFx::Value& root, CString strName, unsigned nCount, std::vector<MS2Ptr<Unk_DsLabel> >& out, unsigned nStart);
 
+#ifndef MS2_GMS2
 #define DS_BIND(call, member, line) do { \
     call; \
     if (member == NULL) \
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", \
                                                   MS2_THIS_FILE, MS2_LINE(line), __FUNCTION__)); \
 } while (0)
+#else   // MS2_GMS2
+#define DS_BIND(call, member, line) do { \
+    call; \
+    if (member == NULL) \
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); \
+} while (0)
+#endif  // !MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -544,17 +571,29 @@ void UIDungeonSearchDialog::OnLoadComplete()
     m_unitedReward.AssignRaw(new UIDungeonSearchUnitedReward);
     if (!m_unitedReward->Init(GetChild<ASMovieClip>("m_unitedReward")))
     {
+#ifndef MS2_GMS2
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                   MS2_THIS_FILE, MS2_LINE(0x102), __FUNCTION__));
+#else   // MS2_GMS2
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
         return;
     }
     DS_BIND(m_30->FUN_140bc71c0<ASMovieClip>("m_subPanel", m_subPanel), m_subPanel, 0x106);
     if (!FUN_140e1cc40((*m_subPanel).FUN_1422bb890(), "m_subButton", 12, m_subButtons, 0))
+#ifndef MS2_GMS2
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                   MS2_THIS_FILE, MS2_LINE(0x108), __FUNCTION__));
+#else   // MS2_GMS2
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     if (!FUN_140e1ce10((*m_subPanel).FUN_1422bb890(), "m_subLabel", 12, m_subLabels, 0))
+#ifndef MS2_GMS2
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                   MS2_THIS_FILE, MS2_LINE(0x10b), __FUNCTION__));
+#else   // MS2_GMS2
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     typedef Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)> ParamsDelegate;
     m_subButtons[0]->AddClickHandler(ParamsDelegate(this, &UIDungeonSearchDialog::FUN_140e1b850), (void*)8);
     m_subButtons[2]->AddClickHandler(ParamsDelegate(this, &UIDungeonSearchDialog::FUN_140e1b850), 0);
@@ -615,7 +654,7 @@ void UIDungeonSearchDialog::OnRewardResetPacket(CInPacket& packet)
 {
     int b = reinterpret_cast<Unk_DsStream*>(&packet.m_stream)->ReadByte();
     switch (b) {
-    case 0x17:
+    case 0x17 /*GMS2 0x18*/:
         OnUnitedRewardReset(packet);
         break;
     }
@@ -641,7 +680,11 @@ MS2_REPLACE_METHOD(0x140e1b800, UIDungeonSearchDialog, RefreshPages, 73, 0x7C801
 // @0x140e1b850
 void UIDungeonSearchDialog::FUN_140e1b850(const Scaleform::GFx::FunctionHandler::Params& params)
 {
+#ifndef MS2_GMS2
     int nIndex = UserDataToInt(params.pUserData);
+#else   // MS2_GMS2
+    int nIndex = *reinterpret_cast<const int*>(&params.pUserData);
+#endif  // !MS2_GMS2
     Unk_DsHelperDialog* pDialog = (Unk_DsHelperDialog*)Unk_GetUI<UIDungeonRoomDialog>(0x4ebd);
     if (pDialog != 0) {
         if (pDialog->FUN_141924630())
@@ -665,7 +708,7 @@ MS2_REPLACE_METHOD(0x140e1b8d0, UIDungeonSearchDialog, SendRoomDungeonMode4, 80,
 void UIDungeonSearchDialog::SendRoomDungeonMode12(const Scaleform::GFx::FunctionHandler::Params& params)
 {
     COutPacket packet(static_cast<int>(SendOp::RoomDungeon), 0);
-    packet.Encode1(0xc);
+    packet.Encode1(0xc /*GMS2 0xd*/);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x140e1b930, UIDungeonSearchDialog, SendRoomDungeonMode12, 80, 0x5352FF2B);
@@ -674,7 +717,7 @@ MS2_REPLACE_METHOD(0x140e1b930, UIDungeonSearchDialog, SendRoomDungeonMode12, 80
 void UIDungeonSearchDialog::SendRoomDungeonMode13(const Scaleform::GFx::FunctionHandler::Params& params)
 {
     COutPacket packet(static_cast<int>(SendOp::RoomDungeon), 0);
-    packet.Encode1(0xd);
+    packet.Encode1(0xd /*GMS2 0xe*/);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x140e1b990, UIDungeonSearchDialog, SendRoomDungeonMode13, 80, 0xB054EE22);
@@ -683,7 +726,7 @@ MS2_REPLACE_METHOD(0x140e1b990, UIDungeonSearchDialog, SendRoomDungeonMode13, 80
 void UIDungeonSearchDialog::SendRoomDungeonMode14(const Scaleform::GFx::FunctionHandler::Params& params)
 {
     COutPacket packet(static_cast<int>(SendOp::RoomDungeon), 0);
-    packet.Encode1(0xe);
+    packet.Encode1(0xe /*GMS2 0xf*/);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x140e1b9f0, UIDungeonSearchDialog, SendRoomDungeonMode14, 80, 0x0477CCED);
@@ -714,17 +757,17 @@ MS2_REPLACE_METHOD(0x140e1baf0, UIDungeonSearchDialog, GetPage, 114, 0xAEAD2CE8)
 // @0x140e1bb70
 void UIDungeonSearchDialog::UpdateSubButtonVisibility()
 {
-    SetSubButtonVisibleByFeature(5, 1);
-    SetSubButtonVisibleByFeature(0x4b, 5);
-    SetSubButtonVisibleByFeature(0x80, 4);
-    SetSubButtonVisibleByFeature(0x55, 6);
-    SetSubButtonVisibleByFeature(0x4c, 7);
-    SetSubButtonVisibleByFeature(0x76, 8);
-    SetSubButtonVisibleByFeature(0xaa, 0);
-    SetSubButtonVisibleByFeature(0xab, 9);
-    SetSubButtonVisibleByFeature(0xcb, 10);
-    SetSubButtonVisibleByFeature(0xf0, 11);
-    HideSubButtonByFeature(0xf0, 8);
+    SetSubButtonVisibleByFeature(5 /*GMS2 0xa*/, 1);
+    SetSubButtonVisibleByFeature(0x4b /*GMS2 0x58*/, 5);
+    SetSubButtonVisibleByFeature(0x80 /*GMS2 0x8e*/, 4);
+    SetSubButtonVisibleByFeature(0x55 /*GMS2 0x62*/, 6);
+    SetSubButtonVisibleByFeature(0x4c /*GMS2 0x59*/, 7);
+    SetSubButtonVisibleByFeature(0x76 /*GMS2 0x84*/, 8);
+    SetSubButtonVisibleByFeature(0xaa /*GMS2 0xbc*/, 0);
+    SetSubButtonVisibleByFeature(0xab /*GMS2 0xbd*/, 9);
+    SetSubButtonVisibleByFeature(0xcb /*GMS2 0xe0*/, 10);
+    SetSubButtonVisibleByFeature(0xf0 /*GMS2 0x109*/, 11);
+    HideSubButtonByFeature(0xf0 /*GMS2 0x109*/, 8);
 }
 MS2_REPLACE_METHOD(0x140e1bb70, UIDungeonSearchDialog, UpdateSubButtonVisibility, 242, 0x8316022B);
 

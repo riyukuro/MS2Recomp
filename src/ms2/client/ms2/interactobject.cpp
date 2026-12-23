@@ -149,7 +149,7 @@ public:
 };
 struct Unk_IoCutData
 {
-    char m_pad_000[0x1fd];
+    char m_pad_000[0x1fd /*GMS2 0x54*/];
     bool m_b1fd;
     char m_pad_1fe[2];
     int m_n200;
@@ -279,7 +279,11 @@ class GFxSceneService   // C3: member view for the former free stand-ins
 public:
     int SetSubScene(int);
 };
+#ifndef MS2_GMS2
 void* FindCutSceneCinematic(int);   // C3: was FindCutSceneCinematic
+#else   // MS2_GMS2
+MS2_GMS2_FIND_UI(void*, FindCutSceneCinematic, UICutSceneCinematic, int)
+#endif  // !MS2_GMS2
 CStringW GetStringCommon(int nStringId);
 CStringW GetStringCommonByKey(const CStringW& str);
    // member (this=rcx, hidden return=rdx)
@@ -305,6 +309,11 @@ class UIItemBillBoardDialog   // C3: member view for the former free stand-ins
 public:
     __int64 GetBillboardOwner();
 };
+
+#ifdef MS2_GMS2
+template <> MS2_GMS2_FIND_UI(UIMasteryObjectMark*, Unk_FcDialog<UIMasteryObjectMark>, UIMasteryObjectMark, int)
+template <> MS2_GMS2_FIND_UI(UIItemBillBoardDialog*, GetItemUseDialog<UIItemBillBoardDialog>, UIItemBillBoardDialog, int)
+#endif  // MS2_GMS2
 class Unk_IoStream
 {
 public:
@@ -571,6 +580,14 @@ int CInteractObject::CheckArenaTeam()
     return 0;
 }
 
+#ifdef MS2_GMS2
+// Whether the player has a buff of at least this level.
+__forceinline int PlayerHasBuff(PCBase* pPlayer, unsigned int nId, int nLevel)
+{
+    return reinterpret_cast<AdditionalCliList*>(pPlayer->FUN_1416749a0())->FUN_140970020(nId, (unsigned short)nLevel, 0, 1);
+}
+#endif  // MS2_GMS2
+
 // @0x1413fe220
 int CInteractObject::HasAnyRequiredItem()
 {
@@ -579,6 +596,7 @@ int CInteractObject::HasAnyRequiredItem()
         return 0;
     if (m_spRow == 0)
         return 0;
+#ifndef MS2_GMS2
     if (!HasItems(m_spRow->m_aReqItem))
         return 1;
     std::vector<Unk_InteractReqItem>& aReq = m_spRow->m_aReqItem.m_aItem;
@@ -589,6 +607,19 @@ int CInteractObject::HasAnyRequiredItem()
         if (reinterpret_cast<AdditionalCliList*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0())->FUN_140970020(req.first, req.second, 0, 1) == 1)
             return 1;
     }
+#else   // MS2_GMS2
+    std::vector<Unk_InteractReqItem>& aReq = m_spRow->m_aReqItem.m_aItem;
+    if (aReq.empty())
+        return 1;
+    for (std::vector<Unk_InteractReqItem>::const_iterator it = aReq.begin(), itEnd = aReq.end(); it != itEnd; ++it)
+    {
+        unsigned __int64 nReq = *reinterpret_cast<const unsigned __int64*>(&*it);   // id, level
+        unsigned int nId = (unsigned int)nReq;
+        int nLevel = (int)(nReq >> 32);
+        if (PlayerHasBuff(reinterpret_cast<PCBase*>(pPlayer), nId, nLevel) == 1)
+            return 1;
+    }
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -599,7 +630,9 @@ void CInteractObject::vfunc_8()
     {
         COutPacket packet(static_cast<int>(SendOp::InteractObject), 0);
         packet.WriteUInt8(0xb);
+#ifndef MS2_GMS2
         packet.WriteInt32(1);
+#endif  // !MS2_GMS2
         packet.WriteString(GetName());
         FUN_140710590(packet);
     }
@@ -617,7 +650,9 @@ void CInteractObject::vfunc_10()
     {
         COutPacket packet(static_cast<int>(SendOp::InteractObject), 0);
         packet.WriteUInt8(0xc);
+#ifndef MS2_GMS2
         packet.WriteInt32(1);
+#endif  // !MS2_GMS2
         packet.WriteString(GetName());
         FUN_140710590(packet);
     }
@@ -801,12 +836,20 @@ void CInteractMeshObject::vfunc_3(int nState)
     }
     if (m_nState == 2)
     {
+#ifndef MS2_GMS2
         unsigned char bFlag = 0;
         SetCachedBoolProperty((class Unk_CachedEntity*)((Unk_Entity*)m_ent.operator->()), 0xa0b6b179, *(bool const*)(&bFlag));
+#else   // MS2_GMS2
+        { bool bFlag = false; SetCachedBoolProperty((class Unk_CachedEntity*)((Unk_Entity*)m_ent.operator->()), 0xa0b6b179, bFlag); }
+#endif  // !MS2_GMS2
         return;
     }
+#ifndef MS2_GMS2
     unsigned char bFlag = 1;
     SetCachedBoolProperty((class Unk_CachedEntity*)((Unk_Entity*)m_ent.operator->()), 0xa0b6b179, *(bool const*)(&bFlag));
+#else   // MS2_GMS2
+    { bool bFlag = true; SetCachedBoolProperty((class Unk_CachedEntity*)((Unk_Entity*)m_ent.operator->()), 0xa0b6b179, bFlag); }
+#endif  // !MS2_GMS2
     unsigned bFirst = m_nState == 0;
     CString* pAsset = bFirst != 0 ? &m_strAssetA : &m_strAssetB;
     FUN_1413ff690(*pAsset);
@@ -852,8 +895,10 @@ void CInteractMeshObject::MakeNxBoxController()
     NxScene* pScene = ((class CPhysXHelper*)GetPhysXHelper())->GetNxScene();
     if (pScene == 0)
         return;
+#ifndef MS2_GMS2
     NxVec3 ptPos;
     NiPhysXTypes::NiPoint3ToNxVec3(*(class NiPoint3 const*)&static_cast<Vector3 const&>(m_vPos), ptPos);
+#endif  // !MS2_GMS2
     NxBoxShapeDesc box;
     box.dimensions.set(m_spRow->m_mesh.m_shapeDimension.x, m_spRow->m_mesh.m_shapeDimension.y, m_spRow->m_mesh.m_shapeDimension.z);
     box.dimensions = box.dimensions * 0.01f * 0.5f;
@@ -980,7 +1025,7 @@ void CInteractTelescopeObject::vfunc_2(Unk_InteractMsg* pMsg)
             CStringW strTitle = GetStringCommon(0x666);
             if (*reinterpret_cast<unsigned char*>(GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance()))) != 0)
                 strTitle = GetKeyTable()->GetActionKeyName(0x49409, 2);
-            pHelp->StartCinematic(9, strDesc);
+            pHelp->StartCinematic(9 /*GMS2 3*/, strDesc);
             pHelp->FUN_141907d60(3, strTitle, GetStringCommon(0x667));
             NotifySystem::GetInstance()->RegisterNotify(CStringW(L"NotifyCutSceneCinematicSkip"),
                                            Delegate<void(NotifyObject*)>(this, &CInteractTelescopeObject::OnCutSceneSkip));
@@ -991,18 +1036,36 @@ void CInteractTelescopeObject::vfunc_2(Unk_InteractMsg* pMsg)
         bool bColor;
         float nFilterA, nFilterB, nColA, nColB, nColC;
         m_ent.operator->()->GetPropertyValue<bool>(0x4c87bc48, bFilter);
+#ifndef MS2_GMS2
         FUN_140b27ec0((Unk_Entity*)m_ent.operator->(), 0x22a89b35, &colA);
+#else   // MS2_GMS2
+        m_ent.operator->()->GetPropertyValue<efd::Color>(0x22a89b35, colA);
+#endif  // !MS2_GMS2
         m_ent.operator->()->GetPropertyValue<float>(0x65832be6, nFilterA);
         m_ent.operator->()->GetPropertyValue<float>(0xf8696656, nFilterB);
+#ifndef MS2_GMS2
         unsigned nFilterColor = ((int)(colA.m_r * 255.0f) & 0xffU) << 16 | 0xff000000 | ((int)(colA.m_g * 255.0f) & 0xffU) << 8 |
                                 ((int)(colA.m_b * 255.0f) & 0xffU);
+#else   // MS2_GMS2
+        unsigned nFilterColor = 0xff000000 | (((int)(colA.m_r * 255.0f) & 0xff) << 16) | (((int)(colA.m_g * 255.0f) & 0xff) << 8) |
+                 ((int)(colA.m_b * 255.0f) & 0xff);
+#endif  // !MS2_GMS2
         m_ent.operator->()->GetPropertyValue<bool>(0x554eb57d, bColor);
+#ifndef MS2_GMS2
         FUN_140b27ec0((Unk_Entity*)m_ent.operator->(), 0x85eb5e6b, &colB);
+#else   // MS2_GMS2
+        m_ent.operator->()->GetPropertyValue<efd::Color>(0x85eb5e6b, colB);
+#endif  // !MS2_GMS2
         m_ent.operator->()->GetPropertyValue<float>(0x2c1b71fe, nColA);
         m_ent.operator->()->GetPropertyValue<float>(0xc55896f7, nColB);
         m_ent.operator->()->GetPropertyValue<float>(0xc9603b18, nColC);
+#ifndef MS2_GMS2
         unsigned nColor = ((int)(colB.m_r * 255.0f) & 0xffU) << 16 | 0xff000000 | ((int)(colB.m_g * 255.0f) & 0xffU) << 8 |
                           ((int)(colB.m_b * 255.0f) & 0xffU);
+#else   // MS2_GMS2
+        unsigned nColor = 0xff000000 | (((int)(colB.m_r * 255.0f) & 0xff) << 16) | (((int)(colB.m_g * 255.0f) & 0xff) << 8) |
+                 ((int)(colB.m_b * 255.0f) & 0xff);
+#endif  // !MS2_GMS2
         TSingleton<ApplyEffect>::GetInstance()->SetFogRange(bFilter, nFilterA, nFilterB, nFilterColor);
         TSingleton<ApplyEffect>::GetInstance()->SetFogEffect(bColor, &nColor, nColA, nColB, nColC);
     }
@@ -1167,7 +1230,11 @@ CString FUN_1410299f0(unsigned __int64 nA, const CString& strB, int nId, const C
 class Unk_IoPosterSvc {};
 struct Unk_IoPosterHolder { char m_pad_00[8]; Unk_IoPosterSvc m_svc; };
 
+#ifndef MS2_GMS2
 NiTexturePtr LoadUgcTexture(const CStringW& strPath, int nSize, bool bPng);   // LoadUgcTexture
+#else   // MS2_GMS2
+NiTexturePtr LoadUgcTexture(const CStringW& strPath, int nSize);   // LoadUgcTexture
+#endif  // !MS2_GMS2
 class Unk_IoTexMgr : public CUgcManager
 {
 public:
@@ -1294,7 +1361,11 @@ void CInteractDisplayImage::FUN_1414017b0(const CString& strFile)
     NiTexturePtr spTexA(0);
     if (_waccess(strPath, 0) == 0)
     {
+#ifndef MS2_GMS2
         NiTexturePtr spTex = LoadUgcTexture(strPath, 0x100, false);
+#else   // MS2_GMS2
+        NiTexturePtr spTex = LoadUgcTexture(strPath, 0x100);
+#endif  // !MS2_GMS2
         if (spTex == 0)
             return;
         TSingleton<CUgcManager>::GetInstance()->FUN_141888770(m_ent, spTex);
@@ -1366,6 +1437,7 @@ UINT CInteractDisplayImage::GetURLFromGameRanking(LPVOID pParam)
         param.m_key = key;
         TSingleton<CGameRankingCli>::GetInstance()->Request(&param);
         int nTry = 0;
+#ifndef MS2_GMS2
         while (nTry++ < 5)
         {
             Sleep(1000);
@@ -1373,6 +1445,14 @@ UINT CInteractDisplayImage::GetURLFromGameRanking(LPVOID pParam)
             if (spRank.get() != 0)
                 break;
         }
+#else   // MS2_GMS2
+        do
+        {
+            ++nTry;
+            Sleep(1000);
+            spRank = static_cast<const TPtrValue<CGameRankingData>&>(TSingleton<CGameRankingCli>::GetInstance()->GetData(key, nRank, 0));
+        } while (spRank.get() == 0 && nTry < 5);
+#endif  // !MS2_GMS2
     }
     if (spRank.get() != 0 && reinterpret_cast<Unk_IoWorld*>(WorldService::GetInstance()) != 0)
         QueueRankEntry(WorldService::GetInstance(), CString(strName), static_cast<const TPtrValue<CGameRankingData>&>(spRank));
@@ -1643,7 +1723,11 @@ void CInteractGuildPosterObject::FUN_141403180(CStringW strFile)
     NiTexturePtr spTexA(0);
     if (_waccess(strFile, 0) == 0)
     {
+#ifndef MS2_GMS2
         NiTexturePtr spTex = LoadUgcTexture(strFile, 0x100, false);
+#else   // MS2_GMS2
+        NiTexturePtr spTex = LoadUgcTexture(strFile, 0x100);
+#endif  // !MS2_GMS2
         if (spTex == 0)
             return;
         TSingleton<CUgcManager>::GetInstance()->FUN_141888770(m_ent, spTex);

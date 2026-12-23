@@ -4,7 +4,11 @@
 // MS2-RANGE: 0x1400da2b0-0x1400da440 .text$di
 // MS2-PIN: ??__Es_pointer1401cd100@@YAXXZ 0x1400da3d0 ; manual: look-alike of the egf::k*_INVALID statics (pcbase.h)
 // The exe's 12-byte point copies are plain rep movsb (no /Oi expansion); the pragma must precede the inline copies.
+#ifndef MS2_GMS2
 #pragma function(memcpy, memset)
+#else   // MS2_GMS2
+#pragma function(memcpy)
+#endif  // !MS2_GMS2
 #define NOMINMAX                        // NxPhysics (interactobject.h)
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\uiquestnavigation.cpp"    // assumed
 #include "ms2/placeholder/ms2stdafx.h"
@@ -81,7 +85,11 @@ struct Unk_AuConfig
     char m_pad[0x5e0];
     Unk_AuCfgValue m_5e0;               // +0x5e0 the marker's screen y offset
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 class Unk_SingletonObj* FUN_140939a10();   // C3: was FUN_140939a10
 void SetString(Scaleform::GFx::Value* pValue, const char* sz);
 void FUN_1422bce40(Scaleform::GFx::Value* pValue, const AScript& obj);
@@ -100,9 +108,12 @@ public:
 // Out-of-unit instantiations the exe calls rather than inlines.
 template<> TraceContext* MS2Ptr<TraceContext>::operator->() const;
 template<> bool MS2Ptr<TraceContext>::operator==(TraceContext* p) const;
+#ifndef MS2_GMS2
 template<> CString Unk_SocketFormat<unsigned>(const char* format, const unsigned& v0);
 template<> CString Unk_SocketFormat<int>(const char* format, const int& v0);
 template<> CString Unk_SocketFormat<CString>(const char* format, const CString& v0);     // 0x140536a50
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // NavigationEntity
@@ -272,7 +283,11 @@ int NpcNavigationEntity::vfunc_5(const TraceResult* pResult)
     Unk_SSGNpc* pNpc = reinterpret_cast<Unk_SSGNpc*>(WorldService::GetInstance()->FindNpcById(m_30));
     if (!pNpc)
         return 0;
+#ifndef MS2_GMS2
     if (pNpc->IsDead())
+#else   // MS2_GMS2
+    if (pNpc->IsDeadState())
+#endif  // !MS2_GMS2
         return 0;
     return 1;
 }
@@ -285,7 +300,11 @@ int NpcNavigationEntity::vfunc_6(const TraceContext* pContext)
     Unk_SSGNpc* pNpc = reinterpret_cast<Unk_SSGNpc*>(WorldService::GetInstance()->FindNpcById(m_30));
     if (!pNpc)
         return 0;
+#ifndef MS2_GMS2
     if (pNpc->IsDead())
+#else   // MS2_GMS2
+    if (pNpc->IsDeadState())
+#endif  // !MS2_GMS2
         return 0;
     return 1;
 }

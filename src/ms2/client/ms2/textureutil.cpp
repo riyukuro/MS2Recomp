@@ -210,10 +210,12 @@ NiSourceTexture* CopyTexturePixels(NiTexture* pkTexture, bool bMipmap, bool bSta
     pkScratchTexture->GetSurfaceLevel(0, &pkSurfaceDest);
 
     HRESULT hr = D3DXLoadSurfaceFromSurface(pkSurfaceDest, NULL, NULL, pkSurfaceSrc, NULL, NULL, D3DX_FILTER_NONE, 0);
+#ifndef MS2_GMS2
     if (hr != 0)
     {
         EE_LOG_AT(1, 1, ("Error 0x%08x: %s", hr, _com_error(hr).ErrorMessage()), MS2_THIS_FILE, 0x65);
     }
+#endif  // !MS2_GMS2
     pkSurfaceSrc->Release();
 
     D3DLOCKED_RECT kLocked;
@@ -691,10 +693,12 @@ int SaveSurfaceToFileW(ATL::CSimpleStringT<wchar_t, 1>* pkPath, D3DXIMAGE_FILEFO
         }
     }
 
+#ifndef MS2_GMS2
     if (bLogErrors != 0)
     {
         EE_LOG_AT(1, 1, ("Error 0x%08x: %s", uiError, _com_error(uiError).ErrorMessage()), MS2_THIS_FILE, 0x279);
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -854,10 +858,12 @@ int SaveSurfaceToFileA(ATL::CSimpleStringT<char, 1>* pkPath, D3DXIMAGE_FILEFORMA
         }
     }
 
+#ifndef MS2_GMS2
     if (bLogErrors != 0)
     {
         EE_LOG_AT(1, 1, ("Error 0x%08x: %s", uiError, _com_error(uiError).ErrorMessage()), MS2_THIS_FILE, 0x31a);
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 

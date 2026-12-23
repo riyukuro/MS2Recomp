@@ -22,11 +22,20 @@
 
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     int GetObjectKind(class Unk_WsC_GameObj*);
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 __int64 FUN_14028d260(float fSeconds);                     // seconds -> milliseconds

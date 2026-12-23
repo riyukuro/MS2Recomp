@@ -38,6 +38,7 @@ public:
     void ReadRates(CInPacket& packet);                  // 0x1404c18c0 reads both rate tables from the server
 
     // @0x1404c3ed0
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit)
@@ -47,6 +48,9 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x1404c3f80
     static void SetInit(bool bInit) { s_bInit = bInit; }
 

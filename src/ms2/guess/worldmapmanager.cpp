@@ -231,6 +231,10 @@ bool IsDungeonLevelInRange(unsigned short nRequired, unsigned short nLevel); // 
 MS2Ptr<CNpcData> FindNpcData(int nNpcId);                                 // the npc table row
 class Unk_NpcTableCli* GetNpcDataTableCli();   // C3: was GetNpcDataTableCli
 CStringW FUN_1401aa6a0(int nNpcId);                                         // the npc name
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/npcname_gms2.h"
+#endif  // MS2_GMS2
 CStringW FUN_140e14b70(MS2Ptr<DungeonRoom> spRoom);                         // the dungeon name
 int FUN_14083fec0(CStringW str, CStringW strFind);                          // the index of a substring (-1)
 CStringW GetStringCommonByKey(const CStringW& strKey);                             // a common string
@@ -473,8 +477,8 @@ int WorldMapManager::LoadWorldMapFiles()
                     }
                 }
             }
-            spTile->m_24 = spTile->m_24 + *reinterpret_cast<Common::Constants::Value<int>*>(((char*)GetClientConstants()) + 0x3418)->Get();
-            spTile->m_28 = spTile->m_28 + *reinterpret_cast<Common::Constants::Value<int>*>(((char*)GetClientConstants()) + 0x3470)->Get();
+            spTile->m_24 = spTile->m_24 + *reinterpret_cast<Common::Constants::Value<int>*>(((char*)GetClientConstants()) + 0x3418 /*GMS2 0x3a78*/)->Get();
+            spTile->m_28 = spTile->m_28 + *reinterpret_cast<Common::Constants::Value<int>*>(((char*)GetClientConstants()) + 0x3470 /*GMS2 0x3ad0*/)->Get();
             CString strImage;
             strImage.Format("%s%08d.png", (const char*)*reinterpret_cast<CString*>(((char*)GetCommonResource()) + 0xd0), spTile->m_34);
             CString strGreyImage;
@@ -987,7 +991,7 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
             if (spField)
             {
                 if (!spField->IsIndoor() && spField->IsCashTaxiDestinationAllowed() != 0)
-                    item.FUN_1409c0dc0("icon", "cashTaxi");
+                    item.FUN_1409c0dc0 /*GMS2 item.PutString*/("icon", "cashTaxi");
             }
             maps.PushObj(item);
             bFound = TRUE;
@@ -1013,9 +1017,9 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
                 {
                     CStringW strName = FUN_140e14b70(spRoom);
                     ASObj item(2);
-                    item.SetWStringMember("text", StringFormat<CStringW, CStringW>(L"[{0}] {1}", strName, strType));
+                    item.SetWStringMember /*GMS2 item.PutWString*/("text", StringFormat<CStringW, CStringW>(L"[{0}] {1}", strName, strType));
                     item.SetMemberUInt("id", nField);
-                    item.FUN_1409c0dc0("icon", spRoom->m_groupType == 2 ? "dungeon_raid" : "dungeon");
+                    item.FUN_1409c0dc0 /*GMS2 item.PutString*/("icon", spRoom->m_groupType == 2 ? "dungeon_raid" : "dungeon");
                     item.SetMemberUInt("iconData", spRoom->m_dungeonRoomID);
                     dungeons.PushObj(item);
                     bFound = TRUE;
@@ -1165,6 +1169,43 @@ void WorldMapManager::BuildNpcRewardPreview(int npc, ASObj* script)
     script->SetWStringMember("enableLClick", GetStringCommon(0x764));
 }
 
+#ifdef MS2_GMS2
+
+// The items a dungeon room can give, put directly on the passed object (the boss form above wraps them in "reward").
+// @gms 0x140ec2310 ?BuildDungeonRewardPreview@WorldMapManager@@QEAAXIPEAVAScript@@@Z
+void WorldMapManager::BuildDungeonRewardPreview(unsigned nDungeonId, ASObj* script)
+{
+    if (!((class CFeatureManager*)(class Unk_WmFeatures*)(reinterpret_cast<Unk_WmFeatures*>(((class Unk_WmFeatures*)FUN_140166410()))))->IsFeatureEnabled(0x27))
+        return;
+    PCBase* pPC = ((class PCBase*)((class WorldService*)(struct Unk_WmWorld*)(reinterpret_cast<Unk_WmWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
+    if (pPC == 0)
+        return;
+    MS2Ptr<RewardPreviewInfo> spPreview = ((class CRewardPreviewTable*)GetRewardPreviewTable())->GetDungeon(nDungeonId);
+    if (spPreview == 0)
+        return;
+    ATL::CAtlList<ItemEntity> items(10);
+    spPreview->GetValid(reinterpret_cast<PC*>(pPC), items);
+    if (items.GetCount() > 0)
+    {
+        ASArray array(2);
+        script->FUN_140c16160("previewItems", array);
+        for (POSITION pos = items.GetHeadPosition(); pos != 0; items.GetNext(pos))
+        {
+            ItemEntity& entity = items.GetAt(pos);
+            MS2Ptr<CItemData> spItem = FUN_14053f870(entity.m_itemId);
+            if (spItem.get())
+            {
+                ASObj item(2);
+                item.FUN_1409adc90(s_strItemGrade, static_cast<ItemAble&>(entity).vfunc_o18_1());
+                item.FUN_1409adc90(s_strItemSkin, spItem->HasSkinType());
+                item.SetWStringMember(s_strIconPath, FUN_14016a730(spItem->GetIconPath(), 0));
+                array.PushValue(item.GetValue());
+            }
+        }
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x141b9a1e0
 void WorldMapManager::SetDungeonScript(MS2Ptr<UIWorldMap::IconInfo> info, ASObj* script, int variant)
 {
@@ -1279,9 +1320,9 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
             CStringW strName = FUN_140e14b70(MS2Ptr<DungeonRoom>(spRoom));
             CStringW strType = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, spRoom->GetDungeonRoomID());
             ASObj item(2);
-            item.SetWStringMember("text", StringFormat<CStringW, CStringW>(L"[{0}] {1}", strName, strType));
+            item.SetWStringMember /*GMS2 item.PutWString*/("text", StringFormat<CStringW, CStringW>(L"[{0}] {1}", strName, strType));
             item.SetMemberUInt("id", field);
-            item.FUN_1409c0dc0("icon", spRoom->m_groupType == 2 ? "dungeon_raid" : "dungeon");
+            item.FUN_1409c0dc0 /*GMS2 item.PutString*/("icon", spRoom->m_groupType == 2 ? "dungeon_raid" : "dungeon");
             item.SetMemberUInt("iconData", spRoom->m_dungeonRoomID);
             dungeons.PushObj(item);
         }
@@ -1379,7 +1420,7 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
         if (field == nConnected)
             continue;
         ASObj item(2);
-        item.SetWStringMember("text", TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, nConnected));
+        item.SetWStringMember /*GMS2 item.PutWString*/("text", TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, nConnected));
         indoors.PushObj(item);
     }
     CStringW strTitle = FUN_14028dfa0<CStringW, unsigned int>(CStringW(L"s_worldmap_search_map_title"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, field), spData->m_nMapLevel);
@@ -1395,7 +1436,7 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
     script->FUN_140c16160("shadowgate", gates);
     script->FUN_140c16160("indoor", indoors);
     script->FUN_140c16160("npc", npcs);
-    script->SetBoolMember("cashtaxi", !spData->IsIndoor() && spData->IsCashTaxiDestinationAllowed() != 0);
+    script->SetBoolMember /*GMS2 PutBool*/("cashtaxi", !spData->IsIndoor() && spData->IsCashTaxiDestinationAllowed() != 0);
     return 1;
 }
 
@@ -1416,7 +1457,7 @@ int WorldMapManager::BuildMissionSearch(unsigned field, ASObj* script)
         for (size_t j = 0; j < lines.GetCount(); j++)
         {
             ASObj item(2);
-            item.SetWStringMember("text", lines[j]);
+            item.SetWStringMember /*GMS2 item.PutWString*/("text", lines[j]);
             missions.PushObj(item);
         }
     }

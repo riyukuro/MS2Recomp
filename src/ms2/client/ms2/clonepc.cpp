@@ -133,13 +133,22 @@ extern char DAT_143acdb20;                                          // set while
 void SetCachedBoolProperty(class Unk_CachedEntity*, unsigned int, bool const&);   // C3: was FUN_14098c6e0
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     class Unk_WsC_GameObj* FindObjectById(int id);   // C3: the real member (0x141bd1180, an object by id)
     class Unk_WsC_GameObj* FUN_141bd1200(int id);   // C3: the real member (0x141bd1200, an object by id)
     class Unk_WsC_GameObj* FindPCById(int id);   // C3: the real member (0x141bd1290, an object by id)
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 #include "ms2/client/ms2/equipment.h"   // CEquipment (was a local member view)
 //
@@ -309,11 +318,15 @@ int ClonePC::vfunc_133(CItem* pItem, bool b)
 MS2_REPLACE_METHOD(0x141086e80, ClonePC, vfunc_133, 18, 0xE8E23113);
 
 // @0x141086ea0
-bool ClonePC::vfunc_68(void* a, double t, int b, unsigned c, int d)
+bool /*GMS2 void*/ ClonePC::vfunc_68(void* a, double t, int b, unsigned c, int d)
 {
+#ifndef MS2_GMS2
     return false;
+#endif  // !MS2_GMS2
 }
+#ifndef MS2_GMS2
 MS2_REPLACE_METHOD(0x141086ea0, ClonePC, vfunc_68, 24, 0x75150595);
+#endif  // !MS2_GMS2
 
 // Rebuilds the clone from the source PC: copies its worn items (as copies owned by this object id) and look.
 // @0x141086ec0

@@ -103,16 +103,20 @@ class Unk_C2ConstB { public: char m_pad[0x58]; };
 int FUN_140ec2b60(void* pConst);
 struct Unk_C2Consts
 {
-    char m_pad_00[0x39f0];
+    char m_pad_00[0x39f0 /*GMS2 0x40a8*/];
     Common::Constants::Value<int> m_effectA;     // +0x39f0
     Unk_C2ConstB m_effectB;     // +0x3a48
     Unk_C2ConstB m_effectC;     // +0x3aa0
     Common::Constants::Value<int> m_liftUp;      // +0x3af8
     Common::Constants::Value<int> m_liftDown;    // +0x3b50
 };
-MS2_CHECK_OFFSET(Unk_C2Consts, m_effectC, 0x3aa0);
-MS2_CHECK_OFFSET(Unk_C2Consts, m_liftDown, 0x3b50);
+MS2_CHECK_OFFSET(Unk_C2Consts, m_effectC, 0x3aa0 /*GMS2 0x4158*/);
+MS2_CHECK_OFFSET(Unk_C2Consts, m_liftDown, 0x3b50 /*GMS2 0x4208*/);
+#ifndef MS2_GMS2
 extern int DAT_143ae0fb4;
+#else   // MS2_GMS2
+enum { DAT_143ae0fb4 = 0 };   // the developer switch is compiled out
+#endif  // !MS2_GMS2
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 Vector3 FUN_140a0b080(const Vector3& kFrom, const Vector3& kTo, const Vector3& kUp);   // C3: the definer's signature (0x140a0b080), look-at angles
@@ -162,7 +166,11 @@ struct Unk_C2Ease
 };
 void FUN_141275260(int nA, int nB, int nC);
 int PlaySystemSound(const CString& str, const CString& strArg);
+#ifndef MS2_GMS2
 void NormalizeDegrees(float* pfDegrees);
+#else   // MS2_GMS2
+float NormalizeDegrees(float fDegrees);
+#endif  // !MS2_GMS2
 
 class Unk_Restrictions* FUN_1409331e0();   // C3: was FUN_1409331e0
 int HasConfigurableCube(int nId);
@@ -835,7 +843,11 @@ void Unk_PCCubeCraft::FUN_1410ad780()
     }
     m_spEffectA->SetObjectId(m_pOwner->GetObjectId());
     m_spEffectA->SetItemUid(GenerateUniqueId());
+#ifndef MS2_GMS2
     m_spEffectA->FUN_140526c10(6);
+#else   // MS2_GMS2
+    m_spEffectA->SetEquipSlotName("CP");
+#endif  // !MS2_GMS2
     m_spEffectA->SetVariant(5);
     m_pOwner->vfunc_127(m_spEffectA.get(), 0);
     if (((class PC*)(m_pOwner))->IsCubeMode1() == 0)
@@ -848,7 +860,11 @@ void Unk_PCCubeCraft::FUN_1410ad780()
     }
     m_spEffectB->SetObjectId(m_pOwner->GetObjectId());
     m_spEffectB->SetItemUid(GenerateUniqueId());
+#ifndef MS2_GMS2
     m_spEffectB->FUN_140526c10(4);
+#else   // MS2_GMS2
+    m_spEffectB->SetEquipSlotName("LH");
+#endif  // !MS2_GMS2
     m_spEffectB->SetVariant(5);
     m_pOwner->vfunc_127(m_spEffectB.get(), 0);
     m_spEffectC.AssignRaw(new CItem);
@@ -859,7 +875,11 @@ void Unk_PCCubeCraft::FUN_1410ad780()
     }
     m_spEffectC->SetObjectId(m_pOwner->GetObjectId());
     m_spEffectC->SetItemUid(GenerateUniqueId());
+#ifndef MS2_GMS2
     m_spEffectC->FUN_140526c10(5);
+#else   // MS2_GMS2
+    m_spEffectC->SetEquipSlotName("RH");
+#endif  // !MS2_GMS2
     m_spEffectC->SetVariant(5);
     m_pOwner->vfunc_127(m_spEffectC.get(), 0);
 }
@@ -993,7 +1013,11 @@ void Unk_PCCubeCraft::ConfirmPlacement()
                 kEuler.z = (float)(int)((kEuler.z - 89.0f) / 90.0f) * 90.0f;
             else
                 kEuler.z = (float)(int)((kEuler.z + 89.0f) / 90.0f) * 90.0f;
+#ifndef MS2_GMS2
             NormalizeDegrees(&kEuler.z);
+#else   // MS2_GMS2
+            kEuler.z = NormalizeDegrees(kEuler.z);
+#endif  // !MS2_GMS2
             CubeItemInfo kInfo(*m_spItem.get());
             COutPacket packet(static_cast<int>(SendOp::RequestCube), 0);
             packet.Encode1(10);

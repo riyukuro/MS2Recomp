@@ -54,7 +54,11 @@ public:
     static int Load();                  // 0x141b74720 weaponAction.xml
     static ActionPtr FindAction(int nRightHand, int nLeftHand);     // 0x141b74b50 (name invented)
     static int IsAllowed(int nRightHand, int nLeftHand);            // 0x141b74c30 (name invented)
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x141b754d0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);        // 0x141b76740
 
     static bool s_bInit;                // 0x143af7730

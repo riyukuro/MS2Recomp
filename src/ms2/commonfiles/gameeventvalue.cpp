@@ -303,7 +303,20 @@ public:
 };
 #include "ms2/placeholder/clockcriticalsection.h"   // Unk_CriticalSectionLock (was a local lock view)
 
+#ifndef MS2_GMS2
 void FUN_140274fc0(CStringW& text, void* ids, const wchar_t* delims);   // C3: the definer's signature (0x140274fc0, commonstruct_wc.cpp): a CAtlArray<unsigned>*
+#else   // MS2_GMS2
+// Reads a list of numbers; the image has it expanded in this unit.
+static __forceinline void FUN_140274fc0(CStringW& text, void* ids, const wchar_t* delims)
+{
+    int pos = 0;
+    CStringW token = text.Tokenize(delims, pos);
+    while (!token.IsEmpty()) {
+        reinterpret_cast<ATL::CAtlArray<unsigned>*>(ids)->Add(_wtoi(token));
+        token = text.Tokenize(delims, pos);
+    }
+}
+#endif  // !MS2_GMS2
 unsigned GetUIntAttr(TiXmlElement* pElem, const char* pszName, unsigned nDefault);           // unsigned attribute
 TiXmlElement* GetFirstChildElement(TiXmlDocument* pDoc);  // the document's first child element
 __int64 GenerateUniqueId();                            // the current server time
@@ -326,6 +339,19 @@ int Unk_ArrayFind(const ATL::CAtlArray<T>& arr, const T& value)
     }
     return -1;
 }
+
+#ifdef MS2_GMS2
+// The same with an int count.
+template <class T>
+static __forceinline int Unk_ArrayFindN(const ATL::CAtlArray<T>& arr, T value)
+{
+    int nCount = (int)arr.GetCount();
+    for (int i = 0; i < nCount; ++i)
+        if (arr[i] == value)
+            return i;
+    return -1;
+}
+#endif  // MS2_GMS2
 
 // CXmlData's wide value (a COMDAT of this unit).
 inline CStringW CXmlData::FUN_14042cad0(const CStringW& strKey, const CStringW& strDefault)
@@ -684,6 +710,7 @@ MS2_REPLACE_METHOD(0x1404242B0, Unk_GameEventValueIdLists, Add, 256, 0x45486848)
 bool Unk_GameEventValueIdLists::Remove(unsigned key, unsigned id)
 {
     Unk_FieldIdListPtr spList(0);
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard = m_lock) {} else
     {
         if (m_lists.Lookup(key, spList)) {
@@ -696,6 +723,20 @@ bool Unk_GameEventValueIdLists::Remove(unsigned key, unsigned id)
         }
     }
     return false;
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock) { __assume(0); } else
+    {
+        if (m_lists.Lookup(key, spList)) {
+            POSITION pos = spList->Find(id);
+            if (pos != NULL)
+                spList->RemoveAt(pos);
+            if (spList->IsEmpty())
+                m_lists.RemoveKey(key);
+            return true;
+        }
+    }
+    return false;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1404243C0, Unk_GameEventValueIdLists, Remove, 290, 0x2CE76AE2);
 
@@ -721,9 +762,16 @@ bool CGameEventValueItemBox::Add(MS2Ptr<ItemBoxEventContext> spContext)
     if (spContext == NULL)
         return false;
     Unk_CriticalSectionLock lock(m_lock, 1);
+#ifndef MS2_GMS2
     if (m_contexts.find(spContext->m_fieldID) != m_contexts.end())
         return false;
     m_contexts[spContext->m_fieldID] = spContext;
+#else   // MS2_GMS2
+    const ItemBoxEventContext* pContext = spContext.get();
+    if (m_contexts.find(pContext->m_fieldID) != m_contexts.end())
+        return false;
+    m_contexts[pContext->m_fieldID] = spContext;
+#endif  // !MS2_GMS2
     return true;
 }
 MS2_REPLACE_METHOD(0x1404246B0, CGameEventValueItemBox, Add, 291, 0x28DDC8F3);
@@ -877,7 +925,11 @@ BOOL CGameEventValueMentoring::HasId(unsigned id)
 {
     if (m_spContext == NULL)
         return FALSE;
+#ifndef MS2_GMS2
     return Unk_ArrayFind(m_spContext->m_ids, id) != -1;
+#else   // MS2_GMS2
+    return Unk_ArrayFindN(m_spContext->m_ids, id) != -1;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140424F20, CGameEventValueMentoring, HasId, 101, 0x5B30566F);
 
@@ -950,8 +1002,12 @@ CGameEventValueBattlePetSpawn::CGameEventValueBattlePetSpawn() : m_time(0) {}
 void CGameEventValueBattlePetSpawn::AddSpawn(int eventId, const CStringW& strValues)
 {
     MS2Ptr<CXmlData> spXml(new CXmlData(strValues));
+#ifndef MS2_GMS2
     if (spXml == NULL)
         return;
+#else   // MS2_GMS2
+    if (spXml != NULL) {
+#endif  // !MS2_GMS2
     CStringW strFields = spXml->FUN_14042cad0(L"targetFieldIDs", L"");
     if (strFields.IsEmpty())
         return;
@@ -999,14 +1055,22 @@ void CGameEventValueBattlePetSpawn::AddSpawn(int eventId, const CStringW& strVal
         }
         m_time = GenerateUniqueId();
     }
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1404255B0, CGameEventValueBattlePetSpawn, AddSpawn, 2432, 0x3F609DD6);
 // @0x140425f40
 void CGameEventValueBattlePetSpawn::RemoveSpawn(int eventId, const CStringW& strValues)
 {
     MS2Ptr<CXmlData> spXml(new CXmlData(strValues));
+#ifndef MS2_GMS2
     if (spXml == NULL)
         return;
+#else   // MS2_GMS2
+    if (spXml != NULL) {
+#endif  // !MS2_GMS2
     CStringW strFields = spXml->FUN_14042cad0(L"targetFieldIDs", L"");
     if (strFields.IsEmpty())
         return;
@@ -1039,14 +1103,22 @@ void CGameEventValueBattlePetSpawn::RemoveSpawn(int eventId, const CStringW& str
             m_endTimes.SetAt(fieldId, GenerateUniqueId());
         }
     }
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140425F40, CGameEventValueBattlePetSpawn, RemoveSpawn, 1068, 0x6821C565);
 // @0x140426380
 void CGameEventValueBattlePetSpawn::AddImprove(unsigned eventId, const CStringW& strValues)
 {
     MS2Ptr<CXmlData> spXml(new CXmlData(strValues));
+#ifndef MS2_GMS2
     if (spXml == NULL)
         return;
+#else   // MS2_GMS2
+    if (spXml != NULL) {
+#endif  // !MS2_GMS2
     CStringW strFields = spXml->FUN_14042cad0(L"targetFieldIDs", L"");
     ATL::CAtlArray<unsigned> fields;
     FUN_140274fc0(strFields, &fields, L",");
@@ -1065,14 +1137,22 @@ void CGameEventValueBattlePetSpawn::AddImprove(unsigned eventId, const CStringW&
             m_improves.SetAt(fields[i], improve);
         }
     }
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140426380, CGameEventValueBattlePetSpawn, AddImprove, 873, 0x1C53C5B8);
 // @0x1404266f0
 void CGameEventValueBattlePetSpawn::RemoveImprove(int eventId, const CStringW& strValues)
 {
     MS2Ptr<CXmlData> spXml(new CXmlData(strValues));
+#ifndef MS2_GMS2
     if (spXml == NULL)
         return;
+#else   // MS2_GMS2
+    if (spXml != NULL) {
+#endif  // !MS2_GMS2
     CStringW strFields = spXml->FUN_14042cad0(L"targetFieldIDs", L"");
     ATL::CAtlArray<unsigned> fields;
     FUN_140274fc0(strFields, &fields, L",");
@@ -1089,6 +1169,10 @@ void CGameEventValueBattlePetSpawn::RemoveImprove(int eventId, const CStringW& s
             m_improves.RemoveKey(fields[i]);
         }
     }
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1404266F0, CGameEventValueBattlePetSpawn, RemoveImprove, 613, 0xCA23B95A);
 // @0x140426960

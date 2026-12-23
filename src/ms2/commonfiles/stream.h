@@ -171,3 +171,31 @@ private:
 };
 MS2_CHECK_OFFSET(Unk_StreamWrapper,m_stream,0x18);
 MS2_CHECK_OFFSET(Unk_StreamWrapper,m_dirty,0xa0);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CByteBuffer__GetLength
+inline inline unsigned CByteBuffer::GetLength()const{return m_uLength;}
+#endif
+#ifndef MS2_GMS2_SKIP_CByteBuffer__dtor
+inline CByteBuffer::~CByteBuffer()
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CByteBuffer__GetBuffer
+inline inline unsigned char* CByteBuffer::GetBuffer(){return &m_aByteBuff[0];}
+#endif
+#ifndef MS2_GMS2_SKIP_CByteBuffer__ctor
+inline CByteBuffer::CByteBuffer()
+{
+    m_aByteBuff.SetCount(0x100);
+    Clear();
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CByteBuffer__GetData
+inline const unsigned char* CByteBuffer::GetData() const
+{
+    return &m_aByteBuff[0];
+}
+#endif
+#endif  // MS2_GMS2

@@ -159,3 +159,17 @@ MS2_CHECK_OFFSET(ItemSlotBag, m_pItems, 0x88);
 MS2_CHECK_OFFSET(ItemSlotBag, m_spParam, 0x90);
 MS2_CHECK_SIZE(ItemSlotBag::CreateParam, 0x40);
 MS2_CHECK_OFFSET(ItemSlotBag::CreateParam, m_bEnabled, 0x38);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_GetItemInfoSlot
+inline ItemInfoSlot* GetItemInfoSlot(NotifyContext::BindData* pEntry)
+{
+    void* pResult = 0;
+    if (pEntry != 0 && pEntry->TypeCast(0x620002f, &pResult))
+        return static_cast<ItemInfoSlot*>(pResult);
+    else
+        return 0;
+}
+#endif
+#endif  // MS2_GMS2

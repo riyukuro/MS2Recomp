@@ -39,6 +39,10 @@ MS2_CHECK_SIZE(NiDefaultClickRenderStep, 0x70);     // exe: ctor 0x141474910, dt
 
 class PostProcessEffect : public NiDefaultClickRenderStep {
 public:
+
+#ifdef MS2_GMS2
+    __declspec(noinline)    // the derived constructors call it
+#endif  // MS2_GMS2
     PostProcessEffect(unsigned __int64 a, unsigned int b);     // 0x1416a2880
     virtual ~PostProcessEffect() = 0;                          // 0x1416a2910
     virtual const NiRTTI* GetRTTI() const;
@@ -108,3 +112,19 @@ class Unk_SingletonObj* GetCommonResource();   // the client config (0x1401d31f0
 #define GetCommonResource() (static_cast<void*>(GetCommonResource()))   // read as void*; callers cast to their view
 extern NiTexture::FormatPrefs DAT_1439fc800;   // NiSourceTexture's default format preferences (data_data_1439ed000)
 void FUN_14169f6d0(void* smartPtrA, void* p);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_FUN_140c8f690
+inline void* FUN_140c8f690(const efd::SmartPointer<NiViewRenderClick>& res)
+{
+    return *reinterpret_cast<void* const*>(&res);   // m_pObject
+}
+#endif
+#ifndef MS2_GMS2_SKIP_FUN_140c8f680
+inline void* FUN_140c8f680(void* smartPtr)
+{
+    return *(void**)smartPtr;
+}
+#endif
+#endif  // MS2_GMS2

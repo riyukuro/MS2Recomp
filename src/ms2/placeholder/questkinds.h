@@ -68,7 +68,7 @@ public:
     virtual ~CFieldQuest();
     int GetQuestType() override;
     int GetTrackingState() override;                    // 0x141810070
-    unsigned char GetFlag() override;                   // 0x1418100c0
+    unsigned char /*GMS2 int*/ GetFlag() override;                   // 0x1418100c0
     void Complete(CInPacket& packet) override;          // 0x141810140
     int FUN_140d738d0() override;                       // 0x1418101a0
 };
@@ -81,7 +81,7 @@ class CAllianceQuest : public CStoryQuest
 public:
     CAllianceQuest();
     virtual ~CAllianceQuest() {}                        // 0x1416dc040 (resets the vfptrs: user-declared)
-    unsigned char GetFlag() override;                   // 0x141810350
+    unsigned char /*GMS2 int*/ GetFlag() override;                   // 0x141810350
     int GetQuestType() override;
     void DecodeStart(CInPacket& packet) override;       // 0x141810210
     void Complete(CInPacket& packet) override;         // 0x1418102b0

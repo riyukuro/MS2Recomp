@@ -49,7 +49,7 @@ MS2_CHECK_SIZE(UIWeddingGuestPage, 0x30);
 class UIWeddingGuestPageFriend : public UIWeddingGuestPage
 {
 public:
-    UIWeddingGuestPageFriend(UIWeddingGuestDialog* pDialog);                // 0x140fd6eb0
+    UIWeddingGuestPageFriend /*GMS2 __declspec(noinline) UIWeddingGuestPageFriend*/(UIWeddingGuestDialog* pDialog);                // 0x140fd6eb0
     // implicit virtual dtor:                                              //  0 0x140fd8b90 (??_G 0x140fd8cc0)
     virtual bool vfunc_1();                                                 //  1 0x140fd6ef0 fills "m_list" from the friend list
     virtual bool vfunc_4(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);

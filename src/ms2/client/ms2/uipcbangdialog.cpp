@@ -64,6 +64,11 @@
 #include "ms2/placeholder/intervaltimer.h"  // C3: Unk_IntervalTimer::Check (0x140268870)
 #include "ms2/ms2format.h"   // C3: fmt for BlockFormat<int>
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiwhispernotifydialog.h"
+#endif  // MS2_GMS2
+
 template <> MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName);
 template <> MS2Ptr<ASTextField> UISwfEntity::GetChild<ASTextField>(const CString& strName);
 
@@ -106,6 +111,59 @@ void FUN_140d01340(const Scaleform::GFx::Value& target, unsigned nParam, int nMo
 static CString s_strBuySound("cash_Buy");                       // 0x143ad7ae8
 static CString s_strGiftSound("system_pcbang_gift{0}");         // 0x143ad7a98
 
+#ifdef MS2_GMS2
+CStringW FUN_14183e9c0(CStringW strName, int nRank);                 // the item name coloured by rank
+
+inline UIWhisperNotifyDialog* FindWhisperNotifyDialog(eUIClassID nClass)
+{
+    if (TSingleton<CUIService>::GetInstance())
+    {
+        MS2Ptr<UIObject> spObject = TSingleton<CUIService>::GetInstance()->FindObject(nClass);
+        if (spObject.get())
+            return dynamic_cast<UIWhisperNotifyDialog*>(spObject.operator->());
+    }
+    return 0;
+}
+
+int UIPcBangDialog::IsPcBang() { return m_nGrade > 0; }
+
+unsigned UIPcBangDialog::GetPlayTime()
+{
+    if (!IsPcBang())
+        return m_nPlayTime;
+    unsigned nNow = GetServerTick();
+    unsigned nElapsed = nNow > m_nStartTime ? nNow - m_nStartTime : 0;
+    unsigned nTotal = nElapsed + m_nPlayTime;
+    return nTotal;
+}
+
+CStringW UIPcBangDialog::GetPlayTimeText()
+{
+    int nSec = GetPlayTime() / 1000;
+    int nHour = nSec / 3600;
+    int nMinute = nSec % 3600 / 60;
+    if (nHour > 0)
+        return FormatStringId<int, int>(0xaea, nHour, nMinute);
+    else
+        return BlockFormat<int>(0xaeb, nMinute);
+}
+
+int UIPcBangDialog::CountReachedBonus()
+{
+    unsigned nPlayTime = GetPlayTime();
+    int nCount = 0;
+    for (unsigned i = 0; i < m_playBonus.GetCount(); i++)
+    {
+        MS2Ptr<PlayBonusItemGift> spBonus = m_playBonus[i];
+        if (nPlayTime < spBonus->m_requiredTime)
+            break;
+        nCount = i + 1;
+    }
+    return nCount;
+}
+#endif  // MS2_GMS2
+
+#ifndef MS2_GMS2
 // The number of set bits of the received-bonus set (bitset.inl count(), nibble table 0x1439f7540).
 // @0x14132b4d0
 inline unsigned CountBits(const Unk_Bitset8& bits)
@@ -117,13 +175,19 @@ inline unsigned CountBits(const Unk_Bitset8& bits)
             nCount += s_nibbleBits[c & 0xf];
     return nCount;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // @0x141322c00
 UIPcBangDialog::UIPcBangDialog()
     : m_nState(0), m_nGrade(0), m_bGiftOrderDirty(0), m_nReceivable(0), m_playTimeTimer(30000),
+#ifndef MS2_GMS2
       m_receivableTimer(10000), m_banner(3)
+#else   // MS2_GMS2
+      m_receivableTimer(5000), m_banner(3), m_received(0)
+#endif  // !MS2_GMS2
 {
     SetTweenEnabled(1);
     SetFlag(3, 1);
@@ -155,11 +219,14 @@ void UIPcBangDialog::OnLoadInit()
         MS2Ptr<ASMovieClip> spRow = m_30->FUN_1409b4560(StringFormat<int>("m_timeBonus{0}", i));
         if (spRow == 0)
             break;
+#ifndef MS2_GMS2
         MS2Ptr<ASButton> spButton = spRow->FUN_140acce30<ASButton>("itemGetButton");
         if (spButton == 0)
             break;
         spButton->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIPcBangDialog::OnClickItemGet), (void*)(__int64)i);   // the row index, sign-extended
         m_getButtons.Add(spButton);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         m_rows.Add(spRow);
     }
     m_spGiftList = GetChild<ASTileList>("m_giftList");
@@ -199,7 +266,11 @@ void UIPcBangDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
         if (!m_gifts.Lookup(nGiftId, spGift))
             return;
         MS2Ptr<CItem> spItem(new CItem());
+#ifndef MS2_GMS2
         if (spItem->FUN_14052b130(spGift->m_itemId, spGift->vfunc_o18_1(), 0) != 0)
+#else   // MS2_GMS2
+        if (spItem->FUN_14052b130(spGift->m_itemId, spGift->m_rank, 0) != 0)
+#endif  // !MS2_GMS2
         {
             spItem->SetCountClamped(spGift->m_count);
             MS2Ptr<CItem> spWorn = static_cast<MyPC*>(pPlayer)->FUN_14152e2f0(spItem);
@@ -266,6 +337,7 @@ int UIPcBangDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* 
 MS2_REPLACE_METHOD(0x141323E20, UIPcBangDialog, vfunc_28, 280, 0x00357DA8);
 
 // @0x141323f40
+#ifndef MS2_GMS2
 void UIPcBangDialog::OnPacket(CInPacket& packet)
 {
     int nCode = packet.ReadUInt8();
@@ -278,6 +350,8 @@ void UIPcBangDialog::OnPacket(CInPacket& packet)
     case 5: OnPacketNotice(packet); break;
     }
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141323F40, UIPcBangDialog, OnPacket, 188, 0xF2997A0E);
 
 // @0x141324010
@@ -289,7 +363,11 @@ void UIPcBangDialog::OnPacketInfo(CInPacket& packet)
     m_nGrade = packet.ReadUInt8();
     m_nStartTime = packet.ReadInt32();
     m_nPlayTime = packet.ReadInt32();
+#ifndef MS2_GMS2
     ReadBits(m_received, packet);
+#else   // MS2_GMS2
+    m_received = packet.ReadInt32();
+#endif  // !MS2_GMS2
     m_nBuffId = packet.ReadInt32();
     int nBonus = packet.ReadInt32();
     for (int i = 0; i < nBonus; i++)
@@ -320,12 +398,25 @@ MS2_REPLACE_METHOD(0x141324010, UIPcBangDialog, OnPacketInfo, 1199, 0xB392450C);
 void UIPcBangDialog::OnPacketPlayed(CInPacket& packet)
 {
     unsigned nIndex = packet.ReadUInt8();
+#ifndef MS2_GMS2
     ReadBits(m_received, packet);
     UpdateProgress();
     m_nReceivable = CountReachedBonus() - CountBits(m_received);
     ((class NotifySystem*)FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyPcBang()));
     if (nIndex >= m_playBonus.GetCount())
         return;
+#else   // MS2_GMS2
+    m_received = packet.ReadInt32();
+    UpdateProgress();
+    if (nIndex >= m_playBonus.GetCount())
+        return;
+    if (UIWhisperNotifyDialog* pDialog = FindWhisperNotifyDialog((eUIClassID)0x4e5f))
+    {
+        MS2Ptr<PlayBonusItemGift> spBonus = m_playBonus[nIndex];
+        CStringW strText = BlockFormat<CStringW>(0xaef, FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spBonus->m_itemId), spBonus->m_rank));
+        pDialog->AddGiftItemById(spBonus->m_itemId, spBonus->m_rank, spBonus->m_count, strText);
+    }
+#endif  // !MS2_GMS2
     PlaySystemSound(Unk_SocketFormat<unsigned>(s_strGiftSound, nIndex), "");
 }
 MS2_REPLACE_METHOD(0x1413244D0, UIPcBangDialog, OnPacketPlayed, 463, 0xC1B82850);
@@ -341,7 +432,11 @@ void UIPcBangDialog::OnPacketReward(CInPacket& packet)
     if (spBox.get() != 0)
     {
         MS2Ptr<CItem> spItem(new CItem());
+#ifndef MS2_GMS2
         if (!spItem->FUN_140523c40(spGift->m_itemId, spGift->vfunc_o18_1(), 0))
+#else   // MS2_GMS2
+        if (!spItem->FUN_140523c40(spGift->m_itemId, spGift->m_rank, 0))
+#endif  // !MS2_GMS2
             return;
         spItem->SetCountClamped(spGift->m_count);
         spBox->SetItemEntry(spItem, spItem->FUN_140527b10(), 1, 0, -1, -1, 1);
@@ -358,7 +453,11 @@ void UIPcBangDialog::OnPacketStatus(CInPacket& packet)
     m_nGrade = packet.ReadUInt8();
     m_nStartTime = packet.ReadInt32();
     m_nPlayTime = packet.ReadInt32();
+#ifndef MS2_GMS2
     ReadBits(m_received, packet);
+#else   // MS2_GMS2
+    m_received = packet.ReadInt32();
+#endif  // !MS2_GMS2
     if (FUN_1422dc2d0())
     {
         UpdatePlayTime();
@@ -379,6 +478,21 @@ void UIPcBangDialog::OnPacketNotice(CInPacket& packet)
     }
 }
 MS2_REPLACE_METHOD(0x141324B40, UIPcBangDialog, OnPacketNotice, 192, 0xCF468095);
+
+#ifdef MS2_GMS2
+void UIPcBangDialog::OnPacket(CInPacket& packet)
+{
+    int nCode = packet.ReadUInt8();
+    switch (nCode)
+    {
+    case 0: OnPacketInfo(packet); break;
+    case 1: OnPacketPlayed(packet); break;
+    case 2: OnPacketReward(packet); break;
+    case 3: OnPacketStatus(packet); break;
+    case 5: OnPacketNotice(packet); break;
+    }
+}
+#endif  // MS2_GMS2
 
 // @0x141324c10
 void UIPcBangDialog::OnResetBonus(CInPacket& packet)
@@ -467,7 +581,11 @@ void UIPcBangDialog::UpdateBuff()
     m_30->Invoke("setIcon", spBuff->GetIcon());
     if (MS2Ptr<ASTextField> spText = GetChild<ASTextField>("buffText"))
     {
+#ifndef MS2_GMS2
         spText->SetTextHTMLW(TSingleton<CStringTable>::GetInstance()->FUN_141812290(spBuff->GetID(), spBuff->GetLevel(), "tooltipDescription"));
+#else   // MS2_GMS2
+        spText->SetTextHTMLW(spBuff->GetTooltipDescription());
+#endif  // !MS2_GMS2
         FUN_140d01340((*spText).FUN_1422bb890(), 2, 2);
     }
 }
@@ -496,6 +614,7 @@ void UIPcBangDialog::UpdateRows()
         return;
     for (unsigned i = 0; i < m_rows.GetCount(); i++)
     {
+#ifndef MS2_GMS2
         if (i >= m_playBonus.GetCount())
         {
             m_rows[i]->vfunc_3(0);
@@ -507,6 +626,21 @@ void UIPcBangDialog::UpdateRows()
         FUN_140d00360(row, "itemSlot", spBonus->m_itemId, spBonus->vfunc_o18_1(), spBonus->m_count);
         SetChildText(row, "itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spBonus->m_itemId));
         SetChildText(row, "reqPlayTime", BlockFormat<unsigned>(0x97c, spBonus->GetMinutes()));
+#else   // MS2_GMS2
+        if (i >= m_playBonus.GetCount())
+        {
+            m_rows[i]->vfunc_3(0);
+        }
+        else
+        {
+            m_rows[i]->vfunc_3(1);
+            MS2Ptr<PlayBonusItemGift> spBonus = m_playBonus[i];
+            const Scaleform::GFx::Value& row = m_rows[i]->GetValue();
+            FUN_140d00360(row, "itemSlot", spBonus->m_itemId, spBonus->m_rank, spBonus->m_count);
+            SetChildText(row, "itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spBonus->m_itemId));
+            SetChildText(row, "reqPlayTime", BlockFormat<unsigned>(0x99c, spBonus->GetMinutes()));
+        }
+#endif  // !MS2_GMS2
     }
     UpdateProgress();
 }
@@ -524,6 +658,7 @@ void UIPcBangDialog::UpdateProgress()
             continue;
         MS2Ptr<PlayBonusItemGift> spBonus = m_playBonus[i];
         const Scaleform::GFx::Value& row = m_rows[i]->GetValue();
+#ifndef MS2_GMS2
         bool bReached = nPlayTime >= spBonus->m_requiredTime;
         FUN_140cffa50(row, "bgColor", bReached ? "black" : "white");
         bool bEnable;
@@ -533,6 +668,10 @@ void UIPcBangDialog::UpdateProgress()
             bEnable = false;
         m_getButtons[i]->vfunc_4(bEnable);
         SetChildVisible(row, "isGetItem", m_received[i]);
+#else   // MS2_GMS2
+        FUN_140cffa50(row, "bgColor", nPlayTime >= spBonus->m_requiredTime ? "black" : "white");
+        SetChildVisible(row, "isGetItem", i < m_received);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x141325670, UIPcBangDialog, UpdateProgress, 725, 0x612D0622);
@@ -550,13 +689,21 @@ void UIPcBangDialog::RefreshGiftList()
         if (!spData)
             continue;
         MS2Ptr<CItem> spItem(new CItem());
+#ifndef MS2_GMS2
         if (spItem->FUN_140523c40(spGift->m_itemId, spGift->vfunc_o18_1(), 0))
+#else   // MS2_GMS2
+        if (spItem->FUN_140523c40(spGift->m_itemId, spGift->m_rank, 0))
+#endif  // !MS2_GMS2
         {
             ASObj obj(2);
             obj.SetMemberUInt("id", spGift->m_giftId);
             ((class AScript&)(obj)).SetWStringMember("label", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spGift->m_itemId));
+#ifndef MS2_GMS2
             obj.FUN_1409adc90("itemGrade", spGift->vfunc_o18_1());
-            obj.SetStringMember("iconPath", spData->GetIconPath());
+#else   // MS2_GMS2
+            obj.FUN_1409adc90("itemGrade", spGift->m_rank);
+#endif  // !MS2_GMS2
+            obj.SetStringMember("iconPath", spData->GetIconPath /*GMS2 GetPlainIconPath*/());
             ((class AScript&)(obj)).SetIntMember("itemPcBang", spItem->IsPCBangItem());
             int nState = GetItemUsableState(spItem.get());
             if (nState == 2)
@@ -596,7 +743,11 @@ void UIPcBangDialog::ResetInfo()
     m_nGrade = 0;
     m_nStartTime = 0;
     m_nPlayTime = 0;
+#ifndef MS2_GMS2
     m_received.IsNone();             // none(), result unused: the bonus bits are NOT cleared here
+#else   // MS2_GMS2
+    m_received = 0;
+#endif  // !MS2_GMS2
     m_strBanner = "";
     m_nBuffId = 0;
     m_playBonus.RemoveAll();
@@ -605,6 +756,7 @@ void UIPcBangDialog::ResetInfo()
 }
 MS2_REPLACE_METHOD(0x141325E10, UIPcBangDialog, ResetInfo, 189, 0xD9ED76DE);
 
+#ifndef MS2_GMS2
 // @0x141325ee0
 unsigned UIPcBangDialog::GetPlayTime()
 {
@@ -631,6 +783,8 @@ CStringW UIPcBangDialog::GetPlayTimeText()
         return BlockFormat<int>(0xad1, nMinute);
 }
 MS2_REPLACE_METHOD(0x141325F70, UIPcBangDialog, GetPlayTimeText, 194, 0x38EF9990);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // The level-limited gifts sort by the item level limit, then by gift id (a stateless functor; operator() 0x1413291f0).
 struct Unk_PcBangGiftLevelLess
@@ -702,6 +856,7 @@ void UIPcBangDialog::RequestInfo()
 }
 MS2_REPLACE_METHOD(0x141326540, UIPcBangDialog, RequestInfo, 75, 0x9BEF4278);
 
+#ifndef MS2_GMS2
 // @0x1413265a0
 void UIPcBangDialog::UpdateReceivable()
 {
@@ -713,7 +868,23 @@ void UIPcBangDialog::UpdateReceivable()
         ((class NotifySystem*)FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyPcBang()));
 }
 MS2_REPLACE_METHOD(0x1413265A0, UIPcBangDialog, UpdateReceivable, 308, 0xC35F1551);
+#else   // MS2_GMS2
+void UIPcBangDialog::UpdateReceivable()
+{
+    if (m_received >= m_playBonus.GetCount())
+        return;
+    unsigned nReached = CountReachedBonus();
+    if (m_received < nReached)
+    {
+        COutPacket packet(static_cast<int>(SendOp::PcBangBonus), 0);
+        packet.WriteUInt8(1);
+        packet.WriteUInt8((unsigned char)m_received);
+        FUN_140710590(packet);
+    }
+}
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413266e0
 int UIPcBangDialog::CountReachedBonus()
 {
@@ -733,5 +904,7 @@ MS2_REPLACE_METHOD(0x1413266E0, UIPcBangDialog, CountReachedBonus, 198, 0xFB0911
 // @0x1413267b0
 int UIPcBangDialog::IsPcBang() { return m_nGrade > 0; }
 MS2_REPLACE_METHOD(0x1413267B0, UIPcBangDialog, IsPcBang, 49, 0xD7B8B170);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 MS2_EMIT_CRT_MEMMOVE_S();

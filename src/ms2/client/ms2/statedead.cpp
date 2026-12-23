@@ -33,6 +33,12 @@
 #include "ms2/client/ms2/gameobjectcontroller.h"
 #include "ms2/placeholder/cguidemanager.h"
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<int>::Get
+
+#ifdef MS2_GMS2
+// The image calls the assignment from a C string in this file.
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -41,6 +47,9 @@ public:
     void SetActor(int nActor);   // 0x140a53190
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 
 // ---- unit-local views of the exe objects and unrecovered callees ----
 
@@ -48,6 +57,12 @@ public:
 
 // The map data of the current field: +0x140375570 tells whether the field revives players on its own.
 class Unk_DeadField : public CFieldData { };
+
+#ifdef MS2_GMS2
+// The image calls this small one, which only the state of the dead uses.
+// @gms 0x1402a0150 ?HasPropertyTag@Unk_DeadFieldTags@@QEAA_N_K@Z
+struct Unk_DeadFieldTags { bool HasPropertyTag(size_t nTag); };
+#endif  // MS2_GMS2
 
 // The player manager singleton.
 class Unk_DeadWorld
@@ -61,7 +76,7 @@ public:
 struct Unk_DeadConstVal { char m_pad[0x58]; };
 struct Unk_DeadConsts
 {
-    char m_pad_00[0xd248];
+    char m_pad_00[0xd248 /*GMS2 0xd490*/];
     Unk_DeadConstVal m_reviveAnim;                       // +0xd248
 };
 struct Unk_DeadTexts
@@ -74,7 +89,7 @@ struct Unk_DeadTexts
 class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
 
 // The npc table row: the corpse effect name at +0x448.
-class Unk_DeadNpcData { public: char m_pad_00[0x448]; CString m_strCorpseEffect; };
+class Unk_DeadNpcData { public: char m_pad_00[0x448 /*GMS2 0x658*/]; CString m_strCorpseEffect; };
 // The owner seen as an npc.
 class Unk_DeadNpc : public CNpc
 {
@@ -109,9 +124,13 @@ void StateDead::vfunc_4(StateData* pData)
     PCBase* pPC = FUN_1417b8370();
     if (pPC != 0)
     {
+#ifndef MS2_GMS2
         MS2Ptr<CFieldDataCli> kField = WorldService::GetInstance()->GetFieldData();
         if (kField == 0)
             return;
+#else   // MS2_GMS2
+        CFieldData* pField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0).get();
+#endif  // !MS2_GMS2
         if (reinterpret_cast<PC*>(pPC)->HasPvPPoint() != 0)
         {
             bRevive = true;
@@ -119,11 +138,24 @@ void StateDead::vfunc_4(StateData* pData)
         }
         else
         {
+#ifndef MS2_GMS2
             if (reinterpret_cast<Unk_DeadField*>(kField.operator->())->HasAutoRevivalType1() != 0)
             {
                 bRevive = true;
                 nAnimId = *reinterpret_cast<Common::Constants::Value<int>*>(&((struct Unk_DeadConsts*)GetClientConstants())->m_reviveAnim)->Get();
             }
+#else   // MS2_GMS2
+            if (pField->HasAutoRevivalType1() != 0)
+            {
+                bRevive = true;
+                nAnimId = *reinterpret_cast<Common::Constants::Value<int>*>(&((struct Unk_DeadConsts*)GetClientConstants())->m_reviveAnim)->Get();
+            }
+            else if (reinterpret_cast<Unk_DeadFieldTags*>(pField)->HasPropertyTag(0))   // NoTombAnimation
+            {
+                bRevive = true;
+                nAnimId = 1;
+            }
+#endif  // !MS2_GMS2
         }
     }
     if (bRevive == true)

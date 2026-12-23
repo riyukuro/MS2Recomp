@@ -25,7 +25,7 @@ struct Unk_MaterialEntry
 {
     char m_pad[0x540];
     unsigned m_nState;
-    bool IsActive() const { return m_nState - 1 <= 2; }
+    bool /*GMS2 __declspec(noinline) bool*/ IsActive() const { return m_nState - 1 <= 2; }
 };
 extern int DAT_143ae2b34;
 extern NiFixedString DAT_143ae51b0;                                         // extra-data key

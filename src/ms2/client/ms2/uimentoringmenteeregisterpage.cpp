@@ -50,6 +50,13 @@ class Unk_MentorWorldV { public: Unk_MentorActorV* GetLocalPlayer(); };
 // The event schedule (singleton chain 0x140302b00 -> 0x14041d160): start/end of the registration period.
 class Unk_RuMentoring : public CGameEventValueMentoring { };   // C3: viewed as in uimentoringmentorpage.cpp
 class Unk_RuManager { public: Unk_RuMentoring* GetMentoring(); };
+
+#ifdef MS2_GMS2
+inline Unk_RuMentoring* Unk_RuManager::GetMentoring()
+{
+    return reinterpret_cast<Unk_RuMentoring*>(reinterpret_cast<char*>(this) + 0x448);
+}
+#endif  // MS2_GMS2
 class CGameEventValueManager;
 
 CStringW FUN_14028dfa0(const CStringW& strKey, const fmt::ArgList& args);   // string table text, formatted

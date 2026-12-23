@@ -157,7 +157,10 @@ int UITalkPanelSettingDialog::vfunc_13()
             {
                 Unk_BlockList request(0x4e62);
                 request.Add("OnKeyHandler", GetTabName(), false);
+#ifndef MS2_GMS2
                 request.SetEnabled(true);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
                 if (GetClientPlatform()->vfunc_37(&request) == 1)
                 {
                     if (FUN_141b236c0(GetTabName()) == 1)
@@ -182,7 +185,10 @@ int UITalkPanelSettingDialog::vfunc_28(const char* szMethod, const Scaleform::GF
     {
         Unk_BlockList request(0x4e62);
         request.Add("OnOk", GetTabName(), false);
+#ifndef MS2_GMS2
         request.SetEnabled(true);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         if (GetClientPlatform()->vfunc_37(&request) == 1)
         {
             if (FUN_141b236c0(GetTabName()) == 1)
@@ -199,7 +205,10 @@ int UITalkPanelSettingDialog::vfunc_28(const char* szMethod, const Scaleform::GF
     {
         Unk_BlockList request(0x4e62);
         request.Add("eventApply", GetTabName(), false);
+#ifndef MS2_GMS2
         request.SetEnabled(true);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         if (GetClientPlatform()->vfunc_37(&request) == 1)
         {
             FUN_141b236c0(GetTabName());
@@ -373,12 +382,14 @@ void UITalkPanelSettingDialog::FUN_141b23ab0(MessengerData::PanelSetting* pSetti
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_user", (unsigned int*)&pSetting->m_notice.m_nUser);
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_trade", (unsigned int*)&pSetting->m_notice.m_nTrade);
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_community", (unsigned int*)&pSetting->m_notice.m_nCommunity);
+#ifndef MS2_GMS2
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_noticeFriend", (unsigned int*)&pSetting->m_notice.m_nFriend);
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_noticeGuild", (unsigned int*)&pSetting->m_notice.m_nGuild);
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_noticeParty", (unsigned int*)&pSetting->m_notice.m_nParty);
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_noticeClub", (unsigned int*)&pSetting->m_notice.m_nClub);
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_noticeMentoring", (unsigned int*)&pSetting->m_notice.m_nMentoring);
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_noticeEtc", (unsigned int*)&pSetting->m_notice.m_nEtc);
+#endif  // !MS2_GMS2
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_systemAll", (unsigned int*)&pSetting->m_system.m_nAll);
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_event", (unsigned int*)&pSetting->m_system.m_nEvent);
     FUN_140d00960((*m_spRoot).FUN_1422bb890(), "m_notice", (unsigned int*)&pSetting->m_system.m_nNotice);
@@ -424,12 +435,14 @@ void UITalkPanelSettingDialog::FUN_141b24ee0(MessengerData::PanelSetting* pSetti
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_user", pSetting->FUN_141482170()->m_nUser);
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_trade", pSetting->FUN_141482170()->m_nTrade);
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_community", pSetting->FUN_141482170()->m_nCommunity);
+#ifndef MS2_GMS2
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_noticeFriend", pSetting->FUN_141482170()->m_nFriend);
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_noticeGuild", pSetting->FUN_141482170()->m_nGuild);
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_noticeParty", pSetting->FUN_141482170()->m_nParty);
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_noticeClub", pSetting->FUN_141482170()->m_nClub);
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_noticeMentoring", pSetting->FUN_141482170()->m_nMentoring);
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_noticeEtc", pSetting->FUN_141482170()->m_nEtc);
+#endif  // !MS2_GMS2
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_systemAll", pSetting->FUN_141482190()->m_nAll);
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_event", pSetting->FUN_141482190()->m_nEvent);
     FUN_140d00860((*m_spRoot).FUN_1422bb890(), "m_notice", pSetting->FUN_141482190()->m_nNotice);

@@ -58,11 +58,20 @@ class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 
 // The object registry (FUN_1403ed2d0) and the local player lookup.
 class Unk_ChaosWorld;
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void* GetLocalPlayer();
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 class PCBase   // C3: member view for the former free stand-ins
 {

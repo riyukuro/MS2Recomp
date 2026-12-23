@@ -69,6 +69,7 @@ public:
     static int FUN_140583f00(int nGender);                      // unit_140583f00
     static int IsValidTableIndex(int nGender);                      // unit_140583f00: 1 for gender 0 or 1
     // 0x140587a50 (CValidData-style check: a message box until Load ran)
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit) {
@@ -77,6 +78,9 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit) { s_bInit = bInit; }        // 0x14058ba40
 
     static bool s_bInit;                                                                        // 0x143aaf9ac

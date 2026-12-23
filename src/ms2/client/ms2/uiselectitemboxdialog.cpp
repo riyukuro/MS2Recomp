@@ -74,11 +74,20 @@ extern Unk_Inventory g_143ab2a90;
 
 class Unk_SibPlayer : public PC { };               // the local player
 class Unk_SibPlayers { public: Unk_SibPlayer* GetLocalPlayer(); };
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void* GetLocalPlayer();   // C3: the real member (0x141bd0cc0, the local player)
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 
 
@@ -228,7 +237,12 @@ void UISelectItemBoxDialog::FUN_140f9a230(const Scaleform::GFx::FunctionHandler:
             FUN_1412752d0(L"s_selectItemBox_select_wrong", 1);
             return;
         }
+#ifndef MS2_GMS2
         strIndices += GetFontName(selected[i]);
+#else   // MS2_GMS2
+        CString strIndex = GetFontName(selected[i]);
+        strIndices += strIndex;
+#endif  // !MS2_GMS2
         if (i < selected.GetCount() - 1U)
             strIndices += L",";
     }

@@ -1,0 +1,5 @@
+#kms	symbol	unit
+14122d840	??0FunctionCubeData@@QEAA@XZ	client/ms2/functioncubeobject.cpp
+1413fd9b0	?vfunc_6@CInteractObject@@UEAAXPEAUUnk_InteractCursor@@@Z	client/ms2/interactobject.cpp
+1413fd6d0	?vfunc_3@CInteractObject@@UEAAXH@Z	client/ms2/interactobject.cpp
+1413fe500	?UpdateStateEffect@CInteractObject@@QEAAXXZ	client/ms2/interactobject.cpp

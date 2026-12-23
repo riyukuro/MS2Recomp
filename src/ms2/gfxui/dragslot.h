@@ -158,8 +158,29 @@ public:
     void GetBagSlotBindings(const Scaleform::GFx::FunctionHandler::Params& params);   // 0x1422cd1c0
 
 public:
+#ifndef MS2_GMS2
     std::map<int, CString> m_slots;                 // +0x78 slot index -> slot name ("<bag name>.<index>"); AddSlot inserts,
+#else   // MS2_GMS2
+    ATL::CRBMap<int, CString> m_slots;
+#endif  // !MS2_GMS2
                                                     // vfunc_11/12 walk it (init 0x141000090, dtor 0x1410004f0, size 0x1410083f0)
 };
 MS2_CHECK_SIZE(DragSlotBag, 0x88);
 MS2_CHECK_OFFSET(DragSlotBag, m_slots, 0x78);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_DragSlotBag__dtor
+inline DragSlotBag::~DragSlotBag()
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_FUN_1422cc860
+inline CString FUN_1422cc860(const CString& strName, int nIndex)
+{
+    CString str;
+    str.Format("%s.%d", (const char*)strName, nIndex);
+    return str;
+}
+#endif
+#endif  // MS2_GMS2

@@ -35,7 +35,7 @@ MS2_REPLACE_METHOD(0x1406AEBC0, CMesoMarketProduct, GetValue18, 15, 0xBBB219C9);
 // @0x1406aebe0
 __int64 CMesoMarketProduct::GetUnitPrice()
 {
-    return m_n28 / (m_n20 / *reinterpret_cast<Common::Constants::Value<__int64>*>(reinterpret_cast<char*>(((class Unk_CMesoMarketConfig*)GetClientConstants())) + 0x6018)->Get());
+    return m_n28 / (m_n20 / *reinterpret_cast<Common::Constants::Value<__int64>*>(reinterpret_cast<char*>(((class Unk_CMesoMarketConfig*)GetClientConstants())) + 0x6018 /*GMS2 0x6620*/)->Get());
 }
 MS2_REPLACE_METHOD(0x1406AEBE0, CMesoMarketProduct, GetUnitPrice, 81, 0x0EF75E33);
 

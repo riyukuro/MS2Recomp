@@ -122,6 +122,17 @@ public:
     char m_pad_a9[7];
 };
 MS2_CHECK_SIZE(CInteractObject, 0xb0);
+
+#ifdef MS2_GMS2
+// Units that define or call one of these in the image get the SKIP macro.
+#define MS2_GMS2_GIVEN_CInteractObject__GetRow
+#ifndef MS2_GMS2_SKIP_CInteractObject__GetRow
+__forceinline MS2Ptr<CInteractObjectData> CInteractObject::GetRow() { return m_spRow; }
+#endif
+#ifndef MS2_GMS2_SKIP_CInteractObject__GetState
+inline int CInteractObject::GetState() { return m_nState; }
+#endif
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(CInteractObject, m_ent, 0x18);
 MS2_CHECK_OFFSET(CInteractObject, m_strName, 0x20);
 MS2_CHECK_OFFSET(CInteractObject, m_spRow, 0x38);
@@ -305,3 +316,13 @@ public:
     int m_pad_dc;
 };
 MS2_CHECK_SIZE(CInteractWatchTowerObject, 0xe0);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CInteractObject__GetName
+inline CString CInteractObject::GetName()
+{
+    return m_strName;
+}
+#endif
+#endif  // MS2_GMS2

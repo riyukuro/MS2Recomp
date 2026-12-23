@@ -769,7 +769,7 @@ void UISkillCompactControlDialog::BuildSkillList(CStringW strTab)
             ASObj obj(2);
             obj.SetIntMember("disable", 0);
             obj.SetMemberUInt("skillID", nSkillId);
-            obj.SetStringMember("iconPath", CString(pRow->m_strIcon));
+            obj.SetStringMember("iconPath", CString(pRow->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/));
             obj.SetIntMember("selected", bSelected);
             arrSkills.PushObj(obj);
         }
@@ -783,7 +783,7 @@ void UISkillCompactControlDialog::BuildSkillList(CStringW strTab)
             ASObj obj(2);
             obj.SetIntMember("disable", 1);
             obj.SetMemberUInt("skillID", nSkillId);
-            obj.SetStringMember("iconPath", CString(pRow->m_strIcon));
+            obj.SetStringMember("iconPath", CString(pRow->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/));
             obj.SetIntMember("selected", bSelected);
             arrSkills.PushObj(obj);
         }

@@ -105,12 +105,18 @@ public:
 class Unk_CashUIManager { public: };
 
 // Item data of an item id (only the item class test is used).
+#ifndef MS2_GMS2
 class CItemData : public CPtred   // C3: member view for the former free stand-ins
 {
 public:
     bool HasStringTag(int);
 };
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<CString>::Get() is 0x140298f80
 void FUN_1418fe1c0(const CString& str);
@@ -148,6 +154,11 @@ void FUN_140710590(COutPacket& packet);                 // send the packet
 
 CashInventoryBag* CastToCashInventoryBag(NotifyContext::BindData* p);
 UIMarketBillDialog* FindMarketBillDialog(int nClass);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMarketBillDialog*, FindMarketBillDialog_x, UIMarketBillDialog, int)
+#define FindMarketBillDialog FindMarketBillDialog_x
+#endif  // MS2_GMS2
 
 // fmt message wrappers (same shape as itembreakmanager.cpp's Unk_BreakMessage).
 enum Unk_CashResult : int {};
@@ -805,7 +816,7 @@ void CCashMarketMan::FUN_140b07cb0(CInPacket& packet)
             FUN_141275260(0xa83, 1, 1);
             break;
         default:
-            Unk_CashMessage(0xa9b, 1, 1, nCode);
+            Unk_CashMessage(0xa9b /*GMS2 0xab5*/, 1, 1, nCode);
         }
     }
 }
@@ -838,7 +849,7 @@ void CCashMarketMan::FUN_140b084f0(CInPacket& packet)
             FUN_140d73bc0(0xa96, 0, 0, CStringW(L""));
             break;
         default:
-            Unk_CashMessage(0xa92, 1, 1, nCode);
+            Unk_CashMessage(0xa92 /*GMS2 0xaac*/, 1, 1, nCode);
             break;
         }
     }
@@ -974,6 +985,10 @@ bool CCashMarketMan::FUN_140b08fe0(int, const CMsgBoxData&)
     return true;
 }
 
+
+#ifdef MS2_GMS2
+#undef FindMarketBillDialog
+#endif  // MS2_GMS2
 // @0x140b09580
 UIMarketBillDialog* FindMarketBillDialog(int nClass)
 {
@@ -985,6 +1000,10 @@ UIMarketBillDialog* FindMarketBillDialog(int nClass)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FindMarketBillDialog FindMarketBillDialog_x
+#endif  // MS2_GMS2
 
 // @0x140b0ceb0
 CashInventorySlot::CashInventorySlot(const CString& strName, int nProductId, int nType, int nIndex)

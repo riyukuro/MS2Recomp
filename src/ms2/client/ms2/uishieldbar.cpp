@@ -40,7 +40,7 @@ struct Unk_ShieldCfg
 {
     char m_pad_0000[0x2c8];
     Unk_ShieldCfgFloat m_2c8;
-    char m_pad_0320[0xe610 - 0x2c8 - sizeof(Unk_ShieldCfgFloat)];
+    char m_pad_0320[0xe610 /*GMS2 0xe970*/ - 0x2c8 - sizeof(Unk_ShieldCfgFloat)];
     Unk_ShieldCfgInt m_e610;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())

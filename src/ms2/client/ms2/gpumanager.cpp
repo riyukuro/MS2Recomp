@@ -33,7 +33,7 @@ int GPUManager::FUN_141375390(CStringW adapterName)
         memset(&dd, 0, sizeof(dd));
         dd.cb = sizeof(DISPLAY_DEVICEW);
         if (EnumDisplayDevicesW(0, 0, &dd, 0) != 0) {
-            int len = (int)__imp_wcslen(dd.DeviceString);
+            int len = (int)__imp_wcslen /*GMS2 wcslen*/(dd.DeviceString);
             for (int i = len - 1; i > 0; i--) {
                 if (dd.DeviceString[i] == L' ')
                     dd.DeviceString[i] = L'\0';

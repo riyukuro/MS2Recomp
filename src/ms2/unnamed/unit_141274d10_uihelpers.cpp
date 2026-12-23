@@ -107,8 +107,8 @@ CStringW GetStringCommon(int nId);
 CStringW GetStringByKey(CStringW);
 UISystemText* FindSystemText(int nId);
 UITopLayerNotify* FindTopLayerNotify(int nId);
-void FUN_1412751b0(const CStringW&, int);
-void ShowSystemNotice(const CStringW&, int, int);
+void /*GMS2 int*/ FUN_1412751b0(const CStringW&, int);
+void /*GMS2 int*/ ShowSystemNotice(const CStringW&, int, int);
 class UIMessengerBrowser* FindMessengerBrowser(int);   // C3: was FindMessengerBrowser
 class UICommunityDialog;
 UICommunityDialog* FUN_140ae5990(int);
@@ -124,6 +124,10 @@ public:
     void LogItemCountChange(CItem* pItem, unsigned nCount, int nDelta, int nManyId, int nOneId);
     void FUN_141a23c20();
 };
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
+#endif  // MS2_GMS2
 void ResetTab(UICommunityDialog*);
 class UIInventoryDialog   // C3: member view for the former free stand-ins
 {
@@ -228,98 +232,183 @@ int FUN_141275080()
 }
 
 // @0x1412750f0
-void FUN_1412750f0(CItem* pItem, int a, int b, int c)
+void /*GMS2 int*/ FUN_1412750f0(CItem* pItem, int a, int b, int c)
 {
+#ifndef MS2_GMS2
     if (reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log != 0)
         reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log->FUN_141a24890(pItem, a, b, c);
+#else   // MS2_GMS2
+    if (reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log != 0)
+    {
+        reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log->FUN_141a24890(pItem, a, b, c);
+        return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x1412750f0, FUN_1412750f0, 77, 0x2112E627);
 
 // @0x141275150
-void FUN_141275150(CItem* pItem, int a, int b, int c, int d)
+void /*GMS2 int*/ FUN_141275150(CItem* pItem, int a, int b, int c, int d)
 {
+#ifndef MS2_GMS2
     if (reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log != 0)
         reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log->LogItemCountChange(pItem, a, b, c, d);
+#else   // MS2_GMS2
+    if (reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log != 0)
+    {
+        reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log->LogItemCountChange(pItem, a, b, c, d);
+        return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141275150, FUN_141275150, 85, 0xA770C8C1);
 
 // @0x1412751b0
-void FUN_1412751b0(const CStringW& str, int nType)
+void /*GMS2 int*/ FUN_1412751b0(const CStringW& str, int nType)
 {
+#ifndef MS2_GMS2
     if (reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log != 0)
         reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log->FUN_141a247c0(str, nType);
+#else   // MS2_GMS2
+    if (reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log != 0)
+    {
+        reinterpret_cast<Unk_ChatWindow*>(((class Unk_ChatWindow*)GetState()))->m_log->FUN_141a247c0(str, nType);
+        return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x1412751b0, FUN_1412751b0, 54, 0x5701C5EE);
 
 // @0x1412751f0
-void ShowSystemNotice(const CStringW& str, int a, int bLog)
+void /*GMS2 int*/ ShowSystemNotice(const CStringW& str, int a, int bLog)
 {
     UISystemText* pText = FindSystemText(0x4e41);
     if (pText != 0) {
         pText->ShowMessage(str, a, 0);
+#ifndef MS2_GMS2
         if (bLog != 0)
             FUN_1412751b0(str, 0x14);
     }
+#else   // MS2_GMS2
+        if (bLog != 0)
+            return FUN_1412751b0(str, 0xe);
+        return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x1412751f0, ShowSystemNotice, 91, 0xEB4DF479);
 
 // @0x141275260
-void FUN_141275260(int nId, int a, int b)
+void /*GMS2 int*/ FUN_141275260(int nId, int a, int b)
 {
+#ifndef MS2_GMS2
     CStringW str = GetStringCommon(nId);
     if (str.GetLength() == 0)
         return;
     ShowSystemNotice(str, a, b);
+#else   // MS2_GMS2
+    CStringW str = GetStringCommon(nId);
+    if (str.GetLength() == 0)
+        return 0;
+    return ShowSystemNotice(str, a, b);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141275260, FUN_141275260, 105, 0x8556833F);
 
 // @0x1412752d0
-void FUN_1412752d0(const CStringW& str, int a)
+void /*GMS2 int*/ FUN_1412752d0(const CStringW& str, int a)
 {
+#ifndef MS2_GMS2
     CStringW text = GetStringByKey(str);
     if (text.GetLength() == 0)
         return;
     ShowSystemNotice(text, a, 1);
+#else   // MS2_GMS2
+    CStringW text = FUN_14028dfa0(str);
+    if (text.GetLength() == 0)
+        return 0;
+    return ShowSystemNotice(text, a, 1);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x1412752d0, FUN_1412752d0, 134, 0x4DC78C07);
 
 // @0x141275360
-void FUN_141275360(const CStringW& str, int a, int b)
+void /*GMS2 int*/ FUN_141275360(const CStringW& str, int a, int b /*GMS2 b, int bLog*/)
 {
     UISystemText* pText = FindSystemText(0x4e41);
+#ifndef MS2_GMS2
     if (pText != 0)
         pText->ShowTimedMessage(str, a, b);
+#else   // MS2_GMS2
+    if (pText != 0)
+    {
+        pText->ShowTimedMessage(str, a, b);
+        if (bLog != 0)
+            return FUN_1412751b0(str, 0xe);
+        return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141275360, FUN_141275360, 71, 0x77F73145);
 
 // @0x1412753b0
-void ShowSystemText(const CStringW& str, int a, int b)
+void /*GMS2 int*/ ShowSystemText(const CStringW& str, int a, int b /*GMS2 b, int bLog*/)
 {
     UISystemText* pText = FindSystemText(0x4e41);
+#ifndef MS2_GMS2
     if (pText != 0)
         pText->ShowMessage(str, a, b);
+#else   // MS2_GMS2
+    if (pText != 0)
+    {
+        pText->ShowMessage(str, a, b);
+        if (bLog != 0)
+            return FUN_1412751b0(str, 0xe);
+        return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x1412753b0, ShowSystemText, 71, 0x21351DE1);
 
 // @0x141275400
-void ShowTopLayerNotify(const CStringW& str, int a)
+void /*GMS2 int*/ ShowTopLayerNotify(const CStringW& str, int a)
 {
     UITopLayerNotify* pNotify = FindTopLayerNotify(0x4ef5);
     if (pNotify != 0) {
+#ifndef MS2_GMS2
         pNotify->ShowMessage(str, a);
         FUN_1412751b0(str, 0x1d);
     }
+#else   // MS2_GMS2
+        pNotify->ShowMessage(str, a);
+        return FUN_1412751b0(str, 0x17);
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141275400, ShowTopLayerNotify, 76, 0x2195EA41);
 
 // @0x141275460
-void FUN_141275460(int nId, int a, int b, const fmt::ArgList& args)
+void /*GMS2 int*/ FUN_141275460(int nId, int a, int b, const fmt::ArgList& args)
 {
     CStringW fmtStr = GetStringCommon(nId);
+#ifndef MS2_GMS2
     if (fmtStr.GetLength() == 0)
         return;
     CStringW text = StringFormat((const wchar_t*)fmtStr, args);
     ShowSystemNotice(text, a, b);
+#else   // MS2_GMS2
+    if (fmtStr.GetLength() == 0)
+        return 0;
+    CStringW text = StringFormat((const wchar_t*)fmtStr, args);
+    return ShowSystemNotice(text, a, b);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141275460, FUN_141275460, 152, 0xFB7641A0);
 
@@ -356,7 +445,7 @@ template<class T> struct alignas(8) Unk_McValue {
     }
 };
 struct Unk_ClientConsts {
-    char m_pad_00[0xb1e0];
+    char m_pad_00[0xb1e0 /*GMS2 0xb3d0*/];
     Unk_McValue<ATL::CAtlArray<int> > m_colorTable;     // +0xb1e0
     char m_pad_b250[0x20];
     Unk_McValue<unsigned> m_b270;                       // +0xb270
@@ -365,11 +454,11 @@ struct Unk_ClientConsts {
     char m_pad_b378[0x90];
     Unk_McValue<unsigned> m_b408;                       // +0xb408
 };
-MS2_CHECK_OFFSET(Unk_ClientConsts, m_colorTable, 0xb1e0);
-MS2_CHECK_OFFSET(Unk_ClientConsts, m_b270, 0xb270);
-MS2_CHECK_OFFSET(Unk_ClientConsts, m_b2c8, 0xb2c8);
-MS2_CHECK_OFFSET(Unk_ClientConsts, m_b320, 0xb320);
-MS2_CHECK_OFFSET(Unk_ClientConsts, m_b408, 0xb408);
+MS2_CHECK_OFFSET(Unk_ClientConsts, m_colorTable, 0xb1e0 /*GMS2 0xb3d0*/);
+MS2_CHECK_OFFSET(Unk_ClientConsts, m_b270, 0xb270 /*GMS2 0xb460*/);
+MS2_CHECK_OFFSET(Unk_ClientConsts, m_b2c8, 0xb2c8 /*GMS2 0xb4b8*/);
+MS2_CHECK_OFFSET(Unk_ClientConsts, m_b320, 0xb320 /*GMS2 0xb510*/);
+MS2_CHECK_OFFSET(Unk_ClientConsts, m_b408, 0xb408 /*GMS2 0xb5f8*/);
 // clientconstants.h declares FUN_1401d3200 as Common::Constants*; this unit uses its own view of the block
 #define UNK_CLIENT_CONSTS() reinterpret_cast<Unk_ClientConsts*>(GetClientConstants())
 template<class T> struct Unk_NpcConstant { T* Get(); };
@@ -416,7 +505,11 @@ CString GetAccountFolder()
 {
     CString str;
     str.Format("%s%I64u", "../../Config/", DAT_143ab2820);
+#ifndef MS2_GMS2
     return CString(str);
+#else   // MS2_GMS2
+    return str;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141275640, GetAccountFolder, 118, 0x0758439E);
 
@@ -425,7 +518,11 @@ CString FUN_1412756c0(__int64 a, __int64 b)
 {
     CString str;
     str.Format("%s%I64u/%I64u", "../../Config/", a, b);
+#ifndef MS2_GMS2
     return CString(str);
+#else   // MS2_GMS2
+    return str;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x1412756c0, FUN_1412756c0, 136, 0xC8FACBDD);
 

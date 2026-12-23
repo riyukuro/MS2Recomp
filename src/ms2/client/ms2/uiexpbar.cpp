@@ -36,7 +36,7 @@ public:
 class Unk_ExpGlobals
 {
 public:
-    char m_pad_0000[0x6b00];
+    char m_pad_0000[0x6b00 /*GMS2 0x7108*/];
     Unk_ExpCfg m_6b00;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -73,8 +73,10 @@ public:
     Scaleform::GFx::Value Invoke(const char* szMethod, float a1, float a2, CStringW a3, unsigned int a4);
 };
 
+#ifndef MS2_GMS2
 template <> bool MS2Ptr<AScript>::operator==(AScript* p) const;
 template <> MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName);
+#endif  // !MS2_GMS2
 MS2Ptr<ASGameEntity> CreateGameEntity(int nUiId, const Scaleform::GFx::Value& root);
 
 // @0x141931eb0

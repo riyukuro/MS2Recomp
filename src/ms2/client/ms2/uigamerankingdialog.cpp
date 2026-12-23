@@ -108,6 +108,11 @@
 #include "ms2/commonfiles/gameeventvalue.h"
 #include "ms2/commonfiles/gameeventcontext.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
+#endif  // MS2_GMS2
+
 template <> MS2Ptr<ASButtonBar> UISwfEntity::GetChild<ASButtonBar>(const CString& strName);   // 0x140c02870, owned by uiinventorydialog
 
 template <> MS2Ptr<ASScrollingList> UISwfEntity::GetChild<ASScrollingList>(const CString& strName);   // 0x140c02900, owned by uiinventorydialog
@@ -1363,10 +1368,20 @@ void UIGameRankingDialog::FUN_140e355d0(Scaleform::GFx::Value* pRet, int nRow, i
     case 0xc:
         strText = GetStringByKey(CStringW(L"s_gameranking_characterinfo"));
         break;
+
+#ifdef MS2_GMS2
+    case 0xd:
+        strText = GetStringByKey(CStringW(L"s_gameranking_survivalinfo"));
+        break;
+#endif  // MS2_GMS2
     default:
         strText = GetStringByKey(CStringW(L"s_gameranking_party_member"));
         break;
     }
+
+#ifdef MS2_GMS2
+    if (nType != 0xd)   // a survival row has no party
+#endif  // MS2_GMS2
     for (int i = 0; i < 10; i++)
     {
         if (m_rows[nRow].operator->()->m_members[i].m_name.IsEmpty())
@@ -1376,6 +1391,14 @@ void UIGameRankingDialog::FUN_140e355d0(Scaleform::GFx::Value* pRet, int nRow, i
                                  m_rows[nRow].operator->()->m_members[i].m_name,
                                  m_rows[nRow].operator->()->m_members[i].m_level);
     }
+
+#ifdef MS2_GMS2
+    else
+    {
+        strText += FUN_14028dfa0(CStringW(L"s_gameranking_survivalinfo_recent_playtime"), m_rows[nRow].operator->()->m_60);
+        strText += FUN_14028dfa0(CStringW(L"s_gameranking_survivalinfo_win_count"), m_rows[nRow].operator->()->m_18);
+    }
+#endif  // MS2_GMS2
     tooltip.SetText(strText);
     *pRet = tooltip.GetValue();
 }

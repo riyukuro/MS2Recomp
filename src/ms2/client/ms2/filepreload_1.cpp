@@ -557,12 +557,21 @@ class EffectDataManager   // C3: member view for the former free stand-ins
 public:
     void LoadEffectFiles();
 };
+
+#ifdef MS2_GMS2
+void FUN_14145c4b0();   // reads the magic data
+#endif  // MS2_GMS2
 void CFilePreload::PreloadDataStep1(bool notify) {
     CStopWatch watch("PreloadDataStep1");
     if(stopped==0) CInteractObjectData::LoadAll();
     watch.vfunc_1("CInteractObjectData::ReadAll");
     if(stopped==0) ((class CReactorDataTable*)(TSingleton<CReactorDataTable>::GetInstance()))->Reload();
     watch.vfunc_1("CReactorDataTable::GetInstance()->Init");
+
+#ifdef MS2_GMS2
+    if(stopped==0) FUN_14145c4b0();
+    watch.vfunc_1("CMagicData::Reload");
+#endif  // MS2_GMS2
     if(notify) NotifyProgress(0x40);
     if(stopped==0) ((class CMeratMarketPremium*)(GetMeratMarketPremium()))->Init();
     watch.vfunc_1("CMeratMarketPremium::CreateInstance()->Init");

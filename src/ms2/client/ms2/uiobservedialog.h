@@ -30,7 +30,11 @@ public:
 private:
     MS2_LAYOUT_FRIEND;
     CStringW m_strName;             // +0x178 observed player's name
+#ifndef MS2_GMS2
     bool m_bCenterCamera;           // +0x180
+#else   // MS2_GMS2
+    static bool m_bCenterCamera;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIObserveDialog, 0x188);
 MS2_CHECK_OFFSET(UIObserveDialog, m_strName, 0x178);

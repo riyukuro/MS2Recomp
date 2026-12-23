@@ -49,3 +49,19 @@ public:
 MS2_CHECK_SIZE(WaterGunBattleInfo, 0x20);
 MS2_CHECK_OFFSET(WaterGunBattleInfo, m_bFlag, 0x18);
 MS2_CHECK_OFFSET(WaterGunBattleInfo, m_nValue, 0x1c);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_WaterGunBattleInfo__GetFlag
+inline bool WaterGunBattleInfo::GetFlag()
+{
+    return m_bFlag;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_WaterGunBattleInfo__GetValue
+inline int WaterGunBattleInfo::GetValue()
+{
+    return m_nValue;
+}
+#endif
+#endif  // MS2_GMS2

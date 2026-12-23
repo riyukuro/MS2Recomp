@@ -106,7 +106,11 @@ float CPushControl::Update(double dTime)
     float fResult = 0.0f;
     if (0.0f < m_f28 && m_f2c < m_f28) {
         float fDelta = (float)dTime;
+#ifndef MS2_GMS2
         if (m_f28 < m_f2c + fDelta)
+#else   // MS2_GMS2
+        if (m_f2c + fDelta > m_f28)
+#endif  // !MS2_GMS2
             fDelta = m_f28 - m_f2c;
         m_f2c = m_f2c + fDelta;
         if (m_f2c > m_f28)

@@ -52,12 +52,26 @@ void FUN_140d73bc0(int nId, int n, void* pListener, CStringW str);
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<float>::Get() is 0x140298f40
 class Unk_140298f40 { public: };
 class Unk_1401d3200 { public: char m_pad[0x3c00]; Unk_140298f40 m_3c00; };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 // FUN_1409331f0 (the CKeyTable instance) is declared in ckeytable.h
 class Unk_1419e04b0 : public UILoadingProgress { };
 class UIObject* FindUIObject(int);   // C3: was FindUIObject
 // "GfxError:{0} {1}({2}) function:{3}"-style formatter (probably a variadic template taking const T&...).
 #include "ms2/ms2format.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiloadingprogress.h"
+MS2_GMS2_FIND_UI(UIObject*, FindUIObject, UILoadingProgress, int)
+#endif  // MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -132,8 +146,12 @@ void UICutSceneMovie::OnLoadComplete()
     do {
         m_30->FUN_140bbe640("m_exit", m_pExit);
         if (m_pExit == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                         MS2_THIS_FILE, MS2_LINE(118), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     if (!m_bIntroStory)
         ShowSkipButton();
@@ -421,9 +439,13 @@ void UICutSceneMovie::Exit()
 {
     if (m_nCutSceneId == 0) {
         vfunc_53();
+
+#ifdef MS2_GMS2
+        return;
+#endif  // MS2_GMS2
     } else {
         COutPacket packet(static_cast<int>(SendOp::Trigger), 0);
-        packet.Encode1(9);
+        packet.Encode1(9 /*GMS2 8*/);
         packet.Encode1(5);
         packet.Encode4(m_nCutSceneId);
         FUN_140710590(packet);

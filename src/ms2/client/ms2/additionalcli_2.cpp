@@ -358,8 +358,13 @@ MS2Ptr<AdditionalCli> AdditionalCliList::FindEnabledByEventBuffType(int nType)
 }
 
 // @0x14096fe60
+#ifndef MS2_GMS2
 MS2Ptr<AdditionalCli> AdditionalCliList::FUN_14096fe60(unsigned nId, unsigned short nLevel, unsigned nCount, bool bAll,
                                                        int nCompare)
+#else   // MS2_GMS2
+// @gms 0x140504d50 ?FUN_14096fe60@AdditionalCliList@@QEAA?AV?$MS2Ptr@VAdditionalCli@@@@IGI_N@Z
+MS2Ptr<AdditionalCli> AdditionalCliList::FUN_14096fe60(unsigned nId, unsigned short nLevel, unsigned nCount, bool bAll)
+#endif  // !MS2_GMS2
 {
     for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
     {
@@ -372,7 +377,11 @@ MS2Ptr<AdditionalCli> AdditionalCliList::FUN_14096fe60(unsigned nId, unsigned sh
             continue;
         if (nLevel && sp->GetLevel() != nLevel)
             continue;
+#ifndef MS2_GMS2
         if (nCount && CompareOverlapCount(nCompare, nCount, sp->m_nOverlapCount) == 0)
+#else   // MS2_GMS2
+        if (nCount && sp->m_nOverlapCount != nCount)
+#endif  // !MS2_GMS2
             continue;
         return sp;
     }
@@ -380,9 +389,18 @@ MS2Ptr<AdditionalCli> AdditionalCliList::FUN_14096fe60(unsigned nId, unsigned sh
 }
 
 // @0x140970020
+#ifndef MS2_GMS2
 int AdditionalCliList::FUN_140970020(unsigned nId, unsigned short nLevel, unsigned nCount, int nCompare)
+#else   // MS2_GMS2
+// @gms 0x140504f70 ?FUN_140970020@AdditionalCliList@@QEAAHIGI@Z
+int AdditionalCliList::FUN_140970020(unsigned nId, unsigned short nLevel, unsigned nCount)
+#endif  // !MS2_GMS2
 {
+#ifndef MS2_GMS2
     if (FUN_14096fe60(nId, nLevel, nCount, false, nCompare) == 0)
+#else   // MS2_GMS2
+    if (FUN_14096fe60(nId, nLevel, nCount, false) == 0)
+#endif  // !MS2_GMS2
         return 0;
     return 1;
 }
@@ -436,7 +454,11 @@ int AdditionalCliList::HasEnabledInGroup(int nGroup)
 }
 
 // @0x1409703d0
+#ifndef MS2_GMS2
 bool AdditionalCliList::IsItemSlotDisabled(int nSlot)
+#else   // MS2_GMS2
+int AdditionalCliList::IsItemSlotDisabled(int nSlot)
+#endif  // !MS2_GMS2
 {
     if (nSlot == 0)
         return false;
@@ -619,7 +641,12 @@ unsigned AdditionalCliList::FUN_140970bf0()
 }
 
 // @0x140970c10
+#ifndef MS2_GMS2
 int AdditionalCliList::FUN_140970c10(SkillAttackData* pAttack, int nPush)
+#else   // MS2_GMS2
+// @gms 0x140505ca0 ?FUN_140970c10@AdditionalCliList@@QEAAHV?$MS2Ptr@VSkillAttackData@@@@H@Z
+int AdditionalCliList::FUN_140970c10(MS2Ptr<SkillAttackData> pAttack, int nPush)
+#endif  // !MS2_GMS2
 {
     if (PC* pPC = efd::DynamicCast<PC>(m_pOwner))
     {
@@ -840,11 +867,41 @@ CString AdditionalCliList::GetStunAnimation()
     return m_motion.m_strStunAnimation;
 }
 
+#ifndef MS2_GMS2
 // @0x1409716f0
 int AdditionalCliList::GetSpecialAbility(SAType eType)
 {
     return m_status.m_mapSA[eType];
 }
+#else   // MS2_GMS2
+// @gms 0x1405067a0 ?GetSpecialAbility@AdditionalCliList@@QEAAMW4SAType@@@Z
+float AdditionalCliList::GetSpecialAbility(SAType eType)
+{
+    if (eType <= 0 || eType >= 0xb4)
+        return 0.0f;
+    return m_status.m_saValue[eType];
+}
+
+// @gms 0x1405067d0 ?GetSpecialAbilityRate@AdditionalCliList@@QEAAMW4SAType@@@Z
+float AdditionalCliList::GetSpecialAbilityRate(SAType eType)
+{
+    if (eType <= 0 || eType >= 0xb4)
+        return 0.0f;
+    return m_status.m_saRate[eType];
+}
+
+// @gms 0x140506800 ?GetStatRate@AdditionalCliList@@QEAAMH@Z
+float AdditionalCliList::GetStatRate(int nStat)
+{
+    return m_status.m_statRate[nStat];
+}
+
+// @gms 0x140506820 ?GetStatValue@AdditionalCliList@@QEAA_JH@Z
+__int64 AdditionalCliList::GetStatValue(int nStat)
+{
+    return m_status.m_statValue[nStat];
+}
+#endif  // !MS2_GMS2
 
 // The invoke effect options of the active records, per skill (skills) and per additional effect (effects).
 // @0x140971720
@@ -859,7 +916,7 @@ void AdditionalCliList::CollectInvokeEffectStats(StatMap& skills, StatMap& effec
             continue;
         if (!sp->GetLevelData()->m_invokeEffect.FUN_140192ac0())
             continue;
-        for (unsigned i = 0; i < sp->GetLevelData()->m_invokeEffect.m_vTypes.size(); ++i)
+        for (unsigned i = 0; i < sp->GetLevelData()->m_invokeEffect.m_vTypes.size /*GMS2 m_invokeEffect.m_vTypes.GetCount*/(); ++i)
         {
             Unk_InvokeOptionType nType = (Unk_InvokeOptionType)sp->GetLevelData()->m_invokeEffect.m_vTypes[i];
             ATL::CAtlArray<MS2Ptr<SAInvokeEffectStat> > stats;
@@ -975,6 +1032,10 @@ void AdditionalCliList::FUN_140972380(CSpecialEffectCtx* pCtx)
         if (sp->GetLevelData()->m_specialEffect.m_fProbability < FUN_140768090())
             continue;
         pCtx->m_pParam = sp->GetLevelData()->m_specialEffect.m_xml;
+
+#ifdef MS2_GMS2
+        pCtx->m_spAdditional = sp;
+#endif  // MS2_GMS2
         if (!spFn->vfunc_1(pCtx))
             continue;
         pCtx->m_n30++;
@@ -1072,8 +1133,8 @@ void AdditionalCliList::FUN_140972a00()
             m_motion.m_nHide = 1;
         if (sp->GetLevelData()->m_motion.m_nNoFly)
             m_motion.m_nNoFly = 1;
-        if (sp->GetLevelData()->m_nInvincible)
-            m_nInvincible = sp->GetLevelData()->m_nInvincible;
+        if (sp->GetLevelData()->m_nInvincible /*GMS2 m_defensive.m_nInvincible*/)
+            m_nInvincible = sp->GetLevelData()->m_nInvincible /*GMS2 m_defensive.m_nInvincible*/;
         unsigned nArmor = sp->GetLevelData()->m_motion.m_nSuperArmor;
         if (FUN_1409726e0(nArmor, sp->GetLevelData()->m_motion.m_eSuperArmorApplyFieldType) &&
             nArmor > m_motion.m_nSuperArmor)

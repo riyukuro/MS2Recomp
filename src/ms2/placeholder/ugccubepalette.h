@@ -19,7 +19,12 @@ struct Unk_CubePaletteFilter {
     bool includeOwned,flag1,flag2;
     int category;
     CStringW text;
+#ifndef MS2_GMS2
     int field10,field14,field18;
+#else   // MS2_GMS2
+    CStringW field10;                   // +0x10 the category (a list of string ids)
+    int field14,field18;                // +0x18
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_CubePaletteFilter,0x20);
 MS2_CHECK_OFFSET(Unk_CubePaletteFilter,text,8);
@@ -49,12 +54,18 @@ public:
         // ugccubepalette.cpp
         int GetCategoryIndex();
         int GetFilter();
+#ifndef MS2_GMS2
         bool HasCategoryTag(int nId);
+#else   // MS2_GMS2
+        CStringW GetCategoryTag();      // 0x140763260
+#endif  // !MS2_GMS2
         bool FUN_140deff30();
         void SetIndex(int nIndex);
         int index;
         MS2Ptr<CItemData> itemData;
+#ifndef MS2_GMS2
         MS2Ptr<ItemHousing> ingredient;
+#endif  // !MS2_GMS2
         MS2Ptr<CubeItemInfo> info;
     };
     typedef MS2Ptr<UGCCube> CubePtr;
@@ -82,10 +93,15 @@ private:
     void FUN_140df23f0(CubeArray& out, Unk_CubePaletteFilter* pFilter);
     void FUN_140df2bc0(CubeArray& out, Unk_CubePaletteFilter* pFilter);
     bool FUN_140df3100(const MS2Ptr<class CFieldDataCli>& spField, const MS2Ptr<CItemData>& spData, Unk_CubePaletteFilter* pFilter);
+#ifndef MS2_GMS2
     typedef ATL::CAtlMap<int, MS2Ptr<CItemData> > ItemMap;
+#else   // MS2_GMS2
+    bool IsOutsideTabs(const ATL::CAtlList<CStringW>& tabs, const CStringW& strTag);    // 0x140765880
+    typedef ATL::CAtlMap<int, bool> ItemMap;    // the item is in none of the shop tabs
+#endif  // !MS2_GMS2
     ItemMap mapItems;                   // +0x18 the cube items of the item table that are not stocked or owned
 };
 MS2_CHECK_SIZE(UGCCubePalette,0x60);
-MS2_CHECK_SIZE(UGCCubePalette::UGCCube,0x50);
+MS2_CHECK_SIZE(UGCCubePalette::UGCCube,0x50 /*GMS2 0x40*/);
 MS2_CHECK_OFFSET(UGCCubePalette::UGCCube,itemData,0x20);
-MS2_CHECK_OFFSET(UGCCubePalette::UGCCube,info,0x40);
+MS2_CHECK_OFFSET(UGCCubePalette::UGCCube,info,0x40 /*GMS2 0x30*/);

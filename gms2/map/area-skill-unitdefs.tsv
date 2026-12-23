@@ -1,0 +1,21 @@
+#unit	macro	text	why
+mypc.cpp	MS2_GMS2_SKIP_WorldService__FUN_141bdb5a0	1	the image calls the setter in this unit
+mypc.cpp	MS2_GMS2_SKIP_CItem__GetData	1	the image calls it in this unit
+mypc.cpp	MS2_GMS2_SKIP_CItem__GetItemId	1	the image calls it in this unit
+mypc.cpp	MS2_GMS2_SKIP_WorldService__GetFieldData	1	the image calls it in this unit
+mypc.cpp	MS2_GMS2_SKIP_WorldService__GetFieldId	1	the image calls it in this unit
+mypc.cpp	MS2_GMS2_SKIP_GameObject__GetObjectId	1	the image calls it in this unit
+mypc.cpp	MS2_GMS2_SKIP_CameraMgr__GetMode	1	the image calls it in this unit
+statesummon.cpp	MS2_GMS2_SKIP_GameObject__GetObjectId	1	the image calls it in this unit
+pcbase.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	the image calls it in this unit
+skillslot.cpp	MS2_GMS2_SKIP_PCBase__FUN_141670a00	1	the image calls it in this unit
+skillslot.cpp	MS2_GMS2_SKIP_WorldService__GetFieldData	1	the image calls it in this unit
+stateskill.cpp	MS2_GMS2_SKIP_SkillLevelData__GetAttack	1	the image calls it in this unit
+skillrecord.cpp	MS2_GMS2_SKIP_SkillLevelData__GetAttack	1	the image calls it in this unit
+skillcollisionmanager.cpp	MS2_GMS2_SKIP_SkillLevelData__GetAttack	1	the image calls it in this unit
+syncvaluemap.cpp	MS2_GMS2_SKIP_ParseUInt	1	the image calls it in this unit
+skillrecord.cpp	MS2_GMS2_SKIP_PCBase__GetCurStateId	1	the image calls it in this unit
+statedead.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	the image calls it in this unit
+statedead.cpp	MS2_GMS2_SKIP_GameObject__GetObjectId	1	the image calls it in this unit
+stateglide.cpp	MS2_GMS2_SKIP_GameObjectController__SetKVelocity	1	the image calls it in this unit
+stateglide.cpp	MS2_GMS2_SKIP_PCBase__GetStateMgr	1	the image calls it in this unit

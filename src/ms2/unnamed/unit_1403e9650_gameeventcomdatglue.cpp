@@ -490,7 +490,9 @@ void Unk_GameEventInlineUse(T* pMgr, CShutdownEventKeyCountMapUInt* pCounts, Unk
     pMgr->ShutdownBillboard();
     pMgr->ShutdownFunctionItem();
     pMgr->ShutdownInteractObjectId();
+#ifndef MS2_GMS2
     pMgr->ShutdownSkillItem();
+#endif  // !MS2_GMS2
     pMgr->ShutdownUGCBanner();
     pMgr->ShutdownUGCUpload();
     pCounts->SetShutdown(0);

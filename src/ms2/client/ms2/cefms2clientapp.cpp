@@ -105,15 +105,15 @@ int FUN_140cc1fb0(int nKind)
 {
     int nResult;
     switch (nKind) {
-    case 1: case 2: nResult = 0x210; break;
-    case 3: nResult = 0x211; break;
-    case 4: case 5: nResult = 0xace; break;
-    case 6: nResult = 0x213; break;
-    case 8: nResult = 0x216; break;
-    case 10: nResult = 0x215; break;
-    case 16: nResult = 0x218; break;
-    case 22: nResult = 0x224; break;
-    default: nResult = 0x217; break;
+    case 1: case 2: nResult = 0x210 /*GMS2 0x21c*/; break;
+    case 3: nResult = 0x211 /*GMS2 0x21d*/; break;
+    case 4: case 5: nResult = 0xace /*GMS2 0xae8*/; break;
+    case 6: nResult = 0x213 /*GMS2 0x21f*/; break;
+    case 8: nResult = 0x216 /*GMS2 0x222*/; break;
+    case 10: nResult = 0x215 /*GMS2 0x221*/; break;
+    case 16: nResult = 0x218 /*GMS2 0x224*/; break;
+    case 22: nResult = 0x224 /*GMS2 0x230*/; break;
+    default: nResult = 0x217 /*GMS2 0x223*/; break;
     }
     return nResult;
 }

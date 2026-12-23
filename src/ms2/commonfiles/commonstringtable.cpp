@@ -138,26 +138,26 @@ void FUN_14025a680(CStringW& src, ATL::CAtlArray<CStringW>& out, const wchar_t* 
 class Unk_ConstVal { char m_pad_00[0x58]; };
 struct Unk_BanConstTable
 {
-    char m_pad_0000[0x9cb0];
+    char m_pad_0000[0x9cb0 /*GMS2 0xa548*/];
     Unk_ConstVal m_nameMin;                                 // +0x9cb0
     Unk_ConstVal m_nameMax;                                 // +0x9d08
     Unk_ConstVal m_guildNameMin;                            // +0x9d60
     Unk_ConstVal m_guildNameMax;                            // +0x9db8
-    char m_pad_9e10[0x9ec0 - 0x9e10];
+    char m_pad_9e10[0x9ec0 /*GMS2 0xa758*/ - 0x9e10 /*GMS2 0xa6a8*/];
     Unk_ConstVal m_cNameMin;                                // +0x9ec0
     Unk_ConstVal m_cNameMax;                                // +0x9f18
     Unk_ConstVal m_wideTextMax;                             // +0x9f70
-    char m_pad_9fc8[0xa0c0 - 0x9fc8];
+    char m_pad_9fc8[0xa0c0 /*GMS2 0xa8e0*/ - 0x9fc8 /*GMS2 0xa860*/];
     Unk_ConstVal m_dNameMin;                                // +0xa0c0
     Unk_ConstVal m_dNameMax;                                // +0xa118
     Unk_ConstVal m_eNameMin;                                // +0xa170
     Unk_ConstVal m_eNameMax;                                // +0xa1c8
 };
-MS2_CHECK_OFFSET(Unk_BanConstTable, m_nameMin, 0x9cb0);
-MS2_CHECK_OFFSET(Unk_BanConstTable, m_cNameMin, 0x9ec0);
-MS2_CHECK_OFFSET(Unk_BanConstTable, m_wideTextMax, 0x9f70);
-MS2_CHECK_OFFSET(Unk_BanConstTable, m_dNameMin, 0xa0c0);
-MS2_CHECK_OFFSET(Unk_BanConstTable, m_eNameMax, 0xa1c8);
+MS2_CHECK_OFFSET(Unk_BanConstTable, m_nameMin, 0x9cb0 /*GMS2 0xa548*/);
+MS2_CHECK_OFFSET(Unk_BanConstTable, m_cNameMin, 0x9ec0 /*GMS2 0xa758*/);
+MS2_CHECK_OFFSET(Unk_BanConstTable, m_wideTextMax, 0x9f70 /*GMS2 0xa808*/);
+MS2_CHECK_OFFSET(Unk_BanConstTable, m_dNameMin, 0xa0c0 /*GMS2 0xa8e0*/);
+MS2_CHECK_OFFSET(Unk_BanConstTable, m_eNameMax, 0xa1c8 /*GMS2 0xa9e8*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 // @0x14025a620
 int FUN_14025a620(Unk_ConstVal* slot) { return *reinterpret_cast<Common::Constants::Value<int>*>(slot)->Get(); }
@@ -330,6 +330,7 @@ static void FUN_140224600()
 {
     if (!s_mapDefaultErr.IsEmpty())
         return;
+#ifndef MS2_GMS2
     s_mapDefaultErr.SetAt((EBanErrKind)1, (EBanStringId)0x8b8);
     s_mapDefaultErr.SetAt((EBanErrKind)2, (EBanStringId)0x8b7);
     s_mapDefaultErr.SetAt((EBanErrKind)3, (EBanStringId)0x8b9);
@@ -338,6 +339,16 @@ static void FUN_140224600()
     s_mapDefaultErr.SetAt((EBanErrKind)6, (EBanStringId)0x8b4);
     s_mapDefaultErr.SetAt((EBanErrKind)7, (EBanStringId)0x8b5);
     s_mapDefaultErr.SetAt((EBanErrKind)8, (EBanStringId)0x8b6);
+#else   // MS2_GMS2
+    s_mapDefaultErr.SetAt((EBanErrKind)1, (EBanStringId)0x8d8);
+    s_mapDefaultErr.SetAt((EBanErrKind)2, (EBanStringId)0x8d7);
+    s_mapDefaultErr.SetAt((EBanErrKind)3, (EBanStringId)0x8d9);
+    s_mapDefaultErr.SetAt((EBanErrKind)4, (EBanStringId)0x8da);
+    s_mapDefaultErr.SetAt((EBanErrKind)5, (EBanStringId)0x8d3);
+    s_mapDefaultErr.SetAt((EBanErrKind)6, (EBanStringId)0x8d4);
+    s_mapDefaultErr.SetAt((EBanErrKind)7, (EBanStringId)0x8d5);
+    s_mapDefaultErr.SetAt((EBanErrKind)8, (EBanStringId)0x8d6);
+#endif  // !MS2_GMS2
 }
 
 // @0x140224760
@@ -472,7 +483,11 @@ CStringW CBanTextChecker::GetOptionErrString(CheckerOption& opt, EBanErrKind nKi
     switch (nKind) {
     case 5:
     case 9: {
+#ifndef MS2_GMS2
         eKind = static_cast<EBanErrKind>(bFlag ? 1 : 2);
+#else   // MS2_GMS2
+        eKind = static_cast<EBanErrKind>((reinterpret_cast<bool&>(bFlag) ^ 1) + 1);
+#endif  // !MS2_GMS2
         CStringW format = CBanTextChecker::GetErrString(eKind, opt.m_errs);
         return StringFormat<CStringW>(format, strMatched);
     }
@@ -558,7 +573,7 @@ bool CBanTextChecker::FindReserveIdAll(const CStringW& str, CStringW& matched)
 }
 
 // @0x140228f80
-bool CBanTextChecker::FindStartWithWord(const CStringW& str, CStringW& matched)
+bool /*GMS2 __declspec(noinline) bool*/ CBanTextChecker::FindStartWithWord(const CStringW& str, CStringW& matched)
 {
     CheckInit();
     int nStart = 0;
@@ -578,7 +593,7 @@ bool CBanTextChecker::FindStartWithWord(const CStringW& str, CStringW& matched)
 }
 
 // @0x1402290b0
-bool CBanTextChecker::FindBanWordAll(const CStringW& str, CStringW& matched)
+bool /*GMS2 __declspec(noinline) bool*/ CBanTextChecker::FindBanWordAll(const CStringW& str, CStringW& matched)
 {
     CheckInit();
     int nTotal = str.GetLength();
@@ -606,7 +621,9 @@ bool CBanTextChecker::FindBanWordAll(const CStringW& str, CStringW& matched)
 // @0x140227930
 int CBanTextChecker::CheckTextOption(const CStringW& str, CheckerOption& opt, CStringW& message)
 {
+#ifndef MS2_GMS2
     if (DAT_143ab2914 >= 0x32) return 0;
+#endif  // !MS2_GMS2
     {
         unsigned nTypes = opt.m_nTypes;
         unsigned char bFlag = nTypes & 1;
@@ -853,12 +870,12 @@ int CBanTextChecker::CheckMusicTitle(const CStringW& str, CStringW& message)
     CheckerLimit limit(3, 0xe, true, false, false, false, false);
     MS2Ptr<CheckerErrStringPackage> pkg(new CheckerErrStringPackage);
     if (pkg.get()) {
-        pkg->Add(static_cast<EBanErrKind>(5), static_cast<EBanStringId>(0x8bd));
-        pkg->Add(static_cast<EBanErrKind>(6), static_cast<EBanStringId>(0x8be));
-        pkg->Add(static_cast<EBanErrKind>(7), static_cast<EBanStringId>(0x8bf));
-        pkg->Add(static_cast<EBanErrKind>(8), static_cast<EBanStringId>(0x8c0));
-        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c1));
-        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c2));
+        pkg->Add(static_cast<EBanErrKind>(5), static_cast<EBanStringId>(0x8bd /*GMS2 0x8dd*/));
+        pkg->Add(static_cast<EBanErrKind>(6), static_cast<EBanStringId>(0x8be /*GMS2 0x8de*/));
+        pkg->Add(static_cast<EBanErrKind>(7), static_cast<EBanStringId>(0x8bf /*GMS2 0x8df*/));
+        pkg->Add(static_cast<EBanErrKind>(8), static_cast<EBanStringId>(0x8c0 /*GMS2 0x8e0*/));
+        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c1 /*GMS2 0x8e1*/));
+        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c2 /*GMS2 0x8e2*/));
         limit.m_errs = pkg;
     }
     CheckerOption opt(pkg, 0xd1, true);
@@ -870,8 +887,8 @@ int CBanTextChecker::CheckMailTitleText(const CStringW& str, CStringW& message)
 {
     MS2Ptr<CheckerErrStringPackage> pkg(new CheckerErrStringPackage);
     if (pkg.get()) {
-        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c1));
-        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c2));
+        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c1 /*GMS2 0x8e1*/));
+        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c2 /*GMS2 0x8e2*/));
     }
     return CheckTextOption(str, AS_LVALUE(CheckerOption, CheckerOption(pkg, 0xd8, true)), message);
 }
@@ -881,8 +898,8 @@ int CBanTextChecker::CheckContentText(const CStringW& str, CStringW& message)
 {
     MS2Ptr<CheckerErrStringPackage> pkg(new CheckerErrStringPackage);
     if (pkg.get()) {
-        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c3));
-        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c4));
+        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c3 /*GMS2 0x8e3*/));
+        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c4 /*GMS2 0x8e4*/));
     }
     return CheckTextOption(str, AS_LVALUE(CheckerOption, CheckerOption(pkg, 0xd8, true)), message);
 }
@@ -892,8 +909,8 @@ int CBanTextChecker::FUN_140225f70(const CStringW& str, CStringW& message)
 {
     MS2Ptr<CheckerErrStringPackage> pkg(new CheckerErrStringPackage);
     if (pkg.get()) {
-        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8bb));
-        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8bc));
+        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8bb /*GMS2 0x8db*/));
+        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8bc /*GMS2 0x8dc*/));
     }
     return CheckTextOption(str, AS_LVALUE(CheckerOption, CheckerOption(pkg, 0xd8, true)), message);
 }
@@ -903,8 +920,8 @@ int CBanTextChecker::CheckBillboardTitle(const CStringW& str, CStringW& message)
 {
     MS2Ptr<CheckerErrStringPackage> pkg(new CheckerErrStringPackage);
     if (pkg.get()) {
-        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c1));
-        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c2));
+        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c1 /*GMS2 0x8e1*/));
+        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c2 /*GMS2 0x8e2*/));
     }
     return CheckTextOption(str, AS_LVALUE(CheckerOption, CheckerOption(pkg, 0xd8, true)), message);
 }
@@ -914,8 +931,8 @@ int CBanTextChecker::CheckBillboardDescription(const CStringW& str, CStringW& me
 {
     MS2Ptr<CheckerErrStringPackage> pkg(new CheckerErrStringPackage);
     if (pkg.get()) {
-        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c3));
-        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c4));
+        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c3 /*GMS2 0x8e3*/));
+        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c4 /*GMS2 0x8e4*/));
     }
     return CheckTextOption(str, AS_LVALUE(CheckerOption, CheckerOption(pkg, 0xd8, true)), message);
 }
@@ -925,8 +942,8 @@ int CBanTextChecker::FUN_1402266e0(const CStringW& str, CStringW& message)
 {
     MS2Ptr<CheckerErrStringPackage> pkg(new CheckerErrStringPackage);
     if (pkg.get()) {
-        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c3));
-        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c4));
+        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c3 /*GMS2 0x8e3*/));
+        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c4 /*GMS2 0x8e4*/));
     }
     return CheckTextOption(str, AS_LVALUE(CheckerOption, CheckerOption(pkg, 0xd8, true)), message);
 }
@@ -936,8 +953,8 @@ int CBanTextChecker::CheckAutoDistributeEntryName(const CStringW& str, CStringW&
 {
     MS2Ptr<CheckerErrStringPackage> pkg(new CheckerErrStringPackage);
     if (pkg.get()) {
-        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c3));
-        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c4));
+        pkg->Add(static_cast<EBanErrKind>(3), static_cast<EBanStringId>(0x8c3 /*GMS2 0x8e3*/));
+        pkg->Add(static_cast<EBanErrKind>(4), static_cast<EBanStringId>(0x8c4 /*GMS2 0x8e4*/));
     }
     return CheckTextOption(str, AS_LVALUE(CheckerOption, CheckerOption(pkg, 0xd8, true)), message);
 }
@@ -1227,9 +1244,11 @@ void CBanTextChecker::MaskBannedWords(CStringW& str)
 void CBanTextChecker::FilterReservedWords(CStringW& str)
 {
     CheckInit();
+#ifndef MS2_GMS2
     if (DAT_143ab2914 >= 0x32)
         return;
-    if (reinterpret_cast<CContentShutdown*>(&FUN_14025e7b0()->m_8)->Get((CContentShutdown::Content)0x3a) == 0)
+#endif  // !MS2_GMS2
+    if (reinterpret_cast<CContentShutdown*>(&FUN_14025e7b0()->m_8)->Get((CContentShutdown::Content)0x3a /*GMS2 0x3c*/) == 0)
     {
         bool bHashed = ReplaceUrlsWithHashes(str);
         int nStart = 0;
@@ -1253,8 +1272,10 @@ void CBanTextChecker::FilterReservedWords(CStringW& str)
 void CBanTextChecker::FilterBanWords(CStringW& str)
 {
     CheckInit();
+#ifndef MS2_GMS2
     if (DAT_143ab2914 >= 0x32)
         return;
+#endif  // !MS2_GMS2
     unsigned nMask = 0;
     nMask = 7;
     switch (DAT_143ab0248)
@@ -1337,7 +1358,9 @@ CommonString::CommonString() : m_spChecker(new CBanTextChecker)
 {
     RegisterIds();
     Reload();
+#ifndef MS2_GMS2
     m_bRaw = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1402293a0
@@ -1364,16 +1387,42 @@ CStringW CommonString::MapText(int nMap, const CStringW& strKey)
     return strText;
 }
 
+#ifdef MS2_GMS2
+// The wide text of an id, expanded with the lookup of its key (the narrow forms do not call GetWide)
+static __forceinline CStringW WideOfKey(CommonString* pTable, const CStringW& strKey)
+{
+    if (strKey.GetLength() == 0)
+        return DAT_143aacc90;
+    return pTable->MapText(0, strKey);
+}
+
+static __forceinline CStringW WideOfId(CommonString* pTable, int nId)
+{
+    CStringW strText;
+    if (!pTable->m_strings.Lookup(nId, strText))
+        return DAT_143aacc90;
+    return WideOfKey(pTable, strText);
+}
+#endif  // MS2_GMS2
+
 // @0x1402295b0
 CString CommonString::GetNarrowDefault(int nId)
 {
+#ifndef MS2_GMS2
     return GetNarrow(nId);
+#else   // MS2_GMS2
+    return FUN_14016a600(WideOfId(this, nId), 0);
+#endif  // !MS2_GMS2
 }
 
 // @0x140229600
 CString CommonString::GetNarrow(int nId)
 {
+#ifndef MS2_GMS2
     return FUN_14016a600(GetWide(nId), 0);
+#else   // MS2_GMS2
+    return FUN_14016a600(WideOfId(this, nId), 0);
+#endif  // !MS2_GMS2
 }
 
 // @0x140229690
@@ -1396,6 +1445,7 @@ CStringW CommonString::GetWideByKey(const CStringW& strKey)
 {
     if (strKey.GetLength() == 0)
         return DAT_143aacc90;
+#ifndef MS2_GMS2
     if (FUN_14025e7c0() != 0)
     {
         if (reinterpret_cast<CInputKeyHandler*>(FUN_14025e7c0())->IsKeyDown(0x2a, 1, 0))
@@ -1406,6 +1456,7 @@ CStringW CommonString::GetWideByKey(const CStringW& strKey)
     }
     if (m_bRaw != 0)
         return strKey;
+#endif  // !MS2_GMS2
     return MapText(0, strKey);
 }
 
@@ -1614,6 +1665,7 @@ bool CommonString::FUN_1402599e0()
 // @0x140229ad0
 void CommonString::RegisterIds()
 {
+#ifndef MS2_GMS2
     m_strings[0] = "s_empty_string";
     m_strings[1] = "s_char_input_name";
     m_strings[2] = "s_char_level_job";
@@ -5031,6 +5083,11 @@ void CommonString::RegisterIds()
     m_strings[3423] = "s_home_block_err_enterance_block";
     m_strings[3424] = "s_home_block_err_kick";
     m_strings[3425] = "s_pc_info_name_shield";
+#else   // MS2_GMS2
+#if __has_include("names/string_ids.inl")   // the key names of the global client, not part of the public tree
+#include "names/string_ids.inl"
+#endif
+#endif  // !MS2_GMS2
 }
 
 // @0x140259340
@@ -5105,7 +5162,9 @@ void CommonString::Reload()
     }
     LoadCommon();
     FUN_140259910();
+#ifndef MS2_GMS2
     LoadDebug();
+#endif  // !MS2_GMS2
     m_spChecker->LoadTables();
     SetInit(true);
 }
@@ -5128,6 +5187,7 @@ void CommonString::LoadStrings(TiXmlElement* pRoot)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x14025d6f0
 void CBanTextChecker::CheckInit()
 {
@@ -5138,6 +5198,7 @@ void CBanTextChecker::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140263710
 void CBanTextChecker::SetInit(bool bInit)
@@ -5145,6 +5206,7 @@ void CBanTextChecker::SetInit(bool bInit)
     s_bInit = bInit;
 }
 
+#ifndef MS2_GMS2
 // @0x14025d7a0
 void CommonString::CheckInit()
 {
@@ -5155,6 +5217,7 @@ void CommonString::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140263720
 void CommonString::SetInit(bool bInit)

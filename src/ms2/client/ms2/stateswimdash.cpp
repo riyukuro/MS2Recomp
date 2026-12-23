@@ -27,6 +27,10 @@
 
 class Unk_PCBaseBody;
 int FUN_140b7f6a0(void* pSvc, const egf::EntityID& kId);   // 0x140b7f6a0 sequence id of the model
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/animsequence_gms2.h"
+#endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();                                     // 0x141b6f910 the animation service
 class WorldService   // C3: member view for the former free stand-ins
@@ -45,7 +49,11 @@ public:
     char m_pad[0x56a8];
     Unk_SwimScale m_scale;
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 // The actor's buff set: the movement direction and the buff tests.
 #include "ms2/placeholder/nipoint3.h"   // C3: Vector3, the return type of Unk_PCMove::FUN_141683900
@@ -69,7 +77,7 @@ public:
     MS2_SD_SLOTS(25, 26, 27, 28, 29) MS2_SD_SLOTS(30, 31, 32, 33, 34)
     MS2_SD_SLOTS(35, 36, 37, 38, 39) MS2_SD_SLOTS(40, 41, 42, 43, 44) MS2_SD_SLOTS(45, 46, 47, 48, 49)
     MS2_SD_SLOTS(50, 51, 52, 53, 54) MS2_SD_SLOTS(55, 56, 57, 58, 59) MS2_SD_SLOTS(60, 61, 62, 63, 64)
-    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67 /*GMS2 vfunc_67(); virtual void gms_slot_68*/();
 #undef MS2_SD_SLOTS
     virtual bool vfunc_68(efd::Point3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };

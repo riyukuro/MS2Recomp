@@ -1,0 +1,45 @@
+#gms_va	kms_va	why
+140b52500	0	MyPC override of the death slot (starts the groggy time again), the global client has no MyPC::vfunc_134
+140b52600	0	MyPC override of FUN_14165d550 (the tomb stone breaks: groggy, then the rescued state); the KMS slot 146 override does not exist in the global client
+140c5a620	1417b7490	StatePcGuideObjectController::IsRecordDue, was labelled as the getter of the current record
+140c5a720	1417b7620	StatePcGuideObjectController::GetCurrent (copies the pointer at +0x40)
+140bbd310	14168a9b0	the physics helper test of the movement sync
+1405b9d90	140af2520	CameraMgr::GetMode (8 bytes, the pointer at +0x120)
+140ba7a60	1416628b0	the rate of a special ability for one skill, called for the cooldown and the spirit cost
+140ba7a80	1416628f0	the value of a special ability for one skill, called for the cooldown and the spirit cost
+140c349b0	14176b960	the spirit cost after the reductions; a static function of the use object in the global client
+140505280	1409702d0	an active record of a group
+1405053d0	1409703d0	the item slot is disabled by an effect; an int in the global client
+140505c30	140970bf0	the skill use disable mask of the effects
+1403577b0	140556af0	called by the skill system checks
+140ba4360	14165f150	PC test before a held object skill is used
+140c3fe10	141766af0	CSkillSystem::Update
+140c42c60	14176a8c0	CSkillSystem: the begin conditions of a skill
+140c42680	14176a530	CSkillSystem: the costs of a skill
+140c3e760	14176a380	CSkillSystem
+140c3e930	141765b80	CSkillSystem
+140c3dc70	141764be0	CSkillSystem
+140c3dd90	141764c80	CSkillSystem::GetSkill, the use object of a skill id
+140c3db20	141764ad0	CSkillSystem
+140c42630	141769280	CSkillSystem
+140c3f910	1417664e0	CSkillSystem
+140c42310	141768e70	CSkillSystem
+140c34a70	141769410	the target count of an attack after the bonuses; a static function in the global client
+140c7aea0	1417e4e80	the constructor of the target search
+140c82580	1417eeb10	StateSkill
+1421260b0	143aea1d0	system sound of an error
+1421260b8	143aea1c0	system sound of an error
+1421260c0	143aea1d8	system sound of an error
+1421260c8	143aea1e0	system sound of an error
+1421260d0	143aea1c8	system sound of an error
+14210e248	143ab2888	used by the skill system checks
+140469320	140809410	CSkillSet::HasSkill without the learn skills
+140469390	140809560	CSkillSet::GetSkillLevel without the learn skills
+140572940	140a366a0	BookSlot, the skill id of the slot
+140c3b270	141760980	SkillSlot::GetHotkey
+140c3f260	141765d30	CSkillSystem::SetCastAllowed: returns the old value and stores the new one
+140c36450	141759fc0	sets the attack started flag of the record
+140bacf90	14166da10	PCBase::SetTurnSpeed
+140c2bd20	14173ddf0	CSceneStateGame: the packet with the values another player shows
+140c36d80	14175a960	the hit effect (damage +0x18), slot 2 of the table
+140c36e30	14175aa50	the remain effect (damage +0x20), slot 3 of the table

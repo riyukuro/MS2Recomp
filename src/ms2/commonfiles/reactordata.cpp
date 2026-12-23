@@ -430,6 +430,7 @@ ReactorConditionItem::ReactorConditionItem() : ReactorCondition(0), m_nCode(0), 
 
 // ~ReactorCondition (0x14076cda0) and ~ReactorConditionItem (0x14076cdc0) are implicit (no vptr store in the exe).
 
+#ifndef MS2_GMS2
 // @0x14076d540
 void CReactorDataTable::CheckInit()
 {
@@ -440,6 +441,7 @@ void CReactorDataTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14076f700
 void CReactorDataTable::SetInit(bool b)

@@ -33,7 +33,11 @@
 #include "hook/ms2hook.h"
 #include <egf/Entity.h>   // C3: egf::Entity::GetPropertyValue<efd::Point3>
 class CameraMgr;
+#ifndef MS2_GMS2
 template <> class TSingleton<CameraMgr> { public: static CameraMgr* GetInstance(); };   // C3: 0x1409478c0, as camera.h declares it
+#else   // MS2_GMS2
+template <> class TSingleton<CameraMgr> { public: static CameraMgr* s_instance; static CameraMgr* GetInstance() { return s_instance; } };
+#endif  // !MS2_GMS2
 
 // ---- types local to this unit (all member names invented) ----
 
@@ -92,7 +96,7 @@ class Unk_TaxiPlayer;
 //   and GetLocalPlayer are WorldService's own members)
 //
 //
-struct Unk_TaxiInfo { char m_pad[0xb8]; int m_nValue; };
+struct Unk_TaxiInfo { char m_pad[0xb8 /*GMS2 0x140*/]; int m_nValue; };
 class Unk_TaxiResTable;
 class Unk_TaxiTimer;
 struct Unk_TaxiEnt { };
@@ -103,13 +107,22 @@ extern int DAT_143ab2870;                               // taxi station id (reso
 class CTaxiManager;
 class OnceCallbackTimer;
 
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void* GetLocalPlayer();   // C3: the real member (0x141bd0cc0, the local player)
     MS2Ptr<CFieldDataCli> GetFieldData();
     Unk_WsC_TagPtr FUN_141bd0420(unsigned hash);   // the entities of a model
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 class PCBase   // C3: member view for the former free stand-ins
 {

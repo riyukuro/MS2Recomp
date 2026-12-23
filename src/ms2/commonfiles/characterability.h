@@ -55,7 +55,11 @@ public:
     void GetAbilities(ATL::CAtlList<MS2Ptr<CCharacterAbility> >* pOut);
     MS2Ptr<CCharacterAbilityCategory> GetCategory(int nId);
     MS2Ptr<CCharacterAbility> GetAbility(int nId);
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1401e1690
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x1401e3b00
     static bool s_bInit;                                    // 0x143aac650
 private:

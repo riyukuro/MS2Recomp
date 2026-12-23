@@ -219,7 +219,11 @@ void CShopCategoryTable::Load()
         if (spCache == 0)
             continue;
         TiXmlDocument doc;
+#ifndef MS2_GMS2
         if (GetFileSystem()->LoadXmlFile(&doc, *spCache->GetPath(), 0, true, false) != 0)
+#else   // MS2_GMS2
+        if (GetFileSystem()->LoadXmlFile(&doc, spCache->GetPath(), 0, false) != 0)
+#endif  // !MS2_GMS2
         {
             TiXmlElement* pRoot = reinterpret_cast<TiXmlElement*>((class TiXmlElement *)((class Unk_XmlNode*)((&doc)))->FirstChild("ms2"));
             if (pRoot == 0)
@@ -382,6 +386,7 @@ CShopCategoryTable::TabPtr CShopCategoryTable::FindSubTab(TabPtr spTab, int nTab
     return TabPtr(0);
 }
 
+#ifndef MS2_GMS2
 // @0x1407cc720
 void CShopCategoryTable::CheckInit()
 {
@@ -392,5 +397,6 @@ void CShopCategoryTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9bf60-0x142c9bff0 .text$yd

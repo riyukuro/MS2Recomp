@@ -74,6 +74,7 @@ typedef std::set<NiAVObjectPtr>::const_iterator NodeIt;
 //
 //
 // The depth-first scene walker (0x30 bytes; the exe's shared helper, named after its first unit).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -84,6 +85,9 @@ private:
     ATL::CAtlList<NiAVObject*> pending;
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 #define NODESET(self) ((self)->m_unk_f8)
 #define F8(self) ((void*)((char*)(self) + 0xf8))
 //
@@ -106,6 +110,10 @@ class CItem : public CPtred
 {
 public:
     unsigned FUN_140527a20();                             // the item's slot kind
+
+#ifdef MS2_GMS2
+    CString GetWornSlotName();                            // the same by name
+#endif  // MS2_GMS2
 public:
     int HasSkin();   // C3: was free HasSkin
 public:
@@ -124,7 +132,7 @@ CNifModel::CNifModel(MS2Ptr<CEquipItem> spOwner, void* p18, void* p20)
     if (DAT_143ae2b38 != 0) {
         CItem* pItem = spOwner->GetItem().get();
         if (pItem != 0)
-            m_i11c = spOwner->GetItem()->FUN_140527a20() == 2;
+            m_i11c = spOwner->GetItem()->FUN_140527a20 /*GMS2 GetWornSlotName*/() == 2 /*GMS2 "FA"*/;
     }
 }
 
@@ -268,8 +276,12 @@ void CNifModel::vfunc_13()
     if (!spItem)
         return;
     int nDebugFlag = ((Unk_ModelActor*)pController)->vfunc_48();
+#ifndef MS2_GMS2
     int nAttrA = reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053d2b0();
     int nResult = reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pController)->GetEquipment())->FUN_1411e99a0(spItem->FUN_140527a20(), GetPartName(), spItem->HasSkin(), nAttrA);
+#else   // MS2_GMS2
+    int nResult = reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pController)->GetEquipment())->FUN_1411e99a0(spItem->FUN_140527a20(), GetPartName(), spItem->HasSkin(), reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053d2b0());
+#endif  // !MS2_GMS2
     if (nResult != 0) {
         NiNode* pTarget = *(int*)((char*)m_unk_20 + 0x34) != 0
             ? (NiNode*)NiObject::DynamicCast(&NiNode::ms_RTTI, ((class NiActorManager*)(void*)(pRootNode))->GetNIFRoot())
@@ -317,8 +329,10 @@ void CNifModel::vfunc_16()
 void CNifModel::vfunc_17()
 {
     CEquipModel::vfunc_17();
+#ifndef MS2_GMS2
     if (m_p120 != 0)
         reinterpret_cast<NiAVObject*>(m_p120)->SetAppCulled(false);
+#endif  // !MS2_GMS2
     bool bActive = m_nState != 0 && vfunc_20() != 0 ? true : false;
     bool bHide = !bActive;
     std::set<NiAVObjectPtr>& nodes = NODESET(this);
@@ -347,7 +361,9 @@ void CNifModel::vfunc_18() {}
 // @0x1415668a0
 void CNifModel::vfunc_19(double fTime)
 {
+#ifndef MS2_GMS2
     FUN_1411ffee0((class CEquipModel*)(this), fTime);
+#endif  // !MS2_GMS2
     if (m_i118 != 0) {
         reinterpret_cast<MS2Ptr<CEquipItem>&>(m_spOwner)->FUN_1411dc190(this);
         void* p = GetOwnerPC((class CEquipModel*)(this));
@@ -369,10 +385,21 @@ void CNifModel::vfunc_19(double fTime)
 // @0x1415669c0
 void CNifModel::vfunc_29(void* pPos, void* pRotDeg, float fScale)
 {
+#ifndef MS2_GMS2
     NiPoint3 a = *(NiPoint3*)pPos;
     vfunc_24(a);
     NiPoint3 b = *(NiPoint3*)pRotDeg;
     vfunc_26(b);
+#else   // MS2_GMS2
+    {
+        NiPoint3 a = *(NiPoint3*)pPos;
+        vfunc_24(a);
+    }
+    {
+        NiPoint3 b = *(NiPoint3*)pRotDeg;
+        vfunc_26(b);
+    }
+#endif  // !MS2_GMS2
     vfunc_22(fScale);
     FUN_141422b30((class CEquipModel*)this, *GetRoots(this), *(const Vector3*)pPos, *(const Vector3*)pRotDeg, fScale);
 }

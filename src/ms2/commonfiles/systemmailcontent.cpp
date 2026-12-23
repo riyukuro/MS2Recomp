@@ -165,6 +165,7 @@ CSystemMailContent::Ptr CSystemMailContent::GetMail(int nId)
     return spMail;
 }
 
+#ifndef MS2_GMS2
 // @0x1408523e0
 void CSystemMailContent::CheckInit()
 {
@@ -175,6 +176,7 @@ void CSystemMailContent::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1408532b0
 void CSystemMailContent::SetInit(bool b)

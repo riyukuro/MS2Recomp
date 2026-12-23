@@ -46,7 +46,11 @@ public:
     float m_f60;                                            // +0x60
     efd::Point3 m_v64;                                      // +0x64
     int m_aSub[4];                                          // +0x70 Jump, Jump2, JumpSpecial, JumpSpecial2 sub ids
+#ifndef MS2_GMS2
     int m_n80;                                              // +0x80 the minimum flight time (ms)
+#else   // MS2_GMS2
+    static int m_n80;   // not a member in GMS2
+#endif  // !MS2_GMS2
     Unk_IntervalTimer m_tick;                               // +0x84 the jump start tick
     MS2Ptr<StateJumpData> m_spJump;                         // +0x90
 };

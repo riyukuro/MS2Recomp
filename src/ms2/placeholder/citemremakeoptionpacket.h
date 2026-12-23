@@ -33,6 +33,21 @@ MS2_CHECK_SIZE(Unk_RemakeLockOpt, 8);
 typedef std::vector<Unk_RemakeLockOpt> Unk_RemakeLockOptList;
 MS2_CHECK_SIZE(Unk_RemakeLockOptList, 0x18);
 
+#ifdef MS2_GMS2
+// The GMS2 client holds the locked options of a request through a counted box (element and box names from RTTI); no option locked: no box.
+#include "ms2/placeholder/socketptr.h"
+enum eItemOptionGroup {};
+typedef std::vector<std::pair<eItemOptionGroup, int> > Unk_RemakeLockPairs;
+template<> struct Unk_SocketRef<Unk_RemakeLockPairs> {
+    static CPtred* Base(Unk_RemakeLockPairs* p) { return p == NULL ? NULL : CONTAINING_RECORD(p, TPtredDummy<Unk_RemakeLockPairs>, value); }
+    static TPtredDummy<Unk_RemakeLockPairs>* New(void*) { return new TPtredDummy<Unk_RemakeLockPairs>(); }
+    static Unk_RemakeLockPairs* Value(CPtred* p) { return p == NULL ? NULL : &static_cast<TPtredDummy<Unk_RemakeLockPairs>*>(p)->value; }
+    static Unk_RemakeLockPairs* Create(void*) { return Value(InitRefCount(New(NULL))); }
+};
+MS2_SOCKETPTR_BOXED(Unk_RemakeLockPairs)
+typedef Unk_SocketPtr<Unk_RemakeLockPairs> Unk_RemakeLockPairsPtr;
+#endif  // MS2_GMS2
+
 // The option list of a remake record is this vector (C3 #13: was Unk_RemakeOptionList50; ctor 0x14027d690, dtor
 // 0x14027e3f0, operator= 0x14027eb30; RemakeOptionContext +0x50 in unit_140267390.cpp holds the same type).
 
@@ -55,7 +70,11 @@ public:
     virtual ~RemakeOption();                                        // 0x140617340
     virtual void vfunc_1(COutputStream& out);                       // 0x140617380
     virtual void vfunc_2(CInPacket& in);                            // 0x140617450
+#ifndef MS2_GMS2
     Unk_RemakeLockOptList m_options;                                // +0x28
+#else   // MS2_GMS2
+    Unk_RemakeLockPairsPtr m_spOptions;                             // +0x28
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(RemakeOption, 0x40);
 
@@ -64,7 +83,11 @@ public:
     RemakeOptionDebug();                                            // 0x140617560 (implicit dtor 0x14061ac30)
     virtual void vfunc_1(COutputStream& out);                       // 0x1406175b0
     virtual void vfunc_2(CInPacket& in);                            // 0x140617610
+#ifndef MS2_GMS2
     int m_kind;                                                     // +0x40
+#else   // MS2_GMS2
+    bool m_kind;                                                    // +0x38 sent as a bool
+#endif  // !MS2_GMS2
     int m_value;                                                    // +0x44
 };
 MS2_CHECK_SIZE(RemakeOptionDebug, 0x48);
@@ -115,7 +138,11 @@ public:
     __int64 m_scrollUid;                                            // +0x08
     __int64 m_itemUid;                                              // +0x10
     __int64 m_ingredientUid;                                        // +0x18
+#ifndef MS2_GMS2
     Unk_RemakeLockOptList m_options;                                // +0x20
+#else   // MS2_GMS2
+    Unk_RemakeLockPairsPtr m_spOptions;                             // +0x20
+#endif  // !MS2_GMS2
     bool m_bLocked;                                                 // +0x38
 };
 MS2_CHECK_SIZE(RemakeOption, 0x40);

@@ -46,7 +46,11 @@ private:
     MS2_LAYOUT_FRIEND;
     int m_180;                                          // +0x180 the selected channel
     MS2Ptr<ASButton> m_188;                        // +0x188 "m_exitRoom"
+#ifndef MS2_GMS2
     bool m_198;                                         // +0x198 the system option notify red circle
+#else   // MS2_GMS2
+    static bool m_198;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UISystemMenuDialog, 0x1a0);
 MS2_CHECK_OFFSET(UISystemMenuDialog, m_180, 0x180);

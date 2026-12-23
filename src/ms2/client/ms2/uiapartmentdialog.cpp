@@ -28,6 +28,14 @@
 #include "ms2/client/ms2/addresstable.h"
 #include "ms2/placeholder/chomeprivilege.h"  // C3: CHomePrivilege complete for the headers above
 
+#ifdef MS2_GMS2
+#include <efd/SmartPointer.h>
+#include "ms2/client/ms2/cubemapinformationservice_3.h"
+#include "ms2/placeholder/scriptcontext.h"
+#include "ms2/placeholder/formatstringid.h"
+#include "ms2/placeholder/ckeytable.h"
+#endif  // MS2_GMS2
+
 MS2_EMIT_CRT_MEMMOVE_S();
 
 // ---- unit-local views of exe objects ----
@@ -61,6 +69,11 @@ public:
 
 class UIRealEstateDialog { public: void SetGroupAndMapId(int, int); };
 template <class T> T* Unk_GetUI(int nUiId);   // C3: was FUN_140961690 (<UIRealEstateDialog>, actionkeyobject.cpp)
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
+#endif  // MS2_GMS2
 
 class UIUGCEventDispatcher;
 
@@ -195,11 +208,38 @@ void UIApartmentDialog::FUN_1418b6580()
     Unk_AptPlayer* pPlayer = ((Unk_AptPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
         return;
+
+#ifdef MS2_GMS2
+    // the broker's lines and the player's own room of this building
+    efd::SmartPointer<CubeMapInformationService> spCubeMap = egf::g_bapiContext.GetSystemServiceAs<CubeMapInformationService>();
+    m_nBrokerSaid = spCubeMap->FUN_1410c8580(m_nGroup);
+    m_nRoom = 0;
+    FUN_1418b6ec0(m_nBrokerSaid);
+    Unk_CubeOwnerMap* pOwners = spCubeMap->GetGroupOwners(m_nGroup);
+    for (Unk_CubeOwnerMap::iterator it = pOwners->begin(); it != pOwners->end(); ++it)
+    {
+        Unk_CubeOwnerPtr spOwner = it->second;
+        if (spOwner->ownerID == pPlayer->GetAccountId())
+        {
+            m_nRoom = it->first;
+            break;
+        }
+    }
+    m_door0->SetEnabled(m_nRoom != 0);
+#endif  // MS2_GMS2
     SetChildText(FUN_1422dbc00(), CString("m_title"), GetApartmentName());
+
+#ifdef MS2_GMS2
+    SetChildText(FUN_1422dbc00(), CString("m_myDoorText"), FormatStringId(m_nRoom != 0 ? 0x81a : 0x81b, m_nRoom));
+#endif  // MS2_GMS2
     SetChildVisible(FUN_1422dbc00(), CString("m_contractButton"), m_nRoom == 0);
     SetChildVisible(FUN_1422dbc00(), CString("m_contractEffect"), 0);
     SetChildVisible(FUN_1422dbc00(), CString("m_emblem_normal"), m_group.FUN_1408ad2f0() == 0);
     SetChildVisible(FUN_1422dbc00(), CString("m_emblem_merat"), m_group.FUN_1408ad2f0());
+
+#ifdef MS2_GMS2
+    m_30->Invoke("updateMyDoorTooltip", FormatStringId(0x81c, GetKeyTable()->GetActionKeyName(0x493e2, 0)));
+#endif  // MS2_GMS2
 }
 
 // @0x1418b6840

@@ -52,7 +52,7 @@ public:
     virtual void vfunc_49();                                // 49 0x141086cb0
     virtual bool vfunc_55(float a, float b);                // 55 0x141087cd0
     virtual bool vfunc_56(float f);                         // 56 0x141087c90
-    virtual bool vfunc_68(void* a, double t, int b, unsigned c, int d);// 68 0x141086ea0
+    virtual bool /*GMS2 void*/ vfunc_68(void* a, double t, int b, unsigned c, int d);// 68 0x141086ea0
     virtual MS2Ptr<Unk_PCBaseComp_a58> vfunc_80();          // 80 0x141086ce0
     virtual MS2Ptr<Unk_PCBaseComp_a78> vfunc_82();          // 82 0x141086d20
     virtual MS2Ptr<Unk_PCBaseComp_a88> vfunc_83();          // 83 0x141086d60
@@ -118,3 +118,17 @@ MS2_CHECK_OFFSET(ClonePC, m_kList1300, 0x1300);
 MS2_CHECK_OFFSET(ClonePC, m_kEquipFilter, 0x1310);
 MS2_CHECK_OFFSET(ClonePC, m_kClis, 0x1320);
 MS2_CHECK_OFFSET(ClonePC, m_b1338, 0x1338);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_FUN_1405a7e30
+inline ClonePC* FUN_1405a7e30(PC* pPC)
+{
+    void* pValue = 0;
+    if (pPC != 0 && pPC->TypeCast(0x6200044, &pValue))
+        return (ClonePC*)pValue;
+    else
+        return 0;
+}
+#endif
+#endif  // MS2_GMS2

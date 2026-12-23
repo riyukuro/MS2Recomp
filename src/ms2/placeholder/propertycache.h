@@ -42,6 +42,24 @@ public:
     template<typename T>
     egf::PropertyResult SetPropertyValue(egf::PropertyID propID, const T& data);
 
+#ifdef MS2_GMS2
+    // The same setter, for the places where the compiler expanded it together with the cache.
+    template<typename T>
+    __forceinline void SetPropertyValueHere(egf::PropertyID propID, const T& data)
+    {
+        if (m_bCaching)
+        {
+            if (m_mapCache.find(propID) == m_mapCache.end())
+            {
+                T kOld;
+                GetPropertyValueUnsafe(propID, &kOld, efd::GetClassIDFromType<T>());
+                m_mapCache[propID] = Unk_PropertyCacheEntry(propID, new T(kOld), efd::GetClassIDFromType<T>());
+            }
+        }
+        SetPropertyValueUnsafe(propID, &data, efd::GetClassIDFromType<T>());
+    }
+#endif  // MS2_GMS2
+
     bool m_bCaching;                                                        // +0xc8
     efd::map<unsigned, Unk_PropertyCacheEntry> m_mapCache;                  // +0xd0
     efd::map<unsigned, efd::map<efd::utf8string, Unk_PropertyCacheEntry> > m_mapKeyedCache;   // +0xe0

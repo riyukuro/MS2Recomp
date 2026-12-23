@@ -110,6 +110,10 @@ class UIPcBangDialog;
 
 #include <egf/EntityID.h>   // B22: was class Unk_BuddyHandle (ctor 0x1401cd100 = egf::EntityID(efd::UInt64))
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 static CString s_sort8[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};   // @0x1400f1000
 static CString s_sort7[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};                      // @0x1400f10d0
 static CString s_skill = "skill";                                                                   // @0x1400f1190
@@ -251,19 +255,43 @@ void UIUpperHudDialog::OnLoadComplete()
 {
     UIObject::OnLoadComplete();
     GetUISwfEntityManager()->AddToLayer(this, 4);
+#ifndef MS2_GMS2
     do { m_30->FUN_140bc71c0("m_searchDungeon", m_searchDungeon); if (m_searchDungeon == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(85), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+    do { m_30->FUN_140bc71c0("m_searchDungeon", m_searchDungeon); if (m_searchDungeon == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     do { m_30->FUN_140bc71c0("m_eventText", m_eventText); if (m_eventText == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(86), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+    do { m_30->FUN_140bc71c0("m_eventText", m_eventText); if (m_eventText == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
     if (m_eventText->FUN_140beaf20("textField", m_noticeText) == 0)
+#ifndef MS2_GMS2
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(89), __FUNCTION__));
+#else   // MS2_GMS2
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     m_nNoticeY = (int)m_noticeText->GetY();
     m_eventText->FUN_1422c2a70(HudClickDelegate(this, &UIUpperHudDialog::OpenEventBrowser), (void*)0);
     if (reinterpret_cast<UICashAttendDialog*>(this)->FUN_140bc6d10<ASButton>("m_tokenPocketButton", reinterpret_cast<MS2Ptr<ASButton>&>(m_tokenPocket)))
         m_tokenPocket->AddClickHandler(HudClickDelegate(this, &UIUpperHudDialog::OnTokenPocketClick), 0);
     if (reinterpret_cast<UICashAttendDialog*>(this)->FUN_140bc6d10<ASButton>("m_maidStatusButton", reinterpret_cast<MS2Ptr<ASButton>&>(m_maidStatus)))
         m_maidStatus->AddClickHandler(HudClickDelegate(this, &UIUpperHudDialog::OnMaidStatusClick), 0);
+#ifndef MS2_GMS2
     do { m_30->FUN_140bbe640<ASButton>("m_pcBangButton", reinterpret_cast<MS2Ptr<ASButton>&>(m_pcBang)); if (m_pcBang == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(101), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+    do { m_30->FUN_140bbe640<ASButton>("m_pcBangButton", reinterpret_cast<MS2Ptr<ASButton>&>(m_pcBang)); if (m_pcBang == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     do { m_30->FUN_140bbe640<ASButton>("m_pcBangButtonCn1", reinterpret_cast<MS2Ptr<ASButton>&>(m_pcBangCn1)); if (m_pcBangCn1 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(102), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+    do { m_30->FUN_140bbe640<ASButton>("m_pcBangButtonCn1", reinterpret_cast<MS2Ptr<ASButton>&>(m_pcBangCn1)); if (m_pcBangCn1 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     do { m_30->FUN_140bbe640<ASButton>("m_pcBangButtonCn2", reinterpret_cast<MS2Ptr<ASButton>&>(m_pcBangCn2)); if (m_pcBangCn2 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(103), __FUNCTION__)); } while (0);
+#else   // MS2_GMS2
+    do { m_30->FUN_140bbe640<ASButton>("m_pcBangButtonCn2", reinterpret_cast<MS2Ptr<ASButton>&>(m_pcBangCn2)); if (m_pcBangCn2 == 0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while (0);
+#endif  // !MS2_GMS2
     m_pcBang->AddClickHandler(HudClickDelegate(this, &UIUpperHudDialog::SendPcBangBonus), 0);
     m_pcBangCn1->AddClickHandler(HudClickDelegate(this, &UIUpperHudDialog::SendPcBangBonus), 0);
     m_pcBangCn2->AddClickHandler(HudClickDelegate(this, &UIUpperHudDialog::SendPcBangBonus), 0);
@@ -493,6 +521,10 @@ void UIUpperHudDialog::SendPcBangBonus(const Scaleform::GFx::FunctionHandler::Pa
     if (TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)0x4ecf))
     {
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4ecf);
+
+#ifdef MS2_GMS2
+        return;
+#endif  // MS2_GMS2
     }
     else
     {
@@ -1183,6 +1215,10 @@ public:
     struct IDirect3DBaseTexture9* GetD3DTexture() const;
 };
 
+#ifdef MS2_GMS2
+inline IDirect3DBaseTexture9* NiDX9TextureData::GetD3DTexture() const { return *reinterpret_cast<IDirect3DBaseTexture9* const*>(reinterpret_cast<const char*>(this) + 0x70); }
+#endif  // MS2_GMS2
+
 void* FUN_140aadf80();   // C3: was FUN_140aadf80
 float Floor(float f);                                                   // round
 
@@ -1201,7 +1237,11 @@ public:
     char m_pad_0000[0x7478];
     Unk_HudUrlCfg m_url;                                                        // +0x7478
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 const char* FUN_14135bb70(Unk_HudUrlCfg* pCfg);
 
 class ASDialog : public ASDisplayObject
@@ -1326,7 +1366,11 @@ class Unk_AeFeatureMgr   // C3: member view for the former free stand-ins
 public:
     static class Unk_AeFeatureMgr* FUN_1409a8b20();
 };
+#ifndef MS2_GMS2
 void* FUN_1411782c0(void*, int);   // C3: was FUN_1411782c0
+#else   // MS2_GMS2
+inline void* FUN_1411782c0(void* pService, int nEffect) { return reinterpret_cast<void**>(static_cast<char*>(pService) + 0xb8)[nEffect]; }
+#endif  // !MS2_GMS2
 class Unk_PostEffectMgr : public ApplyEffect
 {
 public:
@@ -1406,6 +1450,24 @@ Unk_HudMotionBlur* FUN_14135dd80(Unk_HudMotionBlurPtr* p);
 Unk_HudMotionBlur* FUN_14135de30(const NiRTTI* pRTTI, NiObject* pObject);
 Unk_HudMotionBlur* FUN_14135dde0(NiObject* pObject, const NiRTTI* pRTTI);
 bool FUN_14135df60(NiObject* pObject, const NiRTTI* pRTTI);
+
+#ifdef MS2_GMS2
+inline Unk_HudMotionBlur* gms2_CastMotionBlur(const NiRTTI* pRTTI, NiObject* pObject)
+{
+    if (pObject == 0)
+        return 0;
+    bool bKind = false;
+    for (const NiRTTI* pCur = pObject->GetRTTI(); pCur; pCur = pCur->GetBaseRTTI())
+    {
+        if (pCur == pRTTI)
+        {
+            bKind = true;
+            break;
+        }
+    }
+    return bKind ? reinterpret_cast<Unk_HudMotionBlur*>(pObject) : 0;
+}
+#endif  // MS2_GMS2
 bool FUN_14135dba0(const NiFixedString& kName, const Unk_ShaderVec4* pv, int n);
 void FUN_14135db70(const NiFixedString& kName, const Unk_ShaderColor* pv, int n);
 float GetShaderFloat(const char* pszName);
@@ -1457,7 +1519,7 @@ void UIVisualEffectDialog::OnLoadComplete()
     obj.SetBoolMember("blackAndWhiteEnable", bEnable);
     {
         efd::SmartPointer<NiViewRenderClick> spEffect(((class NiViewRenderClick*)FUN_1411782c0((void*)(((class Unk_PostProcessSvc*)Unk_AeFeatureMgr::FUN_1409a8b20())), 3)));
-        Unk_HudMotionBlurPtr spBlur(FUN_14135de30(&MS2VelocityMaterialSwapProcessor::ms_RTTI, ((class NiObject*)((NiViewRenderClick*)spEffect)->GetProcessor())));
+        Unk_HudMotionBlurPtr spBlur(FUN_14135de30 /*GMS2 gms2_CastMotionBlur*/(&MS2VelocityMaterialSwapProcessor::ms_RTTI, ((class NiObject*)((NiViewRenderClick*)spEffect)->GetProcessor())));
         bool bAll = false;
         if (FUN_14135dd70(&spBlur) != 0)
             bAll = FUN_14135dd80(&spBlur)->GetMode() == 0;
@@ -1890,7 +1952,7 @@ void UIVisualEffectDialog::SetSliderValue(const CString& strName, float fValue)
 void SetMotionBlurMode(int nMode)
 {
     efd::SmartPointer<NiViewRenderClick> spEffect(((class NiViewRenderClick*)FUN_1411782c0((void*)(((class Unk_PostProcessSvc*)Unk_AeFeatureMgr::FUN_1409a8b20())), 3)));
-    Unk_HudMotionBlurPtr spBlur(FUN_14135de30(&MS2VelocityMaterialSwapProcessor::ms_RTTI, ((class NiObject*)((NiViewRenderClick*)spEffect)->GetProcessor())));
+    Unk_HudMotionBlurPtr spBlur(FUN_14135de30 /*GMS2 gms2_CastMotionBlur*/(&MS2VelocityMaterialSwapProcessor::ms_RTTI, ((class NiObject*)((NiViewRenderClick*)spEffect)->GetProcessor())));
     if (FUN_14135dd70(&spBlur) != 0)
         FUN_14135dd80(&spBlur)->SetMode(nMode);
     bool bOk = ((class Unk_PostProcessSvc*)Unk_AeFeatureMgr::FUN_1409a8b20())->IsStepActive(10);
@@ -2194,10 +2256,22 @@ void UIWeaponDummyDialog::OnChangeSliderRotation(ASData& data)
 void UIWeaponDummyDialog::OnChangeSliderTranslation(ASData& data)
 {
     NiPoint3 kTrans;
+#ifndef MS2_GMS2
     kTrans.x = (float)data.PopInt();
     kTrans.y = (float)data.PopInt();
     kTrans.z = (float)data.PopInt();
     m_translation = kTrans;
+#else   // MS2_GMS2
+    float x = (float)data.PopInt();
+    kTrans.x = x;
+    float y = (float)data.PopInt();
+    kTrans.y = y;
+    float z = (float)data.PopInt();
+    kTrans.z = z;
+    m_translation.x = x;
+    m_translation.y = y;
+    m_translation.z = z;
+#endif  // !MS2_GMS2
     FUN_14135e880(GetTargetNode(), m_rotation, kTrans);
 }
 
@@ -2243,7 +2317,11 @@ int UIWeaponDummyDialog::vfunc_48()
 
 // @0x14135eac0
 UIWebBrowserBase::UIWebBrowserBase(int nBrowserId)
+#ifndef MS2_GMS2
     : m_nBrowserId(nBrowserId), m_bVisible(false), m_b18d(true)
+#else   // MS2_GMS2
+    : m_nBrowserId(nBrowserId), m_bVisible(false)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -2256,7 +2334,10 @@ UIWebBrowserBase::~UIWebBrowserBase()
 void UIWebBrowserBase::Navigate(const CString& strUrl, bool bOnce)
 {
     CString strResolved("");
+#ifndef MS2_GMS2
     m_b18d = bOnce;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     reinterpret_cast<Unk_HudBrowserMgr*>(TSingleton<CWebBrowserService>::GetInstance())->ExpandUrlPrefix(strResolved, (const char*)strUrl);
     ASDialog* pDialog = dynamic_cast<ASDialog*>((AScript*)m_30);
     if (pDialog != 0)
@@ -2355,7 +2436,12 @@ void UIWebBrowserBase::vfunc_25(void* p1, TPtr<Unk_UISwfEntity_25> p2, void* p3,
         {
             void* pTarget = p2->vfunc_24(p3);
             if (pTarget != 0)
+#ifndef MS2_GMS2
                 reinterpret_cast<Scaleform::Render::D3D9::Texture*>(pTarget)->Initialize(reinterpret_cast<IDirect3DTexture9 *>(((class NiDX9TextureData*)(class Unk_HudBrowserTex*)(pTex))->GetD3DTexture()));
+#else   // MS2_GMS2
+                // the texture of the renderer data, read in place
+                reinterpret_cast<Scaleform::Render::D3D9::Texture*>(pTarget)->Initialize(*reinterpret_cast<IDirect3DTexture9**>(reinterpret_cast<char*>(pTex) + 0x70));
+#endif  // !MS2_GMS2
         }
     }
 }

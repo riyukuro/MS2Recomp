@@ -13,6 +13,7 @@
 
 // ---- RideOnAction ----------------------------------------------------------------------------------------------------------
 // @0x14077dd10
+#ifndef MS2_GMS2
 RideOnAction::RideOnAction()
 {
     m_nType = 0;
@@ -21,6 +22,11 @@ RideOnAction::RideOnAction()
     m_n24 = 0;
     m_b28 = false;
 }
+#else   // MS2_GMS2
+RideOnAction::RideOnAction() : m_nType(0), m_n1c(0), m_n20(0), m_n24(0)
+{
+}
+#endif  // !MS2_GMS2
 // @0x14077dd80
 RideOnAction::~RideOnAction()
 {
@@ -31,7 +37,9 @@ void RideOnAction::vfunc_1(COutputStream* pStream)
     pStream->WriteUInt8(m_nType);
     pStream->WriteInt32(m_n1c);
     pStream->WriteInt32(m_n20);
+#ifndef MS2_GMS2
     pStream->WriteUInt8(m_b28);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14077DDB0, RideOnAction, vfunc_1, 117, 0xC83D806E);
 // @0x14077de30
@@ -39,7 +47,9 @@ void RideOnAction::vfunc_2(CInputStream* pStream)
 {
     m_n1c = pStream->ReadInt32();
     m_n20 = pStream->ReadInt32();
+#ifndef MS2_GMS2
     m_b28 = (bool)pStream->ReadUInt8();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14077DE30, RideOnAction, vfunc_2, 112, 0xBBE81F7C);
 // @0x14077deb0
@@ -47,7 +57,7 @@ MS2Ptr<RideOnAction> ReadRideOnAction(CInputStream* pStream)
 {
     unsigned int nType = pStream->ReadUInt8();
     MS2Ptr<RideOnAction> pAction(0);
-    switch (nType) {
+    switch (nType /*GMS2 (unsigned char)nType*/) {
     case 0:
         pAction.AssignRaw(new RideOnAction());
         break;
@@ -285,7 +295,7 @@ void RideOffActionUseSkill::vfunc_1(COutputStream* pStream)
 {
     RideOffAction::vfunc_1(pStream);
     pStream->WriteInt32(m_n28);
-    pStream->WriteBool(m_b2c);
+    pStream->WriteBool /*GMS2 WriteUInt8*/(m_b2c);
     pStream->WriteInt32(m_n30);
 }
 MS2_REPLACE_METHOD(0x14077F2F0, RideOffActionUseSkill, vfunc_1, 106, 0xC372793A);
@@ -294,7 +304,7 @@ void RideOffActionUseSkill::vfunc_2(CInputStream* pStream)
 {
     RideOffAction::vfunc_2(pStream);
     m_n28 = pStream->ReadInt32();
-    m_b2c = pStream->ReadBool();
+    m_b2c = pStream->ReadBool /*GMS2 ReadUInt8*/();
     m_n30 = pStream->ReadInt32();
 }
 MS2_REPLACE_METHOD(0x14077F360, RideOffActionUseSkill, vfunc_2, 105, 0x8410A7B4);
@@ -316,7 +326,7 @@ void RideOffActionUseGlideItem::vfunc_1(COutputStream* pStream)
 {
     RideOffAction::vfunc_1(pStream);
     pStream->WriteInt64(m_n28);
-    pStream->WriteBool(m_b30);
+    pStream->WriteBool /*GMS2 WriteUInt8*/(m_b30);
     pStream->WriteInt32(m_n34);
 }
 MS2_REPLACE_METHOD(0x14077F470, RideOffActionUseGlideItem, vfunc_1, 107, 0xAAEF86D8);
@@ -325,7 +335,7 @@ void RideOffActionUseGlideItem::vfunc_2(CInputStream* pStream)
 {
     RideOffAction::vfunc_2(pStream);
     m_n28 = pStream->ReadInt64();
-    m_b30 = pStream->ReadBool();
+    m_b30 = pStream->ReadBool /*GMS2 ReadUInt8*/();
     m_n34 = pStream->ReadInt32();
 }
 MS2_REPLACE_METHOD(0x14077F4F0, RideOffActionUseGlideItem, vfunc_2, 106, 0x536E8B2B);

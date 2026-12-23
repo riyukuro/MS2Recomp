@@ -59,8 +59,8 @@ public:
     unsigned GetUgcMapExtensionSaleRate();
     bool FUN_14047ddd0(unsigned id, int value, unsigned __int64 objectId);
 };
-bool FUN_14053f8c0(unsigned);
-bool FUN_14053f940(unsigned);
+bool /*GMS2 int*/ FUN_14053f8c0(unsigned);
+bool /*GMS2 int*/ FUN_14053f940(unsigned);
 float FUN_14059d930(float);
 class PCBase;
 namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
@@ -82,6 +82,7 @@ public:
 };
 
 // @0x1408a0190
+#ifndef MS2_GMS2
 unsigned FUN_1408a0190(int type) {
     switch(type) {
     case 3: return 1;
@@ -90,6 +91,16 @@ unsigned FUN_1408a0190(int type) {
     default: return 0;
     }
 }
+#else   // MS2_GMS2
+unsigned FUN_1408a0190(int type) {
+    int result=0;
+    if(type==3) result=1;
+    else if(type==4) result=2;
+    else if(type==5) result=4;
+    else if(type==6) result=0x40;
+    return result;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x1408a0190, FUN_1408a0190, 69, 0x79BD809D);
 // @0x1408a01e0
 int FUN_1408a01e0(CString text) {
@@ -130,6 +141,10 @@ void FUN_1408a0480(Cube* cube) {
         cube->field58=item->install.placeable;
         cube->field64=item->install.unchangeable;
         cube->field5c=item->install.stackable;
+
+#ifdef MS2_GMS2
+        cube->m_nStackableD=item->install.stackableD;
+#endif  // MS2_GMS2
         cube->field60=item->install.attachable;
         cube->field74=item->install.cannotStackAttach;
         cube->field68=item->install.wall;
@@ -139,10 +154,19 @@ void FUN_1408a0480(Cube* cube) {
         cube->textA0=item->install.mapAttribute;
         cube->fieldAc=item->install.space;
         cube->fieldB0=item->install.animatable;
+
+#ifdef MS2_GMS2
+        cube->m_nFuncCode=item->install.funcCode;
+#endif  // MS2_GMS2
         cube->fieldB4=item->install.objCode;
         cube->fieldB8=item->install.staticAngle;
+#ifndef MS2_GMS2
         if(item->install.propCollisionGroup==0) cube->fieldA8=9;
         else cube->fieldA8=item->install.propCollisionGroup;
+#else   // MS2_GMS2
+        if(item->install.propCollisionGroup.IsEmpty()) cube->fieldA8=9;
+        else cube->fieldA8=atoi(item->install.propCollisionGroup);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE(0x1408a0480, FUN_1408a0480, 534, 0xB42E0BC4);
@@ -323,6 +347,18 @@ void FUN_1408a1640(Cube* cube) {
         int type=(types)[i];
         cube->field5c|=FUN_1408a0190(type);
     }
+
+#ifdef MS2_GMS2
+    types.RemoveAll();
+    entity->GetPropertyValue(0x7ae5a4d7,typeNames);
+    typeText=typeNames.c_str();
+    XmlSplit(typeText,types,",");
+    for(size_t i=0;i<types.GetCount();i++) {
+        int type=(types)[i];
+        cube->m_nStackableD|=FUN_1408a0190(type);
+    }
+    cube->m_nFuncCode=unusedA;
+#endif  // MS2_GMS2
     cube->fieldB4=objCode;
     cube->field68=wall;
     cube->field70=entity->GetModel()->ContainsModel(0xd8dea70d);

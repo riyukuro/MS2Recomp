@@ -51,6 +51,14 @@ public:
 
 UITalkCinematic* FindTalkCinematic(int nId);
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#endif  // MS2_GMS2
+
 void DestroyItemInfoSlot(const CString& strBindID);                    // release the item bound to the name
 void CreateItemInfoSlot(const CString& strName, MS2Ptr<CItem> spItem, int nIndex, int nIconType, int nFlags);
 #include "ms2/ms2format.h"

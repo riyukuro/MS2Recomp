@@ -185,10 +185,10 @@ class Unk_FcItemRow : public CPtred
 {
 public:
     __int64 m_18;                                                   // +0x18 (the store id OpenObjectStore resets)
-    char m_pad_20[0xe0];
+    char m_pad_20[0xe0 /*GMS2 0xf0*/];
     MS2Ptr<Unk_FcItemText> m_spText;                                // +0x100
 };
-MS2_CHECK_OFFSET(Unk_FcItemRow, m_spText, 0x100);
+MS2_CHECK_OFFSET(Unk_FcItemRow, m_spText, 0x100 /*GMS2 0x110*/);
 
 class Cube;
 class CubeMapInformationService   // C3: member view for the former free stand-ins
@@ -283,16 +283,16 @@ struct Unk_FcConstTable
 {
     char m_pad_00[0x13f8];
     Unk_FcConstF m_range;                                           // +0x13f8
-    char m_pad_1400[0x93f8 - 0x1400];
+    char m_pad_1400[0x93f8 /*GMS2 0x9c98*/ - 0x1400];
     Unk_FcCellInt m_eat;                                            // +0x93f8 feedings per day
     Unk_FcCellInt m_play;                                           // +0x9450 plays per day
     Unk_FcCellStr m_owner;                                          // +0x94a8
-    char m_pad_9500[0xdfe0 - 0x9500];
+    char m_pad_9500[0xdfe0 /*GMS2 0xe288*/ - 0x9500];
     Unk_FcCellFloat m_near;                                         // +0xdfe0 distance of the pet notice
 };
 MS2_CHECK_OFFSET(Unk_FcConstTable, m_range, 0x13f8);
-MS2_CHECK_OFFSET(Unk_FcConstTable, m_eat, 0x93f8);
-MS2_CHECK_OFFSET(Unk_FcConstTable, m_near, 0xdfe0);
+MS2_CHECK_OFFSET(Unk_FcConstTable, m_eat, 0x93f8 /*GMS2 0x9c98*/);
+MS2_CHECK_OFFSET(Unk_FcConstTable, m_near, 0xdfe0 /*GMS2 0xe288*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 // UI windows this unit opens (classes of other units; only what is called).
@@ -339,6 +339,22 @@ public:
 #include "ms2/placeholder/wcformat.h"
 #include "ms2/placeholder/formatstringid.h"
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<float>::Read
+
+#ifdef MS2_GMS2
+// A client constant, expanded in some of the functions below (the others call Value::Get).
+template <class T> __forceinline T& ReadConstant(Common::Constants::Value<T>& kValue)
+{
+    if (!kValue.m_defined)
+        kValue.Error("constants is not set");
+    return kValue.m_value;
+}
+
+// The hit sound of a kind at a place; the range is read after the place was copied.
+__forceinline void PlayHitSoundAt(int nSound, int nKind, NiPoint3 kPos, Common::Constants::Value<float>& kRange)
+{
+    TSingleton<CEffectService>::GetInstance()->PlayHitSound(nSound, nKind, 1, kPos, ReadConstant(kRange));
+}
+#endif  // MS2_GMS2
 #include <efd/SmartPointer.h>   // C3: efd::SmartPointer<CubeMapInformationService>::operator->
 #include "ms2/placeholder/cmainsystem.h"
 #include "ms2/commonfiles/gamerule.h"
@@ -347,6 +363,7 @@ public:
 #include "ms2/commonfiles/masterytable.h"
 #include "ms2/commonfiles/ugcmapoptions.h"
 #include <NiNode.h>   // C3: NiNode::ms_RTTI
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -354,6 +371,9 @@ public:
     ~NoticeMessage();
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 class CubeMapInformationService;   // C3: efd::SmartPointer<CubeMapInformationService>::operator->
 class CUserMail { public: static __int64 GetGFxSceneService(); };  // C3: member view (0x1408e57f0, the scene-service global)
 template <> bool efd::SmartPointer<CubeMapInformationService>::operator==(CubeMapInformationService* pObject) const;   // 0x140ef4cb0 (C3: was Unk_FcItemSvcPtr::FUN_140ef4cb0)
@@ -578,7 +598,11 @@ int CFunctionCubeObject::vfunc_2(Unk_Entity* pEntity, const Unk_FcRow* pRow, int
         Vector3 vAt(vPos.x, vPos.y, vPos.z + 150.0f);
         m_spBooty.operator->()->FUN_141031660(vAt);
         m_spBooty.operator->()->SetEntityId(m_ent->GetEntityID());
+#ifndef MS2_GMS2
         m_spBooty.operator->()->SetItemId(GetItemId());
+#else   // MS2_GMS2
+        m_spBooty.operator->()->SetItemId(m_spItem->itemId);
+#endif  // !MS2_GMS2
         m_spBooty.operator->()->Show();
     }
     return 1;
@@ -613,8 +637,10 @@ void CFunctionCubeObject::vfunc_8(CString str)
         kInfo.m_strId = m_strId;
         kInfo.m_nCount = 1;
         COutPacket kPacket(static_cast<int>(SendOp::FunctionCube), 0);
-        kPacket.WriteUInt8(5);
+        kPacket.WriteUInt8(5 /*GMS2 4*/);
+#ifndef MS2_GMS2
         kPacket.WriteInt32(1);
+#endif  // !MS2_GMS2
         FUN_1401fc610((unsigned char*)(&kInfo), *(class COutputStream*)(&kPacket));
         FUN_140710590(kPacket);
     }
@@ -700,6 +726,40 @@ CString CFunctionCubeObject::GetId()
     return m_strId;
 }
 
+#ifdef MS2_GMS2
+// The camera distance of the current mode, 0 without one.
+__forceinline float ModeDistance(CameraMgr* pMgr)
+{
+    CCameraMode* pMode = *reinterpret_cast<CCameraMode**>(reinterpret_cast<char*>(pMgr) + 0x120);
+    if (pMode != 0)
+        return pMode->FUN_140ad4b30();
+    return 0;
+}
+
+// FUN_141227dd0 with nSkip 0, expanded where the state of the object is set.
+__forceinline void ShowServices(CFunctionCubeObject* pObject)
+{
+    bool bShow = pObject->m_nState == 1 || pObject->m_nState == 4;
+    if (pObject->m_spData->m_nE8 != 0)
+        GetFunctionCubeService()->FUN_141231ce0(0, CString(pObject->m_strId), bShow);
+    if (pObject->m_spData->m_nEC != 0)
+    {
+        GetFunctionCubeService()->FUN_141231ce0(1, CString(pObject->m_strId), bShow);
+        FUN_1419f37f0(1);
+    }
+    if (pObject->m_spData->m_nF0 != 0)
+    {
+        GetFunctionCubeService()->FUN_141231ce0(2, CString(pObject->m_strId), bShow);
+        FUN_1419f37f0(1);
+    }
+    if (pObject->m_spData->m_nF4 != 0)
+    {
+        GetFunctionCubeService()->FUN_141231ce0(3, CString(pObject->m_strId), bShow);
+        FUN_1419f37f0(1);
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x141226c20
 void CFunctionCubeObject::FUN_141226c20(bool bFlag)
 {
@@ -720,12 +780,16 @@ void CFunctionCubeObject::FUN_141226c20(bool bFlag)
     {
         UpdateCameraEffect();
         FUN_141227cd0();
+#ifndef MS2_GMS2
         FUN_141227dd0(0);
+#else   // MS2_GMS2
+        ShowServices(this);
+#endif  // !MS2_GMS2
     }
 }
 
 // @0x141226cd0
-int CFunctionCubeObject::GetItemId()
+int /*GMS2 __declspec(noinline) int*/ CFunctionCubeObject::GetItemId()
 {
     return m_spItem->itemId;
 }
@@ -800,8 +864,14 @@ void CFunctionCubeObject::PlayHitSoundAtPosition(int nSound)
 {
     Vector3 vPos;
     m_ent->GetPropertyValue<efd::Point3>(0xfd95ca52, (efd::Point3&)(vPos));
+#ifndef MS2_GMS2
     float fRange = reinterpret_cast<Common::Constants::Value<float>*>(&((struct Unk_FcConstTable*)GetClientConstants())->m_range)->Read();
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     TSingleton<CEffectService>::GetInstance()->PlayHitSound(nSound, m_n60, 1, reinterpret_cast<NiPoint3&>(vPos), fRange);
+#else   // MS2_GMS2
+    PlayHitSoundAt(nSound, m_n60, reinterpret_cast<NiPoint3&>(vPos), reinterpret_cast<Common::Constants::Value<float>&>(((struct Unk_FcConstTable*)GetClientConstants())->m_range));
+#endif  // !MS2_GMS2
 }
 
 // @0x1412271c0
@@ -931,7 +1001,11 @@ void CFunctionCubeObject::UpdateCameraEffect()
             Unk_CameraFlyBy kFlyBy;
             kFlyBy.m_nKind = 1;
             kFlyBy.m_fDuration = 1.0f;
+#ifndef MS2_GMS2
             kFlyBy.m_from.m_0 = TSingleton<CameraMgr>::GetInstance()->FUN_140ad4b40();
+#else   // MS2_GMS2
+            kFlyBy.m_from.m_0 = ModeDistance(TSingleton<CameraMgr>::GetInstance());
+#endif  // !MS2_GMS2
             kFlyBy.m_from.m_4 = TSingleton<CameraMgr>::GetInstance()->FUN_140af7f00();
             kFlyBy.m_from.m_8 = TSingleton<CameraMgr>::GetInstance()->FUN_140af7ea0();
             kFlyBy.m_from.m_c = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(TSingleton<CameraMgr>::GetInstance()->FUN_140a17e10()));
@@ -960,7 +1034,11 @@ void CFunctionCubeObject::UpdateCameraEffect()
             Unk_CameraFlyBy kFlyBy;
             kFlyBy.m_nKind = 1;
             kFlyBy.m_fDuration = 1.0f;
+#ifndef MS2_GMS2
             kFlyBy.m_from.m_0 = TSingleton<CameraMgr>::GetInstance()->FUN_140ad4b40();
+#else   // MS2_GMS2
+            kFlyBy.m_from.m_0 = ModeDistance(TSingleton<CameraMgr>::GetInstance());
+#endif  // !MS2_GMS2
             kFlyBy.m_from.m_4 = TSingleton<CameraMgr>::GetInstance()->FUN_140af7f00();
             kFlyBy.m_from.m_8 = TSingleton<CameraMgr>::GetInstance()->FUN_140af7ea0();
             kFlyBy.m_from.m_c = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(TSingleton<CameraMgr>::GetInstance()->FUN_140a17e10()));
@@ -1002,7 +1080,7 @@ void CFunctionCubeObject::FUN_141227cd0()
 }
 
 // @0x141227dd0
-void CFunctionCubeObject::FUN_141227dd0(int nSkip)
+void /*GMS2 __declspec(noinline) void*/ CFunctionCubeObject::FUN_141227dd0(int nSkip)
 {
     bool bShow = m_nState == 1 || m_nState == 4;
     if (nSkip != 0)
@@ -1046,11 +1124,19 @@ void CFunctionCubeObject::OpenObjectStore()
     Unk_FcItemRow* pRow = reinterpret_cast<Unk_FcItemRow*>(reinterpret_cast<CubeMapInformationService*>(reinterpret_cast<const efd::SmartPointer<CubeMapInformationService>&>(spSvc).operator->())->GetCubeByKey(m_nArg));
     if (pRow == 0)
         return;
+#ifndef MS2_GMS2
     DAT_143ab2d80.ResetId(pRow->m_18, GetItemId());   // the exe passes the row's +0x18 qword, not the item id
+#else   // MS2_GMS2
+    DAT_143ab2d80.ResetId(pRow->m_18, m_spItem->itemId);   // the exe passes the row's +0x18 qword, not the item id
+#endif  // !MS2_GMS2
     UIObjectStoreDialog* pDlg = Unk_FcDialog<UIObjectStoreDialog>(0x4e78);
     if (pDlg != 0)
     {
+#ifndef MS2_GMS2
         pDlg->vfunc_84(&m_strId, GetItemId());
+#else   // MS2_GMS2
+        pDlg->vfunc_84(&m_strId, m_spItem->itemId);
+#endif  // !MS2_GMS2
         ((class UIDialog*)(class UIDialog*)(pDlg))->FUN_141924680();
     }
 }
@@ -1267,7 +1353,7 @@ void CHomemadeCubeObject::vfunc_8(CString str)
     Unk_FcActor* pActor = static_cast<Unk_FcActor*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pActor == 0)
         return;
-    if (FUN_141229000(1) != 0)
+    if (FUN_141229000(1 /*GMS2 */) != 0)
     {
         int nItemId = GetFunctionCubeData()->m_n100;
         if (m_nState == 0)
@@ -1356,6 +1442,7 @@ __int64 CHomemadeCubeObject::FUN_141228fe0()
     return m_nB0;
 }
 
+#ifndef MS2_GMS2
 // @0x141229000
 int CHomemadeCubeObject::FUN_141229000(bool bWatch)
 {
@@ -1368,6 +1455,20 @@ int CHomemadeCubeObject::FUN_141229000(bool bWatch)
         return 0;
     return vfunc_17();
 }
+#else   // MS2_GMS2
+// @gms 0x1409a91e0 ?FUN_141229000@CHomemadeCubeObject@@QEAAHXZ
+int CHomemadeCubeObject::FUN_141229000()
+{
+    Unk_FcActor* pActor = static_cast<Unk_FcActor*>(WorldService::GetInstance()->GetLocalPlayer());
+    if (pActor == 0)
+        return 0;
+    if (m_nState == 1)
+        return 0;
+    if (static_cast<CubeMapInformationService*>(GetCubeMapInformationService())->FUN_1410c35c0())
+        return 0;
+    return vfunc_17();
+}
+#endif  // !MS2_GMS2
 
 // @0x141229080
 int CHomemadeCubeObject::FUN_141229080()
@@ -1517,7 +1618,11 @@ void CBreedingCubeObject::vfunc_3()
     if (m_strAnim.IsEmpty())
         return;
     egf::EntityID kId = m_entPet->GetEntityID();
+#ifndef MS2_GMS2
     bool bDiff = FUN_14122e000(reinterpret_cast<const Unk_FcAnimName&>(static_cast<const efd::utf8string&>(reinterpret_cast<Unk_RxAnimSvc*>(FUN_141b6f910())->GetCurrentAnimation(kId))), m_strAnim);
+#else   // MS2_GMS2
+    bool bDiff = static_cast<const efd::utf8string&>(reinterpret_cast<Unk_RxAnimSvc*>(FUN_141b6f910())->GetCurrentAnimation(kId)).compare(m_strAnim) != 0;
+#endif  // !MS2_GMS2
     if (bDiff)
     {
         efd::utf8string kName(m_strAnim);
@@ -1858,7 +1963,11 @@ void CNurturingCubeObject::vfunc_3()
         if (((class MyPC*)(class Unk_FcActor*)(pActor))->IsDailyRecordStale() != 0)
             ((class MyPC*)(class Unk_FcActor*)(pActor))->ResetDailyRecords();
         float fDist = (const_cast<Vector3&>(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pActor->vfunc_18()))) - GetPosition()).Length();
+#ifndef MS2_GMS2
         unsigned nNear = fDist < *((Common::Constants::Value<float>*)(struct Unk_FcCellFloat*)(&((struct Unk_FcConstTable*)GetClientConstants())->m_near))->Get();
+#else   // MS2_GMS2
+        unsigned nNear = fDist < ReadConstant(reinterpret_cast<Common::Constants::Value<float>&>(((struct Unk_FcConstTable*)GetClientConstants())->m_near));
+#endif  // !MS2_GMS2
         if ((unsigned)m_bNear != nNear)
         {
             m_bNear = nNear;
@@ -1932,9 +2041,15 @@ int CNurturingCubeObject::FUN_14122bda0()
     Unk_FcItemRow* pRow = reinterpret_cast<Unk_FcItemRow*>(reinterpret_cast<CubeMapInformationService*>(reinterpret_cast<const efd::SmartPointer<CubeMapInformationService>&>(spSvc).operator->())->GetCubeByKey(::FUN_14112e110(reinterpret_cast<char*>(this))));
     if (pRow == 0)
         return 0;
+#ifndef MS2_GMS2
     if (m_obj.m_strQuestTag != *reinterpret_cast<Common::Constants::Value<CStringW>*>(&((struct Unk_FcConstTable*)GetClientConstants())->m_owner)->Get())
         return 0;
     if (reinterpret_cast<CGameRule*>(GetGameRule())->HasTermTag(*reinterpret_cast<Common::Constants::Value<CStringW>*>(&((struct Unk_FcConstTable*)GetClientConstants())->m_owner)->Get()) == 0)
+#else   // MS2_GMS2
+    if (m_obj.m_strQuestTag != ReadConstant(reinterpret_cast<Common::Constants::Value<CStringW>&>(((struct Unk_FcConstTable*)GetClientConstants())->m_owner)))
+        return 0;
+    if (reinterpret_cast<CGameRule*>(GetGameRule())->HasTermTag(CStringW(*reinterpret_cast<Common::Constants::Value<CStringW>*>(&((struct Unk_FcConstTable*)GetClientConstants())->m_owner)->Get())) == 0)
+#endif  // !MS2_GMS2
         return 0;
     if (FUN_14122c340() != 0)
     {
@@ -1948,7 +2063,7 @@ int CNurturingCubeObject::FUN_14122bda0()
             ShowNoticeOnce(FUN_14028dfa0<CStringW>(CStringW(L"s_error_nurturing_invalid_eat"), FUN_1401aa6a0(GetPetNpcId())));
             return 0;
         }
-        int nOk = (&g_143ab2a90)->GetItemCountByTag(0x79, 0);
+        int nOk = (&g_143ab2a90)->GetItemCountByTag(0x79 /*GMS2 0x7d*/, 0);
         if (nOk == 0)
         {
             ShowErrorNotice(1);
@@ -2249,7 +2364,15 @@ public:
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 class UIWebBrowser* FindWebBrowser(int);   // C3: was FindWebBrowser
 extern ATL::CAtlMap<int, int> g_143ab3150;                          // item id -> count
+
+#ifdef MS2_GMS2
+extern ATL::CAtlMap<int, int> gms2_g_142042670;                     // the same for cubes of other homes
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> T* GetUIDialog(int nId);                         // the dialog of class T (C3: was FUN_140faf160)
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, GetUIDialog, T, int)
+#endif  // !MS2_GMS2
 class UIMasteryDialog   // C3: member view for the former free stand-ins
 {
 public:
@@ -2440,7 +2563,7 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
                 if (spCube->GetSubKind() != 0)
                 {
                     if (bFlag && bMine)
-                        spCube->OpenSubKindDialog();
+                        spCube->OpenSubKindDialog /*GMS2 OpenTriggerEditor*/();
                 }
                 else if (spCube->HasModel() != 0)
                 {
@@ -2514,8 +2637,22 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
                     pActor->vfunc_59(0x37, spData.get(), 0x90, 0);
                     int nItemId = reinterpret_cast<Unk_FcHmInfo*>(kInfo.operator->())->m_nItemId;
                     int nOld = 0;
+#ifndef MS2_GMS2
                     ((ATL::CAtlMap<unsigned long, int, ATL::CElementTraits<unsigned long>, ATL::CElementTraits<int>>*)(&g_143ab3150))->Lookup(nItemId, nOld);
                     ((ATL::CAtlMap<unsigned long, int, ATL::CElementTraits<unsigned long>, ATL::CElementTraits<int>>*)(&g_143ab3150))->SetAt(nItemId, nOld + nCount);
+#else   // MS2_GMS2
+                    // The cubes of the own home and those of other homes are counted in two tables.
+                    if (pHome->m_nArg2 == ((class PC*)(class Unk_FcActor*)(pActor))->GetAccountId())
+                    {
+                        ((ATL::CAtlMap<unsigned long, int, ATL::CElementTraits<unsigned long>, ATL::CElementTraits<int>>*)(&g_143ab3150))->Lookup(nItemId, nOld);
+                        ((ATL::CAtlMap<unsigned long, int, ATL::CElementTraits<unsigned long>, ATL::CElementTraits<int>>*)(&g_143ab3150))->SetAt(nItemId, nOld + nCount);
+                    }
+                    else
+                    {
+                        ((ATL::CAtlMap<unsigned long, int, ATL::CElementTraits<unsigned long>, ATL::CElementTraits<int>>*)(&gms2_g_142042670))->Lookup(nItemId, nOld);
+                        ((ATL::CAtlMap<unsigned long, int, ATL::CElementTraits<unsigned long>, ATL::CElementTraits<int>>*)(&gms2_g_142042670))->SetAt(nItemId, nOld + nCount);
+                    }
+#endif  // !MS2_GMS2
                     MS2Ptr<CMasteryReceipe> kItem = reinterpret_cast<CMasteryTable*>(FUN_1409670c0())->Find(nItemId);
                     if (kItem.get() != 0)
                     {
@@ -2553,7 +2690,9 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
         break;
     case 0xb:
     case 0xc:
+#ifndef MS2_GMS2
     case 0xe:
+#endif  // !MS2_GMS2
     {
         Unk_FcActor* pActor = static_cast<Unk_FcActor*>(WorldService::GetInstance()->GetLocalPlayer());
         if (pActor == 0)
@@ -2837,8 +2976,10 @@ void CFunctionCubeService::FUN_141231730()
             kInfo.m_strId = strKey;
             kInfo.m_nCount = 2;
             COutPacket kPacket(static_cast<int>(SendOp::FunctionCube), 0);
-            kPacket.WriteUInt8(5);
+            kPacket.WriteUInt8(5 /*GMS2 4*/);
+#ifndef MS2_GMS2
             kPacket.WriteInt32(1);
+#endif  // !MS2_GMS2
             FUN_1401fc610((unsigned char*)(&kInfo), *(class COutputStream*)(&kPacket));
             FUN_140710590(kPacket);
         }

@@ -59,11 +59,20 @@ public:
 Unk_NtMgr* GetNametagSymbolTable();                                         // 0x14131e120 the manager
 char* GetSymbolIds(Unk_NtMgr* p);                                  // 0x14131e130 &m_ids
 
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void* GetLocalPlayer();
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 void FUN_1422ba6e0();
 

@@ -28,9 +28,15 @@ class Unk_SSGConstValue { public: int GetValue(); };
 class Unk_StateDataArg                                   // the state-sync record (slots 1/2 of StateData)
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x70];
     CString m_str70;                                     // +0x70 the watering animation name
     char m_pad_78[0xb8 - 0x78];
+#else   // MS2_GMS2
+    char m_pad_00[0x90];
+    CString m_str70;   // +0x90
+    char m_pad_98[0x50];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);
 

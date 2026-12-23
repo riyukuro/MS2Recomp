@@ -30,6 +30,10 @@ static CString s_itemCount("itemCount");
 class CItemData;
 // C3: CItem is the real class (citem.h)
 #include "ms2/placeholder/astilelist.h"   // C3: the m_list child
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 template <class T> Unk_DropHandle<T> MakeDropChild(int id, const Scaleform::GFx::Value& v) {
     Unk_DropHandle<T> h(new T(v, id));
     return h;
@@ -133,6 +137,12 @@ public: ASDataProvider(int); virtual ~ASDataProvider();
 MS2_CHECK_SIZE(ASDataProvider, 0x40);
 CStringW FUN_1409eb450(int);
 
+#ifdef MS2_GMS2
+CStringW FUN_1407196b0(long n);
+CStringW FUN_14083cb20(const CStringW& str);
+inline CStringW FUN_1409eb450(int n) { return FUN_14083cb20(FUN_1407196b0(n)); }
+#endif  // MS2_GMS2
+
 class Unk_CoupleInput;
 // MS2Ptr<T> members whose COMDATs are first instantiated in this unit (the others are declared only).
 #define MS2_DROPPTR_ASSIGN(T) \
@@ -170,22 +180,38 @@ void UIItemDropInfoDialog::OnLoadComplete() {
     do {
         m_30->FUN_140bbe640("m_dropMode", m_drop);
         if (m_drop == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(44), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     do {
         m_30->FUN_140bbe640("m_testMode", m_test);
         if (m_test == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(45), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     do {
         m_30->FUN_140beaf20("m_itemName", m_name);
         if (m_name == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(46), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     do {
         m_30->FUN_140bbe940("m_dropCount", m_count);
         if (m_count == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(47), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     m_test->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIItemDropInfoDialog::OnClickDropOrTestButton), m_test.operator ASButton*());
     m_drop->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIItemDropInfoDialog::OnClickDropOrTestButton), m_drop.operator ASButton*());

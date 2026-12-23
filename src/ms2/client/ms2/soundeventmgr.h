@@ -280,7 +280,9 @@ public:
     std::map<Unk_EntityPtr, MS2Ptr<CSoundEvent> > m_mapEnvSounds;   // +0xe8
     std::map<std::string, FMOD::EventGroup*> m_mapGroups;          // +0xf8
     std::map<int, Unk_SoundFade> m_mapFades;       // +0x108
+#ifndef MS2_GMS2
     int m_n118;                         // +0x118
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CSoundEventMgr, 0x120);
 MS2_CHECK_OFFSET(CSoundEventMgr, m_histMusic, 0x38);

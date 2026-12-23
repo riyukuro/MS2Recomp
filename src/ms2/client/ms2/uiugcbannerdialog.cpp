@@ -90,7 +90,10 @@ template <> MS2Ptr<ASLabel>::MS2Ptr();
 template <> MS2Ptr<ASLabel>::~MS2Ptr();
 template <> MS2Ptr<ASLabel>& MS2Ptr<ASLabel>::operator=(int);
 template <> template <> MS2Ptr<ASLabel>& MS2Ptr<ASLabel>::operator=<ASLabel>(const MS2Ptr<ASLabel>&);
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASLabel> AScript::FUN_140c436d0<ASLabel>(const CString& strName);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // The purchase block notice (the state manager answers whether the action is blocked right now).
 class Unk_InventoryStateManager* GetBlockManager();   // C3: was GetBlockManager
@@ -639,7 +642,7 @@ int UIUGCBannerDialog::UploadFile(int nIndex)
         FUN_140d73bc0(0x2e2, 0, static_cast<IMessageListener*>(this), CStringW(L"noexist"));
         return 0;
     }
-    FUN_140d74640(static_cast<IMessageListener*>(this), 1, 0x9d4, 0x9cf);
+    FUN_140d74640(static_cast<IMessageListener*>(this), 1, 0x9d4 /*GMS2 0x9f4*/, 0x9cf /*GMS2 0x9ef*/);
     return 1;
 }
 

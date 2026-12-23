@@ -13,6 +13,11 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\astooltip.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/placeholder/astooltip.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/luautil.h"
+int IsType2ItemId(int nItemId);   // itemdata.cpp
+#endif  // MS2_GMS2
 #include "ms2/placeholder/asdata.h"
 #include "ms2/placeholder/citem.h"
 #include "ms2/placeholder/citemdata.h"
@@ -44,6 +49,10 @@ static CString s_strItemWedding = "itemWedding";
 static CString s_strItemBreakIngredientList = "itemBreakIngredientList";
 static CString s_strItemPetRank = "itemPetRank";
 static CString s_strItemPetSkin = "itemPetSkin";
+
+#ifdef MS2_GMS2
+static CString s_strSkillMovie = "skillMovie";
+#endif  // MS2_GMS2
 static CString s_strSkillName = "skillName";
 static CString s_strText = "text";
 static CString s_strTooltipAlign = "tooltipAlign";
@@ -72,7 +81,7 @@ static CStringW s_wsSocketRowLock;
 static CStringW s_wsSocketRowStat;
 static CStringW s_wsSocketRowStatByPet;
 static CStringW s_wsSocketTransfer;
-static CStringW s_wsKindLabel[5] = {L""};      // per-kind labels, indexed by the option kind
+static CStringW s_wsKindLabel[5 /*GMS2 9*/] = {L""};      // per-kind labels, indexed by the option kind
 static CStringW s_wsMerge;
 static CStringW s_wsText0xbf5;
 static CStringW s_wsText0x48d;
@@ -186,7 +195,14 @@ MS2_REPLACE_METHOD(0x1409C6D70, ASTooltip, SetTooltipClass, 72, 0xEDA57631);
 // @0x1409c6dc0
 void ASTooltip::SetTooltipAlign(int n)
 {
+#ifndef MS2_GMS2
     FUN_1409eb310(s_strTooltipAlign, n);
+#else   // MS2_GMS2
+    const char* szName = s_strTooltipAlign;
+    ASData data;
+    data.AddInt(n);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1409C6DC0, ASTooltip, SetTooltipAlign, 49, 0x3D4B1FA2);
 
@@ -349,7 +365,7 @@ void ASTooltip::SetItemPiece(CItemData* pData)
 {
     if (pData == 0)
         return;
-    SetBoolMember(s_strItemPiece, pData->IsPieceItem());
+    SetBoolMember /*GMS2 SetIntMember*/(s_strItemPiece, pData->IsPieceItem());
 }
 MS2_REPLACE_METHOD(0x1409D4350, ASTooltip, SetItemPiece, 78, 0xFE2943FA);
 
@@ -412,7 +428,7 @@ void ASTooltip::SetItemPetFlag(unsigned nItemId)
     MS2Ptr<CItemData> sp = FUN_14053f870(nItemId);
     if (sp.IsNull())
         return;
-    SetBoolMember(s_strItemPet, sp->IsPetItem());
+    SetBoolMember /*GMS2 SetIntMember*/(s_strItemPet, sp->IsPetItem());
 }
 MS2_REPLACE_METHOD(0x1409D5160, ASTooltip, SetItemPetFlag, 139, 0x04E59FDE);
 
@@ -422,7 +438,7 @@ void ASTooltip::SetItemCashFlag(unsigned nItemId)
     MS2Ptr<CItemData> sp = FUN_14053f870(nItemId);
     if (sp.IsNull())
         return;
-    SetBoolMember(s_strItemCash, sp->IsCashItem());
+    SetBoolMember /*GMS2 SetIntMember*/(s_strItemCash, sp->IsCashItem());
 }
 MS2_REPLACE_METHOD(0x1409D5200, ASTooltip, SetItemCashFlag, 139, 0xDAA972D2);
 
@@ -432,7 +448,11 @@ void ASTooltip::SetItemSkinFlag(unsigned nItemId)
     MS2Ptr<CItemData> sp = FUN_14053f870(nItemId);
     if (sp.IsNull())
         return;
+#ifndef MS2_GMS2
     SetBoolMember(s_strItemSkin, sp->HasSkinType());
+#else   // MS2_GMS2
+    SetIntMember(s_strItemSkin, sp->property.skin);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1409D52A0, ASTooltip, SetItemSkinFlag, 139, 0xFD2B7855);
 
@@ -442,7 +462,11 @@ void ASTooltip::SetItemPcBangFlag(unsigned nItemId)
     MS2Ptr<CItemData> sp = FUN_14053f870(nItemId);
     if (sp.IsNull())
         return;
+#ifndef MS2_GMS2
     SetIntMember(s_strItemPcBang, sp->IsPCBangItem() != 0);
+#else   // MS2_GMS2
+    SetIntMember(s_strItemPcBang, sp->pcBang.PCBang);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1409D5340, ASTooltip, SetItemPcBangFlag, 156, 0x2C1CCF54);
 
@@ -452,7 +476,7 @@ void ASTooltip::SetItemVIPFlag(unsigned nItemId)
     MS2Ptr<CItemData> sp = FUN_14053f870(nItemId);
     if (sp.IsNull())
         return;
-    SetBoolMember(s_strItemVIP, sp->IsVipItem());
+    SetBoolMember /*GMS2 SetIntMember*/(s_strItemVIP, sp->IsVipItem());
 }
 MS2_REPLACE_METHOD(0x1409D53F0, ASTooltip, SetItemVIPFlag, 139, 0x2426DEF4);
 
@@ -462,7 +486,7 @@ void ASTooltip::SetItemWeddingFlag(unsigned nItemId)
     MS2Ptr<CItemData> sp = FUN_14053f870(nItemId);
     if (sp.IsNull())
         return;
-    SetBoolMember(s_strItemWedding, sp->HasWeddingLimit());
+    SetBoolMember /*GMS2 SetIntMember*/(s_strItemWedding, sp->HasWeddingLimit());
 }
 MS2_REPLACE_METHOD(0x1409D5490, ASTooltip, SetItemWeddingFlag, 139, 0x00739E47);
 
@@ -512,7 +536,7 @@ MS2_REPLACE_METHOD(0x1409DBC30, ASTooltip, FUN_1409dbc30, 42, 0xA6EBFD24);
 // @0x1409e5450
 bool FUN_1409e5450(int n)
 {
-    return n == 4;
+    return n == 4 /*GMS2 4 || n == 5 || n == 6 || n == 7 || n == 8*/;
 }
 
 // ---- chunk 1: the tooltip text pairs (w152) ----
@@ -647,8 +671,19 @@ void FUN_1409e5480()
         return;
 
     s_wsKindLabel[0] = GetStringCommon(0xbf3);
+#ifndef MS2_GMS2
     s_wsKindLabel[2] = GetStringCommon(0xbf4);
     s_wsKindLabel[4] = GetStringCommonByKey(L"s_tooltip_itemoption_kinds_merge_1step");
+#else   // MS2_GMS2
+    s_wsKindLabel[1] = GetStringCommon(0xc0e);
+    s_wsKindLabel[2] = GetStringCommon(0xc0f);
+    s_wsKindLabel[3] = GetStringCommon(0xc10);
+    s_wsKindLabel[4] = GetStringCommonByKey(L"s_tooltip_itemoption_kinds_merge_1step");
+    s_wsKindLabel[5] = GetStringCommonByKey(L"s_tooltip_itemoption_kinds_merge_2step");
+    s_wsKindLabel[6] = GetStringCommonByKey(L"s_tooltip_itemoption_kinds_merge_3step");
+    s_wsKindLabel[7] = GetStringCommonByKey(L"s_tooltip_itemoption_kinds_merge_4step");
+    s_wsKindLabel[8] = GetStringCommonByKey(L"s_tooltip_itemoption_kinds_merge_5step");
+#endif  // !MS2_GMS2
     s_wsMerge = GetStringCommonByKey(L"s_tooltip_itemoption_kinds_merge");
     s_wsText0xbf5 = GetStringCommon(0xbf5);
     s_wsText0x48d = GetStringCommon(0x48d);
@@ -683,6 +718,7 @@ void FUN_1409e5480()
 
 
 // Formats one stat option value row; kind 2 (random options) marks the top of the roll range as "best".
+#ifndef MS2_GMS2
 // @0x1409c5210
 bool FormatRandomOptionValue(CStringW& strOut, MS2Ptr<CItem> spItem, int nIndex, int nKind, MS2Ptr<BaseOption> spOption, const CStringW& strValue)
 {
@@ -718,9 +754,49 @@ bool FormatRandomOptionValue(CStringW& strOut, MS2Ptr<CItem> spItem, int nIndex,
     }
     return true;
 }
+#else   // MS2_GMS2
+// The roll range has float ends here and holds whatever the option shows (value or rate).
+// @gms 0x14052c0f0 ?FormatRandomOptionValue@@YA_NAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$MS2Ptr@VCItem@@@@HHV?$MS2Ptr@VStatOption@@@@AEBV12@@Z
+bool FormatRandomOptionValue(CStringW& strOut, MS2Ptr<CItem> spItem, int nIndex, int nKind, MS2Ptr<StatOption> spOption, const CStringW& strValue)
+{
+    if (spItem == 0 || spOption == 0)
+        return false;
+    if (nKind != 2)
+    {
+        if (FUN_1409e5450(nKind))
+        {
+            strOut = StringFormat(GetOptionKindLabel(nKind, spItem.get()), strValue);
+            strOut = StringFormat(s_wsText0xbf8, strOut);
+        }
+        else
+        {
+            strOut = StringFormat(s_wsText0xbf8, strValue);
+        }
+        return true;
+    }
+    float fMin = 0.0f;
+    float fMax = 0.0f;
+    reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->GetStatRollRange(fMin, fMax, spItem, nIndex, nKind);
+    if (IsNearlyEqual(fMax, spOption->GetTextValue()))
+    {
+        CStringW strBest = StringFormat(s_wsText0x48d, strValue);
+        strOut = StringFormat(s_wsStatRowBest, strBest);
+    }
+    else if (reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->GetStatRollGrade(spItem, nIndex, nKind, spOption->GetAmount()) == 1)
+    {
+        strOut = StringFormat(s_wsStatRowBest, strValue);
+    }
+    else
+    {
+        strOut = StringFormat(s_wsText0xbf8, strValue);
+    }
+    return true;
+}
+#endif  // !MS2_GMS2
 // not hooked: reads the unit statics s_ws* without loading them (FUN_1409e5480)
 
 // The special option twin of FormatRandomOptionValue.
+#ifndef MS2_GMS2
 // @0x1409c56f0
 bool FormatRandomSpecialOptionValue(CStringW& strOut, MS2Ptr<CItem> spItem, int nIndex, int nKind, MS2Ptr<BaseOption> spOption, const CStringW& strValue)
 {
@@ -756,12 +832,52 @@ bool FormatRandomSpecialOptionValue(CStringW& strOut, MS2Ptr<CItem> spItem, int 
     }
     return true;
 }
+#else   // MS2_GMS2
+// The roll range has float ends here and holds whatever the option shows (value or rate).
+// @gms 0x14052c450 ?FormatRandomSpecialOptionValue@@YA_NAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$MS2Ptr@VCItem@@@@HHV?$MS2Ptr@VSpecialOption@@@@AEBV12@@Z
+bool FormatRandomSpecialOptionValue(CStringW& strOut, MS2Ptr<CItem> spItem, int nIndex, int nKind, MS2Ptr<SpecialOption> spOption, const CStringW& strValue)
+{
+    if (spItem == 0 || spOption == 0)
+        return false;
+    if (nKind != 2)
+    {
+        if (FUN_1409e5450(nKind))
+        {
+            strOut = StringFormat(GetOptionKindLabel(nKind, spItem.get()), strValue);
+            strOut = StringFormat(s_wsText0xbf8, strOut);
+        }
+        else
+        {
+            strOut = StringFormat(s_wsText0xbf8, strValue);
+        }
+        return true;
+    }
+    float fMin = 0.0f;
+    float fMax = 0.0f;
+    reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->GetSpecialRollRange(fMin, fMax, spItem, nIndex, nKind);
+    if (IsNearlyEqual(fMax, spOption->GetTextValue()) == true)
+    {
+        CStringW strBest = StringFormat(s_wsText0x48d, strValue);
+        strOut = StringFormat(s_wsStatRowBest, strBest);
+    }
+    else if (reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->GetSpecialRollGrade(spItem, nIndex, nKind, spOption->GetAmount()) == 1)
+    {
+        strOut = StringFormat(s_wsStatRowBest, strValue);
+    }
+    else
+    {
+        strOut = StringFormat(s_wsText0xbf8, strValue);
+    }
+    return true;
+}
+#endif  // !MS2_GMS2
 // not hooked: reads the unit statics s_ws* without loading them (FUN_1409e5480)
 
 // Fills an item drop/reward row object (count, pet rank, icon, name, grade, gemstone level or season).
 // @0x1409c5bd0
 bool ASObj::FUN_1409c5bd0(ItemDropResult* pDrop)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CItemData> spData = FUN_14053f870(pDrop->m_itemId);
     if (spData == 0)
         return false;
@@ -813,6 +929,67 @@ bool ASObj::FUN_1409c5bd0(ItemDropResult* pDrop)
         SetWStringMember("itemSeason", strSeason);
     }
     SetBoolMember(s_strItemPiece, spData->IsPieceItem());
+#else   // MS2_GMS2
+    MS2Ptr<CItemData> spData = FUN_14053f870(pDrop->m_itemId);
+    if (spData == 0)
+        return false;
+    bool bMoney = IsCurrencyItem(reinterpret_cast<const int&>(pDrop->m_itemId));
+    if (bMoney)
+        SetIntMember(s_strItemCount, 0);
+    else
+        SetMemberUInt(s_strItemCount, pDrop->vfunc_o18_2());
+    if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x9c))
+    {
+        if (spData->IsPetItem())
+        {
+            SetIntMember(s_strItemPetRank, pDrop->vfunc_o18_1());
+            SetIntMember(s_strDropShadowDisable, 1);
+        }
+    }
+    else
+        SetIntMember(s_strItemPet, spData->IsPetItem());
+    SetIntMember(s_strItemCash, spData->IsCashItem());
+    if (spData->IsBeautyItem() == 1)
+    {
+        SetWStringMember(s_strIconPath, FUN_14016a730(spData->property.slotIconCustom, 0));
+        SetIntMember(s_strItemSkin, 0);
+    }
+    else
+    {
+        SetWStringMember(s_strIconPath, FUN_14016a730(spData->property.slotIcon, 0));
+        SetIntMember(s_strItemSkin, spData->property.skin);
+    }
+    if (bMoney)
+    {
+        CStringW strName = FUN_14028dfa0(CStringW(L"s_tooltip_fmt_in_package_money"), GetItemDisplayName(spData->model.id), FUN_1409eb450(pDrop->vfunc_o18_2()));
+        SetWStringMember(s_strItemName, strName);
+    }
+    else
+    {
+        CStringW strName = GetItemDisplayName(spData->model.id);
+        const CStringW& strNameRef = strName;
+        if (spData->HasPeriod())
+            SetWStringMember(s_strItemName, FUN_14028dfa0(CStringW(L"s_item_end_time_tooltip_expiration_prefix"), strNameRef));
+        else
+            SetWStringMember(s_strItemName, GetItemDisplayName(spData->model.id));
+    }
+    SetIntMember(s_strItemGrade, pDrop->vfunc_o18_1());
+    if (spData->FUN_14053d840())
+    {
+        unsigned short nLevel = FUN_140626f20(spData->GetItemId());
+        if (nLevel > 0)
+            FUN_1409c48f0("gemstoneLevel", nLevel);
+    }
+    else if (pDrop->m_enchant > 0)
+        SetIntMember("gemstoneLevel", pDrop->m_enchant);
+    else if ((unsigned)spData->GetOpenGachaBoxParam0() > 0)
+    {
+        int nSeason = spData->GetOpenGachaBoxParam0();
+        CStringW strSeason = FUN_1409e5320(nSeason);
+        SetWStringMember("itemSeason", strSeason);
+    }
+    SetIntMember(s_strItemPiece, spData->IsPieceItem());
+#endif  // !MS2_GMS2
     return true;
 }
 MS2_REPLACE_METHOD(0x1409C5BD0, ASObj, FUN_1409c5bd0, 1799, 0xE8C98E14);
@@ -874,9 +1051,15 @@ void ASTooltip::FUN_1409c7cc0(CItem* pItem)
         return;
     {
         MS2Ptr<CItemData> spData(pItem->GetData());
+#ifndef MS2_GMS2
         if (spData == 0)
             return;
         if (spData->GetType() == 0x16)
+#else   // MS2_GMS2
+        if (spData == 0)
+            ;
+        else if (spData->GetType() == 0x16)
+#endif  // !MS2_GMS2
         {
             if (pItem->GetUgcInfo() != 0 && pItem->HasUgcId() != 0)
             {
@@ -921,7 +1104,11 @@ void ASTooltip::FUN_1409c8020(CItem* pItem)
 {
     if (pItem == 0)
         return;
+#ifndef MS2_GMS2
     if (!SetItemTable::GetInstance()->HasSetItem(pItem->GetData()->GetOriginOrItemId()))
+#else   // MS2_GMS2
+    if (!gms2_HasSetItem(pItem))
+#endif  // !MS2_GMS2
     {
         FUN_1409c8df0(pItem->GetItemId());
         return;
@@ -945,7 +1132,11 @@ void ASTooltip::FUN_1409c8020(CItem* pItem)
     const CStringW& strPartFormat = s_wsSetTitle;
     const CStringW& strStatFormat = s_wsSetStatRow;
     std::vector<SetItemInfoPtr> sets;
+#ifndef MS2_GMS2
     SetItemTable::GetInstance()->GetSetItemInfos(pItem->GetData()->GetOriginOrItemId(), sets);
+#else   // MS2_GMS2
+    SetItemTable::GetInstance()->GetSetItemInfos(pItem->GetItemId(), sets);
+#endif  // !MS2_GMS2
     ASArray arr(2);
     for (unsigned i = 0; i < sets.size(); i++)
     {
@@ -1070,12 +1261,16 @@ void ASTooltip::FUN_1409c8020(CItem* pItem)
 // @0x1409c8df0
 void ASTooltip::FUN_1409c8df0(int nItemId)
 {
+#ifndef MS2_GMS2
     MS2Ptr<ItemHousing> spHousing = TSingleton<CItemDataTable>::GetInstance()->GetHousing(nItemId);
+#else   // MS2_GMS2
+    MS2Ptr<CItemData> spHousing = FUN_14053f870(nItemId);
+#endif  // !MS2_GMS2
     if (spHousing == 0)
         return;
-    if (spHousing->setItemID == 0)
+    if (spHousing->setItemID /*GMS2 housing.setItemID*/ == 0)
         return;
-    UGCMapSetItemDataPtr spSet = CUGCMapSetItemTable::GetInstance()->GetUGCMapSetItem(spHousing->setItemID);
+    UGCMapSetItemDataPtr spSet = CUGCMapSetItemTable::GetInstance()->GetUGCMapSetItem(spHousing->setItemID /*GMS2 housing.setItemID*/);
     if (spSet == 0)
         return;
     FUN_1409e5480();
@@ -1089,7 +1284,7 @@ void ASTooltip::FUN_1409c8df0(int nItemId)
         const CStringW& strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nPieceId);
         strBody.Append(StringFormat(s_wsUgcSetRow, nColor, strName));
     }
-    CStringW strTitle = StringFormat(s_wsUgcSetName, TSingleton<CStringTable>::GetInstance()->GetUGCMapSetItemName(spHousing->setItemID, "name"));
+    CStringW strTitle = StringFormat(s_wsUgcSetName, TSingleton<CStringTable>::GetInstance()->GetUGCMapSetItemName(spHousing->setItemID /*GMS2 housing.setItemID*/, "name"));
     arr.PushWString(strTitle);
     arr.PushWString(strBody);
     FUN_1409eb1d0("itemStatusSet", arr);
@@ -1136,7 +1331,7 @@ void ASTooltip::FUN_1409c9170(CItem* pItem)
         Unk_OptionTextMap mapTexts(10);
         if (bPet != 0 && nKind == 2)
         {
-            spOption->FUN_1405cb900(nKind, mapTexts);
+            spOption->FUN_1405cb900(nKind /*GMS2 nKind, 3*/, mapTexts);
         }
         else
         {
@@ -1421,6 +1616,7 @@ void ASTooltip::FUN_1409c9170(CItem* pItem)
 // not hooked: reads TSingleton<CItemEnchantLimitTable>::s_instance (a DLL-local copy)
 
 // The merge option ranges of the item (the first normal and the first special option of its merge slot).
+#ifndef MS2_GMS2
 // @0x1409cb7b0
 void ASTooltip::FUN_1409cb7b0(CItem* pItem)
 {
@@ -1488,6 +1684,137 @@ void ASTooltip::FUN_1409cb7b0(CItem* pItem)
     strText.TrimRight();
     SetWStringMember("itemMerge", strText);
 }
+#else   // MS2_GMS2
+// The merged options of the item that come from the first merge step: a fixed option shows its value, a rolled one its range.
+// @gms 0x140532c10 ?FUN_1409cb7b0@ASTooltip@@QEAAXPEAVCItem@@@Z
+void ASTooltip::FUN_1409cb7b0(CItem* pItem)
+{
+    if (pItem == 0 || pItem->GetData() == 0)
+        return;
+    CItemStatus* pStatus = pItem->GetStatus();
+    if (pStatus == 0)
+        return;
+    MS2Ptr<CItemOption> spOption(pStatus->m_spOption);
+    if (spOption.IsNull())
+        return;
+    FUN_1409e5480();
+    CStringW strText;
+    ATL::CAtlArray<CStringW> strSteps;
+    strSteps.SetCount(1);
+    for (size_t i = 0; i < 9; i++)
+    {
+        Unk_EnchantMap& mapStats = spOption->GetStatMap((int)i);
+        Unk_SocketSpecialMap& mapSpecials = spOption->GetSpecialMap((int)i);
+        for (POSITION pos = mapStats.GetStartPosition(); pos != 0; mapStats.GetNext(pos))
+        {
+            int nStat = mapStats.GetKeyAt(pos);
+            MS2Ptr<StatOption> spBase(mapStats.GetValueAt(pos));
+            if (!spBase)
+                continue;
+            int nStep = CItemMergeOptionTable::GetInstance()->GetStatStep(pItem->GetItemId(), nStat);
+            if (nStep == -1)
+                continue;
+            switch (nStep)
+            {
+            case 1:
+            {
+                CStringW& strRows = strSteps[nStep - 1];
+                CStringW strValue;
+                CStringW strRow;
+                if (CItemMergeOptionTable::GetInstance()->IsStaticStat(pItem->GetItemId(), nStat))
+                {
+                    strValue = FUN_140631600(nStat, spBase);
+                    if (FormatRandomOptionValue(strRow, MS2Ptr<CItem>(pItem), nStat, (int)i, spBase, strValue))
+                        strRows.Append(strRow);
+                }
+                else
+                {
+                    CItemMergeOptionVariation* pRange = CItemMergeOptionTable::GetInstance()->GetStatRange(pItem->GetItemId(), nStat);
+                    if (pRange != 0)
+                    {
+                        if (pRange->m_rate.IsSet())
+                        {
+                            CStringW strMin = FormatRatePercent(pRange->m_rate.m_min);
+                            CStringW strMax = FormatRatePercent(pRange->m_rate.m_max);
+                            strValue = FUN_14028dfa0(CStringW(L"s_tooltip_itemmerge_option_range_f"), GetStatCommonText(nStat), strMin, strMax);
+                        }
+                        else if (pRange->m_range.IsSet())
+                        {
+                            CStringW strMin = StringFormat(L"{0}", (int)pRange->m_range.m_min);
+                            CStringW strMax = StringFormat(L"{0}", (int)pRange->m_range.m_max);
+                            strValue = FUN_14028dfa0(CStringW(L"s_tooltip_itemmerge_option_range_v"), GetStatCommonText(nStat), strMin, strMax);
+                        }
+                        if (FormatRandomOptionValue(strRow, MS2Ptr<CItem>(pItem), nStat, (int)i, spBase, strValue))
+                            strRows.Append(strRow);
+                    }
+                }
+                break;
+            }
+            }
+        }
+        for (POSITION pos = mapSpecials.GetStartPosition(); pos != 0; mapSpecials.GetNext(pos))
+        {
+            Unk_SocketSpecialStat eSpecial = mapSpecials.GetKeyAt(pos);
+            MS2Ptr<SpecialOption> spBase(mapSpecials.GetValueAt(pos));
+            if (!spBase)
+                continue;
+            int nStep = CItemMergeOptionTable::GetInstance()->GetSpecialStep(pItem->GetItemId(), eSpecial);
+            if (nStep == -1)
+                continue;
+            switch (nStep)
+            {
+            case 1:
+            {
+                CStringW& strRows = strSteps[nStep - 1];
+                CStringW strValue;
+                CStringW strRow;
+                if (CItemMergeOptionTable::GetInstance()->IsStaticSpecial(pItem->GetItemId(), eSpecial))
+                {
+                    strValue = FUN_140631830(eSpecial, spBase, pItem->GetData());
+                    if (FormatRandomSpecialOptionValue(strRow, MS2Ptr<CItem>(pItem), eSpecial, (int)i, spBase, strValue))
+                        strRows.Append(strRow);
+                }
+                else
+                {
+                    CItemMergeOptionVariation* pRange = CItemMergeOptionTable::GetInstance()->GetSpecialRange(pItem->GetItemId(), eSpecial);
+                    if (pRange != 0)
+                    {
+                        if (pRange->m_rate.IsSet())
+                        {
+                            CStringW strMin = FormatRatePercent(pRange->m_rate.m_min);
+                            CStringW strMax = FormatRatePercent(pRange->m_rate.m_max);
+                            strValue = FUN_14028dfa0(CStringW(L"s_tooltip_itemmerge_option_range_f"), GetSATypeName(eSpecial), strMin, strMax);
+                        }
+                        else if (pRange->m_range.IsSet())
+                        {
+                            CStringW strMin = StringFormat(L"{0}", (int)pRange->m_range.m_min);
+                            CStringW strMax = StringFormat(L"{0}", (int)pRange->m_range.m_max);
+                            strValue = FUN_14028dfa0(CStringW(L"s_tooltip_itemmerge_option_range_v"), GetSATypeName(eSpecial), strMin, strMax);
+                        }
+                        if (FormatRandomSpecialOptionValue(strRow, MS2Ptr<CItem>(pItem), eSpecial, (int)i, spBase, strValue))
+                            strRows.Append(strRow);
+                    }
+                }
+                break;
+            }
+            }
+        }
+    }
+    CStringW strMerge(s_wsText0xbf5);
+    for (size_t i = 0; i < 1; i++)
+    {
+        CStringW& strRows = strSteps[i];
+        if (strRows.IsEmpty())
+            continue;
+        if (!strMerge.IsEmpty() && !strText.IsEmpty())
+            strText.Append(strMerge);
+        StripTags(strRows);
+        strText.Append(FUN_14028dfa0(CStringW(L"s_tooltip_itemoption_kinds_merge_step"), i, strRows));
+    }
+    strText.TrimRight();
+    SetWStringMember("itemMerge", strText);
+}
+#endif  // !MS2_GMS2
 // not hooked: reads TSingleton<CItemMergeOptionTable>::s_instance (a DLL-local copy)
 
 // @0x1409cc090
@@ -1505,17 +1832,33 @@ void ASTooltip::FUN_1409cc090(CItem* pItem)
     if (spOption.IsNull())
         return;
     {
+#ifndef MS2_GMS2
         unsigned nTotal = 0;
         int nSocketOptions = 0;
         int nSkip = 0;
         int nOptions = 0;
+#else   // MS2_GMS2
+        int nStaticMin = 0;
+        int nStaticMax = 0;
+        int nRandomMin = 0;
+        int nRandomMax = 0;
+        int nSkip = 0;
+#endif  // !MS2_GMS2
         int nAdditional = 0;
         FUN_1409e5480();
+
+#ifdef MS2_GMS2
+        ItemProperty& property = pItem->GetData()->property;
+#endif  // MS2_GMS2
         ATL::CAtlMap<int, MS2Ptr<BaseOption>, Unk_EnchantKeyTraits, ATL::CElementTraits<MS2Ptr<BaseOption> > >& mapStats = spOption->GetStatMap(0);
         for (POSITION pos = mapStats.GetStartPosition(); pos != 0; mapStats.GetNext(pos))
         {
             int nStat = mapStats.GetKeyAt(pos);
+#ifndef MS2_GMS2
             if (pData->HasStat(nStat))
+#else   // MS2_GMS2
+            if (property.FUN_140352150(0, nStat))
+#endif  // !MS2_GMS2
             {
                 if (nStat == 0x1b || nStat == 0x1c)
                     nSkip = 2;
@@ -1540,6 +1883,7 @@ void ASTooltip::FUN_1409cc090(CItem* pItem)
                 nAdditional++;
             }
         }
+#ifndef MS2_GMS2
         nOptions = spOption->GetGroupOptionCount(0);
         nSocketOptions = pItem->FUN_14052a060();
         nTotal = nOptions - nSkip + nSocketOptions + nAdditional;
@@ -1553,7 +1897,40 @@ void ASTooltip::FUN_1409cc090(CItem* pItem)
                 strCount = BlockFormat(0x7a8, nTotal);
             strText.Append(StringFormat(s_wsWhiteFont, strCount));
         }
+#else   // MS2_GMS2
+        // the static and random groups each roll a number of options from a range
+        pItem->FUN_14052a060(1, nStaticMin, nStaticMax);
+        pItem->FUN_14052a060(2, nRandomMin, nRandomMax);
+        int nOptions = spOption->GetGroupOptionCount(0);
+        unsigned nMin = nAdditional - nSkip + nOptions + nRandomMin + nStaticMin;
+        unsigned nMax = nAdditional - nSkip + nOptions + nRandomMax + nStaticMax;
+        CStringW strText;
+        if (nMax >= 1)
+        {
+            CStringW strCount;
+            int bPet = pItem->IsPetItem();
+            if (nMin == nMax)
+            {
+                if (bPet)
+                    strCount = FUN_14028dfa0(CStringW(L"s_pet_item_option_count"), nMin);
+                else
+                    strCount = BlockFormat(0x7a8 /*GMS2 0x7c2*/, nMin);
+            }
+            else
+            {
+                if (bPet)
+                    strCount = FUN_14028dfa0(CStringW(L"s_pet_item_option_range_count"), nMin, nMax);
+                else
+                    strCount = BlockFormat(0 /*GMS2 0x7c3*/, nMin, nMax);
+            }
+            strText.Append(StringFormat(s_wsWhiteFont, strCount));
+        }
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         unsigned nMaxSockets = reinterpret_cast<CItemSocketTable*>(GetItemSocketTable())->GetMaxSocketCount(pItem->GetData()->property.socketDataId, pItem->GetRarity(), MS2Ptr<CItemData>(pItem->GetData()));
+#else   // MS2_GMS2
+        unsigned nMaxSockets = reinterpret_cast<CItemSocketTable*>(GetItemSocketTable())->GetMaxSocketCount(pItem->GetData()->property.socketDataId, pItem->GetRarity(), MS2Ptr<CItem>(pItem));
+#endif  // !MS2_GMS2
         if (nMaxSockets > 0 && pItem->IsPetItem() == 0)
         {
             bool bShow = (GetFlags() & 0x4000) == 0;
@@ -1596,7 +1973,11 @@ void ASTooltip::SetItemSocket(CItem* pItem)
             if (pSocket->GetMaxSlot() == 0)
             {
                 unsigned nMax = reinterpret_cast<CItemSocketTable*>(GetItemSocketTable())->GetMaxSocketCount(pItem->GetData()->property.socketDataId, pItem->GetRarity(),
+#ifndef MS2_GMS2
                                                               MS2Ptr<CItemData>(pItem->GetData()));
+#else   // MS2_GMS2
+                                                              MS2Ptr<CItem>(pItem));
+#endif  // !MS2_GMS2
                 for (unsigned i = 0; i < nMax; i++)
                     strRows.Append(strRowEmpty);
             }
@@ -1670,12 +2051,25 @@ void ASTooltip::SetItemSocket(CItem* pItem)
                     }
                 }
             }
+#ifndef MS2_GMS2
             int nPersonal = CItemSocket::IsGemShopSellable(pSocket, spData, spGem);
             int nTradeable = CItemSocket::IsGemTradeable(pSocket, spData, spGem);
+#else   // MS2_GMS2
+            int nPersonal = pSocket->IsGemShopSellable(spData, spGem);
+            int nTradeable = pSocket->IsGemTradeable(spData, spGem);
+#endif  // !MS2_GMS2
             CStringW strName = spGem->GetBindName();
             int nBindable = spData->FUN_14053d7c0();
             int nBound = !strName.IsEmpty();
+#ifndef MS2_GMS2
             CStringW strText = FUN_1409e6120(pItem, nTradeable, nPersonal, nBindable, nBound, strSeparator, 0, strName, 0);
+#else   // MS2_GMS2
+            int nTransferType = spData->limit.transferType;
+            int nMoveDisabled = spData->IsMoveDisabled();
+            __int64 nOwnerId = pItem->FUN_14052a480();
+            CStringW strOwner = pItem->FUN_14052a4f0();
+            CStringW strText = FUN_1409e6120(nTradeable, nPersonal, nBindable, nBound, strSeparator, 0, strName, 0, nTransferType, pItem->GetRarity(), nMoveDisabled, nOwnerId, strOwner);
+#endif  // !MS2_GMS2
             if (!strText.IsEmpty())
                 strText = StringFormat(strTransfer, strText);
             if (pItem->IsPetItem() != 0)
@@ -1752,13 +2146,22 @@ void ASTooltip::FUN_1409cd750(CItem* pItem)
         {
             if (pItem->IsStoryBook() != 0)
                 SetEnableUseDbClick(GetStringCommon(0x763));
+#ifndef MS2_GMS2
             else if (pItem->GetData()->IsScoreItem())
+#else   // MS2_GMS2
+            else if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_140337da0())
+#endif  // !MS2_GMS2
             {
                 if (pItem->FUN_140525730())
                     SetEnableUseDbClickDefault();
             }
+#ifndef MS2_GMS2
             else if ((unsigned)pItem->GetData()->GetShopId() > 0)
                 SetEnableUseDbClick(GetStringCommonByKey(L"s_msg_dclick_open_shop"));
+#else   // MS2_GMS2
+            else if (pItem->GetData()->FUN_1403441e0())
+                SetEnableUseDbClick(GetStringCommonByKey(L"s_msg_dclick_open_shop"));
+#endif  // !MS2_GMS2
             else
                 SetEnableUseDbClickDefault();
         }
@@ -1779,6 +2182,7 @@ void ASTooltip::SetItemSellPrice(CItem* pItem)
     MS2Ptr<CItemTransfer> spTransfer(pItem->GetTransfer());
     if (spTransfer == 0)
         return;
+#ifndef MS2_GMS2
     if (spData->IsInstallItem())
     {
         MS2Ptr<ItemHousing> spHousing = TSingleton<CItemDataTable>::GetInstance()->GetHousing(spData->GetItemId());
@@ -1805,6 +2209,24 @@ void ASTooltip::SetItemSellPrice(CItem* pItem)
         strText.Format(L"%s : %s", (const wchar_t*)GetStringCommon(0x587), (const wchar_t*)FUN_1418fec00(1, pItem->GetSellPrice(), true));
         SetWStringMember("itemSellPrice", strText);
     }
+#else   // MS2_GMS2
+    if (spTransfer->IsSellable() != 0)
+    {
+        CStringW strText;
+        strText.Format(L"%s : %s", (const wchar_t*)GetStringCommon(0x5a1), (const wchar_t*)FUN_1418fec00(spData->housing.priceCount, pItem->GetSellPrice(), true));
+        SetWStringMember("itemSellPrice", strText);
+    }
+    else if (spData->IsInstallItem())
+    {
+        if (spData->housing.FUN_140549470(pItem->GetItemId(), pItem->GetItemUid(), pItem->GetUgcUid()) != 0)
+        {
+            __int64 nPrice = reinterpret_cast<CGameRule*>(GetGameRule())->FUN_14047bc50((Unk_SaleHousingKey)spData->housing.filter, spData->housing.priceCount, spData->housing.price);
+            CStringW strText;
+            strText.Format(L"%s : %s", (const wchar_t*)GetStringCommon(0x713), (const wchar_t*)FUN_1418fec00(spData->housing.priceCount, nPrice, true));
+            SetWStringMember("itemSellPrice", strText);
+        }
+    }
+#endif  // !MS2_GMS2
     CStringW strText;
     if ((m_48 & 0x2000) == 0)
     {
@@ -1815,9 +2237,30 @@ void ASTooltip::SetItemSellPrice(CItem* pItem)
         int nBindOnGet = 0;
         FUN_1409dfa50(pItem, nBindable, nBindOnGet, strBindName);
         int nCount = spTransfer->HasTradeCountLeft() != 0 ? spTransfer->GetCount() : 0;
+#ifndef MS2_GMS2
         strText = FUN_1409e6120(pItem, nTradeable, nPersonal, nBindable, nBindOnGet, L"\n", nCount, strBindName, FUN_1409dfae0(pItem));
         FUN_1409d98a0(pItem, strText);
+#else   // MS2_GMS2
+        int nTransferType = spData->limit.transferType;
+        int nMoveDisabled = spData->IsMoveDisabled();
+        __int64 nOwnerId = pItem->FUN_14052a480();
+        CStringW strOwner = pItem->FUN_14052a4f0();
+        strText = FUN_1409e6120(nTradeable, nPersonal, nBindable, nBindOnGet, L"\n", nCount, strBindName, FUN_1409dfae0(pItem), nTransferType, pItem->GetRarity(), nMoveDisabled, nOwnerId, strOwner);
+        if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x47) && pItem->HasSkin() != 0)
+        {
+            if (reinterpret_cast<CItemBreakManager*>(GetItemBreakManager())->CanBreakItem(MS2Ptr<CItem>(pItem)) == 0)
+            {
+                if (!strText.IsEmpty())
+                    strText.Append(L"\n");
+                strText.Append(GetStringCommon(0xc60));
+            }
+        }
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xa7) && spData->HasSkinType() && spTransfer->CanTransferSocket() == 0)
+#else   // MS2_GMS2
+        if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xb9) && spTransfer->CanTransferSocket() == 0)
+#endif  // !MS2_GMS2
         {
             strText.Append(L"\n");
             strText.Append(GetStringCommonByKey(L"s_word_item_limit_socket_transfer"));
@@ -1890,10 +2333,16 @@ MS2_REPLACE_METHOD(0x1409CE5F0, ASTooltip, SetItemCreateTime, 852, 0xD65B232C);
 void ASTooltip::SetItemUsePeriod(CItem* pItem)
 {
     MS2Ptr<CItemData> spData = FUN_14053f870(pItem->GetItemId());
+#ifndef MS2_GMS2
     if (spData == 0)
         return;
     Unk_ItemSlot188 spLife = pItem->FUN_14052b8c0();
     if (pItem->FUN_140528910() > 0)
+#else   // MS2_GMS2
+    if (spData == 0)
+        return;
+    if (pItem->FUN_140528910() > 0)
+#endif  // !MS2_GMS2
     {
         if (pItem->IsPetItem() == 0)
         {
@@ -1915,10 +2364,14 @@ void ASTooltip::SetItemUsePeriod(CItem* pItem)
     }
     else
     {
+#ifndef MS2_GMS2
         if ((CPtred*)spLife != 0 && static_cast<NpcShopItemLife*>(spLife.get())->IsValid())
             // the slot holds the item's NpcShopItemLife (C3 #10: was the Unk_ShopLifeRef view)
             FUN_1409cf4d0(spLife);
         else if (static_cast<Unk_ItemDataIntView*>(spData.operator->())->HasPeriod() || spData->IsPCBangItem())
+#else   // MS2_GMS2
+        if (spData->HasPeriod() || spData->IsPCBangItem())
+#endif  // !MS2_GMS2
             FUN_1409d6a40(pItem->GetItemId(), 0);
     }
 }
@@ -2076,6 +2529,7 @@ void ASTooltip::FUN_1409cfbf0(CItem* pItem)
         s_aStatOrder.Add((Unk_StatType)0xb);
         s_aStatOrder.Add((Unk_StatType)0xc);
     }
+#ifndef MS2_GMS2
     int aStat[35] = {0};
     int aSpecial[207] = {0};
     int nScore = 0;
@@ -2114,6 +2568,58 @@ void ASTooltip::FUN_1409cfbf0(CItem* pItem)
             arr.PushValue(obj.GetValue());
         }
     }
+#else   // MS2_GMS2
+    float aStatRate[35] = {0};
+    __int64 aStat[35] = {0};
+    float aSpecialRate[0xb4] = {0};
+    float aSpecial[0xb4] = {0};
+    int nScore = 0;
+    pPC->FUN_141523e60(pItem, aStat, aStatRate, aSpecial, aSpecialRate, &nScore);
+    ASArray arr(2);
+    for (unsigned i = 0; i < s_aStatOrder.GetCount(); i++)
+    {
+        int nStat = s_aStatOrder[i];
+        if (aStatRate[nStat] != 0)
+        {
+            ASObj obj(2);
+            obj.SetWStringMember("statName", GetStatCommonText(nStat));
+            obj.SetWStringMember("statRate", FormatRatePercent(fabs(aStatRate[nStat])));
+            obj.SetBoolMember("up", aStatRate[nStat] > 0 ? true : false);
+            arr.PushValue(obj.GetValue());
+        }
+        if (aStat[nStat] != 0)
+        {
+            ASObj obj(2);
+            obj.SetWStringMember("statName", GetStatCommonText(nStat));
+            obj.SetWStringMember("statValue", FormatInt((int)_abs64(aStat[nStat])));
+            obj.SetBoolMember("up", aStat[nStat] > 0 ? true : false);
+            arr.PushValue(obj.GetValue());
+        }
+    }
+    for (unsigned i = 0; i < 0xb4; i++)
+    {
+        int nStat = i;
+        CStringW strName = GetSATypeName(nStat);
+        if (strName.IsEmpty())
+            continue;
+        if (aSpecialRate[nStat] != 0)
+        {
+            ASObj obj(2);
+            obj.SetWStringMember("statName", strName);
+            obj.SetWStringMember("statRate", FormatRatePercent(fabs(aSpecialRate[nStat])));
+            obj.SetBoolMember("up", aSpecialRate[nStat] > 0 ? true : false);
+            arr.PushValue(obj.GetValue());
+        }
+        if (aSpecial[nStat] != 0)
+        {
+            ASObj obj(2);
+            obj.SetWStringMember("statName", strName);
+            obj.SetWStringMember("statValue", FormatInt((int)floorf(fabs(aSpecial[nStat]) + 0.5f)));
+            obj.SetBoolMember("up", aSpecial[nStat] > 0 ? true : false);
+            arr.PushValue(obj.GetValue());
+        }
+    }
+#endif  // !MS2_GMS2
     if (nScore != 0)
     {
         ASObj obj(2);
@@ -2142,7 +2648,7 @@ void ASTooltip::FUN_1409d0710(CItem* pItem)
             if (reinterpret_cast<CItemUgc*>(pUgc)->FUN_1406321a0() != 0)
             {
                 bCustom = 1;
-                strDesc = GetStringCommon(0xf3);
+                strDesc = GetStringCommon(0xf3 /*GMS2 0xf2*/);
             }
             else if (reinterpret_cast<CItemUgc*>(pItem->GetUgcInfo())->GetLookLocalPath().GetLength() > 0)
             {
@@ -2153,6 +2659,7 @@ void ASTooltip::FUN_1409d0710(CItem* pItem)
     }
     else if (pItem->FUN_140525790())
     {
+#ifndef MS2_GMS2
         MS2Ptr<ItemMusicScore> spScore = TSingleton<CItemDataTable>::GetInstance()->GetMusicScore(pItem->GetData()->GetItemId());
         if ((ItemMusicScore*)spScore != 0)
         {
@@ -2160,6 +2667,12 @@ void ASTooltip::FUN_1409d0710(CItem* pItem)
             int nMax = spScore->GetMasteryValueMax();
             strDesc = BlockFormat<int>(0x9be, nMax);
         }
+#else   // MS2_GMS2
+        CItemData* pData = pItem->GetData();
+        bCustom = 1;
+        int nMax = pData->musicScore.GetMasteryValueMax();
+        strDesc = BlockFormat(0x9de, pData->musicScore.GetMasteryValue(), nMax);
+#endif  // !MS2_GMS2
     }
     if (bCustom != 0)
         SetWStringMember("itemDescription", strDesc);
@@ -2225,12 +2738,16 @@ void ASTooltip::FUN_1409d0a80(CItem* pItem)
     else
     {
         CStringW strGuide = TSingleton<CStringTable>::GetInstance()->GetItemDescription(pItem->GetItemId(), "guideDescription");
-        if (spData->GetType() == 0x1a)
+        if (spData->GetType() == 0x1a /*GMS2 0xa && spData->GetSubtype() == 0x12*/)
         {
             int bExpiring = 0;
             const unsigned nMaxCount = 15;
             ATL::CAtlList<CStringW> list;
+#ifndef MS2_GMS2
             FUN_1409dfba0(spData, list, &bExpiring, nMaxCount, pItem->FUN_140528910());
+#else   // MS2_GMS2
+            FUN_1409dfba0(spData, list, &bExpiring, nMaxCount);
+#endif  // !MS2_GMS2
             if (!list.IsEmpty())
             {
                 CStringW strItems;
@@ -2269,19 +2786,21 @@ void ASTooltip::FUN_1409d0a80(CItem* pItem)
             }
             if (spData->IsInstallItem())
             {
+#ifndef MS2_GMS2
                 MS2Ptr<ItemHousing> spHousing = TSingleton<CItemDataTable>::GetInstance()->GetHousing(spData->GetItemId());
                 if (spHousing == 0)
                     return;
-                unsigned short nLevel = spHousing->interiorLevel;
-                unsigned nTrophyId = spHousing->trophyID;
-                unsigned nTrophyLevel = spHousing->trophyLevel;
-                int nPriceCount = spHousing->priceCount;
+#endif  // !MS2_GMS2
+                unsigned short nLevel = spHousing /*GMS2 spData*/->interiorLevel /*GMS2 housing.interiorLevel*/;
+                unsigned nTrophyId = spHousing /*GMS2 spData*/->trophyID /*GMS2 housing.trophyID*/;
+                unsigned nTrophyLevel = spHousing /*GMS2 spData*/->trophyLevel /*GMS2 housing.trophyLevel*/;
+                int nPriceCount = spHousing /*GMS2 spData*/->priceCount /*GMS2 housing.priceCount*/;
                 bool bServer = false;
                 if (FUN_140930c50())
                     bServer = true;
                 if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xdb) && nLevel > 0 && nPriceCount == 1)
                 {
-                    UGCCubeCategoryTable::InteriorPtr spInterior = TSingleton<UGCCubeCategoryTable>::GetInstance()->GetInterior(spHousing->categoryIndex);
+                    UGCCubeCategoryTable::InteriorPtr spInterior = TSingleton<UGCCubeCategoryTable>::GetInstance()->GetInterior(spHousing /*GMS2 spData*/->categoryIndex /*GMS2 housing.categoryIndex*/);
                     if (spInterior.get() != 0)
                     {
                         nLevel = nLevel > spInterior->m_nRequireLevel ? nLevel : spInterior->m_nRequireLevel;
@@ -2343,7 +2862,7 @@ void ASTooltip::FUN_1409d0a80(CItem* pItem)
             }
             else
             {
-                if (spData->GetType() == 0x19 && FUN_1409e0450(pItem->GetItemId(), pItem->FUN_140528910()) != 0)
+                if (spData->GetType /*GMS2 GetSubtype*/() == 0x19 /*GMS2 0x11*/ && FUN_1409e0450(pItem->GetItemId(), pItem->FUN_140528910()) != 0)
                 {
                     strGuide.Append(L"\n");
                     strGuide.Append(GetStringCommonByKey(L"s_item_end_time_tooltip_expiration_notice"));
@@ -2377,6 +2896,7 @@ MS2_REPLACE_METHOD(0x1409D1D30, ASTooltip, FUN_1409d1d30, 68, 0x120E11D7);
 // description or the music score text.
 // @0x1409d1d80
 void ASTooltip::FUN_1409d1d80(CItem* pItem)
+#ifndef MS2_GMS2
 {
     if (pItem == 0)
         return;
@@ -2443,11 +2963,122 @@ void ASTooltip::FUN_1409d1d80(CItem* pItem)
         return;
     }
 }
+#else   // MS2_GMS2
+{
+    if (pItem == 0)
+        return;
+    MS2Ptr<CItemEnchantInfo> spEnchant(pItem->GetStatus()->GetEnchant());
+    if (!spEnchant)
+        return;
+    MS2Ptr<CItemData> spData(pItem->GetData());
+    if (spData.IsNull())
+        return;
+    CStringW strMain = TSingleton<CStringTable>::GetInstance()->GetItemDescription(pItem->GetItemId(), "mainDescription");
+    if (strMain.GetLength() > 0)
+    {
+        ASObj row(2);
+        row.SetIntMember("type", 0);
+        row.SetWStringMember("text", strMain);
+        FUN_1409adbe0("statDescription", row.GetValue());
+        return;
+    }
+    if (pItem->IsPetItem() != 0)
+    {
+        CPetDataTable* pTable = TSingleton<CPetDataTable>::GetInstance();
+        MS2Ptr<CPetData> spPet = pTable->Find(pItem->GetData()->GetPetId());
+        if ((bool)spPet.get() && spPet->m_nType == 1)
+        {
+            CStringW strText;
+            unsigned short nLevel = pItem->GetPetLevel();
+            strText.Format(L"%s", (const wchar_t*)FUN_14028dfa0(CStringW(L"s_word_petlevel_sizeup"), nLevel));
+            ASObj row(2);
+            row.SetIntMember("type", 0);
+            row.SetWStringMember("text", strText);
+            FUN_1409adbe0("statDescription", row.GetValue());
+        }
+        return;
+    }
+    if (spData->IsFunctionName(L"ChatEmoticonAdd"))
+    {
+        CStringW strText = FUN_1409daff0(spData);
+        ASObj row(2);
+        row.SetIntMember("type", 0);
+        row.SetWStringMember("text", strText);
+        FUN_1409adbe0("statDescription", row.GetValue());
+        return;
+    }
+    else
+    {
+        int nStat = pItem->GetData()->property.representOption;
+        if (nStat < 0x23)
+        {
+            float fMinRate = pItem->GetStatus()->GetStatRate(nStat, 0, 1) + pItem->GetStatus()->GetStatRate(nStat, 0, 0);
+            float fMaxRate = pItem->GetStatus()->GetStatRate(nStat, 0, 1) + pItem->GetStatus()->GetStatRate(nStat, 0, 0);
+            __int64 nMin = pItem->GetStatus()->GetStatValue(nStat, 0, 1) + pItem->GetStatus()->GetStatValue(nStat, 0, 0);
+            __int64 nMax = pItem->GetStatus()->GetStatValue(nStat, 0, 1) + pItem->GetStatus()->GetStatValue(nStat, 0, 0);
+            if (nStat == 0x1b || nStat == 0x1c)
+            {
+                nMin = pItem->GetStatus()->GetStatValue(0x1b, 0, 1) + pItem->GetStatus()->GetStatValue(0x1b, 0, 0);
+                nMax = pItem->GetStatus()->GetStatValue(0x1c, 0, 1) + pItem->GetStatus()->GetStatValue(0x1c, 0, 0);
+                float fMin = pItem->GetStatus()->GetStatRate(0x1b, 2, 0) + pItem->GetStatus()->GetStatRate(0x1b, 1, 0);
+                float fMax = pItem->GetStatus()->GetStatRate(0x1c, 2, 0) + pItem->GetStatus()->GetStatRate(0x1c, 1, 0);
+                nMin = (__int64)((fMin + 1.0f) * (double)nMin + 0.5);
+                nMax = (__int64)((fMax + 1.0f) * (double)nMax + 0.5);
+            }
+            else if (nStat == 0x14)
+            {
+                float fMin = pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+                float fMax = pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+                nMin = (__int64)((fMin + 1.0f) * (double)nMin + 0.5);
+                nMax = (__int64)((fMax + 1.0f) * (double)nMax + 0.5);
+            }
+            else
+            {
+                fMinRate += pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+                fMaxRate += pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+            }
+            if (fMinRate != 0.0f || fMaxRate != 0.0f)
+            {
+                ASObj obj(2);
+                obj.SetIntMember("type", 2);
+                obj.SetWStringMember("title", GetStatCommonText(nStat));
+                obj.SetIntMember("extraup", 0);
+                obj.SetWStringMember("min", FormatRatePercent(fMinRate));
+                obj.SetWStringMember("max", FormatRatePercent(fMaxRate));
+                FUN_1409adbe0("statDescription", obj.GetValue());
+            }
+            else if (nMin != 0 || nMax != 0)
+            {
+                ASObj obj(2);
+                obj.SetIntMember("type", 2);
+                obj.SetWStringMember("title", GetStatCommonText(nStat));
+                obj.SetIntMember("extraup", 0);
+                obj.SetWStringMember("min", FormatInt((int)nMin));
+                obj.SetWStringMember("max", FormatInt((int)nMax));
+                FUN_1409adbe0("statDescription", obj.GetValue());
+            }
+            return;
+        }
+    }
+    if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_140337da0())
+    {
+        CStringW strText = FUN_1409da1c0(pItem);
+        if (strText.IsEmpty())
+            return;
+        ASObj row(2);
+        row.SetIntMember("type", 0);
+        row.SetWStringMember("text", strText);
+        FUN_1409adbe0("statDescription", row.GetValue());
+        return;
+    }
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1409D1D80, ASTooltip, FUN_1409d1d80, 2376, 0x9D5E3B93);
 
 // statDescription (compact layout).
 // @0x1409d26d0
 void ASTooltip::FUN_1409d26d0(CItem* pItem)
+#ifndef MS2_GMS2
 {
     if (pItem == 0)
         return;
@@ -2492,6 +3123,101 @@ void ASTooltip::FUN_1409d26d0(CItem* pItem)
         return;
     }
 }
+#else   // MS2_GMS2
+{
+    if (pItem == 0)
+        return;
+    MS2Ptr<CItemEnchantInfo> spEnchant(pItem->GetStatus()->GetEnchant());
+    if (!spEnchant)
+        return;
+    CStringW strMain = TSingleton<CStringTable>::GetInstance()->GetItemDescription(pItem->GetItemId(), "mainDescription");
+    if (strMain.GetLength() > 0)
+    {
+        ASObj row(2);
+        row.SetIntMember("type", 0);
+        row.SetWStringMember("text", strMain);
+        FUN_1409adbe0("statDescription", row.GetValue());
+        return;
+    }
+    if (pItem->IsPetItem() != 0)
+    {
+        CPetDataTable* pTable = TSingleton<CPetDataTable>::GetInstance();
+        MS2Ptr<CPetData> spPet = pTable->Find(pItem->GetData()->GetPetId());
+        if ((bool)spPet.get() && spPet->m_nType == 1)
+        {
+            CStringW strText;
+            unsigned short nLevel = pItem->GetPetLevel();
+            strText.Format(L"%s", (const wchar_t*)FUN_14028dfa0(CStringW(L"s_word_petlevel_sizeup"), nLevel));
+            ASObj row(2);
+            row.SetIntMember("type", 0);
+            row.SetWStringMember("text", strText);
+            FUN_1409adbe0("statDescription", row.GetValue());
+            return;
+        }
+    }
+    int nStat = pItem->GetData()->property.representOption;
+    if (nStat < 0x23)
+    {
+        float fMinRate = pItem->GetStatus()->GetStatRate(nStat, 0, 0);
+        float fMaxRate = pItem->GetStatus()->GetStatRate(nStat, 0, 0);
+        __int64 nMin = pItem->GetStatus()->GetStatValue(nStat, 0, 0);
+        __int64 nMax = pItem->GetStatus()->GetStatValue(nStat, 0, 0);
+        if (nStat == 0x1b || nStat == 0x1c)
+        {
+            nMin = pItem->GetStatus()->GetStatValue(0x1b, 0, 0);
+            nMax = pItem->GetStatus()->GetStatValue(0x1c, 0, 0);
+            float fMin = pItem->GetStatus()->GetStatRate(0x1b, 2, 0) + pItem->GetStatus()->GetStatRate(0x1b, 1, 0);
+            float fMax = pItem->GetStatus()->GetStatRate(0x1c, 2, 0) + pItem->GetStatus()->GetStatRate(0x1c, 1, 0);
+            nMin = (__int64)((fMin + 1.0f) * (double)nMin + 0.5);
+            nMax = (__int64)((fMax + 1.0f) * (double)nMax + 0.5);
+        }
+        else if (nStat == 0x14)
+        {
+            float fMin = pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+            float fMax = pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+            nMin = (__int64)((fMin + 1.0f) * (double)nMin + 0.5);
+            nMax = (__int64)((fMax + 1.0f) * (double)nMax + 0.5);
+        }
+        else
+        {
+            fMinRate += pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+            fMaxRate += pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+        }
+        if (fMinRate != 0.0f || fMaxRate != 0.0f)
+        {
+            ASObj obj(2);
+            obj.SetIntMember("type", 2);
+            obj.SetWStringMember("title", GetStatCommonText(nStat));
+            obj.SetIntMember("extraup", 0);
+            obj.SetWStringMember("min", FormatRatePercent(fMinRate));
+            obj.SetWStringMember("max", FormatRatePercent(fMaxRate));
+            FUN_1409adbe0("statDescription", obj.GetValue());
+        }
+        else if (nMin != 0 || nMax != 0)
+        {
+            ASObj obj(2);
+            obj.SetIntMember("type", 2);
+            obj.SetWStringMember("title", GetStatCommonText(nStat));
+            obj.SetIntMember("extraup", 0);
+            obj.SetWStringMember("min", FormatInt((int)nMin));
+            obj.SetWStringMember("max", FormatInt((int)nMax));
+            FUN_1409adbe0("statDescription", obj.GetValue());
+        }
+        return;
+    }
+    if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_140337da0())
+    {
+        CStringW strText = FUN_1409da1c0(pItem);
+        if (strText.IsEmpty())
+            return;
+        ASObj row(2);
+        row.SetIntMember("type", 0);
+        row.SetWStringMember("text", strText);
+        FUN_1409adbe0("statDescription", row.GetValue());
+        return;
+    }
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1409D26D0, ASTooltip, FUN_1409d26d0, 1490, 0xE8CE7567);
 
 // customizeColor: the dye hint of a customizable item.
@@ -2610,8 +3336,13 @@ void ASTooltip::FUN_1409d3470(CItem* pItem)
             }
         }
     }
+#ifndef MS2_GMS2
     else if (spData->GetType() == 0x10)
         str = FUN_1409da690(pItem);
+#else   // MS2_GMS2
+    else if (spData->FUN_1403441a0())
+        str = FUN_1409da690(pItem);
+#endif  // !MS2_GMS2
     else if (spData->IsFunctionName(L"ChatEmoticonAdd"))
         str = FUN_1409daa30(spData);
     if (!str.IsEmpty())
@@ -2755,6 +3486,7 @@ void ASTooltip::FUN_1409d46e0(CItem* pItem)
 }
 namespace p3hook { MS2_REPLACE_METHOD(0x1409D46E0, ASTooltip, FUN_1409d46e0, 121, 0x0809F9B2); }
 
+#ifndef MS2_GMS2
 // @0x1409d4760
 bool ASTooltip::FUN_1409d4760(CItem* pItem)
 {
@@ -2838,6 +3570,7 @@ bool ASTooltip::FUN_1409d4760(CItem* pItem)
     }
     return false;
 }
+#endif  // !MS2_GMS2
 namespace p3hook { MS2_REPLACE_METHOD(0x1409D4760, ASTooltip, FUN_1409d4760, 2550, 0x405341EB); }
 
 // @0x1409d5610
@@ -2869,7 +3602,11 @@ void ASTooltip::FUN_1409d5770(int nItemId)
     MS2Ptr<CItemData> sp = FUN_14053f870(nItemId);
     if (sp.IsNull())
         return;
+#ifndef MS2_GMS2
     SetWStringMember(s_strIconPath, FUN_14016a730(sp->GetIconPath(), 0));
+#else   // MS2_GMS2
+    SetWStringMember(s_strIconPath, FUN_14016a730(sp->property.slotIcon, 0));
+#endif  // !MS2_GMS2
 }
 namespace p3hook { MS2_REPLACE_METHOD(0x1409D5770, ASTooltip, FUN_1409d5770, 214, 0x8CD290D2); }
 
@@ -2894,9 +3631,18 @@ void ASTooltip::FUN_1409d5920(int nItemId)
     MS2Ptr<CItemData> sp = FUN_14053f870(nItemId);
     if (sp.IsNull())
         return;
-    if (sp->GetType() != 0x19)
+    if (sp->GetType /*GMS2 GetSubtype*/() != 0x19 /*GMS2 0x11*/)
         return;
+#ifndef MS2_GMS2
     int nBoxId = sp->function.GetBoxId();
+#else   // MS2_GMS2
+    unsigned nArgs = sp->function.parameter.GetArgCount();
+    int nBoxId;
+    if (nArgs != 0)
+        nBoxId = sp->function.parameter.FUN_1408d1fd0(nArgs - 1, 0);
+    else
+        nBoxId = sp->function.xml.GetUInt(L"individualDropBoxId", 0);
+#endif  // !MS2_GMS2
     if (nBoxId == 0)
         return;
     PCBase* pPc = reinterpret_cast<PCBase*>(WorldService::GetInstance()->GetLocalPlayer());
@@ -2938,16 +3684,18 @@ void ASTooltip::FUN_1409d5b70(int nItemId)
     }
     if (spData->IsInstallItem())
     {
+#ifndef MS2_GMS2
         MS2Ptr<ItemHousing> spHousing = TSingleton<CItemDataTable>::GetInstance()->GetHousing(spData->GetItemId());
         if (spHousing == 0)
             return;
-        unsigned short nLevel = spHousing->interiorLevel;
-        unsigned nTrophyId = spHousing->trophyID;
-        unsigned nTrophyLevel = spHousing->trophyLevel;
-        int nPriceCount = spHousing->priceCount;
+#endif  // !MS2_GMS2
+        unsigned short nLevel = spHousing /*GMS2 spData*/->interiorLevel /*GMS2 housing.interiorLevel*/;
+        unsigned nTrophyId = spHousing /*GMS2 spData*/->trophyID /*GMS2 housing.trophyID*/;
+        unsigned nTrophyLevel = spHousing /*GMS2 spData*/->trophyLevel /*GMS2 housing.trophyLevel*/;
+        int nPriceCount = spHousing /*GMS2 spData*/->priceCount /*GMS2 housing.priceCount*/;
         if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xdb) && nLevel > 0 && nPriceCount == 1)
         {
-            UGCCubeCategoryTable::InteriorPtr spInterior = TSingleton<UGCCubeCategoryTable>::GetInstance()->GetInterior(spHousing->categoryIndex);
+            UGCCubeCategoryTable::InteriorPtr spInterior = TSingleton<UGCCubeCategoryTable>::GetInstance()->GetInterior(spHousing /*GMS2 spData*/->categoryIndex /*GMS2 housing.categoryIndex*/);
             if (spInterior.get() != 0)
             {
                 nLevel = nLevel > spInterior->m_nRequireLevel ? nLevel : spInterior->m_nRequireLevel;
@@ -2991,7 +3739,7 @@ void ASTooltip::FUN_1409d6120(int nItemId)
         if (strMain.GetLength() != 0)
         {
             ASObj obj(2);
-            obj.SetIntMember("type", 0);
+            obj.SetIntMember /*GMS2 obj.PutInt*/("type", 0);
             obj.SetWStringMember("text", strMain);
             FUN_1409adbe0("statDescription", obj.GetValue());
             return;
@@ -3021,6 +3769,7 @@ void ASTooltip::FUN_1409d64a0(int nItemId, int nRank, int nLevel, int nAdditiona
     ASArray arr(2);
     AddItemLevelRow(&arr, nItemId, nRank, nLevel, nAdditional);
     AddLevelLimitRow(&arr, nItemId);
+#ifndef MS2_GMS2
     if (spData->IsInstallItem())
     {
         FUN_1409de140(&arr, nItemId, nRank);
@@ -3029,6 +3778,27 @@ void ASTooltip::FUN_1409d64a0(int nItemId, int nRank, int nLevel, int nAdditiona
     }
     else if (spData->FUN_14053d840())
     {
+#else   // MS2_GMS2
+    if (spData->FUN_14053cbc0())
+    {
+        FUN_1409de140(&arr, nItemId, nRank);
+    }
+    else if (spData->IsInstallItem())
+    {
+        FUN_1409de140(&arr, nItemId, nRank);
+        FUN_1409de630(&arr, nItemId);
+        FUN_1409dea00(&arr, nItemId);
+    }
+    else if (IsType2ItemId(spData->model.id))
+    {
+        if (spData->FUN_140343fa0())
+            FUN_1409de140(&arr, nItemId, nRank);
+        else
+            FUN_1409de140(&arr, nItemId, nRank);
+    }
+    else if (spData->FUN_14053d840())
+    {
+#endif  // !MS2_GMS2
         FUN_1409de140(&arr, nItemId, nRank);
         FUN_1409df760(&arr, spData);
     }
@@ -3134,6 +3904,7 @@ void ASTooltip::FUN_1409d6a40(int nItemId, __int64 nMinutes)
                 nCount = 1;
             SetWStringMember("itemUsePeriod", FUN_14028dfa0(CStringW(L"s_item_end_time_tooltip_expirationtype_monthly"), nCount));
         }
+#ifndef MS2_GMS2
         else if (!spData->period.termTag.IsEmpty())
         {
             CMsTime end = TermTagManagerCli::GetInstance()->GetEndTime(spData->period.termTag);
@@ -3144,6 +3915,7 @@ void ASTooltip::FUN_1409d6a40(int nItemId, __int64 nMinutes)
             int nMinute = end.GetMinute();
             SetWStringMember("itemUsePeriod", FormatStringId<CStringW>(0xbf, BlockFormat(0xb8, nYear, nMonth, nDay, nHour, nMinute)));
         }
+#endif  // !MS2_GMS2
     }
 }
 namespace p3hook { MS2_REPLACE_METHOD(0x1409D6A40, ASTooltip, FUN_1409d6a40, 2638, 0xD20CA894); }
@@ -3316,10 +4088,21 @@ void ASTooltip::FUN_1409d8570(CItem* pItem)
 {
     if (reinterpret_cast<CItemBreakManager*>(GetItemBreakManager())->CanBreakItem(MS2Ptr<CItem>(pItem)) == 0)
         return;
+#ifndef MS2_GMS2
     int nItemId = pItem->GetItemId();
     if (pItem->FUN_140529640() != 0)
         nItemId = pItem->FUN_140529640();
     int nSockets = 0;
+#else   // MS2_GMS2
+    int nItemId = pItem->GetItemId();
+    if (pItem->FUN_140526190() != 0)
+    {
+        ItemGachaBoxTable* pTable = TSingleton<ItemGachaBoxTable>::GetInstance();
+        if (pTable != 0)
+            nItemId = pTable->GetCoinItemID(pItem->FUN_140529640());
+    }
+    int nSockets = 0;
+#endif  // !MS2_GMS2
     if (pItem->GetSocket() != 0)
         nSockets = pItem->GetSocket()->GetOpenSlotCount();
     FUN_1409d8650(nItemId, pItem->GetRarity(), nSockets);
@@ -3327,6 +4110,7 @@ void ASTooltip::FUN_1409d8570(CItem* pItem)
 namespace p3hook { MS2_REPLACE_METHOD(0x1409D8570, ASTooltip, FUN_1409d8570, 212, 0xF9182D6C); }
 
 // @0x1409d8650
+#ifndef MS2_GMS2
 void ASTooltip::FUN_1409d8650(int nItemId, int nGrade, int nSockets)
 {
     bool bGacha = false;
@@ -3341,6 +4125,21 @@ void ASTooltip::FUN_1409d8650(int nItemId, int nGrade, int nSockets)
         return;
     FUN_1409e7460(spIngredients->FUN_14026c230());
 }
+#else   // MS2_GMS2
+// @gms 0x14053dcb0 ?FUN_1409d8650@ASTooltip@@QEAAXHHH@Z
+void ASTooltip::FUN_1409d8650(int nItemId, int nGrade, int nSockets)
+{
+    MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
+    if (spData.get() == 0)
+        return;
+    if (WorldService::GetInstance()->GetLocalPlayer() == 0)
+        return;
+    MS2SvrPtr<CIngredientContainer> spIngredients = reinterpret_cast<CItemBreakIngredientTable*>(GetItemBreakIngredientTable())->GetIngredients(nItemId, nGrade, nSockets);
+    if (spIngredients.get() == 0)
+        return;
+    FUN_1409e7460(spIngredients->FUN_14026c230());
+}
+#endif  // !MS2_GMS2
 namespace p3hook { MS2_REPLACE_METHOD(0x1409D8650, ASTooltip, FUN_1409d8650, 420, 0x50CA6567); }
 
 // @0x1409d8800
@@ -3473,6 +4272,11 @@ void ASTooltip::FUN_1409d9330(CItem* pItem, CStringW& strOut)
 {
     if (pItem == 0)
         return;
+
+#ifdef MS2_GMS2
+    if (!reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x19))
+        return;
+#endif  // MS2_GMS2
     if (pItem->CanRemakeOption(2) == 1)
     {
         if (!strOut.IsEmpty())
@@ -3514,8 +4318,15 @@ void ASTooltip::FUN_1409d95f0(CItem* pItem, CStringW& strOut)
         return;
     if (pItem->GetData() == 0)
         return;
+#ifndef MS2_GMS2
     if (!pItem->GetData()->FUN_14053d800())
         return;
+#else   // MS2_GMS2
+    if (!pItem->IsPetItem() && pItem->GetRarity() < 4)
+        return;
+    if (pItem->GetData()->property.tradableCount == 0)
+        return;
+#endif  // !MS2_GMS2
     if (pItem->FUN_140527030() != 0)
         return;
     if (FUN_140634230(MS2Ptr<CItem>(pItem)))
@@ -3632,6 +4443,7 @@ namespace p3hook { MS2_REPLACE_METHOD(0x1409D9C50, ASTooltip, FUN_1409d9c50, 723
 
 // The play count text of a music score item.
 // @0x1409d9f30
+#ifndef MS2_GMS2
 CStringW ASTooltip::FUN_1409d9f30(MS2Ptr<CItemData> spData)
 {
     CStringW str;
@@ -3649,6 +4461,23 @@ CStringW ASTooltip::FUN_1409d9f30(MS2Ptr<CItemData> spData)
         str = BlockFormat(0x9bb, nCount);
     return str;
 }
+#else   // MS2_GMS2
+// @gms 0x14053eff0 ?FUN_1409d9f30@ASTooltip@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$MS2Ptr@VCItemData@@@@@Z
+__declspec(noinline) CStringW ASTooltip::FUN_1409d9f30(MS2Ptr<CItemData> spData)
+{
+    CStringW str;
+    if (spData.get() != 0 && spData->IsScoreItem())
+    {
+        ItemMusicScore& score = spData->musicScore;
+        int nCount = score.GetPlayCount();
+        if (score.IsCustomNote())
+            str = BlockFormat(0x9dd, nCount);
+        else
+            str = BlockFormat(0x9db, nCount);
+    }
+    return CStringW(str);
+}
+#endif  // !MS2_GMS2
 namespace p4hook { MS2_REPLACE_METHOD(0x1409D9F30, ASTooltip, FUN_1409d9f30, 641, 0x5D355221); }
 
 // The period text of a music score item.
@@ -3671,6 +4500,7 @@ CStringW ASTooltip::FUN_1409da1c0(CItem* pItem)
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DA1C0, ASTooltip, FUN_1409da1c0, 513, 0x386E96EF); }
 
 // @0x1409da3d0
+#ifndef MS2_GMS2
 CStringW ASTooltip::FUN_1409da3d0(MS2Ptr<CItemData> spData)
 {
     CStringW str;
@@ -3692,6 +4522,29 @@ CStringW ASTooltip::FUN_1409da3d0(MS2Ptr<CItemData> spData)
     }
     return str;
 }
+#else   // MS2_GMS2
+// @gms 0x14053f310 ?FUN_1409da3d0@ASTooltip@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$MS2Ptr@VCItemData@@@@@Z
+CStringW ASTooltip::FUN_1409da3d0(MS2Ptr<CItemData> spData)
+{
+    CStringW str;
+    if (spData.get() != 0)
+    {
+        ItemMusicScore& score = spData->musicScore;
+        if (score.IsCustomNote())
+        {
+            int nLength = score.GetNoteLengthMax();
+            str = BlockFormat(0x9e0, nLength);
+        }
+        else
+        {
+            unsigned nSeconds = MsToSeconds(score.GetPlayTime());
+            CStringW strPeriod = FUN_141b708a0(nSeconds, true);
+            str = BlockFormat(0x9e1, score.GetRecommendCategoryName(), strPeriod);
+        }
+    }
+    return CStringW(str);
+}
+#endif  // !MS2_GMS2
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DA3D0, ASTooltip, FUN_1409da3d0, 689, 0x1A4506A2); }
 
 // The mastery recipes that use the item as an ingredient (with the owned / needed count).
@@ -3725,6 +4578,17 @@ CStringW ASTooltip::FUN_1409da690(CItem* pItem)
     return L"";
 }
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DA690, ASTooltip, FUN_1409da690, 922, 0x597922AA); }
+
+#ifdef MS2_GMS2
+CStringW FUN_140718600(const CStringW& str);
+inline CStringW CXmlData::FUN_14042cad0(const CStringW& strKey, const CStringW& strDefault)
+{
+    CStringW strValue;
+    if (!reinterpret_cast<Values*>(m_unknown18)->Lookup(strKey, strValue))
+        return strDefault;
+    return FUN_140718600(strValue);
+}
+#endif  // MS2_GMS2
 
 // @0x1409daa30
 CStringW ASTooltip::FUN_1409daa30(MS2Ptr<CItemData> spData)
@@ -3768,8 +4632,17 @@ CStringW ASTooltip::FUN_1409daa30(MS2Ptr<CItemData> spData)
         else
             str += L"\n";
     }
+#ifndef MS2_GMS2
     FUN_1409c0dc0("extraCommentAlign", "center");
     return str;
+#else   // MS2_GMS2
+    {
+        ASData data;
+        data.AddString("center");
+        ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember("extraCommentAlign", data.PopValue());
+    }
+    return str;
+#endif  // !MS2_GMS2
 }
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DAA30, ASTooltip, FUN_1409daa30, 1466, 0xEE156D83); }
 
@@ -3826,7 +4699,12 @@ MS2Ptr<AScript> ASTooltip::GetLhsTooltip()
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DB730, ASTooltip, GetLhsTooltip, 108, 0x9E63F646); }
 
 // @0x1409db7b0
+#ifndef MS2_GMS2
 void ASTooltip::SetEnablePreview(MS2Ptr<CItem> spItem)
+#else   // MS2_GMS2
+// @gms 0x1405408b0 ?SetEnablePreview@ASTooltip@@QEAAXPEAVCItem@@@Z
+void ASTooltip::SetEnablePreview(CItem* spItem)
+#endif  // !MS2_GMS2
 {
     if (!FUN_141b48950(spItem))
         return;
@@ -3895,10 +4773,17 @@ void ASTooltip::SetSkillElement(int nSkillId)
     MS2Ptr<SkillData> spSkill = SkillDataTableCli::GetInstance()->GetSkillData(nSkillId);
     if (!spSkill)
         return;
+#ifndef MS2_GMS2
     unsigned nElement = spSkill->GetElement();
     int ids[8] = {0, 0x5c4, 0x5c5, 0x5c6, 0x5c7, 0x5c8, 0x5c9, 0};
     if ((int)nElement >= 8)
         return;
+#else   // MS2_GMS2
+    unsigned nElement = spSkill->m_basic.m_kinds.m_eElement;
+    int ids[8] = {0, 0x5df, 0x5e0, 0x5e1, 0x5e2, 0x5e3, 0x5e4, 0};
+    if (nElement >= 8)
+        return;
+#endif  // !MS2_GMS2
     ASObj obj(2);
     obj.SetMemberUInt("type", nElement);
     obj.SetWStringMember("text", GetStringCommon(ids[nElement]));
@@ -3912,9 +4797,23 @@ void ASTooltip::SetSkillIconPath(int nSkillId)
     MS2Ptr<SkillData> spSkill = SkillDataTableCli::GetInstance()->GetSkillData(nSkillId);
     if (!spSkill)
         return;
-    SetStringMember(s_strIconPath, spSkill->m_strIcon);
+    SetStringMember(s_strIconPath, spSkill->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/);
 }
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DBEF0, ASTooltip, SetSkillIconPath, 165, 0x9B19764E); }
+
+#ifdef MS2_GMS2
+// The preview movie of the skill, unless the tooltip belongs to the skill window (flag 0x40).
+// @gms 0x140540f80 ?SetSkillMovie@ASTooltip@@QEAAXH@Z
+void ASTooltip::SetSkillMovie(int nSkillId)
+{
+    if (GetFlags() & 0x40)
+        return;
+    MS2Ptr<SkillData> spSkill = SkillDataTableCli::GetInstance()->GetSkillData(nSkillId);
+    if (!spSkill)
+        return;
+    SetStringMember(s_strSkillMovie, spSkill->m_basic.m_ui.m_strMovie);
+}
+#endif  // MS2_GMS2
 
 // The quick slot hint of an active skill the player has learnt.
 // @0x1409dbfa0
@@ -3925,8 +4824,13 @@ void ASTooltip::FUN_1409dbfa0(int nSkillId)
     MS2Ptr<SkillData> spSkill = SkillDataTableCli::GetInstance()->GetSkillData(nSkillId);
     if (!spSkill)
         return;
-    if (spSkill->FUN_1407e9de0())
+#ifndef MS2_GMS2
+    if (spSkill->FUN_1407e9de0 /*GMS2 m_basic.m_kinds.IsPassive*/())
         return;
+#else   // MS2_GMS2
+    if (spSkill->m_basic.m_kinds.m_eMainType == 1)
+        return;
+#endif  // !MS2_GMS2
     JobSystem* pJob = reinterpret_cast<JobSystem*>(reinterpret_cast<PC*>(FUN_1409c6540())->GetJobSystem());
     if (pJob->vfunc_2(nSkillId))
     {
@@ -3952,25 +4856,41 @@ void ASTooltip::FUN_1409dc1f0(int nSkillId, unsigned short nLevel)
     MS2Ptr<SkillData> spSkill = SkillDataTableCli::GetInstance()->GetSkillData(nSkillId);
     if (spSkill == 0)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<SkillLevelData> spLevel = spSkill->GetLevelData(nLevel);
+#else   // MS2_GMS2
+    MS2Ptr<SkillLevelData> spLevel = SkillDataTableCli::GetSkillLevelData(nSkillId, nLevel);
+#endif  // !MS2_GMS2
     if (spLevel == 0)
         return;
     CStringW strLevel;
     strLevel = BlockFormat(0x57e, nLevel);
-    if (spSkill->FUN_1407e9ac0() == nLevel)
+    if (spSkill->FUN_1407e9ac0 /*GMS2 GetMaxLevel*/() == nLevel)
         strLevel += GetStringCommon(0x79b);
     CStringW strSp;
+#ifndef MS2_GMS2
     if (spLevel->m_nSp > 0)
         strSp.Format(L"%s %d", (const wchar_t*)GetStringCommon(0x490), spLevel->m_nSp);
+#else   // MS2_GMS2
+    __int64 nSp = spLevel->m_consume.m_arrStat[7];
+    if (nSp > 0)
+        strSp.Format(L"%s %d", (const wchar_t*)GetStringCommon(0x4a3), nSp);
+#endif  // !MS2_GMS2
     CStringW strEp;
+#ifndef MS2_GMS2
     if (spLevel->m_nEp > 0)
         strEp.Format(L"%s %d", (const wchar_t*)GetStringCommon(0x491), spLevel->m_nEp);
+#else   // MS2_GMS2
+    __int64 nEp = spLevel->m_consume.m_arrStat[10];
+    if (nEp > 0)
+        strEp.Format(L"%s %d", (const wchar_t*)GetStringCommon(0x4a4), nEp);
+#endif  // !MS2_GMS2
     CStringW strCooltime;
     int nCooltime = (int)spLevel->GetCooldown();
     if (nCooltime > 0)
         strCooltime = BlockFormat(0x583, nCooltime);
     ASObj obj(2);
-    obj.SetIntMember("type", 1);
+    obj.SetIntMember /*GMS2 obj.PutInt*/("type", 1);
     obj.SetWStringMember("level", strLevel);
     obj.SetWStringMember("statSP", strSp);
     obj.SetWStringMember("statEP", strEp);
@@ -3986,16 +4906,29 @@ void ASTooltip::FUN_1409dc700(int nSkillId, unsigned short nLevel)
     MS2Ptr<SkillData> spSkill = SkillDataTableCli::GetInstance()->GetSkillData(nSkillId);
     if (!spSkill)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<SkillLevelData> spLevel = spSkill->GetLevelData(nLevel);
+#else   // MS2_GMS2
+    MS2Ptr<SkillLevelData> spLevel = SkillDataTableCli::GetSkillLevelData(nSkillId, nLevel);
+#endif  // !MS2_GMS2
     if (!spLevel)
         return;
     ASArray rows(2);
     {
         CStringW str;
+#ifndef MS2_GMS2
         if (!spSkill->FUN_1407e9de0())
             str = GetStringCommon(0x5c1);
         else
             str = GetStringCommon(0x5c2);
+#else   // MS2_GMS2
+        if (spSkill->m_basic.m_kinds.m_eMainType == 0)
+            str = GetStringCommon(0x5db);
+        if (spSkill->m_basic.m_kinds.m_eMainType == 1)
+            str = GetStringCommon(0x5dc);
+        if (spSkill->m_basic.m_kinds.m_eMainType == 2)
+            str = GetStringCommon(0x5dd);
+#endif  // !MS2_GMS2
         if (!str.IsEmpty())
         {
             ASObj row(2);
@@ -4005,9 +4938,9 @@ void ASTooltip::FUN_1409dc700(int nSkillId, unsigned short nLevel)
         }
     }
     unsigned nRange = spSkill->GetRangeType();
-    unsigned nAttack = spSkill->m_eAttackType;
-    int rangeIds[3] = {0, 0x597, 0x598};
-    int attackIds[3] = {0, 0x5c3, 0x596};
+    unsigned nAttack = spSkill->m_eAttackType /*GMS2 m_basic.m_ui.m_eAttackType*/;
+    int rangeIds[3] = {0, 0x597 /*GMS2 0x5b1*/, 0x598 /*GMS2 0x5b2*/};
+    int attackIds[3 /*GMS2 4*/] = {0, 0x5c3 /*GMS2 0x5de*/, 0x596 /*GMS2 0x5b0*/};
     {
         CStringW str;
         if (rangeIds[nRange] != 0)
@@ -4042,7 +4975,11 @@ void ASTooltip::FUN_1409dc700(int nSkillId, unsigned short nLevel)
     {
         int nAllowed = 0;
         CStringW str(L"");
+#ifndef MS2_GMS2
         FUN_1409e6d00(nRight, nLeft, spSkill->m_condition.m_arrWeapon, nAllowed, str);
+#else   // MS2_GMS2
+        FUN_1409e6d00(nRight, nLeft, reinterpret_cast<ATL::CAtlArray<Unk_SkillWeapon>&>(spLevel->m_beginCondition.m_arrWeapon), nAllowed, str);
+#endif  // !MS2_GMS2
         if (!str.IsEmpty())
         {
             ASObj row(2);
@@ -4051,6 +4988,38 @@ void ASTooltip::FUN_1409dc700(int nSkillId, unsigned short nLevel)
             rows.PushValue(row.GetValue());
         }
     }
+
+#ifdef MS2_GMS2
+    {
+        int nAllowed = 0;
+        CStringW str(L"");
+        FUN_1409e68a0(reinterpret_cast<PC*>(FUN_1409c6540())->GetJobGroupId(), spLevel->m_beginCondition.m_arrJob, nAllowed, str);
+        if (!str.IsEmpty())
+        {
+            ASObj row(2);
+            row.SetWStringMember("text", str);
+            row.FUN_1409c0dc0("color", nAllowed != 0 ? "aaaaaa" : "ff4040");
+            rows.PushValue(row.GetValue());
+        }
+    }
+    // the achievements a skill level asks for: only for the own player
+    if (FUN_1409c6540() != 0)
+    {
+        void* pMyPC = 0;
+        if (reinterpret_cast<PCBase*>(FUN_1409c6540())->TypeCast(0x6200004, &pMyPC) && pMyPC != 0)
+        {
+            CStringW str(L"");
+            if (FUN_1409e7080(reinterpret_cast<ATL::CAtlArray<unsigned long>&>(spLevel->m_beginCondition.m_arrRequireAchieveCodes),
+                    reinterpret_cast<ATL::CAtlArray<int>&>(spLevel->m_beginCondition.m_arrRequireAchieveGrades), str) && !str.IsEmpty())
+            {
+                ASObj row(2);
+                row.SetWStringMember("text", str);
+                row.FUN_1409c0dc0("color", "ff4040");
+                rows.PushValue(row.GetValue());
+            }
+        }
+    }
+#endif  // MS2_GMS2
     FUN_1409adbe0("extraDescription", rows.GetValue());
 }
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DC700, ASTooltip, FUN_1409dc700, 2045, 0x705AB547); }
@@ -4061,6 +5030,7 @@ void ASTooltip::FUN_1409dcf10(int nSkillId, unsigned short nLevel, int bFromDial
     MS2Ptr<SkillData> spSkill = SkillDataTableCli::GetInstance()->GetSkillData(nSkillId);
     if (!spSkill)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<JobData> spJob = reinterpret_cast<JobSystem*>(reinterpret_cast<PC*>(FUN_1409c6540())->GetJobSystem())->GetJobData();
     if (spJob == 0)
         return;
@@ -4073,21 +5043,33 @@ void ASTooltip::FUN_1409dcf10(int nSkillId, unsigned short nLevel, int bFromDial
     }
     if (!spRequire->HasRequirement())
         return;
+#else   // MS2_GMS2
+    MS2Ptr<SkillLevelData> spLevel = SkillDataTableCli::GetInstance()->GetSkillLevelData(nSkillId, nLevel);
+    if (!spLevel)
+        return;
+    const Unk_SkillRequirement* pNeed = (const Unk_SkillRequirement*)spLevel.get();
+    if (pNeed->m_nLevel == 0 && pNeed->m_skillIds.GetCount() == 0 && pNeed->m_questIds.GetCount() == 0)
+        return;
+#endif  // !MS2_GMS2
     ASArray rows(2);
     {
         ASObj row(2);
         row.SetWStringMember("text", GetStringCommonByKey(L"s_word_learn_require_condition"));
-        row.FUN_1409c0dc0("color", "aaaaaa");
+        row.FUN_1409c0dc0 /*GMS2 row.PutString*/("color", "aaaaaa");
         rows.PushValue(row.GetValue());
     }
+#ifndef MS2_GMS2
     unsigned short nRequireLevel = spRequire->GetRequireLevel(nLevel);
+#else   // MS2_GMS2
+    unsigned short nRequireLevel = pNeed->m_nLevel;
+#endif  // !MS2_GMS2
     if (nRequireLevel > 0)
     {
         // vfunc_78 is the level (an unsigned short in the exe's view of this slot)
         int nAllowed = static_cast<unsigned short>(reinterpret_cast<PCBase*>(FUN_1409c6540())->vfunc_78()) >= nRequireLevel;
         ASObj row(2);
         row.SetWStringMember("text", FUN_14028dfa0(CStringW(L"s_word_require_player_level"), nRequireLevel));
-        row.FUN_1409c0dc0("color", nAllowed != 0 ? "ffd400" : "ff4040");
+        row.FUN_1409c0dc0 /*GMS2 row.PutString*/("color", nAllowed != 0 ? "ffd400" : "ff4040");
         rows.PushValue(row.GetValue());
     }
     {
@@ -4098,8 +5080,13 @@ void ASTooltip::FUN_1409dcf10(int nSkillId, unsigned short nLevel, int bFromDial
             if (pDialog != 0)
                 spSim = pDialog->GetSimulator();
         }
+#ifndef MS2_GMS2
         ATL::CAtlArray<unsigned>& ids = spRequire->m_requireSkillIDs;
         ATL::CAtlArray<unsigned short>& levels = spRequire->m_requireSkillLevels;
+#else   // MS2_GMS2
+        const ATL::CAtlArray<unsigned>& ids = pNeed->m_skillIds;
+        const ATL::CAtlArray<unsigned short>& levels = pNeed->m_skillLevels;
+#endif  // !MS2_GMS2
         for (unsigned i = 0; i < ids.GetCount(); i++)
         {
             MS2Ptr<JobSkill> spJobSkill(0);
@@ -4119,20 +5106,37 @@ void ASTooltip::FUN_1409dcf10(int nSkillId, unsigned short nLevel, int bFromDial
                 str = FUN_14028dfa0(CStringW(L"s_word_require_skill_level_without_leveloption"), str);
             ASObj row(2);
             row.SetWStringMember("text", str);
-            row.FUN_1409c0dc0("color", nAllowed != 0 ? "ffd400" : "ff4040");
+            row.FUN_1409c0dc0 /*GMS2 row.PutString*/("color", nAllowed != 0 ? "ffd400" : "ff4040");
             rows.PushValue(row.GetValue());
         }
     }
+#ifndef MS2_GMS2
     MyPC* pPC = reinterpret_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pPC != 0 && spRequire->m_requireQuestID != 0)
     {
         CStringW str = FUN_14028dfa0(CStringW(L"s_word_require_quest_completed"), GetQuestName(spRequire->m_requireQuestID));
         int bCompleted = reinterpret_cast<CQuestManagerCommon*>(&reinterpret_cast<Unk_TooltipQuestHolder*>(pPC->GetQuestManager())->m_quests)->IsQuestRewarded(spRequire->m_requireQuestID);
         ASObj row(2);
-        row.SetWStringMember("text", str);
+        row.SetWStringMember /*GMS2 row.PutWString*/("text", str);
         row.FUN_1409c0dc0("color", bCompleted != 0 ? "ffd400" : "ff4040");
         rows.PushValue(row.GetValue());
     }
+#else   // MS2_GMS2
+    MyPC* pPC = reinterpret_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
+    if (pPC != 0)
+    {
+        for (unsigned i = 0; i < pNeed->m_questIds.GetCount(); i++)
+        {
+            unsigned nQuest = pNeed->m_questIds[i];
+            CStringW str = FUN_14028dfa0(CStringW(L"s_word_require_quest_completed"), GetQuestName(nQuest));
+            int bCompleted = reinterpret_cast<CQuestManagerCommon*>(&reinterpret_cast<Unk_TooltipQuestHolder*>(pPC->GetQuestManager())->m_quests)->IsQuestRewarded(nQuest);
+            ASObj row(2);
+            row.SetWStringMember("text", str);
+            row.FUN_1409c0dc0("color", bCompleted != 0 ? "ffd400" : "ff4040");
+            rows.PushValue(row.GetValue());
+        }
+    }
+#endif  // !MS2_GMS2
     FUN_1409adbe0("requireDescription", rows.GetValue());
 }
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DCF10, ASTooltip, FUN_1409dcf10, 3355, 0x74CB32AB); }
@@ -4262,11 +5266,15 @@ namespace p4hook { MS2_REPLACE_METHOD(0x1409DE630, ASTooltip, FUN_1409de630, 955
 // @0x1409dea00
 void ASTooltip::FUN_1409dea00(ASArray* pRows, int nItemId)
 {
+#ifndef MS2_GMS2
     MS2Ptr<ItemHousing> spHousing = CItemDataTable::GetInstance()->GetHousing(nItemId);
+#else   // MS2_GMS2
+    MS2Ptr<CItemData> spHousing = FUN_14053f870(nItemId);
+#endif  // !MS2_GMS2
     if (spHousing == 0)
         return;
     ASObj row(2);
-    row.SetWStringMember("text", FormatStringId<CStringW>(0x6f8, ((CStringTable*)(Unk_CommandStrings*)(CStringTable::GetInstance()))->FUN_141811980(0x32, spHousing->categoryIndex)));
+    row.SetWStringMember("text", FormatStringId<CStringW>(0x6f8, ((CStringTable*)(Unk_CommandStrings*)(CStringTable::GetInstance()))->FUN_141811980(0x32, spHousing->categoryIndex /*GMS2 housing.categoryIndex*/)));
     row.FUN_1409c0dc0("color", "aaaaaa");
     pRows->PushValue(row.GetValue());
 }
@@ -4315,6 +5323,7 @@ void ASTooltip::AddItemLevelRow(ASArray* pRows, int nItemId, int nRarity, int nL
         return;
     if (!spData->FUN_14053cbc0())
         return;
+#ifndef MS2_GMS2
     if (spData->HasSkinType())
         return;
     int nBase = nLevel - nAdditional;
@@ -4324,6 +5333,17 @@ void ASTooltip::AddItemLevelRow(ASArray* pRows, int nItemId, int nRarity, int nL
         nBase = spData->FUN_14053f0d0(nRarity);
         nAdd = 0;
     }
+#else   // MS2_GMS2
+    if (spData->HasSkinType() == 1)
+        return;
+    float fScore = (float)spData->property.gearScore;
+    int nSubtype = spData->GetEquipSubtype();
+    unsigned nLimit = spData->limit.levelLimit;
+    int nBase = nLevel - nAdditional;
+    int nAdd = nAdditional;
+    if (nLevel <= 0)
+        ((CLua*)GetLuaClient())->CalcItemLevel(fScore, nRarity, nSubtype, 0, nLimit, &nBase, &nAdd);
+#endif  // !MS2_GMS2
     CStringW str;
     if (nAdd > 0)
         str = FUN_14028dfa0(CStringW(L"s_common_item_level_with_value_additional"), nBase, nAdd);
@@ -4347,13 +5367,22 @@ void ASTooltip::AddLevelLimitRow(ASArray* pRows, int nItemId)
         return;
     if (!spData->FUN_14053c8b0())
         return;
+#ifndef MS2_GMS2
     if (spData->limit.levelLimit == 1)
+#else   // MS2_GMS2
+    if (spData->limit.levelLimit == 1 && spData->limit.levelLimitMax == 0)
+#endif  // !MS2_GMS2
         return;
     PCBase* pOwner = reinterpret_cast<PCBase*>(FUN_1409c6540());
     unsigned short nLevel = (unsigned short)pOwner->vfunc_78();
-    int bAllowed = spData->IsLevelAllowed(nLevel);
+    int bAllowed = spData->IsLevelAllowed /*GMS2 FUN_1403436a0*/(nLevel);
     CStringW str;
     str.Format(L"%s %d", (const wchar_t*)GetStringCommon(0x589), spData->limit.levelLimit);
+
+#ifdef MS2_GMS2
+    if (spData->limit.levelLimitMax != 0)
+        str.AppendFormat(L" ~ %d", spData->limit.levelLimitMax);
+#endif  // MS2_GMS2
     ASObj row(2);
     row.SetWStringMember("text", str);
     row.FUN_1409c0dc0("color", bAllowed ? "aaaaaa" : "ff4040");
@@ -4420,7 +5449,11 @@ CStringW ASTooltip::FUN_1409df920(MS2Ptr<CItemData> spData)
         return L"";
     if (spData->cubeTextureName.mesh.GetLength() != 0)
         return GetStringCommon(0x58c);
+#ifndef MS2_GMS2
     if (spData->HasSkinType())
+#else   // MS2_GMS2
+    if (spData->property.skin != 0)
+#endif  // !MS2_GMS2
         return GetStringCommon(0x594);
     return L"";
 }
@@ -4450,6 +5483,26 @@ int ASTooltip::FUN_1409dfae0(CItem* pItem)
 {
     if (pItem == 0)
         return 0;
+
+#ifdef MS2_GMS2
+    if (pItem->IsEquipped() != 0)
+    {
+        CItemData* pData = pItem->GetData();
+        if (pData != 0)
+        {
+            if (pData->property.tradableCount > 0 && pData->property.tradableCountDeduction > 0)
+                return 0;
+            Unk_ItemOwnerRef* pOwnerRef = pItem->GetTransfer();
+            if (pOwnerRef != 0 && pOwnerRef->GetType() == 7)
+            {
+                if (!reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xa8) && pItem->GetRarity() < 3)
+                    return 0;
+                if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xb4) && pItem->GetRarity() >= 4)
+                    return 0;
+            }
+        }
+    }
+#endif  // MS2_GMS2
     Unk_ItemOwnerRef* pTransfer = pItem->GetTransfer();
     if (pTransfer == 0)
         return 0;
@@ -4464,6 +5517,7 @@ int ASTooltip::FUN_1409dfae0(CItem* pItem)
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DFAE0, ASTooltip, FUN_1409dfae0, 175, 0xE08D17A2); }
 
 // @0x1409dfba0
+#ifndef MS2_GMS2
 void ASTooltip::FUN_1409dfba0(MS2Ptr<CItemData> spData, ATL::CAtlList<CStringW>& list, int* pExpiring, unsigned nMax,
     __int64 nExpiry)
 {
@@ -4555,6 +5609,84 @@ void ASTooltip::FUN_1409dfba0(MS2Ptr<CItemData> spData, ATL::CAtlList<CStringW>&
         list.AddTail(FUN_14183e9c0(str, drop.vfunc_o18_1()));
     }
 }
+#else   // MS2_GMS2
+// The boxes come from the item function's arguments (or its xml values); no life kinds and no "follows the end date" here.
+// @gms 0x1405451a0 ?FUN_1409dfba0@ASTooltip@@QEAAXV?$MS2Ptr@VCItemData@@@@AEAV?$CAtlList@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@@ATL@@PEAHI@Z
+void ASTooltip::FUN_1409dfba0(MS2Ptr<CItemData> spData, ATL::CAtlList<CStringW>& list, int* pExpiring, unsigned nMax)
+{
+    std::vector<ItemDropResult> drops;
+    ItemDropContext ctx;
+    PCBase* pOwner = reinterpret_cast<PCBase*>(FUN_1409c6540());
+    if (pOwner != 0)
+    {
+        ctx.m_gender = reinterpret_cast<PC*>(pOwner)->GetGender();
+        ctx.m_job = reinterpret_cast<PC*>(pOwner)->GetJobGroupId();
+    }
+    if (spData->function.parameter.GetArgCount() != 0)
+    {
+        int nBoxId = 0;
+        if (spData->function.name == L"OpenItemBox")
+            nBoxId = spData->function.parameter.FUN_1408d1fd0(3, 0);
+        else if (spData->function.name == L"OpenItemBoxWithKey")
+            nBoxId = spData->function.parameter.FUN_1408d1fd0(5, 0);
+        else if (spData->function.name == L"OpenGachaBox")
+        {
+            ItemGachaBoxTable* pTable = ItemGachaBoxTable::GetInstance();
+            if (pTable != 0)
+                nBoxId = pTable->GetIndividualDropBoxID(spData->function.parameter.FUN_1408d1fd0(0, 0));
+        }
+        TSingleton<ItemDropTable>::GetInstance()->GetBoxItems(nBoxId, ctx, drops, true);
+    }
+    else
+    {
+        std::vector<int> common = spData->function.xml.GetIntArray(L"commonBoxId", std::vector<int>());
+        std::vector<int> uncommon = spData->function.xml.GetIntArray(L"unCommonBoxId", std::vector<int>());
+        int nIndividual = spData->function.xml.GetInt(L"individualDropBoxId", 0);
+        for (size_t i = 0; i < common.size(); ++i)
+            TSingleton<ItemDropTable>::GetInstance()->GetBoxItems(common[i], ctx, drops, true);
+        for (size_t i = 0; i < uncommon.size(); ++i)
+            TSingleton<ItemDropTable>::GetInstance()->GetBoxItems(uncommon[i], ctx, drops, true);
+        TSingleton<ItemDropTable>::GetInstance()->GetBoxItems(nIndividual, ctx, drops, true);
+    }
+    std::vector<ItemDropResult> picked;
+    {
+        ATL::CAtlList<CStringW> names(10);
+        std::sort(drops.begin(), drops.end(), FUN_1409e7a40);
+        for (std::vector<ItemDropResult>::iterator it = drops.begin(); it != drops.end(); ++it)
+        {
+            ItemDropResult drop = *it;
+            MS2Ptr<CItemData> spItem = FUN_14053f870(drop.m_itemId);
+            if (spItem == 0)
+                continue;
+            CStringW strName = ((CStringTable*)(Unk_CommandStrings*)(CStringTable::GetInstance()))->FUN_141811980(1, drop.m_itemId);
+            if (names.Find(strName) != 0)
+                continue;
+            if (spItem->HasPeriod())
+                *pExpiring = 1;
+            if (drop.m_tooltip != 1 && picked.size() >= nMax)
+                continue;
+            names.AddTail(strName);
+            picked.push_back(drop);
+        }
+    }
+    std::sort(picked.begin(), picked.end(), FUN_1409e7930);
+    for (std::vector<ItemDropResult>::iterator it = picked.begin(); it != picked.end(); ++it)
+    {
+        ItemDropResult drop = *it;
+        MS2Ptr<CItemData> spItem = FUN_14053f870(drop.m_itemId);
+        if (spItem == 0)
+            continue;
+        CStringW strName = ((CStringTable*)(Unk_CommandStrings*)(CStringTable::GetInstance()))->FUN_141811980(1, drop.m_itemId);
+        CStringW str;
+        if (spItem->HasPeriod())
+            str.Format(L"- %s\n",
+                (const wchar_t*)FUN_14028dfa0(CStringW(L"s_item_end_time_tooltip_expiration_prefix"), strName));
+        else
+            str.Format(L"- %s\n", (const wchar_t*)strName);
+        list.AddTail(FUN_14183e9c0(str, drop.vfunc_o18_1()));
+    }
+}
+#endif  // !MS2_GMS2
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DFBA0, ASTooltip, FUN_1409dfba0, 2207, 0xAB580EF8); }
 
 
@@ -4566,8 +5698,9 @@ int ASTooltip::FUN_1409e0450(int nItemId, __int64 nExpiry)
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == 0)
         return 0;
-    if (spData->GetType() != 0x19)
+    if (spData->GetType /*GMS2 GetSubtype*/() != 0x19 /*GMS2 0x11*/)
         return 0;
+#ifndef MS2_GMS2
     bool bFollowEndDate = false;
     int nBoxId = 0;
     unsigned nArgs = ((ItemFunctionArgs&)(spData->function.parameter)).GetArgCount();
@@ -4582,6 +5715,14 @@ int ASTooltip::FUN_1409e0450(int nItemId, __int64 nExpiry)
         bool bDefault = false;
         bFollowEndDate = spData->function.xml.GetBool(L"isFollowEndDate", bDefault);
     }
+#else   // MS2_GMS2
+    int nBoxId;
+    unsigned nArgs = spData->function.parameter.GetArgCount();
+    if (nArgs != 0)
+        nBoxId = spData->function.parameter.FUN_1408d1fd0(nArgs - 1, 0);
+    else
+        nBoxId = spData->function.xml.GetUInt(L"individualDropBoxId", 0);
+#endif  // !MS2_GMS2
     if (nBoxId == 0)
         return 0;
     PCBase* pPc = reinterpret_cast<PCBase*>(WorldService::GetInstance()->GetLocalPlayer());
@@ -4601,6 +5742,7 @@ int ASTooltip::FUN_1409e0450(int nItemId, __int64 nExpiry)
             continue;
         if (pDrop->HasItemLife() || spItem->HasPeriod())
             return 1;
+#ifndef MS2_GMS2
         int nLifeType = 0;
         if (pDrop->m_itemLife)
             nLifeType = pDrop->m_itemLife->m_type;
@@ -4608,12 +5750,22 @@ int ASTooltip::FUN_1409e0450(int nItemId, __int64 nExpiry)
         bool bExpiring = IsExpiring(bFollowEndDate, nExpiry, spData->period.expirationType, nLifeType, pItem->period.expirationType);
         if (bExpiring)
             return 1;
+#endif  // !MS2_GMS2
     }
     return 0;
 }
 namespace p5hook { MS2_REPLACE_METHOD(0x1409E0450, ASTooltip, FUN_1409e0450, 1192, 0x235C66A5); }
 
 
+
+#ifdef MS2_GMS2
+// @gms 0x140546020 ?gms2_FormatStatCommonText@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z
+CStringW gms2_FormatStatCommonText(int nStat)
+{
+    return StringFormat((const wchar_t*)GetStatCommonText(nStat));
+}
+CStringW gms2_GetStatRateText(unsigned nStat);     // stat.cpp
+#endif  // MS2_GMS2
 // @0x1409e0900
 CStringW FormatInt(int n)
 {
@@ -4655,11 +5807,19 @@ CStringW FormatTenthsPercent(int nTenths)
 namespace p5hook { MS2_REPLACE(0x1409E0B40, FormatTenthsPercent, 167, 0x15562167); }
 
 // @0x1409e0bf0
+#ifndef MS2_GMS2
 CStringW FUN_1409e0bf0(int nStat, int nTenths)
 {
     CStringW str = StringFormat((const wchar_t*)GetStatValueText(nStat), (float)nTenths / 10.0f);
     return str;
 }
+#else   // MS2_GMS2
+CStringW FUN_1409e0bf0(int nStat, float fRate)
+{
+    CStringW str = StringFormat((const wchar_t*)gms2_GetStatRateText(nStat), fRate * 100.0f);
+    return str;
+}
+#endif  // !MS2_GMS2
 namespace p5hook { MS2_REPLACE(0x1409E0BF0, FUN_1409e0bf0, 173, 0x06299A49); }
 
 // @0x1409e0cb0
@@ -4725,7 +5885,7 @@ int ASTooltip::FUN_1409e0d40(CItem* pItem)
     SetPetEvolution(pItem);
     FUN_1409d46a0(pItem);
     FUN_1409d46e0(pItem);
-    bool bSkill = spData->FUN_14053e900() == 0xb ? true : false;
+    bool bSkill = spData->FUN_14053e900 /*GMS2 GetGemSystem*/() == 0xb ? true : false;
     SetItemPetSkin(bSkill);
     unsigned nFlags = GetFlags();
     if ((nFlags & 0x80) != 0 || (nFlags & 4) != 0)
@@ -4846,7 +6006,7 @@ int ASTooltip::FUN_1409e1770(int nItemId, int nRank)
     FUN_1409d8650(nItemId, nRank, 0);
     FUN_1409d7630(nItemId);
     FUN_1409d77b0(nItemId);
-    bool bSkill = spData->FUN_14053e900() == 0xb ? true : false;
+    bool bSkill = spData->FUN_14053e900 /*GMS2 GetGemSystem*/() == 0xb ? true : false;
     SetItemPetSkin(bSkill);
     unsigned nFlags = GetFlags();
     if ((nFlags & 0x40) != 0 || (nFlags & 2) != 0)
@@ -4881,7 +6041,7 @@ int ASTooltip::FUN_1409e1c50(unsigned nSkillId, unsigned short nLevel, int n)
     CStringW strSuffix(L"");
     do
     {
-        unsigned nTooltipId = spSkill->m_nTooltip;
+        unsigned nTooltipId = spSkill->m_nTooltip /*GMS2 m_basic.m_ui.m_nTooltip*/;
         if (nTooltipId == 0)
             break;
         unsigned short nTooltipLevel = nLevel;
@@ -4898,12 +6058,20 @@ int ASTooltip::FUN_1409e1c50(unsigned nSkillId, unsigned short nLevel, int n)
         nSkillId = nTooltipId;
         nLevel = nTooltipLevel;
     } while (0);
+#ifndef MS2_GMS2
     MS2Ptr<SkillLevelData> spLevelData = spSkill->GetLevelData(nLevel);
+#else   // MS2_GMS2
+    MS2Ptr<SkillLevelData> spLevelData = SkillDataTableCli::GetSkillLevelData(nSkillId, nLevel);
+#endif  // !MS2_GMS2
     if (!spLevelData)
         return 0;
     SetTooltipClass("export_common_tooltip_kindsSkill");
     SetSkillIconPath(nOrigId);
     SetSkillName(nSkillId, strSuffix);
+
+#ifdef MS2_GMS2
+    SetSkillMovie(nSkillId);
+#endif  // MS2_GMS2
     SetSkillElement(nSkillId);
     FUN_1409dbfa0(nOrigId);
     SetSkillDescription(nSkillId, nLevel);
@@ -4927,8 +6095,16 @@ int ASTooltip::FUN_1409e1ff0(CItem* pItem, int nSkillId)
     if (lhs.FUN_1409e0d40(pItem) != 0)
         FUN_1409adbe0("lhsTooltip", lhs.GetValue());
     ASTooltip rhs((void*)FUN_1409c6540(), GetFlags(), 2);
+#ifndef MS2_GMS2
     if (FUN_1409e1b80(&rhs, nSkillId, 0) != 0)
         FUN_1409adbe0("rhsTooltip", rhs.GetValue());
+#else   // MS2_GMS2
+    if (FUN_1409e1b80(&rhs, nSkillId, 0) != 0)
+    {
+        rhs.SetSkillMovie(nSkillId);
+        FUN_1409adbe0("rhsTooltip", rhs.GetValue());
+    }
+#endif  // !MS2_GMS2
     return 1;
 }
 // not hooked: constructs local ASTooltip objects with the DLL-compiled ctor (functional, own vftable reference)
@@ -4975,6 +6151,7 @@ namespace p5hook { MS2_REPLACE_METHOD(0x1409E2630, ASTooltip, FUN_1409e2630, 116
 
 // The buff (additional effect) tooltip; pSkillAttr is an AdditionalLevelData.
 // @0x1409e2750
+#ifndef MS2_GMS2
 int ASTooltip::FUN_1409e2750(void* pSkillAttr, int a1, unsigned a2)
 {
     if (pSkillAttr == 0)
@@ -5010,6 +6187,42 @@ int ASTooltip::FUN_1409e2750(void* pSkillAttr, int a1, unsigned a2)
     SetMaxWidth(0x198);
     return 1;
 }
+#else   // MS2_GMS2
+int ASTooltip::FUN_1409e2750(MS2Ptr<AdditionalLevelData> pSkillAttr, int a1, unsigned a2)
+{
+    if (pSkillAttr == 0)
+        return 0;
+    CStringW strText;
+    if (pSkillAttr->IsBuff())
+        strText = StringFormat(L"<FONT color='#00AEFF'>{0}</FONT>\n", pSkillAttr->GetName());
+    else
+        strText = StringFormat(L"<FONT color='#FF4040'>{0}</FONT>\n", pSkillAttr->GetName());
+    CStringW strDesc = pSkillAttr->GetTooltipDescription();
+    if (a2 > 0 && pSkillAttr->m_nDurationTick > 0)
+    {
+        if (!pSkillAttr->IsHideBuffIcon())
+        {
+            CTimeSpan span((__int64)FUN_14028d280(a2));
+            CStringW strTime = FormatTimeSpan(span, true, true, true, true);
+            if (strTime.IsEmpty() && a2 > 0 && a2 < 1000)
+            {
+                float fSec = (float)a2 / 1000.0f;
+                strTime = FUN_14028dfa0(CStringW(L"s_common_millisec"), fSec);
+            }
+            CStringW strRemain = StringFormat((const wchar_t*)GetStringCommon(0x5ea), strTime);
+            strDesc.Append(StringFormat(L"\n\n{0}", strRemain));
+        }
+    }
+    strText.Append(strDesc);
+    SetTooltipClass("export_common_tooltip_tooltipText");
+    SetText(strText);
+    SetOnDelay(0);
+    SetOffDelay(0);
+    SetTooltipAlign(a1);
+    SetMaxWidth(0x198);
+    return 1;
+}
+#endif  // !MS2_GMS2
 namespace p5hook { MS2_REPLACE_METHOD(0x1409E2750, ASTooltip, FUN_1409e2750, 1517, 0x92AA5002); }
 
 // @0x1409e2d50
@@ -5133,7 +6346,7 @@ CStringW FUN_1409e34e0(MS2Ptr<CItem> spItem)
         Unk_OptionTextMap mapTexts(10);
         if (bPet != 0 && nKind == 2)
         {
-            spOption->FUN_1405cb900(nKind, mapTexts);
+            spOption->FUN_1405cb900(nKind /*GMS2 nKind, 3*/, mapTexts);
         }
         else
         {
@@ -5292,7 +6505,7 @@ void FUN_1409e4950(MS2Ptr<CItem> spItem, CStringW& strOut, bool* pBest)
         Unk_OptionTextMap mapTexts(10);
         if (bPet != 0)
         {
-            spOption->FUN_1405cb900(2, mapTexts);
+            spOption->FUN_1405cb900(2 /*GMS2 2, 3*/, mapTexts);
         }
         else
         {
@@ -5379,7 +6592,11 @@ namespace p5hook { MS2_REPLACE(0x1409E5320, FUN_1409e5320, 284, 0xCE0B0243); }
 // @0x1409e6010
 CStringW GetOptionKindLabel(int nKind, CItem* pItem)
 {
+#ifndef MS2_GMS2
     if (nKind == 0 && pItem->IsPetItem() != 0)
+#else   // MS2_GMS2
+    if ((unsigned)nKind <= 1 && pItem->IsPetItem() != 0)
+#endif  // !MS2_GMS2
     {
         CStringW strKey(L"s_tooltip_itemoption_kinds_constant_pet");
         return GetStringCommonByKey(strKey);
@@ -5394,6 +6611,7 @@ CStringW GetOptionKindLabel(int nKind, CItem* pItem)
 // not hooked: reads s_wsKindLabel (filled by FUN_1409e5480 in the exe; the DLL copy stays empty)
 
 // The trade / bind / move limit lines of an item, joined with strSeparator.
+#ifndef MS2_GMS2
 // @0x1409e6120
 CStringW FUN_1409e6120(CItem* pItem, int nTradeable, int nPersonal, int nBindable, int nBindOnGet, const CStringW& strSeparator, int nCount, CStringW strBindName, int nRemainOnly)
 {
@@ -5474,13 +6692,86 @@ CStringW FUN_1409e6120(CItem* pItem, int nTradeable, int nPersonal, int nBindabl
     return strText;
 }
 namespace p5hook { MS2_REPLACE(0x1409E6120, FUN_1409e6120, 1901, 0x31228E7E); }
+#else   // MS2_GMS2
+// @gms 0x14054dd90 ?FUN_1409e6120@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HHHHAEBV12@HV12@HHHH_J1@Z
+CStringW FUN_1409e6120(int nTradeable, int nPersonal, int nBindable, int nBindOnGet, const CStringW& strSeparator, int nCount, CStringW strBindName, int nRemainOnly, int nTransferType, int nRarity, int nMoveDisabled, __int64 nOwnerId, CStringW strOwner)
+{
+    CStringW strText;
+    if (nRemainOnly != 0)
+        strText = BlockFormat<int>(0x538, nCount);
+    else if (nTradeable == 1 && nCount > 0)
+    {
+        if (nPersonal != 0)
+            strText = BlockFormat<int>(0x536, nCount);
+        else
+            strText = BlockFormat<int>(0x537, nCount);
+    }
+    else if (nPersonal == 0 && nTradeable == 0)
+        strText = GetStringCommon(0x533);
+    else if (nPersonal == 0)
+        strText = GetStringCommon(0x531);
+    else if (nTradeable == 0)
+        strText = GetStringCommon(0x532);
+    if (nBindable == 1)
+    {
+        if (nBindOnGet == 1)
+        {
+            if (!strText.IsEmpty())
+                strText += strSeparator;
+            strText += FormatStringId<CStringW>(0x53a, strBindName);
+        }
+        else
+        {
+            CStringW strBind = BlockFormat(0x539);
+            switch (nTransferType)
+            {
+            case 2:
+                strBind = GetStringCommonByKey(L"s_word_item_limit_bind_get");
+                break;
+            case 3:
+                strBind = GetStringCommonByKey(L"s_word_item_limit_bind_equip");
+                break;
+            case 4:
+                strBind = GetStringCommonByKey(L"s_word_item_limit_bind_use");
+                break;
+            case 5:
+                strBind = GetStringCommonByKey(L"s_word_item_limit_bind_trade");
+                break;
+            case 7:
+                if (!reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xa8) && nRarity < 3)
+                    strBind = GetStringCommon(0x539);
+                else if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xb4) && nRarity >= 4)
+                    strBind = GetStringCommon(0x539);
+                else
+                    strBind = GetStringCommonByKey(L"s_word_item_limit_bind_pet");
+                break;
+            }
+            if (!strText.IsEmpty())
+                strText += strSeparator;
+            strText += strBind;
+        }
+    }
+    if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xe4) && nMoveDisabled == 1)
+    {
+        if (!strText.IsEmpty())
+            strText += strSeparator;
+        if (nOwnerId != 0)
+            strText += FUN_14028dfa0(CStringW(L"s_word_item_limit_moveDisable_store_in"), strOwner);
+        else
+            strText += GetStringCommonByKey(L"s_word_item_limit_moveDisable");
+    }
+    return strText;
+}
+#endif  // !MS2_GMS2
 
 // The "enabled jobs" line; nAllowed is set when the player's job (or the beginner job 1) is in the list.
 // @0x1409e68a0
 void FUN_1409e68a0(int nJob, ATL::CAtlArray<unsigned>& jobs, int& nAllowed, CStringW& strOut)
 {
+#ifndef MS2_GMS2
     if (nJob == 1)
         nJob = 10;
+#endif  // !MS2_GMS2
     CStringW strList;
     for (unsigned i = 0; i < jobs.GetCount(); i++)
     {
@@ -5661,7 +6952,11 @@ void ASTooltip::FUN_1409e7460(Unk_IngVec* pIngredients)
         MS2Ptr<CItemData> spData = FUN_14053f870(spIng->m_a);
         if (spData == 0)
             continue;
+#ifndef MS2_GMS2
         if (!spData->IsPieceItem() && !spData->IsCoinItem() && spData->GetType() != 0xf)
+#else   // MS2_GMS2
+        if (!spData->IsPieceItem() && !spData->IsCoinItem() && !spData->FUN_140344160())
+#endif  // !MS2_GMS2
             continue;
         ASObj row(2);
 #ifdef __clang__
@@ -5727,6 +7022,7 @@ const int& GetAtOrDefault(const CAtlArray<int>& arr, int nIndex, const int& nDef
     return arr[nIndex];
 }
 
+#ifndef MS2_GMS2
 // @0x1409e8560
 CString CXmlData::GetString(const CStringW& strKey, const CString& strDefault)
 {
@@ -5762,6 +7058,7 @@ bool CXmlData::GetBool(const CStringW& strKey, const bool& bDefault)
         return bDefault;
     return ParseBoolW(strValue);
 }
+#endif  // !MS2_GMS2
 
 // @0x1409eb1d0
 void ASObj::FUN_1409eb1d0(const char* szName, const ASArray& arr)

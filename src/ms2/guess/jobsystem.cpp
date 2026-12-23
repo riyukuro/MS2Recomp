@@ -20,6 +20,7 @@
 // MS2-PIN: ?_Unchecked_end@?$vector@IV?$allocator@I@std@@@std@@QEAAPEAIXZ 0x140642190 ; unique
 // MS2-PIN: ?lower_bound@?$_Hash@V?$_Umap_traits@IV?$MS2Ptr@VJobSkill@@@@V?$_Uhash_compare@IU?$hash@I@std@@U?$equal_to@I@2@@std@@V?$allocator@U?$pair@$$CBIV?$MS2Ptr@VJobSkill@@@@@std@@@3@$0A@@std@@@std@@QEAA?AV?$_List_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBIV?$MS2Ptr@VJobSkill@@@@@std@@@std@@@std@@@2@AEBI@Z 0x1406430a0 ; unique
 // MS2-PINS-END tplpin
+#ifndef MS2_GMS2
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\jobsystem.cpp"   // guessed (no asserts)
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/commonfiles/jobtable.h"
@@ -511,3 +512,4 @@ void JobSystem::SyncSubSkills(JobSkillPtr spSkill)
 // @0x140643530
 MS2_EMIT_CRT_MEMMOVE_S_COPY(1);
 
+#endif  // !MS2_GMS2

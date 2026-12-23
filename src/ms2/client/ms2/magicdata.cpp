@@ -157,6 +157,11 @@ typedef ATL::CAtlMap<unsigned, Unk_MagicListPtr> Unk_MagicTable;
 // ---- the unit's statics, in exe order ----
 static CCacheData s_magicCache;
 static CLockCriticalSection s_magicLock;
+
+#ifdef MS2_GMS2
+extern int DAT_1439ed00c;                                               // the table caches are enabled
+int g_nReloadMagicData = 0;                                             // developer dialog: read the file at every lookup
+#endif  // MS2_GMS2
 #ifndef MS2_HOOK_DLL   // s_magics: the exe's object at 0x143adca50, which other units reach as DAT_143adca50 (the hook DLL binds it)
 Unk_MagicTable DAT_143adca50(17, .75f, .25f, 2.25f, 10);
 #else
@@ -174,6 +179,10 @@ extern Unk_MagicTable DAT_143adca50;
 #include "ms2/commonfiles/contentshutdown.h"
 #include "ms2/placeholder/clientconstants.h"
 #include "ms2/commonfiles/npcdata.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/featuremanager.h"
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/equipitem.h"    // C3: CEquipItem::GetItem
 #include "ms2/client/ms2/ridee.h"    // C3: efd::SmartPointer<Ridee>
 #include <NiTransform.h>    // C3: NiTransform::operator= (0x140a35c30)
@@ -207,6 +216,7 @@ float FUN_1407680d0(class Unk_Random*);   // C3: was FUN_1407680d0
 // @0x14145bd70
 CMagicData::CMagicData()
 {
+#ifndef MS2_GMS2
     m_ptFireOffset = DAT_143b01a60;
     m_ptFireFixed = DAT_143b01a60;
     m_nRotation = 1;
@@ -234,6 +244,35 @@ CMagicData::CMagicData()
     m_nIgnorePhysxTestInitPosition = 0;
     m_nIgnoreCancelAtSpawnTime = 0;
     m_nTraceTargetOffsetPos = 0;
+#else   // MS2_GMS2
+    m_ptDirection = DAT_143a08ce8;
+    m_ptFireOffset = DAT_143b01a60;
+    m_ptFireFixed = DAT_143b01a60;
+    m_fLifeTime = 0;
+    m_fDelayTime = 0;
+    m_fSpawnTime = 0;
+    m_nIgnoreCancelAtSpawnTime = 0;
+    m_fVelocity = 0;
+    m_fDistance = 0;
+    m_fNonTargetMoveDistance = 0;
+    m_fDestroyTime = 0;
+    m_fSpeed = 0;
+    m_fDirRotZ = 0;
+    m_ptControl[0] = DAT_143b01a60;
+    m_ptControl[1] = DAT_143b01a60;
+    m_ptControlEnd = DAT_143b01a60;
+    m_fControlRate = 0;
+    m_nLookAtType = 0;
+    m_nCatmullRom = 0;
+    m_fTraceTargetDuration = 0;
+    m_nTraceTargetOffsetPos = 0;
+    m_nRotation = 1;
+    m_nExplosionByDestroy = 1;
+    m_nIgnorePhysxTestInitPosition = 0;
+    m_nPiercingAttackInterval = 0;
+    m_nPiercingAttackMaxTargetCount = 0;
+    m_nMoveEndHoldDuration = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14145c030
@@ -264,8 +303,13 @@ MS2_REPLACE_METHOD(0x14145C180, CMagicData, HasControlPoints, 188, 0x4477E028);
 Unk_MagicListPtr FUN_14145c250(unsigned nMagicId)
 {
     Unk_CriticalSectionLock lock(s_magicLock, 1);
+#ifndef MS2_GMS2
     if (FUN_1401d1320(&s_magicCache))
         FUN_14145c4b0();
+#else   // MS2_GMS2
+    if (DAT_1439ed00c == 0 || DAT_143adca50.IsEmpty() || g_nReloadMagicData != 0 || FUN_1401d1320(&s_magicCache))
+        LoadMagicPath();
+#endif  // !MS2_GMS2
     Unk_MagicListPtr list(0);
     DAT_143adca50.Lookup(nMagicId, list);
     return list;
@@ -278,8 +322,13 @@ Unk_SocketPtr<CMagicData> FUN_14145c300(unsigned nMagicId, int nIndex);
 Unk_SocketPtr<CMagicData> FUN_14145c300(unsigned nMagicId, int nIndex)
 {
     Unk_CriticalSectionLock lock(s_magicLock, 1);
+#ifndef MS2_GMS2
     if (FUN_1401d1320(&s_magicCache))
         FUN_14145c4b0();
+#else   // MS2_GMS2
+    if (DAT_1439ed00c == 0 || DAT_143adca50.IsEmpty() || g_nReloadMagicData != 0 || FUN_1401d1320(&s_magicCache))
+        LoadMagicPath();
+#endif  // !MS2_GMS2
     Unk_MagicListPtr list(0);
     if (DAT_143adca50.Lookup(nMagicId, list)) {
         if (list->IsEmpty())
@@ -301,8 +350,15 @@ void FUN_14145c4b0()
 // @0x14145c4d0
 int LoadMagicPath()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(s_magicLock, 1);
     DAT_143adca50.RemoveAll();
+#else   // MS2_GMS2
+    {
+        Unk_CriticalSectionLock lock(s_magicLock, 1);
+        DAT_143adca50.RemoveAll();
+    }
+#endif  // !MS2_GMS2
     CString strPath;
     strPath.Format("./data/xml/table/magicPath.xml");
     TiXmlDocument doc;
@@ -314,8 +370,10 @@ int LoadMagicPath()
         Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, L"xml 형식이 잘못 되었습니다[<ms2> {0}]", strPath);
         return 0;
     }
+#ifndef MS2_GMS2
     std::set<int> seenIds;
     std::vector<int> duplicateIds;
+#endif  // !MS2_GMS2
     for (TiXmlElement* pType = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(pRoot)->FirstChild("type")); pType; pType = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(pType)->NextSibling("type"))) {
         int nId = 0;
         XmlGetAttr((class TiXmlElement*)(pType), "id", nId);
@@ -325,10 +383,14 @@ int LoadMagicPath()
             *reinterpret_cast<efd::Point3*>(&data->m_ptFireOffset) = FUN_14028f060(CString(reinterpret_cast<TiXmlElement*>(pMove)->Attribute("fireOffsetPosition")));
             *reinterpret_cast<efd::Point3*>(&data->m_ptFireFixed) = FUN_14028f060(CString(reinterpret_cast<TiXmlElement*>(pMove)->Attribute("fireFixedPosition")));
             data->m_strFireNode = Unk_ReadString(reinterpret_cast<Unk_XmlNode*>(pMove), "fireNode", CString(""));
+#ifndef MS2_GMS2
             CString strDirection;
             XmlGetAttr((class TiXmlElement*)(pMove), "direction", strDirection);
             if (!strDirection.IsEmpty())
                 *reinterpret_cast<efd::Point3*>(&data->m_ptDirection) = FUN_14028f060(CString(strDirection));
+#else   // MS2_GMS2
+            *reinterpret_cast<efd::Point3*>(&data->m_ptDirection) = FUN_14028f060(CString(reinterpret_cast<TiXmlElement*>(pMove)->Attribute("direction")));
+#endif  // !MS2_GMS2
             efd::Point3::UnitizeVector(reinterpret_cast<efd::Point3&>(data->m_ptDirection));
             XmlGetAttr((class TiXmlElement*)(pMove), "dirRotZDegree", data->m_fDirRotZ);
             *reinterpret_cast<efd::Point3*>(&data->m_ptControl[0]) = FUN_14028f060(CString(reinterpret_cast<TiXmlElement*>(pMove)->Attribute("controlValue0")));
@@ -357,6 +419,7 @@ int LoadMagicPath()
                 data->m_fSpeed = data->m_fDistance / data->m_fVelocity;
             list->Add(data);
         }
+#ifndef MS2_GMS2
         DAT_143adca50.SetAt(nId, list);
         if (seenIds.find(nId) == seenIds.end())
             seenIds.insert(nId);
@@ -372,6 +435,13 @@ int LoadMagicPath()
     Unk_SocketPtr<CMagicData> defaultData(new CMagicData);
     defaultList->Add(defaultData);
     DAT_143adca50.SetAt(nDefaultId, defaultList);
+#else   // MS2_GMS2
+        {
+            Unk_CriticalSectionLock lock(s_magicLock, 1);
+            DAT_143adca50.SetAt(nId, list);
+        }
+    }
+#endif  // !MS2_GMS2
     return 1;
 }
 #endif
@@ -386,17 +456,21 @@ CMagic::CMagic()
     , m_map220(17, .75f, .25f, 2.25f, 10)
     , m_n268(0)
     , m_n538(0)
+#ifndef MS2_GMS2
     , m_nCollision(0)
+#endif  // !MS2_GMS2
 {
 }
 
 // @0x14145d390
 CMagic::~CMagic()
 {
+#ifndef MS2_GMS2
     if (m_nCollision) {
         FUN_141469a90()->Touch(m_nCollision);
         m_nCollision = 0;
     }
+#endif  // !MS2_GMS2
     TSingleton<CEffectService>::GetInstance()->FUN_1411a6060(m_nEffectId);
     m_nEffectId = 0;
     for (int i = 0; i < 16; ++i) {
@@ -435,6 +509,7 @@ struct Unk_MagicSkillRow {
     int m_n38;                                                      // +0x38 aim type of the projectile
     char m_pad3c[4];
     int m_n40;                                                      // +0x40 spawn a hit marker
+#ifndef MS2_GMS2
     char m_pad44[0x58];
     float m_f9c;                                                    // +0x9c height offset
     char m_pada0[0x10];
@@ -469,6 +544,40 @@ struct Unk_MagicSkillRow {
     int m_n200;                                                     // +0x200 entity type that is skipped
     char m_pad204[0x6c];
     CString m_str270;                                               // +0x270 beam effect
+#else   // MS2_GMS2
+    int m_n44;                                                      // +0x44 spawn a hit marker
+    char m_pad48[0x64];
+    float m_f9c;                                                    // +0xac height offset
+    char m_padb0[0x10];
+    float m_fb0;                                                    // +0xc0 height offset
+    char m_padc4[8];
+    unsigned m_nCC;                                                 // +0xcc flags (2: sort the hits)
+    char m_padd0[0x38];
+    Unk_MagicRowFlag m_flag100;                                     // +0x108
+    int m_n10c;                                                     // +0x114
+    int m_n110;                                                     // +0x118
+    char m_pad11c[8];
+    int m_n11c;                                                     // +0x124
+    int m_n120;                                                     // +0x128
+    Vector3 m_ptBox;                                                // +0x12c
+    Vector3 m_ptBoxSize;                                            // +0x138
+    char m_pad144[0xc];
+    CString m_str148;                                               // +0x150
+    CString m_strRay;                                               // +0x158 effect along the ray
+    CString m_str150;                                               // +0x160
+    CString m_str158;                                               // +0x168
+    CString m_str160;                                               // +0x170
+    char m_pad178[0x18];
+    CString m_str188;                                               // +0x190
+    char m_pad198[0xc];
+    char m_b19c;                                                    // +0x1a4
+    char m_pad1a5[3];
+    int m_n1a0;                                                     // +0x1a8
+    char m_pad1ac[0x5c];
+    int m_n208;                                                     // +0x208 jumping targets are not hit
+    char m_pad20c[0x8c];
+    CString m_str270;                                               // +0x298
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_MagicSkillRow, m_n28, 0x28);
 MS2_CHECK_OFFSET(Unk_MagicSkillRow, m_nCC, 0xcc);
@@ -512,6 +621,7 @@ struct Unk_MagicTag : public CPtred {
     int m_nCasterId;                                                // +0x28
     int m_nOwnerId;                                                 // +0x2c
     int m_nTimeMode;                                                // +0x30
+#ifndef MS2_GMS2
     char m_pad34[4];
     Unk_MagicAttackerPtr m_spAttacker;                              // +0x38
     Unk_MagicSrcPtr m_spSrc;                                        // +0x48 the skill source (16 byte handle, pointer in the second word)
@@ -527,7 +637,27 @@ struct Unk_MagicTag : public CPtred {
     int m_n84;                                                      // +0x84
     int m_nStartTick;                                               // +0x88
     int m_n8c;                                                      // +0x8c
+#else   // MS2_GMS2
+    char m_pad34[0xc];
+    Unk_MagicAttackerPtr m_spAttacker;                              // +0x40
+    Unk_MagicSrcPtr m_spSrc;                                        // +0x50
+    int m_nSrcLevel;                                                // +0x60
+    Vector3 m_ptDefaultDir;                                         // +0x64
+    char m_pad70[8];
+    Unk_MagicLinkPtr m_spLinked;                                    // +0x78 the cast this one continues
+    int m_nStartTick;                                               // +0x88
+    int m_n84;                                                      // +0x8c
+    union {
+        int m_nSrcIndex;                                            // +0x90
+        unsigned char m_b5c;
+    };
+    int m_n8c;                                                      // +0x94
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     char m_setHit[0x20];                                            // +0x90 the hit set (FUN_14101ac20)
+#else   // MS2_GMS2
+    char m_setHit[0x18];                                            // +0x98 (the record of a hit has the same places from +0xb0 on)
+#endif  // !MS2_GMS2
     ATL::CAtlArray<Unk_MagicHitRef*> m_arrB0;                       // +0xb0 the hit records (empty: the hit is not played yet)
 }; class Unk_FcTag : public Unk_MagicTag {};   // C3: MS2Ptr<Unk_FcTag> (Unk_MagicTagPtr) reaches the record through this view
 MS2_SOCKETPTR_DIRECT(Unk_MagicTag)
@@ -647,6 +777,7 @@ public:
     int IsUpdateEnabled() const;
 };
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: member view for the former free stand-ins
 {
 public:
@@ -656,6 +787,9 @@ public:
     void SetLookupId(int);
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 float GetDistance(Vector3 a, Vector3 b);                 // distance
 bool FUN_1410a82b0(struct Unk_NullableFloat*);   // C3: was FUN_1410a82b0
 __int64 FUN_1410a7630();   // the magic service (CMagicService*)
@@ -814,7 +948,7 @@ template <> NpcDataCli* MS2Ptr<NpcDataCli>::operator->() const;           // 0x1
 class CNpc : public GameObject { public: MS2Ptr<NpcDataCli> GetNpcData(); };   // C3: view of the real class
 class Unk_MagicNpc : public Unk_MagicEntity { public: };
 class Unk_CameraTargetEntity* FUN_140a38a00(class Unk_BossObject*);   // C3: was FUN_140a38a00
-float FUN_14109ace0();                                                      // random in [-1, 1]
+float /*GMS2 __forceinline float FUN_14109ace0() { return -1.0f + (2.0f * (float)rand()) / 32767.0f; } float*/ FUN_14109ace0();                                                      // random in [-1, 1]
 #define DAT_143a08cf8 (*(Vector3*)&efd::Point3::UNIT_Z) // C3: was extern Vector3 DAT_143a08cf8; the up axis
 
 // ---- callees of the hit-effect spawner (unit-local; names invented) ----
@@ -1176,6 +1310,10 @@ struct Unk_FillTargetCtx : public CPtred {
     Vector3 m_ptOwner;                                      // +0x20 the caster's position
     char m_pad2c[4];
     char m_aHits[0x20];                                             // +0x30 CAtlArray<Unk_MagicHitRef> of the picked entities
+
+#ifdef MS2_GMS2
+    Unk_MagicSrcPtr m_spSkillData;                                  // +0x50 the skill
+#endif  // MS2_GMS2
     Unk_MagicSrcPtr m_spSrc;                                        // +0x50 the skill source
     int m_n60;
     int m_nSrcLevel;                                                // +0x64
@@ -1190,7 +1328,7 @@ MS2_CHECK_SIZE(Unk_FillTargetCtx, 0x88);
 MS2_CHECK_OFFSET(Unk_FillTargetCtx, m_aHits, 0x30);
 MS2_CHECK_OFFSET(Unk_FillTargetCtx, m_spSrc, 0x50);
 // stateskill.h's CFillTargetContext, sized for the new-expression only (the fields go through Unk_FillTargetCtx).
-class CFillTargetContext : public CPtred { public: CFillTargetContext(); char m_pad[0x88 - sizeof(CPtred)]; };
+class CFillTargetContext : public CPtred { public: CFillTargetContext(); char m_pad[0x88 /*GMS2 0x98*/ - sizeof(CPtred)]; };
 MS2_CHECK_SIZE(CFillTargetContext, 0x88);
 class StateSkill   // C3: member view (stateskill.h)
 {
@@ -1242,6 +1380,10 @@ void CMagic::FUN_141462900(unsigned nNow)
             Unk_SocketPtr<Unk_FillTargetCtx> spCtx(reinterpret_cast<Unk_FillTargetCtx*>(new CFillTargetContext()));
             spCtx->m_pOwner = pOwner;
             spCtx->m_ptOwner = pOwner->vf18_GetPosition();
+
+#ifdef MS2_GMS2
+            *reinterpret_cast<MS2Ptr<SkillLevelData>*>(&spCtx->m_spSkillData) = *reinterpret_cast<const MS2Ptr<SkillLevelData>*>(&m_spSkill->m_spAttacker);
+#endif  // MS2_GMS2
             *reinterpret_cast<MS2Ptr<SkillLevelData>*>(&spCtx->m_spSrc) = *reinterpret_cast<const MS2Ptr<SkillLevelData>*>(&m_spSkill->m_spSrc);
             spCtx->m_n60 = 0;
             spCtx->m_nSrcIndex = m_spSkill->m_nSrcIndex;
@@ -1567,6 +1709,7 @@ void CMagic::FUN_1414607e0(unsigned nNow)
     Unk_MagicEntity* pOwner = reinterpret_cast<Unk_MagicEntity*>(WorldService::GetInstance()->FindPCById(m_spSkill->m_nOwnerId));
     if (pOwner == NULL)
         return;
+#ifndef MS2_GMS2
     efd::SmartPointer<CSkillMagicControlGuide> kLookup = WorldService::GetInstance()->FindRefObject(m_spSkill->m_nTagId);
     if (kLookup == (CSkillMagicControlGuide*)0)
         return;
@@ -1576,6 +1719,16 @@ void CMagic::FUN_1414607e0(unsigned nNow)
     ptNew.z = reinterpret_cast<Unk_MagicEntity*>(kLookup.data())->vf18_GetPosition().z;
     SetPosition(ptNew);
     SetDirection(reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(((GameObject*)kLookup.data())->GetForwardDirection())));
+#else   // MS2_GMS2
+    CSkillMagicControlGuide* pGuide = efd::DynamicCast<CSkillMagicControlGuide>(((PC*)(void*)pOwner)->GetGuide(2));
+    if (pGuide == NULL)
+        return;
+    Vector3 ptNew = m_ptCurrent;
+    ptNew.x = reinterpret_cast<Unk_MagicEntity*>(pGuide)->vf18_GetPosition().x + m_ptB8.x;
+    ptNew.y = reinterpret_cast<Unk_MagicEntity*>(pGuide)->vf18_GetPosition().y + m_ptB8.y;
+    SetPosition(ptNew);
+    SetDirection(reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(((GameObject*)pGuide)->GetForwardDirection())));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1414607e0, CMagic, FUN_1414607e0, 496, 0x890BF44E);
 
@@ -1596,7 +1749,7 @@ void CMagic::FUN_141462490(unsigned nNow)
     const Unk_MagicSkillRow* pRow = reinterpret_cast<const Unk_MagicSkillRow*>(reinterpret_cast<SkillTargetRecord*>(m_spSkill.operator->())->GetAttackData());
     if (pRow == NULL)
         return;
-    if (!pRow->m_flag100.FUN_1407dfbb0() && pRow->m_n40 == 0)
+    if (!pRow->m_flag100.FUN_1407dfbb0() && pRow->m_n40 /*GMS2 m_n44*/ == 0)
         return;
     if (m_n1D0 != 0)
         return;
@@ -1610,9 +1763,13 @@ void CMagic::FUN_141462490(unsigned nNow)
             return;
     }
     if (reinterpret_cast<SkillTargetRecord*>(m_spSkill.operator->())->FUN_141759090() == 0) {
+#ifndef MS2_GMS2
         int nLife = reinterpret_cast<SkillTargetRecord*>(m_spSkill.operator->())->GetStartTick() + (int)FUN_14028d260(m_data.m_fDelayTime);
         unsigned nDue = nLife - reinterpret_cast<Unk_MagicTime*>(TSingleton<CMainSystem>::GetInstance())->FUN_1414734a0();
-        if (nNow >= nDue) {
+#else   // MS2_GMS2
+        int nDue = reinterpret_cast<SkillTargetRecord*>(m_spSkill.operator->())->GetStartTick() - reinterpret_cast<Unk_MagicTime*>(TSingleton<CMainSystem>::GetInstance())->FUN_1414734a0();
+#endif  // !MS2_GMS2
+        if (nNow >= nDue /*GMS2 (unsigned)(nDue + (int)FUN_14028d260(m_data.m_fDelayTime))*/) {
             m_n1D0 = 1;
             WorldService::GetInstance()->FUN_141bc3470(Unk_MagicValPtr(m_spVal), Unk_MagicTagPtr(m_spSkill));
             ((CFunctionCubeService*)GetFunctionCubeService())->SetTagArea(Unk_MagicValPtr(m_spVal), Unk_MagicTagPtr(m_spSkill));
@@ -1641,7 +1798,11 @@ void CMagic::FUN_141463960()
     Unk_MagicEntity* pOwner = reinterpret_cast<Unk_MagicEntity*>(WorldService::GetInstance()->FUN_141bd1200(m_spSkill->m_nOwnerId));
     if (pOwner == NULL)
         return;
+#ifndef MS2_GMS2
     if (((class PCBase*)(struct Unk_MagicEntity*)(pOwner))->IsDead() != 0)
+#else   // MS2_GMS2
+    if (((class PCBase*)(struct Unk_MagicEntity*)(pOwner))->IsDeadState() != 0)
+#endif  // !MS2_GMS2
         return;
     FUN_1414609e0();
     int nCaster = m_spSkill->m_nCasterId;
@@ -1766,6 +1927,10 @@ void CMagic::FUN_141464d00(unsigned nNow, const Unk_MagicSkillRow* pRow)
     Unk_SocketPtr<Unk_FillTargetCtx> spCtx(reinterpret_cast<Unk_FillTargetCtx*>(new CFillTargetContext()));
     spCtx->m_pOwner = pOwner;
     spCtx->m_ptOwner = pOwner->vf18_GetPosition();
+
+#ifdef MS2_GMS2
+    *reinterpret_cast<MS2Ptr<SkillLevelData>*>(&spCtx->m_spSkillData) = *reinterpret_cast<const MS2Ptr<SkillLevelData>*>(&m_spSkill->m_spAttacker);
+#endif  // MS2_GMS2
     *reinterpret_cast<MS2Ptr<SkillLevelData>*>(&spCtx->m_spSrc) = *reinterpret_cast<const MS2Ptr<SkillLevelData>*>(&m_spSkill->m_spSrc);
     spCtx->m_n60 = 0;
     spCtx->m_nSrcIndex = m_spSkill->m_nSrcIndex;
@@ -1920,11 +2085,15 @@ void CMagic::FUN_141465b30(unsigned nNow, const Unk_MagicSkillRow* pRow)
                 return;
         } else if (pRow->m_flag100.m_nPad2 == 1) {
         }
-    } else if (pRow->m_flag100.FUN_1407dfbb0() && pRow->m_n200 != 0) {
+    } else if (pRow->m_flag100.FUN_1407dfbb0() && pRow->m_n200 /*GMS2 m_n208*/ != 0) {
         ATL::CAtlArray<efd::SmartPointer<GameObject> > aKeep;
         for (unsigned i = 0; i < reinterpret_cast<Unk_MagicHitArr*>(&spCtx->m_arr30)->GetCount(); ++i) {
             Unk_MagicEntity* pHit = reinterpret_cast<Unk_MagicEntity*>(efd::DynamicCast<PC, Unk_WsC_GameObj>(*reinterpret_cast<efd::SmartPointer<Unk_WsC_GameObj>*>(&(*reinterpret_cast<Unk_MagicHitArr*>(&spCtx->m_arr30))[i])));
+#ifndef MS2_GMS2
             if (pHit != NULL && ((class PCBase*)(struct Unk_MagicEntity*)(pHit))->GetCurStateId() == pRow->m_n200)
+#else   // MS2_GMS2
+            if (pHit != NULL && ((class PCBase*)(struct Unk_MagicEntity*)(pHit))->GetCurStateId() == 6)
+#endif  // !MS2_GMS2
                 continue;
             reinterpret_cast<Unk_MagicHitArr*>(&aKeep)->Add((*reinterpret_cast<Unk_MagicHitArr*>(&spCtx->m_arr30))[i]);
         }
@@ -1985,6 +2154,7 @@ void CMagic::FUN_141465b30(unsigned nNow, const Unk_MagicSkillRow* pRow)
         m_data.m_fVelocity = m_data.m_fVelocity * 1.2f;
         m_ptTarget = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(m_ptCurrent) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<Vector3&>(ptSide))) * m_data.m_fVelocity * m_fRemainTime));
         m_n26C = 0;
+#ifndef MS2_GMS2
         if (reinterpret_cast<CContentShutdown*>(&((struct Unk_MagicConfig*)FUN_14025e7b0())->m_flags)->Get((CContentShutdown::Content)0x73) == 0) {
             NiTransform kXform;
             kXform.m_fScale = 1.0f;
@@ -2007,6 +2177,11 @@ void CMagic::FUN_141465b30(unsigned nNow, const Unk_MagicSkillRow* pRow)
                     PlayHitEffects(&spCtx->m_arr30, nHits);
             }
         } else {
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+        {
+#endif  // MS2_GMS2
             int nObject = ((class Unk_MagicWorld*)WorldService::GetInstance())->FUN_141bd19d0(m_spSkill->m_nOwnerId);
             int bLocal = ((class COptimizer*)(void*)(((void*)GetOptimizer())))->FUN_14161ce60(m_spSkill->m_nOwnerId) == 0 ? 1 : 0;
             if (bLocal != 0) {
@@ -2064,13 +2239,16 @@ void CMagic::FUN_141461bd0(unsigned nNow)
 {
     if (m_n53C != 0)
         return;
+#ifndef MS2_GMS2
     if (m_n538 == 2)
         return;
+#endif  // !MS2_GMS2
     const Unk_MagicSkillRow* pRow = reinterpret_cast<const Unk_MagicSkillRow*>(reinterpret_cast<SkillTargetRecord*>(m_spSkill.operator->())->GetAttackData());
     if (pRow == NULL)
         return;
     if (m_n1CC != 0)
         return;
+#ifndef MS2_GMS2
     if (m_nCollision != 0) {
         FUN_141469a90()->Remove(m_nCollision);
         m_nCollision = 0;
@@ -2123,6 +2301,7 @@ void CMagic::FUN_141461bd0(unsigned nNow)
             m_nCollision = FUN_141469a90()->Add(spShape);
         }
     }
+#endif  // !MS2_GMS2
     if (reinterpret_cast<SkillTargetRecord*>(m_spSkill.operator->())->FUN_141759090() == 0)
         FUN_141464d00(nNow, pRow);
     else
@@ -2221,6 +2400,7 @@ MS2_REPLACE_METHOD(0x141461BA0, CMagic, SetMatRotation, 39, 0x16B62C85);
 void CMagic::FUN_141463fb0(unsigned nNow)
 {
     const Unk_MagicSkillRow* pRow;
+#ifndef MS2_GMS2
     if (FUN_141464490()) {
         efd::SmartPointer<CSkillMagicControlGuide> kLookup = WorldService::GetInstance()->FindRefObject(m_spSkill->m_nTagId);
         if (kLookup == (CSkillMagicControlGuide*)0 && m_nStateTick + 1000U < nNow) {
@@ -2228,6 +2408,7 @@ void CMagic::FUN_141463fb0(unsigned nNow)
             FUN_14145f570(nNow);
         }
     }
+#endif  // !MS2_GMS2
     if (m_fRemainTime > 0.0f)
         return;
     if (m_nD0 == 0 && m_data.m_nMoveEndHoldDuration > 0) {
@@ -2306,7 +2487,11 @@ MS2_REPLACE_METHOD(0x141464410, CMagic, FUN_141464410, 111, 0xD3F16574);
 // @0x141464490
 int CMagic::FUN_141464490()
 {
+#ifndef MS2_GMS2
     return m_n538 != 0;
+#else   // MS2_GMS2
+    return m_n538;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141464490, CMagic, FUN_141464490, 47, 0xD8127AEF);
 
@@ -2356,22 +2541,39 @@ MS2_REPLACE_METHOD(0x141464640, CMagic, GetSpawnTime, 37, 0x661D43EC);
 // The volatile locals make /Od load both operands of nExtra + nFlight into registers in source order (mov ecx; mov edx; add ecx,edx).
 int CMagic::GetTotalDuration()
 {
+#ifndef MS2_GMS2
     volatile int nExtra = 0;
     volatile int nFlight;
+#else   // MS2_GMS2
+    int nExtra = 0;
+#endif  // !MS2_GMS2
     CMagicModel* pModel;
     if (m_spCaster.get() != NULL) {
         pModel = ((CMagicService*)FUN_1410a7630())->FindModel(m_spCaster->m_nTagId, m_spCaster->m_nTagSub).get();
         if (pModel != NULL)
             nExtra = pModel->GetTotalDuration();
     }
+#ifndef MS2_GMS2
     nFlight = (int)FUN_14028d260(m_fTotalTime);
     return (int)FUN_14028d260(GetSpawnTime()) + (nExtra + nFlight) + m_data.m_nMoveEndHoldDuration;
+#else   // MS2_GMS2
+    return (int)FUN_14028d260(m_fTotalTime) + (int)FUN_14028d260(GetSpawnTime()) + m_data.m_nMoveEndHoldDuration + nExtra;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141464670, CMagic, GetTotalDuration, 274, 0x2F8B3639);
 
+
+#ifdef MS2_GMS2
+int GetServerTick();
+#endif  // MS2_GMS2
 // @0x141467440
 unsigned CMagic::FUN_141467440()
 {
+
+#ifdef MS2_GMS2
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xdf) && m_n538 != 0)
+        return GetServerTick();
+#endif  // MS2_GMS2
     return (unsigned)reinterpret_cast<Unk_MagicTime*>(TSingleton<CMainSystem>::GetInstance())->GetTimeByKind(m_spSkill->m_nTimeMode);
 }
 MS2_REPLACE_METHOD(0x141467440, CMagic, FUN_141467440, 57, 0x3E76BE86);
@@ -2429,7 +2631,7 @@ int CMagic::FUN_141467100(Unk_MagicEntity* pEntity, Vector3* pOut)
         pEntity->vf27_CollectPartsA(&kParts);
     if (kParts.IsEmpty())
         return 0;
-    float fMaxZ = m_ptStart.z + pRow->m_f9c + pRow->m_fb0;
+    float fMaxZ = m_ptStart.z + pRow->m_f9c /*GMS2 m_fb0*/ + pRow->m_fb0 /*GMS2 m_f9c*/;
     if (m_data.HasControlPoints())
         fMaxZ = fMaxZ + m_data.m_ptControlEnd.z;
     float fNearest = FLT_MAX;
@@ -2767,6 +2969,7 @@ void CMagicService::FUN_14146b440(Unk_MagicTag* pTag, int bTracked, NiTransform*
             }
         }
     }
+#ifndef MS2_GMS2
     if (reinterpret_cast<CContentShutdown*>(&((struct Unk_MagicConfig*)FUN_14025e7b0())->m_flags)->Get((CContentShutdown::Content)0x73) == 0) {
         if (bPlay == 0)
             return;
@@ -2793,6 +2996,11 @@ void CMagicService::FUN_14146b440(Unk_MagicTag* pTag, int bTracked, NiTransform*
             pCaster->vf33_Hit(pTag, ptDirection);
         }
     } else if (bPlay != 0) {
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+    if (bPlay != 0) {
+#endif  // MS2_GMS2
         int bShow = ((class COptimizer*)(void*)(((void*)GetOptimizer())))->FUN_14161ce60(pTag->m_nOwnerId) == 0;
         int nType = ((class Unk_MagicWorld*)WorldService::GetInstance())->FUN_141bd19d0(pTag->m_nOwnerId);
         if (nType != 1) {
@@ -2846,6 +3054,7 @@ void CMagicService::FUN_14146bc80(Unk_MagicTag* pTag)
     Unk_MagicEntity* pCaster = reinterpret_cast<Unk_MagicEntity*>(WorldService::GetInstance()->FindObjectById(pTag->m_nCasterId));
     if (pCaster == NULL)
         return;
+#ifndef MS2_GMS2
     if (reinterpret_cast<CContentShutdown*>(&((struct Unk_MagicConfig*)FUN_14025e7b0())->m_flags)->Get((CContentShutdown::Content)0x73) == 0) {
         NiTransform kXform;
         *reinterpret_cast<NiPoint3*>(&kXform.m_Translate) = static_cast<NiPoint3&&>(*const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&static_cast<const Unk_NiPoint3&>(pCaster->vf18_GetPosition()))));
@@ -2877,19 +3086,32 @@ void CMagicService::FUN_14146bc80(Unk_MagicTag* pTag)
         pCaster->vf35_End(pTag);
         return;
     }
+#endif  // !MS2_GMS2
     unsigned bAlive = 1;
     Unk_MagicEntity* pPlayer = reinterpret_cast<Unk_MagicEntity*>(efd::DynamicCast<PC, GameObject>(reinterpret_cast<GameObject*>(pCaster)));
     if (pPlayer != NULL)
         bAlive = pPlayer->vf25_IsDead() == 0;
     if (bAlive != 0) {
+#ifndef MS2_GMS2
         NiTransform kXform;
         *reinterpret_cast<NiPoint3*>(&kXform.m_Translate) = static_cast<NiPoint3&&>(*const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&static_cast<const Unk_NiPoint3&>(pCaster->vf18_GetPosition()))));
         kXform.m_fScale = 1.0f;
         reinterpret_cast<Unk_NiMatrix3&>(kXform.m_Rotate) = reinterpret_cast<const Unk_EfdMatrix3&>(DAT_143a09600);
         CNpc* pNpc = dynamic_cast<CNpc*>(reinterpret_cast<GameObject*>(pCaster));
-        bool bHitPoint = pNpc != NULL && reinterpret_cast<CNpcData*>(pNpc->GetNpcData().operator->())->HasPropertyTag(0x1d);
+#else   // MS2_GMS2
+        CNpc* pNpc = dynamic_cast<CNpc*>(reinterpret_cast<GameObject*>(pCaster));
+        NiTransform kXform;
+        *reinterpret_cast<NiPoint3*>(&kXform.m_Translate) = static_cast<NiPoint3&&>(*const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&static_cast<const Unk_NiPoint3&>(pCaster->vf18_GetPosition()))));
+#endif  // !MS2_GMS2
+        bool bHitPoint = pNpc != NULL && reinterpret_cast<CNpcData*>(pNpc->GetNpcData().operator->())->HasPropertyTag(0x1d /*GMS2 0x1c*/);
         if (bHitPoint)
-            *reinterpret_cast<NiPoint3*>(&kXform.m_Translate) = static_cast<NiPoint3&&>(*const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&static_cast<const Unk_NiPoint3&>(*reinterpret_cast<const Vector3*>(&pTag->m_spLinked.m_p)))));   // MS2: the cast record's +0x78 is the hit point
+            *reinterpret_cast<NiPoint3*>(&kXform.m_Translate) = static_cast<NiPoint3&&>(*const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&static_cast<const Unk_NiPoint3&>(*reinterpret_cast<const Vector3*>(&pTag->m_spLinked.m_p /*GMS2 m_spLinked*/)))));   // MS2: the cast record's +0x78 is the hit point
+
+#ifdef MS2_GMS2
+        kXform.m_fScale = 1.0f;
+        Unk_NiMatrix3 matIdentity(reinterpret_cast<const Unk_EfdMatrix3&>(DAT_143a09600));
+        reinterpret_cast<Unk_NiMatrix3&>(kXform.m_Rotate) = matIdentity;
+#endif  // MS2_GMS2
         NoticeMessage kReq;   // C3: was Unk_MagicEffectReq
         ((Unk_MagicEffectReq&)(kReq)).m_strName = reinterpret_cast<CDamageRecord*>(pTag)->GetEffectHit();
         ((Unk_MagicEffectReq&)(kReq)).m_nObject = ((class Unk_MagicWorld*)WorldService::GetInstance())->FUN_141bd19d0(pTag->m_nOwnerId);

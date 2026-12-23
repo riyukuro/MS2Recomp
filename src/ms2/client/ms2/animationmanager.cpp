@@ -89,14 +89,23 @@ public:
     virtual void vfunc_57();
     virtual void vfunc_58();
     virtual void vfunc_59();
+#ifndef MS2_GMS2
     virtual CString vfunc_60();                         // 0x1e0 model path of the actor
     virtual void vfunc_61();
     virtual void vfunc_62();
+#endif  // !MS2_GMS2
     virtual void vfunc_63();
     virtual void vfunc_64();
     virtual void vfunc_65();
     virtual void vfunc_66();
     virtual void vfunc_67();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_65();
+    virtual void gms_vfunc_66();
+    virtual void gms_vfunc_67();
+    virtual void gms_vfunc_68();
+#endif  // MS2_GMS2
     virtual void vfunc_68();
     virtual void vfunc_69();
     virtual void vfunc_70();
@@ -119,6 +128,10 @@ public:
     virtual void vfunc_87();
     virtual void vfunc_88();
     virtual void vfunc_89();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_91();
+#endif  // MS2_GMS2
     virtual void vfunc_90();
     virtual void vfunc_91();
     virtual void vfunc_92();
@@ -133,13 +146,31 @@ public:
     virtual void vfunc_101();
     virtual void vfunc_102();
     virtual void vfunc_103();
+#ifndef MS2_GMS2
     virtual void vfunc_104();
     virtual void vfunc_105();
+#else   // MS2_GMS2
+    virtual void vfunc_105();
+    virtual void vfunc_104();
+    virtual void gms_vfunc_108();
+#endif  // !MS2_GMS2
     virtual void vfunc_106();
     virtual void vfunc_107();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_111();
+    virtual void gms_vfunc_112();
+    virtual void gms_vfunc_113();
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
     virtual void vfunc_108();
     virtual void vfunc_109();
     virtual void vfunc_110();
+#else   // MS2_GMS2
+    virtual void vfunc_109();
+    virtual void vfunc_108();
+    void vfunc_110();
+#endif  // !MS2_GMS2
     virtual void vfunc_111();
     virtual void vfunc_112();
     virtual void vfunc_113();
@@ -152,7 +183,17 @@ public:
     virtual void vfunc_120();
     virtual void vfunc_121();
     virtual void vfunc_122();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_128();
+#endif  // MS2_GMS2
     virtual void vfunc_123();
+
+#ifdef MS2_GMS2
+    virtual CString vfunc_60();
+    virtual void vfunc_61();
+    virtual void vfunc_62();
+#endif  // MS2_GMS2
     virtual void vfunc_124();
     virtual void vfunc_125();
     virtual void vfunc_126();

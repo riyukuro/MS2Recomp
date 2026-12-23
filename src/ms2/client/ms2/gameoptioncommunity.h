@@ -9,16 +9,18 @@ struct Unk_CommunityStateA
     Unk_CommunityStateA();                         // 0x14125d130 (resets to the defaults)
     union
     {
-    bool m_b[3];                                                    // +0x00 (default 1,1,0)
+    bool m_b[3 /*GMS2 2*/];                                                    // +0x00 (default 1,1,0)
         struct
         {
             bool m_bDisplayMyChatBalloon;
             bool m_bDisplayOtherChatBalloon;
+#ifndef MS2_GMS2
             bool m_bDisableSingleRiding;
+#endif  // !MS2_GMS2
         };
     };
 };
-MS2_CHECK_SIZE(Unk_CommunityStateA, 0x3);
+MS2_CHECK_SIZE(Unk_CommunityStateA, 0x3 /*GMS2 0x2*/);
 
 struct Unk_CommunityStateB
 {

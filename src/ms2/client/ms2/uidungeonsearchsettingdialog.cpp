@@ -22,6 +22,10 @@
 #include "ms2/commonfiles/dungeonroom.h"
 #include "ms2/client/ms2/uiservice.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- statics (.text$di): the shared header statics a second time (another header of the unit pulls them in) ----
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill2 = "skill";
@@ -65,16 +69,26 @@ void FUN_140d01340(const Scaleform::GFx::Value& target, unsigned nParam, int nMo
 #define MS2_GFXUTIL_ASSERT(line, expression) \
     (void)((!!(expression)) || (_wassert(_CRT_WIDE(#expression), L"e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\gfxutil.h", (unsigned)(line)), 0))
 
+#ifndef MS2_GMS2
 #define SS_BIND(call, member, line) do { \
     call; \
     if (member == NULL) \
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", \
                                                   MS2_THIS_FILE, MS2_LINE(line), __FUNCTION__)); \
 } while (0)
+#else   // MS2_GMS2
+#define SS_BIND(call, member, line) do { \
+    call; \
+    if (member == NULL) \
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); \
+} while (0)
+#endif  // !MS2_GMS2
 
 UIDungeonControlCenter* GetDungeonControlCenter(int nUIType);
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASCheckBox> AScript::FUN_140c11f50<ASCheckBox>(const CString& strName);
 template <> MS2Ptr<ASCheckBox> AScript::FUN_140c12010<ASCheckBox>(const CString& strName, MS2Ptr<ASCheckBox>& outChild);
+#endif  // !MS2_GMS2
 template <class T> bool FUN_140c123f0(const Scaleform::GFx::Value& root, CString strName, unsigned nCount, std::vector<MS2Ptr<T> >& out, unsigned nStart);
 
 // ---- the dialog ----
@@ -109,8 +123,12 @@ void UIDungeonSearchSettingDialog::OnLoadComplete()
     SS_BIND(m_30->FUN_140bbe640<ASButton>("m_okButton", m_okButton), m_okButton, 0x29);
     SS_BIND(m_page->FUN_140bc7340<ASScrollingList>("m_customList", m_list), m_list, 0x2a);
     if (!FUN_140c123f0((*m_page).FUN_1422bb890(), "m_listItem", 11, m_rows, 1))
+#ifndef MS2_GMS2
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                   MS2_THIS_FILE, MS2_LINE(0x2d), __FUNCTION__));
+#else   // MS2_GMS2
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     if (MS2Ptr<ASTextField> spDesc = GetChild<ASTextField>("m_groupDesc"))
         FUN_140d01340((*spDesc).FUN_1422bb890(), 2, 2);
     m_group->AddItemLabel(GetStringCommonByKey(L"s_dungeon_search_setting_group_none"));
@@ -267,6 +285,7 @@ MS2_REPLACE_METHOD(0x140C11840, UIDungeonSearchSettingDialog, FUN_140c11840, 321
 
 // ---- template COMDATs first instantiated here ----
 
+#ifndef MS2_GMS2
 // @0x140c11f50
 template <> MS2Ptr<ASCheckBox> AScript::FUN_140c11f50<ASCheckBox>(const CString& strName)
 {
@@ -275,7 +294,9 @@ template <> MS2Ptr<ASCheckBox> AScript::FUN_140c11f50<ASCheckBox>(const CString&
         return CreateCheckBox(m_nMovieId, v);
     return MS2Ptr<ASCheckBox>(0);
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140c12010
 template <> MS2Ptr<ASCheckBox> AScript::FUN_140c12010<ASCheckBox>(const CString& strName, MS2Ptr<ASCheckBox>& outChild)
 {
@@ -283,6 +304,7 @@ template <> MS2Ptr<ASCheckBox> AScript::FUN_140c12010<ASCheckBox>(const CString&
     outChild = FUN_140c11f50<ASCheckBox>(strName);
     return outChild;
 }
+#endif  // !MS2_GMS2
 
 // @0x140c120d0
 template <class T> MS2Ptr<T> Unk_SsNode::FUN_140c120d0(const CString& strName)

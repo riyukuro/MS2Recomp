@@ -70,6 +70,10 @@ public:
 void FUN_1408731e0(Unk_DcXmlNode* pNode, const char* szName, int& n);
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
 enum Unk_DungeonGroupType : int; template <class E> int XmlValueByName(TiXmlElement* pElem, const char* pszName, E& eOut); template <> int XmlValueByName(TiXmlElement*, const char*, Unk_DungeonGroupType&);   // 0x140179060, the enum attribute (specialization in additionalactionadditional.cpp)
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/xmlenumvalue_gms2.h"
+#endif  // MS2_GMS2
 bool IsElementAvailable(struct Unk_XmlElement* pNode);               // the element is enabled (feature/locale filter)
 CString GetXmlPath(const CString& strDir, const CString& strFile);
 CString ToCString(const char* psz, int n);
@@ -134,19 +138,19 @@ class Unk_DcRoom : public CPtred
 public:
     int m_nId;                                                  // +0x18
 private:
-    unsigned char m_pad_1c[0xe8];
+    unsigned char m_pad_1c[0xe8 /*GMS2 0x110*/];
 public:
     unsigned short m_nMinLevel;                                 // +0x104
 private:
-    unsigned char m_pad_106[0x42];
+    unsigned char m_pad_106[0x42 /*GMS2 0x40*/];
 public:
     CString m_strBanner;                                        // +0x148
 private:
-    unsigned char m_pad_150[0x61];
+    unsigned char m_pad_150[0x61 /*GMS2 0x81*/];
 public:
     bool m_bHidden;                                             // +0x1b1
 private:
-    unsigned char m_pad_1b2[0x3a];
+    unsigned char m_pad_1b2[0x3a /*GMS2 0x4e*/];
 public:
     DWORD m_nGroupId;                                           // +0x1ec
 };
@@ -169,7 +173,11 @@ void* GetRewardContentsTable();
 CStringW TranslateEnumDungeonGroup(unsigned int nGroupType);      // group type name
 bool FUN_140e14520(int nGroupType);                             // the group type is listed
 bool FUN_140e146a0();                                           // matching is available
+#ifndef MS2_GMS2
 template <class T> CString Unk_SocketFormat(const char* szFormat, const T& n);
+#else   // MS2_GMS2
+#include "ms2/ms2format.h"
+#endif  // !MS2_GMS2
 void XmlSetAttr(class TiXmlElement*, const char*, const CString&);   // C3: was FUN_140874050
 class TiXmlElement;
 template <class C> int XmlTokenList(TiXmlElement* pElem, const char* pszName, C& out);   // C3: was FUN_140178770 (std::vector<unsigned>)
@@ -304,6 +312,7 @@ int UIDungeonCategoryTable::FUN_140c09030(int nTab, unsigned short nLevel)
 }
 MS2_REPLACE_METHOD(0x140C09030, UIDungeonCategoryTable, FUN_140c09030, 256, 0x3506C89E);
 
+#ifndef MS2_GMS2
 // @0x140c09910
 void UIDungeonCategoryTable::CheckInit()
 {
@@ -313,6 +322,7 @@ void UIDungeonCategoryTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140c0ab90
 void UIDungeonCategoryTable::SetInit(bool b)
@@ -618,7 +628,7 @@ void UIDungeonControlCenter::OnPartySearch()
 MS2_REPLACE_METHOD(0x140C0CC00, UIDungeonControlCenter, OnPartySearch, 32, 0x23FD8E49);
 
 // @0x140c0dd90
-COutputStream& FUN_140c0dd90(COutputStream& out, const std::set<unsigned int>& ids)
+COutputStream /*GMS2 __forceinline COutputStream*/& FUN_140c0dd90(COutputStream& out, const std::set<unsigned int>& ids)
 {
     out.WriteInt32(ids.size());
     for (std::set<unsigned int>::const_iterator it = ids.begin(); it != ids.end(); it++)
@@ -713,7 +723,7 @@ void UIDungeonControlCenter::OnDungeonRewardPacket(CInPacket& packet)
 {
     int nCommand = packet.ReadUInt8();
     switch (nCommand) {
-    case 0x17:
+    case 0x17 /*GMS2 0x18*/:
         UpdateWeeklyReward();
         break;
     }
@@ -862,11 +872,11 @@ int UIDungeonControlCenter::FUN_140c0dc60(int nGroupType)
     case 3:
         return 4;
     case 4:
-        return 0xc;
+        return 0xc /*GMS2 0xd*/;
     case 0xd:
-        return 0xd;
+        return 0xd /*GMS2 0xe*/;
     case 5:
-        return 0xe;
+        return 0xe /*GMS2 0xf*/;
     }
     return -1;
 }

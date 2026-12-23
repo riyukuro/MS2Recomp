@@ -200,7 +200,7 @@ int EquipSlot::vfunc_21()
     MS2Ptr<CItem> spItem = vfunc_25();
     if (spItem.get() != 0)
         TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"),
-            ((CItem*)spItem)->GetData()->GetMaterialSoundName(), CString(""), 0, 0, 1.0f, 0);
+            ((CItem*)spItem)->GetData()->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, 0, 1.0f, 0);
     return 1;
 }
 
@@ -490,7 +490,7 @@ Unk_InventoryEquipSlot EquipSlotBag::FUN_14120e0c0(int nIndex)
     Unk_InventoryEquipSlot nSlot;
     if (pMap->Lookup(nIndex, nSlot))
         return nSlot;
-    return (Unk_InventoryEquipSlot)0;
+    return (Unk_InventoryEquipSlot)0 /*GMS2 0x14*/;
 }
 
 // @0x14120e140

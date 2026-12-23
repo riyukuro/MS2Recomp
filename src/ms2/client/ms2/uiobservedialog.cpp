@@ -34,7 +34,10 @@ public:
 // @0x141a732e0
 UIObserveDialog::UIObserveDialog()
 {
+#ifndef MS2_GMS2
     m_bCenterCamera = false;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     FUN_1422dc3b0(1);
 }
 

@@ -22,6 +22,10 @@
 
 // ---- out-of-unit callees (bound to the exe by their FUN_<va> names) ----
 #include "ms2/client/ms2/mentoringmanager.h"   // CMentoringManager::GetMentee, CMentor (were local entry / info views)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 //
 //
 //
@@ -52,16 +56,20 @@ UIInviteMentoringDialog* FUN_140b6f4c0(int nId);
 void FUN_141275260(int, int, int);
 class CPartyManager;
 // The popup-menu request (0x80 bytes), built by the ctor at 0x140c302f0 and released by the dtor at 0x140c304c0.
+#ifndef MS2_GMS2
 class Unk_PopupMenuInfo
 {
 public:
     Unk_PopupMenuInfo(float x, float y, int a, int b, int c, CString str, void* p);
-    ~Unk_PopupMenuInfo();
+    ~Unk_PopupMenuInfo /*GMS2 Unk_PopupMenuInfo() {} void GmsUnk_PopupMenuInfo*/();
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28; void* m_pad_30;
     void* m_pad_38; void* m_pad_40; void* m_pad_48; void* m_pad_50; void* m_pad_58; void* m_pad_60; void* m_pad_68;
     void* m_pad_70; void* m_pad_78;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/popupmenuinfo_gms2.h"
+#endif  // !MS2_GMS2
 class UIPopUpMenu { public: void FUN_141a7f090(class Unk_PopupMenuInfo const &, class ATL::CStringT<wchar_t, class StrTraitMFC_DLL<wchar_t, class ATL::ChTraitsCRT<wchar_t>>> const &, unsigned __int64, void *, int, int); }; class Unk_PopupMenu : public UIPopUpMenu { };
 Unk_PopupMenu* FindPopupMenu(int nId);
 unsigned __int64 FUN_140718350(const CString& str);
@@ -77,6 +85,12 @@ CString FUN_141028be0(__int64 nSerial, const CString& strPath, int n, CString st
 CString FUN_14016a600(const wchar_t* sz, int n);                         // wide to narrow
 CString FUN_140719530(unsigned __int64 n);                               // number to string
 // FUN_14052b9d0 = FUN_14028dfa0<unsigned short, CStringW> (wcformat.h, instantiated in item.cpp)
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIInviteMentoringDialog*, FUN_140b6f4c0, UIInviteMentoringDialog, int)
+MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
+#endif  // MS2_GMS2
 
 // @0x140c70240
 static CMentoringManager* GetMentoringManager()
@@ -98,7 +112,11 @@ void ASMentoringMenteePage::OnInit()
     {
         m_script->FUN_140beaf20("m_coin", m_coin);
         if (m_coin == 0)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(30), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     Refresh();
 }
@@ -144,7 +162,7 @@ int UIMentoringMenteePage::vfunc_5(const char* szMethod, const Scaleform::GFx::V
     if (UIMentoringPage::vfunc_5(szMethod, pArgs, nArgs)) return 1;
     if (_stricmp(szMethod, "onOpenInviteMenteePage") == 0)
     {
-        if (reinterpret_cast<CContentShutdown&>(((class Unk_MentorFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x42)) != 0)
+        if (reinterpret_cast<CContentShutdown&>(((class Unk_MentorFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x42 /*GMS2 0x44*/)) != 0)
         {
             FUN_141275260(0x2f7, 1, 1);
             return 1;

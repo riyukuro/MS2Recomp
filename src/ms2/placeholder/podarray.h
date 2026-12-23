@@ -14,6 +14,7 @@ extern "C" void* (__cdecl* __imp_calloc)(size_t, size_t);
 extern "C" void (__cdecl* __imp_free)(void*);
 // 0x1401c2a80 = ATL::CElementTraitsBase<unsigned char>::RelocateElements (atlcoll.h inline, C3: was FUN_1401c2a80)
 
+#ifndef MS2_GMS2
 template <class T>
 class Unk_PodArray
 {
@@ -89,3 +90,7 @@ private:
     size_t m_nMaxSize;
     int m_nGrowBy;
 };
+#else   // MS2_GMS2
+// ATL's own array in the GMS2 image: only its operator[] gives the unwind table of the inlined writers.
+template <class T> using Unk_PodArray = ATL::CAtlArray<T>;
+#endif  // !MS2_GMS2

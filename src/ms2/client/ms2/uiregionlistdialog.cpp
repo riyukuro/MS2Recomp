@@ -87,6 +87,12 @@ public:
     virtual void vfunc_54();
     virtual void vfunc_55();
     virtual void vfunc_56();
+
+#ifdef MS2_GMS2
+    virtual void vfunc_g0();
+    virtual void vfunc_g1();
+    virtual void vfunc_g2();
+#endif  // MS2_GMS2
     virtual void vfunc_57(ATL::CAtlArray<Unk_RlPtr>* pOut);     // 57
 };
 class IClientPlatform* GetClientPlatform();   // C3: was void* FUN_140d86260()

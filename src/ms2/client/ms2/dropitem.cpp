@@ -96,9 +96,19 @@ int PlaySystemSound(const CString& strKey, const CString& strArg);   // system n
 void FUN_1412751b0(const CStringW& strText, int nSeconds);          // center notice
 
 // The ui dialogs a pickup notifies.
+#ifndef MS2_GMS2
 template <class T> T* Unk_DmgFindUI(int nId);
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_DmgFindUI, T, int)
+#endif  // !MS2_GMS2
 #include "ms2/client/ms2/uirewardnotify.h"
 class UIRewardNotify* FindRewardNotify(int);   // C3: was FindRewardNotify
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIRewardNotify*, FindRewardNotify, UIRewardNotify, int)
+#endif  // MS2_GMS2
 void SetCachedBoolProperty(class Unk_CachedEntity*, unsigned int, bool const&);   // C3: was FUN_14098c6e0
 NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);                           // the scene root of an entity
 void FUN_141851f90(void* pRoot, float fWeight);
@@ -110,7 +120,7 @@ public:
 };
 void FUN_141545250(egf::EntityID kId, int b);
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
-bool FUN_14053f8c0(unsigned nItemId);                               // the item id is meso
+bool /*GMS2 int*/ FUN_14053f8c0 /*GMS2 IsMesoItemId*/(unsigned nItemId);                               // the item id is meso
 bool FUN_14053f900(unsigned nItemId);                               // the item id is a special item
 void ToLower(CString& str);
 class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
@@ -149,6 +159,16 @@ static Timer s_kPickTimer;                                          // @0x1400e7
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(CDropItem);                        // @0x1400e7330
 #include "ms2/placeholder/header_statics_a.h"                       // @0x1400e7350..0x1400e7470
 #include "ms2/placeholder/intervaltimer.h"  // C3: Unk_IntervalTimer::Check (0x140268870)
+
+#ifdef MS2_GMS2
+class Unk_ItemSoundTable            // the sounds of a drop by its look (single object 0x14211af70, name invented)
+{
+public:
+    CString GetDropSound(int nTypeId);      // 0x140acab40
+    CString GetPickupSound(int nTypeId);    // 0x140acaba0
+};
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -157,6 +177,9 @@ public:
     void SetActor(int nActor);                                      // 0x140a53190
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 static CString s_strWarningBag("system_notice_error_warningBag");   // @0x1400e74c0
 
 // ---- helpers ----
@@ -232,7 +255,7 @@ CDropItem::~CDropItem()
 
 // Builds the item and the model of the drop; false when the item or its effect row does not exist.
 // @0x14118cb90
-int CDropItem::InitDrop(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId)
+int CDropItem::InitDrop(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId /*GMS2 nOwnerObjId, int nExtra*/)
 {
     m_nOwnerObjId = nOwnerObjId;
     m_nAmount = nAmount;
@@ -246,7 +269,7 @@ int CDropItem::InitDrop(int nObjectId, int nItemId, int nAmount, int nRarity, in
         m_nNpcType = static_cast<CNpc*>(static_cast<GameObject*>(pOwner))->GetNpcData()->GetId();
     m_str88 = "DropItemNIF";
     SetObjectId(nObjectId);
-    if (FUN_14053f8c0(nItemId))
+    if (FUN_14053f8c0 /*GMS2 IsMesoItemId*/(nItemId))
     {
         m_n64Meso = nAmount;
         m_spEffect = CItemDataTable::GetInstance()->GetItemDropEffect(0x55d4a81, nAmount);
@@ -289,10 +312,10 @@ int CDropItem::InitDrop(int nObjectId, int nItemId, int nAmount, int nRarity, in
 }
 
 // @0x14118d1c0
-int CDropItem::FUN_14118d1c0(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId, const ATL::CAtlList<__int64>& kOwners)
+int CDropItem::FUN_14118d1c0(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId, const ATL::CAtlList<__int64>& kOwners /*GMS2 kOwners, int nExtra*/)
 {
     m_owners.AddTailList(&kOwners);
-    return InitDrop(nObjectId, nItemId, nAmount, nRarity, nOwnerObjId);
+    return InitDrop(nObjectId, nItemId, nAmount, nRarity, nOwnerObjId /*GMS2 nOwnerObjId, nExtra*/);
 }
 
 // @0x14118d230
@@ -300,7 +323,7 @@ int CDropItem::InitWithOwners(int nObjectId, int nItemId, int nAmount, int nRari
 {
     if (nOwner)
         m_owners.AddTail(nOwner);
-    return InitDrop(nObjectId, nItemId, nAmount, nRarity, nOwnerObjId);
+    return InitDrop(nObjectId, nItemId, nAmount, nRarity, nOwnerObjId /*GMS2 nOwnerObjId, 0*/);
 }
 
 // @0x14118d2a0
@@ -546,7 +569,11 @@ void CDropItem::SetState(int nState)
         float fProbe = fDropHeight + 85.0f + 100.0f;
         if (FUN_14147a500(&reinterpret_cast<Vector3&>(kHit), reinterpret_cast<Vector3&>(kBase), reinterpret_cast<Vector3&>(kTargetPos), true, fProbe, &kMask))
         {
+#ifndef MS2_GMS2
             kHit.z += m_spEffect->unknown1c;
+#else   // MS2_GMS2
+            kHit.z += m_spEffect->unknown24;
+#endif  // !MS2_GMS2
 #ifdef __clang__
             NiPoint3 kStartPos = vfunc_18();
             m_arc.FUN_141479ed0(reinterpret_cast<Vector3&>(kStartPos), reinterpret_cast<Vector3&>(kHit), fDropSpeed, fGravity);
@@ -564,7 +591,11 @@ void CDropItem::SetState(int nState)
             if (((class CPhysXHelper*)GetPhysXHelper())->CastRay(&kInfo, &kMask))
             {
                 kHit = reinterpret_cast<const efd::Point3&>(kInfo.m_hitPoint);
+#ifndef MS2_GMS2
                 kHit.z += m_spEffect->unknown1c;
+#else   // MS2_GMS2
+                kHit.z += m_spEffect->unknown24;
+#endif  // !MS2_GMS2
                 m_arc.m_origin = reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(vfunc_18()));
                 m_arc.m_direction = DAT_143b01a60;
                 m_arc.m_target = reinterpret_cast<Vector3&>(kHit);
@@ -596,7 +627,11 @@ void CDropItem::SetState(int nState)
                     if (((class CPhysXHelper*)GetPhysXHelper())->CastRay(&kInfoSide, &kMaskSide))
                     {
                         kHit = reinterpret_cast<const efd::Point3&>(kInfoSide.m_hitPoint);
+#ifndef MS2_GMS2
                         kHit.z += m_spEffect->unknown1c;
+#else   // MS2_GMS2
+                        kHit.z += m_spEffect->unknown24;
+#endif  // !MS2_GMS2
 #ifdef __clang__
                         NiPoint3 kStartPos = vfunc_18();
                         m_arc.FUN_141479ed0(reinterpret_cast<Vector3&>(kStartPos), reinterpret_cast<Vector3&>(kHit), fDropSpeed, fGravity);
@@ -635,7 +670,11 @@ void CDropItem::SetState(int nState)
             kXform.m_Translate = static_cast<const efd::Point3&>(vfunc_18());
             kXform.m_Rotate = DAT_143a09600;
             int nKind = WorldService::GetInstance()->FUN_141bd19d0(m_nOwnerObjId);
+#ifndef MS2_GMS2
             CString strSound = m_spEffect->dropSoundID;
+#else   // MS2_GMS2
+            CString strSound = TSingleton<Unk_ItemSoundTable>::GetInstance()->GetDropSound(m_spEffect->typeID);
+#endif  // !MS2_GMS2
             if (!strSound.IsEmpty())
                 TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), CString(strSound), CString(""), nKind, &kXform, 1.0f, 0);
         }
@@ -1000,7 +1039,11 @@ void CDropItem::OnPickedUp(int nPickerId)
                 kXform.m_fScale = 1.0f;
                 kXform.m_Translate = static_cast<const efd::Point3&>(pPicker->vfunc_18());
                 kXform.m_Rotate = DAT_143a09600;
+#ifndef MS2_GMS2
                 CString strSound = m_spEffect->getSoundID;
+#else   // MS2_GMS2
+                CString strSound = TSingleton<Unk_ItemSoundTable>::GetInstance()->GetPickupSound(m_spEffect->typeID);
+#endif  // !MS2_GMS2
                 if (!strSound.IsEmpty())
                     TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), CString(strSound), CString(""), 1, &kXform, 1.0f, 0);
                 if (m_spItem->GetRarity() >= 1)
@@ -1322,7 +1365,9 @@ void CDropItem::FUN_1411925e0(efd::Point3 kAxis, float fDegrees)
     vfunc_21(reinterpret_cast<efd::Point3&>(reinterpret_cast<Vector3&>(kRot)));
 }
 
+#ifndef MS2_GMS2
 // @0x141192840
 void CDropItem::FUN_141192840(int nValue) { m_n294 = nValue; }
+#endif  // !MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142caca70-0x142cacb40 .text$yd

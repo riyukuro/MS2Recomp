@@ -144,12 +144,22 @@ static Unk_1402a9d70 s_condition5(17, 0.75f, 0.25f, 2.25f, 10);
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x64];
     int m_n64;                                          // +0x64 skill id
     int m_n68;                                          // +0x68
     short m_n6c;                                        // +0x6c skill level
     CStringA m_str70;                                   // +0x70
     char m_pad_78[0xb8 - 0x78];
+#else   // MS2_GMS2
+    char m_pad_00[0x24];
+    int m_n64;   // +0x24
+    short m_n6c;   // +0x28
+    char m_pad_2a[0x66];
+    CStringA m_str70;   // +0x90
+    static int m_n68;   // not a member in GMS2
+    char m_pad_98[0x50];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);
 class Unk_StateDataArgRps : public Unk_StateDataArg
@@ -273,7 +283,7 @@ Unk_AvPhysicsSvc* GetPhysXHelper();
 class Unk_StPhysObj
 {
 public:
-    char m_pad_00[0x20];
+    char m_pad_00[0x20 /*GMS2 0x28*/];
     efd::SmartPointer<egf::Entity> m_spEntity;          // +0x20
 };
 class Cube;
@@ -318,6 +328,7 @@ float FUN_14059d930(float f);                                         // fabs
 #include "ms2/placeholder/cnpc.h"  // C3: CNpc (efd::DynamicCast<CNpc, PCBase>)
 #include "ms2/placeholder/cpet.h"
 class CBreakableObject { public: efd::Point3 GetPtVelocity(); };     // ground normal
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -326,11 +337,18 @@ public:
     void SetActor(int nObjectId);
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 class CubeMapInformationService;   // C3: efd::SmartPointer<CubeMapInformationService>::operator->
 class Unk_PCMove { public: Vector3 GetMoveDirection(); Vector3 FUN_141683900(); bool IsActionKeyPressed(int nKey); bool IsActionKeyDown(int nKey); };   // C3: view of the real class (unit_141682f80)
 
 // The animation service.
 int FUN_140b7f6a0(void* pSvc, const egf::EntityID& kId);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/animsequence_gms2.h"
+#endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 
@@ -362,7 +380,7 @@ public:
     MS2_ST_SLOTS(25, 26, 27, 28, 29) MS2_ST_SLOTS(30, 31, 32, 33, 34) MS2_ST_SLOTS(35, 36, 37, 38, 39)
     MS2_ST_SLOTS(40, 41, 42, 43, 44) MS2_ST_SLOTS(45, 46, 47, 48, 49) MS2_ST_SLOTS(50, 51, 52, 53, 54)
     MS2_ST_SLOTS(55, 56, 57, 58, 59) MS2_ST_SLOTS(60, 61, 62, 63, 64)
-    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67 /*GMS2 vfunc_67(); virtual void gms_slot_68*/();
 #undef MS2_ST_SLOTS
     virtual bool vfunc_68(efd::Point3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };
@@ -496,7 +514,11 @@ void StateLocalController::vfunc_0()
         static_cast<View*>(this)->m_records.GetNext(pos)) {
         Unk_GuideRecord* pRec = static_cast<View*>(this)->m_records.GetAt(pos).get();
         pRec->FUN_1408356c0(packet);
+#ifndef MS2_GMS2
         if (pRec->m_nState == 6 || pRec->m_nState == 0x14) {
+#else   // MS2_GMS2
+        if (!GetLaunchOptions()->IsOptimizeUserSync() && (pRec->m_nState == 6 || pRec->m_nState == 0x14)) {
+#endif  // !MS2_GMS2
             pRec->m_nA8 = 1;
             static_cast<View*>(this)->m_spCurrent.AssignRaw(pRec);
         }
@@ -633,9 +655,9 @@ MS2_REPLACE_METHOD(0x1417b7fa0, State, vfunc_7, 10, 0x96F6F902);
 // @0x1417b7fb0
 void State::vfunc_8(double fTime)
 {
-    MS2Ptr<CSkillRecord> spSkill = m_pOwner->vfunc_104(false, false, false);
+    MS2Ptr<CSkillRecord> spSkill = m_pOwner->vfunc_104(false, false /*GMS2 true*/, false);
     if (spSkill.get())
-        m_pOwner->vfunc_102(spSkill);
+        m_pOwner->vfunc_102(spSkill /*GMS2 spSkill, 0*/);
 }
 MS2_REPLACE_METHOD(0x1417b7fb0, State, vfunc_8, 173, 0xE555EBD3);
 
@@ -983,10 +1005,10 @@ MS2_REPLACE_METHOD(0x1417b9430, State, vfunc_35, 31, 0x6B5D2CCA);
 // @0x1417b9460
 bool State::FUN_1417b9460()
 {
-    MS2Ptr<CSkillRecord> spSkill = m_pOwner->vfunc_104(true, false, false);
+    MS2Ptr<CSkillRecord> spSkill = m_pOwner->vfunc_104(true, false /*GMS2 true*/, false);
     if (spSkill == 0)
         return false;
-    m_pOwner->vfunc_102(spSkill);
+    m_pOwner->vfunc_102(spSkill /*GMS2 spSkill, 1*/);
     return true;
 }
 MS2_REPLACE_METHOD(0x1417b9460, State, FUN_1417b9460, 202, 0x2798BF0C);

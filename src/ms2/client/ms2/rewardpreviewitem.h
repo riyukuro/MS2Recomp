@@ -47,14 +47,18 @@ public:
     RewardPreviewItemTag m_itemTag;                                 // +0x48 "itemTag"
     ATL::CAtlArray<unsigned> m_reqJobs;                             // +0x50 "reqJobs"
     Unk_DcLevelRange m_reqLevel;                                    // +0x70 "reqLevel"
+#ifndef MS2_GMS2
     bool m_bTradable;                                               // +0x74 (ItemAble slot 3 of the drop result)
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(RewardPreviewItem, 0x78);
 MS2_CHECK_OFFSET(RewardPreviewItem, m_item, 0x18);
 MS2_CHECK_OFFSET(RewardPreviewItem, m_itemTag, 0x48);
 MS2_CHECK_OFFSET(RewardPreviewItem, m_reqJobs, 0x50);
 MS2_CHECK_OFFSET(RewardPreviewItem, m_reqLevel, 0x70);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(RewardPreviewItem, m_bTradable, 0x74);
+#endif  // !MS2_GMS2
 
 // One <preview>. RTTI RewardPreviewInfo, 0x40 bytes, base CPtred, vftable 0x142e386d8.
 class RewardPreviewInfo : public CPtred
@@ -88,7 +92,11 @@ public:
     bool LoadBoss();                                                // 0x140dc49e0
     bool LoadDungeon();                                             // 0x140dc4c60
 
+#ifndef MS2_GMS2
     static void CheckInit();                                        // 0x140dc6780
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                                    // 0x140dc8f90
     static bool s_bInit;                                            // DAT_143ac4900
 

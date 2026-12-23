@@ -41,6 +41,11 @@
 #include <efd/Point3.h>
 #include "ms2/commonfiles/usermail.h"  // C3: CUserMail::FUN_1408e57f0 (the scene-service global)
 
+#ifdef MS2_GMS2
+#include <efd/Matrix3.h>
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear
+#endif  // MS2_GMS2
+
 class NotifyObject;
 // The minimap dialog (UI type 0x4e29) lives in another unit; only the cast target is needed.
 class UIMinimapDialog : public UIDialog
@@ -79,6 +84,11 @@ MS2Ptr<CQuestData> GetQuestData(int nQuestId);
 CQuestNavigationMap* GetQuestNavigationMap();
 template <class T> int Unk_ArrayFind(const ATL::CAtlArray<T>& rArray, const T& value);   // index of a value (-1: absent)
 UIMinimapDialog* FindMinimapDialog(int nId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog_x, UIMinimapDialog, int)
+#define FindMinimapDialog FindMinimapDialog_x
+#endif  // MS2_GMS2
 
 // the minimap dialog (UI type 0x4e29) and the UI manager
 class Unk_QnUIMgr { public:  };
@@ -521,6 +531,10 @@ CStringW CQuestNavigator::GetDistanceText(const Vector3& pos)
 }
 
 // The minimap dialog (UI type 0x4e29).
+
+#ifdef MS2_GMS2
+#undef FindMinimapDialog
+#endif  // MS2_GMS2
 // @0x140c9b540
 UIMinimapDialog* FindMinimapDialog(int nId)
 {
@@ -532,6 +546,10 @@ UIMinimapDialog* FindMinimapDialog(int nId)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FindMinimapDialog FindMinimapDialog_x
+#endif  // MS2_GMS2
 
 // @0x140c9b8e0
 CQuestNavigationMap* GetQuestNavigationMap()

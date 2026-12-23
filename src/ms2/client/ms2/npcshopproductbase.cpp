@@ -174,19 +174,25 @@ void CNpcShopProductCli::ReadPacket(CInPacket& in, int nMode)
             m_c8->Read(in);
             m_c8->UpdateWindow();
         }
+#ifndef MS2_GMS2
         bool bLife = in.ReadBool();
         if (bLife)
         {
             m_d8 = new NpcShopItemLife();
             static_cast<NpcShopItemLife*>(m_d8.get())->Read(in);
         }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         Unk_SplitA(m_b0, &m_20, ",");
         SetBuyItemCount(nBought);
         m_40.AssignRaw(new CItem());
         m_40->FUN_140523c40(nItemId, nRarity, nCount);
         m_40->ReadFromStream(in);
         m_40->SetCount(m_b8);
+#ifndef MS2_GMS2
         m_40->FUN_14052b870(m_d8);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     }
     else if (nMode == 7)
     {
@@ -348,12 +354,12 @@ bool CNpcShopProductCli::CheckBuyPeriod(CStringW& strError)
                     else if (tmStart > 0)
                     {
                         CStringW strStartText = FUN_14083bab0(CMsTime(tmStart), CStringW(L"/"));
-                        strDate = FUN_14028dfa0<CStringW>(CStringW(L"s_err_cannot_buy_period_fmt_date_from_start"), strStartText);
+                        strDate = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_err_cannot_buy_period_fmt_date_from_start"), strStartText);
                     }
                     else
                     {
                         CStringW strEndText = FUN_14083bab0(CMsTime(tmEnd), CStringW(L"/"));
-                        strDate = FUN_14028dfa0<CStringW>(CStringW(L"s_err_cannot_buy_period_fmt_date_to_end"), strEndText);
+                        strDate = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_err_cannot_buy_period_fmt_date_to_end"), strEndText);
                     }
                 }
                 std::set<int>& setDays = m_c8->m_setDays;
@@ -372,7 +378,7 @@ bool CNpcShopProductCli::CheckBuyPeriod(CStringW& strError)
                     if (!strDate.IsEmpty())
                         strError = FUN_14028dfa0<CStringW, CStringW>(CStringW(L"s_err_cannot_buy_period_day_and_date"), strDays, strDate);
                     else
-                        strError = FUN_14028dfa0<CStringW>(CStringW(L"s_err_cannot_buy_period_day"), strDays);
+                        strError = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_err_cannot_buy_period_day"), strDays);
                 }
                 else
                 {
@@ -402,6 +408,7 @@ bool CNpcShopProductCli::CheckBuyPeriod(CStringW& strError)
             return false;
         }
     }
+#ifndef MS2_GMS2
     if (m_d8)
     {
         CMsTime tmNow(GetServerTime());
@@ -411,6 +418,8 @@ bool CNpcShopProductCli::CheckBuyPeriod(CStringW& strError)
             return false;
         }
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     return true;
 }
 

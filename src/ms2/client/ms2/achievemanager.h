@@ -106,7 +106,11 @@ public:
 
     static bool s_bInit;                                            // 0x143ab34e0
     static void SetInit(bool bInit);                                // 0x1409431b0
+#ifndef MS2_GMS2
     static void CheckInit();                                        // 0x140941290 (message box when the table is not loaded)
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void LoadAll();                                          // 0x14093af30
     static void LoadDesc();                                         // 0x14093af50 (achieveDescription.xml)
     static void LoadSpecialReward();                                // 0x14093b440 (achieveSpecialRewardDescription.xml)
@@ -134,7 +138,11 @@ public:
 
     static bool s_bInit;                                            // 0x143ab3678
     static void SetInit(bool bInit);                                // 0x1409431a0
+#ifndef MS2_GMS2
     static void CheckInit();                                        // 0x1409411e0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static int Load();                                              // 0x14093e610 (achieveCategory.xml)
     static void GetTabs(List& rOut);                                // 0x14093eae0 (the open top-level nodes)
     static void GetRows(List& rOut);                                // 0x14093eb90 (the open nodes with their open children)

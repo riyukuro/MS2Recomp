@@ -48,7 +48,7 @@ public:
     MS2_SS_SLOTS(35, 36, 37, 38, 39) MS2_SS_SLOTS(40, 41, 42, 43, 44) MS2_SS_SLOTS(45, 46, 47, 48, 49)
     MS2_SS_SLOTS(50, 51, 52, 53, 54) MS2_SS_SLOTS(55, 56, 57, 58, 59) MS2_SS_SLOTS(60, 61, 62, 63, 64)
 #undef MS2_SS_SLOTS
-    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67 /*GMS2 vfunc_67(); virtual void gms_slot_68*/();
     virtual bool vfunc_68(efd::Point3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };
 

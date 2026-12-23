@@ -45,7 +45,11 @@ class Unk_HsInfo : public CPtred { };
 class Unk_McEntityRules* GetTriggerService();   // C3: the definer's signature (0x140ad4b90, unit_140ad1860); the trigger service
 static const unsigned s_nCameraModel = 0x65338ec3;           // the FlatModel the camera triggers show (0x142e91444)
 
+#ifndef MS2_GMS2
 template <class T> CString Unk_SocketFormat(const char* szFormat, const T& n);
+#else   // MS2_GMS2
+#include "ms2/ms2format.h"
+#endif  // !MS2_GMS2
 CStringW GetStringCommonByKey(const CStringW& strKey);                 // string table text
 void* IntToUserData(int n);                                     // int -> delegate user data
 int UserDataToInt(void* p);                                     // delegate user data -> int
@@ -56,7 +60,7 @@ UIWatchAGameDialog::UIWatchAGameDialog()
     : m_bFolded(false), m_nValue(0), m_nCharId(0), m_bFlag(false), m_nCamera(-1), m_foldButton(0)
 {
     SetFlag(1, 1);
-    for (unsigned int i = 0; i < 4; i++)
+    for (unsigned int i = 0; i < 4 /*GMS2 2*/; i++)
     {
         m_buttons[i] = 0;
         m_clips[i] = 0;
@@ -84,7 +88,7 @@ void UIWatchAGameDialog::vfunc_67()
     m_bFlag = false;
     m_nCamera = -1;
     m_foldButton = 0;
-    for (unsigned int i = 0; i < 4; i++)
+    for (unsigned int i = 0; i < 4 /*GMS2 2*/; i++)
     {
         m_buttons[i] = 0;
         m_clips[i] = 0;
@@ -109,7 +113,11 @@ void UIWatchAGameDialog::FUN_140fc0b60(bool bFlag)
     m_bFlag = bFlag;
     if (m_30 == 0)
         return;
+#ifndef MS2_GMS2
     m_30->Invoke("foldDialog", m_bFolded, m_bFlag);
+#else   // MS2_GMS2
+    m_30->Invoke("foldDialog", m_bFolded);
+#endif  // !MS2_GMS2
 }
 
 // @0x140fc0bf0
@@ -118,7 +126,7 @@ void UIWatchAGameDialog::OnLoadComplete()
     UIDialog::OnLoadComplete();
     m_bFolded = false;
     BindDragBar("m_dragBar");
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 4 /*GMS2 2*/; i++)
     {
         int nIndex = i + 1;
         CString strName = Unk_SocketFormat<int>("m_actionButton{0}", nIndex);
@@ -142,6 +150,7 @@ void UIWatchAGameDialog::OnLoadComplete()
         CString strIcon("./Data/Resource/Image/skill/icon/MoveStage.png");
         SetActionButton(1, strIcon, GetStringCommonByKey(strKey));
     }
+#ifndef MS2_GMS2
     {
         CStringW strKey(L"s_music_concert_emotion_shake");
         CString strIcon("./Data/Resource/Image/skill/icon/Lightstick.png");
@@ -152,6 +161,8 @@ void UIWatchAGameDialog::OnLoadComplete()
         CString strIcon("./Data/Resource/Image/skill/icon/Clap.png");
         SetActionButton(3, strIcon, GetStringCommonByKey(strKey));
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     ((CTriggerService*)GetTriggerService())->FindObjectsByModel(s_nCameraModel, m_cameras);
     FUN_140fc0b60(m_bFlag);
 }
@@ -171,7 +182,7 @@ void UIWatchAGameDialog::OnActionButtonClick(const Scaleform::GFx::FunctionHandl
     if (m_30 == 0)
         return;
     int nIndex = UserDataToInt(params.pUserData);
-    if (nIndex >= 4 || nIndex < 0)
+    if (nIndex >= 4 /*GMS2 2*/ || nIndex < 0)
         return;
     switch (nIndex)
     {
@@ -181,12 +192,15 @@ void UIWatchAGameDialog::OnActionButtonClick(const Scaleform::GFx::FunctionHandl
     case 1:
         ResetCamera();
         break;
+#ifndef MS2_GMS2
     case 2:
         PlayEmotion(0x5607ed2);
         break;
     case 3:
         PlayEmotion(0x5607ed1);
         break;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     }
 }
 
@@ -198,12 +212,20 @@ void UIWatchAGameDialog::FUN_140fc1440(const Scaleform::GFx::FunctionHandler::Pa
     if (m_bFolded == true)
     {
         m_bFolded = false;
+#ifndef MS2_GMS2
         m_30->Invoke("foldDialog", m_bFolded, m_bFlag);
+#else   // MS2_GMS2
+        m_30->Invoke("foldDialog", m_bFolded);
+#endif  // !MS2_GMS2
     }
     else
     {
         m_bFolded = true;
+#ifndef MS2_GMS2
         m_30->Invoke("foldDialog", m_bFolded, m_bFlag);
+#else   // MS2_GMS2
+        m_30->Invoke("foldDialog", m_bFolded);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -212,7 +234,7 @@ void UIWatchAGameDialog::SetActionButton(int nIndex, const CString& strIcon, con
 {
     if (m_30 == 0)
         return;
-    if (nIndex >= 4 || nIndex < 0)
+    if (nIndex >= 4 /*GMS2 2*/ || nIndex < 0)
         return;
     if (m_clips[nIndex] == 0)
         return;

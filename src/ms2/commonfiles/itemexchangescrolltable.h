@@ -67,7 +67,11 @@ public:
     void Load();                            // 0x1405951f0 parses the xml into the map
     CExchangeItemInfoPtr GetData(unsigned int nId);     // 0x140595750 the row for an id (null when missing)
 
+#ifndef MS2_GMS2
     static void CheckInit();                // 0x140595ee0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);            // 0x140596db0
 
     static bool s_bInit;                    // DAT_143aafba0

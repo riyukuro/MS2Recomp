@@ -197,6 +197,7 @@ int FUN_14092f690(int nSkillId, int nItemId, __int64 nItemUid, int nPage, int nS
 
 
 // The game TinyXML declaration node (ctor 0x1408704d0, 0x68 bytes; the document owns and deletes it).
+#ifndef MS2_GMS2
 class TiXmlDeclaration
 {
 public:
@@ -205,6 +206,9 @@ public:
 private:
     void* m_pad[0x60 / sizeof(void*)];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/tixmldeclaration_gms2.h"
+#endif  // !MS2_GMS2
 void XmlSetAttr(TiXmlElement* pElem, const char* pszName, unsigned nValue);      // C3: was FUN_140873ce0 (int)
 void XmlSetAttr(TiXmlElement* pElem, const char* pszName, const size_t& nValue);      // SetAttribute (size_t)
 CString GetCharacterFolder();                                    // the user setting directory
@@ -1791,15 +1795,15 @@ void CKeyTable::ApplySkillSetToQuickSlots(MS2Ptr<CSkillSet> spSet)
     Unk_KtMainPlayerInfo* pInfo = (Unk_KtMainPlayerInfo*)FindMainPlayerInfo(0x4e5f);
     if (pInfo == 0)
         return;
-    size_t nSkill = 0;
-    size_t nItem = 0;
+    size_t /*GMS2 unsigned*/ nSkill = 0;
+    size_t /*GMS2 unsigned*/ nItem = 0;
     for (unsigned i = 0; i < 25; i++)
     {
         SkillSlot* pSlot = (SkillSlot*)pInfo->GetSlot(s_aSlotIndex[i]);
         if (!pSlot)
             continue;
         pSlot->vfunc_11();
-        if (nSkill < spSet->m_arrSkillIds.size())
+        if (nSkill < spSet->m_arrSkillIds.size /*GMS2 m_arrSkillIds.GetCount*/())
         {
             Unk_SsQuickEntry entry;
             entry.m_nSkillId = spSet->m_arrSkillIds[nSkill];
@@ -1807,7 +1811,7 @@ void CKeyTable::ApplySkillSetToQuickSlots(MS2Ptr<CSkillSet> spSet)
             pSlot->SetSkillId(entry.m_nSkillId);
             nSkill++;
         }
-        else if (nItem < spSet->m_arrItemIds.size())
+        else if (nItem < spSet->m_arrItemIds.size /*GMS2 m_arrItemIds.GetCount*/())
         {
             int nItemId = FUN_14142f870(spSet->m_arrItemIds[nItem]);
             MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
@@ -2039,6 +2043,17 @@ int CKeyTable::FUN_14142f830(int nSlot)
     Unk_KtPlayer* pPlayer = static_cast<Unk_KtPlayer*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pPlayer == 0)
         return nSlot;
+
+#ifdef MS2_GMS2
+    // Saved keys hold the default item, not the skin that stands in for it.
+    unsigned nGlider = 0;
+    CSyncValueMap& kSkins = pPlayer->m_kSkinValues;
+    if (kSkins.GetUInt(SURVIVAL_SKIN_GLIDER, nGlider) == true && nSlot == nGlider)
+        return SURVIVAL_GLIDER_ITEM;
+    unsigned nRide = 0;
+    if (kSkins.GetUInt(SURVIVAL_SKIN_RIDE, nRide) == true && nSlot == nRide)
+        return SURVIVAL_RIDE_ITEM;
+#endif  // MS2_GMS2
     return nSlot;
 }
 MS2_REPLACE_METHOD(0x14142F830, CKeyTable, FUN_14142f830, 54, 0x89DB0C7A);
@@ -2049,6 +2064,22 @@ int CKeyTable::FUN_14142f870(int nSlot)
     Unk_KtPlayer* pPlayer = static_cast<Unk_KtPlayer*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pPlayer == 0)
         return nSlot;
+
+#ifdef MS2_GMS2
+    CSyncValueMap& kSkins = pPlayer->m_kSkinValues;
+    if (nSlot == SURVIVAL_GLIDER_ITEM)
+    {
+        unsigned nGlider = 0;
+        if (kSkins.GetUInt(SURVIVAL_SKIN_GLIDER, nGlider) == true)
+            return nGlider;
+    }
+    else if (nSlot == SURVIVAL_RIDE_ITEM)
+    {
+        unsigned nRide = 0;
+        if (kSkins.GetUInt(SURVIVAL_SKIN_RIDE, nRide) == true)
+            return nRide;
+    }
+#endif  // MS2_GMS2
     return nSlot;
 }
 MS2_REPLACE_METHOD(0x14142F870, CKeyTable, FUN_14142f870, 54, 0xBF6F947A);
@@ -2678,7 +2709,7 @@ void CKeyTable::FUN_141432360(int nSkillId)
     MS2Ptr<SkillData> spSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
     if (spSkill.get())
     {
-        if (reinterpret_cast<SkillData*>(spSkill.operator->())->IsEmotion())
+        if (reinterpret_cast<SkillData*>(spSkill.operator->())->IsEmotion /*GMS2 m_basic.m_kinds.IsEmotion*/())
             m_18.SetAt(nSkillId, nSkillId);
     }
 }

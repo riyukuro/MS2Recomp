@@ -54,6 +54,12 @@ struct Unk_CameraSetting
     {
         *this = o;
     }
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_EXPAND_CameraSetting   // camera.cpp
+    __declspec(noinline)
+#endif
+#endif  // MS2_GMS2
     Unk_CameraSetting()
     {
         m_c = g_143b01a60;
@@ -63,6 +69,19 @@ struct Unk_CameraSetting
         m_8 = 18000.0f;
         m_24 = false;
     }
+
+#ifdef MS2_GMS2
+    __declspec(noinline) Unk_CameraSetting& operator=(const Unk_CameraSetting& o)   // always called
+    {
+        m_0 = o.m_0;
+        m_4 = o.m_4;
+        m_8 = o.m_8;
+        m_c = o.m_c;
+        m_18 = o.m_18;
+        m_24 = o.m_24;
+        return *this;
+    }
+#endif  // MS2_GMS2
 
     // The member-wise arithmetic (camera.cpp; the interpolators blend settings with them). The compound forms
     // return a copy.

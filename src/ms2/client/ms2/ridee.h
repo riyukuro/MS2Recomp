@@ -57,12 +57,16 @@ public:
     virtual Unk_PCBaseFxLib* vfunc_70();                    // 70  0x141705880
     virtual MS2Ptr<Unk_PCBaseComp_a58> vfunc_80();          // 80  0x1417077a0
     virtual float vfunc_89();                               // 89  0x1417078d0
-    virtual bool vfunc_102(MS2Ptr<CSkillRecord> skill);     // 102 0x141706260
+    virtual bool /*GMS2 int*/ vfunc_102(MS2Ptr<CSkillRecord> skill /*GMS2 skill, int nRemap*/);     // 102 0x141706260
     virtual MS2Ptr<Unk_PCBaseComp_b18> vfunc_103();         // 103 0x141707010
-    virtual MS2Ptr<CSkillRecord> vfunc_104(bool a, bool b, bool c);  // 104 0x1417061e0
+    virtual MS2Ptr<CSkillRecord> vfunc_104(bool /*GMS2 int*/ a, bool /*GMS2 int*/ b, bool /*GMS2 int*/ c);  // 104 0x1417061e0
     virtual void vfunc_105(efd::Point3 kPos, void* b, void* c, int d);   // 105 0x141705430
     virtual int vfunc_108();                                // 108 0x141706fd0
+#ifndef MS2_GMS2
     virtual void vfunc_110();                               // 110 0x141705620
+#else   // MS2_GMS2
+    void vfunc_110();
+#endif  // !MS2_GMS2
     virtual void vfunc_114(void* p);                        // 114 0x1417065f0
     virtual float vfunc_115(float a, float b, float c, float d, int nFlag, int* pOut);  // 115 0x141706490
     virtual int vfunc_116();                                // 116 0x1417062e0
@@ -109,8 +113,13 @@ public:
     MS2SvrPtr<CRideeData> m_spData;                         // +0xdd0
     int m_nDE0;                                             // +0xde0 the rider is above the water line
     NxActor* m_pBox;                                        // +0xde8 kinematic PhysX box
+#ifndef MS2_GMS2
     Unk_IntervalTimer m_timerDF0;                           // +0xdf0
     bool m_bDF8;                                            // +0xdf8 force the next state record
+#else   // MS2_GMS2
+    bool m_bDF8;                                            // +0x1b98 play the hide-and-seek spin sound
+    Unk_IntervalTimer m_timerDF0;                           // +0x1b9c at most every 300 ms
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Ridee, 0xe00);
 MS2_CHECK_OFFSET(Ridee, m_pRider, 0xd48);

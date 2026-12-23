@@ -78,7 +78,11 @@ public:
     int GetPetEvolution(unsigned short nId, int nGrade);    // 0x1403539d0
 
     // @0x140356ca0
+#ifndef MS2_GMS2
     static void CheckInit();
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x140356d90
     static void SetInit(bool bInit) { s_bInit = bInit; }
 
@@ -98,3 +102,17 @@ MS2_CHECK_OFFSET(CExpTable, m_curves, 0x12d0);
 MS2_CHECK_OFFSET(CExpTable, m_typeCurves, 0x12e0);
 MS2_CHECK_OFFSET(CExpTable, m_petExp, 0x18e0);
 MS2_CHECK_OFFSET(CExpTable, m_petEvolution, 0x2408);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CExpTable__GetPetExp
+inline __int64 CExpTable::GetPetExp(unsigned short nLevel, int nRow, unsigned short nArg)
+{
+    if (nRow >= 7)
+        return 0x7fffffffffffffffLL;
+    if (nLevel > 0x32)
+        return 0x7fffffffffffffffLL;
+    return ((class CLua*)GetLuaClient())->CalcPetExp(m_petExp[nRow][nLevel], nArg);
+}
+#endif
+#endif  // MS2_GMS2

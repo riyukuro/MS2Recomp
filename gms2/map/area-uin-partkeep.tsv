@@ -1,0 +1,3 @@
+#unit	function (KMS)	callers of other parts that hold it inline (global image), *: every part; rows set by hand
+client/ms2/gameoptionstruct.cpp	141263840	1409c7e20,1409c7ff0
+client/ms2/gameoptionstruct.cpp	1412632a0	1409cc390

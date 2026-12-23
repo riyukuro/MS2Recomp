@@ -34,6 +34,10 @@ unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 enum Unk_NdJobCode { Unk_NdJobCode_None = 0 };
 bool IsUpperTargetId(int nBuffId);
 CStringW FUN_1401aa6a0(int nId);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/npcname_gms2.h"
+#endif  // MS2_GMS2
 CString FUN_141028be0(__int64 nAccountId, const CString& strPath, int nSize, CString strDefault);
 void SetChildText(const Scaleform::GFx::Value& root, CString strName, CStringW strText);
 void SetChildHtmlText(const Scaleform::GFx::Value& root, CString strName, CStringW strText);

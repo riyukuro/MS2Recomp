@@ -19,10 +19,19 @@
 
 // ---- out-of-unit callees (bound to the exe by name) ----
 // The world manager (singleton FUN_1403ed2d0).
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
     void* FUN_141bd3620();                                      // 0x141bd3620 the local player (NULL outside a field)
 };
 

@@ -43,6 +43,7 @@
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 #include "ms2/client/ms2/uiotherpetsystemdialog.h"
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -51,6 +52,9 @@ public:
     void SetActor(int nActor);   // 0x140a53190
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 #include "ms2/placeholder/clockcriticalsection.h"   // Unk_CriticalSectionLock (was a local lock view)
 
 // The sound ids of the pet: the summon effect sound and the level up sound (initialized before everything else).
@@ -76,7 +80,16 @@ template <class T> T* Unk_PetGetDialog(int nId);   // C3: was FUN_140b99ba0
 
 // The local player or another player object (a PC). FUN_141663400 clears / sets the worn pet item, FUN_141663450 reads it.
 class Unk_PCBaseComp_a78 : public CPtred {};
+#ifndef MS2_GMS2
 class CSkillRecord : public CPtred {};
+#else   // MS2_GMS2
+class CSkillRecord : public CPtred
+{
+public:
+    char m_pad_18[0x108 - 0x18];
+    __int64 m_n1b8;   // +0x108 the item used
+};
+#endif  // !MS2_GMS2
 struct Unk_InventorySkillRequest
 {
     Unk_InventorySkillRequest(int, unsigned short);                // 0x141763fa0
@@ -121,6 +134,16 @@ void ReadPetFlags(unsigned char*, void*);   // C3: was ReadPetFlags
 // items
 int FUN_14053dc60(CItemData*);
 MS2Ptr<CItemData> FUN_14053f870(int);
+
+#ifdef MS2_GMS2
+int FUN_140463cb0(int nSkillId);   // the player's normal attack for a normal-attack skill, else the id itself
+class Unk_InventoryItem : public CItem   // the item with its forwarders of the item data (as inventory.cpp)
+{
+public:
+    int IsSkillItem();        // 0x140337c80
+    int IsRemakeSkillItem();  // 0x140337cc0
+};
+#endif  // MS2_GMS2
 extern Unk_Inventory g_143ab2a90;                           // the player's inventory
 
 // messages
@@ -303,8 +326,13 @@ size_t CPetInventory::CollectItemsById(int nItemId, ATL::CAtlList<ItemPtr>& resu
 // @0x140c87250
 CPetInventory::ItemPtr CPetInventory::GetItemByUid(unsigned __int64 nUid)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock guard(m_lock, 1);
     ItemPtr spItem;
+#else   // MS2_GMS2
+    ItemPtr spItem;
+    Unk_CriticalSectionLock guard(m_lock, 1);
+#endif  // !MS2_GMS2
     m_items.Lookup(nUid, spItem);
     return spItem;
 }
@@ -346,6 +374,10 @@ int CPetInventory::GetUsedSlotCount()
 // @0x140c875e0
 int CPetInventory::GetSlotCount()
 {
+
+#ifdef MS2_GMS2
+    Unk_CriticalSectionLock guard(m_lock, 1);
+#endif  // MS2_GMS2
     return (int)m_slots.GetCount();
 }
 // @0x140c87610
@@ -462,21 +494,78 @@ void CPetInventory::GetAllItems(ATL::CAtlArray<ItemPtr>& result)
     }
 }
 // @0x140c87fb0
-bool CPetInventory::UseItemById(int nItemId)
+bool /*GMS2 int*/ CPetInventory::UseItemById(int nItemId)
 {
+#ifndef MS2_GMS2
     ItemPtr spItem = FindUsableItemById(nItemId);
     if (spItem == 0)
         return false;
     return UseItemSkill(spItem);
 }
+#else   // MS2_GMS2
+    MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
+    if (spData == 0)
+        return 0;
+    Unk_PmPlayer* pPlayer = ((Unk_PmPlayer*)((WorldService*)(Unk_PmWorld*)(reinterpret_cast<Unk_PmWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
+    if (pPlayer == 0)
+        return 0;
+    ItemPtr spItem = FindUsableItemById(nItemId);
+    CItem* pItem = spItem.get();
+    if (pItem == 0)
+        return 0;
+    if (((class CGuideManager*)FUN_1409331e0())->IsRestricted(8) != 0)
+    {
+        FUN_141275260(0x8a8, 1, 1);
+        return 0;
+    }
+    if (!((Unk_InventoryItem*)pItem)->IsRemakeSkillItem() && !((Unk_InventoryItem*)pItem)->IsSkillItem())
+        return 0;
+    MS2Ptr<SkillLevelData> spLevel = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(spData->GetSkillId(), 1);
+    if (spLevel == 0)
+        return 0;
+    int nRemap = spLevel->HasSequenceName() != 0;
+    MS2Ptr<CSkillRecord> spRecord = ((MyPC*)pPlayer)->GetSkillSystem()->CreateSkillRecord(FUN_140463cb0(spData->GetSkillId()), 0, nRemap, 1, 0, true);
+    if (spRecord == 0)
+        return 0;
+    spRecord->m_n1b8 = pItem->GetItemUid();
+    return pPlayer->vfunc_102(spRecord, nRemap);
+}
+#endif  // !MS2_GMS2
 // @0x140c88050
-bool CPetInventory::UseItemByDataId(int nItemId)
+bool /*GMS2 int*/ CPetInventory::UseItemByDataId(int nItemId)
 {
+#ifndef MS2_GMS2
     ItemPtr spItem = FindItemByDataId(nItemId, 0);
     if (spItem == 0)
         return false;
     return UseItemSkill(spItem);
 }
+#else   // MS2_GMS2
+    Unk_PmPlayer* pPlayer = ((Unk_PmPlayer*)((WorldService*)(Unk_PmWorld*)(reinterpret_cast<Unk_PmWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
+    if (pPlayer == 0)
+        return 0;
+    ItemPtr spItem = FindItemByDataId(nItemId, 0);
+    CItem* pItem = spItem.get();
+    if (pItem == 0)
+        return 0;
+    if (((class CGuideManager*)FUN_1409331e0())->IsRestricted(8) != 0)
+    {
+        FUN_141275260(0x8a8, 1, 1);
+        return 0;
+    }
+    if (!((Unk_InventoryItem*)pItem)->IsRemakeSkillItem() && !((Unk_InventoryItem*)pItem)->IsSkillItem())
+        return 0;
+    MS2Ptr<SkillLevelData> spLevel = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(nItemId, 1);
+    if (spLevel == 0)
+        return 0;
+    int nRemap = spLevel->HasSequenceName() != 0;
+    MS2Ptr<CSkillRecord> spRecord = ((MyPC*)pPlayer)->GetSkillSystem()->CreateSkillRecord(FUN_140463cb0(nItemId), 0, nRemap, 1, 0, true);
+    if (spRecord == 0)
+        return 0;
+    spRecord->m_n1b8 = pItem->GetItemUid();
+    return pPlayer->vfunc_102(spRecord, nRemap);
+}
+#endif  // !MS2_GMS2
 // @0x140c88100
 void CPetInventory::SendRequestPetInventoryMode7()
 {
@@ -663,7 +752,7 @@ bool CPetInventory::UseItemSkill(ItemPtr spItem)
     MS2Ptr<CSkillRecord> spRecord = ((Unk_PmSkills*)((MyPC*)(Unk_PmPlayer*)(pPlayer))->GetSkillSystem())->CreateSkillRecord(request);
     if (spRecord == 0)
         return false;
-    return pPlayer->vfunc_102(spRecord);
+    return pPlayer->vfunc_102(spRecord /*GMS2 spRecord, spLevel->HasSequenceName() != 0*/);
 }
 
 // ---- CPetManager ------------------------------------------------------------------------------------------------

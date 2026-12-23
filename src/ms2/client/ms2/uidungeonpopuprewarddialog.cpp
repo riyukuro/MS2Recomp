@@ -72,8 +72,12 @@ void UIDungeonPopupRewardDialog::OnLoadComplete()
     BindCloseButton("m_closeButton");
     m_reward = new UIDungeonSearchUnitedReward;
     if (!m_reward->Init(GetChild<ASMovieClip>("m_unitedReward"))) {
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                       MS2_THIS_FILE, MS2_LINE(34), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } else {
         m_reward->FUN_140e13c00();
     }
@@ -94,7 +98,7 @@ void UIDungeonPopupRewardDialog::FUN_140c0f210(CInPacket& packet)
 {
     int command = reinterpret_cast<Unk_DungeonPopupStream*>(&packet.m_stream)->ReadByte();
     switch (command) {
-    case 0x17:
+    case 0x17 /*GMS2 0x18*/:
         m_reward->FUN_140e13c00();
         FUN_1412751b0(GetStringByKey(L"s_dungeonSearch_success_united_reward_reset"), 0x14);
         break;

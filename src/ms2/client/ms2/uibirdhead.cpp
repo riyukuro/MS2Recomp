@@ -14,7 +14,11 @@
 
 // ---- out-of-unit callees (bound to the exe by their FUN_<va> names / symbols) ----
 #define DAT_143b01a60 (*(Vector3*)&efd::Point3::ZERO)          // C3: was extern Vector3 DAT_143b01a60
+#ifndef MS2_GMS2
 extern int g_nDebugUI;                                           // debug switch: UI always shown
+#else   // MS2_GMS2
+static const int g_nDebugUI = 0;   // the debug displays are compiled out
+#endif  // !MS2_GMS2
 int FUN_141277f40();                                                // next UI layer
 class Unk_UIScale;
 class Unk_AltStringMgr* GetGFxManager();   // C3: was GetGFxManager

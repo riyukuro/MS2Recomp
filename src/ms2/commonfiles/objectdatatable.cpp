@@ -112,6 +112,7 @@ CObjectDataTable::Display::Display()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x14070cfb0
 void CObjectDataTable::CheckInit()
 {
@@ -122,6 +123,7 @@ void CObjectDataTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14070de80
 void CObjectDataTable::SetInit(bool b)

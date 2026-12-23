@@ -57,7 +57,7 @@ public:
     void UpdateIdleTime(float fTime);                        // accumulate the idle time, finish the owner's emote
     void FUN_140b114e0(int nAnimId);                        // play a pet animation
     void PlayEffect(CString strEffect);                  // spawn an effect on the pet
-    int CanUseSkill(int nSkillType, unsigned nSkillId, unsigned short nLevel);   // skill may be used
+    int /*GMS2 static int*/ CanUseSkill(int nSkillType, unsigned nSkillId, unsigned short nLevel);   // skill may be used
 
     int m_nPetId;                                           // +0xf40
     int m_nF44;                                             // +0xf44 = 1

@@ -31,6 +31,7 @@ inline void EncodeVector3(COutPacket* out, const Vector3* p)                    
 { out->WriteFloat(p->x); out->WriteFloat(p->y); out->WriteFloat(p->z); }
 
 #define MS2_PKT_FILE L"e:\\build\\kr\\22_04\\ms2code\\commonfiles\\packet.h"
+#ifndef MS2_GMS2
 // @0x14020b630
 inline void COutPacket::EnsureBufferCapacity(unsigned n)
 {
@@ -42,26 +43,77 @@ inline void COutPacket::EnsureBufferCapacity(unsigned n)
         m_aBuffer.SetCount(newSize, -1);
     }
 }
+#else   // MS2_GMS2
+// The packet's byte buffer has a growth rule of its own: an eighth of its size, 4 to 1024 bytes, unless the array names a step.
+struct Unk_PacketBuffer {
+    char* bytes;
+    size_t used, room;
+    int step;
+    __forceinline void Resize(size_t want)
+    {
+        if (want == 0) {
+            if (bytes) { free(bytes); bytes = 0; }
+            used = 0;
+            room = 0;
+            return;
+        }
+        if (want > room) {
+            size_t extra = step;
+            if (!bytes) {
+                extra = extra > want ? extra : want;
+                bytes = static_cast<char*>(calloc(extra, 1));
+                if (!bytes) return;
+                room = extra;
+            }
+            else {
+                if (extra == 0) {
+                    extra = used / 8;
+                    extra = extra < 4 ? 4 : (extra > 1024 ? 1024 : extra);
+                }
+                size_t total = want < room + extra ? room + extra : want;
+                char* moved = static_cast<char*>(calloc(total, 1));
+                if (!moved) return;
+                Checked::memmove_s(moved, used, bytes, used);
+                free(bytes);
+                bytes = moved;
+                room = total;
+            }
+        }
+        used = want;
+    }
+};
+// @0x14020b630. The GMS2 image calls it everywhere, 1,923 times.
+inline __declspec(noinline) void COutPacket::EnsureBufferCapacity(unsigned n)
+{
+    unsigned neededBufferSize = m_nLength + n;
+    (void)((neededBufferSize <= 0xffffffffu) || (_wassert(L"neededBufferSize <= MAX_LEN_PACKET", MS2_PKT_FILE, 0x340), 0));
+    if (neededBufferSize > m_aBuffer.GetCount()) {
+        size_t newSize = m_aBuffer.GetCount();
+        do { newSize <<= 1; } while (neededBufferSize > newSize);
+        reinterpret_cast<Unk_PacketBuffer&>(m_aBuffer).Resize(newSize);
+    }
+}
+#endif  // !MS2_GMS2
 #define MS2_PKT_PUT(Size, Put, value) \
     do { EnsureBufferCapacity(Size(value)); m_nLength += Put(value, (unsigned char*)&m_aBuffer[0] + m_nLength); } while (0)
 
 // @0x14020a630
-inline COutPacket::~COutPacket() {}
+inline /*GMS2 __forceinline*/ COutPacket::~COutPacket() {}
 // @0x14020aa30
 inline void COutPacket::AppendPayload(const COutPacket& src, int offset)
 {
     WriteBytes(src.m_aBuffer.GetData() + offset, src.GetLength() - offset);
 }
 // @0x14020ac70
-inline void COutPacket::WriteUInt8(unsigned char value) { EnsureBufferCapacity(FUN_14020abc0(value)); m_nLength += FUN_14020ac40(value, (unsigned char*)&m_aBuffer[0] + m_nLength); }
+inline /*GMS2 __forceinline*/ void COutPacket::WriteUInt8(unsigned char value) { EnsureBufferCapacity(FUN_14020abc0(value)); m_nLength += FUN_14020ac40(value, (unsigned char*)&m_aBuffer[0] + m_nLength); }
 // @0x14020ad10
-inline void COutPacket::WriteInt16(short value) { EnsureBufferCapacity(GetInt16Size(value)); m_nLength += StoreInt16(value, (unsigned char*)&m_aBuffer[0] + m_nLength); }
+inline /*GMS2 __forceinline*/ void COutPacket::WriteInt16(short value) { EnsureBufferCapacity(GetInt16Size(value)); m_nLength += StoreInt16(value, (unsigned char*)&m_aBuffer[0] + m_nLength); }
 // @0x14020adb0
-inline void COutPacket::WriteInt32(int value) { EnsureBufferCapacity(GetInt32Size(value)); m_nLength += StoreInt32(value, (unsigned char*)&m_aBuffer[0] + m_nLength); }
+inline /*GMS2 __forceinline*/ void COutPacket::WriteInt32(int value) { EnsureBufferCapacity(GetInt32Size(value)); m_nLength += StoreInt32(value, (unsigned char*)&m_aBuffer[0] + m_nLength); }
 // @0x14020ae50
-inline void COutPacket::WriteInt64(__int64 value) { EnsureBufferCapacity(GetInt64Size(value)); m_nLength += StoreInt64(value, (unsigned char*)&m_aBuffer[0] + m_nLength); }
+inline /*GMS2 __forceinline*/ void COutPacket::WriteInt64(__int64 value) { EnsureBufferCapacity(GetInt64Size(value)); m_nLength += StoreInt64(value, (unsigned char*)&m_aBuffer[0] + m_nLength); }
 // @0x14020aef0
-inline void COutPacket::WriteBytes(const void* data, int count) { EnsureBufferCapacity(count); m_nLength += StoreBytes(data, count, (unsigned char*)&m_aBuffer[0] + m_nLength); }
+inline /*GMS2 __forceinline*/ void COutPacket::WriteBytes(const void* data, int count) { EnsureBufferCapacity(count); m_nLength += StoreBytes(data, count, (unsigned char*)&m_aBuffer[0] + m_nLength); }
 // @0x14020afc0
 inline void COutPacket::WriteUnicodeStringA(const CString& value) { CStringW text = FUN_14016a730(value, 0); WriteUnicodeString(text); }
 // @0x14020b090

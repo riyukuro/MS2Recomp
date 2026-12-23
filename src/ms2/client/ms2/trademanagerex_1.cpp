@@ -97,7 +97,11 @@ public:
 };
 #define TM_BOX(p) reinterpret_cast<const MS2Ptr<CMsgBoxData>&>(p)   // C3: was a view of itembreakmanager.h's Unk_BreakPtr (same COMDATs 0x140534fc0 / 0x140534fe0)
 int FUN_14025a620(class Unk_ConstVal*);
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance); C3: was void* FUN_1401d3200()
+#else   // MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+#endif  // !MS2_GMS2
 CStringW GetStringCommon(int id);
 template <class A> CStringW FormatStringId(int nId, const A& a);
 CStringW BlockFormat(int id);
@@ -106,7 +110,16 @@ void FUN_1412751b0(const CStringW& text, int channel);
 void ShowSystemNotice(const CStringW& text, int a, int b);
 void FUN_141275260(int stringId, int a, int b);
 int PlaySystemSound(const CString& strSound, const CString& strArg);
+#ifndef MS2_GMS2
 template <class T> void Unk_AkoMessage(int, int, int, const T&);   // C3: was FUN_140961010
+#else   // MS2_GMS2
+void FUN_141275460(int nStringId, int nA, int nB, const fmt::ArgList& args);
+template <class A> void Unk_AkoMessage(int nStringId, int nA, int nB, const A& x)
+{
+    const fmt::internal::ArgArray<1>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(x)};
+    FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(x), values));
+}
+#endif  // !MS2_GMS2
 void FUN_140f8ff40(int, int, int);
 void FUN_140710590(COutPacket& packet);
 
@@ -137,11 +150,19 @@ void Unk_TradeItemTable::Init()
 {
     m_nSlots = 5;
     m_bySlot.SetCount(m_nSlots);
+#ifndef MS2_GMS2
     Reset();
+#else   // MS2_GMS2
+    m_byUid.RemoveAll();                // Reset, expanded here only
+    m_bySlot.RemoveAll();
+    m_bySlot.SetCount(m_nSlots);
+    for (int i = 0; i < m_nSlots; i++)
+        m_bySlot[i] = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14185b200
-void Unk_TradeItemTable::Reset()
+void /*GMS2 __declspec(noinline) void*/ Unk_TradeItemTable::Reset()
 {
     m_byUid.RemoveAll();
     m_bySlot.RemoveAll();
@@ -399,7 +420,7 @@ void CTradeManagerEx::OnTradeRequest(CInPacket& packet)
             FUN_1412751b0(strMsg, 0x12);
             return;
         }
-    }
+    } /*GMS2 {*/
     Unk_MessageBoxPtr current = FUN_14151f820();
     if (TM_BOX(current).operator CMsgBoxData*() != 0)
     {
@@ -411,14 +432,14 @@ void CTradeManagerEx::OnTradeRequest(CInPacket& packet)
         if (TM_BOX(box).operator CMsgBoxData*() != 0)
         {
             TM_BOX(box).operator->()->Append<__int64>(uid);
-            TM_BOX(box).operator->()->SetTimer(FUN_14025a620((class Unk_ConstVal*)(reinterpret_cast<char*>(reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())) + 0x3788)), 1, GetStringCommon(0x2b8));
+            TM_BOX(box).operator->()->SetTimer(FUN_14025a620((class Unk_ConstVal*)(reinterpret_cast<char*>(reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())) + 0x3788 /*GMS2 0x3e40*/)), 1, GetStringCommon(0x2b8));
             TM_BOX(box).operator->()->FUN_141a02460(true);
             TM_BOX(box).operator->()->SetModaless(true);
             TM_BOX(box).operator->()->FUN_141a024a0(false);
             FUN_140d73c60(box);
             SendTradeMode2(uid);
         }
-    }
+    } /*GMS2 }*/
 }
 
 // @0x14185c230
@@ -523,6 +544,21 @@ void CTradeManagerEx::FUN_14185cc60(CInPacket& packet)
     Unk_AkoMessage<CStringW>(0x824, 1, 0, strName);
 }
 
+
+#ifdef MS2_GMS2
+// FUN_14185d820 with the reset in it, expanded in the one caller.
+static __forceinline void Unk_TmStart(CTradeManagerEx* self, __int64 uid, CStringW strName, CString strChar)
+{
+    DAT_143ab2e80.Reset();
+    self->m_uidPartner = 0;
+    self->m_strName = L"";
+    self->m_strChar = "";
+    self->ClearConfirmed();
+    self->m_uidPartner = uid;
+    self->m_strName = strName;
+    self->m_strChar = strChar;
+}
+#endif  // MS2_GMS2
 // @0x14185cd10
 void CTradeManagerEx::OnTradeStarted(CInPacket& packet)
 {
@@ -530,7 +566,11 @@ void CTradeManagerEx::OnTradeStarted(CInPacket& packet)
     PCBase* pPlayer = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1530(uid));
     if (pPlayer != 0)
     {
+#ifndef MS2_GMS2
         FUN_14185d820(uid, pPlayer->vfunc_77(), reinterpret_cast<PC*>(pPlayer)->FUN_1416612e0());
+#else   // MS2_GMS2
+        Unk_TmStart(this, uid, pPlayer->vfunc_77(), reinterpret_cast<PC*>(pPlayer)->FUN_1416612e0());
+#endif  // !MS2_GMS2
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4e3b);
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4ec1);
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4e47);
@@ -599,8 +639,13 @@ void CTradeManagerEx::OnTradeItemRemoved(CInPacket& packet)
     __int64 uid = packet.ReadInt64();
     if (bMine)
     {
+#ifndef MS2_GMS2
         MS2Ptr<CItem> spItem = DAT_143ab2e80.FUN_14185b4a0(uid);
         if (!spItem)
+#else   // MS2_GMS2
+        MS2Ptr<CItem> spItem = DAT_143ab2e80.FUN_14185b4a0(uid);
+        if (spItem == 0)
+#endif  // !MS2_GMS2
             return;
         ((class Unk_TradeInventory*)GetItemEventDispatcher())->vfunc_18(spItem);
         DAT_143ab2e80.RemoveItem(uid);

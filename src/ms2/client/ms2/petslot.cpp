@@ -28,6 +28,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/client/ms2/uiquesteventlistener.h"
 #include "ms2/client/ms2/uiservice.h"
+
+#ifdef MS2_GMS2
+int IsType2ItemId(int nItemId);   // itemdata.cpp
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/uiitemautouseoptiondialog.h"
 #include "ms2/client/ms2/uipetsystemdialog.h"
 #include "ms2/client/ms2/skillsystem.h"
@@ -193,7 +197,11 @@ void PetSlot::vfunc_6(void* p)
     MS2Ptr<CItem> spItem = ((class CPetManager*)GetPetManager())->GetInventory()->GetItemByUid(GetPetItemUid());
     if (spItem.get() ? true : false)
     {
+#ifndef MS2_GMS2
         if (spItem->GetData()->GetType() == 2)
+#else   // MS2_GMS2
+        if (IsType2ItemId(spItem->GetItemId()))
+#endif  // !MS2_GMS2
         {
             str.Format("%d", spItem->GetItemId());
             ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)(void*)(p))->Add(str);
@@ -216,7 +224,11 @@ int PetSlot::vfunc_13()
     MS2Ptr<CItem> spItem = ((class CPetManager*)GetPetManager())->GetInventory()->GetItemByUid(GetPetItemUid());
     if (spItem.get() ? true : false)
     {
+#ifndef MS2_GMS2
         if (spItem->GetData()->FUN_14053d150())
+#else   // MS2_GMS2
+        if (spItem->FUN_14053d270())
+#endif  // !MS2_GMS2
         {
             FUN_140d73bc0(0xc14, 0, 0, L"");
             return 1;

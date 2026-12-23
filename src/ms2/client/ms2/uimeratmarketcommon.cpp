@@ -48,6 +48,14 @@
 static CString s_shopSort[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_skill = "skill";
 static CString s_stun = "stun";
+
+#ifdef MS2_GMS2
+static CString s_slotState = "slot_state";
+static CString s_cube = "CB";
+static CString s_slotMusicScore = "slot_musicScore";
+static CString s_slotBlueprint = "slot_blueprint";
+static CString s_slotPackage = "slot_package";
+#endif  // MS2_GMS2
 #endif
 
 // ---- unit-local declarations ----
@@ -258,7 +266,7 @@ MS2Ptr<CItem> CreateProductItem(CMeratMarketProduct* pProduct)
         auto& ugc = pProduct->m_ugc;
         int nItemId = ugc.m_n2c;
         if (ugc.IsMusicType() != 0)
-            nItemId = FUN_140ec2b60((char*)((class Unk_McConfig*)GetClientConstants()) + 0x8ff0);
+            nItemId = FUN_140ec2b60((char*)((class Unk_McConfig*)GetClientConstants()) + 0x8ff0 /*GMS2 0x9728*/);
         MS2Ptr<CItem> spItem = CreateItem(nItemId, ugc.m_n1f8);
         if (spItem.get() != 0)
         {
@@ -389,7 +397,7 @@ bool CanAffordProduct(MS2Ptr<CMeratMarketProduct> spProduct, int nPayType)
 int FUN_140ebc850(MS2Ptr<ASArray> spItems)
 {
     ATL::CAtlArray<int> counts;
-    for (int i = 0; i < 15; ++i)
+    for (int i = 0; i < 15 /*GMS2 0x11*/; ++i)
         counts.Add(0);
     Scaleform::GFx::Value& vItems = spItems->GetValue();
     unsigned nItems = spItems->GetLength();
@@ -407,10 +415,10 @@ int FUN_140ebc850(MS2Ptr<ASArray> spItems)
         if (nItemId == 0)
             continue;
         int nTab = FUN_140ec2ac0(FUN_14053f870(nItemId));
-        if (nTab >= 0 && nTab < 15)
+        if (nTab >= 0 && nTab < 15 /*GMS2 0x11*/)
             counts.SetAt(nTab, counts[nTab] + 1);
     }
-    for (int nTab = 0; nTab < 15; ++nTab)
+    for (int nTab = 0; nTab < 15 /*GMS2 0x11*/; ++nTab)
     {
         int nNeed = counts[nTab];
         if (0 < nNeed && g_143ab2a90.GetEmptySlotCount(nTab) < nNeed)
@@ -426,7 +434,7 @@ int FUN_140ebc850(MS2Ptr<ASArray> spItems)
 bool FUN_140ebcc20(ATL::CAtlArray<int>& arrItemIds)
 {
     ATL::CAtlArray<int> counts;
-    for (int i = 0; i < 15; ++i)
+    for (int i = 0; i < 15 /*GMS2 0x11*/; ++i)
         counts.Add(0);
     unsigned nItems = (unsigned)arrItemIds.GetCount();
     for (unsigned i = 0; i < nItems; ++i)
@@ -439,10 +447,10 @@ bool FUN_140ebcc20(ATL::CAtlArray<int>& arrItemIds)
         if (spData == 0)
             continue;
         int nTab = FUN_140ec2ac0(spData);
-        if (0 <= nTab && nTab < 15)
+        if (0 <= nTab && nTab < 15 /*GMS2 0x11*/)
             counts.SetAt(nTab, counts.GetAt(nTab) + 1);
     }
-    for (int nTab = 0; nTab < 15; ++nTab)
+    for (int nTab = 0; nTab < 15 /*GMS2 0x11*/; ++nTab)
     {
         int nNeed = counts.GetAt(nTab);
         if (0 < nNeed && g_143ab2a90.GetEmptySlotCount(nTab) < nNeed)
@@ -502,7 +510,7 @@ CStringW FUN_140ebd520(CMeratMarketPremiumProduct* pProduct, int nSubId)
     else
     {
         MS2Ptr<CItemData> spData = FUN_14053f870(pProduct->m_nItemId);
-        if (spData == 0 || !(1 < *(unsigned*)((char*)spData.operator->() + 0x88)))
+        if (spData == 0 || !(1 < *(unsigned*)((char*)spData.operator->() + 0x88 /*GMS2 0x328*/)))
             return strResult;
         int nBonus = pProduct->GetB8(0);
         CStringW strFormat = nBonus == 0 ? GetStringCommonByKey(L"s_common_count") : GetStringCommonByKey(L"s_common_count_bonus");
@@ -520,7 +528,7 @@ CStringW FUN_140ebd870(CMeratMarketPremiumProduct* pProduct)
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == 0)
         return strResult;
-    if (*(unsigned*)((char*)spData.get() + 0x88) <= 1 && pProduct->m_nb4 == 0)
+    if (*(unsigned*)((char*)spData.get() + 0x88 /*GMS2 0x328*/) <= 1 && pProduct->m_nb4 == 0)
         return strResult;
     bool bSub = pProduct->m_nb4 > 0 ? 1 : 0;
     return FUN_140ebd020(bSub, pProduct);
@@ -747,6 +755,13 @@ int GetPriceType(MS2Ptr<CMeratMarketProduct> spProduct, AScript* pRow)
     return nType;
 }
 
+#ifdef MS2_GMS2
+// The bill keeps the product as a plain counted object; the copy is a call.
+class Unk_BillProduct;
+template <>
+MS2Ptr<Unk_BillProduct>& MS2Ptr<Unk_BillProduct>::operator=(const MS2Ptr<Unk_BillProduct>&);
+#endif  // MS2_GMS2
+
 // Open the bill dialog for a limited product.
 // @0x140ebf610
 void OpenBuyBill(const CStringA& /*strMovie*/, MS2Ptr<CMeratMarketProduct> spProduct, MS2Ptr<TMeratMarketBillDataParam> spParam, int nPayType)
@@ -768,7 +783,11 @@ void OpenBuyBill(const CStringA& /*strMovie*/, MS2Ptr<CMeratMarketProduct> spPro
     if (IsStarPointEventActive() && pPrem->HasPointPrice())
         spParam->SetFixedPayback(0xf, spProduct->GetPoint());
     spParam->m_nCurrency = nCur;
+#ifndef MS2_GMS2
     *(MS2Ptr<Unk_MeratEquipEntry>*)&spParam->m_spE8 = *(const MS2Ptr<Unk_MeratEquipEntry>*)&spProduct;
+#else   // MS2_GMS2
+    *(MS2Ptr<Unk_BillProduct>*)&spParam->m_spE8 = *(const MS2Ptr<Unk_BillProduct>*)&spProduct;
+#endif  // !MS2_GMS2
     ATL::CAtlArray<MS2Ptr<ASBillData> >& bills = spParam->m_bills;
     CRBMap<int, MS2Ptr<CDBPremiumProduct> >& mapLimit = pPrem->m_mapLimit;
     for (POSITION pos = mapLimit.GetHeadPosition(); pos != 0; mapLimit.GetNext(pos))
@@ -903,7 +922,7 @@ bool IsJobAllowed(CDBPremiumProduct* pProduct, bool bShowError)
     if (pPlayer == 0)
         return false;
     int nResult = CheckJobLimit((struct Unk_MeratJobLimit*)(pProduct), ((class PC*)(class PCBase*)(pPlayer))->GetJobGroupId());
-    if (bShowError && nResult == 0xb5)
+    if (bShowError && nResult == 0xb5 /*GMS2 0xb1*/)
     {
     const CStringW& strSep = L", ";
     CStringW strJobs;
@@ -957,15 +976,15 @@ int FUN_140ec04b0(CMeratMarketPremiumProduct* pProduct)
         int nGrade = pProduct->m_nfc;
         MS2Ptr<CAchieve> spAchieve = ((CAchieveManager*)GetAchieveManager())->Find(nAchieve);
         if (spAchieve == 0)
-            return 0xb0;
+            return 0xb0 /*GMS2 0xac*/;
         if (spAchieve->GetValue(nGrade) == 0)
-            return 0xb1;
+            return 0xb1 /*GMS2 0xad*/;
         if (pProduct->m_n100 > 0)
         {
             __int64 nNow = GetServerTime();
             __int64 nExpire = spAchieve->GetValue(nGrade) + pProduct->m_n100;
             if (nNow > nExpire)
-                return 0xb2;
+                return 0xb2 /*GMS2 0xae*/;
         }
     }
     return 0;
@@ -1125,7 +1144,7 @@ void FUN_140ec0b50(MS2Ptr<CMeratMarketProduct> spProduct)
         FUN_140d73ff0(CStringW(L"s_meratmarket_error_ugc_calculate_invalid_blueprint_item"));
         return;
     }
-    void** ppBlueprint = (void**)((char*)spProduct.operator->() + 0x418);
+    void** ppBlueprint = (void**)((char*)spProduct.operator->() + 0x418 /*GMS2 0x3a8*/);
     if (*ppBlueprint == 0)
     {
         FUN_140d73ff0(CStringW(L"s_meratmarket_error_ugc_calculate_invalid_blueprint_item"));
@@ -1257,6 +1276,7 @@ void ReportProduct(ASData& data)
 
 // The item class of an item as a report/category code.
 // @0x140ec1950
+#ifndef MS2_GMS2
 int FUN_140ec1950(MS2Ptr<CItem> spItem)
 {
     if (spItem == 0)
@@ -1282,6 +1302,34 @@ int FUN_140ec1950(MS2Ptr<CItem> spItem)
         return 0x7d;
     return 0;
 }
+#else   // MS2_GMS2
+// @gms 0x1407f5ee0 ?FUN_140ec1950@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$MS2Ptr@VCItem@@@@@Z
+CStringA FUN_140ec1950(MS2Ptr<CItem> spItem)
+{
+    if (spItem == 0)
+        return "";
+    MS2Ptr<CItemData> spData = ((class CItemData*)((class CItem*)(class CItem*)(spItem.operator->()))->GetData());
+    if (spData == 0)
+        return "";
+    if (IsPackageItem(spData))
+        return s_slotPackage;
+    else if (spData->FUN_14053ce40())
+        return s_slotState;
+    else if (spData->IsSkillItem())
+        return s_slotState;
+    else if (spData->FUN_14053cd50())
+        return s_slotState;
+    else if (spData->IsInstallItem())
+        return s_cube;
+    else if (spData->IsRideItem())
+        return s_slotState;
+    else if (spData->IsScoreItem())
+        return s_slotMusicScore;
+    else if (spData->FUN_14053d900())
+        return s_slotBlueprint;
+    return "";
+}
+#endif  // !MS2_GMS2
 
 // The index of the category entry with this tab id, or -1.
 // @0x140ec1c70

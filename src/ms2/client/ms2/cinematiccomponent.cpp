@@ -80,6 +80,10 @@ public:
     void FocusDown();
     void SelectOption();
     void AddImage(CString key);
+
+#ifdef MS2_GMS2
+    int GetSelectedRewardItemId();
+#endif  // MS2_GMS2
 };
 UITalkCinematic* FindTalkCinematic(int nId);
 
@@ -144,6 +148,11 @@ CStringW FUN_1401aa6a0(int nId);
 CStringW GetStringCommonByKey(const CStringW&);
 CStringW FUN_1409404f0(__int64);
 CStringW GetQuestName(int nQuestId);
+
+#ifdef MS2_GMS2
+CStringW FUN_1407196b0(long n);   // decimal text
+CStringW FUN_140719730(bool b);   // a bool as text
+#endif  // MS2_GMS2
 int FUN_1416e6100(int nQuestId, int);
 void FUN_141275260(int, int, int);
 void AddTalkImage(const CString& key);
@@ -160,9 +169,17 @@ public:
     unsigned int FUN_141a02e90(int, unsigned int) const;
     bool FUN_141a02e10(int, bool) const;
     template<class T> void Append(T);
+#ifndef MS2_GMS2
     unsigned char m_pad[0x2a0 - 0x18];
+#else   // MS2_GMS2
+    unsigned char m_pad[0x228 - 0x18];
+    __forceinline void AddNumber(long v) { m_args.Add(FUN_1407196b0(v)); }
+    __forceinline void AddBool(bool b) { m_args.Add(FUN_140719730(b)); }
+    ATL::CAtlArray<CStringW> m_args;   // +0x228, argument texts
+    unsigned char m_pad2[0x278 - 0x228 - sizeof(ATL::CAtlArray<CStringW>)];
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(CMsgBoxData, 0x2a0);
+MS2_CHECK_SIZE(CMsgBoxData, 0x2a0 /*GMS2 0x278*/);
 void FUN_140f73320(CMsgBoxData*, bool);
 MS2Ptr<CMsgBoxData> CreateMessageBox(int nType, CStringW text, void* pListener, CStringW tag);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> spBox);
@@ -517,8 +534,8 @@ void CDistractorCinematicComponent::vfunc_6(const Unk_CinIconArray& icons, ASObj
         CStringW text(icons.GetAt(i).m_text);
         reinterpret_cast<Unk_CinNameFilter*>(TSingleton<CReservedWordTable>::GetInstance())->FUN_1416fb400(text, (Unk_CinNpc*)TSingleton<UITalkManager>::GetInstance()->GetTalkNpc());
         reinterpret_cast<Unk_CinNameFilter*>(TSingleton<CReservedWordTable>::GetInstance())->ReplaceValueWords(text);
-        item.SetStringMember("iconClass", CString(icons.GetAt(i).m_icon));
-        item.SetWStringMember("text", CStringW(text));
+        item.SetStringMember /*GMS2 item.PutString*/("iconClass", CString(icons.GetAt(i).m_icon));
+        item.SetWStringMember /*GMS2 item.PutWString*/("text", CStringW(text));
         distractors.PushValue(item.GetValue());
     }
     obj.FUN_1409eb1d0("distractor", distractors);
@@ -541,8 +558,13 @@ int CQuestAcceptCinematicComponent::vfunc_2(int nMsg)
         if (bool(spQuest.get() != 0) && spQuest->m_require.m_unrequireGroup.GetCount() > 0) {
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, GetStringCommonByKey(L"s_alliance_quest_unreq_group_warn"), 0, L"");
             spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &CQuestAcceptCinematicComponent::OnMsgBoxResult));
+#ifndef MS2_GMS2
             spBox->Append<unsigned>(m_spContent->m_questId);
             FUN_140f73320(spBox.operator->(), m_spContent->m_redirect != 0);
+#else   // MS2_GMS2
+            spBox->AddNumber(m_spContent->m_questId);
+            spBox->AddBool(m_spContent->m_redirect != 0);
+#endif  // !MS2_GMS2
             FUN_140d73c60(spBox);
             return 1;
         }
@@ -638,7 +660,15 @@ int CQuestCompleteCinematicComponent::vfunc_2(int nMsg)
             return 1;
         if (((CQuestManagerCommon*)&((class Unk_CinQuestGlobal*)FUN_140764020())->m_state)->IsQuestRewarded(m_spContent->m_questId) != 0)
             return 1;
+#ifndef MS2_GMS2
         int nChoice = 0;
+#else   // MS2_GMS2
+        int nChoice = m_pOwner->GetSelectedRewardItemId();
+        if (nChoice == 0 && spQuest->m_complete.m_selectedItems.GetCount() != 0) {
+            FUN_140d73bc0(0x605, 0, 0, L"");
+            return 1;
+        }
+#endif  // !MS2_GMS2
         COutPacket pktComplete(static_cast<int>(SendOp::Quest), 0);
         pktComplete.Encode1(4);
         pktComplete.Encode4(nQuestId);
@@ -694,11 +724,20 @@ void CQuestCompleteCinematicComponent::vfunc_5(ASObj& obj)
     if (nFame != 0)
         reward.SetIntMember("famePoint", nFame);
     ATL::CAtlArray<CQuestData::QuestRewardItem> items;
+#ifndef MS2_GMS2
     for (size_t i = 0; i < spQuest->m_complete.m_choiceRewards.GetCount(); i++) {
         CQuestData::QuestRewardItem& item = spQuest->m_complete.m_choiceRewards[i];
         if (item.m_itemId != 0 && FUN_140748050(&item, ((PC*)pc)->GetJobGroupId()) != 0)
             items.Add(spQuest->m_complete.m_choiceRewards[i]);
     }
+#else   // MS2_GMS2
+    items.Copy(spQuest->m_complete.m_choiceRewards);
+    for (size_t i = 0; i < spQuest->m_complete.m_jobRewards.GetCount(); i++) {
+        CQuestData::QuestRewardItem& item = spQuest->m_complete.m_jobRewards[i];
+        if (item.m_itemId != 0 && FUN_140748050(&item, ((PC*)pc)->GetJobGroupId()) != 0)
+            items.Add(spQuest->m_complete.m_jobRewards[i]);
+    }
+#endif  // !MS2_GMS2
     int nSpecial = FUN_140761c60(m_spContent->m_questId, 1);
     if (nSpecial != 0) {
         CQuestData::QuestRewardItem special;

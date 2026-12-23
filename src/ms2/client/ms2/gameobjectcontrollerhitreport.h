@@ -31,6 +31,10 @@ public:
     Unk_Entity* GetEntity() const;                                            // 0x140cfaff0
     void SetEntity(Unk_Entity* pEntity);                                      // 0x140cfb020
     void* GetOtherController() const;                                  // 0x140cfb050
+
+#ifdef MS2_GMS2
+    void SetEntityID(const egf::EntityID& id);                          // only the id, without the entity
+#endif  // MS2_GMS2
     void ClearOtherController();                                        // 0x140cfb070
     void SetField28(void* p);                                           // 0x140cfb090
     void ClearHit();                                                    // 0x140cfb0b0
@@ -38,6 +42,10 @@ public:
 
 private:
     NxVec3 m_normal;            // +0x08 contact normal of the last shape hit
+
+#ifdef MS2_GMS2
+    egf::EntityID m_id;             // +0x18 its id (the null id without one)
+#endif  // MS2_GMS2
     egf::EntityPtr m_entity;        // +0x18 egf entity owning the touched actor
     void* m_pOther;             // +0x20 the other controller of the last controller hit
     void* m_p28;                // +0x28

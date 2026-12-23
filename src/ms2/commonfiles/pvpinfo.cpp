@@ -215,7 +215,9 @@ void FUN_140743e20(Unk_TrigPvpB* pBlock, COutputStream* pOut)
     pOut->WriteInt32((int)pBlock->m_30);
     pOut->WriteUInt8((unsigned char)pBlock->m_38);
     pOut->WriteInt32(pBlock->m_3c);
+#ifndef MS2_GMS2
     pOut->WriteInt32(pBlock->m_40);
+#endif  // !MS2_GMS2
 }
 
 // @0x140743f50
@@ -231,7 +233,9 @@ void FUN_140743f50(Unk_TrigPvpB* pBlock, CInPacket* pPacket)
     pBlock->m_30 = (unsigned)pPacket->ReadInt32();
     pBlock->m_38 = pPacket->ReadUInt8();
     pBlock->m_3c = pPacket->ReadInt32();
+#ifndef MS2_GMS2
     pBlock->m_40 = pPacket->ReadInt32();
+#endif  // !MS2_GMS2
 }
 
 // @0x1407441f0

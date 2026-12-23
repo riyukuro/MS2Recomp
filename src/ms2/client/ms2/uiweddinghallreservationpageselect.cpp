@@ -31,6 +31,10 @@ public:
 };
 bool FUN_140900f90(int, class WeddingHallTicket*);   // C3: was FUN_140900f90
 int FUN_140fe2d20(UIDialog* pDialog);                                       // the selected hall id of the dialog
+
+#ifdef MS2_GMS2
+inline int GetSelectedHallId(const UIDialog* pDialog) { return *(const int*)((const char*)pDialog + 0x170); }
+#endif  // MS2_GMS2
 class UIWeddingHallReservationDialog   // C3: member view for the former free stand-ins
 {
 public:
@@ -97,7 +101,7 @@ bool UIWeddingHallReservationPageSelect::vfunc_1()
 {
     if (!UIWeddingHallReservationPage::vfunc_1())
         return false;
-    MS2Ptr<WeddingPackage> hall = TSingleton<WeddingTable>::GetInstance()->FindPackage(FUN_140fe2d20(m_pDialog));
+    MS2Ptr<WeddingPackage> hall = TSingleton<WeddingTable>::GetInstance()->FindPackage(FUN_140fe2d20 /*GMS2 GetSelectedHallId*/(m_pDialog));
     if (hall == 0)
         return false;
     MS2Ptr<ASScrollingList> list = m_pScript->FUN_140bc7280<ASScrollingList>("m_list");
@@ -215,6 +219,7 @@ CStringW UIWeddingHallReservationPageSelect::vfunc_9()
 // @0x140fe4e50
 CStringW UIWeddingHallReservationPageSelect::vfunc_10(bool bStart)
 {
+#ifndef MS2_GMS2
     if (bStart)
     {
         CStringW strPrev(L"s_wedding_reservation_prev");
@@ -222,6 +227,18 @@ CStringW UIWeddingHallReservationPageSelect::vfunc_10(bool bStart)
     }
     CStringW strNext(L"s_wedding_reservation_next");
     return GetStringCommonByKey(strNext);
+#else   // MS2_GMS2
+    if (bStart)
+    {
+        CStringW strStart(L"s_wedding_reservation_prev");
+        return GetStringCommonByKey(strStart);
+    }
+    else
+    {
+        CStringW strEnd(L"s_wedding_reservation_next");
+        return GetStringCommonByKey(strEnd);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140fe4f10
@@ -236,7 +253,7 @@ bool UIWeddingHallReservationPageSelect::vfunc_11(bool a1)
 bool UIWeddingHallReservationPageSelect::vfunc_12()
 {
     if (((class UIWeddingHallReservationDialog*)(class UIDialog*)(m_pDialog))->GetMode() == 1)
-        return FUN_140900f90(FUN_140fe2d20(m_pDialog), (class WeddingHallTicket*)(((struct Unk_WeddingTicketView*)&TSingleton<WeddingManager>::GetInstance()->GetTicket())));
+        return FUN_140900f90(FUN_140fe2d20 /*GMS2 GetSelectedHallId*/(m_pDialog), (class WeddingHallTicket*)(((struct Unk_WeddingTicketView*)&TSingleton<WeddingManager>::GetInstance()->GetTicket())));
     return true;
 }
 
@@ -245,7 +262,7 @@ void FUN_140fe4fb0(UIWeddingHallReservationPageSelect* pPage, int nSlotId)
 {
     if ((*(const MS2Ptr<AScript>*)(&pPage->m_pScript) == 0))
         return;
-    int nHallId = FUN_140fe2d20(pPage->m_pDialog);
+    int nHallId = FUN_140fe2d20 /*GMS2 GetSelectedHallId*/(pPage->m_pDialog);
     MS2Ptr<WeddingPackage> hall = TSingleton<WeddingTable>::GetInstance()->FindPackage(nHallId);
     if (hall == 0)
         return;

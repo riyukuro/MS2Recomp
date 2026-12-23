@@ -60,7 +60,11 @@ public:
     static Ptr GetEvent(int nId);               // 0x1408d3090 the row by id (reloads when the file changed)
     static void GetAllEvents(ATL::CAtlArray<Ptr>& out);     // 0x1408d2fc0 every row, after a reload check
     static void Load();                         // 0x1408d2640 reads the xml into the map
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x1408d3a70
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x1408d4d30
 
     static bool s_bInit;                        // 0x143ab2528

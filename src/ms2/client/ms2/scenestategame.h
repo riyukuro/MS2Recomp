@@ -48,6 +48,10 @@ public:
     void OnRideSync(CInPacket& packet);                  // 0x7a
     void OnEmote(CInPacket& packet);                  // 0x1f
     void OnItemPutOnOrOff(CInPacket& packet);                  // 0x20
+
+#ifdef MS2_GMS2
+    void OnItemTitleCount(CInPacket& packet);               // 0x61, only in the global client
+#endif  // MS2_GMS2
     void OnPetInventory(CInPacket& packet);                  // 0xce
     void OnItemInventory(CInPacket& packet);                  // 0x21
     void OnFurnishingStorage(CInPacket& packet);                  // 0x23
@@ -250,7 +254,7 @@ public:
     bool FUN_141740280(int nButton, const CMsgBoxData& data); // message box callback: answers packet 0x51
 
 public:   // members (names inferred)
-    bool m_b18;                                             // +0x18 (true)
+    bool /*GMS2 static bool*/ m_b18;                                             // +0x18 (true)
     double m_f20;                                           // +0x20 (OnEnter: FUN_141473280)
     int m_nOpcode;                                          // +0x28 opcode of the packet being handled
     int m_nTaxiEffect;                                      // +0x2c effect handle (FUN_1411a49c0)

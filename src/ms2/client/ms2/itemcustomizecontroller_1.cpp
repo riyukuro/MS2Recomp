@@ -53,7 +53,11 @@ struct Unk_PickTargetView : public CEquipModel {};   // layout-identical view of
 float GetPartScale(CEquipModel* pPart, int nIndex);        // customize value nIndex of the part (C3: itemugcmesh's free function)
 class CEquipModel;
 void FUN_141202480(CEquipModel* self, NiPoint3* pPos, float* pEuler, void* pLocal, void* pTrans, void* pRot);   // C3: equipmodel's free function (the target's anchor and frame)
+#ifndef MS2_GMS2
 void SetPartScale(MS2Ptr<CEquipModel> spPart, int nIndex, float fValue);   // stores value nIndex (itemugcmesh.cpp)
+#else   // MS2_GMS2
+void SetPartScale(CEquipModel* pPart, int nIndex, float fValue);   // stores value nIndex (itemugcmesh.cpp)
+#endif  // !MS2_GMS2
 
 class CEquipItem : public CPtred
 {
@@ -61,7 +65,7 @@ public:
     int FUN_1411dc0d0();                                        // number of customizable parts
     int FUN_1411dc820();                                        // customize value of the item
     struct Unk_EquipItemData* GetItemData();                               // the item
-    void FUN_1411dca30(int nSlot, CAtlArray<CString>& aParts);  // attach part names of an equip slot
+    void FUN_1411dca30(int /*GMS2 CString*/ nSlot, CAtlArray<CString>& aParts);  // attach part names of an equip slot
     MS2Ptr<CEquipModel> FindModelByName(const CString& strName);   // 0x1411dc950 the model of one part (C3: was FUN_1411dc950)
 };
 
@@ -77,7 +81,11 @@ struct Unk_ICCEntityLoader
 };
 class NiActorManager;
 namespace egf { class EntityID; }
+#ifndef MS2_GMS2
 namespace egmAnimation { class AnimationService { public: NiActorManager* GetActorManager(const egf::EntityID& kId); }; }   // C3: view of the real class (AnimationService.h clashes with this unit's Ni stand-ins)
+#else   // MS2_GMS2
+#include <egmAnimation/AnimationService.h>
+#endif  // !MS2_GMS2
 egmAnimation::AnimationService* FUN_141b6f910();
 
 int FUN_14151f6e0();                                            // customizing is allowed now (my PC state)
@@ -87,11 +95,15 @@ void FUN_141414180(NiPointer<CItemCustomizeController> spController);   // unreg
 struct Unk_ICCCursor : public CWindowService { };      // cursor position in pixels
 void* FUN_140aadf80();   // C3: was FUN_140aadf80
 class Ni3DRenderView* FindRenderView();   // C3: was FindRenderView
+#ifndef MS2_GMS2
 class Ni3DRenderView   // C3: member view for the former free stand-ins
 {
 public:
     class NiCamera* GetCamera() const;
 };
+#else   // MS2_GMS2
+#include <Ni3DRenderView.h>
+#endif  // !MS2_GMS2
 
 // Picking mesh hits of the customize UV picker (?\meshuvpicker.cpp); only the call used here.
 class NiRenderObject;
@@ -109,7 +121,7 @@ struct Unk_ICCConfigFloat
 };
 struct Unk_ICCConfig
 {
-    char m_pad_0000[0x2ce0];
+    char m_pad_0000[0x2ce0 /*GMS2 0x3238*/];
     Unk_ICCConfigFloat m_2ce0;                                  // highlight scale of the hair mesh "HR1:1"
     Unk_ICCConfigFloat m_2d38;                                  // highlight scale of the other meshes
 };
@@ -130,9 +142,14 @@ NiImplementRootRTTI(CItemCustomizeController);
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<float>::Read
 #include <efd/EEMath.h>   // C3: efd::Clamp was FUN_140a17940
 
+#ifdef MS2_GMS2
+int GetSlotType(CString strName);                   // the number of a slot name
+CString GetSlotName(int nType);                     // its name
+#endif  // MS2_GMS2
+
 // @0x141410cd0
 CItemCustomizeController::CItemCustomizeController()
-    : m_nSlot(0)
+    : m_nSlot(0 /*GMS2 ""*/)
     , m_spEquipItem(0)
     , m_bUseButton1(0)
     , m_bUseButton2(0)
@@ -158,7 +175,7 @@ CItemCustomizeController::~CItemCustomizeController()
     vfunc_39(0);
     for (int i = 0; i < 2; i++)
         m_afValue[i] = 0;
-    m_nSlot = 0;
+    m_nSlot = 0 /*GMS2 ""*/;
     m_spEquipItem = 0;
     m_spPicker = 0;
     m_bEnabled = 0;
@@ -172,7 +189,7 @@ CItemCustomizeController::~CItemCustomizeController()
 }
 
 // @0x141410ff0
-int CItemCustomizeController::Initialize(int nSlot)
+int CItemCustomizeController::Initialize(int /*GMS2 const CStringA&*/ nSlot)
 {
     m_nSlot = nSlot;
     m_spPicker = new (efd::MemHint(efd::MemHint::NONE)) CItemPickingHelper;
@@ -224,7 +241,7 @@ int CItemCustomizeController::RefreshEquipItem()
     Unk_ICCPlayer* pPlayer = ((Unk_ICCPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer != 0)
     {
-        m_spEquipItem = pPlayer->FUN_141655e10(m_nSlot);
+        m_spEquipItem = pPlayer->FUN_141655e10(m_nSlot /*GMS2 ::GetSlotType(m_nSlot)*/);
         if (m_spEquipItem.get())
             m_nPartCount = m_spEquipItem->FUN_1411dc0d0();
         return 1;
@@ -334,7 +351,7 @@ void CItemCustomizeController::ApplyValues()
     {
         MS2Ptr<CEquipModel> spPart = m_spEquipItem->FindModelByName(aParts[0]);
         for (int i = 0; i < 2; i++)
-            SetPartScale(spPart, i, m_afValue[i]);   // MS2Ptr<CEquipModel> copy 0x1411de2a0 into the by-value arg
+            SetPartScale(spPart /*GMS2 spPart.get()*/, i, m_afValue[i]);   // MS2Ptr<CEquipModel> copy 0x1411de2a0 into the by-value arg
     }
 }
 
@@ -543,7 +560,7 @@ void CItemCustomizeController::vfunc_39(int bActive)
         CEquipModel* pTarget = aTargets[i].get();
         if (pTarget == 0)
             continue;
-        if (!reinterpret_cast<CItemData*>(m_spEquipItem->GetItemData())->FUN_14053ec70()->FUN_140547170())
+        if (!reinterpret_cast<CItemData*>(m_spEquipItem->GetItemData())->FUN_14053ec70()->FUN_140547170 /*GMS2 HasHairPony*/())
             pTarget->SetHighlight(fScale, fMode, m_spPicker->m_spMesh.FUN_141412c90());
         else
             pTarget->SetHighlight(fScale, fMode, 0);

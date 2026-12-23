@@ -89,11 +89,20 @@ void ShowMessageBox(CStringW text, int nA, void* pListener, CStringW tag);   // 
 unsigned int MsToMinutes(unsigned int nMilliSeconds);           // to minutes
 int XmlGetChildAttr(class TiXmlElement*, char const*, char const*, int&);   // C3: was FUN_1408741a0
 void XmlSetChildAttr(class TiXmlElement*, char const*, char const*, int, bool);   // C3: was FUN_140874440
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void* GetLocalPlayer();
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 void* GetGameRule();   // C3: was GetGameRule

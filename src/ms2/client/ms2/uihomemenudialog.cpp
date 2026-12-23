@@ -216,6 +216,10 @@ CStringW GetStringCommon(int nId);
 
 UIHomeSaveSlotDialog* GetHomeSaveSlotDialog(int nUiId);
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#endif  // MS2_GMS2
+
 // @0x140c29160
 UIHomeMenuDialog::UIHomeMenuDialog() : m_bFreeCamera(0)
 {
@@ -359,7 +363,9 @@ void UIHomeMenuDialog::ToggleDesignMode()
     Unk_HmPc* pPc = ((class Unk_HmPc*)((class WorldService*)(class Unk_HmWorld*)(((class Unk_HmWorld*)WorldService::GetInstance())))->GetLocalPlayer());
     if (pPc == 0)
         return;
+#ifndef MS2_GMS2
     {
+#endif  // !MS2_GMS2
         efd::SmartPointer<CubeMapInformationService> spService((CubeMapInformationService*)egf::g_bapiContext.GetSystemServiceAs<CubeMapInformationService>());
         if (spService != 0)
         {
@@ -384,7 +390,9 @@ void UIHomeMenuDialog::ToggleDesignMode()
         }
         else
             pPc->SendRequestMoveFieldMode4();
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x140c29980
@@ -571,6 +579,20 @@ void UIHomeMenuDialog::OnBlueprintExport()
     else
         FUN_140d73bc0(0xbba, 0, 0, CStringW(L""));
 }
+
+#ifdef MS2_GMS2
+// The open merat market window, if any.
+__forceinline UIMeratMarketDialog* FUN_140bd2c00()
+{
+    CUIService* pManager = TSingleton<CUIService>::GetInstance();
+    if (pManager == 0)
+        return 0;
+    MS2Ptr<UIObject> spObject = pManager->FindObject((eUIClassID)0x4ec2);
+    if (spObject == 0)
+        return 0;
+    return dynamic_cast<UIMeratMarketDialog*>(spObject.operator->());
+}
+#endif  // MS2_GMS2
 
 // @0x140c2a720
 void UIHomeMenuDialog::OnBlueprintShop()

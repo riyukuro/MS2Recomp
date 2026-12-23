@@ -101,6 +101,10 @@ class Unk_AkoHouseSvc   // C3: member view for the former free stand-ins
 public:
     static class Unk_AkoHouseSvc* GetInstance();
 };
+
+#ifdef MS2_GMS2
+inline Unk_AkoHouseSvc* Unk_AkoHouseSvc::GetInstance() { return reinterpret_cast<Unk_AkoHouseSvc*>(TSingleton<CubeMapInformationService>::s_instance); }
+#endif  // MS2_GMS2
 class Unk_UgcUiMgr { public: void FUN_141adc530(int nId); };
 // The update list of the entity app (its count and item i; slot 1 of an item is its per-frame update).
 class Unk_UgcUpdatable { public: virtual void vfunc_0(); virtual void vfunc_1(float fTime); };

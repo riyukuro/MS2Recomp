@@ -75,7 +75,10 @@ UIPvPObserverDialog::UIPvPObserverDialog()
     SetTweenEnabled(0);
     SetFlag(0, 1);
     m_1d4 = false;
+#ifndef MS2_GMS2
     m_1c8 = 0;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 
 // @0x141a91260
@@ -105,6 +108,7 @@ void UIPvPObserverDialog::vfunc_67()
         reinterpret_cast<Unk_PoEffectSvc*>(TSingleton<CEffectService>::GetInstance())->FUN_1411a6060(m_1d0);
         m_1d0 = 0;
     }
+#ifndef MS2_GMS2
     if (m_1d5 != false) {
         Unk_PoCameraUI* pCamera = reinterpret_cast<Unk_PoCameraUI*>(Unk_DmgFindUI<UIDamageText>(0x4e32));
         if (pCamera != 0) {
@@ -113,6 +117,8 @@ void UIPvPObserverDialog::vfunc_67()
             pCamera->SetObservedId(nNone);
         }
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     UIDialog::vfunc_67();
     Unk_PoMe* pPC = ((Unk_PoMe*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC == 0)
@@ -194,9 +200,12 @@ int UIPvPObserverDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Va
         if (pTarget != 0)
             pMe->StartObserving(pTarget);
     }
+#ifndef MS2_GMS2
     else if (_stricmp("onObserveCenter", szMethod) == 0) {
         pMe->FUN_14152a640(m_1c8);
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -231,7 +240,10 @@ void UIPvPObserverDialog::SetNormalMatchInfo(const Unk_PvPObsInfo& info)
     m_1a0.m_nHp = info.m_b.m_nHp;
     m_1a0.m_nMaxHp = info.m_b.m_nMaxHp;
     m_1a0.m_nWins = info.m_b.m_nWins;
+#ifndef MS2_GMS2
     m_1c8 = 0;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     m_1d4 = false;
     FUN_141a91b40();
 }
@@ -249,7 +261,10 @@ void UIPvPObserverDialog::SetDuelMatchInfo(const Unk_PvPObsInfo& info)
     m_1a0.m_nMaxHp = info.m_b.m_nMaxHp;
     m_1a0.m_nWins = info.m_b.m_nWins;
     m_1a0.m_nRating = info.m_b.m_nRating;
+#ifndef MS2_GMS2
     m_1c8 = info.m_nCenter;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     m_1d4 = true;
     FUN_141a91b40();
 }
@@ -272,7 +287,10 @@ void UIPvPObserverDialog::FUN_141a91b40()
     CStringW strProfileB(L"");
     CStringW strStatusA(L"");
     CStringW strStatusB(L"");
+#ifndef MS2_GMS2
     bool bObservableA = false;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     PC* pA = reinterpret_cast<PC*>(WorldService::GetInstance()->FUN_141bd1530(m_178.m_nCharId));
     if (pA != 0) {
         strNameA.Format(L"%s", (LPCWSTR)pA->vfunc_77());
@@ -284,10 +302,16 @@ void UIPvPObserverDialog::FUN_141a91b40()
         }
         strJobA.Format(L"_%d", pA->GetSubJob());
         strProfileA = FUN_14016a730(FUN_141028be0(pA->FUN_141656a80(), pA->FUN_1416612e0(), 1, CString("")), 0);
+#ifndef MS2_GMS2
         bObservableA = pMe->vfunc_122(pA) ? true : false;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     }
+#ifndef MS2_GMS2
     __int64 nCharIdB = 0;
     bool bObservableB = false;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     PC* pB = reinterpret_cast<PC*>(WorldService::GetInstance()->FUN_141bd1530(m_1a0.m_nCharId));
     if (pB != 0) {
         strNameB.Format(L"%s", (LPCWSTR)pB->vfunc_77());
@@ -299,8 +323,11 @@ void UIPvPObserverDialog::FUN_141a91b40()
         }
         strJobB.Format(L"_%d", pB->GetSubJob());
         strProfileB = FUN_14016a730(FUN_141028be0(pB->FUN_141656a80(), pB->FUN_1416612e0(), 1, CString("")), 0);
+#ifndef MS2_GMS2
         bObservableB = pMe->vfunc_122(pB) ? true : false;
         nCharIdB = pB->FUN_141656a80();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     }
     m_30->Invoke("setName", strNameA, strNameB);
     m_30->Invoke("setStatus", strStatusA, strStatusB);
@@ -308,13 +335,25 @@ void UIPvPObserverDialog::FUN_141a91b40()
     m_30->Invoke("setProfile", strProfileA, strProfileB);
     SetFighterHp(m_178.m_nCharId, m_178.m_nHp, m_178.m_nMaxHp);
     SetFighterHp(m_1a0.m_nCharId, m_1a0.m_nHp, m_1a0.m_nMaxHp);
+#ifndef MS2_GMS2
     m_1d5 = true;
     if (m_178.m_nCharId == pMe->FUN_141656a80() || m_1a0.m_nCharId == pMe->FUN_141656a80())
         m_1d5 = false;
     m_30->Invoke("setCameraEnable", m_1d5);
+#else   // MS2_GMS2
+    int bEnable = 1;
+    if (m_178.m_nCharId == pMe->FUN_141656a80() || m_1a0.m_nCharId == pMe->FUN_141656a80())
+        bEnable = 0;
+    // The camera buttons are off for the two fighters and in a duel match.
+    bool bDuel = m_1d4;
+    m_30->Invoke("setCameraEnable", bDuel ? 0 : bEnable);
+#endif  // !MS2_GMS2
     m_30->Invoke("setDuelMode", m_1d4);
+#ifndef MS2_GMS2
     bool bCenter = m_1d5 != false && m_1c8 != 0;
     m_30->Invoke("setCenterCameraEnable", bCenter);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     if (m_178.m_nShownWins != m_178.m_nWins) {
         m_30->Invoke("setWinMark", true, m_178.m_nWins);
         m_178.m_nShownWins = m_178.m_nWins;
@@ -323,6 +362,7 @@ void UIPvPObserverDialog::FUN_141a91b40()
         m_30->Invoke("setWinMark", false, m_1a0.m_nWins);
         m_1a0.m_nShownWins = m_1a0.m_nWins;
     }
+#ifndef MS2_GMS2
     if (m_1d5 != false) {
         Unk_PoCameraUI* pCamera = reinterpret_cast<Unk_PoCameraUI*>(Unk_DmgFindUI<UIDamageText>(0x4e32));
         if (pCamera != 0) {
@@ -331,6 +371,8 @@ void UIPvPObserverDialog::FUN_141a91b40()
                 pCamera->SetObservedId(nCharIdB);
         }
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 
 // @0x141a92b10
@@ -360,11 +402,14 @@ void UIPvPObserverDialog::StartClosingUI()
     m_30->Invoke("startClosingUI");
 }
 
+#ifndef MS2_GMS2
 // @0x141a92ce0
 int UIPvPObserverDialog::FUN_141a92ce0()
 {
     return m_1c8;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 MS2_REPLACE_METHOD(0x141A912A0, UIPvPObserverDialog, GetTypeName, 61, 0x608284E6);
 MS2_REPLACE_METHOD(0x141A912F0, UIPvPObserverDialog, vfunc_65, 52, 0x37F5FFE4);
@@ -379,6 +424,9 @@ MS2_REPLACE_METHOD(0x141A91A30, UIPvPObserverDialog, SetDuelMatchInfo, 261, 0xF0
 MS2_REPLACE_METHOD(0x141A91B40, UIPvPObserverDialog, FUN_141a91b40, 4032, 0x28CD3BE5);
 MS2_REPLACE_METHOD(0x141A92B10, UIPvPObserverDialog, SetFighterHp, 350, 0xB93A02BF);
 MS2_REPLACE_METHOD(0x141A92C80, UIPvPObserverDialog, StartClosingUI, 87, 0x28D78CEB);
+#ifndef MS2_GMS2
 MS2_REPLACE_METHOD(0x141A92CE0, UIPvPObserverDialog, FUN_141a92ce0, 17, 0x3B399D22);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 MS2_EMIT_CRT_MEMMOVE_S();

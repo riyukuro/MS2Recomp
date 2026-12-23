@@ -22,8 +22,8 @@ class ASScoreBoardGauge : public ASMovieClip
 {
 public:
     ASScoreBoardGauge(CString strLinkage);                          // 0x140f9c800
-    void Init();                                                    // 0x140f9c890 bind "m_gauge"
-    void FUN_140f9ca30(int nCur, int nMax, CStringW strTitle);      // 0x140f9ca30 set the bar, the title and "xx%"
+    void /*GMS2 __declspec(noinline) void*/ Init();                                                    // 0x140f9c890 bind "m_gauge"
+    void /*GMS2 __declspec(noinline) void*/ FUN_140f9ca30(int nCur, int nMax, CStringW strTitle);      // 0x140f9ca30 set the bar, the title and "xx%"
     ~ASScoreBoardGauge() = default;                                        //  0 0x140f9dca0 (??_G 0x140f9de20)
 private:
     MS2Ptr<ASMovieClip> m_gauge;                                    // +0x80 "m_gauge"

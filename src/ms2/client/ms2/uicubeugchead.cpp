@@ -16,7 +16,11 @@
 #include "ms2/commonfiles/ugcmappackageinfo.h"   // C3: Unk_Int3, the cell type of FUN_1408a15b0
 
 // ---- out-of-unit callees (bound to the exe by their FUN_<va> names / symbols) ----
+#ifndef MS2_GMS2
 extern int g_nDebugUI;                                           // debug switch: UI always shown
+#else   // MS2_GMS2
+static const int g_nDebugUI = 0;   // the debug displays are compiled out
+#endif  // !MS2_GMS2
 int FUN_141277f40();                                                // next UI layer
 int FUN_140707660(int nKind);
 int IsTriggerControlEnabled(int nKind);

@@ -24,6 +24,10 @@ extern "C" long long __cdecl llabs(long long);
 #include <Shlwapi.h>
 #include <cstdlib>
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 extern int DAT_143ab5b00;
 extern int DAT_143ab2884;
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
@@ -162,7 +166,11 @@ MS2_REPLACE_METHOD(0x140a03160, CBattleRecord, AddAmount, 50, 0xA1A69779);
 void CBattleRecord::Reset() { memset(counts,0,sizeof(counts)); }
 MS2_REPLACE_METHOD(0x140a031a0, CBattleRecord, Reset, 29, 0x5DA57EF7);
 // @0x140a031d0
+#ifndef MS2_GMS2
 CBattleRecordGroup::CBattleRecordGroup(int value) : active(0),start(0),type(value) { file.m_h=INVALID_HANDLE_VALUE; }
+#else   // MS2_GMS2
+CBattleRecordGroup::CBattleRecordGroup(int value) : active(0),start(0),type(value) {}
+#endif  // !MS2_GMS2
 // @0x140a03290
 CBattleRecordGroup::~CBattleRecordGroup() { Clear(); }
 // @0x140a03300
@@ -184,7 +192,7 @@ void CBattleRecordGroup::Stop() {
 }
 MS2_REPLACE_METHOD(0x140a03460, CBattleRecordGroup, Stop, 199, 0xEAC73EAE);
 // @0x140a03530
-int CBattleRecordGroup::IsActive() {
+int /*GMS2 __declspec(noinline) int*/ CBattleRecordGroup::IsActive() {
     if(type==2) { int roomId=DAT_143ab2884; if(!roomId) return 0; DungeonRoomPtr room=TSingleton<DungeonRoomTable>::GetInstance()->GetRoom(roomId); if(room==0) return 0; if(!room->m_chaosDamageMeter) return 0; }
     return active;
 }
@@ -205,11 +213,12 @@ MS2_REPLACE_METHOD(0x140a03700, CBattleRecordGroup, HasRecord, 68, 0x857B9A3E);
 CBattleRecordGroup::Ptr CBattleRecordGroup::GetRecord(__int64 id) { Ptr record(0); records.Lookup(id,record); return record; }
 MS2_REPLACE_METHOD(0x140a03750, CBattleRecordGroup, GetRecord, 122, 0xA692EB0C);
 // @0x140a037d0
-void CBattleRecordGroup::RecordAmount(Ptr record,int type,__int64 amount) { if(record==0) return; record->AddAmount(type,amount); LogAmount(record->GetId(),type,amount); }
+void /*GMS2 __declspec(noinline) void*/ CBattleRecordGroup::RecordAmount(Ptr record,int type,__int64 amount) { if(record==0) return; record->AddAmount(type,amount); LogAmount(record->GetId(),type,amount); }
 MS2_REPLACE_METHOD(0x140a037d0, CBattleRecordGroup, RecordAmount, 148, 0xD1C80987);
 // @0x140a03870
-void CBattleRecordGroup::RecordAmountById(__int64 id,int type,__int64 amount) { Ptr record=GetRecord(id); if(record==0) return; RecordAmount(record,type,amount); }
+void /*GMS2 __declspec(noinline) void*/ CBattleRecordGroup::RecordAmountById(__int64 id,int type,__int64 amount) { Ptr record=GetRecord(id); if(record==0) return; RecordAmount /*GMS2 AmountInPlace*/(record,type,amount); }
 MS2_REPLACE_METHOD(0x140a03870, CBattleRecordGroup, RecordAmountById, 162, 0x91A3E014);
+#ifndef MS2_GMS2
 // @0x140a03920
 void CBattleRecordGroup::OpenLogFile() {
     if(!DAT_143ab5b00) return; {
@@ -241,6 +250,7 @@ void CBattleRecordGroup::LogAmount(__int64 id,int type,__int64 amount) {
     if(!actor) return; { CString text; text.Format("%s\t%d\t%d\t%u\r\n",(const char*)FUN_1401d4330(actor->vfunc_77(),0),reinterpret_cast<PC*>(actor)->GetJobGroupId(),type,amount); WriteLogLine(text); }
 }
 MS2_REPLACE_METHOD(0x140a03c80, CBattleRecordGroup, LogAmount, 321, 0xCE2B9BD6);
+#endif  // !MS2_GMS2
 // @0x140a03dd0
 CBattleRecordManager::CBattleRecordManager() { for(unsigned i=0;i<3;++i) groups[i]=new CBattleRecordGroup(i); }
 // @0x140a03ec0
@@ -332,19 +342,19 @@ void CBattleRecordManager::RecordDamage(Unk_BattleDamage* damage) {
         CBattleRecordGroup::Ptr record=group->GetRecord(source);
         if(record.get()) {
             unsigned count=(unsigned)damage->values.GetCount();
-            group->RecordAmount(record,2,count);
-            group->RecordAmount(record,0,std::abs(reinterpret_cast<CDamageRecord*>(damage)->GetTotalDamage()));
+            group->RecordAmount /*GMS2 AmountInPlace*/(record,2,count);
+            group->RecordAmount /*GMS2 AmountInPlace*/(record,0,std::abs(reinterpret_cast<CDamageRecord*>(damage)->GetTotalDamage()));
             CNpc* npc=reinterpret_cast<CNpc*>(WorldService::GetInstance()->FindNpcById(damage->target));
             if(npc && npc->GetNpcClass()==6) group->RecordAmount(record,7,std::abs(reinterpret_cast<CDamageRecord*>(damage)->GetTotalDamage()));
             for(unsigned j=0;j<count;++j) {
                 int hit=damage->hitTypes[j]; switch(hit) {
-                case 0: group->RecordAmount(record,3,1); break;
-                case 1: group->RecordAmount(record,3,1); group->RecordAmount(record,4,1); break;
+                case 0: group->RecordAmount /*GMS2 AmountInPlace*/(record,3,1); break;
+                case 1: group->RecordAmount /*GMS2 AmountInPlace*/(record,3,1); group->RecordAmount /*GMS2 AmountInPlace*/(record,4,1); break;
                 }
             }
         }
         CBattleRecordGroup::Ptr victim=group->GetRecord(target);
-        if(victim.get()) group->RecordAmount(victim,1,std::abs(reinterpret_cast<CDamageRecord*>(damage)->GetTotalDamage()));
+        if(victim.get()) group->RecordAmount /*GMS2 AmountInPlace*/(victim,1,std::abs(reinterpret_cast<CDamageRecord*>(damage)->GetTotalDamage()));
     }
 }
 MS2_REPLACE_METHOD(0x140a04ef0, CBattleRecordManager, RecordDamage, 1432, 0x2FA35BAE);

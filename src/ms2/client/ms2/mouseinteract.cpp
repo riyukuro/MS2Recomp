@@ -193,7 +193,7 @@ namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 
 
 
-struct Unk_MiPlayer { char m_pad[0x1338]; char m_actionState[8]; };
+struct Unk_MiPlayer { char m_pad[0x1338 /*GMS2 0x2ba8*/]; char m_actionState[8]; };
 // @0x140a7b810
 Unk_MiActionState* Unk_PlayerActionState(Unk_MiPlayer* pPlayer)
 {

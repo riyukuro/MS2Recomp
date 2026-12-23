@@ -6,6 +6,10 @@
 #include "ms2/placeholder/nipoint3.h"
 #include "ms2/placeholder/ascript.h"
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/blackmarketitemoption.h"      // Unk_BmBoxPtr
+#endif  // MS2_GMS2
+
 class CInputStream;
 class CPortal;
 class NpcDataCli;
@@ -93,7 +97,11 @@ public:
     int m_c8;
     int m_cc;
     Unk_ProxyValueD0 m_d0;
+#ifndef MS2_GMS2
     unsigned char m_dc;
+#else   // MS2_GMS2
+    Unk_BmBoxPtr<ATL::CAtlArray<unsigned> > m_dc;                    // +0xe0: the quests of the npc itself, not only whether it has some
+#endif  // !MS2_GMS2
     int m_e0;
     int m_e4;
 };

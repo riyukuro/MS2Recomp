@@ -61,7 +61,11 @@ public:
     static void GetDefaults(ATL::CAtlArray<MS2Ptr<CDynamicActionData> >& rOut);   // 0x1403477b0 the rows with "default"
     static bool IsDefault(unsigned nSkillId);   // 0x140347890 skill id is in the default set
     static bool IsListed(unsigned nSkillId);    // 0x140347960 skill id is in the all-skills set
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x1403481e0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x1403488a0
 
     int m_nDefault;                             // +0x30 "default"

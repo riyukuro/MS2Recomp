@@ -17,19 +17,19 @@ int FUN_14025a620(class Unk_ConstVal*);   // C3: was FUN_14025a620
 // @0x14087d0c0
 __int64 GetMinMesoOffer()
 {
-    return reinterpret_cast<Common::Constants::Value<__int64>*>((char*)((struct Unk_TradeConst*)GetClientConstants()) + 0x5f00)->Read();
+    return reinterpret_cast<Common::Constants::Value<__int64>*>((char*)((struct Unk_TradeConst*)GetClientConstants()) + 0x5f00 /*GMS2 0x6508*/)->Read();
 }
 
 // @0x14087d0f0
 __int64 GetMaxMesoOffer()
 {
-    return reinterpret_cast<Common::Constants::Value<__int64>*>((char*)((struct Unk_TradeConst*)GetClientConstants()) + 0x5f60)->Read();
+    return reinterpret_cast<Common::Constants::Value<__int64>*>((char*)((struct Unk_TradeConst*)GetClientConstants()) + 0x5f60 /*GMS2 0x6568*/)->Read();
 }
 
 // @0x14087d120
 int GetTradeFeePercent()
 {
-    return FUN_14025a620((class Unk_ConstVal*)((Unk_TradeValInt*)((char*)((struct Unk_TradeConst*)GetClientConstants()) + 0x5fc0)));
+    return FUN_14025a620((class Unk_ConstVal*)((Unk_TradeValInt*)((char*)((struct Unk_TradeConst*)GetClientConstants()) + 0x5fc0 /*GMS2 0x65c8*/)));
 }
 
 // @0x14087d150

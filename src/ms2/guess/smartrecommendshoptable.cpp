@@ -189,6 +189,7 @@ CRecommendTableCache::CRecommendTableCache()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x1408167f0
 void CSmartRecommendShopTable::CheckInit()
 {
@@ -199,6 +200,7 @@ void CSmartRecommendShopTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1408176c0
 void CSmartRecommendShopTable::SetInit(bool b)

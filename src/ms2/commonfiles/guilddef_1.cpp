@@ -13,7 +13,25 @@
 #include "fielddata.h"
 #include "commonstringtable.h"
 #include "ms2/placeholder/cguildxmldata.h"
+
+#ifdef MS2_GMS2
+#include "featuremanager.h"
+#include "ms2/commonfiles/luautil.h"
+#endif  // MS2_GMS2
 #include <algorithm>
+
+#ifdef MS2_GMS2
+// The skill pointer is released through one copy of the pointer in the GMS2 image; only the delete reads the member again.
+template<> __forceinline void MS2Ptr<CGuildXmlData::GuildSkill>::ReleaseImpl(void*)
+{
+    CPtred* p = (CPtred*)m_p;
+    if (CPtred::ReleasePtred(p) == 0)
+    {
+        CPtred::AddRefPtred(p);
+        CPtred::DeletePtred((CPtred*)m_p);
+    }
+}
+#endif  // MS2_GMS2
 // C3: unit-local views of the real classes behind the guilddef_1.h stand-ins
 class Unk_UserProxy { public: CStringW GetName(); CString GetImage(); };   // Unk_GuildCharacter's accessors
 #include "ms2/placeholder/clockcriticalsection.h"   // Unk_CriticalSectionLock (was a local lock view)
@@ -168,7 +186,11 @@ bool Unk_GuildSeason::FUN_1404c6160()
 // @0x1404c6350
 void Unk_GuildProfile::Reset()
 {
+#ifndef MS2_GMS2
     name=""; code=""; f18=0; f20=""; f28=""; f30=""; f38=0; f40=0; f48=""; f50=0; f58=0; f60=0; f68=0; f70=0; f78.Empty(); f80=0; f84=0; f88=0; f8c=0; f90=0; f94=0; f98=0; f9c=1; fa0=255; fa4=0; fa8=0; fb8=1; fbc=1; fc0=0; fc8=0; array.FUN_1401c0580();
+#else   // MS2_GMS2
+    name=""; code=""; f18=0; f20=""; f28=""; f30=""; f38=0; f40=0; f48=""; f50=0; f58=0; f60=0; f68=0; f70=0; f78.Empty(); f80=0; f84=0; f88=0; f8c=0; f90=0; f94=0; f98=0; f9c=1; fa0=255; fa4=0; fa8=0; fb8=1; fbc=1; fc0=0; fc8=0; array.RemoveAll();
+#endif  // !MS2_GMS2
 }
 
 // @0x1404c6570
@@ -890,12 +912,26 @@ void CGuildSkill::Read(CInPacket& packet)
 // @0x1404cbb00
 int CGuildSkill::GetRemainingDuration()
 {
+#ifndef MS2_GMS2
     if(f20==0) return 0;
     MS2Ptr<CGuildXmlData::GuildSkill> skill=TSingleton<CGuildXmlData>::GetInstance()->GetSkill(f18,f1c);
     if(skill==0) return 0;
     __int64 now=GetServerTime(); __int64 until=(__int64)skill->f2c+f20;
     if(until<now) return 0;
     return (int)(until-now);
+#else   // MS2_GMS2
+    if (f20 == 0)
+        return 0;
+    MS2Ptr<CGuildXmlData::GuildSkill> skill = TSingleton<CGuildXmlData>::GetInstance()->GetSkill(f18, f1c);
+    if (skill != 0)
+    {
+        __int64 now = GetServerTime();
+        __int64 until = (__int64)skill->f2c + f20;
+        if (until >= now)
+            return (int)(until - now);
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1404cbbf0
@@ -1132,14 +1168,97 @@ void CGuildInfo::SetNotice(CStringW v)
     if(Unk_LockGuard guard=lock) { __assume(0); } else { f60=v; }
 }
 
+#ifdef MS2_GMS2
+// The GMS2 image has these CGuildXmlData lookups expanded in the CGuildInfo functions below (their own bodies are in
+// guilddef_2.cpp).
+static __forceinline MS2Ptr<CGuildXmlData::GuildProperty> FindProperty(int level)
+{
+    CGuildXmlData* xml = TSingleton<CGuildXmlData>::GetInstance();
+    if (xml->property.find(level) == xml->property.end())
+        return MS2Ptr<CGuildXmlData::GuildProperty>(0);
+    return xml->property[level];
+}
+static __forceinline MS2Ptr<CGuildXmlData::GuildHouse> FindHouse(const int& level, const int& theme)
+{
+    CGuildXmlData* xml = TSingleton<CGuildXmlData>::GetInstance();
+    std::pair<int, int> key(level, theme);
+    if (xml->house.find(key) == xml->house.end())
+        return MS2Ptr<CGuildXmlData::GuildHouse>(0);
+    return xml->house[key];
+}
+static __forceinline int FindMaxExp(CGuildXmlData* xml)
+{
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80))   // GuildSystem01
+    {
+        if (xml->property.size() < 2)
+            return 0;
+        auto i = xml->property.rbegin();
+        i++;
+        return i->second->f1c;
+    }
+    return xml->m_gms28;
+}
+// The ids of the guild skills (id kind up to 10000) or of the personal ones (above).
+static __forceinline void CollectGuildSkillIds(CGuildXmlData* xml, std::vector<int>& out)
+{
+    out.reserve(xml->skill.size());
+    for (auto i = xml->skill.begin(), e = xml->skill.end(); i != e; ++i)
+    {
+        if (i->second.empty())
+            continue;
+        if (i->second[0]->f18 > 10000)
+            continue;
+        out.push_back(i->first);
+    }
+}
+static __forceinline void CollectPersonalSkillIds(CGuildXmlData* xml, std::vector<int>& out)
+{
+    out.reserve(xml->skill.size());
+    for (auto i = xml->skill.begin(), e = xml->skill.end(); i != e; ++i)
+    {
+        if (i->second.empty())
+            continue;
+        if (i->second[0]->f18 <= 10000)
+            continue;
+        out.push_back(i->first);
+    }
+}
+class CLuaClient;
+static __forceinline CLua* GetGuildLua()
+{
+    return reinterpret_cast<CLua*>(TSingleton<CLuaClient>::s_instance);
+}
+#endif  // MS2_GMS2
+
 // @0x1404cd1c0
 int CGuildInfo::GetCapacity()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock guard(lock,1);
     MS2Ptr<CGuildXmlData::GuildProperty> prop=TSingleton<CGuildXmlData>::GetInstance()->GetProperty(GetGuildLevel());
     if(prop==0) return f50;
     return (std::max)(prop->f20,f50);
+#else   // MS2_GMS2
+    Unk_CriticalSectionLock guard(lock, 1);
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80))   // GuildSystem01
+    {
+        MS2Ptr<CGuildXmlData::GuildProperty> prop = FindProperty(GetGuildLevel());
+        if (prop != 0)
+            return (std::max)(prop->f20, f50);
+    }
+    return f50;
+#endif  // !MS2_GMS2
 }
+
+#ifdef MS2_GMS2
+// @gms 0x140310f10 ?CanExtendCapacity@CGuildInfo@@QEAAHXZ
+int CGuildInfo::CanExtendCapacity()
+{
+    if (!CFeatureManager::GetInstance()->IsFeatureEnabled(0x80) && GetCapacity() < 70)
+        return 1;
+    return 0;
+}
+#endif  // MS2_GMS2
 
 // @0x1404cd2b0
 void CGuildInfo::SetMaxMemberCount(int v)
@@ -1225,6 +1344,10 @@ void CGuildInfo::Write(COutputStream& out)
         WriteMembers(out); WriteGrades(out); WriteSkills(out); WriteCustomEvents(out);
         FUN_1404cf070(out); WriteNpcs(out); WriteNpcShop(out);
         storage.Write(out);
+
+#ifdef MS2_GMS2
+        season.Write(out);
+#endif  // MS2_GMS2
     }
 }
 
@@ -1246,7 +1369,13 @@ void CGuildInfo::Read(CInPacket& packet)
         int v6=packet.ReadInt32(); int v7=packet.ReadInt32(); int v8=packet.ReadInt32(); int v9=packet.ReadInt32();
         int v10=packet.ReadInt32(); int v11=packet.ReadInt32(); int v12=packet.ReadInt32(); int v13=packet.ReadInt32();
         int b3=packet.ReadUInt8();
+#ifndef MS2_GMS2
         int v14=packet.ReadInt32(); int v15=packet.ReadInt32(); int v16=packet.ReadInt32(); int v17=packet.ReadInt32();
+#else   // MS2_GMS2
+        int v14 = packet.ReadInt32();   // no event fund in GMS2
+        int v15 = packet.ReadInt32();
+        int v16 = packet.ReadInt32();
+#endif  // !MS2_GMS2
         f354=packet.ReadBool();
         f350=packet.ReadInt32();
         SetGuildId(id);
@@ -1263,10 +1392,16 @@ void CGuildInfo::Read(CInPacket& packet)
         FUN_1404d17e0(b3,v14);
         SetExp(v15);
         SetFund(v16,false);
+#ifndef MS2_GMS2
         SetEventFund(v17,false);
+#endif  // !MS2_GMS2
         ReadMembers(packet); ReadGrades(packet); ReadSkills(packet); ReadCustomEvents(packet);
         FUN_1404cf1e0(packet); ReadNpcs(packet); ReadNpcShop(packet);
         storage.ReadPacket(packet);
+
+#ifdef MS2_GMS2
+        season.Read(packet);
+#endif  // MS2_GMS2
     }
 }
 
@@ -1855,6 +1990,7 @@ void CGuildInfo::SetExp(int v)
 // @0x1404d1990
 bool CGuildInfo::AddExp(int delta)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock guard(lock,1);
     int before=f15c;
     int limit=((class CGuildXmlData*)(void*)(TSingleton<CGuildXmlData>::GetInstance()))->GetMaxExp();
@@ -1863,6 +1999,17 @@ bool CGuildInfo::AddExp(int delta)
     if(f15c>limit) f15c=limit;
     if(before==f15c) return false;
     return true;
+#else   // MS2_GMS2
+    Unk_CriticalSectionLock guard(lock, 1);
+    int before = f15c;
+    int limit = FindMaxExp(TSingleton<CGuildXmlData>::GetInstance());
+    f15c = f15c + delta;
+    if (f15c < 0)
+        f15c = 0;
+    if (f15c > limit)
+        f15c = limit;
+    return before != f15c;
+#endif  // !MS2_GMS2
 }
 
 // @0x1404d1a80
@@ -1938,10 +2085,22 @@ int CGuildInfo::GetEventFund()
 // @0x1404d1e90
 int CGuildInfo::GetMaxFund()
 {
+#ifndef MS2_GMS2
     int level=GetGuildLevel();
     MS2Ptr<CGuildXmlData::GuildProperty> prop=TSingleton<CGuildXmlData>::GetInstance()->GetProperty(level);
     if(prop==0) return 0;
     return (int)prop->f28;
+#else   // MS2_GMS2
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80) == true)   // GuildSystem01
+    {
+        int level = GetGuildLevel();
+        MS2Ptr<CGuildXmlData::GuildProperty> prop = FindProperty(level);
+        if (prop == 0)
+            return 0;
+        return (int)prop->f28;
+    }
+    return GetGuildLua()->CalcGuildFundMax(GetCapacity());
+#endif  // !MS2_GMS2
 }
 
 // @0x1404d1f20
@@ -1981,10 +2140,18 @@ int CGuildInfo::GetHouseTheme()
 // @0x1404d2080
 int CGuildInfo::FUN_1404d2080()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock guard(lock,1);
     MS2Ptr<CGuildXmlData::GuildHouse> house=TSingleton<CGuildXmlData>::GetInstance()->GetHouse(f168,f16c);
     if(house==0) return 0;
     return house->f50;
+#else   // MS2_GMS2
+    Unk_CriticalSectionLock guard(lock, 1);
+    MS2Ptr<CGuildXmlData::GuildHouse> house = FindHouse(f168, f16c);
+    if (house == 0)
+        return 0;
+    return house->f50;
+#endif  // !MS2_GMS2
 }
 
 // @0x1404d2150
@@ -2037,9 +2204,24 @@ CStringW CGuildInfo::FUN_1404d2400(int key)
 // @0x1404d2510
 int CGuildInfo::GetSkillCost(int a,int b)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CGuildXmlData::GuildSkill> skill=TSingleton<CGuildXmlData>::GetInstance()->GetSkill(a,b);
     if(skill==0) return 0x7fffffff;
     return skill->f28;
+#else   // MS2_GMS2
+    MS2Ptr<CGuildXmlData::GuildSkill> skill = TSingleton<CGuildXmlData>::GetInstance()->GetSkill(a, b);
+    if (skill == 0)
+        return 0x7fffffff;
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80) == true)   // GuildSystem01
+        return skill->f28;
+    int capacity = GetCapacity();
+    int members;
+    {
+        Unk_CriticalSectionLock guard(lock, 1);
+        members = (int)f320.GetCount();
+    }
+    return GetGuildLua()->CalcGuildSkillCost(capacity, members, skill->f28);
+#endif  // !MS2_GMS2
 }
 
 // @0x1404d25a0
@@ -2184,12 +2366,19 @@ void CGuildInfo::SetStorageHistory(void* list)
 {
     Unk_CriticalSectionLock guard(lock,1);
     ((std::deque<MS2Ptr<CGuildStorage::CGuildStroageHistory>, std::allocator<MS2Ptr<CGuildStorage::CGuildStroageHistory>>>*)(void*)((char*)&storage+0x38))->clear();
+#ifndef MS2_GMS2
     int n=((ATL::CAtlArray<MS2Ptr<CGuildStorage::CGuildStroageHistory>>*)list)->GetCount();
     for(int i=0;i<n;++i) {
         Unk_GuildRef* h=(Unk_GuildRef*)FUN_1404f0760((Unk_Arr16*)list,i);
         MS2_ASSERT_MSG_AT(0x988,L"pHistory != NULL",Unk_GetCount_0ae0((const Unk_CountedContainer*)h));
         ((std::deque<MS2Ptr<CGuildStorage::CGuildStroageHistory>, std::allocator<MS2Ptr<CGuildStorage::CGuildStroageHistory>>>*)(void*)((char*)&storage+0x38))->push_front(*reinterpret_cast<MS2Ptr<CGuildStorage::CGuildStroageHistory>*>(h));
     }
+#else   // MS2_GMS2
+    ATL::CAtlArray<MS2Ptr<CGuildStorage::CGuildStroageHistory>>& entries = *(ATL::CAtlArray<MS2Ptr<CGuildStorage::CGuildStroageHistory>>*)list;
+    const __int64 n = (int)entries.GetCount();
+    for (__int64 i = 0; i < n; ++i)
+        storage.f38.push_front(entries[i]);
+#endif  // !MS2_GMS2
 }
 
 // @0x1404d3140
@@ -2201,8 +2390,12 @@ void CGuildInfo::SetSeason(const Unk_GuildSeason* s)
 // @0x1404d3180
 Unk_GuildSeason* CGuildInfo::GetSeason()
 {
+#ifndef MS2_GMS2
     UpdateSeason();
     return &season;
+#else   // MS2_GMS2
+    return &season;   // no refresh from the season table
+#endif  // !MS2_GMS2
 }
 
 // @0x1404d31b0
@@ -2275,17 +2468,17 @@ void CGuildInfo::ResetGrades()
             MS2Ptr<CGuildGrade> spGrade(new CGuildGrade);
             if(i==0) {
                 spGrade->grade=0;
-                spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x399);
+                spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x399 /*GMS2 0x3ac*/);
                 spGrade->permissions=0xfff;
             } else {
                 spGrade->grade=i;
                 spGrade->name="";
                 spGrade->permissions=1;
-                if(spGrade->grade==1) { spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x39a); }
-                else if(spGrade->grade==2) { spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x39b); }
-                else if(spGrade->grade==3) { spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x39c); }
-                else if(spGrade->grade==4) { spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x39d); }
-                else if(spGrade->grade==5) { spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x39e); }
+                if(spGrade->grade==1) { spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x39a /*GMS2 0x3ad*/); }
+                else if(spGrade->grade==2) { spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x39b /*GMS2 0x3ae*/); }
+                else if(spGrade->grade==3) { spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x39c /*GMS2 0x3af*/); }
+                else if(spGrade->grade==4) { spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x39d /*GMS2 0x3b0*/); }
+                else if(spGrade->grade==5) { spGrade->name=CommonString::GetInstance()->GetNarrowDefault(0x39e /*GMS2 0x3b1*/); }
             }
             fa0.Add(spGrade);
         }
@@ -2300,7 +2493,11 @@ void CGuildInfo::ResetSkills()
     f238.RemoveAll();
     {
         std::vector<int> v1;
+#ifndef MS2_GMS2
         TSingleton<CGuildXmlData>::GetInstance()->GetGuildSkillIds(v1);
+#else   // MS2_GMS2
+        CollectGuildSkillIds(TSingleton<CGuildXmlData>::GetInstance(), v1);
+#endif  // !MS2_GMS2
         for(unsigned __int64 i=0;i<v1.size();++i) {
             MS2Ptr<CGuildSkill> ref(new CGuildSkill);
             ref->f18=v1[i];
@@ -2310,7 +2507,11 @@ void CGuildInfo::ResetSkills()
     }
     {
         std::vector<int> v2;
+#ifndef MS2_GMS2
         TSingleton<CGuildXmlData>::GetInstance()->GetPersonalSkillIds(v2);
+#else   // MS2_GMS2
+        CollectPersonalSkillIds(TSingleton<CGuildXmlData>::GetInstance(), v2);
+#endif  // !MS2_GMS2
         for(unsigned __int64 i=0;i<v2.size();++i) {
             MS2Ptr<CGuildSkill> ref(new CGuildSkill);
             ref->f18=v2[i];

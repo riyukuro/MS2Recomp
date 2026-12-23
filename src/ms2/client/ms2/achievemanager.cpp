@@ -110,6 +110,10 @@ public:
     void FUN_1419f0bb0(Unk_MpAchieve* pAchieve);   // 0x1419f0bb0
 };
 
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMainPlayerInfo*, FindMainPlayerInfo, UIMainPlayerInfo, int)
+#endif  // MS2_GMS2
+
 // Notice plumbing.
 class CMeratMarketMan   // C3: member view for the former free stand-ins
 {
@@ -229,14 +233,14 @@ class Unk_NametagTrophy* GetAchieveManager();   // C3: was GetAchieveManager
 CString ToCString(const char* psz, int n);
 
 // ---- unit statics (.text$di) -----------------------------------------------------------------------------------------------------
-static ATL::CAtlMap<int, MS2Ptr<CAchieveUIData> > s_mapUIData;                      // 0x143ab35c0 (achieveDescription.xml rows)
+static /*GMS2 ::*/ ATL::CAtlMap<int, MS2Ptr<CAchieveUIData> > s_mapUIData;                      // 0x143ab35c0 (achieveDescription.xml rows)
 static CAchieveCategory::List s_aCategory;                                          // 0x143ab3658 (the top-level category nodes)
 static CLockCriticalSection s_lockTables;                                           // 0x143ab3588
-static ATL::CAtlMap<ULONGLONG, MS2Ptr<CAchieveUIData::SpecialRewardDesc> > s_mapSpecial;   // 0x143ab3610 (id << 32 | grade)
+static /*GMS2 ::*/ ATL::CAtlMap<ULONGLONG, MS2Ptr<CAchieveUIData::SpecialRewardDesc> > s_mapSpecial;   // 0x143ab3610 (id << 32 | grade)
 static CStringA s_aszCondition[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };   // 0x143ab3500
 static CStringA s_strSkill("skill");                                                // 0x143ab34f8
 static CStringA s_strStun("stun");                                                  // 0x143ab34f0
-static ATL::CAtlMap<unsigned, CStringA> s_mapName;                                  // 0x143ab3540
+static /*GMS2 ::*/ ATL::CAtlMap<unsigned, CStringA> s_mapName;                                  // 0x143ab3540
 
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe flags (class static comments in the header)
 bool CAchieveCategory::s_bInit;                                                     // 0x143ab3678
@@ -624,8 +628,13 @@ void CAchieveManager::NotifyReward(int nId, int nGrade)
         {
             pNotify->FUN_141ac1950(r.m_nValue, r.m_nSubJob);
             CStringW strKey(L"s_reward_notify_skill_point");
+#ifndef MS2_GMS2
             if (r.m_nSubJob == 2)
                 strKey = L"s_reward_notify_skill_point_sub_1";
+#else   // MS2_GMS2
+            if (r.m_nSubJob != 0)
+                strKey.Format(L"s_reward_notify_skill_point_sub_%d", r.m_nSubJob);
+#endif  // !MS2_GMS2
             FUN_1412751b0(FUN_14028dfa0(CStringW(strKey), r.m_nValue), 0x14);
         }
         break;
@@ -1092,8 +1101,13 @@ CStringW FUN_14093ce70(int nId, int nGrade)
         case 4:
         {
             CStringW strKey(L"s_achieve_reward_skill_point");
+#ifndef MS2_GMS2
             if (pGrade->m_reward.m_nSubJob == 2)
                 strKey = L"s_achieve_reward_skill_point_sub_1";
+#else   // MS2_GMS2
+            if (pGrade->m_reward.m_nSubJob != 0)
+                strKey.Format(L"s_achieve_reward_skill_point_sub_%d", pGrade->m_reward.m_nSubJob);
+#endif  // !MS2_GMS2
             return FUN_14028dfa0<int>(CStringW(strKey), nValue);
         }
         break;
@@ -1227,9 +1241,9 @@ int GetConditionDisplayKind(int nCondType)
 {
     if (ConditionKindOfType(nCondType) == 0x11)
     {
-        if (nCondType == 0x44)
+        if (nCondType == 0x44 /*GMS2 0x43*/)
             return 0;
-        if (nCondType == 0x45)
+        if (nCondType == 0x45 /*GMS2 0x44*/)
             return 0;
         return 1;
     }
@@ -1241,7 +1255,7 @@ int GetConditionDisplayKind(int nCondType)
     {
         return 0;
     }
-    else if (nCondType == 0x7b)
+    else if (nCondType == 0x7b /*GMS2 0x7a*/)
     {
         return 3;
     }
@@ -1600,6 +1614,7 @@ CAchieveUIData::SpecialRewardDesc::SpecialRewardDesc()
 
 // ~SpecialRewardDesc (0x140940d20) is implicit: an explicit empty body keeps a dead vptr store the exe does not have.
 
+#ifndef MS2_GMS2
 // @0x1409411e0
 void CAchieveCategory::CheckInit()
 {
@@ -1610,7 +1625,9 @@ void CAchieveCategory::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140941290
 void CAchieveUIData::CheckInit()
 {
@@ -1621,6 +1638,7 @@ void CAchieveUIData::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1409431a0
 void CAchieveCategory::SetInit(bool bInit)

@@ -320,7 +320,12 @@ void UIDamageText::vfunc_26()
 MS2_REPLACE_METHOD(0x141911D10, UIDamageText, vfunc_26, 366, 0x9617A9C3);
 
 // @0x141911e90
+#ifndef MS2_GMS2
 void UIDamageText::FUN_141911e90(PCBase* pTarget, __int64 nValue, int nGrade, int nCasterId, const efd::Point3& kHitPos)
+#else   // MS2_GMS2
+// @gms 0x140d35480 ?FUN_141911e90@UIDamageText@@QEAAXPEAVPCBase@@HHHAEBVPoint3@efd@@@Z
+void UIDamageText::FUN_141911e90(PCBase* pTarget, int nValue, int nGrade, int nCasterId, const efd::Point3& kHitPos)
+#endif  // !MS2_GMS2
 {
     if (pTarget == 0 || m_30 == 0)
         return;
@@ -403,7 +408,7 @@ void UIDamageText::FUN_141911e90(PCBase* pTarget, __int64 nValue, int nGrade, in
                 {
                     MS2Ptr<CGemBase> spGem = pPC->GetGemEquip()->FUN_141270740(2);
                     if (spGem.get() != 0)
-                        obj.SetWStringMember("gem", FUN_140719630(spGem->GetGemId()));
+                        obj.SetWStringMember("gem", FUN_140719630 /*GMS2 CStringW*/(spGem->GetGemId()));
                 }
             }
         }
@@ -646,7 +651,7 @@ int UIDamageText::FUN_141913bd0(GameObject* pTarget, int nGrade, int nCasterId)
             else
             {
                 Unk_DtNpc* pNpc = reinterpret_cast<Unk_DtNpc*>(efd::DynamicCast<CNpc, PCBase>(reinterpret_cast<PCBase*>(pCaster)));
-                if (pNpc != 0 && pNpc->vfunc_116() > 0)
+                if (pNpc != 0 && pNpc->vfunc_116 /*GMS2 gms_vfunc_136*/() > 0)
                 {
                     if (pNpc->GetOwnerId() == nPlayerId)
                         bShow = true;

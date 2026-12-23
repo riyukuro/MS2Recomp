@@ -569,7 +569,7 @@ void UISystemShopDialog::OnBaitDropped(ItemScrollSlot& slot, DragSlot* pDrag)
         MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(pSrc->GetItemUid());
         if (spItem == 0)
             return;
-        if (!spItem->HasStringTag(100))
+        if (!spItem->HasStringTag(100 /*GMS2 0x68*/))
             return;
         if (CFishingManager::GetInstance()->CanUseBait(spItem) == 0)
             return;

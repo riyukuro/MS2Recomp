@@ -174,7 +174,11 @@ MS2_REPLACE(0x140718320, ParseInt64W, 34, 0xA55FE927);
 unsigned __int64 FUN_140718350(const CString& value) {return XmlConvert<unsigned __int64>(value);}
 MS2_REPLACE(0x140718350, FUN_140718350, 24, 0xFD556A71);
 // @0x140718370
+#ifndef MS2_GMS2
 unsigned __int64 ParseUInt64W(const CStringW& value) {return FUN_1403d7cb0(value);}
+#else   // MS2_GMS2
+unsigned __int64 ParseUInt64W(const CStringW& value) {return (unsigned __int64)_wtoi64(value);}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x140718370, ParseUInt64W, 24, 0x4BA512C4);
 // @0x140718390
 bool FUN_140718390(const CString& value) {if(value.IsEmpty())return false;return value.FindOneOf("1oOtT")!=-1;}

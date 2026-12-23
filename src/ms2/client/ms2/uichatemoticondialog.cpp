@@ -126,6 +126,10 @@ Scaleform::GFx::Value AScript::InvokeWithArray(const char* szMethod, const ASArr
 }
 MS2_REPLACE_METHOD(0x140BD2CB0, AScript, InvokeWithArray, 148, 0x01016A6F);
 
+#ifdef MS2_GMS2
+__forceinline UIMeratMarketDialog* FUN_140bd2c00();
+#endif  // MS2_GMS2
+
 // @0x140bd2c00
 UIMeratMarketDialog* FUN_140bd2c00()
 {

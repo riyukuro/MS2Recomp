@@ -46,7 +46,7 @@ CString UIItemDropSimulatorDialog::GetTypeName()
 void UIItemDropSimulatorDialog::OnLoadInit()
 {
     UIDialog::OnLoadInit();
-    ((class CItemOptionTable*)GetItemOptionTable())->Init();
+    ((class CItemOptionTable*)GetItemOptionTable())->Init /*GMS2 LoadAll*/();
 }
 
 // @0x14192a3b0

@@ -164,9 +164,9 @@ class Unk_PetIntSlot { public: };
 class Unk_PetConfig
 {
 public:
-    unsigned char m_pad[0x84c0];
+    unsigned char m_pad[0x84c0 /*GMS2 0x8b48*/];
     Unk_PetUIntSlot m_petClass;
-    unsigned char m_pad_84c1[0x9d08 - 0x84c1];
+    unsigned char m_pad_84c1[0x9d08 /*GMS2 0xa5a0*/ - 0x84c1 /*GMS2 0x8b49*/];
     Unk_PetIntSlot m_nameLimit;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -251,7 +251,7 @@ public:
     virtual void vfunc_10(); virtual void vfunc_11(); virtual void vfunc_12();
     virtual void vfunc_13(const Unk_PetBoxCameraData&);
 };
-float FUN_141b48480(int a, int b);
+float FUN_141b48480(int a, int /*GMS2 const CString&*/ b);
 // UIAvatarBase's slot 28 as the exe calls it, with the fourth argument uiavatarbase.h does not declare.
 class Unk_PetPreviewAvatar
 {
@@ -293,6 +293,11 @@ void SetUI(PetInfoBase* p, MS2Ptr<ASUIComponent> ui);
 
 UIItemAutoUseOptionDialog* FUN_140cbe1c0(int nId);
 UIItemGetOptionDialog* FUN_140cbe260(int nId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIItemGetOptionDialog*, FUN_140cbe260_x, UIItemGetOptionDialog, int)
+#define FUN_140cbe260 FUN_140cbe260_x
+#endif  // MS2_GMS2
 UIOtherPetSystemDialog* FUN_140cbe300(int nId);
 
 // @0x140cbd900
@@ -378,6 +383,10 @@ UIItemAutoUseOptionDialog* FUN_140cbe1c0(int nId)
     return 0;
 }
 
+
+#ifdef MS2_GMS2
+#undef FUN_140cbe260
+#endif  // MS2_GMS2
 // @0x140cbe260
 UIItemGetOptionDialog* FUN_140cbe260(int nId)
 {
@@ -389,6 +398,10 @@ UIItemGetOptionDialog* FUN_140cbe260(int nId)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FUN_140cbe260 FUN_140cbe260_x
+#endif  // MS2_GMS2
 
 // @0x140cbe300
 UIOtherPetSystemDialog* FUN_140cbe300(int nId)
@@ -1078,7 +1091,7 @@ void PetInfoPreview::vfunc_7(void* a1, TPtr<Unk_UISwfEntity_25> a2, void* a3, vo
     data.target += actor->vfunc_18();
     data.eye += data.target;
     reinterpret_cast<Unk_PetBoxCamera*>(m_avatar->GetView().operator->())->vfunc_13(data);
-    float fZoom = FUN_141b48480(0xb, 0);
+    float fZoom = FUN_141b48480(0xb, 0 /*GMS2 ""*/);
     m_avatar->vfunc_19(fZoom, 0);
 }
 

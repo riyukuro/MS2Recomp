@@ -71,7 +71,11 @@ public:
     CString m_strName;                                      // +0x20
     int m_nType;                                            // +0x28
     int m_nState;                                           // +0x2c
+#ifndef MS2_GMS2
     CString m_strPath;                                      // +0x30
+#else   // MS2_GMS2
+    static CString m_strPath;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CUgcUploadProxy, 0x38);
 

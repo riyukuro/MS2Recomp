@@ -65,7 +65,11 @@ public:
     virtual void OnStart();
     virtual void vfunc_6();
     virtual void vfunc_10();
+#ifndef MS2_GMS2
     int FUN_1403fbdc0() { return m_i4; }        // 0x1403fbdc0
+#else   // MS2_GMS2
+    int FUN_1403fbdc0();                        // 0x1402db0a0
+#endif  // !MS2_GMS2
 protected:   // gameeventcli.cpp (GameEvent*Cli) reads the members
     MS2_LAYOUT_FRIEND;
     int m_i0;                                   // +0xd0 table id
@@ -83,19 +87,32 @@ MS2_CHECK_OFFSET(GameEventCashAttend, m_entry, 0xe0);
 
 class BlueMarbleEventContext : public CPtred {
 public:
+#ifndef MS2_GMS2
     BlueMarbleEventContext(int eventId, const CMsTime& endTime);   // 0x1403fc710
     void LoadRewards(TiXmlElement* pElem);                 // 0x1403fc7c0
     void LoadSlots(TiXmlElement* pElem);                   // 0x1403fc990
+#else   // MS2_GMS2
+    BlueMarbleEventContext(int eventId, const CMsTime& endTime) : m_eventId(eventId), m_endTime(endTime), m_rewards(10) {}
+#endif  // !MS2_GMS2
     void AddReward(int round, MS2Ptr<ItemEntity> spItem);   // 0x1403fcac0
     int m_eventId;                                          // +0x18
     CMsTime m_endTime;                                      // +0x20
+#ifndef MS2_GMS2
     unsigned m_consumeItemID;                               // +0x30 "consumeItemID"
     int m_consumeItemCount;                                 // +0x34 "consumeItemCount"
+#endif  // !MS2_GMS2
     ATL::CRBMap<int, MS2Ptr<ItemEntity> > m_rewards;        // +0x38 by "round"
+#ifndef MS2_GMS2
     std::vector<MS2Ptr<BonusGameBlueMarbleSlot> > m_slots;  // +0x68
+#endif  // !MS2_GMS2
 };  // vftable 0x142d44140
 MS2_CHECK_SIZE(BlueMarbleEventContext, 0x80);
 MS2_CHECK_OFFSET(BlueMarbleEventContext, m_rewards, 0x38);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(BlueMarbleEventContext, 0x60);      // rewards by round only: no entry cost, no board slots
+MS2_GMS2_CHECK_OFFSET(BlueMarbleEventContext, m_rewards, 0x30);
+#endif  // MS2_GMS2
 
 // DungeonExtraRewardCountCtx: gameevent.h (GameEventDungeonExtraReward holds a map of them).
 
@@ -200,6 +217,10 @@ MS2_CHECK_SIZE(CNpcShopGivePointContextCNSpring, 0x28);
 // one is only read by the dead 0x140427c30 in gameeventvalue). Names invented from the ToString formats.
 class Unk_FieldObjectDropContext : public CPtred {
 public:
+
+#ifdef MS2_GMS2
+    Unk_FieldObjectDropContext() : m_percent(0) {}  // the hot field events of Maple Survival build it
+#endif  // MS2_GMS2
     void Write(COutputStream& out);                 // 0x140403980
     void Read(CInPacket& packet);                   // 0x1404039f0
     CStringW ToString();                            // 0x140403a80
@@ -222,6 +243,10 @@ public:
 };
 class Unk_DayItemContext : public CPtred {
 public:
+
+#ifdef MS2_GMS2
+    Unk_DayItemContext() : m_38(0), m_weekends(0), m_weekdays(0), m_customized(0) {}  // the lucky chance event builds it
+#endif  // MS2_GMS2
     class Period : public CPtred {
     public:
         void Write(COutputStream& out);             // 0x140403ed0 (empty)

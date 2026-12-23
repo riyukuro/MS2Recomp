@@ -132,7 +132,7 @@ extern __int64 DAT_143ab2828;                       // the local character id
 extern __int64 DAT_143ad9140;                       // the character the guild notice was last shown to
 extern int DAT_143aaef18;                           // the current guild season id
 // The open UI dialog of an id, cast to its class.
-template <class T> T* Unk_GuildFindDialog(int id)
+template <class T> T /*GMS2 __forceinline T*/* Unk_GuildFindDialog(int id)
 {
     if (TSingleton<CUIService>::GetInstance()) {
         MS2Ptr<UIObject> p = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)id);
@@ -141,6 +141,26 @@ template <class T> T* Unk_GuildFindDialog(int id)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+template <class T> static __forceinline T* gms2_FindDialog(int id)
+{
+    if (TSingleton<CUIService>::GetInstance()) {
+        MS2Ptr<UIObject> p = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)id);
+        if (p.get())
+            return dynamic_cast<T*>((UIObject*)p);
+    }
+    return 0;
+}
+
+// The loaded value of a client constant, expanded where it is read.
+static __forceinline int gms2_ReadConstant(Common::Constants::Value<int>& value)
+{
+    if (!value.m_defined)
+        value.Error("constants is not set");
+    return value.m_value;
+}
+#endif  // MS2_GMS2
 class UIGuildHouseUpgradeDialog : public UIDialog { public: void FUN_140e39da0(); };
 class UIPvPGuildTeamResultDialog : public UIDialog { public: void SetVsGameResult(CInPacket* packet); };
 CStringW FUN_140a2fcd0(__int64 begin, __int64 end);
@@ -317,17 +337,17 @@ void CGuildManager::FUN_1413b6370(CInPacket& packet)
     case 0xc: return OnPacketMemberRenamed(packet);
     case 0xe: return FUN_1413beb10(packet);
     case 0xf: return OnPacketAttendComplete(packet);
-    case 0x71: return OnPacketMyDonation(packet);
-    case 0x3f: return FUN_1413bee70(packet);
-    case 0x40: return FUN_1413beed0(packet);
-    case 0x41: return FUN_1413beff0(packet);
-    case 0x42: return OnPacketExpandCapacity(packet);
-    case 0x43: return OnPacketGradeChanged(packet);
-    case 0x44: return FUN_1413bf2a0(packet);
-    case 0x5a: return FUN_1413bf340(packet);
-    case 0x5b: return FUN_1413bf540(packet);
-    case 0x61: return OnPacketGainExpFund(packet);
-    case 0x63: return OnPacketOpenEvent(packet);
+    case 0x71 /*GMS2 0x6e*/: return OnPacketMyDonation(packet);
+    case 0x3f /*GMS2 0x3d*/: return FUN_1413bee70(packet);
+    case 0x40 /*GMS2 0x3e*/: return FUN_1413beed0(packet);
+    case 0x41 /*GMS2 0x3f*/: return FUN_1413beff0(packet);
+    case 0x42 /*GMS2 0x40*/: return OnPacketExpandCapacity(packet);
+    case 0x43 /*GMS2 0x41*/: return OnPacketGradeChanged(packet);
+    case 0x44 /*GMS2 0x42*/: return FUN_1413bf2a0(packet);
+    case 0x5a /*GMS2 0x58*/: return FUN_1413bf340(packet);
+    case 0x5b /*GMS2 0x59*/: return FUN_1413bf540(packet);
+    case 0x61 /*GMS2 0x5f*/: return OnPacketGainExpFund(packet);
+    case 0x63 /*GMS2 0x60*/: return OnPacketOpenEvent(packet);
     case 0x12: return OnPacketMemberJoined(packet);
     case 0x13: return OnPacketMemberLeft(packet);
     case 0x14: return OnPacketMemberExpelled(packet);
@@ -353,43 +373,45 @@ void CGuildManager::FUN_1413b6370(CInPacket& packet)
     case 0x2a: return OnPacketBattleResult(packet);
     case 0x2b: return OnPacketBattleApplied(packet);
     case 0x2c: return OnPacketGuildBattleNotice(packet);
-    case 0x6b: return FUN_1413c3110(packet);
-    case 0x32: return OnPacketGuildExp(packet);
-    case 0x33: return FUN_1413c4b60(packet);
+    case 0x6b /*GMS2 0x68*/: return FUN_1413c3110(packet);
+    case 0x32 /*GMS2 0x31*/: return OnPacketGuildExp(packet);
+    case 0x33 /*GMS2 0x32*/: return FUN_1413c4b60(packet);
+#ifndef MS2_GMS2
     case 0x34: return FUN_1413c4bd0(packet);
-    case 0x36: return FUN_1413c3170(packet);
-    case 0x37: return FUN_1413c3460(packet);
-    case 0x38: return FUN_1413c3780(packet);
-    case 0x39: return FUN_1413c39e0(packet);
-    case 0x3a: return FUN_1413c3c40(packet);
-    case 0x6e: return FUN_1413c3e50(packet);
-    case 0x3b: return FUN_1413c3ef0(packet);
-    case 0x3d: OnPacketWeeklyContributionReset(packet);
-    case 0x3e: FUN_1413c4300(packet);
-    case 0x76: return OnPacketVsGameTicket(packet);
-    case 0x75: return OnPacketVsGameMatchCanceled(packet);
-    case 0x77: return FUN_1413c45e0(packet);
-    case 0x7a: return FUN_1413c4870(packet);
-    case 0x7b: return OnPacketVsGameReward(packet);
-    case 0x4c: return OnPacketExpelledOfflineMembers(packet);
-    case 0x47: return FUN_1413c4dd0(packet);
-    case 0x4f: return FUN_1413c4e20(packet);
-    case 0x50: return OnRemainTimeNotice(packet);
-    case 0x4d: return FUN_1413c7700(packet);
-    case 0x4e: return FUN_1413c7810(packet);
+#endif  // !MS2_GMS2
+    case 0x36 /*GMS2 0x34*/: return FUN_1413c3170(packet);
+    case 0x37 /*GMS2 0x35*/: return FUN_1413c3460(packet);
+    case 0x38 /*GMS2 0x36*/: return FUN_1413c3780(packet);
+    case 0x39 /*GMS2 0x37*/: return FUN_1413c39e0(packet);
+    case 0x3a /*GMS2 0x38*/: return FUN_1413c3c40(packet);
+    case 0x6e /*GMS2 0x6b*/: return FUN_1413c3e50(packet);
+    case 0x3b /*GMS2 0x39*/: return FUN_1413c3ef0(packet);
+    case 0x3d /*GMS2 0x3b*/: OnPacketWeeklyContributionReset(packet);
+    case 0x3e /*GMS2 0x3c*/: FUN_1413c4300(packet);
+    case 0x76 /*GMS2 0x73*/: return OnPacketVsGameTicket(packet);
+    case 0x75 /*GMS2 0x72*/: return OnPacketVsGameMatchCanceled(packet);
+    case 0x77 /*GMS2 0x74*/: return FUN_1413c45e0(packet);
+    case 0x7a /*GMS2 0x77*/: return FUN_1413c4870(packet);
+    case 0x7b /*GMS2 0x78*/: return OnPacketVsGameReward(packet);
+    case 0x4c /*GMS2 0x4a*/: return OnPacketExpelledOfflineMembers(packet);
+    case 0x47 /*GMS2 0x45*/: return FUN_1413c4dd0(packet);
+    case 0x4f /*GMS2 0x4d*/: return FUN_1413c4e20(packet);
+    case 0x50 /*GMS2 0x4e*/: return OnRemainTimeNotice(packet);
+    case 0x4d /*GMS2 0x4b*/: return FUN_1413c7700(packet);
+    case 0x4e /*GMS2 0x4c*/: return FUN_1413c7810(packet);
     case 0x23: return OnPacketMemberAchievement(packet);
     case 0x26: return FUN_1413c23d0(packet);
-    case 0x35: return FUN_1413c2590(packet);
-    case 0x4a: return OnPacketPvpHistory(packet);
-    case 0x4b: return OnPacketPvpSeasonHistory(packet);
-    case 0x52: return FUN_1413c5360(packet);
-    case 0x53: return FUN_1413c5440(packet);
-    case 0x54: return OnPacketJoinRequestAnswer(packet);
-    case 0x55: return OnPacketJoinRequestsForGuild(packet);
-    case 0x56: return FUN_1413c5840(packet);
-    case 0x57: return OnPacketSearchResults(packet);
-    case 0x6d: return OnPacketStorageGiftResult(packet);
-    case 0x70: return OnPacketStorageHistory(packet);
+    case 0x35 /*GMS2 0x33*/: return FUN_1413c2590(packet);
+    case 0x4a /*GMS2 0x48*/: return OnPacketPvpHistory(packet);
+    case 0x4b /*GMS2 0x49*/: return OnPacketPvpSeasonHistory(packet);
+    case 0x52 /*GMS2 0x50*/: return FUN_1413c5360(packet);
+    case 0x53 /*GMS2 0x51*/: return FUN_1413c5440(packet);
+    case 0x54 /*GMS2 0x52*/: return OnPacketJoinRequestAnswer(packet);
+    case 0x55 /*GMS2 0x53*/: return OnPacketJoinRequestsForGuild(packet);
+    case 0x56 /*GMS2 0x54*/: return FUN_1413c5840(packet);
+    case 0x57 /*GMS2 0x55*/: return OnPacketSearchResults(packet);
+    case 0x6d /*GMS2 0x6a*/: return OnPacketStorageGiftResult(packet);
+    case 0x70 /*GMS2 0x6d*/: return OnPacketStorageHistory(packet);
     case 0x30: return OnPacketMyJoinRequestRemoved(packet);
     case 0x2f: return FUN_1413c6180(packet);
     case 0x2d: return OnPacketJoinRequestReceived(packet);
@@ -406,8 +428,13 @@ bool CGuildManager::FUN_1413b6d10(CStringW name)
 {
     if (IsInGuild() == 1) return false;
     if (HasGuildInvite() == 1) return false;
+#ifndef MS2_GMS2
     int minLength = *GetClientConstants()->GuildNameLengthMin.Get();
     if (name.GetLength() < minLength) {
+#else   // MS2_GMS2
+    int minLength = gms2_ReadConstant(GetClientConstants()->GuildNameLengthMin);
+    if (name.GetLength() < minLength) {
+#endif  // !MS2_GMS2
         ShowSystemNotice(GetStringCommonByKey(L"s_guild_err_invalide_create_name"), 1, 1);
         return false;
     }
@@ -420,7 +447,12 @@ bool CGuildManager::FUN_1413b6d10(CStringW name)
     }
     PCBase* pc = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
     if (pc == 0) return false;
+#ifndef MS2_GMS2
     if ((unsigned short)pc->vfunc_78() <= *GetClientConstants()->GuildCreateMinLevel.Get()) {
+#else   // MS2_GMS2
+    const int& minLevel = *GetClientConstants()->GuildCreateMinLevel.Get();
+    if ((unsigned short)pc->vfunc_78() <= minLevel) {
+#endif  // !MS2_GMS2
         ShowGuildError(1, 0x13, 0);
         return false;
     }
@@ -555,7 +587,7 @@ void CGuildManager::SendGuildMode63(CStringW name)
     if (!IsInGuild()) return;
     if (!IsMaster(myName)) return;
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x3f);
+    packet.WriteUInt8(0x3f /*GMS2 0x3d*/);
     packet.WriteUnicodeString(name);
     FUN_140710590(packet);
 }
@@ -586,7 +618,7 @@ bool CGuildManager::FUN_1413b7c70(int kind, CStringW text)
         }
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x40);
+    packet.WriteUInt8(0x40 /*GMS2 0x3e*/);
     packet.WriteUInt8((unsigned char)kind);
     packet.WriteUnicodeString(text);
     FUN_140710590(packet);
@@ -664,7 +696,13 @@ bool CGuildManager::FUN_1413b8540(int amount)
         return false;
     }
     int bonusRate = reinterpret_cast<CGameEventValueGuildFund*>(TSingleton<CGameEventValueManager>::GetInstance()->GuildFund())->GetRate();
+#ifndef MS2_GMS2
     __int64 cost = *GetClientConstants()->guildDonateMeso.Get() * amount;
+#else   // MS2_GMS2
+    int total = amount;
+    total *= *GetClientConstants()->guildDonateMeso.Get();
+    __int64 cost = total;
+#endif  // !MS2_GMS2
     __int64 fund = cost;
     fund += fund * ((float)bonusRate / 10000.0f);
     __int64 guildFund = GetFund();
@@ -678,13 +716,14 @@ bool CGuildManager::FUN_1413b8540(int amount)
         return false;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x71);
+    packet.WriteUInt8(0x71 /*GMS2 0x6e*/);
     packet.WriteInt32(amount);
-    SendPacketThrottled(&packet, 0x71, 200);
+    SendPacketThrottled(&packet, 0x71 /*GMS2 0x6e*/, 200);
     return true;
 }
 MS2_REPLACE_METHOD(0x1413B8540, CGuildManager, FUN_1413b8540, 1331, 0xDB077540);
 
+#ifndef MS2_GMS2
 // @0x1413b8a80
 void CGuildManager::SendGuildMode65(CString text)
 {
@@ -700,11 +739,25 @@ void CGuildManager::SendGuildMode65(CString text)
         return;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x41);
+    packet.WriteUInt8(0x41 /*GMS2 0x3f*/);
     packet.WriteUnicodeStringA(text);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x1413B8A80, CGuildManager, SendGuildMode65, 439, 0x2A0F3618);
+#else   // MS2_GMS2
+// @gms 0x140a96af0 ?SendExtendCapacity@CGuildManager@@QEAAXXZ
+void CGuildManager::SendExtendCapacity()
+{
+    CStringW myName = GetMyName();
+    if (myName.IsEmpty()) return;
+    if (!IsInGuild()) return;
+    if (!IsMaster(myName)) return;
+    if (!CanExtendCapacity()) return;
+    COutPacket packet(static_cast<int>(SendOp::Guild), 0);
+    packet.WriteUInt8(0x40);
+    FUN_140710590(packet);
+}
+#endif  // !MS2_GMS2
 
 // @0x1413b8c40
 void CGuildManager::SendGuildMode67(int index, CGuildGrade grade)
@@ -718,7 +771,7 @@ void CGuildManager::SendGuildMode67(int index, CGuildGrade grade)
     if (index < 0 || index >= 6) return;
     if (index > GetMaxGradeIndex() + 1) return;
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x43);
+    packet.WriteUInt8(0x43 /*GMS2 0x41*/);
     packet.WriteUInt8((unsigned char)index);
     grade.Write(packet);
     FUN_140710590(packet);
@@ -734,21 +787,46 @@ void CGuildManager::SendGuildMode68(int focus, int value)
     if (f154 == focus && f158 == value) return;
     if (!HasMemberPermission(myName, 2)) return;
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x44);
+    packet.WriteUInt8(0x44 /*GMS2 0x42*/);
     packet.WriteUInt8((unsigned char)focus);
     packet.WriteInt32(value);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x1413B8E60, CGuildManager, SendGuildMode68, 364, 0x80447355);
 
+#ifdef MS2_GMS2
+// The body of GetSkillCostWithEventDiscount, which the image has in place in FUN_1413b8fe0.
+static __forceinline int Unk_GuildSkillSaleCost(CGuildManager* guild, int skillId, int skillLevel)
+{
+    __int64 cost = guild->GetSkillCost(skillId, skillLevel);
+    int rate = reinterpret_cast<CGameEventValueGuildSkillSale*>(TSingleton<CGameEventValueManager>::GetInstance()->GuildSkillSale())->GetRate();
+    cost -= cost * rate / 10000;
+    return (int)cost;
+}
+#endif  // MS2_GMS2
+
 // @0x1413b8fe0
 void CGuildManager::FUN_1413b8fe0(int skillId)
 {
     if (!IsInGuild()) return;
+#ifndef MS2_GMS2
     if (!IsMaster(GetMyName())) {
         FUN_141275260(0x416, 1, 1);
         return;
     }
+#else   // MS2_GMS2
+    if (CFeatureManager::GetInstance()->IsFeatureEnabled(0x80)) {
+        if (!IsMaster(GetMyName())) {
+            FUN_141275260(0x429, 1, 1);
+            return;
+        }
+    } else {
+        if (!HasMemberPermission(GetMyName(), 0x200)) {
+            FUN_141275260(0x428, 1, 1);
+            return;
+        }
+    }
+#endif  // !MS2_GMS2
     int skillLevel = GetSkillLevel(skillId);
     MS2Ptr<CGuildXmlData::GuildSkill> skillData = TSingleton<CGuildXmlData>::GetInstance()->GetSkill(skillId, skillLevel);
     if (skillData == 0) return;
@@ -757,6 +835,7 @@ void CGuildManager::FUN_1413b8fe0(int skillId)
         ShowSystemNotice(GetStringCommonByKey(L"s_guild_err_not_enough_guild_level"), 1, 1);
         return;
     }
+#ifndef MS2_GMS2
     int fund = skillData->FUN_1404d4e80() ? GetEventFund() : GetFund();
     CStringW fundError(skillData->FUN_1404d4e80() ? GetStringCommonByKey(L"s_guild_err_not_enough_guild_event_fund")
                                                    : GetStringCommonByKey(L"s_guild_err_not_enough_guild_fund"));
@@ -764,6 +843,13 @@ void CGuildManager::FUN_1413b8fe0(int skillId)
         ShowSystemNotice(fundError, 1, 1);
         return;
     }
+#else   // MS2_GMS2
+    int cost = Unk_GuildSkillSaleCost(TSingleton<CGuildManager>::GetInstance(), skillId, skillLevel);
+    if (GetFund() < cost) {
+        ShowSystemNotice(GetStringCommonByKey(L"s_guild_err_not_enough_guild_fund"), 1, 1);
+        return;
+    }
+#endif  // !MS2_GMS2
     MS2Ptr<CGuildSkill> skill = FUN_1404d2640(skillId);
     if (skill == 0) return;
     if (!skill->IsUsable()) {
@@ -781,7 +867,7 @@ void CGuildManager::FUN_1413b8fe0(int skillId)
         if (TSingleton<CCashCallManager>::GetInstance()->CanRecall(count) == 0) return;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x5a);
+    packet.WriteUInt8(0x5a /*GMS2 0x58*/);
     packet.WriteInt32(skillId);
     FUN_140710590(packet);
 }
@@ -791,6 +877,10 @@ MS2_REPLACE_METHOD(0x1413B8FE0, CGuildManager, FUN_1413b8fe0, 1783, 0x5D88B8E5);
 void CGuildManager::FUN_1413b96e0(int skillId)
 {
     if (!IsInGuild()) return;
+
+#ifdef MS2_GMS2
+    if (!CFeatureManager::GetInstance()->IsFeatureEnabled(0x80)) return;
+#endif  // MS2_GMS2
     int skillLevel = GetSkillLevel(skillId);
     MS2Ptr<CGuildXmlData::GuildSkill> skillData = TSingleton<CGuildXmlData>::GetInstance()->GetSkill(skillId, skillLevel);
     if (skillData == 0) return;
@@ -806,13 +896,17 @@ void CGuildManager::FUN_1413b96e0(int skillId)
     }
     PCBase* pc = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
     if (pc == 0) return;
+#ifndef MS2_GMS2
     MS2Ptr<AdditionalCli> buff = ((AdditionalCliList*)pc->FUN_1416749a0())->FUN_14096fe60(skillData->f34, skillData->f38, 0, true, 1);
+#else   // MS2_GMS2
+    MS2Ptr<AdditionalCli> buff = ((AdditionalCliList*)pc->FUN_1416749a0())->FUN_14096fe60(skillData->f34, skillData->f38, 0, true);
+#endif  // !MS2_GMS2
     if (buff.get() != 0) {
         ShowSystemNotice(GetStringCommonByKey(L"s_guild_err_cannot_use_skill"), 1, 1);
         return;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x5b);
+    packet.WriteUInt8(0x5b /*GMS2 0x59*/);
     packet.WriteInt32(skillId);
     FUN_140710590(packet);
 }
@@ -822,11 +916,19 @@ MS2_REPLACE_METHOD(0x1413B96E0, CGuildManager, FUN_1413b96e0, 981, 0xCE9A471E);
 void CGuildManager::FUN_1413b9ac0(int skillId)
 {
     if (!IsInGuild()) return;
+
+#ifdef MS2_GMS2
+    if (!CFeatureManager::GetInstance()->IsFeatureEnabled(0x80)) return;
+#endif  // MS2_GMS2
     int skillLevel = GetSkillLevel(skillId);
     MS2Ptr<CGuildXmlData::GuildSkill> current = TSingleton<CGuildXmlData>::GetInstance()->GetSkill(skillId, skillLevel);
     if (current == 0) return;
+#ifndef MS2_GMS2
     int nextLevel = skillLevel + 1;
     MS2Ptr<CGuildXmlData::GuildSkill> next = TSingleton<CGuildXmlData>::GetInstance()->GetSkill(skillId, nextLevel);
+#else   // MS2_GMS2
+    MS2Ptr<CGuildXmlData::GuildSkill> next = TSingleton<CGuildXmlData>::GetInstance()->GetSkill(skillId, skillLevel + 1);
+#endif  // !MS2_GMS2
     if (next == 0) {
         ShowSystemNotice(GetStringCommonByKey(L"s_guild_err_max_level"), 1, 1);
         return;
@@ -839,6 +941,7 @@ void CGuildManager::FUN_1413b9ac0(int skillId)
         ShowSystemNotice(FUN_14028dfa0<int>(CStringW(L"s_guild_err_need_guild_level"), next->f20), 1, 1);
         return;
     }
+#ifndef MS2_GMS2
     int fund = current->FUN_1404d4e80() ? GetEventFund() : GetFund();
     CStringW fundError(current->FUN_1404d4e80() ? GetStringCommonByKey(L"s_guild_err_not_enough_guild_event_fund")
                                                 : GetStringCommonByKey(L"s_guild_err_not_enough_guild_fund"));
@@ -846,10 +949,16 @@ void CGuildManager::FUN_1413b9ac0(int skillId)
         ShowSystemNotice(fundError, 1, 1);
         return;
     }
+#else   // MS2_GMS2
+    if (next->f24 > GetFund()) {
+        ShowSystemNotice(GetStringCommonByKey(L"s_guild_err_not_enough_guild_fund"), 1, 1);
+        return;
+    }
+#endif  // !MS2_GMS2
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x5c);
+    packet.WriteUInt8(0x5c /*GMS2 0x5a*/);
     packet.WriteInt32(skillId);
-    SendPacketThrottled(&packet, 0x5c, 1000);
+    SendPacketThrottled(&packet, 0x5c /*GMS2 0x5a*/, 1000);
 }
 MS2_REPLACE_METHOD(0x1413B9AC0, CGuildManager, FUN_1413b9ac0, 1453, 0xDA842B83);
 
@@ -872,7 +981,7 @@ void CGuildManager::FUN_1413ba080(int eventId)
     if (customEvent == 0) return;
     if (customEvent->IsActive() == true) return;
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(99);
+    packet.WriteUInt8(99 /*GMS2 0x60*/);
     packet.WriteInt32(eventId);
     FUN_140710590(packet);
 }
@@ -892,7 +1001,7 @@ void CGuildManager::SendGuildMode100(int eventId)
         return;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(100);
+    packet.WriteUInt8(100 /*GMS2 0x61*/);
     packet.WriteInt32(eventId);
     FUN_140710590(packet);
 }
@@ -904,7 +1013,11 @@ void CGuildManager::FUN_1413ba4b0()
     if (!IsInGuild()) return;
     PCBase* pc = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
     if (pc == 0) return;
+#ifndef MS2_GMS2
     if (pc->IsDead() == 1) {
+#else   // MS2_GMS2
+    if (pc->IsDeadState() == 1 || pc->FUN_140bac4d0() == 1) {
+#endif  // !MS2_GMS2
         FUN_141275260(0x279, 1, 1);
         return;
     }
@@ -929,7 +1042,7 @@ void CGuildManager::FUN_1413ba4b0()
         }
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x67);
+    packet.WriteUInt8(0x67 /*GMS2 0x64*/);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x1413BA4B0, CGuildManager, FUN_1413ba4b0, 860, 0x926C7D25);
@@ -959,9 +1072,9 @@ void CGuildManager::FUN_1413ba820(int level, int theme)
         return;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x65);
+    packet.WriteUInt8(0x65 /*GMS2 0x62*/);
     packet.WriteInt32(theme);
-    SendPacketThrottled(&packet, 0x65, 1000);
+    SendPacketThrottled(&packet, 0x65 /*GMS2 0x62*/, 1000);
 }
 MS2_REPLACE_METHOD(0x1413BA820, CGuildManager, FUN_1413ba820, 956, 0x590A86BA);
 
@@ -987,9 +1100,9 @@ void CGuildManager::FUN_1413babf0(int theme)
         return;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x66);
+    packet.WriteUInt8(0x66 /*GMS2 0x63*/);
     packet.WriteInt32(theme);
-    SendPacketThrottled(&packet, 0x66, 1000);
+    SendPacketThrottled(&packet, 0x66 /*GMS2 0x63*/, 1000);
 }
 MS2_REPLACE_METHOD(0x1413BABF0, CGuildManager, FUN_1413babf0, 754, 0x4477F79B);
 
@@ -1012,6 +1125,10 @@ MS2_REPLACE_METHOD(0x1413BAEF0, CGuildManager, UpdateGuildPoster, 262, 0x193C776
 void CGuildManager::FUN_1413bb000(Unk_GuildNpcKind kind)
 {
     if (!IsInGuild()) return;
+
+#ifdef MS2_GMS2
+    if (!CFeatureManager::GetInstance()->IsFeatureEnabled(0x80)) return;
+#endif  // MS2_GMS2
     int level = GetNpcLevel(kind);
     int nextLevel = level + 1;
     MS2Ptr<CGuildXmlData::GuildNpc> npc = TSingleton<CGuildXmlData>::GetInstance()->GetNpc(kind, nextLevel);
@@ -1036,9 +1153,9 @@ void CGuildManager::FUN_1413bb000(Unk_GuildNpcKind kind)
         return;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x72);
+    packet.WriteUInt8(0x72 /*GMS2 0x6f*/);
     packet.WriteInt32(kind);
-    SendPacketThrottled(&packet, 0x72, 1000);
+    SendPacketThrottled(&packet, 0x72 /*GMS2 0x6f*/, 1000);
 }
 MS2_REPLACE_METHOD(0x1413BB000, CGuildManager, FUN_1413bb000, 1152, 0xB931FFA8);
 
@@ -1046,6 +1163,10 @@ MS2_REPLACE_METHOD(0x1413BB000, CGuildManager, FUN_1413bb000, 1152, 0xB931FFA8);
 bool CGuildManager::FUN_1413bb490(ItemEntity& item, const CStringW& receiver)
 {
     if (!IsInGuild()) return false;
+
+#ifdef MS2_GMS2
+    if (!CFeatureManager::GetInstance()->IsFeatureEnabled(0x80)) return false;
+#endif  // MS2_GMS2
     if (!IsMaster(GetMyName())) {
         ShowSystemNotice(GetStringCommon(0x416), 1, 1);
         return false;
@@ -1076,17 +1197,21 @@ bool CGuildManager::FUN_1413bb490(ItemEntity& item, const CStringW& receiver)
         ShowSystemNotice(GetStringCommonByKey(L"s_guild_err_storage_not_enough_count"), 1, 1);
         return false;
     }
+#ifndef MS2_GMS2
     if (itemData->HasStringTag(0xd7)) {
+#else   // MS2_GMS2
+    if (itemData->model.HasAttributeTag(1)) {
+#endif  // !MS2_GMS2
         if (receiver != GetMyName()) {
             ShowSystemNotice(GetStringCommonByKey(L"s_guild_err_storage_send_only_to_me"), 1, 1);
             return false;
         }
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x6d);
+    packet.WriteUInt8(0x6d /*GMS2 0x6a*/);
     item.Write(reinterpret_cast<Unk_GiftOutput&>(static_cast<COutputStream&>(packet)));   // itemgift.h types the stream as Unk_GiftOutput
     packet.WriteUnicodeString(receiver);
-    SendPacketThrottled(&packet, 0x6d, 1000);
+    SendPacketThrottled(&packet, 0x6d /*GMS2 0x6a*/, 1000);
     return true;
 }
 MS2_REPLACE_METHOD(0x1413BB490, CGuildManager, FUN_1413bb490, 1766, 0x29FDE838);
@@ -1096,7 +1221,7 @@ void CGuildManager::SendGuildMode112()
 {
     if (!m_400) {
         COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-        packet.WriteUInt8(0x70);
+        packet.WriteUInt8(0x70 /*GMS2 0x6d*/);
         FUN_140710590(packet);
     } else {
         if (UIGuildDialog* dialog = ((class UIGuildDialog*)FindGuildDialog(0x4e4f)))
@@ -1132,7 +1257,7 @@ bool CGuildManager::SendGuildMail(const CStringW& title, const CStringW& body)
         return false;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x47);
+    packet.WriteUInt8(0x47 /*GMS2 0x45*/);
     packet.WriteUnicodeString(title);
     packet.WriteUnicodeString(body);
     FUN_140710590(packet);
@@ -1144,12 +1269,12 @@ MS2_REPLACE_METHOD(0x1413BBC10, CGuildManager, SendGuildMail, 609, 0xBC0EAAEE);
 void CGuildManager::RequestPvpHistoryAndSeason()
 {
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x4a);
+    packet.WriteUInt8(0x4a /*GMS2 0x48*/);
     packet.WriteInt64(m_lastPvpHistoryId);
     FUN_140710590(packet);
     if (!m_3e0) {
         COutPacket seasonPacket(static_cast<int>(SendOp::Guild), 0);
-        seasonPacket.WriteUInt8(0x4b);
+        seasonPacket.WriteUInt8(0x4b /*GMS2 0x49*/);
         FUN_140710590(seasonPacket);
         m_3e0 = true;
     } else {
@@ -1190,7 +1315,11 @@ void CGuildManager::SendPVPMode3()
     }
     PCBase* pc = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
     if (pc == 0) return;
+#ifndef MS2_GMS2
     if (pc->IsDead() == 1) {
+#else   // MS2_GMS2
+    if (pc->IsDeadState() == 1 || pc->FUN_140bac4d0() == 1) {
+#endif  // !MS2_GMS2
         FUN_141275260(0x279, 1, 1);
         return;
     }
@@ -1249,11 +1378,11 @@ MS2_REPLACE_METHOD(0x1413BC390, CGuildManager, FUN_1413bc390, 263, 0xCC512A9E);
 void CGuildManager::SendGuildMode82(__int64 guildId)
 {
     if (m_joinRequestsForChar.GetCount() >= 10) {
-        ShowGuildError(0x52, 0x25, 0);
+        ShowGuildError(0x52 /*GMS2 0x50*/, 0x25, 0);
         return;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x52);
+    packet.WriteUInt8(0x52 /*GMS2 0x50*/);
     packet.WriteInt64(guildId);
     FUN_140710590(packet);
 }
@@ -1263,7 +1392,7 @@ MS2_REPLACE_METHOD(0x1413BC4A0, CGuildManager, SendGuildMode82, 146, 0x3573EDB9)
 void CGuildManager::SendGuildMode83(__int64 guildId)
 {
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x53);
+    packet.WriteUInt8(0x53 /*GMS2 0x51*/);
     packet.WriteInt64(guildId);
     FUN_140710590(packet);
 }
@@ -1273,7 +1402,7 @@ MS2_REPLACE_METHOD(0x1413BC540, CGuildManager, SendGuildMode83, 95, 0x24398D36);
 void CGuildManager::SendGuildMode84(__int64 characterId, int accept)
 {
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x54);
+    packet.WriteUInt8(0x54 /*GMS2 0x52*/);
     packet.WriteInt64(characterId);
     packet.WriteUInt8((unsigned char)accept);
     FUN_140710590(packet);
@@ -1286,7 +1415,7 @@ void CGuildManager::SendGuildMode85()
     if (!IsInGuild())
         return;
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x55);
+    packet.WriteUInt8(0x55 /*GMS2 0x53*/);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x1413BC630, CGuildManager, SendGuildMode85, 91, 0xF18B1323);
@@ -1297,7 +1426,7 @@ void CGuildManager::SendGuildMode86()
     if (IsInGuild())
         return;
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x56);
+    packet.WriteUInt8(0x56 /*GMS2 0x54*/);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x1413BC6A0, CGuildManager, SendGuildMode86, 91, 0xD33A197F);
@@ -1319,7 +1448,7 @@ void CGuildManager::SendGuildMode87(bool anyFocus)
     cond.f18 = focus;
     cond.f1c = 1;
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x57);
+    packet.WriteUInt8(0x57 /*GMS2 0x55*/);
     cond.WritePacket(&packet);
     FUN_140710590(packet);
 }
@@ -1345,7 +1474,7 @@ bool CGuildManager::SendGuildMode88(CStringW name)
         }
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x58);
+    packet.WriteUInt8(0x58 /*GMS2 0x56*/);
     packet.WriteUnicodeString(name);
     FUN_140710590(packet);
     return true;
@@ -1435,7 +1564,7 @@ void CGuildManager::SendGuildMode115()
         return;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x73);
+    packet.WriteUInt8(0x73 /*GMS2 0x70*/);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x1413BD2E0, CGuildManager, SendGuildMode115, 261, 0x8D07E0A5);
@@ -1450,7 +1579,7 @@ void CGuildManager::SendGuildMode116()
         return;
     }
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x74);
+    packet.WriteUInt8(0x74 /*GMS2 0x71*/);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x1413BD3F0, CGuildManager, SendGuildMode116, 196, 0x79AB3420);
@@ -1497,6 +1626,7 @@ void CGuildManager::SetGuildExpEvent(bool show)
 MS2_REPLACE_METHOD(0x1413BD640, CGuildManager, SetGuildExpEvent, 56, 0xE6D04E64);
 
 // @0x1413bd050
+#ifndef MS2_GMS2
 int CGuildManager::GetSkillCostWithEventDiscount(int skillId, int skillLevel)
 {
     MS2Ptr<CGuildXmlData::GuildSkill> skillData = TSingleton<CGuildXmlData>::GetInstance()->GetSkill(skillId, skillLevel);
@@ -1506,6 +1636,16 @@ int CGuildManager::GetSkillCostWithEventDiscount(int skillId, int skillLevel)
     cost -= cost * discount / static_cast<Unk_GuildGameEventMgr*>(TSingleton<CGameEventValueManager>::GetInstance())->GetBonusRateScale();
     return (int)cost;
 }
+#else   // MS2_GMS2
+// The global client takes the sale rate off every guild skill; KMS2 leaves out the skills paid from the event fund.
+int CGuildManager::GetSkillCostWithEventDiscount(int skillId, int skillLevel)
+{
+    __int64 cost = GetSkillCost(skillId, skillLevel);
+    int rate = reinterpret_cast<CGameEventValueGuildSkillSale*>(TSingleton<CGameEventValueManager>::GetInstance()->GuildSkillSale())->GetRate();
+    cost -= cost * rate / 10000;
+    return (int)cost;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1413BD050, CGuildManager, GetSkillCostWithEventDiscount, 321, 0xACB87D95);
 
 // @0x1413bd1a0
@@ -2014,6 +2154,16 @@ void CGuildManager::FUN_1413c0250(CInPacket& packet)
 }
 MS2_REPLACE_METHOD(0x1413C0250, CGuildManager, FUN_1413c0250, 460, 0x1281A95C);
 
+
+#ifdef MS2_GMS2
+// an object with an empty destructor: the image keeps its end of life in the two login messages (the early exit is a jump of its own)
+struct Unk_GuildScope
+{
+    int m_n;
+    Unk_GuildScope(int n) : m_n(n) {}
+    ~Unk_GuildScope() {}
+};
+#endif  // MS2_GMS2
 // @0x1413c0430
 void CGuildManager::FUN_1413c0430(CInPacket& packet)
 {
@@ -2026,6 +2176,10 @@ void CGuildManager::FUN_1413c0430(CInPacket& packet)
     if (Unk_LockGuard guard = lock) {} else {
         member->f158 = 0;
     }
+
+#ifdef MS2_GMS2
+    Unk_GuildScope scope(0);
+#endif  // MS2_GMS2
     void* buddy = TSingleton<CBuddyManager>::GetInstance()->FindByName(name).get();
     if (buddy == 0)   // buddies get their own login notice
         FUN_1412751b0(FormatStringId<CStringW>(0x3ac, name), 0xd);
@@ -2051,6 +2205,10 @@ void CGuildManager::FUN_1413c0630(CInPacket& packet)
     void* buddy = TSingleton<CBuddyManager>::GetInstance()->FindByName(name).get();
     if (buddy == 0)   // buddies get their own login notice
         FUN_1412751b0(FormatStringId<CStringW>(0x3ad, name), 0xd);
+
+#ifdef MS2_GMS2
+    Unk_GuildScope scope(0);
+#endif  // MS2_GMS2
     if (UIGuildDialog* dialog = ((class UIGuildDialog*)FindGuildDialog(0x4e4f)))
         dialog->FUN_141973b20(name);
 }
@@ -2424,10 +2582,16 @@ void CGuildManager::FUN_1413c2c60(CInPacket& packet)
     SetLoseCount(losses);
     if (UIGuildDialog* dialog = ((class UIGuildDialog*)FindGuildDialog(0x4e4f)))
         dialog->UpdateChampionshipRating();
+#ifndef MS2_GMS2
     Unk_GuildSeason* season = GetSeason();
     unsigned newScore = GetScore();
     int oldTier = season->GetRankForScore(oldScore);
     int newTier = season->GetRankForScore(newScore);
+#else   // MS2_GMS2
+    unsigned newScore = GetScore();
+    int oldTier = GetSeason()->GetRankForScore(oldScore);
+    int newTier = GetSeason()->GetRankForScore(newScore);
+#endif  // !MS2_GMS2
     if (oldTier != newTier) {
         CStringW tierName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x2d, newTier);
         CStringW message = FormatStringId<CStringW>(0x3b8, tierName);
@@ -2697,8 +2861,13 @@ MS2_REPLACE_METHOD(0x1413C45E0, CGuildManager, FUN_1413c45e0, 650, 0x5088480F);
 // @0x1413c4870
 void CGuildManager::FUN_1413c4870(CInPacket& packet)
 {
+#ifndef MS2_GMS2
     if (UIPvPGuildTeamResultDialog* dialog = Unk_GuildFindDialog<UIPvPGuildTeamResultDialog>(0x4ec7))
         dialog->SetVsGameResult(&packet);
+#else   // MS2_GMS2
+    if (UIPvPGuildTeamResultDialog* dialog = gms2_FindDialog<UIPvPGuildTeamResultDialog>(0x4ec8))
+        dialog->SetVsGameResult(&packet);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1413C4870, CGuildManager, FUN_1413c4870, 57, 0x281C65DD);
 
@@ -2969,7 +3138,11 @@ void CGuildManager::OnPacketStorageGiftResult(CInPacket& packet)
         CStringW receiver = packet.ReadUnicodeString();
         FUN_1412751b0(FUN_14028dfa0<CStringW>(CStringW(L"s_guild_storage_gift"), receiver), 0xd);
     } else if (result == 0x36) {
+#ifndef MS2_GMS2
         int period = *GetClientConstants()->guildStorageGiftNeedPeriod.Get();
+#else   // MS2_GMS2
+        int period = gms2_ReadConstant(GetClientConstants()->guildStorageGiftNeedPeriod);
+#endif  // !MS2_GMS2
         ShowSystemNotice(FUN_14028dfa0<int>(L"s_guild_storage_not_enough_gift_need_period", period), 1, 1);
     }
 }
@@ -3022,7 +3195,11 @@ void CGuildManager::OnPacketMyJoinRequestRemoved(CInPacket& packet)
     if (joined) {
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4e4f);
     } else {
+#ifndef MS2_GMS2
         if (UIGuildDialog* dialog = ((class UIGuildDialog*)FindGuildDialog(0x4e4f))) {
+#else   // MS2_GMS2
+        if (UIGuildDialog* dialog = gms2_FindDialog<UIGuildDialog>(0x4e4f)) {
+#endif  // !MS2_GMS2
             dialog->FUN_14196d0c0(0);
             dialog->FUN_14196d660();
         }
@@ -3390,7 +3567,7 @@ bool CGuildManager::SendGuildMode120(int result, const CMsgBoxData& box)
     if (box.GetTimer().m_nButton != 0)
         return true;
     COutPacket packet(static_cast<int>(SendOp::Guild), 0);
-    packet.WriteUInt8(0x78);
+    packet.WriteUInt8(0x78 /*GMS2 0x75*/);
     FUN_140710590(packet);
     return true;
 }

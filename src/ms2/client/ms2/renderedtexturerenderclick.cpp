@@ -232,7 +232,11 @@ void* GetCamera(RTRC* p)
 float FUN_1416f9a80(RTRC* p) { return (float)p->m_uiWidth / (float)p->m_uiHeight; }
 
 // @0x1416f9ab0
+#ifndef MS2_GMS2
 NiRenderedTexture* RenderedTextureRenderClick::GetRenderedTexture() { return (NiRenderedTexture*)FUN_140c8f680(&m_spTexture); }
+#else   // MS2_GMS2
+NiRenderedTexture* RenderedTextureRenderClick::GetRenderedTexture() { return m_spTexture; }
+#endif  // !MS2_GMS2
 
 // @0x1416f9ae0
 Ni3DRenderViewPtr RenderedTextureRenderClick::GetValue_1416f9ae0()

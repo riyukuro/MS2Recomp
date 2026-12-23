@@ -88,6 +88,10 @@ namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();                                                     // 0x141b6f910
 int FUN_140b7f6a0(void* pRegistry, const egf::EntityID& kEntity);          // 0x140b7f6a0 the actor id at that key
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/animsequence_gms2.h"
+#endif  // MS2_GMS2
+
 // The client settings / skill services.
 class CGameOption;
 class Unk_BreakSelected* GetPetManager();   // C3: was GetPetManager
@@ -201,7 +205,7 @@ void StateSummon::vfunc_4(StateData* pData)
     m_n48 = 0;
     State::vfunc_4(pData);
 
-    int nDuration = ((class Unk_SSGConstValue*)(void const*)(reinterpret_cast<const char*>(((void*)GetClientConstants())) + 0x33c0))->GetValue();
+    int nDuration = ((class Unk_SSGConstValue*)(void const*)(reinterpret_cast<const char*>(((void*)GetClientConstants())) + 0x33c0 /*GMS2 0x3a20*/))->GetValue();
     int nLabel = 0;
 
     m_spData.AssignRaw(dynamic_cast<StateSummonData*>(pData));
@@ -218,7 +222,7 @@ void StateSummon::vfunc_4(StateData* pData)
                 if (spRow.get() != 0)
                 {
                     nLabel = 0x64f;
-                    nDuration = *reinterpret_cast<Common::Constants::Value<unsigned int>*>(reinterpret_cast<char*>(((void*)GetClientConstants())) + 0x7d30)->Get();
+                    nDuration = *reinterpret_cast<Common::Constants::Value<unsigned int>*>(reinterpret_cast<char*>(((void*)GetClientConstants())) + 0x7d30 /*GMS2 0x83b8*/)->Get();
                 }
                 m_n10 = 0x83;
             }
@@ -424,7 +428,7 @@ void StateGoToHome::vfunc_4(StateData* pData)
             reinterpret_cast<PC*>(pRider)->SendRequestCube();
     }
 
-    int nDuration = ((class Unk_SSGConstValue*)(void const*)(reinterpret_cast<const char*>(((void*)GetClientConstants())) + 0x35d0))->GetValue();
+    int nDuration = ((class Unk_SSGConstValue*)(void const*)(reinterpret_cast<const char*>(((void*)GetClientConstants())) + 0x35d0 /*GMS2 0x3c88*/))->GetValue();
     efd::utf8string strAnim("Object_React_A");
     m_pOwner->PlayAnimation(strAnim, 1.0f, false, false);
 
@@ -500,7 +504,7 @@ void StateRecall::vfunc_4(StateData* pData)
             reinterpret_cast<PC*>(pRider)->SendRequestCube();
     }
 
-    int nDuration = ((class Unk_SSGConstValue*)(void const*)(reinterpret_cast<const char*>(((void*)GetClientConstants())) + 0x3628))->GetValue();
+    int nDuration = ((class Unk_SSGConstValue*)(void const*)(reinterpret_cast<const char*>(((void*)GetClientConstants())) + 0x3628 /*GMS2 0x3ce0*/))->GetValue();
     efd::utf8string strAnim("Object_React_A");
     m_pOwner->PlayAnimation(strAnim, 1.0f, false, false);
 
@@ -636,7 +640,11 @@ void StateSummonIdle::vfunc_9(double fTime)
     if (pOwner == 0)
         return;
 
+#ifndef MS2_GMS2
     if (pOwner->IsDead() != 0 && reinterpret_cast<PC*>(pOwner)->IsRevivalBlocked() != 0)
+#else   // MS2_GMS2
+    if (pOwner->IsDeadState() != 0 && reinterpret_cast<PC*>(pOwner)->IsRevivalBlocked() != 0)
+#endif  // !MS2_GMS2
     {
         m_pOwner->PlayAnimation("Tired_A", m_pOwner->FUN_1416713c0(), false, false);
         return;
@@ -712,10 +720,10 @@ void FUN_1417f9100(StateSummonIdle* pState, int nActorId)
     void* pManager = ((void*)((class CPet*)(class PCBase*)(pPet))->FUN_140b10360());
     if (pManager != 0)
     {
-        if (pState->m_t48.Check(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(reinterpret_cast<char*>(((void*)GetClientConstants())) + 0x7de0)->Get()) != 0)
+        if (pState->m_t48.Check(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(reinterpret_cast<char*>(((void*)GetClientConstants())) + 0x7de0 /*GMS2 0x8468*/)->Get()) != 0)
             FUN_1417f94a0(pState, 0x5a);
 
-        if (pState->m_t50.Check(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(reinterpret_cast<char*>(((void*)GetClientConstants())) + 0x7e90)->Get()) != 0)
+        if (pState->m_t50.Check(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(reinterpret_cast<char*>(((void*)GetClientConstants())) + 0x7e90 /*GMS2 0x8518*/)->Get()) != 0)
         {
             int nIndex = FindPetFoodItem((struct Unk_PetFoodBook*)(reinterpret_cast<char*>(reinterpret_cast<CPetManager*>(GetPetManager())->GetInfo()) + 0x68), (class PCBase*)(pManager));
             if (nIndex != 0)
@@ -806,7 +814,11 @@ void StateSummonRevive::vfunc_3(double fTime)
     if (m_timer.IsExpired() != 0)    // expired (0x140868c00), not still running
     {
         m_timer.Reset();
+#ifndef MS2_GMS2
         if (pPet->IsDead() != 0 && reinterpret_cast<PC*>(pPet)->IsRevivalBlocked() == 0)
+#else   // MS2_GMS2
+        if (pPet->IsDeadState() != 0 && reinterpret_cast<PC*>(pPet)->IsRevivalBlocked() == 0)
+#endif  // !MS2_GMS2
         {
             COutPacket packet(static_cast<int>(SendOp::Revival), 0);
             packet.Encode1(3);
@@ -834,7 +846,11 @@ void StateSummonRevive::vfunc_9(double fTime)
     if (pOwner == 0)
         return;
 
+#ifndef MS2_GMS2
     if (pOwner->IsDead() != 0 && reinterpret_cast<PC*>(pOwner)->IsRevivalBlocked() != 0)
+#else   // MS2_GMS2
+    if (pOwner->IsDeadState() != 0 && reinterpret_cast<PC*>(pOwner)->IsRevivalBlocked() != 0)
+#endif  // !MS2_GMS2
     {
         m_pOwner->PlayAnimation("Tired_A", m_pOwner->FUN_1416713c0(), false, false);
         return;
@@ -869,7 +885,7 @@ void StateSummonExpire::vfunc_3(double fTime)
     MS2Ptr<CPetData> spRow = reinterpret_cast<CPet*>(pPet)->GetRow();
     if (spRow == 0)
         return;
-    if (m_t40.Check(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(reinterpret_cast<char*>(((void*)GetClientConstants())) + 0x7e38)->Get()) != 0)
+    if (m_t40.Check(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(reinterpret_cast<char*>(((void*)GetClientConstants())) + 0x7e38 /*GMS2 0x84c0*/)->Get()) != 0)
         ((class CPet*)(class PCBase*)(pPet))->FUN_140b114e0(0x5b);
 }
 

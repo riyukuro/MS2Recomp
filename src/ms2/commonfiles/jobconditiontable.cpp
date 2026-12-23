@@ -125,6 +125,7 @@ CJobConditionTable::NpcJobData::NpcJobData()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x1406369e0
 void CJobConditionTable::CheckInit()
 {
@@ -135,6 +136,7 @@ void CJobConditionTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1406378b0
 void CJobConditionTable::SetInit(bool b)

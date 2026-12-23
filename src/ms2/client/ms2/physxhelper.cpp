@@ -12,9 +12,11 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include <math.h>
 #include <float.h>
+#ifndef MS2_GMS2
 // NxMath::sqrt calls ::sqrtf through the exe's IAT (0x14168b480).
 #define sqrtf(x) __imp_sqrtf(x)
 extern "C" float (__cdecl* __imp_sqrtf)(float);
+#endif  // !MS2_GMS2
 
 #include "physxhelper.h"
 #include <efd/ILogger.h>
@@ -115,7 +117,9 @@ class MS2SceneService   // C3: member view for the former free stand-ins
 public:
     class NxScene* GetCachedNxScene(int) const;
 };
+#ifndef MS2_GMS2
 template <> ecrPhysX::PropService* Unk_ServiceManager::GetSystemServiceAs<ecrPhysX::PropService>() const;
+#endif  // !MS2_GMS2
 efd::utf8string FUN_1414d7990(const efd::utf8string& kName);
 class Unk_AvPhysicsSvc* GetPhysXHelper();   // C3: was GetPhysXHelper
 class PCBase   // C3: member view for the former free stand-ins
@@ -190,11 +194,16 @@ bool CPhysXHelper::CastRay(Unk_RayCastInfo* pInfo, const NxGroupsMask* pMask)
     if (pScene == 0)
         return false;
     NxRay ray;
+#ifndef MS2_GMS2
     if (FUN_1409a8f90(&pInfo->m_maxDist) == 0)
     {
         EE_LOG_AT(0x12, efd::ILogger::kERR1, ("CPhysXHelper::CastRay::m_maxDist"), PHYSX_FILE, 0x32);
         throw 13;
     }
+#else   // MS2_GMS2
+    if (_fpclass(pInfo->m_maxDist) & (_FPCLASS_SNAN | _FPCLASS_QNAN | _FPCLASS_NINF | _FPCLASS_PINF))
+        pInfo->m_maxDist = 0;                   // no error here
+#endif  // !MS2_GMS2
     float fMaxDist = pInfo->m_maxDist;
     float fScale = FUN_14168a210();
     if (IsNearlyEqual(fMaxDist, 0))

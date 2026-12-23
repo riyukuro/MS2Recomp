@@ -96,20 +96,32 @@ public:
     int m_bGiftOrderDirty;                                  // +0x180 m_giftOrder must be rebuilt
     unsigned m_nStartTime;                                  // +0x184 server time the session started
     int m_nPlayTime;                                        // +0x188 play time before the session (ms)
+#ifndef MS2_GMS2
     Unk_PartyBits m_received;                               // +0x18c received play-time bonuses (bit per tier)
+#else   // MS2_GMS2
+    unsigned m_received;                                    // +0x184 the number of received play-time bonuses
+#endif  // !MS2_GMS2
     CString m_strBanner;                                    // +0x190 the banner file shown
     int m_nBuffId;                                          // +0x198 the PC bang buff (additional effect id)
     ATL::CAtlArray<MS2Ptr<PlayBonusItemGift> > m_playBonus; // +0x1a0 play-time bonus tiers
     ATL::CRBMap<unsigned, MS2Ptr<ItemGiftPcBang> > m_gifts; // +0x1c0 PC bang gift items by gift id
     std::vector<MS2Ptr<ItemGiftPcBang> > m_giftOrder;       // +0x1f0 m_gifts in display order
+#ifndef MS2_GMS2
     int m_nReceivable;                                      // +0x208 reached but not received tiers
+#else   // MS2_GMS2
+    static int m_nReceivable;   // not a member in GMS2
+#endif  // !MS2_GMS2
     Unk_PcBangTimer m_playTimeTimer;                        // +0x20c 30 s
     Unk_PcBangTimer m_receivableTimer;                      // +0x214 10 s
     CBannerUrlGetter m_banner;                              // +0x220
     MS2Ptr<ASTileList> m_spGiftList;                // +0x258 "m_giftList"
     MS2Ptr<ASMovieClip> m_spBanner;                         // +0x268 "m_banner"
     ATL::CAtlArray<MS2Ptr<ASMovieClip> > m_rows;            // +0x278 "m_timeBonus{0}"
+#ifndef MS2_GMS2
     ATL::CAtlArray<MS2Ptr<ASButton> > m_getButtons;         // +0x298 "itemGetButton" of each row
+#else   // MS2_GMS2
+    static ATL::CAtlArray<MS2Ptr<ASButton> > m_getButtons;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(UIPcBangDialog, m_nState, 0x178);
 MS2_CHECK_OFFSET(UIPcBangDialog, m_received, 0x18c);

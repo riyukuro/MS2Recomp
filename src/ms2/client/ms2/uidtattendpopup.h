@@ -36,3 +36,10 @@ MS2_CHECK_SIZE(UIDTAttendPopup,0x1c8);
 MS2_CHECK_OFFSET(UIDTAttendPopup,m_item,0x178);
 MS2_CHECK_OFFSET(UIDTAttendPopup,m_entries,0x1a8);
 MS2_CHECK_OFFSET(UIDTAttendPopup,m_tick,0x1b8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UIDTAttendPopup__CanShow
+inline bool UIDTAttendPopup::CanShow(){MS2Ptr<GameEventAttendGiftCli> e=GetCurrent();if(e==0)return false;if(e->GetAttendedDays()>=e->GetGiftCount())return false;return !e->IsCheckedInToday();}
+#endif
+#endif  // MS2_GMS2

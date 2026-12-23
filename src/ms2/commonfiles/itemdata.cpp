@@ -109,7 +109,11 @@ class Unk_PriceRow { public: };
 class Unk_PriceHolder
 {
 public:
+#ifndef MS2_GMS2
     unsigned char unknown0[0xa020];
+#else   // MS2_GMS2
+    unsigned char unknown0[0xa8b8];
+#endif  // !MS2_GMS2
     ATL::CAtlArray<Unk_PriceRow*> prices;                   // +0xa020
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -125,7 +129,13 @@ class CFeatureManager   // C3: member view for the former free stand-ins
 public:
     bool IsFeatureEnabled(int);
 };
+#ifndef MS2_GMS2
 template<> class TSingleton<ItemGachaBoxTable> { public: static ItemGachaBoxTable* GetInstance(); };   // C3: was FUN_14052d230 (real spec in itemgachaboxtable.h)
+#else   // MS2_GMS2
+extern CFeatureManager* g_pFeatureManager;       // 0x142109d08
+static inline CFeatureManager* GetFeatureManager() { return g_pFeatureManager; }
+template<> class TSingleton<ItemGachaBoxTable> { public: static ItemGachaBoxTable* GetInstance() { return s_instance; } static ItemGachaBoxTable* s_instance; };
+#endif  // !MS2_GMS2
 class ItemGachaBoxTable   // C3: member view for the former free stand-ins
 {
 public:
@@ -153,10 +163,14 @@ class Unk_140166430* GetItemOptionTable();   // C3: was GetItemOptionTable
 // Free functions of this unit used before their definition.
 unsigned GetItemDataFileId(unsigned nItemId);
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
-bool FUN_14053f8c0(unsigned nItemId);
+bool /*GMS2 int*/ FUN_14053f8c0(unsigned nItemId);
 bool FUN_14053f900(unsigned nItemId);
-bool FUN_14053f940(unsigned nItemId);
+bool /*GMS2 int*/ FUN_14053f940(unsigned nItemId);
 int FUN_14053f990(int nId);
+
+#ifdef MS2_GMS2
+int IsMesoItemId(unsigned nItemId);
+#endif  // MS2_GMS2
 int FUN_14053f9c0(int nItemId);
 int HasMaidId(int nItemId);
 int IsFatiguePenaltyApplied(int nItemId);
@@ -291,6 +305,7 @@ CChangeBeautyData::~CChangeBeautyData()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x14053a3f0
 void CItemChangeBeautyTable::CheckInit()
 {
@@ -301,6 +316,7 @@ void CItemChangeBeautyTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14053a7c0
 bool CChangeBeautyData::FUN_14053a7c0(TiXmlElement*)
@@ -314,6 +330,7 @@ void CItemChangeBeautyTable::SetInit(bool b)
     s_bInit = b;
 }
 
+#ifndef MS2_GMS2
 // @0x14053b510
 CItemData::CItemData()
     : id(0), type(0), subtype(0), iconCode(0), itemGroup(0), skinType(0), rank(0), itemPreset(0), originID(0),
@@ -1879,15 +1896,1505 @@ int CItemData::FUN_14053f7c0()
     return -1;
 }
 
+#else   // MS2_GMS2
+// The row of the GMS2 client. Its blocks are read one by one by the per-item file loader.
+// @0x14053b510
+CItemData::CItemData()
+{
+}
+
+// @0x14053b730
+CItemData::~CItemData()
+{
+}
+
+// @gms 0x140343560 ?FUN_14053c8b0@CItemData@@QEAAHXZ
+int CItemData::FUN_14053c8b0()
+{
+    return GetType() != 0x13;
+}
+
+// @gms 0x1403436a0 ?FUN_1403436a0@CItemData@@QEAAHAEBG@Z
+int CItemData::FUN_1403436a0(const unsigned short& nLevel)
+{
+    if (limit.levelLimit <= nLevel && (limit.levelLimitMax == 0 || limit.levelLimitMax >= nLevel))
+        return 1;
+    return 0;
+}
+
+// @gms 0x1403436d0 ?IsLevelAllowed@CItemData@@QEAAHAEBGH@Z
+int CItemData::IsLevelAllowed(const unsigned short& nLevel, int nRarity)
+{
+    if (limit.levelLimit > nLevel)
+        return 0;
+    if (limit.levelLimitMax != 0 && limit.levelLimitMax < nLevel)
+        return 0;
+    return 1;
+}
+
+// @gms 0x140343af0 ?FUN_14053ce40@CItemData@@QEAAHXZ
+int CItemData::FUN_14053ce40()
+{
+    return GetSubtype() == 0xe;
+}
+
+// @gms 0x140343b70 ?HasNoSlotModel@CItemData@@QEAAHXZ
+int CItemData::HasNoSlotModel()
+{
+    return model.HasNoSlot();
+}
+
+// @gms 0x140343bc0 ?IsFaceModel@CItemData@@QEAAHXZ
+int CItemData::IsFaceModel()
+{
+    return model.IsFace();
+}
+
+// @gms 0x140343c00 ?FUN_14053d150@CItemData@@QEAAHXZ
+int CItemData::FUN_14053d150()
+{
+    switch (GetType())
+    {
+    case 2:
+    case 3:
+    case 4:
+    case 6:
+    case 0xa:
+    case 0xd:
+    case 0xe:
+    case 0xf:
+    case 0x10:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+        return 1;
+    }
+    return 0;
+}
+
+// @gms 0x140343c60 ?IsVipItem@CItemData@@QEAAHXZ
+int CItemData::IsVipItem()
+{
+    return limit.flag6a;
+}
+
+// @gms 0x140343c70 ?HasWeddingLimit@CItemData@@QEAAHXZ
+int CItemData::HasWeddingLimit()
+{
+    return limit.wedding;
+}
+
+// @gms 0x140343c80 ?HasVipLevelLimit@CItemData@@QEAAHXZ
+int CItemData::HasVipLevelLimit()
+{
+    return 0 < limit.vipLevel;
+}
+
+// @gms 0x140343ca0 ?FUN_140343ca0@CItemData@@QEAAHXZ
+int CItemData::FUN_140343ca0()
+{
+    return GetSubtype() == 2;
+}
+
+// @gms 0x140343d70 ?IsWeaponModel@CItemData@@QEAAHXZ
+int CItemData::IsWeaponModel()
+{
+    return model.IsWeapon();
+}
+
+// @gms 0x140343d90 ?IsTwoHandModel@CItemData@@QEAAHXZ
+int CItemData::IsTwoHandModel()
+{
+    return model.IsTwoHand();
+}
+
+// @gms 0x140343db0 ?IsAnyHandModel@CItemData@@QEAAHXZ
+int CItemData::IsAnyHandModel()
+{
+    return model.IsAnyHand();
+}
+
+// @gms 0x140343fa0 ?FUN_140343fa0@CItemData@@QEAAHXZ
+int CItemData::FUN_140343fa0()
+{
+    return GetSubtype() == 8;
+}
+
+// @gms 0x140344080 ?IsMeratMarketRegisterable@CItemData@@QEAAHXZ
+int CItemData::IsMeratMarketRegisterable()
+{
+    return limit.IsMeratMarketAllowed();
+}
+
+// @gms 0x1403440c0 ?FUN_14053d7c0@CItemData@@QEAAHXZ
+int CItemData::FUN_14053d7c0()
+{
+    return limit.FUN_140350850();
+}
+
+// @gms 0x140344100 ?FUN_14053d840@CItemData@@QEAAHXZ
+int CItemData::FUN_14053d840()
+{
+    return GetType() == 0xd;
+}
+
+// @gms 0x140344140 ?FUN_140344140@CItemData@@QEAAHXZ
+int CItemData::FUN_140344140()
+{
+    return GetSubtype() == 0x14;
+}
+
+// @gms 0x140344160 ?FUN_140344160@CItemData@@QEAAHXZ
+int CItemData::FUN_140344160()
+{
+    return GetType() == 0xf;
+}
+
+// @gms 0x140344180 ?FUN_140344180@CItemData@@QEAAHXZ
+int CItemData::FUN_140344180()
+{
+    return GetType() == 0x13;
+}
+
+// @gms 0x1403441a0 ?FUN_1403441a0@CItemData@@QEAAHXZ
+int CItemData::FUN_1403441a0()
+{
+    return GetType() == 0x10;
+}
+
+// @gms 0x1403441c0 ?IsCoinItem@CItemData@@QEAAHXZ
+int CItemData::IsCoinItem()
+{
+    return GetType() == 0x14;
+}
+
+// @gms 0x1403441e0 ?FUN_1403441e0@CItemData@@QEAAHXZ
+int CItemData::FUN_1403441e0()
+{
+    if (GetType() == 0x14 && GetShopId() != 0)
+        return 1;
+    return 0;
+}
+
+// @gms 0x140344230 ?IsSurvivalItem@CItemData@@QEAAHXZ
+int CItemData::IsSurvivalItem()
+{
+    return property.survival;
+}
+
+// @gms 0x140344240 ?IsLapenshardType@CItemData@@QEAAHXZ
+int CItemData::IsLapenshardType()
+{
+    return GetType() == 0x15;
+}
+
+// @gms 0x140344260 ?FUN_14053d900@CItemData@@QEAAHXZ
+int CItemData::FUN_14053d900()
+{
+    return GetType() == 0x16;
+}
+
+// @gms 0x140344280 ?FUN_14053d940@CItemData@@QEAAHXZ
+int CItemData::FUN_14053d940()
+{
+    return GetSubtype() == 4;
+}
+
+// @gms 0x140344700 ?GetInstrumentId@CItemData@@QEAAHXZ
+int CItemData::GetInstrumentId()
+{
+    if (GetSubtype() != 0x14)
+        return 0;
+    return ((ItemFunctionArgs&)(function.parameter)).FUN_1408d1f60(0, 0);
+}
+
+// @gms 0x140344970 ?FUN_140344970@CItemData@@QEAAHXZ
+int CItemData::FUN_140344970()
+{
+    return property.itemGroup == 3;
+}
+
+// @gms 0x140344f20 ?IsMoveDisabled@CItemData@@QEAAHXZ
+int CItemData::IsMoveDisabled()
+{
+    return property.moveDisable != 0;
+}
+
+// @gms 0x140344f40 ?GetGemSystem@CItemData@@QEAAHXZ
+int CItemData::GetGemSystem()
+{
+    if (GetType() != 7)
+        return 0;
+    return gem.system;
+}
+
+// @gms 0x140349730 ?GetVipLevel@CItemData@@QEAAHXZ
+int CItemData::GetVipLevel()
+{
+    return limit.vipLevel;
+}
+
+// @gms 0x140343390 ?FUN_14053c710@CItemData@@QEAAHXZ
+int CItemData::FUN_14053c710()
+{
+    if (GetType() != 1)
+        return 0;
+    int nGroups = model.GetGroupCount();
+    if (nGroups == 0)
+        return 0;
+    for (int i = 0; i < nGroups; ++i)
+    {
+        if (model.GetGroup(i)->type == 0x14)
+            return 0;
+    }
+    return 1;
+}
+
+// @gms 0x140343410 ?IsStackable@CItemData@@QEAAHXZ
+int CItemData::IsStackable()
+{
+    if (model.GetFirstGroupName().IsEmpty() && 1 < property.slotMax)
+        return 1;
+    return 0;
+}
+
+// @gms 0x140343460 ?FUN_14053c810@CItemData@@QEAAHXZ
+int CItemData::FUN_14053c810()
+{
+    if (model.IsEar() || model.IsFaceDecal() || model.IsFace() || model.IsHair() || model.HasGroupType(0xf)
+        || model.HasGroupType(0x11))
+        return 0;
+    return 1;
+}
+
+// @gms 0x1403434e0 ?FUN_14053c870@CItemData@@QEAAHXZ
+int CItemData::FUN_14053c870()
+{
+    if (model.IsEar() || model.IsFaceDecal() || model.IsFace() || model.IsHair() || model.HasGroupType(0xd)
+        || model.HasGroupType(0xc))
+        return 0;
+    return 1;
+}
+
+// @0x14053c9e0
+int CItemData::FUN_14053c9e0(int nGender, int nB)
+{
+    if (model.IsWeapon())
+    {
+        for (int i = 0; i < model.GetGroupCount(); ++i)
+        {
+            const ModelGroup* pGroup = model.GetGroup(i);
+            for (int j = 0; j < (int)pGroup->GetPartCount(); ++j)
+            {
+                if (pGroup->GetPart(j)->IsWornBy(nGender, nB) != 0)
+                    return 1;
+            }
+        }
+        return 0;
+    }
+    return IsGenderAllowed(nGender);
+}
+
+// @0x14053cae0
+int CItemData::FUN_14053cae0(int nGender, int nCategory)
+{
+    if (model.IsWeapon() && nCategory != 0 && GetEquipSubtype() != nCategory)
+        return 0;
+    return IsGenderAllowed(nGender);
+}
+
+// @gms 0x1403438a0 ?IsInstallItem@CItemData@@QEAAHXZ
+int CItemData::IsInstallItem()
+{
+    return GetType() == 6;
+}
+
+// @gms 0x1403438c0 ?FUN_14053cbc0@CItemData@@QEAAHXZ
+int CItemData::FUN_14053cbc0()
+{
+    return GetType() == 1;
+}
+
+// @gms 0x1403438e0 ?FUN_14053d270@CItemData@@QEAAHXZ
+int CItemData::FUN_14053d270()
+{
+    return GetType() == 2;
+}
+
+// @gms 0x140343900 ?IsGemItem@CItemData@@QEAAHXZ
+int CItemData::IsGemItem()
+{
+    return GetType() == 7;
+}
+
+// @gms 0x140343920 ?IsPetItem@CItemData@@QEAAHXZ
+int CItemData::IsPetItem()
+{
+    return GetType() == 0xb;
+}
+
+// @gms 0x140343940 ?IsRideItem@CItemData@@QEAAHXZ
+int CItemData::IsRideItem()
+{
+    return GetType() == 9;
+}
+
+// @gms 0x140343960 ?IsMultiRidingItem@CItemData@@QEAAHXZ
+int CItemData::IsMultiRidingItem()
+{
+    if (!IsRideItem())
+        return 0;
+    return function.name == L"MultiRiding";
+}
+
+// @gms 0x1403439a0 ?FUN_1403439a0@CItemData@@QEAAHXZ
+int CItemData::FUN_1403439a0()
+{
+    return GetType() == 0x11;
+}
+
+// @gms 0x1403439c0 ?IsScoreItem@CItemData@@QEAAHXZ
+int CItemData::IsScoreItem()
+{
+    return GetType() == 0xc;
+}
+
+// @gms 0x1403439e0 ?FUN_14053cd50@CItemData@@QEAAHXZ
+int CItemData::FUN_14053cd50()
+{
+    return GetSubtype() == 0x14;
+}
+
+// @gms 0x140343a00 ?HasFunction@CItemData@@QEAAHXZ
+int CItemData::HasFunction()
+{
+    if (function.name == L"PetStudy" || function.name == L"OpenCoupleEffectBox" || function.name == L"OpenItemBox"
+        || function.name == L"BlueprintImport" || function.name == L"LockItemOptionPet")
+        return 1;
+    return GetType() == 10;
+}
+
+// @gms 0x140343ac0 ?HasMaidId@CItemData@@QEAAHXZ
+int CItemData::HasMaidId()
+{
+    return 0 < GetMaidId();
+}
+
+// @gms 0x140343ae0 ?IsPCBangItem@CItemData@@QEAAHXZ
+int CItemData::IsPCBangItem()
+{
+    return pcBang.PCBang;
+}
+
+// @gms 0x140343b10 ?IsBeautyItem@CItemData@@QEAAHXZ
+int CItemData::IsBeautyItem()
+{
+    return FUN_14053cbc0() && (model.IsHair() || model.IsFaceDecal() || model.IsFace() || model.HasNoSlot());
+}
+
+// @gms 0x140343b90 ?HasSkinType@CItemData@@QEAAHXZ
+int CItemData::HasSkinType()
+{
+    return property.skin;
+}
+
+// @gms 0x140343cc0 ?HasClothesSlot@CItemData@@QEAAHXZ
+int CItemData::HasClothesSlot()
+{
+    return model.HasGroupType(8) != 0;
+}
+
+// @gms 0x140343cf0 ?HasPantsSlot@CItemData@@QEAAHXZ
+int CItemData::HasPantsSlot()
+{
+    return model.HasGroupType(9) != 0;
+}
+
+// @gms 0x140343d20 ?FUN_14053d2b0@CItemData@@QEAAHXZ
+int CItemData::FUN_14053d2b0()
+{
+    return model.HasGroupType(8) && model.HasGroupType(9);
+}
+
+// @gms 0x140343dd0 ?FUN_14053d550@CItemData@@QEAAHXZ
+int CItemData::FUN_14053d550()
+{
+    return model.IsEar() || model.IsFaceDecal() || model.IsFace() || model.IsHair();
+}
+
+// @gms 0x140343e30 ?FUN_14053d5c0@CItemData@@QEAAHXZ
+int CItemData::FUN_14053d5c0()
+{
+    const CString& strSlot = model.GetFirstGroupName();
+    return strSlot == "PD" || strSlot == "EA" || strSlot == "BE" || strSlot == "MT" || strSlot == "RI";
+}
+
+// @gms 0x1403435b0 ?IsJobAllowed@CItemData@@QEAAHH@Z
+int CItemData::IsJobAllowed(int nJob)
+{
+    if (nJob == 0)
+        return 0;
+    for (unsigned i = 0; i < limit.disableJobLimit.GetCount(); ++i)
+    {
+        if (limit.disableJobLimit[i] == nJob)
+            return 0;
+    }
+    for (unsigned i = 0; i < limit.jobLimit.GetCount(); ++i)
+    {
+        unsigned nLimit = limit.jobLimit[i];
+        if (nLimit == 0 || nLimit == nJob)
+            return 1;
+    }
+    return limit.jobLimit.IsEmpty();
+}
+
+// @gms 0x140343ed0 ?FUN_14053d600@CItemData@@QEAAHXZ
+int CItemData::FUN_14053d600()
+{
+    const CString& strSlot = model.GetFirstGroupName();
+    if (FUN_14053d2b0())
+        return 1;
+    return strSlot == "CP" || strSlot == "CL" || strSlot == "PA" || strSlot == "GL" || strSlot == "SH";
+}
+
+// @0x14053d660
+int CItemData::HasPeriod()
+{
+    return period.usePeriod > 0 || period.expiration > 0 || period.expirationType != 0;
+}
+
+// @gms 0x140344050 ?HasCubeTextureMesh@CItemData@@QEAAHXZ
+int CItemData::HasCubeTextureMesh()
+{
+    return !cubeTextureName.mesh.IsEmpty();
+}
+
+// @gms 0x1403442a0 ?IsPieceItem@CItemData@@QEAAHXZ
+int CItemData::IsPieceItem()
+{
+    return property.HasFunctionTag(1);
+}
+
+// @gms 0x1403442d0 ?IsGachaCoinItem@CItemData@@QEAAHXZ
+int CItemData::IsGachaCoinItem()
+{
+    if (TSingleton<ItemGachaBoxTable>::GetInstance() != 0)
+        return TSingleton<ItemGachaBoxTable>::GetInstance()->IsCoinItem(GetItemId());
+    return 0;
+}
+
+// @gms 0x140344310 ?HasOpenGachaBoxFunction@CItemData@@QEAAHXZ
+int CItemData::HasOpenGachaBoxFunction()
+{
+    return function.name == L"OpenGachaBox" && ((ItemFunctionArgs&)(function.parameter)).FUN_1408d1fd0(0, 0);
+}
+
+// @gms 0x140344360 ?GetEquipLook@CItemData@@QEAAH_JAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@1@Z
+int CItemData::GetEquipLook(__int64 nLevel, CString& strName, CString& strDisplay)
+{
+    MS2Ptr<EquipItem> pBest;
+    for (POSITION pos = equipItems.GetHeadPosition(); pos != 0; equipItems.GetNext(pos))
+    {
+        MS2Ptr<EquipItem> pLook = equipItems.GetAt(pos);
+        if (pLook->level <= nLevel)
+        {
+            if (pBest.IsNull() || pBest->level < pLook->level)
+                pBest = pLook;
+        }
+    }
+    if (pBest.IsNull())
+        return 0;
+    strName = pBest->name;
+    strDisplay = pBest->display;
+    return 1;
+}
+
+// @gms 0x1403444b0 ?GetEquipLook@CItemData@@QEAAHIAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@0@Z
+int CItemData::GetEquipLook(unsigned nLevel, CString& strName, CString& strDisplay)
+{
+    MS2Ptr<EquipItem> pBest;
+    for (POSITION pos = equipItems.GetHeadPosition(); pos != 0; equipItems.GetNext(pos))
+    {
+        MS2Ptr<EquipItem> pLook = equipItems.GetAt(pos);
+        if (pLook->level <= nLevel)
+        {
+            if (pBest.IsNull() || pBest->level < pLook->level)
+                pBest = pLook;
+        }
+    }
+    if (pBest.IsNull())
+        return 0;
+    strName = pBest->name;
+    strDisplay = pBest->display;
+    return 1;
+}
+
+// @gms 0x140344600 ?IsMeratMarketAllowed@CItemData@@QEAAHXZ
+int CItemData::IsMeratMarketAllowed()
+{
+    if (GetType() == 0x16)
+    {
+        if (GetFeatureManager()->IsFeatureEnabled(0x103))
+            return limit.IsMeratMarketAllowed();
+        return 0;
+    }
+    if (GetType() == 0xc)
+    {
+        if (GetFeatureManager()->IsFeatureEnabled(0xbb))
+            return limit.IsMeratMarketAllowed();
+        return 0;
+    }
+    return limit.IsMeratMarketAllowed();
+}
+
+// @0x14053dc20
+int CItemData::GetSkillId()
+{
+    return skill.skillId;
+}
+
+// @0x14053dc40
+unsigned short CItemData::GetSkillLevel()
+{
+    return skill.skillLevel;
+}
+
+// @gms 0x1403446c0 ?GetModelCategory@CItemData@@QEAAHXZ
+int CItemData::GetModelCategory()
+{
+    return model.category;
+}
+
+// @0x14053de40
+int CItemData::GetSkinType()
+{
+    if (!HasSkinType())
+        return 0;
+    return property.skinType;
+}
+
+// @0x14053de60
+int CItemData::GetSlotMax()
+{
+    return property.slotMax;
+}
+
+// @0x14053dec0
+int CItemData::GetOpenGachaBoxParam0()
+{
+    if (function.name != L"OpenGachaBox")
+        return 0;
+    int nResult = ((ItemFunctionArgs&)(function.parameter)).FUN_1408d1fd0(0, 0);
+    return nResult;
+}
+
+// @0x14053df20
+int CItemData::GetOpenGachaBoxParam1()
+{
+    if (function.name != L"OpenGachaBox")
+        return 0;
+    int nResult = ((ItemFunctionArgs&)(function.parameter)).FUN_1408d1fd0(1, 0);
+    return nResult;
+}
+
+// @gms 0x1403447d0 ?IsFunctionName@CItemData@@QEAAHV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
+int CItemData::IsFunctionName(CStringW strName)
+{
+    if (GetType() != 10)
+        return 0;
+    if (function.name != strName)
+        return 0;
+    return 1;
+}
+
+// @0x14053e010
+int CItemData::HasExpandInvenFunction()
+{
+    return IsFunctionName(L"ExpandInven");
+}
+
+// @0x14053e070
+int CItemData::HasExpandCharacterSlotFunction()
+{
+    return IsFunctionName(L"ExpendCharacterSlot");
+}
+
+// @0x14053e0d0
+int CItemData::HasUGCMapPackageFunction()
+{
+    return IsFunctionName(L"UGCMapPackage");
+}
+
+// @gms 0x140344910 ?IsCashItem@CItemData@@QEAAHXZ
+int CItemData::IsCashItem()
+{
+    return property.itemGroup == 4;
+}
+
+// @0x14053e410
+int CItemData::FUN_14053e410()
+{
+    if (FUN_14053d2b0())
+        return 2;
+    if (model.IsTwoHand())
+        return 2;
+    return 1;
+}
+
+// ---- the item rows: one file per item, kept in a map ----
+
+extern int DAT_1439ed00c;                       // 0x142037f50 the row caches are on
+typedef ATL::CAtlMap<unsigned, MS2Ptr<CItemData> > CItemDataMap;
+static CLockCriticalSection s_lockItem;         // 0x14203fbf0
+static CItemDataMap s_mapItem;                  // 0x14203fc20
+
+CString GetItemXmlPath(unsigned nItemId);                                   // 0x14041a590
+TiXmlElement* FindEnvironmentElement(TiXmlDocument& doc, const CString& strPath);   // 0x140248210
+class CItemPriceTable
+{
+public:
+    void GetPrices(unsigned nItemId, ATL::CAtlArray<int>& out);             // 0x140453aa0
+};
+CItemPriceTable* GetItemPriceTable();
+void LoadMaterialSoundTable();                                              // 0x140349a40
+void LoadItemAssetTable();                                                  // 0x140349dd0
+void SetMeratMarketItem(MS2Ptr<CItemData> pItem);                           // 0x140349950
+int SetItemIcon(MS2Ptr<CItemData> pItem);                                   // 0x14034a9a0
+int SetItemDropAsset(MS2Ptr<CItemData> pItem);                              // 0x14034ad80
+int SetItemSlotIcon(MS2Ptr<CItemData> pItem);                               // 0x14034b150
+
+// @gms 0x1403451e0 ?LoadItemData@@YA?AV?$MS2Ptr@VCItemData@@@@I_N@Z
+MS2Ptr<CItemData> LoadItemData(unsigned nItemId, bool bLocalOnly)
+{
+    MS2Ptr<CItemData> pItem;
+    if (nItemId == 0)
+        return MS2Ptr<CItemData>(0);
+    if (Unk_LockGuard guard = s_lockItem) {} else
+    {
+        if (DAT_1439ed00c != 0 && s_mapItem.Lookup(nItemId, pItem)
+            && FUN_1401d1320(pItem.get()) == 0 && FUN_1401d1320(&pItem->cache30) == 0)
+            return pItem;
+    }
+    CString strPath = GetItemXmlPath(nItemId);
+    TiXmlDocument doc;
+    if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, bLocalOnly) == 0)
+        return MS2Ptr<CItemData>(0);
+    TiXmlElement* pElem = FindEnvironmentElement(doc, strPath);
+    if (pElem == 0)
+        return MS2Ptr<CItemData>(0);
+    CStringW strFeature;
+    CString strLocale;
+    XmlGetAttr(pElem, "feature", strFeature);
+    XmlGetAttr(pElem, "locale", strLocale);
+    pItem = new CItemData;
+    pItem->model.id = nItemId;
+    pItem->model.feature = (LPCWSTR)strFeature;
+    pItem->model.locale = strLocale;
+    pItem->SetPath(strPath);
+    LoadMaterialSoundTable();
+    LoadItemAssetTable();
+    if (pItem->model.Load(pElem) == 0 || pItem->customize.Load(pElem) == 0 || pItem->mutation.Load(pElem) == 0
+        || pItem->cutting.Load(pElem) == 0 || pItem->install.Load(pElem) == 0 || pItem->property.Load(pElem) == 0)
+        return MS2Ptr<CItemData>(0);
+    GetItemPriceTable()->GetPrices(pItem->GetOriginOrItemId(), pItem->property.array130);
+    if (GetFeatureManager()->IsFeatureEnabled(0x3c) == true)
+        SetMeratMarketItem(pItem);
+    if (pItem->material.Load(pElem) == 0 || pItem->period.Load(pElem) == 0 || pItem->materialSound.Load(pElem) == 0
+        || pItem->limit.Load(pElem) == 0 || pItem->skill.LoadXml(pElem) == 0 || pItem->objectWeaponSkill.LoadXml(pElem) == 0
+        || pItem->title.Load(pElem) == 0 || pItem->install.Load(pElem) == 0 || pItem->drop.LoadItem(pElem) == 0
+        || pItem->cubeTextureName.LoadXml(pElem) == 0 || pItem->effect.Load(pElem) == 0 || pItem->fusion.LoadXml(pElem) == 0
+        || pItem->pet.Load(pElem) == 0 || pItem->ride.Load(pElem) == 0 || pItem->gem.Load(pElem) == 0
+        || pItem->additionalEffect.Load(pElem) == 0 || pItem->function.Load(pElem) == 0 || pItem->tool.Load(pElem) == 0)
+        return MS2Ptr<CItemData>(0);
+    if (pItem->option.Load(pElem) == 0)
+        return MS2Ptr<CItemData>(0);
+    if (pItem->maid.Load(pElem) == 0)
+        return MS2Ptr<CItemData>(0);
+    if (pItem->pcBang.Load(pElem) == 0)
+        return MS2Ptr<CItemData>(0);
+    if (pItem->musicScore.LoadXml(pElem) == 0)
+        return MS2Ptr<CItemData>(0);
+    if (pItem->housing.LoadXml(pElem, nItemId) == 0)
+        return MS2Ptr<CItemData>(0);
+    if (pItem->shop.Load(pElem) == 0)
+        return MS2Ptr<CItemData>(0);
+    SetItemIcon(pItem);
+    SetItemDropAsset(pItem);
+    SetItemSlotIcon(pItem);
+    if (Unk_LockGuard guard = s_lockItem) {} else
+        s_mapItem.SetAt(nItemId, pItem);
+    return pItem;
+}
+
+// The furniture of one category among the item rows loaded so far.
+// @gms 0x1403466e0 ?GetHousingItemsByCategory@@YAXHAEAV?$CAtlArray@V?$MS2Ptr@VCItemData@@@@V?$CElementTraits@V?$MS2Ptr@VCItemData@@@@@ATL@@@ATL@@@Z
+void GetHousingItemsByCategory(int nCategory, ATL::CAtlArray<MS2Ptr<CItemData> >& out)
+{
+    if (Unk_LockGuard guard = s_lockItem) {} else
+    {
+        for (POSITION pos = s_mapItem.GetStartPosition(); pos != 0; s_mapItem.GetNext(pos)) {
+            MS2Ptr<CItemData> pItem = s_mapItem.GetValueAt(pos);
+            if (pItem->housing.categoryIndex == nCategory)
+                out.Add(pItem);
+        }
+    }
+}
+
+static inline int GetItemType(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = LoadItemData(nItemId, false);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetType();
+}
+
+// @gms 0x1403449f0 ?FUN_14053e460@CItemData@@QEAA_NXZ
+bool CItemData::FUN_14053e460()
+{
+    if (GetSubtype() == 2 || GetType() == 5 || IsRideItem() || IsPetItem())
+        return true;
+    if (HasFunction())
+    {
+        if (function.name == L"TreasureMap")
+            return false;
+        return true;
+    }
+    if (GetItemType(GetItemId()) == 4)
+        return true;
+    return false;
+}
+
+// @gms 0x140344dd0 ?CreateExtraData@CItemData@@QEAA?AV?$Unk_PayloadPtr@VCItemExtraData@@@@XZ
+Unk_PayloadPtr<CItemExtraData> CItemData::CreateExtraData()
+{
+    Unk_PayloadPtr<CItemExtraData> pExtra(0);
+    if (model.IsFaceDecal())
+        pExtra = new CDecalExtraData;
+    else if (model.IsHair())
+        pExtra = new CHairExtraData;
+    else if (model.IsCap())
+        pExtra = new CCapExtraData;
+    else
+        pExtra = new CItemExtraData;
+    pExtra->vfunc_4(this);
+    return pExtra;
+}
+
+// @gms 0x140344aa0 ?FUN_14053e530@CItemData@@QEAAHXZ
+int CItemData::FUN_14053e530()
+{
+    if (FUN_14053d600())
+        return 1;
+    if (FUN_14053d5c0())
+        return 2;
+    if (model.IsAnyHand())
+        return 0;
+    if (IsPetItem())
+        return 3;
+    return 4;
+}
+
+// @gms 0x140344be0 ?GetCategory@CItemData@@QEAAHXZ
+int CItemData::GetCategory()
+{
+    if (property.survival != 0)
+        return 0xe;
+    if (property.HasFunctionTag(1) && GetFeatureManager()->IsFeatureEnabled(0x104) == true)
+        return 0x10;
+    switch (GetType())
+    {
+    case 1:
+        return property.skin != 0;
+    case 6:
+    case 0xc:
+        return 4;
+    case 5:
+    case 9:
+        return 2;
+    case 0x11:
+        return 8;
+    case 0xd:
+    case 0xe:
+        return 6;
+    case 3:
+        return 5;
+    case 0xf:
+    case 0x13:
+        return 3;
+    case 0x10:
+        return 9;
+    case 0xb:
+        return 0xa;
+    case 0x12:
+        return 0xb;
+    case 0x14:
+        return 0xc;
+    case 7:
+        return 0xd;
+    case 0x15:
+        return 0xf;
+    }
+    if (GetSubtype() != 0x14)
+    {
+        if (GetSubtype() == 2)
+            return 0xb;
+        return 7;
+    }
+    return 4;
+}
+
+// @gms 0x140344d70 ?HasAdditionalEffect@CItemData@@QEAAHXZ
+int CItemData::HasAdditionalEffect()
+{
+    if (IsGemItem() && gem.system == 0xc)
+        return 1;
+    if (function.name == L"PetStudy")
+        return 1;
+    if (GetSubtype() == 0x10 && !additionalEffect.ids.IsEmpty())
+        return 1;
+    return 0;
+}
+
+// @gms 0x140344f60 ?FUN_14053e940@CItemData@@QEAA_NXZ
+bool CItemData::FUN_14053e940()
+{
+    if (GetType() != 1)
+    {
+        if (GetType() == 0xb)
+            return true;
+        return false;
+    }
+    const CString& strSlot = model.GetFirstGroupName();
+    if (property.skin != 0)
+    {
+        if (strSlot == "CP" || strSlot == "CL" || strSlot == "PA" || strSlot == "SH" || strSlot == "GL"
+            || strSlot == "MT" || strSlot == "RI" || strSlot == "EA")
+            return true;
+        return false;
+    }
+    if (strSlot == "PD" || strSlot == "EA" || strSlot == "RI")
+        return true;
+    return false;
+}
+
+// @gms 0x1403450a0 ?GetGearScore@CItemData@@QEAAIXZ
+unsigned CItemData::GetGearScore()
+{
+    return property.unlimitedEnchantMaxGrade;
+}
+
+static inline __int64 GetSellPriceCustom(const ATL::CAtlMap<unsigned, __int64>& map, int nRank)
+{
+    const ATL::CAtlMap<unsigned, __int64>::CPair* pPair = map.Lookup(nRank);
+    if (pPair == 0)
+        return 0;
+    return pPair->m_value;
+}
+
+// @gms 0x1403450b0 ?GetSellPrice@CItemData@@QEAA_KH@Z
+unsigned long long CItemData::GetSellPrice(int nRank)
+{
+    __int64 nPrice = property.GetSellPrice(nRank);
+    if (GetType() == 1)
+    {
+        if (property.skin == 0)
+        {
+            if (GetSellPriceCustom(property.sellPriceCustom, nRank) == 0 && (unsigned short)limit.levelLimit >= 0x39)
+                nPrice = *reinterpret_cast<Common::Constants::Value<unsigned int>*>(((class Unk_PriceHolder*)GetClientConstants())->prices[nRank])->Get();
+        }
+        nPrice = (__int64)(nPrice * TSingleton<CGloabalFactor>::GetInstance()->GetMultiControlFactor(3, nRank));
+    }
+    return nPrice;
+}
+#endif  // !MS2_GMS2
 // @0x14053f870
 MS2Ptr<CItemData> FUN_14053f870(int nItemId)
 {
+#ifndef MS2_GMS2
     return TSingleton<CItemDataTable>::GetInstance()->GetItemData(nItemId);
+#else   // MS2_GMS2
+    return LoadItemData(nItemId, false);
+#endif  // !MS2_GMS2
 }
 
-// @0x14053f8c0
-bool FUN_14053f8c0(unsigned nItemId)
+#ifdef MS2_GMS2
+#define FUN_14053f870(id) LoadItemData(id, false)       // expanded in this unit
+// @gms 0x140349780 ?GetItemCategory@@YAHH@Z
+int GetItemCategory(int nItemId)
 {
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0x11;
+    if (pItem->property.survival != 0)
+        return 0xe;
+    if (pItem->property.HasFunctionTag(1) && GetFeatureManager()->IsFeatureEnabled(0x104) == true)
+        return 0x10;
+    switch (pItem->GetType())
+    {
+    case 1:
+        return pItem->property.skin != 0;
+    case 6:
+    case 0xc:
+        return 4;
+    case 5:
+    case 9:
+        return 2;
+    case 0x11:
+        return 8;
+    case 0xd:
+    case 0xe:
+        return 6;
+    case 3:
+        return 5;
+    case 0xf:
+    case 0x13:
+        return 3;
+    case 0xa:       // GetCategory asks this for every other type
+        return pItem->GetSubtype() == 0x14 ? 4 : 7;
+    case 0x10:
+        return 9;
+    case 0xb:
+        return 0xa;
+    case 0x12:
+        return 0xb;
+    case 0x14:
+        return 0xc;
+    case 0x15:
+        return 0xf;
+    case 7:
+        return 0xd;
+    }
+    return pItem->GetSubtype() == 2 ? 0xb : 7;
+}
+
+// The questions about an item by its id (the KMS client asks the row).
+// @gms 0x140346a30 ?IsSkillItemId@@YAHH@Z
+int IsSkillItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->IsSkillItem();
+}
+
+// @gms 0x140346a90 ?IsSubtype2ItemId@@YAHH@Z
+int IsSubtype2ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetSubtype() == 2;
+}
+
+// @gms 0x140346af0 ?IsSubtype8ItemId@@YAHH@Z
+int IsSubtype8ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetSubtype() == 8;
+}
+
+// @gms 0x140346b50 ?IsSubtype1ItemId@@YAHH@Z
+int IsSubtype1ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetSubtype() == 1;
+}
+
+// @gms 0x140346bb0 ?IsSubtype3ItemId@@YAHH@Z
+int IsSubtype3ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetSubtype() == 3;
+}
+
+// @gms 0x140346c10 ?IsSubtype4ItemId@@YAHH@Z
+int IsSubtype4ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetSubtype() == 4;
+}
+
+// @gms 0x140346c70 ?IsSubtype12ItemId@@YAHH@Z
+int IsSubtype12ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetSubtype() == 0xc;
+}
+
+// @gms 0x140346cd0 ?IsSubtype14ItemId@@YAHH@Z
+int IsSubtype14ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetSubtype() == 0xe;
+}
+
+// @gms 0x140346d30 ?HasCubeTextureItemId@@YAHH@Z
+int HasCubeTextureItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->HasCubeTextureMesh();
+}
+
+// @gms 0x140346db0 ?IsType4ItemId@@YAHH@Z
+int IsType4ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetType() == 4;
+}
+
+// @gms 0x140346e10 ?IsEquipItemId@@YAHH@Z
+int IsEquipItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->FUN_14053cbc0();
+}
+
+// @gms 0x140346e70 ?IsInstallItemId@@YAHH@Z
+int IsInstallItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->IsInstallItem();
+}
+
+// @gms 0x140346ed0 ?IsType2ItemId@@YAHH@Z
+int IsType2ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->FUN_14053d270();
+}
+
+// @gms 0x140346f30 ?IsType3ItemId@@YAHH@Z
+int IsType3ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetType() == 3;
+}
+
+// @gms 0x140346f90 ?HasFunctionItemId@@YAHH@Z
+int HasFunctionItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->HasFunction();
+}
+
+// @gms 0x140347010 ?IsPetItemId@@YAHH@Z
+int IsPetItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->IsPetItem();
+}
+
+// @gms 0x140347070 ?IsRideItemId@@YAHH@Z
+int IsRideItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->IsRideItem();
+}
+
+// @gms 0x1403470d0 ?IsMultiRidingItemId@@YAHH@Z
+int IsMultiRidingItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->IsMultiRidingItem();
+}
+
+// @gms 0x140347170 ?IsType17ItemId@@YAHH@Z
+int IsType17ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->FUN_1403439a0();
+}
+
+// @gms 0x1403471d0 ?IsScoreItemId@@YAHH@Z
+int IsScoreItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->IsScoreItem();
+}
+
+// @gms 0x140347230 ?IsSubtype20ItemId@@YAHH@Z
+int IsSubtype20ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->FUN_14053cd50();
+}
+
+// @gms 0x1403472f0 ?IsPCBangItemId@@YAHH@Z
+int IsPCBangItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->IsPCBangItem();
+}
+
+// @gms 0x140347360 ?IsType13ItemId@@YAHH@Z
+int IsType13ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetType() == 0xd;
+}
+
+// @gms 0x1403473c0 ?IsType14ItemId@@YAHH@Z
+int IsType14ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetType() == 0xe;
+}
+
+// @gms 0x140347420 ?IsType15ItemId@@YAHH@Z
+int IsType15ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetType() == 0xf;
+}
+
+// @gms 0x140347480 ?IsType22ItemId@@YAHH@Z
+int IsType22ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->GetType() == 0x16;
+}
+
+// @gms 0x1403474e0 ?IsCapItemId@@YAHH@Z
+int IsCapItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->model.IsCap();
+}
+
+// @gms 0x140347560 ?HasNoSlotItemId@@YAHH@Z
+int HasNoSlotItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->model.HasNoSlot();
+}
+
+// @gms 0x1403475e0 ?IsHairItemId@@YAHH@Z
+int IsHairItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->model.IsHair();
+}
+
+// @gms 0x140347660 ?IsFaceItemId@@YAHH@Z
+int IsFaceItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->model.IsFace();
+}
+
+// @gms 0x1403476e0 ?IsFaceDecalItemId@@YAHH@Z
+int IsFaceDecalItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->model.IsFaceDecal();
+}
+
+// @gms 0x140347760 ?IsGloveItemId@@YAHH@Z
+int IsGloveItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->model.IsGlove();
+}
+
+// @gms 0x1403477e0 ?IsShoesItemId@@YAHH@Z
+int IsShoesItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->model.IsShoes();
+}
+
+// @gms 0x140347860 ?HasPantsSlotItemId@@YAHH@Z
+int HasPantsSlotItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->HasPantsSlot();
+}
+
+// @gms 0x1403478f0 ?HasClothesSlotItemId@@YAHH@Z
+int HasClothesSlotItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->HasClothesSlot();
+}
+
+// @gms 0x140347980 ?IsOverallItemId@@YAHH@Z
+int IsOverallItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->model.IsOverall();
+}
+
+// @gms 0x140347a00 ?IsWeaponItemId@@YAHH@Z
+int IsWeaponItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->model.IsWeapon();
+}
+
+// @gms 0x140347a80 ?IsMantleItemId@@YAHH@Z
+int IsMantleItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->model.IsMantle();
+}
+
+// @gms 0x140347b00 ?IsLeftHandItemId@@YAHH@Z
+int IsLeftHandItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    if (!pItem->model.IsAnyHand() && pItem->model.HasGroupType(4))
+        return 1;
+    return 0;
+}
+
+// @gms 0x140347ba0 ?IsRightHandItemId@@YAHH@Z
+int IsRightHandItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    if (!pItem->model.IsAnyHand() && pItem->model.HasGroupType(5))
+        return 1;
+    return 0;
+}
+
+// @gms 0x140347c40 ?IsTwoHandItemId@@YAHH@Z
+int IsTwoHandItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    if (pItem->model.IsTwoHand())
+        return 1;
+    return 0;
+}
+
+// @gms 0x140347cd0 ?IsAnyHandItemId@@YAHH@Z
+int IsAnyHandItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    if (pItem->model.IsAnyHand())
+        return 1;
+    return 0;
+}
+
+// @gms 0x140347e10 ?IsAccessoryItemId@@YAHH@Z
+int IsAccessoryItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->FUN_14053d5c0();
+}
+
+// @gms 0x140347e90 ?IsCustomizeItemId@@YAHH@Z
+int IsCustomizeItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->customize.FUN_140351510();
+}
+
+// @gms 0x140347f10 ?HasCustomizeSlotItemId@@YAHH@Z
+int HasCustomizeSlotItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->customize.FUN_140351560();
+}
+
+// @gms 0x140347f90 ?HasColorItemId@@YAHH@Z
+int HasColorItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->customize.FUN_1403514f0();
+}
+
+// @gms 0x140348010 ?GetColorFlagItemId@@YAHH@Z
+int GetColorFlagItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->customize.GetColorFlag();
+}
+
+// @gms 0x140348090 ?GetColorDetailItemId@@YAHH@Z
+int GetColorDetailItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->customize.GetColorDetail();
+}
+
+// @gms 0x140348110 ?HasScaleItemId@@YAHH@Z
+int HasScaleItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->customize.HasScale();
+}
+
+// @gms 0x140348190 ?HasRotationItemId@@YAHH@Z
+int HasRotationItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->customize.HasRotation();
+}
+
+// @gms 0x140348210 ?HasTranslationItemId@@YAHH@Z
+int HasTranslationItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->customize.HasTranslation();
+}
+
+// @gms 0x140348290 ?HasArray130ItemId@@YAHH@Z
+int HasArray130ItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->property.array130.IsEmpty() == 0;
+}
+
+// @gms 0x1403482f0 ?IsBeautyItemId@@YAHH@Z
+int IsBeautyItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    if (pItem->IsBeautyItem())
+        return 1;
+    return 0;
+}
+
+// @gms 0x1403483b0 ?IsPenaltyItemId@@YAHH@Z
+int IsPenaltyItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->property.applyFatiguePenalty;
+}
+
+// @gms 0x140348420 ?HasAdditionalEffectItemId@@YAHH@Z
+int HasAdditionalEffectItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (pItem.IsNull())
+        return 0;
+    return pItem->HasAdditionalEffect();
+}
+
+// @gms 0x140347d60 ?HasUpperOrLowerSlotItemId@@YAHH@Z
+int HasUpperOrLowerSlotItemId(int nItemId)
+{
+    MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
+    if (!pItem.IsNull())
+    {
+        if (pItem->model.HasGroupType(8))
+            return 1;
+        else if (pItem->model.HasGroupType(9))
+            return 1;
+        else
+            return 0;
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
+
+// @0x14053f8c0
+bool /*GMS2 int*/ FUN_14053f8c0(unsigned nItemId)
+{
+#ifndef MS2_GMS2
     switch (nItemId)
     {
     case 0x55d4a81:
@@ -1897,6 +3404,9 @@ bool FUN_14053f8c0(unsigned nItemId)
     default:
         return false;
     }
+#else   // MS2_GMS2
+    return IsMesoItemId(nItemId);
+#endif  // !MS2_GMS2
 }
 
 // @0x14053f900
@@ -1915,7 +3425,7 @@ bool FUN_14053f900(unsigned nItemId)
 }
 
 // @0x14053f940
-bool FUN_14053f940(unsigned nItemId)
+bool /*GMS2 int*/ FUN_14053f940(unsigned nItemId)
 {
     switch (nItemId)
     {
@@ -1929,6 +3439,32 @@ bool FUN_14053f940(unsigned nItemId)
     }
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x140346990 ?IsItem90000011@@YAHI@Z
+int IsItem90000011(unsigned nItemId)
+{
+    return nItemId == 90000011;
+}
+
+// @gms 0x1403469b0 ?IsItem90000004@@YAHI@Z
+int IsItem90000004(unsigned nItemId)
+{
+    return nItemId == 90000004;
+}
+
+// @gms 0x1403469d0 ?IsItem90000015@@YAHI@Z
+int IsItem90000015(unsigned nItemId)
+{
+    return nItemId == 90000015;
+}
+
+// @gms 0x1403469f0 ?IsItem90000016@@YAHI@Z
+int IsItem90000016(unsigned nItemId)
+{
+    return nItemId == 90000016;
+}
+#endif  // MS2_GMS2
 // @0x14053f990
 int FUN_14053f990(int nId)
 {
@@ -1993,7 +3529,11 @@ int GetIconCode(int nItemId)
     MS2Ptr<CItemData> pItem = FUN_14053f870(nItemId);
     if (pItem.IsNull())
         return 0;
+#ifndef MS2_GMS2
     return pItem->iconCode;
+#else   // MS2_GMS2
+    return pItem->GetIconCode();
+#endif  // !MS2_GMS2
 }
 
 // @0x14053fc90
@@ -2054,6 +3594,7 @@ bool FUN_14053fd50(int nSub)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x14053fd90
 int CItemData::FUN_14053fd90()
 {
@@ -2079,6 +3620,13 @@ CString CItemData::GetIconPath()
         return FormatIconPath("./Data/Resource/Image/item/icon/{0}.png", *pIcon);
     return *pIcon;
 }
+#else   // MS2_GMS2
+// @gms 0x140349740 ?GetIconPath@CItemData@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
+CString CItemData::GetIconPath(int bCustom)
+{
+    return !bCustom ? property.slotIcon : property.slotIconCustom;
+}
+#endif  // !MS2_GMS2
 
 // @0x14053feb0
 int GetItemRank(int nItemId)
@@ -2199,10 +3747,12 @@ ItemAdditionalEffect::~ItemAdditionalEffect()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x140540c70
 ItemModelHead::~ItemModelHead()
 {
 }
+#endif  // !MS2_GMS2
 
 // @0x140540cb0
 ItemEffect::~ItemEffect()
@@ -2214,6 +3764,7 @@ ItemFunction::~ItemFunction()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x140540d70
 ItemInstallData::~ItemInstallData()
 {
@@ -2243,6 +3794,7 @@ ItemProperty::~ItemProperty()
 // ModelNamedColor::~ModelNamedColor (COMDAT 0x140541060) is implicit.
 
 // ModelFloatList::~ModelFloatList (COMDAT 0x140541080) is implicit.
+#endif  // !MS2_GMS2
 
 // @0x1405410a0
 ItemUccMesh::~ItemUccMesh()

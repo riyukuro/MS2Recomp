@@ -153,7 +153,7 @@ int UIItemMergeRevertDialog::vfunc_28(const char* szMethod, const Scaleform::GFx
             if (CheckItem(spItem.get()) != 0)
                 return 1;
             COutPacket packet(static_cast<int>(SendOp::ItemMerge), 0);
-            packet.WriteUInt8(6);
+            packet.WriteUInt8(6 /*GMS2 4*/);
             packet.WriteInt64(m_nItemUid);
             packet.WriteInt64(spItem->GetItemUid());
             FUN_140710590(packet);

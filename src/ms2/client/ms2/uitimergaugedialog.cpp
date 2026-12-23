@@ -45,8 +45,11 @@ MS2_REPLACE_METHOD(0x140EDEBA0, UITimerBase, FUN_140edeba0, 68, 0x45EC88D5);
 
 // @0x140edec30
 UITimerGaugeDialog::UITimerGaugeDialog(){m_2c=19;m_80=0;SetFlag(0,1);}
+#ifndef MS2_GMS2
 // @0x140eded00
 UITimerGaugeDialog::~UITimerGaugeDialog(){}
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 // @0x140eded70
 CString UITimerGaugeDialog::GetTypeName(){return "TimerGaugeDialog";}
 MS2_REPLACE_METHOD(0x140EDED70, UITimerGaugeDialog, GetTypeName, 61, 0x19138386);
@@ -57,7 +60,11 @@ MS2_REPLACE_METHOD(0x140EDEDC0, UITimerGaugeDialog, vfunc_72, 112, 0x2BE0909E);
 
 // @0x140edee40
 void UITimerGaugeDialog::OnLoadComplete(){UIDialog::OnLoadComplete();do { static_cast<Unk_CadScript*>(m_30.operator->())->FUN_140bc6e60("m_gauge",m_gauge);
+#ifndef MS2_GMS2
  if(m_gauge==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,43,__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+ if(m_gauge==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
  CreateLapIcons();}
 MS2_REPLACE_METHOD(0x140EDEE40, UITimerGaugeDialog, OnLoadComplete, 421, 0xE564040C);
 

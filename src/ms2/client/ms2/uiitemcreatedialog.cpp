@@ -143,7 +143,11 @@ void XmlSetAttr(TiXmlElement* pElem, const char* pszName, const CStringA& value)
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);            // the item row (NULL: no such item)
 int GetItemRank(int nItemId);                             // the default rank of an item
 bool HasRank(int nItemId, int nRank);                 // the item has the rank
+#ifndef MS2_GMS2
 int FUN_1405451c0(CString& strGroup);                       // the item group index of a group name
+#else   // MS2_GMS2
+int GetSlotType(CString strSlot);
+#endif  // !MS2_GMS2
 int FUN_140718200(const CStringW& strText);      // text to number
 CStringW FUN_1407196b0(long n);                             // number to text
 CStringW GetTextBetween(const CStringW& strText, wchar_t chBegin, wchar_t chEnd);  // the text between two characters
@@ -601,7 +605,7 @@ void UIItemCreateDialog::FillItemList(const CString& strGroup, const CStringW& s
                     list->AddItem(row);
             } else {
                 if (item->GetModelOrEmpty()->GetGroupCount() < 2) {
-                    if (item->GetModelOrEmpty()->HasGroupType(FUN_1405451c0(const_cast<CString&>(strGroup))))
+                    if (item->GetModelOrEmpty()->HasGroupType(FUN_1405451c0 /*GMS2 GetSlotType*/(const_cast<CString&>(strGroup))))
                         list->AddItem(row);
                 }
             }

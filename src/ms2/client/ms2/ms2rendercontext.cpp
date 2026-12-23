@@ -106,7 +106,9 @@ int MS2RenderContext::CreateRecodeSurface()
     m_pInfoMemory = new Unk_SharedMemory("MS2SurfaceInfo", 0x444);
     if (!m_pInfoMemory->IsValid()) {
         if (((class Unk_RenderLog*)GetLogString()) != 0) {
+#ifndef MS2_GMS2
             Unk_AdditionalLog((class CLogString*)(((class Unk_RenderLog*)GetLogString())), 0xb, 0x15, L"MS2RenderContext::CreateRecodeSurface CSharedMemory false");
+#endif  // !MS2_GMS2
         }
         return 0;
     }
@@ -146,7 +148,9 @@ int MS2RenderContext::CreateRecodeSurface()
             }
             if (pDevice->CreateOffscreenPlainSurface(nWidth, nHeight, D3DFMT_X8R8G8B8, D3DPOOL_SYSTEMMEM, &m_pCopySurface, 0) != 0) {
                 if (((class Unk_RenderLog*)GetLogString()) != 0) {
+#ifndef MS2_GMS2
                     Unk_AdditionalLog((class CLogString*)(((class Unk_RenderLog*)GetLogString())), 0xb, 0x15, L"MS2RenderContext::CreateRecodeSurface copySurface false");
+#endif  // !MS2_GMS2
                 }
                 return 0;
             }
@@ -156,7 +160,9 @@ int MS2RenderContext::CreateRecodeSurface()
             m_pFrameMemory = new Unk_SharedMemory(pInfo->m_szFrameName, pInfo->m_nFrameSize << 1);
             if (!m_pFrameMemory->IsValid()) {
                 if (((class Unk_RenderLog*)GetLogString()) != 0) {
+#ifndef MS2_GMS2
                     Unk_AdditionalLog((class CLogString*)(((class Unk_RenderLog*)GetLogString())), 0xb, 0x15, L"MS2RenderContext::CreateRecodeSurface CSharedMemory false 2");
+#endif  // !MS2_GMS2
                 }
                 return 0;
             }

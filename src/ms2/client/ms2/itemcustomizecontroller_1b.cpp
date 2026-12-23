@@ -43,7 +43,7 @@ public:
     struct Unk_EquipItemData* GetItemData();                           // the item
     int FUN_1411dc670();                                        // item is a hat (hides hair)
     void GetModels(CAtlArray<MS2Ptr<CEquipModel> >& aOut);      // 0x1411dcc80 the item's models (equipitem.h)
-    void FUN_1411dca30(int nSlot, CAtlArray<CString>& aParts);  // attach part names of an equip slot
+    void FUN_1411dca30(int /*GMS2 CString*/ nSlot, CAtlArray<CString>& aParts);  // attach part names of an equip slot
     MS2Ptr<CEquipModel> FindModelByName(const CString& strName);  // 0x1411dc950 the model of one part (equipitem.h)
 };
 
@@ -88,7 +88,7 @@ ControllerPtr FUN_1414131e0(MS2Ptr<CEquipItem> spItem, PC* pPlayer, IItemCustomi
     if (reinterpret_cast<Unk_FactoryItem*>(spItem->GetItemData())->FUN_14053d070())
     {
         spController = new (efd::MemHint(efd::MemHint::NONE)) CMakeupController;
-        spController->Initialize(3);
+        spController->Initialize(3 /*GMS2 "FD"*/);
     }
     else
     {
@@ -109,7 +109,7 @@ ControllerPtr FUN_1414131e0(MS2Ptr<CEquipItem> spItem, PC* pPlayer, IItemCustomi
             if (spHair == 0)
                 return ControllerPtr(0);
             CAtlArray<CString> aHairParts;
-            spHair->FUN_1411dca30(1, aHairParts);
+            spHair->FUN_1411dca30(1 /*GMS2 "HR"*/, aHairParts);
             size_t nParts = aHairParts.GetCount();
             if (nParts <= 0)
                 return ControllerPtr(0);
@@ -120,7 +120,7 @@ ControllerPtr FUN_1414131e0(MS2Ptr<CEquipItem> spItem, PC* pPlayer, IItemCustomi
             if (static_cast<Unk_PickPartInfo*>(FUN_141200ab0(spPart.operator->()))->m_nKind != 0)
             {
                 CItemMorphController* pMorph = new (efd::MemHint(efd::MemHint::NONE)) CItemMorphController;
-                if (pMorph->Initialize(1) == 0)
+                if (pMorph->Initialize(1 /*GMS2 "HR"*/) == 0)
                 {
                     delete pMorph;
                     return ControllerPtr(0);
@@ -138,7 +138,7 @@ ControllerPtr FUN_1414131e0(MS2Ptr<CEquipItem> spItem, PC* pPlayer, IItemCustomi
             else
             {
                 spController = new (efd::MemHint(efd::MemHint::NONE)) CPonyTailController;
-                if (spController->Initialize(1) == 0)
+                if (spController->Initialize(1 /*GMS2 "HR"*/) == 0)
                     return ControllerPtr(0);
             }
         }
@@ -149,7 +149,7 @@ ControllerPtr FUN_1414131e0(MS2Ptr<CEquipItem> spItem, PC* pPlayer, IItemCustomi
                 CAtlArray<MS2Ptr<CEquipModel> > aParts;
                 spItem->GetModels(aParts);
                 CItemMorphController* pMorph = new (efd::MemHint(efd::MemHint::NONE)) CItemMorphController;
-                if (pMorph->Initialize(6) == 0)
+                if (pMorph->Initialize(6 /*GMS2 "CP"*/) == 0)
                 {
                     delete pMorph;
                     return ControllerPtr(0);
@@ -163,10 +163,10 @@ ControllerPtr FUN_1414131e0(MS2Ptr<CEquipItem> spItem, PC* pPlayer, IItemCustomi
                     delete pMorph;
                     spController = 0;
                 }
-                if (reinterpret_cast<Unk_FactoryItem*>(spItem->GetItemData())->FUN_14053ec70()->FUN_140547150())
+                if (reinterpret_cast<Unk_FactoryItem*>(spItem->GetItemData())->FUN_14053ec70()->FUN_140547150 /*GMS2 HasRotation*/())
                 {
                     spController = new (efd::MemHint(efd::MemHint::NONE)) CCapRotationController;
-                    if (spController->Initialize(6) == 0)
+                    if (spController->Initialize(6 /*GMS2 "CP"*/) == 0)
                         return ControllerPtr(0);
                 }
             }

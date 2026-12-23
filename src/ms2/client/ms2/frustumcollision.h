@@ -58,3 +58,13 @@ MS2_CHECK_OFFSET(CFrustumCollision, m_ptOrigin, 0x110);
 MS2_CHECK_OFFSET(CFrustumCollision, m_aEdgeA, 0x128);
 MS2_CHECK_OFFSET(CFrustumCollision, m_aEdgeB, 0x14c);
 MS2_CHECK_OFFSET(CFrustumCollision, m_akEdge2, 0x170);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CFrustumCollision__Contains
+inline int CFrustumCollision::Contains(const Vector3& pt) const
+{
+    return ContainsPoint(Vector3(pt.x, pt.y, pt.z));
+}
+#endif
+#endif  // MS2_GMS2

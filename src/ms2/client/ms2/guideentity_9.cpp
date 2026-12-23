@@ -531,6 +531,7 @@ int CGuideEntity::IsSaveSkipped() const
 }
 
 // @0x1413a2ca0
+#ifndef MS2_GMS2
 int CGuideEntity::CheckStart(bool* pbOpen, unsigned* pnFailed)
 {
     for (unsigned i = 0; i < GE_CONDS(m_condTrigger).GetCount(); ++i)
@@ -555,6 +556,22 @@ int CGuideEntity::CheckStart(bool* pbOpen, unsigned* pnFailed)
     }
     return 1;
 }
+#else   // MS2_GMS2
+// @gms 0x140a88460 ?CheckStart@CGuideEntity@@QEAAHPEAI@Z
+int CGuideEntity::CheckStart(unsigned* pnFailed)
+{
+    for (unsigned i = 0; i < GE_CONDS(m_condOpen).GetCount(); ++i)
+    {
+        if (EvaluateCondition(GE_CONDS(m_condOpen)[i].operator->()) == 0)
+        {
+            if (pnFailed != 0)
+                *pnFailed = i;
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif  // !MS2_GMS2
 
 // @0x1413a2dd0
 int CGuideEntity::CheckClose(unsigned* pnFailed)
@@ -593,9 +610,9 @@ void CGuideEntity::GetFailedText(CStringW& strOut, bool bTrigger, unsigned nIdx)
 {
     if (bTrigger)
     {
-        if (nIdx >= GE_CONDS(m_condTrigger).GetCount())
+        if (nIdx >= GE_CONDS(m_condTrigger /*GMS2 m_condOpen*/).GetCount())
             return;
-        strOut = GE_CONDS(m_condTrigger)[nIdx]->vfunc_7();
+        strOut = GE_CONDS(m_condTrigger /*GMS2 m_condOpen*/)[nIdx]->vfunc_7();
     }
     else
     {
@@ -672,6 +689,7 @@ bool CGuideEntity::Load(TiXmlElement* pElem)
 }
 
 // @0x1413a35d0
+#ifndef MS2_GMS2
 void CGuideEntity::Clear(bool bNotify)
 {
     if (m_nState == 1 || m_nState == 2)
@@ -680,17 +698,27 @@ void CGuideEntity::Clear(bool bNotify)
         SetState(0);
     else
         m_nState = 0;
+#else   // MS2_GMS2
+// @gms 0x140a88910 ?Clear@CGuideEntity@@QEAAXXZ
+void CGuideEntity::Clear()
+{
+    if (m_nState == 1 || m_nState == 2)
+        StopActions();
+    m_nState = 0;
+#endif  // !MS2_GMS2
     ResetConditions(m_condOpen);
     ResetConditions(m_condClose);
     ResetConditions(m_condCancel);
 }
 
 // @0x1413a3670
+#ifndef MS2_GMS2
 void CGuideEntity::SetState(int nState)
 {
     m_nState = nState;
     ((class CGuideManager*)FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)13, 0);
 }
+#endif  // !MS2_GMS2
 
 // @0x1413a36b0
 void CGuideEntity::UpdateConditions()
@@ -711,9 +739,11 @@ void CGuideEntity::MoveStartedConditions()
     Unk_GcCondList keep;
     for (unsigned i = 0; i < GE_CONDS(m_condOpen).GetCount(); ++i)
     {
+#ifndef MS2_GMS2
         if (GE_CONDS(m_condOpen)[i]->m_n18 != 0)
             GE_CONDS(m_condTrigger).Add(GE_CONDS(m_condOpen)[i]);
         else
+#endif  // !MS2_GMS2
             GE_CONDS(keep).Add(GE_CONDS(m_condOpen)[i]);
     }
     GE_REFS(m_condOpen).RemoveAll();
@@ -723,12 +753,12 @@ void CGuideEntity::MoveStartedConditions()
 // @0x1413a3820
 void CGuideEntity::CollectTriggerValues(std::map<int, int>& mapValues)
 {
-    for (unsigned i = 0; i < GE_CONDS(m_condTrigger).GetCount(); ++i)
+    for (unsigned i = 0; i < GE_CONDS(m_condTrigger /*GMS2 m_condOpen*/).GetCount(); ++i)
     {
-        int nKind = GE_CONDS(m_condTrigger)[i]->m_n18;
+        int nKind = GE_CONDS(m_condTrigger /*GMS2 m_condOpen*/)[i]->m_n18;
         if (nKind == 0)
             continue;
-        int nValue = GE_CONDS(m_condTrigger)[i]->vfunc_8();
+        int nValue = GE_CONDS(m_condTrigger /*GMS2 m_condOpen*/)[i]->vfunc_8();
         std::map<int, int>::iterator it = mapValues.find(nKind);
         if (it == mapValues.end())
             mapValues.insert(std::make_pair(nKind, nValue));

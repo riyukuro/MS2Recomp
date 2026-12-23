@@ -135,10 +135,34 @@ PCActionList::PCActionList()
 {
 }
 
+
+#ifdef MS2_GMS2
+// Appends the parts of a text to a list
+static inline void SplitNames(CStringA& strText, std::vector<CStringA>& out, const char* pszDelimiter)
+{
+    int nPos = 0;
+    CStringA strToken = strText.Tokenize(pszDelimiter, nPos);
+    while (!strToken.IsEmpty())
+    {
+        {
+            CStringA strPart(strToken);
+            out.push_back(std::move(strPart));
+        }
+        strToken = strText.Tokenize(pszDelimiter, nPos);
+    }
+}
+#endif  // MS2_GMS2
 // @0x140948470
 void PCActionList::Load(TiXmlElement* pNode)
 {
+#ifndef MS2_GMS2
     FUN_1406cfaa0(pNode, "names", m_names);
+#else   // MS2_GMS2
+    std::vector<CStringA>& names = m_names;
+    CStringA strNames;
+    if (XmlGetAttr(pNode, "names", strNames) == 0)
+        SplitNames(strNames, names, ",");
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140948470, PCActionList, Load, 48, 0xEFF912D6);
 

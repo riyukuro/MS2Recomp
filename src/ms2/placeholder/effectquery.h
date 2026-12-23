@@ -83,7 +83,9 @@ public:
     Unk_NoticeCallbackPtr m_callback;                       // +0x40
     int m_nMode48;                                          // +0x48 ctor 6
     int m_n4c;                                              // +0x4c
+#ifndef MS2_GMS2
     int m_nObjectCode;                                      // +0x50
+#endif  // !MS2_GMS2
     int m_nActor;                                           // +0x54 the owner actor id (WorldService FUN_141bd1180)
     GameObject* m_pOwner;                                   // +0x58
     int m_nLookupId;                                        // +0x60 (WorldService FUN_141bd1180)
@@ -97,3 +99,21 @@ MS2_CHECK_OFFSET(NoticeMessage, m_dTimestamp, 0x68);
 MS2_CHECK_SIZE(NoticeMessage, 0x70);
 
 typedef NoticeMessage Unk_EffectQuery;
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_NoticeMessage__ctor
+inline NoticeMessage::NoticeMessage()
+    : m_nObject(9), m_spNode(0), m_p18(0), m_p20(0), m_p28(0), m_bFlag30(false), m_bFlag31(false), m_bFlag32(false),
+      m_bFlag33(false), m_bFlag34(true), m_n38(0), m_nMode48(6), m_n4c(0), m_nActor(0), m_pOwner(0),
+      m_nLookupId(0), m_dTimestamp(0)
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_NoticeMessage__SetActor
+inline void NoticeMessage::SetActor(int nActor)
+{
+    m_nActor = nActor;
+}
+#endif
+#endif  // MS2_GMS2

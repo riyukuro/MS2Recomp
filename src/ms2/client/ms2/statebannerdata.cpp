@@ -31,9 +31,15 @@
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x70];
     CString m_str70;                        // +0x70
     char m_pad_78[0xb8 - 0x78];
+#else   // MS2_GMS2
+    char m_pad_00[0x90];
+    CString m_str70;   // +0x90
+    char m_pad_98[0x50];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);
 
@@ -59,6 +65,15 @@ StateBannerData::StateBannerData(int nBanner) : m_nBanner(nBanner)
 {
 }
 
+#ifdef MS2_GMS2
+// The GMS2 image goes through an inlined wrapper here: the result is read from its slot, not from the returned pointer.
+inline CString NumberText(int n)
+{
+    return FUN_1405a7e80(n);
+}
+#define FUN_1405a7e80(n) NumberText(n)
+#endif  // MS2_GMS2
+
 // Writes the banner's text into the sync record's animation string.
 // @0x140b7ee80
 void StateBannerData::vfunc_1(Unk_StateDataArg* p)
@@ -66,6 +81,10 @@ void StateBannerData::vfunc_1(Unk_StateDataArg* p)
     StateData::vfunc_1(p);
     p->m_str70 = FUN_1405a7e80(m_nBanner);
 }
+
+#ifdef MS2_GMS2
+#undef FUN_1405a7e80
+#endif  // MS2_GMS2
 
 // Reads the banner id back out of the sync record's animation string.
 // @0x140b7ef00

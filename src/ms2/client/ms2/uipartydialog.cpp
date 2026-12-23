@@ -182,6 +182,10 @@
 #include "ms2/client/ms2/uicommunitydialog.h"  // C3: was a local member view
 #include <egmAnimation/AnimationService.h>   // C3: AnimationService::GetActorManager
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- Delegate<void()> (UIPopUpMenu's menu handlers, RTTI vftable 0x142fd4958): this TU's own COMDAT copies. The
 // TInterpolator / OnceCallbackTimer callbacks bound at 0x1401cffb0 / 0x14098d150 are TFunctor<void, EmptyParam>. ----
 void Unk_140657820();                                                   // throws on a call through an empty delegate
@@ -216,8 +220,11 @@ template <> Delegate<void()>& Delegate<void()>::operator=(const Delegate<void()>
 // @0x141a88740
 template <> void Delegate<void()>::operator()() const
 {
+#ifndef MS2_GMS2
     if (m_pImpl == 0)
         Unk_140657820();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     m_pImpl->vfunc_2();
 }
 
@@ -251,6 +258,10 @@ extern Unk_Inventory g_143ab2a90;
 CString FUN_140719530(unsigned __int64 n);                              // decimal text
 unsigned __int64 FUN_140718350(const CString& str);                              // parse an __int64
 CStringW FUN_140719630(int n);                                          // decimal text
+
+#ifdef MS2_GMS2
+CStringW FUN_140719a80(__int64 n);   // decimal text
+#endif  // MS2_GMS2
 template <class A> CStringW BlockFormat(int nId, const A& a);
 template <class A, class B> CStringW FormatStringId(int nId, const A& a, const B& b);   // FormatStringId<CStringW, CStringW>
 CStringW GetStringCommon(int nStringId);                                  // the string of an id
@@ -288,7 +299,11 @@ template <class T> void Unk_PdSetData(ASObj* pObj, const char* szName, T value)
 }
 enum Unk_PdTombType : int { Unk_PdTombNone = 0 };
 
+#ifndef MS2_GMS2
 #define PD_SWF_ERROR(line) new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(line), __FUNCTION__))
+#else   // MS2_GMS2
+#define PD_SWF_ERROR(line) new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"))
+#endif  // !MS2_GMS2
 
 typedef Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)> PdParamsDelegate;
 
@@ -1077,7 +1092,7 @@ int UIPartyDialog::FillMemberObject(ASObj& obj, CPartyMember* pMember, unsigned 
     if (nFlags & 0x1ff)
     {
         if (((class Unk_PdNametagFlags*)FUN_1406c7610())->m_30)
-            obj.SetBoolMember("returnUser", pMember->user.m_180 == 2);
+            obj.SetBoolMember /*GMS2 obj.PutBool*/("returnUser", pMember->user.m_180 == 2);
         obj.SetStringMember(s_charSN, FUN_140719530(pMember->user.m_8));
     }
     return 1;
@@ -1500,7 +1515,10 @@ UIPopupEntity::UIPopupEntity(Unk_PopupOwner* pOwner)
 {
     m_28 = FUN_141277f40();
     m_58 = 0;
+#ifndef MS2_GMS2
     m_d0 = 0;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 
 // @0x141a7cc10
@@ -1727,6 +1745,10 @@ CString FUN_141028be0(__int64 nCharId, const CString& strImage, int n, CString s
 CStringW FUN_14016a730(const char* sz, int nCodePage);                  // to wide
 CString FUN_14016a600(const wchar_t* sz, int nCodePage);                // to multibyte
 CStringW FUN_1401aa6a0(int nNpcId);                                     // the npc name
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/npcname_gms2.h"
+#endif  // MS2_GMS2
 class Unk_PmCubeMap : public CubeMapInformationService { };
 class Unk_AkoHouseSvc   // C3: member view for the former free stand-ins
 {
@@ -1745,6 +1767,10 @@ struct Unk_MdState* GetState();   // C3: was GetState
 class Unk_PmCommunity { public: virtual void s0(); };                   // UICommunityDialog
 class UICommunityDialog* FUN_140ae5990(int);   // C3: was FUN_140ae5990
 class UICommunityQueryDialog* FUN_140ae5a30(int);   // C3: was FUN_140ae5a30
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UICommunityQueryDialog*, FUN_140ae5a30, UICommunityQueryDialog, int)
+#endif  // MS2_GMS2
 class UICoupleActionDialog* FindCoupleActionDialog(int);   // C3: was FindCoupleActionDialog
 void FUN_140f8ff40(int nStringId, int a, int b);                        // notice
 class Unk_InventoryStateManager* GetBlockManager();   // C3: was GetBlockManager
@@ -1797,7 +1823,11 @@ enum Unk_PmDir : int { Unk_PmDirOn = 1 };
 
 // @0x141a7d580
 UIPopUpMenu::UIPopUpMenu()
+#ifndef MS2_GMS2
     : m_80(0), m_84(0), m_98(0), m_a0(0), m_a8(0), m_b8(0), m_c8(0), m_d0(0), m_d8(0), m_e0(efd::Point3::ZERO), m_f0(0), m_100(1),
+#else   // MS2_GMS2
+    : m_80(0), m_84(0), m_98(0), m_a0(0), m_a8(0), m_b8(0), m_c8(0), m_d0(0), m_e0(efd::Point3::ZERO), m_f0(0), m_100(1),
+#endif  // !MS2_GMS2
       m_110(0), m_138(0), m_140(L""), m_148(""), m_160(0x11, 0.75f, 0.25f, 2.25f, 10)
 {
     m_58 = 0;
@@ -2254,7 +2284,11 @@ void UIPopUpMenu::PopUpMenuForHomeBlock(const Unk_PopupMenuInfo& info, __int64 n
 // @0x141a7ff60
 void UIPopUpMenu::FUN_141a7ff60(const Unk_PopupMenuInfo& info, int nIndex, MS2Ptr<CUgcRegistBanner> spBanner)
 {
+#ifndef MS2_GMS2
     if (spBanner == 0)
+#else   // MS2_GMS2
+    if (spBanner.get() == 0)
+#endif  // !MS2_GMS2
         return;
     ClosePopup();
     MyPC* pMe = static_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
@@ -2384,7 +2418,11 @@ void UIPopUpMenu::SetGuildInfo(__int64 nGuildId, const CStringW& strGuild, const
 // @0x141a80a50
 void UIPopUpMenu::FUN_141a80a50(CInPacket& packet)
 {
+#ifndef MS2_GMS2
     if (IsClosed() != 0)
+#else   // MS2_GMS2
+    if (m_100 != 0)
+#endif  // !MS2_GMS2
         return;
     int nMode = packet.ReadUInt8();
     switch (nMode)
@@ -2407,7 +2445,10 @@ void UIPopUpMenu::ApplyMenuInfo(const Unk_PopupMenuInfo& info)
     m_88 = info.m_str;
     m_a0 = (__int64)info.m_p;
     m_d0 = 0;
+#ifndef MS2_GMS2
     m_d8 = 0;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     m_98 = 0;
     m_1a8 = Unk_PopupMenuInfo::Unk_PmA(info.m_infoA);
     m_1d0 = Unk_PopupMenuInfo::Unk_PmB(info.m_infoB);
@@ -2512,7 +2553,7 @@ int UIPopUpMenu::Open(const Unk_PmTarget& target, int nFlags, int nType)
         obj.SetMemberFloat("dirx", fDirX);
         obj.SetIntMember("diry", nDirY);
         obj.SetIntMember("level", target.m_nLevel);
-        obj.SetStringMember("imgpath", target.m_strImage);
+        obj.SetStringMember /*GMS2 obj.PutString*/("imgpath", target.m_strImage);
         obj.SetIntMember("trophy", target.m_nTrophy);
         obj.SetIntMember("jobcode", target.m_nJobCode);
     }
@@ -2661,7 +2702,11 @@ void UIPopUpMenu::GetTargetName(GameObject* pObject, CStringW& strName)
         strName = pPet->vfunc_77();
         return;
     }
+#ifndef MS2_GMS2
     CNpc* pNpc = ((class CNpc*)FUN_140a38a00((class Unk_BossObject*)(pObject)));
+#else   // MS2_GMS2
+    CNpc* pNpc = efd::DynamicCast<CNpc>(pObject);
+#endif  // !MS2_GMS2
     if (pNpc != 0)
     {
         strName = FUN_1401aa6a0(((class CNpc*)(class CNpc*)(pNpc))->GetNpcId());
@@ -3194,9 +3239,13 @@ void UIPopUpMenu::ShowVoteKickConfirm()
     if (m_a8 != 0)
     {
         MS2Ptr<CMsgBoxData> spBox = ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)>(this, &UIPopUpMenu::OnVoteKickMsgBox),
-                                                  FUN_14028dfa0<CStringW>(CStringW(L"s_party_vote_kick_user_confirm"), m_90));
+                                                  FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_party_vote_kick_user_confirm"), m_90));
         if ((CMsgBoxData*)spBox != 0)
+#ifndef MS2_GMS2
             spBox->Append<__int64>(m_a8);
+#else   // MS2_GMS2
+            spBox->m_args.Add(FUN_140719a80(m_a8));
+#endif  // !MS2_GMS2
     }
 }
 
@@ -3210,7 +3259,7 @@ void UIPopUpMenu::FUN_141a853a0()
 void UIPopUpMenu::FUN_141a853c0()
 {
     if (!m_90.IsEmpty())
-        FUN_141a83ed0(1, 6);
+        FUN_141a83ed0(1, 6 /*GMS2 4*/);
 }
 
 // @0x141a85410
@@ -3231,7 +3280,7 @@ void UIPopUpMenu::FUN_141a85460()
 void UIPopUpMenu::FUN_141a854b0()
 {
     if (!m_90.IsEmpty())
-        FUN_141a83ed0(1, 7);
+        FUN_141a83ed0(1, 7 /*GMS2 5*/);
 }
 
 // @0x141a85500
@@ -3774,7 +3823,7 @@ bool FUN_141a8ab90(GameObject* pObject, float x, float y)
     PC* pPC = efd::DynamicCast<PC>(pObject);
     if (pPC != 0)
     {
-        Unk_PopupMenuInfo info(x, y, 1, 0x3f3fe, 1, CString(""), 0);
+        Unk_PopupMenuInfo info(x, y, 1, 0x3f3fe /*GMS2 0x1f3fe*/, 1, CString(""), 0);
         pMenu->PopUpMenu(info, pPC, 10);
         return true;
     }

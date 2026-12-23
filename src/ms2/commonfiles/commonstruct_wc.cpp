@@ -182,7 +182,9 @@ unsigned* FUN_140274e70(unsigned* out, unsigned* src)
 // MS2-FUNCTIONAL: string-literal length N of wchar_t[N] unknown (8 assumed; bytes do not depend on it)
 template void Unk_CommonLog::Log<wchar_t[8]>(unsigned __int64,unsigned __int64,int,const wchar_t*,const wchar_t (&)[8]);
 // @0x140274f40
+#ifndef MS2_GMS2
 int FUN_140274f40(CStringW& text) { return _wtoi((const wchar_t*)text); }
+#endif  // !MS2_GMS2
 // @0x140274f70
 CString FUN_140274f70(CStringW& text) { return FUN_14016a600((const wchar_t*)text, 0); }
 // @0x140274fc0

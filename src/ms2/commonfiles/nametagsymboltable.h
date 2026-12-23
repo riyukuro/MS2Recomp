@@ -93,14 +93,27 @@ public:
     virtual void vfunc_57();
     virtual void vfunc_58();
     virtual void vfunc_59();
+#ifndef MS2_GMS2
     virtual void vfunc_60();
     virtual void vfunc_61();
     virtual void vfunc_62();
+#else   // MS2_GMS2
+    void vfunc_60();
+    void vfunc_61();
+    void vfunc_62();
+#endif  // !MS2_GMS2
     virtual void vfunc_63();
     virtual void vfunc_64();
     virtual void vfunc_65();
     virtual void vfunc_66();
     virtual void vfunc_67();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_65();
+    virtual void gms_vfunc_66();
+    virtual void gms_vfunc_67();
+    virtual void gms_vfunc_68();
+#endif  // MS2_GMS2
     virtual void vfunc_68();
     virtual void vfunc_69();
     virtual void vfunc_70();
@@ -123,6 +136,10 @@ public:
     virtual void vfunc_87();
     virtual void vfunc_88();
     virtual void vfunc_89();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_91();
+#endif  // MS2_GMS2
     virtual void vfunc_90();
     virtual void vfunc_91();
     virtual void vfunc_92();
@@ -137,13 +154,31 @@ public:
     virtual void vfunc_101();
     virtual void vfunc_102();
     virtual void vfunc_103();
+#ifndef MS2_GMS2
     virtual void vfunc_104();
     virtual void vfunc_105();
+#else   // MS2_GMS2
+    virtual void vfunc_105();
+    virtual void vfunc_104();
+    virtual void gms_vfunc_108();
+#endif  // !MS2_GMS2
     virtual void vfunc_106();
     virtual void vfunc_107();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_111();
+    virtual void gms_vfunc_112();
+    virtual void gms_vfunc_113();
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
     virtual void vfunc_108();
     virtual void vfunc_109();
     virtual void vfunc_110();
+#else   // MS2_GMS2
+    virtual void vfunc_109();
+    virtual void vfunc_108();
+    void vfunc_110();
+#endif  // !MS2_GMS2
     virtual void vfunc_111();
     virtual void vfunc_112();
     virtual void vfunc_113();
@@ -156,7 +191,17 @@ public:
     virtual void vfunc_120();
     virtual void vfunc_121();
     virtual void vfunc_122();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_128();
+#endif  // MS2_GMS2
     virtual void vfunc_123();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_130();
+    virtual void gms_vfunc_131();
+    virtual void gms_vfunc_132();
+#endif  // MS2_GMS2
     virtual void vfunc_124();
     virtual void vfunc_125();
     virtual void vfunc_126();
@@ -231,7 +276,11 @@ public:
     CStringW GetIcon(unsigned short nId, Unk_NametagActor* pActor);     // 0x1406c6360
     CStringW GetIconName(unsigned short nId, void* pUnused);            // 0x1406c66d0 the plain icon name
 
+#ifndef MS2_GMS2
     static void CheckInit();                // 0x1406c7330
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);            // 0x1406c82c0
 
     static bool s_bInit;                    // DAT_143ab05c0

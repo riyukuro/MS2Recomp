@@ -251,8 +251,17 @@ void FUN_14028fd90(struct Unk_XmlElement*,const char*,const char*,const char*,st
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
 template <class T> void Unk_ShopLog(class CLogString*, int, int, const wchar_t*, const T&);
 int Unk_ReadRank(class Unk_XmlNode*, char const*, int*);   // C3: was FUN_14015f500
+#ifndef MS2_GMS2
 extern void Unk_SetGuildFlag_a010(bool);
 extern void Unk_GuildXmlDataCheckInit_3460();
+#else   // MS2_GMS2
+#include "ms2/commonfiles/featuremanager.h"
+#include "ms2/placeholder/xmlattr.h"
+extern bool DAT_143aaef60;
+inline void Unk_SetGuildFlag_a010(bool bValue) { DAT_143aaef60 = bValue; }
+// the getters do not test that the tables are loaded
+inline void Unk_GuildXmlDataCheckInit_3460() {}
+#endif  // !MS2_GMS2
 extern __time64_t GetServerTime();
 // @0x1404d4180
 CGuildPVPSeasonHistoryData::CGuildPVPSeasonHistoryData(){Reset();}
@@ -358,7 +367,7 @@ MS2_REPLACE_METHOD(0x1404d4990, CGuildXmlData::GuildProperty, FUN_1404d4990, 596
 // @0x1404d4bf0
 CGuildXmlData::GuildSkill::GuildSkill():f18(0),f1c(0),f20(0),f24(0),f28(0),f2c(0),f30(0),f34(0),f38(0),f3c(0){}
 // @0x1404d4cb0
-bool CGuildXmlData::GuildSkill::FUN_1404d4cb0(void* node){
+bool /*GMS2 __forceinline bool*/ CGuildXmlData::GuildSkill::FUN_1404d4cb0(void* node){
     if(!IsElementAvailable((struct Unk_XmlElement*)(node)))return false;
         XmlGetAttr((class TiXmlElement*)(node), "id", *(int*)(&f18));
         XmlGetAttr((class TiXmlElement*)(node), "level", *(int*)(&f1c));
@@ -418,7 +427,7 @@ MS2_REPLACE_METHOD(0x1404d5070, CGuildXmlData::GuildHouse, FUN_1404d5070, 364, 0
 // @0x1404d51f0
 CGuildXmlData::GuildNpc::GuildNpc():f18(Unk_GuildNpcKind_None),f1c(0),f20(0),f28(0),f2c(0),f30(0){}
 // @0x1404d5270
-bool CGuildXmlData::GuildNpc::FUN_1404d5270(void* node){
+bool /*GMS2 __forceinline bool*/ CGuildXmlData::GuildNpc::FUN_1404d5270(void* node){
     if(!IsElementAvailable((struct Unk_XmlElement*)(node)))return false;
     FUN_1404daa40(node,"type",&f18);
     XmlGetAttr((class TiXmlElement*)(node), "level", *(int*)(&f1c));
@@ -432,7 +441,7 @@ MS2_REPLACE_METHOD(0x1404d5270, CGuildXmlData::GuildNpc, FUN_1404d5270, 219, 0xD
 // @0x1404d5360
 CGuildXmlData::GuildRaid::GuildRaid():f18(0),f1c(0),f20(1.0f),f24(1.0f){}
 // @0x1404d53d0
-bool CGuildXmlData::GuildRaid::FUN_1404d53d0(void* node){
+bool /*GMS2 __forceinline bool*/ CGuildXmlData::GuildRaid::FUN_1404d53d0(void* node){
     if(!IsElementAvailable((struct Unk_XmlElement*)(node)))return false;
     XmlGetAttr((class TiXmlElement*)(node), "dungeonRoomID", *(unsigned int*)(&f18));
     XmlGetAttr((class TiXmlElement*)(node), "clearRaidPoint", *(int*)(&f1c));
@@ -460,21 +469,38 @@ bool CGuildXmlData::GuildRaidReward::FUN_1404d54e0(void* node){
         for(void* child=GetFirstChildElement((TiXmlDocument *)root);child;child=((void*)((class TiXmlElement*)(void const*)(child))->NextSiblingElement())){
             ItemEntity item;int rank=1;
             XmlGetAttr((class TiXmlElement*)(child), "id", *(unsigned int*)(&item.m_itemId));
+#ifndef MS2_GMS2
             Unk_ReadRank((class Unk_XmlNode*)(child), "rank", &rank);
+#else   // MS2_GMS2
+            int n = 0;
+            if (XmlQuery((class TiXmlElement*)(child), "rank", n) == 0)
+                item.m_rank = n;
+#endif  // !MS2_GMS2
             XmlGetAttr((class TiXmlElement*)(child), "count", *(unsigned int*)(&item.m_count));
+#ifndef MS2_GMS2
             ((struct ItemEntity*)(struct ItemEntity*)(&item))->SetRank(rank);
+#endif  // !MS2_GMS2
             items.push_back(item);
         }
     }
     return true;
 }
 // @0x1404d5790
+#ifndef MS2_GMS2
 CGuildXmlData::CGuildXmlData(){memset(questFactors,0,sizeof(questFactors));}
+#else   // MS2_GMS2
+CGuildXmlData::CGuildXmlData(){m_gms28=0;memset(questFactors,0,sizeof(questFactors));}
+#endif  // !MS2_GMS2
 // @0x1404d5890
 CGuildXmlData::~CGuildXmlData(){}
 // @0x1404d5960
 bool CGuildXmlData::LoadAll(){
     if(!LoadGuildProperty())return false;
+
+#ifdef MS2_GMS2
+    if (!LoadGuildExp())
+        return false;
+#endif  // MS2_GMS2
     if(!LoadGuildBuff())return false;
     if(!LoadGuildEvent())return false;
     if(!LoadGuildHouse())return false;
@@ -501,6 +527,52 @@ bool CGuildXmlData::LoadGuildProperty(){
     }
     return true;
 }
+
+#ifdef MS2_GMS2
+// The old guild level table: the exp of each level, used while GuildSystem01 is off.
+// @gms 0x140319d50 ?LoadGuildExp@CGuildXmlData@@QEAA_NXZ
+bool CGuildXmlData::LoadGuildExp()
+{
+    CString path = GetXmlPath("Table", "GuildExp.xml");
+    TiXmlDocument doc;
+    if (!((class CFileSystem*)(void*)(GetFileSystem()))->LoadXmlFile(&doc, path, 0, true, 0))
+        return false;
+    void* root = ((void*)((class Unk_XmlNode*)(void const*)(&doc))->FirstChild("ms2"));
+    if (!root)
+    {
+        Unk_AchieveLog<CString>(GetLogString(), 1, 19, L"xml \ud615\uc2dd\uc774 \uc798\ubabb \ub418\uc5c8\uc2b5\ub2c8\ub2e4[<ms2> {0}]", path);
+        return false;
+    }
+    m_gms28 = 0;
+    m_gms10.clear();
+    m_gms10.push_back(0);
+    for (TiXmlElement* p = (TiXmlElement*)((class Unk_XmlNode*)root)->FirstChild("guildExp"); p; p = p->NextSiblingElement("guildExp"))
+    {
+        int level = 0;
+        int value = 0;
+        XmlGetAttr(p, "level", level);
+        XmlGetAttr(p, "value", value);
+        int n = (int)m_gms10.size();
+        if (level >= n)
+        {
+            for (int i = n; i <= level; ++i)
+                m_gms10.push_back(0);
+        }
+        m_gms10[level] = value;
+    }
+    if (m_gms10.size() > 1)
+        m_gms28 = m_gms10[m_gms10.size() - 2];
+    for (size_t i = 1; i < m_gms10.size(); ++i)
+    {
+        if (m_gms10[i] == 0)
+        {
+            Unk_ShopLog<int>(GetLogString(), 1, 19, L"xml \ud615\uc2dd\uc774 \uc798\ubabb \ub418\uc5c8\uc2b5\ub2c8\ub2e4[guildExpTable level : {0}", m_gms10[i]);
+            return false;
+        }
+    }
+    return true;
+}
+#endif  // MS2_GMS2
 // @0x1404d5d20
 bool CGuildXmlData::LoadGuildBuff(){
     CString path=GetXmlPath("Table","GuildBuff.xml");
@@ -617,39 +689,118 @@ bool CGuildXmlData::LoadGuildContribution(){
     }
     return true;
 }
+
+#ifdef MS2_GMS2
+// The body of GetMaxLevel, expanded in GetLevelByExp.
+static __forceinline int Unk_GuildMaxLevelOf(CGuildXmlData* p)
+{
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80))   // GuildSystem01
+    {
+        return p->property.empty() ? 0 : p->property.rbegin()->second->f18;
+    }
+    return (int)p->m_gms10.size() - 1;
+}
+#define Unk_GuildMaxLevel() Unk_GuildMaxLevelOf(this)
+#endif  // MS2_GMS2
 // @0x1404d7130
 unsigned CGuildXmlData::GetLevelByExp(int exp){
     Unk_GuildXmlDataCheckInit_3460();
+#ifndef MS2_GMS2
     if(property.empty()) return 0;
     for(auto i=property.begin(),e=property.end();i!=e;++i){
         if(exp<i->second->f1c) return i->second->f18;
     }
-    return GetMaxLevel();
+#else   // MS2_GMS2
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80))   // GuildSystem01
+    {
+        if (property.empty())
+            return 0;
+        for (auto i = property.begin(), e = property.end(); i != e; ++i)
+        {
+            if (exp < i->second->f1c)
+                return i->second->f18;
+        }
+        return Unk_GuildMaxLevel();
+    }
+    else
+    {
+        for (int i = 0; i < (int)m_gms10.size(); ++i)
+        {
+            if (exp < m_gms10[i])
+                return i;
+        }
+    }
+#endif  // !MS2_GMS2
+    return GetMaxLevel /*GMS2 Unk_GuildMaxLevel*/();
 }
 MS2_REPLACE_METHOD(0x1404d7130, CGuildXmlData, GetLevelByExp, 202, 0x3091EC2D);
 // @0x1404d7200
 int CGuildXmlData::GetAccumExp(int level){
     Unk_GuildXmlDataCheckInit_3460();
     if(level<=0) return 0;
+#ifndef MS2_GMS2
     if(property[level]==0) return 0;
     return property[level]->f1c;
+#else   // MS2_GMS2
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80))   // GuildSystem01
+    {
+        if (property[level] == 0)
+            return 0;
+        return property[level]->f1c;
+    }
+    if (level >= (int)m_gms10.size())
+        return -1;
+    return m_gms10[level];
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1404d7200, CGuildXmlData, GetAccumExp, 110, 0xBE16E0F4);
 // @0x1404d7280
 int CGuildXmlData::GetMaxExp(){
+#ifndef MS2_GMS2
     if(property.size()<2) return 0;
     auto i=property.rbegin();
     i++;
     return i->second->f1c;
+#else   // MS2_GMS2
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80))   // GuildSystem01
+    {
+        if (property.size() < 2)
+            return 0;
+        auto i = property.rbegin();
+        i++;
+        return i->second->f1c;
+    }
+    return m_gms28;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1404d7280, CGuildXmlData, GetMaxExp, 106, 0x29C0DD3C);
 // @0x1404d72f0
 int CGuildXmlData::GetMaxLevel(){
     Unk_GuildXmlDataCheckInit_3460();
+#ifndef MS2_GMS2
     if(property.empty()) return 0;
     return property.rbegin()->second->f18;
+#else   // MS2_GMS2
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80))   // GuildSystem01
+    {
+        if (property.empty())
+            return 0;
+        return property.rbegin()->second->f18;
+    }
+    return (int)m_gms10.size() - 1;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1404d72f0, CGuildXmlData, GetMaxLevel, 92, 0x2687DE1D);
+
+#ifdef MS2_GMS2
+// @gms 0x14031ba90 ?GetOldLevelValue@CGuildXmlData@@QEAAHH@Z
+int CGuildXmlData::GetOldLevelValue(int kind)
+{
+    if (kind <= 0 || kind >= 15)
+        return 0;
+    return m_gmsa0[kind];
+}
+#endif  // MS2_GMS2
 // @0x1404d7360
 float CGuildXmlData::GetQuestRewardFactor(unsigned short level,int index){
     Unk_GuildXmlDataCheckInit_3460();
@@ -771,7 +922,7 @@ MS2Ptr<CGuildXmlData::GuildRaidReward> CGuildXmlData::GetRaidReward(int id){
 }
 MS2_REPLACE_METHOD(0x1404d7e30, CGuildXmlData, GetRaidReward, 219, 0x2CAA611D);
 // @0x1404d7f20
-void CNpcShopProductProxy::Write(COutputStream& out){
+void /*GMS2 __forceinline void*/ CNpcShopProductProxy::Write(COutputStream& out){
     out.WriteInt32(f18);
     out.WriteUInt8((unsigned char)f1c);
     out.WriteInt32(f20);
@@ -825,7 +976,7 @@ int CGuildNpcShop::FindProductIndex(int itemId,int rank,int price){
 }
 MS2_REPLACE_METHOD(0x1404d82a0, CGuildNpcShop, FindProductIndex, 308, 0x73CBF886);
 // @0x1404d83e0
-void CGuildNpcShop::Write(COutputStream& out){
+void /*GMS2 __forceinline void*/ CGuildNpcShop::Write(COutputStream& out){
     out.WriteInt16((unsigned short)f18);
     out.WriteInt64(f20);
     int n=(int)products.size();
@@ -895,12 +1046,20 @@ int CGuildNpcShopMgr::FUN_1404d89e0(ItemEntity* item,Unk_GuildShopOffer* offer,b
     }
     if(shop==0) return 0x31;
     shop->f28=now;
+#ifndef MS2_GMS2
     MS2Ptr<CNpcShopProductProxy> product=shop->FindProduct(item->m_itemId,item->vfunc_o18_1(),0);
+#else   // MS2_GMS2
+    MS2Ptr<CNpcShopProductProxy> product=shop->FindProduct(item->m_itemId,item->m_rank,0);
+#endif  // !MS2_GMS2
     unsigned total=item->m_count;
     if(product) total=total+product->f24;
     if(total>offer->f1c) return 0x33;
     if(product==0){
+#ifndef MS2_GMS2
         product=shop->AddProduct(item->m_itemId,item->vfunc_o18_1(),offer->f18);
+#else   // MS2_GMS2
+        product=shop->AddProduct(item->m_itemId,item->m_rank,offer->f18);
+#endif  // !MS2_GMS2
     }
     product->f24+=item->m_count;
     return 0;
@@ -945,6 +1104,15 @@ void CGuildNpcShopMgr::ReadShopProduct(unsigned id,CInPacket* packet){
         else ref->products.push_back(product);
     }
 }
+
+#ifdef MS2_GMS2
+// The readers and writers above are expanded in their callers; the image also has them on their own.
+extern bool (CGuildXmlData::GuildSkill::* const g_pfnGuildSkillLoad)(void*) = &CGuildXmlData::GuildSkill::FUN_1404d4cb0;
+extern bool (CGuildXmlData::GuildNpc::* const g_pfnGuildNpcLoad)(void*) = &CGuildXmlData::GuildNpc::FUN_1404d5270;
+extern bool (CGuildXmlData::GuildRaid::* const g_pfnGuildRaidLoad)(void*) = &CGuildXmlData::GuildRaid::FUN_1404d53d0;
+extern void (CNpcShopProductProxy::* const g_pfnShopProductWrite)(COutputStream&) = &CNpcShopProductProxy::Write;
+extern void (CGuildNpcShop::* const g_pfnGuildShopWrite)(COutputStream&) = &CGuildNpcShop::Write;
+#endif  // MS2_GMS2
 // @0x1404d91e0
 void Unk_GuildShopOffer::Write(COutputStream& out){
     out.WriteInt32(f18);

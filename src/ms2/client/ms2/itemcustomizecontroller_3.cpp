@@ -44,14 +44,14 @@ class CEquipItem : public CPtred
 {
 public:
     struct Unk_EquipItemData* GetItemData();                         // the item's data
-    void FUN_1411dca30(int nSlot, CAtlArray<CString>& aParts);  // attach part names of an equip slot
+    void FUN_1411dca30(int /*GMS2 CString*/ nSlot, CAtlArray<CString>& aParts);  // attach part names of an equip slot
     MS2Ptr<CEquipModel> FindModelByName(const CString& strName);   // 0x1411dc950 the model of one part (C3: was FUN_1411dc950)
 };
 
                // the local player
 
 struct Unk_MorphConfigFloat { char m_pad[0x58]; };
-struct Unk_ClientConfig { char m_pad[0x2d90]; Unk_MorphConfigFloat m_2d90; };
+struct Unk_ClientConfig { char m_pad[0x2d90 /*GMS2 0x32e8*/]; Unk_MorphConfigFloat m_2d90; };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 struct Unk_MorphApp { char m_pad[8]; char m_manager[1]; };   // the app framework
@@ -80,6 +80,10 @@ static UICommon::CMyPCKeyInputController s_keyInputController;      // header st
 const NiRTTI CItemMorphController::ms_RTTI("CItemMorphController", &CItemCustomizeController::ms_RTTI);
 #include "ms2/placeholder/header_statics_a.h"
 #include <efd/EEMath.h>   // C3: efd::Clamp was FUN_140a17940
+
+#ifdef MS2_GMS2
+inline const ModelGroup* ItemModelData::GetGroup(int nIndex) const { return &groups[nIndex]; }
+#endif  // MS2_GMS2
 static CString s_sortNames2[] = {"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
 static CString s_skill2("skill");
 static CString s_stun2("stun");
@@ -190,7 +194,7 @@ void CItemMorphController::vfunc_15(int nIndex, float fValue)
 // @0x1414171e0
 int CItemMorphController::vfunc_27()
 {
-    return (int)reinterpret_cast<CItemData*>(m_spEquipItem->GetItemData())->GetModelOrEmpty()->GetGroup(0)->GetFloatListCount();
+    return (int)reinterpret_cast<CItemData*>(m_spEquipItem->GetItemData())->GetModelOrEmpty()->GetGroup(0)->GetFloatListCount /*GMS2 GetFloatListSize*/();
 }
 
 // @0x141417230
@@ -238,7 +242,7 @@ int CItemMorphController::vfunc_29()
 void CItemMorphController::vfunc_28()
 {
     m_aPartNames.RemoveAll();
-    if (m_nSlot == 1)
+    if (m_nSlot == 1 /*GMS2 "HR"*/)
     {
         m_aPartNames.Add("HR:0");
         m_aPartNames.Add("HR0:0");
@@ -383,7 +387,7 @@ NiInterpController* CItemMorphController::FindMorphController(int bTrack)
         m_nCurIndex = 0;
     CAtlArray<CString> aParts;
     m_spEquipItem->FUN_1411dca30(m_nSlot, aParts);
-    if (m_nSlot == 1)
+    if (m_nSlot == 1 /*GMS2 "HR"*/)
     {
         if (aParts.GetCount() > 0)
         {
@@ -501,7 +505,7 @@ efd::SmartPointer<NiAVObject> CItemMorphController::FindMorphNode(int nIndex)
             for (std::set<NiAVObjectPtr>::iterator it = kSet.begin(); it != itEnd; ++it)
             {
                 efd::SmartPointer<NiAVObject> spMesh = *it;
-                if (m_nSlot == 1)
+                if (m_nSlot == 1 /*GMS2 "HR"*/)
                 {
                     pFound = spMesh->GetObjectByName("HR:0");
                     if (pFound == 0)

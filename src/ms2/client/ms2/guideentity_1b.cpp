@@ -144,6 +144,11 @@ bool IsElementAvailable(struct Unk_XmlElement*);   // C3: was IsElementAvailable
 UICutSceneMovie* FindCutSceneMovie(int nUIId);                         // the cut scene movie dialog
 class Unk_GmPane : public UISwfEntity { };
 void* FindGuideEvent(int);   // C3: was FindGuideEvent
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiguideeventarrow.h"
+MS2_GMS2_FIND_UI(void*, FindGuideEvent, UIGuideEvent, int)
+#endif  // MS2_GMS2
 class GFxSceneService { public: int GetSceneId(); int GetSubSceneId(); };  // C3: member view (0x1422b9...)
 struct Unk_GmApp { char m_pad[0x48]; void* m_pActiveWnd; };
 struct Unk_MdState* GetState();   // C3: was GetState
@@ -152,15 +157,21 @@ class CGameOption;   // C3: FUN_1409a8b10 is TSingleton<CGameOption>::GetInstanc
 class Unk_ChaosSettings   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     struct Unk_ChaosOpt* FUN_140e09150();
+#else   // MS2_GMS2
+    struct Unk_ChaosOpt* FUN_140e09150() { return reinterpret_cast<struct Unk_ChaosOpt*>(reinterpret_cast<char*>(this) + 0x18); }
+#endif  // !MS2_GMS2
 };
 
+#ifndef MS2_GMS2
 class CItem   // C3: member view for the former free stand-ins
 {
 public:
     int GetItemId();
     bool FUN_140528980();
 };
+#endif  // !MS2_GMS2
 int GetIconCode(int nItemId);                                     // item kind
 class Unk_ImNullableInt   // C3: member view for the former free stand-ins
 {
@@ -170,6 +181,27 @@ public:
 const int* FUN_1413989f0(const Unk_GcOptInt* pOpt);                 // Nullable<int>::GetValue
 MS2Ptr<CGuideCondition> FUN_1413a5420(CStringA strTag);             // the condition class of a tag
 void FUN_140710590(COutPacket& kPacket);                            // sends the packet
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/guideoccurcontainer.h"
+// These stand in the same original file as the manager (guideentity_1.cpp holds the bodies here), so the calls are expanded.
+inline void GuideTriggerEventGroup::AddValue(int nValue) { m_values.insert(nValue); }
+inline void GuideTriggerEventGroup::AddSubValue(int nValue) { m_subValues.insert(nValue); }
+inline bool GuideTriggerEventGroup::HasValue(int nValue) { return m_values.find(nValue) != m_values.end(); }
+inline bool GuideTriggerEventGroup::HasSubValue(int nValue) { return m_subValues.find(nValue) != m_subValues.end(); }
+inline bool GuideTriggerEventGroup::HasValueInRange(Unk_GameEventIntRange* pRange)
+{
+    for (std::set<int>::iterator it = m_values.begin(), itEnd = m_values.end(); it != itEnd; it++)
+    {
+        if (pRange->IsInRange(*it))
+            return true;
+    }
+    return false;
+}
+inline GuideTriggerEventGroup::GuideTriggerEventGroup()
+{
+}
+#endif  // MS2_GMS2
 
 typedef CGuideManager::Occurrence GmOcc;
 typedef std::vector<MS2Ptr<CGuideEntity> > GmEntVec;
@@ -186,8 +218,10 @@ CGuideManager::CGuideManager()
     ((class UIStatusEventDispatcher*)(class Unk_GmStatusEvents*)(reinterpret_cast<Unk_GmStatusEvents*>(TSingleton<UIStatusEventDispatcher>::GetInstance())))->FUN_141b0cd00(static_cast<UIStatusEventListener*>(this));
     NotifySystem::GetInstance()->RegisterNotify(CStringW(L"NotifyLearnEmotion"), Delegate<void(NotifyObject*)>(this, &CGuideManager::OnLearnEmotion));
     NotifySystem::GetInstance()->RegisterNotify(CStringW(L"NotifyUseSKill"), Delegate<void(NotifyObject*)>(this, &CGuideManager::OnUseSkill));
+#ifndef MS2_GMS2
     NotifySystem::GetInstance()->RegisterNotify(CStringW(L"NotifyChangeMyLevel"), Delegate<void(NotifyObject*)>(this, &CGuideManager::OnChangeMyLevel));
     NotifySystem::GetInstance()->RegisterNotify(CStringW(L"NotifyDungeonEnterState"), Delegate<void(NotifyObject*)>(this, &CGuideManager::OnDungeonEnterState));
+#endif  // !MS2_GMS2
 }
 
 // @0x14138ab80
@@ -198,8 +232,10 @@ CGuideManager::~CGuideManager()
     ((class UIStatusEventDispatcher*)(class Unk_GmStatusEvents*)(reinterpret_cast<Unk_GmStatusEvents*>(TSingleton<UIStatusEventDispatcher>::GetInstance())))->FUN_141b0cd90(static_cast<UIStatusEventListener*>(this));
     NotifySystem::GetInstance()->UnregisterNotify(CStringW(L"NotifyLearnEmotion"), Delegate<void(NotifyObject*)>(this, &CGuideManager::OnLearnEmotion));
     NotifySystem::GetInstance()->UnregisterNotify(CStringW(L"NotifyUseSKill"), Delegate<void(NotifyObject*)>(this, &CGuideManager::OnUseSkill));
+#ifndef MS2_GMS2
     NotifySystem::GetInstance()->UnregisterNotify(CStringW(L"NotifyChangeMyLevel"), Delegate<void(NotifyObject*)>(this, &CGuideManager::OnChangeMyLevel));
     NotifySystem::GetInstance()->UnregisterNotify(CStringW(L"NotifyDungeonEnterState"), Delegate<void(NotifyObject*)>(this, &CGuideManager::OnDungeonEnterState));
+#endif  // !MS2_GMS2
 }
 
 // ---- the state machine --------------------------------------------------------------------------------------------------
@@ -257,11 +293,13 @@ void CGuideManager::Load()
     m_entities.RemoveAll();
     m_caches.RemoveAll();
     LoadFile(GetXmlPath("Table", "guide.xml"));
+#ifndef MS2_GMS2
     PrepareEntities();
     NotifyEntitiesLoaded();
     RefreshEntities();
     BuildOccurIndex();
     QueueAllEntities();
+#endif  // !MS2_GMS2
 }
 
 // @0x14138b4d0
@@ -331,16 +369,20 @@ void CGuideManager::ClearEntities()
         MS2Ptr<CGuideEntity> spEntity = m_entities.GetValueAt(pos);
         spEntity->Clear(true);
     }
+#ifndef MS2_GMS2
     QueueAllEntities();
+#endif  // !MS2_GMS2
 }
 
 // @0x14138baf0
 void CGuideManager::Tick()
 {
     int nNow = GetTickCountMs2();
-    if ((unsigned)(nNow - m_n20) > 250)
+    if ((unsigned)(nNow - m_n20) > 250 /*GMS2 150*/)
     {
+#ifndef MS2_GMS2
         ProcessOccurrences();
+#endif  // !MS2_GMS2
         UpdateEntities();
         m_n20 = nNow;
     }
@@ -358,10 +400,11 @@ void CGuideManager::UpdateEntities()
         return;
     if (((GFxSceneService*)CUserMail::GetGFxSceneService())->GetSubSceneId() == 0x6200031)
         return;
+#ifndef MS2_GMS2
     if (!m_names.IsEmpty() && ((struct Unk_GmApp*)GetState())->m_pActiveWnd != 0)
     {
         for (unsigned i = 0; i < m_names.GetCount(); i++)
-            FUN_1412751b0(m_names[i], 0x14);
+            FUN_1412751b0(m_names[i], 0x14 /*GMS2 0xe*/);
         m_names.RemoveAll();
     }
     if (!((class Unk_GmFileSystem*)GetFileSystem())->FUN_140398190())
@@ -374,13 +417,27 @@ void CGuideManager::UpdateEntities()
                 if (m_nDebug != 0)
                 {
                     CStringW strMessage(L"Guide Reload!!!!");
-                    FUN_1412751b0(strMessage, 0x14);
+                    FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
                 }
                 break;
             }
         }
     }
+#else   // MS2_GMS2
+    if (!m_names.IsEmpty())
+    {
+        BOOL bShown = TRUE;
+        for (unsigned i = 0; i < m_names.GetCount(); i++)
+        {
+            if (reinterpret_cast<int (*)(const CStringW&, int)>(FUN_1412751b0)(m_names[i], 0xe) == 0)
+                bShown = FALSE;
+        }
+        if (bShown)
+            m_names.RemoveAll();
+    }
+#endif  // !MS2_GMS2
     unsigned nMode = ((struct Unk_GmPlayerFlags*)((class Unk_ChaosSettings*)(void*)(TSingleton<class CGameOption>::GetInstance()))->FUN_140e09150())->m_nMode;
+#ifndef MS2_GMS2
     std::list<MS2Ptr<CGuideEntity> >::iterator it = m_listQueued.begin();
     while (it != m_listQueued.end())
     {
@@ -394,10 +451,18 @@ void CGuideManager::UpdateEntities()
             ++it;
         }
     }
+#else   // MS2_GMS2
+    for (POSITION pos = m_entities.GetHeadPosition(); pos != 0; m_entities.GetNext(pos))
+    {
+        MS2Ptr<CGuideEntity> spEntity = m_entities.GetValueAt(pos);
+        ProcessEntity(spEntity, nMode);
+    }
+#endif  // !MS2_GMS2
     m_triggers.RemoveAll();
 }
 
 // @0x14138be90
+#ifndef MS2_GMS2
 void CGuideManager::ProcessOccurrences()
 {
     QueueSubkeyEntities();
@@ -407,6 +472,7 @@ void CGuideManager::ProcessOccurrences()
     m_vecSub.clear();
     m_setPending.clear();
 }
+#endif  // !MS2_GMS2
 
 // @0x14138bf00
 void CGuideManager::AddTrigger(TriggerType eType, int nValue, int nSubValue)
@@ -422,7 +488,7 @@ void CGuideManager::AddTrigger(TriggerType eType, int nValue, int nSubValue)
     spGroup->AddValue(nValue);
     spGroup->AddSubValue(nSubValue);
     if (m_nDebug != 0)
-        FUN_1412751b0(StringFormat(L"Guide Trigger:{0} value:{1} subValue:{2}", FUN_1413892f0(eType), nValue, nSubValue), 0x14);
+        FUN_1412751b0(StringFormat(L"Guide Trigger:{0} value:{1} subValue:{2}", FUN_1413892f0(eType), nValue, nSubValue), 0x14 /*GMS2 0xe*/);
 }
 
 // @0x14138c0d0
@@ -431,10 +497,17 @@ bool CGuideManager::CheckTrigger(TriggerType eType, Unk_GcOptInt oValue, Unk_GcO
     MS2Ptr<GuideTriggerEventGroup> spGroup;
     if (!m_triggers.Lookup(eType, spGroup))
         return false;
+#ifndef MS2_GMS2
     if (((class Unk_ImNullableInt*)(struct Unk_GcOptInt const*)(&oValue))->HasValue() != 0 && !spGroup->HasValue(*FUN_1413989f0(&oValue)))
         return false;
     if (((class Unk_ImNullableInt*)(struct Unk_GcOptInt const*)(&oSubValue))->HasValue() != 0 && !spGroup->HasSubValue(*FUN_1413989f0(&oSubValue)))
         return false;
+#else   // MS2_GMS2
+    if (oValue.m_bSet && !spGroup->HasValue(oValue.m_nValue))
+        return false;
+    if (oSubValue.m_bSet && !spGroup->HasSubValue(oSubValue.m_nValue))
+        return false;
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -450,28 +523,38 @@ bool CGuideManager::CheckTriggerRange(TriggerType eType, const Unk_GameEventIntR
 }
 
 // @0x14138c2d0
-bool CGuideManager::ProcessEntity(MS2Ptr<CGuideEntity> spEntity, int nMode)
+
+#ifdef MS2_GMS2
+// @gms 0x140a86b30 ?ProcessEntity@CGuideManager@@QEAAXV?$MS2Ptr@VCGuideEntity@@@@H@Z
+#endif  // MS2_GMS2
+bool /*GMS2 void*/ CGuideManager::ProcessEntity(MS2Ptr<CGuideEntity> spEntity, int nMode)
 {
     int nStart = (spEntity->GetForce() == 0 && nMode == 0) ? 0 : 1;
     if (spEntity->m_nState == 0)
     {
         if (nStart == 0)
-            return false;
+            return false /*GMS2 ;*/;
         if (IsCleared(spEntity->m_nId))
-            return true;
+            return true /*GMS2 ;*/;
+#ifndef MS2_GMS2
         bool bOpen = false;
         if (spEntity->CheckStart(&bOpen, 0) != 0)
+#else   // MS2_GMS2
+        if (spEntity->CheckStart(0) != 0)
+#endif  // !MS2_GMS2
         {
             spEntity->StartActions();
             spEntity->SetState(1);
             if (m_nDebug != 0)
-                FUN_1412751b0(StringFormat(L"[Guide] {0}:{1} Open", spEntity->m_nId, spEntity->m_strDesc), 0x14);
+                FUN_1412751b0(StringFormat(L"[Guide] {0}:{1} Open", spEntity->m_nId, spEntity->m_strDesc), 0x14 /*GMS2 0xe*/);
         }
+#ifndef MS2_GMS2
         else
         {
             if (bOpen)
                 return true;
         }
+#endif  // !MS2_GMS2
     }
     if (spEntity->m_nState == 1)
     {
@@ -484,7 +567,7 @@ bool CGuideManager::ProcessEntity(MS2Ptr<CGuideEntity> spEntity, int nMode)
         {
             spEntity->StopActions();
             if (m_nDebug != 0)
-                FUN_1412751b0(StringFormat(L"[Guide] {0}:{1} Close", spEntity->m_nId, spEntity->m_strDesc), 0x14);
+                FUN_1412751b0(StringFormat(L"[Guide] {0}:{1} Close", spEntity->m_nId, spEntity->m_strDesc), 0x14 /*GMS2 0xe*/);
             FinishEntity(spEntity);
             spEntity->SetState(0);
         }
@@ -500,7 +583,7 @@ bool CGuideManager::ProcessEntity(MS2Ptr<CGuideEntity> spEntity, int nMode)
             }
         }
     }
-    return false;
+    return false /*GMS2 ;*/;
 }
 
 // @0x14138c680
@@ -516,7 +599,9 @@ void CGuideManager::FinishById(int nId)
 void CGuideManager::FinishEntity(MS2Ptr<CGuideEntity> spEntity)
 {
     m_map90.SetAt(spEntity->m_nId, 1);
+#ifndef MS2_GMS2
     QueueOccurrence(static_cast<Occurrence>(2), spEntity->m_nId);
+#endif  // !MS2_GMS2
     if (spEntity->IsSaveSkipped() != 0)
         return;
     unsigned nStep = 0;
@@ -534,7 +619,9 @@ void CGuideManager::ResetEntity(MS2Ptr<CGuideEntity> spEntity)
         nStep = nStep - 1;
     m_map90.SetAt(spEntity->m_nId, 0);
     m_map60.SetAt(spEntity->GetSaveId(), nStep);
+#ifndef MS2_GMS2
     QueueOccurrence(static_cast<Occurrence>(2), 0);
+#endif  // !MS2_GMS2
 }
 
 // @0x14138c900
@@ -606,11 +693,13 @@ void CGuideManager::ResetClearState()
 {
     m_map90.RemoveAll();
     m_map60.RemoveAll();
+#ifndef MS2_GMS2
     QueueOccurrence(static_cast<Occurrence>(2), 0);
+#endif  // !MS2_GMS2
     m_n24 = 1;
     ClearEntities();
     CStringW strMessage(L"[Guide] Complete ResetClearState");
-    FUN_1412751b0(strMessage, 0x14);
+    FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
 }
 
 // @0x14138cce0
@@ -620,22 +709,28 @@ void CGuideManager::TestEntity(int nMode, int nId)
     if (spEntity == 0)
     {
         CStringW strMessage(L"[Guide] Not Found Guide!!");
-        FUN_1412751b0(strMessage, 0x14);
+        FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
         return;
     }
     unsigned nFailed = 0;
     int nOk = 0;
     unsigned nPlayerMode = ((struct Unk_GmPlayerFlags*)((class Unk_ChaosSettings*)(void*)(TSingleton<class CGameOption>::GetInstance()))->FUN_140e09150())->m_nMode;
+#ifndef MS2_GMS2
     bool bOpen = false;
+#endif  // !MS2_GMS2
     if (nMode == 0)
     {
         if (nPlayerMode == 0 && spEntity->GetForce() == 0)
         {
             CStringW strMessage(L"[Guide] Test Fail By Help Option(Not Force Type)");
-            FUN_1412751b0(strMessage, 0x14);
+            FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
             return;
         }
+#ifndef MS2_GMS2
         nOk = spEntity->CheckStart(&bOpen, &nFailed);
+#else   // MS2_GMS2
+        nOk = spEntity->CheckStart(&nFailed);
+#endif  // !MS2_GMS2
     }
     else if (nMode == 1)
     {
@@ -648,9 +743,10 @@ void CGuideManager::TestEntity(int nMode, int nId)
     if (nOk != 0)
     {
         CStringW strMessage(L"[Guide] Condition Test Ok!");
-        FUN_1412751b0(strMessage, 0x14);
+        FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
         return;
     }
+#ifndef MS2_GMS2
     if (nMode == 0)
     {
         CStringW strText;
@@ -669,6 +765,9 @@ void CGuideManager::TestEntity(int nMode, int nId)
         spEntity->GetCancelText(strText, nFailed);
         FUN_1412751b0(StringFormat(L"[Guide] CancelCondition Test Fail Step({0})", strText), 0x14);
     }
+#else   // MS2_GMS2
+    FUN_1412751b0(StringFormat(L"[Guide] Condition Test Fail Step({0})", (int)(nFailed + 1)), 0xe);
+#endif  // !MS2_GMS2
 }
 
 // @0x14138d090
@@ -682,7 +781,7 @@ void CGuideManager::TestCondition(CStringA strName)
     else
     {
         CStringW strMessage(L"[Guide] Not Found Condition Name");
-        FUN_1412751b0(strMessage, 0x14);
+        FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
     }
 }
 
@@ -693,7 +792,7 @@ void CGuideManager::ShowEntityState(int nId)
     {
         {
             CStringW strMessage(L"[Guide] -- ShowOpenGuide Start ---");
-            FUN_1412751b0(strMessage, 0x14);
+            FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
         }
         for (POSITION pos = m_entities.GetHeadPosition(); pos != 0; m_entities.GetNext(pos))
         {
@@ -717,7 +816,7 @@ void CGuideManager::ShowEntityState(int nId)
         if (spEntity == 0)
         {
             CStringW strMessage(L"[Guide] Not Found Guide!!");
-            FUN_1412751b0(strMessage, 0x14);
+            FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
             return;
         }
         CStringW strState(L"Unknown");
@@ -728,7 +827,7 @@ void CGuideManager::ShowEntityState(int nId)
         else if (spEntity->m_nState == 2)
             strState = L"Open";
         CStringW strCleared(IsCleared(spEntity->m_nId) ? L"O" : L"X");
-        FUN_1412751b0(StringFormat(L"[Guide] {0}:{1} State({2}) isClear({3})", *reinterpret_cast<unsigned*>(&nId), spEntity->m_strDesc, strState, strCleared), 0x14);
+        FUN_1412751b0(StringFormat(L"[Guide] {0}:{1} State({2}) isClear({3})", *reinterpret_cast<unsigned*>(&nId), spEntity->m_strDesc, strState, strCleared), 0x14 /*GMS2 0xe*/);
     }
 }
 
@@ -737,7 +836,7 @@ void CGuideManager::ToggleDebug()
 {
     m_nDebug = (m_nDebug == 0);
     const wchar_t* pszState = (m_nDebug != 0) ? L"On" : L"Off";
-    FUN_1412751b0(StringFormat(L"[Guide] Debug Message {0}!", pszState), 0x14);
+    FUN_1412751b0(StringFormat(L"[Guide] Debug Message {0}!", pszState), 0x14 /*GMS2 0xe*/);
 }
 
 // @0x14138d520
@@ -747,7 +846,7 @@ void CGuideManager::ChangeEntityState(int nId)
     if (spEntity == 0)
     {
         CStringW strMessage(L"[Guide] Not Found Guide!!");
-        FUN_1412751b0(strMessage, 0x14);
+        FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
         return;
     }
     if (spEntity->m_nState == 0)
@@ -757,27 +856,27 @@ void CGuideManager::ChangeEntityState(int nId)
             ResetEntity(spEntity);
             spEntity->Clear(true);
             CStringW strMessage(L"[Guide] ChangeState (Clear->Init)");
-            FUN_1412751b0(strMessage, 0x14);
+            FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
         }
         else
         {
             spEntity->StartActions();
             spEntity->m_nState = 1;
             CStringW strMessage(L"[Guide] ChangeState (Init->Openning)");
-            FUN_1412751b0(strMessage, 0x14);
+            FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
         }
     }
     else if (spEntity->m_nState == 1)
     {
         CStringW strMessage(L"[Guide] ChangeState(Openning) Please Wait Moment");
-        FUN_1412751b0(strMessage, 0x14);
+        FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
     }
     else if (spEntity->m_nState == 2)
     {
         FinishEntity(spEntity);
         spEntity->Clear(true);
         CStringW strMessage(L"[Guide] ChangeState (Open->Clear)");
-        FUN_1412751b0(strMessage, 0x14);
+        FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
     }
 }
 
@@ -786,9 +885,12 @@ void CGuideManager::SetInitialState()
 {
     m_map60.SetAt(1, 1);
     m_n24 = 1;
+#ifndef MS2_GMS2
     QueueOccurrence(static_cast<Occurrence>(2), 0);
+#endif  // !MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // @0x14138d7e0
 void CGuideManager::QueueOccurrence(Occurrence eOccurrence, int nSubValue)
 {
@@ -994,6 +1096,7 @@ void CGuideManager::QueueBaseEntities()
         }
     }
 }
+#endif  // !MS2_GMS2
 
 // ---- the listener slots and the notify callbacks ------------------------------------------------------------------------
 
@@ -1006,10 +1109,13 @@ void CGuideManager::vfunc_2(void* pItem)
         return;
     AddTrigger(static_cast<TriggerType>(0x12), ((class CItem*)(void*)(pItem))->GetItemId(), 0);
     AddTrigger(static_cast<TriggerType>(0x13), GetIconCode(((class CItem*)(void*)(pItem))->GetItemId()), 0);
+#ifndef MS2_GMS2
     QueueOccurrence(static_cast<Occurrence>(6), 0);
     QueueOccurrence(static_cast<Occurrence>(0xc), 0);
+#endif  // !MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // @0x14138ea00
 void CGuideManager::vfunc_3(void* pItem, bool)
 {
@@ -1040,6 +1146,7 @@ void CGuideManager::vfunc_4(void* pItem, int)
         return;
     QueueOccurrence(static_cast<Occurrence>(0xc), 0);
 }
+#endif  // !MS2_GMS2
 
 // @0x14138eb30
 void CGuideManager::vfunc_ugc_5()
@@ -1067,6 +1174,7 @@ void CGuideManager::OnUseSkill(NotifyObject* pNotify)
     AddTrigger(static_cast<TriggerType>(0x18), *reinterpret_cast<int*>(pEvent + 0x18), 0);
 }
 
+#ifndef MS2_GMS2
 // @0x14138ec10
 void CGuideManager::OnChangeMyLevel(NotifyObject*)
 {
@@ -1078,13 +1186,16 @@ void CGuideManager::OnDungeonEnterState(NotifyObject*)
 {
     QueueOccurrence(static_cast<Occurrence>(10), 0);
 }
+#endif  // !MS2_GMS2
 
 // @0x14138ec70
 void CGuideManager::vfunc_oa0_7(int nMode, CStringW)
 {
     if (((GFxSceneService*)CUserMail::GetGFxSceneService())->GetSceneId() != 0x620000c)
         return;
+#ifndef MS2_GMS2
     QueueOccurrence(static_cast<Occurrence>(5), 0);
+#endif  // !MS2_GMS2
     if (nMode != 1)
         AddTrigger(static_cast<TriggerType>(4), 0, 0);
 }
@@ -1127,9 +1238,11 @@ GuideOccurContainer::GuideOccurContainer(GuideOccurContainer&& other)
 }
 
 // @0x141397c80
+#ifndef MS2_GMS2
 GuideTriggerEventGroup::GuideTriggerEventGroup()
 {
 }
+#endif  // !MS2_GMS2
 
 // @0x141396750
 unsigned char* MakeBitset8(Unk_Bitset8* pBits, unsigned char nValue)

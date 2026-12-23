@@ -20,8 +20,13 @@ public:
     class DelegateImplBase
     {
     public:
+#ifndef MS2_GMS2
         DelegateImplBase();
         virtual ~DelegateImplBase();                    // 0
+#else   // MS2_GMS2
+        DelegateImplBase() {}
+        virtual ~DelegateImplBase() {}
+#endif  // !MS2_GMS2
         virtual DelegateImplBase* vfunc_1() const = 0;  // 1 (clone?)
         virtual R Invoke(A1 a1, A2 a2) = 0;             // 2
         virtual bool vfunc_3(const DelegateImplBase* p) const = 0;     // 3 equals (parameter recovered from uiworldchampionrewarddialog.cpp)
@@ -95,8 +100,13 @@ public:
     class DelegateImplBase
     {
     public:
+#ifndef MS2_GMS2
         DelegateImplBase();
         virtual ~DelegateImplBase();                            // 0
+#else   // MS2_GMS2
+        DelegateImplBase() {}
+        virtual ~DelegateImplBase() {}
+#endif  // !MS2_GMS2
         virtual DelegateImplBase* vfunc_1() const = 0;          // 1 clone
         virtual R vfunc_2(A1 a1) = 0;                           // 2 Invoke
         virtual bool vfunc_3(const DelegateImplBase* p) const = 0;     // 3 equals
@@ -166,8 +176,13 @@ public:
     class DelegateImplBase
     {
     public:
+#ifndef MS2_GMS2
         DelegateImplBase();
         virtual ~DelegateImplBase();                            // 0
+#else   // MS2_GMS2
+        DelegateImplBase() {}
+        virtual ~DelegateImplBase() {}
+#endif  // !MS2_GMS2
         virtual DelegateImplBase* vfunc_1() const = 0;          // 1 clone
         virtual R vfunc_2(A1 a1, A2 a2, A3 a3) = 0;             // 2 Invoke
         virtual bool vfunc_3(const DelegateImplBase* p) const = 0;     // 3 equals
@@ -232,8 +247,13 @@ public:
     class DelegateImplBase
     {
     public:
+#ifndef MS2_GMS2
         DelegateImplBase();
         virtual ~DelegateImplBase();                            // 0
+#else   // MS2_GMS2
+        DelegateImplBase() {}
+        virtual ~DelegateImplBase() {}
+#endif  // !MS2_GMS2
         virtual DelegateImplBase* vfunc_1() const = 0;          // 1 clone
         virtual R vfunc_2(A1 a1, A2 a2, A3 a3, A4 a4) = 0;      // 2 Invoke
         virtual bool vfunc_3(const DelegateImplBase* p) const = 0;     // 3 equals
@@ -286,3 +306,12 @@ public:
 private:
     DelegateImplBase* m_pImpl;          // +0x00
 };
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_Delegate__dtor
+template <class R, class A1> Delegate<R(A1)>::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+template <class R, class A1, class A2> Delegate<R(A1, A2)>::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+template <class R, class A1, class A2, class A3> Delegate<R(A1, A2, A3)>::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+template <class R, class A1, class A2, class A3, class A4> Delegate<R(A1, A2, A3, A4)>::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+#endif
+#endif  // MS2_GMS2

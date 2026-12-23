@@ -43,10 +43,15 @@ public:
 };
 struct Unk_1407a7d20 {
     Unk_1407a7d20(CInPacket&);
-    ~Unk_1407a7d20();
+    ~Unk_1407a7d20 /*GMS2 Unk_1407a7d20() {} void GmsUnk_1407a7d20*/();
     int m_0;
     CStringW m_text;
+#ifndef MS2_GMS2
     void *m_p0, *m_p1, *m_p2, *m_p3, *m_p4;
+#else   // MS2_GMS2
+    void* m_p0;
+    ATL::CAtlArray<CString> m_aExtra;   // +0x18
+#endif  // !MS2_GMS2
 };
 void ShowMessageBox(CStringW, int, void*, CStringW);
 class CameraMgr;
@@ -124,7 +129,9 @@ void CSceneStateLogin::OnPacket(CInPacket& packet)
         }
         else
         {
+#ifndef MS2_GMS2
             Unk_ShopLog<int>(GetLogString(), 1, 0x20, L"SceneStateLogin::OnPacket {0}", result);
+#endif  // !MS2_GMS2
             ShowMessageBoxWithCallback(BlockFormat<int>(0x20e, 0), 0, Delegate<bool(int, const CMsgBoxData&)>(FUN_141902530));
             FUN_140d86260()->vfunc_58(0x20e, 0);
         }

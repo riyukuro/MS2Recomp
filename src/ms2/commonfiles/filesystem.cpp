@@ -204,8 +204,12 @@ void ToLower(CString& path);
 CString FUN_140188f50(const char*, int);
 CString ToCString(const char*, int);
 CLogString* GetLogString();
+#ifndef MS2_GMS2
 inline CString Unk_FileConcat(const CString& left, const char* right) { return left + right; }
 inline CString Unk_FileConcat(const CString& left, const CString& right) { return left + right; }
+#else   // MS2_GMS2
+#define Unk_FileConcat(left, right) ((left) + (right))
+#endif  // !MS2_GMS2
 
 template<class T> inline void Unk_FileLog(CLogString* log, int level, int category, const wchar_t* format, const T& value) {
     const fmt::internal::ArgArray<1>::Type args = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t>>(value)};
@@ -264,6 +268,7 @@ double GetTimeDifference(__time64_t first, __time64_t second) { return _difftime
 __time64_t FUN_140396290(__time64_t* result) { return _time64(result); }
 
 // @0x1403962b0
+#ifndef MS2_GMS2
 CFileSystem::CFileSystem() : cache(10), packed(false), alternatePaths(false), mode(0),
     effectDirectory("./data/resource/model/effect/"), mapDirectory("./data/resource/model/map/"),
     modelDirectory("./data/resource/model/"), stringDirectory("./data/xml/string/") {
@@ -271,6 +276,17 @@ CFileSystem::CFileSystem() : cache(10), packed(false), alternatePaths(false), mo
     characterMask = 0;
     InitCipherKeyTables();
 }
+#else   // MS2_GMS2
+CFileSystem::CFileSystem() : cache(10), packed(0), alternatePaths(0), m_gms104(0),
+    effectDirectory("./data/resource/model/effect/"), mapDirectory("./data/resource/model/map/"),
+    modelDirectory("./data/resource/model/"), stringDirectory("./data/xml/string/") {
+    mode = 0;
+    archiveMode = 0;
+    characterMask = 0;
+    frequency.QuadPart = 0;
+    InitCipherKeyTables();
+}
+#endif  // !MS2_GMS2
 // @0x140396460
 CFileSystem::~CFileSystem() {
     for (auto it = archives.begin(); it != archives.end(); ++it) {
@@ -288,9 +304,16 @@ CFileSystem::~CFileSystem() {
 // Not hooked: callback construction creates DLL-local ClassFunHandler RTTI.
 #ifndef MS2_HOOK_DLL
 // @0x140396770
+#ifndef MS2_GMS2
 int CFileSystem::FUN_140396770(unsigned char requestedMode, int requestedArchiveMode) {
     mode = requestedMode;
     archiveMode = requestedArchiveMode;
+#else   // MS2_GMS2
+int CFileSystem::FUN_140396770(int requestedMode, int requestedArchiveMode) {
+    mode = requestedMode;
+    archiveMode = requestedArchiveMode;
+    QueryPerformanceFrequency(&frequency);
+#endif  // !MS2_GMS2
     char line[2048];
     GetCurrentDirectoryA(2048, line);
     workingDirectory = line;
@@ -299,7 +322,11 @@ int CFileSystem::FUN_140396770(unsigned char requestedMode, int requestedArchive
         if (*it == '\\') *it = '/';
     FILE* file = fopen("PackClient.ini", "r");
     if (file != nullptr) {
+#ifndef MS2_GMS2
         packed = true;
+#else   // MS2_GMS2
+        packed = 1;
+#endif  // !MS2_GMS2
         mode = 0;
         std::list<std::string> lines;
         while (fgets(line, 2048, file) != nullptr) {
@@ -335,7 +362,11 @@ int CFileSystem::FUN_140396770(unsigned char requestedMode, int requestedArchive
 #ifndef MS2_HOOK_DLL
 // @0x140396d00
 int CFileSystem::ReloadPatchArchives(const char* directory) {
+#ifndef MS2_GMS2
     if (!FUN_140398190()) return 0;
+#else   // MS2_GMS2
+    if (packed != 1) return 0;
+#endif  // !MS2_GMS2
     for (auto it = patchArchives.begin(); it != patchArchives.end(); ++it) {
         reinterpret_cast<CPackFile*>((*it))->Close();
         delete reinterpret_cast<CPackFile*>(*it);
@@ -378,6 +409,37 @@ int CFileSystem::ReloadPatchArchives(const char* directory) {
     return 1;
 }
 #endif
+
+#ifdef MS2_GMS2
+// Loose file; the image has it only inside LoadFileData.
+__forceinline int CFileSystem::FUN_1403a0320(const char* path, void** data, unsigned __int64* size, std::string* actualPath) {
+    std::string normalized(static_cast<const char*>(FUN_140188f50(path, 0)));
+    ATL::CAtlFile file;
+    std::string alternate = GetLocalePath(normalized);
+    HRESULT opened = file.Create(alternate.c_str(), GENERIC_READ, FILE_SHARE_READ,
+                                 OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr, nullptr);
+    if (FAILED(opened)) {
+        opened = file.Create(normalized.c_str(), GENERIC_READ, FILE_SHARE_READ,
+                             OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr, nullptr);
+        if (FAILED(opened)) return 0;
+    } else if (actualPath != nullptr) actualPath->assign(alternate);
+    *size = 0;
+    file.GetSize(*size);
+    if (*size != 0) {
+        *data = EE_MALLOC(*size);
+        if (FAILED(file.Read(*data, static_cast<DWORD>(*size)))) {
+            *size = 0;
+            EE_FREE(*data);
+            *data = nullptr;
+            file.Close();
+            return 0;
+        }
+        file.Close();
+        return 1;
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x1403972f0
 int CFileSystem::LoadFileData(const char* path, void** data, unsigned __int64* size, std::string* actualPath) {
     if (path != nullptr && data != nullptr && size != nullptr) {
@@ -389,6 +451,7 @@ int CFileSystem::LoadFileData(const char* path, void** data, unsigned __int64* s
     return 0;
 }
 MS2_REPLACE_METHOD(0x1403972f0, CFileSystem, LoadFileData, 431, 0x9C7E8407);
+#ifndef MS2_GMS2
 // @0x1403974b0
 int CFileSystem::LoadXmlFile(TiXmlDocument* document, const char* path, int encoding, bool warn, bool localOnly) {
     if (FUN_140398190() && !IsConfigPath(CString(path))) {
@@ -429,6 +492,28 @@ int CFileSystem::LoadXmlFile(TiXmlDocument* document, const char* path, int enco
     return 1;
 }
 MS2_REPLACE_METHOD(0x1403974b0, CFileSystem, LoadXmlFile, 1311, 0x73EE0E90);
+#else   // MS2_GMS2
+// No loose-file mode and no log line; the image reads the packed flag as an int.
+// @gms 0x1402a9af0 ?LoadXmlFile@CFileSystem@@QEAAHPEAVTiXmlDocument@@PEBDH_N@Z
+int CFileSystem::LoadXmlFile(TiXmlDocument* document, const char* path, int encoding, bool) {
+    if (packed != 0 && !IsConfigPath(CString(path))) {
+        unsigned __int64 size;
+        void* data;
+        if (FUN_14039f4b0(path, &data, &size, true) == 0) return 0;
+        if (!document->LoadMemory(static_cast<const char*>(data), static_cast<unsigned>(size), static_cast<TiXmlEncoding>(encoding))) {
+            EE_FREE(data);
+            return 0;
+        }
+        EE_FREE(data);
+    } else {
+        std::string alternate = GetLocalePath(std::string(path));
+        if (!document->LoadFile(ToCString(alternate.c_str(), 0), static_cast<TiXmlEncoding>(encoding))) {
+            if (!document->LoadFile(ToCString(path, 0), static_cast<TiXmlEncoding>(encoding))) return 0;
+        }
+    }
+    return 1;
+}
+#endif  // !MS2_GMS2
 // @0x1403979e0
 int CFileSystem::LoadXmlFromBuffer(TiXmlDocument* document, BufferPtr buffer) {
     if (buffer.IsNull()) return 0;
@@ -484,11 +569,17 @@ CFileSystem::BufferPtr CFileSystem::GetFileBuffer(const char* path, int cacheMod
 }
 #endif
 // @0x140398190
+#ifndef MS2_GMS2
 bool CFileSystem::FUN_140398190() { return packed; }
+#else   // MS2_GMS2
+bool CFileSystem::FUN_140398190() { return packed != 0; }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140398190, CFileSystem, FUN_140398190, 15, 0x3367C6B5);
+#ifndef MS2_GMS2
 // @0x1403981b0
 bool CFileSystem::HasAlternatePaths() { return alternatePaths; }
 MS2_REPLACE_METHOD(0x1403981b0, CFileSystem, HasAlternatePaths, 15, 0x5368A4AC);
+#endif  // !MS2_GMS2
 // @0x1403981d0
 bool CFileSystem::FUN_1403981d0() { return mode ? true : false; }
 MS2_REPLACE_METHOD(0x1403981d0, CFileSystem, FUN_1403981d0, 39, 0x6C197E5C);
@@ -505,8 +596,14 @@ bool CFileSystem::DirectoryExists(std::string path) {
                 if (reinterpret_cast<CPackFile*>(archive)->Contains(relative) != 0) return true;
             }
         }
+
+#ifdef MS2_GMS2
+        return 0;
+#endif  // MS2_GMS2
     } else {
+#ifndef MS2_GMS2
         if (FUN_140398640(path, false)) return false;
+#endif  // !MS2_GMS2
         DWORD attributes = GetFileAttributesA(path.c_str());
         if (attributes == INVALID_FILE_ATTRIBUTES) return false;
         return (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
@@ -516,11 +613,13 @@ bool CFileSystem::DirectoryExists(std::string path) {
 MS2_REPLACE_METHOD(0x140398200, CFileSystem, DirectoryExists, 1076, 0x9A6476C0);
 // @0x140398640
 bool CFileSystem::FUN_140398640(std::string path, bool checkFile) {
+#ifndef MS2_GMS2
     if (FUN_1403981d0() && GetIgnoreFile() != nullptr) {
         std::string resolved = NormalizePath(path, checkFile);
         if (resolved.empty()) return true;
         if (reinterpret_cast<CIgnoreFile*>(GetIgnoreFile())->IsIgnored(resolved)) return true;
     }
+#endif  // !MS2_GMS2
     return false;
 }
 MS2_REPLACE_METHOD(0x140398640, CFileSystem, FUN_140398640, 386, 0x87673FFA);
@@ -556,8 +655,14 @@ int CFileSystem::FileExists(std::string path) {
                 if (reinterpret_cast<CPackFile*>((*it))->IsPacked(relative, stringResource) != 0) return 1;
             }
         }
+
+#ifdef MS2_GMS2
+        return 0;
+#endif  // MS2_GMS2
     } else {
+#ifndef MS2_GMS2
         if (FUN_140398640(path, true)) return 0;
+#endif  // !MS2_GMS2
         std::string alternate = GetLocalePath(path);
         HANDLE file = CreateFileA(alternate.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
         if (file != INVALID_HANDLE_VALUE) {
@@ -574,9 +679,19 @@ MS2_REPLACE_METHOD(0x1403987d0, CFileSystem, FileExists, 2332, 0xDC492B22);
 
 // @0x140399100
 void FindFiles(CString pattern, CString directory, ATL::CAtlArray<CString>& output, CString exclude, bool localOnly) {
+#ifndef MS2_GMS2
     std::vector<CString> paths;
     FUN_1403992a0(pattern, directory, paths, exclude, localOnly);
     for (const CString& path : paths) output.Add(path);
+#else   // MS2_GMS2
+    if (!directory.IsEmpty()) {
+        CString last = directory.Right(1);
+        if (last != "/" && last != "*") directory += "/";
+    }
+    if (GetFileSystem()->FUN_140398190() && !GetFileSystem()->IsConfigPath(CString(static_cast<const char*>(directory))))
+        GetFileSystem()->FUN_14039d530(pattern, directory, output, exclude);
+    else GetFileSystem()->FUN_14039deb0(pattern, directory, output, exclude);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x140399100, FindFiles, 403, 0xA8E81207);
 // @0x1403992a0
@@ -611,10 +726,12 @@ void FUN_1403992a0(CString pattern, CString directory, std::vector<CString>& out
 MS2_REPLACE(0x1403992a0, FUN_1403992a0, 877, 0xACD21ED3);
 // @0x140399620
 void FUN_140399620(CString pattern, CString directory, ATL::CAtlArray<CString>& output, CString exclude, bool localOnly) {
+#ifndef MS2_GMS2
     if (GetFileSystem()->FUN_140398190()) {
         FindFiles(pattern, directory, output, exclude, localOnly);
         return;
     }
+#endif  // !MS2_GMS2
     BOOL more = TRUE;
     HANDLE search;
     CString base(directory);
@@ -747,7 +864,7 @@ bool CFileSystem::FindTexturePath(const char* directory, const char* reference, 
 }
 MS2_REPLACE_METHOD(0x14039a160, CFileSystem, FindTexturePath, 1230, 0x093E08A9);
 // @0x14039a640
-void CFileSystem::FUN_14039a640() { packed = false; }
+void CFileSystem::FUN_14039a640() { packed = false /*GMS2 0*/; }
 MS2_REPLACE_METHOD(0x14039a640, CFileSystem, FUN_14039a640, 15, 0xCAF8FB9C);
 // @0x14039a660
 void CFileSystem::MarkCharacterModelLoaded(CString path, void*) {
@@ -921,9 +1038,11 @@ void CFileSystem::PurgeExpiredCache() {
     }
 }
 MS2_REPLACE_METHOD(0x14039b6b0, CFileSystem, PurgeExpiredCache, 272, 0x26CFCE3D);
+#ifndef MS2_GMS2
 // @0x14039b7d0
 void CFileSystem::SetUseAlternatePaths(int enabled) { alternatePaths = enabled ? true : false; }
 MS2_REPLACE_METHOD(0x14039b7d0, CFileSystem, SetUseAlternatePaths, 47, 0x717FD09C);
+#endif  // !MS2_GMS2
 // @0x14039b810
 std::string CFileSystem::GetLocalePath(std::string path) {
     path = NormalizePath(path, true);
@@ -966,9 +1085,11 @@ std::string CFileSystem::FUN_14039bb50(std::string path) {
     return result;
 }
 MS2_REPLACE_METHOD(0x14039bb50, CFileSystem, FUN_14039bb50, 1047, 0xEF6B46BF);
+#ifndef MS2_GMS2
 // @0x14039bf70
 bool CFileSystem::FUN_14039bf70() { return true; }
 MS2_REPLACE_METHOD(0x14039bf70, CFileSystem, FUN_14039bf70, 8, 0x71679366);
+#endif  // !MS2_GMS2
 // @0x14039bf80
 void CFileSystem::TrimSpaces(std::string& path) {
     size_t pos = path.find_last_not_of(' ');
@@ -1046,7 +1167,9 @@ MS2_REPLACE_METHOD(0x14039c050, CFileSystem, NormalizePath, 1968, 0xE34581C1);
 #ifndef MS2_HOOK_DLL
 // @0x14039c810
 CFileSystem::BufferPtr CFileSystem::FUN_14039c810(std::string path, int flag) {
+#ifndef MS2_GMS2
     if (FUN_140398640(path, true)) return BufferPtr(0);
+#endif  // !MS2_GMS2
     ATL::CAtlFile file;
     std::string alternate = FUN_14039bb50(path);
     HRESULT opened = E_FAIL;
@@ -1214,10 +1337,14 @@ void CFileSystem::FUN_14039deb0(const CString& pattern, const CString& directory
             if ((entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0 && entry.cFileName[0] != '.') {
                 char child[272];
                 sprintf(child, "%s%s%s/*.*", drive, dir, entry.cFileName);
+#ifndef MS2_GMS2
                 std::string childPath(drive);
                 childPath.append(dir);
                 childPath.append(entry.cFileName);
                 if (!FUN_140398640(childPath, false)) FindFiles(pattern, CString(child), output, exclude, false);
+#else   // MS2_GMS2
+                FindFiles(pattern, CString(child), output, exclude, false);
+#endif  // !MS2_GMS2
             }
             more = FindNextFileA(search, &entry);
         }
@@ -1385,12 +1512,18 @@ bool CFileSystem::IsConfigPath(CString path) {
 MS2_REPLACE_METHOD(0x14039f3b0, CFileSystem, IsConfigPath, 218, 0xB960F3ED);
 // @0x14039f4b0
 int CFileSystem::FUN_14039f4b0(const char* path, void** data, unsigned __int64* size, bool warn) {
+
+#ifdef MS2_GMS2
+    const bool warn = true;
+#endif  // MS2_GMS2
     if (path != nullptr && data != nullptr && size != nullptr) {
         std::string normalized(static_cast<const char*>(FUN_140188f50(path, 0)));
         if (normalized.empty()) return 0;
         std::string resolved = NormalizePath(normalized, true);
         if (resolved.empty()) return 0;
+#ifndef MS2_GMS2
         if (FUN_140398640(resolved, true)) return 0;
+#endif  // !MS2_GMS2
         bool stringResource = resolved.find(stringDirectory) != std::string::npos;
         for (auto it = patchArchives.begin(); it != patchArchives.end(); ++it) {
             if (HasPathPrefix(resolved, (*it)->GetPath())) {
@@ -1411,7 +1544,9 @@ int CFileSystem::FUN_14039f4b0(const char* path, void** data, unsigned __int64* 
     }
     return 0;
 }
+#ifndef MS2_GMS2
 MS2_REPLACE_METHOD(0x14039f4b0, CFileSystem, FUN_14039f4b0, 1584, 0x28E9772F);
+#endif  // !MS2_GMS2
 // @0x14039faf0
 int CFileSystem::FUN_14039faf0(std::string path) {
     if (FUN_140398190() && !IsConfigPath(CString(path.c_str()))) {
@@ -1444,14 +1579,21 @@ int CFileSystem::FUN_14039faf0(std::string path) {
                 if (reinterpret_cast<CPackFile*>((*it))->Exists(relative) != 0) return 1;
             }
         }
+
+#ifdef MS2_GMS2
+        return 0;
+#endif  // MS2_GMS2
     } else {
+#ifndef MS2_GMS2
         if (FUN_140398640(path, true)) return 0;
+#endif  // !MS2_GMS2
         HANDLE file = CreateFileA(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
         if (file != INVALID_HANDLE_VALUE) { CloseHandle(file); return 1; }
     }
     return 0;
 }
 MS2_REPLACE_METHOD(0x14039faf0, CFileSystem, FUN_14039faf0, 2087, 0x34D09E8B);
+#ifndef MS2_GMS2
 // @0x1403a0320
 int CFileSystem::FUN_1403a0320(const char* path, void** data, unsigned __int64* size, std::string* actualPath) {
     std::string normalized(static_cast<const char*>(FUN_140188f50(path, 0)));
@@ -1482,9 +1624,11 @@ int CFileSystem::FUN_1403a0320(const char* path, void** data, unsigned __int64* 
     return 0;
 }
 MS2_REPLACE_METHOD(0x1403a0320, CFileSystem, FUN_1403a0320, 966, 0xB14478D0);
+#endif  // !MS2_GMS2
 
 // @0x1403a9410
 Unk_FileIgnoreList* GetIgnoreFile() { return reinterpret_cast<Unk_FileIgnoreList*>(TSingleton<CIgnoreFile>::s_instance); }
+#ifndef MS2_GMS2
 // @0x1403ab490
 bool CFileSystem::HasPathPrefix(const std::string& path, const std::string& prefix) {
     if (path.length() >= prefix.length())
@@ -1493,6 +1637,7 @@ bool CFileSystem::HasPathPrefix(const std::string& path, const std::string& pref
     }
     return false;
 }
+#endif  // !MS2_GMS2
 
 // @0x1403a93e0
 Unk_FileArchiveIndex& Unk_FileArchive::GetIndex() { return index; }
@@ -1527,7 +1672,9 @@ MS2_REPLACE(0x140396260, GetTimeDifference, 35, 0x4CBC55DE);
 MS2_REPLACE(0x140396290, FUN_140396290, 25, 0x93DBCDFE);
 MS2_REPLACE_METHOD(0x14039a790, CFileSystem, DecryptByMagic, 250, 0xD9FE5945);
 MS2_REPLACE(0x1403a9410, GetIgnoreFile, 8, 0x99CCE324);
+#ifndef MS2_GMS2
 MS2_REPLACE_METHOD(0x1403ab490, CFileSystem, HasPathPrefix, 154, 0xAC9AEF37);
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1403a93e0, Unk_FileArchive, GetIndex, 15, 0x5731F599);
 MS2_REPLACE(0x1403a9480, GetLastAccessTime, 15, 0x8B0075C1);
 MS2_REPLACE_METHOD(0x1403a9490, Unk_FileArchive, GetPath, 11, 0x3BE09B6E);

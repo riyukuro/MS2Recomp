@@ -321,7 +321,16 @@ bool IsNearlyEqual(float,float);
 template <class T> T XmlConvert(const CString&);
 class CLogString* GetLogString();
 void Unk_AdditionalLog(class CLogString*, int, int, const wchar_t*);
+#ifndef MS2_GMS2
 class Unk_CommonLog { public: void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message); };
+#else   // MS2_GMS2
+class Unk_CommonLog
+{
+public:
+    void FUN_1406535b0(unsigned __int64, unsigned __int64, int, const wchar_t*, const fmt::ArgList&);
+    void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message) { FUN_1406535b0(a, b, flags, message, fmt::ArgList()); }
+};
+#endif  // !MS2_GMS2
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
 template <class T> void Unk_AdditionalLog(class CLogString*, int, int, const wchar_t*, const T&);
 class CLogString { public: void FUN_1406530d0(int,int,const wchar_t*,const fmt::ArgList&); };   // C3: member view (logstring.h)
@@ -339,11 +348,21 @@ template<class T> void Unk_FieldLog(void* log,int level,int category,const wchar
 //
 //
 typedef Unk_SocketPtr<Unk_FieldSpawnMap> Unk_FieldSpawnMapPtr;
+#ifndef MS2_GMS2
 static ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;
 static ATL::CRBMap<unsigned,Unk_FieldSpawnMapPtr> s_spawnTags;
 static CCacheData s_spawnCache;
 static CLockCriticalSection s_fieldLock;
 static CLockCriticalSection s_spawnLock;
+#else   // MS2_GMS2
+ATL::CRBMap<unsigned,Unk_FieldSpawnMapPtr> s_spawnTags;
+CLockCriticalSection s_spawnLock;
+CLockCriticalSection s_fieldLock;
+ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;
+enum Unk_FieldPropertyTag { Unk_FieldTag_NoTombAnimation, Unk_FieldTag_Count };
+ATL::CAtlMap<CStringA,Unk_FieldPropertyTag,ATL::CStringElementTraits<CStringA> > s_propertyTagNames;   // <property propertyTags> name to bit
+static CCacheData s_spawnCache;
+#endif  // !MS2_GMS2
 void LoadMapSpawnTag();
 int XmlGetShortList(TiXmlElement*,const char*,std::vector<short>&);
 int XmlGetExploreType(TiXmlElement*,const char*,int&);
@@ -370,7 +389,12 @@ TPtr<CFieldSpawnTag> GetOrCreateSpawnTag(int mapCode,int spawnId)
     LoadMapSpawnTag();
     TPtr<CFieldSpawnTag> tag;
     Unk_FieldSpawnMapPtr entries;
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
+#else   // MS2_GMS2
+    {
+        Unk_CriticalSectionLock lock(s_spawnLock,1);
+#endif  // !MS2_GMS2
         if (!s_spawnTags.Lookup(mapCode,entries)) {
             Unk_FieldSpawnMapPtr created(Unk_SocketNew(0));
             s_spawnTags.SetAt(mapCode,created);
@@ -390,7 +414,12 @@ void FUN_140372ab0(int mapCode,int spawnId,ATL::CAtlArray<Unk_FieldSpawnPair>& o
 {
     LoadMapSpawnTag();
     Unk_FieldSpawnMapPtr entries;
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
+#else   // MS2_GMS2
+    {
+        Unk_CriticalSectionLock lock(s_spawnLock,1);
+#endif  // !MS2_GMS2
         if (!s_spawnTags.Lookup(mapCode,entries)) return;
         if (entries->IsEmpty()) return;
         if (spawnId>0) {
@@ -417,7 +446,12 @@ void FindSpawnPointsByTag(int mapCode,CStringW tagName,ATL::CAtlArray<Unk_FieldS
     tagName.Trim();
     TPtr<CFieldSpawnTag> unused;
     Unk_FieldSpawnMapPtr entries;
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
+#else   // MS2_GMS2
+    {
+        Unk_CriticalSectionLock lock(s_spawnLock,1);
+#endif  // !MS2_GMS2
         if (mapCode==0) {
             for (POSITION outer=s_spawnTags.GetHeadPosition();outer;s_spawnTags.GetNext(outer)) {
                 int mapId=s_spawnTags.GetKeyAt(outer);
@@ -469,7 +503,12 @@ void GetAllSpawnPoints(ATL::CAtlArray<Unk_FieldSpawnPair>& out)
 {
     LoadMapSpawnTag();
     Unk_FieldSpawnMapPtr entries;
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
+#else   // MS2_GMS2
+    {
+        Unk_CriticalSectionLock lock(s_spawnLock,1);
+#endif  // !MS2_GMS2
         for (POSITION outer=s_spawnTags.GetHeadPosition();outer;s_spawnTags.GetNext(outer)) {
             int mapCode=s_spawnTags.GetKeyAt(outer);
             entries=s_spawnTags.GetValueAt(outer);
@@ -487,7 +526,12 @@ void GetAllSpawnPoints(ATL::CAtlArray<Unk_FieldSpawnPair>& out)
 // @0x140373340
 void LoadMapSpawnTag()
 {
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
+#else   // MS2_GMS2
+    {
+        Unk_CriticalSectionLock lock(s_spawnLock,1);
+#endif  // !MS2_GMS2
         if (s_spawnTags.IsEmpty()) {
             CString path;
             path.Format("./data/xml/table/mapSpawnTag.xml");
@@ -527,7 +571,12 @@ void LoadMapSpawnTag()
 // @0x1403737a0
 void ClearSpawnTags()
 {
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
+#else   // MS2_GMS2
+    {
+        Unk_CriticalSectionLock lock(s_spawnLock,1);
+#endif  // !MS2_GMS2
         for (POSITION outer=s_spawnTags.GetHeadPosition();outer;s_spawnTags.GetNext(outer)) {
             Unk_FieldSpawnMapPtr entries=s_spawnTags.GetValueAt(outer);
             for (POSITION pos=entries->GetHeadPosition();pos;entries->GetNext(pos)) {
@@ -539,6 +588,7 @@ void ClearSpawnTags()
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1403738d0
 CFieldData::CFieldData()
     : m_nFieldID(0), m_nRevivalReturnId(0), m_nEnterReturnId(0), m_nMapCategoryCode(0),
@@ -560,12 +610,14 @@ CFieldData::CFieldData()
 }
 // @0x140373c90
 CFieldData::~CFieldData() {}
+#endif  // !MS2_GMS2
 
 #ifndef MS2_HOOK_DLL
 // @0x140373d30
 void CFieldData::ClearFields() { s_fields.RemoveAll(); }
 #endif
 #ifndef MS2_HOOK_DLL
+#ifndef MS2_GMS2
 // @0x140373d50
 void CFieldData::LoadFieldData()
 {
@@ -591,6 +643,29 @@ void CFieldData::LoadFieldData()
         if (Unk_LockGuard guard=s_fieldLock) {} else { s_fields.SetAt(id,field); }
     }
 }
+#else   // MS2_GMS2
+// @gms 0x14029e190 ?LoadFieldData@CFieldData@@SAXXZ
+void CFieldData::LoadFieldData()
+{
+    if (s_propertyTagNames.GetCount() == 0)
+        s_propertyTagNames.SetAt("NoTombAnimation", Unk_FieldTag_NoTombAnimation);
+}
+// @gms 0x14029dfb0 ?LoadAllFields@CFieldData@@SAXXZ
+void CFieldData::LoadAllFields()
+{
+    ATL::CAtlArray<CString> files;
+    FindFiles(".xml", "./Data/Xml/Map", files, "");
+    for (size_t i = 0; i < files.GetCount(); ++i)
+    {
+        char szDrive[_MAX_DRIVE];
+        char szDir[MAX_PATH];
+        char szName[_MAX_FNAME];
+        _splitpath(files[i], szDrive, szDir, szName, NULL);
+        int nId = atoi(szName);
+        FindField(nId);
+    }
+}
+#endif  // !MS2_GMS2
 #endif
 // @0x140374090
 void CFieldData::GetAllFields(std::vector<MS2Ptr<CFieldData> >& out)
@@ -604,6 +679,7 @@ void CFieldData::GetAllFields(std::vector<MS2Ptr<CFieldData> >& out)
 }
 #ifndef MS2_HOOK_DLL
 // @0x140374140
+#ifndef MS2_GMS2
 MS2Ptr<CFieldData> CFieldData::FindField(int id)
 {
     if (id==0) return MS2Ptr<CFieldData>(0);
@@ -617,6 +693,21 @@ MS2Ptr<CFieldData> CFieldData::FindField(int id)
     }
     return nullptr;
 }
+#else   // MS2_GMS2
+extern int DAT_1439ed00c;   // the table cache is enabled
+// @gms 0x14029e1d0 ?FindField@CFieldData@@SA?AV?$MS2Ptr@VCFieldData@@@@HPEAX@Z
+MS2Ptr<CFieldData> CFieldData::FindField(int id, void* pLoad)
+{
+    if (id==0) return MS2Ptr<CFieldData>(0);
+    MS2Ptr<CFieldData> field;
+    {
+        Unk_CriticalSectionLock lock(s_fieldLock,1);
+        if (DAT_1439ed00c != 0 && s_fields.Lookup(id,field))
+            return field;
+    }
+    return LoadField(id, pLoad);
+}
+#endif  // !MS2_GMS2
 #endif
 // @0x140374270
 MS2Ptr<CFieldData> CFieldData::FindFieldByXBlock(CString xblock)
@@ -633,6 +724,7 @@ MS2Ptr<CFieldData> CFieldData::FindFieldByXBlock(CString xblock)
 
 // @0x1403743e0
 bool CFieldData::FUN_1403743e0() { return FUN_1403744a0(m_nFieldID); }
+#ifndef MS2_GMS2
 // @0x140374410
 bool CFieldData::FUN_140374410(int id)
 {
@@ -647,7 +739,26 @@ bool CFieldData::FUN_1403744a0(int id)
     if (field == NULL) return false;
     return field->m_nMapType == 9;
 }
+#else   // MS2_GMS2
+// @0x140374410
+bool CFieldData::FUN_140374410(int id)
+{
+    MS2Ptr<CFieldData> field = FindField(id);
+    if (!field)
+        return false;
+    return field->m_nMapType == 3;
+}
+// @0x1403744a0
+bool CFieldData::FUN_1403744a0(int id)
+{
+    MS2Ptr<CFieldData> field = FindField(id);
+    if (!field)
+        return false;
+    return field->m_nMapType == 9;
+}
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140374530
 bool CFieldData::vfunc_1(TiXmlElement* node)
 {
@@ -749,6 +860,293 @@ bool CFieldData::vfunc_1(TiXmlElement* node)
     return true;
 }
 MS2_REPLACE_METHOD(0x140374530, CFieldData, vfunc_1, 3016, 0xAF96DE19);
+#else   // MS2_GMS2
+// The field's own file, read the first time the field is asked for. pLoad: an int, set to 0 when the file has no entry
+// for this locale and feature.
+// @gms 0x14029e500 ?LoadField@CFieldData@@SA?AV?$MS2Ptr@VCFieldData@@@@HPEAX@Z
+MS2Ptr<CFieldData> CFieldData::LoadField(int fieldId, void* pLoad)
+{
+    if (fieldId == 0)
+        return MS2Ptr<CFieldData>(0);
+    MS2Ptr<CFieldData> field(new CFieldDataCli);
+    field->m_nFieldID = fieldId;
+    {
+        CString strPath;
+        strPath.Format("./data/xml/map/%08d.xml", fieldId);
+        TiXmlDocument doc;
+        if (!GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false, false))
+        {
+            Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4map [{0}]", strPath);
+            return MS2Ptr<CFieldData>(0);
+        }
+        TiXmlElement* root = (TiXmlElement*)((Unk_XmlNode*)&doc)->FirstChild("ms2");
+        if (!root)
+        {
+            Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
+            return MS2Ptr<CFieldData>(0);
+        }
+        int nEnabled = 1;
+        if (!static_cast<CFieldDataCli*>((CFieldData*)field)->Load(root, &nEnabled))
+        {
+            if (pLoad)
+                *(int*)pLoad = nEnabled;
+            if (nEnabled)
+                Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4Ele [{0}]", strPath);
+            return MS2Ptr<CFieldData>(0);
+        }
+    }
+    {
+        Unk_CriticalSectionLock lock(s_fieldLock, 1);
+        s_fields.SetAt(fieldId, field);
+    }
+    return field;
+}
+
+// The list readers with their bodies: the image keeps the lists in registers across the calls.
+#include "ms2/placeholder/xmlattr.h"
+inline void Unk_SplitImplA(CString& str, ATL::CAtlArray<CString>* pOut, const char* pszSep)
+{
+    int nPos = 0;
+    CString strTok = str.Tokenize(pszSep, nPos);
+    while (!strTok.IsEmpty())
+    {
+        pOut->Add(CString(strTok));
+        strTok = str.Tokenize(pszSep, nPos);
+    }
+}
+inline void Unk_SplitA(CString& str, ATL::CAtlArray<CString>* pOut, const char* pszSep) { Unk_SplitImplA(str, pOut, pszSep); }
+namespace efd { class Point3; }
+void ParseVector3(CStringA const&, efd::Point3*);
+void FUN_14028d1a0(const CString&, int*);
+
+inline CString Unk_FieldReadString(TiXmlElement* pNode, const char* pszName, CString strDefault)
+{
+    CString str;
+    if (XmlGetAttr(pNode, pszName, str) != 0)
+        return strDefault;
+    return str;
+}
+template <class T> inline int Unk_FieldReadEnum(TiXmlElement* pNode, const char* pszName, T& out)
+{
+    int nValue = 0;
+    int nRead = XmlQuery(pNode, pszName, nValue);
+    if (nRead != 0)
+        return nRead;
+    out = (T)nValue;
+    return nRead;
+}
+#define MS2_FIELD_CHILD(name) ((TiXmlElement*)((Unk_XmlNode*)node)->FirstChild(name))
+
+// @gms 0x14029e970 ?Load@CFieldDataCli@@QEAA_NPEAVTiXmlElement@@PEAH@Z
+bool CFieldDataCli::Load(TiXmlElement* node, int* pnEnabled)
+{
+    node = (TiXmlElement*)FUN_14028f8d0((Unk_XmlElement*)node);
+    if (!node)
+    {
+        if (pnEnabled)
+            *pnEnabled = 0;
+        return false;
+    }
+    m_strLocale = Unk_FieldReadString(node, "locale", CString(""));
+    m_strFeature = FUN_1401bf530(node, "feature", CStringW(L""));
+    TiXmlElement* xblock = MS2_FIELD_CHILD("xblock");
+    if (xblock)
+        XmlGetAttr(xblock, "name", m_strXBlock);
+    if (m_strXBlock.IsEmpty())
+    {
+        GetLogString()->FUN_1406530d0(1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<xblock> FieldData]", fmt::ArgList());
+        return false;
+    }
+    TiXmlElement* property = MS2_FIELD_CHILD("property");
+    if (property)
+    {
+        XmlGetAttr(property, "mapCategoryCode", m_nMapCategoryCode);
+        XmlGetAttr(property, "revivalreturnid", m_nRevivalReturnId);
+        XmlGetAttr(property, "enterreturnid", m_nEnterReturnId);
+        XmlGetAttr(property, "capacity", m_nCapacity);
+        XmlGetAttr(property, "channelGroupID", m_nChannelGroupId);
+        XmlGetAttr(property, "enterAdminLevel", m_nEnterAdminLevel);
+        if (m_nChannelGroupId < 0 || m_nChannelGroupId >= 8)
+            return false;
+        XmlGetAttr(property, "enterMinLevel", (unsigned short&)m_nEnterMinLevel);
+        XmlGetAttr(property, "enterMaxLevel", (unsigned short&)m_nEnterMaxLevel);
+        XmlGetAttr(property, "massiveEventField", m_nMassiveEventField);
+        XmlGetAttr(property, "recoveryFullHP", m_nRecoveryFullHP);
+        XmlGetAttr(property, "continentCode", m_nContinentCode);
+        XmlGetAttr(property, "regionCode", m_nRegionCode);
+        XmlGetAttr(property, "useTimeEvent", m_nUseTimeEvent);
+        XmlGetAttr(property, "homeReturnable", m_nHomeReturnable);
+        XmlGetAttr(property, "deathPenalty", m_nDeathPenalty);
+        XmlGetAttr(property, "minimapInvisible", m_nMinimapInvisible);
+        int autoType = 0;
+        XmlGetAttr(property, "autoRevivalType", autoType);
+        m_nAutoRevivalType = autoType;
+        XmlGetAttr(property, "autoRevivalTime", m_nAutoRevivalTime);
+        XmlGetAttr(property, "onlyDarkTomb", m_nOnlyDarkTomb);
+        XmlGetAttr(property, "pkMode", m_nPkMode);
+        XmlGetAttr(property, "webFinder", m_nWebFinder);
+        XmlGetAttr(property, "checkFly", m_nCheckFly);
+        XmlGetAttr(property, "checkClimb", m_nCheckClimb);
+        XmlGetAttr(property, "limitMove", m_nLimitMove);
+        XmlGetAttr(property, "checkPartyObserve", m_nCheckPartyObserve);
+        XmlGetAttr(property, "doNotRevivalHere", m_nDoNotRevivalHere);
+        XmlGetAttr(property, "cubeSkillIntervalTime", m_fCubeSkillIntervalTime);
+        XmlGetAttr(property, "limitContent", m_nLimitContent);
+        XmlGetAttr(property, "mapSearch", m_bMapSearch);
+        XmlGetAttr(property, "mapType", m_nMapType);
+        XmlGetAttr(property, "infinityMeratRevival", m_nInfinityMeratRevival);
+        XmlGetAttr(property, "bigCity", m_nBigCity);
+        Unk_FieldReadEnum(property, "exploreType", m_nExploreType);
+        Unk_FieldReadEnum(property, "tutorialType", m_nTutorialType);
+        XmlGetAttr(property, "requireQuest", m_nRequireQuest);
+        XmlGetAttr(property, "minimapPing", m_bMinimapPing);
+        XmlGetAttr(property, "popupMenu", m_bPopupMenu);
+        XmlGetAttr(property, "gemSystem", m_bGemSystem);
+        ATL::CAtlArray<unsigned> disabled;
+        XmlTokenList(property, "skillUseDisable", disabled);
+        for (unsigned i = 0; i < disabled.GetCount(); ++i)
+            m_nSkillUseDisableMask |= 1 << disabled[i];
+        XmlTokenList(property, "enteranceBuffIDs", m_enteranceBuffIds);
+        XmlTokenList(property, "enteranceBuffLevels", m_enteranceBuffLevels);
+        if (m_enteranceBuffIds.size() != m_enteranceBuffLevels.size())
+            return false;
+        if (!IsNearlyEqual(m_fCubeSkillIntervalTime, 0.0f))
+            m_fCubeSkillIntervalTime = 0.1f < m_fCubeSkillIntervalTime ? m_fCubeSkillIntervalTime : 0.1f;
+        ATL::CAtlArray<CString> tags;
+        XmlTokenList(property, "propertyTags", tags);
+        for (size_t i = 0; i < tags.GetCount(); ++i)
+        {
+            CString& strTag = tags[i];
+            strTag.Trim();
+            Unk_FieldPropertyTag nTag;
+            if (s_propertyTagNames.Lookup(strTag, nTag))
+                m_propertyTags.set(nTag);
+        }
+    }
+    TiXmlElement* drop = MS2_FIELD_CHILD("drop");
+    if (drop)
+    {
+        XmlGetAttr(drop, "maplevel", m_nMapLevel);
+        XmlGetAttr(drop, "dropRank", m_nDropRank);
+        XmlTokenList(drop, "globalDropBoxID", m_globalDropBoxIds);
+    }
+    if (m_nRevivalReturnId == 0)
+        m_nRevivalReturnId = m_nFieldID;
+    TiXmlElement* split = MS2_FIELD_CHILD("split");
+    if (split)
+        XmlGetAttr(split, "globalSplit", m_nGlobalSplit);
+    TiXmlElement* camera = MS2_FIELD_CHILD("camera");
+    if (camera)
+        XmlGetAttr(camera, "hangle", m_fCameraHAngle);
+    TiXmlElement* cash = MS2_FIELD_CHILD("cashCall");
+    if (cash)
+    {
+        XmlGetAttr(cash, "cashTaxiNotDeparture", m_nCashTaxiNotDeparture);
+        XmlGetAttr(cash, "cashTaxiNotDestination", m_nCashTaxiNotDestination);
+        XmlGetAttr(cash, "cashCallMedicProhibit", m_nCashCallMedicProhibit);
+        XmlGetAttr(cash, "cashCallMarketProhibit", m_nCashCallMarketProhibit);
+        XmlGetAttr(cash, "RecallOtherUserProhibit", m_nRecallOtherUserProhibit);
+    }
+    m_nIndoorMask = 1;
+    TiXmlElement* indoor = MS2_FIELD_CHILD("indoor");
+    if (indoor)
+    {
+        int type = 0;
+        XmlGetAttr(indoor, "type", type);
+        m_nIndoorMask = 1 << type;
+    }
+    TiXmlElement* ui = MS2_FIELD_CHILD("ui");
+    if (ui)
+    {
+        m_strBgMask = Unk_FieldReadString(ui, "bgMask", CString(""));
+        XmlGetAttr(ui, "vscroll", m_nVScroll);
+        XmlGetAttr(ui, "hscroll", m_nHScroll);
+        XmlGetAttr(ui, "useEffLight", m_nUseEffLight);
+        XmlGetAttr(ui, "fieldName", m_nFieldName);
+        XmlGetAttr(ui, "effectLOD", m_nEffectLOD);
+        ui->Attribute("instancingGrid", &m_nInstancingGrid);
+        XmlGetAttr(ui, "fallDamage", m_nFallDamage);
+        XmlGetAttr(ui, "useEPSkill", m_nUseEPSkill);
+        XmlGetAttr(ui, "useRidee", m_nUseRidee);
+        XmlGetAttr(ui, "usePet", m_nUsePet);
+        XmlGetAttr(ui, "globalNameTag", m_nGlobalNameTag);
+        XmlGetAttr(ui, "useOptimalHide", m_nUseOptimalHide);
+        XmlGetAttr(ui, "showHitEffect", m_nShowHitEffect);
+        XmlGetAttr(ui, "applyCameraOption", m_nApplyCameraOption);
+        XmlGetAttr(ui, "cameraExtraDistance", m_fCameraExtraDistance);
+        XmlGetAttr(ui, "isNoSkipFrame", m_bNoSkipFrame);
+        XmlGetAttr(ui, "autoFindTaxiStation", m_nAutoFindTaxiStation);
+        m_strMapEffectId = ui->Attribute("mapEffectId");
+    }
+    TiXmlElement* bgm = MS2_FIELD_CHILD("bgm");
+    if (bgm)
+    {
+        XmlGetAttr(bgm, "id", m_nBgmId);
+        XmlGetAttr(bgm, "param", m_nBgmParam);
+        XmlGetAttr(bgm, "value", m_fBgmValue);
+        XmlGetAttr(bgm, "boss", m_nBossBgmId);
+        XmlGetAttr(bgm, "bossParam", m_nBossBgmParam);
+        XmlGetAttr(bgm, "bossValue", m_fBossBgmValue);
+        XmlGetAttr(bgm, "enterSystemSound", m_strEnterSystemSound);
+    }
+    TiXmlElement* hdr = MS2_FIELD_CHILD("hdr");
+    if (hdr)
+    {
+        m_bHdr = true;
+        XmlGetAttr(hdr, "threshold", m_fHdrThreshold);
+        XmlGetAttr(hdr, "offset", m_fHdrOffset);
+        XmlGetAttr(hdr, "middlegray", m_fHdrMiddleGray);
+        XmlGetAttr(hdr, "bloomscale", m_fHdrBloomScale);
+        XmlGetAttr(hdr, "glowscale", m_fHdrGlowScale);
+    }
+    TiXmlElement* survival = MS2_FIELD_CHILD("survival");
+    if (survival)
+    {
+        XmlGetAttr(survival, "defaultMark", m_nDefaultMark);
+        XmlGetAttr(survival, "defaultNameTag", m_strDefaultNameTag);
+    }
+    TiXmlElement* view = MS2_FIELD_CHILD("camera");
+    if (view)
+    {
+        XmlGetAttr(view, "distance", m_fCameraDistance);
+        XmlGetAttr(view, "hangle", m_fCameraHAngle);
+        XmlGetAttr(view, "vangle", m_fCameraVAngle);
+        XmlGetAttr(view, "zoomOutHeightOffset", m_fZoomOutHeightOffset);
+        XmlGetAttr(view, "zoomInHeightOffset", m_fZoomInHeightOffset);
+        XmlGetAttr(view, "useFileSetting", m_bUseFileSetting);
+        if (const char* pszPos = view->Attribute("dummyTargetPos"))
+        {
+            CString strPos(pszPos);
+            ParseVector3(strPos, (efd::Point3*)&m_vecDummyTargetPos);
+        }
+        if (const char* pszUse = view->Attribute("usedummytarget"))
+        {
+            CString strUse(pszUse);
+            FUN_14028d1a0(strUse, &m_nUseDummyTarget);
+        }
+    }
+    TiXmlElement* shadow = MS2_FIELD_CHILD("shadow");
+    if (shadow)
+    {
+        XmlGetAttr(shadow, "intensity", m_fShadowIntensity);
+        XmlGetAttr(shadow, "simpleshadow", m_fShadowSimple);
+    }
+    TiXmlElement* fov = MS2_FIELD_CHILD("fov");
+    if (fov)
+        XmlGetAttr(fov, "value", m_fFov);
+    TiXmlElement* optimize = MS2_FIELD_CHILD("optimize");
+    if (optimize)
+    {
+        if (XmlQuery(optimize, "fastglow", m_bFastGlow) != 0)
+            m_bFastGlow = false;
+        if (XmlQuery(optimize, "fastshimmer", m_nFastShimmer) != 0)
+            m_nFastShimmer = 0;
+    }
+    LoadXBlock();
+    return true;
+}
+#undef MS2_FIELD_CHILD
+#endif  // !MS2_GMS2
 
 // @0x140375100
 bool CFieldData::IsOutdoor() { if (IsIndoor()) return false; return true; }
@@ -864,8 +1262,10 @@ MS2_REPLACE_METHOD(0x140375740, CFieldData, FUN_140375740, 58, 0xB479DB81);
 int CFieldData::GetMapType() { return m_nMapType; }
 MS2_REPLACE_METHOD(0x140375780, CFieldData, GetMapType, 14, 0xAA28048B);
 // @0x1403757a0
+#ifndef MS2_GMS2
 int CFieldData::vfunc_2() { return m_nCapacity; }
 MS2_REPLACE_METHOD(0x1403757a0, CFieldData, vfunc_2, 17, 0x93EFE35E);
+#endif  // !MS2_GMS2
 // @0x1403757c0
 int CFieldData::GetCapacity() { return m_nCapacity; }
 MS2_REPLACE_METHOD(0x1403757c0, CFieldData, GetCapacity, 17, 0x93EFE35E);

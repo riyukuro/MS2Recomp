@@ -1272,7 +1272,7 @@ MS2_REPLACE_METHOD(0x141385E00, CGuideActionServerTriggerEvent, vfunc_2, 75, 0xC
 void CGuideActionServerTriggerEvent::vfunc_3()
 {
     COutPacket packet(static_cast<int>(SendOp::Trigger), 0);
-    packet.WriteUInt8(9);
+    packet.WriteUInt8(9 /*GMS2 8*/);
     packet.WriteUInt8(1);
     packet.WriteInt32(m_eventID);
     FUN_140710590(packet);

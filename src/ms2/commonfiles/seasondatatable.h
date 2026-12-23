@@ -135,8 +135,16 @@ public:
     int ReadRewards();                                  // 0x140793990
     MS2Ptr<CSeasonReward> GetReward(SeasonRankType type);   // 0x140794310
 
+#ifdef MS2_GMS2
+    void CheckDataError();                              // GMS2 0x1404478e0 survival solo/squad season dates
+#endif  // MS2_GMS2
+
     ATL::CRBMap<SeasonRankType, TPtrValue<Seasons> > m_seasons;   // +0x08 per category: season id -> season
+#ifndef MS2_GMS2
     std::map<SeasonRankType, CStringA> m_typeNames;     // +0x38 category -> xml name
+#else   // MS2_GMS2
+    ATL::CRBMap<SeasonRankType, CStringA> m_typeNames;  // +0x38 category -> xml name; all later members are 0x20 higher
+#endif  // !MS2_GMS2
     CLockCriticalSection m_lock;                        // +0x48
     ATL::CRBMap<SeasonRankType, MS2Ptr<CSeasonDataCurrent> > m_currents;   // +0x78
     ATL::CRBMap<SeasonRankType, POSITION> m_positions;  // +0xa8 last position per category
@@ -145,6 +153,7 @@ public:
     int m_bInitialized;                                 // +0x110
     ATL::CRBMap<SeasonRankType, TPtrValue<Rewards> > m_rewards;   // +0x118
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(CSeasonDataTable, 0x148);
 MS2_CHECK_OFFSET(CSeasonDataTable, m_typeNames, 0x38);
 MS2_CHECK_OFFSET(CSeasonDataTable, m_lock, 0x48);
@@ -152,3 +161,12 @@ MS2_CHECK_OFFSET(CSeasonDataTable, m_currents, 0x78);
 MS2_CHECK_OFFSET(CSeasonDataTable, m_nLastUpdate, 0xd8);
 MS2_CHECK_OFFSET(CSeasonDataTable, m_bInitialized, 0x110);
 MS2_CHECK_OFFSET(CSeasonDataTable, m_rewards, 0x118);
+#else   // MS2_GMS2
+MS2_CHECK_SIZE(CSeasonDataTable, 0x168);
+MS2_CHECK_OFFSET(CSeasonDataTable, m_typeNames, 0x38);
+MS2_CHECK_OFFSET(CSeasonDataTable, m_lock, 0x68);
+MS2_CHECK_OFFSET(CSeasonDataTable, m_currents, 0x98);
+MS2_CHECK_OFFSET(CSeasonDataTable, m_nLastUpdate, 0xf8);
+MS2_CHECK_OFFSET(CSeasonDataTable, m_bInitialized, 0x130);
+MS2_CHECK_OFFSET(CSeasonDataTable, m_rewards, 0x138);
+#endif  // !MS2_GMS2

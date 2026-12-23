@@ -26,6 +26,104 @@ int XmlGetAttr(class TiXmlElement*, char const*, bool&);   // C3: was FUN_140873
 int XmlGetAttr(class TiXmlElement*, char const*, class NiPoint3&);   // C3: was FUN_1408746f0
 int XmlGetAttr(class TiXmlElement*, char const*, float&);   // C3: was FUN_140873360
 
+
+#ifdef MS2_GMS2
+void ParseVector3(const CString& str, efd::Point3& out);
+
+// @gms 0x14028d460 ??0CEffectDummy@@QEAA@XZ
+CEffectDummy::CEffectDummy()
+    : m_fScale(1.0f), m_vTranslate(0.0f, 0.0f, 0.0f), m_vRotation(0.0f, 0.0f, 0.0f), m_bApplyWorldTransform(0),
+      m_bApplyLocalScale(1)
+{
+}
+
+// @gms 0x14028d4b0 ??1CEffectDummy@@QEAA@XZ
+CEffectDummy::~CEffectDummy()
+{
+}
+
+// @gms 0x14028d560 ??0CEffectDummy@@QEAA@AEBV0@@Z
+CEffectDummy::CEffectDummy(const CEffectDummy& o)
+{
+    o.CopyTo(this);
+}
+
+// @gms 0x14028d5c0 ??4CEffectDummy@@QEAAAEAV0@AEBV0@@Z
+CEffectDummy& CEffectDummy::operator=(const CEffectDummy& o)
+{
+    o.CopyTo(this);
+    return *this;
+}
+
+// @gms 0x14028d5f0 ??8CEffectDummy@@QEBA_NAEBV0@@Z
+bool CEffectDummy::operator==(const CEffectDummy& o) const
+{
+    return (m_strName == o.m_strName) & (m_strParentNode == o.m_strParentNode) &
+           (m_fScale == o.m_fScale) & (m_vTranslate == o.m_vTranslate) & (m_vRotation == o.m_vRotation) &
+           (m_bApplyWorldTransform == o.m_bApplyWorldTransform) & (m_bApplyLocalScale == o.m_bApplyLocalScale);
+}
+
+// @gms 0x14028d720 ??9CEffectDummy@@QEBA_NAEBV0@@Z
+bool CEffectDummy::operator!=(const CEffectDummy& o) const
+{
+    return !(*this == o);
+}
+
+// @gms 0x14028d860 ?Clone@CEffectDummy@@QEBAPEAV1@XZ
+CEffectDummy* CEffectDummy::Clone() const
+{
+    CEffectDummy* p = new CEffectDummy;
+    CopyTo(p);
+    return p;
+}
+
+// @gms 0x14028d8f0 ?Parse@CEffectDummy@@QEAAXPEAVTiXmlElement@@@Z
+void CEffectDummy::Parse(TiXmlElement* pNode)
+{
+    if (pNode == 0)
+        return;
+    m_strName = pNode->Attribute("name");
+    TiXmlElement* pAttach = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->FirstChild("attachInfo"));
+    if (pAttach)
+    {
+        const char* pszParent = pAttach->Attribute("parentNode");
+        if (pszParent)
+            m_strParentNode = pszParent;
+        const char* pszWorld = pAttach->Attribute("applyWorldTransform");
+        if (pszWorld)
+            m_bApplyWorldTransform = _stricmp(pszWorld, "true") == 0;
+        const char* pszScale = pAttach->Attribute("applyLocalScale");
+        if (pszScale)
+            m_bApplyLocalScale = _stricmp(pszScale, "true") == 0;
+    }
+    TiXmlElement* pXf = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->FirstChild("transform"));
+    if (pXf)
+    {
+        const char* pszTranslate = pXf->Attribute("translate");
+        if (pszTranslate)
+            ParseVector3(CStringA(pszTranslate), m_vTranslate);
+        const char* pszRotation = pXf->Attribute("rotation");
+        if (pszRotation)
+            ParseVector3(CStringA(pszRotation), m_vRotation);
+        XmlGetAttr((class TiXmlElement*)(pXf), "scale", m_fScale);
+    }
+}
+
+// @gms 0x14028dac0 ?CopyTo@CEffectDummy@@QEBAXPEAV1@@Z
+void CEffectDummy::CopyTo(CEffectDummy* pDest) const
+{
+    if (pDest == 0)
+        return;
+    pDest->m_strName = m_strName;
+    pDest->m_strParentNode = m_strParentNode;
+    pDest->m_fScale = m_fScale;
+    pDest->m_vTranslate = m_vTranslate;
+    pDest->m_vRotation = m_vRotation;
+    pDest->m_bApplyWorldTransform = m_bApplyWorldTransform;
+    pDest->m_bApplyLocalScale = m_bApplyLocalScale;
+}
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 // @0x140a50d40
 CEffectDummy::CEffectDummy()
     : m_fScale(1.0f), m_vRotation(0.0f, 0.0f, 0.0f), m_bApplyWorldTransform(false), m_bApplyLocalScale(true),
@@ -199,3 +297,4 @@ bool EffectDummyGroup::GetDummyAt(unsigned int idx, void* pOut)
 }
 MS2_REPLACE_METHOD(0x140A516E0, EffectDummyGroup, GetDummyAt, 103, 0xB77AC540);
 
+#endif  // !MS2_GMS2

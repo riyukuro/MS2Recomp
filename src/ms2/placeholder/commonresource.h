@@ -28,7 +28,11 @@ public:
     void CheckReload();                                     // 0x140cc9c00 (a cached file changed on disk: Load again)
     CString GetPath(int nKind);                             // 0x140cca050 (2 = +0x1d8, else +0x1c8)
     CString GetValue(const CString& strKey);                // 0x140cca0e0 (the map value of a key)
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x140cca5d0 (error box when Load has not run)
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit) { s_bInit = bInit; }    // 0x140cca690
     static bool s_bInit;                                    // DAT_143ac0498
     bool LoadXml();                                         // 0x140cc9c90 (fills m_map, true on success)

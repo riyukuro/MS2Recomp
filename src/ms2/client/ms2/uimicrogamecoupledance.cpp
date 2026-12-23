@@ -844,8 +844,8 @@ public:
     void* m_pad_c7b0; void* m_pad_c7b8;
     Unk_1402056b0 m_c7c0;
 };
-MS2_CHECK_OFFSET(Unk_1401d3200, m_c768, 0xc768);
-MS2_CHECK_OFFSET(Unk_1401d3200, m_c7c0, 0xc7c0);
+MS2_CHECK_OFFSET(Unk_1401d3200, m_c768, 0xc768 /*GMS2 0xc958*/);
+MS2_CHECK_OFFSET(Unk_1401d3200, m_c7c0, 0xc7c0 /*GMS2 0xc9b0*/);
 MS2_CHECK_SIZE(Unk_1401d3200, 0xc7c8); // recovered prefix only
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 

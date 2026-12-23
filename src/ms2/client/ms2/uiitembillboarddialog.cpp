@@ -147,6 +147,10 @@ bool FUN_140930b70();
 unsigned int FUN_1409313b0();   // C3: was FUN_1409313b0
 bool FUN_1407d1d00(class CShutdownEventBillboard*);   // C3: was FUN_1407d1d00
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 #define DAT_143b059e8 egf::g_bapiContext
 class Unk_RxCellInfo

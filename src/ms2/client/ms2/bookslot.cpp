@@ -95,12 +95,20 @@ int BookSlot::vfunc_8(void* p)
 }
 
 // @0x140a36c30
+#ifndef MS2_GMS2
 void FUN_140a36c30(const CString& strName, std::vector<MS2Ptr<JobSkill> >& skills)
+#else   // MS2_GMS2
+void FUN_140a36c30(const CString& strName, ATL::CAtlList<MS2Ptr<JobSkill> >& skills)
+#endif  // !MS2_GMS2
 {
     BookSlotBag* pBag = new (efd::MemHint(efd::MemHint::NONE)) BookSlotBag(strName, skills);
     if (pBag)
     {
+#ifndef MS2_GMS2
         static_cast<DragSlotBag*>(pBag)->vfunc_10((int)skills.size());
+#else   // MS2_GMS2
+        static_cast<DragSlotBag*>(pBag)->vfunc_10((int)skills.GetCount());
+#endif  // !MS2_GMS2
         Unk_NotifyContext::RegisterBinding(strName, pBag);
     }
 }
@@ -117,11 +125,20 @@ void FUN_140a36d00(const CString& strName)
 }
 
 // @0x140a36d50
+#ifndef MS2_GMS2
 BookSlotBag::BookSlotBag(const CString& strName, std::vector<MS2Ptr<JobSkill> >& skills)
+#else   // MS2_GMS2
+BookSlotBag::BookSlotBag(const CString& strName, ATL::CAtlList<MS2Ptr<JobSkill> >& skills)
+#endif  // !MS2_GMS2
     : DragSlotBag(strName)
 {
+#ifndef MS2_GMS2
     for (auto& spSkill : skills)
         m_skills.Add(spSkill);
+#else   // MS2_GMS2
+    for (POSITION pos = skills.GetHeadPosition(); pos != 0; skills.GetNext(pos))
+        m_skills.Add(skills.GetAt(pos));
+#endif  // !MS2_GMS2
 }
 
 // @0x140a36e20

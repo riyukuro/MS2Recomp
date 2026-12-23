@@ -212,7 +212,7 @@ void CMenteeSearchManager::ClearParam()
 // @0x140b6e730
 void CMenteeSearchManager::RequestSearch(const CMenteeSearchParam* pParam)
 {
-    if (reinterpret_cast<CContentShutdown&>(((struct Unk_MenteeConfig*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x41)) == 1)
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_MenteeConfig*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x41 /*GMS2 0x43*/)) == 1)
         return;
     if (!reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x3f))
         return;
@@ -262,6 +262,12 @@ void CMenteeSearchManager::OnWebResult(MS2Ptr<CMenteeSearchParam> pParam, MS2Ptr
 
 // The mentoring invite dialog, when it is open (the UI service's lookup by class id).
 UIInviteMentoringDialog* FUN_140b6f4c0(int nClass);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiinvitementoringdialog.h"
+MS2_GMS2_FIND_UI(UIInviteMentoringDialog*, FUN_140b6f4c0_x, UIInviteMentoringDialog, int)
+#define FUN_140b6f4c0 FUN_140b6f4c0_x
+#endif  // MS2_GMS2
 
 // @0x140b6eae0
 void CMenteeSearchManager::FUN_140b6eae0()
@@ -362,6 +368,10 @@ static CMentorPtr ReadMentor(CByteBuffer& buffer)
     return spMentor;
 }
 
+
+#ifdef MS2_GMS2
+#undef FUN_140b6f4c0
+#endif  // MS2_GMS2
 // @0x140b6f4c0
 UIInviteMentoringDialog* FUN_140b6f4c0(int nClass)
 {
@@ -373,6 +383,10 @@ UIInviteMentoringDialog* FUN_140b6f4c0(int nClass)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FUN_140b6f4c0 FUN_140b6f4c0_x
+#endif  // MS2_GMS2
 
 // Swaps two entries by their bytes.
 template <class T> T* Unk_MenteeAddressOf(T& r) { return &r; }                  // @0x140b6f600

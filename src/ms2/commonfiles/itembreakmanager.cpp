@@ -244,11 +244,19 @@ bool ItemBreakCommon::SetItem(Items& items,int index,__int64 id,int count) {
 void FUN_140530c90(MS2Ptr<CItemData> item,int grade,int enhance,CIngredientContainer& output) {
     if(item==0) return;
     if(TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x3a)) { int level=item->GetSkinType(); if(level) {
+#ifndef MS2_GMS2
     unsigned short category=((Unk_BreakTemplate*)item.operator->())->category;
+#else   // MS2_GMS2
+    unsigned short category=(unsigned short)item->limit.levelLimit;
+#endif  // !MS2_GMS2
     __int64 value=item->GetSellPrice(grade);
     ((class Unk_BreakRecipe*)GetLuaClient())->CalcMeratSkinItemBreakReward(category,grade,value,level,output);
     if(enhance>0) {
+#ifndef MS2_GMS2
         CIngredientContainer extra; GetSocketUnlockCost(grade,category,level,&extra);
+#else   // MS2_GMS2
+        CIngredientContainer extra; ((class Unk_BreakRecipe*)GetLuaClient())->CalcItemSocketUnlockIngredient(item->GetModelCategory(),grade,category,1,level,extra);
+#endif  // !MS2_GMS2
         if(!extra.IsEmpty()) {
             int percent=((class Unk_BreakRecipe*)GetLuaClient())->CalcMeratSkinItemBreakRefundPercent();
             for(size_t i=0;i<extra.FUN_14026bee0();++i) { MS2Ptr<CIngredientInfo> p=extra.FUN_14026bdc0(i); if(p==0) continue;
@@ -477,7 +485,7 @@ MS2_REPLACE_METHOD(0x140533440, CItemBreakManager, AddItemWithConfirm, 2061, 0x4
 // @0x140533c60
 bool CItemBreakManager::OnDismantleCountMsgBox(int result,const CMsgBoxData& box) {
     if(result==0) { int arg=box.FUN_141a02e50(0,0); unsigned __int64 id=box.FUN_141a02f10(1,0); int max=box.FUN_141a02e50(2,0); int raw=_wtoi(box.FUN_141a02d50().Trim(L',')); int count=raw;
-        if(raw==0 || count>max) { int min=1; Unk_BreakMessage(0xee,1,1,min,max); return false; } SendItemDismantleMode1(id,count,arg);
+        if(raw==0 || count>max) { int min=1; Unk_BreakMessage(0xee /*GMS2 0xed*/,1,1,min,max); return false; } SendItemDismantleMode1(id,count,arg);
     } return true;
 }
 MS2_REPLACE_METHOD(0x140533C60, CItemBreakManager, OnDismantleCountMsgBox, 303, 0xEA21C368);
@@ -498,9 +506,15 @@ MS2_REPLACE_METHOD(0x140533E20, CItemBreakManager, GetLastItemIndex, 125, 0x4181
 
 // The shared Delegate supplies the bound-member implementation; its base is first emitted here.
 // @0x140534c50
+#ifndef MS2_GMS2
 template<> Delegate<bool(int,const CMsgBoxData&)>::DelegateImplBase::DelegateImplBase() {}
+#endif  // !MS2_GMS2
 // @0x140534cb0
+#ifndef MS2_GMS2
 template<> Delegate<bool(int,const CMsgBoxData&)>::~Delegate() { if(m_pImpl) delete m_pImpl; }
+#endif  // !MS2_GMS2
 // @0x140534df0
+#ifndef MS2_GMS2
 template<> Delegate<bool(int,const CMsgBoxData&)>::DelegateImplBase::~DelegateImplBase() {}
+#endif  // !MS2_GMS2
 MS2_EMIT_CRT_MEMMOVE_S();

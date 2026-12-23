@@ -27,12 +27,21 @@
 // ---- out-of-unit callees (names of the Unk_ types are invented) ----
 
 class WorldService;
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     class Unk_WsC_GameObj* FindObjectById(int);
     class Unk_WsC_GameObj* FindPCById(int);
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 
 // The skill record's +0x30 member (m_spSkill) holds a descriptor with a kind at +0x88.
@@ -51,8 +60,10 @@ template <> CSkillRecord* MS2Ptr<CSkillRecord>::get() const;         // 0x140975
 template <> MS2Ptr<CSkillRecord>::~MS2Ptr();                         // 0x140975740
 
 // MS2Ptr<CStateManager> members instantiated by cubespawnobject.cpp.
+#ifndef MS2_GMS2
 template <> MS2Ptr<CStateManager>::operator CStateManager*() const;  // 0x140a4ff20
 template <> MS2Ptr<CStateManager>::~MS2Ptr();                        // 0x140a4fcd0
+#endif  // !MS2_GMS2
 
 CString FUN_141b6ed00(const CString& str);                          // normalised copy of a model name
 

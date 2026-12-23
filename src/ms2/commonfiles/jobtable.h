@@ -31,6 +31,7 @@ CString ToCString(const char* psz, int nCodePage);         // narrows a string (
 // "x,y" point attribute (uiPosition).
 int XmlValue(TiXmlElement* pElem, const char* pszName, CPoint& pt);    // 0x140645190
 
+#ifndef MS2_GMS2
 class JobSkillData : public CPtred
 {
 public:
@@ -137,3 +138,6 @@ public:
 };
 MS2_CHECK_SIZE(JobTable, 0x50);
 MS2_CHECK_OFFSET(JobTable, m_jobs, 0x10);
+#else   // MS2_GMS2
+#include "ms2/commonfiles/jobtable_gms2.h"
+#endif  // !MS2_GMS2

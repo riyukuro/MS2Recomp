@@ -42,7 +42,11 @@ MS2_CHECK_OFFSET(BookSlot, m_spSkill, 0x90);
 class BookSlotBag : public DragSlotBag
 {
 public:
+#ifndef MS2_GMS2
     BookSlotBag(const CString& strName, std::vector<MS2Ptr<JobSkill> >& skills);    // 0x140a36d50
+#else   // MS2_GMS2
+    BookSlotBag(const CString& strName, ATL::CAtlList<MS2Ptr<JobSkill> >& skills);
+#endif  // !MS2_GMS2
     virtual ~BookSlotBag();                             // 0x140a36e20
 
     // slots 2-4: GetClassDesc 0x140a37380, TypeCast 0x140a37640 / 0x140a37690; ms_ClassInfo 0x143ab6230,

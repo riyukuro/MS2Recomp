@@ -178,7 +178,7 @@ int GemSlot::vfunc_21()
     MS2Ptr<CItem> spItem = vfunc_25();
     if (spItem.get() != 0)
         TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"),
-            ((CItem*)spItem)->GetData()->GetMaterialSoundName(), CString(""), 0, 0, 1.0f, 0);
+            ((CItem*)spItem)->GetData()->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, 0, 1.0f, 0);
     return 1;
 }
 
@@ -284,7 +284,7 @@ int GemSlot::vfunc_8(void* p)
             if (slot.FUN_1409c3860(vfunc_25(), pActor, nFlags))
             {
                 if (m_spPC->FUN_140dba1c0() != 0)
-                    slot.SetBoolMember("config", vfunc_25()->GetData()->GetSubtype() == 1);
+                    slot.SetBoolMember("config", vfunc_25()->GetData()->GetSubtype() == 1 /*GMS2 0xa*/);
                 else
                     slot.SetBoolMember("config", false);
                 int nGemSystem = spItem->GetGem()->vfunc_1();

@@ -655,6 +655,7 @@ static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
 static int s_iAtlasFileCount;                                            // number of atlases dumped so far
 
 // Scene walker of the cube code (ctor 0x14098cb80); children are queued by AddChildren and Next returns the next object.
+#ifndef MS2_GMS2
 class Unk_NodeQueue {
 public:
     Unk_NodeQueue(NiAVObject* pRoot);
@@ -665,6 +666,9 @@ private:
     ATL::CAtlList<NiAVObject*> pending;
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 
 bool ArePropertyStatesEqual(const NiPropertyState* pA, const NiPropertyState* pB);   // property states are equal
 

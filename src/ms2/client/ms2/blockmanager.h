@@ -51,3 +51,17 @@ public:
     Unk_BlockPtr<CBlockChecker> m_checker;          // +0x08
 };
 MS2_CHECK_SIZE(CBlockManager, 0x18);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CBlockManager__FindBlockedAction
+__int64 GetServerTime();
+inline BlockPtr CBlockManager::FindBlockedAction(int action)
+{
+    BlockPtr p = m_checker.get()->FindAction(action);
+    if (p == 0 || p.operator->()->expiry < GetServerTime())
+        return BlockPtr(0);
+    return p;
+}
+#endif
+#endif  // MS2_GMS2

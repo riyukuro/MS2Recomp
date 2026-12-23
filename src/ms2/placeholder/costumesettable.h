@@ -26,7 +26,11 @@ public:
     int Load();                                             // 0x140536030 locks, then LoadXml
     CostumeSetPtr GetSet(unsigned nSetId, int nGender);     // 0x1405360b0 reloads first when the file changed
     int LoadXml();                                          // 0x1405361e0 Table/CostumeSet.xml
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1405371d0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit) { s_bInit = bInit; }    // 0x140538f30
     static bool s_bInit;                                    // DAT_143aaf320
 

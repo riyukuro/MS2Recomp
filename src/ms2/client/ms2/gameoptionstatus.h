@@ -9,7 +9,7 @@ struct Unk_StatusState
     Unk_StatusState();                         // 0x14125bda0 (resets to the defaults)
     union
     {
-    bool m_b[0x16];                                                 // +0x00..+0x15 (mostly default 1; +5,+9,+0xa,+0xc,+0xe,+0x12..+0x15 default 0; +6 = FUN_14036e4c0(FUN_140166410()))
+    bool m_b[0x16 /*GMS2 0x17*/];                                                 // +0x00..+0x15 (mostly default 1; +5,+9,+0xa,+0xc,+0xe,+0x12..+0x15 default 0; +6 = FUN_14036e4c0(FUN_140166410()))
         struct
         {
             bool m_bDisplayMyName;                                  // +0x00 "DisplayMyName"
@@ -32,11 +32,17 @@ struct Unk_StatusState
             bool m_bDisplayGuildChatBalloon;                        // +0x11 "DisplayGuildChatBalloon"
             bool m_bDisplayShowOnlyMyPet;                           // +0x12 "DisplayShowOnlyMyPet"
             bool m_bDisplayHideMyPet;                               // +0x13 "DisplayHideMyPet"
+
+#ifdef MS2_GMS2
+            bool m_bDisplayHideOtherPet;                            // +0x14 "DisplayHideOtherPet"
+#endif  // MS2_GMS2
             bool m_bDisplayHideSmartPush;                           // +0x14 "DisplayHideSmartPush"
             bool m_bDisplayHideHighlightMenu;                       // +0x15 "DisplayHideHighlightMenu"
         };
     };
+#ifndef MS2_GMS2
     short m_pad16;
+#endif  // !MS2_GMS2
     int m_n18;                                                      // +0x18 (default 0)
 };
 MS2_CHECK_SIZE(Unk_StatusState, 0x1c);

@@ -56,9 +56,15 @@ template <> unsigned char Unk_Read8<Unk_1402c44b0>(void* packet, Unk_1402c44b0 c
 
 // @0x140835210
 StateSyncObject::StateSyncObject(int nState)
+#ifndef MS2_GMS2
     : m_nState(nState), m_nSub(0), m_pos20(0, 0, 0), m_dir2c(0, 0, 0), m_nDirFlags(0), m_vel3c(0, 0, 0),
       m_pos48(0, 0, 0), m_n54(2), m_f58(0.0f), m_fTime(0.0f), m_n64(0), m_n68(0), m_n6c(0), m_pos78(0, 0, 0), m_n90(0),
       m_nA0(0x7fffffff), m_fA4(0.0f), m_nA8(0), m_nAC(0)
+#else   // MS2_GMS2
+    : m_nState(nState), m_nSub(0), m_n64(0), m_n6c(0), m_pos20(0, 0, 0), m_dir2c(0, 0, 0), m_nDirFlags(0), m_vel3c(0, 0, 0),
+      m_pos48(0, 0, 0), m_n54(2), m_f58(0.0f), m_fTime(0.0f), m_pos78(0, 0, 0), m_n90(0), m_gms98(0), m_nRequester(0), m_nPartner(0),
+      m_nAni(0), m_posEnd(0, 0, 0), m_posStart(0, 0, 0), m_nA0(0x7fffffff), m_gmsD0(0), m_fA4(0.0f), m_nA8(0), m_nAC(0)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -72,9 +78,11 @@ MS2Ptr<StateSyncObject> CreateStateSyncObject(int nState)
 {
     MS2Ptr<StateSyncObject> spState;
     switch (nState) {
+#ifndef MS2_GMS2
     case 0x3a:
         spState.AssignRaw(new StateSyncObjectCoupleEmotion(nState));
         break;
+#endif  // !MS2_GMS2
     case 0x3c:
         spState.AssignRaw(new StateSyncObjectMicroGameRps(nState));
         break;
@@ -114,6 +122,14 @@ void StateSyncObject::vfunc_1(COutputStream& kOut)
 {
     kOut.WriteUInt8(m_nState);
     kOut.WriteUInt8(m_nSub);
+
+#ifdef MS2_GMS2
+    WriteBits(m_optional, kOut);
+    if (m_optional[0]) {
+        kOut.WriteInt32(m_n64);
+        kOut.WriteInt16(m_n6c);
+    }
+#endif  // MS2_GMS2
     kOut.WriteVector3Short(reinterpret_cast<const Vector3&>(m_pos20));
     kOut.WriteShortDiv10(m_dir2c.z);
     kOut.WriteUInt8(m_nDirFlags);
@@ -125,6 +141,7 @@ void StateSyncObject::vfunc_1(COutputStream& kOut)
     kOut.WriteUInt8(m_n54);
     kOut.WriteShortDiv10(m_f58);
     kOut.WriteShortDivScaled(m_fTime, 1000);
+#ifndef MS2_GMS2
     WriteBits(m_optional, kOut);
     if (m_optional[0])
         kOut.WriteInt32(m_n64);
@@ -142,6 +159,29 @@ void StateSyncObject::vfunc_1(COutputStream& kOut)
         kOut.WriteInt32(m_n90);
         kOut.WriteUnicodeStringA(m_str98);
     }
+#else   // MS2_GMS2
+    if (m_optional[1]) {
+        kOut.WriteVector3(reinterpret_cast<const Vector3&>(m_pos78));
+        kOut.WriteUnicodeStringA(m_str88);
+    }
+    if (m_optional[2]) {
+        kOut.WriteInt32(m_n90);
+        kOut.WriteUnicodeStringA(m_str98);
+    }
+    if (m_optional[3])
+        kOut.WriteUnicodeStringA(m_str70);
+    if (m_optional[4]) {
+        kOut.WriteInt32(m_gms98);
+        kOut.WriteUnicodeStringA(m_gmsA0);
+    }
+    if (m_optional[5]) {
+        kOut.WriteInt32(m_nRequester);
+        kOut.WriteInt32(m_nPartner);
+        kOut.WriteUInt8(m_nAni);
+        kOut.WriteVector3(reinterpret_cast<const Vector3&>(m_posEnd));
+        kOut.WriteVector3(reinterpret_cast<const Vector3&>(m_posStart));
+    }
+#endif  // !MS2_GMS2
     kOut.WriteInt32(m_nA0);
 }
 
@@ -149,6 +189,14 @@ void StateSyncObject::vfunc_1(COutputStream& kOut)
 void StateSyncObject::vfunc_2(CInPacket& kIn)
 {
     m_nSub = Unk_Read8(&kIn, Unk_1402c44b0());
+
+#ifdef MS2_GMS2
+    ReadBits(m_optional, kIn);
+    if (m_optional[0]) {
+        m_n64 = kIn.ReadInt32();
+        m_n6c = kIn.ReadInt16();
+    }
+#endif  // MS2_GMS2
     reinterpret_cast<Vector3&>(m_pos20) = kIn.ReadVector3Short();
     m_dir2c.z = kIn.ReadShortDiv10();
     m_nDirFlags = kIn.ReadUInt8();
@@ -157,9 +205,14 @@ void StateSyncObject::vfunc_2(CInPacket& kIn)
         m_vel3c.y = kIn.ReadFloat();
     }
     reinterpret_cast<Vector3&>(m_pos48) = kIn.ReadVector3Short();
+#ifndef MS2_GMS2
     m_n54 = Unk_Read8(&kIn, Unk_140203550<unsigned char>(0, 0x13));
+#else   // MS2_GMS2
+    m_n54 = Unk_Read8(&kIn, Unk_140203550<unsigned char>(0, 0x12));
+#endif  // !MS2_GMS2
     m_f58 = kIn.ReadShortDiv10();
     m_fTime = kIn.ReadShortDivScaled(1000);
+#ifndef MS2_GMS2
     ReadBits(m_optional, kIn);
     if (m_optional[0])
         m_n64 = kIn.ReadInt32();
@@ -177,6 +230,29 @@ void StateSyncObject::vfunc_2(CInPacket& kIn)
         m_n90 = kIn.ReadInt32();
         m_str98 = kIn.ReadUnicodeStringA();
     }
+#else   // MS2_GMS2
+    if (m_optional[1]) {
+        reinterpret_cast<Vector3&>(m_pos78) = kIn.ReadVector3();
+        m_str88 = kIn.ReadUnicodeStringA();
+    }
+    if (m_optional[2]) {
+        m_n90 = kIn.ReadInt32();
+        m_str98 = kIn.ReadUnicodeStringA();
+    }
+    if (m_optional[3])
+        m_str70 = kIn.ReadUnicodeStringA();
+    if (m_optional[4]) {
+        m_gms98 = kIn.ReadInt32();
+        m_gmsA0 = kIn.ReadUnicodeStringA();
+    }
+    if (m_optional[5]) {
+        m_nRequester = kIn.ReadInt32();
+        m_nPartner = kIn.ReadInt32();
+        m_nAni = kIn.ReadUInt8();
+        reinterpret_cast<Vector3&>(m_posEnd) = kIn.ReadVector3();
+        reinterpret_cast<Vector3&>(m_posStart) = kIn.ReadVector3();
+    }
+#endif  // !MS2_GMS2
     m_nA0 = kIn.ReadInt32();
 }
 
@@ -185,6 +261,7 @@ void StateSyncObject::vfunc_2(CInPacket& kIn)
 // @0x140836250
 void StateSyncObject::FUN_140836250(COutputStream& kOut)
 {
+#ifndef MS2_GMS2
     m_optional.Reset();
     if (m_n64 != 0)
         m_optional.Set(0, true);
@@ -198,6 +275,17 @@ void StateSyncObject::FUN_140836250(COutputStream& kOut)
         m_optional.Set(4, true);
     if (m_n90 != 0)
         m_optional.Set(5, true);
+#else   // MS2_GMS2
+    m_optional.Reset();
+    if (m_n64 != 0)
+        m_optional.Set(0, true);
+    if (m_str88.GetLength() > 1)
+        m_optional.Set(1, true);
+    if (m_n90 != 0)
+        m_optional.Set(2, true);
+    if (!m_str70.IsEmpty())
+        m_optional.Set(3, true);
+#endif  // !MS2_GMS2
 
     bool bAxisX = m_vel3c.x == -1.0f || m_vel3c.x == 0.0f || m_vel3c.x == 1.0f;
     bool bAxisY = m_vel3c.y == -1.0f || m_vel3c.y == 0.0f || m_vel3c.y == 1.0f;

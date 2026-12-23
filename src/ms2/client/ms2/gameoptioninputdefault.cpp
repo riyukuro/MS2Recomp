@@ -75,6 +75,11 @@ public:
 
 UIMainPlayerInfo* FindMainPlayerInfo(int nUiId);
 UIGameOptionDialog* FindGameOptionDialog(int nDialogId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIGameOptionDialog*, FindGameOptionDialog, UIGameOptionDialog, int)
+#endif  // MS2_GMS2
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 MS2InputService* FUN_140a58540();
 class Unk_SingletonObj* FUN_140939a10();   // C3: was FUN_140939a10
@@ -470,8 +475,21 @@ void CGameOptionInputDefault::ResetKeysToDefault(int nPadKind)
         }
         if (bDefault)
         {
+#ifndef MS2_GMS2
             CString strPath("./Data/Xml/Table/default/DefaultKey.xml");
             GetKeyTable()->FUN_1414297e0(strPath, 0);
+#else   // MS2_GMS2
+            // with this feature the player picks a key layout in a window instead
+            if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc2))
+            {
+                TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4f6b);
+            }
+            else
+            {
+                CString strPath("./Data/Xml/Table/default/DefaultKey.xml");
+                GetKeyTable()->FUN_1414297e0(strPath, 0);
+            }
+#endif  // !MS2_GMS2
         }
         UIMainPlayerInfo* pInfo = FindMainPlayerInfo(0x4e5f);
         if (pInfo != 0)
@@ -589,7 +607,7 @@ void CGameOptionInputDefault::BackupKeys()
 MS2_REPLACE_METHOD(0x141252910, CGameOptionInputDefault, BackupKeys, 38, 0x7A1FD070);
 
 // @0x141252940
-void CGameOptionInputDefault::FUN_141252940()
+void /*GMS2 __forceinline void*/ CGameOptionInputDefault::FUN_141252940()
 {
     if (m_nId == 9)
         GetKeyTable()->RestoreKeysFromBackup();
@@ -621,6 +639,10 @@ void CGameOptionInputDefault::FUN_141252970()
 }
 MS2_REPLACE_METHOD(0x141252970, CGameOptionInputDefault, FUN_141252970, 355, 0xF2819452);
 
+
+#ifdef MS2_GMS2
+inline int CKeyTable::FUN_140a700b0() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1a8); }
+#endif  // MS2_GMS2
 // @0x141252ae0
 void CGameOptionInputDefault::FUN_141252ae0()
 {
@@ -671,27 +693,27 @@ int CGameOptionInputDefault::FUN_141252d40(int nKey)
 {
     if (GetKeyTable()->FUN_141430b10(m_spEdit->m_nAction) != 0 && GetKeyTable()->IsGamepadShoulderKey(nKey) == 0)
     {
-        FUN_141252840(0x853);
+        FUN_141252840(0x853 /*GMS2 0x873*/);
         return 0;
     }
     if (GetKeyTable()->IsGamepadShoulderKey(nKey) != 0 &&
         GetKeyTable()->FUN_141430b10(GetKeyTable()->GetKeyAction(nKey)) != 0 &&
         GetKeyTable()->FUN_141430b10(m_spEdit->m_nAction) == 0)
     {
-        FUN_141252840(0x853);
+        FUN_141252840(0x853 /*GMS2 0x873*/);
         return 0;
     }
     if (m_spEdit->m_nPriority == 2)
     {
         if (nKey < 0x91)
         {
-            FUN_141252840(0x855);
+            FUN_141252840(0x855 /*GMS2 0x875*/);
             return 0;
         }
     }
     else if (GetKeyTable()->IsGamepadKey(nKey) != 0)
     {
-        FUN_141252840(0x854);
+        FUN_141252840(0x854 /*GMS2 0x874*/);
         return 0;
     }
     return 1;

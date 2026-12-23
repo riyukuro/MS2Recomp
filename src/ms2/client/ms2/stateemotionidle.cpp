@@ -65,18 +65,30 @@ static CString s_strStun2 = "stun";
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x64];
     int m_n64;
+#else   // MS2_GMS2
+    char m_pad_00[0x24];
+    int m_n64;   // +0x24
+#endif  // !MS2_GMS2
 };
 
 // MS2Ptr<StateSyncObject> argument of slots 22/28 (a state request): +0x1c state sub id, +0x64 emotion id.
 class StateSyncObject : public CPtred
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_18[4];
     int m_n1c;
     char m_pad_20[0x44];
     int m_n64;
+#else   // MS2_GMS2
+    char m_pad_18[0x4];
+    int m_n1c;   // +0x1c
+    char m_pad_20[0x4];
+    int m_n64;   // +0x24
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(StateSyncObject, m_n64, 0x64);
 
@@ -226,9 +238,9 @@ void StateEmotion::vfunc_4(StateData* pData)
             return;
         if (reinterpret_cast<SkillData*>(spRow.operator->())->GetMainType() != 0xe)
             return;
-        m_strAnim = reinterpret_cast<SkillData*>(spRow.operator->())->GetParamStr();
-        reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670330((float)spRow.operator->()->m_nOffsetNameTag);
-        reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670360((float)spRow.operator->()->m_nOffsetNameTag);
+        m_strAnim = reinterpret_cast<SkillData*>(spRow.operator->())->GetParamStr /*GMS2 GetEmotion*/();
+        reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670330((float)spRow.operator->()->m_nOffsetNameTag /*GMS2 m_basic.m_kinds.m_fOffsetNameTag*/);
+        reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670360((float)spRow.operator->()->m_nOffsetNameTag /*GMS2 m_basic.m_kinds.m_fOffsetHPBar*/);
         reinterpret_cast<PCBase*>(m_pOwner)->FUN_14166ef10(m_strAnim, 1, 0, false);
         FUN_1417b92a0();
         m_strLoop.Empty();
@@ -673,10 +685,10 @@ void StateEmotionIdle::vfunc_4(StateData* pData)
             m_pOwner->vfunc_59(1, 0, 0, 0);
             return;
         }
-        m_strAnim = reinterpret_cast<SkillData*>(spRow.operator->())->GetParamStr();
+        m_strAnim = reinterpret_cast<SkillData*>(spRow.operator->())->GetParamStr /*GMS2 GetEmotion*/();
         reinterpret_cast<PCBase*>(m_pOwner)->FUN_14166ef10(m_strAnim, 1, 0, false);
-        reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670330((float)spRow.operator->()->m_nOffsetNameTag);
-        reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670360((float)spRow.operator->()->m_nOffsetNameTag);
+        reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670330((float)spRow.operator->()->m_nOffsetNameTag /*GMS2 m_basic.m_kinds.m_fOffsetNameTag*/);
+        reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670360((float)spRow.operator->()->m_nOffsetNameTag /*GMS2 m_basic.m_kinds.m_fOffsetHPBar*/);
         m_strNext.Empty();
         if (reinterpret_cast<PCBase*>(m_pOwner)->GetEmotionAnimation((void*)&m_strAnim, m_strNext, 1))
         {

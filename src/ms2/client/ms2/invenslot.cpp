@@ -47,6 +47,10 @@
 #include "ms2/client/ms2/uimessageboxdata.h"
 #include "ms2/placeholder/chomeprivilege.h"
 #include "ms2/client/ms2/mypc.h"
+
+#ifdef MS2_GMS2
+int IsSubtype2ItemId(int nItemId);                          // commonfiles/itemdata.cpp
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/skilloverlapcompare.h"
 #include "ms2/client/ms2/store.h"
 #include "ms2/client/ms2/storeslot.h"
@@ -85,6 +89,10 @@
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/commonfiles/itembreakmanager.h"
 #include "ms2/commonfiles/jobsystem.h"
+
+#ifdef MS2_GMS2
+CStringW FUN_14016a730(const char* sz, int nCodePage);
+#endif  // MS2_GMS2
 #include "ms2/placeholder/gfxmanager.h"
 #include "ms2/placeholder/asmousecursor.h"
 #include "ms2/client/ms2/instrumentmanager.h"
@@ -139,7 +147,13 @@ template <class T> T* Unk_BreakDialog(int nId);   // C3: was FUN_1405344f0
 class Unk_McInventoryDialog   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     void AddFlags(unsigned int);
+#else   // MS2_GMS2
+    void AddFlags(unsigned int n) { m_19c |= n; }
+    char m_pad[0x198];
+    unsigned int m_19c;                                         // +0x198
+#endif  // !MS2_GMS2
 };
 
 // The quest event dispatcher (GetQuestEventDispatcher) the slot registers with.
@@ -417,7 +431,7 @@ MS2_REPLACE(0x1414045D0, ShowSwapStoreCountInput, 478, 0xED9C79B9);
 void PlayItemSound(MS2Ptr<CItemData> spData)
 {
     if (spData.get() != 0)
-        TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), spData->GetMaterialSoundName(), CString(""), 0, 0,
+        TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), spData->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, 0,
             1.0f, 0);
 }
 MS2_REPLACE(0x1414047C0, PlayItemSound, 288, 0x8BC70F5B);
@@ -452,20 +466,28 @@ void AddCooldownKeys(ATL::CAtlArray<CString>* pArr, int nSkillId)
     if (pPc == 0)
         return;
     int nId = nSkillId;
+#ifndef MS2_GMS2
     ((class Unk_IsSkillBook*)((class PC*)(class MyPC*)(pPc))->GetJobSystem());
     MS2Ptr<SkillData> spSkill(const_cast<MS2Ptr<SkillData>&&>(static_cast<const MS2Ptr<SkillData>&>(JobSystem::GetSkillData(nId))));
+#else   // MS2_GMS2
+    MS2Ptr<SkillData> spSkill = ((JobSystem*)((class PC*)(class MyPC*)(pPc))->GetJobSystem())->GetSkillData(nId);
+#endif  // !MS2_GMS2
     if (!spSkill)
         return;
     MS2Ptr<SkillLevelData> spLevel(0);
     if (pPc->IsRiding() != 0)
+#ifndef MS2_GMS2
         spLevel = spSkill->GetLevelData(1);
+#else   // MS2_GMS2
+        spLevel = SkillDataTable::GetSkillLevelData(nId, 1);
+#endif  // !MS2_GMS2
     else
         spLevel = ((class Unk_IsSkillBook*)((class PC*)(class MyPC*)(pPc))->GetJobSystem())->vfunc_1(nId);
     if (!spLevel)
         return;
-    if (spSkill->m_condition.m_nUseCoolDownShowUI == 0)
+    if (spSkill /*GMS2 spLevel*/->m_condition.m_nUseCoolDownShowUI /*GMS2 m_beginCondition.m_nUseCoolDownShowUI*/ == 0)
         return;
-    ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)(void*)(pArr))->Add(FUN_140719210(spSkill->m_nCooldownGroupID));
+    ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)(void*)(pArr))->Add(FUN_140719210(spSkill->m_nCooldownGroupID /*GMS2 m_basic.m_stateAttr.m_nCooldownGroupID*/));
     ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)(void*)(pArr))->Add(FUN_140719210(nId));
 }
 MS2_REPLACE(0x1414049C0, AddCooldownKeys, 670, 0x0CFBAC74);
@@ -497,21 +519,34 @@ bool NotifyCooldownStart(int nSkillId, unsigned __int64 nKey, Scaleform::GFx::Va
     MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)
         return false;
+#ifndef MS2_GMS2
     ((class Unk_IsSkillBook*)((class PC*)(class MyPC*)(pPc))->GetJobSystem());
     MS2Ptr<SkillData> spSkill(const_cast<MS2Ptr<SkillData>&&>(static_cast<const MS2Ptr<SkillData>&>(JobSystem::GetSkillData(nSkillId))));
+#else   // MS2_GMS2
+    MS2Ptr<SkillData> spSkill = ((JobSystem*)((class PC*)(class MyPC*)(pPc))->GetJobSystem())->GetSkillData(nSkillId);
+#endif  // !MS2_GMS2
     if (!spSkill)
         return false;
     MS2Ptr<SkillLevelData> spLevel(0);
     if (pPc->IsRiding() != 0)
+#ifndef MS2_GMS2
         spLevel = spSkill->GetLevelData(1);
+#else   // MS2_GMS2
+        spLevel = SkillDataTable::GetSkillLevelData(nSkillId, 1);
+#endif  // !MS2_GMS2
     else
         spLevel = ((class Unk_IsSkillBook*)((class PC*)(class MyPC*)(pPc))->GetJobSystem())->vfunc_1(nSkillId);
     if (!spLevel)
         return false;
-    if (spSkill->m_condition.m_nUseCoolDownShowUI == 0)
+    if (spSkill /*GMS2 spLevel*/->m_condition.m_nUseCoolDownShowUI /*GMS2 m_beginCondition.m_nUseCoolDownShowUI*/ == 0)
         return false;
+#ifndef MS2_GMS2
     int nGroup = GetCooldownGroupFromKey(nKey);
     if ((nGroup != 0 && nGroup == (int)spSkill->GetCooldownGroupId()) || (nKey != 0 && nKey == spSkill->GetCooldownKey()))
+#else   // MS2_GMS2
+    unsigned __int64 nGroup = nKey >> 32;
+    if ((nGroup != 0 && (unsigned)nGroup == spSkill->m_basic.m_stateAttr.m_nCooldownGroupID) || (nKey != 0 && nKey == spSkill->m_basic.m_stateAttr.m_nCooldownKey))
+#endif  // !MS2_GMS2
     {
         if (pValue->IsObject())
         {
@@ -526,7 +561,11 @@ bool NotifyCooldownStart(int nSkillId, unsigned __int64 nKey, Scaleform::GFx::Va
                 if (nByItem != 0)
                     fCool = fTotal;
                 else
+#ifndef MS2_GMS2
                     fCool = spLevel->GetCooldown();
+#else   // MS2_GMS2
+                    fCool = spLevel->m_beginCondition.m_fCooldownTime;
+#endif  // !MS2_GMS2
                 script.FUN_140e5bf20(s_strOnCooldownStart, fRemain, fCool);
                 return true;
             }
@@ -545,21 +584,34 @@ bool NotifyCooldownEnd(int nSkillId, unsigned __int64 nKey, Scaleform::GFx::Valu
     MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)
         return false;
+#ifndef MS2_GMS2
     ((class Unk_IsSkillBook*)((class PC*)(class MyPC*)(pPc))->GetJobSystem());
     MS2Ptr<SkillData> spSkill(const_cast<MS2Ptr<SkillData>&&>(static_cast<const MS2Ptr<SkillData>&>(JobSystem::GetSkillData(nSkillId))));
+#else   // MS2_GMS2
+    MS2Ptr<SkillData> spSkill = ((JobSystem*)((class PC*)(class MyPC*)(pPc))->GetJobSystem())->GetSkillData(nSkillId);
+#endif  // !MS2_GMS2
     if (!spSkill)
         return false;
     MS2Ptr<SkillLevelData> spLevel(0);
     if (pPc->IsRiding() != 0)
+#ifndef MS2_GMS2
         spLevel = spSkill->GetLevelData(1);
+#else   // MS2_GMS2
+        spLevel = SkillDataTable::GetSkillLevelData(nSkillId, 1);
+#endif  // !MS2_GMS2
     else
         spLevel = ((class Unk_IsSkillBook*)((class PC*)(class MyPC*)(pPc))->GetJobSystem())->vfunc_1(nSkillId);
     if (!spLevel)
         return false;
-    if (CFeatureManager::GetInstance()->IsFeatureEnabled(0xca) == false && spSkill->m_condition.m_nUseCoolDownShowUI == 0)
+    if (CFeatureManager::GetInstance()->IsFeatureEnabled(0xca) == false && spSkill /*GMS2 spLevel*/->m_condition.m_nUseCoolDownShowUI /*GMS2 m_beginCondition.m_nUseCoolDownShowUI*/ == 0)
         return false;
+#ifndef MS2_GMS2
     int nGroup = GetCooldownGroupFromKey(nKey);
     if ((nGroup != 0 && nGroup == (int)spSkill->GetCooldownGroupId()) || (nKey != 0 && nKey == spSkill->GetCooldownKey()))
+#else   // MS2_GMS2
+    unsigned __int64 nGroup = nKey >> 32;
+    if ((nGroup != 0 && (unsigned)nGroup == spSkill->m_basic.m_stateAttr.m_nCooldownGroupID) || (nKey != 0 && nKey == spSkill->m_basic.m_stateAttr.m_nCooldownKey))
+#endif  // !MS2_GMS2
     {
         if (pValue->IsObject())
         {
@@ -671,6 +723,11 @@ void InvenSlot::SetItemUid(__int64 nItemUid)
 }
 MS2_REPLACE_METHOD(0x141405A30, InvenSlot, SetItemUid, 28, 0x932389C7);
 
+#ifdef MS2_GMS2
+int GetSlotType(CString strName);                   // the number of a slot name
+CString GetSlotName(int nType);                     // its name
+#endif  // MS2_GMS2
+
 // MS2-FUNCTIONAL: equivalent control flow; branch order / temporaries differ (not tuned)
 // @0x141405a60
 int InvenSlot::FUN_141405a60(CItem* pItem, int nSlot)
@@ -681,17 +738,21 @@ int InvenSlot::FUN_141405a60(CItem* pItem, int nSlot)
         return false;
     if (pItem->IsExpired())
         return false;
+#ifndef MS2_GMS2
     if (pItem->FUN_140526c30() == 0)
+#else   // MS2_GMS2
+    if (pItem->GetEquipSlotName().IsEmpty())
+#endif  // !MS2_GMS2
         return false;
     FittingDollPC* pDoll = ((class FittingDollPC*)GetMyPC((class Unk_QueryObj*)(reinterpret_cast<Unk_IsNetObject*>(WorldService::GetInstance()->FUN_141bd1530(DAT_143af25f0)))));
     if (pDoll == 0)
         return false;
-    if (nSlot != 0 && pItem->GetData()->GetModelOrEmpty()->HasGroupType(nSlot) == false)
+    if (nSlot != 0 /*GMS2 0x14*/ && pItem->GetData()->GetModelOrEmpty()->HasGroupType(nSlot) == false)
     {
         FUN_14121b840(0x10);
         return false;
     }
-    int nType = nSlot == 0 ? FUN_141420a70(pItem, (class AvatarPC*)(pDoll)) : nSlot;
+    int nType = nSlot == 0 /*GMS2 0x14*/ ? FUN_141420a70(pItem, (class AvatarPC*)(pDoll)) : nSlot;
     if (pItem->GetData()->FUN_14053d460())
         nType = 5;
     else if (pItem->GetData()->FUN_14053d2b0())
@@ -703,7 +764,11 @@ int InvenSlot::FUN_141405a60(CItem* pItem, int nSlot)
         packet.WriteUInt8(2);
         packet.WriteInt64((__int64)pDoll->FUN_14121c6c0());
         packet.WriteInt64(pItem->GetItemUid());
+#ifndef MS2_GMS2
         packet.WriteUInt8((unsigned char)nType);
+#else   // MS2_GMS2
+        packet.WriteUnicodeString(FUN_14016a730(GetSlotName(nType), 0));
+#endif  // !MS2_GMS2
         FUN_140710590(packet);
     }
     else
@@ -715,6 +780,10 @@ int InvenSlot::FUN_141405a60(CItem* pItem, int nSlot)
 MS2_REPLACE_METHOD(0x141405A60, InvenSlot, FUN_141405a60, 573, 0xE7C18AAB);
 
 // MS2-FUNCTIONAL: equivalent control flow; branch order / temporaries differ (not tuned)
+
+#ifdef MS2_GMS2
+int IsType2ItemId(int nItemId);   // itemdata.cpp
+#endif  // MS2_GMS2
 // @0x141405cb0
 void InvenSlot::vfunc_6(void* p)
 {
@@ -723,7 +792,11 @@ void InvenSlot::vfunc_6(void* p)
     if (spItem == 0)
         return;
     int nItemId = spItem->GetItemId();
+#ifndef MS2_GMS2
     if (spItem->GetData()->GetType() == 2 || spItem->GetData()->GetType() == 0x18)
+#else   // MS2_GMS2
+    if (IsType2ItemId(nItemId))
+#endif  // !MS2_GMS2
         ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)(void*)(static_cast<ATL::CAtlArray<CString>*>(p)))->Add(FUN_140719210(nItemId));
     AddCooldownKeys(static_cast<ATL::CAtlArray<CString>*>(p), spItem->GetData()->GetSkillId());
 }
@@ -888,7 +961,7 @@ int InvenSlot::vfunc_13()
         if (TSingleton<CUIService>::GetInstance()->IsDialogClosed((eUIClassID)0x4e3b) == 0)
         {
             int nSlot = FUN_1414056b0(spItem);
-            g_143ab2a90.FUN_140a621c0(GetItemUid(), 0, nSlot);
+            g_143ab2a90.FUN_140a621c0(GetItemUid(), 0 /*GMS2 0x14*/, nSlot);
         }
     }
     else if (spItem->GetData()->FUN_14053c8b0())
@@ -960,6 +1033,7 @@ int InvenSlot::vfunc_14()
     case 7:
         if (spItem->GetData()->FUN_14053e460())
         {
+#ifndef MS2_GMS2
             __int64 nUid = 0;
             int nSkillId = FUN_141769320(MS2Ptr<CItemData>((CItemData*)spItem->GetData()));
             if (spItem->GetData()->IsRideItem() && spItem->HasCubeTextureMesh() != 0)
@@ -979,6 +1053,28 @@ int InvenSlot::vfunc_14()
                 nUid = 0;
             else
                 nUid = spItem->GetItemUid();
+#else   // MS2_GMS2
+            __int64 nUid = 0;
+            int nSkillId = reinterpret_cast<Unk_GmsItem*>(spItem.get())->F_14033aa90();
+            if (spItem->HasCubeTextureMesh() != 0)
+            {
+                if (spItem->HasUgcId() == 0)
+                {
+                    FUN_140d73bc0(0x2fc, 0, 0, CStringW(L""));
+                    return 0;
+                }
+                nUid = spItem->GetItemUid();
+            }
+            else if (reinterpret_cast<Unk_GmsItem*>(spItem.get())->F_1403387d0() != 0)
+            {
+                int bUseItem = 0;
+                MS2Ptr<SkillLevelData> spLevel = SkillDataTable::GetSkillLevelData(nSkillId, 1);
+                if (spLevel != 0)
+                    bUseItem = spLevel->m_consume.m_bUseItem;
+                if (IsSubtype2ItemId(spItem->GetItemId()) == 0 || bUseItem != 0)
+                    nUid = spItem->GetItemUid();
+            }
+#endif  // !MS2_GMS2
             int nPage = ((class CKeyTable*)GetKeyTable())->FUN_140a700b0();
             FUN_14092fac0(nSkillId, spItem->GetItemId(), nUid, nPage);
         }
@@ -986,7 +1082,7 @@ int InvenSlot::vfunc_14()
     case 6:
     {
         int nSlot = FUN_1414056b0(spItem);
-        g_143ab2a90.FUN_140a621c0(GetItemUid(), 0, nSlot);
+        g_143ab2a90.FUN_140a621c0(GetItemUid(), 0 /*GMS2 0x14*/, nSlot);
         break;
     }
     case 5:
@@ -994,7 +1090,7 @@ int InvenSlot::vfunc_14()
         int bCodi = 0;
         if (spItem->HasSkin() != 0)
             bCodi = 1;
-        g_143ab2a90.FUN_140a621c0(GetItemUid(), 0, bCodi);
+        g_143ab2a90.FUN_140a621c0(GetItemUid(), 0 /*GMS2 0x14*/, bCodi);
         break;
     }
     case 8:
@@ -1320,7 +1416,7 @@ int InvenSlot::vfunc_21()
     if (spItem.get() != 0)
     {
         TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"),
-            spItem->GetData()->GetMaterialSoundName(), CString(""), 0, 0, 1.0f, 0);
+            spItem->GetData()->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, 0, 1.0f, 0);
         UIInventoryDialog* pInventory = Unk_BreakDialog<UIInventoryDialog>(0x4e2d);
         if (pInventory != 0)
             pInventory->FUN_14199bc00();
@@ -1889,13 +1985,13 @@ static void FUN_14140cb90(__int64 nUid, int nItemId, int nCount, int nMax, int n
         int nType;
         if (nMax > 1)
         {
-            nType = 0x12;
+            nType = 0x12 /*GMS2 0x11*/;
             strText = nQuest != 0 ? FUN_14028dfa0<CStringW>(CStringW(L"s_msg_quest_item_sell_stack"), FUN_14140c2b0(spItem))
                                   : GetStringCommonByKey(L"s_msg_item_sell");
         }
         else
         {
-            nType = 0x11;
+            nType = 0x11 /*GMS2 0x10*/;
             strText = FUN_14028dfa0<CStringW>(CStringW(L"s_msg_quest_item_sell"), FUN_14140c2b0(spItem));
         }
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(nType, strText, 0, s_strSell);
@@ -2322,9 +2418,15 @@ MS2_REPLACE_METHOD(0x14140F5B0, InventorySlotBag, RefreshSlotForItem, 99, 0x1FDD
 int InventorySlotBag::FindSlotBySearch(CStringW strSearch)
 {
     int nResult = -1;
+#ifndef MS2_GMS2
     for (std::pair<const int, CString> entry : m_slots)
     {
         InvenSlot* pSlot = reinterpret_cast<InvenSlot*>(AsDragSlot(reinterpret_cast<NotifyContext::BindData*>(GetSlotByName(entry.second))));
+#else   // MS2_GMS2
+    for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos))
+    {
+        InvenSlot* pSlot = reinterpret_cast<InvenSlot*>(AsDragSlot(reinterpret_cast<NotifyContext::BindData*>(GetSlotByName(m_slots.GetValueAt(pos)))));
+#endif  // !MS2_GMS2
         if (pSlot != 0)
         {
             int nIndex = pSlot->MatchSearchName(strSearch);
@@ -2344,9 +2446,17 @@ MS2_REPLACE_METHOD(0x14140F620, InventorySlotBag, FindSlotBySearch, 363, 0x78F08
 ASDataProvider InventorySlotBag::GetSlotNames()
 {
     ASDataProvider arrNames(2);
+#ifndef MS2_GMS2
     for (std::pair<const int, CString> entry : m_slots)
+#else   // MS2_GMS2
+    for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos))
+#endif  // !MS2_GMS2
     {
+#ifndef MS2_GMS2
         arrNames.PushString(entry.second);
+#else   // MS2_GMS2
+        arrNames.PushString(m_slots.GetValueAt(pos));
+#endif  // !MS2_GMS2
     }
     return ASDataProvider(arrNames);
 }

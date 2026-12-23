@@ -17,7 +17,7 @@
 // ---- unit-local views of exe objects ----
 class Unk_WpInt { public: int m_n; char m_pad_04[0x54]; };          // one value of the client constants
 class Unk_WpConsts { public:
-    char m_pad_0000[0x8948];
+    char m_pad_0000[0x8948 /*GMS2 0x8fd0*/];
     Unk_WpInt m_8948;
     Unk_WpInt m_89a0;
     Unk_WpInt m_89f8;

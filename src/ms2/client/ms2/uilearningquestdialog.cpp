@@ -47,6 +47,7 @@ class TiXmlElement { public:
 private:
     void* m_pad[18];
 };
+#ifndef MS2_GMS2
 class TiXmlDeclaration { public:
     TiXmlDeclaration(const char* pszVersion, const char* pszEncoding, const char* pszStandalone);   // 0x1408704d0
     virtual ~TiXmlDeclaration();                                            // 0x14081ad20
@@ -54,6 +55,9 @@ private:
     void* m_08; void* m_10; void* m_18; void* m_20; void* m_28; void* m_30; void* m_38;
     void* m_40; void* m_48; void* m_50; void* m_58; void* m_60; void* m_68;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/tixmldeclaration_gms2.h"
+#endif  // !MS2_GMS2
 class CFileSystem;
 CFileSystem* GetFileSystem();
 class CFileSystem   // C3: member view for the former free stand-ins
@@ -104,7 +108,20 @@ UIQuestEventDispatcher* GetQuestEventDispatcher();
 void* FUN_140764020();   // C3: was FUN_140764020
 typedef MS2Ptr<CLearningQuestData> LqPtr;
 typedef ATL::CAtlArray<LqPtr> LqArray;
+#ifndef MS2_GMS2
 namespace Common { template <class T> int FindElement(const ATL::CAtlArray<T>& arr, const T& v); }   // C3: was FUN_1402bacf0; index of the value (-1 when absent)
+#else   // MS2_GMS2
+namespace Common
+{
+template <class T> __forceinline int FindElement(const ATL::CAtlArray<T>& arr, const T& v)   // index of the value, -1 = absent
+{
+    for (int i = 0; i < (int)arr.GetCount(); i++)
+        if (arr[i] == v)
+            return i;
+    return -1;
+}
+}
+#endif  // !MS2_GMS2
 static int FUN_140ea3980(const void* pA, const void* pB);
 
 // @0x140ea0850
@@ -229,12 +246,16 @@ void UILearningQuestDialog::SetQuestData(int bPickCategory)
     {
         ASObj rewardAccept(2);
         ASObj rewardComplete(2);
+#ifndef MS2_GMS2
         for (__int64 i = 0; (size_t)i < spQuest->m_rewards.size(); ++i)
         {
             const CQuestData::QuestRewardItem& item = spQuest->m_rewards[i];
             CString strBound = m_1a8.BindNewItem(item.m_itemId, item.m_count, item.m_job);
             rewardAccept.SetStringMember((const char*)StringFormat<unsigned __int64>("reward{0}", reinterpret_cast<const unsigned __int64&>(i)), strBound);
         }
+#else   // MS2_GMS2
+        BuildCompleteReward(spQuest->m_accept, rewardAccept);
+#endif  // !MS2_GMS2
         BuildCompleteReward(spQuest->m_complete, rewardComplete);
         data.FUN_1409eb270("rewardAccept", rewardAccept);
         data.FUN_1409eb270("rewardComplete", rewardComplete);
@@ -505,11 +526,11 @@ void UILearningQuestDialog::BuildQuestTree(ASObj& rOut)
         unsigned nNew = 1;
         m_310.Lookup(nFirst, nNew);
         m_310.SetAt(nFirst, 0);
-        node.SetWStringMember("label", GetChapterName(nChapter));
-        node.SetIntMember("type", nType);
-        node.FUN_1409c0dc0("rendererClassName", "UILearningQuestDialog_renderer_category");
+        node.SetWStringMember /*GMS2 node.PutWString*/("label", GetChapterName(nChapter));
+        node.SetIntMember /*GMS2 node.PutInt*/("type", nType);
+        node.FUN_1409c0dc0 /*GMS2 node.PutString*/("rendererClassName", "UILearningQuestDialog_renderer_category");
         node.FUN_1409eb1d0("nodes", children);
-        node.SetIntMember("isNew", nNew);
+        node.SetIntMember /*GMS2 node.PutInt*/("isNew", nNew);
         nNode++;
         for (size_t k = 0; k < quests.GetCount(); k++)
         {
@@ -517,9 +538,9 @@ void UILearningQuestDialog::BuildQuestTree(ASObj& rOut)
                 continue;
             ASObj leaf(2);
             leaf.SetMemberUInt("id", quests[k]);
-            leaf.SetIntMember("guide", nFirst);
-            leaf.SetWStringMember("label", GetQuestName(quests[k]));
-            leaf.FUN_1409c0dc0("rendererClassName", "UILearningQuestDialog_renderer_contents");
+            leaf.SetIntMember /*GMS2 leaf.PutInt*/("guide", nFirst);
+            leaf.SetWStringMember /*GMS2 leaf.PutWString*/("label", GetQuestName(quests[k]));
+            leaf.FUN_1409c0dc0 /*GMS2 leaf.PutString*/("rendererClassName", "UILearningQuestDialog_renderer_contents");
             children.PushObj(leaf);
             if ((int)quests[k] == m_194)
                 nSelected = nNode;
@@ -531,7 +552,7 @@ void UILearningQuestDialog::BuildQuestTree(ASObj& rOut)
     root.FUN_140e35d00("type", 1);
     root.FUN_1409eb1d0("nodes", nodes);
     rOut.FUN_1409eb270("list", root);
-    rOut.SetIntMember("selectedIndex", nSelected);
+    rOut.SetIntMember /*GMS2 rOut.PutInt*/("selectedIndex", nSelected);
 }
 
 // @0x140ea3570

@@ -48,10 +48,19 @@ namespace CItemRemakeOptionUtil {
 class TStatInfo : public CPtred
 {
 public:
+#ifndef MS2_GMS2
     TStatInfo() : m_nKind(0), m_nId(-1), m_nValue(0) {}
+#else   // MS2_GMS2
+    TStatInfo() : m_nKind(0), m_nId(0), m_bRate(false), m_fValue(0.0f) {}
+#endif  // !MS2_GMS2
     int m_nKind;                                        // +0x18 0 = stat, 1 = special stat
     int m_nId;                                          // +0x1c the stat / special id
+#ifndef MS2_GMS2
     int m_nValue;                                       // +0x20
+#else   // MS2_GMS2
+    bool m_bRate;                                       // +0x20 the value is a rate
+    float m_fValue;                                     // +0x24
+#endif  // !MS2_GMS2
 };
 }
 MS2_CHECK_SIZE(CItemRemakeOptionUtil::TStatInfo, 0x28);
@@ -70,3 +79,27 @@ public:
     MS2SvrPtr<CIngredientContainer> m_spContainer;      // +0x18
 };
 MS2_CHECK_SIZE(CItemRemakeOptionIngredient, 0x28);
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_CItemRemakeOptionIngredient__ctor
+inline CItemRemakeOptionIngredient::CItemRemakeOptionIngredient()
+{
+    m_spContainer = new CIngredientContainer(3);
+}
+#endif
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+CStringW GetMainOptionText(MS2Ptr<CItem> spItem, bool bRange);   // the main option of an item (scroll window)
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_GetLockItemLevel
+inline unsigned GetLockItemLevel(MS2Ptr<CItem> item)
+{
+    if (item == 0 || !TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xa5))
+        return 0;
+    if (item->IsPetItem() != 0)
+        return 0;
+    return item->GetRarity();
+}
+#endif
+#endif  // MS2_GMS2

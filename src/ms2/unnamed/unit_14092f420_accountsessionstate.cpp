@@ -113,7 +113,7 @@ public:
     virtual void vfunc_128(); virtual void vfunc_129(); virtual void vfunc_130(); virtual void vfunc_131();
     virtual void vfunc_132(); virtual void vfunc_133(); virtual void vfunc_134(); virtual void vfunc_135();
     virtual void vfunc_136(); virtual void vfunc_137(); virtual void vfunc_138(); virtual void vfunc_139();
-    virtual void vfunc_140();
+    virtual void vfunc_140 /*GMS2 vfunc_140(); virtual void gms_vfunc_a*/();
     virtual unsigned vfunc_141();
 };
 class CFieldDataCli;
@@ -270,6 +270,12 @@ Unk_BonusBar* GetGameEventUserValueManager();
 bool FUN_140930d70();
 UIMainPlayerInfo* FindMainPlayerInfo(int nUiId);
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIMainPlayerInfo*, FindMainPlayerInfo_x, UIMainPlayerInfo, int)
+#define FindMainPlayerInfo FindMainPlayerInfo_x
+#endif  // MS2_GMS2
+
 extern GameEventUserValue DAT_143ab2fc0;
 extern GameEventUserValue DAT_143ab3010;
 #include "ms2/client/ms2/store.h"     // DAT_143ab2d80, the store table (CStore)
@@ -371,7 +377,7 @@ int FUN_14092f690(int nSkillId, int nItemId, __int64 nItemUid, int nSlot, int nK
         MS2Ptr<SkillData> spRow = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(nSkillId);
         if (spRow.IsNull())
             return 0;
-        if (spRow->FUN_1407e9de0())
+        if (spRow->FUN_1407e9de0 /*GMS2 m_basic.m_kinds.IsPassive*/())
         {
             FUN_141275260(0x9a7, 1, 1);
             return 0;
@@ -428,7 +434,7 @@ int FUN_14092fac0(int nSkillId, int nItemId, __int64 nItemUid, int nSlot)
         MS2Ptr<SkillData> spRow = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(nSkillId);
         if (spRow.IsNull())
             return 0;
-        if (spRow->FUN_1407e9de0())
+        if (spRow->FUN_1407e9de0 /*GMS2 m_basic.m_kinds.IsPassive*/())
         {
             FUN_141275260(0x9a7, 1, 1);
             return 0;
@@ -1045,6 +1051,10 @@ int FUN_140931890(ATL::CAtlArray<int>* pArray, unsigned short* pValue)
     return -1;
 }
 
+
+#ifdef MS2_GMS2
+#undef FindMainPlayerInfo
+#endif  // MS2_GMS2
 // @0x140931900
 UIMainPlayerInfo* FindMainPlayerInfo(int nUiId)
 {
@@ -1056,6 +1066,10 @@ UIMainPlayerInfo* FindMainPlayerInfo(int nUiId)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FindMainPlayerInfo FindMainPlayerInfo_x
+#endif  // MS2_GMS2
 
 // Template glue of the unit's containers (the exe holds the members its callers use; the full instantiation is a superset
 // that tools/tplpin.py pairs against the exe).

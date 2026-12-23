@@ -34,6 +34,7 @@ enum MergeSpecialOption : int {};
 //
 //
 
+#ifndef MS2_GMS2
 // A value range of one option (ctor 0x1405bea40).
 class CItemMergeOptionVariation : public CPtred
 {
@@ -52,6 +53,37 @@ public:
     int m_pad_24;
 };
 MS2_CHECK_SIZE(CItemMergeOptionVariation, 0x28);
+#else   // MS2_GMS2
+// GMS2: a range is given as numbers or as rates.
+template <class T> struct Unk_MergeRangeOf
+{
+    Unk_MergeRangeOf() : m_min(0), m_max(0) {}
+    void Set(T min, T max) { m_min = min; m_max = max; }
+    bool IsSet() const
+    {
+        if (m_min > m_max)
+            return false;
+        if (m_min == 0 && m_max == 0)
+            return false;
+        return true;
+    }
+    int IsInRange(T value) const
+    {
+        if (m_min > value)
+            return 0;
+        return m_max >= value;
+    }
+    T m_min;
+    T m_max;
+};
+class CItemMergeOptionVariation : public CPtred
+{
+public:
+    Unk_MergeRangeOf<__int64> m_range;              // +0x18 as numbers
+    Unk_MergeRangeOf<float> m_rate;                 // +0x28 as rates
+};
+MS2_GMS2_CHECK_SIZE(CItemMergeOptionVariation, 0x30);
+#endif  // !MS2_GMS2
 
 // The weighted pool of rolls of an option / a slot: a tree followed by the total weight (ctor 0x1405c3840 / 0x1405c3870).
 // One roll of a pool (0x18 bytes: the exe's tree node is 0x40, and ~pair -> ~entry -> ~MS2Ptr is three calls deep).
@@ -89,6 +121,7 @@ public:
 };
 MS2_CHECK_SIZE(Unk_MergeSpecialMap, 0x48);
 
+#ifndef MS2_GMS2
 class CItemMergeOption : public CPtred
 {
 public:
@@ -140,3 +173,55 @@ MS2_CHECK_OFFSET(CItemMergeOptionProxy, m_nMeso, 0x18);
 MS2_CHECK_OFFSET(CItemMergeOptionProxy, m_ingredients, 0x20);
 MS2_CHECK_OFFSET(CItemMergeOptionProxy, m_normal, 0x70);
 MS2_CHECK_OFFSET(CItemMergeOptionProxy, m_special, 0xb8);
+#else   // MS2_GMS2
+class CItemMergeOption : public CPtred
+{
+public:
+    CItemMergeOption() : m_nNormal(0x23), m_nSpecial(0), m_nStatic(0), m_kFirst() {}
+
+    int m_nNormal;                                  // +0x18 the stat id of a normal option, 0x23 for a special one
+    int m_nSpecial;                                 // +0x1c the special ability id (0 for a normal option)
+    int m_nStatic;                                  // +0x20 "isStaticOption"
+    CItemMergeOptionVariation m_kFirst;             // +0x28 the whole range (first min .. last max)
+    CItemMergeOptionVariation m_kSecond;            // +0x58 the best part of the range
+    CItemMergeOptionVariation m_kThird;             // +0x88 the last step
+    MergePoolRecord<CItemMergeOptionVariation> m_pool;   // +0xb8
+};
+MS2_GMS2_CHECK_SIZE(CItemMergeOption, 0xd0);
+
+class CItemMergeOptionData : public CPtred
+{
+public:
+    explicit CItemMergeOptionData(int nStep)
+        : m_nStep(nStep), m_nPart(-1), m_fMergeProb(0), m_nOptionPickNum(0), m_nConsumeMeso(0) {}
+    virtual ~CItemMergeOptionData();
+    bool Load(TiXmlElement* pSlot);                 // one <slot> of a <mergeStep>
+
+    int m_nStep;                                    // +0x18
+    int m_nPart;                                    // +0x1c "part", -1 for every part
+    float m_fMergeProb;                             // +0x20 "mergeProb"
+    int m_nOptionPickNum;                           // +0x24 "optionPickNum"
+    __int64 m_nConsumeMeso;                         // +0x28 "consumeMeso"
+    ATL::CAtlArray<unsigned> m_aPartLimit;          // +0x30 "partLimit"
+    CIngredientContainer m_ingredients;             // +0x50 "itemMaterial1", "itemMaterial2"
+    MergePoolRecord<CItemMergeOption> m_pool;       // +0x80
+    ATL::CAtlArray<MS2Ptr<CItemMergeOption> > m_aOptions;   // +0x98 the <option>s
+};
+MS2_GMS2_CHECK_SIZE(CItemMergeOptionData, 0xb8);
+
+class CItemMergeOptionProxy : public CPtred
+{
+public:
+    CItemMergeOptionProxy();
+    void Write(COutputStream& stream);
+    void Read(CInPacket& packet);
+
+    int m_nStep;                                    // +0x18 the merge step (1..5)
+    __int64 m_nMeso;                                // +0x20 the price
+    CIngredientContainer m_ingredients;             // +0x28 the needed ingredients
+    ATL::CAtlArray<int> m_values;                   // +0x58
+    ATL::CAtlMap<MergeNormalOption, CItemMergeOptionVariation> m_normal;    // +0x78 normal stat ranges
+    ATL::CAtlMap<MergeSpecialOption, CItemMergeOptionVariation> m_special;  // +0xc0 special ability ranges
+};
+MS2_GMS2_CHECK_SIZE(CItemMergeOptionProxy, 0x108);
+#endif  // !MS2_GMS2

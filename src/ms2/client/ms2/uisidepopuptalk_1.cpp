@@ -41,6 +41,11 @@ struct Unk_SptNpcNotice
 
 int GetRandomRange(int nMax, int nMin);                      // a random number in [nMin, nMax)
 class UIMinimapDialog* FindMinimapDialog(int);   // C3: was FindMinimapDialog
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiminimapentity.h"
+MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog, UIMinimapDialog, int)
+#endif  // MS2_GMS2
 int PlaySystemSound(const CString& strName, const CString& strGroup);   // play a system sound
 __int64 ParseInt64W(const CStringW& str);                 // parse a number text
 unsigned __int64 ParseUInt64W(const CStringW& str);        // parse an unsigned 64-bit number text

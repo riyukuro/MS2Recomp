@@ -53,7 +53,11 @@ template <class A> CStringW FormatStringId(int nId, const A& a);     // formatte
 template <class A, class B> CStringW FormatStringId(int nId, const A& a, const B& b);   // formatted message, two arguments
 CStringW GetStringCommon(int nStringId);                              // string table text
 void ShowSystemNotice(const CStringW& strText, int nType, int nFlag);  // post a notice
+#ifndef MS2_GMS2
 class PC { public: int GetSubJob(); MS2Ptr<CPvPInfo> GetPvPInfo(); };   // C3: member view (pc.cpp / fittingdollpc.h); the job of a player, the PvP info
+#else   // MS2_GMS2
+class PC { public: int GetSubJob(); MS2Ptr<CPvPInfo> GetPvPInfo(); void ReadTailCount(CInPacket& packet); };   // member view (fittingdollpc.h)
+#endif  // !MS2_GMS2
 
 bool FUN_14101c5b0(Unk_PvpEntryItem* pA, Unk_PvpEntryItem* pB);
 UIPvPTeamFlagGagueDialog* FUN_14101c7b0(int nClass);
@@ -172,6 +176,15 @@ void Unk_PvpEntryBlock::OnMessage(int nMessage, CInPacket& packet)
             ShowSystemNotice(strMsg, 4, 1);
         }
     }
+
+#ifdef MS2_GMS2
+    else if (nMessage == 0x76)
+    {
+        PC* pPlayer = reinterpret_cast<PC*>(WorldService::GetInstance()->FUN_141bd1530(packet.ReadInt64()));
+        if (pPlayer != 0)
+            pPlayer->ReadTailCount(packet);
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x14101c0b0

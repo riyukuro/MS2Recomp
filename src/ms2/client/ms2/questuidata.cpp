@@ -73,7 +73,11 @@ int FUN_14074b070(CQuestData* pData);                                   // the r
 void* FUN_140764020();   // C3: was FUN_140764020
                   // the local player (NULL outside the field)
                   // the npc id of the open talk
+#ifndef MS2_GMS2
 extern int g_nDebugUI;                                               // debug switch: show ids
+#else   // MS2_GMS2
+static const int g_nDebugUI = 0;   // the debug displays are compiled out
+#endif  // !MS2_GMS2
 
 // ---- the unit's statics ---------------------------------------------------------------------------------------------
 
@@ -148,8 +152,20 @@ CQuestUIData::~CQuestUIData()
 // @0x1416e4340
 void LoadQuestDescription()
 {
+#ifndef MS2_GMS2
     CString strPath = FUN_14071ae20("QuestDescription_final.xml");
     FUN_1416e4590(strPath);
+#else   // MS2_GMS2
+    ATL::CAtlArray<CString> aFiles;
+    FindFiles("*.xml", FUN_14071ae20(GetLanguageCode()), aFiles, "", false);
+    for (size_t i = 0; i < aFiles.GetCount(); i++)
+    {
+        CString strName = FUN_14028d3c0(aFiles[i]);
+        ToLower(strName);
+        if (strName.Find("questdescription") != -1)
+            FUN_1416e4590(aFiles[i]);
+    }
+#endif  // !MS2_GMS2
     CQuestUIData::SetInit(true);
     LoadChapterDescriptions();
     FUN_1416e43d0();
@@ -246,8 +262,10 @@ CStringW GetQuestName(int nQuestId)
         strName = spUI->m_strName;
     }
     TSingleton<CReservedWordTable>::GetInstance()->ReplaceValueWords(strName);
+#ifndef MS2_GMS2
     if (g_nDebugUI != 0)
         strName.AppendFormat(L" [%d]", spUI->m_nQuestId);
+#endif  // !MS2_GMS2
     return strName;
 }
 
@@ -406,7 +424,11 @@ MS2Ptr<CQuestUIData> FUN_1416e5f60(int nQuestId)
         {
             if (FUN_1401d1320(spCache.operator->()))
             {
+#ifndef MS2_GMS2
                 FUN_1416e4590(*spCache->GetPath());
+#else   // MS2_GMS2
+                FUN_1416e4590(spCache->GetPath());
+#endif  // !MS2_GMS2
                 FUN_1416e43d0();
                 s_quests.Lookup(nQuestId, spData);
             }
@@ -541,7 +563,7 @@ CStringW CQuestUIData::FUN_1416e6900(int nIndex, const CStringW& strText)
     if (nIndex >= (int)spData->m_conditions.GetCount())
         return str;
     MS2Ptr<CConditionCommonData> spCond = spData->m_conditions[nIndex];
-    if (spCond->m_nType == 37 && strManual.GetLength() == 0)
+    if (spCond->m_nType == 37 /*GMS2 0x24*/ && strManual.GetLength() == 0)
         return str;
     void* pPlayer = WorldService::GetInstance()->GetLocalPlayer();
     if (pPlayer != 0)

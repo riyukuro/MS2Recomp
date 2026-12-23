@@ -140,7 +140,11 @@
 class CLogString* GetLogString();   // C3: was TSingleton<CLogString>::GetInstance
 class NiActorManager;
 namespace egf { class EntityID; }
+#ifndef MS2_GMS2
 namespace egmAnimation { class AnimationService { public: NiActorManager* GetActorManager(const egf::EntityID& kId); }; }   // C3: view of the real class (AnimationService.h clashes with this unit's Ni stand-ins)
+#else   // MS2_GMS2
+#include <egmAnimation/AnimationService.h>
+#endif  // !MS2_GMS2
 
 // @0x1411f0e30 (a rate multiply with the epsilon, as FUN_1406198a0 for floats)
 inline float FUN_1411f0e30(float fValue, float fRate)
@@ -199,7 +203,7 @@ std::set<NiAVObjectPtr>* GetRoots(CEquipModel* pModel);      // the model's root
 NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);    // the entity's scene graph
 NiAVObject* FUN_141b6ef70(egf::EntityID id);        // the scene node of an entity
 bool RestoreOriginalTextures(NiAVObject* pObject);            // the skin decal is set up
-bool FUN_14116e3f0(NiMesh* pMesh, float fA, float fB, float fC, float fD, int bFlag, const CString& strTexture,
+bool FUN_14116e3f0(NiMesh* pMesh, float fA, float fB, float fC, float fD, int bFlag, const CString& strTexture /*GMS2 strTexture, const CString& strControl*/,
     const NiColor& kColor0, const NiColor& kColor1, const NiColor& kColor2);   // apply the skin decal (unit_14116e3f0)
 NiColor FUN_141b6dea0(unsigned nColor);             // a colour value
 CString FUN_1414253b0(const CString& strPath, int bDiffuse);   // the face model path of a variant (the exe passes it by reference)
@@ -276,7 +280,11 @@ class Unk_GameContext { public: efd::ServiceManager* GetServiceManager(); };   /
 #include "ms2/placeholder/ecrcameraservice.h"   // Unk_ServiceManager::GetSystemServiceAs<T> (was the free FUN_140998330 view)
 egmAnimation::AnimationService* FUN_141b6f910();
 // The scene graph walker (0x30 bytes) of 0x1411eac40 / 0x1411ed270.   // C3: Unk_EqSceneDump was this walker
+#ifndef MS2_GMS2
 class Unk_NodeQueue { public: Unk_NodeQueue(NiAVObject* pkRoot); ~Unk_NodeQueue(); NiAVObject* Next(bool bAddChildren); private: void* m_buf[6]; };   // alphaanimation.cpp
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 NiObject** GetCurrentNode(class Unk_NodeQueue&);   // C3: was Unk_EqSceneIter::GetCurrentNode (the walker's current object)
 class Unk_EqSceneDump
 {
@@ -328,7 +336,7 @@ inline void Unk_EquipLog(CLogString* log, int level, int category, const wchar_t
 class Unk_EquipSkinRecord : public Unk_UserProxyItemData
 {
 public:
-    char m_pad_18[0x40];
+    char m_pad_18[0x40 /*GMS2 0x20*/];
     float m_f58;                                    // +0x58
     float m_f5c;                                    // +0x5c
     float m_f60;                                    // +0x60
@@ -645,7 +653,11 @@ MS2_REPLACE_METHOD(0x1411E0C00, CEquipment, FUN_1411e0c00, 8, 0x7F371472);
 // @0x1411e0c10
 void CEquipment::FUN_1411e0c10()
 {
+#ifndef MS2_GMS2
     RefreshModelIfLoaded();
+#else   // MS2_GMS2
+    return RefreshModelIfLoaded();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1411E0C10, CEquipment, FUN_1411e0c10, 24, 0xB748DA86);
 
@@ -721,11 +733,18 @@ MS2_REPLACE_METHOD(0x1411E0F90, CEquipment, FUN_1411e0f90, 219, 0xCA24EDCB);
 // @0x1411e1080
 unsigned CEquipment::FUN_1411e1080(unsigned n)
 {
+#ifndef MS2_GMS2
     n = (unsigned)((float)n - (float)n * GetAbilityRate((SAType)0x22));
+#else   // MS2_GMS2
+    float f = (float)n;
+    float fLess = f - GetAbilityTotal((SAType)0x22) * 1000.0f;
+    n = (unsigned)(fLess - f * GetAbilityRate((SAType)0x22));
+#endif  // !MS2_GMS2
     return n < 0 ? 0 : n;
 }
 MS2_REPLACE_METHOD(0x1411E1080, CEquipment, FUN_1411e1080, 127, 0xAAB3833A);
 
+#ifndef MS2_GMS2
 // @0x1411e1110
 // MS2-FUNCTIONAL: logic from the decompile; /Od codegen (temporaries, frame or branch layout) differs
 float CEquipment::GetAbilityRate(SAType eType)
@@ -746,6 +765,42 @@ int CEquipment::GetAbilityTotal(SAType eType)
     return nValue;
 }
 MS2_REPLACE_METHOD(0x1411E1160, CEquipment, GetAbilityTotal, 231, 0xFAF634DB);
+#else   // MS2_GMS2
+// @gms 0x140982970 ?GetAbilityRate@CEquipment@@QEAAMW4SAType@@@Z
+float CEquipment::GetAbilityRate(SAType eType)
+{
+    float fValue = m_options.m_sa[1][eType];
+    fValue += m_pPC->FUN_1416749a0()->GetSpecialAbilityRate(eType);
+    fValue += ((class CGameRule*)GetGameRule())->GetHotTimeRate(eType, m_pPC->FUN_141658f30());
+    MS2Ptr<SpecialOption> spOption = m_pPC->GetSetItems()->GetSpecialOption(eType);
+    if (spOption != 0 && spOption->HasRate())
+        fValue += spOption->GetRate();
+    return fValue;
+}
+
+// @gms 0x140982aa0 ?GetAbilityTotal@CEquipment@@QEAAMW4SAType@@@Z
+float CEquipment::GetAbilityTotal(SAType eType)
+{
+    float fValue = m_options.m_sa[0][eType];
+    fValue += m_pPC->FUN_1416749a0()->GetSpecialAbility(eType);
+    fValue += ((class CGameRule*)GetGameRule())->FUN_1404774a0(eType, m_pPC->FUN_141658f30());
+    MS2Ptr<SpecialOption> spOption = m_pPC->GetSetItems()->GetSpecialOption(eType);
+    if (spOption != 0 && spOption->HasValue())
+        fValue += spOption->GetValue();
+    return fValue;
+}
+
+// @gms 0x140982e70 ?GetStatRate@CEquipment@@QEAAMH@Z
+float CEquipment::GetStatRate(int nStat)
+{
+    float fValue = m_options.m_statRate[nStat];
+    fValue += m_pPC->FUN_1416749a0()->GetStatRate(nStat);
+    MS2Ptr<StatOption> spOption = m_pPC->GetSetItems()->GetOption(nStat);
+    if (spOption != 0 && spOption->HasRate())
+        fValue += spOption->GetRate();
+    return fValue;
+}
+#endif  // !MS2_GMS2
 
 // @0x1411e1250
 float CEquipment::FUN_1411e1250(int nOption, unsigned nKey)
@@ -986,6 +1041,7 @@ void CEquipment::FUN_1411e2e40(ATL::CAtlList<MS2Ptr<CEquipItem> >& items)
 MS2_REPLACE_METHOD(0x1411E2E40, CEquipment, FUN_1411e2e40, 434, 0x9872F663);
 
 // @0x1411e3600
+#ifndef MS2_GMS2
 void CEquipment::EquipItem(MS2Ptr<CItem> spItem)
 {
     MS2Ptr<CEquipItem> spEquip = CItemService::GetInstance()->CreateEquipItem(spItem.get(), m_pPC, 0);
@@ -993,6 +1049,16 @@ void CEquipment::EquipItem(MS2Ptr<CItem> spItem)
         return;
     FUN_1411e36e0(spEquip);
 }
+#else   // MS2_GMS2
+// @gms 0x140985670 ?EquipItem@CEquipment@@QEAAXPEAVCItem@@@Z
+void CEquipment::EquipItem(CItem* pItem)
+{
+    MS2Ptr<CEquipItem> spEquip = CItemService::GetInstance()->CreateEquipItem(pItem, m_pPC, 0);
+    if (!spEquip)
+        return;
+    FUN_1411e36e0(spEquip);
+}
+#endif  // !MS2_GMS2
 
 // @0x1411e36e0
 void CEquipment::FUN_1411e36e0(MS2Ptr<CEquipItem> spItem)
@@ -1005,6 +1071,7 @@ void CEquipment::FUN_1411e36e0(MS2Ptr<CEquipItem> spItem)
 MS2_REPLACE_METHOD(0x1411E36E0, CEquipment, FUN_1411e36e0, 266, 0x0D1E0438);
 
 // @0x1411e37f0
+#ifndef MS2_GMS2
 void CEquipment::FUN_1411e37f0(MS2Ptr<CItem> spItem, __int64 nValue)
 {
     MS2Ptr<CEquipItem> spEquip = CItemService::GetInstance()->CreateEquipItem(spItem.get(), m_pPC, nValue);
@@ -1012,14 +1079,33 @@ void CEquipment::FUN_1411e37f0(MS2Ptr<CItem> spItem, __int64 nValue)
         return;
     FUN_1411e36e0(spEquip);
 }
+#else   // MS2_GMS2
+// @gms 0x1409857f0 ?FUN_1411e37f0@CEquipment@@QEAAXPEAVCItem@@_J@Z
+void CEquipment::FUN_1411e37f0(CItem* pItem, __int64 nValue)
+{
+    MS2Ptr<CEquipItem> spEquip = CItemService::GetInstance()->CreateEquipItem(pItem, m_pPC, nValue);
+    if (!spEquip)
+        return;
+    FUN_1411e36e0(spEquip);
+}
+#endif  // !MS2_GMS2
 
 // @0x1411e38e0
+#ifndef MS2_GMS2
 void CEquipment::RequestItemLoad(MS2Ptr<CItem> spItem)
 {
     CItemLoader::GetInstance()->Request(m_pPC->GetObjectId(), spItem);
 }
+#else   // MS2_GMS2
+// @gms 0x140985890 ?RequestItemLoad@CEquipment@@QEAAXPEAVCItem@@@Z
+void CEquipment::RequestItemLoad(CItem* pItem)
+{
+    CItemLoader::GetInstance()->Request(m_pPC->GetObjectId(), MS2Ptr<CItem>(pItem));
+}
+#endif  // !MS2_GMS2
 
 // @0x1411e3960
+#ifndef MS2_GMS2
 void CEquipment::FUN_1411e3960(MS2Ptr<CItem> spItem, int nFlag)
 {
     if (spItem->GetData()->GetItemPreset() == 0)
@@ -1033,14 +1119,40 @@ void CEquipment::FUN_1411e3960(MS2Ptr<CItem> spItem, int nFlag)
     if (spEquip.get() != NULL)
         FUN_1411e3bd0(spEquip, nFlag);
 }
+#else   // MS2_GMS2
+// @gms 0x1409858f0 ?FUN_1411e3960@CEquipment@@QEAAXPEAVCItem@@H@Z
+void CEquipment::FUN_1411e3960(CItem* pItem, int nFlag)
+{
+    if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_140337ce0() == 0)
+        return;
+    FUN_1411eeda0();
+    MS2Ptr<CEquipItem> spEquip(0);
+    if (pItem->FUN_14052a170() == 3)
+        spEquip = GetItemAt(pItem->FUN_140527a20(), 3);
+    else
+        spEquip = FindItemByUid(pItem->GetItemUid());
+    if (spEquip.get() != NULL)
+        FUN_1411e3bd0(spEquip, nFlag);
+}
+#endif  // !MS2_GMS2
 
 // @0x1411e3b10
+#ifndef MS2_GMS2
 void CEquipment::FUN_1411e3b10(MS2Ptr<CItem> spItem, int nFlag)
 {
     if (spItem->GetData()->GetItemPreset() == 0)
         return;
     CItemLoader::GetInstance()->Request(m_pPC->GetObjectId(), spItem, nFlag);
 }
+#else   // MS2_GMS2
+// @gms 0x140985ac0 ?FUN_1411e3b10@CEquipment@@QEAAXPEAVCItem@@H@Z
+void CEquipment::FUN_1411e3b10(CItem* pItem, int nFlag)
+{
+    if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_140337ce0() == 0)
+        return;
+    CItemLoader::GetInstance()->Request(m_pPC->GetObjectId(), MS2Ptr<CItem>(pItem), nFlag);
+}
+#endif  // !MS2_GMS2
 
 // @0x1411e3bd0
 void CEquipment::FUN_1411e3bd0(MS2Ptr<CEquipItem> spItem, int nFlag)
@@ -1231,7 +1343,7 @@ void CEquipment::FUN_1411e3000(ATL::CAtlList<MS2Ptr<CEquipItem> >& items, int nM
                 }
                 if (pData->FUN_14053d460() && spSlot->m_nIndex == 4)
                     break;
-                if (bForce == true || !pData->FUN_14053d2f0())
+                if (bForce == true || !pData->FUN_14053d2f0 /*GMS2 IsWeaponModel*/())
                     bDone = true;
                 items.AddTail(spItem);
             }
@@ -1379,7 +1491,7 @@ void CEquipment::FUN_1411e4b30(MS2Ptr<CEquipItem> spItem)
             }
         }
     }
-    if (m_pPC != 0 && pData->FUN_14053d2f0())
+    if (m_pPC != 0 && pData->FUN_14053d2f0 /*GMS2 IsWeaponModel*/())
         m_pPC->FUN_141659000(1);
 }
 MS2_REPLACE_METHOD(0x1411E4B30, CEquipment, FUN_1411e4b30, 1469, 0xA5ED6CA1);
@@ -1530,7 +1642,11 @@ void CEquipment::FUN_1411e5940(MS2Ptr<CEquipItem> spItem)
                     bShown = 1;
             }
             if (!bShown)
+#ifndef MS2_GMS2
                 AttachReplacedMeshes(nSlot, Name_14021c050(spData->FUN_140527a20()));
+#else   // MS2_GMS2
+                AttachReplacedMeshes(nSlot, spData->GetWornSlotName());
+#endif  // !MS2_GMS2
         }
     }
 }
@@ -1642,8 +1758,12 @@ MS2_REPLACE_METHOD(0x1411EAC20, CEquipment, IsHasSetName, 18, 0xAEA97C04);
 // @0x1411ef740
 void CEquipment::ClearAbilities()
 {
+#ifndef MS2_GMS2
     m_attrs.clear();
     m_abilities.clear();
+#else   // MS2_GMS2
+    memset(m_statValues, 0, sizeof(m_statValues) + sizeof(m_options));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1411EF740, CEquipment, ClearAbilities, 52, 0xA33D0B18);
 
@@ -1744,10 +1864,18 @@ void CEquipment::ApplySkinDecal()
     if (!spItem->GetItemData()->FUN_14053d070())
         return;
     Unk_EquipSkinRecord* pRecord = static_cast<Unk_EquipSkinRecord*>(spItem->GetItem()->GetProxy());
+#ifndef MS2_GMS2
     CharacterDecalData* pDecal = spItem->GetItemData()->GetModelOrEmpty()->GetDecalData();
+#else   // MS2_GMS2
+    MS2Ptr<CharacterDecalData> pDecal = GetItemDecalData(spItem->GetItem()->GetItemId());
+#endif  // !MS2_GMS2
     if (pRecord->m_f60 != 0.0f) {
         FUN_14116e3f0(pMesh, pRecord->m_f58, pRecord->m_f5c, pRecord->m_f64, pRecord->m_f60,
+#ifndef MS2_GMS2
             spItem->GetItemData()->FUN_14053ec70()->FUN_140547190(), pDecal->GetTexture(),
+#else   // MS2_GMS2
+            spItem->GetItemData()->customize.color, pDecal->unknown18, pDecal->controlTexture,
+#endif  // !MS2_GMS2
             FUN_141b6dea0(reinterpret_cast<CItemExtraData*>(pRecord)->GetCurrentRgbComponent(0)), FUN_141b6dea0(reinterpret_cast<CItemExtraData*>(pRecord)->GetCurrentRgbComponent(1)),
             FUN_141b6dea0(reinterpret_cast<CItemExtraData*>(pRecord)->GetCurrentRgbComponent(2)));
     }
@@ -1985,7 +2113,11 @@ MS2_REPLACE_METHOD(0x1411EA320, CEquipment, FUN_1411ea320, 259, 0x10C77115);
 // @0x1411ea430
 void CEquipment::FUN_1411ea430(MS2Ptr<CEquipItem> spItem)
 {
+#ifndef MS2_GMS2
     if (SetItemTable::GetInstance()->HasSetItem(spItem->GetItemData()->GetOriginOrItemId()))
+#else   // MS2_GMS2
+    if (gms2_HasSetItem(spItem->GetItemData()))
+#endif  // !MS2_GMS2
         m_bSetDirty = true;
     else {
         int nType = spItem->GetItem()->FUN_14052a170();
@@ -1998,7 +2130,11 @@ MS2_REPLACE_METHOD(0x1411EA430, CEquipment, FUN_1411ea430, 191, 0x13E459D7);
 // @0x1411ea500
 void CEquipment::FUN_1411ea500(MS2Ptr<CEquipItem> spItem)
 {
+#ifndef MS2_GMS2
     if (SetItemTable::GetInstance()->HasSetItem(spItem->GetItemData()->GetOriginOrItemId()))
+#else   // MS2_GMS2
+    if (gms2_HasSetItem(spItem->GetItemData()))
+#endif  // !MS2_GMS2
         m_bSetDirty = true;
     else {
         int nType = spItem->GetItem()->FUN_14052a170();
@@ -2316,7 +2452,7 @@ int CEquipment::FUN_1411eacf0()
     if (models.IsEmpty())
         return 0;
     ATL::CAtlArray<CString> names;
-    spEar->FUN_1411dca30(0x12, names);
+    spEar->FUN_1411dca30(0x12 /*GMS2 "ER"*/, names);
     if (names.GetCount() <= 0)
         return 0;
     int nVariant = 0;
@@ -2341,7 +2477,7 @@ int CEquipment::FUN_1411eacf0()
     if (faceModels.IsEmpty())
         return 0;
     ATL::CAtlArray<CString> faceNames;
-    spFace->FUN_1411dca30(0xe, faceNames);
+    spFace->FUN_1411dca30(0xe /*GMS2 "EA"*/, faceNames);
     if (faceNames.GetCount() <= 0)
         return 0;
     const CString& strFace = FUN_1414253b0(faceNames[0], nVariant);
@@ -2377,7 +2513,7 @@ int CEquipment::FUN_1411eb550(CString strName)
     if (models.IsEmpty())
         return 0;
     ATL::CAtlArray<CString> names;
-    spHair->FUN_1411dca30(1, names);
+    spHair->FUN_1411dca30(1 /*GMS2 "HR"*/, names);
     if (names.IsEmpty())
         return 0;
     if (models[0]->vfunc_9() == 0)
@@ -2835,14 +2971,23 @@ void CEquipment::FUN_1411e5c10()
         }
     } else {
         for (size_t i = 0; i < capModels.GetCount(); i++) {
+#ifndef MS2_GMS2
             MsTransform* pCapTransform = pHairData->FUN_14053ec70()->GetCapTransform();
             if (pCapTransform != NULL) {
                 NiPoint3& kCapRot = pCapTransform->rotation;
+#else   // MS2_GMS2
+            if (!pHairData->FUN_14053ec70()->capTransforms.IsEmpty()) {
+#endif  // !MS2_GMS2
                 NiTransform kTransform;
                 kTransform.MakeIdentity();
                 kTransform.m_fScale = fScale;
+#ifndef MS2_GMS2
                 kTransform.m_Rotate.FromEulerAnglesXYZ(kCapRot.x, kCapRot.y, kCapRot.z);
                 kTransform.m_Translate = pHairData->FUN_14053ec70()->handle->position;
+#else   // MS2_GMS2
+                kTransform.m_Rotate = pHairData->FUN_14053ec70()->capTransforms[0].m_Rotate;
+                kTransform.m_Translate = pHairData->FUN_14053ec70()->capTransforms[0].m_Translate;
+#endif  // !MS2_GMS2
                 if (pRecord->m_kCapRot[0] != DAT_143b01a60) {
                     NiPoint3 kRot = pRecord->m_kCapRot[0];
                     kRot.x = kRot.x * 3.1415927f / 180.0f;
@@ -2900,12 +3045,19 @@ void CEquipment::FUN_1411e5c10()
                         NiTransform kTransform;
                         kTransform.MakeIdentity();
                         kTransform.m_fScale = fScale;
+#ifndef MS2_GMS2
                         MsTransform* pCapTransform = pHairData->FUN_14053ec70()->GetCapTransform();
                         if (pCapTransform != NULL) {
                             NiPoint3& kCapRot = pCapTransform->rotation;
                             kTransform.m_Rotate.FromEulerAnglesXYZ(kCapRot.x, kCapRot.y, kCapRot.z);
                             kTransform.m_Translate = pCapTransform->position;
                         }
+#else   // MS2_GMS2
+                        if (!pHairData->FUN_14053ec70()->capTransforms.IsEmpty()) {
+                            kTransform.m_Rotate = pHairData->FUN_14053ec70()->capTransforms[0].m_Rotate;
+                            kTransform.m_Translate = pHairData->FUN_14053ec70()->capTransforms[0].m_Translate;
+                        }
+#endif  // !MS2_GMS2
                         spRoot->SetLocalTransform(kTransform);
                         spRoot->UpdateWorldData();
                     }
@@ -2918,12 +3070,29 @@ void CEquipment::FUN_1411e5c10()
 
 extern "C" double (__cdecl* __imp_floor)(double);                   // the exe calls the CRT import
 
+
+#ifdef MS2_GMS2
+// @gms 0x1409827b0 ?GetFriendly@CEquipment@@QEAAHXZ
+int CEquipment::GetFriendly()
+{
+    return m_gms00;
+}
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+int IsOverallItemId(int nItemId);
+int IsTwoHandItemId(int nItemId);
+#endif  // MS2_GMS2
 // @0x1411e76c0
 void CEquipment::FUN_1411e76c0(double fTime)
 {
     int bStats = 0;
     int bGems = 0;
     int bExpired = 0;
+
+#ifdef MS2_GMS2
+    m_gms00 = 1;
+#endif  // MS2_GMS2
     int bPvp = CFieldData::FUN_1403744a0(WorldService::GetInstance()->GetFieldId());
     if (m_50 != 0) {
         m_skillStats.RemoveAll();
@@ -2944,7 +3113,16 @@ void CEquipment::FUN_1411e76c0(double fTime)
             if (spSlot->m_bShown[i] == 0)
                 continue;
             spItem->Update(fTime);
+
+#ifdef MS2_GMS2
+            if (spItem->GetItem()->GetData()->model.friendly != 1)
+                m_gms00 = spItem->GetItem()->GetData()->model.friendly;
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
             MS2Ptr<CItem> spCItem = spItem->GetItem();
+#else   // MS2_GMS2
+            const MS2Ptr<CItem>& spCItem = spItem->GetItem();
+#endif  // !MS2_GMS2
             if (spCItem == 0)
                 continue;
             if (spCItem->FUN_1405269b0() == 0 && spCItem->FUN_140525c60() != 0 && spCItem->IsExpired()) {
@@ -3005,6 +3183,7 @@ void CEquipment::FUN_1411e76c0(double fTime)
                     if (m_pPC->FUN_1416749a0()->IsItemSlotDisabled(spCItem->FUN_140527a20()))
                         bApply = false;
                     if (bApply == true) {
+#ifndef MS2_GMS2
                         CItemData* pData = spCItem->GetData();
                         if (pData->FUN_14053d2b0() && nSlot == 9)
                             continue;
@@ -3022,6 +3201,39 @@ void CEquipment::FUN_1411e76c0(double fTime)
                             else
                                 m_abilities[(SAType)k] += reinterpret_cast<CItemStatus*>(spCItem->GetStatus())->GetSpecialValue(k, 3, 5);
                         }
+#else   // MS2_GMS2
+                        if (IsOverallItemId(nItemId) && nSlot == 9)
+                            continue;
+                        if (IsTwoHandItemId(nItemId) && nSlot == 4)
+                            continue;
+                        for (unsigned k = 0; k < 0x23; k++) {
+                            if (bPvp) {
+                                MS2Ptr<StatOption> spSum(new StatOption);
+                                if (spCItem->GetStatus()->AddStatValues(spSum, k)) {
+                                    MS2Ptr<StatOption> spEnchant = spCItem->GetStatus()->GetEnchant()->GetOption(k);
+                                    if (spEnchant.get() != 0)
+                                        spSum->Accumulate(spEnchant);
+                                }
+                                m_statValues[k] += spSum->GetValue();
+                                m_options.m_statRate[k] += spSum->GetRate();
+                            } else {
+                                m_statValues[k] += spCItem->GetStatus()->GetStatValue(k, 3, 9);
+                                m_options.m_statRate[k] += spCItem->GetStatus()->GetStatRate(k, 3, 9);
+                            }
+                        }
+                        for (unsigned k = 0; k < 0xb4; k++) {
+                            if (bPvp) {
+                                MS2Ptr<SpecialOption> spSum(new SpecialOption);
+                                if (spCItem->GetStatus()->AddSpecialValues(spSum, k)) {
+                                    m_options.m_sa[0][k] += spSum->GetValue();
+                                    m_options.m_sa[1][k] += spSum->GetRate();
+                                }
+                            } else {
+                                m_options.m_sa[0][k] += spCItem->GetStatus()->GetSpecialValue(k, 3, 9);
+                                m_options.m_sa[1][k] += spCItem->GetStatus()->GetSpecialRate(k, 3, 9);
+                            }
+                        }
+#endif  // !MS2_GMS2
                     }
                 }
             }
@@ -3032,6 +3244,7 @@ void CEquipment::FUN_1411e76c0(double fTime)
     MS2Ptr<CItem> spPetItem = static_cast<Unk_EqPC*>(m_pPC)->GetPetItem();
     if (spPetItem.get() != NULL && pPet != NULL && pPet->GetRow().get() != NULL) {
         float fRate = pPet->GetRow()->m_fConstantOptionFactor;
+#ifndef MS2_GMS2
         for (unsigned k = 0; k < 0x23; k++) {
             Unk_EquipAttrType eType = (Unk_EquipAttrType)k;
             m_attrs[eType] += reinterpret_cast<CItemStatus*>(spPetItem->GetStatus())->GetStatValue(eType, 3, 5);
@@ -3046,6 +3259,32 @@ void CEquipment::FUN_1411e76c0(double fTime)
             if (nBase != 0)
                 m_abilities[eType] += __imp_floor((double)FUN_1406198a0(nBase, fRate)) * (double)(spPetItem->GetPetLevel() - 1);
         }
+#else   // MS2_GMS2
+        for (unsigned k = 0; k < 0x23; k++) {
+            int eType = (int)k;
+            m_statValues[eType] += spPetItem->GetStatus()->GetStatValue(eType, 3, 9);
+            m_options.m_statRate[eType] += spPetItem->GetStatus()->GetStatRate(eType, 3, 9);
+            MS2Ptr<StatOption> spBase(new StatOption);
+            if (spPetItem->GetStatus()->GetStatValue(spBase, eType, 0, 0, 1)) {
+                __int64 nBase = (__int64)((double)spBase->m_nValue * fRate + 0.5);
+                m_statValues[eType] += floor((double)nBase) * (double)(spPetItem->GetPetLevel() - 1);
+                float fBase = (float)(fRate * spBase->m_fRate + 0.5);
+                m_options.m_statRate[eType] += (float)(spPetItem->GetPetLevel() - 1) * floorf(fBase);
+            }
+        }
+        for (unsigned k = 0; k < 0xb4; k++) {
+            int eType = (int)k;
+            m_options.m_sa[0][eType] += spPetItem->GetStatus()->GetSpecialValue(eType, 3, 9);
+            m_options.m_sa[1][eType] += spPetItem->GetStatus()->GetSpecialRate(eType, 3, 9);
+            MS2Ptr<SpecialOption> spBase(new SpecialOption);
+            if (spPetItem->GetStatus()->GetSpecialValue(spBase, eType, 0, 0, 1)) {
+                float fBase = (float)(fRate * spBase->GetRate() + 0.5);
+                m_options.m_sa[1][eType] += (float)(spPetItem->GetPetLevel() - 1) * floorf(fBase);
+                float fValue = (float)(spBase->GetValue() * fRate + 0.5);
+                m_options.m_sa[0][eType] += (float)(spPetItem->GetPetLevel() - 1) * floorf(fValue);
+            }
+        }
+#endif  // !MS2_GMS2
     }
     // exe 0x1411e8871: the set-item refresh is the last statement of the m_54 block (je 0x1411e8892 skips it)
     m_pPC->GetSetItems()->Refresh();
@@ -3091,7 +3330,9 @@ ReplaceObject::ReplaceObject(efd::SmartPointer<NiNode> spNode, efd::SmartPointer
 }
 
 // @0x1411f7710
+#ifndef MS2_GMS2
 template <> Delegate<void(unsigned, CString, bool)>::DelegateImplBase::~DelegateImplBase() {}
+#endif  // !MS2_GMS2
 
 // @0x1411f7750
 ReplaceObject::~ReplaceObject()
@@ -3123,12 +3364,20 @@ void Unk_EqSceneDump::FUN_1411f88a0(bool bCulled, NiAVObject* pObject, unsigned 
         bool bAppCulled = pMesh->GetAppCulled();
         if (bAppCulled) {
             if (GetLogString() != NULL)
+#ifndef MS2_GMS2
                 Unk_EquipLog2(GetLogString(), 0xb, 0x134, L"Height : {0}, Mesh Name(Culled) : {1}", nDepth,
                     (const char*)pMesh->GetName());
+#else   // MS2_GMS2
+                ;
+#endif  // !MS2_GMS2
         } else {
             if (GetLogString() != NULL)
+#ifndef MS2_GMS2
                 Unk_EquipLog2(GetLogString(), 0xb, 0x134, L"Height : {0}, Mesh Name(Not Culled) : {1}", nDepth,
                     (const char*)pMesh->GetName());
+#else   // MS2_GMS2
+                ;
+#endif  // !MS2_GMS2
         }
         LogTransform(kLocal);
         return;
@@ -3136,14 +3385,22 @@ void Unk_EqSceneDump::FUN_1411f88a0(bool bCulled, NiAVObject* pObject, unsigned 
     NiNode* pNode = NiDynamicCast(NiNode, pObject);
     if (pNode == NULL) {
         if (GetLogString() != NULL)
+#ifndef MS2_GMS2
             Unk_EquipLog2(GetLogString(), 0xb, 0x134, L"Height : {0}, NiAV Name : {1}", nDepth,
                 (const char*)pObject->GetName());
+#else   // MS2_GMS2
+            ;
+#endif  // !MS2_GMS2
         LogTransform(kLocal);
         return;
     }
     if (GetLogString() != NULL)
+#ifndef MS2_GMS2
         Unk_EquipLog2(GetLogString(), 0xb, 0x134, L"Height : {0}, Node Name : {1}", nDepth,
             (const char*)pNode->GetName());
+#else   // MS2_GMS2
+        ;
+#endif  // !MS2_GMS2
     LogTransform(kLocal);
     int nCount = pNode->GetArrayCount();
     for (int i = 0; i < nCount; i++) {
@@ -3159,10 +3416,18 @@ void Unk_EqSceneDump::LogTransform(const NiTransform& kTransform)
     efd::Point3 kRot;
     kTransform.m_Rotate.ToEulerAnglesXYZ(kRot.x, kRot.y, kRot.z);
     if (GetLogString() != NULL)
+#ifndef MS2_GMS2
         Unk_EquipLog(GetLogString(), 0xb, 0x134, L"Translate : {0}, {1}, {2}", kTransform.m_Translate.x,
             kTransform.m_Translate.y, kTransform.m_Translate.z);
+#else   // MS2_GMS2
+        ;
+#endif  // !MS2_GMS2
     if (GetLogString() != NULL)
+#ifndef MS2_GMS2
         Unk_EquipLog(GetLogString(), 0xb, 0x134, L"Rotate : {0}, {1}, {2}", kRot.x, kRot.y, kRot.z);
+#else   // MS2_GMS2
+        ;
+#endif  // !MS2_GMS2
 }
 // MS2-PIN: ??$?0$$V@?$_Compressed_pair@V?$allocator@V?$MS2Ptr@VSetEffectInfo@Equipment@@@@@std@@V?$_Vector_val@U?$_Simple_types@V?$MS2Ptr@VSetEffectInfo@Equipment@@@@@std@@@2@$00@std@@QEAA@U_Zero_then_variadic_args_t@1@@Z 0x1411f0040 ; gp1: by its exe callers
 // MS2-PIN: ??$?0$$V@?$_Compressed_pair@V?$allocator@V?$MS2Ptr@VCEquipItem@@@@@std@@V?$_Vector_val@U?$_Simple_types@V?$MS2Ptr@VCEquipItem@@@@@std@@@2@$00@std@@QEAA@U_Zero_then_variadic_args_t@1@@Z 0x1411f0010 ; gp1: by its exe callers

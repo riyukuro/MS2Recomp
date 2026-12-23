@@ -15,6 +15,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // The SWF dialog object handed around by the UI library (the exe's dynamic_cast targets).
 class ASDialog : public ASDisplayObject
 {
@@ -49,7 +53,11 @@ void UIQuizOXSelectDialog::OnLoadComplete()
 void UIQuizOXSelectDialog::vfunc_43()
 {
     UIDialog::vfunc_43();
+#ifndef MS2_GMS2
     ASDialog* pDlg = dynamic_cast<ASDialog*>((AScript*)m_30);
+#else   // MS2_GMS2
+    ASDialog* pDlg = dynamic_cast<ASDialog*>(m_30.operator->());
+#endif  // !MS2_GMS2
     if (pDlg != 0)
         pDlg->vfunc_2(0, 0, -300);
 }

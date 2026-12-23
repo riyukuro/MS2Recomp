@@ -179,7 +179,11 @@ public:
     void FilterBanWords(CStringW& str);                     // 0x140226cd0
     void SetBanWords(unsigned nKey, Unk_BanWordList& words);   // 0x1402271a0
     void RemoveBanWords(unsigned nKey);                     // 0x140227280
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x14025d6f0 message box when not initialized
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit);                        // 0x140263710
     void ClearTries();                                      // 0x140227890
     void FUN_140229220();                                   // empty
@@ -237,7 +241,11 @@ public:
     CommonString();                                     // 0x140229230
     virtual ~CommonString();                            // 0x1402293a0
 
+#ifndef MS2_GMS2
     static void CheckInit();                            // 0x14025d7a0 message box when not initialized
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit);                    // 0x140263720
     CStringW MapText(int nMap, const CStringW& strKey);         // 0x1402294e0 text of a key in map 0 (strings) or 1
     CString GetNarrowDefault(int nId);                          // 0x1402295b0
@@ -267,3 +275,20 @@ MS2_CHECK_OFFSET(CommonString, m_maps, 0x38);
 MS2_CHECK_OFFSET(CommonString, m_strings, 0x98);
 MS2_CHECK_OFFSET(CommonString, m_spChecker, 0xe0);
 MS2_CHECK_OFFSET(CommonString, m_bRaw, 0xf0);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CommonString__GetChecker
+inline MS2Ptr<CBanTextChecker> CommonString::GetChecker()
+{
+    if (this != 0)
+    {
+        return m_spChecker;
+    }
+    else
+    {
+        return MS2Ptr<CBanTextChecker>(0);
+    }
+}
+#endif
+#endif  // MS2_GMS2

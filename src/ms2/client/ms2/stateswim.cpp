@@ -32,6 +32,10 @@
 // ---- unit-local views of the exe objects and unrecovered callees --------------------------------------------------------
 
 int FUN_140b7f6a0(void* pSvc, const egf::EntityID& kId);   // 0x140b7f6a0 sequence id of the model
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/animsequence_gms2.h"
+#endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();                                     // 0x141b6f910 the animation service
 class WorldService   // C3: member view for the former free stand-ins
@@ -55,7 +59,7 @@ public:
     MS2_SW_SLOTS(25, 26, 27, 28, 29) MS2_SW_SLOTS(30, 31, 32, 33, 34)
     MS2_SW_SLOTS(35, 36, 37, 38, 39) MS2_SW_SLOTS(40, 41, 42, 43, 44) MS2_SW_SLOTS(45, 46, 47, 48, 49)
     MS2_SW_SLOTS(50, 51, 52, 53, 54) MS2_SW_SLOTS(55, 56, 57, 58, 59) MS2_SW_SLOTS(60, 61, 62, 63, 64)
-    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67 /*GMS2 vfunc_67(); virtual void gms_slot_68*/();
 #undef MS2_SW_SLOTS
     virtual bool vfunc_68(efd::Point3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };
@@ -76,7 +80,9 @@ class Unk_StateArg29 : public CItem { };
 StateSwim::StateSwim(PCBase* pOwner) : State(pOwner)
 {
     m_nEffect = 0;
+#ifndef MS2_GMS2
     m_nMode = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1417fa3d0
@@ -89,7 +95,9 @@ StateSwim::~StateSwim()
 void StateSwim::vfunc_4(StateData* pData)
 {
     State::vfunc_4(pData);
+#ifndef MS2_GMS2
     m_nMode = reinterpret_cast<CMainSystem*>(reinterpret_cast<Unk_SwimApp*>(TSingleton<CMainSystem>::GetInstance()))->GetServerTick();
+#endif  // !MS2_GMS2
     FUN_1417fb440();
     MyPC* pPC = FUN_1417b84b0();
     if (pPC != 0)
@@ -269,6 +277,7 @@ void StateSwim::vfunc_10(float a, float b, float c, float d, int e)
     m_pOwner->FUN_141670d80(m_pOwner->vfunc_115(a, b, c, d, e, &nOut));
 }
 
+#ifndef MS2_GMS2
 // @0x1417fb040
 int StateSwim::vfunc_22(MS2Ptr<StateSyncObject> p)
 {
@@ -286,6 +295,7 @@ int StateSwim::vfunc_22(MS2Ptr<StateSyncObject> p)
     m_nMode = nNow;
     return 1;
 }
+#endif  // !MS2_GMS2
 
 // @0x1417fb160
 void StateSwim::vfunc_29(MS2Ptr<Unk_StateArg29> p)

@@ -27,6 +27,10 @@ struct Unk_WeddingTicketView
 class UIWeddingHallReservationPage : public CPtred
 {
 public:
+
+#ifdef MS2_GMS2
+    __declspec(noinline)   // stays a call in the image
+#endif  // MS2_GMS2
     UIWeddingHallReservationPage(UIDialog* pDialog);                // 0x140fe2150
     virtual ~UIWeddingHallReservationPage();                        // 0x140fe21c0 (deleting dtor 0x140fe2490)
 

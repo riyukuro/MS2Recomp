@@ -40,3 +40,14 @@ public:
     Scaleform::GFx::Value InvokeWithIndexAndRow(const char* szMethod, unsigned char nIndex, const ASObj& row);   // "setTrophy" (uiachievedialog)
 };
 MS2_CHECK_SIZE(ASGameEntity, 0x88);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CreateGameEntity
+inline MS2Ptr<ASGameEntity> CreateGameEntity(int nUiId, const Scaleform::GFx::Value& root)
+{
+    MS2Ptr<ASGameEntity> pEntity(new ASGameEntity(root, nUiId));
+    return pEntity;
+}
+#endif
+#endif  // MS2_GMS2

@@ -108,7 +108,7 @@ int CMotionController::vfunc_4()
 
 // Speed and move direction for this tick: the direction is the motion's base direction tilted by the skill's angle.
 // @0x141488080
-bool CMotionController::vfunc_5(double fTime)
+bool /*GMS2 void*/ CMotionController::vfunc_5(double fTime)
 {
     m_fSpeed = ((class CSkillRecord*)(struct Unk_MotionData*)(m_pData))->FUN_141759b60(fTime);
     if (((class PCBase*)(class PCBase*)(m_pTarget))->IsDashModel() != 0)
@@ -161,7 +161,7 @@ bool CMotionController::vfunc_5(double fTime)
     }
     m_kDir = kDir;
     m_kDir.Unitize();
-    return false;
+    return false /*GMS2 ;*/;
 }
 
 // @0x141488470
@@ -249,7 +249,7 @@ int CArcMotionController::vfunc_4()
 }
 
 // @0x141488ba0
-bool CArcMotionController::vfunc_5(double fTime)
+bool /*GMS2 void*/ CArcMotionController::vfunc_5(double fTime)
 {
     CMotionController::vfunc_5(fTime);
     m_dElapsed += fTime;
@@ -266,7 +266,7 @@ bool CArcMotionController::vfunc_5(double fTime)
     m_kHeading = m_kDir;
     m_kDir.Unitize();
     m_kMove = reinterpret_cast<Vector3&>(kPos);
-    return true;
+    return true /*GMS2 ;*/;
 }
 
 // @0x141488df0
@@ -290,7 +290,7 @@ int CLinearMotionController::vfunc_4()
 
 // Moves along the fixed direction unless the actor is blocked or the step is refused.
 // @0x141488e80
-bool CLinearMotionController::vfunc_5(double fTime)
+bool /*GMS2 void*/ CLinearMotionController::vfunc_5(double fTime)
 {
     CMotionController::vfunc_5(fTime);
     m_kMove = DAT_143b01a60;
@@ -302,16 +302,16 @@ bool CLinearMotionController::vfunc_5(double fTime)
     int bBlocked = (m_pTarget->vfunc_99(nProbe) != 0 || ((class GameObjectController*)(class Unk_MotionBody*)(((class Unk_MotionBody*)((class PCBase*)(class PCBase*)(m_pTarget))->GetPhysicsBody())))->IsJumping() != 0
         || ((class GameObjectController*)(class Unk_MotionBody*)(((class Unk_MotionBody*)((class PCBase*)(class PCBase*)(m_pTarget))->GetPhysicsBody())))->IsLift() != 0) ? 1 : 0;
     if (bBlocked)
-        return false;
+        return false /*GMS2 ;*/;
     if (IsNearlyEqual(m_fSpeed, 0))
     {
         m_kMove = DAT_143b01a60;
-        return false;
+        return false /*GMS2 ;*/;
     }
     if (reinterpret_cast<const efd::Point3&>(m_kDir) == reinterpret_cast<const efd::Point3&>(DAT_143b01a60))
     {
         m_kMove = DAT_143b01a60;
-        return false;
+        return false /*GMS2 ;*/;
     }
     if (m_pTarget->FUN_1416725c0(reinterpret_cast<NiPoint3&>(m_kDir), m_fSpeed * 100.0f, 750.0f, 0.0f) == 0)
     {
@@ -323,7 +323,7 @@ bool CLinearMotionController::vfunc_5(double fTime)
         m_pData->m_fDuration = 0;
         m_pData->m_fDistance = 0;
     }
-    return true;
+    return true /*GMS2 ;*/;
 }
 
 // @0x141489100
@@ -346,7 +346,7 @@ int CBlinkMotionController::vfunc_4()
 }
 
 // @0x141489190
-bool CBlinkMotionController::vfunc_5(double fTime)
+bool /*GMS2 void*/ CBlinkMotionController::vfunc_5(double fTime)
 {
     return CMotionController::vfunc_5(fTime);
 }
@@ -372,26 +372,26 @@ int CMoveMotionController::vfunc_4()
 
 // Moves the actor along its input direction unless it is blocked or the step is refused.
 // @0x141489250
-bool CMoveMotionController::vfunc_5(double fTime)
+bool /*GMS2 void*/ CMoveMotionController::vfunc_5(double fTime)
 {
     if (m_pTarget == 0)
-        return false;
+        return false /*GMS2 ;*/;
     CMotionController::vfunc_5(fTime);
     m_kMove = DAT_143b01a60;
     bool bBlocked = (m_pTarget->vfunc_99(0) != 0 || ((class GameObjectController*)(class Unk_MotionBody*)(((class Unk_MotionBody*)((class PCBase*)(class PCBase*)(m_pTarget))->GetPhysicsBody())))->IsJumping() != 0
         || ((class GameObjectController*)(class Unk_MotionBody*)(((class Unk_MotionBody*)((class PCBase*)(class PCBase*)(m_pTarget))->GetPhysicsBody())))->IsLift() != 0) ? true : false;
     if (bBlocked)
-        return false;
+        return false /*GMS2 ;*/;
     if (IsNearlyEqual(m_fSpeed, 0))
     {
         m_kMove = DAT_143b01a60;
-        return false;
+        return false /*GMS2 ;*/;
     }
     m_kDir = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(m_pTarget->CalcMoveDirectionNoYaw(m_pTarget->FUN_14123c360())));
     if (reinterpret_cast<const efd::Point3&>(m_kDir) == reinterpret_cast<const efd::Point3&>(DAT_143b01a60))
     {
         m_kMove = DAT_143b01a60;
-        return false;
+        return false /*GMS2 ;*/;
     }
     if (m_pTarget->FUN_1416725c0(reinterpret_cast<NiPoint3&>(m_kDir), m_fSpeed * 100.0f, 750.0f, 0.0f) == 0)
     {
@@ -403,7 +403,7 @@ bool CMoveMotionController::vfunc_5(double fTime)
         m_pData->m_fDuration = 0;
         m_pData->m_fDistance = 0;
     }
-    return true;
+    return true /*GMS2 ;*/;
 }
 
 // ---- debug log of four floats (FMT_VARIADIC wrapper over CLogString::FUN_1406530d0) ----

@@ -43,6 +43,10 @@
 // MS2-PIN: ??0SoftParticlesManager@@QEAA@XZ 0x1409a7940
 // MS2-PIN: ??_7UpdateAffectsFunctor@@6BEntitySceneGraphFunctor@SceneGraphService@ecr@@@ 0x142db5b80
 // MS2-PIN: ??_7UpdateAffectsFunctor@@6BHandleSceneGraphFunctor@SceneGraphService@ecr@@@ 0x142db5b98
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_SKIP_ScriptContext_MS2SceneGraphService
+#endif  // MS2_GMS2
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\applyeffect.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include <map>
@@ -220,6 +224,7 @@ ApplyEffect::~ApplyEffect()
 }
 
 // Scene-graph walker (48 bytes) and per-object shader value setters.
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -228,6 +233,9 @@ public:
     NiAVObject* Next(bool bEnterChildren);
     void* m_p0; void* m_p1; void* m_p2; void* m_p3; void* m_p4; void* m_p5;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_AeSceneIter;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_AeSceneIter, 0x30);
 void FUN_141b70c50(class NiAVObject*, float, float);   // C3: was FUN_141b70c50

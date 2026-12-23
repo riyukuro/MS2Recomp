@@ -139,7 +139,7 @@ class ASTooltip : public AScript
 {
 public:
     ASTooltip(int a1, int a2);
-    virtual ~ASTooltip();
+    virtual ~ASTooltip /*GMS2 ASTooltip() {} void GmsASTooltip*/();
     int ApplyTextTooltip(const CStringW& strText);     // set the text (0: empty)
     void SetTooltipAlign(int nType);                  // tooltip layout
 private:
@@ -278,15 +278,15 @@ int FUN_140ec2b60(void* pValue);
 struct Unk_BSConstUInt { char m_pad[0x58]; };
 struct Unk_BSConstants
 {
-    char m_pad_0[0x64b8];
+    char m_pad_0[0x64b8 /*GMS2 0x6ac0*/];
     Unk_BSConstI64 m_extendPrice;               // +0x64b8 merets per slot extension
-    char m_pad_6510[0x6518 - 0x6510];
+    char m_pad_6510[0x6518 /*GMS2 0x6b20*/ - 0x6510];
     Unk_BSConstInt m_extendCount;               // +0x6518 slots per extension
     Unk_BSConstInt m_baseSlots;                 // +0x6570 free slots
     Unk_BSConstUInt m_maxExtend;                // +0x65c8 extra slots that can be bought
 };
-MS2_CHECK_OFFSET(Unk_BSConstants, m_extendCount, 0x6518);
-MS2_CHECK_OFFSET(Unk_BSConstants, m_maxExtend, 0x65c8);
+MS2_CHECK_OFFSET(Unk_BSConstants, m_extendCount, 0x6518 /*GMS2 0x6b20*/);
+MS2_CHECK_OFFSET(Unk_BSConstants, m_maxExtend, 0x65c8 /*GMS2 0x6bd0*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 struct Unk_BSEffectPaths { char m_pad_0[0x2e0]; CString m_hairApply; };   // +0x2e0
@@ -310,17 +310,26 @@ public:
     void FUN_1419caeb0(UIItemEventListener* pListener);
 };
 class Unk_InventoryListener* GetItemEventDispatcher();   // C3: was GetItemEventDispatcher
+#ifndef MS2_GMS2
 class UICameraEditDialog* FindCameraEditDialog(eUIClassID nId);
 class UICameraEditDialog   // C3: member view
 {
 public:
     void SetEnableFlagIfHidden(int n);
 };
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uicameraeditdialog.h"
+#endif  // !MS2_GMS2
 class GFxSceneService   // C3: member view for the former free stand-ins
 {
 public:
     int SetSubScene(int);
 };
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UICameraEditDialog*, FindCameraEditDialog, UICameraEditDialog, eUIClassID)
+#endif  // MS2_GMS2
 
 // Message boxes and strings.
 MS2Ptr<CMsgBoxData> FUN_140d73f20(CStringW strText, int nType);
@@ -332,6 +341,12 @@ CStringW GetStringCommonByKey(const CStringW& strKey);
 CStringW GetStringCommon(int nId);
 CStringW FUN_1409404f0(__int64 n);                  // a crossed-out price
 CStringW FUN_1409eb450(int n);
+
+#ifdef MS2_GMS2
+CStringW FUN_1407196b0(long n);
+CStringW FUN_14083cb20(const CStringW& str);
+inline CStringW FUN_1409eb450(int n) { return FUN_14083cb20(FUN_1407196b0(n)); }
+#endif  // MS2_GMS2
 void ShowSystemNotice(const CStringW& strText, int nA, int nB);
 void FUN_1412752d0(const CStringW& strKey, int nType);
 void FUN_141275260(int nStringId, int nA, int nB);
@@ -378,7 +393,7 @@ bool FUN_140f09810(ASObj& obj, bool bEnabled);
 // ---- the beauty shop helpers ----
 
 // @0x140f01070
-int FUN_140f01070(int nShopKind)
+int /*GMS2 __declspec(noinline) int*/ FUN_140f01070(int nShopKind)
 {
     switch (nShopKind)
     {
@@ -386,11 +401,25 @@ int FUN_140f01070(int nShopKind)
         return 1;
     case 2:
         return 3;
+#ifndef MS2_GMS2
     case 3:
         return 2;
     }
     return 0;
 }
+#else   // MS2_GMS2
+    case 3:
+        return 2;
+    case 4:
+        return 0;
+    }
+    return 0x14;
+}
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+inline unsigned GetMaxSlotCount();
+#endif  // MS2_GMS2
 
 // The name of a beauty item (0x9a1d21: the default hair).
 // @0x140f010c0
@@ -513,11 +542,11 @@ void FUN_140f01540(ASObj& obj, bool bHair)
 {
     bool bExtended = ((CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xb7);
     bool bVisible = bExtended == true;
-    obj.SetBoolMember("colorScrollVisible", bVisible);
+    obj.SetBoolMember /*GMS2 obj.PutBool*/("colorScrollVisible", bVisible);
     if (bExtended)
     {
         int nRow = bHair == true ? 4 : 5;
-        obj.SetIntMember("fixRow", nRow);
+        obj.SetIntMember /*GMS2 obj.PutInt*/("fixRow", nRow);
     }
 }
 
@@ -661,7 +690,7 @@ void FUN_140f024e0(ASData* pArgs, int* pnPalette, int* pnType)
     unsigned nB = pArgs->PopUInt();
     const Scaleform::GFx::Value value = pArgs->PopValue();
     AScript obj(value, 2);
-    static_cast<ASObj&>(obj).SetWStringMember("colorTooltip", FUN_14028dfa0(L"s_beauty_tooltip_color", nR, nG, nB));
+    static_cast<ASObj&>(obj).SetWStringMember /*GMS2 .PutWString*/("colorTooltip", FUN_14028dfa0(L"s_beauty_tooltip_color", nR, nG, nB));
 }
 
 bool FUN_140f026f0(MS2Ptr<ItemColorEx> spRow, bool* pbLocked);
@@ -1609,12 +1638,22 @@ void UIBeautyShopStyleDialog::FUN_140f082d0()
     if (m_26c == 2 || m_198->FUN_140cd2c20() == 0)
     {
         FUN_140f08220();
+#ifndef MS2_GMS2
         return;
     }
+#else   // MS2_GMS2
+    }
+    else
+    {
+#endif  // !MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = FUN_140d73f20(GetStringCommon(0x271), 1);
     spBox->SetButtonPreset(2);
     spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIBeautyShopStyleDialog::FUN_140f05850));
     FUN_140d73c60(MS2Ptr<CMsgBoxData>(spBox));
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 
 // "OnClickReset".

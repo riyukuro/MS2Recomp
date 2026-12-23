@@ -35,3 +35,21 @@ public:
 private:
     T* m_p;                             // +0x00
 };
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has the members expanded wherever they are used.
+template <class T> inline TPtr<T>::TPtr(const TPtr& o)
+{
+    if (o.m_p != 0)
+        ((Unk_TPtrPointee*)o.m_p)->AddRef();
+    m_p = o.m_p;
+}
+template <class T> inline TPtr<T>::~TPtr()
+{
+    if (m_p != 0)
+        ((Unk_TPtrPointee*)m_p)->Release();
+}
+template <class T> inline T* TPtr<T>::get() const { return m_p; }
+template <class T> inline T* TPtr<T>::operator->() const { return m_p; }
+template <class T> inline bool TPtr<T>::operator==(T* p) const { return m_p == p; }
+#endif  // MS2_GMS2

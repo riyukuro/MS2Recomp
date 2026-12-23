@@ -49,3 +49,13 @@ public:
 MS2_CHECK_SIZE(CBaseOption, 0x30);
 
 UIGameOptionDialog* FindGameOptionDialog(int nDialogId);                   // the open UIGameOptionDialog, or 0
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CBaseOption__GetOptionDialog
+inline UIGameOptionDialog* CBaseOption::GetOptionDialog()
+{
+    return FindGameOptionDialog(0x4ef3);
+}
+#endif
+#endif  // MS2_GMS2

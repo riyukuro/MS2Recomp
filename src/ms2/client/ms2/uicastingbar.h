@@ -86,3 +86,13 @@ public:
     Timer m_timer;                                                  // +0xd0
 };
 MS2_CHECK_SIZE(UICastingBar, 0x108);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UICastingBar__StartCasting
+inline void UICastingBar::StartCasting(ICastingEventListener* pListener, const Unk_CastingParam* pParam)
+{
+    FUN_1418e15d0(pListener, pParam);
+}
+#endif
+#endif  // MS2_GMS2

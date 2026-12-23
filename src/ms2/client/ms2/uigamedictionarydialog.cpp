@@ -498,7 +498,7 @@ void UIGameDictionaryDialog::SetDetailInfo(int nId, int nType, CStringW strName,
                     CNpcData* pDead = pNpc = FindNpcData(entry.m_id).get();
                     if (pNpc != 0)
                     {
-                        int aGradeNames[9] = { 0x573, 0xaf, 0xb0, 0xb1, 0xb3, 0xb5, 0xb4, 0xb2 };
+                        int aGradeNames[9] = { 0x573 /*GMS2 0x586*/, 0xaf /*GMS2 0xae*/, 0xb0 /*GMS2 0xaf*/, 0xb1 /*GMS2 0xb0*/, 0xb3 /*GMS2 0xb2*/, 0xb5 /*GMS2 0xb4*/, 0xb4 /*GMS2 0xb3*/, 0xb2 /*GMS2 0xb1*/ };
                         unsigned short nLevel = pNpc->GetLevel();
                         CStringW strMini;
                         if (entry.m_invisibleLevel != 0)

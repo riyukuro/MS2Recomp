@@ -43,6 +43,13 @@ MS2_EMIT_CRT_MEMMOVE_S();
 // The event schedule (singleton chain 0x140302b00 -> 0x14041d160).
 class Unk_MentorSchedule : public CGameEventValueMentoring { };
 class Unk_RuManager { public: class Unk_RuMentoring* GetMentoring(); };   // C3: was Unk_MentorScheduleHolder::FUN_14041d160 (gameeventreturnuser.cpp)
+
+#ifdef MS2_GMS2
+inline Unk_RuMentoring* Unk_RuManager::GetMentoring()
+{
+    return reinterpret_cast<Unk_RuMentoring*>(reinterpret_cast<char*>(this) + 0x448);
+}
+#endif  // MS2_GMS2
 class CGameEventValueManager;
 
 // The blocked-action flags.
@@ -55,6 +62,11 @@ void ShowSystemNotice(const CStringW&, int, int);
 
 class UICommunityQueryDialog : public UIDialog {};
 UICommunityQueryDialog* FUN_140ae5a30(int);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UICommunityQueryDialog*, FUN_140ae5a30, UICommunityQueryDialog, int)
+#endif  // MS2_GMS2
 
 #define Unk_InvArgs(msg) (*reinterpret_cast<ASData*>(&(msg)))      // the message args (no call at /Od)
 
@@ -73,6 +85,7 @@ class Unk_InvUiMgr { public: };
 
 
 // The popup-menu request (0x78 bytes), built by the ctor at 0x140c302f0 and released by the dtor at 0x140c304c0.
+#ifndef MS2_GMS2
 class Unk_PopupMenuInfo
 {
 public:
@@ -96,6 +109,9 @@ private:
     Unk_PmA m_infoA;
     Unk_PmB m_infoB;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/popupmenuinfo_gms2.h"
+#endif  // !MS2_GMS2
 class Unk_PopupMenu {};
 // The cast target only: the exe casts to .?AVUIPopUpMenu@@ (0x143a71720). Casting to Unk_PopupMenu emitted a type
 // descriptor no object carries, so the right click menu lookup always returned NULL.
@@ -225,7 +241,7 @@ int UIInviteMentoringDialog::vfunc_28(const char* szMethod, const Scaleform::GFx
     }
     else if (_stricmp(szMethod, "OnAcceptMentoring") == 0)
     {
-        if (reinterpret_cast<CContentShutdown&>(((class Unk_MentorFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x42)) != 0)
+        if (reinterpret_cast<CContentShutdown&>(((class Unk_MentorFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x42 /*GMS2 0x44*/)) != 0)
         {
             FUN_141275260(0x2f7, 1, 1);
             return 1;
@@ -254,7 +270,7 @@ int UIInviteMentoringDialog::vfunc_28(const char* szMethod, const Scaleform::GFx
     }
     else if (_stricmp(szMethod, "OnRejectMentoring") == 0)
     {
-        if (reinterpret_cast<CContentShutdown&>(((class Unk_MentorFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x42)) != 0)
+        if (reinterpret_cast<CContentShutdown&>(((class Unk_MentorFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x42 /*GMS2 0x44*/)) != 0)
         {
             FUN_141275260(0x2f7, 1, 1);
             return 1;
@@ -407,7 +423,7 @@ void UIInviteMentoringDialog::FUN_140c2f490()
 // @0x140c2f860
 void UIInviteMentoringDialog::InviteMentor(__int64 nMentor, const CStringW& strName)
 {
-    if (reinterpret_cast<CContentShutdown&>(((class Unk_MentorFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x41)) != 0)
+    if (reinterpret_cast<CContentShutdown&>(((class Unk_MentorFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x41 /*GMS2 0x43*/)) != 0)
     {
         FUN_141275260(0x2f7, 1, 1);
         return;
@@ -458,11 +474,13 @@ bool UIInviteMentoringDialog::FUN_140c2fae0(int nResult, const CMsgBoxData& data
     return true;
 }
 
+#ifndef MS2_GMS2
 // @0x140c302f0
 Unk_PopupMenuInfo::Unk_PopupMenuInfo(float x, float y, int a, int b, int c, CString str, void* p)
     : m_x(x), m_y(y), m_a(a), m_b(b), m_c(c), m_str(str), m_p(p)
 {
 }
+#endif  // !MS2_GMS2
 
 // @0x140c30610
 int UIInviteMentoringDialog::vfunc_48() { return 0x4f4c; }

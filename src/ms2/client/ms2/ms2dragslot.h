@@ -40,3 +40,30 @@ public:
 };
 MS2_CHECK_SIZE(MS2DragSlot, 0x90);
 MS2_CHECK_OFFSET(MS2DragSlot, m_bEnabled, 0x88);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_AsDragSlot
+inline MS2DragSlot* AsDragSlot(NotifyContext::BindData* p)
+{
+    MS2DragSlot* pSlot = 0;
+    if (p != 0 && p->TypeCast(0x6200023, (void**)&pSlot))
+        return pSlot;
+    else
+        return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_MS2DragSlot__ctor
+inline MS2DragSlot::MS2DragSlot(const CString& strName, int nIndex)
+    : DragSlot(strName, nIndex)
+{
+    m_bEnabled = 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_MS2DragSlot__SetEnabled
+inline void MS2DragSlot::SetEnabled(bool b)
+{
+    m_bEnabled = b;
+}
+#endif
+#endif  // MS2_GMS2

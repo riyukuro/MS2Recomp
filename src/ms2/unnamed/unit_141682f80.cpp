@@ -112,7 +112,11 @@ public:
 class Unk_PCServices;
 // the class's own unit defines s_instance / GetInstance out of line (explicit specializations): only declared here, so
 // this obj does not instantiate a second copy (LNK2005 in the full-exe link)
+#ifndef MS2_GMS2
 template<> class TSingleton<CameraMgr> { public: static CameraMgr* s_instance; static CameraMgr* GetInstance(); };
+#else   // MS2_GMS2
+template<> class TSingleton<CameraMgr> { public: static CameraMgr* s_instance; static CameraMgr* GetInstance() { return s_instance; } };
+#endif  // !MS2_GMS2
 
 // The movement controller (0x58).
 class Unk_PCMove
@@ -173,13 +177,22 @@ public:
     int FindKeyByActionAndPriority(__int64 nAction, int nPriority);
     __int64 GetKeyAction(int nKey);                 // 0x14142d190
 };
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void ResetIdleTimer();
     void* GetLocalPlayer();
     int FUN_141bdb5e0();
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 class MS2InputService* FUN_140a58540();   // C3: was FUN_140a58540
 class MS2InputService   // C3: member view for the former free stand-ins

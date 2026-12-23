@@ -197,7 +197,7 @@ public:
     void FUN_141a024a0(int n);
     __int64 FUN_141a02f10(int nIndex, __int64 nDefault) const;
 private:
-    unsigned char m_pad[0x2a0 - sizeof(CPtred)];
+    unsigned char m_pad[0x2a0 /*GMS2 0x278*/ - sizeof(CPtred)];
 };
 template <> void CMsgBoxData::Append<int>(int);
 template <> void CMsgBoxData::Append<__int64>(__int64);
@@ -214,6 +214,11 @@ template <class A, class B> CStringW FUN_14028dee0(int nStrId, const A& a0, cons
 void FUN_141275260(int nStrId, int a, int b);                       // system message by string id
 void ShowSystemNotice(const CStringW& strText, int a, int b);
 class UIWebBrowser* FindWebBrowser(int);   // C3: was FindWebBrowser
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiwebbrowser.h"
+#endif  // MS2_GMS2
 
 // The wide-string formatter with a leading string id (0x14028dee0), instantiated here for <CStringW, CString>.
 
@@ -251,6 +256,10 @@ class Unk_UcMapData : public CPtred
 public:
     void* m_pad_18; void* m_pad_20; void* m_pad_28; void* m_pad_30; void* m_pad_38; void* m_pad_40;
     void* m_pad_48; void* m_pad_50;
+
+#ifdef MS2_GMS2
+    char m_gms_58[0x88];
+#endif  // MS2_GMS2
     int m_nField58;
     int m_nField5c;
 };
@@ -533,6 +542,11 @@ struct Unk_UcProxyRef                                               // counted r
     void* m_unk_00;
     CProxyGameObject* m_p;
 };
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIClubDialog*, FindClubDialog, UIClubDialog, int)
+#endif  // MS2_GMS2
 
 // @0x1418fd740
 // Send the actor message for the character nId of the given kind (7 buddy, 3 guild, 2 party, 0xe club, others proxies).
@@ -1249,7 +1263,7 @@ typedef Common::Constants::Value<int> Unk_UcCfgInt;
 typedef Common::Constants::Value<CString> Unk_UcCfgStr;
 struct Unk_UcCfg
 {
-    char m_pad_0000[0x5338];
+    char m_pad_0000[0x5338 /*GMS2 0x59f0*/];
     Unk_UcCfgInt m_5338;
     Unk_UcCfgInt m_5390;
     Unk_UcCfgInt m_53e8;
@@ -1257,12 +1271,12 @@ struct Unk_UcCfg
     Unk_UcCfgInt m_5498;
     Unk_UcCfgInt m_54f0;
     Unk_UcCfgInt m_5548;
-    char m_pad_55a0[0xd2f8 - 0x55a0];
+    char m_pad_55a0[0xd2f8 /*GMS2 0xd540*/ - 0x55a0 /*GMS2 0x5c58*/];
     Unk_UcCfgStr m_d2f8;
     Unk_UcCfgInt m_d358;
 };
-MS2_CHECK_OFFSET(Unk_UcCfg, m_5548, 0x5548);
-MS2_CHECK_OFFSET(Unk_UcCfg, m_d358, 0xd358);
+MS2_CHECK_OFFSET(Unk_UcCfg, m_5548, 0x5548 /*GMS2 0x5c00*/);
+MS2_CHECK_OFFSET(Unk_UcCfg, m_d358, 0xd358 /*GMS2 0xd5a0*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 // ---- UI and device singletons ----
@@ -1483,6 +1497,12 @@ public:
 };
 MS2_CHECK_OFFSET(Unk_UcRegionRec, m_strEmblem, 0x18);
 class UIRegionListDialog* GetRegionListDialog(int);   // C3: was GetRegionListDialog
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(void*, FindServerListDialog, UIServerListDialog, int)
+MS2_GMS2_FIND_UI(UIRegionListDialog*, GetRegionListDialog, UIRegionListDialog, int)
+#endif  // MS2_GMS2
 
 // ---- the game and combat controllers touched by the key blocks ----
 // FUN_1409331f0 (the CKeyTable instance) is declared in ckeytable.h
@@ -1934,6 +1954,10 @@ public:
     virtual void vfunc_40(); virtual void vfunc_41(); virtual void vfunc_42(); virtual void vfunc_43(); virtual void vfunc_44(); virtual void vfunc_45(); virtual void vfunc_46(); virtual void vfunc_47();
     virtual void vfunc_48(); virtual void vfunc_49(); virtual void vfunc_50(); virtual void vfunc_51(); virtual void vfunc_52(); virtual void vfunc_53(); virtual void vfunc_54(); virtual void vfunc_55();
     virtual void vfunc_56(); virtual void vfunc_57(); virtual void vfunc_58(); virtual void vfunc_59(); virtual void vfunc_60(); virtual void vfunc_61(); virtual void vfunc_62(); virtual void vfunc_63();
+
+#ifdef MS2_GMS2
+    virtual void gms_slot_64();
+#endif  // MS2_GMS2
     virtual void vfunc_64();                                        // MS2: slot 64
 };
 
@@ -1955,7 +1979,7 @@ struct Unk_BanConfig* FUN_14025e7b0();   // C3: was FUN_14025e7b0
 // @0x141902580
 bool FUN_141902580(bool bMessage)
 {
-    if (reinterpret_cast<CContentShutdown&>(((struct Unk_UcFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x65)))
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_UcFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x65 /*GMS2 0x68*/)))
     {
         if (bMessage)
             FUN_141275260(0x2f7, 1, 1);
@@ -1968,7 +1992,7 @@ MS2_REPLACE(0x141902580, FUN_141902580, 91, 0x9349350F);
 // @0x1419025f0
 bool IsBlueprintShopAvailable(bool bMessage)
 {
-    if (reinterpret_cast<CContentShutdown&>(((struct Unk_UcFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x66)))
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_UcFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x66 /*GMS2 0x69*/)))
     {
         if (bMessage)
             FUN_141275260(0x2f7, 1, 1);

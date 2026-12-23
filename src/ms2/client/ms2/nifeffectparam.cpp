@@ -594,6 +594,7 @@ inline void AddNifPath(void* pNode, const char* pszPath)
 //
 
 // Depth-first walker over a scene graph (0x30 bytes; unrecovered class).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -603,6 +604,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 
@@ -1217,7 +1221,11 @@ void CNifEffect::LogLodLevel(Unk_EffectTarget* pTarget)
         }
     }
     if (GetLogString() != 0)
+#ifndef MS2_GMS2
         Unk_NifLog3(GetLogString(), 0xc, 0x133, L"LOD level [{0}] [{1}] [{2}]", m_nLodLevel, m_spParam->m_strFilePath, strWhere);
+#else   // MS2_GMS2
+        ;
+#endif  // !MS2_GMS2
 }
 
 

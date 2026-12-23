@@ -118,7 +118,11 @@ void StateHit::vfunc_4(StateData* pData)
 void StateHit::vfunc_3(double fTime)
 {
     efd::Point3 kDir = efd::Point3::ZERO;
+#ifndef MS2_GMS2
     m_pOwner->vfunc_68(&kDir, fTime, 0, 0, 0);
+#else   // MS2_GMS2
+    m_pOwner->vfunc_68((void*)&kDir, fTime, 0, 0, 0);
+#endif  // !MS2_GMS2
     if (0.0f < m_fEndTime)
     {
         if (reinterpret_cast<CMainSystem*>(((void*)TSingleton<CMainSystem>::GetInstance()))->GetGameTime() >= m_fEndTime)

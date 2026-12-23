@@ -149,7 +149,11 @@ public:
     void FUN_141adb7b0(int bOn);                    // 0x141adb7b0
     void CycleCursor();                           // 0x141adbb40 step the cursor mode 0..3
     void FUN_141adbd60(int n);                      // 0x141adbd60
+#ifndef MS2_GMS2
     int FUN_141adbd80();                           // 0x141adbd80
+#else   // MS2_GMS2
+    void FUN_141adbd80(int n);
+#endif  // !MS2_GMS2
     void FUN_141adbdc0(int n);                      // 0x141adbdc0
     unsigned FUN_141adbd10();                       // 0x141adbd10
     void HideLoadingProgress();                           // 0x141adbea0
@@ -205,7 +209,7 @@ public:
     int IsTextFieldFocused();                                               // 0x141adbb00
     void FUN_141adbfb0(void* p);                                       // 0x141adbfb0 vfunc_79 on every floating dialog
     void SetMode(int nMode);                                     // 0x141add6e0 set the mode (deferred while m_b120)
-    int GetValidMode();                                               // 0x141add730
+    int /*GMS2 __forceinline int*/ GetValidMode();                                               // 0x141add730
     bool FUN_141add880(int nResult, const class CMsgBoxData& box);     // 0x141add880
     bool FUN_141add940(int nResult, const class CMsgBoxData& box);     // 0x141add940
     bool FUN_141add9b0(int nResult, const class CMsgBoxData& box);     // 0x141add9b0
@@ -224,7 +228,7 @@ public:
     int IsDialogOpen(eUIClassID nClass);                              // 0x141adc890 dialog open
     int IsDialogClosed(eUIClassID nClass);                              // 0x141adc940 dialog vfunc_55 (closed)
     int FUN_141adc9e0(eUIClassID nClass);                              // 0x141adc9e0
-    void RefreshTooltip();                                              // 0x141adca70 TooltipManager.dispatchRefreshTooltip
+    void /*GMS2 __forceinline void*/ RefreshTooltip();                                              // 0x141adca70 TooltipManager.dispatchRefreshTooltip
     MS2Ptr<UIDialog> FindDialog(eUIClassID nClass);                 // 0x141aec130 dialog by class id
     MS2Ptr<UIObject> FindObject(eUIClassID nClass);                 // 0x141adcea0 object by class id
     MS2Ptr<UIObject> FindObjectByName(const CStringA& strName);           // 0x141adcf50 object by name
@@ -256,3 +260,32 @@ public:
     CCacheData m_cache;                             // +0x240
     NiPointer<NiDebugVisualizationClick> m_spDebugClick;   // +0x268 NiPointer glue 0x141aedd80 / 0x141aee240 / 0x141aee3b0
 };
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CUIService__FindObject
+inline MS2Ptr<UIObject> CUIService::FindObject(eUIClassID nClass)
+{
+    MS2Ptr<UIObject> spObj = 0;
+    if (m_mapA.Lookup(nClass, spObj))
+        return spObj;
+    return 0;
+}
+#endif
+// GMS2 build: "find this open window by its class id". The Korean client has one such function per file that needs it, the
+// image has the body expanded at every call. A unit gives the return type, the function name, the window class and the id type.
+#define MS2_GMS2_FIND_UI(RET, NAME, T, IDTYPE) MS2_GMS2_FIND_UI_AS(__forceinline, RET, NAME, T, IDTYPE)
+// The same for the few functions the image calls.
+#define MS2_GMS2_FIND_UI_CALLED(RET, NAME, T, IDTYPE) MS2_GMS2_FIND_UI_AS(__declspec(noinline) inline, RET, NAME, T, IDTYPE)
+#define MS2_GMS2_FIND_UI_AS(HOW, RET, NAME, T, IDTYPE)                                                      \
+    HOW RET NAME(IDTYPE nId)                                                                                \
+    {                                                                                                       \
+        if (TSingleton<CUIService>::GetInstance() != 0)                                                     \
+        {                                                                                                   \
+            MS2Ptr<UIObject> spFound = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)nId);  \
+            if (spFound.get() != 0)                                                                         \
+                return (RET)dynamic_cast<T*>((UIObject*)spFound);                                           \
+        }                                                                                                   \
+        return 0;                                                                                           \
+    }
+#endif  // MS2_GMS2

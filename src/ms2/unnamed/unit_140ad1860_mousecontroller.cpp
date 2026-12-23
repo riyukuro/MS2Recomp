@@ -50,6 +50,7 @@
 #include <efd/SmartPointer.h>   // C3: efd::SmartPointer<CubeMapInformationService>::operator->
 #include "ms2/client/ms2/entityinstancing.h"  // C3: EntityInstancing::FUN_1411c6a50
 #include "ms2/client/ms2/ms2scenegraphservice.h"   // C3: TSingleton<MS2SceneGraphService>::s_instance
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -57,6 +58,9 @@ public:
     ~NoticeMessage();
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 #include <efd/ISystemService.h>
 // C3: Unk_Service6100017 was CubeMapInformationService (cubemapinformationservice_3.h)
 
@@ -259,10 +263,10 @@ MS2_CHECK_SIZE(Unk_McRequest, 0x70);
 struct Unk_McConstUInt { char m_pad_00[0x58]; };
 struct Unk_McConstTable
 {
-    char m_pad_00[0xe668];
+    char m_pad_00[0xe668 /*GMS2 0xe9c8*/];
     Unk_McConstUInt m_pickRange;                                // +0xe668
 };
-MS2_CHECK_OFFSET(Unk_McConstTable, m_pickRange, 0xe668);
+MS2_CHECK_OFFSET(Unk_McConstTable, m_pickRange, 0xe668 /*GMS2 0xe9c8*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 // The physics helper (singleton) and the camera manager's mode holder.

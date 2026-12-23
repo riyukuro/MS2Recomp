@@ -19,7 +19,11 @@ PCInfo::PCInfo()
     : m_18(1), m_1c(1), m_20(10), m_28(0), m_30(0), m_38(0), m_60(0),
       m_3c0(0), m_3c4(3), m_3c8(0), m_3cc(0), m_3d0(0), m_3d4(0), m_3d8(0), m_3dc(0),
       m_3e0(""), m_3e8(L""), m_3f0(L""), m_3f8(L""), m_400(L""), m_408(L""),
+#ifndef MS2_GMS2
       m_508(false), m_510(0), m_520(0), m_530(0), m_nGuildRank(0), m_nGuildId(0), m_nGuildEmblem(0)
+#else   // MS2_GMS2
+      m_508(false), m_510(0), m_520(0), m_530(0), m_nGuildRank(0), m_nGuildId(0)
+#endif  // !MS2_GMS2
 {
     memset(m_aStats0, 0, sizeof(m_aStats0));
     memset(m_aStats1, 0, sizeof(m_aStats1));

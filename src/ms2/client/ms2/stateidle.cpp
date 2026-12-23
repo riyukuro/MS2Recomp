@@ -57,6 +57,7 @@ public:
 
 // Buff container of an actor.
 #include "ms2/placeholder/nipoint3.h"   // C3: Vector3, the return type of Unk_PCMove::GetMoveDirection
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -65,6 +66,9 @@ public:
     void SetActor(int nActor);                           // 0x140a53190
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 class Unk_PCMove { public: Vector3 GetMoveDirection(); bool IsActionKeyPressed(int nKey); bool IsActionKeyDown(int nKey); };   // C3: view of the real class (unit_141682f80)
 
 // The player-side views of the actor (PC members seen through the PCBase pointer of FUN_1417b8370).
@@ -77,6 +81,10 @@ class Unk_PCD88 : public CBoneRotateManager { };    // the target the player is 
 // The animation service: the sequence id / actor manager of a model key.
 class Unk_SiAnimSvc;
 int FUN_140b7f6a0(void* pSvc, const egf::EntityID& kKey);   // C3: the real free function (sequence id of a model key)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/animsequence_gms2.h"
+#endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 
@@ -93,18 +101,18 @@ public:
     Unk_SiDelay m_delayLeave;                            // +0x8a0
     char m_pad1[0xa00 - 0x8a1];
     Unk_SiDelay m_delayBore;                             // +0xa00
-    char m_pad2[0x7de0 - 0xa01];
+    char m_pad2[0x7de0 /*GMS2 0x8468*/ - 0xa01];
     Unk_SiUInt m_intervalA;                              // +0x7de0
-    char m_pad3[0x7e90 - 0x7de1];
+    char m_pad3[0x7e90 /*GMS2 0x8518*/ - 0x7de1 /*GMS2 0x8469*/];
     Unk_SiUInt m_intervalB;                              // +0x7e90
-    char m_pad4[0xe038 - 0x7e91];
+    char m_pad4[0xe038 /*GMS2 0xe2e0*/ - 0x7e91 /*GMS2 0x8519*/];
     Unk_SiName m_strSoundJob50;                          // +0xe038
-    char m_pad5[0xe098 - 0xe039];
+    char m_pad5[0xe098 /*GMS2 0xe340*/ - 0xe039 /*GMS2 0xe2e1*/];
     Unk_SiName m_strSoundJob110;                         // +0xe098
 };
 MS2_CHECK_OFFSET(Unk_SiConsts, m_delayBore, 0xa00);
-MS2_CHECK_OFFSET(Unk_SiConsts, m_intervalB, 0x7e90);
-MS2_CHECK_OFFSET(Unk_SiConsts, m_strSoundJob110, 0xe098);
+MS2_CHECK_OFFSET(Unk_SiConsts, m_intervalB, 0x7e90 /*GMS2 0x8518*/);
+MS2_CHECK_OFFSET(Unk_SiConsts, m_strSoundJob110, 0xe098 /*GMS2 0xe340*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 class Unk_PCBaseComp_aa8 : public CPtred { };     // the pet component
 struct Unk_MagicRidee* FUN_141468360(struct Unk_MagicEntity*);   // C3: was FUN_141468360
@@ -837,7 +845,11 @@ void StateIdlePet::vfunc_9(double fTime)
     PCBase* pPet = ((class CPet*)(class PCBase*)(pNpc))->FUN_140b10360();
     if (pPet == 0)
         return;
+#ifndef MS2_GMS2
     if (pPet->IsDead() != 0 && AsPC(pPet)->IsRevivalBlocked() != 0)
+#else   // MS2_GMS2
+    if (pPet->IsDeadState() != 0 && AsPC(pPet)->IsRevivalBlocked() != 0)
+#endif  // !MS2_GMS2
     {
         efd::utf8string kName("Tired_A");
         m_pOwner->PlayAnimation(kName, m_pOwner->FUN_1416713c0(), false, false);

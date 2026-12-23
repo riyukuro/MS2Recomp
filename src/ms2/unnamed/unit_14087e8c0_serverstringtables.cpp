@@ -171,6 +171,7 @@ bool CServerString::LoadGameEvent()
     return m_gameEvent.Load();
 }
 
+#ifndef MS2_GMS2
 // @0x14087f7b0
 void CServerStringGroup::CheckInit()
 {
@@ -181,6 +182,7 @@ void CServerStringGroup::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1408805c0
 void CServerStringGroup::SetInit(bool bInit)

@@ -37,6 +37,11 @@
 // MS2-PIN: ?IsEmpty@?$CAtlList@PEAVNiAVObject@@V?$CElementTraits@PEAVNiAVObject@@@ATL@@@ATL@@QEBA_NXZ 0x14098df00
 // MS2-FUNCTIONAL: ATL CAtlList node layout of the SDK header differs from the exe
 // MS2-PIN: ?RemoveTail@?$CAtlList@PEAVNiAVObject@@V?$CElementTraits@PEAVNiAVObject@@@ATL@@@ATL@@QEAAPEAVNiAVObject@@XZ 0x14098e5c0
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_SKIP_ScriptContext_Unk_AlphaService
+#define MS2_GMS2_SKIP_ScriptContext_Unk_HwService
+#endif  // MS2_GMS2
 #define NOMINMAX
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\alphaanimation.cpp"
 #include "ms2/placeholder/ms2stdafx.h"

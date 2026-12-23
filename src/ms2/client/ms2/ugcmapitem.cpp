@@ -254,7 +254,11 @@ void Unk_CubeStock::FUN_140dfcd00(void* pFilter, ATL::CAtlArray<MS2Ptr<CItem> >&
         MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
         if (spData == 0)
             continue;
+#ifndef MS2_GMS2
         if (spData->limit.enableRegisterMeratMarket)
+#else   // MS2_GMS2
+        if (spData->limit.IsMeratMarketAllowed())
+#endif  // !MS2_GMS2
         {
             MS2Ptr<CItem> spNew(new CItem);
             if (spNew.get() != 0)

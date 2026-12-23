@@ -433,7 +433,11 @@ void UIPlayInstrumentDialog::OnLoadComplete()
     {
         m_30->FUN_140be2480("m_tab", m_spTab);
         if (m_spTab == 0)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(81), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     UpdateMasteryBar();
     m_nKind = 0;
@@ -929,7 +933,7 @@ void UIPlayInstrumentDialog::SetScore(int nIndex, MS2Ptr<CItem> spItem)
             int nDuration = (int)((float)m_spScores[nIndex]->GetMusicDuration() / 1000.0f);
             CStringW strWriterText(L"");
             if (strWriter.GetLength() > 0)
-                strWriterText = FUN_14028dfa0<CStringW>(CStringW(L"s_play_instrument_ui_score_info_writer"), strWriter);
+                strWriterText = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_play_instrument_ui_score_info_writer"), strWriter);
             int nMin, nSec, nCenti;
             FUN_141b706a0(nDuration * 1000, reinterpret_cast<unsigned*>(&nMin), reinterpret_cast<unsigned*>(&nSec), reinterpret_cast<unsigned*>(&nCenti));
             CStringW strTime = StringFormat<int, int>(GetStringCommonByKey(L"s_writemusic_text_playtimer_cur"), nMin, nSec);
@@ -1054,8 +1058,13 @@ void UIPlayInstrumentDialog::UpdatePlayTimer()
         return;
     {
         MS2Ptr<ASTextField> spTime = m_spScorePage->FUN_1409b4620("m_timeText");
+#ifndef MS2_GMS2
         if (spTime == 0)
             return;
+#else   // MS2_GMS2
+        if (spTime)
+        {
+#endif  // !MS2_GMS2
         int nElapsed = 0;
         if (GetTickCountMs2() > m_nStartTick)
             nElapsed = GetTickCountMs2() - m_nStartTick;
@@ -1080,6 +1089,10 @@ void UIPlayInstrumentDialog::UpdatePlayTimer()
             CStringW strFold = StringFormat<CStringW, CStringW>(L"{0} {1}", strText, strScore);
             m_spFold->SetTextW(strFold);
         }
+
+#ifdef MS2_GMS2
+        }
+#endif  // MS2_GMS2
     }
 }
 

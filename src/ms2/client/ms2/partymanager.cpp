@@ -315,6 +315,10 @@ class UIMessengerBrowser   // C3: member view for the former free stand-ins
 public:
     void FUN_141a239e0(CStringW);
 };
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
+#endif  // MS2_GMS2
 void AddMinutes(CMsTime&, int);
 class Unk_MeratBlindManager* GetBlindManager();   // C3: was GetBlindManager
 class CBuddyManager   // C3: member view for the former free stand-ins
@@ -390,6 +394,19 @@ int Unk_ClubBuffCategory(int);
 CStringW TranslateEnumDungeonGroup(unsigned int nGroup);
 int FUN_1401d9a00(const CStringW&);
 void FUN_141632630(const CStringW&, std::vector<int>&, const wchar_t*);
+
+#ifdef MS2_GMS2
+// The dialog finder, expanded in the party info handler.
+template <class T> static __forceinline T* gms2_FindDialog(int id)
+{
+    if (TSingleton<CUIService>::GetInstance()) {
+        MS2Ptr<UIObject> p = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)id);
+        if (p.get())
+            return dynamic_cast<T*>((UIObject*)p);
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 
 struct Unk_PartyOptionPrefix { bool flags[3]; bool refuseParty; };
 class Unk_BuddyOptions   // C3: member view for the former free stand-ins
@@ -470,7 +487,7 @@ void CPartyManager::OnParty(CInPacket& packet)
     case 0x1e: OnPartyDungeonMatchRegister(packet); break;
     case 0x1f: OnPartyDungeonMatchConfirm(packet); break;
     case 0x23: FUN_14162ee10(packet); break;
-    case 0x37: OnPartySurvivalSquadRegister(packet); break;
+    case 0x37 /*GMS2 0x36*/: OnPartySurvivalSquadRegister(packet); break;
     case 0x25: FUN_14162ee70(packet); break;
     case 0: OnPartyResultMessage(packet); break;
     case 0x28: OnPartyFindDungeonCooldown(packet); break;
@@ -478,7 +495,9 @@ void CPartyManager::OnParty(CInPacket& packet)
     case 0x2f: OnPartyVoteStart(packet); break;
     case 0x30: OnPartyVoteReply(packet); break;
     case 0x31: OnPartyVoteEnd(packet); break;
+#ifndef MS2_GMS2
     case 0x38: OnPartyDungeonRoomCreate(packet); break;
+#endif  // !MS2_GMS2
     }
 }
 
@@ -609,7 +628,7 @@ MS2_REPLACE_METHOD(0x14162AF00, CPartyManager, GetMemberCount, 31, 0x65E40168);
 int CPartyManager::GetMemberIndex(__int64 id)
 {
     MS2Ptr<CPartyMember> p = FindMemberByCharId(id);
-    if (p == NULL) return -1;
+    if (p /*GMS2 p.get()*/ == NULL) return -1;
     return p->index;
 }
 MS2_REPLACE_METHOD(0x14162AF30, CPartyManager, GetMemberIndex, 123, 0x7B909FCE);
@@ -842,10 +861,15 @@ int CPartyManager::CountOnlineMembersOutsideTutorial()
     int count = 0;
     for (unsigned i = 0; i < members.GetCount(); ++i) {
         MS2Ptr<CPartyMember> member(members[i]);
-        if (member == NULL) continue;
+        if (member /*GMS2 member.get()*/ == NULL) continue;
         if (member->IsOffline() == true) continue;
+#ifndef MS2_GMS2
         MS2Ptr<CFieldDataCli> field = CFieldDataCli::Find(member->user.m_28);
         if (field == NULL) continue;
+#else   // MS2_GMS2
+        MS2Ptr<CFieldData> field = CFieldData::FindField(member->user.m_28, 0);
+        if (field.IsNull()) continue;
+#endif  // !MS2_GMS2
         if (((class CFieldData*)(class CFieldData*)(field.operator->()))->HasTutorialType()) continue;
         ++count;
     }
@@ -863,7 +887,7 @@ unsigned short CPartyManager::GetMinMemberLevel()
     unsigned short level = 0;
     for (unsigned i = 0; i < members.GetCount(); ++i) {
         MS2Ptr<CPartyMember> p = members[i];
-        if (p == NULL) continue;
+        if (p /*GMS2 p.get()*/ == NULL) continue;
         if (p->IsOffline()) continue;
         if (level == 0) level = p->user.m_34;
         if (level > static_cast<unsigned short>(p->user.m_34)) level = p->user.m_34;
@@ -878,7 +902,7 @@ unsigned CPartyManager::GetMinMemberGearScore()
     unsigned value = 0;
     for (unsigned i = 0; i < members.GetCount(); ++i) {
         MS2Ptr<CPartyMember> p = members[i];
-        if (p == NULL) continue;
+        if (p /*GMS2 p.get()*/ == NULL) continue;
         if (p->IsOffline()) continue;
         if (value == 0) value = p->user.m_d0;
         if (value > static_cast<unsigned>(p->user.m_d0)) value = p->user.m_d0;
@@ -926,7 +950,7 @@ MS2_REPLACE_METHOD(0x14162C4A0, CPartyManager, SetAllMembersState, 203, 0x1919D6
 void CPartyManager::SetMemberReadyState(__int64 id, int state)
 {
     MS2Ptr<CPartyMember> p = FindMemberByCharId(id);
-    if (p == NULL)
+    if (p /*GMS2 p.get()*/ == NULL)
         return;
     p->SetReadyState(state);
     void* ui = FindPartyDialog(0x4e45);
@@ -944,7 +968,7 @@ void CPartyManager::RemoveMemberAt(int index)
 {
     if (index < 0 || index >= static_cast<int>(members.GetCount())) return;
     MS2Ptr<CPartyMember> member(members[index]);
-    if (member == NULL) return;
+    if (member /*GMS2 member.get()*/ == NULL) return;
     members.RemoveAt(index, 1);
     ((class CBattleRecordManager*)(void*)(((void*)TSingleton<CBattleRecordManager>::GetInstance())))->RemovePartyMemberRecord(member->FUN_141637bb0());
     reinterpret_cast<COptimizer*>(GetOptimizer())->AddPreloadPlayer(member->FUN_141637bb0());
@@ -953,10 +977,12 @@ void CPartyManager::RemoveMemberAt(int index)
     ((class CBattleRecordManager*)(void*)(((void*)TSingleton<CBattleRecordManager>::GetInstance())))->RemovePartyMemberRecord(member->user.m_8);
     for (int i = index; i < static_cast<int>(members.GetCount()); ++i)
         members[i]->SetIndex(i);
+#ifndef MS2_GMS2
     if ((TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)(0x4e8c)))) {
         UIPartyDPSDialog* dps = FindPartyDPSDialog(0x4e8c);
         if (dps != NULL) dps->RemoveMemberIfUnderLimit();
     }
+#endif  // !MS2_GMS2
     if ((TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)(0x4f23)))) {
         UIChaosDPSDialog* dps = FindChaosDPSDialog(0x4f23);
         if (dps != NULL) ((class UIChaosDPSDialog*)(class UIChaosDPSDialog*)(dps))->RemoveMemberIfUnderLimit();
@@ -979,9 +1005,13 @@ void CPartyManager::OnPartyInvite(CInPacket& packet)
         SendPartyMode2(0x15);
     } else {
         CStringW key = StringFormat<CStringW, unsigned int>(L"{0}_{1}", DAT_143ae2c58, reinterpret_cast<const unsigned int&>(partyKind));
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> message = CreateMessageBox(1,
             FormatStringId(0x2b7, partyName), 0, CStringW(key));
         if (message.get() != NULL) {
+#else   // MS2_GMS2
+        if (MS2Ptr<CMsgBoxData> message = CreateMessageBox(1, FormatStringId(0x2c5, partyName), 0, CStringW(key))) {
+#endif  // !MS2_GMS2
             message->SetTimer(0x14, 1, GetStringCommon(0x2b8));
             message->FUN_141a02460(1);
             message->SetModaless(1);
@@ -1126,10 +1156,14 @@ void CPartyManager::OnPartyInfo(CInPacket& packet)
     }
     reinterpret_cast<Unk_OSInput&>(static_cast<CInputStream&>(packet)).Read0(matchmaking);
     reinterpret_cast<Unk_OSInput&>(static_cast<CInputStream&>(packet)).Read6(reinterpret_cast<unsigned&>(dungeonId));
+#ifndef MS2_GMS2
     static_cast<CInputStream&>(packet) >> permissions;
+#else   // MS2_GMS2
+    *reinterpret_cast<unsigned char*>(&permissions) = static_cast<CInputStream&>(packet).ReadUInt8();
+#endif  // !MS2_GMS2
     reinterpret_cast<Unk_OSInput&>(static_cast<CInputStream&>(packet)).Read0(flag29);
     __int64 previousRecruit = recruitment.recruitId;
-    unsigned hasRecruit = static_cast<CInputStream&>(packet).ReadUInt8();
+    unsigned /*GMS2 unsigned char*/ hasRecruit = static_cast<CInputStream&>(packet).ReadUInt8();
     int changed = 0;
     if (hasRecruit != 0) recruitment.Read(packet);
     changed = previousRecruit != recruitment.recruitId;
@@ -1140,7 +1174,11 @@ void CPartyManager::OnPartyInfo(CInPacket& packet)
     if (announce && members.GetCount() > 1) FUN_1412751b0(GetStringCommon(0x31b), 0xe);
     if (changed) {
         if ((TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)(0x4eda)))) {
+#ifndef MS2_GMS2
             void* ui = ((void*)GetPartySearchDialog(0x4eda));
+#else   // MS2_GMS2
+            void* ui = gms2_FindDialog<UIPartySearchDialog>(0x4edb);
+#endif  // !MS2_GMS2
             if (ui != NULL) reinterpret_cast<UIPartySearchDialog*>(ui)->FUN_140f8ee00(&recruitment);
         }
     }
@@ -1295,11 +1333,20 @@ void CPartyManager::OnPartyMatchDungeonChange(CInPacket& packet)
     int previousDungeon = dungeonId;
     matchmaking = static_cast<CInputStream&>(packet).ReadBool();
     dungeonId = static_cast<CInputStream&>(packet).ReadInt32();
+#ifndef MS2_GMS2
     if (!matchmaking) {
         if (IsInParty() && previousDungeon != 0 && dungeonId != 0 && previousDungeon != dungeonId) {
             ShowSystemNotice(FUN_14028dfa0<CStringW>(L"s_party_change_help_dungeon", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, dungeonId)), 1, 1);
         }
     }
+#else   // MS2_GMS2
+    if (matchmaking) {
+        FUN_1412751b0(FUN_14028dfa0(L"s_party_create_dungeon"), 2);
+        PlaySystemSound("Dungeon_Room_Open", "");
+    } else if ((int)members.GetCount() > 1 && previousDungeon != 0 && dungeonId != 0 && previousDungeon != dungeonId) {
+        ShowSystemNotice(FUN_14028dfa0<CStringW>(L"s_party_change_help_dungeon", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, dungeonId)), 1, 1);
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14162E820, CPartyManager, OnPartyMatchDungeonChange, 411, 0x58877D82);
 
@@ -1320,16 +1367,20 @@ void CPartyManager::OnPartyDungeonMatchRegister(CInPacket& packet)
     int kind = static_cast<CInputStream&>(packet).ReadUInt8();
     bool registered = static_cast<CInputStream&>(packet).ReadBool();
     bool announce = static_cast<CInputStream&>(packet).ReadBool();
+#ifndef MS2_GMS2
     static_cast<CInputStream&>(packet) >> permissions;
+#else   // MS2_GMS2
+    *reinterpret_cast<unsigned char*>(&permissions) = static_cast<CInputStream&>(packet).ReadUInt8();
+#endif  // !MS2_GMS2
     if (announce) {
         CStringW name = TranslateEnumDungeonGroup(Unk_ClubBuffCategory(kind));
         if (registered) {
             if (IsInParty())
-                FUN_1412751b0(FUN_14028dfa0<CStringW>(L"s_party_match_dungeon_register", name), 2);
+                FUN_1412751b0(FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(L"s_party_match_dungeon_register", name), 2);
             PlaySystemSound("Dungeon_Room_searchParty", "");
         } else {
             if (IsInParty())
-                FUN_1412751b0(FUN_14028dfa0<CStringW>(L"s_party_match_dungeon_unregister", name), 2);
+                FUN_1412751b0(FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(L"s_party_match_dungeon_unregister", name), 2);
             PlaySystemSound("Dungeon_Room_searchPartyCancel", "");
         }
     }
@@ -1339,10 +1390,19 @@ MS2_REPLACE_METHOD(0x14162EA90, CPartyManager, OnPartyDungeonMatchRegister, 703,
 // Not hooked: the callback object carries DLL-local Delegate RTTI.
 #ifndef MS2_HOOK_DLL
 // @0x14162ed60
+#ifndef MS2_GMS2
 void CPartyManager::OnPartyDungeonMatchConfirm(CInPacket&)
 {
     FUN_140d74090(Delegate<bool(int, const CMsgBoxData&)>(this, &CPartyManager::OnDungeonRoomMsgBoxAnswer), L"s_party_match_dungeon");
 }
+#else   // MS2_GMS2
+void CPartyManager::OnPartyDungeonMatchConfirm(CInPacket& packet)
+{
+    __int64 value = packet.ReadInt64();
+    MS2Ptr<CMsgBoxData> box = FUN_140d74090(Delegate<bool(int, const CMsgBoxData&)>(this, &CPartyManager::OnDungeonRoomMsgBoxAnswer), L"s_party_match_dungeon");
+    box->Append(value);
+}
+#endif  // !MS2_GMS2
 #endif
 
 // @0x14162ee10
@@ -1451,7 +1511,7 @@ void CPartyManager::OnPartyVoteStart(CInPacket& packet)
 {
     int type = packet.ReadUInt8();
     vote = CreateVote(type);
-    if (vote == NULL) return;
+    if (vote /*GMS2 vote.get()*/ == NULL) return;
     vote->vfunc_1(packet);
     vote->vfunc_2();
 }
@@ -1462,7 +1522,7 @@ void CPartyManager::OnPartyVoteReply(CInPacket& packet)
 {
     __int64 id = static_cast<CInputStream&>(packet).ReadInt64();
     bool yes = static_cast<CInputStream&>(packet).ReadBool();
-    if (vote == NULL) return;
+    if (vote /*GMS2 vote.get()*/ == NULL) return;
     vote->AddVote(id, yes);
 }
 MS2_REPLACE_METHOD(0x141630670, CPartyManager, OnPartyVoteReply, 163, 0x94778140);
@@ -1499,6 +1559,7 @@ void CPartyManager::OnPartySurvivalSquadRegister(CInPacket& packet)
 
 // Not hooked: the callback object carries DLL-local Delegate RTTI.
 #ifndef MS2_HOOK_DLL
+#ifndef MS2_GMS2
 // @0x141630a60
 void CPartyManager::OnPartyDungeonRoomCreate(CInPacket& packet)
 {
@@ -1509,6 +1570,7 @@ void CPartyManager::OnPartyDungeonRoomCreate(CInPacket& packet)
         PlaySystemSound("Dungeon_Room_Open", "");
     }
 }
+#endif  // !MS2_GMS2
 #endif
 
 // @0x141630c30
@@ -1661,6 +1723,10 @@ void CPartyManager::OnMatchPartyRecruitRemoved(CInPacket& packet)
 MS2_REPLACE_METHOD(0x141631410, CPartyManager, OnMatchPartyRecruitRemoved, 168, 0xF4FB48FA);
 
 // @0x1416314c0
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 void CPartyManager::OnMatchPartySearchResults(CInPacket& packet)
 {
     unsigned count = static_cast<CInputStream&>(packet).ReadInt32();
@@ -1721,7 +1787,7 @@ void CPartyManager::OnMatchPartyError(CInPacket& packet)
         FUN_140d73bc0(0xb4f, 0, 0, L"");
         return;
     }
-    PartyRecruitMessage(0xb52, 1, 1, type, result);
+    PartyRecruitMessage(0xb52 /*GMS2 0xb6c*/, 1, 1, type, result);
 }
 MS2_REPLACE_METHOD(0x141631700, CPartyManager, OnMatchPartyError, 1410, 0xCF636205);
 

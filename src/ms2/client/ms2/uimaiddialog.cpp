@@ -78,7 +78,7 @@ struct Unk_MaidLimitBox { unsigned char m[0xb0]; };
 class Unk_MaidConsts
 {
 public:
-    unsigned char m_pad_00[0xa118];
+    unsigned char m_pad_00[0xa118 /*GMS2 0xa938*/];
     Unk_MaidLimitBox m_maxChars1;                               // +0xa118
     Unk_MaidLimitBox m_maxChars2;                               // +0xa1c8
 };
@@ -99,6 +99,10 @@ void FUN_14151f200();
 void FUN_140710590(COutPacket& packet);                         // send
 UITalkCinematic* FindTalkCinematic(int nId);                         // a dialog's position record
 class Unk_MaidUnused;                                            // element of an unused local array (its CAtlArray dtor COMDAT is 0x140164210, not the void* one)
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#endif  // MS2_GMS2
 
 // The "int" setters of ASObj used here only exist in the shared header; the exe calls them from this unit.
 
@@ -310,12 +314,12 @@ void UIMaidDialog::SetData()
     {
         CString strFace = pNpc->GetNpcData()->m_strPortrait;
         if (strFace.GetLength() != 0)
-            obj.SetStringMember("maidFace", CString(strFace));
+            obj.SetStringMember /*GMS2 obj.PutString*/("maidFace", CString(strFace));
     }
     obj.SetWStringMember("specialty", CStringW(spDesc->specialty));
     obj.SetWStringMember("name", reinterpret_cast<CNpc*>(pNpc)->GetName());
     obj.SetWStringMember("title", reinterpret_cast<CNpc*>(pNpc)->GetTitle());
-    obj.FUN_1409adc90("rank", GetItemRank(spMaid->m_nItemId));
+    obj.FUN_1409adc90 /*GMS2 obj.PutInt*/("rank", GetItemRank(spMaid->m_nItemId));
     obj.SetWStringMember("specialTitle", CStringW(m_strSpecialTitle));
     obj.SetIntMember("salaryType", spInfo->salaryType);
     obj.SetWStringMember("salary", StringFormat(L"{0} {1}", GetStringCommon(0x793), FUN_140763e10(spInfo->salary)));

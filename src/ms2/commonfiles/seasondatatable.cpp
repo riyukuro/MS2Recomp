@@ -302,6 +302,7 @@ CStringW CSeasonContentsName::Find(int nContents, int nSeason)
 // @0x140791740
 CSeasonDataTable::CSeasonDataTable() : m_seasons(10), m_currents(10), m_positions(10), m_names(10), m_rewards(10)
 {
+#ifndef MS2_GMS2
     SeasonRankType a = static_cast<SeasonRankType>(0);
     m_typeNames.insert(std::make_pair(a, "DarkStream"));
     SeasonRankType b = static_cast<SeasonRankType>(1);
@@ -316,6 +317,17 @@ CSeasonDataTable::CSeasonDataTable() : m_seasons(10), m_currents(10), m_position
     m_typeNames.insert(std::make_pair(f, "WorldChampion"));
     SeasonRankType g = static_cast<SeasonRankType>(8);
     m_typeNames.insert(std::make_pair(g, "BossColosseum"));
+#else   // MS2_GMS2
+    m_typeNames.SetAt(static_cast<SeasonRankType>(0), "DarkStream");
+    m_typeNames.SetAt(static_cast<SeasonRankType>(1), "PvP");
+    m_typeNames.SetAt(static_cast<SeasonRankType>(2), "GuildPvP");
+    m_typeNames.SetAt(static_cast<SeasonRankType>(3), "UgcmapCommendation");
+    m_typeNames.SetAt(static_cast<SeasonRankType>(4), "Arcade");
+    m_typeNames.SetAt(static_cast<SeasonRankType>(5), "MapleSurvival");
+    m_typeNames.SetAt(static_cast<SeasonRankType>(6), "WorldChampion");
+    m_typeNames.SetAt(static_cast<SeasonRankType>(7), "MapleSurvival_Squad");
+    m_typeNames.SetAt(static_cast<SeasonRankType>(8), "BossColosseum");
+#endif  // !MS2_GMS2
     m_bInitialized = 0;
     m_nLastUpdate = 0;
 }
@@ -323,6 +335,13 @@ CSeasonDataTable::CSeasonDataTable() : m_seasons(10), m_currents(10), m_position
 // @0x140791a10
 CSeasonDataTable::~CSeasonDataTable()
 {
+
+#ifdef MS2_GMS2
+    m_seasons.RemoveAll();
+    m_currents.RemoveAll();
+    m_rewards.RemoveAll();
+    m_names.RemoveAll();
+#endif  // MS2_GMS2
 }
 
 // @0x140791ac0
@@ -344,8 +363,13 @@ void CSeasonDataTable::Tick()
             return;
     }
     m_nLastUpdate = nNow;
+#ifndef MS2_GMS2
     for (auto& kv : m_typeNames)
         Refresh(kv.first, 0);
+#else   // MS2_GMS2
+    for (int nType = 0; nType < 9; nType++)
+        Refresh(static_cast<SeasonRankType>(nType), 0);
+#endif  // !MS2_GMS2
 }
 
 // @0x140791c10
@@ -361,6 +385,7 @@ void CSeasonDataTable::Callback2()
 // @0x140791c30
 int CSeasonDataTable::Load()
 {
+#ifndef MS2_GMS2
     for (auto entry : m_typeNames) {
         CStringA strFile = Unk_SocketFormat<CString>("SeasonData_{0}.xml", entry.second);
         CStringA strPath = GetXmlPath("Table", strFile);
@@ -369,7 +394,23 @@ int CSeasonDataTable::Load()
             return 0;
         }
     }
+#else   // MS2_GMS2
+    for (POSITION pos = m_typeNames.GetHeadPosition(); pos != 0; m_typeNames.GetNext(pos)) {
+        SeasonRankType type = m_typeNames.GetKeyAt(pos);
+        CStringA strName = m_typeNames.GetValueAt(pos);
+        CStringA strFile = Unk_SocketFormat<CString>("SeasonData_{0}.xml", strName);
+        CStringA strPath = GetXmlPath("Table", strFile);
+        if (!ReadData(type, strPath)) {
+            Log(Unk_SocketFormat<CString>("CSeasonDataTable read failed - {0}", strName));
+            return 0;
+        }
+    }
+#endif  // !MS2_GMS2
     ReadNames();
+
+#ifdef MS2_GMS2
+    CheckDataError();
+#endif  // MS2_GMS2
     {
         Unk_LockGuard guard(m_lock);
         if (guard) {} else
@@ -441,7 +482,11 @@ void CSeasonDataTable::GetUpcoming(SeasonRankType type, ATL::CAtlArray<MS2Ptr<CS
 // @0x140792250
 void CSeasonDataTable::GetRecent(SeasonRankType type, ATL::CAtlArray<MS2Ptr<CSeasonData> >& rOut)
 {
+#ifndef MS2_GMS2
     if (type == 6) {
+#else   // MS2_GMS2
+    if (type == 5 || type == 6 || type == 7) {
+#endif  // !MS2_GMS2
         TPtrValue<Seasons> spSeasons;
         m_seasons.Lookup(type, spSeasons);
         if (spSeasons.get() != 0) {
@@ -464,6 +509,7 @@ void CSeasonDataTable::GetRecent(SeasonRankType type, ATL::CAtlArray<MS2Ptr<CSea
 SeasonRankType CSeasonDataTable::GetType(CStringA strName)
 {
     SeasonRankType result = static_cast<SeasonRankType>(9);
+#ifndef MS2_GMS2
     for (auto& kv : m_typeNames) {
         if (strName.CompareNoCase(kv.second) == 0) {
             result = kv.first;
@@ -472,6 +518,14 @@ SeasonRankType CSeasonDataTable::GetType(CStringA strName)
 
 
     }
+#else   // MS2_GMS2
+    for (POSITION pos = m_typeNames.GetHeadPosition(); pos != 0; m_typeNames.GetNext(pos)) {
+        if (strName.CompareNoCase(m_typeNames.GetValueAt(pos)) == 0) {
+            result = m_typeNames.GetKeyAt(pos);
+            break;
+        }
+    }
+#endif  // !MS2_GMS2
     return result;
 }
 
@@ -670,6 +724,40 @@ POSITION CSeasonDataTable::GetRecentPosition(SeasonRankType type)
     return 0;
 }
 
+
+#ifdef MS2_GMS2
+// The solo and the squad survival season with one id must run at the same time.
+// @gms 0x1404478e0 ?CheckDataError@CSeasonDataTable@@QEAAXXZ
+void CSeasonDataTable::CheckDataError()
+{
+    TPtrValue<Seasons> spSolo;
+    TPtrValue<Seasons> spSquad;
+    m_seasons.Lookup(static_cast<SeasonRankType>(5), spSolo);
+    m_seasons.Lookup(static_cast<SeasonRankType>(7), spSquad);
+    if (spSolo.get() != 0 && spSquad.get() != 0) {
+        for (POSITION pos = spSolo->GetHeadPosition(); pos != 0; spSolo->GetNext(pos)) {
+            MS2Ptr<CSeasonData> spData(spSolo->GetValueAt(pos));
+            MS2Ptr<CSeasonData> spOther;
+            spSquad->Lookup(spData->m_nSeasonID, spOther);
+            if (spOther.get() != 0) {
+                if (spData->m_start != spOther->m_start || spData->m_end != spOther->m_end)
+                    Log(Unk_SocketFormat<int, int>("CSeasonDataTable::CheckDataError() : start/end time mismatch , MapleSurvival[{0}] MapleSurvival_Squid[{0}] ",
+                        spData->m_nSeasonID, spOther->m_nSeasonID));
+            }
+        }
+        for (POSITION pos = spSquad->GetHeadPosition(); pos != 0; spSquad->GetNext(pos)) {
+            MS2Ptr<CSeasonData> spData(spSquad->GetValueAt(pos));
+            MS2Ptr<CSeasonData> spOther;
+            spSolo->Lookup(spData->m_nSeasonID, spOther);
+            if (spOther.get() != 0) {
+                if (spData->m_start != spOther->m_start || spData->m_end != spOther->m_end)
+                    Log(Unk_SocketFormat<int, int>("CSeasonDataTable::CheckDataError() : start/end time mismatch , MapleSurvival[{0}] MapleSurvival_Squid[{0}] ",
+                        spOther->m_nSeasonID, spData->m_nSeasonID));
+            }
+        }
+    }
+}
+#endif  // MS2_GMS2
 // @0x1407938a0
 void CSeasonDataTable::Log(CStringA strText)
 {

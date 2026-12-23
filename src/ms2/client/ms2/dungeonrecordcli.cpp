@@ -29,6 +29,12 @@
 #include "ms2/commonfiles/gameevent.h"
 #include "ms2/commonfiles/gamerule.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+#include "ms2/client/ms2/pcbase.h"
+#include "ms2/client/ms2/uidungeonexpenserewarddialog.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local stand-ins ----
 
 // The message box data (0x2a0 bytes; the owner is unit_140d73aa0). Only the pointer type is used here, so its
@@ -141,7 +147,11 @@ short DungeonRecordCli::Get60()
 // @0x140b208c0
 short DungeonRecordCli::Get68(__int64 tNow)
 {
+#ifndef MS2_GMS2
     return m_68.Get(tNow);
+#else   // MS2_GMS2
+    return m_68Expire != 0 && m_68Expire > tNow ? m_68 : -1;     // no score; the KMS client answers 0
+#endif  // !MS2_GMS2
 }
 
 // @0x140b208f0
@@ -169,7 +179,11 @@ bool DungeonRecordCli::IsExtraExhausted()
 // @0x140b20a40
 unsigned short DungeonRecordCli::GetRaw68()
 {
+#ifndef MS2_GMS2
     return m_68.value;
+#else   // MS2_GMS2
+    return m_68;
+#endif  // !MS2_GMS2
 }
 
 // @0x140b20a60
@@ -214,22 +228,28 @@ void DungeonRecordManagerCli::OnPacket(CInPacket& packet)
     case 7:
         OnRewardNotice(packet);
         break;
-    case 10:
+    case 10 /*GMS2 0xb*/:
         OnClosingPhoto(packet);
         break;
-    case 11:
+    case 11 /*GMS2 0xc*/:
         OnOpenDialog(packet);
         break;
-    case 0x12:
+
+#ifdef MS2_GMS2
+    case 9:
+        OnExpenseReward(packet);
+        break;
+#endif  // MS2_GMS2
+    case 0x12 /*GMS2 0x13*/:
         OnError(packet);
         break;
-    case 0x13:
+    case 0x13 /*GMS2 0x14*/:
         OnRewards(packet);
         break;
-    case 0x14:
+    case 0x14 /*GMS2 0x15*/:
         OnAddReward(packet);
         break;
-    case 0x16:
+    case 0x16 /*GMS2 0x17*/:
         OnBoostState(packet);
         break;
     }
@@ -307,6 +327,30 @@ void DungeonRecordManagerCli::OnOpenDialog(CInPacket& packet)
 {
     CUIService::GetInstance()->OpenDialog((eUIClassID)0x4ef9);
 }
+
+#ifdef MS2_GMS2
+// the confirm box for the paid dungeon reward, if open
+inline UIDungeonExpenseRewardDialog* FindExpenseRewardDialog(int nId)
+{
+    if (CUIService::GetInstance())
+    {
+        MS2Ptr<UIObject> p = CUIService::GetInstance()->FindObject((eUIClassID)nId);
+        if (p.get())
+            return dynamic_cast<UIDungeonExpenseRewardDialog*>((UIObject*)p);
+    }
+    return 0;
+}
+
+// GMS2 only: the server shows the confirm box of a room's paid reward
+// @gms 0x1405d45c0 ?OnExpenseReward@DungeonRecordManagerCli@@QEAAXAEAVCInPacket@@@Z
+void DungeonRecordManagerCli::OnExpenseReward(CInPacket& packet)
+{
+    int nRoomId = packet.ReadInt32();
+    int nCost = packet.ReadInt32();
+    if (UIDungeonExpenseRewardDialog* pDlg = FindExpenseRewardDialog(0x4efb))
+        pDlg->FUN_140f3ae40(nRoomId, nCost);
+}
+#endif  // MS2_GMS2
 
 // @0x140b211c0
 void DungeonRecordManagerCli::OnAddRecordExtra(CInPacket& packet)
@@ -514,12 +558,22 @@ bool DungeonRecordManagerCli::CanClaimHelperReward(unsigned nRoomID)
     DungeonRoomPtr spRoom = reinterpret_cast<DungeonRoomTable*>(DungeonRoomTable::GetInstance())->GetRoom(nRoomID);
     if (spRoom == 0)
         return false;
+#ifndef MS2_GMS2
     if (spRoom->m_dungeonHelperRequireClearCount == 0)
         return false;
+#else   // MS2_GMS2
+    unsigned int nEasyLevel = *static_cast<Client::Constants*>(TSingleton<Client::Constants>::GetInstance())->FindDungeonHelpEasyDungeonLevel.Get();
+    if (spRoom->m_groupType == 1 && spRoom->m_limitPlayerLevel < nEasyLevel && ((PCBase*)pPlayer)->vfunc_78() >= nEasyLevel)
+        return true;
+#endif  // !MS2_GMS2
     {
         DungeonRecordCliPtr spRecord = GetRecord(nRoomID);
         if (spRecord.get() && spRecord->Get5c() >= spRoom->m_dungeonHelperRequireClearCount)
+#ifndef MS2_GMS2
             return spRecord->TestFlag(0);
+#else   // MS2_GMS2
+            return spRoom->m_dungeonHelperManualChange ? spRecord->TestFlag(0) : true;
+#endif  // !MS2_GMS2
     }
     return false;
 }
@@ -566,14 +620,14 @@ short DungeonRecordManagerCli::GetRoomScore60(unsigned nRoomID)
 }
 
 // @0x140b226f0
-unsigned short DungeonRecordManagerCli::GetRoomScore68(unsigned nRoomID)
+unsigned /*GMS2 signed*/ short DungeonRecordManagerCli::GetRoomScore68(unsigned nRoomID)
 {
     {
         DungeonRecordCliPtr spRecord = GetRecord(nRoomID);
         if (spRecord.get())
             return spRecord->Get68(GetServerTime());
     }
-    return 0;
+    return 0 /*GMS2 -1*/;
 }
 
 // @0x140b22780
@@ -586,7 +640,11 @@ int DungeonRecordManagerCli::GetTotalScore()
         if (!((class DungeonRecord*)(class DungeonRecord*)(spRecord.operator->()))->IsSeasonRankRoom())
             continue;
         int nScore = spRecord->Get68(GetServerTime());
+#ifndef MS2_GMS2
         if (nScore <= 0)
+#else   // MS2_GMS2
+        if (nScore < 0)
+#endif  // !MS2_GMS2
             continue;
         nTotal += nScore;
     }
@@ -624,7 +682,11 @@ void DungeonRecordManagerCli::GetScoredRecords(std::vector<DungeonRecordCliPtr>&
     {
         DungeonRecordCliPtr spRecord = m_records.GetValueAt(pos);
         int nScore = spRecord->Get68(tNow);
+#ifndef MS2_GMS2
         if (nScore <= 0)
+#else   // MS2_GMS2
+        if (nScore < 0)
+#endif  // !MS2_GMS2
             continue;
         out.push_back(spRecord);
     }

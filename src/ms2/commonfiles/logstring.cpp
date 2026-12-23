@@ -200,9 +200,11 @@ void CLogString::LogDebug(unsigned __int64 a,unsigned __int64 c,int category,con
 void CLogString::FUN_1406535b0(unsigned __int64 a,unsigned __int64 c,int category,const wchar_t* format,const fmt::ArgList& args)
 {
     Log(a,c,1,category,format,args);
+#ifndef MS2_GMS2
     if(m_loadingError && g_logLoadingError) if(FUN_140654910()) {
         MessageBoxW(0,StringFormat(format,args),L"Loading Error",0); g_logLoadingError=false;
     }
+#endif  // !MS2_GMS2
 }
 // @0x140653690
 void CLogString::LogInfo(unsigned __int64 a,unsigned __int64 c,int category,const wchar_t* format,const fmt::ArgList& args) { Log(a,c,11,category,format,args); }

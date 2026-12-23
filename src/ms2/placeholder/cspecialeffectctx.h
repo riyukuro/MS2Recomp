@@ -31,6 +31,10 @@ private:
 };
 MS2_CHECK_OFFSET(Unk_SEParam, m_attrs, 0x18);
 
+
+#ifdef MS2_GMS2
+class AdditionalCli;
+#endif  // MS2_GMS2
 class CSpecialEffectCtx : public CPtred
 {
 public:
@@ -41,6 +45,10 @@ public:
     // The function manager looks the effect function up by this id (+0x18) and hands it the ctx.
     int m_nKind;                        // +0x18
     MS2Ptr<CXmlData> m_pParam;          // +0x20 the attribute block (ctor 0x1401822f0, dtor 0x1401836d0)
+
+#ifdef MS2_GMS2
+    MS2Ptr<AdditionalCli> m_spAdditional;   // +0x30 the effect the block belongs to
+#endif  // MS2_GMS2
     int m_n30;                          // +0x30
 
     // Attribute getters (names invented). The name is taken by value (the callee destroys it).

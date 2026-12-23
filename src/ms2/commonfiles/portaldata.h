@@ -9,12 +9,21 @@
 typedef D3DXVECTOR3 Unk_PDVec3;   // C3: was a local struct with its own ctor decl
 
 // Placeholder: real class unrecovered (0x40 bytes); ctor 0x140266860, dtor 0x14027e920.
+#ifndef MS2_GMS2
 struct QuestMask {   // the exe names it struct QuestMask (questmasktable.h)
 public:
     QuestMask();
-    virtual ~QuestMask();
+    virtual ~QuestMask /*GMS2 QuestMask() {} void GmsQuestMask*/();
     __int64 m_pad[7];
 };
+#else   // MS2_GMS2
+struct QuestMask : public CPtred {
+    QuestMask();
+    int m_nEnable;                      // +0x18
+    int m_pad_1c;
+    ATL::CAtlArray<int> m_aRanges;      // +0x20 (16-byte ranges; only the release is needed here)
+};
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(QuestMask, 0x40);
 
 class CPortalData : public CPtred {
@@ -32,7 +41,14 @@ public:
     __int64 m_90;
     int m_98, m_9c, m_a0, m_a4, m_a8, m_ac, m_b0, m_b4;
     CStringW m_b8, m_c0;
+#ifndef MS2_GMS2
     unsigned char m_c8; unsigned char m_c9; short m_ca; int m_cc;
+#else   // MS2_GMS2
+    static unsigned char m_c8;   // not a member in GMS2
+    static unsigned char m_c9;   // not a member in GMS2
+    static short m_ca;   // not a member in GMS2
+    static int m_cc;   // not a member in GMS2
+#endif  // !MS2_GMS2
     CStringW m_d0, m_d8;
     QuestMask m_e0;
 };

@@ -58,9 +58,16 @@ public:
 class CameraMgr   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     int FUN_140a18070();
+#else   // MS2_GMS2
+    int FUN_140a18070() { return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x1b0); }
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 template<> CameraMgr* TSingleton<CameraMgr>::GetInstance();   // C3: the real accessor (0x1409478c0; actioncameramode.cpp defines it)
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 class Unk_BannerActor : public PCBase
 {
 };

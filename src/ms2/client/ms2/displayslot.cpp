@@ -17,6 +17,10 @@
 #include <efd/MemHint.h>
 #include <efd/MemObject.h>
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/maplesurvivalui.h"
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees ----
 CStringW GetStringCommonByKey(const CStringW& str);            // string table lookup by key
 void ShowSystemNotice(const CStringW& str, int a, int b);  // show a notice
@@ -62,6 +66,12 @@ int DisplaySlot::vfunc_18(void* p)
         }
         m_spItem = spItem;
         vfunc_10();
+
+#ifdef MS2_GMS2
+        UIMapleSurvivalPassDialog* pDialog = FindSurvivalDialog<UIMapleSurvivalPassDialog>(0x4f7a);
+        if (pDialog != 0)
+            pDialog->OnDisplaySlot(m_nSlotType);
+#endif  // MS2_GMS2
     }
     return static_cast<DragSlot*>((DragSlot*)p)->vfunc_10();
 }

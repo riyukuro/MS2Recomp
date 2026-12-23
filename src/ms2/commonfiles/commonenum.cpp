@@ -296,26 +296,28 @@ int Parse_140218100(const CStringA& value)
 CStringW Name_140218290(int value)
 {
     switch(value) {
-        case 1:
+        case 1 /*GMS2 0*/:
         return CStringW(L"fail");
-        case 2:
+        case 2 /*GMS2 1*/:
         return CStringW(L"backward");
-        case 3:
+        case 3 /*GMS2 2*/:
         return CStringW(L"forward");
-        case 4:
+        case 4 /*GMS2 3*/:
         return CStringW(L"gotostarting");
-        case 5:
+        case 5 /*GMS2 4*/:
         return CStringW(L"dicemore");
-        case 6:
+        case 6 /*GMS2 5*/:
         return CStringW(L"starting");
-        case 7:
+        case 7 /*GMS2 6*/:
         return CStringW(L"trap");
-        case 8:
+        case 8 /*GMS2 7*/:
         return CStringW(L"worldtour");
-        case 9:
+        case 9 /*GMS2 8*/:
         return CStringW(L"paradise");
+#ifndef MS2_GMS2
         case 10:
         return CStringW(L"item");
+#endif  // !MS2_GMS2
         default:
         return CStringW(L"");
     }
@@ -1310,7 +1312,7 @@ template<> inline std::pair<const char*, int> std::make_pair<const char (&)[9], 
     return std::pair<const char*, int>(std::forward<const char (&)[9]>(_Val1), std::forward<int>(_Val2));
 }
 // @0x1400b4920
-static std::pair<const char*, int> lookupTable[75] = { // 0x143aac760
+static std::pair<const char*, int> lookupTable[75 /*GMS2 74*/] = { // 0x143aac760
     std::make_pair("WorldMap", 1),
     std::make_pair("Mail", 2),
     std::make_pair("Commuty", 3),
@@ -1374,7 +1376,9 @@ static std::pair<const char*, int> lookupTable[75] = { // 0x143aac760
     std::make_pair("BingoEvent", 61),
     std::make_pair("Payback", 62),
     std::make_pair("Wedding", 63),
+#ifndef MS2_GMS2
     std::make_pair("LongTermAttendGift", 64),
+#endif  // !MS2_GMS2
     std::make_pair("MarketGroup", 1000),
     std::make_pair("CharacterGroup", 1001),
     std::make_pair("ContentsGroup", 1002),
@@ -1387,7 +1391,7 @@ static std::pair<const char*, int> lookupTable[75] = { // 0x143aac760
     std::make_pair("GamePad_CommunityGroup", 2004),
     std::make_pair("GamePad_MarketGroup", 2005),
 };
-int Lookup(const CStringA& value, const std::pair<const char*, int> (&table)[75]) {
+int Lookup(const CStringA& value, const std::pair<const char*, int> (&table)[75 /*GMS2 74*/]) {
     for (int index = 0; index < _countof(table); ++index) {
         if (value == table[index].first) return table[index].second;
     }

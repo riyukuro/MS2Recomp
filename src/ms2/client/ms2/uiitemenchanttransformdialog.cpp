@@ -66,6 +66,10 @@ extern Unk_Inventory g_143ab2a90;   // C3: was DAT_143ab2a90
 
 class UITalkCinematic* FindTalkCinematic(int);   // C3: was FindTalkCinematic
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#endif  // MS2_GMS2
+
 // The ASDialog the movie root is cast to.
 class ASDialog : public AScript
 {
@@ -334,7 +338,7 @@ void UIItemEnchantTransformDialog::SelectTargetItem(int nIndex)
 // @0x140c3e820
 void UIItemEnchantTransformDialog::OnSubmitTransform()
 {
-    if (reinterpret_cast<CContentShutdown&>(((class Unk_TfBanConfig*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x54)) != 0)
+    if (reinterpret_cast<CContentShutdown&>(((class Unk_TfBanConfig*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x54 /*GMS2 0x56*/)) != 0)
         FUN_141275260(0x2f7, 1, 1);
     if (m_state != 1)
         return;

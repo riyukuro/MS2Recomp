@@ -109,42 +109,42 @@ CMsTime CMsTime::operator+(ATL::CTimeSpan span) const
 MS2_REPLACE_METHOD(0x1406C4AE0, CMsTime, operator+, 78, 0x65BACAFC);
 
 // @0x1406c4b40
-bool CMsTime::operator==(const CMsTime& time) const
+bool CMsTime::operator==(const CMsTime& time) const /*GMS2 const throw()*/
 {
     return GetTime() == time.GetTime();
 }
 MS2_REPLACE_METHOD(0x1406C4B40, CMsTime, operator==, 77, 0x94596DFA);
 
 // @0x1406c4ba0
-bool CMsTime::operator!=(const CMsTime& time) const
+bool CMsTime::operator!=(const CMsTime& time) const /*GMS2 const throw()*/
 {
     return GetTime() != time.GetTime();
 }
 MS2_REPLACE_METHOD(0x1406C4BA0, CMsTime, operator!=, 77, 0x49856085);
 
 // @0x1406c4c00
-bool CMsTime::operator<(const CMsTime& time) const
+bool CMsTime::operator<(const CMsTime& time) const /*GMS2 const throw()*/
 {
     return GetTime() < time.GetTime();
 }
 MS2_REPLACE_METHOD(0x1406C4C00, CMsTime, operator<, 77, 0x8D68E044);
 
 // @0x1406c4c60
-bool CMsTime::operator>(const CMsTime& time) const
+bool CMsTime::operator>(const CMsTime& time) const /*GMS2 const throw()*/
 {
     return GetTime() > time.GetTime();
 }
 MS2_REPLACE_METHOD(0x1406C4C60, CMsTime, operator>, 77, 0xF48B429D);
 
 // @0x1406c4cc0
-bool CMsTime::operator<=(const CMsTime& time) const
+bool CMsTime::operator<=(const CMsTime& time) const /*GMS2 const throw()*/
 {
     return GetTime() <= time.GetTime();
 }
 MS2_REPLACE_METHOD(0x1406C4CC0, CMsTime, operator<=, 77, 0x5F795A94);
 
 // @0x1406c4d20
-bool CMsTime::operator>=(const CMsTime& time) const
+bool CMsTime::operator>=(const CMsTime& time) const /*GMS2 const throw()*/
 {
     return GetTime() >= time.GetTime();
 }

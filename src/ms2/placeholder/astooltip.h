@@ -83,7 +83,11 @@ public:
     int FUN_1409e1770(int a1, int a2);
     int SetAchieveTooltip(unsigned nId, unsigned nGrade);                   // achievement tooltip (uiachievedialog.cpp)
     int FUN_1409e0d40(CItem* pItem);
+#ifndef MS2_GMS2
     int FUN_1409e2750(void* pSkillAttr, int a1, unsigned a2);              // additional effect (buff) tooltip: an AdditionalLevelData, align, remaining ms (unsigned: jae/jb)
+#else   // MS2_GMS2
+    int FUN_1409e2750(MS2Ptr<class AdditionalLevelData> pSkillAttr, int a1, unsigned a2);     // the pointer by value
+#endif  // !MS2_GMS2
     void FUN_1409db870(Unk_GalleryPtr<Unk_GalleryItem> item);
     void SetEnablePuton(const CStringW& strTitle);                        // set the tooltip title line
     void SetEnableUseDbClick(const CStringW& strText);                         // set the tooltip text line
@@ -96,7 +100,11 @@ public:
     int FUN_1409e15a0(CItem* pEquipped, CItem* pItem, ASTooltip* pLhs, ASTooltip* pRhs);   // item tooltip compared with the equipped item (unit_141347b10)
     void SetEnablePutonBoth(const CStringW& strA, const CStringW& strB);     // set a tooltip text pair (ItemInfoSlot exchange scroll)
     void SetItemEquipBoth(const CStringW& strKey, const CStringW& strB);   // set a keyed tooltip text pair (ItemInfoSlot exchange scroll)
+#ifndef MS2_GMS2
     void SetEnablePreview(MS2Ptr<CItem> spItem);                            // compare against this item (by value: callee destroys)
+#else   // MS2_GMS2
+    void SetEnablePreview(CItem* spItem);                                   // compare against this item
+#endif  // !MS2_GMS2
     void SetEnablePreviewBoth(MS2Ptr<CItem> spCompare, MS2Ptr<CItem> spItem);   // item tooltip with an optional comparison item (by value: callee destroys)
 
     // ---- astooltip.cpp part 1 members (owner: part 1 agent; append here only) ----
@@ -126,7 +134,11 @@ public:
     void FUN_1409d6a40(int nItemId, __int64 nMinutes);                   // part 3: the use period of an item data
     void FUN_1409d98a0(CItem* pItem, CStringW& strText);                 // part 3: append the bind limit text
     bool FUN_1409d4760(CItem* pItem);                                    // part 3: a special description was set
+#ifndef MS2_GMS2
     void FUN_1409dfba0(MS2Ptr<CItemData> spData, ATL::CAtlList<CStringW>& list, int* pExpiring, unsigned nMax, __int64 nExpiry);   // part 4: the box contents
+#else   // MS2_GMS2
+    void FUN_1409dfba0(MS2Ptr<CItemData> spData, ATL::CAtlList<CStringW>& list, int* pExpiring, unsigned nMax);
+#endif  // !MS2_GMS2
     int FUN_1409e0450(int nItemId, __int64 nExpiry);                     // part 5: the item expires soon
     // ---- end part 2 ----
     // ---- astooltip.cpp part 3 members (owner: part 3 agent; append here only) ----
@@ -173,6 +185,10 @@ public:
     void SetSkillName(int nSkillId, const CStringW& strSuffix);         // skillName
     void SetSkillElement(int nSkillId);                                    // skillElement
     void SetSkillIconPath(int nSkillId);                                    // iconPath of a skill
+
+#ifdef MS2_GMS2
+    void SetSkillMovie(int nSkillId);                                       // skillMovie of a skill
+#endif  // MS2_GMS2
     void FUN_1409dbfa0(int nSkillId);                                    // skill key slot hint
     void SetSkillDescription(int nSkillId, unsigned short nLevel);             // skillDescription
     void FUN_1409dc1f0(int nSkillId, unsigned short nLevel);             // statDescription (level, sp, ep, cooltime)
@@ -208,3 +224,25 @@ private:
     // dtor 0x1409ee9a0 frees 0x58, the copy ctor 0x140f47c60 / operator= 0x1409eda80 copy +0x40, +0x48, +0x50 only
 };
 MS2_CHECK_SIZE(ASTooltip, 0x58);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_ASTooltip__SetOnDelay
+inline void ASTooltip::SetOnDelay(int n)
+{
+    SetIntMember("onDelay", n);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASTooltip__SetOffDelay
+inline void ASTooltip::SetOffDelay(int n)
+{
+    SetIntMember("offDelay", n);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASTooltip__ctor
+inline ASTooltip::ASTooltip(void* pOwner, int a1, int a2)
+    : ASObj(a2), m_40((__int64)pOwner), m_48(a1)
+{
+}
+#endif
+#endif  // MS2_GMS2

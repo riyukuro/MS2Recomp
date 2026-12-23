@@ -33,6 +33,10 @@ class CLogString* GetLogString();
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
 CString GetXmlPath(const CString& strDir, const CString& strFile);   // returns its hidden pointer in rax
 enum Unk_DungeonGroupType : int; template <class E> int XmlValueByName(TiXmlElement* pElem, const char* pszName, E& eOut); template <> int XmlValueByName(TiXmlElement*, const char*, Unk_DungeonGroupType&);   // 0x140179060, the enum attribute (specialization in additionalactionadditional.cpp)
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/xmlenumvalue_gms2.h"
+#endif  // MS2_GMS2
 class Unk_140166410;   // the game settings (CFeatureManager)
 Unk_140166410* FUN_140166410();
 

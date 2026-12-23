@@ -136,8 +136,8 @@ class Unk_MdBookTable {};
 // @0x1412db940
 Unk_MdBookTable* GetMaidRecipeGroupTable() { return reinterpret_cast<Unk_MdBookTable*>(TSingleton<CMaidRecipeGroupTable>::s_instance); }
 class Unk_MdLevelInfo {};    // the player's manufacture level
-struct Unk_MdLevels { char m_pad[0x5180]; Unk_MdLevelInfo m_5180; };   // FUN_1401d3200(): the constant slot at +0x5180
-MS2_CHECK_OFFSET(Unk_MdLevels, m_5180, 0x5180);
+struct Unk_MdLevels { char m_pad[0x5180 /*GMS2 0x5838*/]; Unk_MdLevelInfo m_5180; };   // FUN_1401d3200(): the constant slot at +0x5180
+MS2_CHECK_OFFSET(Unk_MdLevels, m_5180, 0x5180 /*GMS2 0x5838*/);
 class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 template <typename T> CStringW FormatStringId(int nStringId, const T& arg);
@@ -252,7 +252,7 @@ void UIMaidRecipeListDialog::FillRecipeList()
                 ASObj row(2);
                 row.FUN_140e846b0("id", i + 1);
                 row.SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spRecipe->productItemId));
-                row.SetIntMember("recipeID", spRef->recipeId);
+                row.SetIntMember /*GMS2 row.PutInt*/("recipeID", spRef->recipeId);
                 if (spRef->requireLevel > *reinterpret_cast<Common::Constants::Value<int>*>(&reinterpret_cast<Unk_MdLevels*>(GetClientConstants())->m_5180)->Get())   // exe: add rax, 0x5180
                     row.SetWStringMember("require", BlockFormat<int>(0x7ab, spRef->requireLevel));
                 else
@@ -318,7 +318,7 @@ void UIMaidRecipeListDialog::vfunc_43()
 }
 
 // @0x1412db660
-void UIMaidRecipeListDialog::FUN_1412db660(int nBook, float fX, float fY)
+void /*GMS2 __declspec(noinline) void*/ UIMaidRecipeListDialog::FUN_1412db660(int nBook, float fX, float fY)
 {
     m_178 = nBook;
     m_17c = efd::Point3(fX, fY, 0.0f);
@@ -358,8 +358,18 @@ __int64 GetServerTime();                                    // the server time
 CStringW FUN_1412e1e50(ATL::CTimeSpan span, int bShort, int bSuffix);
 int FUN_14028cb70(const CStringW& strText, ATL::CAtlArray<CStringW>& arrOut, const wchar_t* pszSep, int nExpected);
 CStringW FUN_1401aa6a0(int nNpcId);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/npcname_gms2.h"
+#endif  // MS2_GMS2
 MS2Ptr<CNpcData> FindNpcData(int nNpcId);
 UIMaidRecipeListDialog* GetMaidRecipeListDialog(int nUiId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uimaidrecipelistdialog.h"
+MS2_GMS2_FIND_UI(UIMaidRecipeListDialog*, GetMaidRecipeListDialog_x, UIMaidRecipeListDialog, int)
+#define GetMaidRecipeListDialog GetMaidRecipeListDialog_x
+#endif  // MS2_GMS2
 Scaleform::GFx::Movie* GetMovie(int nMovieId);                          // the movie of a UI layer
 
 
@@ -732,6 +742,10 @@ int UIManufactureStatus::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
     return 0;
 }
 
+
+#ifdef MS2_GMS2
+#undef GetMaidRecipeListDialog
+#endif  // MS2_GMS2
 // @0x1412dd5a0
 UIMaidRecipeListDialog* GetMaidRecipeListDialog(int nUiId)
 {
@@ -743,6 +757,10 @@ UIMaidRecipeListDialog* GetMaidRecipeListDialog(int nUiId)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define GetMaidRecipeListDialog GetMaidRecipeListDialog_x
+#endif  // MS2_GMS2
 
 // ---- UIMDEditDialog -------------------------------------------------------------------------------------------------
 
@@ -830,6 +848,14 @@ class Unk_MdText : public ASTextField { public: };
 class Unk_MdShopPanel : public AScript {};
 MS2Ptr<AScript> FUN_1409e7dc0(int nUiId, const Scaleform::GFx::Value& v);   // the AS object of a row/dialog by the value
 
+#ifdef MS2_GMS2
+inline MS2Ptr<AScript> FUN_1409e7dc0(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<AScript> sp(new ASObj(v, nMovieId));
+    return sp;
+}
+#endif  // MS2_GMS2
+
 template <class T> struct Unk_McValue { T* FUN_1412788b0(); };   // the palette of the designer colours
 
 
@@ -911,7 +937,7 @@ void UIMDEditDialog::OnLoadComplete()
 {
     UIModalDialog::OnLoadComplete();
     ASArray colors(2);
-    ATL::CAtlArray<int>* pColors = reinterpret_cast<Unk_McValue<ATL::CAtlArray<int> >*>(reinterpret_cast<char*>(GetClientConstants()) + 0xb378)->FUN_1412788b0();
+    ATL::CAtlArray<int>* pColors = reinterpret_cast<Unk_McValue<ATL::CAtlArray<int> >*>(reinterpret_cast<char*>(GetClientConstants()) + 0xb378 /*GMS2 0xb568*/)->FUN_1412788b0();
     for (size_t i = 0; i < pColors->GetCount(); i++)
     {
         ASObj color(2);

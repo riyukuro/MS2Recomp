@@ -48,7 +48,9 @@ static CString s_strReadyPopup("System_PartyReady_Popup_01");
 
 // ---- unit-local placeholders ----
 
+#ifndef MS2_GMS2
 extern template class MS2Ptr<CMsgBoxData>;
+#endif  // !MS2_GMS2
 typedef MS2Ptr<CMsgBoxData> Unk_MsgBoxPtr;
 typedef Delegate<bool(int, const CMsgBoxData&)> Unk_MsgBoxCallback;
 extern template class MS2Ptr<UIObject>;
@@ -60,10 +62,14 @@ Unk_MsgBoxPtr CreateMessageBoxWithCallback(CStringW strText, int nType, Unk_MsgB
 class Unk_PartyConsts
 {
 public:
-    char m_pad_0[0xe608];
+    char m_pad_0[0xe608 /*GMS2 0xe968*/];
     int m_nReadySeconds;                                           // +0xe608
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 extern __int64 DAT_143ab2828;                                      // my character id
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
@@ -275,7 +281,14 @@ void PartyVoteReadyCli::vfunc_3()
     TSingleton<CPartyManager>::GetInstance()->FUN_14162c3a0();
     void* pDialog = FUN_140a8a720();
     if (pDialog != 0)
+#ifndef MS2_GMS2
         reinterpret_cast<UIPartyDialog*>(pDialog)->SetDeadline((int)GetTickCountMs2() + ((class Unk_PartyConsts*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_nReadySeconds * 1000);
+#else   // MS2_GMS2
+    {
+        Unk_PartyConsts* pConsts = reinterpret_cast<Unk_PartyConsts*>(TSingleton<Client::Constants>::GetInstance());
+        reinterpret_cast<UIPartyDialog*>(pDialog)->SetDeadline((int)GetTickCountMs2() + pConsts->m_nReadySeconds * 1000);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140a8a040

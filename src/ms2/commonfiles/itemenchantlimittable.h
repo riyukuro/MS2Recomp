@@ -40,7 +40,11 @@ public:
     bool HasLimit(CItemData* pData);       // the item data has a limit row
     int CanEnchantToGrade(unsigned nItemId, int nGrade);   // the item id may be enchanted to a grade
 
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x14058f330
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x1405902a0
 
     static bool s_bInit;                        // DAT_143aafb48

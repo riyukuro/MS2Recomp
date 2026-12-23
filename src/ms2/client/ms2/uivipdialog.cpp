@@ -322,10 +322,10 @@ void UIVIPDialog::RefreshBenefitList()
             continue;
         ASObj row(2);
         row.SetMemberUInt("id", spBenefit->m_nId);
-        row.SetWStringMember("label", ((class CStringTable*)TSingleton<CStringTable>::GetInstance())->FUN_141811980(1, spBenefit->m_nItemId));
-        row.FUN_1409adc90("itemGrade", spBenefit->m_nItemRank);
+        row.SetWStringMember /*GMS2 row.PutWString*/("label", ((class CStringTable*)TSingleton<CStringTable>::GetInstance())->FUN_141811980(1, spBenefit->m_nItemId));
+        row.FUN_1409adc90 /*GMS2 row.PutInt*/("itemGrade", spBenefit->m_nItemRank);
         row.SetMemberUInt("itemCount", spBenefit->m_nItemCount);
-        row.SetStringMember("iconPath", spData->GetIconPath());
+        row.SetStringMember /*GMS2 row.PutString*/("iconPath", spData->GetIconPath /*GMS2 GetPlainIconPath*/());
         row.SetIntMember("itemPcBang", spItem->IsPCBangItem());
         row.SetIntMember("itemVIP", spItem->FUN_140525db0());
         int nLock = GetItemUsableState(spItem.get());

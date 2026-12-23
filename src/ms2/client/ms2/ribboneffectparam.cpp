@@ -83,6 +83,7 @@ void PrepareLoadedNif(NiAVObject* pObj, bool bFlag);
 Vector3 FUN_140a0adf0(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Vector3& p3, float fT);
 
 // Depth-first walker over a scene graph (0x38 bytes; unrecovered class).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -92,8 +93,11 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28; void* m_pad_30;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
-MS2_CHECK_SIZE(Unk_SceneWalker, 0x38);
+MS2_CHECK_SIZE(Unk_SceneWalker, 0x38 /*GMS2 0x30*/);
 
 // The resource manager (singleton, instance pointer at 0x143ab5bc8): model / texture cache by path.
 class Unk_ResourceMgr : public CNifLoadingService

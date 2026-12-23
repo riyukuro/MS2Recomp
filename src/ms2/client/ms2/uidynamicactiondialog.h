@@ -38,7 +38,10 @@ public:
     virtual CString GetTypeName();                              //  1 0x14192ad20 "DynamicAction"
     virtual int vfunc_13();                                 // 13 0x14192b520 enter key: take the search text / bind the pressed key
     virtual void OnLoadInit();                              // 20 0x14192aff0 refresh, listen to NotifyLearnEmotion / NotifyClearAchieve
+#ifndef MS2_GMS2
     virtual void OnLoadComplete();                          // 22 0x14192b1c0 bind the search input
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     virtual void vfunc_26();                                // 26 0x14192b340 unbind
     virtual int vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);   // 28 0x14192bed0
     virtual int vfunc_48() { return 0x4e7a; }               // 48 0x14192e650 (COMDAT)
@@ -49,29 +52,43 @@ public:
 
     void FUN_14192c630(NotifyObject* pNotify);              // NotifyLearnEmotion: refresh
     void FUN_14192c660(NotifyObject* pNotify);              // NotifyClearAchieve: refresh
+#ifndef MS2_GMS2
     void FUN_14192c690(const Scaleform::GFx::FunctionHandler::Params& params);   // empty (the search input callback)
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     void FUN_14192c6b0();                                   // rebuild the learned actions of the player and the pages
     void SetFocusByEmotion(int nAction);                        // "setFocusByEmotion"
     void UseAction(int nAction);                        // use the action on the player
     void PreviewAction(int nAction);                        // open the skill preview of the action
+#ifndef MS2_GMS2
     void FUN_14192ca70();                                   // "buildActions" in id order
     void FUN_14192d100();                                   // "buildActions" in reverse id order
     void SetSearchText(CStringW strSearch);                 // set the search text; refresh when it changed
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     CStringW GetActionKeywords(unsigned int nAction);           // the search keywords of an action, space separated
     void PadEntriesToGrid(ASArray& arr);                       // pad the page list with empty slots
     void FUN_14192da70(int nKey);                           // keys: move the selection in "m_list"
     int IsKeyUnbound(int nKey);                            // the key has no action bound
     int FUN_14192df00(int nKey, unsigned __int64 nAction);  // bind an action to a key
 
+#ifdef MS2_GMS2
+    int BindAction(int nKey, unsigned __int64 nAction);     // FUN_14192df00 written out at its caller
+#endif  // MS2_GMS2
+
 private:
     MS2_LAYOUT_FRIEND;
     Unk_DaSlot m_178;                                       // +0x178 the action being bound (m_4) and its key (m_8)
     Unk_DaSlot m_184;                                       // +0x184 the same for a focused action with a key already used
+#ifndef MS2_GMS2
     std::map<unsigned int, MS2Ptr<Unk_Emotion> > m_190;     // +0x190 the learned actions by id
     MS2Ptr<ASTextInput> m_1a0;                              // +0x1a0 "m_inputSearch"
     bool m_1b0;                                             // +0x1b0 reverse order
     bool m_1b1;                                             // +0x1b1 favorites only
     CStringW m_1b8;                                         // +0x1b8 the search text
+#else   // MS2_GMS2
+    std::map<unsigned int, Unk_Emotion> m_190;              // the learned actions by id
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIDynamicActionDialog, 0x1c0);
 MS2_CHECK_OFFSET(UIDynamicActionDialog, m_178, 0x178);

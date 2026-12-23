@@ -63,18 +63,18 @@ class Unk_RevFloatVal { public: };
 class Unk_RevIntVal { public: };
 struct Unk_RevConsts
 {
-    char m_pad_0[0x51d8];
+    char m_pad_0[0x51d8 /*GMS2 0x5890*/];
     Unk_RevUIntVal m_51d8;
-    char m_pad_51d9[0x8cc0 - 0x51d9];
+    char m_pad_51d9[0x8cc0 /*GMS2 0x9348*/ - 0x51d9 /*GMS2 0x5891*/];
     Unk_RevFloatVal m_8cc0;
-    char m_pad_8cc1[0x90f8 - 0x8cc1];
+    char m_pad_8cc1[0x90f8 /*GMS2 0x98e8*/ - 0x8cc1 /*GMS2 0x9349*/];
     float m_90f8;                                       // +0x90f8
-    char m_pad_90fc[0xa278 - 0x90fc];
+    char m_pad_90fc[0xa278 /*GMS2 0xaa98*/ - 0x90fc /*GMS2 0x98ec*/];
     unsigned char m_a278;                                     // +0xa278
-    char m_pad_a279[0xcfe0 - 0xa279];
+    char m_pad_a279[0xcfe0 /*GMS2 0xd1d0*/ - 0xa279 /*GMS2 0xaa99*/];
     Unk_RevIntVal m_cfe0;                               // +0xcfe0 the auto-decline countdown
 };
-MS2_CHECK_OFFSET(Unk_RevConsts, m_cfe0, 0xcfe0);
+MS2_CHECK_OFFSET(Unk_RevConsts, m_cfe0, 0xcfe0 /*GMS2 0xd1d0*/);
 
 class Unk_BmPriceMgr;
 class Unk_140166410;
@@ -229,7 +229,11 @@ bool UIRevivalDialog::SendRevivalMode1(int nResult, const CMsgBoxData& box)
         MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
         if (pPc == 0)
             return false;
+#ifndef MS2_GMS2
         if (pPc->IsDead() != 0)
+#else   // MS2_GMS2
+        if (pPc->IsDeadState() != 0)
+#endif  // !MS2_GMS2
         {
             COutPacket packet(static_cast<int>(SendOp::Revival), 0);
             packet.WriteUInt8(1);
@@ -550,10 +554,17 @@ bool UIRevivalDialog::FUN_141abc740()
 // @0x141abc770
 int UIRevivalDialog::FUN_141abc770()
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
     if (spField.IsNull() != 0)
         return 0;
     return spField->GetShadowContinent();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField == 0)
+        return 0;
+    return reinterpret_cast<CFieldDataCli*>(spField.operator->())->GetShadowContinent();
+#endif  // !MS2_GMS2
 }
 
 // @0x141abc7f0

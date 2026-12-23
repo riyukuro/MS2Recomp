@@ -65,6 +65,7 @@ public:
     int ValidateAni(MS2Ptr<CCoupleEmotionData::AnimationData> spAni);   // 0x1402c8100 the three lists line up
 
     // @0x1402c9380
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit)
@@ -74,6 +75,9 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x1402cafa0
     static void SetInit(bool bInit) { s_bInit = bInit; }
 

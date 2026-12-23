@@ -24,7 +24,11 @@ UIMessageBox* GetMessageBoxLayer();
 int FUN_14151fad0(MS2Ptr<CMsgBoxData> spData);
 MS2Ptr<CMsgBoxData> FUN_14151f820();
 void ReplaceQueuedByTag(CStringW strTag, MS2Ptr<CMsgBoxData> spData);
+#ifndef MS2_GMS2
 UIMessageBox* FindMessageBox(int nId);
+#else   // MS2_GMS2
+__forceinline UIMessageBox* FindMessageBox(int nId);   // in place in GetMessageBoxLayer
+#endif  // !MS2_GMS2
 
 static CLockCriticalSection s_lock;                                         // @0x1400f9ac0
 static ATL::CAtlList<MS2Ptr<CMsgBoxData> > s_queue(10);                     // @0x1400f9af0

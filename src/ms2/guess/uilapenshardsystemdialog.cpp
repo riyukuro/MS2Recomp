@@ -431,6 +431,19 @@ UILapenshardSystemDialog* FUN_140a6ff40(int nId);                      // the op
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 int FUN_140c62520();                                                    // the window may be used (not in battle / disabled field)
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UILapenshardSystemDialog*, FUN_140a6ff40, UILapenshardSystemDialog, int)
+inline LapenshardSlotBag* FUN_140a70b70(NotifyContext::BindData* pEntry)
+{
+    LapenshardSlotBag* pBag = 0;
+    if (pEntry != 0 && pEntry->TypeCast(0x6200084, (void**)&pBag))
+        return pBag;
+    else
+        return 0;
+}
+#endif  // MS2_GMS2
+
 // @0x140c610e0
 static LapenshardSlotBag* BindBagReg(CString* pstrBag)
 {
@@ -734,8 +747,8 @@ void UILapenshardSystemDialog::OnLoadComplete()
                 continue;
             ASObj row(2);
             row.SetMemberUInt("tabIndex", i);
-            row.SetWStringMember("label", spTab->m_strLabel);
-            row.SetStringMember("frame", spTab->m_strName);
+            row.SetWStringMember /*GMS2 row.PutWString*/("label", spTab->m_strLabel);
+            row.SetStringMember /*GMS2 row.PutString*/("frame", spTab->m_strName);
             spBar->AddItem(row);
         }
         spBar->vfunc_24(true);
@@ -893,6 +906,11 @@ template <class T> T* Unk_AcFindUI(eUIClassID nId);                       // a s
 int GetServerTick();   // C3: was GetServerTick
 float FUN_14028d280(unsigned nMs);                                      // ms -> s
 
+#ifdef MS2_GMS2
+class UIUpperHpBar : public UIDialog {};
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_AcFindUI, T, eUIClassID)
+#endif  // MS2_GMS2
+
 // @0x140c607b0
 Unk_LsEntityEvents* GetEntityEventDispatcher()
 {
@@ -961,7 +979,9 @@ void UILapenshardShieldBar::vfunc_43()
         spEntity->vfunc_2(1, 0, nOffset);
         int nW = (int)spEntity->GetX();
         int nH = (int)spEntity->GetY();
+#ifndef MS2_GMS2
         ((AScript*)((MS2Ptr<ASObj>*)(&m_30))->operator->())->Invoke("alignmentWithHpBarOffsetY", nOffset, nX, nY, nW, nH);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -1630,7 +1650,7 @@ void LapenshardUpgradeSlotPanel::FUN_140c65360(ItemInfoSlot& slot, ASTooltip& to
 void LapenshardUpgradeSlotPanel::BindSlotItem(CString& strSlot, MS2Ptr<CItem> spItem)
 {
     DestroyItemInfoSlot(strSlot);
-    CreateItemInfoSlot(strSlot, spItem, 0, 0x40401, 0x2020);
+    CreateItemInfoSlot(strSlot, spItem, 0, 0x40401 /*GMS2 0x401*/, 0x2020);
     m_slotNames.Add(strSlot);
 }
 
@@ -2055,10 +2075,21 @@ struct Unk_InventoryArraySetting {
 };
 MS2_CHECK_SIZE(Unk_InventoryArraySetting, 0x80);
 class Unk_LsGameTables { public: unsigned char m_pad[0xa040]; Unk_InventoryArraySetting m_quests; };   // +0xa040 embedded, not a pointer
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 class Unk_LsQuestLog { public: unsigned char m_pad[0x10]; unsigned char m_done[1]; };
 void* FUN_140764020();   // C3: was FUN_140764020
 CStringW GetQuestName(int nQuest);                                     // the name of a quest
+
+#ifdef MS2_GMS2
+struct Unk_LsOpenRule {   // Client::Constants
+    unsigned char m_pad[0xa8d8];
+    int m_nOpenQuestId;   // the one quest that opens the window
+};
+#endif  // MS2_GMS2
 
 // @0x140c62000
 int UILapenshardSystemDialog::vfunc_73()
@@ -2068,6 +2099,7 @@ int UILapenshardSystemDialog::vfunc_73()
     MyPC* pPlayer = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
         return 0;
+#ifndef MS2_GMS2
     if (reinterpret_cast<Unk_LsRules*>(((class Unk_LsRules*)FUN_14025e7b0()))->m_flags.Get((CContentShutdown::Content)0x5b) != 0)
     {
         FUN_141275260(0x2f7, 1, 1);
@@ -2099,6 +2131,23 @@ int UILapenshardSystemDialog::vfunc_73()
     }
     return 0;
 }
+#else   // MS2_GMS2
+    int nQuest = reinterpret_cast<Unk_LsOpenRule*>(TSingleton<Client::Constants>::GetInstance())->m_nOpenQuestId;
+    if (nQuest != 0 && reinterpret_cast<CQuestManagerCommon*>(reinterpret_cast<Unk_LsQuestLog*>(FUN_140764020())->m_done)->IsQuestRewarded(nQuest) == 0
+        && !((class CInputKeyHandler*)(void*)(FUN_14025e7c0()))->IsDebugMode())
+    {
+        CStringW strName = GetQuestName(nQuest);
+        ShowSystemNotice(FormatKeyText<CStringW>(CStringW(L"s_lapenshard_open_quest_message"), strName), 1, 1);
+        return 0;
+    }
+    if (reinterpret_cast<Unk_LsRules*>(((class Unk_LsRules*)FUN_14025e7b0()))->m_flags.Get((CContentShutdown::Content)0x5d) != 0)
+    {
+        FUN_141275260(0x30a, 1, 1);
+        return 0;
+    }
+    return 1;
+}
+#endif  // !MS2_GMS2
 // @0x140c612f0
 int UILapenshardSystemDialog::vfunc_65()
 {
@@ -2246,7 +2295,7 @@ void UILapenshardShieldBar::OpenShieldBar()
         if (!reinterpret_cast<std::set<unsigned>&>(reinterpret_cast<Unk_LsBuffInfo*>(m_spBuff.operator->()->GetLevelData())->m_skills).empty())
         {
             unsigned nSkillId = *reinterpret_cast<std::set<unsigned>&>(reinterpret_cast<Unk_LsBuffInfo*>(m_spBuff.operator->()->GetLevelData())->m_skills).begin();
-            CStringW strMsg = FUN_14028dfa0<CStringW>(CStringW(L"s_lapenshard_skill_possible_msg"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(4, nSkillId));
+            CStringW strMsg = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_lapenshard_skill_possible_msg"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(4, nSkillId));
             pReward->FUN_141ac05d0(nSkillId, strMsg, 1);
         }
     }
@@ -2530,7 +2579,7 @@ void LapenshardUpgradeSlotPanel::ShowUpgradeResult(bool bSuccess)
     if (spRec->m_nNext == 0)
         return;
     ASObj obj(2);
-    obj.SetBoolMember("success", bSuccess);
+    obj.SetBoolMember /*GMS2 obj.PutBool*/("success", bSuccess);
     {
         CString strSuccess("lapenshardUpgradeSuccessSlotID");
         MS2Ptr<CItem> spItem(new CItem());
@@ -2553,7 +2602,7 @@ void LapenshardUpgradeSlotPanel::ShowUpgradeResult(bool bSuccess)
         if (spNext && spNext->m_nNext == 0)
             bLimit = 1;
     }
-    obj.SetIntMember("limitLevel", bLimit);
+    obj.SetIntMember /*GMS2 obj.PutInt*/("limitLevel", bLimit);
     if (m_spSource)
     {
         CString strFail("lapenshardUpgradeFailSlotID");

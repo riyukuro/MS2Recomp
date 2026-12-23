@@ -47,9 +47,15 @@ public:
     int ApplyNot(int nResult);                         // 0x1413a55a0 like ApplyNotBool for an int result (negated when m_b1c)
     CStringW FUN_1413a5820();                                // 0x1413a5820    // 0x1413a5820 the base description text                        // 0x1413a5600 applies m_b1c (negation) to a check result
 
+#ifndef MS2_GMS2
     int m_n18;                                              // +0x18
     bool m_b1c;                                             // +0x1c
     int m_n20;                                              // +0x20
+#else   // MS2_GMS2
+    bool m_b1c;                                             // +0x18
+    int m_n20;                                              // +0x1c
+    static int m_n18;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuideCondition, 0x28);
 
@@ -1150,3 +1156,222 @@ extern template CStringW StringFormat<Unk_GcAchieveType>(const wchar_t*, const U
 extern template CStringW StringFormat<Unk_GcItemType>(const wchar_t*, const Unk_GcItemType&);
 extern template CStringW StringFormat<unsigned, Unk_GcItemType, Unk_GcIconType>(const wchar_t*, const unsigned&, const Unk_GcItemType&, const Unk_GcIconType&);
 extern template CStringW StringFormat<Unk_GcItemType, int, int>(const wchar_t*, const Unk_GcItemType&, const int&, const int&);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+int XmlGetAttr(TiXmlElement* pElem, const char* pszName, int& out);
+int XmlGetAttr(TiXmlElement* pElem, const char* pszName, bool& out);
+#ifndef MS2_GMS2_SKIP_CGuideCondition__ApplyNot
+inline int CGuideCondition::ApplyNot(int nResult) { return m_b1c ? nResult == 0 ? 1 : 0 : nResult; }
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideCondition__ApplyNotBool
+inline int CGuideCondition::ApplyNotBool(bool bResult)
+{
+    if (m_b1c)
+        return bResult ? 0 : 1;
+    return bResult ? 1 : 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideCondition__vfunc_2
+inline void CGuideCondition::vfunc_2(TiXmlElement* pElem)
+{
+    XmlGetAttr(pElem, "value", m_n20);
+    XmlGetAttr(pElem, "not", m_b1c);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideCondition__ctor
+inline CGuideCondition::CGuideCondition()
+{
+    m_b1c = false;
+    m_n20 = 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideCondition__dtor
+inline CGuideCondition::~CGuideCondition()
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionAchieveExistTrophy__ctor
+inline CGuideConditionAchieveExistTrophy::CGuideConditionAchieveExistTrophy() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionAchieveTab__ctor
+inline CGuideConditionAchieveTab::CGuideConditionAchieveTab() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionActionInput__ctor
+inline CGuideConditionActionInput::CGuideConditionActionInput() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionAllOf__ctor
+inline CGuideConditionAllOf::CGuideConditionAllOf() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionAnyOne__ctor
+inline CGuideConditionAnyOne::CGuideConditionAnyOne() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionBattleState__ctor
+inline CGuideConditionBattleState::CGuideConditionBattleState() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionCanObserveMode__ctor
+inline CGuideConditionCanObserveMode::CGuideConditionCanObserveMode() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionConstructable__ctor
+inline CGuideConditionConstructable::CGuideConditionConstructable() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionConstructMode__ctor
+inline CGuideConditionConstructMode::CGuideConditionConstructMode() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionConstructSlot__ctor
+inline CGuideConditionConstructSlot::CGuideConditionConstructSlot() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionContinentCode__ctor
+inline CGuideConditionContinentCode::CGuideConditionContinentCode() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionCountInDoorInstallItem__ctor
+inline CGuideConditionCountInDoorInstallItem::CGuideConditionCountInDoorInstallItem() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionCountItem__ctor
+inline CGuideConditionCountItem::CGuideConditionCountItem() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionCubeHolderSelectItem__ctor
+inline CGuideConditionCubeHolderSelectItem::CGuideConditionCubeHolderSelectItem() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionDead__ctor
+inline CGuideConditionDead::CGuideConditionDead() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionDesignItem__ctor
+inline CGuideConditionDesignItem::CGuideConditionDesignItem() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionEquipItem__ctor
+inline CGuideConditionEquipItem::CGuideConditionEquipItem() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionExistItem__ctor
+inline CGuideConditionExistItem::CGuideConditionExistItem() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionExistShortcut__ctor
+inline CGuideConditionExistShortcut::CGuideConditionExistShortcut() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionFalse__ctor
+inline CGuideConditionFalse::CGuideConditionFalse() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionFieldId__ctor
+inline CGuideConditionFieldId::CGuideConditionFieldId() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionGameScene__ctor
+inline CGuideConditionGameScene::CGuideConditionGameScene() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionGuideClear__ctor
+inline CGuideConditionGuideClear::CGuideConditionGuideClear() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionGuideOpen__ctor
+inline CGuideConditionGuideOpen::CGuideConditionGuideOpen() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionGuildPvpPeriod__ctor
+inline CGuideConditionGuildPvpPeriod::CGuideConditionGuildPvpPeriod() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionHasManufacture__ctor
+inline CGuideConditionHasManufacture::CGuideConditionHasManufacture() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionHasMoney__ctor
+inline CGuideConditionHasMoney::CGuideConditionHasMoney() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionHasStatPoint__ctor
+inline CGuideConditionHasStatPoint::CGuideConditionHasStatPoint() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionInteractable__ctor
+inline CGuideConditionInteractable::CGuideConditionInteractable() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionInteractObject__ctor
+inline CGuideConditionInteractObject::CGuideConditionInteractObject() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionInventoryTab__ctor
+inline CGuideConditionInventoryTab::CGuideConditionInventoryTab() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionIsMyHome__ctor
+inline CGuideConditionIsMyHome::CGuideConditionIsMyHome() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionJobCode__ctor
+inline CGuideConditionJobCode::CGuideConditionJobCode() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionJoinGuild__ctor
+inline CGuideConditionJoinGuild::CGuideConditionJoinGuild() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionLastClosedTextTip__ctor
+inline CGuideConditionLastClosedTextTip::CGuideConditionLastClosedTextTip() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionMasteryMainTabIndex__ctor
+inline CGuideConditionMasteryMainTabIndex::CGuideConditionMasteryMainTabIndex() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionMasterySubTabIndex__ctor
+inline CGuideConditionMasterySubTabIndex::CGuideConditionMasterySubTabIndex() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionMentoringPage__ctor
+inline CGuideConditionMentoringPage::CGuideConditionMentoringPage() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionMenuExpand__ctor
+inline CGuideConditionMenuExpand::CGuideConditionMenuExpand() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionMoney__ctor
+inline CGuideConditionMoney::CGuideConditionMoney() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionMyPlayerLevel__ctor
+inline CGuideConditionMyPlayerLevel::CGuideConditionMyPlayerLevel() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionPlaceUgcCube__ctor
+inline CGuideConditionPlaceUgcCube::CGuideConditionPlaceUgcCube() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionPlaceUgcCubeByIconType__ctor
+inline CGuideConditionPlaceUgcCubeByIconType::CGuideConditionPlaceUgcCubeByIconType() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionPlaceUgcCubeItem__ctor
+inline CGuideConditionPlaceUgcCubeItem::CGuideConditionPlaceUgcCubeItem() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionPlayingInstrument__ctor
+inline CGuideConditionPlayingInstrument::CGuideConditionPlayingInstrument() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionPlayInstrumentHasSelectItem__ctor
+inline CGuideConditionPlayInstrumentHasSelectItem::CGuideConditionPlayInstrumentHasSelectItem() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionPlayInstrumentTabIndex__ctor
+inline CGuideConditionPlayInstrumentTabIndex::CGuideConditionPlayInstrumentTabIndex() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionPortalEnable__ctor
+inline CGuideConditionPortalEnable::CGuideConditionPortalEnable() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionQuestComplete__ctor
+inline CGuideConditionQuestComplete::CGuideConditionQuestComplete() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionQuestProgress__ctor
+inline CGuideConditionQuestProgress::CGuideConditionQuestProgress() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionQuestSatisfied__ctor
+inline CGuideConditionQuestSatisfied::CGuideConditionQuestSatisfied() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionRealEstateExpireDays__ctor
+inline CGuideConditionRealEstateExpireDays::CGuideConditionRealEstateExpireDays() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionReturnPortal__ctor
+inline CGuideConditionReturnPortal::CGuideConditionReturnPortal() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionSelectItemEnchant__ctor
+inline CGuideConditionSelectItemEnchant::CGuideConditionSelectItemEnchant() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionState__ctor
+inline CGuideConditionState::CGuideConditionState() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionSubJobCode__ctor
+inline CGuideConditionSubJobCode::CGuideConditionSubJobCode() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionSummonPet__ctor
+inline CGuideConditionSummonPet::CGuideConditionSummonPet() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionTitle__ctor
+inline CGuideConditionTitle::CGuideConditionTitle() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionUgcCollectMoney__ctor
+inline CGuideConditionUgcCollectMoney::CGuideConditionUgcCollectMoney() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionUgcManagementTab__ctor
+inline CGuideConditionUgcManagementTab::CGuideConditionUgcManagementTab() {}
+#endif
+#ifndef MS2_GMS2_SKIP_CGuideConditionUgcProductExpireDays__ctor
+inline CGuideConditionUgcProductExpireDays::CGuideConditionUgcProductExpireDays() {}
+#endif
+#endif  // MS2_GMS2

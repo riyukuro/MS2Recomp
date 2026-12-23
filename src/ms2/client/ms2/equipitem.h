@@ -50,7 +50,7 @@ public:
     void SetPC(PC* pPC);                                    // 0x1411dc8e0
     void SetUgcPending(int bPending);                               // 0x1411dc900 a UGC item waits for its download
     MS2Ptr<CEquipModel> FindModelByName(const CString& strName);      // 0x1411dc950 the model whose part has this name
-    void FUN_1411dca30(int nKind, ATL::CAtlArray<CString>& aOut);   // 0x1411dca30 the part names of a model kind
+    void FUN_1411dca30(int /*GMS2 CString*/ nKind, ATL::CAtlArray<CString>& aOut);   // 0x1411dca30 the part names of a model kind
     void GetNifModels(ATL::CAtlArray<MS2Ptr<CNifModel> >* pOut);  // 0x1411dcae0 the NIF models
     void GetKfmModels(ATL::CAtlArray<MS2Ptr<CKfmModel> >* pOut);  // 0x1411dcbb0 the KFM models
     void GetModels(ATL::CAtlArray<MS2Ptr<CEquipModel> >& aOut); // 0x1411dcc80 all models
@@ -102,3 +102,13 @@ MS2_CHECK_OFFSET(CEquipItem, m_linkedItems, 0x60);
 MS2_CHECK_OFFSET(CEquipItem, m_bUgcPending, 0x90);
 MS2_CHECK_OFFSET(CEquipItem, m_strUgcFile, 0x98);
 MS2_CHECK_OFFSET(CEquipItem, m_spUgcMeshes, 0xa0);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CEquipItem__GetItem
+inline MS2Ptr<CItem> CEquipItem::GetItem()
+{
+    return m_spItem;
+}
+#endif
+#endif  // MS2_GMS2

@@ -1,0 +1,34 @@
+#gms_va	kms_va	why
+14049cd00	140873890	called there by 32 near rows, same body: ?XmlQuery@@YAHPEAVTiXmlElement@@PEBDAEAH@Z
+1412e3750	1422e34d0	called there by 12 near rows, same body: ?AddLabelItem@ASButtonBar@@QEAAXAEBV?$CStringT@_WV?$StrTrait
+1405247e0	1409ba5d0	called there by 9 near rows, same body: ?SetItem@ASItemSlot@@QEAAXHHH@Z
+140334e80	140534050	called there by 6 near rows, same body: ??$Append@I@CMsgBoxData@@QEAAXI@Z
+1401df8e0	140a679f0	called there by 4 near rows, same body: ??$_Emplace_reallocate@AEBV?$MS2Ptr@VCItem@@@@@?$vector@V?$M
+1401dc0a0	140bc8580	called there by 3 near rows, same body: ??$_Emplace_reallocate@AEBV?$MS2Ptr@VASItemSlot@@@@@?$vector
+1407f0860	140ebb780	called there by 2 near rows, same body: ?FUN_140ebb780@WeaponType@UIMeratMarketCommon@@QEAA_NHHV?$MS
+1409dce10	14127aaf0	called there by 1 near rows, same body: ?GetScript@GFxMovieBackground@@QEAA?AV?$MS2Ptr@VAScript@@@@X
+1409b3c00	14123c6f0	called there by 1 near rows, same body: ?GetAnimMgr@GameObject@@QEAA?AV?$MS2Ptr@VCAnimationManager@@
+140ca8be0	14183c370	called there by 1 near rows, same body: ?FUN_14183c370@CTargetCameraMode@@QEAA?AVPoint3@efd@@XZ
+1409b5eb0	1409fad80	called there by 1 near rows, same body: ?SetPaused@AnimationService@egmAnimation@@QEAAXVEntityID@egf
+140c2edb0	140de0cb0	called there by 1 near rows, same body: ?FUN_140de0cb0@@YAXPEAVAssetID@efd@@AEBVutf8string@2@@Z
+14084de80	140f434b0	called there by 1 near rows, same body: ?GetCompanionFishId@UIFishingBookDialog@@QEAAHH@Z
+140c9a500	141814750	called there by 1 near rows, same body: ?FUN_141814750@CStringTable@@QEAAHV?$CStringT@DV?$StrTraitMF
+140972b80	1411f4950	called there by 1 near rows, same body: ??$_Resize@V<lambda_e3ae51564bd7b6f324d46c66dbae60ef>@@@?$ve
+14096ff80	141be8bb0	called there by 1 near rows, same body: ??$_Insert_nohint@AEAU?$pair@$$CBVEntityID@egf@@V?$SmartPoin
+1405754f0	140a3a290	called there by 1 near rows, same body: ?AddGroup@CChatEmoticonCli@@QEAAXI_J@Z
+1403090a0	1404c11a0	called there by 1 near rows, same body: ??0CGloabalFactor@@QEAA@XZ
+140a60a40	14134a170	called there by 1 near rows, same body: ?GetCurrencyType@@YAHH@Z
+1401dbee0	140c14600	called there by 1 near rows, same body: ?_Destroy@?$vector@V?$MS2Ptr@VASItemRendererBase@@@@V?$alloc
+1407596c0	140de29b0	called there by 1 near rows, same body: ?CurrentCapacity@CStore@@QEAAHXZ
+140727cc0	140d5b280	called there by 1 near rows, same body: ?CanBuyPremiumProduct@CMeratMarketMan@@QEAA_NPEAVCMeratMarke
+140645380	140be8790	called there by 1 near rows, same body: ?IsComplete@UICollectItemGroupEventDialog@@QEAA_NH@Z
+140c41ca0	141768900	called there by 1 near rows, same body: ?OnRechargeSkillUsed@CSkillSystem@@QEAAXV?$MS2Ptr@VCSkillRec
+140dbf7a0	1419f6bc0	called there by 1 near rows, same body: ?ShowStepMessage@UIMassiveEvent@@QEAAXV?$CStringT@_WV?$StrTr
+14058efb0	140a9b5d0	the jump of AddLinkFlag goes there
+14058eff0	140a9b660	the jump of RemoveLinkFlag goes there
+1403c13e0	1406535b0	level 1 log call, the body is only the inner call
+1403381a0	1405258f0	body and place: money kinds of the item
+1403381d0	140525920	body and place: money kinds of the item
+140338340	140525950	body and place: money kinds of the item
+140346a10	14053f990	called by 140338340 alone
+1404f25f0	140948470	called by both list loaders

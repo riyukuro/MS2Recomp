@@ -49,9 +49,21 @@
 #include <string.h>
 #include "ms2/commonfiles/itemdroptable.h"   // C3: TSingleton<> needs the class
 #include "ms2/commonfiles/itemdatatable.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 // C3: Unk_140acd6e0 (the button view) is ASButton itself.
 class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(const CString& strName, MS2Ptr<T>& out); };   // C3: the child binder (0x140bc6d10, uicashattenddialog.cpp)
 class UIItemTreasureMapDialog { public: MS2Ptr<ASMovieClip> FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out); };   // bind a child
+
+#ifdef MS2_GMS2
+inline MS2Ptr<ASMovieClip> UIItemTreasureMapDialog::FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out)
+{
+    out = reinterpret_cast<UISwfEntity*>(this)->GetChild<ASMovieClip>(strName);
+    return out;
+}
+#endif  // MS2_GMS2
 static CString s_sndOpen = "LulluOpenBox_Open";
 static CString s_sndSpecial = "LulluOpenBox_SpecialItem_Get";
 static CString s_snd10 = "LulluOpenBox_10Items_Open";
@@ -470,7 +482,7 @@ bool UIItemPetBoxDialog::InitItemData()
     MS2Ptr<CItem> (*getter)(void*, int) = GetItemFromArray;
     CreateItemSlotBag(m_bagId, (unsigned)items.GetCount(), (void*)&items, getter, 0x415, 0x800);
     ASObj obj(2);
-    obj.SetStringMember("bagId", m_bagId);
+    obj.SetStringMember /*GMS2 obj.PutString*/("bagId", m_bagId);
     m_30->Invoke("initItemData", obj.GetValue());
     return true;
 }
@@ -626,11 +638,11 @@ void UIItemPetBoxDialog::SetPetCardInfo(MS2Ptr<ASMovieClip> clip, const ItemEnti
         return;
     CStringW name = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, item.m_itemId);
     txt->SetTextW(name);
-    if (const_cast<ItemEntity&>(item).vfunc_o18_1() == 2)
+    if (const_cast<ItemEntity&>(item).vfunc_o18_1 /*GMS2 .FieldRank*/() == 2)
         clip->vfunc_15("rare");
-    else if (const_cast<ItemEntity&>(item).vfunc_o18_1() == 3)
+    else if (const_cast<ItemEntity&>(item).vfunc_o18_1 /*GMS2 .FieldRank*/() == 3)
         clip->vfunc_15("elite");
-    else if (const_cast<ItemEntity&>(item).vfunc_o18_1() == 4)
+    else if (const_cast<ItemEntity&>(item).vfunc_o18_1 /*GMS2 .FieldRank*/() == 4)
         clip->vfunc_15("excellent");
     else
         clip->vfunc_15("normal");
@@ -671,7 +683,11 @@ void UIItemPetBoxDialog::FUN_140e51e40()
         return;
     }
     m_30->Invoke("enableComponent", false);
+#ifndef MS2_GMS2
     if (m_skipEffect->IsSelected()) {
+#else   // MS2_GMS2
+    if (m_skipEffect->IsSelected() == 1) {
+#endif  // !MS2_GMS2
         SendOpenBox();
         return;
     }

@@ -157,6 +157,7 @@ CStringW UIWeddingHallReservationPageConfirm::vfunc_9()
 // @0x140fe3260
 CStringW UIWeddingHallReservationPageConfirm::vfunc_10(bool bStart)
 {
+#ifndef MS2_GMS2
     if (bStart != 0)
     {
         CStringW strStart(L"s_wedding_reservation_prev");
@@ -164,6 +165,18 @@ CStringW UIWeddingHallReservationPageConfirm::vfunc_10(bool bStart)
     }
     CStringW strEnd(L"s_wedding_reservation_reservation");
     return GetStringCommonByKey(strEnd);
+#else   // MS2_GMS2
+    if (bStart)
+    {
+        CStringW strStart(L"s_wedding_reservation_prev");
+        return GetStringCommonByKey(strStart);
+    }
+    else
+    {
+        CStringW strEnd(L"s_wedding_reservation_reservation");
+        return GetStringCommonByKey(strEnd);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140fe3320

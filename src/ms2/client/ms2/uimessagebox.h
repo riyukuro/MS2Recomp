@@ -80,6 +80,10 @@ public:
     int HandleComposeBindPetButton(int nButton);                                 // composeBindPet
     int HandleEvolutionBindPetButton(int nButton);                                 // evolutionBindPet
     int HandleTrainingBindPetButton(int nButton);                                 // trainingBindPet
+
+#ifdef MS2_GMS2
+    int HandleStudyPetButton(int nButton);                                        // studyBindPet
+#endif  // MS2_GMS2
     int HandleStudyBindPetButton(int nButton);                                 // studyBindPet / remakeOptionBindPet
     int HandleRemakeOptionScrollBindPetButton(int nButton);                                 // remakeOptionScrollBindPet
     int HandleUseBindItemSkillButton(int nButton);                                 // useBindItemSkill

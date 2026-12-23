@@ -167,5 +167,5 @@ MS2_CHECK_OFFSET(UIUGCItemEditDialog, m_spEditItem, 0x250);
 // ItemPreviewCommon (the second TU of the range): the avatar framing constants of the item preview dialogs and the
 // item filters they share.
 int GetPreviewKind(int nAvatarKind);                             // avatar kind -> preview kind (1 PC, 6, 9, 11)
-float FUN_141b48480(int nPreviewKind, int nSlot);               // the facing angle of a preview kind / equip slot
+float FUN_141b48480(int nPreviewKind, int /*GMS2 const CString&*/ nSlot);               // the facing angle of a preview kind / equip slot
 float GetPreviewFrameWidth(int nPreviewKind);                          // the frame width of a preview kind

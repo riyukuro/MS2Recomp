@@ -337,8 +337,8 @@ void UIWeddingGuestDialog::FUN_140fcdcf0()
         for (std::map<CString, PagePtr>::iterator it = m_pages.begin(); it != m_pages.end(); ++it)
         {
             ASObj row(2);
-            row.SetStringMember("page", it->second->vfunc_6());
-            row.SetWStringMember("label", it->second->vfunc_7());
+            row.SetStringMember /*GMS2 row.PutString*/("page", it->second->vfunc_6());
+            row.SetWStringMember /*GMS2 row.PutWString*/("label", it->second->vfunc_7());
             spTab->AddItem(row);
         }
         spTab->SetSelectedIndex(0);
@@ -531,6 +531,10 @@ bool UIWeddingGuestPageFriend::vfunc_4(const char* szMethod, const Scaleform::GF
 
 // ---- guild ----
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)   // stays a call in the image
+#endif  // MS2_GMS2
 // @0x140fd77c0
 UIWeddingGuestPageGuild::UIWeddingGuestPageGuild(UIWeddingGuestDialog* pDialog) : UIWeddingGuestPage(pDialog)
 {

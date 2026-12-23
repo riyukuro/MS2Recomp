@@ -875,6 +875,7 @@ CFameTable::SeasonPtr CFameTable::GetSeason(Unk_FameAlliance nAlliance)
 bool CFameTable::s_bInit;
 #endif
 
+#ifndef MS2_GMS2
 // @0x14035f740
 void CFameTable::CheckInit()
 {
@@ -885,6 +886,7 @@ void CFameTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1403655a0
 void CFameTable::SetInit(bool b)

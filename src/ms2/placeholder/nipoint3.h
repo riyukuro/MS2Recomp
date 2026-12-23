@@ -43,12 +43,17 @@ float GetPlanarDistance(Vector3 a, Vector3 b);
 
 // NiPoint3 as a matrix-ctor argument: NiPoint3(const efd::Point3&) (0x14027dcf0) makes the conversion temporaries.
 // Defined inline here (the exe copy belongs to another obj).
+#ifndef MS2_GMS2
 struct Unk_NiPoint3
 {
     Unk_NiPoint3(const Vector3& pt) : x(pt.x), y(pt.y), z(pt.z) {}
     float FUN_140967ac0() const;                                    // efd::Point3::Length (inherited)
     float x, y, z;
 };
+#else   // MS2_GMS2
+#include <NiPoint3.h>
+#define Unk_NiPoint3 NiPoint3                                       // the engine's class itself: its conversion copies the point as one record
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(Unk_NiPoint3, 12);
 
 // efd::Matrix3 (0x24 bytes, rows of 3 floats), the base of NiMatrix3. The functions are external; the empty default
@@ -83,7 +88,11 @@ struct Unk_NiMatrix3 : public Unk_EfdMatrix3
     // 0x140a33240: converts an efd::Matrix3 (memcpy)
     Unk_NiMatrix3(const Unk_EfdMatrix3& m)
     {
+#ifndef MS2_GMS2
         memcpy(this, &m, sizeof(Unk_EfdMatrix3));
+#else   // MS2_GMS2
+        memcpy_s(this, sizeof(Unk_EfdMatrix3), &m, sizeof(Unk_EfdMatrix3));
+#endif  // !MS2_GMS2
     }
     void FUN_140a01190(unsigned int uiCol, Vector3& pt) const;  // GetCol (inline, 0x140a01190)
     void FUN_14109aa30(unsigned int uiCol, const Vector3& pt);   // SetCol (0x14109aa30)

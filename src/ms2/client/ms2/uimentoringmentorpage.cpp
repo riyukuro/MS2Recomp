@@ -108,6 +108,12 @@ CString FUN_140719530(unsigned __int64 n);                               // numb
       // localized names
 // FUN_14052b9d0 = FUN_14028dfa0<unsigned short, CStringW> (wcformat.h, instantiated in item.cpp)
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIInviteMentoringDialog*, FUN_140b6f4c0, UIInviteMentoringDialog, int)
+MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
+#endif  // MS2_GMS2
+
 // @0x140c70240 (mentee unit)
 //
 
@@ -129,7 +135,11 @@ void ASMentoringMentorPage::OnInit()
     {
         m_script->FUN_140beaf20("m_coin", m_coin);
         if (m_coin == 0)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(30), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     Refresh();
 }
@@ -290,6 +300,13 @@ class Unk_MentorWorldV { public: Unk_MentorActorV* GetLocalPlayer(); };
 class Unk_RuMentoring : public CGameEventValueMentoring { };
 class Unk_RuManager { public: Unk_RuMentoring* GetMentoring(); };
 
+#ifdef MS2_GMS2
+inline Unk_RuMentoring* Unk_RuManager::GetMentoring()
+{
+    return reinterpret_cast<Unk_RuMentoring*>(reinterpret_cast<char*>(this) + 0x448);
+}
+#endif  // MS2_GMS2
+
 template <class A1, class A2, class A3, class A4, class A5, class A6, class A7> CStringW FUN_14028dfa0(CStringW strFormat, const A1& a1, const A2& a2, const A3& a3, const A4& a4, const A5& a5, const A6& a6, const A7& a7);
 MS2Ptr<CMsgBoxData> CreateMessageBox(int nType, CStringW strText, void* pListener, CStringW strTag);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> spBox);
@@ -413,6 +430,10 @@ public:
 };
 MS2_CHECK_OFFSET(Unk_MentorInstance, m_progress, 0x18);
 #include "ms2/client/ms2/questmanager_1.h"   // CQuest
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 // The quest instance is a CQuest: CPtred (0x18) then CQuestCommon at +0x18, whose slots (GetData, IsComplete,
 // IsActive, IsRewarded, GetStartTime) are Unk_MentorProgress above. CQuestManagerCommon (CQuestManager+0x10)
 // slot 3 returns MS2Ptr<CQuest>: ~ 0x140747580, IsNull 0x1407475b0, get 0x140747690, operator-> 0x1407476b0.
@@ -645,8 +666,8 @@ void UIMentoringMissionPage::SetMissionData(ASObj& obj, Unk_MentorInstance* pIns
     CStringW strDesc = GetQuestSummary(((class CQuest*)(class Unk_MentorInstance*)(pInst))->GetQuestId(), 0);
     strDesc.Replace(L"#5c2b00", L"#000000");
     obj.SetMemberUInt("id", ((class CQuest*)(class Unk_MentorInstance*)(pInst))->GetQuestId());
-    obj.SetStringMember("icon", strIcon);
-    obj.SetWStringMember("desc", strDesc);
+    obj.SetStringMember /*GMS2 obj.PutString*/("icon", strIcon);
+    obj.SetWStringMember /*GMS2 obj.PutWString*/("desc", strDesc);
     obj.SetIntMember("satisfied", (&pInst->m_progress)->vfunc_1());
     obj.SetIntMember("completed", (&pInst->m_progress)->vfunc_3());
     obj.FUN_1409c1180("exp", FUN_140761ba0(((class CQuest*)(class Unk_MentorInstance*)(pInst))->GetQuestId(), 1));
@@ -738,11 +759,11 @@ int UIMentoringPage::vfunc_1()
 // @0x140c74c70
 void UIMentoringPage::vfunc_2() { m_script = 0; }
 // @0x140c74ca0
-void UIMentoringPage::vfunc_3(Scaleform::GFx::Value*, const CString&, ASData*) {}
+void /*GMS2 __declspec(noinline) void*/ UIMentoringPage::vfunc_3(Scaleform::GFx::Value*, const CString&, ASData*) {}
 // @0x140c74cc0
-void UIMentoringPage::vfunc_4(Scaleform::GFx::Value*, ASData*) {}
+void /*GMS2 __declspec(noinline) void*/ UIMentoringPage::vfunc_4(Scaleform::GFx::Value*, ASData*) {}
 // @0x140c74ce0
-int UIMentoringPage::vfunc_5(const char*, const Scaleform::GFx::Value*, unsigned) { return 0; }
+int /*GMS2 __declspec(noinline) int*/ UIMentoringPage::vfunc_5(const char*, const Scaleform::GFx::Value*, unsigned) { return 0; }
 // @0x140c74d00
 CStringW UIMentoringPage::vfunc_7() { return L""; }
 // @0x140c74d50

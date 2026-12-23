@@ -268,13 +268,23 @@ public:
 MS2_CHECK_SIZE(EnchantRateEventContext, 0x28);
 class EventQuestContext : public CPtred {
 public:
+#ifndef MS2_GMS2
     EventQuestContext() : m_beginTime(0), m_endTime(0), m_newCharacterTime(0) {}    // 0x1403e3fd0
+#else   // MS2_GMS2
+    EventQuestContext() : m_endTime(0), m_newCharacterTime(0) {}
+#endif  // !MS2_GMS2
     CStringW m_strTag;                              // +0x18 GameEventQuestTag's tag
+#ifndef MS2_GMS2
     __int64 m_beginTime;                            // +0x20
+#endif  // !MS2_GMS2
     __int64 m_endTime;                              // +0x28
     __int64 m_newCharacterTime;                     // +0x30 the begin time for "IsNewCharacter" tags, else 0
 };  // vftable 0x142d414c8, ??_G 0x1403e9a90, dtor 0x1403e5bc0
 MS2_CHECK_SIZE(EventQuestContext, 0x38);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(EventQuestContext, 0x30);       // no begin time
+#endif  // MS2_GMS2
 // Members recovered by gameeventcontext.cpp (stream Write 0x1403fef10 / Read 0x1403ff0a0); the Card ctor is in
 // gameevent.cpp.
 class GalleryContext : public CPtred {
@@ -1023,6 +1033,13 @@ public:
     MS2Ptr<OntimeEventContext> m_d0;
 };  // vftable 0x142d3f428, ??_G 0x1403ea890, dtor 0x1403e6580
 MS2_CHECK_SIZE(GameEventOntime, 0xe0);
+
+#ifdef MS2_GMS2
+// GMS2: one float per special ability id; the ids of the event are not range-checked.
+struct Unk_HotTimeRow {
+    float v[0xb4];
+};
+#endif  // MS2_GMS2
 class GameEventSAHotTime : public GameEvent {
 public:
     virtual CStringW GetTypeName();                 // 0x1403bb960
@@ -1032,12 +1049,21 @@ public:
     virtual void OnStart();                     // 0x1403bbf30
     virtual void vfunc_6();                     // 0x1403bc0c0
     GameEventSAHotTime();                       // 0x1403bb9b0
+#ifndef MS2_GMS2
     std::map<int, int> m_d0;                    // SA stat id -> value
+#else   // MS2_GMS2
+    Unk_HotTimeRow m_rate;                      // +0xd0 by special ability id
+    Unk_HotTimeRow m_value;                     // +0x3a0
+#endif  // !MS2_GMS2
     CStringW m_e0;                              // the m_80 notice with "\n" unescaped
     int m_e8;                                   // 1 for the PC bang variant
     int m_pad_ec;
 };  // vftable 0x142d3f168, ??_G 0x1403eab90, dtor 0x1403e6770
 MS2_CHECK_SIZE(GameEventSAHotTime, 0xf0);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(GameEventSAHotTime, 0x680);
+#endif  // MS2_GMS2
 class GameEventPCBangSAHotTime : public GameEventSAHotTime {
 public:
     virtual CStringW GetTypeName();                 // 0x1403bc180
@@ -1746,13 +1772,27 @@ public:
 };  // vftable 0x142d41590, ??_G 0x1403eb750, dtor 0x1403e6f80
 MS2_CHECK_SIZE(RpsContext, 0x68);
 struct SAHotTimeEventContext : public CPtred {
+#ifndef MS2_GMS2
     SAHotTimeEventContext() : m_30(0) {}           // 0x1403e4540
     std::map<int, int> m_18;                        // GameEventSAHotTime's SA values
+#else   // MS2_GMS2
+    SAHotTimeEventContext()
+    {
+        memset(&m_rate, 0, sizeof(m_rate) + sizeof(m_value));
+        m_30 = 0;
+    }
+    Unk_HotTimeRow m_rate;                          // +0x18 GameEventSAHotTime's rates
+    Unk_HotTimeRow m_value;                         // +0x2e8 ... and flat values
+#endif  // !MS2_GMS2
     CStringW m_28;                                  // the notice
     int m_30;                                       // 1 for the PC bang variant
     int m_pad_34;
 };  // vftable 0x142d41478, ??_G 0x1403eb790, dtor 0x1403e6fd0
 MS2_CHECK_SIZE(SAHotTimeEventContext, 0x38);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(SAHotTimeEventContext, 0x5c8);
+#endif  // MS2_GMS2
 class SaleCube : public CPtred {
 public:
     // @0x1403e45b0
@@ -2023,3 +2063,25 @@ struct Unk_GameEventIntRange {
     int m_max;
 };
 MS2_CHECK_SIZE(Unk_GameEventIntRange, 8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_GameEvent__GetID
+inline int GameEvent::GetID() { return m_id; }
+#endif
+#ifndef MS2_GMS2_SKIP_GameEvent__vfunc_3
+inline void GameEvent::vfunc_3(Unk_GEOut* out) { out->WriteInt(m_id); }
+#endif
+#ifndef MS2_GMS2_SKIP_GameEvent__vfunc_4
+inline void GameEvent::vfunc_4(Unk_GEIn* in) { m_id = MS2_GE_READ_INT(in); }
+#endif
+#ifndef MS2_GMS2_SKIP_GameEvent__SetFlag
+inline void GameEvent::SetFlag(int kind) { m_flags[kind] = true; }
+#endif
+#ifndef MS2_GMS2_SKIP_GameEvent__GetEndTime
+inline CMsTime GameEvent::GetEndTime()
+{
+    return m_38;
+}
+#endif
+#endif  // MS2_GMS2

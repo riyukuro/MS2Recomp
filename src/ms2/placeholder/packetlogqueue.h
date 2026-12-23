@@ -21,3 +21,10 @@ private:
 };
 MS2_CHECK_SIZE(PacketLogQueue,0x28);
 MS2_CHECK_OFFSET(PacketLogQueue,m_entries,8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_CommonPacketLogEntry__ctor
+inline Unk_CommonPacketLogEntry::Unk_CommonPacketLogEntry() : type(0),loopback(0),time(0) {}
+#endif
+#endif  // MS2_GMS2

@@ -188,11 +188,11 @@ class Unk_1402056b0 { public: void* m_unknown; };
 class Unk_EnCfgInt { public: void* m_unknown; };
 struct Unk_ClientConfig
 {
-    char m_pad_0[0x69a0];
+    char m_pad_0[0x69a0 /*GMS2 0x6fa8*/];
     Unk_1402056b0 m_69a0;
-    char m_pad_69a8[0x9828 - 0x69a8];
+    char m_pad_69a8[0x9828 /*GMS2 0xa0c8*/ - 0x69a8 /*GMS2 0x6fb0*/];
     Unk_EnCfgInt m_9828;
-    char m_pad_9830[0x99e0 - 0x9830];
+    char m_pad_9830[0x99e0 /*GMS2 0xa280*/ - 0x9830 /*GMS2 0xa0d0*/];
     Unk_EnCfgInt m_99e0;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -213,11 +213,22 @@ CStringW GetIngredientCountText(unsigned a, unsigned b);
 CStringW FUN_141b71910(__int64 v);
 int GetItemRank(int id);
 float Floor(float v);
+
+#ifdef MS2_GMS2
+#include <math.h>
+#include "ms2/gfxui/notifyhandler.h"
+#pragma intrinsic(floorf)
+#endif  // MS2_GMS2
 bool IsNearlyEqual(float a, float b);
 __int64 ScaleValue(__int64 v, float f);
 CStringW GetStatValueText(unsigned key);
 template <class A> CStringW FormatStringId(int nId, const A& a);
 CStringW FUN_1409404f0(__int64 v);
+
+#ifdef MS2_GMS2
+CStringW FUN_140719630(int n);   // decimal text
+CStringW FUN_140719a80(__int64 n);   // decimal text
+#endif  // MS2_GMS2
 CStringW GetStringByKey(CStringW key);
 CStringW GetStringCommonByKey(const CStringW& key);
 CStringW GetStringCommon(int id);
@@ -247,9 +258,17 @@ class Unk_EnScroll : public CPtred { public: char m_pad[0x1c - 0x18]; int m_1c; 
 class CEnchantOption : public CPtred
 {
 public:
+#ifndef MS2_GMS2
     CEnchantOption();
+#else   // MS2_GMS2
+    __forceinline CEnchantOption() : m_n18(0) {}
+#endif  // !MS2_GMS2
     void ReadOptions(CInPacket& pkt);
+#ifndef MS2_GMS2
     char m_pad_18[0x20 - 0x18];
+#else   // MS2_GMS2
+    __int64 m_n18;
+#endif  // !MS2_GMS2
     ATL::CAtlMap<Unk_PacketOptionB, MS2Ptr<BaseOption> > m_options;     // +0x20
 };
 MS2_CHECK_SIZE(CEnchantOption, 0x68);
@@ -274,6 +293,13 @@ public:
     void SetCheckbox0(CStringW text, bool b);
     void SetCallback(Delegate<bool(int, const CMsgBoxData&)> cb);
     template <class T> void Append(T v);
+
+#ifdef MS2_GMS2
+    unsigned char m_gms18[0x228 - 0x18];
+    ATL::CAtlArray<CStringW> m_args;   // +0x228, argument texts
+    __forceinline void AddId(__int64 v) { m_args.Add(FUN_140719a80(v)); }
+    __forceinline void AddNumber(int v) { m_args.Add(FUN_140719630(v)); }
+#endif  // MS2_GMS2
 };
 extern template class MS2Ptr<CMsgBoxData>;
 MS2Ptr<CMsgBoxData> CreateMessageBox(int nType, CStringW strText, void* p, CStringW strTag);
@@ -361,6 +387,7 @@ void UIItemModifyDialogBase::OnLoadComplete()
     if (m_enchantAni == 0) {
         vfunc_67();
     } else {
+#ifndef MS2_GMS2
         int bShow = reinterpret_cast<CInputKeyHandler*>(FUN_14025e7c0())->IsDebugMode();
         if (MS2Ptr<ASButton> forceEnchant = m_enchantAni->FUN_140acce30<ASButton>("m_forceEnchant"))
             forceEnchant->vfunc_3(bShow);
@@ -377,6 +404,12 @@ void UIItemModifyDialogBase::OnLoadComplete()
                 bShow = 0;
             debugCount->vfunc_3(bShow);
         }
+#else   // MS2_GMS2
+        if (MS2Ptr<ASButton> forceEnchant = m_enchantAni->FUN_140acce30<ASButton>("m_forceEnchant")) {
+            int bShow = reinterpret_cast<CInputKeyHandler*>(FUN_14025e7c0())->IsDebugMode();
+            forceEnchant->vfunc_3(bShow);
+        }
+#endif  // !MS2_GMS2
         TSingleton<CUIService>::GetInstance()->FUN_141adc190();
     }
 }
@@ -620,6 +653,7 @@ void UIItemEnchantDialog::FUN_1419bff60()
 // @0x1419c02e0
 void UIItemEnchantDialog::SetModeByName(CString name)
 {
+#ifndef MS2_GMS2
     if (name == "expMode") {
         m_expMode = 2;
         m_mode = 4;
@@ -627,6 +661,16 @@ void UIItemEnchantDialog::SetModeByName(CString name)
         m_expMode = 1;
         m_mode = 3;
     }
+#else   // MS2_GMS2
+    // features 0x113 and 0xe1 = EnchantReformation01: without them both modes open the ordinary enchant page
+    if (name == "expMode") {
+        m_expMode = 2;
+        m_mode = ((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x113) ? 4 : 1;
+    } else {
+        m_expMode = 1;
+        m_mode = ((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xe1) ? 3 : 1;
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x1419c0360
@@ -997,8 +1041,15 @@ void UIItemEnchantDialog::OnEnchantInfoPacket(CInPacket& pkt)
         m_result.m_itemId = pkt.ReadInt32();
         m_result.SetRank((unsigned short)pkt.ReadInt16());
         m_result.m_count = pkt.ReadInt32();
+#ifndef MS2_GMS2
         m_2b4 = (float)(unsigned)((class CGameRule*)(class Unk_GEManagerA*)(((class Unk_GEManagerA*)GetGameRule())))->GetSaleEnchantRate() / 10000.0f;
         m_2b4 = m_2b4 + reinterpret_cast<CEquipment*>(((class Unk_PCItems*)((class PC*)(class MyPC*)(pc))->GetEquipment()))->GetAbilityRate((SAType)0x41);
+#else   // MS2_GMS2
+        if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x113)) {
+            m_2b4 = (float)(unsigned)((class CGameRule*)(class Unk_GEManagerA*)(((class Unk_GEManagerA*)GetGameRule())))->GetSaleEnchantRate() / 10000.0f;
+            m_2b4 = m_2b4 + reinterpret_cast<CEquipment*>(((class Unk_PCItems*)((class PC*)(class MyPC*)(pc))->GetEquipment()))->GetAbilityRate((SAType)0x41);
+        }
+#endif  // !MS2_GMS2
     }
     UpdateEnchantInfo();
     FUN_1419bff60();
@@ -1231,7 +1282,11 @@ void UIItemEnchantDialog::FUN_1419c4360(unsigned __int64 uid)
             box->SetItemById(second->GetItemId(), second->GetRarity(), 1);
             box->SetButtonPreset(1);
             box->SetCheckbox0(GetStringCommon(0x961), 0);
+#ifndef MS2_GMS2
             box->Append<__int64>(uid);
+#else   // MS2_GMS2
+            box->AddId(uid);
+#endif  // !MS2_GMS2
             box->FUN_141a024a0(0);
             box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::FUN_1419c4e00));
             FUN_140d73c60(box);
@@ -1244,8 +1299,13 @@ void UIItemEnchantDialog::FUN_1419c4360(unsigned __int64 uid)
         CStringW text = StringFormat((LPCWSTR)GetStringCommon(0x95f), lvl, v23c, pct, v230);
         MS2Ptr<CMsgBoxData> box = CreateMessageBox(1, text, 0, CStringW(L""));
         if (box.get() != 0) {
+#ifndef MS2_GMS2
             box->Append<__int64>(uid);
             box->Append<int>(0);
+#else   // MS2_GMS2
+            box->AddId(uid);
+            box->AddNumber(0);
+#endif  // !MS2_GMS2
             box->FUN_141a024a0(0);
             box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::FUN_1419c5d20));
             FUN_140d73c60(box);
@@ -1324,8 +1384,13 @@ bool UIItemEnchantDialog::FUN_1419c4e00(int result, const CMsgBoxData& box)
         CStringW text = GetStringByKey(CStringW(L"s_itemenchant_protector_dont_use_warn"));
         MS2Ptr<CMsgBoxData> msg = CreateMessageBox(1, text, 0, CStringW(L""));
         if (msg.get() != 0) {
+#ifndef MS2_GMS2
             msg->Append<__int64>(uid);
             msg->Append<int>(0);
+#else   // MS2_GMS2
+            msg->AddId(uid);
+            msg->AddNumber(0);
+#endif  // !MS2_GMS2
             msg->FUN_141a024a0(0);
             msg->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::FUN_1419c5d20));
             FUN_140d73c60(msg);
@@ -1540,6 +1605,23 @@ void UIItemEnchantDialog::ResetState()
     m_failStackUids.RemoveAll();
 }
 
+
+#ifdef MS2_GMS2
+bool IsNearlyEqual(float fA, float fB);
+// the base value of a stat with the enchant part of group 0
+static __forceinline __int64 gms2_GetBaseStatValue(CItem* pItem, unsigned nStat)
+{
+    return pItem->GetStatus()->GetStatValue(nStat, 0, 1) + pItem->GetStatus()->GetStatValue(nStat, 0, 0);
+}
+// a value, or the text for a value below one
+static __forceinline void gms2_GetValueText(CStringW& strText, __int64 nValue)
+{
+    if (nValue == 0)
+        strText = GetStringCommon(0x58f);
+    else
+        strText = StringFormat(L"{0}", nValue);
+}
+#endif  // MS2_GMS2
 // @0x1419c65b0
 CStringW UIItemEnchantDialog::FormatEnchantStatText(MS2Ptr<CItem> item, CEnchantOption* pOption)
 {
@@ -1549,12 +1631,20 @@ CStringW UIItemEnchantDialog::FormatEnchantStatText(MS2Ptr<CItem> item, CEnchant
         MS2Ptr<BaseOption> opt = pOption->m_options.GetValueAt(pos);
         if (opt.IsNull())
             continue;
-        if (opt->HasValue()) {
+        if (opt->HasValue /*GMS2 HasRate*/()) {
+#ifndef MS2_GMS2
             __int64 base = item->GetStatus()->GetStatValue(key, 0, 0);
             float extra = item->GetStatus()->GetEnchantRatio(key);
             float rate = opt->GetRate();
             __int64 value = ScaleValue(base, extra + rate);
             out += StringFormat((LPCWSTR)GetStatValueText(key), value);
+#else   // MS2_GMS2
+            __int64 base = gms2_GetBaseStatValue(item.get(), key);
+            float extra = item->GetStatus()->GetStatRate(key, 1, 9);
+            CStringW text;
+            gms2_GetValueText(text, (__int64)((float)base * (extra + opt->m_fRate)));
+            out += StringFormat((LPCWSTR)GetStatValueText(key), text);
+#endif  // !MS2_GMS2
             out += L",";
         }
     }
@@ -1571,8 +1661,9 @@ void UIItemEnchantDialog::WriteEnchantOptions(MS2Ptr<CItem> item, CEnchantOption
         MS2Ptr<BaseOption> opt = pOption->m_options.GetValueAt(pos);
         if (opt.IsNull())
             continue;
-        if (opt->HasValue()) {
+        if (opt->HasValue /*GMS2 HasRate*/()) {
             ASObj obj(2);
+#ifndef MS2_GMS2
             __int64 base = item->GetStatus()->GetStatValue(key, 0, 0);
             float extra = item->GetStatus()->GetEnchantRatio(key);
             float rate = opt->GetRate();
@@ -1582,6 +1673,28 @@ void UIItemEnchantDialog::WriteEnchantOptions(MS2Ptr<CItem> item, CEnchantOption
             CStringW afterStat = StringFormat(L"{0}", after);
             obj.SetWStringMember("statName", statName);
             obj.SetWStringMember("afterStat", afterStat);
+#else   // MS2_GMS2
+            __int64 base = gms2_GetBaseStatValue(item.get(), key);
+            float extra = item->GetStatus()->GetStatRate(key, 1, 9);
+            float fNext = extra + opt->m_fRate;
+            __int64 before = (__int64)((float)base * extra);
+            __int64 after = (__int64)((float)base * fNext);
+            CStringW prevStat;
+            if (before == 0 && !IsNearlyEqual(extra, 0.0f))
+                prevStat = GetStringCommon(0x58f);
+            else
+                prevStat = StringFormat(L"{0}", before);
+            CStringW afterStat;
+            if (after == 0)
+                afterStat = GetStringCommon(0x58f);
+            else
+                afterStat = StringFormat(L"{0}", after);
+            CStringW statName = GetStatValueText(key);
+            statName.Replace(L"{0}", L"");
+            obj.SetWStringMember("statName", statName);
+            obj.SetWStringMember("prevStat", prevStat);
+            obj.SetWStringMember("afterStat", afterStat);
+#endif  // !MS2_GMS2
             list.PushValue(obj.GetValue());
         }
     }
@@ -1600,10 +1713,14 @@ void UIItemEnchantDialog::WriteEnchantItem(ASObj& dest, CItem* item)
 void UIItemEnchantDialog::FUN_1419c6cd0(ASObj& dest, CIngredientContainer* container)
 {
     ASArray list(2);
+#ifndef MS2_GMS2
     __int64 fee = 0;
+#endif  // !MS2_GMS2
     for (unsigned __int64 i = 0; i < container->FUN_14026bf10(); i++) {
         Unk_IngRef ing = container->FUN_14026be50(i);
+#ifndef MS2_GMS2
         int type = ing->m_b;
+#endif  // !MS2_GMS2
         const unsigned& itemId = ing->GetItemId();
         const int& need = +ing->m_c;   // bound to a copy, as in the exe
         int rank = GetItemRank(itemId);
@@ -1611,16 +1728,20 @@ void UIItemEnchantDialog::FUN_1419c6cd0(ASObj& dest, CIngredientContainer* conta
         if (ci->InitWithCount(itemId, rank, 0, need) != 0) {
             ASObj obj(2);
             int have = g_143ab2a90.GetItemCountByTag(ing->m_b, 0);
-            obj.SetStringMember("binding", BindItemSlot(ci, Unk_SocketFormat("{0}.ingredient.{1}", GetTypeName(), i), m_bag1));
-            obj.SetWStringMember("countText", GetIngredientCountText(have, need));
+            obj.SetStringMember /*GMS2 obj.PutString*/("binding", BindItemSlot(ci, Unk_SocketFormat("{0}.ingredient.{1}", GetTypeName(), i), m_bag1));
+            obj.SetWStringMember /*GMS2 obj.PutWString*/("countText", GetIngredientCountText(have, need));
             list.PushObj(obj);
+#ifndef MS2_GMS2
             if ((type == 0x60) && (need > have))
                 fee = (__int64)((need - have) * 1000);
+#endif  // !MS2_GMS2
         }
     }
     dest.FUN_1409eb1d0("ingredient", list);
+#ifndef MS2_GMS2
     if (0 < fee)
         dest.SetWStringMember("enchantFee", FUN_14028dfa0<CStringW>(CStringW(L"s_itemenchant_fee"), FUN_1409404f0(fee)));
+#endif  // !MS2_GMS2
 }
 
 // @0x1419c7140
@@ -1648,6 +1769,12 @@ void UIItemEnchantDialog::SetExpInfo(ASObj& dest, CItem* item)
 {
     if (item == 0)
         return;
+
+#ifdef MS2_GMS2
+    // features 0xc4 and 0x113: an enchant with experience points
+    if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc4) && !((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x113))
+        return;
+#endif  // MS2_GMS2
     int percent = item->GetEnchantCharge() * 100 / 10000;
     int maxExp = 0;
     int curExp = 0;
@@ -1708,7 +1835,7 @@ CString UIItemEnchantDialog::BindItemSlot(CItem* item, CString key, CAtlArray<CS
 // @0x1419c7970
 CStringW UIItemEnchantDialog::FormatRateText(float rate)
 {
-    int percent = (int)Floor(rate);
+    int percent = (int)Floor /*GMS2 floorf*/(rate);
     if (percent == 0)
         return GetStringCommon(0x95d);
     return FormatStringId<CStringW>(0x98e, StringFormat(L"{0}", percent));
@@ -1722,8 +1849,13 @@ void UIItemEnchantDialog::FUN_1419c7a30(unsigned __int64 uid, int mode)
         return;
     if (item->GetEnchantCharge() > 0) {
         if (MS2Ptr<CMsgBoxData> box = CreateMessageBox(1, GetStringCommonByKey(L"s_itemenchant_exp_payback"), 0, L"")) {
+#ifndef MS2_GMS2
             box->Append<__int64>(uid);
             box->Append<int>(mode);
+#else   // MS2_GMS2
+            box->AddId(uid);
+            box->AddNumber(mode);
+#endif  // !MS2_GMS2
             box->FUN_141a024a0(0);
             box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::OnConfirmEnchantMode4MsgBox));
             FUN_140d73c60(box);
@@ -1772,15 +1904,38 @@ CStringW UIItemEnchantDialog::FormatFailStackText(CItem* item, int count)
 {
     if (item == 0)
         return CStringW(L"");
+#ifndef MS2_GMS2
     if (count > 0)
         return FUN_14028dfa0(CStringW(L"s_itemenchant_fail_get_fail_stack_count"), count);
+#else   // MS2_GMS2
+    // feature 0xe1 = EnchantReformation01: without it a failure can break the item, or uses up the protecting item
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xe1))
+    {
+        if (count > 0)
+            return FUN_14028dfa0(CStringW(L"s_itemenchant_fail_get_fail_stack_count"), count);
+    }
+    else if (item->FUN_140527030() == 0)
+    {
+        if (m_208 != 0)
+            return FUN_14028dfa0(CStringW(L"s_itemenchant_fail_protect"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, m_208));
+    }
+    else
+        return GetStringCommonByKey(L"s_itemenchant_fail_break");
+#endif  // !MS2_GMS2
     return CStringW(L"");
 }
 
 // @0x1419c8020
 CStringW UIItemEnchantDialog::FUN_1419c8020()
 {
+#ifndef MS2_GMS2
     return CStringW(L"");
+#else   // MS2_GMS2
+    enum FailDesc {};
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xe1))
+        return CStringW(L"");
+    return StringFormat(L"$s_enchant_fail_desc{0}", (FailDesc&)m_2b0);
+#endif  // !MS2_GMS2
 }
 
 // @0x1419c8070
@@ -1796,7 +1951,11 @@ void UIItemEnchantDialog::UpdateEnchantIngredient(CItem* item)
 // @0x1419c8160
 Unk_EnSlot* UIItemEnchantDialog::FindSlotByName(const CString& name)
 {
+#ifndef MS2_GMS2
     Unk_EnSlot* slot = reinterpret_cast<Unk_EnSlot*>(FindItemInfoSlot(name));
+#else   // MS2_GMS2
+    Unk_EnSlot* slot = reinterpret_cast<Unk_EnSlot*>(GetItemInfoSlot(Unk_NotifyContext::FindBinding(name)));
+#endif  // !MS2_GMS2
     if (slot != 0)
         return slot;
     return 0;
@@ -1886,7 +2045,7 @@ int UIItemEnchantDialog::FUN_1419c89b0(unsigned __int64 uid)
         Unk_IngRef ing = reinterpret_cast<std::vector<MS2Ptr<CIngredientInfo>>&>(m_ingredients.m_items)[i];
         if (g_143ab2a90.GetItemCountByTag(ing->m_b, 0) < ing->m_c)
             return 0;
-        if ((reinterpret_cast<std::vector<MS2Ptr<CIngredientInfo>>&>(m_ingredients.m_items)[i])->m_b == 99)
+        if ((reinterpret_cast<std::vector<MS2Ptr<CIngredientInfo>>&>(m_ingredients.m_items)[i])->m_b == 99 /*GMS2 0x67*/)
             hasCurrency = 1;
     }
     return hasCurrency;
@@ -1945,7 +2104,12 @@ void UIItemEnchantDialog::FUN_1419c90b0(unsigned int itemId, int count, __int64 
     CAtlArray<MS2Ptr<CItem>> list;
     if (0 < count) {
         MS2Ptr<CItem> ci(new CItem);
+#ifndef MS2_GMS2
         if (ci->FUN_140523c40(itemId, GetItemRank(itemId), 0)) {
+#else   // MS2_GMS2
+        CItem* pNew = ci.get();
+        if (pNew->FUN_140523c40(itemId, GetItemRank(itemId), 0)) {
+#endif  // !MS2_GMS2
             ci->SetCountClamped(count);
             list.Add(ci);
         }
@@ -1969,7 +2133,11 @@ int UIItemEnchantDialog::FUN_1419c9260(CItem* base, CItem* other)
         return 0;
     if (m_selectedUid == other->GetItemUid())
         return 0;
+#ifndef MS2_GMS2
     if ((int)m_result.vfunc_o18_0() == ItemData(other)->GetOriginOrItemId() && m_result.vfunc_o18_1() == other->GetRarity())
+#else   // MS2_GMS2
+    if ((int)m_result.vfunc_o18_0() == other->GetItemId() && m_result.vfunc_o18_1() == other->GetRarity())
+#endif  // !MS2_GMS2
         return 1;
     if (FUN_1419c93a0(base, other))
         return 1;
@@ -1982,12 +2150,12 @@ int UIItemEnchantDialog::FUN_1419c93a0(CItem* base, CItem* other)
     int kind = base->GetRarity();
     int flag = 0;
     switch (kind) {
-    case 1: flag = 0xcb; break;
-    case 2: flag = 0xcc; break;
-    case 3: flag = 0xcd; break;
-    case 4: flag = 0xce; break;
-    case 5: flag = 0xcf; break;
-    case 6: flag = 0xd0; break;
+    case 1: flag = 0xcb /*GMS2 0xcf*/; break;
+    case 2: flag = 0xcc /*GMS2 0xd0*/; break;
+    case 3: flag = 0xcd /*GMS2 0xd1*/; break;
+    case 4: flag = 0xce /*GMS2 0xd2*/; break;
+    case 5: flag = 0xcf /*GMS2 0xd3*/; break;
+    case 6: flag = 0xd0 /*GMS2 0xd4*/; break;
     }
     if (other->HasStringTag(flag)) {
         if (other->GetCount() != 1)

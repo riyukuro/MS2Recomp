@@ -489,7 +489,11 @@ struct Unk_GoConfig
     Unk_GoCfgValue m_1ad8;
     Unk_GoCfgValue m_1b30;
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 // View of WorldService: the current field (FUN_141bd30a0 returns its MS2Ptr<Unk_WsPtred298> as the field data).
 class Unk_1403ed2d0 : public WorldService
@@ -605,11 +609,13 @@ void CGameOptionCommunity::vfunc_6()
         if (static_cast<Unk_GoCheck*>(sp) != 0)
             sp->SetSelected(m_stateA.m_bDisplayOtherChatBalloon);
     }
+#ifndef MS2_GMS2
     {
         MS2Ptr<Unk_GoCheck> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabCheckBox(CString("m_disableSingleRiding"), -1);
         if (static_cast<Unk_GoCheck*>(sp) != 0)
             sp->SetSelected(m_stateA.m_bDisableSingleRiding);
     }
+#endif  // !MS2_GMS2
     {
         MS2Ptr<Unk_GoCheck> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabCheckBox(CString("m_displayChatComfirmSuper"), -1);
         if (static_cast<Unk_GoCheck*>(sp) != 0)
@@ -680,11 +686,13 @@ void CGameOptionCommunity::vfunc_7()
         if (static_cast<Unk_GoCheck*>(sp) != 0)
             m_stateA.m_bDisplayOtherChatBalloon = sp->IsSelected() ? true : false;
     }
+#ifndef MS2_GMS2
     {
         MS2Ptr<Unk_GoCheck> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabCheckBox(CString("m_disableSingleRiding"), -1);
         if (static_cast<Unk_GoCheck*>(sp) != 0)
             m_stateA.m_bDisableSingleRiding = sp->IsSelected() ? true : false;
     }
+#endif  // !MS2_GMS2
     {
         MS2Ptr<Unk_GoCheck> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabCheckBox(CString("m_displayChatComfirmSuper"), -1);
         if (static_cast<Unk_GoCheck*>(sp) != 0)
@@ -746,12 +754,14 @@ void CGameOptionCommunity::vfunc_7()
 void CGameOptionCommunity::vfunc_10()
 {
     CBaseOption::vfunc_10();
+#ifndef MS2_GMS2
     if (TSingleton<CGameOption>::GetInstance()->FUN_14124ab20()->m_bDisableSingleRiding != m_stateA.m_bDisableSingleRiding)
     {
         MyPC* pPlayer = (MyPC*)WorldService::GetInstance()->GetLocalPlayer();
         if (pPlayer != 0)
             pPlayer->SendRequestRideMode6(m_stateA.m_bDisableSingleRiding);
     }
+#endif  // !MS2_GMS2
     FUN_14125d2a0(TSingleton<CGameOption>::GetInstance()->FUN_14124ab20(), &m_stateA);
     FUN_14125d710(((Unk_CommunityStateB*)&((Unk_BuddyOptions*)TSingleton<CGameOption>::GetInstance())->GetSettings()), &m_stateB);
 }
@@ -1171,11 +1181,13 @@ void CGameOptionGraphicDefault::vfunc_6()
         if (static_cast<ASTextInput*>(sp) != 0)
             sp->SetTextW(StringFormat(L"{0}", m_state2.m_nCustomInput));
     }
+#ifndef MS2_GMS2
     {
         MS2Ptr<Unk_GoCheck> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabCheckBox(CString("m_showPhysx"), -1);
         if (static_cast<Unk_GoCheck*>(sp) != 0)
             sp->SetSelected(m_state2.m_bShowPhysx);
     }
+#endif  // !MS2_GMS2
     m_n74 = 1;
 }
 
@@ -1297,11 +1309,13 @@ void CGameOptionGraphicDefault::vfunc_7()
             m_state2.m_nCustomInput = FUN_1407181a0(strInput);
         }
     }
+#ifndef MS2_GMS2
     {
         MS2Ptr<Unk_GoCheck> sp = ((Unk_GpDialog*)GetOptionDialog())->GetTabCheckBox(CString("m_showPhysx"), -1);
         if (static_cast<Unk_GoCheck*>(sp) != 0)
             m_state2.m_bShowPhysx = sp->IsSelected() ? true : false;
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x14124ce20
@@ -1562,6 +1576,14 @@ class CCrashManager;
 class CLogString;
 CLogString* GetLogString();                                     // the log string table
 void Unk_AdditionalLog(CLogString* pLog, int nLevel, int nCategory, const wchar_t* pszText);
+
+#ifdef MS2_GMS2
+#include "ms2_gms2_log.h"
+inline void Unk_AdditionalLog(CLogString* log, int level, int category, const wchar_t* format)
+{
+    gms2_WriteLog(log, level, category, format, fmt::ArgList());
+}
+#endif  // MS2_GMS2
 int IsNexonPlatform();                                            // the platform kind
 extern char g_bLanguageSet;
 class TiXmlNode   // C3: member view for the former free stand-ins
@@ -2178,3 +2200,10 @@ MS2_REPLACE_METHOD(0x14124D890, CGameOptionGraphicDefault, vfunc_14, 106, 0xDC75
 // MS2-PIN: ?FUN_141242990@@YAXPEAX@Z 0x141242990
 // MS2-PIN: ?FUN_141242990@Unk_ClUserMgr@@QEAAXXZ 0x141242990
 
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/optiontab_gms2.h"
+MS2_GMS2_OPTION_LOOKUP(Unk_GpDialog, GetTabCheckBox, ASCheckBox)
+MS2_GMS2_OPTION_LOOKUP(Unk_GpDialog, GetTabSlider, ASSlider)
+MS2_GMS2_OPTION_LOOKUP(Unk_LgDialog, FUN_140cfcf10, ASDropdownMenu)
+#endif  // MS2_GMS2

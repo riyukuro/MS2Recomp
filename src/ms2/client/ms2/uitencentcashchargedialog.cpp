@@ -32,7 +32,7 @@ class Unk_StringOptionEntry { public: char m_pad_00[0x60]; };   // C3: layout vi
 class Unk_CashConsts
 {
 public:
-    char m_pad_0000[0xdb60];
+    char m_pad_0000[0xdb60 /*GMS2 0xdda8*/];
     Unk_StringOptionEntry m_strUrl;                                              // +0xdb60
     Unk_CashConstInt m_nWidth;                                              // +0xdbc0
     Unk_CashConstInt m_nHeight;                                             // +0xdc18

@@ -58,6 +58,12 @@ class Unk_GrUIManager { public: };
                 // the guild id
 class Unk_GrGuildManager { public: char m_pad[8]; CGuildInfo m_8; };
 template <class A, class B> CStringW FormatStringId(int nId, const A& a, const B& b);
+
+#ifdef MS2_GMS2
+template <class A> CStringW FormatStringId(int nId, const A& a);
+CStringW GetStringCommon(int nId);
+CStringW FUN_14083bab0(const CMsTime& t, CStringW strSep);                   // date text
+#endif  // MS2_GMS2
 CStringW FUN_14083bdc0(const CMsTime& t, bool bSeconds, CStringW strSep, CStringW strSep2);    // date + time text
 CString FUN_14016a600(const wchar_t* psz, int nCodePage);                   // narrows a string
 CString FUN_141028be0(__int64 nId, const CString& strName, int bNoDownload, CString strUrl);   // profile image path
@@ -252,6 +258,38 @@ void CGameRankingData::Convert(int nType, MS2Ptr<GameRankingItem::IRankItem> spI
             m_members[0].m_job = p->m_48;
         }
     }
+
+#ifdef MS2_GMS2
+    else if ((nType >= 0xab && nType <= 0xae) || (nType >= 0xbf && nType <= 0xc2)) {
+        if (GameRankingItem::Survival* p = static_cast<GameRankingItem::Survival*>(spItem.get())) {
+            m_rank = p->m_rank;
+            m_id = p->m_id;
+            m_name = p->m_name;
+            m_point = p->m_48;
+            m_14 = p->m_38;
+            m_70 = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x2d, p->m_38);   // the grade name
+            m_18 = p->m_50;
+            m_image = p->m_30;
+            FUN_141028be0(p->m_id, FUN_14016a600(p->m_30, 0), 1, CString(""));
+            __int64 nElapsed = GetServerTime() - p->m_time;                                 // the last play
+            __int64 nDay = nElapsed / 86400;
+            if (nDay > 0)
+                m_60 = FormatStringId<__int64>(0x3e5, nDay);
+            else {
+                int nHour = (int)(nElapsed / 3600) - (int)nDay * 24;
+                if (nHour > 0)
+                    m_60 = FormatStringId<int>(0x3e6, nHour);
+                else {
+                    int nMinute = (int)(nElapsed / 60) - (int)(nElapsed / 3600) * 60;
+                    if (nMinute > 0)
+                        m_60 = FormatStringId<int>(0x3e7, nMinute);
+                    else
+                        m_60 = GetStringCommon(0x3e8);
+                }
+            }
+        }
+    }
+#endif  // MS2_GMS2
     else if (nType >= 0xb5 && nType <= 0xb8) {
         if (GameRankingItem::WorldChampion* p = static_cast<GameRankingItem::WorldChampion*>(spItem.get())) {
             m_id = p->m_id;
@@ -283,7 +321,11 @@ CStringW CGameRankingData::FormatTime(__int64 nTime)
 {
     CMsTime t(nTime);
     CStringW strTime;
+#ifndef MS2_GMS2
     strTime = FUN_14083bdc0(t, true, CStringW(L"/"), CStringW(L":"));
+#else   // MS2_GMS2
+    strTime = FUN_14083bab0(t, CStringW(L"/"));
+#endif  // !MS2_GMS2
     return strTime;
 }
 MS2_REPLACE_METHOD(0x140b2a660, CGameRankingData, FormatTime, 293, 0xF8E7B919);
@@ -434,12 +476,23 @@ TPtrValue<CGameRankingData> CGameRankingCli::GetData(const Key& key, int nRank, 
     MS2Ptr<GameRanking::Page> spPage = Query(key, nPage, bCheckValid);
     if (spPage == 0)
         return 0;
+#ifndef MS2_GMS2
     MS2Ptr<GameRankingItem::IRankItem> spItem = spPage->GetItem(nRank);
     if (spItem == 0)
         return 0;
     TPtrValue<CGameRankingData> spData(Unk_GrNewTag(0));
     spData->Convert(key.m_type, spItem);
     return spData;
+#else   // MS2_GMS2
+    GameRanking::Page* pPage = spPage.get();
+    MS2Ptr<GameRankingItem::IRankItem> spItem = pPage->GetItem(nRank);
+    if (spItem == 0)
+        return 0;
+    TPtrValue<CGameRankingData> spData(Unk_GrNewTag(0));
+    CGameRankingData* pData = spData.get();
+    pData->Convert(key.m_type, spItem);
+    return spData;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140b2b1e0, CGameRankingCli, GetData, 600, 0x2C4A9534);
 
@@ -561,6 +614,25 @@ void CGameRankingCli::BuildKey(Key& key, int nBoard, int nSub, int nMode, int nD
             key.m_type = 0xa2;
         key.m_sub = nSub;
     }
+
+#ifdef MS2_GMS2
+    else if (nBoard == 0xd) {
+        if (nMode == 0) {
+            if (nSub == 1)
+                key.m_type = 0xad;
+            else if (nSub == 4)
+                key.m_type = 0xc1;
+        }
+        else {
+            if (nSub == 1)
+                key.m_type = 0xae;
+            else if (nSub == 4)
+                key.m_type = 0xc2;
+        }
+        key.m_date = nDate;
+        key.m_sub = nSub;
+    }
+#endif  // MS2_GMS2
     else if (nBoard == 0xe) {
         if (nDate == 0) {
             key.m_type = 0xb7;
@@ -671,6 +743,25 @@ void CGameRankingCli::BuildMyRankKey(Key& key, int nBoard, int nSub, int nMode, 
             key.m_type = 0xa1;
         key.m_sub = nSub;
     }
+
+#ifdef MS2_GMS2
+    else if (nBoard == 0xd) {
+        if (nMode == 0) {
+            if (nSub == 1)
+                key.m_type = 0xab;
+            else if (nSub == 4)
+                key.m_type = 0xbf;
+        }
+        else {
+            if (nSub == 1)
+                key.m_type = 0xac;
+            else if (nSub == 4)
+                key.m_type = 0xc0;
+        }
+        key.m_date = nDate;
+        key.m_sub = nSub;
+    }
+#endif  // MS2_GMS2
     else if (nBoard == 0xe) {
         if (nDate == 0) {
             key.m_type = 0xb5;
@@ -788,7 +879,7 @@ __int64 CGameRankingCli::OwnerId(int nBoard)
     else if (nBoard == 2 || nBoard == 3 || nBoard == 4 || nBoard == 7 || nBoard == 8 || nBoard == 9 || nBoard == 0xf ||
              nBoard == 0x11 || nBoard == 0xb || nBoard == 0xc || nBoard == 10 || nBoard == 0xe || nBoard == 0x10)
         nId = DAT_143ab2828;
-    else if (nBoard == 6)
+    else if (nBoard == 6 /*GMS2 6 || nBoard == 0xd*/)
         nId = DAT_143ab2820;
     return nId;
 }
@@ -1510,13 +1601,13 @@ void GameRankingItem::BossColosseum::Read(CByteBuffer& s)
 // ---- CGameRankingParam::Key ----
 
 // @0x140b356e0
-CGameRankingParam::Key::Key()
+CGameRankingParam /*GMS2 __declspec(noinline) CGameRankingParam*/::Key::Key()
 {
     Clear();
 }
 
 // @0x140b35710
-CGameRankingParam::Key::Key(const CGameRankingParam* pParam)
+CGameRankingParam /*GMS2 __declspec(noinline) CGameRankingParam*/::Key::Key(const CGameRankingParam* pParam)
 {
     Clear();
     if (pParam == 0)
@@ -1576,12 +1667,33 @@ int GameRanking::IResponse::Read(CByteBuffer& s)
     return 1;
 }
 
+#ifdef MS2_GMS2
+// Whether the board type is a personal (own rank) board: the inline form of FUN_140b3e700.
+static __forceinline int IsMyRankType(int nType)
+{
+    if (nType == 0xb || nType == 0xc || nType == 0x15 || nType == 0x16 || nType == 0x1f || nType == 0x20 ||
+        nType == 0x29 || nType == 0x2a || nType == 0x33 || nType == 0x34 || nType == 0x3d || nType == 0x3e ||
+        nType == 0x47 || nType == 0x65 || nType == 0x66 || nType == 0x6f || nType == 0x83 || nType == 0x8d ||
+        nType == 0xa1 || nType == 0xb5 || nType == 0xb6 || nType == 0xc9 || nType == 0xca || nType == 0xab ||
+        nType == 0xac || nType == 0xbf || nType == 0xc0)
+        return 1;
+    return 0;
+}
+#endif  // MS2_GMS2
+
 // @0x140b35970
 int GameRanking::IResponse::IsValid()
 {
+#ifndef MS2_GMS2
     if (m_type == 0xd || m_type == 0x17 || m_type == 0x21 || m_type == 0x3f || m_type == 0x48 || m_type == 0x51 ||
         m_type == 0x5b || m_type == 0x67 || m_type == 0x70 || m_type == 0x79 || m_type == 0x84 || m_type == 0x8e ||
         m_type == 0x97 || m_type == 0xa2 || m_type == 0xb7 || m_type == 0xcb || FUN_140b3e700(m_type) == 1) {
+#else   // MS2_GMS2
+    int nType = m_type;
+    if (nType == 0xd || nType == 0x17 || nType == 0x21 || nType == 0x3f || nType == 0x48 || nType == 0x51 || nType == 0x5b ||
+        nType == 0x67 || nType == 0x70 || nType == 0x79 || nType == 0x84 || nType == 0x8e || nType == 0x97 ||
+        nType == 0xa2 || nType == 0xad || nType == 0xb7 || nType == 0xc1 || nType == 0xcb || IsMyRankType(nType) == 1) {
+#endif  // !MS2_GMS2
         __int64 nElapsed = GetServerTime() - m_time;
         if (nElapsed >= DAT_1439f4d94)
             return 0;
@@ -1642,10 +1754,24 @@ MS2Ptr<GameRanking::IResponse> FUN_140b35ad0(int nType)
     case 0x97: spResponse.AssignRaw(new GameRanking::BossRumbleRecord(nType)); break;
     case 0xa1: spResponse.AssignRaw(new GameRanking::MyRank(nType)); break;
     case 0xa2: spResponse.AssignRaw(new GameRanking::BossRumbleRecord(nType)); break;
+
+#ifdef MS2_GMS2
+    case 0xab: spResponse.AssignRaw(new GameRanking::MyRankPercent(nType)); break;
+    case 0xac: spResponse.AssignRaw(new GameRanking::MyRankPercent(nType)); break;
+    case 0xad: spResponse.AssignRaw(new GameRanking::Survival(nType)); break;
+    case 0xae: spResponse.AssignRaw(new GameRanking::Survival(nType)); break;
+#endif  // MS2_GMS2
     case 0xb5: spResponse.AssignRaw(new GameRanking::MyRankPercent(nType)); break;
     case 0xb6: spResponse.AssignRaw(new GameRanking::MyRankPercent(nType)); break;
     case 0xb7: spResponse.AssignRaw(new GameRanking::WorldChampion(nType)); break;
     case 0xb8: spResponse.AssignRaw(new GameRanking::WorldChampion(nType)); break;
+
+#ifdef MS2_GMS2
+    case 0xbf: spResponse.AssignRaw(new GameRanking::MyRankPercent(nType)); break;
+    case 0xc0: spResponse.AssignRaw(new GameRanking::MyRankPercent(nType)); break;
+    case 0xc1: spResponse.AssignRaw(new GameRanking::Survival(nType)); break;
+    case 0xc2: spResponse.AssignRaw(new GameRanking::Survival(nType)); break;
+#endif  // MS2_GMS2
     case 0xc9: spResponse.AssignRaw(new GameRanking::MyRank(nType)); break;
     case 0xca: spResponse.AssignRaw(new GameRanking::MyRank(nType)); break;
     case 0xcb: spResponse.AssignRaw(new GameRanking::BossColosseum(nType)); break;
@@ -1737,8 +1863,14 @@ MS2Ptr<GameRanking::Page> GameRanking::GuildTrophy::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::GuildTrophy> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -1808,8 +1940,14 @@ MS2Ptr<GameRanking::Page> GameRanking::UserTrophy::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::UserTrophy> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -1879,8 +2017,14 @@ MS2Ptr<GameRanking::Page> GameRanking::DarkStream::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::DarkStream> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -1950,8 +2094,14 @@ MS2Ptr<GameRanking::Page> GameRanking::UserPvp::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::UserPvp> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2021,8 +2171,14 @@ MS2Ptr<GameRanking::Page> GameRanking::GuildPvp::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::GuildPvp> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2092,8 +2248,14 @@ MS2Ptr<GameRanking::Page> GameRanking::UgcMapCommendation::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::UgcMapCommendation> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2163,8 +2325,14 @@ MS2Ptr<GameRanking::Page> GameRanking::BossKillCount::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::BossKillCount> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2234,8 +2402,14 @@ MS2Ptr<GameRanking::Page> GameRanking::BossKillRecord::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::BossKillRecord> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2274,8 +2448,14 @@ MS2Ptr<GameRanking::Page> GameRanking::Arcade::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::Arcade> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2345,8 +2525,14 @@ MS2Ptr<GameRanking::Page> GameRanking::BossDamageCount::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::BossDamageCount> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2416,8 +2602,14 @@ MS2Ptr<GameRanking::Page> GameRanking::BossDamageDate::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::BossDamageDate> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2456,8 +2648,14 @@ MS2Ptr<GameRanking::Page> GameRanking::BossDamageAmount::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::BossDamageAmount> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2496,8 +2694,14 @@ MS2Ptr<GameRanking::Page> GameRanking::BossRumbleCount::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::BossRumbleCount> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2567,11 +2771,91 @@ MS2Ptr<GameRanking::Page> GameRanking::BossRumbleRecord::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::BossRumbleRecord> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
+
+#ifdef MS2_GMS2
+// The survival board (0xd).
+GameRanking::Survival::Survival(unsigned int nType)
+    : IResponse(nType)
+{
+}
+
+// @gms 0x1405e4a20 ?Read@Survival@GameRanking@@UEAAHAEAVCByteBuffer@@@Z
+int GameRanking::Survival::Read(CByteBuffer& s)
+{
+    try {
+        if (IResponse::Read(s) == 0)
+            return 0;
+        int nCount = s.ReadInt32();
+        for (int i = 0; i < nCount; i++) {
+            MS2Ptr<GameRankingItem::Survival> spItem(new GameRankingItem::Survival);
+            spItem->Read(s);
+            m_ranks.SetAt(spItem->m_rank, spItem);
+            m_names.SetAt(spItem->m_name, spItem);
+        }
+    }
+    catch (Exception&) {
+        return 0;
+    }
+    return 1;
+}
+
+// @gms 0x1405e4c10 ?GetPage@Survival@GameRanking@@UEAA?AV?$MS2Ptr@VPage@GameRanking@@@@H@Z
+MS2Ptr<GameRanking::Page> GameRanking::Survival::GetPage(int nPage)
+{
+    MS2Ptr<Page> spPage(new Page(m_type, nPage));
+    spPage->SetTotal((int)m_ranks.GetCount());
+    for (int i = spPage->First(); i <= spPage->Last(); i++) {
+        MS2Ptr<GameRankingItem::Survival> spItem(0);
+        m_ranks.Lookup(i, spItem);
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+    }
+    return spPage;
+}
+
+// @gms 0x1405e4da0 ?Search@Survival@GameRanking@@UEAA?AV?$MS2Ptr@VPage@GameRanking@@@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
+MS2Ptr<GameRanking::Page> GameRanking::Survival::Search(CStringW strName)
+{
+    MS2Ptr<Page> spPage(new Page(m_type, 1));
+    spPage->SetTotal(1);
+    MS2Ptr<GameRankingItem::Survival> spItem(0);
+    m_names.Lookup(strName, spItem);
+    if (spItem == 0)
+        return 0;
+    spPage->Add(spItem->m_rank, spItem);
+    return spPage;
+}
+
+// @gms 0x1405e4f20 ?Merge@Survival@GameRanking@@UEAAXV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEAVIResponse@2@@Z
+void GameRanking::Survival::Merge(CStringW strName, IResponse* pOther)
+{
+    if (m_names.Lookup(strName) == NULL) {
+        Survival* pList = static_cast<Survival*>(pOther);
+        if (pList != NULL) {
+            if (pList->m_ranks.GetCount() == 0) {
+                MS2Ptr<GameRankingItem::Survival> spItem(new GameRankingItem::Survival);
+                m_names.SetAt(strName, spItem);
+            }
+            else {
+                for (POSITION pos = pList->m_ranks.GetHeadPosition(); pos != NULL; pList->m_ranks.GetNext(pos))
+                    m_names.SetAt(strName, pList->m_ranks.GetValueAt(pos));
+            }
+        }
+    }
+}
+#endif  // MS2_GMS2
 
 // @0x140b3cc20
 GameRanking::WorldChampion::WorldChampion(unsigned int nType)
@@ -2607,8 +2891,14 @@ MS2Ptr<GameRanking::Page> GameRanking::WorldChampion::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::WorldChampion> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2678,8 +2968,14 @@ MS2Ptr<GameRanking::Page> GameRanking::BossColosseum::GetPage(int nPage)
     for (int i = spPage->First(); i <= spPage->Last(); i++) {
         MS2Ptr<GameRankingItem::BossColosseum> spItem(0);
         m_ranks.Lookup(i, spItem);
+#ifndef MS2_GMS2
         if (spItem.get() != 0)
             spPage->Add(i, spItem.get());
+#else   // MS2_GMS2
+        Page* pPage = spPage.get();
+        if (spItem.get() != 0)
+            pPage->Add(i, spItem.get());
+#endif  // !MS2_GMS2
     }
     return spPage;
 }
@@ -2768,6 +3064,10 @@ MS2_REPLACE_METHOD(0x140b3dcc0, GameRanking::Page, GetFirstItem, 155, 0x262B168D
 
 // @0x140b3dd70
 CGameRankingParam::CGameRankingParam()
+
+#ifdef MS2_GMS2
+    : m_key(0, 0, 0)
+#endif  // MS2_GMS2
 {
     m_key.Clear();
     m_24 = DAT_143ab2830;
@@ -2894,8 +3194,18 @@ int FUN_140b3e210(CGameRankingParam::Key key)
         return 0xb;
     else if (nType == 0x8d || nType == 0x8e || nType == 0x97 || nType == 0xa1 || nType == 0xa2)
         return 0xc;
+
+#ifdef MS2_GMS2
+    else if (nType == 0xab || nType == 0xac || nType == 0xad || nType == 0xae)
+        return 0xd;
+#endif  // MS2_GMS2
     else if (nType == 0xb5 || nType == 0xb6 || nType == 0xb7 || nType == 0xb8)
         return 0xe;
+
+#ifdef MS2_GMS2
+    else if (nType == 0xbf || nType == 0xc0 || nType == 0xc1 || nType == 0xc2)
+        return 0xd;
+#endif  // MS2_GMS2
     else if (nType == 0xc9 || nType == 0xca || nType == 0xcb || nType == 0xcc)
         return 0x10;
     return 0;
@@ -2903,12 +3213,12 @@ int FUN_140b3e210(CGameRankingParam::Key key)
 
 // Whether the board type is a personal (own rank) board.
 // @0x140b3e700
-int FUN_140b3e700(int nType)
+int /*GMS2 __declspec(noinline) int*/ FUN_140b3e700(int nType)
 {
     if (nType == 0xb || nType == 0xc || nType == 0x15 || nType == 0x16 || nType == 0x1f || nType == 0x20 ||
         nType == 0x29 || nType == 0x2a || nType == 0x33 || nType == 0x34 || nType == 0x3d || nType == 0x3e ||
         nType == 0x47 || nType == 0x65 || nType == 0x66 || nType == 0x6f || nType == 0x83 || nType == 0x8d ||
-        nType == 0xa1 || nType == 0xb5 || nType == 0xb6 || nType == 0xc9 || nType == 0xca)
+        nType == 0xa1 || nType == 0xb5 || nType == 0xb6 || nType == 0xc9 || nType == 0xca /*GMS2 0xca || nType == 0xab || nType == 0xac || nType == 0xbf || nType == 0xc0*/)
         return 1;
     return 0;
 }
@@ -2942,8 +3252,18 @@ MS2Ptr<GameRankingItem::IRankItem> CreateRankItem(int nType)
     case 0x8e: spItem.AssignRaw(new GameRankingItem::BossRumbleCount); break;
     case 0x97: spItem.AssignRaw(new GameRankingItem::BossRumbleRecord); break;
     case 0xa2: spItem.AssignRaw(new GameRankingItem::BossRumbleRecord); break;
+
+#ifdef MS2_GMS2
+    case 0xad: spItem.AssignRaw(new GameRankingItem::Survival); break;
+    case 0xae: spItem.AssignRaw(new GameRankingItem::Survival); break;
+#endif  // MS2_GMS2
     case 0xb7: spItem.AssignRaw(new GameRankingItem::WorldChampion); break;
     case 0xb8: spItem.AssignRaw(new GameRankingItem::WorldChampion); break;
+
+#ifdef MS2_GMS2
+    case 0xc1: spItem.AssignRaw(new GameRankingItem::Survival); break;
+    case 0xc2: spItem.AssignRaw(new GameRankingItem::Survival); break;
+#endif  // MS2_GMS2
     case 0xcb: spItem.AssignRaw(new GameRankingItem::BossColosseum); break;
     case 0xcc: spItem.AssignRaw(new GameRankingItem::BossColosseum); break;
     }
@@ -2964,6 +3284,11 @@ int FUN_140b3f460(int nBoard)
         return 1;
     else if (nBoard == 6)
         return 3;
+
+#ifdef MS2_GMS2
+    else if (nBoard == 0xd)
+        return 5;
+#endif  // MS2_GMS2
     else if (nBoard == 0xe)
         return 6;
     else if (nBoard == 0x10)

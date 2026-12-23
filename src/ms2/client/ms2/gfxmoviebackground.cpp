@@ -18,6 +18,10 @@
 // MS2-PIN: ??1?$SmartPointer@VMinimapViewport@@@efd@@QEAA@XZ 0x14127c5f0
 // MS2-PIN: ??4?$SmartPointer@VNiProperty@@@efd@@QEAAAEAV01@AEBV01@@Z 0x14127c780
 // MS2-PIN: ??B?$SmartPointer@VNiScreenFillingRenderView@@@efd@@QEBAPEAVNiScreenFillingRenderView@@XZ 0x14127c940
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_SKIP_ScriptContext_RenderService
+#endif  // MS2_GMS2
 #define MS2_THIS_FILE ""
 #include "ms2/placeholder/ms2stdafx.h"
 #include "gfxmoviebackground.h"

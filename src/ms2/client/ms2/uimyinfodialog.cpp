@@ -64,6 +64,11 @@
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/gfxui/notifyhandler.h"   // C3: Unk_NotifyContext::FUN_1422c8e90/f10/f70
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/maplesurvivalui.h"
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 template <> MS2Ptr<ASButton> UISwfEntity::GetChild<ASButton>(const CString& strName);   // 0x140bb4b10, owned by uiinventorydialog
 
 // ---- unit-local stand-ins for the unrecovered callee types ----
@@ -85,6 +90,10 @@ public:
     void* GetLocalPlayer();   // C3: the real member (0x141bd0cc0, the local player)
     static class WorldService* GetInstance();
     MS2Ptr<CFieldDataCli> GetFieldData();   // C3: the real member (0x141bd30a0, copy of m_298)
+
+#ifdef MS2_GMS2
+    int GetFieldId();
+#endif  // MS2_GMS2
 };
 
 class Unk_MiUIMgr
@@ -163,7 +172,11 @@ void FUN_140cff740(const Scaleform::GFx::Value& root, CString strName, unsigned 
 enum Unk_StatType { };
 typedef ATL::CAtlArray<Unk_StatType, ATL::CDefaultElementTraits<Unk_StatType> > Unk_MiStatArray;   // C3: was FUN_1409eecc0 / FUN_1409eec00
 struct Unk_MiConsts { char m_pad_00[0x9100]; unsigned m_aStatCap[1]; };   // the data table: the cap of each stat
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 MS2Ptr<CItem> FUN_140ccac60(MS2Ptr<CItem> spItem);               // a copy of the item
 class DragSlotBag* GetDragSlotBag(NotifyContext::BindData* pBind);   // its bag (DragSlotBag cast)
    // the tab bar
@@ -198,7 +211,11 @@ CString Name_14021c050(int nType);
 
 // @0x141a58040
 UIMyInfoDialog::UIMyInfoDialog()
+#ifndef MS2_GMS2
     : m_208(0), m_20c(0), m_210(false), m_250(0), m_254(false), m_258(0), m_270(false), m_274(1000), m_278(false)
+#else   // MS2_GMS2
+    : m_208(0), m_20c(0), m_210(false), m_258(0), m_270(false), m_274(1000), m_278(false)
+#endif  // !MS2_GMS2
 {
     m_strGemBag = "MyPcInfoDialog.Gem";
     m_strEquipBag = "MyPcInfoDialog.Equip";
@@ -263,8 +280,10 @@ void UIMyInfoDialog::vfunc_67()
     m_274 = 0;
     m_268.Init();
     m_278 = false;
+#ifndef MS2_GMS2
     m_250 = 0;
     m_254 = false;
+#endif  // !MS2_GMS2
     UIPCInfoDialog::vfunc_67();
 }
 
@@ -310,11 +329,26 @@ void UIMyInfoDialog::OnLoadComplete()
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(CStringW(L"NotifyChangeActiveMyCodiTab"), Delegate<void(NotifyObject*)>(this, &UIMyInfoDialog::FUN_141a5c220));
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(CStringW(L"NotifyPcBang"), Delegate<void(NotifyObject*)>(this, &UIMyInfoDialog::FUN_141a5c2a0));
     FUN_1419260d0("m_webGuideButton", 0);
+
+#ifdef MS2_GMS2
+    // on a Maple Survival field the stat points cannot be spent: a veil covers that panel
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField != 0 && reinterpret_cast<SurvivalFieldData*>(spField.get())->IsSurvivalField())
+    {
+        MS2Ptr<ASMovieClip> spVeil = m_30->FUN_1409b4560("m_veilPanelOfEditStatPoint");
+        if (spVeil != 0)
+            spVeil->vfunc_3(true);
+    }
+#endif  // MS2_GMS2
     do
     {
         m_30->FUN_140bbe640<ASButton>("m_closet", m_280);
         if (m_280 == 0)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(171), "UIMyInfoDialog::OnLoadComplete"));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     if (m_280.get() != 0)
     {

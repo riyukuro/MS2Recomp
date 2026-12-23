@@ -56,7 +56,11 @@ NxControllerAction GameObjectControllerHitReport::onShapeHit(const NxControllerS
         Unk_Entity* pEntity = (Unk_Entity*)((class CPhysXHelper*)GetPhysXHelper())->GetEntityFromActor(&hit.shape->getActor());
         if (pEntity != 0)
         {
+#ifndef MS2_GMS2
             m_entity = (egf::Entity*)pEntity;
+#else   // MS2_GMS2
+            SetEntity(pEntity);
+#endif  // !MS2_GMS2
             m_bHit = 1;
         }
         else
@@ -88,16 +92,32 @@ MS2_REPLACE_METHOD(0x140CFAEF0, GameObjectControllerHitReport, GetNormal, 46, 0x
 void GameObjectControllerHitReport::FUN_140cfaf30()
 {
     m_entity = 0;
+
+#ifdef MS2_GMS2
+    m_id = s_nullEntityId;
+#endif  // MS2_GMS2
     m_bHit = 0;
 }
 MS2_REPLACE_METHOD(0x140CFAF30, GameObjectControllerHitReport, FUN_140cfaf30, 45, 0xB1B85EDE);
 
+#ifdef MS2_GMS2
+// @gms 0x1406effb0 8
+void GameObjectControllerHitReport::SetEntityID(const egf::EntityID& id)
+{
+    m_id = id;
+}
+#endif  // MS2_GMS2
+
 // @0x140cfaf70
 egf::EntityID GameObjectControllerHitReport::GetEntityID() const
 {
+#ifndef MS2_GMS2
     if (m_entity == 0)
         return s_nullEntityId;
     return m_entity->GetEntityID();
+#else   // MS2_GMS2
+    return m_id;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140CFAF70, GameObjectControllerHitReport, GetEntityID, 112, 0x3DF814DF);
 
@@ -112,6 +132,10 @@ MS2_REPLACE_METHOD(0x140CFAFF0, GameObjectControllerHitReport, GetEntity, 31, 0x
 void GameObjectControllerHitReport::SetEntity(Unk_Entity* pEntity)
 {
     m_entity = (egf::Entity*)pEntity;
+
+#ifdef MS2_GMS2
+    m_id = m_entity == 0 ? s_nullEntityId : m_entity->GetEntityID();
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140CFB020, GameObjectControllerHitReport, SetEntity, 41, 0x04B44E2C);
 

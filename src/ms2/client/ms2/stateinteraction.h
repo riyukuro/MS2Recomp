@@ -49,7 +49,11 @@ public:
     int m_n48;                                              // +0x48 casting finished
     int m_nEffect;                                          // +0x4c reaction effect handle
     MS2Ptr<StateInteractData> m_spInteract;                 // +0x50
+#ifndef MS2_GMS2
     std::vector<MS2Ptr<CInteractObject> > m_aObjects;       // +0x60 usable objects in reach
+#else   // MS2_GMS2
+    static std::vector<MS2Ptr<CInteractObject> > m_aObjects;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(StateInteraction, 0x78);
 MS2_CHECK_OFFSET(StateInteraction, m_n48, 0x48);

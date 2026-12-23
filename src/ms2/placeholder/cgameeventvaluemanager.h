@@ -100,7 +100,11 @@ public:
     virtual ~CGameEventValueManager();                      // 0x14046cc20
 #ifdef MS2_GAMEEVENTVALUE_TYPES
     CShutdownEventValue* GetShutdownValue(int nKind);       // 0x14046d0d0 (name invented)
+#ifndef MS2_GMS2
 private:
+#else   // MS2_GMS2
+public:    // the events of gameevent_gms2.cpp use the values directly (their getters are inlined there, names not known)
+#endif  // !MS2_GMS2
     MS2_LAYOUT_FRIEND;
     Unk_GameEventValue8 m_8;                                // +0x8
     Unk_GameEventValueSum m_40;                             // +0x40
@@ -146,13 +150,17 @@ private:
     CGameEventValueArcadeOpen m_arcadeOpen;                 // +0xd38
     CGameEventValueBingo m_bingoEvent;                      // +0xd78
     CGameEventValueLimitedQuantity m_limitedQuantity;       // +0xdb8
+#ifndef MS2_GMS2
     CGameEventValueEventShopNpc m_eventShopNpc;             // +0xe08
+#endif  // !MS2_GMS2
     CShutdownEventDropBox m_shutdownDropBox;                // +0xe58
     CShutdownEventInteractObject m_shutdownInteractObjectId; // +0xeb0
     CShutdownEventQuest m_shutdownQuest;                    // +0xf08
     CShutdownEventItemTransfer m_shutdownItemTransfer;      // +0xfe0
     CShutdownEventFunctionItem m_shutdownFunctionItem;      // +0x1070
+#ifndef MS2_GMS2
     CShutdownEventKeyCountMapUInt m_shutdownSkillItem;      // +0x10c8
+#endif  // !MS2_GMS2
     CShutdownEventCoupleEmotion m_shutdownCoupleEmotion;    // +0x1120
     CShutdownEventItemRemakeOption m_shutdownItemRemakeOption; // +0x11b0
     CShutdownEventKeySetA m_1240;                           // +0x1240
@@ -225,8 +233,10 @@ private:
     CShutdownEventInteractObject* ShutdownInteractObjectId() { return &m_shutdownInteractObjectId; }
     // @0x1403f3210
     CShutdownEventFunctionItem* ShutdownFunctionItem() { return &m_shutdownFunctionItem; }
+#ifndef MS2_GMS2
     // @0x1403f3250
     CShutdownEventKeyCountMapUInt* ShutdownSkillItem() { return &m_shutdownSkillItem; }
+#endif  // !MS2_GMS2
     // @0x1403f31f0
     Unk_GameEventLockedValue<0x40>* ShutdownBillboard() { return &m_shutdownBillboard; }
     // @0x1403f3270
@@ -279,13 +289,17 @@ private:
     Unk_GameEventLockedValue<0x40> m_arcadeOpen;       // +0xd38
     Unk_GameEventLockedValue<0x40> m_bingoEvent;       // +0xd78
     Unk_GameEventLockedValue<0x50> m_db8;              // +0xdb8
+#ifndef MS2_GMS2
     Unk_GameEventLockedValue<0x50> m_e08;              // +0xe08
+#endif  // !MS2_GMS2
     CShutdownEventDropBox m_shutdownDropBox;           // +0xe58
     CShutdownEventInteractObject m_shutdownInteractObjectId; // +0xeb0
     char m_pad_f08[0xd8];                              // +0xf08
     char m_pad_fe0[0x90];                              // +0xfe0
     CShutdownEventFunctionItem m_shutdownFunctionItem; // +0x1070
+#ifndef MS2_GMS2
     CShutdownEventKeyCountMapUInt m_shutdownSkillItem; // +0x10c8
+#endif  // !MS2_GMS2
     char m_pad_1120[0x90];                             // +0x1120
     char m_pad_11b0[0x90];                             // +0x11b0
     Unk_GameEventLockedValue<0x40> m_1240;             // +0x1240
@@ -299,14 +313,28 @@ private:
     char m_pad_1450[0x30];                             // +0x1450
 #endif
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(CGameEventValueManager, 0x1480);
+#else   // MS2_GMS2
+MS2_CHECK_SIZE(CGameEventValueManager, 0x13d8);
+#endif  // !MS2_GMS2
 MS2_CHECK_OFFSET(CGameEventValueManager, m_dungeonHelperBonus, 0x410);
 MS2_CHECK_OFFSET(CGameEventValueManager, m_arcadeOpen, 0xd38);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CGameEventValueManager, m_shutdownSkillItem, 0x10c8);
 MS2_CHECK_OFFSET(CGameEventValueManager, m_shutdownUGCUpload, 0x13c0);
+#else   // MS2_GMS2
+MS2_CHECK_OFFSET(CGameEventValueManager, m_shutdownUGCUpload, 0x1318);
+#endif  // !MS2_GMS2
 #ifdef MS2_GAMEEVENTVALUE_TYPES
 MS2_CHECK_OFFSET(CGameEventValueManager, m_dungeonBuff, 0x458);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CGameEventValueManager, m_eventShopNpc, 0xe08);
 MS2_CHECK_OFFSET(CGameEventValueManager, m_1400, 0x1400);
 MS2_CHECK_OFFSET(CGameEventValueManager, m_shutdownGroup, 0x1450);
+#else   // MS2_GMS2
+MS2_CHECK_OFFSET(CGameEventValueManager, m_shutdownDropBox, 0xe08);
+MS2_CHECK_OFFSET(CGameEventValueManager, m_1400, 0x1358);
+MS2_CHECK_OFFSET(CGameEventValueManager, m_shutdownGroup, 0x13a8);
+#endif  // !MS2_GMS2
 #endif

@@ -128,7 +128,7 @@ void UIHomeResizeDialog::FUN_140c2bf70() { vfunc_84(); }
 // @0x140c2bfa0
 void UIHomeResizeDialog::OnShrinkArea()
 {
-    if (reinterpret_cast<CContentShutdown&>(((Unk_HrConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(99)) != 0) {
+    if (reinterpret_cast<CContentShutdown&>(((Unk_HrConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(99 /*GMS2 0x66*/)) != 0) {
         FUN_141275260(0x2f7, 1, 1);
     } else {
         if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xe4)) {
@@ -153,7 +153,7 @@ void UIHomeResizeDialog::OnShrinkArea()
 // @0x140c2c2f0
 void UIHomeResizeDialog::OnShrinkHeight()
 {
-    if (reinterpret_cast<CContentShutdown&>(((Unk_HrConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(99)) != 0) {
+    if (reinterpret_cast<CContentShutdown&>(((Unk_HrConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(99 /*GMS2 0x66*/)) != 0) {
         FUN_141275260(0x2f7, 1, 1);
     } else {
         if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xe4)) {
@@ -273,7 +273,7 @@ void UIHomeResizeDialog::vfunc_84()
     bool bExtend = true;
     if (!reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xe4))
         bShrink = false;
-    if (reinterpret_cast<CContentShutdown&>(((Unk_HrConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(99)) != 0)
+    if (reinterpret_cast<CContentShutdown&>(((Unk_HrConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(99 /*GMS2 0x66*/)) != 0)
         bShrink = false;
     ASObj obj(2);
     int nArea;

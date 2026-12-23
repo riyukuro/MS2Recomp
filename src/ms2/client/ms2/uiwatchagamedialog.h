@@ -39,12 +39,16 @@ private:
     bool m_bFolded;                                             // +0x178
     int m_nValue;                                               // +0x17c
     int m_nCharId;                                              // +0x180
+#ifndef MS2_GMS2
     bool m_bFlag;                                               // +0x184
+#else   // MS2_GMS2
+    static bool m_bFlag;   // not a member in GMS2
+#endif  // !MS2_GMS2
     int m_nCamera;                                              // +0x188 index into m_cameras, -1 = none
     std::vector<int> m_cameras;                                 // +0x190 the camera triggers
     MS2Ptr<ASButton> m_foldButton;                         // +0x1a8 "m_foldButton"
-    MS2Ptr<ASButton> m_buttons[4];                         // +0x1b8 "m_button" of each action clip
-    MS2Ptr<ASMovieClip> m_clips[4];                             // +0x1f8 "m_actionButton1..4"
+    MS2Ptr<ASButton> m_buttons[4 /*GMS2 2*/];                         // +0x1b8 "m_button" of each action clip
+    MS2Ptr<ASMovieClip> m_clips[4 /*GMS2 2*/];                             // +0x1f8 "m_actionButton1..4"
 };
 MS2_CHECK_SIZE(UIWatchAGameDialog, 0x238);
 MS2_CHECK_OFFSET(UIWatchAGameDialog, m_cameras, 0x190);

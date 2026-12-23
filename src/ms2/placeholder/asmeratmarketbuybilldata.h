@@ -56,5 +56,27 @@ public:
     MS2Ptr<CMeratMarketPremiumProduct> m_spPremium;                 // +0x80
 };
 MS2_CHECK_SIZE(ASMeratMarketBuyBillData, 0x90);
+
+#ifdef MS2_GMS2
+// The image has these setters expanded at every use.
+#ifndef MS2_GMS2_SKIP_ASMeratMarketBuyBillData__FUN_1409b03d0
+inline void ASMeratMarketBuyBillData::FUN_1409b03d0(unsigned __int64 n)
+{
+    m_n58 = n;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASMeratMarketBuyBillData__FUN_1409b0430
+inline void ASMeratMarketBuyBillData::FUN_1409b0430(int n)
+{
+    m_n78 = n;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASMeratMarketBuyBillData__FUN_1409b0450
+inline void ASMeratMarketBuyBillData::FUN_1409b0450(bool b)
+{
+    m_b70 = b;
+}
+#endif
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(ASMeratMarketBuyBillData, m_spProduct, 0x60);
 MS2_CHECK_OFFSET(ASMeratMarketBuyBillData, m_spPremium, 0x80);

@@ -80,7 +80,9 @@ static Unk_1402a9d70 s_unk1402a9d70_0(17, 0.75f, 0.25f, 2.25f, 10);
 // ---- unit-local placeholders ----
 
 unsigned __int64 ParseUInt64W(const CStringW& str);                 // value
+#ifndef MS2_GMS2
 extern template class MS2Ptr<CMsgBoxData>;
+#endif  // !MS2_GMS2
 typedef MS2Ptr<CMsgBoxData> Unk_MsgBoxPtr;
 
 void FUN_14151f150(Unk_MsgBoxPtr box);
@@ -113,9 +115,9 @@ struct Unk_ClubLimit
 class Unk_ClubConsts
 {
 public:
-    char m_pad_0[0x9e10];
+    char m_pad_0[0x9e10 /*GMS2 0xa6a8*/];
     Unk_ClubLimit m_nameMin;                                       // +0x9e10
-    char m_pad_9e18[0x9e68 - 0x9e18];
+    char m_pad_9e18[0x9e68 /*GMS2 0xa700*/ - 0x9e18 /*GMS2 0xa6b0*/];
     Unk_ClubLimit m_nameMax;                                       // +0x9e68
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -142,6 +144,15 @@ Unk_MsgBoxPtr FUN_140b191a0(CStringW strText, int nType, Delegate<bool(int, cons
 void FUN_140b18470(CStringW strClub, CStringW strName, int nResult);
 void FUN_140b18580(CStringW strClub, CStringW strName, int nCode);
 void FUN_140b18700(int nKind, int nCode);
+
+#ifdef MS2_GMS2
+// The global client copies the callback of a message box in place.
+template <>
+__forceinline Delegate<bool(int, const CMsgBoxData&)>::Delegate(const Delegate& o)
+    : m_pImpl(o.m_pImpl != 0 ? o.m_pImpl->vfunc_1() : 0)
+{
+}
+#endif  // MS2_GMS2
 
 // @0x1400c7620 .. 0x1400c77f0: the statics above.
 
@@ -263,6 +274,16 @@ void CClubCli::FUN_140b13060(CInPacket& packet)
     }
 }
 
+
+#ifdef MS2_GMS2
+// an object with an empty destructor: the image keeps its end of life in the two login messages (the early exit is a jump of its own)
+struct Unk_ClubScope
+{
+    int m_n;
+    Unk_ClubScope(int n) : m_n(n) {}
+    ~Unk_ClubScope() {}
+};
+#endif  // MS2_GMS2
 // @0x140b13200
 void CClubCli::OnMemberLogin(CInPacket& packet)
 {
@@ -280,7 +301,12 @@ void CClubCli::OnMemberLogin(CInPacket& packet)
     UIClubDialog* pDialog = FindClubDialog(0x4f25);
     if (pDialog != 0)
         pDialog->RefreshData();
+#ifndef MS2_GMS2
     FUN_1412751b0(FormatStringId<CStringW, CStringW>(0x353, GetName(), strName), 0xf);
+#else   // MS2_GMS2
+    Unk_ClubScope scope(0);
+    FUN_1412751b0(FormatStringId<CStringW, CStringW>(0x366, GetName(), strName), 0xb);
+#endif  // !MS2_GMS2
 }
 
 // @0x140b133c0
@@ -302,7 +328,12 @@ void CClubCli::OnMemberLogout(CInPacket& packet)
     UIClubDialog* pDialog = FindClubDialog(0x4f25);
     if (pDialog != 0)
         pDialog->RefreshData();
+#ifndef MS2_GMS2
     FUN_1412751b0(FormatStringId<CStringW, CStringW>(0x354, GetName(), strName), 0xf);
+#else   // MS2_GMS2
+    Unk_ClubScope scope(0);
+    FUN_1412751b0(FormatStringId<CStringW, CStringW>(0x367, GetName(), strName), 0xb);
+#endif  // !MS2_GMS2
 }
 
 // @0x140b135d0

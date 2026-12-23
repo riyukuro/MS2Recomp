@@ -73,7 +73,9 @@ public:
     virtual int vfunc_13();                                                 // 13 0x141a0a4a0 key input
     virtual void vfunc_15();                                                // 15 0x141a0a810 scroll the lines to the end
     virtual void OnLoadComplete();                                          // 22 0x141a09e90
+#ifndef MS2_GMS2
     virtual void vfunc_26();                                                // 26 0x141a0a3a0
+#endif  // !MS2_GMS2
     virtual int vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);
                                                                             // 28 0x141a0bfd0
     virtual void vfunc_43();                                                // 43 0x141a0a3f0 alignment
@@ -85,7 +87,9 @@ public:
     virtual int vfunc_54(void* pCfg);                                       // 54 0x141a09af0 load
     virtual int vfunc_65();                                                 // 65 0x141a08f00 Open
     virtual void vfunc_67();                                                // 67 0x141a090d0 Close
+#ifndef MS2_GMS2
     virtual int vfunc_74(int a1, void* p2, void* p3);                       // 74 0x141a0cab0 window message
+#endif  // !MS2_GMS2
     virtual int vfunc_84();                                                 // 84 0x141a09db0 deletes the settings file
     virtual void vfunc_85(int bActive);                                     // 85 0x141a0efa0
     virtual int vfunc_86(MessengerData::TalkTab* pExcept, const CStringW& strName);              // 86 0x141a0f040 the tab name is free
@@ -97,16 +101,26 @@ public:
     virtual void vfunc_92();                                                // 92 0x141a15f60 a new tab
     virtual void vfunc_93();                                                // 93 0x141a16030
     virtual void vfunc_94(const CStringW& strText);                         // 94 0x141a162a0 the input text changed
+
+#ifdef MS2_GMS2
+    virtual void GmsVfunc_95();                                             // 95 0x140dd9980 GMS2 only: the input changed
+#endif  // MS2_GMS2
     virtual void vfunc_95(const CStringW& strTarget);                       // 95 0x141a162e0 the whisper target
     virtual void vfunc_96(int nMenu);                                       // 96 0x141a16310 the tab menu
     virtual void vfunc_97(const CStringW& strName);                         // 97 0x141a16400 select a tab
     virtual void vfunc_98(const CStringW& strName, const CString& strWindow);   // 98 0x141a165c0 moves a tab to a window
 
+#ifdef MS2_GMS2
+    virtual void FUN_141a16730(const CStringW& strName, const CString& strWindow, float fX, float fY);   // 100 0x140dd9ec0 a tab becomes a window
+#endif  // MS2_GMS2
+
     // ---- child lookups (UISwfEntity::GetChild<T> COMDATs, ICF'd with other classes' copies) ----
     // C3: FUN_140c26f60 is UISwfEntity::GetChild<ASTextArea> (0x140c26f60)
 
     // ---- non-virtual members (exe order) ----
+#ifndef MS2_GMS2
     void SetExtraComponentsVisible(bool bVisible);                                      // 0x141a0d880 shows the two extra components
+#endif  // !MS2_GMS2
     static bool LoadDebugChatCommand();                                            // 0x141a0d930 loads DebugChatCommand.xml
     static bool ReloadDebugChatCommands();                                            // 0x141a0df10 reloads it when it changed
     CStringW GetName();                                               // 0x141a0df70 the window name
@@ -181,7 +195,9 @@ public:
     void FUN_141a15970();                                                   // 0x141a15970 orders the tabs as the bar
     void FUN_141a131f0();                                                   // 0x141a131f0 shows the whisper list (empty)
     void FUN_141a13200();                                                   // 0x141a13200 hides the whisper list (empty)
+#ifndef MS2_GMS2
     void FUN_141a16730(const CStringW& strName, int nX, int nY, int nWidth, int nHeight, int nTarget);
+#endif  // !MS2_GMS2
                                                                             // 0x141a16730 detaches a tab to a new window
     void HandlePartyLink(ATL::CAtlArray<CStringW>& args);                     // 0x141a168a0 a party link of a chat line
     void FUN_141a16bb0(int nProductId, int nA, int nB);                     // 0x141a16bb0 opens the user bill
@@ -220,9 +236,11 @@ public:
     UIMessengerBrowser* m_pBrowser;                                         // +0x2b0
     std::vector<Unk_MessengerChatType> m_subjects;                                // +0x2b8 the subject list's chat types
     std::map<int, Unk_MessengerChatType> m_subjectIndex;                          // +0x2d0 chat type -> subject index
+#ifndef MS2_GMS2
     MS2Ptr<ASUIComponent> m_2e0;                                            // +0x2e0
     MS2Ptr<ASUIComponent> m_2f0;                                            // +0x2f0
     CStringW m_strLastWhisper;                                              // +0x300
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIMessenger, 0x308);
 
@@ -282,8 +300,12 @@ public:
     UIMessenger* GetFirstWindow();                                           // 0x141a25970 the first window
     UIMessenger* FindWindowByName(const CStringW& strName);                    // 0x141a259c0 a window by name
     void ColorItemLinks(CStringW& strHtml);                                  // 0x141a25ad0 colours the item links
+#ifndef MS2_GMS2
     void CreateWindowWithTabs(const ATL::CAtlArray<MS2Ptr<MessengerData::TalkTab> >& tabs, int nX, int nY, int nWidth,
                        int nHeight, int nTarget);                           // 0x141a24160 a new window with the tabs
+#else   // MS2_GMS2
+    void CreateWindowWithTabs(const ATL::CAtlArray<MS2Ptr<MessengerData::TalkTab> >& tabs, float fX, float fY, int nWidth, int nHeight);
+#endif  // !MS2_GMS2
     void CloseEmptyWindow(const CStringW& strName);                            // 0x141a245d0 closes an empty window
     void FUN_141a25f70(const CStringW& strText, ATL::CAtlArray<CStringW>& history);   // 0x141a25f70 records a command
     int FUN_141a25410(MessengerData::TalkTab* pExcept, const CStringW& strName);   // 0x141a25410 the tab name is free

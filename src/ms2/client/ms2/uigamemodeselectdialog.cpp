@@ -29,7 +29,11 @@ public:
     CStringW m_e548;                                                    // rpg movie path
     CStringW m_e550;                                                    // royale movie path
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance); C3: the canonical return type (was Unk_GmGlobals*)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance); C3: the canonical return type (was Unk_GmGlobals*)
+#endif  // !MS2_GMS2
 
 int FUN_1418fc760(const char* szMethod, void* pArgs, int nArgs, void* pDialog);
 class CStateService { public: int FUN_1417e25a0(int nEvent); };

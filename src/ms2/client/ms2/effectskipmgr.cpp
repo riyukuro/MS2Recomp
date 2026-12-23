@@ -216,7 +216,9 @@ bool EffectSkipMgr::LoadLimitCount()
     CString strPath = GetXmlPath("Table", "effectLimitCount.xml");
     if (((class Unk_140166420*)GetFileSystem())->LoadXmlFile(&doc, strPath, 0, true, false) == 0)
         return false;
+#ifndef MS2_GMS2
     m_cache.SetPath(strPath);
+#endif  // !MS2_GMS2
     TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
     if (pRoot == 0)
     {
@@ -264,22 +266,22 @@ int EffectSkipMgr::ParseCaster(const char* pszCaster, int* pnCaster)
     }
     else if (strcmp(pszCaster, "PC") == 0)
     {
-        *pnCaster = 3;
+        *pnCaster = 3 /*GMS2 2*/;
         bOk = 1;
     }
     else if (strcmp(pszCaster, "monster") == 0)
     {
-        *pnCaster = 5;
+        *pnCaster = 5 /*GMS2 3*/;
         bOk = 1;
     }
     else if (strcmp(pszCaster, "bossMonster") == 0)
     {
-        *pnCaster = 6;
+        *pnCaster = 6 /*GMS2 4*/;
         bOk = 1;
     }
     else if (strcmp(pszCaster, "background") == 0)
     {
-        *pnCaster = 7;
+        *pnCaster = 7 /*GMS2 5*/;
         bOk = 1;
     }
     return bOk;
@@ -303,8 +305,10 @@ void EffectSkipMgr::LoadElements(void* pNode, int nRow)
 // @0x1411b93f0
 bool EffectSkipMgr::CanPlay(const char* pszName)
 {
+#ifndef MS2_GMS2
     if (FUN_1401d1320(&m_cache))
         LoadLimitCount();
+#endif  // !MS2_GMS2
     if (m_bSuspended || !(0 < m_nMaxCount || 0 < m_nBaseFrame))
         return false;
     CountMap::const_iterator itCount = m_mapCount.find(pszName);
@@ -388,6 +392,7 @@ void EffectSkipMgr::LoadBenchmark()
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1411bb610
 void EffectSkipMgr::CheckInit()
 {
@@ -398,6 +403,7 @@ void EffectSkipMgr::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1411bb6c0
 void EffectSkipMgr::SetInit(bool b)

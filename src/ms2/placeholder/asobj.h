@@ -91,3 +91,27 @@ public:
     int DispatchEvent(const class ASEvent& ev);                          // dispatchEvent
 };
 MS2_CHECK_SIZE(ASDataProvider, 0x40);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_ASArray__ctor
+inline ASArray::ASArray(const ASArray& o)
+    : ASObj(o)
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASArray__PushValue
+inline int ASArray::PushValue(Scaleform::GFx::Value v)
+{
+    return m_value.PushBack(v);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1409eb1d0
+inline void AScript::FUN_1409eb1d0(const char* szName, const ASArray& arr)
+{
+    ASData data;
+    data.AddObj(arr);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+#endif
+#endif  // MS2_GMS2

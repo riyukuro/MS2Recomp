@@ -156,10 +156,12 @@ extern std::set<unsigned __int64> DAT_143ab2a30;        // ids of the characters
 extern GameEventUserValue DAT_143ab2fc0;
 
 class ASTileList;   // the m_charlist child
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASTileList>::~MS2Ptr();                           // 0x140acd710
 template <> ASTileList* MS2Ptr<ASTileList>::get() const;              // 0x140acd9d0
 template <> MS2Ptr<ASTileList>::operator ASTileList*() const;         // 0x140acd9d0 (folded with get)
 template <> ASTileList* MS2Ptr<ASTileList>::operator->() const;       // 0x140acd9f0
+#endif  // !MS2_GMS2
 class Unk_ClMovie : public AScript {};
 class Unk_RsScript { public: Scaleform::GFx::Value FUN_14129cce0(const char* szMethod, int a1, CStringW a2); };   // C3: unit-local view (def in unit_14129ba60); Invoke(int, string)
 CString FUN_1412756c0(__int64 nBase, __int64 nId);         // the cache file name of a character
@@ -207,7 +209,11 @@ enum Unk_ClCharError : int {};                                      // the resul
 CStringW BlockFormat(int nId);
 unsigned __int64 FUN_140718350(const CString& str);
 class Unk_ClPlayer { public: virtual void v0(); };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 void FUN_14025a680(CStringW& str, ATL::CAtlArray<CStringW>& arrOut, const wchar_t* szDelim);
 void SetMemberInt(ASObj* pObj, const char* szName, unsigned char n);
 CString FUN_141028be0(__int64 nId, const CString& strText, int n, CString strTag);
@@ -235,6 +241,12 @@ template <> MS2Ptr<ASButton> UISwfEntity::GetChild<ASButton>(const CString& strN
 bool FUN_141900750(ASObj* pObj);                        // fill the initData object
 extern int DAT_143ab0248;
 UIRegionListDialog* GetRegionListDialog(int nId);                         // the open region list dialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIRegionListDialog*, GetRegionListDialog_x, UIRegionListDialog, int)
+#define GetRegionListDialog GetRegionListDialog_x
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 class CStateService   // C3: member view for the former free stand-ins
 {
 public:
@@ -247,6 +259,14 @@ public:
     static CStateService* GetInstance() { return s_instance; }
 };
 CSceneStateMulti* GetSceneStateMulti();
+#else   // MS2_GMS2
+#include "ms2/client/ms2/statemanager.h"
+CSceneStateMulti* GetSceneStateMulti();
+inline CSceneStateMulti* GetSceneStateMulti()
+{
+    return static_cast<CSceneStateMulti*>(TSingleton<CStateService>::GetInstance()->GetCurrent().operator CSceneStateBase*());
+}
+#endif  // !MS2_GMS2
 class Unk_ClUIMgr { public: void FUN_141adc530(int nId); };
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 int GetRegion();                                    // the language id
@@ -322,6 +342,28 @@ void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
 extern int DAT_143ab285c;
 extern int DAT_143ab2860;
 
+#ifdef MS2_GMS2
+bool ParseBoolW(const CStringW& str);
+#include "ms2/client/ms2/uiservice.h"
+class UIWebBrowser : public UIWebBrowserBase {};
+inline UIRegionListDialog* GetRegionListDialog(int);
+extern int DAT_143ab0248;                                           // the service region
+// The stored event value as a flag; the default once its time has passed.
+inline bool Unk_AttendTable::FUN_140482280(int nKind, const bool& bDefault)
+{
+    GameEventVariable::Key key(nKind, 0);
+    GameEventUserValue::VariablePtr spValue;
+    if (((GameEventUserValue*)this)->m_variables.Lookup(key, spValue))
+    {
+        CMsTime now(GetServerTime());
+        if (spValue->m_time <= now)
+            return bDefault;
+        return ParseBoolW(spValue->m_value);
+    }
+    return bDefault;
+}
+#endif  // MS2_GMS2
+
 // ---- CCharacterInfo -------------------------------------------------------------------------------------------------
 
 // @0x1418e93f0
@@ -353,12 +395,20 @@ void UICharacterListDialog::CCharacterInfo::Read(CInPacket& packet)
     {
         int nId = packet.ReadInt32();
         __int64 nUid = packet.ReadInt64();
+#ifndef MS2_GMS2
         int nRank = packet.ReadUInt8();
+#else   // MS2_GMS2
+        CString nRank = packet.ReadUnicodeStringA();
+#endif  // !MS2_GMS2
         int nAmount = packet.ReadInt32();
         MS2Ptr<CItem> spItem(new CItem);
         if (!spItem->FUN_140523c40(nId, nAmount, 0))
             break;
+#ifndef MS2_GMS2
         spItem->FUN_140526c10(nRank);
+#else   // MS2_GMS2
+        spItem->SetEquipSlotName(nRank);
+#endif  // !MS2_GMS2
         spItem->ReadFromStream(packet);
         spItem->SetItemUid(nUid);
         state.m_220.Add(spItem);
@@ -386,12 +436,20 @@ void UICharacterListDialog::CCharacterInfo::Read(CInPacket& packet)
             {
                 int nId = packet.ReadInt32();
                 __int64 nUid = packet.ReadInt64();
+#ifndef MS2_GMS2
                 int nRank = packet.ReadUInt8();
+#else   // MS2_GMS2
+                CString nRank = packet.ReadUnicodeStringA();
+#endif  // !MS2_GMS2
                 int nAmount = packet.ReadInt32();
                 MS2Ptr<CItem> spItem(new CItem);
                 if (!spItem->FUN_140523c40(nId, nAmount, 0))
                     return;
+#ifndef MS2_GMS2
                 spItem->FUN_140526c10(nRank);
+#else   // MS2_GMS2
+                spItem->SetEquipSlotName(nRank);
+#endif  // !MS2_GMS2
                 spItem->ReadFromStream(packet);
                 spItem->SetItemUid(nUid);
                 spItem->SetVariant(2);
@@ -709,6 +767,7 @@ void UICharacterListDialog::OnLoadComplete()
     if (IsBurningLevelupEventRunning())
         (((CUIService*)(TSingleton<CUIService>::GetInstance()))->OpenDialog((eUIClassID)(0x4f2a)));
     AttachBurningLevelupDescButton();
+#ifndef MS2_GMS2
     if (GetRegion() == 3)
         AttachHealthGame();
     if (MS2Ptr<ASButton> spDelete = GetChild<ASButton>("m_deleteAccount"))
@@ -725,6 +784,23 @@ void UICharacterListDialog::OnLoadComplete()
         spServer->SetEnabled(nVisible);
         spServer->vfunc_3(nVisible);
     }
+#else   // MS2_GMS2
+    // The region button only shows in service region 2 (feature 2); the server list only in region 0.
+    if (MS2Ptr<ASButton> spRegion = GetChild<ASButton>("m_regionlist"))
+    {
+        int nVisible = 0;
+        if (DAT_143ab0248 == 2 && ((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(2))
+            nVisible = 1;
+        spRegion->SetEnabled(nVisible);
+        spRegion->vfunc_3(nVisible);
+    }
+    if (MS2Ptr<ASButton> spServer = GetChild<ASButton>("m_serverlist"))
+    {
+        int nVisible = DAT_143ab0248 == 0;
+        spServer->SetEnabled(nVisible);
+        spServer->vfunc_3(nVisible);
+    }
+#endif  // !MS2_GMS2
     ((class Unk_ClNet*)((void*)GetClientPlatform()))->vfunc_22(0x2be, "LoginStep2");
 }
 
@@ -1085,7 +1161,9 @@ void UICharacterListDialog::HidePopups()
 {
     TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4ef2);
     TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4ef3);
+#ifndef MS2_GMS2
     TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4e6a);
+#endif  // !MS2_GMS2
     m_30->Invoke("popdown");
     FUN_1412761e0(m_30, 0);
 }
@@ -1433,10 +1511,14 @@ void UICharacterListDialog::FUN_1418f11c0()
 {
     if ((bool)(m_30.get() != 0) && m_180 == 0)
         HidePopups();
+#ifndef MS2_GMS2
     if (((class Unk_ClNet*)((void*)GetClientPlatform()))->vfunc_1() != 0)
         m_1d4 = 0x620001a;
     else
         m_1d4 = 0x6200009;
+#else   // MS2_GMS2
+    m_1d4 = DAT_143ab0248 == 2 ? 0x6200009 : 0x620001a;    // the scene goes by the region
+#endif  // !MS2_GMS2
 }
 
 // @0x1418f1260
@@ -1499,6 +1581,11 @@ void UICharacterListDialog::FUN_1418f13f0()
 }
 
 void* FindServerListDialog(int nId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(void*, FindServerListDialog, UIServerListDialog, int)
+#endif  // MS2_GMS2
 
 // @0x1418f1790
 void UICharacterListDialog::FUN_1418f1790()
@@ -1674,11 +1761,13 @@ void UICharacterListDialog::QuitAndDisconnect()
         ((class CNetworkService*)(void*)(((void*)GetNetworkService())))->SendRequestQuitAndDisconnect();
         TSingleton<CStateService>::GetInstance()->FUN_1417e25a0(0x6200009);
     }
+#ifndef MS2_GMS2
     else
     {
         ((class CNetworkService*)(void*)(((void*)GetNetworkService())))->SendRequestQuitAndDisconnect();
         TSingleton<CStateService>::GetInstance()->FUN_1417e25a0(0x6200009);
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x1418f1f10
@@ -2453,6 +2542,10 @@ bool Unk_ClIdSet::FUN_1418f5a10(unsigned __int64 nId, unsigned* pnIndex)
     return false;
 }
 
+
+#ifdef MS2_GMS2
+#undef GetRegionListDialog
+#endif  // MS2_GMS2
 // @0x1418f6130
 UIRegionListDialog* GetRegionListDialog(int nId)
 {
@@ -2463,6 +2556,10 @@ UIRegionListDialog* GetRegionListDialog(int nId)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define GetRegionListDialog GetRegionListDialog_x
+#endif  // MS2_GMS2
 
 // @0x1418f99c0
 int UICharacterListDialog::vfunc_48()

@@ -52,7 +52,9 @@ CNPSMan::~CNPSMan()
 void CNPSMan::ArmSurvey()
 {
     m_bArmed = true;
+#ifndef MS2_GMS2
     m_strSurveyUrl = FUN_140d86260()->vfunc_75();
+#endif  // !MS2_GMS2
 }
 
 // @0x140db8f30
@@ -64,7 +66,9 @@ void CNPSMan::ShowSurvey()
         return;
     if (IsShown())
         return;
+#ifndef MS2_GMS2
     OpenSurveyWindowA((const char*)m_strSurveyUrl, 1, (const char*)StringFormat(DAT_142e36cd4, *reinterpret_cast<const unsigned __int64*>(&m_hPlayer)), DAT_1439f5dd0);
+#endif  // !MS2_GMS2
     m_bShown = true;
 }
 

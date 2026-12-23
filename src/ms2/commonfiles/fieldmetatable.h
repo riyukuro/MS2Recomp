@@ -132,7 +132,11 @@ public:
     // The field's configured feature name (looked up by field id in the global name table) is enabled.
     static int IsEnabled(int nFieldId);                    // 0x1406f9820
     static void BuildNameTable();                           // 0x1406f9750
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1406ffb80
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x140703180
 
     static bool s_bInit;                                    // 0x143ab09bc
@@ -160,7 +164,11 @@ public:
     CFieldMetaTable();                                      // 0x1406f9890
     virtual ~CFieldMetaTable();                             // 0x1406f9c20
 
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1406ffc30
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x140703190
     static bool s_bInit;                                    // 0x143ab0a10
 

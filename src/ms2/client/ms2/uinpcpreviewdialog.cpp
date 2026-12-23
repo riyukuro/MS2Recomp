@@ -332,9 +332,16 @@ int UINpcPreviewDialog::SelectNpc(int nNpcId)
         rowLoc.m_kind = 1;
         rowLoc.m_text = reinterpret_cast<GFxManager*>(GetGFxManager())->Localize("$s_npcpreview_dialog_msg_location");
         m_rows.Add(rowLoc);
+#ifndef MS2_GMS2
         std::vector<unsigned>* pQuests = TSingleton<QuestDataTable>::GetInstance()->GetQuestIdsByNpc(nNpcId);
         if (pQuests != 0) {
             for (unsigned nQuestId : *pQuests) {
+#else   // MS2_GMS2
+        QuestDataTable::IdsPtr spQuests = QuestDataTable::GetQuestIdsByNpc(nNpcId);
+        if (spQuests.get() != 0) {
+            for (size_t i = 0; i < spQuests->GetCount(); i++) {
+                unsigned nQuestId = spQuests->GetAt(i);
+#endif  // !MS2_GMS2
                 MS2Ptr<CQuestData> spQuest = GetQuestData(nQuestId);
                 if (spQuest.IsNull())
                     return 0;

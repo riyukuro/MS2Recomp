@@ -51,15 +51,19 @@ public:
     // ~CAvatarPackageEquip() 0x1418c1410 is implicit (no vptr reset; scalar deleting 0x1418c18c0)
 
     void FUN_1418bf980();                                           // 0x1418bf980 clears the slots
-    void FUN_1418bf9b0(Unk_InventoryEquipSlot nSlot, MS2Ptr<CItem> spItem);   // 0x1418bf9b0 sets a slot
+    void FUN_1418bf9b0(Unk_InventoryEquipSlot /*GMS2 const CStringA&*/ nSlot, MS2Ptr<CItem> spItem);   // 0x1418bf9b0 sets a slot
     bool FUN_1418bfa00(class UIAvatarPC* pOwner);                   // 0x1418bfa00 equips every item on the customize
     bool FUN_1418bfb00(class UIAvatarPC* pOwner);                   // 0x1418bfb00 equips every item on the avatar
-    MS2Ptr<CItem> FUN_1418bfc00(Unk_InventoryEquipSlot nSlot);                // 0x1418bfc00 the item of a slot (null if none)
+    MS2Ptr<CItem> FUN_1418bfc00(Unk_InventoryEquipSlot /*GMS2 const CStringA&*/ nSlot);                // 0x1418bfc00 the item of a slot (null if none)
     bool IsEmpty();                                           // 0x1418bfcc0 no slot is set
 
 public:
     MS2_LAYOUT_FRIEND;
+#ifndef MS2_GMS2
     ATL::CAtlMap<Unk_InventoryEquipSlot, MS2Ptr<CItem> > m_mapItems;          // +0x18
+#else   // MS2_GMS2
+    ATL::CAtlMap<CStringA, MS2Ptr<CItem>, ATL::CStringElementTraits<CStringA> > m_mapItems;   // +0x18
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CAvatarPackageEquip, 0x60);
 
@@ -216,8 +220,8 @@ public:
     AvatarPC* GetAvatarPC();                              // 0x1418bd1d0 the avatar object
     MS2Ptr<CAvatarPackageEquip> FUN_1418bd200(Unk_AvPackageKey* pKey);   // 0x1418bd200 the equip set of a key
     bool HasPackages();                                   // 0x1418bd300 has equip sets
-    bool FUN_1418bd350(Unk_AvPackageKey* pKeyOut, int nItemId);   // 0x1418bd350
-    MS2Ptr<CItem> FUN_1418bd510(int nItemId);               // 0x1418bd510
+    bool FUN_1418bd350(Unk_AvPackageKey* pKeyOut, int /*GMS2 const CStringA&*/ nItemId);   // 0x1418bd350
+    MS2Ptr<CItem> FUN_1418bd510(int /*GMS2 const CStringA&*/ nItemId);               // 0x1418bd510
     MS2Ptr<Customize> GetCustomize();                      // 0x1418bd710 copy of the customize
     int GetPose();                                    // 0x1418bd760 m_nPose
     void FUN_1418bd780(PC* pSource, AvatarPC* pAvatar);     // 0x1418bd780

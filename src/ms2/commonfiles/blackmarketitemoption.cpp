@@ -219,7 +219,11 @@ long long FUN_1401bcbf0(CItem* pItem, long long nPrice)
         return 0;
     int nRarity = pItem->GetRarity();
     unsigned nGroup = data->m_nGroup;
+#ifndef MS2_GMS2
     unsigned nEnchant = pItem->GetStatus()->GetEnchantLevel();
+#else   // MS2_GMS2
+    unsigned nEnchant = pItem->GetStatus()->m_spEnchant->GetLevel();
+#endif  // !MS2_GMS2
     long long nResult = reinterpret_cast<CLua*>(GetLuaClient())->CalcBlackMarketBuyFeeCost(nPrice, nRarity, nGroup, nEnchant);
     return nResult;
 }
@@ -642,7 +646,11 @@ unsigned int CBlackMarketProduct::RollCount()
     long long nRoll = GetCurrencyAmount(1, 0, 0);
     long long nUnit = PriceFor(1);
     if (nUnit > 0)
+#ifndef MS2_GMS2
         nResult = (unsigned int)(nRoll / nUnit < GetRemain() ? nRoll / nUnit : GetRemain());
+#else   // MS2_GMS2
+        nResult = (unsigned int)(GetRemain() < nRoll / nUnit ? GetRemain() : nRoll / nUnit);
+#endif  // !MS2_GMS2
     return nResult;
 }
 
@@ -1003,6 +1011,7 @@ void Unk_GuildArray::FUN_1401c0580()
     RemoveAll();
 }
 
+#ifndef MS2_GMS2
 // @0x1401c04d0
 void CBlackMarketUtil::CheckInit()
 {
@@ -1013,6 +1022,7 @@ void CBlackMarketUtil::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1401c06d0
 CBlackMarketTable* GetOrCreateBlackMarketTable()
@@ -1065,7 +1075,11 @@ void CBlackMarketTable::Load()
 {
     Clear();
     TiXmlDocument doc;
+#ifndef MS2_GMS2
     if (GetFileSystem()->LoadXmlFile(&doc, *GetPath(), 0, true, false))
+#else   // MS2_GMS2
+    if (GetFileSystem()->LoadXmlFile(&doc, GetPath(), 0, false))
+#endif  // !MS2_GMS2
     {
         TiXmlElement* pRoot = ((TiXmlElement*)((class Unk_XmlNode*)(&doc))->FirstChild("ms2"));
         if (pRoot != 0)
@@ -1243,6 +1257,7 @@ static __inline errno_t ms2_bm_memcpy_s(void* const d, size_t const dsz, void co
 }
 __declspec(selectany) extern errno_t(__cdecl* const ms2_pfnBmMemcpyS)(void*, size_t, const void*, size_t) = &ms2_bm_memcpy_s;
 
+#ifndef MS2_GMS2
 // @0x1401c60f0
 void CBlackMarketTable::CheckInit()
 {
@@ -1253,6 +1268,7 @@ void CBlackMarketTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1401c9180
 void CBlackMarketTable::SetInit(bool b)

@@ -40,6 +40,7 @@ bool FUN_14027ec30(Unk_Ref16* t);
 
 
 
+#ifndef MS2_GMS2
 // @0x140267090
 bool InvokeEffectOption::HasWork()
 {
@@ -116,3 +117,4 @@ int InvokeEffectOption::GetCount()
     return m_nB;
 }
 MS2_REPLACE_METHOD(0x140267370, InvokeEffectOption, GetCount, 14, 0x8AEE455B);
+#endif  // !MS2_GMS2

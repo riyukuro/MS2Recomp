@@ -228,7 +228,7 @@ void UIDPSDialog::AddHistoryLine()
         PCBase* pPC = ((class PCBase*)((class WorldService*)(class Unk_DpsWorld*)(reinterpret_cast<Unk_DpsWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
         if (pPC == 0)
             return;
-        if (reinterpret_cast<JobSystem*>(reinterpret_cast<PC*>(pPC)->GetJobSystem())->GetJobData().operator==((JobData*)0))
+        if (reinterpret_cast<JobSystem*>(reinterpret_cast<PC*>(pPC)->GetJobSystem())->GetJobData /*GMS2 GetJobClass*/().operator==((JobData /*GMS2 CJobClass*/*)0))
             return;
         double dSeconds = (unsigned)(GetTickCountMs2() - m_180);
         dSeconds /= 1000.0;

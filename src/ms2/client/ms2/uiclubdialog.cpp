@@ -41,6 +41,11 @@ template<> void MS2Ptr<CClubCli>::Release();
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<int>::Get
 #include "ms2/commonfiles/contentshutdown.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
+#endif  // MS2_GMS2
+
 template <> MS2Ptr<ASScrollingList> UISwfEntity::GetChild<ASScrollingList>(const CString& strName);   // 0x140c02900, owned by uiinventorydialog
 template <> MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName);   // 0x140ba7930, owned by unit_140ba6b20
 
@@ -80,7 +85,7 @@ struct Unk_BanConfig* FUN_14025e7b0();   // C3: was FUN_14025e7b0
 void FUN_141275260(int nMsgId, int a2, int a3);
 
 class Unk_ClubConstInt { public: int m_n; };
-class Unk_ClubConsts { public: char m_pad[0x9e68]; Unk_ClubConstInt m_nameChange; };
+class Unk_ClubConsts { public: char m_pad[0x9e68 /*GMS2 0xa700*/]; Unk_ClubConstInt m_nameChange; };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 
@@ -382,7 +387,7 @@ void UIClubDialog::RefreshMemberList(__int64 nClubId)
                 if (spClub->IsLeaderName(members[i]->m_info.GetName()) != 0)
                     continue;
                 ASObj row(2);
-                row.SetBoolMember("master", false);
+                row.SetBoolMember /*GMS2 row.PutBool*/("master", false);
                 FUN_140e0ca20(row, members[i]);
                 rows.PushValue(Scaleform::GFx::Value(row.GetValue()));
             }

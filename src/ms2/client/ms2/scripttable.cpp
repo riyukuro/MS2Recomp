@@ -116,6 +116,7 @@ CStringW CScriptTable::GetScript(unsigned __int64 nId)
     return CStringW(L"");
 }
 
+#ifndef MS2_GMS2
 // @0x1410218b0
 void CScriptTable::CheckInit()
 {
@@ -126,6 +127,7 @@ void CScriptTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1410227c0
 void CScriptTable::SetInit(bool b)

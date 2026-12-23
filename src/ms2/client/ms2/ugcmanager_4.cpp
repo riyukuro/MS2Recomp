@@ -642,7 +642,7 @@ MS2_REPLACE_METHOD(0x14187f3d0, CUgcManager, OpenEquipUpload, 47, 0x4A711FC7);
 bool CUgcManager::BeginUpload()
 {
     {
-        int nAction = 3;
+        int nAction = 3 /*GMS2 4*/;
         BlockPtr blocked = ((class CBlockManager*)GetBlockManager())->FindBlockedAction(nAction);
         if (blocked.get() != 0)
         {

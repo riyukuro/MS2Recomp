@@ -291,7 +291,11 @@ using namespace guilddef4;
 #define TP_ASSIGNI(T) template Unk_PayloadPtr<T>& Unk_PayloadPtr<T>::operator=(int);
 #define TP_ASSIGNP(T) template Unk_PayloadPtr<T>& Unk_PayloadPtr<T>::operator=(T*);
 // GX:: pointees are MS2Ptr<T> (same 16-byte layout and member bodies as Unk_PayloadPtr<T>).
+#ifndef MS2_GMS2
 #define MP_MOVE(T)    template MS2Ptr<T>::MS2Ptr(MS2Ptr<T>&&);
+#else   // MS2_GMS2
+#define MP_MOVE(T)   // no move constructor in GMS2
+#endif  // !MS2_GMS2
 #define MP_COPY(T)    template MS2Ptr<T>::MS2Ptr(const MS2Ptr<T>&);
 #define MP_INT(T)     template MS2Ptr<T>::MS2Ptr(int);
 #define MP_RAW(T)     template MS2Ptr<T>::MS2Ptr(T*);

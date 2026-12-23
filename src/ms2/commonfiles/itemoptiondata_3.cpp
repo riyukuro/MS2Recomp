@@ -74,6 +74,7 @@
 // MS2-PIN: ?_Unchecked_end@?$list@U?$pair@$$CBHV?$MS2Ptr@VItemOptionRandom@@@@@std@@V?$allocator@U?$pair@$$CBHV?$MS2Ptr@VItemOptionRandom@@@@@std@@@2@@std@@QEAA?AV?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBHV?$MS2Ptr@VItemOptionRandom@@@@@std@@@std@@@std@@@2@XZ 0x14060fb00
 // MS2-PIN: ??_7CItemOptionTable@@6B?$TSingleton@VCItemOptionTable@@@@@ 0x142d691b8
 // MS2-PIN: ??_7CItemOptionTable@@6B?$CValidData@VCItemOptionTable@@@@@ 0x142d691c8
+#ifndef MS2_GMS2
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\itemoptiondata.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include <time.h>
@@ -984,3 +985,4 @@ void CItemOptionTable::CheckInit()
 
 // @0x1406124b0 (the CRT memmove_s tail)
 MS2_EMIT_CRT_MEMMOVE_S();
+#endif  // !MS2_GMS2

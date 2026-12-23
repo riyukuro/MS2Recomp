@@ -14,17 +14,29 @@
 #include "ms2/client/ms2/uiservice.h"  // C3: CUIService::FUN_141adc5d0
 
 void FUN_140930150(int);
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: unit-local view of the callback set
 {
 public:
+#ifndef MS2_GMS2
     static WorldService* GetInstance();   // C3: was free FUN_1403ed2d0
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
     void AddCallback(void* p);
     void RemoveCallback(void* p);
     int LoadMap(int mapId, int arg2, int arg3);
 };
 void* GetMS2();
 class CameraMgr;
+#ifndef MS2_GMS2
 template<> CameraMgr* TSingleton<CameraMgr>::GetInstance();   // actioncameramode.cpp defines it
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 class CameraMgr   // C3: member view for the former free stand-ins
 {
 public:

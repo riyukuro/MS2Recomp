@@ -22,6 +22,10 @@
 #include "ms2/ms2format.h"
 #include "ms2/placeholder/packethandlermanager.h"  // C3: PacketHandlerManager::RegisterHandler/UnregisterHandler
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local placeholders (unrecovered singletons / helpers; promote to src/ms2/placeholder/ when shared) ----
 
 // The incoming packet stream is a sub-object at +8 of CInPacket.
@@ -84,14 +88,22 @@ void UIDungeonLobby::OnLoadComplete()
         do {
             m_30->FUN_140bbe640<ASButton>("m_webGuideButton", m_pWebGuideButton);
             if (m_pWebGuideButton == NULL)
+#ifndef MS2_GMS2
                 throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                             MS2_THIS_FILE, MS2_LINE(45), __FUNCTION__));
+#else   // MS2_GMS2
+                throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
         } while (0);
         do {
             m_30->FUN_140beaf20<ASTextField>("m_title", m_pTitle);
             if (m_pTitle == NULL)
+#ifndef MS2_GMS2
                 throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                             MS2_THIS_FILE, MS2_LINE(46), __FUNCTION__));
+#else   // MS2_GMS2
+                throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
         } while (0);
         DungeonRoomPtr pRoom = TSingleton<DungeonRoomTable>::GetInstance()->GetRoom(m_nRoomId);
         if (pRoom == NULL)

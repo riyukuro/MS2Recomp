@@ -24,3 +24,21 @@ private:
     std::map<unsigned, std::vector<Delegate<void(CInPacket&)> > > m_handlers;       // +0x08
 };
 MS2_CHECK_SIZE(PacketHandlerManager, 0x18);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_PacketHandlerManager__UnregisterHandler
+inline void PacketHandlerManager::UnregisterHandler(unsigned nOpcode, Delegate<void(CInPacket&)> handler)
+{
+    std::vector<Delegate<void(CInPacket&)> >& list = m_handlers[nOpcode];
+    for (unsigned i = 0; i < list.size(); ++i)
+    {
+        if (list[i] == handler)
+        {
+            list.erase(list.begin() + i);
+            return;
+        }
+    }
+}
+#endif
+#endif  // MS2_GMS2

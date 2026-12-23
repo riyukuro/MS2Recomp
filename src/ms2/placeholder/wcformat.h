@@ -38,3 +38,27 @@ WC_WRAP(3)
 WC_WRAP(4)
 WC_WRAP(5)
 WC_WRAP(6)
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_FUN_14028dfa0__W
+// expanded in this unit
+#else
+template <> CStringW FUN_14028dfa0<CStringW>(CStringW arg1, const CStringW& v0);    // the exe calls this instance here
+#endif
+// The one-argument form at the places where the image has it expanded although the same unit calls it elsewhere
+template <typename T0>
+__forceinline CStringW FormatKeyText(CStringW strKey, const T0& v0)
+{
+    const fmt::internal::ArgArray<1>::Type array = {fmt::internal::MakeValue<fmt::internal::Unk_WcFormatter>(v0)};
+    return FUN_14028dfa0(strKey, fmt::ArgList(fmt::internal::wc_make_type(v0), array));
+}
+template <typename T0, typename T1>
+__forceinline CStringW FormatKeyText(CStringW strKey, const T0& v0, const T1& v1)
+{
+    const fmt::internal::ArgArray<2>::Type array = {fmt::internal::MakeValue<fmt::internal::Unk_WcFormatter>(v0), fmt::internal::MakeValue<fmt::internal::Unk_WcFormatter>(v1)};
+    return FUN_14028dfa0(strKey, fmt::ArgList(fmt::internal::wc_make_type(v0, v1), array));
+}
+// The form without arguments; the exe has it inlined.
+WC_WRAP(10)
+inline CStringW FUN_14028dfa0(CStringW arg1) { return FUN_14028dfa0(arg1, fmt::ArgList()); }
+#endif  // MS2_GMS2

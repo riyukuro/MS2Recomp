@@ -100,7 +100,11 @@ public:
     eShopSaleTag m_eSaleTag;                         // +0x84 saleTag
     bool m_bWearForPreview;                          // +0x88 wearForPreview
     MS2SvrPtr<CNpcShopBuyPeriod> m_spPeriod;         // +0x90
+#ifndef MS2_GMS2
     MS2SvrPtr<CPtred> m_spLife;                      // +0xa0 (NpcShopItemLife)
+#else   // MS2_GMS2
+    static MS2SvrPtr<CPtred> m_spLife;   // not a member in GMS2
+#endif  // !MS2_GMS2
     unsigned m_nProb;                                // +0xb0 prob
     bool m_bCheckGameEvent;                          // +0xb4 checkGameEvent
 };
@@ -183,7 +187,7 @@ public:
     void Write(COutputStream& out);
     void Read(CInPacket& in);
     int ValidatePrice(CString& strError);            // validate the price against the item
-    __int64 GetPrice();                         // price
+    __int64 /*GMS2 int*/ GetPrice();                         // price
     ePaymentType GetPaymentType();                    // payment type
     unsigned GetPaymentItemId();                        // payment item id
 
@@ -317,3 +321,19 @@ public:
     void Read(CInPacket& in);               // read the shop
 };
 MS2_CHECK_SIZE(CBeautyShopDataCli, 0xa8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_TShopPaymentAttr__GetAmount
+inline __int64 TShopPaymentAttr::GetAmount() const
+{
+    return m_nAmount;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CBeautyShopDataCommon__GetRecolorPayment
+inline TShopPaymentAttr& CBeautyShopDataCommon::GetRecolorPayment()
+{
+    return m_recolorPayment;
+}
+#endif
+#endif  // MS2_GMS2

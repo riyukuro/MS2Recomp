@@ -308,8 +308,10 @@ void FieldPropertyDirectionalLight::vfunc_1(Unk_PktOut* out)
     FieldProperty::vfunc_1(out);
     *(COutputStream *)out << m_color1;
     *(COutputStream *)out << m_color2;
+#ifndef MS2_GMS2
     FUN_14070f820(*(COutputStream *)out, m_bFlag);
     WriteFloat(*(COutputStream *)out, m_fValue);
+#endif  // !MS2_GMS2
 }
 
 // @0x1403818e0
@@ -318,8 +320,10 @@ void FieldPropertyDirectionalLight::vfunc_2(Unk_PktIn* in)
     FieldProperty::vfunc_2(in);
     *(CInputStream *)(&in->m_stream) >> m_color1;
     *(CInputStream *)(&in->m_stream) >> m_color2;
+#ifndef MS2_GMS2
     ((class Unk_OSInput*)(struct Unk_PktStream*)(&in->m_stream))->Read0(*(bool*)((unsigned char*)&m_bFlag));
     ((class Unk_OSInput*)(struct Unk_PktStream*)(&in->m_stream))->Read9(*(float*)(&m_fValue));
+#endif  // !MS2_GMS2
 }
 
 // @0x140381970

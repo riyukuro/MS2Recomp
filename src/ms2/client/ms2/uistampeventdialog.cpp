@@ -256,8 +256,13 @@ void UIStampEventDialog::FUN_140ed8590(MS2Ptr<StampEventContext> spContext)
             row.SetIntMember("state", GetRewardState(spReward->m_count, spReward->m_bReceived));
             row.SetMemberUInt("slotID01", spReward->m_item.m_itemId);
             row.SetMemberUInt("slotID02", spReward->m_item2.m_itemId);
+#ifndef MS2_GMS2
             row.FUN_1409adc90("slotRank01", static_cast<ItemAble&>(spReward->m_item).vfunc_o18_1());
             row.FUN_1409adc90("slotRank02", static_cast<ItemAble&>(spReward->m_item2).vfunc_o18_1());
+#else   // MS2_GMS2
+            row.FUN_1409adc90("slotRank01", spReward->m_item.m_rank);
+            row.FUN_1409adc90("slotRank02", spReward->m_item2.m_rank);
+#endif  // !MS2_GMS2
             row.SetMemberUInt("slotID02", spReward->m_item2.m_itemId);
             row.SetStringMember("slotIcon01", GetItemIconPath(spReward->m_item.m_itemId));
             row.SetStringMember("slotIcon02", GetItemIconPath(spReward->m_item2.m_itemId));

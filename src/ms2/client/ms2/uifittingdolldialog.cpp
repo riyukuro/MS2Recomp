@@ -56,6 +56,11 @@ class Unk_FdInventory : public UIDialog
 class UIInventoryDialog;
 template<class T> T* Unk_BreakDialog(int);   // C3: was Unk_FdInventory* FUN_1405344f0 (calls cast back)
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiinventorydialog.h"
+#endif  // MS2_GMS2
+
 // The world / UI manager singletons.
 
 
@@ -127,9 +132,9 @@ class CMsgBoxData : public CPtred
 {
 public:
     void SetCallback(Delegate<bool(int, const CMsgBoxData&)> cb);
-    char m_pad[0x2a0 - 0x18];
+    char m_pad[0x2a0 /*GMS2 0x278*/ - 0x18];
 };
-MS2_CHECK_SIZE(CMsgBoxData, 0x2a0);
+MS2_CHECK_SIZE(CMsgBoxData, 0x2a0 /*GMS2 0x278*/);
 MS2Ptr<CMsgBoxData> FUN_140d73e40(int nType, int nStrId, void* p, CStringW tag);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
 
@@ -229,7 +234,11 @@ void UIFittingDollDialog::vfunc_dl_3(void* pSlot)
         {
             ASDialog* pDlg = dynamic_cast<ASDialog*>((AScript*)m_30);
             if (pDlg != 0)
+#ifndef MS2_GMS2
                 pDlg->Invoke("onDragStart", Name_14021c050(spItem->FUN_140526c30()));
+#else   // MS2_GMS2
+                pDlg->Invoke("onDragStart", spItem->GetEquipSlotName());
+#endif  // !MS2_GMS2
         }
     }
 }

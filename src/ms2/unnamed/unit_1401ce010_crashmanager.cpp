@@ -71,6 +71,7 @@ public:
 };
 
 // @0x1401ce010
+#ifndef MS2_GMS2
 CCrashManager::CCrashManager()
     : m_nLogId(-1)
 {
@@ -82,6 +83,42 @@ CCrashManager::CCrashManager()
     m_strProduct = "MapleStory2";
     m_strName = m_strProduct;
 }
+#else   // MS2_GMS2
+CCrashManager::CCrashManager()
+    : m_nLogId(-1), m_pad_50(0), m_pad_58(0), m_bFilterHooked(0)
+{
+    char szBuffer[256];
+    if (gethostname(szBuffer, 256) == 0)
+        m_strServer = CString(szBuffer);
+    m_strBuild.Format("%s %s", (LPCSTR)FormatCompileDate(CString("Mar 16 2020")), "19:18:08");
+    __imp_CrashReporter_SetStrInfoA(L"Build", m_strBuild.GetBuffer());
+    m_strProduct = "MapleStory2";
+    m_strName = m_strProduct;
+    char szCountry[7] = "\n";
+    if (GetLocaleInfoA(LOCALE_SYSTEM_DEFAULT, LOCALE_ICOUNTRY, szCountry, 7) != 0)
+    {
+        int nCountry = atoi(szCountry);
+        if (nCountry == 82)   // Korea
+        {
+            char szCaption[2048] = {0};
+            char szMessage[2048] = {0};
+            LoadStringA(0, 0x66, szCaption, 2048);
+            LoadStringA(0, 0x6b, szMessage, 2048);
+            m_strCaption = szCaption;
+            m_strMessage = szMessage;
+        }
+        else if (nCountry == 1)   // United States
+        {
+            char szCaption[2048] = {0};
+            char szMessage[2048] = {0};
+            LoadStringA(0, 0x66, szCaption, 2048);
+            LoadStringA(0, 0x6e, szMessage, 2048);
+            m_strCaption = szCaption;
+            m_strMessage = szMessage;
+        }
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1401ce1d0
 CCrashManager::~CCrashManager()

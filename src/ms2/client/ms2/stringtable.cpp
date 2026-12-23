@@ -125,6 +125,10 @@ Unk_ScriptPtr<CTalkScript> FindQuestTalk(int questId, int n);
 
 class UIMassiveEvent* FindMassiveEvent(int);   // C3: was FindMassiveEvent
 
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMassiveEvent*, FindMassiveEvent, UIMassiveEvent, int)
+#endif  // MS2_GMS2
+
 // The UI manager and the dialog getter (GetDialog<T> instantiations of this unit).
 
 class UIChapterBook : public UIDialog
@@ -247,7 +251,9 @@ void CStoryQuest::Complete(CInPacket& packet)
 // @0x14180f5c0
 void CStoryQuest::FUN_140d73960()
 {
+#ifndef MS2_GMS2
     CQuest::FUN_140d73960();
+#endif  // !MS2_GMS2
     if (m_7c != 0)
     {
         if (((class GFxSceneService*)(void*)(((void*)CUserMail::GetGFxSceneService())))->GetSubSceneId() == 0x620001d)
@@ -375,7 +381,7 @@ int CFieldQuest::GetTrackingState()
 }
 
 // @0x1418100c0
-unsigned char CFieldQuest::GetFlag()
+unsigned char /*GMS2 int*/ CFieldQuest::GetFlag()
 {
     if (!CQuest::GetFlag())
         return 0;
@@ -436,7 +442,7 @@ void CAllianceQuest::Complete(CInPacket& packet)
 }
 
 // @0x141810350
-unsigned char CAllianceQuest::GetFlag()
+unsigned char /*GMS2 int*/ CAllianceQuest::GetFlag()
 {
     if (!CQuest::GetFlag())
         return 0;
@@ -465,7 +471,11 @@ int CFieldQuest::GetQuestType() { return 8; }
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's flag (symbols.tsv); a local copy stays false -> "is not initialized" box
 bool CStringTable::s_bInit;
 #endif
+#ifndef MS2_GMS2
 extern int g_nDebugUI;                                           // debug switch: append the ids to the texts
+#else   // MS2_GMS2
+static const int g_nDebugUI = 0;   // the debug displays are compiled out
+#endif  // !MS2_GMS2
 
 // The xml helpers every table unit uses.
 class CLogString* GetLogString();   // C3: was FUN_140166440
@@ -490,6 +500,7 @@ public:
     void FUN_1422b09a0();
 };
 
+#ifndef MS2_GMS2
 // @0x1418178d0
 void CStringTable::CheckInit()
 {
@@ -500,6 +511,7 @@ void CStringTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14181c6c0
 void CStringTable::SetInit(bool b)
@@ -510,8 +522,14 @@ void CStringTable::SetInit(bool b)
 // @0x141810bf0
 CStringTable::CStringTable()
     : m_caches(17, 0.75f, 0.25f, 2.25f, 10), m_itemDescs(17, 0.75f, 0.25f, 2.25f, 10),
+#ifndef MS2_GMS2
       m_skillDescs(17, 0.75f, 0.25f, 2.25f, 10), m_levelDescs(17, 0.75f, 0.25f, 2.25f, 10),
       m_setItemNames(17, 0.75f, 0.25f, 2.25f, 10), m_ugcSetItemNames(17, 0.75f, 0.25f, 2.25f, 10)
+#else   // MS2_GMS2
+      m_skillDescs(17, 0.75f, 0.25f, 2.25f, 10), m_levelDescs(17, 0.75f, 0.25f, 2.25f, 10),
+      m_setItemNames(17, 0.75f, 0.25f, 2.25f, 10), m_setOptions(17, 0.75f, 0.25f, 2.25f, 10),
+      m_ugcSetItemNames(17, 0.75f, 0.25f, 2.25f, 10)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -597,6 +615,23 @@ void CStringTable::CDesc::FUN_141813b80(const CString& strTag, const CStringW& s
 
 #define MS2_XML_FORMAT_ERROR L"xml \xd615\xc2dd\xc774 \xc798\xbabb \xb418\xc5c8\xc2b5\xb2c8\xb2e4[<ms2> {0}]"
 
+
+#ifdef MS2_GMS2
+int XmlGetAttr(class TiXmlElement*, char const*, unsigned&);
+// The jobs that have description files of their own.
+enum EDescJob { DESCJOB_BEGINNER = 1 };
+static const EDescJob s_aJobs[] = { (EDescJob)1, (EDescJob)10, (EDescJob)20, (EDescJob)30, (EDescJob)40, (EDescJob)50,
+    (EDescJob)60, (EDescJob)70, (EDescJob)80, (EDescJob)90, (EDescJob)100, (EDescJob)110 };
+template <typename Char>
+void format(fmt::BasicFormatter<Char>& f, const Char*& format_str, const EDescJob& eJob)
+{
+    typedef fmt::internal::MakeValue<fmt::BasicFormatter<Char> > MakeValue;
+    fmt::internal::Arg arg;
+    static_cast<fmt::internal::Value&>(arg) = MakeValue((int)eJob);
+    arg.type = static_cast<fmt::internal::Arg::Type>(MakeValue::type((int)eJob));
+    format_str = f.format(format_str, arg);
+}
+#endif  // MS2_GMS2
 // @0x141810f70
 BOOL CStringTable::Load()
 {
@@ -631,7 +666,19 @@ BOOL CStringTable::Load()
             m_caches.SetAt(nId, spCache);
         }
         CString strFile = Unk_SocketFormat("{0}.xml", strName);
+#ifndef MS2_GMS2
         spCache->FUN_1418176e0(strFile);
+#else   // MS2_GMS2
+        spCache->FUN_1418176e0(strFile);
+        if (nId == 4)
+        {
+            for (unsigned i = 0; i < _countof(s_aJobs); i++)
+            {
+                strFile = Unk_SocketFormat("skillName_{0}.xml", s_aJobs[i]);
+                spCache->FUN_1418176e0(strFile);
+            }
+        }
+#endif  // !MS2_GMS2
         FUN_141813c80(CachePtr(spCache), CString(strParser), CString(strParserValue));
     }
     for (POSITION pos = m_caches.GetStartPosition(); pos; m_caches.GetNext(pos))
@@ -651,10 +698,31 @@ BOOL CStringTable::Load()
     }
     FUN_141814750(CString("korItemDescription.xml"), m_itemDescs, m_itemDescStamp);
     m_spAdditional.AssignRaw(new CStringCache);
+#ifndef MS2_GMS2
     m_spAdditional->FUN_1418176e0(CString("stringAdditionalDescription.xml"));
     LoadLevelDescFiles(m_levelDescs, CachePtr(m_spAdditional));
     FUN_141814750(CString("stringSkillDescription.xml"), m_skillDescs, m_skillDescStamp);
     FUN_141814750(CString("SetItemName.xml"), m_setItemNames, m_setItemNameStamp);
+#else   // MS2_GMS2
+    m_spAdditional->FUN_1418176e0(CString("korAdditionalDescription.xml"));
+    m_spAdditional->FUN_1418176e0(CString("korAdditionalDescription_Dev.xml"));
+    for (unsigned i = 0; i < _countof(s_aJobs); i++)
+    {
+        strPath = Unk_SocketFormat("korAdditionalDescription_{0}.xml", s_aJobs[i]);
+        m_spAdditional->FUN_1418176e0(strPath);
+    }
+    LoadLevelDescFiles(m_levelDescs, CachePtr(m_spAdditional));
+    m_spSkill.AssignRaw(new CStringCache);
+    m_spSkill->FUN_1418176e0(CString("korSkillDescription.xml"));
+    for (unsigned i = 0; i < _countof(s_aJobs); i++)
+    {
+        strPath = Unk_SocketFormat("korSkillDescription_{0}.xml", s_aJobs[i]);
+        m_spSkill->FUN_1418176e0(strPath);
+    }
+    LoadLevelDescFiles(m_skillDescs, CachePtr(m_spSkill));
+    FUN_141814750(CString("SetItemName.xml"), m_setItemNames, m_setItemNameStamp);
+    LoadSetOptionFile(CString("SetItemOption.xml"), m_setOptions, m_setOptionStamp);
+#endif  // !MS2_GMS2
     FUN_141814750(CString("UGCMapSetItemName.xml"), m_ugcSetItemNames, m_ugcSetItemNameStamp);
     SetInit(true);
     return TRUE;
@@ -692,6 +760,7 @@ UIClosetDialog* GetClosetDialog()
 }
 
 // @0x141811980
+#ifndef MS2_GMS2
 CStringW CStringTable::FUN_141811980(int nTable, int nId)
 {
     CachePtr spCache(0);
@@ -732,8 +801,25 @@ CStringW CStringTable::FUN_141811980(int nTable, int nId)
     }
     return strText;
 }
+#else   // MS2_GMS2
+CStringW CStringTable::FUN_141811980(int nTable, int nId)
+{
+    CachePtr spCache(0);
+    if (m_caches.Lookup(nTable, spCache))
+    {
+        CStringW strText;
+        {
+            Unk_CriticalSectionLock lock(spCache->m_lock, 1);
+            spCache->m_strings.Lookup(nId, strText);
+        }
+        return strText;
+    }
+    return CStringW(L"");
+}
+#endif  // !MS2_GMS2
 
 // @0x141811c90
+#ifndef MS2_GMS2
 CStringW CStringTable::GetItemDescription(int nItemId, CString strTag)
 {
     CheckInit();
@@ -745,8 +831,21 @@ CStringW CStringTable::GetItemDescription(int nItemId, CString strTag)
         return spDesc->FUN_141813a30(strTag);
     return CStringW(L"");
 }
+#else   // MS2_GMS2
+CStringW CStringTable::GetItemDescription(int nItemId, CString strTag)
+{
+    DescPtr spDesc;
+    {
+        Unk_CriticalSectionLock lock(m_lock, 1);
+        if (m_itemDescs.Lookup(nItemId, spDesc))
+            return spDesc->FUN_141813a30(strTag);
+    }
+    return CStringW(L"");
+}
+#endif  // !MS2_GMS2
 
 // @0x141811e50
+#ifndef MS2_GMS2
 CStringW CStringTable::GetSkillDescription(int nSkillId, unsigned short nLevel, CString strTag)
 {
     CheckInit();
@@ -769,8 +868,15 @@ CStringW CStringTable::GetSkillDescription(int nSkillId, unsigned short nLevel, 
     }
     return CStringW(L"");
 }
+#else   // MS2_GMS2
+CStringW CStringTable::GetSkillDescription(int nSkillId, unsigned short nLevel, CString strTag)
+{
+    return FUN_141815160(m_skillDescs, &nSkillId, &nLevel, strTag);
+}
+#endif  // !MS2_GMS2
 
 // @0x141812290
+#ifndef MS2_GMS2
 CStringW CStringTable::FUN_141812290(int nBuffId, unsigned short nLevel, CString strTag)
 {
     if (m_spAdditional->FUN_141819280() != 0)
@@ -794,6 +900,12 @@ CStringW CStringTable::FUN_141812290(int nBuffId, unsigned short nLevel, CString
         strText.AppendFormat(L" [%d][%d]", nBuffId, nLevel);
     return strText;
 }
+#else   // MS2_GMS2
+CStringW CStringTable::FUN_141812290(int nBuffId, unsigned short nLevel, CString strTag)
+{
+    return FUN_141815160(m_levelDescs, &nBuffId, &nLevel, strTag);
+}
+#endif  // !MS2_GMS2
 
 // @0x1418125b0
 CStringW CStringTable::FUN_1418125b0(int nId)
@@ -824,6 +936,7 @@ CStringW CStringTable::FUN_1418125b0(int nId)
 }
 
 // @0x1418128c0
+#ifndef MS2_GMS2
 CStringW CStringTable::GetSetItemName(int nSetId, CString strTag)
 {
     CheckInit();
@@ -835,8 +948,41 @@ CStringW CStringTable::GetSetItemName(int nSetId, CString strTag)
         return spDesc->FUN_141813a30(strTag);
     return CStringW(L"");
 }
+#else   // MS2_GMS2
+CStringW CStringTable::GetSetItemName(int nSetId, CString strTag)
+{
+    DescPtr spDesc;
+    {
+        Unk_CriticalSectionLock lock(m_lock, 1);
+        if (m_setItemNames.Lookup(nSetId, spDesc))
+            return spDesc->FUN_141813a30(strTag);
+    }
+    return CStringW(L"");
+}
+#endif  // !MS2_GMS2
 
+
+#ifdef MS2_GMS2
+// The option text of a set for a number of worn parts.
+// @gms 0x140c98ba0 ?GetSetOptionText@CStringTable@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@IIV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@3@@Z
+CStringW CStringTable::GetSetOptionText(unsigned nSetId, unsigned nPartCount, CString strTag)
+{
+    SetOptionPtr spOption;
+    DescPtr spDesc;
+    {
+        Unk_CriticalSectionLock lock(m_lock, 1);
+        if (m_setOptions.Lookup(nSetId, spOption))
+        {
+            if (spOption->m_parts.Lookup(nPartCount, spDesc))
+                return spDesc->FUN_141813a30(strTag);
+            return CStringW(L"");
+        }
+    }
+    return CStringW(L"");
+}
+#endif  // MS2_GMS2
 // @0x141812a80
+#ifndef MS2_GMS2
 CStringW CStringTable::GetUGCMapSetItemName(int nSetId, CString strTag)
 {
     CheckInit();
@@ -848,8 +994,21 @@ CStringW CStringTable::GetUGCMapSetItemName(int nSetId, CString strTag)
         return spDesc->FUN_141813a30(strTag);
     return CStringW(L"");
 }
+#else   // MS2_GMS2
+CStringW CStringTable::GetUGCMapSetItemName(int nSetId, CString strTag)
+{
+    DescPtr spDesc;
+    {
+        Unk_CriticalSectionLock lock(m_lock, 1);
+        if (m_ugcSetItemNames.Lookup(nSetId, spDesc))
+            return spDesc->FUN_141813a30(strTag);
+    }
+    return CStringW(L"");
+}
+#endif  // !MS2_GMS2
 
 // @0x141812c40
+#ifndef MS2_GMS2
 int CStringTable::FindIdByName(int nTable, const CStringW& strName)
 {
     CachePtr spCache(0);
@@ -871,6 +1030,22 @@ int CStringTable::FindIdByName(int nTable, const CStringW& strName)
     }
     return -1;
 }
+#else   // MS2_GMS2
+int CStringTable::FindIdByName(int nTable, const CStringW& strName)
+{
+    CachePtr spCache(0);
+    if (m_caches.Lookup(nTable, spCache))
+    {
+        Unk_CriticalSectionLock lock(spCache->m_lock, 1);
+        for (POSITION pos = spCache->m_strings.GetHeadPosition(); pos; spCache->m_strings.GetNext(pos))
+        {
+            if (strName.CompareNoCase(spCache->m_strings.GetValueAt(pos)) == 0)
+                return spCache->m_strings.GetKeyAt(pos);
+        }
+    }
+    return -1;
+}
+#endif  // !MS2_GMS2
 
 // @0x141812ec0
 CStringW CStringTable::FUN_141812ec0(int n)
@@ -882,7 +1057,15 @@ CStringW CStringTable::FUN_141812ec0(int n)
     return GetStringCommon(0x489);
 }
 
+
+#ifdef MS2_GMS2
+int IsType4ItemId(int nItemId);
+int IsType2ItemId(int nItemId);
+int IsType3ItemId(int nItemId);
+int GetItemKindOfId(unsigned nItemId);   // commonutil.cpp: the item id's third to fifth digit
+#endif  // MS2_GMS2
 // @0x141812f60
+#ifndef MS2_GMS2
 CStringW CStringTable::FUN_141812f60(int nItemId)
 {
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
@@ -893,15 +1076,29 @@ CStringW CStringTable::FUN_141812f60(int nItemId)
         return GetStringCommon(0);
     return TSingleton<CStringTable>::GetInstance()->FUN_141811980(8, nStringId);
 }
+#else   // MS2_GMS2
+CStringW CStringTable::FUN_141812f60(int nItemId)
+{
+    if (IsType4ItemId(nItemId) || IsType2ItemId(nItemId) || IsType3ItemId(nItemId))
+        return GetStringCommon(0);
+    int nStringId = GetItemKindOfId(nItemId);
+    return TSingleton<CStringTable>::GetInstance()->FUN_141811980(8, nStringId);
+}
+#endif  // !MS2_GMS2
 
 // @0x141813060
 CStringW CStringTable::GetItemRankString(int nRank, int nItemId)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
     if (spItem == 0)
         return CStringW(L"");
     if (spItem->GetRank() != 0)
         return GetStringCommon(0);
+#else   // MS2_GMS2
+    if (IsType4ItemId(nItemId) || IsType2ItemId(nItemId) || IsType3ItemId(nItemId))
+        return GetStringCommon(0);
+#endif  // !MS2_GMS2
     return GetRankName(nRank);
 }
 
@@ -1017,7 +1214,11 @@ void CStringTable::LoadLevelDescriptions(TiXmlElement* pRoot)
 // @0x1418139f0
 void CStringTable::LoadSkillDescriptions(TiXmlElement* pRoot)
 {
+#ifndef MS2_GMS2
     LoadDescEntries(m_skillDescs, pRoot);
+#else   // MS2_GMS2
+    LoadLevelDescEntries(m_skillDescs, pRoot);
+#endif  // !MS2_GMS2
 }
 
 // @0x141813c80
@@ -1047,12 +1248,20 @@ int CStringTable::LoadRaceNames(CachePtr spCache)
         if (spFile == 0)
             continue;
         TiXmlDocument doc;
+#ifndef MS2_GMS2
         if (GetFileSystem()->LoadXmlFile(&doc, *spFile->GetPath(), 0, true, false) == 0)
+#else   // MS2_GMS2
+        if (GetFileSystem()->LoadXmlFile(&doc, spFile->GetPath(), 0, false) == 0)
+#endif  // !MS2_GMS2
             return 0;
         TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
         if (pRoot == 0)
         {
+#ifndef MS2_GMS2
             Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, *spFile->GetPath());
+#else   // MS2_GMS2
+            Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, spFile->GetPath());
+#endif  // !MS2_GMS2
             return 0;
         }
         for (TiXmlElement* pKey = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("key")); pKey != 0; pKey = ((class TiXmlElement*)((class Unk_XmlNode*)(pKey))->NextSibling("key")))
@@ -1067,7 +1276,11 @@ int CStringTable::LoadRaceNames(CachePtr spCache)
             unsigned nId = FUN_14021c7c0(strId);
             spCache->m_strings.SetAt(nId, strText);
         }
+#ifndef MS2_GMS2
         spFile->SetPath(CString(*spFile->GetPath()));
+#else   // MS2_GMS2
+        spFile->SetPath(spFile->GetPath());
+#endif  // !MS2_GMS2
     }
     return 1;
 }
@@ -1083,12 +1296,20 @@ int CStringTable::FUN_141814310(CachePtr spCache, CString strAttr)
         if (spFile == 0)
             continue;
         TiXmlDocument doc;
+#ifndef MS2_GMS2
         if (GetFileSystem()->LoadXmlFile(&doc, *spFile->GetPath(), 0, true, false) == 0)
+#else   // MS2_GMS2
+        if (GetFileSystem()->LoadXmlFile(&doc, spFile->GetPath(), 0, false) == 0)
+#endif  // !MS2_GMS2
             return 0;
         TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
         if (pRoot == 0)
         {
+#ifndef MS2_GMS2
             Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, *spFile->GetPath());
+#else   // MS2_GMS2
+            Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, spFile->GetPath());
+#endif  // !MS2_GMS2
             return 0;
         }
         for (TiXmlElement* pKey = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("key")); pKey != 0; pKey = ((class TiXmlElement*)((class Unk_XmlNode*)(pKey))->NextSibling("key")))
@@ -1104,7 +1325,11 @@ int CStringTable::FUN_141814310(CachePtr spCache, CString strAttr)
             strText.Replace(L"\\n", L"\n");
             spCache->m_strings.SetAt(nId, strText);
         }
+#ifndef MS2_GMS2
         spFile->SetPath(CString(*spFile->GetPath()));
+#else   // MS2_GMS2
+        spFile->SetPath(spFile->GetPath());
+#endif  // !MS2_GMS2
     }
     return 1;
 }
@@ -1167,6 +1392,48 @@ int CStringTable::LoadDescFileWithTags(CString strFile, DescMap& rMap, CCacheDat
     return 1;
 }
 
+
+#ifdef MS2_GMS2
+// SetItemOption.xml: the texts of a set by the number of worn parts.
+// @gms 0x140c9b0a0 ?LoadSetOptionFile@CStringTable@@QEAAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV?$CAtlMap@IV?$MS2Ptr@VCSetOptionDesc@CStringTable@@@@V?$CElementTraits@I@ATL@@V?$CElementTraits@V?$MS2Ptr@VCSetOptionDesc@CStringTable@@@@@3@@3@AEAVCCacheData@@@Z
+int CStringTable::LoadSetOptionFile(CString strFile, SetOptionMap& rMap, CCacheData& rCache)
+{
+    CString strPath = FUN_14071ae20(strFile);
+    Unk_CriticalSectionLock lock(m_lock, 1);
+    TiXmlDocument doc;
+    if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false) == 0)
+        return 0;
+    TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
+    if (pRoot == 0)
+    {
+        Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, strPath);
+        return 0;
+    }
+    ATL::CAtlArray<CString> aTags;
+    aTags.Add("uiDescription");
+    aTags.Add("mainDescription");
+    aTags.Add("functionDescription");
+    aTags.Add("tooltipDescription");
+    aTags.Add("guideDescription");
+    for (TiXmlElement* pKey = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("key")); pKey != 0; pKey = ((class TiXmlElement*)((class Unk_XmlNode*)(pKey))->NextSibling("key")))
+    {
+        if (!IsElementAvailable((struct Unk_XmlElement*)(pKey)))
+            continue;
+        unsigned nId = 0;
+        XmlGetAttr((class TiXmlElement*)(pKey), "id", nId);
+        unsigned nPartCount = 0;
+        XmlGetAttr((class TiXmlElement*)(pKey), "partCount", nPartCount);
+        DescPtr spDesc = FUN_141815650(pKey, aTags);
+        SetOptionPtr spOption;
+        if (!rMap.Lookup(nId, spOption))
+            spOption.AssignRaw(new CSetOptionDesc());
+        spOption->m_parts.SetAt(nPartCount, spDesc);
+        rMap.SetAt(nId, spOption);
+    }
+    rCache.SetPath(CString(strPath));
+    return 1;
+}
+#endif  // MS2_GMS2
 // @0x141814cf0
 int CStringTable::LoadLevelDescFiles(LevelDescMap& rMap, CachePtr spCache)
 {
@@ -1177,12 +1444,20 @@ int CStringTable::LoadLevelDescFiles(LevelDescMap& rMap, CachePtr spCache)
         if (spFile == 0)
             continue;
         TiXmlDocument doc;
+#ifndef MS2_GMS2
         if (GetFileSystem()->LoadXmlFile(&doc, *spFile->GetPath(), 0, true, false) == 0)
+#else   // MS2_GMS2
+        if (GetFileSystem()->LoadXmlFile(&doc, spFile->GetPath(), 0, false) == 0)
+#endif  // !MS2_GMS2
             continue;
         TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
         if (pRoot == 0)
         {
+#ifndef MS2_GMS2
             Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, *spFile->GetPath());
+#else   // MS2_GMS2
+            Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, spFile->GetPath());
+#endif  // !MS2_GMS2
             continue;
         }
         std::vector<TiXmlElement*> aNodes;
@@ -1213,6 +1488,7 @@ int CStringTable::LoadLevelDescFiles(LevelDescMap& rMap, CachePtr spCache)
 }
 
 // @0x141815160
+#ifndef MS2_GMS2
 CStringW CStringTable::FUN_141815160(LevelDescMap& rMap, int* pnId, unsigned short* pnLevel, const CString& strTag)
 {
     LevelDescPtr spLevels;
@@ -1226,6 +1502,23 @@ CStringW CStringTable::FUN_141815160(LevelDescMap& rMap, int* pnId, unsigned sho
     }
     return CStringW(L"");
 }
+#else   // MS2_GMS2
+CStringW CStringTable::FUN_141815160(LevelDescMap& rMap, int* pnId, unsigned short* pnLevel, const CString& strTag)
+{
+    LevelDescPtr spLevels;
+    DescPtr spDesc;
+    {
+        Unk_CriticalSectionLock lock(m_lock, 1);
+        if (rMap.Lookup(*pnId, spLevels))
+        {
+            if (spLevels->m_levels.Lookup(*pnLevel, spDesc))
+                return spDesc->FUN_141813a30(strTag);
+            return CStringW(L"");
+        }
+    }
+    return CStringW(L"");
+}
+#endif  // !MS2_GMS2
 
 // @0x141815330
 CStringW CStringTable::FUN_141815330(LevelDescPtr& spLevels, unsigned short* pnLevel, const CString& strTag)
@@ -1251,7 +1544,10 @@ CStringTable::DescPtr CStringTable::ParseItemDesc(TiXmlElement* pNode)
     aTags.Add("functionDescription");
     aTags.Add("tooltipDescription");
     aTags.Add("guideDescription");
+#ifndef MS2_GMS2
     aTags.Add("name");
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     return FUN_141815650(pNode, aTags);
 }
 

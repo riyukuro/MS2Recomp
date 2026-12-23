@@ -103,7 +103,7 @@ class Unk_MeratEquipEntry : public CPtred
 {
 public:
     Unk_MeratProductKey m_oid;                              // +0x18
-    char m_pad_28[0x288 - 0x28];
+    char m_pad_28[0x288 /*GMS2 0x218*/ - 0x28];
     __int64 m_nId;                                          // +0x288
 };
 class Unk_CharBookMarkOwner : public CPtred

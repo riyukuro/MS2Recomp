@@ -34,6 +34,32 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+// The releases of this unit read the pointer once and give the last reference through that copy (the form of a
+// class that is not complete yet), unlike the usual MS2Ptr::ReleaseImpl, which reads the member again.
+#define UEM_RELEASE_COPY(T) \
+    template <> inline void MS2Ptr<T >::ReleaseImpl(void*) \
+    { \
+        CPtred* p = (CPtred*)m_p; \
+        if (CPtred::ReleasePtred(p) == 0) \
+        { \
+            CPtred::AddRefPtred(p); \
+            CPtred::DeletePtred(p); \
+        } \
+    }
+UEM_RELEASE_COPY(CUserEventManager::Context38)
+UEM_RELEASE_COPY(CUserEventManager::ContextB0)
+UEM_RELEASE_COPY(CUserEventManager::ContextMentoring)
+UEM_RELEASE_COPY(CUserEventManager::Context1A0)
+UEM_RELEASE_COPY(CUserEventManager::Context218)
+UEM_RELEASE_COPY(CUserEventManager::Context258)
+UEM_RELEASE_COPY(CUserEventManager::Context298)
+UEM_RELEASE_COPY(CUserEventManager::Context2D8)
+UEM_RELEASE_COPY(CUserEventManager::Context350)
+UEM_RELEASE_COPY(CUserEventManager::Context3C8)
+UEM_RELEASE_COPY(CommonUserEvent::DTRewardEventContext)
+#endif  // MS2_GMS2
+
 // The scoped lock of a CLockCriticalSection (the 0x140203610 copy of the ctor, dtor 0x1401b5120).
 #include "ms2/placeholder/clockcriticalsection.h"   // Unk_CriticalSectionLock (was a local lock view)
 //

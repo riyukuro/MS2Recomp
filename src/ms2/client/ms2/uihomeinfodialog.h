@@ -38,7 +38,7 @@ public:
     CStringW FUN_1412c7090();                                   // the notice text
     CStringW GetAddressText();                                   // the address text
     int FUN_1412c72d0();                                        // fill the whole panel; 1 = shown
-    void FUN_1412c7600();                                       // leave the home
+    void /*GMS2 __declspec(noinline) void*/ FUN_1412c7600();                                       // leave the home
     void OnTogglePanel();                                       // toggle the minimize state
     void OnNoticeModify();                                       // open the notice editor
     void OnConstruct();                                       // construct mode

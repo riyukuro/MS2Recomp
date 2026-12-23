@@ -45,8 +45,13 @@ ItemEntity::ItemEntity(unsigned id, int rank, unsigned count, bool b28, bool b2a
 // @0x14026acb0
 ItemEntity::ItemEntity(ItemAble& source) {
     m_itemId = source.vfunc_o18_0();
+#ifndef MS2_GMS2
     m_count = source.vfunc_o18_2();
     m_rank = source.vfunc_o18_1();
+#else   // MS2_GMS2
+    m_rank = source.vfunc_o18_1();
+    m_count = source.vfunc_o18_2();
+#endif  // !MS2_GMS2
 }
 // @0x14026ad60
 void ItemEntity::vfunc_1(CStringW text) {
@@ -339,7 +344,11 @@ void DungeonRewardInfo::Read(CInPacket& in) {
     for (int i = 0; i < count; ++i) {
         unsigned key = in.ReadUInt8();
         int value = in.ReadInt32();
+#ifndef MS2_GMS2
         m_rewards.FUN_14027f180(key) = value;
+#else   // MS2_GMS2
+        m_rewards[key] = value;
+#endif  // !MS2_GMS2
     }
     int itemCount = in.ReadInt32();
     for (int i = 0; i < itemCount; ++i) {
@@ -398,8 +407,12 @@ bool DungeonRewardInfo::HasRewards() {
 }
 // @0x14026ce80
 void DungeonRewardInfo::AddReward(unsigned key, int delta) {
+#ifndef MS2_GMS2
     int* slot = &m_rewards.FUN_14027f180(key);
     *slot = *slot + delta;
+#else   // MS2_GMS2
+    m_rewards[key] += delta;
+#endif  // !MS2_GMS2
 }
 
 // ---- WeddingHallReservationFee --------------------------------------------------------------------------------

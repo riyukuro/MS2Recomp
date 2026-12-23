@@ -50,6 +50,11 @@ public:
 };
 UIMeratMarketDialog* FindMeratMarketDialog(int nId);                        // find the dialog (dynamic_cast)
 
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMeratMarketDialog*, FindMeratMarketDialog_x, UIMeratMarketDialog, int)
+#define FindMeratMarketDialog FindMeratMarketDialog_x
+#endif  // MS2_GMS2
+
 // The UI manager: the lookup of a dialog by its ui id.
 class Unk_RcUIManager { public: };
 
@@ -232,6 +237,10 @@ void UIRandomCoupon::PlayCouponSound()
 }
 #endif
 
+
+#ifdef MS2_GMS2
+#undef FindMeratMarketDialog
+#endif  // MS2_GMS2
 // @0x140bfed50
 UIMeratMarketDialog* FindMeratMarketDialog(int nId)
 {
@@ -243,6 +252,10 @@ UIMeratMarketDialog* FindMeratMarketDialog(int nId)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FindMeratMarketDialog FindMeratMarketDialog_x
+#endif  // MS2_GMS2
 
 // @0x140bfef40
 MS2_EMIT_CRT_MEMMOVE_S_COPY(1);

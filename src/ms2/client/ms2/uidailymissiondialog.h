@@ -70,3 +70,25 @@ MS2_CHECK_SIZE(UIDailyMissionDialog, 0x1b8);
 MS2_CHECK_OFFSET(UIDailyMissionDialog, m_188, 0x188);
 MS2_CHECK_OFFSET(UIDailyMissionDialog, m_1a8, 0x1a8);
 MS2_CHECK_OFFSET(UIDailyMissionDialog, m_1b0, 0x1b0);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UIDailyMissionDialog__GetButtonBar
+#define MS2_GMS2_GIVEN_UIDailyMissionDialog__GetButtonBar    // not the body of ms2_gms2_late.h
+__forceinline MS2Ptr<ASButtonBar> UIDailyMissionDialog::GetButtonBar(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140be23c0<ASButtonBar>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UIDailyMissionDialog__GetScrollingList
+#define MS2_GMS2_GIVEN_UIDailyMissionDialog__GetScrollingList    // not the body of ms2_gms2_late.h
+inline MS2Ptr<ASScrollingList> UIDailyMissionDialog::GetScrollingList(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140bc7280<ASScrollingList>(strName);
+}
+#endif
+#endif  // MS2_GMS2

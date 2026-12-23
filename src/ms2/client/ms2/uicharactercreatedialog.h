@@ -62,7 +62,11 @@ public:
     void OnCreateCharacterAnswer(CInPacket* pPacket);                     // the CreateCharacter answer
     int FUN_1418e3f50(const CStringW& strName);                 // send the create request
     void GetItemTabAndCategory(CItemData* pData, int* pnCategory, int* pnTab);
+#ifndef MS2_GMS2
     int FUN_1418e4380(int nTab, int nCategory, MS2Ptr<CItemData> spData);
+#else   // MS2_GMS2
+    int FUN_1418e4380(int nTab, int nCategory, const class ItemModelData* pModel);
+#endif  // !MS2_GMS2
     int SelectItemById(int nTab, int nCategory, int nItemId);
     int FUN_1418e46c0(int nTab);                                // tab -> equip slot kind
     void FUN_1418e4750();                                       // reset the loaded flags and the item map

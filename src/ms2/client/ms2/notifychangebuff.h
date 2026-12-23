@@ -158,13 +158,38 @@ MS2_CHECK_SIZE(NotifyChangePcRidee, 0x20);
 
 class NotifyOpenDialogByScene : public NotifyObject { public: virtual CStringW GetTypeName(); static ClassObject* CreateObject(); };   // 0x140db51c0 / 0x140db51b0
 
+#ifndef MS2_GMS2
 class NotifyKillPlayer : public NotifyObject { public: virtual CStringW GetTypeName(); static ClassObject* CreateObject(); };   // 0x140db5220 / 0x140db5210
+#else   // MS2_GMS2
+class NotifyKillPlayer : public NotifyObject
+{
+public:
+    NotifyKillPlayer(const CStringW& strKiller, const CStringW& strVictim) : m_strKiller(strKiller), m_strVictim(strVictim) {}
+    virtual CStringW GetTypeName();
+    static ClassObject* CreateObject();
+
+    CStringW m_strKiller;                           // +0x18
+    CStringW m_strVictim;                           // +0x20
+};
+#endif  // !MS2_GMS2
 
 class NotifySurvivalState : public NotifyObject { public: virtual CStringW GetTypeName(); static ClassObject* CreateObject(); };   // 0x140db5280 / 0x140db5270
 
 class NotifySurvivalGameStart : public NotifyObject { public: virtual CStringW GetTypeName(); static ClassObject* CreateObject(); };   // 0x140db52e0 / 0x140db52d0
 
+#ifndef MS2_GMS2
 class NotifySurvivalGameFinish : public NotifyObject { public: virtual CStringW GetTypeName(); static ClassObject* CreateObject(); };   // 0x140db5340 / 0x140db5330
+#else   // MS2_GMS2
+class NotifySurvivalGameFinish : public NotifyObject
+{
+public:
+    explicit NotifySurvivalGameFinish(bool bWin) : m_bWin(bWin) {}
+    virtual CStringW GetTypeName();
+    static ClassObject* CreateObject();
+
+    bool m_bWin;                                    // +0x18
+};
+#endif  // !MS2_GMS2
 
 class NotifyDungeonEnterState : public NotifyObject { public: virtual CStringW GetTypeName(); static ClassObject* CreateObject(); };   // 0x140db53a0 / 0x140db5390
 

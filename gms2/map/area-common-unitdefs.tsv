@@ -1,0 +1,18 @@
+#unit	macro	text	why
+gameeventcontext.cpp	MS2_GMS2_SKIP_CMsTime__ctor	1	the image calls CMsTime(time) in this unit
+fielddata.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls IsNearlyEqual in this unit
+fielddata.cpp	MS2_GMS2_SKIP_Unk_SplitA	1	the image calls the string list reader in this unit
+worldservice_1.cpp	MS2_GMS2_SKIP_FUN_14028d260	1	the image calls the seconds conversion in this unit
+worldservice_1.cpp	MS2_GMS2_SKIP_GameObject__GetObjectId	1	the image calls it in this unit
+worldservice_1.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls it in this unit
+featuremanager.cpp	MS2_GMS2_SKIP_FUN_140651390	1	the image calls the locale name getter in this unit
+seasondatatable.cpp	MS2_GMS2_SKIP_FUN_140651390	1	the image calls the locale name getter in this unit
+systemmailcontent.cpp	MS2_GMS2_SKIP_FUN_140651390	1	the image calls the locale name getter in this unit
+uigameoptiondialog.cpp	MS2_GMS2_SKIP_FUN_140651390	1	the image calls the locale name getter in this unit
+ugcbuildvalidator.cpp	MS2_GMS2_SKIP_WorldService__GetFieldId	1	the image calls it in this unit
+dungeonroom.cpp	MS2_GMS2_SKIP_CLogString__FUN_1406535b0	1	the image calls the log method in this unit
+gameevent.cpp	MS2_GMS2_SKIP_CLogString__FUN_1406535b0	1	the image calls the log method in this unit
+gameeventcli.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	the image calls it in this unit
+scenestategame.cpp	MS2_GMS2_SKIP_PCBase__FUN_141670a00	1	the image calls it in this unit
+uidungeonexpenserewarddialog.cpp	MS2_GMS2_SKIP_DungeonRoomTable__GetRoom	1	the image calls GetRoom in this unit
+uidungeonexpenserewarddialog.cpp	MS2_GMS2_SKIP_UIDialog__FUN_141924630	1	the image calls the closed test in this unit

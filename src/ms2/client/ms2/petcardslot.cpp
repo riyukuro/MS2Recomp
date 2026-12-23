@@ -119,7 +119,7 @@ void CreatePetCardSlotBag(const CString& strName, const ATL::CAtlArray<unsigned 
     if (pBag)
     {
         int nMax = 15;
-        int nCap = g_143ab2a90.GetSlotCount(9);
+        int nCap = g_143ab2a90.GetSlotCount(9 /*GMS2 0xa*/);
         int nSlots = PET_MIN(PET_MAX((int)uids.GetCount(), 15), nCap);
         static_cast<DragSlotBag*>(pBag)->vfunc_10(nSlots);
         Unk_NotifyContext::RegisterBinding(strName, pBag);
@@ -255,7 +255,7 @@ void CreatePetConsumeSlotBag(const CString& strName, const ATL::CAtlArray<PetCon
     if (pBag)
     {
         int nMax = 15;
-        int nCap = g_143ab2a90.GetSlotCount(9);
+        int nCap = g_143ab2a90.GetSlotCount(9 /*GMS2 0xa*/);
         int nSlots = PET_MIN(PET_MAX((int)entries.GetCount(), 15), nCap);
         static_cast<DragSlotBag*>(pBag)->vfunc_10(nSlots);
         Unk_NotifyContext::RegisterBinding(strName, pBag);

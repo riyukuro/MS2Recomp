@@ -90,7 +90,9 @@ public:
     void SendMeretMarketMode104(MS2Ptr<CMeratMarketSchCond> spCond, int nSort);
     void SendMeretMarketMode32(ATL::CAtlArray<int>& ids);
     void SendMeretMarketMode33(ATL::CAtlArray<unsigned __int64>& ids);
+#ifndef MS2_GMS2
     void RefreshRandomSaleProducts();
+#endif  // !MS2_GMS2
     int AddProduct(MS2Ptr<CMeratMarketProduct> spProduct);
     void RemoveProduct(Unk_MeratProductKey key);
     MS2Ptr<CMeratMarketProduct> FindProduct(Unk_MeratProductKey key);
@@ -253,3 +255,16 @@ MS2_CHECK_OFFSET(CMeratMarketMan, m_nFlags, 0x268);
 MS2_CHECK_OFFSET(CMeratMarketMan, m_lists, 0x290);
 MS2_CHECK_OFFSET(CMeratMarketMan, m_pending, 0x2b0);
 MS2_CHECK_OFFSET(CMeratMarketMan, m_b2d8, 0x2d8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CMeratMarketMan__HasBookMark
+inline int CMeratMarketMan::HasBookMark(__int64 nId)
+{
+    int bFound = 0;
+    if (Unk_LockGuard lock = m_lock) {} else if (m_bookMarks.Lookup(nId) != 0)
+        bFound = 1;
+    return bFound;
+}
+#endif
+#endif  // MS2_GMS2

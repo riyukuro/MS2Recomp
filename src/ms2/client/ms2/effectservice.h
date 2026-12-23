@@ -334,8 +334,10 @@ public:
     std::map<CString, CEffectPtr> m_map178;                     // +0x178 (not used by the own code: only built and destroyed;
                                                                 //  the exe's tree dtor chain destroys pair<const CString, SmartPointer> nodes)
     int m_unk_188;                                              // +0x188 = 3
+#ifndef MS2_GMS2
     ATL::CAtlArray<CString> m_a190;                             // +0x190
     ATL::CAtlArray<CString> m_a1b0;                             // +0x1b0
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CEffectService, 0x1d0);
 MS2_CHECK_OFFSET(CEffectService, m_ppRoots, 0x30);
@@ -347,3 +349,23 @@ MS2_CHECK_OFFSET(CEffectService, m_strAreaEffect, 0x110);
 MS2_CHECK_OFFSET(CEffectService, m_list140, 0x140);
 MS2_CHECK_OFFSET(CEffectService, m_map178, 0x178);
 MS2_CHECK_OFFSET(CEffectService, m_a1b0, 0x1b0);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CEffectService__FUN_1411a6060
+inline void CEffectService::FUN_1411a6060(unsigned nId)
+{
+    if (nId == 0)
+        return;
+    RemovePendingEffects(nId);
+    Unk_EsGroupMap::iterator it = m_mapGroups.find(nId);
+    if (it == m_mapGroups.end())
+        return;
+    Unk_EsEffectGroup* pGroup = it->second;
+    for (std::list<CEffectPtr>::iterator itEffect = pGroup->FUN_141044280(); itEffect != pGroup->FUN_1410443f0(); ++itEffect) {
+        CEffectPtr& spEffect = *itEffect;
+        spEffect->vfunc_5();
+    }
+}
+#endif
+#endif  // MS2_GMS2

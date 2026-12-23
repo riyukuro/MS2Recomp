@@ -37,14 +37,18 @@ MS2_WBS_APP_STORAGE CefRefPtr<CCefMS2ClientApp> s_app;                       // 
 CWebBrowserService::CWebBrowserService(HINSTANCE hInstance)
     : m_hInstance(hInstance)
 {
+#ifndef MS2_GMS2
     AddAllowedURL("^https?://ms2plan:8000");
+#endif  // !MS2_GMS2
     AddAllowedURL("^https?://maview\\.nexon\\.com");
     AddAllowedURL("^https?://stage\\.maview\\.nexon\\.com");
     AddAllowedURL("^https?://www\\.facebook\\.com");
+#ifndef MS2_GMS2
     if (DAT_143ab0248 == 3) {
         AddAllowedURL("^https?://game\\.qq\\.com");
         AddAllowedURL("^https?://mxd2\\.qq\\.com");
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x141b77aa0

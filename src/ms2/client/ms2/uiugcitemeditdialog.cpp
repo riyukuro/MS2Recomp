@@ -636,6 +636,14 @@ int UIUGCItemEditDialog::vfunc_o178_0(void* pAvatar)
     return 1;
 }
 
+#ifdef MS2_GMS2
+class Unk_InventoryItem : public CItem
+{
+public:
+    int FUN_140337ce0();                                    // the item is a template of an own design
+};
+#endif  // MS2_GMS2
+
 // @0x141b3d890
 int UIUGCItemEditDialog::vfunc_o178_1(void* pAvatar)
 {
@@ -650,7 +658,11 @@ int UIUGCItemEditDialog::vfunc_o178_1(void* pAvatar)
         ShowAvatar(MS2Ptr<UIAvatarBase>(static_cast<UIAvatarBase*>(pAvatar)), true);
         if (m_spItem.get() ? true : false)
         {
+#ifndef MS2_GMS2
             if (((class CItemData*)((class CItem*)(class CItem*)(m_spItem))->GetData())->FUN_14053cbc0())
+#else   // MS2_GMS2
+            if (((Unk_InventoryItem*)m_spItem.get())->FUN_140337ce0())
+#endif  // !MS2_GMS2
                 SetItem(m_spItem);
         }
     }
@@ -792,19 +804,19 @@ void UIUGCItemEditDialog::SetAvatarAngle(MS2Ptr<UIAvatarBase> spAvatar, bool bUs
         MS2Ptr<CItemData> spData(((class CItemData*)((class CItem*)(class CItem*)(m_spItem))->GetData()));
         if (spData == 0)
             return;
-        int nSlot = spData->GetModelOrEmpty()->GetFirstGroupType();
-        if (nSlot != 0 && spData->FUN_14053cbc0())
+        int /*GMS2 const CString&*/ nSlot = spData->GetModelOrEmpty()->GetFirstGroupType /*GMS2 GetFirstGroupName*/();
+        if (nSlot /*GMS2 (nSlot.Compare("") != 0)*/ != 0 && spData->FUN_14053cbc0())
             fAngle = FUN_141b48480(1, nSlot);
         else if (spData->IsInstallItem())
-            fAngle = FUN_141b48480(6, 0);
+            fAngle = FUN_141b48480(6, 0 /*GMS2 ""*/);
         else if (spData->IsRideItem())
-            fAngle = FUN_141b48480(9, 0);
+            fAngle = FUN_141b48480(9, 0 /*GMS2 ""*/);
     }
     else
     {
         int nKind = spAvatar->GetKind();
         int nView = GetPreviewKind(nKind);
-        fAngle = FUN_141b48480(nView, 0);
+        fAngle = FUN_141b48480(nView, 0 /*GMS2 ""*/);
     }
     spAvatar->vfunc_19(fAngle, 0);
 }
@@ -852,38 +864,46 @@ bool UIUGCItemEditDialog::GetCameraFrame(int* pnY, int* pnZoom)
             return false;
         bool bMyModel = m_nModel == 0 || m_nModel == 2;
         bool bMale = spPC->GetGender() == 0;
+#ifndef MS2_GMS2
         int nSlot = spData->GetModelOrEmpty()->GetFirstGroupType();
+#else   // MS2_GMS2
+        CString nSlot = spData->GetModelOrEmpty()->GetFirstGroupName();
+#endif  // !MS2_GMS2
         MS2Ptr<CEquipItem> spEquip = spPC->GetAvatarPC()->GetEquipByUid(m_spItem->GetItemUid());
         if ((spEquip.get() ? true : false) && (spEquip->GetItem().get() ? true : false))
+#ifndef MS2_GMS2
             nSlot = spEquip->GetItem()->FUN_140526c30();
-        if (nSlot == 8)
+#else   // MS2_GMS2
+            nSlot = spEquip->GetItem()->GetEquipSlotName();
+#endif  // !MS2_GMS2
+        if (nSlot == 8 /*GMS2 "CL"*/)
         {
             *pnY = bMale ? 0x8c : 0x96;
             *pnZoom = 300;
         }
-        else if (nSlot == 6)
+        else if (nSlot == 6 /*GMS2 "CP"*/)
         {
             *pnY = bMale ? 0x89 : 0x8e;
             *pnZoom = bMale ? 0xa5 : 0xb4;
         }
-        else if (nSlot == 9)
+        else if (nSlot == 9 /*GMS2 "PA"*/)
         {
             *pnY = bMale ? 0x91 : 0x9b;
             *pnZoom = 0x177;
         }
-        else if (nSlot == 0xb)
+        else if (nSlot == 0xb /*GMS2 "SH"*/)
         {
             *pnY = bMale ? 0x91 : 0xa0;
             *pnZoom = 0x1b8;
         }
-        else if (nSlot == 0xc)
+        else if (nSlot == 0xc /*GMS2 "FH"*/)
         {
             *pnY = bMale ? 0x89 : 0x8e;
             *pnZoom = bMale ? 0xa5 : 0xb4;
         }
-        else if (nSlot == 10 || nSlot == 4 || nSlot == 5)
+        else if (nSlot == 10 /*GMS2 "GL"*/ || nSlot == 4 /*GMS2 "LH"*/ || nSlot == 5 /*GMS2 "RH"*/)
         {
-            if (!spData->FUN_14053d460())
+            if (!spData->FUN_14053d460 /*GMS2 IsTwoHandModel*/())
             {
                 *pnY = (bMale && bMyModel) ? 0x5f : 0x73;
                 *pnZoom = 0x17c;
@@ -1564,7 +1584,7 @@ int UIUGCItemEditDialog::GetModelIndexForItem(MS2Ptr<CItemData> spData, MS2Ptr<U
         if (pPC == 0)
             return 2;
         bool bJob = true;
-        if (spData->FUN_14053d2f0())
+        if (spData->FUN_14053d2f0 /*GMS2 IsWeaponModel*/())
             bJob = spData->limit.IsJobRecommended(pPC->GetJobGroupId());
         int nGender = pPC->GetGender();
         if ((spAvatar.get() ? true : false) && spAvatar->GetKind() == 1)
@@ -2241,7 +2261,7 @@ int GetPreviewKind(int nAvatarKind)
 MS2_REPLACE_OVERLOAD(0x141B48430, int(int), GetPreviewKind, 66, 0x4C40EB92);
 
 // @0x141b48480
-float FUN_141b48480(int nPreviewKind, int nSlot)
+float FUN_141b48480(int nPreviewKind, int /*GMS2 const CString&*/ nSlot)
 {
     if (nPreviewKind == 6)
         return 135.0f;
@@ -2249,13 +2269,15 @@ float FUN_141b48480(int nPreviewKind, int nSlot)
         return 270.0f;
     else if (nPreviewKind == 11)
         return 300.0f;
-    else if (nSlot == 7)
+    else if (nSlot == 7 /*GMS2 "MT"*/)
         return 90.0f;
-    else if (nSlot == 10)
+    else if (nSlot == 10 /*GMS2 "GL"*/)
         return 334.0f;
     return 270.0f;
 }
+#ifndef MS2_GMS2
 MS2_REPLACE_OVERLOAD(0x141B48480, float(int, int), FUN_141b48480, 102, 0x98227DA7);
+#endif  // !MS2_GMS2
 
 // @0x141b48500
 float GetPreviewFrameWidth(int nPreviewKind)
@@ -2543,7 +2565,7 @@ bool IsPackageItem(MS2Ptr<CItemData> spData)
 {
     if (spData == 0)
         return false;
-    return spData->GetType() == 0x19 && spData->function.name != L"UGCMapPackage";
+    return spData->GetType /*GMS2 GetSubtype*/() == 0x19 /*GMS2 0x11*/ && spData->function.name != L"UGCMapPackage";
 }
 MS2_REPLACE_OVERLOAD(0x141B49B50, bool(MS2Ptr<CItemData>), IsPackageItem, 167, 0xAE2BC220);
 

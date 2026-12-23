@@ -320,7 +320,11 @@ public:
     MS2Ptr<FunctionCubeData> GetFunctionCubeData();                     // 0x140ca6580 the cube data (by value)
     void FUN_141228fb0(__int64 n);                                // 0x141228fb0
     __int64 FUN_141228fe0();                                      // 0x141228fe0
+#ifndef MS2_GMS2
     int FUN_141229000(bool bWatch);                               // 0x141229000
+#else   // MS2_GMS2
+    int FUN_141229000();
+#endif  // !MS2_GMS2
     int FUN_141229080();                                          // 0x141229080
     int FUN_141229120();                                          // 0x141229120
     int FUN_140e5cc00();                                          // exe member of another unit
@@ -501,3 +505,10 @@ MS2_CHECK_OFFSET(CFunctionCubeService, m_mapCubes, 0x30);
 MS2_CHECK_OFFSET(CFunctionCubeService, m_mapPending, 0x60);
 MS2_CHECK_OFFSET(CFunctionCubeService, m_mapTags, 0x90);
 MS2_CHECK_OFFSET(CFunctionCubeService, m_mapStrings, 0xc0);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CHomemadeCubeObject__GetFunctionCubeData
+inline MS2Ptr<FunctionCubeData> CHomemadeCubeObject::GetFunctionCubeData() { return m_spData; }
+#endif
+#endif  // MS2_GMS2

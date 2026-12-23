@@ -301,7 +301,11 @@ template<> class TSingleton<CPhysXHelper> { public: static CPhysXHelper* s_insta
 template<> class TSingleton<CReconnectionManagerCli> { public: static CReconnectionManagerCli* s_instance; static CReconnectionManagerCli* GetInstance(); };
 template<> class TSingleton<CSoundEventMgr> { public: static CSoundEventMgr* s_instance; static CSoundEventMgr* GetInstance(); };
 template<> class TSingleton<CTradeManagerEx> { public: static CTradeManagerEx* s_instance; static CTradeManagerEx* GetInstance(); };
+#ifndef MS2_GMS2
 template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance(); };
+#else   // MS2_GMS2
+template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } };
+#endif  // !MS2_GMS2
 template<> class TSingleton<CommonString> { public: static CommonString* s_instance; static CommonString* GetInstance(); };
 template<> class TSingleton<GPUManager> { public: static GPUManager* s_instance; static GPUManager* GetInstance(); };
 template<> class TSingleton<ItemGachaBoxTable> { public: static ItemGachaBoxTable* s_instance; static ItemGachaBoxTable* GetInstance(); };   // 0x143aaf1d0

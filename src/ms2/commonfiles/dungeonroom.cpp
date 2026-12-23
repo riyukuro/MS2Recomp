@@ -147,7 +147,18 @@ public:
         fmt::internal::Value values[] = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t>>(value)};
         LogInfo(a, b, flags, format, fmt::ArgList(fmt::internal::make_type(value), values));
     }
+#ifndef MS2_GMS2
     void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message);
+#else   // MS2_GMS2
+    template <class T0, class T1, class T2, class T3>
+    void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* format, const T0& v0, const T1& v1, const T2& v2, const T3& v3)
+    {
+        typedef fmt::BasicFormatter<wchar_t> Formatter;
+        fmt::internal::Value values[] = {fmt::internal::MakeValue<Formatter>(v0), fmt::internal::MakeValue<Formatter>(v1), fmt::internal::MakeValue<Formatter>(v2), fmt::internal::MakeValue<Formatter>(v3)};
+        LogInfo(a, b, flags, format, fmt::ArgList(fmt::internal::make_type(v0, v1, v2, v3), values));
+    }
+    void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message) { FUN_1406535b0(a, b, flags, message, fmt::ArgList()); }
+#endif  // !MS2_GMS2
 };
 class CLogString* GetLogString();
 
@@ -247,6 +258,26 @@ inline int ReadTimerType(TiXmlElement* pElem, const char* pszName, DungeonTimerT
     return nRet;
 }
 
+
+#ifdef MS2_GMS2
+enum DungeonMatchRole : int;
+int Parse_140218c20(const CStringA& value);             // commonenum.cpp: the dungeon group type
+int Parse_1402199e0(const CStringA& value);             // commonenum.cpp: the dungeon cooldown type
+unsigned GetTagByName(const CStringA& strName);
+DungeonMatchRole ParseDungeonMatchRole(const CString& str);
+
+// What a room limits: 0 nothing, 1 the rewards, 2 the entries.
+inline int ParseDungeonPlayType(const CStringA& str)
+{
+    if (str.IsEmpty())
+        return 0;
+    if (str.CompareNoCase("limitReward") == 0)
+        return 1;
+    if (str.CompareNoCase("limitEnter") == 0)
+        return 2;
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x14031c970
 int MakeDungeonRoomId(int nDungeonId, int nIndex)
 {
@@ -360,6 +391,11 @@ DungeonRoom::DungeonRoom()
       m_isMoveOutToBackupField(false), m_dungeonHelperRequireClearCount(0), m_isUseRandomMatch(false),
       m_isDisableRandomMatch(false), m_isLeaveAfterCloseReward(false), m_rankTableID(0), m_representID(0),
       m_dungeonScaleStatID(0), m_pRoundGroup(0), m_pCoupon(0)
+
+#ifdef MS2_GMS2
+      , m_clearValue(0), m_cooldownType(0), m_extraRewardItemType(0), m_dungeonHelperManualChange(false),
+      m_isUseFindMember(false), m_requireRole(0)
+#endif  // MS2_GMS2
 // @0x14031cdf0 (the long init list puts the CodeView first line on the brace)
 {
 }
@@ -373,10 +409,21 @@ DungeonRoom::~DungeonRoom()
 void DungeonRoom::Load(TiXmlElement* pElem)
 {
     XmlGetAttr((class TiXmlElement*)(pElem), "dungeonRoomID", reinterpret_cast<unsigned int&>(m_dungeonRoomID));
+
+#ifdef MS2_GMS2
+    XmlGetAttr((class TiXmlElement*)(pElem), "feature", m_20);
+#endif  // MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "dungeonLevel", reinterpret_cast<unsigned short&>(m_dungeonLevel));
+#ifndef MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "limitEnter", reinterpret_cast<bool&>(m_limitEnter));
     XmlValue(pElem, "groupType", m_groupType);
     XmlGetAttr((class TiXmlElement*)(pElem), "clearKillNpc", reinterpret_cast<int&>(m_clearKillNpc));
+#else   // MS2_GMS2
+    XmlEnumName<int, ParseDungeonPlayType>(pElem, "playType", m_limitEnter);
+    XmlEnumName<int, Parse_140218c20>(pElem, "groupType", reinterpret_cast<int&>(m_groupType));
+    XmlGetAttr((class TiXmlElement*)(pElem), "clearValue", m_clearValue);
+    XmlEnumName<int, Parse_1402199e0>(pElem, "cooldownType", m_cooldownType);
+#endif  // !MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "cooldownValue", reinterpret_cast<int&>(m_cooldownValue));
     XmlGetAttr((class TiXmlElement*)(pElem), "sortOrder", reinterpret_cast<int&>(m_sortOrder));
     XmlGetAttr((class TiXmlElement*)(pElem), "rewardCount", reinterpret_cast<unsigned int&>(m_rewardCount));
@@ -390,14 +437,23 @@ void DungeonRoom::Load(TiXmlElement* pElem)
     XmlGetAttr((class TiXmlElement*)(pElem), "scoreBonusId", reinterpret_cast<int&>(m_scoreBonusId));
     XmlTokenList(pElem, "rewardLimitedDropBoxIds", m_rewardLimitedDropBoxIds);
     XmlTokenList(pElem, "rewardLimitedDropBoxIds2", m_rewardLimitedDropBoxIds2);
+
+#ifdef MS2_GMS2
+    XmlTokenList(pElem, "rewardUnlimitedDropBoxIds", m_rewardUnlimitedDropBoxIds);
+#endif  // MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "seasonRankRewardID", reinterpret_cast<unsigned int&>(m_seasonRankRewardID));
     m_rewardDropBoxIds = m_rewardLimitedDropBoxIds;
     std::copy(m_rewardLimitedDropBoxIds2.begin(), m_rewardLimitedDropBoxIds2.end(), std::back_inserter(m_rewardDropBoxIds));
+
+#ifdef MS2_GMS2
+    std::copy(m_rewardUnlimitedDropBoxIds.begin(), m_rewardUnlimitedDropBoxIds.end(), std::back_inserter(m_rewardDropBoxIds));
+    XmlEnumName<unsigned, GetTagByName>(pElem, "extraRewardItemType", m_extraRewardItemType);
+#endif  // MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "extraRewardTicketTableID", reinterpret_cast<unsigned int&>(m_extraRewardTicketTableID));
     XmlGetAttr((class TiXmlElement*)(pElem), "extraRewardTicketBaseCount", reinterpret_cast<unsigned int&>(m_extraRewardTicketBaseCount));
     XmlGetAttr((class TiXmlElement*)(pElem), "lobbyFieldID", reinterpret_cast<unsigned int&>(m_lobbyFieldID));
     XmlTokenList(pElem, "fieldIDs", m_fieldIDs);
-    XmlGetAttr((class TiXmlElement*)(pElem), "durationSeconds", reinterpret_cast<int&>(m_durationSeconds));
+    XmlGetAttr((class TiXmlElement*)(pElem), "durationSeconds" /*GMS2 "durationTick"*/, reinterpret_cast<int&>(m_durationSeconds));
     XmlGetAttr((class TiXmlElement*)(pElem), "isExpireTimeOut", reinterpret_cast<bool&>(m_isExpireTimeOut));
     ReadTimerType(pElem, "timerType", m_timerType);
     XmlGetAttr((class TiXmlElement*)(pElem), "minUserCount", reinterpret_cast<unsigned int&>(m_minUserCount));
@@ -405,8 +461,13 @@ void DungeonRoom::Load(TiXmlElement* pElem)
     XmlGetAttr((class TiXmlElement*)(pElem), "gearScore", reinterpret_cast<unsigned int&>(m_gearScore));
     XmlGetAttr((class TiXmlElement*)(pElem), "limitAchieveID", reinterpret_cast<int&>(m_limitAchieveID));
     XmlGetAttr((class TiXmlElement*)(pElem), "limitPlayerLevel", reinterpret_cast<unsigned short&>(m_limitPlayerLevel));
+#ifndef MS2_GMS2
     ReadDayBits(pElem, "limitDayOfWeeks", m_limitDayOfWeeks);
     XmlGetAttr((class TiXmlElement*)(pElem), "limitVIP", reinterpret_cast<bool&>(m_limitVIP));
+#else   // MS2_GMS2
+    XmlGetAttr((class TiXmlElement*)(pElem), "limitVIP", reinterpret_cast<int&>(m_limitVIP));
+    ReadDayBits(pElem, "limitDayOfWeeks", m_limitDayOfWeeks);
+#endif  // !MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "isLimitTime", reinterpret_cast<bool&>(m_isLimitTime));
     XmlGetAttr((class TiXmlElement*)(pElem), "limitMesoRevival", reinterpret_cast<bool&>(m_limitMesoRevival));
     XmlGetAttr((class TiXmlElement*)(pElem), "limitMeratRevival", reinterpret_cast<bool&>(m_limitMeratRevival));
@@ -426,23 +487,44 @@ void DungeonRoom::Load(TiXmlElement* pElem)
     XmlGetAttr((class TiXmlElement*)(pElem), "isChangeMaxUser", reinterpret_cast<bool&>(m_isChangeMaxUser));
     XmlGetAttr((class TiXmlElement*)(pElem), "playerCountFactorID", reinterpret_cast<unsigned int&>(m_playerCountFactorID));
     XmlGetAttr((class TiXmlElement*)(pElem), "customMonsterLevel", reinterpret_cast<int&>(m_customMonsterLevel));
+#ifndef MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "chaosDamageMeter", reinterpret_cast<bool&>(m_chaosDamageMeter));
+#else   // MS2_GMS2
+    XmlGetAttr((class TiXmlElement*)(pElem), "chaosDamageMeter", m_chaosDamageMeter);
+#endif  // !MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "isMoveOutToBackupField", reinterpret_cast<bool&>(m_isMoveOutToBackupField));
     XmlGetAttr((class TiXmlElement*)(pElem), "defaultRevivalLimitCount", reinterpret_cast<unsigned int&>(m_defaultRevivalLimitCount));
     XmlGetAttr((class TiXmlElement*)(pElem), "dungeonHelperRequireClearCount", reinterpret_cast<int&>(m_dungeonHelperRequireClearCount));
+
+#ifdef MS2_GMS2
+    XmlGetAttr((class TiXmlElement*)(pElem), "dungeonHelperManualChange", m_dungeonHelperManualChange);
+    XmlGetAttr((class TiXmlElement*)(pElem), "isUseFindMember", m_isUseFindMember);
+#endif  // MS2_GMS2
     XmlTokenList(pElem, "findHelperRewardDropBoxIds", m_findHelperRewardDropBoxIds);
+
+#ifdef MS2_GMS2
+    XmlTokenList(pElem, "findHelperExtraRewardDropBoxIds", m_findHelperExtraRewardDropBoxIds);
+#endif  // MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "isUseRandomMatch", reinterpret_cast<bool&>(m_isUseRandomMatch));
     XmlGetAttr((class TiXmlElement*)(pElem), "isDisableRandomMatch", reinterpret_cast<bool&>(m_isDisableRandomMatch));
     XmlGetAttr((class TiXmlElement*)(pElem), "isLeaveAfterCloseReward", reinterpret_cast<bool&>(m_isLeaveAfterCloseReward));
     XmlTokenList(pElem, "partyMissions", m_partyMissions);
     XmlTokenList(pElem, "userMissions", m_userMissions);
+
+#ifdef MS2_GMS2
+    XmlEnumName<DungeonMatchRole, ParseDungeonMatchRole>(pElem, "requireRole", reinterpret_cast<DungeonMatchRole&>(m_requireRole));
+#endif  // MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "rankTableID", reinterpret_cast<unsigned int&>(m_rankTableID));
     XmlGetAttr((class TiXmlElement*)(pElem), "representID", reinterpret_cast<unsigned int&>(m_representID));
     XmlGetAttr((class TiXmlElement*)(pElem), "dungeonScaleStatID", reinterpret_cast<unsigned int&>(m_dungeonScaleStatID));
     ApplyConstants();
     if (m_bossRankingType == 0 && m_bossRanking != 0)
     {
+#ifndef MS2_GMS2
         static_cast<Unk_CommonLog*>(GetLogString())->Log(0, 0, 0x13, L"DungeonRoom::FromXel : m_bossRanking is exists but bossRankingType is none or empty. use kill type as default. ID=[{0}]", m_dungeonRoomID);
+#else   // MS2_GMS2
+        static_cast<Unk_CommonLog*>(TSingleton<CLogString>::s_instance)->Log(0, 0, 0x13, L"DungeonRoom::FromXel : m_bossRanking is exists but bossRankingType is none or empty. use kill type as default. -  room=[{0}], feature=[{1}]", m_dungeonRoomID, m_20, m_maxUserCount, m_bossRanking);
+#endif  // !MS2_GMS2
         m_bossRankingType = (DungeonBossRankingType)1;
     }
 }
@@ -952,7 +1034,11 @@ MS2_REPLACE_METHOD(0x14031F060, DungeonSeason, GetReward, 206, 0xEF2C7266);
 
 // @0x14031f140
 DungeonUnitedWeeklyReward::DungeonUnitedWeeklyReward()
+#ifndef MS2_GMS2
     : m_rewardCount(0), m_rewardID(0), m_uiPosX(0), m_uiShowBg(false)
+#else   // MS2_GMS2
+    : m_rewardCount(0), m_uiPosX(0), m_uiShowBg(false)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -1064,12 +1150,30 @@ void DungeonRoomTable::LoadRooms()
         return;
     std::vector<TiXmlElement*> nodes;
     FUN_14028faa0((struct Unk_XmlElement*)(pRoot), "dungeonRoom", "dungeonRoomID", *reinterpret_cast<std::vector<struct Unk_XmlElement*>*>(&nodes));
+#ifndef MS2_GMS2
     for (size_t i = 0; i < nodes.size(); i++)
     {
         DungeonRoomPtr pRoom(new DungeonRoom);
         pRoom->Load(nodes[i]);
         m_rooms[pRoom->GetDungeonRoomID()] = pRoom;
     }
+#else   // MS2_GMS2
+    for (size_t i = 0; i < nodes.size(); i++)
+    {
+        TiXmlElement* pNode = nodes[i];
+        if (pNode == 0)
+            continue;
+        DungeonRoomPtr pRoom(new DungeonRoom);
+        pRoom->Load(pNode);
+        // rooms of a feature that is off, and rooms without an id, are not in the table
+        if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(pRoom->m_20))
+            continue;
+        unsigned nRoomID = pRoom->m_dungeonRoomID;
+        if (nRoomID == 0)
+            continue;
+        m_rooms[nRoomID] = pRoom;
+    }
+#endif  // !MS2_GMS2
     for (std::map<unsigned, DungeonRoomPtr>::iterator it = m_rooms.begin(); it != m_rooms.end(); it++)
         LinkRoom(it->second);
     SetInit(true);

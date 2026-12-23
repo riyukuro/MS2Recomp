@@ -58,6 +58,7 @@ public:
   virtual void vfunc_47(int p);
   virtual CString vfunc_48();
   virtual void vfunc_49(CString p);
+#ifndef MS2_GMS2
   virtual __int64 vfunc_50();
   virtual void vfunc_51(__int64 p);
   virtual __int64 vfunc_52();
@@ -70,6 +71,25 @@ public:
   virtual void vfunc_59(CString p) = 0;
   virtual int vfunc_60() = 0;
   virtual void vfunc_61(int p) = 0;
+#else   // MS2_GMS2
+  virtual CString vfunc_62() { return ""; }
+  virtual void vfunc_63(const CString &p) {}
+  virtual CString vfunc_64() { return ""; }
+  virtual void vfunc_65(const CString &p) {}
+  virtual CString vfunc_66() { return ""; }
+  virtual void vfunc_67(const CString &p) {}
+  virtual void vfunc_68() {}
+  virtual __int64 vfunc_50();
+  virtual void vfunc_51(__int64 p);
+  virtual __int64 vfunc_52();
+  virtual void vfunc_53(__int64 p);
+  virtual int vfunc_54();
+  virtual void vfunc_55(int p);
+  virtual __int64 vfunc_56();
+  virtual void vfunc_57(__int64 p);
+  virtual CString vfunc_58() = 0;
+  virtual void vfunc_59(CString p) = 0;
+#endif  // !MS2_GMS2
   void FUN_1408e7220(CString);
   void *m_18;
   int m_20, m_24;
@@ -102,8 +122,10 @@ public:
   virtual __int64 vfunc_33();
   virtual CString vfunc_58();
   virtual void vfunc_59(CString p);
+#ifndef MS2_GMS2
   virtual int vfunc_60();
   virtual void vfunc_61(int p);
+#endif  // !MS2_GMS2
   __int64 m_28;
   int m_30, m_34, m_38;
   __int64 m_40;
@@ -138,8 +160,10 @@ public:
   virtual __int64 vfunc_33();
   virtual CString vfunc_58();
   virtual void vfunc_59(CString p);
+#ifndef MS2_GMS2
   virtual int vfunc_60();
   virtual void vfunc_61(int p);
+#endif  // !MS2_GMS2
   __int64 m_28;
   int m_30, m_34, m_38;
   __int64 m_40;
@@ -184,8 +208,10 @@ public:
   virtual void vfunc_39(int p);
   virtual CString vfunc_58();
   virtual void vfunc_59(CString p);
+#ifndef MS2_GMS2
   virtual int vfunc_60();
   virtual void vfunc_61(int p);
+#endif  // !MS2_GMS2
   __int64 m_28;
   int m_30;
   __int64 m_38;
@@ -196,7 +222,11 @@ public:
   __int64 m_58;
   int m_60;
   __int64 m_68;
+#ifndef MS2_GMS2
   int m_70, m_74, m_78;
+#else   // MS2_GMS2
+  int m_70, m_74;
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CCNPlatformProxy, 0x80);
 class CNAPlatformProxy : public CPlatformProxy {
@@ -236,8 +266,10 @@ public:
   virtual void vfunc_57(__int64 p);
   virtual CString vfunc_58();
   virtual void vfunc_59(CString p);
+#ifndef MS2_GMS2
   virtual int vfunc_60();
   virtual void vfunc_61(int p);
+#endif  // !MS2_GMS2
   virtual CString vfunc_62();
   virtual void vfunc_63(const CString &p);
   virtual CString vfunc_64();

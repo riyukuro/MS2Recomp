@@ -108,8 +108,8 @@ struct Unk_UmMfItem : public CPtred
 
 // The string table and the client constants.
 class Unk_UmLevelInfo { public: };        // the player's manufacture level
-struct Unk_UmLevels { char m_pad[0x5180]; Unk_UmLevelInfo m_5180; };   // FUN_1401d3200(): the constant slot at +0x5180
-MS2_CHECK_OFFSET(Unk_UmLevels, m_5180, 0x5180);
+struct Unk_UmLevels { char m_pad[0x5180 /*GMS2 0x5838*/]; Unk_UmLevelInfo m_5180; };   // FUN_1401d3200(): the constant slot at +0x5180
+MS2_CHECK_OFFSET(Unk_UmLevels, m_5180, 0x5180 /*GMS2 0x5838*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 
 template <class A> CStringW FormatStringId(int nId, const A& a);
@@ -424,7 +424,11 @@ void UIManufactureDialog::vfunc_72()
         if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->FUN_14036d710(0x102))
             nCurrency = 10;
         m_30->Invoke("setItemMeratLabel", FormatStringId<CStringW>(0x7ba, FUN_1418fec90(nCurrency, (__int64)nLeft, 0)));
+#ifndef MS2_GMS2
         int nTotal = FUN_1412dd760((struct Unk_MdMaidItem*)(spItem.operator->()));
+#else   // MS2_GMS2
+        int nTotal = *reinterpret_cast<const int*>(reinterpret_cast<const char*>(spItem.operator->()) + 0x3c);
+#endif  // !MS2_GMS2
         int nRemain = span.GetTotalSeconds();
         int nPermille = 0;
         if (0 < nTotal)

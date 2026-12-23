@@ -72,7 +72,11 @@ int XmlQuery(class TiXmlElement*, char const*, int&);   // C3: was FUN_140873890
 int FUN_140765520(TiXmlElement* pElem, const char* pszName, int* pnOut);    // reads an int attribute through a temp (tinyxmlhelper.h)
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
 // A quest range as a local: Unk_Z16i with its out-of-line zeroing constructor (0x14027dcb0).
+#ifndef MS2_GMS2
 struct Unk_QuestMaskRange { int a, b, c, d; Unk_QuestMaskRange(); };   // C3: the ctor's spelling in commonstruct_tail.inl; was Unk_QmRange
+#else   // MS2_GMS2
+struct Unk_QuestMaskRange { int a, b, c, d; Unk_QuestMaskRange() : a(0), b(0), c(0), d(0) {} };
+#endif  // !MS2_GMS2
 class CNpc   // C3: member view for the former free stand-ins
 {
 public:
@@ -313,6 +317,13 @@ int CQuestMaskTable::CheckPortal(Unk_QmPortal* pPortal)
     return 0;
 }
 
+#ifdef MS2_GMS2
+struct Unk_QuestMaskRangeInl : Unk_Z16i
+{
+    __forceinline Unk_QuestMaskRangeInl() { a = 0; b = 0; c = 0; d = 0; }
+};
+#endif  // MS2_GMS2
+
 // @0x140765080
 int CQuestMaskTable::LoadFile(CStringA strFile, Unk_QmFieldMap& rMap)
 {
@@ -353,7 +364,7 @@ int CQuestMaskTable::LoadFile(CStringA strFile, Unk_QmFieldMap& rMap)
                         if (!IsElementAvailable((struct Unk_XmlElement*)(pMask)))
                             continue;
                         {
-                            Unk_QuestMaskRange range;
+                            Unk_QuestMaskRange /*GMS2 Unk_QuestMaskRangeInl*/ range;
                             XmlGetAttr((class TiXmlElement*)(pMask), "startQuestID", *(unsigned int*)(&range.a));
                             FUN_140765520(pMask, "startQuestState", &range.c);
                             XmlGetAttr((class TiXmlElement*)(pMask), "endQuestID", *(unsigned int*)(&range.b));
@@ -450,6 +461,7 @@ void Unk_Random::SetRaw(unsigned s1, unsigned s2, unsigned s3)
 // @0x1407684c0
 unsigned Unk_Random::FUN_1407684c0()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_lock, 1);
     unsigned s1 = (m_s1 & 0xfffffffe) << 12 ^ (m_s1 << 13 ^ m_s1) >> 19;
     m_s1 = s1;
@@ -458,19 +470,45 @@ unsigned Unk_Random::FUN_1407684c0()
     unsigned s3 = (m_s3 & 0xfffffff0) << 17 ^ (m_s3 << 3 ^ m_s3) >> 11;
     m_s3 = s3;
     return s1 ^ s2 ^ s3;
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+    }
+    else
+    {
+        unsigned s1 = (m_s1 & 0xfffffffe) << 12 ^ (m_s1 << 13 ^ m_s1) >> 19;
+        m_s1 = s1;
+        unsigned s2 = (m_s2 & 0xfffffff8) << 4 ^ (m_s2 << 2 ^ m_s2) >> 25;
+        m_s2 = s2;
+        unsigned s3 = (m_s3 & 0xfffffff0) << 17 ^ (m_s3 << 3 ^ m_s3) >> 11;
+        m_s3 = s3;
+        return s1 ^ s2 ^ s3;
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x1407685b0
 int Unk_Random::Range(unsigned nCount, int nBase)
 {
+#ifndef MS2_GMS2
     return nCount != 0 ? nBase + FUN_1407684c0() % nCount : nBase;
+#else   // MS2_GMS2
+    unsigned nValue = FUN_1407684c0();
+    if (nCount != 0)
+        nValue = nBase + nValue % nCount;
+    return nValue;   // the plain random number for a count of 0
+#endif  // !MS2_GMS2
 }
 
 #ifndef MS2_HOOK_DLL
 // @0x140768010
 int GetRandomRange(int nCount, int nBase)
 {
+#ifndef MS2_GMS2
     return s_random.Range(nCount, nBase);
+#else   // MS2_GMS2
+    return nCount != 0 ? nBase + s_random.FUN_1407684c0() % (unsigned)nCount : nBase;   // here a count of 0 is the base
+#endif  // !MS2_GMS2
 }
 
 // @0x140768040
@@ -575,8 +613,13 @@ CStringW FUN_140762f50(int nAlliance, int nGrade)
 
 CStringW FUN_140762ee0(int nAlliance, int nPoint)
 {
+#ifndef MS2_GMS2
     int nGrade = FameTable()->GetGradeByPoint((Unk_FameAlliance)nAlliance, nPoint);
     return FUN_140762f50(nAlliance, nGrade);
+#else   // MS2_GMS2
+    int nGrade = FameTable()->GetGradeByPoint((Unk_FameAlliance)nAlliance, nPoint);
+    return GetStringByKey(StringFormat(L"s_fame_grade_{0}", nGrade));
+#endif  // !MS2_GMS2
 }
 
 // @0x1407631e0
@@ -671,7 +714,7 @@ struct Unk_QuestRewardCalc
 MS2_CHECK_SIZE(Unk_QuestRewardCalc, 0x18);
 
 void FUN_1407622b0(int nQuestId, Unk_QuestRewardCalc& calc);
-void FUN_140762500(int nQuestId, Unk_QuestRewardCalc& calc);
+void /*GMS2 __declspec(noinline) void*/ FUN_140762500(int nQuestId, Unk_QuestRewardCalc& calc);
 void FUN_1407627a0(int nQuestId, Unk_QuestRewardCalc& calc);
 void FUN_1407628a0(int nQuestId, Unk_QuestRewardCalc& calc);
 void FUN_1407629a0(int nQuestId, Unk_QuestRewardCalc& calc);
@@ -776,14 +819,75 @@ void FUN_140761f60(const std::vector<unsigned>& ids, int nState);
 
 // @0x140761f00
 // "id,id,..." -> FUN_140761f60.
+#ifndef MS2_GMS2
 void FUN_140761f00(const CStringW& strIds, int nState)
+#else   // MS2_GMS2
+// @gms 0x140433d60 ?FUN_140761f00@@YAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z
+void FUN_140761f00(const CStringW& strIds, int nState)
+#endif  // !MS2_GMS2
 {
+#ifndef MS2_GMS2
     std::vector<unsigned> ids;
     FUN_1402929a0(strIds, reinterpret_cast<std::vector<int>&>(ids), L",");
     FUN_140761f60(ids, nState);
+#else   // MS2_GMS2
+    // One function here: the list is split and sent, also when it is empty.
+    ATL::CAtlArray<int> ids;
+    {
+        int nPos = 0;
+        CStringW strId = strIds.Tokenize(L",", nPos);
+        while (!strId.IsEmpty())
+        {
+            ids.Add(_wtoi(strId));
+            strId = strIds.Tokenize(L",", nPos);
+        }
+    }
+    int nAction = 0;
+    switch (nState)
+    {
+    case 0:
+        nAction = 3;
+        break;
+    case 1:
+        nAction = 1;
+        break;
+    case 2:
+        nAction = 2;
+        break;
+    case 3:
+        nAction = 1;
+        break;
+    case 4:
+        nAction = 0;
+        break;
+    }
+    COutPacket packet(static_cast<int>(SendOp::Quest), 0);
+    packet.Encode1(5);
+    packet.Encode4(nAction);
+    packet.Encode4((int)ids.GetCount());
+    for (size_t i = 0; i < ids.GetCount(); i++)
+    {
+        packet.Encode4(ids[i]);
+        if (nAction != 0 && nAction != 3)
+        {
+            MS2Ptr<CQuestData> spData = GetQuestData(ids[i]);
+            int nCount = (int)(spData.get() ? spData->m_conditions.GetCount() : 0);
+            packet.Encode4(nCount);
+            for (int j = 0; j < nCount; j++)
+            {
+                if (nState == 3 || nState == 2)
+                    packet.Encode4((int)spData->m_conditions[j]->m_nGoal);
+                else
+                    packet.Encode4(0);
+            }
+        }
+    }
+    FUN_140710590(packet);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x140761f00, FUN_140761f00, 85, 0x1CC52EE5);
 
+#ifndef MS2_GMS2
 // @0x140761f60
 // The quest list request (packet 0x29 mode 5): the action of nState, the ids and, for the progress actions, the
 // condition goals of each quest (0 for the reset actions).
@@ -834,6 +938,7 @@ void FUN_140761f60(const std::vector<unsigned>& ids, int nState)
     FUN_140710590(packet);
 }
 MS2_REPLACE(0x140761f60, FUN_140761f60, 608, 0x6646476B);
+#endif  // !MS2_GMS2
 
 // @0x1407621d0
 Unk_QuestRewardCalc::Unk_QuestRewardCalc()
@@ -857,9 +962,13 @@ void FUN_1407622b0(int nQuestId, Unk_QuestRewardCalc& calc)
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if (!spData)
         return;
+#ifndef MS2_GMS2
     if (calc.m_enabled == 0)
         return;
     CQuestData::CompleteReward* pReward = &spData->m_complete;
+#else   // MS2_GMS2
+    CQuestData::CompleteReward* pReward = calc.m_enabled ? &spData->m_complete : &spData->m_accept;   // the rewards for accepting the quest
+#endif  // !MS2_GMS2
     if (pReward->m_relativeMeso != 0)
     {
         RewardContentsTable::Result result;
@@ -876,7 +985,7 @@ void FUN_1407622b0(int nQuestId, Unk_QuestRewardCalc& calc)
     }
     else
     {
-        calc.m_value = calc.m_enabled ? spData->m_complete.m_money : 0;
+        calc.m_value = calc.m_enabled ? spData->m_complete.m_money : 0 /*GMS2 spData->m_accept.m_money*/;
         calc.m_bonus = 0;
     }
     float fFactor = TSingleton<CGloabalFactor>::GetInstance()->GetMultiControlFactor(CGloabalFactor::MULTI_QUEST_REWARD_MESO, FUN_14074b050(spData.operator->()));
@@ -893,6 +1002,7 @@ void FUN_140762500(int nQuestId, Unk_QuestRewardCalc& calc)
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if (!spData)
         return;
+#ifndef MS2_GMS2
     __int64 nExp = 0;
     if (calc.m_enabled != 0)
     {
@@ -905,9 +1015,34 @@ void FUN_140762500(int nQuestId, Unk_QuestRewardCalc& calc)
         }
         nExp = (std::max)(nFixed, nRelative);
     }
+#else   // MS2_GMS2
+    __int64 nExp;
+    if (calc.m_enabled != 0)
+    {
+        __int64 nFixed = spData->m_complete.m_exp;
+        __int64 nRelative = 0;
+        if (spData->m_complete.m_relativeExp != -1)
+        {
+            nRelative = ((class CExpTable*)GetExpTable())->GetTypeValue(calc.m_level, spData->m_complete.m_relativeExp);
+            nRelative *= (double)spData->m_complete.m_38;
+        }
+        nExp = (std::max)(nFixed, nRelative);
+    }
+    else
+    {
+        __int64 nFixed = spData->m_accept.m_exp;
+        __int64 nRelative = 0;
+        if (spData->m_accept.m_relativeExp != -1)
+        {
+            nRelative = ((class CExpTable*)GetExpTable())->GetTypeValue(calc.m_level, spData->m_accept.m_relativeExp);
+            nRelative *= (double)spData->m_accept.m_38;
+        }
+        nExp = (std::max)(nFixed, nRelative);
+    }
+#endif  // !MS2_GMS2
     if (spData->m_50 != 5)
     {
-        int nExtra = calc.m_enabled ? spData->m_complete.m_rewardExpExtra : 0;
+        int nExtra = calc.m_enabled ? spData->m_complete.m_rewardExpExtra : 0 /*GMS2 spData->m_accept.m_rewardExpExtra*/;
         float fAdd = ((class CLua*)GetLuaClient())->CalcQuestRewardExpFactorRateByRank(FUN_14074b050(spData.operator->()), spData->m_50, nExtra, spData->m_4c);
         if (!IsNearlyEqual(fAdd, 0))
             nExp = ScaleValue(nExp, fAdd);
@@ -929,7 +1064,7 @@ void FUN_1407627a0(int nQuestId, Unk_QuestRewardCalc& calc)
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if (!spData)
         return;
-    calc.m_value = calc.m_enabled ? spData->m_complete.m_guildFund : 0;
+    calc.m_value = calc.m_enabled ? spData->m_complete.m_guildFund : 0 /*GMS2 spData->m_accept.m_guildFund*/;
     calc.m_bonus = 0;
     if (FUN_14074b050(spData.operator->()) == 6)
     {
@@ -946,7 +1081,7 @@ void FUN_1407628a0(int nQuestId, Unk_QuestRewardCalc& calc)
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if (!spData)
         return;
-    calc.m_value = calc.m_enabled ? spData->m_complete.m_guildExp : 0;
+    calc.m_value = calc.m_enabled ? spData->m_complete.m_guildExp : 0 /*GMS2 spData->m_accept.m_guildExp*/;
     calc.m_bonus = 0;
     if (FUN_14074b050(spData.operator->()) == 6)
     {
@@ -963,7 +1098,7 @@ void FUN_1407629a0(int nQuestId, Unk_QuestRewardCalc& calc)
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if (!spData)
         return;
-    calc.m_value = calc.m_enabled ? spData->m_complete.m_guildCoin : 0;
+    calc.m_value = calc.m_enabled ? spData->m_complete.m_guildCoin : 0 /*GMS2 spData->m_accept.m_guildCoin*/;
     calc.m_bonus = 0;
     if (FUN_14074b050(spData.operator->()) == 6)
     {
@@ -980,7 +1115,7 @@ void FUN_140762aa0(int nQuestId, Unk_QuestRewardCalc& calc)
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if (!spData)
         return;
-    calc.m_value = calc.m_enabled ? spData->m_complete.m_karma : 0;
+    calc.m_value = calc.m_enabled ? spData->m_complete.m_karma : 0 /*GMS2 spData->m_accept.m_karma*/;
     calc.m_bonus = 0;
 }
 MS2_REPLACE(0x140762aa0, FUN_140762aa0, 148, 0x1EEFAF27);
@@ -991,7 +1126,7 @@ void FUN_140762b40(int nQuestId, Unk_QuestRewardCalc& calc)
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if (!spData)
         return;
-    calc.m_value = calc.m_enabled ? spData->m_complete.m_lu : 0;
+    calc.m_value = calc.m_enabled ? spData->m_complete.m_lu : 0 /*GMS2 spData->m_accept.m_lu*/;
     calc.m_bonus = 0;
 }
 MS2_REPLACE(0x140762b40, FUN_140762b40, 148, 0xA36A513D);
@@ -1002,7 +1137,7 @@ void FUN_140762be0(int nQuestId, Unk_QuestRewardCalc& calc)
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if (!spData)
         return;
-    calc.m_value = calc.m_enabled ? spData->m_complete.m_menteeCoin : 0;
+    calc.m_value = calc.m_enabled ? spData->m_complete.m_menteeCoin : 0 /*GMS2 spData->m_accept.m_menteeCoin*/;
     calc.m_bonus = 0;
 }
 MS2_REPLACE(0x140762be0, FUN_140762be0, 148, 0xF48F2739);
@@ -1014,9 +1149,13 @@ void FUN_140762c80(int nQuestId, Unk_QuestRewardCalc& calc)
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if (!spData)
         return;
+#ifndef MS2_GMS2
     if (calc.m_enabled == 0)
         return;
     CQuestData::CompleteReward* pReward = &spData->m_complete;
+#else   // MS2_GMS2
+    CQuestData::CompleteReward* pReward = calc.m_enabled ? &spData->m_complete : &spData->m_accept;   // the rewards for accepting the quest
+#endif  // !MS2_GMS2
     if (pReward->m_useMainFamePoint == 0)
         return;
     int nKind = spData->m_50;
@@ -1230,8 +1369,10 @@ int FUN_140764480(MS2Ptr<CQuest> spQuest, int nMode)
     case 3:
         if (bRewarded)
             return 0;
+#ifndef MS2_GMS2
         if (bAbsent || bActive || bCompleted)
             return 2;
+#endif  // !MS2_GMS2
         break;
     }
     return 2;

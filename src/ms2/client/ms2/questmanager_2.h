@@ -213,3 +213,30 @@ MS2_CHECK_OFFSET(CQuestManager, m_dailyCounts, 0x1c0);
 MS2_CHECK_OFFSET(CQuestManager, m_weeklyCounts, 0x208);
 MS2_CHECK_OFFSET(CQuestManager, m_targets250, 0x250);
 MS2_CHECK_OFFSET(CQuestManager, m_quests260, 0x260);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CQuestManager__IsItemUsedByQuest
+inline int CQuestManager::IsItemUsedByQuest(MS2Ptr<CItem> item)
+{
+    PCBase* player = static_cast<PCBase*>(WorldService::GetInstance()->GetLocalPlayer());
+    if (player == 0) return 0;
+    ATL::CAtlArray<Unk_QuestItemLink> links;
+    GetQuestItemLinks(item, links);
+    return links.GetCount() != 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CQuestManager__GetQuestsFiltered
+int FUN_14074b050(CQuestData* data);
+inline void CQuestManager::GetQuestsFiltered(ATL::CAtlArray<MS2Ptr<CQuest>>& out, int state, int type, int group)
+{
+    for (POSITION pos = m_quests20.GetHeadPosition(); pos != 0; m_quests20.GetNext(pos)) {
+        MS2Ptr<CQuest> quest = m_quests20.GetValueAt(pos);
+        if (state != 4 && state != quest->GetState()) continue;
+        if (type != 11 && FUN_14074b050(quest->GetData().operator->()) != type) continue;
+        if (group != -1 && quest->GetData()->m_28 != group) continue;
+        out.Add(quest);
+    }
+}
+#endif
+#endif  // MS2_GMS2

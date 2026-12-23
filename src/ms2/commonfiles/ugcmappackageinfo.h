@@ -21,15 +21,24 @@ public:
     void LoadFromXml(void* pXmlNode);     // read one <cube> element (name invented)
 
     int m_nItemId;                          // +0x18 "itemID"
+#ifndef MS2_GMS2
     int m_nItemCount;                       // +0x1c "itemCount" (default 1)
+#endif  // !MS2_GMS2
     Unk_Int3 m_offsetCubePoint;             // +0x20 "offsetCubePoint3" ("x,y,z")
     float m_fRotation;                      // +0x2c "rotation"
     int m_nWallDir;                         // +0x30 "wallDir"
+#ifndef MS2_GMS2
     bool m_bNotPlace;                       // +0x34 "isNotPlace"
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(UGCMapPackageInfo, 0x38);
 MS2_CHECK_OFFSET(UGCMapPackageInfo, m_offsetCubePoint, 0x20);
 MS2_CHECK_OFFSET(UGCMapPackageInfo, m_bNotPlace, 0x34);
+#else   // MS2_GMS2
+MS2_GMS2_CHECK_SIZE(UGCMapPackageInfo, 0x30);
+MS2_GMS2_CHECK_OFFSET(UGCMapPackageInfo, m_offsetCubePoint, 0x1c);
+#endif  // !MS2_GMS2
 
 typedef MS2SvrPtr<UGCMapPackageInfo> UGCMapPackageInfoPtr;
 
@@ -53,3 +62,10 @@ typedef MS2SvrPtr<CUGCMapPackageData> UGCMapPackageDataPtr;
 UGCMapPackageDataPtr GetUGCMapPackageData(const CString& strName);     // cached lookup, loads on miss
 void ClearCache();                                           // clear the cache
 UGCMapPackageDataPtr LoadExportedUGCMap(const CString& strName);     // load from xml (inserts into the cache)
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_Int3__ctor
+inline Unk_Int3::Unk_Int3(int nx,int ny,int nz) { x=nx; y=ny; z=nz; }
+#endif
+#endif  // MS2_GMS2

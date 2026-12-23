@@ -31,7 +31,7 @@ public:
     void StopObserving();                                   // stop observing
     void FUN_14152a2f0(int n);                              // scenestategame packet 0x35
     void FUN_141524a80(bool bForce);                        // stop moving for a cast (scenestategame)
-    int FUN_141525480(int nSkillId, bool bRemap);           // the skill (switched by buffs) may be cast (as ms2/client/ms2/mypc.h)
+    int FUN_141525480(int nSkillId, bool /*GMS2 int*/ bRemap);           // the skill (switched by buffs) may be cast (as ms2/client/ms2/mypc.h)
     void SendHouseSetting(Unk_MyPCHouseSetting nKind, CStringW strValue, unsigned char bFlag);   // house setting (packet 0x37 0x18)
     class CSkillSystem* GetSkillSystem();                    // the skill slot set (skillslot.cpp, 0x141765de0 etc.)
     class StatePcGuideObjectController* GetStateController();    // the guide object controller (scenestategame 0x1417127b0)
@@ -71,6 +71,21 @@ public:
     int FUN_14152e060();                                    // 0x14152e060 the id of the actor held (state 0x20), else 0 (scenestategame 0x79)
     MS2Ptr<CHomePrivilege> GetHomePrivilege();                 // 0x140967010 the house privileges (+0x1628; scenestategame taxi)
 private:
-    char m_pad[0x1808 - 0xd40];                             // unrecovered members
+    char m_pad[0x1808 /*GMS2 0x2e78*/ - 0xd40 /*GMS2 0x1ae8*/];                             // unrecovered members
 };
 MS2_CHECK_SIZE(MyPC, 0x1808);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_GetMyPC
+class Unk_QueryObj { public: virtual ~Unk_QueryObj(); virtual void vf1(); virtual void vf2(); virtual void vf3(); virtual void vf4(); virtual bool FUN_x28(unsigned nId, void* pOut); };
+inline MyPC* GetMyPC(Unk_QueryObj* pObj)
+{
+    MyPC* pPC = 0;
+    if (pObj != 0 && pObj->FUN_x28(0x6200046, &pPC))
+        return pPC;
+    else
+        return 0;
+}
+#endif
+#endif  // MS2_GMS2

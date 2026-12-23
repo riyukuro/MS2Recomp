@@ -52,6 +52,14 @@ public:
 
 MS2Ptr<AScript> FUN_1409e7dc0(int nMovieId, const Scaleform::GFx::Value& v);
 
+#ifdef MS2_GMS2
+inline MS2Ptr<AScript> FUN_1409e7dc0(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<AScript> sp(new ASObj(v, nMovieId));
+    return sp;
+}
+#endif  // MS2_GMS2
+
 class CStateService   // C3: member view for the former free stand-ins
 {
 public:
@@ -68,13 +76,33 @@ public:
     float FUN_140b67d10();            // C3: was Unk_CameraManager::FUN_140b67d10
 };
 template <class T> class TSingleton;
+#ifndef MS2_GMS2
 template <> class TSingleton<CameraMgr> { public: static CameraMgr* GetInstance(); };         // 0x1409478c0, as in camera.h
+#else   // MS2_GMS2
+template <> class TSingleton<CameraMgr> { public: static CameraMgr* s_instance; static CameraMgr* GetInstance() { return s_instance; } };
+#endif  // !MS2_GMS2
 template <> class TSingleton<CStateService> { public: static CStateService* GetInstance(); };  // 0x140aa6d30, as in statemanager.h
 float FUN_1409f2430(CameraMgr* pCam);                   // distance
 void FUN_140ad4ff0(CameraMgr* pCam, float fValue);      // field of view
 void FUN_140b6bd30(void*);   // C3: was FUN_140b6bd30
 float Ceil(float f);                                   // ceilf
 void* GetActiveCamera();   // C3: was GetActiveCamera
+
+#ifdef MS2_GMS2
+// Bodies the global client expands in this unit.
+__forceinline int CameraMgr::FUN_140a18070() { return *(int*)((char*)this + 0x1b0); }
+__forceinline float FUN_1409f2430(CameraMgr* pCam)
+{
+    if (reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)pCam)->m_mode).get() != 0)
+        return reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)pCam)->m_mode)->vfunc_19();
+    return 0.0f;
+}
+__forceinline void FUN_140b6bd30(void* pCam)
+{
+    if (reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)pCam)->m_mode).get() != 0)
+        reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)pCam)->m_mode)->vfunc_10();
+}
+#endif  // MS2_GMS2
 
 
 // The manager's accessors defined in this unit (the first two are also declared, with void*, by unit_141274d10).
@@ -172,8 +200,12 @@ void UICameraDialog::vfunc_72()
                 CString strName("m_vAngle");
                 FUN_141032560(strName, FUN_141032e60(TSingleton<CameraMgr>::GetInstance()));
             }
+#ifndef MS2_GMS2
             float fOffset;
             FUN_141032d40(TSingleton<CameraMgr>::GetInstance()->GetTargetMode(), &fOffset, &fOffset);
+#else   // MS2_GMS2
+            float fOffset = *(float*)((char*)TSingleton<CameraMgr>::GetInstance()->GetTargetMode() + 0x64);
+#endif  // !MS2_GMS2
             {
                 CString strName("m_heightOffset");
                 FUN_141032560(strName, fOffset);

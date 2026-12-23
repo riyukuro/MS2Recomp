@@ -61,12 +61,20 @@ void SetChildText(const Scaleform::GFx::Value& root, CString strName, CStringW s
 #define MS2_ASCRIPT_INL_ASSERT(line, expression) \
     (void)((!!(expression)) || (_wassert(_CRT_WIDE(#expression), L"e:\\build\\kr\\22_04\\ms2code\\client\\gfxlib\\ascript.inl", (unsigned)(line)), 0))
 
+#ifndef MS2_GMS2
 #define SD_BIND(call, member, line) do { \
     call; \
     if (member == NULL) \
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", \
                                                   MS2_THIS_FILE, MS2_LINE(line), __FUNCTION__)); \
 } while (0)
+#else   // MS2_GMS2
+#define SD_BIND(call, member, line) do { \
+    call; \
+    if (member == NULL) \
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); \
+} while (0)
+#endif  // !MS2_GMS2
 
 // ---- the radio's MS2Ptr and child-binding COMDATs (first instantiated here) ----
 
@@ -91,6 +99,7 @@ template <> inline MS2Ptr<ASRadioButton>& MS2Ptr<ASRadioButton>::operator=(int)
 // @0x140e28fe0
 template <> inline bool MS2Ptr<ASRadioButton>::operator==(ASRadioButton* p) const { return m_p == p; }
 
+#ifndef MS2_GMS2
 // @0x140e28bc0
 template <> MS2Ptr<ASRadioButton> AScript::FUN_140e159f0<ASRadioButton>(const CString& strName)
 {
@@ -99,6 +108,11 @@ template <> MS2Ptr<ASRadioButton> AScript::FUN_140e159f0<ASRadioButton>(const CS
         return CreateRadioButton(m_nMovieId, v);
     return MS2Ptr<ASRadioButton>(0);
 }
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 // @0x140e28c80
 template <> MS2Ptr<ASRadioButton> AScript::FUN_140bbe640<ASRadioButton>(const CString& strName, MS2Ptr<ASRadioButton>& outChild)
 {
@@ -138,8 +152,12 @@ void UIDungeonSearchSelectDialog::OnLoadComplete()
     SD_BIND(m_30->FUN_140bbe640<ASButton>("m_okButton", m_okButton), m_okButton, 0x29);
     SD_BIND(m_page->FUN_140bc7340<ASScrollingList>("m_customList", m_list), m_list, 0x2b);
     if (!FUN_140c123f0((*m_page).FUN_1422bb890(), "m_listItem", 11, m_rows, 1))
+#ifndef MS2_GMS2
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                   MS2_THIS_FILE, MS2_LINE(0x2e), __FUNCTION__));
+#else   // MS2_GMS2
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     unsigned nZero = 0;
     m_roomOfRow.resize(m_rows.size(), nZero);
     m_okButton->FUN_1422c2a70(ParamsDelegate(this, &UIDungeonSearchSelectDialog::FUN_140e281f0), (void*)0);

@@ -107,6 +107,10 @@ public:
     void FUN_140f49d20();                       // FUN_140f48d80() on every mapped entity
 
     int m_68;                                            // +0x68 cache size (OnLoadComplete: createCache count)
+
+#ifdef MS2_GMS2
+    CStringA m_strAnchor;                                // GMS2 +0x70 anchor node name ("Eff_UI"); the rest is 8 further
+#endif  // MS2_GMS2
     CStringA m_70;                                       // +0x70 cache clip name ("entity_TamingBar", ...)
     CAtlList<MS2Ptr<Entity>> m_78;                       // +0x78 free entities
     CAtlMap<int, MS2Ptr<Entity>> m_a8;                   // +0xa8 actor id -> entity
@@ -121,6 +125,10 @@ MS2_CHECK_SIZE(UIHudEntity::TimerEntity, 0xa0);
 MS2_CHECK_OFFSET(UIHudEntity::TimerEntity, m_60, 0x60);
 MS2_CHECK_OFFSET(UIHudEntity::TimerEntity, m_68, 0x68);
 MS2_CHECK_SIZE(UIHudEntity, 0xf0);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(UIHudEntity, 0xf8);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(UIHudEntity, m_68, 0x68);
 MS2_CHECK_OFFSET(UIHudEntity, m_70, 0x70);
 MS2_CHECK_OFFSET(UIHudEntity, m_78, 0x78);

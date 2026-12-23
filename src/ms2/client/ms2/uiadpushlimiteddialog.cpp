@@ -90,6 +90,11 @@ bool FUN_140ebcc20(ATL::CAtlArray<int>& arrIds);                            // c
 bool FUN_140ebded0(MS2Ptr<TMarketBillDataParam> spParam, const TMarketBillDataParam::PaymentMap& mapPay);   // the bill dialog's buy
 bool GetBillTooltip(Scaleform::GFx::Value* pRetVal, ASData& data, MS2Ptr<TMarketBillDataParam> spParam);    // the bill dialog's tooltip
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIAdPushDialog*, FUN_140d61c00, UIAdPushDialog, int)
+#endif  // MS2_GMS2
+
 // ---- UIAdPushLimitedDialog ----
 
 // @0x140e01f50

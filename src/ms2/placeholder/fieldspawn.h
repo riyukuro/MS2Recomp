@@ -86,6 +86,23 @@ template<> struct Unk_SocketRef<Unk_FieldSpawnMap> {
     }
     static Unk_FieldSpawnMap* Create(void*) { return Value(InitRefCount(New(NULL))); }
 };
+#ifndef MS2_GMS2
 MS2_SOCKETPTR_BOXED(Unk_FieldSpawnMap)
+#else   // MS2_GMS2
+// As MS2_SOCKETPTR_BOXED, but taking a reference does not test the pointer a second time.
+template<> inline void Unk_SocketPtr<Unk_FieldSpawnMap>::AddRefImpl(void*) const
+{
+    Reference(CONTAINING_RECORD(p, TPtredDummy<Unk_FieldSpawnMap>, value));
+}
+template<> inline void Unk_SocketPtr<Unk_FieldSpawnMap>::ReleaseImpl(void*)
+{
+    CPtred* base = Unk_SocketRef<Unk_FieldSpawnMap>::Base(p);
+    if (CPtred::ReleasePtred(base) == 0)
+    {
+        Reference(base);
+        CPtred::DeletePtred(base);
+    }
+}
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(TPtredDummy<Unk_FieldSpawnMap>,0x48);
 MS2_CHECK_OFFSET(TPtredDummy<Unk_FieldSpawnMap>,value,0x18);

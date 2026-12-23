@@ -68,3 +68,33 @@ private:
 MS2_CHECK_OFFSET(UIAlignWidgetManager, m_bLayoutPending, 0x0c);
 MS2_CHECK_OFFSET(UIAlignWidgetManager, m_listWidgets, 0x18);
 MS2_CHECK_SIZE(UIAlignWidgetManager, 0x48);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UIAlignWidgetManager__HasWidgetForEntity
+inline int UIAlignWidgetManager::HasWidgetForEntity(UISwfEntity* pEntity, int bAny)
+{
+    if (pEntity == NULL)
+        return 0;
+    POSITION pos = m_listWidgets.GetHeadPosition();
+    while (pos != NULL)
+    {
+        MS2Ptr<UIAlignWidget> spWidget = m_listWidgets.GetNext(pos);
+        if (spWidget.get() != NULL)
+        {
+            int bHolds = spWidget->FUN_1422e65a0(pEntity->GetTypeName(), bAny);
+            if (bHolds != 0)
+                return 1;
+        }
+    }
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UIAlignWidgetManager__RequestLayout
+inline void UIAlignWidgetManager::RequestLayout(int bAny)
+{
+    m_bLayoutPending = 1;
+    m_nLayoutArg = bAny;
+}
+#endif
+#endif  // MS2_GMS2

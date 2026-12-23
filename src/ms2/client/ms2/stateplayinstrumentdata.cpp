@@ -44,9 +44,15 @@
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x64];
     int m_n64;                                               // +0x64
     char m_pad_68[0xb8 - 0x68];
+#else   // MS2_GMS2
+    char m_pad_00[0x24];
+    int m_n64;   // +0x24
+    char m_pad_28[0xc0];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_n64, 0x64);
 

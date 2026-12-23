@@ -307,7 +307,11 @@ public:
   short m_1ac;
   __int64 m_1b0;
   ATL::CAtlList<__int64> m_1b8, m_1e8;
+#ifndef MS2_GMS2
   CString m_218;
+#else   // MS2_GMS2
+  static CString m_218;   // not a member in GMS2
+#endif  // !MS2_GMS2
   ATL::CAtlArray<MS2Ptr<CItem>> m_220, m_240, m_260;
   __int64 m_280, m_288;
   CLockCriticalSection m_290;

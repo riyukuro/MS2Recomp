@@ -29,7 +29,9 @@
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/itemdatatable.h"
 
+#ifndef MS2_GMS2
 template<> EquipColorInfo* Unk_SocketRef<EquipColorInfo>::Create(void*) { return static_cast<EquipColorInfo*>(InitRefCount(New(NULL))); }
+#endif  // !MS2_GMS2
 
 // ---- out-of-unit callees ----
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
@@ -68,6 +70,7 @@ static int FUN_14059c020(Vector3 a, Vector3 b)
     return 0;
 }
 
+#ifndef MS2_GMS2
 // ---- EquipColorInfo ----
 
 // @0x140598b80
@@ -444,9 +447,236 @@ int CItemExtraData::FUN_14059d140() const
     return m_nKind;
 }
 MS2_REPLACE_METHOD(0x14059D140, CItemExtraData, FUN_14059d140, 14, 0xD26D6807);
+#else   // MS2_GMS2
+// ---- CItemExtraData ----
+
+// @gms 0x140364d30 ??0CItemExtraData@@QEAA@XZ
+CItemExtraData::CItemExtraData()
+    : m_n24(-1), m_n28(0), m_nPick(-1), m_nKind(0)
+{
+    memset(m_aRgb, 0, sizeof(m_aRgb));
+}
+
+// @gms 0x140364d70 ??1CItemExtraData@@UEAA@XZ
+CItemExtraData::~CItemExtraData()
+{
+}
+
+// @gms 0x140364d90 ?vfunc_1@CItemExtraData@@UEAAHPEBV1@@Z
+int CItemExtraData::vfunc_1(const CItemExtraData* pOther)
+{
+    if (!HasSameKindAndRgb(pOther))
+        return 0;
+    if (!vfunc_2(pOther))
+        return 0;
+    return 1;
+}
+
+// @gms 0x140364df0 ?vfunc_2@CItemExtraData@@UEAAHPEBV1@@Z
+int CItemExtraData::vfunc_2(const CItemExtraData* pOther)
+{
+    if (m_nKind != pOther->m_nKind)
+        return 0;
+    if (m_nPick != pOther->m_nPick)
+        return 0;
+    return 1;
+}
+
+// @gms 0x140364e10 ?vfunc_4@CItemExtraData@@UEAAXPEAVCItemData@@@Z
+void CItemExtraData::vfunc_4(CItemData* pData)
+{
+    InitColorsFromPalette(pData);
+    m_nPick = -1;
+}
+
+// @gms 0x140364eb0 ?vfunc_3@CItemExtraData@@UEAAXPEBV1@@Z
+void CItemExtraData::vfunc_3(const CItemExtraData* pOther)
+{
+    if (pOther != 0)
+    {
+        for (int i = 0; i < 3; i++)
+            m_aRgb[i] = pOther->m_aRgb[i];
+        m_n24 = pOther->m_n24;
+        m_n28 = pOther->m_n28;
+    }
+    m_nPick = pOther->m_nPick;
+}
+
+// @gms 0x140364ee0 ?vfunc_5@CItemExtraData@@UEAAXAEAVCOutputStream@@@Z
+void CItemExtraData::vfunc_5(COutputStream& os)
+{
+    for (int i = 0; i < 3; i++)
+        os.WriteInt32(m_aRgb[i]);
+    os.WriteInt32(m_n24);
+    os.WriteInt32(m_n28);
+}
+
+// @gms 0x140364f50 ?vfunc_6@CItemExtraData@@UEAAXAEAVCInputStream@@@Z
+void CItemExtraData::vfunc_6(CInputStream& is)
+{
+    m_nPick = -1;
+    for (int i = 0; i < 3; i++)
+        m_aRgb[i] = is.ReadInt32();
+    m_n24 = is.ReadInt32();
+    m_n28 = is.ReadInt32();
+}
+
+// @gms 0x140364fd0 ?vfunc_7@CItemExtraData@@UEAAXAEAVCOutputStream@@@Z
+void CItemExtraData::vfunc_7(COutputStream& os)
+{
+    for (int i = 0; i < 3; i++)
+        os.WriteInt32(m_aRgb[i]);
+    os.WriteInt32(m_n24);
+    os.WriteInt32(m_n28);
+}
+
+// @gms 0x140365040 ?vfunc_8@CItemExtraData@@UEAAXAEAVCInputStream@@@Z
+void CItemExtraData::vfunc_8(CInputStream& is)
+{
+    for (int i = 0; i < 3; i++)
+        m_aRgb[i] = is.ReadInt32();
+    m_n24 = is.ReadInt32();
+    m_n28 = is.ReadInt32();
+}
+
+// @gms 0x1403650b0 ?IsSameColor@CItemExtraData@@QEAA_NAEBVItemColorEx@@V?$MS2Ptr@VCItemData@@@@@Z
+bool CItemExtraData::IsSameColor(const ItemColorEx& kColor, MS2Ptr<CItemData> spData)
+{
+    return MatchesColor(kColor, spData) == 1;
+}
+
+// @gms 0x1403651f0 ?MatchesColor@CItemExtraData@@QEAAHAEBVItemColorEx@@V?$MS2Ptr@VCItemData@@@@@Z
+int CItemExtraData::MatchesColor(const ItemColorEx& kColor, MS2Ptr<CItemData> spData)
+{
+    int nResult = 1;
+    for (unsigned i = 0; i < 3; i++)
+    {
+        if (m_aRgb[i] != kColor.m_aValues[i])
+        {
+            nResult = 0;
+            break;
+        }
+    }
+    if (nResult == 0 && kColor.m_nId == 100000000)
+    {
+        if (spData == 0 || spData->IsFaceModel())
+        {
+            if (m_aRgb[0] == kColor.m_n30 && m_aRgb[1] == kColor.m_aValues[1] && m_aRgb[2] == kColor.m_n34)
+                nResult = 1;
+        }
+    }
+    return nResult;
+}
+
+// @gms 0x1403652e0 ?HasSameKindAndRgb@CItemExtraData@@QEAAHPEBV1@@Z
+int CItemExtraData::HasSameKindAndRgb(const CItemExtraData* pOther)
+{
+    if (m_nKind != pOther->m_nKind)
+        return 0;
+    for (unsigned i = 0; i < 3; i++)
+    {
+        if (pOther->m_aRgb[i] != m_aRgb[i])
+            return 0;
+    }
+    return 1;
+}
+
+// @gms 0x140365320 ?FUN_140599970@CItemExtraData@@QEAAHPEBV1@@Z
+int CItemExtraData::FUN_140599970(const CItemExtraData* pOther)
+{
+    if (m_nKind != pOther->m_nKind)
+        return 0;
+    for (unsigned i = 0; i < 3; i++)
+    {
+        if (pOther->m_aRgb[i] != m_aRgb[i])
+            return 0;
+    }
+    return 1;
+}
+
+// @gms 0x140365360 ?InitColorsFromPalette@CItemExtraData@@QEAAXPEAVCItemData@@@Z
+void CItemExtraData::InitColorsFromPalette(CItemData* pData)
+{
+    if (pData == 0 || pData->customize.colorPalette == 0)
+        return;
+    MS2Ptr<ItemColorEx> spColor = CItemDataTable::GetPaletteColorOrRandom(pData->customize.colorPalette, pData->customize.defaultColorIndex);
+    if (spColor)
+        SetSlotColor(spColor.get(), false);
+}
+
+// @gms 0x1403653f0 ?SetSlotColor@CItemExtraData@@QEAAXPEBVItemColorEx@@_N@Z
+void CItemExtraData::SetSlotColor(const ItemColorEx* pColor, bool bExtra)
+{
+    for (int i = 0; i < 3; i++)
+        m_aRgb[i] = pColor->m_aValues[i];
+    m_n24 = pColor->m_nColor;
+    m_n28 = pColor->m_nId;
+    if (bExtra)
+    {
+        m_aRgb[0] = pColor->m_n30;
+        m_aRgb[2] = pColor->m_n34;
+    }
+}
+
+// @gms 0x140365430 ?SetSlotRgbFromArray@CItemExtraData@@QEAAXAEAV?$CAtlArray@HV?$CElementTraits@H@ATL@@@ATL@@@Z
+void CItemExtraData::SetSlotRgbFromArray(ATL::CAtlArray<int>& aValues)
+{
+    size_t nCount = aValues.GetCount() < 3 ? aValues.GetCount() : 3;
+    for (size_t i = 0; i < nCount; i++)
+        m_aRgb[i] = aValues[i];
+    m_n24 = -1;
+    m_n28 = 0;
+}
+
+// @gms 0x140365490 ?SetSlotRgbComponent@CItemExtraData@@QEAAXHAEBH@Z
+void CItemExtraData::SetSlotRgbComponent(int nIndex, const int& nValue)
+{
+    if (nIndex < 0 || nIndex >= 3)
+        return;
+    m_aRgb[nIndex] = nValue;
+    m_n24 = -1;
+    m_n28 = 0;
+}
+
+// @gms 0x1403654c0 ?GetCurrentRgbComponent@CItemExtraData@@QEAAHI@Z
+int CItemExtraData::GetCurrentRgbComponent(unsigned nIndex)
+{
+    if (nIndex >= 3)
+        return 0;
+    return m_aRgb[nIndex];
+}
+
+// @gms 0x1403654e0 ?GetSlotColorId@CItemExtraData@@QEAAHXZ
+int CItemExtraData::GetSlotColorId()
+{
+    return m_n24;
+}
+
+// @gms 0x1403654f0 ?GetSlotPaletteId@CItemExtraData@@QEAAHXZ
+int CItemExtraData::GetSlotPaletteId()
+{
+    return m_n28;
+}
+
+// @gms 0x140365500 ?SetPick@CItemExtraData@@QEAAXH@Z
+void CItemExtraData::SetPick(int n)
+{
+    m_nPick = n;
+}
+
+// @gms 0x140365510 ?GetPick@CItemExtraData@@QEAAHXZ
+int CItemExtraData::GetPick()
+{
+    return m_nPick;
+}
+#endif  // !MS2_GMS2
 
 // ---- CDecalExtraData ----
 
+
+#ifdef MS2_GMS2
+// @gms 0x140365520 ??0CDecalExtraData@@QEAA@XZ
+#endif  // MS2_GMS2
 // @0x14059a400
 CDecalExtraData::CDecalExtraData()
 {
@@ -467,6 +697,7 @@ static float FUN_14059d110(CharacterDecalData* p) { return p->unknown20; }
 // @0x14059d120
 static float FUN_14059d120(CharacterDecalData* p) { return p->unknown24; }
 
+#ifndef MS2_GMS2
 // @0x14059a480
 void CDecalExtraData::vfunc_4(CItemData* pData)
 {
@@ -492,6 +723,33 @@ void CDecalExtraData::vfunc_4(CItemData* pData)
             m_f60 = pData->GetModelOrEmpty()->GetGroup(0)->GetRandomScale(0);
     }
 }
+#else   // MS2_GMS2
+// @gms 0x140365570 ?vfunc_4@CDecalExtraData@@UEAAXPEAVCItemData@@@Z
+void CDecalExtraData::vfunc_4(CItemData* pData)
+{
+    CItemExtraData::vfunc_4(pData);
+    MS2Ptr<CharacterDecalData> spDecal = GetItemDecalData(pData->model.id);
+    if (spDecal)
+    {
+        m_f58 = spDecal->GetX();
+        m_f5c = spDecal->GetY();
+        m_f64 = spDecal->GetAngle();
+        m_f60 = spDecal->GetScale();
+        if (!spDecal->customs.IsEmpty())
+        {
+            int nCount = (int)spDecal->customs.GetCount();
+            int r = rand() % nCount;
+            m_nPick = r;
+            const ModelDecalCustom& kCustom = spDecal->customs[r];
+            m_f58 = kCustom.position.x;
+            m_f5c = kCustom.position.y;
+            m_f64 = kCustom.rotation.z;
+        }
+        if (pData->model.GetGroupCount() > 0)
+            m_f60 = pData->model.GetGroup(0)->GetRandomScale(0);
+    }
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14059A480, CDecalExtraData, vfunc_4, 408, 0x409B00C4);
 
 // @0x14059a620
@@ -551,6 +809,10 @@ MS2_REPLACE_METHOD(0x14059A7D0, CDecalExtraData, vfunc_2, 192, 0x5E8EF508);
 
 // ---- CHairExtraData ----
 
+
+#ifdef MS2_GMS2
+// @gms 0x140365880 ??0CHairExtraData@@QEAA@XZ
+#endif  // MS2_GMS2
 // @0x14059a8a0
 CHairExtraData::CHairExtraData()
 {
@@ -585,6 +847,7 @@ void CHairExtraData::ClampScales()
 }
 MS2_REPLACE_METHOD(0x14059AA20, CHairExtraData, ClampScales, 111, 0x557560E6);
 
+#ifndef MS2_GMS2
 // @0x14059aaa0
 void CHairExtraData::vfunc_4(CItemData* pData)
 {
@@ -615,10 +878,46 @@ void CHairExtraData::vfunc_4(CItemData* pData)
     m_bUseScale = 1;
     m_bUsePt2 = 1;
     m_bUsePt1 = 1;
-    m_bUseScale = pData->FUN_14053ec70()->FUN_140547130();
-    m_bUsePt1 = pData->FUN_14053ec70()->FUN_140547170();
+    m_bUseScale = pData->FUN_14053ec70()->FUN_140547130 /*GMS2 HasScale*/();
+    m_bUsePt1 = pData->FUN_14053ec70()->FUN_140547170 /*GMS2 HasTranslation*/();
     m_bUsePt2 = m_bUsePt1;
 }
+#else   // MS2_GMS2
+// @gms 0x140365920 ?vfunc_4@CHairExtraData@@UEAAXPEAVCItemData@@@Z
+void CHairExtraData::vfunc_4(CItemData* pData)
+{
+    CItemExtraData::vfunc_4(pData);
+    if (pData->model.groups.IsEmpty())
+        return;
+    const ModelGroup* pGroup = pData->model.GetGroup(0);
+    int nPick = -1;
+    int nSlot = 0;
+    for (unsigned i = 0; i < pGroup->parts.GetCount() && nSlot < 2; i++)
+    {
+        const ModelPart* pPart = &pGroup->parts[i];
+        if (pPart->pony != 0 && !pPart->customs.IsEmpty())
+        {
+            size_t nCount = pPart->customs.GetCount();
+            if (nPick == -1)
+                nPick = (int)(rand() % nCount);
+            m_nPick = nPick;
+            const ModelDecalCustom& kCustom = pPart->customs[nPick];
+            m_aPt1[nSlot] = *(const Vector3*)&kCustom.position;
+            m_aPt2[nSlot] = *(const Vector3*)&kCustom.rotation;
+            nSlot++;
+        }
+    }
+    for (int i = 0; i < 2; i++)
+        m_fScale[i] = pGroup->GetFloatList(i)->GetRandomValue();
+    ClampScales();
+    m_bUseScale = 1;
+    m_bUsePt2 = 1;
+    m_bUsePt1 = 1;
+    m_bUseScale = pData->customize.HasScale();
+    m_bUsePt1 = pData->customize.HasTranslation();
+    m_bUsePt2 = m_bUsePt1;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14059AAA0, CHairExtraData, vfunc_4, 619, 0x92D8C0B2);
 
 // @0x14059ad20
@@ -709,6 +1008,10 @@ MS2_REPLACE_METHOD(0x14059B1E0, CHairExtraData, vfunc_2, 348, 0xD1770D42);
 
 // ---- CCapExtraData ----
 
+
+#ifdef MS2_GMS2
+// @gms 0x140366080 ??0CCapExtraData@@QEAA@XZ
+#endif  // MS2_GMS2
 // @0x14059b350
 CCapExtraData::CCapExtraData()
 {
@@ -731,6 +1034,7 @@ CCapExtraData::CCapExtraData()
     m_f58 = 0;
 }
 
+#ifndef MS2_GMS2
 // @0x14059b580
 void CCapExtraData::vfunc_4(CItemData* pData)
 {
@@ -759,6 +1063,36 @@ void CCapExtraData::vfunc_4(CItemData* pData)
     }
     m_f58 = pGroup->GetFloatList(0)->GetRandomValue();
 }
+#else   // MS2_GMS2
+// @gms 0x1403660e0 ?vfunc_4@CCapExtraData@@UEAAXPEAVCItemData@@@Z
+void CCapExtraData::vfunc_4(CItemData* pData)
+{
+    CItemExtraData::vfunc_4(pData);
+    if (pData->model.groups.IsEmpty())
+        return;
+    const ModelGroup* pGroup = pData->model.GetGroup(0);
+    for (unsigned int i = 0; i < 1; i++)
+    {
+        if (i >= pGroup->parts.GetCount())
+            continue;
+        const ModelPart* pPart = &pGroup->parts[i];
+        if (!pPart->customs.IsEmpty())
+        {
+            int nIdx = (int)(rand() % pPart->customs.GetCount());
+            const ModelDecalCustom& kCustom = pPart->customs[nIdx];
+            m_aPt0[i] = *(const Vector3*)&kCustom.position;
+            m_aPt1[i] = *(const Vector3*)&kCustom.rotation;
+            m_nPick = nIdx;
+        }
+        if (!pPart->points.IsEmpty())
+        {
+            int nIdx = (int)(rand() % pPart->points.GetCount());
+            m_aPt3[i] = *(const Vector3*)&pPart->points[nIdx];
+        }
+    }
+    m_f58 = pGroup->GetFloatList(0)->GetRandomValue();
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14059B580, CCapExtraData, vfunc_4, 558, 0x209EDBB1);
 
 // @0x14059b7c0
@@ -894,4 +1228,6 @@ CStringW FUN_14059dbe0(int nGroup)
     }
 }
 
+#ifndef MS2_GMS2
 template class std::vector<Unk_SocketPtr<EquipColorInfo> >;
+#endif  // !MS2_GMS2

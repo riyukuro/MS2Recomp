@@ -132,7 +132,12 @@ typedef std::vector<Unk_XmlNode*> Unk_ElemArray;   // ctor 0x140163e20, dtor 0x1
 void FUN_14028faa0(struct Unk_XmlElement*, char const*, char const*, std::vector<struct Unk_XmlElement*>&);
 
 void LoadQuestTalks(CStringA path);
+#ifndef MS2_GMS2
 void LoadNpcTalks(CStringA path);
+#else   // MS2_GMS2
+void LoadNpcTalks(int nNpcId);     // one file per npc
+CString GetNpcScriptPath(int nNpcId);   // Script/Npc/<%08d>.xml
+#endif  // !MS2_GMS2
 void FUN_140859160(Unk_ScriptXmlNode* pNode, TalkPtr script);
 void FUN_140859320(Unk_ScriptXmlNode* pNode, TalkPtr script);
 void FUN_1408559b0();
@@ -144,7 +149,11 @@ TalkArrayPtr GetNpcMonologues(int nNpcId);
 MS2_TALKSCRIPT_STATIC TalkPickMap s_pick[2];                         // 0x143ab1ea0 [0] select, [1] job: npc id -> talk
 MS2_TALKSCRIPT_STATIC ATL::CAtlMap<int, TalkArrayPtr> s_npcAlt;    // 0x143ab1e10 npc id -> monologues
 MS2_TALKSCRIPT_STATIC ATL::CAtlMap<int, TalkArrayPtr> s_npcTalks;  // 0x143ab1dc0 npc id -> talks
+#ifndef MS2_GMS2
 MS2_TALKSCRIPT_STATIC ATL::CAtlArray<CachePtr> s_npcFiles;         // 0x143ab1e78 loaded Script/Npc files
+#else   // MS2_GMS2
+MS2_TALKSCRIPT_STATIC ATL::CAtlMap<int, CachePtr> s_npcFiles;      // npc id -> loaded Script/Npc file
+#endif  // !MS2_GMS2
 MS2_TALKSCRIPT_STATIC ATL::CAtlMap<int, TalkIdMapPtr> s_questTalks;// 0x143ab1d70 quest id -> talks by id
 MS2_TALKSCRIPT_STATIC ATL::CAtlArray<CachePtr> s_questFiles;       // 0x143ab1e58 loaded Script/Quest files
 MS2_TALKSCRIPT_STATIC CLockCriticalSection s_lock;                 // 0x143ab1d40
@@ -153,12 +162,14 @@ MS2_TALKSCRIPT_STATIC bool s_valid;                                // 0x143ab1d3
 // @0x14085aa40
 static void CheckValid()
 {
+#ifndef MS2_GMS2
     if (!s_valid)
     {
         CString msg;
         msg.Format("%s is not initialized", (const char*)ToCString(typeid(CTalkScript).name(), 0));
         MessageBoxA(0, msg, "Error", 0);
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x14085ed60
@@ -264,6 +275,7 @@ int FUN_140855cd0(unsigned char nFlags)
 }
 
 // @0x140857330
+#ifndef MS2_GMS2
 TalkArrayPtr GetNpcTalks(int nNpcId)
 {
     CheckValid();
@@ -301,8 +313,22 @@ TalkArrayPtr GetNpcTalks(int nNpcId)
     }
     return TalkArrayPtr(0);
 }
+#else   // MS2_GMS2
+// The global client never looks for changed files.
+TalkArrayPtr GetNpcTalks(int nNpcId)
+{
+    TalkArrayPtr result(0);
+    if (Unk_LockGuard guard = s_lock) {} else
+    {
+        if (s_npcTalks.Lookup(nNpcId, result))
+            return result;
+    }
+    return TalkArrayPtr(0);
+}
+#endif  // !MS2_GMS2
 
 // @0x140857660
+#ifndef MS2_GMS2
 TalkArrayPtr GetNpcMonologues(int nNpcId)
 {
     CheckValid();
@@ -340,6 +366,19 @@ TalkArrayPtr GetNpcMonologues(int nNpcId)
     }
     return TalkArrayPtr(0);
 }
+#else   // MS2_GMS2
+// The global client never looks for changed files.
+TalkArrayPtr GetNpcMonologues(int nNpcId)
+{
+    TalkArrayPtr result(0);
+    if (Unk_LockGuard guard = s_lock) {} else
+    {
+        if (s_npcAlt.Lookup(nNpcId, result))
+            return result;
+    }
+    return TalkArrayPtr(0);
+}
+#endif  // !MS2_GMS2
 
 // @0x140855d10
 int HasNpcTalks(int nNpcId)
@@ -399,6 +438,7 @@ TalkPtr FUN_140856af0(int nNpcId, int nTalkId)
 }
 
 // @0x140856c50
+#ifndef MS2_GMS2
 TalkPtr GetNpcPickTalk(int nNpcId, int nKind)
 {
     CheckValid();
@@ -436,6 +476,19 @@ TalkPtr GetNpcPickTalk(int nNpcId, int nKind)
     }
     return TalkPtr(0);
 }
+#else   // MS2_GMS2
+// The global client never looks for changed files.
+TalkPtr GetNpcPickTalk(int nNpcId, int nKind)
+{
+    TalkPtr result(0);
+    if (Unk_LockGuard guard = s_lock) {} else
+    {
+        if (s_pick[nKind].Lookup(nNpcId, result))
+            return result;
+    }
+    return TalkPtr(0);
+}
+#endif  // !MS2_GMS2
 
 // @0x140856fa0
 TalkPtr FUN_140856fa0(int nNpcId, int nState)
@@ -485,6 +538,7 @@ void FUN_1408572b0()
 }
 
 // @0x1408564b0
+#ifndef MS2_GMS2
 TalkPtr FindQuestTalk(int nQuestId, int nTalkId)
 {
     CheckValid();
@@ -520,6 +574,20 @@ TalkPtr FindQuestTalk(int nQuestId, int nTalkId)
         return result;
     }
 }
+#else   // MS2_GMS2
+TalkPtr FindQuestTalk(int nQuestId, int nTalkId)
+{
+    TalkPtr result(0);
+    TalkIdMapPtr talks(0);
+    if (Unk_LockGuard guard = s_lock) { __assume(0); } else
+    {
+        if (!s_questTalks.Lookup(nQuestId, talks))
+            return TalkPtr(0);
+        talks->Lookup(nTalkId, result);
+        return result;
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x140855ed0
 TalkPtr FUN_140855ed0(int nQuestId, int nTier, int nJob)
@@ -529,6 +597,7 @@ TalkPtr FUN_140855ed0(int nQuestId, int nTier, int nJob)
     TalkIdMapPtr talks(0);
     if (Unk_LockGuard guard = s_lock) {} else
     {
+#ifndef MS2_GMS2
         BOOL bChanged = FALSE;
         for (unsigned i = 0; i < s_questFiles.GetCount(); i++)
         {
@@ -550,6 +619,7 @@ TalkPtr FUN_140855ed0(int nQuestId, int nTier, int nJob)
             if (!s_questTalks.Lookup(nQuestId, talks))
                 return TalkPtr(0);
         }
+#endif  // !MS2_GMS2
         if (!s_questTalks.Lookup(nQuestId, talks))
             return TalkPtr(0);
         int low = 0;
@@ -668,6 +738,7 @@ void LoadQuestTalks(CStringA path)
 }
 
 // @0x140858440
+#ifndef MS2_GMS2
 void LoadNpcTalks(CStringA path)
 {
     Unk_CriticalSectionLock lock(s_lock, 1);
@@ -781,6 +852,91 @@ void LoadNpcTalks(CStringA path)
         }
     }
 }
+#else   // MS2_GMS2
+// The global client has one file per npc, and does not make up a talk for an npc without <select>.
+// @gms 0x1404921d0 ?LoadNpcTalks@@YAXH@Z
+void LoadNpcTalks(int nNpcId)
+{
+    TiXmlDocument doc;
+    CString path = GetNpcScriptPath(nNpcId);
+    if (!GetFileSystem()->LoadXmlFile(&doc, path, 0, true, false))
+        return;
+    Unk_ScriptXmlNode* root = ((class Unk_ScriptXmlNode*)((class Unk_XmlNode*)(void*)(&doc))->FirstChild("ms2"));
+    if (!root)
+    {
+        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", path);
+        return;
+    }
+    CachePtr cache(0);
+    {
+        Unk_CriticalSectionLock lock(s_lock, 1);
+        if (!s_npcFiles.Lookup(nNpcId, cache))
+        {
+            cache = new CCacheData();
+            s_npcFiles.SetAt(nNpcId, cache);
+        }
+    }
+    cache->SetPath(path);
+    {
+        TalkArrayPtr talks(Unk_GrNewTag(0));
+        Unk_ElemArray scriptNodes;
+        FUN_14028faa0((struct Unk_XmlElement*)root, "script", "id", (std::vector<struct Unk_XmlElement*>&)scriptNodes);
+        for (unsigned __int64 i = 0; i < scriptNodes.size(); i++)
+        {
+            Unk_ScriptXmlNode* node = (Unk_ScriptXmlNode*)scriptNodes[i];
+            TalkPtr script(new CTalkScript());
+            script->m_npcId = nNpcId;
+            XmlGetAttr((class TiXmlElement*)(node), "id", script->m_id);
+            XmlGetAttr((class TiXmlElement*)(node), "tag", script->m_tag);
+            {
+                CStringA gotoIds = Unk_ReadString((class Unk_XmlNode*)(node), "gotoConditionTalkID", "");
+                if (gotoIds.GetLength() != 0)
+                    XmlSplit(gotoIds, script->m_gotoConditionTalkIds, ",");
+            }
+            FUN_140859160(node, script);
+            talks->Add(script);
+        }
+        Unk_CriticalSectionLock lock(s_lock, 1);
+        if (talks->GetCount() > 0)
+            s_npcTalks.SetAt(nNpcId, talks);
+    }
+    {
+        TalkArrayPtr monologues(Unk_GrNewTag(0));
+        for (Unk_ScriptXmlNode* node = ((class Unk_ScriptXmlNode*)((class Unk_XmlNode*)(void*)(root))->FirstChild("monologue")); node != 0; node = ((class Unk_ScriptXmlNode*)((class Unk_XmlNode*)(class Unk_ScriptXmlNode*)(node))->NextSibling("monologue")))
+        {
+            if (!IsElementAvailable((struct Unk_XmlElement*)(node)))
+                continue;
+            TalkPtr script(new CTalkScript());
+            script->m_npcId = nNpcId;
+            XmlGetAttr((class TiXmlElement*)(node), "id", script->m_id);
+            XmlGetAttr((class TiXmlElement*)(node), "tag", script->m_tag);
+            FUN_140859320(node, script);
+            monologues->Add(script);
+        }
+        Unk_CriticalSectionLock lock(s_lock, 1);
+        if (monologues->GetCount() > 0)
+            s_npcAlt.SetAt(nNpcId, monologues);
+    }
+
+    const char* kinds[2] = { "select", "job" };
+    for (int k = 0; k < 2; k++)
+    {
+        Unk_ElemArray nodes;
+        FUN_14028faa0((struct Unk_XmlElement*)root, kinds[k], "id", (std::vector<struct Unk_XmlElement*>&)nodes);
+        if (nodes.size() != 0)
+        {
+            Unk_ScriptXmlNode* node = (Unk_ScriptXmlNode*)nodes[0];
+            TalkPtr script(new CTalkScript());
+            script->m_npcId = nNpcId;
+            XmlGetAttr((class TiXmlElement*)(node), "id", script->m_id);
+            XmlGetAttr((class TiXmlElement*)(node), "tag", script->m_tag);
+            FUN_140859160(node, script);
+            Unk_CriticalSectionLock lock(s_lock, 1);
+            s_pick[k].SetAt(nNpcId, script);
+        }
+    }
+}
+#endif  // !MS2_GMS2
 
 // Tells every content which npc / quest it belongs to.
 // @0x1408559b0
@@ -835,9 +991,15 @@ void LoadTalkScripts()
         for (size_t i = 0; i < files.GetCount(); i++)
         {
             CString name = FUN_14028d3c0(files[i]);
+#ifndef MS2_GMS2
             ToLower(name);
             if (name.Find("npcscript", 0) == 0)
                 LoadNpcTalks(files[i]);
+#else   // MS2_GMS2
+            int nNpcId = atoi(name);
+            if (nNpcId != 0)
+                LoadNpcTalks(nNpcId);
+#endif  // !MS2_GMS2
         }
     }
     SetValid(true);
@@ -916,4 +1078,6 @@ int GetTalkButtonSet(TalkPtr script, int nFlags, int nNpcId, int nPage)
 // MS2-RANGE: 0x142c9c580-0x142c9c5a0 .text$yd
 
 // Retain the original move-like copy COMDAT after LoadTalkScripts uses the const copy.
+#ifndef MS2_GMS2
 template TPtrValue<TalkIdMap>::TPtrValue(TPtrValue<TalkIdMap>&);
+#endif  // !MS2_GMS2

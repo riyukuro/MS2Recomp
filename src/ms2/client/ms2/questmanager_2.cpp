@@ -77,8 +77,10 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\questmanager.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include <atlcoll.h>   // CAtlArray<unsigned> ctor/dtor belong to earlier objects (see the MS2Ptr<CQuest> note below); declared before any include instantiates them
+#ifndef MS2_GMS2
 template<> ATL::CAtlArray<unsigned>::CAtlArray() throw();
 template<> ATL::CAtlArray<unsigned>::~CAtlArray() throw();
+#endif  // !MS2_GMS2
 #include "questmanager_2.h"
 #include "questmanager_1.h"
 #include "pcbase.h"
@@ -139,9 +141,11 @@ template<> ATL::CAtlArray<unsigned>::~CAtlArray() throw();
 class CUserMail { public: static __int64 GetGFxSceneService(); };  // C3: member view (0x1408e57f0, the scene-service global)
 
 // These instances belong to earlier objects, not the look-alike destructors for other quest pointer types in this object's COMDAT tail.
+#ifndef MS2_GMS2
 template<> MS2Ptr<CQuest>::~MS2Ptr();
 template<> bool MS2Ptr<CQuest>::IsNull() const;
 template<> size_t ATL::CAtlArray<unsigned>::GetCount() const throw();
+#endif  // !MS2_GMS2
 #include "ms2/placeholder/cguidemanager.h"
 #include "ms2/commonfiles/famegradedata.h"
 #include "ms2/client/ms2/equipment.h"
@@ -186,8 +190,22 @@ public:
     char m_pad_1c[0x38 - 0x1c];
     Unk_QmRewardGrade m_reward;                 // +0x38
     int m_itemId;                               // +0x40
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+    int m_nGrade;                               // +0x44
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 template <class T> int Unk_ArrayFind(const ATL::CAtlArray<T>& rArray, const T& rValue);   // index of the value, -1 if absent (0x140408410)
+#else   // MS2_GMS2
+template <class T> __forceinline int Unk_ArrayFind(const ATL::CAtlArray<T>& rArray, const T& rValue)
+{
+    for (int i = 0; i < (int)rArray.GetCount(); i++)
+        if (rArray[i] == rValue)
+            return i;
+    return -1;
+}
+#endif  // !MS2_GMS2
 int GetFamePoints(Unk_FameAlliance nAlliance);   // the player's fame points
 class Unk_EmoNpcTable* GetFameTable();   // C3: was GetFameTable
 class Unk_MData* FUN_1409670c0();   // C3: was FUN_1409670c0
@@ -278,8 +296,14 @@ template<> POSITION ATL::CRBTree<unsigned, Unk_WsV118, ATL::CElementTraits<unsig
 template<> ATL::CRBTree<unsigned, Unk_WsV118, ATL::CElementTraits<unsigned>, ATL::CElementTraits<Unk_WsV118>>::CPair*
     ATL::CRBTree<unsigned, Unk_WsV118, ATL::CElementTraits<unsigned>, ATL::CElementTraits<Unk_WsV118>>::GetNext(POSITION&) throw();
 template<> Unk_WsV118& ATL::CRBTree<unsigned, Unk_WsV118, ATL::CElementTraits<unsigned>, ATL::CElementTraits<Unk_WsV118>>::GetValueAt(POSITION) throw();
+#ifndef MS2_GMS2
 int FUN_14074b210(CQuestData* data);
 int FUN_1407474d0(const ATL::CAtlArray<int>* values, const int* value);   // index of value, or -1
+#else   // MS2_GMS2
+int FUN_14074b210(CQuestData* data);
+int FUN_14042ad20(int nQuestId);
+__forceinline int FUN_1407474d0(const ATL::CAtlArray<int>* values, const int* value) { return Unk_ArrayFind<int>(*values, *value); }
+#endif  // !MS2_GMS2
 void FUN_140d73bc0(int id, int a, void* b, CStringW text);
 void ShowMessageBox(CStringW text, int type, void* data, CStringW tag);
 class Unk_IngTable;
@@ -300,10 +324,26 @@ public:
 class UIQuestDialog : public UIDialog {};
 class UIWorldMapDialog : public UIDialog { public: void UpdateFieldMission(); };
 template <class T> T* Unk_SptGetUI(int nId);   // C3: was FUN_140e888d0
+#ifndef MS2_GMS2
 template <class T> T* GetDialog(int nId);   // C3: was FUN_14131f1e0
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, GetDialog, T, int)
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> T* Unk_GetUI(int nId);   // C3: was FUN_140961730
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI_CALLED(T*, Unk_GetUI, T, int)
+#endif  // !MS2_GMS2
 UIRewardNotify* FindRewardNotify(int uiType);                              // GetDialog<UIRewardNotify>
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIRewardNotify*, FindRewardNotify, UIRewardNotify, int)
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> T* Unk_GaGetUI(int nId);   // C3: was FUN_1413868b0
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GaGetUI, T, int)
+#endif  // !MS2_GMS2
 CString Name_14021a6b0(int alliance);                                    // the alliance's string key
 CStringW FUN_14016a730(const char* text, int codePage);
 extern int DAT_143abdf50;
@@ -330,6 +370,7 @@ template <class T> T* Unk_QmFindDialog(int id)
     }
     return 0;
 }
+#ifndef MS2_GMS2
 // Instances of other objects.
 template<> size_t ATL::CAtlArray<__int64>::GetCount() const throw();
 template<> __int64& ATL::CAtlArray<__int64>::operator[](size_t) throw();
@@ -343,6 +384,18 @@ template<> ATL::CAtlArray<CLearningQuestTable::DataPtr>::CAtlArray() throw();
 template<> ATL::CAtlArray<CLearningQuestTable::DataPtr>::~CAtlArray() throw();
 template<> size_t ATL::CAtlArray<CLearningQuestTable::DataPtr>::GetCount() const throw();
 template<> CLearningQuestTable::DataPtr& ATL::CAtlArray<CLearningQuestTable::DataPtr>::operator[](size_t) throw();
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+inline void Unk_QmNpcQuestState::Reset()
+{
+    m_icon = 0xb;
+    m_state = 4;
+    m_questId = 0;
+    m_text = L"" /*GMS2 ""*/;
+    m_npcId = 0;
+}
+#endif  // MS2_GMS2
 
 // @0x1416c7fd0
 CQuestManager::CQuestManager()
@@ -353,7 +406,9 @@ CQuestManager::CQuestManager()
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(L"NotifyChangeMyJob", Delegate<void(NotifyObject*)>(this, &CQuestManager::FUN_1416ca760));
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(L"NotifyClearAchieve", Delegate<void(NotifyObject*)>(this, &CQuestManager::FUN_1416ca780));
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(L"NotifyCompleteMyPC", Delegate<void(NotifyObject*)>(this, &CQuestManager::FUN_1416ca7a0));
+#ifndef MS2_GMS2
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(L"NotifyGameEventChanged", Delegate<void(NotifyObject*)>(this, &CQuestManager::OnNotifyGameEventChanged));
+#endif  // !MS2_GMS2
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(L"NotifyChangeLevel", Delegate<void(NotifyObject*)>(this, &CQuestManager::OnNotifyPlayerChanged));
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(L"NotifyChangeJob", Delegate<void(NotifyObject*)>(this, &CQuestManager::OnNotifyPlayerChanged));
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(L"NotifyChangeEquipment", Delegate<void(NotifyObject*)>(this, &CQuestManager::OnNotifyPlayerChanged));
@@ -385,7 +440,9 @@ CQuestManager::~CQuestManager()
     ((class NotifySystem*)FUN_140939a10())->UnregisterNotify(L"NotifyChangeMyJob", Delegate<void(NotifyObject*)>(this, &CQuestManager::FUN_1416ca760));
     ((class NotifySystem*)FUN_140939a10())->UnregisterNotify(L"NotifyClearAchieve", Delegate<void(NotifyObject*)>(this, &CQuestManager::FUN_1416ca780));
     ((class NotifySystem*)FUN_140939a10())->UnregisterNotify(L"NotifyCompleteMyPC", Delegate<void(NotifyObject*)>(this, &CQuestManager::FUN_1416ca7a0));
+#ifndef MS2_GMS2
     ((class NotifySystem*)FUN_140939a10())->UnregisterNotify(L"NotifyGameEventChanged", Delegate<void(NotifyObject*)>(this, &CQuestManager::OnNotifyGameEventChanged));
+#endif  // !MS2_GMS2
     ((class NotifySystem*)FUN_140939a10())->UnregisterNotify(L"NotifyChangeLevel", Delegate<void(NotifyObject*)>(this, &CQuestManager::OnNotifyPlayerChanged));
     ((class NotifySystem*)FUN_140939a10())->UnregisterNotify(L"NotifyChangeJob", Delegate<void(NotifyObject*)>(this, &CQuestManager::OnNotifyPlayerChanged));
     ((class NotifySystem*)FUN_140939a10())->UnregisterNotify(L"NotifyChangeEquipment", Delegate<void(NotifyObject*)>(this, &CQuestManager::OnNotifyPlayerChanged));
@@ -574,11 +631,19 @@ int CQuestManager::vfunc_1(int questId, int flag)
                 if (event->HasStamp(questId) == 0) return 0;
             }
         } else if (FUN_14074b050(data.operator->()) == 9) {
+#ifndef MS2_GMS2
             if (FUN_14074b070(data.operator->()) == 2) {
+#else   // MS2_GMS2
+            if (FUN_14042ad20(questId) == 2) {
+#endif  // !MS2_GMS2
                 int count = 0;
                 if (m_dailyCounts.Lookup(questId, count)) return count;
                 return 0;
+#ifndef MS2_GMS2
             } else if (FUN_14074b070(data.operator->()) == 3 && data->m_require.m_groupId == 0) {
+#else   // MS2_GMS2
+            } else if (FUN_14042ad20(questId) == 3 && data->m_require.m_groupId == 0) {
+#endif  // !MS2_GMS2
                 int count = 0;
                 if (m_weeklyCounts.Lookup(questId, count)) return count;
                 return 0;
@@ -862,8 +927,10 @@ void CQuestManager::RemoveQuest(int questId, int force)
 {
     MS2Ptr<CQuest> quest = vfunc_o10_3(questId);
     if (quest.IsNull()) return;
+#ifndef MS2_GMS2
     reinterpret_cast<CGuideManager*>(FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)7, 0);
     reinterpret_cast<CGuideManager*>(FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)8, 0);
+#endif  // !MS2_GMS2
     if (IsQuestRewarded(questId) != 0 && force == 0) {
         quest->SetState(2);
         return;
@@ -981,8 +1048,10 @@ void CQuestManager::OnQuest(CInPacket& packet)
                 }
             }
         }
+#ifndef MS2_GMS2
         reinterpret_cast<CGuideManager*>(FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)7, 0);
         reinterpret_cast<CGuideManager*>(FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)8, 0);
+#endif  // !MS2_GMS2
         UpdateQuestProgress(1);
         refresh = 1;
         CloseQuestDialogs();
@@ -1018,7 +1087,9 @@ void CQuestManager::OnQuest(CInPacket& packet)
             }
         }
         refresh = 1;
+#ifndef MS2_GMS2
         reinterpret_cast<CGuideManager*>(FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)7, questId);
+#endif  // !MS2_GMS2
         reinterpret_cast<CGuideManager*>(FUN_1409331e0())->AddTrigger((CGuideManager::TriggerType)0x1c, questId, 0);
     } else if (mode == 3) {
         int questId = packet.ReadInt32();
@@ -1030,7 +1101,9 @@ void CQuestManager::OnQuest(CInPacket& packet)
         GetQuestEventDispatcher()->vfunc_3(quest.get());
         int progress = static_cast<int>(quest->GetProgress(0));
         reinterpret_cast<CGuideManager*>(FUN_1409331e0())->AddTrigger((CGuideManager::TriggerType)0x1d, questId, progress);
+#ifndef MS2_GMS2
         reinterpret_cast<CGuideManager*>(FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)7, questId);
+#endif  // !MS2_GMS2
     } else if (mode == 4) {
         int questId = packet.ReadInt32();
         int value68 = packet.ReadInt32();
@@ -1046,14 +1119,18 @@ void CQuestManager::OnQuest(CInPacket& packet)
         m_availableDirty = 1;
         refresh = 1;
         reinterpret_cast<CGuideManager*>(FUN_1409331e0())->AddTrigger((CGuideManager::TriggerType)0x1e, questId, 0);
+#ifndef MS2_GMS2
         reinterpret_cast<CGuideManager*>(FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)8, questId);
+#endif  // !MS2_GMS2
     } else if (mode == 5) {
         int questId = packet.ReadInt32();
         int result = packet.ReadInt32();
         if (result == 0) RemoveQuest(questId, 1);
         GetQuestEventDispatcher()->vfunc_7(questId, result);
+#ifndef MS2_GMS2
         reinterpret_cast<CGuideManager*>(FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)7, 0);
         reinterpret_cast<CGuideManager*>(FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)8, 0);
+#endif  // !MS2_GMS2
         refresh = 1;
     } else if (mode == 6) {
         int questId = packet.ReadInt32();
@@ -1115,8 +1192,12 @@ void CQuestManager::OnQuest(CInPacket& packet)
             if (reward.get() != 0) {
                 switch (reward->m_nType) {
                 case 1: {
+#ifndef MS2_GMS2
                     Unk_QmRewardGrade& grade = reinterpret_cast<Unk_QmGroupReward*>(reward.operator->())->m_reward;
                     notify->FUN_141abf6e0(reinterpret_cast<Unk_QmGroupReward*>(reward.operator->())->m_itemId, grade.vfunc_1());
+#else   // MS2_GMS2
+                    notify->FUN_141abf6e0(reinterpret_cast<Unk_QmGroupReward*>(reward.operator->())->m_itemId, reinterpret_cast<Unk_QmGroupReward*>(reward.operator->())->m_nGrade);
+#endif  // !MS2_GMS2
                     break;
                 }
                 }
@@ -1397,10 +1478,10 @@ void CQuestManager::UpdateQuestProgress(int silent)
             case 4:
                 have = g_143ab2a90.FUN_140a5f180(code, 0);
                 break;
-            case 0x49:
+            case 0x49 /*GMS2 0x48*/:
                 have = DAT_143ab2898;
                 break;
-            case 0xad: {
+            case 0xad /*GMS2 0xac*/: {
                 ATL::CAtlArray<unsigned> ids;
                 for (size_t j = 0; j < cond->m_code.m_ids.GetCount(); j++)
                     ids.Add(static_cast<unsigned>(cond->m_code.m_ids[j]));
@@ -1517,9 +1598,21 @@ int CQuestManager::IsQuestPinned(int id)
 MS2_REPLACE_METHOD(0x1416cfc10, CQuestManager, IsQuestPinned, 69, 0x04E4AE45);
 
 // @0x1416cfc60
+#ifndef MS2_GMS2
 void CQuestManager::FUN_1416cfc60(int)
 {
 }
+#else   // MS2_GMS2
+// An account quest (kind 1) counts as done for the account from the moment it is accepted.
+__forceinline void CQuestManager::FUN_1416cfc60(int nQuestId)
+{
+    MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
+    if (!spData)
+        return;
+    if (spData->m_2c == 1 && !IsQuestPinned(nQuestId))
+        m_pinnedQuests.Add(nQuestId);
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1416cfc60, CQuestManager, FUN_1416cfc60, 10, 0x96F6F902);
 
 // @0x1416cfc70
@@ -1695,8 +1788,15 @@ MS2_REPLACE_METHOD(0x1416d07c0, CQuestManager, GetWeeklyCompletedFlag, 50, 0x10D
 // @0x1416d0920
 void CQuestManager::FUN_1416d0920(ATL::CAtlArray<unsigned>& out)
 {
+#ifndef MS2_GMS2
     const std::vector<unsigned>& ids = reinterpret_cast<Unk_QgQuestTable*>(TSingleton<QuestDataTable>::GetInstance())->FUN_14074e0d0();
     for (unsigned id : ids) {
+#else   // MS2_GMS2
+    ATL::CAtlArray<unsigned> ids;
+    QuestDataTable::FUN_14074e0d0(ids);
+    for (size_t i = 0; i < ids.GetCount(); i++) {
+        unsigned id = ids[i];
+#endif  // !MS2_GMS2
         if (vfunc_1(id, 0) == 0) continue;
         out.Add(id);
     }
@@ -1765,7 +1865,7 @@ MS2_REPLACE_METHOD(0x1416d0e20, CQuestManager, GetRemainingMissionAttackCount, 4
 // @0x1416d0c90
 void CQuestManager::SendQuestMode15(int id)
 {
-    if (((class Unk_QmClientConfig*)FUN_14025e7b0())->m_shutdown.Get(static_cast<CContentShutdown::Content>(0x53)) != 0) {
+    if (((class Unk_QmClientConfig*)FUN_14025e7b0())->m_shutdown.Get(static_cast<CContentShutdown::Content>(0x53 /*GMS2 0x55*/)) != 0) {
         FUN_141275260(0x2f7, 1, 1);
         return;
     }
@@ -1883,13 +1983,23 @@ struct Unk_QmNpcQuestSort {
 };
 int CQuestManager::GetNpcQuestState(int npcId, Unk_QmNpcQuestState* state, int all)
 {
+#ifndef MS2_GMS2
     const std::vector<unsigned>* quests = ((std::vector<unsigned int, std::allocator<unsigned int>> const*)((QuestDataTable*)(Unk_QgQuestTable*)(reinterpret_cast<Unk_QgQuestTable*>(TSingleton<QuestDataTable>::GetInstance())))->GetQuestIdsByNpc(npcId));
     if (quests == 0) return 0;
+#else   // MS2_GMS2
+    QuestDataTable::IdsPtr quests = QuestDataTable::GetQuestIdsByNpc(npcId);
+    if (quests.get() == 0) return 0;
+#endif  // !MS2_GMS2
     state->Reset();
     state->m_npcId = npcId;
     std::vector<Unk_QmNpcQuestEntry> entries;
     int best = 0;
+#ifndef MS2_GMS2
     for (unsigned questId : *quests) {
+#else   // MS2_GMS2
+    for (size_t i = 0; i < quests->GetCount(); i++) {
+        unsigned questId = quests->GetAt(i);
+#endif  // !MS2_GMS2
         int questState = 4;
         if (all == 0 && IsQuestDisplayed((struct Unk_GsEtc*)TSingleton<CGameOption>::GetInstance()->GetEtc(), questId) == 0) continue;
         int score = FUN_1416d1100(npcId, questId, &questState);
@@ -2257,7 +2367,11 @@ int CQuestManager::FUN_1416d3510()
         if (data->m_320.m_4 != 0 && data->m_320.m_4 != mapId) continue;
         if (data->m_320.m_4 == 62000000 && FUN_1418fd280() == 0) continue;
         if (vfunc_1(FUN_14074b030(data.operator->()), 0) == 0) continue;
+#ifndef MS2_GMS2
         Unk_ScriptPtr<CTalkScript> script = FindQuestTalk(FUN_14074b030(data.operator->()), 100);
+#else   // MS2_GMS2
+        Unk_ScriptPtr<CTalkScript> script = FindQuestTalk(data->m_id, 100);
+#endif  // !MS2_GMS2
         if (script.IsNull()) continue;
         TSingleton<UITalkManager>::GetInstance()->BeginTalkWithoutNpc(reinterpret_cast<MS2Ptr<CTalkScript>&>(script), data->m_2e8, 4, 0);
         return 1;
@@ -2340,7 +2454,7 @@ void CQuestManager::FUN_1416d3d50(MS2Ptr<CQuest> quest)
             continue;
         }
         switch (cond->m_nType) {
-        case 0x11f:
+        case 0x11f /*GMS2 0x11e*/:
             CollectQuestTargetUsers(questId);
             break;
         }

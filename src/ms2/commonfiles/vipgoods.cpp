@@ -405,6 +405,7 @@ MS2Ptr<AdditionalLevelData> CVIPTable::GetFirstEffect()
     return TSingleton<SkillDataTableCli>::GetInstance()/*C3:TSingleton<SkillDataTableCli>::GetInstance*/->FUN_140aafef0(effects[0]->m_nEffectId, effects[0]->m_nEffectLevel);
 }
 
+#ifndef MS2_GMS2
 // @0x1408f86b0
 void CVIPTable::CheckInit()
 {
@@ -415,3 +416,4 @@ void CVIPTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2

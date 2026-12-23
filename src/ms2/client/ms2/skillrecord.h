@@ -68,6 +68,7 @@ public:
     int m_nCasterId;                                        // +0x28
     int m_nOwnerId;                                         // +0x2c
     int m_nTimeMode;                                        // +0x30
+#ifndef MS2_GMS2
     MS2Ptr<SkillData> m_spSkill;                            // +0x38
     MS2Ptr<SkillLevelData> m_spLevel;                       // +0x48
     int m_nMotion;                                        // +0x58
@@ -78,6 +79,20 @@ public:
     int m_n84;                                              // +0x84
     int m_nStartTick;                                       // +0x88
     int m_n8c;                                              // +0x8c
+#else   // MS2_GMS2
+    int m_nSkillId;                                         // +0x34
+    unsigned short m_nSkillLevel;                           // +0x38
+    MS2Ptr<SkillData> m_spSkill;                            // +0x40
+    MS2Ptr<SkillLevelData> m_spLevel;                       // +0x50
+    int m_nMotion;                                          // +0x60
+    Vector3 m_ptDir;                                        // +0x64
+    int m_n80;                                              // +0x70
+    Unk_SocketPtr<SkillTargetRecord> m_spLinked;            // +0x78 the cast this one continues into
+    int m_nStartTick;                                       // +0x88
+    int m_n84;                                              // +0x8c
+    int m_nAttack;                                          // +0x90
+    int m_n8c;                                              // +0x94
+#endif  // !MS2_GMS2
     ATL::CAtlMap<__int64, int> m_mapHit;                    // +0x90
 };
 MS2_CHECK_OFFSET(SkillTargetRecord, m_spSkill, 0x38);
@@ -94,10 +109,23 @@ public:
     CSkillRecord();                                         // 0x141759260
     virtual ~CSkillRecord();                                // 0x141759520
     bool Init(Unk_InventorySkillRequest& kReq);             // 0x1417595d0
+
+#ifdef MS2_GMS2
+    int Init(int nTick, __int64 nCastId, int nSkillId, unsigned short nLevel, int nMotion, Vector3 ptPos,
+        Vector3 ptDir, Vector3 ptRot);
+    int Init(int nTick, __int64 nCastId, int nSkillId, unsigned short nLevel, int nMotion, Vector3 ptPos,
+        Vector3 ptDir, Vector3 ptRot, bool b);
+#endif  // MS2_GMS2
     SkillMotionData* GetMotionData();                       // the motion
+#ifndef MS2_GMS2
     const CString& FUN_1417598a0();                         // the motion effects (kind 2, 3, 4)
     const CString& FUN_1417598e0();
     const CString& FUN_141759920();
+#else   // MS2_GMS2
+    CString FUN_1417598a0();                                // the motion effects (kind 3, 4, 5)
+    CString FUN_1417598e0();
+    CString FUN_141759920();
+#endif  // !MS2_GMS2
     unsigned GetSkillId();                                  // 0x141759960
     unsigned short GetLevel();                              // 0x141759990
     __int64 FUN_1417599c0();                                // the request's +0x40
@@ -123,6 +151,7 @@ public:
     int HasTarget(unsigned nKey, unsigned nTarget);         // 0x14175a360
     void SendSkill();                                   // sends the cast again
 
+#ifndef MS2_GMS2
     int m_nTick;                                            // +0x18
     int m_nSendTick;                                        // +0x1c
     int m_nSendCount;                                       // +0x20
@@ -167,20 +196,88 @@ MS2_CHECK_OFFSET(CSkillRecord, m_map138, 0x138);
 MS2_CHECK_OFFSET(CSkillRecord, m_targets, 0x168);
 MS2_CHECK_OFFSET(CSkillRecord, m_bEnd, 0x1b0);
 MS2_CHECK_SIZE(CSkillRecord, 0x1c0);
+#else   // MS2_GMS2
+    int m_nTick;                                            // +0x18
+    int m_nSendTick;                                        // +0x1c
+    int m_nSendCount;                                       // +0x20
+    __int64 m_nCastId;                                      // +0x28
+    int m_nSkillId;                                         // +0x30 the ids the rows were looked up with
+    unsigned short m_nLevel;                                // +0x34
+    MS2Ptr<SkillData> m_spSkill;                            // +0x38
+    MS2Ptr<SkillLevelData> m_spLevel;                       // +0x48
+    int m_nMotion;                                          // +0x58
+    Vector3 m_ptPos;                                        // +0x5c
+    Vector3 m_ptDir;                                        // +0x68
+    Vector3 m_ptRot;                                        // +0x74
+    float m_fCooldown;                                      // +0x80 (0: the motion's)
+    float m_fDuration;                                      // +0x84
+    float m_fElapsed;                                       // +0x88
+    float m_f80;                                            // +0x8c
+    int m_n84;                                              // +0x90
+    int m_n88;                                              // +0x94
+    int m_nAttack;                                          // +0x98
+    int m_nAttackIndex;                                     // +0x9c
+    int m_bEnd;                                             // +0xa0
+    int m_n98;                                              // +0xa4
+    int m_n9c;                                              // +0xa8
+    ATL::CAtlMap<int, int> m_mapC0;                         // +0xb0
+    int m_nA0;                                              // +0xf8
+    int m_nA4;                                              // +0xfc
+    int m_nA8;                                              // +0x100 the skill a default skill was cast for
+    unsigned short m_n104;                                  // +0x104
+    __int64 m_n1b8;                                         // +0x108 the item of an item skill
+    int m_bAC;                                              // +0x110 cast by the message box: no bind question
+    bool m_bAE;                                             // +0x114
+    int m_nB0;                                              // +0x118 the object the cast is attached to
+    CString m_strB8;                                        // +0x120 its node
+    ATL::CAtlList<Unk_SocketPtr<CMagicModel> > m_magics;    // +0x128
+    ATL::CRBMap<CString, unsigned int> m_map138;            // +0x158
+    ATL::CAtlMap<unsigned, TargetSetPtr> m_targets;         // +0x188
+};
+MS2_CHECK_OFFSET(CSkillRecord, m_spLevel, 0x48);
+MS2_CHECK_OFFSET(CSkillRecord, m_ptRot, 0x74);
+MS2_CHECK_OFFSET(CSkillRecord, m_nB0, 0x118);
+MS2_CHECK_OFFSET(CSkillRecord, m_mapC0, 0xb0);
+MS2_CHECK_OFFSET(CSkillRecord, m_magics, 0x128);
+MS2_CHECK_OFFSET(CSkillRecord, m_map138, 0x158);
+MS2_CHECK_OFFSET(CSkillRecord, m_targets, 0x188);
+MS2_CHECK_OFFSET(CSkillRecord, m_bEnd, 0xa0);
+MS2_CHECK_SIZE(CSkillRecord, 0x1d0);
+#endif  // !MS2_GMS2
 
 // The record of the damage of one skill hit (new(0xd8)).
 class CDamageRecord : public CPtred
 {
 public:
     CDamageRecord();                                        // 0x14175a4e0 (the implicit dtor is 0x14175b530)
+#ifndef MS2_GMS2
     virtual int vfunc_1();                                  // 0x14175af50
+#else   // MS2_GMS2
+    virtual SkillMotionData* GetMotionData();
+    virtual CString GetEffectHit();
+    virtual CString GetEffectRemain();
+    virtual bool IsIgnoreOptimalHideHitEffect();
+    virtual bool IsIgnoreOptimalHideRemainEffect();
+    virtual SkillAttackData* GetAttackData();
+    virtual void AddDamage(int nType, __int64 nDamage);
+    virtual __int64 GetTotalDamage();
+    virtual int FUN_14175acc0();
+    virtual int gms_vfunc_10();                             // 1
+    virtual int GetAttackMaterial();
+    virtual int vfunc_1();
+    virtual unsigned __int64 GetDamageCount();
+    virtual int GetDamageType(int nIndex, int& nType);
+#endif  // !MS2_GMS2
     int Init(unsigned long long nTagId, unsigned long long nTagSub, int nOwnerId, int nCasterId, int nSkillId,
         short nLevel, int nMotion, int nAttack, Vector3 ptPos, Vector3 ptDir,
         Vector3 ptHit);                             // 0x14175a610
     SkillData* GetSkillData();                             // the skill
+#ifndef MS2_GMS2
     SkillMotionData* GetMotionData();                       // the motion
     SkillAttackData* GetAttackData();                       // the attack
+#endif  // !MS2_GMS2
     int GetNameIndex();                                    // the attack's name index
+#ifndef MS2_GMS2
     CString GetEffectHit();                                // the attack's hit effect
     CString GetEffectRemain();                                // the attack's remain effect
     bool IsIgnoreOptimalHideHitEffect();                                   // the attack ignores the optimal hide of the hit effect
@@ -191,6 +288,7 @@ public:
     unsigned __int64 GetDamageCount();                       // the damage count
     int GetAttackMaterial();                                    // the attack material (the weapon's, for a player)
     int GetDamageType(int nIndex, int& nType);              // the type of one damage
+#endif  // !MS2_GMS2
 
     unsigned long long m_nTagId;                            // +0x18
     unsigned long long m_nTagSub;                           // +0x20
@@ -222,8 +320,14 @@ class CDotDamageRecord : public CDamageRecord
 public:
     CDotDamageRecord();                                     // 0x14175af90 (the implicit dtor is 0x14175b590)
     virtual int vfunc_1();                                  // 0x14175b070
-    int Init(int nOwnerId, int nCasterId, int nEffectLevel, int nType, __int64 nDamage);   // 0x14175aff0
+
+#ifdef MS2_GMS2
+    virtual int GetFirstType();
+#endif  // MS2_GMS2
+    int Init(int nOwnerId, int nCasterId, int nEffectLevel, int nType, __int64 /*GMS2 int*/ nDamage);   // 0x14175aff0
+#ifndef MS2_GMS2
     int GetFirstType();                                    // the type of the first damage
+#endif  // !MS2_GMS2
 
     int m_nEffectLevel;                                     // +0xd8
 };
@@ -239,3 +343,19 @@ public:
         int nAttack, Vector3 ptPos, Vector3 ptDir);                 // 0x14175b1c0
 };
 MS2_CHECK_SIZE(CSplashDamageRecord, 0xd8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CSkillRecord__GetSkillId
+inline unsigned CSkillRecord::GetSkillId()
+{
+    return m_nSkillId;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CSkillRecord__GetLevel
+inline unsigned short CSkillRecord::GetLevel()
+{
+    return m_nLevel;
+}
+#endif
+#endif  // MS2_GMS2

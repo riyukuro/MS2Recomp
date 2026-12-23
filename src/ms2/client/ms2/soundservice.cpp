@@ -246,7 +246,11 @@ FMOD_RESULT F_CALLBACK OnSystemCallback(FMOD_SYSTEM* pSystem, FMOD_SYSTEM_CALLBA
         if (nDrivers != 0)
             SetReloadState(1);
         if (GetLogString() != 0)
+#ifndef MS2_GMS2
             Unk_AdditionalLog(GetLogString(), 0xc, 0x12f, L"FMOD_SYSTEM_CALLBACKTYPE_DEVICELISTCHANGED");
+#else   // MS2_GMS2
+            ;
+#endif  // !MS2_GMS2
         break;
     }
     }

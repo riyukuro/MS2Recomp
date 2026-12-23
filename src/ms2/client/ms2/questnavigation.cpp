@@ -68,7 +68,9 @@ template <class T> MS2BoxPtr<T>::MS2BoxPtr() { m_p = 0; }
 template <class T> MS2BoxPtr<T>::MS2BoxPtr(int) { m_p = 0; }
 template <class T> MS2BoxPtr<T>::MS2BoxPtr(const Unk_BmNewTag&) { m_p = 0; Make(); }
 template <class T> MS2BoxPtr<T>::MS2BoxPtr(const MS2BoxPtr& o) { m_p = o.m_p; AddRef(); }
+#ifndef MS2_GMS2
 template <class T> MS2BoxPtr<T>::MS2BoxPtr(MS2BoxPtr&& o) { m_p = o.m_p; o.m_p = 0; }
+#endif  // !MS2_GMS2
 template <class T> MS2BoxPtr<T>::~MS2BoxPtr() { Release(); }
 template <class T> MS2BoxPtr<T>& MS2BoxPtr<T>::operator=(const MS2BoxPtr& o)
 {

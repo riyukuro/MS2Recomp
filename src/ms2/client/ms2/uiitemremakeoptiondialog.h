@@ -38,6 +38,12 @@ public:
     void OnEndRemakeAni();                                       // 0x14129f6f0 onEndRemakeAni
     void SendChangeAttributesMode4(unsigned __int64 uid);                   // 0x14129f740 onSelectItem
     void FUN_14129f940(CInPacket* pPacket);                     // 0x14129f940 packet kind 4: the item is accepted
+
+#ifdef MS2_GMS2
+    void OnSelectItem(ASData* pData);                               // 0x1409ec180 in the GMS2 image: onSelectItem
+    void FUN_1412a0e30(ASObj& obj, MS2Ptr<CItem> item);             // 0x1409ed3c0 in the GMS2 image
+    void UpdateIngredientCounts(MS2Ptr<CItem> item);                // 0x1409edc00 in the GMS2 image: the sale has changed
+#endif  // MS2_GMS2
     void FUN_1412a0460(const Scaleform::GFx::FunctionHandler::Params& params);   // 0x1412a0460 debug: fill the ingredients
     void FUN_1412a0550(const Scaleform::GFx::FunctionHandler::Params& params);   // 0x1412a0550 debug: fill the ingredient unit (10)
     bool FUN_1412a0650(int nResult, const CMsgBoxData& box);    // 0x1412a0650 high rank item confirm

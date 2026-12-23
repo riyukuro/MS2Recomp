@@ -51,6 +51,13 @@ void FUN_1422bccb0(Scaleform::GFx::Value* pValue, int n);
 void FUN_1422bce00(Scaleform::GFx::Value* pValue, unsigned __int64 n);
 void SetString(Scaleform::GFx::Value* pValue, const char* sz);
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+class UIWebBrowser : public UIWebBrowserBase {};
+MS2_GMS2_FIND_UI(UIGameRankingDialog*, FUN_140b2d030, UIGameRankingDialog, int)
+MS2_GMS2_FIND_UI(UIWebBrowser*, FindWebBrowser, UIWebBrowser, int)
+#endif  // MS2_GMS2
+
 // @0x140f345b0
 UIDarkStreamResultDialog::UIDarkStreamResultDialog()
 {
@@ -169,6 +176,16 @@ void UIDarkStreamResultDialog::ReadResultPacket(CInPacket& packet)
 }
 MS2_REPLACE_METHOD(0x140F34AB0, UIDarkStreamResultDialog, ReadResultPacket, 492, 0xA07CE4EF);
 
+#ifdef MS2_GMS2
+static __forceinline Scaleform::GFx::Value InvokeInt(AScript* pClip, const char* szMethod, int n)
+{
+    ASArgList args;
+    args.resize(1);
+    FUN_1422bccb0(&args[0], n);
+    return pClip->FUN_1422bb8f0(szMethod, args);
+}
+#endif  // MS2_GMS2
+
 // @0x140f34cb0
 void UIDarkStreamResultDialog::SetMode(bool bMode)
 {
@@ -178,7 +195,11 @@ void UIDarkStreamResultDialog::SetMode(bool bMode)
     int nMode = 0;
     if (m_bMode != false)
         nMode = 1;
+#ifndef MS2_GMS2
     m_30.operator->()->Invoke("setMode", nMode);
+#else   // MS2_GMS2
+    InvokeInt(m_30.operator->(), "setMode", nMode);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140F34CB0, UIDarkStreamResultDialog, SetMode, 144, 0xACAE770B);
 

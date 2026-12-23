@@ -128,6 +128,11 @@ public:
         QuestMask m_maskReactable;      // +0x58 quest condition of the second state
         QuestMask m_maskInteraction;    // +0x98
         CString m_strSuccess;           // +0xd8 effect asset of the placed particle
+
+#ifdef MS2_GMS2
+        // @gms 0x14032af50 ??1Effect@CInteractObjectData@@QEAA@XZ
+        __declspec(noinline) ~Effect() {}
+#endif  // MS2_GMS2
     };
     // <item>
     struct Item
@@ -147,7 +152,7 @@ public:
     // <drop>
     struct Drop
     {
-        Drop() : m_nObjectLevel(0), m_nObjectDropRank(1), m_nDropHeight(0), m_nDropDistance(0) {}
+        Drop() : m_nObjectLevel(0), m_nObjectDropRank(1 /*GMS2 0*/), m_nDropHeight(0), m_nDropDistance(0) {}
         int m_nObjectLevel;             // +0x00 -1: "mapLevel"
         int m_nObjectDropRank;          // +0x04
         int m_nDropHeight;              // +0x08 height a dropped item starts from (0: default)
@@ -243,7 +248,11 @@ public:
     static void LoadAll();                                          // 0x14051f2b0
     static MS2Ptr<CInteractObjectData> Get(int nId);               // 0x14051f670 (reloads a changed file)
     static void GetAll(ATL::CAtlArray<MS2Ptr<CInteractObjectData> >& aOut);   // 0x14051f800
+#ifndef MS2_GMS2
     static void CheckInit();                                        // 0x140521650 (inline in the owner unit)
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit);                                // 0x140522ce0 (inline in the owner unit)
     static ATL::CAtlMap<int, MS2Ptr<CInteractObjectData> > s_table;    // 0x143aaf120
     static CLockCriticalSection s_lock;                             // 0x143aaf0e8

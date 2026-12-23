@@ -63,7 +63,7 @@ public:
 };
 class CGuildManager;
 bool IsNearlyEqual(float a, float b);
-class Unk_OptOptions { public: unsigned char m_pad_0[0x36d8]; Common::Constants::Value<int> m_frameLimit; };
+class Unk_OptOptions { public: unsigned char m_pad_0[0x36d8 /*GMS2 0x3d90*/]; Common::Constants::Value<int> m_frameLimit; };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 class Unk_OptOsInfo : public COSInfo { };
@@ -437,7 +437,9 @@ void COptimizer::LogFirstMyPCLoadTime()
         if (GetLogString() != 0)
         {
             unsigned long nElapsed = m_nFirstLoadTick - m_nStartTick;
+#ifndef MS2_GMS2
             Unk_OptLog(GetLogString(), 0xb, 6, L"First MyPC Load Time = {0}", nElapsed);
+#endif  // !MS2_GMS2
         }
     }
 }
@@ -489,6 +491,7 @@ void COptimizer::UpdateFrameSampling()
         fAverage = fAverage + fFrame;
     }
     fAverage = fAverage / (float)m_samples.size();
+#ifndef MS2_GMS2
     if (GetLogString() != 0)
     {
         Unk_OptLog(GetLogString(), 0xb, 6, L"[SamplingFrame] sampleCount:{0} sampleCycleTick:{1}", m_nSampleCount,
@@ -506,6 +509,7 @@ void COptimizer::UpdateFrameSampling()
     {
         Unk_OptLog(GetLogString(), 0xb, 6, L"[SamplingFrame] Avg Frame:{0}", fAverage);
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x14161cc80
@@ -630,7 +634,11 @@ void COptimizer::RemoveSuppressor(egf::EntityID kId)
         if (m_suppress.empty())
         {
             SetSuppressed(0);
+#ifndef MS2_GMS2
             FUN_14109ac50(1);
+#else   // MS2_GMS2
+            m_nUpdateOn = 1;
+#endif  // !MS2_GMS2
         }
     }
 }

@@ -49,7 +49,11 @@ int FUN_141200c10(CEquipModel* self, CString* pTag);               // RemoveTag 
 int FUN_141200c50(CEquipModel* self, CString* pTag);               // HasTag
 void FUN_141200230(CEquipModel* self);                             // ApplyPointEffect
 void FUN_141201180(CEquipModel* self, const CString& strName);     // show the meshes named strName
+#ifndef MS2_GMS2
 int FUN_141202940(CEquipModel* self);                              // the model kind
+#else   // MS2_GMS2
+#define FUN_141202940(self) (self)->FUN_141202940()
+#endif  // !MS2_GMS2
 void FUN_141202dc0(CEquipModel* self, int nSlot);                  // RemoveEffect
 #define MODEL(sp) ((sp).operator->())
 
@@ -157,7 +161,7 @@ int CEquipItem::FUN_1411dc190(void* p)
 MS2_REPLACE_METHOD(0x1411DC190, CEquipItem, FUN_1411dc190, 46, 0xE7D895C2);
 
 // @0x1411dc1d0
-int CEquipItem::FUN_1411dc1d0(void* p)
+int /*GMS2 __forceinline int*/ CEquipItem::FUN_1411dc1d0(void* p)
 {
     if (p)
     {
@@ -208,7 +212,11 @@ MS2_REPLACE_METHOD(0x1411DC500, CEquipItem, FUN_1411dc500, 28, 0xF02671A3);
 // @0x1411dc530
 void CEquipItem::FUN_1411dc530(void* p)
 {
+#ifndef MS2_GMS2
     FUN_1411dc1d0(p);
+#else   // MS2_GMS2
+    return FUN_1411dc1d0(p);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1411DC530, CEquipItem, FUN_1411dc530, 34, 0x2E3016A5);
 
@@ -324,7 +332,7 @@ MS2Ptr<CEquipModel> CEquipItem::FindModelByName(const CString& strName)
 MS2_REPLACE_METHOD(0x1411DC950, CEquipItem, FindModelByName, 217, 0x8D8D2155);
 
 // @0x1411dca30
-void CEquipItem::FUN_1411dca30(int nKind, ATL::CAtlArray<CString>& aOut)
+void CEquipItem::FUN_1411dca30(int /*GMS2 CString*/ nKind, ATL::CAtlArray<CString>& aOut)
 {
     for (POSITION pos = m_models.GetHeadPosition(); pos != NULL; m_models.GetNext(pos))
     {
@@ -455,7 +463,11 @@ MS2_REPLACE_METHOD(0x1411DCFC0, CEquipItem, HasTag, 191, 0xC7A3714C);
 // @0x1411dd090
 void CEquipItem::FUN_1411dd090()
 {
+#ifndef MS2_GMS2
     if (GetItemData()->GetEquipSubtype() == 0xd || GetItemData()->FUN_14053cfd0())
+#else   // MS2_GMS2
+    if (reinterpret_cast<CItemData*>(GetItemData())->model.IsCap() || GetItemData()->FUN_14053cfd0())
+#endif  // !MS2_GMS2
         reinterpret_cast<CEquipment*>(m_pPC->GetEquipment())->FUN_1411e5c10();
 }
 MS2_REPLACE_METHOD(0x1411DD090, CEquipItem, FUN_1411dd090, 84, 0x5F4E7D1F);
@@ -463,7 +475,11 @@ MS2_REPLACE_METHOD(0x1411DD090, CEquipItem, FUN_1411dd090, 84, 0x5F4E7D1F);
 // @0x1411dd0f0
 void CEquipItem::FUN_1411dd0f0()
 {
+#ifndef MS2_GMS2
     if (GetItemData()->GetEquipSubtype() == 0xd || GetItemData()->FUN_14053cfd0())
+#else   // MS2_GMS2
+    if (reinterpret_cast<CItemData*>(GetItemData())->model.IsCap() || GetItemData()->FUN_14053cfd0())
+#endif  // !MS2_GMS2
         reinterpret_cast<CEquipment*>(m_pPC->GetEquipment())->FUN_1411e6ab0();
 }
 MS2_REPLACE_METHOD(0x1411DD0F0, CEquipItem, FUN_1411dd0f0, 84, 0xD926319C);
@@ -503,7 +519,7 @@ void CEquipItem::FUN_1411dd280()
         MS2Ptr<CEquipModel>& spModel = m_models.GetAt(pos);
         spModel->vfunc_17();
     }
-    if (static_cast<CItemData*>(m_spItem->GetData())->FUN_14053d2f0())
+    if (static_cast<CItemData*>(m_spItem->GetData())->FUN_14053d2f0 /*GMS2 IsWeaponModel*/())
     {
         if (reinterpret_cast<Unk_GraphicState*>(reinterpret_cast<Unk_AeGameOption*>(TSingleton<CGameOption>::GetInstance())->GetGraphicOption())->m_bEnchantEffect)
         {

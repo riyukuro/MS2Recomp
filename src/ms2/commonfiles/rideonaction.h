@@ -21,9 +21,11 @@ public:
     int m_n1c;
     int m_n20;
     int m_n24;
+#ifndef MS2_GMS2
     bool m_b28;
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(RideOnAction, 0x30);
+MS2_CHECK_SIZE(RideOnAction, 0x30 /*GMS2 0x28*/);
 
 class RideOnActionUseItem : public RideOnAction
 {
@@ -36,7 +38,7 @@ public:
     __int64 m_n38;
     CUgcItemLook m_look;                                // +0x40
 };
-MS2_CHECK_SIZE(RideOnActionUseItem, 0xa8);
+MS2_CHECK_SIZE(RideOnActionUseItem, 0xa8 /*GMS2 0xa0*/);
 
 class RideOnActionAdditionalEffect : public RideOnAction
 {
@@ -48,7 +50,7 @@ public:
     int m_n30;
     short m_s34;
 };
-MS2_CHECK_SIZE(RideOnActionAdditionalEffect, 0x38);
+MS2_CHECK_SIZE(RideOnActionAdditionalEffect, 0x38 /*GMS2 0x30*/);
 
 class RideOnActionHideAndSeek : public RideOnAction
 {
@@ -56,7 +58,7 @@ public:
     RideOnActionHideAndSeek();                          // 0x14077e410
     ~RideOnActionHideAndSeek() override;                // 0x14077e450
 };
-MS2_CHECK_SIZE(RideOnActionHideAndSeek, 0x30);
+MS2_CHECK_SIZE(RideOnActionHideAndSeek, 0x30 /*GMS2 0x28*/);
 
 class RideOffAction : public CPtred
 {
@@ -79,7 +81,7 @@ public:
     void vfunc_1(COutputStream* pStream) override;
     void vfunc_2(CInputStream* pStream) override;
     int m_n28;        // +0x28
-    bool m_b2c;        // +0x2c
+    bool /*GMS2 int*/ m_b2c;        // +0x2c
     int m_n30;        // +0x30
 };
 MS2_CHECK_SIZE(RideOffActionUseSkill, 0x38);
@@ -338,7 +340,7 @@ public:
     void vfunc_1(COutputStream* pStream) override;
     void vfunc_2(CInputStream* pStream) override;
     __int64 m_n28;        // +0x28
-    bool m_b30;        // +0x30
+    bool /*GMS2 int*/ m_b30;        // +0x30
     int m_n34;        // +0x34
 };
 MS2_CHECK_SIZE(RideOffActionUseGlideItem, 0x38);

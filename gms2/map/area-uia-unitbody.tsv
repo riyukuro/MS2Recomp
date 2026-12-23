@@ -1,0 +1,4 @@
+#unit	kms	file	declarations	symbol
+uiguilddialog.cpp	140988d60	ms2/client/ms2/aidebugdialog.cpp	CStringW CopyString(const CStringW& str);	?FUN_140988d60@@YAXAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEAV?$vector@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$allocator@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@std@@PEB_W@Z
+uimeratmarketdialog.cpp	140bbf850	ms2/client/ms2/uiblueprintmarketdialog.cpp		??0Unk_MmViewScope@@QEAA@V?$MS2Ptr@VWeaponType@UIMeratMarketCommon@@@@@Z
+uiminimapentity.cpp	1407640c0	ms2/commonfiles/questmasktable.cpp	int FUN_14074b070(CQuestData* pData);	?FUN_1407640c0@@YA_NPEAVCQuestData@@@Z

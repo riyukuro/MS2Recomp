@@ -26,7 +26,11 @@ public:
     CPtred();                           // 0x140159740
     // Copying a value creates fresh reference bookkeeping, as proved by the copy ctor body.
     // @0x1401d27b0
+#ifndef MS2_GMS2
     CPtred(const CPtred&) : m_nRef(0), m_pad_10(0) {}
+#else   // MS2_GMS2
+    CPtred(const CPtred&) : m_nRef(0), m_0c(0), m_pad_10(0) {}
+#endif  // !MS2_GMS2
     // Assigning a value keeps this object's own reference bookkeeping (the implicit operator= copied the count).
     // @0x1404efd80
     CPtred& operator=(const CPtred&) { return *this; }
@@ -58,7 +62,21 @@ public:
 private:
     MS2_LAYOUT_FRIEND;
     long m_nRef;                        // +0x08 reference count
+
+#ifdef MS2_GMS2
+    int m_0c;                           // cleared together with the count
+#endif  // MS2_GMS2
     void* m_pad_10;                     // +0x10 unknown (zeroed by the ctor)
 };
 MS2_CHECK_SIZE(CPtred, 0x18);
 MS2_CHECK_OFFSET(CPtred, m_nRef, 0x08);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CPtred__ctor
+inline CPtred::CPtred() { memset(&m_nRef, 0, 0x10); }   // one 16 byte block, not two members
+#endif
+#ifndef MS2_GMS2_SKIP_CPtred__dtor
+inline CPtred::~CPtred() {}
+#endif
+#endif  // MS2_GMS2

@@ -40,3 +40,17 @@ private:
     ATL::CRBMap<CString, long> m_mapFixed;                                  // +0xe8 fixed names (value 1)
 };
 MS2_CHECK_SIZE(UniqueSwfIDCreator, 0x118);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UniqueSwfIDCreator__ctor
+inline UniqueSwfIDCreator::UniqueSwfIDCreator()
+    : m_list10(10)
+    , m_mapCount(17, 0.75f, 0.25f, 2.25f, 10)
+    , m_listIds(10)
+    , m_mapExtCount(10)
+    , m_mapFixed(10)
+{
+}
+#endif
+#endif  // MS2_GMS2

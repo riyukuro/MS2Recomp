@@ -22,3 +22,17 @@ struct Unk_CommandChat
     __int64 value;                                          // +0x18
 };
 MS2_CHECK_SIZE(Unk_CommandChat, 0x20);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_CommandChat__ctor
+inline inline Unk_CommandChat::Unk_CommandChat() : state(1), kind(0), value(0)
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_CommandChat__dtor
+inline inline Unk_CommandChat::~Unk_CommandChat()
+{
+}
+#endif
+#endif  // MS2_GMS2

@@ -91,6 +91,11 @@ class UIGameMenuDialog : public UIDialog { public: void FUN_141937e70(int); };  
 class UIGameMenuDialog* FindGameMenuDialog(int);   // C3: was FindGameMenuDialog
 UICommunityDialog* FUN_140ae5990(int);
 UICommunityQueryDialog* FUN_140ae5a30(int);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UICommunityQueryDialog*, FUN_140ae5a30_x, UICommunityQueryDialog, int)
+#define FUN_140ae5a30 FUN_140ae5a30_x
+#endif  // MS2_GMS2
 // @0x140ae2e90
 void CBuddyManager::OnBuddy(Unk_BuddyInput& input) {
     unsigned position=input.vfunc_0();
@@ -258,5 +263,13 @@ MS2_REPLACE_METHOD(0x140AE5910, CBuddyManager, ClearBuddies, 128, 0x25C639A2);
 class Unk_BuddyUIManager { public: };
 // @0x140ae5990
 UICommunityDialog* FUN_140ae5990(int id) { if(reinterpret_cast<Unk_BuddyUIManager*>(TSingleton<CUIService>::GetInstance())) { MS2Ptr<UIObject> p=TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)id); if(p.get()) return dynamic_cast<UICommunityDialog*>(p.operator->()); } return 0; }
+
+#ifdef MS2_GMS2
+#undef FUN_140ae5a30
+#endif  // MS2_GMS2
 // @0x140ae5a30
 UICommunityQueryDialog* FUN_140ae5a30(int id) { if(reinterpret_cast<Unk_BuddyUIManager*>(TSingleton<CUIService>::GetInstance())) { MS2Ptr<UIObject> p=TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)id); if(p.get()) return dynamic_cast<UICommunityQueryDialog*>(p.operator->()); } return 0; }
+
+#ifdef MS2_GMS2
+#define FUN_140ae5a30 FUN_140ae5a30_x
+#endif  // MS2_GMS2

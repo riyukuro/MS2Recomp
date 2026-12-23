@@ -153,6 +153,12 @@ public:
     void FUN_14193d590();
     void FUN_14193d5c0();
     void FUN_14193d5e0();
+
+#ifdef MS2_GMS2
+    void TogglePlatformDialog();                // 140d4d580
+    void ToggleSurvivalDialog();                // 140d4d8a0
+    void ToggleCashMarketDialog();              // 140d4dc50
+#endif  // MS2_GMS2
     void FUN_14193d700();
     void FUN_14193b2f0(CInPacket&);
     void FUN_14193b320(GameEventVariable*);
@@ -195,7 +201,11 @@ private:
     ATL::CAtlMap<EMenuKey, int> m_enabled;              // +0x210 menu id -> enabled (key by reference: SetAt 0x140c1e090)
     bool m_bFlag258;                                    // +0x258 UGC terms accepted
     bool m_bFlag259;                                    // +0x259 red circle of the UGC entry (id 0x16)
+#ifndef MS2_GMS2
     bool m_bFlag25a;                                    // +0x25a red circle of the entry with id 7
+#else   // MS2_GMS2
+    static bool m_bFlag25a;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIGameMenuDialog, 0x260);
 MS2_CHECK_OFFSET(UIGameMenuDialog, m_nDirty, 0x1a0);

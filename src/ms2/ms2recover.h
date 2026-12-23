@@ -30,8 +30,13 @@
 // <assert.h> only declares _wassert without NDEBUG (the clang-cl RelWithDebInfo build defines it); the game asserts always.
 extern "C" _ACRTIMP void __cdecl _wassert(wchar_t const* _Message, wchar_t const* _File, unsigned _Line);
 
+#ifndef MS2_GMS2
 #define MS2_ASSERT_AT(line, expression)                                                                   \
     (void)((!!(expression)) || (_wassert(_CRT_WIDE(#expression), _CRT_WIDE(MS2_THIS_FILE), (unsigned)(line)), 0))
+#else   // MS2_GMS2
+// built with NDEBUG: the condition is not evaluated either
+#define MS2_ASSERT_AT(line, expression) ((void)0)
+#endif  // !MS2_GMS2
 
 #define MS2_LINE(line) (line)
 

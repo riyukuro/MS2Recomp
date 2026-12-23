@@ -103,3 +103,13 @@ MS2_CHECK_SIZE(GFxSceneService, 0x40);
 
 // The GFxSceneService instance getter at 0x1408e57f0 is CUserMail::FUN_1408e57f0 (usermail.h, static __int64,
 // returns the scene-service global DAT_143ab25e8); callers cast its result to GFxSceneService*.
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_GFxSceneService__GetSubSceneId
+__forceinline int GFxSceneService::GetSubSceneId()
+{
+    return m_nSubSceneId;
+}
+#endif
+#endif  // MS2_GMS2

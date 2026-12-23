@@ -45,6 +45,10 @@ namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 int FUN_140b7f6a0(void* pSvc, const egf::EntityID& kId);   // C3: the real free function (def in statebannerdata)
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/animsequence_gms2.h"
+#endif  // MS2_GMS2
+
 // The replay / spectator mode flag, the key-binding config and the controller input readings.
 class Unk_LaunchOptions { public: bool IsOptimizeUserSync(); };   // replay / spectator mode (unit_1406aee80)
 class Unk_LaunchOptions* GetLaunchOptions();   // C3: was GetLaunchOptions
@@ -71,7 +75,7 @@ public:
     MS2_WK_SLOTS(25, 26, 27, 28, 29) MS2_WK_SLOTS(30, 31, 32, 33, 34)
     MS2_WK_SLOTS(35, 36, 37, 38, 39) MS2_WK_SLOTS(40, 41, 42, 43, 44) MS2_WK_SLOTS(45, 46, 47, 48, 49)
     MS2_WK_SLOTS(50, 51, 52, 53, 54) MS2_WK_SLOTS(55, 56, 57, 58, 59) MS2_WK_SLOTS(60, 61, 62, 63, 64)
-    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67 /*GMS2 vfunc_67(); virtual void gms_slot_68*/();
 #undef MS2_WK_SLOTS
     virtual bool vfunc_68(efd::Point3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };
@@ -392,6 +396,11 @@ void StateWalk::vfunc_10(float a, float b, float c, float d, int e)
 // @0x141800b60
 int StateWalk::vfunc_22(MS2Ptr<StateSyncObject> p)
 {
+
+#ifdef MS2_GMS2
+    if (p == 0 || m_n10 == p->m_nSub)                     // the same way of walking again: nothing to send
+        return 0;
+#endif  // MS2_GMS2
     return 1;
 }
 

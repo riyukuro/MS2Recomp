@@ -147,6 +147,7 @@ CString UIBlueMarbleGameDialog::GetTypeName()
     return "BlueMarbleGameDialog";
 }
 
+#ifndef MS2_GMS2
 // @0x140f216d0
 void UIBlueMarbleGameDialog::OnLoadComplete()
 {
@@ -162,10 +163,21 @@ void UIBlueMarbleGameDialog::vfunc_26()
     m_boundIds.RemoveAll();
     FUN_141901470(1, 0x4f15);
 }
+#else   // MS2_GMS2
+// @gms 0x1408359d0 ?vfunc_65@UIBlueMarbleGameDialog@@UEAAHXZ
+int UIBlueMarbleGameDialog::vfunc_65() { return UIDialog::vfunc_65() != 0; }
+#endif  // !MS2_GMS2
 
 // @0x140f21790
 void UIBlueMarbleGameDialog::vfunc_67()
 {
+
+#ifdef MS2_GMS2
+    for (size_t i = 0; i < m_boundIds.GetCount(); i++)
+        DestroyItemInfoSlot(m_boundIds.GetAt(i));
+    m_boundIds.RemoveAll();
+    FUN_141901470(1, 0x4f18);
+#endif  // MS2_GMS2
     UIDialog::vfunc_67();
     ((class CUIService*)(class Unk_BmSceneCtl*)(reinterpret_cast<Unk_BmSceneCtl*>(TSingleton<CUIService>::GetInstance())))->FUN_141ada610(0x6200022);
     ((class CUIService*)(class Unk_BmSceneCtl*)(reinterpret_cast<Unk_BmSceneCtl*>(TSingleton<CUIService>::GetInstance())))->FUN_141adad20(0x6200022);
@@ -197,9 +209,11 @@ void UIBlueMarbleGameDialog::vfunc_79(void* p)
             m_nFreeDice = BM_PKT->ReadInt32();
             m_nConsumeItemId = BM_PKT->ReadInt32();
             m_nConsumeItemCount = BM_PKT->ReadInt32();
+#ifndef MS2_GMS2
             SetChildText((*m_30).FUN_1422bb890(), "m_warning",
                           FUN_140f24320("$s_bluemarble_warning", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, m_nConsumeItemId),
                                         m_nConsumeItemCount));
+#endif  // !MS2_GMS2
             FUN_140f227a0(*BM_PKT);
             FUN_140f22bb0(m_nPosition);
             UpdateCoinCount();
@@ -228,15 +242,28 @@ void UIBlueMarbleGameDialog::vfunc_79(void* p)
         } else if (nKind == 4) {
             int nPrevPosition = m_nPosition;
             int nAction = (unsigned short)BM_PKT->ReadInt16();
+#ifndef MS2_GMS2
             m_nPosition = BM_PKT->ReadInt32();
             m_nFreeDice = BM_PKT->ReadInt32();
             int nArg = BM_PKT->ReadInt32();
             int nArg2 = BM_PKT->ReadInt32();
+#else   // MS2_GMS2
+            int nArg = BM_PKT->ReadInt32();
+            m_nPosition = BM_PKT->ReadInt32();
+            m_nFreeDice = BM_PKT->ReadInt32();
+            int nItemId = BM_PKT->ReadInt32();
+            int nRank = BM_PKT->ReadUInt8();
+            int nCount = BM_PKT->ReadInt32();
+#endif  // !MS2_GMS2
             int bReset = (nAction != 2 && nAction != 3);
             FUN_140f23200(nAction, nArg, nPrevPosition);
             FUN_140f237e0(nPrevPosition, m_nPosition);
+#ifndef MS2_GMS2
             if (nAction == 10 || nAction == 9)
                 FUN_140f23590(nArg, nArg2, 0);
+#else   // MS2_GMS2
+            FUN_140f23590(nItemId, nRank, nCount, 0);
+#endif  // !MS2_GMS2
             if (bReset) {
                 m_30->Invoke("onResetDice");
                 m_bIdle = 1;
@@ -329,16 +356,29 @@ void UIBlueMarbleGameDialog::FUN_140f227a0(CInPacket& packet)
     unsigned int nCells = packet.ReadInt32();
     for (unsigned int i = 0; i < nCells; i++) {
         int nKind = (unsigned short)packet.ReadInt16();
+#ifndef MS2_GMS2
         int nArg = packet.ReadInt32();
         int nCount = packet.ReadInt32();
+#else   // MS2_GMS2
+        int nArg = packet.ReadInt32();
+        int nItemId = packet.ReadInt32();
+        int nRank = packet.ReadUInt8();
+        int nCount = packet.ReadInt32();
+#endif  // !MS2_GMS2
         ASObj row(2);
         row.SetMemberUInt("idx", i);
+#ifndef MS2_GMS2
         if (nKind == 10) {
             MS2Ptr<CItemData> spData = FUN_14053f870(nArg);
             if (spData.get()) {
                 row.SetStringMember("binding", BindRewardItem(spData->GetItemId(), spData->GetRank(), nCount));
             }
         } else if (nKind != 0) {
+#else   // MS2_GMS2
+        if (nItemId != 0)
+            row.SetStringMember("binding", BindRewardItem(nItemId, nRank, nCount));
+        if (nKind != 0) {
+#endif  // !MS2_GMS2
             CStringW strKind = Name_140218290(nKind);
             CStringW strAction = FUN_14028dfa0<int>(StringFormat<CStringW>(L"s_bluemarble_action_{0}", strKind), nArg);
             CStringW strTooltip = GetStringByKey(StringFormat<CStringW>(L"s_bluemarble_action_tooltip_{0}", strKind));
@@ -361,11 +401,17 @@ void UIBlueMarbleGameDialog::FUN_140f22bb0(int nPosition)
             for (POSITION pos = spContext->m_rewards.GetHeadPosition(); pos; spContext->m_rewards.GetNext(pos)) {
                 MS2Ptr<ItemEntity> spReward = spContext->m_rewards.GetValueAt(pos);
                 int nRound = spContext->m_rewards.GetKeyAt(pos);
+#ifndef MS2_GMS2
                 MS2Ptr<CItemData> spData = FUN_14053f870(spReward->m_itemId);
                 if (spData == 0)
                     continue;
+#endif  // !MS2_GMS2
                 ASObj row(2);
+#ifndef MS2_GMS2
                 row.SetStringMember("binding", BindRewardItem(spData->GetItemId(), spData->GetRank(), spReward->m_count));
+#else   // MS2_GMS2
+                row.SetStringMember("binding", BindRewardItem(spReward->m_itemId, spReward->FieldRank(), spReward->m_count));
+#endif  // !MS2_GMS2
                 bool bReceive;
                 if (nPosition >= nRound * 0x1c && nRound != 0)
                     bReceive = true;
@@ -435,16 +481,23 @@ void UIBlueMarbleGameDialog::FUN_140f23200(int nAction, int nArg, int nPrevPosit
 }
 
 // @0x140f23590
-void UIBlueMarbleGameDialog::FUN_140f23590(int nItemId, int nRarity, int nCount)
+void UIBlueMarbleGameDialog::FUN_140f23590(int nItemId, int nRarity, int nCount /*GMS2 nCount, int nShow*/)
 {
     if (m_30.IsNull())
         return;
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData.get()) {
+#ifndef MS2_GMS2
         CStringW strMessage = FUN_14028dfa0<CStringW>(CStringW(L"s_bluemarble_get_item"),
                                             TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId));
         m_30->Invoke("onRewardNotify", CStringW(strMessage),
                      FUN_14016a730(spData->GetIconPath(), 0), spData->GetRank(), nCount);
+#else   // MS2_GMS2
+        CStringW strMessage = FormatKeyText<CStringW>(CStringW(L"s_bluemarble_get_item"),
+                                            TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId));
+        m_30->Invoke("onRewardNotify", CStringW(strMessage),
+                     FUN_14016a730(spData->GetPlainIconPath(), 0), nRarity, nShow);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -459,9 +512,9 @@ void UIBlueMarbleGameDialog::FUN_140f237e0(int nPrevPosition, int nPosition)
     if (spContext.get()) {
         MS2Ptr<ItemEntity> spReward(0);
         if (spContext->m_rewards.Lookup(0, spReward))
-            FUN_140f23590(spReward->m_itemId, spReward->m_count, 1);
+            FUN_140f23590(spReward->m_itemId, spReward->m_count /*GMS2 FieldRank(), spReward->m_count*/, 1);
         if (spContext->m_rewards.Lookup(nLap, spReward))
-            FUN_140f23590(spReward->m_itemId, spReward->m_count, 1);
+            FUN_140f23590(spReward->m_itemId, spReward->m_count /*GMS2 FieldRank(), spReward->m_count*/, 1);
     }
 }
 

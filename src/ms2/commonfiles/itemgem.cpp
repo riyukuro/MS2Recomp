@@ -90,7 +90,7 @@ public:
 };
 struct Unk_BannerCfg
 {
-    char m_pad_00[0x3050];
+    char m_pad_00[0x3050 /*GMS2 0x36b0*/];
     Unk_IdleChance m_slot0, m_slot1, m_slot2, m_slot3, m_slot4, m_slot5, m_slot6, m_slot7, m_slot8, m_slot9;    // +0x3050
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -122,11 +122,21 @@ CString FUN_1405a7e80(int nValue);                                  // 0x1405a7e
 int FUN_1405a46d0(int nSlot);                                        // 0x1405a46d0 the equip part constant of a slot
 
 // @0x1405a3940
+#ifndef MS2_GMS2
 CGemBase::CGemBase(int nType, int nGemId)
 {
     m_nType = nType;
     m_nGemId = nGemId;
 }
+#else   // MS2_GMS2
+CGemBase::CGemBase(const ItemGem& kGem) : m_nType(kGem.system), m_strGemId(kGem.property)
+{
+}
+
+CGemBase::CGemBase(int nType, const CString& strGemId) : m_nType(nType), m_strGemId(strGemId)
+{
+}
+#endif  // !MS2_GMS2
 
 // @0x1405a39a0
 CGemBase::~CGemBase()
@@ -141,9 +151,9 @@ int CGemBase::vfunc_1()
 MS2_REPLACE_METHOD(0x1405A39D0, CGemBase, vfunc_1, 14, 0x72E52537);
 
 // @0x1405a39f0
-int CGemBase::GetGemId()
+int /*GMS2 CString*/ CGemBase::GetGemId()
 {
-    return m_nGemId;
+    return m_nGemId /*GMS2 m_strGemId*/;
 }
 MS2_REPLACE_METHOD(0x1405A39F0, CGemBase, GetGemId, 14, 0x8AEE455B);
 
@@ -215,7 +225,12 @@ CStringW CGemBase::vfunc_11()
 MS2_REPLACE_METHOD(0x1405A3BC0, CGemBase, vfunc_11, 61, 0x2941D8D2);
 
 // @0x1405a3c10
+#ifndef MS2_GMS2
 CGemTransparency::CGemTransparency(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+// @gms 0x140367cc0 ??0CGemTransparency@@QEAA@AEBUItemGem@@@Z
+CGemTransparency::CGemTransparency(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
     for (size_t i = 0; i < 10; i++)
         m_aHidden[i] = 0;
@@ -235,7 +250,7 @@ CGemTransparency::CGemTransparency(int nType, int nGemId) : CGemBase(nType, nGem
 }
 
 // @0x1405a3e90
-CGemTransparency::CGemTransparency(const CGemTransparency& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemTransparency::CGemTransparency(const CGemTransparency& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
 }
 
@@ -317,8 +332,16 @@ int CGemTransparency::vfunc_6(PC* pPC, MS2Ptr<CItem> spItem)
             ((class CItem*)(class CItem*)(spNew.operator->()))->SetObjectId(pPC->GetObjectId());
             {
                 MS2Ptr<CItemData> spData(((class CItemData*)((class CItem*)(class CItem*)(spNew.operator->()))->GetData()));
+#ifndef MS2_GMS2
                 if (spData.get() != 0)
                     ((Unk_GemItemDataFlags*)(void*)spData.operator->())->m_bGemItem = true;
+#else   // MS2_GMS2
+                if (spData.get() != 0)
+                {
+                    spData->property.skin = 0;
+                    spData->property.flag08 = 1;
+                }
+#endif  // !MS2_GMS2
             }
             if (IsSlotHidden(nSlot) != 0)
                 pPC->vfunc_127(spNew.get(), 0);
@@ -369,16 +392,20 @@ int FUN_1405a46d0(int nSlot)
         return 0x10;
     if (nSlot == 9)
         return 0xb;
-    return 0;
+    return 0 /*GMS2 0x14*/;
 }
 
 // @0x1405a4770
+#ifndef MS2_GMS2
 CGemChatBalloon::CGemChatBalloon(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+CGemChatBalloon::CGemChatBalloon(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
 }
 
 // @0x1405a47c0
-CGemChatBalloon::CGemChatBalloon(const CGemChatBalloon& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemChatBalloon::CGemChatBalloon(const CGemChatBalloon& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
 }
 
@@ -396,12 +423,17 @@ MS2Ptr<CGemBase> CGemChatBalloon::vfunc_4()
 MS2_REPLACE_METHOD(0x1405A48A0, CGemChatBalloon, vfunc_4, 165, 0xC64B91FB);
 
 // @0x1405a4cd0
+#ifndef MS2_GMS2
 CGemNametag::CGemNametag(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+// @gms 0x140368dd0 ??0CGemNametag@@QEAA@AEBUItemGem@@@Z
+CGemNametag::CGemNametag(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
 }
 
 // @0x1405a4d20
-CGemNametag::CGemNametag(const CGemNametag& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemNametag::CGemNametag(const CGemNametag& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
 }
 
@@ -419,13 +451,18 @@ MS2Ptr<CGemBase> CGemNametag::vfunc_4()
 MS2_REPLACE_METHOD(0x1405A4DA0, CGemNametag, vfunc_4, 165, 0x5F9EC7D1);
 
 // @0x1405a51d0
+#ifndef MS2_GMS2
 CGemTombStone::CGemTombStone(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+// @gms 0x140369300 ??0CGemTombStone@@QEAA@AEBUItemGem@@@Z
+CGemTombStone::CGemTombStone(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
-    m_nDataId = nGemId;
+    m_nDataId = nGemId /*GMS2 ParseUInt(kGem.property)*/;
 }
 
 // @0x1405a5240
-CGemTombStone::CGemTombStone(const CGemTombStone& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemTombStone::CGemTombStone(const CGemTombStone& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
     m_nDataId = o.m_nDataId;
     m_spData = o.m_spData;
@@ -445,13 +482,18 @@ MS2Ptr<CGemBase> CGemTombStone::vfunc_4()
 MS2_REPLACE_METHOD(0x1405A5310, CGemTombStone, vfunc_4, 165, 0xAA932421);
 
 // @0x1405a5530
+#ifndef MS2_GMS2
 CGemSwim::CGemSwim(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+// @gms 0x140369730 ??0CGemSwim@@QEAA@AEBUItemGem@@@Z
+CGemSwim::CGemSwim(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
-    m_nDataId = nGemId;
+    m_nDataId = nGemId /*GMS2 ParseUInt(kGem.property)*/;
 }
 
 // @0x1405a55a0
-CGemSwim::CGemSwim(const CGemSwim& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemSwim::CGemSwim(const CGemSwim& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
     m_nDataId = o.m_nDataId;
     m_spData = o.m_spData;
@@ -471,12 +513,16 @@ MS2Ptr<CGemBase> CGemSwim::vfunc_4()
 MS2_REPLACE_METHOD(0x1405A5670, CGemSwim, vfunc_4, 165, 0xE7EC3050);
 
 // @0x1405a5870
+#ifndef MS2_GMS2
 CGemDamageFont::CGemDamageFont(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+CGemDamageFont::CGemDamageFont(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
 }
 
 // @0x1405a58c0
-CGemDamageFont::CGemDamageFont(const CGemDamageFont& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemDamageFont::CGemDamageFont(const CGemDamageFont& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
 }
 
@@ -494,13 +540,18 @@ MS2Ptr<CGemBase> CGemDamageFont::vfunc_4()
 MS2_REPLACE_METHOD(0x1405A5940, CGemDamageFont, vfunc_4, 165, 0xA565BF22);
 
 // @0x1405a5a50
+#ifndef MS2_GMS2
 CGemFishing::CGemFishing(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+// @gms 0x140369d30 ??0CGemFishing@@QEAA@AEBUItemGem@@@Z
+CGemFishing::CGemFishing(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
-    m_nDataId = nGemId;
+    m_nDataId = nGemId /*GMS2 ParseUInt(kGem.property)*/;
 }
 
 // @0x1405a5aa0
-CGemFishing::CGemFishing(const CGemFishing& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemFishing::CGemFishing(const CGemFishing& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
     m_nDataId = o.m_nDataId;
 }
@@ -519,13 +570,17 @@ MS2Ptr<CGemBase> CGemFishing::vfunc_4()
 MS2_REPLACE_METHOD(0x1405A5B30, CGemFishing, vfunc_4, 165, 0xC87EC74E);
 
 // @0x1405a5c00
+#ifndef MS2_GMS2
 CGemCharEffect::CGemCharEffect(int nType, int nGemId) : CGemBase(nType, nGemId), m_listEffects(10)
+#else   // MS2_GMS2
+CGemCharEffect::CGemCharEffect(const ItemGem& kGem) : CGemBase(kGem), m_listEffects(10)
+#endif  // !MS2_GMS2
 {
-    m_nDataId = nGemId;
+    m_nDataId = nGemId /*GMS2 ParseUInt(kGem.property)*/;
 }
 
 // @0x1405a5c90
-CGemCharEffect::CGemCharEffect(const CGemCharEffect& o) : CGemBase(o.m_nType, o.m_nGemId), m_listEffects(10)
+CGemCharEffect::CGemCharEffect(const CGemCharEffect& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/), m_listEffects(10)
 {
     m_nDataId = o.m_nDataId;
 }
@@ -544,12 +599,17 @@ MS2Ptr<CGemBase> CGemCharEffect::vfunc_4()
 MS2_REPLACE_METHOD(0x1405A5D70, CGemCharEffect, vfunc_4, 165, 0xDF239850);
 
 // @0x1405a62f0
+#ifndef MS2_GMS2
 CGemAutoMastery::CGemAutoMastery(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+// @gms 0x14036a890 ??0CGemAutoMastery@@QEAA@AEBUItemGem@@@Z
+CGemAutoMastery::CGemAutoMastery(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
 }
 
 // @0x1405a6340
-CGemAutoMastery::CGemAutoMastery(const CGemAutoMastery& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemAutoMastery::CGemAutoMastery(const CGemAutoMastery& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
 }
 
@@ -567,14 +627,19 @@ MS2Ptr<CGemBase> CGemAutoMastery::vfunc_4()
 MS2_REPLACE_METHOD(0x1405A63C0, CGemAutoMastery, vfunc_4, 165, 0xA18197BB);
 
 // @0x1405a6470
+#ifndef MS2_GMS2
 CGemEffect::CGemEffect(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+// @gms 0x14036aa50 ??0CGemEffect@@QEAA@AEBUItemGem@@@Z
+CGemEffect::CGemEffect(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
-    m_nDataId = nGemId;
+    m_nDataId = nGemId /*GMS2 ParseUInt(kGem.property)*/;
 }
 
 // @0x1405a64e0
 // The exe does not copy m_spData: the clone starts with a null data pointer.
-CGemEffect::CGemEffect(const CGemEffect& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemEffect::CGemEffect(const CGemEffect& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
     m_nDataId = o.m_nDataId;
 }
@@ -593,15 +658,20 @@ MS2Ptr<CGemBase> CGemEffect::vfunc_4()
 MS2_REPLACE_METHOD(0x1405A65A0, CGemEffect, vfunc_4, 165, 0x31AA03ED);
 
 // @0x1405a69d0
+#ifndef MS2_GMS2
 CGemPetSkin::CGemPetSkin(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+// @gms 0x14036b070 ??0CGemPetSkin@@QEAA@AEBUItemGem@@@Z
+CGemPetSkin::CGemPetSkin(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
     m_nDataId = 0;
     m_nPetId = 0;
-    m_nDataId = nGemId;
+    m_nDataId = nGemId /*GMS2 ParseUInt(kGem.property)*/;
 }
 
 // @0x1405a6a40
-CGemPetSkin::CGemPetSkin(const CGemPetSkin& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemPetSkin::CGemPetSkin(const CGemPetSkin& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
     m_nDataId = o.m_nDataId;
     m_nPetId = o.m_nPetId;
@@ -621,12 +691,17 @@ MS2Ptr<CGemBase> CGemPetSkin::vfunc_4()
 MS2_REPLACE_METHOD(0x1405A6AE0, CGemPetSkin, vfunc_4, 165, 0x6253943E);
 
 // @0x1405a6db0
+#ifndef MS2_GMS2
 CGemMeta::CGemMeta(int nType, int nGemId) : CGemBase(nType, nGemId)
+#else   // MS2_GMS2
+// @gms 0x14036b430 ??0CGemMeta@@QEAA@AEBUItemGem@@@Z
+CGemMeta::CGemMeta(const ItemGem& kGem) : CGemBase(kGem)
+#endif  // !MS2_GMS2
 {
 }
 
 // @0x1405a6e00
-CGemMeta::CGemMeta(const CGemMeta& o) : CGemBase(o.m_nType, o.m_nGemId)
+CGemMeta::CGemMeta(const CGemMeta& o) : CGemBase(o.m_nType, o.m_nGemId /*GMS2 o.m_strGemId*/)
 {
 }
 
@@ -671,7 +746,7 @@ int CGemChatBalloon::vfunc_6(PC* pPC, MS2Ptr<CItem> spItem)
         return 0;
     Unk_PCBaseComp_aa8* pComp = pPC->vfunc_85().get();
     if (pComp != 0)
-        ((UIChatBalloon::Entity*)(void*)pPC->vfunc_85().operator->())->FUN_1418fb6f0(FUN_1405a7e80(m_nGemId));
+        ((UIChatBalloon::Entity*)(void*)pPC->vfunc_85().operator->())->FUN_1418fb6f0(FUN_1405a7e80 /*GMS2 (const CString&)*/(m_nGemId /*GMS2 m_strGemId*/));
     return 1;
 }
 MS2_REPLACE_METHOD(0x1405A49D0, CGemChatBalloon, vfunc_6, 381, 0x217FE53C);
@@ -684,8 +759,12 @@ int CGemChatBalloon::vfunc_7(PC* pPC, MS2Ptr<CItem> spItem)
     Unk_PCBaseComp_aa8* pComp = pPC->vfunc_85().get();
     if (pComp != 0)
     {
+#ifndef MS2_GMS2
         CString strEmpty = "";
         ((UIChatBalloon::Entity*)(void*)pPC->vfunc_85().operator->())->FUN_1418fb6f0(strEmpty);
+#else   // MS2_GMS2
+        ((UIChatBalloon::Entity*)(void*)pPC->vfunc_85().operator->())->FUN_1418fb6f0("");
+#endif  // !MS2_GMS2
     }
     return 1;
 }
@@ -705,7 +784,7 @@ int CGemNametag::vfunc_6(PC* pPC, MS2Ptr<CItem> spItem)
         return 0;
     Unk_PCBaseComp_a78* pComp = pPC->vfunc_82().get();
     if (pComp != 0)
-        ((UINameTag::Entity*)(void*)pPC->vfunc_82().operator->())->FUN_141a5f040(FUN_1405a7e80(m_nGemId));
+        ((UINameTag::Entity*)(void*)pPC->vfunc_82().operator->())->FUN_141a5f040(FUN_1405a7e80 /*GMS2 (const CString&)*/(m_nGemId /*GMS2 m_strGemId*/));
     return 1;
 }
 MS2_REPLACE_METHOD(0x1405A4ED0, CGemNametag, vfunc_6, 381, 0x6896D7E6);
@@ -718,18 +797,28 @@ int CGemNametag::vfunc_7(PC* pPC, MS2Ptr<CItem> spItem)
     Unk_PCBaseComp_a78* pComp = pPC->vfunc_82().get();
     if (pComp != 0)
     {
+#ifndef MS2_GMS2
         CString strEmpty = "";
         ((UINameTag::Entity*)(void*)pPC->vfunc_82().operator->())->FUN_141a5f040(strEmpty);
+#else   // MS2_GMS2
+        ((UINameTag::Entity*)(void*)pPC->vfunc_82().operator->())->FUN_141a5f040("");
+#endif  // !MS2_GMS2
     }
     return 1;
 }
 MS2_REPLACE_METHOD(0x1405A5060, CGemNametag, vfunc_7, 354, 0xE14E63A2);
 
 // @0x1405a53c0
+#ifndef MS2_GMS2
 MS2Ptr<CGemTombStoneData> CGemTombStone::GetData()
+#else   // MS2_GMS2
+inline MS2Ptr<CGemTombStoneData> CGemTombStone::GetData()
+#endif  // !MS2_GMS2
 {
     bool bLoad = (m_spData == 0) ? true : false;
+#ifndef MS2_GMS2
     bLoad = true;
+#endif  // !MS2_GMS2
     if (bLoad)
         m_spData.AssignRaw(dynamic_cast<CGemTombStoneData*>(GetItemGemPropertyTable()->GetGemData(m_nDataId).get()));
     return m_spData;
@@ -748,10 +837,16 @@ void CGemTombStone::vfunc_8()
 MS2_REPLACE_METHOD(0x1405A54C0, CGemTombStone, vfunc_8, 94, 0x7E6834A8);
 
 // @0x1405a5720
+#ifndef MS2_GMS2
 MS2Ptr<CGemSwimData> CGemSwim::GetData()
+#else   // MS2_GMS2
+inline MS2Ptr<CGemSwimData> CGemSwim::GetData()
+#endif  // !MS2_GMS2
 {
     bool bLoad = (m_spData == 0) ? true : false;
+#ifndef MS2_GMS2
     bLoad = true;
+#endif  // !MS2_GMS2
     if (bLoad)
         m_spData.AssignRaw(dynamic_cast<CGemSwimData*>(GetItemGemPropertyTable()->GetGemData(m_nDataId).get()));
     return m_spData;
@@ -830,10 +925,16 @@ int CGemCharEffect::vfunc_7(PC* pPC, MS2Ptr<CItem> spItem)
 MS2_REPLACE_METHOD(0x1405A6080, CGemCharEffect, vfunc_7, 350, 0x55D80C92);
 
 // @0x1405a61f0
+#ifndef MS2_GMS2
 MS2Ptr<CGemCharEffectData> CGemCharEffect::GetData()
+#else   // MS2_GMS2
+inline MS2Ptr<CGemCharEffectData> CGemCharEffect::GetData()
+#endif  // !MS2_GMS2
 {
     bool bLoad = (m_spData == 0) ? true : false;
+#ifndef MS2_GMS2
     bLoad = true;
+#endif  // !MS2_GMS2
     if (bLoad)
         m_spData.AssignRaw(dynamic_cast<CGemCharEffectData*>(GetItemGemPropertyTable()->GetGemData(m_nDataId).get()));
     return m_spData;
@@ -865,10 +966,16 @@ int CGemEffect::vfunc_7(PC* pPC, MS2Ptr<CItem> spItem)
 MS2_REPLACE_METHOD(0x1405A67E0, CGemEffect, vfunc_7, 224, 0x711888E0);
 
 // @0x1405a68d0
+#ifndef MS2_GMS2
 MS2Ptr<CGemEffectData> CGemEffect::GetData()
+#else   // MS2_GMS2
+inline MS2Ptr<CGemEffectData> CGemEffect::GetData()
+#endif  // !MS2_GMS2
 {
     bool bLoad = (m_spData == 0) ? true : false;
+#ifndef MS2_GMS2
     bLoad = true;
+#endif  // !MS2_GMS2
     if (bLoad)
         m_spData.AssignRaw(dynamic_cast<CGemEffectData*>(GetItemGemPropertyTable()->GetGemData(m_nDataId).get()));
     return m_spData;
@@ -923,10 +1030,16 @@ CItemGem::~CItemGem()
 }
 
 // @0x1405a7020
+#ifndef MS2_GMS2
 bool CItemGem::CreateGem(int nType, int nGemId)
+#else   // MS2_GMS2
+// @gms 0x14036b6c0 ?CreateGem@CItemGem@@QEAA_NAEBUItemGem@@@Z
+bool CItemGem::CreateGem(const ItemGem& kGem)
+#endif  // !MS2_GMS2
 {
-    switch (nType)
+    switch (nType /*GMS2 kGem.system*/)
     {
+#ifndef MS2_GMS2
     case 1:
         m_spGem.AssignRaw(new CGemTransparency(nType, nGemId));
         break;
@@ -963,6 +1076,44 @@ bool CItemGem::CreateGem(int nType, int nGemId)
     case 12:
         m_spGem.AssignRaw(new CGemMeta(nType, nGemId));
         break;
+#else   // MS2_GMS2
+    case 1:
+        m_spGem.AssignRaw(new CGemTransparency(kGem));
+        break;
+    case 3:
+        m_spGem.AssignRaw(new CGemChatBalloon(kGem));
+        break;
+    case 4:
+        m_spGem.AssignRaw(new CGemNametag(kGem));
+        break;
+    case 5:
+        m_spGem.AssignRaw(new CGemTombStone(kGem));
+        break;
+    case 6:
+        m_spGem.AssignRaw(new CGemSwim(kGem));
+        break;
+    case 2:
+        m_spGem.AssignRaw(new CGemDamageFont(kGem));
+        break;
+    case 8:
+        m_spGem.AssignRaw(new CGemFishing(kGem));
+        break;
+    case 7:
+        m_spGem.AssignRaw(new CGemCharEffect(kGem));
+        break;
+    case 9:
+        m_spGem.AssignRaw(new CGemAutoMastery(kGem));
+        break;
+    case 10:
+        m_spGem.AssignRaw(new CGemEffect(kGem));
+        break;
+    case 11:
+        m_spGem.AssignRaw(new CGemPetSkin(kGem));
+        break;
+    case 12:
+        m_spGem.AssignRaw(new CGemMeta(kGem));
+        break;
+#endif  // !MS2_GMS2
     }
     return m_spGem.get() != 0;
 }
@@ -994,7 +1145,7 @@ void CItemGem::vfunc_3(COutputStream& stream)
     if (m_spGem.get() != 0)
     {
         stream.WriteUInt8(m_spGem->vfunc_1());
-        stream.WriteInt32(m_spGem->GetGemId());
+        stream.WriteInt32 /*GMS2 stream.WriteUnicodeStringA*/(m_spGem->GetGemId());
         m_spGem->vfunc_2(stream);
     }
 }
@@ -1007,8 +1158,16 @@ void CItemGem::vfunc_4(CInputStream& stream)
     if (bHas)
     {
         int nType = stream.ReadUInt8();
+#ifndef MS2_GMS2
         int nGemId = stream.ReadInt32();
         if (CreateGem(nType, nGemId))
+#else   // MS2_GMS2
+        CString strGemId = stream.ReadUnicodeStringA();
+        ItemGem kGem;
+        kGem.system = nType;
+        kGem.property = strGemId;
+        if (CreateGem(kGem))
+#endif  // !MS2_GMS2
             m_spGem->vfunc_3(stream);
     }
 }
@@ -1093,10 +1252,12 @@ CString FUN_1405a7e80(int nValue)
 }
 
 // @0x1405aa540
+#ifndef MS2_GMS2
 void CItemGem::SetGem(MS2Ptr<CGemBase> spGem)
 {
     m_spGem = spGem;
 }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1405AA540, CItemGem, SetGem, 61, 0x63D19A2E);
 
 // @0x1405a96f0

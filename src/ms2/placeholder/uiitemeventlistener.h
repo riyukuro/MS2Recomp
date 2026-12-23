@@ -9,8 +9,12 @@
 class UIItemEventListener
 {
 public:
+
+#ifdef MS2_GMS2
+    __declspec(noinline)
+#endif  // MS2_GMS2
     UIItemEventListener();                          // 0x1419cad20
-    virtual ~UIItemEventListener();                 // 0x1419cad40 (scalar deleting 0x1419cc570)
+    virtual /*GMS2 __declspec(noinline) virtual*/ ~UIItemEventListener();                 // 0x1419cad40 (scalar deleting 0x1419cc570)
 
     virtual int vfunc_il1();                         // 1  0x1419cad60 return 1
     virtual void vfunc_2(void*) {}                  // 2  0x140be5490

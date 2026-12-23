@@ -92,6 +92,7 @@ public:
 template <> MS2Ptr<ASButton> UISwfEntity::GetChild<ASButton>(const CString& strName);   // 0x140bb4b10, owned by uiinventorydialog
 // "m_checkAll".
 
+#ifndef MS2_GMS2
 class Unk_PopupMenuInfo
 {
 public:
@@ -115,6 +116,9 @@ private:
     Unk_PmA m_infoA;
     Unk_PmB m_infoB;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/popupmenuinfo_gms2.h"
+#endif  // !MS2_GMS2
 class UIPopUpMenu { public: void FUN_141a7f090(const Unk_PopupMenuInfo& info, const CStringW& strName, unsigned __int64 nSerial, void* p, int b, int c); };
 class Unk_PopupMenu* FindPopupMenu(int nId);                              // the open popup menu dialog
 class Unk_InventoryStateManager* GetBlockManager();   // C3: was GetBlockManager
@@ -139,7 +143,12 @@ MS2Ptr<CMsgBoxData> CreateMessageBox(int nType, CStringW text, void* pListener, 
 MS2Ptr<CMsgBoxData> FUN_140d73e40(int nType, int nStrId, void* pListener, CStringW tag);      // create one by string id
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);                        // show it
 void FUN_141275260(int nStrId, int nA, int nB);                     // system notice
+#ifndef MS2_GMS2
 float Ceil(float f);                                       // ceil
+#else   // MS2_GMS2
+#include <math.h>
+inline float Ceil(float f) { return ceilf(f); }
+#endif  // !MS2_GMS2
 void RemoveMailItemSlot(const CStringA& strKey);                         // drop a registered item tooltip
 void CreateMailItemSlot(const CStringA& strKey, MS2Ptr<CItem> spItem, int nCount, int nSlot);   // register an item tooltip
 CStringW FUN_1409404f0(__int64 n);                                  // an amount as text
@@ -154,6 +163,13 @@ public:
     void* GetLocalPlayer();
 };
 __int64 GetServerTime();                                            // the server time
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_SSGGetDialog, T, int)
+MS2_GMS2_FIND_UI(UIMarketBillDialog*, FindMarketBillDialog, UIMarketBillDialog, int)
+#endif  // MS2_GMS2
 
 class PCBase;
 
@@ -1436,7 +1452,7 @@ void UIMailSendDialog::vfunc_79(void* p)
 {
     UIDialog::vfunc_79(p);
     switch (static_cast<CInPacket*>(p)->GetOpcode()) {
-    case 0x54: {
+    case 0x54 /*GMS2 0x55*/: {
         int nMode = static_cast<CInPacket*>(p)->ReadUInt8();
         if (nMode == 0x14) {
             static_cast<CInPacket*>(p)->ReadUInt8();
@@ -1530,7 +1546,7 @@ void UIMailSendDialog::Close()
 MS2_REPLACE_METHOD(0x1419ecb80, UIMailSendDialog, Close, 33, 0xC3D85B89); // Close
 
 // @0x1419ecbb0
-void UIMailSendDialog::SetReplyMail(CMailInfo* pReplyTo)
+void /*GMS2 __declspec(noinline) void*/ UIMailSendDialog::SetReplyMail(CMailInfo* pReplyTo)
 {
     if (pReplyTo == 0)
         return;

@@ -34,16 +34,23 @@
 #include "ms2/client/ms2/effectdummy.h"   // C3: std::vector<CEffectDummy> (the npc row part list)
 #include <vector>
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/2:_Ptr
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
+
 // ---- unit-local placeholders ----
 
 class Unk_NpcTableCli* GetNpcDataTableCli();   // C3: was GetNpcDataTableCli
 
 // MS2Ptr<NpcDataCli> members instantiated by earlier objs (the rest are this obj's COMDATs).
+#ifndef MS2_GMS2
 template <> void MS2Ptr<NpcDataCli>::Reference(NpcDataCli* p);         // 0x1406d9f40
 template <> void MS2Ptr<NpcDataCli>::Release();                          // 0x1406db080
 template <> MS2Ptr<NpcDataCli>::~MS2Ptr();                               // 0x1406d5390
 template <> NpcDataCli* MS2Ptr<NpcDataCli>::operator->() const;         // 0x140965990
 template <> bool MS2Ptr<NpcDataCli>::operator==(NpcDataCli* p) const;   // 0x1409f90f0
+#endif  // !MS2_GMS2
 
 #include "ms2/client/ms2/uichatballoon.h"   // the chat balloon component (GetChatBalloonEntity(object id))
 class Unk_PCBaseComp_aa8 : public CPtred
@@ -137,6 +144,10 @@ inline Unk_CsoSpawnMgr* GetEmotionManager() { return reinterpret_cast<Unk_CsoSpa
 
 CString FUN_1409a2360(const char* psz, int n);
 CStringW FUN_1401aa6a0(int nId);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/npcname_gms2.h"
+#endif  // MS2_GMS2
 
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(CubeSpawnObject);
 
@@ -312,7 +323,11 @@ int CubeSpawnObject::FUN_140a4f690()
 {
     if (m_strOwner != *reinterpret_cast<Common::Constants*>(GetClientConstants())->NurturingQuestTag.Get())
         return false;
+#ifndef MS2_GMS2
     return ((CGameRule*)GetGameRule())->HasTermTag(*reinterpret_cast<Common::Constants*>(GetClientConstants())->NurturingQuestTag.Get());
+#else   // MS2_GMS2
+    return ((CGameRule*)GetGameRule())->HasEventQuest(*reinterpret_cast<Common::Constants*>(GetClientConstants())->NurturingQuestTag.Get());
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140a4f690, CubeSpawnObject, FUN_140a4f690, 112, 0x1E480BE2);
 

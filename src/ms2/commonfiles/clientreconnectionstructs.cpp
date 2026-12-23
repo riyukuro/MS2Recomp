@@ -167,7 +167,7 @@ void COutPacketBuffer::PushPendingPacket(COutPacket& packet)
             m_loopbackSize += copy->GetLength();
             m_loopback.AddTail(copy);
             static_cast<Unk_CrsLog*>(GetLogString())->Log(0, 0, 0x85, L"{0}[line={1}] m_pendingLoopbackPackets(type={2})", L"COutPacketBuffer::PushPendingPacket",
-                                 MS2_LINE(0x219), packet.GetType());
+                                 MS2_LINE(0x219 /*GMS2 0x21f*/), packet.GetType());
         } else {
             m_pendingSize += copy->GetLength();
             m_pending.AddTail(copy);

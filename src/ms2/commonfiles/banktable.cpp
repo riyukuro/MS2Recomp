@@ -310,6 +310,7 @@ int ReadSlotAttr(TiXmlElement* pElem, const char* pszName, int* pnOut)
 #undef MS2_THIS_FILE
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\banktable.cpp"
 
+#ifndef MS2_GMS2
 // @0x1401b5570
 void CBankTable::CheckInit()
 {
@@ -320,6 +321,7 @@ void CBankTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1401b6910
 void CBankTable::SetInit(bool b)

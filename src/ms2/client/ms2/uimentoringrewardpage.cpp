@@ -31,6 +31,10 @@
 #include "ms2/client/ms2/uigamemenudialog.h"
 #include "ms2/placeholder/asbuttonbar.h"
 #include "ms2/commonfiles/os.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 class Unk_MentorInput {public:virtual bool vfunc_0();virtual unsigned char vfunc_1();};
 class CInPacket {public:void* p0;Unk_MentorInput stream;};
 class Unk_MentorPacketManager {public:void FUN_140da5180(int,Delegate<void(CInPacket&)>);void FUN_140da51e0(int,Delegate<void(CInPacket&)>);};
@@ -40,6 +44,13 @@ class Unk_MentorActor : public PC { };
 class Unk_MentorWorld {public:Unk_MentorActor* GetLocalPlayer();};
 class CMentoringManager {public:unsigned FUN_140b71580();int FUN_140b715c0();bool FUN_140b71610();};
 class Unk_RuMentoring : public CGameEventValueMentoring { };class Unk_RuManager {public:Unk_RuMentoring* GetMentoring();};class CGameEventValueManager;
+
+#ifdef MS2_GMS2
+inline Unk_RuMentoring* Unk_RuManager::GetMentoring()
+{
+    return reinterpret_cast<Unk_RuMentoring*>(reinterpret_cast<char*>(this) + 0x448);
+}
+#endif  // MS2_GMS2
 class Unk_MentorFlag {public:int FUN_1402c4c90(int);};class Unk_MentorFlags {public:void* p0;Unk_MentorFlag flags;};struct Unk_BanConfig* FUN_14025e7b0();   // C3: was FUN_14025e7b0
 class UIGameMenuDialog* FindGameMenuDialog(int);   // C3: was FindGameMenuDialog
 int ToggleShopTab(int);   // C3: was ToggleShopTab
@@ -132,11 +143,31 @@ ASMentoringRewardPage::~ASMentoringRewardPage(){}
 void ASMentoringRewardPage::OnInit(){
  if(!m_owner)return;
  m_script=m_owner->GetScript();
+#ifndef MS2_GMS2
  do{m_script->FUN_140bbe640("m_receiveButton",m_button);if(m_button==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(24),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+ do{m_script->FUN_140bbe640("m_receiveButton",m_button);if(m_button==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
  do{m_script->FUN_140beaf20("m_coin",m_coin);if(m_coin==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(25),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+ do{m_script->FUN_140beaf20("m_coin",m_coin);if(m_coin==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
  do{m_script->FUN_140bc71c0("m_effect1",m_effect1);if(m_effect1==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(26),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+ do{m_script->FUN_140bc71c0("m_effect1",m_effect1);if(m_effect1==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
  do{m_script->FUN_140bc71c0("m_effect2",m_effect2);if(m_effect2==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(27),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+ do{m_script->FUN_140bc71c0("m_effect2",m_effect2);if(m_effect2==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
  do{m_script->FUN_140bc71c0("m_effect3",m_effect3);if(m_effect3==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(28),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+ do{m_script->FUN_140bc71c0("m_effect3",m_effect3);if(m_effect3==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
  m_button->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this,&ASMentoringRewardPage::OnReward),0);Refresh();
 }
 MS2_REPLACE_METHOD(0x140E62310, ASMentoringRewardPage, OnInit, 2312, 0x91C5FF3B);

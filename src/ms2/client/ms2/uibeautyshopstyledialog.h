@@ -106,7 +106,7 @@ class CBeautyShopDataCli
 {
 public:
     CBeautyShopDataCli();
-    virtual ~CBeautyShopDataCli();
+    virtual ~CBeautyShopDataCli /*GMS2 CBeautyShopDataCli() {} void GmsCBeautyShopDataCli*/();
     // the fee row: CBeautyShopDataCommon::FUN_1406e3dc0 (npcshopdata.h), called through the base
     Unk_BSFee* GetRecolorPayment();                 // the second fee row
     void Read(CInPacket& packet);      // read the shop

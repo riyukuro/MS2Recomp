@@ -144,9 +144,15 @@ std::vector<unsigned int> ParseUIntList(const CString& s) {
 // vector<int>'s (0x14071a240); astooltip declares it as returning std::vector<int>.
 // @0x140719090
 std::vector<int> FUN_140719090(const CStringW& s) {
+#ifndef MS2_GMS2
     std::vector<unsigned int> v;
     FUN_1402929a0(s, reinterpret_cast<std::vector<int>&>(v), L",");
     return reinterpret_cast<std::vector<int>&&>(v);
+#else   // MS2_GMS2
+    std::vector<int> v;
+    FUN_1402929a0(s, v, L",");
+    return v;
+#endif  // !MS2_GMS2
 }
 
 // ---- number / bool / float -> text (narrow) -------------------------------------------------------------------------
@@ -157,7 +163,11 @@ CString FUN_140719190(int v) { CString s; s.Format("%d", v); return s; }
 // @0x140719210
 CString FUN_140719210(long v) { CString s; s.Format("%ld", v); return s; }
 // @0x140719290
+#ifndef MS2_GMS2
 CString FUN_140719290(bool v) { const char* t; if (v) t = "True"; else t = "False"; return CString(t); }
+#else   // MS2_GMS2
+CString FUN_140719290(bool v) { const char* t = "False"; if (v) t = "True"; return CString(t); }
+#endif  // !MS2_GMS2
 // @0x140719300
 CString FUN_140719300(float v) { CString s; s.Format("%f", (double)v); return s; }
 // @0x140719390

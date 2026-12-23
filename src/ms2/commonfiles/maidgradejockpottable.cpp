@@ -63,7 +63,7 @@ int XmlGetAttr(class TiXmlElement*, char const*, double&);   // C3: was FUN_1408
 struct Unk_MaidLimitSlot { char m_pad[0x58]; };
 struct Unk_MaidRule
 {
-    char m_pad[0x5180];
+    char m_pad[0x5180 /*GMS2 0x5838*/];
     Unk_MaidLimitSlot m_limit;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -383,6 +383,7 @@ int CMaidRecipeGroupTable::GetRequireLevel(int nGroupId, int nRecipeId, int& rnL
 }
 MS2_REPLACE_METHOD(0x140685E60, CMaidRecipeGroupTable, GetRequireLevel, 272, 0xEAA9789F);
 
+#ifndef MS2_GMS2
 // @0x14068a360
 void CMaidGradeJockpotTable::CheckInit()
 {
@@ -393,7 +394,9 @@ void CMaidGradeJockpotTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x14068a410
 void CMaidRecipeGroupTable::CheckInit()
 {
@@ -404,7 +407,9 @@ void CMaidRecipeGroupTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x14068a4c0
 void CMaidRecipeTable::CheckInit()
 {
@@ -415,6 +420,7 @@ void CMaidRecipeTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14068dec0
 void CMaidGradeJockpotTable::SetInit(bool b)

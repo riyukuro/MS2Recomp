@@ -55,6 +55,12 @@ static Unk_BoxMap s_mapBoxes(17, 0.75f, 0.25f, 2.25f, 10);                      
 #define MS2_STATICS_A_BEFORE_CONDITION "ms2/client/ms2/ugccubepalette_statics.h"
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/placeholder/cstringtable.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/xmlattr.h"
+#include "ms2/commonfiles/ugccubecategorytable.h"
+void FindFiles(CString strExt, CString strDir, ATL::CAtlArray<CString>& arrOut, CString strFilter, bool bRecursive);
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/featuremanager.h"
 #include "ms2/commonfiles/maid.h"
 #include "ms2/commonfiles/ugccubecategorytable.h"
@@ -142,11 +148,38 @@ public:
 
 // ---- UGCCube ----
 
+#ifdef MS2_GMS2
+// @gms 0x140766bc0 ?HasCommonCategory@@YA_NAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@0@Z
+// Two lists of string ids name a common category: a name of the first holds a name of the second.
+bool HasCommonCategory(const CStringW& strFilter, const CStringW& strTag)
+{
+    if (strFilter.IsEmpty() || strTag.IsEmpty())
+        return false;
+    ATL::CAtlArray<unsigned int> filters;
+    ATL::CAtlArray<unsigned int> tags;
+    XmlSplit(FUN_14016a600(strFilter, 0), filters, ",");
+    XmlSplit(FUN_14016a600(strTag, 0), tags, ",");
+    for (size_t i = 0; i < filters.GetCount(); i++)
+    {
+        for (size_t j = 0; j < tags.GetCount(); j++)
+        {
+            CStringW strA = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x32, filters[i]);
+            CStringW strB = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x32, tags[j]);
+            if (!strA.IsEmpty() && !strB.IsEmpty() && strB.Find(strA) != -1)
+                return true;
+        }
+    }
+    return false;
+}
+#endif  // MS2_GMS2
+
 UGCCube::UGCCube(int itemId)                                                                   // @0x140def070
     : index(0)
 {
     itemData = FUN_14053f870(itemId);
+#ifndef MS2_GMS2
     ingredient = TSingleton<CItemDataTable>::GetInstance()->GetHousing(itemId);
+#endif  // !MS2_GMS2
     info.AssignRaw(new CubeItemInfo(itemId, 0, 0, 0));
 }
 
@@ -154,7 +187,9 @@ UGCCube::UGCCube(int itemId, __int64 uid, __int64 count, CUgcItemLook* pLook)   
     : index(0)
 {
     itemData = FUN_14053f870(itemId);
+#ifndef MS2_GMS2
     ingredient = TSingleton<CItemDataTable>::GetInstance()->GetHousing(itemId);
+#endif  // !MS2_GMS2
     info.AssignRaw(new CubeItemInfo(itemId, uid, count, pLook));
 }
 
@@ -182,10 +217,17 @@ bool UGCCube::FUN_140def4f0()                                                   
 {
     if (itemData == 0)
         return false;
+
+#ifdef MS2_GMS2
+    if (!itemData->housing.hasPrice)
+        return false;
+#endif  // MS2_GMS2
     if (itemData->HasMaidId() && FUN_140defe70() > 0)
         return false;
+#ifndef MS2_GMS2
     if (ingredient && ingredient->hasPrice == 0)
         return false;
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -203,15 +245,15 @@ __int64 UGCCube::GetInstanceId()                                                
 
 __int64 UGCCube::FUN_140def620()                                                               // @0x140def620
 {
-    if (ingredient.get() != 0)
-        return reinterpret_cast<CGameRule*>(GetGameRule())->FUN_14047bc50((Unk_SaleHousingKey)ingredient->filter, ingredient->priceCount, ingredient->price);
+    if (ingredient.get /*GMS2 itemData.get*/() != 0)
+        return reinterpret_cast<CGameRule*>(GetGameRule())->FUN_14047bc50((Unk_SaleHousingKey)ingredient /*GMS2 itemData*/->filter /*GMS2 housing.filter*/, ingredient /*GMS2 itemData*/->priceCount /*GMS2 housing.priceCount*/, ingredient /*GMS2 itemData*/->price /*GMS2 housing.price*/);
     return 0;
 }
 
 __int64 UGCCube::FUN_140def6c0()                                                               // @0x140def6c0
 {
-    if (ingredient.get() != 0)
-        return ingredient->price;
+    if (ingredient.get /*GMS2 itemData.get*/() != 0)
+        return ingredient /*GMS2 itemData*/->price /*GMS2 housing.price*/;
     return 0;
 }
 
@@ -263,22 +305,22 @@ __int64 UGCCube::GetUgcUid()                                                    
 
 int UGCCube::GetCategoryIndex()                                                                   // @0x140defc30
 {
-    if (ingredient.get() != 0)
-        return ingredient->categoryIndex;
+    if (ingredient.get /*GMS2 itemData.get*/() != 0)
+        return ingredient /*GMS2 itemData*/->categoryIndex /*GMS2 housing.categoryIndex*/;
     return 10000;
 }
 
 int UGCCube::GetFilter()                                                                   // @0x140defc80
 {
-    if (ingredient.get() != 0)
-        return ingredient->filter;
+    if (ingredient.get /*GMS2 itemData.get*/() != 0)
+        return ingredient /*GMS2 itemData*/->filter /*GMS2 housing.filter*/;
     return 100;
 }
 
 int UGCCube::GetPriceCount()                                                                   // @0x140defcd0
 {
-    if (ingredient.get() != 0)
-        return ingredient->priceCount;
+    if (ingredient.get /*GMS2 itemData.get*/() != 0)
+        return ingredient /*GMS2 itemData*/->priceCount /*GMS2 housing.priceCount*/;
     return 1;
 }
 
@@ -290,6 +332,7 @@ CStringW UGCCube::GetPaymentIcon()                                              
     return GetIconName(nTier, GetItemId());
 }
 
+#ifndef MS2_GMS2
 bool UGCCube::HasCategoryTag(int nId)                                                           // @0x140defdd0
 {
     if (ingredient == 0)
@@ -302,6 +345,15 @@ bool UGCCube::HasCategoryTag(int nId)                                           
     }
     return false;
 }
+#else   // MS2_GMS2
+// @gms 0x140763260 ?GetCategoryTag@UGCCube@UGCCubePalette@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
+CStringW UGCCube::GetCategoryTag()
+{
+    if (itemData.get() != 0)
+        return itemData->housing.categoryTag;
+    return L"";
+}
+#endif  // !MS2_GMS2
 
 unsigned UGCCube::FUN_140defe70()                                                                   // @0x140defe70
 {
@@ -343,8 +395,13 @@ void UGCCube::SetIndex(int nIndex)                                              
 
 Unk_CubePaletteFilter::Unk_CubePaletteFilter()                                                 // @0x140df0030
     : includeOwned(true), flag1(false), flag2(false), category(1), text("")
+#ifndef MS2_GMS2
 {
     field10 = 0;
+#else   // MS2_GMS2
+    , field10("")
+{
+#endif  // !MS2_GMS2
     field14 = 5;
     field18 = 100;
 }
@@ -561,8 +618,10 @@ bool Unk_CubeUsage::FUN_140df13e0(int nItemId)                                  
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == 0)
         return false;
+#ifndef MS2_GMS2
     MS2Ptr<ItemHousing> spIng = TSingleton<CItemDataTable>::GetInstance()->GetHousing(nItemId);
-    if (spIng && spIng->hasPrice == 0)
+#endif  // !MS2_GMS2
+    if (spIng /*GMS2 spData*/ && spIng /*GMS2 spData*/->hasPrice /*GMS2 housing.hasPrice*/ == 0)
         return false;
     if (spData->HasCubeTextureMesh())
         return false;
@@ -647,6 +706,7 @@ unsigned UGCCubePalette::FUN_140df1a40(CubeArray& out, Unk_CubePaletteFilter& fi
             continue;
         if (!filter.includeOwned)
         {
+#ifndef MS2_GMS2
             MS2Ptr<CItemData> spData;
             if (mapItems.Lookup(spCube->GetItemId(), spData))
             {
@@ -654,6 +714,11 @@ unsigned UGCCubePalette::FUN_140df1a40(CubeArray& out, Unk_CubePaletteFilter& fi
                 if (spIng && TSingleton<UGCCubeCategoryTable>::GetInstance()->HasAnyField(spIng->categoryTag))
                     continue;
             }
+#else   // MS2_GMS2
+            const ItemMap::CPair* pItem = mapItems.Lookup(spCube->GetItemId());
+            if (pItem != 0 && !pItem->m_value)
+                continue;
+#endif  // !MS2_GMS2
         }
         if (filter.flag2 && spCube->IsLocked())
             continue;
@@ -662,11 +727,19 @@ unsigned UGCCubePalette::FUN_140df1a40(CubeArray& out, Unk_CubePaletteFilter& fi
             if (!FUN_140df3350(filter.text, spCube->GetName()))
                 continue;
         }
+#ifndef MS2_GMS2
         if (filter.field10 != 0)
         {
             if (!spCube->HasCategoryTag(filter.field10))
                 continue;
         }
+#else   // MS2_GMS2
+        if (!filter.field10.IsEmpty())
+        {
+            if (!HasCommonCategory(filter.field10, spCube->GetCategoryTag()))
+                continue;
+        }
+#endif  // !MS2_GMS2
         out.Add(spCube);
     }
     Unk_CubeSorter sorter(out, &filter);
@@ -755,6 +828,7 @@ void RemoveBox(unsigned nBox)                                                   
 
 // ---- the palette ----
 
+#ifndef MS2_GMS2
 void UGCCubePalette::FUN_140df2250()                                                           // @0x140df2250
 {
     mapItems.RemoveAll();
@@ -772,6 +846,41 @@ void UGCCubePalette::FUN_140df2250()                                            
         mapItems.SetAt(spData->GetItemId(), spData);
     }
 }
+#else   // MS2_GMS2
+// @gms 0x140765520 ?FUN_140df2250@UGCCubePalette@@AEAAXXZ
+void UGCCubePalette::FUN_140df2250()
+{
+    wchar_t szDrive[3] = { 0 };
+    wchar_t szDir[260] = { 0 };
+    wchar_t szName[256] = { 0 };
+    ATL::CAtlArray<CString> files;
+    FindFiles(".xml", "./Data/Xml/item/", files, "", false);
+    mapItems.RemoveAll();
+    ATL::CAtlList<CStringW> tabs;
+    TSingleton<UGCCubeCategoryTable>::GetInstance()->GetTabCategories(tabs);
+    for (unsigned int i = 0; i < files.GetCount(); ++i)
+    {
+        _wsplitpath(FUN_14016a730(files[i], 0), szDrive, szDir, szName, 0);
+        MS2Ptr<CItemData> spData = FUN_14053f870(_wtoi(szName));
+        if (spData == 0)
+            continue;
+        if (!spData->IsInstallItem())
+            continue;
+        mapItems.SetAt(spData->GetItemId(), IsOutsideTabs(tabs, spData->housing.categoryTag));
+    }
+}
+
+// @gms 0x140765880 ?IsOutsideTabs@UGCCubePalette@@AEAA_NAEBV?$CAtlList@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@@ATL@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@3@@Z
+bool UGCCubePalette::IsOutsideTabs(const ATL::CAtlList<CStringW>& tabs, const CStringW& strTag)
+{
+    for (POSITION pos = tabs.GetHeadPosition(); pos != NULL;)
+    {
+        if (HasCommonCategory(strTag, tabs.GetNext(pos)))
+            return false;
+    }
+    return true;
+}
+#endif  // !MS2_GMS2
 
 void UGCCubePalette::FUN_140df23f0(CubeArray& out, Unk_CubePaletteFilter* pFilter)             // @0x140df23f0
 {
@@ -887,17 +996,19 @@ bool UGCCubePalette::FUN_140df3100(const MS2Ptr<CFieldDataCli>& spField, const M
         if (!spData->install.FUN_140548cd0())
             return true;
     }
+#ifndef MS2_GMS2
     MS2Ptr<ItemHousing> spIng = TSingleton<CItemDataTable>::GetInstance()->GetHousing(spData->GetItemId());
     if (spIng == 0)
         return false;
-    if (pFilter->FUN_140df0160() != spIng->filter)
+#endif  // !MS2_GMS2
+    if (pFilter->FUN_140df0160() != spIng /*GMS2 spData*/->filter /*GMS2 housing.filter*/)
     {
         if (pFilter->FUN_140df00f0())
             return false;
         return true;
     }
-    int nBoxId = spIng->trophyID;
-    int nBoxArg = spIng->trophyLevel;
+    int nBoxId = spIng /*GMS2 spData*/->trophyID /*GMS2 housing.trophyID*/;
+    int nBoxArg = spIng /*GMS2 spData*/->trophyLevel /*GMS2 housing.trophyLevel*/;
     if (reinterpret_cast<CAchieveManager*>(GetAchieveManager())->IsGradeCleared(nBoxId, nBoxArg) == 0)
     {
         MS2Ptr<CAchieve> spBox = reinterpret_cast<CAchieveManager*>(GetAchieveManager())->Find(nBoxId);
@@ -936,7 +1047,9 @@ MS2_REPLACE_METHOD(0x140DEF5A0, UGCCube, GetItemId, 65, 0x0250E2B3);
 MS2_REPLACE_METHOD(0x140DEFC30, UGCCube, GetCategoryIndex, 63, 0x84911D1F);
 MS2_REPLACE_METHOD(0x140DEFC80, UGCCube, GetFilter, 63, 0x9B115DD9);
 MS2_REPLACE_METHOD(0x140DEFCD0, UGCCube, GetPriceCount, 63, 0x4A3A45AA);
+#ifndef MS2_GMS2
 MS2_REPLACE_METHOD(0x140DEFDD0, UGCCube, HasCategoryTag, 146, 0x7A5AE522);
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140DEFE70, UGCCube, FUN_140defe70, 77, 0x26B3D68E);
 MS2_REPLACE_METHOD(0x140DEFED0, UGCCube, FUN_140defed0, 77, 0xA7BDAFEE);
 MS2_REPLACE_METHOD(0x140DEFF30, UGCCube, FUN_140deff30, 178, 0x06DA54A2);

@@ -118,7 +118,7 @@ void CLiftableTarget::FUN_1414483e0()
         MS2Ptr<CQuestData> spData = (&spQuest->m_if)->vfunc_0();
         for (unsigned __int64 j = 0; j < spData->m_conditions.GetCount(); j++)
         {
-            if (spData->m_conditions[j]->m_nType != 0x9c)
+            if (spData->m_conditions[j]->m_nType != 0x9c /*GMS2 0x9b*/)
                 continue;
             if (spData->m_conditions[j]->m_target.GetIdCount() != 1)
                 continue;

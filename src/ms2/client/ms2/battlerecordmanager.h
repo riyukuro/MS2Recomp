@@ -42,15 +42,28 @@ public:
     void Clear(); void StartIfInactive(); void Start(); void Stop(); int IsActive(); unsigned FUN_140a03600();
     void AddRecord(__int64); void RemoveRecord(__int64); int HasRecord(__int64); Ptr GetRecord(__int64);
     void RecordAmount(Ptr,int,__int64); void RecordAmountById(__int64,int,__int64);
+#ifndef MS2_GMS2
     void OpenLogFile(); void WriteLogLine(const CString&); void CloseLogFile(); void LogAmount(__int64,int,__int64);
+#else   // MS2_GMS2
+    // The global client has no battle record log file.
+    void OpenLogFile() {} void CloseLogFile() {} void LogAmount(__int64,int,__int64) {}
+    // RecordAmount in place; only the boss amount of RecordDamage calls it
+    __forceinline void AmountInPlace(Ptr record,int type,__int64 amount) { if(record==0) return; record->AddAmount(type,amount); }
+#endif  // !MS2_GMS2
     int active; unsigned start;
     ATL::CAtlMap<__int64,Ptr> records;
+#ifndef MS2_GMS2
     int type; ATL::CAtlFile file;
+#else   // MS2_GMS2
+    int type;
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(CBattleRecordGroup,0x80);
+MS2_CHECK_SIZE(CBattleRecordGroup,0x80 /*GMS2 0x70*/);
 MS2_CHECK_OFFSET(CBattleRecordGroup,records,0x20);
 MS2_CHECK_OFFSET(CBattleRecordGroup,type,0x68);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CBattleRecordGroup,file,0x70);
+#endif  // !MS2_GMS2
 struct Unk_BattleDamage;
 class CBattleRecordManager : public TSingleton<CBattleRecordManager> {
 public:

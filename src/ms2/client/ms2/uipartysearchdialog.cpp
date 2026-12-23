@@ -86,7 +86,7 @@ class Unk_PopupMenuInfo
 {
 public:
     Unk_PopupMenuInfo(float x, float y, int nKind, int nMenuId, int a5, CString strKey, void* p);   // 0x140c302f0
-    ~Unk_PopupMenuInfo();                                                                         // 0x140c304c0
+    ~Unk_PopupMenuInfo /*GMS2 Unk_PopupMenuInfo() {} void GmsUnk_PopupMenuInfo*/();                                                                         // 0x140c304c0
 private:
     float m_x, m_y;
     int m_a, m_b, m_c;
@@ -221,10 +221,10 @@ Scaleform::GFx::Value AScript::Invoke(const char* szMethod, Scaleform::GFx::Valu
 void FUN_140f8ef30(ASArray* pArray, int nSort, int* pnIndex)
 {
     ATL::CAtlArray<std::pair<int, PartySearchSort> > sorts;
-    sorts.Add(std::pair<int, PartySearchSort>(0xb29, (PartySearchSort)0xc));
-    sorts.Add(std::pair<int, PartySearchSort>(0xb2a, (PartySearchSort)0xb));
-    sorts.Add(std::pair<int, PartySearchSort>(0xb2b, (PartySearchSort)0x16));
-    sorts.Add(std::pair<int, PartySearchSort>(0xb2c, (PartySearchSort)0x15));
+    sorts.Add(std::pair<int, PartySearchSort>(0xb29 /*GMS2 0xb43*/, (PartySearchSort)0xc));
+    sorts.Add(std::pair<int, PartySearchSort>(0xb2a /*GMS2 0xb44*/, (PartySearchSort)0xb));
+    sorts.Add(std::pair<int, PartySearchSort>(0xb2b /*GMS2 0xb45*/, (PartySearchSort)0x16));
+    sorts.Add(std::pair<int, PartySearchSort>(0xb2c /*GMS2 0xb46*/, (PartySearchSort)0x15));
     size_t nCount = sorts.GetCount();
     for (size_t i = 0; i < nCount; ++i)
     {
@@ -242,10 +242,10 @@ void FUN_140f8ef30(ASArray* pArray, int nSort, int* pnIndex)
 void FUN_140f8f170(ASArray* pArray, int nSort, int* pnIndex)
 {
     ATL::CAtlArray<std::pair<int, unsigned int> > sorts;
-    sorts.Add(std::pair<int, unsigned int>(0xb26, 0x15u));
-    sorts.Add(std::pair<int, unsigned int>(0xb25, 0x16u));
-    sorts.Add(std::pair<int, unsigned int>(0xb27, 0xcu));
-    sorts.Add(std::pair<int, unsigned int>(0xb28, 0xbu));
+    sorts.Add(std::pair<int, unsigned int>(0xb26 /*GMS2 0xb40*/, 0x15u));
+    sorts.Add(std::pair<int, unsigned int>(0xb25 /*GMS2 0xb3f*/, 0x16u));
+    sorts.Add(std::pair<int, unsigned int>(0xb27 /*GMS2 0xb41*/, 0xcu));
+    sorts.Add(std::pair<int, unsigned int>(0xb28 /*GMS2 0xb42*/, 0xbu));
     size_t nCount = sorts.GetCount();
     for (size_t i = 0; i < nCount; ++i)
     {
@@ -367,8 +367,8 @@ void UIPartySearchDialog::OnLoadComplete()
     SetAlreadyRegisterMemberSearch(&root, pRecruit);
     int nIndex = 0;
     FUN_140f8ef30(&sorts, m_180->kind, &nIndex);
-    root.FUN_1409adbe0("arrSortMemberSearch", sorts.GetValue());
-    root.SetIntMember("selectedSortIndex", nIndex);
+    root.FUN_1409adbe0 /*GMS2 root.PutValue*/("arrSortMemberSearch", sorts.GetValue());
+    root.SetIntMember /*GMS2 root.PutInt*/("selectedSortIndex", nIndex);
     QueueSearch(1);
     m_30->Invoke("initDataTo", root.GetValue());
 }

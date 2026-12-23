@@ -168,7 +168,11 @@ public:
     char m_pad_44a8[0x9a98 - 0x44a8];
     int m_nGlideAction;                                     // +0x9a98
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 // The object registry (FUN_1403ed2d0).
 class Unk_AvWorld : public WorldService
@@ -186,6 +190,7 @@ struct Unk_AvEffectRequest
     void* m_pad_10[0xc];
 };
 MS2_CHECK_SIZE(Unk_AvEffectRequest, 0x70);
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: member view for the former free stand-ins
 {
 public:
@@ -194,6 +199,9 @@ public:
     void SetActor(int);
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 
 // The mode service (GetOptimizer): one flag read from a global.
 extern int DAT_143ae2b40;
@@ -246,16 +254,32 @@ struct Unk_InventorySkillRequest
     __int64 item;
 };
 MS2_CHECK_SIZE(Unk_InventorySkillRequest, 0x48);
+
+#ifdef MS2_GMS2
+int GetServerTick();
+#endif  // MS2_GMS2
 class CSkillRecord : public CPtred
 {
 public:
     CSkillRecord();                                         // 0x141759260
     bool Init(Unk_InventorySkillRequest& kReq);
+
+#ifdef MS2_GMS2
+    int Init(int nTick, __int64 nCastId, int nSkillId, unsigned short nLevel, int nMotion, efd::Point3 ptPos,
+        efd::Point3 ptDir, efd::Point3 ptRot);
+#endif  // MS2_GMS2
     unsigned GetSkillId();                                  // 0x141759960
     unsigned short GetLevel();                              // 0x141759990
+#ifndef MS2_GMS2
     char m_pad_18[0x18];
     MS2Ptr<SkillData> m_ref;                                // +0x30
     char m_pad_40[0x180];
+#else   // MS2_GMS2
+    char m_pad_18[0x20];
+    MS2Ptr<SkillData> m_ref;                                // +0x38
+    MS2Ptr<SkillLevelData> m_spLevel;                       // +0x48
+    char m_pad_58[0x178];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CSkillRecord, 0x1c0);
 
@@ -526,17 +550,27 @@ void AvatarPC::FUN_1409f42a0(MS2Ptr<CItemData> spData)
 // @0x1409f43d0
 void AvatarPC::PlaySkill(int nSkillId, short nLevel)
 {
+#ifndef MS2_GMS2
     Unk_InventorySkillRequest kReq(nSkillId, nLevel);
     kReq.origin = vfunc_18();
     kReq.fValue = GetTargetYaw();
     MS2Ptr<CSkillRecord> spSkill(new CSkillRecord());
     if (spSkill->Init(kReq))
+#else   // MS2_GMS2
+    MS2Ptr<CSkillRecord> spSkill(new CSkillRecord());
+    if (spSkill->Init(GetServerTick(), GenerateSerialId(), nSkillId, nLevel, 0, vfunc_18(), efd::Point3::ZERO,
+            efd::Point3(0, 0, GetTargetYaw())))
+#endif  // !MS2_GMS2
     {
         int nCurrent = GetCurrentSkillId();
         bool bStart = !(nCurrent == nSkillId && nSkillId != 0);
         if (bStart)
             vfunc_59(1, 0, 0, 0);
+#ifndef MS2_GMS2
         vfunc_102(MS2Ptr<CSkillRecord>(spSkill));
+#else   // MS2_GMS2
+        vfunc_102(spSkill, spSkill->m_spLevel->HasSequenceName() != 0);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -712,13 +746,13 @@ void AvatarPC::vfunc_142()
 }
 
 // @0x1409f5340
-bool AvatarPC::vfunc_102(MS2Ptr<CSkillRecord> spSkill)
+bool /*GMS2 int*/ AvatarPC::vfunc_102(MS2Ptr<CSkillRecord> spSkill /*GMS2 spSkill, int nRemap*/)
 {
     if (spSkill == 0 || spSkill->GetSkillId() == 0)
-        return false;
-    if (spSkill->m_ref->FUN_1407e9bd0() != 0)
+        return false /*GMS2 0*/;
+    if (spSkill->m_ref->FUN_1407e9bd0 /*GMS2 GetState*/() != 0)
     {
-        int nState = spSkill->m_ref->FUN_1407e9bd0();
+        int nState = spSkill->m_ref->FUN_1407e9bd0 /*GMS2 GetState*/();
         if (nState == 0x26)
         {
         }
@@ -730,7 +764,7 @@ bool AvatarPC::vfunc_102(MS2Ptr<CSkillRecord> spSkill)
             vfunc_59(nState, spState.get(), 0, 1);
         }
     }
-    return true;
+    return true /*GMS2 1*/;
 }
 
 // @0x1409f5510

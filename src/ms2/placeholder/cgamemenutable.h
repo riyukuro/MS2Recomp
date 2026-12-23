@@ -105,3 +105,31 @@ MS2_CHECK_SIZE(CGameMenuTable, 0xb8);
 
 EGameMenuFilter ParseGameMenuFilter(const CStringA& str);  // 0x140cf7a60
 EGameMenuSet ParseGameMenuSet(const CStringA& str);        // 0x140cf7b30
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CGameMenuTable__FindTopId
+inline int CGameMenuTable::FindTopId(int nId, EGameMenuSet eSet) const
+{
+    const ATL::CAtlArray<MS2Ptr<CGameMenuItem> >& items = m_sets[eSet];
+    for (size_t i = 0; i < items.GetCount(); ++i)
+    {
+        if (items[i]->HasId(nId))
+            return items[i]->m_nId;
+    }
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CGameMenuTable__FindIdByUiId
+inline int CGameMenuTable::FindIdByUiId(int nUiId)
+{
+    for (POSITION pos = m_defs.GetHeadPosition(); pos != 0; m_defs.GetNext(pos))
+    {
+        MS2Ptr<CGameMenuDef> spDef = m_defs.GetValueAt(pos);
+        if (spDef->m_nUiId == nUiId)
+            return m_defs.GetKeyAt(pos);
+    }
+    return 0;
+}
+#endif
+#endif  // MS2_GMS2

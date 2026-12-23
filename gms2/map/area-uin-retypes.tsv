@@ -1,0 +1,9 @@
+?IsNotSelling@CMeratMarketPremiumProduct@@QEAA_N_J@Z	-only	no time offset argument
+?IsNotEventPeriod@CMeratMarketPremiumProduct@@QEAA_N_J@Z	-only	no time offset argument
+?IsSelling@CMeratMarketPremiumProduct@@QEAA_N_J@Z	-only	no time offset argument
+?IsEventPeriod@CMeratMarketPremiumProduct@@QEAA_N_J@Z	-only	no time offset argument
+?IsEnterPressed@CInputKeyHandler@@QEAA_N_N@Z	-only	one form for all callers, the text field test is inside
+?Navigate@UIWebBrowserBase@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@_N@Z	-bool	the page always opens at once
+?FUN_1411e0c10@CEquipment@@QEAAXXZ	H	returns the result of the refresh
+?FUN_1411dc530@CEquipItem@@QEAAXPEAX@Z	H	tells whether a model was given
+?GetNametag@NpcDataCli@@QEAA_NXZ	H	result used as an int by all callers

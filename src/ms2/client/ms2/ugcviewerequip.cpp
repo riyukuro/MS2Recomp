@@ -120,7 +120,11 @@ public:
 int SaveTextureTemplate(NiTexture* pTexture, int nItemId, int nKind, CStringW& strOut); // the texture fits the item mesh (0 = yes)
 int SaveTextureBannerTemplate(NiTexture* pTexture, int nBannerId, CStringW& strOut);
 CString FUN_1411c0aa0(const char* szText);                  // a text without arguments
+#ifndef MS2_GMS2
 NiTexturePtr LoadUgcTexture(const CStringW& strPath, int nSize, bool bFlag);  // the texture of an image file (null on error)
+#else   // MS2_GMS2
+NiTexturePtr LoadUgcTexture(const CStringW& strPath, int nSize);  // the texture of an image file (null on error)
+#endif  // !MS2_GMS2
 
 // The exe formats ids as unsigned values (the unsigned ArgType constructors).
 #define VW_U(x) reinterpret_cast<const unsigned&>(x)
@@ -266,7 +270,11 @@ int CUgcViewerEquip::vfunc_3(MS2Ptr<CUploadFile> spFile)
     if (spCtrl == 0)
         return 0;
     CStringW strPath = spFile->GetPath();
+#ifndef MS2_GMS2
     NiTexturePtr spTexture = LoadUgcTexture(strPath, vfunc_9(), true);
+#else   // MS2_GMS2
+    NiTexturePtr spTexture = LoadUgcTexture(strPath, vfunc_9());
+#endif  // !MS2_GMS2
     if (spTexture == 0)
         return 0;
     if (TSingleton<CUgcManager>::GetInstance()->FUN_141886a90(&m_item, spTexture) == 0)
@@ -412,7 +420,11 @@ int CUgcViewerCube::vfunc_3(MS2Ptr<CUploadFile> spFile)
     if (spCtrl == 0)
         return 0;
     CStringW strPath = spFile->GetPath();
+#ifndef MS2_GMS2
     NiTexturePtr spTexture = LoadUgcTexture(strPath, vfunc_9(), true);
+#else   // MS2_GMS2
+    NiTexturePtr spTexture = LoadUgcTexture(strPath, vfunc_9());
+#endif  // !MS2_GMS2
     if (spTexture == 0)
         return 0;
     if (TSingleton<CUgcManager>::GetInstance()->ApplyTextureToCube(&m_item, spTexture) == 0)
@@ -582,7 +594,11 @@ int CUgcViewerBanner::vfunc_3(MS2Ptr<CUploadFile> spFile)
     if (spEntity == 0)
         return 0;
     CStringW strPath = spFile->GetPath();
+#ifndef MS2_GMS2
     NiTexturePtr spTexture = LoadUgcTexture(strPath, vfunc_9(), true);
+#else   // MS2_GMS2
+    NiTexturePtr spTexture = LoadUgcTexture(strPath, vfunc_9());
+#endif  // !MS2_GMS2
     if (spTexture == 0)
         return 0;
     if (TSingleton<CUgcManager>::GetInstance()->FUN_141888770(spEntity, spTexture) == 1)
@@ -1079,7 +1095,11 @@ int CUgcViewerRidee::vfunc_3(MS2Ptr<CUploadFile> spFile)
     if (spCtrl == 0)
         return 0;
     CStringW strPath = spFile->GetPath();
+#ifndef MS2_GMS2
     NiTexturePtr spTexture = LoadUgcTexture(strPath, vfunc_9(), true);
+#else   // MS2_GMS2
+    NiTexturePtr spTexture = LoadUgcTexture(strPath, vfunc_9());
+#endif  // !MS2_GMS2
     if (spTexture == 0)
         return 0;
     if (TSingleton<CUgcManager>::GetInstance()->ApplyTextureToRidee(&m_item, spTexture) == 0)
@@ -1591,10 +1611,14 @@ int CUgcUploadCtrl::FUN_1418a4470(__int64 uid)
         return 0xb;
     int nResult = 1;
     int nSize = m_spViewer->vfunc_9();
+#ifndef MS2_GMS2
     bool bSwitch = false;
     if (((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsRegionCN())
         bSwitch = true;
     Unk_UgcFileResult result = ChangeFormat(m_nKind, m_spFile, nSize, bSwitch);
+#else   // MS2_GMS2
+    Unk_UgcFileResult result = ChangeFormat(m_nKind, m_spFile, nSize);
+#endif  // !MS2_GMS2
     if (result.m_nResult != 0)
         return result.m_nResult;
     CUgcCompress compress;
@@ -1612,7 +1636,11 @@ int CUgcUploadCtrl::FUN_1418a4690()
 {
     if (m_spFile == 0)
         return 0xb;
+#ifndef MS2_GMS2
     Unk_UgcFileResult result = ChangeFormat(m_nKind, m_spFile, 0x30, 0);
+#else   // MS2_GMS2
+    Unk_UgcFileResult result = ChangeFormat(m_nKind, m_spFile, 0x30);
+#endif  // !MS2_GMS2
     if (result.m_nResult != 0)
         return result.m_nResult;
     m_strResult = result.m_strPath;
@@ -1625,7 +1653,11 @@ int CUgcUploadCtrl::FUN_1418a4780()
     if (m_spFile == 0)
         return 0xb;
     int nSize = m_spViewer->vfunc_9();
+#ifndef MS2_GMS2
     Unk_UgcFileResult result = ChangeFormat(m_nKind, m_spFile, nSize, 0);
+#else   // MS2_GMS2
+    Unk_UgcFileResult result = ChangeFormat(m_nKind, m_spFile, nSize);
+#endif  // !MS2_GMS2
     if (result.m_nResult != 0)
         return result.m_nResult;
     m_strResult = result.m_strPath;

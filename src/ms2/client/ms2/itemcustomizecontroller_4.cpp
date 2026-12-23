@@ -54,12 +54,17 @@ class Ni3DRenderView   // C3: member view for the former free stand-ins
 public:
     class NiCamera* GetCamera() const;
 };
+
+#ifdef MS2_GMS2
+inline NiCamera* Ni3DRenderView::GetCamera() const { return *reinterpret_cast<NiCamera* const*>(reinterpret_cast<const char*>(this) + 0x38); }
+#endif  // MS2_GMS2
 class CItemData { public: bool FUN_14053cfd0(); };   // C3: member view (itemdata.h)
 class CItem : public CPtred { public: class Unk_ItemEquipData* GetData(); };          // item -> item data (citem.h's return type)
 class GameObject { public: egf::Entity* GetEntity(); };   // C3: unit-local view
 namespace egf { class Entity; }   // C3: FUN_141b6efc0 takes the real egf::Entity*
 NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);                                     // entity -> scene root
 // Depth-first walker over a scene graph (0x30 bytes; unrecovered class, see nifanimationservice.cpp).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -69,6 +74,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 
 void CollectSkinRenderObjects(void* pObject, CAtlArray<NiRenderObject*>* pOut);
 

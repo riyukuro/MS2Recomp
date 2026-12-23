@@ -38,7 +38,7 @@ unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 // The "do not disturb" option block (+0x14: suppress every push).
 struct Unk_SpOptionData
 {
-    char m_pad_00[0x14];
+    char m_pad_00[0x14 /*GMS2 0x15*/];
     bool m_bSuppress;                                           // +0x14
 };
 

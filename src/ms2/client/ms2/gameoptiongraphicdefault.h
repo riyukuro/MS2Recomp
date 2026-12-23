@@ -42,7 +42,9 @@ struct Unk_GraphicState2
     bool m_bShowCustom;                                             // +0x08 (default 0)
     int m_nCustomInput;                                             // +0x0c (default 0)
     bool m_b10;                                                     // +0x10 (default 1)
+#ifndef MS2_GMS2
     bool m_bShowPhysx;                                              // +0x11 (default 0)
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_GraphicState2, 0x14);
 

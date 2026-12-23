@@ -137,13 +137,17 @@ bool CUGCDesignTable::Reload()
     {
         TiXmlDocument doc;
         // The exe converts the cache's CString to const char* inline (no named pointer local).
+#ifndef MS2_GMS2
         if (GetFileSystem()->LoadXmlFile(&doc, *GetPath(), 0, true, false) == 0)
+#else   // MS2_GMS2
+        if (GetFileSystem()->LoadXmlFile(&doc, GetPath(), 0, false) == 0)
+#endif  // !MS2_GMS2
             return false;
         TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
         if (pRoot == 0)
             return false;
         __int64 nDefaultMarketMaxPrice =
-            FUN_1406a6d50(*reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(((class Unk_1401d3200*)GetClientConstants())) + 0x4660));
+            FUN_1406a6d50(*reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(((class Unk_1401d3200*)GetClientConstants())) + 0x4660 /*GMS2 0x4d18*/));
         for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("list")); pNode != 0;
              pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("list")))
         {

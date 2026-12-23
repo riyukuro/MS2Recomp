@@ -157,3 +157,16 @@ public:
 MS2_CHECK_SIZE(CAfterImageEffectManager, 0x38);
 MS2_CHECK_OFFSET(CAfterImageEffectManager, m_setTextures, 0x10);
 MS2_CHECK_OFFSET(CAfterImageEffectManager, m_spCurrent, 0x30);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_Rect4__ctor
+#ifndef MS2_UNK_RECT4_CTOR
+#define MS2_UNK_RECT4_CTOR
+inline Unk_Rect4::Unk_Rect4(float fLeft, float fRight, float fTop, float fBottom)
+    : l(fLeft), r(fRight), t(fTop), b(fBottom)
+{
+}
+#endif
+#endif
+#endif  // MS2_GMS2

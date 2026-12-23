@@ -60,9 +60,15 @@ static CString s_shopSort[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x70];
     CString m_str70;                                         // +0x70
     char m_pad_78[0xb8 - 0x78];
+#else   // MS2_GMS2
+    char m_pad_00[0x90];
+    CString m_str70;   // +0x90
+    char m_pad_98[0x50];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);
 
@@ -102,7 +108,7 @@ public:
     MS2_FS_SLOTS(25, 26, 27, 28, 29) MS2_FS_SLOTS(30, 31, 32, 33, 34) MS2_FS_SLOTS(35, 36, 37, 38, 39)
     MS2_FS_SLOTS(40, 41, 42, 43, 44) MS2_FS_SLOTS(45, 46, 47, 48, 49) MS2_FS_SLOTS(50, 51, 52, 53, 54)
     MS2_FS_SLOTS(55, 56, 57, 58, 59) MS2_FS_SLOTS(60, 61, 62, 63, 64)
-    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67 /*GMS2 vfunc_67(); virtual void gms_slot_68*/();
 #undef MS2_FS_SLOTS
     virtual bool vfunc_68(efd::Point3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };
@@ -129,6 +135,10 @@ UICastingBar* GetCastingBar(int nId);
 __int64 GenerateUniqueId();                                     // the current time
 class ClonePC* FUN_1405a7e30(class PC*);   // C3: was FUN_1405a7e30
 Vector3 FUN_140a0b080(const Vector3& kFrom, const Vector3& kTo, const Vector3& kUp);   // C3: the definer's signature (0x140a0b080), look-at angles
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/lookatangles_gms2.h"
+#endif  // MS2_GMS2
 void EulerToMatrix(const efd::Point3& kDir, NiMatrix3& kOut);   // rotation matrix of a direction
 Unk_Int3 FUN_1408a1430(NiPoint3 k);                  // the grid cell of a point (the definer's signature, ugcmapdata_1)
 int FUN_1408a03c0(Unk_Int3 kCell);                           // the cell as a key (Unk_FsCell is the same 3 ints)
@@ -163,12 +173,25 @@ StateFishingData::StateFishingData(int nRod) : m_nRod(nRod)
 {
 }
 
+#ifdef MS2_GMS2
+// The GMS2 image goes through an inlined wrapper here: the result is read from its slot, not from the returned pointer.
+inline CString NumberText(int n)
+{
+    return GetFontName(n);
+}
+#define GetFontName(n) NumberText(n)
+#endif  // MS2_GMS2
+
 // @0x140dda310
 void StateFishingData::vfunc_1(Unk_StateDataArg* p)
 {
     StateData::vfunc_1(p);
     p->m_str70 = GetFontName(m_nRod);
 }
+
+#ifdef MS2_GMS2
+#undef GetFontName
+#endif  // MS2_GMS2
 
 // @0x140dda390
 void StateFishingData::vfunc_2(Unk_StateDataArg* p)

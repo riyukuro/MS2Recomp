@@ -10,6 +10,12 @@
 
 struct Unk_UGCGroup {
     Unk_UGCGroup();
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_Unk_UGCGroup__dtor  // a unit whose image expands the destructor
+    __declspec(noinline) ~Unk_UGCGroup() {}
+#endif
+#endif  // MS2_GMS2
     int FUN_1408ad2c0();
     int FUN_1408ad2f0();
     int contractPrice;

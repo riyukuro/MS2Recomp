@@ -28,6 +28,10 @@ class NiDX9TextureData   // C3: member view for the former free stand-ins
 public:
     struct IDirect3DBaseTexture9* GetD3DTexture() const;
 };
+
+#ifdef MS2_GMS2
+inline IDirect3DBaseTexture9* NiDX9TextureData::GetD3DTexture() const { return *reinterpret_cast<IDirect3DBaseTexture9* const*>(reinterpret_cast<const char*>(this) + 0x70); }
+#endif  // MS2_GMS2
 extern NiFixedString DAT_143ae52f8;                             // the global shader constant name
 void SetUnlightable(class NiAVObject*);   // C3: was SetUnlightable
 void FUN_141d18b90(NiNode* pRoot, const NiFixedString& kName);  // sets the node name

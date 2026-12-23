@@ -58,7 +58,11 @@ public:
     bool SendGuildMode15();
     bool CanAttend();
     bool FUN_1413b8540(int amount);
+#ifndef MS2_GMS2
     void SendGuildMode65(CString text);
+#else   // MS2_GMS2
+    void SendExtendCapacity();                          // mode 0x40: buy the next capacity step (master only)
+#endif  // !MS2_GMS2
     void SendGuildMode67(int index, CGuildGrade grade);
     void SendGuildMode68(int focus, int value);
     void FUN_1413b8fe0(int skillId);

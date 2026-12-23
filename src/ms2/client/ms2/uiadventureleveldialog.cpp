@@ -122,9 +122,9 @@ class Unk_ALConstU32 { public: unsigned int m_n; };
 class Unk_ALConfig
 {
 public:
-    char m_pad_0[0x91e8];
+    char m_pad_0[0x91e8 /*GMS2 0x99d8*/];
     Unk_ALConstU32 m_expMax;                                        // +0x91e8
-    char m_pad_91ec[0x9298 - 0x91ec];
+    char m_pad_91ec[0x9298 /*GMS2 0x9a88*/ - 0x91ec /*GMS2 0x99dc*/];
     Unk_ALConstU16 m_stat;                                          // +0x9298
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())

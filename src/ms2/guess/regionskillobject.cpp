@@ -23,6 +23,7 @@
 #include "ms2/client/ms2/effectservice.h"
 #include "ms2/placeholder/coptimizer.h"   // C3: COptimizer::FUN_14161ce60
 #include "ms2/placeholder/clientconstants.h"   // C3: Common::Constants::Value<float>::Read (was FUN_1402bac70)
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -30,6 +31,9 @@ public:
     ~NoticeMessage();
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 
 // ---- unit-local views of exe objects and unrecovered callees --------------------------------------------------------------
 
@@ -67,7 +71,11 @@ class Unk_SkillSrc;
 
 // ---- CRegionSkillObject ---------------------------------------------------------------------------------------------------
 // @0x1416f57c0
+#ifndef MS2_GMS2
 CRegionSkillObject::CRegionSkillObject() : m_pAttr(0), m_waiting(10), m_bLateDone(0), m_nStartTick(0), m_collisions(10)
+#else   // MS2_GMS2
+CRegionSkillObject::CRegionSkillObject() : m_waiting(10), m_bLateDone(0), m_nStartTick(0)
+#endif  // !MS2_GMS2
 {
     m_spEffect = 0;
     m_spEffect2 = 0;
@@ -94,7 +102,11 @@ int CRegionSkillObject::Init(int nId, int nOwnerId, const ATL::CAtlArray<Vector3
     m_spSkill = m_spRow->GetLevelData(nLevel);
     if (m_spSkill.IsNull())
         return 0;
+#ifndef MS2_GMS2
     m_pAttr = reinterpret_cast<Unk_RsAttr*>(m_spSkill->GetMotion(0));
+#else   // MS2_GMS2
+    m_pAttr.AssignRaw(reinterpret_cast<Unk_RsAttr*>(m_spSkill->GetMotion(0)));
+#endif  // !MS2_GMS2
     if (m_pAttr == 0)
         return 0;
 
@@ -118,7 +130,9 @@ int CRegionSkillObject::Init(int nId, int nOwnerId, const ATL::CAtlArray<Vector3
                 ((Unk_EffectTarget&)(kTarget)).m_nKind = m_nOwnerType;
                 ((Unk_EffectTarget&)(kTarget)).m_pXform = &xf;
                 ((Unk_EffectTarget&)(kTarget)).m_b31 = m_pAttr->m_bAlways;
+#ifndef MS2_GMS2
                 ((Unk_EffectTarget&)(kTarget)).m_nRandomIndex = m_nId;
+#endif  // !MS2_GMS2
                 nEffect = 0;
                 if ((m_bLocal != 0 || ((Unk_EffectTarget&)(kTarget)).m_b31) && !m_pAttr->m_bNoSpawn)
                     nEffect = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(((Unk_EffectTarget&)(kTarget)));
@@ -151,7 +165,9 @@ int CRegionSkillObject::Init(int nId, int nOwnerId, const ATL::CAtlArray<Vector3
                 ((Unk_EffectTarget&)(kTarget)).m_strName = m_pAttr->m_strEndEffect;
                 ((Unk_EffectTarget&)(kTarget)).m_nKind = m_nOwnerType;
                 ((Unk_EffectTarget&)(kTarget)).m_pXform = &xf;
+#ifndef MS2_GMS2
                 ((Unk_EffectTarget&)(kTarget)).m_nRandomIndex = m_nId;
+#endif  // !MS2_GMS2
                 nEffect2 = 0;
                 if (m_bLocal != 0)
                     nEffect2 = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(((Unk_EffectTarget&)(kTarget)));
@@ -170,6 +186,7 @@ int CRegionSkillObject::Init(int nId, int nOwnerId, const ATL::CAtlArray<Vector3
     }
     StopLoopEffects();
     PlayLateEffect();
+#ifndef MS2_GMS2
     if (DAT_143ae95e1 || DAT_143ae95e0)
     {
         Unk_RsActor* pActor = reinterpret_cast<Unk_RsActor*>(WorldService::GetInstance()->FUN_141bd1200(m_nOwnerId));
@@ -203,6 +220,7 @@ int CRegionSkillObject::Init(int nId, int nOwnerId, const ATL::CAtlArray<Vector3
             }
         }
     }
+#endif  // !MS2_GMS2
     return 1;
 }
 
@@ -223,21 +241,31 @@ void CRegionSkillObject::FadeOutEffects()
 // @0x1416f6900
 void CRegionSkillObject::PlayHitEffect()
 {
+#ifndef MS2_GMS2
     Unk_RsAttr* pAttr = reinterpret_cast<Unk_RsAttr*>(m_spSkill->GetMotion(0));
+#else   // MS2_GMS2
+    MS2Ptr<Unk_RsAttr> pAttr(reinterpret_cast<Unk_RsAttr*>(m_spSkill->GetMotion(0)));
+#endif  // !MS2_GMS2
     if (pAttr == 0)
         return;
     for (unsigned i = 0; i < m_loopEffects.GetCount(); i++)
         TSingleton<CEffectService>::GetInstance()->FUN_1411a68f0(m_loopEffects[i], false);
+#ifndef MS2_GMS2
     if (pAttr->m_strHitEffect.IsEmpty())
         return;
     bool bAlways = pAttr->m_bAlways;
+#else   // MS2_GMS2
+    bool bAlways = pAttr->m_bAlwaysHit;
+#endif  // !MS2_GMS2
     if (m_bLocal != 0 || bAlways)
     {
         NoticeMessage kTarget;   // C3: was Unk_EffectTarget
         ((Unk_EffectTarget&)(kTarget)).m_strName = pAttr->m_strHitEffect;
         ((Unk_EffectTarget&)(kTarget)).m_nKind = m_nOwnerType;
         ((Unk_EffectTarget&)(kTarget)).m_b31 = bAlways;
+#ifndef MS2_GMS2
         ((Unk_EffectTarget&)(kTarget)).m_nRandomIndex = m_nId;
+#endif  // !MS2_GMS2
         for (unsigned i = 0; i < m_points.GetCount(); i++)
         {
             NiTransform xf;
@@ -254,23 +282,40 @@ void CRegionSkillObject::PlayHitEffect()
 // @0x1416f6b90
 void CRegionSkillObject::Reset()
 {
+#ifndef MS2_GMS2
     for (POSITION pos = m_collisions.GetHeadPosition(); pos != 0; m_collisions.GetNext(pos))
     {
         __int64* pHandle = &m_collisions.GetAt(pos);
         FUN_141469a90()->Touch(*pHandle);
     }
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_RsAttr* pAttr = reinterpret_cast<Unk_RsAttr*>(m_spSkill->GetMotion(0));
+#else   // MS2_GMS2
+    MS2Ptr<Unk_RsAttr> pAttr(reinterpret_cast<Unk_RsAttr*>(m_spSkill->GetMotion(0)));
+#endif  // !MS2_GMS2
     if (pAttr == 0)
         return;
+#ifndef MS2_GMS2
     if (pAttr->m_strResetEffect.IsEmpty())
         return;
     if (m_bLocal != 0 || pAttr->m_bAlways)
+#else   // MS2_GMS2
+    bool bAlways = pAttr->m_bAlwaysReset;
+    if (m_bLocal != 0 || bAlways)
+#endif  // !MS2_GMS2
     {
         NoticeMessage kTarget;   // C3: was Unk_EffectTarget
         ((Unk_EffectTarget&)(kTarget)).m_strName = pAttr->m_strResetEffect;
         ((Unk_EffectTarget&)(kTarget)).m_nKind = m_nOwnerType;
+#ifndef MS2_GMS2
         ((Unk_EffectTarget&)(kTarget)).m_b31 = pAttr->m_bAlways;
+#else   // MS2_GMS2
+        ((Unk_EffectTarget&)(kTarget)).m_b31 = bAlways;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         ((Unk_EffectTarget&)(kTarget)).m_nRandomIndex = m_nId;
+#endif  // !MS2_GMS2
         for (unsigned i = 0; i < m_points.GetCount(); i++)
         {
             NiTransform xf;
@@ -332,7 +377,9 @@ void CRegionSkillObject::UpdateEffects()
                     ((Unk_EffectTarget&)(kTarget)).m_nKind = m_nOwnerType;
                     ((Unk_EffectTarget&)(kTarget)).m_pXform = &xf;
                     ((Unk_EffectTarget&)(kTarget)).m_b31 = bAlways;
+#ifndef MS2_GMS2
                     ((Unk_EffectTarget&)(kTarget)).m_nRandomIndex = m_nId;
+#endif  // !MS2_GMS2
                     int nEffect = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(((Unk_EffectTarget&)(kTarget)));
                     if (nEffect != 0)
                     {
@@ -373,7 +420,9 @@ void CRegionSkillObject::UpdateEffects()
                 ((Unk_EffectTarget&)(kTarget)).m_strName = m_pAttr->m_strEndEffect;
                 ((Unk_EffectTarget&)(kTarget)).m_nKind = m_nOwnerType;
                 ((Unk_EffectTarget&)(kTarget)).m_pXform = &xf;
+#ifndef MS2_GMS2
                 ((Unk_EffectTarget&)(kTarget)).m_nRandomIndex = m_nId;
+#endif  // !MS2_GMS2
                 int nEffect = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(((Unk_EffectTarget&)(kTarget)));
                 if (nEffect != 0)
                 {
@@ -419,7 +468,9 @@ void CRegionSkillObject::PlayLateEffect()
             ((Unk_EffectTarget&)(kTarget)).m_strName = m_pAttr->m_strLateEffect;
             ((Unk_EffectTarget&)(kTarget)).m_nKind = m_nOwnerType;
             ((Unk_EffectTarget&)(kTarget)).m_b31 = bAlways;
+#ifndef MS2_GMS2
             ((Unk_EffectTarget&)(kTarget)).m_nRandomIndex = m_nId;
+#endif  // !MS2_GMS2
             for (unsigned i = 0; i < m_points.GetCount(); i++)
             {
                 NiTransform xf;

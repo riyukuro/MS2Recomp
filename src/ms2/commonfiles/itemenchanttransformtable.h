@@ -58,7 +58,11 @@ public:
     CEnchantTransformDataPtr FindByItem(MS2Ptr<CItem> spItem);   // the row of an item
     unsigned int GetLowestLimitLevel(unsigned int nItemId);       // the lowest input enchant level of an item id
     static CString MakeKey(unsigned int nItemId, EnchantTransformRank eRank, unsigned int nLimitLevel, unsigned int nEnchantLevel, unsigned int nSlot);   // row key
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1405931f0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x1405940e0
     static bool s_bInit;                                    // DAT_143aafb58
 

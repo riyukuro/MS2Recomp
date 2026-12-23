@@ -100,7 +100,11 @@ MS2_CHECK_SIZE(Unk_CommonVec2, 8);
 
 extern long g_lUniqueSeq;
 void FUN_1402929a0(const CStringW& strText, std::vector<int>& arrOut, const wchar_t* pszDelim);
+#ifndef MS2_GMS2
 int FUN_140274f40(CStringW&);                     // _wtoi
+#else   // MS2_GMS2
+inline int FUN_140274f40(CStringW& s) { return _wtoi(s); }
+#endif  // !MS2_GMS2
 bool IsNearlyEqual(float fValue, float fTolerance);
 float FUN_14029d220(float fValue);
 
@@ -219,6 +223,14 @@ CStringW GetStringCommonByKey(const CStringW& strKey)
 }
 
 // First IPv4 address of this host as a big-endian-packed value (a.b.c.d -> 0xaabbccdd).
+
+#ifdef MS2_GMS2
+// @gms 0x1402427a0 ?IsMesoItemId@@YAHI@Z
+int IsMesoItemId(unsigned nItemId)
+{
+    return nItemId >= 90000001 && nItemId <= 90000003;
+}
+#endif  // MS2_GMS2
 // @0x14028b960
 unsigned FUN_14028b960()
 {
@@ -850,10 +862,26 @@ CString FUN_14028dd20(int nId, const fmt::ArgList& args)
     return FUN_14016a600(FUN_14028dee0(nId, args), 0);
 }
 
+
+#ifdef MS2_GMS2
+CStringW GetStringCommonByKey(const CStringW& strKey);
+// The text of a key; the arguments of the caller are not passed on (as in the image).
+static __forceinline CStringW CU_FormatKey(CStringW strKey, const fmt::ArgList& args = fmt::ArgList())
+{
+    CStringW strText = GetStringCommonByKey(strKey);
+    if (strText.IsEmpty())
+        return L"";
+    return StringFormat(strText, args);
+}
+#endif  // MS2_GMS2
 // @0x14028ddb0
 CString FUN_14028ddb0(const CString& strKey, const fmt::ArgList& args)
 {
+#ifndef MS2_GMS2
     return FUN_14016a600(GetStringByKey(FUN_14016a730(strKey, 0)), 0);
+#else   // MS2_GMS2
+    return FUN_14016a600(CU_FormatKey(FUN_14016a730(strKey, 0)), 0);
+#endif  // !MS2_GMS2
 }
 
 // @0x14028de60
@@ -1017,13 +1045,17 @@ IDistanceCalculator* CreateDistanceCalculator(int nType)
 
 bool IsElementFeatureEnabled(Unk_XmlElement* pElem);
 
+#ifdef MS2_GMS2
+bool IsElementAvailable(Unk_XmlElement* pElem);
+#endif  // MS2_GMS2
+
 // Collects every sibling element of the given name that passes the feature filter.
 // @0x14028f5d0
 void FUN_14028f5d0(Unk_XmlElement* pParent, const char* pszChild, std::vector<Unk_XmlElement*>& arrOut)
 {
     for (Unk_XmlElement* pElem = ((class Unk_XmlElement*)((class Unk_XmlNode*)(pParent))->FirstChild(pszChild)); pElem != 0; pElem = ((class Unk_XmlElement*)((class Unk_XmlNode*)(pElem))->NextSibling(pszChild)))
     {
-        if (!IsElementFeatureEnabled(pElem))
+        if (!IsElementFeatureEnabled /*GMS2 IsElementAvailable*/(pElem))
             continue;
         arrOut.push_back(pElem);
     }
@@ -1097,6 +1129,12 @@ void PostQuit()
 }
 
 #include "ms2/placeholder/formatstringid.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/citemdata.h"
+#include "ms2/placeholder/ms2ptr_impl.h"
+MS2Ptr<CItemData> FUN_14053f870(int nItemId);
+#endif  // MS2_GMS2
 
 // Appends a timestamped line to .\\log\\<name>_<date>.txt (the per-name file name is cached in a local map).
 // @0x14028ea70
@@ -1259,7 +1297,7 @@ public:
     int FindIndex(std::string strName);                         // 0x1402904d0
     const std::string& GetTabName(int nTab);                    // 0x1402905e0
 
-    std::vector<std::string> m_arrNames[15];                    // +0x00
+    std::vector<std::string> m_arrNames[15 /*GMS2 17*/];                    // +0x00
     CLockCriticalSection m_lock;                                // +0x168
 };
 MS2_CHECK_SIZE(CItemTabNameTable, 0x198);
@@ -1286,6 +1324,7 @@ void CItemTabNameTable::Init()
     m_arrNames[5].push_back("quest");
     m_arrNames[6].push_back("gem");
     m_arrNames[7].push_back("misc");
+#ifndef MS2_GMS2
     m_arrNames[8].push_back("mastery");
     m_arrNames[9].push_back("pet");
     m_arrNames[13].push_back("lapenshard");
@@ -1293,7 +1332,18 @@ void CItemTabNameTable::Init()
     m_arrNames[11].push_back("coin");
     m_arrNames[12].push_back("badge");
     m_arrNames[14].push_back("piece");
-    for (unsigned int nTab = 0; nTab < 15; ++nTab)
+#else   // MS2_GMS2
+    m_arrNames[8].push_back("petequip");
+    m_arrNames[9].push_back("mastery");
+    m_arrNames[10].push_back("pet");
+    m_arrNames[15].push_back("lapenshard");
+    m_arrNames[11].push_back("activeskill");
+    m_arrNames[12].push_back("coin");
+    m_arrNames[13].push_back("badge");
+    m_arrNames[14].push_back("survival");
+    m_arrNames[16].push_back("piece");
+#endif  // !MS2_GMS2
+    for (unsigned int nTab = 0; nTab < 15 /*GMS2 17*/; ++nTab)
     {
         for (unsigned int nSub = 0; nSub < m_arrNames[nTab].size(); ++nSub)
         {
@@ -1311,6 +1361,7 @@ void CItemTabNameTable::Init()
     m_arrNames[6].push_back("\xc1\xaa\xbd\xba\xc5\xe6");
     m_arrNames[7].push_back("etc");
     m_arrNames[7].push_back("\xb1\xe2\xc5\xb8");
+#ifndef MS2_GMS2
     m_arrNames[8].push_back("\xbb\xfd\xc8\xb0\xb1\xe2\xbc\xfa");
     m_arrNames[9].push_back("\xc6\xea");
     m_arrNames[13].push_back("\xb6\xf3\xc6\xe6\xbb\xfe\xb5\xe5");
@@ -1318,13 +1369,24 @@ void CItemTabNameTable::Init()
     m_arrNames[11].push_back("\xc8\xad\xc6\xf3");
     m_arrNames[12].push_back("\xb9\xe8\xc1\xf6");
     m_arrNames[14].push_back("\xc1\xb6\xb0\xa2");
+#else   // MS2_GMS2
+    m_arrNames[8].push_back("\xc6\xea\xc0\xe5\xba\xf1");         // pet equipment
+    m_arrNames[9].push_back("\xbb\xfd\xc8\xb0\xb1\xe2\xbc\xfa");
+    m_arrNames[10].push_back("\xc6\xea");
+    m_arrNames[15].push_back("\xb6\xf3\xc6\xe6\xbb\xfe\xb5\xe5");
+    m_arrNames[11].push_back("\xbc\xd2\xba\xf1");
+    m_arrNames[12].push_back("\xc8\xad\xc6\xf3");
+    m_arrNames[13].push_back("\xb9\xe8\xc1\xf6");
+    m_arrNames[14].push_back("\xbc\xad\xb9\xd9\xc0\xcc\xb9\xfa");  // survival
+    m_arrNames[16].push_back("\xc1\xb6\xb0\xa2");
+#endif  // !MS2_GMS2
 }
 
 // Tab index that knows the name, or -1.
 // @0x1402904d0
 int CItemTabNameTable::FindIndex(std::string strName)
 {
-    for (unsigned int nTab = 0; nTab < 15; ++nTab)
+    for (unsigned int nTab = 0; nTab < 15 /*GMS2 0x11*/; ++nTab)
     {
         for (unsigned int nSub = 0; nSub < m_arrNames[nTab].size(); ++nSub)
         {
@@ -1340,7 +1402,7 @@ int CItemTabNameTable::FindIndex(std::string strName)
 unsigned char IsValidItemTab(int nTab)
 {
     int bValid;
-    if (nTab > -1 && nTab < 15)
+    if (nTab > -1 && nTab < 15 /*GMS2 17*/)
         bValid = 1;
     else
         bValid = 0;
@@ -1515,6 +1577,7 @@ __int64 FUN_1402916a0(__int64 nTime, int nMode)
 
 // Wraps a degree value into [0, 360).
 // @0x140291b70
+#ifndef MS2_GMS2
 void NormalizeDegrees(float* pfDegrees)
 {
     int nDegrees = (int)*pfDegrees;
@@ -1523,13 +1586,29 @@ void NormalizeDegrees(float* pfDegrees)
         nDegrees = nDegrees + 360;
     *pfDegrees = (float)nDegrees;
 }
+#else   // MS2_GMS2
+float NormalizeDegrees(float fDegrees)
+{
+    int nDegrees = (int)fDegrees;
+    nDegrees = nDegrees % 360;
+    if (nDegrees < 0)
+        nDegrees = nDegrees + 360;
+    return (float)nDegrees;
+}
+#endif  // !MS2_GMS2
 
 // @0x140291bc0
 void FUN_140291bc0(Unk_CommonVec3* pVec)
 {
+#ifndef MS2_GMS2
     NormalizeDegrees(&pVec->x);
     NormalizeDegrees(&pVec->y);
     NormalizeDegrees(&pVec->z);
+#else   // MS2_GMS2
+    pVec->x = NormalizeDegrees(pVec->x);
+    pVec->y = NormalizeDegrees(pVec->y);
+    pVec->z = NormalizeDegrees(pVec->z);
+#endif  // !MS2_GMS2
 }
 
 // @0x140291c10
@@ -1538,11 +1617,11 @@ CString FUN_140291c10(int nKind)
     switch (nKind)
     {
     case 1:
-        return *reinterpret_cast<Common::Constants::Value<CString>*>((char*)GetClientConstants() + 0x8170)->Get();
+        return *reinterpret_cast<Common::Constants::Value<CString>*>((char*)GetClientConstants() + 0x8170 /*GMS2 0x87f8*/)->Get();
     case 2:
-        return *reinterpret_cast<Common::Constants::Value<CString>*>((char*)GetClientConstants() + 0x81d0)->Get();
+        return *reinterpret_cast<Common::Constants::Value<CString>*>((char*)GetClientConstants() + 0x81d0 /*GMS2 0x8858*/)->Get();
     case 3:
-        return *reinterpret_cast<Common::Constants::Value<CString>*>((char*)GetClientConstants() + 0x8230)->Get();
+        return *reinterpret_cast<Common::Constants::Value<CString>*>((char*)GetClientConstants() + 0x8230 /*GMS2 0x88b8*/)->Get();
     default:
         return CString("");
     }
@@ -1554,11 +1633,11 @@ float FUN_140291d10(int nKind)
     switch (nKind)
     {
     case 1:
-        return *reinterpret_cast<Common::Constants::Value<float>*>((char*)GetClientConstants() + 0x8068)->Get();
+        return *reinterpret_cast<Common::Constants::Value<float>*>((char*)GetClientConstants() + 0x8068 /*GMS2 0x86f0*/)->Get();
     case 2:
-        return *reinterpret_cast<Common::Constants::Value<float>*>((char*)GetClientConstants() + 0x80c0)->Get();
+        return *reinterpret_cast<Common::Constants::Value<float>*>((char*)GetClientConstants() + 0x80c0 /*GMS2 0x8748*/)->Get();
     case 3:
-        return *reinterpret_cast<Common::Constants::Value<float>*>((char*)GetClientConstants() + 0x8118)->Get();
+        return *reinterpret_cast<Common::Constants::Value<float>*>((char*)GetClientConstants() + 0x8118 /*GMS2 0x87a0*/)->Get();
     default:
         return 0.0f;
     }
@@ -1736,6 +1815,63 @@ CStringW GetIconName(int nKind, unsigned nItemId)
     }
 }
 
+#ifdef MS2_GMS2
+// The third to fifth digit of an eight digit item id.
+// @gms 0x1402465e0 ?GetItemKindOfId@@YAHI@Z
+int GetItemKindOfId(unsigned nItemId)
+{
+    return nItemId % 10000000 / 100000;
+}
+
+// The job an item is made for, as the option scripts take it: the first recommended job above 1, else 0.
+// @gms 0x140249d80 ?FUN_140249d80@@YAHI@Z
+int FUN_140249d80(unsigned nItemId)
+{
+    MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
+    if (spData != 0)
+    {
+        for (std::set<int>::const_iterator it = spData->limit.recommendJobs.begin(); it != spData->limit.recommendJobs.end(); ++it)
+        {
+            if ((unsigned)*it > 1)
+                return *it;
+        }
+    }
+    return 0;
+}
+
+// The name of the option script function for the rate of an option: "constant_rate_<name>", "static_...", "random_...".
+// @gms 0x140249e60 ?FUN_140249e60@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HAEBV12@@Z
+CString FUN_140249e60(int nGroup, const CString& strName)
+{
+    CString strGroup;
+    if (nGroup == 0)
+        strGroup += "constant";
+    else if (nGroup == 1)
+        strGroup += "static";
+    else if (nGroup == 2)
+        strGroup += "random";
+    CString str;
+    str.Format("%s_rate_%s", (const char*)strGroup, (const char*)strName);
+    return str;
+}
+
+// The same for its value.
+// @gms 0x140249f30 ?FUN_140249f30@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HAEBV12@@Z
+CString FUN_140249f30(int nGroup, const CString& strName)
+{
+    CString strGroup;
+    if (nGroup == 0)
+        strGroup += "constant";
+    else if (nGroup == 1)
+        strGroup += "static";
+    else if (nGroup == 2)
+        strGroup += "random";
+    CString str;
+    str.Format("%s_value_%s", (const char*)strGroup, (const char*)strName);
+    return str;
+}
+#endif  // MS2_GMS2
+
 #include <map>
 #include <set>
 
@@ -1817,12 +1953,14 @@ void FUN_140290150(Unk_XmlElement* pParent, const char* pszChild, const char* ps
 }
 
 // @0x140298f40
+#ifndef MS2_GMS2
 template<class T> T* Common::Constants::Value<T>::Get()   // generic body (as unit_1402ab440); here only Value<float>
 {
     if (!m_defined)
         Error("constants is not set");
     return &m_value;
 }
+#endif  // !MS2_GMS2
 
 // @0x140298f80
 template<> CString* Common::Constants::Value<CString>::Get()
@@ -2235,3 +2373,11 @@ MS2_REPLACE_METHOD(0x140298720, Unk_BindHost, AddRef, 26, 0xC507010C);
 MS2_REPLACE_METHOD(0x140299E30, Unk_BindHostPtr, AddRef, 38, 0x01C0B517);
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9a480-0x142c9a4a0 .text$yd
+
+#ifdef MS2_GMS2
+// @gms 0x140244510 ?RateToPercent@@YAMM@Z
+float RateToPercent(float fRate)
+{
+    return fRate * 100.0f;
+}
+#endif  // MS2_GMS2

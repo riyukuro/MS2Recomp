@@ -394,6 +394,10 @@ CGameRule::CGameRule()
       m_bc0(0), m_c00(0), m_c10(0), m_c14(0), m_c60(false), m_d10(false),
       m_e98(0), m_ef8(0)
 {
+
+#ifdef MS2_GMS2
+    memset(m_hotTimeRate, 0, sizeof(m_hotTimeRate) + sizeof(m_hotTimeValue) + sizeof(m_pcBangRate) + sizeof(m_pcBangValue));
+#endif  // MS2_GMS2
     if (((class CFeatureManager*)(void*)(TSingleton<CFeatureManager>::GetInstance()))->IsRegionCN())
         m_a98 = 1;
     else
@@ -562,6 +566,10 @@ void CGameRule::ClearEvents()
         Unk_CriticalSectionLock lock(m_80, 1);
         m_b0.clear();
         m_c0.clear();
+
+#ifdef MS2_GMS2
+        memset(&m_hotTimeRate, 0, 0xb40);   // the four rate arrays
+#endif  // MS2_GMS2
         m_38.RemoveAll();
         m_d0 = 0;
         m_d4 = 0;
@@ -593,11 +601,19 @@ void CGameRule::ClearEvents()
 MS2_REPLACE_METHOD(0x1404766E0, CGameRule, ClearEvents, 578, 0xCCB94A4A);
 
 // @0x140476930
+#ifndef MS2_GMS2
 void CGameRule::SetAdventureLevelBonusExpRate(int nEventId, int nRate)
 {
     Unk_CriticalSectionLock lock(m_d8, 1);
     m_108.Set(nEventId, 0, nRate);
 }
+#else   // MS2_GMS2
+void CGameRule::SetAdventureLevelBonusExpRate(int nRate)
+{
+    Unk_CriticalSectionLock lock(m_d8, 1);
+    m_108.m_nRate = nRate;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140476930, CGameRule, SetAdventureLevelBonusExpRate, 105, 0x731A864A);
 
 // @0x1404769a0
@@ -611,20 +627,43 @@ MS2_REPLACE_METHOD(0x1404769A0, CGameRule, RemoveAdventureLevelBonusExpRate, 95,
 // @0x140476a10
 __int64 CGameRule::CalcAdventureLevelBonusExp(__int64 value)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_d8, 1);
     unsigned rate = m_108.Get(0, 0);
     if (rate == 0)
         return 0;
     unsigned result = (unsigned)(value * rate / 10000);
     return result;
+#else   // MS2_GMS2
+    unsigned rate;
+    if (Unk_LockGuard guard = m_d8) {
+        __assume(0);
+    }
+    else {
+        rate = m_108.m_nRate;
+        if (rate == 0)
+            return 0;
+    }
+    return (unsigned)(value * rate / 10000);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140476A10, CGameRule, CalcAdventureLevelBonusExp, 174, 0xBB0C336C);
 
 // @0x140476ad0
 unsigned CGameRule::GetAdventureLevelBonusExpRate()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_d8, 1);
     return m_108.Get(0, 0);
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_d8)
+    {
+    }
+    else
+    {
+        return m_108.Get(0, 0);
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140476AD0, CGameRule, GetAdventureLevelBonusExpRate, 96, 0xEB82E36D);
 
@@ -801,6 +840,7 @@ void CGameRule::RemoveHotTimeEvent(int eventId)
 }
 MS2_REPLACE_METHOD(0x140477420, CGameRule, RemoveHotTimeEvent, 110, 0xD0CCDB96);
 
+#ifndef MS2_GMS2
 // @0x1404774a0
 int CGameRule::FUN_1404774a0(unsigned key, int bAll)
 {
@@ -809,6 +849,33 @@ int CGameRule::FUN_1404774a0(unsigned key, int bAll)
         return m_b0[key] + m_c0[key];
     return m_b0[key];
 }
+#else   // MS2_GMS2
+// @gms 0x1402fbb90 ?GetHotTimeRate@CGameRule@@QEAAMIH@Z
+float CGameRule::GetHotTimeRate(unsigned key, int bAll)
+{
+    if (Unk_LockGuard guard = m_80) {
+        __assume(0);
+    }
+    else {
+        if (bAll != 0)
+            return m_hotTimeRate[(int)key] + m_pcBangRate[(int)key];
+        return m_hotTimeRate[(int)key];
+    }
+}
+
+// @gms 0x1402fbc30 ?FUN_1404774a0@CGameRule@@QEAAMIH@Z
+float CGameRule::FUN_1404774a0(unsigned key, int bAll)
+{
+    if (Unk_LockGuard guard = m_80) {
+        __assume(0);
+    }
+    else {
+        if (bAll != 0)
+            return m_hotTimeValue[(int)key] + m_pcBangValue[(int)key];
+        return m_hotTimeValue[(int)key];
+    }
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1404774A0, CGameRule, FUN_1404774a0, 220, 0xB19DEF50);
 
 // @0x140477590
@@ -825,6 +892,7 @@ MS2_REPLACE_METHOD(0x140477590, CGameRule, GetHotTimeEvents, 170, 0x5B773D29);
 // @0x140477640
 int CGameRule::HasHotTime(int bPcBang)
 {
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard = m_80) {} else
     {
         if (m_d0 != 0)
@@ -833,6 +901,16 @@ int CGameRule::HasHotTime(int bPcBang)
             return 1;
     }
     return 0;
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_80) { __assume(0); } else
+    {
+        if (m_d0 != 0)
+            return 1;
+        if (bPcBang != 0 && m_d4 != 0)
+            return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140477640, CGameRule, HasHotTime, 163, 0xD2EDE1EA);
 
@@ -944,6 +1022,7 @@ MS2_REPLACE_METHOD(0x140477C90, CGameRule, RemoveMesoRevivalEvent, 112, 0x504762
 // @0x140477d10
 int CGameRule::FUN_140477d10(int bAll)
 {
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard = m_80) {} else
     {
         if (m_368 != 0)
@@ -952,6 +1031,16 @@ int CGameRule::FUN_140477d10(int bAll)
             return 1;
     }
     return 0;
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_80) { __assume(0); } else
+    {
+        if (m_368 != 0)
+            return 1;
+        if (bAll != 0 && m_36c != 0)
+            return 1;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140477D10, CGameRule, FUN_140477d10, 163, 0x0372B0CC);
 
@@ -1952,7 +2041,9 @@ MS2_REPLACE_METHOD(0x14047BA40, CGameRule, RemoveSaleUgcDesignRate, 93, 0x6E5EDC
 // @0x14047bab0
 unsigned CGameRule::GetSaleUgcDesignRate()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_8, 1);
+#endif  // !MS2_GMS2
     return m_8f0.Get(0, 0);
 }
 MS2_REPLACE_METHOD(0x14047BAB0, CGameRule, GetSaleUgcDesignRate, 94, 0x0AD9610D);
@@ -2176,9 +2267,15 @@ MS2Ptr<StampEventContext> CGameRule::GetStampEvent(Unk_AttendTable& table)
 {
     Unk_CriticalSectionLock lock(m_8, 1);
     MS2Ptr<StampEventContext> spContext;
+#ifndef MS2_GMS2
     if (m_b68.Lookup((Unk_StampKey)10001, spContext) && table.FUN_140482280(10001, false))
         return spContext;
     if (m_b68.Lookup((Unk_StampKey)10002, spContext) && table.FUN_140482280(10002, false))
+#else   // MS2_GMS2
+    if (m_b68.Lookup((Unk_StampKey)10001, spContext) && table.FUN_140482280(10001, false) == true)
+        return spContext;
+    if (m_b68.Lookup((Unk_StampKey)10002, spContext) && table.FUN_140482280(10002, false) == true)
+#endif  // !MS2_GMS2
         return spContext;
     if (m_b68.Lookup((Unk_StampKey)0, spContext))
         return spContext;
@@ -2461,7 +2558,11 @@ MS2_REPLACE_METHOD(0x14047DD60, CGameRule, FUN_14047dd60, 94, 0xF58458B3);
 // @0x14047ddd0
 bool CGameRule::FUN_14047ddd0(unsigned id, int value, unsigned __int64 objectId)
 {
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard = m_c70) {} else
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_c70) { __assume(0); } else
+#endif  // !MS2_GMS2
     {
         if (!m_cb0.empty()) {
             if (m_cb0.find(objectId) == m_cb0.end())
@@ -2712,13 +2813,21 @@ void CGameRule::RemoveItemTagReward(int key)
 MS2_REPLACE_METHOD(0x14047EF00, CGameRule, RemoveItemTagReward, 93, 0xF6109E5C);
 
 // @0x14047ef70
+#ifndef MS2_GMS2
 void CGameRule::SetPetMasteryRate(int eventId, int value)
 {
     Unk_CriticalSectionLock lock(m_d58, 1);
     m_d88.Set(eventId, 0, value);
 }
+#else   // MS2_GMS2
+void CGameRule::SetPetMasteryRate(int value)
+{
+    m_d88.m_nRate = value;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14047EF70, CGameRule, SetPetMasteryRate, 105, 0x405B429D);
 
+#ifndef MS2_GMS2
 // @0x14047efe0
 void CGameRule::RemovePetMasteryRate(int eventId)
 {
@@ -2726,11 +2835,14 @@ void CGameRule::RemovePetMasteryRate(int eventId)
     m_d88.Remove(eventId, 0);
 }
 MS2_REPLACE_METHOD(0x14047EFE0, CGameRule, RemovePetMasteryRate, 95, 0xAADBEBBF);
+#endif  // !MS2_GMS2
 
 // @0x14047f050
 int CGameRule::ApplyPetMasteryBonus(int value)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_d58, 1);
+#endif  // !MS2_GMS2
     unsigned rate = m_d88.Get(0, 0);
     double ratio = rate / 10000.0;
     return value + (int)ScaleByRate(value, (float)ratio);
@@ -2740,21 +2852,33 @@ MS2_REPLACE_METHOD(0x14047F050, CGameRule, ApplyPetMasteryBonus, 153, 0x294FC6DB
 // @0x14047f0f0
 bool CGameRule::IsPetMasteryEventActive()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_d58, 1);
     if (m_d88.Get(0, 0) > 0)
         return true;
     return false;
+#else   // MS2_GMS2
+    return m_d88.Get(0, 0) > 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14047F0F0, CGameRule, IsPetMasteryEventActive, 124, 0x8A6A7620);
 
 // @0x14047f180
+#ifndef MS2_GMS2
 void CGameRule::FUN_14047f180(int eventId, int value)
 {
     Unk_CriticalSectionLock lock(m_da8, 1);
     m_dd8.Set(eventId, 0, value);
 }
+#else   // MS2_GMS2
+void CGameRule::FUN_14047f180(int value)
+{
+    m_dd8.m_nRate = value;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14047F180, CGameRule, FUN_14047f180, 105, 0x2BF6E103);
 
+#ifndef MS2_GMS2
 // @0x14047f1f0
 void CGameRule::FUN_14047f1f0(int eventId)
 {
@@ -2762,11 +2886,14 @@ void CGameRule::FUN_14047f1f0(int eventId)
     m_dd8.Remove(eventId, 0);
 }
 MS2_REPLACE_METHOD(0x14047F1F0, CGameRule, FUN_14047f1f0, 95, 0xEC813C31);
+#endif  // !MS2_GMS2
 
 // @0x14047f260
 int CGameRule::FUN_14047f260(int value)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_da8, 1);
+#endif  // !MS2_GMS2
     unsigned rate = m_dd8.Get(0, 0);
     double ratio = rate / 10000.0;
     return value + (int)ScaleByRate(value, (float)ratio);
@@ -2776,21 +2903,33 @@ MS2_REPLACE_METHOD(0x14047F260, CGameRule, FUN_14047f260, 153, 0x5C1EDA5D);
 // @0x14047f300
 bool CGameRule::FUN_14047f300()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_da8, 1);
     if (m_dd8.Get(0, 0) > 0)
         return true;
     return false;
+#else   // MS2_GMS2
+    return m_dd8.Get(0, 0) > 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14047F300, CGameRule, FUN_14047f300, 124, 0xBABA6490);
 
 // @0x14047f390
+#ifndef MS2_GMS2
 void CGameRule::SetPetBattleExpRate(int eventId, int rate)
 {
     Unk_CriticalSectionLock lock(m_df8, 1);
     m_e28.Set(eventId, 0, rate);
 }
+#else   // MS2_GMS2
+void CGameRule::SetPetBattleExpRate(int value)
+{
+    m_e28.m_nRate = value;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14047F390, CGameRule, SetPetBattleExpRate, 105, 0xAD9AE287);
 
+#ifndef MS2_GMS2
 // @0x14047f400
 void CGameRule::RemovePetBattleExpRate(int eventId)
 {
@@ -2798,11 +2937,14 @@ void CGameRule::RemovePetBattleExpRate(int eventId)
     m_e28.Remove(eventId, 0);
 }
 MS2_REPLACE_METHOD(0x14047F400, CGameRule, RemovePetBattleExpRate, 95, 0x6F89B1DC);
+#endif  // !MS2_GMS2
 
 // @0x14047f470
 __int64 CGameRule::ApplyPetBattleExpBonus(__int64 value)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_df8, 1);
+#endif  // !MS2_GMS2
     unsigned rate = m_e28.Get(0, 0);
     double ratio = rate / 10000.0;
     return value + (unsigned)ScaleByRate((unsigned)value, (float)ratio);
@@ -2812,19 +2954,29 @@ MS2_REPLACE_METHOD(0x14047F470, CGameRule, ApplyPetBattleExpBonus, 161, 0xCE82B8
 // @0x14047f520
 unsigned CGameRule::GetPetComposeSaleRate()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_e48, 1);
+#endif  // !MS2_GMS2
     return m_e78.Get(0, 0);
 }
 MS2_REPLACE_METHOD(0x14047F520, CGameRule, GetPetComposeSaleRate, 96, 0x85C3F1A8);
 
 // @0x14047f590
+#ifndef MS2_GMS2
 void CGameRule::SetPetComposeSaleRate(int eventId, int rate)
 {
     Unk_CriticalSectionLock lock(m_e48, 1);
     m_e78.Set(eventId, 0, rate);
 }
+#else   // MS2_GMS2
+void CGameRule::SetPetComposeSaleRate(int value)
+{
+    m_e78.m_nRate = value;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14047F590, CGameRule, SetPetComposeSaleRate, 105, 0x2FF3326E);
 
+#ifndef MS2_GMS2
 // @0x14047f600
 void CGameRule::RemovePetComposeSaleRate(int eventId)
 {
@@ -2832,11 +2984,14 @@ void CGameRule::RemovePetComposeSaleRate(int eventId)
     m_e78.Remove(eventId, 0);
 }
 MS2_REPLACE_METHOD(0x14047F600, CGameRule, RemovePetComposeSaleRate, 95, 0xCCE98023);
+#endif  // !MS2_GMS2
 
 // @0x14047f670
 __int64 CGameRule::ApplyPetComposeSale(__int64 value)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_e48, 1);
+#endif  // !MS2_GMS2
     int rate = m_e78.Get(0, 0);
     if (rate == 0)
         return value;
@@ -2854,13 +3009,21 @@ unsigned CGameRule::ApplyPetCrystalSale(unsigned value)
 MS2_REPLACE_METHOD(0x14047F720, CGameRule, ApplyPetCrystalSale, 117, 0x9C751527);
 
 // @0x14047f7a0
+#ifndef MS2_GMS2
 void CGameRule::SetPetCrystalSaleRate(int nEventId, int nRate)
 {
     Unk_CriticalSectionLock lock(m_ea8, 1);
     m_ed8.Set(nEventId, 0, nRate);
 }
+#else   // MS2_GMS2
+void CGameRule::SetPetCrystalSaleRate(int value)
+{
+    m_ed8.m_nRate = value;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14047F7A0, CGameRule, SetPetCrystalSaleRate, 105, 0xE7E69474);
 
+#ifndef MS2_GMS2
 // @0x14047f810
 void CGameRule::RemovePetCrystalSaleRate(int nEventId)
 {
@@ -2868,6 +3031,7 @@ void CGameRule::RemovePetCrystalSaleRate(int nEventId)
     m_ed8.Remove(nEventId, 0);
 }
 MS2_REPLACE_METHOD(0x14047F810, CGameRule, RemovePetCrystalSaleRate, 95, 0x3701A439);
+#endif  // !MS2_GMS2
 
 // @0x14047f880
 unsigned CGameRule::GetLapenshardUpgradeSaleRate()
@@ -2894,6 +3058,7 @@ void CGameRule::RemoveLapenshardUpgradeSaleRate(int nEventId)
 MS2_REPLACE_METHOD(0x14047F960, CGameRule, RemoveLapenshardUpgradeSaleRate, 95, 0x13314818);
 
 // @0x14047f9d0
+#ifndef MS2_GMS2
 void CGameRule::FUN_14047f9d0()
 {
     m_b0.clear();
@@ -2916,6 +3081,36 @@ void CGameRule::FUN_14047f9d0()
         }
     }
 }
+#else   // MS2_GMS2
+void CGameRule::FUN_14047f9d0()
+{
+    memset(m_hotTimeRate, 0, sizeof(m_hotTimeRate));
+    memset(m_hotTimeValue, 0, sizeof(m_hotTimeValue));
+    memset(m_pcBangRate, 0, sizeof(m_pcBangRate));
+    memset(m_pcBangValue, 0, sizeof(m_pcBangValue));
+    m_d0 = 0;
+    m_d4 = 0;
+    for (POSITION pos = m_38.GetStartPosition(); pos != NULL; m_38.GetNext(pos)) {
+        MS2Ptr<SAHotTimeEventContext> spContext = m_38.GetValueAt(pos);
+        if (spContext == 0)
+            continue;
+        if (spContext->m_30 != 0) {
+            m_d4 = 1;
+            for (int i = 0; i < 0xb4; i++) {
+                m_pcBangRate[i] += spContext->m_rate.v[i];
+                m_pcBangValue[i] += spContext->m_value.v[i];
+            }
+        }
+        else {
+            m_d0 = 1;
+            for (int i = 0; i < 0xb4; i++) {
+                m_hotTimeRate[i] += spContext->m_rate.v[i];
+                m_hotTimeValue[i] += spContext->m_value.v[i];
+            }
+        }
+    }
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14047F9D0, CGameRule, FUN_14047f9d0, 638, 0xEEEA458F);
 
 // @0x14047fc60
@@ -2934,6 +3129,24 @@ void CGameRule::FUN_14047fc60()
     }
 }
 MS2_REPLACE_METHOD(0x14047FC60, CGameRule, FUN_14047fc60, 247, 0x577FF757);
+
+#ifdef MS2_GMS2
+// The rate (1/10000) an event takes off the pet remake cost: a field of the game rule behind the ones laid out so far.
+class Unk_PetRemakeRule
+{
+public:
+    int GetReducedCount(unsigned nCount);
+
+    char m_pad[0x16e0];
+    unsigned m_nDiscount;   // +0x16e0
+};
+
+// @gms 0x1403047f0 ?GetReducedCount@Unk_PetRemakeRule@@QEAAHI@Z
+int Unk_PetRemakeRule::GetReducedCount(unsigned nCount)
+{
+    return (unsigned)((1.0 - m_nDiscount * 0.0001) * nCount + 0.000001);
+}
+#endif  // MS2_GMS2
 // MS2-PIN: ??$?0UOntimeEventContext@@@?$MS2Ptr@$$CBUOntimeEventContext@@@@QEAA@AEBV?$MS2Ptr@UOntimeEventContext@@@@@Z 0x140497ca0
 
 // A TU-local copy of the identity forward<int&> (the exe keeps it apart from forward<int&> 0x140162e40).

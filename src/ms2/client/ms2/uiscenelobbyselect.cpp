@@ -56,12 +56,21 @@ class CameraMgr;
 template <> class TSingleton<CameraMgr>   // C3: as camera.h declares it (camera.h would add the egf ID statics)
 {
 public:
+#ifndef MS2_GMS2
     static CameraMgr* GetInstance();      // 0x1409478c0
+#else   // MS2_GMS2
+    static CameraMgr* s_instance;
+    static CameraMgr* GetInstance() { return s_instance; }
+#endif  // !MS2_GMS2
 };
 class CameraMgr
 {
 public:
+#ifndef MS2_GMS2
     int FUN_140a18070();
+#else   // MS2_GMS2
+    int FUN_140a18070() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1b0); }
+#endif  // !MS2_GMS2
     void FUN_140aec8a0(bool bKeep);
     bool GetSavedSetting(Unk_CameraSetting& kSetting);
     void FUN_140aed720(const Unk_CameraSetting& kSetting);
@@ -136,6 +145,12 @@ public:
     virtual void vfunc_59();
     virtual void vfunc_60();
     virtual void vfunc_61();
+
+#ifdef MS2_GMS2
+    virtual void vfunc_g0();
+    virtual void vfunc_g1();
+    virtual void vfunc_g2();
+#endif  // MS2_GMS2
     virtual void vfunc_62();
 };
 typedef UIMsg Unk_LsUIMsg;
@@ -157,13 +172,22 @@ extern int DAT_143ab2914;
 int FUN_141acdeb0();
 class UIDialog* FindDialog(int);   // C3: was FindDialog
 void* FindServerListDialog(int);   // C3: was FindServerListDialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(void*, FindServerListDialog, UIServerListDialog, int)
+#endif  // MS2_GMS2
 class IClientPlatform* GetClientPlatform();   // C3: was void* FUN_140d86260()
 class GFxSceneService   // C3: member view for the former free stand-ins
 {
 public:
     int GetPrevSubSceneId();
 };
+#ifndef MS2_GMS2
 int FUN_140e85580(class Unk_SmPlayerState*);   // C3: was FUN_140e85580
+#else   // MS2_GMS2
+class Unk_SmPlayerState;
+inline int FUN_140e85580(Unk_SmPlayerState* p) { return *(int*)((char*)p + 8); }
+#endif  // !MS2_GMS2
 CStringW TakeScreenshotJpg(int a, int b);
 void FUN_140930150(int n);
 void FUN_14151f460(int n);

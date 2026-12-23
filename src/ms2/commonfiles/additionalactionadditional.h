@@ -20,6 +20,11 @@
 #include "ms2/placeholder/gostate.h"     // Unk_RequireState (requireStates)
 #include "ms2/placeholder/gosubstate.h"   // Unk_RequireSubState (requireSubStates)
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/skillactionskill.h"
+#include "ms2/placeholder/ccachedata.h"
+#endif  // MS2_GMS2
+
 class TiXmlElement;    // game TinyXML element (ms2/placeholder/xmlattr.h)
 class COutputStream;
 class CInPacket;
@@ -122,6 +127,7 @@ MS2_CHECK_SIZE(AdditionalActionSkill, 0x48);
 class AdditionalLevelData;
 
 // One <additional> row. 0x50 bytes.
+#ifndef MS2_GMS2
 class AdditionalData : public CPtred
 {
 public:
@@ -150,6 +156,18 @@ public:
     bool m_b48;                                         // +0x48 FUN_140829c80(id)
     bool m_b49;                                         // +0x49 FUN_140829cf0(id)
 };
+#else   // MS2_GMS2
+// The file of one additional effect: only its levels, each level holds the id and the kind itself. Loaded on demand and
+// again when the file changed. 0x58 bytes.
+class AdditionalData : public CCacheData
+{
+public:
+    AdditionalData();                                   // 0x1401d4c90
+    static int Load(unsigned nId);                      // 0x1401cd800
+
+    ATL::CRBMap<unsigned short, MS2Ptr<AdditionalLevelData> > m_levels;   // +0x28
+};
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(AdditionalData, 0x50);
 MS2_CHECK_OFFSET(AdditionalData, m_vLevel, 0x30);
 
@@ -256,6 +274,7 @@ public:
         }
         bool FUN_1401927c0(bool bFlag);                 // 0x1401927c0: icon shown (_Unk2 only with bFlag)
 
+#ifndef MS2_GMS2
         AdditionalUIIconOnOff m_eIconOnOff;     // +0x00 "iconOnOff"
         bool m_bIconBalloonOnOff;               // +0x04
         bool m_bIsHideCooltime;                 // +0x05
@@ -263,6 +282,16 @@ public:
         int m_nPriority;                        // +0x10
         bool m_bInfinitySP;                     // +0x14
         bool m_bVisibleItemOption;              // +0x15
+#else   // MS2_GMS2
+        AdditionalUIIconOnOff m_eIconOnOff;             // +0x00
+        int m_bIconBalloonOnOff;                        // +0x04
+        int m_bIsHideCooltime;                          // +0x08
+        CString m_strIcon;                              // +0x10
+        int m_nPriority;                                // +0x18
+        int m_bInfinitySP;                              // +0x1c
+        int m_bVisibleItemOption;                       // +0x20
+        int m_bCinematicPlay;                       // +0x24
+#endif  // !MS2_GMS2
     };
 
     // <Status> and <SpecialAbility>, 0x60 bytes.
@@ -273,6 +302,7 @@ public:
         bool IsDifferent(const StatusProperty& o);      // 0x140191db0
         void Clear();                                   // 0x140191f40
 
+#ifndef MS2_GMS2
         std::map<SAType, int> m_mapSA;                  // +0x00 <SpecialAbility><v type value>
         CompulsionEventType m_eCompulsionEventTypes;    // +0x10
         float m_fCompulsionEventRate;                   // +0x14
@@ -286,6 +316,42 @@ public:
         float m_fResEvpR;                               // +0x50
         float m_fResPenR;                               // +0x54
         __int64 m_nDeathResistanceHP;                   // +0x58
+#else   // MS2_GMS2
+        __int64 m_statValue[0x23];                  // +0x00 by stat id
+        float m_statRate[0x23];                     // +0x118
+        __int64 m_nFinalCapV;                       // +0x1a8
+        float m_fFinalCapR;                         // +0x1b0
+        __int64 m_nFinalAbpV;                       // +0x1b8
+        float m_fFinalAbpR;                         // +0x1c0
+        __int64 m_nFinalAtpV;                       // +0x1c8
+        float m_fFinalAtpR;                         // +0x1d0
+        __int64 m_nFinalEvpV;                       // +0x1d8
+        float m_fFinalEvpR;                         // +0x1e0
+        int m_nStatChangeBase;                      // +0x1e4
+        int m_nStatChangeResult;                    // +0x1e8
+        float m_fStatChangeRate;                    // +0x1ec
+        float m_fItemCriticalRecoveryRate;          // +0x1f0
+        float m_saValue[0xb4];                      // +0x1f4 by special ability id
+        float m_saRate[0xb4];                       // +0x4c4
+        ATL::CAtlArray<unsigned> m_arrCompulsionEventTypes; // +0x798
+        ATL::CAtlArray<float> m_arrCompulsionEventRates; // +0x7b8
+        ATL::CAtlArray<unsigned> m_arrCompulsionSkillCodes; // +0x7d8
+        float m_fItemRecoveryHPRate;                // +0x7f8
+        float m_fHealRecoveryHPRate;                // +0x7fc
+        float m_fResWapR;                           // +0x800
+        float m_fResBapR;                           // +0x804
+        float m_fResCadR;                           // +0x808
+        float m_fResAtpR;                           // +0x80c
+        float m_fResEvpR;                           // +0x810
+        float m_fResPenR;                           // +0x814
+        float m_fResAspR;                           // +0x818
+        __int64 m_nDeathResistanceHP;               // +0x820
+        int m_gms828;                               // +0x828 (not read by the load)
+        static std::map<SAType, int> m_mapSA;           // not a member in GMS2
+        static CompulsionEventType m_eCompulsionEventTypes;// not a member in GMS2
+        static float m_fCompulsionEventRate;            // not a member in GMS2
+        static ATL::CAtlArray<unsigned> m_arrCompulsionEventSkillCodes;// not a member in GMS2
+#endif  // !MS2_GMS2
     };
 
     // <Motion><OverlapKeepEffect>: effect per overlap count, 0x30 bytes.
@@ -322,6 +388,7 @@ public:
         bool IsDifferent(const MotionProperty& o);      // 0x140191940
         void Clear();                                   // 0x140191c40
 
+#ifndef MS2_GMS2
         CString m_strStartEffect;                       // +0x00
         CString m_strKeepEffect;                        // +0x08
         CString m_strStopEffect;                        // +0x10
@@ -345,7 +412,75 @@ public:
         unsigned m_nSkillUseDisable;                    // +0xa8
         std::set<unsigned> m_setSkillUseDisableIDs;     // +0xb0
         float m_fFixedZRotation;                        // +0xc0
+#else   // MS2_GMS2
+        CString m_strSequenceName;                  // +0x00
+        float m_fSequenceSpeed;                     // +0x08
+        CString m_strStartEffect;                   // +0x10
+        CString m_strKeepEffect;                    // +0x18
+        CString m_strStopEffect;                    // +0x20
+        CString m_strInvokeEffect;                  // +0x28
+        std::set<int> m_setDisableEffectStates;     // +0x30 actor states
+        bool m_bIgnoreOptimalHideStartEffect;       // +0x40
+        bool m_bIgnoreOptimalHideKeepEffect;        // +0x41
+        bool m_bIgnoreOptimalHideStopEffect;        // +0x42
+        bool m_bIgnoreOptimalHideInvokeEffect;      // +0x43
+        float m_fAlphaBlending;                     // +0x44
+        int m_nHide;                                // +0x48
+        unsigned m_nStun;                           // +0x4c
+        CString m_strStunAnimation;                 // +0x50
+        int m_nConfusionMove;                       // +0x58
+        int m_nSoundPitch;                          // +0x5c
+        int m_nAbnormalImmuneBreak;                 // +0x60
+        int m_nRevival;                             // +0x64
+        int m_nHoldWeapon;                          // +0x68
+        float m_fScale;                             // +0x6c
+        float m_fKnockBackDistance;                 // +0x70
+        unsigned m_nIgnoreCollisionGroups;          // +0x74
+        int m_nNoFly;                               // +0x78
+        unsigned m_nSuperArmor;                     // +0x7c
+        ApplyFieldType m_eSuperArmorApplyFieldType; // +0x80
+        CString m_strClearCondition;                // +0x88 a list of numbers
+        ATL::CAtlList<int> m_listClearCondition;    // +0x90 the same, split
+        unsigned m_nSkillUseDisable;                // +0xc0
+        std::set<unsigned> m_setSkillUseDisableIDs; // +0xc8
+        int m_bUseFixedZRotation;                   // +0xd8
+        float m_fFixedZRotation;                    // +0xdc
+        static OverlapKeepEffectProperty m_overlapKeepEffect;// not a member in GMS2
+#endif  // !MS2_GMS2
     };
+
+#ifdef MS2_GMS2
+    // <FinalStatusProperty>: changes of the finished stats, "final<stat>value" and "final<stat>rate". 0x1a8 bytes.
+    struct FinalStatusProperty
+    {
+        FinalStatusProperty() { Clear(); }
+        void Clear() { memset(this, 0, sizeof(*this)); }
+
+        __int64 m_nValue[0x23];                         // +0x00 by stat id
+        float m_fRate[0x23];                            // +0x118
+    };
+
+    // <OffensiveProperty>, 0x24 bytes in use.
+    struct OffensiveProperty
+    {
+        __int64 m_nPapDamageV;                          // +0x00
+        float m_fPapDamageR;                            // +0x08
+        __int64 m_nMapDamageV;                          // +0x10
+        float m_fMapDamageR;                            // +0x18
+        int m_bAttackSuccessCritical;                   // +0x1c
+        int m_nHitImmuneBreak;                          // +0x20
+    };
+
+    // <DefensiveProperty>
+    struct DefensiveProperty
+    {
+        __int64 m_nPapDamageV;                          // +0x00
+        float m_fPapDamageR;                            // +0x08
+        __int64 m_nMapDamageV;                          // +0x10
+        float m_fMapDamageR;                            // +0x18
+        int m_nInvincible;                              // +0x1c
+    };
+#endif  // MS2_GMS2
 
     // <DotDamage>, 0x28 bytes.
     struct DotDamageProperty
@@ -355,6 +490,7 @@ public:
         bool IsDifferent(const DotDamageProperty& o);   // 0x140192170
         void Clear();                                   // 0x1401922b0
 
+#ifndef MS2_GMS2
         DotDamageType m_eType;                          // +0x00 "type"
         int m_nValue;                                   // +0x04
         float m_fRate;                                  // +0x08 "rate"
@@ -367,6 +503,25 @@ public:
         bool m_bUseGrade;                               // +0x24
         bool m_bIsConstDotDamageValue;                  // +0x25
         bool m_bNotKill;                                // +0x26
+#else   // MS2_GMS2
+        DotDamageType m_eType;                          // +0x00
+        int m_bUseGrade;                                // +0x04
+        int m_nValue;                                   // +0x08
+        float m_fRate;                                  // +0x0c
+        int m_nHand;                                // +0x10
+        ElementType m_eElement;                         // +0x14
+        float m_fDamageByTargetMaxHP;                   // +0x18
+        float m_fCasterRecoveryHpByDamage;              // +0x1c
+        int m_nSoundMaterial;                           // +0x20
+        int m_nSpValue;                                 // +0x24
+        int m_nEpValue;                                 // +0x28
+        int m_bIsConstDotDamageValue;                   // +0x2c
+        int m_bNotKill;                                 // +0x30
+        __int64 m_nDamageRefBap;                    // +0x38
+        __int64 m_nDamageRefWap;                    // +0x40
+        __int64 m_nDamageRefTap;                    // +0x48
+        __int64 m_gms50;                            // +0x50 (not read by the load)
+#endif  // !MS2_GMS2
     };
 
     // <DotBuff>, 0xc bytes.
@@ -419,6 +574,7 @@ public:
         bool IsDifferent(const ReflectProperty& o);     // 0x140192480
         void Clear();                                   // 0x1401925b0
 
+#ifndef MS2_GMS2
         float m_fReflectionRate;                        // +0x00
         int m_nReflectionCount;                         // +0x04
         float m_fReflectionRates[3];                    // +0x08 (physical +0x0c, magical +0x10)
@@ -426,6 +582,16 @@ public:
         unsigned m_nReflectionAdditionalEffectId;       // +0x20
         unsigned short m_nReflectionAdditionalEffectLevel;  // +0x24
         float m_fReflectionDamageReduceRate;            // +0x28
+#else   // MS2_GMS2
+        float m_fReflectionRate;                        // +0x00
+        int m_nReflectionCount;                         // +0x04
+        int m_nReflectionValues[4];                 // +0x08 (1 physical, 2 magical)
+        float m_fReflectionRates[4];                    // +0x18
+        int m_nReflectionRateLimits[4];                 // +0x28
+        unsigned m_nReflectionAdditionalEffectId;       // +0x38
+        unsigned short m_nReflectionAdditionalEffectLevel;// +0x3c
+        float m_fReflectionDamageReduceRate;            // +0x40
+#endif  // !MS2_GMS2
     };
 
     // <Recovery>, 0x30 bytes.
@@ -436,6 +602,7 @@ public:
             m_nEpValue(0), m_fHpRate(0), m_fSpRate(0), m_fEpRate(0), m_fRecoveryRate(0) {}
         bool IsDifferent(const RecoveryProperty& o);    // 0x140192070
 
+#ifndef MS2_GMS2
         bool m_bShowUIText;                             // +0x00 (true)
         bool m_bDisableCriticalRecovery;                // +0x01
         __int64 m_nHpValue;                             // +0x08
@@ -445,6 +612,29 @@ public:
         float m_fSpRate;                                // +0x24
         float m_fEpRate;                                // +0x28
         float m_fRecoveryRate;                          // +0x2c "RecoveryRate"
+#else   // MS2_GMS2
+        int m_bShowUIText;                              // +0x00
+        float m_fRecoveryRate;                          // +0x04
+        __int64 m_nHpValue;                             // +0x08
+        float m_fHpRate;                                // +0x10
+        __int64 m_nSpValue;                             // +0x18
+        float m_fSpRate;                                // +0x20
+        __int64 m_nEpValue;                             // +0x28
+        float m_fEpRate;                                // +0x30
+        float m_fHpConsumeRate;                     // +0x34
+        float m_fSpConsumeRate;                     // +0x38
+        int m_nStatChangeBase;                      // +0x3c
+        int m_nStatChangeResult;                    // +0x40
+        float m_fStatChangeRate;                    // +0x44
+        int m_bDisableCriticalRecovery;                 // +0x48
+
+        bool HasValue() const
+        {
+            return m_fRecoveryRate != 0.0f || m_nHpValue != 0 || m_fHpRate != 0.0f || m_nSpValue != 0 || m_fSpRate != 0.0f || m_nEpValue != 0
+                || m_fEpRate != 0.0f || m_fHpConsumeRate != 0.0f || m_fSpConsumeRate != 0.0f || m_nStatChangeBase != 0
+                || m_nStatChangeResult != 0 || m_fStatChangeRate != 0.0f;
+        }
+#endif  // !MS2_GMS2
     };
 
     // <Shield>, 0x18 bytes.
@@ -485,18 +675,30 @@ public:
             m_nSkillGroupID = 0;
             m_nEffectID = 0;
             m_nEffectGroupID = 0;
+#ifndef MS2_GMS2
             m_vTypes.clear();
             m_vValues.clear();
             m_vRates.clear();
+#else   // MS2_GMS2
+            m_vTypes.RemoveAll();
+            m_vValues.RemoveAll();
+            m_vRates.RemoveAll();
+#endif  // !MS2_GMS2
         }
 
         unsigned m_nSkillID;                            // +0x00
         unsigned m_nSkillGroupID;                       // +0x04
         unsigned m_nEffectID;                           // +0x08
         unsigned m_nEffectGroupID;                      // +0x0c
+#ifndef MS2_GMS2
         std::vector<unsigned> m_vTypes;                 // +0x10
         std::vector<int> m_vValues;                     // +0x28
         std::vector<float> m_vRates;                    // +0x40
+#else   // MS2_GMS2
+        ATL::CAtlArray<unsigned> m_vTypes;              // +0x10
+        ATL::CAtlArray<float> m_vValues;                // +0x30
+        ATL::CAtlArray<float> m_vRates;                 // +0x50
+#endif  // !MS2_GMS2
     };
 
     // <SpecialEffect>, 0x28 bytes.
@@ -509,11 +711,19 @@ public:
         void Parse();                                   // 0x140192ce0: values -> m_xml
         int FUN_140192d70();                            // 0x140192d70: has a type
 
+#ifndef MS2_GMS2
         AdditionalSpecialEffectType m_eType;            // +0x00 "type"
         float m_fProbability;                           // +0x04 (1.0)
         MS2Ptr<CXmlData> m_xml;                         // +0x08
         CStringW m_strValues;                           // +0x18
         CStringW m_strActivateMsg;                      // +0x20
+#else   // MS2_GMS2
+        AdditionalSpecialEffectType m_eType;            // +0x00
+        float m_fProbability;                           // +0x04
+        MS2Ptr<CXmlData> m_xml;                         // +0x08
+        CStringW m_strValues;                           // +0x18
+        CStringW m_strActivateMsg;                      // +0x20
+#endif  // !MS2_GMS2
     };
 
     // <Spread>, 0x80 bytes.
@@ -531,11 +741,29 @@ public:
         Unk_RangeProperty m_rangeProperty;              // +0x08
     };
 
+#ifndef MS2_GMS2
     AdditionalLevelData(AdditionalData* pParent);       // 0x140171110
+#else   // MS2_GMS2
+    AdditionalLevelData();                              // 0x1401cc920
+#endif  // !MS2_GMS2
     virtual ~AdditionalLevelData() = default;                 // ??_G 0x140185400, dtor 0x140183f60
+#ifndef MS2_GMS2
     virtual bool Load(TiXmlElement* pElem);            // slot 1, 0x140172a30
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
     AdditionalData* GetParent();                        // 0x140171800
+#else   // MS2_GMS2
+    // KMS keeps the kind of a row in the parent, here every level has it.
+    AdditionalLevelData* GetParent() { return this; }
+    unsigned GetCategory() { return m_nCategory; }
+    bool GetFlag48();
+    bool GetFlag49();
+    int GetInfinitySP();                                // 0x1401ccde0
+    int GetCinematicPlay();                             // 0x1401cce10
+    CStringW GetName();                                 // 0x1401cce50
+    CStringW GetTooltipDescription();                   // 0x1401cceb0
+#endif  // !MS2_GMS2
     unsigned GetID();                                   // 0x140171820
     unsigned short GetLevel();                          // 0x140171850
     int GetGroup();                                     // 0x140171870
@@ -548,13 +776,13 @@ public:
     bool HasDuration();                                 // 0x140175070
     bool IsExp();                                       // 0x1401750c0
     bool IsDotBuff();                                   // 0x140175110
-    bool HasChainSkill();                               // 0x140175170
+    bool /*GMS2 int*/ HasChainSkill();                               // 0x140175170
     bool IsSpread();                                    // 0x1401751f0
     bool HasOverlapKeepEffect();                        // 0x140175220
     bool IsKeepCondition99();                           // 0x140175250
     bool IsHideBuffIcon();                              // 0x140175290
-    bool IsInfinitySP();                                // 0x1401752e0
-    bool IsVisibleItemOption();                         // 0x140175300
+    bool /*GMS2 int*/ IsInfinitySP();                                // 0x1401752e0
+    bool /*GMS2 int*/ IsVisibleItemOption();                         // 0x140175300
     void LoadOverlapKeepEffect(TiXmlElement* pElem);   // 0x140175320
     CString GetIcon();                                  // 0x1401756c0
     static unsigned __int64 MakeKey(unsigned nID, unsigned short nLevel);   // 0x140175710
@@ -563,6 +791,7 @@ public:
     bool HasSA(SAType eType) const;                     // 0x140175790 (calls the const find 0x1401900a0)
     void LoadCondition(TiXmlElement* pElem);           // 0x1401757f0
 
+#ifndef MS2_GMS2
     AdditionalData* m_pParent;                          // +0x18
     unsigned short m_nLevel;                            // +0x20
     int m_nGroup;                                       // +0x24
@@ -667,8 +896,153 @@ public:
     float m_fCasterHpRate;                              // +0x6a0
     Unk_CompareOp m_eCasterHpOp;                        // +0x6a4
     unsigned m_nTargetAdditionalID;                     // +0x6a8
+#else   // MS2_GMS2
+    CStringW m_strStringParam;                      // +0x18
+    CString m_gms20;                                // +0x20 (not read by the load)
+    UIProperty m_ui;                                // +0x28
+    int m_nExpValue;                                // +0x50
+    int m_gms54;
+    unsigned m_nID;                                 // +0x58
+    unsigned short m_nLevel;                        // +0x5c
+    int m_bAccountEffect;                           // +0x60
+    int m_nGroup;                                   // +0x64
+    int m_nBuffType;                                // +0x68 (1 = buff)
+    BuffMainType m_eMainType;                       // +0x6c
+    unsigned m_nCategory;                           // +0x70
+    unsigned m_nEventBuffType;                      // +0x74
+    int m_bUseInGameTime;                           // +0x78
+    unsigned m_nDurationTick;                       // +0x7c
+    unsigned m_nIntervalTick;                       // +0x80
+    unsigned m_nDelayTick;                          // +0x84
+    int m_nKeepCondition;                           // +0x88
+    int m_nResetCondition;                          // +0x8c
+    unsigned m_nMaxBuffCount;                       // +0x90
+    int m_nDotCondition;                            // +0x94
+    int m_nInvokeEvent;                             // +0x98
+    float m_f54;                                    // +0x9c (100.0)
+    int m_bDeadKeepEffect;                          // +0xa0
+    int m_bLogoutClearEffect;                       // +0xa4
+    int m_bLeaveFieldClearEffect;                   // +0xa8
+    int m_bPvpOnOff;                                // +0xac
+    float m_fCoolDownTime;                          // +0xb0
+    int m_bCasterKeepEffect;                        // +0xb4
+    int m_bCasterIndividualEffect;                  // +0xb8
+    float m_fClearDistanceFromCaster;               // +0xbc
+    int m_bUseInvokeEffectFactor;                   // +0xc0
+    int m_bClearEffectFromPVPZone;                  // +0xc4
+    int m_bDoNotClearEffectFromEnterPVPZone;        // +0xc8
+    int m_bClearCooldownFromPVPZone;                // +0xcc
+    int m_nForceApplyTarget;                        // +0xd0
+    int m_bIgnoreReduceTimeCondition;               // +0xd4
+    unsigned m_nSkillSetID;                         // +0xd8
+    unsigned m_nCostumeSetID;                       // +0xdc
+    unsigned m_nStatSetID;                          // +0xe0
+    std::set<int> m_setEventConditions;             // +0xe8 all events its conditions wait for
+    int m_bDisableRevivalHere;                      // +0xf8
+    unsigned m_nAttackPossibleEffectID;             // +0xfc
+    std::set<unsigned> m_setAttackPossibleSkillIDs; // +0x100
+    std::set<unsigned> m_setAttackPossibleDotEffectIDs;// +0x110
+    ATL::CAtlArray<unsigned> m_arrGroupIDs;         // +0x120
+    int m_bImmediateActiveRequireSkill;             // +0x140
+    int m_aItemSlotDisable[20];                     // +0x144
+    int m_nTailEffect;                              // +0x194
+    SkillGroupType m_eSkillGroupType;               // +0x198
+    std::map<unsigned, unsigned short> m_mapUpgradeSkillLevel; // +0x1a0 skill id, level
+    StatusProperty m_status;                        // +0x1b0
+    FinalStatusProperty m_finalStatus;              // +0x9e0
+    MotionProperty m_motion;                        // +0xb88
+    DotDamageProperty m_dotDamage;                  // +0xc68
+    DotBuffProperty m_dotBuff;                      // +0xcc0
+    ConsumeProperty m_consume;                      // +0xccc
+    ReflectProperty m_reflect;                      // +0xcd8
+    RecoveryProperty m_recovery;                    // +0xd20
+    OffensiveProperty m_offensive;                  // +0xd70
+    DefensiveProperty m_defensive;                  // +0xd98
+    ShieldProperty m_shield;                        // +0xdb8
+    float m_fDefensiveDamageRate;                   // +0xdd0 <MesoGuardProperty>
+    float m_fConsumeMoneyByDamage;                  // +0xdd4
+    float m_fSharingDamageRate;                     // +0xdd8 <SharingDamageProperty>
+    float m_fSharingDamageReduceRate;               // +0xddc
+    int m_gmsde0;                                   // +0xde0 (not read by the load)
+    InvokeEffectProperty m_invokeEffect;            // +0xde8
+    SpecialEffectProperty m_specialEffect;          // +0xe58
+    unsigned m_nRideeID;                            // +0xe80
+    skill::BeginCondition m_beginCondition;         // +0xe88
+    ATL::CAtlArray<MS2Ptr<SkillActionSkill> > m_vAdditional;// +0x1840 conditionSkill
+    ATL::CAtlArray<MS2Ptr<SkillActionSkill> > m_vSkill;// +0x1860 splashSkill
+    int m_bCancelCheckSameCaster;                   // +0x1880
+    int m_bCancelPassiveEffect;                     // +0x1884
+    ATL::CAtlArray<unsigned> m_arrCancelEffectCodes;// +0x1888
+    ATL::CAtlArray<unsigned> m_arrCancelBuffCategories;// +0x18a8
+    ATL::CAtlMap<unsigned, int> m_mapModifyOverlapCount;// +0x18c8
+    ATL::CAtlArray<unsigned> m_arrImmuneEffectCodes;// +0x1910
+    ATL::CAtlArray<unsigned> m_arrImmuneBuffCategories;// +0x1930
+    ATL::CAtlArray<unsigned> m_arrResetSkillCodes;  // +0x1950
+    ATL::CAtlMap<unsigned, std::pair<float, float> > m_mapModifyEffectDuration;// +0x1970
+    static ATL::CAtlMap<unsigned, float> m_mapModifySkillCooldown;// not a member in GMS2
+    static int m_bAllowDeadState;                   // not a member in GMS2
+    static float m_fRequireDurationWithoutMove;     // not a member in GMS2
+    static int m_nApplyPvPZoneType;                 // not a member in GMS2
+    static unsigned m_nJobCode;                     // not a member in GMS2
+    static std::set<unsigned> m_setFieldIDs;        // not a member in GMS2
+    static unsigned m_nMapCategory;                 // not a member in GMS2
+    static int m_nMapContinent;                     // not a member in GMS2
+    static Unk_DungeonGroupType m_eDungeonGroupType;// not a member in GMS2
+    static std::set<unsigned> m_setUsedSkillIDs;    // not a member in GMS2
+    static int m_nEquipHandL;                       // not a member in GMS2
+    static int m_nEquipHandR;                       // not a member in GMS2
+    static unsigned m_nHasBuffID;                   // not a member in GMS2
+    static unsigned short m_nHasBuffLevel;          // not a member in GMS2
+    static unsigned m_nHasBuffCount;                // not a member in GMS2
+    static unsigned m_nHasNotBuffID;                // not a member in GMS2
+    static int m_bCheckActivateBuff;                // not a member in GMS2
+    static EventConditionType m_eEventCondition;    // not a member in GMS2
+    static int m_nIgnoreOwnerEvent;                 // not a member in GMS2
+    static ATL::CAtlArray<Unk_CompareStat> m_arrCompareStat;// not a member in GMS2
+    static Unk_SkillOverlapCondition m_overlapCondition;// not a member in GMS2
+    static ATL::CAtlArray<Unk_RequireState> m_arrRequireStates;// not a member in GMS2
+    static ATL::CAtlArray<Unk_RequireSubState> m_arrRequireSubStates;// not a member in GMS2
+    static ATL::CAtlArray<Unk_SkillMasteryType> m_arrRequireMasteryTypes;// not a member in GMS2
+    static ATL::CAtlArray<unsigned> m_arrRequireMasteryValues;// not a member in GMS2
+    static unsigned m_nCasterAdditionalID;          // not a member in GMS2
+    static unsigned m_nCasterAdditionalCount;       // not a member in GMS2
+    static float m_fCasterHpRate;                   // not a member in GMS2
+    static Unk_CompareOp m_eCasterHpOp;             // not a member in GMS2
+    static unsigned m_nTargetAdditionalID;          // not a member in GMS2
+    static unsigned m_nGroupIDs;                    // not a member in GMS2
+    static unsigned m_nItemSlotDisable;             // not a member in GMS2
+    static SpreadProperty m_spread;                 // not a member in GMS2
+    static bool m_bOnlyShadowWorld;                 // not a member in GMS2
+    static bool m_bAllowBattleRidingState;          // not a member in GMS2
+    static bool m_bOnlyBattleRidingState;           // not a member in GMS2
+    static unsigned m_nAttackPossibleIndividualEffectID;// not a member in GMS2
+    static unsigned m_nRemoveRechargingSkillID;     // not a member in GMS2
+    static unsigned m_nRemoveRechargingCount;       // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(AdditionalLevelData, 0x6b0);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(AdditionalLevelData, 0x19b8);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_nRideeID, 0xe80);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_specialEffect, 0xe58);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_invokeEffect, 0xde8);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_shield, 0xdb8);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_defensive, 0xd98);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_offensive, 0xd70);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_recovery, 0xd20);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_reflect, 0xcd8);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_consume, 0xccc);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_dotDamage, 0xc68);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_nLevel, 0x5c);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_arrGroupIDs, 0x120);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_status, 0x1b0);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_finalStatus, 0x9e0);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_setEventConditions, 0xe8);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_motion, 0xb88);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_beginCondition, 0xe88);
+MS2_GMS2_CHECK_OFFSET(AdditionalLevelData, m_mapModifyEffectDuration, 0x1970);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(AdditionalLevelData, m_ui, 0xb8);
 MS2_CHECK_OFFSET(AdditionalLevelData, m_status, 0xd0);
 MS2_CHECK_OFFSET(AdditionalLevelData, m_motion, 0x130);
@@ -720,3 +1094,13 @@ struct Unk_AdditionalValue              // 8 bytes (ctor 0x14096e580)
     __int64 m_n0;
 };
 MS2_CHECK_SIZE(Unk_AdditionalValue, 8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_AdditionalLevelData__GetID
+inline unsigned AdditionalLevelData::GetID()
+{
+    return m_nID;
+}
+#endif
+#endif  // MS2_GMS2

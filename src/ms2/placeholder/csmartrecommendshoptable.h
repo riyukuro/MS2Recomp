@@ -64,7 +64,11 @@ public:
     MS2Ptr<CRecommendItem> FUN_140815890(int nCode);        // the row of a code (reloads when the file changed)
     void FUN_140815a10(MS2Ptr<CRecommendItem> spItem);      // add a row
     int FUN_140815ac0(CString strPath);                     // parse the xml into the map
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1408167f0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x1408176c0
     static bool s_bInit;                                    // 0x143ab1a31
 private:

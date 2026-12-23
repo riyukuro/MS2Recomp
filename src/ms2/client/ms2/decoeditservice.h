@@ -164,3 +164,18 @@ MS2_CHECK_OFFSET(DecoEditService, m_nBrush, 0x2c);
 MS2_CHECK_OFFSET(DecoEditService, m_spLayer, 0x30);
 MS2_CHECK_OFFSET(DecoEditService, m_mapLayers, 0x40);
 MS2_CHECK_OFFSET(DecoEditService, m_mapBrushes, 0x70);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_DecoLayer__AddItem
+inline DecoItem* DecoLayer::AddItem()
+{
+    DecoItem* pItem = new (efd::MemHint(efd::MemHint::NONE)) DecoItem;
+    {
+        efd::SmartPointer<DecoItem> spItem(pItem);
+        m_aItems.Add(spItem);
+    }
+    return pItem;
+}
+#endif
+#endif  // MS2_GMS2

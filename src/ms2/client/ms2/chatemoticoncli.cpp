@@ -87,6 +87,12 @@ UIMessengerBrowser* FindMessengerBrowser(int nUiId);
 
 class UIRewardNotify* FindRewardNotify(int);   // C3: was FindRewardNotify
 
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIRewardNotify*, FindRewardNotify, UIRewardNotify, int)
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser_x, UIMessengerBrowser, int)
+#define FindMessengerBrowser FindMessengerBrowser_x
+#endif  // MS2_GMS2
+
 // The emoticon table row and its handle.
 
 // The item row (the pack item) and its handle.
@@ -131,6 +137,10 @@ UIGroupMessengerBrowser* FindGroupMessengerBrowser(int nUiId)
     return 0;
 }
 
+
+#ifdef MS2_GMS2
+#undef FindMessengerBrowser
+#endif  // MS2_GMS2
 // @0x140a3ab70
 UIMessengerBrowser* FindMessengerBrowser(int nUiId)
 {
@@ -142,6 +152,10 @@ UIMessengerBrowser* FindMessengerBrowser(int nUiId)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FindMessengerBrowser FindMessengerBrowser_x
+#endif  // MS2_GMS2
 
 // ---- CChatEmoticonCli ----
 

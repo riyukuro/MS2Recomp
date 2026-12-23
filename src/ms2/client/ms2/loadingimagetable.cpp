@@ -344,6 +344,7 @@ CLoadingImageTable::LoadingMovie::LoadingMovie()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x140d47ae0
 void CLoadingImageTable::CheckInit()
 {
@@ -354,6 +355,7 @@ void CLoadingImageTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // The UCRT's `static __inline memcpy_s` copy of this TU (kept alive by the pointer below).
 static __inline errno_t ms2_lit_memcpy_s(void* const d, size_t const dsz, void const* const s, size_t const ssz)

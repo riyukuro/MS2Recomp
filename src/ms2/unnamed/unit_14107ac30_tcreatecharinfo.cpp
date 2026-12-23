@@ -127,6 +127,7 @@ bool FUN_14107cb00(NiFixedString* pName, void* pData, int n);
 
 // scene graph walker (0x30 bytes, unrecovered class; softparticlesmanager.cpp and ms2outlinepreprocessor.cpp declare
 // the same view): the CAtlList of nodes still to visit, whose head (m_p0) sits at +0
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -137,6 +138,9 @@ public:
     void* m_pad[5];
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 NiObject** GetCurrentNode(Unk_NodeQueue& rWalker);
 NiObject* GetNextNode(Unk_NodeQueue& rWalker, bool bDescend);
 
@@ -236,7 +240,11 @@ void TCreateCharInfo::FUN_14107ae00()
     MS2Ptr<CItem> spItem(new CItem);
     if (spItem.get() != 0)
     {
+#ifndef MS2_GMS2
         if (spItem->FUN_140523c40(0x9a1d21, 1, 0))
+#else   // MS2_GMS2
+        if (spItem->FUN_140523c40(CItemDefaultData::FUN_140583f00(m_nGender), 1, 0))
+#endif  // !MS2_GMS2
         {
             Unk_UserProxyItemData* pData = spItem->GetProxy();
             if (pData != 0)
@@ -453,7 +461,11 @@ bool FUN_14107c030(int nId, MS2Ptr<Unk_PCArg125> spSrc, PC* pPC)
         MS2Ptr<CItem> spItem(new CItem);
         if (spItem.get() != 0)
         {
+#ifndef MS2_GMS2
             if (spItem->FUN_140523c40(0x9a1d21, 1, 0))
+#else   // MS2_GMS2
+            if (spItem->FUN_140523c40(CItemDefaultData::FUN_140583f00(kInfo.m_nGender), 1, 0))
+#endif  // !MS2_GMS2
             {
                 Unk_UserProxyItemData* pData = spItem->GetProxy();
                 if (pData != 0)
@@ -501,15 +513,31 @@ int TCreateCharInfo::FUN_14107c3a0(PC* pPC)
             int nItemId = aItems[i];
             if (nItemId == 0)
                 continue;
+#ifndef MS2_GMS2
             int nSlot;
+#else   // MS2_GMS2
+            const char* nSlot;
+#endif  // !MS2_GMS2
             MS2Ptr<CItem> spItem(new CItem);
             if (spItem->FUN_140523c40(nItemId, 1, 0))
             {
                 if (reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053d2f0())
+#ifndef MS2_GMS2
                     nSlot = 5;
+#else   // MS2_GMS2
+                    nSlot = "RH";
+#endif  // !MS2_GMS2
                 else
+#ifndef MS2_GMS2
                     nSlot = reinterpret_cast<CItemData*>(spItem->GetData())->GetModelOrEmpty()->GetFirstGroupType();
+#else   // MS2_GMS2
+                    nSlot = reinterpret_cast<CItemData*>(spItem->GetData())->GetModelOrEmpty()->GetFirstGroupName();
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
                 spItem->FUN_140526c10(nSlot);
+#else   // MS2_GMS2
+                spItem->SetEquipSlotName(nSlot);
+#endif  // !MS2_GMS2
                 spItem->SetItemUid(pPC->GenerateSerialId());
                 spItem->SetObjectId(m_nType);
                 pPC->AddItemAndPreloadModels(spItem);
@@ -627,19 +655,19 @@ void Unk_EfdMatrix3::MakeRotation(float fAngle, const Vector3& kAxis)
 // @0x14107cc90 the queue helpers are handed the walker through its +0 list head
 NiObject* GetNextNode(Unk_NodeQueue& rWalker, bool bDescend)
 {
-    if (((ATL::CAtlList<NiAVObject *, ATL::CElementTraits<NiAVObject *>>*)&static_cast<class Unk_NodeQueue&>(*(Unk_NodeQueue*)&rWalker.m_p0))->IsEmpty())
+    if (((ATL::CAtlList<NiAVObject *, ATL::CElementTraits<NiAVObject *>>*)&static_cast<class Unk_NodeQueue&>(*(Unk_NodeQueue*)&rWalker.m_p0 /*GMS2 rWalker.m_list*/))->IsEmpty())
         return 0;
-    NiObject* pObj = ((class NiObject*)((ATL::CAtlList<NiAVObject *, ATL::CElementTraits<NiAVObject *>>*)&static_cast<class Unk_NodeQueue&>(*(Unk_NodeQueue*)&rWalker.m_p0))->RemoveTail());
+    NiObject* pObj = ((class NiObject*)((ATL::CAtlList<NiAVObject *, ATL::CElementTraits<NiAVObject *>>*)&static_cast<class Unk_NodeQueue&>(*(Unk_NodeQueue*)&rWalker.m_p0 /*GMS2 rWalker.m_list*/))->RemoveTail());
     if (bDescend)
     {
         NiObject* pNode = NiObject::DynamicCast(&NiNode::ms_RTTI, (class NiObject const*)(pObj));
         if (pNode != 0)
             rWalker.AddChildren((NiNode*)pNode);
     }
-    if (((ATL::CAtlList<NiAVObject *, ATL::CElementTraits<NiAVObject *>>*)&static_cast<class Unk_NodeQueue&>(*(Unk_NodeQueue*)&rWalker.m_p0))->IsEmpty())
+    if (((ATL::CAtlList<NiAVObject *, ATL::CElementTraits<NiAVObject *>>*)&static_cast<class Unk_NodeQueue&>(*(Unk_NodeQueue*)&rWalker.m_p0 /*GMS2 rWalker.m_list*/))->IsEmpty())
         return 0;
     else
-        return *GetCurrentNode(*(Unk_NodeQueue*)&rWalker.m_p0);
+        return *GetCurrentNode(*(Unk_NodeQueue*)&rWalker.m_p0 /*GMS2 rWalker.m_list*/);
 }
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142caba10-0x142cabb20 .text$yd

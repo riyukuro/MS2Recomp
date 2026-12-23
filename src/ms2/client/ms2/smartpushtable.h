@@ -69,7 +69,11 @@ public:
     CStringW GetPackageDurationText(const CStringW& strName, unsigned n);   // 0x140811370
     unsigned GetPackageCount(const CStringW& strName);          // 0x1408115a0
 
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x140812a90
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);        // 0x140815130
 
     static bool s_bInit;                // 0x143ab1a30

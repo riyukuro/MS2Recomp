@@ -32,6 +32,7 @@ struct Unk_CoupleXform
     float m_fScale;
 };
 MS2_CHECK_SIZE(Unk_CoupleXform, 0x34);
+#ifndef MS2_GMS2
 class NoticeMessage   // the request, with its out-of-line ctor and dtor
 {
 public:
@@ -44,6 +45,9 @@ public:
     Unk_CoupleXform* m_pXform;                          // +0x18
     char m_pad_20[0x50];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(NoticeMessage, 0x70);
 namespace efd { class Matrix3; }
 extern const efd::Matrix3 DAT_143a09600;                    // identity rotation
@@ -55,7 +59,7 @@ MS2_CHECK_SIZE(Unk_CeConstUInt, 0x58);
 MS2_CHECK_SIZE(Unk_CeConstFloat, 0x58);
 struct Unk_CeConstTable
 {
-    char m_pad_00[0xe1a8];
+    char m_pad_00[0xe1a8 /*GMS2 0xe450*/];
     Unk_CeConstUInt m_checkInterval;                    // +0xe1a8
     Unk_CeConstFloat m_maxDistance;                     // +0xe200
 };
@@ -213,8 +217,8 @@ void CoupleEffectSystem::SpawnEffect()
     xf.m_rotate = rot;
     NoticeMessage request;
     request.m_strName = GetEffectName();
-    request.m_nOwnerId = 0;
-    request.m_pXform = &xf;
+    request.m_nOwnerId /*GMS2 request.m_nObject*/ = 0;
+    request.m_pXform /*GMS2 request.m_p18*/ = &xf;
     m_nEffectId = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(reinterpret_cast<Unk_EffectTarget&>(request));
     m_timer.Start(*FUN_140b0f480(&((struct Unk_CeConstTable*)GetClientConstants())->m_checkInterval));
 }

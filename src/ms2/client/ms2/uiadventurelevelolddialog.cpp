@@ -142,7 +142,11 @@ public:
     char m_pad_91ec[0x9298 - 0x91ec];
     Unk_ALConstU16 m_stat;                                          // +0x9298
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 class Unk_ALIdentity { public: char m_pad_0[0x1d0]; CString m_1d0; };
 class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
 extern __int64 DAT_143ab2958;

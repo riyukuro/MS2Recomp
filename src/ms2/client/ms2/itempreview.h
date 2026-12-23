@@ -115,3 +115,13 @@ private:
 MS2_CHECK_SIZE(ItemPreviewMgr, 0x28);
 MS2_CHECK_OFFSET(ItemPreviewMgr, m_bHudOn, 0x10);
 MS2_CHECK_OFFSET(ItemPreviewMgr, m_spPreview, 0x18);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_ItemPreviewMgr__IsHudOn
+inline int ItemPreviewMgr::IsHudOn()
+{
+    return m_bHudOn;
+}
+#endif
+#endif  // MS2_GMS2

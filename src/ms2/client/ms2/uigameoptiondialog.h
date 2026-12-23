@@ -63,7 +63,11 @@ public:
     ATL::CAtlMap<int, MS2Ptr<CBaseOption>> m_mapPages;              // +0x180 tab id -> page
     bool m_bSimple;                                                 // +0x1c8 simplified (reduced-tab) mode
     int m_nF1cc;                                                    // +0x1cc
+#ifndef MS2_GMS2
     bool m_bF1d0;                                                   // +0x1d0
+#else   // MS2_GMS2
+    static bool m_bF1d0;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIGameOptionDialog, 0x1d8);
 MS2_CHECK_OFFSET(UIGameOptionDialog, m_nTab, 0x178);

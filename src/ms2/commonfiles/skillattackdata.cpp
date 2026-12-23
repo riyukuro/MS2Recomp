@@ -8,6 +8,7 @@ extern "C" _ACRTIMP void __cdecl _wassert(wchar_t const* _Message, wchar_t const
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/skillattackdata.h"
+#ifndef MS2_GMS2
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
 public:
@@ -676,3 +677,4 @@ int SkillAttackData::Save(void* pParent)
 }
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9c030-0x142c9c090 .text$yd
+#endif  // !MS2_GMS2

@@ -77,9 +77,13 @@ public:
     virtual void vfunc_28(void* a, void* b, float f);       // 28 0x1412001f0 (empty)
     virtual void vfunc_29(void* a, void* b, float f);       // 29 0x1412001d0 (empty)
     virtual void vfunc_30(void* a, void* b, float f);       // 30 0x141200210 (empty)
-    virtual void vfunc_31();                                // 31 0x141200b20 (empty)
+    virtual /*GMS2 */ void vfunc_31();                                // 31 0x141200b20 (empty)
     virtual void vfunc_32(int n);                           // 32 0x141201750 (calls 0x141202bd0)
 
+
+#ifdef MS2_GMS2
+    CString FUN_141202940();                           // the name of the model part
+#endif  // MS2_GMS2
     NiPoint3 GetPos6c();                               // 0x1412000d0 return m_pos6c
     NiPoint3 GetPosition();                               // 0x141200130 return m_pos60
     CString GetModelPath();                                // 0x1412028f0 return m_str38
@@ -103,6 +107,10 @@ public:
     MS2Ptr<CEquipItem> m_spOwner;          // +0x28
     CString m_str38;                                // +0x38 = ""
     int m_nState;                                   // +0x40 (CNifModel vfunc_6 sets 1, vfunc_9 returns it)
+
+#ifdef MS2_GMS2
+    int m_gms44;
+#endif  // MS2_GMS2
     float m_fScale44;                               // +0x44 = 1.0
     NiPoint3 m_pos48;                               // +0x48 = ZERO
     NiPoint3 m_pos54;                               // +0x54 = ZERO
@@ -120,7 +128,9 @@ public:
     // clear 0x141209260, begin 0x141209190, insert 0x141205000 (filled by 0x141422110).
     std::set<NiAVObjectPtr> m_unk_f8;
     NiNodePtr m_spNode;                             // +0x108 (NiPointer ctor 0x1409f7170, dtor 0x1409f74b0)
+#ifndef MS2_GMS2
     bool m_b110;                                    // +0x110
+#endif  // !MS2_GMS2
     bool m_b111;                                    // +0x111
 };
 MS2_CHECK_SIZE(CEquipModel, 0x118);

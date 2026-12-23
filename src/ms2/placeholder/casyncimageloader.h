@@ -36,7 +36,9 @@ public:
     // @0x140a5a570
     Unk_ImgPtr(const Unk_ImgPtr& o) : m_p(o.m_p) { AddRef(); }
     // @0x140a5a540
+#ifndef MS2_GMS2
     Unk_ImgPtr(Unk_ImgPtr&& o) : m_p(o.m_p) { o.m_p = 0; }
+#endif  // !MS2_GMS2
     // @0x140a5a960
     ~Unk_ImgPtr() { Release(); }
     // @0x140a5abb0

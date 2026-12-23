@@ -32,12 +32,21 @@ class Unk_AltStringMgr* GetGFxManager();   // C3: the Unk_ExpUiScale (calls cast
 int FUN_1412755a0();
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 int PlaySystemSound(const CString& strSound, const CString& strArg);  // play a sound
+#ifndef MS2_GMS2
 template <class T> CString Unk_SocketFormat(const char* szFormat, const T& n);   // 0x140513200 for T = unsigned int
+#else   // MS2_GMS2
+#include "ms2/ms2format.h"
+#endif  // !MS2_GMS2
 void FUN_1412751b0(const CStringW& strText, int nKind);             // chat/system message
 CStringW GetStringCommon(int nStringId);                              // string table text by id
 void FUN_140cffde0(const Scaleform::GFx::Value& root, CString strName, int nValue);   // set an int member of a clip
 template <class T> T* Unk_RankDialog(int nId);                      // a UI by its type id (0x140dbf520 for UIEventIntroduce; defined in pvprankduelcomponent.cpp)
 template <> MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_RankDialog, T, int)
+#endif  // MS2_GMS2
 
 static CString s_strFail("massive_fail");                            // 0x143af3aa8
 static CString s_strSuccess("massive_success");                     // 0x143af3b00

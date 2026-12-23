@@ -785,6 +785,7 @@ Unk_EventVoice& Unk_EventVoice::operator=(const Unk_EventVoice& o)
     m_strRestoreSoundId = o.m_strRestoreSoundId;
     return *this;
 }
+#ifndef MS2_GMS2
 // @0x1417a3890
 void SoundPropertyMgr::CheckInit()
 {
@@ -795,6 +796,7 @@ void SoundPropertyMgr::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 // @0x1417a6920
 void SoundPropertyMgr::SetInit(bool b)
 {

@@ -15,7 +15,33 @@ class CItem;
 class COutputStream;
 class CInputStream;
 // The transfer (trade / bind) state of an item, 0x58 bytes (ctor 0x140634820). Member names are invented from use.
+
+#ifdef MS2_GMS2
+// The second base of CItemTransfer and CItemSocket in GMS2 (IItemTransfer there): the same 13 questions to both. The slots have the
+// names of the class here, so that its calls become virtual; itemsocket.h has its own view of it.
+class Unk_IItemTransfer
+{
+public:
+    virtual int IsSellable() = 0;
+    virtual unsigned CanDestroy() = 0;
+    virtual int FUN_140635580() = 0;
+    virtual unsigned FUN_140635590() = 0;
+    virtual int HasTradeCountLeft() = 0;
+    virtual unsigned CanListOnBlackMarket() = 0;
+    virtual int CanBreak() = 0;
+    virtual int FUN_140635870() = 0;
+    virtual int CanRegisterMeratMarket() = 0;
+    virtual int CanTransferSocket() = 0;
+    virtual bool IsBound() = 0;
+    virtual bool FUN_140635980(const __int64*) = 0;
+    virtual void GetBindingInfo(__int64*, CStringW*) = 0;
+};
+#endif  // MS2_GMS2
 class CItemTransfer : public CPtred
+
+#ifdef MS2_GMS2
+    , public Unk_IItemTransfer
+#endif  // MS2_GMS2
 {
 public:
     class CItemBinding;
@@ -66,8 +92,23 @@ public:
     int m_n24;                                          // +0x24
     int m_nType;                                        // +0x28 the data record's transfer type
     unsigned char m_b2C;                                         // +0x2c
+
+#ifdef MS2_GMS2
+    unsigned m_b38 : 1;                                 // +0x38
+    unsigned m_b39 : 1;
+    unsigned m_bGms2 : 1;                               // not set by the constructor
+    unsigned m_b3A : 1;
+    unsigned m_b3B : 1;
+    unsigned m_b3C : 1;
+    unsigned m_b3D : 1;
+    unsigned m_b3E : 1;
+    unsigned m_b40 : 1;
+    unsigned m_b41 : 1;
+    unsigned m_b42 : 1;
+#endif  // MS2_GMS2
     int m_nCount;                                       // +0x30 remaining transfers
     int m_nMax;                                         // +0x34 transfers used
+#ifndef MS2_GMS2
     bool m_b38;                                         // +0x38
     unsigned char m_b39;                                         // +0x39
     unsigned char m_b3A;                                         // +0x3a
@@ -79,6 +120,9 @@ public:
     unsigned char m_b40;                                         // +0x40
     unsigned char m_b41;                                         // +0x41
     unsigned char m_b42;                                         // +0x42
+#else   // MS2_GMS2
+    int m_b3F;                                          // +0x44
+#endif  // !MS2_GMS2
     MS2Ptr<CItemBinding> m_spBinding;                   // +0x48
 };
 MS2_CHECK_SIZE(CItemTransfer, 0x58);
@@ -97,15 +141,25 @@ class CItem : public CPtred {
 public:
   CItem();
   virtual ~CItem();
+#ifndef MS2_GMS2
   bool FUN_140523c40(int, int, int);
+#endif  // !MS2_GMS2
   Unk_UserProxyItemData *GetProxy();
 
   // Packet serialization declarations appended by a4 (unit_1401f9eb0).
+#ifndef MS2_GMS2
   void WriteToStream(COutputStream&);
   void ReadFromStream(CInputStream&);
+#endif  // !MS2_GMS2
   __int64 GetItemUid();
   void SetItemUid(__int64);
   void FUN_140526c10(int);
+
+#ifdef MS2_GMS2
+  void SetEquipSlotName(CString strSlot);          // the slot by its name; keeps the number too
+  CString GetEquipSlotName();                      // the name of the slot
+  CString GetWornSlotName();                       // that name for a two-hand item, else the model's first group
+#endif  // MS2_GMS2
   int GetSlot();
   void SetSlot(int);
   void SetCountClamped(int);
@@ -115,12 +169,26 @@ public:
   Unk_ItemEquipData* FUN_1405277b0();   // 0x1405277b0
   int GetIconCode();                  // 0x140527760
   Unk_ItemEquipData* GetData();   // 0x140527840 the item's data record (equip flags; uiequipiconcontainer.cpp)
+
+#ifdef MS2_GMS2
+  int FUN_14053d270();
+#endif  // MS2_GMS2
   // Inventory ordering accessors, a1 (inventory.cpp).
   int FUN_140525c60();
   __int64 FUN_140528910();
   // Remaining primary slots verified from CItem's exe vftable by a1.
+#ifndef MS2_GMS2
   virtual void vfunc_1();
   virtual void vfunc_2();
+#else   // MS2_GMS2
+  // the GMS2 vtable: 10 slots
+  virtual int FUN_140523c40(int, int, int);
+  virtual void vfunc_1();
+  virtual void WriteToStream(COutputStream&);
+  virtual void ReadFromStream(CInputStream&);
+  virtual void WriteItemBody(__int64);
+  virtual void ReadProxyFromPacket(CInPacket&);
+#endif  // !MS2_GMS2
   virtual void vfunc_3(int);
   virtual int vfunc_4();
   virtual void vfunc_5(bool);
@@ -148,7 +216,11 @@ public:
   unsigned GetRequiredLevel();               // 0x140527710 item level
   int InitWithCount(int, int, int, int);  // set up from id, rank, 0, count
   MS2Ptr<CItem> Clone();          // 0x140524250 copy
+#ifndef MS2_GMS2
   bool HasStringTag(int);
+#else   // MS2_GMS2
+  bool HasStringTag(int nTag, int nRarity = 0);   // 0 = any rarity
+#endif  // !MS2_GMS2
   bool FUN_140528e20();
   int FUN_140528f90();
   CStringW FUN_140528160();               // 0x140528160 item name
@@ -158,7 +230,9 @@ public:
   void SetObjectId(int);                // 0x140526b30 set the owner object id (uibeautyshopstyledialog.cpp)
   void SetCreationTime(__int64);            // 0x140528ab0 set the creation time (saved beauty styles)
   __int64 GetCreationTime();                // 0x140528ae0 the creation time
+#ifndef MS2_GMS2
   void ReadProxyFromPacket(CInPacket&);         // 0x1405255e0 read the extra-data proxy only (saved beauty styles)
+#endif  // !MS2_GMS2
   // Delegations to the item table row (item.cpp, w74); names are by address.
   int IsPetItem();
   int FUN_140525870();
@@ -173,7 +247,11 @@ public:
   int FUN_140526320();
   int IsJobAllowed(int);
   int IsGenderAllowed(int);
+#ifndef MS2_GMS2
   int CanUseAtLevel(unsigned short);
+#else   // MS2_GMS2
+  int CanUseAtLevel(const unsigned short&);
+#endif  // !MS2_GMS2
   // Scalar accessors (item.cpp, w87): plain field getters/setters; names are by offset.
   int FUN_14052a020();
   void FUN_14052a040(int);
@@ -232,15 +310,19 @@ public:
   int FUN_140526390();
   int FUN_1405264c0(int, unsigned*);
   int FUN_140526670(int, unsigned*);
-  unsigned GetEquipSlot(size_t);
+  unsigned GetEquipSlot(size_t /*GMS2 int*/);
   CString GetCategory();
   CStringW GetCoupleName();
   int FUN_140529560();
   CStringW GetGemName();
   CString GetEnchantNif();
   CString FUN_140529f60(int, int, int, unsigned);
+#ifndef MS2_GMS2
   int FUN_14052a060();
-  void FUN_14052b370();
+#else   // MS2_GMS2
+  void FUN_14052a060(int nGroup, int& nMin, int& nMax);   // how many options of a group the item rolls
+#endif  // !MS2_GMS2
+  void /*GMS2 int*/ FUN_14052b370();
   int FUN_14052b420(unsigned);
   unsigned char BindToCharacter(const __int64& nCharId, const CStringW& strName);   // bind to a character
   CStringW GetDisplayName();
@@ -256,7 +338,7 @@ public:
   void FUN_14052b870(Unk_ItemSlot188);
   Unk_ItemSlot188 FUN_14052b8c0();
   // item.cpp (w88): name is the address.
-  bool FUN_140525680();
+  bool /*GMS2 int*/ FUN_140525680();
   bool FUN_140525730();
   bool FUN_140525790();
   int IsStackable();
@@ -298,6 +380,10 @@ public:
   unsigned FUN_140527a20();
   unsigned GetSlotMax();
   unsigned short GetLevelLimit();
+
+#ifdef MS2_GMS2
+  int GetVariationKind();       // 0x140339410 0 weapon, 1 armor, 2 accessory, 3 pet, 4 none
+#endif  // MS2_GMS2
   int FUN_140528420();
   void SetBlueprintData(class CBlueprintItemData*);
   class CBlueprintItemData* GetBlueprintData();
@@ -305,7 +391,9 @@ public:
   bool IsExpired();
   void FUN_140528b00(const CStringW&);
   CStringW* FUN_140528b40();
+#ifndef MS2_GMS2
   void WriteItemBody(__int64);
+#endif  // !MS2_GMS2
   CItemCustomMusicScore* GetMusicScore();
   CItemCustomMusicScore* FUN_140527990();
   CItemSocket* GetSocket();
@@ -350,7 +438,15 @@ private:
   int m_60;
   int m_64;
   int m_68;
+
+#ifdef MS2_GMS2
+  CString m_strEquipSlot;               // +0x70 the name of the slot type m_68
+#endif  // MS2_GMS2
   int m_6c;
+
+#ifdef MS2_GMS2
+  int m_7c;                             // GMS2 only: sent behind the count
+#endif  // MS2_GMS2
   int m_70;
   char m_pad_74[12];
   __int64 m_80;
@@ -384,7 +480,9 @@ private:
   MS2Ptr<CItemSocket> m_spSocket;       // +0x158 (CItemSocket, 0xf0)
   MS2Ptr<CItemCoupleInfo> m_spCouple;   // +0x168 (CItemCoupleInfo, 0x30)
   MS2Ptr<CItemTransfer::CItemBinding> m_spBinding;   // +0x178 (CItemTransfer::CItemBinding, 0x28)
+#ifndef MS2_GMS2
   Unk_ItemSlot188 m_slot188;            // +0x188 (ctor 0x14052c0d0 zeroes +8; dtor 0x14027e150)
+#endif  // !MS2_GMS2
   unsigned char m_198;
   char m_pad_199[3];
   int m_19c;
@@ -402,3 +500,90 @@ public:
   int FUN_1406321a0();                   // 0x1406321a0 CItemUgc::FUN_1406321a0 (astooltip.cpp: nonzero = a UGC text exists)
   CString FUN_140632100();               // 0x140632100 CItemUgc::FUN_140632100 (astooltip.cpp: the UGC text)
 };
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/citemdata.h"   // the bodies below look into the item's row
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+CString FUN_1405451e0(int nType);   // the name of an equip slot type
+#ifndef MS2_GMS2_SKIP_CItem__GetLevelLimit
+inline unsigned short CItem::GetLevelLimit()
+{
+    return m_spData->limit.levelLimit;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItem__SetItemUid
+inline void CItem::SetItemUid(__int64 v)
+{
+    m_40 = v;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItem__FUN_140526c30
+inline int CItem::FUN_140526c30()
+{
+    return m_68;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItem__GetPetEvolutionPoint
+inline int CItem::GetPetEvolutionPoint()
+{
+    return m_c8;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItem__GetPetExp
+inline __int64 CItem::GetPetExp()
+{
+    return m_c0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItemTransfer__HasBindingRule
+inline unsigned CItemTransfer::HasBindingRule()
+{
+    return m_nRule & 8;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItemTransfer__HasBinding
+inline int CItemTransfer::HasBinding()
+{
+    return m_spBinding.get() != 0 ? 1 : 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItem__GetLockState
+inline int CItem::GetLockState()
+{
+    return m_a4;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItem__FUN_140526c10
+inline void CItem::FUN_140526c10(int v)
+{
+    m_68 = v;
+    m_strEquipSlot = FUN_1405451e0(v);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItem__GetUnlockTime
+inline __int64 CItem::GetUnlockTime()
+{
+    return m_a8;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItem__FUN_140527a20
+inline unsigned CItem::FUN_140527a20()
+{
+    if (m_68 != 0x14 && m_spData->model.GetFirstGroupType() == 0x13)   // 0x14 = no slot
+        return m_68;
+    return m_spData->model.GetFirstGroupType();
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItem__GetData
+inline Unk_ItemEquipData* CItem::GetData()
+{
+    return (Unk_ItemEquipData*)m_spData.get();
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CItem__GetItemId
+inline int CItem::GetItemId()
+{
+    return m_spData != NULL ? m_spData->GetItemId() : 0;
+}
+#endif
+#endif  // MS2_GMS2

@@ -250,7 +250,11 @@ int CGuideConditionEquipItem::vfunc_3()
     void* pPC = WorldService::GetInstance()->GetLocalPlayer();
     if (pPC == 0)
         return 0;
+#ifndef MS2_GMS2
     MS2Ptr<CEquipItem> spEquip = ((class Unk_GcEquipSet*)((class PC*)(void*)(pPC))->GetEquipment())->GetItemAt(FUN_1405451c0(reinterpret_cast<CStringA &>(m_strSlotName)), m_nSlotType);
+#else   // MS2_GMS2
+    MS2Ptr<CEquipItem> spEquip = ((class Unk_GcEquipSet*)((class PC*)(void*)(pPC))->GetEquipment())->GetItemAt(FUN_1405451c0((CStringA&)(const CStringA&)CStringA(m_strSlotName)), m_nSlotType);
+#endif  // !MS2_GMS2
     if (spEquip == 0)
         return ApplyNot(0);
     if (m_nItemID != 0 && spEquip->FUN_1411dc820() != (int)m_nItemID)

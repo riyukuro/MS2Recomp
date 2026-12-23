@@ -46,6 +46,10 @@ public:
     virtual int vfunc_9();                                                                              //  9 root movie clip IsVisible
     virtual void vfunc_10();                                                                            // 10
     virtual void vfunc_11();                                                                            // 11
+
+#ifdef MS2_GMS2
+    virtual void GmsVfunc_12() {}   // GMS2 only: slot 12, empty, no class overrides it; the slots below move by one
+#endif  // MS2_GMS2
     virtual void vfunc_12();                                                                            // 12
     virtual int vfunc_13();                                                                             // 13 returns 0
     virtual int vfunc_14();                                                                             // 14 returns 0
@@ -156,3 +160,164 @@ MS2_CHECK_OFFSET(UISwfEntity, m_40, 0x40);
 MS2_CHECK_OFFSET(UISwfEntity, m_4c, 0x4c);
 MS2_CHECK_OFFSET(UISwfEntity, m_58, 0x58);
 MS2_CHECK_OFFSET(UISwfEntity, m_60, 0x60);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UISwfEntity__FUN_1422dc2d0
+inline int UISwfEntity::FUN_1422dc2d0()
+{
+    return m_4c;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__FUN_1422dc430
+inline int UISwfEntity::FUN_1422dc430()
+{
+    return m_54;
+}
+#endif
+// GetChild<T> is expanded in the image. The bodies are the ones of the KMS units which own the instances.
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASButton
+class ASButton;
+template <> inline MS2Ptr<ASButton> UISwfEntity::GetChild<ASButton>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140acce30<ASButton>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASMovieClip
+class ASMovieClip;
+template <> inline MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_1409b4560(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASTextField
+class ASTextField;
+template <> inline MS2Ptr<ASTextField> UISwfEntity::GetChild<ASTextField>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_1409b4620(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASScrollingList
+class ASScrollingList;
+template <> inline MS2Ptr<ASScrollingList> UISwfEntity::GetChild<ASScrollingList>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140bc7280<ASScrollingList>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASTextInput
+class ASTextInput;
+template <> inline MS2Ptr<ASTextInput> UISwfEntity::GetChild<ASTextInput>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140bbe880<ASTextInput>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASUIComponent
+class ASUIComponent;
+template <> inline MS2Ptr<ASUIComponent> UISwfEntity::GetChild<ASUIComponent>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140accfb0<ASUIComponent>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASCheckBox
+class ASCheckBox;
+template <> inline MS2Ptr<ASCheckBox> UISwfEntity::GetChild<ASCheckBox>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140c11f50<ASCheckBox>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASDropdownMenu
+class ASDropdownMenu;
+template <> inline MS2Ptr<ASDropdownMenu> UISwfEntity::GetChild<ASDropdownMenu>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->GetDropdownMenu(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASTileList
+class ASTileList;
+template <> inline MS2Ptr<ASTileList> UISwfEntity::GetChild<ASTileList>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140accef0<ASTileList>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASLabel
+class ASLabel;
+template <> inline MS2Ptr<ASLabel> UISwfEntity::GetChild<ASLabel>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140c436d0<ASLabel>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASButtonBar
+class ASButtonBar;
+template <> inline MS2Ptr<ASButtonBar> UISwfEntity::GetChild<ASButtonBar>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140be23c0<ASButtonBar>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASVideoPlayer
+class ASVideoPlayer;
+template <> inline MS2Ptr<ASVideoPlayer> UISwfEntity::GetChild<ASVideoPlayer>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140accef0<ASVideoPlayer>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASTextArea
+class ASTextArea;
+template <> inline MS2Ptr<ASTextArea> UISwfEntity::GetChild<ASTextArea>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140accef0<ASTextArea>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASSlider
+class ASSlider;
+template <> inline MS2Ptr<ASSlider> UISwfEntity::GetChild<ASSlider>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140fafed0<ASSlider>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASRadioButton
+class ASRadioButton;
+template <> inline MS2Ptr<ASRadioButton> UISwfEntity::GetChild<ASRadioButton>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140e159f0<ASRadioButton>(strName);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASDisplayObject
+class ASDisplayObject;
+template <> inline MS2Ptr<ASDisplayObject> UISwfEntity::GetChild<ASDisplayObject>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140e159f0<ASDisplayObject>(strName);
+}
+#endif
+#endif  // MS2_GMS2

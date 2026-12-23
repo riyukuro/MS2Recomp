@@ -7,12 +7,23 @@
 #include "ms2/placeholder/ms2ptr_impl.h"   // MS2Ptr<CItemEnchantInfo> bodies (0x14058d040..0x14058d570): the first obj that uses them
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/featuremanager.h"
+#endif  // MS2_GMS2
 template<class Map> void CopyEnchantMap(Map& to,const Map& from) {
     for (POSITION pos=from.GetStartPosition();pos;from.GetNext(pos)) {
         to.SetAt(from.GetKeyAt(pos),from.GetValueAt(pos));
     }
 }
 
+
+#ifdef MS2_GMS2
+inline int CItemEnchantInfo::Version()
+{
+    return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x113) ? 1 : 0;
+}
+#endif  // MS2_GMS2
 // @0x14058c160
 void Unk_EnchantHistory::Reset() {
     itemId=0; attempts=0; failures=0; failed=false; enabled=true; extra=0;
@@ -94,8 +105,13 @@ MS2_REPLACE_METHOD(0x14058C730, CItemEnchantInfo, GetCharge, 14, 0xBA6447E3);
 // @0x14058c750
 void CItemEnchantInfo::AddCharge(int charge) {
     m_charge+=charge;
+#ifndef MS2_GMS2
     if (m_charge<0) m_charge=0;
     if (m_charge>10000) m_charge=10000;
+#else   // MS2_GMS2
+    if (m_charge<0) m_charge=0;
+    else m_charge=m_charge>10000 ? 10000 : m_charge;
+#endif  // !MS2_GMS2
     SetVersion(Version());
 }
 MS2_REPLACE_METHOD(0x14058C750, CItemEnchantInfo, AddCharge, 104, 0x27481316);
@@ -103,8 +119,13 @@ MS2_REPLACE_METHOD(0x14058C750, CItemEnchantInfo, AddCharge, 104, 0x27481316);
 // @0x14058c7c0
 void CItemEnchantInfo::SetCharge(int charge) {
     m_charge=charge;
+#ifndef MS2_GMS2
     if (m_charge<0) m_charge=0;
     if (m_charge>10000) m_charge=10000;
+#else   // MS2_GMS2
+    if (m_charge<0) m_charge=0;
+    else m_charge=m_charge>10000 ? 10000 : m_charge;
+#endif  // !MS2_GMS2
     SetVersion(Version());
 }
 MS2_REPLACE_METHOD(0x14058C7C0, CItemEnchantInfo, SetCharge, 96, 0x74E7F2E4);

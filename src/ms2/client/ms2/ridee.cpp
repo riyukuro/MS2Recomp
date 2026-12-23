@@ -50,6 +50,13 @@
 #include "ms2/placeholder/cgameoption.h"
 #include "ms2/placeholder/cbreakableobject.h"
 #include "ms2/placeholder/fittingdollpc.h"  // C3: PC (efd::DynamicCast<PC, PCBase>)
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+#include "ms2/commonfiles/fielddata.h"
+#include "ms2/commonfiles/hideandseek.h"
+#include "ms2/placeholder/mypc.h"
+class Unk_HsInfo : public CPtred { };
+#endif  // !MS2_GMS2
 
 // ---- unit-local placeholders ----
 
@@ -344,6 +351,10 @@ static CString s_skill("skill");
 static CString s_stun("stun");
 static egf::EntityID s_kNoEntity(0ull);
 static ATL::CAtlMap<unsigned int, CString> s_conditions(17, .75f, .25f, 2.25f, 10);
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+static CString s_strHideSeekSpin("System_HideNSeek_Spin_01");
+#endif  // !MS2_GMS2
 static CString s_strNoticeEp("system_notice_error_ep");
 
 // @0x141703a70
@@ -374,12 +385,14 @@ Ridee::Ridee()
     m_spStateMgr->RegisterState(0x46, new StateTriggerFollowNpc(this));
     m_unk_180.m_z = 3.5f;
     m_unk_180.m_y = 1.2f;
-    m_unk_180.m_w = 3.5f;
+    m_unk_180.m_w /*GMS2 m_gms180*/ = 3.5f;
     m_unk_190.m_z = 3.5f;
     m_unk_190.m_y = 1.2f;
-    m_unk_190.m_w = 3.5f;
+    m_unk_190.m_w /*GMS2 m_gms194*/ = 3.5f;
     m_nD40 = GetServerTick();
+#ifndef MS2_GMS2
     m_nD44 = 0;
+#endif  // !MS2_GMS2
     ((StatePcGuideObjectController*)&m_controller)->SetOwner(this);
     m_nDE0 = 0;
     m_f164 = 0;
@@ -429,7 +442,7 @@ int Ridee::FUN_1417043a0(int nRideeId, int nObjectId, PCBase* pRider)
     FUN_141670d50(efd::Point2(25.0f, 105.0f));
     m_unk_180.m_y = spData->m_basic.m_fWalkSpeed;
     m_unk_180.m_z = spData->m_basic.m_fRunSpeed;
-    m_unk_180.m_w = spData->m_basic.m_fSwimSpeed;
+    m_unk_180.m_w /*GMS2 m_gms180*/ = spData->m_basic.m_fSwimSpeed;
     FUN_141671960(spData->m_basic.m_fRunSpeed);
     SetScaleAC(spData->m_basic.m_fScale);
     if (strAnim.IsEmpty())
@@ -475,6 +488,10 @@ int Ridee::vfunc_10()
                 }
                 else
                 {
+
+#ifdef MS2_GMS2
+                    ((GameObjectController*)GetPhysicsBody())->GetHitReport()->SetEntityID(spEntity->GetEntityID());
+#endif  // MS2_GMS2
                     ((class GameObjectController*)(class Unk_RideeBody*)(GetPhysicsBody()))->GetHitReport()->SetEntity((Unk_Entity*)spEntity.data());
                 }
             }
@@ -640,7 +657,11 @@ void Ridee::vfunc_119()
     MS2SvrPtr<CRideeData> spData = GetData();
     if (spData)
     {
+#ifndef MS2_GMS2
         for (int i = 0; i < (int)spData->m_passengers.FUN_140784180(); i++)
+#else   // MS2_GMS2
+        for (size_t i = 0; i < spData->m_basic.m_passengers.GetCount(); i++)
+#endif  // !MS2_GMS2
         {
             Unk_RiderPtr spModel = spData->GetPassenger(i);
             if (spModel)
@@ -679,7 +700,11 @@ void Ridee::DetachSeatNodes()
     MS2SvrPtr<CRideeData> spData = GetData();
     if (spData)
     {
+#ifndef MS2_GMS2
         for (int i = 0; i < (int)spData->m_passengers.FUN_140784180(); i++)
+#else   // MS2_GMS2
+        for (size_t i = 0; i < spData->m_basic.m_passengers.GetCount(); i++)
+#endif  // !MS2_GMS2
         {
             Unk_RiderPtr spModel = spData->GetPassenger(i);
             if (spModel)
@@ -824,16 +849,16 @@ void Ridee::vfunc_67(efd::Point3* pDir, efd::Point3* pSide)
 MS2_REPLACE_METHOD(0x141706180, Ridee, vfunc_67, 82, 0xB163C752);
 
 // @0x1417061e0
-MS2Ptr<CSkillRecord> Ridee::vfunc_104(bool a, bool b, bool c)
+MS2Ptr<CSkillRecord> Ridee::vfunc_104(bool /*GMS2 int*/ a, bool /*GMS2 int*/ b, bool /*GMS2 int*/ c)
 {
     return m_pRider->vfunc_104(a, b, c);
 }
 MS2_REPLACE_METHOD(0x1417061e0, Ridee, vfunc_104, 112, 0xE7D22CEE);
 
 // @0x141706260
-bool Ridee::vfunc_102(MS2Ptr<CSkillRecord> skill)
+bool /*GMS2 int*/ Ridee::vfunc_102(MS2Ptr<CSkillRecord> skill /*GMS2 skill, int nRemap*/)
 {
-    return m_pRider->vfunc_102(skill);
+    return m_pRider->vfunc_102(skill /*GMS2 skill, nRemap*/);
 }
 MS2_REPLACE_METHOD(0x141706260, Ridee, vfunc_102, 115, 0x8A2AE959);
 
@@ -853,8 +878,10 @@ void Ridee::vfunc_49()
         nKind = 0;
     int a = pMgr->GetShadowOption(nKind);
     int b = pMgr->GetShadowOptionOffset(nKind);
+#ifndef MS2_GMS2
     const float fScale = 1.0f;
-    m_spShadow = NiNew CObjectShadow(this, a, b, m_spData->m_shadow.m_fScale, fScale);
+#endif  // !MS2_GMS2
+    m_spShadow = NiNew CObjectShadow(this, a, b, m_spData->m_shadow.m_fScale, fScale /*GMS2 m_spData->m_shadow.m_fBias*/);
     SetShadowVisible(m_bUnkB8);
 }
 
@@ -905,6 +932,10 @@ MS2_REPLACE_METHOD(0x1417065f0, Ridee, vfunc_114, 75, 0x2A3EE1C8);
 // @0x141706650
 void Ridee::FUN_141706650(bool bForce)
 {
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+    int bSink = 0;                                          // the argument is not read here
+#endif  // !MS2_GMS2
     if (!GetCurStateId())
         return;
     ((StatePcGuideObjectController*)&m_controller)->FUN_1417b76b0(reinterpret_cast<Unk_RideeClock*>(TSingleton<CMainSystem>::GetInstance())->GetLastGameTimeDelta());
@@ -915,19 +946,25 @@ void Ridee::FUN_141706650(bool bForce)
         if (vfunc_18().z < ((class Unk_RideeWorld*)WorldService::GetInstance())->GetBoundsMin().z)
         {
             m_nDE0 = 1;
-            bForce = true;
+            bForce /*GMS2 bSink*/ = true;
         }
     }
 
     bool bSend = false;
     MS2Ptr<Unk_GuideRecord> spCur = ((StatePcGuideObjectController*)&m_controller)->GetCurrent();
+#ifndef MS2_GMS2
     if (bForce || m_bDF8 || spCur == 0 || spCur->m_vel3c != m_pos98 || spCur->m_nState != GetCurStateId()
+#else   // MS2_GMS2
+    if (bSink || spCur == 0 || spCur->m_vel3c != m_pos98 || spCur->m_nState != GetCurStateId()
+#endif  // !MS2_GMS2
         || FUN_14166ccb0()->vfunc_22(reinterpret_cast<MS2Ptr<StateSyncObject>&>(spCur)))
         bSend = true;
     if (!bSend)
         return;
 
+#ifndef MS2_GMS2
     m_bDF8 = false;
+#endif  // !MS2_GMS2
     int bFlushAfter = 0;
     if (spCur.get())
     {
@@ -945,6 +982,10 @@ void Ridee::FUN_141706650(bool bForce)
     spNew->m_f58 = GetTargetYaw();
     spNew->m_pos48 = m_posBF4;
     spNew->m_n54 = reinterpret_cast<Unk_RideeCamera*>(TSingleton<CameraMgr>::GetInstance())->GetModeType();
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+    spNew->m_gmsD0 = TSingleton<CMainSystem>::GetInstance()->GetElapsedTime();
+#endif  // !MS2_GMS2
     spNew->m_nAC = ((CMainSystem*)(Unk_RideeClock*)(reinterpret_cast<Unk_RideeClock*>(TSingleton<CMainSystem>::GetInstance())))->GetServerTick();
     if (State* pState = FUN_14166ccb0())
         pState->vfunc_26((Unk_StateDataArg*)spNew.get());
@@ -974,6 +1015,15 @@ void Ridee::FUN_141706650(bool bForce)
                 {
                     NiPoint3 kPropPos;
                     reinterpret_cast<egf::Entity*>(pEntity)->GetPropertyValue<efd::Point3>(0xfd95ca52, (efd::Point3&)(kPropPos));
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+                    if (reinterpret_cast<CFieldData*>(WorldService::GetInstance()->GetFieldData().operator->())->IsSurvivalField())
+                    {
+                        kPropPos.x = m_posAE8.x;
+                        kPropPos.y = m_posAE8.y;
+                        kPropPos.z = m_posAE8.z - 150.0f;
+                    }
+#endif  // !MS2_GMS2
                     efd::SmartPointer<CubeMapInformationService> spService(egf::g_bapiContext.GetSystemServiceAs<CubeMapInformationService>());
                     if (reinterpret_cast<CubeMapInformationService*>(spService.operator->())->GetCubeAtPoint(reinterpret_cast<Vector3&>(kPropPos)) && vfunc_99(0) == 0)
                     {
@@ -1019,9 +1069,19 @@ float Ridee::GetRideSpeed()
     Unk_RideePC* pc = reinterpret_cast<Unk_RideePC*>(efd::DynamicCast<PC, PCBase>(m_pRider));
     if (!pc)
         return fSpeed;
+#ifndef MS2_GMS2
     if (IsNearlyEqual(m_spData->m_basic.m_fRunSpeed, m_spData->m_basic.m_fRunXSpeed))
         return FUN_1411f0e30(fSpeed, 1.0f + ((CEquipment*)((PC*)pc)->GetEquipment())->GetAbilityRate((SAType)0xae));
     return FUN_1411f0e30(fSpeed, 1.0f + ((CEquipment*)((PC*)pc)->GetEquipment())->GetAbilityRate((SAType)0xa5));
+#else   // MS2_GMS2
+    if (IsNearlyEqual(m_spData->m_basic.m_fRunSpeed, m_spData->m_basic.m_fRunXSpeed))
+    {
+        float fRate = 1.0f + ((CEquipment*)((PC*)pc)->GetEquipment())->GetAbilityRate((SAType)0xae);
+        return (float)((((CEquipment*)((PC*)pc)->GetEquipment())->GetAbilityTotal((SAType)0xae) + fSpeed) * fRate + 0.000001);
+    }
+    float fRate = 1.0f + ((CEquipment*)((PC*)pc)->GetEquipment())->GetAbilityRate((SAType)0xa5);
+    return (float)((((CEquipment*)((PC*)pc)->GetEquipment())->GetAbilityTotal((SAType)0xa5) + fSpeed) * fRate + 0.000001);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1417070a0, Ridee, GetRideSpeed, 291, 0x5C3B4FBE);
 
@@ -1032,9 +1092,16 @@ float Ridee::GetRunSpeed()
     if (!m_pRider)
         return fSpeed;
     Unk_RideePC* pc = reinterpret_cast<Unk_RideePC*>(efd::DynamicCast<PC, PCBase>(m_pRider));
+#ifndef MS2_GMS2
     if (!pc)
         return fSpeed;
     return FUN_1411f0e30(fSpeed, 1.0f + ((CEquipment*)((PC*)pc)->GetEquipment())->GetAbilityRate((SAType)0xae));
+#else   // MS2_GMS2
+    if (!pc)
+        return fSpeed;
+    float fRate = 1.0f + ((CEquipment*)((PC*)pc)->GetEquipment())->GetAbilityRate((SAType)0xae);
+    return (float)((((CEquipment*)((PC*)pc)->GetEquipment())->GetAbilityTotal((SAType)0xae) + fSpeed) * fRate + 0.000001);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1417071d0, Ridee, GetRunSpeed, 146, 0x045C94C9);
 
@@ -1068,7 +1135,11 @@ MS2_REPLACE_METHOD(0x1417072b0, Ridee, FUN_1417072b0, 393, 0x60E382B1);
 MS2Ptr<Unk_PCBaseComp_b18> Ridee::FUN_141707440()
 {
     if (!GetRider())
+#ifndef MS2_GMS2
         return MS2Ptr<Unk_PCBaseComp_b18>(0);
+#else   // MS2_GMS2
+        return MS2Ptr<Unk_PCBaseComp_b18>();
+#endif  // !MS2_GMS2
     return GetRider()->FUN_141676930();
 }
 MS2_REPLACE_METHOD(0x141707440, Ridee, FUN_141707440, 111, 0x7A3B4502);
@@ -1095,10 +1166,21 @@ int Ridee::FUN_1417075e0()
     Unk_RideePC* pc = reinterpret_cast<Unk_RideePC*>(efd::DynamicCast<PC, PCBase>(m_pRider));
     if (!pc)
         return 0;
+#ifndef MS2_GMS2
     if (GetData()->m_basic.m_nType == 1 || GetData()->m_basic.m_nType == 2)
         return 1;
     if (pc->FUN_1416749a0()->HasEnabledWithEventBuffType(3))
         return 1;
+#else   // MS2_GMS2
+    if (MS2SvrPtr<CRideeData>(m_spData)->m_basic.m_nType == 1 || MS2SvrPtr<CRideeData>(m_spData)->m_basic.m_nType == 2)
+        return 1;
+    if (pc->FUN_1416749a0()->HasEnabledWithEventBuffType(3))
+    {
+        MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId());
+        if (spField && !spField->IsSurvivalField())
+            return 1;
+    }
+#endif  // !MS2_GMS2
     return 0;
 }
 MS2_REPLACE_METHOD(0x1417075e0, Ridee, FUN_1417075e0, 354, 0x578429A8);
@@ -1152,7 +1234,11 @@ void Ridee::vfunc_53(float f)
     vfunc_93(bVisible);
     if (m_spShadow)
     {
+#ifndef MS2_GMS2
         if (m_spShadow->IsVisible())
+#else   // MS2_GMS2
+        if (*((const bool*)m_spShadow.operator->() + 0x34))
+#endif  // !MS2_GMS2
         {
             if (NiAVObject* pRoot = FUN_141b6efc0(reinterpret_cast<egf::Entity*>(GetEntity())))
                 pRoot->UpdateEffects();
@@ -1178,6 +1264,25 @@ void Ridee::vfunc_53(float f)
         m_pBox->setGlobalPose(kPose);
         reinterpret_cast<Unk_RideePhysX*>(GetPhysXHelper())->Unlock();
     }
+
+#ifdef MS2_GMS2
+    if (m_bDF8)
+    {
+        if (m_timerDF0.Check(300))
+        {
+            if (PC* pPC = reinterpret_cast<PC*>(efd::DynamicCast<MyPC, PCBase>(m_pRider)))
+            {
+                MS2Ptr<Unk_HsInfo> spInfo = pPC->GetHideAndSeekInfo();
+                if (spInfo.get() ? true : false)
+                {
+                    if (reinterpret_cast<HideAndSeek::Info*>(spInfo.operator->())->FUN_14050a6a0() == 1)
+                        PlaySystemSound(s_strHideSeekSpin, "");
+                }
+            }
+        }
+        m_bDF8 = false;
+    }
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1417079f0, Ridee, vfunc_53, 1128, 0x01E9F3D0);
 

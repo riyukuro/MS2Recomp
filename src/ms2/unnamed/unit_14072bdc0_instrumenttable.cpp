@@ -253,6 +253,7 @@ CString CInstrumentDataTable::GetCategoryIconById(int nCategoryId)
     return CString("");
 }
 
+#ifndef MS2_GMS2
 // @0x14072d7c0
 void CInstrumentDataTable::CheckInit()
 {
@@ -263,6 +264,7 @@ void CInstrumentDataTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14072f4b0
 void CInstrumentDataTable::SetInit(bool b)

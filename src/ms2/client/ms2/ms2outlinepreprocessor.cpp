@@ -55,6 +55,7 @@ public:
 };
 void FUN_1410479a0(class NiObjectNET*, class NiFixedString const&, class NiColor const&);   // C3: was FUN_1410479a0
 unsigned int FUN_140d96630(class NiAVObject*);   // C3: was FUN_140d96630
+#ifndef MS2_GMS2
 class Unk_NodeQueue   // C3: member view (alphaanimation.cpp's breadth-first node queue)
 {
 public:
@@ -64,6 +65,9 @@ public:
     void* m_p0; void* m_p1; void* m_p2; void* m_p3; void* m_p4; void* m_p5;
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_AeSceneIter;   // C3: was a local stand-in for Unk_NodeQueue
 // 0x14098da10 = CAtlList<NiAVObject*>::FreeNode (alphaanimation.cpp), called by RemoveHead below
 extern int DAT_143ae2b34; extern char DAT_143a09680;
@@ -87,14 +91,14 @@ MS2OutlinePreProcessor::MS2OutlinePreProcessor()
     int idx = 0;
     CAtlArray<COLORREF> arr;
     float col[10];
-    FUN_1414d4110((char*)((void*)GetClientConstants()) + 0xb460, arr);
+    FUN_1414d4110((char*)((void*)GetClientConstants()) + 0xb460 /*GMS2 0xb650*/, arr);
     for (unsigned i = 0; i < 3 && i < arr.GetCount(); ++i) {
         MS2Color c(Unk_ColorValue(*(struct Unk_ConstColor const*)(&arr[i])));
         col[idx++] = c.r;
         col[idx++] = c.g;
         col[idx++] = c.b;
     }
-    float scale = reinterpret_cast<Common::Constants::Value<float>*>((char*)((void*)GetClientConstants()) + 0xb4d0)->Read();
+    float scale = reinterpret_cast<Common::Constants::Value<float>*>((char*)((void*)GetClientConstants()) + 0xb4d0 /*GMS2 0xb6c0*/)->Read();
     for (unsigned j = 0; j < 9; ++j)
         col[j] = col[j] * scale;
     UpdateGlobalShaderConstantFloats(DAT_143ae53c8, (float const*)(col), 9);
@@ -193,8 +197,12 @@ void RemoveOutline(void* obj)
     if (((void*)((class NiObjectNET*)(void*)(obj))->GetExtraData(DAT_143ae50e0)) != 0)
         ((class NiObjectNET*)(void*)(obj))->RemoveExtraData(DAT_143ae50e0);
     if (DAT_143ae2b34 != 0) {
+#ifndef MS2_GMS2
         unsigned u = FUN_140d96630((class NiAVObject*)(obj)) & 0xfffffffb;
         FUN_1414d4c70(obj, u);
+#else   // MS2_GMS2
+        *(unsigned*)((char*)obj + 0xe0) &= 0xfffffffb;
+#endif  // !MS2_GMS2
     }
 }
 

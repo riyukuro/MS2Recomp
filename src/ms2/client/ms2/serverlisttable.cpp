@@ -115,6 +115,7 @@ CServerListTable::InfoPtr CServerListTable::GetFirstServer()
     return InfoPtr(0);
 }
 
+#ifndef MS2_GMS2
 // @0x141752370
 void CServerListTable::CheckInit()
 {
@@ -125,6 +126,7 @@ void CServerListTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 #ifndef MS2_HOOK_DLL
 // @0x141753350

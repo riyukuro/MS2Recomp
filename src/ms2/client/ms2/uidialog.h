@@ -146,10 +146,16 @@ protected:
     int m_15c;                          // +0x15c
     int m_160;                          // +0x160
     int m_164;                          // +0x164 nonzero: register in the global dialog list (0x143af2258)
+#ifndef MS2_GMS2
     bool m_168;                         // +0x168 1; FUN_141926960/FUN_141926980
+#endif  // !MS2_GMS2
     CString m_170;                      // +0x170 FUN_1419265e0
 };
 MS2_CHECK_SIZE(UIDialog, 0x178);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(UIDialog, 0x170);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(UIDialog, m_68, 0x68);
 MS2_CHECK_OFFSET(UIDialog, m_90, 0x90);
 MS2_CHECK_OFFSET(UIDialog, m_a0, 0xa0);
@@ -162,3 +168,19 @@ MS2_CHECK_OFFSET(UIDialog, m_e8, 0xe8);
 MS2_CHECK_OFFSET(UIDialog, m_158, 0x158);
 MS2_CHECK_OFFSET(UIDialog, m_168, 0x168);
 MS2_CHECK_OFFSET(UIDialog, m_170, 0x170);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UIDialog__dtor
+inline UIDialog::~UIDialog()
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_UIDialog__FUN_141924630
+inline int UIDialog::FUN_141924630()
+{
+    return vfunc_55() == 0;
+}
+#endif
+#define MS2_GMS2_LATE_UIDialog__FUN_141924680    // body: ms2_gms2_late.h
+#endif  // MS2_GMS2

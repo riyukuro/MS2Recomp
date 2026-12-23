@@ -99,11 +99,20 @@ void* FUN_14025e7c0();   // C3: was FUN_14025e7c0
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 class CBuddyManager;
 class Unk_MeratButtonHelper* GetPaybackManager();   // C3: was GetPaybackManager
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     void* GetLocalPlayer();
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 
 
@@ -118,6 +127,10 @@ CStringW GetStringCommon(int nStringId);
 int FUN_1406a6140();                                            // the pay type of the blueprint rows
 bool FUN_140930590(__int64 nId, std::vector<std::pair<int, __int64> >* pOut);
 bool FUN_140930750(std::vector<std::pair<int, __int64> >* pIn, std::vector<std::pair<int, __int64> >* pOut);
+
+#ifdef MS2_GMS2
+inline bool FUN_140eabae0(const std::pair<int, __int64>* pEntry, CStringW* pstrName, CStringW* pstrAmount);
+#endif  // MS2_GMS2
 
 MS2Ptr<CMsgBoxData> FUN_140d73e40(int nType, int nStrId, void* pListener, CStringW strExtra);
 MS2Ptr<CMsgBoxData> ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)> cb, CStringW strText);
@@ -276,7 +289,9 @@ UIMarketBillDialog::UIMarketBillDialog()
     : m_nMode(0)
     , m_mapPrice(17, 0.75f, 0.25f, 2.25f, 10)
     , m_mapPayback(17, 0.75f, 0.25f, 2.25f, 10)
+#ifndef MS2_GMS2
     , m_mapRandomPayback(17, 0.75f, 0.25f, 2.25f, 10)
+#endif  // !MS2_GMS2
     , m_nTotal(0)
     , m_bBlueprint(false)
 {
@@ -305,7 +320,9 @@ void UIMarketBillDialog::vfunc_67()
     m_nTotal = 0;
     m_mapPrice.RemoveAll();
     m_mapPayback.RemoveAll();
+#ifndef MS2_GMS2
     m_mapRandomPayback.RemoveAll();
+#endif  // !MS2_GMS2
     m_bBlueprint = false;
 }
 
@@ -432,7 +449,9 @@ void UIMarketBillDialog::SetParam(MS2Ptr<TMarketBillDataParam> spParam)
     m_spParam = spParam;
     m_nTotal = 0;
     m_mapPrice.RemoveAll();
+#ifndef MS2_GMS2
     m_mapRandomPayback.RemoveAll();
+#endif  // !MS2_GMS2
     if ((m_spParam.get() ? true : false) && m_spParam->HasFixedPrice())
     {
         m_mapPrice.SetAt((ePayType&)m_spParam->m_nCurrency, m_spParam->m_n30);
@@ -453,6 +472,7 @@ void UIMarketBillDialog::FUN_140ea7900()
         m_bDirty = false;
         return;
     }
+#ifndef MS2_GMS2
     float fGrow = 0.0f;
     MS2Ptr<ASTextField> spFee = m_30->FUN_1409b4620("m_totalFee");
     MS2Ptr<ASTextField> spFeeText = m_30->FUN_1409b4620("m_totalFeeText");
@@ -486,12 +506,29 @@ void UIMarketBillDialog::FUN_140ea7900()
         reinterpret_cast<ASDisplayObject*>(m_90.operator->())->SetHeightFloat(fNewHeight);
         m_90->vfunc_24(true);
     }
+#else   // MS2_GMS2
+    int nGrow = 0;
+    MS2Ptr<ASTextField> spFee = m_30->FUN_1409b4620("m_totalFee");
+    MS2Ptr<ASTextField> spFeeText = m_30->FUN_1409b4620("m_totalFeeText");
+    if (spFee.get() && spFeeText.get())
+        nGrow = FillFeeTexts(spFee.get(), spFeeText.get(), m_mapPrice);
+    if (m_90.get() && nGrow != 0)
+    {
+        float fHeight = reinterpret_cast<ASDisplayObject*>(m_90.operator->())->GetHeight();
+        reinterpret_cast<ASDisplayObject*>(m_90.operator->())->SetHeightFloat(fHeight + (float)nGrow);
+        m_90->vfunc_24(true);
+    }
+#endif  // !MS2_GMS2
     m_bDirty = false;
 }
 
 // Fill the fee texts (names and amounts, one pay type per line); the height they gained.
 // @0x140ea7e70
+#ifndef MS2_GMS2
 float UIMarketBillDialog::FillFeeTexts(MS2Ptr<ASTextField> spFee, MS2Ptr<ASTextField> spFeeText, const PaymentMap& mapPay)
+#else   // MS2_GMS2
+int UIMarketBillDialog::FillFeeTexts(ASTextField* spFee, ASTextField* spFeeText, const PaymentMap& mapPay)
+#endif  // !MS2_GMS2
 {
     int nOldHeight = spFee->GetHeightCeil();
     CStringW strNames;
@@ -605,11 +642,16 @@ float UIMarketBillDialog::FillFeeTexts(MS2Ptr<ASTextField> spFee, MS2Ptr<ASTextF
     spFeeText->SetTextHTMLW(strNameText);
     spFee->SetTextHTMLW(strAmountText);
     spFeeText->SetXFloat(spFee->GetX());
+#ifndef MS2_GMS2
     int nNewHeight = spFee->GetHeightCeil();
     int nDiff = nNewHeight - nOldHeight;
     return (float)nDiff;
+#else   // MS2_GMS2
+    return spFee->GetHeightCeil() - nOldHeight;
+#endif  // !MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // The same for the random payback (one line per pay type).
 // @0x140ea8ab0
 float UIMarketBillDialog::FillPaybackTexts(MS2Ptr<ASTextField> spPayback, MS2Ptr<ASTextField> spPaybackText, const PaymentMap& mapPay)
@@ -637,6 +679,7 @@ float UIMarketBillDialog::FillPaybackTexts(MS2Ptr<ASTextField> spPayback, MS2Ptr
     int nDiff = nNewHeight - nOldHeight;
     return (float)nDiff;
 }
+#endif  // !MS2_GMS2
 
 // A copy of the parameter.
 // @0x140ea8da0
@@ -675,7 +718,9 @@ void UIMarketBillDialog::InitData()
             rows.PushValue(Scaleform::GFx::Value(spBill->GetValue()));
             int nPayType = spBill->vfunc_4();
             AddPrice(nPayType, spBill->vfunc_2());
+#ifndef MS2_GMS2
             AddRandomPayback(nPayType, spBill->vfunc_9());
+#endif  // !MS2_GMS2
             int nPaybackType = spBill->vfunc_8();
             AddPayback(nPaybackType, spBill->vfunc_6());
             if (nPayType == 3)
@@ -692,7 +737,7 @@ void UIMarketBillDialog::InitData()
                 ++nCount;
         }
         CStringW strTotal = BlockFormat<unsigned>(0xa40, nCount);
-        objData.SetWStringMember("totalText", strTotal);
+        objData.SetWStringMember /*GMS2 objData.PutWString*/("totalText", strTotal);
         CStringW strNotice;
         CStringW strNoticeGift;
         if (m_spParam->m_nDialogId != 0)
@@ -712,15 +757,15 @@ void UIMarketBillDialog::InitData()
                 strNoticeGift = "$s_marketbill_notice_cashshop_gift";
             }
         }
-        objData.SetWStringMember("noticeKey", strNotice);
-        objData.SetWStringMember("noticeGiftKey", strNoticeGift);
-        objData.SetBoolMember("gift", m_spParam->m_b2c);
+        objData.SetWStringMember /*GMS2 objData.PutWString*/("noticeKey", strNotice);
+        objData.SetWStringMember /*GMS2 objData.PutWString*/("noticeGiftKey", strNoticeGift);
+        objData.SetBoolMember /*GMS2 objData.PutBool*/("gift", m_spParam->m_b2c);
         ((class PaybackManagerClient*)GetPaybackManager())->FUN_140a8b490(m_spParam);
         if (!m_spParam->m_str70.IsEmpty())
             objData.SetWStringMember("additionalInfoDescText", m_spParam->m_str70);
     }
-    objData.FUN_1409adbe0("dp", Scaleform::GFx::Value(rows.GetValue()));
-    objData.SetStringMember("mode", GetModeName(m_spParam->m_nType));
+    objData.FUN_1409adbe0 /*GMS2 objData.PutValue*/("dp", Scaleform::GFx::Value(rows.GetValue()));
+    objData.SetStringMember /*GMS2 objData.PutString*/("mode", GetModeName(m_spParam->m_nType));
     m_30->Invoke("initData", Scaleform::GFx::Value(objData.GetValue()));
     FUN_140ea7900();
 }
@@ -749,6 +794,7 @@ void UIMarketBillDialog::AddPrice(int nPayType, __int64 nAmount)
     m_nTotal += nAmount;
 }
 
+#ifndef MS2_GMS2
 // Add to the random payback of a pay type.
 // @0x140ea9880
 void UIMarketBillDialog::AddRandomPayback(int nPayType, __int64 nAmount)
@@ -764,6 +810,7 @@ void UIMarketBillDialog::AddRandomPayback(int nPayType, __int64 nAmount)
     nCurrent = nCurrent > 0 ? nCurrent : 0;
     m_mapRandomPayback.SetAt(reinterpret_cast<const ePayType&>(nPayType), nCurrent);
 }
+#endif  // !MS2_GMS2
 
 // Add to the payback of a pay type.
 // @0x140ea9970
@@ -825,7 +872,12 @@ bool UIMarketBillDialog::HasItemType(const int& nItemType)
         MS2Ptr<CItemData> ref = FUN_14053f870(nItemId);
         if (ref.get())
         {
+#ifndef MS2_GMS2
             if ((ref.operator->())->GetType() == nItemType)
+#else   // MS2_GMS2
+            int nType = nItemType;
+            if ((ref.operator->())->GetType() == nType)
+#endif  // !MS2_GMS2
                 return true;
         }
     }
@@ -977,7 +1029,9 @@ void UIMarketBillDialog::RebuildSums()
     m_nTotal = 0;
     m_mapPrice.RemoveAll();
     m_mapPayback.RemoveAll();
+#ifndef MS2_GMS2
     m_mapRandomPayback.RemoveAll();
+#endif  // !MS2_GMS2
     bool bOnlyChecked = GetMode() == 2;
     ATL::CAtlArray<MS2Ptr<ASBillData> >& bills = spParam->m_bills;
     if (!bills.IsEmpty())
@@ -992,7 +1046,9 @@ void UIMarketBillDialog::RebuildSums()
                 continue;
             AddPrice(spBill->vfunc_4(), spBill->vfunc_2());
             AddPayback(spBill->vfunc_8(), spBill->vfunc_6());
+#ifndef MS2_GMS2
             AddRandomPayback(spBill->vfunc_8(), spBill->vfunc_9());
+#endif  // !MS2_GMS2
         }
     }
     m_bDirty = true;

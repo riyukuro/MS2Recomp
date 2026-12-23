@@ -178,3 +178,19 @@ public:
     ATL::CRBMap<Unk_UGCPaletteKey, int> m_map;              // +0x208 UI event id (2..11) -> row (1..10)
 };
 MS2_CHECK_SIZE(UIUGCCubePaletteDialog, 0x238);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_GetUGCCubePaletteDialog
+inline UIUGCCubePaletteDialog* GetUGCCubePaletteDialog(int nId)
+{
+    if (TSingleton<CUIService>::GetInstance() != 0)
+    {
+        MS2Ptr<UIObject> ref = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)nId);
+        if (ref.get() != 0)
+            return dynamic_cast<UIUGCCubePaletteDialog*>(ref.operator UIObject*());
+    }
+    return 0;
+}
+#endif
+#endif  // MS2_GMS2

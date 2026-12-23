@@ -66,7 +66,11 @@ public:
         {
             if (pkCtrl->GetBeginKeyTime() < m_fStartTime)
                 m_fStartTime = pkCtrl->GetBeginKeyTime();
+#ifndef MS2_GMS2
             if (m_fEndTime < pkCtrl->GetEndKeyTime())
+#else   // MS2_GMS2
+            if (pkCtrl->GetEndKeyTime() > m_fEndTime)
+#endif  // !MS2_GMS2
                 m_fEndTime = pkCtrl->GetEndKeyTime();
             pkCtrl = pkCtrl->GetNext();
         }

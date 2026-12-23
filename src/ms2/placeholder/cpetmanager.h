@@ -50,8 +50,8 @@ public:
     unsigned FindEmptySlot();                               // first free slot (-1: none)
     int FindSlotForItem(ItemPtr spItem, int nNeed);           // slot a stack of the item can go to
     void GetAllItems(ATL::CAtlArray<ItemPtr>& result);    // all items
-    bool UseItemById(int nItemId);                        // use the usable item of that id
-    bool UseItemByDataId(int nItemId);                        // use the item of that data id
+    bool /*GMS2 int*/ UseItemById(int nItemId);                        // use the usable item of that id
+    bool /*GMS2 int*/ UseItemByDataId(int nItemId);                        // use the item of that data id
     void SendRequestPetInventoryMode7();                                   // packet 0x79 mode 7
     void SendRequestPetInventoryMode3(__int64 nUid, int nSlot);            // packet 0x79 mode 3 (move)
     void SendRequestPetInventoryMode0(__int64 nUid, int nSlot, int nCount);   // packet 0x79 mode 0 (take out)
@@ -143,3 +143,19 @@ MS2_CHECK_OFFSET(CPetManager, m_inv, 0x18);
 MS2_CHECK_OFFSET(CPetManager, m_info, 0xa8);
 MS2_CHECK_OFFSET(CPetManager, m_counts, 0x180);
 MS2_CHECK_OFFSET(CPetManager, m_nAuto, 0x190);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CPetManager__FUN_140c8b430
+inline Unk_PetManagerEmpty* CPetManager::FUN_140c8b430()
+{
+    return &m_a0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CPetManager__GetInfo
+inline CCPetInfoPacket::Info* CPetManager::GetInfo()
+{
+    return &m_info;
+}
+#endif
+#endif  // MS2_GMS2

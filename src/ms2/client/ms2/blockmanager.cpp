@@ -103,6 +103,7 @@ void CBlockManager::OnBlockPacket(void* packet)
             case 4:
                 FUN_1412751b0(GetStringCommon(0x439), 0x14);
                 break;
+#ifndef MS2_GMS2
             case 10:
             {
                 CMsTime t(bp->expiry);
@@ -112,6 +113,7 @@ void CBlockManager::OnBlockPacket(void* packet)
                 FUN_1412751b0(FUN_14028dfa0<int, int>(L"s_admin_block_cash_out", month, day), 0x14);
                 break;
             }
+#endif  // !MS2_GMS2
             }
         }
         break;

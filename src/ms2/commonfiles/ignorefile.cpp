@@ -65,7 +65,9 @@ bool CIgnoreFile::IsIgnored(std::string strPath)
         if (strPath.find(*it, 0) != std::string::npos)
         {
             const char* pszDir = it->c_str();
+#ifndef MS2_GMS2
             Unk_FileLog(GetLogString(), 0xc, 0x13, L"[Ignore Dir] {0}", pszDir);
+#endif  // !MS2_GMS2
             return true;
         }
     }

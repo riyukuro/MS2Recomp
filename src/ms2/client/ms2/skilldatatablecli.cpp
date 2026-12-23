@@ -87,6 +87,7 @@ void SkillDataTableCli::ReloadFiles()
 }
 MS2_REPLACE_METHOD(0x140aae640, SkillDataTableCli, ReloadFiles, 24, 0xCDC5B560);
 
+#ifndef MS2_GMS2
 // @0x140aae660
 SkillAttackData* SkillDataTableCli::FindSkillAttack(unsigned nSkillId, unsigned short nLevel, CString strPoint)
 {
@@ -96,8 +97,10 @@ SkillAttackData* SkillDataTableCli::FindSkillAttack(unsigned nSkillId, unsigned 
     return spLevel->FUN_140804030(strPoint);
 }
 MS2_REPLACE_METHOD(0x140aae660, SkillDataTableCli, FindSkillAttack, 177, 0xF1993DA4);
+#endif  // !MS2_GMS2
 
 // Not hooked (reads TSingleton<CFilePreload>::s_instance through GetInstance).
+#ifndef MS2_GMS2
 // @0x140aae720
 void SkillDataTableCli::PreloadSkill(unsigned nSkillId, unsigned short nLevel, int nPriority)
 {
@@ -384,6 +387,7 @@ void SkillDataTableCli::LoadAdditionalFile(CString strPath)
 }
 MS2_REPLACE_METHOD(0x140ab0180, SkillDataTableCli, LoadAdditionalFile, 1046, 0xD60AF176);
 
+#endif  // !MS2_GMS2
 // The preloader singleton (the explicit TSingleton<CFilePreload> of filepreload_1.h; first used here).
 // @0x140ab7a10
 CFilePreload* TSingleton<CFilePreload>::GetInstance()

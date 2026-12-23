@@ -75,11 +75,22 @@ extern const wchar_t DAT_142f5515c[];
 UIMainPlayerInfo* FindMainPlayerInfo(int);
 
 UIRewardNotify* FindRewardNotify(int);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIMainPlayerInfo*, FindMainPlayerInfo, UIMainPlayerInfo, int)
+MS2_GMS2_FIND_UI(UIRewardNotify*, FindRewardNotify, UIRewardNotify, int)
+#endif  // MS2_GMS2
 void* GetGameRule();
 class CGameRule   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     int FUN_1404774a0(unsigned int, int);
+#else   // MS2_GMS2
+    float FUN_1404774a0(unsigned int, int);
+    float GetHotTimeRate(unsigned int, int);
+#endif  // !MS2_GMS2
     unsigned int GetQuestAdditionalRewardRate(unsigned int, unsigned int, int);
     unsigned int GetQuestAdditionalRewardItemRate(unsigned int, unsigned int, unsigned int);
 };
@@ -138,7 +149,7 @@ MS2_REPLACE_METHOD_VIA(0x1416C64F0, CQuest, CQuestCommon, GetStartTime, 15, 0x8B
 MS2_REPLACE_METHOD(0x1416C6510, CQuest, Init, 247, 0xE7D98F49);
 
 // @0x1416c6610
-unsigned char CQuest::GetFlag() { return m_data->m_flag; }
+unsigned char /*GMS2 int*/ CQuest::GetFlag() { return m_data->m_flag; }
 // @0x1416c6640
 __int64 CQuest::GetProgress(int index) const
 {
@@ -341,8 +352,14 @@ void CQuest::ShowRewards(int reward)
             if (bonus != 0) multiplier = (float)bonus / 10000.0f;
             __int64 extra = 0;
             if (useBonus) {
+#ifndef MS2_GMS2
                 float rate = 1.0f + (float)((class CGameRule*)(void*)(GetGameRule()))->FUN_1404774a0(0x31, ((class PC*)(class PCBase*)(mine))->FUN_141658f30()) / 1000.0f;
                 extra = (__int64)((float)experience * rate - (float)experience);
+#else   // MS2_GMS2
+                float rate = 1.0f + ((class CGameRule*)(void*)(GetGameRule()))->GetHotTimeRate(0x31, ((class PC*)(class PCBase*)(mine))->FUN_141658f30());
+                __int64 value = (__int64)((class CGameRule*)(void*)(GetGameRule()))->FUN_1404774a0(0x31, ((class PC*)(class PCBase*)(mine))->FUN_141658f30());
+                extra = (__int64)((float)experience * rate + (float)value - (float)experience);
+#endif  // !MS2_GMS2
             }
             experience = (__int64)((float)experience * (1.0f + multiplier));
             dialog->FUN_141abf230(experience, extra);
@@ -353,9 +370,18 @@ void CQuest::ShowRewards(int reward)
             unsigned bonus = ((class CGameRule*)(void*)(GetGameRule()))->GetQuestAdditionalRewardRate(type, subtype, 1);
             if (bonus != 0) multiplier = (float)bonus / 10000.0f;
             __int64 extra = 0;
+
+#ifdef MS2_GMS2
+            if (useBonus) {
+                float rate = 1.0f + ((class CGameRule*)(void*)(GetGameRule()))->GetHotTimeRate(0x32, ((class PC*)(class PCBase*)(mine))->FUN_141658f30());
+                __int64 value = (__int64)((class CGameRule*)(void*)(GetGameRule()))->FUN_1404774a0(0x32, ((class PC*)(class PCBase*)(mine))->FUN_141658f30());
+                extra = (__int64)((float)money * rate + (float)value - (float)money);
+            }
+#endif  // MS2_GMS2
             money = (__int64)((float)money * (1.0f + multiplier));
             dialog->FUN_141abf450(money, extra);
         }
+#ifndef MS2_GMS2
         if (reward != 0) {
             PCBase* actor = ((class PCBase*)((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer());
             if (actor) {
@@ -379,6 +405,23 @@ void CQuest::ShowRewards(int reward)
                 if (((class CGameRule*)(void*)(GetGameRule()))->GetQuestAdditionalRewardItemRate(type, subtype, item) != 0) eventBonus = 1;
             }
         }
+#else   // MS2_GMS2
+        CQuestData::CompleteReward& rewards = reward != 0 ? m_data->m_complete : m_data->m_accept;
+        for (size_t i = 0; i < rewards.m_choiceRewards.GetCount(); ++i) {
+            int item = rewards.m_choiceRewards[i].m_itemId;
+            int rank = rewards.m_choiceRewards[i].m_count;
+            dialog->FUN_141abf6e0(item, rank);
+            if (((class CGameRule*)(void*)(GetGameRule()))->GetQuestAdditionalRewardItemRate(type, subtype, item) != 0) eventBonus = 1;
+        }
+        PCBase* actor = ((class PCBase*)((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer());
+        if (actor) {
+            for (size_t i = 0; i < rewards.m_jobRewards.GetCount(); ++i) {
+                CQuestData::QuestRewardItem& item = rewards.m_jobRewards[i];
+                if (item.m_itemId != 0 && FUN_140748050(&item, ((class PC*)(class PCBase*)(actor))->GetJobGroupId()) != 0)
+                    dialog->FUN_141abf6e0(rewards.m_jobRewards[i].m_itemId, rewards.m_jobRewards[i].m_count);
+            }
+        }
+#endif  // !MS2_GMS2
     }
     if (eventBonus && reward != 0)
         FUN_1412751b0(GetStringCommonByKey(L"s_quest_additional_reward_event"), 0x14);

@@ -164,7 +164,9 @@ bool AppendItemOptionRandomOptionLog(unsigned nProbVer, int nCode, const Unk_Ite
         Unk_ItemOptionValuePicker::Entry kEntry;
         if (!kPicker.PopFirstItemData(pValue, kEntry))
         {
+#ifndef MS2_GMS2
             Unk_ShopLog<int>(GetLogString(), 1, 0x13b, L"AppendLogContext, PopFirstItemData is null, pickedVec index: {0}", i);
+#endif  // !MS2_GMS2
             continue;
         }
         unsigned nWeight = kEntry.weight;

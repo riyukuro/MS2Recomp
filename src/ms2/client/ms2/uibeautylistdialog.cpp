@@ -24,11 +24,11 @@ class Unk_BlConstInt { public: };
 class Unk_BlGlobals
 {
 public:
-    char m_pad_0000[0x61f8];
+    char m_pad_0000[0x61f8 /*GMS2 0x6800*/];
     Unk_BlConstInt m_61f8;
-    char m_pad_61f9[0x62a8 - 0x61f9];
+    char m_pad_61f9[0x62a8 /*GMS2 0x68b0*/ - 0x61f9 /*GMS2 0x6801*/];
     Unk_BlConstInt m_62a8;
-    char m_pad_62a9[0x6358 - 0x62a9];
+    char m_pad_62a9[0x6358 /*GMS2 0x6960*/ - 0x62a9 /*GMS2 0x68b1*/];
     Unk_BlConstInt m_6358;
 };
 

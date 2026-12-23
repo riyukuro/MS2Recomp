@@ -85,6 +85,7 @@ void CQuestTable::GetFields(DWORD nQuestId, ATL::CAtlList<unsigned int>* pOut)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1416e3e30
 void CQuestTable::CheckInit()
 {
@@ -95,6 +96,7 @@ void CQuestTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1416e3ee0
 void CQuestTable::SetInit(bool b)

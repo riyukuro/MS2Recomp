@@ -80,7 +80,7 @@ public:
     bool IsDebugMode();
     bool WasKeyPressed(int nKey, bool bDebugOnly, int nLevel);
 };
-class PCBase { public: int IsDead(); };
+class PCBase { public: int IsDead /*GMS2 IsDeadState(); int FUN_140bac4d0(); __forceinline int IsDead() { return IsDeadState() != 0 || FUN_140bac4d0() != 0; } int GmsDead*/(); };
 class Unk_140166410* FUN_140166410();
 
 // strings
@@ -1298,13 +1298,13 @@ int UIAchieveDialog::FUN_1418ace00(CAchieve* pAchieve, const CStringW& strSearch
 int UIAchieveDialog::FUN_1418ad560(int nCondType)
 {
     switch (nCondType) {
-    case 0x3b:
+    case 0x3b /*GMS2 0x3a*/:
     case 8:
     case 10:
-    case 0x31:
-    case 0xc5:
-    case 0xd1:
-    case 0x10a:
+    case 0x31 /*GMS2 0x30*/:
+    case 0xc5 /*GMS2 0xc4*/:
+    case 0xd1 /*GMS2 0xd0*/:
+    case 0x10a /*GMS2 0x109*/:
         return 1;
     }
     return 0;
@@ -1317,14 +1317,14 @@ CStringW UIAchieveDialog::FUN_1418ad5d0(int nCondType, __int64 nId)
     case 8:
     case 10:
         return TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nId);
-    case 0x3b:
-    case 0x31:
+    case 0x3b /*GMS2 0x3a*/:
+    case 0x31 /*GMS2 0x30*/:
         return GetQuestName(nId);
-    case 0xd1:
+    case 0xd1 /*GMS2 0xd0*/:
         return FUN_14028dfa0(CStringW(L"s_achieve_collectiong_fish_collect"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x1d, nId));
-    case 0x10a:
+    case 0x10a /*GMS2 0x109*/:
         return FUN_14028dfa0(CStringW(L"s_achieve_collectiong_pet_collect"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x3b, nId));
-    case 0xc5: {
+    case 0xc5 /*GMS2 0xc4*/: {
         DungeonRoomPtr spRoom = TSingleton<DungeonRoomTable>::GetInstance()->GetRoom(nId);
         if (spRoom.get() != 0)
             return FUN_14028dfa0(CStringW(L"s_achieve_collectiong_dungeon_clear"), TranslateEnumDungeonGroup(spRoom->m_groupType),
@@ -1342,14 +1342,14 @@ int UIAchieveDialog::FUN_1418ad960(int nCondType, __int64 nId)
     case 8:
     case 10:
         return DAT_143ab30e0.Lookup(nId) != 0;
-    case 0x3b:
-    case 0x31:
+    case 0x3b /*GMS2 0x3a*/:
+    case 0x31 /*GMS2 0x30*/:
         return reinterpret_cast<CQuestManagerCommon*>(((struct Unk_AcQuestMgr*)FUN_140764020())->m_10)->IsQuestRewarded(nId);
-    case 0xd1:
+    case 0xd1 /*GMS2 0xd0*/:
         return TSingleton<CFishingManager>::GetInstance()->FUN_140cdc380(nId);
-    case 0x10a:
+    case 0x10a /*GMS2 0x109*/:
         return reinterpret_cast<CPetManager*>(GetPetManager())->GetCountByKey(nId) != 0;
-    case 0xc5: {
+    case 0xc5 /*GMS2 0xc4*/: {
         return GetMyCharacter()->GetRecord()->GetRoomValue5c(nId) != 0;
     }
     }

@@ -270,14 +270,14 @@ class Unk_MessageBoxGameOptions : public CGameOption { public: };
 struct Unk_MessageBoxConstSlot { char m_pad_00[0x58]; };
 struct Unk_MessageBoxConsts
 {
-    char m_pad_00[0xc130];
+    char m_pad_00[0xc130 /*GMS2 0xc320*/];
     Unk_MessageBoxConstSlot m_sellConfirmPrice;                 // +0xc130
-    char m_pad_c188[0xd2f8 - 0xc188];
+    char m_pad_c188[0xd2f8 /*GMS2 0xd540*/ - 0xc188 /*GMS2 0xc378*/];
     Unk_MessageBoxConstSlot m_guideUrl;                         // +0xd2f8
     char m_pad_d350[0x8];
     Unk_MessageBoxConstSlot m_guideId;                          // +0xd358
 };
-MS2_CHECK_OFFSET(Unk_MessageBoxConsts, m_guideId, 0xd358);
+MS2_CHECK_OFFSET(Unk_MessageBoxConsts, m_guideId, 0xd358 /*GMS2 0xd5a0*/);
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants()); C3: was Unk_MessageBoxConsts* FUN_1401d3200()
 
 // Item sound transform (NiTransform: rotate, translate, scale).
@@ -313,12 +313,23 @@ MS2_CHECK_SIZE(Unk_InventorySkillRequest, 0x48);
 class CSkillRecord : public CPtred
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_18[0x94];
     bool m_bItemSkill;                                          // +0xac
     char m_pad_ad[0x113];
+#else   // MS2_GMS2
+    char m_pad_18[0x108 - 0x18];
+    __int64 m_n1b8;                                             // +0x108 uid of the item used
+    int m_bItemSkill;                                           // +0x110
+    char m_pad_114[0x1d0 - 0x118];
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_OFFSET(CSkillRecord, m_bItemSkill, 0xac);
-MS2_CHECK_SIZE(CSkillRecord, 0x1c0);
+MS2_CHECK_OFFSET(CSkillRecord, m_bItemSkill, 0xac /*GMS2 0x110*/);
+MS2_CHECK_SIZE(CSkillRecord, 0x1c0 /*GMS2 0x1d0*/);
+
+#ifdef MS2_GMS2
+int FUN_140463cb0(int nSkillId);   // the player's normal attack for a normal-attack skill, else the id itself
+#endif  // MS2_GMS2
 class Unk_MessageBoxSkills : public CSkillSystem { };
 class StateMicroGameRpsData : public StateData
 {
@@ -348,6 +359,10 @@ extern Unk_Inventory g_143ab2a90;
 #include "ms2/client/ms2/store.h"     // DAT_143ab2d80, the store table (CStore)
 #include "ms2/client/ms2/uipetsystemdialog.h"
 #include "ms2/client/ms2/uiitempettrainingdialog.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiitempetstudydialog.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/chomeprivilege.h"  // C3: CHomePrivilege complete for the headers above
 #include <efd/Win32/Win32PlatformService.h>  // C3: efd::Win32PlatformService::GetWindowRef
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<int>::Get
@@ -356,6 +371,20 @@ class TabContentsPetCompose : public PetSystemTabContents { public: void SendCom
 class TabContentsPetRemakeOption : public PetSystemTabContents { public: void FUN_140b95280(int bUsePoint); };
 template <class T> T* Unk_PetGetDialog(int nId);   // C3: was FUN_140b99ba0
 template <class T> T* GetItemUseDialog(int nId);   // C3: was FUN_140d276c0
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_UgcGetDialog, T, int)
+template <> MS2_GMS2_FIND_UI_CALLED(UIBannerAdvertisingDialog*, Unk_UgcGetDialog<UIBannerAdvertisingDialog>, UIBannerAdvertisingDialog, int)
+MS2_GMS2_FIND_UI(UICashShopDialog*, FindCashShopDialog, UICashShopDialog, int)
+MS2_GMS2_FIND_UI_CALLED(UICartoonDialog*, FindCartoonDialog, UICartoonDialog, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_MMDialog, T, int)
+template <> MS2_GMS2_FIND_UI_CALLED(UICharacterListDialog*, Unk_MMDialog<UICharacterListDialog>, UICharacterListDialog, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_InvGetDialogById, T, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_PetGetDialog, T, int)
+template <> MS2_GMS2_FIND_UI_CALLED(UIPetSystemDialog*, Unk_PetGetDialog<UIPetSystemDialog>, UIPetSystemDialog, int)
+template <class T> MS2_GMS2_FIND_UI(T*, GetItemUseDialog, T, int)
+#endif  // MS2_GMS2
 
 // @0x141a00840
 template <> inline bool Delegate<bool(int, const CMsgBoxData&)>::operator==(const Delegate& o) const
@@ -586,13 +615,28 @@ void UIMessageBox::FUN_1419f8120()
 }
 MS2_REPLACE_METHOD(0x1419F8120, UIMessageBox, FUN_1419f8120, 65, 0x31213ACE);
 
+#ifdef MS2_GMS2
+// AScript::Invoke(name, int), expanded at this one place.
+static __forceinline Scaleform::GFx::Value InvokeCloseAll(AScript* pScript, const char* szMethod, int a1)
+{
+    ASArgList args;
+    args.resize(1);
+    FUN_1422bccb0(&args[0], a1);
+    return pScript->FUN_1422bb8f0(szMethod, args);
+}
+#endif  // MS2_GMS2
+
 // @0x1419f8170
 void UIMessageBox::CloseAll(int nResult)
 {
     if (m_30.get())
     {
         m_closing = 1;
+#ifndef MS2_GMS2
         m_30->Invoke("closeAll", nResult);
+#else   // MS2_GMS2
+        InvokeCloseAll(m_30.get(), "closeAll", nResult);
+#endif  // !MS2_GMS2
     }
     FUN_1419f88e0(1);
 }
@@ -1033,6 +1077,11 @@ int UIMessageBox::HandlePlainTag(int nButton, int nBoxId, CStringW strTag, Scale
     else if (strTag == s_143af3cf0)
     {
         // The exe does nothing for studyBindPet.
+
+#ifdef MS2_GMS2
+        if (HandleStudyPetButton(nButton))
+            return 1;
+#endif  // MS2_GMS2
     }
     else if (strTag == s_143af3cf8)
     {
@@ -1290,6 +1339,16 @@ int UIMessageBox::FUN_1419fb630(int nButton)
 }
 MS2_REPLACE_METHOD(0x1419FB630, UIMessageBox, FUN_1419fb630, 363, 0x8A536F36);
 
+#ifdef MS2_GMS2
+// The global client asks the item itself, which answers from its table row.
+class Unk_InventoryItem : public CItem
+{
+public:
+    int GetSkillId();                   // 0x14033aa90
+    unsigned short GetSkillLevel();     // 0x14033aab0
+};
+#endif  // MS2_GMS2
+
 // @0x1419fb7b0
 int UIMessageBox::HandleLearnSkillButton(int nButton)
 {
@@ -1303,7 +1362,11 @@ int UIMessageBox::HandleLearnSkillButton(int nButton)
         __int64 nUid = m_data->GetItemUid();
         MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(nUid);
         if (spItem.get())
+#ifndef MS2_GMS2
             pPlayer->GetJobSystem()->RequestSkill(nUid, ((class CItemData*)(class Unk_ItemEquipData*)(spItem->GetData()))->GetSkillId(), ((class CItemData*)(class Unk_ItemEquipData*)(spItem->GetData()))->GetSkillLevel());
+#else   // MS2_GMS2
+            pPlayer->GetJobSystem()->RequestSkill(nUid, ((Unk_InventoryItem*)spItem.get())->GetSkillId(), ((Unk_InventoryItem*)spItem.get())->GetSkillLevel());
+#endif  // !MS2_GMS2
     }
     return 1;
 }
@@ -1774,6 +1837,35 @@ int UIMessageBox::HandleTrainingBindPetButton(int nButton)
 }
 MS2_REPLACE_METHOD(0x1419FD6E0, UIMessageBox, HandleTrainingBindPetButton, 326, 0xEB79FDCB);
 
+#ifdef MS2_GMS2
+// The answer to "studyBindPet": the pet to study is bound to the character; the Korean client has no answer for it.
+// @gms 0x140dc5ef0 ?HandleStudyPetButton@UIMessageBox@@QEAAHH@Z
+int UIMessageBox::HandleStudyPetButton(int nButton)
+{
+    if (m_data == 0)
+        return 1;
+    Unk_MessageBoxPC* pPlayer = ((Unk_MessageBoxPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+    if (pPlayer == 0)
+        return 0;
+    if (nButton == 0)
+    {
+        __int64 nUid = m_data->GetItemUid();
+        MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(nUid);
+        if (spItem == 0)
+            return 0;
+        UIItemPetStudyDialog* pDialog = GetItemUseDialog<UIItemPetStudyDialog>(0x4f16);
+        if (pDialog)
+        {
+            if (pDialog->vfunc_55())
+                return 0;
+            pDialog->SendStudyRequest();
+            return 1;
+        }
+    }
+    return 1;
+}
+#endif  // MS2_GMS2
+
 // @0x1419fd830
 int UIMessageBox::HandleStudyBindPetButton(int nButton)
 {
@@ -1851,6 +1943,7 @@ int UIMessageBox::HandleUseBindItemSkillButton(int nButton)
         MS2Ptr<SkillLevelData> spLevel = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(nSkill, 1);
         if (spLevel == 0)
             return 0;
+#ifndef MS2_GMS2
         Unk_InventorySkillRequest request(nSkill, 1);
         request.remap = spLevel->HasSequenceName();
         request.item = spItem->GetItemUid();
@@ -1859,6 +1952,15 @@ int UIMessageBox::HandleUseBindItemSkillButton(int nButton)
             return 0;
         spRecord->m_bItemSkill = true;
         return pPlayer->vfunc_102(spRecord);
+#else   // MS2_GMS2
+        int nRemap = spLevel->HasSequenceName() != 0;
+        MS2Ptr<CSkillRecord> spRecord = pPlayer->GetSkillSystem()->CreateSkillRecord(FUN_140463cb0(nSkill), 0, nRemap, 1, 0);
+        if (spRecord == 0)
+            return 0;
+        spRecord->m_n1b8 = spItem->GetItemUid();
+        spRecord->m_bItemSkill = 1;
+        return pPlayer->vfunc_102(spRecord, nRemap);
+#endif  // !MS2_GMS2
     }
     return 1;
 }
@@ -2226,7 +2328,11 @@ int UIMessageBox::HandleOpenMassiveButton(int nButton, const CStringW& strName)
             ShowSystemNotice(GetStringCommonByKey(L"s_msg_item_open_massive_invalid_state"), 1, 1);
             return 0;
         }
+#ifndef MS2_GMS2
         if (((GFxSceneService*)CUserMail::GetGFxSceneService())->GetSubSceneId() != 0x620001d)
+#else   // MS2_GMS2
+        if (reinterpret_cast<UISwfEntity*>(CUserMail::GetGFxSceneService())->GetLayer() != 0x620001d)
+#endif  // !MS2_GMS2
         {
             ShowSystemNotice(GetStringCommonByKey(L"s_msg_item_open_massive_invalid_state"), 1, 1);
             return 0;

@@ -49,8 +49,13 @@ class Unk_140a44830                                     // the game log / diagno
 {
 public:
     bool FUN_140d8f0b0() const { return m_bFlag; }      // 0x140d8f0b0
+#ifndef MS2_GMS2
     char m_pad[0x60];
     bool m_bFlag;
+#else   // MS2_GMS2
+    char m_pad[0x58];
+    int m_bFlag;
+#endif  // !MS2_GMS2
 };
 
 

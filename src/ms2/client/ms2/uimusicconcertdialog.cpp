@@ -43,7 +43,11 @@ typedef Delegate<bool(int, const CMsgBoxData&)> McBoxDelegate;
 class ASDialog : public ASDisplayObjectContainer { public: virtual void vfunc_2(int, int, int); };   // vfunc_2: place the movie
 
 CStringW GetStringCommonByKey(const CStringW& strKey);                 // string table text
+#ifndef MS2_GMS2
 template <class T> CString Unk_SocketFormat(const char* szFormat, const T& n);   // C3: was FUN_1402bad60
+#else   // MS2_GMS2
+#include "ms2/ms2format.h"
+#endif  // !MS2_GMS2
 void* IntToUserData(int n);                                     // int -> delegate user data
 int UserDataToInt(void* p);                                     // delegate user data -> int
 int GetServerTick();   // C3: was GetServerTick

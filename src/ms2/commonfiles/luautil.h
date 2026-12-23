@@ -60,16 +60,33 @@ struct Unk_DefenseScore
 {
     int m_00; int m_04_pad; long long m_08; long long m_10; long long m_18; long long m_20; long long m_28;
     long long m_30; float m_38; float m_3c; float m_40; float m_44; float m_48; float m_4c; float m_50; float m_54;
+#ifndef MS2_GMS2
     float m_58; float m_5c; float m_60; float m_64; long long m_68; long long m_70;
+#else   // MS2_GMS2
+    float m_58; float m_5c; float m_60; long long m_68; long long m_70;
+#endif  // !MS2_GMS2
 
     // 0x141338ba0 (emitted by uipcinfodialog.cpp): m_00 starts at 1, the rest is cleared (m_5c is a float field, filled by UIPCInfoDialog::FUN_141335290)
     Unk_DefenseScore()
         : m_00(1), m_08(0), m_10(0), m_18(0), m_20(0), m_28(0), m_30(0), m_38(0), m_3c(0), m_40(0), m_44(0), m_48(0), m_4c(0),
+#ifndef MS2_GMS2
           m_50(0), m_54(0), m_58(0), m_5c(0), m_60(0), m_64(0), m_68(0), m_70(0)
+#else   // MS2_GMS2
+          m_50(0), m_54(0), m_58(0), m_5c(0), m_60(0), m_68(0), m_70(0)
+#endif  // !MS2_GMS2
     {
     }
 };
 
+
+#ifdef MS2_GMS2
+// The cost record the remake formulas fill: only its ingredient list is known.
+class Unk_RemakeCost : public CPtred
+{
+public:
+    MS2Ptr<CIngredientContainer> m_spIngredients;   // +0x18
+};
+#endif  // MS2_GMS2
 class CLua
 {
 public:
@@ -96,10 +113,40 @@ public:
     // the calc* formulas of common.lua
     float CalcMsiR(long long a, int unused);
     float CalcRmsiR(long long a);
+#ifndef MS2_GMS2
     float CalcPcAsiR(long long a, float b);
+#endif  // !MS2_GMS2
     float CalcNpcAsiR(long long a, float b);
+#ifndef MS2_GMS2
     float FUN_1406747a0(int nJob, long long a, long long b, long long c, long long d, long long e);
     float FUN_140674a70(long long a, float f, long long b);
+#else   // MS2_GMS2
+    float CalcPcAsiR(long long a, float b, int nMapType);
+    float CalcNpcCap(long long a, long long b, long long c);
+    float CalcPcCap(int nJob, long long a, long long b, long long c, long long d, float e, int nLevel);
+    float CalcCad(float a, int nLevel);
+    bool CalcItemRemakeIngredient(int a, int b, int c, unsigned short d, Unk_RemakeCost* pCost);
+    bool CalcPetRemakeIngredient(int a, int b, unsigned c, Unk_RemakeCost* pCost);
+    bool CalcGemStonePutOffPrice(int a, unsigned short b, int c, int* pTag, int* pCount);
+    bool CalcItemSocketUnlockIngredient(int a, int b, unsigned short c, unsigned d, int e, CIngredientContainer& rList);
+    bool CalcItemSocketTransferPrice(int a, int b, int* pTag, int* pCount);
+    void CalcEnchantExpGainExp(unsigned short a, int b, int c, int d, int* pExp);
+    void CalcEnchantExpGainExpNew(unsigned short a, int b, int c, int d, int* pExp);
+    void CalcItemLevel(float a, int b, int c, int d, unsigned e, int* pBase, int* pBonus);
+    int CalcSurvivalRating(int a, int b, int c);
+    int CalcSurvivalExp(int a, int b, int c, int d, float e, float f);
+    int CalcSurvivalCoin(int a, int b, int c, int d, int* pA, int* pB, int* pC);
+    int CalcSurvivalCharacterExp(int a, int b, int c, int d, int e);
+    float CalcSurvivalAdventureFactor(int a, int b, int c, int d);
+    bool CalcSurvivalMatchingInfo(int a, int* pA, int* pB, int b);
+    int CalcSurvivalObservingExp(int a, int b);
+    int CalcSurvivalObservingCoin(int a, int b, int* pA, int* pB, int* pC);
+    int CalcSurvivalObservingCharacterExp(int a, int b, int c);
+    float CalcSurvivalObservingAdventureFactor(int a, int b);
+    void CalcOptionRange(const char* pszName, int a, unsigned b, int c, int d, float e, int f, unsigned g, int h, float* pMin, float* pMax);
+    void CalcOptionRange(const char* pszName, int a, unsigned b, int c, int d, float e, int f, unsigned g, int h, long long* pMin, long long* pMax);
+    float CalcJmiR(long long a);
+#endif  // !MS2_GMS2
     long long CalcMarketRegisterFee(int a, const CString& str);
     bool CalcMarketSellPriceMinMaxMusicScore(const CString& str, long long* pMin, long long* pMax);
     long long CalcBlackMarketBuyFeeCost(long long a, int b, int c, int d);
@@ -129,7 +176,7 @@ public:
     bool CalcItemSocketMaxCount(int a, int b, unsigned short c, int d, int* pOut);
     unsigned int CalcGatheringReceipeRewardItemCount(unsigned int a, unsigned int b, unsigned int c);
     unsigned int CalcCraftReceipeRequireItemCount(unsigned int a, unsigned int b, unsigned int c);
-    double CalcGatheringObjectgSuccessProp(unsigned int a, unsigned int b, unsigned int c);
+    double CalcGatheringObjectgSuccessProp(unsigned int a, unsigned int b, unsigned int c /*GMS2 c, int nFactor*/);
     unsigned int CalcGatheringObjectgMaxCount(unsigned int a, unsigned int b);
     unsigned int CalcGatheringActionCount(float f, unsigned int a, unsigned int b, unsigned int c, unsigned int d);
     void CalcOHItemAdditionalLevel(unsigned int a, unsigned int b, unsigned int c, unsigned int d, int* pOut1, int* pOut2);

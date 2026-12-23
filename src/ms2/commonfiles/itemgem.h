@@ -137,14 +137,23 @@ enum GemType
     GEM_META = 12,
 };
 
+#ifdef MS2_GMS2
+struct ItemGem;     // placeholder/citemdata_gms2.h: the <gem> element of an item
+#endif  // MS2_GMS2
+
 // RTTI .?AVCGemBase@@, 0x20 bytes, vftable 0x142d62a28 (12 slots).
 class CGemBase : public CPtred
 {
 public:
+#ifndef MS2_GMS2
     CGemBase(int nType, int nGemId);                                // 0x1405a3940
+#else   // MS2_GMS2
+    CGemBase(const ItemGem& kGem);
+    CGemBase(int nType, const CString& strGemId);
+#endif  // !MS2_GMS2
     virtual ~CGemBase();                                            //  0 0x1405a39a0 (??_G 0x1405a8fa0)
     virtual int vfunc_1();                                          //  1 0x1405a39d0 the gem type
-    int GetGemId();                                            // 0x1405a39f0 the gem id
+    int /*GMS2 CString*/ GetGemId();                                            // 0x1405a39f0 the gem id
     virtual void vfunc_2(COutputStream& stream);                    //  2 0x1405a3a10 write the payload
     virtual void vfunc_3(CInputStream& stream);                     //  3 0x1405a3a30 read the payload
     virtual MS2Ptr<CGemBase> vfunc_4();                             //  4 0x1405a3a50 clone
@@ -157,7 +166,11 @@ public:
     virtual CStringW vfunc_11();                                    // 11 0x1405a3bc0
 
     int m_nType;                                                    // +0x18
+#ifndef MS2_GMS2
     int m_nGemId;                                                   // +0x1c
+#else   // MS2_GMS2
+    CString m_strGemId;                                             // +0x20 the property of the <gem> element, a number for most types
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGemBase, 0x20);
 
@@ -165,7 +178,11 @@ MS2_CHECK_SIZE(CGemBase, 0x20);
 class CGemTransparency : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemTransparency(int nType, int nGemId);                        // 0x1405a3c10
+#else   // MS2_GMS2
+    CGemTransparency(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemTransparency(const CGemTransparency& o);                    // 0x1405a3e90
     virtual ~CGemTransparency();                                    //  0 0x1405a3ee0 (??_G 0x1405a9260)
     virtual int vfunc_1() { return 1; }                             //  1 0x1405a9aa0
@@ -185,7 +202,11 @@ MS2_CHECK_SIZE(CGemTransparency, 0x48);
 class CGemChatBalloon : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemChatBalloon(int nType, int nGemId);                         // 0x1405a4770
+#else   // MS2_GMS2
+    CGemChatBalloon(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemChatBalloon(const CGemChatBalloon& o);                      // 0x1405a47c0
     virtual ~CGemChatBalloon();                                     //  0 0x1405a4810 (??_G 0x1405a9020)
     virtual int vfunc_1() { return 3; }                             //  1 0x1405a9a70
@@ -201,7 +222,11 @@ MS2_CHECK_SIZE(CGemChatBalloon, 0x20);
 class CGemNametag : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemNametag(int nType, int nGemId);                             // 0x1405a4cd0
+#else   // MS2_GMS2
+    CGemNametag(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemNametag(const CGemNametag& o);                              // 0x1405a4d20
     virtual ~CGemNametag();                                         //  0 0x1405a4d70 (??_G 0x1405a9160)
     virtual int vfunc_1() { return 4; }                             //  1 0x1405a9a90
@@ -215,7 +240,11 @@ MS2_CHECK_SIZE(CGemNametag, 0x20);
 class CGemTombStone : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemTombStone(int nType, int nGemId);                           // 0x1405a51d0
+#else   // MS2_GMS2
+    CGemTombStone(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemTombStone(const CGemTombStone& o);                          // 0x1405a5240
     virtual ~CGemTombStone();                                       //  0 0x1405a52d0 (??_G 0x1405a9220)
     virtual MS2Ptr<CGemBase> vfunc_4();                             //  4 0x1405a5310
@@ -230,7 +259,11 @@ MS2_CHECK_SIZE(CGemTombStone, 0x38);
 class CGemSwim : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemSwim(int nType, int nGemId);                                // 0x1405a5530
+#else   // MS2_GMS2
+    CGemSwim(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemSwim(const CGemSwim& o);                                    // 0x1405a55a0
     virtual ~CGemSwim();                                            //  0 0x1405a5630 (??_G 0x1405a91e0)
     virtual MS2Ptr<CGemBase> vfunc_4();                             //  4 0x1405a5670
@@ -245,7 +278,11 @@ MS2_CHECK_SIZE(CGemSwim, 0x38);
 class CGemDamageFont : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemDamageFont(int nType, int nGemId);                          // 0x1405a5870
+#else   // MS2_GMS2
+    CGemDamageFont(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemDamageFont(const CGemDamageFont& o);                        // 0x1405a58c0
     virtual ~CGemDamageFont();                                      //  0 0x1405a5910 (??_G 0x1405a9060)
     virtual MS2Ptr<CGemBase> vfunc_4();                             //  4 0x1405a5940
@@ -256,7 +293,11 @@ MS2_CHECK_SIZE(CGemDamageFont, 0x20);
 class CGemFishing : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemFishing(int nType, int nGemId);                             // 0x1405a5a50
+#else   // MS2_GMS2
+    CGemFishing(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemFishing(const CGemFishing& o);                              // 0x1405a5aa0
     virtual ~CGemFishing();                                         //  0 0x1405a5b00 (??_G 0x1405a90e0)
     virtual MS2Ptr<CGemBase> vfunc_4();                             //  4 0x1405a5b30
@@ -269,7 +310,11 @@ MS2_CHECK_SIZE(CGemFishing, 0x28);
 class CGemCharEffect : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemCharEffect(int nType, int nGemId);                          // 0x1405a5c00
+#else   // MS2_GMS2
+    CGemCharEffect(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemCharEffect(const CGemCharEffect& o);                        // 0x1405a5c90
     virtual ~CGemCharEffect();                                      //  0 0x1405a5d20 (??_G 0x1405a8fe0)
     virtual int vfunc_1() { return 7; }                             //  1 0x1405a9a60
@@ -287,7 +332,11 @@ MS2_CHECK_SIZE(CGemCharEffect, 0x68);
 class CGemAutoMastery : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemAutoMastery(int nType, int nGemId);                         // 0x1405a62f0
+#else   // MS2_GMS2
+    CGemAutoMastery(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemAutoMastery(const CGemAutoMastery& o);                      // 0x1405a6340
     virtual ~CGemAutoMastery();                                     //  0 0x1405a6390 (??_G 0x1405a8f60)
     virtual MS2Ptr<CGemBase> vfunc_4();                             //  4 0x1405a63c0
@@ -297,7 +346,11 @@ MS2_CHECK_SIZE(CGemAutoMastery, 0x20);
 class CGemEffect : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemEffect(int nType, int nGemId);                              // 0x1405a6470
+#else   // MS2_GMS2
+    CGemEffect(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemEffect(const CGemEffect& o);                                // 0x1405a64e0
     virtual ~CGemEffect();                                          //  0 0x1405a6560 (??_G 0x1405a90a0)
     virtual int vfunc_1() { return 10; }                            //  1 0x1405a9a80
@@ -314,7 +367,11 @@ MS2_CHECK_SIZE(CGemEffect, 0x38);
 class CGemPetSkin : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemPetSkin(int nType, int nGemId);                             // 0x1405a69d0
+#else   // MS2_GMS2
+    CGemPetSkin(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemPetSkin(const CGemPetSkin& o);                              // 0x1405a6a40
     virtual ~CGemPetSkin();                                         //  0 0x1405a6ab0 (??_G 0x1405a91a0)
     virtual void vfunc_2(COutputStream& stream);                    //  2 0x1405a6b90
@@ -332,7 +389,11 @@ MS2_CHECK_SIZE(CGemPetSkin, 0x28);
 class CGemMeta : public CGemBase
 {
 public:
+#ifndef MS2_GMS2
     CGemMeta(int nType, int nGemId);                                // 0x1405a6db0
+#else   // MS2_GMS2
+    CGemMeta(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     CGemMeta(const CGemMeta& o);                                    // 0x1405a6e00
     virtual ~CGemMeta();                                            //  0 0x1405a6e50 (??_G 0x1405a9120)
     virtual MS2Ptr<CGemBase> vfunc_4();                             //  4 0x1405a6e80
@@ -355,7 +416,11 @@ public:
     virtual int vfunc_7(PC* pPC, MS2Ptr<CItem> spItem);             //  7 0x1405a7b50 remove
     virtual void vfunc_8();                                         //  8 0x1405a7c10
     void SetGem(MS2Ptr<CGemBase> spGem);                     // 0x1405aa540 take over a gem
+#ifndef MS2_GMS2
     bool CreateGem(int nType, int nGemId);                      // 0x1405a7020 create the gem of a type
+#else   // MS2_GMS2
+    bool CreateGem(const ItemGem& kGem);
+#endif  // !MS2_GMS2
     int FUN_1405a7c60();                                            // 0x1405a7c60
     CString FUN_1405a7cc0();                                        // 0x1405a7cc0
     CStringW FUN_1405a7d60();                                       // 0x1405a7d60
@@ -364,3 +429,20 @@ public:
     MS2Ptr<CGemBase> m_spGem;                                       // +0x18
 };
 MS2_CHECK_SIZE(CItemGem, 0x28);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_CItemGem__SetGem
+inline void CItemGem::SetGem(MS2Ptr<CGemBase> spGem)
+{
+    m_spGem = spGem;
+}
+#endif
+
+#ifndef MS2_GMS2_SKIP_CItemGem__GetGem
+inline MS2Ptr<CGemBase> CItemGem::GetGem()
+{
+    return m_spGem;
+}
+#endif
+#endif  // MS2_GMS2

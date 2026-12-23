@@ -101,6 +101,10 @@
 #include "ms2/placeholder/cugcmanager.h"
 #include "ms2/placeholder/cinputkeyhandler.h"
 #include "ms2/commonfiles/commonstringtable.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/luautil.h"
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/commonfiles/itemgift.h"
 #include "ms2/ms2format.h"
@@ -124,6 +128,10 @@ enum TiXmlEncoding { TIXML_ENCODING_UNKNOWN, TIXML_ENCODING_UTF8, TIXML_ENCODING
 #endif
 class TiXmlParsingData;
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 
 
 
@@ -189,6 +197,10 @@ CString FUN_14016a600(const wchar_t* psz, int nCodePage);       // wide -> multi
 CString FUN_140719530(unsigned __int64 n);
 int FUN_1419771b0(ASObj& obj, const MS2Ptr<CGuildMember>& spMember);   // fill a member row
 int FillPvpSeasonHistoryRow(ASObj& obj, const MS2Ptr<CGuildPVPSeasonHistoryData>& spHistory);
+
+#ifdef MS2_GMS2
+inline int FillPvpSeasonHistoryRow(ASObj& obj, const MS2Ptr<CGuildPVPSeasonHistoryData>& spHistory);
+#endif  // MS2_GMS2
 CStringW FormatTimeSpan(CTimeSpan span, bool b1, bool b2, bool b3, bool b4);  // FormatTimeSpan
 CStringW StringFormat(const wchar_t* psz);                      // StringFormat
 CStringW FUN_141b708a0(unsigned nSeconds, bool bShowSeconds);   // a duration text
@@ -229,6 +241,14 @@ template <class T> T* Unk_GetUI(int nUiType);
 struct Unk_GdConfig { char m_pad[8]; CContentShutdown m_flags; };
 struct Unk_BanConfig* FUN_14025e7b0();                          // global client config
 MS2Ptr<AScript> FUN_1409e7dc0(int nLayer, const Scaleform::GFx::Value& v);   // wrap an AS object
+
+#ifdef MS2_GMS2
+inline MS2Ptr<AScript> FUN_1409e7dc0(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<AScript> sp(new ASObj(v, nMovieId));
+    return sp;
+}
+#endif  // MS2_GMS2
 void ShowBlockNotice(const BlockPtr& spBlock, int nAction, unsigned __int64 n);   // the blocked-action notice
 // The guild storage items (CGuildStorage::f18, opaque in guilddef_1.h): std::map<(item id, rank), ItemEntity> (see
 // CGuildStorage::FUN_1404cc210, which builds the key from vfunc_o18_0 / vfunc_o18_1).
@@ -259,6 +279,15 @@ private:
 void* FindGuildDialog(int nUIType);   // C3: the real return type; callers cast to UIGuildDialog                      // Unk_GetUI<UIGuildDialog>
 unsigned __int64 FUN_140718350(const CString& str);             // string -> id
 CString FUN_1407185b0(const CString& str);                      // ConvertTo<CString>
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiwebbrowser.h"
+MS2_GMS2_FIND_UI_CALLED(UIGameRankingDialog*, FUN_140b2d030, UIGameRankingDialog, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
+template <> MS2_GMS2_FIND_UI_CALLED(UIDungeonRoomDialog*, Unk_GetUI<UIDungeonRoomDialog>, UIDungeonRoomDialog, int)
+MS2_GMS2_FIND_UI(void*, FindGuildDialog, UIGuildDialog, int)
+#endif  // MS2_GMS2
 
 // ---- the dialog ----
 
@@ -371,9 +400,20 @@ void UIGuildDialog::vfunc_26()
 void UIGuildDialog::OnLoadComplete()
 {
     UIDialog::OnLoadComplete();
+
+#ifdef MS2_GMS2
+    FUN_1419260d0("m_webGuideButton", 0);
+#endif  // MS2_GMS2
     if (m_30.get())
     {
-        InitializeGuildDialog();
+
+#ifdef MS2_GMS2
+        if (CGuildManager::GetInstance()->IsInGuild())
+            m_30->Invoke("showGuildDialog", 1);
+        else
+            m_30->Invoke("showGuildDialog", 0);
+#endif  // MS2_GMS2
+        InitializeGuildDialog /*GMS2 InitializePages*/();
         if (CGuildManager::GetInstance()->IsInGuild())
         {
             if (MS2Ptr<ASButtonBar> spCategory = GetChild<ASButtonBar>("m_category"))
@@ -388,7 +428,11 @@ void UIGuildDialog::OnLoadComplete()
         {
             CGuildManager::GetInstance()->SendGuildMode87(1);
         }
+#ifndef MS2_GMS2
         if (CFeatureManager::GetInstance()->IsFeatureEnabled(0x110) == 1)
+#else   // MS2_GMS2
+        if (!CFeatureManager::GetInstance()->IsFeatureEnabled(0x80))
+#endif  // !MS2_GMS2
         {
             if (MS2Ptr<ASMovieClip> spIcon = m_30->FUN_1409b4560("m_championshipIcon"))
             {
@@ -509,6 +553,7 @@ void UIGuildDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const CString& strM
                 return;
             int nPrevExp = CGuildXmlData::GetInstance()->GetAccumExp(nLevel - 1);
             int nNextExp = CGuildXmlData::GetInstance()->GetAccumExp(nLevel);
+#ifndef MS2_GMS2
             int nNeed = nNextExp - nPrevExp;
             int nHave = nExp - nPrevExp;
             CStringW strText;
@@ -527,6 +572,9 @@ void UIGuildDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const CString& strM
             {
                 strText = FUN_14028dfa0<int, int>(L"s_guild_ui_info_guild_exp", nHave, nNeed);
             }
+#else   // MS2_GMS2
+            CStringW strText = FUN_14028dfa0<int, int>(L"s_guild_ui_info_guild_exp", nExp - nPrevExp, nNextExp - nPrevExp);
+#endif  // !MS2_GMS2
             if (CGuildXmlData::GetInstance()->GetMaxLevel() == nLevel)
             {
                 CStringW strKey(L"s_guild_ui_info_guild_exp_max");
@@ -592,6 +640,13 @@ int UIGuildDialog::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
                     CGuildManager::GetInstance()->SendGuildMode63(m_strName);
                     m_strName = "";
                 }
+
+#ifdef MS2_GMS2
+                else if (strTag.Find(L"extendCapacity") == 0)
+                {
+                    CGuildManager::GetInstance()->SendExtendCapacity();
+                }
+#endif  // MS2_GMS2
                 else if (strTag.Find(L"sendMail") == 0)
                 {
                     OnSendMail();
@@ -773,6 +828,29 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
         }
         return 1;
     }
+
+#ifdef MS2_GMS2
+    else if (_stricmp("OnExtendCapacity", szMethod) == 0)
+    {
+        if (CFeatureManager::GetInstance()->IsFeatureEnabled(0x80) == true)
+            return 1;
+        int nCapacity = CGuildManager::GetInstance()->GetCapacity();
+        int nNext = ((CLua*)GetLuaClient())->CalcGetExtendCapacity(nCapacity);
+        int nPrice = (int)((CLua*)GetLuaClient())->CalcGetExtendCapacityPrice(nCapacity);
+        if (nNext <= 0 || nPrice <= 0)
+        {
+            ShowMessageBox(GetStringCommon(0x3f1), 0, 0, CStringW(L""));
+            return 1;
+        }
+        if (!CGuildManager::GetInstance()->CanExtendCapacity())
+        {
+            ShowMessageBox(GetStringCommon(0x3f1), 0, 0, CStringW(L""));
+            return 1;
+        }
+        ShowMessageBox(FormatStringId<int, int>(0x3f0, nPrice, nNext), 1, static_cast<IMessageListener*>(this), CStringW(L"extendCapacity"));
+        return 1;
+    }
+#endif  // MS2_GMS2
     else if (_stricmp("OnChangePropensity", szMethod) == 0)
     {
         unsigned nPropensity = CGuildManager::GetInstance()->GetPropensity();
@@ -1249,8 +1327,8 @@ void UIGuildDialog::FUN_141968140(CInPacket& packet)
     int nMode = packet.ReadUInt8();
     switch (nMode)
     {
-    case 0x76:
-    case 0x77:
+    case 0x76 /*GMS2 0x73*/:
+    case 0x77 /*GMS2 0x74*/:
         UpdateEventButtons();
         break;
     }
@@ -1463,10 +1541,13 @@ void UIGuildDialog::OpenCategoryPage(const CStringW& strCategory)
         CreateStoragePage();
     else if (strCategory == L"Raid")
         CreateRaidPage();
+#ifndef MS2_GMS2
     else if (strCategory == L"ChampionShip")
         CreateChampionshipPage();
     else if (strCategory == L"ChampionShipHistroy")
         CreatePvpHistoryPage();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     ShowCategoryPage(strCategory);
 }
 
@@ -1497,10 +1578,13 @@ void UIGuildDialog::ShowCategoryPage(const CStringW& strCategory)
         SetPageVisible(m_storagePage, true);
     else if (strCategory == L"Raid")
         SetPageVisible(m_raidPage, true);
+#ifndef MS2_GMS2
     else if (strCategory == L"ChampionShip")
         SetPageVisible(m_championshipPage, true);
     else if (strCategory == L"ChampionShipHistroy")
         SetPageVisible(m_pvpHistoryPage, true);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 
 // @0x141969870
@@ -1527,8 +1611,11 @@ void UIGuildDialog::HideAllPages()
     SetPageVisible(m_raidPage, false);
     SetPageVisible(m_acceptRequestPage, false);
     SetPageVisible(m_managePage, false);
+#ifndef MS2_GMS2
     SetPageVisible(m_championshipPage, false);
     SetPageVisible(m_pvpHistoryPage, false);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 
 // @0x141969d10
@@ -1610,6 +1697,7 @@ void UIGuildDialog::CreateManagePage()
 // @0x14196a320
 void UIGuildDialog::CreateChampionshipPage()
 {
+#ifndef MS2_GMS2
     if (!CGameRule::GetInstance()->IsGuildChampionshipOpen())
         return;
     if (EnsurePageCreated("guild_champion_ship_page", m_championshipPage))
@@ -1617,14 +1705,48 @@ void UIGuildDialog::CreateChampionshipPage()
         UpdateChampionshipInfo();
         UpdateChampionshipRating();
     }
+#else   // MS2_GMS2
+    EnsurePageCreated("guild_champion_ship_page", m_championshipPage);
+    if (m_championshipPage.get() != 0)
+    {
+        bool bInform = reinterpret_cast<bool&>(reinterpret_cast<Unk_GoEtc*>(CGameOption::GetInstance()->GetEtc())->m_n00);
+        m_championshipPage->Invoke("SetInformArena", bInform);
+        CStringW strTitle;
+        CStringW strPeriod;
+        Unk_GuildSeason* pSeason = CGuildManager::GetInstance()->GetSeason();
+        if (pSeason->id != 0)
+        {
+            strTitle = pSeason->name;
+            CMsTime tBegin(pSeason->begin);
+            CMsTime tEnd(pSeason->end);
+            CStringW strBegin = FUN_14083bdc0(tBegin, 1, L"/", L":");
+            CStringW strEnd = FUN_14083bdc0(tEnd, 1, L"/", L":");
+            strPeriod = StringFormat<CStringW, CStringW>(L"{0} ~ {1}", strBegin, strEnd);
+        }
+        if (MS2Ptr<ASTextField> spTitle = m_championshipPage->FUN_1409b4620("m_titleText"))
+            spTitle->SetTextW(strTitle);
+        if (MS2Ptr<ASTextField> spPeriod = m_championshipPage->FUN_1409b4620("m_periodText"))
+            spPeriod->SetTextW(strPeriod);
+        UpdateBelongGuildText();
+        if (m_bLoading)
+        {
+            FUN_141974640();
+            m_bLoading = false;
+        }
+    }
+    UpdateChampionshipRating();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14196a320, UIGuildDialog, CreateChampionshipPage, 137, 0xB229D7A4);
 
 // @0x14196a3b0
 void UIGuildDialog::CreatePvpHistoryPage()
 {
+#ifndef MS2_GMS2
     if (!CGameRule::GetInstance()->IsGuildChampionshipOpen())
         return;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     if (EnsurePageCreated("guild_pvp_history_page", m_pvpHistoryPage))
         CGuildManager::GetInstance()->RequestPvpHistoryAndSeason();
 }
@@ -1670,10 +1792,26 @@ void UIGuildDialog::CreateEventPage()
 {
     if (EnsurePageCreated("UIGuildDialog_EventPage", m_eventPage))
     {
+#ifndef MS2_GMS2
         do{m_eventPage->FUN_140bc71c0("m_guildEventVsGame",m_eventVsGame);if(m_eventVsGame==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(731),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+        do{m_eventPage->FUN_140bc71c0("m_guildEventVsGame",m_eventVsGame);if(m_eventVsGame==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         do{m_eventVsGame->FUN_140bbe640("m_guildEventVsGameRegisterButton",m_button368);if(m_button368==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(732),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+        do{m_eventVsGame->FUN_140bbe640("m_guildEventVsGameRegisterButton",m_button368);if(m_button368==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         do{m_eventVsGame->FUN_140bbe640("m_guildEventVsGameUnregisterButton",m_button378);if(m_button378==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(733),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+        do{m_eventVsGame->FUN_140bbe640("m_guildEventVsGameUnregisterButton",m_button378);if(m_button378==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         do{m_eventVsGame->FUN_140bc71c0("m_guildEventImageArea",m_eventImageArea);if(m_eventImageArea==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(734),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+        do{m_eventVsGame->FUN_140bc71c0("m_guildEventImageArea",m_eventImageArea);if(m_eventImageArea==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
         m_eventLoader.AssignRaw(new ASLoader(2));
         m_eventImageArea->AddChild((*m_eventLoader).FUN_1422bb890());
         m_button368->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIGuildDialog::OnEventRegisterClick), 0);
@@ -1713,6 +1851,7 @@ void UIGuildDialog::CreateRaidPage()
 }
 MS2_REPLACE_METHOD(0x14196b1d0, UIGuildDialog, CreateRaidPage, 115, 0xF5EDBD8F);
 
+#ifndef MS2_GMS2
 // @0x14196b250
 void UIGuildDialog::SetupCategory()
 {
@@ -1737,6 +1876,8 @@ void UIGuildDialog::ShowGuildDialog()
     else
         m_30->Invoke("showGuildDialog", 0);
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x14196b3a0
 void UIGuildDialog::FUN_14196b3a0()
@@ -2126,6 +2267,7 @@ void UIGuildDialog::FUN_141973220()
     m_raidPage->InvokeWithArray("setHistory", arrHistory);
 }
 
+#ifndef MS2_GMS2
 // @0x141973610
 void UIGuildDialog::UpdateChampionshipInfo()
 {
@@ -2158,15 +2300,36 @@ void UIGuildDialog::UpdateChampionshipInfo()
         }
     }
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+__forceinline void UIGuildDialog::ShowAttendBackground()
+{
+    if (CFeatureManager::GetInstance()->IsFeatureEnabled(0x80))
+    {
+        MS2Ptr<ASMovieClip> spAttend = GetChild<ASMovieClip>("m_attendBG");
+        if (spAttend != NULL)
+        {
+            bool bAttend = CGuildManager::GetInstance()->CanAttend();
+            spAttend->vfunc_4(bAttend);
+        }
+    }
+}
+#endif  // MS2_GMS2
 
 // @0x141973a70
 void UIGuildDialog::UpdateAttendBackground()
 {
+#ifndef MS2_GMS2
     MS2Ptr<ASMovieClip> spAttend = GetChild<ASMovieClip>("m_attendBG");
     if (spAttend == NULL)
         return;
     bool bAttend = CGuildManager::GetInstance()->CanAttend();
     spAttend->vfunc_4(bAttend);
+#else   // MS2_GMS2
+    ShowAttendBackground();
+#endif  // !MS2_GMS2
 }
 
 // @0x14196e590
@@ -2641,6 +2804,11 @@ void UIGuildDialog::FUN_141975c80()
 // @0x141972520
 void UIGuildDialog::UpdateStoragePage()
 {
+
+#ifdef MS2_GMS2
+    if (!CFeatureManager::GetInstance()->IsFeatureEnabled(0x80))      // the guild system
+        return;
+#endif  // MS2_GMS2
     if (m_storagePage == NULL)
         return;
     // CGuildStorage keeps the item map opaque (Unk_GuildMapA); view it as the map it is.
@@ -2676,6 +2844,11 @@ void UIGuildDialog::UpdateStoragePage()
 // @0x1419729d0
 void UIGuildDialog::UpdateStorageHistory()
 {
+
+#ifdef MS2_GMS2
+    if (!CFeatureManager::GetInstance()->IsFeatureEnabled(0x80))
+        return;
+#endif  // MS2_GMS2
     if (m_storagePage == NULL)
         return;
     // CGuildStorage keeps the history deque opaque (Unk_GuildMapC); view it as the deque it is.
@@ -2881,7 +3054,11 @@ void UIGuildDialog::ShowChampionGuildConfirm()
     Unk_GuildSeason* pSeason = CGuildManager::GetInstance()->GetSeason();
     CStringW strSeason(pSeason->name);
     if (CGameRule::GetInstance()->IsGuildChampionshipOpen())
+#ifndef MS2_GMS2
         strSeason = pSeason->name;
+#else   // MS2_GMS2
+        strSeason = CGuildManager::GetInstance()->GetSeason()->name;
+#endif  // !MS2_GMS2
     CStringW strMsg = FormatStringId<CStringW, CStringW>(0x3fa, strSeason, strGuild);
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x1f, strMsg, static_cast<IMessageListener*>(this), CStringW(L"checkChampionGuild"));
     if (spBox.get() != 0)
@@ -2941,9 +3118,23 @@ bool UIGuildDialog::OnUpgradeNpcConfirm(int nResult, const CMsgBoxData& box)
 }
 MS2_REPLACE_METHOD(0x141974c90, UIGuildDialog, OnUpgradeNpcConfirm, 68, 0x04837610);
 
+#ifdef MS2_GMS2
+__forceinline void UIGuildDialog::InitializePages()
+{
+    if (m_30.IsNull())
+        return;
+    SetMasterInfo();
+    SetGradeInfo();
+    FUN_141975620();
+    FUN_14196b3a0();
+    ShowAttendBackground();
+}
+#endif  // MS2_GMS2
+
 // @0x141974ce0
 void UIGuildDialog::InitializeGuildDialog()
 {
+#ifndef MS2_GMS2
     if (m_30.IsNull())
         return;
     FUN_1419260d0("m_webGuideButton", 0);
@@ -2954,6 +3145,9 @@ void UIGuildDialog::InitializeGuildDialog()
     FUN_141975620();
     FUN_14196b3a0();
     UpdateAttendBackground();
+#else   // MS2_GMS2
+    InitializePages();
+#endif  // !MS2_GMS2
 }
 
 // @0x141974d90
@@ -2969,6 +3163,16 @@ bool UIGuildDialog::OnChangeNotify(const CStringW& strText)
         return false;
     return CGuildManager::GetInstance()->FUN_1413b7c70(1, strText);
 }
+
+#ifdef MS2_GMS2
+// buy the next capacity step ("extendCapacity")
+// @gms 0x140d75960 ?OnExtendCapacity@UIGuildDialog@@QEAA_NXZ
+bool UIGuildDialog::OnExtendCapacity()
+{
+    CGuildManager::GetInstance()->SendExtendCapacity();
+    return true;
+}
+#endif  // MS2_GMS2
 
 // @0x141974e70
 bool UIGuildDialog::OnChangeMemo(const CStringW& strName)
@@ -3278,7 +3482,7 @@ void UIGuildDialog::FUN_141976e00(CString strXml)
 }
 
 // @0x141977050 (split "id,mark:id,mark" into pairs)
-void FUN_141977050(CStringW& strText, std::vector<std::pair<int, CStringW>>& out)
+void /*GMS2 __declspec(noinline) void*/ FUN_141977050(CStringW& strText, std::vector<std::pair<int, CStringW>>& out)
 {
     std::vector<CStringW> arrEntries;
     FUN_140988d60(strText, arrEntries, L":");

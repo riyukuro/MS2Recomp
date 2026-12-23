@@ -42,9 +42,16 @@
 #include "ms2/commonfiles/itemgift.h"
 #include "ms2/placeholder/mstime.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // Unit-local declarations; the unidentified names describe uses rather than original class names.
 // The AScript child binder for ASLabel is a COMDAT of this unit (explicit specialization, defined last).
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASLabel> AScript::FUN_140bbe640<ASLabel>(const CString&, MS2Ptr<ASLabel>&);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 class CInputStream;
 template <class T> CInputStream& operator>>(CInputStream& in, std::vector<T>& vec);   // C3: def in gameeventcontext
 class CInPacket { public: void* p0; Unk_OSInput stream; };   // C3: the stream is os.h's Unk_OSInput
@@ -182,10 +189,17 @@ public:
     virtual short vfunc_78();
 };
 void* GetRewardContentsTable();   // TSingleton<RewardContentsTable>::GetInstance
+#ifndef MS2_GMS2
 #define WC_BIND(name, member, line) do { \
     m_30->FUN_140bbe640(name, member); \
     if (member == NULL) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(line), __FUNCTION__)); \
 } while (0)
+#else   // MS2_GMS2
+#define WC_BIND(name, member, line) do { \
+    m_30->FUN_140bbe640(name, member); \
+    if (member == NULL) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); \
+} while (0)
+#endif  // !MS2_GMS2
 
 // @0x140fe9d00
 UIWorldChampionRewardDialog::UIWorldChampionRewardDialog()
@@ -212,7 +226,11 @@ void UIWorldChampionRewardDialog::OnLoadComplete() {
     for (std::vector<MS2Ptr<ASMovieClip>>::const_iterator end = slots.end(), it = slots.begin(); it != end; ++it) {
         MS2Ptr<ASMovieClip> slot = *it;
         MS2Ptr<ASButton> button = slot->FUN_140acce30<ASButton>("m_levelButton");
+#ifndef MS2_GMS2
         if (button == NULL) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(49), __FUNCTION__));
+#else   // MS2_GMS2
+        if (button == NULL) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
         m_stepSlotButtonVecotr.push_back(button);
         button->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIWorldChampionRewardDialog::OnStepClick), (void*)m_stepSlotButtonVecotr.size());
     }
@@ -222,7 +240,11 @@ void UIWorldChampionRewardDialog::OnLoadComplete() {
     WC_BIND("m_rewardTitle", m_title, 58);
     do {
         m_30->FUN_140bc71c0("m_rewardItemArea", m_area);
+#ifndef MS2_GMS2
         if (m_area == NULL) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(59), __FUNCTION__));
+#else   // MS2_GMS2
+        if (m_area == NULL) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while (0);
     m_prev->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIWorldChampionRewardDialog::OnPrevPageClick), 0);
     m_next->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIWorldChampionRewardDialog::OnNextPageClick), 0);
@@ -400,12 +422,15 @@ void UIWorldChampionRewardDialog::EnsureItemSlots(size_t count) {
 MS2_REPLACE_METHOD(0x140fec540, UIWorldChampionRewardDialog, EnsureItemSlots, 472, 0x92181C6C);
 #define MS2_ASCRIPT_INL_ASSERT(line, expression) \
     (void)((!!(expression)) || (_wassert(_CRT_WIDE(#expression), L"e:\\build\\kr\\22_04\\ms2code\\client\\gfxlib\\ascript.inl", (unsigned)(line)), 0))
+#ifndef MS2_GMS2
 // @0x140fecae0
 template <> MS2Ptr<ASLabel> AScript::FUN_140bbe640<ASLabel>(const CString& name, MS2Ptr<ASLabel>& outChild) {
     MS2_ASCRIPT_INL_ASSERT(0xd5, outChild == NULL);
     outChild = FUN_140c436d0<ASLabel>(name);
     return outChild;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 // @0x140fed2f0
 template MS2Ptr<ASLabel>::MS2Ptr();
 // @0x140fed370

@@ -1,0 +1,4 @@
+#kms	symbol	unit
+141632630	?FUN_141632630@@YAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEAV?$vector@HV?$allocator@H@std@@@std@@PEB_W@Z	client/ms2/partymanager.cpp
+14185d820	?FUN_14185d820@CTradeManagerEx@@	client/ms2/trademanagerex_1.cpp
+14185d7b0	?FUN_14185d7b0@CTradeManagerEx@@QEAAXXZ	client/ms2/trademanagerex_1.cpp

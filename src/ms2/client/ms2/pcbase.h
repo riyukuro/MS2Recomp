@@ -115,7 +115,7 @@ public:
     void Reset(unsigned nPos) { SetBit(nPos, false); }     // COMDAT 0x141682e20
     bool Any() const                                        // COMDAT 0x141682520
     {
-        for (int i = 1; i >= 0; i--) {
+        for (int /*GMS2 __int64*/ i = 1; i >= 0; i--) {
             if (m_bits[i] != 0)
                 return true;
         }
@@ -124,7 +124,11 @@ public:
     int Count() const                                       // COMDAT 0x141682780
     {
         int n = 0;
+#ifndef MS2_GMS2
         for (int i = 1; i >= 0; i--) {
+#else   // MS2_GMS2
+        for (__int64 i = 1; 0 <= i; i--) {
+#endif  // !MS2_GMS2
             for (unsigned char b = m_bits[i]; b != 0; b >>= 4)
                 n += "\0\1\1\2\1\2\2\3\1\2\2\3\2\3\3\4"[b & 0xf];
         }
@@ -136,7 +140,30 @@ class Unk_BitSet11 : public Unk_PCBaseFlags                 // unit_140d74b20's 
 {
 public:
     Unk_BitSet11();                                         // 0x140d75040
+
+#ifdef MS2_GMS2
+    Unk_BitSet11(int)
+    {
+        for (__int64 i = 1; 0 <= i; i--)     // `0 <= i` keeps the loop, `i >= 0` is unrolled
+            m_bits[i] = 0;
+    }
+#endif  // MS2_GMS2
 };
+
+#ifdef MS2_GMS2
+// Slot 69 of PCBase (0x228, vfunc_68) with the move as the by-value argument it is.
+class Unk_PCBaseMoveSlot
+{
+public:
+#define MS2_MOVE_SLOTS(n) virtual void s##n##0(); virtual void s##n##1(); virtual void s##n##2(); virtual void s##n##3(); \
+    virtual void s##n##4(); virtual void s##n##5(); virtual void s##n##6(); virtual void s##n##7(); virtual void s##n##8(); virtual void s##n##9();
+    MS2_MOVE_SLOTS(0) MS2_MOVE_SLOTS(1) MS2_MOVE_SLOTS(2) MS2_MOVE_SLOTS(3) MS2_MOVE_SLOTS(4) MS2_MOVE_SLOTS(5)
+#undef MS2_MOVE_SLOTS
+    virtual void s60(); virtual void s61(); virtual void s62(); virtual void s63(); virtual void s64();
+    virtual void s65(); virtual void s66(); virtual void s67(); virtual void s68();
+    virtual void Move(efd::Point3 kMove, double t, int b, unsigned c, int d);
+};
+#endif  // MS2_GMS2
 
 // 0xd40 bytes. vftable 0x142f4c6f0 (124 slots); CallbackObject vftable @+8 0x142f4cad8 (dtor thunk 0x14167f518,
 // overrides AnimActivated 0x14166bec0, TextKeyEvent 0x14166bf40, EndOfSequence 0x14166c550).
@@ -180,15 +207,24 @@ public:
     virtual int vfunc_57();                                 // 57  0x14166c7d0
     virtual int vfunc_58();                                 // 58  0x14166c7e0
     virtual void vfunc_59(int nState, StateData* pData, int nSub, int bForce);   // 59  0x14166c800
+#ifndef MS2_GMS2
     virtual CString vfunc_60();                             // 60  0x14166c9b0 (returns a literal; PC overrides)
     virtual int vfunc_61();                                 // 61  0x14166ca00
     virtual bool vfunc_62();                                // 62  0x14166ca10
+#endif  // !MS2_GMS2
     virtual int vfunc_63();                                 // 63  0x14166ce00
     virtual int vfunc_64();                                 // 64  0x14166cec0
     virtual int vfunc_65();                                 // 65  0x14166ced0
     virtual void vfunc_66(int n);                           // 66  0x14166cef0
     virtual void vfunc_67(efd::Point3* pDir, efd::Point3* pSide);   // 67  0x14166cf40 facing and side vectors
-    virtual bool vfunc_68(void* a, double t, int b, unsigned c, int d);  // 68 0x14166e100
+
+#ifdef MS2_GMS2
+    virtual bool gms_vfunc_65();                            // at rest and neither jumping nor on a lift
+    virtual void TurnTowardTargetYaw(float fTime);
+    virtual void SetTargetYaw(float fAngle);                // 67
+    virtual float FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir);
+#endif  // MS2_GMS2
+    virtual bool /*GMS2 void*/ vfunc_68(void* a, double t, int b, unsigned c, int d);  // 68 0x14166e100
     virtual int vfunc_69();                                 // 69  0x14166f9f0
     virtual Unk_PCBaseFxLib* vfunc_70();                    // 70  0x14166fa00
     virtual void vfunc_71(MS2Ptr<Unk_PCBaseFxSet> spSet);   // 71  0x14166fa30
@@ -210,6 +246,10 @@ public:
     virtual MS2Ptr<Unk_PCBaseComp_ac8> vfunc_87();          // 87  0x14166ffa0
     virtual UISwfEntity* vfunc_88();                        // 88  0x14166ffe0 (base: null; MyPC: its EP progress UI, m_unk_ad8)
     virtual float vfunc_89();                               // 89  0x141670450
+
+#ifdef MS2_GMS2
+    virtual void SetCurrentStat(int nType, __int64 nValue);
+#endif  // MS2_GMS2
     virtual void vfunc_90(void* p);                         // 90  0x141670a90
     virtual void vfunc_91(void* p);                         // 91  0x141670cd0
     virtual void vfunc_92(void* p);                         // 92  0x141670d10
@@ -225,17 +265,40 @@ public:
     // e.g. inventory 0x140a62d30 -> slot 102, skillslot 0x141765570 -> slot 100). CSkillRecord: RTTI, new(0x1c0).
     virtual void vfunc_100(MS2Ptr<CSkillRecord> skill, int n);           // 100 0x141672910
     virtual void vfunc_101(MS2Ptr<CSkillRecord> skill, int n, void* q);  // 101 0x141672de0
-    virtual bool vfunc_102(MS2Ptr<CSkillRecord> skill);                  // 102 0x141673890 (base: return true)
+    virtual bool /*GMS2 int*/ vfunc_102(MS2Ptr<CSkillRecord> skill /*GMS2 skill, int nRemap*/);                  // 102 0x141673890 (base: return true)
     virtual MS2Ptr<Unk_PCBaseComp_b18> vfunc_103();         // 103 0x1416738c0 (checks +0x8e8 list)
+#ifndef MS2_GMS2
     virtual MS2Ptr<CSkillRecord> vfunc_104(bool a, bool b, bool c);  // 104 0x1416739c0 (base: null; 3 bools per Ridee)
     virtual void vfunc_105(efd::Point3 kPos, void* b, void* c, int d);   // 105 0x141673a10 (kPos by value per Ridee)
+#else   // MS2_GMS2
+    virtual void vfunc_105(efd::Point3 kPos, void* b, void* c, int d);
+    virtual MS2Ptr<CSkillRecord> vfunc_104(int a, int b, int c);
+    virtual int FUN_141673b40(MS2Ptr<Unk_PCBaseComp_b18> spItem);
+#endif  // !MS2_GMS2
     virtual void vfunc_106(const efd::Point3& kMove, double dTime, int nFlags);   // 106 0x141674750 move by a delta
     virtual void vfunc_107(MS2Ptr<CDamageRecord> spRecord, float fScale); // 107 0x141674020 knock-back from a hit
+
+#ifdef MS2_GMS2
+    virtual bool FUN_1416749c0();
+    virtual efd::Point3 CalcMoveDirection(efd::Point3 kDir, float* pYaw);
+    virtual efd::Point3 CalcMoveDirectionNoYaw(efd::Point3 kDir);
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
     virtual int vfunc_108();                                // 108 0x141674bf0
     virtual void vfunc_109(int n);                          // 109 0x141674c00
     virtual void vfunc_110();                               // 110 0x141674c50
+#else   // MS2_GMS2
+    virtual void vfunc_109(int n);
+    virtual int vfunc_108();
+    void vfunc_110();
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     virtual void vfunc_111(void* p, int a, int b, efd::Point3 kPos); // 111 0x141674c60 (CNpc/CPet override; by value)
     virtual void vfunc_112(void* p, int n);                 // 112 0x141674d80 (CNpc/CPet override)
+#else   // MS2_GMS2
+    virtual void vfunc_111(int nDamage, int a, int b, efd::Point3 kPos);
+    virtual void vfunc_112(int nDamage, int n);
+#endif  // !MS2_GMS2
     virtual void vfunc_113(void* p);                        // 113 0x141674ec0
     virtual void vfunc_114(void*) {}                        // 114 0x140a4ffb0 (inline; Ridee overrides)
     // 115: three register floats + stack float, int, int* (CGuideObject 0x1410a1240 / Ridee 0x141706490 forward all
@@ -249,10 +312,27 @@ public:
     virtual void vfunc_120(MS2Ptr<RideOnAction> spAction);  // 120 0x141676b90 (by value)
     virtual void vfunc_121(MS2Ptr<RideOffAction> spAction);   // 121 0x1416773f0 (by value)
     virtual int vfunc_122(void* p);                         // 122 0x1416781c0
+
+#ifdef MS2_GMS2
+    virtual unsigned int GetSkillUseDisableMask();
+#endif  // MS2_GMS2
     virtual const char* vfunc_123(int n);                   // 123 0x1416790b0 (looks up in +0xd00; a string per Ridee)
+
+#ifdef MS2_GMS2
+    virtual CString vfunc_60();                             // 130
+    virtual int vfunc_61();                                 // 131
+    virtual bool vfunc_62();                                // 132
+#endif  // MS2_GMS2
 
     // non-virtual helpers called by derived units
     bool PlayAnimation(const efd::utf8string& strAnim, float fSpeed, bool bA, bool bB);   // 0x14166dd20 play animation
+
+#ifdef MS2_GMS2
+    void vfunc_68(efd::Point3* pMove, double t, int b, unsigned c, int d)   // the callers' form: the virtual takes the vector by value
+    {
+        reinterpret_cast<Unk_PCBaseMoveSlot*>(this)->Move(*pMove, t, b, c, d);
+    }
+#endif  // MS2_GMS2
     void ShowChatBalloon(CStringW str);                       // 0x14166fff0 chat balloon text (by value)
     bool FUN_141674ef0(const CEffectDummy& kDummy);         // 0x141674ef0 attach an effect node per the dummy
     MS2Ptr<CStateManager> GetStateMgr();                  // 0x141678750 copy of m_spStateMgr (w17)
@@ -290,10 +370,20 @@ public:
     int GetCurStateId();                                    // 0x14166c930 current state id (0: none)
     int FUN_14166cc80();                                    // 0x14166cc80 current sub state
     State* FUN_14166ccb0();                                 // 0x14166ccb0 current state
+#ifndef MS2_GMS2
     void SetCurrentStat(int nType, __int64 nValue);           // 0x141670700 (scenestategame packet 0x64: 10, skill id)
+#endif  // !MS2_GMS2
     __int64 FUN_141656a80();                                // 0x141656a80 (scenestategame packet 0x39 battle record key)
     void FUN_14166ce50(int n);                              // 0x14166ce50 (scenestategame packet 0x34: 0)
+#ifndef MS2_GMS2
     int IsDead();                                    // 0x14166ce30 dead (1)
+#else   // MS2_GMS2
+    // @gms 0x140bac500 ?IsDeadState@PCBase@@QEAAHXZ
+    int IsDeadState();                               // the KMS IsDead
+    // @gms 0x140bac4d0 ?FUN_140bac4d0@PCBase@@QEAAHXZ
+    int FUN_140bac4d0();                             // the state manager is in state 0x42 (GMS2 only); asked together with the one above nearly everywhere
+    __forceinline int IsDead() { return IsDeadState() != 0 || FUN_140bac4d0() != 0; }
+#endif  // !MS2_GMS2
     // @0x140976780
     int GetSoundPitch() { return m_unk_118; }               // sound pitch (additionalcli.cpp)
     // @0x1409788b0
@@ -305,7 +395,9 @@ public:
     void FUN_141670fd0(efd::Point3 kSize, efd::Point3 kOffset);   // 0x141670fd0 collision box
     void FUN_141671960(float fSpeed);                       // 0x141671960
     Unk_PCBaseBuffs* FUN_1416749a0();                       // 0x1416749a0
+#ifndef MS2_GMS2
     bool FUN_1416749c0();                                   // 0x1416749c0
+#endif  // !MS2_GMS2
     int GetRideeId();                                    // 0x141676410 riding id
     MS2Ptr<Unk_PCBaseComp_b18> FUN_141676930();             // 0x141676930 ugc ridee item
     void FUN_141676b50(int bRun);                           // 0x141676b50
@@ -383,23 +475,37 @@ public:
     void FUN_14166d260();                                   // 0x14166d260 move the body to the actor
     void LookAtPoint(efd::Point3 kTarget, int bTurn);          // 0x14166d2d0 face a point (by value: the callers copy)
     void SetLookDirection(efd::Point3 kDir, int bTurn, int bResetTilt);   // 0x14166d430 face a direction
+#ifndef MS2_GMS2
     void TurnTowardTargetYaw(float fTime);                        // 0x14166d630 turn toward m_f934
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void SetTargetYaw(float fAngle);                       // 0x14166d8b0 target yaw
+#endif  // !MS2_GMS2
     void FUN_14166d8e0(efd::Point3 kTilt);                  // 0x14166d8e0
     void SetRotationAndTargetYaw(const efd::Point3& kRot);            // 0x14166d970
     void FUN_14166d9d0(const NiPoint3& kPos);               // 0x14166d9d0
     void SetTurnSpeed(float fSpeed);                       // 0x14166da10 turn speed
     float FUN_14166da60();                                  // 0x14166da60
     float GetTurnSpeed();                                  // 0x14166dab0 turn speed
+#ifndef MS2_GMS2
     float FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir);   // 0x14166dad0 yaw (degrees)
+#else   // MS2_GMS2
+    float UpdateTargetYaw(const efd::Point3& kLook, const efd::Point3& kDir);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     efd::Point3 CalcMoveDirection(efd::Point3 kDir, float* pYaw);   // 0x141674a10 local dir -> world dir (+ its yaw)
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     int FUN_141673b40(MS2Ptr<Unk_PCBaseComp_b18> spItem);   // 0x141673b40 (by value)
+#endif  // !MS2_GMS2
     MS2Ptr<Unk_PCBaseComp_b18> FUN_141673bf0(__int64 nTagId, int nKind);   // 0x141673bf0 find in +0x8e8
     MS2Ptr<Unk_PCBaseComp_b18> FUN_141673ce0(MS2Ptr<Unk_PCBaseComp_b18> spItem);   // 0x141673ce0 replace +0x8e8 with it
     MS2Ptr<Unk_PCBaseComp_b18> FUN_141673e10(__int64 nTagId);   // 0x141673e10 find in +0x8e8
     int GetCurrentSkillId();                                     // 0x141673ef0 skill id of the running skill state (avatarpc.cpp)
     void AddColorBoost(float a, float b, float c);           // 0x141673f70 color boost (also the ridee)
+#ifndef MS2_GMS2
     efd::Point3 CalcMoveDirectionNoYaw(efd::Point3 kDir);             // 0x141674b60 local dir -> world dir
+#endif  // !MS2_GMS2
     int FUN_141674bc0();                                     // 0x141674bc0 (buffs)
     NiAVObject* FUN_141675150(const CString& strNode);       // 0x141675150 the named node (the ridee's when riding)
     unsigned int GetIgnoreCollisionGroups();                            // 0x141675240 movement flags of the buffs
@@ -426,7 +532,9 @@ public:
     void FUN_141676ab0(__int64 nUid);                        // 0x141676ab0 +0xca8 RemoveKey
     int FUN_141676b00(__int64 nUid);                         // 0x141676b00 +0xca8 has it
     void FUN_141678160(efd::Point3 kPos);                    // 0x141678160 m_posBF4 = kPos (by value: callers copy into a 16-aligned arg temp)
+#ifndef MS2_GMS2
     unsigned int GetSkillUseDisableMask();                            // 0x141678680 skill-use disable mask (buffs | field)
+#endif  // !MS2_GMS2
     int FUN_141678820();                                     // 0x141678820 +0xc68 when the field checks climbing
     int FUN_141679120(int n);                                // 0x141679120 (+0xd00 slot 4)
     efd::utf8string FUN_141679170(int a, int b);             // 0x141679170 (+0xd00 slot 6)
@@ -465,28 +573,53 @@ public:
     float m_f178;                       // +0x178
     float m_f17c;                       // +0x17c
     Unk_Vec4 m_unk_180;                 // +0x180 (ctor 0x140266620; m_x = 1800.0, m_z move speed: vfunc_10 -> FUN_141671960)
+
+#ifdef MS2_GMS2
+    float m_gms180;                     // the GMS2 block has five floats
+#endif  // MS2_GMS2
     Unk_Vec4 m_unk_190;                 // +0x190 (ctor 0x140266620; m_x = turn speed in degrees per second, 1800.0)
+
+#ifdef MS2_GMS2
+    float m_gms194;
+#endif  // MS2_GMS2
     Unk_Vec7 m_unk_1a0;                 // +0x1a0 (ctor 0x1402666f0; m_a = 50.0)
     int m_unk_1bc;                      // +0x1bc
     __int64 m_unk_1c0[3][0x23];         // +0x1c0 stat values (kind 0..2, stat 0..0x22; GetStat)
     __int64 m_unk_508[0x23];            // +0x508 zero-filled record
     efd::Point2 m_unk_620;              // +0x620 (init 0x140a0a600(p, 25.0, 105.0)) model size
     MS2Ptr<CBoxCollision> m_sp628;      // +0x628 collision box (FUN_141670fd0)
+#ifndef MS2_GMS2
     MS2Ptr<Unk_PCBaseEmoPlayer> m_sp638; // +0x638 (init 0x14167e030)
+#else   // MS2_GMS2
+    // m_sp638 stands at +0x1730 in GMS2
+#endif  // !MS2_GMS2
     CColorBoostManager m_colorBoost;        // +0x648 (0x48)
     CPushControl m_pushControl;         // +0x690 (0x48)
+#ifndef MS2_GMS2
     Unk_PCBaseBuffTracker m_unk_6d8;    // +0x6d8
+#else   // MS2_GMS2
+    // m_unk_6d8 stands at +0x15c8 in GMS2
+#endif  // !MS2_GMS2
     AdditionalCliList m_unk_748;        // +0x748 buffs
     CAtlList<MS2Ptr<Unk_PCBaseComp_b18> > m_unk_8e8;   // +0x8e8 (init 0x14167de50(p,10)); head probed by vfunc_103
     CStringW m_strW918;                 // +0x918
+#ifndef MS2_GMS2
     NiPoint3 m_pos920;                  // +0x920 = ZERO
     float m_f92c;                       // +0x92c = 1.0
     float m_f930;                       // +0x930 = 1.0
     float m_f934;                       // +0x934 = 0
+#else   // MS2_GMS2
+    float m_f92c;                       // +0x15b0 = 1.0
+    float m_f930;                       // +0x15b4 = 1.0
+    NiPoint3 m_pos920;                  // +0x15b8 = ZERO
+    float m_f934;                       // +0x15c4 = 0
+    Unk_PCBaseBuffTracker m_unk_6d8;    // +0x15c8
+#endif  // !MS2_GMS2
     float m_f938;                       // +0x938 = 1.0
     CString m_str940;                   // +0x940 = ""
     CString m_str948;                   // +0x948 = ""
     CString m_str950;                   // +0x950
+#ifndef MS2_GMS2
     CString m_str958;                   // +0x958 = ""
     CString m_str960;                   // +0x960 = ""
     int m_unk_968;                      // +0x968
@@ -494,8 +627,22 @@ public:
     int m_unk_9a8;                      // +0x9a8
     efd::Point3 m_pos9ac;               // +0x9ac = ZERO (shadow ground point)
     NiPoint3 m_pos9b8;                  // +0x9b8 (init 0x1402bd040)
+#else   // MS2_GMS2
+    int m_unk_968;                      // +0x1658
+    Timer m_timer970;                   // +0x1660
+    CString m_str958;                   // +0x1698 = ""
+    CString m_str960;                   // +0x16a0 = ""
+    efd::Point3 m_pos9ac;               // +0x16a8 = ZERO
+    int m_unk_9a8;                      // +0x16b4
+    NiPoint3 m_pos9b8;                  // +0x16b8
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     unsigned short m_unk_9c4;           // +0x9c4 ground material kind
     float m_f9c8;                       // +0x9c8 (FLT_MAX / 0; shadow argument)
+#else   // MS2_GMS2
+    float m_f9c8;                       // +0x16c4
+    unsigned short m_unk_9c4;           // +0x16c8
+#endif  // !MS2_GMS2
     float m_f9cc;                       // +0x9cc = 0
     bool m_b9d0;                        // +0x9d0 = 1
     bool m_b9d1;                        // +0x9d1 = 1
@@ -503,6 +650,10 @@ public:
     CString m_str9e0;                   // +0x9e0
     Timer m_timer9e8;                   // +0x9e8
     float m_afA20[4];                   // +0xa20 "FA_Skin" floats extra data (FUN_141679fa0; not initialised by the ctor)
+
+#ifdef MS2_GMS2
+    MS2Ptr<Unk_PCBaseEmoPlayer> m_sp638;    // +0x1730
+#endif  // MS2_GMS2
     CAtlArray<unsigned int> m_arrA30;   // +0xa30 effect handles (vfunc_73)
     int m_unk_a50;                      // +0xa50 = 1
     MS2Ptr<Unk_PCBaseComp_a58> m_spA58; // +0xa58
@@ -516,6 +667,10 @@ public:
     UISwfEntity* m_unk_ad8;             // +0xad8 = 0 (the dtor unregisters it from the UISwfEntityManager)
     egf::EntityID m_unk_ae0;            // +0xae0 (init 0x1408995b0, then 0x140899bd0(p, 0x143ae3278)); EntityID per Ridee
     NiPoint3 m_posAE8;                  // +0xae8 (= ZERO)
+
+#ifdef MS2_GMS2
+    NiPoint3 m_gms1804;                 // = ZERO
+#endif  // MS2_GMS2
     int m_unk_af4;                      // +0xaf4 = 0x7fffffff
     int m_unk_af8;                      // +0xaf8
     MS2Ptr<RideOnAction> m_spB00;       // +0xb00 (init 0x1407810b0(p,0)) the pending ride-on action
@@ -535,8 +690,32 @@ public:
     Unk_BitSet11 m_unk_c08;             // +0xc08 hide reasons
     int m_unk_c0c;                      // +0xc0c
     efd::Point3 m_posC10;               // +0xc10 = ZERO (fall start height)
+
+#ifdef MS2_GMS2
+    // The steps of this frame's move (vfunc_68); moves in 1/100 units, positions in game units.
+    struct Unk_MoveTrace
+    {
+        efd::Point3 m_kRequested;       // +0x00 the move asked for
+        efd::Point3 m_kAfterVelocity;   // +0x0c with the body's own velocity
+        efd::Point3 m_kAfterPush;       // +0x18 with the push of the force zones
+        efd::Point3 m_kAfterPlatform;   // +0x24 with the move of the platform
+        efd::Point3 m_kBeforeSlide;     // +0x30 the move when the wall was met
+        efd::Point3 m_kPush;            // +0x3c
+        efd::Point3 m_kVelocity;        // +0x48
+        efd::Point3 m_kPlatform;        // +0x54 (game units)
+        efd::Point3 m_kFinalMove;       // +0x60 the move handed to the controller
+        efd::Point3 m_kSlide;           // +0x6c
+        efd::Point3 m_kFeetBefore;      // +0x78
+        efd::Point3 m_kFeetAfter;       // +0x84
+        efd::Point3 m_kFeetAfterSlide;  // +0x90
+        efd::Point3 m_kEnd;             // +0x9c
+    };
+    Unk_MoveTrace m_moveTrace;
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
     efd::Point3 m_posC1C;               // +0xc1c the move requested this frame (vfunc_68)
     efd::Point3 m_posC28;               // +0xc28 the body position before this frame's move
+#endif  // !MS2_GMS2
     efd::SmartPointer<NiAVObject> m_spC38;  // +0xc38 (init 0x14097eba0(p,0))
     efd::SmartPointer<NiAVObject> m_spC40;  // +0xc40 (init 0x14097eba0(p,0)) attached under "Eff_UI"
     int m_unk_c48;                      // +0xc48 = 5
@@ -553,6 +732,62 @@ public:
     std::vector<unsigned> m_vecD28;     // +0xd28 (init 0x140182ed0)
 };
 MS2_CHECK_SIZE(PCBase, 0xd40);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_OFFSET(PCBase, m_spStateMgr, 0x130);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_150, 0x140);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_180, 0x170);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_190, 0x184);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_1a0, 0x198);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_1bc, 0x1b4);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_1c0, 0x1b8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_508, 0x500);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_620, 0x618);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_sp628, 0x620);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_colorBoost, 0x630);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_pushControl, 0x678);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_748, 0x6c0);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_8e8, 0x1578);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_strW918, 0x15a8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_f92c, 0x15b0);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_pos920, 0x15b8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_f934, 0x15c4);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_f938, 0x1638);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_str940, 0x1640);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_str948, 0x1648);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_str950, 0x1650);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_968, 0x1658);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_timer970, 0x1660);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_str958, 0x1698);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_pos9ac, 0x16a8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_9a8, 0x16b4);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_pos9b8, 0x16b8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_9c4, 0x16c8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_f9cc, 0x16cc);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_str9d8, 0x16d8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_timer9e8, 0x16e8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_sp638, 0x1730);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_arrA30, 0x1740);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_a50, 0x1760);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_spA58, 0x1768);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_ad8, 0x17e8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_ae0, 0x17f0);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_posAE8, 0x17f8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_af4, 0x1810);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_spB00, 0x1818);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_mapB28, 0x1840);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_b88, 0x18a0);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_spBE8, 0x1900);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_c00, 0x1918);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_posC10, 0x1928);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_moveTrace, 0x1934);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_spC38, 0x19e0);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_c50, 0x19f8);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_timerC70, 0x1a18);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_mapCA8, 0x1a50);
+MS2_GMS2_CHECK_OFFSET(PCBase, m_unk_d20, 0x1ac8);
+MS2_GMS2_CHECK_SIZE(PCBase, 0x1ae8);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(PCBase, m_spStateMgr, 0x140);
 MS2_CHECK_OFFSET(PCBase, m_f164, 0x164);
 MS2_CHECK_OFFSET(PCBase, m_f178, 0x178);
@@ -585,3 +820,47 @@ MS2_CHECK_OFFSET(PCBase, m_timerC70, 0xc70);
 MS2_CHECK_OFFSET(PCBase, m_mapCA8, 0xca8);
 MS2_CHECK_OFFSET(PCBase, m_spD00, 0xd00);
 MS2_CHECK_OFFSET(PCBase, m_vecD28, 0xd28);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_PCBase__SetRotationAndTargetYaw
+inline void PCBase::SetRotationAndTargetYaw(const efd::Point3& kRot)
+{
+    SetTargetYaw(kRot.z);
+    vfunc_21(kRot);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_PCBase__GetStateMgr
+inline MS2Ptr<CStateManager> PCBase::GetStateMgr()
+{
+    return m_spStateMgr;
+}
+#endif
+#ifdef MS2_GMS2_INLINE_PCBase__IsDeadState   // the image calls it nearly everywhere
+#ifndef MS2_GMS2_OWN_PCBase__IsDead
+inline int PCBase::IsDeadState()
+{
+    return m_unk_15c;
+}
+#endif
+#endif
+#ifndef MS2_GMS2_SKIP_PCBase__FUN_141670a00
+inline __int64 PCBase::FUN_141670a00(int nStat)
+{
+    return m_unk_1c0[2][nStat];
+}
+#endif
+#ifndef MS2_GMS2_SKIP_PCBase__FUN_14166c960
+inline int PCBase::FUN_14166c960()
+{
+    return m_unk_c48;
+}
+#endif
+#define MS2_GMS2_LATE_PCBase__GetCurStateId    // body: ms2_gms2_late.h
+#ifndef MS2_GMS2_SKIP_FUN_141489940
+inline int FUN_141489940(PCBase* p)
+{
+    return p->m_unk_c00;
+}
+#endif
+#endif  // MS2_GMS2

@@ -125,7 +125,11 @@ void UIQuestDebugDialog::OnLoadComplete()
     do {
     m_30->FUN_140bc7340("m_quests", m_quests);
     if (m_quests == 0) {
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError", MS2_THIS_FILE, MS2_LINE(40), __FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     }
     } while (0);
     m_refresh = 0;

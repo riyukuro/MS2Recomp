@@ -1,5 +1,9 @@
 # Building MapleStory2.exe
 
+> **`gms2` branch:** this guide is the one of `main` and builds the KMS2 client; run that build on `main`. The code for the global
+> client is compiled and compared file by file, without a link: see [`gms2/README.md`](gms2/README.md). It needs the toolchain, the
+> SDKs and the patched engine described here.
+
 The build compiles every object from this checkout and links a replacement `MapleStory2.exe`. You supply the SDKs
 yourself (below). The build never reads the original exe. No SDK, object file or generated import library is ever part
 of the repository.

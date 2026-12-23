@@ -1,0 +1,4 @@
+140808b10	client/ms2/uitencentuserreportdialog.cpp	??$GetChild@VASGameEntity@@@Unk_ReportScript@@QEAA?AV?$MS2Ptr@VASGameEntity@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	fix	243
+140499600	commonfiles/tinyxml.cpp	?Attribute@TiXmlElement@@QEBAPEBDPEBDPEAN@Z	fix-name	146
+1409c74c0	client/ms2/gameoptionstruct.cpp	??0Unk_StatusState@@QEAA@XZ	fix	29
+1409c7d90	client/ms2/gameoptionstruct.cpp	??0Unk_StatusFlag@@QEAA@XZ	fix	7

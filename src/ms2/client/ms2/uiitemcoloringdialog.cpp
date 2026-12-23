@@ -169,7 +169,11 @@ public:
     void FUN_1419caeb0(UIItemEventListener* pListener);
 };
 class Unk_InventoryListener* GetItemEventDispatcher();   // C3: was GetItemEventDispatcher
+#ifndef MS2_GMS2
 UICameraEditDialog* FindCameraEditDialog(eUIClassID nId);
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uicameraeditdialog.h"
+#endif  // !MS2_GMS2
 class GFxSceneService   // C3: member view for the former free stand-ins
 {
 public:
@@ -177,6 +181,11 @@ public:
 };
 extern Unk_Inventory g_143ab2a90;
 int FUN_14109a9e0();                            // rand
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UICameraEditDialog*, FindCameraEditDialog, UICameraEditDialog, eUIClassID)
+#endif  // MS2_GMS2
 
 struct Unk_IcEffectPaths { char m_pad_0[0x2e0]; CString m_hairApply; };   // +0x2e0
 class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
@@ -652,7 +661,7 @@ void UIItemColoringDialog::PlayDyePose()
             nPose = 0x52;
         else if (spData->GetEquipSubtype() == 0x11)
             nPose = 0x53;
-        else if (spData->GetType() == 2)
+        else if (spData->GetType /*GMS2 FUN_14053d270*/() == 2)
             nPose = 0x4e;
         if (nPose != 0) {
             if (pPc->GetCurStateId() != 0xe)
@@ -725,7 +734,11 @@ void UIItemColoringDialog::PreviewPaletteColor(unsigned nPalette, unsigned nColo
 {
     if (m_268 == 0)
         return;
+#ifndef MS2_GMS2
     m_268->ApplyPalette(nPalette, nColor, 0);
+#else   // MS2_GMS2
+    m_268->ApplyPalette(nPalette, nColor);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1419aeea0, UIItemColoringDialog, PreviewPaletteColor, 92, 0x5F263C17);
 
@@ -734,7 +747,11 @@ void UIItemColoringDialog::PreviewDetailColor(int nPalette, int nColor)
 {
     if (m_268 == 0)
         return;
+#ifndef MS2_GMS2
     m_268->SetColors(nPalette, nColor, 0);
+#else   // MS2_GMS2
+    m_268->SetColors(nPalette, nColor);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1419aef10, UIItemColoringDialog, PreviewDetailColor, 93, 0x9C2EF510);
 
@@ -975,7 +992,7 @@ void UIItemColoringDialog::PreviewItem(__int64 nUid, int nIndex)
     if (spItem == 0)
         return;
     MS2Ptr<CItemData> spData(((class CItemData*)((class CItem*)(class CItem*)(spItem.operator->()))->GetData()));
-    if (spData->FUN_14053d2f0()) {
+    if (spData->FUN_14053d2f0 /*GMS2 IsWeaponModel*/()) {
         if (pPc->GetCurStateId() != 0xe)
             pPc->vfunc_59(0xe, 0, 0, 0);
         pPc->FUN_14166cc40(0x55);
@@ -1150,7 +1167,7 @@ MS2Ptr<CItem> UIItemColoringDialog::RemoveBasketItem(int nItemId)
 MS2_REPLACE_METHOD(0x1419b1590, UIItemColoringDialog, RemoveBasketItem, 370, 0xB49F2E22);
 
 // @0x1419b1710
-__int64 UIItemColoringDialog::GetTotalPrice()
+__int64 /*GMS2 int*/ UIItemColoringDialog::GetTotalPrice()
 {
     return m_2a8.GetCount() * GetPricePerItem();
 }
@@ -1210,7 +1227,7 @@ CStringW UIItemColoringDialog::GetCouponName()
 MS2_REPLACE_METHOD(0x1419b19c0, UIItemColoringDialog, GetCouponName, 126, 0x454EE4C7);
 
 // @0x1419b1a50
-int UIItemColoringDialog::FUN_1419b1a50()
+int /*GMS2 __forceinline int*/ UIItemColoringDialog::FUN_1419b1a50()
 {
     Unk_IcPlayer* pPc = ((Unk_IcPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)

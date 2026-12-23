@@ -93,6 +93,11 @@
 // MS2-PIN: ??$?0IVCAdventureLevelMissionData@@$0A@@?$pair@$$CBIVCAdventureLevelMissionData@@@std@@QEAA@$$QEAU?$pair@IVCAdventureLevelMissionData@@@1@@Z 0x141740530 ; w131 manual (called by construct 0x141744ac0)
 #define NOMINMAX                        // NxPhysics (interactobject.h)
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\scenestategame.cpp"
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_SKIP_PC__GetSkillTree    // MS2Ptr<Unk_PCSkillTree> is specialized below
+#include "ms2_gms2_log.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/placeholder/cboxcollision.h"   // C3: MS2Ptr<CBoxCollision> (the part anchors)
 #include "scenestategame.h"
@@ -379,7 +384,11 @@ public:
 };
 class Unk_SSGDialog4edc : public UISystemMailNotifyDialog { };
 class UISystemMailNotifyDialog;
+#ifndef MS2_GMS2
 template <class T> T* FindCliDialog(int nId);   // the dialog of class T
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, FindCliDialog, T, int)
+#endif  // !MS2_GMS2
 
 // The dialogs this unit looks up by id (GetDialog<T> instances 0x141742310..0x141743690).
 // 0x4e6a / 0x4f40 / 0x4ee9: web browser dialogs (slot 89 navigates).
@@ -394,7 +403,11 @@ public:
     void OnNoticeDialog(NotifyObject* pNotify);   // 0x141009680
 };
 
+#ifndef MS2_GMS2
 template <class T> T* Unk_SSGGetDialog(int nId)
+#else   // MS2_GMS2
+template <class T> __forceinline T* Unk_SSGGetDialog(int nId)
+#endif  // !MS2_GMS2
 {
     if (((Unk_SSGUIMgr*)TSingleton<CUIService>::GetInstance()))
     {
@@ -410,12 +423,20 @@ template <class T> T* Unk_SSGGetDialog(int nId)
 class Unk_SSGMachineId
 {
 public:
+
+#ifdef MS2_GMS2
+    Unk_SSGMachineId();
+#endif  // MS2_GMS2
     unsigned char m_data[16];
 };
 struct Unk_NetworkAuth   // C3: networkservice.cpp's field-enter request (was Unk_SSGEnterRequest; same 0x20 layout)
 {
 public:
+#ifndef MS2_GMS2
     Unk_NetworkAuth();                                  // 0x141540ca0
+#else   // MS2_GMS2
+    Unk_NetworkAuth() : m_nAccountId(0), m_n8(0), m_nC(0) {}
+#endif  // !MS2_GMS2
     __int64 m_nAccountId;                                   // +0x00
     int m_n8;                                               // +0x08
     int m_nC;                                               // +0x0c
@@ -465,9 +486,17 @@ class CPVPManager   // C3: member view (real class not in this TU)
 {
 public:
     void Clear();
+#ifndef MS2_GMS2
     CPvpRankDuelComponent* GetRankDuel();
+#else   // MS2_GMS2
+    CPvpRankDuelComponent* GetRankDuel() { return reinterpret_cast<CPvpRankDuelComponent*>(reinterpret_cast<char*>(this) + 0xc8); }
+#endif  // !MS2_GMS2
     void OnMessage(int, CInPacket&);
+#ifndef MS2_GMS2
     int State() const;
+#else   // MS2_GMS2
+    int State() const { return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + 0x100); }
+#endif  // !MS2_GMS2
 };
 class Unk_SSGChatHolder
 {
@@ -575,9 +604,11 @@ class Unk_SSG9f7c90 { public:  };
 class Unk_AvModeSvc* GetOptimizer();   // C3: was GetOptimizer
 #include "ms2/client/ms2/npcdatacli.h"   // NpcDataCli : CNpcData, the npc table row (CNpc::GetNpcData)
 // MS2Ptr<NpcDataCli> members instantiated by other objs.
+#ifndef MS2_GMS2
 template <> MS2Ptr<NpcDataCli>& MS2Ptr<NpcDataCli>::operator=(const MS2Ptr<NpcDataCli>&);   // 0x140a4fe50
 template <> NpcDataCli* MS2Ptr<NpcDataCli>::get() const;                              // 0x140a4ff10
 template <> MS2Ptr<NpcDataCli>::~MS2Ptr();                                            // 0x1406d5390
+#endif  // !MS2_GMS2
 // The drop item (class id 0x06200011; its members live in client\ms2\dropitem.cpp 0x14118c730-0x141192960). w95: split
 // from Unk_SSGNpc, whose +0x150/+0x1a0 do not fit PCBase.
 // The DoT damage record (?\skillrecord.cpp; new(0xe0)); only the members the DoT handler uses.
@@ -586,7 +617,7 @@ class CDotDamageRecord : public CPtred
 public:
     CDotDamageRecord();                                     // 0x14175af90
     virtual ~CDotDamageRecord();                            // 0x14175b590
-    int Init(int nSkillId, int nOwnerId, int nTargetId, int nFlag, __int64 nDamage);
+    int Init(int nSkillId, int nOwnerId, int nTargetId, int nFlag, __int64 /*GMS2 int*/ nDamage);
 private:
     char m_pad_18[0xe0 - 0x18];
 };
@@ -609,10 +640,22 @@ public:
     CDamageRecord();
     int Init(unsigned long long nCasterUid, unsigned long long nCastUid, int nOwnerId, int nCasterId, int nSkillId,
              short nLevel, int nMotion, int nAttack, Vector3 kPos, Vector3 kAim, Vector3 kDir);   // 0x14175a610
+#ifndef MS2_GMS2
     void AddDamage(int nFlag, __int64 nDamage);
     int FUN_14175acc0();                                    // nonzero: the skill tracks its target
     SkillMotionData* GetMotionData();                       // the motion
     SkillAttackData* GetAttackData();                       // the attack
+#else   // MS2_GMS2
+    virtual SkillMotionData* GetMotionData();
+    virtual CString GetEffectHit();
+    virtual CString GetEffectRemain();
+    virtual bool IsIgnoreOptimalHideHitEffect();
+    virtual bool IsIgnoreOptimalHideRemainEffect();
+    virtual SkillAttackData* GetAttackData();
+    virtual void AddDamage(int nType, __int64 nDamage);
+    virtual __int64 GetTotalDamage();
+    virtual int FUN_14175acc0();                            // nonzero: the skill tracks its target
+#endif  // !MS2_GMS2
     char m_pad_18[0x6c - 0x18];
     Vector3 m_kDir;                                 // +0x6c
     Vector3 m_kPos;                                 // +0x78
@@ -646,13 +689,20 @@ public:
 __int64 FUN_1410a7630();   // the definer's return type; read through this unit's Unk_SSGMagicService view
 #define FUN_1410a7630() ((Unk_SSGMagicService*)FUN_1410a7630())
 
+#ifdef MS2_GMS2
+// the image reads the service pointer itself
+extern __int64 DAT_143acf618;
+#undef FUN_1410a7630
+#define FUN_1410a7630() ((Unk_SSGMagicService*)DAT_143acf618)
+#endif  // MS2_GMS2
+
 class Unk_SSGDropItem : public GameObject
 {
 public:
     static const efd::ClassID CLASS_ID = 0x06200011;
     void SetMeso(__int64 n) { m_n150 = n; }
 
-    unsigned char m_pad_140[0x150 - 0x140];
+    unsigned char m_pad_140[0x150 /*GMS2 0x158*/ - 0x140];
     __int64 m_n150;                                         // +0x150
     unsigned char m_pad_158[0x294 - 0x158];
     int m_n294;                                             // +0x294
@@ -664,12 +714,16 @@ class Unk_SSGNpc : public PCBase
 public:
     int vfunc_116() override;                               // 116 (CNpc)
     virtual int vfunc_124(int nNpcId);                      // 124 (0x3e0): set up from the npc table
+
+#ifdef MS2_GMS2
+    virtual void vfunc_126(int a, int b);                   // 134
+#endif  // MS2_GMS2
     virtual void vfunc_125(int n);                          // 125 (called with 1 on packet 0x57)
     void FUN_14174a560(char c) { m_ce50 = c; }
     void FUN_14174a580(unsigned short n) { m_ne58 = n; }
     void FUN_14174a4f0(int n) { m_nea8 = n; }
 
-    char m_pad_d40[0xe50 - 0xd40];
+    char m_pad_d40[0xe50 /*GMS2 0xe58*/ - 0xd40];
     char m_ce50;                                            // +0xe50
     char m_pad_e51[0xe58 - 0xe51];
     int m_ne58;                                             // +0xe58
@@ -716,7 +770,11 @@ public:
     virtual void vfunc_19();
     virtual void vfunc_20(CItem* pItem);                    // an item was equipped
     virtual void vfunc_21(CItem* pItem);
+#ifndef MS2_GMS2
     virtual void vfunc_22(CItem* pItem);
+#else   // MS2_GMS2
+    virtual void vfunc_22(CItem* pItem, const CString& strSlot);   // with the name of the slot
+#endif  // !MS2_GMS2
     virtual void vfunc_23(CItem* pItem);
     virtual void vfunc_24(CItem* pItem);
     virtual void vfunc_25();
@@ -742,7 +800,9 @@ public:
 class UISceneEntity : public UISwfEntity { };
 class UISceneGameBeautyShop : public UISceneEntity { public: void FUN_141ac9270(); };
 
+#ifndef MS2_GMS2
 template <> MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source);   // efd::DynamicCast<MyPC> (class id 0x06200004)
+#endif  // !MS2_GMS2
 // 0x1417127b0: an actor's state request list (StateSyncObject in statemanager.h).
 MS2Ptr<StateSyncObject> CreateStateSyncObject(int nType);
 class Unk_SSGHitReport : public GameObjectControllerHitReport { };
@@ -770,8 +830,14 @@ class CSkillRecord : public CPtred   // C3: the casting skill, a view of skillre
 public:
     CSkillRecord();                                         // 0x141759260
     bool Init(Unk_InventorySkillRequest& kReq);             // 0x1417595d0 build the record of a request
+
+#ifdef MS2_GMS2
+    int Init(int nTick, __int64 nCastId, int nSkillId, unsigned short nLevel, int nMotion, efd::Point3 ptPos,
+        efd::Point3 ptDir, efd::Point3 ptRot);
+#endif  // MS2_GMS2
     char m_pad[0x28 - sizeof(CPtred)];
     __int64 m_nSkillUid;                                    // +0x28
+#ifndef MS2_GMS2
     char m_pad_30[0x68 - 0x30];
     Vector3 m_kRot;                                 // +0x68 the cast rotation
     float m_fSpeed;                                         // +0x74 the caster's speed scale
@@ -787,13 +853,29 @@ public:
     char m_pad_c0[0x108 - 0xc0];
     ATL::CAtlList<Unk_SocketPtr<CMagicModel> > m_listModels;   // +0x108 the projectiles started by this cast
     char m_pad_tail[0x1c0 - 0x108 - sizeof(ATL::CAtlList<Unk_SocketPtr<CMagicModel> >)];
+#else   // MS2_GMS2
+    char m_pad_30[0x58 - 0x30];
+    unsigned int m_nMotion;                                 // +0x58 the motion index of the cast
+    char m_pad_5c[0x74 - 0x5c];
+    Vector3 m_kRot;                                         // +0x74 the cast rotation
+    float m_fSpeed;                                         // +0x80 the caster's speed scale
+    char m_pad_84[0x9c - 0x84];
+    unsigned int m_n94;                                     // +0x9c (packet 0x75)
+    char m_pad_a0[0xf8 - 0xa0];
+    int m_nA0;                                              // +0xf8 nonzero: the cast is finished (no new projectiles)
+    char m_pad_fc[0x118 - 0xfc];
+    int m_nExtra;                                           // +0x118 option 0xae: the extra id of the cast
+    CString m_strExtra;                                     // +0x120 option 0xae: its name
+    ATL::CAtlList<Unk_SocketPtr<CMagicModel> > m_listModels;   // +0x128 the projectiles started by this cast
+    char m_pad_tail[0x1d0 - 0x128 - sizeof(ATL::CAtlList<Unk_SocketPtr<CMagicModel> >)];
+#endif  // !MS2_GMS2
 };
-class Unk_PCBaseComp_b18 : public CSkillRecord {};   MS2_CHECK_SIZE(Unk_PCBaseComp_b18, 0x1c0);   // pcbase.h's slot 103/104 name
-MS2_CHECK_OFFSET(Unk_PCBaseComp_b18, m_fSpeed, 0x74);
-MS2_CHECK_OFFSET(Unk_PCBaseComp_b18, m_strExtra, 0xb8);
+class Unk_PCBaseComp_b18 : public CSkillRecord {};   MS2_CHECK_SIZE(Unk_PCBaseComp_b18, 0x1c0 /*GMS2 0x1d0*/);   // pcbase.h's slot 103/104 name
+MS2_CHECK_OFFSET(Unk_PCBaseComp_b18, m_fSpeed, 0x74 /*GMS2 0x80*/);
+MS2_CHECK_OFFSET(Unk_PCBaseComp_b18, m_strExtra, 0xb8 /*GMS2 0x120*/);
 MS2_CHECK_OFFSET(Unk_PCBaseComp_b18, m_nSkillUid, 0x28);
-MS2_CHECK_OFFSET(Unk_PCBaseComp_b18, m_nA0, 0xa0);
-MS2_CHECK_OFFSET(Unk_PCBaseComp_b18, m_listModels, 0x108);
+MS2_CHECK_OFFSET(Unk_PCBaseComp_b18, m_nA0, 0xa0 /*GMS2 0xf8*/);
+MS2_CHECK_OFFSET(Unk_PCBaseComp_b18, m_listModels, 0x108 /*GMS2 0x128*/);
 class NotifyRemoveNpc : public NotifyObject
 {
 public:
@@ -881,6 +963,11 @@ class CPet : public Unk_SSGNpc
 public:
     CPet();                                                 // 0x140b0f4c0, size 0x10b0
     virtual void vfunc_126();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_137();
+    virtual void gms_vfunc_138();
+#endif  // MS2_GMS2
     virtual int vfunc_127();                                // 127 (0x3f8): plays the removal sound
     void SetKind(int n);
     void SetTamingPoint(unsigned __int64 n);
@@ -909,6 +996,20 @@ class UIAutoReviveCountDownDialog : public UIDialog { public: void FUN_141284d70
 class UIGlobalPortalDialog : public UIDialog { public: void OnGlobalPortalPacket(CInPacket& packet); };
 class UIQuizDialog : public UIDialog { public: void OnQuizPacket(CInPacket& packet); };
 class UIIndividualPvPDialog : public UIDialog { public: void FUN_1412cacc0(); void PlayArenaEffect(); void UpdateWaitTimeLabels(); };
+
+#ifdef MS2_GMS2
+class UIAdventureLevelDialog;
+class UIArcadeLifeBar;
+class UIDarkStreamResultDialog;
+class UIHomeResizeDialog;
+class UINoticeDialog;
+template <> UIAdventureLevelDialog* Unk_SSGGetDialog<UIAdventureLevelDialog>(int nId);
+template <> UIArcadeLifeBar* Unk_SSGGetDialog<UIArcadeLifeBar>(int nId);
+template <> UIDarkStreamResultDialog* Unk_SSGGetDialog<UIDarkStreamResultDialog>(int nId);
+template <> UIHomeResizeDialog* Unk_SSGGetDialog<UIHomeResizeDialog>(int nId);
+template <> UINoticeDialog* Unk_SSGGetDialog<UINoticeDialog>(int nId);
+template <> UIIndividualPvPDialog* Unk_SSGGetDialog<UIIndividualPvPDialog>(int nId);   // called, not expanded
+#endif  // MS2_GMS2
 int PlaySystemSound(const CString& strA, const CString& strB);    // play a sound event
 class DungeonRecordManagerCli : public CPtred   // C3: member view (real class not in this TU)
 {
@@ -964,9 +1065,27 @@ public:
 };
 CLogString* GetLogString();   // C3: was FUN_140166440
 void Unk_AdditionalLog(CLogString* pLog, int nLevel, int nCategory, const wchar_t* pszText);   // C3: was FUN_1401859c0
+
+#ifdef MS2_GMS2
+#include "ms2_gms2_log.h"
+inline void Unk_AdditionalLog(CLogString* log, int level, int category, const wchar_t* format)
+{
+    gms2_WriteLog(log, level, category, format, fmt::ArgList());
+}
+#endif  // MS2_GMS2
 UIRewardNotify* FindRewardNotify(int nId);                  // GetDialog<UIChatDialog>
 class Unk_SSGMessengerBrowser : public UIMessengerBrowser { public: };
 class UIMessengerBrowser* FindMessengerBrowser(int);   // C3: was FindMessengerBrowser
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIGameRankingDialog*, FUN_140b2d030, UIGameRankingDialog, int)
+MS2_GMS2_FIND_UI(void*, FindServerListDialog, UIServerListDialog, int)
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
+MS2_GMS2_FIND_UI(Unk_SSGDlg4e47*, GetStoreDialog, UIStoreDialog, int)
+MS2_GMS2_FIND_UI(UIMassiveEvent*, FindMassiveEvent, UIMassiveEvent, int)
+MS2_GMS2_FIND_UI(void*, FindCutSceneCinematic, UICutSceneCinematic, int)
+MS2_GMS2_FIND_UI(UIWebBrowserPopup*, GetWebBrowserPopup, UIWebBrowserPopup, int)
+#endif  // MS2_GMS2
 enum Unk_UnlimitedEnchantError : int;
 class UIUnlimitedEnchantDialog : public UIDialog
 {
@@ -1000,9 +1119,15 @@ void FUN_141275260(int nStringId, int nA, int nB);
 class Unk_SSGEffectCfg { public: char m_pad_00[0xd0]; CString m_strd0; char m_pad_d8[0x2c8 - 0xd8]; CString m_str2c8; CString m_str2d0; CString m_str2d8; char m_pad_2e0[0x328 - 0x2e0]; CString m_str328; char m_pad_330[0x358 - 0x330]; CString m_str358; CString m_str360; char m_pad_368[0x380 - 0x368]; CString m_str380; char m_pad_388[0x5b0 - 0x388]; CString m_str5b0; };
 MS2_CHECK_OFFSET(Unk_SSGEffectCfg, m_str2d8, 0x2d8);
 class UIDamageEffect* GetDamageEffect(int);   // C3: was GetDamageEffect
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIDamageEffect*, GetDamageEffect, UIDamageEffect, int)
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(Unk_SSGEffectCfg, m_str358, 0x358);
 class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
+#ifndef MS2_GMS2
 template <> PC* efd::DynamicCast<PC, PCBase>(PCBase* Source);   // DynamicCast<PC> (class id 0x6200003)
+#endif  // !MS2_GMS2
 
 class SkillData : public CPtred   // C3: member view (real class not in this TU)
 {
@@ -1028,6 +1153,10 @@ CStringW GetStringCommonByKey(const CStringW& strKey);              // localized
 class UIShopDialog;
 template <class T> T* Unk_BreakDialog(int nId);   // the dialog of class T
 
+#ifdef MS2_GMS2
+template <> MS2_GMS2_FIND_UI(UIShopDialog*, Unk_BreakDialog<UIShopDialog>, UIShopDialog, int)
+#endif  // MS2_GMS2
+
 class UIInventoryDialog : public UIDialog { public: void UpdateButtonState(); void FUN_141999e00(); int GetSelectedTab(); void PlayExpandEffect(); };
 class Unk_SSGDlgInv : public UIInventoryDialog {};
 template <class T> T* Unk_BreakDialog(int nId);   // the dialog of class T
@@ -1041,8 +1170,16 @@ public:
     void FUN_140f3c6c0(CInPacket& packet);
 };
 UIEnchantScrollDialog* FindEnchantScrollDialog(int nId);              // GetDialog<UIEnchantScrollDialog>
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIEnchantScrollDialog*, FindEnchantScrollDialog, UIEnchantScrollDialog, int)
+#endif  // MS2_GMS2
 class UIMasteryDialog;
+#ifndef MS2_GMS2
 template <class T> T* GetUIDialog(int nId);   // the dialog of class T
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI_CALLED(T*, GetUIDialog, T, int)
+#endif  // !MS2_GMS2
 class UIDarkStreamScoreDialog : public UIDialog
 {
 public:
@@ -1071,13 +1208,21 @@ class UIArcadeLifeBar : public UIDialog { public: void OnLifePacket(int nMode, C
     void FUN_140ef5370(int nA, int nB, int nC); void SetLife(int nA, int nB); };
 class UIMicroGameCoupleDance : public UIDialog { public: void OnCoupleEvent(int event, struct Unk_CoupleEvent* data); };
 class UIMicroGameCoupleDance;
+#ifndef MS2_GMS2
 template <class T> T* Unk_MgGetDialog(int nId);   // the dialog of class T
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_MgGetDialog, T, int)
+#endif  // !MS2_GMS2
 class UIArcadeTextEffectDialog : public UIDialog { public: void FUN_140ba7fe0(int nMode, CInPacket& packet); };
 
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 class UIItemMultiOpenBoxDialog { public: void OnOpenResult(int nA, int nB); };
 class UIItemMultiOpenBoxDialog;
+#ifndef MS2_GMS2
 template <class T> T* GetItemUseDialog(int nId);   // the dialog of class T
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, GetItemUseDialog, T, int)
+#endif  // !MS2_GMS2
 class UIVIPDialog : public UIDialog { public: void FUN_140fb87d0(CInPacket& packet, int nMode); };
 
 class StateFishingData : public StateData
@@ -1117,6 +1262,10 @@ extern Unk_Inventory g_143ab2a90;   // C3: the real global (0x143ab2a90); read t
 
 class Unk_SSGCommunityPopup : public UICommunityPopup { };
 void* FindCommunityPopup(int);   // C3: was FindCommunityPopup
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(void*, FindCommunityPopup, UICommunityPopup, int)
+#endif  // MS2_GMS2
 CString ToCString(const char* psz, int n);
 struct Unk_SSGBeautyReq                                     // FUN_1407a8340 reads it
 {
@@ -1153,6 +1302,10 @@ public:
 MS2_CHECK_SIZE(Unk_LsEquipRequest, 0x18);
 MS2_CHECK_OFFSET(Unk_LsEquipRequest, m_nB, 0x10);
 
+#ifdef MS2_GMS2
+__forceinline Unk_LsEquipRequest::Unk_LsEquipRequest() : m_nA(0), m_n8(0), m_nB(0) { }
+#endif  // MS2_GMS2
+
 class Unk_LapenUnequip   // C3: member view (real class not in this TU)
 {
 public:
@@ -1165,6 +1318,10 @@ public:
     int m_nA;
 };
 MS2_CHECK_SIZE(Unk_LsSlotArg, 4);
+
+#ifdef MS2_GMS2
+__forceinline Unk_LsSlotArg::Unk_LsSlotArg() : m_nA(0) { }
+#endif  // MS2_GMS2
 
 int FUN_1418fd6c0(__int64 nUid);
 
@@ -1228,9 +1385,14 @@ class Unk_PCWaterGunInfo : public CPtred { };
 class WaterGunBattleInfo { public: void Read(struct Unk_WgbIn* in); };   // C3: member view (watergunbattleinfo.h)
 // The trophy/achievement counters (a std::map<int, std::map<int, long> > by group and a std::map<int, long> total).
 struct Unk_Be790B : public std::map<int, std::map<int, long> > {};   // unit_1400be790_mixedheaderstatics
+#ifndef MS2_GMS2
 extern int DAT_143ab2954;
 extern Unk_Be790B DAT_143ab32e8;
 extern std::map<int, long> DAT_143ab32f8;
+#else   // MS2_GMS2
+extern int DAT_143ab2954;
+#include "ms2/commonfiles/skillpoint_gms2.h"
+#endif  // !MS2_GMS2
 // MyPC +0x179c (MyPC's members are unrecovered; this view only carries the inline setter at 0x14174a510).
 class Unk_SSGMyPCScore
 {
@@ -1273,7 +1435,10 @@ CSceneStateGame::CSceneStateGame()
     m_f20 = 0;
     m_nOpcode = 0;
     m_nTaxiEffect = 0;
+#ifndef MS2_GMS2
     m_b18 = true;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 
 // @0x14170be40
@@ -1296,6 +1461,10 @@ void CSceneStateGame::OnEnter(int nPrevState)
     m_f20 = ((class CMainSystem*)(void*)(((void*)TSingleton<CMainSystem>::GetInstance())))->GetGameTime();
     reinterpret_cast<MS2*>(GetMS2())->SetBackgroundColor(efd::ColorA::BLACK);
     TSingleton<CBigDataLogSystem>::GetInstance()->SetEnable(true);
+
+#ifdef MS2_GMS2
+    TSingleton<CBigDataLogSystem>::GetInstance()->SendLog("client_arch", "x64");
+#endif  // MS2_GMS2
     ((class CNPSMan*)(void*)(((void*)TSingleton<CNPSMan>::GetInstance())))->ArmSurvey();
     m_bReconnecting = false;
     m_nRetry = 0;
@@ -1312,7 +1481,9 @@ void CSceneStateGame::OnLeave(int nNextState)
     ((class CReconnectionManagerCli*)(void*)(((void*)TSingleton<CReconnectionManagerCli>::GetInstance())))->Reset();
     ((class CMyCharacter*)(void*)(((class Unk_SSG931510*)GetMyCharacter())))->UnregisterPacketHandler();
     ((class GameEventManagerCli*)(void*)(((void*)TSingleton<GameEventManagerCli>::GetInstance())))->Clear();
+#ifndef MS2_GMS2
     ((class TermTagManagerCli*)(void*)(((void*)TSingleton<TermTagManagerCli>::GetInstance())))->Clear();
+#endif  // !MS2_GMS2
     TSingleton<CUgcManager>::GetInstance()->FUN_1418894d0();
     WorldService::GetInstance()->RemoveCallback((void*)(IWorldServiceCallback*)(this));
     ((Unk_SSGUIMgr*)TSingleton<CUIService>::GetInstance())->CloseClosableDialogs();
@@ -1425,6 +1596,12 @@ void CSceneStateGame::OnPacket(CInPacket& packet)
     case static_cast<int>(RecvOp::PetInventory):
         OnPetInventory(packet);
         break;
+
+#ifdef MS2_GMS2
+    case 0x61:
+        OnItemTitleCount(packet);
+        break;
+#endif  // MS2_GMS2
     case static_cast<int>(RecvOp::ItemInventory):
         OnItemInventory(packet);
         break;
@@ -2064,6 +2241,12 @@ void CSceneStateGame::OnRequestLogin(CInPacket& packet)
 }
 MS2_REPLACE_METHOD(0x14170dc90, CSceneStateGame, OnRequestLogin, 191, 0x74DA6D2C);
 
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/maplesurvival.h"
+void FUN_140324be0(const std::wstring& strText);                            // keeps a text of the server
+void FUN_1403e5b00(COutputStream& stream);                                  // writes the hashes of the client files
+#endif  // MS2_GMS2
 // @0x14170dd60
 void CSceneStateGame::OnServerEnter(CInPacket& packet)
 {
@@ -2101,10 +2284,18 @@ void CSceneStateGame::OnServerEnter(CInPacket& packet)
     DAT_143ab28f0 = packet.ReadInt64();
     CString strUnk = packet.ReadUnicodeStringA();
     int nChatFlag = packet.ReadUInt8();
+
+#ifdef MS2_GMS2
+    int nSurvivalState = packet.ReadUInt8();
+#endif  // MS2_GMS2
     FUN_1409304d0(a, b, c, d);
     SetRedMeratBalance(e);
     if (((class Unk_SSGChatHolder*)TSingleton<CPVPManager>::GetInstance()) != 0)
         ((Unk_SSGChatTab*)((CPVPManager*)(Unk_SSGChatHolder*)(((class Unk_SSGChatHolder*)TSingleton<CPVPManager>::GetInstance())))->GetRankDuel())->SetState(nChatFlag);
+
+#ifdef MS2_GMS2
+    CMapleSurvivalManager::GetInstance()->SetState(nSurvivalState);
+#endif  // MS2_GMS2
     DAT_143ab3058.RemoveAll();
     int nCount = (unsigned short)packet.ReadInt16();
     for (int i = 0; i < nCount; i++)
@@ -2127,6 +2318,11 @@ void CSceneStateGame::OnServerEnter(CInPacket& packet)
     CString str1 = packet.ReadUnicodeStringA();
     CString str2 = packet.ReadUnicodeStringA();
     CString str3 = packet.ReadUnicodeStringA();
+
+#ifdef MS2_GMS2
+    CStringW strWide = FUN_14016a730(packet.ReadUnicodeStringA(), 0);
+    FUN_140324be0(std::wstring(strWide));
+#endif  // MS2_GMS2
     if (TSingleton<CWebBrowserService>::GetInstance() != 0)
     {
         TSingleton<CWebBrowserService>::GetInstance()->SetMaviewUrl(str1);
@@ -2156,9 +2352,15 @@ void CSceneStateGame::OnServerEnter(CInPacket& packet)
         if (TSingleton<CCashMarketMan>::GetInstance() != 0)
             TSingleton<CCashMarketMan>::GetInstance()->SendCashMode5(1);
     }
+#ifndef MS2_GMS2
     CString strValue("x64");
     CString strKey("client_arch");
     TSingleton<CBigDataLogSystem>::GetInstance()->SendLog(strKey, strValue);
+#else   // MS2_GMS2
+    COutPacket out(static_cast<int>(SendOp::FileHash), 0);
+    FUN_1403e5b00(out);
+    FUN_140710590(out);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14170dd60, CSceneStateGame, OnServerEnter, 2707, 0x78081C2A);
 
@@ -2350,7 +2552,9 @@ void CSceneStateGame::OnRequestFieldEnter(CInPacket& packet)
         ((Unk_SSGUIMgr*)TSingleton<CUIService>::GetInstance())->FUN_141adc400();
         DAT_143ab2890 = 0;
         TSingleton<UITalkManager>::GetInstance()->FUN_141b21390();
+#ifndef MS2_GMS2
         ((CGuideManager*)(Unk_SSG9331e0*)(FUN_1409331e0()))->QueueOccurrence((CGuideManager::Occurrence)(1), DAT_143ab2870);
+#endif  // !MS2_GMS2
     }
     else
     {
@@ -2530,7 +2734,11 @@ public:
 };
 MS2_CHECK_SIZE(NotifyLearnEmotion, 0x20);
 // @0x141712a90
+#ifndef MS2_GMS2
 void CSceneStateGame::OnEmote(CInPacket& packet)
+#else   // MS2_GMS2
+void CSceneStateGame::OnEmote(CInPacket& packet)
+#endif  // !MS2_GMS2
 {
     int nMode = packet.ReadUInt8();
     MyPC* pMyPC = ((MyPC*)WorldService::GetInstance()->GetLocalPlayer());
@@ -2539,6 +2747,7 @@ void CSceneStateGame::OnEmote(CInPacket& packet)
     if (nMode == 0)
     {
         pMyPC->GetSkillSystem()->ClearEmotions();
+#ifndef MS2_GMS2
         size_t nCount = (unsigned int)packet.ReadInt32();
         for (size_t i = 0; i < nCount; i++)
         {
@@ -2550,14 +2759,29 @@ void CSceneStateGame::OnEmote(CInPacket& packet)
             bool bB = packet.ReadBool();
             pMyPC->GetSkillSystem()->AddEmotion(nId, nLevel, nStart, nEnd, bA, bB, 0);
         }
+#else   // MS2_GMS2
+        unsigned int nCount = packet.ReadInt32();
+        for (size_t i = 0; i < nCount; i++)
+        {
+            int nId = packet.ReadInt32();
+            unsigned short nLevel = packet.ReadInt32();
+            __int64 nExpire = packet.ReadInt64();
+            pMyPC->GetSkillSystem()->AddEmotion(nId, nLevel, nExpire, 0);
+        }
+#endif  // !MS2_GMS2
     }
     else if (nMode == 1)
     {
         int nId = packet.ReadInt32();
         unsigned short nLevel = packet.ReadInt32();
+#ifndef MS2_GMS2
         __int64 nStart = packet.ReadInt64();
         __int64 nEnd = packet.ReadInt64();
         pMyPC->GetSkillSystem()->AddEmotion(nId, nLevel, nStart, nEnd, false, false, 1);
+#else   // MS2_GMS2
+        __int64 nExpire = packet.ReadInt64();
+        pMyPC->GetSkillSystem()->AddEmotion(nId, nLevel, nExpire, 1);
+#endif  // !MS2_GMS2
         FUN_140939a10()->Post(MS2Ptr<NotifyObject>(new NotifyLearnEmotion(nId)));
     }
     else if (nMode == 3)
@@ -2571,6 +2795,10 @@ void CSceneStateGame::OnEmote(CInPacket& packet)
 }
 MS2_REPLACE_METHOD(0x141712a90, CSceneStateGame, OnEmote, 1298, 0xE15A5F74);
 
+#ifdef MS2_GMS2
+int GetSlotType(CString strName);                                           // the number of a slot name
+#endif  // MS2_GMS2
+
 // @0x141712fb0
 void CSceneStateGame::OnItemPutOnOrOff(CInPacket& packet)
 {
@@ -2578,7 +2806,7 @@ void CSceneStateGame::OnItemPutOnOrOff(CInPacket& packet)
     if (nMode == 2)
     {
         __int64 nItemUid = packet.ReadInt64();
-        ((Unk_Inventory*)(Unk_SSGInventory*)&(reinterpret_cast<Unk_SSGInventory&>(g_143ab2a90)))->FUN_140a621c0(nItemUid, 0, 0);
+        ((Unk_Inventory*)(Unk_SSGInventory*)&(reinterpret_cast<Unk_SSGInventory&>(g_143ab2a90)))->FUN_140a621c0(nItemUid, 0 /*GMS2 0x14*/, 0);
     }
     else if (nMode == 3)
     {
@@ -2589,18 +2817,32 @@ void CSceneStateGame::OnItemPutOnOrOff(CInPacket& packet)
     {
         int nId = packet.ReadInt32();
         __int64 nItemUid = packet.ReadInt64();
+#ifndef MS2_GMS2
         int nSlot = packet.ReadUInt8();
         int nType = packet.ReadUInt8();
         int nKind = FUN_140222f60(nType);
+#else   // MS2_GMS2
+        CString strSlot = packet.ReadUnicodeStringA();
+        int nType = packet.ReadUInt8();
+        int nKind = FUN_140222f60(nType);
+#endif  // !MS2_GMS2
         MyPC* pMyPC = (MyPC*)efd::DynamicCast<Unk_AkoMyPC, PCBase>(((PC*)WorldService::GetInstance()->FindPCById(nId)));
         if (pMyPC == 0)
             return;
         MS2Ptr<CEquipItem> spEquip = ((CEquipment*)((class PC*)(class MyPC*)(pMyPC))->GetEquipment())->FindItemByUid(nItemUid);
         if (!spEquip)
             return;
+
+#ifdef MS2_GMS2
+        int nSlot = GetSlotType(strSlot);
+#endif  // MS2_GMS2
         ((CEquipment*)((class PC*)(class MyPC*)(pMyPC))->GetEquipment())->FUN_1411e4150(nItemUid, nSlot, nKind);
         Unk_SSGItemHub* pHub = ((class Unk_SSGItemHub*)GetItemEventDispatcher());
+#ifndef MS2_GMS2
         pHub->vfunc_22(spEquip->GetItem().get());
+#else   // MS2_GMS2
+        pHub->vfunc_22(spEquip->GetItem().get(), strSlot);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x141712fb0, CSceneStateGame, OnItemPutOnOrOff, 748, 0xAE8F8967);
@@ -2651,6 +2893,10 @@ void CSceneStateGame::OnPetInventory(CInPacket& packet)
         __int64 nItemUid = packet.ReadInt64();
         short nAmount = packet.ReadInt16();
         int nRarity = packet.ReadInt32();
+
+#ifdef MS2_GMS2
+        CString strUnused = packet.ReadUnicodeStringA();
+#endif  // MS2_GMS2
         MS2Ptr<CItem> spItem(new CItem());
         if (spItem->FUN_140523c40(nItemId, nRarity, 0))
         {
@@ -2806,7 +3052,7 @@ extern CString DAT_143ae7978;                               // sound event of th
 void CSceneStateGame::OnItemInventory(CInPacket& packet)
 {
     int nMode = packet.ReadUInt8();
-    if (nMode == 0xb)
+    if (nMode == 0xb /*GMS2 0xd*/)
     {
         int nTab = packet.ReadInt32();
         ((Unk_Inventory*)(Unk_SSGInventory*)&(reinterpret_cast<Unk_SSGInventory&>(g_143ab2a90)))->RemoveItemsInCategory(nTab);
@@ -2817,6 +3063,10 @@ void CSceneStateGame::OnItemInventory(CInPacket& packet)
         __int64 nItemUid = packet.ReadInt64();
         short nAmount = packet.ReadInt16();
         int nRarity = packet.ReadInt32();
+
+#ifdef MS2_GMS2
+        CString strUnused = packet.ReadUnicodeStringA();
+#endif  // MS2_GMS2
         MS2Ptr<CItem> spItem(new CItem());
         if (spItem->FUN_140523c40(nItemId, nRarity, 0))
         {
@@ -2833,7 +3083,7 @@ void CSceneStateGame::OnItemInventory(CInPacket& packet)
                 ((class Unk_SSGItemHub*)GetItemEventDispatcher())->vfunc_1(spItem.get());
         }
     }
-    else if (nMode == 7)
+    else if (nMode == 7 /*GMS2 8*/)
     {
         __int64 nItemUid = packet.ReadInt64();
         int nArg = packet.ReadInt32();
@@ -2859,7 +3109,7 @@ void CSceneStateGame::OnItemInventory(CInPacket& packet)
             }
         }
     }
-    else if (nMode == 6)
+    else if (nMode == 6 /*GMS2 7*/)
     {
         int nCount = static_cast<unsigned short>(packet.ReadInt16());
         for (int i = 0; i < nCount; i++)
@@ -2944,11 +3194,11 @@ void CSceneStateGame::OnItemInventory(CInPacket& packet)
                 ((class Unk_SSGItemHub*)GetItemEventDispatcher())->vfunc_3(aspItem[i].get(), 0);
         }
     }
-    else if (nMode == 8)
+    else if (nMode == 8 /*GMS2 0xa*/)
     {
         FUN_141715860(packet);
     }
-    else if (nMode == 0xc)
+    else if (nMode == 0xc /*GMS2 0xe*/)
     {
         int nTab = packet.ReadUInt8();
         int nCount = packet.ReadInt32();
@@ -2957,7 +3207,7 @@ void CSceneStateGame::OnItemInventory(CInPacket& packet)
         if (pDlg != 0 && pDlg->vfunc_55() == 0)
             pDlg->PlayExpandEffect();
     }
-    else if (nMode == 0xe)
+    else if (nMode == 0xe /*GMS2 0x10*/)
     {
         __int64 nItemUid = packet.ReadInt64();
         if (nItemUid != 0)
@@ -2970,7 +3220,7 @@ void CSceneStateGame::OnItemInventory(CInPacket& packet)
             }
         }
     }
-    else if (nMode == 0xd)
+    else if (nMode == 0xd /*GMS2 0xf*/)
     {
         int nError = packet.ReadInt32();
         int nCode = nError;
@@ -3023,7 +3273,7 @@ void CSceneStateGame::OnItemInventory(CInPacket& packet)
             break;
         }
     }
-    else if (nMode == 0xa)
+    else if (nMode == 0xa /*GMS2 0xc*/)
     {
         FUN_140d73bc0(0x2a2, 0, 0, L"");
     }
@@ -3070,9 +3320,13 @@ MS2_REPLACE_METHOD(0x141715860, CSceneStateGame, FUN_141715860, 869, 0x0FAB05F1)
 struct Unk_1407a8050
 {
     Unk_1407a8050() : m_00(0), m_04(0), m_08(0), m_14(0), m_18(0) {}   // 0x141745ff0
-    int m_00, m_04; __int64 m_08; int m_10; int m_14; int m_18;
+    int m_00, m_04; __int64 m_08; int /*GMS2 CString*/ m_10; int m_14; int m_18;
 };
 void FUN_1407a8100(Unk_1407a8050& v, CInputStream& in);
+
+#ifdef MS2_GMS2
+int GetSlotType(CString strName);                                           // the number of a slot name
+#endif  // MS2_GMS2
 extern CStringW DAT_143ae7980;                              // L"useBindEquipItem" (the bind confirm box tag)
 UIMessageBox* GetMessageBoxLayer();                              // the open message box
 
@@ -3084,7 +3338,11 @@ void CSceneStateGame::OnItemPutOn(CInPacket& packet)
     int nId = kInfo.m_00;
     int nItemId = kInfo.m_04;
     __int64 nItemUid = kInfo.m_08;
+#ifndef MS2_GMS2
     int nSlot = kInfo.m_10;
+#else   // MS2_GMS2
+    CString nSlot = kInfo.m_10;
+#endif  // !MS2_GMS2
     int nRarity = kInfo.m_14;
     int nType = kInfo.m_18;
     int nKind = FUN_140222f60(nType);
@@ -3098,7 +3356,11 @@ void CSceneStateGame::OnItemPutOn(CInPacket& packet)
         return;
     spItem->SetObjectId(nId);
     spItem->SetItemUid(nItemUid);
+#ifndef MS2_GMS2
     spItem->FUN_140526c10(nSlot);
+#else   // MS2_GMS2
+    spItem->SetEquipSlotName(nSlot);
+#endif  // !MS2_GMS2
     if (nKind == 2)
         spItem->SetVariant(nKind);
     spItem->ReadFromStream(packet);
@@ -3321,6 +3583,7 @@ void CSceneStateGame::OnSkillUse(CInPacket& packet)
     PCBase* pActor = ((PCBase*)WorldService::GetInstance()->FUN_141bd1200(nActorId));
     if (pActor != 0)
     {
+#ifndef MS2_GMS2
         Unk_InventorySkillRequest kReq(nSkillId, nLevel);
         kReq.serial = nSerial;
         kReq.tick = nCastUid;
@@ -3331,6 +3594,11 @@ void CSceneStateGame::OnSkillUse(CInPacket& packet)
         MS2Ptr<Unk_PCBaseComp_b18> spSkill(static_cast<Unk_PCBaseComp_b18*>(new CSkillRecord()));
         if (!spSkill->Init(kReq))
             return;
+#else   // MS2_GMS2
+        MS2Ptr<Unk_PCBaseComp_b18> spSkill(static_cast<Unk_PCBaseComp_b18*>(new CSkillRecord()));
+        if (!spSkill->Init(nSerial, nCastUid, nSkillId, nLevel, nMotion, kPos, kDir, kRot))
+            return;
+#endif  // !MS2_GMS2
         if (FUN_140166410()->IsFeatureEnabled(0xae))
         {
             spSkill->m_nExtra = nExtra;
@@ -3355,7 +3623,7 @@ MS2_REPLACE_METHOD(0x141717b40, CSceneStateGame, OnSkillUse, 1544, 0xE568A4B3);
 class StateSkill : public State
 {
 public:
-    void FUN_1417ec630(bool bA, bool bB);                   // sync the cast flags
+    void FUN_1417ec630(bool /*GMS2 int*/ bA, bool /*GMS2 int*/ bB);                   // sync the cast flags
 };
 // @0x141718150
 void CSceneStateGame::OnSkillSync(CInPacket& packet)
@@ -3369,15 +3637,22 @@ void CSceneStateGame::OnSkillSync(CInPacket& packet)
     Vector3 kDir = packet.ReadVector3();
     Vector3 kRot = packet.ReadVector3();
     Vector3 kMove = packet.ReadVector3();
+#ifndef MS2_GMS2
     bool bA = packet.ReadBool();
     bool bB = packet.ReadBool();
     float fSpeed = packet.ReadFloat();
+#else   // MS2_GMS2
+    int bA = packet.ReadUInt8();
+    int bB = packet.ReadUInt8();
+    float fSpeed = packet.ReadFloat();
+#endif  // !MS2_GMS2
     PCBase* pActor = ((PCBase*)WorldService::GetInstance()->FUN_141bd1200(nActorId));
     if (pActor != 0)
     {
         MS2Ptr<Unk_PCBaseComp_b18> spCast = pActor->vfunc_103();
         if (!spCast || spCast->m_nSkillUid != nCastUid || spCast->m_nMotion != nMotion || pActor->GetCurStateId() != 0x10)
         {
+#ifndef MS2_GMS2
             Unk_InventorySkillRequest kReq(nSkillId, nLevel);
             kReq.serial = 0;
             kReq.tick = nCastUid;
@@ -3388,6 +3663,11 @@ void CSceneStateGame::OnSkillSync(CInPacket& packet)
             MS2Ptr<Unk_PCBaseComp_b18> spSkill(static_cast<Unk_PCBaseComp_b18*>(new CSkillRecord()));
             if (!spSkill->Init(kReq))
                 return;
+#else   // MS2_GMS2
+            MS2Ptr<Unk_PCBaseComp_b18> spSkill(static_cast<Unk_PCBaseComp_b18*>(new CSkillRecord()));
+            if (!spSkill->Init(0, nCastUid, nSkillId, nLevel, nMotion, kPos, kDir, kRot))
+                return;
+#endif  // !MS2_GMS2
             spSkill->m_fSpeed = fSpeed;
             pActor->FUN_141673b40(spSkill);
         }
@@ -3467,7 +3747,11 @@ void CSceneStateGame::OnSkillUseFailed(CInPacket& packet)
         }
         pMyPC->GetSkillSystem()->SetRechargeUsesById(nSkillId, nValue);
         if (((class Unk_SSGCommandLog*)GetLogString()) != 0)
+#ifndef MS2_GMS2
             ((class Unk_SSGCommandLog*)GetLogString())->Log(0xb, 0x134, L"OnSkillUseFailed skillID :{0}, errorType :{1}", nSkillId, eError);
+#else   // MS2_GMS2
+            ;
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x1417187b0, CSceneStateGame, OnSkillUseFailed, 955, 0xBEA2CACC);
@@ -3911,10 +4195,18 @@ class Unk_MData* FUN_1409670c0();   // the definer's return type; read through t
 class CFishingTable { public: CStringW FUN_1403b2240(int nGrade); };     // the fishing grade name
 class UIFishingBookDialog : public UIDialog { public: void SetFisher(); };     // refresh
 class UIFishingBookDialog;
+#ifndef MS2_GMS2
 template <class T> T* Unk_FmGetDialog(eUIClassID nId);   // the dialog of class T
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_FmGetDialog, T, eUIClassID)
+#endif  // !MS2_GMS2
 class UIPlayInstrumentDialog : public UIDialog { public: void UpdateMasteryBar(); };  // refresh
 class UIPlayInstrumentDialog;
+#ifndef MS2_GMS2
 template <class T> T* Unk_ImGetDialog(int nId);   // the dialog of class T
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_ImGetDialog, T, int)
+#endif  // !MS2_GMS2
 extern ATL::CAtlMap<unsigned int, int> DAT_143ab31a0;       // mastery id -> value
 // @0x141735440
 void CSceneStateGame::OnMastery(CInPacket& packet)
@@ -4099,7 +4391,11 @@ void CSceneStateGame::OnRevivalCount(CInPacket& packet)
 }
 MS2_REPLACE_METHOD(0x14171aa90, CSceneStateGame, OnRevivalCount, 99, 0x3346EE17);
 // GetDialog<T>() over T's fixed dialog id (T::Id()).
+#ifndef MS2_GMS2
 template <class T> T* Unk_SSGGetUI()
+#else   // MS2_GMS2
+template <class T> __forceinline T* Unk_SSGGetUI()
+#endif  // !MS2_GMS2
 {
     Unk_SSGUIMgr* pMgr = ((Unk_SSGUIMgr*)TSingleton<CUIService>::GetInstance());
     if (pMgr == 0)
@@ -4115,6 +4411,10 @@ public:
     static int Id() { return 0x4e27; }
     void UpdateExp(const unsigned int& nState);
 };
+
+#ifdef MS2_GMS2
+template <> UIExpBar* Unk_SSGGetUI<UIExpBar>();   // called, not expanded
+#endif  // MS2_GMS2
 class UIDamageText   // C3: member view (real class not in this TU)
 {
 public:
@@ -4123,7 +4423,11 @@ public:
 };
 class Unk_SSGExpDlg : public UIDialog { public:   };
 class UIDamageText;
+#ifndef MS2_GMS2
 template <class T> T* Unk_DmgFindUI(int nId);   // the dialog of class T
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_DmgFindUI, T, int)
+#endif  // !MS2_GMS2
 void FUN_1413606c0(__int64 nExp, int nType, int bRested, bool bFlag);   // exp chat log
 // @0x14171ab00
 void CSceneStateGame::OnExpUp(CInPacket& packet)
@@ -4149,6 +4453,7 @@ void CSceneStateGame::OnExpUp(CInPacket& packet)
             }
             else
             {
+#ifndef MS2_GMS2
                 int bQuest = 0;
                 switch (nType)
                 {
@@ -4158,6 +4463,9 @@ void CSceneStateGame::OnExpUp(CInPacket& packet)
                 case 0xc22:
                     bQuest = 1;
                 }
+#else   // MS2_GMS2
+                bool bQuest = nType >= 0xc1f && nType <= 0xc22;
+#endif  // !MS2_GMS2
                 MyPC* pMyPC = ((MyPC*)WorldService::GetInstance()->GetLocalPlayer());
                 if (pMyPC != 0)
                 {
@@ -4240,6 +4548,7 @@ MS2_REPLACE_METHOD(0x14172f1c0, CSceneStateGame, OnSkillResetCooldown, 65, 0xDA4
 // @0x14172f210
 void CSceneStateGame::OnSkillPoint(CInPacket& packet)
 {
+#ifndef MS2_GMS2
     int nValue0 = packet.ReadInt32();
     DAT_143ab2954 = nValue0;
     DAT_143ab32e8.clear();
@@ -4262,6 +4571,28 @@ void CSceneStateGame::OnSkillPoint(CInPacket& packet)
     MyPC* pMyPC = ((MyPC*)WorldService::GetInstance()->GetLocalPlayer());
     if (pMyPC != 0)
         ((Unk_SSGMyPCScore*)pMyPC)->SetScore(nScore);
+#else   // MS2_GMS2
+    DAT_143ab2954 = packet.ReadInt32();
+    DAT_143ab32e8.RemoveAll();
+    unsigned nGroupCount = packet.ReadInt32();
+    int sum[2] = { 0, 0 };
+    for (unsigned i = 0; i < nGroupCount; i++)
+    {
+        Unk_SkillPointSource eSource = (Unk_SkillPointSource)packet.ReadInt32();
+        unsigned nCount = packet.ReadInt32();
+        SubJobPointMapPtr spPoints(Unk_CubeNewTag(0));
+        for (unsigned j = 0; j < nCount; j++)
+        {
+            unsigned short nLevel = packet.ReadInt16();
+            int nPoint = packet.ReadInt32();
+            spPoints->SetAt((T_eSubJobLevel)nLevel, nPoint);
+            sum[nLevel] += nPoint;
+        }
+        DAT_143ab32e8.SetAt(eSource, spPoints);
+    }
+    for (unsigned i = 0; i < 2; i++)
+        DAT_143ab32f8.SetAt((T_eSubJobLevel)i, sum[i]);
+#endif  // !MS2_GMS2
     TSingleton<UIStatusEventDispatcher>::GetInstance()->NotifyStatusChanged(0xf, 0);
 }
 MS2_REPLACE_METHOD(0x14172f210, CSceneStateGame, OnSkillPoint, 610, 0xDFC46FA8);
@@ -4272,7 +4603,12 @@ void CSceneStateGame::OnAttributePoint(CInPacket& packet)
     MyPC* pMyPC = ((MyPC*)WorldService::GetInstance()->GetLocalPlayer());
     if (pMyPC == 0)
         return;
+#ifndef MS2_GMS2
     pMyPC->GetStatPointManager()->OnPacket(packet);
+#else   // MS2_GMS2
+    // MyPC +0x26b8: the stat point manager handle
+    MS2Ptr<CStatPointManager>(*(const MS2Ptr<CStatPointManager>*)((const char*)pMyPC + 0x26b8))->OnPacket(packet);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14172f480, CSceneStateGame, OnAttributePoint, 120, 0xAF5B8007);
 
@@ -4398,11 +4734,19 @@ MS2_REPLACE_METHOD(0x141734bc0, CSceneStateGame, OnPlaySystemSound, 155, 0x8BD55
 // Packet 0xa8: fame / achievement / collection counters held in globals.
 class UIAchieveDialog { public: void FUN_1418a8f80(); };   // refresh when not hidden
 class UIAchieveDialog;
+#ifndef MS2_GMS2
 template <class T> T* Unk_DrGetDialog(int nId);   // the dialog of class T
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_DrGetDialog, T, int)
+#endif  // !MS2_GMS2
 extern ATL::CAtlArray<unsigned int> DAT_143ab3268;          // completed achievement ids
 extern ATL::CAtlMap<unsigned int, unsigned int> DAT_143ab30e0;  // achievement id -> grade
 extern ATL::CAtlArray<int> DAT_143ab3128;                    // templates whose first use was announced
 extern ATL::CAtlMap<int, int> g_143ab3150;                  // item id -> count
+
+#ifdef MS2_GMS2
+extern ATL::CAtlMap<int, int> g_142042670;                  // a second list of the same message
+#endif  // MS2_GMS2
 extern ATL::CAtlMap<unsigned int, int> DAT_143ab31a0;       // mastery id -> value
 extern ATL::CAtlMap<Unk_FameAlliance, int> DAT_143ab3220;   // alliance -> fame points
 extern ATL::CRBMap<__int64, int> DAT_143ab31e8;             // character id -> fame points
@@ -4469,6 +4813,10 @@ void CSceneStateGame::OnUserEnv(CInPacket& packet)
     else if (nMode == 8)
     {
         g_143ab3150.RemoveAll();
+
+#ifdef MS2_GMS2
+        g_142042670.RemoveAll();
+#endif  // MS2_GMS2
         size_t nCount = static_cast<unsigned int>(packet.ReadInt32());
         for (size_t i = 0; i < nCount; i++)
         {
@@ -4476,6 +4824,16 @@ void CSceneStateGame::OnUserEnv(CInPacket& packet)
             int nValue = packet.ReadInt32();
             g_143ab3150.SetAt(nId, nValue);
         }
+
+#ifdef MS2_GMS2
+        nCount = static_cast<unsigned int>(packet.ReadInt32());
+        for (size_t i = 0; i < nCount; i++)
+        {
+            int nId = packet.ReadInt32();
+            int nValue = packet.ReadInt32();
+            g_142042670.SetAt(nId, nValue);
+        }
+#endif  // MS2_GMS2
     }
     else if (nMode == 9)
     {
@@ -4716,9 +5074,16 @@ void CSceneStateGame::OnCheckCharNameResult(CInputStream& in)
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, strMsg, 0, s_confirmChangeCharName);
             if (spBox.get() != 0)
             {
+#ifndef MS2_GMS2
                 spBox->Append<__int64>(nItemUid);
                 spBox->AddStringArg(strName);
                 FUN_140d73c60(spBox);
+#else   // MS2_GMS2
+                CMsgBoxData* pBox = spBox.get();
+                pBox->m_args.Add(FUN_140719a80(nItemUid));
+                spBox->AddStringArg(strName);
+                FUN_140d73c60(spBox);
+#endif  // !MS2_GMS2
             }
         }
     }
@@ -4976,8 +5341,16 @@ MS2_REPLACE_METHOD(0x1417398d0, CSceneStateGame, RefreshIndividualPvPDialog, 57,
 // The guild battle dialogs; their getters are instantiated in mypc.cpp and guildmanager.cpp.
 class UIPvPGuildTeamDialog : public UIDialog { public: void FUN_14133a210(CInPacket* pPacket); };
 class UIPvPGuildTeamResultDialog : public UIDialog { public: void SetGuildBattleResult(CInPacket* packet); };
+#ifndef MS2_GMS2
 template <class T> T* MyPCDialog(int nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, MyPCDialog, T, int)
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> T* Unk_GuildFindDialog(int nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GuildFindDialog, T, int)
+#endif  // !MS2_GMS2
 extern CString DAT_143ae7a00;                               // the duel start sound event
 extern CStringW DAT_143ae7a08;                              // the duel invite message box tag
 
@@ -5171,6 +5544,34 @@ MS2_REPLACE_METHOD(0x14173c090, CSceneStateGame, OnGmCommand, 90, 0x95D6D254);
 // @0x14173ddf0
 void CSceneStateGame::FUN_14173ddf0(CInPacket& packet)
 {
+
+#ifdef MS2_GMS2
+    // The values another player shows (skins of the survival maps): mode 0 one value, 1 all of them.
+    CInputStream& stream = packet;
+    int nMode = stream.ReadUInt8();
+    if (nMode == 0)
+    {
+        int nObjectId = stream.ReadInt32();
+        PC* pPC = reinterpret_cast<PC*>(WorldService::GetInstance()->FindPCById(nObjectId));
+        if (pPC != 0)
+        {
+            SurvivalSkinKind eKind = (SurvivalSkinKind)-1;
+            pPC->m_kSkinValues.ReadOne(stream, eKind);
+            pPC->ApplySkin(eKind);
+        }
+    }
+    else if (nMode == 1)
+    {
+        int nObjectId = stream.ReadInt32();
+        PC* pPC = reinterpret_cast<PC*>(WorldService::GetInstance()->FindPCById(nObjectId));
+        if (pPC != 0)
+        {
+            pPC->m_kSkinValues.Read(stream);
+            for (int nKind = 0; nKind < SURVIVAL_SKIN_KINDS; ++nKind)
+                pPC->ApplySkin((SurvivalSkinKind)nKind);
+        }
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x14173e440
@@ -5223,6 +5624,7 @@ void CSceneStateGame::OnHideAndSeek(CInPacket& packet)
             reinterpret_cast<HideAndSeek::Info*>(spInfo.operator->())->FUN_14050a320(packet);
         break;
     }
+#ifndef MS2_GMS2
     case 1:
     {
         int nCount = packet.ReadUInt8();
@@ -5234,7 +5636,9 @@ void CSceneStateGame::OnHideAndSeek(CInPacket& packet)
         ((Unk_SSGWorld*)WorldService::GetInstance())->HideEntities(&vIds);
         break;
     }
-    case 2:
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
+    case 2 /*GMS2 1*/:
     {
         int nCharId = packet.ReadInt32();
         int nType = static_cast<unsigned short>(packet.ReadInt16());
@@ -5271,7 +5675,7 @@ void CSceneStateGame::OnHideAndSeek(CInPacket& packet)
         TSingleton<CUIService>::GetInstance()->FUN_141add0b0((eUIClassID)(0x4e3d));
     }
         break;
-    case 3:
+    case 3 /*GMS2 2*/:
     {
         int nCharId = packet.ReadInt32();
         MyPC* pMyPC = (MyPC*)efd::DynamicCast<Unk_AkoMyPC, PCBase>(((PC*)WorldService::GetInstance()->FindPCById(nCharId)));
@@ -5286,7 +5690,7 @@ void CSceneStateGame::OnHideAndSeek(CInPacket& packet)
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)(0x4efc));
     }
         break;
-    case 4:
+    case 4 /*GMS2 3*/:
     {
         int nCharId = packet.ReadInt32();
         int nA = packet.ReadInt32();
@@ -5299,7 +5703,7 @@ void CSceneStateGame::OnHideAndSeek(CInPacket& packet)
             pBar->SetLife(nA, nB);
     }
         break;
-    case 5:
+    case 5 /*GMS2 4*/:
     {
         int nCharId = packet.ReadInt32();
         int nSkillId = packet.ReadInt32();
@@ -5310,7 +5714,7 @@ void CSceneStateGame::OnHideAndSeek(CInPacket& packet)
         pMyPC->GetSkillSystem()->ApplySkillSet();
     }
         break;
-    case 6:
+    case 6 /*GMS2 5*/:
     {
         int nCharId = packet.ReadInt32();
         int nSkillId = packet.ReadInt32();
@@ -5321,12 +5725,15 @@ void CSceneStateGame::OnHideAndSeek(CInPacket& packet)
         pMyPC->GetSkillSystem()->ApplySkillSet();
     }
         break;
-    case 7:
+    case 7 /*GMS2 6*/:
     {
         int nCharId = packet.ReadInt32();
         int nValue = packet.ReadInt32();
         bool bShow = packet.ReadBool();
+#ifndef MS2_GMS2
         bool bFlag = packet.ReadBool();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         MyPC* pMyPC = (MyPC*)efd::DynamicCast<Unk_AkoMyPC, PCBase>(((PC*)WorldService::GetInstance()->FindPCById(nCharId)));
         if (pMyPC == 0)
             break;
@@ -5337,7 +5744,10 @@ void CSceneStateGame::OnHideAndSeek(CInPacket& packet)
         {
             pDlg->SetValue(nValue);
             pDlg->SetCharId(nCharId);
+#ifndef MS2_GMS2
             pDlg->FUN_140fc0b60(bFlag);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
             TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)(0x4f91));
         }
         else
@@ -5346,7 +5756,7 @@ void CSceneStateGame::OnHideAndSeek(CInPacket& packet)
         }
     }
         break;
-    case 8:
+    case 8 /*GMS2 7*/:
     {
         int nCharId = packet.ReadInt32();
         int nRound = packet.ReadInt32();
@@ -5666,7 +6076,7 @@ void CSceneStateGame::OnDotDamage(CInPacket& packet)
     int nOwnerId = packet.ReadInt32();
     int nTargetId = packet.ReadInt32();
     int nFlag = packet.ReadUInt8();
-    __int64 nDamage = packet.ReadInt64();
+    __int64 /*GMS2 int*/ nDamage = packet.ReadInt64 /*GMS2 packet.ReadInt32*/();
     PCBase* pOwner = ((PCBase*)WorldService::GetInstance()->FUN_141bd1200(nOwnerId));
     if (pOwner == 0)
         return;
@@ -5695,6 +6105,7 @@ void CSceneStateGame::FUN_14171d820(CInPacket& packet)
     if (pOwner == 0)
         return;
     ((AdditionalCliList*)(Unk_PCBaseBuffs*)(pOwner->FUN_1416749a0()))->FUN_14096fc00(nBuffId);
+#ifndef MS2_GMS2
     MyPC* pMyPC = ((MyPC*)WorldService::GetInstance()->GetLocalPlayer());
     if (pMyPC != 0)
     {
@@ -5724,6 +6135,17 @@ void CSceneStateGame::FUN_14171d820(CInPacket& packet)
             pOwner->vfunc_111((void*)nValue, nType, nTargetId, efd::Point3::ZERO);
         }
     }
+#else   // MS2_GMS2
+    if (bShow != 0)
+    {
+        if (nValue1 != 0)
+            pOwner->vfunc_111((int)nValue1, 5, nTargetId, efd::Point3::ZERO);
+        if (nValue2 != 0)
+            pOwner->vfunc_111((int)nValue2, 6, nTargetId, efd::Point3::ZERO);
+        if (nValue3 != 0)
+            pOwner->vfunc_111((int)nValue3, 7, nTargetId, efd::Point3::ZERO);
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14171D820, CSceneStateGame, FUN_14171d820, 1036, 0xBA2CEA1E);
 // @0x14171e440
@@ -5815,7 +6237,11 @@ MS2_REPLACE_METHOD(0x141722fb0, CSceneStateGame, OnStateConsumeEp, 152, 0x8674E8
 void CSceneStateGame::OnStateFallDamage(CInPacket& packet)
 {
     int nId = packet.ReadInt32();
+#ifndef MS2_GMS2
     __int64 nAmount = static_cast<unsigned int>(packet.ReadInt32());
+#else   // MS2_GMS2
+    int nAmount = packet.ReadInt32();
+#endif  // !MS2_GMS2
     PC* pPC = ((PC*)WorldService::GetInstance()->FindPCById(nId));
     if (pPC == 0)
         return;
@@ -5825,8 +6251,17 @@ void CSceneStateGame::OnStateFallDamage(CInPacket& packet)
             pPC->vfunc_59(0x1f, 0, 0, 0);
         void* pDlg = ((void*)GetDamageEffect(0x4e3c));
         if (pDlg != 0)
+#ifndef MS2_GMS2
             UIDamageEffect::FUN_141910b10(pDlg, (void*)-nAmount);   // the exp bar's (empty) delta hook, as mypc.cpp calls it
+#else   // MS2_GMS2
+            UIDamageEffect::FUN_141910b10(pDlg, -nAmount);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         ((CGuideManager*)(Unk_SSG9331e0*)(FUN_1409331e0()))->AddTrigger((CGuideManager::TriggerType)(0xf), pPC->IsDead() != 0 ? 1 : -1, 0);
+#else   // MS2_GMS2
+        CGuideManager* pGuide = (CGuideManager*)(Unk_SSG9331e0*)(FUN_1409331e0());
+        pGuide->AddTrigger((CGuideManager::TriggerType)(0xf), pPC->IsDeadState() != 0 ? 1 : -1, 0);
+#endif  // !MS2_GMS2
         if (pPC->GetRidee() != 0)
         {
             Unk_EffectQuery query;
@@ -5906,6 +6341,7 @@ MS2Ptr<CItem> FUN_1419be700(unsigned __int64 nItemUid);    // inventory or equip
 void CSceneStateGame::OnItemFusion(CInPacket& packet)
 {
     unsigned char nMode = packet.ReadUInt8();
+#ifndef MS2_GMS2
     if (nMode == 0)
     {
         UIItemMergeOptionDialog* pDlg = FUN_14123a9b0(0x4e68);
@@ -5913,18 +6349,21 @@ void CSceneStateGame::OnItemFusion(CInPacket& packet)
             pDlg->FUN_1419d0ef0(packet);
     }
     else if (nMode == 1)
+#else   // MS2_GMS2
+    if (nMode == 0)
+#endif  // !MS2_GMS2
     {
         UIItemMergeOptionDialog* pDlg = FUN_14123a9b0(0x4e68);
         if (pDlg != 0)
             pDlg->FUN_1419d11b0(packet);
     }
-    else if (nMode == 2)
+    else if (nMode == 2 /*GMS2 1*/)
     {
         UIItemMergeOptionDialog* pDlg = FUN_14123a9b0(0x4e68);
         if (pDlg != 0)
             pDlg->FUN_1419d12f0(packet);
     }
-    else if (nMode == 6)
+    else if (nMode == 6 /*GMS2 4*/)
     {
         __int64 nItemUid = packet.ReadInt64();
         MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(nItemUid);
@@ -5936,6 +6375,7 @@ void CSceneStateGame::OnItemFusion(CInPacket& packet)
                 pDlg->FUN_140e4cda0(spItem.get());
         }
     }
+#ifndef MS2_GMS2
     else if (nMode == 4)
     {
         int nA = packet.ReadInt32();
@@ -5945,7 +6385,9 @@ void CSceneStateGame::OnItemFusion(CInPacket& packet)
         if (pDlg != 0)
             pDlg->FUN_1419d1490(nA, nB, nC);
     }
-    else if (nMode == 5)
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
+    else if (nMode == 5 /*GMS2 3*/)
     {
         int nError = (unsigned short)packet.ReadInt16();
         if (nError == 0)
@@ -5993,6 +6435,7 @@ void CSceneStateGame::OnVibrate(CInPacket& packet)
         int nSerial = packet.ReadInt32();
         CString strBone = packet.ReadString();
         unsigned char nFlag = packet.ReadUInt8();
+#ifndef MS2_GMS2
         Unk_InventorySkillRequest kReq(nSkillId, nLevel);
         kReq.serial = nSerial;
         kReq.tick = nCastUid;
@@ -6001,6 +6444,11 @@ void CSceneStateGame::OnVibrate(CInPacket& packet)
         MS2Ptr<CSkillRecord> spSkill(new CSkillRecord());
         if (!spSkill->Init(kReq))
             return;
+#else   // MS2_GMS2
+        MS2Ptr<CSkillRecord> spSkill(new CSkillRecord());
+        if (!spSkill->Init(nSerial, nCastUid, nSkillId, nLevel, nMotion, kPos, Vector3::ZERO, Vector3::ZERO))
+            return;
+#endif  // !MS2_GMS2
         spSkill->m_n94 = n94;
         WorldService::GetInstance()->FUN_141bc9020(strName, spSkill, strBone, nFlag);
     }
@@ -6064,6 +6512,41 @@ template <class A, class B> void Unk_AkoMessage(int nStringId, int nA, int nB, c
     FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(x, y), values));
 }
 
+#ifdef MS2_GMS2
+class CItemStatus   // member view
+{
+public:
+    CItemOption* Option() { return m_pOption; }
+    CItemEnchantInfo* GetEnchant() { return m_pEnchant; }
+
+private:
+    char m_pad[0x20];
+    CItemOption* m_pOption;                                 // +0x20
+    char m_pad2[8];
+    CItemEnchantInfo* m_pEnchant;                           // +0x30
+};
+void gms2_SetItemTitleCount(CItem* pItem, int nCount);      // members of CItem, called as functions
+int gms2_IsItemTitleComplete(CItem* pItem);
+
+// 0x61, only in the global client: the count of a title item and its options changed.
+// @gms 0x140c0fd70 ?OnItemTitleCount@CSceneStateGame@@QEAAXAEAVCInPacket@@@Z
+void CSceneStateGame::OnItemTitleCount(CInPacket& packet)
+{
+    PCBase* pPC = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
+    if (pPC == 0)
+        return;
+    __int64 nItemUid = packet.ReadInt64();
+    int nCount = packet.ReadInt32();
+    MS2Ptr<CItem> pItem = ((PC*)pPC)->FUN_141655b80(nItemUid);
+    if (!pItem)
+        return;
+    gms2_SetItemTitleCount(pItem.get(), nCount);
+    pItem->GetStatus()->Option()->Deserialize(packet);
+    if (gms2_IsItemTitleComplete(pItem.get()))
+        Unk_AkoMessage(0x58b, 1, 1, TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, pItem->GetItemId()));
+}
+#endif  // MS2_GMS2
+
 // 0x97: item enchant (UIItemEnchantDialog 0x4e92).
 class CEnchantOption : public CPtred                         // the enchant result options (0x68)
 {
@@ -6088,11 +6571,13 @@ public:
     void UpdateIngredientCounts();
 };
 void* GetItemEnchantDialog(unsigned int);   // C3: was FUN_1413b1bc0
+#ifndef MS2_GMS2
 class CItemStatus   // C3: member view (real class not in this TU)
 {
 public:
     CItemEnchantInfo* GetEnchant();
 };
+#endif  // !MS2_GMS2
 // C3: Unk_ItemEnchantData = CItemStatus (CItem::m_spStatus +0xf8)
 void FUN_140d73ff0(CStringW strKey);                        // system message box by string key
 enum Unk_SSGEnchantExpError { };                            // the 0x97 mode 12 error code
@@ -6493,11 +6978,29 @@ void CSceneStateGame::OnInteractObject(CInPacket& packet)
 }
 MS2_REPLACE_METHOD(0x14172d0f0, CSceneStateGame, OnInteractObject, 7933, 0xF4607904);
 
+#ifdef MS2_GMS2
+// Reads a count and that many ids.
+static __forceinline void SSG_ReadIds(CInputStream& stream, CAtlArray<unsigned int>& arrIds)
+{
+    unsigned int nCount = stream.ReadInt32();
+    for (unsigned int i = 0; i < nCount; i++)
+    {
+        unsigned int nId;
+        reinterpret_cast<Unk_OSInput&>(stream).Read6(nId);
+        arrIds.Add(nId);
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x141731610
 void CSceneStateGame::OnFindFields(CInPacket& packet)
 {
     CAtlArray<unsigned int> arrIds;
+#ifndef MS2_GMS2
     operator>>(static_cast<CInputStream&>(packet), arrIds);
+#else   // MS2_GMS2
+    SSG_ReadIds(static_cast<CInputStream&>(packet), arrIds);
+#endif  // !MS2_GMS2
     if (arrIds.IsEmpty())
         return;
     for (unsigned int i = 0; i < arrIds.GetCount(); i++)
@@ -6807,12 +7310,28 @@ void CSceneStateGame::OnMinimapPing(CInPacket& packet)
 {
     __int64 nUid = packet.ReadInt64();
     int nType = packet.ReadUInt8();
+#ifndef MS2_GMS2
     Unk_NiPoint3 kPos(packet.ReadVector3());
+#else   // MS2_GMS2
+    Vector3 kPos;
+    kPos = packet.ReadVector3();
+#endif  // !MS2_GMS2
     Unk_SSGDlg4e29* pDlg = ((class Unk_SSGDlg4e29*)FindMinimapDialog(0x4e29));
     if (pDlg != 0)
+#ifndef MS2_GMS2
         ((UIMinimapDialog*)(Unk_SSGDlg4e29*)(pDlg))->AddPing(nUid, nType, *(efd::Point3 const*)(Unk_NiPoint3 const*)&(kPos));
+#else   // MS2_GMS2
+        ((UIMinimapDialog*)(Unk_SSGDlg4e29*)(pDlg))->AddPing(nUid, nType, *(efd::Point3 const*)&kPos);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14173de10, CSceneStateGame, OnMinimapPing, 217, 0x968A66BC);
+
+#ifdef MS2_GMS2
+static __forceinline void gms2_AppendLog(void* pLog, int nLevel, int nCategory, const wchar_t* pText)
+{
+    gms2_WriteLog(pLog, nLevel, nCategory, pText, fmt::ArgList());
+}
+#endif  // MS2_GMS2
 
 // @0x14173def0
 void CSceneStateGame::OnAppendClientLog(CInPacket& packet)
@@ -6821,7 +7340,11 @@ void CSceneStateGame::OnAppendClientLog(CInPacket& packet)
     int nValue = packet.ReadInt32();
     CStringW strText = packet.ReadUnicodeString();
     if (((class Unk_SSGCommandLog*)GetLogString()) != 0)
+#ifndef MS2_GMS2
         Unk_AdditionalLog(GetLogString(), nType, nValue, strText);
+#else   // MS2_GMS2
+        gms2_AppendLog(GetLogString(), nType, nValue, strText);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14173def0, CSceneStateGame, OnAppendClientLog, 215, 0x136244C6);
 
@@ -7014,7 +7537,10 @@ void CSceneStateGame::OnMeso(CInPacket& packet)
         MyPC* pPC = ((MyPC*)WorldService::GetInstance()->GetLocalPlayer());
         if (pPC != 0)
             TSingleton<CBattleRecordManager>::GetInstance()->FUN_140a05550(pPC->FUN_141656a80(), nDelta);
+#ifndef MS2_GMS2
         TSingleton<CDPSMeterSystem>::GetInstance()->AddMeso(nDelta);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     }
     FUN_1413612c0(nDelta, nValue);
     TSingleton<UIStatusEventDispatcher>::GetInstance()->NotifyStatusChanged(8, 0);
@@ -7116,7 +7642,7 @@ void CSceneStateGame::OnCurrencyToken(CInPacket& packet)
     {
         int nIndex = GetCurrencyItemId(nType, 99);
         CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nIndex);
-        Unk_SSGFormatMsg(0x2f6, 1, 1, strName, nShow);
+        Unk_SSGFormatMsg(0x2f6 /*GMS2 0x309*/, 1, 1, strName, nShow);
     }
 }
 MS2_REPLACE_METHOD(0x14171bd90, CSceneStateGame, OnCurrencyToken, 740, 0xBC7B1ED3);
@@ -7402,10 +7928,16 @@ void CSceneStateGame::OnRevival(CInPacket& packet)
         pMyPC->StopObserving();
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)(0x4e38));
         ChromaSDK::GetChromaManager()->SetState(8);
+#ifndef MS2_GMS2
         ((CGuideManager*)(Unk_SSG9331e0*)(FUN_1409331e0()))->QueueOccurrence((CGuideManager::Occurrence)(0xb), 0);
+#endif  // !MS2_GMS2
     }
     if (pPC != 0)
+#ifndef MS2_GMS2
         pPC->FUN_141661370(1, ((Unk_SSGConstValue*)&Client::Constants::GetInstance()->UserRevivalInvincibleTick)->GetValue(), 100000004);
+#else   // MS2_GMS2
+        pPC->FUN_141661370(1, Client::Constants::GetInstance()->UserRevivalInvincibleTick.Read(), 100000004);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14171a900, CSceneStateGame, OnRevival, 393, 0xEF236C66);
 
@@ -7415,11 +7947,24 @@ class JobSystemCli   // C3: member view (real class not in this TU)
 public:
     void Refresh();
 };
+
+#ifdef MS2_GMS2
+class JobSystem   // member view (real class not in this TU)
+{
+public:
+    int Clear();                                            // drop the queued changes
+};
+#endif  // MS2_GMS2
 class Unk_SSGSkillBook
 {
 public:
     virtual void vfunc_0(); virtual void vfunc_1(); virtual void vfunc_2(); virtual void vfunc_3(); virtual void vfunc_4(unsigned short nLevel);
+#ifndef MS2_GMS2
     virtual void vfunc_5(); virtual void vfunc_6();
+#else   // MS2_GMS2
+    virtual void SetRank(unsigned short nLevel, int nSubJob);
+    virtual void vfunc_5(); virtual void vfunc_6();
+#endif  // !MS2_GMS2
     virtual void vfunc_7(CInPacket& packet);                // decode the skill book
 };
 class Unk_PCSkillTree : public CPtred { };
@@ -7432,7 +7977,11 @@ public:
 };
 class Unk_SSGJobTable { };
 class Unk_SSGDlg4f2d { public: void FUN_140ec8220(); };
+#ifndef MS2_GMS2
 class UISkillBookTreeDialog* FUN_1409eb120(int);   // C3: was FUN_1409eb120
+#else   // MS2_GMS2
+class UISkillBookTreeDialog : public UIDialog { };
+#endif  // !MS2_GMS2
 class UIChangeJobEffect : public UIDialog { };
 enum Unk_SSGJobError { };                                           // the 0x49 mode 3 error code
 class NotifyChangeMyJob : public NotifyObject
@@ -7455,9 +8004,18 @@ void CSceneStateGame::OnJob(CInPacket& packet)
     int nMode = packet.ReadUInt8();
     if (nMode == 0)
     {
+
+#ifdef MS2_GMS2
+        reinterpret_cast<JobSystem*>(pPC->GetJobSystem())->Clear();
+#endif  // MS2_GMS2
         ((class Unk_SSGSkillBook*)((class PC*)(class PC*)(pPC))->GetJobSystem())->vfunc_7(packet);
         ((class PC*)(class PC*)(pPC))->OnJobChanged();
+#ifndef MS2_GMS2
         MyPC* pMyPC = (MyPC*)efd::DynamicCast<Unk_AkoMyPC, PCBase>(pPC);
+#else   // MS2_GMS2
+        void* pCast = 0;
+        MyPC* pMyPC = pPC->TypeCast(0x6200004, &pCast) ? static_cast<MyPC*>(pCast) : 0;
+#endif  // !MS2_GMS2
         if (pMyPC != 0)
         {
             TSingleton<UIStatusEventDispatcher>::GetInstance()->NotifyStatusChanged(4, 0);
@@ -7518,7 +8076,11 @@ void CSceneStateGame::OnJob(CInPacket& packet)
         MyPC* pMyPC = (MyPC*)efd::DynamicCast<Unk_AkoMyPC, PCBase>(pPC);
         if (pMyPC != 0)
         {
+#ifndef MS2_GMS2
             Unk_SSGDlg4f2d* pTree = ((class Unk_SSGDlg4f2d*)FUN_1409eb120(0x4f2d));
+#else   // MS2_GMS2
+            Unk_SSGDlg4f2d* pTree = reinterpret_cast<Unk_SSGDlg4f2d*>(Unk_SSGGetDialog<UISkillBookTreeDialog>(0x4f30));
+#endif  // !MS2_GMS2
             if (pTree != 0)
                 pTree->FUN_140ec8220();
             if (nMode == 9 || nMode == 11)
@@ -7614,8 +8176,11 @@ void CSceneStateGame::OnBuff(CInPacket& packet)
                 spNotify->m_bAdded = 1;
                 FUN_140939a10()->Post(MS2Ptr<NotifyObject>(spNotify.get()));
             }
+#ifndef MS2_GMS2
             spCli->FUN_14096c3c0(CStringW(L"[Add]"), 1);
+#endif  // !MS2_GMS2
         }
+#ifndef MS2_GMS2
         else
         {
             MyPC* pMyPC = ((MyPC*)WorldService::GetInstance()->GetLocalPlayer());
@@ -7625,6 +8190,7 @@ void CSceneStateGame::OnBuff(CInPacket& packet)
                     spCli->FUN_14096c3c0(CStringW(L"[Add]"), 0);
             }
         }
+#endif  // !MS2_GMS2
     }
     else if (nMode == 1)
     {
@@ -7647,8 +8213,10 @@ void CSceneStateGame::OnBuff(CInPacket& packet)
     else if (nMode == 2)
     {
         MS2Ptr<AdditionalCli> spCli = ((AdditionalCliList*)pActor->FUN_1416749a0())->DecodeModifyPacket(kOwner, packet);
+#ifndef MS2_GMS2
         if (spCli == 0)
             return;
+#endif  // !MS2_GMS2
         bool bMine = efd::DynamicCast<MyPC, PCBase>(pActor) != 0;
         if (bMine)
         {
@@ -7658,8 +8226,11 @@ void CSceneStateGame::OnBuff(CInPacket& packet)
         }
         if (bMine)
         {
+#ifndef MS2_GMS2
             spCli->FUN_14096c3c0(CStringW(L"[Modify]"), 1);
+#endif  // !MS2_GMS2
         }
+#ifndef MS2_GMS2
         else
         {
             MyPC* pMyPC = ((MyPC*)WorldService::GetInstance()->GetLocalPlayer());
@@ -7669,6 +8240,7 @@ void CSceneStateGame::OnBuff(CInPacket& packet)
                     spCli->FUN_14096c3c0(CStringW(L"[Modify]"), 0);
             }
         }
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x141720480, CSceneStateGame, OnBuff, 2008, 0x7964F895);
@@ -7694,8 +8266,17 @@ MS2_REPLACE_METHOD(0x141720c60, CSceneStateGame, FUN_141720c60, 479, 0x10631625)
 class SkillLevelData   // C3: member view (real class not in this TU)
 {
 public:
+#ifndef MS2_GMS2
     unsigned int GetSkillId();
     unsigned short GetLevel();
+#else   // MS2_GMS2
+    unsigned int GetSkillId() { return m_nSkillId; }
+    unsigned short GetLevel() { return m_nLevel; }
+private:
+    char m_pad_00[0x20];
+    unsigned int m_nSkillId;                                // +0x20
+    unsigned short m_nLevel;                                // +0x24
+#endif  // !MS2_GMS2
 };
 class Unk_InventorySkillLevel : public CPtred { public:   };
 // The region skill object (?\regionskillobject.cpp; new(0x158)); only the members the 0x4c handler uses.
@@ -7709,7 +8290,7 @@ public:
     void PlayHitEffect();                                   // a tick hit
     char m_pad_18[0x28 - 0x18];
     MS2Ptr<Unk_InventorySkillLevel> m_spSkill;                      // +0x28 the skill (id, level)
-    char m_pad_38[0x158 - 0x38];
+    char m_pad_38[0x158 /*GMS2 0x130*/ - 0x38];
 };
 MS2_CHECK_OFFSET(CRegionSkillObject, m_spSkill, 0x28);
 MS2_CHECK_SIZE(CRegionSkillObject, 0x158);
@@ -7794,7 +8375,7 @@ void CSceneStateGame::OnRegionSkillDamage(CInPacket& packet)
         if (pTarget != 0)
         {
             CNpc* pNpc = dynamic_cast<CNpc*>(pTarget);
-            if (pNpc != 0 && ((CNpcData*)static_cast<CNpc*>(pNpc)->GetNpcData().operator->())->HasPropertyTag(0x1d))
+            if (pNpc != 0 && ((CNpcData*)static_cast<CNpc*>(pNpc)->GetNpcData().operator->())->HasPropertyTag(0x1d /*GMS2 0x1c*/))
             {
                 Vector3 kBest = kOrigin;
                 ATL::CAtlArray<MS2Ptr<CBoxCollision> > kAnchors;
@@ -7885,15 +8466,27 @@ void CSceneStateGame::FUN_141731190(CInPacket& packet)
         return;
     if (nType == 4)
     {
+#ifndef MS2_GMS2
         pActor->vfunc_111(reinterpret_cast<void*>(nValue), 5, nId, efd::Point3::ZERO);
+#else   // MS2_GMS2
+        pActor->vfunc_111((int)(nValue), 5, nId, efd::Point3::ZERO);
+#endif  // !MS2_GMS2
     }
     if (nType == 7)
     {
+#ifndef MS2_GMS2
         pActor->vfunc_111(reinterpret_cast<void*>(nValue), 6, nId, efd::Point3::ZERO);
+#else   // MS2_GMS2
+        pActor->vfunc_111((int)(nValue), 6, nId, efd::Point3::ZERO);
+#endif  // !MS2_GMS2
     }
     if (nType == 0xa)
     {
+#ifndef MS2_GMS2
         pActor->vfunc_111(reinterpret_cast<void*>(nValue), 7, nId, efd::Point3::ZERO);
+#else   // MS2_GMS2
+        pActor->vfunc_111((int)(nValue), 7, nId, efd::Point3::ZERO);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x141731190, CSceneStateGame, FUN_141731190, 436, 0x6F315244);
@@ -7903,7 +8496,11 @@ void CSceneStateGame::OnTaxi(CInPacket& packet)
 {
     bool bOpen = false;
     CAtlArray<unsigned int> arrIds;
+#ifndef MS2_GMS2
     operator>>(static_cast<CInputStream&>(packet), arrIds);
+#else   // MS2_GMS2
+    SSG_ReadIds(static_cast<CInputStream&>(packet), arrIds);
+#endif  // !MS2_GMS2
     reinterpret_cast<Unk_OSInput&>(static_cast<CInputStream&>(packet)).Read0(bOpen);
     if (arrIds.IsEmpty())
         return;
@@ -8034,6 +8631,17 @@ MS2_REPLACE_METHOD(0x1417343f0, CSceneStateGame, OnItemDropNotice, 309, 0x3BC079
 class Unk_SSGRecallDlg : public UIRecallScrollNotifyDialog { public: };
 class UIRecallScrollNotifyDialog* GetRecallScrollNotifyDialog(int);   // C3: was GetRecallScrollNotifyDialog
 extern CString DAT_143ae7558;                               // the recall notice sound event name
+
+#ifdef MS2_GMS2
+inline Unk_UserProxyLabel::Unk_UserProxyLabel()
+{
+    m_0.Empty();
+    m_8 = 0;
+    m_c = 0;
+    m_10 = 0;
+    m_18 = 0;
+}
+#endif  // MS2_GMS2
 // @0x141734530
 void CSceneStateGame::OnRecallScroll(CInPacket& packet)
 {
@@ -8123,7 +8731,11 @@ void CSceneStateGame::OnDarkStream(CInPacket& packet)
     if (nMode == 0)
     {
         TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)(0x4ee4));
+#ifndef MS2_GMS2
         UIDarkStreamScoreDialog* pDlg = GetDarkStreamScoreDialog(0x4ee4);
+#else   // MS2_GMS2
+        UIDarkStreamScoreDialog* pDlg = Unk_SSGGetDialog<UIDarkStreamScoreDialog>(0x4ee6);
+#endif  // !MS2_GMS2
         if (pDlg == 0)
             return;
         pDlg->vfunc_84(0);
@@ -8807,7 +9419,12 @@ class UIAdventureLevelDialog : public UIDialog { public: void RefreshLevelGuide(
 class UIAdventureLevelOldDialog : public UIDialog { public: void RefreshLevelGuide(); };                    // refresh rewards
 class UIAdventureLevelExpBar { public: void SetPoint(__int64 nGain); };
 class UIAdventureLevelExpBar;
+#ifndef MS2_GMS2
 template <class T> T* Unk_GsFindUI(eUIClassID nId);   // the dialog of class T
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GsFindUI, T, eUIClassID)
+template <> UIAdventureLevelExpBar* Unk_GsFindUI<UIAdventureLevelExpBar>(eUIClassID nId);   // called, not expanded
+#endif  // !MS2_GMS2
 void FUN_1413610f0(__int64 nGain);                          // the exp gain notice
 void FUN_141b16580(unsigned int nLevel);                             // system text 0xd22 (level up)
 // @0x14173d4d0
@@ -9017,7 +9634,11 @@ static int FUN_1417403b0(const __int64& nValue, const int& nType, int& nOutType,
 class UIStampEventDialog : public UIDialog { public: void FUN_140ed7ea0(); };
 class UITimeRunEventDialog : public UIDialog { public: void OpenRewardDialog(int nMode); };
 class UITimeRunEventDialog;
+#ifndef MS2_GMS2
 template <class T> T* FindUIDialog(int nId);   // the dialog of class T
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, FindUIDialog, T, int)
+#endif  // !MS2_GMS2
 class UISnowmanEventDialog;
 template <class T> T* FindCliDialog(int nId);   // the dialog of class T
 
@@ -9138,7 +9759,7 @@ private:
     Unk_SSGTextFilter m_kFilter;                            // +0xd0
 };
 class CServerString;
-void FUN_141275360(const CStringW& strMsg, int nType, int nArg);
+void /*GMS2 int*/ FUN_141275360(const CStringW& strMsg, int nType, int nArg /*GMS2 nArg, int bLog*/);
 
 // @0x141738430
 // 0xe8: npc talk: a system notice, npc model/script changes and the side popup talk.
@@ -9149,8 +9770,12 @@ void CSceneStateGame::OnNpcNotice(CInPacket& packet)
     {
         CStringW strMsg = reinterpret_cast<CServerStringGroup*>(reinterpret_cast<Unk_SSGPatchMgr*>(TSingleton<CServerString>::GetInstance())->GetTextFilter())->GetString(packet.ReadUnicodeString());
         int nArg = packet.ReadInt32();
+#ifndef MS2_GMS2
         FUN_141275360(strMsg, 0xc, nArg);
         FUN_1412751b0(strMsg, 0x14);
+#else   // MS2_GMS2
+        FUN_141275360(strMsg, 0xc, nArg, 1);
+#endif  // !MS2_GMS2
     }
     else if (nMode == 1)
     {
@@ -9207,7 +9832,7 @@ struct Unk_1407a7d20
     ATL::CAtlArray<CString> m_aExtra;                       // +0x18 (dtor 0x1401641d0 = CAtlArray<CStringA>, fx18)
 };
 CStringW GetLocalizedText(CStringW strText);                   // expand the text macros
-void ShowSystemText(const CStringW& strMsg, int nType, int nArg);
+void /*GMS2 int*/ ShowSystemText(const CStringW& strMsg, int nType, int nArg /*GMS2 nArg, int bLog*/);
 void ShowTopLayerNotify(const CStringW& strMsg, int nArg);
 extern CStringW DAT_143ae79d8;                              // the maintenance exit message box tag
 
@@ -9234,7 +9859,7 @@ void CSceneStateGame::OnNotice(CInPacket& packet)
         if (nFlags & 4)
             ShowSystemNotice(strText, 6, 0);
         else if (nFlags & 0x10)
-            ShowSystemText(strText, 9, nArg);
+            ShowSystemText(strText, 9, nArg /*GMS2 nArg, 0*/);
         else if (nFlags & 0x200)
         {
             int nValue = packet.ReadInt32();
@@ -9536,7 +10161,11 @@ void CSceneStateGame::OnLevelUp(CInPacket& packet)
             pInv->UpdateButtonState();
         Unk_SSGDlg4e28* pMenu = ((class Unk_SSGDlg4e28*)FindGameMenuDialog(0x4e28));
         if (pMenu != 0)
+#ifndef MS2_GMS2
             pMenu->MarkDirty();
+#else   // MS2_GMS2
+            *reinterpret_cast<int*>(reinterpret_cast<char*>(pMenu) + 0x198) = 1;
+#endif  // !MS2_GMS2
         TSingleton<CEffectService>::GetInstance()->InsertEffect(*reinterpret_cast<Unk_EffectTarget*>(&query));   // C3: CEffectService (effectservice.h)
     }
     Unk_SSGSkillBook* pBook = ((class Unk_SSGSkillBook*)((class PC*)(class PC*)(pPC))->GetJobSystem());
@@ -9570,7 +10199,7 @@ void CSceneStateGame::OnLevelUp(CInPacket& packet)
 }
 MS2_REPLACE_METHOD(0x14171aec0, CSceneStateGame, OnLevelUp, 1199, 0xEAC30A37);
 
-bool FUN_14053f8c0(unsigned nItemId);              // the item id is a currency (no item record)
+bool /*GMS2 int*/ FUN_14053f8c0 /*GMS2 IsMesoItemId*/(unsigned nItemId);              // the item id is a currency (no item record)
 
 // @0x141711e70
 void CSceneStateGame::OnFieldAddItem(CInPacket& packet)
@@ -9578,11 +10207,21 @@ void CSceneStateGame::OnFieldAddItem(CInPacket& packet)
     int nObjectId = packet.ReadInt32();
     int nItemId = packet.ReadInt32();
     int nAmount = packet.ReadInt32();
+#ifndef MS2_GMS2
     __int64 nOwnerUid = packet.ReadInt64();
     ATL::CAtlList<__int64> kOwners(10);
     kOwners.AddTail(nOwnerUid);
     Vector3 kPos = packet.ReadVector3();
     int nB = packet.ReadInt32();
+#else   // MS2_GMS2
+    int nOwners = packet.ReadUInt8();
+    ATL::CAtlList<__int64> kOwners(10);
+    for (int i = 0; i < nOwners; i++)
+        kOwners.AddTail(packet.ReadInt64());
+    Vector3 kPos = packet.ReadVector3();
+    int nB = packet.ReadInt32();
+    int nExtra = packet.ReadInt32();
+#endif  // !MS2_GMS2
     int nType = packet.ReadUInt8();
     int nA = packet.ReadInt32();
     int nRarity = (unsigned short)packet.ReadInt16();
@@ -9590,11 +10229,11 @@ void CSceneStateGame::OnFieldAddItem(CInPacket& packet)
     int bFlag2 = packet.ReadBool();
     Unk_SSGWorld* pWorld = (Unk_SSGWorld*)WorldService::GetInstance();
     efd::SmartPointer<CDropItem> spDrop = EE_NEW CDropItem(nType, nRarity);
-    if (spDrop->FUN_14118d1c0(nObjectId, nItemId, nAmount, nA, nB, kOwners) == 0)
+    if (spDrop->FUN_14118d1c0(nObjectId, nItemId, nAmount, nA, nB, kOwners /*GMS2 kOwners, nExtra*/) == 0)
         return;
     spDrop->FUN_14118fe60(bFlag1);
     spDrop->FUN_14118fe80(bFlag2);
-    if (!FUN_14053f8c0(nItemId))
+    if (!FUN_14053f8c0 /*GMS2 IsMesoItemId*/(nItemId))
     {
         spDrop->GetItem()->FUN_14052a040(nObjectId);
         spDrop->GetItem()->ReadFromStream(static_cast<CInputStream&>(packet));
@@ -9830,6 +10469,10 @@ class UIHomeResizeDialog : public UIDialog { public: void FUN_140c2bf40(); void 
 class UIUGCHousingPointDialog : public UIHomeResizeDialog { public: void FUN_140fae0d0(); };
 UIUGCHousingPointDialog* GetUGCHousingPointDialog(int nId);            // GetDialog<UIUGCHousingPointDialog>
 UIUGCCubePaletteDialog* GetUGCCubePaletteDialog(int nId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIUGCCubePaletteDialog*, GetUGCCubePaletteDialog, UIUGCCubePaletteDialog, int)
+#endif  // MS2_GMS2
 UIHomeSaveSlotDialog* GetHomeSaveSlotDialog(int nId);
 Unk_Int3 FUN_1408a0400(int nPacked);                        // unpack a cube coordinate
 extern CString DAT_143ae79a0;                               // housing sound event names
@@ -11098,11 +11741,13 @@ void CSceneStateGame::OnAddUser(CInPacket& packet)
 {
     int nObjId = packet.ReadInt32();
     Unk_SSGWorld* pWorld = (Unk_SSGWorld*)WorldService::GetInstance();
+#ifndef MS2_GMS2
     if (!pWorld->FUN_141bcfbd0())
     {
         MessageBoxA(0, "Error - !world.IsLoadingComplete()", "CSceneStateGame::OnAddUser()", 0);
         throw 13;
     }
+#endif  // !MS2_GMS2
     Unk_UserProxy proxy;
     proxy.FUN_1408eeb60(&packet);
     Vector3 kPos;
@@ -11162,11 +11807,13 @@ void CSceneStateGame::OnAddUser(CInPacket& packet)
     {
         spPC->FUN_141663060(proxy.m_330->vfunc_37());
         spPC->FUN_1416630a0(proxy.m_330->vfunc_38());
+#ifndef MS2_GMS2
         if (bMyPC)
         {
             int nPlatform = proxy.m_330->vfunc_60();
             reinterpret_cast<Unk_SSGHouseCfg*>(GetPersonalInfoAgreement(reinterpret_cast<Unk_PiSettings*>(TSingleton<CGameOption>::GetInstance())))->SetFlagsAndRefresh(nPlatform);
         }
+#endif  // !MS2_GMS2
     }
     for (size_t i = 0; i < 12; i++)
         spPC->SetMastery((int)i, proxy.m_140[i]);
@@ -11231,12 +11878,20 @@ void CSceneStateGame::OnAddUser(CInPacket& packet)
     {
         int nItemId = buf.ReadInt32();
         __int64 nItemUid = buf.ReadInt64();
+#ifndef MS2_GMS2
         int nSlot = buf.ReadUInt8();
+#else   // MS2_GMS2
+        CString nSlot = buf.ReadUnicodeStringA();
+#endif  // !MS2_GMS2
         int nRarity = buf.ReadInt32();
         MS2Ptr<CItem> spItem(new CItem);
         if (!spItem->FUN_140523c40(nItemId, nRarity, 0))
             break;
+#ifndef MS2_GMS2
         spItem->FUN_140526c10(nSlot);
+#else   // MS2_GMS2
+        spItem->SetEquipSlotName(nSlot);
+#endif  // !MS2_GMS2
         spItem->ReadFromStream(static_cast<CInputStream&>(buf));
         spItem->SetItemUid(nItemUid);
         spItem->SetObjectId(nObjId);
@@ -11251,12 +11906,20 @@ void CSceneStateGame::OnAddUser(CInPacket& packet)
     {
         int nItemId = buf.ReadInt32();
         __int64 nItemUid = buf.ReadInt64();
+#ifndef MS2_GMS2
         int nSlot = buf.ReadUInt8();
+#else   // MS2_GMS2
+        CString nSlot = buf.ReadUnicodeStringA();
+#endif  // !MS2_GMS2
         int nRarity = buf.ReadInt32();
         MS2Ptr<CItem> spItem(new CItem);
         if (!spItem->FUN_140523c40(nItemId, nRarity, 0))
             break;
+#ifndef MS2_GMS2
         spItem->FUN_140526c10(nSlot);
+#else   // MS2_GMS2
+        spItem->SetEquipSlotName(nSlot);
+#endif  // !MS2_GMS2
         spItem->ReadFromStream(static_cast<CInputStream&>(buf));
         spItem->SetItemUid(nItemUid);
         spItem->SetObjectId(nObjId);
@@ -11287,9 +11950,21 @@ void CSceneStateGame::OnAddUser(CInPacket& packet)
     spPC->FUN_141662d60(packet.ReadInt64());
     spPC->FUN_141678300(packet.ReadInt32());
     spPC->FUN_141678340(packet.ReadUInt8());
+
+#ifdef MS2_GMS2
+    spPC->ReadTailCount(packet);
+    spPC->m_kSkinValues.Read(packet);
+    for (int nKind = 0; nKind < SURVIVAL_SKIN_KINDS; ++nKind)
+        spPC->ApplySkin((SurvivalSkinKind)nKind);
+#endif  // MS2_GMS2
     spPC->FUN_141662e30((unsigned short)packet.ReadInt16());
 
+#ifndef MS2_GMS2
     MyPC* pMyPC = AsMyPC(spPC);
+#else   // MS2_GMS2
+    void* pCast = 0;
+    MyPC* pMyPC = spPC->TypeCast(0x6200004, &pCast) ? static_cast<MyPC*>(pCast) : 0;
+#endif  // !MS2_GMS2
     if (pMyPC)
     {
         ((class Unk_SSG535320*)GetPetManager())->SetSummonUid(proxy.FUN_1408f1330());
@@ -12109,6 +12784,7 @@ void CSceneStateGame::OnResponseRide(CInPacket& packet)
         if (pMyPC != 0 && pMyPC->FUN_14152e060() == nOwnerId)
             TSingleton<CameraMgr>::GetInstance()->SetTarget(reinterpret_cast<Unk_CameraTargetEntity*>(pMyPC), 1);
     }
+#ifndef MS2_GMS2
     else if (nMode == 6)
     {
         int nId = packet.ReadInt32();
@@ -12121,6 +12797,7 @@ void CSceneStateGame::OnResponseRide(CInPacket& packet)
         if (pAction != 0)
             pPC->GetRideOnAction()->m_b28 = bFlag;
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14172A8F0, CSceneStateGame, OnResponseRide, 2640, 0x4B945ADF);
 
@@ -12149,7 +12826,11 @@ void CSceneStateGame::OnFittingDoll(CInPacket& packet)
             {
                 int nItemId = packet.ReadInt32();
                 __int64 nItemUid = packet.ReadInt64();
+#ifndef MS2_GMS2
                 int nSlot = packet.ReadUInt8();
+#else   // MS2_GMS2
+                CString nSlot = packet.ReadUnicodeStringA();
+#endif  // !MS2_GMS2
                 int nRarity = packet.ReadInt32();
                 MS2Ptr<CItem> spItem(new CItem());
                 if (!spItem->FUN_140523c40(nItemId, nRarity, 0))
@@ -12157,7 +12838,11 @@ void CSceneStateGame::OnFittingDoll(CInPacket& packet)
                 spItem->ReadFromStream(packet);
                 spItem->SetObjectId(spDoll->kind);
                 spItem->SetItemUid(nItemUid);
+#ifndef MS2_GMS2
                 spItem->FUN_140526c10(nSlot);
+#else   // MS2_GMS2
+                spItem->SetEquipSlotName(nSlot);
+#endif  // !MS2_GMS2
                 spDoll->items.Add(spItem);
             }
         }
@@ -12174,7 +12859,11 @@ void CSceneStateGame::OnFittingDoll(CInPacket& packet)
         __int64 nOwnerUid = packet.ReadInt64();
         int nItemId = packet.ReadInt32();
         __int64 nItemUid = packet.ReadInt64();
+#ifndef MS2_GMS2
         int nSlot = packet.ReadUInt8();
+#else   // MS2_GMS2
+        CString nSlot = packet.ReadUnicodeStringA();
+#endif  // !MS2_GMS2
         int nRarity = packet.ReadInt32();
         MS2Ptr<CItem> spItem(new CItem());
         if (!spItem->FUN_140523c40(nItemId, nRarity, 0))
@@ -12184,7 +12873,11 @@ void CSceneStateGame::OnFittingDoll(CInPacket& packet)
         {
             spItem->SetObjectId(pDoll->GetObjectId());
             spItem->SetItemUid(nItemUid);
+#ifndef MS2_GMS2
             spItem->FUN_140526c10(nSlot);
+#else   // MS2_GMS2
+            spItem->SetEquipSlotName(nSlot);
+#endif  // !MS2_GMS2
             spItem->ReadFromStream(packet);
             pDoll->vfunc_127(spItem.get(), 0);
         }
@@ -12193,15 +12886,19 @@ void CSceneStateGame::OnFittingDoll(CInPacket& packet)
     else if (nMode == 7)
     {
         __int64 nOwnerUid = packet.ReadInt64();
+#ifndef MS2_GMS2
         int nSlot = packet.ReadUInt8();
+#else   // MS2_GMS2
+        CString nSlot = packet.ReadUnicodeStringA();
+#endif  // !MS2_GMS2
         FittingDollPC* pDoll = ((class FittingDollPC*)GetMyPC((class Unk_QueryObj*)(((PCBase*)WorldService::GetInstance()->FUN_141bd1530(nOwnerUid)))));
         if (pDoll != 0)
         {
             int nKind = 0;
             if (pDoll->FUN_14121c710() != 0)
                 nKind = 1;
-            MS2Ptr<CEquipItem> spEquip = pDoll->GetEquipBySlotKind(nSlot, nKind);
-            bool bSame = static_cast<bool>(spEquip.get()) && spEquip->GetItem()->FUN_140527a20() == nSlot;
+            MS2Ptr<CEquipItem> spEquip = pDoll->GetEquipBySlotKind(nSlot /*GMS2 GetSlotType(nSlot)*/, nKind);
+            bool bSame = static_cast<bool>(spEquip.get()) && spEquip->GetItem()->FUN_140527a20 /*GMS2 GetWornSlotName*/() == nSlot;
             if (bSame)
                 pDoll->vfunc_128(spEquip->GetItem().get(), 0);
         }
@@ -12284,14 +12981,21 @@ void CSceneStateGame::OnGuideObject(CInPacket& packet)
         }
         else if (nType == 2)
         {
+#ifndef MS2_GMS2
             int nTimeMode = WorldService::GetInstance()->GetObjectKind((Unk_WsC_GameObj*)(PCBase*)(pOwner));
             int nStartTick = reinterpret_cast<CMainSystem*>(Unk_ServerClock::GetInstance())->GetTimeByKind(nTimeMode);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
             MS2Ptr<Unk_SkillMagicInfo> spInfo(new Unk_SkillMagicInfo);
             spInfo->m_nTagId = packet.ReadInt64();
             spInfo->m_nSkillId = packet.ReadInt32();
             spInfo->m_nLevel = packet.ReadInt16();
             spInfo->m_nSrcLevel = packet.ReadUInt8();
             spInfo->m_nSrcIndex = packet.ReadUInt8();
+
+#ifdef MS2_GMS2
+            spInfo->m_n30 = packet.ReadInt32();
+#endif  // MS2_GMS2
             unsigned char nCount = packet.ReadUInt8();
             for (unsigned char i = 0; i < nCount; i++)
             {
@@ -12301,7 +13005,7 @@ void CSceneStateGame::OnGuideObject(CInPacket& packet)
                 if (reinterpret_cast<SkillTargetRecord*>(spTag.operator->())->Init(spInfo->m_nTagId, nTagSub, pOwner->GetObjectId(), 0, spInfo->m_nSkillId,
                         spInfo->m_nLevel, spInfo->m_nSrcLevel, ptDir, 0, n84, spInfo->m_nSrcIndex, 0))
                 {
-                    spTag->m_nStartTick = nStartTick;
+                    spTag->m_nStartTick = nStartTick /*GMS2 spInfo->m_n30*/;
                     spInfo->m_tags.AddTail(spTag);
                 }
             }
@@ -12349,6 +13053,7 @@ void CSceneStateGame::OnGuideObject(CInPacket& packet)
             return;
         pGuide->vfunc_129(&packet);
     }
+#ifndef MS2_GMS2
     else if (nMode == 3)
     {
         int nGuideId = packet.ReadInt32();
@@ -12363,5 +13068,51 @@ void CSceneStateGame::OnGuideObject(CInPacket& packet)
             return;
         pSkill->ReleaseGuide();
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14172C170, CSceneStateGame, OnGuideObject, 3949, 0x6D5C85AE);
+
+#ifdef MS2_GMS2
+// the lookups this unit calls instead of expanding them
+#define MS2_GMS2_SSG_CALLED(T) \
+template <> __declspec(noinline) T* Unk_SSGGetDialog<T>(int nId) \
+{ \
+    if (((Unk_SSGUIMgr*)TSingleton<CUIService>::GetInstance())) \
+    { \
+        MS2Ptr<UIObject> p = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)(nId)); \
+        if (p.get()) \
+            return dynamic_cast<T*>((UIObject*)p); \
+    } \
+    return 0; \
+}
+MS2_GMS2_SSG_CALLED(UIAdventureLevelDialog)
+MS2_GMS2_SSG_CALLED(UIArcadeLifeBar)
+MS2_GMS2_SSG_CALLED(UIDarkStreamResultDialog)
+MS2_GMS2_SSG_CALLED(UIHomeResizeDialog)
+MS2_GMS2_SSG_CALLED(UIIndividualPvPDialog)
+MS2_GMS2_SSG_CALLED(UINoticeDialog)
+#undef MS2_GMS2_SSG_CALLED
+
+template <> __declspec(noinline) UIExpBar* Unk_SSGGetUI<UIExpBar>()
+{
+    CUIService* pMgr = TSingleton<CUIService>::GetInstance();
+    if (pMgr == 0)
+        return 0;
+    MS2Ptr<UIObject> p = pMgr->FindObject((eUIClassID)(UIExpBar::Id()));
+    if (p.IsNull())
+        return 0;
+    return dynamic_cast<UIExpBar*>((UIObject*)p);
+}
+
+template <> __declspec(noinline) UIAdventureLevelExpBar* Unk_GsFindUI<UIAdventureLevelExpBar>(eUIClassID nId)
+{
+    if (TSingleton<CUIService>::GetInstance() != 0)
+    {
+        MS2Ptr<UIObject> spFound = TSingleton<CUIService>::GetInstance()->FindObject(nId);
+        if (spFound.get() != 0)
+            return (UIAdventureLevelExpBar*)dynamic_cast<UIAdventureLevelExpBar*>((UIObject*)spFound);
+    }
+    return 0;
+}
+#endif  // MS2_GMS2

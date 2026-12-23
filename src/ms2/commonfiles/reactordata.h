@@ -120,7 +120,11 @@ public:
     DataPtr GetReactorData(int nId);        // 0x14076bbd0 reloads first when the cache is stale
     StatePtr GetStateData(int nId);       // 0x14076bd00
 
+#ifndef MS2_GMS2
     static void CheckInit();                // 0x14076d540
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);            // 0x14076f700
 
     static bool s_bInit;                    // 0x143ab0e70

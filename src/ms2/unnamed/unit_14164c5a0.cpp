@@ -13,7 +13,7 @@
 class iFaceVertexMesh {
 public:
     iFaceVertexMesh();                            // 0x14164b1e0
-    virtual ~iFaceVertexMesh();                   // 0x14164b2a0 (scalar deleting 0x14164b820)
+    virtual ~iFaceVertexMesh() /*GMS2 ) {}*/;                   // 0x14164b2a0 (scalar deleting 0x14164b820)
     virtual unsigned __int64 vfunc_1() = 0;
     virtual unsigned __int64 vfunc_2() = 0;
     virtual int vfunc_3(int, int) = 0;

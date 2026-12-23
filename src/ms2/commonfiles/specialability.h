@@ -13,6 +13,7 @@
 #include "ms2/commonfiles/additionalactionadditional.h"   // SAType, the special ability type (defined there once)
 enum eSpecialAbility { };                   // an ability id (the keys of the group table)
 
+#ifndef MS2_GMS2
 // One row of the 0xcf entry table (specialAbilityStringTable.xml <key id= option= valueType= commonStringID= valueStringID=>).
 struct SpecialAbilityInfo
 {
@@ -25,6 +26,9 @@ struct SpecialAbilityInfo
     CStringW m_strName;         // +0x18 the common (name) string
 };
 MS2_CHECK_SIZE(SpecialAbilityInfo, 0x20);
+#else   // MS2_GMS2
+#include "ms2/placeholder/options_gms2.h"      // SpecialAbilityInfo
+#endif  // !MS2_GMS2
 
 typedef Unk_BmBoxPtr<ATL::CAtlList<eSpecialAbility> > Unk_SAListPtr;    // TPtr<CAtlList<eSpecialAbility>>
 

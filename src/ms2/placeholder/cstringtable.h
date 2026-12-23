@@ -66,6 +66,21 @@ public:
         LevelMap m_levels;                                  // +0x18
     };
 
+
+#ifdef MS2_GMS2
+    // The set option texts of one set: part count -> CDesc.
+    class CSetOptionDesc : public CPtred
+    {
+    public:
+        typedef MS2Ptr<CDesc> DescPtr;
+        typedef ATL::CRBMap<unsigned, DescPtr> PartMap;
+        PartMap m_parts;                                    // +0x18
+    };
+    typedef MS2Ptr<CSetOptionDesc> SetOptionPtr;
+    typedef ATL::CAtlMap<unsigned, SetOptionPtr> SetOptionMap;
+    CStringW GetSetOptionText(unsigned nSetId, unsigned nPartCount, CString strTag);
+    int LoadSetOptionFile(CString strFile, SetOptionMap& rMap, CCacheData& rCache);
+#endif  // MS2_GMS2
     typedef MS2Ptr<CStringCache> CachePtr;
     typedef MS2Ptr<CDesc> DescPtr;
     typedef MS2Ptr<CLevelDesc> LevelDescPtr;
@@ -112,7 +127,11 @@ public:
     void LoadDescEntries(DescMap& rMap, TiXmlElement* pRoot);
     void LoadLevelDescEntries(LevelDescMap& rMap, TiXmlElement* pRoot);
 
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1418178d0 message box when the tables are not loaded
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x14181c6c0
     static bool s_bInit;                                    // 0x143aef008
 
@@ -121,6 +140,7 @@ private:
     CLockCriticalSection m_lock;                            // +0x10
     CacheMap m_caches;                                      // +0x40 table id -> table
     DescMap m_itemDescs;                                    // +0x88 korItemDescription.xml
+#ifndef MS2_GMS2
     DescMap m_skillDescs;                                   // +0xd0 stringSkillDescription.xml
     LevelDescMap m_levelDescs;                              // +0x118 stringAdditionalDescription.xml
     DescMap m_setItemNames;                                 // +0x160 SetItemName.xml
@@ -132,3 +152,18 @@ private:
     CCacheData m_ugcSetItemNameStamp;                       // +0x278
 };
 MS2_CHECK_SIZE(CStringTable, 0x2a0);
+#else   // MS2_GMS2
+    LevelDescMap m_skillDescs;                              // +0xd0 korSkillDescription*.xml
+    LevelDescMap m_levelDescs;                              // +0x118 korAdditionalDescription*.xml
+    DescMap m_setItemNames;                                 // +0x160 SetItemName.xml
+    SetOptionMap m_setOptions;                              // +0x1a8 SetItemOption.xml
+    CCacheData m_itemDescStamp;                             // +0x1f0
+    CachePtr m_spSkill;                                     // +0x218 the skill description files
+    CachePtr m_spAdditional;                                // +0x228 the additional effect description files
+    CCacheData m_setItemNameStamp;                          // +0x238
+    CCacheData m_setOptionStamp;                            // +0x260
+    DescMap m_ugcSetItemNames;                              // +0x288 UGCMapSetItemName.xml
+    CCacheData m_ugcSetItemNameStamp;                       // +0x2d0
+};
+MS2_CHECK_SIZE(CStringTable, 0x2f8);
+#endif  // !MS2_GMS2

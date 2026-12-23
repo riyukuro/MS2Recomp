@@ -109,7 +109,11 @@ float FUN_140a38cd0(float f);                       // fabs
 float FUN_14059d930(float f);                       // fabs
 float FUN_1409f25a0(float f);                       // cos
 float FUN_1409f2310(float f);                       // sin
+#ifndef MS2_GMS2
 void NormalizeDegrees(float* pfDegree);                // wraps an angle to (-180, 180]
+#else   // MS2_GMS2
+float NormalizeDegrees(float fDegrees);
+#endif  // !MS2_GMS2
 int LoadTestCamerValue();                                // reloads the camera xml (returns 0 on failure)
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -252,7 +256,11 @@ void CConsoleCameraMode::vfunc_8(double fTime)
             if (fYaw != 0.0f)
             {
                 float fDegree = m_68 * 180.0f / 3.14159265f + fYaw * m_114;
+#ifndef MS2_GMS2
                 NormalizeDegrees(&fDegree);
+#else   // MS2_GMS2
+                fDegree = NormalizeDegrees(fDegree);
+#endif  // !MS2_GMS2
                 float fRadian = fDegree * 3.14159265f / 180.0f;
                 m_68 = fRadian;
                 m_10c = fRadian;
@@ -283,7 +291,11 @@ void CConsoleCameraMode::vfunc_8(double fTime)
                         if (fWant > fCur)
                             fCur = fWant;
                     }
+#ifndef MS2_GMS2
                     NormalizeDegrees(&fCur);
+#else   // MS2_GMS2
+                    fCur = NormalizeDegrees(fCur);
+#endif  // !MS2_GMS2
                     m_68 = fCur * 3.14159265f / 180.0f;
                 }
                 m_108 = m_68 != m_10c;

@@ -101,7 +101,7 @@ bool CCameraMoveEffectParam::vfunc_7(Unk_EffectTarget* p)
 {
     if (CEffectParam::vfunc_7(p))
         return true;
-    if (p->m_nKind == 3)
+    if (p->m_nKind == 3 /*GMS2 2*/)
         return true;
     return false;
 }

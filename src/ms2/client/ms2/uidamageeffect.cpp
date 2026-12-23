@@ -29,9 +29,9 @@ class Unk_DmgFloatVar { public: };
 class Unk_DmgGlobals
 {
 public:
-    char m_pad_0000[0xc818];
+    char m_pad_0000[0xc818 /*GMS2 0xca08*/];
     Unk_DmgFloatVar m_c818;
-    char m_pad_c819[0xc870 - 0xc819];
+    char m_pad_c819[0xc870 /*GMS2 0xca60*/ - 0xc819 /*GMS2 0xca09*/];
     Unk_DmgFloatVar m_c870;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
@@ -155,7 +155,12 @@ void UIDamageEffect::FUN_141910ab0()
 }
 
 // @0x141910b10
+#ifndef MS2_GMS2
 void UIDamageEffect::FUN_141910b10(void*, void* a1)
+#else   // MS2_GMS2
+// @gms 0x140d34240 ?FUN_141910b10@UIDamageEffect@@SAXPEAXH@Z
+void UIDamageEffect::FUN_141910b10(void*, int)
+#endif  // !MS2_GMS2
 {
 }
 

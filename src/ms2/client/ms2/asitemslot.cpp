@@ -309,6 +309,10 @@ class SkillDataTable   // C3: member view (def in skilloverlapcompare)
 {
 public:
     MS2Ptr<SkillData> GetSkillData(unsigned nSkillId);
+
+#ifdef MS2_GMS2
+    static MS2Ptr<class SkillLevelData> GetSkillLevelData(unsigned nSkillId, unsigned short nLevel);
+#endif  // MS2_GMS2
 };
 //
 //
@@ -355,11 +359,13 @@ Scaleform::GFx::Value AScript::Invoke(const char* szMethod, ASSlot a1)
     return FUN_1422bb8f0(szMethod, args);
 }
 
+#ifndef MS2_GMS2
 // @0x1409bb7b0 (the implicit copy of an AS object, first emitted here)
 AScript::AScript(const AScript& o)
     : CPtred(o), m_nMovieId(o.m_nMovieId), m_value(o.m_value)
 {
 }
+#endif  // !MS2_GMS2
 
 // @0x1409ba1d0
 ASItemSlot::ASItemSlot(CString strName, int nUnused)
@@ -392,6 +398,10 @@ ASItemSlot::~ASItemSlot()
     FUN_1422c63f0(FUN_1422bb890(), 2);
 }
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x1409ba460
 void ASItemSlot::UpdateSlotData()
 {
@@ -410,7 +420,7 @@ void ASItemSlot::UpdateSlotData()
 }
 
 // @0x1409ba5d0
-void ASItemSlot::SetItem(int nItemId, int nRarity, int nCount)
+void /*GMS2 __forceinline void*/ ASItemSlot::SetItem(int nItemId, int nRarity, int nCount)
 {
     m_itemId = nItemId;
     m_rarity = nRarity;
@@ -422,7 +432,17 @@ MS2_REPLACE_METHOD(0x1409BA5D0, ASItemSlot, SetItem, 83, 0x4AF4ED20);
 // @0x1409ba630
 void ASItemSlot::FUN_1409ba630(const Unk_ItemSlotSource& item)
 {
+#ifndef MS2_GMS2
     SetItem(item.vfunc_0(), item.vfunc_1(), item.vfunc_2());
+#else   // MS2_GMS2
+    int nCount = item.vfunc_2();
+    int nRarity = item.vfunc_1();
+    int nItemId = item.vfunc_0();
+    m_itemId = nItemId;
+    m_rarity = nRarity;
+    m_nCount = nCount;
+    UpdateSlotData();
+#endif  // !MS2_GMS2
 }
 
 // @0x1409ba6d0
@@ -646,11 +666,11 @@ public:
 class Unk_SlotIconSource
 {
 private:
-    void* m_pad_00[0xc0 / 8];
+    void* m_pad_00[0xc0 /*GMS2 0x38*/ / 8];
 public:
     CString m_strIcon;                                          // +0xc0
 };
-MS2_CHECK_OFFSET(Unk_SlotIconSource, m_strIcon, 0xc0);
+MS2_CHECK_OFFSET(Unk_SlotIconSource, m_strIcon, 0xc0 /*GMS2 0x38*/);
 
 // Item helpers.
 class Unk_ItemEquipData : public CItemData {};              // CItem::FUN_140527840's record (item.cpp)
@@ -1044,7 +1064,11 @@ void ASSlot::FUN_1409c2af0(CItem* pItem, void* pPlayer)
         return;
     MS2Ptr<SkillLevelData> spLevel(0);
     if (pPc->IsRiding() != 0)
+#ifndef MS2_GMS2
         spLevel = spRow->GetLevelData(1);
+#else   // MS2_GMS2
+        spLevel = SkillDataTable::GetSkillLevelData(pItem->GetData()->GetSkillId(), 1);
+#endif  // !MS2_GMS2
     else
         spLevel = ((class Unk_SlotSkillBook*)((class PC*)(class Unk_SlotPc*)(pPc))->GetJobSystem())->vfunc_1(pItem->GetData()->GetSkillId());
     if (spLevel.IsNull())
@@ -1280,7 +1304,7 @@ int ASSlot::FUN_1409c3860(CItem* pItem, void* pPlayer, int nFlags)
         {
             SetItemPet(spData->IsPetItem());
         }
-        int bPet = spData->FUN_14053e900() == 11;
+        int bPet = spData->FUN_14053e900 /*GMS2 GetGemSystem*/() == 11;
         SetItemPetSkin(bPet);
         SetItemCash(spData->IsCashItem());
         SetItemSkin(spData->HasSkinType());
@@ -1357,7 +1381,11 @@ int ASSlot::FUN_1409c3860(CItem* pItem, void* pPlayer, int nFlags)
     if (nFlags & 0x10)
         SetItemCountFromItem(pItem);
     if (nFlags & 0x80)
+#ifndef MS2_GMS2
         SetSlotHintString(Name_14021c050(pItem->FUN_140526c30()));
+#else   // MS2_GMS2
+        SetSlotHintString(pItem->GetEquipSlotName());
+#endif  // !MS2_GMS2
     if (nFlags & 0x100)
     {
         CStringW strGuid = FUN_141b71910(pItem->GetItemUid());
@@ -1606,8 +1634,9 @@ public:
     int m_nAchieveId;                                           // +0xf8
     int m_nAchieveGrade;                                        // +0xfc
 private:
-    char m_pad_100[0x6c];
+    char m_pad_100[0x6c /*GMS2 0x64*/];
 public:
+#ifndef MS2_GMS2
     int m_nFirstSale;                                           // +0x16c
 private:
     char m_pad_170[0x08];
@@ -1625,20 +1654,32 @@ private:
 public:
     int m_nSoldCount;                                           // +0x1cc
     int m_nSoldCountHome;                                       // +0x1d0
+#else   // MS2_GMS2
+    static int m_nFirstSale;   // not a member in GMS2
+    static CMsTime m_tSaleStart;   // not a member in GMS2
+    static CMsTime m_tSaleEnd;   // not a member in GMS2
+    static CMsTime m_tNextSale;   // not a member in GMS2
+    static unsigned int m_nRandomSaleId;   // not a member in GMS2
+    static unsigned int m_nCouponRate;   // not a member in GMS2
+    static int m_nSoldCountHome;   // not a member in GMS2
+    int m_nSoldCount;                                           // +0x164
+#endif  // !MS2_GMS2
 private:
-    char m_pad_1d4[0x64];
+    char m_pad_1d4[0x64 /*GMS2 0x60*/];
 };
-MS2_CHECK_SIZE(Unk_MeratPremium, 0x238);
+MS2_CHECK_SIZE(Unk_MeratPremium, 0x238 /*GMS2 0x1c8*/);
 MS2_CHECK_OFFSET(Unk_MeratPremium, m_nType, 0x28);
 MS2_CHECK_OFFSET(Unk_MeratPremium, m_tStart, 0x60);
 MS2_CHECK_OFFSET(Unk_MeratPremium, m_nBuyLimitKind, 0x88);
 MS2_CHECK_OFFSET(Unk_MeratPremium, m_nBg, 0x9c);
 MS2_CHECK_OFFSET(Unk_MeratPremium, m_nLimitCount, 0xc0);
 MS2_CHECK_OFFSET(Unk_MeratPremium, m_nAchieveId, 0xf8);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(Unk_MeratPremium, m_nFirstSale, 0x16c);
 MS2_CHECK_OFFSET(Unk_MeratPremium, m_tSaleStart, 0x178);
 MS2_CHECK_OFFSET(Unk_MeratPremium, m_nRandomSaleId, 0x1ac);
-MS2_CHECK_OFFSET(Unk_MeratPremium, m_nSoldCount, 0x1cc);
+#endif  // !MS2_GMS2
+MS2_CHECK_OFFSET(Unk_MeratPremium, m_nSoldCount, 0x1cc /*GMS2 0x164*/);
 
 // The blueprint look of a UGC listing (GetIcon gives its icon).
 class CUgcItemMusicNote   // C3: member view (def in ugcdef)
@@ -1721,8 +1762,13 @@ public:
     int GetCurrency();
     int GetType();
     CStringW GetName();
+#ifndef MS2_GMS2
     BOOL IsPremium();
     BOOL IsUgc();
+#else   // MS2_GMS2
+    BOOL IsPremium() { return *(const int*)((const char*)this + 0x28) == 0; }
+    BOOL IsUgc() { return *(const int*)((const char*)this + 0x28) == 1; }
+#endif  // !MS2_GMS2
 };
 // A market record (uiavatarbase.cpp has a partial local copy of this type).
 class Unk_MeratEquipEntry : public CPtred
@@ -1738,7 +1784,7 @@ public:
 };
 MS2_CHECK_OFFSET(Unk_MeratEquipEntry, m_oid, 0x18);
 MS2_CHECK_OFFSET(Unk_MeratEquipEntry, m_premium, 0x30);
-MS2_CHECK_OFFSET(Unk_MeratEquipEntry, m_ugc, 0x268);
+MS2_CHECK_OFFSET(Unk_MeratEquipEntry, m_ugc, 0x268 /*GMS2 0x1f8*/);
 
 #include "ms2/client/ms2/shopbannerinfo.h"   // ShopBannerInfo, the banner behind ASMeratMarketProductBase::m_spBanner
 
@@ -2208,7 +2254,9 @@ bool ASMeratMarketLimitedProduct::vfunc_1(MS2Ptr<Unk_MeratEquipEntry> spEntry, c
         return false;
     Unk_MeratOid oid = spEntry->m_oid;
     SetWStringMember("productOID", reinterpret_cast<const Unk_MeratProductKey&>(oid).GetKeyString());
+#ifndef MS2_GMS2
     FUN_1409c0fa0("productUIType", 4);
+#endif  // !MS2_GMS2
     if (m_spBanner.get() != NULL)
     {
         FUN_1409c0dc0("type", "banner");
@@ -2230,7 +2278,7 @@ bool ASMeratMarketLimitedProduct::vfunc_1(MS2Ptr<Unk_MeratEquipEntry> spEntry, c
     }
     Unk_MeratPremium& premium = spEntry->m_premium;
     vfunc_7(spEntry);
-    FUN_1409be940(premium);
+    FUN_1409be940 /*GMS2 FUN_1409be9b0*/(premium);
     SetRemainAndSoldOut(premium);
     vfunc_8(premium);
     bool bPcBang = ((CDBPremiumProduct*)(Unk_MeratPremium*)&(premium))->FUN_14069fee0() > 0;
@@ -2246,12 +2294,16 @@ bool ASMeratMarketLimitedProduct::vfunc_2(MS2Ptr<Unk_MeratEquipEntry> spEntry)
     Unk_MeratOid oid = spEntry->m_oid;
     SetWStringMember("productOID", reinterpret_cast<const Unk_MeratProductKey&>(oid).GetKeyString());
     Unk_MeratPremium& premium = spEntry->m_premium;
+#ifndef MS2_GMS2
     FUN_1409be940(premium);
+#endif  // !MS2_GMS2
     SetRemainAndSoldOut(premium);
     vfunc_8(premium);
+#ifndef MS2_GMS2
     vfunc_7(spEntry);
     bool bPcBang = ((CDBPremiumProduct*)(Unk_MeratPremium*)&(premium))->FUN_14069fee0() > 0;
     SetBoolMember("isPcBang", bPcBang);
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -2436,6 +2488,7 @@ void ASMeratMarketLimitedProduct::FUN_1409bf300(Unk_MeratPremium& premium)
 // @0x1409bf780
 void ASMeratMarketLimitedProduct::SetRemainAndSoldOut(Unk_MeratPremium& premium)
 {
+#ifndef MS2_GMS2
     CStringW strRemain;
     bool bSoldOut = false;
     if (premium.m_nType == 3)
@@ -2475,6 +2528,27 @@ void ASMeratMarketLimitedProduct::SetRemainAndSoldOut(Unk_MeratPremium& premium)
         SetBoolMember("soldOut", bSoldOut);
         SetBoolMember("soldOutBuyLimit", bSold);
     }
+#else   // MS2_GMS2
+    SetBoolMember("soldOutBuyLimit", ((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->IsBuyLimitReached());
+    if (premium.m_nType == 3)
+    {
+        bool bSoldOut = false;
+        if (premium.m_nLimitCount > 0)
+        {
+            int nRemain = premium.m_nLimitCount - premium.m_nSoldCount < 0 ? 0 : premium.m_nLimitCount - premium.m_nSoldCount;
+            CStringW strRemain;
+            if (nRemain == 0)
+            {
+                bSoldOut = true;
+                strRemain = GetStringCommonByKey(L"s_meratmarket_limited_soldout");
+            }
+            else
+                strRemain = FormatKeyText<CStringW>(CStringW(L"s_meratmarket_limited_remain"), FUN_140763e10(nRemain));
+            SetWStringMember("remain", strRemain);
+        }
+        SetBoolMember("soldOut", bSoldOut);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x1409bfc20
@@ -2512,6 +2586,7 @@ bool ASMeratMarketHomeProduct::vfunc_1(MS2Ptr<Unk_MeratEquipEntry> spEntry, cons
         return false;
     if (!ASMeratMarketLimitedProduct::vfunc_1(spEntry, pOpt))
         return false;
+#ifndef MS2_GMS2
     int nKind = ((CMeratMarketProduct*)(Unk_MeratEquipEntry*)(spEntry.operator->()))->GetType();
     int nUIType = 0;
     switch (nKind)
@@ -2527,6 +2602,7 @@ bool ASMeratMarketHomeProduct::vfunc_1(MS2Ptr<Unk_MeratEquipEntry> spEntry, cons
         break;
     }
     SetIntMember("productUIType", nUIType);
+#endif  // !MS2_GMS2
     FUN_1409c05d0(spEntry, pOpt);
     Unk_MeratPremium& premium = spEntry->m_premium;
     bool bPreview = ((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->IsEventPeriod(0);
@@ -2543,21 +2619,25 @@ bool ASMeratMarketHomeProduct::vfunc_1(MS2Ptr<Unk_MeratEquipEntry> spEntry, cons
             case 1:
                 ((PaybackManagerClient*)GetPaybackManager())->GetMenuButton(strText, bShow);
                 break;
+#ifndef MS2_GMS2
             case 2:
                 strText = L"$s_meratmarket_text_changeable_extra_button_label";
                 bShow = true;
                 break;
+#endif  // !MS2_GMS2
             }
             SetWStringMember("extraButtonText", strText);
             SetBoolMember("showExtraButton", bShow);
             return true;
         }
+#ifndef MS2_GMS2
         int nCoinShopId = spEntry->m_premium.m_nCoinShopId;
         int nOpen = TSingleton<ItemGachaBoxTable>::GetInstance()->FUN_14059e6a0(nCoinShopId);
         if (nOpen == 0)
             return true;
         FUN_1409c0e60("extraButtonText", L"$s_itemgacha_dialog_coinshop_open");
         SetBoolMember("showExtraButton", true);
+#endif  // !MS2_GMS2
     }
     return true;
 }
@@ -2579,10 +2659,15 @@ void ASMeratMarketHomeProduct::vfunc_7(MS2Ptr<Unk_MeratEquipEntry> spEntry)
 {
     Unk_MeratPremium& premium = spEntry->m_premium;
     CStringW strDesc;
+#ifndef MS2_GMS2
     if (premium.m_nType == 6)
         strDesc = "";
     else if (((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->FUN_1406a1f50() && !((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->IsEventPeriod(0) && !((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->GetStartDate(0).IsNull() &&
              !((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->GetEndDate(0).IsNull())
+#else   // MS2_GMS2
+    if (((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->FUN_1406a1f50() && !((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->IsEventPeriod(0) && !((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->GetStartDate(0).IsNull() &&
+             !((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->GetEndDate(0).IsNull())
+#endif  // !MS2_GMS2
     {
         CStringW strFormat = GetStringCommonByKey(L"s_meratmarket_home_desc_period");
         CStringW strStart;
@@ -2601,6 +2686,7 @@ void ASMeratMarketHomeProduct::vfunc_7(MS2Ptr<Unk_MeratEquipEntry> spEntry)
 // @0x1409c0430
 void ASMeratMarketHomeProduct::vfunc_8(Unk_MeratPremium& premium)
 {
+#ifndef MS2_GMS2
     if (premium.m_nType == 6)
     {
         CMsTime tNow(GetServerTime());
@@ -2621,6 +2707,10 @@ void ASMeratMarketHomeProduct::vfunc_8(Unk_MeratPremium& premium)
         bool bExpired = ((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->IsNotSelling(0) && ((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->IsNotEventPeriod(0);
         SetBoolMember("expired", bExpired);
     }
+#else   // MS2_GMS2
+    bool bExpired = ((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->IsNotSelling(0) && ((CMeratMarketPremiumProduct*)(Unk_MeratPremium*)&(premium))->IsNotEventPeriod(0);
+    SetBoolMember("expired", bExpired);
+#endif  // !MS2_GMS2
 }
 
 // @0x1409c05d0

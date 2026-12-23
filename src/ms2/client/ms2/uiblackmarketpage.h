@@ -73,6 +73,10 @@ struct BlackMarketRequest
     void SetProduct(int nAction, unsigned __int64 nKey, int nCount);   // 0x140f0bec0
     void SetKeyword(int nAction, const CStringW& strKeyword);       // 0x140f0bf00
     void Reset();                                                   // 0x140f0bf40
+
+#ifdef MS2_GMS2
+    void Clear();                                                   // Reset, written out by its caller
+#endif  // MS2_GMS2
     int Done(int nAction);                                          // 0x140f0bfa0 resets when nAction is the pending one
 
     int m_nAction;                                                  // +0x00 (3 cancel, 5 buy, ...)

@@ -24,7 +24,11 @@ public:
     int Reload();                                           // 0x140615b70 clears the map and loads again
     CItemRemakeScrollDataPtr GetData(int nId);              // 0x140615bf0 the row of a scroll id (null when missing)
 
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x14061b280
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x14061c620
 
     static bool s_bInit;                                    // DAT_143aaff18

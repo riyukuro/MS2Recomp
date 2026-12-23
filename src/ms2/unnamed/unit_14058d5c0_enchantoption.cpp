@@ -26,7 +26,7 @@ void CEnchantOption::ReadOptions(CInPacket& packet)
     for (int i = 0; i < nCount; ++i) {
         MS2Ptr<BaseOption> spOption(new BaseOption);
         int nKey = (unsigned short)packet.ReadInt16();
-        spOption->Read(reinterpret_cast<Unk_EnchantRead&>(static_cast<CInputStream&>(packet)));
+        spOption->Read(reinterpret_cast<Unk_EnchantRead /*GMS2 CInputStream*/&>(static_cast<CInputStream&>(packet)));
         m_options.SetAt(nKey, spOption);
     }
 }

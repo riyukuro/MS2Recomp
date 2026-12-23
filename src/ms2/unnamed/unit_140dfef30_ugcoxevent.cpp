@@ -155,6 +155,11 @@ UIQuizHostDialog* FindQuizHostDialog(int nId);
 UIPrizeMoneyDialog* FindPrizeMoneyDialog(int nId);
 UIQuizOXWelcomeDialog* FUN_140e01bb0(int nId);
 UIMassiveEvent* FindMassiveEvent(int nId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMassiveEvent*, FindMassiveEvent_x, UIMassiveEvent, int)
+#define FindMassiveEvent FindMassiveEvent_x
+#endif  // MS2_GMS2
 UIOxQuizDialog* FindOxQuizDialog(int nId);
 
 // @0x140dfef30
@@ -195,7 +200,7 @@ bool FUN_140dff210(int nResult, const CMsgBoxData& box)
 // @0x140dff2b0
 void FUN_140dff2b0()
 {
-    if (reinterpret_cast<CContentShutdown&>(((struct Unk_OxConfig*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x3d)) == 1)
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_OxConfig*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x3d /*GMS2 0x3f*/)) == 1)
     {
         CStringW strMsg = GetStringByKey(CStringW(L"s_ugcox_create_fail_shutdown"));
         ShowSystemNotice(strMsg, 1, 1);
@@ -448,7 +453,7 @@ int FUN_140dffeb0(Unk_OxArgs* pArgs)
 // @0x140e00250
 void FUN_140e00250(CInPacket& packet)
 {
-    if (reinterpret_cast<CContentShutdown&>(((struct Unk_OxConfig*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x3d)) == 1)
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_OxConfig*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x3d /*GMS2 0x3f*/)) == 1)
     {
         CStringW strMsg = GetStringByKey(CStringW(L"s_ugcox_create_fail_shutdown"));
         ShowSystemNotice(strMsg, 1, 1);
@@ -759,6 +764,10 @@ void CMsgBoxData::AppendInt64(__int64 n)
     m_args.Add(FUN_140719a00(n));
 }
 
+
+#ifdef MS2_GMS2
+#undef FindMassiveEvent
+#endif  // MS2_GMS2
 // @0x140e01890
 UIMassiveEvent* FindMassiveEvent(int nId)
 {
@@ -770,6 +779,10 @@ UIMassiveEvent* FindMassiveEvent(int nId)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FindMassiveEvent FindMassiveEvent_x
+#endif  // MS2_GMS2
 
 // @0x140e01930
 UIOxQuizDialog* FindOxQuizDialog(int nId)

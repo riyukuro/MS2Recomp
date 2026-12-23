@@ -6,6 +6,10 @@
 #include <cmath>
 template <class A> CStringW FormatStringId(int nStringId, const A& a);     // the exe instances (item.cpp and others)
 template <class A, class B> CStringW FormatStringId(int nStringId, const A& a, const B& b);
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_LATE_wrap_FormatStringId    // bodies: ms2_gms2_late.h
+#endif  // MS2_GMS2
 // The exe imports floor from the UCRT: its <cmath> floor<int> (0x1409ecf20) calls through the IAT.
 extern "C" double (__cdecl* __imp_floor)(double);
 template <> inline double floor<int, void>(int n) { return __imp_floor((double)n); }
@@ -126,6 +130,10 @@ void* GetItemSocketTable();                                    // TSingleton<CIt
 void* GetGameRule();                                           // TSingleton<CGameRule>::GetInstance (exe copy)
 class Unk_AkoMyPC;
 template <> Unk_AkoMyPC* efd::DynamicCast<Unk_AkoMyPC, PCBase>(PCBase* Source);
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_LATE_DynamicCast__Unk_AkoMyPC_PCBase
+#endif  // MS2_GMS2
 bool CanTradeItem(MS2Ptr<CItem> spItem);                             // the item can be traded (itemsocketsystemutil.cpp)
 CStringW FUN_1418fec00(int nMoneyType, __int64 nAmount, bool bIcon);  // a money text (uicommon.cpp)
 CStringW GetGemstoneOptionText(int nGemId);                                   // the gemstone option text (itemsocketsystemutil.cpp)
@@ -138,7 +146,11 @@ bool IsStatKindTwo(int nStat);                                        // the sta
 bool FUN_14081dcd0(int nSpecial);                                     // the special stat is shown as a rate (specialability.cpp)
 
 
+#ifndef MS2_GMS2
 CStringW FUN_1409e6120(CItem* pItem, int nTradeable, int nPersonal, int nBindable, int nBindOnGet, const CStringW& strSeparator, int nCount, CStringW strBindName, int nRemainOnly);   // part 5: the item limit text
+#else   // MS2_GMS2
+CStringW FUN_1409e6120(int nTradeable, int nPersonal, int nBindable, int nBindOnGet, const CStringW& strSeparator, int nCount, CStringW strBindName, int nRemainOnly, int nTransferType, int nRarity, int nMoveDisabled, __int64 nOwnerId, CStringW strOwner);
+#endif  // !MS2_GMS2
 // identical redeclarations of other parts' prototypes (solo builds)
 
 CStringW FormatInt(int n);                                        // part 5
@@ -217,7 +229,11 @@ bool FUN_1406a6030(MS2Ptr<CItemData> spData);               // the item data may
 // The owner ids of the merat market checks (0x20 bytes; uimeratmarketregisterdialog.cpp's Unk_MrdOwner).
 struct Unk_BillOwner
 {
+#ifndef MS2_GMS2
     Unk_BillOwner();
+#else   // MS2_GMS2
+    Unk_BillOwner() { m_nAccount = 0; m_nType = 0; m_pCharacter = 0; m_n18 = 0; }
+#endif  // !MS2_GMS2
     __int64 m_nAccount;
     unsigned m_nType;
     void* m_pCharacter;                                     // the own character id (stored as a pointer-size value)
@@ -386,7 +402,7 @@ CStringW FUN_1409e0970(int nStat, int n);
 CStringW FUN_1409e0a10(const CStringW& strFormat, int n);
 CStringW FormatRatePercent(float fRate);
 CStringW FormatTenthsPercent(int nTenths);
-CStringW FUN_1409e0bf0(int nStat, int nTenths);
+CStringW FUN_1409e0bf0(int nStat, int /*GMS2 float*/ nTenths);
 CStringW FUN_1409e0cb0(const CStringW& strFormat, float fRate);
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/placeholder/ckeytable.h"
@@ -404,7 +420,11 @@ CStringW FUN_1407196b0(long n);                                   // number -> t
 CStringW FUN_1409e3050(const CStringW& strPrefix, int nScope, int nReset);
 bool FUN_1409e7930(ItemDropResult& lhs, ItemDropResult& rhs);
 bool FUN_1409e7a40(ItemDropResult& lhs, ItemDropResult& rhs);
+#ifndef MS2_GMS2
 extern int g_nDebugUI;                                                // 0x143ae0fc0 (uiobject.cpp): debug UI information on
+#else   // MS2_GMS2
+static const int g_nDebugUI = 0;   // the debug displays are compiled out
+#endif  // !MS2_GMS2
 int FUN_1409e1b80(ASTooltip* pTooltip, int nSkillId, int bFromDialog);
 class MyPC;
 
@@ -469,7 +489,11 @@ CStringW FUN_140631720(int nStat, int nValue, bool bPercent);   // a stat value 
 CStringW GetOptionKindLabel(int nKind, CItem* pItem);  // the option kind title (pet kinds use their own text)
 CStringW FUN_1409e34e0(MS2Ptr<CItem> spItem);     // the option text of an item (as tabcontentspetinfo.cpp; the callee destroys spItem)
 // MS2-FUNCTIONAL 0x1409e34e0: /Od temporaries differ (written after part 1's FUN_1409c9170 loop); same behaviour
+#ifndef MS2_GMS2
 CStringW FUN_1409e6120(CItem* pItem, int nTradeable, int nPersonal, int nBindable, int nBindOnGet, const CStringW& strSeparator, int nCount, CStringW strBindName, int nRemainOnly);   // the item limit text
+#else   // MS2_GMS2
+CStringW FUN_1409e6120(int nTradeable, int nPersonal, int nBindable, int nBindOnGet, const CStringW& strSeparator, int nCount, CStringW strBindName, int nRemainOnly, int nTransferType, int nRarity, int nMoveDisabled, __int64 nOwnerId, CStringW strOwner);
+#endif  // !MS2_GMS2
 void FUN_1409e6d00(int nRight, int nLeft, ATL::CAtlArray<Unk_SkillWeapon>& weapons, int& nAllowed, CStringW& strOut);   // the required weapons
 // ---- end part 5 ----
 

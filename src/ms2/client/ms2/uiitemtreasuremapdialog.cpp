@@ -46,6 +46,10 @@ class ASDialog : public ASDisplayObject {};
 // A dialog's position record (the maid dialog's, UI type 0x4e40).
 class UITalkCinematic* FindTalkCinematic(int);   // C3: was FindTalkCinematic
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#endif  // MS2_GMS2
+
 
 // Movie helpers: set a member of the movie root to a visibility / enable flag / text.
 void SetChildVisible(const Scaleform::GFx::Value& root, CString strName, int bOn);
@@ -319,9 +323,17 @@ void UIItemTreasureMapDialog::StartAppraise()
         return;
     if (m_board == 0)
         return;
+#ifndef MS2_GMS2
     if (DAT_143ab2898 < m_nCost)
         FUN_141275260(0x34, 1, 1);
     else
+#else   // MS2_GMS2
+    if (DAT_143ab2898 < m_nCost)
+    {
+        FUN_141275260(0x34, 1, 1);
+        return;
+    }
+#endif  // !MS2_GMS2
     {
         CStringW strArg;
         if (m_bFree != 0)

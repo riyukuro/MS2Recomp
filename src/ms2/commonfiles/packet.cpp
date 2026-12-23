@@ -43,7 +43,11 @@ CNetworkService* GetNetworkService();
 CPacketBuffer* CreateBuffer(unsigned, const Unk_SocketNew&);
 
 // _wassert with the original text/line where the source spelling differs from the printed text.
+#ifndef MS2_GMS2
 #define MS2_PK_ASSERT(line, text, expr) (void)((!!(expr)) || (_wassert(L##text, _CRT_WIDE(MS2_THIS_FILE), (unsigned)(line)), 0))
+#else   // MS2_GMS2
+#define MS2_PK_ASSERT(line, text, expr) ((void)0)
+#endif  // !MS2_GMS2
 
 // Serializable item of the stream operators (slot 0 writes, slot 1 reads); name invented.
 class Unk_PktSerializable {
@@ -52,7 +56,11 @@ public:
     virtual void vfunc_1(CInputStream&) = 0;
 };
 // (a user template; its COMDAT sorts after std::forward<..>, exe 0x140712d80)
+#ifndef MS2_GMS2
 template<class T> T pkmin(T a, T b) { T r; if (a < b) r = a; else r = b; return r; }
+#else   // MS2_GMS2
+template<class T> T pkmin(T a, T b) { return a < b ? a : b; }
+#endif  // !MS2_GMS2
 
 // ---- byte-vector helpers ----------------------------------------------------------------------------------------------
 // @0x140715250
@@ -245,8 +253,12 @@ bool SendPacketThrottled(COutPacket* packet, int key, int delay)
     unsigned last = 0;
     std::map<std::pair<int, int>, unsigned>::iterator it = g_packetThrottle.find(id);
     if (it != g_packetThrottle.end() && it->second > now) return false;
+#ifndef MS2_GMS2
     unsigned next = now + delay;
     g_packetThrottle[id] = next;
+#else   // MS2_GMS2
+    g_packetThrottle[id] = now + delay;
+#endif  // !MS2_GMS2
     FUN_140710590(*packet);
     return true;
 }
@@ -388,7 +400,7 @@ void** CPacketBuffer::FUN_140715db0() { return reinterpret_cast<void**>(reinterp
 CPacketBuffer* CreateBuffer(unsigned size, const Unk_SocketNew&)
 {
     char* data = new char[size];
-    CPacketBuffer* buffer = new CPacketBuffer(size, data, 0);
+    CPacketBuffer* buffer = new CPacketBuffer(size, data, 0 /*GMS2 0, Unk_SocketNew(0)*/);
     return buffer;
 }
 // @0x140714f80

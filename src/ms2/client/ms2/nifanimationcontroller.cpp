@@ -54,6 +54,7 @@ const NiRTTI* CNifAnimationController::GetRTTI() const { return &ms_RTTI; }
 class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
 
 // The scene-graph walk (applyeffect.cpp / kfmmodel.cpp declare the same view).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -62,6 +63,9 @@ public:
     NiAVObject* Next(bool bEnterChildren);
     void* m_p0; void* m_p1; void* m_p2; void* m_p3; void* m_p4; void* m_p5;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_AeSceneIter;   // C3: was a local stand-in for Unk_NodeQueue
 
 // @0x141544850

@@ -192,6 +192,7 @@ CItemSocketScrollDataPtr CItemSocketScrollTable::GetData(unsigned int nId)
 }
 MS2_REPLACE_METHOD(0x140625180, CItemSocketScrollTable, GetData, 176, 0xA845BAE0);
 
+#ifndef MS2_GMS2
 // @0x140625830
 void CItemSocketScrollTable::CheckInit()
 {
@@ -202,6 +203,7 @@ void CItemSocketScrollTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140626700
 void CItemSocketScrollTable::SetInit(bool b)

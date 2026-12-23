@@ -56,6 +56,10 @@
 #include "ms2/placeholder/fittingdollpc.h"  // C3: PC::FUN_141654700 / FUN_141658e60
 #include "ms2/client/ms2/uichatballoon.h"  // C3: UIChatBalloon::Entity (the balloon text)
 #include "ms2/client/ms2/uihudentity.h"  // C3: UIHudEntity::Entity::FUN_140f48da0
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 class Unk_RsScript { public: Scaleform::GFx::Value FUN_14129cce0(const char* szMethod, int a1, CStringW a2); };   // C3: unit-local view (def in unit_14129ba60); Invoke(int, string)
 
 // ---- unit-local views of exe objects (Unk_ names and member names are invented) ----
@@ -95,7 +99,16 @@ MS2Ptr<ASGameEntity> CreateGameEntity(int nUiId, const Scaleform::GFx::Value& ro
 
 class Unk_CscTextKeys : public CServerStringGroup { };
 class Unk_PatchTextOwner { public: class Unk_PatchTextFilter* FUN_140a87690(); };   // C3: CServerString accessor view (onlinepatchmanagercli.cpp)
+#ifndef MS2_GMS2
 class Unk_SSGPatchMgr { public: class Unk_SSGTextFilter* GetTextFilter(); };   // C3: CServerString accessor view (scenestategame.cpp)
+#else   // MS2_GMS2
+class Unk_SSGPatchMgr
+{
+public:
+    class Unk_SSGTextFilter* GetTextFilter() { return reinterpret_cast<class Unk_SSGTextFilter*>(m_pad + 0xd0); }
+    char m_pad[0xd0];
+};
+#endif  // !MS2_GMS2
 class CMsgBoxData : public CPtred {};                             // the message box (unit_1406125d0.h; only released here)
 MS2Ptr<CMsgBoxData> FUN_140d74090(Delegate<bool(int, const CMsgBoxData&)> cb, CStringW text);
 
@@ -175,7 +188,11 @@ MS2_REPLACE_METHOD(0x141907630, UICutSceneCinematic, vfunc_3, 219, 0x828082D7);
 void UICutSceneCinematic::OnLoadComplete()
 {
     UIObject::OnLoadComplete();
+#ifndef MS2_GMS2
     do{m_30->FUN_140bc71c0("m_skip",m_spSkip);if(m_spSkip==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(90),__FUNCTION__));}while(0);
+#else   // MS2_GMS2
+    do{m_30->FUN_140bc71c0("m_skip",m_spSkip);if(m_spSkip==0)throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));}while(0);
+#endif  // !MS2_GMS2
     m_spSkip->FUN_1422c2a70(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UICutSceneCinematic::FUN_141909460), (void*)0);
     switch (m_nMode)
     {
@@ -378,6 +395,24 @@ void UICutSceneCinematic::Update(float fDelta)
 }
 MS2_REPLACE_METHOD(0x141908720, UICutSceneCinematic, Update, 40, 0xDE476A42);
 
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cstringtable.h"
+
+// "<title> <name>" of an npc, or the name alone when it has no title.
+inline CStringW FUN_1401aa6a0(int nNpcId)
+{
+    CStringW strTitle = TSingleton<CStringTable>::s_instance->FUN_141811980(0x13, nNpcId);
+    CStringW strName = TSingleton<CStringTable>::s_instance->FUN_141811980(2, nNpcId);
+    if (strTitle.GetLength() != 0)
+    {
+        CStringW str;
+        str.Format(L"%s %s", (const wchar_t*)strTitle, (const wchar_t*)strName);
+        return str;
+    }
+    return strName;
+}
+#endif  // MS2_GMS2
 // @0x141908750
 void UICutSceneCinematic::FUN_141908750()
 {
@@ -497,7 +532,7 @@ void UICutSceneCinematic::SendTrigger()
     if (m_nSkipState == 2 || m_nSkipState == 1)
     {
         COutPacket packet(static_cast<int>(SendOp::Trigger), 0);
-        packet.Encode1(8);
+        packet.Encode1(8 /*GMS2 7*/);
         FUN_140710590(packet);
     }
 }

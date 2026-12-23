@@ -122,3 +122,44 @@ MS2_CHECK_OFFSET(CLogString,m_file,0xa0);
 MS2_CHECK_OFFSET(CLogString,m_callbacks,0x110);
 MS2_CHECK_OFFSET(CLogString,m_groups,0x158);
 inline TSingleton<CLogString>::TSingleton() { s_instance=static_cast<CLogString*>(this); }
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_AdditionalLog
+inline inline void Unk_AdditionalLog(CLogString* log, int level, int category, const wchar_t* format)
+{
+    log->FUN_1406530d0(level, category, format, fmt::ArgList());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CLogString__FUN_1406530d0
+inline void CLogString::FUN_1406530d0(int level,int category,const wchar_t* format,const fmt::ArgList& args) { Log(0,0,level,category,format,args); }
+#endif
+#ifndef MS2_GMS2_SKIP_CLogString__Log
+inline void CLogString::Log(unsigned __int64 account,unsigned __int64 character,int level,int category,const wchar_t* format,const fmt::ArgList& args)
+{
+    if(!m_callbacks.empty()) {
+        ContextPtr context(new CLogStringCtx);
+        context->m_level=level; context->m_category=category;
+        context->m_account=account; context->m_character=character;
+        context->m_text=StringFormat(format,args);
+        InvokeCallbacks(context);
+    }
+    if(m_fileLevel<level) return;
+    CStringW text=StringFormat(format,args);
+    EnqueueLine(FormatLogLine(account,character,level,category,text));
+    FUN_140653de0(account,character,level,category,text);
+    if(m_debugLevel>=level) OutputDebugStringW(FormatTimestampedLine(text));
+    CountLevel(level);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_CLogString__FUN_1406535b0
+extern bool g_logLoadingError;
+inline void CLogString::FUN_1406535b0(unsigned __int64 a,unsigned __int64 c,int category,const wchar_t* format,const fmt::ArgList& args)
+{
+    Log(a,c,1,category,format,args);
+    if(m_loadingError && g_logLoadingError) if(FUN_140654910()) {
+        MessageBoxW(0,StringFormat(format,args),L"Loading Error",0); g_logLoadingError=false;
+    }
+}
+#endif
+#endif  // MS2_GMS2

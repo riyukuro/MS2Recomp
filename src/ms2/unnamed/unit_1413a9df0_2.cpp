@@ -41,7 +41,7 @@ extern __int64 DAT_143ab28e0;
 __int64 GetMeratBalance();                                // the merat
 
 struct Unk_G9Holder { void* m_p0; void* m_p8; };
-struct Unk_G9Rec { void* m_p[6]; unsigned __int64 m_nExpire; };
+struct Unk_G9Rec { void* m_p[6 /*GMS2 7*/]; unsigned __int64 m_nExpire; };
 class MyPC   // C3: member view for the former free stand-ins
 {
 public:

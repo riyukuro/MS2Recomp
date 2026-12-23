@@ -86,6 +86,7 @@ class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
 class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
 
 // Depth-first walker over a scene graph (0x30 bytes; unrecovered class).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -96,6 +97,9 @@ private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 
 struct Unk_FdMaterialEntry;
 class Unk_CubeKind   // C3: member view for the former free stand-ins
@@ -310,11 +314,15 @@ void FittingDollPC::vfunc_12()
 MS2_REPLACE_METHOD(0x14121bf10, FittingDollPC, vfunc_12, 68, 0xC90A50CB);
 
 // @0x14121bf60
-bool FittingDollPC::vfunc_68(void* a, double t, int b, unsigned c, int d)
+bool /*GMS2 void*/ FittingDollPC::vfunc_68(void* a, double t, int b, unsigned c, int d)
 {
+#ifndef MS2_GMS2
     return false;
+#endif  // !MS2_GMS2
 }
+#ifndef MS2_GMS2
 MS2_REPLACE_METHOD(0x14121bf60, FittingDollPC, vfunc_68, 24, 0x75150595);
+#endif  // !MS2_GMS2
 
 // @0x14121bf80
 // Follow the source actor's attach node: the doll takes its position and rotation.

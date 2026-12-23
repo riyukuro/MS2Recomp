@@ -32,6 +32,10 @@ extern "C" double (__cdecl* __imp_ceil)(double);              // the exe imports
 // The unit's statics: the name tag mode, then two copies of the shared header statics (the first one has the game
 // object state name table between "stun" and the condition), then the key controller.
 static int s_nNameTagMode;                                      // 0x143af45f0
+
+#ifdef MS2_GMS2
+static int s_nHideUpperHpBar;                                   // 0x14212b30c: the name tag mode was set on a survival field
+#endif  // MS2_GMS2
 #define MS2_STATICS_A_BEFORE_CONDITION "ms2/client/ms2/uinametag_gos.h"
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/client/ms2/additionalclilist.h"
@@ -103,7 +107,17 @@ public:
 float FUN_1412762d0(const NiPoint3& pt);
 bool IsNearlyEqual(float a, float b);                                       // a == b (within epsilon)
 bool FUN_14087ddc0(const efd::ClassInfo* pInfo, unsigned int nId);
+#ifndef MS2_GMS2
 bool FUN_1417ddbf0(const efd::ClassInfo* pInfo, int nId);           // statemanager.cpp: exact-class check (entry 0 only)
+#else   // MS2_GMS2
+struct Unk_NtClassInfoView { unsigned int m_nCount; unsigned int m_nPad; unsigned int m_nFirstId; };   // the first class entry of efd::ClassInfo
+inline bool FUN_1417ddbf0(const efd::ClassInfo* pInfo, int nId)
+{
+    if (pInfo == 0)
+        return false;
+    return reinterpret_cast<const Unk_NtClassInfoView*>(pInfo)->m_nFirstId == (unsigned int)nId;
+}
+#endif  // !MS2_GMS2
 
 struct Unk_NtSymbolRec { char m_pad_00[0x18]; CStringW m_18; CStringW m_20; };
 class Unk_NtWorld
@@ -332,7 +346,11 @@ int UINameTag::Entity::vfunc_8(int n)
         if (bMounted)
             return 1;
     }
+#ifndef MS2_GMS2
     return UIHudEntity::Entity::vfunc_8(((class PCBase*)(class PCBase*)(pActor))->IsDead());
+#else   // MS2_GMS2
+    return UIHudEntity::Entity::vfunc_8(((class PCBase*)(class PCBase*)(pActor))->IsDeadState());
+#endif  // !MS2_GMS2
 }
 
 // @0x141a5edb0
@@ -651,8 +669,24 @@ void SetNameTagMode(int nMode)
             FUN_141a60f40();
         s_nNameTagMode = nMode;
     }
+
+#ifdef MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField.get() != 0 && spField->IsSurvivalField())
+        s_nHideUpperHpBar = 1;
+    else
+        s_nHideUpperHpBar = 0;
+#endif  // MS2_GMS2
 }
 #endif
+
+#ifdef MS2_GMS2
+// @gms 0x140dff580 ?IsUpperHpBarHidden@@YAHXZ
+int IsUpperHpBarHidden()
+{
+    return s_nHideUpperHpBar;
+}
+#endif  // MS2_GMS2
 
 // @0x141a62100
 UINameTag* FindNameTag(int nUiId)

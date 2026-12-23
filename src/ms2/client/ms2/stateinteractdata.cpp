@@ -50,6 +50,11 @@
 #include "ms2/client/ms2/effectservice.h"
 #include "ms2/placeholder/cguidemanager.h"
 
+#ifdef MS2_GMS2
+// The image calls the assignment from a C string in this file.
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
+
 // ---- unit-local placeholders ----
 
 #define DAT_143b01a60 (*(Vector3*)&efd::Point3::ZERO)          // C3: was extern Vector3 DAT_143b01a60
@@ -82,8 +87,16 @@ public:
 // The casting bar request (FUN_1418e12b0): duration, flags, speed and four texts (+0x28 the label).
 struct Unk_CastInfo
 {
+#ifndef MS2_GMS2
     Unk_CastInfo();                                      // 0x140ac2eb0
-    ~Unk_CastInfo();                                     // 0x140ac3070
+#else   // MS2_GMS2
+    Unk_CastInfo() : m_nDuration(0), m_b4(false), m_b5(true), m_f8(0.0f), m_fC(1.0f), m_n10(0)
+    {
+        m_str20 = "yellow";
+        m_str18 = "show";
+    }
+#endif  // !MS2_GMS2
+    ~Unk_CastInfo /*GMS2 Unk_CastInfo() {} void GmsUnk_CastInfo*/();                                     // 0x140ac3070
     int m_nDuration;                                     // +0x00
     bool m_b4;                                           // +0x04
     bool m_b5;                                           // +0x05 (set)
@@ -173,9 +186,15 @@ class Unk_IaNames { public: CString GetRandomName(); };              // +0xc8: t
 // The sync record StateData slots 1 / 2 read and write (object id at +0x64, the animation text at +0x70).
 struct Unk_SiSyncRecord
 {
+#ifndef MS2_GMS2
     char m_pad_00[0x64];
     int m_nObjectId;
     char m_pad_68[8];
+#else   // MS2_GMS2
+    char m_pad_00[0x24];
+    int m_nObjectId;
+    char m_pad_28[0x68];
+#endif  // !MS2_GMS2
     CString m_strAnim;
 };
 
@@ -270,6 +289,7 @@ void StateInteraction::vfunc_4(StateData* pData)
                 m_pOwner->vfunc_59(1, 0, 0, 0);
                 return;
             }
+#ifndef MS2_GMS2
             if (spObject->vfunc_5() == 6)
             {
                 m_aObjects.clear();
@@ -290,6 +310,10 @@ void StateInteraction::vfunc_4(StateData* pData)
             }
             else
                 spObject->vfunc_8();
+#else   // MS2_GMS2
+            // The objects in reach are collected when the casting ends, see FUN_1417d2230.
+            spObject->vfunc_8();
+#endif  // !MS2_GMS2
             spObject->vfunc_6(reinterpret_cast<Unk_InteractCursor*>(&kInfo));
             UICastingBar* pBar = GetCastingBar(0x4e72);
             if (pBar)
@@ -474,10 +498,25 @@ void StateInteraction::FUN_1417d2230(CInteractObject* pObject)
         void* pPlayer = reinterpret_cast<Unk_SiWorld*>(WorldService::GetInstance())->GetLocalPlayer();
         if (pPlayer == 0)
             return;
+#ifndef MS2_GMS2
         if (m_aObjects.size() == 0)
             return;
         SendInteractObjectMode12();
         m_aObjects.clear();
+#else   // MS2_GMS2
+        // Every object of the kind in reach is used, one packet each.
+        ATL::CAtlArray<MS2Ptr<CInteractObject> > aObjects;
+        WorldService::GetInstance()->GetInteractObjectsByCategory(&aObjects, 6);
+        for (size_t i = 0; i < aObjects.GetCount(); i++)
+        {
+            if (aObjects[i]->vfunc_7() == 0)
+                continue;
+            float fDist = (reinterpret_cast<Unk_SiPos*>(pPlayer)->vfunc_18() - aObjects[i]->GetPos()).Length();
+            if (fDist > *static_cast<Client::Constants*>(GetClientConstants())->MasteryObjectInteractionDistance.Get())
+                continue;
+            aObjects[i]->vfunc_10();
+        }
+#endif  // !MS2_GMS2
     }
     else
         pObject->vfunc_10();
@@ -587,7 +626,11 @@ void StateInteractionNpc::vfunc_4(StateData* pData)
         Unk_SiNpc* pNpc = reinterpret_cast<Unk_SiNpc*>(WorldService::GetInstance()->FindNpcById(m_spNpc->m_nNpc));
         if (pNpc)
         {
+#ifndef MS2_GMS2
             MS2Ptr<CNpcData> spNpcData = MS2Ptr<CNpcData>(pNpc->GetNpcData());
+#else   // MS2_GMS2
+            MS2Ptr<CNpcData> spNpcData = pNpc->GetNpcData();
+#endif  // !MS2_GMS2
             if (spNpcData.get())
             {
                 kInfo.m_nDuration = spNpcData->m_interact.m_nCastingTime;
@@ -638,7 +681,11 @@ void StateInteractionNpc::vfunc_8(double fTime)
             else
             {
                 float fDist = reinterpret_cast<GameObject*>(pNpc)->FUN_140f4a450();
+#ifndef MS2_GMS2
                 if (*static_cast<Client::Constants*>(GetClientConstants())->InteractionDistance.Get() < fDist)
+#else   // MS2_GMS2
+                if (fDist > *static_cast<Client::Constants*>(GetClientConstants())->InteractionDistance.Get())
+#endif  // !MS2_GMS2
                 {
                     pPC->vfunc_59(1, 0, 0, 0);
                     return;

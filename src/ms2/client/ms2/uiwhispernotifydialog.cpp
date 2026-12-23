@@ -83,7 +83,7 @@ struct Unk_WhisperInfo
 // The tail of the item data record: its stack size.
 struct Unk_WhisperItemData
 {
-    unsigned char m_pad[0x88];
+    unsigned char m_pad[0x88 /*GMS2 0x328*/];
     unsigned m_nMaxCount;                                       // +0x88
 };
 MS2_CHECK_OFFSET(Unk_WhisperItemData, m_nMaxCount, 0x88);
@@ -157,7 +157,11 @@ Scaleform::GFx::Value Unk_WhisperScript::FUN_141b52c80(const char* szMethod, Sca
 UIWhisperNotifyDialog::UIWhisperNotifyDialog()
     : m_whisperTimes(17, 0.75f, 0.25f, 2.25f, 10), m_systemTimes(17, 0.75f, 0.25f, 2.25f, 10)
 {
+#ifndef MS2_GMS2
     m_nCooldown = reinterpret_cast<Unk_SSGConstValue*>(&static_cast<Client::Constants*>(GetClientConstants())->WisperIgnoreTime)->GetValue();
+#else   // MS2_GMS2
+    m_nCooldown = *static_cast<Client::Constants*>(GetClientConstants())->WisperIgnoreTime.Get();
+#endif  // !MS2_GMS2
     SetFlag(0, 1);
 }
 

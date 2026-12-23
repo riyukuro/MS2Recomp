@@ -61,3 +61,17 @@ protected:
     NiPoint3 m_kBackupUp;                                   // +0xdc
 };
 MS2_CHECK_SIZE(UIModelView, 0xe8);
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_Unk_ModelViewCamera__ctor
+inline Unk_ModelViewCamera::Unk_ModelViewCamera() : m_kPosition(NiPoint3::ZERO), m_kTarget(NiPoint3::ZERO)
+{
+    m_fSpeed = 0.0f;
+    m_fMinDistance = 0.0f;
+    m_fMaxDistance = 0.0f;
+    m_fStep = 0.0f;
+    m_nSteps = 1;
+    m_nStepsDone = 0;
+}
+#endif
+#endif  // MS2_GMS2

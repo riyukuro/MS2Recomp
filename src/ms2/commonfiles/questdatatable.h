@@ -29,7 +29,11 @@ public:
     int GetGroupPickCount(int nGroupId);                        // how many quests a group hands out (1 when unknown)
 
     static bool s_bInit;
+#ifndef MS2_GMS2
     static void CheckInit();
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool bInit) { s_bInit = bInit; }       // 0x14075ebe0
     void LoadQuestData();                                   // loads QuestData.xml and builds the indices                                // 0x14075a3f0 (message box when the table was never created)
     void Clear();                                   // drops every row and index
@@ -41,14 +45,23 @@ public:
     void GetChapterIds(ATL::CAtlArray<int>& out);                                // chapter ids
     void GetQuestIdsByChapter(int nChapter, ATL::CAtlArray<unsigned>& out);
     void GetAutoStartAndMapQuestIds(int nMapId, ATL::CAtlArray<unsigned>& out);
+#ifndef MS2_GMS2
     void GetQuestIdsBelowLevelForJob(unsigned short nLevel, int nJob, std::vector<unsigned>& out);
+#else   // MS2_GMS2
+    void GetQuestIdsBelowLevelForJob(unsigned short nLevel, int nJob, ATL::CAtlArray<unsigned>& out);
+#endif  // !MS2_GMS2
     void GetQuestIdsByAlliance(Unk_FameAlliance nAlliance, ATL::CAtlArray<unsigned>& out);
     void FUN_14074d360(unsigned nKey, ATL::CAtlArray<unsigned>& out);
     void GetRemoteAcceptQuestIds(ATL::CAtlArray<unsigned>& out);
     IdsPtr GetQuestIdsByKey(unsigned nKey, int nIndex);
+#ifndef MS2_GMS2
     bool HasNpcQuests(unsigned nNpcId);
     std::vector<unsigned>& FUN_14074e0d0();
     std::vector<unsigned>* GetQuestIdsByNpc(int nNpcId);
+#else   // MS2_GMS2
+    void FUN_14074e0d0(ATL::CAtlArray<unsigned>& out);
+    IdsPtr GetQuestIdsByNpc(int nNpcId);
+#endif  // !MS2_GMS2
     unsigned GetChapterRegionCode(int nKey);
     unsigned GetChapterContinentCode(int nKey);
     unsigned FUN_14074e2c0(int nKey);
@@ -66,6 +79,7 @@ public:
     void BuildIndexes();                                   // builds every index from m_quests
     void FUN_14074ee30();                                   // scales every reward by the level rate   // the quest and every quest that requires it
 
+#ifndef MS2_GMS2
     CLockCriticalSection m_lock;                                            // +0x10
     std::map<unsigned, MS2Ptr<CQuestData> > m_quests;                            // +0x40 by quest id
     ATL::CAtlMap<int, IdsPtr> m_chapter;                                    // +0x50 chapter -> quest ids
@@ -85,5 +99,30 @@ public:
     ATL::CAtlMap<int, Unk_SocketPtr<CQuestData::GroupPickData> > m_3d8;     // +0x3d8 group id -> pick data
     std::map<int, unsigned> m_420;                                              // +0x420
     std::map<unsigned, std::vector<unsigned> > m_430;                              // +0x430 npc id -> quest ids
+#else   // MS2_GMS2
+    // No object in this image: every row and index is a static of its own.
+    static CLockCriticalSection m_lock;                                     // 0x142040560
+    static ATL::CRBMap<unsigned, MS2Ptr<CQuestData> > m_quests;             // 0x142040590
+    static ATL::CAtlMap<int, IdsPtr> m_chapter;                             // 0x1420405c0
+    static ATL::CAtlMap<int, unsigned> m_98;                                // 0x142040610
+    static ATL::CAtlMap<int, unsigned> m_e0;                                // 0x142040660
+    static ATL::CAtlMap<unsigned, IdsPtr> m_1f8;                            // 0x1420406b0
+    static ATL::CAtlMap<unsigned, IdsPtr> m_240;                            // 0x142040700
+    static ATL::CAtlMap<unsigned, int> m_2d0;                               // 0x142040750
+    static ATL::CAtlMap<Unk_FameAlliance, IdsPtr> m_318;                    // 0x1420407a0
+    static ATL::CAtlMap<int, IdsPtr> m_390;                                 // 0x1420407f0
+    static ATL::CAtlMap<int, Unk_SocketPtr<CQuestData::GroupPickData> > m_3d8;  // 0x142040840
+    static ATL::CAtlMap<unsigned, IdsPtr> m_430;                            // 0x142040890 npc id -> quest ids
+    static int s_bLoaded;                                                   // 0x14210d4b0
+    static std::map<int, unsigned> m_420;                                   // 0x14210d4f0
+    static ATL::CAtlArray<unsigned> m_128;                                  // 0x14210d500
+    static ATL::CAtlArray<unsigned> m_1d8;                                  // 0x14210d520
+    static ATL::CAtlMap<unsigned, IdsPtr> m_148[2];                         // 0x14210d540
+    static ATL::CAtlArray<unsigned> m_360;                                  // 0x14210d5d0
+    static ATL::CAtlArray<MS2Ptr<CQuestData> > m_378;                       // 0x14210d5f0
+    void IndexQuest(MS2Ptr<CQuestData>& spData);           // the index part of LoadQuestFile
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(QuestDataTable, 0x440);
+#endif  // !MS2_GMS2

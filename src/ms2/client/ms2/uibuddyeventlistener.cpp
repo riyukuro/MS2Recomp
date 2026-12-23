@@ -183,11 +183,12 @@ public:
 class UICommunityQueryDialog* FUN_140ae5a30(int);   // C3: was FUN_140ae5a30
 
 // The popup menu on a character (UI id 0x4e39) and its parameter block (as in uipartysearchdialog.cpp).
+#ifndef MS2_GMS2
 class Unk_PopupMenuInfo
 {
 public:
     Unk_PopupMenuInfo(float x, float y, int nKind, int nMenuId, int a5, CString strKey, void* p);   // 0x140c302f0
-    ~Unk_PopupMenuInfo();                                                                         // 0x140c304c0
+    ~Unk_PopupMenuInfo /*GMS2 Unk_PopupMenuInfo() {} void GmsUnk_PopupMenuInfo*/();                                                                         // 0x140c304c0
 private:
     float m_x, m_y;
     int m_a, m_b, m_c;
@@ -196,6 +197,9 @@ private:
     __int64 m_28, m_30, m_38, m_40, m_48;
     __int64 m_50, m_58, m_60, m_68, m_70, m_78;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/popupmenuinfo_gms2.h"
+#endif  // !MS2_GMS2
 class Unk_PopupMenu* FindPopupMenu(int);   // C3: was FindPopupMenu
 
 // The settings / features / browser dialog used by the VIP/GM button.
@@ -207,6 +211,14 @@ public:
 };
 class UIWebBrowser* FindWebBrowser(int);   // C3: was FindWebBrowser
 class UIWebBrowserBase { public: void Navigate(const CString& strUrl, bool b); };   // C3: member view
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+class UIWebBrowser : public UIWebBrowserBase {};
+MS2_GMS2_FIND_UI(UICommunityQueryDialog*, FUN_140ae5a30, UICommunityQueryDialog, int)
+MS2_GMS2_FIND_UI_CALLED(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
+MS2_GMS2_FIND_UI(UIWebBrowser*, FindWebBrowser, UIWebBrowser, int)
+#endif  // MS2_GMS2
 
 // Message boxes and the home-visit/actor helpers.
 void FUN_1418fde20(__int64 nId0, __int64 nId1, int nValue, const CStringW& strArg, Delegate<bool(int, const CMsgBoxData&)> cb);
@@ -230,7 +242,11 @@ __int64 FUN_141b71960(const char* sz);
 
 void FUN_140710590(COutPacket& packet);
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<CString>::Get() is 0x140298f80
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 void FUN_1422dc3b0(UICommunityDialog* pDialog, int nBigList);   // the list mode of the window
 CString GetProfileImagePath(CString str, int n);                      // an image path
@@ -1055,9 +1071,9 @@ void UICommunityDialog::ChangeTab(int nTab)
 {
     if (((MS2Ptr<AScript>*)(void*)(&m_30))->IsNull())
         return;
-    if (nTab < 0 || nTab >= 5)
+    if (nTab < 0 || nTab >= 5 /*GMS2 4*/)
         return;
-    bool bShow = nTab == 3 || nTab == 4;
+    bool bShow = nTab == 3 || nTab == 4 /*GMS2 3*/;
     FUN_1422dc3b0(bShow);
     m_190 = nTab;
     BuildBuddyList(nTab);
@@ -1635,7 +1651,7 @@ void UICommunityQueryDialog::OnLoadComplete()
 void UICommunityQueryDialog::vfunc_79(void* p)
 {
     UIDialog::vfunc_79(p);
-    if (reinterpret_cast<CInPacket*>(p)->GetOpcode() == 0x61)
+    if (reinterpret_cast<CInPacket*>(p)->GetOpcode() == 0x61 /*GMS2 0x63*/)
     {
         unsigned nPos = static_cast<Unk_BuddyInput*>(p)->vfunc_0();
         Unk_BuddyResponse response;
@@ -1651,6 +1667,7 @@ void UICommunityQueryDialog::vfunc_79(void* p)
             break;
         }
     }
+#ifndef MS2_GMS2
     else if (reinterpret_cast<CInPacket*>(p)->GetOpcode() == 0x138)
     {
         unsigned nPos = static_cast<Unk_BuddyInput*>(p)->vfunc_0();
@@ -1665,6 +1682,7 @@ void UICommunityQueryDialog::vfunc_79(void* p)
             break;
         }
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x1418da870
@@ -1710,10 +1728,12 @@ int UICommunityQueryDialog::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
         m_180 = pMsg->PopInt();
         m_188 = pMsg->FUN_1422b8f40();
         m_190 = FUN_140718350(pMsg->FUN_1422b8d30());
+#ifndef MS2_GMS2
         m_198 = FUN_140718350(pMsg->FUN_1422b8d30());
+#endif  // !MS2_GMS2
         if (nResult == 0)
         {
-            if (m_180 == 0 || m_180 >= 9)
+            if (m_180 == 0 || m_180 >= 9 /*GMS2 6*/)
                 return 1;
             if (vfunc_55() != 0)
             {
@@ -1723,12 +1743,14 @@ int UICommunityQueryDialog::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
         }
         else if (nResult == 1)
         {
-            if (m_180 == 6)
+            if (m_180 == 6 /*GMS2 4*/)
                 ShowMessageBox(FormatStringId<CStringW>(0x5f8, m_188), 1, static_cast<IMessageListener*>(this), CStringW(L"delBuddy"));
-            else if (m_180 == 7)
+            else if (m_180 == 7 /*GMS2 5*/)
                 ShowMessageBox(FormatStringId<CStringW>(0x5f9, m_188), 1, static_cast<IMessageListener*>(this), CStringW(L"delBanBuddy"));
+#ifndef MS2_GMS2
             else if (m_180 == 8)
                 ShowMessageBox(FormatStringId<CStringW>(0x5fa, m_188), 1, static_cast<IMessageListener*>(this), CStringW(L"delHomeBlock"));
+#endif  // !MS2_GMS2
         }
     }
     else if (dynamic_cast<UIMessageBox*>(pSender))
@@ -1771,6 +1793,7 @@ int UICommunityQueryDialog::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
                     }
                 }
             }
+#ifndef MS2_GMS2
             else if (operator==(strTag, L"homeBlock"))
             {
                 if (CBanTextChecker* pChecker = TSingleton<CommonString>::GetInstance()->GetChecker())
@@ -1786,6 +1809,7 @@ int UICommunityQueryDialog::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
             {
                 TSingleton<HomeBlockManager>::GetInstance()->RequestRemove(m_190);
             }
+#endif  // !MS2_GMS2
         }
         else if (((MS2Ptr<AScript>*)(void*)(&m_30))->get() != 0)
         {
@@ -1824,7 +1848,9 @@ void UICommunityQueryDialog::ResetQuery()
     m_188 = L"";
     m_1a0 = L"";
     m_190 = 0;
+#ifndef MS2_GMS2
     m_198 = 0;
+#endif  // !MS2_GMS2
     m_180 = 0;
 }
 
@@ -1838,6 +1864,7 @@ void UICommunityQueryDialog::InitData()
     {
         strName = GetStringCommon(0x60a);
     }
+#ifndef MS2_GMS2
     else if (m_180 == 4)
     {
         if (m_190 > 0)
@@ -1853,6 +1880,14 @@ void UICommunityQueryDialog::InitData()
         if (spHome.get() != 0)
             strName = spHome->m_50;
     }
+#else   // MS2_GMS2
+    else if (m_180 == 3 && m_190 > 0)
+    {
+        CBuddyManager::Ptr spBuddy = TSingleton<CBuddyManager>::GetInstance()->FindById(m_190);
+        if (spBuddy.get() != 0)
+            strName = *spBuddy->GetMemo();
+    }
+#endif  // !MS2_GMS2
     static_cast<Unk_BdScript*>(((MS2Ptr<AScript>*)(&m_30))->operator->())->FUN_1418dca10("initData", m_180, CStringW(m_188), CStringW(strName));
     vfunc_8(1);
 }
@@ -1952,6 +1987,7 @@ void UICommunityQueryDialog::FUN_1418dbcb0(int nMode)
             ShowMessageBox(FormatStringId<CStringW>(0x5fb, m_188), 1, static_cast<IMessageListener*>(this), CStringW(L"banBuddy"));
     }
     break;
+#ifndef MS2_GMS2
     case 3:
     {
         if (FUN_1418dc410(m_188) != 0)
@@ -1962,7 +1998,8 @@ void UICommunityQueryDialog::FUN_1418dbcb0(int nMode)
             ShowMessageBox(FormatStringId<CStringW>(0x5fc, m_188), 1, static_cast<IMessageListener*>(this), CStringW(L"homeBlock"));
     }
     break;
-    case 4:
+#endif  // !MS2_GMS2
+    case 4 /*GMS2 3*/:
     {
         if (FUN_1418dc410(m_188) != 0)
             return;
@@ -1979,6 +2016,7 @@ void UICommunityQueryDialog::FUN_1418dbcb0(int nMode)
         }
     }
     break;
+#ifndef MS2_GMS2
     case 5:
     {
         if (FUN_1418dc410(m_188) != 0)
@@ -1989,6 +2027,7 @@ void UICommunityQueryDialog::FUN_1418dbcb0(int nMode)
             TSingleton<HomeBlockManager>::GetInstance()->FUN_140a47c80(m_190, CStringW(strMemo)); // the exe passes the buddy id (+0x190) and the trimmed memo
     }
     break;
+#endif  // !MS2_GMS2
     default:
         vfunc_67();
         break;

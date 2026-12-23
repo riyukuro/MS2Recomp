@@ -1,3 +1,8 @@
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 // Recovered from MapleStory2.exe KMS2_DEV x64 (2022-04-13). MS2EntityLoaderService + std::_Tree helpers for
 // efd::map<BlockIdentification, WorldLoadedInfoPtr> lookups.
 // MS2-UNIT: ?\ms2entityloaderservice.cpp
@@ -14,7 +19,11 @@ void* FUN_1413f9810();class WorldService   // C3: member view for the former fre
 {
 public:
     void FUN_141bd7d10();
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
 };
 void* FUN_140a16d80(void* it);
 

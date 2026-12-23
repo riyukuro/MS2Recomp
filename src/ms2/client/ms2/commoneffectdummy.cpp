@@ -7,6 +7,10 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include "commoneffectdummy.h"
 #include "ms2/placeholder/tixmldocument.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/tixmlelement.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "ms2/commonfiles/filesystem.h"
 
@@ -25,8 +29,13 @@ bool CommonEffectDummy::s_bInit;
 // @0x140a40060
 CommonEffectDummy::CommonEffectDummy()
 {
+
+#ifdef MS2_GMS2
+    m_pRoot = 0;
+#endif  // MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // @0x140a400d0
 bool CommonEffectDummy::Load()
 {
@@ -72,7 +81,64 @@ bool CommonEffectDummy::LoadFile(const char* path)
     m_pGroup->ParseDummies(reinterpret_cast<TiXmlNode*>(pRoot));
     return true;
 }
+#endif  // !MS2_GMS2
 
+#ifdef MS2_GMS2
+// @gms 0x14020aee0 ?Load@CommonEffectDummy@@QEAAXXZ
+void CommonEffectDummy::Load()
+{
+    CString strPath = GetXmlPath("Table", "defaultEffectDummy.xml");
+    LoadFile(strPath);
+    SetInit(true);
+}
+
+// @gms 0x14020b100 ?LoadFile@CommonEffectDummy@@QEAAXPEBD@Z
+void CommonEffectDummy::LoadFile(const char* path)
+{
+    if (((class Unk_140166420*)GetFileSystem())->LoadXmlFile(&m_doc, path, 0, true, false) == 0)
+        return;
+    m_pRoot = (class TiXmlElement*)reinterpret_cast<Unk_XmlNode*>(&m_doc)->FirstChild("ms2");
+    if (m_pRoot == 0)
+    {
+        Unk_FileLog<const char*>(GetLogString(), 1, 0x13, L"xml \xd615\xc2dd\xc774 \xc798\xbabb \xb418\xc5c8\xc2b5\xb2c8\xb2e4[<ms2> {0}]", path);
+        return;
+    }
+    m_dummies.clear();
+    CEffectDummy kDummy;
+    for (TiXmlElement* pElem = (class TiXmlElement*)((class Unk_XmlNode*)(m_pRoot))->FirstChild("dummy"); pElem != 0; pElem = pElem->NextSiblingElement())
+    {
+        kDummy.Parse(pElem);
+        m_dummies.push_back(kDummy);
+    }
+}
+
+// @gms 0x14020b2a0 ?Find@CommonEffectDummy@@QEAAHPEBDAEAVCEffectDummy@@@Z
+int CommonEffectDummy::Find(const char* pszName, CEffectDummy& kOut)
+{
+    for (std::vector<CEffectDummy>::iterator it = m_dummies.begin(); it != m_dummies.end(); ++it)
+    {
+        if (it->m_strName == pszName)
+        {
+            kOut = *it;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// @gms 0x14020b340 ?Get@CommonEffectDummy@@QEAAHIPEAX@Z
+int CommonEffectDummy::Get(unsigned int idx, void* pOut)
+{
+    if (idx < m_dummies.size())
+    {
+        *static_cast<CEffectDummy*>(pOut) = m_dummies[idx];
+        return 1;
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
+
+#ifndef MS2_GMS2
 // @0x140a406c0
 void CommonEffectDummy::CheckInit()
 {
@@ -83,6 +149,7 @@ void CommonEffectDummy::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140a40770
 void CommonEffectDummy::SetInit(bool b)

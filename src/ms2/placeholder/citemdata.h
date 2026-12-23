@@ -46,6 +46,7 @@ struct ItemMaterial                 // <material ... attack>
 };
 MS2_CHECK_SIZE(ItemMaterial, 0x8);
 
+#ifndef MS2_GMS2
 struct ItemProperty                 // <property> block: slotMax, collection, price, ...
 {
     ItemProperty();                 // 0x1405474a0
@@ -81,9 +82,11 @@ MS2_CHECK_SIZE(ItemProperty, 0x98);
 MS2_CHECK_OFFSET(ItemProperty, slotMax, 0x18);
 MS2_CHECK_OFFSET(ItemProperty, rePackingScrollID, 0x58);
 MS2_CHECK_OFFSET(ItemProperty, sellPrice, 0x80);
+#endif  // !MS2_GMS2
 
 enum ItemExpirationType { ItemExpirationTypeNone = 0 };     // <life> "expirationType" (enumerators not recovered)
 
+#ifndef MS2_GMS2
 struct ItemPeriod                   // <life ...>
 {
     ItemPeriod();                   // 0x1405460f0
@@ -99,11 +102,13 @@ struct ItemPeriod                   // <life ...>
     CStringW termTag;               // +0x20
 };
 MS2_CHECK_SIZE(ItemPeriod, 0x28);
+#endif  // !MS2_GMS2
 
 // Enum attributes of <limit> (read with the tinyxmlhelper.h enum reader; the enumerators are not recovered).
 enum ItemTransferType { ItemTransferTypeNone = 0 };     // "transferType" / "globalTransferType"
 enum ItemEnableBreak { ItemEnableBreakNone = 0 };       // "enableBreak"
 
+#ifndef MS2_GMS2
 struct ItemLimit                    // <limit ...>
 {
     ItemLimit();                    // 0x140545220
@@ -177,6 +182,7 @@ MS2_CHECK_OFFSET(ItemInstallData, objCode, 0x38);
 MS2_CHECK_OFFSET(ItemInstallData, physXdimension, 0x40);
 MS2_CHECK_OFFSET(ItemInstallData, mapAttribute, 0x50);
 MS2_CHECK_OFFSET(ItemInstallData, useInstancing, 0x5c);
+#endif  // !MS2_GMS2
 
 struct ItemUccMesh                  // <ucc mesh> block: the mesh name (cubecraft reads it as a CString)
 {
@@ -209,6 +215,7 @@ MS2_CHECK_SIZE(ItemEffect, 0x30);
 enum ItemHousingFilter { ItemHousingFilterDefault = 100 };          // <housing> "filter" (enumerators not recovered)
 enum ItemHousingCategory { ItemHousingCategoryDefault = 10000 };    // <housing> "categoryIndex"
 
+#ifndef MS2_GMS2
 // The <MusicScore> block of a music score item (RTTI ItemMusicScore, 0x40 bytes, vftable 0x142d5c068). Ctor, reader,
 // writer and comparison are in commonfiles\itemdatastruct.cpp.
 class ItemMusicScore : public CPtred
@@ -277,6 +284,7 @@ struct ItemFusion                   // <fusion fusionable>
     int unknown4;
 };
 MS2_CHECK_SIZE(ItemFusion, 0x8);
+#endif  // !MS2_GMS2
 
 struct ItemAdditionalEffect         // <AdditionalEffect ...>
 {
@@ -320,6 +328,7 @@ struct ItemFunctionArgs
 };
 MS2_CHECK_SIZE(ItemFunctionArgs, 0x70);
 
+#ifndef MS2_GMS2
 struct ItemFunction                 // <function name parameter ...>
 {
     ItemFunction();                 // 0x140549e70
@@ -523,3 +532,8 @@ MS2_CHECK_OFFSET(CItemData, install, 0x1a8);
 MS2_CHECK_OFFSET(CItemData, cubeTextureName, 0x208);
 MS2_CHECK_OFFSET(CItemData, function, 0x290);
 MS2_CHECK_OFFSET(CItemData, model, 0x380);
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/citemdata_gms2.h"   // the row of the GMS2 client
+#endif  // MS2_GMS2

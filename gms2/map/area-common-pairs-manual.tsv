@@ -1,0 +1,83 @@
+# gms_va	kms_va	why
+140457b40	1407d08f0	CShutdownEventQuest: takes the quest key out again, next to its Add (1407d0870)
+140458280	1407d0fa0	CShutdownEventCoupleEmotion: RemoveKey at +0x48, inside the CoupleEmotion block 140458120-1404583xx
+140458930	1407d1570	CShutdownEventItemRemakeOption: RemoveKey, after its Add 1404588c0 (its body is the same as the CoupleEmotion one)
+1402ea4f0	140422cd0	Unk_GameEventValue8::SetValue: called with the manager's value of the same event
+1402ef2f0	140426d00	CGameEventValueIDIPEvent::Add: called by GameEventIDIP::OnStart (1402cbdf0)
+1402ef3f0	140426e00	CGameEventValueIDIPEvent::Remove: called by GameEventIDIP on its end
+1402f8900	14046e340	destructor of CShutdownEventFunctionItem: between CoupleEmotion (1402f88c0) and Group (1402f8940), map at +0x48
+14029e190	140373d50	LoadFieldData: the global client has no field table, it only fills the property tag names
+14029da40	140a54160	CFieldDataCli ctor with the base ctor inlined (0x2a0 bytes)
+14029ddb0	140a54540	CFieldDataCli dtor with the base dtor inlined
+1402a0b60	140a56fb0	deleting dtor of the 0x2a0 byte field class
+14029e970	0	CFieldDataCli::Load, tagged in the source
+1403bf650	140651390	the locale name getter (returns a copy of the global that localepath sets)
+14029a210	14036d650	red merat in use, the first of two equal bodies
+14029a2f0	14036d6d0	red merat in use, the second body, called by 14036d710
+1403efd90	1406aef60	launch options: one option with its value
+1403efed0	0	the flag has the other sense here: IsValidateData
+1403efee0	1406af080	launch option byte 1
+1403eff00	1406af0a0	launch option byte 3
+1403eff20	1406af0c0	launch option byte 5, get
+1403eff30	1406af0e0	launch option byte 5, set
+1403eff40	1406af100	launch options: user sync is optimized
+1403eff60	1406af130	launch option byte 6, set from the network
+1403eff70	1406af150	launch options: effects load later
+1404b5f10	1408a0190	the mask of an item subtype: called with GetSubtype by the build validator
+1404bba60	1408b4e90	the stack mask of a cube: next to the cube constructor, called by the build validator
+14031b8b0	1404d7200	accumulated guild exp of a level: next to the level lookup
+14031b940	1404d7280	guild exp needed for the last level
+14031ba20	1404d72f0	highest guild level
+14031bae0	1404d73d0	guild contribution of a kind
+1403fd5d0	1406ccfc0	npc friendly kind (+0x70)
+1403fd630	1406ccfe0	npc attack group (+0x74)
+1403fd640	1406cd000	npc defense group (+0x78)
+1403fd650	1406cd040	npc class (+0xc4)
+1403ee6d0	1406a57a0	shutdown content 0x35
+1403ee700	1406a57d0	shutdown content 0x36
+1401f0b60	1401d1d90	AddPath: adds a CCacheData made from the path to the array
+1401f0950	1401d1730	destroys the path and returns 0: file times are not kept
+1401f0970	1401d17b0	replaces the file change functor
+1401f09f0	1401d17f0	the file time is always the system time
+140304620	14047ef70	game rule: single-value rate of a pet or crystal event, same order of functions
+140304630	14047f050	game rule: single-value rate of a pet or crystal event, same order of functions
+140304680	14047f0f0	game rule: single-value rate of a pet or crystal event, same order of functions
+1403046a0	14047f180	game rule: single-value rate of a pet or crystal event, same order of functions
+1403046b0	14047f260	game rule: single-value rate of a pet or crystal event, same order of functions
+140304700	14047f300	game rule: single-value rate of a pet or crystal event, same order of functions
+140304720	14047f390	game rule: single-value rate of a pet or crystal event, same order of functions
+140304730	14047f470	game rule: single-value rate of a pet or crystal event, same order of functions
+140304780	14047f520	game rule: single-value rate of a pet or crystal event, same order of functions
+140304790	14047f590	game rule: single-value rate of a pet or crystal event, same order of functions
+1403047a0	14047f670	game rule: single-value rate of a pet or crystal event, same order of functions
+1403047f0	14047f720	game rule: single-value rate of a pet or crystal event, same order of functions
+140304840	14047f7a0	game rule: single-value rate of a pet or crystal event, same order of functions
+1404b57e0	14089e630	CUGCDesignTable::Reload: loads the design xml, size and callees fit
+140b8b660	14162e820	party mode 0x19 of the dispatcher 140b86ae0: dungeon change
+1402fdf70	140479100	HasEventQuest: works on the event quest map +0x1048
+1402fe100	1404791b0	GetEventQuest: works on the event quest map +0x1048
+140304850	14047f9d0	sums of the SA hot time events, called by add and remove
+140c0fb90	141712a90	OnEmote
+140ee8620	141bd9c20	UGC banner packet, both parts expanded
+1405de8e0	140b35ad0	answer object of a board type, with the survival types
+140218320	1402295b0	narrow text of an id, the form with a default
+1402dc260	1403fdcf0	reads a bonus reward record from the stream; the pointer form is expanded in the callers
+1402dc340	1403fdd20	writes a bonus reward record to the stream
+1405d45a0	140b21190	opens the dialog of packet type 0xc; the tail call follows the photo handler
+140846cd0	140f3ae40	opens the paid reward dialog when the room exists
+1402d9f90	1403fcac0	AddReward: the caller passes round and item, the map insert is expanded
+1405ee500	140b6d0e0	CMasteryManager::GetTotalClaimableRewardLevels: loop over the 12 mastery types, called by the game menu badge code
+1404d0790	1408f3940	slot of the platform class table: string pair of the global client
+1404d07b0	1408f3990	slot of the platform class table: string pair of the global client
+1404d07d0	1408f39e0	slot of the platform class table: string pair of the global client
+1404d0bf0	1408f45d0	slot of the platform class table: string pair of the global client
+1404d0c00	1408f4600	slot of the platform class table: string pair of the global client
+1404d0c10	1408f4630	slot of the platform class table: string pair of the global client
+1404c9ad0	1408e9530	slot 65 of the platform class table: country, default US
+1404c81f0	1408e7100	slot of the platform class table
+1404c8210	1408e7140	slot of the platform class table
+1404c8ce0	1408e7f50	slot of the platform class table
+1404c8d20	1408e8030	slot of the platform class table
+1404c8fe0	1408e8560	slot of the platform class table
+1404c9020	1408e85d0	slot of the platform class table
+1404d09d0	1408f3f60	slot of the platform class table

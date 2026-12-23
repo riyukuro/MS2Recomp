@@ -87,3 +87,85 @@ MS2_CHECK_OFFSET(ASData, m_args, 0x18);
 // resize 0x1409b2800, operator[] 0x1409b1f70.
 typedef std::vector<Scaleform::GFx::Value> ASArgList;
 MS2_CHECK_SIZE(ASArgList, 0x18);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_ASData__SetArgsIfAny
+inline int ASData::SetArgsIfAny(const Scaleform::GFx::Value* pArgs, unsigned int nArgs)
+{
+    if (nArgs > 0) {
+        m_args.RemoveAll();
+        for (unsigned int i = 0; i < nArgs; i++)
+            m_args.AddTail(pArgs[i]);
+        return 1;
+    }
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASData__AddInt
+inline void ASData::AddInt(int n)
+{
+    Scaleform::GFx::Value v;
+    v.SetInt(n);
+    m_args.AddTail(v);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASData__ctor
+inline ASData::ASData()
+    : m_args(10)
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASData__PopValue
+inline Scaleform::GFx::Value ASData::PopValue()
+{
+    Scaleform::GFx::Value v;
+    if (m_args.GetCount() > 0)
+        v = m_args.RemoveHead();
+    return v;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASData__AddWString
+inline void ASData::AddWString(const wchar_t* sz)
+{
+    Scaleform::GFx::Value v;
+    v.SetStringW(sz);
+    m_args.AddTail(v);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASData__FUN_1422b8d30
+CString FUN_1409a23d0(const char* sz, int n);
+CString FUN_14016a600(const wchar_t* sz, int n);
+inline CString ASData::FUN_1422b8d30()
+{
+    CString str("");
+    if (m_args.GetCount() > 0) {
+        if (m_args.GetHead().IsString())
+            str = FUN_1409a23d0(m_args.RemoveHead().GetString(), 0);
+        else if (m_args.GetHead().IsStringW())
+            str = FUN_14016a600(m_args.RemoveHead().GetStringW(), 0);
+        else
+            m_args.RemoveHead();
+    }
+    return str;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASData__PopBool
+inline bool ASData::PopBool()
+{
+    bool b = false;
+    if (m_args.GetCount() > 0)
+        b = m_args.RemoveHead().GetBool();
+    return b;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_ASData__PopInt
+inline int ASData::PopInt()
+{
+    int n = 0;
+    if (m_args.GetCount() > 0)
+        n = m_args.RemoveHead().GetInt();
+    return n;
+}
+#endif
+#endif  // MS2_GMS2

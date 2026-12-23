@@ -21,3 +21,14 @@ template <class T, int nLine> struct MS2LayoutCheck;
     template <> struct MS2LayoutCheck<T, __LINE__> {                                                       \
         static_assert(offsetof(T, member) == (off), "offsetof(" #T ", " #member ") != " #off);             \
     }
+
+#ifdef MS2_GMS2
+// The numbers above are the KMS2 ones. A class whose base or members differ in GMS2 has other sizes, so the checks are
+// off there; a layout read from the GMS2 image is checked with MS2_GMS2_CHECK_SIZE.
+#undef MS2_CHECK_SIZE
+#undef MS2_CHECK_OFFSET
+#define MS2_CHECK_SIZE(T, n) static_assert(true, "")
+#define MS2_CHECK_OFFSET(T, member, off) static_assert(true, "")
+#define MS2_GMS2_CHECK_SIZE(T, n) static_assert(sizeof(T) == (n), "sizeof(" #T ") != " #n)
+#define MS2_GMS2_CHECK_OFFSET(T, member, off) static_assert(offsetof(T, member) == (off), "offsetof(" #T ", " #member ") != " #off)
+#endif  // MS2_GMS2

@@ -113,7 +113,11 @@ void ParseIntArray(CStringW& text, ATL::CAtlArray<int>& values, const wchar_t* d
 bool FUN_14081dcd0(int nSaType);                                        // the SA value is a percent
 void* GetGameRule();   // C3: was GetGameRule
 TiXmlElement * GetFirstChildElement(TiXmlDocument *);  // C3: the definition's signature
+#ifndef MS2_GMS2
 int FUN_1401d9a00(const CStringW& text);                                    // a token as int
+#else   // MS2_GMS2
+inline int FUN_1401d9a00(const CStringW& text) { return _wtoi(text); }
+#endif  // !MS2_GMS2
 // The dungeon open period value (gameeventvalue.cpp): registers / removes a dungeon tag's open period.
 class CGameEventValueDungeonOpenPeriod   // C3: unit-local view (gameeventvalue.h; the former free stand-ins)
 {
@@ -317,7 +321,11 @@ void RemoveBox(unsigned nBox);
 class Unk_CommonLog : public CLogString
 {
 public:
+#ifndef MS2_GMS2
     void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message);
+#else   // MS2_GMS2
+    void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message) { FUN_1406535b0(a, b, flags, message, fmt::ArgList()); }
+#endif  // !MS2_GMS2
 };
 class CLogString* GetLogString();
 int Parse_14021bc30(const CStringA& value);    // commonenum.cpp
@@ -662,8 +670,15 @@ CStringW GameEventSAHotTime::GetTypeName() { return CStringW(L"GameEventSAHotTim
 MS2_REPLACE_METHOD(0x1403BB960, GameEventSAHotTime, GetTypeName, 61, 0xDFFD3206);
 
 // @0x1403bb9b0
+#ifndef MS2_GMS2
 GameEventSAHotTime::GameEventSAHotTime() : m_e8(0)
 {
+#else   // MS2_GMS2
+GameEventSAHotTime::GameEventSAHotTime()
+{
+    memset(&m_rate, 0, sizeof(m_rate) + sizeof(m_value));
+    m_e8 = 0;
+#endif  // !MS2_GMS2
     SetFlag(1);
     SetFlag(3);
 }
@@ -671,6 +686,7 @@ GameEventSAHotTime::GameEventSAHotTime() : m_e8(0)
 // @0x1403bba50
 void GameEventSAHotTime::vfunc_2()
 {
+#ifndef MS2_GMS2
     ATL::CAtlArray<unsigned> ids;
     FUN_140274fc0(m_68, &ids, L",");
     ATL::CAtlArray<float> values;
@@ -686,6 +702,28 @@ void GameEventSAHotTime::vfunc_2()
     }
     m_e0 = m_80;
     m_e0.Replace(L"\\n", L"\n");
+#else   // MS2_GMS2
+    ATL::CAtlArray<int> ids;
+    int pos = 0;
+    CStringW token = m_68.Tokenize(L",", pos);
+    while (!token.IsEmpty()) {
+        ids.Add(_wtoi(token));
+        token = m_68.Tokenize(L",", pos);
+    }
+    ATL::CAtlArray<float> rates;
+    ATL::CAtlArray<float> values;
+    ParseFloatList(m_70, rates, L",");
+    ParseFloatList(m_78, values, L",");
+    if (ids.GetCount() == rates.GetCount() && ids.GetCount() == values.GetCount()) {
+        for (unsigned i = 0; i < ids.GetCount(); i++) {
+            int id = ids[i];
+            m_rate.v[id] = rates[i];
+            m_value.v[id] = values[i];
+        }
+        m_e0 = m_80;
+        m_e0.Replace(L"\\n", L"\n");
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1403BBA50, GameEventSAHotTime, vfunc_2, 512, 0x37C33D68);
 
@@ -716,7 +754,12 @@ MS2_REPLACE_METHOD(0x1403BBD30, GameEventSAHotTime, vfunc_4, 498, 0x00EAE5C2);
 void GameEventSAHotTime::OnStart()
 {
     MS2Ptr<SAHotTimeEventContext> spContext(new SAHotTimeEventContext);
+#ifndef MS2_GMS2
     spContext->m_18 = m_d0;
+#else   // MS2_GMS2
+    spContext->m_rate = m_rate;
+    spContext->m_value = m_value;
+#endif  // !MS2_GMS2
     spContext->m_28 = m_e0;
     spContext->m_30 = m_e8;
     ((class CGameRule*)GetGameRule())->AddHotTimeEvent(GetID(), spContext);
@@ -744,7 +787,15 @@ CStringW GameEventPCBangSAHotTime::GetTypeName() { return CStringW(L"GameEventPC
 MS2_REPLACE_METHOD(0x1403BC180, GameEventPCBangSAHotTime, GetTypeName, 61, 0xD5AE5269);
 
 // @0x1403bc1d0
+#ifndef MS2_GMS2
 GameEventPCBangSAHotTime::GameEventPCBangSAHotTime() { m_e8 = 1; }
+#else   // MS2_GMS2
+GameEventPCBangSAHotTime::GameEventPCBangSAHotTime()
+{
+    memset(&m_rate, 0, sizeof(m_rate) + sizeof(m_value));
+    m_e8 = 1;
+}
+#endif  // !MS2_GMS2
 
 // ---- GameEventSaleBeautyShop ----------------------------------------------------------------------------------------
 #ifndef MS2_HOOK_DLL
@@ -1256,7 +1307,9 @@ void GameEventQuestTag::OnStart()
 {
     MS2Ptr<EventQuestContext> spContext(new EventQuestContext);
     spContext->m_strTag = m_d0;
+#ifndef MS2_GMS2
     spContext->m_beginTime = m_28.Get();
+#endif  // !MS2_GMS2
     spContext->m_endTime = m_38.Get();
     if (m_d8 != 0)
         spContext->m_newCharacterTime = m_28.Get();
@@ -2197,6 +2250,7 @@ GameEventBlueMarble::GameEventBlueMarble()
 // @0x1403c23a0
 void GameEventBlueMarble::vfunc_2()
 {
+#ifndef MS2_GMS2
     TiXmlDocument docRound;
     TiXmlDocument docSlot;
     if (GetFileSystem()->LoadXmlFromString(&docRound, m_68) == 0)
@@ -2210,6 +2264,35 @@ void GameEventBlueMarble::vfunc_2()
     TiXmlElement* pSlots = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(&docSlot)->FirstChild("slots"));
     if (pSlots)
         spContext->LoadSlots(pSlots);
+#else   // MS2_GMS2
+    TiXmlDocument docDefault;
+    TiXmlDocument docRepeat;
+    if (GetFileSystem()->LoadXmlFromString(&docDefault, m_68) == 0)
+        return;
+    if (GetFileSystem()->LoadXmlFromString(&docRepeat, m_70) == 0)
+        return;
+    MS2Ptr<BlueMarbleEventContext> spContext(new BlueMarbleEventContext(GetID(), GetEndTime()));
+    TiXmlElement* pDefault = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(&docDefault)->FirstChild("default"));
+    if (pDefault)
+    {
+        MS2Ptr<ItemEntity> spItem(new ItemEntity);
+        spItem->vfunc_2(pDefault);
+        spContext->AddReward(0, spItem);
+    }
+    TiXmlElement* pRepeat = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(&docRepeat)->FirstChild("repeat"));
+    if (pRepeat)
+    {
+        TiXmlElement* pNode = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(pRepeat)->FirstChild("reward"));
+        for (; pNode; pNode = pNode->NextSiblingElement("reward"))
+        {
+            int nRound = 0;
+            XmlGetAttr(pNode, "round", nRound);
+            MS2Ptr<ItemEntity> spItem(new ItemEntity);
+            spItem->vfunc_2(pNode);
+            spContext->AddReward(nRound, spItem);
+        }
+    }
+#endif  // !MS2_GMS2
     m_d0 = spContext;
 }
 MS2_REPLACE_METHOD(0x1403C23A0, GameEventBlueMarble, vfunc_2, 520, 0xE0741D96);
@@ -2224,7 +2307,7 @@ void GameEventBlueMarble::vfunc_3(Unk_GEOut* out)
         MS2Ptr<ItemEntity> spItem = m_d0->m_rewards.GetValueAt(pos);
         out->WriteInt(m_d0->m_rewards.GetKeyAt(pos));
         out->WriteInt(spItem->m_itemId);
-        out->WriteByte(spItem->vfunc_o18_1());
+        out->WriteByte(spItem->vfunc_o18_1 /*GMS2 FieldRank*/());
         out->WriteInt(spItem->m_count);
     }
 }
@@ -4056,16 +4139,26 @@ MS2_REPLACE_METHOD(0x1403CA0D0, GameEventPetMastery, vfunc_4, 124, 0xD0D78123);
 // @0x1403ca160
 void GameEventPetMastery::OnStart()
 {
+#ifndef MS2_GMS2
     ((class CGameRule*)GetGameRule())->SetPetMasteryRate(m_id, m_d0);
     ((class CGameRule*)GetGameRule())->FUN_14047f180(m_id, m_d4);
+#else   // MS2_GMS2
+    ((class CGameRule*)GetGameRule())->SetPetMasteryRate(m_d0);
+    ((class CGameRule*)GetGameRule())->FUN_14047f180(m_d4);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1403CA160, GameEventPetMastery, OnStart, 80, 0xC297F8CB);
 
 // @0x1403ca1c0
 void GameEventPetMastery::vfunc_6()
 {
+#ifndef MS2_GMS2
     ((class CGameRule*)GetGameRule())->RemovePetMasteryRate(m_id);
     ((class CGameRule*)GetGameRule())->FUN_14047f1f0(m_id);
+#else   // MS2_GMS2
+    ((class CGameRule*)GetGameRule())->SetPetMasteryRate(0);
+    ((class CGameRule*)GetGameRule())->FUN_14047f180(0);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1403CA1C0, GameEventPetMastery, vfunc_6, 56, 0x17A2B462);
 
@@ -4108,11 +4201,19 @@ void GameEventPetBattleExp::vfunc_4(Unk_GEIn* in)
 MS2_REPLACE_METHOD(0x1403CA3A0, GameEventPetBattleExp, vfunc_4, 79, 0x6B14DA29);
 
 // @0x1403ca400
+#ifndef MS2_GMS2
 void GameEventPetBattleExp::OnStart() { ((class CGameRule*)GetGameRule())->SetPetBattleExpRate(m_id, m_d0); }
+#else   // MS2_GMS2
+void GameEventPetBattleExp::OnStart() { ((class CGameRule*)GetGameRule())->SetPetBattleExpRate(m_d0); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1403CA400, GameEventPetBattleExp, OnStart, 47, 0x87E55C7F);
 
 // @0x1403ca440
+#ifndef MS2_GMS2
 void GameEventPetBattleExp::vfunc_6() { ((class CGameRule*)GetGameRule())->RemovePetBattleExpRate(m_id); }
+#else   // MS2_GMS2
+void GameEventPetBattleExp::vfunc_6() { ((class CGameRule*)GetGameRule())->SetPetBattleExpRate(0); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1403CA440, GameEventPetBattleExp, vfunc_6, 35, 0xD43D95A8);
 
 // ---- GameEventPetComposeSale ----------------------------------------------------------------------------------------
@@ -4154,11 +4255,19 @@ void GameEventPetComposeSale::vfunc_4(Unk_GEIn* in)
 MS2_REPLACE_METHOD(0x1403CA610, GameEventPetComposeSale, vfunc_4, 79, 0x47594ED6);
 
 // @0x1403ca670
+#ifndef MS2_GMS2
 void GameEventPetComposeSale::OnStart() { ((class CGameRule*)GetGameRule())->SetPetComposeSaleRate(m_id, m_d0); }
+#else   // MS2_GMS2
+void GameEventPetComposeSale::OnStart() { ((class CGameRule*)GetGameRule())->SetPetComposeSaleRate(m_d0); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1403CA670, GameEventPetComposeSale, OnStart, 47, 0x7AD9EAA4);
 
 // @0x1403ca6b0
+#ifndef MS2_GMS2
 void GameEventPetComposeSale::vfunc_6() { ((class CGameRule*)GetGameRule())->RemovePetComposeSaleRate(m_id); }
+#else   // MS2_GMS2
+void GameEventPetComposeSale::vfunc_6() { ((class CGameRule*)GetGameRule())->SetPetComposeSaleRate(0); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1403CA6B0, GameEventPetComposeSale, vfunc_6, 35, 0x448E3F17);
 
 // ---- GameEventItemBox -----------------------------------------------------------------------------------------------
@@ -4476,6 +4585,7 @@ void GameEventShutdownSkillItem::vfunc_4(Unk_GEIn* in)
 }
 MS2_REPLACE_METHOD(0x1403CBA00, GameEventShutdownSkillItem, vfunc_4, 190, 0xCDA18DF6);
 
+#ifndef MS2_GMS2
 // @0x1403cbad0
 void GameEventShutdownSkillItem::OnStart()
 {
@@ -4499,6 +4609,7 @@ void GameEventShutdownSkillItem::vfunc_6()
     }
 }
 MS2_REPLACE_METHOD(0x1403CBB60, GameEventShutdownSkillItem, vfunc_6, 137, 0x73A937C6);
+#endif  // !MS2_GMS2
 
 // ---- GameEventShutdownUGCUpload -------------------------------------------------------------------------------------
 #ifndef MS2_HOOK_DLL
@@ -5881,7 +5992,11 @@ void GameEventAdventureLevelBonusExpRate::vfunc_4(Unk_GEIn* in)
 MS2_REPLACE_METHOD(0x1403D1890, GameEventAdventureLevelBonusExpRate, vfunc_4, 79, 0x36F47E14);
 
 // @0x1403d18f0
+#ifndef MS2_GMS2
 void GameEventAdventureLevelBonusExpRate::OnStart() { ((class CGameRule*)GetGameRule())->SetAdventureLevelBonusExpRate(m_id, m_d0); }
+#else   // MS2_GMS2
+void GameEventAdventureLevelBonusExpRate::OnStart() { ((class CGameRule*)GetGameRule())->SetAdventureLevelBonusExpRate(m_d0); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1403D18F0, GameEventAdventureLevelBonusExpRate, OnStart, 47, 0x54120E91);
 
 // @0x1403d1930
@@ -6626,11 +6741,19 @@ void GameEventSalePetCrystal::vfunc_4(Unk_GEIn* in)
 MS2_REPLACE_METHOD(0x1403D5280, GameEventSalePetCrystal, vfunc_4, 79, 0xB32A48BB);
 
 // @0x1403d52e0
+#ifndef MS2_GMS2
 void GameEventSalePetCrystal::OnStart() { ((class CGameRule*)GetGameRule())->SetPetCrystalSaleRate(m_id, m_d0); }
+#else   // MS2_GMS2
+void GameEventSalePetCrystal::OnStart() { ((class CGameRule*)GetGameRule())->SetPetCrystalSaleRate(m_d0); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1403D52E0, GameEventSalePetCrystal, OnStart, 47, 0xCFD5DC47);
 
 // @0x1403d5320
+#ifndef MS2_GMS2
 void GameEventSalePetCrystal::vfunc_6() { ((class CGameRule*)GetGameRule())->RemovePetCrystalSaleRate(m_id); }
+#else   // MS2_GMS2
+void GameEventSalePetCrystal::vfunc_6() { ((class CGameRule*)GetGameRule())->SetPetCrystalSaleRate(0); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1403D5320, GameEventSalePetCrystal, vfunc_6, 35, 0x327FD4C0);
 
 // ---- GameEventArcadeOpen --------------------------------------------------------------------------------------------

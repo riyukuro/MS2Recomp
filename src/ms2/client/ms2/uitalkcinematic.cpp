@@ -149,7 +149,11 @@ public:
     int GetGender();                                        // gender
     Unk_MyPCEquip* GetGemEquip();
 };
+#ifndef MS2_GMS2
 template <class A, class B> CString Unk_SocketFormat(const char* szFmt, const A& a, const B& b);
+#else   // MS2_GMS2
+#include "ms2/ms2format.h"
+#endif  // !MS2_GMS2
 
    // the illust path of an npc
 class Unk_NpcTableCli* GetNpcDataTableCli();   // C3: was GetNpcDataTableCli
@@ -605,9 +609,9 @@ void UITalkCinematic::FUN_141b1bfe0(ASObj& rPage, const CCinematicContent* pCont
     if (pContent->m_leftIllust.GetLength() != 0 || pContent->m_rightIllust.GetLength() != 0)
     {
         illust.SetStringMember("lNpc", GetIllustPath(pContent->m_leftIllust));
-        illust.SetBoolMember("lNpcSpeak", pContent->m_leftIllust == pContent->m_speakerIllust);
+        illust.SetBoolMember /*GMS2 illust.PutBool*/("lNpcSpeak", pContent->m_leftIllust == pContent->m_speakerIllust);
         illust.SetStringMember("rNpc", GetIllustPath(pContent->m_rightIllust));
-        illust.SetBoolMember("rNpcSpeak", pContent->m_rightIllust == pContent->m_speakerIllust);
+        illust.SetBoolMember /*GMS2 illust.PutBool*/("rNpcSpeak", pContent->m_rightIllust == pContent->m_speakerIllust);
         FUN_141b1c720(illust, pContent->m_myTalk);
     }
     else if (pContent->m_myTalk != 0)
@@ -647,7 +651,7 @@ int UITalkCinematic::IsNextKeyPressed()
         return 1;
     if (((class CInputKeyHandler*)FUN_14025e7c0())->IsActionKeyDown(0x493e2, 0, 0))
     {
-        if (m_nextKeyTimer.Check(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(reinterpret_cast<char*>(((class Unk_TcSettings*)GetClientConstants())) + 0xe0f8)->Get()))
+        if (m_nextKeyTimer.Check(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(reinterpret_cast<char*>(((class Unk_TcSettings*)GetClientConstants())) + 0xe0f8 /*GMS2 0xe3a0*/)->Get()))
             return 1;
     }
     else
@@ -742,6 +746,28 @@ int UITalkCinematic::GetIllustGlobalX()
         return -1;
     return ((Scaleform::GFx::Value*)&static_cast<class Scaleform::GFx::Value const&>(((MS2Ptr<AScript>*)(&m_30))->operator->()->Invoke("getIllustGlobalX")))->GetUInt();
 }
+
+#ifdef MS2_GMS2
+MS2Ptr<CQuestData> GetQuestData(int nQuestId);
+// The item of the reward the player picked on the completion page (one of the quest's <selectedItem> rows).
+// @gms 0x140e6a750 ?GetSelectedRewardItemId@UITalkCinematic@@QEAAHXZ
+int UITalkCinematic::GetSelectedRewardItemId()
+{
+    MS2Ptr<CQuestData> spQuest = GetQuestData(m_spContent->m_questId);
+    if (!spQuest)
+        return 0;
+    MS2Ptr<ASGameEntity> spEntity(dynamic_cast<ASGameEntity*>((AScript*)m_30));
+    if (!spEntity)
+        return 0;
+    Scaleform::GFx::Value index = spEntity->Invoke("getSelectedRewardIndex");
+    int nIndex = index.GetInt();
+    if (nIndex < 0)
+        return 0;
+    if (nIndex < (int)spQuest->m_complete.m_selectedItems.GetCount())
+        return spQuest->m_complete.m_selectedItems[nIndex].m_itemId;
+    return 0;
+}
+#endif  // MS2_GMS2
 
 // @0x141b1d4f0
 UINpcPreviewDialog* GetNpcPreviewDialog(unsigned nUiId)
@@ -851,6 +877,7 @@ class CEquipItem : public CPtred   // C3: member view for the former free stand-
 public:
     struct Unk_EquipItemData* GetItemData();
 };
+#ifndef MS2_GMS2
 class CItemData   // C3: member view
 {
 public:
@@ -861,6 +888,7 @@ struct ItemModelHead   // C3: member view for the former free stand-ins
 public:
     bool FUN_1405471d0();
 };
+#endif  // !MS2_GMS2
 class PCGemEquip   // C3: member view for the former free stand-ins
 {
 public:
@@ -880,6 +908,11 @@ public:
 };
 class UICutSceneMovie* FindCutSceneMovie(int);   // 0x14138fd50 the cut scene movie dialog (guideentity_1b)
 class UICutSceneMovie { public: void PlayScene(int nSceneId, CString strPath); };
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UICutSceneMovie*, FindCutSceneMovie, UICutSceneMovie, int)
+MS2_GMS2_FIND_UI(UIWeddingHallReservationDialog*, GetWeddingHallReservationDialog, UIWeddingHallReservationDialog, int)
+#endif  // MS2_GMS2
 CString FUN_14016a600(const wchar_t* pw, int n);
 void Unk_SplitA(CString& str, ATL::CAtlArray<CString>* pOut, const char* szSep);
 
@@ -1727,7 +1760,7 @@ void UITalkManager::SetTalkState(int nFlags, int nParam, int nPage)
 // @0x141b211d0
 int UITalkManager::IsTalkIntervalElapsed()
 {
-    if (GetTickCountMs2() - m_nLastTick < *reinterpret_cast<unsigned*>(reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(((class Unk_TcSettings*)GetClientConstants())) + 0x3730)->Get()))
+    if (GetTickCountMs2() - m_nLastTick < *reinterpret_cast<unsigned*>(reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(((class Unk_TcSettings*)GetClientConstants())) + 0x3730 /*GMS2 0x3de8*/)->Get()))
         return 0;
     return 1;
 }
@@ -1892,7 +1925,7 @@ int UITalkManager::FUN_141b218b0(Unk_TcNpc* pNpc)
             if ((CEquipItem*)kEquip != 0)
             {
                 if (((void*)kEquip->GetItemData()) != 0
-                    && ((class CItemData*)(void*)(kEquip->GetItemData()))->FUN_14053ec70()->FUN_1405471d0() != 0)
+                    && ((class CItemData*)(void*)(kEquip->GetItemData()))->FUN_14053ec70()->FUN_1405471d0 /*GMS2 FUN_140351560*/() != 0)
                     return 0;
                 else if (((class PCGemEquip*)(void*)(((PC*)pPC)->GetGemEquip()))->IsSlotHidden(0) != 0)
                     nNotice = 0x83;

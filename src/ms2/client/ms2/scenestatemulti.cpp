@@ -135,12 +135,16 @@ class JobTable;
 struct Unk_1407a7d20
 {
     Unk_1407a7d20(CInPacket&);
-    ~Unk_1407a7d20();
+    ~Unk_1407a7d20 /*GMS2 Unk_1407a7d20() {} void GmsUnk_1407a7d20*/();
     unsigned char m_kind;
     unsigned m_flags;
     CStringW m_text;
     int m_value;
+#ifndef MS2_GMS2
     void *m_p1, *m_p2, *m_p3, *m_p4;
+#else   // MS2_GMS2
+    ATL::CAtlArray<CString> m_aExtra;   // +0x18
+#endif  // !MS2_GMS2
 };
 class Unk_TextFilter : public CServerStringGroup { };
 class Unk_PatchTextOwner   // C3: member view for the former free stand-ins
@@ -150,7 +154,7 @@ public:
 };
 CStringW GetLocalizedText(CStringW);
 void ShowTopLayerNotify(const CStringW&, int);
-void ShowSystemText(const CStringW&, int, int);
+void /*GMS2 int*/ ShowSystemText(const CStringW&, int, int /*GMS2 int, int*/);
 void ShowMessageBox(CStringW, int, void*, CStringW);
 int GetRegion();
 CStringW GetStringCommon(int);
@@ -163,8 +167,12 @@ namespace egf { class Entity; }
 class NiMesh;
 void GetEntityMeshes(egf::Entity*, efd::vector<NiMesh*>*);
 #include "ms2/placeholder/notifygameeventchanged.h"
-struct Unk_Settings { char m_pad[0xe258]; unsigned m_nLobbyMap; };
-namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+struct Unk_Settings { char m_pad[0xe258 /*GMS2 0xe500*/]; unsigned m_nLobbyMap; };
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance /*GMS2 s_instance; static Client::Constants* GetInstance*/(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+
+#ifdef MS2_GMS2
+inline Client::Constants* TSingleton<Client::Constants>::GetInstance() { return s_instance; }
+#endif  // MS2_GMS2
 void* GetGameRule();
 #include "ms2/placeholder/mstime.h"
 #include "ms2/placeholder/cgameoption.h"
@@ -367,7 +375,10 @@ void CSceneStateMulti::OnLeave(int nNextState)
     CSceneStateBase::OnLeave(nNextState);
     m_nMode = -1;
     reinterpret_cast<GameEventManagerCli*>(((void*)TSingleton<GameEventManagerCli>::GetInstance()))->Clear();
+#ifndef MS2_GMS2
     reinterpret_cast<TermTagManagerCli*>(((void*)TSingleton<TermTagManagerCli>::GetInstance()))->Clear();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     ReleasePreviewPC();
     WorldService::GetInstance()->RemoveCallback(static_cast<IWorldServiceCallback*>(this));
     ((class NotifySystem*)FUN_140939a10())->UnregisterNotify(CStringW(L"NotifyGameEventChanged"),
@@ -530,7 +541,10 @@ void CSceneStateMulti::ExitToServerList()
 {
     ExitMapMode();
     reinterpret_cast<GameEventManagerCli*>(((void*)TSingleton<GameEventManagerCli>::GetInstance()))->Clear();
+#ifndef MS2_GMS2
     reinterpret_cast<TermTagManagerCli*>(((void*)TSingleton<TermTagManagerCli>::GetInstance()))->Clear();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     ((class GFxSceneService*)(void*)(((void*)CUserMail::GetGFxSceneService())))->SetSubScene(0x620001a);
 }
 
@@ -704,11 +718,11 @@ void CSceneStateMulti::OnNotice(CInPacket& packet)
         else if ((nFlags & 0x80) != 0)
         {
             ShowMessageBox(CStringW(text), 0, 0, CStringW(s_maintenanceExit));
-            FUN_140d86260()->vfunc_58(0x289, 0);
+            FUN_140d86260()->vfunc_58(0x289 /*GMS2 0x296*/, 0);
         }
         else if ((nFlags & 0x10) != 0)
         {
-            ShowSystemText(text, 9, nValue);
+            ShowSystemText(text, 9, nValue /*GMS2 nValue, 0*/);
         }
         else if ((nFlags & 0x200) != 0)
         {
@@ -783,7 +797,7 @@ int CSceneStateMulti::FUN_14174fd70()
 }
 
 // @0x14174fdb0
-bool CSceneStateMulti::IsServerTimeSameMonth()
+bool /*GMS2 __forceinline bool*/ CSceneStateMulti::IsServerTimeSameMonth()
 {
     if (m_nServerTime == 0)
         return false;
@@ -828,7 +842,11 @@ void CSceneStateMulti::EnterCreateMode()
 unsigned int CSceneStateMulti::GetLobbyMap()
 {
     if (IsServerTimeSameMonth())
+#ifndef MS2_GMS2
         return ((struct Unk_Settings*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_nLobbyMap;
+#else   // MS2_GMS2
+        return ((struct Unk_Settings*)TSingleton<Client::Constants>::s_instance)->m_nLobbyMap;
+#endif  // !MS2_GMS2
     return reinterpret_cast<CGameRule*>(GetGameRule())->GetLobbyMap();
 }
 

@@ -66,6 +66,14 @@ public:
 
 
 CStringW FUN_1401aa6a0(int id);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/npcname_gms2.h"
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
 class CubeMapInformationService : public efd::ISystemService { };
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
 int FUN_1408a0d30(int, struct Unk_UGCGroup&, int);   // C3: was FUN_1408a0d30
@@ -165,6 +173,7 @@ int CProxyGameObject::FUN_1416c2090()
 }
 MS2_REPLACE_METHOD(0x1416C2090, CProxyGameObject, FUN_1416c2090, 58, 0xA0774B98);
 
+#ifndef MS2_GMS2
 // @0x1416c20d0
 int CProxyGameObject::HasPortal()
 {
@@ -177,6 +186,14 @@ int CProxyGameObject::HasPortal()
     return r;
 }
 MS2_REPLACE_METHOD(0x1416C20D0, CProxyGameObject, HasPortal, 58, 0x7AD39F1A);
+#else   // MS2_GMS2
+// @0x1416c20d0
+int CProxyGameObject::HasPortal()
+{
+    return m_18.get() != 0;
+}
+MS2_REPLACE_METHOD(0x1416C20D0, CProxyGameObject, HasPortal, 58, 0x7AD39F1A);
+#endif  // !MS2_GMS2
 
 // @0x1416c2110
 int CProxyGameObject::FUN_1416c2110()
@@ -365,7 +382,11 @@ int CProxyGameObject::SetTemplateId(int nTemplateId)
 {
     m_78 = nTemplateId;
     m_28 = reinterpret_cast<NpcDataTableCli*>(GetNpcDataTableCli())->Find(m_78);
+#ifndef MS2_GMS2
     m_dc = TSingleton<QuestDataTable>::GetInstance()->HasNpcQuests(nTemplateId);
+#else   // MS2_GMS2
+    m_dc = QuestDataTable::GetQuestIdsByNpc(nTemplateId);
+#endif  // !MS2_GMS2
     m_e0 = TSingleton<CQuestMaskTable>::GetInstance()->HasNpcMaskHere(nTemplateId);
     UpdateQuestState();
     int r;
@@ -384,7 +405,11 @@ void CProxyGameObject::UpdateQuestState()
     if (FUN_1416c2090() == 0) {
         return;
     }
+#ifndef MS2_GMS2
     if (m_dc != 0) {
+#else   // MS2_GMS2
+    if (m_dc.get() != 0) {
+#endif  // !MS2_GMS2
         ((class CQuestManager*)(class Unk_Svc764020*)(((class Unk_Svc764020*)FUN_140764020())))->GetNpcQuestState(m_78, &m_88, 0);
     }
     if (m_e0 != 0) {

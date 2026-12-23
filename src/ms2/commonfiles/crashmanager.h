@@ -11,6 +11,11 @@
 #include "ms2/ms2layout.h"
 #include "ms2/placeholder/tfunctor.h"
 
+#ifdef MS2_GMS2
+#include <atlcoll.h>
+#include "ms2/placeholder/clockcriticalsection.h"
+#endif  // MS2_GMS2
+
 class CCrashManager
 {
 public:
@@ -39,11 +44,23 @@ protected:
     CString m_strServer;                                                // +0x20
     CString m_strName;                                                  // +0x28 copy of the product name
     CString m_strBuild;                                                 // +0x30 "<compile date> <time>"
+#ifndef MS2_GMS2
     CStringW m_strDumpPath;                                             // +0x38
     std::list<TFunctor<void, EmptyParam> > m_callbacks;                 // +0x40
     void* m_pad_50;                                                     // +0x50
     void* m_pad_58;                                                     // +0x58
     bool m_bFilterHooked;                                               // +0x60
+#else   // MS2_GMS2
+    std::list<TFunctor<void, EmptyParam> > m_callbacks;                 // +0x38
+    void* m_pad_50;                                                     // +0x48
+    void* m_pad_58;                                                     // +0x50
+    int m_bFilterHooked;                                                // +0x58
+    CLockCriticalSection m_lock;                                        // +0x60
+    ATL::CRBMap<DWORD, CString> m_map;                                  // +0x90 log entries by id
+    CString m_strCaption;                                               // +0xc0 text 0x66
+    CString m_strMessage;                                               // +0xc8 text 0x6b or 0x6e
+    CStringW m_strDumpPath;                                             // +0xd0
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CCrashManager, 0x68);
 MS2_CHECK_OFFSET(CCrashManager, m_nLogId, 0x8);

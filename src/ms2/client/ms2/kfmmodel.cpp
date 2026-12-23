@@ -62,6 +62,10 @@
 #include "ms2/placeholder/propertycache.h"
 #include "ms2/client/ms2/pcbase.h"  // C3: PCBase (efd::DynamicCast<PCBase, GameObject>)
 #include "ms2/commonfiles/os.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/kfmhandlelist_gms2.h"
+#endif  // MS2_GMS2
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 
@@ -95,12 +99,16 @@ void* GetOwnerObject(CEquipModel* p);
 
 // ---- out-of-unit callees ----
 void* GetItem(void* owner, void* out);   void* FUN_14052cd70(void* p);
+#ifndef MS2_GMS2
 int FUN_140527a20(void* p);   void* GetItemData(void* owner);class CItemData   // C3: member view for the former free stand-ins
 {
 public:
     bool FUN_14053cfd0();
     bool FUN_14053d2b0();
 };
+#else   // MS2_GMS2
+int FUN_140527a20(void* p);   void* GetItemData(void* owner);
+#endif  // !MS2_GMS2
 void FUN_141200e30(class CEquipModel*, int);   // C3: was FUN_141200e30
 void FUN_141200ca0(class CEquipModel*);   // C3: was FUN_141200ca0
 void* GetOwnerPC(class CEquipModel*);   // C3: was GetOwnerPC
@@ -129,6 +137,7 @@ public:
 void* FUN_1409f7cb0(void* p);   void* FUN_14098d8d0(void* tbl, void* key);
 int FUN_141422f30(class NiAVObject*);   // C3: was FUN_141422f30
 void FUN_140a0b300(void* o, bool b);
+#ifndef MS2_GMS2
 class Unk_NodeQueue   // the scene graph walk (applyeffect.cpp)
 {
 public:
@@ -137,6 +146,9 @@ public:
     NiAVObject* Next(bool bEnterChildren);
     void* m_p0; void* m_p1; void* m_p2; void* m_p3; void* m_p4; void* m_p5;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_AeSceneIter;   // C3: was a local stand-in for Unk_NodeQueue
 void FUN_1411ffee0(class CEquipModel*, double);   // C3: was FUN_1411ffee0
 // (0x1402bd040 is efd::Point3::Point3())
@@ -302,7 +314,7 @@ efd::Category g_catKfm(0ull);
 
 // @0x14143d580
 CKfmModel::CKfmModel(MS2Ptr<CEquipItem> spOwner, void* p18, void* p20)
-    : CEquipModel(spOwner, p18, p20), m_nUpdateHR(0), m_nUpdateTransform(0), m_bPhysicsLoaded(0), m_spEntity(0),
+    : CEquipModel(spOwner, p18, p20), m_nUpdateHR(0), m_nUpdateTransform(0 /*GMS2 0), m_spEntity(0), // */), m_bPhysicsLoaded(0), m_spEntity(0),
       m_pPhysics(0)
 {
 }
@@ -358,7 +370,11 @@ int CKfmModel::vfunc_6()
     m_nState = 1;
     if (!m_str38.IsEmpty() && efd::DynamicCast<Unk_AkoMyPC, PCBase>((PCBase*)GetOwnerPC((class CEquipModel*)(this))) != 0) {
         efd::AssetID kId((const char*)m_str38, 0, efd::AssetID::NEVER_CACHE);
+#ifndef MS2_GMS2
         efd::vector<egmAnimation::KFMCache::KFMCacheHandle> kHandles;
+#else   // MS2_GMS2
+        KfmHandleList kHandles;
+#endif  // !MS2_GMS2
         if (FUN_141b6f910()->Cache(kId, (egmAnimation::KFMCache::IKFMCacheRequestData*)0, g_catKfm, kHandles) == 0)
             FUN_141b6f910()->UnCacheHandles(kHandles);
     }
@@ -427,7 +443,7 @@ int CKfmModel::vfunc_7()
 // @0x14143e0d0
 int CKfmModel::vfunc_33()
 {
-    m_bPhysicsLoaded = 1;
+    m_bPhysicsLoaded /*GMS2 m_gms44*/ = 1;
     m_pPhysics = CreateForceApplier(this);
     vfunc_31();
     return 1;
@@ -447,7 +463,7 @@ int CKfmModel::vfunc_9()
 {
     if (!((class CPhysXHelper*)GetPhysXHelper())->HasPhysicsProps(m_spEntity.operator egf::Entity*()))
         return m_nState;
-    return m_nState != 0 && m_bPhysicsLoaded != 0;
+    return m_nState != 0 && m_bPhysicsLoaded /*GMS2 m_gms44*/ != 0;
 }
 
 // @0x14143e240
@@ -659,7 +675,9 @@ void CKfmModel::vfunc_18()
 // @0x14143f140
 void CKfmModel::vfunc_19(double fTime)
 {
+#ifndef MS2_GMS2
     FUN_1411ffee0((class CEquipModel*)(this), fTime);
+#endif  // !MS2_GMS2
     if ((IEquipModelForceApplier*)m_pPhysics != 0) {
         ((class CPhysXHelper*)(class CPhysXHelper*)(((class CPhysXHelper*)GetPhysXHelper())))->FUN_14168a540(1);
         m_pPhysics->OnTick(fTime);

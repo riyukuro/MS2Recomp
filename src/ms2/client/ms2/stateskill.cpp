@@ -63,6 +63,13 @@
 #include "ms2/placeholder/pushcontrol.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/ms2recover.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/equipitem.h"
+#include "ms2/commonfiles/itemdatatable.h"
+#include "ms2/placeholder/citemdata.h"
+struct Unk_EquipItemData : CItemData {};
+#endif  // MS2_GMS2
 #include "hook/ms2hook.h"
 #include "ms2/client/ms2/skilldatatablecli.h"
 #include "ms2/client/ms2/cubecraft_1.h"
@@ -76,6 +83,7 @@
 #include "ms2/placeholder/formatstringid.h"
 #include <egmAnimation/AnimationService.h>   // C3: AnimationService::GetActorManager
 
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -85,6 +93,9 @@ public:
     GameObject* GetOwner();                              // 0x140a533b0
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 // ---- unit-local views of the exe objects and unrecovered callees --------------------------------------------------
 
 bool IsNearlyEqual(float a, float b);                      // 0x14028d470 a == b (within epsilon)
@@ -109,9 +120,16 @@ float Unk_Acos(float f);                                   // efd::ACos (clamped
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x90];
     int m_n90;                                          // +0x90 the cast's id
     CString m_str98;                                    // +0x98 the cast's input combo
+#else   // MS2_GMS2
+    char m_pad_00[0x80];
+    int m_n90;   // +0x80
+    char m_pad_84[0x4];
+    CString m_str98;   // +0x88
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str98, 0x98);
 
@@ -120,12 +138,21 @@ __int64 FUN_14028d260(float fTime);                        // 0x14028d260 s -> m
 float FUN_14028d280(unsigned nMs);                         // 0x14028d280 ms -> s
 float FUN_141b6fe90(NiControllerSequence* pSeq, const NiFixedString& kKey, float fDivisor);   // text key time / fDivisor
 int HasTextKey(NiControllerSequence* pSeq, const NiFixedString& kKey);  // the sequence has the text key
+#ifndef MS2_GMS2
 class Unk_SeqAccess   // C3: member view for the former free stand-ins
 {
 public:
     static float FUN_140a53f80(class NiControllerSequence*);
     static float FUN_140a53fa0(class NiControllerSequence*);
 };
+#else   // MS2_GMS2
+class Unk_SeqAccess : public NiControllerSequence
+{
+public:
+    static float FUN_140a53f80(class NiControllerSequence* p) { return static_cast<Unk_SeqAccess*>(p)->m_fFrequency; }
+    static float FUN_140a53fa0(class NiControllerSequence* p) { return static_cast<Unk_SeqAccess*>(p)->m_fOffset; }
+};
+#endif  // !MS2_GMS2
 CLogString* GetLogString();                               // the game log, or 0
 
 // The animation service: the actor manager of an entity.
@@ -155,6 +182,10 @@ class Unk_SsMove : public Unk_PCMove { };   // IsKeyDown: the key is held; IsAct
 
 // The PC / MyPC helpers the state reaches.
 int FUN_141489940(PCBase* pPC);                            // the pc's actor kind (10: the rotation is a direction)
+
+#ifdef MS2_GMS2
+int FUN_140463cb0(int nSkillId);   // the player's normal attack for a normal-attack skill, else the id itself
+#endif  // MS2_GMS2
 class Unk_SsHeldItem : public CItem { };   // the held item (its record's FUN_14053dc90 is the skill id)
 class Unk_SsCubeControl : public CSkillMagicControlGuide { };
 int FUN_141793500(CString strName);                        // the voice id of a sound name
@@ -207,6 +238,7 @@ static CString s_strSkill3 = "skill";
 
 // ---- Unk_SkillPauseEvent ------------------------------------------------------------------------------------------
 
+#ifndef MS2_GMS2
 // @0x1417e47d0
 Unk_SkillPauseEvent::Unk_SkillPauseEvent()
 {
@@ -304,6 +336,112 @@ int Unk_SkillPauseEvent::IsPauseRunning()
     return m_pAttack != NULL && m_fStart > 0.0f;
 }
 MS2_REPLACE_METHOD(0x1417e4e40, Unk_SkillPauseEvent, IsPauseRunning, 58, 0xA9752C44);
+#else   // MS2_GMS2
+// @0x1417e47d0
+Unk_SkillPauseEvent::Unk_SkillPauseEvent()
+{
+    m_nArmed = 0;
+    m_fStart = 0;
+    m_fPending = 0;
+}
+
+static ATL::CRBMap<CString, Unk_SkillPauseRow> s_mapPause;
+
+// Keep one hit pause row (the skill loader calls it).
+// @gms 0x140c7a9a0 ?AddSkillPauseRow@@YAHAEAUUnk_SkillPauseRow@@@Z
+int AddSkillPauseRow(Unk_SkillPauseRow& kRow)
+{
+    CString strKey;
+    strKey.Format("%d_%d_%s", kRow.m_nSkillId, kRow.m_nLevel, (const char*)kRow.m_strPoint);
+    if (kRow.m_fShakeDuration > 0.0f)
+        kRow.m_fShakeRate = 1.0f / kRow.m_fShakeDuration;
+    s_mapPause.SetAt(strKey, kRow);
+    return 1;
+}
+
+// @0x1417e4810
+void Unk_SkillPauseEvent::ArmPause(PCBase* pOwner, unsigned nSkillId, unsigned short nLevel, const CString& strPoint)
+{
+    CString strKey;
+    strKey.Format("%d_%d_%s", nSkillId, nLevel, (const char*)strPoint);
+    ATL::CRBMap<CString, Unk_SkillPauseRow>::CPair* pPair = s_mapPause.Lookup(strKey);
+    if (pPair != NULL && !m_nArmed)
+    {
+        m_fStart = 0;
+        m_nArmed = 1;
+        m_row = pPair->m_value;
+        if (m_fPending > 0.0f)
+        {
+            StartPause(pOwner, m_fPending);
+            m_fPending = 0;
+        }
+    }
+}
+
+// @0x1417e4900
+void Unk_SkillPauseEvent::StartPause(PCBase* pOwner, float fTime)
+{
+    if (m_nArmed)
+    {
+        float fFps = CMainSystem::GetInstance()->GetFps();
+        if (!IsNearlyEqual(m_row.m_fDuration, 0) || fFps >= 30.0f)
+        {
+            m_fStart = fTime;
+            pOwner->FUN_14123d7a0(s_strSkill, 1);
+        }
+        if (CameraMgr::GetInstance()->FUN_140a18070() && CameraMgr::GetInstance()->FUN_140aed0f0()
+            && m_row.m_fShakeDuration > 0.0f)
+        {
+            CameraMgr::GetInstance()->AddEffect(new CVibrateCameraEffect(fTime, fTime + m_row.m_fShakeDuration,
+                m_row.m_fShakeRate, m_row.m_fAmp, 0, fTime + m_row.m_fShakeDuration, 0));
+        }
+        if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xd7))
+        {
+            if (GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance()))->m_bVibration
+                && m_row.m_fShakeDuration > 0.0f)
+            {
+                FUN_140a58540()->StartRumbleFor(m_row.m_fShakeDuration
+                    * *TSingleton<Client::Constants>::GetInstance()->GamePadRumbleMultiple.Get());
+            }
+        }
+    }
+    else
+        m_fPending = fTime;
+}
+
+// @0x1417e4c50
+void Unk_SkillPauseEvent::StopPause(PCBase* pOwner)
+{
+    pOwner->FUN_14123d7a0(s_strSkill, 0);
+    m_nArmed = 0;
+    m_fStart = 0;
+    m_fPending = 0;
+}
+
+// @0x1417e4cd0
+void Unk_SkillPauseEvent::UpdatePause(PCBase* pOwner, CSkillRecord* pRecord)
+{
+    float fNow = (float)CMainSystem::GetInstance()->GetGameTime();
+    if (0.0f < m_fStart)
+    {
+        float fLag = 1.0f / CMainSystem::GetInstance()->GetFps();
+        fLag = fLag > 0.016f ? fLag - 0.016f : 0.0f;
+        float fDuration = m_row.m_fDuration - fLag < 0.001f ? 0.001f : m_row.m_fDuration - fLag;
+        if (fNow - m_fStart > fDuration)
+        {
+            m_nArmed = 0;
+            m_fStart = 0;
+            pOwner->FUN_14123d7a0(s_strSkill, 0);
+        }
+    }
+}
+
+// @0x1417e4e40
+int Unk_SkillPauseEvent::IsPauseRunning()
+{
+    return m_nArmed && m_fStart > 0.0f;
+}
+#endif  // !MS2_GMS2
 
 // ---- CFillTargetContext ------------------------------------------------------------------------------------------
 
@@ -318,11 +456,19 @@ CFillTargetContext::CFillTargetContext()
 
 // @0x1417e4f70
 StateSkill::StateSkill(PCBase* pOwner)
+#ifndef MS2_GMS2
     : State(pOwner), m_bMoved(false)
+#else   // MS2_GMS2
+    : State(pOwner)
+#endif  // !MS2_GMS2
 {
     m_pMotion = NULL;
     m_n14 = 0;
     m_pSequence = NULL;
+
+#ifdef MS2_GMS2
+    m_nHide = 0;
+#endif  // MS2_GMS2
     m_fSpeed = 1.0f;
     m_nRepeat = 0;
     m_nEffectId = 0;
@@ -428,13 +574,15 @@ void StateSkill::vfunc_4(StateData* pData)
         m_pOwner->vfunc_59(1, NULL, 0, 0);
         return;
     }
-    if (m_spRecord->m_spSkill->m_bBattle)
+    if (m_spRecord->m_spSkill->m_bBattle /*GMS2 m_basic.m_stateAttr.m_bBattle*/)
         m_pOwner->SetEmotion(1);
     PCBase* pPC = FUN_1417b8370();
     if (pPC != NULL)
         reinterpret_cast<PC*>(pPC)->FUN_141659000(0);
+#ifndef MS2_GMS2
     if (FUN_1417b84b0() != NULL && m_spRecord.get() != NULL && GetLogString() != NULL)
         Unk_SsLog2(GetLogString(), 0xb, 0x134, L"Start ID:{0}, level:{1}", m_spRecord->GetSkillId(), m_spRecord->GetLevel());
+#endif  // !MS2_GMS2
     m_pOwner->vfunc_22(efd::Point3(efd::Point3::ZERO));
     m_pOwner->vfunc_19(reinterpret_cast<const efd::Point3&>(m_spRecord->m_ptPos));
     if (pPC != NULL && FUN_141489940(pPC) == 10)
@@ -454,10 +602,14 @@ void StateSkill::vfunc_4(StateData* pData)
         delete m_pMotion;
         m_pMotion = NULL;
     }
+#ifndef MS2_GMS2
     int nMoveType = 0;
     SkillMotionData* pMotion = m_spRecord->GetMotionData();
     if (pMotion != NULL)
         nMoveType = pMotion->m_eMoveType;
+#else   // MS2_GMS2
+    int nMoveType = m_spRecord->GetMotionData()->m_property.m_eMoveType;
+#endif  // !MS2_GMS2
     switch (nMoveType)
     {
     case 0:
@@ -479,7 +631,7 @@ void StateSkill::vfunc_4(StateData* pData)
     }
     m_pMotion->vfunc_2(reinterpret_cast<Unk_MotionData*>(m_spRecord.get()), m_pOwner);
     MyPC* pMy = FUN_1417b84b0();
-    if (pMy != NULL && ((Unk_SsHeldItem*)(reinterpret_cast<PC*>(pMy)->GetHeldItem())) != NULL && m_spRecord->m_spSkill->m_bReleaseObjectWeapon)
+    if (pMy != NULL && ((Unk_SsHeldItem*)(reinterpret_cast<PC*>(pMy)->GetHeldItem())) != NULL && m_spRecord->m_spSkill->m_bReleaseObjectWeapon /*GMS2 m_basic.m_kinds.m_bReleaseObjectWeapon*/)
         reinterpret_cast<PC*>(pMy)->FUN_14165f1f0(0, 0);
     m_ptSentRot = m_pOwner->vfunc_20();
     m_ptSentPos = efd::Point3::ZERO;
@@ -493,7 +645,7 @@ void StateSkill::vfunc_4(StateData* pData)
         m_pt144 = m_pOwner->vfunc_20();
         m_n10 = 0x3b;
     }
-    else if (m_spRecord->m_spSkill->m_block150.m_eEnable != 0)
+    else if (m_spRecord->m_spSkill /*GMS2 m_spLevel*/->m_block150.m_eEnable /*GMS2 m_magicControl.m_bEnable*/ != 0)
         m_n10 = 0x3c;
 }
 MS2_REPLACE_METHOD(0x1417e5350, StateSkill, vfunc_4, 2944, 0xE394BAD4);
@@ -501,6 +653,7 @@ MS2_REPLACE_METHOD(0x1417e5350, StateSkill, vfunc_4, 2944, 0xE394BAD4);
 // @0x1417e5ee0
 void StateSkill::vfunc_5(int n)
 {
+#ifndef MS2_GMS2
     if (FUN_1417b84b0() != NULL && m_spRecord.get() != NULL)
     {
         DWORD nDuration = GetTickCountMs2() - m_nStartTick;
@@ -508,14 +661,20 @@ void StateSkill::vfunc_5(int n)
             Unk_SsLog3(GetLogString(), 0xb, 0x134, L"End ID:{0}, level:{1} duration:{2}", m_spRecord->GetSkillId(),
                 m_spRecord->GetLevel(), nDuration);
     }
+#endif  // !MS2_GMS2
     m_pOwner->SetTurnSpeed(1800.0f);
     m_pause.StopPause(m_pOwner);
     if (m_spRecord.get() != NULL)
     {
         if (!m_spRecord->FUN_141759e40())
             m_spRecord->FUN_141759fe0();
+#ifndef MS2_GMS2
         if (m_pOwner->IsDead() || reinterpret_cast<AdditionalCliList*>(m_pOwner->FUN_1416749a0())->IsStunned() || n == 0xd
-            || m_spRecord->m_spSkill->m_bNotKeepEffect)
+#else   // MS2_GMS2
+        if (m_pOwner->IsDeadState() != 0 || m_pOwner->FUN_140bac4d0() != 0
+            || reinterpret_cast<AdditionalCliList*>(m_pOwner->FUN_1416749a0())->IsStunned() || n == 0xd
+#endif  // !MS2_GMS2
+            || m_spRecord->m_spSkill->m_bNotKeepEffect /*GMS2 m_basic.m_stateAttr.m_bNotKeepEffect*/)
             StopRecordEffects();
         reinterpret_cast<CMagicService*>(FUN_1410a7630())->RemoveCasterModels(m_spRecord->m_nCastId, 0, 0);
         CEffectService::GetInstance()->FUN_1411a69e0(m_spRecord->m_n84);
@@ -533,6 +692,7 @@ void StateSkill::vfunc_5(int n)
             }
             SetTargetStartTicks(m_spRecord);
         }
+#ifndef MS2_GMS2
         const CString& strEffect = m_spRecord->FUN_141759920();
         if (strEffect.GetLength() > 0)
         {
@@ -561,6 +721,42 @@ void StateSkill::vfunc_5(int n)
             }
         }
     }
+#else   // MS2_GMS2
+        NoticeMessage kTarget;
+        reinterpret_cast<Unk_EffectTarget&>(kTarget).m_strName = m_spRecord->FUN_141759920();
+        reinterpret_cast<Unk_EffectTarget&>(kTarget).m_nKind = reinterpret_cast<Unk_SsWorld*>(WorldService::GetInstance())->GetObjectKind(reinterpret_cast<Unk_WsC_GameObj*>(m_pOwner));
+        kTarget.SetActor(m_pOwner->GetObjectId());
+        reinterpret_cast<Unk_EffectTarget&>(kTarget).m_b31 = m_spRecord->FUN_141759a50();
+        if (!FUN_1417f4bc0(reinterpret_cast<Unk_EffectTarget&>(kTarget)))
+            CEffectService::GetInstance()->InsertEffect(reinterpret_cast<Unk_EffectTarget&>(kTarget));
+        MyPC* pMy = FUN_1417b84b0();
+        if (pMy != NULL)
+        {
+            Unk_SsHeldItem* pItem = ((Unk_SsHeldItem*)(reinterpret_cast<PC*>(pMy)->GetHeldItem()));
+            if (pItem != NULL)
+            {
+                CSkillRecord* pRecord = m_spRecord.get();
+                int nItemSkill = SS_ITEMDATA(pItem)->FUN_14053dc90();
+                if (nItemSkill == pRecord->m_nSkillId)
+                    reinterpret_cast<PC*>(pMy)->SendRequestCube();
+            }
+            if (m_spRecord->m_spLevel->m_magicControl.m_bEnable != 0)
+            {
+                Unk_SsCubeControl* pControl = ((Unk_SsCubeControl*)(reinterpret_cast<PC*>(pMy)->GetGuide(2)));
+                if (pControl != NULL && pControl->FUN_1410a67f0() == m_spRecord->m_nCastId)
+                {
+                    pControl->vfunc_128();
+                    WorldService::GetInstance()->FUN_141bbbcf0(pControl->GetObjectId(), 0);
+                }
+            }
+        }
+    }
+    if (m_nHide != 0)
+    {
+        m_pOwner->vfunc_109(1);
+        m_pOwner->vfunc_23(0);
+    }
+#endif  // !MS2_GMS2
     if (n != 0x10)
         m_nChargeTick = 0;
     StopSuperArmorEffect();
@@ -577,21 +773,32 @@ void StateSkill::vfunc_7(int n)
 {
     if (m_spRecord.get() != NULL)
     {
-        if (m_spRecord->m_spSkill->m_bNotKeepEffect)
+        if (m_spRecord->m_spSkill->m_bNotKeepEffect /*GMS2 m_basic.m_stateAttr.m_bNotKeepEffect*/)
             StopRecordEffects();
         reinterpret_cast<CMagicService*>(FUN_1410a7630())->RemoveCasterModels(m_spRecord->m_nCastId, 0, 0);
         MyPC* pMy = FUN_1417b84b0();
         if (pMy != NULL)
         {
             Unk_SsHeldItem* pItem = ((Unk_SsHeldItem*)(reinterpret_cast<PC*>(pMy)->GetHeldItem()));
+#ifndef MS2_GMS2
             if (pItem != NULL && SS_ITEMDATA(pItem)->FUN_14053dc90() == m_spRecord->GetSkillId())
                 reinterpret_cast<PC*>(pMy)->SendRequestCube();
+#else   // MS2_GMS2
+            if (pItem != NULL)
+            {
+                CSkillRecord* pRecord = m_spRecord.get();
+                unsigned nItemSkill = SS_ITEMDATA(pItem)->FUN_14053dc90();
+                if (nItemSkill == pRecord->m_nSkillId)
+                    reinterpret_cast<PC*>(pMy)->SendRequestCube();
+            }
+#endif  // !MS2_GMS2
         }
     }
     m_pOwner->vfunc_59(n, NULL, 0, 0);
 }
 MS2_REPLACE_METHOD(0x1417e6690, StateSkill, vfunc_7, 294, 0xDBAE7894);
 
+#ifndef MS2_GMS2
 // @0x1417e67c0
 int StateSkill::vfunc_22(MS2Ptr<StateSyncObject> p)
 {
@@ -600,6 +807,7 @@ int StateSkill::vfunc_22(MS2Ptr<StateSyncObject> p)
     return 0;
 }
 MS2_REPLACE_METHOD(0x1417e67c0, StateSkill, vfunc_22, 78, 0xBF26BF16);
+#endif  // !MS2_GMS2
 
 // @0x1417e6820
 void StateSkill::vfunc_3(double fTime)
@@ -637,17 +845,28 @@ void StateSkill::vfunc_8(double fTime)
     MyPC* pMy = FUN_1417b84b0();
     int nOldInput = pMy->GetSkillSystem()->SetShowError(0);
     int nOldHold = pMy->GetSkillSystem()->SetCastAllowed(1);
-    FUN_1417eeb10(false);
-    FUN_1417eeb10(true);
-    if (m_spRecord->m_spSkill->m_nMoveType == 2 || m_spRecord->m_spSkill->m_nMoveType == 3)
+    FUN_1417eeb10(false /*GMS2 0*/);
+    FUN_1417eeb10(true /*GMS2 1*/);
+
+#ifdef MS2_GMS2
+    pMy->GetSkillSystem()->SetShowError(nOldInput);
+    pMy->GetSkillSystem()->SetCastAllowed(nOldHold);
+#endif  // MS2_GMS2
+    if (m_spRecord->m_spSkill->m_nMoveType /*GMS2 m_basic.m_stateAttr.m_nMoveType*/ == 2 || m_spRecord->m_spSkill->m_nMoveType /*GMS2 m_basic.m_stateAttr.m_nMoveType*/ == 3)
     {
         Unk_PCMove* pMove = reinterpret_cast<Unk_PCMove*>(static_cast<Unk_SsMove*>(m_pOwner->FUN_14166d240()));
         Vector3 kVel = pMove->FUN_141683900();
         m_pOwner->vfunc_22(reinterpret_cast<const efd::Point3&>(kVel));
     }
-    if (m_bA5 && m_spRecord->m_spSkill->m_bContinue && IsNearlyEqual(m_fChargeTime, 0))
+    if (m_bA5 && m_spRecord->m_spSkill->m_bContinue /*GMS2 m_basic.m_kinds.m_bContinue*/ && IsNearlyEqual(m_fChargeTime, 0))
     {
+#ifndef MS2_GMS2
         unsigned nOriginId = m_spRecord->m_spSkill->GetOriginId();
+#else   // MS2_GMS2
+        unsigned nOriginId = m_spRecord->m_nSkillId;
+        if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xdf) && m_spRecord->m_spLevel->m_changeSkill.m_nOriginSkillID != 0)
+            nOriginId = m_spRecord->m_spLevel->m_changeSkill.m_nOriginSkillID;
+#endif  // !MS2_GMS2
         ATL::CAtlArray<Unk_MyPCKeyId> aKeys;
         reinterpret_cast<CKeyTable*>(CKeyTable::GetInstance())->FUN_14142c6c0(aKeys, nOriginId);
         int bHeld = 0;
@@ -660,6 +879,7 @@ void StateSkill::vfunc_8(double fTime)
                 break;
             }
         }
+#ifndef MS2_GMS2
         if (!bHeld)
         {
             unsigned nQueued = pMy->GetSkillSystem()->FUN_1417674a0(1);
@@ -669,6 +889,11 @@ void StateSkill::vfunc_8(double fTime)
         if (bHeld)
         {
             int bLoop = 0;
+#else   // MS2_GMS2
+        if (bHeld || pMy->GetSkillSystem()->FUN_1417674a0(1) == nOriginId)
+        {
+            int bLoop = 0;
+#endif  // !MS2_GMS2
             if (m_pSequence != NULL)
             {
                 if (HasTextKey(m_pSequence, "loopstart") && HasTextKey(m_pSequence, "loopend"))
@@ -678,12 +903,17 @@ void StateSkill::vfunc_8(double fTime)
             {
                 if (bLoop)
                 {
+#ifndef MS2_GMS2
                     if (m_nRepeat <= 0)
                         m_bCharging = false;
                     else
                         m_bCharging = true;
+#else   // MS2_GMS2
+                    m_bCharging = m_nRepeat > 0;
+#endif  // !MS2_GMS2
                 }
             }
+#ifndef MS2_GMS2
             else if (pMy->GetSkillSystem()->FUN_141765a70(m_spRecord->GetSkillId()))
             {
                 if (bLoop)
@@ -691,10 +921,27 @@ void StateSkill::vfunc_8(double fTime)
             }
             else
                 m_bA5 = false;
+#else   // MS2_GMS2
+            else
+            {
+                int nError = 0;
+                if (pMy->GetSkillSystem()->FUN_141765a70(m_spRecord->m_nSkillId, &nError))
+                {
+                    if (bLoop)
+                        m_bCharging = true;
+                }
+                else
+                {
+                    m_bA5 = false;
+                }
+            }
+#endif  // !MS2_GMS2
         }
     }
+#ifndef MS2_GMS2
     pMy->GetSkillSystem()->SetShowError(nOldInput);
     pMy->GetSkillSystem()->SetCastAllowed(nOldHold);
+#endif  // !MS2_GMS2
     if (m_b111 && !m_bLoop)
     {
         CSkillRecord* pRecord = m_spRecord.get();
@@ -702,15 +949,20 @@ void StateSkill::vfunc_8(double fTime)
         {
             m_bCharging = false;
             m_nRepeat = 0;
-            if (!m_spRecord->m_spSkill->m_blockA4.m_bDisableChargingAttackSkipFrame)
+            if (!m_spRecord->m_spSkill /*GMS2 m_spLevel*/->m_blockA4.m_bDisableChargingAttackSkipFrame /*GMS2 m_combo.m_bDisableChargingAttackSkipFrame*/)
             {
                 NiActorManager* pManager = reinterpret_cast<egmAnimation::AnimationService*>(reinterpret_cast<Unk_SsAnimSvc*>(FUN_141b6f910()))->GetActorManager(m_pOwner->GetEntityID());
                 if (pManager != NULL)
                 {
                     pManager->SetTargetAnimation(m_nSequenceId, m_fSpeed, true);
                     pManager->Update((float)CMainSystem::GetInstance()->GetGameTime());
+#ifndef MS2_GMS2
                     float fOffset = Unk_SeqAccess::FUN_140a53fa0(m_pSequence) + FUN_141b6fe90(m_pSequence, "charging_attack", 1.0f)
                         * (1.0f / Unk_SeqAccess::FUN_140a53f80(m_pSequence));
+#else   // MS2_GMS2
+                    float fOffset = Unk_SeqAccess::FUN_140a53fa0(m_pSequence)
+                        + FUN_141b6fe90(m_pSequence, "charging_attack", 1.0f) / Unk_SeqAccess::FUN_140a53f80(m_pSequence);
+#endif  // !MS2_GMS2
                     m_pSequence->SetOffset(fOffset);
                     m_bLoop = true;
                     m_b112 = false;
@@ -732,7 +984,7 @@ int StateSkill::vfunc_18()
     if (m_spRecord == NULL)
         return 1;
     if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xca)
-        && m_spRecord->m_spSkill->m_nMoveType == 2)
+        && m_spRecord->m_spSkill->m_nMoveType /*GMS2 m_basic.m_stateAttr.m_nMoveType*/ == 2)
         return 0;
     return 1;
 }
@@ -749,6 +1001,7 @@ void StateSkill::AnimActivated(NiActorManager* pkManager, unsigned int eSequence
     m_pause.StopPause(m_pOwner);
     if ((bool)m_spRecord.get() && m_spRecord->m_n84 == 0)
     {
+#ifndef MS2_GMS2
         const CString& strEffect = m_spRecord->FUN_1417598a0();
         if (strEffect.GetLength() > 0)
         {
@@ -760,10 +1013,20 @@ void StateSkill::AnimActivated(NiActorManager* pkManager, unsigned int eSequence
             if (!FUN_1417f4bc0(reinterpret_cast<Unk_EffectTarget&>(kTarget)))
                 m_spRecord->m_n84 = CEffectService::GetInstance()->FUN_1411a49c0(reinterpret_cast<Unk_EffectTarget&>(kTarget));
         }
+#else   // MS2_GMS2
+        NoticeMessage kTarget;
+        reinterpret_cast<Unk_EffectTarget&>(kTarget).m_strName = m_spRecord->FUN_1417598a0();
+        reinterpret_cast<Unk_EffectTarget&>(kTarget).m_nKind = reinterpret_cast<Unk_SsWorld*>(WorldService::GetInstance())->GetObjectKind(reinterpret_cast<Unk_WsC_GameObj*>(m_pOwner));
+        kTarget.SetActor(m_pOwner->GetObjectId());
+        reinterpret_cast<Unk_EffectTarget&>(kTarget).m_b31 = m_spRecord->FUN_141759a50();
+        m_spRecord->m_n84 = 0;
+        if (!FUN_1417f4bc0(reinterpret_cast<Unk_EffectTarget&>(kTarget)))
+            m_spRecord->m_n84 = CEffectService::GetInstance()->FUN_1411a49c0(reinterpret_cast<Unk_EffectTarget&>(kTarget));
+#endif  // !MS2_GMS2
     }
     m_nSequenceId = eSequenceID;
     m_pSequence = pkSeq;
-    m_b111 = m_spRecord->m_spSkill->m_blockA4.m_bChargingSkill;
+    m_b111 = m_spRecord->m_spSkill /*GMS2 m_spLevel*/->m_blockA4.m_bChargingSkill /*GMS2 m_combo.m_bChargingSkill*/;
     m_nComboTick = (int)FUN_14028d260(FUN_141b6fe90(m_pSequence, "combo", m_fSpeed)) + m_nStartTick;
     m_nSelfComboTick = (int)FUN_14028d260(FUN_141b6fe90(m_pSequence, "selfcombo", m_fSpeed)) + m_nStartTick;
     m_nChargingComboTick = (int)FUN_14028d260(FUN_141b6fe90(m_pSequence, "charging_combo", m_fSpeed)) + m_nStartTick;
@@ -788,17 +1051,27 @@ void StateSkill::TextKeyEvent(NiActorManager* pkManager, unsigned int eSequenceI
         m_pSequence = pkSeq;
     }
     SkillAttackData* pAttack = m_spRecord->GetAttackDataAt(m_nAttack < 0 ? 0 : m_nAttack);
+#ifndef MS2_GMS2
     SkillMotionData* pMotion = m_spRecord->GetMotionData();
     if (pMotion != NULL)
     {
         CString strEffect;
         if (pMotion->m_mapTagEffects.Lookup((const char*)kTextKey, strEffect))
+#else   // MS2_GMS2
+    {
+        POSITION posEffect = reinterpret_cast<POSITION>(m_spRecord->GetMotionData()->m_property.m_mapTagEffects->Lookup((const char*)kTextKey));
+        if (posEffect != NULL)
+#endif  // !MS2_GMS2
         {
             int bPlay = 1;
             if (m_b117)
             {
                 float fKey = FUN_141b6fe90(m_pSequence, kTextKey, 1.0f);
+#ifndef MS2_GMS2
                 if (fKey != -FLT_MAX)
+#else   // MS2_GMS2
+                if (fKey != NiActorManager::INVALID_TIME)
+#endif  // !MS2_GMS2
                 {
                     if (fKey < FUN_141b6fe90(m_pSequence, "loopstart", 1.0f))
                         bPlay = 0;
@@ -811,7 +1084,11 @@ void StateSkill::TextKeyEvent(NiActorManager* pkManager, unsigned int eSequenceI
             else
             {
                 float fKey = FUN_141b6fe90(m_pSequence, kTextKey, 1.0f);
+#ifndef MS2_GMS2
                 if (fKey != -FLT_MAX && m_bLoop)
+#else   // MS2_GMS2
+                if (fKey != NiActorManager::INVALID_TIME && m_bLoop)
+#endif  // !MS2_GMS2
                 {
                     if (fKey < FUN_141b6fe90(m_pSequence, "charging_attack", 1.0f))
                         bPlay = 0;
@@ -820,7 +1097,7 @@ void StateSkill::TextKeyEvent(NiActorManager* pkManager, unsigned int eSequenceI
             if (bPlay)
             {
                 NoticeMessage kTarget;   // C3: was Unk_EffectTarget
-                reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_strName = strEffect;
+                reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_strName = strEffect /*GMS2 m_spRecord->GetMotionData()->m_property.m_mapTagEffects->GetValueAt(posEffect)*/;
                 reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_nKind = reinterpret_cast<Unk_SsWorld*>(WorldService::GetInstance())->GetObjectKind(reinterpret_cast<Unk_WsC_GameObj*>(m_pOwner));
                 kTarget.SetActor(m_pOwner->GetObjectId());
                 if (!FUN_1417f4bc0(reinterpret_cast<Unk_EffectTarget&>(kTarget)))
@@ -848,16 +1125,24 @@ void StateSkill::TextKeyEvent(NiActorManager* pkManager, unsigned int eSequenceI
             CEffectService::GetInstance()->FUN_1411a6060(m_spRecord->m_n88);
             m_spRecord->m_n88 = 0;
         }
+#ifndef MS2_GMS2
         const CString& strLoop = m_spRecord->FUN_1417598e0();
         if (strLoop.GetLength() > 0)
         {
+#endif  // !MS2_GMS2
             NoticeMessage kTarget;   // C3: was Unk_EffectTarget
-            reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_strName = strLoop;
+            reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_strName = strLoop /*GMS2 m_spRecord->FUN_1417598e0()*/;
             reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_nKind = reinterpret_cast<Unk_SsWorld*>(WorldService::GetInstance())->GetObjectKind(reinterpret_cast<Unk_WsC_GameObj*>(m_pOwner));
             kTarget.SetActor(m_pOwner->GetObjectId());
+
+#ifdef MS2_GMS2
+            m_spRecord->m_n88 = 0;
+#endif  // MS2_GMS2
             if (!FUN_1417f4bc0(reinterpret_cast<Unk_EffectTarget&>(kTarget)))
                 m_spRecord->m_n88 = CEffectService::GetInstance()->FUN_1411a49c0(reinterpret_cast<Unk_EffectTarget&>(kTarget));
+#ifndef MS2_GMS2
         }
+#endif  // !MS2_GMS2
         m_fLoopStart = FUN_141b6fe90(m_pSequence, "loopstart", 1.0f);
         m_nLoopSequenceId = eSequenceID;
         m_fChargeTime = 0;
@@ -916,14 +1201,24 @@ void StateSkill::TextKeyEvent(NiActorManager* pkManager, unsigned int eSequenceI
             {
                 m_spRecord->m_n98 = 1;
                 int bReady = pMy->GetSkillSystem()->CanUseRechargeSkill(m_spRecord);
+#ifndef MS2_GMS2
                 float fCooldown = pMy->GetSkillSystem()->FUN_141765fe0(m_spRecord->m_spSkill->GetId(), 0);
+#else   // MS2_GMS2
+                SkillData* pSkill = m_spRecord->m_spSkill.get();
+                float fCooldown = pMy->GetSkillSystem()->FUN_141765fe0(pSkill->m_nId, 0);
+#endif  // !MS2_GMS2
                 if (!bReady && fCooldown > 0.0f && !m_b111)
                     SetChargeRecord(m_spRecord);
                 else
                 {
                     m_spRecord->SendSkill();
                     FUN_1417f16f0(m_spRecord);
+#ifndef MS2_GMS2
                     pMy->GetSkillSystem()->FUN_141767990(m_spRecord->GetSkillId(), m_spRecord->GetLevel());
+#else   // MS2_GMS2
+                    CSkillRecord* pUsed = m_spRecord.get();
+                    pMy->GetSkillSystem()->FUN_141767990(pUsed->m_nSkillId, pUsed->m_nLevel);
+#endif  // !MS2_GMS2
                     pMy->GetSkillSystem()->OnRechargeSkillUsed(m_spRecord);
                 }
             }
@@ -931,10 +1226,16 @@ void StateSkill::TextKeyEvent(NiActorManager* pkManager, unsigned int eSequenceI
             {
                 pkManager->SetTargetAnimation(m_nLoopSequenceId, m_fSpeed, true);
                 pkManager->Update((float)CMainSystem::GetInstance()->GetGameTime());
+#ifndef MS2_GMS2
                 float fOffset = Unk_SeqAccess::FUN_140a53fa0(m_pSequence);
                 float fTime = m_fLoopStart + FUN_14028d280(m_nChargeTick);
                 float fTarget = fOffset + fTime * (1.0f / Unk_SeqAccess::FUN_140a53f80(m_pSequence));
                 m_pSequence->SetOffset(fTarget);
+#else   // MS2_GMS2
+                float fOffset = Unk_SeqAccess::FUN_140a53fa0(m_pSequence)
+                    + (m_fLoopStart + FUN_14028d280(m_nChargeTick)) * (1.0f / Unk_SeqAccess::FUN_140a53f80(m_pSequence));
+                m_pSequence->SetOffset(fOffset);
+#endif  // !MS2_GMS2
                 PCBase* pWeaponPC = FUN_1417b8370();
                 if (pWeaponPC != NULL)
                     reinterpret_cast<PC*>(pWeaponPC)->FUN_141663be0(m_pSequence->GetName(), m_fSpeed, "loopstart");
@@ -1012,7 +1313,11 @@ void StateSkill::TextKeyEvent(NiActorManager* pkManager, unsigned int eSequenceI
             m_b4a = false;
         else
         {
+#ifndef MS2_GMS2
             if (pMotion != NULL && kTextKey == (const char*)pMotion->m_strSelfInputCombo)
+#else   // MS2_GMS2
+            if (kTextKey == (const char*)m_spRecord->GetMotionData()->m_property.m_strSelfInputCombo)
+#endif  // !MS2_GMS2
             {
                 m_b114 = true;
                 return;
@@ -1096,10 +1401,16 @@ int StateSkill::vfunc_15()
 {
     if (m_spRecord == NULL)
         return 0;
+#ifndef MS2_GMS2
     SkillMotionData* pMotion = m_spRecord->GetMotionData();
     if (pMotion == NULL)
         return 1;
     return pMotion->m_nHoldWeapon;
+#else   // MS2_GMS2
+    if (m_spRecord->GetMotionData()->m_property.m_nHoldWeapon != 0)
+        return 1;
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1417e92c0, StateSkill, vfunc_15, 100, 0x94A8B998);
 
@@ -1120,13 +1431,22 @@ float StateSkill::GetSpeed()
 MS2_REPLACE_METHOD(0x1417e9380, StateSkill, GetSpeed, 19, 0xAABC9E7C);
 
 // @0x1417e93a0
+#ifndef MS2_GMS2
 int StateSkill::FUN_1417e93a0(PCBase* pOwner, MS2Ptr<SkillLevelData> spLevel, int n60, int nAttack)
 {
+#else   // MS2_GMS2
+int StateSkill::FUN_1417e93a0(PCBase* pOwner, MS2Ptr<SkillData> spSkill, MS2Ptr<SkillLevelData> spLevel, int n60, int nAttack)
+{
+#endif  // !MS2_GMS2
     for (int i = 0; i < spLevel->GetMotionCount(); i++)
     {
         Unk_SocketPtr<CFillTargetContext> spCtx(new CFillTargetContext);
         spCtx->m_pOwner = pOwner;
         spCtx->m_ptOwner = pOwner->vfunc_18();
+
+#ifdef MS2_GMS2
+        spCtx->m_spSkill = spSkill;
+#endif  // MS2_GMS2
         spCtx->m_spLevel = spLevel;
         spCtx->m_n60 = n60;
         spCtx->m_nAttack = nAttack;
@@ -1164,18 +1484,18 @@ int StateSkill::FUN_1417e95a0(Unk_SocketPtr<CFillTargetContext> spCtx)
     efd::Point3 kHeight = efd::Point3::ZERO;
     if (spCtx->m_spLevel->FUN_1408043f0(spCtx->m_nMotion, spCtx->m_nAttack) == 0)
     {
-        kOffset = pAttack->m_range.m_pt2c;
-        kHeight.z = pAttack->m_range.m_f38;
+        kOffset = pAttack->m_range.m_pt2c /*GMS2 m_range.m_rangeOffset*/;
+        kHeight.z = pAttack->m_range.m_f38 /*GMS2 m_range.m_fRotateZDegree*/;
         float fAngle = GameObject::DirectionToNegYawRadians(spCtx->m_pOwner->GetForwardDirection());
         NiMatrix3 kRot;
         kRot.MakeZRotation(fAngle + 3.1415927f);
         kOffset = kRot * kOffset;
     }
     int nSortMode = pAttack->m_nDirection;
-    int bRideToRider = pAttack->m_range.m_n40;
-    int nKind = pAttack->m_range.m_n44;
+    int bRideToRider = pAttack->m_range.m_n40 /*GMS2 m_range.m_nIncludeCaster*/;
+    int nKind = pAttack->m_range.m_n44 /*GMS2 m_range.m_nApplyTarget*/;
     if (spCtx->m_n60 != 0)
-        nKind = pAttack->m_range.m_n48;
+        nKind = pAttack->m_range.m_n48 /*GMS2 m_range.m_nCastTarget*/;
     if (spCtx->m_nKindFlags != 0)
         nKind |= spCtx->m_nKindFlags;
     MS2Ptr<CDetectContext> spDetect(new CDetectContext);
@@ -1203,10 +1523,10 @@ int StateSkill::FUN_1417e9d20(Unk_SocketPtr<CArrowFillTargetContext> spCtx)
     if (pOwner == NULL)
         return 0;
     SkillAttackData* pAttack = SS_TAG(spCtx->m_spOwner)->GetAttackData();
-    const Unk_RangeProperty& kRange = pAttack->m_range;
-    int nKind = kRange.m_n44;
+    const Unk_RangeProperty /*GMS2 skill::Range*/& kRange = pAttack->m_range;
+    int nKind = kRange.m_n44 /*GMS2 kRange.m_nApplyTarget*/;
     if (spCtx->m_n8C != 0)
-        nKind = kRange.m_n48;
+        nKind = kRange.m_n48 /*GMS2 kRange.m_nCastTarget*/;
     if (spCtx->m_nA0 != 0)
         nKind |= spCtx->m_nA0;
     Vector3 kDelta = (spCtx->m_ptTo - spCtx->m_ptFrom);
@@ -1220,7 +1540,7 @@ int StateSkill::FUN_1417e9d20(Unk_SocketPtr<CArrowFillTargetContext> spCtx)
     spBox->m_kColor = NiColorA(0.0f, 0.0f, 1.0f, 1.0f);
     spBox->vfunc_4();
     int nSortMode = pAttack->m_nDirection;
-    int bRideToRider = kRange.m_n40;
+    int bRideToRider = kRange.m_n40 /*GMS2 kRange.m_nIncludeCaster*/;
     MS2Ptr<CDetectContext> spDetect(new CDetectContext);
     spDetect->m_pOwner = pOwner;
     spDetect->m_pRange = reinterpret_cast<Unk_DetectRange*>(pAttack);
@@ -1247,10 +1567,26 @@ float StateSkill::GetMotionSpeedScale(PCBase* pOwner, MS2Ptr<CSkillRecord> spRec
     SkillMotionData* pMotion = spRecord->GetMotionData();
     if (pMotion == NULL)
         return 1.0f;
-    float fSpeed = pOwner->vfunc_98(pMotion->m_fSequenceSpeed);
+    float fSpeed = pOwner->vfunc_98(pMotion->m_fSequenceSpeed /*GMS2 m_property.m_fSequenceSpeed*/);
+#ifndef MS2_GMS2
     if (pMotion->FUN_140808000())
-        fSpeed = pMotion->m_fSequenceSpeed;
+        fSpeed = pMotion->m_fSequenceSpeed /*GMS2 m_property.m_fSequenceSpeed*/;
     float fScale = 1.0f;
+#else   // MS2_GMS2
+    if (pMotion->m_property.m_bIgnoreASP != 0)
+        fSpeed = pMotion->m_property.m_fSequenceSpeed;
+    float fScale = 1.0f;
+    PC* pPC = efd::DynamicCast<PC>(pOwner);
+    if (pPC != NULL)
+    {
+        MS2Ptr<CEquipItem> spWeapon = pPC->GetEquipItemLayer0(5);
+        if (spWeapon != NULL)
+        {
+            int nCategory = spWeapon->GetItemData()->model.category;
+            fScale = TSingleton<CItemDataTable>::GetInstance()->GetRevisionRatio(nCategory, spRecord->m_spSkill->m_basic.m_stateAttr.m_nSpeedRank);
+        }
+    }
+#endif  // !MS2_GMS2
     return fSpeed * fScale;
 }
 MS2_REPLACE(0x1417ec0d0, StateSkill::GetMotionSpeedScale, 304, 0xCE4B8FE0);
@@ -1261,7 +1597,7 @@ void StateSkill::CalcSkillDuration(MS2Ptr<CSkillRecord> spRecord, float fStart, 
     if (fStart != -FLT_MAX && fEnd != -FLT_MAX)
     {
         spRecord->m_fDuration = (fEnd - fStart) / fSpeed;
-        if (spRecord->m_spSkill->m_bMovingInMovekey)
+        if (spRecord->m_spSkill->m_bMovingInMovekey /*GMS2 m_basic.m_stateAttr.m_bMovingInMovekey*/)
             spRecord->m_fDuration += 0.05f;
     }
 }
@@ -1289,8 +1625,13 @@ void StateSkill::SendChargeState()
         packet.WriteVector3(m_spRecord->m_ptDir);
         packet.WriteVector3(m_spRecord->m_ptRot);
         packet.WriteVector3(SS_SP(static_cast<const NiPoint3&>(m_pOwner->FUN_14123c360())));
+#ifndef MS2_GMS2
         packet.WriteBool(m_bCharging);
         packet.WriteBool(m_bLoop);
+#else   // MS2_GMS2
+        packet.WriteUInt8((unsigned char)m_bCharging);
+        packet.WriteUInt8((unsigned char)m_bLoop);
+#endif  // !MS2_GMS2
         packet.WriteFloat(m_spRecord->m_fCooldown);
         FUN_140710590(packet);
     }
@@ -1325,7 +1666,9 @@ typedef ATL::CAtlArray<Unk_MagicTagPtr> Unk_SsTagArray;
 // @0x1417ecce0
 void StateSkill::FUN_1417ecce0(unsigned nTick, MS2Ptr<CSkillRecord> spRecord, int nAttack, PCBase* pOwner)
 {
+#ifndef MS2_GMS2
     FUN_1417f2cb0(FUN_14028d280(nTick), spRecord, nAttack, pOwner);
+#endif  // !MS2_GMS2
     spRecord->m_mapC0[nAttack] = nTick;
     if (pOwner->vfunc_108() == 0)
         return;
@@ -1334,7 +1677,11 @@ void StateSkill::FUN_1417ecce0(unsigned nTick, MS2Ptr<CSkillRecord> spRecord, in
     PCBase* pPC = efd::DynamicCast<PC, PCBase>(reinterpret_cast<PCBase*>(pOwner));
     if (pPC != NULL && FUN_141489940(pPC) == 10)
     {
+#ifndef MS2_GMS2
         efd::Point3 kRad = SS_PT(spRecord->m_ptRot) * 3.1415927f / 180.0f;
+#else   // MS2_GMS2
+        efd::Point3 kRad = SS_PT(spRecord->m_ptRot) * 0.0174532924f;
+#endif  // !MS2_GMS2
         efd::Point3 kAxis = -efd::Point3::UNIT_X;
         efd::Matrix3 kMat;
         kMat.FromEulerAnglesXYZ(kRad.x, kRad.y, kRad.z);
@@ -1416,7 +1763,7 @@ MS2_REPLACE(0x1417ecce0, StateSkill::FUN_1417ecce0, 2564, 0xE267354E);
 // loop starts there). Pressed again after a charge: turn to the cast, restart the loop sequence at the loop start,
 // sync the weapon and run the move phases.
 // @0x1417ec630
-void StateSkill::FUN_1417ec630(bool bCharge, bool bStart)
+void StateSkill::FUN_1417ec630(bool /*GMS2 int*/ bCharge, bool /*GMS2 int*/ bStart)
 {
     if (m_spRecord == NULL)
         return;
@@ -1448,7 +1795,11 @@ void StateSkill::FUN_1417ec630(bool bCharge, bool bStart)
         NiControllerSequence* pSequence = pManager->GetActiveSequence(m_nLoopSequenceId, true, true);
         if (pSequence == NULL)
             return;
+#ifndef MS2_GMS2
         float fOffset = Unk_SeqAccess::FUN_140a53fa0(pSequence) + m_fLoopStart * (1.0f / Unk_SeqAccess::FUN_140a53f80(pSequence));
+#else   // MS2_GMS2
+        float fOffset = m_fLoopStart / Unk_SeqAccess::FUN_140a53f80(pSequence) + Unk_SeqAccess::FUN_140a53fa0(pSequence);
+#endif  // !MS2_GMS2
         pSequence->SetOffset(fOffset);
         FUN_1417f1a90();
         if (pPC != NULL)
@@ -1530,7 +1881,7 @@ void StateSkill::FUN_1417ed7f0()
         if (pMove->IsActionKeyPressed(0x493e1))
             m_b110 = true;
     }
-    if (m_spRecord->m_spSkill->m_bContinue)
+    if (m_spRecord->m_spSkill->m_bContinue /*GMS2 m_basic.m_kinds.m_bContinue*/)
     {
         CSkillRecord* pRecord = m_spRecord.operator->();
         if (static_cast<Unk_SsMove*>(pMyPC->FUN_14166d240())->IsKeyDown(pRecord->m_nA4))
@@ -1565,10 +1916,28 @@ MS2_REPLACE_METHOD(0x1417ed7f0, StateSkill, FUN_1417ed7f0, 1061, 0x9F13DD5B);
 // @0x1417f0ec0
 float StateSkill::FUN_1417f0ec0()
 {
+#ifndef MS2_GMS2
     float fScale = 1.0f;
     if (m_spRecord == NULL)
         return 1.0f;
     return fScale;
+#else   // MS2_GMS2
+    float fScale = 1.0f;
+    if (m_spRecord != NULL)
+    {
+        PC* pPC = static_cast<PC*>(FUN_1417b8370());
+        if (pPC != NULL)
+        {
+            MS2Ptr<CEquipItem> spWeapon = pPC->GetEquipItemLayer0(5);
+            if (spWeapon != NULL)
+            {
+                int nCategory = spWeapon->GetItemData()->model.category;
+                fScale = TSingleton<CItemDataTable>::GetInstance()->GetRevisionRatio(nCategory, m_spRecord->m_spSkill->m_basic.m_stateAttr.m_nSpeedRank);
+            }
+        }
+    }
+    return fScale;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1417f0ec0, StateSkill, FUN_1417f0ec0, 70, 0x113F1B89);
 
@@ -1583,15 +1952,26 @@ void StateSkill::FUN_1417f11d0()
     if (m_spCharge == NULL)
         return;
     int nQueued = pMyPC->GetSkillSystem()->CanUseRechargeSkill(m_spCharge);
+#ifndef MS2_GMS2
     if (nQueued != 0 || IsNearlyEqual(pMyPC->GetSkillSystem()->FUN_141765fe0(m_spCharge->GetSkillId(), 0), 0.0f))
     {
+#else   // MS2_GMS2
+    CSkillRecord* pUsed;
+    if (nQueued != 0 || (pUsed = m_spCharge.get(), IsNearlyEqual(pMyPC->GetSkillSystem()->FUN_141765fe0(pUsed->m_nSkillId, 0), 0.0f)))
+    {
+#endif  // !MS2_GMS2
         m_spCharge->m_n9c = 0;
         if (m_spCharge->m_n98 != 0)
         {
             m_spCharge->SendSkill();
             FUN_1417f1a90();
             FUN_1417f16f0(m_spCharge);
+#ifndef MS2_GMS2
             pMyPC->GetSkillSystem()->FUN_141767990(m_spCharge->GetSkillId(), m_spCharge->GetLevel());
+#else   // MS2_GMS2
+            CSkillRecord* pCharge = m_spCharge.get();
+            pMyPC->GetSkillSystem()->FUN_141767990(pCharge->m_nSkillId, pCharge->m_nLevel);
+#endif  // !MS2_GMS2
             pMyPC->GetSkillSystem()->OnRechargeSkillUsed(m_spRecord);
             NiActorManager* pManager = reinterpret_cast<egmAnimation::AnimationService*>(reinterpret_cast<Unk_SsAnimSvc*>(FUN_141b6f910()))->GetActorManager(m_pOwner->GetEntityID());
             if (pManager != NULL)
@@ -1609,8 +1989,12 @@ void StateSkill::FUN_1417f11d0()
         else
         {
             m_spCharge->m_ptPos = SS_SP(static_cast<const NiPoint3&>(pMyPC->vfunc_18()));
+#ifndef MS2_GMS2
             m_spCharge->m_bAD = m_spCharge->m_spLevel->HasSequenceName();
             pMyPC->vfunc_102(m_spCharge);
+#else   // MS2_GMS2
+            pMyPC->vfunc_102(m_spCharge, m_spCharge->m_spLevel->HasSequenceName() != 0);
+#endif  // !MS2_GMS2
         }
         m_spCharge = 0;
     }
@@ -1631,15 +2015,24 @@ void StateSkill::FUN_1417f16f0(MS2Ptr<CSkillRecord> spRecord)
         return;
     MS2Ptr<SkillData> spSkill = spRecord->m_spSkill;
     MS2Ptr<SkillLevelData> spLevel = spRecord->m_spLevel;
-    if (!spSkill->m_bContinue)
+    if (!spSkill->m_bContinue /*GMS2 m_basic.m_kinds.m_bContinue*/)
         return;
     if (m_b111 && spRecord->m_n98 != 0)
         return;
     float fStart = FUN_141b6fe90(m_pSequence, "loopstart", 1.0f);
     float fEnd = FUN_141b6fe90(m_pSequence, "loopend", 1.0f);
     float fLeft = (fEnd - fStart) / GetSpeed();
+#ifndef MS2_GMS2
     fLeft = fLeft - FUN_14028d280(m_nChargeTick) < 0.0f ? 0.0f : fLeft - FUN_14028d280(m_nChargeTick);
+#else   // MS2_GMS2
+    fLeft = std::max(fLeft - FUN_14028d280(m_nChargeTick), 0.0f);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     pMyPC->GetSkillSystem()->FUN_1417664e0(spRecord->m_nSendTick, spLevel->GetSkillId(), fLeft, 0, 1);
+#else   // MS2_GMS2
+    SkillLevelData* pLevel = spLevel.get();
+    pMyPC->GetSkillSystem()->FUN_1417664e0(spRecord->m_nSendTick, pLevel->m_nSkillId, fLeft, 0, 1);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1417f16f0, StateSkill, FUN_1417f16f0, 782, 0xDA74EBE1);
 
@@ -1703,7 +2096,11 @@ MS2_REPLACE_METHOD(0x1417f4e10, StateSkill, SendSkillMode4, 134, 0x06A14881);
 // @0x1417f4ea0
 float StateSkill::FUN_1417f4ea0(PCBase* pOwner, efd::Point3 kRot)
 {
+#ifndef MS2_GMS2
     efd::Point3 kRad = kRot * 3.1415927f / 180.0f;
+#else   // MS2_GMS2
+    efd::Point3 kRad = kRot * (3.1415927f / 180.0f);
+#endif  // !MS2_GMS2
     efd::Matrix3 kMat;
     kMat.FromEulerAnglesXYZ(kRad.x, kRad.y, kRad.z);
     efd::Point3 kDir;
@@ -1712,7 +2109,11 @@ float StateSkill::FUN_1417f4ea0(PCBase* pOwner, efd::Point3 kRot)
     kDir.Unitize();
     float fCos = kDir.Dot(-efd::Point3::UNIT_Y);
     efd::Point3 kCross = kDir.UnitCross(efd::Point3::UNIT_Z);
+#ifndef MS2_GMS2
     float fYaw = Unk_Acos(fCos) * 180.0f / 3.1415927f;
+#else   // MS2_GMS2
+    float fYaw = Unk_Acos(fCos) * (180.0f / 3.1415927f);
+#endif  // !MS2_GMS2
     float fSide = kCross.Dot(efd::Point3::UNIT_Y);
     if (0.0f < fSide)
         fYaw = 360.0f - fYaw;
@@ -1724,7 +2125,11 @@ MS2_REPLACE_METHOD(0x1417f4ea0, StateSkill, FUN_1417f4ea0, 436, 0xB29DC6F7);
 // @0x1417f5060
 bool StateSkill::CanChainCombo()
 {
+#ifndef MS2_GMS2
     if (m_b111 && (m_b112 || m_nRepeat != 0))
+#else   // MS2_GMS2
+    if (m_b111 && (m_b112 == 1 || m_nRepeat != 0))
+#endif  // !MS2_GMS2
         return false;
     return true;
 }
@@ -1806,9 +2211,13 @@ MS2_REPLACE(0x1417ea310, StateSkill::FUN_1417ea310, 596, 0xA8082E63);
 // @0x1417ea570
 int StateSkill::FUN_1417ea570(PCBase* pOwner, MS2Ptr<CSkillRecord> spRecord, int* pResult)
 {
-    if (spRecord->m_spSkill->IsEmotion())
+    if (spRecord->m_spSkill->IsEmotion /*GMS2 m_basic.m_kinds.HasEmotion*/())
         return FUN_1417eaa50(pOwner, spRecord, pResult);
+#ifndef MS2_GMS2
     else if (spRecord->m_spSkill->FUN_1407e9bd0() != 0)
+#else   // MS2_GMS2
+    else if (spRecord->m_spSkill->m_basic.m_kinds.HasState() != 0)
+#endif  // !MS2_GMS2
         return UseStateSkill(pOwner, spRecord, pResult);
     else if (pOwner->FUN_141675ed0() == 0 || !spRecord->m_spLevel->HasSequenceName())
         return FUN_1417ebc00(pOwner, spRecord, pResult);
@@ -1884,9 +2293,9 @@ int StateSkill::FUN_1417eaa50(PCBase* pOwner, MS2Ptr<CSkillRecord> spRecord, int
     }
     if (pBody != NULL && reinterpret_cast<GameObjectController*>(pBody)->IsJumping())
         return 0;
-    switch (spRecord->m_spSkill->GetMainType())
+    switch (spRecord->m_spSkill->GetMainType /*GMS2 GetEmotionType*/())
     {
-    case 0xe:
+    case 0xe /*GMS2 1*/:
         if (pOwner->FUN_141675ed0())
             break;
         switch (pOwner->GetCurStateId())
@@ -1900,6 +2309,7 @@ int StateSkill::FUN_1417eaa50(PCBase* pOwner, MS2Ptr<CSkillRecord> spRecord, int
         case 0x1e:
             return 0;
         }
+#ifndef MS2_GMS2
         pOwner->FUN_14166ed70(spRecord->GetSkillId());
         if (spRecord->GetSkillId())
         {
@@ -1910,9 +2320,25 @@ int StateSkill::FUN_1417eaa50(PCBase* pOwner, MS2Ptr<CSkillRecord> spRecord, int
             FUN_140710590(packet);
         }
         *pResult = 1;
+#else   // MS2_GMS2
+        pOwner->FUN_14166ed70(spRecord->m_nSkillId);
+        {
+            CString strEmotion = spRecord->m_spSkill->GetEmotion();
+            if (spRecord->m_nSkillId)
+            {
+                COutPacket packet(static_cast<int>(SendOp::Emote), 0);
+                packet.Encode1(2);
+                packet.Encode4(spRecord->m_nSkillId);
+                packet.WriteUnicodeStringA(strEmotion);
+                FUN_140710590(packet);
+            }
+            *pResult = 1;
+        }
+#endif  // !MS2_GMS2
         break;
-    case 0xf:
+    case 0xf /*GMS2 2*/:
     {
+#ifndef MS2_GMS2
         MyPC* pMyPC = efd::DynamicCast<MyPC>(pOwner);
         if (pMyPC == NULL)
         {
@@ -1986,6 +2412,69 @@ int StateSkill::FUN_1417eaa50(PCBase* pOwner, MS2Ptr<CSkillRecord> spRecord, int
         packet.Encode8(pPeer->FUN_141656a80());
         FUN_140710590(packet);
         *pResult = 1;
+#else   // MS2_GMS2
+        MyPC* pMyPC = efd::DynamicCast<MyPC>(pOwner);
+        if (pMyPC == NULL)
+            break;
+        UICoupleActionDialog* pDialog = FindCoupleActionDialog(0x4f51);
+        if (pDialog == NULL)
+            break;
+        __int64 nPartner = pDialog->GetSelectedCharacterId();
+        PCBase* pPeer = (PCBase*)reinterpret_cast<void*>(WorldService::GetInstance()->FUN_141bd1530(nPartner));
+        if (pPeer == NULL)
+            break;
+        if (reinterpret_cast<CBuddyManager*>(((void*)TSingleton<CBuddyManager>::GetInstance()))->FUN_140ae51b0(nPartner) != 0)
+        {
+            ShowSystemNotice(FormatStringId<CStringW>(0xd0b, pPeer->vfunc_77()), 1, 1);
+            break;
+        }
+        if (!FUN_140b83ec0())
+        {
+            FUN_141275260(0xd09, 1, 1);
+            break;
+        }
+        if (pMyPC->IsInCubeMode() == 1)
+        {
+            FUN_141275260(0xd08, 1, 1);
+            break;
+        }
+        if (pMyPC->FUN_141675ed0() == 1)
+        {
+            FUN_141275260(0xd08, 1, 1);
+            break;
+        }
+        if (!FUN_140b83f60(pMyPC->GetCurStateId()))
+        {
+            FUN_141275260(0xd08, 1, 1);
+            break;
+        }
+        NiPoint3 kMyPos = pMyPC->vfunc_18();
+        if (!FUN_140b84dc0(kMyPos))
+        {
+            FUN_141275260(0xd08, 1, 1);
+            break;
+        }
+        if (!FUN_140b83fa0(kMyPos, pPeer->vfunc_18()))
+        {
+            ShowSystemNotice(FormatStringId<CStringW>(0xd0a, pPeer->vfunc_77()), 1, 1);
+            break;
+        }
+        MS2Ptr<StateCoupleEmotionData> spData(new StateCoupleEmotionData);
+        if (!spData)
+            break;
+        spData->m_nEmotion = spRecord->m_nSkillId;
+        spData->m_nPartnerId = pPeer->GetObjectId();
+        spData->m_nRequesterId = pMyPC->GetObjectId();
+        spData->m_posStart = pPeer->vfunc_18();
+        spData->m_posEnd = pPeer->vfunc_20();
+        pMyPC->vfunc_59(0x3a, spData.get(), 0x93, 1);
+        COutPacket packet(static_cast<int>(SendOp::BuddyEmote), 0);
+        packet.Encode1(0);
+        packet.Encode4(spRecord->m_nSkillId);
+        packet.Encode8(pPeer->FUN_141656a80());
+        FUN_140710590(packet);
+        *pResult = 1;
+#endif  // !MS2_GMS2
         break;
     }
     }
@@ -2003,9 +2492,10 @@ int StateSkill::UseStateSkill(PCBase* pOwner, MS2Ptr<CSkillRecord> spRecord, int
         return 0;
     pMy->FUN_14152e0c0();
     *pResult = 1;
-    int nState = spRecord->m_spSkill->FUN_1407e9bd0();
+    int nState = spRecord->m_spSkill->FUN_1407e9bd0 /*GMS2 GetState*/();
     if (pMy->FUN_141527650(nState) == 0)
         return 0;
+#ifndef MS2_GMS2
     if (nState == 0x26 && pMy->GetClassID() == 0x6200004)
     {
         if (spRecord->FUN_1417599c0() != 0)
@@ -2068,6 +2558,67 @@ int StateSkill::UseStateSkill(PCBase* pOwner, MS2Ptr<CSkillRecord> spRecord, int
         packet.Encode8(spRecord->FUN_1417599c0());
         FUN_140710590(packet);
     }
+#else   // MS2_GMS2
+    if (nState == 0x1e)
+    {
+        if (pMy->GetCurStateId() == 0x1e)
+        {
+            StateGlide* pGlide = static_cast<StateGlide*>(pMy->GetStateMgr()->GetState());
+            if (pGlide->GetMode() == 1)
+            {
+                CSkillRecord* pRecord = spRecord.get();
+                if (pGlide->GetSkillId() == pRecord->m_nSkillId)
+                {
+                    pGlide->FUN_1417df370();
+                    return 0;
+                }
+            }
+        }
+    }
+    if (nState == 0x26 && pMy->GetClassID() == 0x6200004)
+    {
+        // The item is the one the skill was used from, or else the first target item of the skill level.
+        unsigned nItemId = 0;
+        CSkillRecord* pRecord = spRecord.get();
+        if (pRecord->m_spLevel->m_targetItem.m_mapItem.GetCount() > 0)
+            nItemId = pRecord->m_spLevel->m_targetItem.m_mapItem.GetKeyAt(pRecord->m_spLevel->m_targetItem.m_mapItem.GetHeadPosition());
+        MS2Ptr<CItem> spItem;
+        if (pRecord->FUN_1417599c0() != 0)
+            spItem = g_143ab2a90.FindItemByUid(pRecord->FUN_1417599c0());
+        else
+            spItem = g_143ab2a90.FUN_140a5e2e0(nItemId);
+        if (spItem.get() != NULL)
+        {
+            if (reinterpret_cast<Unk_GmsItem*>(spItem.get())->F_1403384c0())
+            {
+                pMy->UseRideeItem(spItem);
+                if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xae) && spRecord->m_nSkillId == 80000227)
+                    *pResult = 0;
+            }
+            else if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x107) && reinterpret_cast<Unk_GmsItem*>(spItem.get())->F_1403384a0())
+            {
+                pMy->FUN_14152aa90(spItem, 0);
+            }
+        }
+    }
+    else
+    {
+        MS2Ptr<StateSkillData> spData(new StateSkillData);
+        spData->m_nSkill = spRecord->m_nSkillId;
+        spData->m_nLevel = spRecord->m_nLevel;
+        pMy->vfunc_59(nState, spData.get(), 0, 1);
+        COutPacket packet(static_cast<int>(SendOp::StateSkill), 0);
+        packet.Encode1(0);
+        packet.Encode8(spRecord->m_nCastId);
+        packet.Encode4(spRecord->m_nTick);
+        packet.Encode4(spRecord->m_nSkillId);
+        packet.Encode2(spRecord->m_nLevel);
+        packet.Encode4(nState);
+        packet.Encode4(CMainSystem::GetInstance()->GetElapsedTime());
+        packet.Encode8(spRecord->FUN_1417599c0());
+        FUN_140710590(packet);
+    }
+#endif  // !MS2_GMS2
     return 0;
 }
 MS2_REPLACE(0x1417eb3a0, StateSkill::UseStateSkill, 2135, 0x4FF54D4C);
@@ -2082,6 +2633,29 @@ int StateSkill::FUN_1417ebc00(PCBase* pOwner, MS2Ptr<CSkillRecord> spRecord, int
     MyPC* pMyPC = efd::DynamicCast<MyPC>(pOwner);
     if (pMyPC == NULL)
         return 0;
+
+#ifdef MS2_GMS2
+    // A skill with a target item calls the pet of that item instead of being cast (feature 0x9d turns it off).
+    if (spRecord->m_spLevel->HasTargetItem())
+    {
+        if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x9d))
+        {
+            CSkillRecord* pRecord = spRecord.get();
+            if (!pRecord->m_spLevel->m_targetItem.m_mapItem.IsEmpty())
+            {
+                int nItemId = pRecord->m_spLevel->m_targetItem.m_mapItem.GetKeyAt(pRecord->m_spLevel->m_targetItem.m_mapItem.GetHeadPosition());
+                MS2Ptr<CItem> spItem;
+                if (pRecord->FUN_1417599c0() != 0)
+                    spItem = g_143ab2a90.FindItemByUid(pRecord->FUN_1417599c0());
+                else
+                    spItem = g_143ab2a90.FUN_140a5e2e0(nItemId);
+                if (spItem.get() != NULL && reinterpret_cast<Unk_GmsItem*>(spItem.get())->F_1403384a0())
+                    pMyPC->FUN_14152aa90(spItem, 0);
+            }
+        }
+        return 0;
+    }
+#endif  // MS2_GMS2
     pMyPC->FUN_14152e0c0();
     {
         int nTick = GetServerTick();
@@ -2100,7 +2674,9 @@ int StateSkill::FUN_1417ebc00(PCBase* pOwner, MS2Ptr<CSkillRecord> spRecord, int
         kPayload.m_nElapsed = TSingleton<CMainSystem>::GetInstance()->GetElapsedTime();
         kPayload.m_bAE = spRecord->m_bAE;
         kPayload.m_n48 = spRecord->FUN_1417599c0();
+#ifndef MS2_GMS2
         kPayload.m_n60 = spRecord->GetCooldownKey();
+#endif  // !MS2_GMS2
         if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xae))
         {
             kPayload.m_bAttached = spRecord->m_nB0 != 0 ? true : false;
@@ -2112,11 +2688,24 @@ int StateSkill::FUN_1417ebc00(PCBase* pOwner, MS2Ptr<CSkillRecord> spRecord, int
         WriteSkillUse(reinterpret_cast<unsigned char*>(&kPayload), packet);
         FUN_140710590(packet);
         Unk_SsHeldItem* pHeld = ((Unk_SsHeldItem*)(reinterpret_cast<PC*>(pMyPC)->GetHeldItem()));
+#ifndef MS2_GMS2
         if (pHeld != NULL && spRecord->m_spSkill->GetMainType() == 4)
         {
             if (SS_ITEMDATA(pHeld)->FUN_14053dc90() == spRecord->GetSkillId())
                 reinterpret_cast<PC*>(pMyPC)->FUN_14165f130(0);
         }
+#else   // MS2_GMS2
+        if (pHeld != NULL)
+        {
+            CSkillRecord* pRecord = spRecord.get();
+            if (pRecord->m_spSkill->GetMainType() == 4)
+            {
+                int nItemSkill = SS_ITEMDATA(pHeld)->FUN_14053dc90();
+                if (nItemSkill == pRecord->m_nSkillId)
+                    reinterpret_cast<PC*>(pMyPC)->FUN_14165f130(0);
+            }
+        }
+#endif  // !MS2_GMS2
         return 1;
     }
     return 0;
@@ -2145,8 +2734,12 @@ MS2Ptr<CSkillRecord> StateSkill::FUN_1417f0230()
         return MS2Ptr<CSkillRecord>(0);
     if (pTarget->GetClassID() != 0x6200028)
         return MS2Ptr<CSkillRecord>(0);
+#ifndef MS2_GMS2
     Unk_InventorySkillRequest kReq(TSingleton<Client::Constants>::GetInstance()->HoldAttackSkillID, 1);
     MS2Ptr<CSkillRecord> spHold = pMyPC->GetSkillSystem()->CreateSkillRecord(kReq);
+#else   // MS2_GMS2
+    MS2Ptr<CSkillRecord> spHold = pMyPC->GetSkillSystem()->CreateSkillRecord(FUN_140463cb0(TSingleton<Client::Constants>::GetInstance()->HoldAttackSkillID), 0, 1, 1, 0, false);
+#endif  // !MS2_GMS2
     if (spHold == NULL)
         return MS2Ptr<CSkillRecord>(0);
     spHold->m_nB0 = m_spRecord->m_nB0;
@@ -2162,7 +2755,7 @@ MS2Ptr<CSkillRecord> StateSkill::FUN_1417f0570(int nKind)
 {
     if (m_spRecord == NULL)
         return MS2Ptr<CSkillRecord>(0);
-    int nAutoChange = m_spRecord->m_spSkill->m_blockB0.m_eAutoChange;
+    int nAutoChange = m_spRecord->m_spSkill /*GMS2 m_spLevel*/->m_blockB0.m_eAutoChange /*GMS2 m_changeSkill.m_eAutoChange*/;
     if (nKind != 0 && nKind != nAutoChange)
         return MS2Ptr<CSkillRecord>(0);
     switch (nAutoChange)
@@ -2183,6 +2776,7 @@ MS2Ptr<CSkillRecord> StateSkill::FUN_1417f0570(int nKind)
     MyPC* pMyPC = FUN_1417b84b0();
     if (pMyPC == NULL)
         return MS2Ptr<CSkillRecord>(0);
+#ifndef MS2_GMS2
     Unk_InventorySkillRequest kReq(m_spRecord->m_spLevel->GetSkillId(), 1);
     kReq.m_nLevel = m_spRecord->m_spLevel->GetLevel();
     pMyPC->FUN_141526c80(kReq.m_nSkillId, kReq.m_nLevel);
@@ -2190,6 +2784,14 @@ MS2Ptr<CSkillRecord> StateSkill::FUN_1417f0570(int nKind)
         && kReq.m_nLevel == m_spRecord->m_spLevel->GetLevel())
         return MS2Ptr<CSkillRecord>(0);
     MS2Ptr<CSkillRecord> spChange = pMyPC->GetSkillSystem()->CreateSkillRecord(kReq);
+#else   // MS2_GMS2
+    int nId = m_spRecord->m_spLevel->GetSkillId();
+    unsigned short nLevel = m_spRecord->m_spLevel->GetLevel();
+    pMyPC->FUN_141526c80(nId, nLevel);
+    if (nId == m_spRecord->m_spLevel->GetSkillId() && nLevel == m_spRecord->m_spLevel->GetLevel())
+        return MS2Ptr<CSkillRecord>(0);
+    MS2Ptr<CSkillRecord> spChange = pMyPC->GetSkillSystem()->CreateSkillRecord(nId, nLevel, 1, 1, 0, false);
+#endif  // !MS2_GMS2
     if (spChange == NULL)
         return MS2Ptr<CSkillRecord>(0);
     if (m_b11d)
@@ -2223,6 +2825,7 @@ void StateSkill::FUN_1417f0940()
     m_b117 = false;
     m_nChainType = 0;
     m_pause.StopPause(m_pOwner);
+#ifndef MS2_GMS2
     int nRepeat = 0;
     CString strSequence("");
     bool bIdleOnEnd = true;
@@ -2248,6 +2851,30 @@ void StateSkill::FUN_1417f0940()
     m_fSpeed = GetMotionSpeedScale(m_pOwner, m_spRecord);
     m_strSequence = strAnim;
     m_pOwner->PlayAnimation((const char*)strName, m_fSpeed, bNoBlend, false);
+#else   // MS2_GMS2
+    SkillMotionData* pMotion = m_spRecord->GetMotionData();
+    m_nRepeat = pMotion->m_property.m_nLoopCount;
+    if (FUN_1417b84b0() == NULL && m_spRecord->m_spLevel->m_combo.m_bChargingSkill)
+        m_nRepeat += 0x14;
+    CString strName(pMotion->m_property.m_strSequenceName);
+    CString strAnim = m_pOwner->FUN_14166dbf0((const char*)strName);
+    bool bNoBlend = m_strSequence == strAnim;
+    if (pMotion->m_property.m_nStartNoneBlendDelay != 0)
+        bNoBlend = true;
+    if (m_spRecord->GetMotionData() != NULL && !m_spRecord->GetMotionData()->m_property.m_bDoesPlayIdleOnSkillEnd)
+        bNoBlend = true;
+    if (m_spRecord->m_spSkill->m_basic.m_kinds.m_eImmediateActive != 0)
+        bNoBlend = true;
+    m_fSpeed = GetMotionSpeedScale(m_pOwner, m_spRecord);
+    m_strSequence = strAnim;
+    m_pOwner->PlayAnimation((const char*)strName, m_fSpeed, bNoBlend, false);
+    m_nHide = pMotion->m_property.m_nHide;
+    if (m_nHide != 0)
+    {
+        m_pOwner->vfunc_109(m_nHide == 0);
+        m_pOwner->vfunc_23(m_nHide);
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1417f0940, StateSkill, FUN_1417f0940, 1044, 0x0BF7F050);
 
@@ -2319,13 +2946,21 @@ void StateSkill::FUN_1417f1a90()
         return;
     float fMove0 = FUN_141b6fe90(m_pSequence, "move0", 1.0f);
     float fMove2 = FUN_141b6fe90(m_pSequence, "move2", 1.0f);
+#ifndef MS2_GMS2
     if (fMove0 == -FLT_MAX && fMove2 == -FLT_MAX)
+#else   // MS2_GMS2
+    if (fMove0 == NiActorManager::INVALID_TIME && fMove2 == NiActorManager::INVALID_TIME)
+#endif  // !MS2_GMS2
         return;
     float fLoopStart = FUN_141b6fe90(m_pSequence, "loopstart", 1.0f);
     float fLoopEnd = FUN_141b6fe90(m_pSequence, "loopend", 1.0f);
+#ifndef MS2_GMS2
     if (fLoopStart == -FLT_MAX || fLoopEnd == -FLT_MAX)
+#else   // MS2_GMS2
+    if (fLoopStart == NiActorManager::INVALID_TIME || fLoopEnd == NiActorManager::INVALID_TIME)
+#endif  // !MS2_GMS2
         return;
-    bool bMove = false;
+    bool /*GMS2 int*/ bMove = false;
     if (fLoopStart <= fMove0 && fMove0 <= fLoopEnd)
     {
         bMove = true;
@@ -2360,10 +2995,14 @@ void StateSkill::StartLoopEffect()
     if (m_nLoopEffectId != 0)
         return;
     SkillMotionData* pMotion = m_spRecord->GetMotionData();
+#ifndef MS2_GMS2
     if (pMotion == NULL || pMotion->m_strLoopKeepEffect.IsEmpty())
+#else   // MS2_GMS2
+    if (pMotion == NULL)
+#endif  // !MS2_GMS2
         return;
     NoticeMessage kTarget;   // C3: was Unk_EffectTarget
-    reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_strName = pMotion->m_strLoopKeepEffect;
+    reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_strName = pMotion->m_strLoopKeepEffect /*GMS2 m_property.m_strLoopKeepEffect*/;
     reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_nKind = reinterpret_cast<Unk_SsWorld*>(WorldService::GetInstance())->GetObjectKind(reinterpret_cast<Unk_WsC_GameObj*>(m_pOwner));
     kTarget.SetActor(m_pOwner->GetObjectId());
     reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_b31 = m_spRecord->FUN_141759a50();
@@ -2376,10 +3015,14 @@ MS2_REPLACE_METHOD(0x1417f1ea0, StateSkill, StartLoopEffect, 309, 0xA356D9CC);
 void StateSkill::PlayLoopEndEffect()
 {
     SkillMotionData* pMotion = m_spRecord->GetMotionData();
+#ifndef MS2_GMS2
     if (pMotion == NULL || pMotion->m_strLoopEndEffect.IsEmpty())
+#else   // MS2_GMS2
+    if (pMotion == NULL)
+#endif  // !MS2_GMS2
         return;
     NoticeMessage kTarget;   // C3: was Unk_EffectTarget
-    reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_strName = pMotion->m_strLoopEndEffect;
+    reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_strName = pMotion->m_strLoopEndEffect /*GMS2 m_property.m_strLoopEndEffect*/;
     reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_nKind = reinterpret_cast<Unk_SsWorld*>(WorldService::GetInstance())->GetObjectKind(reinterpret_cast<Unk_WsC_GameObj*>(m_pOwner));
     kTarget.SetActor(m_pOwner->GetObjectId());
     reinterpret_cast<Unk_EffectTarget&>(reinterpret_cast<Unk_EffectTarget&>(kTarget)).m_b31 = m_spRecord->FUN_141759a50();
@@ -2425,17 +3068,21 @@ void StateSkill::FUN_1417f2150()
     MS2Ptr<SkillData> spSkill = m_spRecord->m_spSkill;
     if (!spSkill)
         return;
-    if (!spSkill->m_bShowCastingBar)
+    if (!spSkill->m_bShowCastingBar /*GMS2 m_basic.m_ui.m_bShowCastingBar*/)
         return;
     if (m_pSequence == NULL)
         return;
     float fLoops = 0.0f;
     do
     {
+#ifndef MS2_GMS2
         SkillMotionData* pMotion = m_spRecord->GetMotionData();
         if (pMotion == NULL)
             break;
         int nLoopCount = pMotion->m_nLoopCount;
+#else   // MS2_GMS2
+        int nLoopCount = m_spRecord->GetMotionData()->m_property.m_nLoopCount;
+#endif  // !MS2_GMS2
         if (nLoopCount == 0)
             break;
         const char* szLoopStart = "loopstart";
@@ -2491,7 +3138,7 @@ void StateSkill::StartCastingBar()
     Unk_CastingParam kParam;
     kParam.m_nDuration = m_nCastDuration;
     kParam.m_str28 = FUN_14028dfa0<CStringW>(CStringW(L"s_action_skill_cating_progress"), CStringTable::GetInstance()->FUN_141811980(4, nSkillId));
-    FUN_1418e0ad0(&kParam, spSkill->m_spParamCastingBar);
+    FUN_1418e0ad0(&kParam, spSkill->m_spParamCastingBar /*GMS2 m_basic.m_ui.m_spParamCastingBar*/);
     pBar->StartCasting(static_cast<ICastingEventListener*>(this), &kParam);
     m_nCastEnd = 0;
     m_nCastDuration = 0;
@@ -2536,8 +3183,8 @@ void StateSkill::FUN_1417f2cb0(float fTime, MS2Ptr<CSkillRecord> spRecord, int n
     NiPoint3 kTop(SS_PT(static_cast<const NiPoint3&>(pOwner->vfunc_20())));
     if (spRecord->FUN_141759f70() == 0)
     {
-        efd::Point3 kOffset = SS_PT(spRecord->GetCurrentAttackData()->m_range.m_pt2c);
-        efd::Point3 kHeight(0, 0, spRecord->GetCurrentAttackData()->m_range.m_f38);
+        efd::Point3 kOffset = SS_PT(spRecord->GetCurrentAttackData()->m_range.m_pt2c /*GMS2 m_range.m_rangeOffset*/);
+        efd::Point3 kHeight(0, 0, spRecord->GetCurrentAttackData()->m_range.m_f38 /*GMS2 m_range.m_fRotateZDegree*/);
         float fAngle = GameObject::DirectionToNegYawRadians(kDir);
         NiMatrix3 kRot;
         kRot.MakeZRotation(fAngle + 3.1415927f);
@@ -2573,6 +3220,10 @@ void StateSkill::PickAttackTargets(Unk_SsTagArray& aTags, const efd::Point3& kDi
         Unk_SocketPtr<CFillTargetContext> spCtx(new CFillTargetContext);
         spCtx->m_pOwner = pOwner;
         spCtx->m_ptOwner = pOwner->vfunc_18();
+
+#ifdef MS2_GMS2
+        spCtx->m_spSkill = spRecord->m_spSkill;
+#endif  // MS2_GMS2
         spCtx->m_spLevel = spRecord->m_spLevel;
         spCtx->m_n60 = 0;
         spCtx->m_nAttack = nAttack;
@@ -2605,7 +3256,11 @@ void StateSkill::PickAttackTargets(Unk_SsTagArray& aTags, const efd::Point3& kDi
     {
         Unk_MagicTagPtr spTag(reinterpret_cast<Unk_FcTag*>(new SkillTargetRecord));
         if (SS_TAG(spTag)->Init(spRecord->m_nCastId, pOwner->GenerateSerialId(), pOwner->GetObjectId(),
+#ifndef MS2_GMS2
                 aPicked[i]->GetObjectId(), spRecord->GetSkillId(), spRecord->GetLevel(),
+#else   // MS2_GMS2
+                aPicked[i]->GetObjectId(), spRecord->m_nSkillId, spRecord->m_nLevel,
+#endif  // !MS2_GMS2
                 spRecord->m_nMotion, SS_SP(kDir), 0, nHit, nAttack, spRecord->m_nSendCount))
         {
             aTags.Add(spTag);
@@ -2629,7 +3284,11 @@ void StateSkill::PickAttackTargets(Unk_SsTagArray& aTags, const efd::Point3& kDi
         {
             Unk_MagicTagPtr spTag(reinterpret_cast<Unk_FcTag*>(new SkillTargetRecord));
             if (SS_TAG(spTag)->Init(spRecord->m_nCastId, pOwner->GenerateSerialId(), pOwner->GetObjectId(),
+#ifndef MS2_GMS2
                     0, spRecord->GetSkillId(), spRecord->GetLevel(), spRecord->m_nMotion, SS_SP(kDir), 0, nHit,
+#else   // MS2_GMS2
+                    0, spRecord->m_nSkillId, spRecord->m_nLevel, spRecord->m_nMotion, SS_SP(kDir), 0, nHit,
+#endif  // !MS2_GMS2
                     nAttack, spRecord->m_nSendCount))
             {
                 aTags.Add(spTag);
@@ -2643,7 +3302,11 @@ void StateSkill::PickAttackTargets(Unk_SsTagArray& aTags, const efd::Point3& kDi
         {
             Unk_MagicTagPtr spTag(reinterpret_cast<Unk_FcTag*>(new SkillTargetRecord));
             if (SS_TAG(spTag)->Init(spRecord->m_nCastId, pOwner->GenerateSerialId(), pOwner->GetObjectId(),
+#ifndef MS2_GMS2
                     0, spRecord->GetSkillId(), spRecord->GetLevel(), spRecord->m_nMotion, SS_SP(kDir), 0, 0,
+#else   // MS2_GMS2
+                    0, spRecord->m_nSkillId, spRecord->m_nLevel, spRecord->m_nMotion, SS_SP(kDir), 0, 0,
+#endif  // !MS2_GMS2
                     nAttack, spRecord->m_nSendCount))
                 aTags.Add(spTag);
         }
@@ -2703,7 +3366,7 @@ void StateSkill::FUN_1417f3e80(int nBounce, ATL::CAtlList<Unk_MagicTagPtr>& lstC
     SkillAttackData* pAttack = spRecord->GetAttackDataAt(nAttack);
     kShape.m_fRadius = pAttack->m_arrow.m_fBounceRadius;
     kShape.m_fHeight = 150.0f;
-    int nKind = pAttack->m_range.m_n44;
+    int nKind = pAttack->m_range.m_n44 /*GMS2 m_range.m_nApplyTarget*/;
     int nType = pAttack->m_arrow.m_nBounceType;
     int nOverlap = pAttack->m_arrow.m_nBounceOverlap;
     MS2Ptr<CDetectContext> spDetect(new CDetectContext);
@@ -2746,7 +3409,12 @@ void StateSkill::FUN_1417f3e80(int nBounce, ATL::CAtlList<Unk_MagicTagPtr>& lstC
                 for (unsigned i = 0; i < spDetect->m_arrTargets.GetCount(); i++)
                 {
                     int nPick = rand() % (int)spDetect->m_arrTargets.GetCount();
+#ifndef MS2_GMS2
                     std::swap(spDetect->m_arrTargets[i], spDetect->m_arrTargets[nPick]);
+#else   // MS2_GMS2
+                    // Only the pointers change places, the counts stay.
+                    std::swap(reinterpret_cast<GameObject*&>(spDetect->m_arrTargets[i]), reinterpret_cast<GameObject*&>(spDetect->m_arrTargets[nPick]));
+#endif  // !MS2_GMS2
                 }
             }
             else
@@ -2775,7 +3443,11 @@ void StateSkill::FUN_1417f3e80(int nBounce, ATL::CAtlList<Unk_MagicTagPtr>& lstC
         Unk_MagicTagPtr spNext(reinterpret_cast<Unk_FcTag*>(new SkillTargetRecord));
         efd::SmartPointer<GameObject> spHit(spDetect->m_arrTargets[0]);
         if (!SS_TAG(spNext)->Init(spRecord->m_nCastId, pOwner->GenerateSerialId(), pOwner->GetObjectId(),
+#ifndef MS2_GMS2
                 spHit->GetObjectId(), spRecord->GetSkillId(), spRecord->GetLevel(), spRecord->m_nMotion,
+#else   // MS2_GMS2
+                spHit->GetObjectId(), spRecord->m_nSkillId, spRecord->m_nLevel, spRecord->m_nMotion,
+#endif  // !MS2_GMS2
                 SS_SP(SS_TAG(spLast)->m_ptDir),
                 spRecord->GetAttackDataAt(nAttack)->m_arrow.m_nBounceCount - nBounce + 1, 0, nAttack, spRecord->m_nSendCount))
             return;
@@ -2789,7 +3461,7 @@ MS2_REPLACE(0x1417f3e80, StateSkill::FUN_1417f3e80, 3372, 0x3C869B16);
 // @0x1417f4bc0
 bool StateSkill::FUN_1417f4bc0(Unk_EffectTarget& kTarget)
 {
-    if (kTarget.m_nKind != 3)
+    if (kTarget.m_nKind != 3 /*GMS2 2*/)
         return false;
     Unk_WsOptional<float>* pRange = reinterpret_cast<Unk_SsWorld*>(WorldService::GetInstance())->GetSightRange();
     if (!*pRange)
@@ -2833,7 +3505,7 @@ public:
     MS2_SS_SLOTS(20, 21, 22, 23, 24) MS2_SS_SLOTS(25, 26, 27, 28, 29) MS2_SS_SLOTS(30, 31, 32, 33, 34)
     MS2_SS_SLOTS(35, 36, 37, 38, 39) MS2_SS_SLOTS(40, 41, 42, 43, 44) MS2_SS_SLOTS(45, 46, 47, 48, 49)
     MS2_SS_SLOTS(50, 51, 52, 53, 54) MS2_SS_SLOTS(55, 56, 57, 58, 59) MS2_SS_SLOTS(60, 61, 62, 63, 64)
-    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67 /*GMS2 vfunc_67(); virtual void gms_slot_68*/();
 #undef MS2_SS_SLOTS
     virtual bool vfunc_68(efd::Point3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };
@@ -2854,23 +3526,36 @@ void StateSkill::FUN_1417edc20(double fTime)
     if (m_n10 == 0x3c)
         return;
     int bMoveInput = 1;
-    if (m_spRecord->m_spSkill->m_bMovingInMovekey && IsNearlyEqual(m_spRecord->GetRemainingDuration(), 0.0f))
+    if (m_spRecord->m_spSkill->m_bMovingInMovekey /*GMS2 m_basic.m_stateAttr.m_bMovingInMovekey*/ && IsNearlyEqual(m_spRecord->GetRemainingDuration(), 0.0f))
         bMoveInput = 0;
+#ifndef MS2_GMS2
     m_bMoved = m_pMotion->vfunc_5(fTime);
+#else   // MS2_GMS2
+    m_pMotion->vfunc_5(fTime);
+#endif  // !MS2_GMS2
     Vector3 kDelta = m_pMotion->vfunc_3();
+#ifndef MS2_GMS2
     unsigned nIgnoreGroups = 0;
     SkillMotionData* pMotion = m_spRecord->GetMotionData();
     if (pMotion != NULL)
         nIgnoreGroups = pMotion->m_nIgnoreCollisionGroups;
     m_bMoved |= reinterpret_cast<Unk_SsOwnerSlots*>(m_pOwner)->vfunc_68(reinterpret_cast<const efd::Point3&>(kDelta), fTime, 0, nIgnoreGroups, m_pMotion->vfunc_6());
-    if ((m_spRecord->m_spSkill->m_nMoveType == 2 || m_spRecord->m_spSkill->m_nMoveType == 3) && bMoveInput == 1)
+#else   // MS2_GMS2
+    unsigned nIgnoreGroups = m_spRecord->GetMotionData()->m_property.m_nIgnoreCollisionGroups;
+    reinterpret_cast<Unk_SsOwnerSlots*>(m_pOwner)->vfunc_68(reinterpret_cast<const efd::Point3&>(kDelta), fTime, 0, nIgnoreGroups, m_pMotion->vfunc_6());
+#endif  // !MS2_GMS2
+    if ((m_spRecord->m_spSkill->m_nMoveType /*GMS2 m_basic.m_stateAttr.m_nMoveType*/ == 2 || m_spRecord->m_spSkill->m_nMoveType /*GMS2 m_basic.m_stateAttr.m_nMoveType*/ == 3) && bMoveInput == 1)
     {
         float fYaw = m_pOwner->GetTargetYaw();
         efd::Point3 kDir = m_pOwner->CalcMoveDirectionNoYaw(m_pOwner->FUN_14123c360());
         efd::Point3 kStep = kDir * m_pOwner->vfunc_95() * (float)fTime;
-        if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xca) && m_spRecord->m_spSkill->m_nMoveType == 2)
+        if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xca) && m_spRecord->m_spSkill->m_nMoveType /*GMS2 m_basic.m_stateAttr.m_nMoveType*/ == 2)
             m_pOwner->SetTargetYaw(fYaw);
+#ifndef MS2_GMS2
         m_bMoved = m_bMoved | reinterpret_cast<Unk_SsOwnerSlots*>(m_pOwner)->vfunc_68(kStep, fTime, 0, nIgnoreGroups, 0);
+#else   // MS2_GMS2
+        reinterpret_cast<Unk_SsOwnerSlots*>(m_pOwner)->vfunc_68(kStep, fTime, 0, nIgnoreGroups, 0);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x1417edc20, StateSkill, FUN_1417edc20, 1264, 0x125D56A2);
@@ -2907,7 +3592,7 @@ void StateSkill::FUN_1417ee120()
                     if (m_spRecord->m_nB0 != 0)
                         m_spNext = FUN_1417f0230();
                     else
-                        m_spNext = m_pOwner->vfunc_104(true, true, true);
+                        m_spNext = m_pOwner->vfunc_104(true, true /*GMS2 false*/, true);
                     if (m_spNext == NULL)
                     {
                         do
@@ -2915,10 +3600,10 @@ void StateSkill::FUN_1417ee120()
                             MS2Ptr<CSkillRecord> spAuto = FUN_1417f0570(2);
                             if (spAuto == NULL)
                                 break;
-                            if (!spAuto->m_spSkill->m_bKeyIsDown
+                            if (!spAuto->m_spSkill->m_bKeyIsDown /*GMS2 m_basic.m_stateAttr.m_bKeyIsDown*/
                                 && spAuto->m_spSkill->GetId() == m_spRecord->m_spSkill->GetId())
                                 break;
-                            bool bImmediate = spAuto->m_spSkill->m_eImmediateActive != 0 ? true : false;
+                            bool bImmediate = spAuto->m_spSkill->m_eImmediateActive /*GMS2 m_basic.m_kinds.m_eImmediateActive*/ != 0 ? true : false;
                             if (!bImmediate)
                                 break;
                             m_spNext = spAuto;
@@ -2930,17 +3615,30 @@ void StateSkill::FUN_1417ee120()
             }
             if (m_spNext.get() != NULL)
             {
+#ifndef MS2_GMS2
                 if (m_b111 && m_spRecord->m_spSkill->m_blockA4.IsOutputSkill(m_spNext->m_spSkill->GetId()) != 0)
                 {
+#else   // MS2_GMS2
+                CSkillRecord* pNext = m_spNext.get();
+                if (m_b111 && m_spRecord->m_spLevel->m_combo.IsOutputSkill(pNext->m_spSkill->m_nId) != 0)
+                {
+#endif  // !MS2_GMS2
                     FUN_1417f0070();
                 }
                 else
                 {
                     m_pOwner->vfunc_100(m_spNext, 0);
+#ifndef MS2_GMS2
                     m_spNext->m_bAD = false;
                     if ((SkillLevelData*)m_spNext->m_spLevel != NULL)
                         m_spNext->m_bAD = m_spNext->m_spLevel->HasSequenceName();
                     if (!m_pOwner->vfunc_102(m_spNext))
+#else   // MS2_GMS2
+                    int nRemap = 0;
+                    if ((SkillLevelData*)m_spNext->m_spLevel != NULL)
+                        nRemap = m_spNext->m_spLevel->HasSequenceName() != 0;
+                    if (!m_pOwner->vfunc_102(m_spNext, nRemap))
+#endif  // !MS2_GMS2
                         FUN_1417f0070();
                 }
             }
@@ -2952,9 +3650,14 @@ void StateSkill::FUN_1417ee120()
         else if (FUN_1417b8480() != NULL)
         {
             bool bPlaying = false;
+#ifndef MS2_GMS2
             SkillMotionData* pMotion = m_spRecord->GetMotionData();
             if (pMotion != NULL)
                 bPlaying = !pMotion->m_bDoesPlayIdleOnSkillEnd;
+#else   // MS2_GMS2
+            if (m_spRecord->GetMotionData() != NULL && !m_spRecord->GetMotionData()->m_property.m_bDoesPlayIdleOnSkillEnd)
+                bPlaying = true;
+#endif  // !MS2_GMS2
             if (!bPlaying)
                 m_pOwner->vfunc_59(1, NULL, 0, 0);
         }
@@ -2968,6 +3671,7 @@ void StateSkill::FUN_1417ee120()
     {
         if (FUN_1417b8340() != 0)
         {
+#ifndef MS2_GMS2
             Unk_InventorySkillRequest kReq(m_spRecord->GetSkillId(), m_spRecord->GetLevel());
             kReq.m_nCastId = m_spRecord->m_nCastId;
             kReq.m_nMotion = m_spRecord->m_nMotion + 1;
@@ -2977,13 +3681,26 @@ void StateSkill::FUN_1417ee120()
             MS2Ptr<CSkillRecord> spMotion(new CSkillRecord);
             if (!spMotion->Init(kReq))
                 return;
+#else   // MS2_GMS2
+            MS2Ptr<CSkillRecord> spMotion(new CSkillRecord);
+            Vector3 ptRot = m_spRecord->m_ptRot;
+            Vector3 ptDir = m_spRecord->m_ptDir;
+            Vector3 ptPos = reinterpret_cast<const Vector3&>(m_pOwner->vfunc_18());
+            if (!spMotion->Init(GetServerTick(), m_spRecord->m_nCastId, m_spRecord->m_nSkillId, m_spRecord->m_nLevel,
+                    m_spRecord->m_nMotion + 1, ptPos, ptDir, ptRot))
+                return;
+#endif  // !MS2_GMS2
             if (m_spRecord->m_nB0 != 0)
             {
                 spMotion->m_nB0 = m_spRecord->m_nB0;
                 spMotion->m_strB8 = m_spRecord->m_strB8;
             }
+#ifndef MS2_GMS2
             spMotion->m_bAD = spMotion->m_spLevel->HasSequenceName();
             if (!m_pOwner->vfunc_102(spMotion))
+#else   // MS2_GMS2
+            if (!m_pOwner->vfunc_102(spMotion, spMotion->m_spLevel->HasSequenceName() != 0))
+#endif  // !MS2_GMS2
                 FUN_1417f0070();
         }
     }
@@ -2993,17 +3710,17 @@ void StateSkill::FUN_1417ee120()
 MS2_REPLACE_METHOD(0x1417ee120, StateSkill, FUN_1417ee120, 2524, 0x3637A3E5);
 
 // @0x1417eeb10
-void StateSkill::FUN_1417eeb10(bool bChain)
+void StateSkill::FUN_1417eeb10(bool /*GMS2 int*/ bChain)
 {
     if (m_spRecord == NULL)
         return;
     if (m_spRecord->FUN_141759e40() != 0)
         return;
     MS2Ptr<CSkillRecord> spNext(0);
-    if (bChain && m_spRecord->m_nB0 != 0)
+    if (bChain /*GMS2 bChain == 1*/ && m_spRecord->m_nB0 != 0)
         spNext = FUN_1417f0230();
     else
-        spNext = m_pOwner->vfunc_104(bChain, true, true);
+        spNext = m_pOwner->vfunc_104(bChain, true /*GMS2 0*/, true);
     if (spNext == NULL)
         spNext = FUN_1417f0570(0);
     if (spNext == NULL)
@@ -3021,6 +3738,7 @@ MS2_REPLACE_METHOD(0x1417eeb10, StateSkill, FUN_1417eeb10, 587, 0x2D7DDBE8);
 // the chain input, not while a continuing skill keeps its key held, not against the self combo of the motion, and
 // never into the running skill or its combo output.
 // @0x1417eed70
+#ifndef MS2_GMS2
 bool StateSkill::FUN_1417eed70(MS2Ptr<CSkillRecord> spNext)
 {
     if (!spNext->m_spSkill->m_bKeyIsDown && spNext->m_spSkill->GetId() == m_spRecord->m_spSkill->GetId())
@@ -3081,6 +3799,71 @@ bool StateSkill::FUN_1417eed70(MS2Ptr<CSkillRecord> spNext)
     }
     return true;
 }
+#else   // MS2_GMS2
+__forceinline bool StateSkill::FUN_1417eed70(const MS2Ptr<CSkillRecord>& spNext)
+{
+    if (!spNext->m_spSkill->m_basic.m_stateAttr.m_bKeyIsDown && spNext->m_spSkill->m_nId == m_spRecord->m_spSkill->m_nId)
+        return false;
+    m_nChainType = (int)spNext->m_spSkill->m_basic.m_kinds.m_eImmediateActive;
+    if (m_nChainType != 0)
+    {
+        if (spNext->m_spSkill->m_nId == m_spRecord->m_spSkill->m_nId)
+            return false;
+    }
+    else
+    {
+        if (m_spRecord->IsLastMotion() == 0)
+            return false;
+        if (!m_b4a && !m_b114)
+            return false;
+        if (m_spRecord->m_spSkill->m_basic.m_kinds.m_bContinue && IsNearlyEqual(m_fChargeTime, 0))
+        {
+            ATL::CAtlArray<Unk_MyPCKeyId> aKeys;
+            reinterpret_cast<CKeyTable*>(CKeyTable::GetInstance())->FUN_14142c6c0(aKeys, m_spRecord->m_nSkillId);
+            for (unsigned i = 0; i < aKeys.GetCount(); i++)
+            {
+                if (static_cast<Unk_SsMove*>(m_pOwner->FUN_14166d240())->IsKeyDown(aKeys[i]))
+                    return false;
+            }
+        }
+    }
+    if (!m_spRecord->GetMotionData()->m_property.m_strSelfInputCombo.IsEmpty())
+    {
+        if (!m_b114)
+        {
+            if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xdf))
+            {
+                SkillData* pNextSkill = spNext->m_spSkill.get();
+                CSkillRecord* pRecord = m_spRecord.get();
+                if (pNextSkill->m_nId == pRecord->m_spSkill->m_nId)
+                    return false;
+                else if (pRecord->m_spLevel->m_combo.IsOutputSkill(pNextSkill->m_nId) != 0)
+                    return false;
+            }
+            else
+            {
+                if (spNext->m_spSkill->m_nId == m_spRecord->m_spSkill->m_nId)
+                    return false;
+            }
+        }
+        else if (!m_b4a)
+        {
+            if (spNext->m_spSkill->m_nId != m_spRecord->m_spSkill->m_nId)
+                return false;
+        }
+    }
+    if (m_b115)
+    {
+        SkillData* pNextSkill = spNext->m_spSkill.get();
+        CSkillRecord* pRecord = m_spRecord.get();
+        if (pNextSkill->m_nId == pRecord->m_spSkill->m_nId)
+            return false;
+        if (pRecord->m_spLevel->m_combo.IsOutputSkill(pNextSkill->m_nId) != 0)
+            return false;
+    }
+    return true;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1417eed70, StateSkill, FUN_1417eed70, 1830, 0xCD4C5F92);
 
 // Chains the queued cast in the last motion of the running one (on a combo input, a chain type, a held chain or the
@@ -3102,8 +3885,12 @@ void StateSkill::FUN_1417ef4a0()
     int bChain = 1;
     int nNextId = m_spNext->m_spSkill->GetId();
     int nId = m_spRecord->m_spSkill->GetId();
+#ifndef MS2_GMS2
     SkillMotionData* pMotion = m_spRecord->GetMotionData();
     if (pMotion != NULL && !pMotion->m_strSelfInputCombo.IsEmpty())
+#else   // MS2_GMS2
+    if (!m_spRecord->GetMotionData()->m_property.m_strSelfInputCombo.IsEmpty())
+#endif  // !MS2_GMS2
     {
         if ((m_b49 || m_b112) && !m_b116)
         {
@@ -3111,7 +3898,7 @@ void StateSkill::FUN_1417ef4a0()
             {
                 if (nNextId == nId)
                     bChain = 0;
-                else if (m_spRecord->m_spSkill->m_blockA4.IsOutputSkill(nNextId) != 0)
+                else if (m_spRecord->m_spSkill /*GMS2 m_spLevel*/->m_blockA4.IsOutputSkill /*GMS2 m_combo.IsOutputSkill*/(nNextId) != 0)
                     bChain = 0;
             }
             else if (nNextId == nId)
@@ -3125,7 +3912,7 @@ void StateSkill::FUN_1417ef4a0()
             {
                 if (nNextId != nId)
                 {
-                    if (m_spRecord->m_spSkill->m_blockA4.IsOutputSkill(nNextId) == 0)
+                    if (m_spRecord->m_spSkill /*GMS2 m_spLevel*/->m_blockA4.IsOutputSkill /*GMS2 m_combo.IsOutputSkill*/(nNextId) == 0)
                         bChain = 0;
                 }
             }
@@ -3139,19 +3926,19 @@ void StateSkill::FUN_1417ef4a0()
     {
         if (nNextId == nId)
             bChain = 0;
-        else if (m_bLoop && !m_b112 && m_spRecord->m_spSkill->m_blockA4.IsOutputSkill(nNextId) != 0)
+        else if (m_bLoop && !m_b112 && m_spRecord->m_spSkill /*GMS2 m_spLevel*/->m_blockA4.IsOutputSkill /*GMS2 m_combo.IsOutputSkill*/(nNextId) != 0)
             bChain = 0;
     }
     if (m_b115)
     {
         if (nNextId == nId)
             bChain = 0;
-        if (m_spRecord->m_spSkill->m_blockA4.IsOutputSkill(nNextId) != 0)
+        if (m_spRecord->m_spSkill /*GMS2 m_spLevel*/->m_blockA4.IsOutputSkill /*GMS2 m_combo.IsOutputSkill*/(nNextId) != 0)
             bChain = 0;
     }
     if (!m_b11e)
     {
-        int eAuto = m_spRecord->m_spSkill->m_blockB0.m_eAutoChange;
+        int eAuto = m_spRecord->m_spSkill /*GMS2 m_spLevel*/->m_blockB0.m_eAutoChange /*GMS2 m_changeSkill.m_eAutoChange*/;
         if (eAuto != 0)
         {
             MyPC* pMy = static_cast<MyPC*>(reinterpret_cast<Unk_SsWorld*>(WorldService::GetInstance())->GetLocalPlayer());
@@ -3169,6 +3956,7 @@ void StateSkill::FUN_1417ef4a0()
     {
         m_pOwner->vfunc_100(m_spNext, 0);
         MyPC* pMy = static_cast<MyPC*>(reinterpret_cast<Unk_SsWorld*>(WorldService::GetInstance())->GetLocalPlayer());
+#ifndef MS2_GMS2
         if (pMy != NULL && m_spNext->m_nA8 != 0)
             pMy->GetSkillSystem()->FUN_141765a70(m_spNext->m_nA8);
         m_spNext->m_bAD = false;
@@ -3178,6 +3966,20 @@ void StateSkill::FUN_1417ef4a0()
             m_spRecord->FUN_141759fc0();
         StopCastingBar(true);
         if (m_pOwner->vfunc_102(m_spNext))
+#else   // MS2_GMS2
+        if (pMy != NULL && m_spNext->m_nA8 != 0)
+        {
+            int nError = 0;
+            pMy->GetSkillSystem()->FUN_141765a70(m_spNext->m_nA8, &nError);
+        }
+        int nRemap = 0;
+        if (m_spNext.get() != 0 && (SkillLevelData*)m_spNext->m_spLevel != NULL)
+            nRemap = m_spNext->m_spLevel->HasSequenceName() != 0;
+        if (nRemap)
+            m_spRecord->FUN_141759fc0();
+        StopCastingBar(true);
+        if (m_pOwner->vfunc_102(m_spNext, nRemap))
+#endif  // !MS2_GMS2
             m_spNext = 0;
     }
 }

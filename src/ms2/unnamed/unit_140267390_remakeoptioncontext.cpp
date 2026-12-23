@@ -45,11 +45,20 @@ public:
     int m_value1c;                      // +0x1c
     __int64 m_value20;                  // +0x20
     MS2Ptr<CItemOption> m_option28;     // +0x28
+#ifndef MS2_GMS2
     MS2Ptr<CItemOption> m_option38;     // +0x38
     int m_value48;                      // +0x48
     int m_value4c;                      // +0x4c
     std::vector<Unk_RemakeLockOpt> m_list50;    // +0x50 (C3 #13: was Unk_RemakeOptionList50)
     std::vector<MS2Ptr<Probability::LogContext> > m_list68;    // +0x68 (C3: was Unk_RemakeOptionList68)
+#else   // MS2_GMS2
+    __int64 m_value38;                  // +0x38 (meaning open)
+    MS2Ptr<CItemOption> m_option38;     // +0x40
+    int m_value48;                      // +0x50
+    int m_value4c;                      // +0x54
+    __int64 m_value58;                  // +0x58 (meaning open)
+    Unk_RemakeLockPairsPtr m_list50;    // +0x60 the locked options
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(RemakeOptionContext, 0x80);
 MS2_CHECK_OFFSET(RemakeOptionContext, m_option28, 0x28);
@@ -72,7 +81,10 @@ RemakeOptionContext::RemakeOptionContext(const RemakeOptionContext& other)
     m_value48 = other.m_value48;
     m_value4c = other.m_value4c;
     m_list50 = other.m_list50;
+#ifndef MS2_GMS2
     m_list68 = other.m_list68;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 
 // @0x1402675b0
@@ -80,5 +92,8 @@ RemakeOptionContext::~RemakeOptionContext()
 {
     m_option28 = 0;
     m_option38 = 0;
+#ifndef MS2_GMS2
     m_list68.clear();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }

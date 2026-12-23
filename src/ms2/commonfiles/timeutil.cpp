@@ -460,7 +460,7 @@ int GetWeekOfMonth(int year, int month, int day) {
     return (day - 2 + dayOfWeek) / 7 + 1;
 }
 // @0x14086b590
-__int64 GetWeekOfYear(int year, int month, int day) {
+__int64 /*GMS2 int*/ GetWeekOfYear(int year, int month, int day) {
     CMsTime first(year, 1, 1, 0, 0, 0);
     CMsTime date(year, month, day, 0, 0, 0);
     ATL::CTimeSpan span = date - first;
@@ -558,9 +558,9 @@ unsigned MsToMinutes(unsigned ms) { return ms / 60000; }
 // @0x14086be10
 int SecondsToMs(int seconds) { return seconds * 1000; }
 // @0x14086be30
-__int64 FloatSecondsToMs(float seconds) { return (__int64)(seconds * 1000.0f); }
+__int64 /*GMS2 unsigned*/ FloatSecondsToMs(float seconds) { return (__int64)(seconds * 1000.0f); }
 // @0x14086be50
-__int64 DoubleSecondsToMs(double seconds) { return (__int64)(seconds * 1000.0); }
+__int64 /*GMS2 unsigned*/ DoubleSecondsToMs(double seconds) { return (__int64)(seconds * 1000.0); }
 // @0x14086be70
 unsigned SecondsToDays(int seconds) { return seconds / 86400; }
 // @0x14086be90

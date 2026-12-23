@@ -163,7 +163,20 @@ CStringW GetStringCommonByKey(const CStringW& key);
 CStringW FUN_14083bab0(const CMsTime& time, CStringW strSep);
 CString FUN_14016a600(const wchar_t*, int);             // narrow copy of a wide string
 void ParseIntArray(CStringW&, ATL::CAtlArray<int>&, const wchar_t*);
+#ifndef MS2_GMS2
 namespace Common { template <class T> int FindElement(const ATL::CAtlArray<T>& arr, const T& v); }
+#else   // MS2_GMS2
+namespace Common
+{
+template <class T> __forceinline int FindElement(const ATL::CAtlArray<T>& arr, const T& v)   // index of the value, -1 = absent
+{
+    for (int i = 0; i < (int)arr.GetCount(); i++)
+        if (arr[i] == v)
+            return i;
+    return -1;
+}
+}
+#endif  // !MS2_GMS2
 void FUN_140710590(COutPacket&);
 
 void FUN_1422bcea0(Scaleform::GFx::Value* pValue, const wchar_t* sz);
@@ -229,7 +242,9 @@ UILongTermAttendGiftDialog::UILongTermAttendGiftDialog()
     : m_178(0)
 {
     SetTweenEnabled(1);
+#ifndef MS2_GMS2
     FUN_141926980(false);
+#endif  // !MS2_GMS2
     reinterpret_cast<NotifySystem*>(FUN_140939a10())->RegisterNotify(L"NotifyGameStart", Delegate<void(NotifyObject*)>(this, &UILongTermAttendGiftDialog::SendEventRewardMode27));
 }
 

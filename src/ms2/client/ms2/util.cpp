@@ -121,6 +121,7 @@ class MS2StandardMaterial { public: static const NiRTTI ms_RTTI; };
 struct Unk_Colc { float x, y, z; };   // an rgb view; its out-of-line ctor 0x140a56db0 is Unk_Vec3Cli(float, float, float)
 
 // Depth-first walker over a scene graph (0x38 bytes; unrecovered class).
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -131,6 +132,9 @@ public:
 private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 void* FUN_1414d3ff0(void* pQueue);                                  // number of pending nodes
 struct Unk_OlpList;
 // 0x1414d4a50 = CAtlList<NiAVObject*>::RemoveHead (ms2outlinepreprocessor.cpp)
@@ -218,7 +222,7 @@ int FUN_141b6db40(size_t nSize)
     }
     DAT_143af7d44 = 1;
     if (DAT_143ab0248 == 0) {
-        DAT_143af7e00.FUN_140d53570(FUN_14028dc80(0xb22));
+        DAT_143af7e00.FUN_140d53570(FUN_14028dc80(0xb22 /*GMS2 0xb3c*/));
         reinterpret_cast<Unk_UtilErrorDialog&>(DAT_143af7e00).SetKText(FUN_14028dc80(0xb24));
         if (DAT_143af7e00.DoModal() == -1) {
             FUN_141b6fcf0(GetStringCommon(0xb24), L"Error", 0x10);
@@ -1316,7 +1320,11 @@ struct Unk_ClientConfig;
 class Unk_ConstVal;
 int FUN_14025a620(Unk_ConstVal* pVal);
 struct Unk_ClientConfig { char m_pad_00[0x2b28]; char m_kLimit; };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 
 // @0x141b71c00
 int FUN_141b71c00(unsigned short nValue)

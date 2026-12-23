@@ -147,6 +147,11 @@
 #include "ms2/client/ms2/skillsystem.h"
 #include "ms2/commonfiles/dynamicactiondata.h"
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/jobsystem.h"
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 
 class ASDialog : public ASDisplayObject {};
@@ -168,9 +173,14 @@ void FUN_140710590(COutPacket& packet);                     // send
 
 // @0x140bebfb0
 UICoupleActionDialog::UICoupleActionDialog()
+#ifndef MS2_GMS2
     : m_178(0), m_1a8()
 {
     m_5c = 1;
+#else   // MS2_GMS2
+    : m_178(0)
+{
+#endif  // !MS2_GMS2
     SetTweenEnabled(1);
 }
 
@@ -187,10 +197,13 @@ int UICoupleActionDialog::vfunc_65()
     if (UIDialog::vfunc_65() == 0)
         return 0;
     m_178 = 0;
+#ifndef MS2_GMS2
     m_180.clear();
     m_1a8.Empty();
     m_1a0 = false;
     m_1a1 = false;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     return 1;
 }
 MS2_REPLACE_METHOD(0x140BEC0C0, UICoupleActionDialog, vfunc_65, 116, 0x318F82FC);
@@ -202,7 +215,10 @@ void UICoupleActionDialog::vfunc_67()
     MyPC* pPlayer = static_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pPlayer != 0)
         ((class CSkillSystem*)(class CSkillSystem*)(pPlayer->GetSkillSystem()))->FUN_141769280();
+#ifndef MS2_GMS2
     m_180.clear();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140BEC140, UICoupleActionDialog, vfunc_67, 87, 0xDB363257);
 
@@ -226,6 +242,7 @@ void UICoupleActionDialog::OnLoadInit()
 }
 MS2_REPLACE_METHOD(0x140BEC200, UICoupleActionDialog, OnLoadInit, 233, 0xC19CC640);
 
+#ifndef MS2_GMS2
 // @0x140bec2f0
 void UICoupleActionDialog::OnLoadComplete()
 {
@@ -237,12 +254,17 @@ void UICoupleActionDialog::OnLoadComplete()
     }
 }
 MS2_REPLACE_METHOD(0x140BEC2F0, UICoupleActionDialog, OnLoadComplete, 369, 0xCE6E4FB0);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140bec470
 void UICoupleActionDialog::vfunc_26()
 {
     UIDialog::vfunc_26();
+#ifndef MS2_GMS2
     reinterpret_cast<MS2Ptr<Unk_CoupleInput>&>(m_190).AssignRaw(0);   // the exe calls the twin at 0x140bf1810
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     ((class NotifySystem*)FUN_140939a10())->UnregisterNotify(CStringW(L"NotifyLearnEmotion"), Delegate<void(NotifyObject*)>(this, &UICoupleActionDialog::FUN_140becea0));
 }
 MS2_REPLACE_METHOD(0x140BEC470, UICoupleActionDialog, vfunc_26, 244, 0x258ACD36);
@@ -252,6 +274,7 @@ int UICoupleActionDialog::vfunc_13()
 {
     if (vfunc_55() != 0)
         return 0;
+#ifndef MS2_GMS2
     if (UIDialog::vfunc_13() != 0)
         return 1;
     if (((class Unk_CoupleInputState*)FUN_14025e7c0())->WasKeyPressed(0x1c, 0, 0) != 0) {
@@ -267,6 +290,8 @@ int UICoupleActionDialog::vfunc_13()
             }
         }
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     return UIDialog::vfunc_13();
 }
 MS2_REPLACE_METHOD(0x140BEC570, UICoupleActionDialog, vfunc_13, 488, 0x3C8B1F60);
@@ -305,6 +330,7 @@ int UICoupleActionDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::V
             FUN_140bed1f0(nEmotion);
             vfunc_67();
         }
+#ifndef MS2_GMS2
     } else if (_stricmp(szMethod, "onFavoriteSort") == 0) {
         ASData data;
         if (data.SetArgsIfAny(pArgs, nArgs) == 0)
@@ -344,6 +370,8 @@ int UICoupleActionDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::V
             return 0;
         CStringW strSearch = data.FUN_1422b8f40();
         SetSearchText(strSearch);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     } else if (_stricmp(szMethod, "onFocusIn") == 0) {
     } else {
         _stricmp(szMethod, "onFocusOut");
@@ -359,15 +387,19 @@ void UICoupleActionDialog::FUN_140becea0(NotifyObject* pNotify)
 }
 MS2_REPLACE_METHOD(0x140BECEA0, UICoupleActionDialog, FUN_140becea0, 29, 0x8497AE67);
 
+#ifndef MS2_GMS2
 // @0x140beced0
 void UICoupleActionDialog::FUN_140beced0(const Scaleform::GFx::FunctionHandler::Params& params)
 {
 }
 MS2_REPLACE_METHOD(0x140BECED0, UICoupleActionDialog, FUN_140beced0, 11, 0x02239C70);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140becef0
 void UICoupleActionDialog::FUN_140becef0()
 {
+#ifndef MS2_GMS2
     m_180.clear();
     ASDialog* pDlg = dynamic_cast<ASDialog*>(static_cast<AScript*>(m_30));
     if (pDlg == 0) return;
@@ -389,6 +421,35 @@ void UICoupleActionDialog::FUN_140becef0()
         FUN_140bed8a0();
     else
         FUN_140bed2d0();
+#else   // MS2_GMS2
+    int nFocus = 0;
+    ASDialog* pDlg = dynamic_cast<ASDialog*>(static_cast<AScript*>(m_30));
+    if (pDlg == 0) return;
+    ASArray actions(2);
+    MyPC* pPlayer = static_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
+    if (pPlayer == 0) return;
+    ATL::CAtlArray<Unk_Emotion> list;
+    pPlayer->GetSkillSystem()->GetValidEmotions(reinterpret_cast<ATL::CAtlArray<CSkillSystem::stEmotion>&>(list));
+    for (size_t i = 0; i < list.GetCount(); i++) {
+        unsigned int nId = list[i].m_id;
+        int nNew = list[i].m_isNew;
+        SkillData* pSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nId);
+        if (pSkill == 0) continue;
+        if (!GetSkillKind(pSkill)->IsCoupleAction()) continue;
+        if (nNew != 0)
+            nFocus = nId;
+        CString strName = GetSkillName(pSkill);
+        ASObj action(2);
+        action.SetMemberUInt("id", nId);
+        action.SetIntMember("isNew", nNew);
+        action.SetStringMember("iconPath", pSkill->m_basic.m_ui.m_strIcon);
+        actions.PushObj(action);
+    }
+    PadEntriesToGrid(actions);
+    pDlg->InvokeWithArray("buildActions", actions);
+    if (nFocus != 0)
+        SetFocusByEmotion(nFocus);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140BECEF0, UICoupleActionDialog, FUN_140becef0, 621, 0x38B953F4);
 
@@ -405,10 +466,15 @@ MS2_REPLACE_METHOD(0x140BED170, UICoupleActionDialog, SetFocusByEmotion, 117, 0x
 void UICoupleActionDialog::FUN_140bed1f0(int nEmotion)
 {
     WorldService* pWorld = WorldService::GetInstance();
+#ifndef MS2_GMS2
     if (pWorld == 0) {
         MS2_ASSERT_AT(0x209, "pWorldService" && 0);
         return;
     }
+#else   // MS2_GMS2
+    if (pWorld == 0)
+        return;
+#endif  // !MS2_GMS2
     MyPC* pPlayer = static_cast<MyPC*>(pWorld->GetLocalPlayer());
     if (pPlayer == 0)
         return;
@@ -426,6 +492,7 @@ void UICoupleActionDialog::SetSelectedCharacter(unsigned __int64 nSelection)
 }
 MS2_REPLACE_METHOD(0x140BED2A0, UICoupleActionDialog, SetSelectedCharacter, 28, 0x3CC3BB9E);
 
+#ifndef MS2_GMS2
 // Sort orders of the emotion pages (the comparators live in the skill system unit).
 struct Unk_EmotionLess { bool operator()(const MS2Ptr<Unk_Emotion>& a, const MS2Ptr<Unk_Emotion>& b) const; };   // 0x141764570
 struct Unk_EmotionGreater { bool operator()(const MS2Ptr<Unk_Emotion>& a, const MS2Ptr<Unk_Emotion>& b) const; };   // 0x141764410
@@ -482,7 +549,7 @@ void UICoupleActionDialog::FUN_140bed2d0()
         ASObj action(2);
         action.SetMemberUInt("id", nId);
         action.SetIntMember("isNew", nNew);
-        action.SetStringMember("iconPath", pSkill->m_strIcon);
+        action.SetStringMember("iconPath", pSkill->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/);
         action.SetBoolMember("isFavorite", bFavorite);
         actions.PushObj(action);
     }
@@ -545,7 +612,7 @@ void UICoupleActionDialog::FUN_140bed8a0()
         ASObj action(2);
         action.SetMemberUInt("id", nId);
         action.SetIntMember("isNew", nNew);
-        action.SetStringMember("iconPath", pSkill->m_strIcon);
+        action.SetStringMember("iconPath", pSkill->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/);
         action.SetBoolMember("isFavorite", bFavorite);
         actions.PushObj(action);
     }
@@ -565,6 +632,8 @@ void UICoupleActionDialog::SetSearchText(CStringW strSearch)
     FUN_140becef0();
 }
 MS2_REPLACE_METHOD(0x140BEDE70, UICoupleActionDialog, SetSearchText, 124, 0x23F3ADE0);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140bedf00
 CStringW UICoupleActionDialog::GetEmotionKeywords(unsigned int nEmotion)
@@ -589,11 +658,20 @@ float Ceil(float f)
     return __imp_ceilf(f);
 }
 
+#ifdef MS2_GMS2
+#pragma intrinsic(ceilf)   // expanded in this unit
+#endif  // MS2_GMS2
+
 // @0x140bee040
 void UICoupleActionDialog::PadEntriesToGrid(ASArray& arr)
 {
+#ifndef MS2_GMS2
     int nRounded = (int)(Ceil((float)arr.GetLength() / 6.0f) * 6.0f);
     int nMissing = (nRounded > 0x1e ? nRounded : 0x1e) - arr.GetLength();
+#else   // MS2_GMS2
+    int nRounded = (int)(ceilf((float)arr.GetLength() / 5.0f) * 5.0f);
+    int nMissing = (nRounded > 0x14 ? nRounded : 0x14) - arr.GetLength();
+#endif  // !MS2_GMS2
     if (nMissing < 0)
         return;
     for (int i = 0; i < nMissing; i++) {

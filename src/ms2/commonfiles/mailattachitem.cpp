@@ -5,6 +5,10 @@
 // MS2-RANGE: 0x14068f630-0x140693e60 .text$mn
 // MS2-GUESS-LOOKALIKES
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\mailattachitem.cpp"
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_MAILATTACH_IMPL     // this unit holds the attachment pointer's bodies
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 
 #include <atlcoll.h>
@@ -33,7 +37,9 @@ Unk_MailAttachPtr::Unk_MailAttachPtr() { p = 0; }
 Unk_MailAttachPtr::Unk_MailAttachPtr(int) { p = 0; }
 Unk_MailAttachPtr::Unk_MailAttachPtr(CMailAttachItem* value) { p = value; AddRef(); }
 Unk_MailAttachPtr::Unk_MailAttachPtr(const Unk_MailAttachPtr& o) { p = o.p; AddRef(); }
+#ifndef MS2_GMS2
 Unk_MailAttachPtr::Unk_MailAttachPtr(Unk_MailAttachPtr&& o) { p = o.p; o.p = 0; }
+#endif  // !MS2_GMS2
 Unk_MailAttachPtr::~Unk_MailAttachPtr() { Release(); }
 Unk_MailAttachPtr& Unk_MailAttachPtr::operator=(const Unk_MailAttachPtr& o)
 {

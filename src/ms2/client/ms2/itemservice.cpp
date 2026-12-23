@@ -524,7 +524,11 @@ void ResizeItemSlotBag(ItemSlotBag* pBag, int nCount)
         pBag->ClearSlots();
         return;
     }
+#ifndef MS2_GMS2
     int nOld = (int)pBag->m_slots.size();
+#else   // MS2_GMS2
+    int nOld = (int)pBag->m_slots.GetCount();
+#endif  // !MS2_GMS2
     if (nCount > nOld)
     {
         int nStart = nOld;
@@ -539,11 +543,19 @@ void ResizeItemSlotBag(ItemSlotBag* pBag, int nCount)
         for (int i = nLast; i >= nCount; i--)
             pBag->RemoveSlot(i);
     }
+#ifndef MS2_GMS2
     if (pBag->m_slots.empty())
         return;
     for (auto kv : pBag->m_slots)
     {
         ItemInfoSlot* pSlot = CastToItemInfoSlot(reinterpret_cast<NotifyContext::BindData *>(pBag->GetSlotByName(kv.second)));
+#else   // MS2_GMS2
+    if (pBag->m_slots.IsEmpty())
+        return;
+    for (POSITION pos = pBag->m_slots.GetHeadPosition(); pos != NULL; pBag->m_slots.GetNext(pos))
+    {
+        ItemInfoSlot* pSlot = CastToItemInfoSlot(reinterpret_cast<NotifyContext::BindData *>(pBag->GetSlotByName(pBag->m_slots.GetAt(pos)->m_value)));
+#endif  // !MS2_GMS2
         if (pSlot == 0)
             continue;
         int nIndex = pSlot->GetIndex();

@@ -47,3 +47,12 @@ MS2_CHECK_SIZE(UISkillPreviewDialog, 0x198);
 MS2_CHECK_OFFSET(UISkillPreviewDialog, m_avatar, 0x180);
 MS2_CHECK_OFFSET(UISkillPreviewDialog, m_skill, 0x190);
 MS2_CHECK_OFFSET(UISkillPreviewDialog, m_level, 0x194);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_IUIAvatarEventListener__ctor
+inline IUIAvatarEventListener::IUIAvatarEventListener()
+{
+}
+#endif
+#endif  // MS2_GMS2

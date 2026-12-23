@@ -132,19 +132,71 @@ public:
     CMsTime m_eventEnd;                                     // +0x140
     CStringA m_strEventCategory;                            // +0x150
     int m_n158;                                             // +0x158
+#ifndef MS2_GMS2
     CStringA m_str160;                                      // +0x160
+#else   // MS2_GMS2
+    static CStringA m_str160;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     bool m_b168;                                            // +0x168
+#else   // MS2_GMS2
+    bool m_b168;                                            // +0x15c in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     int m_n16c;                                             // +0x16c
+#else   // MS2_GMS2
+    static int m_n16c;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     int m_n170;                                             // +0x170
+#else   // MS2_GMS2
+    static int m_n170;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     int m_n174;                                             // +0x174
+#else   // MS2_GMS2
+    static int m_n174;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     CMsTime m_time178;                                      // +0x178
+#else   // MS2_GMS2
+    static CMsTime m_time178;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     CMsTime m_time188;                                      // +0x188
+#else   // MS2_GMS2
+    static CMsTime m_time188;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     CMsTime m_time198;                                      // +0x198
+#else   // MS2_GMS2
+    static CMsTime m_time198;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     int m_n1a8;                                             // +0x1a8
+#else   // MS2_GMS2
+    static int m_n1a8;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     int m_n1ac;                                             // +0x1ac random sale
+#else   // MS2_GMS2
+    static int m_n1ac;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     int m_n1b0;                                             // +0x1b0 random sale rate
+#else   // MS2_GMS2
+    static int m_n1b0;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     int m_n1b4;                                             // +0x1b4
+#else   // MS2_GMS2
+    static int m_n1b4;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     CMsTime m_randomSaleDay;                                // +0x1b8
+#else   // MS2_GMS2
+    static CMsTime m_randomSaleDay;   // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CDBPremiumProduct, 0x1c8);
 MS2_CHECK_OFFSET(CDBPremiumProduct, m_arrc8, 0xc8);
@@ -203,7 +255,11 @@ public:
 
     int m_nBuyCount;                                        // +0x1c8
     int m_nSoldCount;                                       // +0x1cc
+#ifndef MS2_GMS2
     int m_nHomeSoldCount;                                   // +0x1d0
+#else   // MS2_GMS2
+    static int m_nHomeSoldCount;   // not a member in GMS2
+#endif  // !MS2_GMS2
     CRBMap<int, MS2Ptr<CDBPremiumProduct> > m_mapSub;       // +0x1d8
     CRBMap<int, MS2Ptr<CDBPremiumProduct> > m_mapLimit;     // +0x208
 };
@@ -318,11 +374,14 @@ struct CMeratMarketPacket::BuyPacket : public CPtred
     __int64 m_n60;                                          // +0x60
     bool m_b68;                                             // +0x68
     int m_n6c;                                              // +0x6c (byte, 0x11)
+#ifndef MS2_GMS2
     int m_n70;                                              // +0x70
     int m_n74;                                              // +0x74
     int m_n78;                                              // +0x78
     __int64 m_n80;                                          // +0x80
     int m_n88;                                              // +0x88
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CMeratMarketPacket::BuyPacket, 0x90);
 MS2_CHECK_OFFSET(CMeratMarketPacket::BuyPacket, m_n88, 0x88);

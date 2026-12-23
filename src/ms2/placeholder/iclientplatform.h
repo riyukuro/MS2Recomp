@@ -77,6 +77,12 @@ public:
     virtual int vfunc_52(void* a1, int a2) MS2_ICLIENTPLATFORM_PURE;
     virtual int vfunc_53(void* a1, int a2) MS2_ICLIENTPLATFORM_PURE;
     virtual int vfunc_54(CStringW a1, CStringW a2, int a3, CStringW a4) MS2_ICLIENTPLATFORM_PURE;
+
+#ifdef MS2_GMS2
+    virtual void OnDungeonStart() MS2_ICLIENTPLATFORM_PURE;                          // 0x1b8: a dungeon stage starts
+    virtual void OnDungeonEnd() MS2_ICLIENTPLATFORM_PURE;                            // 0x1c0: the stage is dropped
+    virtual void vfunc_gms57() MS2_ICLIENTPLATFORM_PURE;                             // one more slot; its place among the three is a guess
+#endif  // MS2_GMS2
     virtual void vfunc_55(float a1) MS2_ICLIENTPLATFORM_PURE;
     virtual void vfunc_56(int a1) MS2_ICLIENTPLATFORM_PURE;
     virtual void vfunc_57(void* a1) MS2_ICLIENTPLATFORM_PURE;

@@ -65,6 +65,10 @@ class Unk_HoWorld { public: MyPC* GetLocalPlayer(); };               // the loca
 // The house open type (compared as a byte: a scoped enum over unsigned char, as MyPC's house setting).
 enum class Unk_HomeOpenType : unsigned char { Kind0 = 0, Kind1 = 1, Kind2 = 2 };
 CStringW GetStringByKey(CStringW strKey);                            // string table by key
+
+#ifdef MS2_GMS2
+__int64 GetServerTime();
+#endif  // MS2_GMS2
 CString FUN_140223190(int nRow);                                   // the name of a permission row
 int FUN_1418fd280();
 void ShowSystemNotice(const CStringW& str, int a, int b);
@@ -154,7 +158,11 @@ int UIHomeOptionDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Val
                 SetHomeOpenType(nOpenType, CStringW(strPassword));
             }
             for (int i = 0; i < 9; ++i)
+#ifndef MS2_GMS2
                 SetPermissionRow(i, data.PopInt());
+#else   // MS2_GMS2
+                SetPermissionRow(i, static_cast<unsigned char>(data.PopInt()));
+#endif  // !MS2_GMS2
         }
     }
     else if (_stricmp("onKickUser", szMethod) == 0)
@@ -205,8 +213,13 @@ void UIHomeOptionDialog::FUN_140fa97a0()
     if (pPC != 0)
     {
         Unk_BmPtr<UserUGCMapInfo> spHouse(pPC->GetUGCMapInfo());
+#ifndef MS2_GMS2
         if (spHouse.get() != 0)
             SetMemberInt(&obj, "opentype", spHouse->m_n40);
+#else   // MS2_GMS2
+        if (spHouse.get() != 0)
+            obj.SetIntMember("password", spHouse->m_n38 > GetServerTime());   // set until the password runs out
+#endif  // !MS2_GMS2
     }
     {
         efd::SmartPointer<CubeMapInformationService> spService(egf::g_bapiContext.GetSystemServiceAs<CubeMapInformationService>());
@@ -232,11 +245,30 @@ MS2_REPLACE_METHOD(0x140FA97A0, UIHomeOptionDialog, FUN_140fa97a0, 515, 0xB6C067
 // @0x140fa99b0
 void UIHomeOptionDialog::SetHomeOpenType(unsigned char nOpenType, CStringW strPassword)
 {
+#ifndef MS2_GMS2
     if (static_cast<Unk_HomeOpenType>(nOpenType) != Unk_HomeOpenType::Kind1)
         strPassword = L"";
     MyPC* pPC = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC != 0)
         pPC->SendHouseSetting((Unk_MyPCHouseSetting)nOpenType, CStringW(strPassword), 1);
+#else   // MS2_GMS2
+    // The global client asks for a password only with type 1, and sends the type and the password without a third value.
+    if (nOpenType == 1 && strPassword.Compare(L"") == 0)
+        return;
+    MyPC* pPC = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+    if (pPC != 0)
+    {
+        MS2Ptr<UserUGCMapInfo> spHouse(pPC->GetUGCMapInfo());
+        if (spHouse != 0)
+        {
+            COutPacket packet(static_cast<int>(SendOp::RequestCube), 0);
+            packet.WriteUInt8(0x18);
+            packet.WriteUInt8(nOpenType);
+            packet.WriteUnicodeString(strPassword);
+            FUN_140710590(packet);
+        }
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140FA99B0, UIHomeOptionDialog, SetHomeOpenType, 149, 0x7577FED5);
 

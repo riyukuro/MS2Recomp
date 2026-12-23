@@ -59,7 +59,9 @@ public:
     MS2BoxPtr(int);
     MS2BoxPtr(const Unk_BmNewTag&);
     MS2BoxPtr(const MS2BoxPtr& o);
+#ifndef MS2_GMS2
     MS2BoxPtr(MS2BoxPtr&& o);
+#endif  // !MS2_GMS2
     ~MS2BoxPtr();
     MS2BoxPtr& operator=(const MS2BoxPtr& o);
     T* operator->() const;

@@ -127,6 +127,58 @@ public:
     Vector3 FUN_140af8290();
     class CCameraMode* GetTargetMode();
 };
+
+#ifdef MS2_GMS2
+struct Unk_CameraModeView
+{
+    virtual void vfunc_0();
+    virtual int vfunc_1();
+};
+// The type of the current mode, expanded in the image.
+inline int CameraMgr::GetModeType()
+{
+    Unk_CameraModeView* pMode = *(Unk_CameraModeView**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->vfunc_1();
+    return 0;
+}
+// The setting of the current mode, expanded in the image (the null vector without a mode).
+inline float CameraMgr::FUN_140ad4b40()
+{
+    CCameraMode* pMode = *(CCameraMode**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->FUN_140ad4b30();
+    return 0;
+}
+inline float CameraMgr::FUN_140af7f00()
+{
+    CCameraMode* pMode = *(CCameraMode**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->FUN_140af7ef0();
+    return 0;
+}
+inline float CameraMgr::FUN_140af7ea0()
+{
+    CCameraMode* pMode = *(CCameraMode**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->FUN_140af7e90();
+    return 0;
+}
+inline efd::Point3 CameraMgr::FUN_140a17e10()
+{
+    CCameraMode* pMode = *(CCameraMode**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->FUN_1409f2540();
+    return reinterpret_cast<const efd::Point3&>(g_143b01a60);
+}
+inline Vector3 CameraMgr::FUN_140af8290()
+{
+    CCameraMode* pMode = *(CCameraMode**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->FUN_140af8260();
+    return g_143b01a60;
+}
+#endif  // MS2_GMS2
 Unk_CameraSetting* FUN_140947880(CCameraMode* p);
 
 // ---- world service objects ----
@@ -139,6 +191,13 @@ public:
     UIObject* FUN_141371280();
 };
 
+#ifdef MS2_GMS2
+inline UIObject* Unk_CommandUIRef::FUN_141371280()
+{
+    return *(UIObject**)((char*)this + 8);
+}
+#endif  // MS2_GMS2
+
 class UITypingGameDialog : public UIDialog
 {
 public:
@@ -146,15 +205,32 @@ public:
     void SetCountAndLimit(int nA, int nB);
 };
 class UITriggerEditorDialog { public: int LoadTriggerScript(MS2Ptr<CFileBuffer> spBuffer); };   // C3: member view (uitriggereditordialog.h); 0x141b2b7e0 shows a downloaded script
+#ifndef MS2_GMS2
 template <class T> T* Unk_FcDialog(int nId);   // C3: the dialog of a UI id (functioncubeobject.cpp)
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_FcDialog, T, int)
+#endif  // !MS2_GMS2
 class Unk_TrigHintUI : public UITriggerTimerDialog { };
 class UITriggerTimerDialog* FindTimerDialog(int);   // C3: was FUN_140ee6300
 class Unk_TrigTalkUI : public UISidePopupTalk { };
+
+#ifdef MS2_GMS2
+inline SidePopupTalkParam::SidePopupTalkParam()
+    : m_nKind(0), m_nNpcId(0)
+{
+}
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> T* Unk_GaGetUI(int nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GaGetUI, T, int)
+#endif  // !MS2_GMS2
 class UICutSceneMovie* FindCutSceneMovie(int);
 void* FindGuideEvent(int);   // C3: was FindGuideEvent
 
 // The pvp observer popup (id 0x4e96) takes one of two record blocks read from the packet.
+#ifndef MS2_GMS2
 struct Unk_TrigPvpA
 {
     Unk_TrigPvpA() : m_0(0), m_8(0), m_10(0), m_18(0), m_20(0), m_28(0), m_30(0), m_38(0) {}     // 0x141864ab0
@@ -173,6 +249,29 @@ struct Unk_TrigPvpB
     int m_38, m_3c, m_40, m_44;
 };
 MS2_CHECK_SIZE(Unk_TrigPvpB, 0x48);
+#else   // MS2_GMS2
+// The array at the start and the one at +0x20 are the two teams; the global client's duel block ends after them.
+struct Unk_TrigPvpA
+{
+    Unk_TrigPvpA() : m_0(0), m_8(0), m_10(0), m_18(0), m_20(0), m_28(0), m_30(0), m_38(0) {}
+    void* m_0;
+    size_t m_8, m_10;
+    int m_18;
+    void* m_20;
+    size_t m_28, m_30;
+    int m_38;
+};
+struct Unk_TrigPvpB
+{
+    Unk_TrigPvpB() : m_0(0), m_8(0), m_10(0), m_18(0), m_1c(0), m_20(0), m_28(0), m_30(0), m_38(0), m_3c(0) {}
+    void* m_0;
+    size_t m_8, m_10;
+    int m_18, m_1c;
+    void* m_20;
+    size_t m_28, m_30;
+    int m_38, m_3c;
+};
+#endif  // !MS2_GMS2
 class Unk_TrigPvpDlg : public UIPvPObserverDialog
 {
 };
@@ -193,7 +292,12 @@ void FUN_140d73bc0(int nId, int n, void* pListener, CStringW str);
 // ---- service plumbing ----
 #include <egf/EntityManager.h>
 #include "ms2/client/ms2/uiservice.h"  // C3: CUIService::OpenDialog
+#ifndef MS2_GMS2
 template <class T> T* Unk_AcFindUI(eUIClassID nId);
+#else   // MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_AcFindUI, T, eUIClassID)
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -201,7 +305,17 @@ public:
     ~NoticeMessage();
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 class Unk_FcAnimSvc { public: efd::Category GetCatAnim(); };   // C3: was Unk_TrigAnimSvc (functioncubeobject.cpp)
+
+#ifdef MS2_GMS2
+inline efd::Category Unk_FcAnimSvc::GetCatAnim()
+{
+    return *(efd::Category*)((char*)this + 0x120);
+}
+#endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 
@@ -368,6 +482,7 @@ void CTriggerService::FUN_141861840(CInPacket* pEvent)
     int nType = pEvent->ReadUInt8();
     switch (nType)
     {
+#ifndef MS2_GMS2
     case 2:
         ReadTriggerEvents(pEvent);
         break;
@@ -418,6 +533,56 @@ void CTriggerService::FUN_141861840(CInPacket* pEvent)
     case 0x19:
         FUN_141862ff0(nType, pEvent);
         break;
+#else   // MS2_GMS2
+    // No target look center camera in the global client: every kind from 7 on is one lower.
+    case 2:
+        ReadTriggerEvents(pEvent);
+        break;
+    case 3:
+        FUN_141861ad0(pEvent);
+        break;
+    case 5:
+        OnCameraObjects(pEvent);
+        break;
+    case 6:
+        OnCameraFadeOff(pEvent);
+        break;
+    case 0xb:
+        OnTextPopup(pEvent);
+        break;
+    case 0xe:
+        FUN_141862110(pEvent);
+        break;
+    case 8:
+        FUN_1418627c0(pEvent);
+        break;
+    case 0x15:
+        FUN_141862930(pEvent);
+        break;
+    case 0xf:
+        WorldService::GetInstance()->FUN_141bd42f0(pEvent);
+        break;
+    case 0x10:
+        WorldService::GetInstance()->AddEffect(pEvent);
+        break;
+    case 0x11:
+        WorldService::GetInstance()->RemoveEffect(pEvent);
+        break;
+    case 0x12:
+        OnSidePopupTalk(pEvent);
+        break;
+    case 0x13:
+        FUN_141862d30(pEvent);
+        break;
+    case 0x14:
+        OnNpcDuelHpBar(pEvent);
+        break;
+    case 0x16:
+    case 0x17:
+    case 0x18:
+        FUN_141862ff0(nType, pEvent);
+        break;
+#endif  // !MS2_GMS2
     }
 }
 
@@ -538,7 +703,11 @@ void CTriggerService::FUN_141862110(CInPacket* pEvent)
         if (nB > 0)
         {
             (((CUIService*)(TSingleton<CUIService>::GetInstance()))->OpenDialog((eUIClassID)(0x4e95)));
+#ifndef MS2_GMS2
             Unk_TrigHintUI* pUi = ((class Unk_TrigHintUI*)FindTimerDialog(0x4e95));
+#else   // MS2_GMS2
+            UITriggerTimerDialog* pUi = Unk_FcDialog<UITriggerTimerDialog>(0x4e96);
+#endif  // !MS2_GMS2
             if (pUi != 0)
             {
                 pUi->SetOffsetY(nD);

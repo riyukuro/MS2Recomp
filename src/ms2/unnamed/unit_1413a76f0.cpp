@@ -99,7 +99,11 @@ int CGuideConditionMovement::vfunc_3()
     m_fMoved += (m_vLastPos - pPC->vfunc_18()).Length();
     m_vLastPos = pPC->vfunc_18();
     bool bDone;
+#ifndef MS2_GMS2
     if ((float)m_n20 <= m_fMoved)
+#else   // MS2_GMS2
+    if (m_fMoved >= (float)m_n20)
+#endif  // !MS2_GMS2
         bDone = true;
     else
         bDone = false;

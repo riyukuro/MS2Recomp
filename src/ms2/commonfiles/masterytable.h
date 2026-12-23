@@ -111,7 +111,11 @@ public:
     CStringW GradeName(int nType, int nGrade);          // 0x14066c690
     IngredientListPtr IngredientReceipes(unsigned nItemId);   // 0x14066c710 (recipe id, amount) per ingredient item
 
+#ifndef MS2_GMS2
     static void CheckInit();                            // 0x14066de70
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                        // 0x140671e30
 
     static bool s_bInit;                                // 0x143ab02e8

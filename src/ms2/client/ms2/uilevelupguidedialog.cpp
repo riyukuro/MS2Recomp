@@ -91,7 +91,15 @@ int FUN_140748050(CQuestData::QuestRewardItem* pItem, int nJob);                
 CStringW GetStringCommonByKey(const CStringW& strKey);
 template <class T> CStringW FUN_14028dfa0(CStringW strKey, const T& a1);
 CStringW FUN_1401aa6a0(int nId);                                // npc name
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/npcname_gms2.h"
+#endif  // MS2_GMS2
 int FUN_14074b030(CQuestData* pData);                           // the quest id
+
+#ifdef MS2_GMS2
+int IsQuestAvailable(int nQuestId);
+#endif  // MS2_GMS2
 
 // message boxes and packets
 MS2Ptr<CMsgBoxData> CreateMessageBox(int type, CStringW text, void* listener, CStringW tag);
@@ -100,11 +108,28 @@ void FUN_140710590(COutPacket& packet);
 
 // npcs and the boss tooltip
 MS2Ptr<CNpcData> FindNpcData(int nNpcId);
+#ifndef MS2_GMS2
 class WorldMapManager { public: void BuildNpcRewardPreview(int npc, ASObj* script); };   // 0x141b99dc0
+#else   // MS2_GMS2
+class WorldMapManager
+{
+public:
+    void BuildNpcRewardPreview(int npc, ASObj* script);
+    void BuildDungeonRewardPreview(unsigned nDungeonId, ASObj* script);     // 140ec2310: "previewItems" of a dungeon
+};
+#endif  // !MS2_GMS2
 class Unk_PcFieldTable* GetWorldMapManager();   // C3: was GetWorldMapManager
 
 // opening the dialogs of a row
 template <class T> T* Unk_GetUI(int nUiType);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/commonfiles/dungeonroom.h"
+#include "ms2/placeholder/formatstringid.h"
+Scaleform::GFx::Movie* GetMovie(int nMovieId);
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
+#endif  // MS2_GMS2
 
 // recommendContents.xml
 CString GetXmlPath(const CString&, const CString&);
@@ -257,6 +282,12 @@ void UILevelUpGuideDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArg
             case 1:
                 BuildBossTooltip(spRow, pRetVal);
                 break;
+
+#ifdef MS2_GMS2
+            case 2:
+                BuildDungeonTooltip(spRow, pRetVal);
+                break;
+#endif  // MS2_GMS2
             case 0:
                 BuildTextTooltip(spRow, pRetVal);
                 break;
@@ -325,6 +356,11 @@ void UILevelUpGuideDialog::CollectLevelSteps(unsigned short nLevel)
     TSingleton<QuestDataTable>::GetInstance()->CollectType3QuestsByGuideType(quests, 1);
     for (size_t i = 0; i < quests.GetCount(); i++) {
         MS2Ptr<CQuestData> spData = quests[i];
+
+#ifdef MS2_GMS2
+        if (!IsQuestAvailable(FUN_14074b030(spData.operator->())))
+            continue;
+#endif  // MS2_GMS2
         if (spData->m_conditions.GetCount() > 0) {
             unsigned short nQuestLevel = LgQuestLevel(spData.get());
             if (nQuestLevel > m_1d8)
@@ -449,6 +485,11 @@ void UILevelUpGuideDialog::FUN_140f85f90()
     qsort(quests.GetData(), quests.GetCount(), sizeof(MS2Ptr<CQuestData>), LgQuestOrder);
     for (size_t i = 0; i < quests.GetCount(); i++) {
         MS2Ptr<CQuestData> spData = quests[i];
+
+#ifdef MS2_GMS2
+        if (!IsQuestAvailable(FUN_14074b030(spData.operator->())))
+            continue;
+#endif  // MS2_GMS2
         if (spData->m_conditions.GetCount() > 0) {
             ASObj row(2);
             if (FUN_140f86dd0(row, FUN_14074b030(spData.operator->())) != 0)
@@ -601,10 +642,22 @@ void UILevelUpGuideDialog::FUN_140f87270(ASObj& rObj, int nQuest, int bName)
     switch (spData->m_338.m_value) {
     case 1:
     case 2:
+#ifndef MS2_GMS2
         for (size_t i = 0; i < spData->m_complete.m_choiceRewards.GetCount(); i++) {
+#else   // MS2_GMS2
+        for (size_t i = 0; i < spData->m_complete.m_jobRewards.GetCount(); i++) {
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
             CQuestData::QuestRewardItem& item = spData->m_complete.m_choiceRewards[i];
+#else   // MS2_GMS2
+            CQuestData::QuestRewardItem& item = spData->m_complete.m_jobRewards[i];
+#endif  // !MS2_GMS2
             if (item.m_itemId != 0 && FUN_140748050(&item, pSelf->GetJobGroupId()) != 0)
+#ifndef MS2_GMS2
                 pItem = &spData->m_complete.m_choiceRewards[i];
+#else   // MS2_GMS2
+                pItem = &spData->m_complete.m_jobRewards[i];
+#endif  // !MS2_GMS2
         }
         break;
     }
@@ -657,10 +710,50 @@ void UILevelUpGuideDialog::BuildTextTooltip(MS2Ptr<RecommendContnets> spRow, Sca
     *pRetVal = tip.GetValue();
 }
 
+#ifdef MS2_GMS2
+// The tooltip of a dungeon row: its name, the level it asks for (another text while the player is below it) and the reward preview.
+// @gms 0x14087fef0 ?BuildDungeonTooltip@UILevelUpGuideDialog@@QEAAXV?$MS2Ptr@VRecommendContnets@UILevelUpGuideDialog@@@@PEAVValue@GFx@Scaleform@@@Z
+void UILevelUpGuideDialog::BuildDungeonTooltip(MS2Ptr<RecommendContnets> spRow, Scaleform::GFx::Value* pRetVal)
+{
+    void* pPlayer = ((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer();
+    if (pPlayer == 0)
+        return;
+    if (GetMovie(m_28) == 0)
+        return;
+    DungeonRoomPtr spRoom = TSingleton<DungeonRoomTable>::GetInstance()->GetRoom((unsigned)spRow->m_code);
+    if (!spRoom)
+        return;
+    CStringW strText = FormatStringId<CStringW>(0x9c9, TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, spRoom->GetDungeonRoomID()));
+    CStringW strLevel;
+    if (Unk_LgActorLevel(pPlayer) >= spRoom->m_limitPlayerLevel)
+        strLevel = FormatStringId<unsigned short, int>(0x747, spRoom->m_limitPlayerLevel, spRoom->m_gearScore);
+    else
+        strLevel = FormatStringId<unsigned short, int>(0x748, spRoom->m_limitPlayerLevel, spRoom->m_gearScore);
+    ASObj rank(2);
+    rank.SetMemberUInt("rank", spRoom->GetRoomIndex());
+    rank.SetWStringMember("level", strLevel);
+    reinterpret_cast<WorldMapManager*>(GetWorldMapManager())->BuildDungeonRewardPreview(spRoom->GetDungeonRoomID(), &rank);
+    ASArray ranks(2);
+    ranks.UnshiftObj(rank);
+    ASTooltip tip(1, 2);
+    tip.SetTooltipClass("WorldMapTooltip_Dungeon");
+    tip.SetOnDelay(300);
+    tip.SetOffDelay(60000);
+    tip.SetTooltipAlign(1);
+    tip.SetWStringMember("text", strText);
+    tip.FUN_1409eb1d0("ranks", ranks);
+    *pRetVal = tip.GetValue();
+}
+#endif  // MS2_GMS2
+
 // @0x140f87a30
 int UILevelUpGuideDialog::FUN_140f87a30(MS2Ptr<RecommendContnets> spRow)
 {
+#ifndef MS2_GMS2
     for (unsigned short nLevel = spRow->m_minLevel; nLevel <= spRow->m_maxLevel; nLevel++) {
+#else   // MS2_GMS2
+    for (unsigned short nLevel = spRow->m_minLevel; spRow->m_maxLevel >= nLevel; nLevel++) {
+#endif  // !MS2_GMS2
         if (m_1c8.FUN_1407790e0(nLevel))
             return 1;
     }

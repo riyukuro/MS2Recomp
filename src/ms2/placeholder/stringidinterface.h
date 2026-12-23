@@ -14,7 +14,11 @@ public:
     StringIdInterfaceBase(int kind, CStringW text);    // 0x14084f050 (formatted = false)
     StringIdInterfaceBase(const StringIdInterfaceBase& other);   // 0x14084f170
     StringIdInterfaceBase& operator=(const StringIdInterfaceBase& other);   // 0x14084f1e0
+#ifndef MS2_GMS2
     virtual ~StringIdInterfaceBase();
+#else   // MS2_GMS2
+    virtual ~StringIdInterfaceBase() {}
+#endif  // !MS2_GMS2
     int kind, id;
     ATL::CAtlArray<CStringW> arguments;
     bool formatted;
@@ -24,7 +28,11 @@ class StringIdInterface : public StringIdInterfaceBase {
 public:
     StringIdInterface(const StringIdInterfaceBase& base); // 141024dc0
     explicit StringIdInterface(CInPacket&); // 141024e00
+#ifndef MS2_GMS2
     virtual ~StringIdInterface(); // 1407ab030
+#else   // MS2_GMS2
+    virtual ~StringIdInterface() {}
+#endif  // !MS2_GMS2
     CStringW FUN_141024e60();
 };
 MS2_CHECK_SIZE(StringIdInterfaceBase, 0x40);

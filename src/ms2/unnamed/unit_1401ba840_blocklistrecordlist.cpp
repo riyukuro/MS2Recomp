@@ -85,13 +85,21 @@ Unk_BlockList::Unk_BlockList()
 
 // @0x1401baa00
 Unk_BlockList::Unk_BlockList(unsigned nId)
+#ifndef MS2_GMS2
     : m_nId(nId), m_nMode(0), m_bEnabled(false)
+#else   // MS2_GMS2
+    : m_nId(nId), m_nMode(0)
+#endif  // !MS2_GMS2
 {
 }
 
 // @0x1401baa50
 Unk_BlockList::Unk_BlockList(unsigned nId, unsigned nMode)
+#ifndef MS2_GMS2
     : m_nId(nId), m_nMode(nMode), m_bEnabled(false)
+#else   // MS2_GMS2
+    : m_nId(nId), m_nMode(nMode)
+#endif  // !MS2_GMS2
 {
 }
 

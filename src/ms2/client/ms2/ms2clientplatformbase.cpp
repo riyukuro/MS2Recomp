@@ -72,6 +72,10 @@ class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 extern int DAT_143ab2914;
 class CUIService;
 class UICashShopDialog* FindCashShopDialog(int);   // C3: was FindCashShopDialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UICashShopDialog*, FindCashShopDialog, UICashShopDialog, int)
+#endif  // MS2_GMS2
 void* FUN_140aadf80();
 void FUN_1416a0e70();
 void* GetGraphicState(void* pGame);
@@ -251,7 +255,9 @@ void CClientPlatformBase::vfunc_22(int nCode, const char* pszFormat, ...)
         strLog.FormatV(pszFormat, args);
         va_end(args);
         GetNexonAnalytics()->EnqueueStageLog(nCode, strLog);
+#ifndef MS2_GMS2
         Unk_SkillTableLog<unsigned, CStringA>(GetLogString(), 0xb, 400, L"enqueueStageLog with nCode: {0}, strLog: {1}", reinterpret_cast<const unsigned&>(nCode), strLog);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -265,7 +271,9 @@ void CClientPlatformBase::vfunc_23(int nCode, const char* pszFormat, ...)
         strLog.FormatV(pszFormat, args);
         va_end(args);
         GetNexonAnalytics()->EnqueueErrorLog(nCode, strLog);
+#ifndef MS2_GMS2
         Unk_SkillTableLog<unsigned, CStringA>(GetLogString(), 0xb, 400, L"enqueueErrorLog with nCode: {0}, strLog: {1}", reinterpret_cast<const unsigned&>(nCode), strLog);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -457,7 +465,9 @@ void CClientPlatformBase::vfunc_67()
     Unk_NexonAnalytics* pAnalytics = GetNexonAnalytics();
     if (FUN_14092ca70(reinterpret_cast<HMODULE*>(pAnalytics), pAnalytics->GetModuleName()) == 1) {
         const char* pszModule = pAnalytics->GetModuleName();
+#ifndef MS2_GMS2
         Unk_FileLog<const char*>(GetLogString(), 0xb, 400, L"{0} 파일을 정상적으로 로드했습니다.", pszModule);
+#endif  // !MS2_GMS2
         m_bAnalyticsLoaded = true;
     } else {
         const char* pszModule = pAnalytics->GetModuleName();
@@ -486,15 +496,19 @@ void CClientPlatformBase::vfunc_68()
     CStringA strSession = vfunc_76();
     if (!strSession.IsEmpty())
         kEvent.m_strSession = (const char*)strSession;
+#ifndef MS2_GMS2
     FUN_140c76c70(((void*)GetLogString()), 0xb, 400, L"InitializeNexonAnalytics nexonSn={0} sessionId={1} serviceId={2}", nId,
                   strSession, strSerial);
+#endif  // !MS2_GMS2
     Unk_NxNumber kService(DAT_1439f4840);
     Unk_NexonAnalytics* pAnalytics = GetNexonAnalytics();
     Unk_NxString kHost("livelog.nexon.com", 3);
     bool bResult = nId != 0 && pAnalytics->FUN_14092ce80("1.0.0", &kHost)
         && pAnalytics->InitializeClientModule(&kEvent, &kHost, &kService);
     if (bResult) {
+#ifndef MS2_GMS2
         Unk_AdditionalLog((class CLogString*)(((void*)GetLogString())), 0xb, 400, L"Nexon Analytics SDK 의 초기화를 완료했습니다.");
+#endif  // !MS2_GMS2
         m_bAnalyticsOn = true;
     }
 }
@@ -505,7 +519,9 @@ void CClientPlatformBase::vfunc_69()
     if (m_bAnalyticsOn) {
         m_bAnalyticsOn = false;
         GetNexonAnalytics()->FinalizeModule(true);
+#ifndef MS2_GMS2
         Unk_AdditionalLog((class CLogString*)(((void*)GetLogString())), 0xb, 400, L"Nexon Analytics SDK 를 정상적으로 종료했습니다.");
+#endif  // !MS2_GMS2
     }
 }
 
@@ -516,7 +532,9 @@ void CClientPlatformBase::vfunc_70()
         Unk_NexonAnalytics* pAnalytics = GetNexonAnalytics();
         pAnalytics->UnloadModule();
         const char* pszModule = pAnalytics->GetModuleName();
+#ifndef MS2_GMS2
         Unk_FileLog<const char*>(GetLogString(), 0xb, 400, L"{0} 파일을 정상적으로 언로드했습니다.", pszModule);
+#endif  // !MS2_GMS2
     }
 }
 

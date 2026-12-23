@@ -228,7 +228,11 @@ MS2_REPLACE_METHOD(0x1409B3930, ASEffect, GetE4, 17, 0x798679FF);
 void ASEffect::GetTooltip(const Scaleform::GFx::FunctionHandler::Params& params)
 {
     ASTooltip tip(2);
+#ifndef MS2_GMS2
     ((class ASTooltip*)(class ASTooltip*)(&tip))->FUN_1409e2750((void*)(m_buff->GetLevelData()), m_e0, m_buff->GetRemainTicks());
+#else   // MS2_GMS2
+    tip.FUN_1409e2750(m_buff->GetLevelData(), m_e0, m_buff->GetRemainTicks());
+#endif  // !MS2_GMS2
     *params.pRetVal = tip.GetValue();
 }
 

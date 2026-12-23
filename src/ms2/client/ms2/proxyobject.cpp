@@ -38,12 +38,21 @@ static CString s_sortNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh",
 // ---- unit-local placeholders and externals ----
 #include <efd/AssetLocatorService.h>   // GetSystemServiceAs<efd::AssetLocatorService> (0x140998330)
 class WorldService;
+
+#ifdef MS2_GMS2
+class WorldService; template <class T> class TSingleton;
+template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
+#endif  // MS2_GMS2
 class WorldService   // C3: member view for the former free stand-ins
 {
 public:
     int OnObjectCreated(class GameObject*, int, unsigned int);
 public:
+#ifndef MS2_GMS2
     static class WorldService* GetInstance();   // C3: was free FUN_1403ed2d0
+#else   // MS2_GMS2
+    static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+#endif  // !MS2_GMS2
     void FUN_141bbb7f0(GameObject* obj, int bImmediate);                         // unregister an object
 };
 
@@ -51,7 +60,14 @@ NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);                           // th
 void FUN_141567760(NiAVObject* pRoot);
 void SetShadowCaster(NiAVObject* pRoot, bool bShadow);
 void SetCachedBoolProperty(class Unk_CachedEntity*, unsigned int, bool const&);   // C3: was FUN_14098c6e0
+#ifndef MS2_GMS2
 const char* Unk_AssetUrnText(const efd::AssetID* pAsset);   // animationcallbackmanager.cpp
+#else   // MS2_GMS2
+inline const char* Unk_AssetUrnText(const efd::AssetID* pAsset)
+{
+    return reinterpret_cast<const efd::utf8string*>(reinterpret_cast<const char*>(pAsset) + 8)->c_str();
+}
+#endif  // !MS2_GMS2
 extern int DAT_1439f825c;                                           // the running id of the proxies (counts down)
 
 

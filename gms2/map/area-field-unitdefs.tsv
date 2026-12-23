@@ -1,0 +1,10 @@
+triggerservice.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
+functioncubeobject.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
+cubemapinformationservice_tail14.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
+effectservice.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
+entityworldmanager.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
+hardwareinstancingservice.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
+itemservice.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
+ms2lightservice.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
+worldservice_6.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
+worldservice_7.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit

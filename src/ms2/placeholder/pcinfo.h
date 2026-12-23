@@ -14,6 +14,10 @@
 #include "ms2/client/ms2/inventory.h"
 #include "ms2/commonfiles/additionalactionadditional.h"    // SAType
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/optiontable_gms2.h"
+#endif  // MS2_GMS2
+
 class CItem;
 class CInPacket;
 
@@ -48,7 +52,11 @@ public:
     __int64 m_aStats0[0x23];                                // +0x68 stat values, kind 0
     __int64 m_aStats1[0x23];                                // +0x180 kind 1
     __int64 m_aStats2[0x23];                                // +0x298 kind 2
+#ifndef MS2_GMS2
     std::map<SAType, int> m_3b0;                            // +0x3b0
+#else   // MS2_GMS2
+    Unk_OptionTable m_3b0;
+#endif  // !MS2_GMS2
     int m_3c0;                                              // +0x3c0
     int m_3c4;                                              // +0x3c4 (3)
     int m_3c8;                                              // +0x3c8
@@ -75,7 +83,9 @@ public:
     CStringW m_strGuildName;                                // +0x538
     CStringW m_strGuildEmblemPath;                          // +0x540
     __int64 m_nGuildId;                                     // +0x548
+#ifndef MS2_GMS2
     __int64 m_nGuildEmblem;                                 // +0x550
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(PCInfo, m_3b0, 0x3b0);
 MS2_CHECK_OFFSET(PCInfo, m_3e0, 0x3e0);

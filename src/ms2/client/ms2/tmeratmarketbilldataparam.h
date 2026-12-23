@@ -29,3 +29,22 @@ MS2_CHECK_OFFSET(TMeratMarketBillDataParam, m_nSourceKind, 0xe4);
 MS2_CHECK_OFFSET(TMeratMarketBillDataParam, m_spE8, 0xe8);
 MS2_CHECK_OFFSET(TMeratMarketBillDataParam, m_spF8, 0xf8);
 MS2_CHECK_OFFSET(TMeratMarketBillDataParam, m_sp108, 0x108);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_TMeratMarketBillDataParam__SetGift
+inline void TMeratMarketBillDataParam::SetGift(bool bGift)
+{
+    m_bGift = bGift;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_TMeratMarketBillDataParam__ctor
+inline TMeratMarketBillDataParam::TMeratMarketBillDataParam()
+    : m_bGift(false), m_nSourceKind(0)
+{
+    m_spE8.AssignRaw(0);
+    m_spF8.AssignRaw(0);
+    m_sp108.AssignRaw(0);
+}
+#endif
+#endif  // MS2_GMS2

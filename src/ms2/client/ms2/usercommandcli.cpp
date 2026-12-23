@@ -386,7 +386,11 @@ class TiXmlElement { public: TiXmlElement(const char*); virtual ~TiXmlElement();
     void SetAttribute(char const*, int);   // C3: was free FUN_14086f920
 };
 // The game TinyXML declaration node (ctor 0x1408704d0, 0x68 bytes).
+#ifndef MS2_GMS2
 class TiXmlDeclaration { public: TiXmlDeclaration(const char*,const char*,const char*); private: void* m_pad[0x68/sizeof(void*)]; };
+#else   // MS2_GMS2
+#include "ms2/placeholder/tixmldeclaration_gms2.h"
+#endif  // !MS2_GMS2
 class TiXmlNode   // C3: member view for the former free stand-ins
 {
 public:
@@ -624,6 +628,16 @@ class UIGameMenuDialog : public UIObject {public:
     void ResetUgcTermsAgreed();   // C3: was free ResetUgcTermsAgreed
 };
 class UIGuildDialog : public UIObject {};
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(void*, FindGuildDialog_x, UIGuildDialog, int)
+#define FindGuildDialog FindGuildDialog_x
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
+MS2_GMS2_FIND_UI(void*, FindGuideEvent_x, UIGuideEvent, int)
+#define FindGuideEvent FindGuideEvent_x
+MS2_GMS2_FIND_UI(UIMassiveEvent*, FindMassiveEvent, UIMassiveEvent, int)
+#endif  // MS2_GMS2
 class UIServerListDialog : public UIObject { public: unsigned __int64 GetChannelCount(); };
 class UISmartRecommendNotifyDialog : public UIObject {public:
     void SetRecommendItem(int);   // C3: was free SetRecommendItem
@@ -653,7 +667,7 @@ void* FUN_14136f330();
 void* FindGuildDialog(int);
 void* FindServerListDialog(int);
 // @0x141361c50
-CUserCommandCli::CUserCommandCli() { Load(); RegisterChat(); RegisterDebug(); RegisterInternalCommands(); }
+CUserCommandCli::CUserCommandCli() { Load(); RegisterChat(); RegisterDebug(); RegisterInternalCommands /*GMS2 int*/(); }
 // @0x141361dc0
 CUserCommandCli::~CUserCommandCli() {}
 // @0x141361e60
@@ -900,8 +914,10 @@ void CUserCommandCli::RegisterInternalCommands() {
     RegisterInternal(L"title",&CUserCommandCli::SetTitle);
     RegisterInternal(L"SetQuestSeed",&CUserCommandCli::SetQuestSeed);
     RegisterInternal(L"AutoInstallEquipMent",&CUserCommandCli::SetAutoInstallEquipment);
+#ifndef MS2_GMS2
     RegisterInternal(L"ReloadSkill",&CUserCommandCli::ReloadSkill);
     RegisterInternal(L"DisableDirectoryWatching",&CUserCommandCli::FUN_14136dab0);
+#endif  // !MS2_GMS2
 }
 // @0x141365270
 int CUserCommandCli::FUN_141365270(ItemFunctionArgs& args) {
@@ -2218,6 +2234,10 @@ void* FUN_14136f330() {
     if(ref.IsNull()) return 0;
     return dynamic_cast<UIGameMenuDialog*>(ref.operator UIObject*());
 }
+
+#ifdef MS2_GMS2
+#undef FindGuideEvent
+#endif  // MS2_GMS2
 // @0x14136f3e0
 void* FindGuideEvent(int id) {
     if(TSingleton<CUIService>::GetInstance()) {
@@ -2226,6 +2246,14 @@ void* FindGuideEvent(int id) {
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FindGuideEvent FindGuideEvent_x
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+#undef FindGuildDialog
+#endif  // MS2_GMS2
 // @0x14136f480
 void* FindGuildDialog(int id) {
     if(TSingleton<CUIService>::GetInstance()) {
@@ -2234,6 +2262,10 @@ void* FindGuildDialog(int id) {
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+#define FindGuildDialog FindGuildDialog_x
+#endif  // MS2_GMS2
 // @0x14136f520
 void* FindServerListDialog(int id) {
     if(TSingleton<CUIService>::GetInstance()) {

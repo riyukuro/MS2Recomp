@@ -18,6 +18,13 @@
 #include "ms2/client/ms2/uimainplayerinfo.h"  // C3: was a local member view
 #include "ms2/client/ms2/gameoptioninputdefault.h"  // C3: was a local member view
 #include "ms2/placeholder/asbutton.h"  // C3: ASButton::FUN_1422ce240
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/ms2inputservice.h"
+#include "ms2/client/ms2/uimessageboxdata.h"
+#include "ms2/placeholder/wcformat.h"
+#include "ms2/commonfiles/featuremanager.h"
+#endif  // MS2_GMS2
 // C3: Unk_140acd6e0 (the button view) is ASButton itself.
 class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(const CString& strName, MS2Ptr<T>& out); };   // C3: the child binder (0x140bc6d10, uicashattenddialog.cpp)
 
@@ -37,7 +44,23 @@ class CKeyTable   // C3: member view for the former free stand-ins
 {
 public:
     int GetLocked(); int FUN_1414297e0(const CString& strPath, int n);
+
+#ifdef MS2_GMS2
+    int FUN_141429e60(const CString& strPath);                          // load a gamepad layout
+#endif  // MS2_GMS2
 };
+
+#ifdef MS2_GMS2
+struct MS2NiInputSystemAccess : public NiInputSystem
+{
+    void SetGamePadPollEnabled(bool b) { m_bGamePadPollEnabled = b; }
+};
+class Unk_GpSettings;
+struct Unk_GpState* GetGamepadState(Unk_GpSettings*);
+void SetGamepadEnabled(struct Unk_GpState*, bool, bool);
+CStringW GetStringCommonByKey(const CStringW& str);
+MS2Ptr<CMsgBoxData> ShowMessageBoxWithCallback(CStringW strText, int nUnk, Delegate<bool(int, const CMsgBoxData&)> cb);
+#endif  // MS2_GMS2
 
 
 // C3: the former input-state stand-in is CGameOption (singleton at FUN_1409a8b10); its +0x30 member is
@@ -51,10 +74,20 @@ void FUN_14125bd20(struct Unk_InterfaceFlag*, bool);   // C3: was FUN_14125bd20
 class UIGameOptionDialog* FindGameOptionDialog(int);   // C3: was FindGameOptionDialog
 class UIMainPlayerInfo* FindMainPlayerInfo(int);   // C3: was FindMainPlayerInfo
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIGameOptionDialog*, FindGameOptionDialog, UIGameOptionDialog, int)
+MS2_GMS2_FIND_UI(UIMainPlayerInfo*, FindMainPlayerInfo, UIMainPlayerInfo, int)
+#endif  // MS2_GMS2
+
 // @0x140c581a0
 UIKeySettingSelectDialog::UIKeySettingSelectDialog()
 {
     m_80 = 0;
+
+#ifdef MS2_GMS2
+    m_nAskGamepad = 0;
+#endif  // MS2_GMS2
     SetTweenEnabled(1);
 }
 
@@ -119,8 +152,55 @@ void UIKeySettingSelectDialog::FUN_140c58690(const Scaleform::GFx::FunctionHandl
     if (pInfo != 0)
         ((class UIMainPlayerInfo*)(void*)(pInfo))->RefreshQuickSlots();
     CGameOptionInputDefault::FUN_1412533f0();
+
+#ifdef MS2_GMS2
+    if (m_nAskGamepad != 0 && ((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc9) == true)
+    {
+        // both boxes close the window from their callback
+        m_nAskGamepad = 0;
+        MS2InputService* pInput = TSingleton<MS2InputService>::s_instance;
+        reinterpret_cast<MS2NiInputSystemAccess*>(pInput->GetInputSystem())->SetGamePadPollEnabled(true);
+        pInput->DetectGamePad();
+        if (pInput->GetGamePad() != 0)
+        {
+            CStringW strPad = pInput->GetPadKindDisplayName();
+            ShowMessageBoxWithCallback(FUN_14028dfa0(CStringW(L"s_gameoption_input_gamepad_use_select"), strPad), 1,
+                Delegate<bool(int, const CMsgBoxData&)>(this, &UIKeySettingSelectDialog::OnAskUseGamepad));
+        }
+        else
+        {
+            ShowMessageBoxWithCallback(GetStringCommonByKey(L"s_gameoption_input_gamepad_disconnect"), 0,
+                Delegate<bool(int, const CMsgBoxData&)>(this, &UIKeySettingSelectDialog::OnNoGamepad));
+        }
+        return;
+    }
+#endif  // MS2_GMS2
     vfunc_67();
 }
+
+#ifdef MS2_GMS2
+// @gms 0x140683140 ?OnAskUseGamepad@UIKeySettingSelectDialog@@QEAA_NHAEBVCMsgBoxData@@@Z
+bool UIKeySettingSelectDialog::OnAskUseGamepad(int nButton, const CMsgBoxData& box)
+{
+    SetGamepadEnabled(GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance())), nButton == 0, false);
+    if (nButton == 0)
+    {
+        if (TSingleton<MS2InputService>::s_instance->GetPadKind() == PADKIND_DUAL)
+            ((class CKeyTable*)GetKeyTable())->FUN_141429e60("./Data/Xml/Table/default/DefaultPSKey.xml");
+        else
+            ((class CKeyTable*)GetKeyTable())->FUN_141429e60("./Data/Xml/Table/default/DefaultXboxKey.xml");
+    }
+    vfunc_67();
+    return true;
+}
+
+// @gms 0x140683200 ?OnNoGamepad@UIKeySettingSelectDialog@@QEAA_NHAEBVCMsgBoxData@@@Z
+bool UIKeySettingSelectDialog::OnNoGamepad(int nButton, const CMsgBoxData& box)
+{
+    vfunc_67();
+    return true;
+}
+#endif  // MS2_GMS2
 
 // @0x140c58ac0
 Unk_InterfaceFlag* CGameOption::GetInterfaceChar()

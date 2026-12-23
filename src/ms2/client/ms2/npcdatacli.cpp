@@ -100,7 +100,11 @@ struct Unk_NpcConstants
     Unk_NpcConstant<unsigned> m_class3or7;                  // +0xaf78
     Unk_NpcConstant<unsigned> m_class4or6;                  // +0xafd0
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance); C3: was Unk_NpcConstants* FUN_1401d3200_1()
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance); C3: was Unk_NpcConstants* FUN_1401d3200_1()
+#endif  // !MS2_GMS2
 unsigned int Unk_ColorValue(struct Unk_ConstColor const&);   // C3: was FUN_14056d500
 
 // @0x140a7d630
@@ -112,7 +116,11 @@ unsigned NpcConstantValue(Unk_NpcConstant<unsigned>* p)
 // ---- NpcDataCli ---------------------------------------------------------------------------------------------------
 
 // @0x140a7beb0
+#ifndef MS2_GMS2
 NpcDataCli::NpcDataCli() : m_bHpBar(false), m_bAttackDamage(false), m_bNametag(false), m_nGender(3)
+#else   // MS2_GMS2
+NpcDataCli::NpcDataCli()
+#endif  // !MS2_GMS2
 {
 }
 
@@ -272,6 +280,7 @@ NpcDataTableCli::NpcDataTableCli()
 }
 
 // @0x140a7cab0
+#ifndef MS2_GMS2
 MS2Ptr<NpcDataCli> NpcDataTableCli::Find(unsigned nId)
 {
     unsigned nFile = nId / 100000;
@@ -283,6 +292,8 @@ MS2Ptr<NpcDataCli> NpcDataTableCli::Find(unsigned nId)
         return MS2Ptr<NpcDataCli>(nullptr);
     return it->second;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140a7cbe0
 void FUN_140a7cbe0(void*)
@@ -314,7 +325,9 @@ void NpcDataTableCli::Load(int nFile)
     TiXmlDocument doc;
     if (((class Unk_NpcFileSystem*)GetFileSystem())->LoadXmlFile(&doc, strPath, 0, true, false) == 0)
     {
+#ifndef MS2_GMS2
         Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, L"NpcDataTable ::ReadFromFile: File not found {0}", strPath);
+#endif  // !MS2_GMS2
         return;
     }
     TiXmlElement* pRoot = reinterpret_cast<TiXmlElement*>((class TiXmlElement *)((class Unk_XmlNode*)((&doc)))->FirstChild("ms2"));
@@ -338,10 +351,14 @@ void NpcDataTableCli::Load(int nFile)
         m_mapNpc[pData->GetId()] = pData;
 }
 
+#ifdef MS2_GMS2
+MS2Ptr<CNpcData> FindNpcData(int nNpcId);
+#endif  // MS2_GMS2
+
 // @0x140a7d1a0
 CStringA NpcDataTableCli::GetIllust(unsigned nId)
 {
-    MS2Ptr<NpcDataCli> pData = Find(nId);
+    MS2Ptr<NpcDataCli /*GMS2 CNpcData*/> pData = Find /*GMS2 FindNpcData*/(nId);
     if (pData.get() != 0)
         return pData->m_strIllust;
     return CStringA("");

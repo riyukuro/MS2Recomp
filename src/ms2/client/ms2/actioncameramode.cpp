@@ -135,11 +135,14 @@ Unk_CameraFlyBy::Unk_CameraFlyBy()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x1409478c0
 CameraMgr* TSingleton<CameraMgr>::GetInstance()
 {
     return s_instance;
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x140947940
 void Unk_CameraOwner::FUN_140947940(float f)

@@ -267,6 +267,7 @@ unsigned int CItemEnchantTransformTable::GetLowestLimitLevel(unsigned int nItemI
     return nLowest;
 }
 
+#ifndef MS2_GMS2
 // @0x1405931f0
 void CItemEnchantTransformTable::CheckInit()
 {
@@ -277,6 +278,7 @@ void CItemEnchantTransformTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1405940e0
 void CItemEnchantTransformTable::SetInit(bool b)

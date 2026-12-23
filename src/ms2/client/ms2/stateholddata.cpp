@@ -27,15 +27,27 @@
 #include "ms2/placeholder/cnpc.h"
 #include "ms2/placeholder/cinputkeyhandler.h"
 #include "ms2/placeholder/fittingdollpc.h"  // C3: PC (efd::DynamicCast<PC, PCBase>)
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/fielddatacli.h"
+#include "ms2/client/ms2/inventory.h"
+#include "ms2/placeholder/citem.h"
+#include "ms2/placeholder/citemdata.h"
+
+extern Unk_Inventory g_143ab2a90;
+#endif  // MS2_GMS2
 class GameObjectController { public: class GameObjectControllerHitReport * GetHitReport(void); void StopJump(void); void ClearCollisionFlags(void); };
 // MS2Ptr members instantiated by other objs.
+#ifndef MS2_GMS2
 template <> MS2Ptr<SkillData>::~MS2Ptr();                                               // 0x14063e5c0
+#endif  // !MS2_GMS2
 
 // ---- unit-local views of the exe objects and unrecovered callees ----
 
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x28];
     float m_f28;                            // +0x28 (the held mount's height)
     char m_pad_2c[0x90 - 0x2c];
@@ -43,6 +55,15 @@ public:
     char m_pad_94[4];
     CString m_str98;                        // +0x98
     char m_pad_a0[0xb8 - 0xa0];
+#else   // MS2_GMS2
+    char m_pad_00[0x34];
+    float m_f28;   // +0x34
+    char m_pad_38[0x48];
+    int m_n90;   // +0x80
+    char m_pad_84[0x4];
+    CString m_str98;   // +0x88
+    char m_pad_90[0x58];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_f28, 0x28);
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_n90, 0x90);
@@ -58,13 +79,21 @@ public:
 };
 class Unk_PCMove { public: Vector3 GetMoveDirection(); bool IsActionKeyPressed(int nKey); };   // C3: view of the real class (unit_141682f80)
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
+
+#ifdef MS2_GMS2
+int FUN_140463cb0(int nSkillId);   // the player's normal attack for a normal-attack skill, else the id itself
+#endif  // MS2_GMS2
 class Unk_HoldConsts                                                     // the game's constants table
 {
 public:
-    char m_pad_00[0x9a94];
+    char m_pad_00[0x9a94 /*GMS2 0xa330*/];
     int m_nHoldSkill;                                                    // +0x9a94
 };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template <class T> class TSingleton; template <> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;
+#endif  // !MS2_GMS2
 class Unk_HoldCamera { public: char m_pad[8]; };                         // the camera manager
 void* FUN_14025e7c0();                                                   // 0x14025e7c0 the key-binding table
 
@@ -87,11 +116,19 @@ struct Unk_InventorySkillRequest
 class CSkillRecord : public CPtred                                       // RTTI, 0x1c0 (?\skillrecord.cpp)
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_18[0xb0 - 0x18];
     int m_nTargetId;                                                     // +0xb0 the held actor
     char m_pad_b4[4];
     CString m_strNode;                                                   // +0xb8 its seat node
     char m_pad_c0[0x1c0 - 0xc0];
+#else   // MS2_GMS2
+    char m_pad_18[0x118 - 0x18];
+    int m_nTargetId;                                                     // +0x118 the held actor
+    char m_pad_11c[4];
+    CString m_strNode;                                                   // +0x120 its seat node
+    char m_pad_128[0x1d0 - 0x128];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(CSkillRecord, m_nTargetId, 0xb0);
 MS2_CHECK_OFFSET(CSkillRecord, m_strNode, 0xb8);
@@ -376,6 +413,29 @@ void StateHold::vfunc_9(double fTime)
 // @0x1417ccca0
 void StateHold::ChangeState(int nState, int nSub)
 {
+
+#ifdef MS2_GMS2
+    // Survival maps: letting go of the glider uses the glider item (or its skin).
+    bool bOther = !WorldService::GetInstance()->GetFieldData()->IsSurvivalField();
+    if (!bOther && FUN_1417b84b0() != 0)
+    {
+        PCBase* pTarget = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1200(m_spHold.get()->m_nTargetId));
+        if (pTarget != 0 && pTarget->GetClassID() == 0x6200028)
+        {
+            void* pCast = 0;
+            CNpc* pNpc = pTarget->TypeCast(0x6200028, &pCast) ? static_cast<CNpc*>(pCast) : 0;
+            if (pNpc != 0 && pNpc->GetNpcId() == 11400002)
+            {
+                unsigned nItemId = SURVIVAL_GLIDER_ITEM;
+                FUN_1417b84b0()->m_kSkinValues.GetUInt(SURVIVAL_SKIN_GLIDER, nItemId);
+                MS2Ptr<CItem> spItem = g_143ab2a90.FUN_140a5e2e0(nItemId);
+                if (spItem && reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053c8b0() && spItem->FUN_140528980()
+                    && g_143ab2a90.FUN_140a635f0(spItem.get()) == 1)
+                    return;
+            }
+        }
+    }
+#endif  // MS2_GMS2
     m_pOwner->vfunc_59(nState, 0, nSub, 0);
 }
 
@@ -436,13 +496,17 @@ void StateHold::FUN_1417cce10()
         return;
     if (pTarget->GetClassID() != 0x6200028)
         return;
+#ifndef MS2_GMS2
     Unk_InventorySkillRequest kReq(((class Unk_HoldConsts*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_nHoldSkill, 1);
     MS2Ptr<CSkillRecord> spRecord = pPC->GetSkillSystem()->CreateSkillRecord(kReq);
+#else   // MS2_GMS2
+    MS2Ptr<CSkillRecord> spRecord = pPC->GetSkillSystem()->CreateSkillRecord(FUN_140463cb0(((class Unk_HoldConsts*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_nHoldSkill), 0, 1, 1, 0, false);
+#endif  // !MS2_GMS2
     if (spRecord == 0)
         return;
     spRecord->m_nTargetId = m_spHold.get()->m_nTargetId;
     spRecord->m_strNode = m_spHold.get()->m_strTargetName;
-    pPC->vfunc_102(spRecord);
+    pPC->vfunc_102(spRecord /*GMS2 spRecord, 1*/);
 }
 
 // @0x1417cd060

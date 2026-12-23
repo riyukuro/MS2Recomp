@@ -55,11 +55,11 @@ struct Unk_CaIntSlot { char m_pad[8]; };
 class Unk_CaConfig
 {
 public:
-    char m_pad_0[0x6cb8];
+    char m_pad_0[0x6cb8 /*GMS2 0x72c0*/];
     Unk_CaIntSlot m_cooldown;                           // +0x6cb8 the reset cooldown in hours
-    char m_pad_6d10[0x6d10 - 0x6cb8 - sizeof(Unk_CaIntSlot)];
+    char m_pad_6d10[0x6d10 /*GMS2 0x7318*/ - 0x6cb8 /*GMS2 0x72c0*/ - sizeof(Unk_CaIntSlot)];
     Unk_CaIntSlot m_meso;                               // +0x6d10 the reset price
-    char m_pad_6d68[0x6dd0 - 0x6d10 - sizeof(Unk_CaIntSlot)];
+    char m_pad_6d68[0x6dd0 /*GMS2 0x73d8*/ - 0x6d10 /*GMS2 0x7318*/ - sizeof(Unk_CaIntSlot)];
     Unk_CaIntSlot m_quest;                              // +0x6dd0 the quest that opens the dialog
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())

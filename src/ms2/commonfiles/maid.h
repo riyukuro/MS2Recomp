@@ -152,7 +152,11 @@ public:
     int Load();                                 // 0x14067eab0
     int GetExp(int nLevel);                     // 0x14067ed30
     int GetMaxLevel();                          // 0x14067ed80
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x140681660
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x140684100
     static bool s_bInit;                        // 0x143ab0380
 
@@ -170,7 +174,11 @@ public:
     virtual ~CMaidInfoTable();                  // 0x14067ee30
     int Load();                                 // 0x14067ee90
     TPtrValue<MaidInfo> Find(int nMaidId);      // 0x14067f180
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x140681710
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x140684110
     static bool s_bInit;                        // 0x143ab0390
 
@@ -187,7 +195,11 @@ public:
     virtual ~CMaidDescTable();                  // 0x14067f2c0
     int Load();                                 // 0x14067f320
     TPtrValue<MaidDesc> Find(int nMaidId);      // 0x14067f780
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x1406815b0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x1406840f0
     static bool s_bInit;                        // 0x143ab03a0
 
@@ -205,7 +217,11 @@ public:
     virtual ~CMaidManufactureMsgTable();        // 0x14067f8c0
     int Load();                                 // 0x14067f920
     TPtrValue<MaidManufactureMsg> Find(int nMaidId);    // 0x14067fd60
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x1406817c0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x140684120
     static bool s_bInit;                        // 0x143ab03b0
 

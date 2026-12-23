@@ -96,6 +96,7 @@ void FUN_140ae1e80(NiAVObject* pObject, float a, float b, float c, float d, egf:
 CString FUN_141b6ed00(const CString& strPath);
 
 // ---- scene helpers ----
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -106,6 +107,9 @@ private:
     ATL::CAtlList<NiAVObject*> m_list;
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 void FUN_140aacb60(NiAVObject* pObject, const NiTransform& xf);     // SetLocalTransform
 extern NiFixedString DAT_143ae51e8;                                          // material tables
 extern NiFixedString DAT_143ae5278;
@@ -407,7 +411,12 @@ efd::AsyncResult DecoEditService::OnTick()
     MS2Ptr<EditBrush> spBrush(0);
     if (m_mapBrushes.Lookup(m_nBrush, spBrush))
     {
+#ifndef MS2_GMS2
         Unk_PickXY kCursor = *reinterpret_cast<const Unk_PickXY*>(&efd::Point2::ZERO);
+#else   // MS2_GMS2
+        Unk_PickXY kCursor;
+        *reinterpret_cast<__int64*>(&kCursor) = *reinterpret_cast<const __int64*>(&efd::Point2::ZERO);
+#endif  // !MS2_GMS2
         if (((struct Unk_DecoCursor*)FUN_140aadf80())->GetCursorClientPos(&kCursor.x, &kCursor.y) != 0)
         {
             if (reinterpret_cast<Unk_DecoCamera*>(TSingleton<CameraMgr>::GetInstance())->FUN_140a18070() != 0)

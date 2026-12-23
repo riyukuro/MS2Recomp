@@ -238,6 +238,7 @@ class UgcBannerObject; class Unk_GoField;               // m_708 value (ugcbanne
 class Unk_WsPtred298 : public CPtred       // one class per MS2Ptr member (distinct ctor/dtor COMDATs in the exe)
 {
 public:                                        // the local player (fields as accessed by WorldService; helper C)
+#ifndef MS2_GMS2
     unsigned char m_pad18[0x5c - 0x18];
     int m_5c;                                  // 0: the map needs the housing service's check before a guild-house move (CGuildManager::FUN_1413ba4b0)
     unsigned char m_pad60[0x1c8 - 0x60];
@@ -255,6 +256,25 @@ public:                                        // the local player (fields as ac
     unsigned char m_pad24d[0x254 - 0x24d];
     int m_254;                                 // passed to FUN_1416105a0
     int m_258;
+#else   // MS2_GMS2
+    unsigned char m_pad18[0x94 - 0x18];
+    float m_23c;                               // +0x94
+    unsigned char m_pad98[0xa8 - 0x98];
+    char m_24c;                                // +0xa8
+    unsigned char m_pada9[0xb0 - 0xa9];
+    int m_254;                                 // +0xb0
+    int m_258;                                 // +0xb4
+    unsigned char m_padb8[0xd0 - 0xb8];
+    float m_1f4;                               // +0xd0
+    unsigned char m_padd4[0xe4 - 0xd4];
+    int m_5c;                                  // +0xe4
+    unsigned char m_pade8[0x260 - 0xe8];
+    int m_1c8;                                 // +0x260
+    unsigned char m_pad264[0x27c - 0x264];
+    int m_1e4;                                 // +0x27c
+    unsigned char m_pad280[0x288 - 0x280];
+    char m_1f0;                                // +0x288
+#endif  // !MS2_GMS2
 };
 class Unk_WsPtreda80 : public CPtred {};
 class Unk_WsPtredaa0 : public CPtred {};
@@ -434,7 +454,11 @@ public:
     bool FUN_141bcb150(); // 0x141bcb150
     bool FUN_141bcb1a0(); // 0x141bcb1a0
     bool FUN_141bcb210(); // 0x141bcb210
+#ifndef MS2_GMS2
     bool FUN_141bc8420(class Unk_WsB_Actor* actor, float dt, int* lifted, Vector3* velocity); // 0x141bc8420
+#else   // MS2_GMS2
+    Vector3 FUN_141bc8420(class Unk_WsB_Actor* actor, float dt, int* lifted);   // 0x141bc8420
+#endif  // !MS2_GMS2
     void FUN_141bc7100(class Unk_WsB_SceneObj* root); // 0x141bc7100
     void ApplyDecalTextures(egf::Entity* entity, NiNode* root); // 0x141bc7490
     // ---- helper C (0x141bcb300-0x141bd2fff) ----
@@ -646,7 +670,11 @@ public:
     std::map<unsigned __int64, Unk_WsV2e8> m_2e8;         // +0x2e8 0x141bf30b0 / 0x141bf5d30
     ATL::CAtlMap<unsigned __int64, Unk_WsV2f8> m_2f8;    // +0x2f8 0x141befad0 / 0x141bf4b30
     Unk_WsNiPtr<CWireframeManager> m_340;               // +0x340 0x141bf1020 / 0x141bf54e0 (OnInit: new CWireframeManager)
+#ifndef MS2_GMS2
     Unk_WsNiPtr<Unk_WsElem> m_348;                      // +0x348 0x141bf0f90 / 0x141bf5470 TYPE?
+#else   // MS2_GMS2
+    static Unk_WsNiPtr<Unk_WsElem> m_348;   // not a member in GMS2
+#endif  // !MS2_GMS2
     ATL::CAtlMap<unsigned, Unk_WsV350> m_350;            // +0x350 0x141bef260 / 0x141bf4980
     int m_398;                                          // +0x398
     ATL::CAtlMap<unsigned, Unk_WsV3a0> m_3a0;            // +0x3a0 0x141bef710 / 0x141bf4a70
@@ -659,7 +687,11 @@ public:
     ATL::CRBMap<CString, Unk_WsV510> m_510;              // +0x510 0x141befec0 / 0x141bf4cf0
     ATL::CRBMap<int, Unk_WsV540> m_540;                  // +0x540 0x141beff80 / 0x141bf4d70
     ATL::CRBMap<int, Unk_WsV570> m_570;                  // +0x570 0x141beffb0 / 0x141bf4d90
+#ifndef MS2_GMS2
     ATL::CAtlMap<unsigned __int64, Unk_WsV5a0> m_5a0;     // +0x5a0 0x141bef8f0 / 0x141bf4ad0
+#else   // MS2_GMS2
+    static ATL::CAtlMap<unsigned __int64, Unk_WsV5a0> m_5a0;   // not a member in GMS2
+#endif  // !MS2_GMS2
     ATL::CRBMap<CString, Unk_WsV5e8> m_5e8;               // +0x5e8 0x141befe30 / 0x141bf4c90
     ATL::CRBMap<CString, Unk_WsV5e8> m_618;               // +0x618 same type as m_5e8
     ATL::CRBMap<unsigned __int64, Unk_WsPod8> m_648;    // +0x648 0x140cb6ab0 / 0x140cb6cd0 (shared)
@@ -680,9 +712,21 @@ public:
     Vector3 m_boundsMax;                           // +0x82c (-FLT_MAX x3)
     std::set<egf::EntityID> m_838;                      // +0x838 0x140a15e30 / 0x140a16650 (shared)
     ATL::CAtlMap<unsigned, Unk_WsV848> m_848;            // +0x848 0x141bef440 / 0x141bf49e0
+#ifndef MS2_GMS2
     Unk_ProxyMgr m_890;                                 // +0x890 (0x38) ctor 0x1416c3150, dtor 0x1416c3190
+#else   // MS2_GMS2
+    static Unk_ProxyMgr m_890;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_WsDeletable* m_8c8;                             // +0x8c8 owned, deleted in OnShutdown
+#else   // MS2_GMS2
+    static Unk_WsDeletable* m_8c8;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     Unk_WsDeletable* m_8d0;                             // +0x8d0 owned, deleted in OnShutdown
+#else   // MS2_GMS2
+    static Unk_WsDeletable* m_8d0;   // not a member in GMS2
+#endif  // !MS2_GMS2
     Vector3 m_8d8;                                 // +0x8d8 (0,0,0)
     Vector3 m_8e4;                                 // +0x8e4 (0,0,0)
     bool m_8f0;                                         // +0x8f0 = true
@@ -721,7 +765,11 @@ public:
     bool m_a98;                                         // +0xa98
     MS2Ptr<Unk_WsPtredaa0> m_aa0;                           // +0xaa0 0x141bf1650(0) / 0x141bf55d0 TYPE?
     std::map<unsigned __int64, Unk_WsVab0> m_ab0;       // +0xab0 0x141bf3110 / 0x141bf5d70
+#ifndef MS2_GMS2
     std::map<unsigned, Unk_WsVac0> m_ac0;                 // +0xac0 0x141bf3020 / 0x141bf5cd0
+#else   // MS2_GMS2
+    static std::map<unsigned, Unk_WsVac0> m_ac0;   // not a member in GMS2
+#endif  // !MS2_GMS2
     std::map<unsigned __int64, Unk_WsVad0> m_ad0;        // +0xad0 0x141bf3140 / 0x141bf5d90
     int m_ae0;                                          // +0xae0
     int m_ae4;                                          // +0xae4
@@ -745,3 +793,34 @@ MS2_CHECK_OFFSET(WorldService, m_a80, 0xa80);
 MS2_CHECK_OFFSET(WorldService, m_ad0, 0xad0);
 
 inline TSingleton<WorldService>::TSingleton() { s_instance = static_cast<WorldService*>(this); }
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_WorldService__GetLocalPlayer
+inline void* WorldService::GetLocalPlayer()
+{
+    return m_2d8.data();
+}
+#endif
+#ifndef MS2_GMS2_SKIP_WorldService__GetFieldData
+inline MS2Ptr<CFieldDataCli> WorldService::GetFieldData() { return m_298; }
+#endif
+#ifndef MS2_GMS2_SKIP_WorldService__GetFieldId
+inline int WorldService::GetFieldId() { return m_284; }
+#endif
+#ifndef MS2_GMS2_SKIP_WorldService__FUN_141bc7b20
+inline bool WorldService::FUN_141bc7b20(const unsigned __int64& key)
+{
+    // exe: m_1d8.find(key) != m_1d8.end() (callers: entityinstancing, 0x14147cb5a ...). merge3: it was recovered as
+    // erase(iterator), which crashed in the hook (the exe passes a key pointer in rdx and tests the bool in al).
+    std::map<unsigned __int64, Unk_WsV1d8>::iterator it = m_1d8.find(key);
+    return it != m_1d8.end();
+}
+#endif
+#ifndef MS2_GMS2_SKIP_WorldService__FUN_141bdb5a0
+inline void WorldService::FUN_141bdb5a0(int v)
+{
+    m_ae0 = v;
+}
+#endif
+#endif  // MS2_GMS2

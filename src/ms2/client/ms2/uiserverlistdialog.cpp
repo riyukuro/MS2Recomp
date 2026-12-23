@@ -146,6 +146,11 @@ template <class T> T* Unk_UgcGetDialog(int nId);
 CSceneStateMulti* GetSceneStateMulti();
 void* FindServerListDialog(int);   // C3: was FindServerListDialog
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiserverlistdialog.h"
+MS2_GMS2_FIND_UI(void*, FindServerListDialog, UIServerListDialog, int)
+#endif  // MS2_GMS2
+
 // The login request (encoded by 0x1401f9020; ctor / dtor in uilogindialog.cpp).
 class Unk_MachineId   // C3: member view (unit_14067c020_machineidcodec); was the local Unk_LoginMachineId + free FUN_14067c020
 { public:
@@ -264,10 +269,14 @@ CString UIServerListDialog::GetTypeName()
 }
 
 // @0x141ad0f80
-size_t UIServerListDialog::GetChannelCount()
+size_t /*GMS2 int*/ UIServerListDialog::GetChannelCount()
 {
     if (ATL::CRBMap<CStringW, MS2Ptr<CMultiServer> >::CPair* pPair = m_servers.Lookup(GetServer()))
+#ifndef MS2_GMS2
         return pPair->m_value->m_channels.GetCount();
+#else   // MS2_GMS2
+        return (unsigned)pPair->m_value->m_channels.GetCount();
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -310,8 +319,11 @@ void UIServerListDialog::vfunc_79(void* pPacket)
 void UIServerListDialog::ReceiveServerList(CInPacket& packet)
 {
     m_servers.RemoveAll();
+#ifndef MS2_GMS2
     FUN_140166410();
     CFeatureManager::SetServerTypeName(packet.ReadString());
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     int nCount = packet.ReadUInt8();
     if (nCount == 0) {
     } else {
@@ -492,8 +504,10 @@ void UIServerListDialog::BuildServerList()
     }
     int bShow = 0;
     int bEnable = 0;
+#ifndef MS2_GMS2
     bShow = 1;
     bEnable = 1;
+#endif  // !MS2_GMS2
     m_nServerId = nSelectedId;
     static_cast<Unk_SlScript*>(m_30.operator->())->FUN_141ad3800("buildServerList", array, nSelectedIndex, m_nChannel, bShow, bEnable);
 }

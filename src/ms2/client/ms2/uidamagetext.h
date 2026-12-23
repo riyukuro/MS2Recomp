@@ -92,7 +92,7 @@ public:
     virtual void vfunc_43();                                                // 43 0x141911c70
     virtual int vfunc_48() { return 0x4e32; }                               // 48 0x141919060 (inline: emitted after ??_G)
 
-    void FUN_141911e90(PCBase* pTarget, __int64 nValue, int nGrade, int nCasterId, const efd::Point3& kHitPos);  // add a damage number
+    void FUN_141911e90(PCBase* pTarget, __int64 /*GMS2 int*/ nValue, int nGrade, int nCasterId, const efd::Point3& kHitPos);  // add a damage number
     void FUN_1419129d0(GameObject* pTarget, int nValue, int nType);                     // queue an exp / meso number
     void FUN_141912a80(GameObject* pTarget, int nValue, int nType);                     // show an exp / meso number now
     void FUN_141912b20(GameObject* pTarget, int nValue, int nType, const NiPoint3& kPos);
@@ -166,8 +166,16 @@ public:
     Unk_InterfaceState* m_pInterfaceOption; // +0x270
     unsigned int m_nLastQueueTime;          // +0x278
     ATL::CAtlList<MS2Ptr<DamageQueueParam> > m_queue;   // +0x280
+#ifndef MS2_GMS2
     bool m_bObserver;                       // +0x2b0
+#else   // MS2_GMS2
+    static bool m_bObserver;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     __int64 m_nObservedId;                  // +0x2b8
+#else   // MS2_GMS2
+    static __int64 m_nObservedId;   // not a member in GMS2
+#endif  // !MS2_GMS2
     bool m_bClearing;                       // +0x2c0
     int m_nRepeat;                          // +0x2c4 1
 };

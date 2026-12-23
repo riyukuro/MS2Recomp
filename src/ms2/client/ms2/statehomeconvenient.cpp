@@ -33,9 +33,15 @@
 class Unk_StateDataArg
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x70];
     CString m_str70;                                    // +0x70
     char m_pad_78[0xb8 - 0x78];
+#else   // MS2_GMS2
+    char m_pad_00[0x90];
+    CString m_str70;   // +0x90
+    char m_pad_98[0x50];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_str70, 0x70);
 
@@ -97,7 +103,7 @@ public:
     MS2_HC_SLOTS(40, 41, 42, 43, 44) MS2_HC_SLOTS(45, 46, 47, 48, 49) MS2_HC_SLOTS(50, 51, 52, 53, 54)
     MS2_HC_SLOTS(55, 56, 57, 58, 59) MS2_HC_SLOTS(60, 61, 62, 63, 64)
 #undef MS2_HC_SLOTS
-    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+    virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67 /*GMS2 vfunc_67(); virtual void gms_slot_68*/();
     virtual bool vfunc_68(efd::Point3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };
 
@@ -109,12 +115,25 @@ StateHomeConvenientData::StateHomeConvenientData() : m_nKind(0) {}
 // @0x140ddcf40
 StateHomeConvenientData::StateHomeConvenientData(int nKind) : m_nKind(nKind) {}
 
+#ifdef MS2_GMS2
+// The GMS2 image goes through an inlined wrapper here: the result is read from its slot, not from the returned pointer.
+inline CString NumberText(int n)
+{
+    return FUN_1405a7e80(n);
+}
+#define FUN_1405a7e80(n) NumberText(n)
+#endif  // MS2_GMS2
+
 // @0x140ddcf90
 void StateHomeConvenientData::vfunc_1(Unk_StateDataArg* p)
 {
     StateData::vfunc_1(p);
     p->m_str70 = FUN_1405a7e80(m_nKind);
 }
+
+#ifdef MS2_GMS2
+#undef FUN_1405a7e80
+#endif  // MS2_GMS2
 
 // @0x140ddd010
 void StateHomeConvenientData::vfunc_2(Unk_StateDataArg* p)

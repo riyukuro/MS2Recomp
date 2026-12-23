@@ -219,11 +219,19 @@ public:
     float m_fUnk114;                    // +0x114 = 100.0
     int m_unk_118;                      // +0x118
     int m_unk_11c;                      // +0x11c
+#ifndef MS2_GMS2
     std::map<unsigned int, int> m_map120;   // +0x120 (ctor 0x140a41e00, dtor 0x140a41ed0)
+#else   // MS2_GMS2
+    static std::map<unsigned int, int> m_map120;            // not in the GMS2 object
+#endif  // !MS2_GMS2
     CMeshUpdateGate* m_pUnk130;         // +0x130 new 0x18 (ctor 0x14176f2a0), deleted via 0x14123ed90(p,1)
     bool m_bUnk138;                     // +0x138 = 1 (tested by vfunc_55)
 };
 MS2_CHECK_SIZE(GameObject, 0x140);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(GameObject, 0x130);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(GameObject, m_unk_18, 0x18);
 MS2_CHECK_OFFSET(GameObject, m_pos28, 0x28);
 MS2_CHECK_OFFSET(GameObject, m_unk_40, 0x40);
@@ -238,3 +246,25 @@ MS2_CHECK_OFFSET(GameObject, m_unk_108, 0x108);
 MS2_CHECK_OFFSET(GameObject, m_map120, 0x120);
 MS2_CHECK_OFFSET(GameObject, m_pUnk130, 0x130);
 MS2_CHECK_OFFSET(GameObject, m_bUnk138, 0x138);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_GameObject__GetObjectId
+inline int GameObject::GetObjectId()
+{
+    return m_unk_70;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_GameObject__FUN_140f4a450
+inline float GameObject::FUN_140f4a450()
+{
+    return m_unk_bc;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_GameObject__FUN_14123dbd0
+inline int GameObject::FUN_14123dbd0()
+{
+    return m_unk_c8;
+}
+#endif
+#endif  // MS2_GMS2

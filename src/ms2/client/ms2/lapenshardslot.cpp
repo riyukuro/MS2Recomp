@@ -58,7 +58,7 @@ class CKeyTable
 {
 public:
     int FUN_140a700b0();                          // the current page
-    unsigned char m_pad[0x198];
+    unsigned char m_pad[0x198 /*GMS2 0x1a8*/];
     int m_nPage;                                        // +0x198
 };
 class Unk_SoundSink* GetKeyTable();   // C3: was GetKeyTable
@@ -235,7 +235,7 @@ int LapenshardSlot::vfunc_21()
     MS2Ptr<CItem> spItem = vfunc_25();
     if (spItem.get() != 0)
         TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"),
-            spItem->GetData()->GetMaterialSoundName(), CString(""), 0, 0, 1.0f, 0);
+            spItem->GetData()->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, 0, 1.0f, 0);
     if (GetSlot() == 0)
     {
         int nKind = FUN_140a6f880();

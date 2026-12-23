@@ -13,23 +13,45 @@
 #include "ms2/client/ms2/effectservice.h"
 
 // The attributes of one skill level (the pointee of CRegionSkillObject::m_pAttr); only the effect files are named.
+#ifndef MS2_GMS2
 class Unk_RsAttr
 {
 public:
     char m_pad_00[0x28];
+#else   // MS2_GMS2
+class Unk_RsAttr : public CPtred
+{
+public:
+    char m_pad_18[0x10];
+#endif  // !MS2_GMS2
     CString m_strEffect;                // +0x28 spawned for every point when the skill is dropped
     CString m_strHitEffect;             // +0x30 spawned when the area is hit
     CString m_strEndEffect;             // +0x38 second looping effect (kept in m_spEffect2)
     char m_pad_40[8];
     CString m_strResetEffect;           // +0x48 spawned when the area is reset
+#ifndef MS2_GMS2
     char m_pad_50[0x98 - 0x50];
     CString m_strLateEffect;            // +0x98 spawned once after the start tick
     bool m_bAlways;                     // +0xa0 show the effects also when the owner is not local
     bool m_bNoSpawn;                    // +0xa1 do not spawn at once, only list the points
+#else   // MS2_GMS2
+    char m_pad_50[0x80 - 0x50];
+    CString m_strLateEffect;            // +0x80 spawned once after the start tick
+    bool m_bAlways;                     // +0x88 show the first and the late effect also when the owner is not local
+    bool m_b89;                         // +0x89
+    bool m_bAlwaysHit;                  // +0x8a the same for the hit effect
+    bool m_bAlwaysReset;                // +0x8b the same for the reset effect
+    bool m_bNoSpawn;                    // +0x8c do not spawn at once, only list the points
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_RsAttr, m_strEffect, 0x28);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(Unk_RsAttr, m_strLateEffect, 0x98);
 MS2_CHECK_OFFSET(Unk_RsAttr, m_bAlways, 0xa0);
+#else   // MS2_GMS2
+MS2_CHECK_OFFSET(Unk_RsAttr, m_strLateEffect, 0x80);
+MS2_CHECK_OFFSET(Unk_RsAttr, m_bNoSpawn, 0x8c);
+#endif  // !MS2_GMS2
 
 class SkillData;        // commonfiles/skilloverlapcompare.h
 class SkillLevelData;   // commonfiles/skilloverlapcompare.h
@@ -52,7 +74,11 @@ public:
     MS2_LAYOUT_FRIEND;
     MS2Ptr<SkillData> m_spRow;                              // +0x18 the skill row
     MS2Ptr<SkillLevelData> m_spSkill;                       // +0x28 the skill level
+#ifndef MS2_GMS2
     Unk_RsAttr* m_pAttr;                                    // +0x38
+#else   // MS2_GMS2
+    MS2Ptr<Unk_RsAttr> m_pAttr;                             // +0x38; the members below lie 8 higher
+#endif  // !MS2_GMS2
     int m_nId;                                              // +0x40
     int m_nOwnerId;                                         // +0x44
     ATL::CAtlArray<Vector3> m_points;               // +0x48 the area's points
@@ -68,7 +94,9 @@ public:
     int m_bLocal;                                           // +0x118 the owner is a local player
     int m_bLateDone;                                        // +0x11c
     unsigned m_nStartTick;                                  // +0x120
+#ifndef MS2_GMS2
     ATL::CAtlList<__int64> m_collisions;                    // +0x128 collision shape handles
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CRegionSkillObject, 0x158);
 MS2_CHECK_OFFSET(CRegionSkillObject, m_spSkill, 0x28);

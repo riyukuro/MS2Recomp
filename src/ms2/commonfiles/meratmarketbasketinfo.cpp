@@ -816,6 +816,7 @@ MS2_REPLACE_METHOD(0x14069FF80, CDBPremiumProduct, GetCurrencyItemId, 44, 0xE8D9
 // @0x14069ffc0
 bool CDBPremiumProduct::FUN_14069ffc0(std::vector<unsigned>& ids, const unsigned& nFlags)
 {
+#ifndef MS2_GMS2
     if (nFlags == 0 || nFlags == 1)
         return false;
     if ((nFlags & 2) || (nFlags & 8))
@@ -823,6 +824,17 @@ bool CDBPremiumProduct::FUN_14069ffc0(std::vector<unsigned>& ids, const unsigned
     if ((nFlags & 4) || (nFlags & 0x10))
         ids.push_back(11);
     return !ids.empty();
+#else   // MS2_GMS2
+    if (nFlags > 1)
+    {
+        if ((nFlags & 2) || (nFlags & 8))
+            ids.push_back(10);
+        if ((nFlags & 4) || (nFlags & 0x10))
+            ids.push_back(11);
+        return !ids.empty();
+    }
+    return false;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14069FFC0, CDBPremiumProduct, FUN_14069ffc0, 193, 0x0D2AE106);
 
@@ -965,6 +977,7 @@ MS2_REPLACE_METHOD(0x1406A0970, CMeratMarketPremiumProduct, SetCounts, 65, 0xD14
 // @0x1406a09c0
 BOOL CMeratMarketPremiumProduct::HasLimit()
 {
+#ifndef MS2_GMS2
     switch (m_nType)
     {
     case 1:
@@ -976,6 +989,13 @@ BOOL CMeratMarketPremiumProduct::HasLimit()
         return m_nLimitCount != 0 || m_nBuyLimit != 0;
     }
     return FALSE;
+#else   // MS2_GMS2
+    if (m_nType == 1)
+        return m_nBuyLimit != 0;
+    if (m_nType == 3)
+        return m_nLimitCount != 0 || m_nBuyLimit != 0;
+    return FALSE;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1406A09C0, CMeratMarketPremiumProduct, HasLimit, 149, 0xB461C77D);
 
@@ -1036,10 +1056,23 @@ MS2_REPLACE_METHOD(0x1406A0BD0, CMeratMarketPremiumProduct, GetRemainCount, 222,
 // @0x1406a0cc0
 bool CMeratMarketPremiumProduct::IsSoldOut()
 {
+#ifndef MS2_GMS2
     return IsBuyLimitReached() || IsLimitSoldOut() || IsHomeSoldOut();
+#else   // MS2_GMS2
+    return IsBuyLimitReached() || IsLimitSoldOut();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1406A0CC0, CMeratMarketPremiumProduct, IsSoldOut, 88, 0x5CDCCBAD);
 
+
+#ifdef MS2_GMS2
+// A date that is not set
+static inline bool IsZeroTime(const CMsTime& time)
+{
+    CMsTime zero(0);
+    return time == zero;
+}
+#endif  // MS2_GMS2
 // @0x1406a0d20
 bool CMeratMarketPremiumProduct::IsNotSelling(__int64 nOffset)
 {
@@ -1061,6 +1094,7 @@ MS2_REPLACE_METHOD(0x1406A0D60, CMeratMarketPremiumProduct, IsNotEventPeriod, 47
 // @0x1406a0da0
 bool CMeratMarketPremiumProduct::IsSelling(__int64 nOffset)
 {
+#ifndef MS2_GMS2
     CMsTime zeroStart(0);
     if (m_startDate == zeroStart)
     {
@@ -1068,15 +1102,24 @@ bool CMeratMarketPremiumProduct::IsSelling(__int64 nOffset)
         if (m_endDate == zeroEnd)
             return true;
     }
+#else   // MS2_GMS2
+    if (IsZeroTime(m_startDate) && IsZeroTime(m_endDate))
+        return true;
+#endif  // !MS2_GMS2
     CMsTime now(GetServerTime());
+#ifndef MS2_GMS2
     CMsTime start(m_startDate.Get() - nOffset);
     return now >= start && now <= m_endDate;
+#else   // MS2_GMS2
+    return now >= m_startDate && now <= m_endDate;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1406A0DA0, CMeratMarketPremiumProduct, IsSelling, 250, 0xACFDCFAD);
 
 // @0x1406a0ea0
 bool CMeratMarketPremiumProduct::IsEventPeriod(__int64 nOffset)
 {
+#ifndef MS2_GMS2
     CMsTime zeroStart(0);
     if (m_eventStart == zeroStart)
     {
@@ -1084,9 +1127,17 @@ bool CMeratMarketPremiumProduct::IsEventPeriod(__int64 nOffset)
         if (m_eventEnd == zeroEnd)
             return false;
     }
+#else   // MS2_GMS2
+    if (IsZeroTime(m_eventStart) && IsZeroTime(m_eventEnd))
+        return false;
+#endif  // !MS2_GMS2
     CMsTime now(GetServerTime());
+#ifndef MS2_GMS2
     CMsTime start(m_eventStart.Get() - nOffset);
     bool bInPeriod = now >= start && now <= m_eventEnd;
+#else   // MS2_GMS2
+    bool bInPeriod = now >= m_eventStart && now <= m_eventEnd;
+#endif  // !MS2_GMS2
     if (!bInPeriod)
         return false;
     if (IsSelling(nOffset))
@@ -1614,7 +1665,9 @@ int CMeratMarketPremium::LoadXml(const CStringA& strPath)
                 }
                 else
                 {
+#ifndef MS2_GMS2
                     static_cast<Unk_MeratLog*>(GetLogString())->Log(0, 0, 0x2d, L"CMeratMarket::Read - error item id ({0})", nItemId);
+#endif  // !MS2_GMS2
                     continue;
                 }
             }
@@ -2511,7 +2564,7 @@ MS2_REPLACE(0x1406A5770, FUN_1406a5770, 27, 0x1C72616A);
 // @0x1406a57a0
 bool FUN_1406a57a0()
 {
-    if (reinterpret_cast<CContentShutdown&>(((struct Unk_MeratConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(0x34)) == 1)
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_MeratConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(0x34 /*GMS2 0x35*/)) == 1)
         return true;
     return false;
 }
@@ -2520,7 +2573,7 @@ MS2_REPLACE(0x1406A57A0, FUN_1406a57a0, 42, 0x6D0F554E);
 // @0x1406a57d0
 bool FUN_1406a57d0()
 {
-    if (reinterpret_cast<CContentShutdown&>(((struct Unk_MeratConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(0x35)) == 1)
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_MeratConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(0x35 /*GMS2 0x36*/)) == 1)
         return true;
     return false;
 }
@@ -2531,7 +2584,7 @@ bool FUN_1406a5800()
 {
     if (FUN_1406a57d0() == true || !FUN_1406a5770())
         return false;
-    return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x46);
+    return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x46 /*GMS2 0x53*/);
 }
 MS2_REPLACE(0x1406A5800, FUN_1406a5800, 56, 0xE77E0C92);
 
@@ -2540,7 +2593,7 @@ bool FUN_1406a5840()
 {
     if (FUN_1406a57a0() == true || !FUN_1406a5770())
         return false;
-    return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x47);
+    return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x47 /*GMS2 0x54*/);
 }
 MS2_REPLACE(0x1406A5840, FUN_1406a5840, 56, 0x6AF70C30);
 
@@ -2587,7 +2640,7 @@ int CheckJobLimit(Unk_MeratJobLimit* pLimit, int nJob)
         return 0x6a;
     unsigned nJobFlag = FUN_1402227e0(nJob, 0);
     if ((pLimit->m_nJobFlags & nJobFlag) == 0)
-        return 0xb5;
+        return 0xb5 /*GMS2 0xb1*/;
     return 0;
 }
 MS2_REPLACE(0x1406A59F0, CheckJobLimit, 78, 0x21B65BE1);
@@ -2726,11 +2779,14 @@ void CMeratMarketPacket::BuyPacket::Reset()
     m_n60 = 0;
     m_b68 = false;
     m_n6c = 0x11;
+#ifndef MS2_GMS2
     m_n70 = 0;
     m_n74 = 0;
     m_n78 = 0;
     m_n80 = 0;
     m_n88 = 0;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1406A62B0, CMeratMarketPacket::BuyPacket, Reset, 265, 0x9545D22B);
 
@@ -2758,10 +2814,13 @@ void CMeratMarketPacket::BuyPacket::Write(COutputStream& stream)
     stream.WriteInt64(m_n60);
     stream.WriteBool(m_b68);
     stream.WriteUInt8((unsigned char)m_n6c);
+#ifndef MS2_GMS2
     stream.WriteInt32(m_n70);
     stream.WriteInt32(m_n74);
     stream.WriteInt32(m_n78);
     stream.WriteInt32(m_n88);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1406A63F0, CMeratMarketPacket::BuyPacket, Write, 485, 0xEEF87292);
 
@@ -2782,10 +2841,13 @@ void CMeratMarketPacket::BuyPacket::Read(CInPacket& packet)
     m_n60 = packet.ReadInt64();
     m_b68 = packet.ReadBool();
     m_n6c = packet.ReadUInt8();
+#ifndef MS2_GMS2
     m_n70 = packet.ReadInt32();
     m_n74 = packet.ReadInt32();
     m_n78 = packet.ReadInt32();
     m_n88 = packet.ReadInt32();
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1406A65E0, CMeratMarketPacket::BuyPacket, Read, 1105, 0xAA1E76E3);
 

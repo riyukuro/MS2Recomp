@@ -128,6 +128,11 @@ class Unk_InventoryStateManager;
 Unk_InventoryStateManager*GetBlockManager();                                     // the block manager
 void ShowBlockNotice(const BlockPtr& spBlock, int nAction, unsigned __int64 n);    // notice of a blocked action
 #include "ms2/placeholder/formatstringid.h"   // FormatStringId<...> over FUN_14028dee0 (commonutil.cpp)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#include "ms2/commonfiles/blackmarketsellpricetable_gms2.h"
+#endif  // MS2_GMS2
 //
 
 CStringW FUN_14028dfa0(const CStringW& strKey, const fmt::ArgList& args);   // string table text of a key, formatted
@@ -195,7 +200,7 @@ inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, CString a1, S
 }
 
 // 0x140bbeaa0 (inline COMDAT outside the unit's range)
-inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, const ASDataProvider& a1)
+inline /*GMS2 __forceinline*/ Scaleform::GFx::Value AScript::Invoke(const char* szMethod, const ASDataProvider& a1)
 {
     ASArgList args;
     args.resize(1);
@@ -215,14 +220,25 @@ inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, const ASArray
 
 // ---- BlackMarketRequest ---------------------------------------------------------------------------------------------
 
+#ifdef MS2_GMS2
+// The body of Reset, which the constructor and Done have written out.
+__forceinline void BlackMarketRequest::Clear()
+{
+    m_nKey = 0;
+    m_nAction = 0;
+    m_nCount = 0;
+    m_strKeyword = L"";
+}
+#endif  // MS2_GMS2
+
 // @0x140f0be80
 BlackMarketRequest::BlackMarketRequest()
 {
-    Reset();
+    Reset /*GMS2 Clear*/();
 }
 
 // @0x140f0bec0
-void BlackMarketRequest::SetProduct(int nAction, unsigned __int64 nKey, int nCount)
+void /*GMS2 __declspec(noinline) void*/ BlackMarketRequest::SetProduct(int nAction, unsigned __int64 nKey, int nCount)
 {
     m_nKey = nKey;
     m_nAction = nAction;
@@ -253,7 +269,7 @@ int BlackMarketRequest::Done(int nAction)
 {
     if (m_nAction == nAction)
     {
-        Reset();
+        Reset /*GMS2 Clear*/();
         return 1;
     }
     return 0;
@@ -361,9 +377,14 @@ void BlackMarketPageItemSearch::OnInit()
         return;
     m_30->FUN_140bbe940<ASTextInput>("m_inputName", m_spInputName);
     ASObj data(2);
+#ifndef MS2_GMS2
     data.FUN_1409c48f0("maxLevel", CFeatureManager::GetInstance()->GetLevelCap());
+#else   // MS2_GMS2
+    int nLevelCap = (unsigned short)CFeatureManager::GetInstance()->GetLevelCap();
+    data.PutInt("maxLevel", nLevelCap);
+#endif  // !MS2_GMS2
     bool bSocket = CFeatureManager::GetInstance()->IsFeatureEnabled(0x2e);
-    data.SetBoolMember("enableSocketSystem", bSocket);
+    data.SetBoolMember /*GMS2 data.PutBool*/("enableSocketSystem", bSocket);
     m_30->Invoke("initData", data.GetValue());
 }
 
@@ -538,6 +559,18 @@ void BlackMarketPageItemSearch::vfunc_5()
     }
 }
 
+#ifdef MS2_GMS2
+extern ATL::CRBMap<CStringW, int, ATL::CStringElementTraitsI<CStringW> > g_blackMarketSearchable;    // names that the search box completes
+
+static __forceinline int GetSellEndDays()
+{
+    Client::Constants* pConstants = TSingleton<Client::Constants>::GetInstance();
+    if (!pConstants->BlackMarketSellEndDay.m_defined)
+        pConstants->BlackMarketSellEndDay.Error("constants is not set");
+    return pConstants->BlackMarketSellEndDay.m_value;
+}
+#endif  // MS2_GMS2
+
 // @0x140f0d630
 void BlackMarketPageItemSearch::UpdateNameCandidates(int nMsg, void* p2, void* p3)
 {
@@ -551,14 +584,18 @@ void BlackMarketPageItemSearch::UpdateNameCandidates(int nMsg, void* p2, void* p
     ASDataProvider candidates(2);
     if (strText.GetLength() < 1)
     {
-        m_spInputName->Invoke("setCandidates", candidates);
+        m_spInputName->Invoke /*GMS2 InvokeWithArray*/("setCandidates", candidates);
         return;
     }
     strText.TrimRight();
     CStringW strSearch = FUN_1413fa9b0(strText);
     if (strSearch.GetLength() > 0)
     {
+#ifndef MS2_GMS2
         ATL::CRBMap<CStringW, int, ATL::CStringElementTraitsI<CStringW> >* pNames = CItemDataTable::GetInstance()->GetBlackMarketSearchable();
+#else   // MS2_GMS2
+        ATL::CRBMap<CStringW, int, ATL::CStringElementTraitsI<CStringW> >* pNames = &g_blackMarketSearchable;
+#endif  // !MS2_GMS2
         for (POSITION pos = pNames->GetHeadPosition(); pos != 0; pNames->GetNext(pos))
         {
             CStringW strName = pNames->GetKeyAt(pos);
@@ -573,7 +610,7 @@ void BlackMarketPageItemSearch::UpdateNameCandidates(int nMsg, void* p2, void* p
             }
         }
     }
-    m_spInputName->Invoke("setCandidates", candidates);
+    m_spInputName->Invoke /*GMS2 InvokeWithArray*/("setCandidates", candidates);
 }
 
 // @0x140f0d990
@@ -676,7 +713,7 @@ void BlackMarketPageItemSearch::BuildSearchOptionList()
                 jobs.PushValue(job.GetValue());
         }
         data.FUN_1409adbe0("jobArray", jobs.GetValue());
-        data.SetIntMember("maxLevel", 99);
+        data.SetIntMember /*GMS2 data.PutInt*/("maxLevel", 99);
         ASArray ranks(2);
         ASObj rankAll(2);
         if (AddLabeledEntry(rankAll, L"$s_blackmarket_dropdown_rankall", "rank", 0))
@@ -689,7 +726,7 @@ void BlackMarketPageItemSearch::BuildSearchOptionList()
             if (AddLabeledEntry(rank, strRank, "rank", nRank))
                 ranks.PushValue(rank.GetValue());
         }
-        data.FUN_1409adbe0("itemRankArray", ranks.GetValue());
+        data.FUN_1409adbe0 /*GMS2 data.PutValue*/("itemRankArray", ranks.GetValue());
     }
     if (m_20.get())
         m_20->Invoke("buildSearchOptionList", data.GetValue());
@@ -1205,8 +1242,13 @@ void BlackMarketPageItemRegister::OnInit()
     BlackMarketPage::OnInit();
     ASObj data(2);
     {
+#ifndef MS2_GMS2
         __int64 nMin = TSingleton<Client::Constants>::GetInstance()->BlackMarketSellMinPrice.Read();
         __int64 nMax = TSingleton<Client::Constants>::GetInstance()->BlackMarketSellMaxPrice.Read();
+#else   // MS2_GMS2
+        __int64 nMin = CBlackMarketSellMaxPriceTable::GetInstance()->GetMinPrice();
+        __int64 nMax = CBlackMarketSellMaxPriceTable::GetInstance()->GetMaxPrice(0, static_cast<eItemRank>(0));
+#endif  // !MS2_GMS2
         CStringW strTooltip = FormatStringId(0x94a, FUN_1409404f0(nMin), FUN_1409404f0(nMax));
         data.FUN_1409c1180("minPrice", nMin);
         data.FUN_1409c1180("maxPrice", nMax);
@@ -1390,7 +1432,11 @@ void BlackMarketPageItemRegister::FUN_140f12d40(MS2Ptr<CBlackMarketProduct> spEn
         nIndex = m_20->Invoke("registItemComplete", obj.GetValue()).GetInt();
         spEntry->m_n88 = nIndex;
     }
+#ifndef MS2_GMS2
     int nDays = TSingleton<Client::Constants>::GetInstance()->BlackMarketSellEndDay.Read();
+#else   // MS2_GMS2
+    int nDays = GetSellEndDays();
+#endif  // !MS2_GMS2
     CStringW strMsg = FormatStringId(0x943, nDays);
     ShowItemMessageBox(spEntry->m_item, strMsg, "");
     PlaySystemSound("BlackMarket_Ready", "");
@@ -1577,8 +1623,13 @@ void BlackMarketPageItemRegister::OnClickRegister(unsigned __int64 nUid, __int64
         }
     }
     __int64 nTotal = nPrice * nCount;
+#ifndef MS2_GMS2
     __int64 nMin = TSingleton<Client::Constants>::GetInstance()->BlackMarketSellMinPrice.Read();
     __int64 nMax = TSingleton<Client::Constants>::GetInstance()->BlackMarketSellMaxPrice.Read();
+#else   // MS2_GMS2
+    __int64 nMax = CBlackMarketSellMaxPriceTable::GetInstance()->GetMaxPrice(spItem->GetItemId(), static_cast<eItemRank>(spItem->GetRarity()));
+    __int64 nMin = CBlackMarketSellMaxPriceTable::GetInstance()->GetMinPrice();
+#endif  // !MS2_GMS2
     if (nTotal < nMin || nMax < nTotal)
     {
         ShowMessageBox(FormatStringId(0x930, FUN_1409404f0(nMin), FUN_1409404f0(nMax)), 0, 0, L"");
@@ -1625,7 +1676,11 @@ int BlackMarketPageItemRegister::FUN_140f14650(ASObj& obj, CItem& item, BlackMar
             obj.SetWStringMember("refPrice", FUN_1409404f0(nPrice));
         }
     }
+#ifndef MS2_GMS2
     __int64 nMax = TSingleton<Client::Constants>::GetInstance()->BlackMarketSellMaxPrice.Read();
+#else   // MS2_GMS2
+    __int64 nMax = CBlackMarketSellMaxPriceTable::GetInstance()->GetMaxPrice(nId, static_cast<eItemRank>(nRank));
+#endif  // !MS2_GMS2
     obj.SetWStringMember("maxPrice", FUN_1409404f0(nMax));
     obj.SetWStringMember("defaultPrice", FUN_1409404f0(nDefault));
     obj.SetWStringMember("itemGUID", FUN_141b71910(item.GetItemUid()));
@@ -1642,7 +1697,11 @@ int BlackMarketPageItemRegister::FUN_140f14650(ASObj& obj, CItem& item, BlackMar
 // @0x140f14900
 CStringW BlackMarketPageItemRegister::FUN_140f14900(int nRank)
 {
+#ifndef MS2_GMS2
     int nDays = TSingleton<Client::Constants>::GetInstance()->BlackMarketSellEndDay.Read();
+#else   // MS2_GMS2
+    int nDays = GetSellEndDays();
+#endif  // !MS2_GMS2
     int nCurrency = FUN_1401bcd30();
     int nFeeRate = GetBlackMarketRegisterDepositPercent();
     __int64 nFee = GetBlackMarketRegisterDepositMax();
@@ -1796,8 +1855,8 @@ void FUN_140f15760(ASObj& out, Unk_BmPtr<CBlackMarketTable::TabInfo> spTab)
     if (spTab.get())
     {
         out.SetWStringMember("label", spTab->m_strName);
-        out.SetIntMember("id", spTab->m_nId);
-        out.SetIntMember("priority", spTab->m_nPriority);
+        out.SetIntMember /*GMS2 out.PutInt*/("id", spTab->m_nId);
+        out.SetIntMember /*GMS2 out.PutInt*/("priority", spTab->m_nPriority);
     }
 }
 MS2_REPLACE(0x140F15760, FUN_140f15760, 185, 0x82EC7B5D);

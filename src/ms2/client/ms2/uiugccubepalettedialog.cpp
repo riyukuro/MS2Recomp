@@ -534,7 +534,7 @@ class PCBase   // C3: member view for the former free stand-ins
 {
 public:
     __int64 FUN_141656a80();
-    int IsDead();
+    int IsDead /*GMS2 IsDeadState(); int FUN_140bac4d0(); __forceinline int IsDead() { return IsDeadState() != 0 || FUN_140bac4d0() != 0; } int GmsDead*/();
 };
 int FUN_1408a18d0(__int64 p);
 bool FUN_1408a07b0(int nMapId, int a, __int64 nAccountId);
@@ -836,8 +836,12 @@ void UIUGCCubePaletteDialog::vfunc_43()
     ASDialog* pDlg = dynamic_cast<ASDialog*>(m_30.get());
     if (pDlg != 0)
     {
+#ifndef MS2_GMS2
         int a = FUN_1418dd0c0();
         pDlg->vfunc_2(8, 5, (a + FUN_1418dd110()) * -1);
+#else   // MS2_GMS2
+        pDlg->vfunc_2(8, 5, (FUN_1418dd0c0() + FUN_1418dd110()) * -1);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -1153,7 +1157,7 @@ int UIUGCCubePaletteDialog::vfunc_28(const char* szMethod, const Scaleform::GFx:
     {
         if (data.SetArgsIfAny(pArgs, nArgs) != 0)
         {
-            m_filter.field10 = data.PopUInt();
+            m_filter.field10 = data.PopUInt /*GMS2 data.FUN_1422b8f40*/();
             FUN_140eefc50(7);
         }
     }
@@ -1485,9 +1489,11 @@ void UIUGCCubePaletteDialog::RefreshCubeList(int nSelect)
         MS2Ptr<CItemData> spInfo = FUN_14053f870(spCube->GetItemId());
         if (spInfo == (CItemData*)0)
             continue;
+#ifndef MS2_GMS2
         MS2Ptr<ItemHousing> spMeta = TSingleton<CItemDataTable>::GetInstance()->GetHousing(spCube->GetItemId());
         if (spMeta == (ItemHousing*)0)
             continue;
+#endif  // !MS2_GMS2
         ASObj obj(2);
         obj.SetMemberUInt((const char*)s_itemID, spCube->GetItemId());
         obj.SetWStringMember((const char*)s_iconPath, spCube->GetIconPath());
@@ -1502,11 +1508,11 @@ void UIUGCCubePaletteDialog::RefreshCubeList(int nSelect)
             strSale = FormatStringId<CStringW>(0x98e, StringFormat<int>(L"{0}", nSale));
             obj.SetWStringMember("sale", CStringW(strSale));
         }
-        if (spMeta->FUN_140549470(spCube->GetItemId(), spCube->GetInstanceId(), spCube->GetUgcUid()) != 0)
+        if (spMeta /*GMS2 spInfo*/->FUN_140549470 /*GMS2 housing.FUN_140549470*/(spCube->GetItemId(), spCube->GetInstanceId(), spCube->GetUgcUid()) != 0)
             obj.SetWStringMember((const char*)s_paymentIcon, spCube->GetPaymentIcon());
         bool bDoubleClick = spInfo.operator->()->HasCubeTextureMesh() && (spCube->GetInfo().get() ? true : false) && spCube->GetInfo()->FUN_1408b3860() == 0;
         if (bDoubleClick)
-            obj.SetBoolMember("enableDBClick", true);
+            obj.SetBoolMember /*GMS2 obj.PutBool*/("enableDBClick", true);
         spList.operator->()->AddItem(*(ASObj const*)&static_cast<ASObj&>(obj));
     }
     if (nSelect != 0)
@@ -1594,7 +1600,7 @@ void UIUGCCubePaletteDialog::FillSubCategoryList(int nCubeType, unsigned int nMa
             {
                 ASObj obj(2);
                 obj.SetWStringMember((const char*)s_label, CStringW(spSub.operator->()->m_strName));
-                obj.SetMemberUInt("categorylist", spSub.operator->()->m_nCategory);
+                obj.SetMemberUInt /*GMS2 obj.SetWStringMember*/("categorylist", spSub.operator->()->m_nCategory /*GMS2 m_strCategory*/);
                 ((class ASDropdownMenu*)(((Unk_CubeCtl*)spCtl.operator->())))->AddItemRow(obj);
                 if (spFirst == 0)
                     Unk_CubePtrAccess::FUN_140ef0500(&spFirst, &spSub);
@@ -1609,11 +1615,11 @@ void UIUGCCubePaletteDialog::FillSubCategoryList(int nCubeType, unsigned int nMa
         ((class ASDropdownMenu*)(((Unk_CubeCtl*)spCtl.operator->())))->SetSelectedIndex(0);
         ((Unk_CubeCtl*)spCtl.operator->())->vfunc_24(1);
         if (reinterpret_cast<MS2Ptr<UGCKeyMode>*>(&spFirst)->operator->() != 0)   // C3: the exe folds this operator-> onto MS2Ptr<UGCKeyMode>'s
-            m_filter.field10 = spFirst.operator->()->m_nCategory;
+            m_filter.field10 = spFirst.operator->()->m_nCategory /*GMS2 m_strCategory*/;
     }
     else
     {
-        m_filter.field10 = 0;
+        m_filter.field10 = 0 /*GMS2 L""*/;
         ((ASMovieClip*)(Unk_CubeCtl*)(((Unk_CubeCtl*)spCtl.operator->())))->SetEnabled(0);
         ((class ASDropdownMenu*)(((Unk_CubeCtl*)spCtl.operator->())))->ClearItems();
         ((Unk_CubeCtl*)spCtl.operator->())->vfunc_24(1);
@@ -1726,9 +1732,11 @@ void UIUGCCubePaletteDialog::UpdateCubePreview(int nRow)
             MS2Ptr<CItemData> spInfo = FUN_14053f870(spCube->GetItemId());
             if (spInfo == (CItemData*)0)
                 return;
+#ifndef MS2_GMS2
             MS2Ptr<ItemHousing> spMeta = TSingleton<CItemDataTable>::GetInstance()->GetHousing(spCube->GetItemId());
             if (spMeta == (ItemHousing*)0)
                 return;
+#endif  // !MS2_GMS2
             bool bHide = false;
             if (FUN_140930c50() != 0)
                 bHide = true;
@@ -1760,7 +1768,7 @@ void UIUGCCubePaletteDialog::UpdateCubePreview(int nRow)
                     obj.SetMemberUInt((const char*)s_itemMaxCount, nCount);
                 }
             }
-            if (spMeta->FUN_140549470(spCube->GetItemId(), spCube->GetInstanceId(), spCube->GetUgcUid()) != 0)
+            if (spMeta /*GMS2 spInfo*/->FUN_140549470 /*GMS2 housing.FUN_140549470*/(spCube->GetItemId(), spCube->GetInstanceId(), spCube->GetUgcUid()) != 0)
             {
                 __int64 nPrice = spCube->FUN_140def620();
                 __int64 nOrigin = spCube->FUN_140def6c0();

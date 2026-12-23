@@ -67,6 +67,10 @@ static CString s_strItemSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "
 #include "ms2/commonfiles/usermail.h"  // C3: CUserMail::FUN_1408e57f0 (the scene-service global)
 #include "ms2/placeholder/effectquery.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- local stand-ins for classes whose units are not recovered yet ----
 
 // The beauty shop scene (the page's parent movie); only its RTTI is used.
@@ -131,7 +135,23 @@ public:
 };
 class Unk_InventoryListener* GetItemEventDispatcher();   // C3: was GetItemEventDispatcher
 enum eUIClassID : int;
+#ifndef MS2_GMS2
 UICameraEditDialog* FindCameraEditDialog(eUIClassID nId);
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uicameraeditdialog.h"
+// The camera dialog.
+inline UICameraEditDialog* FindCameraEditDialog(eUIClassID nClass)
+{
+    if (TSingleton<CUIService>::GetInstance())
+    {
+        MS2Ptr<UIObject> spObject = TSingleton<CUIService>::GetInstance()->FindObject(nClass);
+        if (spObject.get())
+            return dynamic_cast<UICameraEditDialog*>(spObject.operator->());
+    }
+    return 0;
+}
+#endif  // !MS2_GMS2
 class Unk_BSDevSound;
 class GFxSceneService   // C3: member view for the former free stand-ins
 {
@@ -800,7 +820,11 @@ void UIBeautyShopDevDialog::vfunc_84(int nTab, int bKeepList, const CStringW& st
 void UIBeautyShopDevDialog::vfunc_85(int nPalette, int nType)
 {
     if (m_288.get())
+#ifndef MS2_GMS2
         m_288->SetColors(nPalette, nType, GetSelectedColorIndex());
+#else   // MS2_GMS2
+        m_288->SetColors(nPalette, nType);
+#endif  // !MS2_GMS2
 }
 
 // A palette colour.
@@ -808,7 +832,11 @@ void UIBeautyShopDevDialog::vfunc_85(int nPalette, int nType)
 void UIBeautyShopDevDialog::vfunc_86(int nPalette, int nColor)
 {
     if (m_288.get())
+#ifndef MS2_GMS2
         m_288->ApplyPalette(nPalette, nColor, GetSelectedColorIndex());
+#else   // MS2_GMS2
+        m_288->ApplyPalette(nPalette, nColor);
+#endif  // !MS2_GMS2
 }
 
 // Preview an item ("buildCurrentItem").
@@ -1134,7 +1162,7 @@ void UIBeautyShopDevDialog::OnClickAdd()
     if (spData == 0)
         return;
     ATL::CAtlArray<CString> aNames;
-    spItem->FUN_1411dca30(6, aNames);
+    spItem->FUN_1411dca30(6 /*GMS2 "CP"*/, aNames);
     if (aNames.IsEmpty())
         return;
     if (!spData.operator->()->FUN_14053ec70()->IsCapAttach())
@@ -1146,6 +1174,7 @@ void UIBeautyShopDevDialog::OnClickAdd()
         CItemDataTable::ModelPtr spModelData = TSingleton<CItemDataTable>::GetInstance()->GetModel(nModel);
         if (spModelData.get())
         {
+#ifndef MS2_GMS2
             if (!spData.operator->()->FUN_14053ec70()->GetCapTransform())
                 spModelData->GetHead()->handle.AssignRaw(new MsTransform);
             spModelData->GetHead()->handle->position =
@@ -1153,6 +1182,7 @@ void UIBeautyShopDevDialog::OnClickAdd()
             spModelData->GetHead()->handle->rotation =
                 reinterpret_cast<const efd::Point3&>(static_cast<const NiPoint3&>(spModel->GetPos6c()));
             TSingleton<CItemDataTable>::GetInstance()->FUN_140557910(ItemModelData::FUN_14054aec0(nModel));
+#endif  // !MS2_GMS2
         }
     }
 }

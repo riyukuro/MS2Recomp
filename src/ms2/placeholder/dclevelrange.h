@@ -24,3 +24,18 @@ public:
     unsigned short m_nHigh;                                     // +0x2
 };
 MS2_CHECK_SIZE(Unk_DcLevelRange, 4);
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_Unk_DcLevelRange__Unk_DcLevelRange
+inline Unk_DcLevelRange::Unk_DcLevelRange()
+    : m_nLow(0), m_nHigh(0)
+{
+}
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_DcLevelRange__FUN_1407790e0
+inline bool Unk_DcLevelRange::FUN_1407790e0(unsigned short nLevel) const
+{
+    return m_nLow <= nLevel && nLevel <= m_nHigh;
+}
+#endif
+#endif  // MS2_GMS2

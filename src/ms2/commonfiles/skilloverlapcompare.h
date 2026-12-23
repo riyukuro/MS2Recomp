@@ -96,6 +96,7 @@ enum SkillAutoChange { SkillAutoChange_None };
 enum SkillMagicControl { SkillMagicControl_None };
 enum SkillMoveType { SkillMoveType_None };
 
+#ifndef MS2_GMS2
 // <combo> of a skill.
 struct Unk_SkillBlockA4
 {
@@ -296,6 +297,7 @@ MS2_CHECK_SIZE(SkillLevelData, 0xc0);
 MS2_CHECK_OFFSET(SkillLevelData, m_detect, 0x40);
 MS2_CHECK_OFFSET(SkillLevelData, m_vMotion, 0x80);
 MS2_CHECK_OFFSET(SkillLevelData, m_vAdditional, 0x98);
+#endif  // !MS2_GMS2
 
 // One <glide> of Table/glideData.xml (RTTI .?AVSkillGlideData@@, 0x80 bytes; the 0x1408011f0 unit).
 class SkillGlideData : public CPtred
@@ -309,6 +311,7 @@ public:
     int GetId();                                    // the id
     CStringW* FUN_140802ad0();
 
+#ifndef MS2_GMS2
     unsigned m_nId;                                         // +0x18 "id"
     float m_fGravity;                                       // +0x1c
     float m_fHeightLimit;                                   // +0x20
@@ -328,9 +331,32 @@ public:
     bool m_bOnGroundDisable;                                // +0x70
     int m_nNameTagOffset;                                   // +0x74
     CStringW m_str78;                                       // +0x78
+#else   // MS2_GMS2
+    float m_fGravity;                               // +0x18
+    float m_fHeightLimit;                           // +0x1c
+    float m_fHorizontalAccelerate;                  // +0x20
+    float m_fHorizontalVelocity;                    // +0x24
+    float m_fVerticalAccelerate;                    // +0x28
+    float m_fVerticalVelocity;                      // +0x2c
+    float m_fVerticalVibrateAmplitude;              // +0x30
+    float m_fVerticalVibrateFrequency;              // +0x34
+    float m_fGlideVerticalAccelerateLimit;          // +0x38
+    float m_fGlideHorizontalAccelerateLimit;        // +0x3c
+    int m_bEffect;                                  // +0x40 "bEffect"
+    CString m_strEffectRun;                         // +0x48
+    CString m_strEffectIdle;                        // +0x50
+    CString m_strAniIdle;                           // +0x58
+    CString m_strAniLeft;                           // +0x60 "aniLeft"
+    CString m_strAniRight;                          // +0x68 "aniRight"
+    CString m_strAniRun;                            // +0x70 "aniRun"
+    int m_bOnGroundDisable;                         // +0x78
+    static unsigned m_nId;                          // not a member in GMS2
+    static int m_nNameTagOffset;                    // not a member in GMS2
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(SkillGlideData, 0x80);
 
+#ifndef MS2_GMS2
 class SkillData : public CCacheData
 {
 public:
@@ -428,6 +454,9 @@ MS2_CHECK_OFFSET(SkillData, m_condition, 0x178);
 MS2_CHECK_OFFSET(SkillData, m_nId, 0x218);
 MS2_CHECK_OFFSET(SkillData, m_sensor, 0x240);
 MS2_CHECK_OFFSET(SkillData, m_levels, 0x2a8);
+#else   // MS2_GMS2
+#include "ms2/commonfiles/skilldata_gms2.h"
+#endif  // !MS2_GMS2
 
 // The skill table. Abstract: the additional effect files are read by the derived table.
 class SkillDataTable
@@ -450,6 +479,7 @@ public:
     bool Reload();                                          // 0x1407eee80 reloads the changed files
     void LoadGlideData();                                   // 0x1407eef70
 
+#ifndef MS2_GMS2
     CLockCriticalSection m_cs;                                          // +0x08
     std::unordered_map<unsigned, MS2Ptr<SkillData> > m_skills;          // +0x38
     std::unordered_map<unsigned, std::set<unsigned> > m_groups;         // +0x78
@@ -458,8 +488,79 @@ public:
     std::vector<MS2Ptr<CCacheData> > m_additionalCaches;                // +0x110
     int m_nSensorCount;                                                 // +0x128
     std::map<CString, int> m_sensorIndex;                               // +0x130
+#else   // MS2_GMS2
+    // No object in this image: every member is a static of its own. A skill is read when it is asked for the first time and
+    // read again when its file has changed.
+    typedef ATL::CAtlMap<unsigned, MS2Ptr<SkillData> > SkillMap;
+    static CLockCriticalSection m_cs;                                   // 0x142041c40
+    static SkillMap m_skills;                                           // 0x142041c70
+    static ATL::CAtlMap<unsigned, TPtrValue<SkillMap> > m_groups;       // 0x142041cc0 group id -> its skills by id
+
+    static MS2Ptr<SkillLevelData> GetSkillLevelData(const SkillKey& kKey);
+    static TPtrValue<SkillMap> FindGroup(unsigned nGroupId);
+    static unsigned GetWeaponSkillId(unsigned nSkillId);                // the weapon's normal attack for a skill that wants it
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(SkillDataTable, 0x140);
 MS2_CHECK_OFFSET(SkillDataTable, m_skills, 0x38);
 MS2_CHECK_OFFSET(SkillDataTable, m_skillCaches, 0xf8);
 MS2_CHECK_OFFSET(SkillDataTable, m_sensorIndex, 0x130);
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_SkillLevelData__GetLevel
+inline unsigned short SkillLevelData::GetLevel()
+{
+    return m_nLevel;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_SkillData__GetId
+inline unsigned SkillData::GetId()
+{
+    return m_nId;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_SkillLevelData__GetSkillId
+inline unsigned SkillLevelData::GetSkillId()
+{
+    return m_nSkillId;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_SkillData__GetLevelData
+inline MS2Ptr<SkillLevelData> SkillData::GetLevelData(unsigned short nLevel)
+{
+    MS2Ptr<SkillLevelData> spLevel;
+    m_levels.Lookup(nLevel, spLevel);
+    return spLevel;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_SkillData__GetCooldownKey
+inline unsigned __int64 SkillData::GetCooldownKey()
+{
+    return m_basic.m_stateAttr.m_nCooldownKey;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_SkillData__GetMainType
+inline SkillMainType SkillData::GetMainType()
+{
+    return (SkillMainType)m_basic.m_kinds.m_nSubType;       // the Korean main type numbers are the sub type here
+}
+#endif
+#ifndef MS2_GMS2_SKIP_SkillData__FUN_1407e9d70
+inline bool SkillData::FUN_1407e9d70()
+{
+    return m_basic.m_kinds.m_eMainType == 3;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_SkillLevelData__GetAttack
+inline SkillAttackData* SkillLevelData::GetAttack(int nMotion, int nAttack)
+{
+    SkillMotionData* pMotion = GetMotion(nMotion);
+    if (pMotion == 0)
+        return 0;
+    return pMotion->GetAttack(nAttack);
+}
+#endif
+#endif  // MS2_GMS2

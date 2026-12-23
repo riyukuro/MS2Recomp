@@ -51,7 +51,7 @@ public:
     virtual int vfunc_2(Unk_MotionData* pData, PCBase* pTarget);    // 0x141487fc0 arm
     virtual Vector3 vfunc_3();                          // 0x141488030 current displacement
     virtual int vfunc_4();                                      // 0x141488060
-    virtual bool vfunc_5(double fTime);                         // 0x141488080 tick
+    virtual bool /*GMS2 void*/ vfunc_5(double fTime);                         // 0x141488080 tick
     virtual int vfunc_6();                                      // 0x141488470 motion kind
 
     Vector3 m_kMove;                                    // +0x18
@@ -83,7 +83,7 @@ public:
     virtual int vfunc_2(Unk_MotionData* pData, PCBase* pTarget);    // 0x141488520
     virtual Vector3 vfunc_3();                          // 0x141488b40
     virtual int vfunc_4();                                      // 0x141488b80
-    virtual bool vfunc_5(double fTime);                         // 0x141488ba0
+    virtual bool /*GMS2 void*/ vfunc_5(double fTime);                         // 0x141488ba0
 
     Vector3 m_kHeading;                                 // +0x58 last step direction
     Vector3 m_kStartPos;                                // +0x64 actor position when armed
@@ -115,7 +115,7 @@ public:
     virtual int vfunc_2(Unk_MotionData* pData, PCBase* pTarget);    // 0x141488df0
     virtual Vector3 vfunc_3();                          // 0x141488e30
     virtual int vfunc_4();                                      // 0x141488e60
-    virtual bool vfunc_5(double fTime);                         // 0x141488e80
+    virtual bool /*GMS2 void*/ vfunc_5(double fTime);                         // 0x141488e80
     char m_pad58[8];                                            // +0x58
 };
 MS2_CHECK_SIZE(CLinearMotionController, 0x60);
@@ -131,7 +131,7 @@ public:
     virtual int vfunc_2(Unk_MotionData* pData, PCBase* pTarget);    // 0x141489100
     virtual Vector3 vfunc_3();                          // 0x141489140
     virtual int vfunc_4();                                      // 0x141489170
-    virtual bool vfunc_5(double fTime);                         // 0x141489190
+    virtual bool /*GMS2 void*/ vfunc_5(double fTime);                         // 0x141489190
     char m_pad58[8];                                            // +0x58
 };
 MS2_CHECK_SIZE(CBlinkMotionController, 0x60);
@@ -147,6 +147,6 @@ public:
     virtual int vfunc_2(Unk_MotionData* pData, PCBase* pTarget);    // 0x1414891c0
     virtual Vector3 vfunc_3();                          // 0x141489200
     virtual int vfunc_4();                                      // 0x141489230
-    virtual bool vfunc_5(double fTime);                         // 0x141489250
+    virtual bool /*GMS2 void*/ vfunc_5(double fTime);                         // 0x141489250
 };
 MS2_CHECK_SIZE(CMoveMotionController, 0x58);

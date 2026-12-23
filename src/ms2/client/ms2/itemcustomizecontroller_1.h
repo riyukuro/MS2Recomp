@@ -110,7 +110,7 @@ public:
     virtual int vfunc_41();                                         // 41 0x1414126d0 input axis value
 
     // non-virtual (names invented)
-    int Initialize(int nSlot);                                      // 0x141410ff0
+    int Initialize(int /*GMS2 const CStringA&*/ nSlot);                                      // 0x141410ff0
     void Close();                                                   // 0x141411110
     void Cancel();                                                  // 0x141411190
     int RefreshEquipItem();                                         // 0x141411270
@@ -132,14 +132,14 @@ public:
     void SetDragging(int bDragging) { m_bDragging = bDragging; }    // 0x141413190 (inline COMDAT)
     // inline COMDATs first emitted by TU B (factory/registry, itemcustomizecontroller_1b.cpp)
     int IsEnabled() const { return m_bEnabled; }                    // 0x141478000 (inline COMDAT first emitted by ?\makeupcontroller.cpp)
-    int GetSlot() const { return m_nSlot; }                         // 0x141414920
+    int /*GMS2 const CStringA&*/ GetSlot() const { return m_nSlot; }                         // 0x141414920
     int IsDragging1() const { return m_bDragging1; }                // 0x141414930
     int IsDragging2() const { return m_bDragging2; }                // 0x141414950
     void SetListener(Unk_ItemCustomizeListener* p) { m_pListener = p; }   // 0x141414c20
     int IsInteractive() const;                                      // 0x141414760 any of m_bUseButton1/m_bUseButton2/m_bEnabled
     int GetDragging();                                              // 0x140cd5fd0 (inline COMDAT first emitted by customize.cpp)
 
-    int m_nSlot;                                    // +0x10 equip slot (Initialize; 6 = cap, 1 = hair)
+    int /*GMS2 CStringA*/ m_nSlot;                                    // +0x10 equip slot (Initialize; 6 = cap, 1 = hair)
     MS2Ptr<CEquipItem> m_spEquipItem;               // +0x18
     int m_bUseButton1;                              // +0x28 enables OnMouseButton1
     int m_bUseButton2;                              // +0x2c enables OnMouseButton2

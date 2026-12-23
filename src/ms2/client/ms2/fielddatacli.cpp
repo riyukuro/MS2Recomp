@@ -68,7 +68,8 @@ CFieldDataCli::CFieldDataCli()
     : m_spMinimap(0), m_vecDummyTargetPos(0, 0, 0), m_vecUnk17c(0, 0, 0),
       m_nBgmId(0), m_nBgmParam(0), m_fBgmValue(0), m_nBossBgmId(0), m_nBossBgmParam(0), m_fBossBgmValue(0),
       m_nVScroll(1), m_nHScroll(1), m_nUseEffLight(0), m_nFieldName(1), m_nEffectLOD(1), m_nInstancingGrid(0),
-      m_bFastGlow(true), m_nFastShimmer(1), m_nGlobalNameTag(0), m_nShowHitEffect(1), m_nApplyCameraOption(1),
+      m_bFastGlow(true /*GMS2 false*/), m_nFastShimmer(1 /*GMS2 0*/), m_nGlobalNameTag(0), m_nShowHitEffect(1), m_nApplyCameraOption(1),
+#ifndef MS2_GMS2
       m_fCameraExtraDistance(0), m_bNoSkipFrame(false), m_fFov(40.0f), m_nUseDummyTarget(0), m_bUnk1fc(false),
       m_bFog(false), m_nFogColor(0), m_fFogNear(1000.0f), m_fFogFar(10000.0f), m_bHeightFog(false),
       m_nHeightFogColor(0), m_fHeightFogUpper(0), m_fHeightFogLower(-500.0f), m_fHeightFogPercentage(100.0f),
@@ -76,6 +77,9 @@ CFieldDataCli::CFieldDataCli()
       m_fHdrGlowScale(0.1f), m_bUnk238(false), m_fCameraDistance(1100.0f), m_fCameraVAngle(30.0f),
       m_fZoomOutHeightOffset(60.0f), m_fZoomInHeightOffset(95.0f), m_bUseFileSetting(false),
       m_fShadowIntensity(0.3f), m_fShadowSimple(0.5f), m_nShadowOptionHighLevel(0)
+#else   // MS2_GMS2
+      m_fCameraExtraDistance(0), m_bNoSkipFrame(false), m_strDefaultNameTag(""), m_nDefaultMark(0)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -142,7 +146,7 @@ bool FUN_140a545d0(CFieldDataCli* a, CFieldDataCli* b)
     if (a->m_nInfinityMeratRevival != b->m_nInfinityMeratRevival) return true;
     if (a->m_nExploreType != b->m_nExploreType) return true;
     if (a->m_nTutorialType != b->m_nTutorialType) return true;
-    if (a->m_unk_148 != b->m_unk_148) return true;
+    if (a->m_unk_148 /*GMS2 m_propertyTags*/ != b->m_unk_148 /*GMS2 m_propertyTags*/) return true;
     if (a->m_nRequireQuest != b->m_nRequireQuest) return true;
     if (a->m_bMinimapPing != b->m_bMinimapPing) return true;
     if (a->m_bPopupMenu != b->m_bPopupMenu) return true;
@@ -210,6 +214,7 @@ MS2Ptr<CFieldDataCli> CFieldDataCli::Find(int fieldId)
     return MS2Ptr<CFieldDataCli>(dynamic_cast<CFieldDataCli*>((CFieldData*)CFieldData::FindField(fieldId)));
 }
 
+#ifndef MS2_GMS2
 // @0x140a55500
 bool CFieldDataCli::vfunc_1(TiXmlElement* node)
 {
@@ -291,6 +296,7 @@ bool CFieldDataCli::vfunc_1(TiXmlElement* node)
     LoadXBlock();
     return true;
 }
+#endif  // !MS2_GMS2
 
 // @0x140a55d20   (EH-less helper: fills a CStringW with the localized string 0x99d unless a flag is set)
 int FUN_140a55d20(CFieldDataCli* self, CStringW* out)
@@ -497,7 +503,10 @@ bool FUN_140a56f50(const Unk_Vec3Cli* a, const Unk_Vec3Cli* b)
 // hk1 2026-10-20: hooks for the remaining recovered functions (work/hk1/report.md)
 #include "hook/ms2hook.h"
 MS2_REPLACE(0x140a545d0, FUN_140a545d0, 3707, 0xDC1BDE1E);
+#ifndef MS2_GMS2
 MS2_REPLACE_METHOD(0x140a55500, CFieldDataCli, vfunc_1, 2065, 0x80291AF9);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x140a55d20, FUN_140a55d20, 190, 0x3768CF2B);
 MS2_REPLACE_METHOD(0x140a56690, CFieldDataCli, LoadXBlock, 1079, 0x996652D0);
 MS2_REPLACE(0x140a56ad0, FUN_140a56ad0, 131, 0x79F34C34);

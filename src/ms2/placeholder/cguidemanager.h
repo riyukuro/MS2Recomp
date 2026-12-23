@@ -47,9 +47,11 @@ public:
 
     // The listener slots the manager overrides (names invented).
     void vfunc_2(void* pItem) override;                     // 0x14138e940 item added: raises the item triggers
+#ifndef MS2_GMS2
     void vfunc_3(void* pItem, bool bFlag) override;         // 0x14138ea00
     void vfunc_4(void* pItem, int nCount) override;         // 0x14138ead0
     void vfunc_5(void* pItem, int nCount) override;         // 0x14138ea70
+#endif  // !MS2_GMS2
     void vfunc_ugc_5() override;                            // 0x14138eb30
     void vfunc_ugc_6() override;                            // 0x14138eb60
     void vfunc_oa0_7(int nMode, CStringW strText) override; // 0x14138ec70
@@ -69,7 +71,7 @@ public:
     void AddTrigger(TriggerType eType, int nValue, int nSubValue);  // 0x14138bf00
     bool CheckTrigger(TriggerType eType, Unk_GcOptInt oValue, Unk_GcOptInt oSubValue);   // 0x14138c0d0
     bool CheckTriggerRange(TriggerType eType, const Unk_GameEventIntRange& range);              // 0x14138c210
-    bool ProcessEntity(MS2Ptr<CGuideEntity> spEntity, int nMode);                // 0x14138c2d0
+    bool /*GMS2 void*/ ProcessEntity(MS2Ptr<CGuideEntity> spEntity, int nMode);                // 0x14138c2d0
     void FinishById(int nId);                               // 0x14138c680
     void FinishEntity(MS2Ptr<CGuideEntity> spEntity);       // 0x14138c710
     void ResetEntity(MS2Ptr<CGuideEntity> spEntity);        // 0x14138c850
@@ -108,6 +110,7 @@ public:
     ATL::CAtlArray<MS2Ptr<CCacheData> > m_caches;           // +0xc0 the loaded guide xml files
     ATL::CAtlMap<TriggerType, MS2Ptr<GuideTriggerEventGroup> > m_triggers;   // +0xe0
     ATL::CAtlArray<CStringW> m_names;                       // +0x128
+#ifndef MS2_GMS2
     std::set<Occurrence> m_setPending;                      // +0x148 occurrences raised since the last update
     std::set<Occurrence> m_setPlain;                        // +0x158 raised without a sub value
     std::set<Occurrence> m_setIndexed;                      // +0x168 occurrences with a sub-value index
@@ -116,8 +119,9 @@ public:
     std::set<unsigned int> m_setQueued;                     // +0x1a0 ids of the queued entities
     std::list<MS2Ptr<CGuideEntity> > m_listQueued;          // +0x1b0
     std::map<CStringA, int> m_mapNames;                     // +0x1c0 interned occurrence names
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(CGuideManager, 0x1d0);
+MS2_CHECK_SIZE(CGuideManager, 0x1d0 /*GMS2 0x148*/);
 MS2_CHECK_OFFSET(CGuideManager, m_entities, 0x30);
 MS2_CHECK_OFFSET(CGuideManager, m_n20, 0x20);
 MS2_CHECK_OFFSET(CGuideManager, m_nDebug, 0x28);
@@ -127,6 +131,7 @@ MS2_CHECK_OFFSET(CGuideManager, m_map90, 0x90);
 MS2_CHECK_OFFSET(CGuideManager, m_caches, 0xc0);
 MS2_CHECK_OFFSET(CGuideManager, m_triggers, 0xe0);
 MS2_CHECK_OFFSET(CGuideManager, m_names, 0x128);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CGuideManager, m_setPending, 0x148);
 MS2_CHECK_OFFSET(CGuideManager, m_setPlain, 0x158);
 MS2_CHECK_OFFSET(CGuideManager, m_setIndexed, 0x168);
@@ -135,3 +140,4 @@ MS2_CHECK_OFFSET(CGuideManager, m_byOccur, 0x190);
 MS2_CHECK_OFFSET(CGuideManager, m_setQueued, 0x1a0);
 MS2_CHECK_OFFSET(CGuideManager, m_listQueued, 0x1b0);
 MS2_CHECK_OFFSET(CGuideManager, m_mapNames, 0x1c0);
+#endif  // !MS2_GMS2

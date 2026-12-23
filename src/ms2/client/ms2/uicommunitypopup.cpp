@@ -64,10 +64,18 @@ void UICommunityPopup::OnLoadComplete() {
     do {
         m_30->FUN_140bc71c0<ASMovieClip>("m_popupText",m_movie);
         if (m_movie == NULL)
+#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(43),__FUNCTION__));
+#else   // MS2_GMS2
+            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     } while(0);
     if (m_movie->FUN_140beaf20<ASTextField>("textField",m_field) == NULL)
+#ifndef MS2_GMS2
         throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,MS2_LINE(46),__FUNCTION__));
+#else   // MS2_GMS2
+        throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
+#endif  // !MS2_GMS2
     m_y = (int)m_field->GetY();
     m_movie->FUN_1422c2a70(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this,&UICommunityPopup::FUN_140bea960),(void*)0);
     FUN_140bea730();
@@ -160,6 +168,10 @@ void UICommunityPopup::FUN_140bea730() {
     if (m_text.IsEmpty()) {
         m_width = 0;
         m_movie->vfunc_3(0);
+
+#ifdef MS2_GMS2
+        return;
+#endif  // MS2_GMS2
     } else {
         m_movie->vfunc_3(1);
         m_field->SetTextHTMLW(m_text);

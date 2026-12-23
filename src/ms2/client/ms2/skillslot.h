@@ -129,3 +129,27 @@ public:
     void FUN_141763bd0(int nSkillId, int nFlags);       // refresh the cooldown of the slots of a skill
 };
 MS2_CHECK_SIZE(SkillSlotBag, 0x90);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_FUN_141763cb0
+inline SkillSlotBag* FUN_141763cb0(NotifyContext::BindData* p)
+{
+    SkillSlotBag* pBag = 0;
+    if (p != 0 && p->TypeCast(0x620002a, (void**)&pBag))
+        return pBag;
+    else
+        return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_FUN_141761e60
+inline SkillSlot* FUN_141761e60(DragSlot* p)
+{
+    SkillSlot* pSlot = 0;
+    if (p != 0 && p->TypeCast(0x6200025, (void**)&pSlot))
+        return pSlot;
+    else
+        return 0;
+}
+#endif
+#endif  // MS2_GMS2

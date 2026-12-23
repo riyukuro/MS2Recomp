@@ -32,6 +32,7 @@ public:
     bool ReloadIfChanged();                                   // 0x1405ac260 reloads when a file changed on disk
 
     // @0x1405afa00
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit)
@@ -41,6 +42,9 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x1405b0900
     static void SetInit(bool bInit) { s_bInit = bInit; }
 

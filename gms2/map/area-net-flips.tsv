@@ -1,0 +1,14 @@
+#unit	marker	choice
+client\ms2\networkservice.cpp	CMsTime__SetTimeZone	hide
+client\ms2\networkservice.cpp	FUN_1407181a0	hide
+client\ms2\networkservice.cpp	CMsgBoxData__Append	hide
+client\ms2\networkservice.cpp	FUN_14028dfa0	hide
+?\weddingmanager.cpp	CMsgBoxData__Append	hide
+client\ms2\battlerecordmanager.cpp	DungeonRoomTable__GetRoom	hide
+?\blockmanager.cpp	CBlockChecker__FindAction	hide
+?\worldservice.cpp#1	CDebugHelper__ctor	hide
+?\worldservice.cpp#1	CPetManager__GetInfo	hide
+?\worldservice.cpp#1	CItem__GetItemId	hide
+client\ms2\clubcli.cpp	CommonString__GetChecker	hide
+?\worldservice.cpp#1	PCBase__GetCurStateId	hide
+?\worldservice.cpp#1	CInputKeyHandler__IsKeyDown	hide

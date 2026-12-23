@@ -7,6 +7,10 @@
 // MS2-PIN: ??_GTSocketGemStoneBind@@UEAAPEAXI@Z 0x140623a50 ; the CNode ??_G look-alikes are not in this unit
 // MS2-PIN: ?get@?$MS2Ptr@VCItemData@@@@QEBAPEAVCItemData@@XZ 0x1406239c0 ; GetModuleInstance is an ATL look-alike
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\itemsocket.cpp"   // guessed (no asserts)
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_SKIP_CItemData__GetItemId
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "itemsocket.h"
 #include "stream.h"
@@ -680,12 +684,17 @@ int CItemSocket::AllGemsPass(Unk_GemFilter pfnFilter)
         MS2Ptr<CItemData> spData = FUN_14053f870(nGemId);
         if (spData == 0)
             continue;
+#ifndef MS2_GMS2
         if (pfnFilter(this, spData.get(), spInfo) == 0)
+#else   // MS2_GMS2
+        if ((this->*pfnFilter)(spData.get(), spInfo) == 0)
+#endif  // !MS2_GMS2
             return 0;
     }
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x140622020
 int CItemSocket::FUN_140622020(CItemSocket* pSocket, CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo)
 {
@@ -763,6 +772,83 @@ int CItemSocket::IsGemBreakable(CItemSocket*, CItemData* pGemData, MS2Ptr<TSocke
         return false;
     return true;
 }
+#else   // MS2_GMS2
+// @gms 0x140398d60 ?FUN_140622020@CItemSocket@@AEAAHPEAVCItemData@@V?$MS2Ptr@VTSocketGemStoneInfo@@@@@Z
+int CItemSocket::FUN_140622020(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo)
+{
+    if ((spInfo.get() ? true : false) && !spInfo->IsEmpty())
+        return false;
+    return IsGemShopSellable(pGemData, spInfo);
+}
+
+// @gms 0x140398ef0 ?FUN_1406220f0@CItemSocket@@AEAAHPEAVCItemData@@V?$MS2Ptr@VTSocketGemStoneInfo@@@@@Z
+int CItemSocket::FUN_1406220f0(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo)
+{
+    if ((spInfo.get() ? true : false) && !spInfo->IsEmpty())
+        return false;
+    return FUN_1406224d0(pGemData, spInfo);
+}
+
+// @gms 0x140398fd0 ?IsGemTradeable@CItemSocket@@AEAAHPEAVCItemData@@V?$MS2Ptr@VTSocketGemStoneInfo@@@@@Z
+int CItemSocket::IsGemTradeable(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo)
+{
+    if (spInfo != 0 && (spInfo->IsBound() || spInfo->IsLocked()))
+        return false;
+    int nType = ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne(pGemData->GetItemId());
+    unsigned nFlags = CItemTransfer::ComputeRule(pGemData->limit.transferType, pGemData, nType);
+    if (!HasFlags(nFlags, 4))
+        return false;
+    return true;
+}
+
+// @gms 0x140399120 ?FUN_1406222c0@CItemSocket@@AEAAHPEAVCItemData@@V?$MS2Ptr@VTSocketGemStoneInfo@@@@@Z
+int CItemSocket::FUN_1406222c0(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo)
+{
+    return IsGemTradeable(pGemData, spInfo);
+}
+
+// @gms 0x1403991b0 ?FUN_140622330@CItemSocket@@AEAAHPEAVCItemData@@V?$MS2Ptr@VTSocketGemStoneInfo@@@@@Z
+int CItemSocket::FUN_140622330(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo)
+{
+    if ((spInfo.get() ? true : false) && !spInfo->IsEmpty())
+        return false;
+    return IsGemBreakable(pGemData, spInfo);
+}
+
+// @gms 0x140399340 ?IsGemMeratMarketRegistrable@CItemSocket@@AEAAHPEAVCItemData@@V?$MS2Ptr@VTSocketGemStoneInfo@@@@@Z
+int CItemSocket::IsGemMeratMarketRegistrable(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo>)
+{
+    return pGemData->limit.IsMeratMarketAllowed();
+}
+
+// @gms 0x1403993c0 ?IsGemShopSellable@CItemSocket@@AEAAHPEAVCItemData@@V?$MS2Ptr@VTSocketGemStoneInfo@@@@@Z
+int CItemSocket::IsGemShopSellable(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo)
+{
+    if (spInfo != 0 && spInfo->IsLocked())
+        return false;
+    return pGemData->limit.IsShopSell();
+}
+
+// @gms 0x1403994c0 ?FUN_1406224d0@CItemSocket@@AEAAHPEAVCItemData@@V?$MS2Ptr@VTSocketGemStoneInfo@@@@@Z
+int CItemSocket::FUN_1406224d0(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo)
+{
+    if (spInfo != 0 && (spInfo->IsBound() || spInfo->IsLocked()))
+        return false;
+    int nType = ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne(pGemData->GetItemId());
+    unsigned nFlags = CItemTransfer::ComputeRule(pGemData->limit.transferType, pGemData, nType);
+    if (!HasFlags(nFlags, 4))
+        return false;
+    return true;
+}
+
+// @gms 0x140399610 ?IsGemBreakable@CItemSocket@@AEAAHPEAVCItemData@@V?$MS2Ptr@VTSocketGemStoneInfo@@@@@Z
+int CItemSocket::IsGemBreakable(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> spInfo)
+{
+    if (spInfo != 0 && spInfo->IsLocked())
+        return false;
+    return pGemData->limit.IsBreakEnabled();
+}
+#endif  // !MS2_GMS2
 
 // @0x140622680
 bool CItemSocket::FUN_140622680()
@@ -782,13 +868,13 @@ bool CItemSocket::FUN_1406226d0()
 // @0x140622720
 int CItemSocket::CheckGemsShopSellable()
 {
-    return AllGemsPass(FUN_140622020);
+    return AllGemsPass(FUN_140622020 /*GMS2 &CItemSocket::FUN_140622020*/);
 }
 
 // @0x140622750
 int CItemSocket::FUN_140622750()
 {
-    return AllGemsPass(FUN_1406220f0);
+    return AllGemsPass(FUN_1406220f0 /*GMS2 &CItemSocket::FUN_1406220f0*/);
 }
 
 // @0x140622780
@@ -800,7 +886,7 @@ int CItemSocket::FUN_140622780()
 // @0x140622790
 int CItemSocket::FUN_140622790()
 {
-    return AllGemsPass(IsGemTradeable);
+    return AllGemsPass(IsGemTradeable /*GMS2 &CItemSocket::IsGemTradeable*/);
 }
 
 // @0x1406227c0
@@ -814,13 +900,13 @@ int CItemSocket::CheckNoBoundGem()
 // @0x1406227f0
 int CItemSocket::FUN_1406227f0()
 {
-    return AllGemsPass(FUN_1406222c0);
+    return AllGemsPass(FUN_1406222c0 /*GMS2 &CItemSocket::FUN_1406222c0*/);
 }
 
 // @0x140622820
 int CItemSocket::CheckGemsBreakable()
 {
-    return AllGemsPass(FUN_140622330);
+    return AllGemsPass(FUN_140622330 /*GMS2 &CItemSocket::FUN_140622330*/);
 }
 
 // @0x140622850
@@ -834,7 +920,7 @@ int CItemSocket::CheckNoLockedGem()
 // @0x140622880
 int CItemSocket::CheckGemsMeratMarketRegistrable()
 {
-    return AllGemsPass(IsGemMeratMarketRegistrable);
+    return AllGemsPass(IsGemMeratMarketRegistrable /*GMS2 &CItemSocket::IsGemMeratMarketRegistrable*/);
 }
 
 // @0x1406228b0
@@ -907,6 +993,7 @@ void CItemSocket::GetGemBindOwner(__int64* pCharacterId, CStringW* pName)
 
 // @0x140622d00
 void CItemSocket::RebuildStats()
+#ifndef MS2_GMS2
 {
     m_kStat.RemoveAll();
     m_kSpecial.RemoveAll();
@@ -927,9 +1014,32 @@ void CItemSocket::RebuildStats()
         AccumulateSpecialOptions(spOption);
     }
 }
+#else   // MS2_GMS2
+{
+    m_kStat.RemoveAll();
+    m_kSpecial.RemoveAll();
+    if (GetMaxSlot() == 0 || GetOpenSlotCount() == 0)
+        return;
+    unsigned nOpen = GetOpenSlotCount();
+    for (unsigned i = 0; i < nOpen; i++)
+    {
+        int nGemId = GetGemId(i);
+        if (nGemId == 0)
+            continue;
+        MS2Ptr<CItemOption> spOption(new CItemOption);
+        if (spOption == 0)
+            continue;
+        int nRank = GetItemRank(nGemId);
+        GetItemOptionTable()->ApplyConstantOptions(spOption, nGemId, nRank);
+        AccumulateStatOptions(spOption);
+        AccumulateSpecialOptions(spOption);
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x140622f10
 void CItemSocket::AccumulateStatOptions(MS2Ptr<CItemOption> spOption)
+#ifndef MS2_GMS2
 {
     if (spOption == 0)
         return;
@@ -949,9 +1059,36 @@ void CItemSocket::AccumulateStatOptions(MS2Ptr<CItemOption> spOption)
             m_kStat.SetAt(nStat, spFrom);
     }
 }
+#else   // MS2_GMS2
+{
+    if (spOption == 0)
+        return;
+    Unk_EnchantMap& kFrom = spOption->GetStatMap(0);
+    if (kFrom.IsEmpty())
+        return;
+    for (POSITION pos = kFrom.GetStartPosition(); pos != 0; kFrom.GetNext(pos))
+    {
+        MS2Ptr<StatOption> spFrom = kFrom.GetValueAt(pos);
+        if (spFrom == 0)
+            continue;
+        int nStat = kFrom.GetKeyAt(pos);
+        MS2Ptr<StatOption> spSum(0);
+        if (m_kStat.Lookup(nStat, spSum))
+        {
+            if (spFrom->HasValue ())
+                spSum->SetValue(spSum->GetValue() + spFrom->GetValue());
+            else if (spFrom->HasRate())
+                spSum->SetRate(spSum->GetRate() + spFrom->GetRate());
+        }
+        else
+            m_kStat.SetAt(nStat, spFrom);
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1406230e0
 void CItemSocket::AccumulateSpecialOptions(MS2Ptr<CItemOption> spOption)
+#ifndef MS2_GMS2
 {
     if (spOption == 0)
         return;
@@ -971,5 +1108,31 @@ void CItemSocket::AccumulateSpecialOptions(MS2Ptr<CItemOption> spOption)
             m_kSpecial.SetAt(nStat, spFrom);
     }
 }
+#else   // MS2_GMS2
+{
+    if (spOption == 0)
+        return;
+    Unk_SocketSpecialMap& kFrom = spOption->GetSpecialMap(0);
+    if (kFrom.IsEmpty())
+        return;
+    for (POSITION pos = kFrom.GetStartPosition(); pos != 0; kFrom.GetNext(pos))
+    {
+        MS2Ptr<SpecialOption> spFrom = kFrom.GetValueAt(pos);
+        if (spFrom == 0)
+            continue;
+        Unk_SocketSpecialStat nStat = kFrom.GetKeyAt(pos);
+        MS2Ptr<SpecialOption> spSum(0);
+        if (m_kSpecial.Lookup(nStat, spSum))
+        {
+            if (spFrom->HasValue ())
+                spSum->SetValue(spSum->GetValue() + spFrom->GetValue());
+            else if (spSum->HasRate())
+                spFrom->SetRate(spSum->GetRate() + spFrom->GetRate());
+        }
+        else
+            m_kSpecial.SetAt(nStat, spFrom);
+    }
+}
+#endif  // !MS2_GMS2
 
 MS2_EMIT_CRT_MEMMOVE_S();

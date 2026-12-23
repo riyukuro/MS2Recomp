@@ -164,6 +164,7 @@ class MS2StandardMaterial { public: static const NiRTTI ms_RTTI; };   // C3: mem
 #define DAT_143b01a60 (*(Vector3*)&efd::Point3::ZERO)          // C3: was extern Vector3 DAT_143b01a60
 
 // A scene-graph walk over a model: the exe's iterator helpers (construct 0x14098cb80, next 0x14098e0d0, destroy 0x14098cf00).
+#ifndef MS2_GMS2
 struct Unk_NodeQueue
 {
     void* m_p0; void* m_p1; void* m_p2; void* m_p3; void* m_p4; void* m_p5;     // 0x30 bytes (a CAtlList of nodes)
@@ -171,6 +172,9 @@ struct Unk_NodeQueue
     ~Unk_NodeQueue();                                  // 0x14098cf00
     NiAVObject* Next(bool bDescend);                   // 0x14098e0d0
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_CmWalker;   // C3: was a local stand-in for Unk_NodeQueue
 
 // @0x140a15390

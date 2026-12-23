@@ -244,6 +244,24 @@ class UIUGCCubePaletteDialog* GetUGCCubePaletteDialog(int);   // C3: was GetUGCC
 class Unk_GuideSceneMgr { public: virtual void vfunc_0(); virtual CString vfunc_1(); };
 class UIGameMenuDialog : public UIObject {};
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog, UIMinimapDialog, int)
+MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
+MS2_GMS2_FIND_UI(UIHouseMark*, FindHouseMarkById, UIHouseMark, int)
+__forceinline Unk_CMISHouseMark* FindHouseMark() { return (Unk_CMISHouseMark*)FindHouseMarkById(0x4e89); }
+__forceinline void* FUN_1413b1c60(const CString& strName)
+{
+    if (TSingleton<CUIService>::GetInstance() != 0)
+    {
+        MS2Ptr<UIObject> spFound = TSingleton<CUIService>::GetInstance()->FindObjectByName(strName);
+        if (spFound.get() != 0)
+            return dynamic_cast<UIPartyDialog*>((UIObject*)spFound);
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
+
 // @0x14195bd90
 void UIGuideEvent::PlayVoice(unsigned int stringId)
 {

@@ -321,14 +321,18 @@ void DeleteBlockProperties(CString strModelFilter, CString strDeleteProps)
 {
     ((class CDebugConsole*)(class Unk_ExportLog*)(((class Unk_ExportLog*)CDebugConsole::GetInstance())))->OpenConsole();
     ((class CDebugConsole*)(class Unk_ExportLog*)(((class Unk_ExportLog*)CDebugConsole::GetInstance())))->SetFileLog(1);
+#ifndef MS2_GMS2
     CDebugConsole::GetInstance()->Print("Export FieldMetaTable");
     CDebugConsole::GetInstance()->Print("Read Model....");
+#endif  // !MS2_GMS2
     Unk_ModelMgr mgr;
     if (((class Unk_ModelMgr*)(class Unk_ModelMgr*)(&mgr))->Load() == 0) {
         MessageBoxA(NULL, "Fail to initialize Model Manager.", "Error", 0);
         return;
     }
+#ifndef MS2_GMS2
     CDebugConsole::GetInstance()->Print("Read Model Complete");
+#endif  // !MS2_GMS2
 
     ATL::CAtlArray<CString> props;
     Unk_SplitA(strDeleteProps, &props, ",");
@@ -347,7 +351,9 @@ void DeleteBlockProperties(CString strModelFilter, CString strDeleteProps)
             TiXmlElement* pNode = ((TiXmlElement*)((class Unk_XmlNode*)(pGame))->FirstChild("entitySet"));
             if (pNode == NULL)
                 continue;
+#ifndef MS2_GMS2
             CDebugConsole::GetInstance()->Print(FUN_141827280("{0} Read xblock {1}", i, xblocks[i]));
+#endif  // !MS2_GMS2
             for (pNode = ((TiXmlElement*)((class Unk_XmlNode*)(pNode))->FirstChild("entity")); pNode != NULL;
                  pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(class TiXmlElement*)(pNode))->NextSibling("entity"))) {
                 CString strModel = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pNode))->Attribute("modelName"), 0);
@@ -364,7 +370,9 @@ void DeleteBlockProperties(CString strModelFilter, CString strDeleteProps)
             }
             if (nDeleted > 0) {
                 doc.SaveFile();
+#ifndef MS2_GMS2
                 CDebugConsole::GetInstance()->Print(Unk_SocketFormat("{0} Save file. deleted {1} property ", xblocks[i], nDeleted));
+#endif  // !MS2_GMS2
             }
         }
     }
@@ -383,7 +391,9 @@ void DeleteBlockProperties(CString strModelFilter, CString strDeleteProps)
             TiXmlElement* pNode = ((TiXmlElement*)((class Unk_XmlNode*)(pBlock))->FirstChild("entities"));
             if (pNode == NULL)
                 continue;
+#ifndef MS2_GMS2
             CDebugConsole::GetInstance()->Print(FUN_141827280("{0} Read block {1}", i, blocks[i]));
+#endif  // !MS2_GMS2
             for (pNode = ((TiXmlElement*)((class Unk_XmlNode*)(pNode))->FirstChild("entity")); pNode != NULL;
                  pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(class TiXmlElement*)(pNode))->NextSibling("entity"))) {
                 CString strModel = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pNode))->Attribute("model-name"), 0);
@@ -403,7 +413,9 @@ void DeleteBlockProperties(CString strModelFilter, CString strDeleteProps)
             }
             if (nDeleted > 0) {
                 doc.SaveFile();
+#ifndef MS2_GMS2
                 CDebugConsole::GetInstance()->Print(Unk_SocketFormat("{0} Save file. deleted {1} property ", blocks[i], nDeleted));
+#endif  // !MS2_GMS2
             }
         }
     }
@@ -574,7 +586,9 @@ bool ExportSoundDataTable(bool bMessageBox)
     bool bOk = true;
     int nLanguage = GetVoice();
     TSingleton<CSoundDataTable>::GetInstance()->SetLanguage(nLanguage);
+#ifndef MS2_GMS2
     CDebugConsole::GetInstance()->Print("Export SoundDataTable");
+#endif  // !MS2_GMS2
     {
         CSoundDataTable::SoundList events;
         CollectEventSounds("ms2sound/sound/voice", events);
@@ -679,8 +693,10 @@ bool ExportFieldMetaTable(bool bLog)
 {
     if (bLog) {
         ((class CDebugConsole*)(class Unk_ExportLog*)(((class Unk_ExportLog*)CDebugConsole::GetInstance())))->OpenConsole();
+#ifndef MS2_GMS2
         CDebugConsole::GetInstance()->Print("Export FieldMetaTable");
         CDebugConsole::GetInstance()->Print("Read Model....");
+#endif  // !MS2_GMS2
     }
     Unk_ModelMgr mgr;
     if (((class Unk_ModelMgr*)(class Unk_ModelMgr*)(&mgr))->Load() == 0) {
@@ -711,7 +727,9 @@ bool ExportFieldMetaTable(bool bLog)
             XmlGetAttr((class TiXmlElement*)(pField), "id", nFieldId);
             if (bLog) {
                 nBlock++;
+#ifndef MS2_GMS2
                 CDebugConsole::GetInstance()->Print("Parse blockfile : %d (%d of %d)", nFieldId, nBlock, blocks.size());
+#endif  // !MS2_GMS2
             }
             if (nFieldId >= 90000000)
                 continue;
@@ -840,8 +858,10 @@ bool ExportFieldMetaTable(bool bLog)
     }
 
     if (bLog) {
+#ifndef MS2_GMS2
         CDebugConsole::GetInstance()->Print("Parse blockfile Complete");
         CDebugConsole::GetInstance()->Print("Parse TimeEvent NpcSpawn");
+#endif  // !MS2_GMS2
     }
     {
         CString strTimeEvent = GetXmlPath("Table/Server", "timeEventData.xml");

@@ -17,6 +17,10 @@
 #include "ms2/placeholder/cptred.h"
 #include "ms2/placeholder/intervaltimer.h"
 #include "ms2/client/ms2/additionalclilist.h" // AdditionalCliList::StatMap, SAType
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/optiontable_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/cpriortycutting.h"  // Unk_CuttingTarget, IEquipmentCutting
 #include <efd/SmartPointer.h>
 #include <list>
@@ -89,6 +93,10 @@ public:
     ~CEquipment();                                          // 0x1411e06e0
 
     void ClearAll();                                   // ClearAll
+
+#ifdef MS2_GMS2
+    int GetFriendly();                                      // the friendly value of the equipped item that has one (1 without)
+#endif  // MS2_GMS2
     int AreAllItemsLoaded();                                    // IsAllLoaded
     int RefreshModelIfLoaded();                                    // RefreshModelIfLoaded
     int RefreshModel();                                    // RefreshModel
@@ -102,7 +110,12 @@ public:
     float FUN_1411e0f90(float f);                           // reduce by special ability 0x27
     unsigned FUN_1411e1080(unsigned n);                     // reduce by special ability 0x22
     float GetAbilityRate(SAType eType);                      // the special ability rate (/ 1000)
+#ifndef MS2_GMS2
     int GetAbilityTotal(SAType eType);                        // the special ability total
+#else   // MS2_GMS2
+    float GetAbilityTotal(SAType eType);                      // the special ability total
+    float GetStatRate(int nStat);
+#endif  // !MS2_GMS2
     float FUN_1411e1250(int nOption, unsigned nKey);        // an invoke effect option rate
     float FUN_1411e13e0(int nOption, unsigned nKey);        // an invoke effect option count
     MS2Ptr<CEquipItem> FindItemByUid(__int64 nUid);         // FindByUid
@@ -120,12 +133,32 @@ public:
     efd::SmartPointer<NiAVObject> FUN_1411e2a60(__int64 nUid, const CString& strName, bool bDeep);   // an item's node by name
     void FUN_1411e2e40(ATL::CAtlList<MS2Ptr<CEquipItem> >& items);                // CollectFirstActive
     void FUN_1411e3000(ATL::CAtlList<MS2Ptr<CEquipItem> >& items, int nMaxLayer, int bCheck, bool bForce);   // the shown items
+#ifndef MS2_GMS2
     void EquipItem(MS2Ptr<CItem> spItem);               // Equip
+#else   // MS2_GMS2
+    void EquipItem(CItem* pItem);               // Equip
+#endif  // !MS2_GMS2
     void FUN_1411e36e0(MS2Ptr<CEquipItem> spItem);          // Equip
+#ifndef MS2_GMS2
     void FUN_1411e37f0(MS2Ptr<CItem> spItem, __int64 nValue);   // Equip
+#else   // MS2_GMS2
+    void FUN_1411e37f0(CItem* pItem, __int64 nValue);   // Equip
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void RequestItemLoad(MS2Ptr<CItem> spItem);               // RequestLoad
+#else   // MS2_GMS2
+    void RequestItemLoad(CItem* pItem);               // RequestLoad
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void FUN_1411e3960(MS2Ptr<CItem> spItem, int nFlag);    // Unequip
+#else   // MS2_GMS2
+    void FUN_1411e3960(CItem* pItem, int nFlag);    // Unequip
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void FUN_1411e3b10(MS2Ptr<CItem> spItem, int nFlag);    // RequestLoad
+#else   // MS2_GMS2
+    void FUN_1411e3b10(CItem* pItem, int nFlag);    // RequestLoad
+#endif  // !MS2_GMS2
     void FUN_1411e3bd0(MS2Ptr<CEquipItem> spItem, int nFlag);   // Unequip
     void RequestEquipItemLoad(MS2Ptr<CEquipItem> spItem, int nFlag);   // RequestLoad
     void FUN_1411e3d20(ATL::CAtlList<MS2Ptr<CEquipItem> >& items, int nFlag);     // Unequip
@@ -207,6 +240,10 @@ public:
 
 public:
     MS2_LAYOUT_FRIEND;
+
+#ifdef MS2_GMS2
+    int m_gms00;
+#endif  // MS2_GMS2
     int m_00;                                                           // +0x00
     int m_04;                                                           // +0x04
     PC* m_pPC;                                                          // +0x08
@@ -231,11 +268,28 @@ public:
     bool m_bHasSetName;                                                 // +0x150
     CString m_strSetName;                                               // +0x158
     Unk_IntervalTimer m_updateTimer;                                    // +0x160
+#ifndef MS2_GMS2
     std::map<Unk_EquipAttrType, int> m_attrs;                           // +0x168
+#else   // MS2_GMS2
+    static std::map<Unk_EquipAttrType, int> m_attrs;   // not a member in GMS2
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     std::map<SAType, int> m_abilities;                                  // +0x178
+#else   // MS2_GMS2
+    static std::map<SAType, int> m_abilities;   // not a member in GMS2
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+    __int64 m_statValues[0x23];                                         // +0x170 by stat id
+    Unk_OptionTable m_options;                                          // +0x288 special abilities: value, rate
+#endif  // MS2_GMS2
     MS2Ptr<CEquipmentSlotLayerInfo> m_spLayerInfo;                      // +0x188 new CEquipmentSlotLayerInfo(2)
 };
 MS2_CHECK_SIZE(CEquipment, 0x198);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CEquipment, 0x8c8);
+#endif  // MS2_GMS2
 MS2_CHECK_OFFSET(CEquipment, m_slots, 0x10);
 MS2_CHECK_OFFSET(CEquipment, m_spCutting, 0x40);
 MS2_CHECK_OFFSET(CEquipment, m_5c, 0x5c);

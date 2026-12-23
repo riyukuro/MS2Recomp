@@ -23,7 +23,11 @@ public:
     void LoadQuestToField();                                // 0x1416e3910 (name invented)
     void GetFields(DWORD nQuestId, ATL::CAtlList<unsigned int>* pOut); // 0x1416e3c10 (name invented): appends the quest's field ids
 
+#ifndef MS2_GMS2
     static void CheckInit();                                // 0x1416e3e30
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                            // 0x1416e3ee0
 
     static bool s_bInit;                                    // 0x143ae65dc

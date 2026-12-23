@@ -18,7 +18,11 @@ public:
     virtual ~CSystemMailContent();              // 0x1408516c0 (??_G 0x1408523a0)
 
     static Ptr GetMail(int nId);                // 0x140851e50 the mail text by id (reloads when the file changed)
+#ifndef MS2_GMS2
     static void CheckInit();                    // 0x1408523e0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);                // 0x1408532b0
 
     static bool s_bInit;                        // 0x143ab1ca0

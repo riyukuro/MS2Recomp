@@ -66,6 +66,10 @@ public:
     int GetLowerCutGlobalY();                                            // lower cut line y
     int GetIllustGlobalX();                                            // illust x
 
+#ifdef MS2_GMS2
+    int GetSelectedRewardItemId();                                  // item id of the picked <selectedItem>, 0 = nothing picked
+#endif  // MS2_GMS2
+
 private:
     MS2_LAYOUT_FRIEND;
     int m_nTalkComplete;                                            // +0x70 1 until a page starts

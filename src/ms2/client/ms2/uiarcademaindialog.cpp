@@ -327,6 +327,10 @@ void UIArcadeMainDialog::vfunc_72()
     if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x3f) == true)
     {
         FUN_140ef67f0();
+
+#ifdef MS2_GMS2
+        return;
+#endif  // MS2_GMS2
     }
     else
     {

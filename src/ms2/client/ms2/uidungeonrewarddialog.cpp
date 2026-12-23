@@ -42,6 +42,10 @@
 #include "ms2/client/ms2/uirenderview.h"
 #include "ms2/commonfiles/os.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
+
 template <> MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName);   // 0x140ba7930, owned by unit_140ba6b20
 #ifndef MS2_HOOK_DLL   // s_winSound: the exe's object at 0x143ac5988, which other units reach as DAT_143ac5988 (the hook DLL binds it)
 CString DAT_143ac5988="BattleField_Win";
@@ -64,9 +68,9 @@ class Unk_RewardClip : public ASMovieClip {};
 // movie clip instantiations into that one body. Its result is MS2Ptr<Unk_CadCheck>; this view of it is MS2Ptr<ASMovieClip>
 // for every member, and its dtor is the same body (0x1409b4a90, folded with MS2Ptr<ASMovieClip>'s).
 class Unk_CadCheck;
-template<> class MS2Ptr<Unk_CadCheck> : public MS2Ptr<ASMovieClip> { public: ~MS2Ptr(); };
+template<> class MS2Ptr<Unk_CadCheck> : public MS2Ptr<ASMovieClip> { public: ~MS2Ptr /*GMS2 MS2Ptr() {} void GmsMS2Ptr*/(); };
 class Unk_CadNode : public ASDisplayObjectContainer { public:
-    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName);
+    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName /*GMS2 strName) { return FUN_140bc74a0<T>(m_value, strName); } template<class T> MS2Ptr<T> FUN_140bc74a0(const Scaleform::GFx::Value& v, const CString& strChild*/);
 };
 class Unk_Finder : public ASDisplayObjectContainer { public: MS2Ptr<ASTextField> FindTextField(const CString&); };   // C3: was Unk_RewardClip::FindTextField
 class Unk_RewardMission { public: };
@@ -221,7 +225,11 @@ private:
 MS2_CHECK_SIZE(UIAvatarPC, 0xf0);
 // `m_avatar = 0` is this unit's inline COMDAT.
 template<> inline MS2Ptr<UIAvatarPC>& MS2Ptr<UIAvatarPC>::operator=(int) { Release(); return *this; }
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 int GetRandomRange(int,int);
 class Unk_RewardPActor;
 class Unk_RewardPlayer {public:Unk_RewardPActor* GetLocalPlayer();};
@@ -251,6 +259,12 @@ int PlaySystemSound(const CString& strSound, const CString& strArg);   // C3: th
 CStringW GetStringCommonByKey(const CStringW&);
 CStringW FUN_1409404f0(__int64);
 CStringW FUN_1409eb450(int);
+
+#ifdef MS2_GMS2
+CStringW FUN_1407196b0(long n);
+CStringW FUN_14083cb20(const CStringW& str);
+inline CStringW FUN_1409eb450(int n) { return FUN_14083cb20(FUN_1407196b0(n)); }
+#endif  // MS2_GMS2
 template <class A, class B> CStringW FormatStringId(int nId, const A& a, const B& b);
 CStringW GetWeeklyRewardCountText(int);
 void SetChildText(const Scaleform::GFx::Value&,CString,CStringW);
@@ -317,9 +331,17 @@ void UIDungeonRewardDialog::OnLoadComplete() {
  m_1a0=rank->FUN_1409b4560("m_rankInfo");
  if(MS2Ptr<ASMovieClip> buttons=GetChild<ASMovieClip>("m_buttonArea")) {
  do { buttons->FUN_140bbe640("m_closeButton",m_1c0);
+#ifndef MS2_GMS2
  if(m_1c0==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,116,__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+ if(m_1c0==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
  do { buttons->FUN_140bbe640("m_partyLeaveButton",m_1d0);
+#ifndef MS2_GMS2
  if(m_1d0==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}","SwfLoadError",MS2_THIS_FILE,117,__FUNCTION__)); } while(0);
+#else   // MS2_GMS2
+ if(m_1d0==0) throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError")); } while(0);
+#endif  // !MS2_GMS2
  m_1c0->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this,&UIDungeonRewardDialog::OnCloseButton),0);
  if((m_room.get()?true:false)&&m_room->m_isLeaveAfterCloseReward)m_1c0->FUN_1422cdfb0(L"$s_dungeonReward_leave");
  m_1d0->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this,&UIDungeonRewardDialog::OnPartyLeaveButton),0);

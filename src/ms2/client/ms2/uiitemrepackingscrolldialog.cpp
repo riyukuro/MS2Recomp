@@ -87,7 +87,7 @@ class Unk_RpTable;
 Unk_RpTable* GetItemRePackingScrollTable();
 class CItemRePackingScrollTable;
 
-struct Unk_RpItemData { char m_pad_00[0x2b0]; ItemFunctionArgs m_args; };   // CItemData: the <function> parameters at +0x2b0
+struct Unk_RpItemData { char m_pad_00[0x2b0 /*GMS2 0x698*/]; ItemFunctionArgs m_args; };   // CItemData: the <function> parameters at +0x2b0
 unsigned __int64 ParseUInt64W(const CStringW& value);
 void FUN_140710590(COutPacket&);                                    // send
 template<class T> T* Unk_BreakDialog(int);   // C3: was Unk_RpInvDlg* FUN_1405344f0 (calls cast back)
@@ -510,7 +510,7 @@ void UIItemRePackingScrollDialog::FUN_140f62be0(ItemScrollSlot& slot, DragSlot* 
         CStringW strName = static_cast<CItem*>(spItem)->FUN_140528160();
         int nNeed = static_cast<CItem*>(spItem)->GetRepackConsumeCount();
         unsigned nScrollId = static_cast<CItem*>(spScroll)->GetItemId();
-        CStringW strDesc = FUN_140f63810(0x966, nScrollId, nNeed);
+        CStringW strDesc = FUN_140f63810(0x966 /*GMS2 0x986*/, nScrollId, nNeed);
         TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectAndValueWords(strDesc);
         ASObj obj(2);
         obj.SetWStringMember("itemName", CStringW(strName));

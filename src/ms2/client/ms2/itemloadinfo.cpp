@@ -259,7 +259,11 @@ void CItemLoader::LoadNext(CItemLoader* pLoader)
             MS2Ptr<CItemData> data(reinterpret_cast<CItemData*>(info->m_item->GetData()));
             if (data->FUN_14053d070())
             {
+#ifndef MS2_GMS2
                 CharacterDecalData* pDecal = data->GetModelOrEmpty()->GetDecalData();
+#else   // MS2_GMS2
+                MS2Ptr<CharacterDecalData> pDecal = GetItemDecalData(data->GetModelOrEmpty()->id);
+#endif  // !MS2_GMS2
                 if (pDecal != 0)
                     reinterpret_cast<CNifLoadingService*>(GetNifLoadingService())->GetTexture(CString(pDecal->GetTexture()), 5);
             }

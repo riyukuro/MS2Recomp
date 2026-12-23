@@ -45,7 +45,19 @@ CStringW GetStringCommonByKey(const CStringW& strKey);             // string tab
 CStringW GetStringCommon(int nStringId);                      // string table text by id
 int Unk_ReadRank(class Unk_XmlNode*, char const*, int*);   // C3: was FUN_14015f500
 int XmlQuery(class TiXmlElement *, char const *, class ATL::CStringT<char, class StrTraitMFC_DLL<char, class ATL::ChTraitsCRT<char>>> &);
+#ifndef MS2_GMS2
 int Unk_ReadFilterValue(class Unk_XmlNode*, const char*, ATL::CAtlArray<CStringW>*);   // C3: was FUN_14015f480 (the achievedata def): list of strings
+#else   // MS2_GMS2
+void Unk_SplitImplW(CString&, ATL::CAtlArray<CStringW>*, const char*);
+inline int Unk_ReadFilterValue(class Unk_XmlNode* pNode, const char* pszName, ATL::CAtlArray<CStringW>* pOut)
+{
+    CString str;
+    int nRead = XmlGetAttr((class TiXmlElement*)(pNode), pszName, str);
+    if (nRead == 0)
+        Unk_SplitImplW(str, pOut, ",");
+    return nRead;
+}
+#endif  // !MS2_GMS2
 template <class C> void XmlSplit(const CString&, C&, const char*);    // split into numbers
 void FUN_140274fc0(CStringW& str, void* pOut, const wchar_t* pszSep);   // C3: the definer's signature (0x140274fc0, commonstruct_wc.cpp): a CAtlArray<unsigned>*
 class CReservedWordTable { public: void ReplaceBoldWords(CStringW&); };   // post-process a UI text
@@ -84,6 +96,34 @@ void CFishSimulteData::Read(CByteBuffer& in)
         m_aN24[i] = in.ReadInt32();
 }
 
+#ifdef MS2_GMS2
+int XmlQueryInt(TiXmlElement* pElement, const char* pszName, int& nOut);
+
+template <> inline int XmlConvert<int>(const CString& str) { return atoi(str); }
+
+// The split functions, inlined in the loaders.
+template <class T> static __forceinline void SplitInline(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim)
+{
+    int nPos = 0;
+    CString strToken = str.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        arr.Add(XmlConvert<T>(strToken));
+        strToken = str.Tokenize(pszDelim, nPos);
+    }
+}
+static __forceinline void SplitInline(const CStringW& str, ATL::CAtlArray<unsigned int>& arr, const wchar_t* pszDelim)
+{
+    int nPos = 0;
+    CStringW strToken = str.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        arr.Add(_wtoi(strToken));
+        strToken = str.Tokenize(pszDelim, nPos);
+    }
+}
+#endif  // MS2_GMS2
+
 // ---- CFishData ----
 
 // @0x1403b1040
@@ -97,7 +137,13 @@ int CFishData::Load(TiXmlElement* pNode)
 {
     XmlGetAttr((class TiXmlElement*)(pNode), "id", m_nId);
     XmlGetAttr((class TiXmlElement*)(pNode), "fishMastery", m_nMastery);
+#ifndef MS2_GMS2
     Unk_ReadRank((class Unk_XmlNode*)(pNode), "rank", &m_nRank);
+#else   // MS2_GMS2
+    int nRank = 0;
+    if (XmlQueryInt(pNode, "rank", nRank) == 0)
+        m_nRank = nRank;
+#endif  // !MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pNode), "ignoreSpotMastery", reinterpret_cast<int&>(m_nIgnoreSpotMastery));
     XmlGetAttr((class TiXmlElement*)(pNode), "fishingBook", reinterpret_cast<int&>(m_nFishingBook));
     XmlGetAttr((class TiXmlElement*)(pNode), "companion", m_nCompanion);
@@ -107,7 +153,11 @@ int CFishData::Load(TiXmlElement* pNode)
     ATL::CAtlArray<int> arr;
     CString strSmall;
     XmlQuery((class TiXmlElement *)(pNode), "smallSize", strSmall);
+#ifndef MS2_GMS2
     XmlSplit(strSmall, (ATL::CAtlArray<unsigned int>&)arr, (const char*)L"-");
+#else   // MS2_GMS2
+    SplitInline(strSmall, arr, "-");
+#endif  // !MS2_GMS2
     if (arr.GetCount() != 2)
         return 0;
     int nSmallMax = 0;
@@ -118,7 +168,11 @@ int CFishData::Load(TiXmlElement* pNode)
     arr.RemoveAll();
     CString strBig;
     XmlQuery((class TiXmlElement *)(pNode), "bigSize", strBig);
+#ifndef MS2_GMS2
     XmlSplit(strBig, (ATL::CAtlArray<unsigned int>&)arr, (const char*)L"-");
+#else   // MS2_GMS2
+    SplitInline(strBig, arr, "-");
+#endif  // !MS2_GMS2
     if (arr.GetCount() != 2)
         return 0;
     nMidMax = arr[0] - 1;
@@ -210,12 +264,20 @@ int CFishingRodData::Load(TiXmlElement* pNode)
     XmlGetAttr((class TiXmlElement*)(pNode), "fishMasteryLimit", m_nMasteryLimit);
     XmlGetAttr((class TiXmlElement*)(pNode), "addFishMastery", m_nAddMastery);
     XmlGetAttr((class TiXmlElement*)(pNode), "reduceFishingTime", m_nReduceTime);
+
+#ifdef MS2_GMS2
+    XmlGetAttr((class TiXmlElement*)(pNode), "itemCode", m_nItemCode);
+#endif  // MS2_GMS2
     XmlQuery((class TiXmlElement *)(pNode), "chair", m_strChair);
     XmlQuery((class TiXmlElement *)(pNode), "fishLureEffect", m_strLureEffect);
     XmlQuery((class TiXmlElement *)(pNode), "fishingChairEffect", m_strChairEffect);
+#ifndef MS2_GMS2
     if (m_nRodCode == 0)
         return 0;
     return 1;
+#else   // MS2_GMS2
+    return m_nRodCode != 0;
+#endif  // !MS2_GMS2
 }
 
 // ---- CFishingSpotData ----
@@ -431,7 +493,11 @@ int CFishingTable::LoadHabitats()
             spMaps = Unk_BmNewTag(0);
             m_mapMaps.SetAt(nId, spMaps);
         }
+#ifndef MS2_GMS2
         FUN_140274fc0(strHabitat, spMaps.get(), L", ");
+#else   // MS2_GMS2
+        SplitInline(strHabitat, *spMaps, L", ");
+#endif  // !MS2_GMS2
     }
     return 1;
 }
@@ -504,6 +570,7 @@ void CFishingTable::GetFishIdsByHabitat(ATL::CAtlArray<unsigned int>* pOut, int 
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1403b3f70
 void CFishingTable::CheckInit()
 {
@@ -514,6 +581,7 @@ void CFishingTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1403b4ef0
 bool Unk_FishRange::IsInRange(unsigned n) const

@@ -302,7 +302,7 @@ NiPixelData* MS2PNGReader::ReadImage(efd::File& kIst, NiPixelData* pkOptDest)
     Unk_PngStruct* pPng = 0;
     Unk_PngInfo* pInfo = 0;
     int nUser;
-    pPng = png_create_read_struct("1.6.17", &nUser, PngError, PngWarning);
+    pPng = png_create_read_struct("1.6.17" /*GMS2 "1.2.16"*/, &nUser, PngError, PngWarning);
     if (pPng == 0)
         return 0;
     pInfo = png_create_info_struct(pPng);

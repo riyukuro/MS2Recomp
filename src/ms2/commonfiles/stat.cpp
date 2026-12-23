@@ -59,6 +59,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/filesystem.h"
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/commonstringtable.h"
+#endif  // MS2_GMS2
+
 // Unrecovered helpers (the xml loader helpers the other table units use).
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
 class Unk_XmlNode { public: Unk_XmlNode* FirstChild(const char*); Unk_XmlNode* NextSibling(const char*); };   // C3: the element view (0x140165cf0 / 0x140168650)
@@ -110,12 +114,19 @@ typedef SAInvokeEffectStat StatOptionSet;
 
 // ---- the stat table (static initializers in .text$di, in this order) ----
 
+#ifndef MS2_GMS2
 static std::vector<StatDefinition> s_definitions;       // 0x143ab1b30 the 35 stats, by id
+#else   // MS2_GMS2
+std::vector<StatDefinition> s_definitions;              // 0x14210da48 the 35 stats, by id; itemoptiondata_1.cpp reads it too
+#endif  // !MS2_GMS2
 static StatLevelMap s_levels(17, 0.75f, 0.25f, 2.25f, 10);   // 0x143ab1b50 job -> values per level
+#ifndef MS2_GMS2
 static std::map<CStringA, int> s_idByName;              // 0x143ab1b98 option name -> stat id
+#endif  // !MS2_GMS2
 static bool s_valid;                                    // 0x143ab1b20
 void SetValid(bool bValid);
 
+#ifndef MS2_GMS2
 // @0x14082e170
 StatDefinition::StatDefinition() : m_nId(-1), m_strName(""), m_strValueText(L""), m_strCommonText(L"")
 {
@@ -126,6 +137,24 @@ StatDefinition::StatDefinition(int nId, CStringA strName, int nValueType, CStrin
     : m_nId(nId), m_strName(strName), m_nValueType(nValueType), m_strValueText(strValueText), m_strCommonText(strCommonText)
 {
 }
+#else   // MS2_GMS2
+// @gms 0x1404780e0 ??0StatDefinition@@QEAA@HV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HHH@Z
+StatDefinition::StatDefinition(int nId, CStringA strName, int nValueTextId, int nRateTextId, int nCommonTextId)
+    : m_nId(nId), m_strName(strName), m_nValueTextId(nValueTextId), m_nRateTextId(nRateTextId), m_nCommonTextId(nCommonTextId)
+{
+    m_strBase = m_strName + "base";
+    m_strRate = m_strName + "rate";
+    m_strValue = m_strName + "value";
+    m_strVariation = m_strName + "variation";
+    m_strProbability = m_strName + "probability";
+    m_strRateBase = m_strName + "_rate_base";
+    m_strRateVariation = m_strName + "_rate_variation";
+    m_strRateProbability = m_strName + "_rate_probability";
+    m_strValueBase = m_strName + "_value_base";
+    m_strValueVariation = m_strName + "_value_variation";
+    m_strValueProbability = m_strName + "_value_probability";
+}
+#endif  // !MS2_GMS2
 
 // @0x14082e2b0
 void MergeOptions(StatOptionSet* pDest, MS2Ptr<StatOptionSet> spSource)
@@ -148,6 +177,7 @@ void MergeOptions(StatOptionSet* pDest, MS2Ptr<StatOptionSet> spSource)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x14082e5b0
 int LoadStatNames(std::map<int, CStringW>& rNames)
 {
@@ -214,7 +244,53 @@ int LoadStats()
     SetValid(true);
     return 1;
 }
+#else   // MS2_GMS2
+// @gms 0x1404789b0 ?LoadStats@@YAHXZ
+int LoadStats()
+{
+    s_definitions.clear();
+    s_definitions.resize(0x23);
+    s_definitions[0x0] = StatDefinition(0x0, "str", 0x4c7, 0x4ea, 0x4a6);
+    s_definitions[0x1] = StatDefinition(0x1, "dex", 0x4c8, 0x4eb, 0x4a7);
+    s_definitions[0x2] = StatDefinition(0x2, "int", 0x4c9, 0x4ec, 0x4a8);
+    s_definitions[0x3] = StatDefinition(0x3, "luk", 0x4ca, 0x4ed, 0x4a9);
+    s_definitions[0x4] = StatDefinition(0x4, "hp", 0x4c3, 0x4e6, 0x4a2);
+    s_definitions[0x5] = StatDefinition(0x5, "hp_rgp", 0x4d8, 0x4fb, 0x4b7);
+    s_definitions[0x6] = StatDefinition(0x6, "hp_inv", 0x4d9, 0x4fc, 0x4b8);
+    s_definitions[0x7] = StatDefinition(0x7, "sp", 0x4c4, 0x4e7, 0x4a3);
+    s_definitions[0x8] = StatDefinition(0x8, "sp_rgp", 0x4da, 0x4fd, 0x4b9);
+    s_definitions[0x9] = StatDefinition(0x9, "sp_inv", 0x4db, 0x4fe, 0x4ba);
+    s_definitions[0xa] = StatDefinition(0xa, "ep", 0x4c5, 0x4e8, 0x4a4);
+    s_definitions[0xb] = StatDefinition(0xb, "ep_rgp", 0x4dc, 0x4ff, 0x4bb);
+    s_definitions[0xc] = StatDefinition(0xc, "ep_inv", 0x4dd, 0x500, 0x4bc);
+    s_definitions[0xd] = StatDefinition(0xd, "asp", 0x4cf, 0x4f2, 0x4ae);
+    s_definitions[0xe] = StatDefinition(0xe, "msp", 0x4c6, 0x4e9, 0x4a5);
+    s_definitions[0xf] = StatDefinition(0xf, "atp", 0x4d0, 0x4f3, 0x4af);
+    s_definitions[0x10] = StatDefinition(0x10, "evp", 0x4d4, 0x4f7, 0x4b3);
+    s_definitions[0x11] = StatDefinition(0x11, "cap", 0x4d1, 0x4f4, 0x4b0);
+    s_definitions[0x12] = StatDefinition(0x12, "cad", 0x4d2, 0x4f5, 0x4b1);
+    s_definitions[0x13] = StatDefinition(0x13, "car", 0x4d5, 0x4f8, 0x4b4);
+    s_definitions[0x14] = StatDefinition(0x14, "ndd", 0x4d3, 0x4f6, 0x4b2);
+    s_definitions[0x15] = StatDefinition(0x15, "abp", 0x4d6, 0x4f9, 0x4b5);
+    s_definitions[0x16] = StatDefinition(0x16, "jmp", 0x4d7, 0x4fa, 0x4b6);
+    s_definitions[0x17] = StatDefinition(0x17, "pap", 0x4cb, 0x4ee, 0x4aa);
+    s_definitions[0x18] = StatDefinition(0x18, "map", 0x4cc, 0x4ef, 0x4ab);
+    s_definitions[0x19] = StatDefinition(0x19, "par", 0x4cd, 0x4f0, 0x4ac);
+    s_definitions[0x1a] = StatDefinition(0x1a, "mar", 0x4ce, 0x4f1, 0x4ad);
+    s_definitions[0x1b] = StatDefinition(0x1b, "wapmin", 0x4de, 0x501, 0x4bd);
+    s_definitions[0x1c] = StatDefinition(0x1c, "wapmax", 0x4df, 0x502, 0x4bd);
+    s_definitions[0x1d] = StatDefinition(0x1d, "dmg", 0x4e1, 0x504, 0x4be);
+    s_definitions[0x1e] = StatDefinition(0x1e, "dmg", 0x4e1, 0x504, 0x4be);
+    s_definitions[0x1f] = StatDefinition(0x1f, "pen", 0x4e2, 0x505, 0x4bf);
+    s_definitions[0x20] = StatDefinition(0x20, "rmsp", 0x4e3, 0x506, 0x4c0);
+    s_definitions[0x21] = StatDefinition(0x21, "bap", 0x4e4, 0x507, 0x4c1);
+    s_definitions[0x22] = StatDefinition(0x22, "bap_pet", 0x4e5, 0x508, 0x4c2);
+    s_valid = true;
+    return 1;
+}
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x14082eb80
 int LoadUserStats(int nJob)
 {
@@ -245,7 +321,44 @@ int LoadUserStats(int nJob)
     s_levels.SetAt(nJob, values);
     return 1;
 }
+#else   // MS2_GMS2
+int XmlGetAttr(class TiXmlElement*, char const*, float&);
 
+// @gms 0x14047a590 ?LoadUserStats@@YAHH@Z
+int LoadUserStats(int nJob)
+{
+    CStringA strFile;
+    strFile.Format("userStat%d.xml", nJob);
+    CString strPath = GetXmlPath("Table/Server", strFile);
+    TiXmlDocument doc;
+    if (!GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false))
+        return 0;
+    TiXmlElement* pRoot = ((TiXmlElement*)((class Unk_XmlNode*)(&doc))->FirstChild("ms2"));
+    if (pRoot == 0)
+        return 0;
+    StatLevelValues values;
+    for (TiXmlElement* pNode = pRoot->FirstChildElement("stat"); pNode != 0; pNode = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(pNode)->NextSibling("stat")))
+    {
+        int nLevel = 1;
+        if (XmlGetAttr((class TiXmlElement*)(pNode), "lev", nLevel) != 1)
+        {
+            for (int i = 0; i < 0x23; ++i)
+            {
+                StatDefinition& definition = s_definitions[i];
+                int nId = definition.GetId();
+                CStringA strName = definition.GetName();
+                XmlGetAttr((class TiXmlElement*)(pNode), strName, values.m_values[nLevel - 1][nId]);
+            }
+            XmlGetAttr(pNode, "base_atk", values.m_extra[nLevel - 1].m_fBaseAttack);
+            XmlGetAttr(pNode, "sp_value", values.m_extra[nLevel - 1].m_fSpValue);
+        }
+    }
+    s_levels.SetAt(nJob, values);
+    return 1;
+}
+#endif  // !MS2_GMS2
+
+#ifndef MS2_GMS2
 // @0x14082ee80
 int FindStatByName(const CStringA& strName)
 {
@@ -266,6 +379,24 @@ int GetStatIdByName(const CStringA& strName)
     MS2_ASSERT_AT(511, 0);
     return -1;
 }
+#else   // MS2_GMS2
+bool FUN_1401d3720(CStringA& str);     // to lower case
+
+// @gms 0x14047a850 ?FindStatByName@@YAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int FindStatByName(const CStringA& strName)
+{
+    FUN_1401d3720(strName);
+    for (int i = 0; i < 0x23; ++i)
+    {
+        StatDefinition& definition = s_definitions[i];
+        int nId = definition.GetId();
+        CStringA strStat = definition.GetName();
+        if (strStat.Compare(strName) == 0)
+            return nId;
+    }
+    return 0x23;
+}
+#endif  // !MS2_GMS2
 
 // @0x14082efb0
 const CStringA& GetStatName(unsigned nId)
@@ -276,6 +407,7 @@ const CStringA& GetStatName(unsigned nId)
     return s_definitions[nIndex].GetName();
 }
 
+#ifndef MS2_GMS2
 // @0x14082f000
 CStringW GetStatCommonText(unsigned nId)
 {
@@ -293,13 +425,40 @@ CStringW GetStatValueText(unsigned nId)
         return DAT_143aacc90;
     return s_definitions[nIndex].GetValueText();
 }
+#else   // MS2_GMS2
+// @gms 0x14047a950 ?GetStatCommonText@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@I@Z
+CStringW GetStatCommonText(unsigned nId)
+{
+    if (nId >= 0x23)
+        return DAT_143aacc90;
+    return TSingleton<CommonString>::GetInstance()->GetWide(s_definitions[nId].m_nCommonTextId);
+}
+
+// @gms 0x14047a9b0 ?GetStatValueText@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@I@Z
+CStringW GetStatValueText(unsigned nId)
+{
+    if (nId >= 0x23)
+        return DAT_143aacc90;
+    return TSingleton<CommonString>::GetInstance()->GetWide(s_definitions[nId].m_nValueTextId);
+}
+
+// @gms 0x14047aa10 ?gms2_GetStatRateText@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@I@Z
+CStringW gms2_GetStatRateText(unsigned nId)
+{
+    if (nId >= 0x23)
+        return DAT_143aacc90;
+    return TSingleton<CommonString>::GetInstance()->GetWide(s_definitions[nId].m_nRateTextId);
+}
+#endif  // !MS2_GMS2
 
 void CheckValid();
 
 // @0x14082f120
 __int64 GetStatValue(int nJob, unsigned short nLevel, int nStat)
 {
+#ifndef MS2_GMS2
     CheckValid();
+#endif  // !MS2_GMS2
     StatLevelMap::CPair* pPair = s_levels.Lookup(nJob);
     if (pPair)
     {
@@ -322,6 +481,7 @@ int IsPercentStat(int nStat)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x14082f1d0
 bool IsStatKindOne(int nStat)
 {
@@ -364,6 +524,24 @@ void SetValid(bool bValid)
 {
     s_valid = bValid;
 }
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// The templates of the two tables.
+// @gms 0x14047aaf0 ??$_Resize@V<lambda_68e2d4f40434641922529bae1995dbcc>@@@?$vector@UStatDefinition@@V?$allocator@UStatDefinition@@@std@@@std@@AEAAX_KV<lambda_68e2d4f40434641922529bae1995dbcc>@@@Z
+// @gms 0x14047ad80 ??$_Uninitialized_copy_al_unchecked@PEAUStatDefinition@@PEAU1@V?$allocator@UStatDefinition@@@std@@@std@@YAPEAUStatDefinition@@PEAU1@QEAU1@1AEAV?$allocator@UStatDefinition@@@0@U_General_ptr_iterator_tag@0@U_Unused_parameter@0@@Z
+// @gms 0x14047aec0 ??1?$CAtlMap@HUStatLevelValues@@V?$CDefaultElementTraits@H@ATL@@V?$CElementTraits@UStatLevelValues@@@3@@ATL@@QEAA@XZ
+// @gms 0x14047aee0 ??1?$_Uninitialized_backout_al@PEAUStatDefinition@@V?$allocator@UStatDefinition@@@std@@@std@@QEAA@XZ
+// @gms 0x14047b0e0 ??1StatDefinition@@QEAA@XZ
+// @gms 0x14047b1d0 ??4StatDefinition@@QEAAAEAU0@$$QEAU0@@Z
+// @gms 0x14047b2b0 ??R<lambda_68e2d4f40434641922529bae1995dbcc>@@QEBAPEAUStatDefinition@@PEAU1@_K@Z
+// @gms 0x14047b3b0 ?FreeNode@?$CAtlMap@HUStatLevelValues@@V?$CDefaultElementTraits@H@ATL@@V?$CElementTraits@UStatLevelValues@@@3@@ATL@@AEAAXPEAVCNode@12@@Z
+// @gms 0x14047b440 ?NewNode@?$CAtlMap@HUStatLevelValues@@V?$CDefaultElementTraits@H@ATL@@V?$CElementTraits@UStatLevelValues@@@3@@ATL@@AEAAPEAVCNode@12@AEBHII@Z
+// @gms 0x14047b5c0 ?Rehash@?$CAtlMap@HUStatLevelValues@@V?$CDefaultElementTraits@H@ATL@@V?$CElementTraits@UStatLevelValues@@@3@@ATL@@QEAAXI@Z
+// @gms 0x14047b7c0 ?RemoveAll@?$CAtlMap@HUStatLevelValues@@V?$CDefaultElementTraits@H@ATL@@V?$CElementTraits@UStatLevelValues@@@3@@ATL@@QEAAXXZ
+// @gms 0x14047b9f0 ?RemoveAtPos@?$CAtlMap@HUStatLevelValues@@V?$CDefaultElementTraits@H@ATL@@V?$CElementTraits@UStatLevelValues@@@3@@ATL@@QEAAXPEAU__POSITION@@@Z
+// @gms 0x14047bdc0 ?SetAt@?$CAtlMap@HUStatLevelValues@@V?$CDefaultElementTraits@H@ATL@@V?$CElementTraits@UStatLevelValues@@@3@@ATL@@QEAAPEAU__POSITION@@AEBHAEBUStatLevelValues@@@Z
+#endif  // MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9c3b0-0x142c9c410 .text$yd
 // map<CString,int>: ~_Tree 0x140830ed0 calls ~_Tree_comp_alloc 0x140830f00, which calls _Freeheadnode 0x140834150;

@@ -27,3 +27,22 @@ private:
     std::map<CStringW, std::vector<Delegate<void(NotifyObject*)> > > m_handlers;       // +0x08
 };
 MS2_CHECK_SIZE(NotifySystem, 0x18);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_NotifySystem__Post
+inline void NotifySystem::Post(MS2Ptr<NotifyObject> spNotify)
+{
+    std::vector<Delegate<void(NotifyObject*)> >& list = m_handlers[spNotify->GetTypeName()];
+    for (unsigned i = 0; i < list.size(); ++i)
+        list[i](spNotify.get());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_NotifySystem__RegisterNotify
+inline void NotifySystem::RegisterNotify(CStringW strName, Delegate<void(NotifyObject*)> handler)
+{
+    std::vector<Delegate<void(NotifyObject*)> >& list = m_handlers[strName];
+    list.push_back(handler);
+}
+#endif
+#endif  // MS2_GMS2

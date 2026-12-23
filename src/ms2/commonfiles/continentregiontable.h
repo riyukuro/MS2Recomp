@@ -37,7 +37,11 @@ public:
     void Load();                        // 0x1402c52b0 (name invented)
     InfoPtr GetContinent(DWORD nId);    // 0x1402c5570 (name invented)
 
+#ifndef MS2_GMS2
     static void CheckInit();            // 0x1402c5b50
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     static void SetInit(bool b);        // 0x1402c6a20
 
     static bool s_bInit;                // 0x143aad150

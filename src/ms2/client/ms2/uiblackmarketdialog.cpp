@@ -37,6 +37,10 @@
 #include "ms2/placeholder/asbutton.h"
 #include "ms2/placeholder/uiswfentitymanager.h"
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants methods
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 class Unk_140166410;
 
 static CString s_strStun = "stun";
@@ -70,7 +74,7 @@ Unk_140166410*FUN_140166410();
 void SetChildVisible(const Scaleform::GFx::Value& root, CString strName, int nVisible);
 class Unk_MesoCfg { public: };
 class Unk_AvTextCfg { public: operator CString(); };
-class Unk_Cfg { public: char m_pad[0x6078]; Unk_MesoCfg m_6078; char m_pad2[0x6198 - 0x6078 - 1]; Unk_AvTextCfg m_6198; };
+class Unk_Cfg { public: char m_pad[0x6078 /*GMS2 0x6680*/]; Unk_MesoCfg m_6078; char m_pad2[0x6198 /*GMS2 0x67a0*/ - 0x6078 /*GMS2 0x6680*/ - 1]; Unk_AvTextCfg m_6198; };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants()); C3: was Unk_Cfg* FUN_1401d3200()
 void FUN_1418fe1c0(const CString& str);
 class Unk_GmKeys : public CInputKeyHandler {};

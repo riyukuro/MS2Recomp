@@ -170,6 +170,7 @@ class PCBase;
 
 // The menu request (callers build it on the stack). ctor 0x140c302f0, dtor 0x140c304c0; the two tails are also members
 // of UIPopUpMenu (+0x1a8 / +0x1d0).
+#ifndef MS2_GMS2
 class Unk_PopupMenuInfo
 {
 public:
@@ -203,6 +204,9 @@ public:
     Unk_PmB m_infoB;
 };
 MS2_CHECK_SIZE(Unk_PopupMenuInfo, 0x80);
+#else   // MS2_GMS2
+#include "ms2/placeholder/popupmenuinfo_gms2.h"
+#endif  // !MS2_GMS2
 
 // The target of a menu (a stack value built by the PopUpMenu* entry points, passed to Open). Ctor/dtor are inline
 // COMDATs (0x141a882d0 / 0x141a884d0).
@@ -356,7 +360,11 @@ public:
     CString m_c0;                                               // ugc banner text
     int m_c8;                                                   // ugc banner index
     __int64 m_d0;                                               // buddy id
+#ifndef MS2_GMS2
     __int64 m_d8;                                               // home block id
+#else   // MS2_GMS2
+    static __int64 m_d8;   // not a member in GMS2
+#endif  // !MS2_GMS2
     NiPoint3 m_e0;
     MS2Ptr<ASScrollingList> m_f0;                               // the open menu list
     int m_100;                                                  // closed

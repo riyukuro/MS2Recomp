@@ -112,8 +112,13 @@ void UIChapterBook::OnLoadComplete()
                     ASObj objReward(2);
                     objReward.SetStringMember("icon", ((class Unk_CbIcons*)GetCommonResource())->GetPath(reward.m_nKind));
                     CStringW strKey(L"s_chapterbook_skill_point");
+#ifndef MS2_GMS2
                     if (reward.m_nKind == 2)
                         strKey = L"s_achieve_reward_skill_point_sub_1";
+#else   // MS2_GMS2
+                    if (reward.m_nKind != 0)
+                        strKey.Format(L"s_achieve_reward_skill_point_sub_%d", reward.m_nKind);
+#endif  // !MS2_GMS2
                     ((class AScript&)(objReward)).SetWStringMember("name", FUN_14028dfa0<int>(strKey, reinterpret_cast<const int&>(reward.m_nValue)));
                     obj.FUN_1409eb270(StringFormat<unsigned __int64>("reward{0}", i), objReward);
                 }
@@ -149,6 +154,7 @@ int UIChapterBook::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
         {
             for (unsigned __int64 i = 0; i < spBook->m_rewards.GetCount(); i++)
             {
+#ifndef MS2_GMS2
                 Unk_ChapterReward& reward = spBook->m_rewards[i];
                 switch (reward.m_nType)
                 {
@@ -169,6 +175,28 @@ int UIChapterBook::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
                     pNotify->FUN_141abf6e0(reward.m_item.m_itemId, reward.m_item.vfunc_o18_1());
                     break;
                 }
+#else   // MS2_GMS2
+                Unk_ChapterReward& reward = spBook->m_rewards[i];
+                switch (reward.m_nType)
+                {
+                case 3:
+                {
+                    pNotify->FUN_141ac1950(reward.m_nValue, reward.m_nKind);
+                    CStringW strKey(L"s_reward_notify_skill_point");
+                    if (reward.m_nKind != 0)
+                        strKey.Format(L"s_reward_notify_skill_point_sub_%d", reward.m_nKind);
+                    FUN_1412751b0(FUN_14028dfa0<int>(strKey, reinterpret_cast<const int&>(reward.m_nValue)), 0xe);
+                }
+                break;
+                case 2:
+                    pNotify->FUN_141ac1b50(reward.m_nValue);
+                    FUN_1412751b0(FUN_14028dfa0<int>(CStringW(L"s_reward_notify_stat_point"), reinterpret_cast<const int&>(reward.m_nValue)), 0xe);
+                    break;
+                case 1:
+                    pNotify->FUN_141abf6e0(reward.m_item.m_itemId, reward.m_item.FieldRank());
+                    break;
+                }
+#endif  // !MS2_GMS2
             }
         }
         m_nPrologue = 0;

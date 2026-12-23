@@ -43,7 +43,9 @@ public:
     int m_nMode;                                        // +0x10
     CStringW m_str18;                                   // +0x18
     CStringW m_str20;                                   // +0x20
+#ifndef MS2_GMS2
     CStringA m_strSurveyUrl;                            // +0x28
+#endif  // !MS2_GMS2
     bool m_bArmed;                                      // +0x30
     bool m_bShown;                                      // +0x31
 };

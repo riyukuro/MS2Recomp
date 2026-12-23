@@ -74,6 +74,10 @@ public:
     void FUN_140f87270(ASObj& rObj, int nQuest, int bName);   // the item reward of a level step
     void BuildBossTooltip(MS2Ptr<RecommendContnets> spRow, Scaleform::GFx::Value* pRetVal);     // boss tooltip
     void BuildTextTooltip(MS2Ptr<RecommendContnets> spRow, Scaleform::GFx::Value* pRetVal);     // plain text tooltip
+
+#ifdef MS2_GMS2
+    void BuildDungeonTooltip(MS2Ptr<RecommendContnets> spRow, Scaleform::GFx::Value* pRetVal);  // 14087fef0
+#endif  // MS2_GMS2
     int FUN_140f87a30(MS2Ptr<RecommendContnets> spRow);             // the row's level range holds the selected levels
     void SetLevelRange(unsigned short nLevel);                      // pick the shown level range around nLevel
     MS2Ptr<ASDialog> FUN_140f880c0(const CString& strName);      // the "m_eventDialog" child

@@ -223,7 +223,11 @@ int CGuideConditionDead::vfunc_3()
     Unk_GcPC* pPC = ((Unk_GcPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC == 0)
         return 0;
+#ifndef MS2_GMS2
     return ApplyNot(pPC->IsDead());
+#else   // MS2_GMS2
+    return ApplyNot(pPC->IsDeadState());
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1413A8210, CGuideConditionDead, vfunc_3, 66, 0x63E40D3D);
 

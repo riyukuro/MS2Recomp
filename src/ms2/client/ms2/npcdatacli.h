@@ -25,6 +25,7 @@ public:
     int GetUnknown12();                                     // 0x140a7c950
     unsigned GetClassConstant();                            // 0x140a7c970
 
+#ifndef MS2_GMS2
     CStringA m_strIcon;                                     // +0x520 iconName
     CStringA m_strMinimapIcon;                              // +0x528 minimapIconName
     CStringA m_strShopIcon;                                 // +0x530 shopIconName
@@ -42,10 +43,17 @@ public:
     bool m_bNametag;                                        // +0x582
     std::vector<CEffectDummy> m_effectDummies;              // +0x588
     int m_nGender;                                          // +0x5a0 (3 = unspecified)
+#else   // MS2_GMS2
+    std::vector<CEffectDummy> m_effectDummies;              // +0x810 (the other columns are members of CNpcData)
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(NpcDataCli, 0x5a8);
 MS2_CHECK_OFFSET(NpcDataCli, m_strIllust, 0x578);
 MS2_CHECK_OFFSET(NpcDataCli, m_effectDummies, 0x588);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_OFFSET(NpcDataCli, m_effectDummies, 0x810);
+#endif  // MS2_GMS2
 
 class NpcDataTableCli : public CNpcDataTable, public TSingleton<NpcDataTableCli>
 {
@@ -53,11 +61,15 @@ public:
     NpcDataTableCli();                                      // 0x140a7ca40
     virtual ~NpcDataTableCli() = default;                   // 0x140a80ae0 (pinned: the exe dtor has no vptr store)
 
+#ifndef MS2_GMS2
     MS2Ptr<NpcDataCli> Find(unsigned nId);                  // 0x140a7cab0
+#else   // MS2_GMS2
+    static MS2Ptr<NpcDataCli> Find(unsigned nId);           // reads the npc's own file at the first request, no table object
+#endif  // !MS2_GMS2
     void LoadAll();                                         // 0x140a7cbf0
     void IndexAllRegions();                                 // 0x140a7cc70
     void Load(int nFile);                                   // 0x140a7cd70
-    CStringA GetIllust(unsigned nId);                       // 0x140a7d1a0
+    CStringA /*GMS2 static CStringA*/ GetIllust(unsigned nId);                       // 0x140a7d1a0
     void Collect(std::map<unsigned, MS2Ptr<NpcDataCli> >& mapOut);  // 0x140a7d260
 
     std::unordered_map<unsigned, MS2Ptr<NpcDataCli> > m_mapNpc;     // +0x120

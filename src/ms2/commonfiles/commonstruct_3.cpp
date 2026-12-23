@@ -117,7 +117,7 @@ class RemakeOptionContext : public CPtred
 public:
     virtual ~RemakeOptionContext();                     // 0x1402675b0
 private:
-    char m_body[0x80 - sizeof(CPtred)];
+    char m_body[0x80 /*GMS2 0x70*/ - sizeof(CPtred)];
 };
 MS2_CHECK_SIZE(RemakeOptionContext, 0x80);
 

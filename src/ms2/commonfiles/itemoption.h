@@ -20,6 +20,7 @@ typedef ATL::CRBMap<unsigned, CString> Unk_OptionTextMap;
 // The special stat -> ability table iterated by HasSpecialAbility/CollectSpecialAbilityValues (the global is owned by specialability.cpp).
 typedef ATL::CAtlMap<Unk_SocketSpecialStat, unsigned> Unk_SpecialAbilityMap;
 
+#ifndef MS2_GMS2
 class CItemOption : public CPtred
 {
 public:
@@ -58,3 +59,50 @@ private:
     int m_n2f0;                                 // +0x2f0
 };
 MS2_CHECK_SIZE(CItemOption, 0x2f8);
+#else   // MS2_GMS2
+// GMS2: nine groups, a merge id for each of them, and the stat and special options as classes of their own (options_gms2.h).
+// Group 3 counts only while its flag is set; groups 4 to 8 come from item merging.
+class CItemOption : public CPtred
+{
+public:
+    CItemOption();
+    MS2Ptr<CItemOption> Clone();
+    void ClearAll();
+    void ClearGroups();
+    void ClearGroup(int nGroup);
+    void SetGroup3Active(bool bActive);
+    int TrySetStatOption(int nGroup, int nStat, MS2Ptr<StatOption> spOption);
+    int TrySetSpecialOption(int nGroup, unsigned nStat, MS2Ptr<SpecialOption> spOption);
+    void SetItem(unsigned nItemId, int nRank);
+    unsigned GetItemId();
+    int GetRank();
+    void SetMergeId(int nValue, int nGroup);
+    int GetMergeId(int nGroup);
+    MS2Ptr<StatOption> SumStatValue(unsigned nType, int bActiveOnly);
+    MS2Ptr<SpecialOption> SumSpecialValue(unsigned nType, int bActiveOnly);
+    MS2Ptr<StatOption> GetStatOption(int nGroup, int nStat);
+    MS2Ptr<SpecialOption> GetSpecialOption(int nGroup, unsigned nType);
+    Unk_EnchantMap& GetStatMap(int nGroup);
+    Unk_SocketSpecialMap& GetSpecialMap(int nGroup);
+    void FUN_1405cb900(int nGroup, int nKind, Unk_OptionTextMap& kOut);   // the option names of a group in display order
+    void UpdateActiveOptions(unsigned short nLevel);                      // group 2: an option counts from its enchant level on
+    int GetGroupOptionCount(int nGroup);
+    BOOL HasAbilitySpecial(int nGroup) const;
+    int HasSpecialAbility();
+    void CollectSpecialAbilityValues(ATL::CAtlMap<unsigned, unsigned short>& kOut);
+    void Serialize(COutputStream& kOut);
+    void Deserialize(CInputStream& kIn);
+    int GetLastMergeStep();                                               // 5 .. 1 for the last of groups 8 .. 4 with an option
+    int CopyGroupFrom(MS2Ptr<CItemOption> spSource, int nGroup);
+    BOOL SetGroup(int nGroup, const Unk_EnchantMap& kStat, const Unk_SocketSpecialMap& kSpecial);
+private:
+    MS2_LAYOUT_FRIEND;
+    unsigned m_nItemId;                         // +0x18
+    int m_nRank;                                // +0x1c
+    bool m_bGroup3;                             // +0x20
+    Unk_EnchantMap m_aStat[9];                  // +0x28
+    Unk_SocketSpecialMap m_aSpecial[9];         // +0x2b0
+    int m_aMergeId[9];                          // +0x538
+};
+MS2_GMS2_CHECK_SIZE(CItemOption, 0x560);
+#endif  // !MS2_GMS2

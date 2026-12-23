@@ -69,7 +69,7 @@ public:
     virtual void ReceiveServerList(CInPacket& packet);          // 84 0x141ad1150 (new virtual; packet 11 handler)
     virtual int OnMessage(UISwfEntity* pSender, UIMsg* pMsg);   // IMessageListener 0 0x141ad1810
 
-    size_t GetChannelCount();                                     // channel count of the chosen server
+    size_t /*GMS2 int*/ GetChannelCount();                                     // channel count of the chosen server
     int GetServerId();                                        // m_nServerId
     CStringW GetServer();                                   // m_strServer
     void BuildServerList();                                       // hand the server list to the movie

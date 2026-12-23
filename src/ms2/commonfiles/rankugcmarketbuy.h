@@ -70,7 +70,11 @@ public:
     bool Load();                                    // 0x140768c90
     RankingArenaData* GetGrade(int nGrade);         // 0x140768fb0 (>= 8: grade 1)
     RankingArenaData* GetGradeOfRating(int nRating);    // 0x140769000
+#ifndef MS2_GMS2
     static void CheckInit();                        // 0x1407692e0
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x140769390
     static void SetInit(bool bInit) { s_bInit = bInit; }
     static bool s_bInit;                            // DAT_143ab0e58

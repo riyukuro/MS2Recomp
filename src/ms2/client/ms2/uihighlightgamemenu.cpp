@@ -194,9 +194,17 @@ public:
     virtual void vfunc_75();
     virtual void vfunc_76();
     virtual void vfunc_77();
+
+#ifdef MS2_GMS2
+    virtual void gms_slot_78();
+#endif  // MS2_GMS2
     virtual unsigned short vfunc_78();
 
+#ifndef MS2_GMS2
     char m_pad_08[0x1120 - 8];
+#else   // MS2_GMS2
+    char m_pad_08[0x26b8 - 8];
+#endif  // !MS2_GMS2
     MS2Ptr<CStatPointManager> m_statRef;                   // +0x1120
 };
 int FUN_1418dd0d0();
@@ -398,9 +406,11 @@ UIHighlightGameMenu::UIHighlightGameMenu()
 {
     m_nScrollItem = 0;
     m_nTargetItem = 0;
+#ifndef MS2_GMS2
     m_nCount = 0;
     m_nMargin = 0;
     m_bActive = false;
+#endif  // !MS2_GMS2
     m_bitsGem.FUN_140c24770();
     m_bitsSocket.FUN_140c24770();
     m_2c = 0xe;
@@ -449,8 +459,12 @@ void UIHighlightGameMenu::vfunc_43()
     ASDialog* pDlg = dynamic_cast<ASDialog*>((AScript*)m_30);
     if (pDlg != 0)
     {
+#ifndef MS2_GMS2
         int nHeight = FUN_1418dd0d0() + 0x24;
         pDlg->vfunc_2(2, 8, -1 * nHeight + m_nMargin);
+#else   // MS2_GMS2
+        pDlg->vfunc_2(2, 8, -(FUN_1418dd0d0() + 0x2c));
+#endif  // !MS2_GMS2
     }
 }
 
@@ -599,10 +613,10 @@ void UIHighlightGameMenu::UpdateMenu()
     Unk_HlPc* pPc = (Unk_HlPc*)WorldService::GetInstance()->GetLocalPlayer();
     if (pPc == 0)
         return;
-    if (pPc->vfunc_78() < *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((void*)GetClientConstants()) + 0xe558)->Get())
+    if (pPc->vfunc_78() < *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((void*)GetClientConstants()) + 0xe558 /*GMS2 0xe860*/)->Get())
         return;
     ASArray names(2);
-    if (*((unsigned char*)((void*)reinterpret_cast<CGameOption*>((TSingleton<CGameOption>::GetInstance()))->GetStatus()) + 0x15) == 0)
+    if (*((unsigned char*)((void*)reinterpret_cast<CGameOption*>((TSingleton<CGameOption>::GetInstance()))->GetStatus()) + 0x15 /*GMS2 0x16*/) == 0)
     {
         for (POSITION pos = m_actions.GetStartPosition(); pos != 0; m_actions.GetNext(pos))
         {
@@ -611,6 +625,7 @@ void UIHighlightGameMenu::UpdateMenu()
                 names.PushString(m_actions.GetKeyAt(pos));
         }
     }
+#ifndef MS2_GMS2
     int nCount = names.GetLength();
     if (m_nCount != nCount)
     {
@@ -619,6 +634,7 @@ void UIHighlightGameMenu::UpdateMenu()
         if (GetUIBottomCenterAlignManager() != 0)
             ((class UIBottomCenterAlignManager*)(void*)(GetUIBottomCenterAlignManager()))->FUN_140bc1730();
     }
+#endif  // !MS2_GMS2
     reinterpret_cast<Unk_HlAS*>(((MS2Ptr<AScript>*)(&m_30))->operator->())->InvokeWithArray("setMenu", names);
 }
 
@@ -835,11 +851,13 @@ int UIHighlightGameMenu::HasUsableGemStone()
     return false;
 }
 
+#ifndef MS2_GMS2
 // @0x140c22ce0
 bool UIHighlightGameMenu::IsActive()
 {
     return m_bActive;
 }
+#endif  // !MS2_GMS2
 
 // @0x140c244b0
 void UIHighlightGameMenu::SetSocketBit(int* pPos, bool bSet)

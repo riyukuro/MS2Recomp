@@ -159,6 +159,7 @@ void UpdateShadow(CObjectShadow* self, int n, const void* pPos, const void* pUp,
 void SetEnabled(CObjectShadow* self, bool v);
 void FUN_14160fe70(CObjectShadow* self, bool v);
 
+#ifndef MS2_GMS2
 class Unk_NodeQueue
 {
 public:
@@ -168,6 +169,9 @@ public:
 private:
     ATL::CAtlList<NiAVObject*> m_kPending;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodequeue_gms2.h"
+#endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_CubeSceneIterator;   // C3: was a local stand-in for Unk_NodeQueue
 MS2_CHECK_SIZE(Unk_CubeSceneIterator, 0x30);
 extern NiFixedString DAT_143ae50b0;     // extra data key (alpha blending)
@@ -195,7 +199,11 @@ GameObject::GameObject()
       m_pos98(static_cast<const NiPoint3&>(efd::Point3::ZERO)), m_fScaleA4(1.0f), m_fScaleA8(1.0f),
       m_fScaleAC(1.0f), m_unk_b0(0), m_unk_b4(0), m_bUnkB8(true), m_unk_bc(0), m_unk_c0(0), m_unk_c4(0),
       m_unk_c8(0), m_unk_cc(0), m_unk_d0(0), m_mapD8(10), m_unk_108(0), m_bUnk10C(false), m_fUnk110(20.0f),
+#ifndef MS2_GMS2
       m_fUnk114(100.0f), m_unk_118(0), m_unk_11c(0), m_bUnk138(true)
+#else   // MS2_GMS2
+      m_fUnk114(100.0f), m_unk_118(0), m_bUnk138(true)
+#endif  // !MS2_GMS2
 {
     m_spAnimMgr.AssignRaw(new CAnimationManager(this));
     m_pUnk130 = new CMeshUpdateGate;

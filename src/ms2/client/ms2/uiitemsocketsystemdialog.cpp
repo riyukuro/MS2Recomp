@@ -216,8 +216,10 @@ int UIItemSocketSystemDialog::vfunc_28(const char* szMethod, const Scaleform::GF
 void UIItemSocketSystemDialog::vfunc_72()
 {
     UIDialog::vfunc_72();
+#ifndef MS2_GMS2
     if (m_pPage != 0)
         m_pPage->vfunc_6();
+#endif  // !MS2_GMS2
 }
 
 // @0x140f69620
@@ -236,14 +238,16 @@ int UIItemSocketSystemDialog::vfunc_65()
     if (m_pages.empty())
     {
         ItemSocketSystemPageBase* pNull = 0;
-        m_pages.assign(5, pNull);
+        m_pages.assign(5 /*GMS2 4*/, pNull);
         m_pages[0] = new ItemSocketSystemPageGemStoneUpgrade();
         m_pages[1] = new ItemSocketSystemPageGemStoneManage();
         m_pages[2] = new ItemSocketSystemPageSocketUnlock();
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xa7))
             m_pages[3] = new ItemSocketSystemPageSocketTransfer();
+#ifndef MS2_GMS2
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x10f))
             m_pages[4] = new ItemSocketSystemPageGemstoneSwap();
+#endif  // !MS2_GMS2
     }
     return 1;
 }

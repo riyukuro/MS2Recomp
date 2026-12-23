@@ -42,3 +42,9 @@ private:
     bool m_b0c;                                             // +0x0c
 };
 MS2_CHECK_SIZE(CInputKeyHandler, 0x10);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#define MS2_GMS2_LATE_CInputKeyHandler__WasKeyPressed    // body: ms2_gms2_late.h
+#define MS2_GMS2_LATE_CInputKeyHandler__IsKeyDown    // body: ms2_gms2_late.h
+#endif  // MS2_GMS2

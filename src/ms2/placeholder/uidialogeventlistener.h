@@ -21,3 +21,12 @@ public:
     virtual void vfunc_dl_4(void*) {}             // 4 0x140e99b10
 };
 MS2_CHECK_SIZE(UIDialogEventListener, 8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_UIDialogEventListener__dtor
+inline UIDialogEventListener::~UIDialogEventListener()
+{
+}
+#endif
+#endif  // MS2_GMS2

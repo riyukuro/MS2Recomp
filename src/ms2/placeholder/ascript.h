@@ -73,11 +73,15 @@ private:
     static void Reference(T*);
 public:
     bool operator!() const { return m_p == 0; }             // `m_p == 0` (w3o1: generic bodies of all members in ms2ptr_impl.h)
+#ifndef MS2_GMS2
     MS2Ptr(MS2Ptr&& o) { m_p = o.m_p; o.m_p = 0; }   // merge3: inline (the out-of-line ms2ptr_impl.h body was unresolved in units that do not include it); a3: move at 140e08d80 / 141633bb0 transfers +8 and clears the source
+#endif  // !MS2_GMS2
 #ifdef MS2_PTR_MOVE_CONVERT
     // Converting move (U derives from T): m_p = o.m_p; o.m_p = NULL (0x14100f980 for T = ASDisplayObject, U = Unk_140acd6e0;
     // opt-in per unit: the other units keep the converting copy)
+#ifndef MS2_GMS2
     template <class U> MS2Ptr(MS2Ptr<U>&& o) { m_p = o.m_p; o.m_p = 0; }
+#endif  // !MS2_GMS2
 #endif
 private:
     void AddRefImpl(void*) const;       // Reference(m_p) (rdx homed as a pointer)
@@ -106,6 +110,20 @@ public:
     Scaleform::GFx::Value& GetValue();                                                  // m_value
     Scaleform::GFx::Value Invoke(const char* szMethod);                                     // 0x1422bb330
     Scaleform::GFx::Value Invoke(const char* szMethod, int a1, int a2);                      // 0x140acd070
+
+#ifdef MS2_GMS2
+    Scaleform::GFx::Value Invoke(const char* szMethod, int a1, int a2, CStringW a3, int a4);
+    Scaleform::GFx::Value Invoke(const char* szMethod, int a1, int a2, CStringW a3, int a4, int a5);
+    Scaleform::GFx::Value Invoke(const char* szMethod, int a1, int a2, int a3, int a4, int a5, int a6, bool a7, bool a8);
+    Scaleform::GFx::Value Invoke(const char* szMethod, unsigned int a1, unsigned int a2, unsigned int a3);
+    // The member setters at the places where the image has them expanded although the unit calls them elsewhere
+    __forceinline void PutInt(const char* szName, int nValue);
+    __forceinline void PutString(const char* szName, CString strValue);
+    __forceinline void PutString(const char* szName, const char* szValue);
+    __forceinline void PutWString(const char* szName, CStringW strValue);
+    __forceinline void PutBool(const char* szName, bool bValue);
+    __forceinline void PutValue(const char* szName, Scaleform::GFx::Value v);
+#endif  // MS2_GMS2
     Scaleform::GFx::Value Invoke(const char* szMethod, int a1, int a2, int a3, CStringW a4, int a5);   // 0x140f24720 (inline COMDAT, defined in uibluemarblegamedialog.cpp; a4 by value: the callee destroys it)
     Scaleform::GFx::Value Invoke(const char* szMethod, CStringW a1, CStringW a2, int a3, int a4);      // 0x140f24850 (inline COMDAT, defined in uibluemarblegamedialog.cpp; a1/a2 by value)
     Scaleform::GFx::Value Invoke(const char* szMethod, CStringW a1, float a2, CStringW a3);            // 0x14100fe60 (inline COMDAT, defined in uiplayinstrumentdialog.cpp; a1/a3 by value)
@@ -433,3 +451,335 @@ public:   // the ASObj stand-in's members (below) were public
 };
 typedef AScript ASObj;   // the exe has no ASObj class: the old stand-in name (asobj.h) is AScript
 MS2_CHECK_SIZE(AScript, 0x40);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+void FUN_1422bccb0(Scaleform::GFx::Value* pValue, int n);
+void FUN_1422bcea0(Scaleform::GFx::Value* pValue, const wchar_t* psz);
+#ifndef MS2_GMS2_SKIP_AScript__dtor
+inline AScript::~AScript() { m_value.SetNull(); }
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__ctorcopy
+inline AScript::AScript(const AScript& o) : CPtred(o), m_nMovieId(o.m_nMovieId), m_value(o.m_value) {}
+#endif
+#include "ms2/placeholder/asdata.h"
+#include "ms2_gms2_invoke.h"   // the bodies of Invoke(method, ...)
+#include "ms2_gms2_setters.h"  // the bodies of the setters Set<T>(name, value)
+__forceinline void AScript::PutInt(const char* szName, int nValue)
+{
+    ASData data;
+    data.AddInt(nValue);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+__forceinline void AScript::PutString(const char* szName, CString strValue)
+{
+    ASData data;
+    data.AddString(strValue);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+__forceinline void AScript::PutString(const char* szName, const char* szValue)
+{
+    ASData data;
+    data.AddString(szValue);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+__forceinline void AScript::PutWString(const char* szName, CStringW strValue)
+{
+    ASData data;
+    data.AddWString(strValue);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+__forceinline void AScript::PutBool(const char* szName, bool bValue)
+{
+    ASData data;
+    data.AddBool(bValue);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+__forceinline void AScript::PutValue(const char* szName, Scaleform::GFx::Value v)
+{
+    ASData data;
+    data.AddValue(v);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+// The child lookups. The image calls them, but the compiler had read their bodies: it knows that they keep no pointer to the result
+// and leaves the result in a register. T may be incomplete or a view without the constructor here: then only the declaration is used.
+// One function deep: every further level gives the callers one more conditional temporary.
+template <class T> class MS2AsMaker
+{
+public:
+    template <class U> static MS2Ptr<U> Make(const Scaleform::GFx::Value& v, int nMovieId, decltype(new U(v, nMovieId))*)
+    {
+        MS2Ptr<U> sp(new U(v, nMovieId));
+        return sp;
+    }
+    template <class U> static MS2Ptr<U> Make(const Scaleform::GFx::Value& v, int nMovieId, ...);
+    // For the getters which are no templates: T is looked at only at the end of the unit.
+    template <class U> static char Known(decltype(new U(*static_cast<const Scaleform::GFx::Value*>(0), 0))*);
+    template <class U> static long Known(...);
+#pragma warning(push)
+#pragma warning(disable : 4984)
+    static MS2Ptr<T> Own(const Scaleform::GFx::Value& v, int nMovieId)
+    {
+        if constexpr (sizeof(Known<T>(0)) == 1)
+        {
+            MS2Ptr<T> sp(new T(v, nMovieId));
+            return sp;
+        }
+        else
+            return Make<T>(v, nMovieId, 0);
+    }
+#pragma warning(pop)
+};
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140acce30
+template <class T> MS2Ptr<T> AScript::FUN_140acce30(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<T>::template Make<T>(v, m_nMovieId, 0);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140accef0
+template <class T> MS2Ptr<T> AScript::FUN_140accef0(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<T>::template Make<T>(v, m_nMovieId, 0);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140accfb0
+template <class T> MS2Ptr<T> AScript::FUN_140accfb0(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<T>::template Make<T>(v, m_nMovieId, 0);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140bc7280
+template <class T> MS2Ptr<T> AScript::FUN_140bc7280(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<T>::template Make<T>(v, m_nMovieId, 0);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140bbe880
+template <class T> MS2Ptr<T> AScript::FUN_140bbe880(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<T>::template Make<T>(v, m_nMovieId, 0);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140c11f50
+template <class T> MS2Ptr<T> AScript::FUN_140c11f50(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<T>::template Make<T>(v, m_nMovieId, 0);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140c436d0
+template <class T> MS2Ptr<T> AScript::FUN_140c436d0(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<T>::template Make<T>(v, m_nMovieId, 0);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140be23c0
+template <class T> __declspec(noinline) MS2Ptr<T> AScript::FUN_140be23c0(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<T>::template Make<T>(v, m_nMovieId, 0);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140fafed0
+template <class T> MS2Ptr<T> AScript::FUN_140fafed0(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<T>::template Make<T>(v, m_nMovieId, 0);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140e159f0
+template <class T> MS2Ptr<T> AScript::FUN_140e159f0(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<T>::template Make<T>(v, m_nMovieId, 0);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1409b4560
+inline MS2Ptr<ASMovieClip> AScript::FUN_1409b4560(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<ASMovieClip>::Own(v, m_nMovieId);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1409b4620
+inline MS2Ptr<ASTextField> AScript::FUN_1409b4620(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<ASTextField>::Own(v, m_nMovieId);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__GetDropdownMenu
+inline MS2Ptr<ASDropdownMenu> AScript::GetDropdownMenu(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<ASDropdownMenu>::Own(v, m_nMovieId);
+    return 0;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__I141931d80
+inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, unsigned int a1, unsigned int a2, unsigned int a3)
+{
+    ASArgList args;
+    args.resize(3);
+    SetUInt(&args[0], a1);
+    SetUInt(&args[1], a2);
+    SetUInt(&args[2], a3);
+    return FUN_1422bb8f0(szMethod, args);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__SetMemberUInt
+inline void AScript::SetMemberUInt(const char* szName, unsigned int n)
+{
+    ASData data;
+    data.AddUInt(n);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1409c0dc0
+inline void AScript::FUN_1409c0dc0(const char* szName, const char* szValue)
+{
+    ASData data;
+    data.AddString(szValue);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1409adbe0
+inline void AScript::FUN_1409adbe0(const char* szName, Scaleform::GFx::Value v)
+{
+    ASData data;
+    data.AddValue(v);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1409c0e60
+inline void AScript::FUN_1409c0e60(const char* szName, const wchar_t* szValue)
+{
+    ASData data;
+    data.AddWString(szValue);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1409c48f0
+inline void AScript::FUN_1409c48f0(const char* szName, short n)
+{
+    ASData data;
+    data.AddInt((unsigned short)n);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__SetMemberFloat
+inline void AScript::SetMemberFloat(const char* szName, float f)
+{
+    ASData data;
+    data.AddFloat(f);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1409eb270
+inline void AScript::FUN_1409eb270(const char* szName, const ASObj& obj)
+{
+    ASData data;
+    data.AddObj(obj);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1409adc90
+inline void AScript::FUN_1409adc90(const char* szName, int n)
+{
+    ASData data;
+    data.AddInt(n);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1422bb8f0
+extern Scaleform::GFx::Value DAT_143b0ae18;
+inline Scaleform::GFx::Value AScript::FUN_1422bb8f0(const char* szMethod, ASArgList& args)
+{
+    Scaleform::GFx::Value result;
+    if (!m_value.Invoke(szMethod, &result, &args[0], reinterpret_cast<const std::vector<Scaleform::GFx::Value>&>(args).size()))
+        return DAT_143b0ae18;
+    return result;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__ctor
+Scaleform::GFx::Movie* GetMovie(int nMovieId);
+inline AScript::AScript(int nMovieId)
+    : m_nMovieId(nMovieId)
+{
+    if (Scaleform::GFx::Movie* pMovie = GetMovie(m_nMovieId))
+        pMovie->CreateObject(&m_value);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1409c1180
+inline void AScript::FUN_1409c1180(const char* szName, __int64 n)
+{
+    ASData data;
+    data.AddInt64(n);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+#endif
+#ifndef MS2_GMS2_SKIP_FUN_1422bcea0
+inline void FUN_1422bcea0(Scaleform::GFx::Value* pValue, const wchar_t* sz)
+{
+    pValue->SetStringW(sz);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__GetValue
+inline Scaleform::GFx::Value& AScript::GetValue()
+{
+    return m_value;
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_1422bb890
+inline Scaleform::GFx::Value& AScript::FUN_1422bb890()
+{
+    return GetValue();
+}
+#endif
+#ifndef MS2_GMS2_SKIP_AScript__FUN_140e262c0
+void SetString(Scaleform::GFx::Value*,const char*);
+inline Scaleform::GFx::Value AScript::FUN_140e262c0(const char* method,const char* arg) {
+ ASArgList args;
+ args.resize(1);
+ SetString(&args[0],arg);
+ return FUN_1422bb8f0(method,args);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_FUN_1422bccb0
+inline void FUN_1422bccb0(Scaleform::GFx::Value* pValue, int n)
+{
+    pValue->SetInt(n);
+}
+#endif
+#endif  // MS2_GMS2

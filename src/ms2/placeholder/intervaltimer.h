@@ -18,3 +18,10 @@ public:
     unsigned int m_nLast;
 };
 MS2_CHECK_SIZE(Unk_IntervalTimer, 0x8);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_IntervalTimer__ctor
+inline Unk_IntervalTimer::Unk_IntervalTimer() : m_nInterval(0), m_nLast(0) {}
+#endif
+#endif  // MS2_GMS2

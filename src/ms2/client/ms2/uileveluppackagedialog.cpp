@@ -52,6 +52,11 @@ private:
 };
 class UIGameMenuDialog* FindGameMenuDialog(int);   // C3: was FindGameMenuDialog
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uigamemenudialog.h"
+#endif  // MS2_GMS2
+
 // the local player (PCBase; vfunc_78 is the level)
 class WorldService   // C3: member view for the former free stand-ins
 {
@@ -73,6 +78,10 @@ void* GetGameRule();
 void* FUN_140764020();   // C3: was FUN_140764020
 MS2Ptr<CQuestData> GetQuestData(int nQuestId);
 int FUN_14074b030(CQuestData* pData);                           // the quest id
+
+#ifdef MS2_GMS2
+int IsQuestAvailable(int nQuestId);
+#endif  // MS2_GMS2
 #define LgQuestLevel(pData) ((unsigned short)(pData)->m_conditions[0]->m_target.GetFirstValue())
 
 // strings and packets
@@ -206,8 +215,13 @@ void UILevelUpPackageDialog::FUN_140ea4d00()
     ((CGameRule*)GetGameRule())->GetLevelUpPackageIds(ids);
     for (size_t i = 0; i < ids.GetCount(); i++) {
         MS2Ptr<CQuestData> spData = GetQuestData(ids[i]);
+#ifndef MS2_GMS2
         if (spData == 0)
             continue;
+#else   // MS2_GMS2
+        if (!IsQuestAvailable(FUN_14074b030(spData.operator->())))
+            continue;
+#endif  // !MS2_GMS2
         if (spData->m_conditions.GetCount() > 0) {
             ASObj obj(2);
             FUN_140ea5460(obj, FUN_14074b030(spData.get()));

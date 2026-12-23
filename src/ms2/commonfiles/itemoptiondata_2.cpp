@@ -170,6 +170,7 @@
 // MS2-PINS-END tplpin
 // Functional glue: the pair<int,int>(int&,int&) ctor forwards through exe COMDATs (e6670/180c20) shaped differently from
 // ours; pow<int,int> (0x1405e6d60) is pinned to its exe copy.
+#ifndef MS2_GMS2
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\itemoptiondata.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include <ppl.h>
@@ -2869,3 +2870,4 @@ std::pair<int, int>* FUN_1405dbe80(std::pair<int, int>* pThis, int& a, int& b)
     pThis->second = std::forward<int>(b);
     return pThis;
 }
+#endif  // !MS2_GMS2

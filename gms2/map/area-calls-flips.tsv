@@ -1,0 +1,17 @@
+# the image calls these, the body in the header is not for the unit
+commonfiles\featuremanager.cpp	FUN_140651390	hide
+?\uigameoptiondialog.cpp	FUN_140651390	hide
+client\ms2\uiattendgiftdialog.cpp	GameEvent__GetID	hide
+client\ms2\gameobject.cpp	CameraMgr__GetMode	hide
+?\uiswfentity.cpp	UIAlignWidgetManager__RequestLayout	hide
+unit_140e3efd0	UIAlignWidgetManager__RequestLayout	hide
+?\state.cpp	Timer__IsExpired	hide
+?\stateidle.cpp	Timer__IsExpired	hide
+client\ms2\statemanager.cpp	Timer__IsExpired	hide
+unit_14164dfd0	EntityWorldManager__FindEntity	hide
+client\ms2\ponytailphysxhelper.cpp	CEquipItem__GetItem	hide
+client\ms2\gameeventcli.cpp	WorldService__GetLocalPlayer	hide
+client\ms2\keytable.cpp	WorldService__GetLocalPlayer	hide
+commonfiles\itembreakmanager.cpp	CItem__GetData	hide
+?\itemcustomizecontroller.cpp#2	CItem__GetItemId	hide
+client\ms2\gameoptionstruct.cpp	GFxSceneService__GetSubSceneId	hide

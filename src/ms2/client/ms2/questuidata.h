@@ -28,6 +28,7 @@ public:
     CStringW FUN_1416e6900(int nIndex, const CStringW& strText);   // strText with the condition's progress count
 
     // @0x1416e8f30
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit)
@@ -37,6 +38,9 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x1416ebc50
     static void SetInit(bool b) { s_bInit = b; }
 
@@ -64,6 +68,7 @@ public:
     virtual ~CChapterUIData();                          // 0x1416e7980
 
     // @0x1416e8e80
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit)
@@ -73,6 +78,9 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x1416ebc40
     static void SetInit(bool b) { s_bInit = b; }
 

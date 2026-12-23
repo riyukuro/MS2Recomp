@@ -25,6 +25,7 @@
 #include "ms2/client/ms2/cubemapinformationservice_3.h"
 #include "ms2/client/ms2/skillrecord.h"
 #include <efd/SmartPointer.h>   // C3: efd::SmartPointer<CubeMapInformationService>::operator->
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
 public:
@@ -32,6 +33,9 @@ public:
     ~NoticeMessage();
     void* m_storage[14];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/effectquery.h"
+#endif  // !MS2_GMS2
 #include <efd/ISystemService.h>
 #include <NiAVObject.h>   // C3: NiAVObject::GetTranslate, GetRotate
 // The ref'd service (class id 0x06100017) the framework hands out; buddy.cpp keeps the same view.
@@ -88,7 +92,7 @@ public:
 class Unk_AvPhysicsSvc* GetPhysXHelper();   // C3: the physics service getter (real return type)
 int GetRandomRange(int nRange, int nBase);                           // random number in [nBase, nBase + nRange)
 float FUN_140768090();                                              // random 0..1
-float FUN_14109ace0();                                              // random 0..1
+float /*GMS2 __forceinline float FUN_14109ace0() { return -1.0f + (2.0f * (float)rand()) / 32767.0f; } float*/ FUN_14109ace0();                                              // random 0..1
 __int64 FUN_14028d260(float f);                                     // seconds -> milliseconds
 bool Unk_IsFinite(const efd::Point3& kPoint);   // C3: was FUN_140a33ff0(const Vector3*); all components finite
 void SetAssetIdProperty(egf::Entity* pEntity, unsigned nProp, efd::AssetID* pValue);

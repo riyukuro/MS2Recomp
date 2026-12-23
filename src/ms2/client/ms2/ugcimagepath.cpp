@@ -608,7 +608,11 @@ CStringW GetUploadDdsPath(const CStringW& strSrc)
 {
     CStringW strPath;
     strPath.Format(L"%s\\upload.dds", (const wchar_t*)FUN_14016a730(".\\Custom\\Convert", 0));
+#ifndef MS2_GMS2
     return CStringW(strPath);
+#else   // MS2_GMS2
+    return strPath;
+#endif  // !MS2_GMS2
 }
 
 // @0x14102a4d0
@@ -616,7 +620,11 @@ CStringW GetUploadIconPath()
 {
     CStringW strPath;
     strPath.Format(L"%s\\%s", (const wchar_t*)FUN_14016a730(".\\Custom\\Convert", 0), (const wchar_t*)FUN_14016a730("upload_i.png", 0));
+#ifndef MS2_GMS2
     return CStringW(strPath);
+#else   // MS2_GMS2
+    return strPath;
+#endif  // !MS2_GMS2
 }
 
 // @0x14102a5d0
@@ -648,7 +656,11 @@ CStringW GetUploadM2uPath(const CStringW& strSrc)
 {
     CStringW strPath;
     strPath.Format(L"%s\\upload.m2u", (const wchar_t*)FUN_14016a730(".\\Custom\\Convert", 0));
+#ifndef MS2_GMS2
     return CStringW(strPath);
+#else   // MS2_GMS2
+    return strPath;
+#endif  // !MS2_GMS2
 }
 
 // @0x14102a920

@@ -101,13 +101,18 @@ extern Unk_Inventory g_143ab2a90;
 #include "ms2/placeholder/gfxvalue.h"
 #include "ms2/placeholder/fittingdollpc.h"  // C3: PC::FUN_1416561a0
 #include "ms2/placeholder/ascorelist.h"   // C3: ASCoreList::SetSelectedIndex
+#ifndef MS2_GMS2
 extern template class MS2Ptr<CItem>;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 extern template class MS2Ptr<CItemData>;
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASTileList>::MS2Ptr(int nNull);                    // 0x140acd430
 template <> MS2Ptr<ASTileList>::~MS2Ptr();                           // 0x140acd710
 template <> ASTileList* MS2Ptr<ASTileList>::get() const;              // 0x140acd9d0
 template <> MS2Ptr<ASTileList>::operator ASTileList*() const;           // 0x140acd9d0
 template <> ASTileList* MS2Ptr<ASTileList>::operator->() const;       // 0x140acd9f0
+#endif  // !MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -223,6 +228,10 @@ void UIUnlimitedEnchantDialog::vfunc_43()
 void UIUnlimitedEnchantDialog::FUN_140fb6310(CInPacket* pPacket)
 {
     unsigned __int64 nUid = pPacket->ReadInt64();
+
+#ifdef MS2_GMS2
+    __int64 nFee = pPacket->ReadInt64();
+#endif  // MS2_GMS2
     CIngredientContainer ingredients;
     ingredients.Read(*pPacket);
     MS2Ptr<CItem> spTarget = FUN_1419be700(nUid);
@@ -234,7 +243,7 @@ void UIUnlimitedEnchantDialog::FUN_140fb6310(CInPacket* pPacket)
             return;
         {
             spResult->ReadFromStream(*pPacket);
-            int nFlags = 0x535;
+            int nFlags = 0x535 /*GMS2 0x515*/;
             nFlags &= ~0x10;
             m_binder.FUN_140d43990();
             SetIconType(&m_binder, nFlags);
@@ -244,28 +253,45 @@ void UIUnlimitedEnchantDialog::FUN_140fb6310(CInPacket* pPacket)
             data.SetStringMember("resultBinding", m_binder.BindItem(spResult.get()));
             data.SetWStringMember("targetItemName", spTarget->FUN_140527b10());
             data.SetWStringMember("resultItemName", spResult->FUN_140527b10());
+#ifndef MS2_GMS2
             __int64 nFee = 0;
+#else   // MS2_GMS2
+            {
+                CStringW strFee = FUN_14083cb20(FUN_1409404f0(nFee));
+                data.SetWStringMember("fee", FUN_14028dfa0(CStringW(L"s_unlimited_enchant_fee"), strFee));
+            }
+#endif  // !MS2_GMS2
             ASArray list(2);
             for (size_t i = 0; i < ingredients.FUN_14026bee0(); ++i)
             {
                 Unk_IngRef ref = ingredients.FUN_14026bdc0(i);
                 const int& nIngredientId = ref->GetItemId();
                 const int& nCount = +ref->m_c;
+#ifndef MS2_GMS2
                 int nHave = g_143ab2a90.GetItemCountByTag(ref->m_b, 0);
+#endif  // !MS2_GMS2
                 int nIngredientRank = GetItemRank(nIngredientId);
                 CItem* pIngredient = new CItem();   // raw and never released, as in the exe
                 if (pIngredient->InitWithCount(nIngredientId, nIngredientRank, 0, nCount) != 0)
                 {
                     ASObj entry(2);
+
+#ifdef MS2_GMS2
+                    int nHave = g_143ab2a90.GetItemCountByTag(ref->m_b, 0);
+#endif  // MS2_GMS2
                     entry.SetStringMember("binding", m_binder.BindItem(pIngredient));
                     entry.SetWStringMember("countText", GetIngredientCountText(nHave, nCount));
                     list.PushObj(entry);
                 }
+#ifndef MS2_GMS2
                 if (ref->m_b == 0x60 && nCount > nHave)
                     nFee = (__int64)((nCount - nHave) * 1000);
+#endif  // !MS2_GMS2
             }
             data.FUN_1409eb1d0("ingredient", list);
+#ifndef MS2_GMS2
             data.SetWStringMember("fee", FUN_14028dfa0(CStringW(L"s_itemenchant_fee"), FUN_1409404f0(nFee)));
+#endif  // !MS2_GMS2
             m_30->FUN_140acd1f0("setData", data);
         }
     }
@@ -414,7 +440,7 @@ void UIUnlimitedEnchantDialog::FUN_140fb7690(__int64 nUid)
     if (MS2Ptr<ASTileList> spBag = GetChild<ASTileList>("m_itemBag"))
     {
         spBag->Invoke("update");
-        reinterpret_cast<ASCoreList*>(spBag.operator->())->SetSelectedIndex(-1);
+        reinterpret_cast<ASCoreList*>(spBag.operator->())->SetSelectedIndex(-1 /*GMS2 0*/);
         spBag->vfunc_24(true);
         if (nSelected != 0xffffffff)
             reinterpret_cast<ASCoreList*>(spBag.operator->())->SetSelectedIndex(nSelected);
@@ -428,7 +454,7 @@ Unk_UnlimitedEnchantError UIUnlimitedEnchantDialog::CheckItem(MS2Ptr<CItem> spIt
     MS2Ptr<CItemData> spData(reinterpret_cast<CItemData*>(spItem->GetData()));
     if (spData == 0)
         return UNLIMITED_ENCHANT_INVALID_ITEM;
-    if (spData->GetUnlimitedEnchantMaxGrade() == 0)
+    if (spData->GetUnlimitedEnchantMaxGrade /*GMS2 GetGearScore*/() == 0)
         return UNLIMITED_ENCHANT_INVALID_ITEM;
     int nLevel = spItem->GetPlusLevel();
     if (nLevel == 0)
@@ -436,7 +462,7 @@ Unk_UnlimitedEnchantError UIUnlimitedEnchantDialog::CheckItem(MS2Ptr<CItem> spIt
         if (reinterpret_cast<CItemEnchantLimitTable*>(TSingleton<CItemEnchantLimitTable>::GetInstance())->IsMaxGrade(spItem.get()) == 0)
             return UNLIMITED_ENCHANT_INVALID_ITEM;
     }
-    if (nLevel == spData->GetUnlimitedEnchantMaxGrade())
+    if (nLevel == spData->GetUnlimitedEnchantMaxGrade /*GMS2 GetGearScore*/())
         return UNLIMITED_ENCHANT_MAX_GRADE;
     return UNLIMITED_ENCHANT_OK;
 }

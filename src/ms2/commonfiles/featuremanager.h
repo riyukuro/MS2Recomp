@@ -87,6 +87,7 @@ public:
     static int GetFeatureIdByNameStatic(const CStringW& strName);          // the level of a feature name (1 without a manager)
 
     // @0x14036f450
+#ifndef MS2_GMS2
     static void CheckInit()
     {
         if (!s_bInit)
@@ -96,6 +97,9 @@ public:
             MessageBoxA(0, msg, "Error", 0);
         }
     }
+#else   // MS2_GMS2
+    static void CheckInit() {}   // the not-initialized message box is not in this image
+#endif  // !MS2_GMS2
     // @0x140372400
     static void SetInit(bool bInit) { s_bInit = bInit; }
     // @0x140370600
@@ -108,12 +112,29 @@ public:
     int m_nLevel;                                               // +0x10 the level of this locale (feature_setting.xml)
     CString m_str18;                                            // +0x18
     CString m_strLocale;                                        // +0x20 the server type name, lower case
+#ifndef MS2_GMS2
     ATL::CAtlMap<Unk_FeatureId, int> m_idLevels;                          // +0x28 feature id -> level
     ATL::CAtlMap<CStringW, int, ATL::CStringElementTraitsI<CStringW> > m_nameLevels;   // +0x70 feature name -> level
     ATL::CAtlMap<Unk_FeatureId, CStringW> m_idNames;                      // +0xb8 feature id -> name
+#else   // MS2_GMS2
+    ATL::CAtlMap<Unk_FeatureId, bool> m_idOn;                             // +0x28 feature id -> switched on
+    ATL::CAtlMap<CStringW, bool, ATL::CStringElementTraitsI<CStringW> > m_nameOn;      // +0x70 feature name -> switched on
+    ATL::CAtlMap<Unk_FeatureId, int> m_idLevels;                          // +0xb8 feature id -> level
+    ATL::CAtlMap<CStringW, int, ATL::CStringElementTraitsI<CStringW> > m_nameLevels;   // +0x100 feature name -> level
+    ATL::CAtlMap<Unk_FeatureId, CStringW> m_idNames;                      // +0x148 feature id -> name
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CFeatureManager, 0x100);
 MS2_CHECK_OFFSET(CFeatureManager, m_nLevel, 0x10);
 MS2_CHECK_OFFSET(CFeatureManager, m_idLevels, 0x28);
 MS2_CHECK_OFFSET(CFeatureManager, m_nameLevels, 0x70);
 MS2_CHECK_OFFSET(CFeatureManager, m_idNames, 0xb8);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CFeatureManager, 0x190);
+MS2_GMS2_CHECK_OFFSET(CFeatureManager, m_idOn, 0x28);
+MS2_GMS2_CHECK_OFFSET(CFeatureManager, m_nameOn, 0x70);
+MS2_GMS2_CHECK_OFFSET(CFeatureManager, m_idLevels, 0xb8);
+MS2_GMS2_CHECK_OFFSET(CFeatureManager, m_nameLevels, 0x100);
+MS2_GMS2_CHECK_OFFSET(CFeatureManager, m_idNames, 0x148);
+#endif  // MS2_GMS2

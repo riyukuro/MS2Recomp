@@ -22,6 +22,15 @@
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<float>::Read
 #include "ms2/placeholder/cnpc.h"  // C3: CNpc (efd::DynamicCast<CNpc, PCBase>)
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/astextfield.h"
+#include "ms2/client/ms2/stategroggy_gms2.h"
+#include "ms2/client/ms2/statemanager.h"
+#include "ms2/commonfiles/groggydata_gms2.h"
+CStringW FUN_140719630(int n);
+__int64 GetServerTime();
+#endif  // MS2_GMS2
+
 // Unit-local declarations; the unidentified names describe uses rather than original class names.
 class Unk_HpMovie : public ASMovieClip
 {
@@ -472,13 +481,62 @@ void UITombStoneBar::Entity::vfunc_5()
 // @0x141992b30
 void UITombStoneBar::Entity::vfunc_6(NiPoint3* pPos)
 {
+#ifndef MS2_GMS2
     if (!m_38)
+#else   // MS2_GMS2
+    if (m_38.get() == 0)
+#endif  // !MS2_GMS2
         return;
     *pPos *= ((class GFxManager*)(class Unk_HpUIScale*)(((class Unk_HpUIScale*)GetGFxManager())))->GetMovieScale(m_18);
     pPos->y = pPos->y + vfunc_9();
     pPos->y = pPos->y + FUN_1412762d0(vfunc_10());
     ((Unk_HpClip*)m_38.operator->())->SetPositionFloat(pPos->x, pPos->y - 35.0f);
+
+#ifdef MS2_GMS2
+    UpdateGroggyTime();
+#endif  // MS2_GMS2
 }
+
+#ifdef MS2_GMS2
+// A groggy player's tomb stone counts down the seconds until the player dies: the smaller one of the time left on the server clock and the
+// interval of the map's row in the groggy table.
+// @gms 0x140d7e060 ?UpdateGroggyTime@Entity@UITombStoneBar@@QEAAXXZ
+void UITombStoneBar::Entity::UpdateGroggyTime()
+{
+    if (WorldService::GetInstance() == 0)
+        return;
+    int nMapId = WorldService::GetInstance()->GetFieldId();
+    PC* pPc = dynamic_cast<PC*>(FUN_140f49330());
+    if (pPc == 0 || pPc->FUN_140bac4d0() == 0)
+        return;
+    if (MS2Ptr<CGroggyData> spData = GetGroggyData(nMapId))
+    {
+        if (MS2Ptr<CStateManager> spMgr = pPc->GetStateMgr())
+        {
+            StateGroggy* pState = (StateGroggy*)spMgr->FindState(0x42);
+            if (pState != 0)
+            {
+                __int64 tNow = GetServerTime();
+                __int64 tEnd = pState->GetEndTime();
+                if (tEnd > 0)
+                {
+                    int nMax = spData->m_nInterval / 1000;
+                    int nLeft = (int)_difftime64(tEnd, tNow);
+                    if (nLeft <= 0)
+                        nLeft = 0;
+                    if (nLeft < nMax)
+                        nMax = nLeft;
+                    if (nMax > 0)
+                    {
+                        if (MS2Ptr<ASTextField> spText = m_38->FUN_1409b4620("m_remainTime"))
+                            spText->SetTextW(FUN_140719630(nMax));
+                    }
+                }
+            }
+        }
+    }
+}
+#endif  // MS2_GMS2
 
 // @0x141992c30
 int UITombStoneBar::Entity::vfunc_8(int n)
@@ -488,10 +546,18 @@ int UITombStoneBar::Entity::vfunc_8(int n)
         return 1;
     if (m_50 != 0)
         return 0;
+#ifndef MS2_GMS2
     if (pPc->IsDead() == 0)
+#else   // MS2_GMS2
+    if (reinterpret_cast<PCBase*>(pPc)->IsDeadState() == 0 && reinterpret_cast<PCBase*>(pPc)->FUN_140bac4d0() == 0)
+#endif  // !MS2_GMS2
         return 1;
     Unk_HpActor* pLocal = ((class Unk_HpActor*)((class WorldService*)(class Unk_HpWorld*)(reinterpret_cast<Unk_HpWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
+#ifndef MS2_GMS2
     if (pLocal != 0 && pLocal->vfunc_122(pPc) != 0)
+#else   // MS2_GMS2
+    if (pLocal != 0 && pLocal->vfunc_122(pPc) != 0 && reinterpret_cast<PCBase*>(pPc)->FUN_140bac4d0() == 0)
+#endif  // !MS2_GMS2
         return 1;
     if (pPc->IsRevivalBlocked() != 0 || pPc->FUN_14165ca20() == 0)
         return 1;

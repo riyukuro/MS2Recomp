@@ -57,6 +57,10 @@ static CString s_strItemSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "
 #include <vector>
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 #include "ms2/placeholder/aslabel.h"   // C3: ASLabel
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 static CString s_sndClick = "System_Gotcha_Click_01";
 static CString s_sndNormal = "System_Gotcha_Normal_01";
 static CString s_sndRolling = "System_Gotcha_Rolling_01";
@@ -74,7 +78,11 @@ class Unk_140166410* FUN_140166410();   // C3: was CFeatureManager*
 class UIWebBrowser : public UIWebBrowserBase { };
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<CString>::Get() is 0x140298f80
 struct Unk_GachaClient { char m_pad[0xe858]; Common::Constants::Value<CString> m_url; };
+#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#endif  // !MS2_GMS2
 class CMsgBoxData : public CPtred
 {
 public:
@@ -85,14 +93,16 @@ typedef ItemDropResult Unk_GachaDrop;
 #define GACHA_ITEMS (m_result)
 #define GACHA_BINDS (m_slotBinds)
 #define GACHA_BAGS (m_bagIds)
-#define GACHA_PARAMS(p) reinterpret_cast<ItemFunctionArgs*>(reinterpret_cast<char*>((p).operator->()) + 0x2b0)
+#define GACHA_PARAMS(p) reinterpret_cast<ItemFunctionArgs*>(reinterpret_cast<char*>((p).operator->()) + 0x2b0 /*GMS2 0x698*/)
 // C3: the 0x88-byte text child is ASLabel (ctor 0x1422e4900, the one 0x140c43580 calls). Its getter 0x140c436d0 is
 // AScript::FUN_140c436d0<ASLabel> (ascript.h), defined below; uiitemlulluboxdialog, uiitempetboxdialog,
 // uiguilddialog and the other ASLabel callers link to it.
 class Unk_GachaClip : public ASMovieClip
 {
 };
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASLabel> AScript::FUN_140c436d0<ASLabel>(const CString& strName);
+#endif  // !MS2_GMS2
 
 
 
@@ -287,7 +297,7 @@ void UIItemGachaBoxDialog::FUN_140c40ad0()
         MS2Ptr<CItemData> data = FUN_14053f870(d.vfunc_o18_0());
         if (data == 0)
             continue;
-        if (!reinterpret_cast<ItemLimit*>(reinterpret_cast<char*>(data.operator->()) + 0x138)->IsJobRecommended(self->GetJobGroupId()))
+        if (!reinterpret_cast<ItemLimit*>(reinterpret_cast<char*>(data.operator->()) + 0x138 /*GMS2 0x1c8*/)->IsJobRecommended(self->GetJobGroupId()))
             continue;
         if (static_cast<Unk_GachaData*>(data.operator->())->IsGenderAllowed(self->GetGender()) == 0)
             continue;
@@ -391,12 +401,12 @@ void UIItemGachaBoxDialog::SetBoxItemId(int itemId)
         return;
     if (box->GetData() == 0)
         return;
-    int gachaId = reinterpret_cast<ItemFunctionArgs*>(reinterpret_cast<char*>(box->GetData()) + 0x2b0)->FUN_1408d1f60(0, 0);
+    int gachaId = reinterpret_cast<ItemFunctionArgs*>(reinterpret_cast<char*>(box->GetData()) + 0x2b0 /*GMS2 0x698*/)->FUN_1408d1f60(0, 0);
     GachaBoxDataPtr gacha = TSingleton<ItemGachaBoxTable>::GetInstance()->GetBox(gachaId);
     if (gacha == 0)
         return;
     m_boxItemId = itemId;
-    m_machineId = reinterpret_cast<ItemFunctionArgs*>(reinterpret_cast<char*>(box->GetData()) + 0x2b0)->FUN_1408d1f60(1, 0);
+    m_machineId = reinterpret_cast<ItemFunctionArgs*>(reinterpret_cast<char*>(box->GetData()) + 0x2b0 /*GMS2 0x698*/)->FUN_1408d1f60(1, 0);
     m_uiType = gacha->m_nUi;
     m_season = gacha->GetSeason();
     m_title = box->FUN_140527b10();
@@ -506,7 +516,7 @@ GachaBoxDataPtr UIItemGachaBoxDialog::GetGachaBoxData()
     MS2Ptr<CItem> box = g_143ab2a90.FUN_140a5e2e0(m_boxItemId);
     if (box == 0)
         return GachaBoxDataPtr(0);
-    int gachaId = reinterpret_cast<ItemFunctionArgs*>(reinterpret_cast<char*>(box->GetData()) + 0x2b0)->FUN_1408d1f60(0, 0);
+    int gachaId = reinterpret_cast<ItemFunctionArgs*>(reinterpret_cast<char*>(box->GetData()) + 0x2b0 /*GMS2 0x698*/)->FUN_1408d1f60(0, 0);
     GachaBoxDataPtr gacha = TSingleton<ItemGachaBoxTable>::GetInstance()->GetBox(gachaId);
     if (gacha == 0)
         return GachaBoxDataPtr(0);
@@ -528,6 +538,7 @@ MS2Ptr<ASLabel> CreateASLabel(int nMovieId, const Scaleform::GFx::Value& v)
     return sp;
 }
 
+#ifndef MS2_GMS2
 // @0x140c436d0
 template <> MS2Ptr<ASLabel> AScript::FUN_140c436d0<ASLabel>(const CString& strName)
 {
@@ -536,6 +547,7 @@ template <> MS2Ptr<ASLabel> AScript::FUN_140c436d0<ASLabel>(const CString& strNa
         return CreateASLabel(m_nMovieId, v);
     return MS2Ptr<ASLabel>(0);
 }
+#endif  // !MS2_GMS2
 
 // @0x140c43790
 UIWebBrowser* FindWebBrowser(int nUiId)

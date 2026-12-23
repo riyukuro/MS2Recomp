@@ -75,6 +75,10 @@ public:
         void FUN_141992e40();                           // m_c8 = m_cc = 5; shown; restart the timer
         void FUN_141992ea0(int nHit, int nMax);         // gotoAndPlay("hit{n}")
 
+#ifdef MS2_GMS2
+        void UpdateGroggyTime();                        // m_remainTime: the seconds a groggy player has left
+#endif  // MS2_GMS2
+
         int m_c8;                            // +0xc8 hits left
         int m_cc;                            // +0xcc hits maximum
     };
