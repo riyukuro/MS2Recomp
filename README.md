@@ -84,11 +84,12 @@ Link aliases: 5 left: 0 `/alternatename` lines in `data/fullexe/plain/alias.rsp`
 
 Since the last publish:
 
-- The 10 small identity functions that the last publish reported as paired with hook-DLL helper names are now
-  bound to the standard-library names their callers use. None is left in the status table, the symbol table or the
-  no-exe build's link order. A full rebuild checked the result: no function changed state and no exact match was lost.
-- The default build was checked again from a clean checkout with the stock `linux` preset and no options (3,734
-  steps, no unresolved symbol), and the result ran into the game field. See [`BUILDING.md`](BUILDING.md).
+- No function changed state, and the code of this build is the same. One comment in `src/ms2/placeholder/citem.h` was
+  corrected, and the Scaleform submodule has one more line, for a build against the global client. That line is behind
+  `MS2_GMS2`, which this build never defines.
+- The check of the default build at the last publish therefore still holds: from a clean checkout with the stock
+  `linux` preset and no options (3,734 steps, no unresolved symbol), into the game field. See
+  [`BUILDING.md`](BUILDING.md).
 - No new bugs that the byte-match checks can't see were fixed in this round.
 
 Fixed in an earlier publish. The byte-match checks can't see any of these bugs. None was seen in the client; the

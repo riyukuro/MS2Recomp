@@ -158,7 +158,7 @@ public:
   void SetObjectId(int);                // 0x140526b30 set the owner object id (uibeautyshopstyledialog.cpp)
   void SetCreationTime(__int64);            // 0x140528ab0 set the creation time (saved beauty styles)
   __int64 GetCreationTime();                // 0x140528ae0 the creation time
-  void ReadProxyFromPacket(CInPacket&);         // 0x1405255e0 read the item body (saved beauty styles)
+  void ReadProxyFromPacket(CInPacket&);         // 0x1405255e0 read the extra-data proxy only (saved beauty styles)
   // Delegations to the item table row (item.cpp, w74); names are by address.
   int IsPetItem();
   int FUN_140525870();
