@@ -323,6 +323,7 @@ CString FUN_14028bdb0(const CString& strHost)
 
 // "r,g,b" -> 0xffRRGGBB.
 // @0x14028c0d0
+#ifndef MS2_GMS2
 unsigned FUN_14028c0d0(const char* pszText)
 {
     CString strText(pszText);
@@ -334,6 +335,22 @@ unsigned FUN_14028c0d0(const char* pszText)
     unsigned uColor = uRedGreen | atoi(arrParts[2]) & 0xff;
     return uColor;
 }
+#else   // MS2_GMS2
+// The three numbers of a colour as 0xffRRGGBB.
+static __forceinline unsigned ColorHere(const CString& strBlue, const CString& strGreen, const CString& strRed)
+{
+    return 0xff000000 | (atoi(strRed) & 0xff) << 16 | (atoi(strGreen) & 0xff) << 8 | atoi(strBlue) & 0xff;
+}
+
+unsigned FUN_14028c0d0(const char* pszText)
+{
+    CString strText(pszText);
+    CAtlArray<CString> arrParts;
+    if (FUN_14028c3e0(strText, arrParts, ",", 3) == 0)
+        return 0;
+    return ColorHere(arrParts[2], arrParts[1], arrParts[0]);
+}
+#endif  // !MS2_GMS2
 
 // 0xffRRGGBB -> "r,g,b".
 // @0x14028c210
@@ -432,6 +449,7 @@ void FUN_14028c700(const CString& strText, CAtlArray<CString>& arrOut, const cha
 
 // Splits on pszSep into at most nMax parts (the last one keeps the remaining text).
 // @0x14028c850
+#ifndef MS2_GMS2
 void FUN_14028c850(const CString& strText, CAtlArray<CString>& arrOut, const char* pszSep, int nMax)
 {
     if (nMax < 2)
@@ -466,6 +484,42 @@ void FUN_14028c850(const CString& strText, CAtlArray<CString>& arrOut, const cha
         }
     }
 }
+#else   // MS2_GMS2
+void FUN_14028c850(const CString& strText, CAtlArray<CString>& arrOut, const char* pszSep, int nMax)
+{
+    if (nMax < 2)
+    {
+        arrOut.Add(strText);
+    }
+    else
+    {
+        CString strPart;
+        int nPos = 0;
+        int nFound = 0;
+        for (int i = 0; i < nMax; ++i)
+        {
+            nFound = strText.Find(pszSep, nPos);
+            if (nFound == -1)
+            {
+                strPart = strText.Mid(nPos);
+                arrOut.Add(strPart);
+                break;
+            }
+            if (i >= nMax - 1)
+            {
+                arrOut.Add(strText.Mid(nPos));
+                break;
+            }
+            else
+            {
+                strPart = strText.Mid(nPos, nFound - nPos);   // just this field
+                arrOut.Add(strPart);
+                nPos = nFound + 1;
+            }
+        }
+    }
+}
+#endif  // !MS2_GMS2
 
 // Collects each strOpen...strClose span (markers included).
 // @0x14028ca50
@@ -517,6 +571,7 @@ int FUN_14028cb70(const CStringW& strText, CAtlArray<CStringW>& arrOut, const wc
 }
 
 // @0x14028cd00
+#ifndef MS2_GMS2
 void FUN_14028cd00(const CStringW& strText, CAtlArray<CStringW>& arrOut, const wchar_t* pszSep, int nMax)
 {
     if (nMax < 2)
@@ -551,6 +606,42 @@ void FUN_14028cd00(const CStringW& strText, CAtlArray<CStringW>& arrOut, const w
         }
     }
 }
+#else   // MS2_GMS2
+void FUN_14028cd00(const CStringW& strText, CAtlArray<CStringW>& arrOut, const wchar_t* pszSep, int nMax)
+{
+    if (nMax < 2)
+    {
+        arrOut.Add(strText);
+    }
+    else
+    {
+        CStringW strPart;
+        int nPos = 0;
+        int nFound = 0;
+        for (int i = 0; i < nMax; ++i)
+        {
+            nFound = strText.Find(pszSep, nPos);
+            if (nFound == -1)
+            {
+                strPart = strText.Mid(nPos);
+                arrOut.Add(strPart);
+                break;
+            }
+            if (i >= nMax - 1)
+            {
+                arrOut.Add(strText.Mid(nPos));
+                break;
+            }
+            else
+            {
+                strPart = strText.Mid(nPos, nFound - nPos);   // just this field
+                arrOut.Add(strPart);
+                nPos = nFound + 1;
+            }
+        }
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x14028cf00
 void FUN_14028cf00(const CStringW& strText, CAtlArray<CStringW>& arrOut, const CStringW& strOpen, const CStringW& strClose)
@@ -923,6 +1014,7 @@ CStringW FUN_14028e060(const CString& strKey, const fmt::ArgList& args)
 
 // Day-of-week number (1 = Sun .. 7 = Sat) of a three-letter abbreviation, 0 when unknown.
 // @0x14028e160
+#ifndef MS2_GMS2
 int FUN_14028e160(CString& strDay)
 {
     if (strDay.IsEmpty())
@@ -943,6 +1035,24 @@ int FUN_14028e160(CString& strDay)
         return 7;
     return 0;
 }
+#else   // MS2_GMS2
+int FUN_14028e160(CString& strDay)
+{
+    if (strDay.CompareNoCase("sun") == 0)
+        return 1;
+    else if (strDay.CompareNoCase("mon") == 0)
+        return 2;
+    else if (strDay.CompareNoCase("tue") == 0)
+        return 3;
+    else if (strDay.CompareNoCase("wed") == 0)
+        return 4;
+    else if (strDay.CompareNoCase("thu") == 0)
+        return 5;
+    else if (strDay.CompareNoCase("fri") == 0)
+        return 6;
+    return strDay.CompareNoCase("sat") == 0 ? 7 : 0;
+}
+#endif  // !MS2_GMS2
 
 // Parses a date/time text with a scanf-style format into a CMsTime; false when out of range.
 // sscanf is extern "C", so the second CString temp gets no EH state.
@@ -1287,6 +1397,10 @@ void FUN_14028f580(CStringW& strText)
 #include "ms2/placeholder/clientconstants.h"
 //
 
+
+#ifdef MS2_GMS2
+unsigned char IsValidItemTab(int nTab);
+#endif  // MS2_GMS2
 // Item tab name table: per inventory tab the names it is known by (English keys, then localized names).
 class CItemTabNameTable
 {
@@ -1296,6 +1410,16 @@ public:
     void Init();                                                // 0x1402906b0
     int FindIndex(std::string strName);                         // 0x1402904d0
     const std::string& GetTabName(int nTab);                    // 0x1402905e0
+
+#ifdef MS2_GMS2
+    __forceinline const std::string& GetTabNameHere(int nTab)
+    {
+        static std::string s_strEmpty;
+        if (!IsValidItemTab(nTab))
+            return s_strEmpty;
+        return m_arrNames[nTab][0];
+    }
+#endif  // MS2_GMS2
 
     std::vector<std::string> m_arrNames[15 /*GMS2 17*/];                    // +0x00
     CLockCriticalSection m_lock;                                // +0x168
@@ -1413,6 +1537,7 @@ unsigned char IsValidItemTab(int nTab)
 // @0x1402905e0
 const std::string& CItemTabNameTable::GetTabName(int nTab)
 {
+#ifndef MS2_GMS2
     static std::string s_strEmpty;
     if (!IsValidItemTab(nTab))
     {
@@ -1420,6 +1545,9 @@ const std::string& CItemTabNameTable::GetTabName(int nTab)
         return s_strEmpty;
     }
     return m_arrNames[nTab][0];
+#else   // MS2_GMS2
+    return GetTabNameHere(nTab);
+#endif  // !MS2_GMS2
 }
 
 // @0x140291190
@@ -1448,7 +1576,7 @@ int FUN_1402912d0(CStringW strName)
 bool GetItemTabName(int nTab, std::string& strOut)
 {
     CItemTabNameTable& table = g_ItemTabNames;
-    strOut = table.GetTabName(nTab);
+    strOut = table.GetTabName /*GMS2 table.GetTabNameHere*/(nTab);
     return strOut.size() != 0;
 }
 
@@ -1478,6 +1606,7 @@ template<> CString* Common::Constants::Value<CString>::Get();
 
 // Item tab key of a tab string (empty string = "all"); the tab key is also written to strTabOut.
 // @0x1402913b0
+#ifndef MS2_GMS2
 int FUN_1402913b0(const CString& strTab, CString& strTabOut)
 {
     int nTab = -1;
@@ -1506,6 +1635,35 @@ int FUN_1402913b0(const CString& strTab, CString& strTabOut)
     (void)((!!(!strTabOut.IsEmpty())) || (_wassert(L"!outTabStr.IsEmpty()", L"e:\\build\\kr\\22_04\\ms2code\\commonfiles\\commonutil.cpp", 0x883), 0));
     return nTab;
 }
+#else   // MS2_GMS2
+int FUN_1402913b0(const CString& strTab, CString& strTabOut)
+{
+    int nTab = -1;
+    strTabOut = "";
+    if (strTab.IsEmpty())
+    {
+        nTab = 17;
+        strTabOut = "all";
+    }
+    else
+    {
+        nTab = FUN_140291200(strTab);
+    }
+    if (IsValidItemTab(nTab))
+    {
+        std::string strName;
+        strName = g_ItemTabNames.GetTabNameHere(nTab);
+        strTabOut = strName.c_str();
+    }
+    if (nTab == 0)
+        strTabOut = "equip";
+    else if (nTab == 6)
+        strTabOut = "gemstone";
+    else if (nTab == 7)
+        strTabOut = "etc";
+    return nTab;
+}
+#endif  // !MS2_GMS2
 
 // Avatar tab key.
 // @0x140291550

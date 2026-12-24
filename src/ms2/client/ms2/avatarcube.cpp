@@ -32,7 +32,43 @@
 // ---- unit-local views of exe objects ----
 
 // The animation service (singleton behind FUN_141b6f910); same object as kfmmodel.cpp's view.
+#ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce); };   // play (animationmanager.cpp)
+#else   // MS2_GMS2
+// The global client expands the whole construction of a string from a text here, the growing part too.
+typedef std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> > Unk_Utf8Base;
+template <>
+__forceinline Unk_Utf8Base& Unk_Utf8Base::assign(const char* const pText, const size_t nLen)
+{
+    auto& kData = this->_Get_data();
+    if (nLen <= kData._Myres) {
+        char* const pOld = kData._Myptr();
+        kData._Mysize = nLen;
+        memmove(pOld, pText, nLen);
+        pOld[nLen] = '\0';
+        return *this;
+    }
+    if (nLen > max_size())
+        _Xlen();
+    const size_t nOldRoom = kData._Myres;
+    const size_t nRoom = _Calculate_growth(nLen);
+    char* const pNew = this->_Getal().allocate(nRoom + 1);
+    kData._Mysize = nLen;
+    kData._Myres = nRoom;
+    memcpy(pNew, pText, nLen);
+    pNew[nLen] = '\0';
+    if (nOldRoom >= this->_BUF_SIZE)
+        this->_Getal().deallocate(kData._Bx._Ptr, nOldRoom + 1);
+    kData._Bx._Ptr = pNew;
+    return *this;
+}
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#include "ms2/placeholder/animsvc_gms2.h"
+struct Unk_Utf8Text : public efd::utf8string
+{
+    __forceinline Unk_Utf8Text(const char* pText) { reinterpret_cast<Unk_Utf8Base*>(this)->assign(pText); }
+};
+#endif  // !MS2_GMS2
 class Unk_AcAnimSvc : public Unk_AnimSvc
 {
 public:
@@ -88,7 +124,11 @@ void AvatarCube::vfunc_12()
     CloneCube::vfunc_12();
     if (m_unk_80 != 0)
     {
+#ifndef MS2_GMS2
         efd::utf8string kIdle((const char*)FUN_1409a2360("Idle_A", 0));
+#else   // MS2_GMS2
+        Unk_Utf8Text kIdle((const char*)FUN_1409a2360("Idle_A", 0));
+#endif  // !MS2_GMS2
         if (FUN_141b6f910()->GetAnimationIdFromName(GetEntityID(), kIdle) != NiActorManager::INVALID_SEQUENCE_ID)
         {
             reinterpret_cast<Unk_AcAnimSvc*>(FUN_141b6f910())->PlayAnimation(GetEntityID(), kIdle, 1.0f, true);

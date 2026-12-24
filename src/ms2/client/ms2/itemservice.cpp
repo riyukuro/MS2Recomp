@@ -63,7 +63,19 @@ CLogString* GetLogString();
 template <class T> void Unk_FileLog(CLogString* pLog, int nLevel, int nCategory, const wchar_t* pszFormat,
                                     const T& first);                // 0x1403a1280 for T = const char*
 
+#ifndef MS2_GMS2
 class Unk_FcAnimSvc { public: efd::Category GetCatAnim(); };   // C3: functioncubeobject.cpp's view (0x141235eb0)
+#else   // MS2_GMS2
+class Unk_FcAnimSvc                                              // the getter is in the header there
+{
+public:
+    efd::Category GetCatAnim() { return m_catAnim; }
+
+private:
+    char m_pad00[0x120];
+    efd::Category m_catAnim;                                     // +0x120 the animation channel
+};
+#endif  // !MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 
@@ -80,6 +92,17 @@ ItemInfoSlot*CastToItemInfoSlot(NotifyContext::BindData*);                      
 class AvatarPC;
 int FUN_141420b30(CItemData* pData, AvatarPC* pAvatar);             // unit_141420a70.cpp
 unsigned FUN_141420a30(unsigned nType, CItem* pItem, AvatarPC* pAvatar);
+
+#ifdef MS2_GMS2
+// The slot as an ItemInfoSlot, 0 when it is another kind of slot.
+__forceinline ItemInfoSlot* CastSlotHere(NotifyContext::BindData* p)
+{
+    void* pSlot = 0;
+    if (p != 0 && p->TypeCast(0x620002f, &pSlot))
+        return static_cast<ItemInfoSlot*>(pSlot);
+    return 0;
+}
+#endif  // MS2_GMS2
 
 // ---- static initializers (.text$di, in this order) ----
 // @0x1400f6660
@@ -189,15 +212,21 @@ MS2Ptr<CEquipItem> CItemService::CreateEquipItem(CItem* pItem, PC* pPC, __int64 
     }
     bool bSecond = pItem->FUN_14052a170() == 2;
     int nWeapon = pPC->vfunc_133(pItem, bSecond);
+#ifndef MS2_GMS2
     bool bHair = reinterpret_cast<CItemData *>(pItem->GetData())->GetModelOrEmpty()->GetFirstGroupType() == 0xe ? true : false;
     int nGender = pPC->GetGender();
     if (!reinterpret_cast<CItemData *>(pItem->GetData())->FUN_14053cae0(nGender, nWeapon))
+#else   // MS2_GMS2
+    bool bHair = reinterpret_cast<CItemData *>(pItem->GetData())->GetModelOrEmpty()->GetFirstGroupName().Compare("EA") == 0;
+    int nGender = pPC->GetGender();
+    if (!pItem->HasModelFor(nGender, nWeapon))
+#endif  // !MS2_GMS2
         return spEquip;
     MS2Ptr<CItemData> spData(reinterpret_cast<CItemData *>(pItem->GetData()));
-    for (size_t i = 0; i < spData->GetModelOrEmpty()->GetGroupCount(); i++)
+    for (size_t /*GMS2 int*/ i = 0; i < spData->GetModelOrEmpty()->GetGroupCount(); i++)
     {
         const ModelGroup* pGroup = spData->GetModelOrEmpty()->GetGroup(i);
-        for (size_t j = 0; j < pGroup->GetPartCount(); j++)
+        for (size_t /*GMS2 int*/ j = 0; j < pGroup /*GMS2 (int)pGroup*/->GetPartCount(); j++)
         {
             const ModelPart* pPart = pGroup->GetPart(j);
             if (!pPart->IsWornBy(nGender, nWeapon))
@@ -309,10 +338,15 @@ int CItemService::FUN_14141b000(CItem* pItem, PC* pPC)
     bool bLayer2 = pItem->FUN_14052a170() == 2 ? 1 : 0;
     int nWeapon = pPC->vfunc_133(pItem, bLayer2);
     int nGender = pPC->GetGender();
+#ifndef MS2_GMS2
     if (!reinterpret_cast<CItemData *>(pItem->GetData())->FUN_14053cae0(nGender, nWeapon))
         return 0;
+#else   // MS2_GMS2
+    if (!pItem->HasModelFor(nGender, nWeapon))
+        return 0;
+#endif  // !MS2_GMS2
     MS2Ptr<CItemData> spData(reinterpret_cast<CItemData *>(pItem->GetData()));
-    for (size_t i = 0; i < spData->GetModelOrEmpty()->GetGroupCount(); i++)
+    for (size_t /*GMS2 int*/ i = 0; i < spData->GetModelOrEmpty()->GetGroupCount(); i++)
     {
         const ModelGroup* pGroup = spData->GetModelOrEmpty()->GetGroup(i);
         for (int j = 0; j < (int)pGroup->GetPartCount(); j++)
@@ -334,7 +368,7 @@ int CItemService::FUN_14141b000(CItem* pItem, PC* pPC)
 void CItemService::CollectLinkedEquipItems(CItem* pItem, PC* pPC, ATL::CAtlList<MS2Ptr<CEquipItem> >* pList)
 {
     int nLayer = pItem->FUN_14052a170();
-    for (size_t i = 0; i < reinterpret_cast<CItemData *>(pItem->GetData())->GetModelOrEmpty()->GetGroupCount(); i++)
+    for (size_t /*GMS2 int*/ i = 0; i < reinterpret_cast<CItemData *>(pItem->GetData())->GetModelOrEmpty()->GetGroupCount(); i++)
     {
         int nSlot = FUN_141420a30(reinterpret_cast<CItemData *>(pItem->GetData())->GetModelOrEmpty()->GetGroup(i)->GetType(), pItem,
             reinterpret_cast<AvatarPC*>(pPC));
@@ -479,7 +513,7 @@ ItemSlotBag::~ItemSlotBag()
 // @0x14141fbc0
 void ItemSlotBag::vfunc_13(int nIndex)
 {
-    ItemInfoSlot* pSlot = CastToItemInfoSlot(reinterpret_cast<NotifyContext::BindData *>(GetSlot(nIndex)));
+    ItemInfoSlot* pSlot = CastToItemInfoSlot /*GMS2 CastSlotHere*/(reinterpret_cast<NotifyContext::BindData *>(GetSlot(nIndex)));
     if (pSlot != 0)
         pSlot->vfunc_11();
 }
@@ -487,7 +521,7 @@ void ItemSlotBag::vfunc_13(int nIndex)
 // @0x14141fc10
 void ItemSlotBag::vfunc_14(int nIndex)
 {
-    ItemInfoSlot* pSlot = CastToItemInfoSlot(reinterpret_cast<NotifyContext::BindData *>(GetSlot(nIndex)));
+    ItemInfoSlot* pSlot = CastToItemInfoSlot /*GMS2 CastSlotHere*/(reinterpret_cast<NotifyContext::BindData *>(GetSlot(nIndex)));
     if (pSlot != 0)
         pSlot->vfunc_10();
 }
@@ -548,13 +582,13 @@ void ResizeItemSlotBag(ItemSlotBag* pBag, int nCount)
         return;
     for (auto kv : pBag->m_slots)
     {
-        ItemInfoSlot* pSlot = CastToItemInfoSlot(reinterpret_cast<NotifyContext::BindData *>(pBag->GetSlotByName(kv.second)));
+        ItemInfoSlot* pSlot = CastToItemInfoSlot /*GMS2 CastSlotHere*/(reinterpret_cast<NotifyContext::BindData *>(pBag->GetSlotByName(kv.second)));
 #else   // MS2_GMS2
     if (pBag->m_slots.IsEmpty())
         return;
     for (POSITION pos = pBag->m_slots.GetHeadPosition(); pos != NULL; pBag->m_slots.GetNext(pos))
     {
-        ItemInfoSlot* pSlot = CastToItemInfoSlot(reinterpret_cast<NotifyContext::BindData *>(pBag->GetSlotByName(pBag->m_slots.GetAt(pos)->m_value)));
+        ItemInfoSlot* pSlot = CastToItemInfoSlot /*GMS2 CastSlotHere*/(reinterpret_cast<NotifyContext::BindData *>(pBag->GetSlotByName(pBag->m_slots.GetAt(pos)->m_value)));
 #endif  // !MS2_GMS2
         if (pSlot == 0)
             continue;
@@ -579,14 +613,26 @@ MS2Ptr<CItem> GetItemFromArray(void* pItems, int nIndex)
 // @0x141420990
 int FUN_141420990(int nType, CItem* pItem, AvatarPC* pAvatar)
 {
+#ifndef MS2_GMS2
     if (pItem == 0 || reinterpret_cast<CItemData *>(pItem->GetData()) == 0 || pAvatar == 0)
         return 0;
     if (nType == 0)
         return 0;
     int nResult = nType;
+#else   // MS2_GMS2
+    if (pItem == 0 || reinterpret_cast<CItemData *>(pItem->GetData()) == 0 || pAvatar == 0)
+        return 0x14;
+    if (nType == 0x14)
+        return 0x14;
+    int nResult = nType;
+#endif  // !MS2_GMS2
     if (nResult == 0x13)
     {
+#ifndef MS2_GMS2
         if (pItem->FUN_140526c30() == 0)
+#else   // MS2_GMS2
+        if (pItem->GetEquipSlotName().IsEmpty())
+#endif  // !MS2_GMS2
         {
             int nSlot = FUN_141420b30(reinterpret_cast<CItemData *>(pItem->GetData()), pAvatar);
             return nSlot;
@@ -600,10 +646,15 @@ int FUN_141420990(int nType, CItem* pItem, AvatarPC* pAvatar)
 }
 
 // @0x141420a30
-unsigned FUN_141420a30(unsigned nType, CItem* pItem, AvatarPC* pAvatar)
+unsigned /*GMS2 __declspec(noinline) unsigned*/ FUN_141420a30(unsigned nType, CItem* pItem, AvatarPC* pAvatar)
 {
+#ifndef MS2_GMS2
     if (pAvatar == 0)
         return 0;
+#else   // MS2_GMS2
+    if (pAvatar == 0 || nType == 0x14)
+        return 0x14;
+#endif  // !MS2_GMS2
     if (nType == 0x13)
         return pItem->FUN_140526c30();
     return nType;

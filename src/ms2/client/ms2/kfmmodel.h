@@ -37,14 +37,18 @@ struct Unk_KfmConfig
     char m_pad_30[0x14];                    // +0x30
     float m_fScale;                         // +0x44
     int m_nIndex;                           // +0x48 row index in the pos / rot tables
-    char m_pad_4c[0x54];                    // +0x4c
+    char m_pad_4c[0x54 /*GMS2 0x64*/];                    // +0x4c
+#ifndef MS2_GMS2
     std::vector<CString> m_arrAnimNames;    // +0xa0 animation names (index -> "0", "1", ... property key)
+#else   // MS2_GMS2
+    ATL::CAtlArray<CString> m_arrAnimNames;   // +0xb0
+#endif  // !MS2_GMS2
     Unk_KfmPonyTail m_aPonyTail[4];         // +0xb8
 };
 MS2_CHECK_OFFSET(Unk_KfmConfig, m_bPhysics, 0x24);
 MS2_CHECK_OFFSET(Unk_KfmConfig, m_fScale, 0x44);
-MS2_CHECK_OFFSET(Unk_KfmConfig, m_arrAnimNames, 0xa0);
-MS2_CHECK_OFFSET(Unk_KfmConfig, m_aPonyTail, 0xb8);
+MS2_CHECK_OFFSET(Unk_KfmConfig, m_arrAnimNames, 0xa0 /*GMS2 0xb0*/);
+MS2_CHECK_OFFSET(Unk_KfmConfig, m_aPonyTail, 0xb8 /*GMS2 0xd0*/);
 
 // The model's environment-force applier (intrusively counted; FUN_141209640 builds it), ticked once per update:
 // IEquipModelForceApplier (RTTI name), slot 2 OnTick.
@@ -84,7 +88,9 @@ public:
     virtual void vfunc_28(void* pPos, void* pMatrix3, float fScale);   // 0x14143fc70
     virtual void vfunc_29(void* pPos, void* pRotDeg, float fScale);   // 0x14143fb10
     virtual void vfunc_30(void* pPos, void* pRot, float fScale);       // 0x14143fd30
-    virtual /*GMS2 */ void vfunc_31();                                // 0x14143fe10
+#ifndef MS2_GMS2
+    virtual void vfunc_31();                                // 0x14143fe10
+#endif  // !MS2_GMS2
     virtual void vfunc_32(int n);                           // 0x14143f2a0
     virtual int vfunc_33();                                 // 0x14143e0d0
     virtual void vfunc_34();                                // 0x14143e160

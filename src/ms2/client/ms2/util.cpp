@@ -68,6 +68,10 @@ FMT_VARIADIC_W(CStringW, FUN_14028dee0, int)
 #include <efd/Win32/Win32PlatformService.h>  // C3: efd::Win32PlatformService::GetWindowRef
 #include "ms2/commonfiles/os.h"
 #include <direct.h>
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+#endif  // MS2_GMS2
 // The exe links _mkdir statically (0x1420b1a80): redeclare it without dllimport
 #if defined(__clang__)
 #pragma clang diagnostic push
@@ -230,9 +234,14 @@ int FUN_141b6db40(size_t nSize)
     } else {
         FUN_141b6fcf0(GetStringCommon(0xb24), L"Error", 0x10);
     }
+#ifndef MS2_GMS2
     if (nSize == 2)
         return 0;
     return 0;
+#else   // MS2_GMS2
+    TerminateProcess(GetCurrentProcess(), 2);
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x141b6de20
@@ -819,7 +828,7 @@ int HasTextKey(NiControllerSequence* pSeq, const NiFixedString& kKey)
 {
     if (pSeq == NULL)
         return 0;
-    return IsNearlyEqual(GetTextKeyTime(pSeq, kKey), -FLT_MAX) == 0 ? 1 : 0;
+    return IsNearlyEqual(GetTextKeyTime(pSeq, kKey), -FLT_MAX /*GMS2 NiActorManager::INVALID_TIME*/) == 0 ? 1 : 0;
 }
 MS2_REPLACE(0x141b6ff60, HasTextKey, 88, 0x49F663AD);
 
@@ -863,13 +872,27 @@ struct Unk_UtilNode;
 class NiMesh   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     class NiDataStreamRef* GetStreamRefAt(unsigned int);
     unsigned int GetStreamRefCount() const;
+#else   // MS2_GMS2
+    class NiDataStreamRef* GetStreamRefAt(unsigned int n) { return m_ppStreams[n]; }
+    unsigned int GetStreamRefCount() const { return m_nStreams; }
+    char m_pad_000[0x120];
+    class NiDataStreamRef** m_ppStreams;    // +0x120
+    char m_pad_128[4];
+    unsigned int m_nStreams;                // +0x12c
+#endif  // !MS2_GMS2
 };
 class NiDataStreamRef   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     unsigned char GetAccessMask() const;
+#else   // MS2_GMS2
+    unsigned char GetAccessMask() const { return *(unsigned char*)(m_pStream + 0x50); }
+    char* m_pStream;                        // +0x00
+#endif  // !MS2_GMS2
 };
 
 // @0x141b701f0
@@ -908,7 +931,7 @@ void FUN_141b70290()
     CStringA kPath;
     kPath.Format("%s%s", (LPCSTR)ToCString((LPCSTR)((struct Unk_UtilConfig*)GetCommonResource())->m_kRoot, 0), (LPCSTR)GetCharacterFolder());
     if (!efd::File::DirectoryExists((LPCSTR)kPath))
-        _mkdir((LPCSTR)kPath);
+        _mkdir /*GMS2 efd::MakeDir*/((LPCSTR)kPath);
 }
 
 // @0x141b70390
@@ -917,7 +940,7 @@ void FUN_141b70390()
     CStringA kPath;
     kPath.Format("%s%s", (LPCSTR)ToCString((LPCSTR)((struct Unk_UtilConfig*)GetCommonResource())->m_kRoot, 0), (LPCSTR)GetAccountFolder());
     if (!efd::File::DirectoryExists((LPCSTR)kPath))
-        _mkdir((LPCSTR)kPath);
+        _mkdir /*GMS2 efd::MakeDir*/((LPCSTR)kPath);
 }
 
 // @0x141b70490
@@ -1045,6 +1068,7 @@ void FUN_141b70c50(NiAVObject* pObj, float fValue, float fEmissive)
 MS2_REPLACE(0x141b70c50, FUN_141b70c50, 87, 0xDAFF5EB1);
 
 // @0x141b70cb0
+#ifndef MS2_GMS2
 void FUN_141b70cb0(NiAVObject* pObj, float fValue, const Unk_Colc& kColor, float fEmissive)
 {
     if (pObj == NULL) {
@@ -1064,6 +1088,37 @@ void FUN_141b70cb0(NiAVObject* pObj, float fValue, const Unk_Colc& kColor, float
             FUN_141568ec0(pObj);
     }
 }
+#else   // MS2_GMS2
+__forceinline void SetFloatExtraDataHere(NiObjectNET* pObject, const NiFixedString& kKey, float fValue)
+{
+    NiFloatExtraData* pExtra = NiDynamicCast(NiFloatExtraData, pObject->GetExtraData(kKey));
+    if (pExtra == 0)
+    {
+        pExtra = NiNew NiFloatExtraData(fValue);
+        pObject->AddExtraData(kKey, pExtra);
+    }
+    else
+    {
+        pExtra->SetValue(fValue);
+    }
+}
+void FUN_141b70cb0(NiAVObject* pObj, float fValue, const Unk_Colc& kColor, float fEmissive)
+{
+    if (pObj == NULL)
+        return;
+    NiMaterialProperty* pMaterial = NiDynamicCast(NiMaterialProperty, pObj->GetProperty(NiProperty::MATERIAL));
+    if (pMaterial != NULL)
+        pMaterial->SetEmittance(NiColor(fEmissive, fEmissive, fEmissive));
+    SetFloatExtraDataHere(pObj, DAT_143ae5120, fValue);
+    FUN_1410479a0(pObj, DAT_143ae5128, reinterpret_cast<const NiColor&>(kColor));
+    if (DAT_143ae2b34 != 0) {
+        if (IsNearlyEqual(fValue, 0.0f))
+            *(unsigned int*)((char*)pObj + 0xe0) &= 0xfffffff7;   // flags of the scene object
+        else
+            FUN_141568ec0(pObj);
+    }
+}
+#endif  // !MS2_GMS2
 
 // ---- misc string / entity / scene helpers ----
 struct Unk_UtilNameSrc;
@@ -1140,9 +1195,20 @@ public:
 };
 class Unk_UtilHolder;
 typedef efd::SmartPointer<Unk_WsC_GameObj> Unk_UtilObjRef;   // 8-byte reference to a game object
+#ifndef MS2_GMS2
 template <> efd::SmartPointer<Unk_WsC_GameObj>::~SmartPointer();
 template <> Unk_WsC_GameObj* efd::SmartPointer<Unk_WsC_GameObj>::operator->() const;
 template <> efd::SmartPointer<Unk_WsC_GameObj>::operator Unk_WsC_GameObj*() const;
+#else   // MS2_GMS2
+// The reference counting part of a game object; the pointer functions are expanded.
+class Unk_WsC_GameObj
+{
+public:
+    virtual void DeleteThis() const;
+    virtual void IncRefCount() const;
+    virtual void DecRefCount() const;
+};
+#endif  // !MS2_GMS2
 Unk_UtilHolder* FUN_141b72360(const Unk_UtilObjRef& kRef);
 
 // @0x141b71120
@@ -1277,12 +1343,22 @@ MS2_REPLACE(0x141b71a40, IntToDouble, 11, 0xFC13D90A);
 
 // @0x141b71a60
 // efd::Color::operator/(float) (0x141b723e0), then NiColor(const efd::Color&) (0x140a0a3a0) for the assignment
+#ifndef MS2_GMS2
 void NormalizeColor(NiColor* pColor)
 {
     if (pColor->r > 1.0f || pColor->g > 1.0f || pColor->b > 1.0f)
         *pColor = *pColor / 255.0f;
     IntToDouble(Float3ToArgb(reinterpret_cast<const Unk_UtilFloat3*>(pColor)));
 }
+#else   // MS2_GMS2
+// @gms 0x140ea9630 ?NormalizeColor@@YANPEAVNiColor@@@Z
+double NormalizeColor(NiColor* pColor)
+{
+    if (pColor->r > 1.0f || pColor->g > 1.0f || pColor->b > 1.0f)
+        *pColor = *pColor / 255.0f;
+    return (double)(int)MS2Color(pColor->r, pColor->g, pColor->b, 1.0f).operator unsigned();
+}
+#endif  // !MS2_GMS2
 
 // ---- scene / skin helpers ----
 class Unk_UtilWorld;
@@ -1323,15 +1399,22 @@ struct Unk_ClientConfig { char m_pad_00[0x2b28]; char m_kLimit; };
 #ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #else   // MS2_GMS2
-namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+class Unk_SingletonObj1;   // the constants class comes from clientconstants.h
 #endif  // !MS2_GMS2
 
 // @0x141b71c00
+#ifndef MS2_GMS2
 int FUN_141b71c00(unsigned short nValue)
 {
     int nLimit = FUN_14025a620((Unk_ConstVal*)&((struct Unk_ClientConfig*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_kLimit);
     return (int)nValue >= nLimit ? 1 : 0;
 }
+#else   // MS2_GMS2
+int FUN_141b71c00(unsigned short nValue)
+{
+    return (int)nValue >= *Client::Constants::GetInstance()->TaxiCallBestDriverLevel.Get();
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x141b71c00, FUN_141b71c00, 70, 0x478D9542);
 
 // A range tuning record: +0x144 / +0x148 are the two factors of the attack-range estimate.

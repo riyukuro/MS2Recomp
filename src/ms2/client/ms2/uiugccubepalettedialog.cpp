@@ -1310,8 +1310,13 @@ bool UIUGCCubePaletteDialog::FUN_140eec410(int nBtn, const CMsgBoxData& data)
     {
         if (const_cast<CMsgBoxData&>(data).IsCheckbox0Checked() != 0)
         {
+#ifndef MS2_GMS2
             __int64 n = GetServerTime();
             ((struct Unk_CubeUiData*)((class CGameOption*)(void*)(TSingleton<CGameOption>::GetInstance()))->GetEtc())->m_8 = n;
+#else   // MS2_GMS2
+            CGameOption* pOption = (class CGameOption*)(void*)(TSingleton<CGameOption>::GetInstance());
+            ((struct Unk_CubeUiData*)pOption->GetEtc())->m_8 = GetServerTime();
+#endif  // !MS2_GMS2
             ((class CGameOption*)(void*)(TSingleton<CGameOption>::GetInstance()))->SaveCharacterSettings();
         }
         FUN_140ef37d0();
@@ -1896,6 +1901,10 @@ void UIUGCCubePaletteDialog::FUN_140eefdd0(int nIndex)
     m_timer.Arm(nIndex);
 }
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x140eefe00
 void UIUGCCubePaletteDialog::FUN_140eefe00()
 {

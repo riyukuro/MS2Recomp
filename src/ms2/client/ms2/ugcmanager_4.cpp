@@ -195,7 +195,11 @@ CString FUN_141027a20(const CString& strPath);
 // ---- the item records the download requests read ----
 
 class Unk_ItemEquipData : public CItemData { };             // CItem::FUN_140527840's record (item.cpp)
+#ifndef MS2_GMS2
 int GetUgcKind(MS2Ptr<CItemData> spData);                // the UGC kind of an item record (1 equip, 2 cube, 7 mount, 9 blueprint)
+#else   // MS2_GMS2
+int GetUgcKind(int nItemId);                              // the UGC kind of an item id
+#endif  // !MS2_GMS2
 CString GetDownloadFilePath(int nKind, CString strUrl);           // the local file of a downloaded UGC url
 
 // A cube item (cubeiteminfo.h; spelled here because that header has its own CUgcItemLook).
@@ -354,6 +358,11 @@ public:
     void OnItemEditComplete(Unk_BpItem*);   // 0x140c36b40 (uiitemblueprintcreatedialog.h's signature)
 };
 template <class T> T* GetItemUseDialog(int nId);   // C3: was FUN_140d27260 (<UIItemBlueprintCreateDialog>)
+
+#ifdef MS2_GMS2
+// The same lookup, expanded in the image.
+template <class T> MS2_GMS2_FIND_UI(T*, FindItemUseDialog, T, int)
+#endif  // MS2_GMS2
 
 // The UGC events (vfunc_1: a character's profile image changed).
 class Unk_UgcEventHub
@@ -639,7 +648,7 @@ MS2_REPLACE_METHOD(0x14187f3d0, CUgcManager, OpenEquipUpload, 47, 0x4A711FC7);
 
 // @0x14187f410
 // Starts an equip upload (dialog 0x4e69).
-bool CUgcManager::BeginUpload()
+bool /*GMS2 __forceinline bool*/ CUgcManager::BeginUpload()
 {
     {
         int nAction = 3 /*GMS2 4*/;
@@ -712,17 +721,28 @@ void CUgcManager::OpenBannerUpload(efd::SmartPointer<egf::Entity> spEntity)
     }
     int nType = 3;
     int nDialog = 0;
+#ifndef MS2_GMS2
     if (spBanner->m_nAd == 1)
         nDialog = 0x4e70;
     else if (spBanner->m_nAd == 0)
         nDialog = 0x4e56;
+#else   // MS2_GMS2
+    if (spBanner->m_nAd == 1)
+        nDialog = 0x4e71;
+    else
+        nDialog = spBanner->m_nAd == 0 ? 0x4e56 : 0;
+#endif  // !MS2_GMS2
     if (OpenExclusiveUploadDialog(nDialog) == 0)
         return;
     MS2Ptr<CUgcViewerBanner> spViewer(new CUgcViewerBanner());
     spViewer->FUN_1418a0f90(nBannerId);
     MS2Ptr<CUgcUploadCtrl> spCtrl(new CUgcUploadCtrl());
     spCtrl->SetKind(nType);
+#ifndef MS2_GMS2
     spCtrl->m_spViewer = spViewer;
+#else   // MS2_GMS2
+    spCtrl->m_spViewer.AssignRaw((IUgcViewer*)spViewer.get());
+#endif  // !MS2_GMS2
     SetCurrentUpload(spCtrl);
     spCtrl->SetDialog(nDialog);
     TSingleton<CUIService>::GetInstance()->ToggleDialog((eUIClassID)nDialog);
@@ -754,7 +774,11 @@ void CUgcManager::OpenProfileUpload()
     spViewer->m_user.m_characterId = DAT_143ab2828;
     MS2Ptr<CUgcUploadCtrl> spCtrl(new CUgcUploadCtrl());
     spCtrl->SetKind(5);
+#ifndef MS2_GMS2
     spCtrl->m_spViewer = spViewer;
+#else   // MS2_GMS2
+    spCtrl->m_spViewer.AssignRaw((IUgcViewer*)spViewer.get());
+#endif  // !MS2_GMS2
     SetCurrentUpload(spCtrl);
     spCtrl->SetDialog(0x4e56);
     TSingleton<CUIService>::GetInstance()->ToggleDialog(eUI_4e56);
@@ -790,7 +814,11 @@ void CUgcManager::OpenWeddingProfileUpload()
     spViewer->m_user.m_characterId = DAT_143ab2828;
     MS2Ptr<CUgcUploadCtrl> spCtrl(new CUgcUploadCtrl());
     spCtrl->SetKind(10);
+#ifndef MS2_GMS2
     spCtrl->m_spViewer = spViewer;
+#else   // MS2_GMS2
+    spCtrl->m_spViewer.AssignRaw((IUgcViewer*)spViewer.get());
+#endif  // !MS2_GMS2
     SetCurrentUpload(spCtrl);
     spCtrl->SetDialog(0x4e56);
     TSingleton<CUIService>::GetInstance()->ToggleDialog(eUI_4e56);
@@ -823,7 +851,11 @@ void CUgcManager::OpenGuildMarkUpload()
     spViewer->m_mark.m_nGuildId = nGuildId;
     MS2Ptr<CUgcUploadCtrl> spCtrl(new CUgcUploadCtrl());
     spCtrl->SetKind(6);
+#ifndef MS2_GMS2
     spCtrl->m_spViewer = spViewer;
+#else   // MS2_GMS2
+    spCtrl->m_spViewer.AssignRaw((IUgcViewer*)spViewer.get());
+#endif  // !MS2_GMS2
     SetCurrentUpload(spCtrl);
     spCtrl->SetDialog(0x4e56);
     TSingleton<CUIService>::GetInstance()->ToggleDialog(eUI_4e56);
@@ -850,7 +882,11 @@ void CUgcManager::OpenGuildPosterUpload(CString strName, int nIndex)
     spViewer->m_poster.m_nIndex = nIndex;
     MS2Ptr<CUgcUploadCtrl> spCtrl(new CUgcUploadCtrl());
     spCtrl->SetKind(8);
+#ifndef MS2_GMS2
     spCtrl->m_spViewer = spViewer;
+#else   // MS2_GMS2
+    spCtrl->m_spViewer.AssignRaw((IUgcViewer*)spViewer.get());
+#endif  // !MS2_GMS2
     SetCurrentUpload(spCtrl);
     spCtrl->SetDialog(0x4e56);
     TSingleton<CUIService>::GetInstance()->ToggleDialog(eUI_4e56);
@@ -924,9 +960,14 @@ void CUgcManager::FUN_141880600(MS2Ptr<UICharacterListDialog::CCharacterInfo> sp
     spFile->SetInDir(result.m_strPath, GetThumbnailDirectory(), 0, 0, 1);
     MS2Ptr<CUgcUploadCtrl> spCtrl(new CUgcUploadCtrl());
     spCtrl->SetKind(5);
+#ifndef MS2_GMS2
     CUgcUserProxy* pUser = &spCtrl->m_user;
     pUser->CopyFrom(&spViewer->m_user);
     spCtrl->m_spViewer = spViewer;
+#else   // MS2_GMS2
+    spCtrl->m_user.CopyFrom(&spViewer->m_user);
+    spCtrl->m_spViewer.AssignRaw((IUgcViewer*)spViewer.get());
+#endif  // !MS2_GMS2
     spCtrl->m_spFile = spFile;
     SetCurrentUpload(spCtrl);
     FUN_141882020();
@@ -948,7 +989,11 @@ void CUgcManager::FUN_141880c90(MS2Ptr<CUploadFile> spFile)
     spViewer->m_user.m_characterId = ((class PCBase*)(class PCBase*)(pPlayer))->FUN_141656a80();
     MS2Ptr<CUgcUploadCtrl> spCtrl(new CUgcUploadCtrl());
     spCtrl->SetKind(5);
+#ifndef MS2_GMS2
     spCtrl->m_spViewer = spViewer;
+#else   // MS2_GMS2
+    spCtrl->m_spViewer.AssignRaw((IUgcViewer*)spViewer.get());
+#endif  // !MS2_GMS2
     spCtrl->m_spFile = spFile;
     SetCurrentUpload(spCtrl);
     FUN_141882020();
@@ -1260,11 +1305,23 @@ void CUgcManager::SetCurrentUpload(MS2Ptr<CUgcUploadCtrl> spCtrl)
     }
     else
     {
+#ifndef MS2_GMS2
         if (m_bLocked != 0)
         {
             MS2_ASSERT_AT(0x6ac, 0);
             throw Exception(CString("err: UgcManager is locked"));
         }
+#else   // MS2_GMS2
+        if (m_bLocked != 0)
+        {
+            if (m_spUpload.get() != 0)
+                strPrev = m_spUpload->FUN_1418a41e0();
+            if (spCtrl.get() != 0)
+                strNext = spCtrl->FUN_1418a41e0();
+            m_bLocked = 0;
+            bReport = 1;
+        }
+#endif  // !MS2_GMS2
         m_spUpload = spCtrl;
     }
     if (bReport)
@@ -1391,7 +1448,9 @@ void CUgcManager::FUN_141882d80(MS2Ptr<CUgcUploadCtrl> spCtrl, int nResult, cons
         return;
     if (spCtrl->m_spViewer == 0)
         return;
+#ifndef MS2_GMS2
     spCtrl->m_upload.m_strPath = strPath;
+#endif  // !MS2_GMS2
     ShowUploadResult(nResult);
     if (nResult == 0)
     {
@@ -1600,7 +1659,11 @@ void CUgcManager::DownloadItemLook(MS2Ptr<CItem> spItem, egf::EntityID id)
 {
     if (spItem == 0)
         return;
+#ifndef MS2_GMS2
     int nKind = GetUgcKind(MS2Ptr<CItemData>(((CItem*)spItem)->GetData()));
+#else   // MS2_GMS2
+    int nKind = GetUgcKind(((CItem*)spItem)->GetItemId());
+#endif  // !MS2_GMS2
     CUgcItemLook* pLook = ((CItem*)spItem)->GetUgcLook();
     if (pLook == 0)
         return;
@@ -1652,7 +1715,11 @@ void CUgcManager::FUN_141884300(MS2Ptr<CItem> spItem, int nObjectId)
 {
     if (spItem == 0)
         return;
+#ifndef MS2_GMS2
     int nKind = GetUgcKind(MS2Ptr<CItemData>(((CItem*)spItem)->GetData()));
+#else   // MS2_GMS2
+    int nKind = GetUgcKind(((CItem*)spItem)->GetItemId());
+#endif  // !MS2_GMS2
     if (nKind != 1)
         return;
     CUgcItemLook* pLook = ((CItem*)spItem)->GetUgcLook();
@@ -1692,7 +1759,12 @@ void CUgcManager::DownloadCubeLook(CubeItemInfo* pInfo, egf::EntityID id)
     item.m_strName = pInfo->look->m_str28;
     item.m_nRarity = pInfo->look->m_n30;
     item.m_entityId = id;
+#ifndef MS2_GMS2
     CString strLocal = GetDownloadFilePath(2, pInfo->look->m_strUrl);
+#else   // MS2_GMS2
+    CString strLocal;
+    strLocal = GetDownloadFilePath(2, pInfo->look->m_strUrl);
+#endif  // !MS2_GMS2
     int bLocal = 0;
     if (_access(strLocal, 0) == 0)
         bLocal = 1;
@@ -1915,7 +1987,11 @@ void CUgcManager::FUN_141885880(MS2Ptr<CItem> spItem)
 {
     if (spItem == 0)
         return;
+#ifndef MS2_GMS2
     int nKind = GetUgcKind(MS2Ptr<CItemData>(((CItem*)spItem)->GetData()));
+#else   // MS2_GMS2
+    int nKind = GetUgcKind(((CItem*)spItem)->GetItemId());
+#endif  // !MS2_GMS2
     if (nKind != 9)
         return;
     CUgcItemLook* pLook = ((CItem*)spItem)->GetUgcLook();
@@ -3688,7 +3764,7 @@ void CUgcManager::OnBlueprintLookChanged(CInPacket& packet)
     if (pItem == 0)
         return;
     pItem->SetUgcLook(&look);
-    UIItemBlueprintCreateDialog* pDialog = GetItemUseDialog<UIItemBlueprintCreateDialog>(0x4f7b);
+    UIItemBlueprintCreateDialog* pDialog = GetItemUseDialog /*GMS2 FindItemUseDialog*/<UIItemBlueprintCreateDialog>(0x4f7b);
     if (pDialog != 0 && pDialog->vfunc_55() == 0)
         pDialog->OnItemEditComplete(reinterpret_cast<Unk_BpItem*>(pItem));
 }

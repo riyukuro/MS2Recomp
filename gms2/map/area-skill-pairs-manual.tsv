@@ -43,3 +43,4 @@
 140c2bd20	14173ddf0	CSceneStateGame: the packet with the values another player shows
 140c36d80	14175a960	the hit effect (damage +0x18), slot 2 of the table
 140c36e30	14175aa50	the remain effect (damage +0x20), slot 3 of the table
+140703620	140d20350	registered for the keys SuperWorldChat and WeddingChat in both images; 1407034c0 is the survival scan item

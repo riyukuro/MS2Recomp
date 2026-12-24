@@ -30,6 +30,13 @@ class WeddingManager   // C3: member view for the former free stand-ins
 public:
     class WeddingProxy* GetWeddingProxy();
 };
+
+#ifdef MS2_GMS2
+inline WeddingProxy* WeddingManager::GetWeddingProxy()
+{
+    return reinterpret_cast<WeddingProxy*>(reinterpret_cast<char*>(this) + 8);
+}
+#endif  // MS2_GMS2
 __int64 GetServerTime();                                        // server time
 int GetDayNumberDifference(__int64 nFrom, __int64 nTo);         // whole days between
 CStringW FormatYearMonthDayHour(const CMsTime& time);                    // the date text

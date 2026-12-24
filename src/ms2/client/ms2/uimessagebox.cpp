@@ -129,6 +129,10 @@ static CStringW s_143af3d08=L"useBindItemSkill";
 #include "ms2/commonfiles/contentshutdown.h"
 #include "ms2/commonfiles/os.h"
 
+#ifdef MS2_GMS2
+#include <efd/ServiceManager.h>
+#endif  // MS2_GMS2
+
 static UICommon::CMyPCKeyInputController s_keys;
 static CString s_close = "dialog_close";                       // the close sound event
 static CString s_warning = "system_notice_error_warningBag";
@@ -150,7 +154,11 @@ extern CString DAT_143af3e28;
 #endif
 
 // ---- callees (unit-local views) ----
+#ifndef MS2_GMS2
 class ASDialog : public ASDisplayObject {};
+#else   // MS2_GMS2
+class ASDialog : public ASDisplayObject { public: ASDialog(const Scaleform::GFx::Value& v, int nMovieId); void* m_80; };
+#endif  // !MS2_GMS2
 // The message box root clip: ASGameEntity with the movie-clip slots after ASDisplayObject's.
 class Unk_MessageBoxEntity : public ASGameEntity
 {

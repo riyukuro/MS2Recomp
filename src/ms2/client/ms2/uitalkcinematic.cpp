@@ -921,7 +921,11 @@ MS2Ptr<CNpcData> FindNpcData(int nNpcId);
 // Talk script lookups (by npc and kind): the handle is returned by value.
 
 CCinematicContent* GetCinematicContent(MS2Ptr<CScriptContent> spContent);
+#ifndef MS2_GMS2
 unsigned __int64 GetDialogIdByKind(const CString& strKind, const CString& strMode);
+#else   // MS2_GMS2
+int GetDialogIdByKind(const CString& strKind, const CString& strMode);
+#endif  // !MS2_GMS2
 unsigned __int64 GetDialogType(int nDialog, const CString& strMode, const CString& strKind);
 Unk_ScriptPtr<CTalkScript> FUN_140856fa0(int nNpcId, int nKind);
 Unk_ScriptPtr<CTalkScript> GetNpcPickTalk(int nNpcId, int nFlag);
@@ -2011,7 +2015,11 @@ CCinematicContent* GetCinematicContent(MS2Ptr<CScriptContent> spContent)
 }
 
 // @0x141b21e90
+#ifndef MS2_GMS2
 unsigned __int64 GetDialogIdByKind(const CString& strKind, const CString& strMode)
+#else   // MS2_GMS2
+int GetDialogIdByKind(const CString& strKind, const CString& strMode)
+#endif  // !MS2_GMS2
 {
     if (strKind.CompareNoCase("hair") == 0 || strKind.CompareNoCase("makeUp") == 0
         || strKind.CompareNoCase("face") == 0 || strKind.CompareNoCase("skin") == 0)

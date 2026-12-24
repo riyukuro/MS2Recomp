@@ -114,6 +114,11 @@ public:
     int ReadSearchCondition(ASData* pArgs, int n);                        // read the search condition
     void OnClickBuy(unsigned __int64 nId, const CString& strState);   // "OnClickBuy"
     int AddLabeledEntry(ASObj& obj, const CStringW& strLabel, const CString& strKey, int nValue);   // dropdown entry
+
+#ifdef MS2_GMS2
+    __forceinline int AddFirstEntry(ASObj& obj, const CStringW& strLabel, const CString& strKey, int nValue);
+    __forceinline int AddNextEntry(ASObj& obj, const CStringW& strLabel, const CString& strKey, int nValue);
+#endif  // MS2_GMS2
     void BuyProduct(unsigned __int64 nId, int nCount);           // send the purchase
     void AskBuyCount(MS2Ptr<CBlackMarketProduct> spEntry);        // ask the count
     void FUN_140f10d90(MS2Ptr<CBlackMarketProduct> spEntry, int nCount);   // ask the purchase

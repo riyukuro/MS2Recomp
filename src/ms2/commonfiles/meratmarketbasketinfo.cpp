@@ -74,6 +74,10 @@ public:
     class Unk_XmlNode* NextSibling(char const*);
 };
 int XmlGetAttr(class TiXmlElement*, char const*, bool&);   // C3: was FUN_1408730a0
+
+#ifdef MS2_GMS2
+int IsScoreItemId(int nItemId);
+#endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731e0
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FUN_140873220
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
@@ -2484,7 +2488,11 @@ int GetItemGrade(int nItemId)
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
     if (spItem.get() != 0)
     {
+#ifndef MS2_GMS2
         if (spItem->IsScoreItem())
+#else   // MS2_GMS2
+        if (IsScoreItemId(nItemId))
+#endif  // !MS2_GMS2
             return 2;
         else
         {

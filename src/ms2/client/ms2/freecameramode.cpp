@@ -39,6 +39,10 @@ public:
     void* GetLocalPlayer();
     MS2Ptr<CFieldDataCli> GetFieldData();   // copy of +0x298 (worldservice.h)
     static class WorldService* GetInstance();
+
+#ifdef MS2_GMS2
+    int GetFieldId();
+#endif  // MS2_GMS2
 };
 
 // The UI service (TSingleton<CUIService>::GetInstance).
@@ -125,8 +129,13 @@ void CFreeCameraMode::vfunc_8(double fTime)
             Unk_CameraTargetEntity* pActor = ((class Unk_CameraTargetEntity*)WorldService::GetInstance()->GetLocalPlayer());
             if (pActor != 0)
             {
+#ifndef MS2_GMS2
                 MS2Ptr<CFieldDataCli> spOption = WorldService::GetInstance()->GetFieldData();
                 if (reinterpret_cast<Unk_FreeCamOption*>(spOption.get()) != 0)
+#else   // MS2_GMS2
+                MS2Ptr<CFieldData> spOption = CFieldData::FindField(WorldService::GetInstance()->GetFieldId());
+                if (spOption.get() != 0)
+#endif  // !MS2_GMS2
                 {
                     TiXmlDocument doc;
                     if (!doc.LoadFile("./data/xml/camera/customize.xml", TIXML_ENCODING_UNKNOWN))
@@ -140,7 +149,11 @@ void CFreeCameraMode::vfunc_8(double fTime)
                         float fDist = ptDir.Unitize();
                         TiXmlElement* pCamera = new TiXmlElement("camera");
                         ((void*)((class TiXmlNode*)(void*)(pMs2))->LinkEndChild((class TiXmlNode*)(pCamera)));
+#ifndef MS2_GMS2
                         XmlSetAttr((class TiXmlElement*)(pCamera), "fov", reinterpret_cast<Unk_FreeCamOption*>(spOption.operator->())->m_1f4);
+#else   // MS2_GMS2
+                        XmlSetAttr((class TiXmlElement*)(pCamera), "fov", spOption->m_fFov);
+#endif  // !MS2_GMS2
                         XmlSetAttr((class TiXmlElement*)(pCamera), "distance", fDist);
                         XmlSetAttr((class TiXmlElement*)(pCamera), "zoomIn", 50);
                         XmlSetAttr((class TiXmlElement*)(pCamera), "zoomOut", 150);

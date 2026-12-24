@@ -150,7 +150,7 @@ void UILoadingProgress::SetProgress(const CStringW& strMsg, int a, int b)
 {
     MS2Ptr<ASMovieClip> pClip(dynamic_cast<ASMovieClip*>((AScript*)m_30));
     if (pClip.get())
-        reinterpret_cast<Unk_FtEntity*>(pClip.operator->())->Invoke("progress", CStringW(strMsg), a, b);
+        reinterpret_cast<Unk_FtEntity /*GMS2 AScript*/*>(pClip.operator->())->Invoke /*GMS2 InvokeHere*/("progress", CStringW(strMsg), a, b);
 }
 MS2_REPLACE_METHOD(0x1419DFF50, UILoadingProgress, SetProgress, 248, 0xF6585DC6);
 

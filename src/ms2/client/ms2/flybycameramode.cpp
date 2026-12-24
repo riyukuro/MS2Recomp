@@ -24,6 +24,10 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\flybycameramode.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 
+
+#ifdef MS2_GMS2
+#include <egf/Entity.h>   // the owner property accessors of cameramode.h
+#endif  // MS2_GMS2
 #include "flybycameramode.h"
 
 #include "ms2/ms2recover.h"
@@ -51,6 +55,10 @@ public:
     void SetPendingMode(int);
     void FUN_140aed720(struct Unk_CameraSetting const&);
 };
+
+#ifdef MS2_GMS2
+inline void CameraMgr::FUN_140947860(int n) { *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x108) = n; }
+#endif  // MS2_GMS2
 
 
 
@@ -115,6 +123,7 @@ void CFlyByCameraMode::vfunc_6(int n)
     }
     TSingleton<CameraMgr>::GetInstance()->FUN_140947860(0);
     Unk_FlyByCameraData* pFly = TSingleton<CameraMgr>::GetInstance()->GetFlyByData();
+#ifndef MS2_GMS2
     switch (pFly->m_nKind)
     {
     case 1:
@@ -138,6 +147,27 @@ void CFlyByCameraMode::vfunc_6(int n)
         m_fDuration = pFly->m_fDuration;
         break;
     }
+#else   // MS2_GMS2
+    TInterpolator<Unk_CameraSetting>* pInterp;
+    switch (pFly->m_nKind)
+    {
+    case 1:
+        pInterp = new TLinearInterpolator<Unk_CameraSetting>(pFly->m_fDuration, pFly->m_from, pFly->m_to);
+        break;
+    case 2:
+        pInterp = new TLogInterpolator<Unk_CameraSetting>(pFly->m_fDuration, pFly->m_from, pFly->m_to);
+        break;
+    case 3:
+        pInterp = new TExpInterpolator<Unk_CameraSetting>(pFly->m_fDuration, pFly->m_from, pFly->m_to);
+        break;
+    default:
+        pInterp = new TLinearInterpolator<Unk_CameraSetting>(pFly->m_fDuration, pFly->m_from, pFly->m_to);
+        break;
+    }
+    m_pInterp = pInterp;
+    m_fElapsed = 0;
+    m_fDuration = pFly->m_fDuration;
+#endif  // !MS2_GMS2
     if (m_pInterp != 0)
     {
         m_pInterp->vfunc_1();
@@ -162,11 +192,19 @@ MS2_REPLACE_METHOD(0x14121F850, CFlyByCameraMode, vfunc_7, 172, 0x7400C59E);
 // @0x14121f910
 Vector3 CFlyByCameraMode::FUN_14121f910(const Vector3& a, const Vector3& b, const Vector3& c)
 {
+#ifndef MS2_GMS2
     efd::Point3 ptMid = (reinterpret_cast<const efd::Point3&>(a) + reinterpret_cast<const efd::Point3&>(b)) * 0.5f;
     Vector3 ptDiff = (c - a);
     efd::Point3 ptUp = reinterpret_cast<const efd::Point3&>(g_143a08cf8) + reinterpret_cast<const efd::Point3&>(DAT_143a08cd8);
     (reinterpret_cast<Vector3&>(ptMid) += ((ptDiff.Length() * 0.5f) * reinterpret_cast<const Vector3&>(ptUp)));
     return reinterpret_cast<Vector3&>(ptMid);
+#else   // MS2_GMS2
+    Vector3 ptDiff = (c - a);
+    float fHalf = ptDiff.Length() * 0.5f;
+    return Vector3((g_143a08cf8.x + DAT_143a08cd8.x) * fHalf + (a.x + b.x) * 0.5f,
+                   (g_143a08cf8.y + DAT_143a08cd8.y) * fHalf + (a.y + b.y) * 0.5f,
+                   (g_143a08cf8.z + DAT_143a08cd8.z) * fHalf + (a.z + b.z) * 0.5f);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14121F910, CFlyByCameraMode, FUN_14121f910, 210, 0x5B2C953F);
 

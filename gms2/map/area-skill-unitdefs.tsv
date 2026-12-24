@@ -19,3 +19,17 @@ statedead.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	the image calls it in
 statedead.cpp	MS2_GMS2_SKIP_GameObject__GetObjectId	1	the image calls it in this unit
 stateglide.cpp	MS2_GMS2_SKIP_GameObjectController__SetKVelocity	1	the image calls it in this unit
 stateglide.cpp	MS2_GMS2_SKIP_PCBase__GetStateMgr	1	the image calls it in this unit
+statecoupleemotion.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+bonerotateinterpolator.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+rootrotateinterpolator.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+camera.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+caprotationcontroller.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+rideeinterpolator.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+effectservice.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+equipment.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+stateusefurnituredata.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+ponytailphysxhelper.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+ridee.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+weaponattachtransformnode.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+unit_140d1ae30_itemfunctiondispatch.cpp	MS2_GMS2_SKIP_FUN_140710590	1	the image calls it in this unit
+unit_140d1ae30_itemfunctiondispatch.cpp	MS2_GMS2_SKIP_WorldService__GetFieldData	1	the image calls it in OpenMassive

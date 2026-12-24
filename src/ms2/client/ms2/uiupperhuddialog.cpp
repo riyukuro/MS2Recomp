@@ -1222,6 +1222,11 @@ inline IDirect3DBaseTexture9* NiDX9TextureData::GetD3DTexture() const { return *
 void* FUN_140aadf80();   // C3: was FUN_140aadf80
 float Floor(float f);                                                   // round
 
+#ifdef MS2_GMS2
+#include <math.h>
+#pragma intrinsic(floorf)
+#endif  // MS2_GMS2
+
 class Unk_HudHome : public CubeMapInformationService { };                      // the owner name
 class Unk_AkoHouseSvc   // C3: member view for the former free stand-ins
 {
@@ -1229,12 +1234,20 @@ public:
     static class Unk_AkoHouseSvc* GetInstance();
 };
 
+#ifndef MS2_GMS2
 namespace Common { namespace Constants { template<class T> class Value { public: T* Get(); }; } }   // C3: Value<CString>::Get 0x140298f80
+#else   // MS2_GMS2
+// View of clientconstants.h: the test for a missing constant is written out in the callers.
+namespace Common { class Constants { public:
+class Object { public: void Error(const char* msg); void* m_vtbl; bool m_defined; };
+template<class T> class Value : public Object { public: T* Get() { if (!m_defined) Error("constants is not set"); return &m_value; } char m_pad10[0x40]; T m_value; };
+}; }
+#endif  // !MS2_GMS2
 class Unk_HudUrlCfg { };   // a Common::Constants::Value<CString> (Client::Constants::VisitorBookURL)
 class Unk_HudClientData
 {
 public:
-    char m_pad_0000[0x7478];
+    char m_pad_0000[0x7478 /*GMS2 0x7a80*/];
     Unk_HudUrlCfg m_url;                                                        // +0x7478
 };
 #ifndef MS2_GMS2
@@ -1242,7 +1255,11 @@ namespace Client { class Constants; } template<class T> class TSingleton; templa
 #else   // MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 const char* FUN_14135bb70(Unk_HudUrlCfg* pCfg);
+#else   // MS2_GMS2
+static __forceinline const char* FUN_14135bb70(Unk_HudUrlCfg* pCfg) { return *reinterpret_cast<Common::Constants::Value<CString>*>(pCfg)->Get(); }
+#endif  // !MS2_GMS2
 
 class ASDialog : public ASDisplayObject
 {
@@ -1287,8 +1304,8 @@ void UIVisitorsBookDialog::OnLoadComplete()
         float fX = 0;
         float fY = 0;
         pDialog->GetPosition(&fX, &fY);
-        fX = Floor(fX);
-        fY = Floor(fY);
+        fX = Floor /*GMS2 floorf*/(fX);
+        fY = Floor /*GMS2 floorf*/(fY);
         pDialog->SetPositionFloat(fX, fY);
     }
     ASDialog* pDialog2 = dynamic_cast<ASDialog*>((AScript*)m_30);
@@ -1340,11 +1357,14 @@ bool UIVisitorsBookDialog::vfunc_90(POINT* pPos)
     return true;
 }
 
+#ifndef MS2_GMS2
 // @0x14135bb70
 const char* FUN_14135bb70(Unk_HudUrlCfg* pCfg)
 {
     return *reinterpret_cast<Common::Constants::Value<CString>*>(pCfg)->Get();
 }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // @0x14135bc10
 int UIVisitorsBookDialog::vfunc_48()

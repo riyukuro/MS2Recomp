@@ -108,11 +108,13 @@ void PaybackManagerClient::OnPaybackPacket(CInPacket& packet)
             FUN_1407a9710(status, packet);
             m_nLevel = status.m_00;
             m_nMerat = (unsigned)status.m_08;
+#ifndef MS2_GMS2
             if (!((class PaybackManagerClient*)GetPaybackManager())->IsAvailable(0))
             {
                 TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4f93);
                 break;
             }
+#endif  // !MS2_GMS2
             UIPaybackDialog* pDialog = FindPaybackDialog(0x4f93);
             if (pDialog == 0)
                 break;
@@ -138,8 +140,15 @@ void PaybackManagerClient::OnPaybackPacket(CInPacket& packet)
 // @0x140a8b240
 void PaybackManagerClient::GetMenuButton(CStringW& strButton, bool& bShow)
 {
+#ifndef MS2_GMS2
     if (!IsAvailable(0))
         return;
+#else   // MS2_GMS2
+    if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x122))
+        return;
+    if (!TSingleton<GameEventManagerCli>::GetInstance()->IsEnabled(CStringW(L"FinishPayback")))
+        return;
+#endif  // !MS2_GMS2
     strButton = L"$s_meratmarket_btn_payback";
     bShow = true;
 }
@@ -147,8 +156,20 @@ void PaybackManagerClient::GetMenuButton(CStringW& strButton, bool& bShow)
 // @0x140a8b290
 void PaybackManagerClient::TogglePaybackDialog()
 {
-    if (!IsAvailable /*GMS2 IsEnabled*/(1))
+#ifndef MS2_GMS2
+    if (!IsAvailable(1))
         return;
+#else   // MS2_GMS2
+    if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x122))
+        return;
+    if (!TSingleton<GameEventManagerCli>::GetInstance()->IsEnabled(CStringW(L"FinishPayback")))
+        return;
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_PbConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(0x72)) != 0)
+    {
+        FUN_141275260(0x30a, 1, 1);
+        return;
+    }
+#endif  // !MS2_GMS2
     if (TSingleton<PaybackTable>::GetInstance()->IsResetWindow() == 1)
         FUN_140d73bc0(0xd4f, 0, 0, CStringW(L""));
     else
@@ -178,8 +199,17 @@ MS2Ptr<CMeratMarketProduct> PaybackManagerClient::GetFirstSellingProduct() const
 // @0x140a8b490
 void PaybackManagerClient::FUN_140a8b490(MS2Ptr<TMarketBillDataParam> spParam)
 {
+#ifndef MS2_GMS2
     if (!IsAvailable(0))
         return;
+#else   // MS2_GMS2
+    if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x122))
+        return;
+    if (!TSingleton<GameEventManagerCli>::GetInstance()->IsEnabled(CStringW(L"FinishPayback")))
+        return;
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_PbConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(0x72)) != 0)
+        return;
+#endif  // !MS2_GMS2
     if (m_products.empty())
         return;
     MS2Ptr<CMeratMarketProduct> spFirst = GetFirstSellingProduct();
@@ -205,7 +235,7 @@ void PaybackManagerClient::FUN_140a8b490(MS2Ptr<TMarketBillDataParam> spParam)
             {
                 if (spBuy->vfunc_4() == 3)
                 {
-                    spParam->m_str70 = GetStringByKey(CStringW(L"s_payback_bill_bottom_detail_text"));
+                    spParam->m_str70 = GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_payback_bill_bottom_detail_text"));
                     break;
                 }
             }
@@ -217,7 +247,7 @@ void PaybackManagerClient::FUN_140a8b490(MS2Ptr<TMarketBillDataParam> spParam)
         {
             if (spBuy->vfunc_4() == 3)
             {
-                spParam->m_str70 = GetStringByKey(CStringW(L"s_payback_bill_bottom_detail_text"));
+                spParam->m_str70 = GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_payback_bill_bottom_detail_text"));
                 break;
             }
         }
@@ -275,8 +305,10 @@ bool PaybackManagerClient::IsAvailable(unsigned char bNotify)
 {
     if (!IsEnabled(bNotify))
         return false;
+#ifndef MS2_GMS2
     if (!TSingleton<PaybackTable>::GetInstance()->InPeriod(GetServerTime()))
         return false;
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -287,7 +319,7 @@ bool PaybackManagerClient::IsEnabled(unsigned char bNotify)
         return false;
     if (!TSingleton<GameEventManagerCli>::GetInstance()->IsEnabled(CStringW(L"FinishPayback")))
         return false;
-    if (reinterpret_cast<CContentShutdown&>(((struct Unk_PbConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(0x6f)) != 0)
+    if (reinterpret_cast<CContentShutdown&>(((struct Unk_PbConfig*)FUN_14025e7b0())->m_flags).Get((CContentShutdown::Content)(0x6f /*GMS2 0x72*/)) != 0)
     {
         if (bNotify != 0)
             FUN_141275260(0x2f7, 1, 1);

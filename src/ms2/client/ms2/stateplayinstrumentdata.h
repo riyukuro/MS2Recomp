@@ -26,13 +26,26 @@ class StatePlayInstrumentData : public StateData
 {
 public:
     StatePlayInstrumentData();                                  // 0x140dde050
+#ifndef MS2_GMS2
     StatePlayInstrumentData(MS2Ptr<CItemData> spItem, __int64 n);   // 0x140dde0b0
+#else   // MS2_GMS2
+    StatePlayInstrumentData(int nInstrumentId, __int64 n);
+#endif  // !MS2_GMS2
     virtual void vfunc_1(Unk_StateDataArg* p);                  // 1 0x140dde130 (item id into the state-sync record)
     virtual void vfunc_2(Unk_StateDataArg* p);                  // 2 0x140dde180 (item from the record)
+#ifndef MS2_GMS2
     int GetInstrumentId();                                        // the instrument id of the item (0 without an item)
 
     MS2Ptr<CItemData> m_spItem;                                 // +0x18
     __int64 m_n28;                                              // +0x28
+#else   // MS2_GMS2
+    int GetInstrumentId() { return m_nInstrumentId; }
+
+    // The global client keeps the id of the instrument instead of the item; the item in the hand comes from the row of
+    // the instrument table. Size 0x28.
+    int m_nInstrumentId;   // +0x18
+    __int64 m_n28;         // +0x20 the uid of the item
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(StatePlayInstrumentData, 0x30);
 MS2_CHECK_OFFSET(StatePlayInstrumentData, m_spItem, 0x18);

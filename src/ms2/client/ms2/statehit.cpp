@@ -201,7 +201,7 @@ void StateHit::vfunc_8(double fTime)
     else if (s_nJump != 0 && m_pOwner->vfunc_99(0) == 0 && pBuff->IsActionKeyPressed(0x493e1))
         m_pOwner->vfunc_59(6, 0, 0, 0);
     else if (s_nSkill != 0)
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
     reinterpret_cast<Unk_ShOwnerSlots*>(m_pOwner)->vfunc_22(efd::Point3::ZERO);
 }
 

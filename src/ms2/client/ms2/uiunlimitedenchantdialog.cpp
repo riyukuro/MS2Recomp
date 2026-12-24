@@ -69,11 +69,25 @@ public:
 // The enchant limit table (one of the CItem checks of the itemenchantlimittable unit).
 
 class UIInventoryDialog;
+#ifndef MS2_GMS2
 template<class T> T* Unk_BreakDialog(int);   // C3: was FUN_1405344f0
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiinventorydialog.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_BreakDialog, T, int)
+#endif  // !MS2_GMS2
 class Unk_McInventoryDialog   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     void AddFlags(unsigned int);
+#else   // MS2_GMS2
+    void AddFlags(unsigned int nFlags) { m_nFlags |= nFlags; }
+
+private:
+    char m_unk00[0x198];
+    unsigned int m_nFlags;                                  // +0x198
+#endif  // !MS2_GMS2
 };
 
 MS2Ptr<CItem> FUN_1419be700(unsigned __int64 nUid);              // the inventory item with this uid
@@ -175,7 +189,7 @@ int UIUnlimitedEnchantDialog::vfunc_28(const char* szMethod, const Scaleform::GF
         if (data.SetArgsIfAny(pArgs, nArgs) != 0)
         {
             unsigned __int64 nUid = ParseUInt64W(data.FUN_1422b8f40());
-            SendLimitBreakMode1(nUid);
+            SendLimitBreakMode1(nUid /*GMS2 g_143ab2a90.FindItemByUid(nUid)*/);
             return 1;
         }
     }
@@ -185,7 +199,7 @@ int UIUnlimitedEnchantDialog::vfunc_28(const char* szMethod, const Scaleform::GF
         if (data.SetArgsIfAny(pArgs, nArgs) != 0)
         {
             unsigned __int64 nUid = ParseUInt64W(data.FUN_1422b8f40());
-            SendLimitBreakMode0(nUid);
+            SendLimitBreakMode0(nUid /*GMS2 g_143ab2a90.FindItemByUid(nUid)*/);
             return 1;
         }
     }
@@ -195,7 +209,7 @@ int UIUnlimitedEnchantDialog::vfunc_28(const char* szMethod, const Scaleform::GF
         if (data.SetArgsIfAny(pArgs, nArgs) != 0)
         {
             unsigned __int64 nUid = ParseUInt64W(data.FUN_1422b8f40());
-            SendLimitBreakMode0(nUid);
+            SendLimitBreakMode0(nUid /*GMS2 g_143ab2a90.FindItemByUid(nUid)*/);
             return 1;
         }
     }
@@ -234,7 +248,7 @@ void UIUnlimitedEnchantDialog::FUN_140fb6310(CInPacket* pPacket)
 #endif  // MS2_GMS2
     CIngredientContainer ingredients;
     ingredients.Read(*pPacket);
-    MS2Ptr<CItem> spTarget = FUN_1419be700(nUid);
+    MS2Ptr<CItem> spTarget = FUN_1419be700 /*GMS2 g_143ab2a90.FindItemByUid*/(nUid);
     if (spTarget == 0)
         return;
     {
@@ -270,7 +284,11 @@ void UIUnlimitedEnchantDialog::FUN_140fb6310(CInPacket* pPacket)
 #ifndef MS2_GMS2
                 int nHave = g_143ab2a90.GetItemCountByTag(ref->m_b, 0);
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
                 int nIngredientRank = GetItemRank(nIngredientId);
+#else   // MS2_GMS2
+                int nIngredientRank = ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne(nIngredientId);
+#endif  // !MS2_GMS2
                 CItem* pIngredient = new CItem();   // raw and never released, as in the exe
                 if (pIngredient->InitWithCount(nIngredientId, nIngredientRank, 0, nCount) != 0)
                 {
@@ -302,7 +320,7 @@ void UIUnlimitedEnchantDialog::FUN_140fb6310(CInPacket* pPacket)
 void UIUnlimitedEnchantDialog::OnEnchantResult(CInPacket* pPacket)
 {
     unsigned __int64 nUid = pPacket->ReadInt64();
-    MS2Ptr<CItem> spItem = FUN_1419be700(nUid);
+    MS2Ptr<CItem> spItem = FUN_1419be700 /*GMS2 g_143ab2a90.FindItemByUid*/(nUid);
     if (spItem == 0)
         return;
     spItem->ReadFromStream(*pPacket);
@@ -341,22 +359,25 @@ void UIUnlimitedEnchantDialog::FUN_140fb6c30(Unk_UnlimitedEnchantError nError)
 // @0x140fb6ed0
 void UIUnlimitedEnchantDialog::FillItemBag()
 {
+#ifndef MS2_GMS2
     MyPC* pPC = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC == 0)
         return;
+#endif  // !MS2_GMS2
     {
         m_items.RemoveAll();
         ATL::CAtlArray<unsigned __int64> uids;
         g_143ab2a90.GetItemUidsInCategory(0, uids);
         for (unsigned i = 0; i < uids.GetCount(); i++)
         {
-            MS2Ptr<CItem> spItem = FUN_1419be700(uids[i]);
+            MS2Ptr<CItem> spItem = FUN_1419be700 /*GMS2 g_143ab2a90.FindItemByUid*/(uids[i]);
             if (spItem == 0)
                 continue;
             if (CheckItem(MS2Ptr<CItem>(spItem)) != 0)
                 continue;
             m_items.Add(spItem);
         }
+#ifndef MS2_GMS2
         ATL::CAtlList<MS2Ptr<CEquipItem> > equips(10);
         reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pPC)->GetEquipment())->CollectShownItemsInLayer(equips, 0);
         for (POSITION pos = equips.GetHeadPosition(); pos != 0; equips.GetNext(pos))
@@ -371,9 +392,10 @@ void UIUnlimitedEnchantDialog::FillItemBag()
                 continue;
             m_items.Add(spItem);
         }
+#endif  // !MS2_GMS2
         DestroyItemSlotBag(GetTypeName());
         MS2Ptr<CItem> (*pfnGetItem)(void*, int) = GetItemFromArray;
-        CreateItemSlotBag(GetTypeName(), (unsigned)m_items.GetCount(), (void*)&m_items, pfnGetItem, 0x535, 8);
+        CreateItemSlotBag(GetTypeName(), (unsigned)m_items.GetCount(), (void*)&m_items, pfnGetItem, 0x535 /*GMS2 0x515*/, 8);
         if (MS2Ptr<ASTileList> spBag = GetChild<ASTileList>("m_itemBag"))
         {
             reinterpret_cast<ASCoreList*>(spBag.operator->())->SetSelectedIndex(-1);
@@ -386,6 +408,7 @@ void UIUnlimitedEnchantDialog::FillItemBag()
 
 // "OnSelect" / "OnRetry": check the item, ask the server for the preview.
 // @0x140fb7450
+#ifndef MS2_GMS2
 void UIUnlimitedEnchantDialog::SendLimitBreakMode0(unsigned __int64 nUid)
 {
     MS2Ptr<CItem> spItem = FUN_1419be700(nUid);
@@ -403,9 +426,29 @@ void UIUnlimitedEnchantDialog::SendLimitBreakMode0(unsigned __int64 nUid)
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x140FB7450, UIUnlimitedEnchantDialog, SendLimitBreakMode0, 273, 0x50680FB4);
+#else   // MS2_GMS2
+// The global client looks the item up before the call and hands it over.
+// @gms 0x1408a08f0 ?SendLimitBreakMode0@UIUnlimitedEnchantDialog@@QEAAXV?$MS2Ptr@VCItem@@@@@Z
+void UIUnlimitedEnchantDialog::SendLimitBreakMode0(MS2Ptr<CItem> spItem)
+{
+    if (spItem == 0)
+        return;
+    Unk_UnlimitedEnchantError nError = CheckItem(MS2Ptr<CItem>(spItem));
+    if (nError != 0)
+    {
+        FUN_140fb6c30(nError);
+        return;
+    }
+    COutPacket packet(static_cast<int>(SendOp::LimitBreak), 0);
+    packet.WriteUInt8(0);
+    packet.WriteInt64(spItem->GetItemUid());
+    FUN_140710590(packet);
+}
+#endif  // !MS2_GMS2
 
 // "OnEnchant": check the item, send the enchant.
 // @0x140fb7570
+#ifndef MS2_GMS2
 void UIUnlimitedEnchantDialog::SendLimitBreakMode1(unsigned __int64 nUid)
 {
     MS2Ptr<CItem> spItem = FUN_1419be700(nUid);
@@ -423,6 +466,25 @@ void UIUnlimitedEnchantDialog::SendLimitBreakMode1(unsigned __int64 nUid)
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x140FB7570, UIUnlimitedEnchantDialog, SendLimitBreakMode1, 273, 0x50C15093);
+#else   // MS2_GMS2
+// The global client looks the item up before the call and hands it over.
+// @gms 0x1408a0a50 ?SendLimitBreakMode1@UIUnlimitedEnchantDialog@@QEAAXV?$MS2Ptr@VCItem@@@@@Z
+void UIUnlimitedEnchantDialog::SendLimitBreakMode1(MS2Ptr<CItem> spItem)
+{
+    if (spItem == 0)
+        return;
+    Unk_UnlimitedEnchantError nError = CheckItem(MS2Ptr<CItem>(spItem));
+    if (nError != 0)
+    {
+        FUN_140fb6c30(nError);
+        return;
+    }
+    COutPacket packet(static_cast<int>(SendOp::LimitBreak), 0);
+    packet.WriteUInt8(1);
+    packet.WriteInt64(spItem->GetItemUid());
+    FUN_140710590(packet);
+}
+#endif  // !MS2_GMS2
 
 // @0x140fb7690
 void UIUnlimitedEnchantDialog::FUN_140fb7690(__int64 nUid)
@@ -440,7 +502,7 @@ void UIUnlimitedEnchantDialog::FUN_140fb7690(__int64 nUid)
     if (MS2Ptr<ASTileList> spBag = GetChild<ASTileList>("m_itemBag"))
     {
         spBag->Invoke("update");
-        reinterpret_cast<ASCoreList*>(spBag.operator->())->SetSelectedIndex(-1 /*GMS2 0*/);
+        reinterpret_cast<ASCoreList*>(spBag.operator->())->SetSelectedIndex(-1);
         spBag->vfunc_24(true);
         if (nSelected != 0xffffffff)
             reinterpret_cast<ASCoreList*>(spBag.operator->())->SetSelectedIndex(nSelected);

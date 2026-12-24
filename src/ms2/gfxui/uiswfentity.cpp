@@ -564,10 +564,21 @@ void UISwfEntity::vfunc_40()
 }
 MS2_REPLACE_METHOD(0x1422DC8B0, UISwfEntity, vfunc_40, 6, 0xA9AF6E37);
 
+
+#ifdef MS2_GMS2
+static __forceinline MS2Ptr<ASDisplayObject> gms2_CreateDisplayObject(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    return MS2Ptr<ASDisplayObject>(new ASDisplayObject(v, nMovieId));
+}
+#endif  // MS2_GMS2
 // @0x1422dc8c0
 void UISwfEntity::vfunc_41(const Scaleform::GFx::Value& root)
 {
+#ifndef MS2_GMS2
     m_30 = CreateDisplayObject(m_28, root);
+#else   // MS2_GMS2
+    m_30 = gms2_CreateDisplayObject(m_28, root);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1422DC8C0, UISwfEntity, vfunc_41, 99, 0xB253EB49);
 

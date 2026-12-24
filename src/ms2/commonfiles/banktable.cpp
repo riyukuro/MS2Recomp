@@ -44,6 +44,7 @@ CString Unk_ReadString(class Unk_XmlNode*, char const*, CString);   // C3: was F
 int Parse_14021bdc0(const CStringA& str);                                // enum value of a slot name (commonenum)
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140177de0 (CAtlArray<int>)
 
+#ifndef MS2_GMS2
 // The item record the table classifies (the same record FUN_14053f870 returns elsewhere).
 class Unk_BankItemSlot;
 class CItemData : public CPtred   // C3: member view for the former free stand-ins
@@ -60,6 +61,11 @@ public:
     int GetFirstGroupType() const;
 };
 
+#else   // MS2_GMS2
+#include "ms2/placeholder/citemdata.h"
+MS2Ptr<CItemData> FUN_14053f870(int nItemId);
+
+#endif  // !MS2_GMS2
 CLockCriticalSection* Unk_LockIdentity(CLockCriticalSection*); // identity (base-object constructor)
 // The scoped lock (clockcriticalsection.h; was the local Unk_1401b4ec0 class): locks on construction when asked,
 // unlocks on exit. This unit is the exe's copy of the by-reference ctor 0x1401b4ec0 and the dtor 0x1401b5120.
@@ -93,11 +99,19 @@ static CString s_sortNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", 
 // @0x1401b3c70
 CBankItemDefine::CBankItemDefine()
 {
+#ifndef MS2_GMS2
     m_nId = 0;
     m_nSlot = 0;
     m_nType = 0;
     m_nSubType = 0;
 }
+#else   // MS2_GMS2
+    m_nId = 0;
+    m_strSlot = "";
+    m_nType = 0;
+    m_nSubType = 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x1401b3ce0
 CBankItemDefine::~CBankItemDefine()
@@ -121,11 +135,25 @@ CBankData::~CBankData()
 {
 }
 
+
+#ifdef MS2_GMS2
+// The number list split, expanded here.
+static __forceinline void SplitNumbers(const CString& str, ATL::CAtlArray<int>& numbers, const char* pszDelim)
+{
+    int nPos = 0;
+    CString strToken = str.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        numbers.Add(atoi(strToken));
+        strToken = str.Tokenize(pszDelim, nPos);
+    }
+}
+#endif  // MS2_GMS2
 // @0x1401b3e30
 void CBankData::SetSlots(CStringA strList)
 {
     ATL::CAtlArray<int> ids;
-    XmlSplit(strList, ids, ",");
+    XmlSplit /*GMS2 SplitNumbers*/(strList, ids, ",");
     int nMax = CBankTable::GetInstance()->GetMaxId();
     for (unsigned i = 0; i < ids.GetCount(); i++)
     {
@@ -201,6 +229,7 @@ int CBankTable::FindBankId(int nItemId)
     MS2Ptr<CItemData> item = FUN_14053f870(nItemId);
     if (item == 0)
         return -1;
+#ifndef MS2_GMS2
     int nSlot = item->GetModelOrEmpty()->GetFirstGroupType();
     int nType = item->GetType();
     int nSubType = item->GetSubtype();
@@ -227,6 +256,35 @@ int CBankTable::FindBankId(int nItemId)
             break;
         }
     }
+#else   // MS2_GMS2
+    CString strSlot = item->model.GetFirstGroupName();
+    int nType = item->property.type;
+    int nSubType = item->property.subtype;
+    int nFound = -1;
+    if (Unk_LockGuard guard = m_lock)
+    {
+        __assume(0);
+    }
+    else
+    {
+        for (POSITION pos = m_defines.GetHeadPosition(); pos; m_defines.GetNext(pos))
+        {
+            DefinePtr def = m_defines.GetAt(pos);
+            if (def == 0)
+                continue;
+            if (strSlot.GetLength() > 0)
+            {
+                // the slot name of the row must begin with the first slot name of the item
+                if (def->m_strSlot.GetLength() <= 0 || def->m_strSlot.Find(strSlot) != 0)
+                    continue;
+            }
+            else if (nType != def->m_nType || nSubType != def->m_nSubType)
+                continue;
+            nFound = def->m_nId;
+            break;
+        }
+    }
+#endif  // !MS2_GMS2
     return nFound;
 }
 
@@ -243,6 +301,7 @@ int CBankTable::LoadItemDefine()
         Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml 형식이 잘못 되었습니다[<ms2> {0}]", strPath);
         return 0;
     }
+#ifndef MS2_GMS2
     for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("key")); pNode != 0; pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("key")))
     {
         DefinePtr def(new CBankItemDefine);
@@ -250,10 +309,37 @@ int CBankTable::LoadItemDefine()
         ReadSlotAttr(pNode, "slot", &def->m_nSlot);
         XmlGetAttr((class TiXmlElement*)(pNode), "type", def->m_nType);
         XmlGetAttr((class TiXmlElement*)(pNode), "subType", def->m_nSubType);
+#else   // MS2_GMS2
+    int nValue = 0;
+    CString strValue;
+    for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("key")); pNode != 0; pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("key")))
+    {
+        DefinePtr def(new CBankItemDefine);
+        XmlGetAttr(pNode, "id", nValue);
+        def->m_nId = nValue;
+        def->m_strSlot = Unk_ReadString((class Unk_XmlNode*)(pNode), "slot", CString(""));
+        XmlGetAttr(pNode, "type", nValue);
+        def->m_nType = nValue;
+        XmlGetAttr(pNode, "subType", nValue);
+        def->m_nSubType = nValue;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         Unk_CriticalSectionLock guard(m_lock, 1);
         m_defines.AddTail(def);
         if (def->m_nId > m_nMaxId)
             m_nMaxId = def->m_nId;
+#else   // MS2_GMS2
+        if (Unk_LockGuard guard = m_lock)
+        {
+            __assume(0);
+        }
+        else
+        {
+            m_defines.AddTail(def);
+            if (def->m_nId > m_nMaxId)
+                m_nMaxId = def->m_nId;
+        }
+#endif  // !MS2_GMS2
     }
     return 1;
 }
@@ -273,17 +359,41 @@ int CBankTable::LoadBankType()
         Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml 형식이 잘못 되었습니다[<ms2> {0}]", strPath);
         return 0;
     }
+
+#ifdef MS2_GMS2
+    int nValue = 0;
+#endif  // MS2_GMS2
     CString strStore;
     for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("bankType")); pNode != 0; pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("bankType")))
     {
         DataPtr data(new CBankData);
+#ifndef MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pNode), "id", reinterpret_cast<unsigned&>(data->m_nId));
         XmlGetAttr((class TiXmlElement*)(pNode), "useCash", data->m_nUseCash);
         XmlGetAttr((class TiXmlElement*)(pNode), "slotCount", data->m_nSlotCount);
+#else   // MS2_GMS2
+        XmlGetAttr(pNode, "id", nValue);
+        data->m_nId = nValue;
+        XmlGetAttr(pNode, "useCash", nValue);
+        data->m_nUseCash = nValue;
+        XmlGetAttr(pNode, "slotCount", nValue);
+        data->m_nSlotCount = nValue;
+#endif  // !MS2_GMS2
         strStore = Unk_ReadString((class Unk_XmlNode*)(pNode), "storeItemType", CString(""));
         data->SetSlots(CString(strStore));
+#ifndef MS2_GMS2
         Unk_CriticalSectionLock guard(m_lock, 1);
         m_banks.SetAt(data->m_nId, data);
+#else   // MS2_GMS2
+        if (Unk_LockGuard guard = m_lock)
+        {
+            __assume(0);
+        }
+        else
+        {
+            m_banks.SetAt(data->m_nId, data);
+        }
+#endif  // !MS2_GMS2
     }
     return 1;
 }
@@ -293,6 +403,7 @@ MS2_REPLACE_METHOD(0x1401B47A0, CBankTable, LoadBankType, 996, 0x0C2D6239);
 // @0x1401b4b90
 #undef MS2_THIS_FILE
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\tinyxmlhelper.h"
+#ifndef MS2_GMS2
 int ReadSlotAttr(TiXmlElement* pElem, const char* pszName, int* pnOut)
 {
     if (FALSE)
@@ -307,6 +418,7 @@ int ReadSlotAttr(TiXmlElement* pElem, const char* pszName, int* pnOut)
     *pnOut = Parse_14021bdc0(str);
     return nRead;
 }
+#endif  // !MS2_GMS2
 #undef MS2_THIS_FILE
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\banktable.cpp"
 

@@ -183,6 +183,7 @@
 #include <egmAnimation/AnimationService.h>   // C3: AnimationService::GetActorManager
 
 #ifdef MS2_GMS2
+#include <efd/ServiceManager.h>
 #include "ms2/placeholder/ascriptbind_gms2.h"
 #endif  // MS2_GMS2
 

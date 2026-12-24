@@ -128,6 +128,10 @@ public:
     int FUN_1418f1c70();                                    // 0x1418f1c70
     void PreviewSelectedCharacter();                                   // 0x1418f1cb0 preview the selected character
     void QuitAndDisconnect();                                   // 0x1418f1e90
+
+#ifdef MS2_GMS2
+    void QuitHere();
+#endif  // MS2_GMS2
     void FUN_1418f1f10();                                   // 0x1418f1f10
     void FUN_1418f1fd0();                                   // 0x1418f1fd0
     void SendCharacterManagementMode5(unsigned __int64 nId, const CStringW& str); // 0x1418f2030 send the rename of a character

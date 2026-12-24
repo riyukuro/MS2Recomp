@@ -140,6 +140,14 @@ public:
     void ClearAll();
 };
 
+#ifdef MS2_GMS2
+class UICommunityDialog : public UIObject { };
+MS2_GMS2_FIND_UI(UICommunityDialog*, FindCommunityDialog_x, UICommunityDialog, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_BreakDialog_x, T, int)
+#define FUN_140ae5990 FindCommunityDialog_x
+#define Unk_BreakDialog Unk_BreakDialog_x
+#endif  // MS2_GMS2
+
 // @0x141274d10
 int FUN_141274d10(MS2Ptr<UIDialog> pDlg)
 {
@@ -320,20 +328,24 @@ void /*GMS2 int*/ FUN_141275260(int nId, int a, int b)
 MS2_REPLACE(0x141275260, FUN_141275260, 105, 0x8556833F);
 
 // @0x1412752d0
-void /*GMS2 int*/ FUN_1412752d0(const CStringW& str, int a)
-{
 #ifndef MS2_GMS2
+void FUN_1412752d0(const CStringW& str, int a)
+{
     CStringW text = GetStringByKey(str);
     if (text.GetLength() == 0)
         return;
     ShowSystemNotice(text, a, 1);
+}
 #else   // MS2_GMS2
+// @gms 0x1409d8050 ?FUN_1412752d0@@YAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z
+int FUN_1412752d0(const CStringW& str, int a)
+{
     CStringW text = FUN_14028dfa0(str);
     if (text.GetLength() == 0)
         return 0;
-    return ShowSystemNotice(text, a, 1);
-#endif  // !MS2_GMS2
+    return ShowSystemNotice(text, a, nLog);
 }
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x1412752d0, FUN_1412752d0, 134, 0x4DC78C07);
 
 // @0x141275360
@@ -579,9 +591,13 @@ int GetItemUsableState(CItem* pItem)
     if (pItem == 0)
         return 0;
     int nKind = g_143ab2a90.GetItemUseError(pItem);
-    if (nKind == 2 || nKind == 3 || nKind == 5 || nKind == 6 || nKind == 10) {
+    if (nKind == 2 || nKind == 3 || nKind == 5 || nKind == 6 || nKind == 10 /*GMS2 9*/) {
         return 2;
+#ifndef MS2_GMS2
     } else if (nKind == 1 || nKind == 9) {
+#else   // MS2_GMS2
+    } else if (nKind == 1) {
+#endif  // !MS2_GMS2
         return 1;
     } else if (nKind == 7) {
         return 3;
@@ -725,6 +741,7 @@ struct Unk_Point2 { float m_x, m_y; public:
 };
 // the class's own unit defines s_instance / GetInstance out of line (explicit specializations): only declared here, so
 // this obj does not instantiate a second copy (LNK2005 in the full-exe link)
+#ifndef MS2_GMS2
 template<> class TSingleton<CameraMgr> { public: static CameraMgr* s_instance; static CameraMgr* GetInstance(); };
 class CameraMgr   // C3: member view for the former free stand-ins
 {
@@ -732,11 +749,37 @@ public:
     int FUN_140a18070();
     efd::Point3 FUN_140a17e10();
 };
+#else   // MS2_GMS2
+#include "ms2/client/ms2/camera.h"
+#include "ms2/client/ms2/cameramode.h"
+#endif  // !MS2_GMS2
 // CameraMgr::FUN_140a17e10 returns a Vector3 (12 bytes) by value. The type has a user ctor (never called here), so it
 // is returned through a hidden pointer and is not a /GS buffer.
 float GetMinDistance(void*);
 float FUN_141032e60(void*);
 float Floor(float);
+
+#ifdef MS2_GMS2
+// The current camera mode's values, 0 without a mode.
+static __forceinline efd::Point3 GetLookAtHere(CameraMgr* pCamera)
+{
+    if (pCamera->m_spMode.get())
+        return pCamera->m_spMode->FUN_1409f2540();
+    return efd::Point3::ZERO;
+}
+static __forceinline float GetDistanceHere(CameraMgr* pCamera)
+{
+    if (pCamera->m_spMode.get())
+        return pCamera->m_spMode->vfunc_15();
+    return 0.0f;
+}
+static __forceinline float GetVAngleHere(CameraMgr* pCamera)
+{
+    if (pCamera->m_spMode.get())
+        return pCamera->m_spMode->vfunc_22() * 180.0f / 3.1415927f;
+    return 0.0f;
+}
+#endif  // MS2_GMS2
 
 // @0x1412762d0
 float FUN_1412762d0(const NiPoint3& kPos)
@@ -751,20 +794,38 @@ float FUN_1412762d0(const NiPoint3& kPos)
     float fT;
     float fBase;
     float fZoom;
+#ifndef MS2_GMS2
     if (((class CameraMgr*)(void*)(TSingleton<CameraMgr>::GetInstance()))->FUN_140a18070() == 0)
         return 0.0f;
     efd::Point3 vOrigin = TSingleton<CameraMgr>::GetInstance()->FUN_140a17e10();
     fLength = reinterpret_cast<const Unk_Point2&>(static_cast<const efd::Point2&>(efd::Point2(vOrigin.x, vOrigin.y) - efd::Point2(kPos.x, kPos.y))).FUN_140affe70();
+#else   // MS2_GMS2
+    CameraMgr* pCamera = TSingleton<CameraMgr>::GetInstance();
+    if (pCamera->FUN_140a18070() == 0)
+        return 0.0f;
+    efd::Point3 vOrigin = GetLookAtHere(pCamera);
+    float fY = vOrigin.y - kPos.y;
+    float fX = vOrigin.x - kPos.x;
+    fLength = sqrtf(fY * fY + fX * fX);
+#endif  // !MS2_GMS2
     fBase = -40.0f;
     fRange = 70.0f;
+#ifndef MS2_GMS2
     fZoomRaw = GetMinDistance(TSingleton<CameraMgr>::GetInstance());
+#else   // MS2_GMS2
+    fZoomRaw = GetDistanceHere(pCamera);
+#endif  // !MS2_GMS2
     if (fLength <= fZoomRaw)
         fRatio = 1.0f;
     else
         fRatio = fZoomRaw / fLength;
     fZoom = fRatio;
     fMaxAngle = 90.0f;
+#ifndef MS2_GMS2
     fAngle = FUN_141032e60(TSingleton<CameraMgr>::GetInstance());
+#else   // MS2_GMS2
+    fAngle = GetVAngleHere(pCamera);
+#endif  // !MS2_GMS2
     fZero = 0.0f;
     fT = (std::max)(fZero, (std::min)(fAngle, fMaxAngle));
     return Floor((fBase + (fRange * fT) / 90.0f) * fZoom);
@@ -897,8 +958,14 @@ void AppendConsoleLine(MS2Ptr<Unk_GdTextArea> console, int nColor, const wchar_t
 MS2_REPLACE(0x141276880, AppendConsoleLine, 246, 0x4A32C7FC);
 
 // ---- filters ----------------------------------------------------------------------------------------------------------
+#ifndef MS2_GMS2
 class UITalkCinematic : public UISwfEntity { };
 UITalkCinematic* FindTalkCinematic(int nId) noexcept;
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uitalkcinematic.h"
+MS2_GMS2_FIND_UI(UITalkCinematic*, FindTalkCinematic_x, UITalkCinematic, int)
+#define FindTalkCinematic FindTalkCinematic_x
+#endif  // !MS2_GMS2
 
 // @0x141276980
 int IsNpcTalkAllowed()
@@ -1034,8 +1101,29 @@ int FUN_141276f80(Unk_CommandChat* pChat)
         }
     }
     if (DAT_143ab2914 < 0x32) {
+#ifndef MS2_GMS2
         int nRestricted = WorldService::GetInstance()->GetFieldData()->HasLimitContent(0x100);
         if (nRestricted != 0) {
+#else   // MS2_GMS2
+        // Survival: players in the game only chat normally or whisper, those who are out of it only whisper; squad and kind 11 chat are free.
+        if (WorldService::GetInstance()->GetFieldData()->IsSurvivalField()) {
+            PCBase* pPlayer = static_cast<PCBase*>(((class WorldService*)(void*)(WorldService::GetInstance()))->GetLocalPlayer());
+            if (pPlayer == 0)
+                return 0;
+            bool bAllowed = WorldService::GetInstance()->GetFieldData()->IsSquadField() && nKind == 7 || nKind == 0xb;
+            if (!bAllowed) {
+                if (pPlayer->IsDeadState() == 1 || pPlayer->FUN_140bac4d0() == 1) {
+                    if (nKind != 4) {
+                        FUN_1412751b0(GetStringCommonByKey(L"s_field_limit_content_chat"), 0xe);
+                        return 0;
+                    }
+                } else if (nKind != 0 && nKind != 4) {
+                    FUN_1412751b0(GetStringCommonByKey(L"s_field_limit_content_chat"), 0xe);
+                    return 0;
+                }
+            }
+        } else if (int nRestricted = WorldService::GetInstance()->GetFieldData()->HasLimitContent(0x100)) {
+#endif  // !MS2_GMS2
             FUN_1412751b0(GetStringCommonByKey(L"s_field_limit_content_chat"), 0x14);
             return 0;
         }
@@ -1141,6 +1229,10 @@ class Unk_IconItemData : public CItemData {
 };
 class Unk_SlotLapenTable* GetLapenshardTable();   // C3: was GetLapenshardTable
 
+#ifdef MS2_GMS2
+int GetItemKindOfId(unsigned nItemId);   // commonutil.cpp: the item id's third to fifth digit
+#endif  // MS2_GMS2
+
 CStringW GetLapenshardName(MS2Ptr<CItemData> item);
 CStringW FUN_141277b90(const CStringW& str);
 
@@ -1150,7 +1242,11 @@ CStringW GetItemNameText(MS2Ptr<CItemData> item)
     if (item.IsNull() != 0)
         return CStringW(L"");
     if (reinterpret_cast<Unk_IconItemData*>(item.operator->())->FUN_14053cbc0() != 0)
+#ifndef MS2_GMS2
         return TSingleton<CStringTable>::GetInstance()->FUN_141811980(8, reinterpret_cast<Unk_IconItemData*>(item.operator->())->GetEquipSubtype());
+#else   // MS2_GMS2
+        return TSingleton<CStringTable>::GetInstance()->FUN_141811980(8, GetItemKindOfId(item->model.id));
+#endif  // !MS2_GMS2
     if (reinterpret_cast<Unk_IconItemData*>(item.operator->())->IsLapenshardType() != 0)
         return GetLapenshardName(item);
     return GetIconCodeName(reinterpret_cast<Unk_IconItemData*>(item.operator->())->GetIconCode());

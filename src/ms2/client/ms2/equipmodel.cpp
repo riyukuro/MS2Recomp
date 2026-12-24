@@ -86,6 +86,31 @@
 #include "ms2/commonfiles/os.h"
 #include "ms2/client/ms2/multisceneupdater.h"   // MultiSceneUpdater::s_fTime, the engine's frame step
 
+#ifdef MS2_GMS2
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxPhysics.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
+#include "ms2/placeholder/clientconstants.h"
+#include "ms2/client/ms2/kfmmodel.h"
+#include "ms2/client/ms2/entityworldmanager.h"
+class Unk_PhysXSceneHandle { public: char m_pad[0x70]; NxScene* m_pScene; };
+class CPhysXHelper
+{
+public:
+    Unk_PhysXSceneHandle* GetScene(int nScene);
+    void SetEntityCollisionGroup(egf::Entity* pEntity, unsigned short nGroup, const NxGroupsMask* pMask, int bRefresh);
+};
+class CPonyTailPhysXHelper
+{
+public:
+    static void UpdateModelPhysXValues(class CEquipModel*, void const*);
+};
+#endif  // MS2_GMS2
+
 // ---- exe data ----
 #define DAT_143b01a60 (*(char*)&efd::Point3::ZERO)          // C3: was extern char DAT_143b01a60
 // 0x143ad2348 is s_strWillUpdatePos (constructed in .text$di 0x1400e8b40); the data_bss_game blob of that name never is
@@ -108,6 +133,10 @@ public:
 static WorldService* GetInstance();
 class Unk_WsC_GameObj* FindObjectById(int);
 void* GetLocalPlayer();
+
+#ifdef MS2_GMS2
+int FUN_141bc1670();    // number of player characters in the field
+#endif  // MS2_GMS2
 };
 class CEffectService // C3: member view for the former free stand-ins
 {
@@ -135,9 +164,34 @@ MS2Ptr<CEquipItem> GetEquipItemLayer0(int);
 class AvatarPC;
 class MyPC;
 namespace efd {
+#ifndef MS2_GMS2
 template <> PC* DynamicCast<PC, GameObject>(GameObject* p);
 template <> AvatarPC* DynamicCast<AvatarPC, GameObject>(GameObject* p);
 template <> MyPC* DynamicCast<MyPC, GameObject>(GameObject* p);
+#else   // MS2_GMS2
+// The type query at slot 5 with the class's id, expanded at each use.
+template <> inline PC* DynamicCast<PC, GameObject>(GameObject* p)
+{
+    void* pOut = 0;
+    if (p != 0 && (*(bool (***)(const void*, unsigned, void**))p)[5](p, 0x6200003, &pOut))
+        return (PC*)pOut;
+    return 0;
+}
+template <> inline AvatarPC* DynamicCast<AvatarPC, GameObject>(GameObject* p)
+{
+    void* pOut = 0;
+    if (p != 0 && (*(bool (***)(const void*, unsigned, void**))p)[5](p, 0x6200044, &pOut))
+        return (AvatarPC*)pOut;
+    return 0;
+}
+template <> inline MyPC* DynamicCast<MyPC, GameObject>(GameObject* p)
+{
+    void* pOut = 0;
+    if (p != 0 && (*(bool (***)(const void*, unsigned, void**))p)[5](p, 0x6200004, &pOut))
+        return (MyPC*)pOut;
+    return 0;
+}
+#endif  // !MS2_GMS2
 }
 class CMainSystem { public: double GetGameTime(); };   // C3: member view
 class CStateService { public: int GetCurrentSceneId(); };    // C3: member view
@@ -279,19 +333,19 @@ struct Unk_PartInfo
     int m_n2c;                      // +0x2c 1 for the mannequin / preview model
     char m_pad_30[0x18];
     int m_nSlot;                    // +0x48 index into the entity's per-slot attach points
-    char m_pad_4c[0xdc];
+    char m_pad_4c[0xdc /*GMS2 0xf4*/];
     char m_aLists[1];               // +0x128 std::vector<Unk_PartAttach>[] (0x18 bytes each)
 };
 MS2_CHECK_OFFSET(Unk_PartInfo, m_n24, 0x24);
 MS2_CHECK_OFFSET(Unk_PartInfo, m_nSlot, 0x48);
-MS2_CHECK_OFFSET(Unk_PartInfo, m_aLists, 0x128);
+MS2_CHECK_OFFSET(Unk_PartInfo, m_aLists, 0x128 /*GMS2 0x140*/);
 
 // The owner entity's per-slot attach points (FUN_140527870's result).
 struct Unk_EntityPoints
 {
     char m_pad_00[0x60 /*GMS2 0x40*/];
-    NiPoint3 m_aPos[2];             // +0x60 m_vPos
-    NiPoint3 m_aPos78[1];           // +0x78 the second point array
+    NiPoint3 /*GMS2 efd::Point3*/ m_aPos[2];             // +0x60 m_vPos
+    NiPoint3 /*GMS2 efd::Point3*/ m_aPos78[1];           // +0x78 the second point array
 };
 MS2_CHECK_OFFSET(Unk_EntityPoints, m_aPos78, 0x78 /*GMS2 0x58*/);
 
@@ -593,7 +647,11 @@ void FUN_141200390(CEquipModel* self, const CString& kName)
     ((class NiAVObject*)(void*)(pDummy))->SetLocalTransform(*reinterpret_cast<const NiTransform*>(&kXf));
     reinterpret_cast<WeaponAttachTransformNode*>(pDummy)->SetUseMovement(0);
     reinterpret_cast<WeaponAttachTransformNode*>(pDummy)->SetMode(0);
+#ifndef MS2_GMS2
     Unk_PartInfo* pInfo = (Unk_PartInfo*)FUN_141200ab0(self);
+#else   // MS2_GMS2
+    Unk_PartInfo* pInfo = (Unk_PartInfo*)self->m_unk_20;
+#endif  // !MS2_GMS2
     std::vector<Unk_PartAttach>& kList = ((std::vector<Unk_PartAttach>*)pInfo->m_aLists)[(unsigned)((class PC*)(void*)(pEnt))->GetGender()];
     std::vector<Unk_PartAttach>::iterator itCur;
     for (itCur = kList.begin(); itCur != kList.end(); ++itCur) {
@@ -686,9 +744,26 @@ bool FUN_141200ad0(CEquipModel* self)
 }
 
 // @0x141200b20
+#ifndef MS2_GMS2
 void CEquipModel::vfunc_31()
 {
 }
+#else   // MS2_GMS2
+// Not virtual here: the work of the animated model's version is done in the base class.
+void CEquipModel::vfunc_31()
+{
+    if (vfunc_9() == 0 || m_gms44 == 0)
+        return;
+    CKfmModel* pModel = efd::DynamicCast<CKfmModel>(this);
+    if (pModel == 0)
+        return;
+    NxGroupsMask kMask;
+    kMask.bits0 = 0; kMask.bits1 = 0; kMask.bits2 = 0; kMask.bits3 = 0;
+    ((class CPhysXHelper*)GetPhysXHelper())->SetEntityCollisionGroup(TSingleton<EntityWorldManager>::GetInstance()->FindEntity(pModel->GetEntityID()), 0, &kMask, 0);
+    if (((CItemData*)GetItemData(this))->FUN_14053cfd0() && ((Unk_PartInfo*)m_unk_20)->m_n24 != 0)
+        CPonyTailPhysXHelper::UpdateModelPhysXValues(this, (const char*)m_unk_20 + 0xd0);
+}
+#endif  // !MS2_GMS2
 
 // @0x141200b30
 void FUN_141200b30(CEquipModel* self)
@@ -769,7 +844,11 @@ void FUN_141200e30(CEquipModel* self, int bClear)
             pRoot->AttachChild((NiAVObject*)((void*)reinterpret_cast<efd::SmartPointer<NiAVObject>*>(&sp)->operator NiAVObject*()), true);
         }
     }
+#ifndef MS2_GMS2
     void* pEnt = GetOwnerPC(self);
+#else   // MS2_GMS2
+    void* pEnt = efd::DynamicCast<PC, GameObject>((GameObject*)(GetOwnerObject(self)));
+#endif  // !MS2_GMS2
     if (pEnt != 0) {
         MS2Ptr<CItem> spItem = EQUIP(self->m_spOwner)->GetItem();
         if (((void*)((MS2Ptr<CItem>*)(void*)(&spItem))->get()) != 0)
@@ -906,6 +985,7 @@ void CEquipModel::vfunc_32(int n)
 }
 
 // Name of the entity class the model's entity is created from.
+#ifndef MS2_GMS2
 // @0x141201780
 efd::utf8string CEquipModel::FUN_141201780()
 {
@@ -928,6 +1008,41 @@ efd::utf8string CEquipModel::FUN_141201780()
     }
     return efd::utf8string("MS2EquipItemNoPhysX");
 }
+#else   // MS2_GMS2
+// The global client also picks the plain model for the other players while the field is not crowded: below a number
+// of players, and below a number of actors and joints in the second physics scene.
+// @0x141201780
+efd::utf8string CEquipModel::FUN_141201780()
+{
+    void* pEnt = GetOwnerObject(this);
+    if (pEnt != 0) {
+        if (FUN_1412041d0(pEnt) != 0 || efd::DynamicCast<AvatarPC, GameObject>((GameObject*)(pEnt)) != 0)
+            return efd::utf8string("MS2MannequinEquipItem");
+        if (efd::DynamicCast<MyPC, GameObject>((GameObject*)(pEnt)) != 0)
+            return efd::utf8string("MS2EquipItem");
+    }
+    static int s_nMaxUsers = *Client::Constants::GetInstance()->UsingNoPhysXModelUserCount.Get();
+    static int s_nMaxActors = *Client::Constants::GetInstance()->UsingNoPhysXModelActorCount.Get();
+    static int s_nMaxJoints = *Client::Constants::GetInstance()->UsingNoPhysXModelJointCount.Get();
+    if (WorldService::GetInstance()->FUN_141bc1670() > s_nMaxUsers)
+        return efd::utf8string("MS2EquipItemNoPhysX");
+    int nActors = 0;
+    int nJoints = 0;
+    Unk_PhysXSceneHandle* pHandle = ((class CPhysXHelper*)GetPhysXHelper())->GetScene(1);
+    if (pHandle != 0) {
+        NxScene* pScene = pHandle->m_pScene;
+        if (pScene != 0) {
+            NxSceneStats kStats;
+            pScene->getStats(kStats);
+            nActors = kStats.numActors;
+            nJoints = kStats.numJoints;
+        }
+    }
+    if (nActors > s_nMaxActors || nJoints > s_nMaxJoints)
+        return efd::utf8string("MS2EquipItemNoPhysX");
+    return efd::utf8string("MS2EquipItem");
+}
+#endif  // !MS2_GMS2
 
 // First attached scene object (the model's root), or NULL.
 // @0x1412018c0
@@ -1290,7 +1405,11 @@ void CreateAttachNode(CEquipModel* self, CString* pName)
         pHost->AttachChild((NiAVObject*)pNew, false);
         (*reinterpret_cast<efd::SmartPointer<NiNode>*>(NODE(self)) = (NiNode*)(void*)(pNew));
     } else {
+#ifndef MS2_GMS2
         CString kNode((nType == 4) ? "Weapon_Attach_TransformLH" : "Weapon_Attach_TransformRH");
+#else   // MS2_GMS2
+        CString kNode = "Weapon_Attach_Transform" + self->FUN_141202940();
+#endif  // !MS2_GMS2
         void* pNew = new (efd::MemHint((efd::MemHint::Bits)0)) WeaponAttachTransformNode;
         {
             NiFixedString fs2(kNode);
@@ -1420,7 +1539,7 @@ CString CEquipModel::FUN_141203830()
         return CString("");
     if (!spData->model.IsWeapon())
         return CString("");
-    if (spData->property.skinType != 0) {
+    if (spData->property.skin != 0) {
         PC* pOwner = EQUIP(m_spOwner)->GetPC();
         if (pOwner != 0) {
             MS2Ptr<CEquipItem> spPart = pOwner->GetEquipItemLayer0(spItem->FUN_140527a20());
@@ -1435,7 +1554,7 @@ CString CEquipModel::FUN_141203830()
                     return CString("");
                 int nShape = spData->effect.enchantShape;
                 if (nShape >= 100)
-                    return spPartItem->FUN_140529f60(spData->GetEquipSubtype(), spPartItem->GetEnchantLevel(), spPartItem->GetPlusLevel(), nShape);
+                    return spPartItem->FUN_140529f60(spData->model.category, spPartItem->GetEnchantLevel(), spPartItem->GetPlusLevel(), nShape);
                 return spPartItem->GetEnchantNif();
             }
         }
@@ -1487,6 +1606,7 @@ void FUN_141203e60(CEquipModel* self)
             pParent->DetachChild((NiAVObject*)((void*)reinterpret_cast<efd::SmartPointer<NiAVObject>*>(&sp)->operator NiAVObject*()));
     }
     self->m_unk_f8.clear();
+#ifndef MS2_GMS2
     void* pEnt = GetOwnerPC(self);
     if (pEnt != 0) {
         MS2Ptr<CItem> spItem = EQUIP(self->m_spOwner)->GetItem();
@@ -1494,6 +1614,7 @@ void FUN_141203e60(CEquipModel* self)
             ((CEquipment*)((class PC*)(void*)(pEnt))->GetEquipment())->FUN_1411e9fa0(((class CItem*)(void*)(spItem.operator->()))->FUN_140527a20(), self->GetPartName(),
                           ((class CItem*)(void*)(spItem.operator->()))->HasSkin(), ((class CItemData*)(void*)(((void*)((class CItem*)(void*)(spItem.operator->()))->GetData())))->FUN_14053d2b0());
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x1412041d0

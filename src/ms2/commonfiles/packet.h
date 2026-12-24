@@ -8,6 +8,12 @@
 
 CStringW FUN_14016a730(const char*, int);
 
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_PACKET_WSTR
+#define MS2_GMS2_PACKET_WSTR __declspec(noinline)      // __forceinline in the units whose image expands WriteUnicodeString (unitdefs)
+#endif
+#endif  // MS2_GMS2
+
 // Encoded size of a value (the argument is only used for strings).
 inline int FUN_14020abc0(const unsigned char&) { return 1; }                          // @0x14020abc0
 inline int GetInt16Size(const short&) { return 2; }                                  // @0x14020abd0
@@ -125,7 +131,7 @@ inline void COutPacket::WriteString(const CString& value)
     m_nLength += StoreString(text, (unsigned char*)&m_aBuffer[0] + m_nLength);
 }
 // @0x14020b1e0
-inline void COutPacket::WriteUnicodeString(const CStringW& value)
+inline /*GMS2 inline MS2_GMS2_PACKET_WSTR*/ void COutPacket::WriteUnicodeString(const CStringW& value)
 {
     CStringW text = value;
     if (text.GetLength() > 0xffff) text = text.Left(0xffff);

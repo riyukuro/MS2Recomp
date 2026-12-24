@@ -283,6 +283,15 @@ CKeyTable::CKeyTable()
 // @0x141428a70
 CKeyTable::~CKeyTable()
 {
+
+#ifdef MS2_GMS2
+    m_18.RemoveAll();
+    m_keys.RemoveAll();
+    m_keysBackup.RemoveAll();
+    m_actionKeys.RemoveAll();
+    m_d8.RemoveAll();
+    m_settings.RemoveAll();
+#endif  // MS2_GMS2
 }
 
 // @0x141428bb0
@@ -622,6 +631,20 @@ void CKeyTable::FUN_14142a8b0(__int64 nAction)
 }
 MS2_REPLACE_METHOD(0x14142A8B0, CKeyTable, FUN_14142a8b0, 85, 0x3BC4C506);
 
+
+#ifdef MS2_GMS2
+// The packed key pair as the callers build it: the bytes stay in a register.
+static __forceinline unsigned* MakeCombineKeyHere(unsigned* pOut, int nFirst, int nSecond, int nMode)
+{
+    union { unsigned int value; struct { unsigned char low, high, mode, pad; } bytes; } packed;
+    packed.bytes.pad = 0;
+    packed.bytes.mode = nMode;
+    packed.bytes.high = (nFirst - 0x91) & 0xff;
+    packed.bytes.low = (nSecond - 0x91) & 0xff;
+    *pOut = packed.value;
+    return pOut;
+}
+#endif  // MS2_GMS2
 // @0x14142a910
 void CKeyTable::InitKeys()
 {
@@ -640,7 +663,7 @@ void CKeyTable::InitKeys()
             if (nSecond >= 0x96 && nSecond <= 0x99)
                 continue;
             unsigned nCombo;
-            MakeCombineKey(&nCombo, nFirst, nSecond, 0xf0);
+            MakeCombineKey /*GMS2 MakeCombineKeyHere*/(&nCombo, nFirst, nSecond, 0xf0);
             CStringW strName = CreateCombineKeyString(nFirst, nSecond);
             m_keys.SetAt(nCombo, new stKeyData(strName));
             nCount++;
@@ -648,7 +671,7 @@ void CKeyTable::InitKeys()
         for (int nSecond = 0xa3; nSecond < 0xb3; nSecond++)
         {
             unsigned nCombo;
-            MakeCombineKey(&nCombo, nFirst, nSecond, 0xf1);
+            MakeCombineKey /*GMS2 MakeCombineKeyHere*/(&nCombo, nFirst, nSecond, 0xf1);
             CStringW strName = CreateCombineKeyString(nFirst, nSecond);
             m_keys.SetAt(nCombo, new stKeyData(strName));
             nCount++;
@@ -1040,6 +1063,11 @@ MS2_REPLACE_METHOD(0x14142C0C0, CKeyTable, IsSkillKeyDown, 415, 0x7B9191EF);
 // @0x14142c270
 int CKeyTable::IsActionKeyDown(int nAction)
 {
+
+#ifdef MS2_GMS2
+    if (m_blockedActions.find(nAction) != m_blockedActions.end())
+        return 0;
+#endif  // MS2_GMS2
     __int64 nCode = nAction;
     POSITION pos = m_actionKeys.FindFirstWithKey(nCode);
     while (pos != 0)
@@ -1082,6 +1110,11 @@ MS2_REPLACE_METHOD(0x14142C300, CKeyTable, IsSkillKeyPressed, 412, 0x9817887F);
 // @0x14142c4b0
 int CKeyTable::IsActionKeyPressed(int nAction)
 {
+
+#ifdef MS2_GMS2
+    if (m_blockedActions.find(nAction) != m_blockedActions.end())
+        return 0;
+#endif  // MS2_GMS2
     __int64 nCode = nAction;
     POSITION pos = m_actionKeys.FindFirstWithKey(nCode);
     while (pos != 0)
@@ -1097,6 +1130,11 @@ MS2_REPLACE_METHOD(0x14142C4B0, CKeyTable, IsActionKeyPressed, 135, 0xBC98637E);
 // @0x14142c540
 int CKeyTable::IsActionKeyReleased(int nAction)
 {
+
+#ifdef MS2_GMS2
+    if (m_blockedActions.find(nAction) != m_blockedActions.end())
+        return 0;
+#endif  // MS2_GMS2
     __int64 nCode = nAction;
     POSITION pos = m_actionKeys.FindFirstWithKey(nCode);
     while (pos != 0)
@@ -1440,7 +1478,11 @@ int CKeyTable::GetKeySkillId(stKeyData* pKey)
             FUN_141275260(0x888, 1, 1);
             return 0;
         }
+#ifndef MS2_GMS2
         return pKey->m_nSlot;
+#else   // MS2_GMS2
+        return SkillDataTable::GetWeaponSkillId(pKey->m_nSlot);
+#endif  // !MS2_GMS2
     }
     else if (pKey->m_nType == 2)
     {
@@ -2289,7 +2331,7 @@ void CKeyTable::FUN_1414307a0()
         for (size_t j = 0; j < m_200.GetCount(); j++)
         {
             unsigned nCombo;
-            MakeCombineKey(&nCombo, m_220[i], m_200[j], 0xf0);
+            MakeCombineKey /*GMS2 MakeCombineKeyHere*/(&nCombo, m_220[i], m_200[j], 0xf0);
             m_240.Add((Unk_MyPCKeyId)nCombo);
         }
     }
@@ -2369,12 +2411,20 @@ MS2_REPLACE_METHOD(0x141430D30, CKeyTable, FUN_141430d30, 309, 0x36A93CDE);
 // @0x141430e70
 unsigned* CKeyTable::MakeCombineKey(unsigned* pOut, int nFirst, int nSecond, int nMode)
 {
+#ifndef MS2_GMS2
     union { unsigned int value; struct { unsigned char low, high, mode, pad; } bytes; } packed;
     packed.bytes.pad = 0;
     packed.bytes.mode = nMode;
     packed.bytes.high = (nFirst - 0x91) & 0xff;
     packed.bytes.low = (nSecond - 0x91) & 0xff;
     *pOut = packed.value;
+#else   // MS2_GMS2
+    unsigned char* pBytes = reinterpret_cast<unsigned char*>(pOut);
+    pBytes[3] = 0;
+    pBytes[2] = nMode;
+    pBytes[1] = (nFirst - 0x91) & 0xff;
+    pBytes[0] = (nSecond - 0x91) & 0xff;
+#endif  // !MS2_GMS2
     return pOut;
 }
 MS2_REPLACE_METHOD(0x141430E70, CKeyTable, MakeCombineKey, 93, 0x06A76195);
@@ -2432,7 +2482,7 @@ void CKeyTable::FUN_1414310f0(int nKey, int nOtherKey, __int64 nAction, __int64 
         int nSecond;
         SplitCombineKey(nCombo, &nFirst, &nSecond);
         unsigned nNewCombo;
-        MakeCombineKey(&nNewCombo, nOtherKey, nSecond, 0xf0);
+        MakeCombineKey /*GMS2 MakeCombineKeyHere*/(&nNewCombo, nOtherKey, nSecond, 0xf0);
         int nSlot = GetSkillIdByKey(nCombo);
         aCombos.Add((Unk_MyPCKeyId)nNewCombo);
         aSlots.Add(nSlot);
@@ -2450,7 +2500,7 @@ void CKeyTable::FUN_1414310f0(int nKey, int nOtherKey, __int64 nAction, __int64 
             int nSecond;
             SplitCombineKey(nCombo, &nFirst, &nSecond);
             unsigned nNewCombo;
-            MakeCombineKey(&nNewCombo, nKey, nSecond, 0xf0);
+            MakeCombineKey /*GMS2 MakeCombineKeyHere*/(&nNewCombo, nKey, nSecond, 0xf0);
             int nSlot = GetSkillIdByKey(nCombo);
             aOtherCombos.Add((Unk_MyPCKeyId)nNewCombo);
             aOtherSlots.Add(nSlot);
@@ -2485,7 +2535,7 @@ void CKeyTable::FUN_1414316e0(int nKey, __int64 nAction)
     {
         Unk_MyPCKeyId nSecond = m_200[i];
         unsigned nCombo;
-        MakeCombineKey(&nCombo, nKey, nSecond, 0xf0);
+        MakeCombineKey /*GMS2 MakeCombineKeyHere*/(&nCombo, nKey, nSecond, 0xf0);
         FUN_141431c80(nCombo, 2, 0, 0, 2, 1);
     }
 }
@@ -2704,8 +2754,10 @@ MS2_REPLACE_METHOD(0x1414321F0, CKeyTable, RebuildActionKeyMaps, 354, 0xEBF564A2
 // @0x141432360
 void CKeyTable::FUN_141432360(int nSkillId)
 {
+#ifndef MS2_GMS2
     if (nSkillId == 0)
         return;
+#endif  // !MS2_GMS2
     MS2Ptr<SkillData> spSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
     if (spSkill.get())
     {

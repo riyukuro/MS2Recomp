@@ -2323,10 +2323,7 @@ int ModelPart::Load(TiXmlElement* pElem)
             efd::Point3 ptRotation;
             ParseVector3(strPosition, ptPosition);
             ParseVector3(strRotation, ptRotation);
-            ModelDecalCustom custom;
-            custom.position = *(ModelFloat3*)&ptPosition;
-            custom.rotation = *(ModelFloat3*)&ptRotation;
-            custom.icon = strIcon;
+            ModelDecalCustom custom = { ptPosition, ptRotation, strIcon };
             customs.Add(custom);
         }
     }
@@ -2479,10 +2476,7 @@ int ModelDecal::Read(TiXmlElement* pElem)
             efd::Point3 ptRotation;
             ParseVector3(strPosition, ptPosition);
             ParseVector3(strRotation, ptRotation);
-            ModelDecalCustom custom;
-            custom.position = *(ModelFloat3*)&ptPosition;
-            custom.rotation = *(ModelFloat3*)&ptRotation;
-            custom.icon = strIcon;
+            ModelDecalCustom custom = { ptPosition, ptRotation, strIcon };
             customs.Add(custom);
         }
     }
@@ -2914,12 +2908,14 @@ bool ItemLimit::IsJobAllowed(int nJob)
     return jobLimit.IsEmpty();
 }
 
-// @gms 0x1403506e0 ?IsJobRecommended@ItemLimit@@QEAAHH@Z
-int ItemLimit::IsJobRecommended(int nJob)
+// @gms 0x1403506e0 ?IsJobRecommended@ItemLimit@@QEAA_NH@Z
+bool ItemLimit::IsJobRecommended(int nJob)
 {
     if (recommendJobs.find(0) != recommendJobs.end())
-        return 1;
-    return recommendJobs.find(nJob) != recommendJobs.end();
+        return true;
+    if (recommendJobs.find(nJob) != recommendJobs.end())
+        return true;
+    return false;
 }
 
 // @gms 0x140350770 ?HasJobLimit@ItemLimit@@QEAA_NXZ
@@ -2985,8 +2981,8 @@ unsigned ItemLimit::GetRecommendJobMask()
     if (recommendJobs.find(0) != recommendJobs.end())
         return 0xfff;
     unsigned nFlags = 0;
-    for (int nJob : recommendJobs)
-        nFlags |= FUN_1402227e0(nJob, 0);
+    for (std::set<int>::iterator it = recommendJobs.begin(); it != recommendJobs.end(); ++it)
+        nFlags |= FUN_1402227e0(*it, 0);
     return nFlags;
 }
 
@@ -3135,9 +3131,9 @@ int ItemMutation::Load(TiXmlElement* pElem)
 // ---- ItemModelHead ------------------------------------------------------------------------------------------------------
 // @gms 0x140351080 ??0ItemModelHead@@QEAA@XZ
 ItemModelHead::ItemModelHead()
-    : color(0), colordetail(0), defaultColorIndex(-1)
+    : color(0), colordetail(0), hairPony(0), hairScale(0), decalScale(0), decalRotation(0), decalTranslation(0), capScale(0),
+      attach(0), xrotation(0), yrotation(0), zrotation(0), colorPalette(0), defaultColorIndex(-1)
 {
-    memset(&hairPony, 0, 0x2c);
     memset(&ch0, 0, 0xc);
 }
 
@@ -3281,7 +3277,7 @@ int ItemProperty::Load(TiXmlElement* pElem)
         XmlGetAttr(p, "skin", skin);
         XmlGetAttr(p, "skinType", skinType);
         XmlGetAttr(p, "slotMax", slotMax);
-        slotMax = min(slotMax, 99999u);
+        slotMax = slotMax > 99999 ? 99999 : slotMax;
         XmlQueryValue(p, "type", type);
         XmlQueryValue(p, "subtype", subtype);
         XmlQueryValue(p, "itemGroup", itemGroup);
@@ -3409,12 +3405,17 @@ void ItemProperty::SetFunctionTags(CStringW strTags)
 {
     functionTags.clear();
     std::vector<CStringW> tags;
-    int nPos = 0;
-    CStringW strToken = strTags.Tokenize(L",", nPos);
-    while (!strToken.IsEmpty())
     {
-        tags.push_back(strToken);
-        strToken = strTags.Tokenize(L",", nPos);
+        int nPos = 0;
+        CStringW strToken = strTags.Tokenize(L",", nPos);
+        while (!strToken.IsEmpty())
+        {
+            {
+                CStringW strTag(strToken);
+                tags.push_back(strTag);
+            }
+            strToken = strTags.Tokenize(L",", nPos);
+        }
     }
     for (unsigned i = 0; i < tags.size(); i++)
     {
@@ -3434,14 +3435,15 @@ CStringW ItemProperty::GetFunctionTags()
 {
     if (functionTags.empty())
         return L"";
-    CStringW strTags;
     int nLast = (int)functionTags.size() - 1;
-    for (int nTag : functionTags)
+    std::set<int>::iterator it = functionTags.begin();
+    CStringW strTags;
+    for (; it != functionTags.end(); ++it)
     {
         if (nLast == 0)
-            strTags += StringFormat(L"{0}", GetFunctionTagName(nTag));
+            strTags += StringFormat(L"{0}", GetFunctionTagName(*it));
         else
-            strTags += StringFormat(L"{0},", GetFunctionTagName(nTag));
+            strTags += StringFormat(L"{0},", GetFunctionTagName(*it));
     }
     return strTags;
 }
@@ -3826,10 +3828,10 @@ int ItemTool::Load(TiXmlElement* pElem)
 
 // @gms 0x140353ed0 ??0ItemOptionData@@QEAA@XZ
 ItemOptionData::ItemOptionData()
-    : optionLevelFactor(1.0f), unknown4(0), optionRandom(0)
+    : optionLevelFactor(1.0f), unknown4(0), optionRandom(0), unknown2c(0), optionID(0), constantID(0), staticID(0), randomID(0),
+      titleID(0), unknown44(0), unknown48(0), unknown4c(0), unknown50(0), unknown54(0)
 {
     memset(&makeType, 0, 0x20);
-    memset(&unknown18[5], 0, 0x2c);
 }
 
 // @gms 0x140353f10 ?Load@ItemOptionData@@QEAAHPEAVTiXmlElement@@@Z
@@ -3838,7 +3840,7 @@ int ItemOptionData::Load(TiXmlElement* pElem)
     TiXmlElement* p = FirstChild(pElem, "option");
     if (p != 0)
     {
-        int aMakeType[3];
+        int aMakeType[10];                                          // three are used, the frame has room for ten
         XmlGetAttr(p, "title", titleID);
         XmlGetAttr(p, "static", staticID);
         XmlGetAttr(p, "random", randomID);
@@ -4001,17 +4003,22 @@ int ItemShop::Load(TiXmlElement* pElem)
 // @gms 0x1403544e0 ?GetFunctionTagName@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z
 CStringW GetFunctionTagName(int nTag)
 {
-    if (nTag == 0)
-        return L"";
-    if (nTag != 1)
-        return L"";
-    return L"piece";
+    const wchar_t* pszName = L"";
+    switch (nTag)
+    {
+    case 0:
+        break;
+    case 1:
+        pszName = L"piece";
+        break;
+    }
+    return pszName;
 }
 
 // @gms 0x140354530 ?GetFunctionTagByName@@YAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 int GetFunctionTagByName(const CStringW& strName)
 {
-    if (!strName.IsEmpty() && strName == L"piece")
+    if (!strName.IsEmpty() && strName.CompareNoCase(L"piece") == 0)
         return 1;
     return 0;
 }

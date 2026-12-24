@@ -11,10 +11,13 @@
 
 class TiXmlElement;
 enum SkillCompareSign;
-SkillCompareSign ParseCompareSign(const CString& str);
 
 namespace skill
 {
+    SkillCompareSign ParseCompareSign(CString str);         // Equals, Less, LessEquals, Greater, GreaterEquals; else never
+    // Splits "1,2,{3,4}" at the commas, the text in braces is one part.
+    void SplitBraces(const CString& str, ATL::CAtlArray<CString>* pOut);
+
     // The number of actors in a range around the actor.
     class CompareRange : public IDataCheck
     {
@@ -24,10 +27,10 @@ namespace skill
         int Load(TiXmlElement* pElem);
 
         bool m_bEnabled;                                    // +0x08 a range and a compare sign are given
-        int m_nCheckRange;                                  // +0x0c
-        int m_nCheckMinRange;                               // +0x10
-        int m_nInRangeCount;                                // +0x14
-        int m_nFriendly;                                    // +0x18
+        unsigned m_nCheckRange;                             // +0x0c
+        unsigned m_nCheckMinRange;                          // +0x10
+        unsigned m_nInRangeCount;                           // +0x14
+        unsigned m_nFriendly;                               // +0x18
         SkillCompareSign m_eCountSign;                      // +0x1c
     };
     MS2_GMS2_CHECK_SIZE(CompareRange, 0x20);
@@ -64,6 +67,7 @@ namespace skill
         ~SubConditionTarget();
         virtual int vfunc_0();
         int Load(TiXmlElement* pElem);
+        int HasCondition() const;                           // any condition is given
 
         ATL::CAtlArray<unsigned> m_arrHasBuffID;            // +0x08
         int m_nMultiHasBuffID;                              // +0x28 every id of the list is wanted
@@ -80,17 +84,17 @@ namespace skill
         CString m_strNpcRace;                               // +0x128
         std::set<int> m_setNpcRace;                         // +0x130
         std::set<int> m_setNpcRank;                         // +0x140
-        std::set<int> m_setNpcID;                           // +0x150
-        int m_nHasSkillID;                                  // +0x160
+        std::set<unsigned> m_setNpcID;                      // +0x150
+        unsigned m_nHasSkillID;                             // +0x160
         unsigned short m_nHasSkillLevel;                    // +0x164
-        ATL::CRBTree<unsigned, unsigned> m_eventSkillID;    // +0x168
-        ATL::CRBTree<unsigned, unsigned> m_eventIgnoreSkillID;  // +0x198
-        ATL::CRBTree<unsigned, unsigned> m_eventEffectID;   // +0x1c8
+        ATL::CAtlList<unsigned> m_eventSkillID;             // +0x168
+        ATL::CAtlList<unsigned> m_eventIgnoreSkillID;       // +0x198
+        ATL::CAtlList<unsigned> m_eventEffectID;            // +0x1c8
         int m_nIgnoreOwnerEvent;                            // +0x1f8
         ATL::CAtlArray<int> m_arrRequireState;              // +0x200
         ATL::CAtlArray<int> m_arrRequireSubState;           // +0x220
         ATL::CAtlArray<int> m_arrRequireMasteryType;        // +0x240
-        ATL::CAtlArray<int> m_arrRequireMasteryValue;       // +0x260
+        ATL::CAtlArray<unsigned> m_arrRequireMasteryValue;  // +0x260
     };
     MS2_GMS2_CHECK_SIZE(SubConditionTarget, 0x280);
 

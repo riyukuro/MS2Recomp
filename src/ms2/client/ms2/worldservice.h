@@ -301,7 +301,11 @@ public:
     void RemoveCallback(void* p);                        // m_048.erase(p) if present
     int FUN_141bc32b0();                                // return m_398
     unsigned FUN_141bc1640();                           // m_148 COMDAT 0x141bfe6b0
+#ifndef MS2_GMS2
     void FUN_141bc1670();                               // m_118 COMDAT 0x141bfe6c0
+#else   // MS2_GMS2
+    int FUN_141bc1670();                                // number of player characters (m_118)
+#endif  // !MS2_GMS2
     void FUN_141bc16a0();                               // m_348 COMDAT 0x141bf7c40
     void FUN_141bc6f60(int a804, int a800, int a808);
     void FUN_141bc70f0();                               // empty
@@ -669,12 +673,12 @@ public:
     bool m_2e0;                                         // +0x2e0
     std::map<unsigned __int64, Unk_WsV2e8> m_2e8;         // +0x2e8 0x141bf30b0 / 0x141bf5d30
     ATL::CAtlMap<unsigned __int64, Unk_WsV2f8> m_2f8;    // +0x2f8 0x141befad0 / 0x141bf4b30
-    Unk_WsNiPtr<CWireframeManager> m_340;               // +0x340 0x141bf1020 / 0x141bf54e0 (OnInit: new CWireframeManager)
 #ifndef MS2_GMS2
-    Unk_WsNiPtr<Unk_WsElem> m_348;                      // +0x348 0x141bf0f90 / 0x141bf5470 TYPE?
+    Unk_WsNiPtr<CWireframeManager> m_340;               // +0x340 0x141bf1020 / 0x141bf54e0 (OnInit: new CWireframeManager)
 #else   // MS2_GMS2
-    static Unk_WsNiPtr<Unk_WsElem> m_348;   // not a member in GMS2
+    static Unk_WsNiPtr<CWireframeManager> m_340;   // not a member in GMS2
 #endif  // !MS2_GMS2
+    Unk_WsNiPtr<Unk_WsElem> m_348;                      // +0x348 0x141bf0f90 / 0x141bf5470 TYPE?
     ATL::CAtlMap<unsigned, Unk_WsV350> m_350;            // +0x350 0x141bef260 / 0x141bf4980
     int m_398;                                          // +0x398
     ATL::CAtlMap<unsigned, Unk_WsV3a0> m_3a0;            // +0x3a0 0x141bef710 / 0x141bf4a70

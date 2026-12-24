@@ -412,7 +412,7 @@ MS2_REPLACE(0x140627B50, FUN_140627b50, 35, 0xCFF64D85);
 // @0x140627b80
 int FUN_140627b80(int nA, unsigned nWanted)
 {
-    nWanted = nWanted < FUN_1406198a0(10000, *(float*)((char*)((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())) + 0x90fc)) ? nWanted : FUN_1406198a0(10000, *(float*)((char*)((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())) + 0x90fc));
+    nWanted = nWanted < FUN_1406198a0(10000, *(float*)((char*)((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())) + 0x90fc /*GMS2 0x98ec*/)) ? nWanted : FUN_1406198a0(10000, *(float*)((char*)((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())) + 0x90fc /*GMS2 0x98ec*/));
     unsigned nResult = (unsigned)FUN_140482050(nA, nWanted);
     return nResult < 1 ? 1 : nResult;
 }
@@ -3054,10 +3054,10 @@ bool CanDestroyItem(MS2Ptr<CItem> spItem)
 {
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->CanDestroy() == 0)
         return false;
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->FUN_140622750() == 0)
         return false;
     CItemEnchantInfo* pEnchant = spItem->GetStatus()->GetEnchant();
@@ -3072,10 +3072,10 @@ bool FUN_140633840(MS2Ptr<CItem> spItem)
 {
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->IsSellable() == 0)
         return false;
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->CheckGemsShopSellable() == 0)
         return false;
     return true;
@@ -3087,10 +3087,10 @@ bool FUN_140633930(MS2Ptr<CItem> spItem)
 {
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->FUN_140635580() == 0)
         return false;
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->FUN_140622780() == 0)
         return false;
     return true;
@@ -3110,10 +3110,10 @@ bool FUN_140633a90(MS2Ptr<CItem> spItem)
 {
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->HasTradeCountLeft() == 0)
         return false;
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->CheckNoBoundGem() == 0)
         return false;
     return true;
@@ -3133,10 +3133,10 @@ bool FUN_140633bf0(MS2Ptr<CItem> spItem)
 {
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->CanBreak() == 0)
         return false;
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->CheckGemsBreakable() == 0)
         return false;
     return true;
@@ -3156,10 +3156,10 @@ bool FUN_140633d50(MS2Ptr<CItem> spItem)
 {
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->CanRegisterMeratMarket() == 0)
         return false;
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->CheckGemsMeratMarketRegistrable() == 0)
         return false;
     return true;
@@ -3172,13 +3172,13 @@ bool /*GMS2 __declspec(noinline) bool*/ FUN_140633e40(MS2Ptr<CItem> spItem, int*
     *pReason = 0;
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->FUN_140635590() == 0)
     {
         *pReason = 1;
         return false;
     }
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->FUN_140622790() == 0)
     {
         *pReason = 2;
@@ -3200,13 +3200,13 @@ bool FUN_140633fb0(MS2Ptr<CItem> spItem, int* pReason)
     *pReason = 0;
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->CanListOnBlackMarket() == 0)
     {
         *pReason = 1;
         return false;
     }
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->FUN_1406227f0() == 0)
     {
         *pReason = 2;
@@ -3228,13 +3228,13 @@ bool FUN_140634120(MS2Ptr<CItem> spItem, int* pReason)
     *pReason = 0;
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->FUN_140635870() == 0)
     {
         *pReason = 1;
         return false;
     }
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->CheckNoLockedGem() == 0)
     {
         *pReason = 2;
@@ -3262,13 +3262,13 @@ bool FUN_140634290(MS2Ptr<CItem> spItem, int* pReason)
         *pReason = 1;
         return false;
     }
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->IsBound() == true)
     {
         *pReason = 1;
         return true;
     }
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->HasBoundGem() == true)
     {
         *pReason = 2;
@@ -3283,10 +3283,10 @@ bool FUN_1406343b0(MS2Ptr<CItem> spItem, const __int64* pCharacterId)
 {
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->FUN_140635980(pCharacterId) == false)
         return false;
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->AllGemsUsableByCharacter(pCharacterId) == false)
         return false;
     return true;
@@ -3303,7 +3303,7 @@ bool FUN_1406344b0(MS2Ptr<CItem> spItem, const __int64* pCharacterId, ItemUtilTr
         pOut->kind = 1;
         return false;
     }
-    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
     bool bBound = false;
     if (pTransfer != 0 && pTransfer->IsBound())
     {
@@ -3318,7 +3318,7 @@ bool FUN_1406344b0(MS2Ptr<CItem> spItem, const __int64* pCharacterId, ItemUtilTr
         pTransfer->GetBindingInfo(&pOut->characterId, &pOut->name);
         return false;
     }
-    CItemSocket* pSocket = spItem->GetSocket();
+    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->AllGemsUsableByCharacter(pCharacterId) == false)
     {
         pOut->kind = 2;
@@ -3374,7 +3374,7 @@ CItemTransfer::CItemTransfer()
 {
 #else   // MS2_GMS2
 {
-    m_pItem = 0; m_nRule = 0; m_n24 = 0; m_nType = 0; m_b2C = 0; m_nCount = 0; m_nMax = 0; m_b3F = 0;
+    m_pItem = 0; m_nRule = 0; m_n24 = 0; m_b2C = 0; m_nType = 0; m_nCount = 0; m_nMax = 0; m_b3F = 0;
     m_b38 = 0; m_b39 = 0; m_b3B = 0; m_b3C = 0; m_b3D = 0; m_b3E = 1; m_b40 = 0; m_b41 = 0; m_b42 = 0;
 #endif  // !MS2_GMS2
 }
@@ -3408,12 +3408,11 @@ unsigned CItemTransfer::ComputeRule(int nType, CItemData* pData, int nId)
     case 0:
         if (nId < pData->limit.tradeLimitRank)
             nRule = 4;
-        else if (pData->property.tradableCount > 0)
-            nRule |= 0x10;
+        else
+            nRule = pData->property.tradableCount > 0 ? 0x10 : 0;
         break;
     case 1:
-        if (pData->property.tradableCount > 0)
-            nRule |= 0x10;
+        nRule = pData->property.tradableCount > 0 ? 0x10 : 0;
         break;
     case 2:
     case 3:
@@ -3431,8 +3430,8 @@ unsigned CItemTransfer::ComputeRule(int nType, CItemData* pData, int nId)
             nRule = 4;
         else if (nId < pData->limit.tradeLimitRank)
             nRule = 4;
-        else if (pData->property.tradableCount > 0)
-            nRule |= 0x10;
+        else
+            nRule = pData->property.tradableCount > 0 ? 0x10 : 0;
         break;
     }
     if (nId < pData->limit.tradeLimitRank && (nRule & 4) != 0)
@@ -3470,7 +3469,7 @@ void CItemTransfer::InitFromItem(CItem* pItem)
             m_b41 = ((class CItemSocketTable*)GetItemSocketTable())->FUN_14062d980(reinterpret_cast<CItemData*>(pItem->GetData()), pItem->GetRarity());
 #else   // MS2_GMS2
             m_b39 = pData->limit.shopSell;
-            m_b3E = pData->limit.enableBreak == 0;
+            m_b3E = pData->limit.enableBreak == 0 ? 1 : 0;
             m_b3A = pData->CanRegisterMeratMarket();
             m_nCount = pData->property.tradableCount;
             m_b41 = pData->limit.IsSocketTransferEnabled();

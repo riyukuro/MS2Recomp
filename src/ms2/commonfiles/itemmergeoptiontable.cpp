@@ -72,6 +72,11 @@
 // MS2-PIN: ??$?0HAEAH$0A@@?$pair@HH@std@@QEAA@$$QEAHAEAH@Z 0x1405c2230 ; make_pair(rvalue, lvalue)
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\itemmergeoptiontable.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#include <atlcoll.h>
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+#endif  // MS2_GMS2
 #include "ms2/placeholder/citemmergeoptiontable.h"
 #include "ms2/placeholder/citem.h"
 #include "ms2/placeholder/citemdata.h"
@@ -662,7 +667,7 @@ CStringW CItemMergeOptionTable::GetMergeOptionDescription(MS2Ptr<CItem> spItem, 
     CStringW strResult;
 
 #ifdef MS2_GMS2
-    for (size_t nGroup = 4; nGroup < 9; nGroup++)
+    for (__int64 nGroup = 4; (size_t)nGroup < 9; nGroup++)
 #endif  // MS2_GMS2
     {
         CStringW strLines;
@@ -816,6 +821,11 @@ inline float gms2_RoundRate(float f)
 {
     int n = (int)(f * 1000.0f + 0.5f);
     return n * 0.001f;
+}
+// The same in one expression (the compiler keeps other registers).
+static __forceinline float gms2_RoundRateHere(float f)
+{
+    return (int)(f * 1000.0f + 0.5f) * 0.001f;
 }
 
 // One <slot> of a merge step: the price, the two materials and, per option, the ten parts idx0..idx9 ("min,max") its range
@@ -1024,7 +1034,9 @@ CItemMergeOptionTable::DataPtr CItemMergeOptionTable::GetMergeData(MS2Ptr<CItem>
     }
     unsigned short nItemLevel = reinterpret_cast<CItemData*>(spItem->GetData())->limit.levelLimit;
     unsigned short nMaterialLevel = reinterpret_cast<CItemData*>(spMaterial->GetData())->limit.levelLimit;
-    if (nItemLevel < 0x32 || nItemLevel > nMaterialLevel)
+    if (nItemLevel < 0x32)
+        return DataPtr(0);
+    if (nItemLevel > nMaterialLevel)
         return DataPtr(0);
     return spData;
 }
@@ -1149,7 +1161,10 @@ int CItemMergeOptionTable::IsSpecialInBestRange(int nItemId, int nMaterialId, in
         if (spData->m_aOptions[i]->m_nSpecial == nSpecial)
         {
             if (spData->m_aOptions[i]->m_kSecond.m_range.IsSet())
-                return spData->m_aOptions[i]->m_kSecond.m_range.IsInRange((__int64)spValue->GetValue());
+            {
+                __int64 nValue = (__int64)spValue->GetValue();
+                return spData->m_aOptions[i]->m_kSecond.m_range.IsInRange(nValue);
+            }
             if (spData->m_aOptions[i]->m_kSecond.m_rate.IsSet())
                 return spData->m_aOptions[i]->m_kSecond.m_rate.IsInRange(spValue->GetRate());
         }
@@ -1170,9 +1185,12 @@ int CItemMergeOptionTable::IsStatAtMaximum(int nItemId, int nMaterialId, int nSt
         if (spData->m_aOptions[i]->m_nNormal == nStat)
         {
             if (spData->m_aOptions[i]->m_kFirst.m_range.IsSet())
-                return spValue->m_nValue == spData->m_aOptions[i]->m_kFirst.m_range.m_max;
+            {
+                __int64 nMax = spData->m_aOptions[i]->m_kFirst.m_range.m_max;
+                return spValue->m_nValue == nMax;
+            }
             if (spData->m_aOptions[i]->m_kFirst.m_rate.IsSet())
-                return IsNearlyEqual(gms2_RoundRate(spValue->m_fRate), gms2_RoundRate(spData->m_aOptions[i]->m_kFirst.m_rate.m_max));
+                return IsNearlyEqual(gms2_RoundRateHere(spValue->m_fRate), gms2_RoundRateHere(spData->m_aOptions[i]->m_kFirst.m_rate.m_max));
         }
     }
     return 0;
@@ -1191,7 +1209,10 @@ int CItemMergeOptionTable::IsSpecialAtMaximum(int nItemId, int nMaterialId, int 
         if (spData->m_aOptions[i]->m_nSpecial == nSpecial)
         {
             if (spData->m_aOptions[i]->m_kFirst.m_range.IsSet())
-                return (__int64)spValue->GetValue() == spData->m_aOptions[i]->m_kFirst.m_range.m_max;
+            {
+                __int64 nValue = (__int64)spValue->GetValue();
+                return nValue == spData->m_aOptions[i]->m_kFirst.m_range.m_max;
+            }
             if (spData->m_aOptions[i]->m_kFirst.m_rate.IsSet())
                 return IsNearlyEqual(spValue->GetRate(), gms2_RoundRate(spData->m_aOptions[i]->m_kFirst.m_rate.m_max));
         }

@@ -526,3 +526,16 @@ private:
     int m_n1c;                                          // +0x1c
 };
 MS2_CHECK_SIZE(TreeWateringAction, 0x20);
+
+#ifdef MS2_GMS2
+// The pick-up action of survival fields: takes the nearest drop item (type 0x1d, GMS2 only).
+class PickUpAction : public ActionKeyObject
+{
+public:
+    PickUpAction() {}
+    int vfunc_1() override;
+    void vfunc_2() override;
+    int vfunc_5() override;
+    CStringW vfunc_6() override;
+};
+#endif  // MS2_GMS2

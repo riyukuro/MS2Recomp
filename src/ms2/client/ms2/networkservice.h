@@ -66,6 +66,12 @@ public:
     virtual void vfunc_52();
     virtual void vfunc_53();
     virtual void vfunc_54();
+
+#ifdef MS2_GMS2
+    virtual void GmsVfunc_55();                 // three more slots, as in iclientplatform.h
+    virtual void GmsVfunc_56();
+    virtual void GmsVfunc_57();
+#endif  // MS2_GMS2
     virtual void vfunc_55(float fHpPercent);   // 0x1b8: scenestategame 0x2e passes the hp percentage
     virtual void vfunc_56(int nMode);           // 0x1c0: scenestategame 0x21 passes the mode byte
     virtual void vfunc_57();

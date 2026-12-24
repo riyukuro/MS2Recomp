@@ -29,6 +29,10 @@ float FUN_141b6fe40(float t, int nInterpolator);        // 1 linear, 2 log, 3 ex
 #include "postprocessing/postshimmerrenderstep.h"
 #include <efd/EEMath.h>   // C3: efd::Clamp was FUN_140a17940
 
+#ifdef MS2_GMS2
+#include <efd/ServiceManager.h>
+#endif  // MS2_GMS2
+
 extern int DAT_143ac47c8;   // CPostEffect id counter
 
 // ---------------------------------------------------------------------------------------------------------------

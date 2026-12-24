@@ -240,6 +240,10 @@ public:
   int FUN_140525db0();
   int HasWeddingLimit();
   int FUN_140525e50(int, int);
+
+#ifdef MS2_GMS2
+  int HasModelFor(int nGender, int nCategory);      // the model has a part for this gender and weapon category
+#endif  // MS2_GMS2
   int FUN_140525eb0(int, int);
   int FUN_140526010();
   int IsLapenshard();

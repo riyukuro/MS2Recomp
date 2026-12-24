@@ -167,6 +167,7 @@ class CLogString* GetLogString();
 int ConditionHasTarget(int nType);                          // 0x14029f330
 
 // The game random generator (0x40 bytes; defined in randomeffectparam.h of the client unit). Seeded ctor 0x140768210.
+#ifndef MS2_GMS2
 class Unk_Random
 {
 public:
@@ -176,6 +177,12 @@ public:
 private:
     void* m_unk[8];
 };
+#else   // MS2_GMS2
+#include "ms2/client/ms2/randomeffectparam.h"
+// MS2_GMS2_LIB noinline ATL::CAtlArray<unsigned long>::Add/1
+typedef ATL::CAtlArray<unsigned long> Unk_QuestIdList;   // Add is called where the list has this type, expanded for unsigned
+namespace Common { template <class T> int FindElement(const ATL::CAtlArray<T>& arr, const T& value); }   // 0x140261f90 index or -1
+#endif  // !MS2_GMS2
 
 // A scheduled game event (the <eventTag> lookup), handed out as an intrusive pointer.
 class Unk_EventEntry;
@@ -489,7 +496,7 @@ int CQuestManagerCommon::vfunc_o10_21(int questId, int npcId, int flag)
         int nSeed = FUN_140747000(questId);
         ATL::CAtlArray<unsigned> picked;
         QuestDataTable::GetInstance()->FUN_14074e6c0(data->m_require.m_groupId, m_selector, nSeed, picked);
-        if (Unk_ArrayFind<unsigned>(picked, data->m_id) == -1)
+        if (Unk_ArrayFind<unsigned>(picked, reinterpret_cast<const unsigned&>(data->m_id)) == -1)
             return 0;
     }
     if (data->m_type == 6)
@@ -563,6 +570,29 @@ bool CQuestManagerCommon::IsQuestExpired(int questId)
     return (bool)quest->IsExpired();
 }
 
+
+#ifdef MS2_GMS2
+// The same two questions, expanded at the place of the call.
+struct Unk_QuestStates
+{
+    explicit __forceinline Unk_QuestStates(CQuestManagerCommon* pManager) : m_pManager(pManager) {}
+    __forceinline int IsRewarded(int questId) const
+    {
+        MS2Ptr<CQuest> quest = m_pManager->vfunc_o10_3(questId);
+        if (quest.IsNull())
+            return 0;
+        return quest->IsRewarded();
+    }
+    __forceinline int IsActive(int questId) const
+    {
+        MS2Ptr<CQuest> quest = m_pManager->vfunc_o10_3(questId);
+        if (quest.IsNull())
+            return 0;
+        return quest->IsActive();
+    }
+    CQuestManagerCommon* m_pManager;
+};
+#endif  // MS2_GMS2
 // MS2-FUNCTIONAL: statement order and result temporaries differ from the exe.
 // @0x140745820
 int CQuestManagerCommon::CanAcceptQuest(int questId, int flag)
@@ -621,9 +651,9 @@ int CQuestManagerCommon::CanAcceptQuest(int questId, int flag)
         {
             if (unrequire[i] != 0)
             {
-                if (IsQuestRewarded(unrequire[i]) != 0)
+                if (IsQuestRewarded /*GMS2 Unk_QuestStates(this).IsRewarded*/(unrequire[i]) != 0)
                     return 0;
-                if (IsQuestActive(unrequire[i]) != 0)
+                if (IsQuestActive /*GMS2 Unk_QuestStates(this).IsActive*/(unrequire[i]) != 0)
                     return 0;
             }
         }
@@ -637,9 +667,9 @@ int CQuestManagerCommon::CanAcceptQuest(int questId, int flag)
                 QuestDataTable::GetInstance()->FUN_14074e6c0(groups[i], m_selector, nSeed, picked);
                 for (size_t j = 0; j < picked.GetCount(); ++j)
                 {
-                    if (IsQuestActive(picked[j]) != 0)
+                    if (IsQuestActive /*GMS2 Unk_QuestStates(this).IsActive*/(picked[j]) != 0)
                         return 0;
-                    if (IsQuestRewarded(picked[j]) != 0)
+                    if (IsQuestRewarded /*GMS2 Unk_QuestStates(this).IsRewarded*/(picked[j]) != 0)
                     {
                         if (vfunc_o10_21(picked[j], 0, 1) == 0)
                             return 0;
@@ -776,6 +806,9 @@ int CQuestManagerCommon::FUN_140746ba0(int questId, int npcId, bool bSkip)
         return 6;
 #ifndef MS2_GMS2
     if (bSkip == 0 && quest->IsExpired() != 0)
+#else   // MS2_GMS2
+    if (quest->IsExpired() != 0)
+#endif  // !MS2_GMS2
         return 4;
     if (quest->GetData().operator==(0))
         return 6;
@@ -783,14 +816,6 @@ int CQuestManagerCommon::FUN_140746ba0(int questId, int npcId, bool bSkip)
         return 6;
     if (bSkip == 0 && npcId != 0 && quest->GetData()->m_2ec != npcId)
         return 6;
-#else   // MS2_GMS2
-    if (quest->IsExpired() != 0)
-        return 4;
-    if (quest->GetData().operator==(0))
-        return 6;
-    if (bSkip == 0 && (quest->GetState() != 1 || (npcId != 0 && quest->GetData()->m_2ec != npcId)))
-        return 6;
-#endif  // !MS2_GMS2
     if (bSkip == 0 && IsQuestComplete(questId) == 0)
         return 6;
     return 0;
@@ -1881,16 +1906,14 @@ int FUN_14074b0e0(CQuestData* pData, int nValue, int nKind)
 // @gms 0x14042a360 ?IsQuestAvailable@@YAHH@Z
 int IsQuestAvailable(int nQuestId)
 {
-    int bAvailable = 0;
     MS2Ptr<CQuestData> spData = QuestDataTable::GetQuestById(nQuestId);
-    if (spData.get() != 0 && ((class CFeatureManager*)FUN_140166410())->IsFeatureEnabledByName(spData->m_strFeature))
-    {
-        if (spData->m_strLocale.GetLength() > 0 && spData->m_strLocale.Compare(((class CFeatureManager*)FUN_140166410())->GetLocaleName()) != 0)
-            ;
-        else
-            bAvailable = 1;
-    }
-    return bAvailable;
+    if (spData.get() == 0)
+        return 0;
+    if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabledByName(spData->m_strFeature))
+        return 0;
+    if (spData->m_strLocale.GetLength() > 0 && spData->m_strLocale.Compare(((class CFeatureManager*)FUN_140166410())->GetLocaleName()) != 0)
+        return 0;
+    return 1;
 }
 #endif  // MS2_GMS2
 
@@ -2111,6 +2134,15 @@ unsigned short GetQuestLevel(int nQuestId)
 
 
 #ifdef MS2_GMS2
+// The repeat kind of a quest (1 daily, 2 weekly, 3 week repeat).
+// @gms 0x14042ad20 ?Unk_GetQuestRepeatKind@@YAHH@Z
+int Unk_GetQuestRepeatKind(int nQuestId)
+{
+    MS2Ptr<CQuestData> data = GetQuestData(nQuestId);
+    if (data.IsNull())
+        return 0;
+    return FUN_14074b070(data.operator->());
+}
 CString FUN_14028d3c0(CString strPath);
 int LoadQuestFile(CString strFile);
 int FUN_1401d1320(class CCacheData* pData);
@@ -2369,10 +2401,11 @@ void QuestDataTable::GetAutoStartAndMapQuestIds(int nMapId, ATL::CAtlArray<unsig
         out.Append(*spIds.operator->());
 }
 
-// @0x14074d140
 #ifndef MS2_GMS2
+// @0x14074d140
 void QuestDataTable::GetQuestIdsBelowLevelForJob(unsigned short nLevel, int nJob, std::vector<unsigned>& out)
 #else   // MS2_GMS2
+// @gms 0x14042b410 ?GetQuestIdsBelowLevelForJob@QuestDataTable@@SAXGHAEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z
 void QuestDataTable::GetQuestIdsBelowLevelForJob(unsigned short nLevel, int nJob, ATL::CAtlArray<unsigned>& out)
 #endif  // !MS2_GMS2
 {
@@ -2797,7 +2830,7 @@ void QuestDataTable::FUN_14074e6c0(int nGroupId, int nSelector, int nSeed, ATL::
     else if (spFirst->m_20 == 3)
     {
         CMsTime weekStart(NextWeekdayStart(6, now.Get()));
-        int nWeek = GetWeekOfYear(weekStart.GetYear(), weekStart.GetMonth(), weekStart.GetDay());
+        int nWeek = (int)GetWeekOfYear(weekStart.GetYear(), weekStart.GetMonth(), weekStart.GetDay());
         nRandSeed = (weekStart.GetYear() * 10000 + nWeek) * nGroupId + nSeed;
     }
     Unk_Random rnd(nRandSeed);
@@ -2809,8 +2842,8 @@ void QuestDataTable::FUN_14074e6c0(int nGroupId, int nSelector, int nSeed, ATL::
         if (candidates.GetCount() == 0)
             break;
         unsigned nRandom = rnd.FUN_1407684c0();
-        size_t nIndex = nRandom % candidates.GetCount();
-        out.Add(candidates[nIndex]);
+        unsigned nIndex = nRandom % candidates.GetCount();
+        reinterpret_cast<Unk_QuestIdList&>(out).Add(candidates[nIndex]);
         candidates.RemoveAt(nIndex, 1);
     }
 }
@@ -2879,10 +2912,16 @@ void QuestDataTable::CollectChainQuestIds(int nChain, IdsPtr spIds, MS2Ptr<CQues
         return;
     if (spData->m_28 != nChain)
         return;
+#ifndef MS2_GMS2
     int nQuestId = FUN_14074b030(spData.operator->());
     if (Unk_ArrayFind<unsigned>(*spIds.operator->(), reinterpret_cast<const unsigned&>(nQuestId)) != -1)
         return;
     spIds.get()->Add(FUN_14074b030(spData.operator->()));
+#else   // MS2_GMS2
+    if (Common::FindElement<unsigned>(*spIds.operator->(), reinterpret_cast<const unsigned&>(spData->m_id)) != -1)
+        return;
+    reinterpret_cast<Unk_QuestIdList*>(spIds.operator->())->Add(spData->m_id);
+#endif  // !MS2_GMS2
     for (size_t i = 0; i < spData->m_require.m_followingQuests.GetCount(); ++i)
     {
         CollectChainQuestIds(nChain, spIds, GetQuestById(spData->m_require.m_followingQuests[i]), ++nDepth);
@@ -3373,6 +3412,21 @@ void QuestDataTable::FUN_140750f30()
 #ifndef MS2_GMS2
     Unk_CriticalSectionLock guard(m_lock, 1);
 #else   // MS2_GMS2
+    // CollectDependentQuests, expanded once in the second loop.
+    struct Unk_DependentQuests
+    {
+        static __forceinline void Collect(int nQuestId, ATL::CAtlMap<unsigned, int>& visited)
+        {
+            MS2Ptr<CQuestData> spData = GetQuestById(nQuestId);
+            if (spData.IsNull())
+                return;
+            if (visited.Lookup(nQuestId) != 0)
+                return;
+            visited.SetAt(nQuestId, 1);
+            for (size_t i = 0; i < spData->m_require.m_requiredBy.GetCount(); ++i)
+                CollectDependentQuests(spData->m_require.m_requiredBy[i], visited);
+        }
+    };
     m_2d0.RemoveAll();
 #endif  // !MS2_GMS2
 #ifndef MS2_GMS2
@@ -3405,7 +3459,11 @@ void QuestDataTable::FUN_140750f30()
                     bAll = 0;
             }
             if (bAll != 0)
+#ifndef MS2_GMS2
                 CollectDependentQuests(FUN_14074b030(spData.operator->()), m_2d0);
+#else   // MS2_GMS2
+                Unk_DependentQuests::Collect(FUN_14074b030(spData.operator->()), m_2d0);
+#endif  // !MS2_GMS2
         }
     }
 }

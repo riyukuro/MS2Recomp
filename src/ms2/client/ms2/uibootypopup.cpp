@@ -217,9 +217,9 @@ void UIBootyPopup::FUN_141031a60(int bShow)
                     }
                 }
             }
-            m_30.operator->()->Invoke("setText", strName, strDesc);
+            m_30.operator->()->Invoke /*GMS2 InvokeHere*/("setText", strName, strDesc);
         }
-        m_30.operator->()->Invoke("setShow", bShow);
+        m_30.operator->()->Invoke /*GMS2 InvokeHere*/("setShow", bShow);
     }
 }
 MS2_REPLACE_METHOD(0x141031A60, UIBootyPopup, FUN_141031a60, 1100, 0x988C31D6);

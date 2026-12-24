@@ -189,7 +189,17 @@ static CString s_stun("stun");
 #include <vector>
 #include "ms2/placeholder/wcformat.h"
 #include "ms2/placeholder/formatstringid.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/dropitem.h"
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/usermail.h"  // C3: CUserMail::FUN_1408e57f0 (the scene-service global)
+
+#ifdef MS2_GMS2
+#include "uiapartmentdialog.h"
+#include "ms2/placeholder/ccontentshutdownmanager.h"
+#include "ms2/commonfiles/contentshutdown.h"
+#endif  // MS2_GMS2
 
 // ---- unrecovered neighbours ------------------------------------------------------------------------------------------
 CStringW GetStringCommon(int nStringId);                      // the client string table
@@ -345,10 +355,10 @@ public:
     // @0x140967120
     bool IsTalkable() { return m_bTalkable; }
 
-    unsigned char m_unk_08[0xe48];
+    unsigned char m_unk_08[0xe48 /*GMS2 0x1bf8*/];
     bool m_bTalkable;                                       // +0xe50
 };
-MS2_CHECK_OFFSET(Unk_WsC_GameObj, m_bTalkable, 0xe50);
+MS2_CHECK_OFFSET(Unk_WsC_GameObj, m_bTalkable, 0xe50 /*GMS2 0x1c00*/);
 // The client string tables.
 int IsNpcTalkAllowed();                                        // npc talk is allowed
 
@@ -536,6 +546,15 @@ Unk_ActionKeyManager::Unk_ActionKeyManager()
     m_nCur = 0x1e;
     m_nNextTick = 0;
     m_bEnabled = 1;
+
+#ifdef MS2_GMS2
+    if (WorldService::GetInstance()) {
+        MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+        if (spField == 0) return;
+        if (spField->IsSurvivalField())
+            m_actions.SetAt(0x1d, new PickUpAction());
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x140952e70
@@ -878,7 +897,11 @@ int PortalAction::vfunc_1()
     }
     for (size_t i = 0; i < aPortals.GetCount(); i++)
     {
+#ifndef MS2_GMS2
         MS2Ptr<CPortal> spPortal = aPortals[i];
+#else   // MS2_GMS2
+        MS2Ptr<CPortal> spPortal = aPortals.GetAt(i);
+#endif  // !MS2_GMS2
         efd::SmartPointer<egf::Entity> spEntity =
             TSingleton<EntityWorldManager>::GetInstance()->FindEntity(spPortal->m_idEntity);
         if (!spEntity)
@@ -1101,17 +1124,22 @@ void PortalAction::FUN_140956370(unsigned nTarget, unsigned nPortalId)
     MyPC* pPlayer = static_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
     if (!pPlayer)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spCurrent = reinterpret_cast<Unk_AkoWorldView*>(WorldService::GetInstance())->GetFieldData();
     MS2Ptr<CFieldDataCli> spField = CFieldDataCli::Find(nTarget);
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spCurrent = CFieldData::FindField(WorldService::GetInstance()->GetFieldId());
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(nTarget);
+#endif  // !MS2_GMS2
     if ((spCurrent.get() ? true : false) && (spField.get() ? true : false) && spField->GetShadowContinent() && !spCurrent->GetPkMode()
         && spField->GetPkMode())
     {
-        FUN_140d73bc0(0x971, 1, static_cast<IMessageListener*>(pPlayer), StringFormat(L"moveportal,{0},{1}", nTarget, nPortalId));
+        FUN_140d73bc0(0x971 /*GMS2 0x991*/, 1, static_cast<IMessageListener*>(pPlayer), StringFormat(L"moveportal,{0},{1}", nTarget, nPortalId));
         return;
     }
     if (spField == 0 && nTarget != 0)
     {
-        FUN_140d73bc0(0x99d, 0, 0, L"");
+        FUN_140d73bc0(0x99d /*GMS2 0x9bd*/, 0, 0, L"");
         return;
     }
     if ((spField.get() ? true : false) && spField->m_nRequireQuest != 0
@@ -1197,6 +1225,21 @@ void PortalAction::RequestMoveFromCube(Cube* pCell, int nTarget, int nPortalId)
     if (!pCell)
         return;
     int nCubeId = pCell->field50;                           // the cube id
+
+#ifdef MS2_GMS2
+    // A cube of kind 2 (an apartment door) opens the apartment window with the choice.
+    if (nCubeId != 0)
+    {
+        int nDoor = 0;
+        if (FUN_1408a0890(WorldService::GetInstance()->GetFieldId(), nCubeId, &nDoor) && nDoor == 2)
+        {
+            (((CUIService*)(TSingleton<CUIService>::GetInstance()))->ToggleDialog((eUIClassID)(0x4e75)));
+            if (UIApartmentDialog* pDialog = Unk_GetUI<UIApartmentDialog>(0x4e75))
+                pDialog->FUN_1418b6840(nTarget, nPortalId, nCubeId);
+            return;
+        }
+    }
+#endif  // MS2_GMS2
     int nKind = 0;
     FUN_1408a0890(WorldService::GetInstance()->GetFieldId(), nCubeId, &nKind);
     int bInside = 0;
@@ -1264,7 +1307,15 @@ MS2_REPLACE_METHOD(0x1409570C0, BuyCubeAction, vfunc_3, 117, 0xDB2B41EC);
 int BuyCubeAction::vfunc_5() { return 0x16; }
 MS2_REPLACE_METHOD(0x140957140, BuyCubeAction, vfunc_5, 11, 0x671D62B5);
 // @0x140957160
+#ifndef MS2_GMS2
 CStringW BuyCubeAction::vfunc_6() { return GetStringCommon(0x635); }
+#else   // MS2_GMS2
+CStringW BuyCubeAction::vfunc_6()
+{
+    int nKind = 0;
+    return GetStringCommon(FUN_1408a0890(WorldService::GetInstance()->GetFieldId(), m_n18, &nKind) && nKind == 2 ? 0x64e : 0x64d);
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140957160, BuyCubeAction, vfunc_6, 58, 0xE8BBC9CB);
 // @0x1409571a0
 void BuyCubeAction::HighlightCubeEntity(egf::EntityID id, int bSelect)
@@ -1996,7 +2047,12 @@ int PutDownLiftableAction::vfunc_1()
     WorldService::GetInstance()->GetLiftableTargetBoxes(&aTargets);
     for (size_t i = 0; i < aTargets.size(); ++i)
     {
+#ifndef MS2_GMS2
         Unk_AkoLiftTargetPtr spTarget = aTargets[i];
+#else   // MS2_GMS2
+        const Unk_AkoLiftTargetPtr& target = aTargets[i];
+        Unk_AkoLiftTargetPtr spTarget = target;
+#endif  // !MS2_GMS2
         Vector3 ptTargetCell = reinterpret_cast<const Vector3&>(efd::Point3::ZERO);
         ((CubeMapInformationService*)(spCubeMap.operator->()))->GetCellPosition(spTarget->GetPosition(), &ptTargetCell);
         if (reinterpret_cast<efd::Point3&>(ptCell) == reinterpret_cast<efd::Point3&>(ptTargetCell))
@@ -2044,9 +2100,11 @@ int FunctionCubeAction::vfunc_1()
         return 0;
     if (pPlayer->GetCurStateId() == 0x29)
         return 0;
+#ifndef MS2_GMS2
     __int64 nAccount = reinterpret_cast<Unk_AkoPlayerView*>(pPlayer)->GetAccountId();
+#endif  // !MS2_GMS2
     MS2Ptr<CFunctionCubeObject> spObject =
-        GetFunctionCubeService()->FUN_141230f60(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pPlayer->FUN_1416767d0())), GetClientConstants()->FunctionCubeDistance.Read(), nAccount);
+        GetFunctionCubeService()->FUN_141230f60(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pPlayer->FUN_1416767d0())), GetClientConstants()->FunctionCubeDistance.Read(), nAccount /*GMS2 reinterpret_cast<Unk_AkoPlayerView*>(pPlayer)->GetAccountId()*/);
     if (spObject == 0)
         return 0;
     m_n20 = spObject->vfunc_9(m_str18);
@@ -2358,8 +2416,10 @@ int HoldPCAction::vfunc_1()
             return 0;
         if (pPlayer->GetCurStateId() == 0x2f)
             return 0;
+#ifndef MS2_GMS2
         if (reinterpret_cast<PC*>(pTarget)->FUN_1416642a0())
             return 0;
+#endif  // !MS2_GMS2
         m_n18 = reinterpret_cast<GameObject*>(pTarget)->GetObjectId();
     }
     else
@@ -2488,6 +2548,10 @@ GatheringAction::~GatheringAction()
 {
     m_strObjectId.Empty();
 }
+
+#ifdef MS2_GMS2
+#define spObject spCube      // the slots follow the names
+#endif  // MS2_GMS2
 // @0x14095d0e0
 int GatheringAction::vfunc_1()
 {
@@ -2523,6 +2587,10 @@ int GatheringAction::vfunc_1()
     return spNearest != 0;
 }
 MS2_REPLACE_METHOD(0x14095D0E0, GatheringAction, vfunc_1, 889, 0xD2BF12F5);
+
+#ifdef MS2_GMS2
+#undef spObject
+#endif  // MS2_GMS2
 // @0x14095d460
 void GatheringAction::vfunc_2() { InteractAction::vfunc_2(); }
 MS2_REPLACE_METHOD(0x14095D460, GatheringAction, vfunc_2, 24, 0x5EBFE707);
@@ -2640,7 +2708,7 @@ int HomemadeCubeAction::vfunc_1()
     {
         MS2Ptr<CHomemadeCubeObject> spCube = aCubes[i];
         float fDist = (pPlayer->vfunc_18() - spCube->GetPosition()).Length();
-        bool bUsable = fDist < *static_cast<Client::Constants*>(GetClientConstants())->MasteryObjectInteractionDistance.Get()
+        bool /*GMS2 int*/ bUsable = fDist < *static_cast<Client::Constants*>(GetClientConstants())->MasteryObjectInteractionDistance.Get()
             && IsCubeUsable(spCube);
         if (FUN_1408a1360(pPlayer->vfunc_18(), spCube->GetPosition()) == 0)
             bUsable = false;
@@ -2692,7 +2760,21 @@ int HomemadeCubeAction::IsCubeUsable(MS2Ptr<CHomemadeCubeObject> spCube)
 }
 MS2_REPLACE_METHOD(0x14095E440, HomemadeCubeAction, IsCubeUsable, 66, 0xCD5963F8);
 // @0x14095e0d0
+#ifndef MS2_GMS2
 void HomemadeCubeAction::vfunc_2() { FunctionCubeAction::vfunc_2(); }
+#else   // MS2_GMS2
+// Someone else's home: refused while content 0x3b is shut down.
+void HomemadeCubeAction::vfunc_2()
+{
+    if (!TSingleton<CubeMapInformationService>::s_instance->FUN_1410d5640()
+        && reinterpret_cast<CContentShutdown&>(reinterpret_cast<char*>(TSingleton<CContentShutdownManager>::GetInstance())[8]).Get((CContentShutdown::Content)0x3b) == 1)
+    {
+        FUN_141275260(0x30a, 1, 1);
+        return;
+    }
+    FunctionCubeAction::vfunc_2();
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14095E0D0, HomemadeCubeAction, vfunc_2, 24, 0x33628DB0);
 // @0x14095e0f0
 int HomemadeCubeAction::vfunc_5() { return 2; }
@@ -2724,7 +2806,7 @@ int NurturingCubeAction::vfunc_1()
     {
         MS2Ptr<CNurturingCubeObject> spCube = aCubes[i];
         float fDist = (pPlayer->vfunc_18() - spCube->GetPosition()).Length();
-        bool bUsable = fDist < *static_cast<Client::Constants*>(GetClientConstants())->MasteryObjectInteractionDistance.Get()
+        bool /*GMS2 int*/ bUsable = fDist < *static_cast<Client::Constants*>(GetClientConstants())->MasteryObjectInteractionDistance.Get()
             && spCube->FUN_14122bda0();
         if (FUN_1408a1360(pPlayer->vfunc_18(), spCube->GetPosition()) == 0)
             bUsable = false;
@@ -3128,7 +3210,7 @@ inline int Unk_AttendValue::GetValue(const int& nDefault) const
 }
 
 // @0x1409617d0
-inline int Unk_AttendTable::GetValue(int nRow, unsigned nEventId, const int& nDefault)
+inline /*GMS2 __declspec(noinline)*/ int Unk_AttendTable::GetValue(int nRow, unsigned nEventId, const int& nDefault)
 {
     GameEventVariable::Key key(nRow, nEventId);
     MS2Ptr<GameEventVariable> it;
@@ -3139,6 +3221,10 @@ inline int Unk_AttendTable::GetValue(int nRow, unsigned nEventId, const int& nDe
 
 extern Unk_Inventory g_143ab2a90;
 
+
+#ifdef MS2_GMS2
+inline float Unk_AkoPlanarDistance(Vector3 a, Vector3 b) { a.z = 0.0f; b.z = 0.0f; a = (b - a); return a.Length(); }
+#endif  // MS2_GMS2
 // @0x140960250
 TreeWateringAction::TreeWateringAction() {}
 // @0x140960290
@@ -3164,7 +3250,7 @@ int TreeWateringAction::vfunc_1()
         return 0;
     NiPoint3 ptTree = reinterpret_cast<const NiPoint3&>(efd::Point3::ZERO);
     spTree->GetPropertyValue(0xfd95ca52, static_cast<efd::Point3&>(ptTree));
-    float fDist = GetPlanarDistance(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pPlayer->vfunc_18())), reinterpret_cast<const Vector3&>(ptTree));
+    float fDist = GetPlanarDistance /*GMS2 Unk_AkoPlanarDistance*/(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pPlayer->vfunc_18())), reinterpret_cast<const Vector3&>(ptTree));
     if (fDist < 400.0f)
     {
         int nDefaultWater = 0;
@@ -3234,6 +3320,33 @@ MS2_REPLACE_METHOD(0x140960A10, TreeWateringAction, vfunc_6, 529, 0x58A43792);
 // @0x1409609f0
 int TreeWateringAction::vfunc_5() { return 0x1c; }
 MS2_REPLACE_METHOD(0x1409609F0, TreeWateringAction, vfunc_5, 11, 0x25A49707);
+
+#ifdef MS2_GMS2
+// @gms 0x140500650 ?vfunc_1@PickUpAction@@UEAAHXZ
+int PickUpAction::vfunc_1() {
+    WorldService* pWorld = WorldService::GetInstance();
+    if (!pWorld) return 0;
+    MyPC* pPlayer = static_cast<MyPC*>(pWorld->GetLocalPlayer());
+    if (!pPlayer) return 0;
+    if (pPlayer->IsDead() != 0) return 0;
+    if (!static_cast<Unk_PCMove*>(pPlayer->FUN_14166d240())->FUN_141683ef0()) return 0;
+    return pWorld->FindNearestDropItem(1, 0) != 0;
+}
+// @gms 0x1405006e0 ?vfunc_2@PickUpAction@@UEAAXXZ
+void PickUpAction::vfunc_2() {}
+// @gms 0x1405006f0 ?vfunc_5@PickUpAction@@UEAAHXZ
+int PickUpAction::vfunc_5() { return 0x1d; }
+// @gms 0x140500700 ?vfunc_6@PickUpAction@@UEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
+CStringW PickUpAction::vfunc_6() {
+    WorldService* pWorld = WorldService::GetInstance();
+    if (!pWorld) return CStringW(L"");
+    Unk_WsC_GameObj* pDrop = pWorld->FindNearestDropItem(1, 0);
+    if (!pDrop) return CStringW(L"");
+    CItem* pItem = reinterpret_cast<CDropItem*>(pDrop)->GetItem();
+    if (!pItem) return CStringW(L"");
+    return FormatStringId<CStringW>(0x678, TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, pItem->GetItemId()));
+}
+#endif  // MS2_GMS2
 
 // ---- inline members of other headers (COMDATs of this obj) ------------------------------------------------------------
 
@@ -3400,3 +3513,8 @@ MS2_REPLACE_METHOD(0x140961900, CMsgBoxData, GetIntArg, 103, 0x99208798);
 MS2_EMIT_CRT_MEMMOVE_S_COPY(2);
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9d480-0x142c9d4f0 .text$yd
+
+#ifdef MS2_GMS2
+// the image keeps this one in the unit and calls it
+inline __declspec(noinline) int GFxSceneService::GetSubSceneId() { return m_nSubSceneId; }
+#endif  // MS2_GMS2

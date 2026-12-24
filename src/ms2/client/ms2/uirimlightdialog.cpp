@@ -16,6 +16,10 @@
 #include "ms2/placeholder/asdata.h"
 #include "ms2/placeholder/asobj.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local placeholders ----
 
 // The SSS colour is a NiPoint3 (r, g, b in x, y, z; NiPoint3() 0x1405522f0).

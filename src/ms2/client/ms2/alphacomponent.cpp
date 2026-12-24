@@ -239,7 +239,11 @@ void AlphaShellComposite::Update(const NiPoint3* pDir)
     for (efd::vector<NiRenderObject*>::iterator it = m_aShells.begin(); it != m_aShells.end(); ++it)
     {
         NiRenderObject* pShell = *it;
+#ifndef MS2_GMS2
         fAlpha = fAlpha + FUN_140994320(pShell, pDir);
+#else   // MS2_GMS2
+        fAlpha += pDir->Dot(pShell->GetWorldBound().GetCenter());
+#endif  // !MS2_GMS2
         if (DAT_143ae2b34 != 0)
         {
             bHasA = bHasA || FUN_1415690c0(pShell) != 0;

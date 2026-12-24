@@ -914,7 +914,7 @@ bool UIUGCItemEditDialog::GetCameraFrame(int* pnY, int* pnZoom)
                 *pnZoom = 300;
             }
         }
-        else if (nSlot == 7)
+        else if (nSlot == 7 /*GMS2 "MT"*/)
         {
             *pnY = (bMale && bMyModel) ? 0x73 : 0x8c;
             *pnZoom = 0x14f;

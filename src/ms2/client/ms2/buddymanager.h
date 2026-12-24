@@ -76,9 +76,17 @@ struct Unk_BuddyRequest {
     unsigned char protocol; __int64 id; CStringW name,memo;
 };
 struct Unk_BuddyResponse {
+#ifndef MS2_GMS2
     Unk_BuddyResponse() : protocol(0),unknown08(0),id(0),flag(0),result(0),unknown30(0) {} ~Unk_BuddyResponse() {}
+#else   // MS2_GMS2
+    Unk_BuddyResponse() : protocol(0),unknown08(0),unknown0c(0),id(0),flag(0),result(0),unknown30(0) {} ~Unk_BuddyResponse() {}
+#endif  // !MS2_GMS2
     void ReadFrom(Unk_BuddyInput&);
+#ifndef MS2_GMS2
     unsigned char protocol; __int64 unknown08,id; CStringW name,memo; unsigned char flag; int result; __int64 unknown30;
+#else   // MS2_GMS2
+    unsigned char protocol; int unknown08,unknown0c; __int64 id; CStringW name,memo; unsigned char flag; int result; __int64 unknown30;
+#endif  // !MS2_GMS2
 };
 class CBuddyManager : public TSingleton<CBuddyManager> {
 public:

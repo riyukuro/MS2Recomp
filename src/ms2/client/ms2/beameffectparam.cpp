@@ -17,6 +17,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/tinyxml.h"  // C3: was a local member view
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/xmlattr.h"
+#endif  // MS2_GMS2
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
 public:
@@ -37,8 +41,10 @@ int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_14
 int XmlGetAttr(class TiXmlElement*, const char*, efd::Point3&);   // C3: was FUN_140874670 (point attribute)
 float GetFloatAttr(TiXmlElement* pNode, const char* pszName, float fDefault);
 CString FUN_140188f50(const char* psz, int n);                                          // null-safe CString
+#ifndef MS2_GMS2
 template <class C> int XmlTokenList(TiXmlElement* pElem, const char* pszName, C& out);   // C3: was FUN_1401788f0 (CAtlArray<CString>)
 template <> int XmlTokenList(TiXmlElement* pElem, const char* pszName, ATL::CAtlArray<CString>& out);   // 0x1401788f0 (xmlattr.h)
+#endif  // !MS2_GMS2
 
 // @0x140a0c300
 CBeamEffectParam::CBeamEffectParam()

@@ -75,7 +75,9 @@ MS2_REPLACE_METHOD(0x1413A9C20, CGuideConditionFieldId, GetTypeName, 61, 0x959B8
 void CGuideConditionFieldId::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 1;
+#endif  // !MS2_GMS2
     m_nRangeBeg = 0;
     m_nRangeEnd = 0;
     XmlGetAttr((class TiXmlElement*)(pElem), "rangeBeg", m_nRangeBeg);

@@ -17,6 +17,11 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CRBTree<int, CStringA>::RemoveAll
+// MS2_GMS2_LIB forceinline ATL::CRBTree<int, CStringA>::~CRBTree
+#endif  // MS2_GMS2
+
 typedef std::pair<const int, CString> SlotEntry;      // m_slots value type
 
 // @0x1422cc8f0

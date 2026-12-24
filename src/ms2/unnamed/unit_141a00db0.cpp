@@ -13,6 +13,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/ms2format.h"   // C3: StringFormat<int> (was FUN_1401ceea0)
 
+#ifdef MS2_GMS2
+#include <efd/ServiceManager.h>
+#endif  // MS2_GMS2
+
 // Free functions of other units.
 CStringW GetStringCommon(int nStringId);                              // a common string by id
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420

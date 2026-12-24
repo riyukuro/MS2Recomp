@@ -919,8 +919,13 @@ int FUN_141424970(MS2Ptr<CItem> spItem, Unk_UgcPlayer* pPlayer)
         if (nItemId > 0)
         {
             CItemExtraData* pExtra = (Unk_UgcProxy*)spItem->GetProxy();
+#ifndef MS2_GMS2
             MS2Ptr<ItemColorEx> kRow = TSingleton<CItemDataTable>::GetInstance()->FindPaletteColor(
                 nItemId, spData, Delegate<bool(const ItemColorEx&, MS2Ptr<CItemData>)>(pExtra, &CItemExtraData::IsSameColor));
+#else   // MS2_GMS2
+            Delegate<bool(const ItemColorEx&, MS2Ptr<CItemData>)> kMatch(pExtra, &CItemExtraData::IsSameColor);
+            MS2Ptr<ItemColorEx> kRow = TSingleton<CItemDataTable>::GetInstance()->FindPaletteColor(nItemId, spData, kMatch);
+#endif  // !MS2_GMS2
             if (kRow.get() != 0)
                 return 1;
         }
@@ -1352,12 +1357,17 @@ void CItemUgcMeshContainer::GetPartNames(CAtlArray<CString>& aNames, MS2Ptr<CIte
 {
     aNames.RemoveAll();
     CString strParts(*(CString*)((char*)spItemData.get() + 0x5e8));   // cubeTextureName
-    int nPos = 0;
-    CString strToken = strParts.Tokenize(",", nPos);
-    while (!strToken.IsEmpty())
     {
-        aNames.Add(CString(strToken));
-        strToken = strParts.Tokenize(",", nPos);
+        int nPos = 0;
+        CString strToken = strParts.Tokenize(",", nPos);
+        while (!strToken.IsEmpty())
+        {
+            {
+                CString strName(strToken);
+                aNames.Add(strName);
+            }
+            strToken = strParts.Tokenize(",", nPos);
+        }
     }
     if (strParts.Compare("SH") == 0)
         aNames.Add("SH_Ankle");

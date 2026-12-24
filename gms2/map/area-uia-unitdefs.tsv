@@ -28,3 +28,27 @@ uimasterydialog.cpp	MS2_GMS2_UB_14066ba00	1	CMasteryTable::IsProductionType is c
 uimeratmarketcommon.cpp	MS2_GMS2_SKIP_CItemData__IsGenderAllowed	1	CItemData::IsGenderAllowed is called in the image of this unit
 uiminimapentity.cpp	MS2_GMS2_SKIP_CNpcData__GetFriendly	1	the image calls 1403fd5d0 in the npc tooltip and icon functions
 uiminimapentity.cpp	MS2_GMS2_SKIP_Unk_UGCGroup__dtor	1	the image expands the destructor of the plot group
+uiinventorydialog.cpp	MS2_GMS2_SKIP_AScript__SetStringMember	1	AScript::SetStringMember is called in the image of this unit
+uidungeoncategory.cpp	MS2_GMS2_SKIP_AScript__SetStringMember	1	AScript::SetStringMember is called in the image of this unit
+uidungeoncategory.cpp	MS2_GMS2_SKIP_AScript__SetWStringMember	1	AScript::SetWStringMember is called in the image of this unit
+uimeratmarketdialog.cpp	MS2_GMS2_SKIP_AScript__FUN_1409c0dc0	1	the image calls the two-string setter 1405289f0 (140a36320)
+uibuddyeventlistener.cpp	MS2_GMS2_SKIP_ASCoreList__GetDataProvider	1	ASCoreList::GetDataProvider is called in the image (140d0a850)
+uiinventorydialog.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the wide string writer in this unit (140d863c0)
+uiavatarbase.cpp	MS2_GMS2_SKIP_GetServerTime	1	GetServerTime is called in the image of this unit
+uiavatarbase.cpp	MS2_GMS2_SKIP_CMsTime__ctor	1	the time constructor is called in the image of this unit
+uicharacterlistdialog.cpp	MS2_GMS2_SKIP_GetServerTime	1	GetServerTime is called in the image of this unit
+uicharacterlistdialog.cpp	MS2_GMS2_SKIP_CMsTime__ctor	1	the time constructor is called in the image of this unit
+uigamemenudialog.cpp	MS2_GMS2_SKIP_GetServerTime	1	GetServerTime is called in the image of this unit
+uigamemenudialog.cpp	MS2_GMS2_SKIP_CMsTime__ctor	1	the time constructor is called in the image of this unit
+uiattendgiftdialog.cpp	MS2_GMS2_SKIP_GetServerTime	1	GetServerTime is called in the image of this unit
+uiattendgiftdialog.cpp	MS2_GMS2_SKIP_CMsTime__ctor	1	the time constructor is called in the image of this unit
+uileveluppackagewidgetdialog.cpp	MS2_GMS2_SKIP_GetServerTime	1	GetServerTime is called in the image of this unit
+uileveluppackagewidgetdialog.cpp	MS2_GMS2_SKIP_CMsTime__ctor	1	the time constructor is called in the image of this unit
+paybacktable.cpp	MS2_GMS2_SKIP_GetServerTime	1	GetServerTime is called in the image of this unit
+paybacktable.cpp	MS2_GMS2_SKIP_CMsTime__ctor	1	the time constructor is called in the image of this unit
+uiavatarbase.cpp	MS2_GMS2_SKIP_CMainSystem__GetGameTime	1	GetGameTime is called in the image of this unit
+uiguildflagtooltip.cpp	MS2_GMS2_SKIP_FUN_1422bcea0	1	the wide string setter is called in the image of this unit
+uiguildflagtooltip.cpp	MS2_GMS2_SKIP_FUN_1422bccb0	1	the number setter is called in the image of this unit
+uihideandseekresultdialog.cpp	MS2_GMS2_SKIP_FUN_1422bccb0	1	the number setter is called in the image of this unit
+uihomeinfodialog.cpp	MS2_GMS2_SKIP_FUN_1422bcea0	1	the wide string setter is called in the image of this unit
+uihomeinfodialog.cpp	MS2_GMS2_SKIP_FUN_1422bccb0	1	the number setter is called in the image of this unit

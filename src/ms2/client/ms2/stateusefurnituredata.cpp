@@ -201,7 +201,7 @@ void StateUseFurniture::vfunc_4(StateData* pData)
         {
             Unk_EffectQuery kQuery;
             kQuery.m_strName = static_cast<CHomemadeCubeObject*>(m_spCube.operator->())->GetFunctionCubeData()->m_strC0;
-            kQuery.m_nObject = (FUN_1417b8560() != 0) ? 1 : 3;
+            kQuery.m_nObject = (FUN_1417b8560() != 0) ? 1 : 3 /*GMS2 2*/;
             kQuery.SetActor(m_pOwner->GetObjectId());
             m_nEffect = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(*reinterpret_cast<Unk_EffectTarget*>(&kQuery));
         }
@@ -334,7 +334,7 @@ void StateUseFurniture::vfunc_5(int n)
     {
         Unk_EffectQuery kQuery;
         kQuery.m_strName = static_cast<CHomemadeCubeObject*>(m_spCube.operator->())->GetFunctionCubeData()->m_strC8;
-        kQuery.m_nObject = (FUN_1417b8560() != 0) ? 1 : 3;
+        kQuery.m_nObject = (FUN_1417b8560() != 0) ? 1 : 3 /*GMS2 2*/;
         kQuery.SetActor(m_pOwner->GetObjectId());
         TSingleton<CEffectService>::GetInstance()->InsertEffect(*reinterpret_cast<Unk_EffectTarget*>(&kQuery));
     }

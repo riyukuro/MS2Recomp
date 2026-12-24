@@ -712,7 +712,7 @@ bool UIMainPlayerInfo::vfunc_17()
 void UIMainPlayerInfo::vfunc_oa0_7(int nJob, CStringW s)
 {
     if (m_playerInfo.get() != 0)
-        reinterpret_cast<Unk_RsScript*>(m_playerInfo.operator->())->FUN_14129cce0("setJob", nJob, s);
+        reinterpret_cast<Unk_RsScript /*GMS2 AScript*/*>(m_playerInfo.operator->())->FUN_14129cce0 /*GMS2 InvokeHere*/("setJob", nJob, s);
 }
 
 // @0x1419efe00
@@ -725,7 +725,7 @@ void UIMainPlayerInfo::vfunc_oa0_8(CStringW s)
 void UIMainPlayerInfo::vfunc_oa0_9(unsigned short nLevel)
 {
     if (m_playerInfo.get() != 0)
-        reinterpret_cast<Unk_LgRoot*>(m_playerInfo.operator->())->FUN_140ea5e70("setLevel", nLevel);
+        reinterpret_cast<Unk_LgRoot /*GMS2 AScript*/*>(m_playerInfo.operator->())->FUN_140ea5e70 /*GMS2 InvokeHere*/("setLevel", nLevel);
     FUN_1419f37f0(1);
 }
 
@@ -768,7 +768,7 @@ void UIMainPlayerInfo::vfunc_oa0_5(int nCur, int nMax)
         return;
     if (m_playerInfo.get() != 0)
     {
-        reinterpret_cast<Unk_EpEntity*>(m_playerInfo.operator->())->FUN_141931d80("setEP", m_nEP[0], nCur, nMax);
+        reinterpret_cast<Unk_EpEntity /*GMS2 AScript*/*>(m_playerInfo.operator->())->FUN_141931d80 /*GMS2 InvokeHere*/("setEP", m_nEP[0], nCur, nMax);
         m_nEP[0] = nCur;
         m_nEP[1] = nMax;
     }

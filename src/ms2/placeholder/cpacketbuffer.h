@@ -17,7 +17,7 @@ public:
 
 #ifdef MS2_GMS2
     // the constructor, in place (packets that are cut into buffers)
-    __forceinline CPacketBuffer(int size, char* data, CPacketBuffer* parent, const Unk_SocketNew&) { FUN_140715000(size, data, parent); }
+    __forceinline CPacketBuffer(int size, char* data, CPacketBuffer* parent, const Unk_SocketNew&) : CPtred(*(const CPtred*)this) { FUN_140715000(size, data, parent); }
 #endif  // MS2_GMS2
 private:
     MS2_LAYOUT_FRIEND;

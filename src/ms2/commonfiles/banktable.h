@@ -20,11 +20,20 @@ public:
     CBankItemDefine();                  // 0x1401b3c70
     virtual ~CBankItemDefine();         // 0x1401b3ce0
 
+#ifndef MS2_GMS2
     int m_nId;                          // +0x18 "id" (the bank id)
     int m_nSlot;                        // +0x1c "slot" (enum parsed from its name)
     int m_nType;                        // +0x20 "type"
     int m_nSubType;                     // +0x24 "subType"
 };
+#else   // MS2_GMS2
+    int m_nId;                          // +0x18 "id" (the bank id)
+    CString m_strSlot;                  // +0x20 "slot" (the name itself)
+    int m_nType;                        // +0x28 "type"
+    int m_nSubType;                     // +0x2c "subType"
+};
+MS2_GMS2_CHECK_SIZE(CBankItemDefine, 0x30);
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(CBankItemDefine, 0x28);
 MS2_CHECK_OFFSET(CBankItemDefine, m_nSubType, 0x24);
 

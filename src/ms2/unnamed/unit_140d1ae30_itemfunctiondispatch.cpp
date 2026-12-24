@@ -71,6 +71,11 @@
 #include "ms2/client/ms2/uiavatarbase.h"               // UIAvatarPet (uiitempetboxdialog.h inline ctor)
 #include "ms2/client/ms2/uiitempetboxdialog.h"
 #include "ms2/client/ms2/uiitempettrainingdialog.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiitempetstudydialog.h"
+#include "ms2/commonfiles/rideonaction.h"
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/uiselectitemboxdialog.h"
 #include "ms2/client/ms2/uiwebbrowser.h"
 #include "ms2/client/ms2/costumemanager.h"           // fittingdollpc.h inline FUN_1409763e0 copies MS2Ptr<CostumeManager>
@@ -369,6 +374,22 @@ int OpenItemBoxLimitedQuantity(MS2Ptr<CItem> spItem, PC* pPlayer);
 int OpenGachaBox(MS2Ptr<CItem> spItem, PC* pPlayer);
 int QuestStart(MS2Ptr<CItem> spItem, PC* pPlayer);
 
+#ifdef MS2_GMS2
+int PetStudy(MS2Ptr<CItem> spItem, PC* pPlayer);
+int SurvivalScan(MS2Ptr<CItem> spItem, PC* pPlayer);
+int DefenseGuard(MS2Ptr<CItem> spItem, PC* pPlayer);
+
+// Appends a message argument, expanded in the image.
+CStringW FUN_140719a80(__int64);                       // number text
+template <> __forceinline void CMsgBoxData::Append(__int64 v) { m_args.Add(FUN_140719a80(v)); }
+
+CStringW FUN_140719900(CStringW str);                  // quotes a message argument
+__forceinline void CMsgBoxData::AddStringArg(CStringW str) { m_args.Add(FUN_140719900(str)); }
+
+// GetStringByKey where the image calls it (it is expanded at the other sites).
+CStringW CallGetStringByKey(CStringW strKey);
+#endif  // MS2_GMS2
+
 // @0x140d1ae30
 void RegisterItemUseFuncs()
 {
@@ -399,6 +420,10 @@ void RegisterItemUseFuncs()
     s_itemUseFuncs.SetAt(L"ItemRemakeScroll", ItemRemakeScroll);
     s_itemUseFuncs.SetAt(L"ItemRePackingScroll", ItemRePackingScroll);
     s_itemUseFuncs.SetAt(L"PetTraining", PetTraining);
+
+#ifdef MS2_GMS2
+    s_itemUseFuncs.SetAt(L"PetStudy", PetStudy);
+#endif  // MS2_GMS2
     s_itemUseFuncs.SetAt(L"OpenWebPage", OpenWebPage);
     s_itemUseFuncs.SetAt(L"ItemSocketScroll", ItemSocketScroll);
     s_itemUseFuncs.SetAt(L"ItemExchangeScroll", ItemExchangeScroll);
@@ -415,6 +440,11 @@ void RegisterItemUseFuncs()
     s_itemUseFuncs.SetAt(L"WeddingChat", SuperWorldChat);
     s_itemUseFuncs.SetAt(L"TreasureMap", RecallParty);
     s_itemUseFuncs.SetAt(L"CreateReactor", CreateReactor);
+
+#ifdef MS2_GMS2
+    s_itemUseFuncs.SetAt(L"SurvivalScan", SurvivalScan);
+    s_itemUseFuncs.SetAt(L"DefenseGuard", DefenseGuard);
+#endif  // MS2_GMS2
     s_itemUseFuncs.SetAt(L"FestivalEvent", FestivalEvent);
     s_itemUseFuncs.SetAt(L"BlueprintImport", BlueprintImport);
     s_itemUseFuncs.SetAt(L"ChatEmoticonAdd", ChatEmoticonAdd);
@@ -504,6 +534,20 @@ int UseItem(MS2Ptr<CItem> spItem, int bConfirmed)
         FUN_141275260(0x2f7, 1, 1);
         return 0;
     }
+
+#ifdef MS2_GMS2
+    if (spItem->GetData()->function.onlyShadowContinent != 0)
+    {
+        MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId());
+        if (spField.get() == 0)
+            return 0;
+        if (spField->GetShadowContinent() == 0)
+        {
+            FUN_140d73bc0(0x2ae, 0, 0, L"");
+            return 0;
+        }
+    }
+#endif  // MS2_GMS2
     if (g_143ab2a90.FUN_140a661e0(spItem.get()) == 0)
         return 0;
     if (bConfirmed == 0 && spItem->GetTransfer()->HasBindingRule() != 0 && spItem->GetTransfer()->HasBinding() == 0)
@@ -571,7 +615,7 @@ int UseItemCheckCapacity(CItem* pItem, CStringW& strTab, __int64* pnOver)
 #ifndef MS2_GMS2
             nBoxId = pRecord->function.arg0;
 #else   // MS2_GMS2
-            nBoxId = pRecord->function.parameter.FUN_1408d1fd0(0, 0);
+            nBoxId = pRecord->function.parameter.FUN_1408d1fd0(3, 0);
 #endif  // !MS2_GMS2
         else if (pRecord->function.name == L"OpenItemBoxWithKey")
             nBoxId = ((ItemFunctionArgs&)(pRecord->function.parameter)).FUN_1408d1fd0(5, 0);
@@ -650,7 +694,7 @@ void OpenItemBox(CItem* pItem, int nCount)
         {
             CStringW strKey = pItem->GetData()->function.xml.FUN_14042cad0(L"notifyBox", L"s_msg_item_open_item_box");
             strMsg = GetStringCommonByKey(strKey);
-        }
+        } /*GMS2 {*/
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x1a, strMsg, 0, L"");
         if (spBox.get())
         {
@@ -660,7 +704,7 @@ void OpenItemBox(CItem* pItem, int nCount)
             spBox->SetButtonPreset(1);
             spBox->SetCheckbox0(GetStringCommon(0x29e), 0);
             FUN_140d73c60(spBox);
-        }
+        } /*GMS2 }*/
     }
     else
     {
@@ -697,29 +741,35 @@ void OpenItemBoxSingle(CItem* pItem)
 // @0x140d1d3f0
 void OpenItemBoxContents(CItem* pItem, CStringW strArgs)
 {
-    if (((struct Unk_IuConfig*)FUN_14025e7b0())->m_flags.Get((CContentShutdown::Content)0x6e) != 0)
+    if (((struct Unk_IuConfig*)FUN_14025e7b0())->m_flags.Get((CContentShutdown::Content)0x6e /*GMS2 0x71*/) != 0)
     {
         g_143ab2a90.FUN_140a63880(pItem, strArgs);
         return;
     }
     int nMultiOpen = ((ItemFunctionArgs&)(pItem->GetData()->function.parameter)).FUN_1408d1fd0(4, 1);
+#ifndef MS2_GMS2
     unsigned int bSingle = pItem->FUN_140529640();
     int nCount = g_143ab2a90.FUN_140a5f410(MS2Ptr<CItem>(pItem));
+#else   // MS2_GMS2
+    int nCount = g_143ab2a90.FUN_140a5f180(pItem->GetItemId(), 0);
+#endif  // !MS2_GMS2
     if (nCount < 0)
         nCount = 0;
     if (nCount > *TSingleton<Client::Constants>::GetInstance()->ItemBoxMultiOpenLimitCount.Get())
         nCount = *TSingleton<Client::Constants>::GetInstance()->ItemBoxMultiOpenLimitCount.Get();
+#ifndef MS2_GMS2
     if (bSingle > 0)
         nCount = 1;
+#endif  // !MS2_GMS2
     if (nMultiOpen == 1 && nCount > 1)
     {
-        MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x29, GetStringByKey(L"s_msg_item_open_item_box_multiopen_msg"), 0, L"");
+        MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x29, GetStringByKey /*GMS2 CallGetStringByKey*/(L"s_msg_item_open_item_box_multiopen_msg"), 0, L"");
         if (spBox.get())
         {
             MS2Ptr<CMsgBoxDataItem> spEntry(new CMsgBoxDataItem);
             spEntry->SetName(pItem->FUN_140527b10(), true, pItem->GetRarity());
             spEntry->m_nUnitCount = 1;
-            spEntry->m_nCount = nCount;
+            spEntry->m_nCount = nCount /*GMS2 1*/;
             spEntry->m_nMax = nCount;
             spEntry->m_spItem.AssignRaw(pItem);
             spBox->SetItem(spEntry);
@@ -745,7 +795,12 @@ bool OnOpenItemBoxConfirm(int nButton, const CMsgBoxData& box)
         return true;
     if (IsBoxNotAgainChecked(box))
     {
+#ifndef MS2_GMS2
         ((Unk_GoEtc*)TSingleton<CGameOption>::GetInstance()->GetEtc())->m_n10Time = GetServerTime();
+#else   // MS2_GMS2
+        __int64 nNow = GetServerTime();
+        ((Unk_GoEtc*)TSingleton<CGameOption>::GetInstance()->GetEtc())->m_n10Time = nNow;
+#endif  // !MS2_GMS2
         TSingleton<CGameOption>::GetInstance()->SaveCharacterSettings();
     }
     MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(box.FUN_141a02c20());
@@ -761,7 +816,12 @@ bool OnOpenItemBoxCapacity(int nButton, const CMsgBoxData& box)
         return true;
     if (IsBoxNotAgainChecked(box))
     {
+#ifndef MS2_GMS2
         ((Unk_GoEtc*)TSingleton<CGameOption>::GetInstance()->GetEtc())->m_n18Time = GetServerTime();
+#else   // MS2_GMS2
+        __int64 nNow = GetServerTime();
+        ((Unk_GoEtc*)TSingleton<CGameOption>::GetInstance()->GetEtc())->m_n18Time = nNow;
+#endif  // !MS2_GMS2
         TSingleton<CGameOption>::GetInstance()->SaveCharacterSettings();
     }
     MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(box.FUN_141a02c20());
@@ -1255,6 +1315,47 @@ int PetTraining(MS2Ptr<CItem> spItem, PC* pPlayer)
     return 1;
 }
 
+#ifdef MS2_GMS2
+// Opens the pet study window for the scroll.
+// @gms 0x140705960 ?PetStudy@@YAHV?$MS2Ptr@VCItem@@@@PEAVPC@@@Z
+int PetStudy(MS2Ptr<CItem> spItem, PC* pPlayer)
+{
+    if (TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)0x4f16) != 0)
+    {
+        ShowMessageBox(GetStringCommonByKey(L"s_pet_study_dialog_already_open"), 0, 0, L"");
+        return 0;
+    }
+    UIItemPetStudyDialog* pDialog = GetItemUseDialog<UIItemPetStudyDialog>(0x4f16);
+    if (pDialog != 0)
+    {
+        pDialog->SetOwner(spItem->GetItemUid());
+        pDialog->FUN_141924680();
+    }
+    return 1;
+}
+
+// The scan of the survival fields: a rider dismounts first and uses the item afterwards.
+// @gms 0x1407034c0 ?SurvivalScan@@YAHV?$MS2Ptr@VCItem@@@@PEAVPC@@@Z
+int SurvivalScan(MS2Ptr<CItem> spItem, PC* pPlayer)
+{
+    if (((PCBase*)pPlayer)->GetRidee() != 0)
+    {
+        MS2Ptr<RideOffActionUseFunctionItem> spAction(new RideOffActionUseFunctionItem(0));
+        spAction->m_n28 = spItem->GetItemUid();
+        ((MyPC*)pPlayer)->SendRequestRideMode1(spAction.get());
+        return 1;
+    }
+    g_143ab2a90.FUN_140a63880(spItem.get(), L"");
+    return 1;
+}
+
+// @gms 0x140702190 ?DefenseGuard@@YAHV?$MS2Ptr@VCItem@@@@PEAVPC@@@Z
+int DefenseGuard(MS2Ptr<CItem> spItem, PC* pPlayer)
+{
+    return g_143ab2a90.FUN_140a63880(spItem.get(), L"");
+}
+#endif  // MS2_GMS2
+
 // @0x140d22090
 int ItemRePackingScroll(MS2Ptr<CItem> spItem, PC* pPlayer)
 {
@@ -1572,7 +1673,11 @@ int CallAirTaxi(MS2Ptr<CItem> spItem, PC* pPlayer)
 // @0x140d24900
 int LevelPotion(MS2Ptr<CItem> spItem, PC* pPlayer)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId());
+#endif  // !MS2_GMS2
     if (spField == 0)
         return 0;
     if (spField->HasTutorialType())
@@ -1885,6 +1990,11 @@ int OpenInstrument(MS2Ptr<CItem> spItem, PC* pPlayer)
         FUN_141275260(0x2f7, 1, 1);
         return 0;
     }
+
+#ifdef MS2_GMS2
+    if (((ItemFunctionArgs&)(spItem->GetData()->function.parameter)).GetArgCount() < 1)
+        return 0;
+#endif  // MS2_GMS2
     if (pPlayer == 0)
         return 0;
     if (((class PCBase*)(class PC*)(pPlayer))->IsDead() != 0)
@@ -1930,7 +2040,11 @@ int OpenInstrument(MS2Ptr<CItem> spItem, PC* pPlayer)
             return 0;
         }
     }
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+#endif  // !MS2_GMS2
     if (spField == 0)
         return 0;
     if ((spField->m_nLimitContent & 8) != 0)
@@ -1964,8 +2078,14 @@ int OpenInstrument(MS2Ptr<CItem> spItem, PC* pPlayer)
         ShowSystemNotice(GetStringCommonByKey(L"s_play_instrument_cant_doesnt_register"), 1, 1);
         return 0;
     }
+#ifndef MS2_GMS2
     __int64 nItemUid = spItem->GetItemUid();
     pPlayer->vfunc_59(0x2f, new StatePlayInstrumentData(MS2Ptr<CItemData>(spItem->GetData()), nItemUid), 0x7d, 0);
+#else   // MS2_GMS2
+    int nInstrument = spItem->GetData()->function.parameter.FUN_1408d1f60(0, 0);
+    __int64 nItemUid = spItem->GetItemUid();
+    pPlayer->vfunc_59(0x2f, new StatePlayInstrumentData(nInstrument, nItemUid), 0x7d, 0);
+#endif  // !MS2_GMS2
     Unk_InventoryUsePacket use;
     use.id = nItemUid;
     COutPacket packet(static_cast<int>(SendOp::RequestItemUse), 0);

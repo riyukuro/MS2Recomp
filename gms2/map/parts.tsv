@@ -15,9 +15,12 @@
 #whole	client/ms2/uimeratmarketdialog.cpp	parts lose rows, whole does not
 #whole	client/ms2/uibeautyshopdialog.cpp	parts lose rows, whole does not
 #whole	commonfiles/fielddata.cpp	the parts lose rows
+#whole	client/ms2/uiugcportaldialog.cpp	one file: the sort functions of the image stand between the two parts and expand the comparison
 #hand	client/ms2/uiblackmarketpage.cpp	the last two parts are one
+#hand	client/ms2/equipmodel.cpp	the two setters of a point stand with the mesh functions in the image
 #hand	client/ms2/ponytailphysxhelper.cpp	the helper functions begin a second file: the controller calls GetPartModels without knowing its body
 #hand	client/ms2/effectservice.cpp	the last two parts are one: seven rows more
+#hand	commonfiles/questdata.cpp	second part (the quest table) starts at 140429a00: the first part does not see its functions
 client/ms2/achievemanager.cpp	1404e9970	1404ec1c0	140935c20	140939030	??0CAchieveManager@@QEAA@XZ
 client/ms2/achievemanager.cpp	1404ec5b0	1404f0e20	14093add0	1409404f0	??0CAchieveUIData@@QEAA@XZ
 client/ms2/actionkeyobject.cpp	1404f4710	1404f65c0	140951c70	140953770	??0Unk_ActionKeyManager@@QEAA@XZ
@@ -58,6 +61,8 @@ client/ms2/editbrush.cpp	140963090	140963670	141197f80	141198570	?CreateCircleMe
 client/ms2/effectservice.cpp	140966890	1409684c0	14119e940	1411a12f0	?vfunc_7@CEffectParam@@UEAA_NPEAVUnk_EffectTarget@@@Z
 client/ms2/effectservice.cpp	1409688a0	140969360	1411a32c0	1411a3db0	?CreateClone@EffectNode@@UEAAPEAVNiObject@@AEAVNiCloningProcess@@@Z
 client/ms2/effectservice.cpp	140969860	14096f980	1411a42b0	1411aac40	?ClearEffects@Unk_EsEffectGroup@@QEAAXXZ
+client/ms2/equipmodel.cpp	140991e30	140996f00	1411ffa10	141207fd0	??0CEquipModel@@QEAA@V?$MS2Ptr@VCEquipItem@@@@PEAX@Z
+client/ms2/equipmodel.cpp	140acd320	140acd4f0	1412014f0	141201620	?FUN_1412014f0@@YAXPEAVCEquipModel@@PEAX@Z
 client/ms2/equipslot.cpp	140997170	1409983a0	14120c0e0	14120d510	??0EquipSlot@@QEAA@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HV?$MS2Ptr@VPCInfo@@@@HHH@Z
 client/ms2/equipslot.cpp	1409986f0	140998d60	14120d7c0	14120df40	?CreateEquipSlotBag@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$MS2Ptr@VPCInfo@@@@HH@Z
 client/ms2/functioncubeobject.cpp	1409a5530	1409a84e0	141225270	14122d840	??0FunctionCubeData@@QEAA@XZ
@@ -287,8 +292,6 @@ client/ms2/uiugccubepalettedialog.cpp	140810c30	140815cc0	140ee9d70	140eeff60	?G
 client/ms2/uiugccubepalettedialog.cpp	140816090	1408183c0	140ef1c70	140ef4af0	?vfunc_1@UGCKeyMode1@@UEAAXXZ
 client/ms2/uiugcitemeditdialog.cpp	140e83600	140e8c950	141b3b830	141b463b0	??0UIUGCItemEditDialog@@QEAA@XZ
 client/ms2/uiugcitemeditdialog.cpp	140e8cd10	140e8e4e0	141b48500	141b49d40	?GetPreviewFrameWidth@@YAMH@Z
-client/ms2/uiugcportaldialog.cpp	14089a7c0	14089be40	140fb0190	140fb15a0	??0UIUGCPortalDialog@@QEAA@XZ
-client/ms2/uiugcportaldialog.cpp	14089e520	14089e5b0	140fb4250	140fb42f0	??RUnk_UgcpNameLess@@QEBA_NHH@Z
 client/ms2/uiupperhuddialog.cpp	140a64560	140a69230	141353540	141359510	??0UIUpperHudDialog@@QEAA@XZ
 client/ms2/uiupperhuddialog.cpp	140a69670	140a69c90	14135aa20	14135b0a0	??0UIVideoContents@@QEAA@XZ
 client/ms2/uiupperhuddialog.cpp	140a69e80	140a6a2d0	14135b420	14135b950	?vfunc_48@UIVideoContents@@UEAAHXZ
@@ -375,6 +378,8 @@ commonfiles/os.cpp	140414910	1404151c0	14070e080	14070f0a0	?StartUp@COSInfo@@QEA
 commonfiles/os.cpp	140415350	140415620	14070f300	14070f6b0	?Read0@Unk_OSInput@@QEAAAEAV1@AEA_N@Z
 commonfiles/packetlogger.cpp	140417ba0	140418780	140716a40	140717730	??0CPacketLogger@@QEAA@XZ
 commonfiles/packetlogger.cpp	140418c50	140418fe0	140718170	1407186a0	?FUN_140718170@@YAHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+commonfiles/questdata.cpp	140427d50	1404297a0	140744670	1407476d0	?FUN_140744670@CQuestCommon@@UEAAHH@Z
+commonfiles/questdata.cpp	140429a00	140432270	140747910	140752630	?FUN_14074b090@@YAHPEAUBasic@CQuestData@@@Z
 commonfiles/questmasktable.cpp	1404334d0	140436140	140761ba0	140764480	?FUN_140761ba0@@YA_JHH@Z
 commonfiles/questmasktable.cpp	1404363d0	140436d50	1407648d0	140765080	??0CQuestMaskTable@@QEAA@XZ
 commonfiles/questmasktable.cpp	1404375b0	140437a50	140768090	1407684c0	?FUN_140768090@@YAMXZ

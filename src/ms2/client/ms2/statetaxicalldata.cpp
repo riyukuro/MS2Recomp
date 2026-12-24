@@ -332,7 +332,7 @@ void StateTaxiCall::vfunc_8(double fTime)
     if (reinterpret_cast<PCBase*>(m_pOwner)->FUN_1416749c0())
         pRider->vfunc_59(2, 0, 0, 0);
     else
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
 }
 
 // @0x1417fdae0
@@ -392,7 +392,7 @@ void StateTaxiCall::SpawnTaxiEffect(const CString& strEffect)
     xf.m_Rotate.FromEulerAnglesXYZ(0.0f, 0.0f, fAngle);
     NoticeMessage msg;
     msg.m_strName = strEffect;
-    msg.m_nObject = (FUN_1417b8560() != 0) ? 1 : 3;
+    msg.m_nObject = (FUN_1417b8560() != 0) ? 1 : 3 /*GMS2 2*/;
     msg.m_p18 = &xf;
     TSingleton<CEffectService>::GetInstance()->InsertEffect(*reinterpret_cast<Unk_EffectTarget*>(&msg));
 }

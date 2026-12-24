@@ -543,27 +543,7 @@ public:
 #ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce); };
 #else   // MS2_GMS2
-class Unk_AnimSvc : public egmAnimation::AnimationService   // expanded by TriggerObjectActor::vfunc_2
-{
-public:
-    __forceinline bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce)
-    {
-        ActorEntry* pEntry;
-        if (!ContainsEntity(entityID, pEntry))
-            return false;
-        AssetData* pAssetData = pEntry->m_spAssetData;
-        if (!pAssetData)
-            return false;
-        NiActorManager::SequenceID sequenceID = pAssetData->m_sequenceIDs[sequenceName];
-        if (sequenceID == NiActorManager::INVALID_SEQUENCE_ID)
-            return false;
-        pEntry->m_currentSequenceID = sequenceID;
-        NiActorManager* pActorManager = pEntry->m_spActorManager;
-        if (!pActorManager)
-            return false;
-        return pActorManager->SetTargetAnimation(sequenceID, fBlend, bForce);
-    }
-};
+#include "ms2/placeholder/animsvc_gms2.h"
 #endif  // !MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();

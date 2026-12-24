@@ -207,7 +207,16 @@ void CPetInventory::ResetSlots()
 // @0x140c869e0
 int CPetInventory::AddItem(CItem* pItem)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock guard(m_lock, 1);
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+        __assume(0);
+    }
+    else
+    {
+#endif  // !MS2_GMS2
     if (m_items.Lookup(pItem->GetItemUid()) != 0)
         return 0x11;
     int nSlot = pItem->GetSlot();
@@ -233,6 +242,10 @@ int CPetInventory::AddItem(CItem* pItem)
     }
     m_slots[nSlot].AssignRaw(pItem);
     return 0;
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 // @0x140c86bb0
 void CPetInventory::RemoveItem(unsigned __int64 nUid)
@@ -268,7 +281,16 @@ CPetInventory::ItemPtr CPetInventory::FindUsableItemById(int nItemId)
     Unk_PmPlayer* pPlayer = ((Unk_PmPlayer*)((WorldService*)(Unk_PmWorld*)(reinterpret_cast<Unk_PmWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
     if (pPlayer == 0)
         return ItemPtr(0);
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock guard(m_lock, 1);
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+        __assume(0);
+    }
+    else
+    {
+#endif  // !MS2_GMS2
     for (POSITION pos = m_items.GetHeadPosition(); pos != 0; m_items.GetNext(pos))
     {
         ItemPtr spItem = m_items.GetValueAt(pos);
@@ -278,6 +300,10 @@ CPetInventory::ItemPtr CPetInventory::FindUsableItemById(int nItemId)
             return spItem;
     }
     return ItemPtr(0);
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 // @0x140c86f20
 size_t CPetInventory::CollectItemsById(int nItemId, ATL::CAtlList<ItemPtr>& result, int nMode)
@@ -452,7 +478,16 @@ int CPetInventory::GetStackRoom(int nItemId)
 // @0x140c87b90
 unsigned CPetInventory::FindEmptySlot()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock guard(m_lock, 1);
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+        __assume(0);
+    }
+    else
+    {
+#endif  // !MS2_GMS2
     for (unsigned i = 0; i < m_slots.GetCount(); ++i)
     {
         ItemPtr spItem = m_slots[i];
@@ -460,6 +495,10 @@ unsigned CPetInventory::FindEmptySlot()
             return i;
     }
     return 0xffffffff;
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 // @0x140c87c80
 int CPetInventory::FindSlotForItem(ItemPtr spItem, int nNeed)

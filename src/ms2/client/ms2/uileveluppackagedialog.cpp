@@ -254,7 +254,7 @@ void UILevelUpPackageDialog::FUN_140ea4f10(unsigned short nLevel)
             CString strSlot = m_1a8.FUN_140d43510(static_cast<ItemAble*>(&drops[i]));
             obj.SetStringMember(StringFormat<unsigned __int64>("slot{0}", i), strSlot);
         }
-        m_30->Invoke("setRewardSlot", obj);
+        m_30->Invoke /*GMS2 InvokeHere*/("setRewardSlot", obj);
     }
     else {
         ASObj obj(2);

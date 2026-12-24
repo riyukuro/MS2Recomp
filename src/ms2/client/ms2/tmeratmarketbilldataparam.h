@@ -20,15 +20,23 @@ public:
     bool m_bGift;                                                   // +0xe0
     int m_nSourceKind;                                              // +0xe4 where the purchase starts (1 = the limited offer dialog)
     MS2Ptr<CPtred> m_spE8;                                          // +0xe8
+#ifndef MS2_GMS2
     MS2Ptr<CMeratMarketProduct> m_spF8;                             // +0xf8 (MS2Ptr<CMeratMarketProduct>::get at 0x140ebded0)
     MS2Ptr<CMeratMarketProduct> m_sp108;                            // +0x108
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 MS2_CHECK_SIZE(TMeratMarketBillDataParam, 0x118);
+#else   // MS2_GMS2
+MS2_CHECK_SIZE(TMeratMarketBillDataParam, 0xf8);
+#endif  // !MS2_GMS2
 MS2_CHECK_OFFSET(TMeratMarketBillDataParam, m_bGift, 0xe0);
 MS2_CHECK_OFFSET(TMeratMarketBillDataParam, m_nSourceKind, 0xe4);
 MS2_CHECK_OFFSET(TMeratMarketBillDataParam, m_spE8, 0xe8);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(TMeratMarketBillDataParam, m_spF8, 0xf8);
 MS2_CHECK_OFFSET(TMeratMarketBillDataParam, m_sp108, 0x108);
+#endif  // !MS2_GMS2
 
 #ifdef MS2_GMS2
 // GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
@@ -42,9 +50,6 @@ inline void TMeratMarketBillDataParam::SetGift(bool bGift)
 inline TMeratMarketBillDataParam::TMeratMarketBillDataParam()
     : m_bGift(false), m_nSourceKind(0)
 {
-    m_spE8.AssignRaw(0);
-    m_spF8.AssignRaw(0);
-    m_sp108.AssignRaw(0);
 }
 #endif
 #endif  // MS2_GMS2

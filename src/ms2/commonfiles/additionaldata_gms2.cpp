@@ -277,14 +277,14 @@ int AdditionalData::Load(unsigned nId)
             return 0;
         for (TiXmlElement* p = SkillXmlChild(pElem, "conditionSkill"); p != 0; p = SkillXmlNext(p, "conditionSkill"))
         {
-            MS2Ptr<SkillActionSkill> spAdditional(static_cast<SkillActionSkill*>(static_cast<CPtred*>(new SkillActionSkill)));
+            MS2Ptr<SkillActionSkill> spAdditional(new SkillActionSkill);
             if (spAdditional->Load(p) == 0)
                 return 0;
             spLevel->m_vAdditional.Add(spAdditional);
         }
         for (TiXmlElement* p = SkillXmlChild(pElem, "splashSkill"); p != 0; p = SkillXmlNext(p, "splashSkill"))
         {
-            MS2Ptr<SkillActionSkill> spSkill(static_cast<SkillActionSkill*>(static_cast<CPtred*>(new SkillActionSkill)));
+            MS2Ptr<SkillActionSkill> spSkill(new SkillActionSkill);
             if (spSkill->Load(p) == 0)
                 return 0;
             spLevel->m_vSkill.Add(spSkill);

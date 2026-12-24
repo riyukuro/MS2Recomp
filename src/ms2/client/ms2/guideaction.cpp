@@ -131,6 +131,42 @@ class CameraMgr : public TSingleton<CameraMgr>
 public:
     int GetModeType();                                    // the kind of the active camera mode (2: trigger)
 };
+
+#ifdef MS2_GMS2
+struct Unk_CameraModeView
+{
+    virtual void vfunc_0();
+    virtual int vfunc_1();
+};
+// The type of the current mode, expanded in the image.
+__forceinline int CameraMgr::GetModeType()
+{
+    Unk_CameraModeView* pMode = *(Unk_CameraModeView**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->vfunc_1();
+    return 0;
+}
+
+__forceinline SidePopupTalkParam::SidePopupTalkParam()
+    : m_nKind(0), m_nNpcId(0)
+{
+}
+
+class UICutSceneCinematic;
+MS2_GMS2_FIND_UI(void*, FindCutSceneCinematic_x, UICutSceneCinematic, int)
+
+// The split of a text at single separators, expanded in the image.
+__forceinline void SplitHere(CStringA& str, ATL::CAtlArray<CStringA>* pOut, const char* pszSep)
+{
+    int nStart = 0;
+    CStringA strToken = str.Tokenize(pszSep, nStart);
+    while (!strToken.IsEmpty())
+    {
+        pOut->Add(CStringA(strToken));
+        strToken = str.Tokenize(pszSep, nStart);
+    }
+}
+#endif  // MS2_GMS2
 struct Unk_GpState* GetGamepadState(class Unk_GpSettings*);   // C3: the real function (0x140a58500, gameoptiongamepad.cpp)
 class GFxSceneService { public: int SetSubScene(int nSubSceneId); };  // C3: member view (0x1422b9...)
 
@@ -904,7 +940,7 @@ void CGuideActionUIArrowDialog::vfunc_2(TiXmlElement* pElem)
     XmlGetAttr((class TiXmlElement*)(pElem), "customPosValue", reinterpret_cast<int&>(m_customPosValue));
     CStringA strChildName;
     XmlGetAttr((class TiXmlElement*)(pElem), "childName", strChildName);
-    Unk_SplitA(const_cast<CStringA&>(strChildName), (ATL::CAtlArray<CStringA>*)&(m_childName), ".");
+    Unk_SplitA /*GMS2 SplitHere*/(const_cast<CStringA&>(strChildName), (ATL::CAtlArray<CStringA>*)&(m_childName), ".");
     XmlGetAttr((class TiXmlElement*)(pElem), "childIndex", reinterpret_cast<int&>(m_childIndex));
 }
 MS2_REPLACE_METHOD(0x141384A70, CGuideActionUIArrowDialog, vfunc_2, 335, 0x65231710);
@@ -1006,7 +1042,9 @@ void CGuideActionConditionAction::vfunc_2(TiXmlElement* pElem)
              pChild = ((class TiXmlElement*)((class Unk_XmlNode*)(pChild))->NextSibling("condition")))
         {
             MS2Ptr<CGuideCondition> spCondition = FUN_1413a52c0(pConditions);
+#ifndef MS2_GMS2
             if (spCondition.get())
+#endif  // !MS2_GMS2
                 m_conditions.Add(spCondition);
         }
     }
@@ -1161,7 +1199,7 @@ void CGuideActionSequenceCamera::vfunc_3()
     {
         ((GFxSceneService*)CUserMail::GetGFxSceneService())->SetSubScene(0x6200041);
         CStringW strEmpty;
-        if (UICutSceneCinematic* pCinematic = (UICutSceneCinematic*)FindCutSceneCinematic(0x4e52))
+        if (UICutSceneCinematic* pCinematic = (UICutSceneCinematic*)FindCutSceneCinematic /*GMS2 FindCutSceneCinematic_x*/(0x4e52))
         {
             CStringW strKey = GetStringCommon(0x666);
             if (*reinterpret_cast<const unsigned char*>(GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance()))) != 0)

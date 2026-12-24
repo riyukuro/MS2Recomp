@@ -666,7 +666,7 @@ void UIAchieveDialog::UpdateRewardCounts()
             CStringW strCount = BlockFormat(0x784, counts[i].second);
             strTitle.Append(strCount);
         }
-        reinterpret_cast<Unk_RsScript*>(m_30.operator->())->FUN_14129cce0("setRewardCount", counts[i].first, CStringW(strTitle));
+        reinterpret_cast<Unk_RsScript /*GMS2 AScript*/*>(m_30.operator->())->FUN_14129cce0 /*GMS2 InvokeHere*/("setRewardCount", counts[i].first, CStringW(strTitle));
     }
 }
 

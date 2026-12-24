@@ -31,6 +31,10 @@
 #include "ms2/placeholder/mstime.h"
 #include <atlfile.h>
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cstringtable.h"
+#endif  // MS2_GMS2
+
 // Unit-local declarations, pending recovery of the quest data and AS wrapper units.
 class UIQuestEventDispatcher* GetQuestEventDispatcher();   // C3: was GetQuestEventDispatcher
 class GFxManager { public: CStringW Localize(const CString& strKey); };   // C3: the real member (0x1422b0570, a $-key's localized string)

@@ -12,6 +12,10 @@
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<int>::Get
 #include <algorithm>
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiinventorydialog.h"
+#endif  // MS2_GMS2
 class Unk_Inventory { public: class MS2Ptr<class CItem> FUN_140a5e2e0(int); };
 // ---- out-of-unit callees (names describe uses) ----
 extern Unk_Inventory g_143ab2a90;                                // the player inventory

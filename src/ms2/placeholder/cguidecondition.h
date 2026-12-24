@@ -481,6 +481,16 @@ struct Unk_GcOptInt
     bool m_bSet; int m_nValue;
 };
 MS2_CHECK_SIZE(Unk_GcOptInt, 8);
+
+#ifdef MS2_GMS2
+inline Unk_GcOptInt& Unk_GcOptInt::operator=(const int& nValue)
+{
+    m_nValue = nValue;
+    m_bSet = true;
+    return *this;
+}
+inline void FUN_1413747d0(unsigned char* p) { *p = 0; }
+#endif  // MS2_GMS2
 struct Unk_GcOptVec3
 {
     Unk_GcOptVec3() : m_bSet(false) {}

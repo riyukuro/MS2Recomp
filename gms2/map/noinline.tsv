@@ -2238,7 +2238,6 @@
 14185b1b0	140cbd400	0	1	?Init@Unk_TradeItemTable@@QEAAXXZ
 14185b4a0	140cbda40	0	2	?FUN_14185b4a0@Unk_TradeItemTable@@QEAA?AV?$MS2Ptr@VCItem@@@@_J@Z
 14185b8e0	140cbde20	0	1	?FUN_14185b8e0@CTradeManagerEx@@QEAAX_JH@Z
-14185d820	140cbd520	0	3	?FUN_14185d820@CTradeManagerEx@@QEAAX_JV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@3@@Z
 14185fcb0	140cc1d70	0	2	?Copy@?$CAtlArray@V?$SmartPointer@VTransitionData@@@efd@@V?$CElementTraits@V?$SmartPointer@VTransitionData@@@efd@@@ATL@@@ATL@@QEAAXAEBV12@@Z
 141863260	140cc5300	0	1	?RunNextCameraStep@CTriggerService@@QEAAXXZ
 141863a90	140cc5b00	0	1	?FUN_141863a90@CTriggerService@@QEAAXPEAVCInPacket@@_N@Z
@@ -3628,5 +3627,7 @@
 140f78f30	140875360	0	1	?FUN_140f78f30@ItemSocketSystemPageGemStoneUpgrade@@QEAAXPEAVCInPacket@@@Z
 140f7fa20	1408790f0	0	1	?ConfirmIngredientEquip@ItemSocketSystemPageSocketUnlock@@QEAAXV?$MS2Ptr@VCItem@@@@@Z
 140f6c680	14086b0e0	0	2	??0ItemSocketSystemPageBase@@QEAA@XZ
-14020b1e0	?WriteUnicodeString@COutPacket@@UEAAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z	client/ms2/usercommandcli.cpp
 140edeba0	140808e60	0	3	?FUN_140edeba0@UITimerBase@@QEAAIXZ
+141200a40	140992d50	0	30	?FUN_141200a40@CEquipModel@@QEAA?AV?$MS2Ptr@VCEquipItem@@@@XZ
+141200ab0	140992d80	0	40	?FUN_141200ab0@@YAPEAXPEAVCEquipModel@@@Z
+141b70cb0	140ea8800	0	3	?FUN_141b70cb0@@YAXPEAVNiAVObject@@MAEBUUnk_Colc@@M@Z

@@ -767,6 +767,7 @@ void CKfmModel::vfunc_29(void* pPos, void* pRotDeg, float fScale)
 // @0x14143fc70
 void CKfmModel::vfunc_28(void* pPos, void* pMatrix3, float fScale)
 {
+#ifndef MS2_GMS2
     float x, y, z;
     reinterpret_cast<efd::Point3*>(&x)->efd::Point3::Point3();     // NiPoint3() on the x, y, z angles
     ((efd::Matrix3*)pMatrix3)->ToEulerAnglesXYZ(x, y, z);
@@ -774,6 +775,14 @@ void CKfmModel::vfunc_28(void* pPos, void* pMatrix3, float fScale)
     y = (y * 180.0f) / 3.1415927f;
     z = (z * 180.0f) / 3.1415927f;
     vfunc_29(pPos, &x, fScale);
+#else   // MS2_GMS2
+    efd::Point3 kRot;
+    ((efd::Matrix3*)pMatrix3)->ToEulerAnglesXYZ(kRot.x, kRot.y, kRot.z);
+    kRot.x = (kRot.x * 180.0f) / 3.1415927f;
+    kRot.y = (kRot.y * 180.0f) / 3.1415927f;
+    kRot.z = (kRot.z * 180.0f) / 3.1415927f;
+    vfunc_29(pPos, &kRot, fScale);
+#endif  // !MS2_GMS2
 }
 
 // NiMatrix3(const efd::Matrix3&) as the exe calls it
@@ -792,6 +801,7 @@ void CKfmModel::vfunc_30(void* pPos, void* pRot, float fScale)
 }
 
 // @0x14143fe10
+#ifndef MS2_GMS2
 void CKfmModel::vfunc_31()
 {
     if (vfunc_9() == 0)
@@ -804,6 +814,7 @@ void CKfmModel::vfunc_31()
     if (CFG->m_bPhysics != 0)
         CPonyTailPhysXHelper::UpdateModelPhysXValues((class CEquipModel*)(this), (void const*)((char*)m_unk_20 + 0xb8));
 }
+#endif  // !MS2_GMS2
 
 // @0x14143ff20
 egf::EntityPtr CKfmModel::GetEntity()
@@ -949,10 +960,19 @@ void CKfmModel::DestroyEntity()
 // @0x141440a70
 void CKfmModel::ApplyAnimNames()
 {
+#ifndef MS2_GMS2
     std::vector<CString>& kNames = CFG->m_arrAnimNames;
     for (unsigned int i = 0; i < kNames.size(); ++i) {
+#else   // MS2_GMS2
+    ATL::CAtlArray<CString>& kNames = CFG->m_arrAnimNames;
+    for (unsigned int i = 0; i < kNames.GetCount(); ++i) {
+#endif  // !MS2_GMS2
         efd::utf8string kKey((const char*)FUN_140719190(i));
+#ifndef MS2_GMS2
         efd::utf8string kVal((const char*)((const std::vector<CString>&)kNames)[i]);
+#else   // MS2_GMS2
+        efd::utf8string kVal((const char*)kNames[i]);
+#endif  // !MS2_GMS2
         FUN_1414413b0(m_spEntity.operator->(), 0xa75781ca, &kKey, &kVal);
     }
 }
@@ -964,9 +984,9 @@ void CKfmModel::FUN_141440bc0()
     if (((class CItemData*)(void*)((reinterpret_cast<const MS2Ptr<CEquipItem>&>(m_spOwner).operator->())->GetItemData()))->FUN_14053cfd0()) {
         void* pData = ((void*)((class CItem*)(void*)((reinterpret_cast<const MS2Ptr<CEquipItem>&>(m_spOwner).operator->())->GetItem().operator->()))->GetProxy());
         if (pData != 0) {
-            float fScale = ((float*)((char*)pData + 0x58))[0];
-            efd::Point3 kPos = ((efd::Point3*)((char*)pData + 0x60))[CFG->m_nIndex];
-            efd::Point3 kRot = ((efd::Point3*)((char*)pData + 0x78))[CFG->m_nIndex];
+            float fScale = ((float*)((char*)pData + 0x58 /*GMS2 0x38*/))[0];
+            efd::Point3 kPos = ((efd::Point3*)((char*)pData + 0x60 /*GMS2 0x40*/))[CFG->m_nIndex];
+            efd::Point3 kRot = ((efd::Point3*)((char*)pData + 0x78 /*GMS2 0x58*/))[CFG->m_nIndex];
             std::set<NiAVObjectPtr> kSet;
             FUN_141422110((NiNode*)vfunc_14(), *(const CString*)((char*)m_unk_20 + 8), &kSet);
             efd::Matrix3 kMat;

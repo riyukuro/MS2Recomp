@@ -10,6 +10,7 @@
 
 #ifdef MS2_GMS2
 #include "ms2/commonfiles/skillbegincondition_gms2.h"
+#include "ms2/placeholder/ascript.h"
 #endif  // MS2_GMS2
 
 #ifndef MS2_GMS2
@@ -74,4 +75,13 @@ MS2_CHECK_SIZE(SkillActionSkill, 0xb0);
 
 #ifdef MS2_GMS2
 MS2_GMS2_CHECK_SIZE(SkillActionSkill, 0xa90);
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+// The pointer is taken through its counted base, which is not at offset 0 here.
+template <> inline MS2Ptr<SkillActionSkill>::MS2Ptr(SkillActionSkill* p)
+{
+    m_p = static_cast<SkillActionSkill*>(static_cast<CPtred*>(p));
+    AddRef();
+}
 #endif  // MS2_GMS2

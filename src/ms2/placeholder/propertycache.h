@@ -31,6 +31,15 @@ struct Unk_PropertyCacheEntry
 MS2_CHECK_SIZE(Unk_PropertyCacheEntry, 0x18);
 #endif
 
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_PropertyCacheMap__op_index
+// Every user calls it: declared only, so that no unit expands it.
+template <>
+Unk_PropertyCacheEntry& std::map<unsigned, Unk_PropertyCacheEntry, std::less<unsigned>,
+    efd::CustomAllocator<std::pair<const unsigned, Unk_PropertyCacheEntry> > >::operator[](const unsigned& nKey);
+#endif
+#endif  // MS2_GMS2
+
 // egf::Entity with MS2's property cache (the exe Entity is 0xf0 bytes).
 class Unk_CachedEntity : public egf::Entity
 {
@@ -43,9 +52,9 @@ public:
     egf::PropertyResult SetPropertyValue(egf::PropertyID propID, const T& data);
 
 #ifdef MS2_GMS2
-    // The same setter, for the places where the compiler expanded it together with the cache.
+    // The same two functions, for the places where the compiler expanded the setter together with the cache.
     template<typename T>
-    __forceinline void SetPropertyValueHere(egf::PropertyID propID, const T& data)
+    __forceinline void CachePropertyValueHere(egf::PropertyID propID, const T& data)
     {
         if (m_bCaching)
         {
@@ -53,9 +62,14 @@ public:
             {
                 T kOld;
                 GetPropertyValueUnsafe(propID, &kOld, efd::GetClassIDFromType<T>());
-                m_mapCache[propID] = Unk_PropertyCacheEntry(propID, new T(kOld), efd::GetClassIDFromType<T>());
+                m_mapCache[propID] = Unk_PropertyCacheEntry(propID, ::new T(kOld), efd::GetClassIDFromType<T>());
             }
         }
+    }
+    template<typename T>
+    __forceinline void SetPropertyValueHere(egf::PropertyID propID, const T& data)
+    {
+        CachePropertyValueHere<T>(propID, data);
         SetPropertyValueUnsafe(propID, &data, efd::GetClassIDFromType<T>());
     }
 #endif  // MS2_GMS2

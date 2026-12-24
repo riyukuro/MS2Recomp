@@ -18,6 +18,10 @@
 class TiXmlElement;
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
 
+#ifdef MS2_GMS2
+#include <efd/ServiceManager.h>
+#endif  // MS2_GMS2
+
 
 
 

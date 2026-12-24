@@ -331,7 +331,11 @@ void UIRpsEventDialog::FUN_140e83370(MS2Ptr<RpsContext> event) {
             if (item == NULL) { MS2_ASSERT_AT(210, 0); break; }
             ASObj obj(2);
             obj.SetMemberUInt("itemID", entry.m_itemId);
+#ifndef MS2_GMS2
             obj.FUN_1409adc90("itemRank", static_cast<ItemAble&>(entry).vfunc_o18_1());
+#else   // MS2_GMS2
+            obj.FUN_1409adc90("itemRank", entry.m_rank);
+#endif  // !MS2_GMS2
             obj.SetMemberUInt("itemCount", entry.m_count);
             obj.SetBoolMember("itemPiece", item->IsPieceItem());
             obj.SetStringMember("iconPath", GetItemIconPath(entry.m_itemId));

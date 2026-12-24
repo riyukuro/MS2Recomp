@@ -331,7 +331,12 @@ bool DungeonRankRewardBase::Load(TiXmlElement* pElem)
         XmlGetAttr((class TiXmlElement*)(pChild), "rank", reinterpret_cast<int&>(nRank));
         if (nRank <= 0 || nRank > 5)
         {
+#ifndef MS2_GMS2
             static_cast<Unk_CommonLog*>(GetLogString())->Log(0, 0, 0x13, StringFormat(L"DungeonRankReward::FromXel Invalid Rank", m_rewardID, nRank));
+#else   // MS2_GMS2
+            CStringW strText = StringFormat(L"DungeonRankReward::FromXel Invalid Rank", m_rewardID, nRank);
+            static_cast<Unk_CommonLog*>(GetLogString())->Log(0, 0, 0x13, strText);
+#endif  // !MS2_GMS2
             return false;
         }
         if (m_maxRank < nRank)
@@ -1161,17 +1166,18 @@ void DungeonRoomTable::LoadRooms()
     for (size_t i = 0; i < nodes.size(); i++)
     {
         TiXmlElement* pNode = nodes[i];
-        if (pNode == 0)
-            continue;
-        DungeonRoomPtr pRoom(new DungeonRoom);
-        pRoom->Load(pNode);
-        // rooms of a feature that is off, and rooms without an id, are not in the table
-        if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(pRoom->m_20))
-            continue;
-        unsigned nRoomID = pRoom->m_dungeonRoomID;
-        if (nRoomID == 0)
-            continue;
-        m_rooms[nRoomID] = pRoom;
+        if (pNode != 0)
+        {
+            DungeonRoomPtr pRoom(new DungeonRoom);
+            pRoom->Load(pNode);
+            // rooms of a feature that is off, and rooms without an id, are not in the table
+            if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(pRoom->m_20))
+            {
+                unsigned nRoomID = pRoom->m_dungeonRoomID;
+                if (nRoomID != 0)
+                    m_rooms[nRoomID] = pRoom;
+            }
+        }
     }
 #endif  // !MS2_GMS2
     for (std::map<unsigned, DungeonRoomPtr>::iterator it = m_rooms.begin(); it != m_rooms.end(); it++)

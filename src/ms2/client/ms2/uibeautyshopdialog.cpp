@@ -2438,7 +2438,7 @@ void UIBillDialog::OnLoadComplete()
     ASDialog* pDlg = dynamic_cast<ASDialog*>((AScript*)m_30);
     if (pDlg)
     {
-        reinterpret_cast<Unk_PiComp*>(pDlg)->FUN_140cbe3a0("initData", L"");
+        reinterpret_cast<Unk_PiComp /*GMS2 AScript*/*>(pDlg)->FUN_140cbe3a0 /*GMS2 InvokeHere*/("initData", L"");
         MS2Ptr<AScript> spRows(m_188->m_20);
         if (spRows.get())
         {

@@ -259,11 +259,17 @@ void UIPvPGuildTeamResultDialog::FUN_1413418a0()
     }
     m_30->Invoke("setLeftData", pLeft->m_strResult, pLeft->m_nScore, pLeft->m_strName, pLeft->m_strTime);
     m_30->Invoke("setRightData", pRight->m_strResult, pRight->m_nScore, pRight->m_strName, pRight->m_strTime);
+#ifndef MS2_GMS2
     const char* szType;
     if (m_nRewardItem)
         szType = "item";
     else
         szType = "text";
+#else   // MS2_GMS2
+    const char* szType = "text";
+    if (m_nRewardItem != 0)
+        szType = "item";
+#endif  // !MS2_GMS2
     m_30->Invoke("setRewardText", m_strReward, szType);
     SetGuildMark(pLeft->m_nGuildId, pLeft->m_strMark);
     SetGuildMark(pRight->m_nGuildId, pRight->m_strMark);

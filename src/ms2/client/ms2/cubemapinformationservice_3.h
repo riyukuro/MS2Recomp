@@ -384,7 +384,11 @@ public:
     efd::map<int, MS2Ptr<FittingDollData> > f118;   // C3: was Unk_CMISTree<266>
     efd::set<int> f128;   // C3: was Unk_CMISTree<267>
     std::map<int, std::map<int, Unk_PayloadPtr<CubeOwner> > > f138;   // C3: was Unk_CMISTree<268>
+#ifndef MS2_GMS2
     std::map<__int64, Unk_PayloadPtr<CubeOwner> > f148;   // C3: was Unk_CMISTree<269>
+#else   // MS2_GMS2
+    std::map<unsigned __int64, Unk_PayloadPtr<CubeOwner> > f148;
+#endif  // !MS2_GMS2
     egf::EntityPtr f158;
     bool f160;                                      // cleared by FUN_1410b76d0
     Timer t168;

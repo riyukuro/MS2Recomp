@@ -585,7 +585,7 @@ void UICutSceneCinematic::InvokeSetCinematic()
 {
     if (m_30 == 0)
         return;
-    reinterpret_cast<Unk_RsScript*>(m_30.operator->())->FUN_14129cce0("setCinematic", m_nCinematicId, CStringW(m_strText));
+    reinterpret_cast<Unk_RsScript /*GMS2 AScript*/*>(m_30.operator->())->FUN_14129cce0 /*GMS2 InvokeHere*/("setCinematic", m_nCinematicId, CStringW(m_strText));
 }
 MS2_REPLACE_METHOD(0x141909490, UICutSceneCinematic, InvokeSetCinematic, 184, 0x56FF538B);
 

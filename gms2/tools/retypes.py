@@ -12,8 +12,8 @@ import re
 import gpaths as gp
 
 FILE = os.path.join(gp.MAP, "retypes.tsv")
-CPP = {"_J": "__int64", "I": "unsigned", "_N": "bool", "E": r"unsigned\s+char", "H": "int", "G": "unsigned short", "X": "void"}
-NAME = re.compile(r"\?(\w+)@(?:(\w+)@)?@(Y|[QIA]E[AB])A?(_[NJ]|[EHXI]|\?AV\?\$MS2Ptr@V\w+@@@@)")
+CPP = {"_J": "__int64", "_K": r"unsigned\s+__int64", "I": "unsigned", "_N": "bool", "E": r"unsigned\s+char", "H": "int", "G": "unsigned short", "X": "void"}
+NAME = re.compile(r"\?(\w+)@(?:(\w+)@)?@(Y|[QIA]E[AB])A?(_[NJK]|[EHXI]|\?AV\?\$MS2Ptr@V\w+@@@@)")
 MEMBER = re.compile(r"\?(\w+)@(\w+)@@([QIA]E[AB])A")
 PTR = re.compile(r"(\?A|AEB)V\?\$MS2Ptr@V(\w+)@@@@")
 

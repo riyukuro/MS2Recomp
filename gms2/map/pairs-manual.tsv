@@ -1004,3 +1004,21 @@
 14050fab0	0	CAtlList::AddTail, folded with the walker entry by the vote
 140bbbc80	1416892f0	CPhysXHelper::CastRay: its callers pass the helper and a ray record (was paired with the hit report constructor inside it)
 14090f6b0	1410a0e80	the constructor of the guide object calls the PCBase constructor first
+140992db0	141200b20	CEquipModel::vfunc_31, not virtual in the global client: both model classes call the base function
+140ae2450	141440f60	the node transform is taken over; the scale test in front of it is expanded
+140ae1f80	141440a70	copies the animation names, the property setter is expanded
+140ea77e0	141b6ff60	null check first and the comparison at the end; the key time lookup is expanded
+140ba8f50	0	not CSkillSystem::Init
+140a89140	1413a54e0	constructor of the guide condition base class (vtable, two members set to 0)
+1405bffa0	140b02180	the getter with the item checks; the update function calls it
+1405bff40	140b020d0	calls the getter, then sets the matrix
+140703620	140d20350	the item function "SuperWorldChat"
+1407034c0	0	the item function "SurvivalScan" (GMS2 only)
+140cd4860	14187f3d0	OpenEquipUpload with BeginUpload in it: dialog 0x4e6a, block 4, kind 0
+140cd4b50	14187f590	OpenBannerUpload: reads the banner property of the entity
+140cd92a0	141884300	the download of an item look for one object id
+1409801b0	1411dd400	CEquipItem::Update, called by CEquipment's update
+14076ec00	140e04070	UIAdPushLimitedDialog: same code; the event dialog base name of pairs.tsv belongs elsewhere
+14041b9e0	0	PaybackTable: the total weight getter is 14041ba70
+140debc10	0	storm marks of the minimap window, only in the global client
+140dec070	0	storm marks of the minimap window, only in the global client

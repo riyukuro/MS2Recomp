@@ -349,8 +349,29 @@ inline egf::EntityID Camera::GetEntityID()
     return m_10 ? m_10->GetEntityID() : s_invalidCameraEntity;
 }
 
+#ifdef MS2_GMS2
+__forceinline float CameraMgr::FUN_140ad4b40()
+{
+    if (m_spMode.get())
+        return m_spMode->FUN_140ad4b30();
+    return 0.0f;
+}
+
+__forceinline efd::Point3 CameraMgr::FUN_140a17e10()
+{
+    if (m_spMode.get())
+        return m_spMode->FUN_1409f2540();
+    return reinterpret_cast<const efd::Point3&>(g_143b01a60);
+}
+#endif  // MS2_GMS2
+
 // ---- Camera ----
 
+
+#ifdef MS2_GMS2
+// The global client calls this one.
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x140ae7940
 Camera::Camera()
 {
@@ -469,6 +490,7 @@ BOOL LoadTestCamerValue();
 // MS2-FUNCTIONAL: the CRBTree/CAtlMap helper COMDAT names of the static map init are paired with another obj.
 BOOL LoadTestCamerValue()
 {
+#ifndef MS2_GMS2
     ATL::CRBMap<CString, CString> values(10);
     CString strUnused;
     TiXmlDocument doc;
@@ -496,6 +518,9 @@ BOOL LoadTestCamerValue()
             s_testValues.SetAt(values.GetKeyAt(pos), values.GetValueAt(pos));
     }
     return TRUE;
+#else   // MS2_GMS2
+    return FALSE;                                                       // no test values file
+#endif  // !MS2_GMS2
 }
 #endif
 
@@ -537,6 +562,11 @@ int FUN_140ae89e0(CString strKey)
     return nValue;
 }
 
+
+#ifdef MS2_GMS2
+// The global client calls this one.
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x140ae8aa0
 Unk_CameraSetup::Unk_CameraSetup()
     : m_28(0), m_2c(0), m_30(0), m_34(0), m_38(0), m_3c(0), m_40(0, 0, 0), m_4c(0, 0, 0), m_58(false), m_59(true),
@@ -585,6 +615,11 @@ void CMapCameraData::vfunc_1(void* pParam)
     XmlGetAttr((class TiXmlElement*)((TiXmlElement*)pParam), "zoomInHeightOffset", m_zoomInHeightOffset);
 }
 
+
+#ifdef MS2_GMS2
+// The global client calls this one.
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x140ae8df0
 CBossTargetCameraData::CBossTargetCameraData()
 {
@@ -774,6 +809,21 @@ CameraMgr::~CameraMgr()
     FUN_140aead90();
 }
 
+
+#ifdef MS2_GMS2
+// The point setters of the camera owner, expanded in this unit.
+void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);
+__forceinline void Unk_CameraOwner::FUN_140a38dc0(Vector3 pt)
+{
+    if (m_10)
+        FUN_140a38a50(reinterpret_cast<Unk_CachedEntity*>(m_10), 0xfd95ca52, pt);
+}
+__forceinline void Unk_CameraOwner::FUN_140a38e00(Vector3 pt)
+{
+    if (m_10)
+        FUN_140a38a50(reinterpret_cast<Unk_CachedEntity*>(m_10), 0x68c7c29d, pt);
+}
+#endif  // MS2_GMS2
 // @0x140ae9ed0
 void CameraMgr::FUN_140ae9ed0(egf::Entity* pEntity, const Vector3* pLook, const Vector3* pRot)
 {
@@ -807,7 +857,7 @@ void CameraMgr::FUN_140ae9ed0(egf::Entity* pEntity, const Vector3* pLook, const 
     m_setting.m_8 = m_spMode->FUN_140af7e90();
     m_setting.m_18 = m_spMode->FUN_140af8260();
     m_setting.m_c = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(m_spMode->FUN_1409f2540()));
-    m_setting.m_24 = m_spMode->FUN_140af8140();
+    m_setting.m_24 = m_spMode->FUN_140af8140 /*GMS2 m_pOwner->FUN_140af8160*/();
     if (!m_spTargetObject)
         m_spTargetObject = EE_NEW GameObject;
     m_ptMove = g_143b01a60;
@@ -918,6 +968,14 @@ MS2_REPLACE_METHOD(0x140AEAF40, CameraMgr, SetTarget, 293, 0x48172D4F);
 
 void FUN_140ad4ff0(CameraMgr* pCam, float fValue);   // C3: the camera scale setter (def in unit_140ad1860_mousecontroller)
 
+#ifdef MS2_GMS2
+__forceinline void CameraMgr::FUN_140ad4ff0(float f)
+{
+    if (m_spMode.get())
+        m_spMode->vfunc_11(f);
+}
+#endif  // MS2_GMS2
+
 // @0x140aeb070
 BOOL CameraMgr::FUN_140aeb070()
 {
@@ -925,7 +983,11 @@ BOOL CameraMgr::FUN_140aeb070()
     if (pSurface && m_pCamera)
     {
         float fValue = ((class WorldService*)(class Unk_GameContext*)(reinterpret_cast<Unk_GameContext*>(WorldService::GetInstance())))->FUN_141bcfc50();
+#ifndef MS2_GMS2
         ::FUN_140ad4ff0(this, fValue);
+#else   // MS2_GMS2
+        FUN_140ad4ff0(fValue);
+#endif  // !MS2_GMS2
         GetCameraService()->SetActiveCamera(m_pCamera->GetEntityID(), pSurface->GetWindowRef());
         ecr::CameraData* pData = GetCameraService()->GetActiveCamera(pSurface);
         if (pData)
@@ -1058,6 +1120,7 @@ void CameraMgr::FUN_140aeb1a0()
 {
     if (m_spMode.get())
         m_spMode->vfunc_30();
+#ifndef MS2_GMS2
     if (((class CInputKeyHandler*)(class Unk_CameraInput*)(((class Unk_CameraInput*)FUN_14025e7c0())))->IsDebugMode())
     {
         float fX, fY;
@@ -1091,6 +1154,7 @@ void CameraMgr::FUN_140aeb1a0()
             }
         }
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x140af0850
@@ -1897,8 +1961,10 @@ void CameraMgr::LoadMapCamera(unsigned int nMapId)
     m_spMapCameraData->m_hAngle = spField->m_fCameraHAngle;
     m_spMapCameraData->m_zoomOutHeightOffset = spField->m_fZoomOutHeightOffset;
     m_spMapCameraData->m_zoomInHeightOffset = spField->m_fZoomInHeightOffset;
+#ifndef MS2_GMS2
     if (!m_spMapCameraData->m_30)
         return;
+#endif  // !MS2_GMS2
     CString strPath;
     strPath.Format("%s/%08d.xml", (const char*)GetXmlPath("Camera", "Map"), nMapId);
     TiXmlDocument doc;
@@ -1910,7 +1976,13 @@ void CameraMgr::LoadMapCamera(unsigned int nMapId)
     TiXmlElement* pRoot = (TiXmlElement*)reinterpret_cast<Unk_XmlNode*>(&doc)->FirstChild("ms2");
     if (!pRoot)
         return;
+#ifndef MS2_GMS2
     TiXmlElement* pElem = (TiXmlElement*)reinterpret_cast<Unk_XmlNode*>(pRoot)->FirstChild("defaultCamera");
+#else   // MS2_GMS2
+    if (!m_spMapCameraData->m_30)
+        return;
+    TiXmlElement* pElem = (TiXmlElement*)reinterpret_cast<Unk_XmlNode*>(pRoot)->FirstChild("defaultCamera");
+#endif  // !MS2_GMS2
     if (pElem)
     {
         CString strType;
@@ -1943,6 +2015,7 @@ void CameraMgr::FUN_140aea7f0()
     if (((class CInputKeyHandler*)(class Unk_CameraInput*)(((class Unk_CameraInput*)FUN_14025e7c0())))->FUN_14116d7a0(nState))
         return;
     m_spMode->vfunc_9();
+#ifndef MS2_GMS2
     bool bAllowed = true;
     if (DAT_143ab0248 == 2)
         bAllowed = DAT_143ab2914 >= 52;
@@ -2018,6 +2091,7 @@ void CameraMgr::FUN_140aea7f0()
             ChangeMode(nMode, 0);
         }
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140AEA7F0, CameraMgr, FUN_140aea7f0, 1392, 0x0B60B36B);
 
@@ -2040,7 +2114,7 @@ void CameraMgr::SetMode(int nMode, int bKeep)
         m_setting.m_8 = m_spMode->FUN_140af7e90();
         m_setting.m_18 = m_spMode->FUN_140af8260();
         m_setting.m_c = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(m_spMode->FUN_1409f2540()));
-        m_setting.m_24 = m_spMode->FUN_140af8140();
+        m_setting.m_24 = m_spMode->FUN_140af8140 /*GMS2 m_pOwner->FUN_140af8160*/();
         MS2Ptr<CCameraMode> spNext;
         switch (nMode)
         {
@@ -2100,7 +2174,7 @@ void CameraMgr::SetMode(int nMode, int bKeep)
             m_flyBy.m_to.m_4 = spNext->FUN_140af7ef0();
             m_flyBy.m_to.m_8 = spNext->FUN_140af7e90();
             m_flyBy.m_to.m_c = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(spNext->FUN_1409f2540()));
-            m_flyBy.m_to.m_24 = spNext->FUN_140af8140();
+            m_flyBy.m_to.m_24 = spNext->FUN_140af8140 /*GMS2 m_pOwner->FUN_140af8160*/();
             if (spNext->vfunc_28())
             {
                 if (FUN_140a38d60())
@@ -2140,7 +2214,7 @@ void CameraMgr::SetMode(int nMode, int bKeep)
             m_setting.m_8 = m_spMode->FUN_140af7e90();
             m_setting.m_18 = m_spMode->FUN_140af8260();
             m_setting.m_c = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(m_spMode->FUN_1409f2540()));
-            m_setting.m_24 = m_spMode->FUN_140af8140();
+            m_setting.m_24 = m_spMode->FUN_140af8140 /*GMS2 m_pOwner->FUN_140af8160*/();
             break;
         case 5:
             m_spMode.AssignRaw(new CActionCameraMode((Unk_CameraOwner*)m_pCamera, m_spMode));
@@ -2189,9 +2263,11 @@ void CameraMgr::SetMode(int nMode, int bKeep)
         case 0x12:
             m_spMode.AssignRaw(new CBossTargetCamera((Unk_CameraOwner*)m_pCamera, m_spMode));
             break;
+#ifndef MS2_GMS2
         case 0x13:
             m_spMode.AssignRaw(new CTargetLookCenterCameraMode((Unk_CameraOwner*)m_pCamera, m_spMode));
             break;
+#endif  // !MS2_GMS2
         }
         m_spMode->vfunc_11(m_setting.m_0);
         m_spMode->FUN_140af99d0(m_setting.m_4);
@@ -2398,8 +2474,14 @@ void CameraMgr::FUN_140af1f70()
                     NiTransform kEffect = m_effect.m_pCamera->GetWorldTransform();
                     NiTransform kAxis;
                     kAxis.m_Rotate.MakeYRotation(1.5707964f);
+#ifndef MS2_GMS2
                     NiMatrix3 kRot(kAxis.m_Rotate * kEffect.m_Rotate);
                     kEffect.m_Rotate = kRot;
+#else   // MS2_GMS2
+                    Unk_NiMatrix3 kRot(reinterpret_cast<const Unk_EfdMatrix3&>(kAxis.m_Rotate).FUN_140a33480(
+                        reinterpret_cast<const Unk_EfdMatrix3&>(kEffect.m_Rotate)));
+                    reinterpret_cast<Unk_NiMatrix3&>(kEffect.m_Rotate) = kRot;
+#endif  // !MS2_GMS2
                     float fX = kEffect.m_Translate.x;
                     kEffect.m_Translate.x = -kEffect.m_Translate.z;
                     kEffect.m_Translate.z = fX;

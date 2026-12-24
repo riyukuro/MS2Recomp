@@ -318,14 +318,16 @@ int CQuestNavigationMap::InitTraceTable()
 {
     if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x77))
         return 1;
+#ifndef MS2_GMS2
     if (FUN_1412755a0())
         return 1;
+#endif  // !MS2_GMS2
     ATL::CAtlArray<MS2Ptr<CQuestData> > quests;
     TSingleton<QuestDataTable>::GetInstance()->CollectQuestsByType(quests, 0xb);
     for (size_t q = 0; q < quests.GetCount(); q++)
     {
         MS2Ptr<CQuestData> spQuest(quests[q]);
-        unsigned char bUseNavi = spQuest->m_flag;
+        unsigned char /*GMS2 int*/ bUseNavi = spQuest->m_flag;
         unsigned bHasTag = !spQuest->m_schedule.IsEmpty() ? 1 : 0;
         MS2BoxPtr<TargetTable> spTable(Unk_BmNewTag(0));
         m_98.SetAt(FUN_14074b030(spQuest.operator->()), spTable);
@@ -395,10 +397,16 @@ int CQuestNavigationMap::InitTraceTable()
                         spTarget->AddMaps(0, (unsigned)spCond->m_code.m_ids[i], maps);
                         if (maps.GetCount() == 0 && bUseNavi && !bHasTag)
                         {
+#ifndef MS2_GMS2
                             unsigned nQuestId = FUN_14074b030(spQuest.operator->());
                             Unk_QnLog(GetLogString(), 2, 0x13,
                                       L"QuestNavigationMap InitTraceTable Zero Count NpcID:{0} QuestID:{1}",
                                       spCond->m_code.m_ids[i], nQuestId);
+#else   // MS2_GMS2
+                            Unk_QnLog(GetLogString(), 2, 0x13,
+                                      L"QuestNavigationMap InitTraceTable Zero Count NpcID:{0} QuestID:{1}",
+                                      spCond->m_code.m_ids[i], static_cast<unsigned>(FUN_14074b030(spQuest.operator->())));
+#endif  // !MS2_GMS2
                         }
                     }
                 }
@@ -412,10 +420,16 @@ int CQuestNavigationMap::InitTraceTable()
                         spTarget->AddMaps(1, (unsigned)spCond->m_code.m_ids[i], maps);
                         if (maps.GetCount() == 0 && bUseNavi && !bHasTag)
                         {
+#ifndef MS2_GMS2
                             unsigned nQuestId = FUN_14074b030(spQuest.operator->());
                             Unk_QnLog(GetLogString(), 2, 0x13,
                                       L"QuestNavigationMap InitTraceTable Zero Count Interact ObjectID:{0} QuestID:{1}",
                                       spCond->m_code.m_ids[i], nQuestId);
+#else   // MS2_GMS2
+                            Unk_QnLog(GetLogString(), 2, 0x13,
+                                      L"QuestNavigationMap InitTraceTable Zero Count Interact ObjectID:{0} QuestID:{1}",
+                                      spCond->m_code.m_ids[i], static_cast<unsigned>(FUN_14074b030(spQuest.operator->())));
+#endif  // !MS2_GMS2
                         }
                     }
                 }
@@ -447,7 +461,7 @@ int CQuestNavigationMap::FindConditionMaps(MS2Ptr<CConditionCommonData> spCond, 
     int bSupported = 0;
     switch (spCond->m_nType)
     {
-    case 0xc:
+    case 0xc /*GMS2 0xb*/:
         bSupported = 1;
         break;
     }
@@ -468,14 +482,14 @@ int CQuestNavigationMap::ClassifyCondition(int nType)
 {
     switch (nType)
     {
-    case 0xc:
-    case 0x1a:
-    case 0x1b:
+    case 0xc /*GMS2 0xb*/:
+    case 0x1a /*GMS2 0x19*/:
+    case 0x1b /*GMS2 0x1a*/:
         return 0;
-    case 0x1d:
-    case 0x1e:
+    case 0x1d /*GMS2 0x1c*/:
+    case 0x1e /*GMS2 0x1d*/:
         return 1;
-    case 0x9c:
+    case 0x9c /*GMS2 0x9b*/:
         return 2;
     default:
         return 3;
@@ -499,10 +513,24 @@ MS2Ptr<QuestNavigation::TraceContext> CQuestNavigationMap::TraceQuest(int nQuest
     {
         MS2Ptr<QuestNavigation::TraceContext> spContext(new QuestNavigation::TraceContext);
         spContext->m_20.insert(*reinterpret_cast<unsigned*>(&spData->m_2ec));
+#ifndef MS2_GMS2
         ATL::CAtlArray<unsigned> maps;
         TSingleton<CFieldMetaTable>::GetInstance()->GetNpcFields(spData->m_2ec, maps);
         spContext->m_18 = NearestMap(maps);
         return spContext;
+#else   // MS2_GMS2
+        // the quest file can name the maps of the npc who takes the quest back
+        Unk_SocketPtr<CQuestData::NavigationTarget> spNavi = spData->m_completeNavigation;
+        if (spNavi.get() && spNavi->m_maps.GetCount() > 0)
+            spContext->m_18 = NearestMap(spNavi->m_maps);
+        else
+        {
+            ATL::CAtlArray<unsigned> maps;
+            TSingleton<CFieldMetaTable>::GetInstance()->GetNpcFields(spData->m_2ec, maps);
+            spContext->m_18 = NearestMap(maps);
+        }
+        return spContext;
+#endif  // !MS2_GMS2
     }
     MS2BoxPtr<TargetTable> spTable(0);
     if (!m_98.Lookup(nQuestId, spTable))

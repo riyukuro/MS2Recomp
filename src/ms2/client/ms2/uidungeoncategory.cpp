@@ -741,8 +741,8 @@ int UIDungeonControlCenter::FUN_140c0cf80(int nGroupType, const Unk_DcLevelRange
             continue;
         ASObj obj(2);
         obj.SetMemberUInt("id", pRoom->m_nId);
-        obj.SetStringMember("banner", pRoom->m_strBanner);
-        obj.SetWStringMember("title", FUN_14028dfa0<unsigned short, CStringW>(L"s_dungeon_control_center_dungeon_title", pRoom->m_nMinLevel,
+        obj.SetStringMember /*GMS2 obj.PutString*/("banner", pRoom->m_strBanner);
+        obj.SetWStringMember /*GMS2 obj.PutWString*/("title", FUN_14028dfa0<unsigned short, CStringW>(L"s_dungeon_control_center_dungeon_title", pRoom->m_nMinLevel,
                                                  TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, pRoom->m_nId)));
         out.PushObj(obj);
     }
@@ -786,7 +786,7 @@ void UIDungeonControlCenter::FUN_140c0d620(MS2Ptr<UIDungeonCategory> pCategory, 
             continue;
         ASObj obj(2);
         obj.SetIntMember("isRecommend", 0);
-        obj.SetWStringMember("category", TranslateEnumDungeonGroup(nGroupType));
+        obj.SetWStringMember /*GMS2 obj.PutWString*/("category", TranslateEnumDungeonGroup(nGroupType));
         obj.FUN_140c0e050("groupType", nGroupType);
         obj.SetBoolMember("hasLobby", FUN_140c0dc60(nGroupType) != -1);
         ASArray list(2);

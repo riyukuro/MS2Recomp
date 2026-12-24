@@ -1,3 +1,8 @@
 #unit	kms	file	declarations	symbol
 proxygameobject.cpp	1409669c0	ms2/client/ms2/actionkeyobject.cpp		?Reset@Unk_QmNpcQuestState@@QEAAXXZ
 uiminimapentity.cpp	1409669c0	ms2/client/ms2/actionkeyobject.cpp		?Reset@Unk_QmNpcQuestState@@QEAAXXZ
+cashinventorybag.cpp	140b04f80	ms2/client/ms2/cashchargedialog.cpp	class Unk_CashShopUIMgr;	?FindCashShopDialog@@YAPEAVUICashShopDialog@@H@Z
+gameoption.cpp	1401bf530	ms2/commonfiles/blackmarketitemoption.cpp	int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);	?FUN_1401bf530@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEAVTiXmlElement@@PEBDV12@@Z
+uiupperhuddialog.cpp	140f48210	ms2/client/ms2/uigamedictionarydialog.cpp		?FUN_140f48210@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z
+scenestategame.cpp	140204670	ms2/unnamed/unit_1401f9eb0_packetpayloadserializers.cpp		?FUN_140204670@CByteBuffer@@QEAAXH@Z
+scenestategame.cpp	140715230	ms2/commonfiles/packet.cpp		?FUN_140715230@CByteBuffer@@QEAAXH@Z

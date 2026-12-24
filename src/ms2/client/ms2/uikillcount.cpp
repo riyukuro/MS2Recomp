@@ -12,6 +12,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/placeholder/cnpc.h"  // C3: CNpc (efd::DynamicCast<CNpc, PCBase>)
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local views of exe objects ----
 
 // The settings singleton: the minimum shown kill count at +0xc1e0.
@@ -26,7 +30,7 @@ public:
 #ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #else   // MS2_GMS2
-namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#include "ms2/placeholder/clientconstants.h"
 #endif  // !MS2_GMS2
 
 int FUN_141277f40();                                                // next UI layer (unused here)

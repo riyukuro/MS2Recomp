@@ -54,6 +54,10 @@ static CString s_strBuyTypeNames[8] = {"None", "Buy", "PriceLow", "PriceHigh", "
 #include "ms2/commonfiles/itemdroptable.h"
 #include "ms2/commonfiles/meratmarketbasketinfo.h"
 #include "ms2/placeholder/clientconstants.h"
+
+#ifdef MS2_GMS2
+#include <efd/ServiceManager.h>
+#endif  // MS2_GMS2
 static CString s_strCap = "Cap";                                // 0x140110050
 
 // ---- unit-local types ---------------------------------------------------------------------------------------------

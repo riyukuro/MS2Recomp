@@ -372,7 +372,7 @@ void StateSummon::vfunc_8(double fTime)
     if (m_pOwner->FUN_1416749c0())
         pRider->vfunc_59(2, 0, 0, 0);
     else
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
 }
 
 // @0x1417f8060
@@ -574,7 +574,7 @@ void StateRecall::vfunc_8(double fTime)
     if (m_pOwner->FUN_1416749c0())
         pRider->vfunc_59(2, 0, 0, 0);
     else
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
 }
 
 // @0x1417f8b60

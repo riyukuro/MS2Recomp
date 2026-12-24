@@ -65,6 +65,10 @@ public:
     int GetTab();                                        // m_190
     void InitData();                                       // "initData"
     void ChangeTab(int nTab);                               // change the tab
+
+#ifdef MS2_GMS2
+    __forceinline void ChangeTabHere(int nTab);             // the same, held by the script call
+#endif  // MS2_GMS2
     void BuildNearbyPlayerList();                                       // build the tab 0 (nearby players) list
     void BuildHomeBlockList();                                       // build the tab 4 (home blocks) list
     void FUN_1418d6ed0(int nA, int nB);                         // post UIMsg(a, b) to the query dialog 0x4e4e

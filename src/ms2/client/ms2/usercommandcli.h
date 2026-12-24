@@ -24,6 +24,10 @@ public:
     void RegisterDebug();
     void RegisterInternalCommands();
     int FUN_141365270(ItemFunctionArgs&);
+
+#ifdef MS2_GMS2
+    int CommandUgd(ItemFunctionArgs&);          // /ugd: the user made dungeons (GMS2 only)
+#endif  // MS2_GMS2
     int SetLocalCamera(ItemFunctionArgs&);
     int SetTargetCamera(ItemFunctionArgs&);
     int RequestSaleMarket(ItemFunctionArgs&);

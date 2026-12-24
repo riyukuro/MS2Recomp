@@ -46,7 +46,11 @@ void* FUN_14025e7c0();   // C3: was FUN_14025e7c0
 // The camera option row held by the game context (+0x154 rotation).
 struct Unk_CameraOption
 {
+#ifndef MS2_GMS2
     char m_pad_000[0x154];
+#else   // MS2_GMS2
+    char m_pad_000[0x9c];
+#endif  // !MS2_GMS2
     float m_154;
 };
 

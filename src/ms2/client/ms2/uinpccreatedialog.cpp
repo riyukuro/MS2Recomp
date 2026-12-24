@@ -92,7 +92,15 @@ void FUN_1406c70a0(void* sp);                                // ~MS2Ptr<CProxyGa
 
 // Unk_CommandChat: placeholder/commandchat.h (the chat command record).
 int FUN_141276f80(Unk_CommandChat*);   // C3: the chat-command sender, the definer's signature
+#ifndef MS2_GMS2
 CString FUN_1411c0aa0(const char* szText);                   // a text without arguments
+#else   // MS2_GMS2
+CString Unk_SocketFormat(const char* szFormat, const fmt::ArgList& args);
+inline CString FUN_1411c0aa0(const char* szText)
+{
+    return Unk_SocketFormat(szText, fmt::ArgList());
+}
+#endif  // !MS2_GMS2
 
 class Unk_NpcTableCli* GetNpcDataTableCli();   // C3: was GetNpcDataTableCli
 MS2Ptr<CNpcData> FindNpcData(int nNpc);   // the npc row; ReadNpcAll discards it

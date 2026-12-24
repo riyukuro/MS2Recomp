@@ -78,7 +78,13 @@ float FUN_14028d280(unsigned int nTicks);                           // milliseco
 void StartAlphaAnimation(NiAVObject* pRoot, ATL::CAtlArray<NiPoint2>& aKeys, egf::EntityID idOwner);   // alpha animation
 
 // AnimationService (egmAnimation) as the MS2 code calls it: play a sequence by name.
+#ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(class egf::EntityID const &, class efd::utf8string const &, float, bool); }; class Unk_BoAnimService : public Unk_AnimSvc {
+#else   // MS2_GMS2
+#define MS2_GMS2_ANIMSVC_CALLED
+#include "ms2/placeholder/animsvc_gms2.h"
+class Unk_BoAnimService : public Unk_AnimSvc {
+#endif  // !MS2_GMS2
 public:
 
 };

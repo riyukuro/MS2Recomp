@@ -16,3 +16,4 @@
 1405d45c0	0	command 9, GMS2 only
 140846cd0	140f3ae40	expense reward window: close if open, show when the room exists
 14055e3b0	140a037d0	adds an amount to one record, called by the damage recorder
+1409cda60	1412646a0	the constructor of the game socket: its vtable, the three packet lists, the packet buffer; not that of the plain socket

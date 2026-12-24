@@ -87,6 +87,11 @@ public:
     virtual void vfunc_24(bool bInvalidate);                        // MS2: slot 24 (0xc0) validateNow (apply the new size)
     virtual void vfunc_25();                                        // MS2: slot 25 (0xc8) keep the dialog on screen
 
+#ifdef MS2_GMS2
+    ASDialog(const Scaleform::GFx::Value& v, int nMovieId);
+    __int64 gms2_m_80;                                              // +0x80 (the size is 0x88)
+#endif  // MS2_GMS2
+
 };
 class ASWindow : public ASDisplayObjectContainer                    // RTTI .?AVASWindow@@
 {
@@ -107,7 +112,11 @@ public:
 class ASUIComponentEx : public ASUIComponent
 {
 };
+#ifndef MS2_GMS2
 template <class T> MS2Ptr<T> Unk_ASCreate(int nMovieId, const Scaleform::GFx::Value& v);    // C3: was FUN_140e43fe0 (T = ASDialog: new ASDialog(v, nMovieId))
+#else   // MS2_GMS2
+template <class T> __forceinline MS2Ptr<T> Unk_ASCreate(int nMovieId, const Scaleform::GFx::Value& v) { return MS2Ptr<T>(new T(v, nMovieId)); }
+#endif  // !MS2_GMS2
 
 // ---- game singletons and helpers ----
 class Unk_14140ea40                                                 // dialog open/close listener
@@ -381,8 +390,10 @@ void UIDialog::FUN_141924190()
     vfunc_77();
     GetUISwfEntityManager()->RemoveFromLayer(this, m_e0);
     reinterpret_cast<Unk_14140ea40*>(TSingleton<UIDialogEventDispatcher>::GetInstance())->vfunc_2(vfunc_48());
+#ifndef MS2_GMS2
     if (((class Unk_1409331e0*)FUN_1409331e0()))
         ((CGuideManager*)((class Unk_1409331e0*)FUN_1409331e0()))->QueueOccurrence((CGuideManager::Occurrence)3, 0);
+#endif  // !MS2_GMS2
     if (!vfunc_56() && m_8c)
         PlaySystemSound(m_d0, "");
     if (m_164) {
@@ -586,8 +597,10 @@ int UIDialog::vfunc_65()
     GetUISwfEntityManager()->AddToLayer(this, m_e0);
     GetUISwfEntityManager()->FUN_1422d4dd0(m_20);
     reinterpret_cast<Unk_14140ea40*>(TSingleton<UIDialogEventDispatcher>::GetInstance())->vfunc_1(vfunc_48());
+#ifndef MS2_GMS2
     if (((class Unk_1409331e0*)FUN_1409331e0()))
         ((CGuideManager*)((class Unk_1409331e0*)FUN_1409331e0()))->QueueOccurrence((CGuideManager::Occurrence)3, 0);
+#endif  // !MS2_GMS2
     if (m_58 && !vfunc_56() && m_8c)
         PlaySystemSound(m_c8, "");
     if (m_164)
@@ -907,8 +920,10 @@ int UIDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs,
     } else if (_stricmp("OnEndClose", szMethod) == 0) {
         if (m_c0 != 2) {
             m_c0 = 2;
+#ifndef MS2_GMS2
             if (((class Unk_1409331e0*)FUN_1409331e0()))
                 ((CGuideManager*)((class Unk_1409331e0*)FUN_1409331e0()))->QueueOccurrence((CGuideManager::Occurrence)3, 0);
+#endif  // !MS2_GMS2
             Unload();
         }
         return 1;
@@ -989,7 +1004,16 @@ MS2_REPLACE_METHOD(0x141925e70, UIDialog, SetFlag, 73, 0x0E440CF3);
 // @0x141925ec0
 void UIDialog::BindCloseButton(CString strName)
 {
+#ifndef MS2_GMS2
     FUN_1419264e0(strName, Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIDialog::FUN_141925de0));
+#else   // MS2_GMS2
+    MS2Ptr<ASButton> spButton = GetChild<ASButton>(strName);
+    if (spButton == 0)
+        return;
+    spButton->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIDialog::FUN_141925de0), 0);
+    MS2Ptr<ASUIComponent> spComponent(spButton.get());
+    m_a8.push_back(spComponent);
+#endif  // !MS2_GMS2
 }
 #endif
 // Not hooked: builds a DelegateImpl with the DLL's vftable/RTTI and hands it to the exe (see section 9).

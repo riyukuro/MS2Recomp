@@ -258,7 +258,7 @@ int SkillLevelData::Load(TiXmlElement* pElem)
     }
     for (TiXmlElement* p = SkillXmlChild(pElem, "conditionSkill"); p != 0; p = SkillXmlNext(p, "conditionSkill"))
     {
-        MS2Ptr<SkillActionSkill> spSkill(static_cast<SkillActionSkill*>(static_cast<CPtred*>(new SkillActionSkill)));
+        MS2Ptr<SkillActionSkill> spSkill(new SkillActionSkill);
         if (!spSkill->Load(p))
             return 0;
         m_vConditionSkill.Add(spSkill);

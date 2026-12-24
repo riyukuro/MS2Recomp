@@ -129,6 +129,7 @@ public:
     std::map<unsigned, std::set<unsigned>> mapGroups;  // set<unsigned>: FUN_1411d0a60 calls the less<unsigned> insert 0x1403455f0
     unsigned __int64 unknownC0;
     std::list<efd::AssetID> unusedAssets;
+#ifndef MS2_GMS2
     efd::SmartPointer<Unk_PhysXSceneView> scenes;
     efd::SmartPointer<ecrPhysX::PropService> props;
     efd::SmartPointer<egf::Scheduler> scheduler;
@@ -137,9 +138,10 @@ public:
     efd::SmartPointer<ecr::LightService> lights;
     efd::SmartPointer<egmAnimation::AnimationService> animation;
     efd::SmartPointer<efd::ServiceManager> services;
+#endif  // !MS2_GMS2
 };
 inline TSingleton<EntityWorldManager>::TSingleton() { s_instance = static_cast<EntityWorldManager*>(this); }
-MS2_CHECK_SIZE(EntityWorldManager, 0x118);
+MS2_CHECK_SIZE(EntityWorldManager, 0x118 /*GMS2 0xd8*/);
 MS2_CHECK_OFFSET(EntityWorldManager, currentMap, 0x2c);
 MS2_CHECK_OFFSET(EntityWorldManager, worlds, 0x30);
 MS2_CHECK_OFFSET(EntityWorldManager, currentBlock, 0x40);
@@ -149,7 +151,9 @@ MS2_CHECK_OFFSET(EntityWorldManager, messages, 0x88);
 MS2_CHECK_OFFSET(EntityWorldManager, loader, 0x98);
 MS2_CHECK_OFFSET(EntityWorldManager, mapGroups, 0xb0);
 MS2_CHECK_OFFSET(EntityWorldManager, unusedAssets, 0xc8);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(EntityWorldManager, services, 0x110);
+#endif  // !MS2_GMS2
 
 #ifdef MS2_GMS2
 // GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).

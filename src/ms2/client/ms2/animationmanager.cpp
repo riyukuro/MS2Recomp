@@ -76,11 +76,15 @@ CStringW XmlWide(const char* pszUtf8);                                  // utf8 
 // ---- unit-local views of exe objects ----
 // The MS2 build of egmAnimation::AnimationService: SetTargetAnimation by name takes a blend time and a force flag and
 // looks the id up with map::operator[].
+#ifndef MS2_GMS2
 class Unk_AnimSvc : public egmAnimation::AnimationService
 {
 public:
     bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce);   // 0x1409a1fc0
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/animsvc_gms2.h"
+#endif  // !MS2_GMS2
 
 // The game-side actor (class id 0x6200003) a GameObject casts to; only slots 60 / 136 and FUN_141659790 are used here.
 class Unk_AnimActor : public GameObject
@@ -427,6 +431,7 @@ Unk_AnimActor* FUN_14099eef0(GameObject* pObj)
 }
 
 // ---- MS2 AnimationService / NiActorManager modifications ----
+#ifndef MS2_GMS2
 bool Unk_AnimSvc::PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend,
     bool bForce)
 {
@@ -445,6 +450,7 @@ bool Unk_AnimSvc::PlayAnimation(const egf::EntityID& entityID, const efd::utf8st
         return false;
     return pActorManager->SetTargetAnimation(sequenceID, fBlend, bForce);
 }
+#endif  // !MS2_GMS2
 
 // ---- string conversions (code page 0 = the default one) ----
 CString FUN_1409a1620(const char* psz, int nCodePage)

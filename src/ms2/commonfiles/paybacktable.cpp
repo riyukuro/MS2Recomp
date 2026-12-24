@@ -47,6 +47,11 @@ bool PaybackTable::s_bInit;
 
 static bool CompareLevel(const PaybackTable::LevelEntry& lhs, const PaybackTable::LevelEntry& rhs);
 
+#ifdef MS2_GMS2
+#include <math.h>
+#pragma intrinsic(floor)
+#endif  // MS2_GMS2
+
 // @0x14071af20
 PaybackTable::LevelEntry::LevelEntry()
     : m_nLevel(0), m_nWeight(0)
@@ -55,7 +60,11 @@ PaybackTable::LevelEntry::LevelEntry()
 
 // @0x14071af50
 PaybackTable::PaybackTable()
+#ifndef MS2_GMS2
     : m_nStart(0), m_nEnd(0), m_nTotalWeight(0), m_bLocale(false)
+#else   // MS2_GMS2
+    : m_nStart(0), m_nTotalWeight(0), m_nFirstMonthWeight(0), m_bLocale(false)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -78,7 +87,15 @@ bool PaybackTable::Load()
         return false;
     }
     m_nTotalWeight = 0;
+
+#ifdef MS2_GMS2
+    m_nFirstMonthWeight = 0;
+#endif  // MS2_GMS2
     m_levels.clear();
+
+#ifdef MS2_GMS2
+    m_firstMonthLevels.clear();
+#endif  // MS2_GMS2
     for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("payback")); pNode != 0; pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("payback")))
     {
         if (!IsElementAvailable((struct Unk_XmlElement*)(pNode)))
@@ -91,16 +108,40 @@ bool PaybackTable::Load()
             m_levels.push_back(entry);
             m_nTotalWeight += entry.m_nWeight;
         }
+
+#ifdef MS2_GMS2
+        LevelEntry first;                                   // the share of the first payback month
+        first.m_nLevel = GetUIntAttr(pNode, "first_month_adventure_level", 0);
+        first.m_nWeight = GetUIntAttr(pNode, "first_month_payback_percent", 0);
+        if (first.m_nLevel != 0)
+        {
+            m_firstMonthLevels.push_back(first);
+            m_nFirstMonthWeight += first.m_nWeight;
+        }
+#endif  // MS2_GMS2
     }
     std::sort(m_levels.begin(), m_levels.end(), CompareLevel);
+
+#ifdef MS2_GMS2
+    std::sort(m_firstMonthLevels.begin(), m_firstMonthLevels.end(), CompareLevel);
+#endif  // MS2_GMS2
     m_nStart = 0;
     if (*GetClientConstants()->PaybackStartDate.Get() != 0)
     {
+#ifndef MS2_GMS2
         int nYear = (int)((double)*GetClientConstants()->PaybackStartDate.Get() / 10000.0);
         int nMonth = *GetClientConstants()->PaybackStartDate.Get() / 100 % 100;
         int nDay = *GetClientConstants()->PaybackStartDate.Get() % 100;
         m_nStart = MakeTime(nYear, nMonth, nDay, 0, 0, 0);
+#else   // MS2_GMS2
+        // a start on the first day of a month has no first-month share
+        int nDay = *GetClientConstants()->PaybackStartDate.Get() % 100;
+        if (nDay != 1)
+            m_nStart = MakeTime((int)floor(*GetClientConstants()->PaybackStartDate.Get() / 10000.0),
+                (int)floor((double)(*GetClientConstants()->PaybackStartDate.Get() / 100)) % 100, nDay, 0, 0, 0);
+#endif  // !MS2_GMS2
     }
+#ifndef MS2_GMS2
     m_nEnd = 0;
     if (*GetClientConstants()->PaybackEndDate.Get() != 0)
     {
@@ -109,6 +150,7 @@ bool PaybackTable::Load()
         int nDay = *GetClientConstants()->PaybackEndDate.Get() % 100;
         m_nEnd = MakeTime(nYear, nMonth, nDay, 23, 59, 59);
     }
+#endif  // !MS2_GMS2
     if (TSingleton<CFeatureManager>::GetInstance()->FUN_14036d650())
     {
         if (TSingleton<CFeatureManager>::GetInstance()->IsRegionCN())
@@ -121,7 +163,13 @@ bool PaybackTable::Load()
 // @0x14071b4c0
 std::vector<PaybackTable::LevelEntry>& PaybackTable::GetLevels(unsigned __int64 nContext)
 {
+#ifndef MS2_GMS2
     return m_levels;
+#else   // MS2_GMS2
+    if (IsBeforeFirstMonthEnd(nContext))
+        return m_firstMonthLevels;
+    return m_levels;
+#endif  // !MS2_GMS2
 }
 
 // @0x14071b4e0
@@ -174,6 +222,7 @@ __int64 PaybackTable::GetMeratTotal(__int64 nAmount, unsigned __int64 nContext)
     return GetMeratUpTo(levels.back().m_nLevel, nAmount, nContext);
 }
 
+#ifndef MS2_GMS2
 // @0x14071b7c0
 bool PaybackTable::InPeriod(__int64 nTime)
 {
@@ -186,18 +235,28 @@ bool PaybackTable::InPeriod(__int64 nTime)
     bool bIn = m_nStart <= nTime && nTime < m_nEnd;
     return bIn;
 }
+#endif  // !MS2_GMS2
 
 // @0x14071b860
 bool PaybackTable::IsPaybackDay(__int64 nTime)
 {
+#ifndef MS2_GMS2
     __int64 nNow = GetServerTime();
     if (!InMonthPeriod(nNow))
         return false;
     if (nTime == 0)
         return true;
     return IsMonthChanged(nTime) ? true : false;
+#else   // MS2_GMS2
+    if (nTime == 0)
+        return true;
+    if (IsFirstPaybackMonth(GetServerTime()))
+        return false;
+    return IsMonthChanged(nTime) != 0;
+#endif  // !MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // @0x14071b8d0
 bool PaybackTable::InMonthPeriod(__int64 nTime)
 {
@@ -213,6 +272,28 @@ bool PaybackTable::InMonthPeriod(__int64 nTime)
     bool bIn = start.Get() <= nTime && nTime < end.Get();
     return bIn;
 }
+#else   // MS2_GMS2
+// Whether the time lies in the first full month of the payback.
+// @gms 0x14041b780 ?IsFirstPaybackMonth@PaybackTable@@QEAA_N_J@Z
+bool PaybackTable::IsFirstPaybackMonth(__int64 nTime)
+{
+    if (m_nStart == 0)
+        return false;
+    CMsTime next(GetNextMonthStart(m_nStart));
+    CMsTime time(nTime);
+    return time.GetYear() == next.GetYear() && time.GetMonth() == next.GetMonth();
+}
+
+// Whether the time lies before the end of the first full month: the first-month shares count.
+// @gms 0x14041b9e0 ?IsBeforeFirstMonthEnd@PaybackTable@@QEAA_N_J@Z
+bool PaybackTable::IsBeforeFirstMonthEnd(__int64 nTime)
+{
+    if (m_nStart == 0)
+        return false;
+    CMsTime end(GetNextMonthStart(GetNextMonthStart(m_nStart)));
+    return nTime < end.Get();
+}
+#endif  // !MS2_GMS2
 
 // @0x14071b9c0
 bool PaybackTable::IsResetWindow()
@@ -226,8 +307,13 @@ bool PaybackTable::IsResetWindow()
         return false;
     if (now.GetMinute() * 60 + now.GetSecond() > *GetClientConstants()->PaybackRewardMinutes.Get() * 60)
         return false;
+#ifndef MS2_GMS2
     if (IsPaybackDay(now.Get()))
         return false;
+#else   // MS2_GMS2
+    if (IsBeforeFirstMonthEnd(now.Get()) == true)
+        return false;
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -240,7 +326,13 @@ __int64 PaybackTable::GetStartTime()
 // @0x14071bac0
 unsigned PaybackTable::GetTotalWeight(unsigned __int64 nContext)
 {
+#ifndef MS2_GMS2
     return m_nTotalWeight;
+#else   // MS2_GMS2
+    if (IsBeforeFirstMonthEnd(nContext))
+        return m_nFirstMonthWeight;
+    return m_nTotalWeight;
+#endif  // !MS2_GMS2
 }
 
 // @0x14071bae0
@@ -270,7 +362,7 @@ bool PaybackTable::IsLocaleEnabled()
 // @0x14071bc20
 __int64 PaybackTable::GetWeightedMerat(const LevelEntry* pEntry, __int64 nAmount, unsigned __int64 nContext)
 {
-    return (__int64)__imp_floor((double)(__int64)(nAmount * pEntry->m_nWeight) / (double)GetTotalWeight(nContext));
+    return (__int64)__imp_floor /*GMS2 floor*/((double)(__int64)(nAmount * pEntry->m_nWeight) / (double)GetTotalWeight(nContext));
 }
 
 // @0x14071bc90

@@ -19,6 +19,7 @@ CString ToNarrowString(const CStringW& str);
 std::vector<int> FUN_140719090(const CStringW& str);
 __int64 ParseInt64W(const CStringW& str);
 bool ParseBoolW(const CStringW& str);
+CStringW FUN_140718600(const CStringW& str);   // a quoted text value as plain text
 #endif  // MS2_GMS2
 
 class CXmlData : public CPtred
@@ -41,7 +42,17 @@ public:
         return ToNarrowString(strValue);
     }
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     CStringW FUN_14042cad0(const CStringW& strKey, const CStringW& strDefault);   // value as a wide string
+#else   // MS2_GMS2
+    CStringW FUN_14042cad0(const CStringW& strKey, const CStringW& strDefault)
+    {
+        CStringW strValue;
+        if (!m_values.Lookup(strKey, strValue))
+            return strDefault;
+        return FUN_140718600(strValue);
+    }
+#endif  // !MS2_GMS2
     bool IsEmpty();                           // no values parsed
     float GetFloat(const CStringW& strKey, float* pfDefault);   // value as a float (0x1408276a0)
     typedef ATL::CAtlMap<CStringW, CStringW, ATL::CStringElementTraits<CStringW> > Values;

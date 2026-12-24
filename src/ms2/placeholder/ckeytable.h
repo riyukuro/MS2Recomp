@@ -14,6 +14,10 @@
 #include "ms2/placeholder/cptred.h"
 #include "ms2/placeholder/tptrvalue.h"
 
+#ifdef MS2_GMS2
+#include <set>
+#endif  // MS2_GMS2
+
 class CKeySettingParam;
 class TiXmlDocument;
 class CSkillSet;
@@ -169,7 +173,7 @@ public:
     ATL::CRBMultiMap<unsigned int, int, ATL::CElementTraits<unsigned int>, KeyTraits> m_d8; // +0xd8 slot -> keys
 
 #ifdef MS2_GMS2
-    std::map<int, int> m_gms108;
+    std::set<int> m_blockedActions;   // +0x108 actions whose keys are ignored
 #endif  // MS2_GMS2
     KeyPairMap m_pairKeys;                                  // +0x108 left/right modifier twins
     KeyPairMap m_shortKeys;                                 // +0x150

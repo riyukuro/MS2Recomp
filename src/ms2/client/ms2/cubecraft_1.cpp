@@ -162,7 +162,13 @@ public:
     // C3: FUN_1410cdd80 is CubeMapInformationService's own (by value)
 };
 //
+#ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce); char m_pad[8]; };
+#else   // MS2_GMS2
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/2:_Ptr
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#include "ms2/placeholder/animsvc_gms2.h"
+#endif  // !MS2_GMS2
 Unk_AnimSvc* GetAnimationService();
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
 template <> inline ecr::SceneGraphService* egf::ScriptContext::GetSystemServiceAs<ecr::SceneGraphService>() const;   // 0x1410a68f0, defined below (COMDAT: stock bapiCoreRuntime has it too)
@@ -855,7 +861,7 @@ int CConstructionGuideObject::vfunc_11()
     GameObject::vfunc_11();
     NoticeMessage kReq;
     kReq.m_strName = ((struct Unk_GuideConfig*)GetCommonResource())->m_strLiftEffect;
-    kReq.m_nObject = 7;
+    kReq.m_nObject = 7 /*GMS2 5*/;
     kReq.SetActor(GetObjectId());
     TSingleton<CEffectService>::GetInstance()->InsertEffect(*reinterpret_cast<Unk_EffectTarget*>(&kReq));
     Unk_AnimSvc* pAnim = GetAnimationService();

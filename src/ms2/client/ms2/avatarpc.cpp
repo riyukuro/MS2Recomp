@@ -117,7 +117,13 @@ public:
     void FUN_1409fad80(const Unk_GoModelKey& id, bool bFlag);                                  // 0x1409fad80
     void FUN_1409fad80(egf::EntityID kId, bool bFlag);                                         // 0x1409fad80 (same function; by-value id view)
 };
+#ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& id, const efd::utf8string& kName, float fBlend, bool b); };   // C3: play (animationmanager.cpp's view; was Unk_AcAnimSvc::PlayAnimation)
+#else   // MS2_GMS2
+// The two update functions expand the play call; the key comparison of its map is called.
+#define MS2_GMS2_UTF8_LESS_CALLED
+#include "ms2/placeholder/animsvc_gms2.h"
+#endif  // !MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 CString FUN_1409a2360(const char* psz, int n);
@@ -308,8 +314,13 @@ public:
 class StatePlayInstrumentData : public StateData
 {
 public:
+#ifndef MS2_GMS2
     StatePlayInstrumentData(MS2Ptr<CItemData> spData, __int64 n);   // 0x140dde0b0
     char m_pad_18[0x18];
+#else   // MS2_GMS2
+    StatePlayInstrumentData(int nInstrumentId, __int64 n);
+    char m_pad_18[0x10];
+#endif  // !MS2_GMS2
 };
 class StateFishing   // C3: member view for the former free stand-ins
 {
@@ -579,7 +590,11 @@ void AvatarPC::PlayInstrument(MS2Ptr<CItemData> spData)
 {
     if (spData == 0)
         return;
+#ifndef MS2_GMS2
     int nInstrument = ((class CItemData*)(spData.operator->()))->GetInstrumentId();
+#else   // MS2_GMS2
+    int nInstrument = spData->function.parameter.FUN_1408d1f60(0, 0);
+#endif  // !MS2_GMS2
     if (static_cast<PCBase*>(this)->GetCurStateId() == 0x2f)
     {
         State* pState = FUN_14166ccb0();
@@ -588,7 +603,11 @@ void AvatarPC::PlayInstrument(MS2Ptr<CItemData> spData)
     }
     vfunc_59(1, 0, 0, 0);
     __int64 nItemUid = 0;
+#ifndef MS2_GMS2
     vfunc_59(0x2f, new StatePlayInstrumentData(MS2Ptr<CItemData>(spData), nItemUid), 0x7d, 0);
+#else   // MS2_GMS2
+    vfunc_59(0x2f, new StatePlayInstrumentData(nInstrument, nItemUid), 0x7d, 0);
+#endif  // !MS2_GMS2
     FUN_14166cc40(0x7f);
 }
 

@@ -127,6 +127,8 @@ class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(co
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascriptbind_gms2.h"
+template <>
+MS2Ptr<ASButton>& MS2Ptr<ASButton>::operator=(const MS2Ptr<ASButton>&);   // one shared copy, always called
 #endif  // MS2_GMS2
 class UIAllianceQuestDialog : public UIDialog { public: MS2Ptr<ASTileCacheList> FUN_140bfa760(const CString& strName); };   // C3: 0x140bfa760, the list child lookup
 //
@@ -152,6 +154,24 @@ private:
 };
 class GameEventUserValue;
 extern GameEventUserValue DAT_143ab2fc0;    // the event user values
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/gameeventuservalue.h"
+#include "ms2/placeholder/cmainsystem.h"
+bool ParseBoolW(const CStringW& str);
+// The stored event value as a flag; the default once its time has passed.
+__forceinline bool Unk_AttendTable::FUN_140482280(int nKind, const bool& bDefault)
+{
+    GameEventVariable::Key key(nKind, 0);
+    GameEventUserValue::VariablePtr spValue;
+    if (((GameEventUserValue*)this)->m_variables.Lookup(key, spValue))
+    {
+        CMsTime now(GetServerTime());
+        return spValue->m_time <= now ? bDefault : ParseBoolW(spValue->m_value);
+    }
+    return bDefault;
+}
+#endif  // MS2_GMS2
 class Unk_Inventory { public: MS2Ptr<CItem> FUN_140a5e2e0(int nId); };   // C3: inventory.h view
 extern Unk_Inventory g_143ab2a90;   // C3: was g_attendItems (Unk_AttendTable)
 class Unk_AttendUIMgr { public:

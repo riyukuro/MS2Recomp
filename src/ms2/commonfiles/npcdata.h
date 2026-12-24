@@ -29,6 +29,11 @@ class CNpcRegionSpawnData;
 class CRegionSpawnProb;
 class CRegionSpawnResult;
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ccachedata.h"
+class CEffectDummy;
+#endif  // MS2_GMS2
+
 // <model>: the kfm, scale, animation speed, spawn alpha animation and offset.
 struct Unk_NpcModel
 {
@@ -40,7 +45,7 @@ struct Unk_NpcModel
     float m_fAniSpeed;
 
 #ifdef MS2_GMS2
-    bool m_gms10;                                           // set to true by the loader
+    bool m_bAniSpeedFix;                                    // anispeedfix, false when the attribute is missing or "true"
 #endif  // MS2_GMS2
     int m_nSpawnAlphaAnimation;
     Vector3 m_vOffset;
@@ -57,10 +62,17 @@ struct Unk_NpcStat
     __int64 GetScaleBaseDef() const;                        // 0x1406c8dd0
     float GetScaleBaseSpaRate() const;                      // 0x1406c8df0
     __int64 m_aBase[35];
+#ifndef MS2_GMS2
     float m_fScaleStatRate;
     __int64 m_nScaleBaseTap;
     __int64 m_nScaleBaseDef;
     float m_fScaleBaseSpaRate;
+#else   // MS2_GMS2
+    union { float m_aScaleStatRate[4]; float m_fScaleStatRate; };           // +0x118 scaleStatRate_1 .. _4
+    union { __int64 m_aScaleBaseTap[4]; __int64 m_nScaleBaseTap; };         // +0x128 scaleBaseTap_1 .. _4
+    union { __int64 m_aScaleBaseDef[4]; __int64 m_nScaleBaseDef; };         // +0x148 scaleBaseDef_1 .. _4
+    union { float m_aScaleBaseSpaRate[4]; float m_fScaleBaseSpaRate; };     // +0x168 scaleBaseSpaRate_1 .. _4
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_NpcStat, 0x138);
 
@@ -168,7 +180,7 @@ struct Unk_NpcNormal
     ATL::CAtlArray<std::pair<CStringA, int> > m_aActions;
 
 #ifdef MS2_GMS2
-    CStringA m_gms20;
+    CStringA m_strMaidExpired;                              // +0x20 maidExpired: the idle action of an expired maid
 #endif  // MS2_GMS2
     int m_nMoveArea;
 };
@@ -217,15 +229,9 @@ struct Unk_NpcEffect
     bool operator!=(const Unk_NpcEffect& o) const;          // 0x1406c9ee0
     ATL::CAtlArray<unsigned> m_aCodes;
     ATL::CAtlArray<unsigned short> m_aLevels;
-#ifndef MS2_GMS2
     std::vector<std::pair<int, int> > m_aGroups;
     ATL::CAtlArray<unsigned> m_aRewardCodes;
     ATL::CAtlArray<unsigned short> m_aRewardLevels;
-#else   // MS2_GMS2
-    static std::vector<std::pair<int, int> > m_aGroups;     // not a member in GMS2
-    static ATL::CAtlArray<unsigned> m_aRewardCodes;         // not a member in GMS2
-    static ATL::CAtlArray<unsigned short> m_aRewardLevels;  // not a member in GMS2
-#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_NpcEffect, 0x98);
 
@@ -257,7 +263,11 @@ struct Unk_NpcLookAt
 MS2_CHECK_SIZE(Unk_NpcLookAt, 0xc);
 
 // One npc row (the <ms2><npc> element of Xml/NpcData/<id>.xml). 0x520 bytes.
+#ifndef MS2_GMS2
 class CNpcData : public CPtred
+#else   // MS2_GMS2
+class CNpcData : public CCacheData
+#endif  // !MS2_GMS2
 {
 public:
     // A <collision> child of <nodeCollisions> / <nodeServerCollisions>.
@@ -272,6 +282,15 @@ public:
         Vector3 m_vVolume;
         Vector3 m_vOffset;
     };
+
+#ifdef MS2_GMS2
+    // A <crystal> child of <crystals>: the price of each level.
+    class Crystal : public CPtred
+    {
+    public:
+        ATL::CAtlMap<unsigned short, unsigned> m_mapPrice;  // +0x18
+    };
+#endif  // MS2_GMS2
 
     CNpcData();                                             // 0x1406ca1c0
     virtual ~CNpcData();                                    // 0x1406ca570
@@ -359,9 +378,10 @@ public:
     Unk_NpcLookAt m_lookAt;                                 // +0x478
     Unk_NpcEffect m_effect;                                 // +0x488
 #else   // MS2_GMS2
-    int m_gms18[4];
     int m_nId;                                      // +0x28
-    int m_gms2c[5];
+    int m_gms2c;
+    CStringW m_strFeature;                          // +0x30 the feature the npc belongs to
+    CStringA m_strLocale;                           // +0x38 the locale the npc belongs to
     Unk_NpcModel m_model;                           // +0x40
     CStringA m_strStringId;                         // +0x68
     int m_nFriendly;                                // +0x70
@@ -415,8 +435,8 @@ public:
     float m_fBossSoundEndDistance;                  // +0x1a8
     int m_gms1ac;
     CStringA m_strPropertyTags;                     // +0x1b0 text of the property tags
-    CStringA m_strEventTags;                        // +0x1b8 text of the event tags
-    CStringA m_strRace;                             // +0x1c0 text of the races
+    CStringA m_strRace;                             // +0x1b8 text of the races
+    CStringA m_strEventTags;                        // +0x1c0 text of the event tags
     int m_gms1c8;                                   // +0x1c8 set when the npc has a row in the boss table
     int m_bBossNotify;                              // +0x1cc
     int m_nGender;                                  // +0x1d0 (3 = unspecified)
@@ -424,10 +444,11 @@ public:
     CStringA m_strIllust;                           // +0x1d8
     unsigned m_nEmotionId;                          // +0x1e0
     int m_bInstallNpc;                              // +0x1e4
-    bool m_bLocking;                                // +0x1e8 locking
-    __int64 m_gms1f0[9];                            // +0x1f0 hiddenhpadd, hiddenwapadd, hiddennddadd and their 03 / 04 forms
+    int m_bLocking;                                 // +0x1e8 locking
+    __int64 m_aHiddenAdd[3];                        // +0x1f0 hiddenhpadd, hiddenwapadd, hiddennddadd
+    __int64 m_aHiddenAdd03[3];                      // +0x208 hiddenhpadd03, hiddenwapadd03, hiddennddadd03
+    __int64 m_aHiddenAdd04[3];                      // +0x220 hiddenhpadd04, hiddenwapadd04, hiddennddadd04
     Unk_NpcStat m_stat;                             // +0x238
-    int m_gms370[16];
     float m_fRotationSpeed;                         // +0x3b0
     float m_fWalkSpeed;                             // +0x3b4
     float m_fRunSpeed;                              // +0x3b8
@@ -438,7 +459,8 @@ public:
     ATL::CAtlArray<MS2Ptr<NodeCollision> > m_aNodeCollision;// +0x468
     ATL::CAtlArray<MS2Ptr<NodeCollision> > m_aNodeServerCollision;// +0x488
     Unk_NpcCapsule m_capsule;                       // +0x4a8
-    int m_gms4b4[3];
+    float m_fBattleCylinderRadius;                  // +0x4b4 validBattleCylinder radius
+    float m_fBattleCylinderHeight;                  // +0x4b8 validBattleCylinder height
     Unk_NpcDead m_dead;                             // +0x4c0
     Unk_NpcPush m_push;                             // +0x520
     __int64 m_nCustomExp;                           // +0x530
@@ -446,18 +468,26 @@ public:
     float m_fShadowBias;                            // +0x53c bias
     Unk_NpcNormal m_normal;                         // +0x540
     Unk_NpcDrop m_drop;                             // +0x570
-    int m_gms5f8[3];
+    CStringA m_strLookAtDummy;                      // +0x5f8 lookattarget targetdummy
+    float m_fLookAtDistance;                        // +0x600 lookattarget distance
     int m_bLookAtMyPCWhenTalking;                   // +0x604
     int m_bUseTalkMotion;                           // +0x608
     Unk_NpcCorpse m_corpse;                         // +0x610
-    Unk_NpcEffect m_effect;                         // +0x668
-    int m_gms6a8[2];
+    ATL::CAtlMap<int, MS2Ptr<Crystal> > m_mapCrystal;   // +0x668 crystals by id
     Unk_NpcInteract m_interact;                     // +0x6b0
-    int m_gms6d0[76];
+    __int64 m_gms6d0;
+    bool m_gms6d8[2];
+    int m_nAssistType1SkillCount;                   // +0x6dc
+    int m_nAssistType2SkillCount;                   // +0x6e0
+    int m_nAssistType2CheckTick;                    // +0x6e4
+    CStringA m_strAiPath;                           // +0x6e8 aiInfo path
+    CCacheData m_aCache[3];                         // +0x6f0 further files the row depends on
+    Unk_NpcEffect m_effect;                         // +0x768
     std::bitset<29> m_propertyTags;                 // +0x800
-    std::bitset<6> m_eventTags;                     // +0x804
-    int m_gms808[1];
-    int m_nRace;                                    // +0x80c
+    std::bitset<13> m_races;                        // +0x804
+    std::bitset<6> m_eventTags;                     // +0x808
+    int m_nRace;                                    // +0x80c the last race of the text
+    std::vector<CEffectDummy> m_effectDummies;      // +0x810
     static bool m_bBossNotifyDefault;               // not a member in GMS2
     static Unk_NpcLookAt m_lookAt;                  // not a member in GMS2
 #endif  // !MS2_GMS2
@@ -471,7 +501,13 @@ MS2_GMS2_CHECK_OFFSET(CNpcData, m_strIllust, 0x1d8);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_stat, 0x238);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_collision, 0x448);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_corpse, 0x610);
+MS2_GMS2_CHECK_OFFSET(CNpcData, m_fRotationSpeed, 0x3b0);
+MS2_GMS2_CHECK_OFFSET(CNpcData, m_dead, 0x4c0);
+MS2_GMS2_CHECK_OFFSET(CNpcData, m_mapCrystal, 0x668);
+MS2_GMS2_CHECK_OFFSET(CNpcData, m_interact, 0x6b0);
+MS2_GMS2_CHECK_OFFSET(CNpcData, m_effect, 0x768);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_nRace, 0x80c);
+MS2_GMS2_CHECK_OFFSET(CNpcData, m_effectDummies, 0x810);
 // 1 for the shop kinds (1, 11-29), 4 for 30-39, else the kind itself.
 int GetNpcTypeOfKind(int nKind);
 #endif  // MS2_GMS2
@@ -499,7 +535,7 @@ public:
     CRegionSpawnProb();                                     // 0x1406d4fe0
     virtual ~CRegionSpawnProb() = default;                  // 0x1406d5620 (pinned: the exe dtor has no vptr store)
 
-    Unk_BmPtr<CNpcRegionSpawnData> m_pSpawn;                   // +0x18
+    Unk_BmPtr /*GMS2 MS2Ptr*/<CNpcRegionSpawnData /*GMS2 CNpcData*/> m_pSpawn;                   // +0x18
     float m_fRate;                                          // +0x28 share of the total weight
     float m_fWeight;                                        // +0x2c
 };
@@ -532,7 +568,7 @@ class CNpcDataTable
 public:
     CNpcDataTable();                                                    // 0x1406cd750
 
-    MS2Ptr<CRegionSpawnResult> FindSpawnResult(CStringW strTags, int nMinDifficulty, int nMaxDifficulty);    // 0x1406cd840
+    MS2Ptr /*GMS2 static MS2Ptr*/<CRegionSpawnResult> FindSpawnResult(CStringW strTags, int nMinDifficulty, int nMaxDifficulty);    // 0x1406cd840
     Unk_BmPtr<CNpcRegionSpawnData> GetRegionSpawnData(int nNpcId);         // 0x1406ce1d0
     void IndexRegionSpawn(Unk_BmPtr<CNpcRegionSpawnData> pData);           // 0x1406ce280
     void LoadNpcCache();                                                // 0x1406ce4a0

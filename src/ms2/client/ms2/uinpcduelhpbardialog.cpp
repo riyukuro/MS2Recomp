@@ -158,9 +158,14 @@ void UINpcDuelHPBarDialog::FUN_140e6bc10()
             MS2Ptr<AdditionalCli> buff = list.GetAt(pos);
             if (buff == 0)
                 continue;
+#ifndef MS2_GMS2
             bool bFlag = IsUpperTargetId(buff->m_nCasterId);
             if (!buff->GetLevelData()->m_ui.FUN_1401927c0(bFlag))
                 continue;
+#else   // MS2_GMS2
+            if (buff->GetLevelData()->m_ui.m_eIconOnOff == AdditionalUIIconOnOff_Off)
+                continue;
+#endif  // !MS2_GMS2
             AddBuffEffect(buff);
         }
     }

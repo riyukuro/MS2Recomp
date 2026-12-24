@@ -9,3 +9,10 @@
 14097e4d0	0	tree _Erase of map<unsigned, set<unsigned>>, not of the quest map
 14097e690	0	tree erase of map<unsigned, set<unsigned>>, not of the quest map
 14075c340	140de5dd0	TriggerObject constructor (the destructor is 14075c380)
+140924090	1410bb170	collects the cubes near the player (called by 140932940)
+1403fce40	1406ca1c0	CNpcData constructor
+1403fd8a0	0	FindNpcData with the loader expanded, no pair
+140402ac0	0	fills the property tag names, no pair
+140402e50	0	fills the race names, no pair
+1402a3360	1403829c0	GetOrAddGroup: map find, new group, stored in the map
+1402a3690	140382cd0	AddData: calls 1402a3360, adds to the group and to both maps

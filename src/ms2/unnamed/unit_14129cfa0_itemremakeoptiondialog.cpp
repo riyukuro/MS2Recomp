@@ -956,7 +956,7 @@ void UIItemRemakeOptionDialog::FUN_1412a0e30(ASObj& obj, MS2Ptr<CItem> item, CIn
         unsigned itemId = ref->GetItemId();
         int count = ref->m_c;
         int type = ref->m_b;
-        int rank = GetItemRank(itemId);
+        int rank = GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne*/(itemId);
         MS2Ptr<CItem> ingredient(new CItem());
         if (ingredient->InitWithCount(itemId, rank, 0, count) != 0) {
             int have = FUN_1412a1c80(MS2Ptr<CItem>(ingredient));
@@ -992,7 +992,8 @@ void UIItemRemakeOptionDialog::FUN_1412a0e30(ASObj& obj, MS2Ptr<CItem> item)
     int nRemakeCount = item->GetRemakeCount();
     CItemRemakeOptionIngredient ingredient;
     MS2Ptr<CItemData> data(reinterpret_cast<CItemData*>(item->GetData()));
-    GetItemRemakeCost(data->model.category, nRemakeCount, item->GetRarity(), item->GetLevelLimit(), reinterpret_cast<Unk_RemakeCost*>(&ingredient));
+    int nCategory = data->model.category;
+    GetItemRemakeCost(nCategory, nRemakeCount, item->GetRarity(), item->GetLevelLimit(), reinterpret_cast<Unk_RemakeCost*>(&ingredient));
     MS2SvrPtr<CIngredientContainer> container(
         static_cast<const MS2SvrPtr<CIngredientContainer>&>(ingredient.m_spContainer));
     if (container == 0)
@@ -1014,7 +1015,7 @@ void UIItemRemakeOptionDialog::FUN_1412a0e30(ASObj& obj, MS2Ptr<CItem> item)
         ASObj entry(2);
         unsigned itemId = ref->GetItemId();
         int count = ref->m_c;
-        int rank = GetItemRank(itemId);
+        int rank = GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne*/(itemId);
         CItem* pIngredient = new CItem();
         if (pIngredient->InitWithCount(itemId, rank, 0, count) != 0) {
             CString bagKey = StringFormat("{0}.ingredient.{1}", GetTypeName(), i);

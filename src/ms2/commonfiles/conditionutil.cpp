@@ -36,6 +36,10 @@
 #include <vector>
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<CString, CString, ATL::CStringElementTraitsI<CString> >::GetStartPosition
+#endif  // MS2_GMS2
+
 // ---------------------------------------------------------------------------------------------------------------
 // Unrecovered helpers (externs bound by VA).
 // ---------------------------------------------------------------------------------------------------------------

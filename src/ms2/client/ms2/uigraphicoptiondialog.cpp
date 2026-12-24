@@ -23,6 +23,10 @@
 #include "ms2/placeholder/asbutton.h"  // C3: ASButton::FUN_1422ce090
 #include "ms2/placeholder/ascorelist.h"
 #include <NiRenderStep.h>
+
+#ifdef MS2_GMS2
+#include <NiShaderFactory.h>
+#endif  // MS2_GMS2
 class Unk_ChaosSettings { public: struct Unk_ChaosOpt* FUN_140e09150(); };   // CGameOption view, defined in uichaosdpsdialog.cpp (0x140e09150)
 // ---- unit-local stand-ins for classes whose units are not recovered yet ----
 

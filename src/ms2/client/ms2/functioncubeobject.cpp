@@ -254,7 +254,12 @@ public:
 struct Unk_FcAnimName { alignas(8) char m_pad[0x20]; };   // efd::utf8string, 0x20 bytes
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
+#ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce); };   // C3: play (animationmanager.cpp's view)
+#else   // MS2_GMS2
+#define MS2_GMS2_UTF8_LESS_CALLED
+#include "ms2/placeholder/animsvc_gms2.h"
+#endif  // !MS2_GMS2
 // reactor.cpp's view of the animation service: the current animation name.
 class Unk_RxAnimSvc
 {
@@ -287,7 +292,7 @@ struct Unk_FcConstTable
     Unk_FcCellInt m_eat;                                            // +0x93f8 feedings per day
     Unk_FcCellInt m_play;                                           // +0x9450 plays per day
     Unk_FcCellStr m_owner;                                          // +0x94a8
-    char m_pad_9500[0xdfe0 /*GMS2 0xe288*/ - 0x9500];
+    char m_pad_9500[0xdfe0 /*GMS2 0xe288*/ - 0x9500 /*GMS2 0x9da0*/];
     Unk_FcCellFloat m_near;                                         // +0xdfe0 distance of the pet notice
 };
 MS2_CHECK_OFFSET(Unk_FcConstTable, m_range, 0x13f8);
@@ -347,6 +352,29 @@ template <class T> __forceinline T& ReadConstant(Common::Constants::Value<T>& kV
     if (!kValue.m_defined)
         kValue.Error("constants is not set");
     return kValue.m_value;
+}
+
+// The fields of a std::string: the text is in place up to 15 characters.
+struct StringData
+{
+    union
+    {
+        char m_acText[16];
+        const char* m_pText;
+    };
+    size_t m_nSize;
+    size_t m_nCapacity;
+};
+
+// Compares a name with a plain string, written out in place.
+__forceinline int CompareName(const efd::utf8string& strName, const char* pText)
+{
+    const StringData& kData = reinterpret_cast<const StringData&>(strName);
+    const size_t nText = std::char_traits<char>::length(pText);
+    const char* pName = kData.m_acText;
+    if (kData.m_nCapacity >= 16)
+        pName = kData.m_pText;
+    return std::_Traits_compare<std::char_traits<char> >(pName, kData.m_nSize, pText, nText);
 }
 
 // The hit sound of a kind at a place; the range is read after the place was copied.
@@ -963,7 +991,7 @@ void CFunctionCubeObject::FUN_1412277d0(unsigned char bOn)
 }
 
 // @0x1412278b0
-void CFunctionCubeObject::OpenSubKindDialog()
+void /*GMS2 __declspec(noinline) void*/ CFunctionCubeObject::OpenSubKindDialog()
 {
     if (FUN_14122e6d0() == 0)
         return;
@@ -1525,10 +1553,10 @@ bool FUN_14122e000(const Unk_FcAnimName& kName, const char* psz)
 }
 struct Unk_FcAnimRow
 {
-    char m_pad_00[0x50];
+    char m_pad_00[0x50 /*GMS2 0x40*/];
     CString m_strName;                                              // +0x50 animation / model name
     void* m_pFx;                                                    // +0x58
-    char m_pad_60[4];
+    char m_pad_60[4 /*GMS2 8*/];
     Vector3 m_vOffset;                                      // +0x64
 };
 MS2_CHECK_OFFSET(Unk_FcAnimRow, m_vOffset, 0x64);
@@ -1583,10 +1611,14 @@ int CBreedingCubeObject::vfunc_2(Unk_Entity* pEntity, const Unk_FcRow* pRow, int
         CString strAsset;
         strAsset.Format("urn:gamebryo-animation:%s", (const char*)reinterpret_cast<Unk_FcAnimRow*>(kAnim.operator->())->m_strName);
         efd::AssetID kAsset;
+#ifndef MS2_GMS2
         {
             efd::utf8string kName(strAsset);
             kAsset = kName;
         }
+#else   // MS2_GMS2
+        kAsset.SetURN(efd::utf8string(strAsset));
+#endif  // !MS2_GMS2
         egf::EntityID kId = egf::EntityIDFactory::GetNextID();
         Unk_Entity* pPet = (Unk_Entity*)(m_entPet = TSingleton<EntityWorldManager>::GetInstance()->FactoryEntity("GameObject", kId, true)).data();
         if (pPet != 0)
@@ -1596,7 +1628,11 @@ int CBreedingCubeObject::vfunc_2(Unk_Entity* pEntity, const Unk_FcRow* pRow, int
             reinterpret_cast<egf::Entity*>(pEntity)->GetPropertyValue<efd::Point3>(0xfd95ca52, (efd::Point3&)(vPos));
             reinterpret_cast<egf::Entity*>(pEntity)->GetPropertyValue<efd::Point3>(0x68c7c29d, (efd::Point3&)(vRot));
             vPos = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(vPos) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<Unk_FcAnimRow*>(kAnim.operator->())->m_vOffset))));
+#ifndef MS2_GMS2
             SetAssetIdProperty(reinterpret_cast<egf::Entity*>(m_entPet.operator->()), 0x12383cea, &kAsset);
+#else   // MS2_GMS2
+            m_entPet->SetPropertyValue<efd::AssetID>(0x12383cea, kAsset);
+#endif  // !MS2_GMS2
             m_entPet->SetPropertyValue<efd::utf8string>(0x3ff293c8, efd::utf8string((LPCSTR)FUN_1409a2360("Idle_A", 0)));
             m_entPet->SetPropertyValue<efd::Point3>(0xfd95ca52, (const efd::Point3&)(vPos));
             m_entPet->SetPropertyValue<efd::Point3>(0x68c7c29d, (const efd::Point3&)(vRot));
@@ -1621,7 +1657,7 @@ void CBreedingCubeObject::vfunc_3()
 #ifndef MS2_GMS2
     bool bDiff = FUN_14122e000(reinterpret_cast<const Unk_FcAnimName&>(static_cast<const efd::utf8string&>(reinterpret_cast<Unk_RxAnimSvc*>(FUN_141b6f910())->GetCurrentAnimation(kId))), m_strAnim);
 #else   // MS2_GMS2
-    bool bDiff = static_cast<const efd::utf8string&>(reinterpret_cast<Unk_RxAnimSvc*>(FUN_141b6f910())->GetCurrentAnimation(kId)).compare(m_strAnim) != 0;
+    bool bDiff = CompareName(reinterpret_cast<Unk_RxAnimSvc*>(FUN_141b6f910())->GetCurrentAnimation(kId), m_strAnim) != 0;
 #endif  // !MS2_GMS2
     if (bDiff)
     {
@@ -2046,9 +2082,9 @@ int CNurturingCubeObject::FUN_14122bda0()
         return 0;
     if (reinterpret_cast<CGameRule*>(GetGameRule())->HasTermTag(*reinterpret_cast<Common::Constants::Value<CStringW>*>(&((struct Unk_FcConstTable*)GetClientConstants())->m_owner)->Get()) == 0)
 #else   // MS2_GMS2
-    if (m_obj.m_strQuestTag != ReadConstant(reinterpret_cast<Common::Constants::Value<CStringW>&>(((struct Unk_FcConstTable*)GetClientConstants())->m_owner)))
+    if (m_obj.m_strQuestTag != *reinterpret_cast<Common::Constants::Value<CStringW>*>(&((struct Unk_FcConstTable*)GetClientConstants())->m_owner)->Get())
         return 0;
-    if (reinterpret_cast<CGameRule*>(GetGameRule())->HasTermTag(CStringW(*reinterpret_cast<Common::Constants::Value<CStringW>*>(&((struct Unk_FcConstTable*)GetClientConstants())->m_owner)->Get())) == 0)
+    if (reinterpret_cast<CGameRule*>(GetGameRule())->HasEventQuest(CStringW(*reinterpret_cast<Common::Constants::Value<CStringW>*>(&((struct Unk_FcConstTable*)GetClientConstants())->m_owner)->Get())) == 0)
 #endif  // !MS2_GMS2
         return 0;
     if (FUN_14122c340() != 0)
@@ -2546,7 +2582,7 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
     case 3:
         ReadCubeState(pPacket);
         break;
-    case 6:
+    case 6 /*GMS2 5*/:
     {
         Unk_FcActor* pActor = static_cast<Unk_FcActor*>(WorldService::GetInstance()->GetLocalPlayer());
         if (pActor == 0)
@@ -2563,7 +2599,7 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
                 if (spCube->GetSubKind() != 0)
                 {
                     if (bFlag && bMine)
-                        spCube->OpenSubKindDialog /*GMS2 OpenTriggerEditor*/();
+                        spCube->OpenSubKindDialog();
                 }
                 else if (spCube->HasModel() != 0)
                 {
@@ -2612,7 +2648,7 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
         }
     }
         break;
-    case 9:
+    case 9 /*GMS2 8*/:
     {
         Unk_FcActor* pActor = static_cast<Unk_FcActor*>(WorldService::GetInstance()->GetLocalPlayer());
         if (pActor == 0)
@@ -2642,7 +2678,8 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
                     ((ATL::CAtlMap<unsigned long, int, ATL::CElementTraits<unsigned long>, ATL::CElementTraits<int>>*)(&g_143ab3150))->SetAt(nItemId, nOld + nCount);
 #else   // MS2_GMS2
                     // The cubes of the own home and those of other homes are counted in two tables.
-                    if (pHome->m_nArg2 == ((class PC*)(class Unk_FcActor*)(pActor))->GetAccountId())
+                    __int64 nHomeOwner = pHome->m_nArg2;
+                    if (nHomeOwner == ((class PC*)(class Unk_FcActor*)(pActor))->GetAccountId())
                     {
                         ((ATL::CAtlMap<unsigned long, int, ATL::CElementTraits<unsigned long>, ATL::CElementTraits<int>>*)(&g_143ab3150))->Lookup(nItemId, nOld);
                         ((ATL::CAtlMap<unsigned long, int, ATL::CElementTraits<unsigned long>, ATL::CElementTraits<int>>*)(&g_143ab3150))->SetAt(nItemId, nOld + nCount);
@@ -2665,7 +2702,7 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
         }
     }
         break;
-    case 10:
+    case 10 /*GMS2 9*/:
     {
         Unk_FcActor* pActor = static_cast<Unk_FcActor*>(WorldService::GetInstance()->GetLocalPlayer());
         if (pActor == 0)
@@ -2688,11 +2725,9 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
         }
     }
         break;
-    case 0xb:
-    case 0xc:
-#ifndef MS2_GMS2
-    case 0xe:
-#endif  // !MS2_GMS2
+    case 0xb /*GMS2 0xa*/:
+    case 0xc /*GMS2 0xb*/:
+    case 0xe /*GMS2 0xd*/:
     {
         Unk_FcActor* pActor = static_cast<Unk_FcActor*>(WorldService::GetInstance()->GetLocalPlayer());
         if (pActor == 0)
@@ -2708,15 +2743,15 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
             if (pNurture != 0)
             {
                 ((class MyPC*)(class Unk_FcActor*)(pActor))->ReadDailyRecords(*(class CInPacket*)(pPacket));
-                if (nType == 0xb)
+                if (nType == 0xb /*GMS2 0xa*/)
                     pNurture->FUN_14122c460(0);
-                else if (nType == 0xc)
+                else if (nType == 0xc /*GMS2 0xb*/)
                     pNurture->FUN_14122c460(1);
             }
         }
     }
         break;
-    case 0xd:
+    case 0xd /*GMS2 0xc*/:
     {
         Unk_FcActor* pActor = static_cast<Unk_FcActor*>(WorldService::GetInstance()->GetLocalPlayer());
         if (pActor == 0)

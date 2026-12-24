@@ -123,6 +123,20 @@ void LoadChapterDescriptions();
 void FUN_1416e7c00(CString strPath);
 CStringW GetQuestName(int nQuestId);
 
+
+#ifdef MS2_GMS2
+int Unk_GetQuestRepeatKind(int nQuestId);   // the repeat kind by quest id (questdata.cpp)
+// The image calls the log function here.
+template <> void Unk_AchieveLog<CString>(class CLogString*, int, int, const wchar_t*, const CString&);
+struct Unk_QuiFormat   // StringFormat with two texts, expanded (the later calls of GetQuestName are not)
+{
+    static __forceinline CStringW Format(const wchar_t* pszFormat, const CStringW& a, const CStringW& b)
+    {
+        const fmt::internal::ArgArray<2>::Type values = {MS2_GMS2_LOG_VALUE(a), MS2_GMS2_LOG_VALUE(b)};
+        return StringFormat(pszFormat, fmt::ArgList(fmt::internal::make_type(a, b), values));
+    }
+};
+#endif  // MS2_GMS2
 // ---- CQuestUIData ---------------------------------------------------------------------------------------------------
 
 // @0x1416e4010
@@ -130,15 +144,15 @@ CQuestUIData::CQuestUIData()
 {
     if (s_condTexts.GetCount() == 0)
     {
-        s_condTexts.SetAt(12, FUN_1416e6f10);
-        s_condTexts.SetAt(26, FUN_1416e7000);
-        s_condTexts.SetAt(29, FUN_1416e71a0);
-        s_condTexts.SetAt(30, FUN_1416e71a0);
-        s_condTexts.SetAt(37, FUN_1416e7270);
+        s_condTexts.SetAt(12 /*GMS2 11*/, FUN_1416e6f10);
+        s_condTexts.SetAt(26 /*GMS2 25*/, FUN_1416e7000);
+        s_condTexts.SetAt(29 /*GMS2 28*/, FUN_1416e71a0);
+        s_condTexts.SetAt(30 /*GMS2 29*/, FUN_1416e71a0);
+        s_condTexts.SetAt(37 /*GMS2 36*/, FUN_1416e7270);
         s_condTexts.SetAt(2, FUN_1416e7470);
         s_condTexts.SetAt(3, FUN_1416e7470);
         s_condTexts.SetAt(4, FUN_1416e7470);
-        s_condTexts.SetAt(156, FUN_1416e7570);
+        s_condTexts.SetAt(156 /*GMS2 155*/, FUN_1416e7570);
     }
     m_nQuestId = 0;
 }
@@ -201,11 +215,13 @@ void FUN_1416e4590(CString strPath)
         Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, L"xml \xd615\xc2dd\xc774 \xc798\xbabb \xb418\xc5c8\xc2b5\xb2c8\xb2e4[<ms2> {0}]", strPath);
         return;
     }
+#ifndef MS2_GMS2
     MS2Ptr<CCacheData> spCache(new CCacheData);
     spCache->SetPath(strPath);
+#endif  // !MS2_GMS2
     for (TiXmlElement* pQuest = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("quest")); pQuest != 0; pQuest = ((class TiXmlElement*)((class Unk_XmlNode*)(pQuest))->NextSibling("quest")))
     {
-        if (!IsElementFeatureEnabled((struct Unk_XmlElement*)(pQuest)))
+        if (!IsElementFeatureEnabled /*GMS2 IsElementAvailable*/((struct Unk_XmlElement*)(pQuest)))
             continue;
         MS2Ptr<CQuestUIData> spData(new CQuestUIData);
         spData->m_nQuestId = atoi(Unk_ReadString((class Unk_XmlNode*)(pQuest), "questID", CString("")));
@@ -229,7 +245,9 @@ void FUN_1416e4590(CString strPath)
         else
         {
             s_quests.SetAt(spData->m_nQuestId, spData);
+#ifndef MS2_GMS2
             s_caches.SetAt(spData->m_nQuestId, spCache);
+#endif  // !MS2_GMS2
         }
     }
 }
@@ -241,19 +259,36 @@ CStringW GetQuestName(int nQuestId)
     MS2Ptr<CQuestUIData> spUI = FUN_1416e5f60(nQuestId);
     if (!spUI)
         return L"";
+#ifndef MS2_GMS2
     MS2Ptr<CQuestData> spData = TSingleton<QuestDataTable>::GetInstance()->GetQuestById(nQuestId);
     if (spData == 0)
         return L"";
+#endif  // !MS2_GMS2
     CStringW strName;
+#ifndef MS2_GMS2
     if (FUN_14074b070(spData.operator->()) == 1)
     {
         strName = StringFormat(L"{0} {1}", GetStringCommon(0x5e0), spUI->m_strName);
     }
+#else   // MS2_GMS2
+    if (Unk_GetQuestRepeatKind(nQuestId) == 1)
+    {
+        strName = Unk_QuiFormat::Format(L"{0} {1}", GetStringCommon(0x5fb), spUI->m_strName);
+    }
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     else if (FUN_14074b070(spData.operator->()) == 2)
+#else   // MS2_GMS2
+    else if (Unk_GetQuestRepeatKind(nQuestId) == 2)
+#endif  // !MS2_GMS2
     {
         strName = StringFormat(L"{0} {1}", GetStringCommon(0x5e1), spUI->m_strName);
     }
+#ifndef MS2_GMS2
     else if (FUN_14074b070(spData.operator->()) == 3)
+#else   // MS2_GMS2
+    else if (Unk_GetQuestRepeatKind(nQuestId) == 3)
+#endif  // !MS2_GMS2
     {
         strName = StringFormat(L"{0} {1}", GetStringCommonByKey(L"s_quest_repeat_week"), spUI->m_strName);
     }
@@ -394,12 +429,14 @@ CStringW GetQuestTitle(int nQuestId, bool bLevel)
             break;
         }
     }
+#ifndef MS2_GMS2
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if ((spData.get() ? true : false))
     {
         if (FUN_14074b050(spData.operator->()) == 0 && spData->m_30 != 0)
             strType = L"\xad6c\xc5d0\xd53d";
     }
+#endif  // !MS2_GMS2
     CStringW strTitle;
     if (bLevel)
         strTitle.Format(L"[%s] %s", (const wchar_t*)strType, (const wchar_t*)GetQuestNameWithLevel(nQuestId, CStringW(L"s_quest_name_with_level")));
@@ -412,6 +449,7 @@ CStringW GetQuestTitle(int nQuestId, bool bLevel)
 // @0x1416e5f60
 MS2Ptr<CQuestUIData> FUN_1416e5f60(int nQuestId)
 {
+#ifndef MS2_GMS2
     CQuestUIData::CheckInit();
     MS2Ptr<CQuestUIData> spData(0);
     if (Unk_LockGuard guard = s_lock)
@@ -424,11 +462,7 @@ MS2Ptr<CQuestUIData> FUN_1416e5f60(int nQuestId)
         {
             if (FUN_1401d1320(spCache.operator->()))
             {
-#ifndef MS2_GMS2
                 FUN_1416e4590(*spCache->GetPath());
-#else   // MS2_GMS2
-                FUN_1416e4590(spCache->GetPath());
-#endif  // !MS2_GMS2
                 FUN_1416e43d0();
                 s_quests.Lookup(nQuestId, spData);
             }
@@ -436,6 +470,18 @@ MS2Ptr<CQuestUIData> FUN_1416e5f60(int nQuestId)
         return spData;
     }
     return MS2Ptr<CQuestUIData>(0);
+#else   // MS2_GMS2
+    CQuestUIData::CheckInit();
+    MS2Ptr<CQuestUIData> spData(0);
+    if (Unk_LockGuard guard = s_lock)
+    {
+    }
+    else if (s_quests.Lookup(nQuestId, spData))
+    {
+        return spData;
+    }
+    return MS2Ptr<CQuestUIData>(0);
+#endif  // !MS2_GMS2
 }
 
 // Whether the local player may accept / complete the quest: 0 = ok, else the common string id of the reason.
@@ -451,7 +497,7 @@ int FUN_1416e6100(int nQuestId, int bIgnoreNpc)
         int nNpcId = TSingleton<UITalkManager>::GetInstance()->GetTalkNpcId();
         if (((class CQuestManager*)FUN_140764020())->IsQuestRewarded(nQuestId))
         {
-            return 0x5dc;
+            return 0x5dc /*GMS2 0x5f7*/;
         }
         else
         {
@@ -462,13 +508,13 @@ int FUN_1416e6100(int nQuestId, int bIgnoreNpc)
                 nStartNpc = spData->m_2ec;
             if (((class CQuestManager*)FUN_140764020())->FUN_140746ba0(nQuestId, nStartNpc, 0) == 0)
             {
-                return 0x5db;
+                return 0x5db /*GMS2 0x5f6*/;
             }
             else
             {
                 if (((class CQuestManager*)FUN_140764020())->IsQuestActive(nQuestId))
                 {
-                    return 0x5da;
+                    return 0x5da /*GMS2 0x5f5*/;
                 }
                 else
                 {
@@ -478,9 +524,9 @@ int FUN_1416e6100(int nQuestId, int bIgnoreNpc)
                     else
                         nEndNpc = spData->m_2e8;
                     if (((class CQuestManager*)FUN_140764020())->vfunc_1(nQuestId, nEndNpc))
-                        return 0x5d9;
+                        return 0x5d9 /*GMS2 0x5f4*/;
                     else
-                        return 0x5d8;
+                        return 0x5d8 /*GMS2 0x5f3*/;
                 }
             }
         }

@@ -490,7 +490,7 @@ void CInstrumentManager::OnPacket(CInPacket& packet)
             return;
         NoticeMessage kTarget;   // C3: was Unk_EffectTarget
         ((Unk_EffectTarget&)(kTarget)).m_strName = ((class Unk_ImResource*)GetCommonResource())->m_strEnsembleEffect;
-        ((Unk_EffectTarget&)(kTarget)).m_nKind = pActor == pMe ? 1 : 3;
+        ((Unk_EffectTarget&)(kTarget)).m_nKind = pActor == pMe ? 1 : 3 /*GMS2 2*/;
         kTarget.SetActor(reinterpret_cast<GameObject*>(pActor)->GetObjectId());
         TSingleton<CEffectService>::GetInstance()/*C3:TSingleton<CEffectService>::GetInstance*/->InsertEffect((Unk_EffectTarget&)(kTarget));
     }

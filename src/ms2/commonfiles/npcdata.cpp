@@ -65,7 +65,19 @@
 // MS2-FUNCTIONAL ??1CPair@?$CRBTree@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$Unk_BmBoxPtr@V?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@@V?$CElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@V?$CElementTraits@V?$Unk_BmBoxPtr@V?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@@@2@@ATL@@IEAA@XZ: bytes match; the exe linker ICF-folded its Unk_BmBoxPtr<CAtlArray<unsigned>> dtor callee into the shared MS2Ptr dtor copy 0x1406d5390, while that name binds to the identical copy 0x1401c5790 (blackmarket); a compiler-generated COMDAT cannot choose its callee copy
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\npcdata.cpp"
 #define MS2_PTR_MOVE_CONVERT
+
+#ifdef MS2_GMS2
+// The global client calls _stricmp through the import table here: the plain declaration goes to another name.
+#include <afx.h>
+#include <afxwin.h>
+#include <string.h>
+#define _stricmp Unk_StricmpDecl
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#undef _stricmp
+#endif  // MS2_GMS2
 #include "npcdata.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/tixmldocument.h"
@@ -123,7 +135,7 @@ bool IsNearlyEqual(float a, float b);                                           
 
 
 // @0x1406c8910
-Unk_NpcModel::Unk_NpcModel() : m_fScale(1.0f), m_fAniSpeed(1.0f), m_nSpawnAlphaAnimation(1), m_vOffset(0.0f, 0.0f, 0.0f)
+Unk_NpcModel::Unk_NpcModel() : m_fScale(1.0f), m_fAniSpeed(1.0f), m_nSpawnAlphaAnimation /*GMS2 m_bAniSpeedFix(false), m_nSpawnAlphaAnimation*/(1), m_vOffset(0.0f, 0.0f, 0.0f)
 {
 }
 
@@ -426,7 +438,7 @@ bool Unk_NpcCapsule::operator!=(const Unk_NpcCapsule& o) const
 MS2_REPLACE_METHOD(0x1406C9310, Unk_NpcCapsule, operator!=, 83, 0x95407360);
 
 // @0x1406c9370
-Unk_NpcPush::Unk_NpcPush() : m_fBack(0), m_fUp(0), m_fKnockback(0)
+Unk_NpcPush::Unk_NpcPush() : m_fBack(0 /*GMS2 1.0f*/), m_fUp(0 /*GMS2 1.0f*/), m_fKnockback(0 /*GMS2 1.0f*/)
 {
 }
 
@@ -450,7 +462,7 @@ bool Unk_NpcPush::operator!=(const Unk_NpcPush& o) const
 MS2_REPLACE_METHOD(0x1406C93D0, Unk_NpcPush, operator!=, 86, 0x1A6E711F);
 
 // @0x1406c9430
-Unk_NpcDead::Unk_NpcDead() : m_fTime(0), m_nRevival(0), m_nCount(0), m_fLifeTime(0), m_nExtendRoomTime(0)
+Unk_NpcDead::Unk_NpcDead() : m_fTime(0 /*GMS2 2.0f*/), m_nRevival(0), m_nCount(0 /*GMS2 1*/), m_fLifeTime(0), m_nExtendRoomTime(0)
 {
 }
 
@@ -690,6 +702,7 @@ MS2_REPLACE_METHOD(0x1406CA140, Unk_NpcLookAt, operator!=, 107, 0xE0F5C242);
 
 // @0x1406ca1c0
 CNpcData::CNpcData()
+#ifndef MS2_GMS2
     : m_nId(0), m_nFriendly(0), m_nLevel(1), m_nKind(0), m_nRace(0), m_nAttackGroup(0), m_nDefenseGroup(0), m_nShopId(0),
       m_bMinimap(true), m_nDefenceMaterial(0), m_nHitImmune(0), m_nAbnormalImmune(0), m_nClass(1),
       m_bRotationDisabled(false), m_bCarePathToEnemy(false), m_bTalkAni(true), m_bBossNotifyDefault(false),
@@ -697,6 +710,19 @@ CNpcData::CNpcData()
       m_fDamagedVibrateAmp(0), m_fCheckCameraDistance(0), m_fExtraCameraDistance(0), m_fBossSoundDistance(2000.0f),
       m_fBossSoundEndDistance(3000.0f), m_nEmotionId(0), m_bLookAtMyPCWhenTalking(true), m_bUseTalkMotion(true),
       m_nCustomExp(-1), m_fShadowScale(0), m_fRotationSpeed(0), m_fWalkSpeed(0), m_fRunSpeed(0)
+#else   // MS2_GMS2
+    : m_nId(0), m_nFriendly(0), m_nAttackGroup(0), m_nDefenseGroup(0), m_nKind(0), m_nShopId(0), m_bNametag(0),
+      m_nNametagSize(16), m_nLocal(0), m_bMinimap(1), m_bHpBar(0), m_bAttackDamage(0), m_nDefenceMaterial(0), m_nHitImmune(0),
+      m_nAbnormalImmune(0), m_nLevel(1), m_nClass(1), m_bRotationDisabled(0), m_bCarePathToEnemy(1), m_nMaxSpawnCount(0),
+      m_nGroupSpawnCount(0), m_nRareDegree(0), m_nDifficulty(0), m_bTalkAni(1), m_fDamagedColorScale(2.0f),
+      m_fDamagedVibrateDuration(0), m_fDamagedVibrateAmp(0), m_nSkipFrame(1), m_fCheckCameraDistance(0),
+      m_fExtraCameraDistance(0), m_fBossSoundDistance(2000.0f), m_fBossSoundEndDistance(3000.0f), m_gms1c8(0), m_bBossNotify(0),
+      m_nGender(3), m_nEmotionId(0), m_bInstallNpc(0), m_bLocking(0), m_aHiddenAdd(), m_aHiddenAdd03(), m_aHiddenAdd04(),
+      m_fRotationSpeed(0), m_fWalkSpeed(0), m_fRunSpeed(0), m_fBattleCylinderRadius(0), m_fBattleCylinderHeight(0),
+      m_nCustomExp(-1), m_fShadowScale(100.0f), m_fShadowBias(5.0f), m_strLookAtDummy(""), m_fLookAtDistance(0),
+      m_bLookAtMyPCWhenTalking(1), m_bUseTalkMotion(1), m_gms6d0(0), m_gms6d8(), m_nAssistType1SkillCount(0),
+      m_nAssistType2SkillCount(0), m_nAssistType2CheckTick(0), m_nRace(0)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -1040,6 +1066,10 @@ class Unk_140166410* FUN_140166410();   // C3: was void*
 float FUN_14028d2e0();
 CStringW GetStringByKey(CStringW strKey);
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/wcformat.h"
+#endif  // MS2_GMS2
+
 // The weight table of the black market's rarity roll, reused for the region spawn weights (0x143aac4c8).
 class Unk_BmPriceMgr* GetLuaClient();   // C3: was CLua*
 #define GetLuaClient() ((CLua*)GetLuaClient())
@@ -1102,12 +1132,16 @@ MS2Ptr<CRegionSpawnProb> CRegionSpawnResult::Pick() const
 
 // @0x1406cd330
 Unk_NpcTableCli* GetNpcDataTableCli();
+#ifndef MS2_GMS2
 MS2Ptr<CNpcData> FindNpcData(int nNpcId)
 {
     if (nNpcId == 0)
         return MS2Ptr<CNpcData>(0);
     return reinterpret_cast<NpcDataTableCli*>(GetNpcDataTableCli())->Find(nNpcId);
 }
+#else   // MS2_GMS2
+MS2Ptr<CNpcData> FindNpcData(int nNpcId);
+#endif  // !MS2_GMS2
 
 // @0x1406d6e90
 Unk_NpcTableCli* GetNpcDataTableCli()
@@ -1121,35 +1155,35 @@ CStringW GetNpcKindName(int nNpcType)
 {
     if (nNpcType == 2)
     {
-        return GetStringByKey(CStringW(L"s_gamedictionary_npc_type_bank"));
+        return GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_gamedictionary_npc_type_bank"));
     }
     else if (nNpcType > 10 && nNpcType < 30)
     {
-        return GetStringByKey(CStringW(L"s_gamedictionary_npc_type_shop"));
+        return GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_gamedictionary_npc_type_shop"));
     }
     else if (nNpcType > 30 && nNpcType < 40)
     {
-        return GetStringByKey(CStringW(L"s_gamedictionary_npc_type_beautyshop"));
+        return GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_gamedictionary_npc_type_beautyshop"));
     }
     else if (nNpcType == 0x50)
     {
-        return GetStringByKey(CStringW(L"s_gamedictionary_npc_type_job"));
+        return GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_gamedictionary_npc_type_job"));
     }
     else if (nNpcType == 0x51)
     {
-        return GetStringByKey(CStringW(L"s_gamedictionary_npc_type_doctor"));
+        return GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_gamedictionary_npc_type_doctor"));
     }
     else if (nNpcType == 0x52)
     {
-        return GetStringByKey(CStringW(L"s_gamedictionary_npc_type_transfer"));
+        return GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_gamedictionary_npc_type_transfer"));
     }
     else if (nNpcType == 0x57)
     {
-        return GetStringByKey(CStringW(L"s_gamedictionary_npc_type_enchant"));
+        return GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_gamedictionary_npc_type_enchant"));
     }
     else
     {
-        return GetStringByKey(CStringW(L"s_gamedictionary_npc_type_normal"));
+        return GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_gamedictionary_npc_type_normal"));
     }
 }
 
@@ -1160,6 +1194,7 @@ CNpcDataTable::CNpcDataTable()
     LoadRegionSpawn();
 }
 
+#ifndef MS2_GMS2
 // @0x1406cd840
 MS2Ptr<CRegionSpawnResult> CNpcDataTable::FindSpawnResult(CStringW strTags, int nMinDifficulty, int nMaxDifficulty)
 {
@@ -1255,6 +1290,7 @@ MS2Ptr<CRegionSpawnResult> CNpcDataTable::FindSpawnResult(CStringW strTags, int 
     }
     return pResult;
 }
+#endif  // !MS2_GMS2
 
 // @0x1406ce1d0
 Unk_BmPtr<CNpcRegionSpawnData> CNpcDataTable::GetRegionSpawnData(int nNpcId)
@@ -1836,6 +1872,893 @@ int GetNpcTypeOfKind(int nKind)
     if (nKind >= 30 && nKind <= 39)
         return 4;
     return nKind;
+}
+
+// --- The npc rows of the GMS2 build -----------------------------------------------------------------------------------
+// The rows are read here (no client table object, no Table/NpcRegionSpawnData.xml: the spawn tags are in <basic>).
+#include "ms2/client/ms2/effectdummy.h"
+#include "ms2/client/ms2/commoneffectdummy.h"
+#include "ms2/placeholder/clientconstants.h"
+extern int DAT_1439ed00c;                                                               // 0x142037f50 the row caches are on
+enum ENpcPropertyTag { };     // bit number in m_propertyTags
+enum ENpcRace { };            // bit number in m_races
+CLockCriticalSection g_csNpcData;                                                       // 0x142040100
+ATL::CAtlMap<int, MS2Ptr<CNpcData> > g_mapNpcData;                                      // 0x142040130 by npc id
+ATL::CAtlMap<CString, ENpcPropertyTag, ATL::CStringElementTraits<CString> > g_mapNpcPropertyTag;    // 0x142040180 tag -> bit
+ATL::CAtlMap<CString, ENpcRace, ATL::CStringElementTraits<CString> > g_mapNpcRace;           // 0x1420401d0 race -> number
+ATL::CRBMap<CStringW, Unk_BmBoxPtr<ATL::CAtlArray<MS2Ptr<CNpcData> > > > g_mapNpcTag[2];    // 0x14210d1d0 main / sub tag -> npcs
+ATL::CAtlArray<MS2Ptr<CRegionSpawnResult> > g_aNpcSpawnResult;                          // 0x14210d230 cached FindSpawnResult results
+
+CStringA GetNpcPath(unsigned int nId);
+unsigned char FUN_1401d1320(CCacheData* pData);                                         // the state of a cached file: 0 = current
+int XmlGetBool(class TiXmlElement*, char const*, int&);
+int XmlQuery(class TiXmlElement*, char const*, bool&);
+int XmlQuery(class TiXmlElement*, char const*, int&);
+int XmlQuery(class TiXmlElement*, char const*, CStringA&);
+float FromPercent(float fValue);
+void PostQuit();
+MS2_GMS2_LOG2(Unk_NpcLog, CLogString)
+
+// A client constant, expanded in the functions below (the others call Value::Get).
+template <class T> __forceinline T& ReadConstant(Common::Constants::Value<T>& kValue)
+{
+    if (!kValue.m_defined)
+        kValue.Error("constants is not set");
+    return kValue.m_value;
+}
+// The value once loaded, else the caller's default.
+template <class T> __forceinline const T& ReadConstant(Common::Constants::Value<T>& kValue, const T& kDefault)
+{
+    if (kValue.m_loaded)
+        return kValue.m_value;
+    if (!kValue.HasKey())
+        kValue.Error("constants has no key");
+    return kDefault;
+}
+
+// The image has the first readers of FindNpcData expanded and calls the common ones (Unk_ReadString, XmlSplitImpl) from the
+// npc's rewards on.
+static __forceinline CString ReadNpcText(TiXmlElement* pElem, const char* pszName, CString strDefault)
+{
+    CString str;
+    if (XmlGetAttr(pElem, pszName, str) != 0)
+        return strDefault;
+    return str;
+}
+template <> inline CString XmlConvert<CString>(const CString& str) { return str; }
+template <class T> static __forceinline void SplitNpcText(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim)
+{
+    int nPos = 0;
+    CString strToken = str.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        arr.Add(XmlConvert<T>(strToken));
+        strToken = str.Tokenize(pszDelim, nPos);
+    }
+}
+template <class T> static __forceinline void SplitNpcText(const CString& str, std::vector<T>& vec, const char* pszDelim)
+{
+    int nPos = 0;
+    CString strToken = str.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        vec.push_back(XmlConvert<T>(strToken));
+        strToken = str.Tokenize(pszDelim, nPos);
+    }
+}
+
+static __forceinline TiXmlElement* NpcChild(TiXmlElement* pElem, const char* pszName)
+{
+    return (TiXmlElement*)((Unk_XmlNode*)pElem)->FirstChild(pszName);
+}
+
+// The names of the property tags, filled when the client starts. The numbers are the bits of m_propertyTags.
+// @gms 0x140402ac0 ?InitNpcPropertyTags@@YAXXZ
+void InitNpcPropertyTags()
+{
+    if (g_mapNpcPropertyTag.GetCount() == 0)
+    {
+        g_mapNpcPropertyTag.SetAt("big_hp_bar", (ENpcPropertyTag)0);
+        g_mapNpcPropertyTag.SetAt("always_display_hp_bar", (ENpcPropertyTag)1);
+        g_mapNpcPropertyTag.SetAt("hide_hpbar_level", (ENpcPropertyTag)2);
+        g_mapNpcPropertyTag.SetAt("always_display_upper_hp_bar", (ENpcPropertyTag)3);
+        g_mapNpcPropertyTag.SetAt("damaged_hp_upper_hp_bar", (ENpcPropertyTag)4);
+        g_mapNpcPropertyTag.SetAt("ignore_pc", (ENpcPropertyTag)5);
+        g_mapNpcPropertyTag.SetAt("ai_wander_freely", (ENpcPropertyTag)6);
+        g_mapNpcPropertyTag.SetAt("dummy_npc", (ENpcPropertyTag)7);
+        g_mapNpcPropertyTag.SetAt("no_regen_hp", (ENpcPropertyTag)8);
+        g_mapNpcPropertyTag.SetAt("keep_battle", (ENpcPropertyTag)9);
+        g_mapNpcPropertyTag.SetAt("no_die", (ENpcPropertyTag)10);
+        g_mapNpcPropertyTag.SetAt("always_full_hp", (ENpcPropertyTag)11);
+        g_mapNpcPropertyTag.SetAt("event_icon", (ENpcPropertyTag)12);
+        g_mapNpcPropertyTag.SetAt("atp_formula_01", (ENpcPropertyTag)13);
+        g_mapNpcPropertyTag.SetAt("cube_shape_size", (ENpcPropertyTag)14);
+        g_mapNpcPropertyTag.SetAt("battle_on_spawn", (ENpcPropertyTag)15);
+        g_mapNpcPropertyTag.SetAt("fixed_big_monster", (ENpcPropertyTag)16);
+        g_mapNpcPropertyTag.SetAt("no_revise_stat", (ENpcPropertyTag)17);
+        g_mapNpcPropertyTag.SetAt("terrain_physx", (ENpcPropertyTag)18);
+        g_mapNpcPropertyTag.SetAt("immune_debuff", (ENpcPropertyTag)19);
+        g_mapNpcPropertyTag.SetAt("record_damage", (ENpcPropertyTag)20);
+        g_mapNpcPropertyTag.SetAt("no_send_proxy", (ENpcPropertyTag)21);
+        g_mapNpcPropertyTag.SetAt("ignore_check_target_by_additional", (ENpcPropertyTag)22);
+        g_mapNpcPropertyTag.SetAt("rarely_move_on_wander", (ENpcPropertyTag)23);
+        g_mapNpcPropertyTag.SetAt("back_to_on_battle_end", (ENpcPropertyTag)24);
+        g_mapNpcPropertyTag.SetAt("ignore_talk_distance", (ENpcPropertyTag)25);
+        g_mapNpcPropertyTag.SetAt("no_update_target_on_patrol", (ENpcPropertyTag)26);
+        g_mapNpcPropertyTag.SetAt("no_event_drop", (ENpcPropertyTag)27);
+        g_mapNpcPropertyTag.SetAt("collision_position", (ENpcPropertyTag)28);
+    }
+}
+
+// The names of the races, filled when the client starts. The numbers are the bits of m_races.
+// @gms 0x140402e50 ?InitNpcRaces@@YAXXZ
+void InitNpcRaces()
+{
+    if (g_mapNpcRace.GetCount() == 0)
+    {
+        g_mapNpcRace.SetAt("unknown", (ENpcRace)1);
+        g_mapNpcRace.SetAt("plant", (ENpcRace)2);
+        g_mapNpcRace.SetAt("animal", (ENpcRace)3);
+        g_mapNpcRace.SetAt("bug", (ENpcRace)4);
+        g_mapNpcRace.SetAt("mystic", (ENpcRace)5);
+        g_mapNpcRace.SetAt("spirit", (ENpcRace)6);
+        g_mapNpcRace.SetAt("fairy", (ENpcRace)7);
+        g_mapNpcRace.SetAt("combine", (ENpcRace)8);
+        g_mapNpcRace.SetAt("undead", (ENpcRace)9);
+        g_mapNpcRace.SetAt("devil", (ENpcRace)10);
+        g_mapNpcRace.SetAt("machine", (ENpcRace)11);
+        g_mapNpcRace.SetAt("creature", (ENpcRace)12);
+    }
+}
+
+// Enters an npc in the lists of its main and sub tags.
+// @gms 0x140403ab0 ?IndexNpcTags@@YAXV?$MS2Ptr@VCNpcData@@@@@Z
+void IndexNpcTags(MS2Ptr<CNpcData> spNpc)
+{
+    Unk_LockGuard guard(g_csNpcData);
+    for (int nGroup = 0; nGroup < 2; nGroup++)
+    {
+        for (unsigned int i = 0; i < spNpc->m_aTags[nGroup].GetCount(); i++)
+        {
+            CStringW strTag = spNpc->m_aTags[nGroup][i];
+            Unk_BmBoxPtr<ATL::CAtlArray<MS2Ptr<CNpcData> > > pNpcs;
+            if (!g_mapNpcTag[nGroup].Lookup(strTag, pNpcs))
+            {
+                Unk_BmBoxPtr<ATL::CAtlArray<MS2Ptr<CNpcData> > > pNew(Unk_BmNewTag(0));
+                g_mapNpcTag[nGroup].SetAt(strTag, pNew);
+                pNpcs = pNew;
+            }
+            pNpcs->Add(spNpc);
+        }
+    }
+}
+
+// The row of an npc: from the cache, else read from its xml file. Not exact.
+// The loader of the global client is expanded in the lookup. Not exact: the tag loops and a few loop registers.
+// @gms 0x1403fd8a0 ?FindNpcData@@YA?AV?$MS2Ptr@VCNpcData@@@@H@Z
+MS2Ptr<CNpcData> FindNpcData(int nNpcId)
+{
+    if (nNpcId == 0)
+        return MS2Ptr<CNpcData>(0);
+    MS2Ptr<CNpcData> spData;
+    int nState = 0;
+    {
+        Unk_LockGuard guard(g_csNpcData);
+        if (DAT_1439ed00c != 0 && g_mapNpcData.Lookup(nNpcId, spData))
+        {
+            nState = FUN_1401d1320(spData);
+            if (nState == 0 && FUN_1401d1320(&spData->m_aCache[0]) == 0 && FUN_1401d1320(&spData->m_aCache[1]) == 0 &&
+                FUN_1401d1320(&spData->m_aCache[2]) == 0)
+                return spData;
+        }
+    }
+    if (nState == 1 && spData)
+        spData = 0;
+
+    CString strPath = GetNpcPath(nNpcId);
+    TiXmlDocument doc;
+    if (!GetFileSystem()->LoadXmlFile(&doc, strPath, 0, true, false))
+    {
+        Unk_NpcLog(GetLogString(), 1, 0x13, L"CNpcData::Get: File not found {0}, {1}", GetNpcPath(nNpcId), (unsigned)nNpcId);
+        return MS2Ptr<CNpcData>(0);
+    }
+    TiXmlElement* pRoot = NpcChild((TiXmlElement*)&doc, "ms2");
+    if (pRoot == 0)
+    {
+        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml 형식이 잘못 되었습니다[<ms2> {0}]", strPath);
+        return MS2Ptr<CNpcData>(0);
+    }
+    TiXmlElement* pElem = FUN_14028f8d0(pRoot);
+    if (pElem == 0)
+        return MS2Ptr<CNpcData>(0);
+
+    CStringW strFeature;
+    CStringA strLocale;
+    XmlGetAttr(pElem, "feature", strFeature);
+    XmlGetAttr(pElem, "locale", strLocale);
+    CNpcData* pData = new CNpcData;
+    spData.AssignRaw(pData);
+    pData->m_nId = nNpcId;
+    pData->m_strFeature = strFeature;
+    pData->m_strLocale = strLocale;
+    pData->SetPath(strPath);
+
+    TiXmlElement* pModel = NpcChild(pElem, "model");
+    if (pModel != 0)
+    {
+        XmlGetAttr(pModel, "kfm", pData->m_model.m_strKfm);
+        XmlGetAttr(pModel, "scale", pData->m_model.m_fScale);
+        XmlGetAttr(pModel, "anispeed", pData->m_model.m_fAniSpeed);
+        const char* pszFix = pModel->Attribute("anispeedfix");
+        if (pszFix == 0 || _stricmp(pszFix, "true") == 0)
+            pData->m_model.m_bAniSpeedFix = false;
+        else
+            pData->m_model.m_bAniSpeedFix = true;
+        XmlGetAttr(pModel, "spawnAlphaAnimation", pData->m_model.m_nSpawnAlphaAnimation);
+        XmlGetAttr(pModel, "offset", reinterpret_cast<efd::Point3&>(pData->m_model.m_vOffset));
+    }
+
+    TiXmlElement* pBasic = NpcChild(pElem, "basic");
+    if (pBasic != 0)
+    {
+        XmlGetAttr(pBasic, "stringID", pData->m_strStringId);
+        XmlGetAttr(pBasic, "friendly", pData->m_nFriendly);
+        XmlGetAttr(pBasic, "npcAttackGroup", pData->m_nAttackGroup);
+        XmlGetAttr(pBasic, "npcDefenseGroup", pData->m_nDefenseGroup);
+        XmlGetAttr(pBasic, "kind", pData->m_nKind);
+        pData->m_strIcon = ReadNpcText(pBasic, "iconName", CString(""));
+        pData->m_strMinimapIcon = ReadNpcText(pBasic, "minimapIconName", CString(""));
+        pData->m_strShopIcon = ReadNpcText(pBasic, "shopIconName", CString(""));
+        XmlGetAttr(pBasic, "shopId", pData->m_nShopId);
+        XmlGetAttr(pBasic, "nametag", pData->m_bNametag);
+        XmlGetAttr(pBasic, "nametagSize", pData->m_nNametagSize);
+        XmlGetAttr(pBasic, "local", pData->m_nLocal);
+        XmlGetAttr(pBasic, "minimap", pData->m_bMinimap);
+        XmlGetAttr(pBasic, "attackDamage", pData->m_bAttackDamage);
+        XmlGetAttr(pBasic, "hpBar", pData->m_bHpBar);
+        XmlGetAttr(pBasic, "defenceMaterial", pData->m_nDefenceMaterial);
+        XmlGetAttr(pBasic, "hitImmune", pData->m_nHitImmune);
+        XmlGetAttr(pBasic, "abnormalImmune", pData->m_nAbnormalImmune);
+        XmlGetAttr(pBasic, "level", pData->m_nLevel);
+        int nClass = 0;
+        if (XmlQuery(pBasic, "class", nClass) == 0)
+            pData->m_nClass = nClass;
+        XmlGetAttr(pBasic, "rotationDisabled", pData->m_bRotationDisabled);
+        XmlGetAttr(pBasic, "carePathToEnemy", pData->m_bCarePathToEnemy);
+        pData->m_strRankIcon = ReadNpcText(pBasic, "rankIcon", CString(""));
+        pData->m_strSoundStart = ReadNpcText(pBasic, "npcSoundStart", CString(""));
+        pData->m_strSoundEnd = ReadNpcText(pBasic, "npcSoundEnd", CString(""));
+        pData->m_strSoundCombatStart = ReadNpcText(pBasic, "npcSoundCombatStart", CString(""));
+        pData->m_strSoundCombatEnd = ReadNpcText(pBasic, "npcSoundCombatEnd", CString(""));
+        pData->m_strSoundDead = ReadNpcText(pBasic, "npcSoundDead", CString(""));
+        CStringW strMainTags = FUN_1401bf530(pBasic, "mainTags", L"");
+        FUN_14025a680(strMainTags, pData->m_aTags[0], L",");
+        CStringW strSubTags = FUN_1401bf530(pBasic, "subTags", L"");
+        FUN_14025a680(strSubTags, pData->m_aTags[1], L",");
+        for (int nGroup = 0; nGroup < 2; nGroup++)
+            for (int i = 0; i < (int)pData->m_aTags[nGroup].GetCount(); i++)
+                pData->m_aTags[nGroup][i].Trim();
+        XmlGetAttr(pBasic, "maxSpawnCount", pData->m_nMaxSpawnCount);
+        XmlGetAttr(pBasic, "groupSpawnCount", pData->m_nGroupSpawnCount);
+        XmlGetAttr(pBasic, "rareDegree", pData->m_nRareDegree);
+        XmlGetAttr(pBasic, "difficulty", pData->m_nDifficulty);
+        XmlGetAttr(pBasic, "talkAni", pData->m_bTalkAni);
+        XmlGetAttr(pBasic, "damagedColorScale", pData->m_fDamagedColorScale);
+        XmlGetAttr(pBasic, "damagedVibrateDuration", pData->m_fDamagedVibrateDuration);
+        XmlGetAttr(pBasic, "damagedVibrateAmp", pData->m_fDamagedVibrateAmp);
+        pData->m_strPortrait = ReadNpcText(pBasic, "portrait", CString(""));
+        pData->m_strRegenEffect = ReadNpcText(pBasic, "regenEffect", CString(""));
+        pData->m_strDeadEffect = ReadNpcText(pBasic, "deadEffect", CString(""));
+        pData->m_strDamageEffect = ReadNpcText(pBasic, "damageEffect", CString(""));
+        pData->m_strCreateEffect = ReadNpcText(pBasic, "createEffect", CString(""));
+        pData->m_strKeepEffect = ReadNpcText(pBasic, "keepEffect", CString(""));
+        XmlGetAttr(pBasic, "skipFrame", pData->m_nSkipFrame);
+        XmlGetAttr(pBasic, "checkCameraDistance", pData->m_fCheckCameraDistance);
+        XmlGetAttr(pBasic, "extraCameraDistance", pData->m_fExtraCameraDistance);
+        XmlGetAttr(pBasic, "bossSoundDistance", pData->m_fBossSoundDistance);
+        XmlGetAttr(pBasic, "bossSoundEndDistance", pData->m_fBossSoundEndDistance);
+        if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x3c) == 1)
+        {
+            if (FUN_140541580() != 0)
+            {
+                if (pData->m_nFriendly != 0)
+                    pData->m_gms1c8 = FUN_140541580()->Get(1, pData->m_nId).get() != 0;
+                else
+                {
+                    pData->m_gms1c8 = FUN_140541580()->Get(2, pData->m_nId).get() != 0;
+                    FUN_140541580()->SetMobLevel(pData->m_nId, pData->m_nClass);
+                }
+            }
+            else
+                pData->m_gms1c8 = 0;
+        }
+        XmlGetAttr(pBasic, "bossNotify", pData->m_bBossNotify);
+        XmlGetAttr(pBasic, "gender", pData->m_nGender);
+        XmlGetAttr(pBasic, "illust", pData->m_strIllust);
+        XmlGetAttr(pBasic, "emotionID", pData->m_nEmotionId);
+        XmlGetBool(pBasic, "installNpc", pData->m_bInstallNpc);
+        XmlGetBool(pBasic, "locking", pData->m_bLocking);
+        ATL::CAtlArray<CStringA> aPropertyTags;
+        pData->m_strPropertyTags = CStringA(pBasic->Attribute("propertyTags"));
+        Unk_SplitA(pData->m_strPropertyTags, &aPropertyTags, ",");
+        for (size_t i = 0; i < aPropertyTags.GetCount(); i++)
+        {
+            CStringA& strName = aPropertyTags[i];
+            strName.Trim();
+            ENpcPropertyTag nTag;
+            if (g_mapNpcPropertyTag.Lookup(strName, nTag))
+                pData->m_propertyTags.set(nTag);
+        }
+        ATL::CAtlArray<CStringA> aRaces;
+        pData->m_strRace = CStringA(pBasic->Attribute("raceString"));
+        Unk_SplitA(pData->m_strRace, &aRaces, ",");
+        for (size_t i = 0; i < aRaces.GetCount(); i++)
+        {
+            CStringA& strName = aRaces[i];
+            strName.Trim();
+            ENpcRace nRace;
+            if (g_mapNpcRace.Lookup(strName, nRace))
+            {
+                pData->m_races.set(nRace);
+                pData->m_nRace = nRace;
+            }
+            else
+                Unk_NpcLog(GetLogString(), 1, 0x13, L"존재 하지 않는 종족입니다. NpcID {0} [Race String Error : {1}]", (unsigned)nNpcId, strName);
+        }
+        ATL::CAtlArray<CStringA> aEventTags;
+        pData->m_strEventTags = CStringA(pBasic->Attribute("eventTags"));
+        Unk_SplitA(pData->m_strEventTags, &aEventTags, ",");
+        for (size_t i = 0; i < aEventTags.GetCount(); i++)
+        {
+            CStringA& strName = aEventTags[i];
+            strName.Trim();
+            int nTag = Parse_14021bc30(strName);
+            if (nTag == 0)
+                Unk_NpcLog(GetLogString(), 1, 0x13, L"NpcID {0} [Wrong Event Tag : {1}]", (unsigned)nNpcId, strName);
+            pData->m_eventTags.set(nTag);
+        }
+    }
+
+    TiXmlElement* pStat = NpcChild(pElem, "stat");
+    if (pStat != 0)
+    {
+        for (int i = 0; i < 35; i++)
+        {
+            CString strName = GetStatName(i);
+            if (!strName.IsEmpty())
+                XmlGetAttr(pStat, strName, pData->m_stat.m_aBase[i]);
+        }
+        // The hidden parts of a feature are added to the health, both attack and the damage reduction stats.
+        if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x88))
+        {
+            XmlGetAttr(pStat, "hiddenhpadd", pData->m_aHiddenAdd[0]);
+            XmlGetAttr(pStat, "hiddennddadd", pData->m_aHiddenAdd[2]);
+            pData->m_stat.m_aBase[4] += pData->m_aHiddenAdd[0];
+            pData->m_stat.m_aBase[20] += pData->m_aHiddenAdd[2];
+        }
+        if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x89))
+        {
+            XmlGetAttr(pStat, "hiddenwapadd", pData->m_aHiddenAdd[1]);
+            pData->m_stat.m_aBase[23] += pData->m_aHiddenAdd[1];
+            pData->m_stat.m_aBase[24] += pData->m_aHiddenAdd[1];
+        }
+        if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc0))
+        {
+            XmlGetAttr(pStat, "hiddenhpadd03", pData->m_aHiddenAdd03[0]);
+            XmlGetAttr(pStat, "hiddenwapadd03", pData->m_aHiddenAdd03[1]);
+            XmlGetAttr(pStat, "hiddennddadd03", pData->m_aHiddenAdd03[2]);
+            pData->m_stat.m_aBase[4] += pData->m_aHiddenAdd03[0];
+            pData->m_stat.m_aBase[20] += pData->m_aHiddenAdd03[2];
+            pData->m_stat.m_aBase[23] += pData->m_aHiddenAdd03[1];
+            pData->m_stat.m_aBase[24] += pData->m_aHiddenAdd03[1];
+        }
+        if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x106))
+        {
+            XmlGetAttr(pStat, "hiddenhpadd04", pData->m_aHiddenAdd04[0]);
+            XmlGetAttr(pStat, "hiddenwapadd04", pData->m_aHiddenAdd04[1]);
+            XmlGetAttr(pStat, "hiddennddadd04", pData->m_aHiddenAdd04[2]);
+            pData->m_stat.m_aBase[4] += pData->m_aHiddenAdd04[0];
+            pData->m_stat.m_aBase[20] += pData->m_aHiddenAdd04[2];
+            pData->m_stat.m_aBase[23] += pData->m_aHiddenAdd04[1];
+            pData->m_stat.m_aBase[24] += pData->m_aHiddenAdd04[1];
+        }
+        CStringA strName;
+        for (int i = 0; i < 4; i++)
+        {
+            strName.Format("scaleStatRate_%d", i + 1);
+            XmlGetAttr(pStat, CString((const char*)strName), pData->m_stat.m_aScaleStatRate[i]);
+            strName.Format("scaleBaseTap_%d", i + 1);
+            XmlGetAttr(pStat, CString((const char*)strName), pData->m_stat.m_aScaleBaseTap[i]);
+            strName.Format("scaleBaseDef_%d", i + 1);
+            XmlGetAttr(pStat, CString((const char*)strName), pData->m_stat.m_aScaleBaseDef[i]);
+            strName.Format("scaleBaseSpaRate_%d", i + 1);
+            XmlGetAttr(pStat, CString((const char*)strName), pData->m_stat.m_aScaleBaseSpaRate[i]);
+        }
+    }
+
+    TiXmlElement* pSpeed = NpcChild(pElem, "speed");
+    if (pSpeed != 0)
+    {
+        pData->m_fRotationSpeed = (float)atof(pSpeed->Attribute("rotation"));
+        pData->m_fWalkSpeed = (float)atof(pSpeed->Attribute("walk"));
+        float& fRunSpeed = pData->m_fRunSpeed;
+        fRunSpeed = (float)atof(pSpeed->Attribute("run"));
+        // The constants replace the values of the file.
+        pData->m_fRotationSpeed = ReadConstant(GetClientConstants()->NpcRotSpeed, pData->m_fRotationSpeed);
+        if (0.0f < fRunSpeed)
+            fRunSpeed = ReadConstant(GetClientConstants()->NpcRunSpeed, fRunSpeed);
+        pData->m_fWalkSpeed = FromPercent(pData->m_fWalkSpeed);
+        fRunSpeed = FromPercent(fRunSpeed);
+    }
+
+    TiXmlElement* pDistance = NpcChild(pElem, "distance");
+    if (pDistance != 0)
+    {
+        pData->m_distance.m_a = (float)atof(pDistance->Attribute("avoid"));
+        pData->m_distance.m_b = (float)atof(pDistance->Attribute("sight"));
+        pData->m_distance.m_c = (float)atof(pDistance->Attribute("sightHeightUP"));
+        pData->m_distance.m_d = (float)atof(pDistance->Attribute("sightHeightDown"));
+        const char* pszRadius = pDistance->Attribute("customLastSightRadius");
+        const char* pszUp = pDistance->Attribute("customLastSightHeightUp");
+        const char* pszDown = pDistance->Attribute("customLastSightHeightDown");
+        if (pszRadius != 0)
+            pData->m_distance.m_e = (float)atof(pszRadius);
+        if (pszUp != 0)
+            pData->m_distance.m_f = (float)atof(pszUp);
+        if (pszDown != 0)
+            pData->m_distance.m_g = (float)atof(pszDown);
+    }
+
+    TiXmlElement* pCrystals = NpcChild(pElem, "crystals");
+    if (pCrystals != 0)
+    {
+        for (TiXmlElement* pCrystal = NpcChild(pCrystals, "crystal"); pCrystal != 0; pCrystal = (TiXmlElement*)pCrystal->NextSiblingElement())
+        {
+            int nId = atoi(pCrystal->Attribute("id"));
+            MS2Ptr<CNpcData::Crystal> spCrystal(new CNpcData::Crystal());
+            ATL::CAtlArray<unsigned> aLevels;
+            ATL::CAtlArray<unsigned> aPrices;
+            CString strLevels = ReadNpcText(pCrystal, "level", CString(""));
+            SplitNpcText(strLevels, aLevels, ",");
+            CString strPrices = ReadNpcText(pCrystal, "price", CString(""));
+            SplitNpcText(strPrices, aPrices, ",");
+            if (aPrices.GetCount() != aLevels.GetCount())
+                continue;
+            for (size_t i = 0; i < aPrices.GetCount(); i++)
+                spCrystal->m_mapPrice.SetAt((unsigned short)aLevels[i], aPrices[i]);
+            pData->m_mapCrystal.SetAt(nId, spCrystal);
+        }
+    }
+
+    TiXmlElement* pSkill = NpcChild(pElem, "skill");
+    if (pSkill != 0)
+    {
+        ATL::CAtlArray<unsigned> aIds;
+        ATL::CAtlArray<unsigned> aLevels;
+        ATL::CAtlArray<unsigned> aPriorities;
+        ATL::CAtlArray<unsigned> aProbs;
+        CString strIds = ReadNpcText(pSkill, "ids", CString(""));
+        XmlSplitImpl(strIds, aIds, ",");
+        CString strLevels = ReadNpcText(pSkill, "levels", CString(""));
+        XmlSplitImpl(strLevels, aLevels, ",");
+        CString strPriorities = ReadNpcText(pSkill, "priorities", CString(""));
+        XmlSplitImpl(strPriorities, aPriorities, ",");
+        CString strProbs = ReadNpcText(pSkill, "probs", CString(""));
+        XmlSplitImpl(strProbs, aProbs, ",");
+        if (aPriorities.GetCount() > aIds.GetCount())
+        {
+            Unk_AdditionalLog<unsigned>(GetLogString(), 1, 0x13, L"NPC Loading Error at skill NPC # {0}", reinterpret_cast<const unsigned&>(nNpcId));
+            PostQuit();
+            return MS2Ptr<CNpcData>(0);
+        }
+        if (aLevels.GetCount() < aIds.GetCount())
+        {
+            Unk_AdditionalLog<unsigned>(GetLogString(), 1, 0x13, L"입력한 값의 갯수가 맞지 않습니다. npcID {0} [skill : levels < ids]", reinterpret_cast<const unsigned&>(nNpcId));
+            for (size_t i = aLevels.GetCount(); i < aIds.GetCount(); i++)
+                aLevels.Add(1);
+        }
+        if (aPriorities.GetCount() < aIds.GetCount())
+        {
+            Unk_AdditionalLog<unsigned>(GetLogString(), 1, 0x13, L"입력한 값의 갯수가 맞지 않습니다. NpcID {0} [skill : priorities < ids]", reinterpret_cast<const unsigned&>(nNpcId));
+            for (size_t i = aPriorities.GetCount(); i < aIds.GetCount(); i++)
+                aPriorities.Add(0);
+        }
+        if (aProbs.GetCount() < aIds.GetCount())
+        {
+            Unk_AdditionalLog<unsigned>(GetLogString(), 1, 0x13, L"입력한 값의 갯수가 맞지 않습니다. NpcID {0} [skill : probs < ids]", reinterpret_cast<const unsigned&>(nNpcId));
+            for (size_t i = aProbs.GetCount(); i < aIds.GetCount(); i++)
+                aProbs.Add(1);
+        }
+        // A row goes before the first one with a lower priority; equal priorities keep the order of the file.
+        for (size_t i = 0; i < aPriorities.GetCount(); ++i)
+        {
+            for (size_t j = 0; j < i; ++j)
+            {
+                const unsigned nPriority = aPriorities[i];
+                if (aPriorities[j] < nPriority)
+                {
+                    const unsigned nId = aIds[i];
+                    const unsigned nLevel = aLevels[i];
+                    const unsigned nProb = aProbs[i];
+                    aIds.RemoveAt(i);
+                    aLevels.RemoveAt(i);
+                    aPriorities.RemoveAt(i);
+                    aProbs.RemoveAt(i);
+                    aIds.InsertAt(j, nId);
+                    aLevels.InsertAt(j, nLevel);
+                    aPriorities.InsertAt(j, nPriority);
+                    aProbs.InsertAt(j, nProb);
+                }
+            }
+        }
+        for (size_t i = 0; i < aIds.GetCount(); ++i)
+        {
+            Unk_NpcSkill::Row kRow;
+            kRow.m_nId = aIds[i];
+            kRow.m_nLevel = (unsigned short)aLevels[i];
+            pData->m_skill.m_aRows.Add(kRow);
+            pData->m_skill.m_aPriorities.Add(aPriorities[i]);
+            pData->m_skill.m_aProbs.Add(aProbs[i]);
+        }
+        XmlGetAttr(pSkill, "coolDown", pData->m_skill.m_strCoolDown);
+    }
+
+    TiXmlElement* pEffect = NpcChild(pElem, "additionalEffect");
+    if (pEffect != 0)
+    {
+        CString strCodes = ReadNpcText(pEffect, "codes", CString(""));
+        XmlSplitImpl(strCodes, pData->m_effect.m_aCodes, ",");
+        CString strLevels = ReadNpcText(pEffect, "levels", CString(""));
+        XmlSplitImpl(strLevels, pData->m_effect.m_aLevels, ",");
+        CString strGroup = ReadNpcText(pEffect, "group", CString(""));
+        std::vector<CString> groups;
+        SplitNpcText(strGroup, groups, ":");
+        for (size_t i = 0; i < groups.size(); i++)
+        {
+            std::vector<int> pair;
+            SplitNpcText(groups[i], pair, ",");
+            if (pair.size() != 2)
+                continue;
+            std::pair<int, int> group(pair[0], pair[1]);
+            pData->m_effect.m_aGroups.push_back(group);
+        }
+        CString strRewardCodes = Unk_ReadString((Unk_XmlNode*)pEffect, "rewardCodes", CString(""));
+        XmlSplitImpl(strRewardCodes, pData->m_effect.m_aRewardCodes, ",");
+        CString strRewardLevels = Unk_ReadString((Unk_XmlNode*)pEffect, "rewardLevels", CString(""));
+        XmlSplitImpl(strRewardLevels, pData->m_effect.m_aRewardLevels, ",");
+    }
+
+    TiXmlElement* pInteract = NpcChild(pElem, "interact");
+    if (pInteract != 0)
+    {
+        pData->m_interact.m_strFunction = Unk_ReadString((Unk_XmlNode*)pInteract, "interactFunction", CString(""));
+        pData->m_interact.m_strCastingAnimation = Unk_ReadString((Unk_XmlNode*)pInteract, "interactCastingAnimation", CString(""));
+        XmlGetAttr(pInteract, "interactCastingTime", pData->m_interact.m_nCastingTime);
+        XmlGetAttr(pInteract, "interactCoolTime", pData->m_interact.m_nCoolTime);
+        XmlQuery(pInteract, "interactIsShowCastingBar", pData->m_interact.m_bShowCastingBar);
+    }
+
+    TiXmlElement* pAssist = NpcChild(pElem, "assist");
+    if (pAssist != 0)
+    {
+        XmlGetAttr(pAssist, "assistType1SkillCount", reinterpret_cast<unsigned&>(pData->m_nAssistType1SkillCount));
+        XmlGetAttr(pAssist, "assistType2SkillCount", reinterpret_cast<unsigned&>(pData->m_nAssistType2SkillCount));
+        XmlGetAttr(pAssist, "assistType2CheckTick", reinterpret_cast<unsigned long&>(pData->m_nAssistType2CheckTick));
+    }
+
+    TiXmlElement* pAi = NpcChild(pElem, "aiInfo");
+    if (pAi != 0)
+        pData->m_strAiPath = pAi->Attribute("path");
+
+    TiXmlElement* pCollision = NpcChild(pElem, "collision");
+    if (pCollision != 0)
+    {
+        pData->m_collision.m_strShape = pCollision->Attribute("shape");
+        pData->m_collision.m_fWidth = (float)atof(pCollision->Attribute("width"));
+        pData->m_collision.m_fDepth = (float)atof(pCollision->Attribute("depth"));
+        pData->m_collision.m_fHeight = (float)atof(pCollision->Attribute("height"));
+        XmlGetAttr(pCollision, "widthOffset", pData->m_collision.m_nWidthOffset);
+        XmlGetAttr(pCollision, "depthOffset", pData->m_collision.m_nDepthOffset);
+        XmlGetAttr(pCollision, "heightOffset", pData->m_collision.m_nHeightOffset);
+    }
+
+    TiXmlElement* pNodes = NpcChild(pElem, "nodeCollisions");
+    if (pNodes != 0)
+    {
+        for (TiXmlElement* pNode = NpcChild(pNodes, "collision"); pNode != 0; pNode = (TiXmlElement*)pNode->NextSiblingElement())
+        {
+            MS2Ptr<CNpcData::NodeCollision> spNode(new CNpcData::NodeCollision);
+            XmlQuery(pNode, "targetNode", spNode->m_strTargetNode);
+            XmlGetAttr(pNode, "volume", reinterpret_cast<efd::Point3&>(spNode->m_vVolume));
+            XmlGetAttr(pNode, "offset", reinterpret_cast<efd::Point3&>(spNode->m_vOffset));
+            pData->m_aNodeCollision.Add(spNode);
+        }
+    }
+
+    TiXmlElement* pServerNodes = NpcChild(pElem, "nodeServerCollisions");
+    if (pServerNodes != 0)
+    {
+        for (TiXmlElement* pNode = NpcChild(pServerNodes, "collision"); pNode != 0; pNode = (TiXmlElement*)pNode->NextSiblingElement())
+        {
+            MS2Ptr<CNpcData::NodeCollision> spNode(new CNpcData::NodeCollision);
+            XmlGetAttr(pNode, "volume", reinterpret_cast<efd::Point3&>(spNode->m_vVolume));
+            XmlGetAttr(pNode, "offset", reinterpret_cast<efd::Point3&>(spNode->m_vOffset));
+            pData->m_aNodeServerCollision.Add(spNode);
+        }
+    }
+
+    TiXmlElement* pCapsule = NpcChild(pElem, "capsule");
+    if (pCapsule != 0)
+    {
+        pData->m_capsule.m_fRadius = (float)atof(pCapsule->Attribute("radius"));
+        pData->m_capsule.m_fHeight = (float)atof(pCapsule->Attribute("height"));
+        XmlGetAttr(pCapsule, "ignore", pData->m_capsule.m_nIgnore);
+    }
+
+    TiXmlElement* pCylinder = NpcChild(pElem, "validBattleCylinder");
+    if (pCylinder != 0)
+    {
+        pData->m_fBattleCylinderRadius = (float)atof(pCylinder->Attribute("radius"));
+        pData->m_fBattleCylinderHeight = (float)atof(pCylinder->Attribute("height"));
+    }
+
+    TiXmlElement* pDead = NpcChild(pElem, "dead");
+    if (pDead != 0)
+    {
+        pData->m_dead.m_fTime = (float)atof(pDead->Attribute("time"));
+        pData->m_dead.m_fTime = ReadConstant(GetClientConstants()->NpcDeadTime, pData->m_dead.m_fTime);
+        CString strDefault = Unk_ReadString((Unk_XmlNode*)pDead, "defaultaction", CString(""));
+        Unk_SplitA(strDefault, &pData->m_dead.m_aDefaultAction, ",");
+        CString strUp = Unk_ReadString((Unk_XmlNode*)pDead, "upaction", CString(""));
+        Unk_SplitA(strUp, &pData->m_dead.m_aUpAction, ",");
+        XmlGetAttr(pDead, "revival", pData->m_dead.m_nRevival);
+        XmlGetAttr(pDead, "count", pData->m_dead.m_nCount);
+        XmlGetAttr(pDead, "lifeTime", pData->m_dead.m_fLifeTime);
+        XmlGetAttr(pDead, "extendRoomTime", reinterpret_cast<unsigned long&>(pData->m_dead.m_nExtendRoomTime));
+    }
+
+    TiXmlElement* pPush = NpcChild(pElem, "push");
+    if (pPush != 0)
+    {
+        XmlGetAttr(pPush, "back", pData->m_push.m_fBack);
+        XmlGetAttr(pPush, "up", pData->m_push.m_fUp);
+        XmlGetAttr(pPush, "knockback", pData->m_push.m_fKnockback);
+    }
+
+    TiXmlElement* pExp = NpcChild(pElem, "exp");
+    if (pExp != 0)
+    {
+        pData->m_nCustomExp = -1;
+        XmlGetAttr(pExp, "customExp", pData->m_nCustomExp);
+    }
+
+    TiXmlElement* pShadow = NpcChild(pElem, "shadow");
+    if (pShadow != 0)
+    {
+        XmlGetAttr(pShadow, "scale", pData->m_fShadowScale);
+        XmlGetAttr(pShadow, "bias", pData->m_fShadowBias);
+    }
+
+    TiXmlElement* pNormal = NpcChild(pElem, "normal");
+    if (pNormal != 0)
+    {
+        CString strAction = Unk_ReadString((Unk_XmlNode*)pNormal, "action", CString(""));
+        CString strProb = Unk_ReadString((Unk_XmlNode*)pNormal, "prob", CString(""));
+        ATL::CAtlArray<CStringA> actions;
+        ATL::CAtlArray<int> probs;
+        Unk_SplitA(strAction, &actions, ",");
+        XmlSplitImpl(strProb, reinterpret_cast<ATL::CAtlArray<unsigned>&>(probs), ",");
+        if (probs.GetCount() < actions.GetCount())
+        {
+            Unk_AdditionalLog<unsigned>(GetLogString(), 1, 0x13, L"입력한 값의 갯수가 맞지 않습니다. NpcID {0} [normal : prob < action]", reinterpret_cast<const unsigned&>(nNpcId));
+            probs.SetCount(actions.GetCount(), -1);
+        }
+        for (size_t i = 0; i < actions.GetCount(); ++i)
+            pData->m_normal.m_aActions.Add(std::make_pair(CStringA(ToCString(actions[i], 0)), static_cast<int&&>(probs[i])));
+        if (XmlGetAttr(pNormal, "movearea", pData->m_normal.m_nMoveArea) != 0)
+            pData->m_normal.m_nMoveArea = 200;
+        pData->m_normal.m_strMaidExpired = Unk_ReadString((Unk_XmlNode*)pNormal, "maidExpired", CString("Idle_A"));
+    }
+    else
+    {
+        int nProb = 1;
+        pData->m_normal.m_aActions.Add(std::make_pair("Idle_A", nProb));
+        pData->m_normal.m_nMoveArea = 200;
+    }
+
+    TiXmlElement* pDrop = NpcChild(pElem, "dropiteminfo");
+    if (pDrop != 0)
+    {
+        CString strGlobal = Unk_ReadString((Unk_XmlNode*)pDrop, "globalDropBoxId", CString(""));
+        CString strGlobalDead = Unk_ReadString((Unk_XmlNode*)pDrop, "globalDeadDropBoxId", CString(""));
+        CString strIndividual = Unk_ReadString((Unk_XmlNode*)pDrop, "individualDropBoxId", CString(""));
+        CString strGlobalHit = Unk_ReadString((Unk_XmlNode*)pDrop, "globalHitDropBoxId", CString(""));
+        CString strIndividualHit = Unk_ReadString((Unk_XmlNode*)pDrop, "individualHitDropBoxId", CString(""));
+        XmlGetAttr(pDrop, "dropHeight", pData->m_drop.m_fDropHeight);
+        XmlGetAttr(pDrop, "dropDistanceBase", pData->m_drop.m_fDropDistanceBase);
+        XmlGetAttr(pDrop, "dropDistanceRandom", pData->m_drop.m_nDropDistanceRandom);
+        XmlGetAttr(pDrop, "fireVelocity", pData->m_drop.m_fFireVelocity);
+        XmlSplitImpl(strGlobal, pData->m_drop.m_aGlobalDropBoxId, ",");
+        XmlSplitImpl(strGlobalDead, pData->m_drop.m_aGlobalDeadDropBoxId, ",");
+        XmlSplitImpl(strIndividual, pData->m_drop.m_aIndividualDropBoxId, ",");
+        XmlSplitImpl(strGlobalHit, pData->m_drop.m_aGlobalHitDropBoxId, ",");
+        XmlSplitImpl(strIndividualHit, pData->m_drop.m_aIndividualHitDropBoxId, ",");
+    }
+
+    TiXmlElement* pLookAt = NpcChild(pElem, "lookattarget");
+    if (pLookAt != 0)
+    {
+        pData->m_strLookAtDummy = pLookAt->Attribute("targetdummy");
+        XmlGetAttr(pLookAt, "distance", pData->m_fLookAtDistance);
+        XmlGetAttr(pLookAt, "lookAtMyPCWhenTalking", pData->m_bLookAtMyPCWhenTalking);
+        XmlGetAttr(pLookAt, "useTalkMotion", pData->m_bUseTalkMotion);
+    }
+
+    TiXmlElement* pCorpse = NpcChild(pElem, "corpse");
+    if (pCorpse != 0)
+    {
+        XmlGetAttr(pCorpse, "width", pData->m_corpse.m_shape.m_fWidth);
+        XmlGetAttr(pCorpse, "height", pData->m_corpse.m_shape.m_fHeight);
+        XmlGetAttr(pCorpse, "depth", pData->m_corpse.m_shape.m_fDepth);
+        XmlGetAttr(pCorpse, "added", pData->m_corpse.m_fAdded);
+        XmlGetAttr(pCorpse, "offsetNametag", pData->m_corpse.m_fOffsetNametag);
+        XmlGetAttr(pCorpse, "hitAble", pData->m_corpse.m_nHitAble);
+        CString strRotation = Unk_ReadString((Unk_XmlNode*)pCorpse, "rotation", CString(""));
+        XmlSplitImpl(strRotation, pData->m_corpse.m_aRotation, ",");
+        pData->m_corpse.m_strCorpseEffect = Unk_ReadString((Unk_XmlNode*)pCorpse, "corpseEffect", CString(""));
+    }
+
+    // The effect dummies of every model, then those of this npc: a known name is changed, a new one added.
+    {
+        CEffectDummy dummy;
+        unsigned __int64 nCount = CommonEffectDummy::GetInstance()->Clear();
+        pData->m_effectDummies.reserve(nCount);
+        for (unsigned __int64 i = 0; i < nCount; i++)
+        {
+            if (CommonEffectDummy::GetInstance()->Get((int)i, &dummy))
+                pData->m_effectDummies.push_back(dummy);
+        }
+        TiXmlElement* pList = NpcChild(pRoot, "effectdummy");
+        if (pList != 0)
+        {
+            for (TiXmlElement* pDummy = NpcChild(pList, "dummy"); pDummy != 0; pDummy = (TiXmlElement*)pDummy->NextSiblingElement())
+            {
+                bool bFound = false;
+                CString strName;
+                XmlGetAttr(pDummy, "name", strName);
+                for (unsigned __int64 i = 0; i < pData->m_effectDummies.size(); i++)
+                {
+                    CEffectDummy* pExisting = &pData->m_effectDummies[i];
+                    if (pExisting->m_strName.compare((const char*)strName) == 0)
+                    {
+                        pExisting->Parse(pDummy);
+                        bFound = true;
+                        break;
+                    }
+                }
+                if (!bFound)
+                {
+                    CEffectDummy added;
+                    added.Parse(pDummy);
+                    pData->m_effectDummies.push_back(added);
+                }
+            }
+        }
+    }
+
+    Unk_LockGuard guard(g_csNpcData);
+    g_mapNpcData.SetAt(nNpcId, spData);
+    if (nState != 0)
+    {
+        // The file has changed: the spawn results are dropped and all tags listed again.
+        for (int nGroup = 0; nGroup < 2; nGroup++)
+            g_mapNpcTag[nGroup].RemoveAll();
+        for (unsigned i = 0; i < g_aNpcSpawnResult.GetCount(); i++)
+        {
+            MS2Ptr<CRegionSpawnResult> spResult = g_aNpcSpawnResult[i];
+            spResult->m_nUnused = 1;
+        }
+        g_aNpcSpawnResult.RemoveAll();
+        for (POSITION pos = g_mapNpcData.GetStartPosition(); pos != 0;)
+        {
+            MS2Ptr<CNpcData> spNpc = g_mapNpcData.GetNextValue(pos);
+            IndexNpcTags(spNpc);
+        }
+    }
+    else
+        IndexNpcTags(spData);
+    return spData;
+}
+
+// The npcs that carry all the given tags within the difficulties, with their chances.
+// @gms 0x140402fe0 ?FindSpawnResult@CNpcDataTable@@SA?AV?$MS2Ptr@VCRegionSpawnResult@@@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z
+MS2Ptr<CRegionSpawnResult> CNpcDataTable::FindSpawnResult(CStringW strTags, int nMinDifficulty, int nMaxDifficulty)
+{
+    {
+        Unk_LockGuard guard(g_csNpcData);
+        for (unsigned i = 0; i < g_aNpcSpawnResult.GetCount(); i++)
+        {
+            MS2Ptr<CRegionSpawnResult> pResult = g_aNpcSpawnResult[i];
+            if (pResult->m_strTag == strTags && pResult->m_nMaxDifficulty == nMaxDifficulty &&
+                pResult->m_nMinDifficulty == nMinDifficulty)
+                return pResult;
+        }
+    }
+
+    ATL::CAtlArray<CStringW> aTags;
+    FUN_14025a680(strTags, aTags, L",");
+    for (int i = 0; i < (int)aTags.GetCount(); i++)
+        aTags[i].Trim();
+
+    ATL::CRBMap<MS2Ptr<CNpcData>, Unk_RegionTagHit> mapHit(10);
+    for (int nGroup = 0; nGroup < 2; nGroup++)
+    {
+        for (unsigned j = 0; j < aTags.GetCount(); j++)
+        {
+            Unk_BmBoxPtr<ATL::CAtlArray<MS2Ptr<CNpcData> > > pNpcs;
+            {
+                Unk_LockGuard guard(g_csNpcData);
+                g_mapNpcTag[nGroup].Lookup(aTags[j], pNpcs);
+            }
+            if (pNpcs.get() != 0)
+            {
+                for (unsigned k = 0; k < pNpcs->GetCount(); k++)
+                {
+                    MS2Ptr<CNpcData> spNpc = pNpcs->operator[](k);
+                    if (spNpc->m_nDifficulty > nMaxDifficulty)
+                        continue;
+                    if (spNpc->m_nDifficulty < nMinDifficulty)
+                        continue;
+                    ATL::CRBMap<MS2Ptr<CNpcData>, Unk_RegionTagHit>::CPair* pHit = mapHit.Lookup(spNpc);
+                    if (pHit != 0)
+                    {
+                        if (nGroup == 0)
+                            pHit->m_value.m_nMain++;
+                        else
+                            pHit->m_value.m_nSub++;
+                    }
+                    else
+                    {
+                        Unk_RegionTagHit hit;
+                        hit.m_nMain = hit.m_nSub = 0;
+                        if (nGroup == 0)
+                            hit.m_nMain++;
+                        else
+                            hit.m_nSub++;
+                        mapHit.SetAt(spNpc, hit);
+                    }
+                }
+            }
+        }
+    }
+
+    MS2Ptr<CRegionSpawnResult> pResult(new CRegionSpawnResult);
+    pResult->m_nMaxDifficulty = nMaxDifficulty;
+    pResult->m_nMinDifficulty = nMinDifficulty;
+    pResult->m_strTag = strTags;
+    int nTotal = 0;
+    for (POSITION pos = mapHit.GetHeadPosition(); pos != 0; mapHit.GetNext(pos))
+    {
+        MS2Ptr<CNpcData> spNpc = mapHit.GetKeyAt(pos);
+        Unk_RegionTagHit hit = mapHit.GetValueAt(pos);
+        if (hit.m_nMain == 0 && hit.m_nSub == 0)
+            continue;
+        if (hit.m_nMain != (int)spNpc->m_aTags[0].GetCount())
+            continue;
+        MS2Ptr<CRegionSpawnProb> pProb(new CRegionSpawnProb);
+        pProb->m_pSpawn = spNpc;
+        int nDiff = nMaxDifficulty - spNpc->m_nDifficulty;
+        pProb->m_fWeight = (float)GetLuaClient()->CalcNpcSpawnWeight(hit.m_nMain, hit.m_nSub, spNpc->m_nRareDegree, nDiff);
+        nTotal += pProb->m_fWeight;
+        pResult->m_aProb.Add(pProb);
+    }
+    for (unsigned i = 0; i < pResult->m_aProb.GetCount(); i++)
+        pResult->m_aProb[i]->m_fRate = pResult->m_aProb[i]->m_fWeight / nTotal;
+    {
+        Unk_LockGuard guard(g_csNpcData);
+        g_aNpcSpawnResult.Add(pResult);
+    }
+    return pResult;
 }
 #endif  // MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).

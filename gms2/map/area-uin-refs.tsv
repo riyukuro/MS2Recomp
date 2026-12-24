@@ -24,8 +24,13 @@
 ??$Unk_SSGGetDialog@VUIAdventureLevelDialog@@@@YAPEAVUIAdventureLevelDialog@@H@Z	140c2cef0
 ?BuildBasicStatRow@UIPCInfoDialog@@QEAA?AVValue@GFx@Scaleform@@HHHH@Z	140a52c40
 ?BuildSpecialStatRow@UIPCInfoDialog@@QEAA?AVValue@GFx@Scaleform@@HHHH@Z	140a53290
+?SetHomeValue@Unk_SSGDlg4ed8@@QEAAXH@Z	140a05af0
+?FUN_14152a2d0@MyPC@@QEAAXH@Z	140b59110
 ?Add@?$CAtlArray@_JV?$CElementTraits@_J@ATL@@@ATL@@QEAA_K_J@Z	140241850
 ?CallConstructors@?$CAtlArray@DV?$CElementTraits@D@ATL@@@ATL@@CAXPEAD_K@Z	1401e1750
 ??0Unk_TiXmlDocumentNode@@QEAA@H@Z	140498c00
 ?assign@Unk_TiXmlDocumentText@@QEAAAEAU1@PEBD_K@Z	140497cb0
 ?HasPropertyTag@Unk_DeadFieldTags@@QEAA_N_K@Z	1402a0150
+?ReadXmlString@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAVUnk_XmlNode@@PEBDV12@@Z	1401c8860
+?CallGetStringByKey@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V12@@Z	140405840
+?FUN_140a33480@Unk_EfdMatrix3@@QEBA?AU1@AEBU1@@Z	140137b20

@@ -290,7 +290,7 @@ int CGroupChat::HasMemberByName(CStringW name) {
 }
 MS2_REPLACE_METHOD(0x14137B510, CGroupChat, HasMemberByName, 351, 0x323F2968);
 // @0x14137b680
-int CGroupChat::AddMember(Unk_ChatMemberPtr member) {
+int /*GMS2 __declspec(noinline) int*/ CGroupChat::AddMember(Unk_ChatMemberPtr member) {
     if (member == 0)
         return 0;
     if (Unk_LockGuard guard = m_lock) {

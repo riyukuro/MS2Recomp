@@ -500,6 +500,12 @@ CStringW UISystemMenuDialog::GetLeaveButtonText(int nMapType)
         return GetStringCommon(0xab2);
     case 0xd:
         return GetStringCommonByKey(L"s_room_exit_arcade");
+
+#ifdef MS2_GMS2
+    case 0xf:
+    case 0x10:
+        return GetStringCommonByKey(L"s_room_exit_maple_survival");
+#endif  // MS2_GMS2
     default:
     {
         int nType = nMapType;

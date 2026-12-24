@@ -13,7 +13,7 @@ from retypes import body
 FILE = os.path.join(gp.MAP, "viewslots.tsv")
 GONE = {"PCBase": (60, 61, 62, 110)}
 STEPS = {"PCBase": ((63, -3), (68, 1), (90, 2), (104, 3), (105, 1), (106, 3), (108, 7), (109, 5), (111, 5), (123, 6), (132, 10)),
-         "Field": ((149, 11),), "Platform": ((57, 3),), "Scene": ((61, 4),), "SwfManager": ((3, 1),)}
+         "Field": ((149, 11),), "Platform": ((55, 3),), "Scene": ((61, 4),), "SwfManager": ((3, 1),)}
 FAMILY = {c: ln.split("\t")[0] for ln in open(FILE) if ln[0] != "#" for c in ln.split("\t")[1].split()} if os.path.exists(FILE) else {}
 HEAD = re.compile(r"\b(?:class|struct)\s+(%s)\s*\{" % "|".join(sorted(FAMILY))) if FAMILY else None
 

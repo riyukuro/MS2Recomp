@@ -120,7 +120,7 @@ void StateLand::vfunc_8(double fTime)
     else if (m_pOwner->FUN_141675ed0() != 0)
         m_pOwner->vfunc_59(1, 0, 0, 0);
     else
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
 }
 
 // @0x1417da290

@@ -1,6 +1,6 @@
 #family	classes	why		(viewslots.py: a local view class declares the virtual functions of a real class by position; GMS2 has other positions)
 PCBase	Unk_LgActor Unk_DmActor Unk_MagicEntity Unk_141bd0cc0 Unk_RwLevelView Unk_WsB_Unit Unk_WsC_GameObj Unk_WsF_GameObj Unk_DsActor Unk_DTPlayer Unk_WcAvatar Unk_MentorActorV Unk_RpsAvatar Unk_BattleActor Unk_MdPlayer Unk_DcPlayer Unk_SSGMyPCSlots Unk_ChatPlayer Unk_AuPlayer Unk_NetworkPlayer Unk_BdActor Unk_StActor Unk_ThPc Unk_ClosingActor Unk_ClosingPlayer Unk_PpEntity Unk_RewardPActor Unk_QdActor Unk_HlPc Unk_QmPlayer Unk_G9Player Unk_AqActorView Unk_AdLevelView Unk_PopupOwner Unk_PCActor Unk_McPc Unk_StOwnerSlots Unk_PetPlayer Unk_OpOwner Unk_ALPlayer Unk_UgcPlayerVtbl	0x1f8>0x1e0 0x218>0x200 0x220>0x228 0x268>0x270 0x270>0x278 0x360>0x398 0x468>0x4b8 at the call sites
 Field	Unk_BSField Unk_IcField Unk_BSDevField Unk_IEField	0x4a8>0x500
-Platform	IClientPlatform Unk_NetworkCallbacks Unk_SlLogin Unk_GsNetCallbacks Unk_GmNet Unk_WsG_App	0x1c8>0x1e0 0x1d0>0x1e8 0x1f8>0x210 0x238>0x250 0x240>0x258
+Platform	IClientPlatform Unk_NetworkCallbacks Unk_SlLogin Unk_GsNetCallbacks Unk_GmNet Unk_WsG_App	0x1b8>0x1d0 0x1c0>0x1d8 0x1c8>0x1e0 0x1d0>0x1e8 0x1f8>0x210 0x238>0x250 0x240>0x258
 Scene	Unk_UcSceneObj	0x1e8>0x208
 SwfManager	Unk_DmgSwfEntityManagerSlots Unk_SwfEntityManagerSlots Unk_GsTutMgr Unk_UisSlot6 Unk_GoMovieMgr	slot 3 is new

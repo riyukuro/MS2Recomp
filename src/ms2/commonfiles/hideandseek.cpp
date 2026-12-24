@@ -202,7 +202,15 @@ void HideAndSeek::GetRidingObjects(unsigned nMapCode, std::vector<int>& out)
 void HideAndSeek::LoadHideAndSeek()
 {
     CString strPath = GetXmlPath("Table/Server", "hideAndSeek.xml");
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard = s_lock) {} else
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = s_lock)
+    {
+        __assume(0);
+    }
+    else
+#endif  // !MS2_GMS2
     {
         s_ridingTable.clear();
     }
@@ -221,7 +229,15 @@ void HideAndSeek::LoadHideAndSeek()
         std::vector<int> objects;
         CString strObjects(((class TiXmlElement*)(pNode))->Attribute("ridingObject"));
         XmlSplitImpl<unsigned>(strObjects, reinterpret_cast<std::vector<unsigned>&>(objects), ",");
+#ifndef MS2_GMS2
         if (Unk_LockGuard guard = s_lock) {} else
+#else   // MS2_GMS2
+        if (Unk_LockGuard guard = s_lock)
+        {
+            __assume(0);
+        }
+        else
+#endif  // !MS2_GMS2
         {
             if (nMapCode > 0)
                 s_ridingTable.insert(std::pair<unsigned, std::vector<int> >(nMapCode, objects));

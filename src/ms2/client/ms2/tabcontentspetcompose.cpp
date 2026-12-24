@@ -544,9 +544,7 @@ void PetComposePetEnchant::FUN_140cb34b0()
             __int64 nExp = ((class CItem*)(class CItem*)(item))->GetPetExp();
             nCost = ((class Unk_PetRecipe*)GetLuaClient())->CalcPetEnchantCost(pet->GetRarity(), item->GetRarity(), ((class CItem*)(class CItem*)(item))->GetPetLevel(), nExp);
 #else   // MS2_GMS2
-            __int64 nExp = ((class CItem*)(class CItem*)(item))->GetPetExp();
-            unsigned short nPetLevel = ((class CItem*)(class CItem*)(item))->GetPetLevel();
-            nCost = ((class Unk_PetRecipe*)GetLuaClient())->CalcPetEnchantCost(pet->GetRarity(), item->GetRarity(), nPetLevel, nExp);
+            nCost = ((class Unk_PetRecipe*)GetLuaClient())->CalcPetEnchantCost(pet->GetRarity(), item->GetRarity(), ((class CItem*)(class CItem*)(item))->GetPetLevel(), ((class CItem*)(class CItem*)(item))->GetPetExp());
 #endif  // !MS2_GMS2
         }
         else
@@ -849,11 +847,16 @@ void TabContentsPetCompose::FUN_140cb4ed0(__int64* pBase, __int64* pBonus)
         }
         else
         {
+#ifndef MS2_GMS2
             if (data->GetStringTag() == 0xd8)
             {
                 if (reinterpret_cast<Unk_ComposeItemView*>(data.operator->())->m_args.GetArgCount() > 0)
                     nBase = (unsigned)reinterpret_cast<Unk_ComposeItemView*>(data.operator->())->m_args.FUN_1408d1fd0(0, 0);
             }
+#else   // MS2_GMS2
+            if (data->function.name == L"AddPetEXP" && data->function.parameter.GetArgCount() > 0)
+                nBase = (unsigned)data->function.parameter.FUN_1408d1fd0(0, 0);
+#endif  // !MS2_GMS2
         }
         *pBase = nBase * nCount + *pBase;
         *pBonus = nBonus * nCount + *pBonus;

@@ -208,6 +208,7 @@ MS2_REPLACE_METHOD(0x141837B30, CTarget2DCameraMode, vfunc_8, 2881, 0xDC1B36B3);
 void CTarget2DCameraMode::vfunc_9()
 {
     Vector3 ptMove = g_143b01a60;
+#ifndef MS2_GMS2
     if (((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(5, true, 0) && ((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, true, 0))
         ptMove.z = 1.0f;
     else if (((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(6, true, 0) && ((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, true, 0))
@@ -216,15 +217,18 @@ void CTarget2DCameraMode::vfunc_9()
         ptMove.y = -1.0f;
     else if (((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(8, true, 0) && ((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, true, 0))
         ptMove.y = 1.0f;
+#endif  // !MS2_GMS2
     Unk_LocalPlayer* pPlayer = static_cast<Unk_LocalPlayer*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pPlayer && reinterpret_cast<Unk_PCMove*>(pPlayer->FUN_14166d240())->IsActionKeyDown(300008))
         ptMove.x = 1.0f;
     else if (pPlayer && reinterpret_cast<Unk_PCMove*>(pPlayer->FUN_14166d240())->IsActionKeyDown(300009))
         ptMove.x = -1.0f;
+#ifndef MS2_GMS2
     if (((class CInputKeyHandler*)FUN_14025e7c0())->WasKeyPressed(0x14, true, 0) && ((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, true, 0))
         vfunc_18(m_60 + 5.0f, m_64 + 5.0f);
     else if (((class CInputKeyHandler*)FUN_14025e7c0())->WasKeyPressed(0x15, true, 0) && ((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, true, 0))
         vfunc_18(m_60 - 5.0f, m_64 - 5.0f);
+#endif  // !MS2_GMS2
     TSingleton<CameraMgr>::GetInstance()->FUN_140a38d90(ptMove);
 }
 MS2_REPLACE_METHOD(0x141838680, CTarget2DCameraMode, vfunc_9, 758, 0x61807757);

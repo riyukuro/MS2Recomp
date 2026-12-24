@@ -36,7 +36,7 @@ int CInteractObject::GetState()
 // @0x1413b5610
 int Unk_GcState178(char* p)
 {
-    return *reinterpret_cast<int*>(p + 0x178);
+    return *reinterpret_cast<int*>(p + 0x178 /*GMS2 0x170*/);
 }
 
 // @0x1413b5850
@@ -86,5 +86,5 @@ void Unk_GcAnchorPtrArray(ATL::CAtlArray<void*>& arr)
 // @0x1413b57d0
 bool Unk_GcNoPoint(char* p)
 {
-    return reinterpret_cast<std::set<unsigned>*>(p + 0x178)->empty() == 0;
+    return reinterpret_cast<std::set<unsigned>*>(p + 0x178 /*GMS2 0x170*/)->empty() == 0;
 }

@@ -3586,3 +3586,5 @@ tanf	14168c51e
 ?GetNextValueWithKey@?$CRBMultiMap@IV?$MS2Ptr@VCItemOptionData@@@@V?$CElementTraits@I@ATL@@V?$CElementTraits@V?$MS2Ptr@VCItemOptionData@@@@@3@@ATL@@QEAAAEAV?$MS2Ptr@VCItemOptionData@@@@AEAPEAU__POSITION@@I@Z	14038e030
 ?FUN_14050aa50@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV12@@Z	14050aa50
 ?FUN_1406535b0@Unk_CommonLog@@QEAAX_K0HPEB_WAEBVArgList@fmt@@@Z	1403c13e0
+?s_apszCategory@@3PAPEBDA	142065ed0
+?AssignRaw@?$MS2Ptr@VIUgcViewer@@@@QEAAAEAV1@PEAVIUgcViewer@@@Z	140336040

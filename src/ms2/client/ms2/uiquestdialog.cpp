@@ -1341,6 +1341,11 @@ int FUN_140761c60(int nQuestId, int nKind);                     // guild coin
     // the exp a level needs
 void* GetExpTable();   // C3: was GetExpTable
 float Floor(float f);                                   // floor
+
+#ifdef MS2_GMS2
+#include <math.h>
+#pragma intrinsic(floorf)
+#endif  // MS2_GMS2
 int GetItemRank(int nItemId);                                 // default rank of an item
 int FUN_140748050(CQuestData::QuestRewardItem* pItem, int nJob);
 
@@ -1368,7 +1373,7 @@ void UIQuestDialog::AddRewardInfo(int nQuestId, ASObj& rOut)
         {
             __int64 nNeed = ((class CExpTable*)GetExpTable())->GetNextExp(pPlayer->vfunc_78());
             float fRate = ((float)nExp / (float)nNeed) * 100.0f;
-            fRate = Floor(fRate * 100.0f + 0.5f) / 100.0f;
+            fRate = Floor /*GMS2 floorf*/(fRate * 100.0f + 0.5f) / 100.0f;
             if (0.0f < fRate)
                 reward.SetWStringMember("expRate", FUN_14028dfa0(CStringW(L"s_quest_reward_exp_percent"), fRate));
         }
@@ -1422,7 +1427,7 @@ void UIQuestDialog::AddRewardInfo(int nQuestId, ASObj& rOut)
     {
         CString strBind;
         strBind.Format("reward%d", nIndex++);
-        CString strIcon = RewardIconName(0x1c9c6dd, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(0x1c9c6dd), nCoin, strBind);
+        CString strIcon = RewardIconName(0x1c9c6dd, GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRank*/(0x1c9c6dd), nCoin, strBind);
         items.PushString((const char*)strIcon);
         ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)&(m_opened))->Add(strIcon);
     }
@@ -1447,7 +1452,7 @@ void UIQuestDialog::AddConditions(int nQuestId, ASObj& rOut)
             int nItemId = (int)spCond->m_code.GetFirstValue();
             CString strTag;
             strTag.Format("summary%d", i);
-            strBind = RewardIconName(nItemId, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nItemId), 1, strTag);
+            strBind = RewardIconName(nItemId, GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRank*/(nItemId), 1, strTag);
             ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)&(m_opened))->Add(strBind);
         }
         cond.SetWStringMember("condition", ConditionText(nQuestId, (int)i));

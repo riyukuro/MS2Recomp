@@ -817,7 +817,7 @@ bool ExportFieldMetaTable(bool bLog)
                                     MS2Ptr<CRegionSpawnProb> entry(((const Unk_ProbArray*)&group->m_aProb)->operator[](i));
                                     if (entry->m_pSpawn == 0)
                                         continue;
-                                    int nNpcId = entry->m_pSpawn->m_nNpcId;
+                                    int nNpcId = entry->m_pSpawn->m_nNpcId /*GMS2 m_nId*/;
                                     MS2Ptr<NpcDataCli> npcRow = ((NpcDataTableCli*)(void*)GetNpcDataTableCli())->Find(nNpcId);
                                     if (FUN_1409f90f0((Unk_AvBox *)&npcRow, 0) != 0)
                                         continue;

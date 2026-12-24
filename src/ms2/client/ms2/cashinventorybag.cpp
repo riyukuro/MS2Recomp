@@ -118,7 +118,15 @@ namespace Client { class Constants; } template<class T> class TSingleton; templa
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #endif  // !MS2_GMS2
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
+#ifndef MS2_GMS2
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<CString>::Get() is 0x140298f80
+#else   // MS2_GMS2
+// View of clientconstants.h: the test for a missing constant is written out in the callers.
+namespace Common { class Constants { public:
+class Object { public: void Error(const char* msg); void* m_vtbl; bool m_defined; };
+template<class T> class Value : public Object { public: T* Get() { if (!m_defined) Error("constants is not set"); return &m_value; } char m_pad10[0x40]; T m_value; };
+}; }
+#endif  // !MS2_GMS2
 void FUN_1418fe1c0(const CString& str);
 
 // The limit rows of the two market buy limit tables.
@@ -895,7 +903,7 @@ void CCashMarketMan::FUN_140b08760(CInPacket& packet)
             FUN_141275260(0xa8d, 1, 1);
             break;
         default:
-            Unk_CashMessage(0xa8c, 1, 1, nCode);
+            Unk_CashMessage(0xa8c /*GMS2 0xaa6*/, 1, 1, nCode);
         }
     }
 }
@@ -930,8 +938,13 @@ void CCashMarketMan::FUN_140b08ab0(CInPacket& packet)
             MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
             if (spData.get() != 0)
             {
+#ifndef MS2_GMS2
                 if (spData->HasStringTag(0x13))
                     FUN_1418fe1c0(*reinterpret_cast<Common::Constants::Value<CString>*>((char*)((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())) + 0xdaa0)->Get());
+#else   // MS2_GMS2
+                if (spData->model.HasStringTag(0x17))
+                    FUN_1418fe1c0(*reinterpret_cast<Common::Constants::Value<CString>*>((char*)((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())) + 0xdce8)->Get());
+#endif  // !MS2_GMS2
             }
         }
     }
@@ -949,7 +962,7 @@ void CCashMarketMan::FUN_140b08ab0(CInPacket& packet)
             FUN_141275260(0xa91, 1, 1);
             break;
         default:
-            Unk_CashMessage(0xa8e, 1, 1, nCode);
+            Unk_CashMessage(0xa8e /*GMS2 0xaa8*/, 1, 1, nCode);
         }
     }
 }

@@ -67,6 +67,10 @@ const NiRTTI GFxMovieBackground::ms_RTTI("GFxMovieBackground", &GFxMovieEventHan
 
 // ---- out-of-unit callees (bound to the exe by their FUN_<va> names) ----
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/asuicomponent.h"
+#endif  // MS2_GMS2
 #define DAT_143b059e8 (*(char*)&egf::g_bapiContext)          // C3: was extern char DAT_143b059e8
 extern NiFixedString DAT_143ae52e0;                                         // material name of the screen quad
 #define DAT_143a08cd8 (*(char*)&efd::Point3::UNIT_X)                                                // the reference axis of the camera angle

@@ -139,9 +139,9 @@ struct SkillDamage
     int m_nSuperArmorBreak;                                 // +0x94
     int m_nInvokeEffectDisable;                             // +0x98
     int m_nDamageEventDisable;                              // +0x9c
-    double m_fRefBap;                                       // +0xa0 GMS2 only, with the next two
-    double m_fRefWap;                                       // +0xa8
-    double m_fRefTap;                                       // +0xb0
+    __int64 m_nRefBap;                                      // +0xa0 GMS2 only, with the next two
+    __int64 m_nRefWap;                                      // +0xa8
+    __int64 m_nRefTap;                                      // +0xb0
 };
 MS2_GMS2_CHECK_SIZE(SkillDamage, 0xb8);
 

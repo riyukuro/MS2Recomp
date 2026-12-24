@@ -3,7 +3,9 @@
 // The GMS2 image was built with NDEBUG. The KMS sources spell some asserts out as `(void)((!!(cond)) || (_wassert(...), 0))`;
 // an empty inline _wassert (dllimport, as the CRT declares it) makes those disappear the way `assert` does.
 #pragma once
-#define EE_MS2_MATRIX3_MUL_FORCE    // efd/Win32/Matrix3_Win32.inl: the image has the product of two matrices expanded in every unit
+#ifndef MS2_GMS2_SKIP_MATRIX3_MUL_FORCE   // gms2/map/*unitdefs.tsv: the units where the image calls the product (it expands NiTransform's product there)
+#define EE_MS2_MATRIX3_MUL_FORCE    // efd/Win32/Matrix3_Win32.inl: the image has the product of two matrices expanded in most units
+#endif
 extern "C" __declspec(dllimport) __forceinline void __cdecl _wassert(const wchar_t*, const wchar_t*, unsigned) {}
 
 #ifndef MS2_GMS2_NO_MFC   // the AS3 units see neither MFC nor windows.h (its GetObject macro renames their members)

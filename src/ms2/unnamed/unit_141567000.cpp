@@ -37,6 +37,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/client/ms2/effectservice.h"
 
+#ifdef MS2_GMS2
+#include <NiColorExtraData.h>
+#endif  // MS2_GMS2
+
 // ---- unit-local views of exe objects ----
 
 // Depth-first walker over a scene graph (0x30 bytes; unrecovered class, ?\util.cpp declares it 0x38).

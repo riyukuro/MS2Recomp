@@ -21,6 +21,13 @@ public:
     class WeddingHallTicket const& GetTicket();
     void ShowError(int);
 };
+
+#ifdef MS2_GMS2
+inline WeddingProxy* WeddingManager::GetWeddingProxy()
+{
+    return reinterpret_cast<WeddingProxy*>(reinterpret_cast<char*>(this) + 8);
+}
+#endif  // MS2_GMS2
 void FUN_140fdac50(int nHallId, int nSlot, __int64 nTime, bool bPrivate, ASObj* pData);   // fills the page data object
 bool FUN_140900f90(int, class WeddingHallTicket*);   // C3: was FUN_140900f90
 class WeddingProxy   // C3: member view for the former free stand-ins

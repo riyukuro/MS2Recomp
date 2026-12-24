@@ -47,3 +47,11 @@ client\ms2\storeslot.cpp	CItem__GetData	hide
 client\ms2\uiwritemusicdialog.cpp	AScript__SetBoolMember	hide
 ?\uipartysearchdialog.cpp	AScript__SetIntMember	hide
 client\ms2\uiwritemusicdialog.cpp	AScript__FUN_1409adbe0	hide
+?\questmasktable.cpp	GetStringCommon	hide
+?\skillrecord.cpp	PCBase__GetCurStateId	hide
+client\ms2\uiinventorydialog.cpp	AScript__SetStringMember	hide
+client\ms2\uiinventorydialog.cpp	AScript__FUN_1409adbe0	hide
+?\uicameraeditdialog.cpp	PCBase__GetCurStateId	hide
+?\camera.cpp	CMainSystem__GetGameTime	hide
+?\camera.cpp	WorldService__GetFieldData	hide
+?\toolcameramode.cpp	CMainSystem__GetGameTime	hide

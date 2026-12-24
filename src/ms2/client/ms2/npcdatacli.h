@@ -44,7 +44,7 @@ public:
     std::vector<CEffectDummy> m_effectDummies;              // +0x588
     int m_nGender;                                          // +0x5a0 (3 = unspecified)
 #else   // MS2_GMS2
-    std::vector<CEffectDummy> m_effectDummies;              // +0x810 (the other columns are members of CNpcData)
+    // m_effectDummies (+0x810) and the other columns are members of CNpcData
 #endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(NpcDataCli, 0x5a8);

@@ -43,8 +43,10 @@ class Unk_SrState : public StateSkill
 
 // The own player (MyPC).
 class Unk_SrMyPC : public PCBase { };   // C3: FUN_14166ccb0 is PCBase's
-class MyPC;
+class MyPC /*GMS2 MyPC : public PCBase { public: static const unsigned int CLASS_ID = 0x6200004; }*/;
+#ifndef MS2_GMS2
 template <> MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source);
+#endif  // !MS2_GMS2
 
 // The equipment of a player: the weapon's item gives the attack material of an attack without one.
 class Unk_ItemEquipData
@@ -122,7 +124,9 @@ SkillMotionData* SkillTargetRecord::GetMotionData()
 #ifndef MS2_GMS2
     return m_spLevel->GetMotion(m_nMotion);
 #else   // MS2_GMS2
-    return m_spLevel ? m_spLevel->GetMotion(m_nMotion) : 0;
+    if (m_spLevel != 0)
+        return m_spLevel->GetMotion(m_nMotion);
+    return 0;
 #endif  // !MS2_GMS2
 }
 
@@ -132,7 +136,9 @@ SkillAttackData* SkillTargetRecord::GetAttackData()
 #ifndef MS2_GMS2
     return m_spLevel->GetAttack(m_nMotion, m_nAttack);
 #else   // MS2_GMS2
-    return m_spLevel ? m_spLevel->GetAttack(m_nMotion, m_nAttack) : 0;
+    if (m_spLevel != 0)
+        return m_spLevel->GetAttack(m_nMotion, m_nAttack);
+    return 0;
 #endif  // !MS2_GMS2
 }
 
@@ -142,7 +148,7 @@ int SkillTargetRecord::FUN_141759090()
 #ifndef MS2_GMS2
     return m_spLevel->FUN_1408043f0(m_nMotion, m_nAttack);
 #else   // MS2_GMS2
-    return m_spLevel && m_spLevel->FUN_1408043f0(m_nMotion, m_nAttack) ? 1 : 0;
+    return m_spLevel != 0 && m_spLevel->FUN_1408043f0(m_nMotion, m_nAttack) != 0;
 #endif  // !MS2_GMS2
 }
 
@@ -349,19 +355,19 @@ const CString& CSkillRecord::FUN_141759920()
 // @gms 0x140c35ee0 ?FUN_1417598a0@CSkillRecord@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
 CString CSkillRecord::FUN_1417598a0()
 {
-    return m_spLevel ? m_spLevel->GetMotionEffect(3, m_nMotion, 0) : CString(static_cast<const char*>(0));
+    return m_spLevel ? m_spLevel->GetMotionEffect(3, m_nMotion, 0) : CString();
 }
 
 // @gms 0x140c35f90 ?FUN_1417598e0@CSkillRecord@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
 CString CSkillRecord::FUN_1417598e0()
 {
-    return m_spLevel ? m_spLevel->GetMotionEffect(4, m_nMotion, 0) : CString(static_cast<const char*>(0));
+    return m_spLevel ? m_spLevel->GetMotionEffect(4, m_nMotion, 0) : CString();
 }
 
 // @gms 0x140c36040 ?FUN_141759920@CSkillRecord@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
 CString CSkillRecord::FUN_141759920()
 {
-    return m_spLevel ? m_spLevel->GetMotionEffect(5, m_nMotion, 0) : CString(static_cast<const char*>(0));
+    return m_spLevel ? m_spLevel->GetMotionEffect(5, m_nMotion, 0) : CString();
 }
 #endif  // !MS2_GMS2
 

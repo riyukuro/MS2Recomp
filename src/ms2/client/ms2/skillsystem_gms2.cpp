@@ -17,6 +17,7 @@
 #define MS2_THIS_FILE ""
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/client/ms2/skillslot.h"
+#include <efd/ServiceManager.h>
 #include "ms2/client/ms2/skill_gms2.h"
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/citem.h"

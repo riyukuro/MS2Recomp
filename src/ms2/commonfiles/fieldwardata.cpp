@@ -20,6 +20,22 @@
 #include "ms2/placeholder/tixmldocument.h"
 #include "ms2/ms2recover.h"
 #include "ms2/commonfiles/filesystem.h"
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::map<unsigned int, MS2Ptr<FieldWarData>, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, MS2Ptr<FieldWarData> > > >::operator[]/1:const
+// MS2_GMS2_LIB forceinline std::map<unsigned int, MS2Ptr<FieldWarData>, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, MS2Ptr<FieldWarData> > > >::operator[]/&&
+struct Unk_FieldWarMaps   // the second map store of AddData is expanded in the image (not exact: registers)
+{
+    typedef std::map<unsigned, MS2Ptr<FieldWarData> > Map;
+    static __forceinline void Set(Map& map, const unsigned& nKey, const MS2Ptr<FieldWarData>& spData)
+    {
+        Map::iterator it = map.lower_bound(nKey);
+        if (it == map.end() || map.key_comp()(nKey, it->first))
+            it = map.emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(nKey), std::tuple<>());
+        it->second = spData;
+    }
+};
+#endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, bool&);   // C3: was FUN_1408730a0
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FUN_140873220
 
@@ -89,7 +105,7 @@ FieldWarGroup::FieldWarGroup(unsigned nGroupID)
 // @0x140387c80 ~FieldWarGroup is implicit, so cl emits it without a vftable store
 
 // @0x140382370
-void FieldWarGroup::AddData(MS2Ptr<FieldWarData> spData)
+void /*GMS2 __forceinline void*/ FieldWarGroup::AddData(MS2Ptr<FieldWarData> spData)
 {
     unsigned nTotal = GetTotalWeight();
     nTotal += spData->m_pickWeight;
@@ -197,14 +213,18 @@ void FieldWarDataTable::Clear()
 }
 
 // @0x140382cd0
-void FieldWarDataTable::AddData(MS2Ptr<FieldWarData> spData)
+void /*GMS2 __declspec(noinline) void*/ FieldWarDataTable::AddData(MS2Ptr<FieldWarData> spData)
 {
     MS2Ptr<FieldWarGroup> spGroup = GetOrAddGroup(spData->GetFieldWarGroupID());
     if (spGroup == 0)
         return;
     spGroup->AddData(spData);
     m_byID[spData->GetFieldWarID()] = spData;
+#ifndef MS2_GMS2
     m_byFieldID[spData->m_fieldID] = spData;
+#else   // MS2_GMS2
+    Unk_FieldWarMaps::Set(m_byFieldID, spData->m_fieldID, spData);
+#endif  // !MS2_GMS2
 }
 
 // hk1 2026-10-20: hooks for the remaining recovered functions (work/hk1/report.md)

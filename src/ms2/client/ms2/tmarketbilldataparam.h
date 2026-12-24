@@ -141,3 +141,13 @@ MS2_CHECK_OFFSET(TMarketBillDataParam, m_dgBuy, 0xc0);
 MS2_CHECK_OFFSET(TMarketBillDataParam, m_dgGift, 0xc8);
 MS2_CHECK_OFFSET(TMarketBillDataParam, m_dgCancel, 0xd0);
 MS2_CHECK_OFFSET(TMarketBillDataParam, m_dgTooltip, 0xd8);
+
+#ifdef MS2_GMS2
+// The image expands the constructor in the dialogs that make a bill. A unit that defines it itself gets the SKIP macro.
+#ifndef MS2_GMS2_SKIP_TMarketBillDataParam__ctor
+inline TMarketBillDataParam::TMarketBillDataParam()
+    : m_nType(1), m_nDialogId(0), m_nCurrency(1), m_b2c(false), m_b2d(false), m_n30(0), m_n38(0x11), m_n40(0), m_nShopId(0)
+{
+}
+#endif
+#endif  // MS2_GMS2

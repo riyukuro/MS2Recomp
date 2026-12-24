@@ -47,11 +47,29 @@ class MyPC   // C3: member view for the former free stand-ins
 public:
     class UserUGCMapInfo* GetUGCMapInfo();
     static class PCBase* FUN_141530930();
+
+#ifdef MS2_GMS2
+    MS2Ptr<CStatPointManager> GetStatPointManagerHere() { return *(MS2Ptr<CStatPointManager>*)((char*)this + 0x26b8); }
+#endif  // MS2_GMS2
     MS2Ptr<CStatPointManager> GetStatPointManager();          // the stat point manager
 };
 class PC { public: int GetJobGroupId(); int GetSubJob(); };   // C3: member views
+#ifndef MS2_GMS2
 class UIGameMenuDialog { public: int IsMenuExpanded(CStringA strMenu); };   // C3: was FUN_141938a00
 class UIItemEnchantDialog { public: unsigned __int64 GetSelectedUid(); };
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiobject.h"
+class UIGameMenuDialog : public UIObject { public: int IsMenuExpanded(CStringA strMenu); };
+class UIItemEnchantDialog : public UIObject { public: unsigned __int64 GetSelectedUid(); };
+class UIChatEmoticonDialog : public UIObject { };
+MS2_GMS2_FIND_UI(UIGameMenuDialog*, FindGameMenuDialog_x, UIGameMenuDialog, int)
+MS2_GMS2_FIND_UI(void*, GetItemEnchantDialog_x, UIItemEnchantDialog, int)
+MS2_GMS2_FIND_UI(void*, GetChatEmoticonDialog_x, UIChatEmoticonDialog, int)
+#define FindGameMenuDialog FindGameMenuDialog_x
+#define GetItemEnchantDialog GetItemEnchantDialog_x
+#define GetChatEmoticonDialog GetChatEmoticonDialog_x
+#endif  // !MS2_GMS2
 __int64 GetServerTime();
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
 class UIGameMenuDialog* FindGameMenuDialog(int);   // C3: was FindGameMenuDialog
@@ -176,13 +194,20 @@ public:
     void* m_p0;
     T* m_p;
 };
-class UIMentoringDialog
+class UIMentoringDialog /*GMS2 UIMentoringDialog : public UIObject*/
 {
 public:
     Unk_MentorPtr<UIMentoringPage> GetPage();           // the current page
 };
 
 template<class T> T* Unk_GaGetUIByName(const CStringA& strName);         // the dialog of a name
+
+#ifdef MS2_GMS2
+template <class T> inline Unk_MentorPtr<T>::~Unk_MentorPtr() { reinterpret_cast<MS2Ptr<UIObject>*>(this)->~MS2Ptr<UIObject>(); }
+template <class T> inline bool Unk_MentorPtr<T>::IsNull() const { return m_p == 0; }
+template <class T> inline T* Unk_MentorPtr<T>::operator->() const { return m_p; }
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_MMDialog, T, int)
+#endif  // MS2_GMS2
 class UIDialog* FindDialog(int);   // C3: was FindDialog
 struct Unk_G9Span { int m_n[7]; int m_nDays; };
 struct tm* FUN_1413a52a0(__int64 const*);   // C3: was FUN_1413a52a0
@@ -372,7 +397,9 @@ CStringW CGuideConditionJobCode::GetTypeName()
 void CGuideConditionJobCode::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 5;
+#endif  // !MS2_GMS2
 }
 
 // @0x1413ad8d0
@@ -439,7 +466,9 @@ CStringW CGuideConditionBattleState::GetTypeName()
 void CGuideConditionBattleState::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 0xe;
+#endif  // !MS2_GMS2
 }
 
 // @0x1413adbf0
@@ -701,7 +730,7 @@ int CGuideConditionHasStatPoint::vfunc_3()
     void* pStat = MyPC::FUN_141530930();
     if (!pStat)
         return 0;
-    return ApplyNotBool(static_cast<unsigned>(static_cast<MyPC*>(pStat)->GetStatPointManager()->GetRemaining()) > 0);
+    return ApplyNotBool(static_cast<unsigned>(static_cast<MyPC*>(pStat)->GetStatPointManager /*GMS2 GetStatPointManagerHere*/()->GetRemaining()) > 0);
 }
 
 // @0x1413ae990
@@ -947,7 +976,9 @@ CGuideConditionEnterDungeon::CGuideConditionEnterDungeon()
 void CGuideConditionEnterDungeon::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 10;
+#endif  // !MS2_GMS2
 }
 
 // @0x1413afab0
@@ -984,7 +1015,9 @@ CGuideConditionChatEmoticon::CGuideConditionChatEmoticon()
 void CGuideConditionChatEmoticon::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 9;
+#endif  // !MS2_GMS2
 }
 
 // @0x1413afc50

@@ -637,10 +637,18 @@ class CMeratMarketMan   // C3: member view for the former free stand-ins
 public:
     int HasBuyableAdProduct();
 };
+
+#ifdef MS2_GMS2
+__int64 GetServerTime();
+#endif  // MS2_GMS2
 class PaybackTable   // C3: member view for the former free stand-ins
 {
 public:
     bool IsResetWindow();
+
+#ifdef MS2_GMS2
+    bool IsFirstPaybackMonth(__int64 nTime);
+#endif  // MS2_GMS2
 };
 class PaybackManagerClient { public: bool IsAvailable(unsigned char nType); };   // C3: the real member (local view, was FUN_140a8be20)
 class CGuildManager   // C3: member view for the former free stand-ins
@@ -2411,14 +2419,22 @@ void UIGameMenuDialog::FUN_14193d700()
 {
     if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0x109))
         return;
-    if (reinterpret_cast<CContentShutdown&>(((class Unk_GmBreakFlags*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x6f)) != 0) {
+    if (reinterpret_cast<CContentShutdown&>(((class Unk_GmBreakFlags*)FUN_14025e7b0())->m_8).Get((CContentShutdown::Content)(0x6f /*GMS2 0x72*/)) != 0) {
         FUN_141275260(0x2f7, 1, 1);
+#ifndef MS2_GMS2
     } else if (TSingleton<PaybackTable>::GetInstance()->IsResetWindow() != 0) {
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4f93);
+#else   // MS2_GMS2
+    } else if (!TSingleton<PaybackTable>::GetInstance()->IsFirstPaybackMonth(GetServerTime())
+        && TSingleton<PaybackTable>::GetInstance()->IsResetWindow() == true) {
+        TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4fa2);
+#endif  // !MS2_GMS2
         FUN_140d73bc0(0xd4f, 0, 0, CStringW(L""));
+#ifndef MS2_GMS2
     } else if (reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->IsAvailable(0) == 0) {
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4f93);
         ShowMessageBox(GetStringCommonByKey(L"s_payback_error_uiopen_end_time"), 0, 0, CStringW(L""));
+#endif  // !MS2_GMS2
     } else {
         TSingleton<CUIService>::GetInstance()->ToggleDialog((eUIClassID)0x4f93);
     }

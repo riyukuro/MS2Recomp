@@ -116,6 +116,7 @@ int FUN_140b7f6a0(void* pRegistry, const egf::EntityID& kEntity);
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/animsequence_gms2.h"
+unsigned int ParseUInt(const CString& str);
 #endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();                           // 0x141b6f910 (util.cpp); the call casts to Unk_CeRegistry
@@ -455,6 +456,7 @@ void StateCoupleEmotion::vfunc_4(StateData* pData)
     }
     m_posSaved = m_pOwner->vfunc_20();
     PCBase* pOwnerPC = FUN_1417b8370();
+#ifndef MS2_GMS2
     PCBase* pPartner = GetPartner();
     if (pOwnerPC == 0 || pPartner == 0)
         return;
@@ -464,13 +466,34 @@ void StateCoupleEmotion::vfunc_4(StateData* pData)
         return;
     if (reinterpret_cast<SkillData*>(spRow.operator->())->GetMainType() != 0xf)
         return;
-    m_pOwner->FUN_141670330((float)spRow.operator->()->m_nOffsetNameTag /*GMS2 m_basic.m_kinds.m_fOffsetNameTag*/);
+    m_pOwner->FUN_141670330((float)spRow.operator->()->m_nOffsetNameTag);
     bool bRequester = IsRequester();
-    if (!m_spAnimInfo->Init(reinterpret_cast<SkillData*>(spRow.operator->())->GetParam1 /*GMS2 GetEmotionType*/(), reinterpret_cast<PC*>(pOwnerPC)->GetGender(), reinterpret_cast<PC*>(pPartner)->GetGender(), bRequester))
+    if (!m_spAnimInfo->Init(reinterpret_cast<SkillData*>(spRow.operator->())->GetParam1(), reinterpret_cast<PC*>(pOwnerPC)->GetGender(), reinterpret_cast<PC*>(pPartner)->GetGender(), bRequester))
         return;
+#else   // MS2_GMS2
+    if (pOwnerPC == 0)
+        return;
+    PCBase* pPartner = GetPartner();
+    if (pPartner == 0)
+        return;
+    MS2Ptr<SkillData> spRow = SkillDataTable::GetSkillData(m_spCoupleData->m_nEmotion);
+    if (spRow == 0)
+        return;
+    m_pOwner->FUN_141670330(spRow->m_basic.m_kinds.m_fOffsetNameTag);
+    if (spRow->m_basic.m_kinds.m_nEmotionType != 2)
+        return;
+    int nEmotion = ParseUInt(spRow->m_basic.m_kinds.m_strEmotion);
+    if (!m_spAnimInfo->Init(nEmotion, reinterpret_cast<PC*>(pOwnerPC)->GetGender(), reinterpret_cast<PC*>(pPartner)->GetGender(), IsRequester()))
+        return;
+#endif  // !MS2_GMS2
     if (!m_spAnimInfo->Load(m_spCoupleData->m_nAni))
         return;
     m_spLoopEffectNode = NiNew NiNode(0);
+
+#ifdef MS2_GMS2
+    if (m_spLoopEffectNode == 0)
+        return;
+#endif  // MS2_GMS2
     TSingleton<CEffectService>::GetInstance()->GetLeastLoadedRoot()->AttachChild((NiAVObject*)(NiNode*)m_spLoopEffectNode, false);
     if (GetStateId() == 0x96)
         PlayFirstAni();
@@ -693,6 +716,7 @@ void StateCoupleEmotion::EndOfSequence(NiActorManager* pkManager, unsigned int e
 void StateCoupleEmotion::vfunc_8(double fTime)
 {
     State::vfunc_8(fTime);
+#ifndef MS2_GMS2
     if (FUN_1417b8560() == 0)
         return;
     Unk_CeBuffMgr* pMgr = static_cast<Unk_CeBuffMgr*>(m_pOwner->FUN_14166d240());
@@ -706,6 +730,22 @@ void StateCoupleEmotion::vfunc_8(double fTime)
     {
         FUN_1417b9460();
     }
+#else   // MS2_GMS2
+    if (FUN_1417b8560() != 0)
+    {
+        Unk_CeBuffMgr* pMgr = static_cast<Unk_CeBuffMgr*>(m_pOwner->FUN_14166d240());
+        m_pOwner->vfunc_22(reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<Unk_PCMove*>(pMgr)->GetMoveDirection())));
+        if (m_pOwner->FUN_1416749c0())
+        {
+            Stop(0);
+            m_pOwner->vfunc_59(2, 0, 0, 0);
+        }
+        else
+        {
+            UseNextSkill();
+        }
+    }
+#endif  // !MS2_GMS2
 }
 
 // Entering the playing phase (0x96) starts the first animation.
@@ -777,6 +817,7 @@ int StateCoupleEmotion::vfunc_22(MS2Ptr<StateSyncObject> p)
     }
     if (m_n10 != p->m_nSub)
         return 1;
+#ifndef MS2_GMS2
     MS2Ptr<StateSyncObjectCoupleEmotion> spSync(dynamic_cast<StateSyncObjectCoupleEmotion*>((StateSyncObject*)p));
     if (spSync == 0)
         return 0;
@@ -787,6 +828,15 @@ int StateCoupleEmotion::vfunc_22(MS2Ptr<StateSyncObject> p)
             return 1;
         break;
     }
+#else   // MS2_GMS2
+    switch (m_n10)
+    {
+    case 0x96:
+        if ((unsigned)GetAniIndex() != p->m_nAni)
+            return 1;
+        break;
+    }
+#endif  // !MS2_GMS2
     return 0;
 }
 

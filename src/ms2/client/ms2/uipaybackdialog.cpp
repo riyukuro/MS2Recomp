@@ -125,17 +125,21 @@ void UIPaybackDialog::OnLoadComplete()
     void* pPlayer = WorldService::GetInstance()->GetLocalPlayer();
     if (pPlayer == 0)
         return;
+#ifndef MS2_GMS2
     if (!reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->IsAvailable(0))
     {
         vfunc_67();
     }
     else
     {
+#endif  // !MS2_GMS2
         reinterpret_cast<UIStatusEventDispatcher*>(reinterpret_cast<Unk_PbStatusMgr*>(TSingleton<UIStatusEventDispatcher>::GetInstance()))->FUN_141b0cd00(static_cast<UIStatusEventListener*>(this));
         FUN_140e6f8c0();
         FUN_140e6fba0();
         FUN_140e6fdf0();
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x140e6efe0
@@ -145,8 +149,14 @@ int UIPaybackDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value*
         return 1;
     if (_stricmp(szMethod, "OnBuy") == 0)
     {
+#ifndef MS2_GMS2
         if (TSingleton<PaybackTable>::GetInstance()->IsResetWindow())
         {
+#else   // MS2_GMS2
+        if (!TSingleton<PaybackTable>::GetInstance()->IsFirstPaybackMonth(GetServerTime())
+            && TSingleton<PaybackTable>::GetInstance()->IsResetWindow() == true)
+        {
+#endif  // !MS2_GMS2
             reinterpret_cast<CUIService*>(reinterpret_cast<Unk_PbUiMgr*>(TSingleton<CUIService>::GetInstance()))->CloseDialog((eUIClassID)0x4f93);
             FUN_140d73bc0(0xd4f, 0, 0, CStringW(L""));
             return 1;
@@ -236,14 +246,14 @@ void UIPaybackDialog::FUN_140e6f8c0()
     {
         const PaybackTable::LevelEntry* pEntry = &*it;
         ASObj row(2);
-        row.SetIntMember("index", nIndex++);
-        row.SetMemberUInt("level", pEntry->m_nLevel);
-        row.SetWStringMember("merat", FUN_140e70010(StringFormat(L"{0}", TSingleton<PaybackTable>::GetInstance()->GetLevelMerat(
+        row.SetIntMember /*GMS2 row.PutInt*/("index", nIndex++);
+        row.SetMemberUInt /*GMS2 row.PutUInt*/("level", pEntry->m_nLevel);
+        row.SetWStringMember /*GMS2 row.PutWString*/("merat", FUN_140e70010(StringFormat(L"{0}", TSingleton<PaybackTable>::GetInstance()->GetLevelMerat(
                                                      pEntry, reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->GetMerat(), nNow))));
-        row.SetWStringMember("percent", StringFormat(L"{0}", RoundToInt(TSingleton<PaybackTable>::GetInstance()->GetLevelPercent(pEntry, nNow))));
-        row.SetMemberUInt("targetLevel", reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->FUN_140a8b320());
-        row.SetBoolMember("isRed", TSingleton<PaybackTable>::GetInstance()->IsLocaleEnabled());
-        m_30->Invoke("setEntity", row);
+        row.SetWStringMember /*GMS2 row.PutWString*/("percent", StringFormat(L"{0}", RoundToInt(TSingleton<PaybackTable>::GetInstance()->GetLevelPercent(pEntry, nNow))));
+        row.SetMemberUInt /*GMS2 row.PutUInt*/("targetLevel", reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->FUN_140a8b320());
+        row.SetBoolMember /*GMS2 row.PutBool*/("isRed", TSingleton<PaybackTable>::GetInstance()->IsLocaleEnabled());
+        m_30->Invoke /*GMS2 InvokeHere*/("setEntity", row);
     }
 }
 
@@ -253,12 +263,20 @@ void UIPaybackDialog::FUN_140e6fba0()
     if (m_30 == 0)
         return;
     __int64 nNow = GetServerTime();
+#ifndef MS2_GMS2
     CStringW strTotal = FUN_1409404f0(TSingleton<PaybackTable>::GetInstance()->GetMeratTotal(reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->GetMerat(), nNow));
     CStringW strCurrent = FUN_1409404f0(
         TSingleton<PaybackTable>::GetInstance()->GetMeratUpTo(reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->FUN_140a8b320(), reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->GetMerat(), nNow));
     CStringW strText = FUN_14028dfa0(CStringW(L"s_payback_dialog_maret"), strCurrent, strTotal);
+#else   // MS2_GMS2
+    CStringW strTotal = FUN_14083cb20(FUN_1409404f0(TSingleton<PaybackTable>::GetInstance()->GetMeratTotal(reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->GetMerat(), nNow)));
+    unsigned nMerat = reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->GetMerat();
+    CStringW strCurrent = FUN_14083cb20(FUN_1409404f0(
+        TSingleton<PaybackTable>::GetInstance()->GetMeratUpTo(reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->FUN_140a8b320(), nMerat, nNow)));
+    CStringW strText = FormatKeyText(CStringW(L"s_payback_dialog_maret"), strCurrent, strTotal);
+#endif  // !MS2_GMS2
     if (TSingleton<PaybackTable>::GetInstance()->IsLocaleEnabled())
-        strText = FUN_14028dfa0(CStringW(L"s_payback_dialog_merat_text_red_merat"), strCurrent, strTotal);
+        strText = FUN_14028dfa0 /*GMS2 FormatKeyText*/(CStringW(L"s_payback_dialog_merat_text_red_merat"), strCurrent, strTotal);
     m_30->Invoke("setPaybackMerat", strText);
 }
 

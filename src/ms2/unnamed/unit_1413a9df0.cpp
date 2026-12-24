@@ -54,11 +54,34 @@ struct Unk_NullableInt { int* GetValue(); bool m_bSet; int m_nValue; };
 class CAchieveManager { public: int HasCompletedOfType(Unk_NullableInt nType); };
 class CKeyTable { public: int GetQuickSlotSkillId(unsigned nSlot); };
 class CMeratMarketMan { public: __int64 FUN_140d56470(); };
+#ifndef MS2_GMS2
 class UIPartyDialog { public: int IsObserveModeAvailable(); };
 class UIGuideEvent { public: int GetLastTip(); };
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiobject.h"
+class UIPartyDialog : public UIObject { public: int IsObserveModeAvailable(); };
+class UIGuideEvent : public UIObject { public: int GetLastTip(); };
+MS2_GMS2_FIND_UI(void*, FindGuideEvent_x, UIGuideEvent, int)
+#define FindGuideEvent FindGuideEvent_x
+__forceinline void* FindPartyDialog(const CStringA& strName)
+{
+    if (TSingleton<CUIService>::GetInstance() != 0)
+    {
+        MS2Ptr<UIObject> spFound = TSingleton<CUIService>::GetInstance()->FindObjectByName(strName);
+        if (spFound.get() != 0)
+            return dynamic_cast<UIPartyDialog*>((UIObject*)spFound);
+    }
+    return 0;
+}
+#endif  // !MS2_GMS2
 #include "ms2/commonfiles/os.h"
 class CManufactureManager { public: int HasManufacture(); };
 struct Unk_ImNullableInt { bool HasValue() const; bool m_bSet; int m_nValue; };
+
+#ifdef MS2_GMS2
+inline bool Unk_ImNullableInt::HasValue() const { return m_bSet; }
+#endif  // MS2_GMS2
 class CubeMapInformationService { public: class Cube* FindCubeByItemId(int nItemId); int HasCubeWithIconCode(int nCategory); int CountCubes(); class Cube* GetCubeAtPoint(Vector3 pos); };
 __int64 GetServerTime();
 int XmlGetAttr(class TiXmlElement*, char const*, int&);
@@ -139,7 +162,9 @@ void CGuideConditionAnyOne::vfunc_2(TiXmlElement* pElem)
     CGuideCondition::vfunc_2(pElem);
     for (TiXmlElement* pChild = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("condition")); pChild != 0; pChild = ((class TiXmlElement*)((class Unk_XmlNode*)(pChild))->NextSibling("condition"))) {
         MS2Ptr<CGuideCondition> ref = FUN_1413a52c0(pChild);
+#ifndef MS2_GMS2
         if (ref.get())
+#endif  // !MS2_GMS2
             GE_CONDS(m_conds).Add(ref);
     }
 }
@@ -187,7 +212,9 @@ void CGuideConditionAllOf::vfunc_2(TiXmlElement* pElem)
     CGuideCondition::vfunc_2(pElem);
     for (TiXmlElement* pChild = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("condition")); pChild != 0; pChild = ((class TiXmlElement*)((class Unk_XmlNode*)(pChild))->NextSibling("condition"))) {
         MS2Ptr<CGuideCondition> ref = FUN_1413a52c0(pChild);
+#ifndef MS2_GMS2
         if (ref.get())
+#endif  // !MS2_GMS2
             GE_CONDS(m_conds).Add(ref);
     }
 }
@@ -270,7 +297,9 @@ CStringW CGuideConditionGuideOpen::GetTypeName()
 void CGuideConditionGuideOpen::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 13;
+#endif  // !MS2_GMS2
     m_nGuideId = 0;
     XmlGetAttr((class TiXmlElement*)(pElem), "id", reinterpret_cast<unsigned&>(m_nGuideId));
 }
@@ -279,7 +308,11 @@ void CGuideConditionGuideOpen::vfunc_2(TiXmlElement* pElem)
 int CGuideConditionGuideOpen::vfunc_3()
 {
     MS2Ptr<CGuideEntity> ref = reinterpret_cast<CGuideManager*>(FUN_1409331e0())->FindEntity(m_nGuideId);
+#ifndef MS2_GMS2
     if (reinterpret_cast<Unk_GcSmartRef*>(&ref)->FUN_1413b4130())
+#else   // MS2_GMS2
+    if (ref.get() != 0)
+#endif  // !MS2_GMS2
         return ApplyNotBool(reinterpret_cast<Unk_G9GuideEntry*>(ref.operator->())->m_n1c != 0);
     return 0;
 }
@@ -314,7 +347,9 @@ CStringW CGuideConditionGuideClear::GetTypeName()
 void CGuideConditionGuideClear::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 2;
+#endif  // !MS2_GMS2
     m_nGuideId = 0;
     XmlGetAttr((class TiXmlElement*)(pElem), "id", reinterpret_cast<unsigned&>(m_nGuideId));
 }
@@ -411,7 +446,7 @@ CStringW CGuideConditionCanObserveMode::GetTypeName()
 // @0x1413ab070
 int CGuideConditionCanObserveMode::vfunc_3()
 {
-    void* pDialog = FUN_1413b1c60("PartyDialog");
+    void* pDialog = FUN_1413b1c60 /*GMS2 FindPartyDialog*/("PartyDialog");
     if (pDialog == 0)
         return 0;
     return ApplyNot(reinterpret_cast<UIPartyDialog*>(pDialog)->IsObserveModeAvailable());
@@ -433,7 +468,9 @@ CStringW CGuideConditionMyPlayerLevel::GetTypeName()
 void CGuideConditionMyPlayerLevel::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 4;
+#endif  // !MS2_GMS2
 }
 
 // @0x1413ab1d0
@@ -530,12 +567,44 @@ CStringW CGuideConditionPlaceUgcCubeItem::GetTypeName()
     return L"CGuideConditionPlaceUgcCubeItem";
 }
 
+#ifdef MS2_GMS2
+int XmlGetAttr(class TiXmlElement*, const char*, efd::Point3&);
+// The optional attributes of a condition, written out at the call.
+static __forceinline void ReadOptionalHere(TiXmlElement* pElem, const char* pszName, Unk_GcOptVec3& oOut)
+{
+    oOut.m_bSet = false;
+    efd::Point3 pt;
+    if (XmlGetAttr(pElem, pszName, pt) == 0)
+    {
+        oOut.m_x = pt.x;
+        oOut.m_y = pt.y;
+        oOut.m_z = pt.z;
+        oOut.m_bSet = true;
+    }
+}
+static __forceinline void ReadOptionalHere(TiXmlElement* pElem, const char* pszName, Unk_GcOptBool& oOut)
+{
+    oOut.m_bSet = false;
+    bool b;
+    if (XmlGetAttr(pElem, pszName, b) == 0)
+    {
+        oOut.m_bValue = b;
+        oOut.m_bSet = true;
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x1413ab800
 void CGuideConditionPlaceUgcCubeItem::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     FUN_1413b1e70(pElem, "pos", m_pos);
     FUN_1413b1ed0(pElem, "isAttachable", m_attachable);
+#else   // MS2_GMS2
+    ReadOptionalHere(pElem, "pos", m_pos);
+    ReadOptionalHere(pElem, "isAttachable", m_attachable);
+#endif  // !MS2_GMS2
 }
 
 // @0x1413ab870
@@ -760,7 +829,7 @@ void CGuideConditionTitle::vfunc_5()
     if (pPC == 0)
         return;
     size_t nCount = reinterpret_cast<ATL::CAtlArray<unsigned>&>(DAT_143ab3268).GetCount();
-    FUN_1412751b0(GcFmtSize(L"CGuideConditionTitle> titleCount={0}", nCount), 0x14);
+    FUN_1412751b0(GcFmtSize /*GMS2 StringFormat*/(L"CGuideConditionTitle> titleCount={0}", nCount), 0x14);
 }
 
 // @0x1413ac790
@@ -796,9 +865,9 @@ void CGuideConditionServerTime::vfunc_5()
     m_time = CMsTime(2015, 4, 21, 16, 0, 0);
     CStringW strNow = FUN_14083bdc0(now, true, CStringW(L"/"), CStringW(L":"));
     CStringW strTarget = FUN_14083bdc0(m_time, true, CStringW(L"/"), CStringW(L":"));
-    FUN_1412751b0(GcFmtStr(L"curTime={0}", strNow), 0x14);
-    FUN_1412751b0(GcFmtStr(L"targetTime={0}", strTarget), 0x14);
-    FUN_1412751b0(GcFmtStr(L"(passed)={0}", FUN_140719730(m_time <= now)), 0x14);
+    FUN_1412751b0(GcFmtStr /*GMS2 StringFormat*/(L"curTime={0}", strNow), 0x14);
+    FUN_1412751b0(GcFmtStr /*GMS2 StringFormat*/(L"targetTime={0}", strTarget), 0x14);
+    FUN_1412751b0(GcFmtStr /*GMS2 StringFormat*/(L"(passed)={0}", FUN_140719730(m_time <= now)), 0x14);
 }
 
 // @0x1413acbe0

@@ -1317,7 +1317,7 @@ void UIInventoryDialog::OnSearchTextChanged(const Scaleform::GFx::FunctionHandle
     }
     int nRows = candidates.GetLength() > 5 ? 5 : (int)candidates.GetLength();
     static_cast<ASObj*>(static_cast<AScript*>(m_1e0.operator->()))->SetIntMember("m_rowCount", nRows);
-    m_1e0->Invoke("setCandidates", candidates);
+    m_1e0->Invoke /*GMS2 InvokeHere*/("setCandidates", candidates);
 }
 MS2_REPLACE_METHOD(0x14199A620, UIInventoryDialog, OnSearchTextChanged, 743, 0);
 
@@ -2875,7 +2875,7 @@ void UIItemBreakDialog::vfunc_84(CInPacket* pPacket)
         ASObj row(2);
         {
             CStringW strText = FUN_14028dfa0<CStringW, unsigned>(CStringW(L"s_itembreak_preview_static"), GetItemDisplayName(nItemId), reinterpret_cast<const unsigned&>(nAmount));
-            CString strBinding = BindRewardItem(nItemId, GetItemRank(nItemId), nAmount);
+            CString strBinding = BindRewardItem(nItemId, GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne*/(nItemId), nAmount);
             row.SetStringMember("slotBinding", CString(strBinding));
             row.SetBoolMember("toggle", false);
             row.SetWStringMember("text", CStringW(strText));
@@ -2883,7 +2883,7 @@ void UIItemBreakDialog::vfunc_84(CInPacket* pPacket)
         rows.PushValue(Scaleform::GFx::Value(row.GetValue()));
     }
     data.FUN_1409adbe0("dp", Scaleform::GFx::Value(rows.GetValue()));
-    m_30->Invoke("setResult", data);
+    m_30->Invoke /*GMS2 InvokeHere*/("setResult", data);
     EndBreak();
 }
 MS2_REPLACE_METHOD(0x1419A36B0, UIItemBreakDialog, vfunc_84, 957, 0);
@@ -3029,7 +3029,7 @@ void UIItemBreakDialog::FUN_1419a44d0(CInPacket* pPacket)
         rows.PushValue(Scaleform::GFx::Value(row.GetValue()));
     }
     data.FUN_1409adbe0 /*GMS2 data.PutValue*/("dp", Scaleform::GFx::Value(rows.GetValue()));
-    m_30->Invoke("setPreview", data);
+    m_30->Invoke /*GMS2 InvokeHere*/("setPreview", data);
 }
 MS2_REPLACE_METHOD(0x1419A44D0, UIItemBreakDialog, FUN_1419a44d0, 1478, 0);
 
@@ -3037,7 +3037,11 @@ MS2_REPLACE_METHOD(0x1419A44D0, UIItemBreakDialog, FUN_1419a44d0, 1478, 0);
 CString UIItemBreakDialog::BindPreviewItem(int nItemId)
 {
     CItem* pItem = new CItem();
+#ifndef MS2_GMS2
     if (pItem->FUN_140523c40(nItemId, GetItemRank(nItemId), 0))
+#else   // MS2_GMS2
+    if (pItem->FUN_140523c40(nItemId, ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne(nItemId), 0))
+#endif  // !MS2_GMS2
     {
         CString strName;
         strName.Format("%s_preview_%d", (const char*)GetTypeName(), nItemId);

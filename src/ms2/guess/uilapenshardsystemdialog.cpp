@@ -207,7 +207,7 @@ void FUN_140a702f0(const CString& strBag, const ItemArray& items, int nFlag);   
 void FUN_140c60920(ItemArray* pOut, int bCheckUse, int bWithBound, int bWithEquipped, int bTableOnly, int nKind, __int64 nExcludeUid);   // 0x140c60920
 
 // @0x140c610a0
-static void BindBag(CString* pstrBag, ItemArray* pItems, int nFlag)
+static /*GMS2 __declspec(noinline) static*/ void BindBag(CString* pstrBag, ItemArray* pItems, int nFlag)
 {
     RemoveLapenshardSlotBag(*pstrBag);
     FUN_140a702f0(*pstrBag, *pItems, nFlag);

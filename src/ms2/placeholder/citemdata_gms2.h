@@ -76,7 +76,7 @@ struct ItemLimit                    // <limit ...>
     ItemLimit();                    // 0x140350150
     int Load(TiXmlElement* pElem);  // 0x140350210
     bool IsJobAllowed(int nJob);    // 0x140350640
-    int IsJobRecommended(int nJob); // 0x1403506e0
+    bool IsJobRecommended(int nJob); // 0x1403506e0
     int IsMeratMarketAllowed();     // 0x140350810
     bool HasJobLimit();             // 0x140350770
     bool FUN_1403507d0();           // transfer type 0 or 6
@@ -311,8 +311,8 @@ struct ModelFloat3                  // three floats that are copied as one block
 };
 struct ModelDecalCustom             // <custom icon position rotation>
 {
-    ModelFloat3 position;           // +0x00
-    ModelFloat3 rotation;           // +0x0c
+    efd::Point3 position;           // +0x00
+    efd::Point3 rotation;           // +0x0c
     CString icon;                   // +0x18
 };
 MS2_CHECK_SIZE(ModelDecalCustom, 0x20);
@@ -522,13 +522,14 @@ struct ItemOptionData               // <option ...>
     int unknown4;                   // +0x04
     int optionRandom;               // +0x08
     int makeType[3];                // +0x0c constant, static, random
-    int unknown18[6];               // +0x18
+    int unknown18[5];               // +0x18
+    int unknown2c;
     unsigned optionID;              // +0x30
     unsigned constantID;            // +0x34 "constant"
     unsigned staticID;              // +0x38 "static"
     unsigned randomID;              // +0x3c "random"
     unsigned titleID;               // +0x40 "title"
-    int unknown44[5];               // +0x44
+    int unknown44, unknown48, unknown4c, unknown50, unknown54;
 };
 MS2_CHECK_SIZE(ItemOptionData, 0x58);
 

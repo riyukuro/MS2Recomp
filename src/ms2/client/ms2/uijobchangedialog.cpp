@@ -319,9 +319,9 @@ void UIJobChangeDialog::FUN_1419dc1e0(int nJob)
                 spDescText->SetTextW(spDesc->m_strSpecific);
             if (MS2Ptr<ASTextField> spHistoryText = GetChild<ASTextField>("m_jobHistory"))
                 spHistoryText->SetTextW(spDesc->m_strHistory);
-            pDlg->Invoke("setJobName", spDesc->m_strMain, spDesc->m_strSub);
+            pDlg->Invoke /*GMS2 InvokeHere*/("setJobName", spDesc->m_strMain, spDesc->m_strSub);
             reinterpret_cast<AScript*>(pDlg)->Invoke("setJob", nJob);
-            reinterpret_cast<AScript*>(pDlg)->FUN_1409ba0d0("setVideo", 1, nJob);
+            reinterpret_cast<AScript*>(pDlg)->FUN_1409ba0d0 /*GMS2 InvokeHere*/("setVideo", 1, nJob);
         }
     }
 }

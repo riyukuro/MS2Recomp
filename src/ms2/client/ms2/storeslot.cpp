@@ -146,6 +146,10 @@ static CStringW s_strDestroyStoreItem = L"destroy_store_item";
 #include "ms2/gfxui/notifyhandler.h"
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiinventorydialog.h"
+#endif  // MS2_GMS2
+
 static CString s_strSystemNoticeErrorWarningBag = "system_notice_error_warningBag";
 
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(StoreSlotBag);
@@ -657,7 +661,8 @@ int StoreSlotBag::FindSlotIndexByItemName(CStringW strSearch)
 #else   // MS2_GMS2
     for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos))
     {
-        StoreSlot* pSlot = efd::DynamicCast<StoreSlot>(GetSlotByName(m_slots.GetAt(pos)->m_value));
+        CString strName(m_slots.GetAt(pos)->m_value);
+        StoreSlot* pSlot = efd::DynamicCast<StoreSlot>(GetSlotByName(strName));
 #endif  // !MS2_GMS2
         if (pSlot != 0)
         {

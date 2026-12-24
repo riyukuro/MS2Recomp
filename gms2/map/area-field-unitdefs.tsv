@@ -8,3 +8,5 @@ itemservice.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this
 ms2lightservice.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
 worldservice_6.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
 worldservice_7.cpp	EE_DISABLE_LOGGING	1	the image holds no engine log texts in this unit
+toolcameramode.cpp	MS2_GMS2_SKIP_CInputKeyHandler__IsKeyDown	1	the image calls the key function itself
+questmanager_2.cpp	MS2_GMS2_SKIP_GetServerTick	1	the image calls it in this unit

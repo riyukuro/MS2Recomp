@@ -29,7 +29,7 @@ public:
 #ifndef MS2_GMS2
     CPtred(const CPtred&) : m_nRef(0), m_pad_10(0) {}
 #else   // MS2_GMS2
-    CPtred(const CPtred&) : m_nRef(0), m_0c(0), m_pad_10(0) {}
+    CPtred(const CPtred&) { *(__int64*)&m_nRef = 0; m_pad_10 = 0; }   // 8 bytes from the shared zero register
 #endif  // !MS2_GMS2
     // Assigning a value keeps this object's own reference bookkeeping (the implicit operator= copied the count).
     // @0x1404efd80

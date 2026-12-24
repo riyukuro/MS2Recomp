@@ -2,3 +2,5 @@
 140499600	commonfiles/tinyxml.cpp	?Attribute@TiXmlElement@@QEBAPEBDPEBDPEAN@Z	fix-name	146
 1409c74c0	client/ms2/gameoptionstruct.cpp	??0Unk_StatusState@@QEAA@XZ	fix	29
 1409c7d90	client/ms2/gameoptionstruct.cpp	??0Unk_StatusFlag@@QEAA@XZ	fix	7
+140c36d80	client/ms2/skillrecord.cpp	?GetEffectHit@CDamageRecord@@UEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ	fix-name	164
+140c36e30	client/ms2/skillrecord.cpp	?GetEffectRemain@CDamageRecord@@UEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ	fix-name	164

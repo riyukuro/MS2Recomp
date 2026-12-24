@@ -265,7 +265,7 @@ void StateReact::vfunc_8(double fTime)
     if (reinterpret_cast<PCBase*>(m_pOwner)->FUN_1416749c0() != 0)
         pRider->vfunc_59(2, 0, 0, 0);
     else
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
 }
 
 // @0x140b8dde0

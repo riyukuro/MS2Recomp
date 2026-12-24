@@ -165,7 +165,9 @@ void FUN_140d73c60(Unk_MessageBoxPtr);
 class Unk_LobbyChar;
 namespace egf { class Entity; }
 class NiMesh;
+#ifndef MS2_GMS2
 void GetEntityMeshes(egf::Entity*, efd::vector<NiMesh*>*);
+#endif  // !MS2_GMS2
 #include "ms2/placeholder/notifygameeventchanged.h"
 struct Unk_Settings { char m_pad[0xe258 /*GMS2 0xe500*/]; unsigned m_nLobbyMap; };
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance /*GMS2 s_instance; static Client::Constants* GetInstance*/(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
@@ -184,6 +186,29 @@ void* GetGameRule();
 #include "ms2/client/ms2/equipment.h"
 #include "ms2/placeholder/fittingdollpc.h"
 #include "ms2/client/ms2/uiloadingprogress.h"
+
+#ifdef MS2_GMS2
+// The global client has the loading window's lookup and the mesh collector expanded here.
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/entityinstancing.h"
+MS2_GMS2_FIND_UI(UIObject*, FindUIObject, UILoadingProgress, int)
+#include <ecr/SceneGraphService.h>
+ecr::SceneGraphService* FUN_1413f98b0();
+__forceinline void GetEntityMeshes(egf::Entity* pEntity, efd::vector<NiMesh*>* pMeshes)
+{
+    if (pEntity != 0)
+    {
+        unsigned int uiCount = FUN_1413f98b0()->GetObjectCountFromEntity(pEntity);
+        for (unsigned int i = 0; i < uiCount; ++i)
+        {
+            EntityHelper::SceneGraphMeshFunctor<NiMesh> kFunctor(*pMeshes);
+            NiAVObject* pkObject = static_cast<NiAVObject*>(NiObject::DynamicCast(&NiAVObject::ms_RTTI, (class NiObject const*)(FUN_1413f98b0()->GetObjectFromEntity(pEntity, i))));
+            if (pkObject != 0)
+                EntityHelper::Traverse(pkObject, kFunctor);
+        }
+    }
+}
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/usermail.h"  // C3: CUserMail::FUN_1408e57f0 (the scene-service global)
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 class Unk_XmlNode   // C3: member view for the former element stand-ins
@@ -331,7 +356,7 @@ CSceneStateMulti::BackUpCharacterInfo::BackUpCharacterInfo(MyPC* pPC)
         for (int i = 0; i < 2; i++)
             m_equip[i] = *((Unk_CharEquip const*)&((class PC*)(class MyPC*)(pPC))->FUN_141659220(i));
         m_nJobCode = reinterpret_cast<PC*>(pPC)->GetJobGroupId();
-        m_n68 = reinterpret_cast<PC*>(pPC)->GetSubJob();
+        m_n68 = reinterpret_cast<PC*>(pPC)->GetSubJob /*GMS2 GetJobRank*/();
         ATL::CAtlArray<MS2Ptr<CEquipItem> > tmp;
         reinterpret_cast<CEquipment*>(((class Unk_PCItems*)((class PC*)(class MyPC*)(pPC))->GetEquipment()))->CollectShownItems(m_items);
     }
@@ -412,12 +437,12 @@ void CSceneStateMulti::OnUpdate(double fTime)
             m_reconnectTimer.Reset();
             m_nRetry = 6;
             if (DAT_143b03490)
-                DAT_143b03490(1, DAT_1430c3b20, efd::LogHelper(FUN_14016a600(BlockFormat<int>(0x20f, 7), 0)));
-            FUN_140d86260()->vfunc_58(0x20f, 7);
+                DAT_143b03490(1, DAT_1430c3b20, efd::LogHelper(FUN_14016a600(BlockFormat<int>(0x20f /*GMS2 0x21b*/, 7), 0)));
+            FUN_140d86260()->vfunc_58(0x20f /*GMS2 0x21b*/, 7);
             FUN_140d86260()->vfunc_63(false, m_nRetry, 7);
             {
                 CStringW title(L"MS2");
-                FUN_141b6fcf0(BlockFormat<int>(0x20f, 7), title, 0);
+                FUN_141b6fcf0(BlockFormat<int>(0x20f /*GMS2 0x21b*/, 7), title, 0);
             }
             TerminateProcess(GetCurrentProcess(), 2);
         }
@@ -459,9 +484,11 @@ void CSceneStateMulti::OnPacket(CInPacket& packet)
     case static_cast<int>(RecvOp::GameEvent):
         reinterpret_cast<GameEventManagerCli*>(((void*)TSingleton<GameEventManagerCli>::GetInstance()))->Dispatch(packet);
         break;
+#ifndef MS2_GMS2
     case static_cast<int>(RecvOp::TermTag):
         reinterpret_cast<TermTagManagerCli*>(((void*)TSingleton<TermTagManagerCli>::GetInstance()))->OnPacket(packet);
         break;
+#endif  // !MS2_GMS2
     case static_cast<int>(RecvOp::GameEventUserValue):
         FUN_140930fe0(packet);
         break;

@@ -196,7 +196,6 @@
 1402db080	1403fbda0	1.00	1	150	?vfunc_6@GameEventCashAttend@@UEAAXXZ
 1402e0e90	1404040e0	1.00	1	280	?IsActive@Unk_DayItemContext@@QEAA_NXZ
 1402e3ec0	14040af20	1.00	2	1130	??$_Insert_at@AEAU?$pair@$$CBHV?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@@std@@PEAU?$_Tree_node@U?$pair@$$CBHV?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@HV?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@@std@@@2@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBHV?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBHV?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@@std@@PEAX@1@AEAU?$pair@$$CBHV?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@@1@1@Z
-1402e4670	14040d0f0	1.00	1	2ec0	??$_Ucopy@PEAUItemEntity@@@?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@AEAAPEAUItemEntity@@PEAU2@00@Z
 1402ea450	140422c10	1.00	1	410	??0Unk_GameEventValue8@@QEAA@XZ
 1402ea490	140422c50	1.00	1	410	??1Unk_GameEventValue8@@QEAA@XZ
 1402eab40	1404232d0	1.00	1	190	??0Unk_GameEventValue88@@QEAA@XZ

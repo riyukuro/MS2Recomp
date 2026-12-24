@@ -4,3 +4,6 @@ networkservice.cpp	MS2_GMS2_UB_140cc1fb0	1	the image calls the login error text 
 guildmanager.cpp	MS2_GMS2_UB_1404cbcd0	1	the image calls CGuildSkill::IsUsable in this unit
 guildmanager.cpp	MS2_GMS2_UB_1404c83e0	1	the image calls the destructor of the search condition in this unit
 partymanager.cpp	MS2_GMS2_UB_141637cd0	1	the image calls CPartyMember::SetIndex
+mypc.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the string writer in this unit
+reconnectionmanagercli.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the string writer in this unit
+usercommandcli.cpp	MS2_GMS2_SKIP_Unk_UGCGroup__dtor	1	OpenContract 140a779f0 has the destructor expanded at both exits

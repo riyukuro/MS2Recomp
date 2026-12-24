@@ -135,7 +135,9 @@ MS2_REPLACE_METHOD(0x1413A7EC0, CGuideConditionQuestComplete, GetTypeName, 61, 0
 void CGuideConditionQuestComplete::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 8;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1413A7F10, CGuideConditionQuestComplete, vfunc_2, 46, 0xBB5B3712);
 
@@ -174,7 +176,9 @@ MS2_REPLACE_METHOD(0x1413A8020, CGuideConditionQuestProgress, GetTypeName, 61, 0
 void CGuideConditionQuestProgress::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 7;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1413A8070, CGuideConditionQuestProgress, vfunc_2, 46, 0xA9541651);
 
@@ -213,7 +217,9 @@ MS2_REPLACE_METHOD(0x1413A8180, CGuideConditionDead, GetTypeName, 61, 0x117DC4A7
 void CGuideConditionDead::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 0xb;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1413A81D0, CGuideConditionDead, vfunc_2, 46, 0xBB3AB92C);
 

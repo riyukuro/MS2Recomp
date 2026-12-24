@@ -69,6 +69,16 @@ public:
 class UIAchieveDialog; class UIMeratMarketRegisterDialog;
 template <class T> T* Unk_DrGetDialog(int nId);   // the open dialog of a ui id (0x1412bcec0 for UIAchieveDialog, uidungeonroomdialog)
 template <class T> T* Unk_MmGetDialog(int nId);   // the open dialog of a ui id (0x140d61d50 for UIMeratMarketRegisterDialog, meratmarketman)
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiobject.h"
+class UIAchieveDialog : public UIObject { };
+class UIMeratMarketRegisterDialog : public UIObject { };
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_DrGetDialog, T, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_MmGetDialog, T, int)
+int GetSlotType(CStringA strSlot);
+#endif  // MS2_GMS2
 int Unk_GcState178(char*);   // C3: was FUN_1413b5610
 #include "ms2/placeholder/tixmlelement.h"   // C3: was a local TiXml view; the shared reduced view has the same names
 //
@@ -253,7 +263,7 @@ int CGuideConditionEquipItem::vfunc_3()
 #ifndef MS2_GMS2
     MS2Ptr<CEquipItem> spEquip = ((class Unk_GcEquipSet*)((class PC*)(void*)(pPC))->GetEquipment())->GetItemAt(FUN_1405451c0(reinterpret_cast<CStringA &>(m_strSlotName)), m_nSlotType);
 #else   // MS2_GMS2
-    MS2Ptr<CEquipItem> spEquip = ((class Unk_GcEquipSet*)((class PC*)(void*)(pPC))->GetEquipment())->GetItemAt(FUN_1405451c0((CStringA&)(const CStringA&)CStringA(m_strSlotName)), m_nSlotType);
+    MS2Ptr<CEquipItem> spEquip = ((class Unk_GcEquipSet*)((class PC*)(void*)(pPC))->GetEquipment())->GetItemAt(GetSlotType(m_strSlotName), m_nSlotType);
 #endif  // !MS2_GMS2
     if (spEquip == 0)
         return ApplyNot(0);
@@ -327,7 +337,9 @@ void CGuideConditionDesignItem::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
     m_nItemType = 0;
+#ifndef MS2_GMS2
     m_n18 = 6;
+#endif  // !MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pElem), "itemType", reinterpret_cast<int&>(m_nItemType));
 }
 MS2_REPLACE_METHOD(0x1413A9070, CGuideConditionDesignItem, vfunc_2, 87, 0xE90182AD);
@@ -439,7 +451,9 @@ MS2_REPLACE_METHOD(0x1413A9670, CGuideConditionCountItem, GetTypeName, 61, 0x10E
 void CGuideConditionCountItem::vfunc_2(TiXmlElement* pElem)
 {
     CGuideCondition::vfunc_2(pElem);
+#ifndef MS2_GMS2
     m_n18 = 12;
+#endif  // !MS2_GMS2
     m_nItemType = 0;
     m_nMin = -1;
     m_nMax = -1;

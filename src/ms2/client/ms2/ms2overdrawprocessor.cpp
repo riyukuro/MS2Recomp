@@ -11,6 +11,10 @@
 
 #include "ms2/client/ms2/fielddatacli.h"   // Unk_Vec3Cli: the out-of-line colour ctor 0x140a56db0 (was a local Unk_Colc view)
 
+#ifdef MS2_GMS2
+#include <NiColorExtraData.h>
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees ----
 class NiMaterialLibrary   // C3: member view for the former free stand-ins
 {

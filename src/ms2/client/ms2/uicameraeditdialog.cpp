@@ -1605,7 +1605,7 @@ int UICharacterCreateDialog::vfunc_3(void* p, float fValue)
             if (nDegree < 0)
                 nDegree += 0x168;
             nDegree %= 0x168;
-            m_30->Invoke("changeCustomDegree", nDegree);
+            m_30->Invoke /*GMS2 InvokeHere*/("changeCustomDegree", nDegree);
         }
     }
     return 1;
@@ -2050,9 +2050,9 @@ void UICharacterCreateDialog::BuildCurrentItems()
 #ifndef MS2_GMS2
         kRow.SetIntMember("itemid", 0x9a1d21);
 #else   // MS2_GMS2
-        kRow.SetMemberUInt("itemid", nSkinItem);
+        kRow.PutUInt("itemid", nSkinItem);
 #endif  // !MS2_GMS2
-        kRow.FUN_1409c4990("itemcolor", nColor);
+        kRow.FUN_1409c4990 /*GMS2 kRow.PutUInt*/("itemcolor", nColor);
         kRow.SetIntMember /*GMS2 kRow.PutInt*/("tab", nTab);
         kRow.SetIntMember /*GMS2 kRow.PutInt*/("category", nCategory);
         aItems.PushValue(Scaleform::GFx::Value(kRow.GetValue()));

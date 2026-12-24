@@ -22,6 +22,7 @@ int XmlGetAttr(class TiXmlElement*, char const*, float&);
 int XmlGetAttr(class TiXmlElement*, char const*, double&);
 int XmlGetBool(class TiXmlElement*, char const*, int&);
 efd::Point3 FUN_14028f060(CString str);                                    // "x, y, z" -> point
+CString ReadXmlString(class Unk_XmlNode* pNode, const char* pszName, CString strDefault);   // Unk_ReadString as a call
 class CFieldData
 {
 public:
@@ -79,9 +80,9 @@ SkillDamage::SkillDamage()
     m_bIgnoreOptimalHideDamageRemainEffect = false;
     m_nInvokeEffectDisable = 0;
     m_nDamageEventDisable = 0;
-    m_fRefBap = 0;
-    m_fRefWap = 0;
-    m_fRefTap = 0;
+    m_nRefBap = 0;
+    m_nRefWap = 0;
+    m_nRefTap = 0;
 }
 
 // @gms 0x14045b0e0 ?GetPush@SkillDamage@@QEBA?AW4SkillPushType@@H@Z

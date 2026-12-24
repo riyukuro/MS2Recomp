@@ -22,7 +22,11 @@ class TiXmlElement;    // game TinyXML element
 class CMagicData : public CPtred
 {
 public:
+#ifndef MS2_GMS2
     CMagicData();                                                   // 0x14145bd70
+#else   // MS2_GMS2
+    CMagicData() throw();                                           // no exception state at its callers
+#endif  // !MS2_GMS2
     virtual ~CMagicData() = default;                                // 0 0x141468d80
     // A position between the two control points (random fractions per axis).
     Vector3 FUN_14145c030(void* pRandom);                   // 0x14145c030

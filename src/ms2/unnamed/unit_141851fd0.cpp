@@ -26,6 +26,10 @@ public:
 };
 #include <NiTPointerList.h>
 #include <NiRefObject.h>
+
+#ifdef MS2_GMS2
+#include <efd/ServiceManager.h>
+#endif  // MS2_GMS2
 class NiProperty : public NiRefObject {};   // C3: view (real base NiObject); SmartPointer needs it complete
 class NiDynamicEffect;
 class NiObject   // C3: member view for the former free stand-ins

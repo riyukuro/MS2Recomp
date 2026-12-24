@@ -7,3 +7,4 @@
 ?FUN_1411e0c10@CEquipment@@QEAAXXZ	H	returns the result of the refresh
 ?FUN_1411dc530@CEquipItem@@QEAAXPEAX@Z	H	tells whether a model was given
 ?GetNametag@NpcDataCli@@QEAA_NXZ	H	result used as an int by all callers
+?GetDialogIdByKind@@YA_KAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@0@Z	H	the dialog id is returned as an int

@@ -2,3 +2,44 @@
 functioncubeobject.cpp	1407089d0	ms2/commonfiles/objectdata.cpp		??0RewardItem@CObjectData@@QEAA@XZ
 functioncubeobject.cpp	140ae13d0	ms2/client/ms2/breakableobject.cpp		??0CGlobalKeyTextCallback@@QEAA@XZ
 questnavigator.cpp	140a0b080	ms2/client/ms2/beameffect.cpp		?FUN_140a0b080@@YA?AVPoint3@efd@@AEBV12@00@Z
+targetcameramode.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp	class Unk_CachedEntity; | void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);	?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+targetcameramode.cpp	140a38e00	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38e00@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+targetcameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+targetcameramode.cpp	140a38d90	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d90@CameraMgr@@QEAAXVPoint3@efd@@@Z
+target2dcameramode.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp	class Unk_CachedEntity; | void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);	?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+target2dcameramode.cpp	140a38e00	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38e00@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+target2dcameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+target2dcameramode.cpp	140a38d90	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d90@CameraMgr@@QEAAXVPoint3@efd@@@Z
+homecameramode.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp	class Unk_CachedEntity; | void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);	?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+homecameramode.cpp	140a38e00	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38e00@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+homecameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+homecameramode.cpp	140a38d90	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d90@CameraMgr@@QEAAXVPoint3@efd@@@Z
+localtargetcameramode.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp	class Unk_CachedEntity; | void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);	?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+localtargetcameramode.cpp	140a38e00	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38e00@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+localtargetcameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+rpgcameramode.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp	class Unk_CachedEntity; | void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);	?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+rpgcameramode.cpp	140a38e00	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38e00@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+rpgcameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+rpgcameramode.cpp	140a38d90	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d90@CameraMgr@@QEAAXVPoint3@efd@@@Z
+toolcameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+toolcameramode.cpp	140a38d90	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d90@CameraMgr@@QEAAXVPoint3@efd@@@Z
+toolsmoothcameramode.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp	class Unk_CachedEntity; | void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);	?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+toolsmoothcameramode.cpp	140a38e00	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38e00@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+toolsmoothcameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+toolsmoothcameramode.cpp	140a38d90	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d90@CameraMgr@@QEAAXVPoint3@efd@@@Z
+freecameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+freecameramode.cpp	140a38d90	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d90@CameraMgr@@QEAAXVPoint3@efd@@@Z
+fpscameramode.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp	class Unk_CachedEntity; | void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);	?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+fpscameramode.cpp	140a38e00	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38e00@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+fpscameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+fpscameramode.cpp	140a38d90	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d90@CameraMgr@@QEAAXVPoint3@efd@@@Z
+consolecameramode.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp	class Unk_CachedEntity; | void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);	?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+consolecameramode.cpp	140a38e00	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38e00@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+consolecameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+consolecameramode.cpp	140a38d90	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d90@CameraMgr@@QEAAXVPoint3@efd@@@Z
+editcameramode.cpp	140a38d00	ms2/client/ms2/bosstargetcamera.cpp	struct Unk_CameraManagerView { char m_pad_000[0x138]; Vector3 m_138; char m_pad_144[0x1c0 - 0x144]; class Unk_CameraTargetEntity* m_1c0; };	?FUN_140a38d00@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+editcameramode.cpp	140a38d90	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d90@CameraMgr@@QEAAXVPoint3@efd@@@Z
+homecameramode.cpp	140a17e10	ms2/client/ms2/bgtransparencymgr.cpp	#define DAT_143b01a60 (*(Vector3*)&efd::Point3::ZERO)	?FUN_140a17e10@CameraMgr@@QEAA?AVPoint3@efd@@XZ
+homecameramode.cpp	140b02b90	ms2/client/ms2/caprotationcontroller.cpp	float Unk_Acos(float fCos);	?SafeAcos@CCapRotationController@@SAMM@Z
+rpgcameramode.cpp	140a38d60	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d60@CameraMgr@@QEAAPEAVUnk_CameraTargetEntity@@XZ
+toolsmoothcameramode.cpp	140a38d60	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38d60@CameraMgr@@QEAAPEAVUnk_CameraTargetEntity@@XZ

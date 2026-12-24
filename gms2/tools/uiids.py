@@ -220,11 +220,13 @@ def late(text, name):
     if not name.endswith(".cpp"): return text
     m = re.search(r"^// @(?:gms )?0x", text, re.M)
     if not m: return text
-    lines, open_, brace, at = text[:m.start()].split("\n"), [], 0, 0      # open_: 1 = a block that may be left out
+    lines, open_, at_if, brace, at = text[:m.start()].split("\n"), [], [], 0, 0      # open_: 1 = a block that may be left out
     for i, ln in enumerate(lines):
-        if re.match(r"#\s*if", ln): open_.append(not re.match(r"#\s*ifdef MS2_GMS2\s*$", ln))
-        elif re.match(r"#\s*else", ln) and open_: open_[-1] = True
-        elif re.match(r"#\s*endif", ln) and open_: open_.pop()
+        if re.match(r"#\s*if", ln):
+            open_.append(not re.match(r"#\s*ifdef MS2_GMS2\s*$", ln))
+            at_if.append(brace)
+        elif re.match(r"#\s*el", ln) and open_: open_[-1], brace = True, at_if[-1]      # each branch counts from the same depth
+        elif re.match(r"#\s*endif", ln) and open_: open_.pop(), at_if.pop()
         elif re.match(r"#\s*include", ln) and not any(open_): at = i + 1
         elif ln[:1] != "#":
             code = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//.*', "", ln)
@@ -246,11 +248,13 @@ def later(lines, at, rest, now):
     the next function, outside of every block and brace"""
     want = {k: at + rest[:m.end()].count("\n") for k, m in ((k, v.search(rest)) for k, v in LATE.items() if k not in now) if m}      # its line
     if not want: return lines[at:]
-    out, open_, brace = [], [], 0
+    out, open_, at_if, brace = [], [], [], 0
     for i, ln in enumerate(lines):
-        if re.match(r"#\s*if", ln): open_.append(not re.match(r"#\s*ifdef MS2_GMS2\s*$", ln))
-        elif re.match(r"#\s*else", ln) and open_: open_[-1] = True
-        elif re.match(r"#\s*endif", ln) and open_: open_.pop()
+        if re.match(r"#\s*if", ln):
+            open_.append(not re.match(r"#\s*ifdef MS2_GMS2\s*$", ln))
+            at_if.append(brace)
+        elif re.match(r"#\s*el", ln) and open_: open_[-1], brace = True, at_if[-1]      # each branch counts from the same depth
+        elif re.match(r"#\s*endif", ln) and open_: open_.pop(), at_if.pop()
         elif ln[:1] != "#":
             if want and i >= at and not brace and not any(open_) and re.match(r"// @(?:gms )?0x", ln):
                 ks = [k for k, v in want.items() if v < i]

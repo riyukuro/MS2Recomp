@@ -558,6 +558,7 @@ bool FUN_140ebded0(MS2Ptr<TMarketBillDataParam> spBase, const TMarketBillDataPar
     ATL::CAtlArray<MS2Ptr<ASBillData> >& bills = pParam->m_bills;
     if (bills.IsEmpty())
         return false;
+#ifndef MS2_GMS2
     if (pParam->m_spF8.get() != 0)
     {
         MS2Ptr<CMeratMarketProduct> spProduct = pParam->m_spF8;
@@ -595,6 +596,7 @@ bool FUN_140ebded0(MS2Ptr<TMarketBillDataParam> spBase, const TMarketBillDataPar
         pkt.WriteInt32(nNotice);
         FUN_140710590(pkt);
     }
+#endif  // !MS2_GMS2
     if (!FUN_140ebc590(mapPay))
         return false;
     ATL::CAtlArray<int> arrIds;

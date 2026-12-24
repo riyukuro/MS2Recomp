@@ -185,7 +185,7 @@ InvenSlot* GetInvenSlot(NotifyContext::BindData* p);
 CString FUN_140f14ae0(int nState);
 int FUN_140f15350(int nFirst, int nEnd, POSITION pos, ASArray& out, CBlackMarketMan::ProductList& list);
 int FUN_140f156d0(const CStringW& strSort, BOOL bUp);
-void FUN_140f15760(ASObj& out, Unk_BmPtr<CBlackMarketTable::TabInfo> spTab);
+void /*GMS2 __forceinline void*/ FUN_140f15760(ASObj& out, Unk_BmPtr<CBlackMarketTable::TabInfo> spTab);
 
 // ---- inline AScript / ASObj helpers first instantiated by this unit ------------------------------------------------
 
@@ -685,6 +685,22 @@ void BlackMarketPageItemSearch::OnReplyReceived(int nAction)
 }
 MS2_REPLACE_METHOD(0x140F0DFE0, BlackMarketPageItemSearch, OnReplyReceived, 95, 0xF3D8B4A4);
 
+#ifdef MS2_GMS2
+// The dropdown entries as the image writes them into the caller
+__forceinline int BlackMarketPageItemSearch::AddFirstEntry(ASObj& obj, const CStringW& strLabel, const CString& strKey, int nValue)
+{
+    obj.SetWStringMember("label", strLabel);
+    obj.SetIntMember(strKey, nValue);
+    return 1;
+}
+__forceinline int BlackMarketPageItemSearch::AddNextEntry(ASObj& obj, const CStringW& strLabel, const CString& strKey, int nValue)
+{
+    obj.PutWString("label", strLabel);
+    obj.PutInt(strKey, nValue);
+    return 1;
+}
+#endif  // MS2_GMS2
+
 // @0x140f0e050
 void BlackMarketPageItemSearch::BuildSearchOptionList()
 {
@@ -699,7 +715,7 @@ void BlackMarketPageItemSearch::BuildSearchOptionList()
         data.FUN_1409adbe0("categoryArray", categories.GetValue());
         ASArray jobs(2);
         ASObj jobAll(2);
-        if (AddLabeledEntry(jobAll, L"$s_blackmarket_dropdown_joball", "code", 200))
+        if (AddLabeledEntry /*GMS2 AddFirstEntry*/(jobAll, L"$s_blackmarket_dropdown_joball", "code", 200))
             jobs.PushValue(jobAll.GetValue());
         ATL::CAtlArray<unsigned int> jobCodes;
         FUN_140222be0(reinterpret_cast<ATL::CAtlArray<Unk_LevelEntry>&>(jobCodes));
@@ -709,21 +725,21 @@ void BlackMarketPageItemSearch::BuildSearchOptionList()
             unsigned int nJob = jobCodes.GetAt(i);
             CStringW strJob = CStringTable::GetInstance()->FUN_141811980(0x4d, nJob);
             ASObj job(2);
-            if (AddLabeledEntry(job, strJob, "code", nJob))
+            if (AddLabeledEntry /*GMS2 AddNextEntry*/(job, strJob, "code", nJob))
                 jobs.PushValue(job.GetValue());
         }
         data.FUN_1409adbe0("jobArray", jobs.GetValue());
         data.SetIntMember /*GMS2 data.PutInt*/("maxLevel", 99);
         ASArray ranks(2);
         ASObj rankAll(2);
-        if (AddLabeledEntry(rankAll, L"$s_blackmarket_dropdown_rankall", "rank", 0))
+        if (AddLabeledEntry /*GMS2 AddNextEntry*/(rankAll, L"$s_blackmarket_dropdown_rankall", "rank", 0))
             ranks.PushValue(rankAll.GetValue());
         CStringW strRankFormat = GetStringCommon(0x91c);
         for (int nRank = 2; nRank < 7; nRank++)
         {
             CStringW strRank = StringFormat((const wchar_t*)strRankFormat, CStringTable::GetInstance()->GetRankName(nRank));
             ASObj rank(2);
-            if (AddLabeledEntry(rank, strRank, "rank", nRank))
+            if (AddLabeledEntry /*GMS2 AddNextEntry*/(rank, strRank, "rank", nRank))
                 ranks.PushValue(rank.GetValue());
         }
         data.FUN_1409adbe0 /*GMS2 data.PutValue*/("itemRankArray", ranks.GetValue());
@@ -1850,7 +1866,7 @@ int FUN_140f156d0(const CStringW& strSort, BOOL bUp)
 MS2_REPLACE(0x140F156D0, FUN_140f156d0, 126, 0x3DDFD6BF);
 
 // @0x140f15760
-void FUN_140f15760(ASObj& out, Unk_BmPtr<CBlackMarketTable::TabInfo> spTab)
+void /*GMS2 __forceinline void*/ FUN_140f15760(ASObj& out, Unk_BmPtr<CBlackMarketTable::TabInfo> spTab)
 {
     if (spTab.get())
     {

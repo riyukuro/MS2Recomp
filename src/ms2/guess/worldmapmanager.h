@@ -67,6 +67,7 @@ public:
     void BuildNpcRewardPreview(int npc, ASObj* script);                         // 0x141b99dc0
 
 #ifdef MS2_GMS2
+    __forceinline MS2Ptr<UIWorldMap::MapTile> FindMapTileHere(unsigned key);     // FindMapTileByKey where the image has it expanded
     void BuildDungeonRewardPreview(unsigned nDungeonId, ASObj* script);         // 140ec2310 the same for a dungeon room, on script itself
 #endif  // MS2_GMS2
     void SetDungeonScript(MS2Ptr<UIWorldMap::IconInfo> info, ASObj* script, int variant);   // 0x141b9a1e0

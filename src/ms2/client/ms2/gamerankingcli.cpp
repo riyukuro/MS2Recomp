@@ -840,7 +840,14 @@ void CGameRankingCli::ReceiveSearch(MS2Ptr<CGameRankingParam> spParam, MS2Ptr<Ga
     if (spResponse == 0)
         return;
     CGameRankingParam::Key key = spParam->m_key;
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard = m_lock) {}
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+        __assume(0);
+    }
+#endif  // !MS2_GMS2
     else {
         MS2Ptr<GameRanking::IResponse> spPrevious = QueryPrevious(key, 0);
         if (spPrevious.get() != 0) {
@@ -936,7 +943,14 @@ UIGameRankingDialog* FUN_140b2d030(int nClass)
 void CGameRankingCli::DeliverRows()
 {
     MS2Ptr<GameRanking::IResponse> spResponse(0);
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard = m_lock) {}
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+        __assume(0);
+    }
+#endif  // !MS2_GMS2
     else {
         if (m_pending == 0)
             return;
@@ -960,7 +974,14 @@ MS2_REPLACE_METHOD(0x140b2ca40, CGameRankingCli, DeliverRows, 457, 0xFBB6DF5B);
 void CGameRankingCli::DeliverSearch()
 {
     MS2Ptr<GameRanking::Page> spPage(0);
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard = m_lock) {}
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+        __assume(0);
+    }
+#endif  // !MS2_GMS2
     else {
         if (m_searchPage == 0)
             return;
@@ -977,7 +998,14 @@ MS2_REPLACE_METHOD(0x140b2cc10, CGameRankingCli, DeliverSearch, 299, 0xA7DC09DF)
 void CGameRankingCli::DeliverPersonal()
 {
     MS2Ptr<GameRanking::IResponse> spResponse(0);
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard = m_lock) {}
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+        __assume(0);
+    }
+#endif  // !MS2_GMS2
     else {
         if (m_pendingPersonal == 0)
             return;

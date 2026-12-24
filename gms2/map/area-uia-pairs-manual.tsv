@@ -105,3 +105,14 @@
 140894f30	140fa9a50	UIHomeOptionDialog::SetPermissionRow: called by vfunc_28, packet 0x37 modes 0x2a and 0x2b
 14077c8b0	140e1b6f0	UIDungeonSearchDialog::OnRewardResetPacket: reads the mode byte, the reset is expanded in it
 14077c950	140e1b760	UIDungeonSearchDialog::OnUnitedRewardReset: the message and the united reward panel
+140d0cc40	1418d6060	UICommunityDialog::vfunc_4: calls removeBuddy for a player who leaves the field
+140d0c610	1418d5790	UICommunityDialog::vfunc_buddy_4: buddy id and state
+140d0c6d0	1418d5860	UICommunityDialog::vfunc_buddy_5
+140d0c710	1418d58e0	UICommunityDialog::vfunc_buddy_6
+140d0c750	1418d5950	UICommunityDialog::vfunc_buddy_8
+14041ba70	14071bac0	PaybackTable::GetTotalWeight: total or first-month total
+14041b3c0	14071b540	PaybackTable::GetPercentUpTo
+14041b4b0	14071b630	PaybackTable::GetMeratUpTo
+14041b600	14071b730	PaybackTable::GetMeratTotal
+14041baa0	14071bae0	PaybackTable::GetLevelMerat
+14041bb80	14071bc20	PaybackTable::GetWeightedMerat

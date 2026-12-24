@@ -1763,7 +1763,11 @@ bool UISkillBookTreeDialog::IsChangedSkill(MS2Ptr<JobSkill> spSkill)
     MyPC* pPlayer = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
         return false;
+#ifndef MS2_GMS2
     JobSkillPtr spCurrent = ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->FindSkill(spSkill->GetID());
+#else   // MS2_GMS2
+    JobSkillPtr spCurrent = ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->FindSkill(spSkill->m_nId);
+#endif  // !MS2_GMS2
     if (spCurrent == 0)
         return false;
     if (spCurrent->m_bLearned != spSkill->m_bLearned)

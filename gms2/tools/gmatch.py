@@ -540,10 +540,11 @@ class Units:
             if d["ok"] and d["deps"].get(u.path) == self.sha(u.path): failed = {m: x for m, x in d.get("failed", {}).items() if m in MARKS}
         except (OSError, ValueError):
             pass
+        left = set(first.get("left", ())) if first and first["ok"] else set()      # bodies of ubody.py the unit cannot take
         if first and first["ok"]: skip |= set(first["extra"]); failed = {**first["failed"], **failed}
 
         def compile(skip):
-            return run(self.paths.cl_cmdline([self.pg.CL] + flags + ["/DMS2_GMS2_SKIP_" + s for s in sorted(skip)] +
+            return run(self.paths.cl_cmdline([self.pg.CL] + flags + ["/DMS2_GMS2_SKIP_" + s for s in sorted(skip)] + ["/D%s" % s for s in sorted(left)] +
                                              ["/showIncludes", "/Fo" + obj, source]), self.env)
         while True:                    # a unit with its own version of an accessor is compiled again without ours
             r = compile(skip)
@@ -554,6 +555,8 @@ class Units:
                 continue
             if r.returncode:
                 if os.environ.get("GMATCH_TRIES"): open(os.environ["GMATCH_TRIES"], "a").write("== %s\n" % u.rel + "".join(l + "\n" for l in r.stdout.splitlines() if "error" in l))
+                own = {uiids.ubody.at_line(os.path.basename(u.path), int(n)) for n in re.findall(r"\((\d+)\): (?:fatal )?error C", r.stdout)} - left - {None}
+                if own: left |= own; continue
                 new = {n for n in re.findall(r"error C\d+: .*?\b(\w+)\(void\)", r.stdout) if n in ACCESSORS}
                 for c, f in re.findall(r"error C2084: function '[^']*?(?:(\w+)::)?([~\w]+)\([^']*'", r.stdout):
                     new.add("%s__%s" % (c, "ctor" if f == c else "dtor" if f[0] == "~" else f) if c else f)
@@ -594,7 +597,7 @@ class Units:
         ok = r.returncode == 0
         if not ok and not msgs: msgs.append("the compiler ended with code %d and no message" % r.returncode)
         open(obj + ".err", "w").write("\n".join(msgs))
-        json.dump(dict(key=key, ok=ok, deps=deps, extra=(ex := sorted(skip - own_bodies(u.path) - self.hidden.get(u.name, set()))), texts={m: MTEXT.get(m) for m in ex}, failed=failed), open(obj + ".json", "w"))
+        json.dump(dict(key=key, ok=ok, deps=deps, extra=(ex := sorted(skip - own_bodies(u.path) - self.hidden.get(u.name, set()))), texts={m: MTEXT.get(m) for m in ex}, failed=failed, left=sorted(left)), open(obj + ".json", "w"))
         return obj if ok else None
 
 

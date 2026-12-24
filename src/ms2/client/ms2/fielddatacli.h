@@ -120,7 +120,7 @@ public:
 #endif  // !MS2_GMS2
 
     bool LoadXBlock();                              // 0x140a56690 (xblock xml: fog/heightfog/clientProperty/minimap)
-    static MS2Ptr<CFieldDataCli> Find(int fieldId); // 0x140a55460
+    static MS2Ptr<CFieldDataCli> Find(int fieldId /*GMS2 fieldId, void* pLoad = 0*/); // 0x140a55460
 };
 MS2_CHECK_SIZE(CFieldDataCli, 0x260);
 
@@ -136,11 +136,6 @@ MS2_CHECK_OFFSET(CFieldDataCli, m_bHdr, 0x220);
 MS2_CHECK_OFFSET(CFieldDataCli, m_nShadowOptionHighLevel, 0x258);
 
 #ifdef MS2_GMS2
-// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
-#ifndef MS2_GMS2_SKIP_CFieldDataCli__Find
-inline MS2Ptr<CFieldDataCli> CFieldDataCli::Find(int fieldId)
-{
-    return MS2Ptr<CFieldDataCli>(dynamic_cast<CFieldDataCli*>((CFieldData*)CFieldData::FindField(fieldId)));
-}
-#endif
+// The global client has no second class for the client side: its image knows CFieldData only, there is no cast, and
+// Find is CFieldData::FindField itself (0x14029e1d0).
 #endif  // MS2_GMS2

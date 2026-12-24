@@ -11,6 +11,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/placeholder/cmainsystem.h"
 
+#ifdef MS2_GMS2
+#include <efd/ServiceManager.h>
+#endif  // MS2_GMS2
+
 bool IsNearlyEqual(float a, float b);                   // nearly equal
 float FUN_1409f25a0(float f);                           // sine
 

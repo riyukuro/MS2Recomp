@@ -347,6 +347,85 @@ template <> int XmlValueByName(TiXmlElement* pElem, const char* pszName, Unk_Dun
 
 #ifdef MS2_GMS2
 #include "ms2/commonfiles/xmlenumvalue_gms2.h"
+#include "ms2/placeholder/clockcriticalsection.h"
+
+// MS2_GMS2_LIB noinline ATL::CAtlArray<ItemEntity>::GrowBuffer
+
+// The destructors of these two trees call clear(): the range erase in _Tidy is expanded down to it.
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear
+template <> __forceinline void
+std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::_Tidy()
+{
+    clear();
+}
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned long, int, std::less<unsigned long>, std::allocator<std::pair<const unsigned long, int> >, false> >::clear
+template <> __forceinline void
+std::_Tree<std::_Tmap_traits<unsigned long, int, std::less<unsigned long>,
+                             std::allocator<std::pair<const unsigned long, int> >, false> >::_Tidy()
+{
+    clear();
+}
+// The erase by key still calls the range erase.
+template <> __declspec(noinline) std::map<unsigned long, int>::iterator
+std::_Tree<std::_Tmap_traits<unsigned long, int, std::less<unsigned long>,
+                             std::allocator<std::pair<const unsigned long, int> >, false> >::
+    erase(const_iterator first, const_iterator last)
+{
+    if (first == begin() && last == end()) {
+        clear();
+        return begin();
+    }
+    while (first != last)
+        erase(first++);
+    return iterator(first._Ptr, std::addressof(this->_Get_data()));
+}
+
+// The game's random generator (buffercryptmanager.cpp), 0x40 bytes.
+class Unk_Random
+{
+public:
+    explicit Unk_Random(int nSeed);                 // 0x1404376c0
+    ~Unk_Random() {}
+    unsigned int FUN_1407684c0();                   // 0x140437960 next integer
+private:
+    void* m_unk00[2];                               // +0x00
+    CLockCriticalSection m_lock;                    // +0x10
+};
+
+static __forceinline void SwapBoardNumbers(int* pLeft, int* pRight)
+{
+    int nTemp = *pLeft;
+    *pLeft = *pRight;
+    *pRight = nTemp;
+}
+
+static __forceinline void ShuffleBoardNumbers(ATL::CAtlArray<int>* pValues, Unk_Random* pRandom)
+{
+    int nCount = (int)pValues->GetCount();
+    for (int i = nCount - 1; i >= 1; --i)
+    {
+        int j = pRandom->FUN_1407684c0() % (i + 1);
+        if (i != j)
+            SwapBoardNumbers(&(*pValues)[i], &(*pValues)[j]);
+    }
+}
+
+// Common::FindElement<int>, expanded here: the index of the value or -1.
+static __forceinline int FindNumber(const ATL::CAtlArray<int>& numbers, const int& value)
+{
+    int count = (int)numbers.GetCount();
+    for (int i = 0; i < count; ++i)
+        if (numbers[i] == value)
+            return i;
+    return -1;
+}
+
+// The bingo board's shuffle: ShuffleWithSeed (buffercryptmanager.cpp), expanded in its only caller here.
+static __forceinline void ShuffleBoard(ATL::CAtlArray<int>* pValues, int nSeed)
+{
+    Unk_Random kRandom(nSeed);
+    ShuffleBoardNumbers(pValues, &kRandom);
+}
 #endif  // MS2_GMS2
 
 // Count-prefixed vector streaming.
@@ -618,6 +697,13 @@ void BlueMarbleEventContext::LoadSlots(TiXmlElement* pElem)
 MS2_REPLACE_METHOD(0x1403fc990, BlueMarbleEventContext, LoadSlots, 297, 0x14879088);
 #endif  // !MS2_GMS2
 
+
+#ifdef MS2_GMS2
+// The reward map's insertion is expanded completely here.
+// MS2_GMS2_LIB forceinline ATL::CRBTree<int, MS2Ptr<ItemEntity> >::Predecessor/1
+// MS2_GMS2_LIB forceinline ATL::CRBTree<int, MS2Ptr<ItemEntity> >::Find
+// MS2_GMS2_LIB forceinline ATL::CRBMap<int, MS2Ptr<ItemEntity> >::SetAt
+#endif  // MS2_GMS2
 // @0x1403fcac0
 void BlueMarbleEventContext::AddReward(int round, MS2Ptr<ItemEntity> spItem) { m_rewards.SetAt(round, spItem); }
 
@@ -1394,6 +1480,33 @@ bool CoupleDanceContext::LoadReward(TiXmlElement* pElem)
 }
 MS2_REPLACE_METHOD(0x140400c00, CoupleDanceContext, LoadReward, 1117, 0xE66847B2);
 
+
+#ifdef MS2_GMS2
+// The node path of each dance step (dot separated, from the dance root); expanded in its only caller here.
+__forceinline CString CoupleDanceStepName(int step)
+{
+    switch (step) {
+    case 0:
+        return "start";
+    case 1:
+        return "play.ready";
+    case 2:
+        return "play.select";
+    case 3:
+        return "play.waitResult";
+    case 4:
+        return "play.result.success";
+    case 5:
+        return "play.result.fail";
+    case 6:
+        return "end.normal";
+    case 7:
+        return "end.good";
+    default:
+        return "none";
+    }
+}
+#endif  // MS2_GMS2
 // @0x140401070
 bool CoupleDanceContext::LoadDance(TiXmlElement* pElem)
 {
@@ -2349,9 +2462,10 @@ int BingoContext::CountLines(__int64 seed, ATL::CAtlArray<int>& checked)
     ATL::CAtlArray<int> board;
     for (int n = 1; n <= kBoardSize * kBoardSize; n++)
         board.Add(n);
-    ShuffleWithSeed(&board, (unsigned)seed);
+    ShuffleWithSeed /*GMS2 ShuffleBoard*/(&board, (unsigned)seed);
     bool cells[kBoardSize][kBoardSize];
     for (size_t i = 0; i < board.GetCount(); i++) {
+#ifndef MS2_GMS2
         if (Common::FindElement<int>(checked, board[i]) == -1) {
             bool* row = cells[i % kBoardSize];
             row[i / kBoardSize] = false;
@@ -2359,6 +2473,12 @@ int BingoContext::CountLines(__int64 seed, ATL::CAtlArray<int>& checked)
             bool* row = cells[i % kBoardSize];
             row[i / kBoardSize] = true;
         }
+#else   // MS2_GMS2
+        if (FindNumber(checked, board[i]) == -1)
+            cells[i % kBoardSize][i / kBoardSize] = false;
+        else
+            cells[i % kBoardSize][i / kBoardSize] = true;
+#endif  // !MS2_GMS2
     }
     int lines = 0;
     for (int x = 0; x < kBoardSize; x++) {
@@ -2593,6 +2713,7 @@ MS2_REPLACE_METHOD(0x140407580, LongTermAttendGiftContext, Read, 1174, 0xE734B2E
 
 // ==== 0x140402080 .. 0x140407a20 continue above this line ====
 
+#ifndef MS2_GMS2
 // @0x140407a20
 // The CoupleDanceContext::Step node path (dot separated, from the dance root) of each dance step.
 CString CoupleDanceStepName(int step)
@@ -2619,6 +2740,7 @@ CString CoupleDanceStepName(int step)
     }
 }
 MS2_REPLACE(0x140407a20, CoupleDanceStepName, 406, 0x124427D1);
+#endif  // !MS2_GMS2
 
 // ==== COMDAT tail drivers (w203) ====
 // The exe lays this obj's COMDAT tail with the MS2Ptr<T>::Release/ReleaseImpl copies of every event context type and the

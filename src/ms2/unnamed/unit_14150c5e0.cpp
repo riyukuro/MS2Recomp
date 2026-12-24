@@ -19,6 +19,10 @@
 #include <NiSyncArgs.h>
 #include <NiTPointerMap.h>
 
+#ifdef MS2_GMS2
+#include <NiShaderFactory.h>
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees ----
 // The local player actor; only the position getter (vfunc 18) matters here.
 class Unk_ShActor

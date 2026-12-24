@@ -31,3 +31,28 @@ MS2_CHECK_OFFSET(CHeadEmotionAction, m_n18, 0x18);
 MS2_CHECK_OFFSET(CHeadEmotionAction, m_n1c, 0x1c);
 MS2_CHECK_OFFSET(CHeadEmotionAction, m_n20, 0x20);
 MS2_CHECK_OFFSET(CHeadEmotionAction, m_spD88, 0x28);
+
+#ifdef MS2_GMS2
+#include <egf/EntityID.h>
+
+// Only in the global client: a head action that turns the character's head to the nearest npc that has a look-at node.
+// Nothing in the image creates one. vfunc_1 = start, vfunc_2 = stop, vfunc_3 = find a target, vfunc_4 = has to stop,
+// vfunc_5 = the character's state does not allow it.
+class CHeadEmotionActionLookAtNPC : public CHeadEmotionAction
+{
+public:
+    CHeadEmotionActionLookAtNPC(MS2Ptr<Unk_PCD88> spManager);
+    virtual ~CHeadEmotionActionLookAtNPC();
+    virtual bool vfunc_1(int nObjectId, int nB, int nC);
+    virtual void vfunc_2();
+    virtual bool vfunc_3();
+    virtual bool vfunc_4();
+    virtual bool vfunc_5();
+    virtual void vfunc_6(double f);
+
+    MS2_LAYOUT_FRIEND;
+    egf::EntityID m_kTarget;              // +0x38
+};
+MS2_GMS2_CHECK_SIZE(CHeadEmotionActionLookAtNPC, 0x40);
+MS2_GMS2_CHECK_OFFSET(CHeadEmotionActionLookAtNPC, m_kTarget, 0x38);
+#endif  // MS2_GMS2

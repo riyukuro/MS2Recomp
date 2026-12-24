@@ -31,7 +31,11 @@ template CString Unk_SocketFormat<CString,unsigned long>(const char*,const CStri
 static CStringW s_forceLogin=L"forcelogin";
 static CStringW s_gameExit=L"gameexit";
 static CString s_marketSort[]={"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
+#ifndef MS2_GMS2
 class Unk_140659080 { public: void FUN_1401d42d0(); };
+#else   // MS2_GMS2
+#include "ms2/placeholder/cthread_startup.h"
+#endif  // !MS2_GMS2
 extern long g_socketThreads;
 long Increment(long*);   // C3: was Increment
 // MS2-FUNCTIONAL: equivalent control flow; local temporaries and cleanup code differ.
@@ -45,6 +49,78 @@ template<class T> T Unk_SocketMin(T a,T b) { return a<b?a:b; }
 void* FUN_140aadf80();
 class CLogString* GetLogString(); void Unk_AdditionalLog(class CLogString*,int,int,const wchar_t*);
 CStringW FUN_14016a730(const char*,int);
+
+#ifdef MS2_GMS2
+// The global client writes every socket message twice: to its own log and to the engine's log.
+#include "ms2_gms2_log.h"
+#include <efd/Helpers.h>
+extern void (*DAT_143b03490)(short, unsigned char, const char*);
+extern unsigned char DAT_1430c3b20;
+inline void gms2_SocketLog(CLogString* log, int level, int category, const wchar_t* text) { gms2_WriteLog(log, level, category, text, fmt::ArgList()); }
+#define MS2_GMS2_SOCKETLOG_FUN_14016a730(X, N) gms2_SocketLog(GetLogString(), 12, 19, FUN_14016a730(X, N)); if (DAT_143b03490) DAT_143b03490(1, DAT_1430c3b20, efd::LogHelper(X))
+#define Unk_AdditionalLog(LOG, LEVEL, CATEGORY, TEXT) MS2_GMS2_SOCKETLOG_##TEXT
+// the image has the thread start and the buffer setup in place
+unsigned __stdcall PreloadThreadEntry(void* context);
+__forceinline int CThread::Start(void* user, int priority, int suspended, unsigned stackSize, LPSECURITY_ATTRIBUTES attributes)
+{
+    Unk_140659080 startup;
+    memset(&startup, 0, sizeof(startup));
+    startup.owner = this;
+    startup.user = user;
+    startup.flags = suspended ? CREATE_SUSPENDED : 0;
+    startup.ready = CreateEventA(0, TRUE, FALSE, 0);
+    startup.resume = CreateEventA(0, TRUE, FALSE, 0);
+    startup.error = 0;
+    if (startup.ready == 0 || startup.resume == 0)
+    {
+        DWORD error = GetLastError();
+        if (startup.ready)
+            CloseHandle(startup.ready);
+        if (startup.resume)
+            CloseHandle(startup.resume);
+        SetLastError(error);
+        return 0;
+    }
+    unsigned id = 0;
+    m_thread = reinterpret_cast<HANDLE>(_beginthreadex(attributes, stackSize, PreloadThreadEntry, &startup, startup.flags | CREATE_SUSPENDED, &id));
+    if (m_thread == 0)
+    {
+        DWORD error = GetLastError();
+        CloseHandle(startup.ready);
+        CloseHandle(startup.resume);
+        SetLastError(error);
+        return 0;
+    }
+    m_threadId = id;
+    if (priority != 0)
+        SetThreadPriority(m_thread, priority);
+    ResumeThread(m_thread);
+    WaitForSingleObject(startup.ready, INFINITE);
+    CloseHandle(startup.ready);
+    if (startup.error != 0)
+    {
+        CloseHandle(m_thread);
+        m_thread = 0;
+        m_threadId = 0;
+        SetLastError(startup.error);
+        return 0;
+    }
+    if ((startup.flags & CREATE_SUSPENDED) != 0)
+        SuspendThread(m_thread);
+    SetEvent(startup.resume);
+    return 1;
+}
+// the text of a socket exception is copied in place by every handler of this file
+inline CString Exception::GetText() { return m_message; }
+inline CPacketBuffer* CPacketBuffer::FUN_140715000(int size, char* data, CPacketBuffer* parent)
+{
+    m_size = size;
+    m_data = data;
+    m_parent = parent;
+    return this;
+}
+inline __declspec(noinline) CPacketBuffer::CPacketBuffer(int size, char* data, CPacketBuffer* parent) { FUN_140715000(size, data, parent); }
+#endif  // MS2_GMS2
 class CStateService; extern int g_socketClosing;
 template<> CStateService* TSingleton<CStateService>::GetInstance();   // statemanager.cpp defines s_instance
 template<> class TSingleton<class CReconnectionManagerCli> { public: static class CReconnectionManagerCli* GetInstance(); };   // C3: was FUN_140e800e0 (real spec in reconnectionmanagercli.h)
@@ -58,7 +134,13 @@ public:
 class ReconnectionOptions   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     int GetValue(int);
+#else   // MS2_GMS2
+    int GetValue(int index) { return m_aValue[index]; }
+    char m_base[0x18];
+    int m_aValue[2];   // 0: keep a send history, 1: its limit
+#endif  // !MS2_GMS2
 };
 class CNetworkService* GetNetworkService();   // C3: was GetNetworkService
 class CNetworkService   // C3: member view for the former free stand-ins
@@ -134,6 +216,12 @@ class Unk_140d86260 { public:
     virtual void vfunc_52();
     virtual void vfunc_53();
     virtual void vfunc_54();
+
+#ifdef MS2_GMS2
+    virtual void GmsVfunc_55();   // three more slots, as in iclientplatform.h
+    virtual void GmsVfunc_56();
+    virtual void GmsVfunc_57();
+#endif  // MS2_GMS2
     virtual void vfunc_55();
     virtual void vfunc_56();
     virtual void vfunc_57();
@@ -152,15 +240,23 @@ CGameSocket::CGameSocket():m_packets(10),m_receiveQueue(10),m_sendQueue(10),m_lo
     m_state=Unk_SocketState::Closed; m_received=0; m_receiveBuffer=nullptr;
     m_sent=0; m_disconnect=0; m_specialConnect=0; m_retryPort=0; m_showErrors=0;
     m_sendQueue.RemoveAll(); m_packets.RemoveAll(); m_receiveQueue.RemoveAll();
+#ifndef MS2_GMS2
     m_out=new COutPacketBuffer; m_logger=new CPacketLogger; m_logger->Configure(true,true,false);
+#else   // MS2_GMS2
+    m_out=new COutPacketBuffer;   // no packet logger
+#endif  // !MS2_GMS2
 }
 // @0x141264960
 CGameSocket::~CGameSocket() { Close(); }
 // @0x141264a70
 void CGameSocket::vfunc_1(CSimpleSocket*,int error)
 {
+#ifndef MS2_GMS2
     Unk_LockGuard guard(m_lock);
     if(guard!=0) {} else {
+#else   // MS2_GMS2
+    if(Unk_LockGuard guard = m_lock) {} else {
+#endif  // !MS2_GMS2
         if(error==0) {
             if(m_specialConnect) {
                 int result=-1,last=-1; char buffer[1024];
@@ -185,8 +281,12 @@ void CGameSocket::vfunc_2(CSimpleSocket*,int error)
         if(error) throw Exception(error);
         for(;;) {
             {
+#ifndef MS2_GMS2
                 Unk_LockGuard guard(m_lock);
                 if(guard!=0) {} else {
+#else   // MS2_GMS2
+                if(Unk_LockGuard guard = m_lock) {} else {
+#endif  // !MS2_GMS2
                     m_state=Unk_SocketState::Connected;
                     if(m_receiveBuffer==NULL || m_receiveBuffer->GetSize()==m_received) {
                         m_receiveBuffer=CreateBuffer(0x5b4,Unk_SocketNew(0)); m_received=0;
@@ -297,8 +397,12 @@ void CGameSocket::ProcessPacket()
     int stopped=0;
     ATL::CAtlList<Unk_InPtr> ready(10);
     try {
+#ifndef MS2_GMS2
         Unk_LockGuard guard(m_lock);
         if(guard!=0) {} else {
+#else   // MS2_GMS2
+        if(Unk_LockGuard guard = m_lock) {} else {
+#endif  // !MS2_GMS2
             while(!m_receiveQueue.IsEmpty() && !stopped) {
                 Unk_BufferPtr buffer(m_receiveQueue.GetHead());
                 while(buffer.get()!=0 && !stopped) {
@@ -320,7 +424,7 @@ void CGameSocket::ProcessPacket()
                             else if(op==7) m_sequence=packet->ReadInt32();
                             else if(op==8) { int sequence=packet->ReadInt32(); framing.sequence=packet->ReadInt32(); m_sequence=sequence; }
                             ready.AddTail(packet);
-                            if(packet->FUN_141269940(m_receiveKey)!=0x9dd) stopped=1;
+                            if(packet->FUN_141269940(m_receiveKey)!=0x9dd /*GMS2 0xc*/) stopped=1;
                             buffer=m_receiveQueue.IsEmpty() ? Unk_BufferPtr(0) : Unk_BufferPtr(m_receiveQueue.GetHead());
                         }
                     }
@@ -335,7 +439,9 @@ void CGameSocket::ProcessPacket()
     if(stopped) PostMessageA(((efd::Win32PlatformService*)FUN_140aadf80())->GetWindowRef(),0x469,0,0);
     else for(POSITION pos=ready.GetHeadPosition();pos;ready.GetNext(pos)) {
         Unk_InPtr packet(ready.GetAt(pos)); ((class CNetworkService*)(void*)(((void*)GetNetworkService())))->QueueReceivedPacket(packet);
+#ifndef MS2_GMS2
         m_logger->LogReceive((unsigned short)packet->GetType(),*reinterpret_cast<Unk_LogInPacket*>(packet.get()));
+#endif  // !MS2_GMS2
     }
 }
 // @0x141266480
@@ -377,8 +483,12 @@ MS2_REPLACE_METHOD(0x141267000, CGameSocket, SetDisconnect, 91, 0x454E3B49);
 void CGameSocket::FlushSendQueue()
 {
     try {
+#ifndef MS2_GMS2
     Unk_LockGuard guard(m_lock);
     if(guard!=0) {} else {
+#else   // MS2_GMS2
+    if(Unk_LockGuard guard = m_lock) {} else {
+#endif  // !MS2_GMS2
         if((SOCKET)m_socket==0 || (SOCKET)m_socket==INVALID_SOCKET) return;
         for(;;) {
             if(!m_sendQueue.GetHeadPosition()) break;
@@ -421,18 +531,26 @@ MS2_REPLACE_METHOD(0x1412673f0, CGameSocket, GetSequence, 17, 0x116875E2);
 // @0x141267410
 void CGameSocket::FUN_141267410(COutPacket& packet)
 {
+#ifndef MS2_GMS2
     unsigned op=((class COutPacket*)(class COutPacket*)(&packet))->GetType();
+#endif  // !MS2_GMS2
     try {
     {
         Unk_LockGuard guard(m_lock);
         if(guard!=0) {} else {
+#ifndef MS2_GMS2
             (void)((!!(((class COutPacket*)(class COutPacket*)(&packet))->IsLoopback()==FALSE)) || (_wassert(L"oPacket.IsLoopback() == FALSE",_CRT_WIDE(MS2_THIS_FILE),496),0));
+#endif  // !MS2_GMS2
             ((class Unk_140d86260*)((void*)GetClientPlatform()))->vfunc_34(packet);
             unsigned key=m_sendKey; EncryptPacket(&packet,((class CNetworkService*)(void*)(((void*)GetNetworkService())))->GetConnectionState(),&key);
-            FUN_140710870(&packet,&m_sendQueue,0x9dd,&m_sendKey,0); Unk_RandomStep((int*)(&m_sendKey));
+            FUN_140710870(&packet,&m_sendQueue,0x9dd /*GMS2 0xc*/,&m_sendKey,0); Unk_RandomStep((int*)(&m_sendKey));
         }
     }
+#ifndef MS2_GMS2
     m_logger->LogSend(op,*reinterpret_cast<Unk_LogOutPacket*>(&packet)); FlushSendQueue();
+#else   // MS2_GMS2
+    FlushSendQueue();
+#endif  // !MS2_GMS2
     } catch(Exception& e) {
         DWORD code=e.GetCode();
         CString text=Unk_SocketFormat("Socket Send Exception : {0}({1})",e.GetText(),code);
@@ -453,7 +571,7 @@ MS2_REPLACE_METHOD(0x141267630, CGameSocket, GetHost, 68, 0x2A903A72);
 int CGameSocket::GetPort() { return m_port; }
 MS2_REPLACE_METHOD(0x141267680, CGameSocket, GetPort, 17, 0x04BB11AA);
 // @0x1412676a0
-void FUN_1412676a0(int error) { CUIService::GetInstance()->HideLoadingProgress(); FUN_140d73bc0(174,0,0,s_forceLogin); ((class Unk_140d86260*)((void*)GetClientPlatform()))->vfunc_58(174,error); }
+void FUN_1412676a0(int error) { CUIService::GetInstance()->HideLoadingProgress(); FUN_140d73bc0(174,0,0,s_forceLogin); ((class Unk_140d86260*)((void*)GetClientPlatform()))->vfunc_58(174 /*GMS2 173*/,error); }
 MS2_REPLACE(0x1412676a0, FUN_1412676a0, 118, 0x5BB614FD);
 // @0x141267720
 void FUN_141267720() { CUIService::GetInstance()->HideLoadingProgress(); ShowMessageBox(BlockFormat<int>(527,0),0,0,s_forceLogin); }

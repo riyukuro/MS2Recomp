@@ -341,7 +341,7 @@ void UIGamePadMenuDialog::SetMenuEnable(int nMenu, int nEnable)
 {
     int nId = GetGameMenuTable()->FindTopId(nMenu, (EGameMenuSet)GetMenuSet());
     if (MS2Ptr<ASDropdownMenu> spButton = GetMenuButton(GetMenuName(nId)))
-        spButton->Invoke("setMenuEnable", GetMenuName(nMenu), nEnable);
+        spButton->Invoke /*GMS2 InvokeHere*/("setMenuEnable", GetMenuName(nMenu), nEnable);
     else
         m_enable.SetAt(reinterpret_cast<const EMenuKey&>(nMenu), nEnable);
 }

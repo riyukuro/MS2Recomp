@@ -140,6 +140,19 @@ MS2Ptr<CMsgBoxData> CreateMessageBox(int, CStringW, void*, CStringW);
 void FUN_14151f150(MS2Ptr<CMsgBoxData>);
 class ASDialog : public ASDisplayObject {};
 namespace Common { template <class T> int FindElement(const ATL::CAtlArray<T>& arr, const T& v); }
+
+#ifdef MS2_GMS2
+namespace Common
+{
+template <class T> __forceinline int FindElementHere(const ATL::CAtlArray<T>& arr, const T& v)   // FindElement where it is expanded
+{
+    for (int i = 0; i < (int)arr.GetCount(); i++)
+        if (arr[i] == v)
+            return i;
+    return -1;
+}
+}
+#endif  // MS2_GMS2
 MS2Ptr<CMsgBoxData> FUN_140d73f20(CStringW, int);
 void ShowSystemNotice(const CStringW&, int, int);
 void ShuffleWithSeed(ATL::CAtlArray<int>*, int);
@@ -761,7 +774,7 @@ void UIBingoEventDialog::FUN_140bb1580()
             continue;
         MS2Ptr<ASMovieClip> shown(0);
         MS2Ptr<ASMovieClip> hidden(0);
-        if (Common::FindElement<int>(m_called, nValue) != -1)
+        if (Common::FindElement /*GMS2 FindElementHere*/<int>(m_called, nValue) != -1)
         {
             shown = clip->FUN_1409b4560("m_textFieldToday");
             hidden = clip->FUN_1409b4560("m_textField");
@@ -778,7 +791,7 @@ void UIBingoEventDialog::FUN_140bb1580()
         MS2Ptr<ASTextField> text = shown->FUN_1409b4620("textField");
         if (text.get() != 0)
             BINGO_TEXT(text)->SetTextA(StringFormat<int>("{0}", nValue));
-        if (Common::FindElement<int>(m_checked, nValue) == -1)
+        if (Common::FindElement /*GMS2 FindElementHere*/<int>(m_checked, nValue) == -1)
         {
             clip->vfunc_15("nor");
             BINGO_CLIP(clip)->FUN_1422c2a70(BingoParamsDelegate(this, &UIBingoEventDialog::OnClickCell), IntToUserData(i));
@@ -932,7 +945,7 @@ void UIBingoEventDialog::FUN_140bb2720()
         if (button == 0)
             continue;
         int nIndex = i;
-        if (Common::FindElement<int>(m_received, nIndex) != -1)
+        if (Common::FindElement /*GMS2 FindElementHere*/<int>(m_received, nIndex) != -1)
             panel->vfunc_15("received");
         else if (nLines < i + 1)
         {
@@ -1107,12 +1120,12 @@ void UIBingoEventDialog::FUN_140bb3bd0()
         }
         else if (m_state == 1)
         {
-            if (Common::FindElement<int>(m_called, nValue) == -1)
+            if (Common::FindElement /*GMS2 FindElementHere*/<int>(m_called, nValue) == -1)
             {
                 BINGO_CLIP(clip)->SetEnabled(0);
                 blind->vfunc_4(true);
             }
-            else if (Common::FindElement<int>(m_checked, nValue) != -1)
+            else if (Common::FindElement /*GMS2 FindElementHere*/<int>(m_checked, nValue) != -1)
             {
                 BINGO_CLIP(clip)->SetEnabled(0);
                 blind->vfunc_4(true);
@@ -1125,7 +1138,7 @@ void UIBingoEventDialog::FUN_140bb3bd0()
         }
         else if (m_state == 2)
         {
-            if (Common::FindElement<int>(m_checked, nValue) != -1)
+            if (Common::FindElement /*GMS2 FindElementHere*/<int>(m_checked, nValue) != -1)
             {
                 BINGO_CLIP(clip)->SetEnabled(0);
                 blind->vfunc_4(true);
@@ -1192,7 +1205,7 @@ void UIBingoEventDialog::CalcCompletedLines(ATL::CAtlArray<bool>& lines, ATL::CA
     size_t nLine = 0;
     for (size_t i = 0; i < m_board.GetCount(); i++)
     {
-        if (Common::FindElement<int>(checked, m_board[i]) == -1)
+        if (Common::FindElement /*GMS2 FindElementHere*/<int>(checked, m_board[i]) == -1)
             grid[i / 5][i % 5] = false;
         else
             grid[i / 5][i % 5] = true;

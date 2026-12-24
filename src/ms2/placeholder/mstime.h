@@ -42,13 +42,13 @@ public:
     bool operator<=(const CMsTime&) const /*GMS2 const throw()*/;                          // 0x1406c4cc0
     bool operator>=(const CMsTime&) const /*GMS2 const throw()*/;                          // 0x1406c4d20
     bool IsNull() const;                                            // 0x1406c4d80 (GetTime() == 0)
-    int GetYear() const;                                            // 0x1406c4dc0
-    int GetMonth() const;                                           // 0x1406c4e30
-    int GetDay() const;                                             // 0x1406c4ea0
-    int GetHour() const;                                            // 0x1406c4f10
-    int GetMinute() const;                                          // 0x1406c4f80
-    int GetSecond() const;                                          // 0x1406c4ff0
-    int GetDayOfWeek() const;                                       // 0x1406c5060
+    int GetYear() const /*GMS2 const throw()*/;                                            // 0x1406c4dc0
+    int GetMonth() const /*GMS2 const throw()*/;                                           // 0x1406c4e30
+    int GetDay() const /*GMS2 const throw()*/;                                             // 0x1406c4ea0
+    int GetHour() const /*GMS2 const throw()*/;                                            // 0x1406c4f10
+    int GetMinute() const /*GMS2 const throw()*/;                                          // 0x1406c4f80
+    int GetSecond() const /*GMS2 const throw()*/;                                          // 0x1406c4ff0
+    int GetDayOfWeek() const /*GMS2 const throw()*/;                                       // 0x1406c5060
     struct tm* GetLocalTm(struct tm* ptm) const;                    // 0x1406c50d0
     __time64_t MakeTime(struct tm* ptm);                            // 0x1406c51d0 (_mkgmtime64)
     static bool IsTimeZoneSet();                                    // 0x1406c5200

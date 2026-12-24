@@ -219,6 +219,11 @@ CStringW FormatPosition(const Vector3& pos)
 }
 MS2_REPLACE(0x140B8F730, FormatPosition, 94, 0x071B2F6A);
 
+#ifdef MS2_GMS2
+// The image calls it here.
+template <> bool ATL::CAtlArray<CStringW>::SetCount(size_t nNewSize, int nGrowBy);
+#endif  // MS2_GMS2
+
 // A digit string split into digit groups of the client language (four digits for Korean: man / eok / jo) and
 // formatted with the "s_number_string_<mask>" key, the mask having a bit per non-zero group. Short numbers get the
 // plain comma grouping.

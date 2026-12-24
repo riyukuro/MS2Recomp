@@ -208,6 +208,10 @@ class CLogString;
 // Registry of every Object (filled by Value<T>::Value through Constants::Register).
 static ATL::CAtlArray<Common::Constants::Object*> s_objects;                             // @0x1400b59f0 (DAT_143aad0f0)
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline ATL::CRBMap<CStringA, CStringA>::Lookup/2
+#endif  // MS2_GMS2
+
 namespace Common {
 
 // ---- Object -------------------------------------------------------------------------------------------------------

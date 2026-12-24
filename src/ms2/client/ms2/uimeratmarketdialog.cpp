@@ -650,6 +650,65 @@ void FUN_1418bee30(ASObj* pObj, int nMax);                                  // t
 __int64 GetRedMeratBalance();                                                    // the red merat
 __int64 GetMeratBalance();                                                    // the blue merat
 
+#ifdef MS2_GMS2
+// Written into the caller by the image, beside the functions of their own further down
+__forceinline void UIMeratMarketDialog::AddSearchItemHere(ASDataProvider& provider, const CStringW& strLabel, int nTab)
+{
+    ASObj item(2);
+    item.SetWStringMember("label", strLabel);
+    item.SetIntMember(s_strTabIndex, nTab);
+    provider.PushValue(Scaleform::GFx::Value(item.GetValue()));
+}
+
+__forceinline void UIMeratMarketDialog::AddJobItemHere(ASArray& list, const CStringW& strLabel, int nJob)
+{
+    ASObj item(2);
+    item.SetWStringMember("label", strLabel);
+    item.SetIntMember(s_strJobCode, nJob);
+    list.PushValue(Scaleform::GFx::Value(item.GetValue()));
+}
+
+__forceinline void UIMeratMarketDialog::BuildSearchProviderHere(ASDataProvider& provider)
+{
+    bool bRed = IsRedMeratEnabled();
+    bool bUgc = IsUgcMarketEnabled();
+    bool bBlue = FUN_1406a56f0();
+    AddSearchItemHere(provider, L"$s_meratmarket_dropdown_search_all", 0);
+    if (bBlue)
+        AddSearchItemHere(provider, L"$s_meratmarket_dropdown_search_blue", 1);
+    if (bRed)
+        AddSearchItemHere(provider, L"$s_meratmarket_dropdown_search_red", 2);
+    if (bUgc)
+        AddSearchItemHere(provider, L"$s_meratmarket_dropdown_search_designers", 3);
+}
+
+__forceinline void UIMeratMarketDialog::BuildJobListHere(ASArray& list, int nSelectedJob, int& nSelectedIndex)
+{
+    ATL::CAtlArray<int> jobs;
+    FUN_140222be0(reinterpret_cast<ATL::CAtlArray<Unk_LevelEntry>&>(jobs));
+    int nMyJob = 200;
+    PC* pPC = static_cast<PC*>(WorldService::GetInstance()->GetLocalPlayer());
+    if (pPC != 0)
+        nMyJob = pPC->GetJobGroupId();
+    nSelectedIndex = 0;
+    AddJobItemHere(list, L"$s_blackmarket_dropdown_joball", 200);
+    size_t nCount = jobs.GetCount();
+    size_t nIndex = list.GetLength();
+    for (size_t i = 0; i < nCount; i++)
+    {
+        int nJob = jobs[i];
+        if (nJob == 0 || nJob == 1)
+            continue;
+        CStringW strText = TSingleton<CStringTable>::GetInstance()->FUN_141811980(6, TSingleton<JobTable>::GetInstance()->GetSubJob1(nJob));
+        CStringW* pName = &strText;
+        AddJobItem(list, *pName, nJob);
+        if (nJob == nSelectedJob)
+            nSelectedIndex = (int)nIndex;
+        nIndex++;
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x1412e9210
 void UIMeratMarketDialog::OnLoadComplete()
 {
@@ -716,7 +775,7 @@ void UIMeratMarketDialog::OnLoadComplete()
         if (bRed)
             data.SetWStringMember("redMerat", FUN_1409404f0(GetRedMeratBalance()));
         ASDataProvider search(2);
-        BuildSearchProvider(search);
+        BuildSearchProvider /*GMS2 BuildSearchProviderHere*/(search);
         data.FUN_1409adbe0("dpDropDownSearch", Scaleform::GFx::Value(search.GetValue()));
         data.SetWStringMember("blueMerat", FUN_1409404f0(GetMeratBalance()));
         data.SetWStringMember("notice", ((CMeratMarketMan*)GetMeratMarketMan())->GetMarketNotice());
@@ -3164,9 +3223,9 @@ void UIMeratMarketDialog::AddTab(ASArray& tabs, const CStringA& strName, const C
 {
     ASObj tab(2);
     if (strClsName.IsEmpty())
-        tab.FUN_1409c0dc0("clsName", "UIMeratMarketDialog_tab");
+        tab.FUN_1409c0dc0 /*GMS2 tab.PutString*/("clsName", "UIMeratMarketDialog_tab");
     else
-        tab.SetStringMember /*GMS2 tab.PutString*/("clsName", strClsName);
+        tab.SetStringMember("clsName", strClsName);
     tab.SetStringMember("name", strName);
     tab.SetWStringMember("label", strLabel);
     tab.SetStringMember("tooltip", strTooltip);
@@ -3273,7 +3332,7 @@ void UIMeratMarketDialog::BuildSearchProvider(ASDataProvider& provider)
 }
 
 // @0x1412fcee0
-void /*GMS2 __forceinline void*/ UIMeratMarketDialog::BuildJobList(ASArray& list, int nSelectedJob, int& nSelectedIndex)
+void UIMeratMarketDialog::BuildJobList(ASArray& list, int nSelectedJob, int& nSelectedIndex)
 {
     ATL::CAtlArray<int> jobs;
     FUN_140222be0(reinterpret_cast<ATL::CAtlArray<Unk_LevelEntry>&>(jobs));
@@ -3357,7 +3416,7 @@ void UIMeratMarketDialog::FillJobDropDown(ASObj& data, bool bUseMyJob, int nJob)
         if (pPC != 0)
             nJob = pPC->GetJobGroupId();
     }
-    BuildJobList(list, nJob, nSelected);
+    BuildJobList /*GMS2 BuildJobListHere*/(list, nJob, nSelected);
     data.FUN_1409adbe0("dpDropDownJob", Scaleform::GFx::Value(list.GetValue()));
     data.SetIntMember("dpDropDownJobSelectedIndex", nSelected);
 }
@@ -6268,7 +6327,7 @@ void UIMeratMarketDialog::SetCollectState(int nId, __int64 nCount)
         {
             MS2Ptr<AScript> spPage = GetPage(4);
             if (spPage.get() != 0)
-                reinterpret_cast<Unk_RsScript*>(spPage.operator->())->FUN_14129cce0("changeCollectState", nId, strCount);
+                reinterpret_cast<Unk_RsScript /*GMS2 AScript*/*>(spPage.operator->())->FUN_14129cce0 /*GMS2 InvokeHere*/("changeCollectState", nId, strCount);
         }
     }
 }

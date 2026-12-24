@@ -34,6 +34,11 @@ int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FU
 
 typedef ATL::CRBMap<int, CUserConditionEventData::Ptr> Unk_UceMap;
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CRBTree<int, MS2Ptr<CUserConditionEventData> >::Find
+// MS2_GMS2_LIB noinline ATL::CRBTree<int, MS2Ptr<CUserConditionEventData> >::RemoveAll
+#endif  // MS2_GMS2
+
 // ---- unrecovered helpers ----
 
 CString GetXmlPath(const CString& strDir, const CString& strFile);       // Table/<file>

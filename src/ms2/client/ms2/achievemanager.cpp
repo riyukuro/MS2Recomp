@@ -850,7 +850,15 @@ void CAchieveUIData::LoadDesc()
         pUI->m_strComplete = strComplete;
         pUI->m_strManualDesc = strManualDesc;
         pUI->m_strManualComplete = strManualComplete;
+#ifndef MS2_GMS2
         if (Unk_LockGuard guard = s_lockTables) {} else
+#else   // MS2_GMS2
+        if (Unk_LockGuard guard = s_lockTables)
+        {
+            __assume(0);
+        }
+        else
+#endif  // !MS2_GMS2
         {
             s_mapUIData.SetAt(pUI->m_nId, pUI);
         }
@@ -882,7 +890,15 @@ void CAchieveUIData::LoadSpecialReward()
         pDesc->m_strNotifyString = FUN_1401bf530(pElem, "specialNotifyString", CStringW(L""));
         TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectWords(pDesc->m_strSpecialDesc);
         TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectWords(pDesc->m_strNotifyString);
+#ifndef MS2_GMS2
         if (Unk_LockGuard guard = s_lockTables) {} else
+#else   // MS2_GMS2
+        if (Unk_LockGuard guard = s_lockTables)
+        {
+            __assume(0);
+        }
+        else
+#endif  // !MS2_GMS2
         {
             s_mapSpecial.SetAt((ULONGLONG)nId << 32 | (__int64)nGrade, pDesc);
         }

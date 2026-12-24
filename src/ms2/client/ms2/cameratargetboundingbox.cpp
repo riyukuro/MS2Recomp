@@ -21,6 +21,10 @@
 #undef min
 #undef max
 #include <NxVec3.h>       // C3: NxVec3 locals (was Unk_CtbVec3)
+
+#ifdef MS2_GMS2
+#include <NxPhysics.h>    // NxCreateBox, NxBoxContainsPoint: inline there
+#endif  // MS2_GMS2
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 

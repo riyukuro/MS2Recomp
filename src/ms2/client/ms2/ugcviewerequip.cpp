@@ -119,7 +119,15 @@ public:
 // Textures of the preview files and the format helper strings.
 int SaveTextureTemplate(NiTexture* pTexture, int nItemId, int nKind, CStringW& strOut); // the texture fits the item mesh (0 = yes)
 int SaveTextureBannerTemplate(NiTexture* pTexture, int nBannerId, CStringW& strOut);
+#ifndef MS2_GMS2
 CString FUN_1411c0aa0(const char* szText);                  // a text without arguments
+#else   // MS2_GMS2
+CString Unk_SocketFormat(const char* szFormat, const fmt::ArgList& args);
+inline CString FUN_1411c0aa0(const char* szText)
+{
+    return Unk_SocketFormat(szText, fmt::ArgList());
+}
+#endif  // !MS2_GMS2
 #ifndef MS2_GMS2
 NiTexturePtr LoadUgcTexture(const CStringW& strPath, int nSize, bool bFlag);  // the texture of an image file (null on error)
 #else   // MS2_GMS2

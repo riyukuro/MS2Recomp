@@ -562,7 +562,7 @@ void UIMailListDialog::SetMailInfo(__int64 nMailId)
                 }
             }
         }
-        m_30->Invoke("setMailInfo", info);
+        m_30->Invoke /*GMS2 InvokeHere*/("setMailInfo", info);
     }
 }
 MS2_REPLACE_METHOD(0x1419E5A10, UIMailListDialog, SetMailInfo, 1959, 0xC519097B); // SetMailInfo
@@ -1527,7 +1527,7 @@ int UIMailSendDialog::vfunc_74(int nMsg, void* p2, void* p3)
             }
         }
     }
-    spInput->Invoke("setCandidates", candidates);
+    spInput->Invoke /*GMS2 InvokeHere*/("setCandidates", candidates);
     return 0;
 }
 MS2_REPLACE_METHOD(0x1419ec7c0, UIMailSendDialog, vfunc_74, 937, 0x10F4EE17); // UIMailSendDialog::vfunc_74
@@ -1572,7 +1572,7 @@ void UIMailSendDialog::SetReplyData()
             data.SetWStringMember("title", CStringW(strTitle));
             data.SetWStringMember("content", CStringW(strContent));
         }
-        pDlg->Invoke("setData", data);
+        pDlg->Invoke /*GMS2 InvokeHere*/("setData", data);
     }
 }
 MS2_REPLACE_METHOD(0x1419ecbf0, UIMailSendDialog, SetReplyData, 1036, 0x5596C3DA); // SetReplyData

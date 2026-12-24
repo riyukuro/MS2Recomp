@@ -52,10 +52,17 @@ class PCBase { public: void* FUN_14166d240(); };   // C3: member view (pcbase.h,
 // The camera option row held by the game context (+0x154 rotation, +0x23c distance).
 struct Unk_CameraOption
 {
+#ifndef MS2_GMS2
     char m_pad_000[0x154];
     float m_154;
     char m_pad_158[0x23c - 0x158];
     float m_23c;
+#else   // MS2_GMS2
+    char m_pad_000[0x94];
+    float m_23c;
+    char m_pad_098[0x9c - 0x98];
+    float m_154;
+#endif  // !MS2_GMS2
 };
 
 // The game context (FUN_1403ed2d0).
@@ -230,14 +237,24 @@ void CTargetCameraMode::vfunc_8(double fTime)
             float fPosMove = GetPlanarDistance(ptPrevPos, ptPos);
             if (fTargetMove > fPosMove)
                 ++nLoop;
+#ifndef MS2_GMS2
             if (m_50 < m_58 || m_54 + m_b4 < m_50)
             {
                 if ((0.0f < m_84 && m_54 + m_b4 < m_50) || (0.0f > m_84 && m_50 < m_58))
+#else   // MS2_GMS2
+            if (m_50 < m_58 || m_50 > m_54 + m_b4)
+            {
+                if ((0.0f < m_84 && m_50 > m_54 + m_b4) || (0.0f > m_84 && m_50 < m_58))
+#endif  // !MS2_GMS2
                     FUN_14183bfd0(ptPos, ptRot, ptTarget, false);
                 else
                     FUN_14183bfd0(ptPos, ptRot, ptTarget, true);
             }
+#ifndef MS2_GMS2
             else if (m_50 >= m_58 && m_54 + m_b4 >= m_50)
+#else   // MS2_GMS2
+            else if (m_50 >= m_58 && m_50 <= m_54 + m_b4)
+#endif  // !MS2_GMS2
             {
                 FUN_14183bfd0(ptPos, ptRot, ptTarget, true);
             }
@@ -287,7 +304,11 @@ void CTargetCameraMode::vfunc_8(double fTime)
                 ptPos.x = m_50 * FUN_1409f25a0(m_68) + ptCenter.x;
                 ptPos.y = m_50 * FUN_1409f2310(m_68) + ptCenter.y;
                 ptPos.z = m_50 * FUN_1409f2310(m_6c) + ptCenter.z;
+#ifndef MS2_GMS2
                 if (m_50 > m_58 && m_54 + m_b4 > m_50)
+#else   // MS2_GMS2
+                if (m_50 > m_58 && m_50 < m_54 + m_b4)
+#endif  // !MS2_GMS2
                 {
                     m_d8.m_pos = ptPos;
                     ptRot = CCameraMode::FUN_140afdd40(ptCenter, m_d8.m_pos, g_143a08cf8);
@@ -310,6 +331,7 @@ MS2_REPLACE_METHOD(0x14183a560, CTargetCameraMode, vfunc_8, 3332, 0x40364A33);
 void CTargetCameraMode::vfunc_9()
 {
     Vector3 ptMove = g_143b01a60;
+#ifndef MS2_GMS2
     if (((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(5, true, 0) && ((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, true, 0))
         ptMove.z = 1.0f;
     else if (((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(6, true, 0) && ((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, true, 0))
@@ -318,15 +340,18 @@ void CTargetCameraMode::vfunc_9()
         ptMove.y = -1.0f;
     else if (((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(8, true, 0) && ((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, true, 0))
         ptMove.y = 1.0f;
+#endif  // !MS2_GMS2
     Unk_LocalPlayer* pPlayer = ((Unk_LocalPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer && reinterpret_cast<Unk_PCMove*>(((PCBase*)pPlayer)->FUN_14166d240())->IsActionKeyDown(300008))
         ptMove.x = 1.0f;
     else if (pPlayer && reinterpret_cast<Unk_PCMove*>(((PCBase*)pPlayer)->FUN_14166d240())->IsActionKeyDown(300009))
         ptMove.x = -1.0f;
+#ifndef MS2_GMS2
     if (((class CInputKeyHandler*)FUN_14025e7c0())->WasKeyPressed(0x14, true, 0) && ((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, true, 0))
         vfunc_18(m_60 + 5.0f, m_64 + 5.0f);
     else if (((class CInputKeyHandler*)FUN_14025e7c0())->WasKeyPressed(0x15, true, 0) && ((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, true, 0))
         vfunc_18(m_60 - 5.0f, m_64 - 5.0f);
+#endif  // !MS2_GMS2
     TSingleton<CameraMgr>::GetInstance()->FUN_140a38d90(ptMove);
 }
 MS2_REPLACE_METHOD(0x14183b270, CTargetCameraMode, vfunc_9, 758, 0x07F55314);

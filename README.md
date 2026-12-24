@@ -42,33 +42,33 @@ Shares and totals of the last full count (regenerated on each publish together w
 <!-- progress:start -->
 | Share of | Functions | Matched, by count | Matched, by bytes | With the same code as main, by count | by bytes |
 |---|---:|---:|---:|---:|---:|
-| the whole exe | 71,014 | 45,919 (64.7%) | 44.6% | 85.5% | 60.5% |
-| the game code in it | 39,817 | 33,015 (82.9%) | 62.6% | 84.0% | 63.1% |
-| the functions compiled here | 56,706 | 51,606 (91.0%) | 71.0% | | |
-| the same, built from this public tree | 56,706 | 51,600 (91.0%) | 70.1% | | |
+| the whole exe | 71,014 | 47,302 (66.6%) | 47.7% | 87.4% | 63.6% |
+| the game code in it | 39,817 | 34,326 (86.2%) | 68.3% | 87.3% | 68.8% |
+| the functions compiled here | 58,442 | 54,532 (93.3%) | 75.5% | | |
+| the same, built from this public tree | 58,442 | 54,524 (93.3%) | 74.6% | | |
 
 By area of the whole exe, every percentage a share of the functions of its row, by count:
 
 | Area | Functions | Matched | Same code as main | Both |
 |---|---:|---:|---:|---:|
-| Game · ms2 | 38,455 | 31,121 (80.9%) | 1,278 (3.3%) | 84.3% |
-| Runtime & middleware | 12,481 | 9,414 (75.4%) | 2,339 (18.7%) | 94.2% |
-| Gamebryo engine | 11,301 | 3,546 (31.4%) | 6,790 (60.1%) | 91.5% |
-| Game framework · egf | 4,417 | 938 (21.2%) | 2,416 (54.7%) | 75.9% |
-| Libraries | 2,117 | 182 (8.6%) | 1,373 (64.9%) | 73.5% |
-| Foundation | 2,243 | 718 (32.0%) | 577 (25.7%) | 57.7% |
-| **Total** | **71,014** | 45,919 (64.7%) | 14,773 (20.8%) | 85.5% |
-| *Built, not matched yet* | 4,933 | | | |
-| *Not matched and not built* | 5,389 | | | |
+| Game · ms2 | 38,466 | 32,436 (84.3%) | 1,275 (3.3%) | 87.6% |
+| Runtime & middleware | 12,481 | 9,425 (75.5%) | 2,339 (18.7%) | 94.3% |
+| Gamebryo engine | 11,303 | 3,573 (31.6%) | 6,787 (60.0%) | 91.7% |
+| Game framework · egf | 4,404 | 951 (21.6%) | 2,412 (54.8%) | 76.4% |
+| Libraries | 2,117 | 183 (8.6%) | 1,374 (64.9%) | 73.5% |
+| Foundation | 2,243 | 734 (32.7%) | 577 (25.7%) | 58.4% |
+| **Total** | **71,014** | 47,302 (66.6%) | 14,764 (20.8%) | 87.4% |
+| *Built, not matched yet* | 3,760 | | | |
+| *Not matched and not built* | 5,188 | | | |
 
 What the shares stand for:
 
 - *The whole exe* is the list of functions in `gms2/map/functions.tsv`, *the game code* the functions of it that belong to the game and not to the engine or a library (the table by area groups them as on `main`, so its game rows have other totals). Large functions are harder to match than small ones, so the shares by bytes are lower.
-- *The functions compiled here* are those in the 1,728 source files this branch compiles, so their share says nothing about the rest of the exe. 5,792 of them, mostly small ones, are not in the list of the whole exe.
-- *Built from this public tree* 51,600 functions match, 6 fewer than in our count. Those 6 need the key names of texts, special abilities and skill effects, which are not published.
-- 5,468 of the 56,706 compiled functions were paired because their code is equal, so they match by selection. Without them 46,242 of 51,238 match (90.2%).
-- 251 of the 51,606 matched functions have equal bytes but one call or global in them goes to another place than in the exe.
-- 6,619 of the 51,606 matched functions are initializers of static objects. Many of these have the same code, so the bytes do not say which is which. They are matched by their place in the exe's table of initializers and by the data they set up, not by their own code alone.
+- *The functions compiled here* are those in the 1,734 source files this branch compiles, so their share says nothing about the rest of the exe. 7,354 of them, mostly small ones, are not in the list of the whole exe.
+- *Built from this public tree* 54,524 functions match, 8 fewer than in our count. Those 8 need the key names of texts, special abilities, skill effects and skill conditions, which are not published.
+- 5,471 of the 58,442 compiled functions were paired because their code is equal, so they match by selection. Without them 49,093 of 52,971 match (92.7%).
+- 216 of the 54,532 matched functions have equal bytes but one call or global in them goes to another place than in the exe.
+- 6,619 of the 54,532 matched functions are initializers of static objects. Many of these have the same code, so the bytes do not say which is which. They are matched by their place in the exe's table of initializers and by the data they set up, not by their own code alone.
 <!-- progress:end -->
 
 How this is counted: a function is matched when every byte of our object code equals the original, with addresses compared by the name
@@ -116,10 +116,9 @@ export GMS2_EXE=/path/to/MapleStory2.exe
 ```
 
 The maps of string and feature ids are not published. You make them from your own client, once, with `idmaps.py --make`; it reads the
-client file and writes the two tables to `gms2/map/`. The key names of texts, item options, special abilities and skill effects are not
-published either; without them five source files lack table rows, and six of the functions matched above do not match. The numbers were
-counted with all of these. The sources here are newer than the count: work done while it ran is
-included and not yet in the numbers, so a compare of your own can differ from `gms2/progress/`.
+client file and writes the two tables to `gms2/map/`. The key names of texts, item options, special abilities, skill effects
+and skill conditions are not published either; without them six source files lack table rows, and eight of the functions matched above do
+not match. The numbers were counted with all of these, from the sources of this release.
 
 When the client is missing, is another version or cannot be read, the tool says which and stops. [`gms2/README.md`](gms2/README.md)
 has the details.

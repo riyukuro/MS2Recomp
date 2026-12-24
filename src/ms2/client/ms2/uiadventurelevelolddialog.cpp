@@ -369,7 +369,7 @@ void UIAdventureLevelOldDialog::FillAbilityList()
                 bLock = true;
         }
         ASObj obj(2);
-        obj.SetMemberUInt("id", pAbility->m_0);
+        obj.SetMemberUInt /*GMS2 obj.PutUInt*/("id", pAbility->m_0);
         obj.SetBoolMember("isLock", bLock);
         obj.SetStringMember("imgPath", spAttr->GetIcon());
         obj.SetMemberFloat("abilityStatus", ((class CAdventureLevelAbility*)(pAbility))->GetPercent(pPlayer->vfunc_141()));

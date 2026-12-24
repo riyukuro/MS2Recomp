@@ -145,6 +145,11 @@ class Unk_AttendTable
 {
 public:
     __int64 FUN_140c5af20(int nRow, unsigned nEventId, const __int64& nDefault);
+
+#ifdef MS2_GMS2
+    __int64 FUN_140c5af20Here(int nRow, unsigned nEventId, const __int64& nDefault);   // the two readers, expanded
+    __int64 GetValueHere(int nRow, unsigned nEventId, const __int64& nDefault);
+#endif  // MS2_GMS2
 private:
     void* m_pad_00;
     void* m_pad_08;
@@ -152,6 +157,36 @@ private:
     GameEventUserValue::VariableMap m_map;                  // +0x18
 };
 extern GameEventUserValue DAT_143ab2fc0;   // userproxy.cpp
+
+#ifdef MS2_GMS2
+__int64 ParseInt64W(const CStringW& str);
+__forceinline __int64 ReadStoredId(GameEventVariable* pValue, const __int64& nDefault)
+{
+    CMsTime now(GetServerTime());
+    return pValue->m_time <= now ? nDefault : (__int64)ParseUInt64W(pValue->m_value);
+}
+__forceinline __int64 ReadStoredNumber(GameEventVariable* pValue, const __int64& nDefault)
+{
+    CMsTime now(GetServerTime());
+    return pValue->m_time <= now ? nDefault : ParseInt64W(pValue->m_value);
+}
+__forceinline __int64 Unk_AttendTable::FUN_140c5af20Here(int nRow, unsigned nEventId, const __int64& nDefault)
+{
+    GameEventVariable::Key key(nRow, nEventId);
+    GameEventUserValue::VariablePtr spValue;
+    if (m_map.Lookup(key, spValue))
+        return ReadStoredId(spValue.operator->(), nDefault);
+    return nDefault;
+}
+__forceinline __int64 Unk_AttendTable::GetValueHere(int nRow, unsigned nEventId, const __int64& nDefault)
+{
+    GameEventVariable::Key key(nRow, nEventId);
+    GameEventUserValue::VariablePtr spValue;
+    if (m_map.Lookup(key, spValue))
+        return ReadStoredNumber(spValue.operator->(), nDefault);
+    return nDefault;
+}
+#endif  // MS2_GMS2
 #define g_attendTable (*(Unk_AttendTable*)&DAT_143ab2fc0)   // C3: was extern Unk_AttendTable g_attendTable
 // C3: the DT / level reads are the real GameEventUserValue::GetValue<__int64> (0x140be8f80) on DAT_143ab2fc0
 
@@ -548,11 +583,15 @@ int UIBurningEventWidgetDialog::vfunc_85(ASObj& rObj)
             continue;
         }
         __int64 nDefault = 0;
-        __int64 nValue = g_attendTable.FUN_140c5af20(2000, spContext->m_eventId, nDefault);
+        __int64 nValue = g_attendTable.FUN_140c5af20 /*GMS2 g_attendTable.FUN_140c5af20Here*/(2000, spContext->m_eventId, nDefault);
         if (nValue != Unk_EwBurningKey(pSelf))
             continue;
         __int64 nDefaultDT = 0;
+#ifndef MS2_GMS2
         __int64 nDT = DAT_143ab2fc0.GetValue(0x7d2, spContext->m_eventId, nDefaultDT);
+#else   // MS2_GMS2
+        __int64 nDT = g_attendTable.GetValueHere(0x7d2, spContext->m_eventId, nDefaultDT);
+#endif  // !MS2_GMS2
         if (nDT != 0)
             continue;
         spResult = spContext;

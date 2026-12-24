@@ -3330,6 +3330,8 @@ commonfiles/packetlogger.cpp	1407180e0	*
 commonfiles/packetlogger.cpp	140718110	*
 commonfiles/packetlogger.cpp	140718140	*
 commonfiles/packetlogger.cpp	140718350	*
+commonfiles/questdata.cpp	140747460	*
+commonfiles/questdata.cpp	1407474d0	*
 commonfiles/questmasktable.cpp	140761c00	*
 commonfiles/questmasktable.cpp	140761c60	*
 commonfiles/questmasktable.cpp	140761d20	*

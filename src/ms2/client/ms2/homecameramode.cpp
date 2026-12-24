@@ -42,10 +42,17 @@ public:
 // The camera option row held by the game context (+0x154 rotation).
 struct Unk_CameraOption
 {
+#ifndef MS2_GMS2
     char m_pad_000[0x154];
     float m_154;
     char m_pad_158[0x23c - 0x158];
     float m_23c;
+#else   // MS2_GMS2
+    char m_pad_000[0x94];
+    float m_23c;
+    char m_pad_098[0x9c - 0x98];
+    float m_154;
+#endif  // !MS2_GMS2
 };
 
 // A view of the world service.
@@ -99,6 +106,15 @@ class CCapRotationController   // C3: member view for the former free stand-ins
 public:
     static float SafeAcos(float);
 };
+
+#ifdef MS2_GMS2
+inline float CameraMgr::FUN_140ad4b40()
+{
+    if (m_spMode.get() != 0)
+        return m_spMode->FUN_140ad4b30();
+    return 0.0f;
+}
+#endif  // MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -242,14 +258,24 @@ void CHomeCameraMode::vfunc_8(double fTime)
             Vector3 ptDir = (ptTarget - ptPos);
             ptDir.Unitize();
             (ptPos += reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(ptDir) * m_94)));
+#ifndef MS2_GMS2
             if (m_50 < m_58 || m_54 + m_9c < m_50)
             {
                 if ((0.0f < m_94 && m_54 + m_9c < m_50) || (0.0f > m_94 && m_50 < m_58))
+#else   // MS2_GMS2
+            if (m_50 < m_58 || m_50 > m_54 + m_9c)
+            {
+                if ((0.0f < m_94 && m_50 > m_54 + m_9c) || (0.0f > m_94 && m_50 < m_58))
+#endif  // !MS2_GMS2
                     FUN_140b66730(ptPos, ptRot, ptTarget, false);
                 else
                     FUN_140b66730(ptPos, ptRot, ptTarget, true);
             }
+#ifndef MS2_GMS2
             else if (m_50 >= m_58 && m_54 + m_9c >= m_50)
+#else   // MS2_GMS2
+            else if (m_50 >= m_58 && m_50 <= m_54 + m_9c)
+#endif  // !MS2_GMS2
             {
                 FUN_140b66730(ptPos, ptRot, ptTarget, true);
             }
@@ -294,7 +320,11 @@ void CHomeCameraMode::vfunc_8(double fTime)
                 ptPos.x = m_50 * m_100.x + ptCenter.x;
                 ptPos.y = m_50 * m_100.y + ptCenter.y;
                 ptPos.z = m_50 * m_100.z + ptCenter.z;
+#ifndef MS2_GMS2
                 if (m_50 > m_58 && m_54 + m_9c > m_50)
+#else   // MS2_GMS2
+                if (m_50 > m_58 && m_50 < m_54 + m_9c)
+#endif  // !MS2_GMS2
                 {
                     m_c4.m_pos = ptPos;
                     ptRot = CCameraMode::FUN_140afdd40(ptCenter, m_c4.m_pos, reinterpret_cast<Vector3&>(m_10c));
@@ -461,7 +491,11 @@ void CHomeCameraMode::FUN_140b66730(Vector3 ptPos, Vector3 ptRot, Vector3 ptTarg
     }
     ptPos.x = m_50 * m_100.x + ptTarget.x;
     ptPos.y = m_50 * m_100.y + ptTarget.y;
+#ifndef MS2_GMS2
     ptPos.z = m_50 * m_100.z + ptTarget.z;
+#else   // MS2_GMS2
+    ptPos.z = m_100.z * m_50 + ptTarget.z;
+#endif  // !MS2_GMS2
     m_c4.m_pos = ptPos;
     ptRot = CCameraMode::FUN_140afdd40(ptTarget, m_c4.m_pos, reinterpret_cast<Vector3&>(m_10c));
     m_c4.m_rot = ptRot;

@@ -432,7 +432,10 @@ void Unk_WsInst4(WorldService* w, Unk_WsTextEntry& text, Unk_WsLogEntry& log, ef
     { std::vector<MS2Ptr<Unk_WsB_Lift> > v; MS2Ptr<Unk_WsB_Lift> e; WsDriveVec(v, e); }
     { std::vector<MS2Ptr<Unk_AkoLiftTarget> > v; MS2Ptr<Unk_AkoLiftTarget> e; WsDriveVec(v, e); }
     // the smart pointer members and values
+#ifndef MS2_GMS2
     w->m_340 = 0;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     w->m_348 = 0;
     w->m_2d8 = (efd::ISystemService*)0;
     w->m_a90 = 1.0f;
@@ -440,7 +443,10 @@ void Unk_WsInst4(WorldService* w, Unk_WsTextEntry& text, Unk_WsLogEntry& log, ef
     w->m_aa0.AssignRaw(0);
     w->m_a80 = 0;
     w->m_a80.AssignRaw(0);
+#ifndef MS2_GMS2
     WsDestroy(w->m_340);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     WsDestroy(w->m_348);
     WsDestroy(w->m_spTextureLayerManager);
     WsDestroy(w->m_spChaosLightEffectLayerManager);

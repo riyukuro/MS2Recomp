@@ -241,11 +241,19 @@ CString FUN_141028be0(__int64 nId, const CStringA& strImage, int a, CString str)
 __int64 FUN_141b71960(const char* sz);
 
 void FUN_140710590(COutPacket& packet);
+#ifndef MS2_GMS2
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<CString>::Get() is 0x140298f80
+#else   // MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+template <> __forceinline CString* Common::Constants::Value<CString>::Get()
+{
+    if (!m_defined)
+        Error("constants is not set");
+    return &m_value;
+}
+#endif  // !MS2_GMS2
 #ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
-#else   // MS2_GMS2
-namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #endif  // !MS2_GMS2
 
 void FUN_1422dc3b0(UICommunityDialog* pDialog, int nBigList);   // the list mode of the window
@@ -414,7 +422,7 @@ void UICommunityDialog::vfunc_79(void* p)
     unsigned nPos = static_cast<Unk_BuddyInput*>(p)->vfunc_0();
     Unk_BuddyResponse response;
     reinterpret_cast<Unk_SPDB*>(&response)->ReadFrom(*reinterpret_cast<Unk_SPDReader*>(p));
-    reinterpret_cast<CInPacket*>(p)->SetOffset(nPos);
+    reinterpret_cast<CInPacket*>(p)->SetOffset /*GMS2 SetOffsetHere*/(nPos);
     switch (response.protocol)
     {
     case 1:
@@ -464,6 +472,19 @@ int UICommunityDialog::vfunc_13()
     return 0;
 }
 
+#ifdef MS2_GMS2
+// ChangeTab as the script call holds it.
+__forceinline void UICommunityDialog::ChangeTabHere(int nTab)
+{
+    if (m_30 != 0 && (unsigned)nTab <= 3)
+    {
+        FUN_1422dc3b0(nTab == 3);
+        m_190 = nTab;
+        BuildBuddyList(nTab);
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x1418d3d70
 int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs)
 {
@@ -474,7 +495,7 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
         ASData data;
         if (data.SetArgsIfAny(pArgs, nArgs))
         {
-            ChangeTab(data.PopInt());
+            ChangeTab /*GMS2 ChangeTabHere*/(data.PopInt());
             return 1;
         }
     }
@@ -578,6 +599,7 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
             float fX = data.PopFloat();
             float fY = data.PopFloat();
             unsigned __int64 nTarget = FUN_140718350(data.FUN_1422b8d30());
+#ifndef MS2_GMS2
             if (m_190 == 0)
             {
                 MS2Ptr<CProxyGameObject> spProxy = WorldService::GetInstance()->FindProxyObjectByOwner((void*)nTarget);
@@ -620,6 +642,34 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
                     }
                 }
             }
+#else   // MS2_GMS2
+            if (m_190 != 0)
+            {
+                CBuddyManager::Ptr spBuddy = GetBuddyManager()->FindById(nTarget);
+                if (spBuddy.get() != 0)
+                {
+                    UIPopUpMenu* pMenu = ((class UIPopUpMenu*)FindPopupMenu(0x4e39));
+                    if (pMenu != 0)
+                    {
+                        Unk_PopupMenuInfo info(fX, fY, 3, 0x63fe, 1, "", 0);
+                        pMenu->PopUpMenuForBuddy(info, nTarget);
+                    }
+                }
+            }
+            else
+            {
+                MS2Ptr<CProxyGameObject> spProxy = WorldService::GetInstance()->FindProxyObjectByOwner((void*)nTarget);
+                if (spProxy)
+                {
+                    UIPopUpMenu* pMenu = ((class UIPopUpMenu*)FindPopupMenu(0x4e39));
+                    if (pMenu != 0)
+                    {
+                        Unk_PopupMenuInfo info(fX, fY, 3, 0x1f3fe, 1, "", 0);
+                        pMenu->FUN_141a7eb60(info, spProxy, 8);
+                    }
+                }
+            }
+#endif  // !MS2_GMS2
             return 1;
         }
     }
@@ -628,6 +678,7 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
         ASData data;
         if (!data.SetArgsIfAny(pArgs, nArgs))
             return 1;
+#ifndef MS2_GMS2
         m_1a0 = 0;
         CStringW strName = data.FUN_1422b8f40();
         CStringW strMemo = data.FUN_1422b8f40();
@@ -656,6 +707,26 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
         {
             TSingleton<HomeBlockManager>::GetInstance()->FUN_140a47c80(nId, strMemo);
         }
+#else   // MS2_GMS2
+        // The global client has no home block tab: the memo always goes to the buddy list.
+        m_1a0 = 0;
+        Unk_BuddyRequest request;
+        request.protocol = 10;
+        request.name = data.FUN_1422b8f40();
+        request.memo = data.FUN_1422b8f40();
+        request.id = FUN_140718350(data.FUN_1422b8d30());
+        if (CBanTextChecker* pChecker = TSingleton<CommonString>::GetInstance()->GetChecker())
+        {
+            CStringW strMessage;
+            if (pChecker->CheckBuddyMemo(request.memo, strMessage) != 0)
+            {
+                CStringW strTag = StringFormat<unsigned __int64>(L"communityBanMemoFail,{0}", reinterpret_cast<const unsigned __int64&>(request.id));
+                ShowMessageBox(strMessage, 0, static_cast<IMessageListener*>(this), strTag);
+                return 1;
+            }
+        }
+        GetBuddyManager()->SendBuddyRequest(request);
+#endif  // !MS2_GMS2
         return 1;
     }
     else if (_stricmp("OnEditBanMemoStart", szMethod) == 0)
@@ -674,11 +745,16 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
     {
         if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0x82))
             return 1;
-        void* pBrowser = ((void*)FindWebBrowser(0x4e6a));
+        void* pBrowser = ((void*)FindWebBrowser(0x4e6a /*GMS2 0x4e6b*/));
         if (pBrowser != 0)
         {
+#ifndef MS2_GMS2
             CString strUrl = *reinterpret_cast<Common::Constants::Value<CString>*>(reinterpret_cast<char*>(((char*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))) + 0x8838)->Get();
             reinterpret_cast<UIWebBrowserBase*>(pBrowser)->Navigate(strUrl, true);
+#else   // MS2_GMS2
+            CString strUrl = *GetClientConstants()->VIPBotURL.Get();
+            reinterpret_cast<UIWebBrowserBase*>(pBrowser)->Navigate(strUrl);
+#endif  // !MS2_GMS2
         }
         COutPacket packet(static_cast<int>(SendOp::EventReward), 0);
         packet.WriteUInt8(5);
@@ -852,6 +928,7 @@ void UICommunityDialog::vfunc_buddy_9(__int64 nId)
 // @0x1418d5ae0
 void UICommunityDialog::vfunc_buddy_11(__int64 nId)
 {
+#ifndef MS2_GMS2
     if (m_190 != 3)
         return;
     CBuddyManager::Ptr spBuddy = TSingleton<CBuddyManager>::GetInstance()->FindById(nId);
@@ -862,6 +939,14 @@ void UICommunityDialog::vfunc_buddy_11(__int64 nId)
         return;
     CString strId = FUN_140719530(nId);
     static_cast<AScript*>(m_30.operator->())->FUN_140c38f00("updateBanMemo", CString(strId), CStringW(spBuddy->memo));
+#else   // MS2_GMS2
+    CBuddyManager::Ptr spBuddy = TSingleton<CBuddyManager>::GetInstance()->FindById(nId);
+    if (spBuddy && spBuddy->FUN_1401cc5b0() && m_190 == 3)
+    {
+        CString strId = FUN_140719530(nId);
+        m_30->InvokeHere("updateBanMemo", CString(strId), CStringW(spBuddy->memo));
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x1418d5c60
@@ -980,6 +1065,7 @@ void UICommunityDialog::BuildBuddyList(int nTab)
 {
     if (((MS2Ptr<AScript>*)(void*)(&m_30))->IsNull() != 0)
         return;
+#ifndef MS2_GMS2
     int bSkip = 0;
     m_19c = 1;
     if (nTab == 0)
@@ -992,11 +1078,19 @@ void UICommunityDialog::BuildBuddyList(int nTab)
         BuildHomeBlockList();
         bSkip = 1;
     }
+#else   // MS2_GMS2
+    m_19c = 1;
+    if (nTab == 0)
+    {
+        BuildNearbyPlayerList();
+        return;
+    }
+#endif  // !MS2_GMS2
     ASArray arr(2);
     ATL::CAtlArray<CBuddyManager::Ptr> buddies;
     GetBuddyManager()->GetAllBuddies(buddies);
     size_t nOnline = 0;
-    size_t aCount[5] = {};
+    size_t aCount[5 /*GMS2 4*/] = {};
     if (!buddies.IsEmpty())
     {
         size_t nCount = buddies.GetCount();
@@ -1038,16 +1132,16 @@ void UICommunityDialog::BuildBuddyList(int nTab)
         }
     }
     m_194 = (int)nOnline;
-    if (bSkip == 0)
+    if (bSkip /*GMS2 (nTab == 0)*/ == 0)
         m_30->InvokeWithArray("buildBuddyList", arr);
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < 5 /*GMS2 4*/; i++)
         SetNew(i, aCount[i] > 0, (int)aCount[i]);
 }
 
 // @0x1418d6930
 void UICommunityDialog::SetTab(int nTab)
 {
-    if (nTab < 0 || nTab >= 5)
+    if (nTab < 0 || nTab >= 5 /*GMS2 4*/)
         return;
     m_190 = nTab;
 }
@@ -1258,9 +1352,11 @@ void UICommunityDialog::FUN_1418d77f0(int nOnline, int nTotal)
         strText = FormatStringId<int>(0x610, nTotal);
     else if (m_190 == 1)
         strText = FormatStringId<int, int>(0x612, nOnline, nTotal);
+#ifndef MS2_GMS2
     else if (m_190 == 4)
         strText = FormatStringId<int>(0x611, nTotal);
-    m_30->Invoke("setOnline", CStringW(strText));
+#endif  // !MS2_GMS2
+    m_30->Invoke /*GMS2 InvokeHere*/("setOnline", CStringW(strText));
 }
 
 // @0x1418d7af0
@@ -1656,7 +1752,7 @@ void UICommunityQueryDialog::vfunc_79(void* p)
         unsigned nPos = static_cast<Unk_BuddyInput*>(p)->vfunc_0();
         Unk_BuddyResponse response;
         reinterpret_cast<Unk_SPDB*>(&response)->ReadFrom(*reinterpret_cast<Unk_SPDReader*>(p));
-        reinterpret_cast<CInPacket*>(p)->SetOffset(nPos);
+        reinterpret_cast<CInPacket*>(p)->SetOffset /*GMS2 SetOffsetHere*/(nPos);
         switch (response.protocol)
         {
         case 2:

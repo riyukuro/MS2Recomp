@@ -401,7 +401,7 @@ void StateFishing::vfunc_8(double fTime)
     {
         m_timer.Reset();
     }
-    FUN_1417b9460();
+    FUN_1417b9460 /*GMS2 UseNextSkill*/();
 }
 
 // @0x140ddb010

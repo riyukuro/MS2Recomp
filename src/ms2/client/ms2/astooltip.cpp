@@ -4579,17 +4579,6 @@ CStringW ASTooltip::FUN_1409da690(CItem* pItem)
 }
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DA690, ASTooltip, FUN_1409da690, 922, 0x597922AA); }
 
-#ifdef MS2_GMS2
-CStringW FUN_140718600(const CStringW& str);
-inline CStringW CXmlData::FUN_14042cad0(const CStringW& strKey, const CStringW& strDefault)
-{
-    CStringW strValue;
-    if (!reinterpret_cast<Values*>(m_unknown18)->Lookup(strKey, strValue))
-        return strDefault;
-    return FUN_140718600(strValue);
-}
-#endif  // MS2_GMS2
-
 // @0x1409daa30
 CStringW ASTooltip::FUN_1409daa30(MS2Ptr<CItemData> spData)
 {
@@ -5188,6 +5177,19 @@ void ASTooltip::SetBuyLimitText(int nScope, int nReset, int nCount)
 }
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DE070, ASTooltip, SetBuyLimitText, 190, 0xC37C1BCE); }
 
+#ifdef MS2_GMS2
+// A string member set in place (the image expands the setter at these rows and calls it at the others).
+struct StringMemberHere : public AScript
+{
+    __forceinline void Set(const char* szName, const char* szValue)
+    {
+        ASData data;
+        data.AddString(szValue);
+        m_value.SetMember(szName, data.PopValue());
+    }
+};
+#endif  // MS2_GMS2
+
 // The name row of an item, with its icon code and the cash prefix.
 // @0x1409de140
 void ASTooltip::FUN_1409de140(ASArray* pRows, int nItemId, int nRank)
@@ -5217,7 +5219,7 @@ void ASTooltip::FUN_1409de140(ASArray* pRows, int nItemId, int nRank)
         strText = strBody;
     ASObj row(2);
     row.SetWStringMember("text", strText);
-    row.FUN_1409c0dc0("color", "aaaaaa");
+    row.FUN_1409c0dc0 /*GMS2 static_cast<StringMemberHere&>(row).Set*/("color", "aaaaaa");
     pRows->PushValue(row.GetValue());
 }
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DE140, ASTooltip, FUN_1409de140, 1245, 0xB8C7CCAF); }
@@ -5235,7 +5237,7 @@ void ASTooltip::FUN_1409de630(ASArray* pRows, int nItemId)
         {
             ASObj row(2);
             row.SetWStringMember("text", GetStringCommon(0x590));
-            row.FUN_1409c0dc0("color", "aaaaaa");
+            row.FUN_1409c0dc0 /*GMS2 static_cast<StringMemberHere&>(row).Set*/("color", "aaaaaa");
             pRows->PushValue(row.GetValue());
         }
         else if ((spData->install.space & 4) != 0)
@@ -5257,7 +5259,7 @@ void ASTooltip::FUN_1409de630(ASArray* pRows, int nItemId)
     {
         ASObj row(2);
         row.SetWStringMember("text", GetStringCommon(0x58e));
-        row.FUN_1409c0dc0("color", "aaaaaa");
+        row.FUN_1409c0dc0 /*GMS2 static_cast<StringMemberHere&>(row).Set*/("color", "aaaaaa");
         pRows->PushValue(row.GetValue());
     }
 }
@@ -5275,7 +5277,7 @@ void ASTooltip::FUN_1409dea00(ASArray* pRows, int nItemId)
         return;
     ASObj row(2);
     row.SetWStringMember("text", FormatStringId<CStringW>(0x6f8, ((CStringTable*)(Unk_CommandStrings*)(CStringTable::GetInstance()))->FUN_141811980(0x32, spHousing->categoryIndex /*GMS2 housing.categoryIndex*/)));
-    row.FUN_1409c0dc0("color", "aaaaaa");
+    row.FUN_1409c0dc0 /*GMS2 static_cast<StringMemberHere&>(row).Set*/("color", "aaaaaa");
     pRows->PushValue(row.GetValue());
 }
 namespace p4hook { MS2_REPLACE_METHOD(0x1409DEA00, ASTooltip, FUN_1409dea00, 368, 0x47F7EBFE); }
@@ -5307,7 +5309,7 @@ void ASTooltip::AddJobLimitRows(ASArray* pRows, int nItemId)
         {
             ASObj row(2);
             row.SetWStringMember("text", str);
-            row.FUN_1409c0dc0("color", "ff4040");
+            row.FUN_1409c0dc0 /*GMS2 static_cast<StringMemberHere&>(row).Set*/("color", "ff4040");
             pRows->PushValue(row.GetValue());
         }
     }

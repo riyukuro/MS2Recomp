@@ -113,6 +113,10 @@ def cut(text, parts, n, path):
                 if open_: open_ -= 1; e = max(e, i)
                 else: keep.append(i)
         L[b[1]:e + 1] = [L[i] if i in keep else d if i == b[1] else "" for i in range(b[1], e + 1)]
+        t = b[0] - 1                            # a guarded __declspec(noinline) of its own in front of the tag goes with the function
+        while t > 2 and (L[t].startswith("//") or not L[t].strip()): t -= 1
+        if t > 1 and re.match(r"#\s*endif", L[t]) and L[t - 1].strip() == "__declspec(noinline)" and re.match(r"#\s*if", L[t - 2]):
+            L[t - 2:t + 1] = [""] * 3
     return '#line 1 "%s"\n' % path + "\n".join(L)
 
 

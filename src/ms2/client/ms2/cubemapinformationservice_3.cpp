@@ -68,11 +68,22 @@ class SetItemEffectInfo;
 enum Unk_CMISKindA : int { Unk_CMISKindA_None };       // key of the 0x14112cb40 comparator family
 enum Unk_CMISKindB : int { Unk_CMISKindB_None };       // key of the 0x14112cb80 comparator family
 // per-cell record with a UTF-8 name (node value of f2b8)
+#ifndef MS2_GMS2
 struct Unk_CMISCell
 {   Unk_CMISCell() = default; Unk_CMISCell(const Unk_CMISCell& o);       // copy 0x141123050 (unit_141121cf0)
     efd::utf8string m_name;
     efd::Color m_color; efd::Point3 m_pos;                    // +0x20 / +0x2c (default ctor 0x1411230b0, copy 0x141123050, dtor 0x141125ec0)
 };
+#else   // MS2_GMS2
+struct Unk_CMISCell
+{
+    Unk_CMISCell() = default;
+    Unk_CMISCell(const Unk_CMISCell& o) = default;
+    efd::utf8string m_name;
+    efd::Color m_color;
+    efd::Point3 m_pos;
+};
+#endif  // !MS2_GMS2
 // the real containers behind the tree stand-ins (the alias targets of their FUN_ wrappers)
 class AutomaticCreateCubeInfo : public CPtred                                                // ctor 0x141122e70 (0x50); cubemapinformationservice_tail.h layout
 {
@@ -131,11 +142,96 @@ class CItemData;   // C3: MS2Ptr<CItemData>::operator->
 #undef MS2_STATICS_A_BEFORE_CONDITION
 
 #ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::vector<efd::SmartPointer<egf::Entity>, efd::CustomAllocator<efd::SmartPointer<egf::Entity> > >::clear
+// MS2_GMS2_LIB noinline std::map<int, Unk_UGCGroup, std::less<int>, std::allocator<std::pair<const int, Unk_UGCGroup> > >::operator[]/1:const
 // operator[] of the maps in place: GMS2 expands the lookup or calls it, as the size of the function allows
 template <class M, class K> __forceinline char* MapAt(void* pMap, void* pKey) { return (char*)&(*(M*)pMap)[*(const K*)pKey]; }
 template <class M, class K> __forceinline char* MapAtMoved(void* pMap, void* pKey) { return (char*)&(*(M*)pMap)[std::move(*(K*)pKey)]; }
+template <class M, class K> __forceinline char* MapSet(void* pMap, void* pKey) { return (char*)&((M*)pMap)->try_emplace(*(const K*)pKey).first->second; }
+template <class M, class K> __forceinline char* MapSetMoved(void* pMap, void* pKey) { return (char*)&((M*)pMap)->try_emplace(std::move(*(K*)pKey)).first->second; }
+typedef efd::map<egf::EntityID, efd::SmartPointer<egfPhysX::EntityActorData> > CMISEMap_EntityID_Actor;
+template <> template <> __forceinline CMISEMap_int_KindA::_Pairib CMISEMap_int_KindA::_Try_emplace<int>(int&& key)
+{
+    iterator it = lower_bound(key);
+    if (it == end() || _Getcomp()(key, _Key(it._Ptr)))
+        return _Pairib(emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(std::forward<int>(key)), std::forward_as_tuple()), true);
+    return _Pairib(it, false);
+}
+template <> __forceinline Unk_CMISKindA& CMISEMap_int_KindA::operator[](int&& key) { return _Try_emplace(std::move(key)).first->second; }
+template <> template <> __forceinline CMISEMap_EntityID_Actor::_Pairib CMISEMap_EntityID_Actor::_Try_emplace<const egf::EntityID&>(const egf::EntityID& key)
+{
+    iterator it = lower_bound(key);
+    if (it == end() || _Getcomp()(key, _Key(it._Ptr)))
+        return _Pairib(emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(key), std::forward_as_tuple()), true);
+    return _Pairib(it, false);
+}
+template <> __forceinline efd::SmartPointer<egfPhysX::EntityActorData>& CMISEMap_EntityID_Actor::operator[](const egf::EntityID& key) { return _Try_emplace(key).first->second; }
+template <> template <> __forceinline CMISMap_int_MS2Ptr_UICubeUGCHead::_Pairib CMISMap_int_MS2Ptr_UICubeUGCHead::_Try_emplace<const int&>(const int& key)
+{
+    iterator it = lower_bound(key);
+    if (it == end() || _Getcomp()(key, _Key(it._Ptr)))
+        return _Pairib(emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(key), std::forward_as_tuple()), true);
+    return _Pairib(it, false);
+}
+template <> __declspec(noinline) MS2Ptr<UICubeUGCHead>& CMISMap_int_MS2Ptr_UICubeUGCHead::operator[](const int& key) { return _Try_emplace(key).first->second; }
+// the same lookup where GMS2 expands it
+__forceinline char* MapAtHead(void* pMap, void* pKey) { return (char*)&(*(CMISMap_int_MS2Ptr_UICubeUGCHead*)pMap).try_emplace(*(const int*)pKey).first->second; }
+// the same for the other maps: MapIn stands where GMS2 expands the lookup of a map it calls elsewhere
+template <class M, class K> __forceinline std::pair<typename M::iterator, bool> MapTryAdd(M& map, const K& key)
+{
+    typename M::iterator it = map.lower_bound(key);
+    if (it == map.end() || map.key_comp()(key, it->first))
+        return std::pair<typename M::iterator, bool>(map.emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(key), std::forward_as_tuple()), true);
+    return std::pair<typename M::iterator, bool>(it, false);
+}
+template <class M, class K> __forceinline char* MapIn(void* pMap, const void* pKey) { return (char*)&MapTryAdd(*(M*)pMap, *(const K*)pKey).first->second; }
+// the lookup with the insertion called (0x1409486e0), at one place
+template <class M> struct MapAdder : public M
+{
+    __declspec(noinline) typename M::iterator Add(typename M::const_iterator itHint, const std::piecewise_construct_t& kTag, std::tuple<const typename M::key_type&>&& kKey, std::tuple<>&& kValue)
+    {
+        return this->emplace_hint(itHint, kTag, std::move(kKey), std::move(kValue));
+    }
+    __forceinline typename M::mapped_type& At(const typename M::key_type& key)
+    {
+        typename M::iterator it = this->lower_bound(key);
+        if (it == this->end() || this->key_comp()(key, it->first))
+            it = Add(it, std::piecewise_construct, std::forward_as_tuple(key), std::forward_as_tuple());
+        return it->second;
+    }
+};
+// the copy of a smart pointer as a call (0x1409487f0)
+template <class T> __declspec(noinline) T CopyCalled(const T& kFrom)
+{
+    return kFrom;
+}
+// a map whose find() GMS2 expands in this place: MapInPlace<M*>(p)->find(key)
+template <class P> struct MapInPlace
+{
+    typedef typename std::remove_pointer<P>::type M;
+    M* m_pMap;
+    __forceinline explicit MapInPlace(void* pMap) : m_pMap((M*)pMap) {}
+    __forceinline MapInPlace* operator->() { return this; }
+    __forceinline typename M::iterator find(const typename M::key_type& key)
+    {
+        typename M::iterator it = m_pMap->lower_bound(key);
+        return it == m_pMap->end() || m_pMap->key_comp()(key, it->first) ? m_pMap->end() : it;
+    }
+};
+// erase(key) with its counting loop, where GMS2 expands it
+template <class M> __forceinline void MapErase(M& map, const typename M::key_type& key)
+{
+    std::pair<typename M::iterator, typename M::iterator> range = map.equal_range(key);
+    int nCount = 0;
+    for (typename M::iterator it = range.first; it != range.second; ++it)
+        ++nCount;
+    map.erase(range.first, range.second);
+}
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int, ATL::CElementTraits<int> >::Add/1
+#define MapIn_7b50 MapIn<CMISEMap_int_Cell, int>
+#define MapIn_7cd0 MapIn<CMISEMap_int_MS2Ptr_Cube, int>
 #define MapAt_7a90 MapAt<CMISEMap_int_MarkRec, int>
-#define MapAt_7ad0 MapAt<CMISMap_int_Unk_Int3, int>
+#define MapAt_7ad0 MapSet<CMISMap_int_Unk_Int3, int>
 #define MapAt_7b10 MapAtMoved<CMISEMap_int_Cell, int>
 #define MapAt_7b50 MapAt<CMISEMap_int_Cell, int>
 #define MapAt_7bd0 MapAtMoved<CMISEMap_int_MS2Ptr_FittingDollData, int>
@@ -151,7 +247,7 @@ template <class M, class K> __forceinline char* MapAtMoved(void* pMap, void* pKe
 #define MapAt_7e90 MapAtMoved<CMISEMap_int_EntityID, int>
 #define MapAt_7ed0 MapAt<CMISEMap_int_EntityID, int>
 #define MapAt_7f10 MapAt<CMISEMap_int_CubeTimer, int>
-#define MapAt_7f50 MapAtMoved<CMISEMap_int_KindA, int>
+#define MapAt_7f50 MapSetMoved<CMISEMap_int_KindA, int>
 #define MapAt_8050 MapAt<std::map<unsigned long, std::set<int> >, unsigned long>
 #define MapAt_8090 MapAtMoved<CMISEMap_std_pair_int_int_MS2Ptr_SaleStateData, std::pair<int, int>>
 #define MapAt_80d0 MapAt<efd::map<CString, int>, CString>
@@ -210,7 +306,16 @@ template <> Unk_CMISTree<294>::Unk_CMISTree() {}
 template <> Unk_CMISTree<294>::~Unk_CMISTree() {}
 template <> Unk_CMISTree<295>::Unk_CMISTree() {}
 template <> Unk_CMISTree<295>::~Unk_CMISTree() {}
-Unk_CMISFlags3::Unk_CMISFlags3() : a(false), b(false), c(false) {}
+Unk_CMISFlags3 /*GMS2 __declspec(noinline) Unk_CMISFlags3*/::Unk_CMISFlags3() : a(false), b(false), c(false) {}
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image calls the range erase of the owner maps and expands the erase by key.
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<__int64, Unk_PayloadPtr<CubeOwner>, std::less<__int64>, std::allocator<std::pair<const __int64, Unk_PayloadPtr<CubeOwner> > >, false> >::erase/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_PayloadPtr<CubeOwner>, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_PayloadPtr<CubeOwner> > >, false> >::clear
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_PayloadPtr<CubeOwner>, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_PayloadPtr<CubeOwner> > >, false> >::erase/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_PayloadPtr<CubeOwner>, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_PayloadPtr<CubeOwner> > >, false> >::erase/1:_Keyval
+inline TSingleton<CubeMapInformationService>::TSingleton() { s_instance = static_cast<CubeMapInformationService*>(this); }
+#endif  // MS2_GMS2
 
 // @0x1410b68a0
 FittingDollData::FittingDollData() {
@@ -360,7 +465,25 @@ char* FUN_1411284e0(Unk_IterB<21>*);   // operator* (the definer's signature)
 bool FUN_141151720(Unk_CMISTree<260>*);
 Unk_CMISIter<278>* FUN_141157040(Unk_CMISTree<278>*, Unk_CMISIter<278>*, const int*);
 struct Unk_CMISPt3 { float x, y, z; };   // C3: its Vector3 ctor was NiPoint3(const efd::Point3&) (0x14027dcf0)
+#ifndef MS2_GMS2
 struct Unk_RayCastInfo { Unk_RayCastInfo(); __int64 m_q0, m_q1, m_q2, m_q3, m_q4, m_q5; egf::Entity* m_pEntity; __int64 m_q7, m_q8, m_q9, m_q10, m_q11, m_q12; };   // physxhelper.h's (0x68; it is not included here)
+#else   // MS2_GMS2
+struct Unk_RayCastInfo   // physxhelper.h's
+{
+    Unk_RayCastInfo();
+    __int64 m_0, m_8, m_10;         // no arrays: they would add a stack check
+    float m_maxDist;                // +0x18
+    int m_groups;                   // +0x1c
+    void* m_20;                     // +0x20
+    void* m_28;                     // +0x28
+    egf::Entity* m_pEntity;         // +0x30 the entity that was hit
+    void* m_hitActor;               // +0x38
+    void* m_hitShape;               // +0x40
+    float m_hitDist;                // +0x48
+    int m_4c;
+    __int64 m_50, m_58, m_60;
+};
+#endif  // !MS2_GMS2
 // C3: Unk_CMISRayHit was Unk_RayCastInfo (FUN_140ad4440 = its ctor)
 class CPhysXHelper;
 class Unk_AvPhysicsSvc* GetPhysXHelper();   // C3: was GetPhysXHelper
@@ -567,9 +690,13 @@ bool CubeMapInformationService::HasCubeAtCell(Unk_Int3 cell)
 // @0x1410b7fe0
 Unk_CMISTree<287>* CubeMapInformationService::GetColumn(int nKey)
 {
+#ifndef MS2_GMS2
     static Unk_CMISTree<287> s_empty;
+#else   // MS2_GMS2
+    static efd::map<__int64, MS2Ptr<Cube> > s_empty;
+#endif  // !MS2_GMS2
     if ((reinterpret_cast<CMISEMap_int_Map_int_MS2Ptr_Cube*>(&fc8)->find(nKey) == reinterpret_cast<CMISEMap_int_Map_int_MS2Ptr_Cube*>(&fc8)->end()))
-        return &s_empty;
+        return &s_empty /*GMS2 reinterpret_cast<Unk_CMISTree<287>&>(s_empty)*/;
     return (Unk_CMISTree<287>*)FUN_141127dd0(&fc8, &nKey);
 }
 // @0x1410b80d0
@@ -1445,13 +1572,12 @@ void CubeMapInformationService::AddOwner(Unk_CubeOwnerPtr spOwner)
 void CubeMapInformationService::AddOwner(Unk_CubeOwnerPtr spOwner)
 {
     CMISMap_u64_CubeOwnerPtr& owners = *reinterpret_cast<CMISMap_u64_CubeOwnerPtr*>(&f148);
-    const unsigned __int64& nKey = *reinterpret_cast<const unsigned __int64*>(&spOwner->ownerID);
-    if (owners.find(nKey) == owners.end())
-        owners[nKey] = spOwner;
+    if (owners.find(*reinterpret_cast<const unsigned __int64*>(&spOwner->ownerID)) == owners.end())
+        owners[*reinterpret_cast<const unsigned __int64*>(&spOwner->ownerID)] = spOwner;
 }
 #endif  // !MS2_GMS2
 // @0x1410ce4b0
-void CubeMapInformationService::RemoveOwner(Unk_CubeOwnerPtr spOwner)
+void /*GMS2 __declspec(noinline) void*/ CubeMapInformationService::RemoveOwner(Unk_CubeOwnerPtr spOwner)
 {
     if (reinterpret_cast<CMISMap_u64_CubeOwnerPtr*>(&f148)->find(*reinterpret_cast<const unsigned __int64*>(&spOwner->ownerID)) != reinterpret_cast<CMISMap_u64_CubeOwnerPtr*>(&f148)->end())
         reinterpret_cast<CMISMap_u64_CubeOwnerPtr*>(&f148)->erase(*reinterpret_cast<const unsigned __int64*>(&spOwner->ownerID));
@@ -2085,8 +2211,7 @@ bool CubeMapInformationService::IsGroupSalableAndUnowned(int nGroup)
         Unk_CubeOwnerMap& rooms = owners[nGroup];
         int nOwned = 0;
         for (Unk_CubeOwnerMap::iterator it = rooms.begin(); it != rooms.end(); ++it) {
-            if (it->second.get() != 0)
-                ++nOwned;
+            nOwned += it->second.get() != 0 ? 1 : 0;
         }
         return nRooms - nOwned;
     }
@@ -2541,11 +2666,19 @@ int CubeMapInformationService::FUN_1410c88b0(PCBase* pActor)
     GetCellPosition(ptFront, &ptCell);
     int nFound = 0;
     for (unsigned __int64 nFloor = 1; nFloor <= (unsigned __int64)(__int64)f1dc; ++nFloor) {
+#ifndef MS2_GMS2
         int nKey = (int)nFloor;
         if (f218->floors.find(nKey) == f218->floors.end())
             continue;
         int nKey2 = (int)nFloor;
         Unk_UGCFloor& floor = f218->floors[nKey2];
+#else   // MS2_GMS2
+        std::map<int, Unk_UGCFloor>& floors = f218->floors;
+        int nKey = (int)nFloor;
+        if (floors.find(nKey) == floors.end())
+            continue;
+        Unk_UGCFloor& floor = floors[nKey];
+#endif  // !MS2_GMS2
         if (floor.startHeight <= ptCell.z)
             nFound = (int)nFloor;
     }
@@ -3136,7 +3269,11 @@ struct Unk_CMISCubeList { void* m_a; void* m_b; };
 class SetItemEffectInfo : public CPtred                                                      // 0x28, ctor 0x1411233c0; cubemapinformationservice_tail.h layout
 {
 public:
+#ifndef MS2_GMS2
     SetItemEffectInfo();
+#else   // MS2_GMS2
+    SetItemEffectInfo() : m_nEffect(0) {}
+#endif  // !MS2_GMS2
     int m_nEffect;
     CString m_strName;
 };
@@ -3163,7 +3300,35 @@ Unk_CMISListEnd* FUN_140368110(Unk_CMISCubeList*, Unk_CMISListEnd*);            
 //template <int N> class Unk_Link { public: void* Get() const; };                            // 0x141128400 for N == 1 (unit_141127a90)
 // (Unk_Wrap: declared above FUN_1410d50c0)
 egmAnimation::AnimationService* FUN_141b6f910();   // util.cpp
+#ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce); };   // play (animationmanager.cpp)
+#else   // MS2_GMS2
+#define MS2_GMS2_UTF8_LESS_CALLED
+#define MS2_GMS2_ANIMSVC_CALLED
+#include "ms2/placeholder/animsvc_gms2.h"
+// the same function where the global client expands it, with the lookup of the name expanded as well
+class Unk_AnimSvcHere : public Unk_AnimSvc
+{
+public:
+    __forceinline bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce)
+    {
+        ActorEntry* pEntry;
+        if (!ContainsEntity(entityID, pEntry))
+            return false;
+        AssetData* pAssetData = pEntry->m_spAssetData;
+        if (!pAssetData)
+            return false;
+        NiActorManager::SequenceID sequenceID = MapTryAdd(pAssetData->m_sequenceIDs, sequenceName).first->second;
+        if (sequenceID == NiActorManager::INVALID_SEQUENCE_ID)
+            return false;
+        pEntry->m_currentSequenceID = sequenceID;
+        NiActorManager* pActorManager = pEntry->m_spActorManager;
+        if (!pActorManager)
+            return false;
+        return pActorManager->SetTargetAnimation(sequenceID, fBlend, bForce);
+    }
+};
+#endif  // !MS2_GMS2
 struct Unk_CMISLimits { char pad[8]; };
 struct Unk_CMISLimitF { float m_f; };
 struct Unk_CMISRules { char pad[0xf80]; Unk_CMISLimitF m_fAtF80; char padF84[0xfd8 - 0xf84]; Unk_CMISLimitF m_fNear; char pad2[0x1138 - 0xfdc]; Unk_CMISLimits m_limits1138; char pad2b[0x1190 - 0x1138 - sizeof(Unk_CMISLimits)]; Unk_CMISLimits m_limits1190; char pad2c[0x1348 - 0x1190 - sizeof(Unk_CMISLimits)]; Unk_CMISLimits m_limits1348; char pad3[0x5078 /*GMS2 0x5730*/ - 0x1348 - sizeof(Unk_CMISLimits)]; Unk_CMISLimits m_limits5078; char pad4[0xa288 /*GMS2 0xaaa8*/ - 0x5078 /*GMS2 0x5730*/ - sizeof(Unk_CMISLimits)]; Unk_CMISLimits m_limits; };   // game-wide rules (limit tables at 0x1348/0x5078/0xa288)
@@ -3230,7 +3395,7 @@ void CubeMapInformationService::FUN_1410bf610(Unk_CMISCubeList* pPlaced, UGCMapS
         if (spCube == 0)
             continue;
         if (((egf::FlatModel*)(Unk_CMISFlatModel*)(((class Unk_CMISFlatModel*)((egf::Entity*)(void*)(((const egf::EntityPtr*)(&spCube->entity))->operator->()))->GetModel())))->ContainsModel(0x48ccc02d))
-            reinterpret_cast<Unk_AnimSvc*>(FUN_141b6f910())->PlayAnimation(((egf::Entity*)(void*)(((const egf::EntityPtr*)(&spCube->entity))->operator->()))->GetEntityID(), bComplete ? (LPCSTR)sp->m_strAniWork : (LPCSTR)sp->m_strAniIdle, 1.0f, true);
+            reinterpret_cast<Unk_AnimSvc /*GMS2 Unk_AnimSvcHere*/*>(FUN_141b6f910())->PlayAnimation(((egf::Entity*)(void*)(((const egf::EntityPtr*)(&spCube->entity))->operator->()))->GetEntityID(), bComplete ? (LPCSTR)sp->m_strAniWork : (LPCSTR)sp->m_strAniIdle, 1.0f, true);
         if (!sp->m_strEffect.IsEmpty()) {
             if (bComplete) {
                 int nUse = GetKeyCount(&sp->m_strEffect);
@@ -3286,11 +3451,19 @@ void CubeMapInformationService::FUN_1410bf610(Unk_CMISCubeList* pPlaced, UGCMapS
             continue;
         if (rSet->m_items.find(spCube->GetItemId()) == rSet->m_items.end())
             continue;
+#ifndef MS2_GMS2
         UGCMapSetItemInfoPtr sp = rSet->m_items[spCube->GetItemId()];
+#else   // MS2_GMS2
+        UGCMapSetItemInfoPtr sp = CopyCalled(static_cast<MapAdder<std::map<unsigned int, UGCMapSetItemInfoPtr> >&>(rSet->m_items).At(spCube->GetItemId()));
+#endif  // !MS2_GMS2
         if (spCube == 0)
             continue;
         if (!sp->m_strEffect.IsEmpty() && reinterpret_cast<CMISEMap_int_MS2Ptr_SetItemEffectInfo*>(&f348)->find(nKey) != reinterpret_cast<CMISEMap_int_MS2Ptr_SetItemEffectInfo*>(&f348)->end()) {
+#ifndef MS2_GMS2
             MS2Ptr<SetItemEffectInfo> spEff = (*reinterpret_cast<CMISEMap_int_MS2Ptr_SetItemEffectInfo*>(&f348))[nKey];
+#else   // MS2_GMS2
+            MS2Ptr<SetItemEffectInfo> spEff = *reinterpret_cast<MS2Ptr<SetItemEffectInfo>*>(FUN_141127cd0(&f348, &nKey));
+#endif  // !MS2_GMS2
             TSingleton<CEffectService>::GetInstance()->FUN_1411a6060(spEff->m_nEffect);
             reinterpret_cast<CMISEMap_int_MS2Ptr_SetItemEffectInfo*>(&f348)->erase(nKey);
             DecrementKeyCount(&spEff->m_strName);
@@ -3459,8 +3632,12 @@ void CubeMapInformationService::FUN_1410caf20(Cube* pCube, int nTime)
             if (spInst.operator Unk_HwService*() != 0)
                 reinterpret_cast<HardwareInstancingService*>(spInst.operator->())->FUN_1413d6e60(((const egf::EntityPtr*)(&pCube->entity))->operator egf::Entity*(), false);
         }
+#ifndef MS2_GMS2
         bool bOff = false;
         SetCachedBoolProperty((class Unk_CachedEntity*)(((const egf::EntityPtr*)(&pCube->entity))->operator->()), 0xa0b6b179, *(bool const*)(&bOff));
+#else   // MS2_GMS2
+        ((const egf::EntityPtr*)(&pCube->entity))->operator->()->SetPropertyValue<bool>(0xa0b6b179, false);
+#endif  // !MS2_GMS2
         Unk_CMISCubeTimer* pTimer = ((struct Unk_CMISCubeTimer*)FUN_141127f10 /*GMS2 MapAt_7f10*/((void*)(&f1f8), (void*)(&nCell)));
         pTimer->m_timer.Start(nTime - ((class CMainSystem*)(class Unk_CMISClock*)(reinterpret_cast<Unk_CMISClock*>(TSingleton<CMainSystem>::GetInstance())))->GetServerTick());
         ((const egf::EntityPtr*)(&pCube->entity))->operator->()->GetPropertyValue(0x2a7fd9f4, pTimer->m_bFlagA);
@@ -3487,13 +3664,23 @@ void CubeMapInformationService::FUN_1410bbcd0(int nGroup, int nIsOne)
         if (reinterpret_cast<MS2Ptr<SaleStateData>&>(spHouse).get() != 0)
             nState = ((Unk_CMISHouseRec*)reinterpret_cast<Unk_Link<11>*>(&spHouse)->Get())->m_state;
         efd::AssetID asset;
+
+#ifdef MS2_GMS2
+        if (nFlag == 2)   // an apartment house keeps the sign "for sale"
+            (((const egf::EntityPtr*)(&spEnt))->operator->())->GetPropertyValue<efd::AssetID>(0x2472f50d, asset);
+        else
+#endif  // MS2_GMS2
         if (nState == 2)
             (((const egf::EntityPtr*)(&spEnt))->operator->())->GetPropertyValue<efd::AssetID>(0x2472f50d, asset);
         else if (nState == 1)
             (((const egf::EntityPtr*)(&spEnt))->operator->())->GetPropertyValue<efd::AssetID>(0x811e9044, asset);
         else if (nState == 4)
             (((const egf::EntityPtr*)(&spEnt))->operator->())->GetPropertyValue<efd::AssetID>(0x46fed193, asset);
+#ifndef MS2_GMS2
         SetAssetIdProperty(((const egf::EntityPtr*)(&spEnt))->operator->(), 0x770e5fc6, &asset);
+#else   // MS2_GMS2
+        (((const egf::EntityPtr*)(&spEnt))->operator->())->SetPropertyValue<efd::AssetID>(0x770e5fc6, asset);
+#endif  // !MS2_GMS2
     }
 }
 void FUN_14111e6e0(Unk_CMISHousePtr*);                                                      // ctor: allocates a fresh record
@@ -3661,8 +3848,10 @@ void CubeMapInformationService::FUN_1410d0000(void* pCtx, MS2Ptr<Cube> spCube)
 #else
 #define MS2_FUN_1408a03c0_REF __identifier("?FUN_1408a03c0@@YAHUUnk_Int3@@@Z")
 #endif
+#ifndef MS2_GMS2
             __int64 nOwner = GetOwnerId(spCube->field50, spCube->field54);
-            if (pObj->vfunc_2(pCtx, &((Unk_CMISObjRec30*)spData.operator->())->m_n30, MS2_FUN_1408a03c0_REF(*(Unk_Int3*)&ptCube), nOwner, pItem) != 0) {
+#endif  // !MS2_GMS2
+            if (pObj->vfunc_2(pCtx, &((Unk_CMISObjRec30*)spData.operator->())->m_n30, MS2_FUN_1408a03c0_REF(*(Unk_Int3*)&ptCube), nOwner /*GMS2 GetOwnerId(spCube->field50, spCube->field54)*/, pItem) != 0) {
                 CString strKey;
                 strKey.Format("%d_%d", spCube->field44, MS2_FUN_1408a03c0_REF(Unk_Int3(*(Unk_Int3*)&spCube->position)));
                 ((class CFunctionCubeObject*)(class Unk_CMISObj498*)(((Unk_CMISObj498*)(void*)((MS2Ptr<CFunctionCubeObject>*)(void*)(&slot))->operator->())))->SetId(strKey);
@@ -4096,7 +4285,11 @@ void CubeMapInformationService::FUN_1410c8e40()
     ((class Unk_CMISMagicCube*)GetFunctionCubeService())->FUN_1412314e0(reinterpret_cast<Vector3&>(ptPawn), reinterpret_cast<ATL::CAtlArray<MS2Ptr<CFunctionCubeObject> >&>(aNear));
     CMISSet_MS2Ptr_CFunctionCubeObject found;
     for (unsigned __int64 i = 0; i < aNear.GetCount(); i++) {
+#ifndef MS2_GMS2
         MS2Ptr<CFunctionCubeObject> slot(aNear.GetAt(i));
+#else   // MS2_GMS2
+        MS2Ptr<CFunctionCubeObject> slot(aNear[i]);
+#endif  // !MS2_GMS2
         if (FUN_14112e290((char*)(void*)((MS2Ptr<CFunctionCubeObject>*)(void*)(&slot))->operator->()) != 1)
             continue;
         MS2Ptr<Cube> spCube(GetCubeByKey(FUN_14112e110((char*)(void*)((MS2Ptr<CFunctionCubeObject>*)(void*)(&slot))->operator->())));
@@ -4133,7 +4326,7 @@ bool FUN_141127340(Unk_CMISNearIter*, Unk_CMISNearIter*);                       
 char* FUN_141127ad0(void*, void*);   // C3: was FUN_141127ad0
 
 // @0x1410bb170
-void CubeMapInformationService::FUN_1410bb170(Unk_CMISPawn* pPawn, int nDx, int nDy, int nDz, Unk_CMISNearMap* pMap)
+void /*GMS2 __declspec(noinline) void*/ CubeMapInformationService::FUN_1410bb170(Unk_CMISPawn* pPawn, int nDx, int nDy, int nDz, Unk_CMISNearMap* pMap)
 {
     Vector3 ptA;
     GetCellInFrontOfActor(reinterpret_cast<PCBase*>(pPawn), -150.0f, &ptA, 0);
@@ -4247,8 +4440,12 @@ void CubeMapInformationService::FUN_1410cab10(Cube* pCube)
         efd::SmartPointer<Unk_HwService> spInst(egf::g_bapiContext.GetSystemServiceAs<Unk_HwService>());
         if (spInst.operator Unk_HwService*() != 0) {
             if (reinterpret_cast<HardwareInstancingService*>(spInst.operator->())->FUN_1413d6f40(((const egf::EntityPtr*)(&pCube->entity))->operator egf::Entity*()) != 0) {
+#ifndef MS2_GMS2
                 bool bOn = true;
                 SetCachedBoolProperty((class Unk_CachedEntity*)(((const egf::EntityPtr*)(&pCube->entity))->operator->()), 0xa0b6b179, *(bool const*)(&bOn));
+#else   // MS2_GMS2
+                ((const egf::EntityPtr*)(&pCube->entity))->operator->()->SetPropertyValue<bool>(0xa0b6b179, true);
+#endif  // !MS2_GMS2
             }
         }
     }
@@ -4315,10 +4512,18 @@ MS2Ptr<Cube> CubeMapInformationService::FUN_1410c1330(Vector3 ptWorld, float fUn
     spCube->position = cell;
     spCube->item->CopyFrom(pInfo);
     spCube->entity = spEnt;
+#ifndef MS2_GMS2
     spCube->field44 = nKind;
     spCube->field50 = nField50;
     FUN_1408a1640(spCube.get());
     bool bFlag = false;
+#else   // MS2_GMS2
+    spCube->field44 = nKind;
+    spCube->m_gms20 = bUnused;
+    spCube->field50 = nField50;
+    FUN_1408a1640(spCube.get());
+    bool bFlag = false;
+#endif  // !MS2_GMS2
     if (((const egf::EntityPtr*)(&spEnt))->operator egf::Entity*() != 0) {
         ((const egf::EntityPtr*)(&spEnt))->operator->()->GetPropertyValue(0x9ea356ad, bFlag);
         if (bFlag) {
@@ -4326,10 +4531,10 @@ MS2Ptr<Cube> CubeMapInformationService::FUN_1410c1330(Vector3 ptWorld, float fUn
             ((ATL::CAtlArray<int, ATL::CElementTraits<int>>*)(void*)(&a458))->Add(nKey);
         }
     }
-    *((MS2Ptr<Cube>*)FUN_141127cd0 /*GMS2 MapAt_7cd0*/(&f98, &nKey)) = spCube;
+    *((MS2Ptr<Cube>*)FUN_141127cd0 /*GMS2 MapIn_7cd0*/(&f98, &nKey)) = spCube;
     *(MS2Ptr<Cube>*)FUN_141128190((void*)(&fa8), (void*)((Unk_CMISEntityRef const*)&((egf::Entity*)(void*)(((const egf::EntityPtr*)(&spCube->entity))->operator->()))->GetEntityID())) = spCube;
     if (spCube->field48 != 0)
-        *((MS2Ptr<Cube>*)FUN_141127cd0 /*GMS2 MapAt_7cd0*/(&fb8, &nKey)) = spCube;
+        *((MS2Ptr<Cube>*)FUN_141127cd0(&fb8, &nKey)) = spCube;
     if (spCube->field70 != 0 && spCube->field6c != 0)
         f2a8.FUN_1410b2510(cell.x, cell.y, cell.z);
     if ((reinterpret_cast<CMISEMap_int_set_int*>(&fd8)->find(spCube->field50) == reinterpret_cast<CMISEMap_int_set_int*>(&fd8)->end()) != 0) {
@@ -4339,11 +4544,20 @@ MS2Ptr<Cube> CubeMapInformationService::FUN_1410c1330(Vector3 ptWorld, float fUn
     efd::set<int, std::less<int>>& cubeKeys = *reinterpret_cast<efd::set<int, std::less<int>>*>(FUN_141127e10((void*)(&fd8), (void*)(&spCube->field50)));
     cubeKeys.insert(nKey);
     Unk_CMISCell val;
+#ifndef MS2_GMS2
     val.m_name = FUN_14112e120(((const egf::EntityPtr*)(&spEnt))->operator->());
+#else   // MS2_GMS2
+    val.m_name = ((const egf::EntityPtr*)(&spEnt))->operator->()->GetModelName();
+#endif  // !MS2_GMS2
     val.m_color = GetEntityColor(((const egf::EntityPtr*)(&spEnt))->operator egf::Entity*());
     ((const egf::EntityPtr*)(&spEnt))->operator->()->GetPropertyValue<efd::Point3>(0x68c7c29d, val.m_pos);
-    reinterpret_cast<Unk_Row3c*>(FUN_141127b50 /*GMS2 MapAt_7b50*/((void*)(&f2b8), (void*)(&nKey)))->operator=(*reinterpret_cast<Unk_Row3c*>(&val));
+#ifndef MS2_GMS2
+    reinterpret_cast<Unk_Row3c*>(FUN_141127b50((void*)(&f2b8), (void*)(&nKey)))->operator=(*reinterpret_cast<Unk_Row3c*>(&val));
     return spCube;
+#else   // MS2_GMS2
+    *reinterpret_cast<Unk_CMISCell*>(MapIn_7b50(&f2b8, &nKey)) = val;
+    return spCube;
+#endif  // !MS2_GMS2
 }
 
 // @0x1410cf160
@@ -4485,7 +4699,11 @@ bool CubeMapInformationService::FUN_1410be0c0(Unk_Int3 pt, int nGroup, int nFloo
     efd::utf8string strKind("None");
     ((const egf::EntityPtr*)(&spEnt))->operator->()->GetPropertyValue<efd::utf8string>(0x15014205, strKind);
     int nKind = FUN_1408a01e0(CString(strKind.c_str()));
+#ifndef MS2_GMS2
     FUN_140b27f00((void*)(((const egf::EntityPtr*)(&spEnt))->operator->()), 0x213f5f94, (void*)(&pCell->m_color));
+#else   // MS2_GMS2
+    (((const egf::EntityPtr*)(&spEnt))->operator->())->SetPropertyValue<efd::Color>(0x213f5f94, pCell->m_color);
+#endif  // !MS2_GMS2
     ApplyEntityTint(((const egf::EntityPtr*)(&spEnt))->operator egf::Entity*());
     (((const egf::EntityPtr*)(&spEnt))->operator->())->SetPropertyValue<efd::Point3>(0x68c7c29d, pCell->m_pos);
     MS2Ptr<Cube> spCube(new Cube);
@@ -4542,7 +4760,7 @@ void CubeMapInformationService::FUN_1410be6e0(MS2Ptr<Cube> spCube)
         *reinterpret_cast<CMISMap_u_int_Set_int*>(FUN_141127d50 /*GMS2 MapAt_7d50*/((void*)(&f440), (void*)(&spCube->field50))) = bucketNew;
     }
     Unk_CMISBucket* pBucket = ((struct Unk_CMISBucket*)FUN_141127d50 /*GMS2 MapAt_7d50*/((void*)(&f440), (void*)(&spCube->field50)));
-    if (reinterpret_cast<CMISMap_u_int_Set_int*>(pBucket)->find(rec /*GMS2 spItem*/->setItemID /*GMS2 housing.setItemID*/) == reinterpret_cast<CMISMap_u_int_Set_int*>(pBucket)->end()) {
+    if (reinterpret_cast /*GMS2 MapInPlace*/<CMISMap_u_int_Set_int*>(pBucket)->find(rec /*GMS2 spItem*/->setItemID /*GMS2 housing.setItemID*/) == reinterpret_cast<CMISMap_u_int_Set_int*>(pBucket)->end()) {
         CMISSet_int lstNew;
         *reinterpret_cast<CMISSet_int*>(FUN_141128050 /*GMS2 MapAt_8050*/((void*)(pBucket), (void*)(&rec /*GMS2 spItem*/->setItemID /*GMS2 housing.setItemID*/))) = lstNew;
     }
@@ -4584,7 +4802,11 @@ int CubeMapInformationService::FUN_1410b9e90(__int64 nOwnerId, Unk_CMISCubePtrSe
             continue;
         if (f218->groups.find(nGroup) == f218->groups.end())
             continue;
+#ifndef MS2_GMS2
         Unk_UGCGroup& group = f218->groups[nGroup];
+#else   // MS2_GMS2
+        Unk_UGCGroup& group = MapTryAdd(f218->groups, nGroup).first->second;
+#endif  // !MS2_GMS2
         int nDepth = 0;
         if (f208->IsIndoor())
             nDepth = f2fc;
@@ -4995,12 +5217,23 @@ int CubeMapInformationService::FUN_1410d27c0(__int64 nOwner, int nMode, int* pCo
 // ---- w142 batch 5 ----
 struct Unk_CMISXformVec;                                                    // vector<NiTransform>
 void PushBackTransform(Unk_CMISXformVec* pVec, const NiTransform* pXform);     // push_back
+#ifndef MS2_GMS2
 struct Unk_CMISMarkRec                                                      // Timer (0x38) + list of the mark entities (0x18); node value of f288
 {
     Unk_CMISMarkRec();      // 0x141122f30
     ~Unk_CMISMarkRec();     // 0x141125e70: not trivial, so erase/clear of f288 destroy the node value (??_G pair 0x14112d0a0)
     union { char m_b[0x50]; __int64 m_q[10]; };   // m_q: 8-aligned like the Timer/vector it stands in for (pair value at +8, sizeof(pair) 0x58) and not a /GS char buffer
 };
+#else   // MS2_GMS2
+struct Unk_CMISMarkRec                                                      // timer and the mark entities; node value of f288
+{
+    Unk_CMISMarkRec() { m_timer.Reset(); m_marks.clear(); }
+    __forceinline char* Bytes() { return reinterpret_cast<char*>(this); }
+    Timer m_timer;
+    efd::vector<efd::SmartPointer<egf::Entity>> m_marks;
+};
+template <> __declspec(noinline) Unk_CMISMarkRec& CMISEMap_int_MarkRec::operator[](const int& key) { return _Try_emplace(key).first->second; }
+#endif  // !MS2_GMS2
 class Unk_RowWithCont { public: Unk_RowWithCont& operator=(const Unk_RowWithCont&); };   // 0x141126920 (unit_1411267c0)
 void FUN_14115a930(void* pList, egf::EntityPtr* pEnt);                      // push_back
 Unk_CMISIter<275>* FUN_141151850(Unk_CMISTree<275>*, Unk_CMISIter<275>*);                           // end
@@ -5043,14 +5276,26 @@ void CubeMapInformationService::FUN_1410cbb40(Unk_CMISXformVec* pOut, int nMode,
             efd::utf8string("urn:gamebryo-scenegraph:Eff_Own_Ground_Mark_01"), reinterpret_cast<const efd::Point3&>(ptCell), reinterpret_cast<const efd::Point3&>(ptRot), 1.0f, 1, 0);
         if ((reinterpret_cast<CMISEMap_int_MarkRec*>(&f288)->find(nGroup) == reinterpret_cast<CMISEMap_int_MarkRec*>(&f288)->end())) {
             Unk_CMISMarkRec rec;
+#ifndef MS2_GMS2
             reinterpret_cast<Unk_RowWithCont*>(((struct Unk_CMISMarkRec*)FUN_141127a90((void*)(&f288), (void*)(&nGroup))))->operator=(*reinterpret_cast<Unk_RowWithCont*>(&rec));
+#else   // MS2_GMS2
+            (*reinterpret_cast<CMISEMap_int_MarkRec*>(&f288))[nGroup] = rec;
+#endif  // !MS2_GMS2
         }
         Unk_CMISMarkRec* pRec = ((struct Unk_CMISMarkRec*)FUN_141127a90((void*)(&f288), (void*)(&nGroup)));
+#ifndef MS2_GMS2
         FUN_14115a930(pRec->m_b + 0x38, &spMark);
         if (nMs == 0)
             reinterpret_cast<Timer*>(pRec->m_b)->StartInfinite();
         else
             reinterpret_cast<Timer*>(pRec->m_b)->Start(nMs);
+#else   // MS2_GMS2
+        pRec->m_marks.push_back(spMark);
+        if (nMs == 0)
+            pRec->m_timer.StartInfinite();
+        else
+            pRec->m_timer.Start(nMs);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -5176,8 +5421,12 @@ efd::AsyncResult CubeMapInformationService::OnTick()
     ((class CCubeMotionManager*)(class CCubeMotionManager*)(GetCubeMotionManager()))->Update();
     FUN_1410c9db0();
     for (CMISESet_EntityID::iterator itEnt = reinterpret_cast<CMISESet_EntityID*>(&f30)->begin(); (itEnt != reinterpret_cast<CMISESet_EntityID*>(&f30)->end()); ++itEnt) {
+#ifndef MS2_GMS2
         Unk_CMISEntityRef id = *(Unk_CMISEntityRef*)FUN_140a16d80(&itEnt);
         TSingleton<EntityWorldManager>::GetInstance()->DestroyEntityById(*reinterpret_cast<egf::EntityID*>(&id));
+#else   // MS2_GMS2
+        TSingleton<EntityWorldManager>::GetInstance()->DestroyEntityById(*itEnt);
+#endif  // !MS2_GMS2
     }
     ((std::_Tree<std::_Tset_traits<egf::EntityID, std::less<egf::EntityID>, efd::CustomAllocator<egf::EntityID>, 0>>*)(void*)(&f30))->clear();
     if (((void*)f208.get()) != 0) {
@@ -5213,8 +5462,8 @@ efd::AsyncResult CubeMapInformationService::OnTick()
                 ((std::_Tree<std::_Tmap_traits<int, MS2Ptr<UICubeUGCHead>, std::less<int>, std::allocator<std::pair<int const, MS2Ptr<UICubeUGCHead>>>, 0>>*)(void*)(&f228))->erase(*(int const*)(&nKey));
             }
             MS2Ptr<Cube> spCube(((Unk_CMISCubeByKey*)FUN_1411285e0(reinterpret_cast<Unk_IterA<7>*>(&itCube)))->second);
-            ((void*)&((MS2Ptr<UICubeUGCHead>*)(struct Unk_CMISHousePtr*)(((struct Unk_CMISHousePtr*)FUN_141127d10 /*GMS2 MapAt_7d10*/((void*)(&f228), (void*)(&nKey)))))->AssignRaw(new UICubeUGCHead(*(const Unk_UgcCell*)&static_cast<const Unk_Int3&>(FUN_1408a0400(nKey)), TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, ((class Cube*)(class Cube*)(spCube.operator->()))->GetItemId()), spCube->fieldB4)));
-            ((class UICubeUGCHead*)(class Unk_CMISPolyObj*)(((Unk_CMISPolyObj*)reinterpret_cast<Unk_Link<12>*>(((struct Unk_CMISHousePtr*)FUN_141127d10 /*GMS2 MapAt_7d10*/((void*)(&f228), (void*)(&nKey))))->Get())))->Show(nKey);
+            ((void*)&((MS2Ptr<UICubeUGCHead>*)(struct Unk_CMISHousePtr*)(((struct Unk_CMISHousePtr*)FUN_141127d10 /*GMS2 MapAtHead*/((void*)(&f228), (void*)(&nKey)))))->AssignRaw(new UICubeUGCHead(*(const Unk_UgcCell*)&static_cast<const Unk_Int3&>(FUN_1408a0400(nKey)), TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, ((class Cube*)(class Cube*)(spCube.operator->()))->GetItemId()), spCube->fieldB4)));
+            ((class UICubeUGCHead*)(class Unk_CMISPolyObj*)(((Unk_CMISPolyObj*)reinterpret_cast<Unk_Link<12>*>(((struct Unk_CMISHousePtr*)FUN_141127d10 /*GMS2 MapAtHead*/((void*)(&f228), (void*)(&nKey))))->Get())))->Show(nKey);
             reinterpret_cast<CMISEMap_int_MS2Ptr_Cube*>(&f88)->erase(itCube);
         }
     }
@@ -5305,12 +5554,17 @@ Unk_CMISNearIter* FUN_14114dad0(Unk_CMISNearMap*, Unk_CMISNearIter*);           
 char* FUN_141128520(Unk_IterB<1>*);                                                         // operator* (the key)
 void FUN_141129a40(Unk_CMISNearIter*);                                                      // operator++
 Unk_CMISDemolishUI* FindHouseDemolishDialog(unsigned nId);                                            // find the demolish dialog
+#ifndef MS2_GMS2
 class UIHouseDemolishDialog   // C3: member view for the former free stand-ins
 {
 public:
     void Hide();
     void Show();
 };
+#else   // MS2_GMS2
+#include "ms2/unnamed/unit_14134fc90.h"
+MS2_GMS2_FIND_UI(Unk_CMISDemolishUI*, FindHouseDemolishDialog, UIHouseDemolishDialog, unsigned)
+#endif  // !MS2_GMS2
 Unk_CMISIter<275>* FUN_14114da60(Unk_CMISTree<275>*, Unk_CMISIter<275>*);                   // begin
 bool FUN_141127300(Unk_CMISIter<275>*, Unk_CMISIter<275>*);                                 // operator!=
 char* FUN_141128500(Unk_IterA<0>*);                                                         // operator*
@@ -5363,7 +5617,7 @@ void CubeMapInformationService::FUN_1410ca170()
             continue;
         if (spOwner->ownerID != ((PC*)pRoster)->GetAccountId()) {
             Unk_CMISMarkRec* pRec = &((Unk_CMISMarkEntry*)FUN_141128500(reinterpret_cast<Unk_IterA<0>*>(&itMark)))->m_rec;
-            if (reinterpret_cast<Timer*>(pRec->m_b)->IsExpired() != 0)
+            if (reinterpret_cast<Timer*>(pRec->m_b /*GMS2 Bytes()*/)->IsExpired() != 0)
                 FUN_1410ccc00(nGroup, 0, 0);
             continue;
         }
@@ -5410,7 +5664,7 @@ bool CubeMapInformationService::FUN_1410c06b0(MS2Ptr<Cube> spCube)
     int nKey = FUN_1408a03c0(rPos);
     if ((reinterpret_cast<CMISEMap_int_MS2Ptr_Cube*>(&f98)->find(nKey) != reinterpret_cast<CMISEMap_int_MS2Ptr_Cube*>(&f98)->end()))
         return false;
-    *(MS2Ptr<Cube>*)(FUN_141127cd0(&f98, &nKey)) = spCube;
+    *(MS2Ptr<Cube>*)(FUN_141127cd0 /*GMS2 MapIn_7cd0*/(&f98, &nKey)) = spCube;
     *(MS2Ptr<Cube>*)(FUN_141128190((void*)(&fa8), (void*)((Unk_CMISEntityRef const*)&((egf::Entity*)(void*)(((const egf::EntityPtr*)(&spCube->entity))->operator->()))->GetEntityID()))) = spCube;
     if (spCube->field48 != 0)
         *(MS2Ptr<Cube>*)(FUN_141127cd0(&fb8, &nKey)) = spCube;
@@ -5422,12 +5676,17 @@ bool CubeMapInformationService::FUN_1410c06b0(MS2Ptr<Cube> spCube)
         reinterpret_cast<egf::Entity*>(((const egf::EntityPtr*)(&spCube->entity))->operator->())->GetPropertyValue<efd::Point3>(0x68c7c29d, ptDir);
         int nDir = VectorToDirection(*(Vector3*)&ptDir);
         if ((reinterpret_cast<CMISEMap_int_Map_int_MS2Ptr_Cube*>(&fc8)->find(nHouse) == reinterpret_cast<CMISEMap_int_Map_int_MS2Ptr_Cube*>(&fc8)->end())) {
+#ifndef MS2_GMS2
             Unk_CMISTree<287> empty;
             *reinterpret_cast<efd::map<int, MS2Ptr<Cube> >*>(FUN_141127dd0(&fc8, &nHouse)) = *reinterpret_cast<efd::map<int, MS2Ptr<Cube> >*>(&empty);
+#else   // MS2_GMS2
+            CMISEMap_int_MS2Ptr_Cube empty;
+            *reinterpret_cast<CMISEMap_int_MS2Ptr_Cube*>(FUN_141127dd0(&fc8, &nHouse)) = empty;
+#endif  // !MS2_GMS2
         }
         Unk_CMISTree<287>* pCubes = (Unk_CMISTree<287>*)FUN_141127dd0(&fc8, &nHouse);
         if ((reinterpret_cast<CMISMap_int_MS2Ptr_Cube*>(pCubes)->find(nDir) == reinterpret_cast<CMISMap_int_MS2Ptr_Cube*>(pCubes)->end()))
-            *(MS2Ptr<Cube>*)(FUN_141128350 /*GMS2 MapAt_8350*/(pCubes, &nDir)) = spCube;
+            *(MS2Ptr<Cube>*)(FUN_141128350 /*GMS2 FUN_141127cd0*/(pCubes, &nDir)) = spCube;
     }
     if (f218 != 0) {
         if (spCube->field48 != 0 && ((class Cube*)(class Cube*)(spCube.get()))->GetItemId() != 0 && spCube->fieldB4 != 0) {
@@ -5464,7 +5723,11 @@ bool CubeMapInformationService::FUN_1410c06b0(MS2Ptr<Cube> spCube)
                 int nHasModel = 0;
                 if (((void*)((MS2Ptr<CubeItemInfo>*)(void*)(&spCube->item))->get()) != 0)
                     nHasModel = ((class CubeItemInfo*)(class CubeItemInfo*)((*(MS2Ptr<CubeItemInfo>*)(void*)(&spCube->item)).operator->()))->FUN_1408b3860();
-                if (nHasModel == 0 && spCube->fieldB4 == 0) {
+
+#ifdef MS2_GMS2
+                Cube* pCube = spCube.get();
+#endif  // MS2_GMS2
+                if (nHasModel == 0 && spCube /*GMS2 pCube*/->fieldB4 == 0) {
                     efd::SmartPointer<Unk_HwService> spInst(egf::g_bapiContext.GetSystemServiceAs<Unk_HwService>());
                     if ((spInst.operator Unk_HwService*() != 0 ? true : false)) {
                         if (reinterpret_cast<HardwareInstancingService*>(spInst.operator->())->FUN_1413d6890(((const egf::EntityPtr*)(&spCube->entity))->operator egf::Entity*()) == 0) {
@@ -5516,12 +5779,13 @@ bool CubeMapInformationService::FUN_1410c1910(const Unk_Int3& pt, int bDefer)
 {
     int nKey = FUN_1408a03c0(pt);
     if ((reinterpret_cast<CMISMap_int_MS2Ptr_UICubeUGCHead*>(&f228)->find(nKey) != reinterpret_cast<CMISMap_int_MS2Ptr_UICubeUGCHead*>(&f228)->end())) {
-        ((class UICubeUGCHead*)(class Unk_CMISPolyObj*)(((Unk_CMISPolyObj*)reinterpret_cast<Unk_Link<12>*>(((struct Unk_CMISHousePtr*)FUN_141127d10 /*GMS2 MapAt_7d10*/((void*)(&f228), (void*)(&nKey))))->Get())))->FUN_141906680();
+        ((class UICubeUGCHead*)(class Unk_CMISPolyObj*)(((Unk_CMISPolyObj*)reinterpret_cast<Unk_Link<12>*>(((struct Unk_CMISHousePtr*)FUN_141127d10 /*GMS2 MapAtHead*/((void*)(&f228), (void*)(&nKey))))->Get())))->FUN_141906680();
         ((std::_Tree<std::_Tmap_traits<int, MS2Ptr<UICubeUGCHead>, std::less<int>, std::allocator<std::pair<int const, MS2Ptr<UICubeUGCHead>>>, 0>>*)(void*)(&f228))->erase(*(int const*)(&nKey));
     }
     if ((reinterpret_cast<CMISEMap_int_MS2Ptr_Cube*>(&f88)->find(nKey) != reinterpret_cast<CMISEMap_int_MS2Ptr_Cube*>(&f88)->end()))
         ((std::_Tree<std::_Tmap_traits<int, MS2Ptr<Cube>, std::less<int>, efd::CustomAllocator<std::pair<int const, MS2Ptr<Cube>>>, 0>>*)(void*)(&f88))->erase(*(int const*)(&nKey));
     if ((reinterpret_cast<CMISEMap_int_MS2Ptr_Cube*>(&f98)->find(nKey) == reinterpret_cast<CMISEMap_int_MS2Ptr_Cube*>(&f98)->end())) {
+#ifndef MS2_GMS2
         for (CMISEMap_EntityID_MS2Ptr_Cube::iterator it = reinterpret_cast<CMISEMap_EntityID_MS2Ptr_Cube*>(&f78)->begin(); (it != reinterpret_cast<CMISEMap_EntityID_MS2Ptr_Cube*>(&f78)->end()); FUN_141129cb0((struct Unk_TreeIter*)(reinterpret_cast<Unk_CMISIter<259>*>(&it)))) {
             MS2Ptr<Cube> spIter(((Unk_CMISCubeById*)FUN_141128780(reinterpret_cast<Unk_IterA<20>*>(&it)))->second);
             int nIterKey = FUN_1408a03c0(spIter->position);
@@ -5530,23 +5794,46 @@ bool CubeMapInformationService::FUN_1410c1910(const Unk_Int3& pt, int bDefer)
                 return false;
             }
         }
+#else   // MS2_GMS2
+        CMISEMap_EntityID_MS2Ptr_Cube& cubes = *reinterpret_cast<CMISEMap_EntityID_MS2Ptr_Cube*>(&f78);
+        for (CMISEMap_EntityID_MS2Ptr_Cube::iterator it = cubes.begin(); it != cubes.end(); ++it) {
+            MS2Ptr<Cube> spIter(it->second);
+            int nIterKey = FUN_1408a03c0(spIter->position);
+            if (nIterKey == nKey) {
+                reinterpret_cast<CMISESet_EntityID*>(&f68)->insert(it->first);
+                return false;
+            }
+        }
+#endif  // !MS2_GMS2
         Unk_CMISLog3<int, int, int>(GetLogString(), 1, 0x13, L"[ERROR] No cube on that position = {0}, {1}, {2}", pt.x, pt.y, pt.z);
         return false;
     }
-    MS2Ptr<Cube> spCube(*((MS2Ptr<Cube>*)FUN_141127cd0 /*GMS2 MapAt_7cd0*/(&f98, &nKey)));
+    MS2Ptr<Cube> spCube(*((MS2Ptr<Cube>*)FUN_141127cd0 /*GMS2 MapIn_7cd0*/(&f98, &nKey)));
     if (spCube->fieldD8 != 0) {
         if ((reinterpret_cast<CMISEMap_int_Map_int_MS2Ptr_Cube*>(&fc8)->find(spCube->fieldD8) != reinterpret_cast<CMISEMap_int_Map_int_MS2Ptr_Cube*>(&fc8)->end())) {
             Unk_CMISTree<287>* pCubes = (Unk_CMISTree<287>*)FUN_141127dd0(&fc8, &spCube->fieldD8);
+#ifndef MS2_GMS2
             for (CMISMap_int_MS2Ptr_Cube::iterator itCube = reinterpret_cast<CMISMap_int_MS2Ptr_Cube*>(pCubes)->begin(); (reinterpret_cast<std::_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<long const, MS2Ptr<Cube>>>>>&>(itCube) != reinterpret_cast<const std::_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<long const, MS2Ptr<Cube>>>>>&>(static_cast<const CMISMap_int_MS2Ptr_Cube::iterator&>(reinterpret_cast<CMISMap_int_MS2Ptr_Cube*>(pCubes)->end()))); ++itCube) {
                 if (reinterpret_cast<Unk_CMISColEntry*>(FUN_140885360(reinterpret_cast<Unk_CMISIter<287>*>(&itCube)))->m_value == (Cube*)spCube)
                     ((std::_Tree<std::_Tmap_traits<long, MS2Ptr<Cube>, std::less<long>, efd::CustomAllocator<std::pair<long const, MS2Ptr<Cube>>>, 0>>*)(void*)(pCubes))->erase(*(long const*)(&reinterpret_cast<Unk_CMISColEntry*>(FUN_140885360(reinterpret_cast<Unk_CMISIter<287>*>(&itCube)))->m_key));
             }
+#else   // MS2_GMS2
+            CMISEMap_int_MS2Ptr_Cube& cubes = *reinterpret_cast<CMISEMap_int_MS2Ptr_Cube*>(pCubes);
+            for (CMISEMap_int_MS2Ptr_Cube::iterator itCube = cubes.begin(); itCube != cubes.end(); ++itCube) {
+                if (itCube->second == (Cube*)spCube)
+                    MapErase(cubes, itCube->first);
+            }
+#endif  // !MS2_GMS2
         }
     }
     if ((reinterpret_cast<CMISEMap_int_u_int*>(&f338)->find(nKey) != reinterpret_cast<CMISEMap_int_u_int*>(&f338)->end())) {
         unsigned nEffectId = (*reinterpret_cast<CMISEMap_int_u_int*>(&f338))[nKey];
         TSingleton<CEffectService>::GetInstance()->FUN_1411a6060(nEffectId);
+#ifndef MS2_GMS2
         ((std::_Tree<std::_Tmap_traits<int, unsigned int, std::less<int>, efd::CustomAllocator<std::pair<int const, unsigned int>>, 0>>*)(void*)(&f338))->erase(*(int const*)(&nKey));
+#else   // MS2_GMS2
+        MapErase(*reinterpret_cast<CMISEMap_int_u_int*>(&f338), nKey);
+#endif  // !MS2_GMS2
     }
     NoticeMessage request;
     request.m_strName = ((struct Unk_CMISConsts*)GetCommonResource())->m_strRemoveEffect;
@@ -5757,7 +6044,7 @@ void CubeMapInformationService::FUN_1410d0310()
     ((std::_Tree<std::_Tmap_traits<int, egf::EntityID, std::less<int>, efd::CustomAllocator<std::pair<int const, egf::EntityID>>, 0>>*)(void*)(&f2c8))->clear();
     for (CMISEMap_int_MarkRec::iterator itMark = reinterpret_cast<CMISEMap_int_MarkRec*>(&f288)->begin(); itMark != reinterpret_cast<CMISEMap_int_MarkRec*>(&f288)->end(); ++itMark) {
         Unk_CMISMarkRec& rec = ((Unk_CMISMarkEntry*)FUN_141128500(reinterpret_cast<Unk_IterA<0>*>(&itMark)))->m_rec;
-        CMISVec_EntityPtr& rMarks = *reinterpret_cast<CMISVec_EntityPtr*>(rec.m_b + 0x38);
+        CMISVec_EntityPtr& rMarks = *reinterpret_cast<CMISVec_EntityPtr*>(rec.m_b /*GMS2 rec.Bytes()*/ + 0x38);
         CMISVec_EntityPtr::const_iterator itEntEnd = rMarks.end();
         for (CMISVec_EntityPtr::const_iterator itEnt = rMarks.begin(); (*reinterpret_cast<Unk_StdCharIter<0>*>(&itEnt) != *reinterpret_cast<Unk_StdCharIter<0>*>(&itEntEnd)); FUN_14112ab20(reinterpret_cast<Unk_ListNode**>(&itEnt))) {
             egf::EntityPtr spEnt = *(const egf::EntityPtr*)(reinterpret_cast<Unk_Head<1>*>(&itEnt)->Get());
@@ -6350,13 +6637,13 @@ void CubeMapInformationService::FUN_1410ccc00(int nGroup, int nA, int nB)
             return;
         {
             Unk_CMISMarkRec* pRec = ((struct Unk_CMISMarkRec*)FUN_141127a90((void*)(&f288), (void*)(&nGroup)));
-            CMISVec_EntityPtr& rMarks = *reinterpret_cast<CMISVec_EntityPtr*>(pRec->m_b + 0x38);
+            CMISVec_EntityPtr& rMarks = *reinterpret_cast<CMISVec_EntityPtr*>(pRec->m_b /*GMS2 Bytes()*/ + 0x38);
             CMISVec_EntityPtr::const_iterator itEntEnd = rMarks.end();
             for (CMISVec_EntityPtr::const_iterator itEnt = rMarks.begin(); (*reinterpret_cast<Unk_StdCharIter<0>*>(&itEnt) != *reinterpret_cast<Unk_StdCharIter<0>*>(&itEntEnd)); FUN_14112ab20(reinterpret_cast<Unk_ListNode**>(&itEnt))) {
                 egf::EntityPtr spEnt = *(const egf::EntityPtr*)(reinterpret_cast<Unk_Head<1>*>(&itEnt)->Get());
                 static_cast<Unk_CMISWorldMgr*>(TSingleton<EntityWorldManager>::GetInstance())->DestroyEntity(((const egf::EntityPtr*)(&spEnt))->operator egf::Entity*());
             }
-            ((std::vector<efd::SmartPointer<egf::Entity>, efd::CustomAllocator<efd::SmartPointer<egf::Entity>>>*)(pRec->m_b + 0x38))->clear();
+            ((std::vector<efd::SmartPointer<egf::Entity>, efd::CustomAllocator<efd::SmartPointer<egf::Entity>>>*)(pRec->m_b /*GMS2 Bytes()*/ + 0x38))->clear();
             ((std::_Tree<std::_Tmap_traits<int, Unk_CMISMarkRec, std::less<int>, efd::CustomAllocator<std::pair<int const, Unk_CMISMarkRec>>, 0>>*)(void*)(&f288))->erase(*(int const*)(&nGroup));
         }
     }
@@ -6543,14 +6830,14 @@ template <int N> inline bool Unk_Wrap<N>::IsNull() const { return ((void* const*
 extern int DAT_143ae2b3c;
 inline Unk_RayCastInfo::Unk_RayCastInfo()
 {
-    ((int*)&m_q3)[0] = 0;
-    ((int*)&m_q3)[1] = -1;
-    m_q4 = 0;
-    m_q5 = 0;
+    m_maxDist = 0;
+    m_groups = -1;
+    m_20 = 0;
+    m_28 = 0;
     m_pEntity = 0;
-    m_q7 = 0;
-    m_q8 = 0;
-    *(int*)&m_q9 = 0;
+    m_hitActor = 0;
+    m_hitShape = 0;
+    m_hitDist = 0;
 }
 struct Unk_CMISSink { virtual void FUN_Notify(unsigned int nClassId, int nValue) = 0; };
 inline void Unk_CMISNotifyA(Unk_CMISSink* p, int n) { p->FUN_Notify(0x610001a, n); }
@@ -6578,7 +6865,7 @@ inline void FUN_14112ded0()
     }
 }
 inline CCubeMotionManager* FUN_14112dd30() { return TSingleton<CCubeMotionManager>::s_instance ? TSingleton<CCubeMotionManager>::s_instance : new CCubeMotionManager; }
-inline Unk_CubeHeightIndex::Unk_CubeHeightIndex() { ::new (&m_heights) efd::map<int, int>(); }
+inline Unk_CubeHeightIndex::Unk_CubeHeightIndex() : m_heights() {}
 inline Unk_CubeHeightIndex::~Unk_CubeHeightIndex() { m_heights.efd::map<int, int>::~map(); }
 inline void PushBackInt(Unk_CMISKeySet* pVec, Unk_CMISCubeByKey* pVal) { reinterpret_cast<efd::vector<int>*>(pVec)->emplace_back(*reinterpret_cast<const int*>(pVal)); }
 inline void PushBackCubePtr(Unk_CMISCubePtrSet* pVec, Cube** ppCube) { reinterpret_cast<std::vector<Cube*>*>(pVec)->emplace_back(*ppCube); }

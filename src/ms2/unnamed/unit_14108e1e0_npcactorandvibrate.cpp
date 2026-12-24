@@ -1033,7 +1033,7 @@ void CNpc::ApplySyncBlock(CByteBuffer& buf)
                 if (30.0f < fDist) {
 #else   // MS2_GMS2
                 fSpeed = GetNpcData()->m_model.m_fAniSpeed;
-                bool bFixedSpeed = GetNpcData()->m_model.m_gms10;
+                bool bFixedSpeed = GetNpcData()->m_model.m_bAniSpeedFix;
                 if (!bFixedSpeed)
                     fSpeed *= vfunc_97();
                 float fDistSqr = (static_cast<const efd::Point3&>(vfunc_18()) - reinterpret_cast<efd::Point3&>(ptPos)).SqrLength();
@@ -2544,6 +2544,14 @@ void CNpc::vfunc_90(void* p)
         }
     }
 }
+
+#ifdef MS2_GMS2
+// The global client calls this for each npc a map can hold; it does nothing.
+// @gms 0x140904690 ?FUN_140904690@@YAXI@Z
+__declspec(noinline) void FUN_140904690(unsigned int nNpcId)
+{
+}
+#endif  // MS2_GMS2
 
 // Preloads an npc's skills and effects.
 // @0x1410917a0

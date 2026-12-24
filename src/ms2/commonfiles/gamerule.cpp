@@ -508,7 +508,9 @@ CString GetGameReasonName(int reason)
     case 0: str = "GameReason_None"; break;
     case 1: str = "GameReason_CharacterCreate"; break;
     case 2: str = "GameReason_CharacterDelete"; break;
+#ifndef MS2_GMS2
     case 4: str = "GameReason_DeleteAccount"; break;
+#endif  // !MS2_GMS2
     case 0xb: str = "GameReason_UserDestroy"; break;
     case 0xc: str = "GameReason_TestCreate"; break;
     case 0xd: str = "GameReason_TestDestroy"; break;
@@ -617,11 +619,19 @@ void CGameRule::SetAdventureLevelBonusExpRate(int nRate)
 MS2_REPLACE_METHOD(0x140476930, CGameRule, SetAdventureLevelBonusExpRate, 105, 0x731A864A);
 
 // @0x1404769a0
+#ifndef MS2_GMS2
 void CGameRule::RemoveAdventureLevelBonusExpRate(int nEventId)
 {
     Unk_CriticalSectionLock lock(m_d8, 1);
     m_108.Remove(nEventId, 0);
 }
+#else   // MS2_GMS2
+void CGameRule::RemoveAdventureLevelBonusExpRate()
+{
+    Unk_CriticalSectionLock lock(m_d8, 1);
+    m_108.Remove(0, 0);
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1404769A0, CGameRule, RemoveAdventureLevelBonusExpRate, 95, 0x149BB056);
 
 // @0x140476a10
@@ -764,6 +774,7 @@ void CGameRule::FUN_140476ef0(ATL::CAtlArray<int>& out, int nLevel, unsigned nMi
 MS2_REPLACE_METHOD(0x140476EF0, CGameRule, FUN_140476ef0, 288, 0x1BF16318);
 
 // @0x140477020
+#ifndef MS2_GMS2
 void CGameRule::SetChatMeratRates(int eventId, int a, int b, int c)
 {
     Unk_CriticalSectionLock lock(m_260, 1);
@@ -771,9 +782,18 @@ void CGameRule::SetChatMeratRates(int eventId, int a, int b, int c)
     m_2b0.Set(eventId, 0, b);
     m_2d0.Set(eventId, 0, c);
 }
+#else   // MS2_GMS2
+void CGameRule::SetChatMeratRates(int a, int b, int c)
+{
+    m_290.m_nRate = a;
+    m_2b0.m_nRate = b;
+    m_2d0.m_nRate = c;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140477020, CGameRule, SetChatMeratRates, 172, 0x316F7B03);
 
 // @0x1404770e0
+#ifndef MS2_GMS2
 void CGameRule::RemoveChatMeratRates(int eventId)
 {
     Unk_CriticalSectionLock lock(m_260, 1);
@@ -781,32 +801,55 @@ void CGameRule::RemoveChatMeratRates(int eventId)
     m_2b0.Remove(eventId, 0);
     m_2d0.Remove(eventId, 0);
 }
+#else   // MS2_GMS2
+void CGameRule::RemoveChatMeratRates()
+{
+    m_290.m_nRate = 0;
+    m_2b0.m_nRate = 0;
+    m_2d0.m_nRate = 0;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1404770E0, CGameRule, RemoveChatMeratRates, 147, 0xE59D8739);
 
 // @0x140477180
 __int64 CGameRule::GetSuperChatMeratCost()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_260, 1);
     unsigned rate = m_290.Get(0, 0);
     return FUN_140482050(*GetClientConstants()->MeratConsumeSuperChat.Get(), rate);
+#else   // MS2_GMS2
+    const auto* pCost = GetClientConstants()->MeratConsumeSuperChat.Get();
+    return FUN_140482050(*pCost, m_290.Get(0, 0));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140477180, CGameRule, GetSuperChatMeratCost, 134, 0x71E0501D);
 
 // @0x140477210
 __int64 CGameRule::GetWorldChatMeratCost()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_260, 1);
     unsigned rate = m_2b0.Get(0, 0);
     return FUN_140482050(*GetClientConstants()->MeratConsumeWorldChat.Get(), rate);
+#else   // MS2_GMS2
+    const auto* pCost = GetClientConstants()->MeratConsumeWorldChat.Get();
+    return FUN_140482050(*pCost, m_2b0.Get(0, 0));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140477210, CGameRule, GetWorldChatMeratCost, 134, 0xFC61E961);
 
 // @0x1404772a0
 __int64 CGameRule::GetChannelChatMeratCost()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_260, 1);
     unsigned rate = m_2d0.Get(0, 0);
     return FUN_140482050(*GetClientConstants()->MeratConsumeChannelChat.Get(), rate);
+#else   // MS2_GMS2
+    const auto* pCost = GetClientConstants()->MeratConsumeChannelChat.Get();
+    return FUN_140482050(*pCost, m_2d0.Get(0, 0));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1404772A0, CGameRule, GetChannelChatMeratCost, 134, 0x7E3011DD);
 
@@ -1250,13 +1293,21 @@ int CGameRule::GetDeleteUrlCache()
 MS2_REPLACE_METHOD(0x140478A60, CGameRule, GetDeleteUrlCache, 17, 0x8BF3E2FD);
 
 // @0x140478a80
+#ifndef MS2_GMS2
 void CGameRule::SetSaleEnchantRate(int eventId, int rate)
 {
     Unk_CriticalSectionLock lock(m_8, 1);
     m_548.Set(eventId, 0, rate);
 }
+#else   // MS2_GMS2
+void CGameRule::SetSaleEnchantRate(int rate)
+{
+    m_548.m_nRate = rate;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140478A80, CGameRule, SetSaleEnchantRate, 103, 0xE57AA20D);
 
+#ifndef MS2_GMS2
 // @0x140478af0
 void CGameRule::RemoveSaleEnchantRate(int eventId)
 {
@@ -1264,11 +1315,14 @@ void CGameRule::RemoveSaleEnchantRate(int eventId)
     m_548.Remove(eventId, 0);
 }
 MS2_REPLACE_METHOD(0x140478AF0, CGameRule, RemoveSaleEnchantRate, 93, 0x0011A730);
+#endif  // !MS2_GMS2
 
 // @0x140478b60
 unsigned CGameRule::GetSaleEnchantRate()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_8, 1);
+#endif  // !MS2_GMS2
     return m_548.Get(0, 0);
 }
 MS2_REPLACE_METHOD(0x140478B60, CGameRule, GetSaleEnchantRate, 94, 0xE404E639);
@@ -1475,13 +1529,21 @@ int CGameRule::GetUgcMapSaleCoupon()
 MS2_REPLACE_METHOD(0x140479620, CGameRule, GetUgcMapSaleCoupon, 17, 0x8D476AB1);
 
 // @0x140479640
+#ifndef MS2_GMS2
 void CGameRule::SetUgcMapContractSaleRate(int eventId, int rate)
 {
     Unk_CriticalSectionLock lock(m_8, 1);
     m_6b0.Set(eventId, 0, rate);
 }
+#else   // MS2_GMS2
+void CGameRule::SetUgcMapContractSaleRate(int rate)
+{
+    m_6b0.m_nRate = rate;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140479640, CGameRule, SetUgcMapContractSaleRate, 103, 0x5E141A10);
 
+#ifndef MS2_GMS2
 // @0x1404796b0
 void CGameRule::RemoveUgcMapContractSaleRate(int eventId)
 {
@@ -1489,23 +1551,34 @@ void CGameRule::RemoveUgcMapContractSaleRate(int eventId)
     m_6b0.Remove(eventId, 0);
 }
 MS2_REPLACE_METHOD(0x1404796B0, CGameRule, RemoveUgcMapContractSaleRate, 93, 0x97AE5738);
+#endif  // !MS2_GMS2
 
 // @0x140479720
 unsigned CGameRule::GetUgcMapContractSaleRate()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_8, 1);
+#endif  // !MS2_GMS2
     return m_6b0.Get(0, 0);
 }
 MS2_REPLACE_METHOD(0x140479720, CGameRule, GetUgcMapContractSaleRate, 94, 0x1F76043C);
 
 // @0x140479790
+#ifndef MS2_GMS2
 void CGameRule::SetUgcMapExtensionSaleRate(int eventId, int rate)
 {
     Unk_CriticalSectionLock lock(m_8, 1);
     m_6d0.Set(eventId, 0, rate);
 }
+#else   // MS2_GMS2
+void CGameRule::SetUgcMapExtensionSaleRate(int rate)
+{
+    m_6d0.m_nRate = rate;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140479790, CGameRule, SetUgcMapExtensionSaleRate, 103, 0xC227C412);
 
+#ifndef MS2_GMS2
 // @0x140479800
 void CGameRule::RemoveUgcMapExtensionSaleRate(int eventId)
 {
@@ -1513,11 +1586,14 @@ void CGameRule::RemoveUgcMapExtensionSaleRate(int eventId)
     m_6d0.Remove(eventId, 0);
 }
 MS2_REPLACE_METHOD(0x140479800, CGameRule, RemoveUgcMapExtensionSaleRate, 93, 0x9EA3C07A);
+#endif  // !MS2_GMS2
 
 // @0x140479870
 unsigned CGameRule::GetUgcMapExtensionSaleRate()
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_8, 1);
+#endif  // !MS2_GMS2
     return m_6d0.Get(0, 0);
 }
 MS2_REPLACE_METHOD(0x140479870, CGameRule, GetUgcMapExtensionSaleRate, 94, 0x44DA5F15);
@@ -1595,10 +1671,17 @@ MS2_REPLACE_METHOD(0x140479B20, CGameRule, IsDungeonRoomShutdown, 158, 0xF60A865
 // @0x140479bd0
 bool CGameRule::FUN_140479bd0(Unk_DungeonGroupType group)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_710, 1);
     if (m_740 == 0)
         return false;
     return m_740->HasGroup(group);
+#else   // MS2_GMS2
+    Unk_CriticalSectionLock lock(m_750, 1);
+    if (m_780 == 0)
+        return false;
+    return m_780->HasGroup(group);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140479BD0, CGameRule, FUN_140479bd0, 158, 0x24A87FE1);
 
@@ -2023,13 +2106,21 @@ int CGameRule::GetLobbyMap()
 MS2_REPLACE_METHOD(0x14047B9B0, CGameRule, GetLobbyMap, 17, 0x12C1A083);
 
 // @0x14047b9d0
+#ifndef MS2_GMS2
 void CGameRule::SetSaleUgcDesignRate(int eventId, int rate)
 {
     Unk_CriticalSectionLock lock(m_8, 1);
     m_8f0.Set(eventId, 0, rate);
 }
+#else   // MS2_GMS2
+void CGameRule::SetSaleUgcDesignRate(int rate)
+{
+    m_8f0.m_nRate = rate;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x14047B9D0, CGameRule, SetSaleUgcDesignRate, 103, 0xBB59659B);
 
+#ifndef MS2_GMS2
 // @0x14047ba40
 void CGameRule::RemoveSaleUgcDesignRate(int eventId)
 {
@@ -2037,6 +2128,7 @@ void CGameRule::RemoveSaleUgcDesignRate(int eventId)
     m_8f0.Remove(eventId, 0);
 }
 MS2_REPLACE_METHOD(0x14047BA40, CGameRule, RemoveSaleUgcDesignRate, 93, 0x6E5EDC06);
+#endif  // !MS2_GMS2
 
 // @0x14047bab0
 unsigned CGameRule::GetSaleUgcDesignRate()
@@ -2171,7 +2263,12 @@ BOOL CGameRule::FUN_14047c380(unsigned value)
     if (m_b30->m_28.find(value) != m_b30->m_28.end())
         return TRUE;
     for (size_t i = 0; i < m_b30->m_38.GetCount(); i++) {
+#ifndef MS2_GMS2
         if (reinterpret_cast<const Unk_FishRange&>(m_b30->m_38[i]).IsInRange(value))
+#else   // MS2_GMS2
+        const unsigned* pRange = reinterpret_cast<const unsigned*>(&m_b30->m_38[i]);   // the lowest and the highest number
+        if (pRange[0] <= value && pRange[1] >= value)
+#endif  // !MS2_GMS2
             return TRUE;
     }
     return FALSE;
@@ -2210,12 +2307,28 @@ int CGameRule::FUN_14047c6a0()
 }
 MS2_REPLACE_METHOD(0x14047C6A0, CGameRule, FUN_14047c6a0, 144, 0x75E42BA9);
 
+
+#ifdef MS2_GMS2
+template <class A> static __forceinline void AddNumbers(const CStringW& text, A& numbers, const wchar_t* delims)
+{
+    int pos = 0;
+    CStringW token = text.Tokenize(delims, pos);
+    while (!token.IsEmpty()) {
+        numbers.Add(_wtoi(token));
+        token = text.Tokenize(delims, pos);
+    }
+}
+#endif  // MS2_GMS2
 // @0x14047c740
 void CGameRule::SetLevelUpPackage(int level, const CStringW& str)
 {
     Unk_CriticalSectionLock lock(m_8, 1);
     m_b40 = level;
+#ifndef MS2_GMS2
     FUN_140274fc0(const_cast<CStringW&>(str), &m_b48, L",");
+#else   // MS2_GMS2
+    AddNumbers(str, m_b48, L",");
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14047C740, CGameRule, SetLevelUpPackage, 118, 0xC30BD58F);
 

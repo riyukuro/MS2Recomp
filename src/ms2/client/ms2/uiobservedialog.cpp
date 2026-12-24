@@ -61,7 +61,11 @@ void UIObserveDialog::OnLoadComplete()
 {
     UIDialog::OnLoadComplete();
     if (m_30.get() != 0)
+#ifndef MS2_GMS2
         m_30.operator->()->FUN_140f5ff80("initData", m_strName, m_bCenterCamera);
+#else   // MS2_GMS2
+        m_30.operator->()->Invoke("initData", m_strName);
+#endif  // !MS2_GMS2
     vfunc_47(0);
 }
 MS2_REPLACE_METHOD(0x141A733E0, UIObserveDialog, OnLoadComplete, 226, 0xFD29FD68);

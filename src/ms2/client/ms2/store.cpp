@@ -710,6 +710,10 @@ void CStore::OnBegin(CInPacket* pPacket)
     }
 }
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x140de3740
 void CStore::OnItems(CInPacket* pPacket)
 {

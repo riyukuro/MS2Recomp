@@ -151,6 +151,10 @@ void ParseIntArray(CStringW&,ATL::CAtlArray<int>&,const wchar_t*);
 class Unk_McEntityRules* GetTriggerService();   // C3: was GetTriggerService
 class CTriggerService { public: void QueueCameraSteps(const ATL::CAtlArray<int>&,int); };   // C3: member view
 #include <atlcoll.h>
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+#endif  // MS2_GMS2
 #include <efd/SmartPointer.h>
 class WorldService   // C3: member view for the former free stand-ins
 {
@@ -372,6 +376,10 @@ class Unk_CommandItemData { public:
     void* m_178;
     void* m_180;
     void* m_188;
+
+#ifdef MS2_GMS2
+    char m_gms2_190[0x98];   // the global client's item data is longer here
+#endif  // MS2_GMS2
     int transferType;
 };
 MS2_CHECK_OFFSET(Unk_CommandItemData,transferType,0x190);
@@ -428,9 +436,13 @@ inline void* GetFishRecord(void* p) { return (char*)p+0x160; }
 int FUN_141274b10(Unk_ExpActor *);  // C3: the definition's signature
 __int64 FUN_140967000(void*);
 void* FUN_140a01110(void*,__int64);
+#ifndef MS2_GMS2
 class Unk_WsC_GameObj; template <> efd::SmartPointer<Unk_WsC_GameObj>::operator Unk_WsC_GameObj*() const;
 template <> ATL::CAtlList<efd::SmartPointer<Unk_WsC_GameObj> >::CAtlList(UINT nBlockSize);   // 0x140963ae0
 template <> ATL::CAtlList<efd::SmartPointer<Unk_WsC_GameObj> >::~CAtlList();                 // 0x1409647c0
+#else   // MS2_GMS2
+class Unk_WsC_GameObj { public: virtual void Destroy(int); virtual void IncRefCount(); virtual void DecRefCount(); };   // view: slot 2 releases
+#endif  // !MS2_GMS2
 void FUN_1409671f0(void*,__int64*);
 void FUN_140a53190(void*,int);
 template<> class TSingleton<class CReconnectionManagerCli> { public: static class CReconnectionManagerCli* GetInstance(); };   // C3: was FUN_140e800e0 (real spec in reconnectionmanagercli.h)
@@ -490,7 +502,7 @@ typedef std::list<std::list<int> > Unk_g2_Path; // chapter -> quest path list
 struct Unk_g2_Pair16 { void* a; void* b; };
 // Row returned by FUN_14064d520: two ids used as table keys.
 struct Unk_g2_Row {
-    char m_0[0x4c];
+    char m_0[0x4c /*GMS2 0x88*/];
     int m_4c;
     int m_50;
 };
@@ -563,7 +575,11 @@ public:
 };
 UIWebBrowser * FindWebBrowser(int);  // C3: the definition's signature
 CString WideToUtf8(const wchar_t*);
+#ifndef MS2_GMS2
 class UIWebBrowserBase { public: void Navigate(const CString&,bool); };   // C3: member view
+#else   // MS2_GMS2
+class UIWebBrowserBase { public: void Navigate(const CString&); };   // no second argument
+#endif  // !MS2_GMS2
 class CGuildManager { public: bool FUN_1413b71c0(CStringW); };   // C3: member view
 void* FindGuildDialog(int);
 CStringW BlockFormat(int);
@@ -637,6 +653,31 @@ MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, 
 MS2_GMS2_FIND_UI(void*, FindGuideEvent_x, UIGuideEvent, int)
 #define FindGuideEvent FindGuideEvent_x
 MS2_GMS2_FIND_UI(UIMassiveEvent*, FindMassiveEvent, UIMassiveEvent, int)
+class UIWebBrowser : public UIObject {};
+MS2_GMS2_FIND_UI(void*, Unk_FindInGameBrowser, UIWebBrowser, int)
+inline ItemFunctionArgs::~ItemFunctionArgs() {}
+static __forceinline void Unk_ParseIntArray(CStringW& text, ATL::CAtlArray<int>& out, const wchar_t* delims) {
+    int pos = 0;
+    CStringW token = text.Tokenize(delims, pos);
+    while (!token.IsEmpty()) {
+        out.Add(_wtoi(token));
+        token = text.Tokenize(delims, pos);
+    }
+}
+CString FUN_14028d3c0(CString strPath);      // the file name of a path
+void FindFiles(CString pattern, CString directory, ATL::CAtlArray<CString>& output, CString exclude);
+class UGDManager   // view: the user made dungeons (design lab); no KMS2 counterpart
+{
+public:
+    UGDManager();
+    void FUN_1406118f0();
+    void FUN_140614ca0(const CString& strName);
+    void FUN_140614e80();
+    void FUN_140614f50();
+    void FUN_140615490();
+    static UGDManager* s_instance;
+    char m_view[0x238];
+};
 #endif  // MS2_GMS2
 class UIServerListDialog : public UIObject { public: unsigned __int64 GetChannelCount(); };
 class UISmartRecommendNotifyDialog : public UIObject {public:
@@ -645,11 +686,15 @@ class UISmartRecommendNotifyDialog : public UIObject {public:
 int FUN_1408a0d30(int,Unk_UGCGroup&,int);
 template <class T> T* Unk_GetUI(int nUiId);   // C3: was FUN_140961690
 template <class T> T* Unk_GsFindUI(eUIClassID nId);   // C3: was FUN_141264060
-class UIRealEstateDialog   // C3: member view for the former free stand-ins
+class UIRealEstateDialog /*GMS2 UIRealEstateDialog : public UIObject*/   // C3: member view for the former free stand-ins
 {
 public:
     void SetGroupAndMapId(int, int);
 };
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(void*, Unk_FindRealEstate, UIRealEstateDialog, int)
+#endif  // MS2_GMS2
 CStringW FUN_141b720b0(int,__int64);
 void* FUN_140764020();
 void SetSelector(CQuestManagerCommon *, int);  // C3: the definition's signature
@@ -667,7 +712,7 @@ void* FUN_14136f330();
 void* FindGuildDialog(int);
 void* FindServerListDialog(int);
 // @0x141361c50
-CUserCommandCli::CUserCommandCli() { Load(); RegisterChat(); RegisterDebug(); RegisterInternalCommands /*GMS2 int*/(); }
+CUserCommandCli::CUserCommandCli() { Load(); RegisterChat(); RegisterDebug /*GMS2 int*/(); RegisterInternalCommands(); }
 // @0x141361dc0
 CUserCommandCli::~CUserCommandCli() {}
 // @0x141361e60
@@ -708,7 +753,11 @@ void CUserCommandCli::ExecuteInternal(CStringW command) {
 // @0x141362330
 MS2Ptr<TUserCommandInfo> CUserCommandCli::Find(const CStringW& name) {
     if(aliases.IsEmpty()) return MS2Ptr<TUserCommandInfo>(0);
+#ifndef MS2_GMS2
     MS2Ptr<TUserCommandInfo> found(0); aliases.Lookup(name,found); return found;
+#else   // MS2_GMS2
+    MS2Ptr<TUserCommandInfo> found(0); aliases.Lookup(name,found); return MS2Ptr<TUserCommandInfo>((const MS2Ptr<TUserCommandInfo>&)found);
+#endif  // !MS2_GMS2
 }
 // @0x141362400
 int CUserCommandCli::ChatType(const CStringW& name) {
@@ -719,7 +768,9 @@ int CUserCommandCli::ChatType(const CStringW& name) {
 // @0x141362480
 CStringW CUserCommandCli::Tooltip() {
     bool bBuild=tooltip.IsEmpty();
+#ifndef MS2_GMS2
     bBuild=true;    // the exe rebuilds every time (the empty check is overridden)
+#endif  // !MS2_GMS2
     if(bBuild) {
         tooltip=L"";
         const CStringW& key=CStringW(L"s_chattooltip_fmt");
@@ -793,6 +844,11 @@ void CUserCommandCli::RegisterChat() {
     Register(L"SuperWorldChat",&CUserCommandCli::SendSuperWorldChat);
     Register(L"MovePrevChannel",&CUserCommandCli::MovePrevChannel);
     Register(L"MoveNextChannel",&CUserCommandCli::MoveNextChannel);
+
+#ifdef MS2_GMS2
+    if(((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xd5) || ((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xf0))
+        Register(L"ugd",&CUserCommandCli::CommandUgd);
+#endif  // MS2_GMS2
 }
 // @0x141363160
 void CUserCommandCli::RegisterDebug() {
@@ -924,7 +980,11 @@ int CUserCommandCli::FUN_141365270(ItemFunctionArgs& args) {
     CStringW ids=args.FUN_1408d21c0(1,L"");
     unsigned enabled=args.FUN_1408d20b0(2,0);
     ATL::CAtlArray<int> values;
+#ifndef MS2_GMS2
     ParseIntArray(ids,values,L",");
+#else   // MS2_GMS2
+    Unk_ParseIntArray(ids,values,L",");
+#endif  // !MS2_GMS2
     ((CTriggerService*)(void*)GetTriggerService())->QueueCameraSteps(values,enabled);
     return 1;
 }
@@ -1200,7 +1260,7 @@ int CUserCommandCli::SetClientItemTransferType(ItemFunctionArgs& args) {
     int id=args.FUN_1408d1f60(0,0),kind=args.FUN_1408d1f60(1,0);
     MS2Ptr<CItemData> item=FUN_14053f870(id);
     if(item.IsNull()) { FUN_1412751b0(StringFormat(L"Wrong itemID! {0}",id),20); return 0; }
-    if(kind<0||kind>=4) { FUN_1412751b0(StringFormat(L"Wrong transferType! {0}",kind),20); return 0; }
+    if(kind<0||kind>=4 /*GMS2 7*/) { FUN_1412751b0(StringFormat(L"Wrong transferType! {0}",kind),20); return 0; }
     int old=reinterpret_cast<Unk_CommandItemData*>(item.operator->())->transferType;
     reinterpret_cast<Unk_CommandItemData*>(item.operator->())->transferType=kind;
     bool changed=old!=kind;
@@ -1310,6 +1370,19 @@ int CUserCommandCli::CombineKey(ItemFunctionArgs& args) {
     }
     return 1;
 }
+
+#ifdef MS2_GMS2
+// @gms 0x140a74610 ?CommandUgd@CUserCommandCli@@QEAAHAEAUItemFunctionArgs@@@Z
+int CUserCommandCli::CommandUgd(ItemFunctionArgs& args) {
+    if(UGDManager::s_instance==0) new UGDManager();
+    if(args.GetArgCount()==0) UGDManager::s_instance->FUN_1406118f0();
+    else if(args.FUN_1408d21c0(0,L"") == L"open") UGDManager::s_instance->FUN_140614ca0(FUN_14016a600(args.FUN_1408d21c0(1,L""),0));
+    else if(args.FUN_1408d21c0(0,L"") == L"upload") UGDManager::s_instance->FUN_140614f50();
+    else if(args.FUN_1408d21c0(0,L"") == L"play") UGDManager::s_instance->FUN_140615490();
+    else if(args.FUN_1408d21c0(0,L"") == L"refresh") UGDManager::s_instance->FUN_140614e80();
+    return 1;
+}
+#endif  // MS2_GMS2
 // @0x141368000
 // map ids are unsigned here: the exe formats with StringFormat<unsigned> (0x140292a70)
 int CUserCommandCli::FUN_141368000(ItemFunctionArgs& args) {
@@ -1318,6 +1391,7 @@ int CUserCommandCli::FUN_141368000(ItemFunctionArgs& args) {
     CStringW extra2=args.FUN_1408d21c0(2,L"");
     if(!extra1.IsEmpty()) query=query + L" " + extra1;
     if(!extra2.IsEmpty()) query=query + L" " + extra2;
+#ifndef MS2_GMS2
     std::vector<MS2Ptr<CFieldData> > list;
     CFieldData::GetAllFields(list);
     std::vector<MS2Ptr<CFieldData> >* range=&list;
@@ -1348,6 +1422,37 @@ int CUserCommandCli::FUN_141368000(ItemFunctionArgs& args) {
         FUN_141276f80(&record);
         return 1;
     }
+#else   // MS2_GMS2
+    // the map list is read from the xml files, not from the loaded fields
+    ATL::CAtlArray<CString> files;
+    FindFiles(".xml","./Data/Xml/Map",files,"");
+    for(size_t i=0; i<files.GetCount(); i++) {
+        CStringW idText=FUN_14016a730(FUN_14028d3c0(files[i]),0);
+        unsigned mapId=_wtoi(idText);
+        idText=StringFormat(L"{0}",mapId);
+        CStringW name=TSingleton<CStringTable>::GetInstance()->FUN_141811980(3,mapId);
+        FUN_140841420(name);
+        if(name == query||idText == query) {
+            Unk_CommandChat record;
+            record.kind=0;
+            record.message=StringFormat(L"/MoveField {0} 1",mapId);
+            FUN_141276f80(&record);
+            return 1;
+        }
+    }
+    for(size_t i=0; i<files.GetCount(); i++) {
+        CStringW idText=FUN_14016a730(FUN_14028d3c0(files[i]),0);
+        unsigned mapId=_wtoi(idText);
+        CStringW name=TSingleton<CStringTable>::GetInstance()->FUN_141811980(3,mapId);
+        FUN_140841420(name);
+        if(FUN_14083fec0(CStringW(name),CStringW(query))==-1) continue;
+        Unk_CommandChat record;
+        record.kind=0;
+        record.message=StringFormat(L"/MoveField {0} 1",mapId);
+        FUN_141276f80(&record);
+        return 1;
+    }
+#endif  // !MS2_GMS2
     return 1;
 }
 // @0x1413686b0
@@ -1633,8 +1738,13 @@ int CUserCommandCli::CompleteQuest(ItemFunctionArgs& args) {
 }
 // @0x14136a590
 int CUserCommandCli::SetFishingCastingBarMode(ItemFunctionArgs& args) {
+#ifndef MS2_GMS2
     unsigned mode = args.FUN_1408d20b0(0,0);
     *(unsigned*)((char*)((void*)TSingleton<CFishingManager>::GetInstance()) + 0x1b8) = mode;
+#else   // MS2_GMS2
+    char* pFishing = (char*)((void*)TSingleton<CFishingManager>::GetInstance());
+    *(unsigned*)(pFishing + 0x1b8) = args.FUN_1408d20b0(0,0);
+#endif  // !MS2_GMS2
     FUN_1412751b0(StringFormat(L"SetFishingCastingBarMode {0} ",*(int*)((char*)((void*)TSingleton<CFishingManager>::GetInstance()) + 0x1b8)),20);
     return 1;
 }
@@ -1986,12 +2096,23 @@ int CUserCommandCli::SkipLoadingUgcCube(ItemFunctionArgs& args) {
     FUN_1412751b0(StringFormat(L"SkipLoadingUGCCube {0}",skip),20);
     return 1;
 }
+
+#ifdef MS2_GMS2
+__forceinline CStringA Unk_ToUtf8(const wchar_t* text) { return FUN_14016a600(text,0xfde9); }
+#endif  // MS2_GMS2
 // @0x14136c6f0
 int CUserCommandCli::SearchMaview(ItemFunctionArgs& args) {
     CStringW url=StringFormat(L"maview:/Main/Search?tk={0}",args.GetText());
+#ifndef MS2_GMS2
     void* browser=FindWebBrowser(0x4e6a);
     if(!browser) return 0;
     ((UIWebBrowserBase*)browser)->Navigate(WideToUtf8(url),true);
+#else   // MS2_GMS2
+    void* browser=Unk_FindInGameBrowser(0x4e6b);
+    if(!browser) return 0;
+    CStringA narrow=Unk_ToUtf8(url);
+    ((UIWebBrowserBase*)browser)->Navigate(narrow);
+#endif  // !MS2_GMS2
     return 1;
 }
 // @0x14136c7f0
@@ -2053,7 +2174,9 @@ int CUserCommandCli::InviteHome(ItemFunctionArgs& args) {
 int CUserCommandCli::ShowHelp(ItemFunctionArgs&) {
     if(DAT_143ab2914>=0x32) return 0;
     bool bRebuild=text.IsEmpty();
+#ifndef MS2_GMS2
     bRebuild=true;
+#endif  // !MS2_GMS2
     if(bRebuild) {
         text=L"";
         const CStringW& key=L"s_usercommand_fmt";
@@ -2107,7 +2230,11 @@ int CUserCommandCli::MoveNextChannel(ItemFunctionArgs&) {
     if(TSingleton<CStateService>::GetInstance()->GetCurrentSceneId()!=0x620000c) return 0;
     void* info=FindServerListDialog(0x4ef0);
     if(info==0) return 0;
+#ifndef MS2_GMS2
     if(channel>(int)((UIServerListDialog*)info)->GetChannelCount()) channel=1;
+#else   // MS2_GMS2
+    channel=channel>(int)((UIServerListDialog*)info)->GetChannelCount() ? 1 : channel;
+#endif  // !MS2_GMS2
     CUserCommandCli::SendCommand(StringFormat(L"MoveChannel {0}",channel));
     return 1;
 }
@@ -2163,7 +2290,11 @@ int CUserCommandCli::OpenContract(ItemFunctionArgs& args) {
             return 1;
         }
         TSingleton<CUIService>::GetInstance()->ToggleDialog((eUIClassID)(0x4e76));
+#ifndef MS2_GMS2
         void* dialog=Unk_GetUI<UIRealEstateDialog>(0x4e76);
+#else   // MS2_GMS2
+        void* dialog=Unk_FindRealEstate(0x4e77);
+#endif  // !MS2_GMS2
         if(dialog) ((class UIRealEstateDialog*)(void*)(dialog))->SetGroupAndMapId(group, field);
         FUN_1412751b0(StringFormat(L"OpenContract {0} {1}",field,group),20);
     } else {

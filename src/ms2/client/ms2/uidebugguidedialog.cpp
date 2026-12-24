@@ -108,7 +108,15 @@ class Unk_140bccd50* GetPacketHandlerManager();   // C3: was FUN_140bccd50
 class CLogString* GetLogString();   // C3: was FUN_140166440
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);   // C3: was FUN_14015eb90
 CString GetLanguageCode();
+#ifndef MS2_GMS2
 CString FUN_1411c0aa0(const char* pszPath);
+#else   // MS2_GMS2
+CString Unk_SocketFormat(const char* szFormat, const fmt::ArgList& args);
+inline CString FUN_1411c0aa0(const char* pszPath)
+{
+    return Unk_SocketFormat(pszPath, fmt::ArgList());
+}
+#endif  // !MS2_GMS2
 class UIMessengerBrowser { public: void FUN_141a25770(CStringW strText, bool b); };
 UIMessengerBrowser* FindMessengerBrowser(int);
 void FUN_1412751b0(const CStringW& str, int n);

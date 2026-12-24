@@ -114,6 +114,10 @@ public:
     PCBase* FUN_1417b8480();                                // owner's mount (FUN_14096e110)
     int FUN_1417b8560();                                    // FUN_1417b84b0() != 0
 
+#ifdef MS2_GMS2
+    void UseNextSkill();                                    // starts the skill that waits for this state; body: ms2_gms2_late.h
+#endif  // MS2_GMS2
+
     PCBase* m_pOwner;                  // +0x08
     int m_n10;                         // +0x10
     int m_n14;                         // +0x14 (ctor: 1)

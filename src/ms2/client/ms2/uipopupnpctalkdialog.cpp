@@ -33,6 +33,10 @@
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 #include "ms2/placeholder/asbutton.h"  // C3: ASButton::FUN_1422cdfb0
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cstringtable.h"
+#endif  // MS2_GMS2
+
 template <> MS2Ptr<ASButton> UISwfEntity::GetChild<ASButton>(const CString& strName);   // 0x140bb4b10, owned by uiinventorydialog
 
 MS2_EMIT_CRT_MEMMOVE_S();

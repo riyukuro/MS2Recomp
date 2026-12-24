@@ -273,7 +273,14 @@ MS2_GMS2_FIND_UI(UIInviteMentoringDialog*, FUN_140b6f4c0_x, UIInviteMentoringDia
 void CMenteeSearchManager::FUN_140b6eae0()
 {
     MS2Ptr<MenteeSearch::ResponseMenteeList> spList(0);
+#ifndef MS2_GMS2
     if (Unk_LockGuard guard = m_lock) {}
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock)
+    {
+        __assume(0);
+    }
+#endif  // !MS2_GMS2
     else
     {
         if (m_bNewResponse == 0)

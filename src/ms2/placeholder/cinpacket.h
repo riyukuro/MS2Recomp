@@ -42,6 +42,10 @@ public:
     void Reset();                                          // reset (state 0, length 0, offset 0)
     void AppendData(const char* data,unsigned count);           // appends bytes to the payload
     void SetOffset(unsigned offset);                           // SetOffset (throws past the end)
+
+#ifdef MS2_GMS2
+    void SetOffsetHere(unsigned offset);                       // SetOffset with its body in the caller
+#endif  // MS2_GMS2
     CString ToHexString() const;                                 // hex dump "%02x " of the buffer, @0x140710300
     short FUN_1407140a0();                                         // Decode2 through the secondary vtable
     Vector3 FUN_1407140d0();                               // three int reads -> point
@@ -64,8 +68,8 @@ inline CInPacket* Unk_SocketRef<CInPacket>::Create(void*) { return Value(static_
 #ifdef MS2_GMS2
 #ifndef MS2_GMS2_SKIP_CInPacket__SetOffset
 #include "ms2/placeholder/exception.h"
-// The global client has no copy of this one: every caller holds the range check and the throw.
-inline void CInPacket::SetOffset(unsigned offset)
+// The community window and the buddy window hold the range check and the throw; other callers call it.
+__forceinline void CInPacket::SetOffsetHere(unsigned offset)
 {
     if (offset <= (unsigned)m_length)
     {
@@ -75,6 +79,10 @@ inline void CInPacket::SetOffset(unsigned offset)
     CString text;
     FormatDecodeError(text, CString("SetOffset"));
     throw Exception(text, 0x26);
+}
+inline void CInPacket::SetOffset(unsigned offset)
+{
+    SetOffsetHere(offset);
 }
 #endif
 #endif  // MS2_GMS2

@@ -75,6 +75,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cmainsystem.h"
+#endif  // MS2_GMS2
+
 // ---- statics (.text$di) ---------------------------------------------------------------------------------------------
 
 // @0x140111400
@@ -190,7 +194,7 @@ struct Unk_ClSettingU32 { char m_p[0x58]; };
 namespace Common { namespace Constants { template<class T> class Value { public: T* Get(); }; } }   // C3: Value<int>::Get 0x1402056b0
 struct Unk_ClOptions
 {
-    char m_pad0[0x55a0];
+    char m_pad0[0x55a0 /*GMS2 0x5c58*/];
     Unk_ClSettingU16 m_55a0;                                        // the level up to which a character is deleted at once
     Unk_ClSettingU32 m_55f8;                                        // the seconds a deletion waits
     char m_pad2[0xe8b8 - 0x5650];
@@ -356,11 +360,37 @@ inline bool Unk_AttendTable::FUN_140482280(int nKind, const bool& bDefault)
     if (((GameEventUserValue*)this)->m_variables.Lookup(key, spValue))
     {
         CMsTime now(GetServerTime());
-        if (spValue->m_time <= now)
-            return bDefault;
-        return ParseBoolW(spValue->m_value);
+        return spValue->m_time <= now ? bDefault : ParseBoolW(spValue->m_value);
     }
     return bDefault;
+}
+// The same reading as a number.
+__int64 ParseInt64W(const CStringW& str);
+template <> __forceinline __int64 GameEventVariable::GetValue<__int64>(const __int64& nDefault)
+{
+    CMsTime now(GetServerTime());
+    return m_time <= now ? nDefault : ParseInt64W(m_value);
+}
+template <> __forceinline __int64 GameEventUserValue::GetValue<__int64>(int type, unsigned int id, const __int64& nDefault)
+{
+    GameEventVariable::Key key(type, id);
+    VariablePtr spValue;
+    if (m_variables.Lookup(key, spValue))
+        return spValue->GetValue<__int64>(nDefault);
+    return nDefault;
+}
+template <> __forceinline unsigned __int64 GameEventVariable::GetValue<unsigned __int64>(const unsigned __int64& nDefault)
+{
+    CMsTime now(GetServerTime());
+    return m_time <= now ? nDefault : ParseUInt64W(m_value);
+}
+__forceinline __int64 Unk_AttendTable::FUN_140c5af20(int nRow, unsigned nEventId, const __int64& nDefault)
+{
+    GameEventVariable::Key key(nRow, nEventId);
+    GameEventUserValue::VariablePtr spValue;
+    if (((GameEventUserValue*)this)->m_variables.Lookup(key, spValue))
+        return spValue->GetValue<unsigned __int64>((const unsigned __int64&)nDefault);
+    return nDefault;
 }
 #endif  // MS2_GMS2
 
@@ -678,7 +708,7 @@ void UICharacterListDialog::vfunc_79(void* p)
                     if (spCharacter == 0)
                         return;
                     spCharacter->FUN_1418e9d20(strText);
-                    reinterpret_cast<Unk_RsScript*>(m_30.operator->())->FUN_14129cce0("updateCharacterName", nIndex, CStringW(strText));
+                    reinterpret_cast<Unk_RsScript /*GMS2 AScript*/*>(m_30.operator->())->FUN_14129cce0 /*GMS2 InvokeHere*/("updateCharacterName", nIndex, CStringW(strText));
                 }
                     break;
                 case 2:
@@ -1718,6 +1748,21 @@ void UICharacterListDialog::FUN_1418f1d00()
     }
 }
 
+#ifdef MS2_GMS2
+// The body of QuitAndDisconnect, expanded where the pop-down ends.
+__forceinline void UICharacterListDialog::QuitHere()
+{
+    if (DAT_143ab0248 == 2)
+    {
+        UIRegionListDialog* pDialog = GetRegionListDialog(0x4ef1);
+        if (pDialog != 0)
+            pDialog->FUN_140e80740();
+        ((class CNetworkService*)(void*)(((void*)GetNetworkService())))->SendRequestQuitAndDisconnect();
+        TSingleton<CStateService>::GetInstance()->FUN_1417e25a0(0x6200009);
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x1418f1d80
 void UICharacterListDialog::OnEndPopdown()
 {
@@ -1742,7 +1787,7 @@ void UICharacterListDialog::OnEndPopdown()
                 FUN_1418f1790();
                 break;
             case 0x6200009:
-                QuitAndDisconnect();
+                QuitAndDisconnect /*GMS2 QuitHere*/();
                 break;
             }
             m_1d4 = 0;
@@ -2023,7 +2068,11 @@ void FUN_1418f42c0(ASObj& obj, UICharacterListDialog::CCharacterInfo* pInfo)
 {
     const Unk_UserProxy* pState = pInfo->FUN_1418e9d70();
     obj.SetWStringMember("charname", const_cast<Unk_UserProxy*>(pState)->GetName());
+#ifndef MS2_GMS2
     SetMemberInt(&obj, "gender", pState->m_14);
+#else   // MS2_GMS2
+    obj.PutInt("gender", pState->m_14);
+#endif  // !MS2_GMS2
     obj.FUN_140bd0d90("jobcode", pState->m_40);
     obj.SetWStringMember("levelJob", FormatStringId(2, reinterpret_cast<const unsigned short&>(pState->m_34), TSingleton<CStringTable>::GetInstance()->FUN_141811980(6, pState->m_40)));
     if (pInfo->FUN_1418ea020() > 0)
@@ -2501,6 +2550,7 @@ int UICharacterListDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::
             OnClickBurningLevelupDescBtn();
             return 1;
         }
+#ifndef MS2_GMS2
         else if (_stricmp("onClickDeleteAccount", szMethod) == 0)
         {
             CheckDeleteAccount();
@@ -2521,6 +2571,7 @@ int UICharacterListDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::
             OpenUrl(*((Common::Constants::Value<CString>*)&((struct Unk_ClOptions*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_thirdParty)->Get());
             return 1;
         }
+#endif  // !MS2_GMS2
     }
     return 0;
 }

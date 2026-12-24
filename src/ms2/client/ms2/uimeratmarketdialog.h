@@ -267,6 +267,13 @@ public:
     void BuildTabs(ASArray& tabs);                                  // 0x1412fbb10
     void BuildSearchProvider(ASDataProvider& provider);             // 0x1412fcda0
     void BuildJobList(ASArray& list, int nSelectedJob, int& nSelectedIndex);   // 0x1412fcee0
+
+#ifdef MS2_GMS2
+    __forceinline void AddSearchItemHere(ASDataProvider& provider, const CStringW& strLabel, int nTab);
+    __forceinline void AddJobItemHere(ASArray& list, const CStringW& strLabel, int nJob);
+    __forceinline void BuildSearchProviderHere(ASDataProvider& provider);
+    __forceinline void BuildJobListHere(ASArray& list, int nSelectedJob, int& nSelectedIndex);
+#endif  // MS2_GMS2
     void SetGenderData(ASObj& data, int nGender);                   // 0x1412fd0c0
     void LoadSearchResult(MS2Ptr<AScript> spScript, int nKind);     // 0x1412fd140
     void OnSearchLoaded(AScript& data);                             // 0x1412fd2e0

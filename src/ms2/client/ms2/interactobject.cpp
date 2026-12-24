@@ -242,7 +242,11 @@ const char* Unk_AssetUrnText(const efd::AssetID* pAsset);
 void FUN_1409989e0(efd::utf8string* p, const char* psz);
 void FUN_140de0cb0(efd::AssetID* pDst, efd::utf8string* pStr);
 void FUN_1408a8900(efd::utf8string* p);
+#ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& id, const efd::utf8string& strName, float fVol, bool bLoop); };
+#else   // MS2_GMS2
+#include "ms2/placeholder/animsvc_gms2.h"
+#endif  // !MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 

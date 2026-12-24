@@ -273,7 +273,11 @@ void UIFishingBookDialog::SetTabNew()
             }
         }
         for (unsigned __int64 j = 0; j < 4; j++)
+#ifndef MS2_GMS2
             reinterpret_cast<Unk_GalleryAS*>(m_30.operator->())->Invoke2<size_t, int>("setTabNew", j, aNew[j]);
+#else   // MS2_GMS2
+            m_30->InvokeHere("setTabNew", j, aNew[j]);
+#endif  // !MS2_GMS2
     }
 }
 

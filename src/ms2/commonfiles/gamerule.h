@@ -208,7 +208,11 @@ public:
 #else   // MS2_GMS2
     void SetAdventureLevelBonusExpRate(int nRate);
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void RemoveAdventureLevelBonusExpRate(int nEventId);                       // ... removed
+#else   // MS2_GMS2
+    void RemoveAdventureLevelBonusExpRate();                                   // clears the one rate
+#endif  // !MS2_GMS2
     __int64 CalcAdventureLevelBonusExp(__int64 value);
     unsigned GetAdventureLevelBonusExpRate();
     void SetBeautyShopSaleEvent(int a, int b, BOOL c);               // GameEventSaleBeautyShop
@@ -217,8 +221,13 @@ public:
     int GetSaleIndex(int nEvent, int nLevel);
     void FUN_140476d50(int nEvent, int nLevel, unsigned* pRate, int* pIndex);
     void FUN_140476ef0(ATL::CAtlArray<int>& out, int nLevel, unsigned nMin);
+#ifndef MS2_GMS2
     void SetChatMeratRates(int eventId, int a, int b, int c);   // GameEventSaleChat start
     void RemoveChatMeratRates(int eventId);
+#else   // MS2_GMS2
+    void SetChatMeratRates(int a, int b, int c);
+    void RemoveChatMeratRates();
+#endif  // !MS2_GMS2
     __int64 GetSuperChatMeratCost();
     __int64 GetWorldChatMeratCost();
     __int64 GetChannelChatMeratCost();
@@ -261,8 +270,12 @@ public:
     void FUN_140478960(int key, ATL::CRBMap<int, int>& out);
     void SetDeleteUrlCache(int value);                          // GameEventDeleteUrlCache
     int GetDeleteUrlCache();
+#ifndef MS2_GMS2
     void SetSaleEnchantRate(int eventId, int rate);              // GameEventSaleEnchant
     void RemoveSaleEnchantRate(int eventId);
+#else   // MS2_GMS2
+    void SetSaleEnchantRate(int rate);
+#endif  // !MS2_GMS2
     unsigned GetSaleEnchantRate();
     void SetRemakeSaleRate(int eventId, int type, int rate);    // GameEventSaleRemake
     void RemoveRemakeSaleRate(int eventId, int type);
@@ -287,11 +300,19 @@ public:
     int GetEventFieldPopup();
     void SetUgcMapSaleCoupon(int value);                          // GameEventUGCMapSaleCoupon
     int GetUgcMapSaleCoupon();
+#ifndef MS2_GMS2
     void SetUgcMapContractSaleRate(int eventId, int rate);              // GameEventUGCMapContractSale
     void RemoveUgcMapContractSaleRate(int eventId);
+#else   // MS2_GMS2
+    void SetUgcMapContractSaleRate(int rate);
+#endif  // !MS2_GMS2
     unsigned GetUgcMapContractSaleRate();
+#ifndef MS2_GMS2
     void SetUgcMapExtensionSaleRate(int eventId, int rate);              // GameEventUGCMapExtensionSale
     void RemoveUgcMapExtensionSaleRate(int eventId);
+#else   // MS2_GMS2
+    void SetUgcMapExtensionSaleRate(int rate);
+#endif  // !MS2_GMS2
     unsigned GetUgcMapExtensionSaleRate();
     void FUN_1404798e0(int value);                          // GameEventSaleAutoFishing
     int FUN_140479900();
@@ -341,8 +362,12 @@ public:
     MS2Ptr<BlueMarbleEventContext> GetBlueMarbleEvent();
     void SetLobbyMap(int value);
     int GetLobbyMap();
+#ifndef MS2_GMS2
     void SetSaleUgcDesignRate(int eventId, int rate);                                     // GameEventSaleUGCDesign
     void RemoveSaleUgcDesignRate(int eventId);
+#else   // MS2_GMS2
+    void SetSaleUgcDesignRate(int rate);
+#endif  // !MS2_GMS2
     unsigned GetSaleUgcDesignRate();
     void SetLoginNotice(bool bOn, const CMsTime& time);                             // GameEventLoginNotice
     bool IsLoginNoticeOn();

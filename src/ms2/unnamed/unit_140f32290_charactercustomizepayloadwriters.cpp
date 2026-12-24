@@ -129,15 +129,24 @@ void WriteItemInfo(ASObj& obj, MS2Ptr<CItemData> spData, bool bMovie)
 {
     if (spData == 0)
         return;
+
+#ifdef MS2_GMS2
+    obj.SetStringMember("slotname", spData->GetModelOrEmpty()->GetFirstGroupName());
+#endif  // MS2_GMS2
     int nId = spData->GetItemId();
     CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nId);
     ((class AScript&)(obj)).SetWStringMember("itemname", CStringW(strName));
     ((class AScript&)(obj)).SetWStringMember("itemid", FUN_141b71990(nId));
+#ifndef MS2_GMS2
     obj.SetStringMember("iconpath", spData->GetIconPath());
     obj.SetBoolMember("editable", ((CItemData*)spData)->FUN_14053ec70()->FUN_1405471d0());
     bool bSkinBg = spData->GetModelOrEmpty()->GetFirstGroupType() == 2 || spData->GetModelOrEmpty()->GetFirstGroupType() == 3;
     obj.SetBoolMember("isSkinBg", bSkinBg);
-    obj.SetBoolMember("isHideSlot", spData->IsAvatarColorItem /*GMS2 HasNoSlotModel*/());
+    obj.SetBoolMember("isHideSlot", spData->IsAvatarColorItem());
+#else   // MS2_GMS2
+    obj.SetStringMember("iconpath", spData->property.slotIconCustom);
+    obj.SetBoolMember("editable", ((CItemData*)spData)->FUN_14053ec70()->FUN_1405471d0());
+#endif  // !MS2_GMS2
     if (bMovie)
         obj.SetStringMember("itemmovie", CString(spData->property.movie));
     else
@@ -267,7 +276,8 @@ void FUN_140f32a70(MS2Ptr<CItemData> spData, MS2Ptr<Customize> spCustomize, ASOb
 #ifndef MS2_GMS2
             for (size_t k = 0; k < pList->size(); k++)
 #else   // MS2_GMS2
-            for (size_t k = 0; k < pList->GetCount(); k++)
+            int nCustoms = (int)pList->GetCount();
+            for (int k = 0; k < nCustoms; k++)
 #endif  // !MS2_GMS2
             {
                 ASObj kEntry(2);
@@ -307,7 +317,7 @@ bool FUN_140f33250(ASObj& obj, MS2Ptr<ItemColorEx> spColor, MS2Ptr<CItemData> sp
     {
         unsigned nIndex0 = 0;
         unsigned nWorn;
-        if (spData->IsAvatarColorItem())
+        if (spData->IsAvatarColorItem /*GMS2 HasNoSlotModel*/())
             nWorn = 1;
         else
             nWorn = 2;
@@ -364,7 +374,8 @@ void FUN_140f33570(MS2Ptr<CItemData> spData, int* pnColor1, int* pnColor2)
 #ifndef MS2_GMS2
             if (spEquip->GetItem()->GetItemId() == spData->GetItemId())
 #else   // MS2_GMS2
-            if (spData->GetItemId() == spEquip->GetItem()->GetItemId())
+            CItemData* pData = spData.get();
+            if (pData->GetItemId() == spEquip->GetItem()->GetItemId())
 #endif  // !MS2_GMS2
             {
                 FUN_141424580(MS2Ptr<CEquipItem>(spEquip), (unsigned int*)(pnColor1), 0);
@@ -406,8 +417,13 @@ void FUN_140f33950(ASArray& arr, int* pnIndex, int nColor1, int nColor2, MS2Ptr<
 {
     if (spData == 0 || spColors == 0 || spColors->IsEmpty())
         return;
+#ifndef MS2_GMS2
     bool bFactory = spData->IsAvatarColorItem();
     bool bFlag = spData->FUN_14053d020();
+#else   // MS2_GMS2
+    bool bFactory = spData->IsAvatarColorItem() == 1;
+    bool bFlag = spData->FUN_14053d020() == 1;
+#endif  // !MS2_GMS2
     bool bAlt = nPalette == FUN_140f02bc0() && bFlag == true;
     unsigned nIndex0 = 0;
     unsigned nWorn;
@@ -477,10 +493,11 @@ void FUN_140f33d80(int nColor1, int nColor2, MS2Ptr<CItemData> spData, int nPale
     bool bBuild;
     bool bLockFeature;
     bool bF8;
-    int bDetail = ((CItemData*)spData)->FUN_14053ec70()->FUN_140547190 /*GMS2 HasColorDetail*/();
 #ifndef MS2_GMS2
+    int bDetail = ((CItemData*)spData)->FUN_14053ec70()->FUN_140547190();
     int bColor2 = spData->GetModelOrEmpty()->GetFirstGroupType() != 3;
 #else   // MS2_GMS2
+    int bDetail = ((CItemData*)spData)->FUN_14053ec70()->HasColorDetail();
     int bColor2 = ((CItemData*)spData)->FUN_14053ec70()->HasSecondColor();
 #endif  // !MS2_GMS2
     ASArray kColors(2);
@@ -522,6 +539,7 @@ void FUN_140f33d80(int nColor1, int nColor2, MS2Ptr<CItemData> spData, int nPale
     {
         ((class AScript&)(obj)).SetIntMember("colorSelectedIndex", nSelected);
         obj.FUN_1409adbe0("color", Scaleform::GFx::Value(kColors.GetValue()));
+#ifndef MS2_GMS2
         if (spData->FUN_14053e370())
         {
             ASArray kMulti(2);
@@ -533,11 +551,10 @@ void FUN_140f33d80(int nColor1, int nColor2, MS2Ptr<CItemData> spData, int nPale
                 ((class AScript&)(kEntry)).SetIntMember("idx", spData->FUN_14053e2b0(i));
                 kMulti.PushValue(Scaleform::GFx::Value(kEntry.GetValue()));
             }
-#ifndef MS2_GMS2
             ((class AScript&)(obj)).SetIntMember("multiColorCount", nMulti);
             obj.FUN_1409adbe0("multiColorList", Scaleform::GFx::Value(kMulti.GetValue()));
-#endif  // !MS2_GMS2
         }
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE(0x140F33D80, FUN_140f33d80, 1669, 0x3EB47E2D);

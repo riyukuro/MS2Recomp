@@ -306,7 +306,9 @@ MS2Ptr<CGuideCondition> FUN_1413a5420(CStringA strTag)
 // @0x1413a54e0
 CGuideCondition::CGuideCondition()
 {
+#ifndef MS2_GMS2
     m_n18 = 0;
+#endif  // !MS2_GMS2
     m_b1c = false;
     m_n20 = 0;
 }
@@ -317,6 +319,10 @@ CGuideCondition::~CGuideCondition()
 }
 
 // @0x1413a5570
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 int EvaluateCondition(CGuideCondition* pCond)
 {
     return pCond->vfunc_3();
@@ -451,9 +457,18 @@ void CGuideConditionTrigger::vfunc_2(TiXmlElement* pElem)
 // @0x1413a5bb0
 int CGuideConditionTrigger::vfunc_3()
 {
+#ifndef MS2_GMS2
     if (IsRangeSet((const Unk_MergeRange*)&m_range))
         return ApplyNot(((class Unk_GeMgr*)FUN_1409331e0())->FUN_14138c210(m_n28, m_range) != 0);
     return ApplyNot(((class CGuideManager*)FUN_1409331e0())->CheckTrigger((CGuideManager::TriggerType)m_n28, m_a, m_b) != 0);
+#else   // MS2_GMS2
+    bool bRaised;
+    if (IsRangeSet((const Unk_MergeRange*)&m_range))
+        bRaised = ((class Unk_GeMgr*)FUN_1409331e0())->FUN_14138c210(m_n28, m_range);
+    else
+        bRaised = ((class CGuideManager*)FUN_1409331e0())->CheckTrigger((CGuideManager::TriggerType)m_n28, m_a, m_b);
+    return ApplyNot(bRaised);
+#endif  // !MS2_GMS2
 }
 
 // @0x1413a5c80

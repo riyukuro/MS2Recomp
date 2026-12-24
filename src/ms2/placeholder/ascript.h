@@ -46,10 +46,18 @@ public:
     // T = AScript, U = ASDisplayObject, in uiswfentity.cpp).
     template <class U> MS2Ptr& operator=(const MS2Ptr<U>& o)
     {
+#ifndef MS2_GMS2
         o.AddRef();
         Release();
         m_p = o.m_p;
         return *this;
+#else   // MS2_GMS2
+        MS2Ptr tmp(o);
+        T* pOld = m_p;
+        m_p = tmp.m_p;
+        tmp.m_p = pOld;
+        return *this;
+#endif  // !MS2_GMS2
     }
     MS2Ptr& operator=(int nNull);       // `p = NULL` (int parameter: the callee homes edx as a dword)
     T* get() const;                     // tested for null: `if (p)` is written `if (p.get())` (0x1409ee240 for AScript)
@@ -118,11 +126,29 @@ public:
     Scaleform::GFx::Value Invoke(const char* szMethod, unsigned int a1, unsigned int a2, unsigned int a3);
     // The member setters at the places where the image has them expanded although the unit calls them elsewhere
     __forceinline void PutInt(const char* szName, int nValue);
+    __forceinline void PutUInt(const char* szName, unsigned int nValue);
     __forceinline void PutString(const char* szName, CString strValue);
     __forceinline void PutString(const char* szName, const char* szValue);
     __forceinline void PutWString(const char* szName, CStringW strValue);
     __forceinline void PutBool(const char* szName, bool bValue);
     __forceinline void PutValue(const char* szName, Scaleform::GFx::Value v);
+    __forceinline void PutObj(const char* szName, const AScript& obj);
+    // Invoke(method, ...) at the places where the image has it expanded although the unit calls it elsewhere
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, int a1);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, unsigned int a1);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CString a1);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CStringW a1);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, const AScript& a1);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, unsigned short a1);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, int a1, CStringW a2);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, int a1, int a2, int a3);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, unsigned __int64 a1, int a2);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, const wchar_t* a1);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CStringW a1, CStringW a2);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CString a1, int a2);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CString a1, CStringW a2);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CStringW a1, int a2, int a3);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, int a1, int a2);
 #endif  // MS2_GMS2
     Scaleform::GFx::Value Invoke(const char* szMethod, int a1, int a2, int a3, CStringW a4, int a5);   // 0x140f24720 (inline COMDAT, defined in uibluemarblegamedialog.cpp; a4 by value: the callee destroys it)
     Scaleform::GFx::Value Invoke(const char* szMethod, CStringW a1, CStringW a2, int a3, int a4);      // 0x140f24850 (inline COMDAT, defined in uibluemarblegamedialog.cpp; a1/a2 by value)
@@ -471,6 +497,12 @@ __forceinline void AScript::PutInt(const char* szName, int nValue)
     data.AddInt(nValue);
     ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
 }
+__forceinline void AScript::PutUInt(const char* szName, unsigned int nValue)
+{
+    ASData data;
+    data.AddUInt(nValue);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
 __forceinline void AScript::PutString(const char* szName, CString strValue)
 {
     ASData data;
@@ -500,6 +532,129 @@ __forceinline void AScript::PutValue(const char* szName, Scaleform::GFx::Value v
     ASData data;
     data.AddValue(v);
     ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+__forceinline void AScript::PutObj(const char* szName, const AScript& obj)
+{
+    ASData data;
+    data.AddObj(obj);
+    ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+}
+// The arguments are written like in ms2_gms2_invoke.h
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, int a1)
+{
+    ASArgList args;
+    args.resize(1);
+    FUN_1422bccb0(&args[0], a1);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, unsigned int a1)
+{
+    ASArgList args;
+    args.resize(1);
+    SetUInt(&args[0], a1);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, CString a1)
+{
+    ASArgList args;
+    args.resize(1);
+    SetString(&args[0], a1);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, CStringW a1)
+{
+    ASArgList args;
+    args.resize(1);
+    FUN_1422bcea0(&args[0], a1);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, const AScript& a1)
+{
+    ASArgList args;
+    args.resize(1);
+    FUN_1422bce40(&args[0], a1);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, unsigned short a1)
+{
+    ASArgList args;
+    args.resize(1);
+    FUN_1422bccb0(&args[0], a1);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, int a1, CStringW a2)
+{
+    ASArgList args;
+    args.resize(2);
+    FUN_1422bccb0(&args[0], a1);
+    FUN_1422bcea0(&args[1], a2);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, int a1, int a2, int a3)
+{
+    ASArgList args;
+    args.resize(3);
+    FUN_1422bccb0(&args[0], a1);
+    FUN_1422bccb0(&args[1], a2);
+    FUN_1422bccb0(&args[2], a3);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, unsigned __int64 a1, int a2)
+{
+    ASArgList args;
+    args.resize(2);
+    FUN_1422bce00(&args[0], a1);
+    FUN_1422bccb0(&args[1], a2);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, const wchar_t* a1)
+{
+    ASArgList args;
+    args.resize(1);
+    FUN_1422bcea0(&args[0], a1);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, CString a1, CStringW a2)
+{
+    ASArgList args;
+    args.resize(2);
+    SetString(&args[0], a1);
+    FUN_1422bcea0(&args[1], a2);
+    return FUN_1422bb8f0(szMethod, args);
+}
+
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, CStringW a1, CStringW a2)
+{
+    ASArgList args;
+    args.resize(2);
+    FUN_1422bcea0(&args[0], a1);
+    FUN_1422bcea0(&args[1], a2);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, CString a1, int a2)
+{
+    ASArgList args;
+    args.resize(2);
+    SetString(&args[0], a1);
+    FUN_1422bccb0(&args[1], a2);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, CStringW a1, int a2, int a3)
+{
+    ASArgList args;
+    args.resize(3);
+    FUN_1422bcea0(&args[0], a1);
+    FUN_1422bccb0(&args[1], a2);
+    FUN_1422bccb0(&args[2], a3);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, int a1, int a2)
+{
+    ASArgList args;
+    args.resize(2);
+    FUN_1422bccb0(&args[0], a1);
+    FUN_1422bccb0(&args[1], a2);
+    return FUN_1422bb8f0(szMethod, args);
 }
 // The child lookups. The image calls them, but the compiler had read their bodies: it knows that they keep no pointer to the result
 // and leaves the result in a register. T may be incomplete or a view without the constructor here: then only the declaration is used.

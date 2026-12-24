@@ -5,6 +5,9 @@
 #define MS2_THIS_FILE ""
 #include "ms2/placeholder/ms2stdafx.h"
 #include <time.h>
+#include "ms2/placeholder/ascript.h"
+// The image calls it for the parameters of this file. (The comment in front keeps the declaration in the compiled copy.)
+/*called*/ template <> MS2Ptr<class Unk_ItemOptionReroll>::~MS2Ptr();
 #include "ms2/commonfiles/citemoptiontable.h"
 #include "ms2/commonfiles/stat.h"
 #include "logstring.h"
@@ -93,7 +96,6 @@ static inline bool IsFeatureOn(int nFeature)
         const_cast<CItemOptionTable*>(this)->LoadAll()
 
 // The image calls these, the compiler would inline them here.
-template <> MS2Ptr<Unk_ItemOptionReroll>::~MS2Ptr();
 template <> bool ATL::CAtlArray<float>::GrowBuffer(size_t nNewSize);
 template <>
 MS2Ptr<CItemOptionData>& Unk_ItemOptionMap::GetNextValueWithKey(POSITION& pos, unsigned nKey) throw();
@@ -330,65 +332,39 @@ int CItemOptionTable::Reroll(MS2Ptr<Unk_ItemOptionReroll> spTarget, Unk_Random* 
     return RerollGroup(spTarget, nId, pRandom);
 }
 
-static __forceinline bool ItemHasRank(const CItemOptionTable* pTable, int nItemId, int nRank)
-{
-    MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
-    if (spData == 0)
-        return false;
-    if (spData->IsPetItem())
-        return true;
-    Unk_SocketPtr<Unk_RankArray> spRanks;
-    if (pTable->m_spRanks->Lookup(spData->option.FUN_1403540c0(0), spRanks))
-    {
-        for (size_t i = 0; i < spRanks->GetCount(); ++i)
-        {
-            if (spRanks->GetAt(i) == nRank)
-                return true;
-        }
-    }
-    return false;
-}
-
 // @gms 0x140389de0 ?IsRankAllowed@CItemOptionTable@@QEBAHHH@Z
 int CItemOptionTable::IsRankAllowed(int nItemId, int nRank) const
 {
     RELOAD_CHANGED();
-    return ItemHasRank(this, nItemId, nRank);
-}
-
-static __forceinline bool ItemHasOption(const CItemOptionTable* pTable, int nItemId)
-{
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == 0)
-        return false;
-    Unk_SocketPtr<Unk_ItemOptionMap> spOptions(pTable->m_spOptions);
-    for (unsigned i = 0; i < 9; ++i)
+        return 0;
+    if (spData->IsPetItem())
+        return 1;
+    Unk_SocketPtr<Unk_RankArray> spRanks;
+    if (m_spRanks->Lookup(spData->option.FUN_1403540c0(0), spRanks))
     {
-        if (spOptions->FindFirstWithKey(spData->option.FUN_1403540c0(i)) != 0)
-            return true;
+        for (size_t i = 0; i < spRanks->GetCount(); ++i)
+        {
+            if (spRanks->GetAt(i) == nRank)
+                return 1;
+        }
     }
-    return false;
+    return 0;
 }
 
 // @gms 0x14038a040 ?HasAnyOption@CItemOptionTable@@QEAAHH@Z
 int CItemOptionTable::HasAnyOption(int nItemId)
 {
     RELOAD_CHANGED();
-    return ItemHasOption(this, nItemId);
-}
-
-static __forceinline int ItemRank(const CItemOptionTable* pTable, int nItemId)
-{
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == 0)
         return 0;
-    if (pTable->m_spRanks == 0)
-        return 0;
-    Unk_SocketPtr<Unk_RankArray> spRanks;
-    if (pTable->m_spRanks->Lookup(spData->option.FUN_1403540c0(0), spRanks))
+    Unk_SocketPtr<Unk_ItemOptionMap> spOptions(m_spOptions);
+    for (unsigned i = 0; i < 9; ++i)
     {
-        if (spRanks->GetCount() != 0 && spRanks->GetCount() <= 1)
-            return spRanks->GetAt(0);
+        if (spOptions->FindFirstWithKey(spData->option.FUN_1403540c0(i)) != 0)
+            return 1;
     }
     return 0;
 }
@@ -397,14 +373,25 @@ static __forceinline int ItemRank(const CItemOptionTable* pTable, int nItemId)
 int CItemOptionTable::GetItemRank(int nItemId) const
 {
     RELOAD_CHANGED();
-    return ItemRank(this, nItemId);
+    MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
+    if (spData == 0)
+        return 0;
+    if (m_spRanks == 0)
+        return 0;
+    Unk_SocketPtr<Unk_RankArray> spRanks;
+    if (m_spRanks->Lookup(spData->option.FUN_1403540c0(0), spRanks))
+    {
+        if (spRanks->GetCount() != 0 && spRanks->GetCount() <= 1)
+            return spRanks->GetAt(0);
+    }
+    return 0;
 }
 
 // @gms 0x14038a450 ?GetRank@CItemOptionTable@@QEAAHH@Z
 int CItemOptionTable::GetRank(int nItemId)
 {
     int nRank = GetItemRank(nItemId);
-    return nRank != 0 ? nRank : 1;
+    return nRank == 0 ? 1 : nRank;
 }
 
 // @gms 0x14038a470 ?FUN_1405f5e90@CItemOptionTable@@QEAAHHHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@0@Z

@@ -68,22 +68,22 @@ struct Unk_CapItem : public CItemData {};                       // the equipped 
 // The model record of the cap item (CItem::FUN_140527870); only the three fields this unit writes.
 struct Unk_CapModelData
 {
-    char m_pad_00[0x58];
+    char m_pad_00[0x58 /*GMS2 0x38*/];
     float m_fScale;                                             // +0x58 world scale of the cap node
     char m_pad_5c[0x18];
     Vector3 m_aOffset[1];                               // +0x74 world offset of the cap node
     Vector3 m_aEuler[1];                                // +0x80 euler angles (degrees) of the cap
 };
-MS2_CHECK_SIZE(Unk_CapModelData, 0x8c);
+MS2_CHECK_SIZE(Unk_CapModelData, 0x8c /*GMS2 0x6c*/);
 
 // The model facts of the part: euler limits sit at +0x70 / +0x7c.
 struct Unk_CapPartInfo
 {
-    char m_pad_00[0x70];
+    char m_pad_00[0x70 /*GMS2 0x78*/];
     Vector3 m_kMin;                                     // +0x70
     Vector3 m_kMax;                                     // +0x7c
 };
-MS2_CHECK_SIZE(Unk_CapPartInfo, 0x88);
+MS2_CHECK_SIZE(Unk_CapPartInfo, 0x88 /*GMS2 0x90*/);
 
 class CEquipItem : public CPtred
 {
@@ -235,6 +235,37 @@ int CCapRotationController::vfunc_29()
     return 1;
 }
 
+
+#ifdef MS2_GMS2
+// Adds a name; every call keeps its own string.
+static __forceinline void AddName(CAtlArray<CString>& aNames, const char* pszName)
+{
+    CString strName(pszName);
+    aNames.Add(strName);
+}
+#define AddPartName(x) AddName(m_aPartNames, x)
+#define AddMeshName(x) AddName(m_aMeshNames, x)
+
+// The rotation matrix of a quaternion, expanded in the drag function.
+static __forceinline void QuatToMatrix(const efd::Quaternion& kQuat, efd::Matrix3& kRot)
+{
+    float tx = 2.0f * kQuat.GetX();
+    float ty = 2.0f * kQuat.GetY();
+    float tz = 2.0f * kQuat.GetZ();
+    float twx = tx * kQuat.GetW();
+    float twy = ty * kQuat.GetW();
+    float twz = tz * kQuat.GetW();
+    float txx = tx * kQuat.GetX();
+    float txy = ty * kQuat.GetX();
+    float txz = tz * kQuat.GetX();
+    float tyy = ty * kQuat.GetY();
+    float tyz = tz * kQuat.GetY();
+    float tzz = tz * kQuat.GetZ();
+    kRot.SetCol(0, 1.0f - (tyy + tzz), txy + twz, txz - twy);
+    kRot.SetCol(1, txy - twz, 1.0f - (txx + tzz), tyz + twx);
+    kRot.SetCol(2, txz + twy, tyz - twx, 1.0f - (txx + tyy));
+}
+#endif  // MS2_GMS2
 // @0x140b00960
 void CCapRotationController::vfunc_28()
 {
@@ -248,21 +279,21 @@ void CCapRotationController::vfunc_28()
         if (pItem->FUN_14053ec70()->IsCapAttach() != 0)
         {
             m_aPartNames.RemoveAll();
-            m_aPartNames.Add("CP");
-            m_aPartNames.Add("CP:0");
-            m_aPartNames.Add("CP:1");
-            m_aPartNames.Add("CP:2");
-            m_aPartNames.Add("CPA:0");
-            m_aPartNames.Add("Editable Mesh");
+            m_aPartNames.Add /*GMS2 AddPartName*/("CP");
+            m_aPartNames.Add /*GMS2 AddPartName*/("CP:0");
+            m_aPartNames.Add /*GMS2 AddPartName*/("CP:1");
+            m_aPartNames.Add /*GMS2 AddPartName*/("CP:2");
+            m_aPartNames.Add /*GMS2 AddPartName*/("CPA:0");
+            m_aPartNames.Add /*GMS2 AddPartName*/("Editable Mesh");
             m_aMeshNames.RemoveAll();
-            m_aMeshNames.Add("HR");
-            m_aMeshNames.Add("HR1");
-            m_aMeshNames.Add("HR2");
-            m_aMeshNames.Add("HR:0");
-            m_aMeshNames.Add("HR:1");
-            m_aMeshNames.Add("HR:2");
-            m_aMeshNames.Add("HR0:0");
-            m_aMeshNames.Add("HR1:1");
+            m_aMeshNames.Add /*GMS2 AddMeshName*/("HR");
+            m_aMeshNames.Add /*GMS2 AddMeshName*/("HR1");
+            m_aMeshNames.Add /*GMS2 AddMeshName*/("HR2");
+            m_aMeshNames.Add /*GMS2 AddMeshName*/("HR:0");
+            m_aMeshNames.Add /*GMS2 AddMeshName*/("HR:1");
+            m_aMeshNames.Add /*GMS2 AddMeshName*/("HR:2");
+            m_aMeshNames.Add /*GMS2 AddMeshName*/("HR0:0");
+            m_aMeshNames.Add /*GMS2 AddMeshName*/("HR1:1");
         }
     }
 }
@@ -316,7 +347,11 @@ void CCapRotationController::vfunc_31()
                 efd::Quaternion kQuat;
                 kQuat.FromAngleAxis(fAngle, *(const efd::Point3*)&kAxis);
                 Unk_EfdMatrix3 kRot;
+#ifndef MS2_GMS2
                 kQuat.ToRotation(*(efd::Matrix3*)&kRot);
+#else   // MS2_GMS2
+                QuatToMatrix(kQuat, *(efd::Matrix3*)&kRot);
+#endif  // !MS2_GMS2
                 kRot = reinterpret_cast<const Unk_EfdMatrix3&>(static_cast<const efd::Matrix3&>(reinterpret_cast<const efd::Matrix3&>(kRot) * reinterpret_cast<const efd::Matrix3&>(m_kInitRot)));
                 Vector3 kEuler;
                 reinterpret_cast<const efd::Matrix3*>(&kRot)->ToEulerAnglesXYZ(kEuler.x, kEuler.y, kEuler.z);

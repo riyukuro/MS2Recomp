@@ -768,7 +768,7 @@ void ItemSocketSystemPageBase::BuildIngredientRows(const CString& name, CIngredi
         if (ingredient == 0 || ingredient->IsEmpty())
             continue;
         int itemId = ingredient->GetItemId();
-        int grade = GetItemRank(itemId);
+        int grade = GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne*/(itemId);
         int amount = ingredient->m_c;
         MS2Ptr<CItem> item(new CItem);
         if (item->InitWithCount(itemId, grade, 0, amount) != 0)
@@ -1272,7 +1272,7 @@ void ItemSocketSystemPageGemStoneManage::FUN_140f71530(int slot)
 #endif  // !MS2_GMS2
     int itemId = TSingleton<CItemDataTable>::GetInstance()->GetTagItemId((ItemTagKey)costItemId);
     if (costCount > 0) {
-        int grade = GetItemRank(itemId);
+        int grade = GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne*/(itemId);
         int have = g_143ab2a90.GetItemCountByTag(costItemId, grade);
 #ifndef MS2_GMS2
         if (have < costCount) {

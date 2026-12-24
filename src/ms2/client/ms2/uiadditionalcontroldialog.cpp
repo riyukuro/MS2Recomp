@@ -193,6 +193,7 @@ void UIAdditionalControlDialog::OnContextMenuClick(const Scaleform::GFx::Functio
         strFunc.CompareNoCase(L"openFolder");
 }
 
+#ifndef MS2_GMS2
 // @0x1418b2e80
 void UIAdditionalControlDialog::FUN_1418b2e80(const CString& strGroup, const CStringW& strSearch)
 {
@@ -248,6 +249,10 @@ void UIAdditionalControlDialog::FUN_1418b2e80(const CString& strGroup, const CSt
     }
     list->vfunc_24(true);
 }
+#else   // MS2_GMS2
+// The global client has no such window: its effect files are loaded one by one, there is no list of all of them.
+void UIAdditionalControlDialog::FUN_1418b2e80(const CString& strGroup, const CStringW& strSearch) {}
+#endif  // !MS2_GMS2
 
 // @0x1418b3620
 void UIAdditionalControlDialog::FillContextMenu()

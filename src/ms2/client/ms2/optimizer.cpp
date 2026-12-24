@@ -45,6 +45,10 @@
 #include "ms2/placeholder/clientconstants.h"
 #include "ms2/client/ms2/gpumanager.h"
 
+#ifdef MS2_GMS2
+#include <efd/ServiceManager.h>
+#endif  // MS2_GMS2
+
 // ---- the world, the actors and the helper services this unit calls ----------------------------------------------------
 class MyPC;
 MyPC* AsMyPC(const TPtr<PC>& spPC);                       // QueryInterface 0x6200004

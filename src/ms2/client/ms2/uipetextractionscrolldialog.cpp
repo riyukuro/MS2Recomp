@@ -342,7 +342,11 @@ void UIPetExtractionScrollDialog::FUN_140e71d40(__int64 nItemUid)
     if (spGemData.IsNull())
         return;
     MS2Ptr<CItem> spResult(new CItem);
-    if (!spResult->FUN_140523c40(nGemItemId, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nGemItemId), 0))
+#ifndef MS2_GMS2
+    if (!spResult->FUN_140523c40(nGemItemId, GetItemRank(nGemItemId), 0))
+#else   // MS2_GMS2
+    if (!spResult->FUN_140523c40(nGemItemId, ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRank(nGemItemId), 0))
+#endif  // !MS2_GMS2
         return;
     MS2Ptr<CItemData> spData(spResult->GetData());
     if (spData.IsNull())

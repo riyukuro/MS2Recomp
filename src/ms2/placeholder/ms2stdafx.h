@@ -45,6 +45,19 @@ inline inline CString FUN_140188f50(const char* psz, int nCodePage)
 float Cos(float f);
 inline float FUN_1409f2310(float f) { return Cos(f); }
 #endif
+// The list reader with its body (a template in a header of the original): the image keeps the lists in registers across the calls.
+#ifndef MS2_GMS2_SKIP_Unk_SplitImplA
+inline void Unk_SplitImplA(CString& str, ATL::CAtlArray<CString>* pOut, const char* pszSep)
+{
+    int nPos = 0;
+    CString strTok = str.Tokenize(pszSep, nPos);
+    while (!strTok.IsEmpty())
+    {
+        pOut->Add(CString(strTok));
+        strTok = str.Tokenize(pszSep, nPos);
+    }
+}
+#endif
 #ifndef MS2_GMS2_SKIP_Unk_SplitA
 inline void Unk_SplitImplA(CString& str, ATL::CAtlArray<CString>* pOut, const char* pszSep);
 inline inline void Unk_SplitA(CString& str, ATL::CAtlArray<CString>* pOut, const char* pszSep)
@@ -238,10 +251,9 @@ inline int FUN_140ad02f0(int a, int b)
     return a < b ? a : b;
 }
 #endif
-#ifndef MS2_GMS2_SKIP_FUN_140718350
-inline unsigned __int64 FUN_140718350(const CString& value) {return XmlConvert<unsigned __int64>(value);}
-#endif
 #ifndef MS2_GMS2_SKIP_FUN_1411781e0
+class NiFixedString;
+namespace efd { class Point2; }
 bool UpdateGlobalShaderConstantPoint2(const NiFixedString& name, const efd::Point2* data, int n);
 inline void FUN_1411781e0(void* name, void* data, int n)
 {

@@ -19,6 +19,13 @@ __forceinline bool State::FUN_1417b9460()
     m_pOwner->vfunc_102(spSkill, 1);
     return true;
 }
+// The form without a result: the states that end with it.
+__forceinline void State::UseNextSkill()
+{
+    MS2Ptr<CSkillRecord> spSkill = m_pOwner->vfunc_104(true, true, false);
+    if (spSkill != 0)
+        m_pOwner->vfunc_102(spSkill, 1);
+}
 #endif
 #endif
 #if defined(MS2_GMS2_LATE_StringFormat) && !defined(MS2_GMS2_GIVEN_StringFormat)
@@ -188,7 +195,7 @@ inline long long FUN_1410a7630()
 }
 #endif
 #ifndef MS2_GMS2_SKIP_Unk_IsFinite
-inline bool Unk_IsFinite(const efd::Point3& kPoint)
+inline int Unk_IsFinite(const efd::Point3& kPoint)
 {
     if ((_fpclass((double)kPoint.x) & 0x207) != 0 || (_fpclass((double)kPoint.y) & 0x207) != 0 ||
         (_fpclass((double)kPoint.z) & 0x207) != 0)
@@ -474,6 +481,7 @@ inline int FUN_140ae1c10()
 #if defined(MS2_GMS2_LATE_GetStringByKey) && !defined(MS2_GMS2_GIVEN_GetStringByKey)
 #define MS2_GMS2_GIVEN_GetStringByKey
 #ifndef MS2_GMS2_SKIP_GetStringByKey
+#include "ms2/fmt/format.h"
 CStringW FUN_14028dfa0(const CStringW& strKey, const fmt::ArgList& args);
 inline CStringW GetStringByKey(CStringW strKey)
 {

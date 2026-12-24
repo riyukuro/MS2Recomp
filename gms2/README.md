@@ -46,20 +46,17 @@ Three things of our tree are not published, because they are lists of names out 
 
       GMS2_EXE=/path/to/MapleStory2.exe python gms2/tools/idmaps.py --make
 
-- `gms2/include/names/`, the key names of texts, item options, special abilities and skill effects. Without them
-  `commonstringtable.cpp`, `itemsocketsystemutil.cpp`, `specialability.cpp`, `skillattackdata_gms2.cpp` and `additionaldata_gms2.cpp`
-  compile without those rows. Six functions of the count match only with them: `CommonString::CommonString`,
+- `gms2/include/names/`, the key names of texts, item options, special abilities, skill effects and skill conditions. Without them
+  `commonstringtable.cpp`, `itemsocketsystemutil.cpp`, `specialability.cpp`, `skillattackdata_gms2.cpp`,
+  `skillbegincondition_gms2.cpp` and `additionaldata_gms2.cpp` compile without those rows. Eight functions of the count match only with them: `CommonString::CommonString`,
   `CommonString::RegisterIds` and the `CAtlMap<int, CStringW>::operator[]` they use in `commonstringtable.cpp`, the table and the move
-  assignment of `specialability.cpp`, and `SplashManualActive::Load` of `skillattackdata_gms2.cpp`.
+  assignment of `specialability.cpp`, `SkillAttackData::Load` and `SplashManualActive::Load` of `skillattackdata_gms2.cpp`, and
+  `BeginCondition::Load` of `skillbegincondition_gms2.cpp`.
 
-`gmatch.py` says so when one is missing. `gms2/progress/` was counted with them. A full count takes hours, so the
-sources of a release are newer than its count; `status.tsv` is the state at the start of the count.
+`gmatch.py` says so when one is missing. `gms2/progress/` was counted with them, from the sources of this release.
 
-The first line of `summary.txt` has more units than a clone compiles (1,754 and 1,728). Our full count also builds the files that have
-no function to compare, found through a list of the KMS client that is not published. It
-names three units as not compiling. `cameramode.cpp` and `uitimergaugedialog.cpp` were fixed after the count; their 49 functions count as
-not matched. `uiadditionalcontroldialog.cpp` still does not compile. No function of it was found in the global client, so it is not in the
-count and a clone does not compile it.
+The first line of `summary.txt` has more units than a clone compiles (1,760 and 1,734). Our full count also builds the files that have
+no function to compare, found through a list of the KMS client that is not published. All of them compile.
 
 The tools do not compile `src/` itself but a copy in `build-gms2/src`, in which window ids, string ids, opcodes, return types and
 option classes are converted by the tables in `gms2/map/`. Read compile errors against the copy, edit only `src/`. An inline body with

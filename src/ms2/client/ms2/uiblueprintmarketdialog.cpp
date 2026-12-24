@@ -542,7 +542,7 @@ void /*GMS2 __declspec(noinline) void*/ UIBlueprintMarketDialog::BuildPage(int n
     Unk_MmViewScope scope;
     Unk_MeratProductArray& list = CMeratMarketMan::GetInstance()->GetBlueprintList();
     FillPage(nFirst, nLast, items, list, &scope);
-    Scaleform::GFx::Value vResult = ((MS2Ptr<AScript>*)(&m_30))->operator->()->Invoke("buildPage", items);
+    Scaleform::GFx::Value vResult = ((MS2Ptr<AScript>*)(&m_30))->operator->()->Invoke /*GMS2 InvokeHere*/("buildPage", items);
 }
 MS2_REPLACE_METHOD(0x140bbc510, UIBlueprintMarketDialog, BuildPage, 0, 0);
 
@@ -955,9 +955,11 @@ TMarketBillDataParam::TMarketBillDataParam()
 TMeratMarketBillDataParam::TMeratMarketBillDataParam()
     : m_bGift(false), m_nSourceKind(0)
 {
+#ifndef MS2_GMS2
     m_spE8.AssignRaw(0);
     m_spF8.AssignRaw(0);
     m_sp108.AssignRaw(0);
+#endif  // !MS2_GMS2
 }
 
 // @0x140bbfb50

@@ -45,3 +45,5 @@ unit_14129cfa0_itemremakeoptiondialog.cpp	MS2_GMS2_SKIP_COutPacket__ctor	1	the i
 uibeautyshopdialog.cpp	MS2_GMS2_SKIP_GetStringCommon	1	GetStringCommon is called in the image of this unit
 cubemotionmanager.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls it in this unit
 camera.cpp	MS2_GMS2_SKIP_WorldService__GetFieldId	1	the image calls it in this unit
+actioncameramode.cpp	MS2_GMS2_SKIP_PropertyCacheMap__op_index	1	this unit holds the operator
+ugcmanager_4.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a string literal is expanded in two functions of this unit

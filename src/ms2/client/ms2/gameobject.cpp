@@ -214,6 +214,10 @@ GameObject::GameObject()
     m_pUnk130->SetUpdateDuration(((struct Unk_GoConfig*)GetClientConstants())->m_kUpdateDuration.Read());
 }
 
+
+#ifdef MS2_GMS2
+__declspec(nothrow) void* FUN_14123ed90(CMeshUpdateGate* pGate, unsigned int nFlags);   // no exception state at its caller
+#endif  // MS2_GMS2
 // Deleting helper of the mesh update gate (its destructor is FUN_14176f390).
 // @0x14123ed90
 void* FUN_14123ed90(CMeshUpdateGate* pGate, unsigned int nFlags)

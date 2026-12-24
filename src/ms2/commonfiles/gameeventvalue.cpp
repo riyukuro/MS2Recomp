@@ -354,6 +354,7 @@ static __forceinline int Unk_ArrayFindN(const ATL::CAtlArray<T>& arr, T value)
 #endif  // MS2_GMS2
 
 // CXmlData's wide value (a COMDAT of this unit).
+#ifndef MS2_GMS2
 inline CStringW CXmlData::FUN_14042cad0(const CStringW& strKey, const CStringW& strDefault)
 {
     CStringW strValue;
@@ -361,6 +362,7 @@ inline CStringW CXmlData::FUN_14042cad0(const CStringW& strKey, const CStringW& 
         return strDefault;
     return FUN_140718600(strValue);
 }
+#endif  // !MS2_GMS2
 
 // @0x140422c10
 Unk_GameEventValue8::Unk_GameEventValue8() : m_value(0) {}

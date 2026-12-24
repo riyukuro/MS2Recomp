@@ -99,7 +99,19 @@ class CFieldDataCli;
 
 // An object reference found in the world.
 #include "ms2/placeholder/cptred.h"   // CInteractObject's base (MS2Ptr<CInteractObject> releases through it)
+#ifndef MS2_GMS2
 class CInteractObject : public CPtred { public: Vector3 GetPos(); int GetState(); };
+#else   // MS2_GMS2
+class CInteractObject : public CPtred
+{
+public:
+    Vector3 GetPos();
+    int GetState() { return m_nState; }
+    int m_pad_18[4];
+    int m_nState;                                        // +0x28
+};
+MS2_CHECK_OFFSET(CInteractObject, m_nState, 0x28);
+#endif  // !MS2_GMS2
 
 class WorldService   // C3: member view
 {
@@ -126,8 +138,13 @@ public:
 class Unk_AkoHouseSvc { public: static Unk_AkoHouseSvc* GetInstance(); };
 class Unk_SingletonObj* GetMeratMarketMan();                // the ugc market
 class Unk_NametagTrophy* GetAchieveManager();               // the trophy manager
+#ifndef MS2_GMS2
 class Unk_G9ItemRec { public: void* m_p[0x38]; int m_n1c0; int m_nValue; };                          // +0x1c4
 MS2_CHECK_SIZE(Unk_G9ItemRec, 0x1c8);
+#else   // MS2_GMS2
+class Unk_G9ItemRec { public: void* m_p[0x52]; int m_nValue; int m_n294; };                          // +0x290
+MS2_CHECK_SIZE(Unk_G9ItemRec, 0x298);
+#endif  // !MS2_GMS2
 
 class Unk_SoundSink* GetKeyTable();   // the key binds (C3: was void*)
 void* FUN_1413b1c60(const CStringA& strName);           // the dialog of a name

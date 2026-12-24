@@ -422,7 +422,7 @@ void StateInteraction::vfunc_8(double fTime)
     if (reinterpret_cast<PCBase*>(m_pOwner)->FUN_1416749c0())
         pPC->vfunc_59(2, 0, 0, 0);
     else
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
 }
 
 // @0x1417d1db0
@@ -703,7 +703,7 @@ void StateInteractionNpc::vfunc_8(double fTime)
     if (reinterpret_cast<PCBase*>(m_pOwner)->FUN_1416749c0())
         pPC->vfunc_59(2, 0, 0, 0);
     else
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
 }
 
 // @0x1417d30d0

@@ -183,6 +183,10 @@
 #include "ms2/commonfiles/itembreakmanager.h"
 #include "ms2/commonfiles/meratproductkey.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiinventorydialog.h"
+#endif  // MS2_GMS2
+
 // ---- statics, in the exe's initializer order (.text$di) ----
 // The ASItemSlot TU.
 static CString s_strSortTypeNamesA[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};

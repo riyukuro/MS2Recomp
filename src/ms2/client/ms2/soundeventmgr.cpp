@@ -247,6 +247,11 @@ template <class A, class B, class C, class D, class E> inline void Unk_SoundLog(
     log->FUN_1406530d0(level, category, format, fmt::ArgList(fmt::internal::make_type(a, b, c, d, e), args));
 }
 
+#ifdef MS2_GMS2
+// The image calls the assignment from a C string in this file.
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
+
 #ifndef MS2_HOOK_DLL
 // File statics of this TU (initialised by the .text$di entries).
 const NiRTTI CSoundEventEffect::ms_RTTI("CSoundEventEffect", &CEffect::ms_RTTI);    // @0x140101560
@@ -755,8 +760,10 @@ void CSoundEvent::SetPosition(const Vector3& vPos)
 {
     FMOD_VECTOR kPos = {vPos.x, vPos.z, vPos.y};
     m_pEvent->set3DAttributes(&kPos, 0, 0);
+#ifndef MS2_GMS2
     if (m_pRange != 0)
         reinterpret_cast<Unk_SeRangeSlots*>(m_pRange)->vfunc_3(reinterpret_cast<const efd::Point3&>(vPos), NiPoint3(0.0f, 0.0f, 0.0f), 1.0f);
+#endif  // !MS2_GMS2
 }
 
 // @0x14177aac0
@@ -776,7 +783,7 @@ int CSoundEvent::IsPlaying()
 }
 
 // @0x14177abc0
-void CSoundEvent::SetCallback(FMOD_EVENT_CALLBACK pfnCallback, void* pUserData)
+void /*GMS2 __declspec(noinline) void*/ CSoundEvent::SetCallback(FMOD_EVENT_CALLBACK pfnCallback, void* pUserData)
 {
     m_pEvent->setCallback(pfnCallback, pUserData);
 }
@@ -801,7 +808,7 @@ int CSoundEvent::FUN_14177ac80()
 }
 
 // @0x14177aca0
-CString CSoundEvent::GetName()
+CString /*GMS2 __declspec(noinline) CString*/ CSoundEvent::GetName()
 {
     return m_strName;
 }
@@ -1341,8 +1348,16 @@ void CSoundEventMgr::ResetMusicState()
 // @0x14177c980
 void CSoundEventMgr::SetMusicMute(unsigned bMute)
 {
+#ifndef MS2_GMS2
     if (m_bReady)
         m_pMusicSystem->setMute(bMute & 1);
+#else   // MS2_GMS2
+    if (m_bReady)
+    {
+        Unk_AchieveLog<const wchar_t*>(GetLogString(), 0xc, 0x12f, L"SetMuteMusic {0}", bMute ? L"true" : L"false");
+        m_pMusicSystem->setMute(bMute & 1);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x14177c9e0
@@ -1522,10 +1537,10 @@ void CSoundEventMgr::RemoveEnvironmentSound(Unk_EntityPtr spEntity)
         std::map<Unk_EntityPtr, MS2Ptr<CSoundEvent> >::iterator it = m_mapEnvSounds.find(spEntity);
         if (it != m_mapEnvSounds.end())
         {
+#ifndef MS2_GMS2
             efd::utf8string strEvent;
             static_cast<egf::Entity*>(it->first)->GetPropertyValue<efd::utf8string>(0xed530c5f, strEvent);
             const char* pszEvent = strEvent.c_str();
-#ifndef MS2_GMS2
             Unk_FileLog<const char*>(GetLogString(), 0xc, 0x12f, L"Remove Environment Sound [{0}]", pszEvent);
 #endif  // !MS2_GMS2
             if (it->second.get())
@@ -1682,7 +1697,7 @@ void CSoundEventMgr::GetEventNames(const char* pszGroup, std::vector<CString>& r
 }
 
 // @0x14177da80
-void CSoundEventMgr::SetCategoryVolume(int nCategory, float fVolume)
+void /*GMS2 __declspec(noinline) void*/ CSoundEventMgr::SetCategoryVolume(int nCategory, float fVolume)
 {
     if (m_bReady != 0)
     {

@@ -158,11 +158,15 @@ namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 CLogString* GetLogString();
 bool Unk_IsFinite(const efd::Point3&);   // C3: was FUN_140a33ff0
 // C3: FUN_140a38a50 is egf::Entity::SetPropertyValue<efd::Point3> (0x140a38a50)
+#ifndef MS2_GMS2
 class Unk_CachedEntity : public egf::Entity   // as propertycache.h declares it
 {
 public:
     template <class T> egf::PropertyResult SetPropertyValue(egf::PropertyID nProp, const T& value);   // 0x1409457c0 for float
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+#endif  // !MS2_GMS2
 void SetCachedBoolProperty(class Unk_CachedEntity*, unsigned int, bool const&);   // C3: was FUN_14098c6e0
 void SetAssetIdProperty(egf::Entity*, egf::PropertyID, efd::AssetID*);
 class WorldService;
@@ -203,8 +207,12 @@ static bool s_entityFreeze;
 #ifndef MS2_HOOK_DLL
 // @0x1411ce100
 EntityWorldManager::EntityWorldManager() : currentMap(0), loaded(true), lastLoadTime(0),
+#ifndef MS2_GMS2
     messages(0), entities(0), loader(0), sceneGraphs(0), models(0), scenes(0), props(0),
     scheduler(0), renderer(0), shaders(0), lights(0), animation(0), services(0) {}
+#else   // MS2_GMS2
+    messages(0), entities(0), loader(0), sceneGraphs(0), models(0) {}
+#endif  // !MS2_GMS2
 #endif
 // @0x1411ce320
 EntityWorldManager::~EntityWorldManager() {}
@@ -259,16 +267,20 @@ egf::EntityPtr EntityWorldManager::FUN_1411ce7c0(efd::utf8string modelName, efd:
         if (!Unk_IsFinite(rotation)) rotation = efd::Point3::ZERO;
         ((egf::Entity*)entity)->SetPropertyValue<efd::Point3>(0xfd95ca52, position);
         ((egf::Entity*)entity)->SetPropertyValue<efd::Point3>(0x68c7c29d, rotation);
-        static_cast<Unk_CachedEntity*>((egf::Entity*)entity)->SetPropertyValue<float>(0x2d7cad2d, scale);
+        static_cast<Unk_CachedEntity*>((egf::Entity*)entity)->SetPropertyValue /*GMS2 SetPropertyValueHere*/<float>(0x2d7cad2d, scale); /*GMS2 {*/
         bool enable = enabled == 0 ? true : false;
-        SetCachedBoolProperty((class Unk_CachedEntity*)((egf::Entity*)entity), 0x2a7fd9f4, enable);
+        SetCachedBoolProperty((class Unk_CachedEntity*)((egf::Entity*)entity), 0x2a7fd9f4, enable); /*GMS2 }*/
         bool show = visible != 0 ? true : false;
         SetCachedBoolProperty((class Unk_CachedEntity*)((egf::Entity*)entity), 0x7e5f4195, show);
         if (assetName.length() != 0) {
             efd::AssetID asset;
             {
                 efd::utf8string urn(assetName.c_str());
+#ifndef MS2_GMS2
                 asset = urn;
+#else   // MS2_GMS2
+                asset.SetURN(urn);
+#endif  // !MS2_GMS2
             }
             if (entity->GetModel()->ContainsModel("Mesh"))
                 SetAssetIdProperty(entity, 0x770e5fc6, &asset);
@@ -362,6 +374,14 @@ void EntityWorldManager::AddLoadedEntity(egf::EntityID id, egf::Entity* entity) 
     worlds[currentMap].loadedEntities[id] = entity;
     worlds[currentMap].allEntities[id] = entity;
 }
+
+#ifdef MS2_GMS2
+// The image calls the block assignment here.
+__declspec(noinline) egf::BlockIdentification& Unk_AssignBlock(egf::BlockIdentification& kTo, const egf::BlockIdentification& kFrom)
+{
+    return kTo = kFrom;
+}
+#endif  // MS2_GMS2
 // Not hooked: creates world records and an engine message with DLL-local RTTI.
 // @0x1411cf630
 bool EntityWorldManager::LoadMap(int map, const egf::BlockIdentification& block) {
@@ -371,7 +391,11 @@ bool EntityWorldManager::LoadMap(int map, const egf::BlockIdentification& block)
     worlds[currentMap].allEntities.clear();
     worlds[currentMap].createdEntities.clear();
     currentMap = map;
+#ifndef MS2_GMS2
     currentBlock = worlds[reinterpret_cast<const unsigned&>(map)].block = block;
+#else   // MS2_GMS2
+    Unk_AssignBlock(currentBlock, Unk_AssignBlock(worlds[reinterpret_cast<const unsigned&>(map)].block, block));
+#endif  // !MS2_GMS2
     worlds[reinterpret_cast<const unsigned&>(map)].time = ((class CMainSystem*)(class Unk_GameClock*)(reinterpret_cast<Unk_GameClock*>(TSingleton<CMainSystem>::GetInstance())))->GetGameTime();
     worlds[reinterpret_cast<const unsigned&>(map)].unloaded = false;
     worlds[reinterpret_cast<const unsigned&>(map)].loadedEntities.clear();
@@ -487,6 +511,7 @@ efd::AsyncResult EntityWorldManager::OnInit() {
     entities = m_pServiceManager->GetSystemServiceAs<egf::EntityManager>();
     loader = m_pServiceManager->GetSystemServiceAs<MS2EntityLoaderService>();
     sceneGraphs = m_pServiceManager->GetSystemServiceAs<ecr::SceneGraphService>();
+#ifndef MS2_GMS2
     scenes = m_pServiceManager->GetSystemServiceAs<Unk_PhysXSceneView>();
     props = m_pServiceManager->GetSystemServiceAs<ecrPhysX::PropService>();
     scheduler = m_pServiceManager->GetSystemServiceAs<egf::Scheduler>();
@@ -495,6 +520,7 @@ efd::AsyncResult EntityWorldManager::OnInit() {
     lights = m_pServiceManager->GetSystemServiceAs<ecr::LightService>();
     animation = m_pServiceManager->GetSystemServiceAs<egmAnimation::AnimationService>();
     services = (efd::ServiceManager*)egf::g_bapiContext.GetSystemServiceAs<CubeMapInformationService>();
+#endif  // !MS2_GMS2
     messages->Subscribe(this, s_entityWorldChannel, 0, false);
     messages->Subscribe(this, entities->GetEntityLoadCategory(), 0, false);
     loader->SetMaxEntityLoadThrottle(0xffff);
@@ -513,8 +539,10 @@ efd::AsyncResult EntityWorldManager::OnInit() {
  efd::AsyncResult EntityWorldManager::OnShutdown() {
     worlds.clear();
     messages = nullptr; entities = nullptr; loader = nullptr; models = nullptr; sceneGraphs = nullptr;
+#ifndef MS2_GMS2
     scenes = nullptr; props = nullptr; scheduler = nullptr; renderer = nullptr; shaders = nullptr;
     lights = nullptr; animation = nullptr; services = nullptr;
+#endif  // !MS2_GMS2
     return efd::AsyncResult_Complete;
 }
 // @0x1411d0a40

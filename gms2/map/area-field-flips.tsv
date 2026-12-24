@@ -12,3 +12,13 @@ unit_140b0f4c0	GameObject__GetObjectId	hide
 client\ms2\ridee.cpp	IsNearlyEqual	hide
 ?\breakableobject.cpp	Timer__IsExpired	hide
 ?\breakableobject.cpp	FUN_14028d260	hide
+?\localtargetcameramode.cpp	CameraMgr__FUN_140aed720	hide
+?\actioncameramode.cpp	CameraMgr__FUN_140aed720	hide
+?\actioncameramode.cpp	CameraMgr__GetTargetMode	hide
+?\homecameramode.cpp	IsNearlyEqual	hide
+?\bosstargetcamera.cpp	IsNearlyEqual	hide
+?\targetcameramode.cpp	IsNearlyEqual	hide
+?\target2dcameramode.cpp	CameraMgr__GetTargetMode	hide
+?\toolcameramode.cpp	WorldService__GetFieldData	hide
+?\freecameramode.cpp	WorldService__GetFieldId	hide
+?\scenestatemulti.cpp	CSceneStateBase__OnPacket	hide

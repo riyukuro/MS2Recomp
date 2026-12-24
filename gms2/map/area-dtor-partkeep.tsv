@@ -1,0 +1,26 @@
+#unit	function (KMS)	destructors that the deleting destructor of another part expands
+client/ms2/gameoption.cpp	141241aa0	*
+client/ms2/itemloadinfo.cpp	140d31700	*
+client/ms2/ms2lightservice.cpp	1414bfd40	*
+client/ms2/state.cpp	1417b7dc0	*
+client/ms2/ugcmapitem.cpp	140dfc240	*
+client/ms2/uibuddyeventlistener.cpp	1418d32c0	*
+client/ms2/uiitemenchantdialog.cpp	1419cad40	*
+client/ms2/uiquesteventlistener.cpp	141aa8700	*
+client/ms2/uistatuseventlistener.cpp	141b0cc20	*
+client/ms2/uitimergaugedialog.cpp	140edead0	*
+client/ms2/uitimergaugedialog.cpp	140eded00	*
+commonfiles/commonstruct_wa.cpp	14026b980	*
+commonfiles/itemgem.cpp	1405a3ee0	*
+commonfiles/itemgem.cpp	1405a52d0	*
+commonfiles/itemgem.cpp	1405a5630	*
+commonfiles/itemgem.cpp	1405a5b00	*
+commonfiles/itemgem.cpp	1405a5d20	*
+commonfiles/itemgem.cpp	1405a6390	*
+commonfiles/itemgem.cpp	1405a6560	*
+commonfiles/itemgempropertytable.cpp	1405abdc0	*
+commonfiles/logstring.cpp	140652670	*
+commonfiles/unlimitedenchantoption.cpp	1408c3750	*
+gfxui/asloader.cpp	1422e5440	*
+gfxui/dragslotbag.cpp	1422cc950	*
+client/ms2/guideaction.cpp	141382d20	*

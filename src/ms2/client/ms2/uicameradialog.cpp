@@ -20,6 +20,10 @@
 #include "ms2/placeholder/astextinput.h"
 #include <NiCamera.h>
 #include <errno.h>
+
+#ifdef MS2_GMS2
+#include <math.h>
+#endif  // MS2_GMS2
 #include <string.h>
 
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
@@ -102,6 +106,28 @@ __forceinline void FUN_140b6bd30(void* pCam)
     if (reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)pCam)->m_mode).get() != 0)
         reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)pCam)->m_mode)->vfunc_10();
 }
+__forceinline float CameraMgr::FUN_140ad4b40()
+{
+    CCameraMode* pMode = reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)this)->m_mode).get();
+    return pMode != 0 ? *(float*)((char*)pMode + 0x20) : 0.0f;     // the setting's field of view
+}
+__forceinline float CameraMgr::FUN_140b67d10()
+{
+    if (reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)this)->m_mode).get() != 0)
+        return reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)this)->m_mode)->vfunc_17();
+    return 0.0f;
+}
+__forceinline void CameraMgr::FUN_140af9b40(float f)
+{
+    if (reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)this)->m_mode).get() != 0)
+        reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)this)->m_mode)->vfunc_16(f);
+}
+__forceinline void FUN_140ad4ff0(CameraMgr* pCam, float f)
+{
+    if (reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)pCam)->m_mode).get() != 0)
+        reinterpret_cast<MS2Ptr<CCameraMode>&>(((Unk_CdView*)pCam)->m_mode)->vfunc_11(f);
+}
+#pragma intrinsic(ceilf)
 #endif  // MS2_GMS2
 
 
@@ -244,7 +270,7 @@ void UICameraDialog::OnChangeSliderFOV(ASData& data)
         return;
     float fRaw = data.PopFloat();
     float fFov = fRaw;
-    fFov = Ceil(fFov);
+    fFov = Ceil /*GMS2 ceilf*/(fFov);
     if (fFov <= 0.0f)
         fFov = 1.0f;
     if (TSingleton<CameraMgr>::GetInstance()->FUN_140a18070() == 0)

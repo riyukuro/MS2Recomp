@@ -211,6 +211,10 @@ CString FUN_141425220(const CString& strPath, int bDiffuse);  // the ear model p
 CString GetModelVariant(const CString& strPath, int* pnFlag);   // the variant letter of a model path
 CString FUN_141421ab0(MS2Ptr<CEquipItem> spItem, const CString& strSuffix);   // the hair model path of a variant
 int FUN_1405451c0(CString& strName);              // the slot of a slot name
+
+#ifdef MS2_GMS2
+int GetSlotType(CString strSlot);
+#endif  // MS2_GMS2
 void FUN_141049240(NiAVObject* pRoot, ATL::CAtlArray<efd::SmartPointer<NiMesh> >& aSource,
     ATL::CAtlArray<efd::SmartPointer<NiMesh> >& aMerged);   // merge the meshes (MeshOptimizer)
 void SetShadowCaster(NiAVObject* pRoot, bool bShadow);    // set up the shadow casters (unit_141567000)
@@ -393,7 +397,7 @@ public:
 
 // @0x1411df590
 CEquipmentSlot::CEquipmentSlot()
-    : m_nIndex(0)
+    : m_nIndex(0 /*GMS2 0x14*/)
 {
     m_items.resize(6, 0);
     m_bShown.resize(6, 0);
@@ -454,6 +458,7 @@ MS2_REPLACE_METHOD(0x1411DF830, CEquipmentSlotLayerInfo, GetPeriodState, 161, 0x
 // @0x1411df910
 unsigned char CEquipmentSlotLayerInfo::FUN_1411df910()
 {
+#ifndef MS2_GMS2
     if (!m_bBusy && (m_48 == 0 || m_timer.Check(m_48) == 0)) {
         unsigned last = m_timer.GetLast();
         unsigned now = GetTickCountMs2();
@@ -464,6 +469,11 @@ unsigned char CEquipmentSlotLayerInfo::FUN_1411df910()
             return false;
         }
     }
+#else   // MS2_GMS2
+    // The state is worked out on every call; the timer only runs along.
+    if (!m_bBusy && m_48 != 0)
+        m_timer.Check(m_48);
+#endif  // !MS2_GMS2
     bool bActive = !FUN_1411df700();
     unsigned char bChanged = bActive != m_bActive ? 1 : 0;
     m_bActive = bActive;
@@ -540,7 +550,7 @@ bool Equipment::SetEffectInfo::FUN_1411dfcf0(MS2Ptr<SetEffectInfo> spOther)
 
 // @0x1411dfe00
 CEquipment::CEquipment(PC* pPC)
-    : m_00(0), m_04(0), m_pPC(pPC), m_slots(10), m_spCutting(0), m_48(0), m_4c(0), m_50(0), m_54(0), m_58(0),
+    : m_00 /*GMS2 m_gms00(1), m_00*/(0), m_04(0), m_pPC(pPC), m_slots(10), m_spCutting(0), m_48(0), m_4c(0), m_50(0), m_54(0), m_58(0),
       m_5c(false), m_bOptimize(false), m_5e(false), m_5f(false), m_64(0),
       m_skillStats(17, .75f, .25f, 2.25f, 10), m_effectStats(17, .75f, .25f, 2.25f, 10), m_bHasSetName(false)
 {
@@ -702,7 +712,12 @@ MS2_REPLACE_METHOD(0x1411E0EE0, CEquipment, GetPC, 15, 0x5B8A7339);
 // @0x1411e0f00
 float CEquipment::FUN_1411e0f00(float f)
 {
+#ifndef MS2_GMS2
     return FUN_1411f0e30(f, 1.0f + GetAbilityRate((SAType)3));
+#else   // MS2_GMS2
+    // the flat total of the ability counts too, in hundredths
+    return FUN_1411f0e30(f + (float)GetAbilityTotal((SAType)3) * 0.01f, 1.0f + GetAbilityRate((SAType)3));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1411E0F00, CEquipment, FUN_1411e0f00, 64, 0x3EEAD177);
 
@@ -2200,7 +2215,12 @@ void CEquipment::FUN_1411eaa00(MS2Ptr<Equipment::SetEffectInfo> spInfo)
     msg.SetActor(m_pPC->GetObjectId());
     msg.SetCallback(Delegate<void(unsigned, CString, bool)>(this, &CEquipment::OnSetEffectNotice));
     msg.SetMode48(spInfo->m_nGroup);
+#ifndef MS2_GMS2
     spInfo->m_nEffect = ((class CEffectService*)(CEffectService::GetInstance()))->FUN_1411a49c0(*(class Unk_EffectTarget*)&(msg));
+#else   // MS2_GMS2
+    unsigned nEffect = ((class CEffectService*)(CEffectService::GetInstance()))->FUN_1411a49c0(*(class Unk_EffectTarget*)&(msg));
+    spInfo->m_nEffect = nEffect;
+#endif  // !MS2_GMS2
     size_t nGroup = spInfo->m_nGroup;
     if (nGroup >= 0 && nGroup < m_setEffects.size())
         m_setEffects[spInfo->m_nGroup] = spInfo;
@@ -2268,11 +2288,19 @@ int FUN_1411efd50(MS2Ptr<CEquipItem> spItem)
 {
     if (spItem == 0)
         return 0;
+#ifndef MS2_GMS2
     Unk_EquipItemData* pData = spItem->GetItemData();
     if (pData == NULL)
         return 0;
     for (size_t i = 0; i < pData->GetModelOrEmpty()->GetGroupCount(); i++) {
         const ModelGroup* pGroup = pData->GetModelOrEmpty()->GetGroup(i);
+#else   // MS2_GMS2
+    MS2Ptr<Unk_EquipItemData> pData(spItem->GetItemData());
+    if (pData == 0)
+        return 0;
+    for (int i = 0; i < (int)pData->GetModelOrEmpty()->GetGroupCount(); i++) {
+        const ModelGroup* pGroup = pData->GetModelOrEmpty()->GetGroup(i);
+#endif  // !MS2_GMS2
         for (int j = 0; j < (int)pGroup->GetPartCount(); j++) {
             const ModelPart* pPart = pGroup->GetPart(j);
             if (pPart->name0.Find("_D.nif", 0) != -1)
@@ -2402,7 +2430,11 @@ MS2_REPLACE_METHOD(0x1411EEDA0, CEquipment, FUN_1411eeda0, 429, 0x6BA0B7ED);
 int CEquipment::FUN_1411e9fa0(int nSlot, const CString& strName, int nType, int bByName)
 {
     if (bByName != 0) {
+#ifndef MS2_GMS2
         MS2Ptr<CEquipItem> spItem = FUN_1411e1860(FUN_1405451c0(const_cast<CString&>(strName)), 6, 0);
+#else   // MS2_GMS2
+        MS2Ptr<CEquipItem> spItem = FUN_1411e1860(GetSlotType(strName), 6, 0);
+#endif  // !MS2_GMS2
         if (spItem.get() != NULL)
             return 1;
     } else if (nSlot != 1) {
@@ -2629,7 +2661,11 @@ MS2_REPLACE_METHOD(0x1411DF8E0, CEquipmentSlotLayerInfo, GetCodiTabMaxDay, 33, 0
 int CEquipment::FUN_1411e99a0(int nSlot, const CString& strName, int nType, int bByName)
 {
     if (bByName != 0) {
+#ifndef MS2_GMS2
         MS2Ptr<CEquipItem> spItem = FUN_1411e1860(FUN_1405451c0(const_cast<CString&>(strName)), 6, 0);
+#else   // MS2_GMS2
+        MS2Ptr<CEquipItem> spItem = FUN_1411e1860(GetSlotType(strName), 6, 0);
+#endif  // !MS2_GMS2
         if (spItem.get() != NULL)
             return 1;
     } else if (nSlot != 1) {

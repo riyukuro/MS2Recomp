@@ -161,16 +161,28 @@ extern template class MS2Ptr<class CFieldMissionReward>;
 extern template class MS2Ptr<class CGuildMember>;
 extern template class MS2Ptr<class CItem>;
 extern template class MS2Ptr<class CLearningQuestData>;
+#ifndef MS2_GMS2
 extern template class MS2Ptr<class CPortal>;
+#else   // MS2_GMS2
+template <> __forceinline MS2Ptr<class CPortal>::~MS2Ptr() { Release(); }
+#endif  // !MS2_GMS2
 extern template class MS2Ptr<class CProxyGameObject>;
 extern template class MS2Ptr<class CQuestData>;
 extern template class MS2Ptr<class CTalkScript>;
 extern template class MS2Ptr<class DungeonRoom>;
+#ifndef MS2_GMS2
 extern template class MS2Ptr<class SidePopupTalkParam>;
+#else   // MS2_GMS2
+template <> __forceinline MS2Ptr<class SidePopupTalkParam>::~MS2Ptr() { Release(); }
+#endif  // !MS2_GMS2
 extern template class MS2Ptr<class StampEventContext>;
 extern template class MS2Ptr<class UIObject>;
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/tptr.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cmainsystem.h"
+#endif  // MS2_GMS2
 
 
 static UICommon::CMyPCKeyInputController s_keyController;
@@ -392,9 +404,20 @@ inline void Unk_QmNpcQuestState::Reset()
     m_icon = 0xb;
     m_state = 4;
     m_questId = 0;
-    m_text = L"" /*GMS2 ""*/;
+    m_text = "";
     m_npcId = 0;
 }
+
+inline SidePopupTalkParam::SidePopupTalkParam()
+    : m_nKind(0), m_nNpcId(0)
+{
+}
+
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_WsV118>::GetHeadPosition
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_WsV118>::Successor
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_WsV118>::GetNext/mutable
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_WsV118>::GetValueAt/mutable
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<CStringA, CStringW, ATL::CStringElementTraits<CStringA> >::UpdateRehashThresholds
 #endif  // MS2_GMS2
 
 // @0x1416c7fd0
@@ -1257,7 +1280,13 @@ void CQuestManager::OnQuest(CInPacket& packet)
             m_quests110.GetNext(pos);
             MS2Ptr<CQuest> quest = m_quests110.GetValueAt(cur);
             m_quests110.RemoveAt(cur);
+#ifndef MS2_GMS2
             m_quests140.RemoveKey(quest->GetQuestId());
+#else   // MS2_GMS2
+            POSITION posDone = reinterpret_cast<POSITION>(m_quests140.Lookup(quest->GetQuestId()));
+            if (posDone != 0)
+                m_quests140.RemoveAt(posDone);
+#endif  // !MS2_GMS2
         }
     }
     if (refresh != 0) WorldService::GetInstance()->FUN_141bd3860();
@@ -1609,7 +1638,9 @@ __forceinline void CQuestManager::FUN_1416cfc60(int nQuestId)
     MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
     if (!spData)
         return;
-    if (spData->m_2c == 1 && !IsQuestPinned(nQuestId))
+    if (spData->m_2c != 1)
+        return;
+    if (Unk_ArrayFind<unsigned>(m_pinnedQuests, reinterpret_cast<const unsigned&>(nQuestId)) == -1)
         m_pinnedQuests.Add(nQuestId);
 }
 #endif  // !MS2_GMS2
@@ -2094,7 +2125,12 @@ void CQuestManager::CollectQuestTargetUsers(unsigned questId)
         if (pc == 0) continue;
         if (world->GetLocalPlayer() == pc) continue;
         if (quest->CheckUserFind(pc) == 0) continue;
+#ifndef MS2_GMS2
         m_targets250[questId].insert(pc->FUN_141656a80());
+#else   // MS2_GMS2
+        const unsigned __int64 nCharacterId = pc->FUN_141656a80();
+        m_targets250[questId].insert(nCharacterId);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x1416d1a30, CQuestManager, CollectQuestTargetUsers, 699, 0x9270EB9B);

@@ -304,7 +304,7 @@ void StateEmotion::vfunc_8(double fTime)
     }
     else
     {
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
     }
 }
 
@@ -782,7 +782,7 @@ void StateEmotionIdle::vfunc_8(double fTime)
     }
     else
     {
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
     }
     if (reinterpret_cast<PCBase*>(m_pOwner)->FUN_1416749c0())
         m_pOwner->vfunc_59(2, 0, 0, 0);

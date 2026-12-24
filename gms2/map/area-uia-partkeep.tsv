@@ -1,2 +1,3 @@
 #unit	function (KMS)	callers of other parts that hold it inline (global image), *: every part
 guess/uilapenshardsystemdialog.cpp	140c5e620	*
+client/ms2/uibuddyeventlistener.cpp	1418d9390	140d0f960

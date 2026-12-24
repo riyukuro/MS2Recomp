@@ -115,7 +115,7 @@ void UIGuideEvent::ReleaseArrow(unsigned int id) {
     if(!m_arrows.Lookup(id,arrow)) return;
     arrow->DecrementUseCount();
     if(arrow->GetUseCount()==0) {
-        if(m_30.get()) ((AScript*)m_30.operator->())->Invoke("removeArrow",(unsigned int)(id));
+        if(m_30.get()) ((AScript*)m_30.operator->())->Invoke /*GMS2 InvokeHere*/("removeArrow",(unsigned int)(id));
         m_arrows.RemoveKey(id);
     }
     ChromaSDK::GetChromaManager()->ResetKeys(1);
@@ -472,7 +472,7 @@ void UIGuideEvent::ShowTutorial(unsigned int guideId, unsigned int stringId, int
         m_30->Invoke("showTutorial");
     } else {
         m_tutorial->Invoke("alignment");
-        reinterpret_cast<Unk_PiComp*>(GuideAS(m_tutorial))->FUN_140cbe3a0("gotoAndPlayText", L"show");
+        reinterpret_cast<Unk_PiComp /*GMS2 AScript*/*>(GuideAS(m_tutorial))->FUN_140cbe3a0 /*GMS2 InvokeHere*/("gotoAndPlayText", L"show");
     }
     m_guide = guideId;
 }
@@ -540,14 +540,14 @@ void UIGuideEventArrow::vfunc_1(MS2Ptr<AScript> movie)
 {
     Vector3 pos;
     if (vfunc_2(&pos) == 0) {
-        ((AScript*)GuideAS(movie))->Invoke("hideArrow", (unsigned int)(m_id));
+        ((AScript*)GuideAS(movie))->Invoke /*GMS2 InvokeHere*/("hideArrow", (unsigned int)(m_id));
         return;
     }
     ASObj info(2);
     info.SetMemberUInt("id", m_id);
     info.SetMemberFloat("x", pos.x);
     info.SetMemberFloat("y", pos.y);
-    movie->Invoke("updateArrow", info);
+    movie->Invoke /*GMS2 InvokeHere*/("updateArrow", info);
 }
 // @0x14195dee0
 int UIGuideEventArrow::vfunc_2(void* out)

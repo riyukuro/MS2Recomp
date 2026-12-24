@@ -4,7 +4,8 @@ another unit: the mirror of the unit gets their body (uiids.py).
 
 gms2/map/unitbody*.tsv: unit, KMS address of the helper, file that defines it, declarations its body needs (separated by ` | `), symbol.
 The body is read from that file, so there is one source. It stands in front of the first function of the unit, or of the first one
-behind the declaration of the helper.
+behind the declaration of the helper. Rows of *-auto-unitbody.tsv were chosen by a program: their bodies get line numbers of their
+own, so the build can see which of them the unit cannot take and leaves it out (gmatch.py).
 
 gms2/map/relcopy.tsv: unit, class the unit does not know in the image (placeholder/ms2ptr_impl.h): the lines behind its last function.
 """
@@ -17,6 +18,7 @@ FILE = os.path.join(gp.MAP, "unitbody.tsv")
 RELCOPY = os.path.join(gp.MAP, "relcopy.tsv")
 SRC = os.path.join(gp.ROOT, "src")
 PARTS = [p for p in [FILE] + [x for x in gp.parts("unitbody.tsv") if x != FILE] if os.path.exists(p)]
+AUTO, LINES = "-auto-unitbody.tsv", 8000000      # the body of row n of a unit starts at line LINES + 1000 * n
 TAGLINE = re.compile(r"// @(?:gms )?0x")
 _texts = {}
 
@@ -27,7 +29,7 @@ def table():
         for ln in open(p, encoding="utf-8"):
             if ln[0] == "#": continue
             u, k, f, extra, s = ln.rstrip("\n").split("\t")
-            d.setdefault(u, []).append((k, f, [x for x in extra.split(" | ") if x], s))
+            d.setdefault(u, []).append((k, f, [x for x in extra.split(" | ") if x], s, os.path.basename(p).endswith(AUTO)))
     return d
 
 
@@ -120,7 +122,7 @@ def place(text, rows, get):
     if at is None or not re.match(r"#line ", lines[at + 1]): return text
     front, later, top = [], {}, None
     head = "\n".join(lines[:at])
-    for r in rows:
+    for k, r in enumerate(rows):
         b = get(r)
         if not b: continue
         n = name_of(r[3]); use = front
@@ -130,7 +132,7 @@ def place(text, rows, get):
                 if top is None: top = tops(lines, at)
                 w = next((i for i in top if i > d), None)
                 if w is not None: use = later.setdefault(w, [])
-        use += ["#ifndef MS2_GMS2_UB_" + r[0]] + r[2] + b + ["#endif"]
+        use += ["#ifndef MS2_GMS2_UB_" + r[0]] + ["#line %d" % (LINES + 1000 * k)] * r[4] + r[2] + b + ["#endif"]
     out, no = [], 0
     for i, ln in enumerate(lines):
         m = re.match(r"#line (\d+)", ln)
@@ -138,6 +140,12 @@ def place(text, rows, get):
         if i in later: out += later[i] + ["#line %d" % (no + 1)]
         out.append(ln); no = int(m[1]) - 1 if m else no + 1
     return "\n".join(out)
+
+
+def at_line(name, n):
+    """the switch that leaves out the body an error line belongs to"""
+    rows = ROWS.get(name, ()); k = (n - LINES) // 1000
+    return "MS2_GMS2_UB_" + rows[k][0] if 0 <= k < len(rows) else None
 
 
 def add(text, name, convert):

@@ -52,6 +52,11 @@ CStringW GetStringCommonByKey(const CStringW& str);            // string table l
 void FUN_140d2d150(int nItemId, int nAmount);           // show the item's popup menu
 void SetChildHtmlText(const Scaleform::GFx::Value&, CString, CStringW);   // set a member of the movie to a string
 float Ceil(float f);                           // ceilf
+
+#ifdef MS2_GMS2
+#include <math.h>
+#pragma intrinsic(ceilf)
+#endif  // MS2_GMS2
 void Unk_140657820();                                   // 'invalid call' of an empty Delegate (shared)
 
 // Registry of named bags/slots (GFx bind data).
@@ -125,7 +130,7 @@ void FUN_141414d60(const CString& strName, const ATL::CAtlArray<unsigned __int64
     ItemEnchantSlotBag* pBag = new (efd::MemHint(efd::MemHint::NONE)) ItemEnchantSlotBag(strName, items);
     if (pBag)
     {
-        int nCount = (int)(Ceil((float)items.GetCount() / 4.0f) * 4.0f);
+        int nCount = (int)(Ceil /*GMS2 ceilf*/((float)items.GetCount() / 4.0f) * 4.0f);
         static_cast<DragSlotBag*>(pBag)->vfunc_10(nCount);
         Unk_NotifyContext::RegisterBinding(strName, pBag);
     }

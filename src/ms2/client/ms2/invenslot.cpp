@@ -192,8 +192,14 @@ class Unk_IsKeys : public CInputKeyHandler
 void* FUN_14025e7c0();   // C3: was FUN_14025e7c0
 
 // The key bindings (GetKeyTable).
+#ifndef MS2_GMS2
 class CKeyTable { public: CStringW GetActionKeyName(int nAction, int nPriority); int FUN_140a700b0(); };   // C3: member view (keytable.cpp)
+#else   // MS2_GMS2
+#include "ms2/placeholder/ckeytable.h"
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 class Unk_SoundSink* GetKeyTable();   // C3: was GetKeyTable
+#endif  // !MS2_GMS2
 
 
 // The names of the inventory tabs / item kinds.
@@ -545,7 +551,7 @@ bool NotifyCooldownStart(int nSkillId, unsigned __int64 nKey, Scaleform::GFx::Va
     if ((nGroup != 0 && nGroup == (int)spSkill->GetCooldownGroupId()) || (nKey != 0 && nKey == spSkill->GetCooldownKey()))
 #else   // MS2_GMS2
     unsigned __int64 nGroup = nKey >> 32;
-    if ((nGroup != 0 && (unsigned)nGroup == spSkill->m_basic.m_stateAttr.m_nCooldownGroupID) || (nKey != 0 && nKey == spSkill->m_basic.m_stateAttr.m_nCooldownKey))
+    if ((nGroup != 0 && nGroup == spSkill->m_basic.m_stateAttr.m_nCooldownGroupID) || (nKey != 0 && nKey == spSkill->m_basic.m_stateAttr.m_nCooldownKey))
 #endif  // !MS2_GMS2
     {
         if (pValue->IsObject())
@@ -610,7 +616,7 @@ bool NotifyCooldownEnd(int nSkillId, unsigned __int64 nKey, Scaleform::GFx::Valu
     if ((nGroup != 0 && nGroup == (int)spSkill->GetCooldownGroupId()) || (nKey != 0 && nKey == spSkill->GetCooldownKey()))
 #else   // MS2_GMS2
     unsigned __int64 nGroup = nKey >> 32;
-    if ((nGroup != 0 && (unsigned)nGroup == spSkill->m_basic.m_stateAttr.m_nCooldownGroupID) || (nKey != 0 && nKey == spSkill->m_basic.m_stateAttr.m_nCooldownKey))
+    if ((nGroup != 0 && nGroup == spSkill->m_basic.m_stateAttr.m_nCooldownGroupID) || (nKey != 0 && nKey == spSkill->m_basic.m_stateAttr.m_nCooldownKey))
 #endif  // !MS2_GMS2
     {
         if (pValue->IsObject())
@@ -628,6 +634,14 @@ bool NotifyCooldownEnd(int nSkillId, unsigned __int64 nKey, Scaleform::GFx::Valu
 }
 MS2_REPLACE(0x1414050C0, NotifyCooldownEnd, 880, 0x0E177859);
 
+
+#ifdef MS2_GMS2
+// The two message arguments, written out at the caller.
+CStringW FUN_140719900(CStringW str);
+CStringW FUN_140719a80(__int64 n);
+static __forceinline void gms2_AddArg(CMsgBoxData* box, __int64 value) { box->m_args.Add(FUN_140719a80(value)); }
+static __forceinline void gms2_AddArg(CMsgBoxData* box, CStringW str) { box->m_args.Add(FUN_140719900(str)); }
+#endif  // MS2_GMS2
 // @0x141405440
 // Ask whether to destroy the item (the inventory window answers the box).
 void FUN_141405440(MS2Ptr<CItem> spItem)
@@ -639,8 +653,13 @@ void FUN_141405440(MS2Ptr<CItem> spItem)
         if (pDlg != 0 && pDlg->FUN_141924630() != 0)
         {
             CStringW strDefault(L"");
+#ifndef MS2_GMS2
             spBox->Append<__int64>(spItem->GetItemUid());
             spBox->AddStringArg(spItem->GetDisplayName());
+#else   // MS2_GMS2
+            gms2_AddArg(spBox.get(), spItem->GetItemUid());
+            gms2_AddArg(spBox.get(), spItem->GetDisplayName());
+#endif  // !MS2_GMS2
             spBox->SetInput(2, strDefault, 0xc, 0, 0);
             spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(pDlg, &UIInventoryDialog::FUN_14199b4e0));
             FUN_140d73c60(spBox);
@@ -1696,7 +1715,10 @@ int InvenSlot::vfunc_8(void* p)
     ASSlot slot(2);
     if (slot.FUN_1409c3860(spItem.get(), pPC, 0x1c01f) != 0)
     {
+#ifndef MS2_GMS2
         slot.SetBoolMember(s_strUpdateIconSearchOn, FUN_14140c180(spItem));
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
         *static_cast<Scaleform::GFx::Value*>(p) = slot.GetValue();
         return 1;
     }
@@ -2029,15 +2051,34 @@ static void ShowTradeCountInput(__int64 nUid, int nCount, int nMax)
 }
 MS2_REPLACE(0x14140D200, ShowTradeCountInput, 322, 0xD776043D);
 
+
+#ifdef MS2_GMS2
+// The fitting doll of a queried object (class id test, no error for another class).
+static __forceinline FittingDollPC* gms2_ToFittingDoll(void* pObj)
+{
+    void* p = 0;
+    if (pObj != 0 && (*reinterpret_cast<bool (***)(const void*, unsigned, void**)>(pObj))[5](pObj, 0x6200046, &p))
+        return static_cast<FittingDollPC*>(p);
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x14140d350
 // The item may be put on the fitting doll.
 static int FUN_14140d350(CItem* pItem)
 {
     if (pItem == 0)
         return 0;
+#ifndef MS2_GMS2
     if (pItem->GetData()->FUN_14053cbc0() == false)
+#else   // MS2_GMS2
+    if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_140337ce0() == 0)
+#endif  // !MS2_GMS2
         return 0;
+#ifndef MS2_GMS2
     FittingDollPC* pDoll = ((class FittingDollPC*)GetMyPC((class Unk_QueryObj*)(reinterpret_cast<Unk_IsNetObject*>(WorldService::GetInstance()->FUN_141bd1530(DAT_143af25f0)))));
+#else   // MS2_GMS2
+    FittingDollPC* pDoll = gms2_ToFittingDoll(WorldService::GetInstance()->FUN_141bd1530(DAT_143af25f0));
+#endif  // !MS2_GMS2
     if (pDoll == 0)
         return 0;
     if (pDoll->FUN_14121c910(pItem) != 0)

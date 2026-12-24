@@ -105,7 +105,7 @@ void UIChapterBook::OnLoadComplete()
                     objReward.SetStringMember("icon", spItem->GetIconPath());
                     ((class AScript&)(objReward)).SetWStringMember("name", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, reward.m_item.m_itemId));
                     objReward.SetMemberUInt("count", reward.m_item.m_count);
-                    obj.FUN_1409eb270(StringFormat<unsigned __int64>("reward{0}", i), objReward);
+                    obj.FUN_1409eb270 /*GMS2 obj.PutObj*/(StringFormat<unsigned __int64>("reward{0}", i), objReward);
                 }
                 else if (reward.m_nType == 3)
                 {
@@ -120,7 +120,7 @@ void UIChapterBook::OnLoadComplete()
                         strKey.Format(L"s_achieve_reward_skill_point_sub_%d", reward.m_nKind);
 #endif  // !MS2_GMS2
                     ((class AScript&)(objReward)).SetWStringMember("name", FUN_14028dfa0<int>(strKey, reinterpret_cast<const int&>(reward.m_nValue)));
-                    obj.FUN_1409eb270(StringFormat<unsigned __int64>("reward{0}", i), objReward);
+                    obj.FUN_1409eb270 /*GMS2 obj.PutObj*/(StringFormat<unsigned __int64>("reward{0}", i), objReward);
                 }
                 else if (reward.m_nType == 2)
                 {

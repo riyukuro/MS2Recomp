@@ -161,7 +161,6 @@
 141383f50	?FUN_141383f50@CGuideActionUITutorial@@QEAAXXZ	client/ms2/guideaction.cpp
 141384560	?vfunc_2@CGuideActionUIArrow@@UEAAXPEAVTiXmlElement@@@Z	client/ms2/guideaction.cpp
 14138d7e0	?QueueOccurrence@CGuideManager@@QEAAXW4Occurrence@1@H@Z	client/ms2/guideentity_1b.cpp
-14138d980	?PrepareEntities@CGuideManager@@QEAAXXZ	client/ms2/guideentity_1b.cpp
 14138da20	?NotifyEntitiesLoaded@CGuideManager@@QEAAXXZ	client/ms2/guideentity_1b.cpp
 14138dac0	?QueueAllEntities@CGuideManager@@QEAAXXZ	client/ms2/guideentity_1b.cpp
 14138dbb0	?RefreshEntities@CGuideManager@@QEAAXXZ	client/ms2/guideentity_1b.cpp
@@ -245,7 +244,6 @@
 141430d30	?FUN_141430d30@CKeyTable@@QEAAX_JHHH@Z	client/ms2/keytable.cpp
 141431f20	?FUN_141431f20@CKeyTable@@QEAAXH@Z	client/ms2/keytable.cpp
 141432010	?FUN_141432010@CKeyTable@@QEAAHH@Z	client/ms2/keytable.cpp
-141440a70	?ApplyAnimNames@CKfmModel@@QEAAXXZ	client/ms2/kfmmodel.cpp
 1414438e0	?Refresh@LayerEntry@@QEAAXPEAVLayer@@@Z	client/ms2/layer.cpp
 14144adf0	?vfunc_7@CLightEffect@@UEAAXXZ	client/ms2/lighteffectparam.cpp
 14145c180	?HasControlPoints@CMagicData@@QEAAHXZ	client/ms2/magicdata.cpp
@@ -535,7 +533,6 @@
 14188f0e0	?OnBannerRegistration@CUgcManager@@QEAAXAEAVCInPacket@@@Z	client/ms2/ugcmanager_4.cpp
 14188f220	?OnReserveBannerList@CUgcManager@@QEAAXAEAVCInPacket@@@Z	client/ms2/ugcmanager_4.cpp
 14188fbd0	?FUN_14188fbd0@CUgcManager@@QEAAXXZ	client/ms2/ugcmanager_4.cpp
-14188fdb0	?OpenExclusiveUploadDialog@CUgcManager@@QEAAHH@Z	client/ms2/ugcmanager_4.cpp
 140ba3d60	?FUN_140ba3d60@UIAdventureLevelDialog@@QEAAHAEAVAScript@@I@Z	client/ms2/uiadventureleveldialog.cpp
 140ba4960	?ClaimLevelReward@UIAdventureLevelDialog@@QEAAXI@Z	client/ms2/uiadventureleveldialog.cpp
 140ba4a10	?ClaimMissionReward@UIAdventureLevelDialog@@QEAAXI@Z	client/ms2/uiadventureleveldialog.cpp
@@ -930,7 +927,6 @@
 141b5bd30	?OnDisplaySettingsChanged@UIWorldMapDialog@@QEAAXXZ	client/ms2/uiworldmapdialog.cpp
 141b5cbc0	?SendQuest@UIWorldMapDialog@@QEAAXXZ	client/ms2/uiworldmapdialog.cpp
 141b5d390	?SendRequestWorldmapMode1@UIWorldMapDialog@@QEAAXXZ	client/ms2/uiworldmapdialog.cpp
-141363160	?RegisterDebug@CUserCommandCli@@QEAAXXZ	client/ms2/usercommandcli.cpp
 141b6fee0	?FUN_141b6fee0@@YAMPEAVNiSequenceData@@AEBVNiFixedString@@M@Z	client/ms2/util.cpp
 141b71b00	?GetPlayerSkin@@YAPEAVNiObject@@XZ	client/ms2/util.cpp
 141b73ab0	?BuildMesh@CWarFogEffect@@QEAAXPEBUUnk_WarFogParam@@@Z	client/ms2/warfogeffect.cpp
@@ -1153,5 +1149,5 @@
 141656710	?FUN_141656710@PC@@QEAAXXZ	client/ms2/pc.cpp
 141655e10	?FUN_141655e10@PC@@QEAA?AV?$MS2Ptr@VCEquipItem@@@@H@Z	client/ms2/pc.cpp
 141661840	?FUN_141661840@PC@@QEAAXHF@Z	client/ms2/pc.cpp
-14020b1e0	?WriteUnicodeString@COutPacket@@UEAAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z	client/ms2/mypc.cpp
 141477d40	?FUN_141477d40@@YAXPEAUUnk_MakeupProxyData@@PEAVNiFloatsExtraData@@@Z	client/ms2/makeupcontroller.cpp
+141b72480	?GetTextKeyTime@@YAMPEAVNiControllerSequence@@AEBVNiFixedString@@@Z	client/ms2/util.cpp

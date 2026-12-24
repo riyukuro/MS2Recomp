@@ -78,8 +78,12 @@ class Unk_DecoAnimObj;
 struct Unk_DecoAnimHandle { char m_pad[0x40]; };
 struct Unk_DecoAnimRec { char m_pad0[8]; Unk_DecoAnimHandle m_hnd; int m_nSeq; };   // m_nSeq +0x48 (SetTargetAnimation)
 // The animation service (animationmanager.cpp); play by name is its member.
+#ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce);
     bool SetTargetAnimation(const egf::EntityID& kId, unsigned int nSeq, float fSpeed, bool bLoop); };   // 0x1411766b0 (C3: MS2's 4-arg AnimationService::SetTargetAnimation by id, like PlayAnimation by name)
+#else   // MS2_GMS2
+#include "ms2/placeholder/animsvc_gms2.h"
+#endif  // !MS2_GMS2
 class Unk_DecoAnimSvc : public Unk_AnimSvc {};   // C3: its FUN_1409991a0 was AnimationService::ContainsEntity (0x1409991a0), see below
 #include <egmAnimation/AnimationService.h>
 // The animation service's protected actor table, opened up like reactor.cpp's Unk_RxAnimAccess.

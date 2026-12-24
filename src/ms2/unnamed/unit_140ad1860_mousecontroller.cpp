@@ -684,7 +684,7 @@ void CMouseController::UpdateHover()
             {
                 if (((Unk_McPc*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer()) != 0)
                     nKind = GetCursorKind((int)fX, (int)fY, &strHint);
-            }
+            } /*GMS2 {*/
             MS2Ptr<ASMouseCursor> spCursor = GetGFxManager()->GetMouseCursor(6);
             if (spCursor.operator ASMouseCursor*() != 0)
             {
@@ -699,7 +699,7 @@ void CMouseController::UpdateHover()
                     if (strHint.GetLength() != 0)
                         spCursor.operator->()->SetText(strHint);
                 }
-            }
+            } /*GMS2 }*/
         }
     }
     Unk_McPc* pPc = ((Unk_McPc*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
@@ -769,14 +769,24 @@ efd::Point3 CMouseController::FUN_140ad3260(Vector3 pt)
     Unk_McPc* pPc = ((Unk_McPc*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)
         return efd::Point3::ZERO;   // DAT_143b01a60
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spMap = WorldService::GetInstance()->GetFieldData();
     if (spMap.IsNull())
         return efd::Point3::ZERO;   // DAT_143b01a60
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spMap = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spMap.get() == 0)
+        return efd::Point3::ZERO;
+#endif  // !MS2_GMS2
     Vector3 v = (pt - GetPlayerPosition());
     v.x = v.x * -1.0f;
     v.Unitize();
     Unk_NiMatrix3 rot;
+#ifndef MS2_GMS2
     reinterpret_cast<efd::Matrix3&>(rot).MakeZRotation(((reinterpret_cast<Unk_McMapData*>(spMap.operator->())->m_fRotation * 3.1415927f) / 180.0f) * -1.0f);
+#else   // MS2_GMS2
+    reinterpret_cast<efd::Matrix3&>(rot).MakeZRotation(((spMap->m_fCameraHAngle * 3.1415927f) / 180.0f) * -1.0f);
+#endif  // !MS2_GMS2
     return reinterpret_cast<const efd::Point3&>(v) * reinterpret_cast<const efd::Matrix3&>(rot);
 }
 MS2_REPLACE_METHOD(0x140AD3260, CMouseController, FUN_140ad3260, 401, 0x0F977D87);
@@ -961,10 +971,13 @@ bool CMouseController::IsEntityClickable(egf::Entity* pEntity)
         {
             bResult = !reinterpret_cast<EntityInstancing*>(pInst)->IsHidden(pEntity->GetEntityID());
         }
+#ifndef MS2_GMS2
         else
         {
             bResult = GetTriggerService()->FUN_1418638d0(pEntity);
         }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     }
     else
     {
@@ -1009,9 +1022,17 @@ MS2_REPLACE_METHOD(0x140AD40B0, CMouseController, FUN_140ad40b0, 134, 0xECB67440
 // @0x140ad4140
 int CMouseController::IsSpecialPickMap(int nMapId)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spMap = CFieldDataCli::Find(nMapId);
     if (spMap.IsNull())
         return 0;
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spMap = CFieldData::FindField(nMapId, 0);
+    if (spMap.get() == 0)
+        return 0;
+    if (spMap->IsSurvivalField())
+        return 1;
+#endif  // !MS2_GMS2
     switch (nMapId)
     {
     case 0x1e8625:

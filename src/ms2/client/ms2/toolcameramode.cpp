@@ -6,6 +6,10 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include <efd/Matrix3.h>   // C3: efd::Matrix3::FromEulerAnglesXYZ
 
+
+#ifdef MS2_GMS2
+#include <egf/Entity.h>   // the owner property accessors of cameramode.h
+#endif  // MS2_GMS2
 #include "toolcameramode.h"
 
 #include <NiAVObject.h>
@@ -28,7 +32,11 @@ void* FUN_14025e7c0();   // C3: was FUN_14025e7c0
 // The camera option row held by the game context (+0x154 rotation).
 struct Unk_CameraOption
 {
+#ifndef MS2_GMS2
     char m_pad_000[0x154];
+#else   // MS2_GMS2
+    char m_pad_000[0x9c];
+#endif  // !MS2_GMS2
     float m_154;
 };
 

@@ -50,8 +50,13 @@ public:
     void OnEnchantResult(CInPacket* pPacket);                          // 0x140fb6b00 enchant result
     void FUN_140fb6c30(Unk_UnlimitedEnchantError eError);                                  // 0x140fb6c30 show the error text of a check
     void FillItemBag();                                            // 0x140fb6ed0 collect the items and fill the bag
+#ifndef MS2_GMS2
     void SendLimitBreakMode0(unsigned __int64 nUid);                       // 0x140fb7450 ask for the preview
     void SendLimitBreakMode1(unsigned __int64 nUid);                       // 0x140fb7570 ask for the enchant
+#else   // MS2_GMS2
+    void SendLimitBreakMode0(MS2Ptr<CItem> spItem);                       // ask for the preview
+    void SendLimitBreakMode1(MS2Ptr<CItem> spItem);                       // ask for the enchant
+#endif  // !MS2_GMS2
     void FUN_140fb7690(__int64 nUid);                                // 0x140fb7690 refresh the bag, select the item
     Unk_UnlimitedEnchantError CheckItem(MS2Ptr<CItem> spItem);                         // 0x140fb7870 check an item (0 ok)
 

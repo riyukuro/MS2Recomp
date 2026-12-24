@@ -183,10 +183,61 @@ class Unk_140166410;
 
 // the record factories (0x141bacXXX) are explicit specializations defined at the end of the file; declared here
 // so that clang sees them before the first use
+#ifndef MS2_GMS2
 template <> MS2Ptr<UIWorldMap::AddtionalInfo>::MS2Ptr(const Unk_BmNewTag&);
 template <> MS2Ptr<UIWorldMap::FieldSearchInfo>::MS2Ptr(const Unk_BmNewTag&);
 template <> MS2Ptr<UIWorldMap::IconInfo>::MS2Ptr(const Unk_BmNewTag&);
 template <> MS2Ptr<UIWorldMap::MapTile>::MS2Ptr(const Unk_BmNewTag&);
+#else   // MS2_GMS2
+// The global client makes the records in place (no pool); their constructors are inline there.
+inline UIWorldMap::DungeonInfo::DungeonInfo()
+{
+    m_18 = 0;
+    m_1c = false;
+    m_1d = false;
+}
+inline UIWorldMap::IconInfo::Rect::Rect()
+    : m_0(0)
+{
+    m_20 = 0;
+}
+inline UIWorldMap::IconInfo::IconInfo()
+    : m_18(0)
+{
+}
+inline UIWorldMap::MapTile::MapTile()
+    : m_18(0), m_1c(0), m_20(false), m_21(false), m_24(0), m_28(0), m_2c(0), m_30(0), m_34(0), m_38(0),
+      m_50(0), m_54(0), m_58(0), m_5c(0), m_68(0), m_6c(0), m_70(0), m_74(0)
+{
+}
+inline UIWorldMap::AddtionalInfo::IntPair::IntPair()
+{
+    m_0 = 0;
+    m_4 = 0;
+}
+template <class T> __forceinline T* Unk_WmNewRecord()
+{
+    T* p = new T();
+    InitRefCount(p);
+    return p;
+}
+template <> __forceinline MS2Ptr<UIWorldMap::AddtionalInfo>::MS2Ptr(const Unk_BmNewTag&)
+{
+    m_p = Unk_WmNewRecord<UIWorldMap::AddtionalInfo>();
+}
+template <> __forceinline MS2Ptr<UIWorldMap::FieldSearchInfo>::MS2Ptr(const Unk_BmNewTag&)
+{
+    m_p = Unk_WmNewRecord<UIWorldMap::FieldSearchInfo>();
+}
+template <> __forceinline MS2Ptr<UIWorldMap::IconInfo>::MS2Ptr(const Unk_BmNewTag&)
+{
+    m_p = Unk_WmNewRecord<UIWorldMap::IconInfo>();
+}
+template <> __forceinline MS2Ptr<UIWorldMap::MapTile>::MS2Ptr(const Unk_BmNewTag&)
+{
+    m_p = Unk_WmNewRecord<UIWorldMap::MapTile>();
+}
+#endif  // !MS2_GMS2
 
 #pragma intrinsic(abs)
 
@@ -234,6 +285,15 @@ CStringW FUN_1401aa6a0(int nNpcId);                                         // t
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/npcname_gms2.h"
+// MS2_GMS2_LIB noinline std::map<unsigned int, MS2Ptr<UIWorldMap::MapTile>, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, MS2Ptr<UIWorldMap::MapTile> > > >::operator[]/1:const
+__forceinline MS2Ptr<UIWorldMap::MapTile> WorldMapManager::FindMapTileHere(unsigned key)
+{
+    if (m_48.find(key) != m_48.end())
+        return m_48[key];
+    return MS2Ptr<UIWorldMap::MapTile>(0);
+}
+void FindFiles(CString strExt, CString strDir, ATL::CAtlArray<CString>& arrFiles, CString strPrefix, bool bRecursive);
+CString FUN_14028d3c0(CString strPath);                                     // the file name of a path
 #endif  // MS2_GMS2
 CStringW FUN_140e14b70(MS2Ptr<DungeonRoom> spRoom);                         // the dungeon name
 int FUN_14083fec0(CStringW str, CStringW strFind);                          // the index of a substring (-1)
@@ -241,6 +301,10 @@ CStringW GetStringCommonByKey(const CStringW& strKey);                          
 CStringW GetStringCommon(int nKey);                                           // a common string by id
 //   FUN_14028dfa0 <CStringW, unsigned short, CStringW> = 0x140f02bd0 (wcformat.h)
 CStringW FUN_140f48210(int nHour, int nMinute);                             // "hh:mm"
+
+#ifdef MS2_GMS2
+__forceinline CStringW ClockText(int nHour, int nMinute) { return StringFormat<int, int>(L"{0:02d}:{1:02d}", nHour, nMinute); }
+#endif  // MS2_GMS2
 CStringW FormatMonthDay(const CMsTime& time);                                // the date text of a time
 __int64 GetServerTime();                                                    // the server time
 CStringW FUN_14016a730(const char* psz, int nCodePage);                     // widen a string
@@ -250,6 +314,10 @@ class CFeatureManager   // C3: member view for the former free stand-ins
 {
 public:
     bool IsFeatureEnabled(int);
+
+#ifdef MS2_GMS2
+    bool IsFeatureEnabledByName(const CStringW& strName);
+#endif  // MS2_GMS2
 };
 struct Unk_WmWorld;
 class Unk_SingletonObj* GetRewardPreviewTable();   // C3: was GetRewardPreviewTable
@@ -304,11 +372,13 @@ bool WorldMapTooltipLess(const UIWorldMap::TooltipEntry& a, const UIWorldMap::To
     return a.m_4 < b.m_4;
 }
 
+#ifndef MS2_GMS2
 // @0x141b94ef0
 UIWorldMap::IconInfo::IconInfo()
     : m_18(0)
 {
 }
+#endif  // !MS2_GMS2
 
 // @0x141b94fb0
 UIWorldMap::DisplaySetting::DisplaySetting()
@@ -418,8 +488,10 @@ int WorldMapManager::LoadWorldMapFiles()
             continue;
         for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pGroup))->FirstChild("portal")); pNode != 0; pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("portal")))
         {
+#ifndef MS2_GMS2
             if (!IsElementAvailable((struct Unk_XmlElement*)(pNode)))
                 continue;
+#endif  // !MS2_GMS2
             unsigned nCode = atoi(Unk_ReadString((class Unk_XmlNode*)(pNode), "code", CString("")));
             MS2Ptr<CFieldDataCli> spField = CFieldDataCli::Find(nCode);
             if (spField == 0)
@@ -428,8 +500,10 @@ int WorldMapManager::LoadWorldMapFiles()
         }
         for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pGroup))->FirstChild("map")); pNode != 0; pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("map")))
         {
+#ifndef MS2_GMS2
             if (!IsElementAvailable((struct Unk_XmlElement*)(pNode)))
                 continue;
+#endif  // !MS2_GMS2
             MS2Ptr<UIWorldMap::MapTile> spTile(Unk_BmNewTag(0));
             bool bDefault = false;
             spTile->m_34 = atoi(Unk_ReadString((class Unk_XmlNode*)(pNode), "code", CString("")));
@@ -528,6 +602,7 @@ int WorldMapManager::LoadWorldMapFiles()
 }
 
 // @0x141b96690
+#ifndef MS2_GMS2
 int WorldMapManager::LoadFieldTiles()
 {
     std::vector<MS2Ptr<CFieldData> > rows;
@@ -552,6 +627,48 @@ int WorldMapManager::LoadFieldTiles()
     }
     return 1;
 }
+#else   // MS2_GMS2
+// the global client has no field table with all rows here: it reads every map file of the client data (the file name is the
+// field id; fields without a name are left out, and one file that cannot be read ends the whole step)
+int WorldMapManager::LoadFieldTiles()
+{
+    ATL::CAtlArray<CString> files;
+    FindFiles(".xml", "./Data/Xml/Map", files, "", false);
+    for (size_t i = 0; i < files.GetCount(); i++)
+    {
+        MS2Ptr<UIWorldMap::FieldSearchInfo> spInfo(Unk_BmNewTag(0));
+        CString strPath = files[i];
+        CString strName = FUN_14028d3c0(strPath);
+        unsigned nId = atoi(strName);
+        int nMapSearch = 0;
+        spInfo->m_18 = nId;
+        spInfo->m_20 = TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, nId);
+        if (spInfo->m_20.IsEmpty())
+            continue;
+        TiXmlDocument doc;
+        if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false, false) == 0)
+            return 0;
+        TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(&doc))->FirstChild("ms2"));
+        if (pRoot == 0)
+            continue;
+        TiXmlElement* pField = ((class TiXmlElement*)FUN_14028f8d0((struct Unk_XmlElement*)(pRoot)));
+        if (pField == 0 || !IsElementAvailable((struct Unk_XmlElement*)(pField)))
+            continue;
+        TiXmlElement* pProperty = ((class TiXmlElement*)((class Unk_XmlNode*)(pField))->FirstChild("property"));
+        if (pProperty == 0)
+            continue;
+        XmlGetAttr(pProperty, "continentCode", spInfo->m_2c);
+        XmlGetAttr(pProperty, "mapSearch", nMapSearch);
+        unsigned nMapped = 0;
+        spInfo->m_28 = CFieldMetaTable::GetInstance()->GetParentField(nId, &nMapped) ? nMapped : nId;
+        MS2Ptr<UIWorldMap::MapTile> spTile = GetInstance()->FindMapTileByKey(spInfo->m_28);
+        if (!spTile || nMapSearch == 0)
+            continue;
+        m_68[nId] = spInfo;
+    }
+    return 1;
+}
+#endif  // !MS2_GMS2
 
 // @0x141b96930
 int WorldMapManager::LoadFieldNameInfo()
@@ -977,7 +1094,7 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
         {
             ASObj item(2);
             item.SetWStringMember("text", spInfo->m_20);
-            item.SetMemberUInt("id", spInfo->m_28);
+            item.SetMemberUInt /*GMS2 item.PutUInt*/("id", spInfo->m_28);
             indoors.PushObj(item);
             bFound = TRUE;
         }
@@ -985,8 +1102,8 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
         {
             ASObj item(2);
             item.SetWStringMember("text", spInfo->m_20);
-            item.SetMemberUInt("id", spInfo->m_18);
-            item.SetMemberUInt("iconData", spInfo->m_18);
+            item.SetMemberUInt /*GMS2 item.PutUInt*/("id", spInfo->m_18);
+            item.SetMemberUInt /*GMS2 item.PutUInt*/("iconData", spInfo->m_18);
             MS2Ptr<CFieldDataCli> spField = CFieldDataCli::Find(spInfo->m_18);
             if (spField)
             {
@@ -1001,7 +1118,7 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
     for (POSITION pos = portalMap.GetStartPosition(); pos != 0; ((ATL::CAtlMap<unsigned int, Unk_FieldPtr<ATL::CAtlList<unsigned int, ATL::CElementTraits<unsigned int>>>, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_FieldPtr<ATL::CAtlList<unsigned int, ATL::CElementTraits<unsigned int>>>>>*)(void*)(&portalMap))->GetNext(pos))
     {
         unsigned nField = portalMap.GetKeyAt(pos);
-        if (!GetInstance()->FindMapTileByKey(nField))
+        if (!GetInstance()->FindMapTileByKey /*GMS2 FindMapTileHere*/(nField))
             continue;
         Unk_FieldIdListPtr spPortals = portalMap.GetValueAt(pos);
         for (POSITION portalPos = spPortals->GetHeadPosition(); portalPos != 0; spPortals->GetNext(portalPos))
@@ -1018,9 +1135,9 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
                     CStringW strName = FUN_140e14b70(spRoom);
                     ASObj item(2);
                     item.SetWStringMember /*GMS2 item.PutWString*/("text", StringFormat<CStringW, CStringW>(L"[{0}] {1}", strName, strType));
-                    item.SetMemberUInt("id", nField);
+                    item.SetMemberUInt /*GMS2 item.PutUInt*/("id", nField);
                     item.FUN_1409c0dc0 /*GMS2 item.PutString*/("icon", spRoom->m_groupType == 2 ? "dungeon_raid" : "dungeon");
-                    item.SetMemberUInt("iconData", spRoom->m_dungeonRoomID);
+                    item.SetMemberUInt /*GMS2 item.PutUInt*/("iconData", spRoom->m_dungeonRoomID);
                     dungeons.PushObj(item);
                     bFound = TRUE;
                 }
@@ -1042,7 +1159,7 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
         MS2Ptr<NpcDataCli> spNpc = ((class NpcDataTableCli*)GetNpcDataTableCli())->Find(nNpcId);
         if (!spNpc)
             continue;
-        if (!CFieldMetaTable::GetInstance()->FUN_1406fbb50(nNpcId, nField))
+        if (!CFieldMetaTable /*GMS2 ((CFeatureManager*)FUN_140166410())->IsFeatureEnabledByName(spNpc->m_strFeature) || !CFieldMetaTable*/::GetInstance()->FUN_1406fbb50(nNpcId, nField))
             continue;
         if (!GetInstance()->FindMapTileByKey(nField))
         {
@@ -1158,9 +1275,15 @@ void WorldMapManager::BuildNpcRewardPreview(int npc, ASObj* script)
             if (spItem.get())
             {
                 ASObj item(2);
+#ifndef MS2_GMS2
                 item.FUN_1409adc90(s_strItemGrade, static_cast<ItemAble&>(entity).vfunc_o18_1());
                 item.SetBoolMember(s_strItemSkin, spItem->HasSkinType());
                 item.SetWStringMember(s_strIconPath, FUN_14016a730(spItem->GetIconPath(), 0));
+#else   // MS2_GMS2
+                item.FUN_1409adc90(s_strItemGrade, entity.m_rank);
+                item.FUN_1409adc90(s_strItemSkin, spItem->property.skin);
+                item.SetWStringMember(s_strIconPath, FUN_14016a730(spItem->property.slotIcon, 0));
+#endif  // !MS2_GMS2
                 array.PushValue(item.GetValue());
             }
         }
@@ -1185,7 +1308,7 @@ void WorldMapManager::BuildDungeonRewardPreview(unsigned nDungeonId, ASObj* scri
         return;
     ATL::CAtlList<ItemEntity> items(10);
     spPreview->GetValid(reinterpret_cast<PC*>(pPC), items);
-    if (items.GetCount() > 0)
+    if (!items.IsEmpty())
     {
         ASArray array(2);
         script->FUN_140c16160("previewItems", array);
@@ -1196,9 +1319,9 @@ void WorldMapManager::BuildDungeonRewardPreview(unsigned nDungeonId, ASObj* scri
             if (spItem.get())
             {
                 ASObj item(2);
-                item.FUN_1409adc90(s_strItemGrade, static_cast<ItemAble&>(entity).vfunc_o18_1());
-                item.FUN_1409adc90(s_strItemSkin, spItem->HasSkinType());
-                item.SetWStringMember(s_strIconPath, FUN_14016a730(spItem->GetIconPath(), 0));
+                item.FUN_1409adc90(s_strItemGrade, entity.m_rank);
+                item.FUN_1409adc90(s_strItemSkin, spItem->property.skin);
+                item.SetWStringMember(s_strIconPath, FUN_14016a730(spItem->property.slotIcon, 0));
                 array.PushValue(item.GetValue());
             }
         }
@@ -1310,6 +1433,10 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
             for (size_t i = 0; i < found.GetCount(); i++)
             {
                 MS2Ptr<DungeonRoom> spRoom = found[i];
+
+#ifdef MS2_GMS2
+                if (((CFeatureManager*)FUN_140166410())->IsFeatureEnabledByName(spRoom->m_20))
+#endif  // MS2_GMS2
                 rooms.push_back(spRoom);
             }
         }
@@ -1321,9 +1448,15 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
             CStringW strType = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, spRoom->GetDungeonRoomID());
             ASObj item(2);
             item.SetWStringMember /*GMS2 item.PutWString*/("text", StringFormat<CStringW, CStringW>(L"[{0}] {1}", strName, strType));
+#ifndef MS2_GMS2
             item.SetMemberUInt("id", field);
-            item.FUN_1409c0dc0 /*GMS2 item.PutString*/("icon", spRoom->m_groupType == 2 ? "dungeon_raid" : "dungeon");
+            item.FUN_1409c0dc0("icon", spRoom->m_groupType == 2 ? "dungeon_raid" : "dungeon");
             item.SetMemberUInt("iconData", spRoom->m_dungeonRoomID);
+#else   // MS2_GMS2
+            item.PutUInt("id", field);
+            item.PutString("icon", spRoom->m_groupType == 2 ? "dungeon_raid" : "dungeon");
+            item.PutUInt("iconData", spRoom->m_dungeonRoomID);
+#endif  // !MS2_GMS2
             dungeons.PushObj(item);
         }
     }
@@ -1343,6 +1476,11 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
             MS2Ptr<NpcDataCli> spNpc = ((class NpcDataTableCli*)GetNpcDataTableCli())->Find(nNpcId);
             if (!spNpc)
                 continue;
+
+#ifdef MS2_GMS2
+            if (!((CFeatureManager*)FUN_140166410())->IsFeatureEnabledByName(spNpc->m_strFeature))
+                continue;
+#endif  // MS2_GMS2
             CStringW strName = FUN_1401aa6a0(nNpcId);
             if (strName.GetLength() == 0)
                 continue;
@@ -1394,7 +1532,7 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
                         if (bSameDay == 0)
                             strTime = FormatMonthDay(when);
                         else
-                            strTime = FUN_140f48210(when.GetHour(), when.GetMinute());
+                            strTime = FUN_140f48210 /*GMS2 ClockText*/(when.GetHour(), when.GetMinute());
                         CStringW strFormat = GetStringCommonByKey(L"s_spawnnpc_guarantee");
                         strName += L" ";
                         strName += StringFormat<CStringW>(strFormat, strTime);
@@ -1425,7 +1563,11 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
     }
     CStringW strTitle = FUN_14028dfa0<CStringW, unsigned int>(CStringW(L"s_worldmap_search_map_title"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, field), spData->m_nMapLevel);
     CStringW strFishing = TSingleton<CFishingManager>::GetInstance()->GetSpotDescription(field);
+#ifndef MS2_GMS2
     script->SetMemberUInt("fieldSN", field);
+#else   // MS2_GMS2
+    script->PutUInt("fieldSN", field);
+#endif  // !MS2_GMS2
     script->SetWStringMember("title", strTitle);
     script->SetWStringMember("fishingSpot", strFishing);
     script->SetWStringMember("mapDesc", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x4b, field));
@@ -1554,6 +1696,7 @@ int FUN_141b9d850(TiXmlElement* pNode, const char* pszName, int* pOut)
 
 // ---- the UIWorldMap records ----
 
+#ifndef MS2_GMS2
 // The pooled factories behind MS2Ptr<T>(Unk_BmNewTag) (initializers in unit_141bb1490.cpp).
 struct Unk_MS2PtrAccess { static void FUN_141bb1490(MS2Ptr<UIWorldMap::AddtionalInfo>& sp);   // C3: unit_141bb1490
     static void FUN_141bb14c0(MS2Ptr<UIWorldMap::FieldSearchInfo>& sp);   // C3: unit_141bb1490
@@ -1640,6 +1783,7 @@ UIWorldMap::AddtionalInfo::IntPair::IntPair()
     m_0 = 0;
     m_4 = 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x141bb0380
 // MapTile::CopyFrom (the header declares no member): a member-wise copy of another tile.

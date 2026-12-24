@@ -57,6 +57,10 @@ public:
 
 // Buff container of an actor.
 #include "ms2/placeholder/nipoint3.h"   // C3: Vector3, the return type of Unk_PCMove::GetMoveDirection
+
+#ifdef MS2_GMS2
+#include <efd/ServiceManager.h>
+#endif  // MS2_GMS2
 #ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
 {
@@ -292,7 +296,7 @@ void StateIdle::vfunc_8(double fTime)
     }
     else
     {
-        FUN_1417b9460();
+        FUN_1417b9460 /*GMS2 UseNextSkill*/();
     }
     if (nWater == 0)
         UpdateIdleTimers();

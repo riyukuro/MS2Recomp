@@ -49,9 +49,8 @@ public:
     int m_n64;                                               // +0x64
     char m_pad_68[0xb8 - 0x68];
 #else   // MS2_GMS2
-    char m_pad_00[0x24];
-    int m_n64;   // +0x24
-    char m_pad_28[0xc0];
+    char m_pad_00[0x90];
+    CString m_str90;   // +0x90 the instrument id as text
 #endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_StateDataArg, m_n64, 0x64);
@@ -95,7 +94,11 @@ public:
 class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
 
 // The animation service of an entity: plays an animation on an entity id.
+#ifndef MS2_GMS2
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& entityID, const efd::utf8string& sequenceName, float fBlend, bool bForce); };
+#else   // MS2_GMS2
+#include "ms2/placeholder/animsvc_gms2.h"
+#endif  // !MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 
@@ -118,6 +121,11 @@ struct Unk_PmFixedItem* GetInstrumentManager();   // C3: was GetInstrumentManage
 
 int GetRandomRange(int nRange, int nBase);                    // random number in [nBase, nBase + nRange)
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
+
+#ifdef MS2_GMS2
+CString FUN_140719190(int v);           // a number as text
+int FUN_140718170(const CString& s);   // a text as number
+#endif  // MS2_GMS2
 // C3: FUN_140a38a50 is egf::Entity::SetPropertyValue<efd::Point3> (0x140a38a50)
 void SetCachedBoolProperty(class Unk_CachedEntity*, unsigned int, bool const&);   // C3: was FUN_14098c6e0
 NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);             // the scene root of an entity
@@ -179,36 +187,60 @@ void FUN_140de0cb0(efd::AssetID* pAsset, const efd::utf8string& strUrn)
 // ---- StatePlayInstrumentData ----
 
 // @0x140dde050
+#ifndef MS2_GMS2
 StatePlayInstrumentData::StatePlayInstrumentData() : m_n28(0)
 {
 }
+#else   // MS2_GMS2
+StatePlayInstrumentData::StatePlayInstrumentData() : m_nInstrumentId(0), m_n28(0)
+{
+}
+#endif  // !MS2_GMS2
 
 // @0x140dde0b0
+#ifndef MS2_GMS2
 StatePlayInstrumentData::StatePlayInstrumentData(MS2Ptr<CItemData> spItem, __int64 n) : m_spItem(spItem), m_n28(n)
 {
 }
+#else   // MS2_GMS2
+// @gms 0x1407555a0 ??0StatePlayInstrumentData@@QEAA@H_J@Z
+StatePlayInstrumentData::StatePlayInstrumentData(int nInstrumentId, __int64 n) : m_nInstrumentId(nInstrumentId), m_n28(n)
+{
+}
+#endif  // !MS2_GMS2
 
 // @0x140dde130
 void StatePlayInstrumentData::vfunc_1(Unk_StateDataArg* p)
 {
     StateData::vfunc_1(p);
+#ifndef MS2_GMS2
     p->m_n64 = m_spItem->GetItemId();
+#else   // MS2_GMS2
+    CString strId = FUN_140719190(m_nInstrumentId);
+    p->m_str90 = strId;
+#endif  // !MS2_GMS2
 }
 
 // @0x140dde180
 void StatePlayInstrumentData::vfunc_2(Unk_StateDataArg* p)
 {
     StateData::vfunc_2(p);
+#ifndef MS2_GMS2
     m_spItem = FUN_14053f870(p->m_n64);
+#else   // MS2_GMS2
+    m_nInstrumentId = FUN_140718170(p->m_str90);
+#endif  // !MS2_GMS2
 }
 
 // @0x140dde200
+#ifndef MS2_GMS2
 int StatePlayInstrumentData::GetInstrumentId()
 {
     if (m_spItem == 0)
         return 0;
     return m_spItem->GetParam1();
 }
+#endif  // !MS2_GMS2
 
 // ---- StatePlayInstrument ----
 
@@ -240,9 +272,11 @@ void StatePlayInstrument::vfunc_4(StateData* pData)
         m_pOwner->vfunc_59(1, 0, 0, 0);
         return;
     }
+#ifndef MS2_GMS2
     MS2Ptr<CItemData> spItemData = m_spInstrumentData->m_spItem;
     if (spItemData == 0)
         return;
+#endif  // !MS2_GMS2
     m_spInstrument = CInstrumentDataTable::GetInstance()->GetInstrument(m_spInstrumentData->GetInstrumentId());
     if (m_spInstrument == 0)
         return;
@@ -305,13 +339,21 @@ void StatePlayInstrument::vfunc_4(StateData* pData)
             }
         }
     }
+#ifndef MS2_GMS2
     if (spItemData->GetItemPreset() != 0)
+#else   // MS2_GMS2
+    if (m_spInstrument->m_nEquipItemId != 0)
+#endif  // !MS2_GMS2
     {
         Unk_PiPC* pPC = static_cast<Unk_PiPC*>(FUN_1417b8370());
         if (pPC != 0)
         {
             MS2Ptr<CItem> spNew(new CItem);
+#ifndef MS2_GMS2
             if (spNew->FUN_140523c40(spItemData->GetItemId(), 1, 0))
+#else   // MS2_GMS2
+            if (spNew->FUN_140523c40(m_spInstrument->m_nEquipItemId, 1, 0))
+#endif  // !MS2_GMS2
             {
                 spNew->SetObjectId(m_pOwner->GetObjectId());
                 spNew->SetItemUid(GenerateUniqueId());
@@ -323,12 +365,16 @@ void StatePlayInstrument::vfunc_4(StateData* pData)
     }
     if (FUN_1417b8560() != 0)
     {
+#ifndef MS2_GMS2
         ((class Unk_PiCounter*)GetInstrumentManager())->SetInstrument(m_spInstrumentData->GetInstrumentId(), m_spInstrumentData->m_n28);
+#else   // MS2_GMS2
+        ((class Unk_PiCounter*)GetInstrumentManager())->SetInstrument(m_spInstrumentData->m_nInstrumentId, m_spInstrumentData->m_n28);
+#endif  // !MS2_GMS2
         m_vPos = reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(m_pOwner->vfunc_18()));
     }
     Unk_EffectQuery kQuery;
     kQuery.m_strName = ((class Unk_PiStrings*)GetCommonResource())->m_str588;
-    kQuery.m_nObject = (FUN_1417b8560() != 0) ? 1 : 3;
+    kQuery.m_nObject = (FUN_1417b8560() != 0) ? 1 : 3 /*GMS2 2*/;
     kQuery.SetActor(m_pOwner->GetObjectId());
     TSingleton<CEffectService>::GetInstance()->InsertEffect(*reinterpret_cast<Unk_EffectTarget*>(&kQuery));
     PlayStateAnimation();
@@ -380,7 +426,7 @@ void StatePlayInstrument::vfunc_5(int n)
     m_nEffect6c = 0;
     Unk_EffectQuery kQuery;
     kQuery.m_strName = ((class Unk_PiStrings*)GetCommonResource())->m_str590;
-    kQuery.m_nObject = (FUN_1417b8560() != 0) ? 1 : 3;
+    kQuery.m_nObject = (FUN_1417b8560() != 0) ? 1 : 3 /*GMS2 2*/;
     kQuery.SetActor(m_pOwner->GetObjectId());
     TSingleton<CEffectService>::GetInstance()->InsertEffect(*reinterpret_cast<Unk_EffectTarget*>(&kQuery));
     if (FUN_1417b8560() != 0)
@@ -503,7 +549,7 @@ void StatePlayInstrument::FUN_140ddfc00()
             kQuery.m_strName = ((class Unk_PiStrings*)GetCommonResource())->m_str550;
         else
             kQuery.m_strName = ((class Unk_PiStrings*)GetCommonResource())->m_str518;
-        kQuery.m_nObject = FUN_1417b8560() != 0 ? 1 : 3;
+        kQuery.m_nObject = FUN_1417b8560() != 0 ? 1 : 3 /*GMS2 2*/;
         kQuery.SetActor(FUN_1417b8370()->GetObjectId());
         {
             CBuddyManager::Ptr spBuddy = TSingleton<CBuddyManager>::GetInstance()->FindByAccount(FUN_1417b8370()->FUN_141656a80());
@@ -524,7 +570,7 @@ void StatePlayInstrument::FUN_140ddfc00()
             kQuery.m_strName = ((class Unk_PiStrings*)GetCommonResource())->m_str558;
         else
             kQuery.m_strName = ((class Unk_PiStrings*)GetCommonResource())->m_str520;
-        kQuery.m_nObject = FUN_1417b8560() != 0 ? 1 : 3;
+        kQuery.m_nObject = FUN_1417b8560() != 0 ? 1 : 3 /*GMS2 2*/;
         kQuery.SetActor(FUN_1417b8370()->GetObjectId());
         {
             CBuddyManager::Ptr spBuddy = TSingleton<CBuddyManager>::GetInstance()->FindByAccount(FUN_1417b8370()->FUN_141656a80());
@@ -545,7 +591,7 @@ void StatePlayInstrument::FUN_140ddfc00()
             kQuery.m_strName = ((class Unk_PiStrings*)GetCommonResource())->m_str560;
         else
             kQuery.m_strName = ((class Unk_PiStrings*)GetCommonResource())->m_str528;
-        kQuery.m_nObject = FUN_1417b8560() != 0 ? 1 : 3;
+        kQuery.m_nObject = FUN_1417b8560() != 0 ? 1 : 3 /*GMS2 2*/;
         kQuery.SetActor(FUN_1417b8370()->GetObjectId());
         m_nEffect68 = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(*reinterpret_cast<Unk_EffectTarget*>(&kQuery));
     }
@@ -556,7 +602,7 @@ void StatePlayInstrument::FUN_140ddfc00()
             kQuery.m_strName = ((class Unk_PiStrings*)GetCommonResource())->m_str568;
         else
             kQuery.m_strName = ((class Unk_PiStrings*)GetCommonResource())->m_str530;
-        kQuery.m_nObject = FUN_1417b8560() != 0 ? 1 : 3;
+        kQuery.m_nObject = FUN_1417b8560() != 0 ? 1 : 3 /*GMS2 2*/;
         kQuery.SetActor(FUN_1417b8370()->GetObjectId());
         {
             CBuddyManager::Ptr spBuddy = TSingleton<CBuddyManager>::GetInstance()->FindByAccount(FUN_1417b8370()->FUN_141656a80());
@@ -587,7 +633,7 @@ void StatePlayInstrument::FUN_140ddfc00()
     {
         Unk_EffectQuery kQuery;
         kQuery.m_strName = strEffect;
-        kQuery.m_nObject = FUN_1417b8560() != 0 ? 1 : 3;
+        kQuery.m_nObject = FUN_1417b8560() != 0 ? 1 : 3 /*GMS2 2*/;
         kQuery.SetActor(FUN_1417b8370()->GetObjectId());
         m_nEffect6c = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(*reinterpret_cast<Unk_EffectTarget*>(&kQuery));
     }
