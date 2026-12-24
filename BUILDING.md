@@ -63,7 +63,10 @@ The exe-reading build that the maintainers check against the original exe is des
     `third_party/msvc148/`.
 - Python 3 with the packages of `requirements.txt` makes the glue from the checkout at configure. The default is
   `<checkout>/.venv`; override it with `-DMS2_PLAIN_PYTHON=<python>`. Without it, configure warns and links the
-  committed glue. That works only for the commit the glue was made from, such as the published tip.
+  committed glue. That works only for the commit the glue was made from, such as the published tip. Python also makes
+  the include file of the [archive keys](#archive-keys).
+- For the archive keys, either the .NET SDK 8 or newer (`dotnet` in `PATH`, and network access to nuget.org for the
+  first run) or a key file; see [Archive keys](#archive-keys).
 - The Scaleform submodule: `git submodule update --init` (`src/ms2/scaleform` is a submodule, and a few hundred objects
   compile from it).
 - About 20 GB of free disk for the build tree (a clean build measured 16 GB), not counting your SDK trees, and 16 GB
@@ -106,9 +109,30 @@ Game sources name these SDKs by include path only (`<cryptopp562/...>`, `<pathen
 `<fmod44464/...>`, `<razer/...>`; the include roots are `MS2_THIRD_PARTY_INCLUDE_DIRS` in `cmake/ms2-engine-flags.cmake`),
 so the roots may live anywhere.
 
+### Archive keys
+
+The client reads its `.m2h`/`.m2d` archives with key tables that are not in this repository. `data_data_1439ed000.cpp`
+takes them from an include file, `<third_party>/src/archivekeys/archive_keys.inc`, which configure makes
+(`cmake/archivekeys.cmake`, `tools/archivekeys.py`). There are two ways to get them:
+
+- **From the package** (the default): configure builds the small program in `tools/archivekeys/` with the .NET SDK. It
+  uses the NuGet package `Maple2.File.Parser.Tadeucci`, which `dotnet` downloads.
+- **From a key file**: `-DMS2_ARCHIVE_KEYS=<file>`. The file is binary, 30,720 bytes, and must lie outside the
+  checkout. Its size and SHA-256 are checked. To make one from the package and keep it for later builds:
+  `python tools/archivekeys.py save <file>`; `python tools/archivekeys.py check <file>` checks one.
+
+An include file that is there already is used again. To make it anew, delete it and configure again. The step also works
+by hand: `python tools/archivekeys.py inc <third_party>/src/archivekeys/archive_keys.inc [--keys <file>]`. Never add the
+include file or a key file to git.
+
+The same data file holds three values for web services of the original client (the cash shop address and the web answer
+key). They are zero by default, and the client then cannot use those services. `-DMS2_SERVICE_KEYS=<file>` fills them
+from a 48-byte binary file, if you have one.
+
 ## Options
 
 - `MS2_RESOURCES_RES=<file>`: link this `.res` instead of the stand-in (see [Resources](#resources)).
+- `MS2_ARCHIVE_KEYS=<file>`, `MS2_SERVICE_KEYS=<file>`: key files, see [Archive keys](#archive-keys).
 - `MS2_SHIM_DIAGNOSTICS=ON`: also build the shim's diagnostics into the exe. These are a vectored crash logger with a
   stack-overflow reporter and a `/GS` failure hook, a wrapper of `SetUnhandledExceptionFilter`, a hang sampler, and
   boot milestones (`AfxWinMain`, the first window, the message loop, `LoadLibrary`). All of them write to

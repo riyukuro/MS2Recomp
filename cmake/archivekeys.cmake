@@ -1,0 +1,40 @@
+# Configure-time setup of <third_party>/src/archivekeys/archive_keys.inc, the include file with the archive key tables of
+# src/ms2/data/data_data_1439ed000.cpp (BUILDING.md, "Archive keys"). They are not in the repository.
+# Inputs: MS2_ROOT, KEYS_TP (the third_party/-layout dir), KEYS_PY (a python3, or empty).
+# With MS2_ARCHIVE_KEYS the tables come from that file (size and SHA-256 checked at every configure). Without it an include
+# file that is there stays, and a missing one is made from the NuGet package Maple2.File.Parser.Tadeucci (.NET SDK).
+set(MS2_ARCHIVE_KEYS "" CACHE FILEPATH "key file of the archives (tools/archivekeys.py save); empty = made from the NuGet package")
+set(MS2_SERVICE_KEYS "" CACHE FILEPATH "48-byte key file of the closed web services; empty = zero keys")
+set(_k_inc "${KEYS_TP}/src/archivekeys/archive_keys.inc")
+set(_k_args)
+set(_k_files)
+foreach(_k ARCHIVE SERVICE)
+  if(MS2_${_k}_KEYS)
+    if(NOT EXISTS "${MS2_${_k}_KEYS}")
+      message(FATAL_ERROR "MS2_${_k}_KEYS: no file ${MS2_${_k}_KEYS}")
+    endif()
+    list(APPEND _k_files "${MS2_${_k}_KEYS}")
+  endif()
+endforeach()
+if(MS2_ARCHIVE_KEYS)
+  list(APPEND _k_args --keys "${MS2_ARCHIVE_KEYS}")
+endif()
+if(MS2_SERVICE_KEYS)
+  list(APPEND _k_args --service-keys "${MS2_SERVICE_KEYS}")
+endif()
+if(_k_files OR NOT EXISTS "${_k_inc}")
+  if(NOT KEYS_PY)
+    message(FATAL_ERROR "${_k_inc} is missing or its key file changed, and no Python was found to make it. Run, in ${MS2_ROOT}:\n"
+                        "  python tools/archivekeys.py inc \"${_k_inc}\" [--keys <key file>]")
+  endif()
+  execute_process(COMMAND "${KEYS_PY}" -I "${MS2_ROOT}/tools/archivekeys.py" inc "${_k_inc}" ${_k_args}
+                  RESULT_VARIABLE _k_rc OUTPUT_VARIABLE _k_out ERROR_VARIABLE _k_out)
+  if(NOT _k_rc EQUAL 0)
+    message(FATAL_ERROR "the archive key tables could not be made:\n${_k_out}")
+  endif()
+  string(STRIP "${_k_out}" _k_out)
+  message(STATUS "archive keys: ${_k_out}")
+  if(_k_files)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_k_files})
+  endif()
+endif()

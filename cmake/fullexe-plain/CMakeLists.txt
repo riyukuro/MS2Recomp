@@ -190,6 +190,9 @@ if(MS2_PLAIN_COMPILE)   # engine/gamebryo-v2525 from the pristine Source + engin
   set(V2525_SDK "${_tp}/gamebryo/APPDIR/Source")
   set(V2525_PY "${Python3_EXECUTABLE}")
   include("${MS2_ROOT}/cmake/v2525.cmake")
+  set(KEYS_TP "${_tp}")   # the archive key tables of data_data_1439ed000.cpp (a key file or the NuGet package)
+  set(KEYS_PY "${Python3_EXECUTABLE}")
+  include("${MS2_ROOT}/cmake/archivekeys.cmake")
 endif()
 
 set(OUT "${CMAKE_BINARY_DIR}/out")
@@ -483,9 +486,13 @@ if(MS2_PLAIN_COMPILE)
         endif()
       endif()
     endif()
+    set(_keydep "")
+    if(o MATCHES "data_data_1439ed000\\.obj$")   # its key tables are in an include file made at configure
+      set(_keydep "${_k_inc}")
+    endif()
     add_custom_command(OUTPUT "${MS2_PLAIN_OBJ_ROOT}/${o}"
                        COMMAND ${TOOL_ENV} "${MS2_CL_${tool}}" ${_cl_args_${tool}} ${_flags_${id}} ${_sa} "/Fo${MS2_PLAIN_OBJ_ROOT}/${o}" "${src}"
-                       DEPENDS "${src}" WORKING_DIRECTORY "${cwd}" VERBATIM)
+                       DEPENDS "${src}" ${_keydep} WORKING_DIRECTORY "${cwd}" VERBATIM)
   endforeach()
 endif()
 
