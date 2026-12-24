@@ -512,6 +512,48 @@ public:
 };
 
 // ---- Unk_ActionKeyManager --------------------------------------------------------------------------------------------
+
+#ifdef MS2_GMS2
+// The manager's constructor (1404f4710) has the whole insertion in place for every action, the map's own SetAt (1406efd10) calls the
+// assignment: a second element type for the constructor.
+class Unk_HeldAction : public ActionKeyObject {};
+template <> __forceinline MS2Ptr<Unk_HeldAction>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <> __forceinline void MS2Ptr<Unk_HeldAction>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <> __forceinline MS2Ptr<Unk_HeldAction>& MS2Ptr<Unk_HeldAction>::operator=(const MS2Ptr<Unk_HeldAction>& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+struct Unk_ActionInsert : ATL::CRBTree<int, MS2Ptr<ActionKeyObject>, ATL::CDefaultElementTraits<int> > {
+    __forceinline void Put(const int& key, const MS2Ptr<ActionKeyObject>& action)
+    {
+        CPair* node = Find(key);
+        if (node == NULL)
+            RBInsert(key, action);
+        else
+            reinterpret_cast<MS2Ptr<Unk_HeldAction>&>(node->m_value) = reinterpret_cast<const MS2Ptr<Unk_HeldAction>&>(action);
+    }
+    __forceinline void PutCalled(const int& key, const MS2Ptr<ActionKeyObject>& action)
+    {
+        CPair* node = Find(key);
+        if (node == NULL)
+            RBInsert(key, action);
+        else
+            node->m_value = action;
+    }
+    // The last action of the constructor is released in place.
+    __forceinline void PutLast(const int& key, const MS2Ptr<Unk_HeldAction>& action) { PutCalled(key, reinterpret_cast<const MS2Ptr<ActionKeyObject>&>(action)); }
+};
+// The map's own copy of SetAt.
+typedef ATL::CRBMap<int, MS2Ptr<ActionKeyObject>, ATL::CDefaultElementTraits<int> > Unk_ActionInsertMap;
+POSITION (Unk_ActionInsertMap::*gms2_ActionSetAt)(const int&, const MS2Ptr<ActionKeyObject>&) = &Unk_ActionInsertMap::SetAt;
+#define SetAt Put
+#define m_actions reinterpret_cast<Unk_ActionInsert&>(m_actions)
+#define m_actionsCubeMode reinterpret_cast<Unk_ActionInsert&>(m_actionsCubeMode)
+#define m_actionsFishing reinterpret_cast<Unk_ActionInsert&>(m_actionsFishing)
+#endif  // MS2_GMS2
 // @0x140951c70
 Unk_ActionKeyManager::Unk_ActionKeyManager()
 {
@@ -529,6 +571,11 @@ Unk_ActionKeyManager::Unk_ActionKeyManager()
     m_actions.SetAt(9, new ViewCubeMapProfileAction());
     m_actions.SetAt(8, new TaxiStationAction());
     m_actions.SetAt(6, new HoldAction());
+
+#ifdef MS2_GMS2
+#undef SetAt
+#define SetAt PutCalled
+#endif  // MS2_GMS2
     m_actions.SetAt(4, new GatheringAction());
     m_actions.SetAt(2, new HomemadeCubeAction());
     m_actions.SetAt(3, new NurturingCubeAction());
@@ -552,10 +599,17 @@ Unk_ActionKeyManager::Unk_ActionKeyManager()
         MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
         if (spField == 0) return;
         if (spField->IsSurvivalField())
-            m_actions.SetAt(0x1d, new PickUpAction());
+            m_actions.PutLast(0x1d, reinterpret_cast<Unk_HeldAction*>(new PickUpAction()));
     }
 #endif  // MS2_GMS2
 }
+
+#ifdef MS2_GMS2
+#undef SetAt
+#undef m_actions
+#undef m_actionsCubeMode
+#undef m_actionsFishing
+#endif  // MS2_GMS2
 
 // @0x140952e70
 Unk_ActionKeyManager::~Unk_ActionKeyManager()
@@ -3223,7 +3277,7 @@ extern Unk_Inventory g_143ab2a90;
 
 
 #ifdef MS2_GMS2
-inline float Unk_AkoPlanarDistance(Vector3 a, Vector3 b) { a.z = 0.0f; b.z = 0.0f; a = (b - a); return a.Length(); }
+inline float Unk_AkoPlanarDistance(Vector3 a, Vector3 b) { a.z = 0.0f; b.z = 0.0f; a = (b - a); float s = a.y * a.y; s += a.x * a.x; s += a.z * a.z; return efd::Sqrt(s); }
 #endif  // MS2_GMS2
 // @0x140960250
 TreeWateringAction::TreeWateringAction() {}

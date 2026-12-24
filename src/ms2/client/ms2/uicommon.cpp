@@ -1183,13 +1183,15 @@ MS2_REPLACE(0x1418ff110, FUN_1418ff110, 101, 0x94364910);
 class Unk_UcItemData
 {
 public:
-    void* m_pad_00[0x52];
+    void* m_pad_00[0x52 /*GMS2 0xd2*/];
     CStringW m_strType;                                             // +0x290
+#ifndef MS2_GMS2
     void* m_pad_298; void* m_pad_2a0; void* m_pad_2a8;
+#endif  // !MS2_GMS2
     ItemFunctionArgs m_args;                                         // +0x2b0
 };
-MS2_CHECK_OFFSET(Unk_UcItemData, m_strType, 0x290);
-MS2_CHECK_OFFSET(Unk_UcItemData, m_args, 0x2b0);
+MS2_CHECK_OFFSET(Unk_UcItemData, m_strType, 0x290 /*GMS2 0x690*/);
+MS2_CHECK_OFFSET(Unk_UcItemData, m_args, 0x2b0 /*GMS2 0x698*/);
 int FUN_1408a0d30(int, struct Unk_UGCGroup&, int);   // C3: was FUN_1408a0d30
 CString FUN_14016a600(const wchar_t* psz, int n);
 
@@ -1528,8 +1530,10 @@ bool FUN_141900750(ASObj* pObj)
             strName = reinterpret_cast<Unk_UcServerRec*>(ref.operator->())->m_strName;
             strIcon = reinterpret_cast<Unk_UcServerRec*>(ref.operator->())->m_strIcon;
         }
+#ifndef MS2_GMS2
         if (bShowChannel)
             strName.Append(StringFormat<int>(L" <font size='15'>| CH.{0}</font>", nChannel));
+#endif  // !MS2_GMS2
         pObj->SetWStringMember("name", strName);
         pObj->SetWStringMember("iconPath", strIcon);
     }

@@ -25,6 +25,14 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/filesystem.h"
+
+#ifdef MS2_GMS2
+#include <set>
+#include "ms2_gms2_log.h"
+#include "ms2/commonfiles/setitemoptionpart.h"
+#include "ms2/commonfiles/stat.h"
+#include "ms2/placeholder/citemdata.h"
+#endif  // MS2_GMS2
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
 public:
@@ -48,6 +56,7 @@ public:
     bool IsDisableValidate();
 };
 
+#ifndef MS2_GMS2
 // The unit's init flag is an exe global (symbols-manual.tsv); the hook DLL binds the exe's.
 #ifndef MS2_HOOK_DLL
 bool SetItemTable::s_bInit;
@@ -198,7 +207,6 @@ int SetItemTable::FUN_1407c52d0()
     return 1;
 }
 
-#ifndef MS2_GMS2
 // @0x1407c7710
 void SetItemTable::CheckInit()
 {
@@ -209,12 +217,393 @@ void SetItemTable::CheckInit()
         MessageBoxA(0, msg, "Error", 0);
     }
 }
-#endif  // !MS2_GMS2
 
 // @0x1407c8620
 void SetItemTable::SetInit(bool b)
 {
     s_bInit = b;
 }
+#else   // MS2_GMS2
+int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);
+int XmlGetAttr(class TiXmlElement*, char const*, int&);
+int XmlGetAttr(class TiXmlElement*, char const*, __int64&);
+int XmlGetAttr(class TiXmlElement*, char const*, float&);
+int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);
+bool IsElementAvailable(struct Unk_XmlElement*);
+MS2Ptr<CItemData> FUN_14053f870(int nItemId);           // the item data of an item id
+extern std::vector<StatDefinition> s_definitions;       // by stat
+extern std::vector<SpecialAbilityInfo> DAT_143ab1a40;   // by special ability
+
+// The log calls of this unit (forms of ms2_gms2_log.h).
+MS2_GMS2_LOG2(Unk_SetItemLog, CLogString)
+MS2_GMS2_LOG3(Unk_ItemOptionLog, CLogString)
+template <class A, class B, class C, class D>
+inline void Unk_SetItemLog(CLogString* log, int level, int category, const wchar_t* format, const A& a, const B& b, const C& c,
+                           const D& d)
+{
+    const typename fmt::internal::ArgArray<4>::Type values = {MS2_GMS2_LOG_VALUE(a), MS2_GMS2_LOG_VALUE(b),
+                                                              MS2_GMS2_LOG_VALUE(c), MS2_GMS2_LOG_VALUE(d)};
+    gms2_WriteLog(log, level, category, format, fmt::ArgList(fmt::internal::make_type(a, b, c, d), values));
+}
+template <class A, class B>
+inline void Unk_SetItemWarning(CLogString* log, unsigned __int64 a, unsigned __int64 b, int category, const wchar_t* format,
+                               const A& first, const B& second)
+{
+    const typename fmt::internal::ArgArray<2>::Type values = {MS2_GMS2_LOG_VALUE(first), MS2_GMS2_LOG_VALUE(second)};
+    log->LogWarning(a, b, category, format, fmt::ArgList(fmt::internal::make_type(first, second), values));
+}
+
+// "the xml format is wrong", "the file could not be read", "the value is 0."
+#define SET_XML_ERROR L"xml \ud615\uc2dd\uc774 \uc798\ubabb \ub418\uc5c8\uc2b5\ub2c8\ub2e4[<ms2> {0}]"
+#define SET_READ_ERROR L"\ud30c\uc77c\uc744 \uc77d\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4"
+#define SET_ZERO_ERROR L"\uac12\uc774 0 \uc785\ub2c8\ub2e4."
+
+static inline TiXmlElement* Child(TiXmlElement* pNode, const char* pszName)
+{
+    return pNode->FirstChildElement(pszName);
+}
+static inline TiXmlElement* Next(TiXmlElement* pNode, const char* pszName)
+{
+    return pNode->NextSiblingElement(pszName);
+}
+static __forceinline CString XmlTextOf(TiXmlElement* pNode, const char* pszName) { return pNode->Attribute(pszName); }
+static __forceinline CString XmlText(TiXmlElement* pNode, const char* pszName) { return XmlTextOf(pNode, pszName); }
+
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+// MS2_GMS2_LIB noinline ATL::CAtlArray<unsigned>::GrowBuffer
+
+bool SetItemTable::s_bInit;
+
+SetItemTable::SetItemTable()
+{
+    m_spSets = Unk_GrNewTag(0);
+    m_spOptions = Unk_GrNewTag(0);
+}
+
+SetItemTable::~SetItemTable()
+{
+}
+
+int SetItemTable::Load()
+{
+    if (LoadSets() == 0)
+        return 0;
+    if (LoadOptions() == 0)
+        return 0;
+    if (Validate() == 0)
+        return 0;
+    SetInit(true);
+    return 1;
+}
+
+int SetItemTable::LoadSets()
+{
+    m_spSets->RemoveAll();
+    CString strPath = GetXmlPath("Table", "SetItemInfo.xml");
+    TiXmlDocument doc;
+    if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false) == 0)
+        return 0;
+    TiXmlElement* pRoot = Child(reinterpret_cast<TiXmlElement*>(&doc), "ms2");
+    if (pRoot == 0)
+    {
+        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, SET_XML_ERROR, strPath);
+        return 0;
+    }
+    std::set<unsigned> optionIds;
+    std::vector<TiXmlElement*> nodes;
+    FUN_14028faa0((struct Unk_XmlElement*)(pRoot), "set", "id", *reinterpret_cast<std::vector<struct Unk_XmlElement*>*>(&nodes));
+    for (unsigned i = 0; i < nodes.size(); i++)
+    {
+        TiXmlElement* pNode = nodes[i];
+        SetItemInfoPtr spInfo(new SetItemInfo);
+        if (!spInfo->Load(pNode))
+            return 0;
+        if (m_spSets->Lookup(spInfo->GetId()) != 0)
+        {
+            Unk_SetItemLog(GetLogString(), 1, 0x13, SET_READ_ERROR L"[<ms2> {0}] SetID is Duplicated, setID = {1}", strPath,
+                           spInfo->m_nId);
+            return 0;
+        }
+        if (optionIds.insert(spInfo->GetOptionId()).second == false)
+        {
+            Unk_ItemOptionLog(GetLogString(), 1, 0x13,
+                              SET_READ_ERROR L"[<ms2> {0}] OptionID is Duplicated, setID = {1}, optionID = {2}", strPath,
+                              spInfo->m_nId, spInfo->m_nOptionId);
+            return 0;
+        }
+        CString strItems = XmlText(pNode, "itemIDs");
+        ATL::CAtlArray<unsigned> items;
+        XmlSplitImpl<unsigned>(strItems, items, ",");
+        for (unsigned j = 0; j < items.GetCount(); j++)
+        {
+            if (spInfo->m_items.insert(items[j]).second == false)
+            {
+                Unk_ItemOptionLog(GetLogString(), 1, 0x13,
+                                  SET_READ_ERROR L"[<ms2> {0}] ItemID is Duplicated, setID = {1}, itemID = {2}", strPath,
+                                  spInfo->m_nId, items[j]);
+                return 0;
+            }
+        }
+        m_spSets->SetAt(spInfo->GetId(), spInfo);
+    }
+    return 1;
+}
+
+// @gms 0x140452c30 ?LoadOptions@SetItemTable@@QEAAHXZ
+int SetItemTable::LoadOptions()
+{
+    m_spOptions->RemoveAll();
+    CString strPath = GetXmlPath("Table", "SetItemOption.xml");
+    TiXmlDocument doc;
+    if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false) == 0)
+        return 0;
+    TiXmlElement* pRoot = Child(reinterpret_cast<TiXmlElement*>(&doc), "ms2");
+    if (pRoot == 0)
+    {
+        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, SET_XML_ERROR, strPath);
+        return 0;
+    }
+    for (TiXmlElement* pOption = Child(pRoot, "option"); pOption != 0; pOption = Next(pOption, "option"))
+    {
+        if (!IsElementAvailable((struct Unk_XmlElement*)pOption))
+            continue;
+        MS2Ptr<SetItemOption> spOption(new SetItemOption);
+        XmlGetAttr(pOption, "id", spOption->m_nId);
+        if (spOption->m_nId == 0)
+        {
+            Unk_SetItemLog(GetLogString(), 1, 0x13, SET_ZERO_ERROR L"[<ms2> {0}] OptionID is NULL, OptionID = {1}", strPath,
+                           spOption->m_nId);
+            return 0;
+        }
+        if (m_spOptions->Lookup(spOption->m_nId) != 0)
+        {
+            Unk_SetItemLog(GetLogString(), 1, 0x13, SET_READ_ERROR L"[<ms2> {0}] OptionID is Duplicated, optionID = {1}", strPath,
+                           spOption->m_nId);
+            return 0;
+        }
+        for (TiXmlElement* pPart = Child(pOption, "part"); pPart != 0; pPart = Next(pPart, "part"))
+        {
+            if (!IsElementAvailable((struct Unk_XmlElement*)pPart))
+                continue;
+            MS2Ptr<SetItemOptionPart> spPart(new SetItemOptionPart);
+            XmlGetAttr(pPart, "count", spPart->m_nCount);
+            if (spPart->m_nCount == 0)
+            {
+                Unk_SetItemLog(GetLogString(), 1, 0x13, SET_ZERO_ERROR L"[<ms2> {0}] PartCount is NULL, OptionID = {1}", strPath,
+                               spOption->m_nId);
+                return 0;
+            }
+            {
+                CString strIds;
+                if (XmlGetAttr(pPart, "additionalEffectID", strIds) == 0)
+                    XmlSplitImpl<unsigned>(strIds, (ATL::CAtlArray<unsigned>&)spPart->m_effectIds, ",");
+            }
+            {
+                CString strLevels;
+                if (XmlGetAttr(pPart, "additionalEffectLevel", strLevels) == 0)
+                    XmlSplitImpl<unsigned short>(strLevels, spPart->m_effectLevels, ",");
+            }
+            if (spPart->m_effectIds.GetCount() != spPart->m_effectLevels.GetCount())
+            {
+                Unk_SetItemLog(GetLogString(), 1, 0x13, SET_ZERO_ERROR L"[<ms2> {0}] additionalEffect Count Error!, OptionID = {1}",
+                               strPath, spOption->m_nId);
+                return 0;
+            }
+            XmlGetAttr(pPart, "animationPrefix", spPart->m_animationPrefix);
+            XmlGetAttr(pPart, "setEffect", spPart->m_setEffect);
+            XmlGetAttr(pPart, "groundAttribute", spPart->m_groundAttribute);
+            for (unsigned nStat = 0; nStat < 0x23; nStat++)
+            {
+                MS2Ptr<StatOption> spStat(new StatOption);
+                XmlGetAttr(pPart, s_definitions[(int)nStat].m_strRateBase, spStat->m_fRate);
+                XmlGetAttr(pPart, s_definitions[(int)nStat].m_strValueBase, spStat->m_nValue);
+                if (spStat->IsSet())
+                    spPart->AddStat(nStat, spStat);
+            }
+            for (unsigned i = 0; i < 0xb4; i++)
+            {
+                int nSpecial = i;
+                if (!gms2_IsSpecialAbilityId(i))
+                    continue;
+                int nTarget = 0;
+                XmlGetAttr(pPart, DAT_143ab1a40[(int)i].m_strTarget, nTarget);
+                switch (nTarget)
+                {
+                case 1:
+                    nSpecial = 9;
+                    break;
+                case 2:
+                    nSpecial = 10;
+                    break;
+                case 3:
+                case 7:
+                    nSpecial = 0xb;
+                    break;
+                case 4:
+                case 6:
+                    nSpecial = 0xc;
+                    break;
+                }
+                float fRate = 0.0f;
+                XmlGetAttr(pPart, DAT_143ab1a40[(int)i].m_strRateBase, fRate);
+                float fValue = 0.0f;
+                XmlGetAttr(pPart, DAT_143ab1a40[(int)i].m_strValueBase, fValue);
+                MS2Ptr<SpecialOption> spSpecial(new SpecialOption);
+                spSpecial->SetRate(fRate);
+                spSpecial->SetValue(fValue);
+                if (spSpecial->IsSet())
+                    spPart->AddSpecial(nSpecial, spSpecial);
+            }
+            if (spOption->AddOptionPart(spPart) == 0)
+            {
+                Unk_ItemOptionLog(GetLogString(), 1, 0x13,
+                                  SET_READ_ERROR L"[<ms2> {0}] PartCount is Duplicated, optionID = {1}, partCount = {2}", strPath,
+                                  spOption->m_nId, spPart->m_nCount);
+                return 0;
+            }
+        }
+        m_spOptions->SetAt(spOption->m_nId, spOption);
+    }
+    return 1;
+}
+
+// Not called in the image.
+// @gms 0x140453610 ?CheckSkinItems@SetItemTable@@QEAAXXZ
+void SetItemTable::CheckSkinItems()
+{
+    if (m_spSets == 0)
+        return;
+    CString strPath = GetXmlPath("Table", "SetItemInfo.xml");
+    bool bError = false;
+    for (POSITION pos = m_spSets->GetStartPosition(); pos != NULL; m_spSets->GetNext(pos))
+    {
+        SetItemInfoPtr spInfo = m_spSets->GetValueAt(pos);
+        for (std::set<unsigned>::iterator it = spInfo->m_items.begin(); it != spInfo->m_items.end(); ++it)
+        {
+            unsigned nItemId = *it;
+            MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
+            if (spItem == 0)
+                continue;
+            if (spItem->property.skin != 0 && spItem->model.originID == 0)
+            {
+                bError = true;
+                Unk_ItemOptionLog(GetLogString(), 2, 0x13,
+                                  SET_READ_ERROR L"[<ms2> {0}] SkinSetItemIDs should use SkinItem that has originID. setID = {1}, "
+                                                 L"itemID = {2}, originID = EMPTY",
+                                  strPath, spInfo->m_nId, nItemId);
+            }
+            if (spItem->model.originID != 0 && spItem->model.originID != nItemId)
+            {
+                bError = true;
+                Unk_SetItemLog(GetLogString(), 2, 0x13,
+                               SET_READ_ERROR L"[<ms2> {0}] SetitemIDs should use item that itemID and originID is same. "
+                                              L"setID = {1}, itemID = {2}, originID = {3}",
+                               strPath, spInfo->m_nId, nItemId, (unsigned)spItem->model.originID);
+            }
+        }
+    }
+    if (bError)
+        Unk_SetItemWarning(GetLogString(), 0, 0, 1, L"Load Exception: {0}({1})", L"CSetItemTable", L"ValidateDataAfterInit Fail");
+}
+
+// @gms 0x140453aa0 ?GetSetItemIds@SetItemTable@@QEAAXIAEAV?$CAtlArray@HV?$CElementTraits@H@ATL@@@ATL@@@Z
+void SetItemTable::GetSetItemIds(unsigned nItemId, ATL::CAtlArray<int>& sets)
+{
+    for (POSITION pos = m_spSets->GetStartPosition(); pos != NULL; m_spSets->GetNext(pos))
+    {
+        SetItemInfoPtr spInfo = m_spSets->GetValueAt(pos);
+        if (spInfo->HasItem(nItemId))
+            sets.Add(spInfo->GetId());
+    }
+}
+
+// @gms 0x140453c30 ?GetSetItemOption@SetItemTable@@QEAA?AV?$MS2Ptr@VSetItemOption@@@@I@Z
+MS2Ptr<SetItemOption> SetItemTable::GetSetItemOption(unsigned nOptionId)
+{
+    MS2Ptr<SetItemOption> spOption(0);
+    m_spOptions->Lookup(nOptionId, spOption);
+    return spOption;
+}
+
+// @gms 0x140453ca0 ?GetSetItemInfo@SetItemTable@@QEAA?AV?$MS2Ptr@VSetItemInfo@@@@I@Z
+SetItemInfoPtr SetItemTable::GetSetItemInfo(unsigned nSetId)
+{
+    SetItemInfoPtr spInfo(0);
+    m_spSets->Lookup(nSetId, spInfo);
+    return spInfo;
+}
+
+// @gms 0x140453d10 ?HasSet@SetItemTable@@QEAAHI@Z
+int SetItemTable::HasSet(unsigned nSetId)
+{
+    return m_spSets->Lookup(nSetId) != 0;
+}
+
+// @gms 0x140453d60 ?GetPieceCount@SetItemTable@@QEAAHI@Z
+int SetItemTable::GetPieceCount(unsigned nSetId)
+{
+    SetItemInfoPtr spInfo;
+    if (!m_spSets->Lookup(nSetId, spInfo))
+        return 0;
+    int nCount = 0;
+    for (std::set<unsigned>::iterator it = spInfo->m_items.begin(); it != spInfo->m_items.end(); ++it)
+        nCount += GetItemAmount(*it);
+    return nCount;
+}
+
+// @gms 0x140453f00 ?GetPieceIds@SetItemTable@@QEAAXIAEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z
+void SetItemTable::GetPieceIds(unsigned nSetId, ATL::CAtlArray<unsigned>& pieces)
+{
+    SetItemInfoPtr spInfo;
+    if (!m_spSets->Lookup(nSetId, spInfo))
+        return;
+    for (std::set<unsigned>::iterator it = spInfo->m_items.begin(); it != spInfo->m_items.end(); ++it)
+        pieces.Add(*it);
+}
+
+// @gms 0x140454070 ?GetItemAmount@SetItemTable@@QEAAHI@Z
+int SetItemTable::GetItemAmount(unsigned nItemId)
+{
+    MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
+    if (spItem == 0)
+        return 0;
+    return 1;
+}
+
+// @gms 0x1404540d0 ?IsShowEffect@SetItemTable@@QEAA_NI@Z
+bool SetItemTable::IsShowEffect(unsigned nSetId)
+{
+    SetItemInfoPtr spInfo;
+    if (m_spSets->Lookup(nSetId, spInfo))
+        return spInfo->IsShowEffect();
+    return false;
+}
+
+// @gms 0x140454190 ?Validate@SetItemTable@@QEAAHXZ
+int SetItemTable::Validate()
+{
+    if (m_spSets == 0 || m_spOptions == 0)
+        return 0;
+    for (POSITION pos = m_spSets->GetStartPosition(); pos != NULL; m_spSets->GetNext(pos))
+    {
+        SetItemInfoPtr spInfo = m_spSets->GetValueAt(pos);
+        MS2Ptr<SetItemOption> spOption;
+        if (!m_spOptions->Lookup(spInfo->m_nOptionId, spOption))
+        {
+            Unk_SetItemLog(GetLogString(), 1, 0x13, SET_READ_ERROR L"SetItemOption is NULL, setID = {0}, optionID = {1}", spInfo->m_nId,
+                           spInfo->m_nOptionId);
+            return 0;
+        }
+        if (spInfo->m_items.size() < spOption->GetMaxCount())
+        {
+            // "the numbers of <{0}> and <{1}> are different"
+            Unk_SetItemLog(GetLogString(), 1, 0x13, L"<{0}> \uc640 <{1}>\uc758 \uac2f\uc218\uac00 \ub2e4\ub985\ub2c8\ub2e4", spInfo->m_nId,
+                           spInfo->m_nOptionId);
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif  // !MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9bf00-0x142c9bf60 .text$yd

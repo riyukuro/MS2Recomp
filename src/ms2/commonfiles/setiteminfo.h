@@ -5,6 +5,10 @@
 #include <afx.h>
 #include <atlcoll.h>
 #include <vector>
+
+#ifdef MS2_GMS2
+#include <set>
+#endif  // MS2_GMS2
 #include "ms2/ms2layout.h"
 #include "ms2/placeholder/ascript.h"
 #include "ms2/placeholder/cptred.h"
@@ -12,6 +16,7 @@
 class TiXmlElement;
 class SetItemOptionPart;
 
+#ifndef MS2_GMS2
 class SetItemInfo : public CPtred
 {
 public:
@@ -44,3 +49,29 @@ MS2_CHECK_SIZE(SetItemInfo, 0x88);
 MS2_CHECK_OFFSET(SetItemInfo, m_items, 0x20);
 MS2_CHECK_OFFSET(SetItemInfo, m_parts, 0x38);
 MS2_CHECK_OFFSET(SetItemInfo, m_bShowEffect, 0x80);
+#else   // MS2_GMS2
+// GMS2: only the pieces and flags of a set; its bonuses are a row of their own (SetItemOption, setitemoptionpart.h).
+class SetItemInfo : public CPtred
+{
+public:
+    SetItemInfo();
+    virtual ~SetItemInfo() {}
+
+    bool Load(TiXmlElement* pNode);             // read a <set> element; false when it is invalid
+    bool Check();                               // neither id is 0
+    unsigned GetId();
+    unsigned GetOptionId();
+    int HasItem(unsigned nItemId) const;        // the item is one of the pieces
+    int IsOnlyEquipShowTooltip();
+    bool IsShowEffect();
+    bool IsDisableTooltip();
+
+    unsigned m_nId;                             // +0x18 "id"
+    unsigned m_nOptionId;                       // +0x1c "optionID"
+    std::set<unsigned> m_items;                 // +0x20 "itemIDs", the item ids of the pieces
+    int m_nOnlyEquipShowTooltip;                // +0x30 "onlyEquipItemShowTooltip": the tooltip lists only the worn pieces
+    bool m_bShowEffect;                         // +0x34 "showEffectIfItsSetItemMotion"
+    bool m_bDisableTooltip;                     // +0x35 "isDisableTooltip"
+};
+MS2_GMS2_CHECK_SIZE(SetItemInfo, 0x38);
+#endif  // !MS2_GMS2

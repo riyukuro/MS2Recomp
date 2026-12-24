@@ -5869,7 +5869,17 @@ void GameEventTreeWatering::vfunc_4(Unk_GEIn* in)
 MS2_REPLACE_METHOD(0x1403D0810, GameEventTreeWatering, vfunc_4, 170, 0xC30FE115);
 
 // @0x1403d08c0
+#ifndef MS2_GMS2
 int GameEventTreeWatering::vfunc_8() { return m_d0 == 0; }
+#else   // MS2_GMS2
+#pragma warning(push)
+#pragma warning(disable : 4716)
+int GameEventTreeWatering::vfunc_8()
+{
+    // empty as in the base class: no test of the context, no return value
+}
+#pragma warning(pop)
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1403D08C0, GameEventTreeWatering, vfunc_8, 38, 0x2CD6D6FA);
 
 // @0x1403d08f0

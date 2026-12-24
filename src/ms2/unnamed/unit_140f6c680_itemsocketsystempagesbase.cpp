@@ -754,6 +754,7 @@ void ItemSocketSystemPageBase::ClearListSelection(MS2Ptr<Unk_SocketPageBag> cont
 #ifndef MS2_GMS2
 void ItemSocketSystemPageBase::BuildIngredientRows(const CString& name, CIngredientContainer& ingredients, ASObj& data, CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, __int64* price, MS2Ptr<SaleParam> sale)
 #else   // MS2_GMS2
+// @gms 0x14086c740 ?BuildIngredientRows@ItemSocketSystemPageBase@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAVCIngredientContainer@@AEAVAScript@@AEAV?$CAtlArray@V?$MS2Ptr@VCItem@@@@V?$CElementTraits@V?$MS2Ptr@VCItem@@@@@ATL@@@3@V?$MS2Ptr@VCItem@@@@V?$MS2Ptr@VSaleParam@ItemSocketSystemPageBase@@@@@Z
 void ItemSocketSystemPageBase::BuildIngredientRows(const CString& name, CIngredientContainer& ingredients, ASObj& data, CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, MS2Ptr<SaleParam> sale)
 #endif  // !MS2_GMS2
 {
@@ -810,6 +811,7 @@ void ItemSocketSystemPageBase::BuildIngredientRows(const CString& name, CIngredi
 #ifndef MS2_GMS2
 void ItemSocketSystemPageBase::UpdateIngredientCounts(const CString& name, const CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, __int64* price, MS2Ptr<SaleParam> sale)
 #else   // MS2_GMS2
+// @gms 0x14086ce40 ?UpdateIngredientCounts@ItemSocketSystemPageBase@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV?$CAtlArray@V?$MS2Ptr@VCItem@@@@V?$CElementTraits@V?$MS2Ptr@VCItem@@@@@ATL@@@3@V?$MS2Ptr@VCItem@@@@V?$MS2Ptr@VSaleParam@ItemSocketSystemPageBase@@@@@Z
 void ItemSocketSystemPageBase::UpdateIngredientCounts(const CString& name, const CAtlArray<MS2Ptr<CItem>>& items, MS2Ptr<CItem> excluded, MS2Ptr<SaleParam> sale)
 #endif  // !MS2_GMS2
 {

@@ -40,7 +40,7 @@ class Unk_McInventoryDialog : public UIDialog
 public:
     void AddFlags(unsigned nFlags);                         // m_19c |= nFlags
 private:
-    char m_pad_178[0x19c - 0x178];
+    char m_pad_178[0x19c /*GMS2 0x198*/ - 0x178 /*GMS2 0x170*/];
     unsigned m_19c;
 };
 class UIInventoryDialog;
@@ -69,15 +69,25 @@ void UIItemMultiOpenBoxDialog::vfunc_67()
 {
     UIModalDialog::vfunc_67();
     DestroyItemInfoSlot(GetTypeName());
+#ifndef MS2_GMS2
     Unk_McInventoryDialog* pInventory = reinterpret_cast<Unk_McInventoryDialog*>(Unk_BreakDialog<UIInventoryDialog>(0x4e2d));
     if (pInventory != 0)
         pInventory->AddFlags(2);
+#else   // MS2_GMS2
+    // the inventory was closed while this window was open: open it again
+    if (m_19c != 0)
+        TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4e2d);
+#endif  // !MS2_GMS2
     m_180 = 0;
     m_184 = 0;
     m_190 = 0;
     m_194 = 0;
     m_198 = 0;
     m_188.Empty();
+
+#ifdef MS2_GMS2
+    m_19c = 0;
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140C3F4C0, UIItemMultiOpenBoxDialog, vfunc_67, 224, 0x199BF750);
 
@@ -151,6 +161,14 @@ MS2_REPLACE_METHOD(0x140C3F8A0, UIItemMultiOpenBoxDialog, vfunc_15, 286, 0xD93FF
 // @0x140c3f9d0
 void UIItemMultiOpenBoxDialog::FUN_140c3f9d0(int nBoxId, int nSlot, CStringW strKey, int nCount)
 {
+
+#ifdef MS2_GMS2
+    if (TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)0x4e2d))
+    {
+        TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4e2d);
+        m_19c = 1;
+    }
+#endif  // MS2_GMS2
     m_180 = nBoxId;
     m_184 = nSlot;
     m_190 = nCount;

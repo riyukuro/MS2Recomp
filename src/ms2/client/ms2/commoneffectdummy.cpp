@@ -84,24 +84,25 @@ bool CommonEffectDummy::LoadFile(const char* path)
 #endif  // !MS2_GMS2
 
 #ifdef MS2_GMS2
-// @gms 0x14020aee0 ?Load@CommonEffectDummy@@QEAAXXZ
-void CommonEffectDummy::Load()
+// @gms 0x14020aee0 ?Load@CommonEffectDummy@@QEAAHXZ
+int CommonEffectDummy::Load()
 {
     CString strPath = GetXmlPath("Table", "defaultEffectDummy.xml");
-    LoadFile(strPath);
+    int bLoaded = LoadFile(strPath);
     SetInit(true);
+    return bLoaded;
 }
 
-// @gms 0x14020b100 ?LoadFile@CommonEffectDummy@@QEAAXPEBD@Z
-void CommonEffectDummy::LoadFile(const char* path)
+// @gms 0x14020b100 ?LoadFile@CommonEffectDummy@@QEAAHPEBD@Z
+int CommonEffectDummy::LoadFile(const char* path)
 {
     if (((class Unk_140166420*)GetFileSystem())->LoadXmlFile(&m_doc, path, 0, true, false) == 0)
-        return;
+        return 0;
     m_pRoot = (class TiXmlElement*)reinterpret_cast<Unk_XmlNode*>(&m_doc)->FirstChild("ms2");
     if (m_pRoot == 0)
     {
         Unk_FileLog<const char*>(GetLogString(), 1, 0x13, L"xml \xd615\xc2dd\xc774 \xc798\xbabb \xb418\xc5c8\xc2b5\xb2c8\xb2e4[<ms2> {0}]", path);
-        return;
+        return 0;
     }
     m_dummies.clear();
     CEffectDummy kDummy;
@@ -110,6 +111,7 @@ void CommonEffectDummy::LoadFile(const char* path)
         kDummy.Parse(pElem);
         m_dummies.push_back(kDummy);
     }
+    return 1;
 }
 
 // @gms 0x14020b2a0 ?Find@CommonEffectDummy@@QEAAHPEBDAEAVCEffectDummy@@@Z

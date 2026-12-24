@@ -6,7 +6,6 @@ statecoupleemotion.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is a
 stateemotionidle.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
 stateglide.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
 stateholddata.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
-statehomeconvenient.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
 statehomemade.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
 statejump.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
 statemanager.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
@@ -14,7 +13,6 @@ statemicrogame.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is alway
 statenurturing.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
 stateskill.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
 statestun.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
-statesummon.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
 statewaitingselect.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
 stateweddingemotiondata.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
 ugcmanager_1.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit
@@ -47,3 +45,5 @@ cubemotionmanager.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls it in this u
 camera.cpp	MS2_GMS2_SKIP_WorldService__GetFieldId	1	the image calls it in this unit
 actioncameramode.cpp	MS2_GMS2_SKIP_PropertyCacheMap__op_index	1	this unit holds the operator
 ugcmanager_4.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a string literal is expanded in two functions of this unit
+animationmanager.cpp	MS2_GMS2_SKIP_FUN_1409a2360	1	the unit has its own body
+statehomeconvenient.cpp	EE_MS2_UTF8_CHAR_CTOR_CALL	1	utf8string(const char*) is always called in the image of this unit

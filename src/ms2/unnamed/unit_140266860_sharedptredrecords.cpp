@@ -99,10 +99,17 @@ void XmlSetAttr(class TiXmlElement*, char const*, const efd::Point3&);   // C3: 
 float Floor(float f);                           // round
 
 // @0x140266860
+#ifndef MS2_GMS2
 QuestMask::QuestMask()
     : m_nEnable(1)
 {
 }
+#else   // MS2_GMS2
+QuestMask::QuestMask()
+{
+    m_nEnable = 1;
+}
+#endif  // !MS2_GMS2
 
 // @0x1402668b0
 // MS2-FUNCTIONAL: CAtlArray<Unk_Z16i>::Copy is the exe free function FUN_140280a70 owned by commonstruct_2; the callee symbol cannot pair

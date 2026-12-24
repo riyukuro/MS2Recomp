@@ -99,7 +99,7 @@ void UILoadingProgress::StartProgress(int nMap)
     Unk_LpPlayer* pPlayer = reinterpret_cast<Unk_LpPlayer*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pPlayer != 0)
     {
-        bShowGuide = (unsigned int)(*reinterpret_cast<unsigned short (**)(void*)>(*reinterpret_cast<char**>(pPlayer) + 0x270))(pPlayer)
+        bShowGuide = (unsigned int)(*reinterpret_cast<unsigned short (**)(void*)>(*reinterpret_cast<char**>(pPlayer) + 0x270 /*GMS2 0x278*/))(pPlayer)
             < *reinterpret_cast<Common::Constants::Value<unsigned int>*>((char*)((class Unk_LpConstants*)GetClientConstants()) + 0x6e28 /*GMS2 0x7430*/)->Get();   // level below the guide limit
     }
     if (m_30.get() != 0)
@@ -298,11 +298,19 @@ int UILoadingProgress::FUN_1419e0630()
 // @0x1419e0650
 CString UILoadingProgress::GetMaskImagePath()
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = CFieldDataCli::Find(GetMapId());
     if (spField.get() != 0)
     {
         return CString(spField->m_strBgMask);
     }
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(GetMapId(), 0);
+    if (spField.get() != 0)
+    {
+        return CString(static_cast<CFieldDataCli*>(spField.get())->m_strBgMask);
+    }
+#endif  // !MS2_GMS2
     return "";
 }
 

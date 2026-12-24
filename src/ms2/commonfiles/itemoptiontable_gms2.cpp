@@ -90,7 +90,7 @@ static inline bool IsFeatureOn(int nFeature)
 // Loads the tables again when one of the files changed.
 #define RELOAD_CHANGED()                                                                                                                 \
     if (Unk_LockGuard guard = m_lock)                                                                                                    \
-    {                                                                                                                                    \
+    { __assume(0);                                                                                                                       \
     }                                                                                                                                    \
     else if (FUN_1401d1320(&m_files[3]) || FUN_1401d1320(&m_files[2]) || FUN_1401d1320(&m_files[1]) || FUN_1401d1320(&m_files[0]))       \
         const_cast<CItemOptionTable*>(this)->LoadAll()
@@ -381,8 +381,9 @@ int CItemOptionTable::GetItemRank(int nItemId) const
     Unk_SocketPtr<Unk_RankArray> spRanks;
     if (m_spRanks->Lookup(spData->option.FUN_1403540c0(0), spRanks))
     {
-        if (spRanks->GetCount() != 0 && spRanks->GetCount() <= 1)
-            return spRanks->GetAt(0);
+        if (spRanks->GetCount() == 0 || spRanks->GetCount() > 1)
+            return 0;
+        return spRanks->GetAt(0);
     }
     return 0;
 }

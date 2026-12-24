@@ -95,6 +95,10 @@
 #include "ms2/client/ms2/statedata.h"
 #include "ms2/client/ms2/interactobject.h"
 #include "ms2/client/ms2/functioncubeobject.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/fielddata.h"
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/gamerule.h"
 #include "ms2/commonfiles/luautil.h"
 #include "ms2/commonfiles/rideonaction.h"
@@ -526,9 +530,9 @@ CStringW CSmartPushAutoFishing::vfunc_7()
     {
         CStringW strKey(L"s_smartpush_autofishing_active");
         return GetStringCommonByKey(strKey);
-    }
+    } /*GMS2 {*/
     CStringW strKey(L"s_smartpush_autofishing");
-    return GetStringCommonByKey(strKey);
+    return GetStringCommonByKey(strKey); /*GMS2 }*/
 }
 
 // @0x140dd05a0
@@ -779,9 +783,9 @@ CStringW CSmartPushAutoPlayInstrument::vfunc_7()
     {
         CStringW strKey(L"s_msg_auto_play_instrument_active");
         return GetStringCommonByKey(strKey);
-    }
+    } /*GMS2 {*/
     CStringW strKey(L"s_msg_auto_play_instrument");
-    return GetStringCommonByKey(strKey);
+    return GetStringCommonByKey(strKey); /*GMS2 }*/
 }
 
 // @0x140dd1990
@@ -906,6 +910,12 @@ CSmartPushSafeRiding::~CSmartPushSafeRiding()
 // @0x140dd2140
 int CSmartPushSafeRiding::vfunc_6()
 {
+
+#ifdef MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField && spField->IsSurvivalField())
+        return 0;
+#endif  // MS2_GMS2
     MyPC* pMy = static_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pMy == 0)
         return 0;
@@ -927,9 +937,9 @@ CStringW CSmartPushSafeRiding::vfunc_7()
     {
         CStringW strKey(L"s_smartpush_saferiding_active");
         return GetStringCommonByKey(strKey);
-    }
+    } /*GMS2 {*/
     CStringW strKey(L"s_smartpush_saferiding");
-    return GetStringCommonByKey(strKey);
+    return GetStringCommonByKey(strKey); /*GMS2 }*/
 }
 
 // @0x140dd2360
@@ -978,6 +988,12 @@ CSmartPushSafeWaterRiding::~CSmartPushSafeWaterRiding()
 // @0x140dd2600
 int CSmartPushSafeWaterRiding::vfunc_6()
 {
+
+#ifdef MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField && spField->IsSurvivalField())
+        return 0;
+#endif  // MS2_GMS2
     MyPC* pMy = static_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pMy == 0)
         return 0;
@@ -1001,9 +1017,9 @@ CStringW CSmartPushSafeWaterRiding::vfunc_7()
     {
         CStringW strKey(L"s_smartpush_saferiding_water_active");
         return GetStringCommonByKey(strKey);
-    }
+    } /*GMS2 {*/
     CStringW strKey(L"s_smartpush_saferiding_water");
-    return GetStringCommonByKey(strKey);
+    return GetStringCommonByKey(strKey); /*GMS2 }*/
 }
 
 // @0x140dd2850
@@ -1059,6 +1075,12 @@ void CSmartPushSafeWaterRidingToggle::vfunc_13()
 // @0x140dd2b30
 int CSmartPushSafeWaterRidingToggle::vfunc_6()
 {
+
+#ifdef MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField && spField->IsSurvivalField())
+        return 0;
+#endif  // MS2_GMS2
     MyPC* pMy = static_cast<MyPC*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pMy == 0)
         return 0;
@@ -1082,9 +1104,9 @@ CStringW CSmartPushSafeWaterRidingToggle::vfunc_7()
     {
         CStringW strKey(L"s_smartpush_saferiding_water_active");
         return GetStringCommonByKey(strKey);
-    }
+    } /*GMS2 {*/
     CStringW strKey(L"s_smartpush_saferiding_water");
-    return GetStringCommonByKey(strKey);
+    return GetStringCommonByKey(strKey); /*GMS2 }*/
 }
 
 // @0x140dd2d80

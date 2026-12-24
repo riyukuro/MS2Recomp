@@ -585,6 +585,23 @@ int InvenSlot::TryUseItem(MS2Ptr<CItem> spItem)
     return UseItem(spItem, 0);
 }
 
+#ifdef MS2_GMS2
+int FUN_140dffeb0(class Unk_OxArgs* pArgs);                // the ugc event item command
+
+// Uses an item the player does not carry: only the "Client" command "ugcevent" is possible.
+// @gms 0x1406ffda0 ?gms2_UseClientItem@@YAHV?$MS2Ptr@VCItemData@@@@@Z
+int gms2_UseClientItem(MS2Ptr<CItemData> spData)
+{
+    ItemFunction& function = spData->function;
+    if (function.name == L"Client")
+    {
+        if (function.parameter.FUN_1408d21c0(0, L"") == L"ugcevent")
+            return FUN_140dffeb0(reinterpret_cast<Unk_OxArgs*>(&function.parameter));
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
+
 // The "do not ask again" check box of a confirm box ("<button>,<checked>" in the box text).
 // @0x140d1c470
 bool IsBoxNotAgainChecked(const CMsgBoxData& box)

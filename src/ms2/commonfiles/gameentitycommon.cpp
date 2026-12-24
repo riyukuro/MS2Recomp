@@ -5,6 +5,10 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include "gameentitycommon.h"
 #include "ms2/placeholder/citemdata.h"
+
+#ifdef MS2_GMS2
+#include "featuremanager.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 // The copy is this unit's COMDAT (0x1403bb3b0).
@@ -130,6 +134,10 @@ bool FUN_1403ba590(int value, int& currency, int& color) {
 }
 MS2_REPLACE(0x1403BA590, FUN_1403ba590, 415, 0x525A0179);
 
+
+#ifdef MS2_GMS2
+// @gms 0x1402b87c0 ?FUN_1403ba790@@YAHI@Z
+#endif  // MS2_GMS2
 // @0x1403ba790
 int FUN_1403ba790(unsigned int value) {
     switch (value) {
@@ -154,6 +162,10 @@ int FUN_1403ba790(unsigned int value) {
 }
 MS2_REPLACE(0x1403BA790, FUN_1403ba790, 177, 0x87532FF8);
 
+
+#ifdef MS2_GMS2
+// @gms 0x1402b88c0 ?FUN_1403ba8c0@@YAHH@Z
+#endif  // MS2_GMS2
 // @0x1403ba8c0
 int FUN_1403ba8c0(int id) {
     MS2Ptr<CItemData> item = FUN_14053f870(id);
@@ -162,6 +174,7 @@ int FUN_1403ba8c0(int id) {
 }
 MS2_REPLACE(0x1403BA8C0, FUN_1403ba8c0, 138, 0xA458837E);
 
+#ifndef MS2_GMS2
 // @0x1403ba950
 int GetItemCategory(MS2Ptr<CItemData> item) {
     if (item == NULL) return 0;
@@ -212,6 +225,62 @@ int GetItemCategory(MS2Ptr<CItemData> item) {
     }
     return 4;
 }
+#else   // MS2_GMS2
+// Search category of an item. The global client counts normal equipment as 2 (KMS 1), moves the
+// numbers from 29 on and has categories of its own for survival items (35) and pieces (37).
+// @gms 0x1402b8950 ?GetItemCategory@@YAHV?$MS2Ptr@VCItemData@@@@@Z
+int GetItemCategory(MS2Ptr<CItemData> item) {
+    if (item == NULL) return 0;
+    int id = item->GetItemId();
+    if (id == 0) return 0;
+    int type = item->GetType();
+    if (type == 4) {
+        int kind = FUN_1403ba790(id);
+        if (kind != 0) return kind;
+    }
+    if (item->IsSurvivalItem()) return 35;
+    if (item->IsPieceItem() && TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x104) == true) return 37;
+    switch (type) {
+    case 1:
+        if (item->IsBeautyItem()) return 8;
+        else if (item->HasSkinType()) return 25;
+        return 2;
+    case 3:
+        return 3;
+    case 5:
+        return 5;
+    case 6:
+        return 28;
+    case 9:
+        return 9;
+    case 13:
+    case 14:
+        return 26;
+    case 15:
+    case 19:
+        return 27;
+    case 17:
+        return 29;
+    case 16:
+        return 30;
+    case 11:
+        return 31;
+    case 21:
+        return 36;
+    case 18:
+        return 32;
+    case 20:
+        return 33;
+    case 7:
+        return 34;
+    case 12:
+        return 7;
+    }
+    if (item->FUN_14053cd50() || item->FUN_140344140()) return 7;     // type 0x17, subtype 0x14
+    if (item->FUN_140343ca0()) return 32;                             // subtype 2
+    return 4;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x1403BA950, GetItemCategory, 866, 0x66FD1FFD);
 
 // @0x1403bad30

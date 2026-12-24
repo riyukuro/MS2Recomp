@@ -20,6 +20,8 @@
 #include "ms2/ms2recover.h"
 #include "ms2/commonfiles/featuremanager.h"
 #include "ms2/client/ms2/skilldatatablecli.h"
+#include "ms2/placeholder/citem.h"
+#include "ms2/placeholder/citemdata.h"
 #include "ms2/placeholder/cskillsettable.h"   // C3: CSkillSet (CSkillSystem::GetSkillSet)
 //
 
@@ -35,6 +37,7 @@ public:
 #include "ms2/placeholder/chomeprivilege.h"
 #include "ms2/client/ms2/mypc.h"
 #include "ms2/placeholder/fittingdollpc.h"   // C3: PC::FUN_1409eee00
+class Unk_ItemEquipData : public CItemData {};                       // CItem::FUN_140527840's record (item.cpp)
 class Unk_JscPlayer;
 class Unk_AkoMyPC;
 template <> Unk_AkoMyPC* efd::DynamicCast<Unk_AkoMyPC, PCBase>(PCBase* Source);
@@ -109,7 +112,7 @@ int JobSystemCli::vfunc_2(unsigned nSkillId)
         return 0;
     if (GetSkillKind(spRow.get())->IsFree())
         return 1;
-    if (GetSkillKind(spRow.get())->IsEmotion())
+    if (GetSkillKind(spRow.get())->HasEmotion())
         return 1;
     MyPC* pPlayer = efd::DynamicCast<MyPC, PCBase>(m_pOwner);
     if (pPlayer != 0)
@@ -280,5 +283,38 @@ int JobSystemCli::FUN_140a6e640()
     if (GetJobGroupID() == 1)
         return 0;
     return GetJobGroupID();
+}
+
+// Whether the player can learn the skill of a skill book (item subtype 8): 0 yes, 1 the level is too low, 3 the job is
+// wrong, 4 the skill is known, 5 the book is expired, 6 only in a PC bang, 7 only for VIP, 8 only for the married,
+// 9 the book is not usable, 10 not a skill book.
+// @gms 0x14057d8b0 ?CheckSkillBook@JobSystemCli@@QEAAHV?$MS2Ptr@VCItem@@@@@Z
+int JobSystemCli::CheckSkillBook(MS2Ptr<CItem> spItem)
+{
+    if (m_pOwner == 0)
+        return 10;
+    MS2Ptr<CItemData> spData = spItem->GetData();
+    if (spData == 0)
+        return 10;
+    if (!spData->FUN_140343fa0())
+        return 10;
+    PC* pPC = reinterpret_cast<PC*>(m_pOwner);
+    if (!spData->limit.IsJobAllowed(pPC->GetJobGroupId()))
+        return 3;
+    if (pPC->vfunc_78() < spData->limit.levelLimit)
+        return 1;
+    if (!spItem->FUN_140528980())
+    {
+        if (spItem->IsExpired())
+            return 5;
+        return 9;
+    }
+    if (spItem->IsPCBangItem() != 0 && pPC->FUN_141658f30() == 0)
+        return 6;
+    if (spItem->FUN_140525db0() != 0 && pPC->IsVip() == 0)
+        return 7;
+    if (spItem->HasWeddingLimit() != 0 && !pPC->vfunc_146())
+        return 8;
+    return vfunc_2(spData->GetSkillId()) != 0 ? 4 : 0;
 }
 #endif  // MS2_GMS2

@@ -102,7 +102,7 @@ public:
 MS2_CHECK_SIZE(Unk_BSFee, 0x38);
 
 // The beauty shop's data (0xa8 bytes, ctor 0x1406e53e0, dtor 0x1406ef480; npcshopdata).
-class CBeautyShopDataCli
+class CBeautyShopDataCli /*GMS2 CBeautyShopDataCli : public CPtred*/
 {
 public:
     CBeautyShopDataCli();
@@ -112,7 +112,9 @@ public:
     void Read(CInPacket& packet);      // read the shop
 
     MS2_LAYOUT_FRIEND;
+#ifndef MS2_GMS2
     char m_pad_08[0x10];
+#endif  // !MS2_GMS2
     int m_18;                                   // +0x18 the sale event id
     int m_1c;                                   // +0x1c shop kind (1: hair)
     int m_20;                                   // +0x20 the beauty coupon item id (0: none)
@@ -120,7 +122,12 @@ public:
     int m_28;                                   // +0x28 the returned coupon item id
     int m_2c;                                   // +0x2c the coupon's event id
     unsigned char m_30;                         // +0x30 the page selects a style first (the exe reads it with movzx)
+#ifndef MS2_GMS2
     char m_pad_31[0x88 - 0x11];
+#else   // MS2_GMS2
+    Unk_BSFee m_38;                             // +0x38 the price
+    Unk_BSFee m_70;                             // +0x70 the recolor price
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CBeautyShopDataCli, 0xa8);
 MS2_CHECK_OFFSET(CBeautyShopDataCli, m_18, 0x18);

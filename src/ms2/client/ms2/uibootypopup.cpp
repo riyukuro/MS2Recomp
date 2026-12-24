@@ -42,7 +42,7 @@ void FUN_141b706a0(unsigned int, unsigned int*, unsigned int*, unsigned int*);  
 class CItemData : public CPtred
 {
 public:
-    char m_pad_18[0x1e0 - 0x18];
+    char m_pad_18[0x1e0 /*GMS2 0x2ac*/ - 0x18];
     int m_nEffectId;                    // +0x1e0
 };
 MS2_CHECK_OFFSET(CItemData, m_nEffectId, 0x1e0);

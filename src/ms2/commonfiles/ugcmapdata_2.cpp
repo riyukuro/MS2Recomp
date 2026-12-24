@@ -169,12 +169,22 @@
 #include "ms2/ms2recover.h"
 #include <atlcoll.h>
 #include <string>
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign/1:_Ptr
+// MS2_GMS2_LIB noinline ATL::CRBTree<unsigned, Unk_UGCMapPtr>::Find
+// MS2_GMS2_LIB noinline std::vector<int, std::allocator<int> >::operator=/1:const
+// MS2_GMS2_LIB noinline std::vector<unsigned, std::allocator<unsigned> >::operator=/1:const
+#include "ms2/placeholder/xmlattr.h"
+#endif  // MS2_GMS2
 class TiXmlElement;
+#ifndef MS2_GMS2
 class TiXmlElement   // C3: member view for the former free stand-ins
 {
 public:
     char const* Attribute(char const*) const;
 };
+#endif  // !MS2_GMS2
 CString Unk_ReadString(class Unk_XmlNode*, char const*, CString);   // C3: was FUN_14015f710
 
 class TiXmlElement;
@@ -212,8 +222,12 @@ Unk_UGCMapPtr GetUGCMap(int mapId) {
     Unk_UGCMapPtr value(0);
     if(mapId==0) return Unk_UGCMapPtr(0);
     {
+#ifndef MS2_GMS2
         Unk_LockGuard lock(s_lock);
         if(static_cast<int>(lock)) {} else if(s_cache.Lookup(mapId,value)) return value;
+#else   // MS2_GMS2
+        if(Unk_LockGuard lock=s_lock) {} else if(s_cache.Lookup(mapId,value)) return Unk_UGCMapPtr(value);
+#endif  // !MS2_GMS2
     }
     return LoadUGCMap(mapId);
 }
@@ -227,7 +241,7 @@ Unk_UGCMapPtr LoadUGCMap(unsigned mapId) {
     path.Format("./Data/Xml/UGCMap/%08d.xml",mapId);
     if(GetFileSystem()->FileExists(std::string(path))==0) return Unk_UGCMapPtr(0);
     TiXmlDocument document;
-    if(GetFileSystem()->LoadXmlFile(&document,path,0,false,false)==0) return Unk_UGCMapPtr(0);
+    if(GetFileSystem()->LoadXmlFile(&document,path,0,false,false /*GMS2 true*/)==0) return Unk_UGCMapPtr(0);
     Unk_UGCMapPtr value(new CUGCMapData);
     class TiXmlElement* root=((class TiXmlElement*)((class Unk_XmlNode*)(void*)(&document))->FirstChild("ugcmap"));
     if(root==0) {
@@ -294,10 +308,14 @@ Unk_UGCMapPtr LoadUGCMap(unsigned mapId) {
         value->floors[id]=floor;
     }
     {
+#ifndef MS2_GMS2
         Unk_LockGuard lock(s_lock);
         if(lock) {} else s_cache.SetAt(mapId,value);
+#else   // MS2_GMS2
+        if(Unk_LockGuard lock=s_lock) {} else s_cache.SetAt(mapId,value);
+#endif  // !MS2_GMS2
     }
-    return value;
+    return value /*GMS2 Unk_UGCMapPtr(value)*/;
 }
 #endif
 MS2_EMIT_CRT_MEMMOVE_S();

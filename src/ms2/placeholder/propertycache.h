@@ -32,6 +32,8 @@ MS2_CHECK_SIZE(Unk_PropertyCacheEntry, 0x18);
 #endif
 
 #ifdef MS2_GMS2
+#include <efd/AssetID.h>
+void FUN_140de8a40(egf::Entity* pEntity, unsigned nId, void* pValue);   // save the old asset id in the cache
 #ifndef MS2_GMS2_SKIP_PropertyCacheMap__op_index
 // Every user calls it: declared only, so that no unit expands it.
 template <>
@@ -53,24 +55,47 @@ public:
 
 #ifdef MS2_GMS2
     // The same two functions, for the places where the compiler expanded the setter together with the cache.
-    template<typename T>
+    typedef std::map<unsigned, Unk_PropertyCacheEntry, std::less<unsigned>,
+        efd::CustomAllocator<std::pair<const unsigned, Unk_PropertyCacheEntry> > > CacheMap;
+    // operator[] with its lookup and its insert expanded
+    static __forceinline std::pair<CacheMap::iterator, bool> FindOrAddHere(CacheMap& entries, const unsigned& key)
+    {
+        CacheMap::iterator it = entries.lower_bound(key);
+        if (it == entries.end() || key < it->first)
+            return std::pair<CacheMap::iterator, bool>(
+                entries.emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(key), std::tuple<>()), true);
+        return std::pair<CacheMap::iterator, bool>(it, false);
+    }
+    // bInsertHere: the insert of the map is expanded too, else operator[] is called.
+    template<typename T, bool bInsertHere = true>
     __forceinline void CachePropertyValueHere(egf::PropertyID propID, const T& data)
     {
         if (m_bCaching)
         {
-            if (m_mapCache.find(propID) == m_mapCache.end())
+            CacheMap::iterator itEnd = m_mapCache.end();
+            if (m_mapCache.find(propID) == itEnd)
             {
                 T kOld;
                 GetPropertyValueUnsafe(propID, &kOld, efd::GetClassIDFromType<T>());
-                m_mapCache[propID] = Unk_PropertyCacheEntry(propID, ::new T(kOld), efd::GetClassIDFromType<T>());
+                Unk_PropertyCacheEntry kNew(propID, ::new T(kOld), efd::GetClassIDFromType<T>());
+                if (bInsertHere)
+                    FindOrAddHere(m_mapCache, propID).first->second = kNew;
+                else
+                    m_mapCache[propID] = kNew;
             }
         }
     }
-    template<typename T>
+    template<typename T, bool bInsertHere = true>
     __forceinline void SetPropertyValueHere(egf::PropertyID propID, const T& data)
     {
-        CachePropertyValueHere<T>(propID, data);
+        CachePropertyValueHere<T, bInsertHere>(propID, data);
         SetPropertyValueUnsafe(propID, &data, efd::GetClassIDFromType<T>());
+    }
+    // The same for an asset id: its cache step is a function of its own.
+    __forceinline void SetAssetIdHere(egf::PropertyID propID, const efd::AssetID& data)
+    {
+        FUN_140de8a40(this, propID, (void*)&data);
+        SetPropertyValueUnsafe(propID, &data, efd::GetClassIDFromType<efd::AssetID>());
     }
 #endif  // MS2_GMS2
 

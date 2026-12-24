@@ -20,7 +20,7 @@ public:
 class Unk_GmConfig                                              // the game constants singleton
 {
 public:
-    char m_pad_00[0xcd70];
+    char m_pad_00[0xcd70 /*GMS2 0xcf60*/];
     Unk_GmGuideCfg m_guide;                                     // +0xcd70
 };
 #ifndef MS2_GMS2

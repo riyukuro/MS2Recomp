@@ -794,7 +794,8 @@ int CItemSocket::IsGemTradeable(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo>
 {
     if (spInfo != 0 && (spInfo->IsBound() || spInfo->IsLocked()))
         return false;
-    int nType = ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne(pGemData->GetItemId());
+    Unk_GmsItemRankTable* pRanks = (Unk_GmsItemRankTable*)gms2_g_143aab4f8;
+    int nType = pRanks->GetRankOrOne(pGemData->GetItemId());
     unsigned nFlags = CItemTransfer::ComputeRule(pGemData->limit.transferType, pGemData, nType);
     if (!HasFlags(nFlags, 4))
         return false;
@@ -834,9 +835,10 @@ int CItemSocket::FUN_1406224d0(CItemData* pGemData, MS2Ptr<TSocketGemStoneInfo> 
 {
     if (spInfo != 0 && (spInfo->IsBound() || spInfo->IsLocked()))
         return false;
-    int nType = ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne(pGemData->GetItemId());
+    Unk_GmsItemRankTable* pRanks = (Unk_GmsItemRankTable*)gms2_g_143aab4f8;
+    int nType = pRanks->GetRankOrOne(pGemData->GetItemId());
     unsigned nFlags = CItemTransfer::ComputeRule(pGemData->limit.transferType, pGemData, nType);
-    if (!HasFlags(nFlags, 4))
+    if (!HasFlags(nFlags, 2))
         return false;
     return true;
 }

@@ -564,7 +564,7 @@ int UIGuideEventArrow::vfunc_2(void* out)
     return 0;
 }
 // @0x14195dfa0
-void UIGuideEventArrow::IncrementUseCount() { m_useCount++; }
+void /*GMS2 __declspec(noinline) void*/ UIGuideEventArrow::IncrementUseCount() { m_useCount++; }
 // @0x14195dfc0
 void UIGuideEventArrow::DecrementUseCount()
 {

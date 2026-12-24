@@ -31,6 +31,7 @@
 class Unk_ColInfo
 {
 public:
+#ifndef MS2_GMS2
     int m_nShape;                       // +0x00
     int m_pad_04[3];
     float m_f10;                        // +0x10
@@ -38,10 +39,28 @@ public:
     float m_f18;                        // +0x18
     float m_f1c;                        // +0x1c
     Vector3 m_ptOffset;         // +0x20
+#else   // MS2_GMS2
+    // The layout of skill::Range (skillattackdata_gms2.h).
+    int m_nIncludeCaster;               // +0x00
+    int m_nShape;                       // +0x04
+    CString m_str08;                    // +0x08
+    float m_f10;                        // +0x10 distance
+    Vector3 m_ptOffset;                 // +0x14
+    Vector3 m_ptRangeOffset;            // +0x20
+    float m_fRotateZDegree;             // +0x2c
+    float m_f14;                        // +0x30 height
+    float m_f18;                        // +0x34 width
+    float m_f1c;                        // +0x38 end width
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_ColInfo, m_ptOffset, 0x20);
 
-class Unk_ColCfg { public: char m_pad[0x1a0]; int m_n1a0; };
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_OFFSET(Unk_ColInfo, m_ptOffset, 0x14);
+MS2_GMS2_CHECK_OFFSET(Unk_ColInfo, m_f1c, 0x38);
+#endif  // MS2_GMS2
+
+class Unk_ColCfg { public: char m_pad[0x1a0 /*GMS2 0x1a8*/]; int m_n1a0; };
 
 // A skill source: its shape description by (level, index), its id / level.
 class Unk_SkillSrc : public SkillLevelData
@@ -107,7 +126,11 @@ typedef CSkillCollisionManager::CollisionPtr CollisionPtr;
 // ---- CSkillCollisionManager ----
 
 // @0x141754490
+#ifndef MS2_GMS2
 CSkillCollisionManager::CSkillCollisionManager() : m_mapCache(10), m_mapActive(17, 0.75f, 0.25f, 2.25f, 10)
+#else   // MS2_GMS2
+CSkillCollisionManager::CSkillCollisionManager() : m_mapCache(10)   // the shapes of the range view are not kept here
+#endif  // !MS2_GMS2
 {
 }
 
@@ -216,6 +239,7 @@ CollisionPtr CSkillCollisionManager::GetCached(Unk_SkillSrc* pSrc, int nLevel, i
 // @0x141755010
 void CSkillCollisionManager::Tick()
 {
+#ifndef MS2_GMS2
     ATL::CAtlList<__int64> aExpired(10);
     for (POSITION pos = m_mapActive.GetStartPosition(); pos != 0; m_mapActive.GetNext(pos))
     {
@@ -231,10 +255,12 @@ void CSkillCollisionManager::Tick()
     {
         Remove(aExpired.GetAt(posExpired));
     }
+#endif  // !MS2_GMS2
     if (DAT_143ae95e0 != 0 || DAT_143ae95e1 != 0)
         reinterpret_cast<WorldService*>(reinterpret_cast<Unk_1403ed2d0*>(WorldService::GetInstance()))->FUN_141bc49c0();
 }
 
+#ifndef MS2_GMS2
 // @0x1417551b0
 CollisionPtr CSkillCollisionManager::Create(Unk_SkillSrc* pSrc, int nLevel, int nIndex, void* pUnused,
     float fZOffset)
@@ -396,6 +422,7 @@ void CSkillCollisionManager::Show(PCBase* pActor, MS2Ptr<AdditionalLevelData> sp
     spShape->m_n58 = GetTickCountMs2();
     TSingleton<CSkillCollisionManager>::GetInstance()->Add(spShape);
 }
+#endif  // !MS2_GMS2
 
 // An unreferenced identity function (11 bytes, `mov [rsp+8], rcx; mov rax, [rsp+8]; ret`) sits in front of the CRT
 // memmove_s copy (probably an ATL / std `this`-returning helper); kept alive through a constant pointer like memmove_s.

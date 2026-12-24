@@ -111,6 +111,20 @@ bool CNametagSymbolTable::s_bInit;
 #endif
 
 static NametagConditionType FUN_1406c67a0(const CStringA& str);
+
+#ifdef MS2_GMS2
+// The image keeps the attribute reader of this enum as a function of its own.
+// @gms 0x1403fbec0 ?ReadConditionType@@YAHPEAVTiXmlElement@@PEBDAEAW4NametagConditionType@@@Z
+static __declspec(noinline) int ReadConditionType(TiXmlElement* pElem, const char* pszName, NametagConditionType& eOut)
+{
+    CStringA str;
+    int nResult = XmlGetAttr(pElem, pszName, str);
+    if (nResult != 0)
+        return nResult;
+    eOut = FUN_1406c67a0(str);
+    return nResult;
+}
+#endif  // MS2_GMS2
 static CStringW GetAdventureLevelIcon(const CStringW& strIcon, unsigned short nValue);
 static CStringW GetSurvivalLevelIcon(const CStringW& strIcon, unsigned short nValue);
 
@@ -150,7 +164,11 @@ int CNametagSymbolTable::Load()
         CNametagSymbolDataPtr spData(new CNametagSymbolData);
         XmlGetAttr((class TiXmlElement*)(pNode), "id", reinterpret_cast<unsigned short&>(spData->m_nId));
         XmlGetAttr((class TiXmlElement*)(pNode), "icon", spData->m_strIcon);
+#ifndef MS2_GMS2
         XmlEnumName<NametagConditionType, FUN_1406c67a0>(pNode, "conditionType", spData->m_eCondition);
+#else   // MS2_GMS2
+        ReadConditionType(pNode, "conditionType", spData->m_eCondition);
+#endif  // !MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pNode), "code", reinterpret_cast<unsigned int&>(spData->m_nCode));
         XmlGetAttr((class TiXmlElement*)(pNode), "hideSymbol", reinterpret_cast<int&>(spData->m_nHideSymbol));
         XmlGetAttr((class TiXmlElement*)(pNode), "buffID", reinterpret_cast<unsigned int&>(spData->m_nBuffId));
@@ -309,6 +327,7 @@ CStringW CNametagSymbolTable::GetIcon(unsigned short nId, Unk_NametagActor* pAct
         return CStringW(L"");
     switch (spData->m_eCondition)
     {
+#ifndef MS2_GMS2
     case NAMETAG_CONDITION_TROPHY_POINT:
     {
         CStringW strIcon(spData->m_strIcon);
@@ -334,6 +353,33 @@ CStringW CNametagSymbolTable::GetIcon(unsigned short nId, Unk_NametagActor* pAct
         }
         return CStringW(L"");
     }
+#else   // MS2_GMS2
+    case NAMETAG_CONDITION_LEVEL:
+    {
+        unsigned short nLevel = pActor->vfunc_78();
+        for (unsigned __int64 nBase = 0x32; nBase <= 0x5a; nBase += 10)
+        {
+            if (nLevel >= nBase && nLevel < nBase + 10)
+                return StringFormat(L"level{0}", nBase);
+        }
+        return CStringW(L"");
+    }
+    case NAMETAG_CONDITION_TROPHY_POINT:
+    {
+        CStringW strIcon(spData->m_strIcon);
+        MS2Ptr<class CProxyGameObject> spChar = WorldService::GetInstance()->FindProxyObject(((class GameObject*)(class Unk_NametagActor*)(pActor))->GetObjectId());
+        if (reinterpret_cast<MS2Ptr<Unk_NametagChar>&>(spChar).get() != 0)
+        {
+            if (reinterpret_cast<MS2Ptr<Unk_NametagChar>&>(spChar)->m_score.Sum() < 2000)
+                strIcon += L"1000";
+            else if (reinterpret_cast<MS2Ptr<Unk_NametagChar>&>(spChar)->m_score.Sum() < 3000)
+                strIcon += L"2000";
+            else
+                strIcon += L"3000";
+        }
+        return strIcon;
+    }
+#endif  // !MS2_GMS2
     case NAMETAG_CONDITION_TENCENTVIP:
     {
         int nGrade = reinterpret_cast<PC*>(pActor)->FUN_141663080();

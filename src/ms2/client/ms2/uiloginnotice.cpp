@@ -13,6 +13,7 @@
 #include "ms2/placeholder/asbutton.h"
 
 #ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/ascriptbind_gms2.h"
 #endif  // MS2_GMS2
 

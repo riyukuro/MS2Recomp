@@ -29,6 +29,7 @@ public:
 #ifdef MS2_GMS2
     bool OnAskUseGamepad(int nButton, const CMsgBoxData& box);     // "use the gamepad?" answered
     bool OnNoGamepad(int nButton, const CMsgBoxData& box);         // "no gamepad connected" closed
+    void SetAskGamepad(int nAsk) { m_nAskGamepad = nAsk; }
 #endif  // MS2_GMS2
 
 private:

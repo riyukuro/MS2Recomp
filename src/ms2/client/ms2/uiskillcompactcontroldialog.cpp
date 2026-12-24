@@ -586,7 +586,9 @@ bool UISkillCompactControlDialog::OnRenameTabResult(int nResult, const CMsgBoxDa
             return 0;
         Unk_BlockList req(0x4ef6);
         req.Add(CString("renameTab"), CStringW(strText), 0);
+#ifndef MS2_GMS2
         req.SetEnabled(1);
+#endif  // !MS2_GMS2
         if (((class IClientPlatform*)((void*)GetClientPlatform()))->vfunc_37(&req) == 1)
             return RenameTab(CStringW(strText));
     }
@@ -631,7 +633,9 @@ bool UISkillCompactControlDialog::OnAddTabResult(int nResult, const CMsgBoxData&
             return 0;
         Unk_BlockList req(0x4ef6);
         req.Add(CString("AddTab"), CStringW(strText), 0);
+#ifndef MS2_GMS2
         req.SetEnabled(1);
+#endif  // !MS2_GMS2
         if (((class IClientPlatform*)((void*)GetClientPlatform()))->vfunc_37(&req) == 1)
             return AddTab(CStringW(strText));
     }
@@ -738,8 +742,12 @@ void UISkillCompactControlDialog::BuildSkillList(CStringW strTab)
         if (pPlayer == 0)
             return;
         Unk_CcSkillListPtr spSkills = CSkillCompactControlTable::GetJobSkills((Unk_CcJob)((class PC*)(class MyPC*)(pPlayer))->GetJobGroupId());
+#ifndef MS2_GMS2
         // The exe's null test is the out-of-line MS2Ptr<ASButtonBar>::IsNull (0x140fa3060), ICF-folded with the job skills' own.
         if (reinterpret_cast<const MS2Ptr<ASButtonBar>&>(spSkills).IsNull())
+#else   // MS2_GMS2
+        if (spSkills.get() == 0)
+#endif  // !MS2_GMS2
             return;
         ASArray arrSkills(2);
         std::set<unsigned> setLearned;
@@ -783,7 +791,7 @@ void UISkillCompactControlDialog::BuildSkillList(CStringW strTab)
             ASObj obj(2);
             obj.SetIntMember("disable", 1);
             obj.SetMemberUInt("skillID", nSkillId);
-            obj.SetStringMember("iconPath", CString(pRow->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/));
+            obj.SetStringMember /*GMS2 obj.PutString*/("iconPath", CString(pRow->m_strIcon /*GMS2 m_basic.m_ui.m_strIcon*/));
             obj.SetIntMember("selected", bSelected);
             arrSkills.PushObj(obj);
         }

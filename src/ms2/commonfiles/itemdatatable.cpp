@@ -269,7 +269,6 @@ bool CItemDataTable::s_bInit;
 #endif
 
 
-#ifndef MS2_GMS2
 // @0x140555a70
 CColorPaletteInfo::CColorPaletteInfo()
 {
@@ -311,7 +310,6 @@ bool CColorPaletteInfo::AddColor(MS2Ptr<ItemColorEx> spColor)
         m_spColorMap->SetAt(spColor->m_nColor, spColor);
     return true;
 }
-#endif  // !MS2_GMS2
 
 // @0x140555ce0
 CItemDataTable::CItemDataTable()
@@ -1267,6 +1265,15 @@ void CItemDataTable::InitItemTags()
     AddItemTag(ItemTagKey(7), "DungeonRewardTicketA");
     AddItemTag(ItemTagKey(8), "DungeonRewardTicketB");
     AddItemTag(ItemTagKey(9), "DungeonRewardTicketC");
+
+#ifdef MS2_GMS2
+    // Only here; every tag after them has a number four higher than in KMS.
+    AddItemTag(ItemTagKey(10), "DungeonRewardTypeA");
+    AddItemTag(ItemTagKey(11), "DungeonRewardTypeB");
+    AddItemTag(ItemTagKey(12), "DungeonRewardTypeC");
+    AddItemTag(ItemTagKey(13), "DungeonRewardTypeD");
+#define ItemTagKey(n) static_cast<enum ItemTagKey>((n) + 4)
+#endif  // MS2_GMS2
     AddItemTag(ItemTagKey(10), "air_taxi");
     AddItemTag(ItemTagKey(11), "air_taxi_advanced");
     AddItemTag(ItemTagKey(12), "beauty_face");
@@ -1478,6 +1485,8 @@ void CItemDataTable::InitItemTags()
     AddItemTag(ItemTagKey(217), "UGCMapOX");
     AddItemTag(ItemTagKey(218), "Enix");
     AddItemTag(ItemTagKey(219), "Eragonix");
+#else   // MS2_GMS2
+#undef ItemTagKey
 #endif  // !MS2_GMS2
 }
 
@@ -1673,7 +1682,7 @@ MS2Ptr<ItemColorRow> CItemDataTable::GetColor(ItemColorKey eColor)
 MS2Ptr<ItemColorRow> CItemDataTable::GetTypeColor(ItemColorKey eColor)
 {
     MS2Ptr<ItemColorRow> spColor(0);
-    if (m_mapTypeColor.Lookup(eColor, spColor))
+    if (m_mapTypeColor.Lookup(ItemTypeColorKey(eColor), spColor))
         return spColor;
     return 0;
 }
@@ -1718,6 +1727,8 @@ void CItemDataTable::Load()
     LoadGradePetNif(pRoot);
     LoadGradeEffect(pRoot);
     LoadTextColor(pRoot);
+    LoadColors(pRoot);
+    LoadTextures(pRoot);
     LoadWeaponSpeed(pRoot);
     LoadRevisionRatio(pRoot);
     LoadEnchant(pRoot);
@@ -1772,19 +1783,19 @@ void CItemDataTable::LoadDropItemAsset(TiXmlElement* pRoot)
         if ((const char*)strCenter != 0)
             FUN_14028d1a0(strCenter, (int*)&spEffect->unknown20);
         ATL::CAtlArray<float> values;
-        SplitFloats(p->Attribute("dropani"), values, " ");
+        SplitFloats(p->Attribute("dropani"), values, ",");
         if (values.GetCount() == 3)
             spEffect->dropAni = efd::Point3(values[0], values[1], values[2]);
         XmlGetAttr(p, "dropanispeed", spEffect->dropAniSpeed);
         values.RemoveAll();
-        SplitFloats(p->Attribute("beani"), values, " ");
+        SplitFloats(p->Attribute("beani"), values, ",");
         if (values.GetCount() == 3)
         {
             XmlGetAttr(p, "beanispeed", spEffect->beAniSpeed);
             spEffect->beAni = efd::Point3(values[0], values[1], values[2]);
         }
         values.RemoveAll();
-        SplitFloats(p->Attribute("getani"), values, " ");
+        SplitFloats(p->Attribute("getani"), values, ",");
         if (values.GetCount() == 3)
         {
             XmlGetAttr(p, "getanispeed", spEffect->getAniSpeed);
@@ -1793,7 +1804,7 @@ void CItemDataTable::LoadDropItemAsset(TiXmlElement* pRoot)
         XmlGetAttr(p, "bounceheight", spEffect->bounceHeight);
         XmlGetAttr(p, "bounceperiod", spEffect->bouncePeriod);
         values.RemoveAll();
-        SplitFloats(p->Attribute("translation"), values, " ");
+        SplitFloats(p->Attribute("translation"), values, ",");
         if (values.GetCount() == 3)
             spEffect->translation = efd::Point3(values[0], values[1], values[2]);
         spEffect->beEffect = p->Attribute("beeffect");
@@ -1830,7 +1841,7 @@ void CItemDataTable::LoadColors(TiXmlElement* pRoot)
         spColor->ch1 = FUN_14028c0d0(strColor);
         strColor = Unk_ReadString((Unk_XmlNode*)p, "ch2", "");
         spColor->ch2 = FUN_14028c0d0(strColor);
-        m_mapTypeColor.SetAt(ItemColorKey(nId), spColor);
+        m_mapTypeColor.SetAt(ItemTypeColorKey(nId), spColor);
     }
 }
 
@@ -1892,3 +1903,149 @@ void FUN_140583ea0()
 // MS2-PIN: ?FUN_140558e80@Unk_UgcTable@@QEAA?AUUnk_UgcRowPtr@@HV?$MS2Ptr@VCItemData@@@@V?$Delegate@$$A6A_NAEBVItemColorEx@@V?$MS2Ptr@VCItemData@@@@@Z@@@Z 0x140558e80
 // MS2-PIN: ?FUN_1405590e0@Unk_UgcTable@@QEAA?AUUnk_UgcRowPtr@@HPEAI0@Z 0x1405590e0
 #endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// The tables read beside the item rows: the pick and drop sounds and the colour palettes, both again when a file changed.
+// MS2_GMS2_LIB noinline ATL::CAtlMap<unsigned, MS2Ptr<ItemMaterialSound> >::RemoveAll
+extern CLockCriticalSection s_lockItem;                                     // 0x14203fbf0 (itemdata.cpp)
+extern ATL::CAtlMap<unsigned, MS2Ptr<ItemMaterialSound> > s_mapMaterialSound;   // 0x14203fc70
+extern CCacheData s_materialSoundFile;                                      // 0x14210c538
+extern ATL::CAtlArray<MS2Ptr<CCacheData> > s_paletteFiles;                  // 0x14210c560
+int FUN_1401d1320(CCacheData* pFile);                                       // the file is newer than the row
+template <class A> void Unk_FileLog(class CLogString*, int, int, const wchar_t*, const A&);
+
+// @gms 0x140349a40 ?LoadMaterialSoundTable@@YAHXZ
+int LoadMaterialSoundTable()
+{
+    if (Unk_LockGuard guard = s_lockItem) {} else
+    {
+        if (s_mapMaterialSound.GetCount() != 0 && FUN_1401d1320(&s_materialSoundFile) == 0)
+            return 1;
+        s_mapMaterialSound.RemoveAll();
+        CString strPath = GetXmlPath("Table", "uiMaterialSound.xml");
+        TiXmlDocument doc;
+        if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false) == 0)
+            return 0;
+        s_materialSoundFile.SetPath(strPath);
+        TiXmlElement* pRoot = reinterpret_cast<TiXmlElement*>(&doc)->FirstChildElement("ms2");
+        if (pRoot == 0)
+        {
+            // "the xml format is wrong"
+            Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
+            return 0;
+        }
+        for (TiXmlElement* pNode = pRoot->FirstChildElement("uiMaterial"); pNode != 0; pNode = pNode->NextSiblingElement("uiMaterial"))
+        {
+            int nId = 0;
+            XmlGetAttr(pNode, "id", nId);
+            MS2Ptr<ItemMaterialSound> spSound = new ItemMaterialSound;
+            spSound->name = pNode->Attribute("invenPickSound");
+            spSound->name20 = pNode->Attribute("invenDropSound");
+            s_mapMaterialSound.SetAt(nId, spSound);
+        }
+    }
+    return 1;
+}
+
+// @gms 0x140349dd0 ?LoadColorPalettes@@YAHXZ
+int LoadColorPalettes()
+{
+    if (CItemDataTable::m_mapPalette.GetCount() != 0)
+    {
+        bool bChanged = false;
+        for (size_t i = 0; i < s_paletteFiles.GetCount(); i++)
+        {
+            MS2Ptr<CCacheData> spFile = s_paletteFiles[i];
+            if (spFile.IsNull())
+                continue;
+            if (FUN_1401d1320(spFile.get()) != 0)
+            {
+                bChanged = true;
+                break;
+            }
+        }
+        if (!bChanged)
+            return 1;
+    }
+    if (Unk_LockGuard guard = s_lockItem) {} else
+    {
+        CItemDataTable::m_mapPalette.RemoveAll();
+        s_paletteFiles.RemoveAll();
+    }
+    CString strPath = GetXmlPath("Table", "colorPalette.xml");
+    LoadPaletteFile(strPath);
+    CString strAchievePath = GetXmlPath("Table", "colorPalette_achieve.xml");
+    LoadPaletteFile(strAchievePath);
+    return 1;
+}
+
+// @gms 0x14034a040 ?LoadPaletteFile@@YAHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int LoadPaletteFile(const CString& strPath)
+{
+    TiXmlDocument doc;
+    if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false) == 0)
+        return 0;
+    TiXmlElement* pRoot = reinterpret_cast<TiXmlElement*>(&doc)->FirstChildElement("ms2");
+    if (pRoot == 0)
+    {
+        // "the xml format is wrong"
+        Unk_FileLog(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
+        return 0;
+    }
+    if (Unk_LockGuard guard = s_lockItem) {} else
+    {
+        MS2Ptr<CCacheData> spFile = new CCacheData;
+        spFile->SetPath(strPath);
+        s_paletteFiles.Add(spFile);
+        for (TiXmlElement* pPalette = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("colorPalette")); pPalette != 0; pPalette = ((class TiXmlElement*)((class Unk_XmlNode*)(pPalette))->NextSibling("colorPalette")))
+        {
+            int nId = 0;
+            XmlGetAttr((class TiXmlElement*)(pPalette), "id", reinterpret_cast<unsigned int&>(reinterpret_cast<unsigned&>(nId)));
+            Unk_BmPtr<CColorPaletteInfo> spInfo(0);
+            if (CItemDataTable::m_mapPalette.Lookup(nId, spInfo))
+                spInfo->Clear();
+            else
+            {
+                Unk_BmPtr<CColorPaletteInfo> spNew = Unk_BmNewTag(0);
+                spInfo = spNew;
+            }
+            for (TiXmlElement* pColor = ((class TiXmlElement*)((class Unk_XmlNode*)(pPalette))->FirstChild("color")); pColor != 0; pColor = ((class TiXmlElement*)((class Unk_XmlNode*)(pColor))->NextSibling("color")))
+            {
+                CString str;
+                MS2Ptr<ItemColorEx> spColor(new ItemColorEx(nId));
+                str = Unk_ReadString((class Unk_XmlNode*)(pColor), "ch0", CString(""));
+                spColor->m_aValues[0] = Unk_ColorValue(ParseHexColor(str));
+                str = Unk_ReadString((class Unk_XmlNode*)(pColor), "ch1", CString(""));
+                spColor->m_aValues[1] = Unk_ColorValue(ParseHexColor(str));
+                str = Unk_ReadString((class Unk_XmlNode*)(pColor), "ch2", CString(""));
+                spColor->m_aValues[2] = Unk_ColorValue(ParseHexColor(str));
+                str = Unk_ReadString((class Unk_XmlNode*)(pColor), "palette", CString(""));
+                spColor->m_n38 = Unk_ColorValue(str.GetLength() > 0 ? ParseHexColor(str) : Unk_ConstColor(spColor->m_aValues[0]));
+                XmlQuery((class TiXmlElement*)(pColor), "show2color", spColor->m_bFlag);
+                XmlGetAttr((class TiXmlElement*)(pColor), "achieveID", reinterpret_cast<unsigned int&>(reinterpret_cast<unsigned&>(spColor->m_n24)));
+                XmlGetAttr((class TiXmlElement*)(pColor), "achieveGrade", reinterpret_cast<int&>(spColor->m_n28));
+                XmlGetAttr((class TiXmlElement*)(pColor), "stringKey", reinterpret_cast<unsigned int&>(reinterpret_cast<unsigned&>(spColor->m_n2c)));
+                XmlGetAttr((class TiXmlElement*)(pColor), "colorSN", reinterpret_cast<int&>(spColor->m_nColor));
+                str = Unk_ReadString((class Unk_XmlNode*)(pColor), "ch0_eye", CString(""));
+                spColor->m_n30 = Unk_ColorValue(ParseHexColor(str));
+                str = Unk_ReadString((class Unk_XmlNode*)(pColor), "ch2_eye", CString(""));
+                spColor->m_n34 = Unk_ColorValue(ParseHexColor(str));
+                spInfo->AddColor(spColor);
+            }
+            CItemDataTable::m_mapPalette.SetAt(nId, spInfo);
+        }
+    }
+    return 1;
+}
+
+// @gms 0x14034b1b0 ?ReloadColorPalettes@@YAHXZ
+int ReloadColorPalettes()
+{
+    if (Unk_LockGuard guard = s_lockItem) {} else
+    {
+        CItemDataTable::m_mapPalette.RemoveAll();
+        return LoadColorPalettes();
+    }
+    return 0;
+}
+#endif  // MS2_GMS2

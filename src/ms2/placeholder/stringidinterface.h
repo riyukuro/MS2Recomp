@@ -4,6 +4,12 @@
 #include <atlcoll.h>
 #include "ms2/ms2layout.h"
 class CInPacket;
+
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_STRINGID_DTOR
+#define MS2_GMS2_STRINGID_DTOR   // a unitdefs row gives __forceinline to a unit whose image expands it everywhere
+#endif
+#endif  // MS2_GMS2
 class StringIdInterfaceBase {
 public:
     StringIdInterfaceBase();                           // 0x14084ee20 (empty, filled by the packet reader 0x14084f390)
@@ -17,7 +23,7 @@ public:
 #ifndef MS2_GMS2
     virtual ~StringIdInterfaceBase();
 #else   // MS2_GMS2
-    virtual ~StringIdInterfaceBase() {}
+    virtual MS2_GMS2_STRINGID_DTOR ~StringIdInterfaceBase() {}
 #endif  // !MS2_GMS2
     int kind, id;
     ATL::CAtlArray<CStringW> arguments;
@@ -31,7 +37,7 @@ public:
 #ifndef MS2_GMS2
     virtual ~StringIdInterface(); // 1407ab030
 #else   // MS2_GMS2
-    virtual ~StringIdInterface() {}
+    virtual MS2_GMS2_STRINGID_DTOR ~StringIdInterface() {}
 #endif  // !MS2_GMS2
     CStringW FUN_141024e60();
 };

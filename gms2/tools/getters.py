@@ -41,7 +41,7 @@ SPECIAL = re.compile(r"\?GetInstance@\?\$TSingleton@[VU](\w+)@@@@SAPEA[VU]\1@@XZ
 
 def make():
     import gmatch as gm
-    import bytematch as BM
+    from objnames import BM
     ks, paired, exe, rows, special = gm.kms_symbols(), set(gm.pairs().values()), BM.Exe(gp.KEXE), [], set()
     for va, syms in sorted(ks.items()):
         b = None

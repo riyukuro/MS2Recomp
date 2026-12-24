@@ -270,7 +270,11 @@ class UIAvatarRidee : public UIAvatarBase
 {
 public:
     UIAvatarRidee();                                                // 0x1418bdeb0 (m_nKind stays 0)
+#ifndef MS2_GMS2
     UIAvatarRidee(MS2Ptr<CItemData> spData);                        // 0x1418bdf30
+#else   // MS2_GMS2
+    UIAvatarRidee(CItemData* pData);                                // the item data as a plain pointer
+#endif  // !MS2_GMS2
     UIAvatarRidee(MS2SvrPtr<CRideeData> spRow);                              // 0x1418bdfd0 (m_nKind stays 0)
     virtual ~UIAvatarRidee();                               // 0x1418be060 (scalar deleting 0x1418c1a00)
 

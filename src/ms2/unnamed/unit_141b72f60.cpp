@@ -15,6 +15,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 class UIVisualTrackerListDialog : public UIDialog
 {
 public:

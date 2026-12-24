@@ -17,3 +17,39 @@
 140846cd0	140f3ae40	expense reward window: close if open, show when the room exists
 14055e3b0	140a037d0	adds an amount to one record, called by the damage recorder
 1409cda60	1412646a0	the constructor of the game socket: its vtable, the three packet lists, the packet buffer; not that of the plain socket
+140b79680	14160bde0	arc between two points, called by ApplySyncBlock only
+140b79720	14160beb0	arc with width and scale, called by ApplySyncBlock only
+140b797c0	14160bf90	arc mover advance, called by CNpc::vfunc_53 only
+14095fe50	0	CDropItem::SetMutationStep, new in the global client; not the engine function it was paired with
+140c24940	141734930	potential ability packet; the KMS2 body is empty
+140ed9c20	141bca6d0	field property packet, its three modes expanded
+140c2af40	0	storm packet, new in the global client
+14075ecc0	140de8a40	sets one property value of an entity; the evidence pair is an engine function
+1405d1630	140b18700	club client manager, same code
+1405d00b0	140b17b00	club packet handler, same code
+1405d09b0	140b17f60	club packet handler, same code
+1405d07f0	140b17ec0	club packet handler, same code
+1405d0b70	140b18000	OnPacketClubRename, same code
+1405d04f0	140b17d80	OnPacketClubBuff, same code
+1405d0680	140b17e20	club packet handler, same code
+1405d0e30	140b18140	club packet handler, same code
+1405d0d20	140b180a0	OnPacketMemberRename, same code
+1405d02b0	140b17ba0	club packet handler, same code
+140adbd10	141430d30	key table, same code
+140ee4880	141bd5460	world service, same code
+140200430	140200a50	payload, same code
+1401ff830	1401ffca0	payload, same code
+1401fbef0	1401fb6b0	item compare packet, writer
+1401fbf30	1401fb700	item compare packet, reader
+1401fc360	1401fbd70	payload, same code, by order
+1401fc7b0	1401fc220	payload, same code, by order
+1401fd9d0	1401fd6e0	reader of the skill use packet
+1402007b0	140200c10	list of item colors, same code
+140cbda80	14185b520	trade item table, all items
+14055ddf0	140a03290	~CBattleRecordGroup, same code
+140a96960	1413b8a80	guild text, mode 0x3f
+140b5d430	141538060	CNetworkService
+140203010	140209510	COutPacketBuffer::CapturePacket, the packet test expanded
+140ed71f0	141bc8070	world service, same test and call, the slot differs
+140cc11e0	14185ec90	uid of the trade item in a slot
+1409e07a0	141281490	constructor of one entry table (called twice by the manager, 0x30 apart), not of the block of two

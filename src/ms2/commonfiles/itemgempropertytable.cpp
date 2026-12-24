@@ -70,6 +70,10 @@ bool CItemGemPropertyTable::Load()
 {
     LoadGems<CGemTombStoneData>(GetXmlPath("Table", "ItemGemProperty_tomb.xml"), "tomb");
     LoadGems<CGemSwimData>(GetXmlPath("Table", "ItemGemProperty_swim.xml"), "swim");
+
+#ifdef MS2_GMS2
+    LoadGems<CGemFishingData>(GetXmlPath("Table", "ItemGemProperty_fishing.xml"), "fishing");
+#endif  // MS2_GMS2
     LoadGems<CGemCharEffectData>(GetXmlPath("Table", "ItemGemProperty_charEffect.xml"), "charEffect");
     LoadGems<CGemEffectData>(GetXmlPath("Table", "ItemGemProperty_effect.xml"), "effect");
     SetInit(true);
@@ -79,8 +83,10 @@ bool CItemGemPropertyTable::Load()
 // @0x1405ac160
 MS2Ptr<CGemDataBase> CItemGemPropertyTable::GetGemData(int nGemId)
 {
+#ifndef MS2_GMS2
     GetItemGemPropertyTable()->ReloadIfChanged();
     CheckInit();
+#endif  // !MS2_GMS2
     if (m_gems.IsEmpty())
         return MS2Ptr<CGemDataBase>(0);
     MS2Ptr<CGemDataBase> spData(0);
@@ -271,6 +277,15 @@ bool CGemEffectData::vfunc_1(TiXmlElement* pElem)
     return true;
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x14036d2e0 ?vfunc_1@CGemFishingData@@UEAA_NPEAVTiXmlElement@@@Z
+bool CGemFishingData::vfunc_1(TiXmlElement* pElem)
+{
+    XmlGetAttr(pElem, "fishingRodID", reinterpret_cast<unsigned&>(m_nFishingRodId));
+    return true;
+}
+#endif  // MS2_GMS2
 // @0x1405af210
 CGemDataBase::CGemDataBase()
 {

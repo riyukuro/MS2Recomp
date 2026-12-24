@@ -81,6 +81,10 @@ extern Unk_Inventory g_143ab2a90;                             // the local playe
 
 UITalkCinematic* FindTalkCinematic(int nUiId);                      // an open dialog of an id
 UIBillDialog* FUN_140f0a350(int nUiId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIBillDialog*, FUN_140f0a350, UIBillDialog, int)
+#endif  // MS2_GMS2
 class Unk_WrUIManager { public: void FUN_141adc530(int nUiId); };   // open a dialog
 bool IsNightTime(__int64 nTime);                              // the time is at night
 CStringW FUN_1409404f0(__int64 n);                              // a number with digit grouping

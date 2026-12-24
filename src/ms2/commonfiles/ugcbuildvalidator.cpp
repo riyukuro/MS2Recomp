@@ -219,7 +219,7 @@ static __forceinline int UBV_CanStack(const Cube* pCube, CItemData* pItem, int n
 {
     unsigned nStack = pCube->FUN_1408b4e90(nIndoorMask);
     unsigned nMask = FUN_1408a0190(pItem->GetSubtype());
-    return (nMask & nStack) != 0;
+    return (nStack & nMask) != 0;
 }
 #endif  // MS2_GMS2
 // @0x140880790

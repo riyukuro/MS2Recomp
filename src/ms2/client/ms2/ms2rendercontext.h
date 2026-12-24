@@ -46,6 +46,7 @@ public:
     virtual ~MS2RenderContext();                                                         // 0x1414dac50, ??_G 0x1414dbb80
     virtual void Draw(efd::Float32 currentTime);                                         // 0x1414daca0
 
+#ifndef MS2_GMS2
     int CreateRecodeSurface();                    // 0x1414dafa0
     void ReleaseRecodeSurface();                   // 0x1414db5c0
     void EnableRecode();                           // 0x1414db710
@@ -60,7 +61,10 @@ public:
     Unk_SharedMemory* m_pFrameMemory;    // +0x88
     int m_nSerial;                       // +0x90
     IDirect3DSurface9* m_pCopySurface;   // +0x98
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(MS2RenderContext, 0xa0);
+MS2_CHECK_SIZE(MS2RenderContext, 0xa0 /*GMS2 0x78*/);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(MS2RenderContext, m_bRecode, 0x78);
 MS2_CHECK_OFFSET(MS2RenderContext, m_pCopySurface, 0x98);
+#endif  // !MS2_GMS2

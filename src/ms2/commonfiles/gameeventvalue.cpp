@@ -303,6 +303,12 @@ public:
 };
 #include "ms2/placeholder/clockcriticalsection.h"   // Unk_CriticalSectionLock (was a local lock view)
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned int, unsigned int, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, unsigned int> >, false> >::erase/1:_Keyval
+// The access by key as a call.
+template <> __declspec(noinline) unsigned int& std::map<unsigned int, unsigned int>::operator[](const unsigned int& _Keyval) { return _Try_emplace(_Keyval).first->second; }
+#endif  // MS2_GMS2
+
 #ifndef MS2_GMS2
 void FUN_140274fc0(CStringW& text, void* ids, const wchar_t* delims);   // C3: the definer's signature (0x140274fc0, commonstruct_wc.cpp): a CAtlArray<unsigned>*
 #else   // MS2_GMS2

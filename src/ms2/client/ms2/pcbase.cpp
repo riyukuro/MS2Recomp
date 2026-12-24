@@ -469,6 +469,7 @@ public:
     virtual ~CSplashDamageRecord();                                 // 0x14175b5f0
 };
 MS2_CHECK_SIZE(CSplashDamageRecord, 0xd8);
+#ifndef MS2_GMS2
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<CString>::Get() is 0x140298f80
 typedef Common::Constants::Value<CString> Unk_PCBaseConstStr;
 class Unk_PCBaseConstants
@@ -477,10 +478,10 @@ public:
     char m_pad_00[0x8350];
     Unk_PCBaseConstStr m_8350;                                      // +0x8350 the miss effect name
 };
-#ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #else   // MS2_GMS2
-namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#include "ms2/placeholder/clientconstants.h"
+class Unk_SingletonObj1;
 #endif  // !MS2_GMS2
 
 // A moving field object (platform; scenestategame.cpp/state.cpp); held by MS2Ptr, so a CPtred.
@@ -1244,7 +1245,7 @@ int PCBase::vfunc_57()
 // @0x14166c7e0
 int PCBase::vfunc_58()
 {
-    return 3;
+    return 3 /*GMS2 2*/;
 }
 
 // @0x14166c800
@@ -1454,6 +1455,17 @@ int PCBase::vfunc_65()
     return m_unk_160;
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x140bac7f0 ?gms_vfunc_65@PCBase@@UEAA_NXZ
+bool PCBase::gms_vfunc_65()
+{
+    bool bAtRest = NiPoint3::ZERO.x == m_pos98.x && NiPoint3::ZERO.y == m_pos98.y && NiPoint3::ZERO.z == m_pos98.z;
+    if (m_unk_150 != 0 && (m_unk_150->IsJumping() || m_unk_150->IsLift()))
+        return false;
+    return bAtRest;
+}
+#endif  // MS2_GMS2
 // @0x14166cef0
 void PCBase::vfunc_66(int n)
 {
@@ -2841,6 +2853,7 @@ float PCBase::vfunc_97()
 {
     float fRate = 1.0f;
     if (m_fScaleA8 != m_fScaleAC) {
+#ifndef MS2_GMS2
         if (m_fScaleAC / 2.0f > m_fScaleA8)
             fRate = 1.5f;
         else if (m_fScaleAC / 2.0f <= m_fScaleA8 && m_fScaleA8 < m_fScaleAC)
@@ -2849,6 +2862,16 @@ float PCBase::vfunc_97()
             fRate = 1.0f - (m_fScaleA8 - m_fScaleAC) / (m_fScaleAC * 2.0f);
         else if (m_fScaleAC * 2.0f < m_fScaleA8)
             fRate = 0.5f;
+#else   // MS2_GMS2
+        if (m_fScaleA8 < m_fScaleAC / 2.0f)
+            fRate = 1.5f;
+        else if (m_fScaleA8 >= m_fScaleAC / 2.0f && m_fScaleA8 < m_fScaleAC)
+            fRate = 2.0f - m_fScaleA8 / m_fScaleAC;
+        else if (m_fScaleA8 > m_fScaleAC && m_fScaleA8 <= m_fScaleAC * 2.0f)
+            fRate = 1.0f - (m_fScaleA8 - m_fScaleAC) / (m_fScaleAC * 2.0f);
+        else if (m_fScaleA8 > m_fScaleAC * 2.0f)
+            fRate = 0.5f;
+#endif  // !MS2_GMS2
     }
     return fRate;
 }
@@ -2920,7 +2943,7 @@ void PCBase::vfunc_100(MS2Ptr<CSkillRecord> spSkill, int n)
 #ifndef MS2_GMS2
         if (bKeep && ((class StateSkill*)(class State*)(pState))->GetSkillId() == spSkill->GetSkillId() && spSkill->m_sp30->m_b34) {
 #else   // MS2_GMS2
-        if (bKeep && spSkill->m_nId == ((class StateSkill*)(class State*)(pState))->GetSkillId() && spSkill->m_sp30->m_b34) {
+        if (bKeep && ((class StateSkill*)(class State*)(pState))->GetSkillId() == spSkill->m_nId && spSkill->m_sp30->m_b34) {
 #endif  // !MS2_GMS2
             MS2Ptr<CSkillRecord> spCur = static_cast<Unk_PCBaseSkillState*>(pState)->GetRecord();
             if (spCur.get()) {
@@ -3749,10 +3772,17 @@ void PCBase::vfunc_121(MS2Ptr<RideOffAction> spAction)
     SetTargetYaw(kDir.z);
     NiAVObject* pNode = FUN_141b6ef70(GetEntityID());
     if (pNode != 0) {
+#ifndef MS2_GMS2
         NiMatrix3 kRot;
         EulerToMatrix(reinterpret_cast<const efd::Point3&>(kDir), kRot);
         pNode->SetTranslate(static_cast<const efd::Point3&>(kPos));
         pNode->SetRotate(kRot);
+#else   // MS2_GMS2
+        efd::Matrix3 kRot;
+        EulerToMatrix(reinterpret_cast<const efd::Point3&>(kDir), reinterpret_cast<NiMatrix3&>(kRot));
+        pNode->SetTranslate(static_cast<const efd::Point3&>(kPos));
+        pNode->SetRotate(kRot);
+#endif  // !MS2_GMS2
     }
     efd::Point3 kRideePos = m_spB10->FUN_141676020();
     auto pRideeObj = WorldService::GetInstance()->FindObjectByEntityId(m_spB10->GetEntityID());
@@ -4313,7 +4343,7 @@ void PCBase::FUN_141671c20(MS2Ptr<CDamageRecord> spRecord)
     Unk_PCBaseSkillLevel* pLevel = reinterpret_cast<Unk_PCBaseSkillLevel*>(spRecord->GetAttackData());
     if (pLevel == 0)
         return;
-    if (((SkillDamage*)(Unk_PCBaseSkillFlag*)&(pLevel->m_168))->HasDamage() != 0 /*GMS2 0 || ((skill::PetTaming*)((char*)pLevel + 0x25c))->HasPoint() != 0*/) {
+    if (((SkillDamage*)(Unk_PCBaseSkillFlag*)&(pLevel->m_168))->HasDamage() != 0) {
         if (WorldService::GetInstance()->IsOutsideSightRange((Vector3*)&(const NiPoint3&)vfunc_18()))
             return;
         unsigned int nCount = spRecord->m_arrDamage.GetCount();
@@ -4334,12 +4364,20 @@ void PCBase::FUN_141671c20(MS2Ptr<CDamageRecord> spRecord)
 #endif  // !MS2_GMS2
         }
     }
+#ifndef MS2_GMS2
     else if (reinterpret_cast<SkillData*>(spRecord->GetSkillData())->GetMainType() == 0x12) {
+#else   // MS2_GMS2
+    else if (((skill::PetTaming*)((char*)pLevel + 0x25c))->HasPoint() != 0) {
+#endif  // !MS2_GMS2
         for (unsigned int i = 0; i < spRecord->m_arrDamage.GetCount(); i++) {
             int nType = spRecord->m_arrTypes[i];
             if (nType == 2) {
                 NoticeMessage kQuery;   // C3: was Unk_PCBaseFxQuery
+#ifndef MS2_GMS2
                 ((Unk_PCBaseFxQuery&)(kQuery)).m_strName = *((class Unk_PCBaseConstants*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_8350.Get();
+#else   // MS2_GMS2
+                ((Unk_PCBaseFxQuery&)(kQuery)).m_strName = *Client::Constants::GetInstance()->PetTamingAttackMissEffect.Get();
+#endif  // !MS2_GMS2
                 ((Unk_PCBaseFxQuery&)(kQuery)).m_nPlayer = 0;
                 ((NoticeMessage*)(Unk_PCBaseFxQuery*)&(((Unk_PCBaseFxQuery&)(kQuery))))->SetActor(GetObjectId());
                 ((CEffectService*)(Unk_PCBaseFxMgr*)(reinterpret_cast<Unk_PCBaseFxMgr*>(TSingleton<CEffectService>::GetInstance())))->InsertEffect(*(Unk_EffectTarget*)(Unk_PCBaseFxQuery*)(&((Unk_PCBaseFxQuery&)(kQuery))));
@@ -4374,7 +4412,7 @@ void PCBase::OnSplashDamageRecord(MS2Ptr<CSplashDamageRecord> spRecord)
     Unk_PCBaseSkillLevel* pLevel = reinterpret_cast<Unk_PCBaseSkillLevel*>(spRecord->GetAttackData());
     if (pLevel == 0)
         return;
-    if (((SkillDamage*)(Unk_PCBaseSkillFlag*)&(pLevel->m_168))->HasDamage() != 0 /*GMS2 0 || ((skill::PetTaming*)((char*)pLevel + 0x25c))->HasPoint() != 0*/) {
+    if (((SkillDamage*)(Unk_PCBaseSkillFlag*)&(pLevel->m_168))->HasDamage() != 0) {
         if (WorldService::GetInstance()->IsOutsideSightRange((Vector3*)&(const NiPoint3&)vfunc_18()))
             return;
         __int64 nTotal = 0;
@@ -4395,12 +4433,20 @@ void PCBase::OnSplashDamageRecord(MS2Ptr<CSplashDamageRecord> spRecord)
 #endif  // !MS2_GMS2
         }
     }
+#ifndef MS2_GMS2
     else if (reinterpret_cast<SkillData*>(spRecord->GetSkillData())->GetMainType() == 0x12) {
+#else   // MS2_GMS2
+    else if (((skill::PetTaming*)((char*)pLevel + 0x25c))->HasPoint() != 0) {
+#endif  // !MS2_GMS2
         for (unsigned int i = 0; i < spRecord->m_arrDamage.GetCount(); i++) {
             int nType = spRecord->m_arrTypes[i];
             if (nType == 2) {
                 NoticeMessage kQuery;   // C3: was Unk_PCBaseFxQuery
+#ifndef MS2_GMS2
                 ((Unk_PCBaseFxQuery&)(kQuery)).m_strName = *((class Unk_PCBaseConstants*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_8350.Get();
+#else   // MS2_GMS2
+                ((Unk_PCBaseFxQuery&)(kQuery)).m_strName = *Client::Constants::GetInstance()->PetTamingAttackMissEffect.Get();
+#endif  // !MS2_GMS2
                 ((Unk_PCBaseFxQuery&)(kQuery)).m_nPlayer = 0;
                 ((NoticeMessage*)(Unk_PCBaseFxQuery*)&(((Unk_PCBaseFxQuery&)(kQuery))))->SetActor(GetObjectId());
                 ((CEffectService*)(Unk_PCBaseFxMgr*)(reinterpret_cast<Unk_PCBaseFxMgr*>(TSingleton<CEffectService>::GetInstance())))->InsertEffect(*(Unk_EffectTarget*)(Unk_PCBaseFxQuery*)(&((Unk_PCBaseFxQuery&)(kQuery))));
@@ -4640,7 +4686,12 @@ void PCBase::vfunc_106(const efd::Point3& kMove, double dTime, int nFlags)
 MS2_REPLACE_METHOD(0x141674750, PCBase, vfunc_106, 577, 0x913C575A);
 
 // @0x141674ef0
+#ifndef MS2_GMS2
 bool PCBase::FUN_141674ef0(const CEffectDummy& kDummy)
+#else   // MS2_GMS2
+// @gms 0x140bb2e40 ?FUN_141674ef0@PCBase@@QEAAHAEBVCEffectDummy@@@Z
+int PCBase::FUN_141674ef0(const CEffectDummy& kDummy)
+#endif  // !MS2_GMS2
 {
     NiNode* pRoot = NiDynamicCast(NiNode, FUN_141b6efc0(reinterpret_cast<egf::Entity*>(GetEntity())));
     if (pRoot == 0)
@@ -4654,6 +4705,10 @@ bool PCBase::FUN_141674ef0(const CEffectDummy& kDummy)
 #ifndef MS2_GMS2
         Unk_ItemDataLog<CString, CString>(GetLogString(), 1, 0x13, L"EffectDummy의 부모를 찾을 수 없습니다.effectDummy[{0}] - [{1}] ",
                                        kDummy.GetName(), kDummy.GetParentNode());
+#else   // MS2_GMS2
+        // "The parent of the EffectDummy cannot be found."
+        Unk_ItemDataLog<CString, CString>(GetLogString(), 1, 0x13, L"EffectDummy\uc758 \ubd80\ubaa8\ub97c \ucc3e\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4.effectDummy[{0}] - [{1}] ",
+                        kDummy.GetName(), kDummy.GetParentNode());
 #endif  // !MS2_GMS2
         return false;
     }
@@ -4796,11 +4851,9 @@ void PCBase::SendFallDamage()
 #ifndef MS2_GMS2
             Unk_PCBaseFallDamage kFall;
             kFall.m_fHeight = fHeight;
-#else   // MS2_GMS2
-            float fFall = fHeight;
 #endif  // !MS2_GMS2
             COutPacket kPacket(static_cast<int>(SendOp::StateFallDamage), 0);
-            WriteFallDamageHeight(reinterpret_cast<unsigned char*>(&kFall /*GMS2 fFall*/), kPacket);
+            WriteFallDamageHeight(reinterpret_cast<unsigned char*>(&kFall /*GMS2 fHeight*/), kPacket);
             FUN_140710590(kPacket);
         }
     }

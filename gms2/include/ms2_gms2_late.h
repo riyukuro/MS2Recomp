@@ -819,20 +819,18 @@ inline void FUN_140a0b1f0(const NiMatrix3& kRot, efd::Point3& kEuler)
 #if defined(MS2_GMS2_LATE_Ceil) && !defined(MS2_GMS2_GIVEN_Ceil)
 #define MS2_GMS2_GIVEN_Ceil
 #ifndef MS2_GMS2_SKIP_Ceil
-extern "C" float (__cdecl* __imp_ceilf)(float);
 inline float Ceil(float f)
 {
-    return __imp_ceilf(f);
+    return ceilf(f);   // expanded in the image
 }
 #endif
 #endif
 #if defined(MS2_GMS2_LATE_Floor) && !defined(MS2_GMS2_GIVEN_Floor)
 #define MS2_GMS2_GIVEN_Floor
 #ifndef MS2_GMS2_SKIP_Floor
-extern "C" float (__cdecl* __imp_floorf)(float);
 inline float Floor(float f)
 {
-    return __imp_floorf(f);
+    return floorf(f);   // expanded in the image
 }
 #endif
 #endif

@@ -129,7 +129,7 @@ UISwfEntityManager* GetUISwfEntityManager();
 void* FUN_14025e7c0();   // C3: was FUN_14025e7c0
 UITalkCinematic* FindTalkCinematic(int nId);
 
-class Unk_TcSettings { public: char m_pad[0xe0f8]; };
+class Unk_TcSettings { public: char m_pad[0xe0f8 /*GMS2 0xe3a0*/]; };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 class CFeatureManager   // C3: member view for the former free stand-ins
@@ -590,6 +590,7 @@ int UITalkCinematic::GetLoaded() { return m_nLoaded; }
 void UITalkCinematic::FUN_141b1bfe0(ASObj& rPage, const CCinematicContent* pContent)
 {
     ASObj illust(2);
+#ifndef MS2_GMS2
     if (TSingleton<UITalkManager>::GetInstance()->FUN_141b213c0() != 0)
     {
         if (TSingleton<CUIService>::GetInstance()->IsDialogClosed((eUIClassID)0x4e89) == 0)
@@ -604,6 +605,7 @@ void UITalkCinematic::FUN_141b1bfe0(ASObj& rPage, const CCinematicContent* pCont
             }
         }
     }
+#endif  // !MS2_GMS2
     if (pContent == 0)
         return;
     if (pContent->m_leftIllust.GetLength() != 0 || pContent->m_rightIllust.GetLength() != 0)
@@ -911,6 +913,8 @@ class UICutSceneMovie { public: void PlayScene(int nSceneId, CString strPath); }
 
 #ifdef MS2_GMS2
 MS2_GMS2_FIND_UI(UICutSceneMovie*, FindCutSceneMovie, UICutSceneMovie, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_SSGGetDialog, T, int)
+template <class T> MS2_GMS2_FIND_UI(T*, FindDTDialog, T, int)
 MS2_GMS2_FIND_UI(UIWeddingHallReservationDialog*, GetWeddingHallReservationDialog, UIWeddingHallReservationDialog, int)
 #endif  // MS2_GMS2
 CString FUN_14016a600(const wchar_t* pw, int n);
@@ -935,6 +939,20 @@ int FUN_140855cd0(unsigned char nFlags);
 int GetTalkButtonSet(Unk_ScriptPtr<CTalkScript> spScript, int nFlags, int nNpc, int nPage);
 #include "ms2/commonfiles/scriptptr.h"
 template <class T> T* Unk_GaGetUIByName(const CString& strDialog);   // the dialog of a name
+
+#ifdef MS2_GMS2
+template <>
+__forceinline UIDialog* Unk_GaGetUIByName<UIDialog>(const CString& strDialog)
+{
+    CUIService* pService = TSingleton<CUIService>::GetInstance();
+    if (pService == 0)
+        return 0;
+    MS2Ptr<UIObject> spObject = pService->FindObjectByName(strDialog);
+    if (spObject != 0)
+        return dynamic_cast<UIDialog*>(spObject.get());
+    return 0;
+}
+#endif  // MS2_GMS2
 
 // @0x141b1da80
 Unk_TalkIdState::Unk_TalkIdState()

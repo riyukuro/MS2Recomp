@@ -85,7 +85,7 @@ struct Unk_BuddyResponse {
 #ifndef MS2_GMS2
     unsigned char protocol; __int64 unknown08,id; CStringW name,memo; unsigned char flag; int result; __int64 unknown30;
 #else   // MS2_GMS2
-    unsigned char protocol; int unknown08,unknown0c; __int64 id; CStringW name,memo; unsigned char flag; int result; __int64 unknown30;
+    unsigned char protocol; int unknown04; int unknown08,unknown0c; __int64 id; CStringW name,memo; unsigned char flag; int result; __int64 unknown30;
 #endif  // !MS2_GMS2
 };
 class CBuddyManager : public TSingleton<CBuddyManager> {

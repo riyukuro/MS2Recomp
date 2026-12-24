@@ -129,6 +129,11 @@ CString UIItemPetStudyDialog::GetTypeName()
     return "ItemPetStudyDialog";
 }
 
+#ifdef MS2_GMS2
+// astooltip.cpp: the effect lines of a pet study book
+void GetPetStudyOptions(ATL::CAtlArray<CStringW>& options, MS2Ptr<CItemData> spData, unsigned short nPetLevel);
+#endif  // MS2_GMS2
+
 // @0x140e54e40
 void UIItemPetStudyDialog::OnLoadComplete()
 {
@@ -150,8 +155,16 @@ void UIItemPetStudyDialog::OnLoadComplete()
     ASObj obj(2);
     obj.SetStringMember("bindID", CString(m_strSlot));
     ((class AScript&)(obj)).SetWStringMember("itemName", m_spBox->FUN_140527b10());
+#ifndef MS2_GMS2
     CStringW strOption;
     ATL::CAtlArray<CStringW> unused;
+#else   // MS2_GMS2
+    CStringW strOption;
+    ATL::CAtlArray<CStringW> options;
+    GetPetStudyOptions(options, MS2Ptr<CItemData>(reinterpret_cast<CItemData*>(m_spBox->GetData())), 0);
+    for (unsigned i = 0; i < options.GetCount(); i++)
+        strOption.Append(StringFormat(L"{0}\n", options[i]));
+#endif  // !MS2_GMS2
     ((class AScript&)(obj)).SetWStringMember("optionText", CStringW(strOption));
     m_30->Invoke("setData", obj);
 }
@@ -258,7 +271,12 @@ int UIItemPetStudyDialog::FUN_140e55a40(MS2Ptr<CItem> spPet, int bMessage)
             ShowSystemNotice(GetStringCommonByKey(L"s_pet_study_dialog_invalid_item"), 1, 0);
         return 0;
     }
+#ifndef MS2_GMS2
     MS2Ptr<CPetData> spRow = TSingleton<CPetDataTable>::GetInstance()->Find(reinterpret_cast<CItemData*>(spPet->GetData())->GetPetId());
+#else   // MS2_GMS2
+    CPetDataTable* pTable = TSingleton<CPetDataTable>::GetInstance();
+    MS2Ptr<CPetData> spRow = pTable->Find(reinterpret_cast<CItemData*>(spPet->GetData())->GetPetId());
+#endif  // !MS2_GMS2
     if (spRow == 0)
     {
         if (bMessage != 0)

@@ -44,3 +44,26 @@
 140c36d80	14175a960	the hit effect (damage +0x18), slot 2 of the table
 140c36e30	14175aa50	the remain effect (damage +0x20), slot 3 of the table
 140703620	140d20350	registered for the keys SuperWorldChat and WeddingChat in both images; 1407034c0 is the survival scan item
+140502d00	14096c740	stop the keep effect, then a jump to 140502d70
+140502d70	14096c7a0	plays the keep effect (member +0xba0 of the row)
+1405039a0	14096db40	the require skill test, also expanded in the update
+14096c0f0	1411a7000	the registered light handler, the attach function is expanded in it
+1405190f0	1409a38d0	ApplyEffect::Initialize: the outer glow processor constructor and the four option functions are expanded in it
+14051a930	1409a4f40	the screen ratio with a scale, called by the visual effect dialog
+14051a9d0	1409a5080	the render information of the field, also expanded in Initialize
+140c41ae0	1417687e0	one recharge use comes back when its cooldown ends
+140c41fe0	141768bd0	CanUseRechargeSkill
+140c3d930	141764a80	CSkillSystem::Init with ApplySkillSet expanded
+140b9f530	0	GMS2 only slot 66 of PC
+14096c480	1411a7420	the second light handler (no reference left), the attach function is expanded in it
+14096c5e0	1411a74a0	AttachEntityLight
+14096c7b0	1411a7760	GetGroupEffects
+14047c7f0	140836250	the writer of the state request
+14047c940	140836540	the reader of the state request with the tick
+1412d75d0	1422c8430	ASFunction constructor (the handler context constructor is expanded in it)
+140d47610	1419374c0	UIGameMenuDialog::vfunc_5, same slot of the class table
+140d47900	1419378d0	UIGameMenuDialog::vfunc_33, same slot of the class table
+140b51230	141521650	MyPC::vfunc_108, same slot of the class table
+140687a50	140c608f0	LapenshardSystemTabContents::vfunc_11, same slot of the class table
+140392270	1406176e0	ApplyOptionBase::vfunc_1, same slot of the class table
+140dad790	1419e0160	UILoadingProgress::vfunc_3, same slot of the class table

@@ -45,6 +45,15 @@ class Unk_SSGNpc : public PCBase
 {
 public:
 };
+
+#ifdef MS2_GMS2
+// notifychangebuff.h only declares it; the image has the release expanded here
+template <> __forceinline efd::SmartPointer<Unk_SSGNpc>::~SmartPointer()
+{
+    if (m_pObject)
+        m_pObject->DecRefCount();
+}
+#endif  // MS2_GMS2
 class CLiftableObject : public CPtred
 {
 public:

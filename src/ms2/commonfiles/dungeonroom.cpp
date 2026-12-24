@@ -582,6 +582,15 @@ bool DungeonRoom::HasEnterRequirement()
 }
 MS2_REPLACE_METHOD(0x14031DE80, DungeonRoom, HasEnterRequirement, 120, 0x2760FAFF);
 
+#ifdef MS2_GMS2
+// The feature of the room is on and the room has an id.
+// @gms 0x140281870 ?IsAvailable@DungeonRoom@@QEAA_NXZ
+bool DungeonRoom::IsAvailable()
+{
+    return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(m_20) && m_dungeonRoomID != 0;
+}
+#endif  // MS2_GMS2
+
 // @0x14031df00
 unsigned DungeonRoom::GetLobbyFieldID()
 {
@@ -601,18 +610,26 @@ MS2_REPLACE_METHOD(0x14031DF20, DungeonRoom, GetFirstFieldID, 67, 0xB0309514);
 // @0x14031df70
 int DungeonRoom::GetLimitType()
 {
+#ifndef MS2_GMS2
     if (m_limitEnter)
         return 2;
     return 1;
+#else   // MS2_GMS2
+    return m_limitEnter;   // "playType": 0 nothing, 1 the rewards, 2 the entries
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14031DF70, DungeonRoom, GetLimitType, 31, 0x7E625B46);
 
 // @0x14031dfa0
 int DungeonRoom::GetCooldownType()
 {
+#ifndef MS2_GMS2
     if (m_cooldownValue == 0)
         return 2;
     return 1;
+#else   // MS2_GMS2
+    return m_cooldownType;   // an attribute of its own: 1 dayOfWeeks, 2 nextDay
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14031DFA0, DungeonRoom, GetCooldownType, 29, 0x1F7BD1B6);
 
@@ -724,7 +741,13 @@ int DungeonRoom::GetCouponMaxExtraCount()
 // @0x14031e380
 void DungeonRoom::GetRewardDropBoxIds(std::vector<unsigned>& out)
 {
+#ifndef MS2_GMS2
     AppendTo(m_rewardDropBoxIds, out);
+#else   // MS2_GMS2
+    // without the second limited list
+    AppendTo(m_rewardLimitedDropBoxIds, out);
+    AppendTo(m_rewardUnlimitedDropBoxIds, out);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14031E380, DungeonRoom, GetRewardDropBoxIds, 43, 0xE46707CA);
 
@@ -1446,6 +1469,11 @@ void DungeonRoomTable::GetBossRankingRooms(ATL::CAtlList<DungeonRoomPtr>& out, D
         DungeonRoomPtr pRoom = it->second;
         if (pRoom == 0)
             continue;
+
+#ifdef MS2_GMS2
+        if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(pRoom->m_20))
+            continue;
+#endif  // MS2_GMS2
         if (pRoom->m_bossRanking != 0 && pRoom->m_groupType == nGroup)
         {
             BOOL bInserted = FALSE;

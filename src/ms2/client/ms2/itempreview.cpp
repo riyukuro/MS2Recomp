@@ -341,6 +341,7 @@ void ItemPreview::FUN_140d3d0d0(void* p1, TPtr<Unk_UISwfEntity_25> spTarget, voi
                 MS2Ptr<CItemData> spData = FUN_14053f870(m_items[i]->GetItemId());
                 if (spData == 0)
                     return;
+#ifndef MS2_GMS2
                 bool bDefault = false;
                 if (IsPackageItem(spData))
                 {
@@ -348,6 +349,7 @@ void ItemPreview::FUN_140d3d0d0(void* p1, TPtr<Unk_UISwfEntity_25> spTarget, voi
                             &m_spPackageData, &bDefault))
                         ClearPackageData();
                 }
+#endif  // !MS2_GMS2
                 ApplyItemToAvatar(m_items[i]);
             }
         }
@@ -382,11 +384,16 @@ void ItemPreview::SetupCameraForItem(MS2Ptr<CItem> spItem)
     MS2Ptr<CItemData> spData = spItemData;
     if (IsPackageItem(spItemData))
         spData = m_spData;
+#ifndef MS2_GMS2
     if (spData == 0)
         return;
 
-    int /*GMS2 const CString&*/ nModelType = spData->GetModelOrEmpty()->GetFirstGroupType /*GMS2 GetFirstGroupName*/();
-    if (nModelType /*GMS2 (nModelType.Compare("") != 0)*/ != 0 && spData->FUN_14053cbc0())
+    int nModelType = spData->GetModelOrEmpty()->GetFirstGroupType();
+    if (nModelType != 0 && spData->FUN_14053cbc0())
+#else   // MS2_GMS2
+    CStringA nModelType = spData->GetModelOrEmpty()->GetFirstGroupName();
+    if (!nModelType.IsEmpty() && spData->FUN_14053cbc0())
+#endif  // !MS2_GMS2
         m_spAvatar->vfunc_19(FUN_141b48480(1, nModelType), 0);
     else if (spData->IsInstallItem())
     {
@@ -607,7 +614,11 @@ void ItemPreview::ApplyItemToAvatar(MS2Ptr<CItem> spItem)
     if (pAvatar)
     {
         if (spData->IsSkillItem())
+#ifndef MS2_GMS2
             pAvatar->FUN_1418bced0(spData);
+#else   // MS2_GMS2
+            pAvatar->FUN_1418bcf60(spData->GetSkillId(), 1);
+#endif  // !MS2_GMS2
         else if (spData->FUN_14053ce40())
             pAvatar->FUN_1418bce80(spData->GetSkillId());
         else if (spData->FUN_14053cd50())
@@ -665,7 +676,11 @@ void ItemPreview::ApplyToPCAvatar(MS2Ptr<CItemData> spData, MS2Ptr<CItem> spItem
     if (pAvatar)
     {
         if (spData->IsSkillItem())
+#ifndef MS2_GMS2
             pAvatar->FUN_1418bced0(spData);
+#else   // MS2_GMS2
+            pAvatar->FUN_1418bcf60(spData->GetSkillId(), 1);
+#endif  // !MS2_GMS2
         else if (spData->FUN_14053ce40())
             pAvatar->FUN_1418bce80(spData->GetSkillId());
         else if (spData->FUN_14053cd50())
@@ -714,8 +729,13 @@ bool ItemPreview::TryOnItem(MS2Ptr<CItem> spItem)
     {
         m_spPreview->SetItemUid(GenerateUniqueId());
         m_spPreview->SetObjectId(GetAvatarObjectId());
+#ifndef MS2_GMS2
         ApplyItemToAvatar(m_spPreview);
         AddWornItem(m_spPreview);
+#else   // MS2_GMS2
+        AddWornItem(m_spPreview);
+        ApplyItemToAvatar(m_spPreview);
+#endif  // !MS2_GMS2
         spItem->SetItemUid(m_spPreview->GetItemUid());
         spItem->SetObjectId(GetAvatarObjectId());
     }

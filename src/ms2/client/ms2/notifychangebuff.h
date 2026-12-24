@@ -19,8 +19,10 @@ class Unk_MDamage;
 class Unk_SSGNpc;
 // The npc class is a large PCBase-derived type recovered with scenestategame.cpp; here only the exe's shared copy / release
 // instances (0x140a7b390 / 0x140a7b530) are used.
+#ifndef MS2_GMS2
 template <> efd::SmartPointer<Unk_SSGNpc>::SmartPointer(const efd::SmartPointer<Unk_SSGNpc>& spOther);
 template <> efd::SmartPointer<Unk_SSGNpc>::~SmartPointer();
+#endif  // !MS2_GMS2
 
 class NotifyChangeBuff : public NotifyObject
 {
@@ -211,4 +213,16 @@ public:
 
 class NotifyChangeUIBuildingCount : public NotifyObject { public: virtual CStringW GetTypeName(); static ClassObject* CreateObject(); };   // 0x140db55e0 / 0x140db55d0
 
+#ifndef MS2_GMS2
 class NotifyChangeEnableFeature : public NotifyObject { public: virtual CStringW GetTypeName(); static ClassObject* CreateObject(); };   // 0x140db5640 / 0x140db5630
+#else   // MS2_GMS2
+class NotifyChangeEnableFeature : public NotifyObject
+{
+public:
+    NotifyChangeEnableFeature(int nFeature, bool bOn) : m_nFeature(nFeature), m_bOn(bOn) {}
+    virtual CStringW GetTypeName();
+    static ClassObject* CreateObject();
+    int m_nFeature;                                                 // +0x18
+    bool m_bOn;                                                     // +0x1c
+};
+#endif  // !MS2_GMS2

@@ -437,7 +437,7 @@ void CBlackMarketMan::FUN_140a21ca0(CInPacket& packet)
         if (bType == 2)
             FUN_140d73bc0(0x935, 0, 0, CStringW(L""));
         else
-            Unk_BmMessage(0x92b, 1, 1, nResult);
+            Unk_BmMessage(0x92b /*GMS2 0x94b*/, 1, 1, nResult);
         break;
     case 13:
         FUN_141275260(0x88, 1, 1);
@@ -458,7 +458,7 @@ void CBlackMarketMan::FUN_140a21ca0(CInPacket& packet)
         if (bType == 2)
             FUN_140d73bc0(0x92f, 0, 0, CStringW(L""));
         else
-            Unk_BmMessage(0x92b, 1, 1, nResult);
+            Unk_BmMessage(0x92b /*GMS2 0x94b*/, 1, 1, nResult);
         break;
     case 29:
         FUN_141275260(0x92d, 1, 1);
@@ -514,7 +514,7 @@ void CBlackMarketMan::FUN_140a21ca0(CInPacket& packet)
         ShowMessageBox(FUN_14028dee0(0x93e, TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nA), nB), 0, 0, CStringW(L""));
         break;
     default:
-        Unk_BmMessage(0x92b, 1, 1, nResult);
+        Unk_BmMessage(0x92b /*GMS2 0x94b*/, 1, 1, nResult);
         break;
     }
     UIBlackMarketDialog* pDlg = FindBlackMarketDialog(0x4e97);

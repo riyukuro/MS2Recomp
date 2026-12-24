@@ -106,6 +106,10 @@ void DestroyItemInfoSlot(const CString& strBindId);                             
 
 class Unk_VgUiMgr { public: void FUN_141adc530(int uiId); };
 UIMarketBillDialog* FindMarketBillDialog(int uiId);                    // the open dialog of a UI id
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIMarketBillDialog*, FindMarketBillDialog, UIMarketBillDialog, int)
+#endif  // MS2_GMS2
 bool FUN_140ebc590(const TMarketBillDataParam::PaymentMap& mapPay);    // the payment map is the VIP price
 
 // The goods rows are shown by the sale display order (a stateless functor; 0x140fbf980).

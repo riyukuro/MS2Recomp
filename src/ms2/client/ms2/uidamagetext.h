@@ -118,7 +118,7 @@ public:
     bool IsDamageGrade(int nGrade);                                                     // damage grade
     int FUN_141914530(int nGrade);                                                      // recover grade
     CString GetGradeName(int nGrade);                                                  // "Normal" / "Critical" / "Recover"
-    CString GetDamageValueText(__int64 nValue, int nGrade);                                  // the value text
+    CString GetDamageValueText(__int64 /*GMS2 int*/ nValue, int nGrade);                                  // the value text
     CString GetOptionFlagsText();                                                            // the option flags as text
     int FUN_141914850(int nType);
     CString FUN_141914890(int nValue, int nType);                                       // the exp / meso / item value text

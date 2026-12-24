@@ -28,6 +28,10 @@ PCInfo::PCInfo()
     memset(m_aStats0, 0, sizeof(m_aStats0));
     memset(m_aStats1, 0, sizeof(m_aStats1));
     memset(m_aStats2, 0, sizeof(m_aStats2));
+
+#ifdef MS2_GMS2
+    memset(&m_3b0, 0, sizeof(m_3b0));
+#endif  // MS2_GMS2
 }
 
 // @0x140dba1c0

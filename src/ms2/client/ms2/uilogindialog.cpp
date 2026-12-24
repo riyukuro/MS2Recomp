@@ -170,14 +170,18 @@ UILoginDialog::UILoginDialog()
     FUN_1422dc3b0(1);
     SetFlag(0, 1);
     ((class PacketHandlerManager*)GetPacketHandlerManager())->RegisterHandler(9, Delegate<void(CInPacket&)>(this, &UILoginDialog::SendLoginRequest));
+#ifndef MS2_GMS2
     ((class PacketHandlerManager*)GetPacketHandlerManager())->RegisterHandler(0x134, Delegate<void(CInPacket&)>(this, &UILoginDialog::FUN_1419e1570));
+#endif  // !MS2_GMS2
 }
 
 // @0x1419e0e80
 UILoginDialog::~UILoginDialog()
 {
     ((class PacketHandlerManager*)GetPacketHandlerManager())->UnregisterHandler(9, Delegate<void(CInPacket&)>(this, &UILoginDialog::SendLoginRequest));
+#ifndef MS2_GMS2
     ((class PacketHandlerManager*)GetPacketHandlerManager())->UnregisterHandler(0x134, Delegate<void(CInPacket&)>(this, &UILoginDialog::FUN_1419e1570));
+#endif  // !MS2_GMS2
 }
 
 // @0x1419e0ff0
@@ -235,8 +239,10 @@ void UILoginDialog::SendLoginRequest(CInPacket&)
         request.m_n2c = ((class CMachineIDManager*)GetMachineIDManager())->GetValue();
         request.m_n30 = DAT_143ab2858;
         request.m_strRegion = FUN_140652030(GetLanguage());
+#ifndef MS2_GMS2
         if (reinterpret_cast<Unk_LoginOptions*>(TSingleton<CGameOption>::GetInstance()->FUN_140cfd260())->m_bLocaledName == 1)
             request.m_strId = DAT_143ab29d8 + GetRegionCode(GetRegion());
+#endif  // !MS2_GMS2
         COutPacket packet(static_cast<int>(SendOp::ResponseLogin), 0);
         WriteLoginA((struct Unk_LoginA*)(&request), (class COutputStream*)(&packet));
         FUN_140710590(packet);

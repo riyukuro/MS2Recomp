@@ -788,8 +788,10 @@ unsigned CInstrumentManager::ParseLine(int nChannel, int nProgram, int nPercussi
                                        Unk_ImScoreEvents* pEvents, unsigned nTime, unsigned nNow, const CString& strMml,
                                        bool bFirst)
 {
+#ifndef MS2_GMS2
     if (m_programOverride.HasValue())
         nProgram = m_programOverride.Value();
+#endif  // !MS2_GMS2
     double dCursor = (double)nTime;
     if (nPercussion != 0 && !bFirst)
         return (unsigned)dCursor;
@@ -870,8 +872,10 @@ unsigned CInstrumentManager::ParseLine(int nChannel, int nProgram, int nPercussi
 int CInstrumentManager::PlayScoreFile(const CString& strName, int nTime, int nProgram, int nPercussion, int nChannel,
                                       int nKey, unsigned nOwner)
 {
+#ifndef MS2_GMS2
     if (m_programOverride.HasValue())
         nProgram = m_programOverride.Value();
+#endif  // !MS2_GMS2
     CString strPath = GetXmlPath("MusicScore", strName);
     TiXmlDocument doc;
     if (((class Unk_ImFiles*)GetFileSystem())->LoadXmlFile(&doc, strPath, 0, true, false) == 0)
@@ -927,8 +931,10 @@ int CInstrumentManager::PlayScoreFile(const CString& strName, int nTime, int nPr
 int CInstrumentManager::PlayScoreText(const CString& strText, int nTime, int nProgram, int nPercussion, int nChannel,
                                       int nKey, unsigned nOwner)
 {
+#ifndef MS2_GMS2
     if (m_programOverride.HasValue())
         nProgram = m_programOverride.Value();
+#endif  // !MS2_GMS2
     std::vector<CString> lines;
     Unk_CoupleEmotionSplit(const_cast<CString&>(strText), lines, ":");
     unsigned nLast = nTime;

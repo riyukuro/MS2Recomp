@@ -137,15 +137,15 @@ class Unk_ALConstU32 { public: unsigned int m_n; };
 class Unk_ALConfig
 {
 public:
-    char m_pad_0[0x91e8];
+    char m_pad_0[0x91e8 /*GMS2 0x99d8*/];
     Unk_ALConstU32 m_expMax;                                        // +0x91e8
-    char m_pad_91ec[0x9298 - 0x91ec];
+    char m_pad_91ec[0x9298 /*GMS2 0x9a88*/ - 0x91ec /*GMS2 0x99dc*/];
     Unk_ALConstU16 m_stat;                                          // +0x9298
 };
 #ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #else   // MS2_GMS2
-namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#include "ms2/placeholder/clientconstants.h"
 #endif  // !MS2_GMS2
 class Unk_ALIdentity { public: char m_pad_0[0x1d0]; CString m_1d0; };
 class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
@@ -334,9 +334,16 @@ void UIAdventureLevelOldDialog::FUN_140ba5c30()
     Unk_ALPlayer* pPlayer = ((Unk_ALPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == NULL)
         return;
+#ifndef MS2_GMS2
     float fExp = (float)DAT_143ab2958;
     float fRatio = fExp / FUN_140ba4b50(&((class Unk_ALConfig*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_expMax);
     m_30->Invoke("setLevelAndExp", pPlayer->vfunc_141(), fRatio);
+#else   // MS2_GMS2
+    float fMax = (float)*GetClientConstants()->AdventureLevelLvUpExp.Get();
+    AScript* pScript = m_30.get();
+    float fRatio = (float)DAT_143ab2958 / fMax;
+    pScript->Invoke("setLevelAndExp", pPlayer->vfunc_141(), fRatio);
+#endif  // !MS2_GMS2
 }
 
 // @0x140ba5d20
@@ -364,7 +371,12 @@ void UIAdventureLevelOldDialog::FillAbilityList()
                 continue;
         }
         bool bLock = pPlayer->vfunc_141() < pAbility->m_8;
+#ifndef MS2_GMS2
         if (reinterpret_cast<Unk_ALAbilityMgr*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0())->FUN_140970020(pAbility->m_0, nStep, 0, 1) == 0) {
+#else   // MS2_GMS2
+        Unk_ALAbilityMgr* pMgr = reinterpret_cast<Unk_ALAbilityMgr*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0());
+        if (pMgr->FUN_140970020(pAbility->m_0, nStep, 0, 1) == 0) {
+#endif  // !MS2_GMS2
             if (pAbility->m_0 != *reinterpret_cast<int*>(reinterpret_cast<CAdventureLevelTableHelper*>(GetAdventureLevelTableHelper())->GetCurrent()))
                 bLock = true;
         }
@@ -440,7 +452,12 @@ int UIAdventureLevelOldDialog::FUN_140ba66a0(ASObj& obj, unsigned int nLevel)
         return 0;
     if (nLevel <= pPlayer->vfunc_141())
         obj.FUN_1409c0dc0("state", "inactive");
+#ifndef MS2_GMS2
     if ((int)pPlayer->vfunc_78() < (int)FUN_140ba4b30(&((class Unk_ALConfig*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_stat))
+#else   // MS2_GMS2
+    unsigned short nLimit = (unsigned short)*GetClientConstants()->AdventureLevelStartLevel.Get();
+    if (pPlayer->vfunc_78() < nLimit)
+#endif  // !MS2_GMS2
         obj.FUN_1409c0dc0("state", "lock");
     ItemInfoSlot::CreateParam param;
     param.m_strSlotText = ((class Unk_ALIdentity*)GetCommonResource())->m_1d0;

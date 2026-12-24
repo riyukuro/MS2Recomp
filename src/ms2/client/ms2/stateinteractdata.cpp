@@ -629,7 +629,7 @@ void StateInteractionNpc::vfunc_4(StateData* pData)
 #ifndef MS2_GMS2
             MS2Ptr<CNpcData> spNpcData = MS2Ptr<CNpcData>(pNpc->GetNpcData());
 #else   // MS2_GMS2
-            MS2Ptr<CNpcData> spNpcData = pNpc->GetNpcData();
+            auto&& spNpcData = pNpc->GetNpcData();
 #endif  // !MS2_GMS2
             if (spNpcData.get())
             {

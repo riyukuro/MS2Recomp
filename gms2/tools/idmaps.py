@@ -111,7 +111,8 @@ def convert(text, live=None):
 def image_ids(va, size, wide):
     """[(id, name)] of a function that stores a number and then loads the address of its name, again and again"""
     gp.tools(); os.environ["MS2_EXE"] = gp.GEXE
-    import bytematch as B, capstone
+    import capstone
+    from objnames import BM as B
     exe, cur, out = B.Exe(gp.GEXE), None, []
 
     def text(a):
@@ -133,7 +134,7 @@ def missing():
         out.append("note: no gms2/map/ids-%s.tsv. The %s ids of the KMS client are used, so functions that pass one do not match.\n"
                    "      Make the tables from your own client: GMS2_EXE=... python gms2/tools/idmaps.py --make" % (".tsv, ids-".join(lack), " and ".join(lack)))
     if not os.path.isdir(os.path.join(gp.ROOT, "gms2", "include", "names")):
-        out.append("note: no gms2/include/names/ (key names, not published). commonstringtable, itemsocketsystemutil, specialability, skillattackdata_gms2, skillbegincondition_gms2 and additionaldata_gms2 lack rows; eight functions do not match without them.")
+        out.append("note: no gms2/include/names/ (key names, not published). commonstringtable, itemsocketsystemutil, specialability, skillattackdata_gms2, skillbegincondition_gms2, additionaldata_gms2, featuremanager and mappainter_gms2 lack rows; thirteen functions do not match without them.")
     return "\n".join(out)
 
 

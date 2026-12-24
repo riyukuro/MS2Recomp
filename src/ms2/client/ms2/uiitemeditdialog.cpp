@@ -102,14 +102,15 @@ public:
 };
 struct Unk_IEConstants
 {
-    char m_pad_0[0xcc50];
+    char m_pad_0[0xcc50 /*GMS2 0xce40*/];
     Unk_AvTextCfg m_cc50;                       // +0xcc50 the item edit guide
 };
 MS2_CHECK_OFFSET(Unk_IEConstants, m_cc50, 0xcc50);
 #ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #else   // MS2_GMS2
-namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#include "ms2/placeholder/clientconstants.h"
+class Unk_SingletonObj1;
 #endif  // !MS2_GMS2
 
 // The player and its equipment.
@@ -257,7 +258,11 @@ void UIItemEditDialog::OnLoadComplete()
     m_1a8 = (Unk_BSCamera*)FindCameraEditDialog((eUIClassID)0x4ef2);
     if (m_30.get())
     {
+#ifndef MS2_GMS2
         CString strGuide = ((struct Unk_IEConstants*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_cc50;
+#else   // MS2_GMS2
+        CString strGuide = *GetClientConstants()->mirrorGuideMoviePath.Get();
+#endif  // !MS2_GMS2
         m_30->Invoke("initData", strGuide);
     }
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(L"NotifyChangeActiveMyCodiTab",

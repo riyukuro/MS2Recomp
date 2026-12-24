@@ -236,7 +236,7 @@ Unk_RlPtr UIRegionListDialog::GetSavedRegion()
     CStringW strRegion = TSingleton<CGameOption>::GetInstance()->FUN_140cfd260()->m_str00;
     if (strRegion.IsEmpty())
         return Unk_RlPtr(0);
-    Unk_RlPtr region = FindRegion(strRegion);
+    Unk_RlPtr /*GMS2 const Unk_RlPtr*/ region = FindRegion(strRegion);
     return region;
 }
 

@@ -199,14 +199,22 @@ bool GFxRenderSingleThread::vfunc_12()
         {
             GetGFxManager()->FUN_1422f58f0(0);
             GetGFxManager()->Log("*** GFX :: !m_renderHAL->RestoreAfterReset()");
+#ifndef MS2_GMS2
             throw 0xd;
+#else   // MS2_GMS2
+            return false;
+#endif  // !MS2_GMS2
         }
     }
     if (!CreateRenderTexture())
     {
         GetGFxManager()->FUN_1422f58f0(0);
         GetGFxManager()->Log("*** GFX :: !CreateRenderTexture()");
+#ifndef MS2_GMS2
         throw 0xd;
+#else   // MS2_GMS2
+        return false;
+#endif  // !MS2_GMS2
     }
     GetGFxManager()->FUN_1422f58f0(1);
     return true;

@@ -212,9 +212,16 @@ public:
     virtual void vfunc_131();
     virtual void vfunc_132();
     virtual void vfunc_133();
+#ifndef MS2_GMS2
     virtual void vfunc_134();
+#endif  // !MS2_GMS2
     virtual void vfunc_135();
     virtual void vfunc_136();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_145();
+    virtual void gms_vfunc_146();
+#endif  // MS2_GMS2
     virtual void vfunc_137();
     virtual void vfunc_138();
     virtual void vfunc_139();
@@ -229,7 +236,7 @@ public:
     unsigned short FUN_141663b50();                     // survival level
     int GetGmGrade();                                // the gm grade (member +0x11c8)
 private:
-    char m_pad[0x11c8 - 8];
+    char m_pad[0x11c8 /*GMS2 0x2760*/ - 8];
     int m_nGmGrade;
 };
 

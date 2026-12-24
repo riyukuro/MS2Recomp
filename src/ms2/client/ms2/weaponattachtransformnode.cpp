@@ -10,6 +10,10 @@
 #include "ms2/placeholder/cmainsystem.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // @0x141b76a90
 NiObject* WeaponAttachTransformNode::CreateClone(NiCloningProcess& kCloning)
 {

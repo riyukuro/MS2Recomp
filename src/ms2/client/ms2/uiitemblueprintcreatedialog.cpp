@@ -5167,6 +5167,10 @@ public:
     void* p9ea8;
     void* p9eb0;
     void* p9eb8;
+
+#ifdef MS2_GMS2
+    char gms2Pad[0x898];
+#endif  // MS2_GMS2
     Common::Constants::Value<int> minLength; Common::Constants::Value<int> maxLength;
 };
 MS2_CHECK_OFFSET(Unk_BpSettings, minLength, 0x9ec0 /*GMS2 0xa758*/);

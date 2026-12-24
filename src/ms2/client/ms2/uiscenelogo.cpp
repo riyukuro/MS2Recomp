@@ -32,7 +32,7 @@ class Unk_140166430* GetItemOptionTable();   // C3: was GetItemOptionTable
 class CItemOptionTable   // C3: member view for the former free stand-ins
 {
 public:
-    bool Init();
+    bool /*GMS2 int*/ Init /*GMS2 LoadAll*/();
 };
 class CItemDefaultData   // C3: member view for the former free stand-ins
 {
@@ -51,6 +51,10 @@ public:
 
 
 UIIntroMovie* FindIntroMovie(int nUiId);                 // the intro movie dialog (uiscenemodeselect.cpp's static)
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIIntroMovie*, FindIntroMovie, UIIntroMovie, int)
+#endif  // MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -88,7 +92,7 @@ void UISceneLogo::OnLoadComplete()
     if (pIntro != 0)
         pIntro->vfunc_52("Common/MS2Intro.usm", 0);
     ((class StateEffectMgr*)(class Unk_SlA*)(reinterpret_cast<Unk_SlA*>(TSingleton<StateEffectMgr>::GetInstance())))->Load();
-    ((class CItemOptionTable*)(class Unk_SlB*)(((class Unk_SlB*)GetItemOptionTable())))->Init();
+    ((class CItemOptionTable*)(class Unk_SlB*)(((class Unk_SlB*)GetItemOptionTable())))->Init /*GMS2 LoadAll*/();
     CItemDefaultData::Load();
     ((class CThread*)(class Unk_SlD*)(((class Unk_SlD*)TSingleton<CNiStreamLoadThread>::GetInstance())))->Start((void*)(((class Unk_SlC*)GetFileSystem())), 0, 0, 0, (struct _SECURITY_ATTRIBUTES*)(0));
     if (((class Unk_LaunchOptions*)(class Unk_SlE*)(((class Unk_SlE*)GetLaunchOptions())))->IsPreloadNoThread())

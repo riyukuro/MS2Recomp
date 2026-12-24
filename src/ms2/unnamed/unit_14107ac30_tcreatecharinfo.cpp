@@ -54,9 +54,9 @@ public:
     int m_nJob2;                                            // +0x20
     unsigned char m_pad_24[0x30 - 0x24];
     unsigned __int64 m_nPcId;                               // +0x30
-    unsigned char m_pad_38[0x3c4 - 0x38];
+    unsigned char m_pad_38[0x3c4 /*GMS2 0x9e0*/ - 0x38];
     int m_nGender;                                          // +0x3c4
-    unsigned char m_pad_3c8[0x3e8 - 0x3c8];
+    unsigned char m_pad_3c8[0x3e8 /*GMS2 0xa08*/ - 0x3c8 /*GMS2 0x9e4*/];
     CStringW m_strName;                                     // +0x3e8
 };
 MS2_CHECK_OFFSET(Unk_PCArg125, m_nPcId, 0x30);

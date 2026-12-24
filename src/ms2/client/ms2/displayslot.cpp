@@ -81,6 +81,12 @@ int DisplaySlot::vfunc_14()
 {
     m_spItem = 0;
     vfunc_10();
+
+#ifdef MS2_GMS2
+    UIMapleSurvivalPassDialog* pDialog = FindSurvivalDialog<UIMapleSurvivalPassDialog>(0x4f7a);
+    if (pDialog != 0)                               // the pass window follows an emptied slot too
+        pDialog->OnDisplaySlot(m_nSlotType);
+#endif  // MS2_GMS2
     return 1;
 }
 

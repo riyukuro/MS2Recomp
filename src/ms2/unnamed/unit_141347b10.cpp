@@ -397,6 +397,23 @@ void FUN_141349210(MS2Ptr<CItem> spItem, Scaleform::GFx::Value* pOut, bool bCapt
     void* pPlayer = WorldService::GetInstance()->GetLocalPlayer();
     if (pPlayer == 0)
         return;
+
+#ifdef MS2_GMS2
+    // a skill book shows the skill it teaches
+    if (reinterpret_cast<CItemData*>(spItem->GetData())->FUN_140343fa0())
+    {
+        if (pLhs->FUN_1409e1ff0(spItem.get(), reinterpret_cast<CItemData*>(spItem->GetData())->skill.skillId))
+        {
+            if (bCaption)
+            {
+                CStringW strEmpty(L"");
+                pLhs->SetEnablePutonBoth(GetStringCommon(0x772), strEmpty);
+            }
+            *pOut = pLhs->GetValue();
+        }
+        return;
+    }
+#endif  // MS2_GMS2
     MS2Ptr<CItem> spEquipped(0);
     int bAlt = spItem->HasSkin() != 0;
     MS2Ptr<CEquipItem> spEquip(0);

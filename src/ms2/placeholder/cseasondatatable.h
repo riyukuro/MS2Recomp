@@ -15,6 +15,10 @@ public:
     int Load();                                             // 0x140791c30
 private:
     MS2_LAYOUT_FRIEND;
-    char m_pad_8[0x148 - 0x8];
+    char m_pad_8[0x148 /*GMS2 0x168*/ - 0x8];
 };
 MS2_CHECK_SIZE(CSeasonDataTable, 0x148);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CSeasonDataTable, 0x168);
+#endif  // MS2_GMS2

@@ -1,0 +1,39 @@
+#gms_va	kms_va	why
+1403becb0	140650b50	the voice language by its code (the setter inline)
+1403bef70	140650e70	the language by its code (the setter inline)
+1403bf4b0	140651190	the region by its code; the setter is empty in this image
+1403bfe60	140651f30	the region code as wide text
+1406a2200	0	slot 14 of CClientPlatformNexonAmerica
+1406a3460	0	slot 57 of CClientPlatformNexonAmerica, the region list from the web
+140737180	140d86270	creates the platform of the region (the four creators inline)
+1407372d0	140d86330	destroys the platforms
+1406a58b0	140c79d20	the deleting destructor of CClientPlatformNexonKorea
+140452230	1407c4980	SetItemTable constructor
+14033d130	14052de30	CItemBreakIngredientTable constructor
+140366af0	14059de10	ItemGachaBoxTable constructor
+140477130	1408273f0	called by InitInstance in the same place
+140c972f0	141810bf0	CStringTable constructor
+14032b540	140a5c8e0	inventory start, called by InitInstance in the same place
+140bacd60	14166d8e0	PCBase, sets the rotation; its neighbours moved
+140d4dcb0	14193d640	same slot of the same table of UIGameMenuDialog
+140d4dcf0	14193d6a0	same slot of the same table of UIGameMenuDialog
+140d47820	141937770	same slot of the same table of UIGameMenuDialog
+140d47da0	141937ca0	same slot of the same table of UIGameMenuDialog
+140e431a0	141ad8bc0	the constructor of the window service
+140e435f0	141ad91c0	the destructor of the window service
+1401ef1f0	140a43b20	the callback before a crash report; the image has a North America branch
+1401ef740	140a43d40	the callback after a crash report; no dialog in the image
+1401ef0b0	140a43fa0	the filter of unhandled exceptions
+1401efb50	0	the deleting destructor of the singleton base of CCrashManager itself
+1405b5dc0	140aecbb0	CameraMgr, camera on an object; called by the observer state and the local camera packet
+140807860	140edc590	enables all check boxes, no page logic; same code as this one
+1412f59f0	1422fea10	starts the sound system on a window again; called by the video restore
+1412f5050	0	Init of the inner class of the sound system, inlined in the KMS2 image
+140575260	140a3a0b0	emoticon id to its pack, then the pack test inline: not IsGroupExpired
+1405753e0	140a3a140	CChatEmoticonCli::IsGroupExpired, takes the pack id
+140404ce0	0	empties a tree of counted pointers; the constructor of the Korean table class has no counterpart here
+1406a1da0	140c76b90	slot 79 of the base class table, the first of three texts: vfunc_75, empty
+1406a1dd0	140c76be0	slot 80: vfunc_76, empty
+1406a1e00	140c76c30	slot 81: vfunc_77, the text 0
+1406ef540	140cf7a60	ParseGameMenuFilter: event id, event type, attend gift, cash attend
+1412e5050	1422e2b60	ASIndexEvent::GetData, called by the tab change of the inventory; the image has no itemData text

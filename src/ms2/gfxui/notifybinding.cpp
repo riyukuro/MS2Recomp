@@ -46,12 +46,21 @@ MS2_REPLACE_METHOD(0x142301140, NotifyBinding, CreateBindingImpl, 196, 0xDF1D4B7
 // @0x142301210
 void NotifyBinding::DeleteBindingImpl(const Params& params)
 {
+
+#ifdef MS2_GMS2
+    if (this == NULL)
+        return;
+#endif  // MS2_GMS2
     const char* szName = params.pArgs[0].GetString();
+#ifndef MS2_GMS2
     const Scaleform::GFx::Value& vData = params.pArgs[2];
+#endif  // !MS2_GMS2
     NotifyContext::BindData* pData = Unk_NotifyContext::FindBinding(szName);
     if (pData != NULL)
     {
+#ifndef MS2_GMS2
         if (params.pArgs[2].IsNull() || vData == pData->GetData())
+#endif  // !MS2_GMS2
         {
             Scaleform::GFx::Value vNull;
             vNull.SetNull();

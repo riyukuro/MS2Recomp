@@ -21,4 +21,4 @@ client\ms2\ridee.cpp	IsNearlyEqual	hide
 ?\target2dcameramode.cpp	CameraMgr__GetTargetMode	hide
 ?\toolcameramode.cpp	WorldService__GetFieldData	hide
 ?\freecameramode.cpp	WorldService__GetFieldId	hide
-?\scenestatemulti.cpp	CSceneStateBase__OnPacket	hide
+client\ms2\scenestatemulti.cpp	CSceneStateBase__OnPacket	hide

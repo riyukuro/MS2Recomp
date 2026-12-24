@@ -625,7 +625,11 @@ int UILevelUpGuideDialog::FUN_140f86dd0(ASObj& rObj, int nQuest)
     rObj.SetStringMember("state", strState);
     rObj.FUN_1409c48f0("level", nLevel);
     rObj.SetWStringMember("levelStr", strLevel);
+#ifndef MS2_GMS2
     FUN_140f87270(rObj, FUN_14074b030(spData.operator->()), 0);
+#else   // MS2_GMS2
+    FUN_140f87270(rObj, spData->m_id, 0);
+#endif  // !MS2_GMS2
     return 1;
 }
 
@@ -686,7 +690,11 @@ void UILevelUpGuideDialog::BuildBossTooltip(MS2Ptr<RecommendContnets> spRow, Sca
         return;
     ASTooltip tip(1, 2);
     reinterpret_cast<WorldMapManager*>(GetWorldMapManager())->BuildNpcRewardPreview(nNpc, &tip);
+#ifndef MS2_GMS2
     tip.SetWStringMember("text", FUN_14028dfa0<CStringW, unsigned short>(CStringW(L"s_recommend_contents_tooltip_boss"), FUN_1401aa6a0(nNpc), spNpc->GetLevel()));
+#else   // MS2_GMS2
+    tip.SetWStringMember("text", FUN_14028dfa0<CStringW, unsigned short>(CStringW(L"s_recommend_contents_tooltip_boss"), FUN_1401aa6a0(nNpc), spNpc->m_nLevel));
+#endif  // !MS2_GMS2
     tip.FUN_1409c0e60("enableLClick", L"");
     tip.SetTooltipClass("WorldMapTooltip_Boss");
     tip.SetOnDelay(300);
@@ -726,9 +734,9 @@ void UILevelUpGuideDialog::BuildDungeonTooltip(MS2Ptr<RecommendContnets> spRow, 
     CStringW strText = FormatStringId<CStringW>(0x9c9, TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, spRoom->GetDungeonRoomID()));
     CStringW strLevel;
     if (Unk_LgActorLevel(pPlayer) >= spRoom->m_limitPlayerLevel)
-        strLevel = FormatStringId<unsigned short, int>(0x747, spRoom->m_limitPlayerLevel, spRoom->m_gearScore);
+        strLevel = FormatStringId<unsigned short, int>(0x747, spRoom->m_limitPlayerLevel, spRoom->m_gearScore /*GMS2 m_maxUserCount*/);
     else
-        strLevel = FormatStringId<unsigned short, int>(0x748, spRoom->m_limitPlayerLevel, spRoom->m_gearScore);
+        strLevel = FormatStringId<unsigned short, int>(0x748, spRoom->m_limitPlayerLevel, spRoom->m_gearScore /*GMS2 m_maxUserCount*/);
     ASObj rank(2);
     rank.SetMemberUInt("rank", spRoom->GetRoomIndex());
     rank.SetWStringMember("level", strLevel);

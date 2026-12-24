@@ -137,6 +137,10 @@ CStringW GetStringCommon(int nId);
 CStringW GetStringCommonByKey(const CStringW& strKey);
 CStringW FUN_1409404f0(__int64 n);
 CStringW GetDungeonName();                                       // the dungeon name
+
+#ifdef MS2_GMS2
+MS2Ptr<CFieldData> FindCurrentField();                                   // the field data of the current field id
+#endif  // MS2_GMS2
 void FUN_141275260(int nId, int a, int b);                      // system message by string id
 void ShowSystemNotice(const CStringW& str, int a, int b);          // system message
 __int64 ScaleValue(__int64 nValue, float fRate);
@@ -147,6 +151,16 @@ void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
 typedef Delegate<bool(int, const CMsgBoxData&)> RevAnswerDelegate;
 
 // ---- UIRevivalDialog ------------------------------------------------------------------------------------------------
+
+#ifdef MS2_GMS2
+// The address of a client constant, with the check of its getter expanded.
+template <class T> __forceinline const T* ConstantPointer(Common::Constants::Value<T>* pValue)
+{
+    if (!pValue->m_defined)
+        pValue->Error("constants is not set");
+    return &pValue->m_value;
+}
+#endif  // MS2_GMS2
 
 // @0x141aba6a0
 UIRevivalDialog::UIRevivalDialog() : m_180(0)
@@ -398,7 +412,11 @@ void UIRevivalDialog::FUN_141abb600()
 {
     if (m_1b0 != 0)
     {
+#ifndef MS2_GMS2
         MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+        MS2Ptr<CFieldData> spField = FindCurrentField();
+#endif  // !MS2_GMS2
         if (spField == 0)
             return;
         CStringW strMsg = FUN_14028dfa0<CStringW>(CStringW(L"s_room_exit_msg_default_revival_limit_dungeon"), GetDungeonName());
@@ -439,11 +457,19 @@ void UIRevivalDialog::FUN_141abbb20()
     MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
     if (spField == 0)
         return;
     if (FUN_141abdab0(spField) == 0)
         return;
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField == 0)
+        return;
+    if (FUN_141abdab0(MS2Ptr<CFieldDataCli>(static_cast<CFieldDataCli*>(spField.get()))) == 0)
+        return;
+#endif  // !MS2_GMS2
     RefreshMeratButton();
     int bHasCoupon = 0;
     int nCanPay = FUN_141abcb10(m_190);
@@ -461,7 +487,11 @@ void UIRevivalDialog::FUN_141abbb20()
     }
     if (spField->m_nInfinityMeratRevival == 0)
     {
+#ifndef MS2_GMS2
         if (pPc->FUN_1416749a0()->FUN_140970020(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_51d8)->Get(), 0, 0, 1) != 0)
+#else   // MS2_GMS2
+        if (pPc->FUN_1416749a0()->FUN_140970020(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_51d8)->Get(), 0, 0) != 0)
+#endif  // !MS2_GMS2
         {
             FUN_141275260(0x281, 1, 1);
             return;
@@ -494,11 +524,19 @@ void UIRevivalDialog::FUN_141abc080()
     MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
     if (spField == 0)
         return;
     if (FUN_141abdab0(spField) == 0)
         return;
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField == 0)
+        return;
+    if (FUN_141abdab0(MS2Ptr<CFieldDataCli>(static_cast<CFieldDataCli*>(spField.get()))) == 0)
+        return;
+#endif  // !MS2_GMS2
     RefreshMesoButton();
     int bHasCoupon = 0;
     int nCoupon = FUN_141abc9d0();
@@ -533,7 +571,11 @@ void UIRevivalDialog::FUN_141abc080()
     }
     if (spField->m_nInfinityMeratRevival == 0)
     {
+#ifndef MS2_GMS2
         if (pPc->FUN_1416749a0()->FUN_140970020(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_51d8)->Get(), 0, 0, 1) != 0)
+#else   // MS2_GMS2
+        if (pPc->FUN_1416749a0()->FUN_140970020(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_51d8)->Get(), 0, 0) != 0)
+#endif  // !MS2_GMS2
         {
             FUN_141275260(0x281, 1, 1);
             return;
@@ -693,10 +735,17 @@ void UIRevivalDialog::RefreshMeratButton()
     MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)
         return;
+#ifndef MS2_GMS2
     __int64 nCost = ((CLua*)GetLuaClient())->CalcRevivalMerat(pPc->vfunc_78(),
         pPc->FUN_1416749a0()->GetOverlapCount(*reinterpret_cast<Common::Constants::Value<unsigned int>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_51d8)->Get(), 0));
     float fRate = *reinterpret_cast<Common::Constants::Value<float>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_8cc0)->Get() < reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pPc)->GetEquipment())->GetAbilityRate((SAType)0x42)
         ? *reinterpret_cast<Common::Constants::Value<float>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_8cc0)->Get() : reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pPc)->GetEquipment())->GetAbilityRate((SAType)0x42);
+#else   // MS2_GMS2
+    __int64 nCost = ((CLua*)GetLuaClient())->CalcRevivalMerat(pPc->vfunc_78(),
+        pPc->FUN_1416749a0()->GetOverlapCount(*ConstantPointer(reinterpret_cast<Common::Constants::Value<unsigned int>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_51d8)), 0));
+    float fRate = *ConstantPointer(reinterpret_cast<Common::Constants::Value<float>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_8cc0)) < reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pPc)->GetEquipment())->GetAbilityRate((SAType)0x42)
+        ? *ConstantPointer(reinterpret_cast<Common::Constants::Value<float>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_8cc0)) : reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pPc)->GetEquipment())->GetAbilityRate((SAType)0x42);
+#endif  // !MS2_GMS2
     nCost = ScaleValue(nCost, 1.0f - fRate);
     nCost = nCost < 0 ? 0 : nCost;
     if (m_190 != nCost)

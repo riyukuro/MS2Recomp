@@ -56,6 +56,10 @@
 #include "hook/ms2hook.h"
 #include <efd/Win32/Win32PlatformService.h>  // C3: efd::Win32PlatformService::GetWindowRef
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // The premium market sort names (a header static every includer of the market headers gets a copy of).
 static CString s_premiumSortNames[8] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};
 

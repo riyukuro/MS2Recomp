@@ -691,7 +691,7 @@ void CPonyTailController::vfunc_32(const NiPoint3& kHit, const NiPoint3& kNormal
                 reinterpret_cast<CEquipModel*>(spFirst.operator->())->vfunc_30((void*)&kHit, (void*)&static_cast<const NiMatrix3&>(NiMatrix3(kN, kUp, kFwd)), reinterpret_cast<CEquipModel*>(spFirst.operator->())->vfunc_21());
             }
             reinterpret_cast<NiPoint3&>(m_kFirst.m_kAnchor) = kNormal;
-            CPonyTailPhysXHelper::UpdateModelPhysXValues(spFirst.get(), (char*)((Unk_PickPartInfo*)FUN_141200ab0((class CEquipModel*)(spFirst.operator->()))) + 0xb8);
+            CPonyTailPhysXHelper::UpdateModelPhysXValues(spFirst.get(), (char*)((Unk_PickPartInfo*)FUN_141200ab0((class CEquipModel*)(spFirst.operator->()))) + 0xb8 /*GMS2 0xd0*/);
 
             MS2Ptr<CEquipModel> spSecond = m_kSecond.m_spModel;
             if (spSecond.get())
@@ -747,7 +747,7 @@ void CPonyTailController::vfunc_32(const NiPoint3& kHit, const NiPoint3& kNormal
                     reinterpret_cast<NiPoint3&>(m_kSecond.m_kPose.m_Translate) = kMirror;
                     reinterpret_cast<CEquipModel*>(spSecond.operator->())->vfunc_30((void*)&kMirror, &m_kSecond.m_kPose.m_Rotate, reinterpret_cast<CEquipModel*>(spSecond.operator->())->vfunc_21());
                 }
-                CPonyTailPhysXHelper::UpdateModelPhysXValues(spSecond.get(), (char*)((Unk_PickPartInfo*)FUN_141200ab0((class CEquipModel*)(spSecond.operator->()))) + 0xb8);
+                CPonyTailPhysXHelper::UpdateModelPhysXValues(spSecond.get(), (char*)((Unk_PickPartInfo*)FUN_141200ab0((class CEquipModel*)(spSecond.operator->()))) + 0xb8 /*GMS2 0xd0*/);
             }
         }
     }

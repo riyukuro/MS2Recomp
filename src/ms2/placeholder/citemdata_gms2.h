@@ -15,6 +15,7 @@ class EquipItem : public CPtred     // a further look of the item, from a level 
 {
 public:
     CString name;                   // +0x18
+    EquipItem() : level(0) {}
     CString display;                // +0x20
     unsigned level;                 // +0x28
 };
@@ -412,6 +413,7 @@ public:
     int IsAnyHand() const;          // 0x14034faf0
     int HasSlotName(const CString& strName) const;     // 0x14034fb40
     int HasGroupType(int nType) const;          // 0x14034fc30
+    int IsKindOfWord(const CStringW& strWord) const;    // the word of the string table fits the item ("hat", "shoes", ...)
     bool FUN_14054b520();           // the KMS accessors that are not placed in this image yet
     bool FUN_14054b550();
     int FUN_14054b580();
@@ -659,6 +661,7 @@ public:
     int IsAvatarColorItem();    // 0x14053cf00
     int FUN_14053cf40();    // 0x14053cf40
     int HasSkinType();    // 0x14053cf90
+    bool IsSkin() const { return property.skin != 0; }  // the same field, read in place
     int FUN_14053cfd0();    // 0x14053cfd0
     int FUN_14053d020();    // 0x14053d020
     int FUN_14053d070();    // 0x14053d070

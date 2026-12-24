@@ -1294,7 +1294,6 @@
 140e32df0	14078d2d0	0	2	?FUN_140e32df0@UIGameRankingDialog@@QEAAXAEAV?$CAtlList@V?$Unk_RankPtr@VGameRankingCategory@@@@V?$CElementTraits@V?$Unk_RankPtr@VGameRankingCategory@@@@@ATL@@@ATL@@@Z
 140e32eb0	14078d390	0	2	?ClearRankRows@UIGameRankingDialog@@QEAAXXZ
 140e350c0	14078f2b0	0	1	?FindCategory@UIGameRankingDialog@@QEAA?AV?$Unk_RankPtr@VGameRankingCategory@@@@H@Z
-140e366f0	14078fd80	0	1	??0GameRankingCategory@@QEAA@XZ
 140e414a0	140794490	0	2	?FindByName@UIAdPushDialog@@QEAAPEAVUnk_AdXmlNode@@PEAV2@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 140e41610	140794590	0	2	?GetAccountStatePath@UIAdPushDialog@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
 140e42cf0	140795d40	0	2	?SetMarketItem@AdPushEntityLimitedBundle@@QEAAXV?$MS2Ptr@VCMeratMarketProduct@@@@@Z
@@ -2143,7 +2142,6 @@
 1417728a0	140c46e80	0	1	??0CSoapResult@@QEAA@XZ
 14177a060	140c4a600	0	1	?SetAt@?$CAtlMap@W4Unk_SoundJobCode@@MV?$CElementTraits@W4Unk_SoundJobCode@@@ATL@@V?$CElementTraits@M@3@@ATL@@QEAAPEAU__POSITION@@AEBW4Unk_SoundJobCode@@M@Z
 14177a590	140c4a6b0	0	2	??0CSoundEvent@@QEAA@PEAVEvent@FMOD@@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
-14177a8d0	140c4a790	0	1	?Start@CSoundEvent@@QEAAHXZ
 14177bbc0	140c4bb40	0	1	?UpdateFades@CSoundEventMgr@@QEAAXXZ
 14177c980	140c4cc20	0	2	?SetMusicMute@CSoundEventMgr@@QEAAXI@Z
 141780bc0	140c4e840	0	1	??$_Buynode@U?$pair@V?$SmartPointer@VEntity@egf@@@efd@@V?$MS2Ptr@VCSoundEvent@@@@@std@@@?$_Tree_comp_alloc@V?$_Tmap_traits@V?$SmartPointer@VEntity@egf@@@efd@@V?$MS2Ptr@VCSoundEvent@@@@U?$less@V?$SmartPointer@VEntity@egf@@@efd@@@std@@V?$allocator@U?$pair@$$CBV?$SmartPointer@VEntity@egf@@@efd@@V?$MS2Ptr@VCSoundEvent@@@@@std@@@5@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBV?$SmartPointer@VEntity@egf@@@efd@@V?$MS2Ptr@VCSoundEvent@@@@@std@@PEAX@1@$$QEAU?$pair@V?$SmartPointer@VEntity@egf@@@efd@@V?$MS2Ptr@VCSoundEvent@@@@@1@@Z
@@ -2294,7 +2292,6 @@
 1418bc380	140cfabc0	0	2	?FUN_1418bc380@UIAvatarPC@@QEAAXPEAVCItem@@@Z
 1418bc790	140cfaf80	0	3	?FUN_1418bc790@UIAvatarPC@@QEAAXHH@Z
 1418bd860	140cfc210	0	1	?SetPose@UIAvatarPC@@QEAAXH@Z
-1418bf9b0	140cfe6b0	0	1	?FUN_1418bf9b0@CAvatarPackageEquip@@QEAAXW4Unk_InventoryEquipSlot@@V?$MS2Ptr@VCItem@@@@@Z
 1418bfc00	140cfe9d0	0	2	?FUN_1418bfc00@CAvatarPackageEquip@@QEAA?AV?$MS2Ptr@VCItem@@@@W4Unk_InventoryEquipSlot@@@Z
 1418c0520	140cfeb60	0	1	??$_Insert_at@U?$pair@$$CBU?$pair@I_K@std@@V?$MS2Ptr@VCAvatarPackageEquip@@@@@std@@U_Not_a_node_tag@2@@?$_Tree@V?$_Tmap_traits@U?$pair@I_K@std@@V?$MS2Ptr@VCAvatarPackageEquip@@@@U?$less@U?$pair@I_K@std@@@2@V?$allocator@U?$pair@$$CBU?$pair@I_K@std@@V?$MS2Ptr@VCAvatarPackageEquip@@@@@std@@@2@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBU?$pair@I_K@std@@V?$MS2Ptr@VCAvatarPackageEquip@@@@@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBU?$pair@I_K@std@@V?$MS2Ptr@VCAvatarPackageEquip@@@@@std@@PEAX@1@$$QEAU?$pair@$$CBU?$pair@I_K@std@@V?$MS2Ptr@VCAvatarPackageEquip@@@@@1@U_Not_a_node_tag@1@@Z
 1418c74e0	140d02cd0	0	6	?GetFee@UIBeautyShopDialog@@QEAAPEAVUnk_BSFee@@PEAI@Z
@@ -2559,7 +2556,6 @@
 141aec080	140e4f060	0	1	?RegisterDialog@CUIService@@QEAAXV?$MS2Ptr@VUIDialog@@@@@Z
 141afb290	140e58020	0	1	?StartMeratItem@UIShopDialog@@QEAAXH@Z
 141afb590	140e583c0	0	2	?Search@UIShopDialog@@QEAAXV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
-141afd380	140e59c40	0	2	?SetTab@UIShopDialog@@QEAAXHH@Z
 141affd40	140e5c340	0	7	?FindMeratItem@UIShopDialog@@QEAA?AV?$MS2Ptr@VCNpcShopMeratItemCli@@@@H@Z
 141b02260	140e5e0d0	0	1	?SetProductPoints@UIShopDialog@@QEAA_NAEAVAScript@@V?$MS2Ptr@VCNpcShopGivePointContextBase@@@@V?$MS2Ptr@VCNpcShopProductCli@@@@@Z
 141b02640	140e5e4f0	0	2	?ProductPriceText@UIShopDialog@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@_JV?$MS2Ptr@VCNpcShopProductCli@@@@@Z
@@ -3631,3 +3627,6 @@
 141200a40	140992d50	0	30	?FUN_141200a40@CEquipModel@@QEAA?AV?$MS2Ptr@VCEquipItem@@@@XZ
 141200ab0	140992d80	0	40	?FUN_141200ab0@@YAPEAXPEAVCEquipModel@@@Z
 141b70cb0	140ea8800	0	3	?FUN_141b70cb0@@YAXPEAVNiAVObject@@MAEBUUnk_Colc@@M@Z
+14096c7a0	140502d70	0	5	?PlayKeepEffect@AdditionalCli@@QEAAXXZ
+1409b37e0	140521140	0	2	?IsBuffType@ASEffect@@QEAA_NXZ
+140d758c0	140732150	0	1	?IsOpen@Unk_MidiDevice@@QEBA_NXZ

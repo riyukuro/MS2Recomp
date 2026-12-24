@@ -748,6 +748,7 @@ int UICashShopDialog::FUN_1410356a0()
 // @0x1410356f0
 void UICashShopDialog::FUN_1410356f0()
 {
+#ifndef MS2_GMS2
     if (m_nUnlockState == 1)
         return;
     if (m_pUnlockDialog != 0) {
@@ -764,6 +765,7 @@ void UICashShopDialog::FUN_1410356f0()
             m_pUnlockDialog->ShowWindow(SW_SHOW);
         }
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x141035920

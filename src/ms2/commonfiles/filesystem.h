@@ -120,6 +120,10 @@ public:
     void FUN_14039e460(const CString& pattern, const CString& directory, std::vector<CString>& output, const CString& exclude);
     CString FUN_14039ea10(const CString& filename, CString directory);
     bool IsConfigPath(CString path);
+
+#ifdef MS2_GMS2
+    bool CheckNotInLanguageFolder(const std::string& strPath, const std::string& strName);   // 0x1402b0ca0 false + a message box when the file exists
+#endif  // MS2_GMS2
     int FUN_14039f4b0(const char* path, void** data, unsigned __int64* size, bool warn);
     int FUN_14039faf0(std::string path);
     int FUN_1403a0320(const char* path, void** data, unsigned __int64* size, std::string* actualPath);

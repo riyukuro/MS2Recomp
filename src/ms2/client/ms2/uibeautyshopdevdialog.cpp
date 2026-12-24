@@ -584,7 +584,7 @@ void UIBeautyShopDevDialog::vfunc_79(void* pPacket)
     if (nOp == 8)
     {
         Unk_BSResult nResult = (Unk_BSResult)static_cast<CInPacket*>(pPacket)->ReadInt32();
-        FUN_141921990(0xcd, 1, 1, nResult);
+        FUN_141921990(0xcd /*GMS2 0xcc*/, 1, 1, nResult);
         if (nResult != 0)
             FUN_14191ffb0();
     }

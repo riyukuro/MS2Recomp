@@ -11,7 +11,6 @@
 
 const char* FUN_140499500(TiXmlElement* pElem, const char* pszName);    // the raw attribute text or 0
 int FUN_14049cd10(TiXmlElement* pElem, const char* pszName, int& nOut);
-void FUN_1401d3ef0(const CString& str, ATL::CAtlArray<unsigned>& arr, const char* pszSep);
 
 // The names of the actor states in the xml files.
 struct ActorStateName

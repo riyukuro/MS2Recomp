@@ -144,7 +144,7 @@ bool UIPvPRankingDialog::FUN_1413430f0(ASObj* pObj, int nRank, Unk_PvPRankEntry*
         ((class AScript*)(pObj))->SetWStringMember("charName", pEntry->m_strName);
         ((class AScript*)(pObj))->SetIntMember("score", pEntry->m_nScore);
         if (pPC != 0)
-            pObj->FUN_140bd0d90("job", reinterpret_cast<PC*>(pPC)->GetSubJob());
+            pObj->FUN_140bd0d90 /*GMS2 PutInt*/("job", reinterpret_cast<PC*>(pPC)->GetSubJob());
     }
     return true;
 }

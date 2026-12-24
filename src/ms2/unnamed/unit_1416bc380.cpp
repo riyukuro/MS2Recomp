@@ -186,6 +186,11 @@ static CString s_strStun("stun");
 
 // Stand-in for the unrecovered class constructed by 0x1401cd100 (one pointer, null).
 #include <egf/EntityID.h>   // B22: was class Unk_BuddyHandle (ctor 0x1401cd100 = egf::EntityID(efd::UInt64))
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/stringless_gms2.h"
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<std::string, NiMaterialPtr, std::less<std::string>, std::allocator<std::pair<const std::string, NiMaterialPtr> >, false> >::_Insert_nohint<std::pair<const std::string, NiMaterialPtr>&, std::_Tree_node<std::pair<const std::string, NiMaterialPtr>, void*>*>/3 called:3
+#endif  // MS2_GMS2
 // @0x1400fe3d0
 static egf::EntityID s_pointer(0);
 // @0x1400fe3f0

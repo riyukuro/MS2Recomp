@@ -307,8 +307,8 @@ bool CSwooshEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarge
         switch (m_unk_18)
         {
             break;
-        case 3:
-        case 5:
+        case 3 /*GMS2 2*/:
+        case 5 /*GMS2 3*/:
         {
             if (fFps <= 50.0f)
                 nPenalty = 3;

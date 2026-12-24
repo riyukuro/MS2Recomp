@@ -60,12 +60,12 @@ int FUN_14025a620(class Unk_ConstVal*);   // C3: was Unk_AtConst::FUN_14025a620
 class Unk_AtConstants
 {
 public:
-    char m_pad_0[0xc768];
+    char m_pad_0[0xc768 /*GMS2 0xc958*/];
     Unk_AtConst m_c768;
-    char m_pad_c770[0xc7c0 - 0xc770];
+    char m_pad_c770[0xc7c0 /*GMS2 0xc9b0*/ - 0xc770 /*GMS2 0xc960*/];
     Unk_AtConst m_c7c0;
 };
-MS2_CHECK_OFFSET(Unk_AtConstants, m_c7c0, 0xc7c0);
+MS2_CHECK_OFFSET(Unk_AtConstants, m_c7c0, 0xc7c0 /*GMS2 0xc9b0*/);
 #ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #else   // MS2_GMS2

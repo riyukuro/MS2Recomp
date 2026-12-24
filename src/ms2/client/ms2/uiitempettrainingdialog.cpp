@@ -56,7 +56,7 @@ void* GetExpTable();   // C3: was GetExpTable
 class Unk_PtValue { public: };
 class Unk_PtConfig { public: unsigned char m_pad[0x84c0 /*GMS2 0x8b48*/]; Unk_PtValue m_petMaxLevel; };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
-#define PT_ATTR(p) reinterpret_cast<CXmlData*>(reinterpret_cast<char*>((p)) + 0x320)
+#define PT_ATTR(p) reinterpret_cast<CXmlData*>(reinterpret_cast<char*>((p)) + 0x320 /*GMS2 0x708*/)
 
 class CMsgBoxData : public CPtred
 {

@@ -185,6 +185,7 @@ void FUN_140222be0(ATL::CAtlArray<Unk_LevelEntry>& aLevels)
 // @0x140222c60
 bool FUN_140222c60(unsigned n)
 {
+#ifndef MS2_GMS2
     switch (n) {
     case 0x1e: case 0x1f: case 0x20: case 0x21: case 0x22:
     case 0x28: case 0x29:
@@ -193,6 +194,9 @@ bool FUN_140222c60(unsigned n)
     default:
         return false;
     }
+#else   // MS2_GMS2
+    return n >= 30 && n <= 79;
+#endif  // !MS2_GMS2
 }
 
 template<> MS2Ptr<CItemData>::~MS2Ptr();               // 0x1401b50d0 (out of line; the local CItemData view is not a CPtred)

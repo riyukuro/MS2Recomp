@@ -325,7 +325,11 @@ int LapenshardSlot::vfunc_0(void* p)
     int nFlags = 0x20;
     int nGrade = spItem->GetRarity();
     if (m_nSlot != 0)
+#ifndef MS2_GMS2
         spItem->FUN_140526bf0(spItem->GetData()->GetRank());
+#else   // MS2_GMS2
+        spItem->FUN_140526bf0(GetItemRank(spItem->GetItemId()));    // at least 1
+#endif  // !MS2_GMS2
     int nResult = 0;
     ASTooltip tip(pPc, nFlags, 2);
     if (tip.FUN_1409e0d40(spItem))

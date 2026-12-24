@@ -11,6 +11,6 @@ class CSceneStateGame : public CSceneStateBase
 public:
     CSceneStateGame();                  // 0x14170bda0
 private:
-    char m_pad_10[0x68];
+    char m_pad_10[0x68 /*GMS2 0x60*/];
 };
 MS2_CHECK_SIZE(CSceneStateGame, 0x78);

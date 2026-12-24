@@ -320,7 +320,11 @@ template <class T> MS2Ptr<T> Unk_SsNode::FUN_140c12120(const Scaleform::GFx::Val
         return MS2Ptr<T>(0);
     Scaleform::GFx::Value child = spObj->GetChildByName(strName);
     if (child.IsObject())
+#ifndef MS2_GMS2
         return Unk_ASCreate<ASItemRendererBase>(m_nMovieId, child);
+#else   // MS2_GMS2
+        return MS2AsMaker<T>::template Make<T>(child, m_nMovieId, 0);
+#endif  // !MS2_GMS2
     if (!spObj->HasMember("numChildren"))
         return MS2Ptr<T>(0);
     int nCount = spObj->GetNumChildren();

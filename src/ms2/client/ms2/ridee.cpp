@@ -55,6 +55,10 @@
 #include "ms2/commonfiles/fielddata.h"
 #include "ms2/commonfiles/hideandseek.h"
 #include "ms2/placeholder/mypc.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/coutpacket.h"
+#endif  // MS2_GMS2
 class Unk_HsInfo : public CPtred { };
 #endif  // !MS2_GMS2
 
@@ -99,7 +103,7 @@ public:
     StateJump(PCBase* pOwner);                                      // 0x1417d5160
     virtual int vfunc_1();
 private:
-    char m_pad_40[0xa0 - 0x40];
+    char m_pad_40[0xa0 /*GMS2 0x98*/ - 0x40];
 };
 class StateSkill : public State
 {
@@ -107,7 +111,7 @@ public:
     StateSkill(PCBase* pOwner);                                     // 0x1417e4f70
     virtual int vfunc_1();
 private:
-    char m_pad_40[0x168 - 0x40];
+    char m_pad_40[0x168 /*GMS2 0x1b0*/ - 0x40];
 };
 class StateSwim : public State
 {
@@ -178,7 +182,7 @@ template <> Unk_RideeFieldObj* MS2Ptr<Unk_RideeFieldObj>::operator->() const;   
 class CFieldDataCli
 {
 public:
-    char m_pad_00[0xa4];
+    char m_pad_00[0xa4 /*GMS2 0x12c*/];
     int m_nA4;                                                      // +0xa4 run needs stamina
 };
 template <> MS2Ptr<CFieldDataCli>::~MS2Ptr();                                           // 0x1408850f0
@@ -550,6 +554,21 @@ void Ridee::vfunc_12()
         m_nIdleFx = ((CEffectService*)(Unk_RideeEffects*)(((class Unk_RideeEffects*)TSingleton<CEffectService>::GetInstance())))->FUN_1411a49c0(*(Unk_EffectTarget*)(NoticeMessage*)(&kQuery));
     }
     FUN_14166e0a0();
+
+#ifdef MS2_GMS2
+    // A battle ride shows its hp bar in survival fields.
+    MS2SvrPtr<CRideeData> spData = GetData();
+    if (spData && spData->m_basic.m_nType == 1)
+    {
+        MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+        if (spField && reinterpret_cast<CFieldData*>(spField.operator->())->IsSurvivalField())
+        {
+            UpdateHpBar(true);
+            if (spData->GetDefaultRider())
+                FUN_141670360(spData->GetDefaultRider()->m_fHpBarOffsetY);
+        }
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x141705220
@@ -558,7 +577,7 @@ int Ridee::vfunc_58()
     PCBase* pRider = GetRider();
     if (pRider)
         return pRider->vfunc_58();
-    return 3;
+    return 3 /*GMS2 2*/;
 }
 MS2_REPLACE_METHOD(0x141705220, Ridee, vfunc_58, 63, 0x29EFCE6D);
 
@@ -727,6 +746,7 @@ void Ridee::DetachSeatNodes()
     }
 }
 
+#ifndef MS2_GMS2
 // @0x141705ac0
 void Ridee::FUN_141705ac0(double fTime)
 {
@@ -839,6 +859,124 @@ bool Ridee::FUN_1417060d0()
     return false;
 }
 MS2_REPLACE_METHOD(0x1417060d0, Ridee, FUN_1417060d0, 165, 0x6A0276AB);
+#else   // MS2_GMS2
+// The effects of the sprint key and the energy a sprinting ride costs. Not exact.
+__forceinline void Ridee::UpdateRunEffects(double fTime)
+{
+    if (((class Unk_PCMove*)(void*)(&m_unk_6d8))->IsActionKeyDown(0x49401))
+    {
+        if (!FUN_1416749c0())
+        {
+            if (FUN_141676b70() == 0)
+            {
+                Unk_EffectQuery kQuery;
+                kQuery.m_strName = m_spData->m_basic.m_strPressXEffectIdle;
+                kQuery.m_nObject = 1;
+                kQuery.SetActor(GetObjectId());
+                ((CEffectService*)TSingleton<CEffectService>::GetInstance())->InsertEffect(*(Unk_EffectTarget*)(NoticeMessage*)(&kQuery));
+            }
+            FUN_141676b50(1);
+            int bSpawn = 1;
+            if (m_nRunFx)
+            {
+                ATL::CAtlArray<efd::SmartPointer<CEffect> > kLive;
+                ((CEffectService*)TSingleton<CEffectService>::GetInstance())->GetGroupEffects(m_nRunFx, kLive);
+                if (kLive.GetCount() == 0)
+                    m_nRunFx = 0;
+                else
+                    bSpawn = 0;
+            }
+            if (bSpawn)
+            {
+                Unk_EffectQuery kQuery;
+                kQuery.m_strName = m_spData->m_basic.m_strPressXEffectIdleNonstop;
+                kQuery.m_nObject = WorldService::GetInstance()->GetObjectKind((Unk_WsC_GameObj*)(PCBase*)(this));
+                kQuery.SetActor(GetObjectId());
+                m_nRunFx = ((CEffectService*)TSingleton<CEffectService>::GetInstance())->FUN_1411a49c0(*(Unk_EffectTarget*)(NoticeMessage*)(&kQuery));
+            }
+        }
+        else if (m_pRider->FUN_141670a00(10) >= m_spData->m_basic.m_nRunXConsumeEp)
+        {
+            if (((class Unk_RideeWorld*)WorldService::GetInstance())->GetFieldData()->m_nA4 != 0 || m_spData->m_basic.m_nRunXConsumeEp == 0)
+            {
+                if (FUN_141676b70() == 0)
+                {
+                    Unk_EffectQuery kQuery;
+                    kQuery.m_strName = m_spData->m_basic.m_strPressXEffectRun;
+                    kQuery.m_nObject = 1;
+                    kQuery.SetActor(GetObjectId());
+                    ((CEffectService*)TSingleton<CEffectService>::GetInstance())->InsertEffect(*(Unk_EffectTarget*)(NoticeMessage*)(&kQuery));
+                }
+                FUN_141676b50(1);
+                int bSpawn = 1;
+                if (m_nRunFx2)
+                {
+                    ATL::CAtlArray<efd::SmartPointer<CEffect> > kLive;
+                    ((CEffectService*)TSingleton<CEffectService>::GetInstance())->GetGroupEffects(m_nRunFx2, kLive);
+                    if (kLive.GetCount() == 0)
+                        m_nRunFx2 = 0;
+                    else
+                        bSpawn = 0;
+                }
+                if (bSpawn)
+                {
+                    Unk_EffectQuery kQuery;
+                    kQuery.m_strName = m_spData->m_basic.m_strPressXEffectRunNonstop;
+                    kQuery.m_nObject = WorldService::GetInstance()->GetObjectKind((Unk_WsC_GameObj*)(PCBase*)(this));
+                    kQuery.SetActor(GetObjectId());
+                    m_nRunFx2 = ((CEffectService*)TSingleton<CEffectService>::GetInstance())->FUN_1411a49c0(*(Unk_EffectTarget*)(NoticeMessage*)(&kQuery));
+                }
+            }
+        }
+        else
+        {
+            FUN_141676b50(0);
+            FUN_141275260(0x48, 1, 0);
+            PlaySystemSound(s_strNoticeEp, "");
+        }
+    }
+    else if (FUN_141676b70() != 0)
+    {
+        // The key was let go: one "release" effect.
+        Unk_EffectQuery kQuery;
+        kQuery.m_nObject = 1;
+        kQuery.SetActor(GetObjectId());
+        kQuery.m_strName = FUN_1416749c0() ? m_spData->m_basic.m_strReleaseXEffectRun : m_spData->m_basic.m_strReleaseXEffectIdle;
+        ((CEffectService*)TSingleton<CEffectService>::GetInstance())->InsertEffect(*(Unk_EffectTarget*)(NoticeMessage*)(&kQuery));
+        FUN_141676b50(0);
+    }
+
+    // The server takes the energy: it is told once a second while the ride sprints.
+    if (FUN_141676b70() != 0 && FUN_1416749c0() && m_spData->m_basic.m_nRunXConsumeEp > 0)
+    {
+        if (((class Unk_RideeWorld*)WorldService::GetInstance())->GetFieldData()->m_nA4 != 0)
+        {
+            int nNow = GetServerTick();
+            if ((unsigned int)(nNow - m_nD40) >= 1000)
+            {
+                m_nD40 = nNow;
+                COutPacket packet(0x5c, 0);   // RideConsumeEp, no contents
+                FUN_140710590(packet);
+            }
+        }
+    }
+}
+
+// Not exact.
+// @gms 0x140c02b00 ?FUN_141705ac0@Ridee@@QEAAXN@Z
+void Ridee::FUN_141705ac0(double fTime)
+{
+    ((class Unk_PCMove*)(void*)(&m_unk_6d8))->UpdateMoveDirection();
+    UpdateRunEffects(fTime);
+    efd::Point3 kDir;
+    efd::Point3 kSide;
+    vfunc_67(&kDir, &kSide);
+    efd::Point3 kLook = FUN_14123c360();
+    if (kLook != efd::Point3::ZERO && FUN_14166ccb0()->vfunc_18())
+        UpdateTargetYaw(kLook, kSide);
+    FUN_14166ccb0()->vfunc_8(fTime);
+}
+#endif  // !MS2_GMS2
 
 // @0x141706180
 void Ridee::vfunc_67(efd::Point3* pDir, efd::Point3* pSide)
@@ -1053,6 +1191,40 @@ MS2Ptr<Unk_PCBaseComp_b18> Ridee::vfunc_103()
 }
 MS2_REPLACE_METHOD(0x141707010, Ridee, vfunc_103, 81, 0x3865016B);
 
+
+#ifdef MS2_GMS2
+float NormalizeDegrees(float fDegrees);
+void FUN_140291bc0(struct Unk_CommonVec3*);
+
+// @gms 0x140c02470 ?TurnTowardTargetYaw@Ridee@@UEAAXM@Z
+void Ridee::TurnTowardTargetYaw(float fTime)
+{
+    NiPoint3 kRot = vfunc_20();
+    m_f934 = NormalizeDegrees(m_f934);
+    if (m_f934 > kRot.z)
+    {
+        if (m_f934 - kRot.z > 180.0f)
+            kRot.z -= GetTurnSpeed() * fTime;
+        else
+            kRot.z += GetTurnSpeed() * fTime;
+        if (kRot.z > m_f934)
+            kRot.z = m_f934;
+        m_bDF8 = true;
+    }
+    else if (m_f934 < kRot.z)
+    {
+        if (kRot.z - m_f934 > 180.0f)
+            kRot.z += GetTurnSpeed() * fTime;
+        else
+            kRot.z -= GetTurnSpeed() * fTime;
+        if (m_f934 > kRot.z)
+            kRot.z = m_f934;
+        m_bDF8 = true;
+    }
+    FUN_140291bc0((struct Unk_CommonVec3*)(&kRot));
+    vfunc_21(static_cast<efd::Point3&>(kRot));
+}
+#endif  // MS2_GMS2
 // @0x141707070
 int Ridee::vfunc_69()
 {

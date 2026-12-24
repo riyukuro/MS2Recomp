@@ -25,7 +25,7 @@ typedef Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)> GmClickDe
 class Unk_GmGlobals
 {
 public:
-    char m_pad_0000[0xe548];
+    char m_pad_0000[0xe548 /*GMS2 0xe850*/];
     CStringW m_e548;                                                    // rpg movie path
     CStringW m_e550;                                                    // royale movie path
 };

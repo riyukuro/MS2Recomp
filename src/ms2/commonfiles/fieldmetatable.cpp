@@ -71,6 +71,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/featuremanager.h"
 #include "ms2/commonfiles/filesystem.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/npcdata.h"
+#endif  // MS2_GMS2
 class TiXmlElement;
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
 
@@ -104,7 +108,9 @@ __int64 GetServerTime();                                    // the current serve
 template <class T> int Unk_ArrayFind(const ATL::CAtlArray<T>& rArray, const T& rValue);   // index of the value, -1 if absent (0x140408410)
 
 // The npc record the table checks existence of.
+#ifndef MS2_GMS2
 class CNpcData : public CPtred {};   // C3: local view of npcdata.h's class (that header clashes with this TU's TiXmlElement)
+#endif  // !MS2_GMS2
 MS2Ptr<CNpcData> FindNpcData(int nNpcId);
 
 // The locale / feature gate: is the feature named by the field's <feature> enabled.
@@ -124,7 +130,14 @@ CFieldFeatureChecker::CFieldFeatureChecker()
 {
 }
 
+
+#ifdef MS2_GMS2
+void FindFiles(CString strExt, CString strDir, ATL::CAtlArray<CString>& rOut, CString strPrefix);
+struct Unk_XmlElementList* FUN_14028f8d0(struct Unk_XmlElement*);   // first element that fits the running service
+int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);
+#endif  // MS2_GMS2
 #ifndef MS2_HOOK_DLL
+#ifndef MS2_GMS2
 // @0x1406f9750
 void CFieldFeatureChecker::BuildNameTable()
 {
@@ -140,6 +153,41 @@ void CFieldFeatureChecker::BuildNameTable()
     }
     SetInit(true);
 }
+#else   // MS2_GMS2
+struct Unk_XmlElementList* FUN_14028f8d0(struct Unk_XmlElement*);   // the element of the locale and feature
+int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);
+
+// The names are read from the map files; the KMS client takes them from its field cache.
+// @gms 0x14040c320 ?BuildNameTable@CFieldFeatureChecker@@SAXXZ
+void CFieldFeatureChecker::BuildNameTable()
+{
+    ATL::CAtlArray<CString> files;
+    FindFiles(".xml", "./Data/Xml/Map", files, "");
+    for (size_t i = 0; i < files.GetCount(); ++i)
+    {
+        char szDrive[_MAX_DRIVE];
+        char szDir[MAX_PATH];
+        char szName[_MAX_FNAME];
+        _splitpath(files[i], szDrive, szDir, szName, NULL);
+        int nFieldId = atoi(szName);
+        CString strPath;
+        strPath.Format("./data/xml/map/%08d.xml", nFieldId);
+        TiXmlDocument doc;
+        if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, true, false) == 0)
+            continue;
+        TiXmlElement* pRoot = (TiXmlElement*)((Unk_XmlNode*)&doc)->FirstChild("ms2");
+        if (pRoot == 0)
+            continue;
+        TiXmlElement* pField = (TiXmlElement*)FUN_14028f8d0((Unk_XmlElement*)pRoot);
+        if (pField == 0)
+            continue;
+        CStringW strFeature;
+        XmlGetAttr(pField, "feature", strFeature);
+        s_names.SetAt(nFieldId, strFeature);
+    }
+    SetInit(true);
+}
+#endif  // !MS2_GMS2
 #endif
 
 #ifndef MS2_HOOK_DLL
@@ -193,8 +241,19 @@ void CFieldMetaTable::LoadFieldMetaData()
     {
         unsigned nNpcId;
         XmlGetAttr((class TiXmlElement*)(pNpc), "id", nNpcId);
+#ifndef MS2_GMS2
         if (FindNpcData(nNpcId) == 0)
             continue;
+#else   // MS2_GMS2
+        MS2Ptr<CNpcData> spNpc = FindNpcData(nNpcId);
+        if (spNpc == 0)
+            continue;
+        if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(spNpc->m_strFeature))
+            continue;
+        // an npc of another locale has no field entries
+        if (!spNpc->m_strLocale.IsEmpty() && spNpc->m_strLocale != TSingleton<CFeatureManager>::GetInstance()->GetLocaleName())
+            continue;
+#endif  // !MS2_GMS2
         for (TiXmlElement* pField = pNpc->FirstChildElement("field"); pField != 0; pField = ((class TiXmlElement*)((class Unk_XmlNode*)(pField))->NextSibling("field")))
         {
             unsigned nFieldId = 0;
@@ -776,6 +835,22 @@ int CFieldMetaTable::HasPortalTarget(unsigned nField, unsigned nId)
     return false;
 }
 
+
+#ifdef MS2_GMS2
+// 1 when the feature of the npc is on and the npc belongs to no locale or to ours. No caller in the client.
+// @gms 0x1404101b0 ?IsNpcEnabled@CFieldMetaTable@@QEAAHH@Z
+int CFieldMetaTable::IsNpcEnabled(int nNpcId)
+{
+    MS2Ptr<CNpcData> spData = FindNpcData(nNpcId);
+    if (!spData)
+        return 0;
+    if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(spData->m_strFeature))
+        return 0;
+    if (!spData->m_strLocale.IsEmpty() && spData->m_strLocale != TSingleton<CFeatureManager>::GetInstance()->GetLocaleName())
+        return 0;
+    return 1;
+}
+#endif  // MS2_GMS2
 // @0x1406fc870
 int CFieldMetaTable::IsFieldEnabled(unsigned nFieldId)
 {

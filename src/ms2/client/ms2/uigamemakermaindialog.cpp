@@ -17,6 +17,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 class ASDialog : public ASDisplayObject {};
 
 // UIGameMakerMainDialog: RTTI .?AVUIGameMakerMainDialog@@, vftables (primary) and +0x18 (IMessageListener).

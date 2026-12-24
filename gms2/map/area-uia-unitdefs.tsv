@@ -52,3 +52,22 @@ uiguildflagtooltip.cpp	MS2_GMS2_SKIP_FUN_1422bccb0	1	the number setter is called
 uihideandseekresultdialog.cpp	MS2_GMS2_SKIP_FUN_1422bccb0	1	the number setter is called in the image of this unit
 uihomeinfodialog.cpp	MS2_GMS2_SKIP_FUN_1422bcea0	1	the wide string setter is called in the image of this unit
 uihomeinfodialog.cpp	MS2_GMS2_SKIP_FUN_1422bccb0	1	the number setter is called in the image of this unit
+uimainplayerinfo.cpp	MS2_GMS2_UB_140970d70	1	OnLoadInit calls it
+uimainplayerinfo.cpp	MS2_GMS2_UB_140cb13b0	1	the unit has its own body with its own member names
+uiitempetboxdialog.cpp	MS2_GMS2_UB_140cb13b0	1	the unit has its own body with its own member names
+uidungeonclosingphotodialog.cpp	MS2_GMS2_UB_140cb13b0	1	the unit has its own body with its own member names
+uidungeonrewarddialog.cpp	MS2_GMS2_UB_140cb13b0	1	the unit has its own body with its own member names
+uimainplayerinfo.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls it in this unit
+uiavatarbase.cpp	MS2_GMS2_SKIP_PCBase__GetCurStateId	1	the image calls it in this unit
+uicameraeditdialog.cpp	MS2_GMS2_SKIP_PCBase__GetCurStateId	1	the image calls it in this unit
+uimessenger.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the wide string writer in this unit (140dd3ea0)
+uigroupmessenger.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the wide string writer in this unit (140d568a0)
+uihomeoptiondialog.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the house password packet expands the string writer (140894cf0)
+uiitemcoloringdialog.cpp	MS2_GMS2_UB_140cd32f0	1	Customize::SetColors is called in the image of this unit (140d8f490)
+uibeautyshopdialog.cpp	MS2_GMS2_UB_140cd32f0	1	Customize::SetColors is called in the image of this unit (140d00310)
+uiitemautouseoptiondialog.cpp	MS2_GMS2_UB_1422ccd20	1	DragSlotBag::GetSlotCount is called in the image of this unit
+uilogindialog.cpp	MS2_GMS2_UB_1406521f0	1	GetRegionCode is called in the image of this unit
+uiitemmultiopenboxdialog.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the wide string writer in this unit
+uiguilddialog.cpp	MS2_GMS2_SKIP_CFieldData__vfunc_2	1	the image calls the capacity getter
+uimessagebox.cpp	MS2_GMS2_UB_1422d48f0	1	the image calls the bring to front helper
+uimessagebox.cpp	MS2_GMS2_UB_141a03470	1	the image calls 140dcab80 in 140dc1560

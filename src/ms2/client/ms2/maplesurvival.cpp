@@ -28,12 +28,15 @@
 #include "ms2/placeholder/cproxygameobject.h"
 #include "ms2/placeholder/cstringtable.h"
 #include "ms2/placeholder/delegate.h"
+// The image calls it in OnPacket.
+// MS2_GMS2_LIB noinline std::vector<ItemEntity, std::allocator<ItemEntity> >::~vector
 #include "ms2/placeholder/fittingdollpc.h"
 #include "ms2/placeholder/ichromamanager.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/notifyobject.h"
 #include "ms2/placeholder/notifysystem.h"
 #include "ms2/placeholder/wcformat.h"
+#include "ms2/client/ms2/camera.h"
 #include "ms2/client/ms2/inventory.h"
 #include "ms2/client/ms2/notifychangebuff.h"
 #include "ms2/client/ms2/partymanager.h"
@@ -59,7 +62,6 @@ CStringW FUN_14016a730(const char* psz, int n);     // CStringW of a narrow text
 void FUN_141361210(__int64 n);
 extern Unk_Inventory g_143ab2a90;
 extern class Unk_SingletonObj1* DAT_143aac5c8;      // the constants
-extern class Unk_SingletonObj* DAT_143ab3700;       // the observer service
 
 class CGameEventValueManager;
 #define SURVIVAL_EVENT(type, offset) \
@@ -191,6 +193,7 @@ static inline CStringW GetNpcFullName(int nNpcId)
 }
 
 // @gms 0x14057ff20 ?OnPacket@CMapleSurvivalManager@@QEAAXAEAVCInPacket@@@Z
+// Not exact: same calls, conditions and constants; the order of the stack slots of the temporary texts and one jump differ.
 void CMapleSurvivalManager::OnPacket(CInPacket& packet)
 {
     CInputStream& stream = packet;
@@ -271,12 +274,12 @@ void CMapleSurvivalManager::OnPacket(CInPacket& packet)
             items.push_back(item);
         }
         TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)UICLASS_SURVIVAL_RESULT);
-        if (UISurvivalGameResultDialog* pDialog = FindSurvivalDialog<UISurvivalGameResultDialog>(UICLASS_SURVIVAL_RESULT))
-        {
-            pDialog->Show(n0, n2, n3, n4, nRank, n6, n7, n8, n9, n10, n11, n14, n15, n13, 0, 0, n12, 0, 0, items, f0, f1, f2, f3);
-            if (nRank != 1)
-                pDialog->StartDeathEffect(reinterpret_cast<SurvivalConstants*>(DAT_143aac5c8)->GetDeathEffectTime());
-        }
+        UISurvivalGameResultDialog* pDialog = FindSurvivalDialog<UISurvivalGameResultDialog>(UICLASS_SURVIVAL_RESULT);
+        if (pDialog == 0)
+            return;
+        pDialog->Show(n0, n2, n3, n4, nRank, n6, n7, n8, n9, n10, n11, n14, n15, n13, 0, 0, n12, 0, 0, items, f0, f1, f2, f3);
+        if (nRank != 1)
+            pDialog->StartDeathEffect(reinterpret_cast<SurvivalConstants*>(DAT_143aac5c8)->GetDeathEffectTime());
     }
     else if (nMode == 0x12)
     {
@@ -460,14 +463,14 @@ void CMapleSurvivalManager::OnPacket(CInPacket& packet)
         {
             int nId = stream.ReadInt32();
             CSurvivalTable::SkinPtr spSkin = TSingleton<CSurvivalTable>::GetInstance()->GetSkin(nSlot, nId);
-            if (spSkin.get() != 0)
-            {
-                if (UIRewardNotify* pDialog = FindSurvivalDialog<UIRewardNotify>(0x4e5e))
-                {
-                    CStringW strImage = FUN_14016a730(spSkin->m_strMainImagePath, 0);
-                    pDialog->FUN_141ac1580(strImage, FUN_14028dfa0(L"s_maple_survival_learn_skin", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x51, nId)), 1);
-                }
-            }
+            if (spSkin.get() == 0)
+                return;
+            UIRewardNotify* pDialog = FindSurvivalDialog<UIRewardNotify>(0x4e5e);
+            if (pDialog == 0)
+                return;
+            CStringW strImage = FUN_14016a730(spSkin->m_strMainImagePath, 0);
+            CStringW strText = FUN_14028dfa0(L"s_maple_survival_learn_skin", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x51, nId));
+            pDialog->FUN_141ac1580(strImage, strText, 1);
         }
     }
     else if (nMode == 0x1d)         // the storm hurts
@@ -679,7 +682,7 @@ CStringW CMapleSurvivalManager::GetWinnerNames()
     if (pWorld == 0)
         return L"";
     CStringW strNames = L"";
-    for (__int64 nWinner : m_winners)
+    for each (__int64 nWinner in m_winners)
     {
         MS2Ptr<CProxyGameObject> spObj = pWorld->FindProxyObjectByOwner((void*)nWinner);
         if (spObj.get() == 0)
@@ -820,8 +823,7 @@ void CMapleSurvivalManager::ObserveWinner()
     {
         if (SurvivalGameObject* pObject = (SurvivalGameObject*)WorldService::GetInstance()->FUN_141bd1530(nTarget))
         {
-            SurvivalObserverService* pService = reinterpret_cast<SurvivalObserverService*>(DAT_143ab3700);
-            pService->Observe(100, pObject->GetObjectId(), true);
+            TSingleton<CameraMgr>::GetInstance()->FUN_140aecbb0(100, pObject->GetObjectId(), true);
         }
     }
 }

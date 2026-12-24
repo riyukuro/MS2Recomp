@@ -38,6 +38,11 @@
 #include "hook/ms2hook.h"
 
 #include <utility>
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/stringless_gms2.h"
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<std::string, std::list<NiAVObjectPtr>, std::less<std::string>, std::allocator<std::pair<const std::string, std::list<NiAVObjectPtr>> >, false> >::_Insert_nohint<std::pair<const std::string, std::list<NiAVObjectPtr>>&, std::_Tree_node<std::pair<const std::string, std::list<NiAVObjectPtr>>, void*>*>/3 called:3
+#endif  // MS2_GMS2
 MS2_EMIT_CRT_MEMMOVE_S();
 
 class Unk_ResourceMgr* GetNifLoadingService();   // the CNifLoadingService instance (0x140a0afd0, the definer's signature)
@@ -261,11 +266,16 @@ void CItemLoader::LoadNext(CItemLoader* pLoader)
             {
 #ifndef MS2_GMS2
                 CharacterDecalData* pDecal = data->GetModelOrEmpty()->GetDecalData();
-#else   // MS2_GMS2
-                MS2Ptr<CharacterDecalData> pDecal = GetItemDecalData(data->GetModelOrEmpty()->id);
-#endif  // !MS2_GMS2
                 if (pDecal != 0)
                     reinterpret_cast<CNifLoadingService*>(GetNifLoadingService())->GetTexture(CString(pDecal->GetTexture()), 5);
+#else   // MS2_GMS2
+                MS2Ptr<CharacterDecalData> pDecal = GetItemDecalData(info->m_item->GetItemId());
+                if (pDecal != 0)
+                {
+                    reinterpret_cast<CNifLoadingService*>(GetNifLoadingService())->GetTexture(CString(pDecal->GetTexture()), 5);
+                    reinterpret_cast<CNifLoadingService*>(GetNifLoadingService())->GetTexture(CString(pDecal->controlTexture), 5);
+                }
+#endif  // !MS2_GMS2
             }
             std::map<std::string, std::list<NiAVObjectPtr> >& nifs = info->m_nifs;
             NiAVObjectPtr nif(0);

@@ -142,6 +142,7 @@ public:
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, unsigned short a1);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, int a1, CStringW a2);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, int a1, int a2, int a3);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, unsigned int a1, unsigned int a2, unsigned int a3);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, unsigned __int64 a1, int a2);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, const wchar_t* a1);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CStringW a1, CStringW a2);
@@ -597,6 +598,15 @@ __forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, in
     FUN_1422bccb0(&args[0], a1);
     FUN_1422bccb0(&args[1], a2);
     FUN_1422bccb0(&args[2], a3);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, unsigned int a1, unsigned int a2, unsigned int a3)
+{
+    ASArgList args;
+    args.resize(3);
+    SetUInt(&args[0], a1);
+    SetUInt(&args[1], a2);
+    SetUInt(&args[2], a3);
     return FUN_1422bb8f0(szMethod, args);
 }
 __forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, unsigned __int64 a1, int a2)

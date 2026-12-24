@@ -31,7 +31,23 @@ public:
 };
 MS2_CHECK_SIZE(SAInvokeEffectStat, 0x60);
 
+#ifndef MS2_GMS2
 class AdditionalCliList
+#else   // MS2_GMS2
+struct AdditionalCliListHead
+{
+    typedef ATL::CRBMap<unsigned, MS2Ptr<AdditionalCli> > Map;
+
+    AdditionalCliListHead() : m_map(10) {}
+
+    Map m_map;                                              // +0x00 key -> record (block size 10)
+    PCBase* m_pOwner;                                       // +0x30
+    float m_fAlpha;                                         // +0x38 (1.0)
+};
+
+// The list has the sums of its records in the same property block as a level (+0x40).
+class AdditionalCliList : public AdditionalCliListHead, public AdditionalProperties
+#endif  // !MS2_GMS2
 {
 public:
     typedef ATL::CRBMap<unsigned, MS2Ptr<AdditionalCli> > Map;
@@ -74,10 +90,10 @@ public:
     unsigned FUN_1409709b0();                               // stun kind
     int IsStunned();                                    // stunned
     int FUN_140970a00();                                    // no fly
-    bool IsPvpOnOff();                                   // pvp on
+    bool /*GMS2 int*/ IsPvpOnOff();                                   // pvp on
     int FUN_140970a40();                                    // confusion move
     int IsSkillUseDisabled(unsigned nSkillId);                   // the skill is disabled
-    bool IsDisableRevivalHere();                                   // revival disabled here
+    bool /*GMS2 int*/ IsDisableRevivalHere();                                   // revival disabled here
     int GetInvincible();                                    // invincible
     int GetForceApplyTarget();                                    // force apply target
     unsigned GetSuperArmor();                               // super armor (the skill's when higher)
@@ -87,7 +103,7 @@ public:
 #else   // MS2_GMS2
     int FUN_140970c10(MS2Ptr<SkillAttackData> pAttack, int nPush);
 #endif  // !MS2_GMS2
-    bool IsInfinitySP();                                   // infinity sp
+    bool /*GMS2 int*/ IsInfinitySP();                                   // infinity sp
     unsigned GetOverlapCount(unsigned nId, unsigned short nLevel);   // overlap count of a record
     int TryGetFixedZRotation(float& fOut);                         // fixed z rotation
     __int64 ApplyConsumeRate(int nType, __int64 nValue);       // consume value scaled by the rates
@@ -132,10 +148,10 @@ public:
     void OnPCBangEffectRemoved(MS2Ptr<AdditionalCli> sp);           // removed: PC bang flags
     void FUN_140974130(MS2Ptr<AdditionalCli> sp);           // removed: get off the ridee
 
+#ifndef MS2_GMS2
     Map m_map;                                              // +0x00 key -> record (block size 10)
     PCBase* m_pOwner;                                       // +0x30
     float m_fAlpha;                                         // +0x38 (1.0)
-#ifndef MS2_GMS2
     AdditionalLevelData::StatusProperty m_status;           // +0x40
     AdditionalLevelData::MotionProperty m_motion;           // +0xa0
     AdditionalLevelData::ConsumeProperty m_consume;         // +0x168
@@ -147,26 +163,7 @@ public:
     bool m_bInfinitySP;                                     // +0x184
     unsigned m_nSkillUseDisable;                            // +0x188 the last notified mask
 #else   // MS2_GMS2
-    // the sums of the records: the properties of an AdditionalLevelData (its +0x28 to +0xe88) as one block
-    char m_gms40[0x1c];
-    int m_bInfinitySP;                                      // +0x5c
-    char m_gms60[0x64];
-    int m_bPvpOnOff;                                        // +0xc4
-    int m_gmsc8[8];
-    int m_nForceApplyTarget;                                // +0xe8
-    int m_gmsec[9];
-    int m_bDisableRevivalHere;                              // +0x110
-    int m_gms114[45];
-    AdditionalLevelData::StatusProperty m_status;           // +0x1c8
-    AdditionalLevelData::FinalStatusProperty m_finalStatus; // +0x9f8
-    AdditionalLevelData::MotionProperty m_motion;           // +0xba0
-    char m_gmsc80[0x64];
-    AdditionalLevelData::ConsumeProperty m_consume;         // +0xce4
-    char m_gmscf0[0xdc];
-    int m_nInvincible;                                      // +0xdcc
-    char m_gmsdd0[0xd0];
     unsigned m_nSkillUseDisable;                            // +0xea0 the last notified mask
-    static unsigned m_nItemSlotDisable;   // not a member in GMS2
 #endif  // !MS2_GMS2
     int m_bDirty;                                           // +0x18c
     MS2Ptr<AdditionalCli> m_spShield;                       // +0x190

@@ -323,6 +323,10 @@ bool FUN_1413fa2e0(egf::Entity* pEntity);
 Unk_InstancingScale GetEntityColor(egf::Entity* pEntity);
 void DetachEntityMeshes(egf::Entity* pEntity);
 bool FUN_140a56f50(struct Unk_Vec3Cli const*, struct Unk_Vec3Cli const*);   // C3: was FUN_140a56f50
+
+#ifdef MS2_GMS2
+#define DAT_143a0acf8 g_kNullAssetHere      // this unit's own null asset
+#endif  // MS2_GMS2
 extern efd::AssetID DAT_143a0acf8;                                  // the null asset
 
 // ---- static initializers (.text$di, in this order) ----
@@ -408,7 +412,13 @@ bool Unk_MeshInstancingConfig::Equals(const Unk_MeshInstancingConfig& other) con
         return false;
     if (!flags32 && unknown48 != other.unknown48)
         return false;
+#ifndef MS2_GMS2
     if (FUN_140a56f50((struct Unk_Vec3Cli const*)(&unknown58), (struct Unk_Vec3Cli const*)(&other.unknown58)))
+#else   // MS2_GMS2
+    const float* pColor = reinterpret_cast<const float*>(&unknown58);
+    const float* pOther = reinterpret_cast<const float*>(&other.unknown58);
+    if (pColor[0] != pOther[0] || pColor[1] != pOther[1] || pColor[2] != pOther[2])
+#endif  // !MS2_GMS2
         return false;
     if (unknown64 != other.unknown64)
         return false;
@@ -494,6 +504,10 @@ Unk_InstancingCell::Unk_InstancingCell(egf::Entity* pEntity, int nSize)
 }
 
 // @0x1413d38c0
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 Unk_InstancingCell& Unk_InstancingCell::operator=(const Unk_InstancingCell& other)
 {
     x = other.x;
@@ -510,6 +524,10 @@ bool Unk_InstancingCell::operator==(const Unk_InstancingCell& other) const
 }
 
 // @0x1413d3990
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 bool Unk_InstancingCell::operator!=(const Unk_InstancingCell& other) const
 {
     return !(*this == other);
@@ -551,7 +569,11 @@ efd::SyncResult HardwareInstancingService::OnPreInit(efd::IDependencyRegistrar* 
     pRegistrar->AddDependency<egf::FlatModelManager>(1);
     pRegistrar->AddDependency<efd::MessageService>(1);
     pRegistrar->AddDependency<ecr::ShaderService>(1);
+#ifndef MS2_GMS2
     Unk_CMISNotifyA((struct Unk_CMISSink*)(pRegistrar), 1);
+#else   // MS2_GMS2
+    pRegistrar->AddDependency(0x610001a, 1);
+#endif  // !MS2_GMS2
     egf::PlaceableModel::AddCallback(this);
     return efd::SyncResult_Success;
 }

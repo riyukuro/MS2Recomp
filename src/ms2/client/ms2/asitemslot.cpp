@@ -185,6 +185,8 @@
 
 #ifdef MS2_GMS2
 #include "ms2/client/ms2/uiinventorydialog.h"
+
+int HasColorItemId(int nItemId);                                    // itemdata.cpp: the item has a colour row
 #endif  // MS2_GMS2
 
 // ---- statics, in the exe's initializer order (.text$di) ----
@@ -600,6 +602,7 @@ public:
     bool FUN_1407e9de0();
     MS2Ptr<SkillLevelData> GetLevelData(unsigned short nLevel);
 };
+#ifndef MS2_GMS2
 class Unk_SlotSkillRow : public CPtred
 {
 private:
@@ -609,6 +612,29 @@ public:
     int m_bCooldown;                                            // +0x17c the skill has a cooldown
 };
 MS2_CHECK_OFFSET(Unk_SlotSkillRow, m_bCooldown, 0x17c);
+#else   // MS2_GMS2
+class Unk_SlotSkillRow : public CPtred
+{
+private:
+    void* m_pad_18[(0x138 - 0x18) / 8];
+public:
+    unsigned m_nCooldownGroupID;                                // +0x138
+    unsigned __int64 m_nCooldownKey;                            // +0x140 cooldown group << 32 | skill id
+};
+MS2_GMS2_CHECK_OFFSET(Unk_SlotSkillRow, m_nCooldownGroupID, 0x138);
+MS2_GMS2_CHECK_OFFSET(Unk_SlotSkillRow, m_nCooldownKey, 0x140);
+class Unk_SlotSkillLevelRow : public CPtred
+{
+private:
+    void* m_pad_18[(0x148 - 0x18) / 8];
+    int m_pad_148;
+public:
+    float m_fCooldownTime;                                      // +0x14c
+    int m_pad_150;
+    int m_nUseCoolDownShowUI;                                   // +0x154 the slot shows the cooldown
+};
+MS2_GMS2_CHECK_OFFSET(Unk_SlotSkillLevelRow, m_nUseCoolDownShowUI, 0x154);
+#endif  // !MS2_GMS2
 class Unk_SlotSkillBook
 {
 public:
@@ -625,7 +651,11 @@ public:
 class Unk_AkoMyPC;
 template <> Unk_AkoMyPC* efd::DynamicCast<Unk_AkoMyPC, PCBase>(PCBase* Source);   // C3: was FUN_1409613d0
 int GetItemUsableState(CItem* pItem);                                // the usable state of an item (1 locked, 2 disabled, 3 condition)                           // PCBase -> MyPC (NULL for others)
+#ifndef MS2_GMS2
 class JobSystem { public: static MS2Ptr<SkillData> GetSkillData(unsigned nSkillId); };   // C3: member view (0x140639210, jobsystem.h)
+#else   // MS2_GMS2
+class JobSystem { public: MS2Ptr<SkillData> GetSkillData(unsigned nSkillId); };   // C3: member view (0x140639210, jobsystem.h)
+#endif  // !MS2_GMS2
 
 
 // The equip set of a PC (FUN_1416561a0).
@@ -645,9 +675,13 @@ class Unk_SlotSkillInfo : public CPtred
 {
 public:
 private:
+#ifndef MS2_GMS2
     char m_pad_18[7];
+#else   // MS2_GMS2
+    char m_pad_18[4];
+#endif  // !MS2_GMS2
 public:
-    bool m_bLearned;                                            // +0x1f
+    bool /*GMS2 int*/ m_bLearned;                                            // +0x1f
 };
 MS2_CHECK_OFFSET(Unk_SlotSkillInfo, m_bLearned, 0x1f);
 // The skill record of the skill table (SkillDataTable::GetSkillData).
@@ -732,7 +766,7 @@ public:
     int GetMode() { return m_nMode; }
 private:
     void* m_pad_178[(0x1a0 - 0x178) / 8];
-    int m_pad_1a0;
+    int m_pad_1a0 /*GMS2 m_pad_1a0[2]*/;
 public:
     int m_nMode;                                                // +0x1a4
 };
@@ -1057,13 +1091,19 @@ void ASSlot::FUN_1409c2af0(CItem* pItem, void* pPlayer)
 {
     if (pItem->IsLapenshard() != 0)
         return;
+#ifndef MS2_GMS2
     if (pItem->GetData()->GetSkillId() == 0)
         return;
+#endif  // !MS2_GMS2
     Unk_SlotPc* pPc = (Unk_SlotPc*)efd::DynamicCast<Unk_AkoMyPC, PCBase>((PCBase*)pPlayer);
     if (pPc == NULL)
         return;
+#ifndef MS2_GMS2
     ((class Unk_SlotSkillBook*)((class PC*)(class Unk_SlotPc*)(pPc))->GetJobSystem());
     MS2Ptr<SkillData> spRow(const_cast<MS2Ptr<SkillData>&&>(static_cast<const MS2Ptr<SkillData>&>(JobSystem::GetSkillData(pItem->GetData()->GetSkillId()))));   // moved through a reference to the temporary (2-slot chain, move ctor 0x1407f4f80)
+#else   // MS2_GMS2
+    MS2Ptr<SkillData> spRow = ((JobSystem*)((class PC*)(class Unk_SlotPc*)(pPc))->GetJobSystem())->GetSkillData(pItem->GetData()->GetSkillId());
+#endif  // !MS2_GMS2
     if (spRow.IsNull())
         return;
     MS2Ptr<SkillLevelData> spLevel(0);
@@ -1077,10 +1117,24 @@ void ASSlot::FUN_1409c2af0(CItem* pItem, void* pPlayer)
         spLevel = ((class Unk_SlotSkillBook*)((class PC*)(class Unk_SlotPc*)(pPc))->GetJobSystem())->vfunc_1(pItem->GetData()->GetSkillId());
     if (spLevel.IsNull())
         return;
+#ifndef MS2_GMS2
     if (((Unk_SlotSkillRow*)spRow.operator->())->m_bCooldown == 0)
         return;
     SetRemainTime(((Unk_SlotSkillCooldowns*)((MyPC*)(Unk_SlotPc*)(pPc))->GetSkillSystem())->FUN_141765fe0(pItem->GetData()->GetSkillId(), 0));
     SetTotalTime(((SkillLevelData*)(spLevel).operator->())->GetCooldown());
+#else   // MS2_GMS2
+    Unk_SlotSkillLevelRow* pLevelRow = (Unk_SlotSkillLevelRow*)spLevel.operator->();
+    if (pLevelRow->m_nUseCoolDownShowUI == 0)
+        return;
+    Unk_SlotSkillRow* pRow = (Unk_SlotSkillRow*)spRow.operator->();
+    unsigned __int64 nKey = pRow->m_nCooldownKey;
+    unsigned __int64 nGroup = nKey >> 32;
+    if ((nGroup != 0 && nGroup == pRow->m_nCooldownGroupID) || nKey != 0)
+    {
+        SetRemainTime(((Unk_SlotSkillCooldowns*)((MyPC*)(Unk_SlotPc*)(pPc))->GetSkillSystem())->FUN_141765fe0(pItem->GetData()->GetSkillId(), 0));
+        SetTotalTime(pLevelRow->m_fCooldownTime);
+    }
+#endif  // !MS2_GMS2
     SetCooldownStrings();
 }
 
@@ -1379,7 +1433,11 @@ int ASSlot::FUN_1409c3860(CItem* pItem, void* pPlayer, int nFlags)
     }
     if (nFlags & 8)
     {
+#ifndef MS2_GMS2
         if (pItem->GetData()->FUN_14053ec70()->FUN_140547190())
+#else   // MS2_GMS2
+        if (HasColorItemId(pItem->GetItemId()))
+#endif  // !MS2_GMS2
             SetItemColor(((CItemExtraData*)(Unk_UserProxyItemData*)(pItem->GetProxy()))->GetCurrentRgbComponent(0));
     }
     if (nFlags & 0x10)
@@ -1409,8 +1467,10 @@ int ASSlot::FUN_1409c3860(CItem* pItem, void* pPlayer, int nFlags)
         FUN_1409c34e0(pItem);
     if (nFlags & 0x20000)
         ClearEnchant();
+#ifndef MS2_GMS2
     if (nFlags & 0x40000)
         ClearGradeBG();
+#endif  // !MS2_GMS2
     return 1;
 }
 
@@ -2073,7 +2133,7 @@ bool ASMeratMarketProduct::vfunc_1(MS2Ptr<Unk_MeratEquipEntry> spEntry, const Un
                     bool bDisable = !((UIMeratMarketCommon::WeaponType*)(Unk_MeratFilter*)(spFilter.operator->()))->FUN_140ebb780(nJob, nLevel, spData) ? TRUE : FALSE;
                     SetBoolMember("disable", bDisable);
                 }
-                SetBoolMember("showRecipe", spData->HasMaidId());
+                SetBoolMember /*GMS2 SetIntMember*/("showRecipe", spData->HasMaidId());
                 SetBoolMember("showPreview", strFunction == L"UGCMapPackage");
                 if (spData->property.slotMax > 1)
                 {
@@ -2683,8 +2743,12 @@ void ASMeratMarketHomeProduct::vfunc_7(MS2Ptr<Unk_MeratEquipEntry> spEntry)
         FUN_141b70f90(tEnd, strDateFormat, strEnd);
         strDesc = StringFormat((const wchar_t*)strFormat, strStart, strEnd);
     }
+#ifndef MS2_GMS2
     if (!strDesc.IsEmpty())
         SetWStringMember("desc", strDesc);
+#else   // MS2_GMS2
+    SetWStringMember("desc", strDesc);
+#endif  // !MS2_GMS2
 }
 
 // @0x1409c0430

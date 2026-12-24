@@ -38,18 +38,7 @@ public:
     std::vector<unsigned short> m_arrLearnSkillLevels;      // +0x70 "learnSkillLevels"
     std::vector<unsigned> m_arrItemIds;                     // +0x88 "itemIDs"
 #else   // MS2_GMS2
-    // An item of the set (the rows of the global client have no learn skills).
-    bool HasItem(unsigned nItemId)
-    {
-        size_t nCount = m_arrItemIds.GetCount();
-        for (unsigned i = 0; i < nCount; ++i)
-        {
-            if (m_arrItemIds[i] == nItemId)
-                return true;
-        }
-        return false;
-    }
-
+    // the rows of the global client have no learn skills
     ATL::CAtlArray<unsigned> m_arrSkillIds;                 // +0x28 "skillIDs"
     ATL::CAtlArray<unsigned short> m_arrSkillLevels;        // +0x48 "skillLevels"
     ATL::CAtlArray<unsigned> m_arrItemIds;                  // +0x68 "itemIDs"

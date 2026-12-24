@@ -17,6 +17,10 @@
 #include "ms2/commonfiles/tinyxml.h"  // C3: was a local member view
 #include "ms2/client/ms2/effectservice.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // Game TinyXML element: FirstChildElement / NextSiblingElement by name.
 class Unk_XmlNode   // C3: member view (real class not in this TU)
 {
@@ -147,6 +151,7 @@ bool CRandomEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarge
         return false;
     const CRandomEffectParam* pRandom = static_cast<const CRandomEffectParam*>(pParam);
     unsigned int nIndex = 0;
+#ifndef MS2_GMS2
     unsigned int nCount = (unsigned int)pRandom->m_arrEffects.GetCount();
     if (!nCount)
         return false;
@@ -155,6 +160,7 @@ bool CRandomEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarge
         nIndex = pTarget->m_nRandomIndex % nCount;
     }
     else
+#endif  // !MS2_GMS2
     {
         Unk_WeightedPicker kPicker;
         for (unsigned int i = 0; i < pRandom->m_arrEffects.GetCount(); i++)

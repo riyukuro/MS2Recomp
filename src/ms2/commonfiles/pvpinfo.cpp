@@ -30,7 +30,9 @@ CPvPInfo::CPvPInfo()
     m_nLose = 0;
     m_nMode = 0;
     m_nUnk34 = 0;
+#ifndef MS2_GMS2
     m_nStartTime = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1407434d0
@@ -97,7 +99,9 @@ void CPvPInfo::Reset()
     m_nLose = 0;
     m_nUnk34 = 0;
     m_nMode = 0;
+#ifndef MS2_GMS2
     m_nStartTime = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1407437b0
@@ -118,8 +122,10 @@ void CPvPInfo::AddWinAndStart(int nDelta)
 {
     m_nWin += nDelta;
     m_nWin = (std::max)(m_nWin, 0);
+#ifndef MS2_GMS2
     if (m_nStartTime == 0)
         m_nStartTime = GetTickCountMs2();
+#endif  // !MS2_GMS2
 }
 
 // @0x1407438b0

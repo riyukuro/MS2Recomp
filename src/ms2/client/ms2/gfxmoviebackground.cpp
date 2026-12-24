@@ -166,6 +166,10 @@ public:
     virtual void vfunc_9();
     virtual void vfunc_10();
     virtual void vfunc_11();
+
+#ifdef MS2_GMS2
+    virtual void GmsVfunc_12();   // see UISwfEntity
+#endif  // MS2_GMS2
     virtual void vfunc_12();
     virtual void vfunc_13();
     virtual void vfunc_14();

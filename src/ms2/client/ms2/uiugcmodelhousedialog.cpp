@@ -22,6 +22,12 @@
 class Unk_UmPlayer;
 
 #ifdef MS2_GMS2
+#include "ms2/commonfiles/featuremanager.h"
+#include "ms2/placeholder/aswindow.h"
+CFeatureManager* FUN_140166410();
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
 class WorldService; template <class T> class TSingleton;
 template <> class TSingleton<WorldService> { public: static WorldService* s_instance; };
 #endif  // MS2_GMS2
@@ -74,6 +80,18 @@ MS2_REPLACE_METHOD(0x140FAF4A0, UIUGCModelHouseDialog, vfunc_67, 36, 0xC7FB607C)
 void UIUGCModelHouseDialog::OnLoadComplete()
 {
     UIDialog::OnLoadComplete();
+
+#ifdef MS2_GMS2
+    if (static_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xdc))
+    {
+        ASDialog* pMovie = dynamic_cast<ASDialog*>(static_cast<AScript*>(m_30));
+        if (pMovie != 0)
+        {
+            pMovie->vfunc_13(CString("empty"));
+            pMovie->vfunc_19();
+        }
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x140faf4f0

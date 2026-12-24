@@ -182,9 +182,15 @@ void FUN_140202190(unsigned char*, class COutputStream&);   // C3: was FUN_14020
 void FUN_140710590(COutPacket& packet);                                     // send
 
 // The equip slot table (12-byte entries; +4: the slot's group).
+#ifndef MS2_GMS2
 struct Unk_ClEquipSlotEntry { int m_0; EquipSlotType m_eGroup; int m_8; };
 extern const Unk_ClEquipSlotEntry DAT_142d34e50[];
 inline EquipSlotType GetEquipSlotGroup(__int64 nSlot) { return DAT_142d34e50[nSlot].m_eGroup; }   // 0x140be4750
+#else   // MS2_GMS2
+struct Unk_ClEquipSlotEntry { int m_nId; const char* m_szCode; const char* m_szName; int m_bBeauty; };
+extern const Unk_ClEquipSlotEntry g_equipSlotNames[];
+__forceinline CString GetEquipSlotGroup(unsigned nSlot) { return CString(g_equipSlotNames[nSlot].m_szCode); }
+#endif  // !MS2_GMS2
 
 MS2Ptr<CMsgBoxData> CreateMessageBox(int nType, CStringW text, void* pListener, CStringW tag);   // create a message box
 MS2Ptr<CMsgBoxData> FUN_140d73f20(CStringW strText, int nType);
@@ -446,20 +452,20 @@ int UIClosetDialog::vfunc_65()
     }
     if (m_groups.IsEmpty())
     {
-        m_groups.Add(static_cast<EquipSlotType>(5));
-        m_groups.Add(static_cast<EquipSlotType>(6));
-        m_groups.Add(static_cast<EquipSlotType>(15));
-        m_groups.Add(static_cast<EquipSlotType>(8));
-        m_groups.Add(static_cast<EquipSlotType>(9));
-        m_groups.Add(static_cast<EquipSlotType>(7));
-        m_groups.Add(static_cast<EquipSlotType>(13));
-        m_groups.Add(static_cast<EquipSlotType>(4));
-        m_groups.Add(static_cast<EquipSlotType>(14));
-        m_groups.Add(static_cast<EquipSlotType>(17));
-        m_groups.Add(static_cast<EquipSlotType>(10));
-        m_groups.Add(static_cast<EquipSlotType>(16));
-        m_groups.Add(static_cast<EquipSlotType>(11));
-        m_groups.Add(static_cast<EquipSlotType>(12));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(5 /*GMS2 "RH"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(6 /*GMS2 "CP"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(15 /*GMS2 "PD"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(8 /*GMS2 "CL"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(9 /*GMS2 "PA"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(7 /*GMS2 "MT"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(13 /*GMS2 "EY"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(4 /*GMS2 "LH"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(14 /*GMS2 "EA"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(17 /*GMS2 "BE"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(10 /*GMS2 "GL"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(16 /*GMS2 "RI"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(11 /*GMS2 "SH"*/));
+        m_groups.Add(static_cast<EquipSlotType /*GMS2 CString*/>(12 /*GMS2 "FH"*/));
     }
     return 1;
 }
@@ -784,7 +790,7 @@ void UIClosetDialog::AddEquipRow(ASArray& dp, const CStringW& strLabel, const in
 // @0x140bdca40
 void UIClosetDialog::BuildSlot(ASSlot& slot, MS2Ptr<UICloset::CSlotData> spSlot, int nIndex)
 {
-    EquipSlotType eType = EquipSlot_None;
+    EquipSlotType /*GMS2 CString*/ eType = EquipSlot_None /*GMS2 ""*/;
     if (spSlot.get() != 0)
     {
         MyPC* pPlayer = Unk_ClPlayer();
@@ -798,7 +804,7 @@ void UIClosetDialog::BuildSlot(ASSlot& slot, MS2Ptr<UICloset::CSlotData> spSlot,
     {
         GetGroup(nIndex, eType);
     }
-    slot.SetStringMember("strSlotType", Name_14021c050(eType));
+    slot.SetStringMember("strSlotType", Name_14021c050 /*GMS2 CString*/(eType));
 }
 
 // @0x140bdcbb0
@@ -882,7 +888,7 @@ void UIClosetDialog::PopulateItems(MS2Ptr<ItemCloset::TabInfo> spInfo)
         if (spItem == 0 || spItem->GetData() == 0)
             continue;
         MS2Ptr<CItemData> spData(spItem->GetData());
-        EquipSlotType eGroup = GetEquipSlotGroup(spSlot->m_24);
+        EquipSlotType /*GMS2 CString*/ eGroup = GetEquipSlotGroup(spSlot->m_24);
         int nGroup = FindGroup(eGroup);
         if (nGroup < 0 || nGroup >= nGroups)
             continue;
@@ -895,7 +901,7 @@ void UIClosetDialog::PopulateItems(MS2Ptr<ItemCloset::TabInfo> spInfo)
             if (spExtra.get())
             {
                 spExtra->SetChanged(true);
-                int nExtra = FindGroup(static_cast<EquipSlotType>(4));
+                int nExtra = FindGroup(static_cast<EquipSlotType /*GMS2 CString*/>(4 /*GMS2 "LH"*/));
                 SetSlot(nExtra, spExtra);
             }
         }
@@ -905,7 +911,7 @@ void UIClosetDialog::PopulateItems(MS2Ptr<ItemCloset::TabInfo> spInfo)
             if (spExtra.get())
             {
                 spExtra->SetChanged(true);
-                int nExtra = FindGroup(static_cast<EquipSlotType>(9));
+                int nExtra = FindGroup(static_cast<EquipSlotType /*GMS2 CString*/>(9 /*GMS2 "PA"*/));
                 SetSlot(nExtra, spExtra);
             }
         }
@@ -923,7 +929,7 @@ void UIClosetDialog::BuildSlots(ASObj& obj)
     for (int i = 0; i < nCount; ++i)
     {
         ASSlot slot(2);
-        EquipSlotType eType = EquipSlot_None;
+        EquipSlotType /*GMS2 CString*/ eType = EquipSlot_None /*GMS2 ""*/;
         {
             MS2Ptr<UICloset::CSlotData> sp = m_slots[i];
             if (sp.get())
@@ -939,7 +945,7 @@ void UIClosetDialog::BuildSlots(ASObj& obj)
             {
                 GetGroup(i, eType);
             }
-            slot.SetStringMember("strSlotType", Name_14021c050(eType));
+            slot.SetStringMember /*GMS2 slot.PutString*/("strSlotType", Name_14021c050 /*GMS2 CString*/(eType));
         }
         arr.PushValue(slot.GetValue());
     }
@@ -1391,9 +1397,16 @@ __int64 UIClosetDialog::TabIdentifier(int nIndex)
 }
 
 // @0x140be06e0
-bool UIClosetDialog::GetGroup(unsigned nIndex, EquipSlotType& eType)
+bool UIClosetDialog::GetGroup(unsigned nIndex, EquipSlotType /*GMS2 CString*/& eType)
 {
+#ifndef MS2_GMS2
     eType = EquipSlot_None;
+#else   // MS2_GMS2
+    // The groups are slot names here, also in the next function:
+    // @gms 0x140642240 ?GetGroup@UIClosetDialog@@QEAA_NIAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+    // @gms 0x1406422b0 ?FindGroup@UIClosetDialog@@QEAAHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+    eType.Empty();
+#endif  // !MS2_GMS2
     if (m_groups.IsEmpty())
         return false;
     if (m_groups.GetCount() <= nIndex)
@@ -1403,7 +1416,7 @@ bool UIClosetDialog::GetGroup(unsigned nIndex, EquipSlotType& eType)
 }
 
 // @0x140be0770
-int UIClosetDialog::FindGroup(EquipSlotType eType)
+int UIClosetDialog::FindGroup(EquipSlotType /*GMS2 const CString&*/ eType)
 {
     if (m_groups.IsEmpty())
         return -1;
@@ -1598,9 +1611,9 @@ void UIClosetDialog::InvalidateItem(const __int64& nUid)
         int nGroup = -1;
         MS2Ptr<CItemData> spData(spItem->GetData());
         if (spData->FUN_14053d460())
-            nGroup = FindGroup(static_cast<EquipSlotType>(4));
+            nGroup = FindGroup(static_cast<EquipSlotType /*GMS2 CString*/>(4 /*GMS2 "LH"*/));
         else if (spData->FUN_14053d2b0())
-            nGroup = FindGroup(static_cast<EquipSlotType>(9));
+            nGroup = FindGroup(static_cast<EquipSlotType /*GMS2 CString*/>(9 /*GMS2 "PA"*/));
         if (nGroup > 0)
         {
             MS2Ptr<UICloset::CSlotData> spOther = GetSlot(nGroup);

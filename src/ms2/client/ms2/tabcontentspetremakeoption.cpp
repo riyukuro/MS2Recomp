@@ -283,6 +283,17 @@ inline CItemRemakeOptionIngredient::CItemRemakeOptionIngredient()
     m_spContainer = new CIngredientContainer(3);
 }
 
+
+#ifdef MS2_GMS2
+// The image calls the assignment, also from the inlined SetUI.
+template <> inline __declspec(noinline) MS2Ptr<ASUIComponent>& MS2Ptr<ASUIComponent>::operator=(const MS2Ptr& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+#endif  // MS2_GMS2
 // @0x140b9b080
 inline void PetRemakeOptionBase::SetUI(MS2Ptr<ASUIComponent> ui)
 {
@@ -1127,7 +1138,7 @@ void TabContentsPetRemakeOption::SendChangeAttributesMode7()
         CCItemRemakeOptionPacket::RemakeOptionDebug debug;
         debug.m_18 = m_uidPet;
         COutPacket pkt(static_cast<int>(SendOp::ChangeAttributes), 0);
-        pkt.Encode1(7);
+        pkt.Encode1(7 /*GMS2 5*/);
         debug.vfunc_1(pkt);
         FUN_140710590(pkt);
     }

@@ -717,6 +717,11 @@ void CTradeManagerEx::FUN_14185d7b0()
     ClearConfirmed();
 }
 
+#ifdef MS2_GMS2
+// Used by the trade dialog's unit: keeps the function's own copy.
+void (CTradeManagerEx::*g_pfnUnk_ResetTrade)() = &CTradeManagerEx::FUN_14185d7b0;
+#endif  // MS2_GMS2
+
 // @0x14185d820
 void CTradeManagerEx::FUN_14185d820(__int64 uid, CStringW strName, CString strChar)
 {

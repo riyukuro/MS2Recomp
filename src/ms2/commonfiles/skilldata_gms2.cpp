@@ -120,8 +120,8 @@ MS2Ptr<SkillData> SkillDataTable::GetSkillData(unsigned nSkillId)
         return 0;
     MS2Ptr<SkillData> spSkill;
     int bReload = 0;
+    if (Unk_LockGuard guard = m_cs) {} else
     {
-        Unk_LockGuard guard(m_cs);
         if (DAT_1439ed00c != 0 && m_skills.Lookup(nSkillId, spSkill))
         {
             if (FUN_1401d1320(spSkill.get()) == 0)
@@ -129,8 +129,9 @@ MS2Ptr<SkillData> SkillDataTable::GetSkillData(unsigned nSkillId)
             bReload = 1;
             for (unsigned i = 0; i < spSkill->m_basic.m_kinds.m_arrGroupIDs.GetCount(); i++)
             {
+                unsigned nGroupId = spSkill->m_basic.m_kinds.m_arrGroupIDs[i];
                 TPtrValue<SkillMap> spGroup;
-                if (m_groups.Lookup(spSkill->m_basic.m_kinds.m_arrGroupIDs[i], spGroup))
+                if (m_groups.Lookup(nGroupId, spGroup))
                     spGroup->RemoveKey(spSkill->m_nId);
             }
         }
@@ -139,8 +140,8 @@ MS2Ptr<SkillData> SkillDataTable::GetSkillData(unsigned nSkillId)
     spSkill->m_nId = nSkillId;
     if (spSkill->LoadFile() == 0)
         return 0;
+    if (Unk_LockGuard guard = m_cs) {} else
     {
-        Unk_LockGuard guard(m_cs);
         for (unsigned i = 0; i < spSkill->m_basic.m_kinds.m_arrGroupIDs.GetCount(); i++)
         {
             unsigned nGroupId = spSkill->m_basic.m_kinds.m_arrGroupIDs[i];
@@ -153,11 +154,13 @@ MS2Ptr<SkillData> SkillDataTable::GetSkillData(unsigned nSkillId)
             spGroup->SetAt(spSkill->m_nId, spSkill);
         }
     }
-    Unk_LockGuard guard(m_cs);
-    MS2Ptr<SkillData> spOther;
-    if (m_skills.Lookup(nSkillId, spOther) && bReload == 0)
-        return spOther;
-    m_skills.SetAt(nSkillId, spSkill);
+    {
+        Unk_LockGuard guard(m_cs);
+        MS2Ptr<SkillData> spOther;
+        if (m_skills.Lookup(nSkillId, spOther) && bReload == 0)
+            return spOther;
+        m_skills.SetAt(nSkillId, spSkill);
+    }
     return spSkill;
 }
 
@@ -250,8 +253,6 @@ void SkillDataTableCli::PreloadSkill(unsigned nSkillId, unsigned short nLevel, i
     for (int nMotion = 0; nMotion < spLevel->GetMotionCount(); nMotion++)
     {
         SkillMotionData* pMotion = spLevel->GetMotion(nMotion);
-        if (pMotion == 0)
-            continue;
         if (!FUN_1411a4800(pMotion->m_property.m_strMotionEffect, nPriority))
             Unk_SkillLog(GetLogString(), 2, 0x134, L"Skill PreLoad Effect Failed (motionEffect) ID:{0}", spSkill->m_nId);
         if (!FUN_1411a4800(pMotion->m_property.m_strSplashInvokeEffect, nPriority))
@@ -264,13 +265,12 @@ void SkillDataTableCli::PreloadSkill(unsigned nSkillId, unsigned short nLevel, i
             Unk_SkillLog(GetLogString(), 2, 0x134, L"Skill PreLoad Effect Failed (splashEndEffect) ID:{0}", spSkill->m_nId);
         if (!FUN_1411a4800(pMotion->m_property.m_strSplashDurationCastEffect, nPriority))
             Unk_SkillLog(GetLogString(), 2, 0x134, L"Skill PreLoad Effect Failed (splashDurationCastEffect) ID:{0}", spSkill->m_nId);
-        // The client passes the tag here, not the effect name.
         for (POSITION pos = pMotion->m_property.m_mapTagEffects->GetHeadPosition(); pos != NULL;
              pMotion->m_property.m_mapTagEffects->GetNext(pos))
         {
-            if (!FUN_1411a4800(pMotion->m_property.m_mapTagEffects->GetKeyAt(pos), nPriority))
+            if (!FUN_1411a4800(pMotion->m_property.m_mapTagEffects->GetValueAt(pos), nPriority))
                 Unk_SkillLog(GetLogString(), 2, 0x134, L"Skill PreLoad Effect Failed (tag2Effects) ID:{0} Tag:{1}", spSkill->m_nId,
-                             pMotion->m_property.m_mapTagEffects->GetKeyAt(pos));
+                             pMotion->m_property.m_mapTagEffects->GetValueAt(pos));
         }
         for (int nAttack = 0; pMotion->GetAttack(nAttack) != 0; nAttack++)
         {
@@ -292,12 +292,7 @@ void SkillDataTableCli::PreloadSkill(unsigned nSkillId, unsigned short nLevel, i
                 MS2Ptr<SkillActionSkill> spAction = pAttack->m_vSkill[i];
                 if (spAction == 0)
                     continue;
-                if (spAction->m_nSplash == 0)
-                {
-                    for (unsigned j = 0; j < spAction->m_arrSkillID.GetCount(); j++)
-                        PreloadAdditional(spAction->m_arrSkillID[j], spAction->m_arrLevel[j], nPriority);
-                }
-                else
+                if (spAction->m_nSplash != 0)
                 {
                     for (unsigned j = 0; j < spAction->m_arrSkillID.GetCount(); j++)
                     {
@@ -306,13 +301,20 @@ void SkillDataTableCli::PreloadSkill(unsigned nSkillId, unsigned short nLevel, i
                                                                                   nPriority);
                     }
                 }
+                else
+                {
+                    for (unsigned j = 0; j < spAction->m_arrSkillID.GetCount(); j++)
+                        PreloadAdditional(spAction->m_arrSkillID[j], spAction->m_arrLevel[j], nPriority);
+                }
             }
         }
     }
     for (unsigned i = 0; i < spLevel->m_vConditionSkill.GetCount(); i++)
     {
         MS2Ptr<SkillActionSkill> spAction = spLevel->m_vConditionSkill[i];
-        if (spAction == 0 || spAction->m_nSplash != 0)
+        if (spAction == 0)
+            continue;
+        if (spAction->m_nSplash != 0)
             continue;
         for (unsigned j = 0; j < spAction->m_arrSkillID.GetCount(); j++)
             PreloadAdditional(spAction->m_arrSkillID[j], spAction->m_arrLevel[j], nPriority);
@@ -320,8 +322,8 @@ void SkillDataTableCli::PreloadSkill(unsigned nSkillId, unsigned short nLevel, i
 }
 
 // Looks for skills that start each other without end (0: found one). With a skill all its levels are checked.
-// @gms 0x140463d40 ?CheckAdditionalChain@SkillDataTableCli@@SAHV?$MS2Ptr@VSkillData@@@@V?$MS2Ptr@VSkillLevelData@@@@H@Z
-int SkillDataTableCli::CheckAdditionalChain(MS2Ptr<SkillData> spSkill, MS2Ptr<SkillLevelData> spLevel, int nDepth)
+// @gms 0x140463d40 ?CheckAdditionalChain@SkillDataTableCli@@SAHV?$MS2Ptr@VSkillData@@@@V?$MS2Ptr@VSkillLevelData@@@@I@Z
+int SkillDataTableCli::CheckAdditionalChain(MS2Ptr<SkillData> spSkill, MS2Ptr<SkillLevelData> spLevel, unsigned nDepth)
 {
     if (spSkill == 0 && spLevel == 0)
         return 1;
@@ -332,7 +334,10 @@ int SkillDataTableCli::CheckAdditionalChain(MS2Ptr<SkillData> spSkill, MS2Ptr<Sk
         Unk_SkillLog(GetLogString(), 0xc, 0x13, L"SkillData = {0}, {1}", spSkill->m_nId, nDepth);
         for (POSITION pos = spSkill->m_levels.GetHeadPosition(); pos != NULL; spSkill->m_levels.GetNext(pos))
         {
-            if (CheckAdditionalChain(MS2Ptr<SkillData>(), spSkill->m_levels.GetValueAt(pos), nDepth) == 0)
+            MS2Ptr<SkillLevelData> spNext = spSkill->m_levels.GetValueAt(pos);
+            if (spNext == 0)
+                continue;
+            if (CheckAdditionalChain(MS2Ptr<SkillData>(), spNext, nDepth) == 0)
                 return 0;
         }
     }
@@ -342,6 +347,8 @@ int SkillDataTableCli::CheckAdditionalChain(MS2Ptr<SkillData> spSkill, MS2Ptr<Sk
         for (unsigned i = 0; i < spLevel->m_vConditionSkill.GetCount(); i++)
         {
             MS2Ptr<SkillActionSkill> spAction = spLevel->m_vConditionSkill[i];
+            if (spAction == 0)
+                continue;
             for (unsigned j = 0; j < spAction->m_arrSkillID.GetCount(); j++)
             {
                 if (CheckSkillChain(spAction->m_arrSkillID[j], spAction->m_arrLevel[j], spLevel->m_nSkillId, spLevel->m_nLevel,
@@ -352,18 +359,28 @@ int SkillDataTableCli::CheckAdditionalChain(MS2Ptr<SkillData> spSkill, MS2Ptr<Sk
         for (unsigned nMotion = 0; nMotion < spLevel->m_vMotion.GetCount(); nMotion++)
         {
             MS2Ptr<SkillMotionData> spMotion = spLevel->m_vMotion[nMotion];
+            if (spMotion == 0)
+                continue;
             for (unsigned nAttack = 0; nAttack < spMotion->m_vAttack.GetCount(); nAttack++)
             {
                 MS2Ptr<SkillAttackData> spAttack = spMotion->m_vAttack[nAttack];
+                if (spAttack == 0)
+                    continue;
                 for (unsigned i = 0; i < spAttack->m_vSkill.GetCount(); i++)
                 {
                     MS2Ptr<SkillActionSkill> spAction = spAttack->m_vSkill[i];
-                    if (spAction->m_nSplash == 0)
+                    if (spAction == 0)
+                        continue;
+                    if (spAction->m_nSplash != 0)
                     {
                         for (unsigned j = 0; j < spAction->m_arrSkillID.GetCount(); j++)
                         {
-                            if (CheckSkillChain(spAction->m_arrSkillID[j], spAction->m_arrLevel[j], spLevel->m_nSkillId,
-                                                spLevel->m_nLevel, nDepth) == 0)
+                            if (spAction->m_arrSkillID[j] == spLevel->m_nSkillId && spAction->m_arrLevel[j] == spLevel->m_nLevel)
+                                return 0;
+                            MS2Ptr<SkillLevelData> spNext = GetSkillLevelData(spAction->m_arrSkillID[j], spAction->m_arrLevel[j]);
+                            if (spNext == 0)
+                                continue;
+                            if (CheckAdditionalChain(MS2Ptr<SkillData>(), spNext, nDepth - 1) == 0)
                                 return 0;
                         }
                     }
@@ -371,10 +388,8 @@ int SkillDataTableCli::CheckAdditionalChain(MS2Ptr<SkillData> spSkill, MS2Ptr<Sk
                     {
                         for (unsigned j = 0; j < spAction->m_arrSkillID.GetCount(); j++)
                         {
-                            if (spAction->m_arrSkillID[j] == spLevel->m_nSkillId && spAction->m_arrLevel[j] == spLevel->m_nLevel)
-                                return 0;
-                            MS2Ptr<SkillLevelData> spNext = GetSkillLevelData(spAction->m_arrSkillID[j], spAction->m_arrLevel[j]);
-                            if (CheckAdditionalChain(MS2Ptr<SkillData>(), spNext, nDepth - 1) == 0)
+                            if (CheckSkillChain(spAction->m_arrSkillID[j], spAction->m_arrLevel[j], spLevel->m_nSkillId,
+                                                spLevel->m_nLevel, nDepth) == 0)
                                 return 0;
                         }
                     }
@@ -386,8 +401,8 @@ int SkillDataTableCli::CheckAdditionalChain(MS2Ptr<SkillData> spSkill, MS2Ptr<Sk
 }
 
 // The same for an additional effect a skill level starts.
-// @gms 0x1404649b0 ?CheckSkillChain@SkillDataTableCli@@SAHIGIGH@Z
-int SkillDataTableCli::CheckSkillChain(unsigned nId, unsigned short nLevel, unsigned nSkillId, unsigned short nSkillLevel, int nDepth)
+// @gms 0x1404649b0 ?CheckSkillChain@SkillDataTableCli@@SAHIGIGI@Z
+int SkillDataTableCli::CheckSkillChain(unsigned nId, unsigned short nLevel, unsigned nSkillId, unsigned short nSkillLevel, unsigned nDepth)
 {
     MS2Ptr<AdditionalLevelData> spAdditional = FUN_140aafef0(nId, nLevel);
     if (spAdditional == 0)
@@ -395,11 +410,15 @@ int SkillDataTableCli::CheckSkillChain(unsigned nId, unsigned short nLevel, unsi
     for (unsigned i = 0; i < spAdditional->m_vSkill.GetCount(); i++)
     {
         MS2Ptr<SkillActionSkill> spAction = spAdditional->m_vSkill[i];
+        if (spAction == 0)
+            continue;
         for (unsigned j = 0; j < spAction->m_arrSkillID.GetCount(); j++)
         {
             if (spAction->m_arrSkillID[j] == nSkillId && spAction->m_arrLevel[j] == nSkillLevel)
                 return 0;
             MS2Ptr<SkillLevelData> spNext = GetSkillLevelData(spAction->m_arrSkillID[j], spAction->m_arrLevel[j]);
+            if (spNext == 0)
+                continue;
             if (CheckAdditionalChain(MS2Ptr<SkillData>(), spNext, nDepth - 1) == 0)
                 return 0;
         }

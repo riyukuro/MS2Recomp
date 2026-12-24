@@ -117,8 +117,12 @@ bool AdditionalCli::CloneFrom(int nOwner, MS2Ptr<AdditionalCli> spSrc)
         m_nCasterId = nOwner;
     m_pOwner = static_cast<PCBase*>(static_cast<GameObject*>(WorldService::GetInstance()->FUN_141bd1200(nOwner)));
     m_nKeepEffect = 0;
+#ifndef MS2_GMS2
     if (IsValid())
         RestartKeepEffect();
+#else   // MS2_GMS2
+    PlayKeepEffect();
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -131,7 +135,9 @@ void AdditionalCli::InitLocal(PCBase* pOwner, int nId, unsigned short nLevel, in
     m_nLevel = nLevel;
     m_b44 = n44;
     m_spLevel = SkillDataTableCli::GetInstance()->FUN_140aafef0(m_nId, m_nLevel);
+#ifndef MS2_GMS2
     if (IsValid())
+#endif  // !MS2_GMS2
         RestartKeepEffect();
 }
 
@@ -153,15 +159,15 @@ void AdditionalCli::FUN_14096be10(PCBase* pOwner, const Unk_AdditionalOwner& own
 // @0x14096bf40
 void AdditionalCli::DecodeModifyPacket(PCBase* pOwner, unsigned nFlags, const Unk_AdditionalOwner& owner, CInPacket& packet)
 {
+#ifndef MS2_GMS2
     if (pOwner == 0)
     {
-#ifndef MS2_GMS2
         Unk_AcLog(GetLogString(), 0, 0, 0x134,
                   L"CAdditionalEffect::DecodeModifyPacket pcBase NULL AdditionalEffect ID : {0}, Level{1}", m_nId,
                   m_nLevel);
-#endif  // !MS2_GMS2
         return;
     }
+#endif  // !MS2_GMS2
     m_pOwner = pOwner;
     SetOwnerInfo(owner);
     if (nFlags & 1)
@@ -169,16 +175,15 @@ void AdditionalCli::DecodeModifyPacket(PCBase* pOwner, unsigned nFlags, const Un
         int bEnabled = m_bEnabled;
         Unk_AdditionalState state;
         state.Decode(packet);
+#ifndef MS2_GMS2
         MS2Ptr<AdditionalLevelData> spLevel = SkillDataTableCli::GetInstance()->FUN_140aafef0(state.m_n8, state.m_nC);
         if (spLevel == 0)
         {
             // The exe's state record holds the id / level as unsigned / unsigned short (one log instantiation).
-#ifndef MS2_GMS2
             Unk_AcLog(GetLogString(), 0, 0, 0x134,
                       L"CAdditionalEffect::DecodeModifyPacket NotFound AdditionalEffect ID : {0}, Level{1}",
                       reinterpret_cast<const unsigned&>(state.m_n8),
                       reinterpret_cast<const unsigned short&>(state.m_nC));
-#endif  // !MS2_GMS2
             return;
         }
         m_spLevel = spLevel;
@@ -193,6 +198,10 @@ void AdditionalCli::DecodeModifyPacket(PCBase* pOwner, unsigned nFlags, const Un
             if (bCountChanged)
                 UpdateStanceBarLevel();
         }
+#else   // MS2_GMS2
+        ApplyState(state);
+        m_spLevel = SkillDataTableCli::GetInstance()->FUN_140aafef0(m_nId, m_nLevel);
+#endif  // !MS2_GMS2
         if (bEnabled != m_bEnabled)
         {
             if (m_spLevel->IsKeepCondition99())
@@ -203,11 +212,13 @@ void AdditionalCli::DecodeModifyPacket(PCBase* pOwner, unsigned nFlags, const Un
                     RestartKeepEffect();
             }
         }
+#ifndef MS2_GMS2
         else if (bCountChanged && m_spLevel->HasOverlapKeepEffect())
         {
             PlayOverlapEffects();
             return;
         }
+#endif  // !MS2_GMS2
     }
     if (nFlags & 2)
     {
@@ -283,6 +294,7 @@ void AdditionalCli::Update()
     FUN_14096db40();
     if (!m_bEnabled && m_spLevel->IsKeepCondition99())
         return;
+#ifndef MS2_GMS2
     if (m_pOwner->IsBattleRiding() && !m_spLevel->m_bAllowBattleRidingState)
     {
         if (m_bSuspended)
@@ -305,6 +317,31 @@ void AdditionalCli::Update()
         else
             PlayKeepEffect();
     }
+#else   // MS2_GMS2
+    if (m_pOwner->IsBattleRiding() && !m_spLevel->m_beginCondition.m_nAllowBattleRidingState)
+    {
+        if (m_bSuspended)
+            return;
+        m_bSuspended = 1;
+        StopEffects(m_nCasterId);
+        UpdateBuffUI();
+        return;
+    }
+    if (m_bSuspended)
+    {
+        m_bSuspended = 0;
+        UpdateBuffUI();
+        RestartKeepEffect();
+    }
+    if (IsEffectDisabledByState())
+    {
+        RemoveKeepEffect();
+    }
+    else if (!m_nKeepEffect && !m_spLevel->m_motion.m_strKeepEffect.IsEmpty())
+    {
+        PlayKeepEffect();
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x14096c650
@@ -312,6 +349,7 @@ void AdditionalCli::StopEffects(int nCaster)
 {
     RemoveKeepEffect();
     PlayStopEffect(nCaster);
+#ifndef MS2_GMS2
     bool bMe = IsUpperTargetId(m_nCasterId);
     if (bMe && m_spLevel->GetParent()->GetFlag48())
     {
@@ -319,6 +357,7 @@ void AdditionalCli::StopEffects(int nCaster)
         if (pBar)
             pBar->StopStance();
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x14096c6f0
@@ -334,6 +373,7 @@ int AdditionalCli::IsValid()
 // @0x14096c740
 void AdditionalCli::RestartKeepEffect()
 {
+#ifndef MS2_GMS2
     if (m_spLevel->HasOverlapKeepEffect())
     {
         PlayOverlapEffects();
@@ -343,6 +383,10 @@ void AdditionalCli::RestartKeepEffect()
         RemoveKeepEffect();
         PlayKeepEffect();
     }
+#else   // MS2_GMS2
+    RemoveKeepEffect();
+    PlayKeepEffect();
+#endif  // !MS2_GMS2
 }
 
 // @0x14096c7a0
@@ -350,18 +394,29 @@ void AdditionalCli::PlayKeepEffect()
 {
     if (IsPortraitOwner())
         return;
+
+#ifdef MS2_GMS2
+    if (m_spLevel == 0)
+        return;
+#endif  // MS2_GMS2
     if (m_spLevel->m_motion.m_strKeepEffect.IsEmpty())
         return;
+
+#ifdef MS2_GMS2
+    if (IsEffectDisabledByState())
+        return;
+#endif  // MS2_GMS2
     NoticeMessage kTarget;   // C3: was Unk_EffectTarget
     ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion.m_strKeepEffect;
     ((NoticeMessage&)(kTarget)).SetActor(m_pOwner->GetObjectId());
     ((Unk_EffectTarget&)(kTarget)).m_nKind = WorldService::GetInstance()->FUN_141bd19d0(m_nCasterId);
     ((Unk_EffectTarget&)(kTarget)).m_b30 = true;
-    ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion.m_bIgnoreOptimalHideStartEffect;
+    ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion.m_bIgnoreOptimalHideStartEffect /*GMS2 m_motion.m_bIgnoreOptimalHideKeepEffect*/;
     kTarget.SetLookupId(m_nCasterId);
     m_nKeepEffect = CEffectService::GetInstance()->FUN_1411a49c0(((Unk_EffectTarget&)(kTarget)));
 }
 
+#ifndef MS2_GMS2
 // @0x14096c8e0
 void AdditionalCli::PlayOverlapStartEffect()
 {
@@ -439,6 +494,7 @@ void AdditionalCli::PlayOverlapEndEffect(int nCount)
         CEffectService::GetInstance()->InsertEffect(((Unk_EffectTarget&)(kTarget)));
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x14096ce50
 void AdditionalCli::RemoveKeepEffect()
@@ -447,8 +503,10 @@ void AdditionalCli::RemoveKeepEffect()
         return;
     CEffectService::GetInstance()->FUN_1411a6060(m_nKeepEffect);
     m_nKeepEffect = 0;
+#ifndef MS2_GMS2
     if (m_spLevel->HasOverlapKeepEffect())
         PlayOverlapEndEffect(0);
+#endif  // !MS2_GMS2
 }
 
 // @0x14096cec0
@@ -456,6 +514,11 @@ void AdditionalCli::PlayInvokeEffect()
 {
     if (!m_bEnabled && m_spLevel->IsKeepCondition99())
         return;
+
+#ifdef MS2_GMS2
+    if (IsEffectDisabledByState())
+        return;
+#endif  // MS2_GMS2
     if (!m_spLevel->m_motion.m_strInvokeEffect.IsEmpty())
     {
         Unk_WsC_GameObj* pCaster = WorldService::GetInstance()->FUN_141bd1200(m_nCasterId);
@@ -463,7 +526,7 @@ void AdditionalCli::PlayInvokeEffect()
             return;
         NoticeMessage kTarget;   // C3: was Unk_EffectTarget
         ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion.m_strInvokeEffect;
-        ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion.m_bIgnoreOptimalHideStartEffect;
+        ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion.m_bIgnoreOptimalHideStartEffect /*GMS2 m_motion.m_bIgnoreOptimalHideInvokeEffect*/;
         ((NoticeMessage&)(kTarget)).SetActor(m_pOwner->GetObjectId());
         ((Unk_EffectTarget&)(kTarget)).m_nKind = WorldService::GetInstance()->FUN_141bd19d0(m_nCasterId);
         kTarget.SetLookupId(m_nCasterId);
@@ -567,8 +630,12 @@ int AdditionalCli::GetSortOrder()
 // @0x14096d430
 void AdditionalCli::UpdateBuffUI()
 {
+#ifndef MS2_GMS2
     bool bMe = IsUpperTargetId(m_nCasterId);
     if (m_spLevel->m_ui.FUN_1401927c0(bMe))
+#else   // MS2_GMS2
+    if (m_spLevel->m_ui.m_eIconOnOff)
+#endif  // !MS2_GMS2
     {
         if (efd::DynamicCast<MyPC>(m_pOwner))
         {
@@ -615,10 +682,18 @@ bool AdditionalCli::FUN_14096d6b0()
         return false;
     if (m_pOwner->GetObjectId() != m_nCasterId)
         return false;
+#ifndef MS2_GMS2
     if (m_spLevel->m_motion.m_strKeepEffect.IsEmpty())
         return false;
     if (m_spLevel->m_fCoolDownTime > 0.0f || m_spLevel->m_nDurationTick > 0)
         return false;
+#else   // MS2_GMS2
+    AdditionalLevelData* pLevel = m_spLevel.get();
+    if (pLevel->m_motion.m_strKeepEffect.IsEmpty())
+        return false;
+    if (pLevel->m_fCoolDownTime > 0.0f || pLevel->m_nDurationTick > 0)
+        return false;
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -645,6 +720,11 @@ void AdditionalCli::PlayStartEffect()
         return;
     if (m_spLevel->m_motion.m_strStartEffect.IsEmpty())
         return;
+
+#ifdef MS2_GMS2
+    if (IsEffectDisabledByState())
+        return;
+#endif  // MS2_GMS2
     if (FUN_141b6efc0(m_pOwner->GetEntity()))
     {
         Unk_WsC_GameObj* pCaster = WorldService::GetInstance()->FUN_141bd1200(m_nCasterId);
@@ -667,9 +747,14 @@ void AdditionalCli::PlayStopEffect(int nCaster)
         return;
     if (m_spLevel->m_motion.m_strStopEffect.IsEmpty())
         return;
+
+#ifdef MS2_GMS2
+    if (IsEffectDisabledByState())
+        return;
+#endif  // MS2_GMS2
     NoticeMessage kTarget;   // C3: was Unk_EffectTarget
     ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion.m_strStopEffect;
-    ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion.m_bIgnoreOptimalHideStartEffect;
+    ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion.m_bIgnoreOptimalHideStartEffect /*GMS2 m_motion.m_bIgnoreOptimalHideStopEffect*/;
     ((NoticeMessage&)(kTarget)).SetActor(m_pOwner->GetObjectId());
     ((Unk_EffectTarget&)(kTarget)).m_nKind = WorldService::GetInstance()->FUN_141bd19d0(nCaster);
     kTarget.SetLookupId(nCaster);
@@ -682,9 +767,48 @@ int AdditionalCli::IsPortraitOwner()
     return efd::DynamicCast<PortraitPC>(m_pOwner) ? 1 : 0;
 }
 
+#ifdef MS2_GMS2
+// @gms 0x1405038e0 ?IsEffectDisabledByState@AdditionalCli@@QEAAHXZ
+int AdditionalCli::IsEffectDisabledByState()
+{
+    if (!m_pOwner || IsPortraitOwner())
+        return 0;
+    AdditionalLevelData* pLevel = m_spLevel.get();
+    if (!pLevel)
+        return 0;
+    int nState = m_pOwner->GetCurStateId();
+    std::set<int>& kStates = pLevel->m_motion.m_setDisableEffectStates;
+    if (kStates.find(nState) != kStates.end())
+        return 1;
+    return 0;
+}
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+// Whether the player is using one of the skills the level asks for; an effect that is on stays on only then.
+static __forceinline int GetEnabledByRequireSkill(MyPC* pMyPC, const MS2Ptr<AdditionalLevelData>& spLevel, const int& bEnabled)
+{
+    if (pMyPC->GetCurStateId() == 16)
+    {
+        for (unsigned i = 0; i < spLevel->m_beginCondition.m_arrRequireSkillCodes.GetCount(); ++i)
+        {
+            unsigned nSkill = spLevel->m_beginCondition.m_arrRequireSkillCodes[i];
+            if (nSkill != 0 && pMyPC->GetCurrentSkillId() == nSkill)
+                return bEnabled;
+        }
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
+
 // @0x14096db40
 void AdditionalCli::FUN_14096db40()
 {
+
+#ifdef MS2_GMS2
+    if (m_spLevel == 0)
+        return;
+#endif  // MS2_GMS2
     if (!m_bEnabled)
         return;
     if (!m_spLevel->m_bImmediateActiveRequireSkill)
@@ -692,6 +816,7 @@ void AdditionalCli::FUN_14096db40()
     MyPC* pMyPC = efd::DynamicCast<MyPC>(m_pOwner);
     if (!pMyPC)
         return;
+#ifndef MS2_GMS2
     if (m_spLevel->m_setUsedSkillIDs.empty())
         return;
     if (pMyPC->GetCurStateId() != 16)
@@ -705,6 +830,11 @@ void AdditionalCli::FUN_14096db40()
         if (!bFound)
             m_bEnabled = 0;
     }
+#else   // MS2_GMS2
+    if (m_spLevel->m_beginCondition.m_arrRequireSkillCodes.IsEmpty())
+        return;
+    m_bEnabled = GetEnabledByRequireSkill(pMyPC, m_spLevel, m_bEnabled);
+#endif  // !MS2_GMS2
     if (m_bEnabled == 0 && m_spLevel->IsKeepCondition99())
         StopEffects(m_nCasterId);
 }

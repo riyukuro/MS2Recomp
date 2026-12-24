@@ -33,8 +33,8 @@ public:
     int CheckSkillChain(unsigned nId, unsigned short nLevel, unsigned nSkillId, unsigned short nSkillLevel,
                         unsigned nDepth);                                                             // 0x140aaf8c0
 #else   // MS2_GMS2
-    static int CheckAdditionalChain(MS2Ptr<SkillData> spSkill, MS2Ptr<SkillLevelData> spLevel, int nDepth);   // a whole skill or one level
-    static int CheckSkillChain(unsigned nId, unsigned short nLevel, unsigned nSkillId, unsigned short nSkillLevel, int nDepth);
+    static int CheckAdditionalChain(MS2Ptr<SkillData> spSkill, MS2Ptr<SkillLevelData> spLevel, unsigned nDepth);   // a whole skill or one level
+    static int CheckSkillChain(unsigned nId, unsigned short nLevel, unsigned nSkillId, unsigned short nSkillLevel, unsigned nDepth);
 #endif  // !MS2_GMS2
     void GetSkillIds(std::set<unsigned>& out);                                                      // 0x140aafb20
     void GetGlides(std::vector<MS2Ptr<SkillGlideData> >& out);                                      // 0x140aafc30 (sorted by id)
@@ -51,6 +51,8 @@ public:
     std::unordered_map<unsigned, MS2Ptr<AdditionalData> > m_additionals;    // +0x178
     std::map<unsigned, std::set<unsigned> > m_additionalGroups;             // +0x1b8 first-level group -> ids
 #else   // MS2_GMS2
+    static int AddAdditionalLevel(MS2Ptr<AdditionalLevelData> spLevel);     // 0: the level is already there
+    static void ClearAdditionals();
     static CLockCriticalSection m_csAdditional;                             // 0x1420375a0
     typedef ATL::CAtlMap<unsigned, MS2Ptr<AdditionalData> > AdditionalMap;
     static ATL::CRBMap<unsigned, MS2Ptr<AdditionalData> > m_additionals;    // the effects read so far

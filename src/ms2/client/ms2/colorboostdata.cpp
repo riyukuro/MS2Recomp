@@ -12,6 +12,10 @@
 #include "ms2/placeholder/cmainsystem.h"
 #include <NiAVObject.h>
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees and the slider values (statics defined elsewhere) ----
                 // the application time
 NiAVObject* FUN_141b6ef70(egf::EntityID id);                        // the actor's scene graph
@@ -100,10 +104,16 @@ void CColorBoostManager::UpdateBoosts(const egf::EntityID& kId)
         POSITION posCur = pos;
         CColorBoostData& kBoost = m_boosts.GetNext(pos);
         int nCur = nIndex;
+#ifndef MS2_GMS2
         unsigned int bAlive = kBoost.FUN_14109b770(&fScale, nCur);
         nIndex++;
         if (bAlive == 0)
             m_boosts.RemoveAt(posCur);
+#else   // MS2_GMS2
+        nIndex++;
+        if (!kBoost.FUN_14109b770(&fScale, nCur))
+            m_boosts.RemoveAt(posCur);
+#endif  // !MS2_GMS2
     }
     if (fScale != m_fScale)
     {

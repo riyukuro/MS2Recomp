@@ -146,7 +146,10 @@ class Unk_GmPane : public UISwfEntity { };
 void* FindGuideEvent(int);   // C3: was FindGuideEvent
 
 #ifdef MS2_GMS2
+#include "ms2/placeholder/fittingdollpc.h"
 #include "ms2/client/ms2/uiguideeventarrow.h"
+#include "ms2/client/ms2/worldservice.h"
+#include "ms2/commonfiles/jobsystem.h"
 MS2_GMS2_FIND_UI(void*, FindGuideEvent, UIGuideEvent, int)
 #endif  // MS2_GMS2
 class GFxSceneService { public: int GetSceneId(); int GetSubSceneId(); };  // C3: member view (0x1422b9...)

@@ -213,6 +213,7 @@ class CItemMergeOptionProxy : public CPtred
 {
 public:
     CItemMergeOptionProxy();
+    explicit CItemMergeOptionProxy(int nStep);
     void Write(COutputStream& stream);
     void Read(CInPacket& packet);
 

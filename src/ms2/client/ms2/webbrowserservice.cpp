@@ -21,6 +21,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/ugdmanager.h"
+#endif  // MS2_GMS2
+
 extern int DAT_143ab0248;                       // the service region (0 Korea, 1 Japan, 2 global, 3 China)
 extern const char* g_szCefMessageToken;         // 0x1439f7eb0 "token" (the CEF process message names table)
 
@@ -446,6 +450,10 @@ efd::AsyncResult CWebBrowserService::OnTick()
                         m_aBrowsers[i]->OnProcessMessageReceived(NULL, PID_BROWSER, item.message);
                     }
                 }
+
+#ifdef MS2_GMS2
+                UGDManager::s_instance->OnProcessMessage(NULL, PID_BROWSER, item.message);  // the Design Lab page
+#endif  // MS2_GMS2
             } else {
                 m_aBrowsers[item.nIndex]->OnProcessMessageReceived(NULL, PID_BROWSER, item.message);
             }

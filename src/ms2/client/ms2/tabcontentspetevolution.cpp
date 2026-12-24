@@ -150,6 +150,12 @@ class CPetManager { public: __int64 GetSummonUid(); };
 class UIInventoryDialog { public: void RefreshItemSlot(__int64 nItemUid); };
 template<class T> T* Unk_BreakDialog(int);   // C3: was Unk_PetInventoryDialog* FUN_1405344f0 (calls cast back)
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiobject.h"
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_BreakDialog, T, int)
+#endif  // MS2_GMS2
+
 __int64 GetServerTime();                                                // server time
 
 // Message box (same entry points as inventory.cpp).
@@ -310,6 +316,17 @@ inline PetEvolutionBase::~PetEvolutionBase()
 // The PetEvolutionPet* dtors (0x140acd810 Card, 0x140acd840 Enchant, 0x140acd890 Ingredient) and ~TabContentsPetEvolution
 // (0x140acd8c0) are implicit: an explicit empty body keeps a dead vptr store the exe does not have.
 
+
+#ifdef MS2_GMS2
+// The image calls the assignment, also from the inlined SetUI.
+template <> inline __declspec(noinline) MS2Ptr<ASUIComponent>& MS2Ptr<ASUIComponent>::operator=(const MS2Ptr& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+#endif  // MS2_GMS2
 // @0x140ace8a0
 inline void PetEvolutionBase::SetUI(MS2Ptr<ASUIComponent> ui)
 {
@@ -1018,7 +1035,12 @@ void TabContentsPetEvolution::RebuildPetCards()
         ItemPtr item = g_143ab2a90.FindItemByUid(ids[i]);
         if (item == 0)
             continue;
+#ifndef MS2_GMS2
         MS2Ptr<CPetData> row = TSingleton<CPetDataTable>::GetInstance()->Find((unsigned)((class CItemData*)(class Unk_ItemEquipData*)(item->GetData()))->GetPetId());
+#else   // MS2_GMS2
+        CPetDataTable* pTable = TSingleton<CPetDataTable>::GetInstance();
+        MS2Ptr<CPetData> row = pTable->Find((unsigned)((class CItemData*)(class Unk_ItemEquipData*)(item->GetData()))->GetPetId());
+#endif  // !MS2_GMS2
         if (row == 0)
             continue;
         if (row->m_nType == 0)
@@ -1048,6 +1070,7 @@ void TabContentsPetEvolution::RebuildPool()
         ItemPtr item = g_143ab2a90.FindItemByUid(id);
         if (item == 0)
             continue;
+#ifndef MS2_GMS2
         if (reinterpret_cast<CPetManager*>(GetPetManager())->GetSummonUid() == id)
             continue;
         if (m_uidPet == id)
@@ -1057,6 +1080,14 @@ void TabContentsPetEvolution::RebuildPool()
         if (item->GetRarity() != pet->GetRarity())
             continue;
         m_pool.Add(MakeIdCount(id));
+#else   // MS2_GMS2
+        if (reinterpret_cast<CPetManager*>(GetPetManager())->GetSummonUid() != id && m_uidPet != id &&
+            ((class CItemData*)(class Unk_ItemEquipData*)(item->GetData()))->GetPetId() == ((class CItemData*)(class Unk_ItemEquipData*)(pet->GetData()))->GetPetId() &&
+            item->GetRarity() == pet->GetRarity())
+        {
+            m_pool.Add(MakeIdCount(id));
+        }
+#endif  // !MS2_GMS2
     }
 }
 
@@ -1200,9 +1231,15 @@ int TabContentsPetEvolution::MovePoolToSelected(unsigned __int64 id)
         return 0;
     IdCount& entry = m_pool[nPos];
     int& nCount = entry.second;
+#ifndef MS2_GMS2
     nCount--;
     if (nCount == 0)
         m_pool.RemoveAt(nPos, 1);
+#else   // MS2_GMS2
+    nCount += -1;
+    if (nCount == 0)
+        m_pool.RemoveAt(nPos, 1);
+#endif  // !MS2_GMS2
     ItemPtr item = g_143ab2a90.FindItemByUid(id);
     if (item.get() != 0)
     {

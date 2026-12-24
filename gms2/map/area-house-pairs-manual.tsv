@@ -1,0 +1,39 @@
+# gms_va	kms_va	why
+1409dfba0	14127ecc0	maid request 5, debug mode test, opcode 0x63
+1409dfc70	14127ed40	maid request 6
+1409dfd40	14127edc0	maid request 7
+1409dfe10	14127ee40	maid request 8
+1409dfee0	14127eec0	maid request 9
+1409dffb0	14127ef40	maid request 10, id, flag, value
+1409e0120	14127f000	window lookup and cast to UIMaidDialog
+1407329e0	140d76550	all notes off, controllers off, clear of the channel's track list
+140ad0810	141425e40	walk of the node tree, one tab per depth
+140e81ba0	141b399c0	destructor body
+1407ecb50	140eb5320	damage notice handler of the mastery dialog, the cancel call inlined
+1405c7be0	140b0f260	couple effect start request
+140733950	140d7e780	MML text parser main loop
+140733820	140d7e660	MML parser from a text
+1407337a0	140d7e600	MML parser default constructor
+1407345b0	140d7fc50	MML number
+1403caad0	140663250	sum of the decoration grades
+1403cdeb0	14066b3e0	highest value of a mastery
+140afdb80	0	MapGenerator, the step Clear, not SetWorldObjectsHidden: this client has no minimap editor window
+140917430	1410ac1c0	cube guide one step up, notice 0x70e at the top (KMS2 0x6f4)
+1409175f0	1410ac380	cube guide one step down, notice 0x70f at the bottom (KMS2 0x6f5)
+14090d080	0	not the step up
+1408179f0	140ef3f70	hot key: guide up
+140817a30	140ef3fc0	hot key: guide down
+14027d630	0	writes the dummy node, not the loader
+140315d00	1404d1ba0	add to the guild fund, clamped to the level's maximum
+14030f790	1404cbd20	use a guild skill when it is usable
+140316da0	1404d2b00	guild npc shop from a packet
+14030be50	1404c7990	join request for the guild
+14030c3f0	1404c7f60	join request for the character, packet form
+14030c5d0	1404c7fe0	join request for the character, stream form
+14030cc90	1404c8aa0	guild search result
+1403e9e10	1406a05d0	market product copy
+1403e9ee0	1406a06f0	market product copy with counts
+1403ec350	1406a32d0	market product by id
+140c2d3f0	140bc1870	the recall notice window (dialog 0x4ede)
+14092c5d0	1410c3fc0	lower and upper height of the floor in front of the actor; same logic
+140ae15f0	141440270	CKfmModel::PlaySequence: entity at +0x130, name by sequence id, SetTargetAnimation; between its neighbours 1414400d0 and 141440380

@@ -10,3 +10,5 @@
 ?g_aNpcSpawnResult@@3V?$CAtlArray@V?$MS2Ptr@VCRegionSpawnResult@@@@V?$CElementTraits@V?$MS2Ptr@VCRegionSpawnResult@@@@@ATL@@@ATL@@A	14210d230
 ?g_mapNpcPropertyTag@@3V?$CAtlMap@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@W4ENpcPropertyTag@@V?$CStringElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@V?$CElementTraits@W4ENpcPropertyTag@@@2@@ATL@@A	142040180
 ?g_mapNpcRace@@3V?$CAtlMap@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@W4ENpcRace@@V?$CStringElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@V?$CElementTraits@W4ENpcRace@@@2@@ATL@@A	1420401d0
+??0Unk_CalledName@@QEAA@PEBD@Z	1401344d0
+?RemoveAll@Unk_CmFinished@@QEAAXXZ	1401d6b70

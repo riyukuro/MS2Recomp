@@ -288,8 +288,10 @@ MS2_REPLACE_METHOD(0x1422D9040, GFxMovieEventHandler, vfunc_14, 2429, 0xFD56D2C8
 // @0x1422d9c30
 int GFxMovieEventHandler::vfunc_15(void* hwnd, unsigned msg, unsigned __int64 wParam, __int64 lParam)
 {
+#ifndef MS2_GMS2
     if (!ms_bImeEnabled)
         return 0;
+#endif  // !MS2_GMS2
     if (!m_60)
         return 0;
     bool imeUIMsg = (ImmIsUIMessageA(NULL, msg, wParam, lParam) == 0) ? FALSE : TRUE;

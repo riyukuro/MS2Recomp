@@ -876,10 +876,22 @@ void CGemMeta::vfunc_8()
 MS2_REPLACE_METHOD(0x1405A6F30, CGemMeta, vfunc_8, 82, 0xB0B4740A);
 
 // @0x1405a5be0
+#ifndef MS2_GMS2
 int CGemFishing::GetDataId()
 {
     return m_nDataId;
 }
+#else   // MS2_GMS2
+// The Korean gem's number is the rod itself. Here the gem names a <fishing> row of ItemGemProperty and that row names the rod; 0 = no such row.
+// @gms 0x140369f20 ?GetFishingRodId@CGemFishing@@QEAAHXZ
+int CGemFishing::GetFishingRodId()
+{
+    MS2Ptr<CGemFishingData> spData(dynamic_cast<CGemFishingData*>(GetItemGemPropertyTable()->GetGemData(m_nDataId).get()));
+    if (spData.get() == 0)
+        return 0;
+    return spData->m_nFishingRodId;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1405A5BE0, CGemFishing, GetDataId, 14, 0xA25B27BF);
 
 // @0x1405a5e20

@@ -608,7 +608,7 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
                     UIPopUpMenu* pMenu = ((class UIPopUpMenu*)FindPopupMenu(0x4e39));
                     if (pMenu != 0)
                     {
-                        Unk_PopupMenuInfo info(fX, fY, 3, 0x3f3fe, 1, "", 0);
+                        Unk_PopupMenuInfo info(fX, fY, 3, 0x3f3fe /*GMS2 0x1f3fe*/, 1, "", 0);
                         pMenu->FUN_141a7eb60(info, spProxy, 8);
                         return 1;
                     }
@@ -745,7 +745,7 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
     {
         if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0x82))
             return 1;
-        void* pBrowser = ((void*)FindWebBrowser(0x4e6a /*GMS2 0x4e6b*/));
+        void* pBrowser = ((void*)FindWebBrowser(0x4e6a));
         if (pBrowser != 0)
         {
 #ifndef MS2_GMS2

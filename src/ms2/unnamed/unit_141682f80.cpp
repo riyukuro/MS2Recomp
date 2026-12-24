@@ -134,6 +134,10 @@ public:
     bool FUN_1416839b0();
     void UpdateMoveDirection();
     bool FUN_141683ef0();
+
+#ifdef MS2_GMS2
+    void SetIgnoreStun(int bIgnore);
+#endif  // MS2_GMS2
     int GetKeyAction(int nKey);
     bool FUN_1416840c0(int nKey);
     bool FUN_141684170(int nKey);
@@ -376,9 +380,11 @@ Vector3 Unk_PCMove::GetMoveDirection()
             if (!FUN_141683ef0()) {
                 return DAT_143b01a60;
             }
+#ifndef MS2_GMS2
             if (!((class MS2InputService*)(void*)(((void*)FUN_140a58540())))->FUN_140d8c550()) {
                 return DAT_143b01a60;
             }
+#endif  // !MS2_GMS2
             if (FUN_140a58520(((void*)FUN_140a58540())) != 0) {
                 if (FUN_1416839b0()) {
                     return DAT_143b01a60;
@@ -530,6 +536,15 @@ bool Unk_PCMove::FUN_141683ef0()
     return true;
 }
 MS2_REPLACE_METHOD(0x141683EF0, Unk_PCMove, FUN_141683ef0, 361, 0xC6E837A1);
+
+#ifdef MS2_GMS2
+// m_ready set: FUN_141683ef0 does not look for a buff that takes the control away.
+// @gms 0x140bb9ff0 ?SetIgnoreStun@Unk_PCMove@@QEAAXH@Z
+void Unk_PCMove::SetIgnoreStun(int bIgnore)
+{
+    m_ready = bIgnore;
+}
+#endif  // MS2_GMS2
 
 // @0x141684060
 int Unk_PCMove::GetKeyAction(int nKey)

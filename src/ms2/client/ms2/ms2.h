@@ -114,11 +114,15 @@ public:
     virtual int ExitInstance();                                     // 0x141491d00
 
     int m_nExitCode;                                                // +0x178
+#ifndef MS2_GMS2
     Unk_StepProfiler m_profiler;                                    // +0x180
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(CGameApp, 0x1d8);
+MS2_CHECK_SIZE(CGameApp, 0x1d8 /*GMS2 0x180*/);
 MS2_CHECK_OFFSET(CGameApp, m_nExitCode, 0x178);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CGameApp, m_profiler, 0x180);
+#endif  // !MS2_GMS2
 
 extern CGameApp theApp;
 

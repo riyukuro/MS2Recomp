@@ -426,12 +426,6 @@ class SurvivalGameObject
 public:
     int GetObjectId();                        // @gms 0x1409b3a60 ?GetObjectId@SurvivalGameObject@@QEAAHXZ
 };
-class SurvivalObserverService
-{
-public:
-    // @gms 0x1405b5dc0 ?Observe@SurvivalObserverService@@QEAAXHH_N@Z
-    void Observe(int nKind, int nObjectId, bool nFlag);
-};
 
 // A circle on the ground: the edge of the storm, or the place it shrinks to.
 struct SurvivalStormCircle

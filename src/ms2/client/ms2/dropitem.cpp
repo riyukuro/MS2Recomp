@@ -47,6 +47,11 @@
 #include "ms2/client/ms2/nifeffectparam.h"
 #include "ms2/placeholder/cguidemanager.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+int IsType3ItemId(int nItemId);
+#endif  // MS2_GMS2
+
 // ---- unit-local views of exe objects and unrecovered callees ----
 
 extern "C" float (__cdecl* __imp_sinf)(float);                      // the exe calls the CRT import
@@ -55,7 +60,11 @@ class Unk_WsC_GameObj : public GameObject
 {
 public:
     virtual void vfunc_57(); virtual void vfunc_58(); virtual void vfunc_59(); virtual void vfunc_60(); virtual void vfunc_61();
+#ifndef MS2_GMS2
     virtual void vfunc_62(); virtual void vfunc_63(); virtual void vfunc_64(); virtual void vfunc_65(); virtual void vfunc_66();
+#else   // MS2_GMS2
+    virtual void vfunc_65(); virtual void vfunc_66();       // three slots less in front of the next one (0x200)
+#endif  // !MS2_GMS2
     virtual void vfunc_67(Vector3* pForward, Vector3* pSide);   // 0x218
 };
 
@@ -64,7 +73,11 @@ class CObjectShadow : public NiRefObject
 {
 public:
     CObjectShadow(void* pOwner, int nLodHi, int nLodLo, float fSize, float fAlpha);   // 0x14160fc90 (the owner GameObject)
+#ifndef MS2_GMS2
     bool FUN_14109a720();                                           // 0x14109a720
+#else   // MS2_GMS2
+    bool FUN_14109a720() { return m_bVisible; }
+#endif  // !MS2_GMS2
     bool IsDirty();                                           // 0x141192820 the dirty flag
     bool IsEnabled();                                           // 0x141192830 the enabled flag
 private:
@@ -75,7 +88,13 @@ public:
     bool m_bFlag32;                                                 // +0x32
     bool m_bDirty;                                                  // +0x33
 private:
+#ifndef MS2_GMS2
     char m_pad_34[0x58 - 0x34];
+#else   // MS2_GMS2
+    char m_pad_34[1];
+    bool m_bVisible;                                                // +0x35
+    char m_pad_36[0x58 - 0x36];
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CObjectShadow, 0x58);
 void SetEnabled(CObjectShadow* self, bool v);   // unit_14160fb10
@@ -122,6 +141,13 @@ void FUN_141545250(egf::EntityID kId, int b);
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 bool /*GMS2 int*/ FUN_14053f8c0 /*GMS2 IsMesoItemId*/(unsigned nItemId);                               // the item id is meso
 bool FUN_14053f900(unsigned nItemId);                               // the item id is a special item
+
+#ifdef MS2_GMS2
+int IsItem90000008(unsigned nItemId);
+int IsItem90000009(unsigned nItemId);
+int IsItem90000010(unsigned nItemId);
+int IsItem90000019(unsigned nItemId);
+#endif  // MS2_GMS2
 void ToLower(CString& str);
 class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
 
@@ -137,7 +163,11 @@ public:
     void FUN_1409fae00(bool);
 };
 class MyPC; class PCBase;
+#ifndef MS2_GMS2
 template <> MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source);
+#else   // MS2_GMS2
+#include "ms2/placeholder/mypc.h"   // the cast is expanded
+#endif  // !MS2_GMS2
 MS2Ptr<CNpcData> FindNpcData(int nNpcId);
 // C3: the string getter 0x140298f80 is Common::Constants::Value<CString>::Get() (clientconstants.h)
 class Unk_InventoryStateManager* GetBlockManager();   // C3: was GetBlockManager
@@ -211,8 +241,16 @@ bool CObjectShadow::IsEnabled() { return m_bEnabled; }
 
 // @0x14118c730
 CDropItem::CDropItem(int nType, int nRarity)
+#ifndef MS2_GMS2
     : GameObject()
     , m_nAmount(0)
+#else   // MS2_GMS2
+    : GameObject()
+    , m_n130(0)
+    , m_n134(0)
+    , m_nAmount(0)
+    , m_n13c(0)
+#endif  // !MS2_GMS2
     , m_fElapsed(0.0f)
     , m_n64Meso(0)
     , m_owners(10)
@@ -254,6 +292,7 @@ CDropItem::~CDropItem()
 }
 
 // Builds the item and the model of the drop; false when the item or its effect row does not exist.
+#ifndef MS2_GMS2
 // @0x14118cb90
 int CDropItem::InitDrop(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId /*GMS2 nOwnerObjId, int nExtra*/)
 {
@@ -310,6 +349,86 @@ int CDropItem::InitDrop(int nObjectId, int nItemId, int nAmount, int nRarity, in
     }
     return 1;
 }
+#else   // MS2_GMS2
+// @gms 0x14095c410 ?InitDrop@CDropItem@@QEAAHHHHHHH@Z
+int CDropItem::InitDrop(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId, int nExtra)
+{
+    m_nOwnerObjId = nOwnerObjId;
+    m_nAmount = nAmount;
+    if (!IsPickupAllowedForLocalPlayer())
+        return 0;
+    m_spItem.AssignRaw(new CItem());
+    if (!m_spItem->FUN_140523c40(nItemId, nRarity, 0))
+        return 0;
+    Unk_WsC_GameObj* pOwner = WorldService::GetInstance()->FindNpcById(m_nOwnerObjId);
+    if (pOwner)
+        m_nNpcType = static_cast<CNpc*>(static_cast<GameObject*>(pOwner))->GetNpcData()->GetId();
+    MS2Ptr<CItemData> spData((CItemData*)m_spItem->GetData());
+    m_effect = spData->drop;
+    CString strUnused;
+    m_n130 = 0;
+    m_str88 = "DropItemNIF";
+    if (((CItemData*)m_spItem->GetData())->drop.assetName.IsEmpty())
+    {
+        CString strNif;
+        if (IsPetItem())
+        {
+            strNif = CItemDataTable::GetInstance()->GetGradePetNif((ItemGradeKey)nRarity);
+            m_effect.scale = 1.5f;
+            m_effect.bounceHeight = 0.0f;
+            m_effect.bouncePeriod = 0.0f;
+        }
+        else
+            strNif = CItemDataTable::GetInstance()->GetGradeNif((ItemGradeKey)nRarity);
+        if (strNif.IsEmpty())
+            return 0;
+        SetModelPath(StringFormat<CString>("urn:gamebryo-scenegraph:{0}", strNif));
+    }
+    else
+        SetModelPath(StringFormat<CString>("urn:gamebryo-scenegraph:{0}", ((CItemData*)m_spItem->GetData())->drop.assetName));
+    SetObjectId(nObjectId);
+    if (IsMesoItemId(nItemId))
+    {
+        m_n64Meso = nAmount;
+        CString strNif;
+        CString strDisplay;
+        if (spData->GetEquipLook(m_n64Meso, strNif, strDisplay))
+        {
+            if (strDisplay.GetLength())
+            {
+                m_effect.FUN_14034cd50(strDisplay);
+                m_effect.dropDisplay = strDisplay;
+            }
+            if (strNif.GetLength())
+            {
+                m_effect.assetName = strNif;
+                SetModelPath(StringFormat<CString>("urn:gamebryo-scenegraph:{0}", strNif));
+            }
+        }
+    }
+    else if (IsItem90000008(nItemId) || IsItem90000009(nItemId) || IsItem90000010(nItemId) || IsItem90000019(nItemId))
+    {
+        CString strNif;
+        CString strDisplay;
+        if (spData->GetEquipLook((unsigned)nAmount, strNif, strDisplay))
+        {
+            if (strDisplay.GetLength())
+            {
+                m_effect.FUN_14034cd50(strDisplay);
+                m_effect.dropDisplay = strDisplay;
+            }
+            if (strNif.GetLength())
+            {
+                m_effect.assetName = strNif;
+                SetModelPath(StringFormat<CString>("urn:gamebryo-scenegraph:{0}", strNif));
+            }
+        }
+        if (IsItem90000009(nItemId) || IsItem90000010(nItemId))
+            LoadSpepBallConstants();
+    }
+    return 1;
+}
+#endif  // !MS2_GMS2
 
 // @0x14118d1c0
 int CDropItem::FUN_14118d1c0(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId, const ATL::CAtlList<__int64>& kOwners /*GMS2 kOwners, int nExtra*/)
@@ -319,11 +438,11 @@ int CDropItem::FUN_14118d1c0(int nObjectId, int nItemId, int nAmount, int nRarit
 }
 
 // @0x14118d230
-int CDropItem::InitWithOwners(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId, __int64 nOwner)
+int CDropItem::InitWithOwners(int nObjectId, int nItemId, int nAmount, int nRarity, int nOwnerObjId, __int64 nOwner /*GMS2 nOwner, int nExtra*/)
 {
     if (nOwner)
         m_owners.AddTail(nOwner);
-    return InitDrop(nObjectId, nItemId, nAmount, nRarity, nOwnerObjId /*GMS2 nOwnerObjId, 0*/);
+    return InitDrop(nObjectId, nItemId, nAmount, nRarity, nOwnerObjId /*GMS2 nOwnerObjId, nExtra*/);
 }
 
 // @0x14118d2a0
@@ -340,7 +459,11 @@ int CDropItem::vfunc_10()
     if (IsPetItem())
     {
         bool bValue = false;
+#ifndef MS2_GMS2
         SetCachedBoolProperty((class Unk_CachedEntity*)(GetEntity()), 0x2a7fd9f4, bValue);
+#else   // MS2_GMS2
+        ((class Unk_CachedEntity*)(GetEntity()))->SetPropertyValueHere<bool>(0x2a7fd9f4, bValue);
+#endif  // !MS2_GMS2
         FUN_141851f90(FUN_141b6efc0(GetEntity()), 0.0f);
         FUN_141b6efc0(GetEntity())->Update((float)((class CMainSystem*)(void*)(((void*)TSingleton<CMainSystem>::GetInstance())))->GetGameTime(), true);
         FUN_141852050(FUN_141b6efc0(GetEntity()), 0);
@@ -367,8 +490,12 @@ void CDropItem::vfunc_9(void* p)
 {
     GameObject::vfunc_9(p);
     vfunc_21(efd::Point3(0.0f, 0.0f, 0.0f));
+#ifndef MS2_GMS2
     if (m_spEffect.get())
-        SetScaleAC(m_spEffect->scale);
+        SetScaleAC(m_spEffect /*GMS2 (&m_effect)*/->scale);
+#else   // MS2_GMS2
+    SetScaleAC(m_effect.scale);
+#endif  // !MS2_GMS2
 }
 
 // @0x14118d4e0
@@ -424,7 +551,11 @@ void CDropItem::SetIconTexture(NiAVObject* pRoot)
                         if (m_spItem->HasUgcId())
                         {
                             if (_access(strPath, 0) != 0)
+#ifndef MS2_GMS2
                                 strPath = reinterpret_cast<CItemData*>(m_spItem->GetData())->GetIconPath();
+#else   // MS2_GMS2
+                                strPath = reinterpret_cast<CItemData*>(m_spItem->GetData())->property.slotIcon;
+#endif  // !MS2_GMS2
                         }
                     }
                     ToLower(strPath);
@@ -444,9 +575,13 @@ void CDropItem::SetState(int nState)
 {
     if (m_nState == nState)
         return;
+#ifndef MS2_GMS2
     if (m_spEffect == 0)
         return;
     m_fElapsed = 0.0f;
+#else   // MS2_GMS2
+    m_fElapsed = 0.0f;
+#endif  // !MS2_GMS2
     m_fSpawnTime = 0.0f;
     m_nState = nState;
     if (nState == 1)
@@ -570,9 +705,9 @@ void CDropItem::SetState(int nState)
         if (FUN_14147a500(&reinterpret_cast<Vector3&>(kHit), reinterpret_cast<Vector3&>(kBase), reinterpret_cast<Vector3&>(kTargetPos), true, fProbe, &kMask))
         {
 #ifndef MS2_GMS2
-            kHit.z += m_spEffect->unknown1c;
+            kHit.z += m_spEffect /*GMS2 (&m_effect)*/->unknown1c;
 #else   // MS2_GMS2
-            kHit.z += m_spEffect->unknown24;
+            kHit.z += m_spEffect /*GMS2 (&m_effect)*/->unknown24;
 #endif  // !MS2_GMS2
 #ifdef __clang__
             NiPoint3 kStartPos = vfunc_18();
@@ -592,9 +727,9 @@ void CDropItem::SetState(int nState)
             {
                 kHit = reinterpret_cast<const efd::Point3&>(kInfo.m_hitPoint);
 #ifndef MS2_GMS2
-                kHit.z += m_spEffect->unknown1c;
+                kHit.z += m_spEffect /*GMS2 (&m_effect)*/->unknown1c;
 #else   // MS2_GMS2
-                kHit.z += m_spEffect->unknown24;
+                kHit.z += ((CItemData*)m_spItem->GetData())->drop.unknown24;   // from the table, not the own copy
 #endif  // !MS2_GMS2
                 m_arc.m_origin = reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(vfunc_18()));
                 m_arc.m_direction = DAT_143b01a60;
@@ -628,9 +763,9 @@ void CDropItem::SetState(int nState)
                     {
                         kHit = reinterpret_cast<const efd::Point3&>(kInfoSide.m_hitPoint);
 #ifndef MS2_GMS2
-                        kHit.z += m_spEffect->unknown1c;
+                        kHit.z += m_spEffect /*GMS2 (&m_effect)*/->unknown1c;
 #else   // MS2_GMS2
-                        kHit.z += m_spEffect->unknown24;
+                        kHit.z += ((CItemData*)m_spItem->GetData())->drop.unknown24;
 #endif  // !MS2_GMS2
 #ifdef __clang__
                         NiPoint3 kStartPos = vfunc_18();
@@ -671,9 +806,9 @@ void CDropItem::SetState(int nState)
             kXform.m_Rotate = DAT_143a09600;
             int nKind = WorldService::GetInstance()->FUN_141bd19d0(m_nOwnerObjId);
 #ifndef MS2_GMS2
-            CString strSound = m_spEffect->dropSoundID;
+            CString strSound = m_spEffect /*GMS2 (&m_effect)*/->dropSoundID;
 #else   // MS2_GMS2
-            CString strSound = TSingleton<Unk_ItemSoundTable>::GetInstance()->GetDropSound(m_spEffect->typeID);
+            CString strSound = TSingleton<Unk_ItemSoundTable>::GetInstance()->GetDropSound(m_effect.typeID);
 #endif  // !MS2_GMS2
             if (!strSound.IsEmpty())
                 TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), CString(strSound), CString(""), nKind, &kXform, 1.0f, 0);
@@ -722,7 +857,11 @@ void CDropItem::SetState(int nState)
                     pDlg->FUN_141912a80(pOwner, (int)m_n64Meso, 1);
             }
         }
+#ifndef MS2_GMS2
         else if (reinterpret_cast<CItemData*>(m_spItem->GetData())->GetType() == 3)
+#else   // MS2_GMS2
+        else if (IsType3ItemId(m_spItem->GetItemId()))
+#endif  // !MS2_GMS2
         {
             Unk_WsC_GameObj* pOwner = WorldService::GetInstance()->FindObjectById(m_n188);
             if (efd::ClassInfo::IsKindOf(pOwner ? pOwner->GetClassDesc() : 0, 0x6200004))
@@ -737,10 +876,19 @@ void CDropItem::SetState(int nState)
     else if (nState == 4)
     {
         m_pfnState = &CDropItem::FUN_141192200;
+
+#ifdef MS2_GMS2
+        // The image hands the mesos to the local player here when this is the one who picked them up; the function called is empty.
+#endif  // MS2_GMS2
     }
     else if (nState == 0)
     {
         m_n188 = 0;
+
+#ifdef MS2_GMS2
+        if (m_n130 != 0)
+            FUN_141b6f910()->SetTargetAnimation(GetEntityID(), efd::utf8string("Co_Rotate_A"));
+#endif  // MS2_GMS2
         m_pfnState = &CDropItem::FUN_141191a10;
         NiTransform kXform;
         kXform.m_fScale = 1.0f;
@@ -751,10 +899,10 @@ void CDropItem::SetState(int nState)
         ((Unk_EffectTarget&)(kTarget)).m_nKind = 0;
         ((Unk_EffectTarget&)(kTarget)).m_pXform = &kXform;
         m_nEffectIdA = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(((Unk_EffectTarget&)(kTarget)));
-        if (m_spEffect->beEffect.GetLength() != 0)
+        if (m_spEffect /*GMS2 (&m_effect)*/->beEffect.GetLength() != 0)
         {
             NoticeMessage kTargetB;   // C3: was Unk_EffectTarget
-            ((Unk_EffectTarget&)(kTargetB)).m_strName = m_spEffect->beEffect;
+            ((Unk_EffectTarget&)(kTargetB)).m_strName = m_spEffect /*GMS2 (&m_effect)*/->beEffect;
             ((Unk_EffectTarget&)(kTargetB)).m_nKind = 0;
             ((Unk_EffectTarget&)(kTargetB)).m_pXform = &kXform;
             m_nEffectIdB = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(((Unk_EffectTarget&)(kTargetB)));
@@ -1033,16 +1181,19 @@ void CDropItem::OnPickedUp(int nPickerId)
     {
         if (m_spItem.get() ? true : false)
         {
+#ifndef MS2_GMS2
             if (m_spEffect.get() ? true : false)
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
             {
                 NiTransform kXform;
                 kXform.m_fScale = 1.0f;
                 kXform.m_Translate = static_cast<const efd::Point3&>(pPicker->vfunc_18());
                 kXform.m_Rotate = DAT_143a09600;
 #ifndef MS2_GMS2
-                CString strSound = m_spEffect->getSoundID;
+                CString strSound = m_spEffect /*GMS2 (&m_effect)*/->getSoundID;
 #else   // MS2_GMS2
-                CString strSound = TSingleton<Unk_ItemSoundTable>::GetInstance()->GetPickupSound(m_spEffect->typeID);
+                CString strSound = TSingleton<Unk_ItemSoundTable>::GetInstance()->GetPickupSound(m_effect.typeID);
 #endif  // !MS2_GMS2
                 if (!strSound.IsEmpty())
                     TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), CString(strSound), CString(""), 1, &kXform, 1.0f, 0);
@@ -1092,6 +1243,43 @@ bool CDropItem::HasPickupDelayElapsed()
     return true;
 }
 
+#ifdef MS2_GMS2
+// @gms 0x14095f030 ?SetBounce@CDropItem@@QEAAXMM@Z
+void CDropItem::SetBounce(float fHeight, float fPeriod)
+{
+    m_effect.bounceHeight = fHeight;
+    m_effect.bouncePeriod = fPeriod;
+}
+
+// Shows the model of one step of the item data's <mutation>, with its change effect.
+// Not exact: two saved registers have other places on the stack.
+// @gms 0x14095fe50 ?SetMutationStep@CDropItem@@QEAAXH@Z
+void CDropItem::SetMutationStep(int nStep)
+{
+    CItemData* pData = (CItemData*)m_spItem->GetData();
+    if (pData->mutation.assets.GetCount() == 0 || nStep >= (int)pData->mutation.assets.GetCount() || nStep == m_n13c)
+        return;
+    m_n13c = nStep;
+    CString strUrn(pData->mutation.assets[nStep]);
+    if (!strUrn.IsEmpty())
+    {
+        strUrn = "urn:gamebryo-scenegraph:" + strUrn;
+        ChangeModel(strUrn);
+        vfunc_49();
+        SetEnabled(m_spShadow.operator->(), true);
+        NiTransform kXform;
+        kXform.m_fScale = 1.0f;
+        kXform.m_Translate = static_cast<const efd::Point3&>(vfunc_18());
+        kXform.m_Rotate = DAT_143a09600;
+        NoticeMessage kTarget;
+        ((Unk_EffectTarget&)(kTarget)).m_strName = ((CItemData*)m_spItem->GetData())->mutation.changeeffect;
+        ((Unk_EffectTarget&)(kTarget)).m_nKind = 0;
+        ((Unk_EffectTarget&)(kTarget)).m_pXform = &kXform;
+        TSingleton<CEffectService>::GetInstance()->InsertEffect(((Unk_EffectTarget&)(kTarget)));
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x1411910a0
 int CDropItem::GetOwnerObjId() { return m_nOwnerObjId; }
 
@@ -1118,7 +1306,17 @@ int CDropItem::FUN_141191150()
 void CDropItem::FUN_1411911a0() { SetState(5); }
 
 // @0x1411911d0
+#ifndef MS2_GMS2
 void CDropItem::vfunc_47(bool b) { m_bUnk138 = false; }
+#else   // MS2_GMS2
+void CDropItem::vfunc_47(bool b)
+{
+    if (m_n130 == 0)
+        m_bUnk138 = false;
+    else
+        GameObject::vfunc_47(b);
+}
+#endif  // !MS2_GMS2
 
 // @0x1411911f0
 void CDropItem::FUN_1411911f0()
@@ -1154,8 +1352,8 @@ void CDropItem::vfunc_49()
     float fBias = 5.0f;
     if (m_spItem.get())
     {
-        fScale = m_spEffect->shadowScale;
-        fBias = m_spEffect->shadowBias;
+        fScale = m_spEffect /*GMS2 (&m_effect)*/->shadowScale;
+        fBias = m_spEffect /*GMS2 (&m_effect)*/->shadowBias;
     }
     CGraphicOptionTable* pCfg = TSingleton<CGraphicOptionTable>::GetInstance();
     int nLodHi = pCfg->GetShadowOption(4);
@@ -1224,7 +1422,7 @@ void CDropItem::FUN_141191780(double fTime, GameObject* pTarget)
         efd::Point3 kPos = reinterpret_cast<const efd::Point3&>(m_arc.m_origin) + reinterpret_cast<const efd::Point3&>(kOffset);
         vfunc_19(reinterpret_cast<efd::Point3&>(reinterpret_cast<Vector3&>(kPos)));
         if (m_spItem.get())
-            FUN_1411925e0(m_spEffect->dropAni, m_spEffect->dropAniSpeed);
+            FUN_1411925e0(m_spEffect /*GMS2 (&m_effect)*/->dropAni, m_spEffect /*GMS2 (&m_effect)*/->dropAniSpeed);
     }
 }
 
@@ -1237,13 +1435,13 @@ void CDropItem::FUN_141191a10(double fTime, GameObject* pTarget)
         if (m_spItem->GetData())
         {
             m_fElapsed += (float)fTime;
-            if (0.0f < m_spEffect->bouncePeriod)
+            if (0.0f < m_spEffect /*GMS2 (&m_effect)*/->bouncePeriod)
             {
-                if (m_fElapsed > m_spEffect->bouncePeriod)
+                if (m_fElapsed > m_spEffect /*GMS2 (&m_effect)*/->bouncePeriod)
                     m_fElapsed = 0.0f;
                 float fPhase = m_fElapsed * 3.1415927f * 2.0f;
-                float fSin = -1.0f * __imp_sinf(fPhase / m_spEffect->bouncePeriod) * 0.5f;
-                float fZ = m_spEffect->bounceHeight * fSin;
+                float fSin = -1.0f * __imp_sinf(fPhase / m_spEffect /*GMS2 (&m_effect)*/->bouncePeriod) * 0.5f;
+                float fZ = m_spEffect /*GMS2 (&m_effect)*/->bounceHeight * fSin;
 #ifdef __clang__
                 efd::Point3 kPos = reinterpret_cast<const efd::Point3&>(m_arc.m_target) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(Vector3(0.0f, 0.0f, fZ)));
                 vfunc_19(reinterpret_cast<efd::Point3&>(reinterpret_cast<Vector3&>(kPos)));
@@ -1255,7 +1453,7 @@ void CDropItem::FUN_141191a10(double fTime, GameObject* pTarget)
         }
     }
     if (m_spItem.get())
-        FUN_1411925e0(m_spEffect->beAni, m_spEffect->beAniSpeed);
+        FUN_1411925e0(m_spEffect /*GMS2 (&m_effect)*/->beAni, m_spEffect /*GMS2 (&m_effect)*/->beAniSpeed);
 }
 
 // State 2: flies to the owner who picked it up.
@@ -1289,7 +1487,7 @@ void CDropItem::FUN_141191d10(double fTime, GameObject* pTarget)
         vfunc_19(reinterpret_cast<const efd::Point3&>(m_arc.m_origin) + reinterpret_cast<const efd::Point3&>(kOffset));
 #endif
         if (m_spItem.get())
-            FUN_1411925e0(m_spEffect->getAni, m_spEffect->getAniSpeed);
+            FUN_1411925e0(m_spEffect /*GMS2 (&m_effect)*/->getAni, m_spEffect /*GMS2 (&m_effect)*/->getAniSpeed);
     }
 }
 
@@ -1299,11 +1497,21 @@ void CDropItem::UpdatePickUpHoverState(double fTime, GameObject* pTarget)
 {
     m_fElapsed += (float)fTime;
     if (m_fElapsed > m_f22c)
+#ifndef MS2_GMS2
         SetState(4);
     else
     {
         NiPoint3 kPos = pTarget->vfunc_18();
         kPos.z += m_f218;
+#else   // MS2_GMS2
+    {
+        SetState(4);
+        return;
+    }
+    NiPoint3 kPos = pTarget->vfunc_18();
+    kPos.z += m_f218;
+    {
+#endif  // !MS2_GMS2
         vfunc_19(reinterpret_cast<efd::Point3&>(kPos));
         FUN_1411925e0(efd::Point3(0.0f, 0.0f, 1.0f), m_f230);
     }

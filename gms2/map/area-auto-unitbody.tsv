@@ -1,7 +1,6 @@
 #unit	kms	file	guard	symbol: helpers our open functions call and the image has no function for
 actionkeyobject.cpp	140a55460	ms2/client/ms2/fielddatacli.cpp		?Find@CFieldDataCli@@SA?AV?$MS2Ptr@VCFieldDataCli@@@@H@Z
 actionkeyobject.cpp	1416642a0	ms2/client/ms2/pc.cpp		?FUN_1416642a0@PC@@QEAA_NXZ
-additionalcli_1.cpp	140176290	ms2/commonfiles/additionalactionadditional.cpp		?Decode@Unk_AdditionalValue@@QEAAXAEAVCInPacket@@@Z
 additionalcli_1.cpp	140829550	ms2/commonfiles/stanceleveldata.cpp		?LevelData@StanceData@@QEAA?AV?$MS2Ptr@VStanceLevelData@@@@I@Z
 additionalcli_1.cpp	140829e20	ms2/commonfiles/stanceleveldata.cpp		?HitCountStance@StanceTable@@QEAA?AV?$MS2Ptr@VStanceData@@@@I@Z
 additionalcli_1.cpp	140ba2400	ms2/unnamed/unit_140ba2180_uistancesbar.cpp		?StopStance@UIStanceBar@@QEAAXXZ
@@ -9,12 +8,10 @@ additionalcli_1.cpp	140ba2420	ms2/unnamed/unit_140ba2180_uistancesbar.cpp		?Upda
 additionalcli_1.cpp	140ba2490	ms2/unnamed/unit_140ba2180_uistancesbar.cpp		?UpdateStep@UIStanceBar@@QEAAXH@Z
 additionalcli_2.cpp	140171870	ms2/commonfiles/additionalactionadditional.cpp		?GetGroup@AdditionalLevelData@@QEAAHXZ
 additionalcli_2.cpp	140175790	ms2/commonfiles/additionalactionadditional.cpp		?HasSA@AdditionalLevelData@@QEBA_NW4SAType@@@Z
-additionalcli_2.cpp	1401927c0	ms2/commonfiles/additionalactionadditional.cpp		?FUN_1401927c0@UIProperty@AdditionalLevelData@@QEAA_N_N@Z
+additionalcli_2.cpp	1401927c0	ms2/commonfiles/additionalactionadditional.cpp		?FUN_1401927c0@UIProperty@AdditionalUIBlock@@QEAA_N_N@Z
 additionalcli_2.cpp	14096c3f0	ms2/client/ms2/additionalcli_1.cpp		?FUN_14096c3f0@AdditionalCli@@QEAAXXZ
-additionaldata_gms2.cpp	140191c40	ms2/commonfiles/additionalactionadditional.cpp		?Clear@MotionProperty@AdditionalLevelData@@QEAAXXZ
-additionaldata_gms2.cpp	140191f40	ms2/commonfiles/additionalactionadditional.cpp		?Clear@StatusProperty@AdditionalLevelData@@QEAAXXZ
-additionaldata_gms2.cpp	1401922b0	ms2/commonfiles/additionalactionadditional.cpp		?Clear@DotDamageProperty@AdditionalLevelData@@QEAAXXZ
-additionaldata_gms2.cpp	1401925b0	ms2/commonfiles/additionalactionadditional.cpp		?Clear@ReflectProperty@AdditionalLevelData@@QEAAXXZ
+stat.cpp	1401922b0	ms2/commonfiles/additionalactionadditional.cpp		?Clear@DotDamageProperty@AdditionalProperties@@QEAAXXZ
+stat.cpp	1401925b0	ms2/commonfiles/additionalactionadditional.cpp		?Clear@ReflectProperty@AdditionalProperties@@QEAAXXZ
 afterimageeffectparam.cpp	140981190	ms2/client/ms2/afterimageitem.cpp		?AddRef@Unk_AfterImageRef@@QEAAXXZ
 animationmanager.cpp	140391100	ms2/commonfiles/filebuffer_1.cpp		?WideToUtf8@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEB_W@Z
 animationmanager.cpp	1408767c0	ms2/commonfiles/tinyxmlhelper.cpp		?XmlWide@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEBD@Z
@@ -38,8 +35,6 @@ astooltip.cpp	14054a460	ms2/commonfiles/itemdatastruct.cpp		?GetBoxId@ItemFuncti
 astooltip.cpp	1405f67e0	ms2/commonfiles/itemoptiondata_3.cpp		?IsHighRollValue@CItemOptionTable@@QEAA_NV?$MS2Ptr@VCItem@@@@HHH@Z
 astooltip.cpp	1405f6a90	ms2/commonfiles/itemoptiondata_3.cpp		?IsHighRollSpecialValue@CItemOptionTable@@QEAA_NV?$MS2Ptr@VCItem@@@@IHH@Z
 astooltip.cpp	1406e5af0	ms2/commonfiles/npcshopdata.cpp		?FUN_1406e5af0@@YA?AV?$Unk_SocketPtr@V?$CAtlArray@V?$MS2Ptr@VCItemData@@@@V?$CElementTraits@V?$MS2Ptr@VCItemData@@@@@ATL@@@ATL@@@@I@Z
-astooltip.cpp	1407ad670	ms2/commonfiles/setiteminfo.cpp		?FUN_1407ad670@SetItemInfo@@QEAAXPEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z
-astooltip.cpp	1407c5050	ms2/commonfiles/setitemtable.cpp		?GetSetItemInfo@SetItemTable@@QEAA?AV?$MS2Ptr@VSetItemInfo@@@@H@Z
 astooltip.cpp	14081dcd0	ms2/commonfiles/specialability.cpp		?FUN_14081dcd0@@YA_NH@Z
 astooltip.cpp	14082f250	ms2/commonfiles/stat.cpp		?IsStatKindTwo@@YA_NH@Z
 astooltip.cpp	1409aff60	ms2/client/ms2/asbilldata.cpp		??0Unk_BillOwner@@QEAA@XZ
@@ -78,8 +73,6 @@ charactermeshmerger.cpp	140a56ee0	ms2/client/ms2/fielddatacli.cpp		?FUN_140a56ee
 charactermeshmerger.cpp	14107a5b0	ms2/unnamed/unit_141079ed0_sequencecontainercomdatglue.cpp		?push_back@?$vector@PEAVNiMesh@@V?$CustomAllocator@PEAVNiMesh@@@efd@@@std@@QEAAXAEBQEAVNiMesh@@@Z
 charactermeshmerger.cpp	14107a6a0	ms2/unnamed/unit_141079ed0_sequencecontainercomdatglue.cpp		?push_back@?$vector@V?$vector@E@efd@@V?$CustomAllocator@V?$vector@E@efd@@@2@@std@@QEAAX$$QEAV?$vector@E@efd@@@Z
 cinematiccomponent.cpp	14074b070	ms2/commonfiles/questdata.cpp		?FUN_14074b070@@YAHPEAVCQuestData@@@Z
-cinematiccomponent.cpp	140761c00	ms2/commonfiles/questmasktable.cpp		?FUN_140761c00@@YA_JHH@Z
-cinematiccomponent.cpp	140761c60	ms2/commonfiles/questmasktable.cpp		?FUN_140761c60@@YAHHH@Z
 clubcli.cpp	14020d5c0	ms2/commonfiles/clubcommon.cpp		?ReadMapId@CClubMemberProxy@@QEAAXAEAVCInPacket@@@Z
 commonstruct_wa.cpp	14015efc0	ms2/commonfiles/achievedata.cpp		?Unk_CopyString@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV12@@Z
 commonstruct_wa.cpp	140275180	ms2/commonfiles/commonstruct_wc.cpp		?FUN_140275180@@YAXAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEAXPEB_W@Z
@@ -111,7 +104,6 @@ dropitem.cpp	140556440	ms2/commonfiles/itemdatatable.cpp		?GetItemDropEffect@CIt
 dropitem.cpp	14109a720	ms2/unnamed/unit_14108e1e0_npcactorandvibrate.cpp		?FUN_14109a720@CObjectShadow@@QEAA_NXZ
 dropitem.cpp	141479ed0	ms2/client/ms2/mapmetamanager.cpp		?FUN_141479ed0@Unk_ArcFlight@@QEAAXVPoint3@efd@@0MM@Z
 effectservice.cpp	140ad0d60	ms2/client/ms2/taileffectobject.cpp		?Clamp@@YAHHHH@Z
-equipment.cpp	1407ad600	ms2/commonfiles/setiteminfo.cpp		?IsShowEffect@SetItemInfo@@QEAA_NXZ
 equipmodel.cpp	140529f60	ms2/commonfiles/item.cpp		?FUN_140529f60@CItem@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HHHI@Z
 fielddatacli.cpp	1402a61e0	ms2/commonfiles/conditionutil.cpp		?StringFormat@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEB_W@Z
 fielddatacli.cpp	1406c4340	ms2/unnamed/unit_1406c3700_fieldrgbcolor.cpp		??0Unk_Vec3f@@QEAA@MMM@Z
@@ -207,7 +199,6 @@ midimessage.cpp	140d123b0	ms2/client/ms2/instrumentmanager.cpp		??0CMidiMessage@
 motioncontroller.cpp	14107cc40	ms2/unnamed/unit_14107ac30_tcreatecharinfo.cpp		?MakeRotation@Unk_EfdMatrix3@@QEAAXMAEBVPoint3@efd@@@Z
 motioncontroller.cpp	141759830	ms2/client/ms2/skillrecord.cpp		?GetMotionData@CSkillRecord@@QEAAPEAVSkillMotionData@@XZ
 ms2entityloaderservice.cpp	140a16d80	ms2/client/ms2/bgtransparencymgr.cpp		?FUN_140a16d80@@YAPEAXPEAX@Z
-ms2inputservice.cpp	1422cedb0	ms2/gfxui/asmousecursor.cpp		?FUN_1422cedb0@ASMouseCursor@@QEAAXXZ
 ms2memfile.cpp	1403981d0	ms2/commonfiles/filesystem.cpp		?FUN_1403981d0@CFileSystem@@QEAA_NXZ
 ms2outlinepreprocessor.cpp	1406c4340	ms2/unnamed/unit_1406c3700_fieldrgbcolor.cpp		??0Unk_Vec3f@@QEAA@MMM@Z
 ms2overdrawprocessor.cpp	140a56db0	ms2/client/ms2/fielddatacli.cpp		??0Unk_Vec3Cli@@QEAA@MMM@Z
@@ -314,8 +305,6 @@ scenestategame.cpp	1419b8810	ms2/client/ms2/uiitemcreatedialog.cpp		?FUN_1419b88
 scenestategame.cpp	1419b9030	ms2/client/ms2/uiitemcreatedialog.cpp		?AddOption@Unk_ItemOptionSimulator@@QEAAXHHV?$MS2Ptr@VCItemOption@@@@@Z
 scenestategame.cpp	141bc5ab0	ms2/client/ms2/worldservice_1.cpp		?AddRefObject@WorldService@@QEAAXV?$SmartPointer@VCSkillMagicControlGuide@@@efd@@@Z
 scenestategame.cpp	141bca6d0	ms2/client/ms2/worldservice_1.cpp		?FUN_141bca6d0@WorldService@@QEAAXPEAX@Z
-scenestatelogin.cpp	140a18070	ms2/client/ms2/bgtransparencymgr.cpp		?FUN_140a18070@CameraMgr@@QEAAHXZ
-scenestatemodeselect.cpp	140a18070	ms2/client/ms2/bgtransparencymgr.cpp		?FUN_140a18070@CameraMgr@@QEAAHXZ
 scenestatemulti.cpp	140ad5fa0	ms2/unnamed/unit_140ad5f00_termtagmanagercli.cpp		?OnLoad@TermTagManagerCli@@QEAAXAEAVCInPacket@@@Z
 scenestatemulti.cpp	140ad63d0	ms2/unnamed/unit_140ad5f00_termtagmanagercli.cpp		?OnStart@TermTagManagerCli@@QEAAXAEAVCInPacket@@@Z
 scenestatemulti.cpp	140ad65f0	ms2/unnamed/unit_140ad5f00_termtagmanagercli.cpp		?OnEnd@TermTagManagerCli@@QEAAXAEAVCInPacket@@@Z
@@ -335,9 +324,7 @@ statejumpto.cpp	1409ab320	ms2/client/ms2/arccontroller.cpp		?IsRising@CArcContro
 statemicrogame.cpp	1417b9460	ms2/client/ms2/state.cpp		?FUN_1417b9460@State@@QEAA_NXZ
 stateplayinstrumentdata.cpp	14053c650	ms2/commonfiles/itemdata.cpp		?GetParam1@CItemData@@QEAAHXZ
 stateplayinstrumentdata.cpp	14053ec50	ms2/commonfiles/itemdata.cpp		?GetItemPreset@CItemData@@QEAAHXZ
-stateskill.cpp	141759830	ms2/client/ms2/skillrecord.cpp		?GetMotionData@CSkillRecord@@QEAAPEAVSkillMotionData@@XZ
 stateskill.cpp	141759f20	ms2/client/ms2/skillrecord.cpp		?IsLastMotion@CSkillRecord@@QEAAHXZ
-statesummon.cpp	140b12380	ms2/unnamed/unit_140b0f4c0_petactor.cpp		?GetItem@CDropItem@@QEAAPEAVCItem@@XZ
 stateswimdash.cpp	141769440	ms2/client/ms2/skillslot.cpp		?FUN_141769440@CSkillSystem@@SAXH@Z
 statesyncobject.cpp	1402c4830	ms2/commonfiles/constraints.cpp		?FUN_1402c4830@@YA_NH@Z
 stateusefurnituredata.cpp	140a53fa0	ms2/client/ms2/effectobject.cpp		?FUN_140a53fa0@Unk_SeqAccess@@SAMPEAVNiControllerSequence@@@Z
@@ -403,7 +390,6 @@ uicharacterlistdialog.cpp	140fa9c90	ms2/client/ms2/uihomeoptiondialog.cpp		?SetM
 uicharacterlistdialog.cpp	141272280	ms2/client/ms2/gemslot_2.cpp		??0Unk_PayloadItemWire@@QEAA@XZ
 uichatballoon.cpp	14053c5a0	ms2/commonfiles/itemdata.cpp		?GetRank@CItemData@@QEAAHXZ
 uichatballoon.cpp	14124ab20	ms2/client/ms2/gameoption.cpp		?FUN_14124ab20@CGameOption@@QEAAPEAUUnk_CommunityStateA@@XZ
-uiclosetdialog.cpp	140201f10	ms2/unnamed/unit_1401f9eb0_packetpayloadserializers.cpp		?FUN_140201f10@@YAXPEAEAEAVCOutputStream@@@Z
 uiclosetdialog.cpp	14021c050	ms2/commonfiles/commonenum.cpp		?Name_14021c050@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
 uicommon.cpp	140630d60	ms2/commonfiles/itemsocketsystemutil.cpp		?GetEnchant@CItemStatus@@QEAAPEAVCItemEnchantInfo@@XZ
 uicubeugchead.cpp	140e78470	ms2/client/ms2/uiprizemoneydialog.cpp		?Invoke@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@1@Z
@@ -474,7 +460,7 @@ uiminimapentity.cpp	140a7d630	ms2/client/ms2/npcdatacli.cpp		?NpcConstantValue@@
 uimusicconcertdialog.cpp	140bb9640	ms2/client/ms2/uibingoeventdialog.cpp		?UserDataToInt@@YAHPEAX@Z
 uimyinfodialog.cpp	140c25130	ms2/client/ms2/uihighlightgamemenu.cpp		?GetStatPointManager@MyPC@@QEAA?AV?$MS2Ptr@VCStatPointManager@@@@XZ
 uinoticedialog.cpp	140e99980	ms2/client/ms2/uitencentaas2dialog.cpp		??0Unk_AasImagePtr@@QEAA@PEAVUnk_AasImage@@@Z
-uinpcduelhpbardialog.cpp	1401927c0	ms2/commonfiles/additionalactionadditional.cpp		?FUN_1401927c0@UIProperty@AdditionalLevelData@@QEAA_N_N@Z
+uinpcduelhpbardialog.cpp	1401927c0	ms2/commonfiles/additionalactionadditional.cpp		?FUN_1401927c0@UIProperty@AdditionalUIBlock@@QEAA_N_N@Z
 uiobjectstoredialog.cpp	14180b940	ms2/client/ms2/storeslot.cpp		?GetStoreSlotBag@@YAPEAVStoreSlotBag@@PEAVBindData@NotifyContext@@@Z
 uiotherpetsystemdialog.cpp	140cbe300	ms2/client/ms2/tabcontentspetinfo.cpp		?FUN_140cbe300@@YAPEAVUIOtherPetSystemDialog@@H@Z
 uipartydialog.cpp	1409f2430	ms2/client/ms2/autofindtaxistation.cpp		?FUN_1409f2430@@YAMPEAVCameraMgr@@@Z
@@ -492,8 +478,6 @@ uipcinfodialog.cpp	140c25130	ms2/client/ms2/uihighlightgamemenu.cpp		?GetStatPoi
 uiplayinstrumentdialog.cpp	140be2480	ms2/client/ms2/uiclosetdialog.cpp		??$FUN_140be2480@VASButtonBar@@@AScript@@QEAA?AV?$MS2Ptr@VASButtonBar@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV1@@Z
 uiplayinstrumentdialog.cpp	140f15b80	ms2/client/ms2/uiblackmarketpage.cpp		?GetInvenSlot@@YAPEAVInvenSlot@@PEAVBindData@NotifyContext@@@Z
 uipvpteamscoredialog.cpp	141346600	ms2/client/ms2/uipvpteamresultdialog.cpp		?GetTeamScores@Unk_PtMgr@@QEAAXPEAH0@Z
-uiquestdialog.cpp	140761c00	ms2/commonfiles/questmasktable.cpp		?FUN_140761c00@@YA_JHH@Z
-uiquestdialog.cpp	140761c60	ms2/commonfiles/questmasktable.cpp		?FUN_140761c60@@YAHHH@Z
 uiquestdialog.cpp	141082090	ms2/client/ms2/cinematiccomponent.cpp		?SelectStringByQuestId@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HAEBV12@000@Z
 uiquesteventlistener.cpp	141082090	ms2/client/ms2/cinematiccomponent.cpp		?SelectStringByQuestId@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HAEBV12@000@Z
 uiquesteventlistener.cpp	1416d26c0	ms2/client/ms2/questmanager_2.cpp		?GetFollowingQuests@CQuestManager@@QEAAHHAEAV?$list@IV?$allocator@I@std@@@std@@H@Z

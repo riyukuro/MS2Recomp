@@ -209,7 +209,11 @@ public:
     virtual bool vfunc_146();                               // 146 0x141662e50
 
 #ifdef MS2_GMS2
+    virtual void TurnTowardTargetYaw(float fTime);
+    virtual float FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir);
+    virtual efd::Point3 CalcMoveDirection(efd::Point3 kDir, float* pYaw);
     virtual void gms_vfunc_157();
+    void SetSlotUndrawn(bool bHide, int nSlot);
 #endif  // MS2_GMS2
     // PC TU members (w539)
     void FUN_141653740(int nTargetId, int nCasterId, int nKind, int nFlag);   // an effect event of a target
@@ -555,7 +559,9 @@ public:
     CSyncValueMap m_kSkinValues;                            // +0x27b8 the skins of the survival maps, by SurvivalSkinKind
 #endif  // MS2_GMS2
     int m_n1220;                                            // +0x1220
+#ifndef MS2_GMS2
     bool m_b1224;                                           // +0x1224 (FUN_1416642c0)
+#endif  // !MS2_GMS2
     efd::SmartPointer<CGuideObject> m_spGuide1228[3];       // +0x1228 the cube guides (SetGuide)
     MS2Ptr<CPvPInfo> m_spInteractMode;                      // +0x1240 the pvp point / team / mode
 

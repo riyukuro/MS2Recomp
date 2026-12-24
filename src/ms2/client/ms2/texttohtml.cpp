@@ -110,9 +110,11 @@ MS2_CHECK_SIZE(Unk_ThWedding, 0x28);
 
 struct Unk_ThItemRec
 {
-    char m_pad[0x290];
+    char m_pad[0x290 /*GMS2 0x690*/];
     CStringW m_290;
+#ifndef MS2_GMS2
     char m_pad298[0x18];
+#endif  // !MS2_GMS2
     ItemFunctionArgs m_2b0;
 };
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
@@ -291,31 +293,31 @@ void FUN_14183e690()
     char* pBase = ((char*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()));
     if (pBase != 0)
     {
-        s_color0 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb528));
-        s_color1 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb580));
-        s_color2 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb5d8));
-        s_color3 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb630));
-        s_color4 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb688));
-        s_color5 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb6e0));
-        s_color6 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb738));
-        s_color7 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb790));
-        s_color8 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb7e8));
-        s_color9 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb840));
-        s_color10 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb898));
-        s_color11 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb8f0));
-        s_color12 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb948));
-        s_color13 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb9a0));
-        s_color14 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb9f8));
-        s_color15 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xba50));
-        s_color16 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbaa8));
-        s_color17 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbb00));
-        s_color18 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbb58));
-        s_color19 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbbb0));
-        s_color20 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbc08));
-        s_color21 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbc60));
-        s_color22 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbcb8));
-        s_color23 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbd10));
-        s_color24 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbd68));
+        s_color0 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb528 /*GMS2 0xb718*/));
+        s_color1 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb580 /*GMS2 0xb770*/));
+        s_color2 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb5d8 /*GMS2 0xb7c8*/));
+        s_color3 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb630 /*GMS2 0xb820*/));
+        s_color4 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb688 /*GMS2 0xb878*/));
+        s_color5 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb6e0 /*GMS2 0xb8d0*/));
+        s_color6 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb738 /*GMS2 0xb928*/));
+        s_color7 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb790 /*GMS2 0xb980*/));
+        s_color8 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb7e8 /*GMS2 0xb9d8*/));
+        s_color9 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb840 /*GMS2 0xba30*/));
+        s_color10 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb898 /*GMS2 0xba88*/));
+        s_color11 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb8f0 /*GMS2 0xbae0*/));
+        s_color12 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb948 /*GMS2 0xbb38*/));
+        s_color13 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb9a0 /*GMS2 0xbb90*/));
+        s_color14 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xb9f8 /*GMS2 0xbbe8*/));
+        s_color15 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xba50 /*GMS2 0xbc40*/));
+        s_color16 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbaa8 /*GMS2 0xbc98*/));
+        s_color17 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbb00 /*GMS2 0xbcf0*/));
+        s_color18 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbb58 /*GMS2 0xbd48*/));
+        s_color19 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbbb0 /*GMS2 0xbda0*/));
+        s_color20 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbc08 /*GMS2 0xbdf8*/));
+        s_color21 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbc60 /*GMS2 0xbe50*/));
+        s_color22 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbcb8 /*GMS2 0xbea8*/));
+        s_color23 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbd10 /*GMS2 0xbf00*/));
+        s_color24 = FUN_1412780f0((Unk_McValue<unsigned>*)(pBase + 0xbd68 /*GMS2 0xbf58*/));
     }
 }
 

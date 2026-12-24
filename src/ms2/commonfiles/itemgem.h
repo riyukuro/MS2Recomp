@@ -117,6 +117,18 @@ public:
 };
 MS2_CHECK_SIZE(CGemEffectData, 0x28);
 
+#ifdef MS2_GMS2
+// One <fishing> row, only in the global client. CGemFishing::GetFishingRodId reads it for the fishing state and the lure effect.
+class CGemFishingData : public CGemDataBase
+{
+public:
+    CGemFishingData() {}
+    virtual bool vfunc_1(TiXmlElement* pElem);
+    int m_nFishingRodId;                                            // +0x20 "fishingRodID"
+};
+MS2_GMS2_CHECK_SIZE(CGemFishingData, 0x28);
+#endif  // MS2_GMS2
+
 #include "ms2/placeholder/citemgempropertytable.h"
 typedef CItemGemPropertyTable Unk_GemTable;                        // the gem table (placeholder/citemgempropertytable.h)
 Unk_GemTable* GetItemGemPropertyTable();                                      // 0x1405a96f0 the table singleton (DAT_143aafd08)
@@ -301,7 +313,11 @@ public:
     CGemFishing(const CGemFishing& o);                              // 0x1405a5aa0
     virtual ~CGemFishing();                                         //  0 0x1405a5b00 (??_G 0x1405a90e0)
     virtual MS2Ptr<CGemBase> vfunc_4();                             //  4 0x1405a5b30
+#ifndef MS2_GMS2
     int GetDataId();                                            // 0x1405a5be0 the data id
+#else   // MS2_GMS2
+    int GetFishingRodId();                                          // the rod of the gem's data row
+#endif  // !MS2_GMS2
 
     int m_nDataId;                                                  // +0x20
 };

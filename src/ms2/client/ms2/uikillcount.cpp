@@ -24,7 +24,7 @@ int FUN_14025a620(class Unk_ConstVal*);   // Constants::Value<int> read
 class Unk_KcGlobals
 {
 public:
-    char m_pad_0000[0xc1e0];
+    char m_pad_0000[0xc1e0 /*GMS2 0xc3d0*/];
     Unk_KcInt m_c1e0;
 };
 #ifndef MS2_GMS2

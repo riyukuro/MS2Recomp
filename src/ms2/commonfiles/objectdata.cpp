@@ -90,7 +90,7 @@ CObjectData::~CObjectData()
 CObjectDataPtr GetObjectData(unsigned nId)
 {
     CObjectDataPtr spData(0);
-    if (Unk_LockGuard guard = s_lock) {} else
+    if (Unk_LockGuard guard = s_lock) { /*GMS2 ;*/} else
     {
         if (DAT_1439ed00c != 0 && s_cache.Lookup(nId, spData) && !FUN_1401d1320(spData.get()))
             return spData;
@@ -385,7 +385,7 @@ CObjectDataPtr GetObjectData(unsigned nId)
     }
     else
         spData->m_config.m_bEnabled = 0;
-    if (Unk_LockGuard guard = s_lock) {} else
+    if (Unk_LockGuard guard = s_lock) { /*GMS2 ;*/} else
         s_cache.SetAt(nId, spData);
     return spData;
 }

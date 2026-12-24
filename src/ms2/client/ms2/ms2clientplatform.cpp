@@ -22,6 +22,11 @@ CClientPlatformTencent* GetTencentPlatform();               // the Tencent platf
 void FUN_140d86470();
 void DestroyTencentPlatform();
 
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/ms2clientplatformnexonamerica_gms2.h"
+#include "ms2/client/ms2/ms2clientplatformnexonjapan_gms2.h"
+#endif  // MS2_GMS2
 // @0x140d86270
 bool CreateClientPlatform()
 {
@@ -30,6 +35,20 @@ bool CreateClientPlatform()
     case 0:
         DAT_143ac2fd8 = FUN_140d86370();
         break;
+
+#ifdef MS2_GMS2
+    case 1:
+        DAT_143ac2fd8 = TSingleton<CClientPlatformNexonJapan>::s_instance;
+        if (DAT_143ac2fd8 == 0)
+            DAT_143ac2fd8 = new CClientPlatformNexonJapan;
+        break;
+    case 2:                                     // without a launcher (the argument --nxapp) the client does not start
+        DAT_143ac2fd8 = TSingleton<CClientPlatformNexonAmerica>::s_instance;
+        if (DAT_143ac2fd8 == 0)
+            DAT_143ac2fd8 = new CClientPlatformNexonAmerica;
+        bResult = TSingleton<CClientPlatformNexonAmerica>::GetInstance()->m_nPlatform != NXA_PLATFORM_NONE;
+        break;
+#endif  // MS2_GMS2
     case 3:
         DAT_143ac2fd8 = FUN_140d863f0();
         break;
@@ -50,6 +69,17 @@ void DestroyClientPlatform()
 {
     if (TSingleton<CClientPlatformNexonKorea>::GetInstance() != 0)
         FUN_140d86470();
+
+#ifdef MS2_GMS2
+    if (TSingleton<CClientPlatformNexonJapan>::GetInstance() != 0) {
+        delete TSingleton<CClientPlatformNexonJapan>::GetInstance();
+        TSingleton<CClientPlatformNexonJapan>::s_instance = 0;
+    }
+    if (TSingleton<CClientPlatformNexonAmerica>::GetInstance() != 0) {
+        delete TSingleton<CClientPlatformNexonAmerica>::GetInstance();
+        TSingleton<CClientPlatformNexonAmerica>::s_instance = 0;
+    }
+#endif  // MS2_GMS2
     if (GetTencentPlatform() != 0)
         DestroyTencentPlatform();
     DAT_143ac2fd8 = 0;

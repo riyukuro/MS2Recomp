@@ -15,6 +15,10 @@
 #include "ms2/client/ms2/camera.h"
 #include "ms2/commonfiles/ugcmappackageinfo.h"   // C3: Unk_Int3, the cell type of FUN_1408a15b0
 
+#ifdef MS2_GMS2
+class CInputKeyHandler { public: bool IsDebugMode(); };
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees (bound to the exe by their FUN_<va> names / symbols) ----
 #ifndef MS2_GMS2
 extern int g_nDebugUI;                                           // debug switch: UI always shown
@@ -116,7 +120,11 @@ void UICubeUGCHead::vfunc_52()
     MS2Ptr<ASMovieClip> pClip(dynamic_cast<ASMovieClip*>((AScript*)m_30));
     if (pClip.get())
     {
+#ifndef MS2_GMS2
         if (CanShowLabel() != 0)
+#else   // MS2_GMS2
+        if (TSingleton<CInputKeyHandler>::GetInstance()->IsDebugMode() || CanShowLabel() != 0)
+#endif  // !MS2_GMS2
             vfunc_8(1);
         else
             vfunc_8(0);
@@ -166,7 +174,11 @@ void UICubeUGCHead::UpdateScreenPosition()
         MS2Ptr<ASGameEntity> pEntity(dynamic_cast<ASGameEntity*>((AScript*)m_30));
         if (pEntity.get())
         {
+#ifndef MS2_GMS2
             if (CanShowLabel() != 0)
+#else   // MS2_GMS2
+            if (TSingleton<CInputKeyHandler>::GetInstance()->IsDebugMode() || CanShowLabel() != 0)
+#endif  // !MS2_GMS2
                 vfunc_8(1);
             else
                 vfunc_8(0);

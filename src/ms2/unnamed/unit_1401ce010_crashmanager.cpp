@@ -316,3 +316,8 @@ void FUN_1401ced80()
 
 // @0x1401d0f00
 MS2_EMIT_CRT_MEMMOVE_S();
+
+#ifdef MS2_GMS2
+// The deleting destructor of the singleton base (generated).
+// @gms 0x1401efb50 ??_G?$TSingleton@VCCrashManager@@@@UEAAPEAXI@Z
+#endif  // MS2_GMS2

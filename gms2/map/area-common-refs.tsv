@@ -15,3 +15,7 @@
 ??$CopyCalled@V?$MS2SvrPtr@VCUGCMapSetItemInfo@@@@@@YA?AV?$MS2SvrPtr@VCUGCMapSetItemInfo@@@@AEBV0@@Z	1409487f0
 ?Add@?$MapAdder@V?$map@IV?$MS2SvrPtr@VCUGCMapSetItemInfo@@@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIV?$MS2SvrPtr@VCUGCMapSetItemInfo@@@@@std@@@3@@std@@@@QEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIV?$MS2SvrPtr@VCUGCMapSetItemInfo@@@@@std@@@std@@@std@@@std@@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIV?$MS2SvrPtr@VCUGCMapSetItemInfo@@@@@std@@@std@@@std@@@3@AEBUpiecewise_construct_t@3@$$QEAV?$tuple@AEBI@3@$$QEAV?$tuple@$$V@3@@Z	1409486e0
 ??$AssignCalled@UItemEntity@@@@YAAEAV?$MS2Ptr@UItemEntity@@@@AEAV0@AEBV0@@Z	1401c9b30
+??$AssignCalled@H@@YAAEAV?$vector@HV?$allocator@H@std@@@std@@AEAV01@AEBV01@@Z	140263bf0
+?ParseIntArrayCalled@@YAXAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEAV?$CAtlArray@HV?$CElementTraits@H@ATL@@@2@PEB_W@Z	1401f39f0
+?RewardOf@@YAAEAHAEAV?$map@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@@std@@AEBH@Z	1402411d0
+??$GetIntArray@$0A@@CXmlData@@QEAA?AV?$vector@HV?$allocator@H@std@@@std@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEBV12@@Z	140354730

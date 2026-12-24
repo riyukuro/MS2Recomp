@@ -12,6 +12,18 @@
 #include "ms2/placeholder/cxmldata.h"
 #include "ms2/ms2format.h"   // C3: StringFormat<CStringW, CStringW> (was FUN_140656190)
 
+#ifdef MS2_GMS2
+#include "ms2/fmt/format.h"
+class CLogString* GetLogString();
+void gms2_WriteLog(void* log, int level, int category, const wchar_t* format, const fmt::ArgList& args);
+static __forceinline void gms2_DllLog(CLogString* log, int level, int category, const wchar_t* format, const char* path, unsigned long error)
+{
+    typedef fmt::BasicFormatter<wchar_t> Formatter;
+    const fmt::internal::ArgArray<2>::Type values = {fmt::internal::MakeValue<Formatter>(path), fmt::internal::MakeValue<Formatter>(error)};
+    gms2_WriteLog(log, level, category, format, fmt::ArgList(fmt::internal::make_type(path, error), values));
+}
+#endif  // MS2_GMS2
+
 // TinyXML. This file only walks an element's attribute list; the same unit-local view itemdatastruct.cpp uses.
 class Unk_TiXmlAttribute
 {
@@ -181,11 +193,18 @@ bool FUN_14092ca70(HMODULE* ppModule, LPCSTR pszDll)
     *ppModule = LoadLibraryA(pszDll);
     if (*ppModule == 0)
     {
+#ifndef MS2_GMS2
         SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 0xc);
         fprintf(stdout, "DLL \xc6\xc4\xc0\xcf\xc0\xbb \xb7\xce\xb5\xe5\xc7\xcf\xc1\xf6 \xb8\xf8\xc7\xdf\xbd\xc0"
                         "\xb4\xcf\xb4\xd9. - module-path=\"%s\", error-code=%lu",
                 pszDll, GetLastError());
         SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 7);
+#else   // MS2_GMS2
+        // the global client writes a log entry instead of the red console line
+        gms2_DllLog(GetLogString(), 1, 400,
+                    L"DLL \xd30c\xc77c\xc744 \xb85c\xb4dc\xd558\xc9c0 \xbabb\xd588\xc2b5\xb2c8\xb2e4. - module-path=\"{0}\", error-code={1}",
+                    pszDll, GetLastError());
+#endif  // !MS2_GMS2
         return false;
     }
 

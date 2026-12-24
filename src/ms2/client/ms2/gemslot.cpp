@@ -202,6 +202,11 @@ int GemSlot::FUN_14126d880(CItem* pItem)
         return 0;
     if (pItem->GetData()->GetType() != 7)
         return 0;
+
+#ifdef MS2_GMS2
+    if (pItem->GetData()->GetSubtype() != 0xa && pItem->GetData()->GetSubtype() != 0xb)
+        return 0;
+#endif  // MS2_GMS2
     if (m_spPC->FUN_140dba1c0() == 0)
         return 0;
     return 1;

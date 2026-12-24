@@ -125,12 +125,14 @@ int CMsgBoxData::FillObj(ASObj& obj)
     obj.SetWStringMember("btnLabel1", m_strBtn1);
     obj.SetWStringMember("btnLabel2", m_strBtn2);
     obj.SetWStringMember("title", m_strTitle);
-    obj.SetBoolMember("modaless", m_bModaless);
+    obj.SetBoolMember /*GMS2 obj.SetIntMember*/("modaless", m_bModaless);
     int nShowModaless = (FUN_14151f9c0() && m_bModaless) ? 1 : 0;
     obj.SetIntMember("showModaless", nShowModaless);
     obj.SetWStringMember("strikeStr", m_strStrike);
+#ifndef MS2_GMS2
     if (m_nAlign != 4)
         obj.SetStringMember("textAlign", m_strAlign[m_nAlign]);
+#endif  // !MS2_GMS2
     if (IsModaless() && g_messageBoxState.m_bSaved != 0)
     {
         ASObj posData(2);

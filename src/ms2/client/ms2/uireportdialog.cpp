@@ -55,6 +55,13 @@ private:
     int m_kind;
     Unk_ReportTarget m_target;
 };
+
+#ifdef MS2_GMS2
+inline NotifyBlindTarget::NotifyBlindTarget(const int& kind, const Unk_ReportTarget& target)
+    : m_kind(kind), m_target(target)
+{
+}
+#endif  // MS2_GMS2
 class Unk_SingletonObj* FUN_140939a10();   // C3: was FUN_140939a10
 
 class Unk_ReportBlindManager : public BlindManager

@@ -39,8 +39,13 @@ public:
     virtual ~CAchieveGradeData();       // 0x14015b540
     bool operator!=(const CAchieveGradeData& o) const;  // 0x14015b5a0 (true when the grades differ)
 
+#ifndef MS2_GMS2
     int m_nGrade;                       // +0x18
     int m_pad_1c;
+#else   // MS2_GMS2
+    int m_nBigNews;                     // +0x18 ("bigNews" of the <grade> element)
+    int m_nGrade;                       // +0x1c
+#endif  // !MS2_GMS2
     Unk_AchieveReward m_reward;         // +0x20
     MS2Ptr<CConditionCommonData> m_pCondition;  // +0x80
 };
@@ -96,7 +101,7 @@ public:
 #ifndef MS2_GMS2
     int m_pad_54;
 #else   // MS2_GMS2
-    bool m_b54, m_b55;                  // cleared by the constructor
+    unsigned short m_nStandardLevel;    // +0x54 ("standardLevel")
 #endif  // !MS2_GMS2
     CStringW m_strFeature;              // +0x58 ("feature")
     CString m_strLocale;                // +0x60 ("locale")

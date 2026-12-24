@@ -267,7 +267,9 @@ public:
     TextMap m_maps[2];                                  // +0x38
     ATL::CAtlMap<int, CStringW, ATL::CDefaultElementTraits<int> > m_strings;              // +0x98
     MS2Ptr<CBanTextChecker> m_spChecker;                // +0xe0
+#ifndef MS2_GMS2
     unsigned char m_bRaw;                               // +0xf0
+#endif  // !MS2_GMS2
     static bool s_bInit;                                // DAT_143aaccf0
 };
 MS2_CHECK_SIZE(CommonString, 0xf8);

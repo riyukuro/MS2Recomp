@@ -69,6 +69,10 @@ extern Unk_Inventory g_143ab2a90;                                   // the playe
 #include "ms2/commonfiles/commonutil.h"
 #include "ms2/commonfiles/usermail.h"  // C3: CUserMail::FUN_1408e57f0 (the scene-service global)
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline ATL::CRBMap<int, MS2Ptr<ItemEntity> >::Lookup/2
+#endif  // MS2_GMS2
 CStringW FUN_14028e060(const CString& strKey, const fmt::ArgList& args);
 CStringW Name_140218290(int n);                                     // number text
 CStringW GetStringByKey(CStringW strKey);                            // localized text, tooltip form

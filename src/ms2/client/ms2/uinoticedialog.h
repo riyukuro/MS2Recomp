@@ -54,7 +54,7 @@ private:
     MS2Ptr<ASButton> m_maviewButton;                           // +0x1b8 "m_maviewButton"
     MS2Ptr<ASUIComponent> m_hitArea;                                // +0x1c8 "m_hitArea"
     MS2Ptr<ASUIComponent> m_renderTarget;                           // +0x1d8 "m_renderTarget"
-    Unk_AasImagePtr m_spImage;                                      // +0x1e8 the page image
+    Unk_AasImagePtr /*GMS2 MS2Ptr<class ASLoader>*/ m_spImage;                                      // +0x1e8 the page image
     unsigned int m_nHideAt;                                         // +0x1f8 tick (ms) after which the notice hides; 0 = none
 };
 MS2_CHECK_SIZE(UINoticeDialog, 0x200);

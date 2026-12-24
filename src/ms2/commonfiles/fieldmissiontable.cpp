@@ -72,7 +72,7 @@ int XmlGetRewardType(TiXmlElement* pElem, const char* pszName, int* pnType)
 }
 
 // @0x14037e900
-CFieldMissionReward::CFieldMissionReward() : m_nType(0), m_nValue(0), m_item(), m_nSubJob(Unk_SubJobLevel_1)
+CFieldMissionReward::CFieldMissionReward() : m_nType(0), m_nValue(0), m_item(), m_nSubJob(Unk_SubJobLevel_1 /*GMS2 Unk_SubJobLevel(0)*/)
 {
 }
 
@@ -119,12 +119,18 @@ int CFieldMissionTable::Load()
         else
         {
             XmlGetAttr((class TiXmlElement*)(pRound), "value", reinterpret_cast<int&>(spReward->m_nValue));
+#ifndef MS2_GMS2
             int nSubJob = 0;
             XmlGetAttr((class TiXmlElement*)(pRound), "subJobLevel", reinterpret_cast<int&>(nSubJob));
             if (nSubJob == 0)
                 spReward->m_nSubJob = Unk_SubJobLevel_1;
             else if (nSubJob == 1)
                 spReward->m_nSubJob = Unk_SubJobLevel_2;
+#else   // MS2_GMS2
+            int nSubJob = 0;
+            if (XmlQuery((class TiXmlElement*)(pRound), "subJobLevel", nSubJob) == 0)
+                spReward->m_nSubJob = (Unk_SubJobLevel)nSubJob;
+#endif  // !MS2_GMS2
         }
         m_rewards.SetAt(nRound, spReward);
     }
@@ -192,6 +198,7 @@ int CFieldMissionTable::GetMaxRound()
     return nMax;
 }
 
+#ifndef MS2_GMS2
 // @0x14037c6a0
 void CFieldMissionTable::GetSkillPoints(int nRound, std::map<Unk_SubJobLevel, int>& rOut)
 {
@@ -208,6 +215,29 @@ void CFieldMissionTable::GetSkillPoints(int nRound, std::map<Unk_SubJobLevel, in
         }
     }
 }
+#else   // MS2_GMS2
+// Nothing calls it. The sums start again for every reward, so the last reward of the rounds decides what the map holds.
+// @gms 0x1402a1a50 ?GetSkillPoints@CFieldMissionTable@@QEAAXHV?$Unk_CubeBoxPtr@V?$CAtlMap@W4T_eSubJobLevel@@IV?$CElementTraits@W4T_eSubJobLevel@@@ATL@@V?$CElementTraits@I@3@@ATL@@@@@Z
+void CFieldMissionTable::GetSkillPoints(int nRound, SubJobPointMapPtr spOut)
+{
+    if (spOut.get() == 0)
+        return;
+    if (nRound == 0)
+        return;
+    for (POSITION pos = m_rewards.GetHeadPosition(); pos != 0; m_rewards.GetNext(pos))
+    {
+        if (m_rewards.GetKeyAt(pos) <= nRound)
+        {
+            unsigned sums[2] = { 0, 0 };
+            RewardPtr spReward = m_rewards.GetValueAt(pos);
+            if (spReward->m_nType == 3)
+                sums[spReward->m_nSubJob] += spReward->m_nValue;
+            for (unsigned i = 0; i < 2; i++)
+                spOut.get()->SetAt((T_eSubJobLevel)i, sums[i]);
+        }
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x14037c7c0
 int CFieldMissionTable::GetStatPoints(int nRound)

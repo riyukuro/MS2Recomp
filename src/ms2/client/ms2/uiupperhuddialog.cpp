@@ -101,7 +101,19 @@
 #include "ms2/scaleform/include/render/d3d9_texture.h"  // C3: Scaleform::Render::D3D9::Texture::Initialize
 // C3: Unk_140acd6e0 (the button view) is ASButton itself.
 class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(const CString& strName, MS2Ptr<T>& out); };   // C3: the child binder (0x140bc6d10, uicashattenddialog.cpp)
+#ifndef MS2_GMS2
 class UIHomeSummonDialog { public: MS2Ptr<ASTextInput> FUN_14129a040(const CString& strName, MS2Ptr<ASTextInput>& out); };   // C3: the text-input binder (0x14129a040, unit_141299650_uihomesummondialog.cpp)
+#else   // MS2_GMS2
+class UIHomeSummonDialog
+{
+public:
+    __forceinline MS2Ptr<ASTextInput> FUN_14129a040(const CString& strName, MS2Ptr<ASTextInput>& out)
+    {
+        out = reinterpret_cast<UISwfEntity*>(this)->template GetChild<ASTextInput>(strName);
+        return out;
+    }
+};
+#endif  // !MS2_GMS2
 class PCBase;
 class UIPcBangDialog;
 
@@ -341,6 +353,7 @@ void UIUpperHudDialog::OnLoadComplete()
             spVersion->SetTextHTMLW(strVersion);
         }
     }
+#ifndef MS2_GMS2
     {
         MS2Ptr<ASTextField> spVersion = GetChild<ASTextField>("m_version");
         if (spVersion)
@@ -349,6 +362,7 @@ void UIUpperHudDialog::OnLoadComplete()
             spVersion->SetMultiline(1);
         }
     }
+#endif  // !MS2_GMS2
     SetChildVisible((*m_maidStatus).FUN_1422bb890(), "badge", 0);
     SetChildText(FUN_1422dbc00(), "mesoText", FUN_1409404f0(DAT_143ab2898));
     SetChildText(FUN_1422dbc00(), "maratText", FUN_1409404f0(GetMeratBalance()));
@@ -831,7 +845,9 @@ void UIUpperHudDialog::RefreshPcBang()
     if (pDlg != 0)
     {
         nState = pDlg->GetPcBangGrade();
+#ifndef MS2_GMS2
         SetButtonBadge(m_pcBang, pDlg->GetReceivableCount());
+#endif  // !MS2_GMS2
     }
     if (m_30 == 0)
         return;
@@ -1505,10 +1521,17 @@ void SetMotionBlurMode(int nMode);
 class Unk_HudEnvData
 {
 public:
+#ifndef MS2_GMS2
     char m_pad_00[0x17c];
     Unk_Vec3f m_glowColor;                                                         // +0x17c
     char m_pad_188[0x74];
     char m_bGlow;                                                               // +0x1fc
+#else   // MS2_GMS2
+    char m_pad_00[0xd8];
+    char m_bGlow;                                                               // +0xd8
+    char m_pad_d9[0x13b];
+    Unk_Vec3f m_glowColor;                                                         // +0x214
+#endif  // !MS2_GMS2
 };
 // 0x140a56db0 is Unk_Vec3Cli::Unk_Vec3Cli(float, float, float) (fielddatacli.h)
 
@@ -1900,7 +1923,11 @@ void UIVisualEffectDialog::FUN_14135d490(bool bOn)
 // @0x14135d4f0
 void UIVisualEffectDialog::SetGlowEnabled(bool bOn)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spEnv = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spEnv = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+#endif  // !MS2_GMS2
     if (reinterpret_cast<Unk_HudEnvData*>(spEnv.get()) != 0)
         reinterpret_cast<Unk_HudEnvData*>(spEnv.operator->())->m_bGlow = bOn;
     reinterpret_cast<Unk_HudRenderOpt*>(reinterpret_cast<Unk_AeGameOption*>(TSingleton<CGameOption>::GetInstance())->GetGraphicOption())->m_bOutGlow = bOn;
@@ -1910,7 +1937,11 @@ void UIVisualEffectDialog::SetGlowEnabled(bool bOn)
 // @0x14135d580
 void UIVisualEffectDialog::SetGlowColor(float fRed, float fGreen, float fBlue)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spEnv = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spEnv = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+#endif  // !MS2_GMS2
     if (reinterpret_cast<Unk_HudEnvData*>(spEnv.get()) != 0)
     {
         reinterpret_cast<Unk_HudEnvData*>(spEnv.operator->())->m_glowColor = Unk_Vec3Cli(fRed, fGreen, fBlue);
@@ -1933,7 +1964,12 @@ void UIVisualEffectDialog::SetScreenRatio(float fValue)
 void UIVisualEffectDialog::SetNearFarRange(float fNear, float fFar)
 {
     NiPoint2 kRange(fNear, fFar);
+#ifndef MS2_GMS2
     FUN_1411781e0((void*)&DAT_143ae53b0, &kRange, 1);
+#else   // MS2_GMS2
+    // No finite test of the point here.
+    gms2_UpdateGlobalShaderConstant(DAT_143ae53b0, sizeof(kRange), &kRange);
+#endif  // !MS2_GMS2
     UpdateGlobalShaderConstantFloats(*(class NiFixedString*)&static_cast<class NiFixedString const&>(DAT_143ae53b8), &fNear, 1);
 }
 
@@ -2411,8 +2447,8 @@ void UIWebBrowserBase::vfunc_87(SIZE* pSize)
     if (m_30 == 0)
         return;
     float fScale = TSingleton<CUIService>::GetInstance()->GetUIScale();
-    pSize->cx = (int)Floor((float)m_30->Invoke("getViewWidth").GetInt() / fScale);
-    pSize->cy = (int)Floor((float)m_30->Invoke("getViewHeight").GetInt() / fScale);
+    pSize->cx = (int)Floor /*GMS2 floorf*/((float)m_30->Invoke("getViewWidth").GetInt() / fScale);
+    pSize->cy = (int)Floor /*GMS2 floorf*/((float)m_30->Invoke("getViewHeight").GetInt() / fScale);
 }
 
 // @0x14135f010
@@ -2485,8 +2521,8 @@ int UIWebBrowserBase::vfunc_28(const char* szMethod, const Scaleform::GFx::Value
             float fWidth = data.PopFloat();
             float fHeight = data.PopFloat();
             float fScale = TSingleton<CUIService>::GetInstance()->GetUIScale();
-            m_size.cx = (int)Floor(fWidth / fScale);
-            m_size.cy = (int)Floor(fHeight / fScale);
+            m_size.cx = (int)Floor /*GMS2 floorf*/(fWidth / fScale);
+            m_size.cy = (int)Floor /*GMS2 floorf*/(fHeight / fScale);
             reinterpret_cast<Unk_HudBrowserMgr*>(TSingleton<CWebBrowserService>::GetInstance())->ResizeBrowser(m_nBrowserId, m_size.cx, m_size.cy);
         }
     }

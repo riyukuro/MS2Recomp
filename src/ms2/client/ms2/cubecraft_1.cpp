@@ -389,10 +389,10 @@ CGuideObject::CGuideObject()
     m_bBusy = false;
     m_unk_180.m_z = 3.5f;
     m_unk_180.m_y = 1.2f;
-    m_unk_180.m_w = 3.5f;
+    m_unk_180.m_w /*GMS2 m_gms180*/ = 3.5f;
     m_unk_190.m_z = 3.5f;
     m_unk_190.m_y = 1.2f;
-    m_unk_190.m_w = 3.5f;
+    m_unk_190.m_w /*GMS2 m_gms194*/ = 3.5f;
     m_ctrl.SetOwner(this);
 }
 
@@ -1330,7 +1330,7 @@ void CFishingGuideObject::UpdateLureEffect()
             MS2Ptr<CGemFishing> spGem(dynamic_cast<CGemFishing*>(spItem.operator->()));
             if (spGem.get() != 0)
             {
-                int nGemId = spGem->GetDataId();
+                int nGemId = spGem->GetDataId /*GMS2 GetFishingRodId*/();
                 if (nGemId != 0)
                 {
                     MS2Ptr<CFishingRodData> spRow = TSingleton<CFishingTable>::GetInstance()->GetRod(nGemId);
@@ -1400,7 +1400,7 @@ int CSkillMagicControlGuide::FUN_1410a5ea0(int nOwnerId, efd::Point3 kPos, efd::
     FUN_140a0b1f0(reinterpret_cast<const NiMatrix3&>(kRot), reinterpret_cast<efd::Point3&>(kFwd));
 #else   // MS2_GMS2
     kRot.ToEulerAnglesXYZ(kFwd.x, kFwd.y, kFwd.z);
-    kFwd = efd::Point3(kFwd.x * 57.295776f, kFwd.y * 57.295776f, kFwd.z * 57.295776f);
+    kFwd = efd::Point3(kFwd.x * -57.295776f, kFwd.y * -57.295776f, kFwd.z * -57.295776f);
 #endif  // !MS2_GMS2
     if (CGuideObject::vfunc_124(nOwnerId, kPos, kFwd, pOwner) == 0)
         return 0;
@@ -1503,6 +1503,7 @@ void CSkillMagicControlGuide::vfunc_128()
     ((CMagicService*)FUN_1410a7630())->RemoveCasterModels(m_spInfo->m_n18, 1, 1);
 }
 
+#ifndef MS2_GMS2
 // @0x1410a64d0
 void CSkillMagicControlGuide::vfunc_125(double fTime)
 {
@@ -1512,7 +1513,9 @@ void CSkillMagicControlGuide::vfunc_125(double fTime)
         return;
     CGuideObject::vfunc_125(fTime);
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1410a6520
 void CSkillMagicControlGuide::ReleaseGuide()
 {
@@ -1521,15 +1524,14 @@ void CSkillMagicControlGuide::ReleaseGuide()
     if (pOwner == 0)
         return;
     ((class PC*)(class PCBase*)(pOwner))->SetGuide(efd::SmartPointer<CGuideObject>(0), 2);
-#ifndef MS2_GMS2
     if (m_bControl)
     {
         MyPC* pHost = (MyPC*)efd::DynamicCast<Unk_AkoMyPC>(pOwner);
         if (pHost != 0)
             pHost->FUN_14152a700(this);
     }
-#endif  // !MS2_GMS2
 }
+#endif  // !MS2_GMS2
 
 // @0x1410a65c0
 int CSkillMagicControlGuide::vfunc_11()
@@ -1560,7 +1562,9 @@ int CSkillMagicControlGuide::IsOutOfRange(int nSkill)
 }
 
 // @0x1410a6730
+#ifndef MS2_GMS2
 bool CSkillMagicControlGuide::IsReleased() { return m_bReleased; }
+#endif  // !MS2_GMS2
 
 // @0x1410a6750
 efd::Point3 CSkillMagicControlGuide::GetOriginPosition() { return *(efd::Point3*)&m_kAim; }
@@ -1568,8 +1572,10 @@ efd::Point3 CSkillMagicControlGuide::GetOriginPosition() { return *(efd::Point3*
 // @0x1410a6790
 float CSkillMagicControlGuide::GetMoveSpeed()
 {
+#ifndef MS2_GMS2
     if (IsReleased())
         return 0.0f;
+#endif  // !MS2_GMS2
     return m_fDc8;
 }
 

@@ -74,7 +74,11 @@ void CDepthOfFieldManager::SetEnabled(unsigned char on)
     reinterpret_cast<PostProcessingService*>(Unk_AeFeatureMgr::FUN_1409a8b20())->SetStepActive(4, reinterpret_cast<bool&>(on));
     reinterpret_cast<PostProcessingService*>(Unk_AeFeatureMgr::FUN_1409a8b20())->FUN_1416aa6a0((Unk_PPTexture)1, reinterpret_cast<bool&>(on));
     efd::Point2 v(1.5f, 1.5f);
+#ifndef MS2_GMS2
     UpdateGlobalShaderConstantPoint2(DAT_143ae53a8, &v, 1);
+#else   // MS2_GMS2
+    gms2_UpdateGlobalShaderConstant(DAT_143ae53a8, sizeof(v), &v);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141178020, CDepthOfFieldManager, SetEnabled, 142, 0x215C81C8);
 
@@ -88,7 +92,11 @@ unsigned char CDepthOfFieldManager::IsEnabled()
 void FUN_1411780e0(void* a, float x, float y)
 {
     NiPoint2 v(x, y);
+#ifndef MS2_GMS2
     FUN_1411781e0(&DAT_143ae53b0, &v, 1);
+#else   // MS2_GMS2
+    gms2_UpdateGlobalShaderConstant(DAT_143ae53b0, sizeof(v), &v);
+#endif  // !MS2_GMS2
     UpdateGlobalShaderConstantFloats(DAT_143ae53b8, (float const*)(&x), 1);
 }
 MS2_REPLACE(0x1411780E0, FUN_1411780e0, 94, 0xC811E5B5);

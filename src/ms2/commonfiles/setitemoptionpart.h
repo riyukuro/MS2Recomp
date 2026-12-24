@@ -10,6 +10,12 @@
 #include "ms2/placeholder/xmlattr.h"
 #include "ms2/placeholder/unlimitedenchantinfo.h"   // UnlimitedEnchantInfo::OptionKey, Unk_SocketSpecialStat, BaseOption
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/options_gms2.h"
+#include "ms2/commonfiles/itemenchantinfo.h"   // Unk_EnchantKeyTraits
+#endif  // MS2_GMS2
+
+#ifndef MS2_GMS2
 class SetItemOptionPart : public CPtred
 {
 public:
@@ -46,3 +52,54 @@ private:
 MS2_CHECK_SIZE(SetItemOptionPart, 0xf8);
 MS2_CHECK_OFFSET(SetItemOptionPart, m_stats, 0x78);
 MS2_CHECK_OFFSET(SetItemOptionPart, m_specials, 0xb8);
+#else   // MS2_GMS2
+// GMS2: 35 stats and 180 special abilities, each with a value and a rate.
+class SetItemOptionPart : public CPtred
+{
+public:
+    typedef ATL::CAtlMap<int, MS2Ptr<StatOption>, Unk_EnchantKeyTraits> StatMap;
+    typedef ATL::CAtlMap<int, MS2Ptr<SpecialOption>, Unk_EnchantKeyTraits> SpecialMap;
+
+    SetItemOptionPart();
+    virtual ~SetItemOptionPart() {}
+    ATL::CAtlArray<int>& GetEffectIds();
+    ATL::CAtlArray<unsigned short>& GetEffectLevels();
+    void AddStat(int nStat, MS2Ptr<StatOption> spOption);
+    void AddSpecial(int nSpecial, MS2Ptr<SpecialOption> spOption);
+    MS2Ptr<StatOption> GetStat(int nStat);
+    MS2Ptr<SpecialOption> GetSpecial(int nSpecial);
+    StatMap& GetStats();
+    SpecialMap& GetSpecials();
+    CStringA& GetAnimationPrefix();
+    CStringA& GetSetEffect();
+    CStringA& GetGroundAttribute();
+
+    unsigned m_nCount;                                              // +0x18 the worn pieces it needs
+    ATL::CAtlArray<int> m_effectIds;                                // +0x20
+    ATL::CAtlArray<unsigned short> m_effectLevels;                  // +0x40
+    CStringA m_animationPrefix;                                     // +0x60
+    CStringA m_setEffect;                                           // +0x68
+    CStringA m_groundAttribute;                                     // +0x70
+    StatMap m_stats;                                                // +0x78
+    SpecialMap m_specials;                                          // +0xc0
+};
+MS2_GMS2_CHECK_SIZE(SetItemOptionPart, 0x108);
+
+// The bonuses of a set by worn pieces: one <option> row of Table/SetItemOption.xml (RTTI CSetItemOption).
+class SetItemOption : public CPtred
+{
+public:
+    SetItemOption();
+    virtual ~SetItemOption() {}
+    int AddOptionPart(MS2Ptr<SetItemOptionPart> spPart);            // 0 for a zero or duplicated part count
+    MS2Ptr<SetItemOptionPart> GetOptionPart(unsigned nCount);
+    void GetOptionParts(unsigned nCount, ATL::CAtlArray<MS2Ptr<SetItemOptionPart> >& parts);    // parts 1..n
+    unsigned GetMaxCount();                                         // the largest part count
+    CStringA GetSetEffect(unsigned nCount);                         // the last non-empty setEffect of parts 1..n
+    CStringA GetGroundAttribute(unsigned nCount);
+
+    unsigned m_nId;                                                 // +0x18 "id"
+    ATL::CAtlMap<unsigned, MS2Ptr<SetItemOptionPart> > m_parts;     // +0x20
+};
+MS2_GMS2_CHECK_SIZE(SetItemOption, 0x68);
+#endif  // !MS2_GMS2

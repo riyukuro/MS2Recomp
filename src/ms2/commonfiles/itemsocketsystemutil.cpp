@@ -442,7 +442,11 @@ bool FUN_140627d70(MS2Ptr<CItemData> spData)
     bool bResult;
     if (spData == 0)
         return false;
+#ifndef MS2_GMS2
     bResult = spData->HasSkinType();
+#else   // MS2_GMS2
+    bResult = spData->HasSkinType() == 1;
+#endif  // !MS2_GMS2
     if (!bResult && spData->FUN_14053d840() == 1)
     {
         MS2Ptr<CItemGemStoneData> spRow = GetItemGemStoneUpgradeTable()->FindData(spData->GetItemId());
@@ -3166,19 +3170,20 @@ bool FUN_140633d50(MS2Ptr<CItem> spItem)
 }
 MS2_REPLACE(0x140633D50, FUN_140633d50, 221, 0x00269DAF);
 
+#ifndef MS2_GMS2
 // @0x140633e40
-bool /*GMS2 __declspec(noinline) bool*/ FUN_140633e40(MS2Ptr<CItem> spItem, int* pReason)
+bool FUN_140633e40(MS2Ptr<CItem> spItem, int* pReason)
 {
     *pReason = 0;
     if (spItem == (CItem*)0)
         return false;
-    Unk_ItemOwnerRef /*GMS2 Unk_IItemTransfer*/* pTransfer = spItem->GetTransfer();
+    Unk_ItemOwnerRef* pTransfer = spItem->GetTransfer();
     if (pTransfer != 0 && pTransfer->FUN_140635590() == 0)
     {
         *pReason = 1;
         return false;
     }
-    CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
+    CItemSocket* pSocket = spItem->GetSocket();
     if (pSocket != 0 && pSocket->FUN_140622790() == 0)
     {
         *pReason = 2;
@@ -3192,6 +3197,62 @@ bool /*GMS2 __declspec(noinline) bool*/ FUN_140633e40(MS2Ptr<CItem> spItem, int*
     }
     return true;
 }
+#else   // MS2_GMS2
+// @gms 0x1403ae220 ?FUN_140633e40@@YA_NV?$MS2Ptr@VCItem@@@@PEAH@Z
+// May the item be traded? The global client asks the item data first: no trade for items whose trades are counted and cost a
+// count. Transfer type 7 (pets) also goes by rarity: below 3 only with feature PetTrade01, never from 4 on with PetTradeKR01.
+__declspec(noinline) bool FUN_140633e40(MS2Ptr<CItem> spItem, int* pReason)
+{
+    *pReason = 0;
+    if (spItem == (CItem*)0)
+        return false;
+    if (spItem->IsEquipped() != 0)
+    {
+        CItemData* pData = spItem->GetData();
+        if (pData != 0)
+        {
+            if (pData->property.tradableCount > 0 && pData->property.tradableCountDeduction > 0)
+            {
+                *pReason = 1;
+                return false;
+            }
+            Unk_ItemOwnerRef* pOwnerRef = spItem->GetTransfer();
+            if (pOwnerRef != 0 && pOwnerRef->GetType() == 7)
+            {
+                if (!((class CFeatureManager*)(void*)FUN_140166410())->IsFeatureEnabled(0xa8) && spItem->GetRarity() < 3)
+                {
+                    *pReason = 1;
+                    return false;
+                }
+                if (((class CFeatureManager*)(void*)FUN_140166410())->IsFeatureEnabled(0xb4) && spItem->GetRarity() >= 4)
+                {
+                    *pReason = 1;
+                    return false;
+                }
+            }
+        }
+    }
+    Unk_IItemTransfer* pTransfer = spItem->GetTransfer();
+    if (pTransfer != 0 && pTransfer->FUN_140635590() == 0)
+    {
+        *pReason = 1;
+        return false;
+    }
+    Unk_ISocketTransfer* pSocket = spItem->GetSocket();
+    if (pSocket != 0 && pSocket->FUN_140622790() == 0)
+    {
+        *pReason = 2;
+        return false;
+    }
+    CItemEnchantInfo* pEnchant = spItem->GetStatus()->GetEnchant();
+    if (pEnchant != 0 && pEnchant->IsEnabled() == false)
+    {
+        *pReason = 1;
+        return false;
+    }
+    return true;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x140633E40, FUN_140633e40, 351, 0x4DA816AE);
 
 // @0x140633fb0
@@ -3470,7 +3531,7 @@ void CItemTransfer::InitFromItem(CItem* pItem)
 #else   // MS2_GMS2
             m_b39 = pData->limit.shopSell;
             m_b3E = pData->limit.enableBreak == 0 ? 1 : 0;
-            m_b3A = pData->CanRegisterMeratMarket();
+            m_b3A = pData->IsMeratMarketAllowed();
             m_nCount = pData->property.tradableCount;
             m_b41 = pData->limit.IsSocketTransferEnabled();
 #endif  // !MS2_GMS2

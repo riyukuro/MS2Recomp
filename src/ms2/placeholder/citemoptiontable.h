@@ -29,6 +29,10 @@ public:
 #endif  // !MS2_GMS2
 private:
     MS2_LAYOUT_FRIEND;
-    char m_pad_10[0x118 - 0x10];
+    char m_pad_10[0x118 /*GMS2 0x288*/ - 0x10];
 };
 MS2_CHECK_SIZE(CItemOptionTable, 0x118);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CItemOptionTable, 0x288);
+#endif  // MS2_GMS2

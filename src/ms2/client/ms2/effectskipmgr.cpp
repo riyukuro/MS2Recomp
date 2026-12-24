@@ -22,6 +22,10 @@
 #include "ms2/commonfiles/filesystem.h"
 #include "ms2/client/ms2/camera.h"
 #include "ms2/placeholder/nipoint3.h"
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
 class TiXmlElement;
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
 
@@ -39,6 +43,13 @@ public:
 
 // ---- the unit's header statics (three headers each define "skill", "stun" and a handle) ----
 #include <egf/EntityID.h>   // B22: was class Unk_BuddyHandle (ctor 0x1401cd100 = egf::EntityID(efd::UInt64))
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#define MS2_GMS2_LESS_HERE
+#include "ms2/placeholder/stringless_gms2.h"
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<std::string, int, std::less<std::string>, std::allocator<std::pair<const std::string, int> >, false> >::_Insert_nohint<std::pair<const std::string, int>, std::_Not_a_node_tag>/3 called:3
+#endif  // MS2_GMS2
 static CString s_strSkill1 = "skill";                // @0x1400e7d30
 static CString s_strStun1 = "stun";                  // @0x1400e7d60
 static egf::EntityID s_handle1(0);               // @0x1400e7d90
@@ -120,7 +131,7 @@ Unk_SkipRow::Unk_SkipRow()
 }
 
 // @0x1411b8570
-Unk_SkipCheck::Unk_SkipCheck() : m_nRow(0), m_nCaster(9), m_pos(efd::Point3::ZERO), m_n14(0), m_fViewDistance(-1.0f)
+Unk_SkipCheck::Unk_SkipCheck() : m_nRow(0), m_nCaster(9 /*GMS2 7*/), m_pos(efd::Point3::ZERO), m_n14(0), m_fViewDistance(-1.0f)
 {
 }
 
@@ -355,6 +366,17 @@ void EffectSkipMgr::RemoveCount(const char* pszName)
     }
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x1409715b0 ?Disable@EffectSkipMgr@@QEAAXXZ
+// Called once when the client starts: the global client has no limit on the number of effects.
+void EffectSkipMgr::Disable()
+{
+    m_bSuspended = true;
+    m_nMaxCount = 0;
+    m_nBaseFrame = 0;
+}
+#endif  // MS2_GMS2
 // @0x1411b98e0
 void EffectSkipMgr::SetSuspended(bool b)
 {

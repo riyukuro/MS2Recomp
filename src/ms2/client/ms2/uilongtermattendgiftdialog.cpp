@@ -163,6 +163,10 @@ CStringW GetStringCommonByKey(const CStringW& key);
 CStringW FUN_14083bab0(const CMsTime& time, CStringW strSep);
 CString FUN_14016a600(const wchar_t*, int);             // narrow copy of a wide string
 void ParseIntArray(CStringW&, ATL::CAtlArray<int>&, const wchar_t*);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/parseintarray_gms2.h"
+#endif  // MS2_GMS2
 #ifndef MS2_GMS2
 namespace Common { template <class T> int FindElement(const ATL::CAtlArray<T>& arr, const T& v); }
 #else   // MS2_GMS2
@@ -560,7 +564,7 @@ int UILongTermAttendGiftDialog::GetDayState(unsigned int nDay)
     unsigned int nCur = FUN_140c6d570();
     CStringW strDays = GetClaimedDays();
     ATL::CAtlArray<int> claimed;
-    ParseIntArray(strDays, claimed, L",");
+    ParseIntArray /*GMS2 ParseIntArrayHere*/(strDays, claimed, L",");
     if (Common::FindElement<int>(claimed, *(const int*)&nDay) != -1)
         return 2;
     if (nDay <= nCur)

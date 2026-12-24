@@ -28,6 +28,13 @@
 // MS2-PIN: ??4?$vector@HV?$allocator@H@std@@@std@@QEAAAEAV01@AEBV01@@Z 0x1408a8ac0
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\ugcmapdata.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#include <vector>
+// MS2_GMS2_LIB forceinline std::allocator<int>::allocate/1
+// MS2_GMS2_LIB forceinline std::vector<int, std::allocator<int> >::_Buy
+// MS2_GMS2_LIB forceinline std::vector<int, std::allocator<int> >::operator=/1:const
+#endif  // MS2_GMS2
 #include "ugcmapdata.h"
 #include "fielddata.h"
 #include "hook/ms2hook.h"
@@ -265,16 +272,32 @@ MS2_REPLACE(0x1408a0eb0, RemoveCubeOwner, 227, 0x51696E03);
 Unk_CubeOwnerPtr FindCubeOwner(Unk_CubeOwners& owners,int mapID,int blockID) {
     if(owners.find(mapID)==owners.end()) return Unk_CubeOwnerPtr(0);
     Unk_CubeOwnerMap& blocks=owners[mapID];
+#ifndef MS2_GMS2
     if(blocks.find(blockID)==blocks.end()) return Unk_CubeOwnerPtr(0);
     return blocks[blockID];
+#else   // MS2_GMS2
+    Unk_CubeOwnerMap::const_iterator it=blocks.find(blockID);
+    if(it!=blocks.cend()) return blocks[blockID];
+    return Unk_CubeOwnerPtr(0);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x1408a0fa0, FindCubeOwner, 302, 0xE574321C);
 // Not hooked: constructs CubeOwner with DLL-local RTTI.
 void SetCubeOwner(Unk_CubeOwners& owners,int mapID,int blockID,const CStringW& name,__int64 ownerID);
 #ifndef MS2_HOOK_DLL
+
+#ifdef MS2_GMS2
+// the same lookup, expanded in the setter
+static __forceinline Unk_CubeOwnerPtr Unk_FindOwnerHere(Unk_CubeOwners& owners,int mapID,int blockID) {
+    if(owners.find(mapID)==owners.end()) return Unk_CubeOwnerPtr(0);
+    Unk_CubeOwnerMap& blocks=owners[mapID];
+    if(blocks.find(blockID)==blocks.end()) return Unk_CubeOwnerPtr(0);
+    return blocks[blockID];
+}
+#endif  // MS2_GMS2
 // @0x1408a10e0
 void SetCubeOwner(Unk_CubeOwners& owners,int mapID,int blockID,const CStringW& name,__int64 ownerID) {
-    Unk_CubeOwnerPtr p=FindCubeOwner(owners,mapID,blockID);
+    Unk_CubeOwnerPtr p=FindCubeOwner /*GMS2 Unk_FindOwnerHere*/(owners,mapID,blockID);
     if(p==0) {
         p=new CubeOwner(mapID,blockID,ownerID,name);
         if(owners.find(mapID)==owners.end()) {
@@ -310,7 +333,9 @@ Unk_Int3 FUN_1408a14c0(NiPoint3 p) {
     result.z=(int)(p.z/150.0f);
     if(p.x<0.0f) result.x=-result.x;
     if(p.y<0.0f) result.y=-result.y;
+#ifndef MS2_GMS2
     if(p.z<0.0f) --result.z;
+#endif  // !MS2_GMS2
     return result;
 }
 MS2_REPLACE(0x1408a14c0, FUN_1408a14c0, 232, 0xDF76819B);

@@ -154,6 +154,7 @@ class CTriggerService { public: void QueueCameraSteps(const ATL::CAtlArray<int>&
 
 #ifdef MS2_GMS2
 // MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+// MS2_GMS2_LIB noinline ATL::CAtlArray<CString>::SetCount
 #endif  // MS2_GMS2
 #include <efd/SmartPointer.h>
 class WorldService   // C3: member view for the former free stand-ins
@@ -259,6 +260,11 @@ class CFeatureManager   // C3: member view for the former free stand-ins
 {
 public:
     bool IsFeatureEnabled(int);
+
+#ifdef MS2_GMS2
+    bool SetFeatureEnabled(CStringW strName, bool bOn);
+    int GetFeatureIdByName(const CStringW& strName);
+#endif  // MS2_GMS2
 };
 class UIUpperHudDialog   // C3: member view for the former free stand-ins
 {
@@ -647,6 +653,8 @@ class UIGuildDialog : public UIObject {};
 
 #ifdef MS2_GMS2
 #include "ms2/client/ms2/uiservice.h"
+#include "ms2/placeholder/notifysystem.h"
+#include "ms2/client/ms2/notifychangebuff.h"
 MS2_GMS2_FIND_UI(void*, FindGuildDialog_x, UIGuildDialog, int)
 #define FindGuildDialog FindGuildDialog_x
 MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
@@ -670,11 +678,11 @@ class UGDManager   // view: the user made dungeons (design lab); no KMS2 counter
 {
 public:
     UGDManager();
-    void FUN_1406118f0();
-    void FUN_140614ca0(const CString& strName);
-    void FUN_140614e80();
-    void FUN_140614f50();
-    void FUN_140615490();
+    void Show();
+    void SetProject(const CString& strName);
+    void Refresh();
+    void Upload();
+    void Play();
     static UGDManager* s_instance;
     char m_view[0x238];
 };
@@ -1235,14 +1243,39 @@ int CUserCommandCli::RemoveUgcMapPriv(ItemFunctionArgs& args) {
 // @0x141366fc0
 int CUserCommandCli::SellMyHome(ItemFunctionArgs&) { COutPacket packet(static_cast<int>(SendOp::RequestCube),0); packet.WriteUInt8(6); FUN_140710590(packet); return 1; }
 // @0x141367030
+#ifndef MS2_GMS2
 int CUserCommandCli::EnableFeature(ItemFunctionArgs&) { return 1; } // Original command intentionally does nothing.
+#else   // MS2_GMS2
+#include "ms2/client/ms2/notifychangebuff.h"
+#include "ms2/placeholder/notifysystem.h"
+// "EnableFeature <name> [0|1]" switches a feature of the running client and tells the windows that listen for it.
+// @gms 0x140a73780 ?EnableFeature@CUserCommandCli@@QEAAHAEAUItemFunctionArgs@@@Z
+int CUserCommandCli::EnableFeature(ItemFunctionArgs& args)
+{
+    CStringW strName = args.FUN_1408d21c0(0, L"");
+    bool bOn = args.FUN_1408d2140(1, true);
+    if (!((CFeatureManager*)(void*)FUN_140166410())->SetFeatureEnabled(strName, bOn))
+    {
+        FUN_1412751b0(StringFormat(L"NotFound Feature"), 0xe);
+        return 1;
+    }
+    FUN_1412751b0(StringFormat(L"Success EnableFeature"), 0xe);
+    int nFeature = ((CFeatureManager*)(void*)FUN_140166410())->GetFeatureIdByName(strName);
+    ((NotifySystem*)FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyChangeEnableFeature(nFeature, bOn)));
+    return 1;
+}
+#endif  // !MS2_GMS2
 // @0x141367050
+#ifndef MS2_GMS2
 int CUserCommandCli::EnableSkipFrame(ItemFunctionArgs& args) {
     if(DAT_143ab0248==2&&DAT_143ab2914<52) return 0;
     int flag=args.FUN_1408d1fd0(0,0);
     if(flag==0) ((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->FUN_141bd3c00(false); else ((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->FUN_141bd3c00(true);
     return 1;
 }
+#else   // MS2_GMS2
+int CUserCommandCli::EnableSkipFrame(ItemFunctionArgs& args) { return 1; }   // does nothing here
+#endif  // !MS2_GMS2
 // @0x1413670c0
 int CUserCommandCli::PlayFaceEmotion(ItemFunctionArgs& args) {
     void* actor=((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer();
@@ -1375,11 +1408,11 @@ int CUserCommandCli::CombineKey(ItemFunctionArgs& args) {
 // @gms 0x140a74610 ?CommandUgd@CUserCommandCli@@QEAAHAEAUItemFunctionArgs@@@Z
 int CUserCommandCli::CommandUgd(ItemFunctionArgs& args) {
     if(UGDManager::s_instance==0) new UGDManager();
-    if(args.GetArgCount()==0) UGDManager::s_instance->FUN_1406118f0();
-    else if(args.FUN_1408d21c0(0,L"") == L"open") UGDManager::s_instance->FUN_140614ca0(FUN_14016a600(args.FUN_1408d21c0(1,L""),0));
-    else if(args.FUN_1408d21c0(0,L"") == L"upload") UGDManager::s_instance->FUN_140614f50();
-    else if(args.FUN_1408d21c0(0,L"") == L"play") UGDManager::s_instance->FUN_140615490();
-    else if(args.FUN_1408d21c0(0,L"") == L"refresh") UGDManager::s_instance->FUN_140614e80();
+    if(args.GetArgCount()==0) UGDManager::s_instance->Show();
+    else if(args.FUN_1408d21c0(0,L"") == L"open") UGDManager::s_instance->SetProject(FUN_14016a600(args.FUN_1408d21c0(1,L""),0));
+    else if(args.FUN_1408d21c0(0,L"") == L"upload") UGDManager::s_instance->Upload();
+    else if(args.FUN_1408d21c0(0,L"") == L"play") UGDManager::s_instance->Play();
+    else if(args.FUN_1408d21c0(0,L"") == L"refresh") UGDManager::s_instance->Refresh();
     return 1;
 }
 #endif  // MS2_GMS2
@@ -1993,7 +2026,7 @@ int CUserCommandCli::DumpChatLog(ItemFunctionArgs&) {
 // @0x14136bf50
 int CUserCommandCli::SetNoWaitRoomExit(ItemFunctionArgs&) {
     int one=1;
-    ((Common::Constants::Value<int>*)((char*)((struct Unk_CommandToggle*)GetClientConstants())+0xcfe0))->Set(one);
+    ((Common::Constants::Value<int>*)((char*)((struct Unk_CommandToggle*)GetClientConstants())+0xcfe0 /*GMS2 0xd1d0*/))->Set(one);
     FUN_1412751b0(StringFormat(L"OnNoWaitRoomExit"),20);
     return 1;
 }

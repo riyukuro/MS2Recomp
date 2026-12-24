@@ -75,7 +75,8 @@ template <class T> void MS2Ptr<T>::ReleaseImpl(void*)
     if (CPtred::ReleasePtred((CPtred*)m_p) == 0)
         Gms2ReleaseMark(m_p);
 #else
-    if (Gms2UnknownClass<T>::value)
+#pragma warning(suppress: 4984)     // decided before the body is weighed for expansion
+    if constexpr (Gms2UnknownClass<T>::value)
     {
         CPtred* p = (CPtred*)m_p;
         if (CPtred::ReleasePtred(p) == 0)

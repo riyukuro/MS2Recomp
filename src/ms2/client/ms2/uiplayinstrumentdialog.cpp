@@ -359,6 +359,10 @@ int XmlGetChildAttr(class TiXmlElement*, char const*, char const*, int&);   // C
 void XmlSetChildAttr(class TiXmlElement*, char const*, char const*, int, bool);   // C3: was FUN_140874440
 int FUN_1418fc760(const char* szMethod, void* pArgs, int nArgs, void* p);
 namespace NotifyContext { class BindData; }
+
+#ifdef MS2_GMS2
+#include "ms2/gfxui/dragslot.h"
+#endif  // MS2_GMS2
 // The inventory slot (invenslot.cpp): only what this unit calls.
 class InvenSlot : public MS2DragSlot
 {

@@ -153,8 +153,8 @@ public:
     MS2Ptr<UICloset::CTab> CurrentTab();                        // 0x140be0350
     bool AssignKey(const unsigned& nKey, const __int64& nId);   // 0x140be03a0
     __int64 TabIdentifier(int nIndex);                          // 0x140be0590 the tab's hot key action id
-    bool GetGroup(unsigned nIndex, EquipSlotType& eType);       // 0x140be06e0
-    int FindGroup(EquipSlotType eType);                         // 0x140be0770
+    bool GetGroup(unsigned nIndex, EquipSlotType /*GMS2 CString*/& eType);       // 0x140be06e0
+    int FindGroup(EquipSlotType /*GMS2 const CString&*/ eType);                         // 0x140be0770
     MS2Ptr<UICloset::CSlotData> GetSlot(int nIndex);            // 0x140be0820
     MS2Ptr<UICloset::CSlotData> FindSlot(__int64 nUid, int& nIndex);           // 0x140be0900
     void SetSlot(int nIndex, MS2Ptr<UICloset::CSlotData> spSlot);              // 0x140be0b90
@@ -175,7 +175,7 @@ private:
     MS2_LAYOUT_FRIEND;
     ATL::CAtlArray<MS2Ptr<UICloset::CTab> > m_tabs;             // +0x180 (max tab count entries)
     ATL::CAtlArray<MS2Ptr<UICloset::CSlotData> > m_slots;       // +0x1a0 one per group
-    ATL::CAtlArray<EquipSlotType> m_groups;                     // +0x1c0
+    ATL::CAtlArray<EquipSlotType /*GMS2 CString*/> m_groups;                     // +0x1c0
     ATL::CRBMap<int, MS2Ptr<UICloset::CSlotData> > m_changed;   // +0x1e0 slots to refresh (vfunc_72)
     Unk_IntervalTimer m_timer;                                  // +0x210
     MS2Ptr<ASButton> m_save;                                    // +0x218

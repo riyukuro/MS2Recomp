@@ -17,7 +17,7 @@ class PCBase;
 // The skill's motion record (the actor-side state the controller reads: base direction, speed and duration).
 struct Unk_MotionData
 {
-    char m_pad_00[0x5c];
+    char m_pad_00[0x5c /*GMS2 0x68*/];
     Vector3 m_kStart;           // +0x5c
     Vector3 m_kDir;             // +0x68 base direction (euler degrees for type 10 actors)
     float m_fSpeedScale;                // +0x74
@@ -30,6 +30,7 @@ MS2_CHECK_OFFSET(Unk_MotionData, m_kDir, 0x68);
 MS2_CHECK_OFFSET(Unk_MotionData, m_fSpeedScale, 0x74);
 MS2_CHECK_OFFSET(Unk_MotionData, m_fDistance, 0x80);
 
+#ifndef MS2_GMS2
 // Tilt record the motion data points at (FUN_141759830).
 struct Unk_MotionTilt
 {
@@ -39,6 +40,7 @@ struct Unk_MotionTilt
 };
 MS2_CHECK_OFFSET(Unk_MotionTilt, m_fAngle, 0xb4);
 MS2_CHECK_OFFSET(Unk_MotionTilt, m_fSpeed, 0xb8);
+#endif  // !MS2_GMS2
 
 class CMotionController : public CPtred
 {

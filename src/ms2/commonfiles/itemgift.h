@@ -54,10 +54,16 @@ struct ItemGift : ItemEntity {
     ItemGift();
     // implicit dtor 0x140333f10 (exe: only calls ~ItemEntity, no vftable store)
     virtual int ValidateItem(CString&);
+#ifndef MS2_GMS2
     virtual int vfunc_o18_1();
+#endif  // !MS2_GMS2
 };
 struct ItemGiftPcBang : ItemGift {
     ItemGiftPcBang();
+
+#ifdef MS2_GMS2
+    virtual int ValidateItem(CString&);     // GMS2 only: the item has to be of the PC bang kind as well
+#endif  // MS2_GMS2
     virtual void vfunc_4(void*);
     virtual void vfunc_5(Unk_GiftOutput&);
     virtual void vfunc_6(Unk_GiftInput&);

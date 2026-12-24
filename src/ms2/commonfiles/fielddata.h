@@ -101,7 +101,11 @@ public:
     virtual int vfunc_2();
 #else   // MS2_GMS2
     // The reader is CFieldDataCli::Load, not virtual.
+#ifndef MS2_GMS2_SKIP_CFieldData__vfunc_2
     int vfunc_2() { return m_nCapacity; }
+#else
+    int vfunc_2();
+#endif
     // Reads every file of ./Data/Xml/Map through FindField.
     static void LoadAllFields();
 #endif  // !MS2_GMS2

@@ -30,6 +30,10 @@ public:
     void Write(COutputStream* pOut);                                // 0x14026a6e0
     void Read(CInPacket* pPacket);                                  // 0x14026a860 (reads through the packet's CInputStream half)
 
+#ifdef MS2_GMS2
+    bool IsForJob(int nJobGroup) const;                             // 0x14023ce40, every skill of the tab belongs to the job
+#endif  // MS2_GMS2
+
     MS2_LAYOUT_FRIEND;
     __int64 m_nId;                                                  // +0x18 generated from the server time
     CStringW m_strName;                                             // +0x20

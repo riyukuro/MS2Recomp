@@ -302,7 +302,7 @@ bool CLightEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarget
     {
     case 0:
     case 1:
-    case 6:
+    case 6 /*GMS2 4*/:
         bValid = true;
     }
     if (!bValid)

@@ -523,6 +523,8 @@ CNpc::CNpc()
     m_nE10 = 0;
 #ifndef MS2_GMS2
     m_cE40 = 0;
+#else   // MS2_GMS2
+    m_spQuestIds = 0;
 #endif  // !MS2_GMS2
     m_nE48 = 0;
     m_nE14 = 0;
@@ -914,6 +916,15 @@ int CNpc::vfunc_116()
     return m_spNpcData->GetFriendly();
 }
 
+#ifdef MS2_GMS2
+// The friendly value again, as its own slot; some callers use this one.
+// @gms 0x140906740 ?gms_vfunc_136@CNpc@@UEAAHXZ
+int CNpc::gms_vfunc_136()
+{
+    return m_spNpcData->GetFriendly();
+}
+#endif  // MS2_GMS2
+
 // @0x141090bd0
 CStringW CNpc::vfunc_77()
 {
@@ -973,6 +984,10 @@ static int FindIndex(const ATL::CAtlArray<Unk_RequireState>& arr, const int& nVa
     }
     return -1;
 }
+
+#ifdef MS2_GMS2
+// Not exact: two flags and the scaled speed are in other registers in the image.
+#endif  // MS2_GMS2
 
 // Applies a sync block of the npc: the animation (or a jump arc), the position / rotation / velocity, then the state
 // change when the state serial moved on.
@@ -1552,17 +1567,29 @@ void CNpc::vfunc_43(float f)
     }
 }
 
+
+#ifdef MS2_GMS2
+// Not exact: the image joins the null test with the release of the returned pointer.
+#endif  // MS2_GMS2
 // The emotion id of the npc row (the npc id when the row has none).
 // @0x141094640
 int CNpc::vfunc_69()
 {
-    MS2Ptr<CNpcData> spData;
+    MS2Ptr<CNpcData /*GMS2 NpcDataCli*/> spData;
     spData = GetNpcData();
+#ifndef MS2_GMS2
     if (spData == 0)
         return 0;
     if (spData->m_nEmotionId != 0)
         return spData->m_nEmotionId;
     return spData->GetId();
+#else   // MS2_GMS2
+    if (spData.get() == 0)
+        return 0;
+    if (spData->m_nEmotionId != 0)
+        return spData->m_nEmotionId;
+    return spData->GetId();
+#endif  // !MS2_GMS2
 }
 
 // @0x141094730
@@ -1609,7 +1636,6 @@ void CNpc::FUN_1410947e0()
     strNif += ".nif";
     m_spC40 = ((class CNifLoadingService*)GetNifLoadingService())->Load(FUN_140cc2ba0("Item", strNif), false, 5, 0, 0);
     efd::SmartPointer<NiNode> spRoot = (NiNode*)FUN_141675150("Eff_UI");
-#ifndef MS2_GMS2
     {
         Unk_SceneWalker kWalker((NiAVObject*)(m_spC40));
         NiAVObject* pObj;
@@ -1619,29 +1645,6 @@ void CNpc::FUN_1410947e0()
                 pRender->SetName("Item_Box");
         }
     }
-#else   // MS2_GMS2
-    {
-        ATL::CAtlList<NiAVObject*> kQueue;      // the last one added first
-        NiAVObject* pFirst = m_spC40;
-        kQueue.RemoveAll();
-        kQueue.AddTail(pFirst);
-        while (!kQueue.IsEmpty()) {
-            NiAVObject* pObj = kQueue.RemoveTail();
-            NiNode* pNode = NiDynamicCast(NiNode, pObj);
-            if (pNode != 0) {
-                int nCount = pNode->GetArrayCount();
-                for (int i = 0; i < nCount; i++) {
-                    NiAVObject* pChild = pNode->GetAt(i);
-                    if (pChild != 0)
-                        kQueue.AddTail(pChild);
-                }
-            }
-            NiRenderObject* pRender = NiDynamicCast(NiRenderObject, pObj);
-            if (pRender != 0 && pRender->GetName() == "Editable Mesh")
-                pRender->SetName("Item_Box");
-        }
-    }
-#endif  // !MS2_GMS2
     if ((spRoot ? true : false) && (m_spC40 ? true : false)) {
         spRoot->AttachChild(m_spC40, false);
         NiAVObject* pIcon;
@@ -2636,6 +2639,10 @@ void CNpc::FUN_141099ab0()
         }
     }
 }
+
+#ifdef MS2_GMS2
+// Not exact: the turn speed is in another register in the image.
+#endif  // MS2_GMS2
 
 // @0x1410952f0
 void CNpc::vfunc_53(float fTime)

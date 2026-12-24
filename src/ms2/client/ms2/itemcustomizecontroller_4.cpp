@@ -59,7 +59,11 @@ public:
 inline NiCamera* Ni3DRenderView::GetCamera() const { return *reinterpret_cast<NiCamera* const*>(reinterpret_cast<const char*>(this) + 0x38); }
 #endif  // MS2_GMS2
 class CItemData { public: bool FUN_14053cfd0(); };   // C3: member view (itemdata.h)
+#ifndef MS2_GMS2
 class CItem : public CPtred { public: class Unk_ItemEquipData* GetData(); };          // item -> item data (citem.h's return type)
+#else   // MS2_GMS2
+class CItem : public CPtred { public: class Unk_ItemEquipData* GetData(); int GetItemId(); };
+#endif  // !MS2_GMS2
 class GameObject { public: egf::Entity* GetEntity(); };   // C3: unit-local view
 namespace egf { class Entity; }   // C3: FUN_141b6efc0 takes the real egf::Entity*
 NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);                                     // entity -> scene root
@@ -76,6 +80,7 @@ private:
 };
 #else   // MS2_GMS2
 #include "ms2/placeholder/nodequeue_gms2.h"
+int IsHairItemId(int nItemId);
 #endif  // !MS2_GMS2
 
 void CollectSkinRenderObjects(void* pObject, CAtlArray<NiRenderObject*>* pOut);
@@ -192,7 +197,11 @@ int CItemPickingHelper::PickTarget(CEquipModel* pTarget, const CString* pPart, N
     m_spMesh.FUN_141418a00(0);
     if (pTarget == 0)
         return 0;
+#ifndef MS2_GMS2
     bool bBad = pTarget->GetItem() == 0 || pTarget->GetItem()->GetData() == 0;
+#else   // MS2_GMS2
+    bool bBad = pTarget->GetItem() == 0;
+#endif  // !MS2_GMS2
     if (bBad)
         return 0;
     void* pGame = WorldService::GetInstance()->GetLocalPlayer();
@@ -202,7 +211,11 @@ int CItemPickingHelper::PickTarget(CEquipModel* pTarget, const CString* pPart, N
     if (pMesh == 0)
         return 0;
     CAtlArray<NiRenderObject*> skins;
+#ifndef MS2_GMS2
     bool bSkin = reinterpret_cast<CItemData*>(pTarget->GetItem()->GetData())->FUN_14053cfd0();
+#else   // MS2_GMS2
+    int bSkin = IsHairItemId(pTarget->GetItem()->GetItemId());
+#endif  // !MS2_GMS2
     if (bSkin)
     {
         void* pObject = GetOwnerObject(pTarget);

@@ -28,6 +28,10 @@ static ATL::CAtlMap<unsigned int, CString, ATL::CElementTraits<unsigned int>, AT
 #include "ms2/commonfiles/usermail.h"  // C3: CUserMail::FUN_1408e57f0 (the scene-service global)
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<float>::Read
 #include "ms2/placeholder/fittingdollpc.h"  // C3: PC (efd::DynamicCast<PC, PCBase>)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/questdata.h"
+#endif  // MS2_GMS2
 static CString s_sortNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 
 // Unit-local declarations; the unidentified names describe uses rather than original class names.

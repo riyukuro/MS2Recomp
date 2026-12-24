@@ -130,6 +130,7 @@ CFeatureTable::CFeatureTable()
 }
 
 // @0x1403687f0
+#ifndef MS2_GMS2
 bool CFeatureTable::Init()
 {
     Unk_FeatureId n1 = (Unk_FeatureId)1;
@@ -673,41 +674,23 @@ bool CFeatureTable::Init()
     Unk_FeatureId n270 = (Unk_FeatureId)270;
     m_map.SetAt(L"WaterGunBattle", n270);
     Unk_FeatureId n271 = (Unk_FeatureId)271;
-#ifndef MS2_GMS2
     m_map.SetAt(L"GemStoneSwap", n271);
-#endif  // !MS2_GMS2
     Unk_FeatureId n272 = (Unk_FeatureId)272;
-#ifndef MS2_GMS2
     m_map.SetAt(L"GuildPvP", n272);
-#endif  // !MS2_GMS2
     Unk_FeatureId n273 = (Unk_FeatureId)273;
-#ifndef MS2_GMS2
     m_map.SetAt(L"AdventureProtect", n273);
-#endif  // !MS2_GMS2
     Unk_FeatureId n274 = (Unk_FeatureId)274;
-#ifndef MS2_GMS2
     m_map.SetAt(L"DeleteAccount", n274);
-#endif  // !MS2_GMS2
     Unk_FeatureId n275 = (Unk_FeatureId)275;
-#ifndef MS2_GMS2
     m_map.SetAt(L"ProbabilityLogReport", n275);
-#endif  // !MS2_GMS2
     Unk_FeatureId n276 = (Unk_FeatureId)276;
-#ifndef MS2_GMS2
     m_map.SetAt(L"ProbabilityLogWriteDb", n276);
-#endif  // !MS2_GMS2
     Unk_FeatureId n277 = (Unk_FeatureId)277;
-#ifndef MS2_GMS2
     m_map.SetAt(L"ProbabilityLogUseStatistics", n277);
-#endif  // !MS2_GMS2
     Unk_FeatureId n278 = (Unk_FeatureId)278;
-#ifndef MS2_GMS2
     m_map.SetAt(L"ProbabilityLogReportForTest", n278);
-#endif  // !MS2_GMS2
     Unk_FeatureId n279 = (Unk_FeatureId)279;
-#ifndef MS2_GMS2
     m_map.SetAt(L"PersonalInfoAgreement", n279);
-#endif  // !MS2_GMS2
     if (m_map.GetCount() != 0x117)
     {
         Unk_AdditionalLog(GetLogString(), 1, 0x13, L"xml \xd615\xc2dd\xc774 \xc798\xbabb \xb418\xc5c8\xc2b5\xb2c8\xb2e4" L"CFeatureTable::Init : can't find featureName.");
@@ -715,6 +698,21 @@ bool CFeatureTable::Init()
     }
     return true;
 }
+#else   // MS2_GMS2
+// 296 features: 26 names only the global client has shift the numbers of all later ones.
+bool CFeatureTable::Init()
+{
+#if __has_include("names/feature_table.inl")   // the key names of the global client, not part of the public tree
+#include "names/feature_table.inl"
+#endif
+    if (m_map.GetCount() != 296)
+    {
+        Unk_AdditionalLog(GetLogString(), 1, 0x13, L"xml \xd615\xc2dd\xc774 \xc798\xbabb \xb418\xc5c8\xc2b5\xb2c8\xb2e4" L"CFeatureTable::Init : can't find featureName.");
+        return false;
+    }
+    return true;
+}
+#endif  // !MS2_GMS2
 #line 698
 
 // @0x14036b9e0
@@ -1017,6 +1015,22 @@ int CFeatureManager::GetFeatureIdByName(const CStringW& strName)
         return nId;
     return nId;
 }
+
+#ifdef MS2_GMS2
+// The user command "EnableFeature". Both switch maps are written; the levels of the feature table stay as they are.
+// @gms 0x14029a520 ?SetFeatureEnabled@CFeatureManager@@QEAA_NV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@_N@Z
+bool CFeatureManager::SetFeatureEnabled(CStringW strName, bool bOn)
+{
+    Unk_FeatureId nId = (Unk_FeatureId)0;
+    CFeatureTable::GetInstance()->m_map.Lookup(strName, nId);
+    if (nId == 0)
+        return false;
+    m_idOn.SetAt(nId, bOn);
+    m_nameOn.SetAt(strName, bOn);
+    FUN_140291e40(CStringW(strName), bOn, (void*)"feature");
+    return true;
+}
+#endif  // MS2_GMS2
 
 // @0x14036da50
 CStringW CFeatureManager::GetFeatureNameById(int nFeature)

@@ -661,7 +661,11 @@ void UIItemColoringDialog::PlayDyePose()
             nPose = 0x52;
         else if (spData->GetEquipSubtype() == 0x11)
             nPose = 0x53;
-        else if (spData->GetType /*GMS2 FUN_14053d270*/() == 2)
+#ifndef MS2_GMS2
+        else if (spData->GetType() == 2)
+#else   // MS2_GMS2
+        else if (spData->FUN_14053d270())
+#endif  // !MS2_GMS2
             nPose = 0x4e;
         if (nPose != 0) {
             if (pPc->GetCurStateId() != 0xe)

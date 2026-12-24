@@ -67,7 +67,9 @@ void CGodModeInfo::FUN_141374b80(Vector3 kPos)
 void CGodModeInfo::SetIndex(int n)
 {
     m_n18 = n;
+#ifndef MS2_GMS2
     SendRequestCube();
+#endif  // !MS2_GMS2
 }
 
 // C3: FUN_14191aae0 takes the point by value (uidebugtooltip.h); the call site copies the operator+ result into the
@@ -90,6 +92,7 @@ void CGodModeInfo::SetTooltipPosition(Vector3 kPos)
 // @0x141374dd0
 void CGodModeInfo::FUN_141374dd0(void* pInput)
 {
+#ifndef MS2_GMS2
     if (DAT_143ae0fb4 != 0 && (bool)m_spTooltip.get())
     {
         int nValue = m_n18;
@@ -103,6 +106,7 @@ void CGodModeInfo::FUN_141374dd0(void* pInput)
             SendRequestCube();
         }
     }
+#endif  // !MS2_GMS2
 }
 
 // Pushes the index: the tooltip text, then the 0x37/0x13 packet.

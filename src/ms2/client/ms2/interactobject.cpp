@@ -126,6 +126,10 @@ public:
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/client/ms2/effectservice.h"
 #include "ms2/client/ms2/guildmanager.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/placeholder/applyeffect.h"
 #include "ms2/placeholder/cgameoption.h"
@@ -585,10 +589,16 @@ int CInteractObject::CheckArenaTeam()
 }
 
 #ifdef MS2_GMS2
-// Whether the player has a buff of at least this level.
-__forceinline int PlayerHasBuff(PCBase* pPlayer, unsigned int nId, int nLevel)
+
+struct IoEntityAccess : public egf::Entity
 {
-    return reinterpret_cast<AdditionalCliList*>(pPlayer->FUN_1416749a0())->FUN_140970020(nId, (unsigned short)nLevel, 0, 1);
+    using egf::Entity::SetPropertyValueUnsafe;
+};
+
+// Whether the player has a buff of at least this level.
+__forceinline int PlayerHasBuff(PCBase* pPlayer, unsigned int nId, unsigned short nLevel)
+{
+    return reinterpret_cast<AdditionalCliList*>(pPlayer->FUN_1416749a0())->FUN_140970020(nId, nLevel, 0, 1);
 }
 #endif  // MS2_GMS2
 
@@ -619,7 +629,7 @@ int CInteractObject::HasAnyRequiredItem()
     {
         unsigned __int64 nReq = *reinterpret_cast<const unsigned __int64*>(&*it);   // id, level
         unsigned int nId = (unsigned int)nReq;
-        int nLevel = (int)(nReq >> 32);
+        unsigned short nLevel = (unsigned short)(nReq >> 32);
         if (PlayerHasBuff(reinterpret_cast<PCBase*>(pPlayer), nId, nLevel) == 1)
             return 1;
     }
@@ -961,7 +971,11 @@ void CInteractMeshObject::FUN_1413ff690(const CString& strAsset)
     {
         efd::AssetID id;
         id.SetURN((const char*)strAsset);
+#ifndef MS2_GMS2
         SetAssetIdProperty(m_ent.operator->(), 0x770e5fc6, &id);
+#else   // MS2_GMS2
+        reinterpret_cast<Unk_CachedEntity*>(m_ent.operator->())->SetAssetIdHere(0x770e5fc6, id);
+#endif  // !MS2_GMS2
     }
     else if (m_nAssetType == 2)
     {
@@ -1412,8 +1426,14 @@ UINT CInteractDisplayImage::GetURLFromGameRanking(LPVOID pParam)
     int nRankType = 0;
     CString strUrl(pThis->m_spRow->m_displayUrl.m_strIndirectUrl);
     CString strTag("rank=");
+#ifndef MS2_GMS2
     int nPos = strUrl.Find(strTag, 0);
     int nRank = pThis->m_spRow->m_displayUrl.m_strIndirectUrl.GetAt(nPos + strTag.GetLength()) - '0';
+#else   // MS2_GMS2
+    auto& displayUrl = pThis->m_spRow->m_displayUrl;
+    int nPos = strUrl.Find(strTag, 0);
+    int nRank = displayUrl.m_strIndirectUrl.GetAt(strTag.GetLength() + nPos) - '0';
+#endif  // !MS2_GMS2
     switch (nImageType)
     {
     case 1:

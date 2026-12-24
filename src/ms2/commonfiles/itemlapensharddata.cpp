@@ -444,6 +444,8 @@ unsigned CItemLapenshardTable::GetFirstItem(int nGroup)
 #ifndef MS2_GMS2
     if (FUN_1401d1320(&static_cast<CCacheData&>(*this)))
         Reload();
+#else   // MS2_GMS2
+    FUN_1401d1320(&static_cast<CCacheData&>(*this));
 #endif  // !MS2_GMS2
     unsigned nItem = 0;
     if (Unk_LockGuard guard = m_lock)
@@ -547,7 +549,9 @@ void Unk_LapenUpgrade::Write(COutputStream* s) const
         s->WriteInt64(nUid);
         s->WriteInt32(nAmount);
     }
+#ifndef MS2_GMS2
     s->WriteInt32(m_nTail);
+#endif  // !MS2_GMS2
 }
 
 // @0x1405b60e0
@@ -561,7 +565,9 @@ void Unk_LapenUpgrade::Read(CInPacket& p)
         unsigned nAmount = p.ReadInt32();
         m_fodder.SetAt(nUid, nAmount);
     }
+#ifndef MS2_GMS2
     m_nTail = p.ReadInt32();
+#endif  // !MS2_GMS2
 }
 
 // @0x1405b61e0

@@ -204,7 +204,7 @@ int CQuest::CheckUserFind(PCBase* actor)
     for (size_t i = 0; i < count; ++i) {
         MS2Ptr<CConditionCommonData> condition(m_data->m_conditions[i]);
         if (condition.IsNull()) continue;
-        if (condition->m_nType != 0x11f) continue;
+        if (condition->m_nType != 0x11f /*GMS2 0x11e*/) continue;
         if ((&checker)->Check(condition, &context) == 1) return 1;
     }
     return 0;

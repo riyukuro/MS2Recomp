@@ -20,6 +20,10 @@
 #include "ms2/placeholder/fittingdollpc.h"  // C3: PC::FUN_1416561a0
 #include "ms2/client/ms2/equipment.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // The actor's buff set: the fall-damage knock-back direction.
 class Unk_PCMove { public: Vector3 GetPressedMoveDirection(); };   // C3: view of the real class (unit_141682f80)
 class Unk_FallDmgBuff { public: };

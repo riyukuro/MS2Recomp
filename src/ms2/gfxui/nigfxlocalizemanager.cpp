@@ -89,8 +89,13 @@ MS2_REPLACE_METHOD(0x1422EB790, NiGFxLocalizeManager, AddString, 188, 0x3EEA964A
 CStringW NiGFxLocalizeManager::GetString(const CString& strKey)
 {
     CStringW strText;
+#ifndef MS2_GMS2
     if (!m_strings.Lookup(strKey, strText))
         return L"";
+#else   // MS2_GMS2
+    if (!m_strings.Lookup(strKey, strText))
+        Unk_FileLog<const char*>(GetLogString(), 2, 0x1a, L"NiGFxLocalizeManager::GetMappingValue invalid Key! key={0}", (const char*)strKey);
+#endif  // !MS2_GMS2
     return strText;
 }
 MS2_REPLACE_METHOD(0x1422EB860, NiGFxLocalizeManager, GetString, 183, 0x8BDB7639);

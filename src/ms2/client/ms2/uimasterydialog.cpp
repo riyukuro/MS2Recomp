@@ -972,6 +972,10 @@ void UIMasteryDialog::UpdateRecipePage(int nId)
 {
     if ((*(const MS2Ptr<AScript>*)(&m_30) == 0))
         return;
+
+#ifdef MS2_GMS2
+    FUN_140eb0540();
+#endif  // MS2_GMS2
     MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (!pPc)
         return;
@@ -998,8 +1002,8 @@ void UIMasteryDialog::UpdateRecipePage(int nId)
             m_30->Invoke("refreshPage", page);
         }
     } else {
-#endif  // !MS2_GMS2
         FUN_140eb0540();
+#endif  // !MS2_GMS2
         if (m_30.get()) {
             MS2Ptr<CMasteryReceipe> spRec = FUN_1409670c0()->Find(nId);
             if (spRec.IsNull())

@@ -194,6 +194,7 @@ efd::AsyncResult MS2AnimationService::OnInit()
 // @0x1414a8880
 efd::AsyncResult MS2AnimationService::OnTick()
 {
+#ifndef MS2_GMS2
     int nReload = GetFileSystem()->GetCharacterMask();
     if (nReload != -1)
     {
@@ -212,6 +213,7 @@ efd::AsyncResult MS2AnimationService::OnTick()
         }
         ((class Unk_FileSys*)GetFileSystem())->ResetCharacterMask();
     }
+#endif  // !MS2_GMS2
     return egmAnimation::AnimationService::OnTick();
 }
 MS2_REPLACE_METHOD(0x1414A8880, MS2AnimationService, OnTick, 136, 0x46C1B757);

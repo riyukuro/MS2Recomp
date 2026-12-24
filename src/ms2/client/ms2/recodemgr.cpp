@@ -74,6 +74,7 @@ static ecr::RenderContext* FUN_140c9c1d0(Unk_RmRenderLink* pLink)
     return pLink->m_pContext;
 }
 
+#ifndef MS2_GMS2
 // ---- RecodeMgr ------------------------------------------------------------------------------------------------------
 
 // @0x140c9ba20
@@ -361,5 +362,6 @@ void CResearchAndDevelopmentDialog::OnNMClickHelp(NMHDR* pNMHDR, LRESULT* pResul
     ShellExecuteA(0, "open", "iexplore.exe", "https://support.microsoft.com/ko-kr/help/2247769", 0, 1);
     *pResult = 0;
 }
+#endif  // !MS2_GMS2
 
 MS2_EMIT_CRT_MEMMOVE_S();

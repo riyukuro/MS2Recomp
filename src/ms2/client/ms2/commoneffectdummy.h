@@ -30,11 +30,11 @@ public:
     bool Get(unsigned int idx, void* pOut); // 0x140a40230
     bool LoadFile(const char* path);        // 0x140a40280
 #else   // MS2_GMS2
-    void Load();
+    int Load();
     int Find(const char* pszName, CEffectDummy& kOut);
     size_t Clear() { return m_dummies.size(); }
     int Get(unsigned int idx, void* pOut);
-    void LoadFile(const char* path);
+    int LoadFile(const char* path);
 #endif  // !MS2_GMS2
 
 #ifndef MS2_GMS2

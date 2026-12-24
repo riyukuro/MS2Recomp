@@ -255,6 +255,7 @@ typedef ATL::CAtlArray<MS2Ptr<CNpcShopMeratItemSvr> > Unk_MeratItemArray;
 typedef ATL::CAtlArray<MS2Ptr<CItemData> > Unk_CouponItemArray;
 typedef ATL::CAtlArray<__int64> Unk_ShopLimitArray;
 
+#ifndef MS2_GMS2
 #define MS2_NPCSHOP_BOX_REF(T)                                                                                        \
     template<> struct Unk_SocketRef<T> {                                                                              \
         static CPtred* Base(T* p)                                                                                     \
@@ -275,6 +276,17 @@ typedef ATL::CAtlArray<__int64> Unk_ShopLimitArray;
         static T* Create(void*) { return Value(InitRefCount(New(NULL))); }                                          \
     };                                                                                                                \
     MS2_SOCKETPTR_BOXED(T)
+#else   // MS2_GMS2
+// The global client folds the null tests of a boxed payload pointer: one expression each.
+#define MS2_NPCSHOP_BOX_REF(T)                                                                                        \
+    template<> struct Unk_SocketRef<T> {                                                                              \
+        static CPtred* Base(T* p) { return p == 0 ? 0 : CONTAINING_RECORD(p, TPtredDummy<T>, value); }                \
+        static TPtredDummy<T>* New(void*) { return new TPtredDummy<T>(); }                                            \
+        static T* Value(CPtred* p) { return p == 0 ? 0 : &static_cast<TPtredDummy<T>*>(p)->value; }                   \
+        static T* Create(void*) { return Value(InitRefCount(New(NULL))); }                                            \
+    };                                                                                                                \
+    MS2_SOCKETPTR_BOXED(T)
+#endif  // !MS2_GMS2
 MS2_NPCSHOP_BOX_REF(Unk_CouponItemArray)          // New 0x1406e8c20
 MS2_NPCSHOP_BOX_REF(Unk_MeratItemArray)           // New 0x1406e8c90
 MS2_NPCSHOP_BOX_REF(Unk_ShopLimitArray)           // New 0x1406e8d00
@@ -284,6 +296,17 @@ typedef Unk_SocketPtr<Unk_MeratItemArray> Unk_MeratItemArrayPtr;
 typedef Unk_SocketPtr<Unk_CouponItemArray> Unk_CouponItemArrayPtr;
 typedef Unk_SocketPtr<Unk_ShopLimitArray> Unk_ShopLimitArrayPtr;
 typedef std::map<unsigned, MS2Ptr<CNpcShopData> > Unk_NpcShopMap;
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/parseintarray_gms2.h"
+#include "ms2/placeholder/clientconstants.h"
+#include "ms2/commonfiles/skilloverlapcompare.h"            // SkillDataTable
+// MS2_GMS2_LIB noinline ATL::CRBMap<unsigned int, MS2Ptr<CNpcShopData>, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<MS2Ptr<CNpcShopData> > >::Lookup/2
+// MS2_GMS2_LIB noinline ATL::CRBTree<unsigned int, Unk_ShopLimitArrayPtr, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_ShopLimitArrayPtr> >::Find
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<CCacheData>, ATL::CElementTraits<MS2Ptr<CCacheData> > >::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<CItemData>, ATL::CElementTraits<MS2Ptr<CItemData> > >::GrowBuffer
+// MS2_GMS2_LIB noinline ATL::CRBTree<unsigned int, Unk_SocketPtr<ATL::CAtlArray<MS2Ptr<CItemData> > >, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_SocketPtr<ATL::CAtlArray<MS2Ptr<CItemData> > > > >::Find
+#endif  // MS2_GMS2
 
 // ---- statics (.text$di in this order) -----------------------------------------------------------------------------
 
@@ -741,12 +764,14 @@ bool CNpcShopItem::IsVisibleNow()
         if (!m_spPeriod->IsVisibleNow(tmNow))
             return false;
     }
+#ifndef MS2_GMS2
     if (m_spLife != 0)
     {
         CMsTime tmNow(GetServerTime());
         if (!static_cast<NpcShopItemLife*>(m_spLife.get())->IsVisible(tmNow))
             return false;
     }
+#endif  // !MS2_GMS2
     return true;
 }
 MS2_REPLACE_METHOD(0x1406DE350, CNpcShopItem, IsVisibleNow, 186, 0x012367DB);
@@ -760,15 +785,113 @@ bool CNpcShopItem::IsBuyableNow()
         if (!m_spPeriod->FUN_1406ddc90(tmNow))
             return false;
     }
+#ifndef MS2_GMS2
     if (m_spLife != 0)
     {
         CMsTime tmNow(GetServerTime());
         if (!static_cast<NpcShopItemLife*>(m_spLife.get())->IsNotExpired(tmNow))
             return false;
     }
+#endif  // !MS2_GMS2
     return true;
 }
 MS2_REPLACE_METHOD(0x1406DE410, CNpcShopItem, IsBuyableNow, 186, 0x9635E682);
+
+#ifdef MS2_GMS2
+int IsSkillItemId(int nItemId);
+int SetShopLimit(unsigned nShopId, int nDay, __int64 nValue);
+bool FUN_1406e5ba0(int nPrice);
+
+// Checks one <item> of a shop and says in strError what is wrong with it. A row in order that is sold for meso also
+// raises the highest meso price of the item and rarity (SetShopLimit: item id, rarity, price). Nothing calls it.
+// @gms 0x140407b00 ?Validate@CNpcShopItem@@QEAAXAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBI@Z
+void CNpcShopItem::Validate(CString& strError, const unsigned& nShopId)
+{
+    if (m_nSn == 0)
+    {
+        strError = (const wchar_t*)StringFormat(L"CNpcShopData::Read - shopID ({1}) error sn ({0}). sn > 0", m_nSn, nShopId);
+        return;
+    }
+    MS2Ptr<CItemData> spItem = FUN_14053f870(m_nItemId);
+    if (!spItem)
+    {
+        strError = (const wchar_t*)StringFormat(L"CNpcShopData::Read - shopID ({1}) error item id ({0})", m_nItemId, nShopId);
+        return;
+    }
+    if (IsSkillItemId(m_nItemId))
+    {
+        MS2Ptr<SkillLevelData> spSkill = SkillDataTable::GetSkillLevelData(spItem->skill.skillId, spItem->skill.skillLevel);
+        if (!spSkill)
+        {
+            strError = (const wchar_t*)StringFormat(
+                L"CNpcShopData::Read - shopID ({3}) error item id ({0}) skill ({1}, {2})", m_nItemId,
+                spItem->skill.skillId, spItem->skill.skillLevel, nShopId);
+            return;
+        }
+    }
+    if (FUN_1406e5ba0(m_nPrice))
+    {
+        strError = (const wchar_t*)StringFormat(
+            L"CNpcShopData::Read - shopID({1}) error item id ({0}) price is #N/A", m_nItemId, nShopId);
+        return;
+    }
+    if (FUN_1406e5ba0(m_nOriginalPrice))
+    {
+        strError = (const wchar_t*)StringFormat(
+            L"CNpcShopData::Read - shopID({1}) error item id ({0}) OriginalPrice is #N/A", m_nItemId, nShopId);
+        return;
+    }
+    if (m_ePaymentType == 0)                         // meso: a shop never sells below what it pays for the item
+    {
+        __int64 nSellPrice = spItem->property.GetSellPrice(m_nGrade);
+        if (spItem->FUN_14053cbc0())
+            nSellPrice = (__int64)((float)nSellPrice
+                                   * TSingleton<CGloabalFactor>::GetInstance()->GetMultiControlFactor(3, m_nGrade));
+        if (m_ePaymentType == 0 && (__int64)m_nPrice < nSellPrice)
+        {
+            strError = (const wchar_t*)StringFormat(
+                L"CNpcShopData::Read - shopID({4}) error item price. sellPrice > price. itemid=({0}). sellprice=({1}), "
+                L"shop_price=({2}), grade=({3})",
+                m_nItemId, (unsigned)nSellPrice, m_nPrice, m_nGrade, nShopId);
+            return;
+        }
+        if (spItem->cubeTextureName.mesh.GetLength() > 0 && spItem->limit.IsShopSell())   // a player made design
+        {
+            int nMinPrice = TSingleton<Client::Constants>::GetInstance()->UGCShopSellMinPrice.Read();
+            if (nMinPrice < nSellPrice)
+            {
+                strError = (const wchar_t*)StringFormat(
+                    L"CNpcShopData::Read - shopID({4}) error ugc item price. sellPrice > ugcShopSellMinPrice. "
+                    L"itemid=({0}). sellprice=({1}), ugcSellMinPrice=({2}), grade=({3})",
+                    m_nItemId, (unsigned)nSellPrice, nMinPrice, m_nGrade, nShopId);
+                return;
+            }
+        }
+        SetShopLimit(m_nItemId, m_nGrade, m_nPrice);
+    }
+    else if (m_ePaymentType == 1)                    // paid with an item
+    {
+        MS2Ptr<CItemData> spPayment = FUN_14053f870(m_nPaymentItemId);
+        if (!spPayment)
+        {
+            strError = (const wchar_t*)StringFormat(
+                L"CNpcShopData::Read - shopID({1}) error payment item itemid=({0})", m_nPaymentItemId, nShopId);
+            return;
+        }
+        if (!spPayment->FUN_14053d150())
+        {
+            strError = (const wchar_t*)StringFormat(
+                L"CNpcShopData::Read - shopID({1}) error payment item isn't Consumable itemid=({0})", m_nPaymentItemId,
+                nShopId);
+            return;
+        }
+    }
+    if (spItem->property.slotMax < m_nSellUnit)
+        strError = (const wchar_t*)StringFormat(
+            L"CNpcShopData::Read -  shopID({2}) error sellUnit > slotMax. itemid=({0}), slotMax=({1})", m_nItemId,
+            spItem->property.slotMax, nShopId);
+}
+#endif  // MS2_GMS2
 
 // ---- CNpcShopItemNew ----------------------------------------------------------------------------------------------
 
@@ -955,7 +1078,7 @@ int CNpcShopData::FUN_1406df1d0()
 }
 MS2_REPLACE_METHOD(0x1406DF1D0, CNpcShopData, FUN_1406df1d0, 11, 0x30025ED0);
 
-void AddNpcShopCache(const CString& strPath);
+void /*GMS2 __declspec(noinline) void*/ AddNpcShopCache(const CString& strPath);
 bool FUN_1406e5bc0(TiXmlElement* pElem);
 
 // Loads Table/Server/shop_meratGroup.xml into the merat groups (once, and only with the merat premium table).
@@ -1084,8 +1207,8 @@ int CompareShopTables()
     return 0;
 }
 
-bool ParseDayTimeRanges(const CStringW& str, ATL::CAtlArray<Unk_DayTimeRange>& out);
-bool ParseDays(const CStringW& str, std::set<int>& out);
+bool /*GMS2 __declspec(noinline) bool*/ ParseDayTimeRanges(const CStringW& str, ATL::CAtlArray<Unk_DayTimeRange>& out);
+bool /*GMS2 __declspec(noinline) bool*/ ParseDays(const CStringW& str, std::set<int>& out);
 MS2SvrPtr<CNpcShopBuyPeriod> ReadBuyPeriod(TiXmlElement* pElem, unsigned nItemId, unsigned nShopId,
                                                   const CString& strPath, CStringW& strError);
 MS2SvrPtr<CPtred> ReadItemLife(TiXmlElement* pElem);
@@ -1583,6 +1706,28 @@ void FUN_1406e2ee0(int nGroupId, Unk_MeratItemArray& out)
     }
 }
 
+
+#ifdef MS2_GMS2
+// ParseDays as ReadBuyPeriod expands it.
+static __forceinline bool ParseDaysHere(const CStringW& str, std::set<int>& out)
+{
+    out.clear();
+    if (str.IsEmpty())
+        return true;
+    ATL::CAtlArray<int> days;
+    ParseIntArrayCalled(const_cast<CStringW&>(str), days, L",");
+    for (int i = 0; i < (int)days.GetCount(); i++)
+    {
+        int nDay = days[i];
+        if (nDay < 1 || nDay > 7)
+            return false;
+        if (out.find(nDay) != out.end())
+            return false;
+        out.insert(nDay);
+    }
+    return true;
+}
+#endif  // MS2_GMS2
 // The buy period of an <item> (null: the item has no period attributes).
 // @0x1406e2fb0
 MS2SvrPtr<CNpcShopBuyPeriod> ReadBuyPeriod(TiXmlElement* pElem, unsigned nItemId, unsigned nShopId,
@@ -1610,7 +1755,7 @@ MS2SvrPtr<CNpcShopBuyPeriod> ReadBuyPeriod(TiXmlElement* pElem, unsigned nItemId
     {
         spPeriod = new CNpcShopBuyPeriod;
         strPartTime.IsEmpty() || ParseDayTimeRanges(strPartTime, spPeriod->m_aPartTimes);
-        strDays.IsEmpty() || ParseDays(strDays, spPeriod->m_setDays);
+        strDays.IsEmpty() || ParseDays /*GMS2 ParseDaysHere*/(strDays, spPeriod->m_setDays);
         bool bOnlyVisibleInPeriod = false;
         XmlGetAttr((class TiXmlElement*)(pElem), "onlyVisibleInPeriod", reinterpret_cast<bool&>(bOnlyVisibleInPeriod));
         spPeriod->m_bVisible = bOnlyVisibleInPeriod == false;
@@ -1950,7 +2095,11 @@ __int64 GetTimeKey(const CMsTime& tm)
 // @0x1406e4500
 CBeautyShopData::CBeautyShopData()
 {
+#ifndef MS2_GMS2
     m_spGroups.AssignRaw(new CBeautyShopItemGroups);
+#else   // MS2_GMS2
+    m_nUnkA8 = 0;
+#endif  // !MS2_GMS2
 }
 
 // Checks the coupons after reading (FALSE: strError says why).
@@ -1995,6 +2144,7 @@ void CBeautyShopData::Write(COutputStream& out)
 }
 MS2_REPLACE_METHOD(0x1406E4770, CBeautyShopData, Write, 234, 0x72386D0D);
 
+#ifndef MS2_GMS2
 // The product of the group on sale now.
 // @0x1406e4860
 MS2Ptr<CBeautyShopItem> CBeautyShopData::FindItem(int nItemId, unsigned nGender)
@@ -2017,7 +2167,29 @@ MS2Ptr<CBeautyShopItem> CBeautyShopData::FindItem(int nItemId, unsigned nGender)
     }
     return MS2Ptr<CBeautyShopItem>(0);
 }
+#else   // MS2_GMS2
+// The product of one gender (the global client has one list per gender, no groups with sale periods).
+// @0x1406e4860
+MS2Ptr<CBeautyShopItem> CBeautyShopData::FindItem(int nItemId, unsigned nGender)
+{
+    if (nGender < 0 || nGender >= 2)
+        return MS2Ptr<CBeautyShopItem>(0);
+    ATL::CAtlArray<MS2Ptr<CBeautyShopItem> >& items = m_aItems[nGender];
+    if (items.IsEmpty())
+        return MS2Ptr<CBeautyShopItem>(0);
+    for (size_t i = 0; i < items.GetCount(); i++)
+    {
+        MS2Ptr<CBeautyShopItem> spItem(items[i]);
+        if (spItem == 0 || spItem->m_nWeight == 0)
+            continue;
+        if (spItem->m_nItemId == nItemId)
+            return spItem;
+    }
+    return MS2Ptr<CBeautyShopItem>(0);
+}
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1406e4a70
 void CBeautyShopData::AddShopItemGroup(MS2Ptr<CBeautyShopItemGroup> spGroup)
 {
@@ -2025,10 +2197,8 @@ void CBeautyShopData::AddShopItemGroup(MS2Ptr<CBeautyShopItemGroup> spGroup)
     if (!bAdded)
     {
         __int64 nKey = spGroup->GetKey();
-#ifndef MS2_GMS2
         static_cast<Unk_NpcShopLog*>(GetLogString())->Log(0, 0, 0x2d, L"{0} failed. shopid={1}, itemGroupKey={2}", L"CBeautyShopData::AddShopItemGroup",
                           m_nShopId, nKey);
-#endif  // !MS2_GMS2
     }
 }
 
@@ -2038,10 +2208,8 @@ Unk_BeautyGroupRef CBeautyShopData::GetShopItemGroup()
     Unk_BeautyGroupRef spGroup = m_spGroups->GetCurrentGroup();
     if (spGroup == 0)
     {
-#ifndef MS2_GMS2
         static_cast<Unk_NpcShopLog*>(GetLogString())->Log(0, 0, 0x2d, L"{0} failed. pShopItemGroup is null. There are no products on sale. shopid={1}",
                           L"CBeautyShopData::GetShopItemGroup", m_nShopId);
-#endif  // !MS2_GMS2
         MS2_ASSERT_AT(0x998, FALSE);
         return Unk_BeautyGroupRef(0);
     }
@@ -2055,13 +2223,12 @@ void CBeautyShopData::GetShopItemGroupList(
     m_spGroups->GetUpcomingGroups(out);
     if (out.size() == 0)
     {
-#ifndef MS2_GMS2
         static_cast<Unk_NpcShopLog*>(GetLogString())->Log(0, 0, 0x2d, L"{0} failed. pShopItemGroup is null. There are no products on sale. shopid={1}",
                           L"CBeautyShopData::GetShopItemGroupList", m_nShopId);
-#endif  // !MS2_GMS2
         MS2_ASSERT_AT(0x9a6, FALSE);
     }
 }
+#endif  // !MS2_GMS2
 
 // The beauty shop table reload of the server build (a constant TRUE in the client).
 // @0x1406e4db0
@@ -2320,13 +2487,13 @@ bool ParseDayTimeRanges(const CStringW& str, ATL::CAtlArray<Unk_DayTimeRange>& o
 
 // Parses a dayOfWeek list ("1,2,...", 1..7, no repeats).
 // @0x1406e5ea0
-bool ParseDays(const CStringW& str, std::set<int>& out)
+bool /*GMS2 extern bool*/ ParseDays(const CStringW& str, std::set<int>& out)
 {
     out.clear();
     if (str.IsEmpty())
         return true;
     ATL::CAtlArray<int> days;
-    ParseIntArray(const_cast<CStringW&>(str), days, L",");
+    ParseIntArray /*GMS2 ParseIntArrayCalled*/(const_cast<CStringW&>(str), days, L",");
     for (int i = 0; i < (int)days.GetCount(); i++)
     {
         int nDay = days[i];

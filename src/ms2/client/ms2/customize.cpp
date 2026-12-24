@@ -89,6 +89,10 @@ int FUN_141423fb0(__int64, void*, int, struct Unk_UgcPlayer*, int);   // C3: was
 int FUN_141423fb0(__int64, void*, int, struct Unk_UgcPlayer*);
 #endif  // !MS2_GMS2
 int FUN_141424230(__int64, struct Unk_UgcPlayer*);   // C3: was FUN_141424230
+
+#ifdef MS2_GMS2
+int IsHairItemId(int nItemId);                                      // the item is a hair
+#endif  // MS2_GMS2
 int FUN_141424760(MS2Ptr<CItem> spItem, unsigned int* pnColor, int nSlot, struct Unk_UgcPlayer* pPlayer);   // itemugcmesh.cpp's signature
 NiPointer<CItemCustomizeController> FUN_1414131e0(MS2Ptr<CEquipItem> spEquip, PC* pPc, IItemCustomizeEventListener* pListener);
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);                       // CItemData of an item id
@@ -668,14 +672,14 @@ void Customize::CloneItems::Apply(MS2Ptr<CItem> spItem, Unk_InventoryEquipSlot e
         MS2Ptr<CItemData> spData(spItem->GetData());
         bNewTwoSlot = spData->FUN_14053d2b0() || spData->FUN_14053d460();
     }
-    Unk_InventoryEquipSlot ePairSlot = Unk_InventoryEquipSlotNone;
+    Unk_InventoryEquipSlot ePairSlot = Unk_InventoryEquipSlotNone /*GMS2 static_cast<Unk_InventoryEquipSlot>(0x14)*/;
     MS2Ptr<CItem> spPair(0);
     if (eSlot == 9 || eSlot == 8)
         ePairSlot = static_cast<Unk_InventoryEquipSlot>(eSlot == 9 ? 8 : 9);
     else if (eSlot == 4 || eSlot == 5)
         ePairSlot = static_cast<Unk_InventoryEquipSlot>(eSlot == 4 ? 5 : 4);
     ATL::CAtlArray<MS2Ptr<CItem> > aItems;
-    if (spOld == 0 && ePairSlot != 0) {
+    if (spOld == 0 && ePairSlot != 0 /*GMS2 0x14*/) {
         {
             MS2Ptr<CItem> spNone(0);
             aItems.Add(spNone);
@@ -690,7 +694,7 @@ void Customize::CloneItems::Apply(MS2Ptr<CItem> spItem, Unk_InventoryEquipSlot e
         if (spOldData->FUN_14053d2b0() || spOldData->FUN_14053d460())
             bOldTwoSlot = true;
     }
-    if (!bOldTwoSlot && ePairSlot != 0 && eOrigSlot != ePairSlot && m_mapSlots.Lookup(ePairSlot, spPair)) {
+    if (!bOldTwoSlot && ePairSlot != 0 /*GMS2 0x14*/ && eOrigSlot != ePairSlot && m_mapSlots.Lookup(ePairSlot, spPair)) {
         if (spOld.get() != spPair.get())
             aItems.Add(spPair);
     }
@@ -703,14 +707,14 @@ void Customize::CloneItems::Apply(MS2Ptr<CItem> spItem, Unk_InventoryEquipSlot e
             continue;
         bool bEquip = i == 0;
         MS2Ptr<CItemData> spData(spCur->GetData());
-        Unk_InventoryEquipSlot eOther = Unk_InventoryEquipSlotNone;
+        Unk_InventoryEquipSlot eOther = Unk_InventoryEquipSlotNone /*GMS2 static_cast<Unk_InventoryEquipSlot>(0x14)*/;
         if (spData->FUN_14053d2b0())
             eOther = static_cast<Unk_InventoryEquipSlot>(eOrigSlot == 9 ? 8 : 9);
         else if (spData->FUN_14053d460())
             eOther = static_cast<Unk_InventoryEquipSlot>(eOrigSlot == 4 ? 5 : 4);
         else if (!bEquip)
             bEquip = bNewTwoSlot;
-        if (eOther != 0) {
+        if (eOther != 0 /*GMS2 0x14*/) {
             MS2Ptr<CEquipItem> spEquip = pPc->FUN_141655e10(eOther);
             bool bWorn = (spEquip.get() ? true : false) && (spEquip->GetItem().get() ? true : false);
             if (bWorn) {
@@ -821,7 +825,11 @@ bool Customize::CloneItems::IsSameUid(__int64 nUid, unsigned* pnFlags)
                 continue;
             if (((CItem*)spCur)->GetItemId() != ((CItem*)spItem)->GetItemId())
                 continue;
+#ifndef MS2_GMS2
             if (((CItem*)spCur)->FUN_140526c30() != ((CItem*)spItem)->FUN_140526c30())
+#else   // MS2_GMS2
+            if (((CItem*)spCur)->GetEquipSlotName() != ((CItem*)spItem)->GetEquipSlotName())
+#endif  // !MS2_GMS2
                 continue;
             if (FUN_140cd4560(spItem, spCur) == 0)
                 *pnFlags |= 1;
@@ -1584,10 +1592,17 @@ MS2_REPLACE_METHOD(0x140CD1210, Customize::Equipment, SendRemovedMap, 169, 0xC67
 // MS2-FUNCTIONAL: written from the decompile; temp slots / branch layout differ (permuter lane)
 void Customize::Equipment::ResetCapPosition(MS2Ptr<CItem> spItem)
 {
+#ifndef MS2_GMS2
     if (spItem == 0 || spItem->GetData() == 0)
         return;
     if (!spItem->GetData()->FUN_14053cfd0())
         return;
+#else   // MS2_GMS2
+    if (spItem == 0)
+        return;
+    if (!IsHairItemId(spItem->GetItemId()))
+        return;
+#endif  // !MS2_GMS2
     PC* pPc = GetPC();
     if (pPc == 0)
         return;

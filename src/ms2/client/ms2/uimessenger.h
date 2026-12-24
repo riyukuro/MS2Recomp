@@ -252,6 +252,10 @@ public:
     virtual CString GetTypeName();                                              //  1 0x141a21a60 "MessengerBrowser"
     virtual void vfunc_8(int nVisible);                                     //  8 0x141a21ce0 every window
     virtual int vfunc_9();                                                  //  9 0x141a21c50 any window
+
+#ifdef MS2_GMS2
+    virtual void GmsVfunc_12();                                             // 13 0x140dde1b0 GMS2 only: the own player left the field
+#endif  // MS2_GMS2
     virtual void vfunc_15();                                                // 15 0x141a23b30 flushes the pending lines
     virtual void OnLoadInit();                                              // 20 0x141a23af0
     virtual void vfunc_43();                                                // 43 0x141a21e90 stacks the windows

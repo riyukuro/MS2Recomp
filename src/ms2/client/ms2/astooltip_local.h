@@ -139,6 +139,11 @@ CStringW FUN_1418fec00(int nMoneyType, __int64 nAmount, bool bIcon);  // a money
 CStringW GetGemstoneOptionText(int nGemId);                                   // the gemstone option text (itemsocketsystemutil.cpp)
 CStringW FUN_14062b310(MS2Ptr<TSocketGemStoneInfo> spGem);            // the gemstone state text (itemsocketsystemutil.cpp)
 CStringW GetGemStoneName(unsigned nGemId);                              // the gemstone name (itemsocketsystemutil.cpp)
+
+#ifdef MS2_GMS2
+// astooltip.cpp: the effect lines of a pet study book
+void GetPetStudyOptions(ATL::CAtlArray<CStringW>& options, MS2Ptr<CItemData> spData, unsigned short nPetLevel);
+#endif  // MS2_GMS2
 CStringW GetBuffName(int nId, unsigned short nLevel);               // the additional-effect text (itemsocketsystemutil.cpp)
 CStringW GetSATypeName(int nSpecial);                                 // the special stat name (itemsocketsystemutil.cpp)
 CStringW GetStatCommonText(unsigned nStat);                                    // GetStatCommonText (stat.cpp)

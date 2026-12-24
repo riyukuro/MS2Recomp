@@ -213,7 +213,9 @@ void COptimizer::Update()
     {
         UpdateFrameSampling();
     }
+#ifndef MS2_GMS2
     TSingleton<GPUManager>::GetInstance()->Update();
+#endif  // !MS2_GMS2
 }
 
 // @0x14161bdc0

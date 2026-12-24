@@ -187,6 +187,13 @@ struct Unk_NetworkLoginResult {
     int result,error;__int64 id;CStringW message;__int64 a18;int zone,zoneFlag;bool flag;__int64 a30,start,end;int value,a4c;__int64 a50;
 };
 MS2_CHECK_SIZE(Unk_NetworkLoginResult,0x58);
+
+#ifdef MS2_GMS2
+__forceinline Unk_NetworkLoginResult::Unk_NetworkLoginResult()
+    : result(13), error(0), id(0), a18(0), zone(0), zoneFlag(0), flag(0), a30(0), start(0), end(0), value(0), a4c(0), a50(0)
+{
+}
+#endif  // MS2_GMS2
 void FUN_141b70390();
 class Unk_MeratBlindManager* GetBlindManager();   // C3: ugcmanager_4.cpp's return type
 extern __int64 DAT_143ab2820;
@@ -438,7 +445,7 @@ int UIServerListDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Val
         ASData data;
         if (data.SetArgsIfAny(pArgs, nArgs) != 0) {
             m_strServer = data.FUN_1422b8f40();
-            int nChannel = data.PopInt();
+            int nChannel = data.PopInt /*GMS2 data.PopUInt*/();
             FUN_141ad2560(nChannel);
             return 1;
         }
@@ -540,6 +547,7 @@ void UIServerListDialog::FUN_141ad2560(int nChannel)
 }
 
 // @0x141ad25a0
+#ifndef MS2_GMS2
 void UIServerListDialog::OnSelectServer(CStringW strServer)
 {
     if (ATL::CRBMap<CStringW, MS2Ptr<CMultiServer> >::CPair* pPair = m_servers.Lookup(strServer)) {
@@ -587,6 +595,38 @@ void UIServerListDialog::OnSelectServer(CStringW strServer)
         }
     }
 }
+#else   // MS2_GMS2
+// The global client shows no channel list: picking another server takes the first channel with free places.
+__declspec(noinline) void UIServerListDialog::OnSelectServer(CStringW strServer)
+{
+    if (ATL::CRBMap<CStringW, MS2Ptr<CMultiServer> >::CPair* pPair = m_servers.Lookup(strServer)) {
+        CMultiServer* pServer = pPair->m_value.get();
+        if (pServer != 0 && m_strServer != strServer) {
+            m_nChannel = 1;
+            m_strServer = strServer;
+            int nOne = 1;
+            m_nServerId = std::max<int>(pServer->m_nId, nOne);
+            float fLimit = 1.0f;
+            ATL::CRBMap<int, MS2Ptr<CMultiServerChannel> >::CPair* pChannel = pServer->m_channels.Lookup(m_nChannel);
+            if (pChannel != 0) {
+                CMultiServerChannel* pCh = pChannel->m_value.get();
+                if (pCh != 0 && pCh->HasLowerLoad(fLimit) != 0) {
+                    m_nChannel = pCh->m_nId;
+                    return;
+                }
+            }
+            for (POSITION pos = pServer->m_channels.GetHeadPosition(); pos != 0; pServer->m_channels.GetNext(pos)) {
+                CMultiServerChannel* pCh = pServer->m_channels.GetValueAt(pos).get();
+                if (pCh != 0 && pCh->HasLowerLoad(fLimit) != 0) {
+                    m_nChannel = pCh->m_nId;
+                    return;
+                }
+            }
+            m_nChannel = 1;
+        }
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x141ad28f0
 void UIServerListDialog::SendLoginRequest(void* pPacket)
@@ -606,8 +646,10 @@ void UIServerListDialog::SendLoginRequest(void* pPacket)
         request.m_n2c = reinterpret_cast<CMachineIDManager*>(GetMachineIDManager())->GetValue();
         request.m_n30 = DAT_143ab2858;
         request.m_strRegion = FUN_140652030(GetLanguage());
+#ifndef MS2_GMS2
         if (reinterpret_cast<Unk_SlOptions*>(TSingleton<CGameOption>::GetInstance()->FUN_140cfd260())->m_bLocaledName == 1)
             request.m_strId = DAT_143ab29d8 + GetRegionCode(GetRegion());
+#endif  // !MS2_GMS2
         COutPacket packet(static_cast<int>(SendOp::ResponseLogin), 0);
         WriteLoginA((struct Unk_LoginA*)(&request), (class COutputStream*)(&packet));
         FUN_140710590(packet);

@@ -119,20 +119,32 @@ void CDrawDebugString::FUN_14118bc70(bool bValue, bool bForce, const char* pszSu
         m_cValue = bValue;
         if (pszSuffix != 0)
         {
+#ifndef MS2_GMS2
             const char* pszValue;
             if (bValue != 0)
                 pszValue = "True";
             else
                 pszValue = "False";
+#else   // MS2_GMS2
+            const char* pszValue = "False";
+            if (bValue != 0)
+                pszValue = "True";
+#endif  // !MS2_GMS2
             efd::Sprintf(m_acName, 0xff, "%s %s%s", (const char*)m_strLabel, pszValue, pszSuffix);
         }
         else
         {
+#ifndef MS2_GMS2
             const char* pszValue;
             if (bValue != 0)
                 pszValue = "True";
             else
                 pszValue = "False";
+#else   // MS2_GMS2
+            const char* pszValue = "False";
+            if (bValue != 0)
+                pszValue = "True";
+#endif  // !MS2_GMS2
             efd::Sprintf(m_acName, 0xff, "%s %s", (const char*)m_strLabel, pszValue);
         }
         UpdateText();

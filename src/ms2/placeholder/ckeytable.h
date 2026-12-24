@@ -117,6 +117,12 @@ public:
     void AddShortKey(int nKey);
     void RemoveShortKey(int nKey);
     int GetLocked();
+
+#ifdef MS2_GMS2
+    void BlockShortKeys(int nAction);                    // the keys of the action become short keys and the action is listed
+    void UnblockShortKeys(int nAction);                  // the opposite
+    void ReleaseListedShortKeys();                       // clears the short key marks of the actions in m_blockedActions (each map load)
+#endif  // MS2_GMS2
     void ApplySkillSetToQuickSlots(MS2Ptr<CSkillSet> spSet);            // enter the skill set mode: the set fills the quick slots
     void ApplyItemListToQuickSlots(const ATL::CAtlArray<unsigned>& aItemIds);   // enter the skill set mode with these items in the quick slots
     int HasSkillSlotMatch(int nSkillId, int nItemId, __int64 nItemUid, unsigned nCount);   // a quick slot of the set holds it

@@ -664,7 +664,7 @@ int CQuestCompleteCinematicComponent::vfunc_2(int nMsg)
         int nChoice = 0;
 #else   // MS2_GMS2
         int nChoice = m_pOwner->GetSelectedRewardItemId();
-        if (nChoice == 0 && spQuest->m_complete.m_selectedItems.GetCount() != 0) {
+        if (nChoice == 0 && spQuest->m_complete.m_selectedItems.GetCount() > 0) {
             FUN_140d73bc0(0x605, 0, 0, L"");
             return 1;
         }
@@ -743,7 +743,7 @@ void CQuestCompleteCinematicComponent::vfunc_5(ASObj& obj)
         CQuestData::QuestRewardItem special;
         special.m_itemId = 0x1c9c6dd;
         special.m_job = nSpecial;
-        special.m_count = GetItemRank(0x1c9c6dd);
+        special.m_count = GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRank*/(0x1c9c6dd);
         items.Add(special);
     }
     FillRewardItems(items, reward);
@@ -924,16 +924,16 @@ void CSelectableTalkCinematicComponent::vfunc_5(ASObj& obj)
                     Unk_CinIcon icon;
                     int nQuestId = ((UITalkManager*)pTalk)->GetIdAt((unsigned)j);
                     int nState = FUN_1416e6100(nQuestId, 1);
-                    if (nState == 0x5dc)
-                        nState = 0x5d9;
+                    if (nState == 0x5dc /*GMS2 0x5f7*/)
+                        nState = 0x5d9 /*GMS2 0x5f4*/;
                     switch (nState) {
-                    case 0x5db:
+                    case 0x5db /*GMS2 0x5f6*/:
                         icon.m_icon = "talk_icon_quest_complete";
                         break;
-                    case 0x5da:
+                    case 0x5da /*GMS2 0x5f5*/:
                         icon.m_icon = "talk_icon_quest_progress";
                         break;
-                    case 0x5d9:
+                    case 0x5d9 /*GMS2 0x5f4*/:
                         icon.m_icon = "talk_icon_quest_accept";
                         break;
                     default:

@@ -82,6 +82,10 @@ int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731
 // ---- unrecovered helpers (the tinyxml wrappers and the singletons the other table units share) ----
 
 bool IsElementFeatureEnabled(struct Unk_XmlElement*);   // C3: was IsElementFeatureEnabled
+
+#ifdef MS2_GMS2
+bool IsElementAvailable(struct Unk_XmlElement*);
+#endif  // MS2_GMS2
 class CLogString* GetLogString();
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
 CString GetXmlPath(const CString& strDir, const CString& strFile);        // Table/<file>
@@ -216,7 +220,7 @@ int CItemRemakeScrollTable::Load()
     for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild(strRow)); pNode != 0;
          pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling(strRow)))
     {
-        if (!IsElementFeatureEnabled((struct Unk_XmlElement*)(pNode)))
+        if (!IsElementAvailable((struct Unk_XmlElement*)(pNode)))
             continue;
         int nId = 0;
         XmlGetAttr(pNode, strId, nId);

@@ -124,7 +124,9 @@ CString UIBlackMarketDialog::GetTypeName()
 // @0x1418cf620
 int UIBlackMarketDialog::vfunc_65()
 {
+#ifndef MS2_GMS2
     GetBlackMarketTable()->Load();
+#endif  // !MS2_GMS2
     if (UIDialog::vfunc_65())
     {
         TSingleton<CBlackMarketMan>::GetInstance()->SendBlackMarketMode1();
@@ -454,7 +456,7 @@ void UIBlackMarketDialog::FUN_1418d1080(MS2Ptr<Unk_BlackMarketEntry> spEntry, in
         MS2Ptr<CItem> spItem = spEntry->m_item;
         MS2Ptr<CItem> spNew = new CItem();
         static_cast<CItem*>(spNew)->InitWithCount(((class CItem*)(class CItem*)(spItem))->GetItemId(), ((class CItem*)(class CItem*)(spItem))->GetRarity(), 0, n);
-        FUN_141349ae0(spNew, 0x945, "");
+        FUN_141349ae0(spNew, 0x945 /*GMS2 0x965*/, "");
         m_spItemSearch->UpdateItem(spEntry, (int)spEntry->GetState(false));
     }
 }

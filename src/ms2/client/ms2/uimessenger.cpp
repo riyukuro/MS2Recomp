@@ -389,6 +389,10 @@
 #include "ms2/placeholder/cmycharacter.h"
 #include "ms2/commonfiles/itemdatatable.h"
 #include "ms2/client/ms2/worldservice.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/fielddatacli.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/weddingmanager.h"
 #include "ms2/placeholder/formatstringid.h"
 #include "ms2/placeholder/packethandlermanager.h"
@@ -773,7 +777,9 @@ void UIMessenger::OnLoadComplete()
     m_buttonBar = GetChild<ASButtonBar>("m_buttonBar");
     m_subject = GetChild<ASDropdownMenu>("m_subject");
     m_chatEmoticonPreview = GetChild<ASMovieClip>("m_chatEmoticonPreview");
+#ifndef MS2_GMS2
     m_textInput->AddChangeHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIMessenger::OnInputTextChanged));
+#endif  // !MS2_GMS2
     UIDialog::OnLoadComplete();
     FUN_141923680(1);
     RebuildSubjectList();
@@ -789,7 +795,9 @@ void UIMessenger::OnLoadComplete()
     UpdateAdditiveButton();
     vfunc_4();
     m_bScrollEnd = 1;
+#ifndef MS2_GMS2
     LoadDebugChatCommand();
+#endif  // !MS2_GMS2
     ReselectCurrentTab();
 }
 
@@ -2381,10 +2389,14 @@ void UIMessenger::HandlePartyLink(ATL::CAtlArray<CStringW>& args)
     }
 }
 
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UICashShopDialog*, FindCashShopDialogHere, UICashShopDialog, int)
+#endif  // MS2_GMS2
+
 // @0x141a16bb0
 void UIMessenger::FUN_141a16bb0(int nProductId, int nA, int nB)
 {
-    UICashShopDialog* pShop = FindCashShopDialog(0x4ebc);
+    UICashShopDialog* pShop = FindCashShopDialog /*GMS2 FindCashShopDialogHere*/(0x4ebc);
     if (pShop == 0)
         return;
     ATL::CAtlArray<unsigned> ids;
@@ -3159,9 +3171,27 @@ void UIMessengerBrowser::vfunc_15()
         else
             FlushPendingLogs();
     }
+#ifndef MS2_GMS2
     TSingleton<ClientLogManager>::GetInstance()->Flush();
+#endif  // !MS2_GMS2
 }
 
+
+#ifdef MS2_GMS2
+// Called when the own player is taken out of the world. On the survival field of a squad every window goes to the party chat.
+// @gms 0x140dde1b0 ?GmsVfunc_12@UIMessengerBrowser@@UEAAXXZ
+void UIMessengerBrowser::GmsVfunc_12()
+{
+    MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+    if (spField.get() == 0 || !spField->IsSquadField())
+        return;
+    for (unsigned i = 0; i < m_windows.GetCount(); ++i)
+    {
+        if (m_windows[i] != 0)
+            m_windows[i]->SelectSubject(7);
+    }
+}
+#endif  // MS2_GMS2
 // @0x141a23c20
 void UIMessengerBrowser::FUN_141a23c20()
 {
@@ -3376,7 +3406,7 @@ void UIMessengerBrowser::LogItemCountChange(CItem* pItem, unsigned nCount, int n
     }
     else if (nBefore < nCount)
     {
-        Unk_MbLog(GetLogString(), 2, 0x21, L"{0} [Count:{1}] Item Add:{1} [{2}->{3}]", strItem, nDelta, nBefore,
+        Unk_MbLog(GetLogString(), 2, 0x21, L"{0} [Count:{1}] Item Add:{1} [{2}->{3}]" /*GMS2 "{0} Item Add:{1} [{2}->{3}]"*/, strItem, nDelta, nBefore,
                   nCount);
     }
 }
@@ -3388,7 +3418,7 @@ void UIMessengerBrowser::LogItemRemoved(CItem* pItem)
         return;
     CStringW strItem = FUN_141841b40(pItem, L"inven", DAT_143adda48.m_nFontSize);
     unsigned nCount = pItem->GetCount();
-    Unk_MbLog(GetLogString(), 2, 0x21, L"{0} [Count:{1}] Item Removed", strItem, nCount);
+    Unk_MbLog(GetLogString(), 2, 0x21, L"{0} [Count:{1}] Item Removed" /*GMS2 "{0} Item Removed [Count:{1}]"*/, strItem, nCount);
 }
 
 // @0x141a24ee0
@@ -3398,7 +3428,7 @@ void UIMessengerBrowser::FUN_141a24ee0(CItem* pItem)
         return;
     CStringW strItem = FUN_141841b40(pItem, L"inven", DAT_143adda48.m_nFontSize);
     unsigned nCount = pItem->GetCount();
-    Unk_MbLog(GetLogString(), 2, 0x21, L"{0} [Count:{1}] Item Added", strItem, nCount);
+    Unk_MbLog(GetLogString(), 2, 0x21, L"{0} [Count:{1}] Item Added" /*GMS2 "{0} Item Added [Count:{1}]"*/, strItem, nCount);
 }
 
 // @0x141a24fb0
@@ -3851,17 +3881,17 @@ int UIMessengerBrowser::FUN_141a271b0(const CStringW& strName, const CStringW& s
         strTag = L"[Party]";
     else if (nType == 3)
         strTag = L"[Guild]";
-    else if (nType == 0x18)
+    else if (nType == 0x18 /*GMS2 0x12*/)
         strTag = L"[GuildMegaphone]";
     else if (nType == 4)
         strTag = L"[Whisper]";
-    else if (nType == 0x15)
+    else if (nType == 0x15 /*GMS2 0xf*/)
         strTag = L"[World]";
-    else if (nType == 0x16)
+    else if (nType == 0x16 /*GMS2 0x10*/)
         strTag = L"[Channel]";
-    else if (nType == 0x17)
+    else if (nType == 0x17 /*GMS2 0x11*/)
         strTag = L"[Super]";
-    else if (nType == 0x1a)
+    else if (nType == 0x1a /*GMS2 0x14*/)
         strTag = L"[Club]";
     else
         return 0;
@@ -3871,10 +3901,12 @@ int UIMessengerBrowser::FUN_141a271b0(const CStringW& strName, const CStringW& s
     strLine.Format(L"%s[%s] %s", (const wchar_t*)strTag, (const wchar_t*)strName, (const wchar_t*)strText);
     __int64 nNow = GetServerTime();
     m_timedLogs.insert(std::make_pair(nNow, strLine));
+#ifndef MS2_GMS2
     ReportLog report(strName, strText);
     m_reports.AddTail(report);
     if (m_reports.GetCount() > (unsigned)m_18c)
         m_reports.RemoveHead();
+#endif  // !MS2_GMS2
     return 1;
 }
 
@@ -4313,7 +4345,7 @@ void UIMessenger::SendChat(int nType, CStringW strText, CStringW strTarget, __in
     }
     switch (nChannel)
     {
-    case 0x17:
+    case 0x17 /*GMS2 0x11*/:
         if (!strText.IsEmpty())
         {
             int nItemId = pMe->FUN_1416639e0();
@@ -4329,7 +4361,7 @@ void UIMessenger::SendChat(int nType, CStringW strText, CStringW strTarget, __in
             m_pBrowser->m_1b0 = nChannel;
         }
         break;
-    case 0x15:
+    case 0x15 /*GMS2 0xf*/:
         if (!strText.IsEmpty())
         {
             Unk_CommandChat chat;
@@ -4340,7 +4372,7 @@ void UIMessenger::SendChat(int nType, CStringW strText, CStringW strTarget, __in
             m_pBrowser->m_1b0 = nChannel;
         }
         break;
-    case 0x16:
+    case 0x16 /*GMS2 0x10*/:
         if (!strText.IsEmpty())
         {
             Unk_CommandChat chat;
@@ -4409,7 +4441,7 @@ void UIMessenger::SendChat(int nType, CStringW strText, CStringW strTarget, __in
             }
         }
         break;
-    case 0x18:
+    case 0x18 /*GMS2 0x12*/:
         if (!strText.IsEmpty())
         {
             if (TSingleton<CGuildManager>::GetInstance()->IsInGuild() == 0)
@@ -4430,7 +4462,7 @@ void UIMessenger::SendChat(int nType, CStringW strText, CStringW strTarget, __in
             m_pBrowser->m_1b0 = nChannel;
         }
         break;
-    case 0x1a:
+    case 0x1a /*GMS2 0x14*/:
         if (!strText.IsEmpty() && nClubId != 0)
         {
             MS2Ptr<CClubCli> spClub = ((CClubClientManager*)GetClubClientManager())->GetClub(nClubId);
@@ -4464,7 +4496,7 @@ int UIMessenger::FUN_141a10fd0(CStringW strText, CStringW strHtml, bool bLinks)
         return 1;
     int nPos = 0;
     CStringW strCommand = strText.Tokenize(L" ", nPos);
-    int nType = 0x1b;
+    int nType = 0x1b /*GMS2 0x1b*/;
     if (FUN_141a11c60(strCommand, CStringW(strText), &nType))
         return 1;
     CStringW strMsg;

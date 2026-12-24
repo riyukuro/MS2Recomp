@@ -108,11 +108,15 @@ extern float g_1439f81fc; extern float g_1439f8200; extern float g_1439f81f4; ex
 extern int DAT_1439f8208;   extern int DAT_143ae2960;
 #define DAT_143a08cd8 (*(char*)&efd::Point3::UNIT_X)   // C3: was extern char DAT_143a08cd8
 void FUN_1416106e0(CObjectShadow* self, void* owner, int lodHi, int lodLo, float radius, float zOffset);
-void FUN_141610490();
+void /*GMS2 static void*/ FUN_141610490();
 void UpdateVisibility(CObjectShadow* self);
 void SetSortObject(void* obj, bool flag);
 void FUN_1416113a0(void* mat, const Unk_Colc& color);
 int FUN_140ae1c10();                                  // current quality level
+
+#ifdef MS2_GMS2
+inline int GetShadowQuality() { return DAT_1439f8208; }   // no forced quality beside it
+#endif  // MS2_GMS2
 void* GetLightService();class MS2LightService   // C3: member view for the former free stand-ins
 {
 public:
@@ -270,12 +274,20 @@ void UpdateShadow(CObjectShadow* self, int active, const void* pos, const void* 
 // @0x141610410
 void SetFrameLimit(int v)
 {
+#ifndef MS2_GMS2
     int before = FUN_140ae1c10();
     DAT_1439f8208 = v;
     int after = FUN_140ae1c10();
     if (before != after) FUN_141610490();
+#else   // MS2_GMS2
+    if (DAT_1439f8208 == v)
+        return;
+    DAT_1439f8208 = v;
+    FUN_141610490();
+#endif  // !MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // @0x141610450
 void FUN_141610450(int v)
 {
@@ -284,14 +296,15 @@ void FUN_141610450(int v)
     int after = FUN_140ae1c10();
     if (before != after) FUN_141610490();
 }
+#endif  // !MS2_GMS2
 
 // @0x141610490   re-apply shadow quality: enable the global shadow manager when the quality level allows, and refresh all registered shadows
-void FUN_141610490()
+void /*GMS2 static void*/ FUN_141610490()
 {
     int need;
     int level;
     POSITION pos;
-    level = FUN_140ae1c10();
+    level = FUN_140ae1c10 /*GMS2 GetShadowQuality*/();
     ((class MS2LightService*)(void*)(GetLightService()))->UpdateLightShadows();
     need = TSingleton<CGraphicOptionTable>::GetInstance()->GetShadowOption(5);
     WorldService::GetInstance()->SetShadowEnabled(level >= need);
@@ -312,7 +325,7 @@ void UpdateVisibility(CObjectShadow* self)
 {
     bool shown = false;
     bool visible = false;
-    int lod = FUN_140ae1c10();
+    int lod = FUN_140ae1c10 /*GMS2 GetShadowQuality*/();
     if (lod >= self->m_lodHi) {
         if (self->m_bEnabled != 0 && self->m_bFlag31 != 0)
             shown = true;

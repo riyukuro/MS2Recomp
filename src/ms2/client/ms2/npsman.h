@@ -39,6 +39,11 @@ public:
     bool IsArmed();                               // armed
     bool IsShown();                               // survey already shown
 
+#ifdef MS2_GMS2
+    static CStringW GetLanguageParameter();             // the survey's language, by the client's language
+    static unsigned int GetGameCode();                  // the survey's game code, by country and connection region
+#endif  // MS2_GMS2
+
     __int64 m_hPlayer;                                  // +0x08
     int m_nMode;                                        // +0x10
     CStringW m_str18;                                   // +0x18

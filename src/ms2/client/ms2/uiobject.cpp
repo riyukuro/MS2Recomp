@@ -62,6 +62,11 @@ void FUN_1418fe1c0(const CString& strUrl);
 class UIWebBrowser* FindWebBrowser(int nUIType);
 template <class T> T* Unk_GetUI(int nUiType);
 template <class T> T* Unk_PetGetDialog(int nId);
+
+#ifdef MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_PetGetDialog, T, int)
+#endif  // MS2_GMS2
 CStringW FUN_1401aa6a0(int nId);                                    // the dictionary key of an id
 
 class UIGameDictionaryDialog : public UIDialog
@@ -165,7 +170,7 @@ void UIObject::vfunc_45(Scaleform::GFx::Value* pRetVal, const CString& strMethod
         MS2Ptr<CNpcData> pNpc = FindNpcData(nNpcId);
         if (pNpc == NULL)
             return;
-        if (pNpc->GetFriendly() > 0)
+        if (pNpc->GetFriendly() > 0 /*GMS2 0u*/)
             p->OpenTabWithSearch(1, FUN_1401aa6a0(nNpcId), 1);
         else
             p->OpenTabWithSearch(2, FUN_1401aa6a0(nNpcId), 1);
@@ -188,13 +193,21 @@ void UIObject::vfunc_45(Scaleform::GFx::Value* pRetVal, const CString& strMethod
     } else if (strMethod == "isEnableLocale") {
         CStringW strLocale = pArgs->FUN_1422b8f40();
         bool bEnable = reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsLocaleInList(strLocale);
+#ifndef MS2_GMS2
         Scaleform::GFx::Value value(bEnable);
         *pRetVal = value;
+#else   // MS2_GMS2
+        *pRetVal = bEnable;
+#endif  // !MS2_GMS2
     } else if (strMethod == "isEnableLanguage") {
         CString strLanguage = pArgs->FUN_1422b8d30();
         bool bEnable = GetLanguageId(strLanguage) == GetLanguage();
+#ifndef MS2_GMS2
         Scaleform::GFx::Value value(bEnable);
         *pRetVal = value;
+#else   // MS2_GMS2
+        *pRetVal = bEnable;
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x14131E230, UIObject, vfunc_45, 2216, 0x306BF590);

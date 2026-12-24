@@ -124,6 +124,14 @@
 // MS2-PIN: ??1?$vector@V?$Unk_BmBoxPtr@USpecialNPCInfo@@@@V?$allocator@V?$Unk_BmBoxPtr@USpecialNPCInfo@@@@@std@@@std@@QEAA@XZ 0x141bae3c0 ; walk
 // MS2-PIN: ??A?$vector@V?$Unk_BmBoxPtr@USpecialNPCInfo@@@@V?$allocator@V?$Unk_BmBoxPtr@USpecialNPCInfo@@@@@std@@@std@@QEAAAEAV?$Unk_BmBoxPtr@USpecialNPCInfo@@@@_K@Z 0x141baee20 ; walk
 #define MS2_THIS_FILE ""
+
+#ifdef MS2_GMS2
+#include <afx.h>
+#include <atlcoll.h>
+// MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<CString>::RelocateElements
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::Add/1
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/commonfiles/blackmarketitemoption.h"
 #include "worldmapmanager.h"

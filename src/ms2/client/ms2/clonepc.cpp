@@ -44,6 +44,10 @@
 #include "ms2/placeholder/fittingdollpc.h"  // C3: PC::FUN_1416561a0
 #include <egmAnimation/AnimationService.h>   // C3: AnimationService::GetActorManager
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local stand-ins for the unrecovered pointee types ----
 
 // The component records ClonePC returns as null pointers (CPtred-derived; PCBase slots 80..87), and the +0xd88 target.
@@ -99,10 +103,10 @@ public:
         ATL::CAtlArray<unsigned int> m_kIds;                        // +0x00
         ATL::CAtlArray<unsigned short> m_kSubIds;                   // +0x20
     };
-    char m_pad_00[0x248];
+    char m_pad_00[0x248 /*GMS2 0x648*/];
     IdSet m_kIdSet;                                                 // +0x248
 };
-MS2_CHECK_OFFSET(Unk_CloneItemRec, m_kIdSet, 0x248);
+MS2_CHECK_OFFSET(Unk_CloneItemRec, m_kIdSet, 0x248 /*GMS2 0x648*/);
 MS2_CHECK_OFFSET(Unk_CloneItemRec::IdSet, m_kSubIds, 0x20);
 
 // A model part of a worn item (CPtred-derived); slot 20 tells whether it has a model.
@@ -211,7 +215,11 @@ void ClonePC::vfunc_9(void* p)
 {
     PC::vfunc_9(p);
     char c = 0;
+#ifndef MS2_GMS2
     SetCachedBoolProperty((class Unk_CachedEntity*)(p), 0xa0b6b179, *(bool const*)(&c));
+#else   // MS2_GMS2
+    ((class Unk_CachedEntity*)(p))->SetPropertyValueHere<bool>(0xa0b6b179, *(bool const*)(&c));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141086b70, ClonePC, vfunc_9, 59, 0x46BD94A4);
 
@@ -415,8 +423,12 @@ bool ClonePC::AddAdditionalCli(MS2Ptr<AdditionalCli> spCli)
 {
     if (spCli == 0)
         return false;
+#ifndef MS2_GMS2
     if (reinterpret_cast<AdditionalCliList*>(PCBase::FUN_1416749a0())->Add(MS2Ptr<AdditionalCli>(spCli)) == 0)
         return false;
+#else   // MS2_GMS2
+    reinterpret_cast<AdditionalCliList*>(PCBase::FUN_1416749a0())->Add(MS2Ptr<AdditionalCli>(spCli));
+#endif  // !MS2_GMS2
     m_kClis.push_back(spCli);
     return true;
 }
@@ -613,18 +625,31 @@ void ClonePC::vfunc_151()
     vfunc_152(&kEquips, &m_kEquipDE0);
     if (kEquips.IsEmpty())
         return;
+#ifndef MS2_GMS2
     std::map<std::pair<unsigned int, unsigned short>, Unk_CloneItemRec*> kHave;
+#else   // MS2_GMS2
+    std::map<std::pair<unsigned int, unsigned short>, MS2Ptr<CItemData> > kHave;
+#endif  // !MS2_GMS2
     for (POSITION pos = kEquips.GetHeadPosition(); pos; kEquips.GetNext(pos))
     {
         MS2Ptr<CEquipItem> spEquip(kEquips.GetAt(pos));
         if (spEquip == (CEquipItem*)0)
             continue;
+#ifndef MS2_GMS2
         Unk_CloneItemRec* pRec = reinterpret_cast<Unk_CloneItemRec*>(spEquip.get()->GetItemData());
         if (pRec == 0)
             continue;
         if (!reinterpret_cast<CItemData*>(pRec)->HasAdditionalEffect())
             continue;
         Unk_CloneItemRec::IdSet& rSet = pRec->m_kIdSet;
+#else   // MS2_GMS2
+        MS2Ptr<CItemData> spData(reinterpret_cast<CItemData*>(spEquip.get()->GetItemData()));
+        if (spData == 0)
+            continue;
+        if (!spData.get()->HasAdditionalEffect())
+            continue;
+        Unk_CloneItemRec::IdSet& rSet = reinterpret_cast<Unk_CloneItemRec*>(spData.get())->m_kIdSet;
+#endif  // !MS2_GMS2
         if (rSet.m_kIds.GetCount() == rSet.m_kSubIds.GetCount())
         {
             size_t nCount = rSet.m_kIds.GetCount();
@@ -632,9 +657,13 @@ void ClonePC::vfunc_151()
             {
                 unsigned int nId = rSet.m_kIds[i];
                 unsigned short nSub = rSet.m_kSubIds[i];
+#ifndef MS2_GMS2
                 if (reinterpret_cast<AdditionalCliList*>(PCBase::FUN_1416749a0())->FUN_140970020(nId, nSub, 0, 1) != 0)
+#else   // MS2_GMS2
+                if (reinterpret_cast<AdditionalCliList*>(PCBase::FUN_1416749a0())->FUN_140970020(nId, nSub, 0) != 0)
+#endif  // !MS2_GMS2
                     continue;
-                kHave[std::pair<unsigned int, unsigned short>(nId, nSub)] = pRec;
+                kHave[std::pair<unsigned int, unsigned short>(nId, nSub)] = pRec /*GMS2 spData*/;
             }
         }
     }

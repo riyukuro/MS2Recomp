@@ -102,6 +102,10 @@ void ShowBlockNotice(const Unk_BlockPtr<Unk_BlockRecord>& kRef, int nKind, unsig
 void FUN_1422bce40(Scaleform::GFx::Value* pValue, const AScript& obj);   // set an object value (as uiachievedialog)
 
 template <class T> T* UgcFindDialog(eUIClassID nId);
+
+#ifdef MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, UgcFindDialog, T, eUIClassID)
+#endif  // MS2_GMS2
 void FUN_14151f200();
 int FUN_140d74e80(CStringW& tag);                               // a "terms" message box tag answered with yes
 void FUN_140d74640(void* p, int nBit, int nIdA, int nIdB);

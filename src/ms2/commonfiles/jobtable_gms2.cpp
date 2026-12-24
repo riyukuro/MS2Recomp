@@ -42,7 +42,10 @@ void FUN_14028faa0(struct Unk_XmlElement*, char const*, char const*, std::vector
 // "xml format is wrong[<ms2> {0}]"
 #define JOB_XML_ERROR L"xml \ud615\uc2dd\uc774 \uc798\ubabb \ub418\uc5c8\uc2b5\ub2c8\ub2e4[<ms2> {0}]"
 #define JOB_THROW(line, hint) \
-    throw Exception(Unk_SocketFormat("TiXml err with GetValue [func={0}][line={1}][hint={2}]", "CJobData::FromXel", line, hint), 0)
+    { \
+        CString strError = Unk_SocketFormat("TiXml err with GetValue [func={0}][line={1}][hint={2}]", "CJobData::FromXel", line, hint); \
+        throw Exception(strError, 0); \
+    }
 
 static inline TiXmlElement* Child(TiXmlElement* pNode, const char* pszName)
 {
@@ -52,7 +55,7 @@ static inline TiXmlElement* Next(TiXmlElement* pNode, const char* pszName)
 {
     return (TiXmlElement*)((Unk_XmlNode*)pNode)->NextSibling(pszName);
 }
-static inline CString XmlString(TiXmlElement* pElem, const char* pszName, const CString& strDefault = "")
+static inline CString XmlString(TiXmlElement* pElem, const char* pszName, CString strDefault = "")
 {
     CString str;
     if (XmlGetAttr(pElem, pszName, str) != 0)
@@ -75,11 +78,9 @@ ATL::CAtlMap<unsigned, unsigned short> JobData::s_skillMaxLevel;
 // @gms 0x1403b9570 ?Load@CJobGroup@@QEAAXPEAVTiXmlElement@@@Z
 void CJobGroup::Load(TiXmlElement* pElem)
 {
-    if (XmlInt(pElem, "jobCode", m_jobCode) != 0)
-        return;
-    if (XmlInt(pElem, "subJobLevel", m_subJobLevel) != 0)
-        return;
-    XmlInt(pElem, "subJobCode", m_subJobCode);
+    XmlValue(pElem, "jobCode", m_jobCode);
+    XmlInt(pElem, "subJobLevel", m_subJobLevel);
+    XmlValue(pElem, "subJobCode", m_subJobCode);
 }
 
 // @gms 0x1403b9610 ??0Reward@JobData@@QEAA@XZ
@@ -133,7 +134,10 @@ void JobData::Load(TiXmlElement* pElem)
     {
         CStringW str;
         if (XmlGetAttr(pElem, "tutorialSkipItem", str) == 0)
-            m_tutorialSkipItem.vfunc_1(str);
+        {
+            ItemEntity& kItem = m_tutorialSkipItem;
+            kItem.vfunc_1(str);
+        }
     }
     XmlGetAttr(pElem, "tutorialSaveID", m_tutorialSaveID);
     XmlTokenList(pElem, "tutorialClearOpenMaps", m_tutorialClearOpenMaps);
@@ -173,7 +177,8 @@ void JobData::Load(TiXmlElement* pElem)
                 continue;
             int nSubJob = 0;
             XmlInt(pNode, "subJobCode", nSubJob);
-            m_skillSubJob.SetAt(nMain, (Unk_JobCode)nSubJob);
+            Unk_JobCode eSubJob = (Unk_JobCode)nSubJob;
+            m_skillSubJob.SetAt(nMain, eSubJob);
             ATL::CAtlArray<unsigned> subs;
             CString strSub = XmlString(pNode, "sub");
             XmlSplit(strSub, subs, ",");
@@ -182,7 +187,7 @@ void JobData::Load(TiXmlElement* pElem)
                 SkillListPtr spEmpty((Unk_CubeNewTag(0)));
                 m_skills.SetAt(subs[j], spEmpty);
                 m_mainSkill.SetAt(subs[j], nMain);
-                m_skillSubJob.SetAt(subs[j], (Unk_JobCode)nSubJob);
+                m_skillSubJob.SetAt(subs[j], eSubJob);
             }
             SkillListPtr spSubs((Unk_CubeNewTag(0)));
             spSubs->Copy(subs);
@@ -208,7 +213,7 @@ void JobData::Load(TiXmlElement* pElem)
     {
         unsigned short nLevel = 0;
         if (XmlGetAttr(pLearn, "level", nLevel) != 0)
-            JOB_THROW(0xa8, "level");
+            JOB_THROW(0xa8, "level")
         std::vector<TiXmlElement*> nodes;
         FUN_14028faa0((Unk_XmlElement*)pLearn, "skill", "id", reinterpret_cast<std::vector<Unk_XmlElement*>&>(nodes));
         for (size_t i = 0; i < nodes.size(); ++i)
@@ -218,14 +223,13 @@ void JobData::Load(TiXmlElement* pElem)
                 continue;
             unsigned nSkillId = 0;
             if (XmlGetAttr(pNode, "id", nSkillId) != 0)
-                JOB_THROW(0xb3, "id");
+                JOB_THROW(0xb3, "id")
             m_learnLevel.SetAt(nSkillId, nLevel);
-            SkillListPtr spSubs;
-            if (m_skills.Lookup(nSkillId, spSubs) && spSubs.get() != 0)
-            {
-                for (unsigned j = 0; j < spSubs->GetCount(); ++j)
-                    m_learnLevel.SetAt(spSubs->GetAt(j), nLevel);
-            }
+            SkillListPtr spSubs = GetSubSkills(nSkillId);
+            if (spSubs.get() == 0)
+                continue;
+            for (unsigned j = 0; j < spSubs->GetCount(); ++j)
+                m_learnLevel.SetAt(spSubs->GetAt(j), nLevel);
         }
     }
 }
@@ -335,11 +339,8 @@ void JobData::PreloadSkills()
     {
         SkillDataTable::GetSkillData(m_skills.GetKeyAt(pos));
         SkillListPtr spSubs = m_skills.GetValueAt(pos);
-        if (spSubs.get() != 0)
-        {
-            for (unsigned i = 0; i < spSubs->GetCount(); ++i)
-                SkillDataTable::GetSkillData(spSubs->GetAt(i));
-        }
+        for (unsigned i = 0; i < spSubs->GetCount(); ++i)
+            SkillDataTable::GetSkillData(spSubs->GetAt(i));
     }
 }
 
@@ -388,7 +389,7 @@ int JobTable::Load()
             continue;
         JobDataPtr spJob = new JobData;
         spJob->Load(pNode);
-        m_jobs.SetAt(spJob->m_jobGroupID, spJob);
+        m_jobs.SetAt(spJob->GetJobGroupID(), spJob);
     }
     if (LoadJobGroup() == 0)
         return 0;

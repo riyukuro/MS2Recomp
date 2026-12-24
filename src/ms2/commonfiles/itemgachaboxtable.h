@@ -7,6 +7,10 @@
 #include <afx.h>
 #include <map>
 #include <vector>
+
+#ifdef MS2_GMS2
+#include <atlcoll.h>
+#endif  // MS2_GMS2
 #include "ms2/ms2layout.h"
 #include "ms2/placeholder/cptred.h"
 #include "ms2/placeholder/mstime.h"
@@ -74,7 +78,15 @@ public:
     bool IsCoinItem(int nCoinItemID);                // 0x14059eec0 a box is paid with that coin item
     bool IsSeasonNumberOnIcon(int nRandomBoxID);               // 0x14059ef70 seasonNumberOnIcon
 
+#ifndef MS2_GMS2
     std::map<int, GachaBoxDataPtr> m_map;   // +0x08 randomBoxID -> box
+#else   // MS2_GMS2
+    ATL::CRBMap<int, GachaBoxDataPtr> m_map;    // +0x08 randomBoxID -> box
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(ItemGachaBoxTable, 0x18);
 MS2_CHECK_OFFSET(ItemGachaBoxTable, m_map, 0x08);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(ItemGachaBoxTable, 0x38);
+#endif  // MS2_GMS2

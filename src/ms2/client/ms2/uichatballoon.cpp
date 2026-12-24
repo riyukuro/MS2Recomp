@@ -37,6 +37,10 @@
 #include "ms2/client/ms2/npcdatacli.h"
 #include "ms2/client/ms2/cubespawnobject.h"  // C3: CubeSpawnObject (was Unk_CbPet)
 #include "ms2/commonfiles/itemgem.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/citemoptiontable.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/pcgemequip.h"
 #include "ms2/placeholder/mypc.h"
 #include "ms2/placeholder/gfxmanager.h"
@@ -490,6 +494,7 @@ int FUN_1418fc810()
 }
 
 // @0x1418fc840
+#ifndef MS2_GMS2
 void FUN_1418fc840(MS2Ptr<ASDropdownMenu> list, int nItemId, int nSelRank)
 {
     if (list == 0)
@@ -525,6 +530,31 @@ void FUN_1418fc840(MS2Ptr<ASDropdownMenu> list, int nItemId, int nSelRank)
     list->SetSelectedIndex(nSel);
     reinterpret_cast<Unk_CbCtl*>(list.operator->())->vfunc_24(true);
 }
+#else   // MS2_GMS2
+// Lists every grade (1 to 6) that the option table allows for the item; the item row itself is not read.
+void FUN_1418fc840(MS2Ptr<ASDropdownMenu> list, int nItemId, int nSelRank)
+{
+    if (list == 0)
+        return;
+    list->ClearItems();
+    int nSel = 0;
+    for (int i = 1; i < 7; i++)
+    {
+        if (TSingleton<CItemOptionTable>::GetInstance()->IsRankAllowed(nItemId, i) == 0)
+            continue;
+        ASObj row(2);
+        row.SetWStringMember("label", TSingleton<CStringTable>::GetInstance()->GetRankName(i));
+        row.PutInt("itemRank", i);
+        if (i == nSelRank)
+            nSel = list->GetItemCount();
+        list->AddItemRow(row);
+    }
+    unsigned int nCount = list->GetItemCount();
+    list->SetMenuRowCount(nCount > 1 ? nCount : 1);
+    list->SetSelectedIndex(nSel);
+    reinterpret_cast<Unk_CbCtl*>(list.operator->())->vfunc_24(true);
+}
+#endif  // !MS2_GMS2
 
 // @0x1418fcb70
 int FUN_1418fcb70()

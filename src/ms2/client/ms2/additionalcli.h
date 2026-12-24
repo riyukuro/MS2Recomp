@@ -65,6 +65,10 @@ public:
     int IsPortraitOwner();                                    // the owner is a portrait (no effects)
     void FUN_14096db40();                                   // drop when the required skill is not running
 
+#ifdef MS2_GMS2
+    int IsEffectDisabledByState();                          // the owner is in a state which shows no effect of the row
+#endif  // MS2_GMS2
+
     int m_nCasterId;                                        // +0x18 caster object id
     unsigned m_nStartTick;                                  // +0x1c
     unsigned m_nEndTick;                                    // +0x20 (0: unlimited)

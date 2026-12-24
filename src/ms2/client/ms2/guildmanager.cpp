@@ -39,6 +39,12 @@
 #define NOMINMAX
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\guildmanager.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#include <atlcoll.h>
+// The packet dispatcher has the destructor of a message's arguments in place too.
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CStringW>::~CAtlArray
+#endif  // MS2_GMS2
 #include "guildmanager.h"
 #include "pcbase.h"
 #include "ms2/placeholder/fittingdollpc.h"
@@ -152,14 +158,16 @@ template <class T> static __forceinline T* gms2_FindDialog(int id)
     }
     return 0;
 }
-
-// The loaded value of a client constant, expanded where it is read.
-static __forceinline int gms2_ReadConstant(Common::Constants::Value<int>& value)
+// The packet dispatcher has this destructor in place at each of its handlers.
+template<> __forceinline void MS2Ptr<CGuildJoinRequestForGuild>::Release()
 {
-    if (!value.m_defined)
-        value.Error("constants is not set");
-    return value.m_value;
+    if (m_p)
+    {
+        ReleaseImpl(0);
+        m_p = 0;
+    }
 }
+template<> __forceinline MS2Ptr<CGuildJoinRequestForGuild>::~MS2Ptr() { Release(); }
 #endif  // MS2_GMS2
 class UIGuildHouseUpgradeDialog : public UIDialog { public: void FUN_140e39da0(); };
 class UIPvPGuildTeamResultDialog : public UIDialog { public: void SetVsGameResult(CInPacket* packet); };
@@ -428,13 +436,8 @@ bool CGuildManager::FUN_1413b6d10(CStringW name)
 {
     if (IsInGuild() == 1) return false;
     if (HasGuildInvite() == 1) return false;
-#ifndef MS2_GMS2
     int minLength = *GetClientConstants()->GuildNameLengthMin.Get();
     if (name.GetLength() < minLength) {
-#else   // MS2_GMS2
-    int minLength = gms2_ReadConstant(GetClientConstants()->GuildNameLengthMin);
-    if (name.GetLength() < minLength) {
-#endif  // !MS2_GMS2
         ShowSystemNotice(GetStringCommonByKey(L"s_guild_err_invalide_create_name"), 1, 1);
         return false;
     }
@@ -678,6 +681,10 @@ bool CGuildManager::CanAttend()
 }
 MS2_REPLACE_METHOD(0x1413B8460, CGuildManager, CanAttend, 211, 0x527B066B);
 
+#ifdef MS2_GMS2
+// Not exact: one sum has its operands in the other order in the image.
+#endif  // MS2_GMS2
+
 // @0x1413b8540
 bool CGuildManager::FUN_1413b8540(int amount)
 {
@@ -723,7 +730,6 @@ bool CGuildManager::FUN_1413b8540(int amount)
 }
 MS2_REPLACE_METHOD(0x1413B8540, CGuildManager, FUN_1413b8540, 1331, 0xDB077540);
 
-#ifndef MS2_GMS2
 // @0x1413b8a80
 void CGuildManager::SendGuildMode65(CString text)
 {
@@ -744,7 +750,8 @@ void CGuildManager::SendGuildMode65(CString text)
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x1413B8A80, CGuildManager, SendGuildMode65, 439, 0x2A0F3618);
-#else   // MS2_GMS2
+
+#ifdef MS2_GMS2
 // @gms 0x140a96af0 ?SendExtendCapacity@CGuildManager@@QEAAXXZ
 void CGuildManager::SendExtendCapacity()
 {
@@ -757,7 +764,7 @@ void CGuildManager::SendExtendCapacity()
     packet.WriteUInt8(0x40);
     FUN_140710590(packet);
 }
-#endif  // !MS2_GMS2
+#endif  // MS2_GMS2
 
 // @0x1413b8c40
 void CGuildManager::SendGuildMode67(int index, CGuildGrade grade)
@@ -1158,6 +1165,10 @@ void CGuildManager::FUN_1413bb000(Unk_GuildNpcKind kind)
     SendPacketThrottled(&packet, 0x72 /*GMS2 0x6f*/, 1000);
 }
 MS2_REPLACE_METHOD(0x1413BB000, CGuildManager, FUN_1413bb000, 1152, 0xB931FFA8);
+
+#ifdef MS2_GMS2
+// Not exact: two registers are swapped in the image.
+#endif  // MS2_GMS2
 
 // @0x1413bb490
 bool CGuildManager::FUN_1413bb490(ItemEntity& item, const CStringW& receiver)
@@ -3010,6 +3021,17 @@ void CGuildManager::OnPacketPvpSeasonHistory(CInPacket& packet)
 }
 MS2_REPLACE_METHOD(0x1413C51C0, CGuildManager, OnPacketPvpSeasonHistory, 398, 0xC969639A);
 
+#ifdef MS2_GMS2
+// The formatter in place: after so many handlers in the dispatcher the compiler would call it.
+template <FMT_GEN(1, FMT_MAKE_TEMPLATE_ARG)>
+__forceinline CStringW gms2_FormatStringId(int arg1, FMT_GEN(1, FMT_MAKE_ARG))
+{
+    const fmt::internal::ArgArray<1>::Type array = {FMT_GEN(1, FMT_MAKE_REF_wchar_t)};
+    return FUN_14028dee0(arg1, fmt::ArgList(fmt::internal::make_type(FMT_GEN(1, FMT_MAKE_REF2)), array));
+}
+#define FormatStringId gms2_FormatStringId
+#endif  // MS2_GMS2
+
 // @0x1413c5360
 void CGuildManager::FUN_1413c5360(CInPacket& packet)
 {
@@ -3055,6 +3077,10 @@ void CGuildManager::OnPacketJoinRequestAnswer(CInPacket& packet)
     }
 }
 MS2_REPLACE_METHOD(0x1413C5520, CGuildManager, OnPacketJoinRequestAnswer, 354, 0x86489381);
+
+#ifdef MS2_GMS2
+#undef FormatStringId
+#endif  // MS2_GMS2
 
 // The join requests sent to this guild.
 // @0x1413c5690
@@ -3138,15 +3164,21 @@ void CGuildManager::OnPacketStorageGiftResult(CInPacket& packet)
         CStringW receiver = packet.ReadUnicodeString();
         FUN_1412751b0(FUN_14028dfa0<CStringW>(CStringW(L"s_guild_storage_gift"), receiver), 0xd);
     } else if (result == 0x36) {
-#ifndef MS2_GMS2
         int period = *GetClientConstants()->guildStorageGiftNeedPeriod.Get();
-#else   // MS2_GMS2
-        int period = gms2_ReadConstant(GetClientConstants()->guildStorageGiftNeedPeriod);
-#endif  // !MS2_GMS2
         ShowSystemNotice(FUN_14028dfa0<int>(L"s_guild_storage_not_enough_gift_need_period", period), 1, 1);
     }
 }
 MS2_REPLACE_METHOD(0x1413C5C00, CGuildManager, OnPacketStorageGiftResult, 430, 0xA019B758);
+
+#ifdef MS2_GMS2
+// The history record as this unit clears it: the second number in two halves, as the stores of the image show.
+struct gms2_GuildHist {
+    __int64 a=0;
+    int bLow=0;
+    int bHigh=0;
+    CStringW text=L"";
+};
+#endif  // MS2_GMS2
 
 // The guild storage history list (sent when the storage window opens).
 // @0x1413c5dc0
@@ -3160,13 +3192,17 @@ void CGuildManager::OnPacketStorageHistory(CInPacket& packet)
         int count = packet.ReadInt32();
         for (int i = 0; i < count; i++) {
             ItemEntity item;
-            Unk_GuildHist from;
-            Unk_GuildHist to;
+            Unk_GuildHist /*GMS2 gms2_GuildHist*/ from;
+            Unk_GuildHist /*GMS2 gms2_GuildHist*/ to;
             reinterpret_cast<Unk_GFRecord*>(&from)->FUN_1404c5be0(&static_cast<CInputStream&>(packet));
             reinterpret_cast<Unk_GFRecord*>(&to)->FUN_1404c5be0(&static_cast<CInputStream&>(packet));
             item.Read(reinterpret_cast<Unk_GiftInput&>(static_cast<CInputStream&>(packet)));
             __int64 time = packet.ReadInt64();
+#ifndef MS2_GMS2
             AddStorageHistory(&from, &to, &item, time);
+#else   // MS2_GMS2
+            AddStorageHistory(reinterpret_cast<Unk_GuildHist*>(&from), reinterpret_cast<Unk_GuildHist*>(&to), &item, time);
+#endif  // !MS2_GMS2
         }
         if (UIGuildDialog* dialog = ((class UIGuildDialog*)FindGuildDialog(0x4e4f)))
             dialog->UpdateStorageHistory();

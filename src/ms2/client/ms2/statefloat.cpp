@@ -46,6 +46,10 @@ public:
     MS2_SF_SLOTS(55, 56, 57, 58, 59) MS2_SF_SLOTS(60, 61, 62, 63, 64)
 #undef MS2_SF_SLOTS
     virtual void vfunc_65(); virtual void vfunc_66(); virtual void vfunc_67();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_65();
+#endif  // MS2_GMS2
     virtual bool vfunc_68(Vector3 kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
     // 0x141674b60 local dir -> world dir: C3: PCBase::CalcMoveDirectionNoYaw (pcbase.h)
 };
@@ -146,7 +150,11 @@ Vector3 StateFloat::FUN_1417c85d0(Vector3 kMove, double fTime)
         float fDelta = (float)((double)fVel * fTime);
         kMove.z = kMove.z + std::max<float>(fDelta, fMin);
     }
+#ifndef MS2_GMS2
     FUN_1410a77e0((class CGuideObject*)(m_pOwner), fVel);
+#else   // MS2_GMS2
+    m_pOwner->m_fBF0 = fVel;
+#endif  // !MS2_GMS2
     return kMove;
 }
 MS2_REPLACE_METHOD(0x1417C85D0, StateFloat, FUN_1417c85d0, 734, 0x741C31B6);

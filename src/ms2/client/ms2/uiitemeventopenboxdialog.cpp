@@ -172,8 +172,12 @@ void UIItemEventOpenBoxDialog::FUN_140e48050()
     if (spCtx->m_fieldID != nFieldId)
         return;
     CMsTime now(GetServerTime());
+#ifndef MS2_GMS2
     int nYmd = now.GetYear() * 10000;
     int nYm = nYmd + now.GetMonth() * 100;
+#else   // MS2_GMS2
+    int nYm = (now.GetYear() * 100 + now.GetMonth()) * 100;
+#endif  // !MS2_GMS2
     int nToday = nYm + now.GetDay();
     int nZero = 0;
     int nLast = g_attendTable.GetValue(0x578, spCtx->m_3c, nZero);
@@ -237,7 +241,12 @@ CString UIItemEventOpenBoxDialog::BindBoxItem(unsigned nItemId)
     CString strKey;
     strKey.Format("%s_%d", (const char*)GetTypeName(), nItemId);
     MS2Ptr<CItem> spItem(new CItem);
-    if (spItem->FUN_140523c40(nItemId, GetItemRank /*GMS2 gms2_GetItemRankRaw*/(nItemId), 0) == 0)
+#ifndef MS2_GMS2
+    if (spItem->FUN_140523c40(nItemId, GetItemRank(nItemId), 0) == 0)
+#else   // MS2_GMS2
+    CItem* pItem = spItem.get();
+    if (pItem->FUN_140523c40(nItemId, gms2_GetItemRankRaw(nItemId), 0) == 0)
+#endif  // !MS2_GMS2
         return "";
     CreateItemInfoSlot(strKey, MS2Ptr<CItem>(spItem), 0, 0, 0);
     m_1e8 = strKey;

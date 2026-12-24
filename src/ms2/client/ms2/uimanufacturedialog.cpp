@@ -118,6 +118,10 @@ CStringW GetStringCommon(int nStringId);
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 template <class A, class B> CStringW FormatStringId(int nId, const A& a, const B& b);
 int GetItemRank(int nItemId);                                 // default rarity of an item
+
+#ifdef MS2_GMS2
+int IsEquipItemId(int nItemId);
+#endif  // MS2_GMS2
     // the experience of one affinity grade
 void* GetGameRule();
 __int64 GetServerTime();                                        // the server time
@@ -655,10 +659,14 @@ void UIManufactureDialog::SelectItem()
                 continue;
             int nIngItem = spIngredient->GetItemId();
             int nGroup = spIngredient->GetItemStringId();
+#ifndef MS2_GMS2
             MS2Ptr<CItemData> spData = FUN_14053f870(nIngItem);
             if (spData == 0)
                 continue;
             int nIngRarity = spData->FUN_14053cbc0() ? spIngredient->field04 : GetItemRank(nIngItem);
+#else   // MS2_GMS2
+            int nIngRarity = IsEquipItemId(nIngItem) ? spIngredient->field04 : GetItemRank(nIngItem);
+#endif  // !MS2_GMS2
             unsigned nNeeded = ((CGameRule*)GetGameRule())->FUN_14047b860(reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pPlayer)->GetEquipment())->GetAbilityRate((SAType)0x3f), spIngredient->count);
             MS2Ptr<CItem> spIngItem(new CItem());
             if (spIngItem->FUN_14052b130(nIngItem, nIngRarity, 0))
@@ -702,12 +710,12 @@ void UIManufactureDialog::SelectItem()
             if (nResult != 0)
             {
                 int nOne = 1;
-                strMesoCount = FUN_14028dee0_wc(0x7ad, nCode, L"", nOne);
+                strMesoCount = FUN_14028dee0_wc(0x7ad /*GMS2 0x7c7*/, nCode, L"", nOne);
             }
             else
             {
                 int nOne = 1;
-                strMesoCount = FUN_14028dee0_wc(0x7ae, nCode, L"", nOne);
+                strMesoCount = FUN_14028dee0_wc(0x7ae /*GMS2 0x7c8*/, nCode, L"", nOne);
             }
             m_30->Invoke("workbench", nRow, CStringW(strMesoCount), CStringW(strMesoText));
         }

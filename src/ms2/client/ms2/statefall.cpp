@@ -45,7 +45,7 @@ class Unk_FallScale { public: };
 class Unk_FallConsts
 {
 public:
-    char m_pad[0x48e8];
+    char m_pad[0x48e8 /*GMS2 0x4fa0*/];
     Unk_FallScale m_scale;
 };
 #ifndef MS2_GMS2

@@ -42,6 +42,10 @@ MS2_EMIT_CRT_MEMMOVE_S();
 #include "ms2/placeholder/cstringtable.h"
 #include "ms2/client/ms2/uiservice.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local views of exe types ----
 
 // The group tab bar of the movie is an ASButtonBar (ctor 0x1422e2cd0, 0x88 bytes; asbuttonbar.h).
@@ -313,7 +317,11 @@ int UIDailyMissionDialog::FUN_140bffff0()
     Unk_DmActor* pPlayer = static_cast<Unk_DmActor*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pPlayer == 0)
         return 0;
+#ifndef MS2_GMS2
     return pPlayer->vfunc_78() >= 1;
+#else   // MS2_GMS2
+    return pPlayer->vfunc_78() >= Client::Constants::GetInstance()->DailyMissionRequireLevel.Read();
+#endif  // !MS2_GMS2
 }
 
 // Request the reward of a finished quest.

@@ -187,6 +187,7 @@ void StateNurturing::vfunc_4(StateData* pData)
             pBar->StartCasting((ICastingEventListener*)this, (const Unk_CastingParam*)&kInfo);
         }
     }
+#ifndef MS2_GMS2
     if (pPC)
     {
         m_spTarget = 0;
@@ -227,6 +228,15 @@ void StateNurturing::vfunc_4(StateData* pData)
     }
     if (pRider)
         SendFunctionCubeMode4();
+#else   // MS2_GMS2
+    MS2Ptr<CNurturingCubeObject> spTarget = FindNearestUsableCube();
+    if (spTarget)
+    {
+        efd::SmartPointer<CubeSpawnObject> spPet = spTarget->GetValue();
+        if (spPet)
+            spPet->vfunc_59(0x19, 0, m_n10, 0);
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140AC09E0, StateNurturing, vfunc_4, 1311, 0xC5A62994);
 
@@ -256,7 +266,7 @@ void StateNurturing::vfunc_5(int n)
     if (pPC)
     {
         pPC->vfunc_23(0);
-        MS2Ptr<CNurturingCubeObject> spTarget = m_spTarget;
+        MS2Ptr<CNurturingCubeObject> spTarget = m_spTarget /*GMS2 FindNearestUsableCube()*/;
         if (spTarget)
         {
             efd::SmartPointer<CubeSpawnObject> spPet = spTarget->GetValue();
@@ -281,8 +291,32 @@ void StateNurturing::vfunc_3(double fTime)
             UICastingBar* pBar = GetCastingBar(0x4e72);
             if (pBar)
                 pBar->FUN_1418e1390();
+#ifndef MS2_GMS2
             SendFunctionCubeMode5();
         }
+#else   // MS2_GMS2
+            // One request (kind 4) for each usable cube in reach, sent when the cast is over; no lists and no kind 5.
+            ATL::CAtlArray<MS2Ptr<CNurturingCubeObject> > aCubes;
+            GetFunctionCubeService()->CollectNurturingCubes(aCubes);
+            for (size_t i = 0; i < aCubes.GetCount(); i++)
+            {
+                if (!aCubes[i]->FUN_14122bda0())
+                    continue;
+                float fDist = (reinterpret_cast<Unk_NuPos*>(m_pOwner)->vfunc_18() - aCubes[i]->GetPosition()).Length();
+                if (fDist > *static_cast<Client::Constants*>(GetClientConstants())->NurturingInteractionDistance.Get())
+                    continue;
+                if (FUN_1408a1360(reinterpret_cast<Unk_NuPos*>(pRider)->vfunc_18(), aCubes[i]->GetPosition()) == 0)
+                    continue;
+                Unk_FcUseInfo kInfo;
+                kInfo.m_strId = aCubes[i]->GetId();
+                kInfo.m_nCount = 1;
+                COutPacket kPacket(static_cast<int>(SendOp::FunctionCube), 0);
+                kPacket.WriteUInt8(4);
+                FUN_1401fc610((unsigned char*)(&kInfo), *(class COutputStream*)(&kPacket));
+                FUN_140710590(kPacket);
+            }
+        }
+#endif  // !MS2_GMS2
         m_pOwner->vfunc_59(1, 0, 0, 0);
     }
 }
@@ -379,6 +413,7 @@ MS2Ptr<CNurturingCubeObject> StateNurturing::FindNearestUsableCube()
 }
 MS2_REPLACE_METHOD(0x140AC1650, StateNurturing, FindNearestUsableCube, 723, 0xEE67D063);
 
+#ifndef MS2_GMS2
 // @0x140ac1930
 void StateNurturing::SendFunctionCubeMode4()
 {
@@ -419,6 +454,7 @@ void StateNurturing::SendFunctionCubeMode5()
     FUN_140710590(kPacket);
 }
 MS2_REPLACE_METHOD(0x140AC1A70, StateNurturing, SendFunctionCubeMode5, 437, 0x753987F1);
+#endif  // !MS2_GMS2
 
 // ---- StateInterActionSpawnObject ----
 

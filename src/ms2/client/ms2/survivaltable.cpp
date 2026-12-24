@@ -31,7 +31,7 @@ void FUN_14028fd90(Unk_XmlElement* pParent, const char* pszName, const char* psz
 CString GetXmlPath(const CString& strDir, const CString& strFile);
 class CLogString* GetLogString();
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
-template <class T, class U> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&, const U&);
+MS2_GMS2_LOG2(Unk_SurvivalLog2, class CLogString)
 int Parse_14021b730(const CString& str);      // the kind of a skin from its "type"
 class Unk_140166410* FUN_140166410();         // the CFeatureManager instance
 __time64_t GetSurvivalServerTime();           // the main system's server time, 0 without one
@@ -49,8 +49,26 @@ static inline TiXmlElement* Next(TiXmlElement* pNode, const char* pszName)
     return (TiXmlElement*)((Unk_XmlNode*)pNode)->NextSibling(pszName);
 }
 
+// The first list of a "genderItem" row is read by an expanded copy of XmlTokenList.
+static __forceinline int ReadIdList(TiXmlElement* pNode, const char* pszName, std::vector<unsigned>& rOut)
+{
+    CString str;
+    int nRead = XmlGetAttr(pNode, pszName, str);
+    if (nRead == 0)
+    {
+        int nPos = 0;
+        CString strToken = str.Tokenize(",", nPos);
+        while (!strToken.IsEmpty())
+        {
+            rOut.push_back(atoi(strToken));
+            strToken = str.Tokenize(",", nPos);
+        }
+    }
+    return nRead;
+}
+
 // a list attribute: "a,b"
-template <class T> inline int XmlGetAttr(TiXmlElement* pNode, const char* pszName, std::vector<T>& rOut)
+template <class C> int XmlTokenList(TiXmlElement* pNode, const char* pszName, C& rOut)
 {
     CString str;
     int nRead = XmlGetAttr(pNode, pszName, str);
@@ -60,7 +78,7 @@ template <class T> inline int XmlGetAttr(TiXmlElement* pNode, const char* pszNam
     CString strToken = str.Tokenize(",", nPos);
     while (!strToken.IsEmpty())
     {
-        rOut.push_back((T)atoi(strToken));
+        rOut.push_back(atoi(strToken));
         strToken = str.Tokenize(",", nPos);
     }
     return nRead;
@@ -72,27 +90,24 @@ bool CSurvivalTable::s_bInit;
 bool CSurvivalReward::Load(TiXmlElement* pNode)
 {
     XmlGetAttr(pNode, "level", m_nLevel);
-    for (int i = 1; i < 4; ++i)
+    for (int i = 1; i <= 3; ++i)
     {
         ItemEntity item;
         CString strId = Unk_SocketFormat("rewardItemID{0}", i);
         CString strRank = Unk_SocketFormat("rewardItemRank{0}", i);
         CString strCount = Unk_SocketFormat("rewardItemCount{0}", i);
-        unsigned nId = 0;
         int nRank = 0;
-        int nCount = 0;
-        XmlGetAttr(pNode, strId, nId);
+        XmlGetAttr(pNode, strId, item.m_itemId);
         XmlGetAttr(pNode, strRank, nRank);
-        XmlGetAttr(pNode, strCount, nCount);
-        item.m_itemId = nId;
+        XmlGetAttr(pNode, strCount, item.m_count);
         item.m_rank = nRank;
-        item.m_count = nCount;
-        if (nId != 0)
+        if (item.m_itemId != 0)
             m_items.push_back(item);
     }
     return true;
 }
 
+// not exact: one cleanup tail for all branches in the image
 // @gms 0x1404891b0 ?Load@CSurvivalPassReward@@QEAA_NPEAVTiXmlElement@@@Z
 bool CSurvivalPassReward::Load(TiXmlElement* pNode)
 {
@@ -101,37 +116,55 @@ bool CSurvivalPassReward::Load(TiXmlElement* pNode)
     XmlGetAttr(pNode, "isSpecial", m_bSpecial);
     for (int i = 1; i <= 2; ++i)
     {
-        CString strType;
+        Entry entry;
         CString strTypeName = Unk_SocketFormat("type{0}", i);
         CString strIdName = Unk_SocketFormat("id{0}", i);
         CString strValueName = Unk_SocketFormat("value{0}", i);
         CString strCountName = Unk_SocketFormat("count{0}", i);
+        CString strType;
         XmlGetAttr(pNode, strTypeName, strType);
-        if (strType == "item" || strType == "additionalEffect")
-        {
-            Entry entry;
-            entry.m_nKind = strType == "item" ? KIND_ITEM : KIND_EFFECT;
-            XmlGetAttr(pNode, strIdName, entry.m_nId);
-            XmlGetAttr(pNode, strValueName, entry.m_nValue);
-            XmlGetAttr(pNode, strCountName, entry.m_nCount);
-            m_entries.push_back(entry);
-        }
+        if (strType == "item")
+            entry.m_nKind = KIND_ITEM;
         else if (strType == "genderItem")
         {
-            std::vector<unsigned> ids;
-            std::vector<int> values, counts;
-            XmlGetAttr(pNode, strIdName, ids);
-            XmlGetAttr(pNode, strValueName, values);
-            XmlGetAttr(pNode, strCountName, counts);
+            entry.m_nKind = KIND_GENDER_ITEM;
+            std::vector<unsigned> ids, values, counts;
+            ReadIdList(pNode, strIdName, ids);
+            XmlTokenList(pNode, strValueName, values);
+            XmlTokenList(pNode, strCountName, counts);
             if (ids.size() < 2 || values.size() < 2 || counts.size() < 2)
-                return true;
-            m_entries.push_back(Entry(KIND_GENDER_ITEM, ids[0], values[0], counts[0], 0));
-            m_entries.push_back(Entry(KIND_GENDER_ITEM, ids[1], values[1], counts[1], 1));
+                continue;
+            {
+                Entry male;
+                male.m_nKind = KIND_GENDER_ITEM;
+                male.m_nId = ids[0];
+                male.m_nValue = values[0];
+                male.m_nCount = counts[0];
+                male.m_nGender = 0;
+                m_entries.push_back(male);
+                Entry female;
+                female.m_nKind = KIND_GENDER_ITEM;
+                female.m_nId = ids[1];
+                female.m_nValue = values[1];
+                female.m_nCount = counts[1];
+                female.m_nGender = 1;
+                m_entries.push_back(female);
+            }
+            continue;
         }
+        else if (strType == "additionalEffect")
+            entry.m_nKind = KIND_EFFECT;
+        else
+            continue;
+        XmlGetAttr(pNode, strIdName, entry.m_nId);
+        XmlGetAttr(pNode, strValueName, entry.m_nValue);
+        XmlGetAttr(pNode, strCountName, entry.m_nCount);
+        m_entries.push_back(entry);
     }
     return true;
 }
 
+// not exact: one register
 // @gms 0x1404898b0 ?Add@CSurvivalPassRewardContainer@@QEAA_NV?$MS2SvrPtr@VCSurvivalPassReward@@@@@Z
 bool CSurvivalPassRewardContainer::Add(RewardPtr spReward)
 {
@@ -143,7 +176,9 @@ bool CSurvivalPassRewardContainer::Add(RewardPtr spReward)
         const CSurvivalPassReward::Entry& entry = spReward->m_entries[i];
         if (entry.m_nKind == CSurvivalPassReward::KIND_EFFECT)
         {
-            SurvivalPassEffect effect(entry.m_nId, (unsigned short)entry.m_nValue);
+            SurvivalPassEffect effect;
+            effect.m_nId = entry.m_nId;
+            effect.m_nLevel = (unsigned short)entry.m_nValue;
             m_effects[(unsigned short)spReward->m_nLevel].push_back(effect);
         }
     }
@@ -192,10 +227,10 @@ CSurvivalTable::LevelTablePtr CSurvivalTable::GetLevelTable(unsigned nId)
 // @gms 0x140489f50 ?GetLevelData@CSurvivalTable@@QEAA?AV?$MS2SvrPtr@VCSurvivalLevelData@@@@IG@Z
 CSurvivalTable::LevelDataPtr CSurvivalTable::GetLevelData(unsigned nId, unsigned short nLevel)
 {
-    LevelTablePtr spTable(0);
-    if (!m_levelTables.Lookup(nId, spTable) || !spTable)
-        return LevelDataPtr(0);
     LevelDataPtr p(0);
+    LevelTablePtr spTable = GetLevelTable(nId);
+    if (!spTable)
+        return p;
     spTable->m_levels.Lookup(nLevel, p);
     return p;
 }
@@ -257,24 +292,26 @@ CSurvivalTable::PassRewardPtr CSurvivalTable::GetPaidPassReward(int nRewardId, u
 std::vector<SurvivalPassEffect> CSurvivalTable::GetPassEffects(int nRewardId, unsigned short nLevel, unsigned short nPaidLevel)
 {
     std::vector<SurvivalPassEffect> effects;
-    PassMap::iterator it = m_passRewards.find(nRewardId);
-    if (it != m_passRewards.end())
+    if (m_passRewards.find(nRewardId) != m_passRewards.end())
     {
-        PassContainerPtr spRewards = it->second;
+        PassContainerPtr spRewards = m_passRewards[nRewardId];
         if (spRewards)
         {
-            for (CSurvivalPassRewardContainer::EffectMap::iterator i = spRewards->m_effects.begin(); i != spRewards->m_effects.upper_bound(nLevel); ++i)
+            CSurvivalPassRewardContainer::EffectMap::iterator i = spRewards->m_effects.begin();
+            CSurvivalPassRewardContainer::EffectMap::iterator iEnd = spRewards->m_effects.upper_bound(nLevel);
+            for (; i != iEnd; ++i)
                 for (auto& effect : i->second)
                     effects.push_back(effect);
         }
     }
-    it = m_paidPassRewards.find(nRewardId);
-    if (it != m_paidPassRewards.end())
+    if (m_paidPassRewards.find(nRewardId) != m_paidPassRewards.end())
     {
-        PassContainerPtr spRewards = it->second;
+        PassContainerPtr spRewards = m_paidPassRewards[nRewardId];
         if (spRewards)
         {
-            for (CSurvivalPassRewardContainer::EffectMap::iterator i = spRewards->m_effects.begin(); i != spRewards->m_effects.upper_bound(nPaidLevel); ++i)
+            CSurvivalPassRewardContainer::EffectMap::iterator i = spRewards->m_effects.begin();
+            CSurvivalPassRewardContainer::EffectMap::iterator iEnd = spRewards->m_effects.upper_bound(nPaidLevel);
+            for (; i != iEnd; ++i)
                 for (auto& effect : i->second)
                     effects.push_back(effect);
         }
@@ -342,14 +379,12 @@ CSurvivalTable::PeriodPtr CSurvivalTable::GetPeriodById(unsigned nId)
 // @gms 0x14048ab60 ?GetSkin@CSurvivalTable@@QEAA?AV?$MS2SvrPtr@VCSurvivalSkinData@@@@HH@Z
 CSurvivalTable::SkinPtr CSurvivalTable::GetSkin(int nKind, int nId)
 {
-    if (nKind < SKIN_KINDS)
-    {
-        SkinMap& skins = m_skins[nKind];
-        SkinPtr p(0);
-        if (skins.Lookup(nId, p))
-            return p;
-    }
-    return SkinPtr(0);
+    if (nKind >= SKIN_KINDS)
+        return SkinPtr(0);
+    SkinPtr p(0);
+    if (!m_skins[nKind].Lookup(nId, p))
+        return SkinPtr(0);
+    return p;
 }
 
 // @gms 0x14048ac20 ?GetSkins@CSurvivalTable@@QEAA_NHAEAV?$vector@V?$MS2SvrPtr@VCSurvivalSkinData@@@@V?$allocator@V?$MS2SvrPtr@VCSurvivalSkinData@@@@@std@@@std@@@Z
@@ -389,7 +424,11 @@ bool CSurvivalTable::LoadLevels()
         __int64 nReqExp = _I64_MAX;
         if (XmlGetAttr(pNode, "reqExp", nReqExp) != 0)
             Unk_AchieveLog(GetLogString(), 1, 0x13, L"[Isn't survival EXP level : {0}]", nLevel);
-        LevelDataPtr spData(new CSurvivalLevelData(nId, (unsigned short)nLevel, nReqExp, nGrade));
+        CSurvivalLevelData* pData = new CSurvivalLevelData;
+        pData->m_nId = nId;
+        pData->m_nLevel = (unsigned short)nLevel;
+        pData->m_nReqExp = nReqExp;
+        pData->m_nGrade = nGrade;
         LevelTablePtr spTable(0);
         m_levelTables.Lookup(nId, spTable);
         if (!spTable)
@@ -397,13 +436,12 @@ bool CSurvivalTable::LoadLevels()
             spTable = new CSurvivalLevelTable;
             m_levelTables.SetAt(nId, spTable);
         }
-        spTable->m_levels.SetAt((unsigned short)nLevel, spData);
-        unsigned short nMax = (unsigned short)spTable->m_nMaxLevel;
-        if (nMax == 0 && nLevel != 1)
-            Unk_AchieveLog(GetLogString(), 1, 0x13, L"[survival level must start at 1 : id:{0} level:{1}]", nId, nLevel);
-        if (nMax != 0 && nMax + 1 != nLevel)
-            Unk_AchieveLog(GetLogString(), 1, 0x13, L"[survival level is not continuous : id:{0} level:{1}]", nId, nLevel);
-        if (nMax < nLevel)
+        spTable->m_levels.SetAt((unsigned short)nLevel, pData);
+        if (spTable->m_nMaxLevel == 0 && nLevel != 1)
+            Unk_SurvivalLog2(GetLogString(), 1, 0x13, L"[survival level must start at 1 : id:{0} level:{1}]", nId, nLevel);
+        if (spTable->m_nMaxLevel != 0 && spTable->m_nMaxLevel + 1 != nLevel)
+            Unk_SurvivalLog2(GetLogString(), 1, 0x13, L"[survival level is not continuous : id:{0} level:{1}]", nId, nLevel);
+        if (spTable->m_nMaxLevel < nLevel)
             spTable->m_nMaxLevel = (unsigned short)nLevel;
     }
     return true;
@@ -458,31 +496,33 @@ bool CSurvivalTable::LoadPassRewards()
         }
         std::vector<Unk_XmlElement*> nodes;
         FUN_14028fd90((Unk_XmlElement*)pRoot, "survivalPassReward", "id", "level", nodes);
-        for (auto pNode : nodes)
+        for each (auto pNode in nodes)
         {
             if (pNode == 0)
                 continue;
             PassRewardPtr spReward(new CSurvivalPassReward);
-            if (!spReward->Load((TiXmlElement*)pNode))
-                continue;
-            int nId = spReward->m_nId;
-            PassContainerPtr spRewards(0);
-            if (i == 0)
+            if (spReward->Load((TiXmlElement*)pNode))
             {
-                if (m_passRewards.find(nId) == m_passRewards.end())
-                    m_passRewards.insert(std::make_pair(nId, PassContainerPtr(new CSurvivalPassRewardContainer)));
-                spRewards = m_passRewards[nId];
+                int nId = spReward->m_nId;
+                PassContainerPtr spRewards(0);
+                if (i == 0)
+                {
+                    if (m_passRewards.find(nId) == m_passRewards.end())
+                        m_passRewards.insert(std::make_pair(nId, new CSurvivalPassRewardContainer));
+                    spRewards = m_passRewards[nId];
+                }
+                else if (i == 1)
+                {
+                    if (m_paidPassRewards.find(nId) == m_paidPassRewards.end())
+                        m_paidPassRewards.insert(std::make_pair(nId, new CSurvivalPassRewardContainer));
+                    spRewards = m_paidPassRewards[nId];
+                }
+                if (!spRewards)
+                    continue;
+                spRewards->Add(spReward);
+                unsigned short nLevel = (unsigned short)spReward->m_nLevel;
+                m_nMaxRewardLevel = m_nMaxRewardLevel < nLevel ? nLevel : m_nMaxRewardLevel;
             }
-            else if (i == 1)
-            {
-                if (m_paidPassRewards.find(nId) == m_paidPassRewards.end())
-                    m_paidPassRewards.insert(std::make_pair(nId, PassContainerPtr(new CSurvivalPassRewardContainer)));
-                spRewards = m_paidPassRewards[nId];
-            }
-            if (!spRewards)
-                continue;
-            spRewards->Add(spReward);
-            m_nMaxRewardLevel = max(m_nMaxRewardLevel, (unsigned short)spReward->m_nLevel);
         }
     }
     return true;
@@ -528,6 +568,14 @@ bool CSurvivalTable::LoadPeriods()
     return true;
 }
 
+static __forceinline int ReadSkinKind(TiXmlElement* pNode)
+{
+    CString strType;
+    if (XmlGetAttr(pNode, "type", strType) != 0)
+        return CSurvivalTable::SKIN_KINDS;
+    return Parse_14021b730(strType);
+}
+
 // @gms 0x14048c2c0 ?LoadSkins@CSurvivalTable@@AEAA_NXZ
 bool CSurvivalTable::LoadSkins()
 {
@@ -543,19 +591,13 @@ bool CSurvivalTable::LoadSkins()
     }
     std::vector<Unk_XmlElement*> nodes;
     FUN_14028faa0((Unk_XmlElement*)pRoot, "skinInfo", "id", nodes);
-    for (auto pElement : nodes)
+    for each (auto pElement in nodes)
     {
         TiXmlElement* pNode = (TiXmlElement*)pElement;
         if (pNode == 0)
             continue;
         SkinPtr spSkin(new CSurvivalSkinData);
-        int nKind;
-        {
-            CString strType;
-            if (XmlGetAttr(pNode, "type", strType) != 0)
-                continue;
-            nKind = Parse_14021b730(strType);
-        }
+        int nKind = ReadSkinKind(pNode);
         if (nKind >= SKIN_KINDS)
             continue;
         XmlGetAttr(pNode, "id", spSkin->m_nId);

@@ -57,7 +57,11 @@ public:
     SkillMotionData* GetMotionData();                       // the motion
     SkillAttackData* GetAttackData();                       // the attack
     int FUN_141759090();                                    // whether the attack exists
+#ifndef MS2_GMS2
     const CString& GetArrowEffect();                         // the arrow effect of an arrow attack
+#else   // MS2_GMS2
+    CString GetArrowEffect();                                // 0x140c356c0 the arrow effect of the attack
+#endif  // !MS2_GMS2
     unsigned GetSkillId();                               // the skill id
     unsigned short FUN_141758fe0();                         // the skill level
     int GetStartTick();                                    // the start tick
@@ -131,6 +135,10 @@ public:
     __int64 FUN_1417599c0();                                // the request's +0x40
     __int64 GetCooldownKey();                                // the cooldown key of the motion
     bool FUN_141759a50();                                   // the motion's flag +0xa0
+
+#ifdef MS2_GMS2
+    bool IgnoresOptimalHideEndEffect();                     // the same of the end effect
+#endif  // MS2_GMS2
     float FUN_141759ad0();                                  // the default cooldown of a plain cast
     float FUN_141759b60(double dDelta);                     // the share of the cooldown of the elapsed duration
     float FUN_141759d20(double dDelta, float fRate);        // the share of fRate % of the elapsed duration
@@ -265,7 +273,7 @@ public:
     virtual int gms_vfunc_10();                             // 1
     virtual int GetAttackMaterial();
     virtual int vfunc_1();
-    virtual unsigned __int64 GetDamageCount();
+    virtual unsigned int GetDamageCount();
     virtual int GetDamageType(int nIndex, int& nType);
 #endif  // !MS2_GMS2
     int Init(unsigned long long nTagId, unsigned long long nTagSub, int nOwnerId, int nCasterId, int nSkillId,

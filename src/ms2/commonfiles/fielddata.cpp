@@ -362,6 +362,16 @@ ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;
 enum Unk_FieldPropertyTag { Unk_FieldTag_NoTombAnimation, Unk_FieldTag_Count };
 ATL::CAtlMap<CStringA,Unk_FieldPropertyTag,ATL::CStringElementTraits<CStringA> > s_propertyTagNames;   // <property propertyTags> name to bit
 static CCacheData s_spawnCache;
+// Three of the functions below call these two members, the others have them expanded.
+struct Unk_FieldSpawnCalls : public Unk_FieldSpawnMap
+{
+    __declspec(noinline) POSITION GetHeadPosition() const { return Unk_FieldSpawnMap::GetHeadPosition(); }
+    __declspec(noinline) POSITION SetAt(int nKey, const TPtr<CFieldSpawnTag>& pTag) { return Unk_FieldSpawnMap::SetAt(nKey, pTag); }
+};
+struct Unk_FieldSpawnPairs : public ATL::CAtlArray<Unk_FieldSpawnPair>
+{
+    __declspec(noinline) size_t Add(const Unk_FieldSpawnPair& kPair) { return ATL::CAtlArray<Unk_FieldSpawnPair>::Add(kPair); }
+};
 #endif  // !MS2_GMS2
 void LoadMapSpawnTag();
 int XmlGetShortList(TiXmlElement*,const char*,std::vector<short>&);
@@ -389,12 +399,7 @@ TPtr<CFieldSpawnTag> GetOrCreateSpawnTag(int mapCode,int spawnId)
     LoadMapSpawnTag();
     TPtr<CFieldSpawnTag> tag;
     Unk_FieldSpawnMapPtr entries;
-#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
-#else   // MS2_GMS2
-    {
-        Unk_CriticalSectionLock lock(s_spawnLock,1);
-#endif  // !MS2_GMS2
         if (!s_spawnTags.Lookup(mapCode,entries)) {
             Unk_FieldSpawnMapPtr created(Unk_SocketNew(0));
             s_spawnTags.SetAt(mapCode,created);
@@ -404,7 +409,7 @@ TPtr<CFieldSpawnTag> GetOrCreateSpawnTag(int mapCode,int spawnId)
             tag=new CFieldSpawnTag;
             tag->mapCode=mapCode;
             tag->spawnPointId=spawnId;
-            entries->SetAt(spawnId,tag);
+            entries /*GMS2 static_cast<Unk_FieldSpawnCalls*>(entries.operator->())*/->SetAt(spawnId,tag);
         }
     }
     return tag;
@@ -414,12 +419,7 @@ void FUN_140372ab0(int mapCode,int spawnId,ATL::CAtlArray<Unk_FieldSpawnPair>& o
 {
     LoadMapSpawnTag();
     Unk_FieldSpawnMapPtr entries;
-#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
-#else   // MS2_GMS2
-    {
-        Unk_CriticalSectionLock lock(s_spawnLock,1);
-#endif  // !MS2_GMS2
         if (!s_spawnTags.Lookup(mapCode,entries)) return;
         if (entries->IsEmpty()) return;
         if (spawnId>0) {
@@ -429,7 +429,7 @@ void FUN_140372ab0(int mapCode,int spawnId,ATL::CAtlArray<Unk_FieldSpawnPair>& o
             pair.spawnPointId=spawnId;
             out.Add(pair);
         } else {
-            for (POSITION pos=entries->GetHeadPosition();pos;entries->GetNext(pos)) {
+            for (POSITION pos=entries /*GMS2 static_cast<Unk_FieldSpawnCalls*>(entries.operator->())*/->GetHeadPosition();pos;entries->GetNext(pos)) {
                 int id=entries->GetKeyAt(pos);
                 Unk_FieldSpawnPair pair;
                 pair.mapCode=mapCode;
@@ -446,12 +446,7 @@ void FindSpawnPointsByTag(int mapCode,CStringW tagName,ATL::CAtlArray<Unk_FieldS
     tagName.Trim();
     TPtr<CFieldSpawnTag> unused;
     Unk_FieldSpawnMapPtr entries;
-#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
-#else   // MS2_GMS2
-    {
-        Unk_CriticalSectionLock lock(s_spawnLock,1);
-#endif  // !MS2_GMS2
         if (mapCode==0) {
             for (POSITION outer=s_spawnTags.GetHeadPosition();outer;s_spawnTags.GetNext(outer)) {
                 int mapId=s_spawnTags.GetKeyAt(outer);
@@ -478,7 +473,7 @@ void FindSpawnPointsByTag(int mapCode,CStringW tagName,ATL::CAtlArray<Unk_FieldS
         } else {
             if (!s_spawnTags.Lookup(mapCode,entries)) return;
             if (entries->IsEmpty()) return;
-            for (POSITION pos=entries->GetHeadPosition();pos;entries->GetNext(pos)) {
+            for (POSITION pos=entries /*GMS2 static_cast<Unk_FieldSpawnCalls*>(entries.operator->())*/->GetHeadPosition();pos;entries->GetNext(pos)) {
                 int spawnId=entries->GetKeyAt(pos);
                 TPtr<CFieldSpawnTag> tag=entries->GetValueAt(pos);
                 ATL::CAtlArray<CStringW> names;
@@ -490,7 +485,7 @@ void FindSpawnPointsByTag(int mapCode,CStringW tagName,ATL::CAtlArray<Unk_FieldS
                         Unk_FieldSpawnPair pair;
                         pair.mapCode=mapCode;
                         pair.spawnPointId=spawnId;
-                        out.Add(pair);
+                        out /*GMS2 static_cast<Unk_FieldSpawnPairs&>(out)*/.Add(pair);
                         break;
                     }
                 }
@@ -503,12 +498,7 @@ void GetAllSpawnPoints(ATL::CAtlArray<Unk_FieldSpawnPair>& out)
 {
     LoadMapSpawnTag();
     Unk_FieldSpawnMapPtr entries;
-#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
-#else   // MS2_GMS2
-    {
-        Unk_CriticalSectionLock lock(s_spawnLock,1);
-#endif  // !MS2_GMS2
         for (POSITION outer=s_spawnTags.GetHeadPosition();outer;s_spawnTags.GetNext(outer)) {
             int mapCode=s_spawnTags.GetKeyAt(outer);
             entries=s_spawnTags.GetValueAt(outer);
@@ -526,12 +516,7 @@ void GetAllSpawnPoints(ATL::CAtlArray<Unk_FieldSpawnPair>& out)
 // @0x140373340
 void LoadMapSpawnTag()
 {
-#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
-#else   // MS2_GMS2
-    {
-        Unk_CriticalSectionLock lock(s_spawnLock,1);
-#endif  // !MS2_GMS2
         if (s_spawnTags.IsEmpty()) {
             CString path;
             path.Format("./data/xml/table/mapSpawnTag.xml");
@@ -571,12 +556,7 @@ void LoadMapSpawnTag()
 // @0x1403737a0
 void ClearSpawnTags()
 {
-#ifndef MS2_GMS2
     if (Unk_LockGuard guard=s_spawnLock) {} else {
-#else   // MS2_GMS2
-    {
-        Unk_CriticalSectionLock lock(s_spawnLock,1);
-#endif  // !MS2_GMS2
         for (POSITION outer=s_spawnTags.GetHeadPosition();outer;s_spawnTags.GetNext(outer)) {
             Unk_FieldSpawnMapPtr entries=s_spawnTags.GetValueAt(outer);
             for (POSITION pos=entries->GetHeadPosition();pos;entries->GetNext(pos)) {
@@ -938,9 +918,9 @@ template <class T> inline int Unk_FieldReadEnum(TiXmlElement* pNode, const char*
 #define MS2_FIELD_CHILD(name) ((TiXmlElement*)((Unk_XmlNode*)node)->FirstChild(name))
 
 // @gms 0x14029e970 ?Load@CFieldDataCli@@QEAA_NPEAVTiXmlElement@@PEAH@Z
-bool CFieldDataCli::Load(TiXmlElement* node, int* pnEnabled)
+bool CFieldDataCli::Load(TiXmlElement* pRoot, int* pnEnabled)
 {
-    node = (TiXmlElement*)FUN_14028f8d0((Unk_XmlElement*)node);
+    TiXmlElement* node = (TiXmlElement*)FUN_14028f8d0((Unk_XmlElement*)pRoot);
     if (!node)
     {
         if (pnEnabled)
@@ -1164,7 +1144,7 @@ MS2_REPLACE_METHOD(0x140375190, CFieldData, IsIndoorMask4, 23, 0x15ECF0DC);
 bool CFieldData::FUN_1403751b0()
 {
     switch (m_nMapType) {
-    case 3: case 5: case 7: case 8: case 9: case 13: case 14: case 17: case 90:
+    case 3: case 5: case 7: case 8: case 9: case 13: case 14 /*GMS2 14: case 15: case 16*/: case 17: case 90:
         return true;
     }
     return false;
@@ -1180,7 +1160,7 @@ MS2_REPLACE_METHOD(0x140375270, CFieldData, FUN_140375270, 63, 0xA39B972E);
 // @0x1403752c0
 bool CFieldData::FUN_1403752c0()
 {
-    switch (m_nMapType) { case 5: case 7: case 8: case 9: case 14: case 17: return false; }
+    switch (m_nMapType) { case 5: case 7: case 8: case 9: case 14 /*GMS2 14: case 15: case 16*/: case 17: return false; }
     return true;
 }
 MS2_REPLACE_METHOD(0x1403752c0, CFieldData, FUN_1403752c0, 63, 0x9B9CE7F7);

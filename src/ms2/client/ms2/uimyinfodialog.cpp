@@ -452,6 +452,7 @@ int UIMyInfoDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* 
     {
         (((CUIService*)(TSingleton<CUIService>::GetInstance()))->ToggleDialog((eUIClassID)(0x4f8c)));
     }
+#ifndef MS2_GMS2
     else if (_stricmp("OnAddStatPointRepeat", szMethod) == 0)
     {
         if (kData.SetArgsIfAny(pArgs, nArgs) != 0)
@@ -468,6 +469,7 @@ int UIMyInfoDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* 
             FUN_141a5cf30(nStat);
         }
     }
+#endif  // !MS2_GMS2
     if ((m_spAvatar.get() != 0 ? true : false) && m_spAvatar->vfunc_27(szMethod, pArgs, nArgs) != 0)
         return 1;
     return 0;
@@ -831,6 +833,7 @@ void UIMyInfoDialog::vfunc_104(int nTrophy)
 // @0x141a5af10
 void UIMyInfoDialog::vfunc_91(int nStat)
 {
+#ifndef MS2_GMS2
     MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)
         return;
@@ -847,6 +850,23 @@ void UIMyInfoDialog::vfunc_91(int nStat)
     int* pStat = (int*)&(*(Unk_MiStatArray*)&aStats)[nStat];
     static_cast<Unk_MiPc*>(pPc)->GetStatPointManager()->RequestAdd(*pStat, 1);
     m_250 = 0;
+#else   // MS2_GMS2
+    if (m_spInfo == 0)
+        return;
+    if (m_30 == 0)
+        return;
+    if (vfunc_93() == 0)
+        return;
+    ATL::CAtlArray<int, ATL::CDefaultElementTraits<int> > aStats;
+    GetCostIds(aStats);
+    if (nStat < 0 || (int)aStats.GetCount() <= nStat)
+        return;
+    MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+    if (pPc == 0)
+        return;
+    // the points chosen in the window (m_250) stay as they are
+    static_cast<Unk_MiPc*>(pPc)->GetStatPointManager()->RequestAdd(aStats[nStat], 1);
+#endif  // !MS2_GMS2
 }
 
 // @0x141a5b080

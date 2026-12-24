@@ -733,6 +733,20 @@ typedef efd::vector<MeshList> MeshGroupVector;
 
 bool FUN_14098dfc0(NiAVObject* pObject);                    // object is an attachment/helper that is not merged
 bool FUN_140a56f50(struct Unk_Vec3Cli const*, struct Unk_Vec3Cli const*);   // C3: was FUN_140a56f50
+
+#ifdef MS2_GMS2
+// The colours are compared in place, and nothing is left of the test without the engine log.
+__forceinline bool IsColorDifferentHere(const Unk_Vec3Cli* a, const Unk_Vec3Cli* b)
+{
+    const NiColor* p = reinterpret_cast<const NiColor*>(a);
+    const NiColor* q = reinterpret_cast<const NiColor*>(b);
+    return p->r != q->r || p->g != q->g || p->b != q->b;
+}
+// The copies of the bone containers are expanded in their copy constructors.
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned char, std::less<unsigned char>, efd::CustomAllocator<unsigned char>, false> >::_Copy<_Copy_tag>/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<NiAVObject*, std::less<NiAVObject*>, efd::CustomAllocator<NiAVObject*>, false> >::_Copy<_Copy_tag>/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned char, unsigned char, std::less<unsigned char>, efd::CustomAllocator<std::pair<const unsigned char, unsigned char> >, false> >::_Copy<_Copy_tag>/2
+#endif  // MS2_GMS2
 extern const NiPixelFormat DAT_1439fb040;                   // atlas pixel format
 extern NiTexture::FormatPrefs DAT_1439fc800;          // atlas texture format preferences
 extern NiFixedString DAT_143ae50c8;                   // customised texture extra data keys (0x143ae50c8-0x143ae5200)
@@ -826,8 +840,10 @@ NiTexturingProperty* CreateAtlasTexturingProperty(NiPixelData* pAlbedo, NiPixelD
 // Skinning merge state of one group (ctor 0x141067020, dtor 0x1410682d0; 0x50 bytes).
 struct MergeInfo
 {
+#ifndef MS2_GMS2
     MergeInfo() {}
     ~MergeInfo() {}
+#endif  // !MS2_GMS2
 
     efd::SmartPointer<NiSkinningMeshModifier> m_spSkin;                             // +0 the merged modifier
     efd::map<NiMesh*, efd::map<unsigned char, unsigned char> > m_kBoneRemap;        // +8 per mesh: old bone index -> merged index
@@ -1909,7 +1925,7 @@ void FUN_14104d450(NiAVObject* pRoot, MeshGroups& kGroups)
                 NiMaterialProperty* pMaterial = NiDynamicCast(NiMaterialProperty, pMesh->GetProperty(3));
                 const NiColor& kAmbient = pMaterial->GetAmbientColor();
                 const NiColor& kDiffuse = pMaterial->GetDiffuseColor();
-                if (FUN_140a56f50((struct Unk_Vec3Cli const*)(&kAmbient), (struct Unk_Vec3Cli const*)(&kDiffuse)))
+                if (FUN_140a56f50 /*GMS2 IsColorDifferentHere*/((struct Unk_Vec3Cli const*)(&kAmbient), (struct Unk_Vec3Cli const*)(&kDiffuse)))
                     EE_LOG_AT(1, 1, ("Mesh %s's material ambient and diffuse are not equal!", (const char*)pMesh->GetName()), MS2_THIS_FILE, 0x155);
                 if (kAmbient.r != kAmbient.g || kAmbient.r != kAmbient.b || kDiffuse.r != kDiffuse.g || kDiffuse.r != kDiffuse.b)
                     EE_LOG_AT(1, 1, ("Mesh %s's material color is not grayscale color!", (const char*)pMesh->GetName()), MS2_THIS_FILE, 0x159);

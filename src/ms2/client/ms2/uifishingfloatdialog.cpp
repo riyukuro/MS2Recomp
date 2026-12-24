@@ -171,6 +171,27 @@ int UIFishingFloatDialog::vfunc_13()
     return 0;
 }
 
+#ifdef MS2_GMS2
+__forceinline void UIFishingFloatDialog::StartSoundHere(int nSound)
+{
+    if (m_180[nSound])
+        StopSound(nSound);
+    Unk_SoundMgr* pOwner = ((class Unk_SoundMgr*)((class WorldService*)(class Unk_SoundOwner*)(reinterpret_cast<Unk_SoundOwner*>(WorldService::GetInstance())))->GetLocalPlayer());
+    if (pOwner == 0)
+        return;
+    NoticeMessage param;
+    if (nSound == 0)
+        ((Unk_SoundParam&)(param)).m_name = "ETC/Fishing/Sound_Fish_Action.xml";
+    else if (nSound == 1)
+        ((Unk_SoundParam&)(param)).m_name = "ETC/Fishing/Sound_Fish_Action_Red.xml";
+    else if (nSound == 2)
+        ((Unk_SoundParam&)(param)).m_name = "ETC/Fishing/Sound_Fish_Action_Blue.xml";
+    ((Unk_SoundParam&)(param)).m_08 = 1;
+    ((NoticeMessage&)(param)).SetActor(((class GameObject*)(class Unk_SoundMgr*)(pOwner))->GetObjectId());
+    m_180[nSound] = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(reinterpret_cast<Unk_EffectTarget&>(((Unk_SoundParam&)(param))));
+}
+#endif  // MS2_GMS2
+
 // @0x140f44280
 int UIFishingFloatDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs)
 {
@@ -196,7 +217,7 @@ int UIFishingFloatDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::V
         if (m_68 == 0)
         {
             StopSound(1);
-            StartSound(2);
+            StartSound /*GMS2 StartSoundHere*/(2);
         }
     }
     return 0;

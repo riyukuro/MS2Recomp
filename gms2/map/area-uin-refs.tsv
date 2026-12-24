@@ -34,3 +34,15 @@
 ?ReadXmlString@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAVUnk_XmlNode@@PEBDV12@@Z	1401c8860
 ?CallGetStringByKey@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V12@@Z	140405840
 ?FUN_140a33480@Unk_EfdMatrix3@@QEBA?AU1@AEBU1@@Z	140137b20
+?UtilFloat3ToVector3@@YA?AVPoint3@efd@@PEBM@Z	140ea4e90
+?FindCashShopDialog@@YAPEAVUICashShopDialog@@H@Z	1405c1b50
+?FindCashShopJpDialog@@YAPEAVUICashShopJpDialog@@H@Z	1405c5a10
+??0UICheckoutDialog@NexonArena@@QEAA@XZ	140636a70
+??0UICheckoutWebDialog@NexonArena@@QEAA@XZ	1406387f0
+?Decode@Unk_AdditionalValue@@QEAAXAEAVCInPacket@@@Z	1401d3ed0
+??$XmlSplit@V?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@1@PEBD@Z	1401d3ef0
+?s_instance@?$TSingleton@VCDiscordManagerCli@@@@2PEAVCDiscordManagerCli@@EA	142110240
+Discord_Initialize	1416453cc
+Discord_RunCallbacks	1416453d2
+Discord_UpdatePresence	1416453d8
+Discord_ClearPresence	1416453de

@@ -218,4 +218,5 @@ MS2_GMS2_CHECK_OFFSET(CItemOptionTable, m_spVariation, 0x40);
 MS2_GMS2_CHECK_OFFSET(CItemOptionTable, m_spOptions, 0xb8);
 MS2_GMS2_CHECK_OFFSET(CItemOptionTable, m_files, 0xc8);
 MS2_GMS2_CHECK_OFFSET(CItemOptionTable, m_names, 0x240);
+MS2_GMS2_CHECK_SIZE(CItemOptionTable, 0x288);
 #endif  // !MS2_GMS2

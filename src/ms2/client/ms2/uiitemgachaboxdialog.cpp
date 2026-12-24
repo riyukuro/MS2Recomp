@@ -77,7 +77,7 @@ class Unk_GachaUIMgr { public: void FUN_141adc530(int); };
 class Unk_140166410* FUN_140166410();   // C3: was CFeatureManager*
 class UIWebBrowser : public UIWebBrowserBase { };
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<CString>::Get() is 0x140298f80
-struct Unk_GachaClient { char m_pad[0xe858]; Common::Constants::Value<CString> m_url; };
+struct Unk_GachaClient { char m_pad[0xe858 /*GMS2 0xebb8*/]; Common::Constants::Value<CString> m_url; };
 #ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #else   // MS2_GMS2
@@ -568,10 +568,12 @@ void UIItemGachaBoxDialog::FUN_140c42160()
     if (GACHA_ITEMS.empty())
         return;
     ReleaseSlotBinds();
+#ifndef MS2_GMS2
     int gachaId = 0;
     MS2Ptr<CItemData> boxData = FUN_14053f870(m_boxItemId);
     if (boxData.get() != 0)
         gachaId = static_cast<Unk_GachaData*>(boxData.operator->())->GetOpenGachaBoxParam0();
+#endif  // !MS2_GMS2
     if (GACHA_ITEMS.size() == 1) {
         MS2Ptr<ASMovieClip> single = m_resultItem->FUN_1409b4560("m_singleItem");
         if (single == 0)
@@ -594,7 +596,9 @@ void UIItemGachaBoxDialog::FUN_140c42160()
                 unc->vfunc_4(false);
         }
         item->SetCountClamped(e.vfunc_o18_2());
+#ifndef MS2_GMS2
         static_cast<Unk_GachaItem*>(item.operator->())->SetGachaId(gachaId);
+#endif  // !MS2_GMS2
         CString bagKey;
         bagKey.Format("ItemGacha_%s_%d", (const char*)GetTypeName(), 1);
         unsigned int count = item->GetCount();
@@ -620,7 +624,9 @@ void UIItemGachaBoxDialog::FUN_140c42160()
                 if (item->FUN_14052b130(e.vfunc_o18_0(), e.vfunc_o18_1(), 0) == 0)
                     continue;
                 item->SetCountClamped(e.vfunc_o18_2());
+#ifndef MS2_GMS2
                 static_cast<Unk_GachaItem*>(item.operator->())->SetGachaId(gachaId);
+#endif  // !MS2_GMS2
                 bagKey.Format("ItemGacha_%s_%d", (const char*)GetTypeName(), i + 1);
                 CreateItemInfoSlot(bagKey, MS2Ptr<CItem>(item), (int)i, 0x415, 0x800);
                 GACHA_BINDS.push_back(bagKey);

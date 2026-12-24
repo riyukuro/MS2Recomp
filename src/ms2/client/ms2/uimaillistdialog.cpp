@@ -532,8 +532,13 @@ void UIMailListDialog::SetMailInfo(__int64 nMailId)
                 info.SetWStringMember("content", CStringW(strContent));
                 info.SetIntMember("attachment", spMail->HasAttachment());
                 info.SetStringMember("state", GetMailStateName(CUserMail::MailPtr(spMail)));
+
+#ifdef MS2_GMS2
+                info.FUN_1409c1180("meso", GetMesoAmount(spMail.get()));   // the amounts are always there, as numbers
+#endif  // MS2_GMS2
                 info.SetIntMember("binding", BindAttachmentTooltips(spMail.get()));
                 info.SetWStringMember("date", spMail->GetDateString());
+#ifndef MS2_GMS2
                 __int64 nMeso = GetMesoAmount(spMail.get());
                 __int64 nMerat = GetMeratAmount(spMail.get());
                 __int64 nMeratRed = GetMeratRedAmount(spMail.get());
@@ -543,6 +548,10 @@ void UIMailListDialog::SetMailInfo(__int64 nMailId)
                     info.SetWStringMember("merat", FUN_1409404f0(nMerat));
                 if (0 < nMeratRed)
                     info.SetWStringMember("meratRed", FUN_1409404f0(nMeratRed));
+#else   // MS2_GMS2
+                info.FUN_1409c1180("merat", GetMeratAmount(spMail.get()));
+                info.FUN_1409c1180("meratRed", GetMeratRedAmount(spMail.get()));
+#endif  // !MS2_GMS2
                 FUN_1419e9460(spMail.get(), info);
                 switch (spMail->GetKind())
                 {

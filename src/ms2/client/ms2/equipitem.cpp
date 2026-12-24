@@ -286,6 +286,14 @@ int CEquipItem::FUN_1411dc820()
 }
 MS2_REPLACE_METHOD(0x1411DC820, CEquipItem, FUN_1411dc820, 65, 0xC3F937C3);
 
+#ifdef MS2_GMS2
+// @gms 0x14097f470 ?GetOriginId@CEquipItem@@QEAAHXZ
+int CEquipItem::GetOriginId()
+{
+    return m_spItem.get() != 0 ? m_spItem->GetOriginId() : 0;
+}
+#endif  // MS2_GMS2
+
 // @0x1411dc870
 __int64 CEquipItem::GetItemUid()
 {

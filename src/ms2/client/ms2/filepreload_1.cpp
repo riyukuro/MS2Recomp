@@ -319,6 +319,10 @@ static CString s_chartNames[]={"None","Buy","PriceLow","PriceHigh","Create","Cha
 #include "ms2/commonfiles/meratmarketbasketinfo.h"
 #include "ms2/placeholder/cinteractobjectdata.h"
 #include "ms2/commonfiles/itemdatatable.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
 extern bool DAT_1439f7068;
 class Unk_AvModeSvc* GetOptimizer();   // C3: was GetOptimizer
 class WorldService   // C3: member view for the former free stand-ins
@@ -560,6 +564,12 @@ public:
 
 #ifdef MS2_GMS2
 void FUN_14145c4b0();   // reads the magic data
+void FindFiles(CString strExt, CString strDir, ATL::CAtlArray<CString>& arrFiles, CString strExclude);
+void LoadAllNpcData();
+void PreloadAdditionalEffects();
+void LoadItemDataFile(CString strPath);
+class CFieldData { public: static void LoadAllFields(); };
+class JobTable { public: void PreloadSkills(); };
 #endif  // MS2_GMS2
 void CFilePreload::PreloadDataStep1(bool notify) {
     CStopWatch watch("PreloadDataStep1");
@@ -583,7 +593,11 @@ MS2_REPLACE_METHOD(0x141210e10, CFilePreload, PreloadDataStep1, 230, 0x9568662A)
 void CFilePreload::PreloadDataStep2(bool notify) {
     if(((class Unk_LaunchOptions*)(void*)(((void*)GetLaunchOptions())))->FUN_1406af0a0()) {
         CStopWatch watch("PreloadDataStep2");
+#ifndef MS2_GMS2
         if(stopped==0 && DAT_1439f7068) ((class NpcDataTableCli*)(void*)(((void*)GetNpcDataTableCli())))->LoadAll();
+#else   // MS2_GMS2
+        if(stopped==0 && DAT_1439f7068) LoadAllNpcData();
+#endif  // !MS2_GMS2
         watch.vfunc_1("CNpcData::ReadAll");
         if(notify) NotifyProgress(0x100);
         if(stopped==0 && DAT_1439f7068) FUN_1411a49a0(CString("./Data/Xml/Effect/CH/Common"));
@@ -607,6 +621,7 @@ void CFilePreload::PreloadDataStep2(bool notify) {
 }
 MS2_REPLACE_METHOD(0x141210f00, CFilePreload, PreloadDataStep2, 826, 0xAF9D15C6);
 // @0x141211240
+#ifndef MS2_GMS2
 void CFilePreload::FUN_141211240(void*) {
     dataReady=0;
     if(stopped==0) ((class QuestDataTable*)(class Unk_PreloadServiceA*)(reinterpret_cast<Unk_PreloadServiceA*>(TSingleton<QuestDataTable>::GetInstance())))->LoadQuestData();
@@ -626,6 +641,34 @@ void CFilePreload::FUN_141211240(void*) {
     NotifyProgress(0x2000);
     callback.Clear();
 }
+#else   // MS2_GMS2
+// @gms 0x14099a7b0 ?FUN_141211240@CFilePreload@@QEAAXPEAX@Z
+void CFilePreload::FUN_141211240(void*) {
+    dataReady=0;
+    if(stopped==0) QuestDataTable::LoadQuestData();
+    if(stopped==0) ((class CQuestNavigationMap*)GetQuestNavigationMap())->InitTraceTable();
+    NotifyProgress(2);
+    if(((class Unk_LaunchOptions*)GetLaunchOptions())->FUN_1406af0a0() && stopped==0 && DAT_1439f7068) CFieldData::LoadAllFields();
+    NotifyProgress(4);
+    if(stopped==0) ((class CEnchantScrollTable*)TSingleton<CEnchantScrollTable>::GetInstance())->Load();
+    if(stopped==0) LoadQuestDescription();
+    NotifyProgress(8);
+    if(stopped==0) LoadTalkScripts();
+    if(stopped==0) CAchieveUIData::LoadAll();
+    if(stopped==0) CAchieveData::LoadAll();
+    NotifyProgress(0x10);
+    if(stopped==0) ((class CLearningQuestTable*)GetLearningQuestTable())->Load();
+    NotifyProgress(0x20);
+    PreloadDataStep1(true);
+    PreloadDataStep2(true);
+    if(stopped==0 && DAT_1439f7068) TSingleton<JobTable>::GetInstance()->PreloadSkills();
+    if(stopped==0 && DAT_1439f7068) PreloadAdditionalEffects();
+    dataReady=1;
+    initialized=1;
+    NotifyProgress(0x2000);
+    callback.Clear();
+}
+#endif  // !MS2_GMS2
 // hk1 2026-10-20: not hooked - the DLL talk-script loader (talkscript.cpp LoadTalkScripts) it starts ends in a null CAtlMap in exe FUN_14085b850 (work/hk1/report.md). MS2_REPLACE_METHOD(0x141211240, CFilePreload, FUN_141211240, 307, 0xA3D8BB95);
 // @0x141211380
 void CFilePreload::FUN_141211380(void*) {
@@ -702,6 +745,7 @@ void CFilePreload::NotifyProgress(int mask) {
 }
 MS2_REPLACE_METHOD(0x141211b30, CFilePreload, NotifyProgress, 74, 0xBA47AD5F);
 // @0x141211b80
+#ifndef MS2_GMS2
 UINT CFilePreload::FUN_141211b80(void* context) {
     CFilePreload* self=static_cast<CFilePreload*>(context);
     if(self==0) return 0;
@@ -717,6 +761,27 @@ UINT CFilePreload::FUN_141211b80(void* context) {
     }
     return 0;
 }
+#else   // MS2_GMS2
+// @gms 0x14099b770 ?FUN_141211b80@CFilePreload@@SAIPEAX@Z
+UINT CFilePreload::FUN_141211b80(void* context) {
+    CFilePreload* self=static_cast<CFilePreload*>(context);
+    if(self==0) return 0;
+    if(self->stopped==0) ((class EffectDataManager*)TSingleton<EffectDataManager>::GetInstance())->LoadEffectFiles();
+    ATL::CAtlArray<CString> files;
+    if(self->stopped==0) {
+        FindFiles(".xml","./Data/xml/Item",files,"");
+        if(self->stopped==0) {
+            for(size_t i=0;i<files.GetCount();i++) {
+                if(self->stopped!=0) break;
+                LoadItemDataFile(files[i]);
+            }
+            if(self->stopped==0) ((class CQuestNavigationMap*)GetQuestNavigationMap())->Rebuild();
+        }
+    }
+    self->ClearBackgroundThread();
+    return 0;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x141211b80, CFilePreload::FUN_141211b80, 144, 0x5105728F);
 // @0x141211c20
 void CFilePreload::ClearBackgroundThread() { backgroundThread=0; }

@@ -321,8 +321,14 @@ void UIItemExchangeScrollDialog::FUN_140f514c0(const Unk_ExchangeItemRef* pRef, 
 void UIItemExchangeScrollDialog::WriteIngredientSlot(CIngredientInfo* pIng, CString strKey, ASObj& obj, unsigned char nFlags, int nMul)
 {
     MS2Ptr<CItem> spItem(new CItem());
+#ifndef MS2_GMS2
     if (spItem->FUN_14052b130(pIng->GetItemId(), GetItemRank /*GMS2 gms2_GetItemRankRaw*/(pIng->GetItemId()), 0) == 0)
         return;
+#else   // MS2_GMS2
+    Unk_GmsItemRankTable* pRanks = (Unk_GmsItemRankTable*)gms2_g_143aab4f8;
+    if (spItem->FUN_14052b130(pIng->GetItemId(), pRanks->GetRank(pIng->GetItemId()), 0) == 0)
+        return;
+#endif  // !MS2_GMS2
     ItemInfoSlot::CreateParam param;
     param.m_spItem = spItem;
     param.m_nIconType = 0x415;
@@ -622,8 +628,10 @@ void UIItemExchangeScrollDialog::FUN_140f53bb0(ASObj& obj, CExchangeItemInfo* pI
     nMax = nMax > 1 ? nMax : 1;
     int nMin = 1;
     int nDefault = Clamp(1, nMin, nMax);
+#ifndef MS2_GMS2
     if (pInfo->GetTotalMeso(1) == 0)
         nDefault = nMax;
+#endif  // !MS2_GMS2
     obj.FUN_1409c0dc0("type", "exchange");
     FUN_140f514c0(&pInfo->m_receipe, CString("recipe"), obj, 0x11, nDefault, MS2Ptr<CItem>(0));
     FUN_140f514c0(&pInfo->m_exchange, CString("exchange"), obj, 2, nDefault, MS2Ptr<CItem>(0));

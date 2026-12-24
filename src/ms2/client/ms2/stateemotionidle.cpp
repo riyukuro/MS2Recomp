@@ -161,6 +161,10 @@ public:
     MS2_SEI_SLOTS(38, 39, 40, 41, 42) MS2_SEI_SLOTS(43, 44, 45, 46, 47) MS2_SEI_SLOTS(48, 49, 50, 51, 52)
     MS2_SEI_SLOTS(53, 54, 55, 56, 57) MS2_SEI_SLOTS(58, 59, 60, 61, 62) MS2_SEI_SLOTS(63, 64, 65, 66, 67)
 #undef MS2_SEI_SLOTS
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_65();
+#endif  // MS2_GMS2
     virtual bool vfunc_68(Unk_SeiPoint kMove, double fTime, int b, unsigned c, int d);   // 68 0x14166e100
 };
 
@@ -236,7 +240,11 @@ void StateEmotion::vfunc_4(StateData* pData)
         MS2Ptr<SkillData> spRow = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(m_spData2->m_nEmotion);
         if (spRow == 0)
             return;
+#ifndef MS2_GMS2
         if (reinterpret_cast<SkillData*>(spRow.operator->())->GetMainType() != 0xe)
+#else   // MS2_GMS2
+        if (spRow->m_basic.m_kinds.IsDynamicAction() == 0)
+#endif  // !MS2_GMS2
             return;
         m_strAnim = reinterpret_cast<SkillData*>(spRow.operator->())->GetParamStr /*GMS2 GetEmotion*/();
         reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670330((float)spRow.operator->()->m_nOffsetNameTag /*GMS2 m_basic.m_kinds.m_fOffsetNameTag*/);
@@ -680,7 +688,11 @@ void StateEmotionIdle::vfunc_4(StateData* pData)
     else
     {
         MS2Ptr<SkillData> spRow = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(m_spData2->m_nEmotion);
+#ifndef MS2_GMS2
         if (spRow == 0 || reinterpret_cast<SkillData*>(spRow.operator->())->GetMainType() != 0xe)
+#else   // MS2_GMS2
+        if (spRow == 0 || spRow->m_basic.m_kinds.IsDynamicAction() == 0)
+#endif  // !MS2_GMS2
         {
             m_pOwner->vfunc_59(1, 0, 0, 0);
             return;

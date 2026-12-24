@@ -36,6 +36,11 @@
 #include "ms2/placeholder/cmypckeyinputcontroller.h"
 #include "ms2/client/ms2/uimessageboxdata.h"
 #include "ms2/unnamed/unit_140fa9eb0.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cstringtable.h"
+#include "ms2/placeholder/formatstringid.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
@@ -339,7 +344,11 @@ void UIHomeInfoDialog::UpdateCooldowns()
     Unk_HiPc* pPc = ((class Unk_HiPc*)((class WorldService*)(class Unk_HiWorld*)(reinterpret_cast<Unk_HiWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
     if (pPc == 0)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spMap = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spMap = CFieldData::FindField(WorldService::GetInstance()->GetFieldId());
+#endif  // !MS2_GMS2
     if (spMap.operator==(0))
         return;
     if (MS2Ptr<ASUIComponent> spPanel = GetChild<ASUIComponent>("m_homeInfoPanel"))
@@ -602,9 +611,24 @@ int UIHomeInfoDialog::FUN_1412c72d0()
 // @0x1412c7600
 void UIHomeInfoDialog::FUN_1412c7600()
 {
+#ifndef MS2_GMS2
     UISystemMenuDialog* pMenu = FUN_1412c8470();
     if (pMenu != 0)
         pMenu->LeaveHome();
+#else   // MS2_GMS2
+    // The panel asks itself: "back to {place}?" at the own home, another text elsewhere.
+    int nText = 0x896;
+    if (((CubeMapInformationService*)Unk_AkoHouseSvc::GetInstance())->FUN_1410c3600(2))
+        nText = 0x897;
+    CStringW strText = FormatStringId<CStringW>(nText, TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, m_17c));
+    MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, strText, 0, CStringW(L""));
+    if (spBox.get() != 0)
+    {
+        spBox->SetButtonPreset(1);
+        spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIHomeInfoDialog::FUN_1412c7aa0));
+        FUN_140d73c60(spBox);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x1412c7630

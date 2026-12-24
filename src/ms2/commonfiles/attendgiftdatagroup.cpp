@@ -22,6 +22,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/filesystem.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/citemoptiontable.h"
+#endif  // MS2_GMS2
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
 public:
@@ -49,6 +53,11 @@ bool AttendGiftDataGroup::Load(TiXmlElement* pNode, const CString& strContext)
     {
         Unk_AttendPtr<ItemGift> spGift(new ItemGift());
         spGift->vfunc_2(pElem);
+
+#ifdef MS2_GMS2
+        // the option check of the data files; it always passes in the client
+        TSingleton<CItemOptionTable>::s_instance->FUN_1405f5e90(spGift->vfunc_o18_0(), spGift->vfunc_o18_1(), "AttendGiftData.xml", strContext);
+#endif  // MS2_GMS2
         m_gifts.push_back(spGift);
     }
     return true;

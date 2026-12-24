@@ -86,6 +86,10 @@ public:
     void FUN_141acfc70();                                       // leave the pending state
     void OnEndPopdown();                                       // the end of the pop-down
 
+#ifdef MS2_GMS2
+    void SetPending(bool bPending) { m_bPending = bPending; }
+#endif  // MS2_GMS2
+
     int m_nTitleDone;                                           // +0xa8
     int m_nShown;                                               // +0xac
     int m_nExitFlag;                                            // +0xb0

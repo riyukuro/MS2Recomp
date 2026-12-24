@@ -25,6 +25,12 @@
 #include <afx.h>
 #include <atlcoll.h>
 #include <set>
+
+#ifdef MS2_GMS2
+// The global client has the release of this one expanded in every function of this file.
+#include "ms2/placeholder/ascript.h"
+template <> __forceinline MS2Ptr<class CQuestData>::~MS2Ptr() { Release(); }
+#endif  // MS2_GMS2
 #include "ms2/placeholder/cquestnavigationmap.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/cconditioncommon.h"
@@ -496,12 +502,26 @@ int CQuestNavigationMap::ClassifyCondition(int nType)
     }
 }
 
+
+#ifdef MS2_GMS2
+// The release of the quest is expanded in TraceQuest only: an own name for the pointer's class.
+template class MS2Ptr<CQuest>;   // the usual release stays a function of its own
+struct Unk_QnQuest : CQuest {};
+template <> __forceinline MS2Ptr<Unk_QnQuest>::~MS2Ptr() { Release(); }
+struct Unk_QnQuestManager   // the virtual functions of CQuestManagerCommon up to the quest search
+{
+    virtual int vfunc_o10_0(int, int) = 0;
+    virtual int vfunc_o10_1(int) = 0;
+    virtual int vfunc_o10_2(int) = 0;
+    virtual MS2Ptr<Unk_QnQuest> vfunc_o10_3(int) = 0;
+};
+#endif  // MS2_GMS2
 // @0x140c92730
 MS2Ptr<QuestNavigation::TraceContext> CQuestNavigationMap::TraceQuest(int nQuestId)
 {
     if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x77))
         return MS2Ptr<QuestNavigation::TraceContext>(0);
-    MS2Ptr<CQuest> spQuest = ((class CQuestManager*)FUN_140764020())->vfunc_o10_3(nQuestId);
+    MS2Ptr<CQuest /*GMS2 Unk_QnQuest*/> spQuest = ((class CQuestManager /*GMS2 Unk_QnQuestManager*/*)FUN_140764020())->vfunc_o10_3(nQuestId);
     if (spQuest.IsNull())
         return MS2Ptr<QuestNavigation::TraceContext>(0);
     if (!spQuest->IsActive())
@@ -574,9 +594,39 @@ MS2Ptr<QuestNavigation::TraceContext> CQuestNavigationMap::TraceQuest(int nQuest
         }
     }
     int nNearest = NearestMap(maps);
+#ifndef MS2_GMS2
     MS2Ptr<QuestNavigation::TraceContext> spResult(0);
     contexts.Lookup(nNearest, spResult);
     return spResult;
+#else   // MS2_GMS2
+    // Not exact: one register of the lookup differs.
+    struct Hold
+    {
+        QuestNavigation::TraceContext* p;
+        __forceinline Hold() { p = 0; }
+        __forceinline void Set(const MS2Ptr<QuestNavigation::TraceContext>& o)
+        {
+            if (o.get())
+                CPtred::AddRefPtred((CPtred*)o.get());
+            p = o.get();
+        }
+        __forceinline ~Hold()
+        {
+            if (p)
+            {
+                if (CPtred::ReleasePtred((CPtred*)p) == 0)
+                {
+                    CPtred::AddRefPtred((CPtred*)p);
+                    CPtred::DeletePtred((CPtred*)p);
+                }
+            }
+        }
+    };
+    Hold result;
+    if (const ATL::CAtlMap<unsigned, MS2Ptr<QuestNavigation::TraceContext> >::CPair* pPair = contexts.Lookup(nNearest))
+        result.Set(pPair->m_value);
+    return result.p;
+#endif  // !MS2_GMS2
 }
 
 // @0x140c92fc0

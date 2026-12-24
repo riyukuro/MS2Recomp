@@ -62,7 +62,8 @@ public:
     std::vector<int> GetIntArray(const CStringW& strKey, const std::vector<int>& vDefault);   // value as a comma separated int list (unit_140d1ae30)
     __int64 GetInt64(const CStringW& strKey, const __int64& nDefault);   // value as an __int64 (unit_140d1ae30)
 #else   // MS2_GMS2
-    std::vector<int> GetIntArray(const CStringW& strKey, const std::vector<int>& vDefault)
+    // a template: a unit without this getter must not see the copy of a vector<int> in front of its own
+    template <int N = 0> std::vector<int> GetIntArray(const CStringW& strKey, const std::vector<int>& vDefault)
     {
         CStringW strValue;
         if (!m_values.Lookup(strKey, strValue))

@@ -98,7 +98,7 @@ class CMsgBoxData : public CPtred
 public:
     void SetCallback(Delegate<bool(int, const CMsgBoxData&)>);
 };
-#define LULLUBOX_ATTR(p) reinterpret_cast<CXmlData*>(reinterpret_cast<char*>((p).operator->()) + 0x320)
+#define LULLUBOX_ATTR(p) reinterpret_cast<CXmlData*>(reinterpret_cast<char*>((p).operator->()) + 0x320 /*GMS2 0x708*/)
 class Unk_LulluBoxData : public CItemData
 {
 };
@@ -497,7 +497,7 @@ bool UIItemLulluBoxDialog::FUN_140e9d2b0()
         MS2Ptr<CItemData> idata = FUN_14053f870(d.vfunc_o18_0());
         if (idata == 0)
             continue;
-        if (!reinterpret_cast<ItemLimit*>(reinterpret_cast<char*>(idata.operator->()) + 0x138)->IsJobRecommended(self->GetJobGroupId()))
+        if (!reinterpret_cast<ItemLimit*>(reinterpret_cast<char*>(idata.operator->()) + 0x138 /*GMS2 0x1c8*/)->IsJobRecommended(self->GetJobGroupId()))
             continue;
         if (!static_cast<Unk_LulluBoxData*>(idata.operator->())->IsGenderAllowed(self->GetGender()))
             continue;
@@ -628,7 +628,11 @@ int UIItemLulluBoxDialog::FUN_140e9e8f0()
             return 4;
         int haveBox = g_143ab2a90.FUN_140a5f7b0(boxId, 0);
         if (haveBox < need) {
+#ifndef MS2_GMS2
             if (m_autoPay->IsSelected() && price >= 0) {
+#else   // MS2_GMS2
+            if (m_autoPay->IsSelected() == 1 && price >= 0) {
+#endif  // !MS2_GMS2
                 int lack = need - haveBox;
                 int cost = price * lack;
                 if (DAT_143ab2898 < cost)
@@ -692,7 +696,11 @@ void UIItemLulluBoxDialog::FUN_140e9ece0()
         return;
     }
     m_30->Invoke("enableComponent", false);
+#ifndef MS2_GMS2
     if (m_skipEffect->IsSelected())
+#else   // MS2_GMS2
+    if (m_skipEffect->IsSelected() == 1)
+#endif  // !MS2_GMS2
         SendOpenBox();
     else {
         m_resultItem->vfunc_4(false);
@@ -715,8 +723,13 @@ void UIItemLulluBoxDialog::SendOpenBox()
         return;
     }
     if (m_simple == false) {
+#ifndef MS2_GMS2
         if (m_autoPay->GetVisible()) {
             if (m_autoPay->IsSelected())
+#else   // MS2_GMS2
+        if (m_autoPay->GetVisible() == true) {
+            if (m_autoPay->IsSelected() == 1)
+#endif  // !MS2_GMS2
                 mode += "autoPay";
         }
     }

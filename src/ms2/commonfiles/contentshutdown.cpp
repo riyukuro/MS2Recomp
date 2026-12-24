@@ -13,7 +13,7 @@ int FUN_140718170(const CString&);
 // @0x1402c4b00
 void CContentShutdown::Encode(Unk_ShutdownOutput& out) {
     ATL::CAtlArray<Content> entries;
-    for(int i=1;i<117;++i) {
+    for(int i=1;i<117 /*GMS2 118*/;++i) {
         Content content=static_cast<Content>(i);
         if(Get(content)==1) entries.Add(content);
     }

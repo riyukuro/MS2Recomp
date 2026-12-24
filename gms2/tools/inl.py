@@ -22,7 +22,7 @@ import gpaths as gp
 
 def init():
     global BM, EXE, MD, ADDR
-    import bytematch as BM
+    from objnames import BM
     EXE, MD, ADDR = BM.Exe(gp.GEXE), capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64), {}
     for ln in open(gm.SYMS):
         c = ln.rstrip("\n").split("\t")

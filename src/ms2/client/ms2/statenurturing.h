@@ -37,12 +37,16 @@ public:
     efd::utf8string GetActionAnimation();                        // the action animation of m_n10
     void FillCastInfo(Unk_CastInfo* pInfo);                // fill the casting bar request
     MS2Ptr<CNurturingCubeObject> FindNearestUsableCube();           // nearest usable cube in reach (null when none)
+#ifndef MS2_GMS2
     void SendFunctionCubeMode4();                                   // send the used cubes (kind 4)
     void SendFunctionCubeMode5();                                   // send the cubes the player may use (kind 5)
+#endif  // !MS2_GMS2
 
     int m_n48;                                              // +0x48 casting finished
+#ifndef MS2_GMS2
     MS2Ptr<CNurturingCubeObject> m_spTarget;                // +0x50 nearest usable cube
     std::vector<MS2Ptr<CNurturingCubeObject> > m_aCubes;    // +0x60 usable cubes in reach
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(StateNurturing, 0x78);
 MS2_CHECK_OFFSET(StateNurturing, m_n48, 0x48);

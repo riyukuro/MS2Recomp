@@ -7,3 +7,24 @@ partymanager.cpp	MS2_GMS2_UB_141637cd0	1	the image calls CPartyMember::SetIndex
 mypc.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the string writer in this unit
 reconnectionmanagercli.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the string writer in this unit
 usercommandcli.cpp	MS2_GMS2_SKIP_Unk_UGCGroup__dtor	1	OpenContract 140a779f0 has the destructor expanded at both exits
+guildmanager.cpp	MS2_GMS2_STRINGID_DTOR	__forceinline	the packet dispatcher 140a91fd0 has the destructor in place
+stateskill.cpp	MS2_GMS2_UB_141759830	1	the image calls the motion accessor in this unit
+gamesocket.cpp	MS2_GMS2_UB_140715000	1	the unit has its own copy of the block set-up
+skillsystem_gms2.cpp	MS2_GMS2_SKIP_CMainSystem__GetGameTime	1	CheckUse 140c3eaa0 calls it
+unit_14108e1e0_npcactorandvibrate.cpp	MS2_GMS2_UB_14160bde0	1	the image calls the two arc Set functions in this unit
+unit_14108e1e0_npcactorandvibrate.cpp	MS2_GMS2_UB_14160beb0	1	the image calls the two arc Set functions in this unit
+unit_14108e1e0_npcactorandvibrate.cpp	MS2_GMS2_UB_14160bf90	1	the image calls the arc mover's Advance in this unit
+unit_14108e1e0_npcactorandvibrate.cpp	MS2_GMS2_UB_140a7c970	1	the image calls NpcDataCli::GetClassConstant in this unit
+unit_14108e1e0_npcactorandvibrate.cpp	MS2_GMS2_UB_14160bd70	1	the image calls the arc's constructor in this unit
+unit_14108e1e0_npcactorandvibrate.cpp	MS2_GMS2_UB_140aaadb0	1	the image calls the random target effect's constructor in this unit
+mypc.cpp	MS2_GMS2_UB_141768bd0	1	the image calls it in this unit
+clubcli.cpp	MS2_GMS2_UB_14020d5c0	1	the image calls it in this unit
+scenestategame.cpp	MS2_GMS2_UB_141663060	1	the image calls the setter in this unit
+scenestategame.cpp	MS2_GMS2_UB_1416630a0	1	the image calls the setter in this unit
+scenestategame.cpp	MS2_GMS2_UB_14083b6b0	1	the image calls the decoder of the packed packet part in this unit
+scenestategame.cpp	MS2_GMS2_UB_141bca6d0	1	the image calls the field property handler in this unit
+weddingmanager.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the proposal packet expands the string writer (140eb4be0)
+addresstable.cpp	MS2_GMS2_SKIP_Unk_UGCGroup__dtor	1	the image expands the destructor of the plot group in the address text
+entityvibrator.cpp	MS2_GMS2_UB_141759830	1	the image calls GetMotionData in this unit
+entityvibrator.cpp	MS2_GMS2_UB_14175a130	1	the image calls GetBrokenOffence in this unit
+entityvibrator.cpp	MS2_GMS2_UB_14175a170	1	the image calls GetBrokenForce in this unit

@@ -321,6 +321,18 @@ int PetSlot::vfunc_0(void* p)
     MS2Ptr<CItem> spItem = ((class CPetManager*)GetPetManager())->GetInventory()->GetItemByUid(m_nPetItemUid);
     if (spItem.operator!())
         return 0;
+
+#ifdef MS2_GMS2
+    // a skill book shows the skill it teaches
+    if (spItem->GetData()->FUN_140343fa0())
+    {
+        ASTooltip tip(pPlayer, 0x80, 2);
+        if (tip.FUN_1409e1ff0(spItem.get(), spItem->GetData()->skill.skillId) == 0)
+            return 0;
+        *static_cast<Scaleform::GFx::Value*>(p) = tip.GetValue();
+        return 1;
+    }
+#endif  // MS2_GMS2
     MS2Ptr<CItem> spWorn = pPlayer->FUN_14152e2f0(spItem);
     if (spWorn.get() ? true : false)
     {

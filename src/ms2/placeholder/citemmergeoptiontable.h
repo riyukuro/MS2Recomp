@@ -92,6 +92,7 @@ public:
     int IsSpecialAtMaximum(int nItemId, int nMaterialId, int nStep, int nSpecial, MS2Ptr<SpecialOption> spValue);
     CItemMergeOptionVariation* GetStatRange(int nMaterialId, int nStat);    // the whole range, null when it has none
     CItemMergeOptionVariation* GetSpecialRange(int nMaterialId, int nSpecial);
+    int MakePreset(MS2Ptr<class Unk_ItemOptionPreset> spPreset, MS2Ptr<class CItemOption> spOption);   // rolls the merge groups
     CStringW GetMergeOptionDescription(MS2Ptr<CItem> spItem, int nFlag);    // the description of an item's merge options
     DataPtr FindMergeData(int nItemId, int nMaterialId, int nStep);
     DataPtr FindMaterialData(int nMaterialId, int nStep);

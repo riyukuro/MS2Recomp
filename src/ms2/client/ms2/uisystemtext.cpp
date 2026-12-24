@@ -117,6 +117,12 @@ int PlaySystemSound(const CString& strKey, const CString& strArg);        // 0x1
 class CReservedWordTable;
 class UIUpperHpBar;
 template <class T> T* Unk_AcFindUI(eUIClassID nId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiupperhpbar.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_AcFindUI, T, eUIClassID)
+#endif  // MS2_GMS2
 class Unk_StEntity : public ASGameEntity { };   // y                                // the UI of a class id
 
 void FUN_141275460(int nStringId, int nA, int nB, const fmt::ArgList& args);   // show a formatted notice
@@ -275,8 +281,12 @@ void UISystemText::ShowTimedMessage(const CStringW& strText, int nType, int nDur
 {
     unsigned int nNow = GetTickCountMs2();
     int nExpire = nDuration + nNow;
+#ifndef MS2_GMS2
     MS2Ptr<ASGameEntity> pEntity(dynamic_cast<ASGameEntity*>((AScript*)m_30));
     if (pEntity.get())
+#else   // MS2_GMS2
+    if (MS2Ptr<ASGameEntity> pEntity = dynamic_cast<ASGameEntity*>((AScript*)m_30))
+#endif  // !MS2_GMS2
     {
         CString strMethod;
         if (nType == 0xc)
@@ -312,7 +322,7 @@ void FUN_141b16550(unsigned short n)
 // @0x141b16580
 void FUN_141b16580(unsigned int n)
 {
-    Unk_StMessage(0xd22, 3, 1, n);
+    Unk_StMessage(0xd22 /*GMS2 0xd3e*/, 3, 1, n);
 }
 
 MS2_EMIT_CRT_MEMMOVE_S();

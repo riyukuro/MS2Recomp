@@ -249,7 +249,11 @@ __int64 CMyCharacter::GetTime(int nId)
 // @0x140d9f5d0
 bool CMyCharacter::FUN_140d9f5d0(int nIndex)
 {
+#ifndef MS2_GMS2
     return m_titles[nIndex];
+#else   // MS2_GMS2
+    return false;
+#endif  // !MS2_GMS2
 }
 
 // @0x140d9f600

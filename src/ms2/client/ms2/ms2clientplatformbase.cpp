@@ -43,7 +43,11 @@ static CStringA s_strReportSiren2("PremiumShop_ReportSiren");       // 0x143abf5
 // ---- out-of-unit types and functions ----
 void DestroyValue(void* p) noexcept;
 void SetKind(void* p, int n);
+#ifndef MS2_GMS2
 class CFeatureManager { public: bool FUN_14036d650(); };
+#else   // MS2_GMS2
+class CFeatureManager { public: bool FUN_14036d650(); bool IsFeatureEnabled(int nId); };
+#endif  // !MS2_GMS2
 #include "ms2/commonfiles/meratproductkey.h"   // the report id is a merat product key (UIReportDialog::FUN_141ab9b80)
 Unk_NexonAnalytics* GetNexonAnalytics();
 bool FUN_14092ca70(HMODULE* ppModule, LPCSTR pszDll);   // xmldata.cpp: load the dll into *ppModule (the analytics module handle is at +0)
@@ -176,7 +180,9 @@ int GetReportCategory(CUserReportData* pData, int nKind)
 
 // @0x140c75570
 CClientPlatformBase::CClientPlatformBase()
+#ifndef MS2_GMS2
     : m_bAnalyticsOn(false), m_bAnalyticsLoaded(false)
+#endif  // !MS2_GMS2
 {
     CAntiHackManager::CreateInstance();
 }
@@ -246,6 +252,7 @@ void CClientPlatformBase::vfunc_20(int, int) {}
 void CClientPlatformBase::vfunc_21(void*) {}
 
 // @0x140c75870
+#ifndef MS2_GMS2
 void CClientPlatformBase::vfunc_22(int nCode, const char* pszFormat, ...)
 {
     if (m_bAnalyticsOn) {
@@ -255,13 +262,15 @@ void CClientPlatformBase::vfunc_22(int nCode, const char* pszFormat, ...)
         strLog.FormatV(pszFormat, args);
         va_end(args);
         GetNexonAnalytics()->EnqueueStageLog(nCode, strLog);
-#ifndef MS2_GMS2
         Unk_SkillTableLog<unsigned, CStringA>(GetLogString(), 0xb, 400, L"enqueueStageLog with nCode: {0}, strLog: {1}", reinterpret_cast<const unsigned&>(nCode), strLog);
-#endif  // !MS2_GMS2
     }
 }
+#else   // MS2_GMS2
+void CClientPlatformBase::vfunc_22(int, const char*, ...) {}      // no Nexon Analytics in the global client
+#endif  // !MS2_GMS2
 
 // @0x140c75940
+#ifndef MS2_GMS2
 void CClientPlatformBase::vfunc_23(int nCode, const char* pszFormat, ...)
 {
     if (m_bAnalyticsOn) {
@@ -271,11 +280,12 @@ void CClientPlatformBase::vfunc_23(int nCode, const char* pszFormat, ...)
         strLog.FormatV(pszFormat, args);
         va_end(args);
         GetNexonAnalytics()->EnqueueErrorLog(nCode, strLog);
-#ifndef MS2_GMS2
         Unk_SkillTableLog<unsigned, CStringA>(GetLogString(), 0xb, 400, L"enqueueErrorLog with nCode: {0}, strLog: {1}", reinterpret_cast<const unsigned&>(nCode), strLog);
-#endif  // !MS2_GMS2
     }
 }
+#else   // MS2_GMS2
+void CClientPlatformBase::vfunc_23(int, const char*, ...) {}      // no Nexon Analytics in the global client
+#endif  // !MS2_GMS2
 
 // @0x140c75a10
 void CClientPlatformBase::vfunc_24() {}
@@ -287,7 +297,14 @@ int CClientPlatformBase::vfunc_27() { return 1; }
 // @0x140c75a60
 void* CClientPlatformBase::vfunc_28()
 {
+#ifndef MS2_GMS2
     return CAntiHackManager::CreateInstance();
+#else   // MS2_GMS2
+    // The pointer of the new object stays in the return register; the callers do not use it.
+    if (CAntiHackManager::s_instance == 0)
+        new CAntiHackManager;
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x140c75a80
@@ -356,6 +373,11 @@ void CClientPlatformBase::vfunc_44()
 // @0x140c75d60
 void CClientPlatformBase::vfunc_45()
 {
+
+#ifdef MS2_GMS2
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x128))   // the shop is closed
+        return;
+#endif  // MS2_GMS2
     TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)20156);
 }
 
@@ -460,22 +482,25 @@ void CClientPlatformBase::vfunc_64(int nMode)
 void CClientPlatformBase::vfunc_65(int) {}
 
 // @0x140c76650
+#ifndef MS2_GMS2
 void CClientPlatformBase::vfunc_67()
 {
     Unk_NexonAnalytics* pAnalytics = GetNexonAnalytics();
     if (FUN_14092ca70(reinterpret_cast<HMODULE*>(pAnalytics), pAnalytics->GetModuleName()) == 1) {
         const char* pszModule = pAnalytics->GetModuleName();
-#ifndef MS2_GMS2
         Unk_FileLog<const char*>(GetLogString(), 0xb, 400, L"{0} 파일을 정상적으로 로드했습니다.", pszModule);
-#endif  // !MS2_GMS2
         m_bAnalyticsLoaded = true;
     } else {
         const char* pszModule = pAnalytics->GetModuleName();
         Unk_FileLog<const char*>(GetLogString(), 1, 400, L"{0} 파일을 로드하지 못했습니다.", pszModule);
     }
 }
+#else   // MS2_GMS2
+void CClientPlatformBase::vfunc_67() {}      // no Nexon Analytics in the global client
+#endif  // !MS2_GMS2
 
 // @0x140c76710
+#ifndef MS2_GMS2
 void CClientPlatformBase::vfunc_68()
 {
     CStringA strSerial = vfunc_75();
@@ -496,47 +521,50 @@ void CClientPlatformBase::vfunc_68()
     CStringA strSession = vfunc_76();
     if (!strSession.IsEmpty())
         kEvent.m_strSession = (const char*)strSession;
-#ifndef MS2_GMS2
     FUN_140c76c70(((void*)GetLogString()), 0xb, 400, L"InitializeNexonAnalytics nexonSn={0} sessionId={1} serviceId={2}", nId,
                   strSession, strSerial);
-#endif  // !MS2_GMS2
     Unk_NxNumber kService(DAT_1439f4840);
     Unk_NexonAnalytics* pAnalytics = GetNexonAnalytics();
     Unk_NxString kHost("livelog.nexon.com", 3);
     bool bResult = nId != 0 && pAnalytics->FUN_14092ce80("1.0.0", &kHost)
         && pAnalytics->InitializeClientModule(&kEvent, &kHost, &kService);
     if (bResult) {
-#ifndef MS2_GMS2
         Unk_AdditionalLog((class CLogString*)(((void*)GetLogString())), 0xb, 400, L"Nexon Analytics SDK 의 초기화를 완료했습니다.");
-#endif  // !MS2_GMS2
         m_bAnalyticsOn = true;
     }
 }
+#else   // MS2_GMS2
+void CClientPlatformBase::vfunc_68() {}      // no Nexon Analytics in the global client
+#endif  // !MS2_GMS2
 
 // @0x140c76a60
+#ifndef MS2_GMS2
 void CClientPlatformBase::vfunc_69()
 {
     if (m_bAnalyticsOn) {
         m_bAnalyticsOn = false;
         GetNexonAnalytics()->FinalizeModule(true);
-#ifndef MS2_GMS2
         Unk_AdditionalLog((class CLogString*)(((void*)GetLogString())), 0xb, 400, L"Nexon Analytics SDK 를 정상적으로 종료했습니다.");
-#endif  // !MS2_GMS2
     }
 }
+#else   // MS2_GMS2
+void CClientPlatformBase::vfunc_69() {}      // no Nexon Analytics in the global client
+#endif  // !MS2_GMS2
 
 // @0x140c76ac0
+#ifndef MS2_GMS2
 void CClientPlatformBase::vfunc_70()
 {
     if (m_bAnalyticsLoaded) {
         Unk_NexonAnalytics* pAnalytics = GetNexonAnalytics();
         pAnalytics->UnloadModule();
         const char* pszModule = pAnalytics->GetModuleName();
-#ifndef MS2_GMS2
         Unk_FileLog<const char*>(GetLogString(), 0xb, 400, L"{0} 파일을 정상적으로 언로드했습니다.", pszModule);
-#endif  // !MS2_GMS2
     }
 }
+#else   // MS2_GMS2
+void CClientPlatformBase::vfunc_70() {}      // no Nexon Analytics in the global client
+#endif  // !MS2_GMS2
 
 // @0x140c76b30
 void CClientPlatformBase::vfunc_71(void*) {}

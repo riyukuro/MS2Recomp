@@ -334,7 +334,7 @@ public:
     }
 #endif  // MS2_GMS2
     void ShowChatBalloon(CStringW str);                       // 0x14166fff0 chat balloon text (by value)
-    bool FUN_141674ef0(const CEffectDummy& kDummy);         // 0x141674ef0 attach an effect node per the dummy
+    bool /*GMS2 int*/ FUN_141674ef0(const CEffectDummy& kDummy);         // 0x141674ef0 attach an effect node per the dummy
     MS2Ptr<CStateManager> GetStateMgr();                  // 0x141678750 copy of m_spStateMgr (w17)
     void FUN_141676310(int n);                              // 0x141676310 empty
     bool HasAnimSequence(const char* szName);                 // 0x141679220 FUN_141679270 found a sequence

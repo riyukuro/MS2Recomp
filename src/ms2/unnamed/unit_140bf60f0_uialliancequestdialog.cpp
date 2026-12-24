@@ -386,13 +386,21 @@ CStringW UIAllianceQuestDialog::GetDailyMissionText(int nAlliance)
     return str;
 }
 
+#ifdef MS2_GMS2
+int Unk_GetQuestRepeatKind(int nQuestId);   // the repeat kind by quest id (questdata.cpp)
+#endif  // MS2_GMS2
+
 // @0x140bf6c90
 CStringW UIAllianceQuestDialog::GetQuestResetTimeText(unsigned nQuest)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CQuestData> spData = GetQuestData(nQuest);
     if (!spData)
         return L"";
     int nRepeat = FUN_14074b070(spData.get());
+#else   // MS2_GMS2
+    int nRepeat = Unk_GetQuestRepeatKind(nQuest);
+#endif  // !MS2_GMS2
     CMsTime now(GetServerTime());
     CMsTime reset;
     if (nRepeat == 2)
@@ -402,7 +410,16 @@ CStringW UIAllianceQuestDialog::GetQuestResetTimeText(unsigned nQuest)
         TruncateToDay(reset);
     }
     else if (nRepeat == 3)
+#ifndef MS2_GMS2
         reset = NextWeekdayStart(spData->m_resetType, now.Get());
+#else   // MS2_GMS2
+    {
+        MS2Ptr<CQuestData> spData = GetQuestData(nQuest);
+        if (!spData)
+            return L"";
+        reset = NextWeekdayStart(spData->m_resetType, now.Get());
+    }
+#endif  // !MS2_GMS2
     ATL::CTimeSpan span = reset - now;
     CStringW strTime = FormatTimeSpan(span, true, true, true, false);
     if (strTime.GetLength() == 0)
@@ -673,7 +690,7 @@ void UIAllianceQuestDialog::FUN_140bf8c30(unsigned nQuest)
     int nCost = ((CLua*)GetLuaClient())->CalcFameCompletionTicketCount(spData->m_4c, spData->m_50);
     if (nCost == 0)
         return;
-    int nCount = g_143ab2a90.GetItemCountByTag(0xd1, 0);
+    int nCount = g_143ab2a90.GetItemCountByTag(0xd1 /*GMS2 0xd5*/, 0);
     unsigned nItem = TSingleton<CItemDataTable>::GetInstance()->GetTagItemId((ItemTagKey)0xd1);
     if (nCount < nCost)
     {

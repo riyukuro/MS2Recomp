@@ -334,6 +334,10 @@ class UIMarketBillDialog* FindMarketBillDialog(int);   // C3: was FindMarketBill
 inline void SetPremiumProduct(ASMeratMarketBuyBillData* pBill, MS2Ptr<CMeratMarketPremiumProduct> spProduct) { pBill->m_spPremium = spProduct; }
 
 namespace NotifyContext { class BindData; }
+
+#ifdef MS2_GMS2
+#include "ms2/gfxui/dragslot.h"
+#endif  // MS2_GMS2
 class Unk_NotifyContext { public: static NotifyContext::BindData* FindBinding(const CString& strName); };   // the bound UI component of a name
 class InvenSlot                                                     // the inventory slot the movie's OnSell names
 {
@@ -410,7 +414,16 @@ inline int GetFameGrade(CNpcShopProductCli* p) { return p->m_80; }   // the fame
 MS2Ptr<CMsgBoxData> FUN_140d73e40(int nType, int nStringId, void* pListener, CStringW strTitle);   // message box data
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> spBox);                         // show a message box
 int FUN_141a05070(CMsgBoxData* pBox);                                   // CMsgBoxData: the movie id of the box layer
+#ifndef MS2_GMS2
 void Unk_SetBoxInt(CMsgBoxData* pBox, const char* szName, int n);       // CMsgBoxData: set an int AS value (inline, other unit)
+#else   // MS2_GMS2
+__forceinline void Unk_SetBoxInt(CMsgBoxData* pBox, const char* szName, int n)
+{
+    ASData data;
+    data.AddInt(n);
+    pBox->m_values.insert(std::make_pair(szName, data.PopValue()));
+}
+#endif  // !MS2_GMS2
 void FUN_141b070a0(CMsgBoxData* pBox, const char* szName, Scaleform::GFx::Value v);   // CMsgBoxData: set an AS value
 
 bool FUN_141b48950(MS2Ptr<CItem> spItem);                               // the item has a preview (fitting) model
@@ -845,8 +858,13 @@ void UIShopDialog::OnLoadComplete()
     CString strIcon(m_strIcon);
     CString strGender;
     if (0 < (unsigned)m_nNpcId) {
+#ifndef MS2_GMS2
         MS2Ptr<NpcDataCli> spNpc = ((class NpcDataTableCli*)GetNpcDataTableCli())->Find(m_nNpcId);
         if (spNpc.get() != 0) {
+#else   // MS2_GMS2
+        NpcDataCli* spNpc = ((class NpcDataTableCli*)GetNpcDataTableCli())->Find(m_nNpcId).get();
+        if (spNpc != 0) {
+#endif  // !MS2_GMS2
             if (strIcon.IsEmpty()) {
                 strIcon = spNpc->m_strShopIcon;
                 if (strIcon.IsEmpty())
@@ -895,9 +913,15 @@ void UIShopDialog::OnLoadComplete()
         data.SetWStringMember("notice", strNotice);
         if (m_nShopType == 4) {
             unsigned nOwned = g_143ab2a90.FUN_140a5f180(TSingleton<ItemGachaBoxTable>::GetInstance()->GetCoinItemIdByShopId(m_nShopId), 0);
+#ifndef MS2_GMS2
             int nCost = TSingleton<ItemGachaBoxTable>::GetInstance()->GetPaymentIconTagByShopId(m_nShopId);
+#endif  // !MS2_GMS2
             data.SetMemberUInt("gachaUIType", TSingleton<ItemGachaBoxTable>::GetInstance()->GetUiByShopId(m_nShopId));
+#ifndef MS2_GMS2
             data.SetWStringMember("coinAmount", FUN_1418fec90(2, nOwned, nCost));
+#else   // MS2_GMS2
+            data.SetMemberUInt("coinAmount", nOwned);       // the plain number, without the coin's icon
+#endif  // !MS2_GMS2
         }
     }
     m_spShop->Invoke("initData", Scaleform::GFx::Value(data.GetValue()));
@@ -1188,8 +1212,13 @@ int UIShopDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pA
                 return 1;
             ASDialog* pDialog = dynamic_cast<ASDialog*>(m_spShop.get());
             if (pDialog != 0) {
+#ifndef MS2_GMS2
                 float fLeft = pDialog->GetX();
                 fX = fLeft + (float)pDialog->GetWidthCeil();
+#else   // MS2_GMS2
+                float fWidth = (float)pDialog->GetWidthCeil();
+                fX = pDialog->GetX() + fWidth;
+#endif  // !MS2_GMS2
                 fY = pDialog->GetY();
             }
             UIInteriorPreviewDialog* pPreview;
@@ -1302,6 +1331,11 @@ void UIShopDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
         GachaBoxDataPtr spBox = TSingleton<ItemGachaBoxTable>::GetInstance()->GetBox(nBox);
         if (spBox == 0)
             return;
+
+#ifdef MS2_GMS2
+        if (spBox->GetSeason() != 0)                // the coin's name with the season of its box
+            strText = FUN_14028dfa0<CStringW, int>(CStringW(L"s_common_gacha_item_name"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nCoin), spBox->GetSeason());
+#endif  // MS2_GMS2
         ASTooltip tip(1, 2);
         if (tip.ApplyTextTooltip(strText)) {
             tip.SetTooltipAlign(4);
@@ -1894,26 +1928,26 @@ void UIShopDialog::ReadShopError(CInPacket& packet)
     int nValue = packet.ReadInt32();
     switch (nError)
     {
-    case 8:
-    case 9:
+    case 8 /*GMS2 7*/:
+    case 9 /*GMS2 8*/:
         break;
     case 2:
-    case 13:
+    case 13 /*GMS2 12*/:
         FUN_141275260(0x49, 1, 1);
         break;
-    case 11:
+    case 11 /*GMS2 10*/:
     {
         int nType = nValue;
         FUN_14134a120(nType, 0, 0);
         break;
     }
-    case 12:
+    case 12 /*GMS2 11*/:
         FUN_141275260(0x35, 1, 1);
         break;
-    case 16:
+    case 16 /*GMS2 15*/:
         FUN_141275260(0x5b, 1, 1);
         break;
-    case 20:
+    case 20 /*GMS2 19*/:
         ShowSystemNotice(GetStringCommonByKey(L"s_err_lack_guild_require_date"), 1, 1);
         break;
     case 4:
@@ -1921,17 +1955,19 @@ void UIShopDialog::ReadShopError(CInPacket& packet)
     case 6:
         FUN_141275260(0x4b, 1, 1);
         break;
+#ifndef MS2_GMS2
     case 7:
         FUN_141275260(0x4a, 1, 1);
         break;
-    case 15:
+#endif  // !MS2_GMS2
+    case 15 /*GMS2 14*/:
         FUN_141275260(0x43, 1, 1);
         PlaySystemSound(s_strErrorSound, "");
         break;
-    case 10:
+    case 10 /*GMS2 9*/:
         FUN_141275260(0x2d2, 1, 1);
         break;
-    case 18:
+    case 18 /*GMS2 17*/:
     {
         int nLevel = nValue;
         CStringW strText = BlockFormat<unsigned>(0x38, (unsigned&)nLevel);
@@ -1939,36 +1975,36 @@ void UIShopDialog::ReadShopError(CInPacket& packet)
         ShowSystemNotice(strText, 1, 1);
         break;
     }
-    case 23:
+    case 23 /*GMS2 22*/:
         FUN_141275260(0xc07, 1, 1);
         break;
-    case 24:
+    case 24 /*GMS2 23*/:
         ShowSystemNotice(GetStringCommonByKey(L"s_msg_cant_sell_to_only_sell_shop"), 1, 1);
         break;
-    case 25:
+    case 25 /*GMS2 24*/:
         ShowSystemNotice(FUN_14028dee0<int, CStringW>(0x688, *TSingleton<Client::Constants>::GetInstance()->PropertyProtectionTime.Get(), BlockFormat(0x5a3)), 1, 1);
         break;
-    case 26:
+    case 26 /*GMS2 25*/:
         ShowSystemNotice(GetStringCommonByKey(L"s_guild_err_buy_no_master"), 1, 1);
         break;
-    case 27:
+    case 27 /*GMS2 26*/:
         FUN_14134a120(7, 0, 0);
         break;
-    case 28:
+    case 28 /*GMS2 27*/:
         ShowSystemNotice(GetStringCommonByKey(L"s_err_invalid_item_cannot_buy_by_period"), 1, 1);
         break;
-    case 29:
+    case 29 /*GMS2 28*/:
         break;
-    case 30:
+    case 30 /*GMS2 29*/:
         ShowMessageBox(GetStringCommonByKey(L"s_shop_no_star_point_event"), 0, 0, CStringW(L""));
         break;
-    case 32:
+    case 32 /*GMS2 31*/:
         ShowSystemNotice(GetStringCommonByKey(L"s_meratmarket_error_country_limit"), 1, 1);
         break;
-    case 31:
+    case 31 /*GMS2 30*/:
         ShowSystemNotice(GetStringCommonByKey(L"s_shop_err_change_reset_price"), 1, 1);
         break;
-    case 33:
+    case 33 /*GMS2 32*/:
         ShowSystemNotice(GetStringCommonByKey(L"s_err_cannot_sell_petitem_summon"), 1, 1);
         break;
     default:
@@ -2150,13 +2186,23 @@ MS2_REPLACE_METHOD(0x141afb780, UIShopDialog, CanSellItem, 1403, 0xA7F3303E);
 // @0x141afbd10
 void UIShopDialog::UpdateGachaCoin()
 {
+#ifndef MS2_GMS2
     if (m_spShop == 0)
         return;
+#else   // MS2_GMS2
+    AScript* pShop = m_spShop.get();
+    if (pShop == 0)
+        return;
+#endif  // !MS2_GMS2
     if (m_nShopType == 4)
     {
         unsigned int nAmount = g_143ab2a90.FUN_140a5f180(TSingleton<ItemGachaBoxTable>::GetInstance()->GetCoinItemIdByShopId(m_nShopId), 0);
+#ifndef MS2_GMS2
         int nCost = TSingleton<ItemGachaBoxTable>::GetInstance()->GetPaymentIconTagByShopId(m_nShopId);
         m_spShop->Invoke("gachaCoinAmount", FUN_1418fec90(2, nAmount, nCost));
+#else   // MS2_GMS2
+        pShop->InvokeHere("gachaCoinAmount", (int)nAmount);      // the plain number, without the coin's icon
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x141AFBD10, UIShopDialog, UpdateGachaCoin, 269, 0xD6307ECC);
@@ -2883,7 +2929,9 @@ int UIShopDialog::SendPurchase(int nSerial, int nQuantity)
     packet.Encode1(4);
     packet.Encode4(nSerial);
     packet.Encode4(nQuantity);
+#ifndef MS2_GMS2
     packet.Encode4(m_nShopId);
+#endif  // !MS2_GMS2
     FUN_140710590(packet);
     PlaySystemSound(s_strBuySound, "");
     return 1;

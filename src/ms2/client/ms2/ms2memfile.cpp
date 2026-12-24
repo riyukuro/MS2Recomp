@@ -363,6 +363,7 @@ void FUN_1416275e0()
 CString GetSwfFileName(CString strName, bool bDebug)
 {
     int nPacked = GetFileSystem()->FUN_140398190();
+#ifndef MS2_GMS2
     if (nPacked == 1)
     {
         if (!bDebug)
@@ -370,6 +371,10 @@ CString GetSwfFileName(CString strName, bool bDebug)
         else
             return StringFormat("..\\GfxDebug\\Debug_{0}.gfx", strName);
     }
+#else   // MS2_GMS2
+    if (nPacked == 1)
+        return StringFormat("..\\gfx\\{0}.gfx", strName);
+#endif  // !MS2_GMS2
     if (bDebug)
         return StringFormat("Debug_{0}.swf", strName);
     return StringFormat("{0}.swf", strName);
@@ -537,10 +542,14 @@ Scaleform::File* OpenGfxFile(CString strPath)
 // @0x141628470
 CString FUN_141628470(CString strName, bool bDebug)
 {
+#ifndef MS2_GMS2
     if (!bDebug)
         return ToCString("..\\GfxDebug\\UI", 0) + strName + ".gfx";
     else
         return ToCString("..\\GfxDebug\\Debug_UI", 0) + strName + ".gfx";
+#else   // MS2_GMS2
+    return ToCString("..\\gfx\\UI", 0) + strName + ".gfx";
+#endif  // !MS2_GMS2
 }
 
 // @0x141628610

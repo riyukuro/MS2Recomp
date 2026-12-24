@@ -16,7 +16,7 @@ public:
     void Clear();
 private:
     MS2_LAYOUT_FRIEND;
-    int m_flags[117]; // Actual indexed flag storage, not padding.
+    int m_flags[117 /*GMS2 118*/]; // Actual indexed flag storage, not padding.
 };
-MS2_CHECK_SIZE(CContentShutdown,0x1d4);
+MS2_CHECK_SIZE(CContentShutdown,0x1d4 /*GMS2 0x1d8*/);
 MS2_CHECK_OFFSET(CContentShutdown,m_flags,0);

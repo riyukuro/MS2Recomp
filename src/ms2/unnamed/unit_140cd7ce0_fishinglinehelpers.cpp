@@ -14,11 +14,24 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/fielddata.h"
+#endif  // MS2_GMS2
+
+#ifndef MS2_GMS2
 // @0x140cd7ce0
 MS2Ptr<CFieldDataCli> FUN_140cd7ce0()
 {
     return WorldService::GetInstance()->GetFieldData();
 }
+#else   // MS2_GMS2
+// The field data of the current field id.
+// @gms 0x1406dcda0 ?FindCurrentField@@YA?AV?$MS2Ptr@VCFieldData@@@@XZ
+MS2Ptr<CFieldData> FindCurrentField()
+{
+    return CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x140CD7CE0, FUN_140cd7ce0, 56, 0x82029F8F);
 
 // @0x140cd7d20

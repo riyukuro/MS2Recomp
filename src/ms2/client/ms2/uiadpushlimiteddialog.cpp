@@ -440,7 +440,7 @@ void UIAdPushLimitedDialog::OnClickBuy(const CStringA& strMethod, ASData& data)
     if (*(pInfo + 0x108) != 0 && reinterpret_cast<CMeratMarketPremiumProduct*>(pInfo)->GetPriceOf(0) == 0)
     {
         ATL::CAtlArray<unsigned int> ids;
-        ATL::CRBMap<int, MS2Ptr<CDBPremiumProduct> >* pList = reinterpret_cast<ATL::CRBMap<int, MS2Ptr<CDBPremiumProduct> >*>(pInfo + 0x208);
+        ATL::CRBMap<int, MS2Ptr<CDBPremiumProduct> >* pList = reinterpret_cast<ATL::CRBMap<int, MS2Ptr<CDBPremiumProduct> >*>(pInfo + 0x208 /*GMS2 0x198*/);
         for (POSITION pos = pList->GetHeadPosition(); pos != 0; pList->GetNext(pos))
         {
             MS2Ptr<CDBPremiumProduct> spSub = pList->GetValueAt(pos);

@@ -46,6 +46,19 @@ public:
 };
 class Unk_LtaTable { public: CStringW GetStringValue(int nStringId, int nEventId, const CStringW& strDefault); };
 extern GameEventUserValue DAT_143ab2fc0;
+
+#ifdef MS2_GMS2
+__int64 GetServerTime();
+CStringW FUN_140718600(const CStringW& str);
+// The text of an event value; the default once its time has passed.
+template <> inline CStringW GameEventVariable::GetValue<CStringW>(const CStringW& strDefault)
+{
+    CMsTime now(GetServerTime());
+    if (m_time <= now)
+        return strDefault;
+    return FUN_140718600(m_value);
+}
+#endif  // MS2_GMS2
 extern GameEventUserValue DAT_143ab3010;
 
 // The world manager (singleton accessor 0x1403ed2d0).
@@ -369,7 +382,11 @@ int UIStampEventDialog::GetRewardState(int nCount, int nSpecial)
     if (nSpecial) nKey = 0x4b2;
     else nKey = 0x4b1;
     int nStringId = nKey;
+#ifndef MS2_GMS2
     CStringW strList = reinterpret_cast<Unk_LtaTable*>(pTable)->GetStringValue(nStringId, spContext->m_eventId, (const wchar_t*)0);
+#else   // MS2_GMS2
+    CStringW strList = reinterpret_cast<GameEventUserValue*>(pTable)->GetValue<CStringW>(nStringId, spContext->m_eventId, (const wchar_t*)0);
+#endif  // !MS2_GMS2
     ATL::CAtlArray<int> counts;
     ParseIntArray(strList, counts, L",");
     if (Common::FindElement<int>(counts, nCount) != -1) return 2;

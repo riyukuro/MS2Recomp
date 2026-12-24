@@ -264,6 +264,11 @@ void CExpEffectInfo::Update(float fElapsed)
 // @0x141272cb0
 void CExpEffectInfo::UpdateMove(float fElapsed)
 {
+
+#ifdef MS2_GMS2
+    if (m_nState != 0 || m_spNode == 0)
+        return;
+#endif  // MS2_GMS2
     Unk_ExpActor* pPlayer = (Unk_ExpActor*)reinterpret_cast<Unk_AttendAvatarMgr*>(WorldService::GetInstance())->GetLocalPlayer();
     if (pPlayer == 0)
         return;

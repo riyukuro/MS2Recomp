@@ -47,9 +47,14 @@ unsigned int GetUIntAttr(TiXmlElement* pElem, const char* pszName, unsigned int 
 int ReadSlotAttr(TiXmlElement* pElem, const char* pszName, int* pnOut);  // banktable.cpp: slot name attribute
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);                             // the item data of an id
 
+#ifdef MS2_GMS2
+int IsOverallItemId(int nItemId);
+int XmlQuery(class TiXmlElement*, char const*, CStringW&);
+#endif  // MS2_GMS2
+
 // The default items per job (job code 0 = every job).
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's maps and flag (symbols-manual.tsv)
-ATL::CAtlMap<Unk_ItemDefaultKind, int> CItemDefaultData::ms_aMaps[2];
+ATL::CAtlMap /*GMS2 CStringKeyMap*/<Unk_ItemDefaultKind /*GMS2 CString*/, int> CItemDefaultData::ms_aMaps[2];
 ATL::CAtlMap<int, MS2Ptr<CItemDefaultData::TDefaultItems> > CItemDefaultData::ms_mapJobItems;
 bool CItemDefaultData::s_bInit;
 #endif
@@ -60,6 +65,7 @@ static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "Pric
 static CString s_strSortTypeNames3[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 
 // The equipment slots of the table (0x142d5f5f0).
+#ifndef MS2_GMS2
 static const Unk_ItemDefaultKind s_aSlots[18] = {
     (Unk_ItemDefaultKind)1, (Unk_ItemDefaultKind)2, (Unk_ItemDefaultKind)3, (Unk_ItemDefaultKind)4,
     (Unk_ItemDefaultKind)5, (Unk_ItemDefaultKind)6, (Unk_ItemDefaultKind)7, (Unk_ItemDefaultKind)8,
@@ -67,6 +73,11 @@ static const Unk_ItemDefaultKind s_aSlots[18] = {
     (Unk_ItemDefaultKind)13, (Unk_ItemDefaultKind)14, (Unk_ItemDefaultKind)15, (Unk_ItemDefaultKind)16,
     (Unk_ItemDefaultKind)17, (Unk_ItemDefaultKind)18,
 };
+#else   // MS2_GMS2
+static const char* const s_aSlots[18] = {
+    "HR", "FA", "FD", "LH", "RH", "CP", "MT", "CL", "PA", "GL", "SH", "FH", "EY", "EA", "PD", "RI", "BE", "ER",
+};
+#endif  // !MS2_GMS2
 
 // The unit's two-argument log call (FMT_VARIADIC wrapper over CLogString::FUN_1406530d0).
 template <class T, class U>
@@ -108,8 +119,14 @@ void CItemDefaultData::Load()
             ms_mapJobItems.SetAt(nJobCode, spItems);
         }
         for (TiXmlElement* pSlot = ((class TiXmlElement*)((class Unk_XmlNode*)(pKey))->FirstChild("slot")); pSlot != 0; pSlot = ((class TiXmlElement*)((class Unk_XmlNode*)(pSlot))->NextSibling("slot"))) {
+#ifndef MS2_GMS2
             Unk_ItemDefaultKind eSlot = (Unk_ItemDefaultKind)0;
             ReadSlotAttr(pSlot, "name", (int*)&eSlot);
+#else   // MS2_GMS2
+            CStringW strName;
+            XmlQuery(pSlot, "name", strName);
+            CString strSlot = FUN_14016a600(strName, DAT_1439f4840);
+#endif  // !MS2_GMS2
             for (TiXmlElement* pItem = ((class TiXmlElement*)((class Unk_XmlNode*)(pSlot))->FirstChild("item")); pItem != 0; pItem = ((class TiXmlElement*)((class Unk_XmlNode*)(pItem))->NextSibling("item"))) {
                 if (!IsElementAvailable((struct Unk_XmlElement*)(pItem)))
                     continue;
@@ -127,6 +144,7 @@ void CItemDefaultData::Load()
                 MS2Ptr<CItemData> spItemData = FUN_14053f870(nItemId);
                 if (!spItemData)
                     continue;
+#ifndef MS2_GMS2
                 if (!bBase) {
                     Unk_ItemDefaultKind eItemSlot = (Unk_ItemDefaultKind)spItemData->GetModelOrEmpty()->GetFirstGroupType();
                     if (eItemSlot != eSlot) {
@@ -134,21 +152,32 @@ void CItemDefaultData::Load()
                         continue;
                     }
                 }
+#else   // MS2_GMS2
+                if (!bBase) {
+                    CString strItemSlot = spItemData->model.GetFirstGroupName();
+                    if (spItemData->model.IsAnyHand())
+                        strItemSlot = "RH";
+                    if (strItemSlot.Compare(strSlot) != 0) {
+                        Unk_ItemDefaultLog(GetLogString(), 1, 0x13, L"<{0}> \xc640 <{1}>\xac00 \xac19\xc9c0 \xc54a\xc2b5\xb2c8\xb2e4.", strItemSlot, strSlot);
+                        continue;
+                    }
+                }
+#endif  // !MS2_GMS2
                 int nGender = spItemData->limit.genderLimit;
                 MS2Ptr<DefaultItemData> spDefault(new DefaultItemData(nItemId, nSaleTag));
                 if (spDefault.get() != 0)
                     spDefault->m_bSelect = bSelect;
                 if (bBase) {
                     if (nGender == 2) {
-                        ms_aMaps[0].SetAt(eSlot, nItemId);
-                        ms_aMaps[1].SetAt(eSlot, nItemId);
+                        ms_aMaps[0].SetAt(eSlot /*GMS2 strSlot*/, nItemId);
+                        ms_aMaps[1].SetAt(eSlot /*GMS2 strSlot*/, nItemId);
                     } else {
-                        ms_aMaps[nGender].SetAt(eSlot, nItemId);
+                        ms_aMaps[nGender].SetAt(eSlot /*GMS2 strSlot*/, nItemId);
                     }
                     if (bVisible || spItemData->FUN_14053cf40())
-                        spItems->Add(nGender, eSlot, spDefault);
+                        spItems->Add(nGender, eSlot /*GMS2 strSlot*/, spDefault);
                 } else {
-                    spItems->Add(nGender, eSlot, spDefault);
+                    spItems->Add(nGender, eSlot /*GMS2 strSlot*/, spDefault);
                 }
             }
         }
@@ -193,7 +222,7 @@ int CItemDefaultData::GetItems(int nJobCode, int nGender, Unk_DefaultItemArray& 
 MS2_REPLACE(0x1405848D0, CItemDefaultData::GetItems, 233, 0x44BBC771);
 
 // @0x1405849c0
-int CItemDefaultData::GetSlotItems(int nJobCode, int nGender, Unk_ItemDefaultKind eSlot, Unk_DefaultItemArray& aItems)
+int CItemDefaultData::GetSlotItems(int nJobCode, int nGender, Unk_ItemDefaultKind /*GMS2 const CString&*/ eSlot, Unk_DefaultItemArray& aItems)
 {
     CheckInit();
     if (nJobCode == 0)
@@ -225,10 +254,10 @@ void CItemDefaultData::GetRandomItems(int nJobCode, int nGender, ATL::CAtlArray<
     ms_mapJobItems.Lookup(nJobCode, spJob);
     if (!spCommon && !spJob)
         return;
-    ATL::CAtlMap<Unk_ItemDefaultKind, TPtrValue<Unk_DefaultItemArray> >* pCommon = spCommon ? &spCommon->m_mapSlotItems[nGender] : 0;
-    ATL::CAtlMap<Unk_ItemDefaultKind, TPtrValue<Unk_DefaultItemArray> >* pJob = spJob ? &spJob->m_mapSlotItems[nGender] : 0;
+    ATL::CAtlMap /*GMS2 CStringKeyMap*/<Unk_ItemDefaultKind /*GMS2 CString*/, TPtrValue<Unk_DefaultItemArray> >* pCommon = spCommon ? &spCommon->m_mapSlotItems[nGender] : 0;
+    ATL::CAtlMap /*GMS2 CStringKeyMap*/<Unk_ItemDefaultKind /*GMS2 CString*/, TPtrValue<Unk_DefaultItemArray> >* pJob = spJob ? &spJob->m_mapSlotItems[nGender] : 0;
     for (int i = 0; i < 18; i++) {
-        Unk_ItemDefaultKind eSlot = s_aSlots[i];
+        Unk_ItemDefaultKind /*GMS2 CString*/ eSlot = s_aSlots[i];
         TPtrValue<Unk_DefaultItemArray> spCommonList(0);
         TPtrValue<Unk_DefaultItemArray> spJobList(0);
         if (pCommon != 0)
@@ -279,13 +308,13 @@ void CItemDefaultData::GetCreateItems(TCreateCharInfo* pInfo, ATL::CAtlArray<uns
     ms_mapJobItems.Lookup(nJobCode, spJob);
     if (spCommon == 0 && spJob == 0)
         return;
-    ATL::CAtlMap<Unk_ItemDefaultKind, TPtrValue<Unk_DefaultItemArray> >* pCommon = spCommon ? &spCommon->m_mapSlotItems[nGender] : 0;
-    ATL::CAtlMap<Unk_ItemDefaultKind, TPtrValue<Unk_DefaultItemArray> >* pJob = spJob ? &spJob->m_mapSlotItems[nGender] : 0;
+    ATL::CAtlMap /*GMS2 CStringKeyMap*/<Unk_ItemDefaultKind /*GMS2 CString*/, TPtrValue<Unk_DefaultItemArray> >* pCommon = spCommon ? &spCommon->m_mapSlotItems[nGender] : 0;
+    ATL::CAtlMap /*GMS2 CStringKeyMap*/<Unk_ItemDefaultKind /*GMS2 CString*/, TPtrValue<Unk_DefaultItemArray> >* pJob = spJob ? &spJob->m_mapSlotItems[nGender] : 0;
     bool bSelected = pInfo->m_b58;
     unsigned nSlot8Item = 0;
     unsigned nSlot9Item = 0;
     for (int i = 0; i < 18; i++) {
-        Unk_ItemDefaultKind eSlot = s_aSlots[i];
+        Unk_ItemDefaultKind /*GMS2 CString*/ eSlot = s_aSlots[i];
         TPtrValue<Unk_DefaultItemArray> spCommonList(0);
         TPtrValue<Unk_DefaultItemArray> spJobList(0);
         if (pCommon != 0)
@@ -324,16 +353,27 @@ void CItemDefaultData::GetCreateItems(TCreateCharInfo* pInfo, ATL::CAtlArray<uns
         }
         if (spItem.get() != 0) {
             int nItemId = spItem->m_nItemId;
+#ifndef MS2_GMS2
             if (eSlot == kItemDefaultKind8)
                 nSlot8Item = nItemId;
             else if (eSlot == kItemDefaultKind9)
                 nSlot9Item = nItemId;
+#else   // MS2_GMS2
+            if (eSlot == "CL")
+                nSlot8Item = nItemId;
+            else if (eSlot == "PA")
+                nSlot9Item = nItemId;
+#endif  // !MS2_GMS2
             else
                 aItemIds.Add(spItem->m_nItemId);
         }
     }
+#ifndef MS2_GMS2
     CItemData* pSlot8Data = FUN_14053f870(nSlot8Item);
     if (pSlot8Data->FUN_14053d2b0()) {
+#else   // MS2_GMS2
+    if (IsOverallItemId(nSlot8Item)) {
+#endif  // !MS2_GMS2
         aItemIds.Add(nSlot8Item);
     } else {
         if (nSlot8Item > 0)
@@ -381,12 +421,12 @@ void CItemDefaultData::TDefaultItems::AddItem(int nGender, MS2Ptr<DefaultItemDat
 }
 
 // @0x1405859f0
-void CItemDefaultData::TDefaultItems::AddSlotItem(int nGender, Unk_ItemDefaultKind eSlot, MS2Ptr<DefaultItemData> spItem)
+void CItemDefaultData::TDefaultItems::AddSlotItem(int nGender, Unk_ItemDefaultKind /*GMS2 const CString&*/ eSlot, MS2Ptr<DefaultItemData> spItem)
 {
     if (IsValidTableIndex(nGender) == 0)
         return;
-    ATL::CAtlMap<Unk_ItemDefaultKind, TPtrValue<Unk_DefaultItemArray> >* pSlotItems = &m_mapSlotItems[nGender];
-    ATL::CAtlMap<Unk_ItemDefaultKind, MS2Ptr<DefaultItemData> >* pSelected = &m_mapSelected[nGender];
+    ATL::CAtlMap /*GMS2 CStringKeyMap*/<Unk_ItemDefaultKind /*GMS2 CString*/, TPtrValue<Unk_DefaultItemArray> >* pSlotItems = &m_mapSlotItems[nGender];
+    ATL::CAtlMap /*GMS2 CStringKeyMap*/<Unk_ItemDefaultKind /*GMS2 CString*/, MS2Ptr<DefaultItemData> >* pSelected = &m_mapSelected[nGender];
     TPtrValue<Unk_DefaultItemArray> spList(0);
     if (!pSlotItems->Lookup(eSlot, spList)) {
         spList = Unk_GrNewTag(0);
@@ -396,12 +436,17 @@ void CItemDefaultData::TDefaultItems::AddSlotItem(int nGender, Unk_ItemDefaultKi
     if (spItem && spItem->m_bSelect)
         pSelected->SetAt(eSlot, spItem);
     MS2Ptr<CItemData> spItemData = FUN_14053f870(spItem->m_nItemId);
+#ifndef MS2_GMS2
     if (eSlot == kItemDefaultKind8 && spItemData && spItemData->FUN_14053d2b0())
         AddSlotItem(nGender, kItemDefaultKind9, spItem);
+#else   // MS2_GMS2
+    if (eSlot == "CL" && spItemData && spItemData->FUN_14053d2b0())
+        AddSlotItem(nGender, "PA", spItem);
+#endif  // !MS2_GMS2
 }
 
 // @0x140585c40
-void CItemDefaultData::TDefaultItems::Add(int nGender, Unk_ItemDefaultKind eSlot, MS2Ptr<DefaultItemData> spItem)
+void CItemDefaultData::TDefaultItems::Add(int nGender, Unk_ItemDefaultKind /*GMS2 const CString&*/ eSlot, MS2Ptr<DefaultItemData> spItem)
 {
     if (nGender == 2) {
         AddItem(0, spItem);
@@ -443,11 +488,11 @@ int CItemDefaultData::TDefaultItems::GetItems(int nGender, Unk_DefaultItemArray&
 MS2_REPLACE_METHOD(0x140585ED0, CItemDefaultData::TDefaultItems, GetItems, 181, 0x58FABA1B);
 
 // @0x140585f90
-int CItemDefaultData::TDefaultItems::GetSlotItems(int nGender, Unk_ItemDefaultKind eSlot, Unk_DefaultItemArray& aItems)
+int CItemDefaultData::TDefaultItems::GetSlotItems(int nGender, Unk_ItemDefaultKind /*GMS2 const CString&*/ eSlot, Unk_DefaultItemArray& aItems)
 {
     if (IsValidTableIndex(nGender) == 0)
         return 0;
-    ATL::CAtlMap<Unk_ItemDefaultKind, TPtrValue<Unk_DefaultItemArray> >* pSlotItems = &m_mapSlotItems[nGender];
+    ATL::CAtlMap /*GMS2 CStringKeyMap*/<Unk_ItemDefaultKind /*GMS2 CString*/, TPtrValue<Unk_DefaultItemArray> >* pSlotItems = &m_mapSlotItems[nGender];
     TPtrValue<Unk_DefaultItemArray> spList(0);
     if (pSlotItems->Lookup(eSlot, spList))
         aItems.Append(*spList);
@@ -456,11 +501,11 @@ int CItemDefaultData::TDefaultItems::GetSlotItems(int nGender, Unk_ItemDefaultKi
 MS2_REPLACE_METHOD(0x140585F90, CItemDefaultData::TDefaultItems, GetSlotItems, 166, 0x071E7AE9);
 
 // @0x140586040
-MS2Ptr<DefaultItemData> CItemDefaultData::TDefaultItems::GetSelected(int nGender, Unk_ItemDefaultKind eSlot)
+MS2Ptr<DefaultItemData> CItemDefaultData::TDefaultItems::GetSelected(int nGender, Unk_ItemDefaultKind /*GMS2 const CString&*/ eSlot)
 {
     if (IsValidTableIndex(nGender) == 0)
         return MS2Ptr<DefaultItemData>(0);
-    ATL::CAtlMap<Unk_ItemDefaultKind, MS2Ptr<DefaultItemData> >* pSelected = &m_mapSelected[nGender];
+    ATL::CAtlMap /*GMS2 CStringKeyMap*/<Unk_ItemDefaultKind /*GMS2 CString*/, MS2Ptr<DefaultItemData> >* pSelected = &m_mapSelected[nGender];
     MS2Ptr<DefaultItemData> spItem(0);
     pSelected->Lookup(eSlot, spItem);
     return spItem;

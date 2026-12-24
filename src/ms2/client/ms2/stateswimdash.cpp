@@ -17,6 +17,10 @@
 #include "ms2/client/ms2/statedata.h"
 #include "ms2/placeholder/effectquery.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/movespeed_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 #include "ms2/placeholder/cinputkeyhandler.h"
@@ -46,7 +50,7 @@ class Unk_SwimScale { public: };
 class Unk_SwimConsts
 {
 public:
-    char m_pad[0x56a8];
+    char m_pad[0x56a8 /*GMS2 0x5d60*/];
     Unk_SwimScale m_scale;
 };
 #ifndef MS2_GMS2
@@ -110,7 +114,7 @@ void StateSwimDash::vfunc_4(StateData* pData)
 void StateSwimDash::vfunc_5(int n)
 {
     StateMoveSkill::vfunc_5(n);
-    Unk_Vec4* pSpeed = (Unk_Vec4*)m_pOwner->FUN_141671920();
+    Unk_Vec4 /*GMS2 MoveSpeeds*/* pSpeed = (Unk_Vec4 /*GMS2 MoveSpeeds*/*)m_pOwner->FUN_141671920();
     m_pOwner->FUN_141671960(pSpeed->m_z);
     StopEffect();
 }
@@ -188,8 +192,8 @@ void StateSwimDash::vfunc_9(double fTime)
     bool bPlayed = false;
     if (!((efd::utf8string*)&static_cast<class efd::utf8string const&>(strAnim))->empty())
     {
-        Unk_Vec4* pSpeed = (Unk_Vec4*)m_pOwner->FUN_141671920();
-        vfunc_10(m_pOwner->vfunc_95(), pSpeed->m_w, pSpeed->m_y, 1.0f, 0);
+        Unk_Vec4 /*GMS2 MoveSpeeds*/* pSpeed = (Unk_Vec4 /*GMS2 MoveSpeeds*/*)m_pOwner->FUN_141671920();
+        vfunc_10(m_pOwner->vfunc_95(), pSpeed->m_w /*GMS2 m_swim*/, pSpeed->m_y, 1.0f, 0);
         bPlayed = m_pOwner->PlayAnimation(strAnim, m_pOwner->FUN_1416713c0(), false, false);
     }
     if (bPlayed)

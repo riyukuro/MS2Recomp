@@ -42,10 +42,10 @@ MS2_CHECK_OFFSET(Unk_CjSkillRow, m_strIcon, 0x48);
 class Unk_CjJobRow
 {
 public:
-    unsigned char m_pad_00[0x2e8];
+    unsigned char m_pad_00[0x2e8 /*GMS2 0x418*/];
     int m_n2e8;                                                 // +0x2e8
 };
-MS2_CHECK_OFFSET(Unk_CjJobRow, m_n2e8, 0x2e8);
+MS2_CHECK_OFFSET(Unk_CjJobRow, m_n2e8, 0x2e8 /*GMS2 0x418*/);
 MS2Ptr<CQuestData> GetQuestData(int nJobCode);
 int FUN_14074b030(CQuestData* pData);
 Unk_ScriptPtr<CTalkScript> FindQuestTalk(int nId, int nRate);

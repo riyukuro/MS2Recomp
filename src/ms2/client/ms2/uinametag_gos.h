@@ -72,6 +72,11 @@ static std::pair<const char*, Unk_RequireState> s_gosNames[] = {
     std::make_pair("gosObserver", gosObserver),
     std::make_pair("gosNurturing", gosNurturing),
     std::make_pair("gosSkillMagicControl", gosSkillMagicControl),
+
+#ifdef MS2_GMS2
+    std::make_pair("gosGroggy", gosGroggy),
+    std::make_pair("gosRescuee", gosRescuee),
+#endif  // MS2_GMS2
     std::make_pair("gosMicroGameCoupleDance", gosMicroGameCoupleDance),
     std::make_pair("gosTriggerFollowNpc", gosTriggerFollowNpc),
     std::make_pair("gosWeddingEmotion", gosWeddingEmotion),

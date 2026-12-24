@@ -547,3 +547,8 @@ lua_gettop	141308490
 lua_pushinteger	141308a00
 ??$FUN_140bc74a0@VUnk_CadCheck@@@Unk_CadNode@@QEAA?AV?$MS2Ptr@VUnk_CadCheck@@@@AEBVValue@GFx@Scaleform@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	14062eb60
 ??$FUN_140bc74a0@VASMovieClip@@@Unk_CadNode@@QEAA?AV?$MS2Ptr@VASMovieClip@@@@AEBVValue@GFx@Scaleform@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	14062eb60
+?NextCacheNode@@YAPEAU__POSITION@@PEBXPEAU1@@Z	14028d3f0
+?g_kNullAssetHere@@3VAssetID@efd@@A	14239ca98
+??4Unk_InstancingCell@@QEAAAEAU0@AEBU0@@Z	140aa4d20
+??$_Insert_hint@AEAU?$pair@$$CBII@std@@PEAU?$_Tree_node@U?$pair@$$CBII@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@IIU?$less@I@std@@V?$CustomAllocator@U?$pair@$$CBII@std@@@efd@@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBII@std@@@std@@@std@@@1@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBII@std@@@std@@@std@@@1@AEAU?$pair@$$CBII@1@PEAU?$_Tree_node@U?$pair@$$CBII@std@@PEAX@1@@Z	140142230
+??R?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QEBA_NAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@0@Z	1403f8d30

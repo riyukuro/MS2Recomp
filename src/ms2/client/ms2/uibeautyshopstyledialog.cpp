@@ -280,7 +280,7 @@ struct Unk_BSConstants
 {
     char m_pad_0[0x64b8 /*GMS2 0x6ac0*/];
     Unk_BSConstI64 m_extendPrice;               // +0x64b8 merets per slot extension
-    char m_pad_6510[0x6518 /*GMS2 0x6b20*/ - 0x6510];
+    char m_pad_6510[0x6518 /*GMS2 0x6b20*/ - 0x6510 /*GMS2 0x6b18*/];
     Unk_BSConstInt m_extendCount;               // +0x6518 slots per extension
     Unk_BSConstInt m_baseSlots;                 // +0x6570 free slots
     Unk_BSConstUInt m_maxExtend;                // +0x65c8 extra slots that can be bought
@@ -328,6 +328,7 @@ public:
 
 #ifdef MS2_GMS2
 #include "ms2/client/ms2/uiservice.h"
+#include "ms2/commonfiles/itemdefaultdata.h"
 MS2_GMS2_FIND_UI(UICameraEditDialog*, FindCameraEditDialog, UICameraEditDialog, eUIClassID)
 #endif  // MS2_GMS2
 
@@ -423,10 +424,15 @@ inline unsigned GetMaxSlotCount();
 
 // The name of a beauty item (0x9a1d21: the default hair).
 // @0x140f010c0
-CStringW GetItemName(int nItemId)
+CStringW /*GMS2 inline CStringW*/ GetItemName(int nItemId)
 {
+#ifndef MS2_GMS2
     if (nItemId == 0x9a1d21)
         return GetStringCommon(0x26f);
+#else   // MS2_GMS2
+    if (CItemDefaultData::IsBaseSkin(nItemId))
+        return GetStringCommon(0x27d);
+#endif  // !MS2_GMS2
     return TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId);
 }
 
@@ -446,13 +452,13 @@ __int64 GetExtendPrice()
 }
 
 // @0x140f011b0
-unsigned GetMaxSlotCount()
+unsigned /*GMS2 __declspec(noinline) unsigned*/ GetMaxSlotCount()
 {
     return FUN_140f011f0() + *reinterpret_cast<Common::Constants::Value<unsigned int>*>(&((struct Unk_BSConstants*)GetClientConstants())->m_maxExtend)->Get();
 }
 
 // @0x140f011f0
-int FUN_140f011f0()
+int /*GMS2 __declspec(noinline) int*/ FUN_140f011f0()
 {
     return FUN_140ec2b60(&((struct Unk_BSConstants*)GetClientConstants())->m_baseSlots);
 }
@@ -1367,25 +1373,27 @@ void UIBeautyShopStyleDialog::FUN_140f05a80(CInPacket& packet)
         case 2:
             FUN_14134a2e0(pFee);
             break;
-        case 0x14:
+        case 0x14 /*GMS2 0x13*/:
             FUN_14134a120(4, 0, 0);
             break;
-        case 0x18:
+        case 0x18 /*GMS2 0x17*/:
             FUN_1412752d0(L"s_beauty_msg_error_style_apply_already", 1);
             break;
-        case 0x19:
+        case 0x19 /*GMS2 0x18*/:
             FUN_1412752d0(L"s_beauty_msg_error_style_save_cant_not_beauty_day", 1);
             break;
-        case 0x13:
+        case 0x13 /*GMS2 0x12*/:
             ShowMessageBoxWithCallback(GetStringCommonByKey(L"s_beauty_msg_error_style_slot_extend_max"), 0, FUN_140b240b0());
             break;
-        case 0x17:
+        case 0x17 /*GMS2 0x16*/:
             ShowMessageBoxWithCallback(GetStringCommonByKey(L"s_beauty_msg_error_style_disable_gender"), 0, FUN_140b240b0());
             break;
+#ifndef MS2_GMS2
         case 7:
             ShowMessageBoxWithCallback(GetStringCommon(0x273), 0,
                           Delegate<bool(int, const CMsgBoxData&)>(this, &UIBeautyShopStyleDialog::FUN_140f05850));
             break;
+#endif  // !MS2_GMS2
         default:
             ShowMessageBoxWithCallback(BlockFormat(0x272, nCode), 0,
                           Delegate<bool(int, const CMsgBoxData&)>(this, &UIBeautyShopStyleDialog::FUN_140f05850));
@@ -1802,8 +1810,12 @@ void UIBeautyShopStyleDialog::FUN_140f08f70()
         return;
     if (m_198.get())
     {
+#ifndef MS2_GMS2
         int nSlot = FUN_140f01070(GetShopKind());
         m_198->RestoreSlot(nSlot);
+#else   // MS2_GMS2
+        m_198->RestoreSlot(FUN_140f01070(GetShopKind()));
+#endif  // !MS2_GMS2
     }
     FUN_140f08ba0();
     reinterpret_cast<ASCoreList*>(m_items.operator->())->SetSelectedIndex(-1);

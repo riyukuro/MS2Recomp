@@ -71,6 +71,11 @@ enum Unk_RequireState
     gosObserver = 63,
     gosNurturing = 64,
     gosSkillMagicControl = 65,
+
+#ifdef MS2_GMS2
+    gosGroggy = 66,                                     // knocked down on a survival field
+    gosRescuee = 67,                                    // gets up after a rescue
+#endif  // MS2_GMS2
     gosMicroGameCoupleDance = 69,
     gosTriggerFollowNpc = 70,
     gosWeddingEmotion = 71,

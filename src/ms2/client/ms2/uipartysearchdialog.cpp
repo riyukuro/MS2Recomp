@@ -893,7 +893,11 @@ void UIPartySearchDialog::FUN_140f8ee50(CMatchPartyRecruit* pRecruit)
     if (!m_30)
         return;
     ASObj obj(2);
+#ifndef MS2_GMS2
     SetAlreadyRegisterMemberSearch(&obj, pRecruit);
+#else   // MS2_GMS2
+    obj.PutBool("alreadyRegisterMemberSearch", !FUN_140695080(pRecruit));
+#endif  // !MS2_GMS2
     m_30->Invoke("updateDataTo", obj.GetValue());
 }
 

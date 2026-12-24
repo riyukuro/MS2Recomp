@@ -43,6 +43,10 @@ class Unk_OpUIService;
 class CUIService;
 UIOtherPetSystemDialog* FUN_140cbe300(int nId);                             // the dialog of a UI id
 
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIOtherPetSystemDialog*, FUN_140cbe300, UIOtherPetSystemDialog, int)
+#endif  // MS2_GMS2
+
 template <> inline MS2Ptr<ASLabel> UISwfEntity::GetChild<ASLabel>(const CString& strName);
 
 // @0x140e6d3c0

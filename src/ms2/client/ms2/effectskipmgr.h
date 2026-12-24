@@ -57,6 +57,10 @@ public:
     void AddCount(const char* pszName);                                 // 0x1411b9620
     void RemoveCount(const char* pszName);                              // 0x1411b97a0
     void SetSuspended(bool b);                                          // 0x1411b98e0
+
+#ifdef MS2_GMS2
+    void Disable();                                                     // GMS2: no effect limit
+#endif  // MS2_GMS2
     void LoadBenchmark();                                               // 0x1411b9900 effect_benchmark.xml
 
 #ifndef MS2_GMS2

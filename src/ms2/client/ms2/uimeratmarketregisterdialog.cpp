@@ -92,7 +92,9 @@ __int64 FUN_1406a6d50(Common::Constants::Value<int>& value);   // the limit
 // The owner of the items (account and character ids of the player; 0x20 bytes).
 struct Unk_BillOwner
 {
+#ifndef MS2_GMS2
     Unk_BillOwner();
+#endif  // !MS2_GMS2
     __int64 m_nAccount;
     unsigned m_nType;
     void* m_pCharacter;                                 // the own character id (stored as a pointer-size value)
@@ -873,7 +875,7 @@ bool UIMeratMarketRegisterDialog::FUN_14131ae60(bool bAddBase, bool bCheckStale,
 // @0x14131b0e0
 bool UIMeratMarketRegisterDialog::ValidateTexts(const CStringW& strDescription, const CStringW& strName)
 {
-    int nKind = 0x21;
+    int nKind = 0x21 /*GMS2 0x400000*/;
     {
         BlockPtr block = reinterpret_cast<CBlockManager*>(GetBlockManager())->FindBlockedAction(nKind);
         if (block.get() != 0)

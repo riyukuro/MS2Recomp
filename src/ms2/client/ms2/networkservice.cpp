@@ -558,8 +558,23 @@ void CNetworkService::SendRecallUserReply(int flag) {
     int value=DAT_143ab2904;
     DAT_143ab2904=0;COutPacket packet(static_cast<int>(SendOp::RecallUser),0);packet.WriteUInt8(4);packet.WriteInt32(value);packet.WriteUInt8(flag);FUN_140710590(packet);
 }
+
+#ifdef MS2_GMS2
+// The recall text is the only one of this file written in place.
+static __forceinline void Unk_WriteTextInPlace(COutPacket& packet,const CStringW& value)
+{
+    CStringW text = value;
+    if (text.GetLength() > 0xffff) text = text.Left(0xffff);
+    packet.EnsureBufferCapacity(GetUnicodeStringSize(text));
+    packet.m_nLength += StoreUnicodeString(text, (unsigned char*)&packet.m_aBuffer[0] + packet.m_nLength);
+}
+#endif  // MS2_GMS2
 // @0x141538bb0
+#ifndef MS2_GMS2
 void CNetworkService::SendRecallUserText(CStringW text,int flag) { COutPacket packet(static_cast<int>(SendOp::RecallUser),0);packet.WriteUInt8(7);packet.WriteUnicodeString(text);packet.WriteUInt8(flag);FUN_140710590(packet); }
+#else   // MS2_GMS2
+void CNetworkService::SendRecallUserText(CStringW text,int flag) { COutPacket packet(static_cast<int>(SendOp::RecallUser),0);packet.WriteUInt8(7);Unk_WriteTextInPlace(packet,text);packet.WriteUInt8(flag);FUN_140710590(packet); }
+#endif  // !MS2_GMS2
 // @0x141538c40
 void CNetworkService::SendSystemShop(int first,int second) { COutPacket packet(static_cast<int>(SendOp::SystemShop),0);packet.WriteUInt8(first);packet.WriteUInt8(second);FUN_140710590(packet); }
 // @0x141538cb0
@@ -1119,7 +1134,12 @@ void CNetworkService::OnLoginResult(CInPacket& input) {
         if(data.operator CMsgBoxData*()) { MS2_BOX(data)->SetTitle(GetStringCommon(0x219));FUN_140d73c60(data); }
     } else if(result==0x19) {
         FUN_140d86260()->vfunc_23(0x393,"AuthFailed_Ticket");
+#ifndef MS2_GMS2
         if(Unk_MessageBoxPtr data=CreateMessageBox(0,GetStringCommonByKey(L"s_login_err_nxa_ticket"),0,s_maintenanceExit)) { MS2_BOX(data)->SetTitle(GetStringCommon(0x219));FUN_140d73c60(data); }
+#else   // MS2_GMS2
+        Unk_MessageBoxPtr data=CreateMessageBox(0,GetStringCommonByKey(L"s_login_err_nxa_ticket"),0,s_maintenanceExit);
+        if(data.operator CMsgBoxData*()) { MS2_BOX(data)->SetTitle(GetStringCommon(0x225));FUN_140d73c60(data); }
+#endif  // !MS2_GMS2
     } else if(result==0x1a) {
         FUN_140d86260()->vfunc_23(0x394,"AuthFailed_CannotRpgFoundersPack");
         Unk_MessageBoxPtr data=FUN_140d73f20(GetStringCommonByKey(L"s_founderspack_need"),1);
@@ -1226,7 +1246,7 @@ void CNetworkService::OnBuddyEmote(CInPacket& input) {
         if(((MS2Ptr<CMsgBoxData>*)&(data))->IsNull()) { MS2_ASSERT_AT(0x665,"pData" && 0);return; }
         MS2_BOX(data)->Append<unsigned int>(emotion);MS2_BOX(data)->Append<__int64>(targetId);MS2_BOX(data)->AddStringArg(targetName);
 #ifndef MS2_GMS2
-        MS2_BOX(data)->SetTimer(FUN_14025a620((class Unk_ConstVal*)(reinterpret_cast<char*>(((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())))+0x3838)),1,GetStringCommon(0x2b8));MS2_BOX(data)->FUN_141a02460(1);MS2_BOX(data)->SetModaless(1);MS2_BOX(data)->FUN_141a024a0(0);FUN_140d73c60(data);
+        MS2_BOX(data)->SetTimer(FUN_14025a620((class Unk_ConstVal*)(reinterpret_cast<char*>(((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())))+0x3838 /*GMS2 0x3ef0*/)),1,GetStringCommon(0x2b8));MS2_BOX(data)->FUN_141a02460(1);MS2_BOX(data)->SetModaless(1);MS2_BOX(data)->FUN_141a024a0(0);FUN_140d73c60(data);
 #else   // MS2_GMS2
         MS2_BOX(data)->SetTimer(*TSingleton<Client::Constants>::GetInstance()->CoupleEmotionRequestDuration.Get(),1,GetStringCommon(0x2c6));MS2_BOX(data)->FUN_141a02460(1);MS2_BOX(data)->SetModaless(1);MS2_BOX(data)->FUN_141a024a0(0);FUN_140d73c60(data);
 #endif  // !MS2_GMS2
@@ -1388,33 +1408,31 @@ void Unk_NetworkLatency::Clear() { if(Unk_LockGuard guard=lock) {} else { sent.R
 void Unk_NetworkLatency::Sent(unsigned sequence) { if(Unk_LockGuard guard=lock) {} else { sent.SetAt(sequence,GetTickCountMs2()); } }
 
 #ifdef MS2_GMS2
-// Received empties its copy of the samples in place; Clear and the destructor call the shared RemoveAll.
-// MS2_GMS2_LIB forceinline ATL::CRBTree<int, int>::RemoveAll
-// The search in that copy is expanded too; the other maps call the shared one.
-struct Unk_LatencyTag { unsigned value; };
+// Received empties its copy of the samples in place at each return; Clear and the destructor call the shared RemoveAll.
+struct Unk_LatencyTag { unsigned value; operator unsigned() const { return value; } };
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_LatencyTag>::RemoveAll
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_LatencyTag>::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_LatencyTag>::Find
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_LatencyTag>::Successor
+typedef ATL::CRBMap<unsigned, Unk_LatencyTag> Unk_LatencyMap;
 struct Unk_LatencyFind : ATL::CRBTree<unsigned, Unk_LatencyTag> {
     __forceinline CPair* At(unsigned key) { return Find(key); }
 };
 struct Unk_LatencyInsert : ATL::CRBTree<unsigned, unsigned> {
     __forceinline void Insert(unsigned key, unsigned value) { RBInsert(key, value); }
 };
-struct Unk_LatencyCopy {
-    union { ATL::CRBMap<unsigned, unsigned> map; };
-    __forceinline void SetAt(unsigned key, unsigned value)
-    {
-        Unk_LatencyFind::CPair* node = reinterpret_cast<Unk_LatencyFind&>(map).At(key);
-        if (node == NULL)
-            reinterpret_cast<Unk_LatencyInsert&>(map).Insert(key, value);
-        else
-            node->m_value.value = value;
-    }
-    __forceinline Unk_LatencyCopy() : map() {}
-    __forceinline ~Unk_LatencyCopy()
-    {
-        reinterpret_cast<ATL::CRBTree<int, int>&>(map).RemoveAll();
-    }
-};
+__forceinline void Unk_LatencySetAt(Unk_LatencyMap& map, unsigned key, unsigned value)
+{
+    Unk_LatencyFind::CPair* node = reinterpret_cast<Unk_LatencyFind&>(map).At(key);
+    if (node == NULL)
+        reinterpret_cast<Unk_LatencyInsert&>(map).Insert(key, value);
+    else
+        node->m_value.value = value;
+}
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+// Not exact: the image has the cleanup of the copied entry separately at each return.
 #endif  // MS2_GMS2
 // @0x14153fca0
 void Unk_NetworkLatency::Received(unsigned sequence) {
@@ -1422,8 +1440,7 @@ void Unk_NetworkLatency::Received(unsigned sequence) {
 #ifndef MS2_GMS2
     ATL::CRBMap<unsigned,unsigned> copy;
 #else   // MS2_GMS2
-    Unk_LatencyCopy held;
-    ATL::CRBMap<unsigned, unsigned>& copy = held.map;
+    Unk_LatencyMap copy;
 #endif  // !MS2_GMS2
     if(Unk_LockGuard guard=lock) {} else {
         sent.Lookup(sequence,start);sent.RemoveKey(sequence);
@@ -1434,7 +1451,11 @@ void Unk_NetworkLatency::Received(unsigned sequence) {
 #ifndef MS2_GMS2
         CopyMap(copy,samples);
 #else   // MS2_GMS2
-        for(POSITION pos=samples.GetHeadPosition();pos;samples.GetNext(pos)) held.SetAt(samples.GetKeyAt(pos),samples.GetValueAt(pos));
+        const Unk_LatencyMap& held = reinterpret_cast<const Unk_LatencyMap&>(samples);
+        for (POSITION pos = held.GetHeadPosition(); pos; held.GetNext(pos)) {
+            const Unk_LatencyTag& value = held.GetValueAt(pos);
+            Unk_LatencySetAt(copy, held.GetKeyAt(pos), value.value);
+        }
 #endif  // !MS2_GMS2
     }
     if(copy.GetCount()<=0) return;

@@ -57,6 +57,12 @@
 #include "ms2/client/ms2/uihudentity.h"
 #include "ms2/client/ms2/fielddatacli.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/maplesurvival.h"
+#include "ms2/client/ms2/maplesurvivalui.h"
+#include "ms2/client/ms2/partymanager.h"
+#endif  // MS2_GMS2
+
 // ---- unit statics (.text$di): three statics ahead of the shared header statics ----
 
 #include <egf/EntityID.h>   // B22: was class Unk_BuddyHandle (ctor 0x1401cd100 = egf::EntityID(efd::UInt64))
@@ -187,6 +193,10 @@ static unsigned __int64 FindNearestObservableId(std::set<unsigned __int64>& excl
     MS2Ptr<CFieldDataCli> spMap = reinterpret_cast<WorldService*>(pWorld)->GetFieldData();
     if (spMap.IsNull())
         return 0;
+
+#ifdef MS2_GMS2
+    bool bSquad = spMap->IsSquadField();
+#endif  // MS2_GMS2
     PCBase* pPlayer = reinterpret_cast<PCBase*>(reinterpret_cast<WorldService*>(pWorld)->GetLocalPlayer());
     if (pPlayer == 0)
         return 0;
@@ -208,6 +218,12 @@ static unsigned __int64 FindNearestObservableId(std::set<unsigned __int64>& excl
         bool bExcluded = excluded.find(nId) != excluded.end();
         if (bExcluded)
             continue;
+
+#ifdef MS2_GMS2
+        // in a squad game only the members of the own party
+        if (bSquad && !CPartyManager::GetInstance()->IsMemberByCharId(nId))
+            continue;
+#endif  // MS2_GMS2
         float fDist = (reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pPlayer->vfunc_18())) - spProxy->GetPosition()).Length();
         if (fDist < fBest)
         {
@@ -232,6 +248,11 @@ UIDamageEffect* GetDamageEffect(int nUiId)
     return 0;
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x14059e1f0 ?x
+static MS2_GMS2_FIND_UI_CALLED(UISurvivalObserverDialog*, FindSurvivalObserverDialog, UISurvivalObserverDialog, int)
+#endif  // MS2_GMS2
 // ---- StateObserverData ----------------------------------------------------------------------------------------------
 
 // @0x140ac3b40
@@ -423,7 +444,13 @@ void StateObserver::FUN_140ac45e0()
     reinterpret_cast<CUIService*>(TSingleton<CUIService>::GetInstance())->FUN_141add120((eUIClassID)0x4e28, 0);
 
 #ifdef MS2_GMS2
-    reinterpret_cast<CUIService*>(TSingleton<CUIService>::GetInstance())->CloseDialog((eUIClassID)0x4f6a);
+    if (UISurvivalObserverDialog* pDialog = FindSurvivalObserverDialog(UICLASS_SURVIVAL_OBSERVER))
+    {
+        CStringW strName = GetTargetName();
+        pDialog->FUN_141924680();
+        pDialog->ChangePlayerName(strName);
+    }
+    reinterpret_cast<CUIService*>(TSingleton<CUIService>::GetInstance())->OpenDialog((eUIClassID)UICLASS_SURVIVAL_OBSERVER);
 #endif  // MS2_GMS2
     reinterpret_cast<NotifySystem *>(FUN_140939a10())->RegisterNotify(L"NotifyKillPlayer", Delegate<void(NotifyObject*)>(this, &StateObserver::FUN_140ac4dc0));
 }
@@ -534,6 +561,18 @@ void StateObserver::FUN_140ac4c90(__int64 nTarget)
     FUN_140710590(packet);
     m_spObserve->m_nTarget = nTarget;
     m_nSwitchTick = nNow;
+
+#ifdef MS2_GMS2
+    // the name in the observer window; the camera of the final scene goes to the target only when it is one of the winners
+    if (UISurvivalObserverDialog* pDialog = FindSurvivalObserverDialog(UICLASS_SURVIVAL_OBSERVER))
+    {
+        CStringW strName = GetTargetName();
+        pDialog->ChangePlayerName(strName);
+    }
+    const std::vector<__int64>& winners = CMapleSurvivalManager::GetInstance()->GetWinners();
+    if (std::find(winners.begin(), winners.end(), m_spObserve->m_nTarget) != winners.end())
+        m_nPending = m_spObserve->m_nTarget;
+#endif  // MS2_GMS2
 }
 
 // @0x140ac4dc0
@@ -560,6 +599,14 @@ void StateObserver::FUN_140ac4dc0(NotifyObject* pNotice)
     MS2Ptr<CFieldDataCli> spMap = reinterpret_cast<WorldService*>(pWorld)->GetFieldData();
     if (spMap.IsNull())
         return;
+
+#ifdef MS2_GMS2
+    if (spMap->IsSquadField())
+    {
+        ObserveOther();
+        return;
+    }
+#endif  // MS2_GMS2
     MS2Ptr<CProxyGameObject> spKiller = pWorld->FindProxyObjectByName(strKiller);
     if (spKiller.get() != 0)
         FUN_140ac4c90((__int64)spKiller->GetCharacterId());

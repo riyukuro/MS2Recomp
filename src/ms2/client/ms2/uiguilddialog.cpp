@@ -787,7 +787,7 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
     }
     else if (_stricmp("OnClickCreateGuild", szMethod) == 0)
     {
-        int nAction = 7;
+        int nAction = 7 /*GMS2 0x20*/;
         {
             BlockPtr spBlock = CBlockManager::GetInstance()->FindBlockedAction(nAction);
             if (spBlock.get() != 0)
@@ -1115,7 +1115,9 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
                 continue;
             nCount++;
         }
+#ifndef MS2_GMS2
         nCount = 10;    // the exe overwrites the count, so the member-count check below never fails
+#endif  // !MS2_GMS2
         if (nCount >= 3)
         {
             COutPacket packet(static_cast<int>(SendOp::Pvp), 0);
@@ -1172,10 +1174,14 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
             CStringW strMsg;
             CStringW strCost = FUN_140763e10(CGuildManager::GetInstance()->GetSkillCostWithEventDiscount(spSkill->f18, spSkill->f1c));
             CStringW strName = CStringTable::GetInstance()->FUN_141812290(spSkill->f34, (unsigned short)spSkill->f38, CString("name"));
+#ifndef MS2_GMS2
             if (spSkill->FUN_1404d4e80())
                 strMsg = FUN_14028dfa0<CStringW, CStringW>(CStringW(L"s_guild_ui_skill_use_skill_event"), strCost, strName);
             else
                 strMsg = FUN_14028dfa0<CStringW, CStringW>(CStringW(L"s_guild_ui_skill_use_skill"), strCost, strName);
+#else   // MS2_GMS2
+            strMsg = FUN_14028dfa0<CStringW, CStringW>(CStringW(L"s_guild_ui_skill_use_skill"), strCost, strName);
+#endif  // !MS2_GMS2
             CReservedWordTable::GetInstance()->ReplaceValueWords(strMsg);
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x1f, CStringW(strMsg), 0, CStringW(L""));
             if (spBox.get() != 0)
@@ -1229,10 +1235,14 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
             CStringW strCost = FUN_140763e10(spNext->f24);
             CStringW strName = CStringTable::GetInstance()->FUN_141812290(spSkill->f34, (unsigned short)spSkill->f38, CString("name"));
             CStringW strMsg;
+#ifndef MS2_GMS2
             if (spNext->FUN_1404d4e80())
                 strMsg = FUN_14028dfa0<CStringW, CStringW, int>(CStringW(L"s_guild_ui_event_skill_upgrade_popup"), strCost, strName, nNextLevel);
             else
                 strMsg = FUN_14028dfa0<CStringW, CStringW, int>(CStringW(L"s_guild_ui_skill_upgrade_popup"), strCost, strName, nNextLevel);
+#else   // MS2_GMS2
+            strMsg = FUN_14028dfa0<CStringW, CStringW, int>(CStringW(L"s_guild_ui_skill_upgrade_popup"), strCost, strName, nNextLevel);
+#endif  // !MS2_GMS2
             MS2Ptr<CMsgBoxData> spBox = FUN_140d73f20(CStringW(strMsg), 1);
             spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIGuildDialog::OnUpgradeSkillConfirm));
             spBox->Append<int>(nSkillId);
@@ -1413,7 +1423,7 @@ int UIGuildDialog::FUN_1419681b0(const char* szMethod, const Scaleform::GFx::Val
                     strGuild = spGuild->f20;
                     strMark = spGuild->f28;
                 }
-                Unk_PopupMenuInfo info(x, y, 3, 0x3f3fe, 0, CString(""), 0);
+                Unk_PopupMenuInfo info(x, y, 3, 0x3f3fe /*GMS2 0x1f3fe*/, 0, CString(""), 0);
                 pMenu->SetGuildInfo(nGuildId, strGuild, strMark);
                 pMenu->FUN_141a7f090(info, strName, nMasterAccount, (void*)nMasterId, 0xd, 1);
             }
@@ -1466,7 +1476,7 @@ int UIGuildDialog::FUN_1419681b0(const char* szMethod, const Scaleform::GFx::Val
             UIPopUpMenu* pMenu = (UIPopUpMenu*)FindPopupMenu(0x4e39);
             if (pMenu != 0)
             {
-                Unk_PopupMenuInfo info(x, y, 3, 0x3f3fe, 0, CString(""), 0);
+                Unk_PopupMenuInfo info(x, y, 3, 0x3f3fe /*GMS2 0x1f3fe*/, 0, CString(""), 0);
                 __int64 nAccount = 0;
                 MS2Ptr<CGuildMember> spMember = CGuildManager::GetInstance()->FindMemberByCharacterId(nCharId);
                 if (spMember.get() != 0)
@@ -1770,8 +1780,13 @@ void UIGuildDialog::CreateSkillPage()
     if (EnsurePageCreated("guild_skill_page", m_skillPage))
     {
         m_skillPage->Invoke("setType", 0);
+#ifndef MS2_GMS2
         FUN_14196e590();
         FUN_14196e2c0();
+#else   // MS2_GMS2
+        FUN_14196e2c0();
+        FUN_14196e590();
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x14196a590, UIGuildDialog, CreateSkillPage, 167, 0x7501C1E7);
@@ -1946,7 +1961,9 @@ void UIGuildDialog::UpdateGuildInfo()
                 SetChildText((*spCharLevel).FUN_1422bb890(), "m_totalText", strTotal);
             }
         }
+#ifndef MS2_GMS2
         SetGuildExpEvent(IsGuildExpEventRunning());
+#endif  // !MS2_GMS2
     }
     if (m_acceptRequestPage.get() != 0)
         m_acceptRequestPage->Invoke("setMemberCountText", strCount);
@@ -1960,6 +1977,7 @@ void UIGuildDialog::UpdateChampionshipRating()
     unsigned nState = CGuildManager::GetInstance()->GetPvpState();
     int nScore = CGuildManager::GetInstance()->GetScore();
     m_championshipPage->Invoke("SetPvPState", (int)nState);
+#ifndef MS2_GMS2
     Unk_GuildSeason* pSeason = CGuildManager::GetInstance()->GetSeason();
     int nGrade = pSeason->GetRankForScore(nScore);
     CStringW strGrade = CStringTable::GetInstance()->FUN_141811980(0x2d, nGrade);
@@ -1970,6 +1988,18 @@ void UIGuildDialog::UpdateChampionshipRating()
         fRate = (float)(nScore - nMin) / (float)(nNext - nMin);
     if (CGameRule::GetInstance()->IsGuildChampionshipOpen())
     {
+#else   // MS2_GMS2
+    int nGrade = CGuildManager::GetInstance()->GetSeason()->GetRankForScore(nScore);
+    CStringW strGrade = CStringTable::GetInstance()->FUN_141811980(0x2d, nGrade);
+    float fRate = 1.0f;
+    int nMin = CGuildManager::GetInstance()->GetSeason()->GetRankPoints(nGrade);
+    int nNext;
+    if (nGrade < 7 && nMin != (nNext = CGuildManager::GetInstance()->GetSeason()->GetRankPoints(nGrade + 1)))
+        fRate = (float)(nScore - nMin) / (float)(nNext - nMin);
+    if (CGameRule::GetInstance()->IsGuildChampionshipOpen())
+    {
+        Unk_GuildSeason* pSeason = CGuildManager::GetInstance()->GetSeason();
+#endif  // !MS2_GMS2
         nGrade = pSeason->GetRankForScore(nScore);
         strGrade = CStringTable::GetInstance()->FUN_141811980(0x2d, nGrade);
         int nMin2 = pSeason->GetRankPoints(nGrade);
@@ -2225,14 +2255,18 @@ void UIGuildDialog::FUN_14196e2c0()
         return;
     int nFund = CGuildManager::GetInstance()->GetFund();
     CStringW strFund = FUN_140763e10(nFund);
+#ifndef MS2_GMS2
     int nEventFund = CGuildManager::GetInstance()->GetEventFund();
     CStringW strEventFund = FUN_140763e10(nEventFund);
+#endif  // !MS2_GMS2
     if (m_infoPage.get() != 0)
         m_infoPage->Invoke("setGuildFund", strFund);
     if (m_skillPage.get() != 0)
     {
         SetChildText((*m_skillPage).FUN_1422bb890(), "m_guildFund", FUN_140763e10(nFund));
+#ifndef MS2_GMS2
         SetChildText((*m_skillPage).FUN_1422bb890(), "m_guildEventFund", FUN_140763e10(nEventFund));
+#endif  // !MS2_GMS2
         m_skillPage->Invoke("onChangedFund", nFund);
     }
 }
@@ -2309,11 +2343,10 @@ __forceinline void UIGuildDialog::ShowAttendBackground()
     if (CFeatureManager::GetInstance()->IsFeatureEnabled(0x80))
     {
         MS2Ptr<ASMovieClip> spAttend = GetChild<ASMovieClip>("m_attendBG");
-        if (spAttend != NULL)
-        {
-            bool bAttend = CGuildManager::GetInstance()->CanAttend();
-            spAttend->vfunc_4(bAttend);
-        }
+        if (spAttend == NULL)
+            return;
+        bool bAttend = CGuildManager::GetInstance()->CanAttend();
+        spAttend->vfunc_4(bAttend);
     }
 }
 #endif  // MS2_GMS2
@@ -2328,7 +2361,14 @@ void UIGuildDialog::UpdateAttendBackground()
     bool bAttend = CGuildManager::GetInstance()->CanAttend();
     spAttend->vfunc_4(bAttend);
 #else   // MS2_GMS2
-    ShowAttendBackground();
+    if (CFeatureManager::GetInstance()->IsFeatureEnabled(0x80))
+    {
+        if (MS2Ptr<ASMovieClip> spAttend = GetChild<ASMovieClip>("m_attendBG"))
+        {
+            bool bAttend = CGuildManager::GetInstance()->CanAttend();
+            spAttend->vfunc_4(bAttend);
+        }
+    }
 #endif  // !MS2_GMS2
 }
 
@@ -2339,9 +2379,13 @@ void UIGuildDialog::FUN_14196e590()
         return;
     m_1b0.clear();
     int nFund = CGuildManager::GetInstance()->GetFund();
+#ifndef MS2_GMS2
     int nEventFund = CGuildManager::GetInstance()->GetEventFund();
+#endif  // !MS2_GMS2
     SetChildText((*m_skillPage).FUN_1422bb890(), "m_guildFund", FUN_140763e10(nFund));
+#ifndef MS2_GMS2
     SetChildText((*m_skillPage).FUN_1422bb890(), "m_guildEventFund", FUN_140763e10(nEventFund));
+#endif  // !MS2_GMS2
     bool bMaster = FUN_14028d780(CGuildManager::GetInstance()->IsMaster(reinterpret_cast<Unk_GdWorld*>(WorldService::GetInstance())->GetMyPCName()));
     ASArray arrSkill(2);
     ASArray arrActive(2);
@@ -2358,11 +2402,19 @@ void UIGuildDialog::FUN_14196e590()
         MS2Ptr<AdditionalLevelData> spEffect = SkillDataTableCli::GetInstance()->FUN_140aafef0(spData->f34, (unsigned short)spData->f38);
         if (spEffect == 0)
             continue;
+#ifndef MS2_GMS2
         bool bEvent = spData->FUN_1404d4e80();
+#endif  // !MS2_GMS2
         int nRequire = CGuildManager::GetInstance()->GetSkillCostWithEventDiscount(spData->f18, spData->f1c);
+#ifndef MS2_GMS2
         int nHave = bEvent ? nEventFund : nFund;
         bool bEnough = (nHave >= nRequire) ? true : false;
         int nType = bEvent ? 2 : 0;
+#else   // MS2_GMS2
+        // Every guild skill is paid from the one guild fund; there is no skill type 2 (event fund).
+        bool bEnough = (nFund >= nRequire) ? true : false;
+        int nType = 0;
+#endif  // !MS2_GMS2
         ASObj objSkill(2);
         objSkill.SetIntMember("id", spData->f18);
         objSkill.SetIntMember("type", nType);
@@ -2370,7 +2422,11 @@ void UIGuildDialog::FUN_14196e590()
         objSkill.SetWStringMember("requireFund", FUN_140763e10(nRequire));
         objSkill.SetBoolMember("isEnough", bEnough);
         objSkill.SetBoolMember("isMaster", bMaster);
+#ifndef MS2_GMS2
         int nSale = bEvent ? 0 : reinterpret_cast<CGameEventValueGuildSkillSale*>(TSingleton<CGameEventValueManager>::GetInstance()->GuildSkillSale())->GetRate();
+#else   // MS2_GMS2
+        int nSale = reinterpret_cast<CGameEventValueGuildSkillSale*>(TSingleton<CGameEventValueManager>::GetInstance()->GuildSkillSale())->GetRate();
+#endif  // !MS2_GMS2
         objSkill.SetIntMember("saleRate", nSale / 100);
         CStringW strInfo;
         CStringW strDuration = FormatTimeSpan(CTimeSpan(spData->f2c), true, true, true, false);
@@ -2568,9 +2624,13 @@ void UIGuildDialog::FUN_141970900()
         {
             nState = 1;
             bOpen = true;
+#ifndef MS2_GMS2
             __int64 tNow = GetServerTime();
             unsigned __int64 nTick = GetTickCountMs2();
             int nExpire = (int)(nTick + (30 - (tNow - spCustom->f20)) * 1000);
+#else   // MS2_GMS2
+            int nExpire = (int)(GetTickCountMs2() + (spCustom->f20 - (int)GetServerTime() + 30) * 1000);
+#endif  // !MS2_GMS2
             m_requests.insert(std::make_pair(nExpire, spCustom->f18));
         }
         ASObj objEvent(2);

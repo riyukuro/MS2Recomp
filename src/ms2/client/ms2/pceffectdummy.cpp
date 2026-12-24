@@ -182,11 +182,11 @@ int CPCEffectDummy::Save(const char* pszPath)
             XmlSetAttr((class TiXmlElement*)(pTransform), "rotation", itRow->m_vRotation);
             XmlSetAttr((class TiXmlElement*)(pTransform), "scale", itRow->m_fScale);
 #else   // MS2_GMS2
-            sprintf(szValue, "%f, %f, %f", itRow->m_vTranslate.x, itRow->m_vTranslate.y, itRow->m_vTranslate.z);
+            sprintf_s(szValue, "%f, %f, %f", itRow->m_vTranslate.x, itRow->m_vTranslate.y, itRow->m_vTranslate.z);
             XmlSetAttr((class TiXmlElement*)(pTransform), "translate", szValue);
-            sprintf(szValue, "%f, %f, %f", itRow->m_vRotation.x, itRow->m_vRotation.y, itRow->m_vRotation.z);
+            sprintf_s(szValue, "%f, %f, %f", itRow->m_vRotation.x, itRow->m_vRotation.y, itRow->m_vRotation.z);
             XmlSetAttr((class TiXmlElement*)(pTransform), "rotation", szValue);
-            sprintf(szValue, "%f", itRow->m_fScale);
+            sprintf_s(szValue, "%f", itRow->m_fScale);
             XmlSetAttr((class TiXmlElement*)(pTransform), "scale", szValue);
 #endif  // !MS2_GMS2
         }

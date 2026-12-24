@@ -90,7 +90,7 @@ bool CPacketLogger::ShouldSend(int opcode,const Unk_LogOutPacket& packet) const 
 }
 MS2_REPLACE_METHOD(0x1407172D0, CPacketLogger, ShouldSend, 105, 0x1A4DEF22);
 // @0x140717350
-bool CPacketLogger::AllowClient(int opcode) const { switch(opcode){case 17:case 28:case 88:case 126:case 135:case 217:return false;}return true; }
+bool CPacketLogger::AllowClient(int opcode) const { switch(opcode){case 17:case 28:case 88 /*GMS2 89*/:case 126 /*GMS2 128*/:case 135 /*GMS2 137*/:case 217 /*GMS2 219*/:return false;}return true; }
 MS2_REPLACE_METHOD(0x140717350, CPacketLogger, AllowClient, 80, 0x0A6801AB);
 // @0x140717480
 bool CPacketLogger::AllowGame(int opcode) const { switch(opcode){case 11:case 18:return false;}return true; }
@@ -216,3 +216,24 @@ MS2_REPLACE(0x140718650, FUN_140718650, 70, 0x5C616411);
 // @0x1407186a0
 CString ToNarrowString(const CStringW& value) {return FUN_14016a600(value,0);}
 MS2_REPLACE(0x1407186A0, ToNarrowString, 70, 0x1C0BFAF3);
+
+#ifdef MS2_GMS2
+// CAtlArray cannot be copied, so the list has its own copy constructor.
+class CHexList : public ATL::CAtlArray<int>
+{
+public:
+    CHexList() {}
+    CHexList(const CHexList& kOther) { Copy(kOther); }
+};
+
+// Only in the global client: a comma separated list of hexadecimal numbers.
+// @gms 0x140419010 ?ParseHexList@@YA?AVCHexList@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+CHexList ParseHexList(const CString& strText)
+{
+    CHexList aValues;
+    int nPos = 0;
+    for (CString strPart = strText.Tokenize(",", nPos); !strPart.IsEmpty(); strPart = strText.Tokenize(",", nPos))
+        aValues.Add(strtol(strPart, 0, 16));
+    return aValues;
+}
+#endif  // MS2_GMS2

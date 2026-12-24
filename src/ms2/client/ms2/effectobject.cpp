@@ -47,7 +47,7 @@ public:
 // The skill record's +0x30 member (m_spSkill) holds a descriptor with a kind at +0x88.
 struct Unk_EffDesc
 {
-    int m_pad_00[34];
+    int m_pad_00[34 /*GMS2 73*/];
     int m_nKind;                                                    // +0x88
 };
 class CStateManager   // C3: member view for the former free stand-ins

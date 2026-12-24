@@ -151,6 +151,20 @@ CGuideConditionPosition::CGuideConditionPosition()
 {
 }
 
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<float>::GrowBuffer
+static __forceinline void Unk_GcReadFloats(const CString& strText, ATL::CAtlArray<float>& out, const char* pszDelim)
+{
+    int nPos = 0;
+    CString strToken = strText.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        out.Add((float)atof(strToken));
+        strToken = strText.Tokenize(pszDelim, nPos);
+    }
+}
+#endif  // MS2_GMS2
 // @0x1413a6f30
 void CGuideConditionPosition::vfunc_2(TiXmlElement* pElem)
 {
@@ -161,7 +175,11 @@ void CGuideConditionPosition::vfunc_2(TiXmlElement* pElem)
         XmlGetAttr((class TiXmlElement*)(pCube), "range", fRange);
         CString strPos = Unk_ReadString((class Unk_XmlNode*)(pCube), "pos", CString(""));
         ATL::CAtlArray<float> arrPos;
+#ifndef MS2_GMS2
         XmlSplit(strPos, arrPos, ",");
+#else   // MS2_GMS2
+        Unk_GcReadFloats(strPos, arrPos, ",");
+#endif  // !MS2_GMS2
         if (arrPos.GetCount() == 3)
         {
             Unk_GuideCube cube;

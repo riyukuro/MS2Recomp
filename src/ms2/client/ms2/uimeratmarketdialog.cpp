@@ -436,11 +436,15 @@ public:
     int m_nKind;                                                            // +0x18
     Unk_MeratProductKey m_target;                                           // +0x20 the reported product
 };
+#ifndef MS2_GMS2
 class Unk_EnableFeatureNotify : public NotifyChangeEnableFeature
 {
 public:
     int m_nFeature;                                                         // +0x18
 };
+#else   // MS2_GMS2
+typedef NotifyChangeEnableFeature Unk_EnableFeatureNotify;
+#endif  // !MS2_GMS2
 
 // The head of CItemCustomMusicScore (commonfiles/item.h; that header's placeholder CUgcItemLook clashes with the
 // ugcdef.h one this unit includes).
@@ -636,6 +640,7 @@ MS2_GMS2_FIND_UI_CALLED(UIMarketBillDialog*, FindMarketBillDialog, UIMarketBillD
 MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
 // used for the blueprint market window only (class id 0x4f8d); the image keeps it as a function
 template <class T> __declspec(noinline) T* Unk_MmGetDialogOf() { return Unk_MmGetDialog<T>(0x4f8d); }
+template <class T> __forceinline T* Unk_MmGetDialogOfHere() { return Unk_MmGetDialog<T>(0x4f8d); }   // expanded at its one use here
 #endif  // MS2_GMS2
 
 void FUN_141349ae0(MS2Ptr<CItem> spItem, int nLogId, const CStringA& strDetail);
@@ -2479,7 +2484,11 @@ MS2Ptr<UIAvatarPC> UIMeratMarketDialog::CreateFurnitureAvatar(MS2Ptr<CItemData> 
         return MS2Ptr<UIAvatarPC>(0);
     int nSlotKind = SlotKindOfPreview(pPC, spData);
     ShowEquipIcons(pPC, nSlotKind, 0);
+#ifndef MS2_GMS2
     pObject->FUN_1409f42a0(spData);
+#else   // MS2_GMS2
+    pObject->PlaySkill(spData->GetSkillId(), 1);
+#endif  // !MS2_GMS2
     return MS2Ptr<UIAvatarPC>(pPC);
 }
 
@@ -3495,7 +3504,7 @@ int UIMeratMarketDialog::OnCommandMyShop(const char* szName, const Scaleform::GF
         if (FUN_140ebc4a0() == 0)
             return 1;
         {
-            int nKind = 0x21;
+            int nKind = 0x21 /*GMS2 0x400000*/;
             BlockPtr block = reinterpret_cast<CBlockManager*>(GetBlockManager())->FindBlockedAction(nKind);
             if (block.get() != 0)
             {
@@ -4140,8 +4149,10 @@ void UIMeratMarketDialog::OnClickBuyEquipAll(const CStringA& strMovie)
             spEquip->FUN_1409b9830();
         if (spProduct == 0)
             continue;
+#ifndef MS2_GMS2
         if (spProduct->m_premium.m_nType == 6)
             continue;
+#endif  // !MS2_GMS2
         MS2Ptr<ASMeratMarketBuyBillData> spBill(new ASMeratMarketBuyBillData());
         spBill->SetIconData(spIcon->FUN_1409b9330()->GetValue());
         spBill->FUN_1409b03d0((unsigned __int64)spEquip->FUN_1409b9880());
@@ -4700,7 +4711,7 @@ void UIMeratMarketDialog::OnClickRemoveSale(ASData& data)
         int nState = spProduct->m_ugc.m_n28;
         if (nState == 3) {
             {
-                int nKind = 0x21;
+                int nKind = 0x21 /*GMS2 0x400000*/;
                 BlockPtr block = reinterpret_cast<CBlockManager*>(GetBlockManager())->FindBlockedAction(nKind);
                 if (block.get() != 0) {
                     ShowBlockNotice(block, nKind, 0);
@@ -4958,7 +4969,7 @@ bool UIMeratMarketDialog::OnAskMoveToModelHouse(int nButton, const CMsgBoxData& 
                 MyPC* pPC = (MyPC*)WorldService::GetInstance()->GetLocalPlayer();
                 if (pPC != 0)
                     pPC->SendRequestMoveFieldMode6();
-                Unk_MmHouseNotice* pNotice = (Unk_MmHouseNotice*)Unk_MmGetDialogOf<class UIBlueprintMarketDialog>();
+                Unk_MmHouseNotice* pNotice = (Unk_MmHouseNotice*)Unk_MmGetDialogOf /*GMS2 Unk_MmGetDialogOfHere*/<class UIBlueprintMarketDialog>();
                 if (pNotice != 0)
                     pNotice->SetSavedQuery(spProduct->m_ugc.m_n20, spProduct->GetName());
             }
@@ -6478,7 +6489,7 @@ void UIMeratMarketDialog::OnProductStateChanged(MS2Ptr<CMeratMarketProduct> spPr
         {
         case 3:
             if (spProduct->m_ugc.m_n70 == 1)
-                nLogId = 0xa32;
+                nLogId = 0xa32 /*GMS2 0xa4c*/;
             break;
         }
         if (nLogId != 0)
@@ -6513,7 +6524,7 @@ void UIMeratMarketDialog::OnRegisterItem(MS2Ptr<CMeratMarketProduct> spProduct)
     {
         MS2Ptr<CItem> spItem = CreateProductItem(spProduct.get());
         if (((void*)((MS2Ptr<CItem>*)(void*)(&spItem))->get()) != 0)
-            FUN_141349ae0(spItem, 0xa33, DAT_143ad76a8);
+            FUN_141349ae0(spItem, 0xa33 /*GMS2 0xa4d*/, DAT_143ad76a8);
     }
     RefreshMyShop();
 }
@@ -6536,7 +6547,7 @@ void UIMeratMarketDialog::OnRemoveItem(MS2Ptr<CMeratMarketProduct> spProduct)
         if (((void*)((MS2Ptr<CItem>*)(void*)(&spItem))->get()) != 0)
         {
             CStringA strDetail("");
-            FUN_141349ae0(spItem, 0xa34, strDetail);
+            FUN_141349ae0(spItem, 0xa34 /*GMS2 0xa4e*/, strDetail);
         }
     }
     RefreshMyShop();

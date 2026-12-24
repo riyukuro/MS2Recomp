@@ -261,8 +261,10 @@ public:
     int GetIngredientCount(unsigned __int64 nUid);                       // the number of one ingredient
     void SendLapenshardMode5();                                           // request the upgrade
     int CanRequestUpgrade();                                            // the upgrade can be requested
+#ifndef MS2_GMS2
     void UpdateSaleRate();
     int GetSaleRate();
+#endif  // !MS2_GMS2
 
     LapenshardPanelList m_panels;                                   // +0x18
     int m_nState;                                                   // +0x48
@@ -273,8 +275,6 @@ public:
     int m_n_bc;                                                     // +0xbc
 #ifndef MS2_GMS2
     int m_n_c0;                                                     // +0xc0
-#else   // MS2_GMS2
-    static int m_n_c0;   // not a member in GMS2
 #endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UILapenshardUpgradeTab, 0xc8);
@@ -345,9 +345,9 @@ public:
 class Unk_LsBuffInfo
 {
 public:
-    unsigned char m_pad_00[0x88];
+    unsigned char m_pad_00[0x88 /*GMS2 0x100*/];
     Unk_LsSkillList m_skills;                                       // +0x88 the skills the buff makes possible
-    unsigned char m_pad_89[0x2a0 - 0x89];
+    unsigned char m_pad_89[0x2a0 /*GMS2 0xdb8*/ - 0x89 /*GMS2 0x101*/];
     __int64 m_nValue;                                               // +0x2a0 the shield value
     unsigned char m_pad_2a8[8];
     unsigned m_nSkillId;                                            // +0x2b0

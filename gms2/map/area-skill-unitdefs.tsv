@@ -33,3 +33,8 @@ ridee.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product i
 weaponattachtransformnode.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
 unit_140d1ae30_itemfunctiondispatch.cpp	MS2_GMS2_SKIP_FUN_140710590	1	the image calls it in this unit
 unit_140d1ae30_itemfunctiondispatch.cpp	MS2_GMS2_SKIP_WorldService__GetFieldData	1	the image calls it in OpenMassive
+additionalcli_2.cpp	MS2_GMS2_SKIP_CSpecialEffectFunctionManager__Find	1	the image calls it in this unit
+effectservice.cpp	MS2_GMS2_SKIP_CMainSystem__GetGameTime	1	the image calls it in this unit
+skillsystem_gms2.cpp	MS2_GMS2_SKIP_CMainSystem__GetGameTime	1	the image calls it in this unit
+effectservice.cpp	MS2_GMS2_SKIP_Constants_Value__Get	1	the image calls it in this unit
+stateland.cpp	EE_MS2_UTF8_ASSIGN_CSTR_CALL	1	the image calls the assignment from a C string in this unit

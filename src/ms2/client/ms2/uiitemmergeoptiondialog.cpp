@@ -516,15 +516,15 @@ void UIItemMergeOptionDialog::vfunc_67()
 // @0x1419ce8f0
 int UIItemMergeOptionDialog::vfunc_13()
 {
+#ifndef MS2_GMS2
     if (m_30 == 0)
         return 0;
     if (((class Unk_MergeFeature*)FUN_14025e7c0())->IsActionKeyPressed(0x493e2, 0, 0) || ((class Unk_MergeFeature*)FUN_14025e7c0())->IsEscapePressed())
     {
-#ifndef MS2_GMS2
         if (GetPhase() == 4 || GetPhase() == 5)
             return 1;
-#endif  // !MS2_GMS2
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -1652,7 +1652,11 @@ static MS2Ptr<CItemMergeOptionProxy>& FUN_1419d7530(MS2Ptr<CItemMergeOptionProxy
 // @0x1419d7570
 CStringW UIItemMergeOptionDialog::OptionLess::GetName(const std::pair<Unk_StatType, Unk_SocketSpecialStat>& option)
 {
-    if (option.first != -1 /*GMS2 0x23*/)
+#ifndef MS2_GMS2
+    if (option.first != -1)
+#else   // MS2_GMS2
+    if (option.first != 0x23)
+#endif  // !MS2_GMS2
         return GetStatCommonText(option.first);
     if (option.second != 0)
         return GetSATypeName(option.second);

@@ -408,10 +408,14 @@ void CPet::vfunc_52(double fTime)
 // @0x140b100f0
 int CPet::vfunc_58()
 {
+#ifndef MS2_GMS2
     PCBase* pOwner = GetOwner();
     if (pOwner != 0 && pOwner->GetClassID() == 0x6200004)
         return 2;
     return 4;
+#else   // MS2_GMS2
+    return 1;   // there are no own kinds for pets: every pet counts as the local player
+#endif  // !MS2_GMS2
 }
 
 // @0x140b10140

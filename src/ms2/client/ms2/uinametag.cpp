@@ -15,6 +15,10 @@
 #include <math.h>
 #include "uinametag.h"
 #include "ms2/client/ms2/pcbase.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/mypc.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/fittingdollpc.h"
 #include "ms2/placeholder/asdisplayobject.h"
 #include "ms2/placeholder/asobj.h"
@@ -131,9 +135,15 @@ bool IsUpperTargetId(int nActorId);
 // Per-actor components (PCBase members outside the header) and the smart pointers they hand out.
 struct Unk_NtNpcData
 {
+#ifndef MS2_GMS2
     char m_pad_00[0x7c];
     int m_7c;                                           // rank
     char m_pad_80[0xd8 - 0x80];
+#else   // MS2_GMS2
+    char m_pad_00[0xc4];
+    int m_7c;                                           // rank, +0xc4
+    char m_pad_c8[0x238 - 0xc8];
+#endif  // !MS2_GMS2
     __int64 m_d8[0x1b];                                 // stats (index = stat id)
 };
 class Unk_NtNpc : public CNpc
@@ -336,6 +346,27 @@ int UINameTag::Entity::vfunc_8(int n)
     case 0x3f:
         return 1;
     }
+
+#ifdef MS2_GMS2
+    // On a survival field the name options do not count: the own squad is shown unless hidden, all others only when not hostile.
+    if (s_nHideUpperHpBar != 0)
+    {
+        MyPC* pMe = (MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer();
+        if (Ridee* pMount = pActor->GetRidee())
+        {
+            MS2SvrPtr<CRideeData> spData = pMount->GetData();
+            if (((CRideeData*)spData ? true : false) && spData->GetDefaultRider()->m_nNameTagHide != 0)
+                return 1;
+        }
+        if (WorldService::GetInstance()->GetFieldData()->IsSquadField())
+        {
+            PC* pPc = efd::DynamicCast<PC, PCBase>(pActor);
+            if (pPc != 0 && pMe->FUN_1415278d0((void*)pPc->FUN_141656a80()) != 0)
+                return pActor->FUN_14166cb00(7);
+        }
+        return pMe->vfunc_122(pActor) != 0;
+    }
+#endif  // MS2_GMS2
     if (FUN_141a60920() == 0)
         return 1;
     Ridee* pHolder = ((class Ridee*)((class PCBase*)(class PCBase*)(pActor))->GetRidee());
@@ -423,12 +454,20 @@ void UINameTag::Entity::FUN_141a5f080()
             nInt = ((class PCBase*)(class PCBase*)(pPc))->FUN_141670a00(2);
             strStats = StringFormat(L"hp:{0}/{1} str:{2} int:{3} dex:{4} luk:{5} pen:{6} pap:{7} map:{8}",
                                     nHp, nMaxHp, nStr, nInt, nDex, nLuk, nPen, nPap, nMap);
+#ifndef MS2_GMS2
             strInfo = StringFormat(L"{0} state:[{1}] pos:[{2}] rot:[{3}] {4}",
+#else   // MS2_GMS2
+            strInfo = StringFormat(L"name:[{0}] state:[{1}] pos:[{2}] rot:[{3}]",
+#endif  // !MS2_GMS2
                                    pPc->vfunc_77(),
                                    FUN_14016a730(FUN_141a61590(((class PCBase*)(class PCBase*)(pPc))->GetCurStateId(), s_gosNames), 0),
                                    FormatPosition(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pPc->vfunc_18()))),
+#ifndef MS2_GMS2
                                    FormatPosition(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pPc->vfunc_20()))),
                                    pPc->vfunc_134());
+#else   // MS2_GMS2
+                                   FormatPosition(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pPc->vfunc_20()))));
+#endif  // !MS2_GMS2
         }
         else if (Unk_NtNpc* pNpc = reinterpret_cast<Unk_NtNpc*>(efd::DynamicCast<CNpc, PCBase>(pActor)))
         {
@@ -447,7 +486,7 @@ void UINameTag::Entity::FUN_141a5f080()
             nMaxHp = reinterpret_cast<Unk_NtNpcData*>(reinterpret_cast<CNpc*>(pNpc)->GetNpcData().operator->())->m_d8[0x4];
             strStats = StringFormat(L"hp:{0}/{1} pap:{2} map:{3} ndd:{4} par:{5} mar:{6} atp:{7} evp:{8}, abp:{9}, msp:{10}, car:{11}",
                                     nHp, nMaxHp, nPap, nMap, nNdd, nPar, nMar, nAtp, nEvp, nAbp, nMsp, nCar);
-            int aRankStr[9] = {0x573, 0xaf, 0xb0, 0xb1, 0xb3, 0xb5, 0xb4, 0xb2};
+            int aRankStr[9] = {0x573 /*GMS2 0x586*/, 0xaf /*GMS2 0xae*/, 0xb0 /*GMS2 0xaf*/, 0xb1 /*GMS2 0xb0*/, 0xb3 /*GMS2 0xb2*/, 0xb5 /*GMS2 0xb4*/, 0xb4 /*GMS2 0xb3*/, 0xb2 /*GMS2 0xb1*/};
             unsigned short nLevel = (unsigned short)pNpc->vfunc_78();
             int nRank = reinterpret_cast<Unk_NtNpcData*>(reinterpret_cast<CNpc*>(pNpc)->GetNpcData().operator->())->m_7c;
             strInfo.Format(L"name:[%s] state:[%s] lv:%d rank:[%s]",
@@ -539,7 +578,7 @@ void UINameTag::Entity::FUN_141a5ff60()
                     if (((class PC*)(class PC*)(pPc))->FUN_141661e40(&nGrade, &nRank) != 0)
                     {
                         obj.FUN_1409c0dc0("symbol", "enchant");
-                        obj.SetIntMember("grade", nGrade);
+                        obj.SetIntMember /*GMS2 obj.PutInt*/("grade", nGrade);
                         obj.FUN_1409adc90("rank", nRank);
                     }
                 }
@@ -819,7 +858,7 @@ UINameTag::Entity* UINameTag::AcquireEntity(int nActorId)
 // @0x141a61590
 const char* FUN_141a61590(int nState, const std::pair<const char*, Unk_RequireState>* pTable)
 {
-    for (int i = 0; i < 69u + 0 * sizeof(int*) ; i++)
+    for (int i = 0; i < 69u /*GMS2 71u*/ + 0 * sizeof(int*) ; i++)
     {
         if (nState == pTable[i].second)
             return pTable[i].first;

@@ -38,11 +38,6 @@
 140a36500	14130be10	UIMeratMarketDialog::OnChangeEnableFeature
 140de03c0	141a25d40	UIMessengerBrowser slot 2
 140df9a20	141a599a0	UIMyInfoDialog listener slot 2; six slots with the same code, order of the Korean client
-140df9a70	141a59a30	UIMyInfoDialog listener slot 5
-140df9ac0	141a59a60	UIMyInfoDialog listener slot 6
-140df9b10	141a59aa0	UIMyInfoDialog listener slot 9
-140df9b60	141a59b70	UIMyInfoDialog listener slot 29
-140df9bb0	141a59ba0	UIMyInfoDialog listener slot 30
 140dfbfe0	141a5c220	UIMyInfoDialog: feature change handler
 140dfcb10	141a5d5d0	UIMyInfoDialog::LoadRenderTarget
 140dfcb70	141a5d630	UIMyInfoDialog::UnloadRenderTarget
@@ -116,3 +111,59 @@
 14041b600	14071b730	PaybackTable::GetMeratTotal
 14041baa0	14071bae0	PaybackTable::GetLevelMerat
 14041bb80	14071bc20	PaybackTable::GetWeightedMerat
+140dbabe0	1419f0a80	UIMainPlayerInfo item listener slot 3
+140dbac70	1419f0b10	UIMainPlayerInfo item listener slot 4
+140db9df0	1419efec0	UIMainPlayerInfo status listener slot 3
+140db9eb0	1419effe0	UIMainPlayerInfo status listener slot 4
+140db85e0	1419eea80	UIMainPlayerInfo item listener slot 1
+140db8610	1419eead0	UIMainPlayerInfo status listener slot 1
+1406d98f0	140cd23e0	Customize::ApplyItem: calls Equipment::Apply, then shows the edit slot (pairs.tsv has it with HideSlot)
+1406d9b90	140cd2530	Customize::HideSlot: calls Equipment::HideSlot and keeps the slot in the hidden list
+1406da920	140cd32f0	Customize::SetColors with two arguments
+1412e2480	1422dc260	sets the visible state of a movie entity
+140df0fe0	141a3f9f0	takes a buddy's house off the minimap
+1412d64b0	1422c6eb0	removes a display object from its parent
+14035f150	140585c40	TDefaultItems::Add
+14035edc0	140585970	TDefaultItems::AddItem
+14035ee50	1405859f0	TDefaultItems::AddSlotItem
+14035f5b0	140585f90	TDefaultItems::GetSlotItems
+14035f670	140586040	TDefaultItems::GetSelected
+14035d0a0	140583ea0	clears the default item table
+140d17ed0	1418e46c0	slot name of a tab in the character creation window (a number in the Korean client)
+14035ec90	1405858b0	TDefaultItems::Init
+14078fd80	140e36380	a fresh ranking category behind the pointer (the category constructor is expanded)
+14078fe50	140b2d680	ranking data constructor
+0	140e366f0	expanded in 14078fd80
+140df8970	141a58270	listener tables of UIMyInfoDialog in slot order: vfunc_il1
+140df89a0	141a582c0	listener tables of UIMyInfoDialog in slot order: vfunc_oa0_1
+140df9a70	141a599d0	listener tables of UIMyInfoDialog in slot order: vfunc_oa0_3
+140df9ac0	141a59a00	listener tables of UIMyInfoDialog in slot order: vfunc_oa0_4
+140df9b10	141a59a30	listener tables of UIMyInfoDialog in slot order: vfunc_oa0_5
+140df9b60	141a59a60	listener tables of UIMyInfoDialog in slot order: vfunc_oa0_6
+140df9bb0	141a59aa0	listener tables of UIMyInfoDialog in slot order: vfunc_oa0_9
+140df9c00	141a59ad0	listener tables of UIMyInfoDialog in slot order: vfunc_oa0_10
+140df9c70	141a59b20	listener tables of UIMyInfoDialog in slot order: vfunc_oa0_7
+140df9ce0	141a59b70	listener tables of UIMyInfoDialog in slot order: vfunc_oa0_29
+140df9d30	141a59ba0	listener tables of UIMyInfoDialog in slot order: vfunc_oa0_30
+140dfa3b0	141a5a190	listener tables of UIMyInfoDialog in slot order: vfunc_32
+140dfa4b0	141a5a260	listener tables of UIMyInfoDialog in slot order: vfunc_33
+140dfa570	141a5a320	listener tables of UIMyInfoDialog in slot order: vfunc_dl_3
+140dfa7e0	141a5a4e0	listener tables of UIMyInfoDialog in slot order: vfunc_dl_4
+140dfa400	141a5a1e0	listener tables of UIMyInfoDialog in slot order: vfunc_el5
+140cf2270	1418ac8f0	the row state for sorting: calls the reward check 140cf2220, results 0, 1, 2
+140cfa800	1418bbfe0	the only free function of the class with this code
+14081f890	140f029b0	IsItemColorLocked with its two helpers expanded
+14081f9f0	140f029f0	IsColorRowLocked with its helper expanded
+140d302e0	141909780	OnPacketStartCinematic of the cut scene window
+140d30880	141909e80	OnPacketClearTalks with ClearTalks expanded
+140646ab0	140bea960	opens the community popup and loads its address
+140dbf420	1419f6810	ShowMessage: same list of cases, sounds and chat id
+14064cc40	140bfa2d0	the quest row order: state, repeat kind, then the field at +0x8c
+140dc0fd0	1419f88e0	blocks or frees the move and attack keys for the layer of the message box
+140d02e20	1418c77c0	SetColors of the beauty shop: passes both numbers to the customize controller
+140d0a380	1418d1430	OnDetailButtonClick: same two pages, then the address of the constants
+140cff5c0	1418c34c0	the id, the three colours and the uid of a worn item
+140d11920	1418dd470	the camera position of the dialog camera editor: the target plus the direction times the distance
+140afdb80	0	not the minimap editor: Clear of the voxel terrain generator (common.md)
+140579330	140a53090	the object code of an effect query: from the owner when there is one, else the stored code
+1405793f0	140a53170	stores the object code of an effect query (+0x4c)

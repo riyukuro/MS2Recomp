@@ -1,0 +1,19 @@
+140433580	140761c00	guild experience of a quest, helper expanded
+1404336b0	140761c60	the same with the other reward value and factor kind 4
+1407496c0	140dc3a10	list of names of a node, not the one of vectors
+140882a60	140f8e220	party search, first of two neighbours of the same shape
+140882b80	140f8e340	party search, callee expanded
+1408cd410	141018010	pvp ranking: sort, one order for every mode
+1408cd4a0	141018260	pvp ranking: set a row, without the fourth value
+1408cd6c0	141018540	pvp ranking: set the damage
+140e25e10	141aad4d0	text of a chapter position
+140ea4590	141b622d0	world map: level line
+140ea4690	141b621d0	world map: channel line
+140372d80	1405bd720	links in a chat text, the five makers expanded
+140a67960	141357ac0	upper bar: answer to the dungeon search
+140d41850	14192fbd0	emoticon over an npc
+140e65940	141b11c90	storage: answer to the question about more slots
+1409fc4e0	1412b55c0	dungeon room: answer to the change of the expert
+140e431a0	141ad8bc0	CUIService: constructor (called where the services are made)
+140e435f0	141ad91c0	CUIService: destructor
+1403fd670	140a7c970	name colour of an npc by its class

@@ -170,7 +170,7 @@ void UINoticeDialog::vfunc_85()
     if (m_renderTarget == NULL)
         return;
     vfunc_86();
-    m_spImage.AssignRaw(reinterpret_cast<Unk_AasImage*>(new ASLoader(2)));
+    m_spImage.AssignRaw(reinterpret_cast<Unk_AasImage /*GMS2 ASLoader*/*>(new ASLoader(2)));
     ((MS2Ptr<ASLoader>*)(class Unk_AasImagePtr*)(&m_spImage))->operator->()->Load(MS2Ptr<ASURLRequest>(new ASURLRequest(StringFormat(L"img://{0}:webBrowser/{1}/{2}", GetManagerKey(), m_renderTarget->GetWidthCeil(), m_renderTarget->GetHeightCeil()), 2)));
     m_renderTarget->AddChild(m_spImage->FUN_1422bb890());
     reinterpret_cast<CWebBrowserService*>(reinterpret_cast<Unk_NdBrowserMgr*>(TSingleton<CWebBrowserService>::GetInstance()))->SetBrowserKeyboard(m_nBrowserId, 0);

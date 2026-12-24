@@ -24,6 +24,10 @@
 #include "ms2/placeholder/cmainsystem.h"
 #include "ms2/client/ms2/cubemapinformationservice_3.h"
 #include "ms2/client/ms2/skillrecord.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+#endif  // MS2_GMS2
 #include <efd/SmartPointer.h>   // C3: efd::SmartPointer<CubeMapInformationService>::operator->
 #ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
@@ -60,19 +64,30 @@ extern "C" unsigned char __identifier("?DAT_143afc898@@3DA");   // assertions th
 #endif
 extern "C" float (__cdecl* __imp_sinf)(float);                      // the exe calls the CRT import
 
+
+#ifdef MS2_GMS2
+// The lookup of the effect name is expanded in place in the global client.
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CString, CString>::Predecessor
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CString, CString>::Find
+// MS2_GMS2_LIB forceinline ATL::CRBMap<CString, CString>::Lookup/2
+#endif  // MS2_GMS2
 class Unk_VibZoneMap : public ATL::CRBMap<CString, CString> { };   // C3: unit-local view
 class Unk_VibZone
 {
 public:
-    char m_pad_00[0x58];
+    char m_pad_00[0x58 /*GMS2 0x68*/];
+#ifndef MS2_GMS2
     Unk_VibZoneMap m_map;                                           // +0x58 model name -> effect name
+#else   // MS2_GMS2
+    Unk_VibZoneMap* m_pMap;                                         // +0x68 model name -> effect name
+#endif  // !MS2_GMS2
 };
 class Unk_VibParams                                                 // the skill record fields read here
 {
 public:
     char m_pad_00[0x18];
     unsigned m_18;                                                  // start time
-    char m_pad_1c[0x34];
+    char m_pad_1c[0x34 /*GMS2 0x40*/];
     Vector3 m_50;                                           // impact point
 };
 
@@ -101,6 +116,15 @@ void SetAssetIdProperty(egf::Entity* pEntity, unsigned nProp, efd::AssetID* pVal
 Unk_Int3 FUN_1408a1430(NiPoint3 pt);                        // point -> cube cell (C3: actionkeyobject.cpp's declaration)
 //
 CubeMapInformationService* GetCubeMapService();   // C3: was FUN_1410b27c0
+
+#ifdef MS2_GMS2
+// The cube service of the framework, looked up in place.
+class Unk_ServiceManager* GetServiceManager();
+static __forceinline CubeMapInformationService* Unk_CubeMapServiceHere()
+{
+    return static_cast<CubeMapInformationService*>(gms2_SystemService(reinterpret_cast<const Unk_GmsServiceManager*>(GetServiceManager()), 0x06100017));
+}
+#endif  // MS2_GMS2
 
 // 3x3 matrix with column setters.
 struct Unk_VibMat : Unk_NiMatrix3
@@ -191,10 +215,11 @@ CEntityVibrator::CEntityVibrator(Unk_Entity* pEntity, MS2Ptr<CSkillRecord> param
             reinterpret_cast<egf::Entity*>(pEntity)->GetPropertyValue(0xdd2ac78a, strFx);
             NoticeMessage req;   // C3: was Unk_VibEffectReq
             ((Unk_VibEffectReq&)(req)).m_name = strFx.c_str();
-            ((Unk_VibEffectReq&)(req)).m_type = 7;
+            ((Unk_VibEffectReq&)(req)).m_type = 7 /*GMS2 5*/;
             ((Unk_VibEffectReq&)(req)).m_pXform = &xf;
             TSingleton<CEffectService>::GetInstance()->InsertEffect(reinterpret_cast<Unk_EffectTarget&>(req));
         }
+#ifndef MS2_GMS2
         Unk_VibZone* pZone = reinterpret_cast<Unk_VibZone*>(params.operator->()->GetMotionData());
         if (pZone != 0) {
             efd::utf8string strKey;
@@ -205,6 +230,13 @@ CEntityVibrator::CEntityVibrator(Unk_Entity* pEntity, MS2Ptr<CSkillRecord> param
                 CString strLookup(strKey.c_str());
                 bFound = pZone->m_map.Lookup(strLookup, strFound);
             }
+#else   // MS2_GMS2
+        {
+            efd::utf8string strKey;
+            reinterpret_cast<egf::Entity*>(pEntity)->GetPropertyValue(0x82e054a5, strKey);
+            CString strFound;
+            bool bFound = reinterpret_cast<Unk_VibZone*>(params.operator->()->GetMotionData())->m_pMap->Lookup(CString(strKey.c_str()), strFound);
+#endif  // !MS2_GMS2
             if (bFound) {
                 Unk_VibXform xf2;
                 xf2.m_scale = 1.0f;
@@ -214,7 +246,7 @@ CEntityVibrator::CEntityVibrator(Unk_Entity* pEntity, MS2Ptr<CSkillRecord> param
                 reinterpret_cast<egf::Entity*>(pEntity)->GetPropertyValue(0xdd2ac78a, strFx2);
                 NoticeMessage req2;   // C3: was Unk_VibEffectReq
                 ((Unk_VibEffectReq&)(req2)).m_name = strFound;
-                ((Unk_VibEffectReq&)(req2)).m_type = 7;
+                ((Unk_VibEffectReq&)(req2)).m_type = 7 /*GMS2 5*/;
                 ((Unk_VibEffectReq&)(req2)).m_pXform = &xf2;
                 TSingleton<CEffectService>::GetInstance()->InsertEffect(reinterpret_cast<Unk_EffectTarget&>(req2));
             }
@@ -591,7 +623,11 @@ void CEntityVibrator::StartFall()
     }
     m_7c = 1;
     m_a9 = true;
+#ifndef MS2_GMS2
     CubeMapInformationService* pSvc = GetCubeMapService();
+#else   // MS2_GMS2
+    CubeMapInformationService* pSvc = Unk_CubeMapServiceHere();
+#endif  // !MS2_GMS2
     Unk_CubeHeightIndex* pSub = pSvc->GetHeightIndex();
     Unk_Int3 cell = FUN_1408a1430(reinterpret_cast<const NiPoint3&>(m_ac));
     pSub->FUN_1410b25a0(cell.x, cell.y, cell.z);
@@ -616,7 +652,11 @@ void CEntityVibrator::FUN_1411cddc0(CString strModel, unsigned char nMode)
             CString strUrn = "urn:gamebryo-scenegraph:" + strModel;
             {
                 efd::utf8string strTmp((const char*)strUrn);
+#ifndef MS2_GMS2
                 asset = strTmp;
+#else   // MS2_GMS2
+                asset.SetURN(strTmp);
+#endif  // !MS2_GMS2
             }
             bool bHas;
             {
@@ -624,7 +664,11 @@ void CEntityVibrator::FUN_1411cddc0(CString strModel, unsigned char nMode)
                 bHas = m_entity.operator->()->GetModel()->ContainsModel(strMesh);
             }
             if (bHas) {
+#ifndef MS2_GMS2
                 SetAssetIdProperty(m_entity.operator->(), 0x770e5fc6, &asset);
+#else   // MS2_GMS2
+                reinterpret_cast<Unk_CachedEntity*>(m_entity.operator->())->SetAssetIdHere(0x770e5fc6, asset);
+#endif  // !MS2_GMS2
                 m_c8 = strModel;
             }
         }

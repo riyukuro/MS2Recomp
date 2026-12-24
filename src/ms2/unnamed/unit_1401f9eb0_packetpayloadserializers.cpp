@@ -429,7 +429,7 @@ struct Unk_MarkupValid {int valid;};
 void FUN_1401fa7a0(unsigned char* payload, void* inputPacket)
 {
     *reinterpret_cast<unsigned int*>(payload + 4)=Unk_Read32(inputPacket,Unk_140203550<unsigned int>(0,26));
-    int limit=reinterpret_cast<Unk_PayloadConstant<int>*>(reinterpret_cast<unsigned char*>(GetClientConstants())+0x8898)->Get();
+    int limit=reinterpret_cast<Unk_PayloadConstant<int>*>(reinterpret_cast<unsigned char*>(GetClientConstants())+0x8898 /*GMS2 0x8f20*/)->Get();
     if(*reinterpret_cast<int*>(payload + 4)==7)limit=512;
     *reinterpret_cast<CStringW*>(payload + 8)=reinterpret_cast<Unk_PayloadReader*>(inputPacket)->ReadMarkup(Unk_WideMaximum(limit),reinterpret_cast<Unk_MarkupValid*>(payload)->valid);
     *reinterpret_cast<CStringW*>(payload + 16)=reinterpret_cast<Unk_PayloadReader*>(inputPacket)->ReadWide(Unk_WideMaximum(24));
@@ -467,6 +467,7 @@ void FUN_1401faa70(unsigned char* payload, void* inputPacket)
     *reinterpret_cast<CStringW*>(payload + 24)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadUnicodeString();
 }
 
+#ifndef MS2_GMS2
 // @0x1401fac20
 void CCCreateItemPacket::vfunc_0(COutputStream& stream)
 {
@@ -532,6 +533,69 @@ int CCCreateItemPacket::vfunc_2()
     return 0;
 }
 MS2_REPLACE_METHOD(0x1401FB620, CCCreateItemPacket, vfunc_2, 124, 0xBAEC7433);
+#else   // MS2_GMS2
+// @gms 0x1401fb960 ?vfunc_0@CCCreateItemPacket@@UEAAXAEAVCOutputStream@@@Z
+void CCCreateItemPacket::vfunc_0(COutputStream& stream)
+{
+    stream.WriteInt32(a);stream.WriteInt32(b);stream.WriteUInt8(static_cast<unsigned char>(c));
+    stream.WriteInt32(d);stream.WriteInt32(e);
+    bool present=g>=0;
+    if(present){stream.WriteUInt8(1);stream.WriteUInt8(static_cast<unsigned char>(g));}
+    else{stream.WriteUInt8(0);stream.WriteUInt8(0);}
+    stream.WriteInt32(h);stream.WriteInt32(i);stream.WriteInt32(j);
+    for(unsigned int index=0;index<9;++index) {
+        stream.WriteUInt8(static_cast<unsigned char>(optionsA[index].GetCount()));
+        for(POSITION pos=optionsA[index].GetStartPosition();pos;optionsA[index].GetNext(pos)){
+            Unk_PacketOptionA key=optionsA[index].GetKeyAt(pos);
+            MS2Ptr<StatOption> option=optionsA[index].GetValueAt(pos);
+            stream.WriteInt32(key);
+            option->Write(stream);
+        }
+        stream.WriteUInt8(static_cast<unsigned char>(optionsB[index].GetCount()));
+        for(POSITION second=optionsB[index].GetStartPosition();second;optionsB[index].GetNext(second)){
+            Unk_PacketOptionB key=optionsB[index].GetKeyAt(second);
+            MS2Ptr<SpecialOption> option=optionsB[index].GetValueAt(second);
+            stream.WriteInt32(key);
+            option->Write(stream);
+        }
+    }
+}
+
+// @gms 0x1401fbc40 ?vfunc_1@CCCreateItemPacket@@UEAAXPEAX@Z
+void CCCreateItemPacket::vfunc_1(void* packet)
+{
+    a=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadInt32();b=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadInt32();c=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadUInt8();
+    d=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadInt32();e=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadInt32();
+    bool present=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadUInt8()==1?true:false;
+    g=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadUInt8();h=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadInt32();i=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadInt32();j=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadInt32();
+    if(!present)g=-1;
+    for(unsigned int index=0;index<9;++index) {
+        unsigned int count=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadUInt8();
+        for(unsigned int n=0;n<count;++n){
+            Unk_PacketOptionA key=static_cast<Unk_PacketOptionA>(reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadInt32());
+            MS2Ptr<StatOption> option=new StatOption;
+            option->Read(*reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8));
+            optionsA[index].SetAt(key,option);
+        }
+        unsigned int secondCount=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadUInt8();
+        for(unsigned int n=0;n<secondCount;++n){
+            Unk_PacketOptionB key=static_cast<Unk_PacketOptionB>(reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8)->ReadInt32());
+            MS2Ptr<SpecialOption> option=new SpecialOption;
+            option->Read(*reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet)+8));
+            optionsB[index].SetAt(key,option);
+        }
+    }
+}
+
+int CCCreateItemPacket::vfunc_2()
+{
+    for(unsigned int index=0;index<9;++index) {
+        if(optionsA[index].GetCount()>0)return 1;
+        if(optionsB[index].GetCount()>0)return 1;
+    }
+    return 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x1401fb6b0
 void CCCompareItemPacket::vfunc_0(COutputStream& stream)
@@ -553,8 +617,13 @@ MS2_REPLACE_METHOD(0x1401FB700, CCCompareItemPacket, vfunc_1, 79, 0x443ECC49);
 void FUN_1401fb760(unsigned char* payload, COutputStream& stream)
 {
     stream.WriteInt64(*reinterpret_cast<__int64*>(payload));
+#ifndef MS2_GMS2
     stream.WriteUInt8(*reinterpret_cast<unsigned char*>(payload + 0x8));
     stream.WriteUInt8(*reinterpret_cast<unsigned char*>(payload + 0xc));
+#else   // MS2_GMS2
+    stream.WriteUnicodeStringA(*reinterpret_cast<CString*>(payload + 0x8));     // the character's name
+    stream.WriteUInt8(*reinterpret_cast<unsigned char*>(payload + 0x10));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x1401FB760, FUN_1401fb760, 93, 0xDAD03993);
 
@@ -574,17 +643,17 @@ bool FUN_1401fb870(unsigned char* payload,int mode)
 {
     switch(mode) {
     case 0:
-        *reinterpret_cast<int*>(payload+12)=0;
+        *reinterpret_cast<int*>(payload+12 /*GMS2 16*/)=0;
         return true;
     case 1:
-        *reinterpret_cast<int*>(payload+12)=1;
+        *reinterpret_cast<int*>(payload+12 /*GMS2 16*/)=1;
         return true;
     case 2:
-        if(((class CFeatureManager*)(void*)(FUN_140166410()))->IsFeatureEnabled(142)==1)*reinterpret_cast<int*>(payload+12)=2;
-        else *reinterpret_cast<int*>(payload+12)=1;
+        if(((class CFeatureManager*)(void*)(FUN_140166410()))->IsFeatureEnabled(142)==1)*reinterpret_cast<int*>(payload+12 /*GMS2 16*/)=2;
+        else *reinterpret_cast<int*>(payload+12 /*GMS2 16*/)=1;
         return true;
     }
-    *reinterpret_cast<int*>(payload+12)=0;
+    *reinterpret_cast<int*>(payload+12 /*GMS2 16*/)=0;
     return false;
 }
 MS2_REPLACE(0x1401FB870, FUN_1401fb870, 151, 0xB110380A);
@@ -609,7 +678,11 @@ MS2_REPLACE(0x1401FB950, FUN_1401fb950, 61, 0xD1979832);
 void FUN_1401fb9a0(unsigned char* payload, COutputStream& stream)
 {
     stream.WriteInt64(*reinterpret_cast<__int64*>(payload));
+#ifndef MS2_GMS2
     stream.WriteUInt8(*reinterpret_cast<unsigned char*>(payload + 0x8));
+#else   // MS2_GMS2
+    stream.WriteUnicodeStringA(*reinterpret_cast<CString*>(payload + 0x8));     // the character's name
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x1401FB9A0, FUN_1401fb9a0, 68, 0xFCB16D80);
 
@@ -1062,7 +1135,11 @@ void WriteSkillUse(unsigned char* payload, COutputStream& stream)
     reinterpret_cast<Unk_PointWriter*>(&stream)->WritePoint(*reinterpret_cast<Unk_PayloadPoint*>(payload+32));
     reinterpret_cast<Unk_PointWriter*>(&stream)->WritePoint(*reinterpret_cast<Unk_PayloadPoint*>(payload+44));
     stream.WriteFloat(*reinterpret_cast<float*>(payload+56));stream.WriteInt32(*reinterpret_cast<int*>(payload + 60));
+#ifndef MS2_GMS2
     stream.WriteBool(*reinterpret_cast<bool*>(payload+64));stream.WriteInt64(*reinterpret_cast<__int64*>(payload + 72));stream.WriteInt64(*reinterpret_cast<__int64*>(payload + 96));
+#else   // MS2_GMS2
+    stream.WriteBool(*reinterpret_cast<bool*>(payload+64));stream.WriteInt64(*reinterpret_cast<__int64*>(payload + 72));
+#endif  // !MS2_GMS2
     if(((class CFeatureManager*)(void*)(FUN_140166410()))->IsFeatureEnabled(174)){
         stream.WriteBool(*reinterpret_cast<bool*>(payload+80));
         if(*reinterpret_cast<unsigned char*>(payload + 80)){stream.WriteInt32(*reinterpret_cast<int*>(payload + 84));stream.WriteUnicodeStringA(*reinterpret_cast<CString*>(payload + 88));}
@@ -1079,7 +1156,11 @@ void FUN_1401fd6e0(unsigned char* payload, void* inputPacket)
     *reinterpret_cast<Unk_PayloadPoint*>(payload+32)=reinterpret_cast<Unk_PayloadReader*>(inputPacket)->ReadPoint<Unk_PayloadPoint>();
     *reinterpret_cast<Unk_PayloadPoint*>(payload+44)=reinterpret_cast<Unk_PayloadReader*>(inputPacket)->ReadPoint<Unk_PayloadPoint>();
     *reinterpret_cast<float*>(payload+56)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadFloat();*reinterpret_cast<int*>(payload + 60)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadInt32();
+#ifndef MS2_GMS2
     *reinterpret_cast<bool*>(payload+64)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadBool();*reinterpret_cast<__int64*>(payload + 72)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadInt64();*reinterpret_cast<__int64*>(payload + 96)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadInt64();
+#else   // MS2_GMS2
+    *reinterpret_cast<bool*>(payload+64)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadBool();*reinterpret_cast<__int64*>(payload + 72)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadInt64();
+#endif  // !MS2_GMS2
     if(((class CFeatureManager*)(void*)(FUN_140166410()))->IsFeatureEnabled(174)){
         *reinterpret_cast<bool*>(payload+80)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadBool();
         if(*reinterpret_cast<unsigned char*>(payload + 80)){*reinterpret_cast<int*>(payload + 84)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadInt32();*reinterpret_cast<CString*>(payload + 88)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadUnicodeStringA();}
@@ -1668,8 +1749,13 @@ void FUN_1401ffe70(unsigned char* payload, void* inputPacket)
     *reinterpret_cast<__int64*>(payload + 0)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadInt64();
     *reinterpret_cast<int*>(payload + 8)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadInt32();
     *reinterpret_cast<int*>(payload + 12)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadInt32();
+#ifndef MS2_GMS2
     *reinterpret_cast<CStringW*>(payload + 16)=reinterpret_cast<Unk_PayloadReader*>(inputPacket)->ReadWide(Unk_WideRange(3,14));
     *reinterpret_cast<CString*>(payload + 24)=reinterpret_cast<Unk_PayloadReader*>(inputPacket)->ReadNarrow(Unk_NarrowMaximum(*reinterpret_cast<int*>(payload + 32)+10000));
+#else   // MS2_GMS2
+    *reinterpret_cast<CStringW*>(payload + 16)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadUnicodeString();
+    *reinterpret_cast<CString*>(payload + 24)=reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(inputPacket)+8)->ReadString();
+#endif  // !MS2_GMS2
 }
 
 // @0x140200000

@@ -346,7 +346,7 @@ void UIMapleSurvivalDialog::OnRewardedLevel()
     const std::vector<ItemEntity>& items = spReward->m_items;
     for (int i = 0; i < SLOT_COUNT; ++i)
     {
-        MS2Ptr<ASMovieClip> spEffect = m_spReward->FUN_1409b4560(Unk_SocketFormat("m_eff_{0}", i + 1));
+        MS2Ptr<ASMovieClip> spEffect = m_spReward->FUN_1409b4560(Unk_SocketFormat("m_eff{0}", i + 1));
         if (m_spSlot[i].get() == 0 || spEffect.get() == 0)
             continue;
         if (items.size() > i)

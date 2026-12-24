@@ -122,6 +122,10 @@ public:
     void vfunc_110();
 #endif  // !MS2_GMS2
     virtual void vfunc_66(int n);                           // 66 0x1415216c0
+
+#ifdef MS2_GMS2
+    virtual void TurnTowardTargetYaw(float fTime);
+#endif  // MS2_GMS2
     virtual void vfunc_90(void* p);                         // 90 0x141521760
     virtual void vfunc_91(void* p);                         // 91 0x1415219a0
     virtual MS2Ptr<CSkillRecord> vfunc_104(bool /*GMS2 int*/ a, bool /*GMS2 int*/ b, bool /*GMS2 int*/ c);  // 104 0x1415219d0
@@ -212,6 +216,8 @@ public:
 
 #ifdef MS2_GMS2
     int FUN_140b4f4f0(int nSkillId, int nRemap, bool bItemSkill);   // the same as FUN_141525480 with the item skill flag
+    virtual float FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir);   // the yaw (degrees) of the keys pressed
+    float GetYawOfMove();                                   // that yaw for the present movement
 #endif  // MS2_GMS2
     int FUN_141529620();
     int FUN_141529ae0(int nMapId, int nA, int nB, __int64 nC);   // check the portal lock, then stop

@@ -29,6 +29,10 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #define MS2_TPTRVALUE_MOVE
 #include "maidgradejockpottable.h"
+
+#ifdef MS2_GMS2
+class CItemOptionTable { public: int FUN_1405f5e90(int nCode, int nRank, CString strTag, CString strInfo); };   // view of the item option table
+#endif  // MS2_GMS2
 #include <algorithm>
 #include <typeinfo>
 #include "ms2/placeholder/tixmldocument.h"
@@ -253,6 +257,13 @@ int CMaidRecipeTable::Load()
         XmlGetAttr((class TiXmlElement*)(pNode), "ProductRank", reinterpret_cast<int&>(nRank));
         spRecipe->productRank = (std::min)(6, (std::max)(1, nRank));
         m_recipes.SetAt(spRecipe->id, spRecipe);
+
+#ifdef MS2_GMS2
+        // The product is checked against the item option table; a missing one is only written to the log.
+        CStringA strInfo;
+        strInfo.Format("recipe Id=%u", spRecipe->id);
+        TSingleton<CItemOptionTable>::GetInstance()->FUN_1405f5e90(spRecipe->productItemId, spRecipe->productRank, "MaidRecipe.xml", strInfo);
+#endif  // MS2_GMS2
     }
     return Validate();
 }

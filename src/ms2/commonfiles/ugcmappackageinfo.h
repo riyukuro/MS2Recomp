@@ -12,6 +12,18 @@
 struct Unk_Int3 { int x, y, z; Unk_Int3() = default; Unk_Int3(int, int, int); };       // 12-byte integer cube point (ctor 0x1408a85a0)
 MS2_CHECK_SIZE(Unk_Int3, 0xc);
 
+#ifdef MS2_GMS2
+// The cube point of a package row: its copy moves x and y together as one 8-byte value.
+struct Unk_PackageCubePoint
+{
+    int x, y, z;
+    Unk_PackageCubePoint() {}
+    Unk_PackageCubePoint(int a, int b, int c) { x = a; y = b; z = c; }
+    Unk_PackageCubePoint(const Unk_PackageCubePoint& o) { *reinterpret_cast<double*>(&x) = *reinterpret_cast<const double*>(&o.x); z = o.z; }
+    Unk_PackageCubePoint& operator=(const Unk_PackageCubePoint& o) { *reinterpret_cast<double*>(&x) = *reinterpret_cast<const double*>(&o.x); z = o.z; return *this; }
+};
+#endif  // MS2_GMS2
+
 // One <cube> row. RTTI UGCMapPackageInfo, 0x38 bytes; vftable 0x142da1f20 (CPtred's slot).
 class UGCMapPackageInfo : public CPtred
 {
@@ -24,7 +36,7 @@ public:
 #ifndef MS2_GMS2
     int m_nItemCount;                       // +0x1c "itemCount" (default 1)
 #endif  // !MS2_GMS2
-    Unk_Int3 m_offsetCubePoint;             // +0x20 "offsetCubePoint3" ("x,y,z")
+    Unk_Int3 /*GMS2 Unk_PackageCubePoint*/ m_offsetCubePoint;             // +0x20 "offsetCubePoint3" ("x,y,z")
     float m_fRotation;                      // +0x2c "rotation"
     int m_nWallDir;                         // +0x30 "wallDir"
 #ifndef MS2_GMS2

@@ -45,7 +45,11 @@ public:
 // @0x14059dcd0
 GachaBoxData::GachaBoxData()
     : m_nRandomBoxID(0), m_nRandomBoxGroup(0), m_bSeasonNumberOnIcon(false), m_saleEndDate(0), m_nUi(0),
+#ifndef MS2_GMS2
       m_nIndividualDropBoxID(0), m_nShopID(0), m_nCoinItemID(0), m_nCoinItemAmount(1), m_nPaymentIconTag(0)
+#else   // MS2_GMS2
+      m_nIndividualDropBoxID(0), m_nShopID(0), m_nCoinItemID(0), m_nCoinItemAmount(1)
+#endif  // !MS2_GMS2
 {
     for (int i = 0; i < 4; i++)
         m_nSeason[i] = 0;
@@ -81,7 +85,11 @@ ItemGachaBoxTable::~ItemGachaBoxTable()
 // @0x14059dea0
 void ItemGachaBoxTable::Load()
 {
+#ifndef MS2_GMS2
     m_map.clear();
+#else   // MS2_GMS2
+    m_map.RemoveAll();
+#endif  // !MS2_GMS2
     CString strDir;
     strDir.Format("%s", "Table");
     CString strPath = GetXmlPath(strDir, "gacha_info.xml");
@@ -94,11 +102,17 @@ void ItemGachaBoxTable::Load()
         Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml \xd615\xc2dd\xc774 \xc798\xbabb \xb418\xc5c8\xc2b5\xb2c8\xb2e4[<ms2> {0}]", strPath);
         return;
     }
+#ifndef MS2_GMS2
     std::vector<TiXmlElement*> nodes;
     FUN_14028faa0((struct Unk_XmlElement*)(pRoot), "randomBox", "randomBoxID", *reinterpret_cast<std::vector<struct Unk_XmlElement*>*>(&nodes));
     for (unsigned __int64 i = 0; i < nodes.size(); i++)
     {
         TiXmlElement* pNode = nodes[i];
+#else   // MS2_GMS2
+    for (TiXmlElement* pNode = pRoot->FirstChildElement("randomBox"); pNode != 0;
+         pNode = pNode->NextSiblingElement("randomBox"))
+    {
+#endif  // !MS2_GMS2
         GachaBoxDataPtr spBox(MS2SvrNewTag(0));
         XmlGetAttr((class TiXmlElement*)(pNode), "randomBoxID", reinterpret_cast<unsigned&>(spBox->m_nRandomBoxID));
         XmlGetAttr((class TiXmlElement*)(pNode), "randomBoxGroup", reinterpret_cast<unsigned&>(spBox->m_nRandomBoxGroup));
@@ -117,33 +131,52 @@ void ItemGachaBoxTable::Load()
         XmlGetAttr((class TiXmlElement*)(pNode), "paymentIconTag", reinterpret_cast<unsigned&>(spBox->m_nPaymentIconTag));
 #endif  // !MS2_GMS2
         int nKey = spBox->m_nRandomBoxID;
+#ifndef MS2_GMS2
         m_map[nKey] = spBox;
+#else   // MS2_GMS2
+        m_map.SetAt(nKey, spBox);
+#endif  // !MS2_GMS2
     }
 }
 
 // @0x14059e340
 GachaBoxDataPtr ItemGachaBoxTable::GetBox(int nRandomBoxID)
 {
+#ifndef MS2_GMS2
     int nKey = nRandomBoxID;
     std::map<int, GachaBoxDataPtr>::iterator it = m_map.find(nKey);
     if (it == m_map.end())
         return GachaBoxDataPtr(nullptr);
     return static_cast<const GachaBoxDataPtr&>(it->second);
+#else   // MS2_GMS2
+    GachaBoxDataPtr sp;
+    if (m_map.Lookup(nRandomBoxID, sp))
+        return sp;
+    return GachaBoxDataPtr(nullptr);
+#endif  // !MS2_GMS2
 }
 
 // @0x14059e400
 int ItemGachaBoxTable::GetIndividualDropBoxID(int nRandomBoxID)
 {
+#ifndef MS2_GMS2
     int nKey = nRandomBoxID;
     std::map<int, GachaBoxDataPtr>::iterator it = m_map.find(nKey);
     if (it == m_map.end())
         return 0;
     return it->second->m_nIndividualDropBoxID;
+#else   // MS2_GMS2
+    GachaBoxDataPtr sp;
+    if (m_map.Lookup(nRandomBoxID, sp))
+        return sp->m_nIndividualDropBoxID;
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14059e490
 int ItemGachaBoxTable::GetUiByShopId(int nShopID)
 {
+#ifndef MS2_GMS2
     for (std::pair<const int, GachaBoxDataPtr>& kv : m_map)
     {
         GachaBoxDataPtr& sp = kv.second;
@@ -151,11 +184,21 @@ int ItemGachaBoxTable::GetUiByShopId(int nShopID)
             return sp->m_nUi;
     }
     return 0;
+#else   // MS2_GMS2
+    for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
+    {
+        GachaBoxDataPtr sp = m_map.GetValueAt(pos);
+        if (sp.get() != 0 && sp->m_nShopID == nShopID)
+            return sp->m_nUi;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14059e550
 int ItemGachaBoxTable::GetCoinItemIdByShopId(int nShopID)
 {
+#ifndef MS2_GMS2
     for (std::pair<const int, GachaBoxDataPtr>& kv : m_map)
     {
         GachaBoxDataPtr& sp = kv.second;
@@ -163,16 +206,35 @@ int ItemGachaBoxTable::GetCoinItemIdByShopId(int nShopID)
             return sp->m_nCoinItemID;
     }
     return 0;
+#else   // MS2_GMS2
+    for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
+    {
+        GachaBoxDataPtr sp = m_map.GetValueAt(pos);
+        if (sp.get() != 0 && sp->m_nShopID == nShopID)
+            return sp->m_nCoinItemID;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14059e610
 int ItemGachaBoxTable::GetCoinItemID(int nRandomBoxID)
 {
+#ifndef MS2_GMS2
     int nKey = nRandomBoxID;
     std::map<int, GachaBoxDataPtr>::iterator it = m_map.find(nKey);
     if (it == m_map.end())
         return 0;
     return it->second->m_nCoinItemID;
+#else   // MS2_GMS2
+    for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
+    {
+        GachaBoxDataPtr sp = m_map.GetValueAt(pos);
+        if (sp.get() != 0 && sp->m_nRandomBoxID == nRandomBoxID)
+            return sp->m_nCoinItemID;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14059e6a0
@@ -239,6 +301,7 @@ int ItemGachaBoxTable::FUN_14059e6a0(int nItemID)
 // @0x14059ebb0
 int ItemGachaBoxTable::GetRandomBoxIdByCoinItem(int nCoinItemID)
 {
+#ifndef MS2_GMS2
     for (std::pair<const int, GachaBoxDataPtr>& kv : m_map)
     {
         GachaBoxDataPtr& sp = kv.second;
@@ -246,18 +309,37 @@ int ItemGachaBoxTable::GetRandomBoxIdByCoinItem(int nCoinItemID)
             return sp->m_nRandomBoxID;
     }
     return 0;
+#else   // MS2_GMS2
+    for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
+    {
+        GachaBoxDataPtr sp = m_map.GetValueAt(pos);
+        if (sp.get() != 0 && sp->m_nCoinItemID == nCoinItemID)
+            return sp->m_nRandomBoxID;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14059ec70
 void ItemGachaBoxTable::GetAllBoxes(std::vector<GachaBoxDataPtr>& out)
 {
+#ifndef MS2_GMS2
     for (std::pair<const int, GachaBoxDataPtr>& kv : m_map)
         out.push_back(kv.second);
+#else   // MS2_GMS2
+    for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
+    {
+        GachaBoxDataPtr sp = m_map.GetValueAt(pos);
+        if (sp.get() != 0)
+            out.push_back(sp);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x14059ed00
 int ItemGachaBoxTable::GetSeasonByCoinOrBoxItemId(int nId)
 {
+#ifndef MS2_GMS2
     for (std::pair<const int, GachaBoxDataPtr>& kv : m_map)
     {
         GachaBoxDataPtr& sp = kv.second;
@@ -273,11 +355,21 @@ int ItemGachaBoxTable::GetSeasonByCoinOrBoxItemId(int nId)
         }
     }
     return 0;
+#else   // MS2_GMS2
+    for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
+    {
+        GachaBoxDataPtr sp = m_map.GetValueAt(pos);
+        if (sp->m_nRandomBoxID == nId || sp->m_nCoinItemID == nId)
+            return sp->GetSeason();
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14059ee00
 int ItemGachaBoxTable::GetPaymentIconTagByShopId(int nShopID)
 {
+#ifndef MS2_GMS2
     for (std::pair<const int, GachaBoxDataPtr>& kv : m_map)
     {
         GachaBoxDataPtr& sp = kv.second;
@@ -285,11 +377,21 @@ int ItemGachaBoxTable::GetPaymentIconTagByShopId(int nShopID)
             return sp->m_nPaymentIconTag;
     }
     return 0;
+#else   // MS2_GMS2
+    for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
+    {
+        GachaBoxDataPtr sp = m_map.GetValueAt(pos);
+        if (sp.get() != 0 && sp->m_nShopID == nShopID)
+            return sp->m_nPaymentIconTag;
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14059eec0
 bool ItemGachaBoxTable::IsCoinItem(int nCoinItemID)
 {
+#ifndef MS2_GMS2
     for (std::pair<const int, GachaBoxDataPtr>& kv : m_map)
     {
         GachaBoxDataPtr& sp = kv.second;
@@ -297,16 +399,32 @@ bool ItemGachaBoxTable::IsCoinItem(int nCoinItemID)
             return true;
     }
     return false;
+#else   // MS2_GMS2
+    for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
+    {
+        GachaBoxDataPtr sp = m_map.GetValueAt(pos);
+        if (sp.get() != 0 && sp->m_nCoinItemID == nCoinItemID)
+            return true;
+    }
+    return false;
+#endif  // !MS2_GMS2
 }
 
 // @0x14059ef70
 bool ItemGachaBoxTable::IsSeasonNumberOnIcon(int nRandomBoxID)
 {
+#ifndef MS2_GMS2
     int nKey = nRandomBoxID;
     std::map<int, GachaBoxDataPtr>::iterator it = m_map.find(nKey);
     if (it == m_map.end())
         return false;
     return it->second->m_bSeasonNumberOnIcon;
+#else   // MS2_GMS2
+    GachaBoxDataPtr sp;
+    if (m_map.Lookup(nRandomBoxID, sp))
+        return sp->m_bSeasonNumberOnIcon;
+    return false;
+#endif  // !MS2_GMS2
 }
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9b020-0x142c9b050 .text$yd

@@ -30,6 +30,9 @@ def table():
             if ln[0] == "#": continue
             u, k, f, extra, s = ln.rstrip("\n").split("\t")
             d.setdefault(u, []).append((k, f, [x for x in extra.split(" | ") if x], s, os.path.basename(p).endswith(AUTO)))
+    for u, rows in d.items():      # a row written by hand wins over the program's row of the same helper
+        hand = {r[3] for r in rows if not r[4]}
+        d[u] = [r for r in rows if not r[4] or r[3] not in hand]
     return d
 
 
@@ -78,8 +81,15 @@ def body(path, kms, convert):
         p = os.path.join(SRC, path)
         _texts[path] = gms(convert(open(p, encoding="latin1").read(), os.path.basename(p))).replace("\r", "").split("\n")
     L = _texts[path]
-    at = next((i for i, x in enumerate(L) if x.startswith("// @0x" + kms) or x.startswith("//") and "@0x" + kms in x[:60]), None)
-    if at is None: return None
+    for at, x in enumerate(L):      # the tag may stand above a declaration too
+        if x.startswith("//") and "@0x" + kms in x[:60]:
+            r = body_at(L, at)
+            if r: return r
+    return None
+
+
+def body_at(L, at):
+    """the definition behind the tag at line at, or None"""
     out, depth, seen = [], 0, False
     for x in L[at + 1:at + 90]:
         c = strip(x)

@@ -441,7 +441,7 @@ int UIPvPGuildTeamDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::V
             if (pMenu != 0) {
                 MS2Ptr<CProxyGameObject> spTarget = WorldService::GetInstance()->FindProxyObjectByName(strName);
                 if (spTarget.get() != 0) {
-                    Unk_PopupMenuInfo info(x, y, 3, 0x3f3fe, 1, "", NULL);
+                    Unk_PopupMenuInfo info(x, y, 3, 0x3f3fe /*GMS2 0x1f3fe*/, 1, "", NULL);
                     reinterpret_cast<UIPopUpMenu*>(pMenu)->FUN_141a7eb60(info, spTarget, 0xb);
                 }
             }

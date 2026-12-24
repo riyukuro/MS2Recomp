@@ -29,6 +29,10 @@
 #include "ms2/ms2format.h"
 #include "ms2/placeholder/uimessagebox.h"
 #include "ms2/client/ms2/uimessageboxdata.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
 #include <string>
 #include "hook/ms2hook.h"
 #include "ms2/client/ms2/postprocessing/postprocessingservice.h"
@@ -565,11 +569,20 @@ Ni2DBuffer* GetScreenshotBuffer(int nTarget)
 
 // Saves the whole client area of the selected buffer to an image file.
 // @0x14184e640
+#ifndef MS2_GMS2
 void SaveClientAreaToFileW(ATL::CSimpleStringT<wchar_t, 1>* pkPath, D3DXIMAGE_FILEFORMAT eFormat, int nTarget)
+#else   // MS2_GMS2
+// @gms 0x140cb4a70 ?SaveClientAreaToFileW@@YAHPEAV?$CSimpleStringT@_W$00@ATL@@W4_D3DXIMAGE_FILEFORMAT@@H@Z
+int SaveClientAreaToFileW(ATL::CSimpleStringT<wchar_t, 1>* pkPath, D3DXIMAGE_FILEFORMAT eFormat, int nTarget)
+#endif  // !MS2_GMS2
 {
     RECT kClient = { 0, 0, 0, 0 };
     GetClientRect(((efd::Win32PlatformService*)FUN_140aadf80())->GetWindowRef(), &kClient);
+#ifndef MS2_GMS2
     SaveBufferToFileW(pkPath, eFormat, nTarget, NiRect<unsigned int>(0, kClient.right, kClient.top, kClient.bottom), 0);
+#else   // MS2_GMS2
+    return SaveBufferToFileW(pkPath, eFormat, nTarget, NiRect<unsigned int>(0, kClient.right, kClient.top, kClient.bottom), 0);
+#endif  // !MS2_GMS2
 }
 
 // Saves a rectangle of the selected buffer to an image file.
@@ -615,12 +628,21 @@ int SaveTextureToFileW(ATL::CSimpleStringT<wchar_t, 1>* pkPath, D3DXIMAGE_FILEFO
 
 // Saves pixel data to an image file by wrapping it in a temporary 32-bit source texture.
 // @0x14184e9a0
+#ifndef MS2_GMS2
 void SavePixelDataToFileW(ATL::CSimpleStringT<wchar_t, 1>* pkPath, D3DXIMAGE_FILEFORMAT eFormat, NiPixelData* pkPixels)
+#else   // MS2_GMS2
+// @gms 0x140cb4d10 ?SavePixelDataToFileW@@YAHPEAV?$CSimpleStringT@_W$00@ATL@@W4_D3DXIMAGE_FILEFORMAT@@PEAVNiPixelData@@@Z
+int SavePixelDataToFileW(ATL::CSimpleStringT<wchar_t, 1>* pkPath, D3DXIMAGE_FILEFORMAT eFormat, NiPixelData* pkPixels)
+#endif  // !MS2_GMS2
 {
     NiTexture::FormatPrefs kPrefs;
     kPrefs.m_ePixelLayout = NiTexture::FormatPrefs::TRUE_COLOR_32;
     kPrefs.m_eMipMapped = NiTexture::FormatPrefs::NO;
+#ifndef MS2_GMS2
     SaveTextureToFileW(pkPath, eFormat, NiSourceTexture::Create(pkPixels, kPrefs, true));
+#else   // MS2_GMS2
+    return SaveTextureToFileW(pkPath, eFormat, NiSourceTexture::Create(pkPixels, kPrefs, true));
+#endif  // !MS2_GMS2
 }
 
 // Saves a rectangle of a D3D surface to an image file, optionally scaled (through a system-memory DXT5 texture, with
@@ -655,14 +677,20 @@ int SaveSurfaceToFileW(ATL::CSimpleStringT<wchar_t, 1>* pkPath, D3DXIMAGE_FILEFO
             iLevels = CountMipLevels(iWidth, iHeight);
         }
         LPDIRECT3DDEVICE9 pkDevice = pkRenderer->GetD3DDevice();
+#ifndef MS2_GMS2
         IDirect3DSurface9* pkLevel;
+#endif  // !MS2_GMS2
         IDirect3DTexture9* pkTexture;
         int hr = pkDevice->CreateTexture((unsigned int)(kRect.GetWidth() * fScale), (unsigned int)(kRect.GetHeight() * fScale),
             iLevels, 0, D3DFMT_DXT5,
             D3DPOOL_SYSTEMMEM, &pkTexture, NULL);
         if (hr >= 0)
         {
+#ifndef MS2_GMS2
             pkLevel = NULL;
+#else   // MS2_GMS2
+            IDirect3DSurface9* pkLevel = NULL;
+#endif  // !MS2_GMS2
             for (int iLevel = 0; iLevel < iLevels; iLevel++)
             {
                 pkTexture->GetSurfaceLevel(iLevel, &pkLevel);
@@ -730,11 +758,20 @@ int SaveRenderTargetToFileW(ATL::CSimpleStringT<wchar_t, 1>* pkPath, D3DXIMAGE_F
 
 // Saves the whole client area of the selected buffer to an image file (narrow-string twin).
 // @0x14184efc0
+#ifndef MS2_GMS2
 void SaveClientAreaToFileA(ATL::CSimpleStringT<char, 1>* pkPath, D3DXIMAGE_FILEFORMAT eFormat, int nTarget)
+#else   // MS2_GMS2
+// @gms 0x140cb5180 ?SaveClientAreaToFileA@@YAHPEAV?$CSimpleStringT@D$00@ATL@@W4_D3DXIMAGE_FILEFORMAT@@H@Z
+int SaveClientAreaToFileA(ATL::CSimpleStringT<char, 1>* pkPath, D3DXIMAGE_FILEFORMAT eFormat, int nTarget)
+#endif  // !MS2_GMS2
 {
     RECT kClient = { 0, 0, 0, 0 };
     GetClientRect(((efd::Win32PlatformService*)FUN_140aadf80())->GetWindowRef(), &kClient);
+#ifndef MS2_GMS2
     SaveBufferToFileA(pkPath, eFormat, nTarget, NiRect<unsigned int>(0, kClient.right, kClient.top, kClient.bottom), 0);
+#else   // MS2_GMS2
+    return SaveBufferToFileA(pkPath, eFormat, nTarget, NiRect<unsigned int>(0, kClient.right, kClient.top, kClient.bottom), 0);
+#endif  // !MS2_GMS2
 }
 
 // Saves a rectangle of the selected buffer to an image file.
@@ -780,12 +817,21 @@ int SaveTextureToFileA(ATL::CSimpleStringT<char, 1>* pkPath, D3DXIMAGE_FILEFORMA
 
 // Saves pixel data to an image file by wrapping it in a temporary 32-bit source texture.
 // @0x14184f320
+#ifndef MS2_GMS2
 void SavePixelDataToFileA(ATL::CSimpleStringT<char, 1>* pkPath, D3DXIMAGE_FILEFORMAT eFormat, NiPixelData* pkPixels)
+#else   // MS2_GMS2
+// @gms 0x140cb5420 ?SavePixelDataToFileA@@YAHPEAV?$CSimpleStringT@D$00@ATL@@W4_D3DXIMAGE_FILEFORMAT@@PEAVNiPixelData@@@Z
+int SavePixelDataToFileA(ATL::CSimpleStringT<char, 1>* pkPath, D3DXIMAGE_FILEFORMAT eFormat, NiPixelData* pkPixels)
+#endif  // !MS2_GMS2
 {
     NiTexture::FormatPrefs kPrefs;
     kPrefs.m_ePixelLayout = NiTexture::FormatPrefs::TRUE_COLOR_32;
     kPrefs.m_eMipMapped = NiTexture::FormatPrefs::NO;
+#ifndef MS2_GMS2
     SaveTextureToFileA(pkPath, eFormat, NiSourceTexture::Create(pkPixels, kPrefs, true));
+#else   // MS2_GMS2
+    return SaveTextureToFileA(pkPath, eFormat, NiSourceTexture::Create(pkPixels, kPrefs, true));
+#endif  // !MS2_GMS2
 }
 
 // Saves a rectangle of a D3D surface to an image file, optionally scaled (through a system-memory DXT5 texture, with
@@ -820,14 +866,20 @@ int SaveSurfaceToFileA(ATL::CSimpleStringT<char, 1>* pkPath, D3DXIMAGE_FILEFORMA
             iLevels = CountMipLevels(iWidth, iHeight);
         }
         LPDIRECT3DDEVICE9 pkDevice = pkRenderer->GetD3DDevice();
+#ifndef MS2_GMS2
         IDirect3DSurface9* pkLevel;
+#endif  // !MS2_GMS2
         IDirect3DTexture9* pkTexture;
         int hr = pkDevice->CreateTexture((unsigned int)(kRect.GetWidth() * fScale), (unsigned int)(kRect.GetHeight() * fScale),
             iLevels, 0, D3DFMT_DXT5,
             D3DPOOL_SYSTEMMEM, &pkTexture, NULL);
         if (hr >= 0)
         {
+#ifndef MS2_GMS2
             pkLevel = NULL;
+#else   // MS2_GMS2
+            IDirect3DSurface9* pkLevel = NULL;
+#endif  // !MS2_GMS2
             for (int iLevel = 0; iLevel < iLevels; iLevel++)
             {
                 pkTexture->GetSurfaceLevel(iLevel, &pkLevel);
@@ -1224,6 +1276,7 @@ int CountMipLevels(int iWidth, int iHeight)
         iHeightLevels = iHeightLevels + 1;
         iH = iH / 2;
     }
+#ifndef MS2_GMS2
     int iLevels;
     if (iWidthLevels > iHeightLevels)
     {
@@ -1235,6 +1288,9 @@ int CountMipLevels(int iWidth, int iHeight)
     }
     int iResult = iLevels;
     return iResult;
+#else   // MS2_GMS2
+    return iWidthLevels > iHeightLevels ? iWidthLevels : iHeightLevels;
+#endif  // !MS2_GMS2
 }
 
 // @0x141851630

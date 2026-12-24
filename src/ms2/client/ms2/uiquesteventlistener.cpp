@@ -129,6 +129,12 @@ class UIQuestDialog : public UIDialog { public: void FocusQuest(int nQuestId); }
 template <class T> T* GetDialog(int nId);   // C3: was FUN_14131f1e0
 template <class T> T* Unk_GetUI(int nId);   // C3: was FUN_140961730
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+template <class T> MS2_GMS2_FIND_UI(T*, GetDialog, T, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
+#endif  // MS2_GMS2
+
 __int64 FUN_141aa4980(CQuest* pQuest);                                      // when the quest becomes available
 CStringW GetQuestNameWithLevel(int nQuestId, CStringW strKey);
 CStringW GetQuestConditionText(int nQuestId, int nCondition);
@@ -1312,7 +1318,11 @@ void UIQuestGuideDialog::GetNavigation(const Scaleform::GFx::FunctionHandler::Pa
     PCBase* pActor = ((class PCBase*)(WorldService::GetInstance())->GetLocalPlayer());
     if (pActor == NULL)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spMap = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spMap = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+#endif  // !MS2_GMS2
     if (spMap.IsNull())
         return;
     QuestNavigation::TraceResult result;

@@ -1099,7 +1099,7 @@ void CDPSMeterSystem::OnDamage(MS2Ptr<CDamageRecord> spRecord)
         if (spLevel.get() != 0)
         {
             fRate = spLevel->GetDamageRate(spRecord->m_nMotion, spRecord->m_nAttack);
-            fRate = fRate + fRate * ((class PC*)(class PCBase*)(pMe))->FUN_1416628b0(0x3ec, spRecord->m_nSkillId);
+            fRate = fRate + fRate * ((class PC*)(class PCBase*)(pMe))->FUN_1416628b0(0x3ec /*GMS2 2*/, spRecord->m_nSkillId);
             m_spRecord->m_attack.m_dRate += fRate;
         }
     }
@@ -1181,7 +1181,7 @@ void CDPSMeterSystem::OnSplashDamage(MS2Ptr<CSplashDamageRecord> spRecord)
         if (spLevel.get() != 0)
         {
             fRate = spLevel->GetDamageRate(spRecord->m_nMotion, spRecord->m_nAttack);
-            fRate = fRate + fRate * ((class PC*)(class PCBase*)(pMe))->FUN_1416628b0(0x3ec, spRecord->m_nSkillId);
+            fRate = fRate + fRate * ((class PC*)(class PCBase*)(pMe))->FUN_1416628b0(0x3ec /*GMS2 2*/, spRecord->m_nSkillId);
             m_spRecord->m_attack.m_dRate += fRate;
         }
     }

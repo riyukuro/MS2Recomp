@@ -190,7 +190,11 @@ public:
 // The score owner check (the account of the local player).
 struct Unk_BillOwner
 {
+#ifndef MS2_GMS2
     Unk_BillOwner();                                        // 0x1409aff60, the definer's spelling (asbilldata); was Unk_WmOwner::FUN_1409aff60
+#else   // MS2_GMS2
+    Unk_BillOwner() {}
+#endif  // !MS2_GMS2
     __int64 m_nAccount;
     unsigned m_n8;
     void* m_p10;                                            // a pointer-size id (a pointer member keeps /GS off, as in the exe)
@@ -904,9 +908,13 @@ void UIWriteMusicDialog::OnClickMake(ASData* pArgs)
         MS2Ptr<CItemData> spData(reinterpret_cast<CItemData*>(static_cast<CItem*>(m_spItem)->GetData()));
         if (spData)
         {
+#ifndef MS2_GMS2
             MS2Ptr<ItemMusicScore> spScore = TSingleton<CItemDataTable>::GetInstance()->GetMusicScore(spData->GetItemId());
             if (spScore)
                 nMax = spScore->noteLengthMax;
+#else   // MS2_GMS2
+            nMax = spData->musicScore.noteLengthMax;
+#endif  // !MS2_GMS2
         }
     }
     if (strMml.GetLength() > nMax + nTabs)
@@ -1490,10 +1498,14 @@ int UIWriteMusicDialog::GetMaxNoteLength()
 {
     if (!m_spItem || static_cast<CItem*>(m_spItem)->GetData() == 0)
         return 0;
+#ifndef MS2_GMS2
     MS2Ptr<ItemMusicScore> spScore = TSingleton<CItemDataTable>::GetInstance()->GetMusicScore(static_cast<CItem*>(m_spItem)->GetItemId());
     if (spScore == 0)
         return 0;
     return spScore->noteLengthMax;
+#else   // MS2_GMS2
+    return reinterpret_cast<CItemData*>(static_cast<CItem*>(m_spItem)->GetData())->musicScore.noteLengthMax;
+#endif  // !MS2_GMS2
 }
 
 // @0x140ff41a0

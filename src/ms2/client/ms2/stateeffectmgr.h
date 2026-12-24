@@ -51,7 +51,9 @@ public:
 private:
     MS2_LAYOUT_FRIEND;
     EffectMap m_effects;                // +0x08
+#ifndef MS2_GMS2
     CCacheData m_cache;                 // +0x18
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(StateEffectMgr, 0x40);
 MS2_CHECK_OFFSET(StateEffectMgr, m_effects, 0x08);

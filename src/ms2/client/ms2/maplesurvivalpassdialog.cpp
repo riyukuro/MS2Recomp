@@ -314,7 +314,7 @@ void UIMapleSurvivalPassDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const C
             for each (SurvivalPassEffect effect in effects)
             {
                 if (strNames.GetLength() > 0)
-                    strNames += L"\r\n";
+                    strNames += L"\n";
                 strNames += TSingleton<CStringTable>::GetInstance()->FUN_141812290(effect.m_nId, effect.m_nLevel, "name");
             }
             if (strNames.IsEmpty())

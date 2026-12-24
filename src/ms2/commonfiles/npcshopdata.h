@@ -74,6 +74,10 @@ public:
     bool IsVisibleNow();                            // visible now (period and item life)
     bool IsBuyableNow();                            // buyable now
 
+#ifdef MS2_GMS2
+    void Validate(CString& strError, const unsigned& nShopId);   // checks the row (strError: what is wrong)
+#endif  // MS2_GMS2
+
     unsigned m_nSn;                                  // +0x18 sn
     unsigned m_nItemId;                              // +0x1c id
     ePaymentType m_ePaymentType;                     // +0x20 paymentType
@@ -309,9 +313,18 @@ public:
     Unk_BeautyGroupRef GetShopItemGroup();                        // 0x1406e4b80
     void GetShopItemGroupList(std::vector<MS2Ptr<CBeautyShopItemGroup> >& out);  // 0x1406e4ce0
 
+#ifndef MS2_GMS2
     MS2Ptr<CBeautyShopItemGroups> m_spGroups;        // +0xa8
+#else   // MS2_GMS2
+    __int64 m_nUnkA8;                                // +0xa8 (0 in the ctor, no reader found)
+    ATL::CAtlArray<MS2Ptr<CBeautyShopItem> > m_aItems[2];    // +0xb0 (per gender, no sale periods in the global client)
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CBeautyShopData, 0xb8);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CBeautyShopData, 0xf0);
+#endif  // MS2_GMS2
 
 // The client's copy (RTTI .?AVCBeautyShopDataCli@@, 0xa8 bytes, ctor 0x1406e53e0).
 class CBeautyShopDataCli : public CBeautyShopDataCommon

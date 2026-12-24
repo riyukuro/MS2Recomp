@@ -465,8 +465,14 @@ EquipSlotBag::~EquipSlotBag()
 // @0x14120de80
 CString EquipSlotBag::vfunc_15(int nIndex)
 {
+#ifndef MS2_GMS2
     Unk_InventoryEquipSlot nSlot = FUN_14120e0c0(nIndex);
     CString str = StringFormat("{0}.{1}", GetName(), nSlot);
+#else   // MS2_GMS2
+    CString strSlot = FUN_1405451e0(FUN_14120e0c0(nIndex));
+    CString str;
+    str.Format("%s.%s", (const char*)GetName(), (const char*)strSlot);
+#endif  // !MS2_GMS2
     return str;
 }
 

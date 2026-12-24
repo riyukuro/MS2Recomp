@@ -28,6 +28,12 @@ class Unk_PtMgr   // C3: member view for the former free stand-ins
 {
 public:
     void GetTeamScores(int*, int*);
+
+#ifdef MS2_GMS2
+private:
+    char m_pad_00[0x68];
+    Unk_PvpEntryBlock m_68;
+#endif  // MS2_GMS2
 };
 
 int FUN_1418fc760(char const*, void*, int, void*);   // C3: was FUN_1418fc760

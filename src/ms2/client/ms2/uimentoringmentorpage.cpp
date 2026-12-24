@@ -181,7 +181,7 @@ int UIMentoringMentorPage::vfunc_5(const char* szMethod, const Scaleform::GFx::V
     if (UIMentoringPage::vfunc_5(szMethod, pArgs, nArgs)) return 1;
     if (_stricmp(szMethod, "onOpenInviteMentoPage") == 0)
     {
-        if (reinterpret_cast<CContentShutdown&>(((class Unk_MentorFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x41)) != 0)
+        if (reinterpret_cast<CContentShutdown&>(((class Unk_MentorFlags*)FUN_14025e7b0())->flags).Get((CContentShutdown::Content)(0x41 /*GMS2 0x43*/)) != 0)
         {
             FUN_141275260(0x2f7, 1, 1);
             return 1;
@@ -403,11 +403,11 @@ UIQuestEventDispatcher* GetQuestEventDispatcher();
 class Unk_MentorQuest
 {
 public:
-    unsigned char m_pad_00[0x358];
+    unsigned char m_pad_00[0x358 /*GMS2 0x4b0*/];
     int m_nDay;
     CString m_strIcon;
 };
-MS2_CHECK_OFFSET(Unk_MentorQuest, m_nDay, 0x358);
+MS2_CHECK_OFFSET(Unk_MentorQuest, m_nDay, 0x358 /*GMS2 0x4b0*/);
 MS2_CHECK_OFFSET(Unk_MentorQuest, m_strIcon, 0x360);
 MS2Ptr<class CQuestData> GetQuestData(int nQuest);
 int FUN_14074b030(class CQuestData*);   // C3: was FUN_14074b030

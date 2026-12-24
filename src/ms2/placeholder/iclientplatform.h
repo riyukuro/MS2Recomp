@@ -102,6 +102,10 @@ public:
     virtual void vfunc_71(void* a1) MS2_ICLIENTPLATFORM_PURE;
     virtual void vfunc_72() MS2_ICLIENTPLATFORM_PURE;
     virtual void vfunc_73(int a1) MS2_ICLIENTPLATFORM_PURE;
+
+#ifdef MS2_GMS2
+    virtual ~IClientPlatform() {}                                                    // 0x268: in the KMS client the destructor is the last slot
+#endif  // MS2_GMS2
     virtual int vfunc_74() MS2_ICLIENTPLATFORM_PURE;
     virtual CStringA vfunc_75() MS2_ICLIENTPLATFORM_PURE;
     virtual CStringA vfunc_76() MS2_ICLIENTPLATFORM_PURE;

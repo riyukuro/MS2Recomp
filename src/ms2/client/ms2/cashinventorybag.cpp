@@ -79,7 +79,11 @@ int CashRegionSelectC();
 __int64 GetServerTime();                                // now
 
 // The cash shop dialog (id 0x4ebc); the exe calls its members through the handle of the cash shop ref.
+#ifndef MS2_GMS2
 class UICashShopDialog   // C3: member view for the former free stand-ins
+#else   // MS2_GMS2
+class UICashShopDialog : public UIDialog
+#endif  // !MS2_GMS2
 {
 public:
     int IsProductShown(int);
@@ -164,7 +168,19 @@ CashInventoryBag* CastToCashInventoryBag(NotifyContext::BindData* p);
 UIMarketBillDialog* FindMarketBillDialog(int nClass);
 
 #ifdef MS2_GMS2
+// The cash shop of the Japanese client (id 0x4f96).
+class UICashShopJpDialog : public UIDialog
+{
+public:
+    void SetCash(int nCash);
+    void OnBuyResult(int n, CInPacket& rPacket);
+    void UpdateProducts();
+    int HasWaiting();
+};
 MS2_GMS2_FIND_UI(UIMarketBillDialog*, FindMarketBillDialog_x, UIMarketBillDialog, int)
+MS2_GMS2_FIND_UI(UICashShopDialog*, FindCashShopDialog_x, UICashShopDialog, int)
+MS2_GMS2_FIND_UI_CALLED(UICashShopDialog*, FindCashShopDialog, UICashShopDialog, int)
+MS2_GMS2_FIND_UI_CALLED(UICashShopJpDialog*, FindCashShopJpDialog, UICashShopJpDialog, int)
 #define FindMarketBillDialog FindMarketBillDialog_x
 #endif  // MS2_GMS2
 
@@ -233,7 +249,7 @@ void CreateCashInventoryBag(const CString& strName, int nType)
     CashInventoryBag* pBag = new (efd::MemHint(efd::MemHint::NONE)) CashInventoryBag(strName, nType);
     if (pBag)
     {
-        static_cast<DragSlotBag*>(pBag)->vfunc_10(0x1e);
+        static_cast<DragSlotBag*>(pBag)->vfunc_10(0x1e /*GMS2 0x24*/);
         Unk_NotifyContext::RegisterBinding(strName, pBag);
     }
 }
@@ -275,7 +291,7 @@ DragSlot* CashInventoryBag::vfunc_16(int nIndex)
     {
         if (aInv[nIndex].get() != 0)
         {
-            Unk_CashShopRef ref(FindCashShopDialog(0x4ebc));
+            Unk_CashShopRef ref(FindCashShopDialog /*GMS2 FindCashShopDialog_x*/(0x4ebc));
             if (ref.FUN_140b051c0() != 0)
             {
                 int nProductId = aInv[nIndex]->m_n1c;
@@ -530,15 +546,17 @@ void CCashMarketMan::FUN_140b06980(int nByte, int nResult)
     case 0x70:
         nId = 0xa7d;
         break;
-    case 0x76:
+    case 0x76 /*GMS2 0x75*/:
         nId = 0xa70;
         break;
+#ifndef MS2_GMS2
     case 0x75:
         nId = 0xd56;
+#endif  // !MS2_GMS2
     }
     if (nId == 0)
-        Unk_CashMessage(0xa68, 1, 1, nByte, reinterpret_cast<const Unk_CashResult&>(nResult));
-    else if (nId == 0xa6b)
+        Unk_CashMessage(0xa68 /*GMS2 0xa82*/, 1, 1, nByte, reinterpret_cast<const Unk_CashResult&>(nResult));
+    else if (nId == 0xa6b /*GMS2 0xa85*/)
         FUN_141275260(0xa6b, 1, 1);
     else
         FUN_140d73bc0(nId, 0, 0, CStringW(L""));
@@ -633,6 +651,22 @@ void CCashMarketMan::OnSaleProductList(CInPacket& packet)
         if (ref.FUN_140b051c0() != 0)
             ((class UICashShopDialog*)(class UICashShopDialog*)(ref.FUN_140b051d0()))->FUN_141035050();
     }
+
+#ifdef MS2_GMS2
+    else if (((class CFeatureManager*)FUN_140166410())->IsRegionJP())
+    {
+        // The Japanese shop asks for page 1 of the cash inventory after every new product list.
+        MS2Ptr<UICashShopJpDialog> spShop = FindCashShopJpDialog(0x4f96);
+        if (spShop != 0)
+        {
+            spShop->UpdateProducts();
+            COutPacket packetOut(0x6b, 0);
+            packetOut.WriteUInt8(5);
+            packetOut.WriteInt32(1);
+            FUN_140710590(packetOut);
+        }
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x140b072d0
@@ -648,6 +682,15 @@ void CCashMarketMan::FUN_140b072d0(CInPacket& packet)
             if (ref.FUN_140b051c0() != 0)
                 ((class UICashShopDialog*)(class UICashShopDialog*)(ref.FUN_140b051d0()))->SetCash(nArg);
         }
+
+#ifdef MS2_GMS2
+        else if (((class CFeatureManager*)FUN_140166410())->IsRegionJP())
+        {
+            MS2Ptr<UICashShopJpDialog> spShop = FindCashShopJpDialog(0x4f96);
+            if (spShop != 0)
+                spShop->SetCash(nArg);
+        }
+#endif  // MS2_GMS2
     }
     else
     {
@@ -663,7 +706,7 @@ void CCashMarketMan::FUN_140b072d0(CInPacket& packet)
             FUN_141275260(0xa7a, 1, 1);
             break;
         default:
-            Unk_CashMessage(0xa78, 1, 1, nCode);
+            Unk_CashMessage(0xa78 /*GMS2 0xa92*/, 1, 1, nCode);
             break;
         }
     }
@@ -694,6 +737,18 @@ void CCashMarketMan::FUN_140b07490(CInPacket& packet)
             }
             PlaySystemSound(s_strCashBuy, "");
         }
+
+#ifdef MS2_GMS2
+        else if (((class CFeatureManager*)FUN_140166410())->IsRegionJP())
+        {
+            MS2Ptr<UICashShopJpDialog> spShop = FindCashShopJpDialog(0x4f96);
+            if (spShop != 0)
+            {
+                spShop->HasWaiting();
+                spShop->OnBuyResult(nArg, packet);
+            }
+        }
+#endif  // MS2_GMS2
     }
     else
     {
@@ -745,7 +800,7 @@ void CCashMarketMan::FUN_140b07490(CInPacket& packet)
             FUN_141275260(0xa83, 1, 1);
             break;
         default:
-            Unk_CashMessage(0xa7c, 1, 1, nCode);
+            Unk_CashMessage(0xa7c /*GMS2 0xa96*/, 1, 1, nCode);
         }
     }
 }
@@ -1101,7 +1156,7 @@ void CashInventorySlot::FUN_140b0d440()
         if (!spProd)
             return;
         int nMsg = spProd->m_data.m_n50 != 0 ? 0xa57 : 0xa56;
-        UICashShopDialog* pShop = FindCashShopDialog(0x4ebc);
+        UICashShopDialog* pShop = FindCashShopDialog /*GMS2 FindCashShopDialog_x*/(0x4ebc);
         CStringW strPickup = StringFormat(L"pickup:{0},{1}", spProd->m_n1c, reinterpret_cast<const unsigned&>(spProd->m_n18));
         MS2Ptr<CMsgBoxData> spBox = FUN_140d73e40(0x1d, nMsg, pShop != 0 ? (void*)((char*)pShop + 0x18) : 0, CStringW(strPickup));
         if (spBox.get() != 0)

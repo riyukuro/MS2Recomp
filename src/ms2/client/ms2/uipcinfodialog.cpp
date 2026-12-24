@@ -391,7 +391,7 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
             continue;
         }
         Unk_InventoryEquipSlot nSlot = (Unk_InventoryEquipSlot)spItem->FUN_140526c30();
-        if (nSlot == 0)
+        if (nSlot == 0 /*GMS2 0x14*/)
             nSlot = (Unk_InventoryEquipSlot)spItem->FUN_140527a20();
         if (spItem->HasSkin() != 0)
             spInfo->m_mapEquip1.SetAt(nSlot, spItem);
@@ -519,7 +519,7 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
                 continue;
             }
             Unk_InventoryEquipSlot nSlot = (Unk_InventoryEquipSlot)spItem->FUN_140526c30();
-            if (nSlot == 0)
+            if (nSlot == 0 /*GMS2 0x14*/)
                 nSlot = (Unk_InventoryEquipSlot)spItem->FUN_140527a20();
             spInfo->m_mapEquip2.SetAt(nSlot, spItem);
             if (pAvatarPC != 0)
@@ -1193,10 +1193,14 @@ void UIPCInfoDialog::vfunc_87()
             }
             if (MS2Ptr<ASButton> spPlus = spRow->FUN_140acce30<ASButton>("m_plus"))
             {
+#ifndef MS2_GMS2
                 if (nRemaining <= 0)
                     ((Unk_PciComp*)spPlus.operator->())->SetEnabled(0);
                 else if (((Unk_PciComp*)spPlus.operator->())->IsEnabled() == 0)
                     ((Unk_PciComp*)spPlus.operator->())->SetEnabled(1);
+#else   // MS2_GMS2
+                ((Unk_PciComp*)spPlus.operator->())->SetEnabled(nRemaining > 0);
+#endif  // !MS2_GMS2
             }
             ((Unk_PciComp*)spRow.operator->())->SetExternalTooltipFunction(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this, &UIPCInfoDialog::FUN_14132eed0), IntToUserData(nStat));
             GetTooltipManager(2)->RegisterMouseEvent(spRow->GetValue());

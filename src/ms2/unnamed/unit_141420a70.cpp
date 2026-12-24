@@ -25,12 +25,12 @@ int FUN_141420b30(CItemData* pData, AvatarPC* pAvatar);
 int FUN_141420a70(CItem* pItem, AvatarPC* pAvatar)
 {
     if (pItem == 0 || pAvatar == 0)
-        return 0;
+        return 0 /*GMS2 0x14*/;
     MS2Ptr<CItemData> sp(reinterpret_cast<CItemData*>(pItem->GetData()));
     if (sp.IsNull())
-        return 0;
+        return 0 /*GMS2 0x14*/;
     int nId = FUN_141420b30(sp, pAvatar);
-    if (nId == 0)
+    if (nId == 0 /*GMS2 0x14*/)
         nId = pItem->FUN_140526c30();
     return nId;
 }
@@ -39,10 +39,10 @@ int FUN_141420a70(CItem* pItem, AvatarPC* pAvatar)
 int FUN_141420b30(CItemData* pData, AvatarPC* pAvatar)
 {
     if (pData == 0 || pAvatar == 0)
-        return 0;
+        return 0 /*GMS2 0x14*/;
     if (pData->FUN_14053d2f0() == 0)
-        return 0;
-    int nResult = 0;
+        return 0 /*GMS2 0x14*/;
+    int nResult = 0 /*GMS2 0x14*/;
     if (pData->FUN_14053d460())
     {
         nResult = 5;

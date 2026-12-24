@@ -896,7 +896,7 @@ void FUN_14112e270(char* pThis) { reinterpret_cast<efd::AtomicRefCount*>(pThis +
 // @0x14112e290
 unsigned FUN_14112e290(char* p) { return *reinterpret_cast<unsigned*>(p + 0x38); }
 // @0x14112e2a0
-u64 FUN_14112e2a0() { return 0x4e88; }
+u64 FUN_14112e2a0() { return 0x4e88 /*GMS2 0x4e89*/; }
 
 // (0x14112e2b0: the FUN_14112e2b0 GetValueAt stand-in is gone; see Unk_CMISObjTreeConstInst)
 //

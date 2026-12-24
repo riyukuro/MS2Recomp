@@ -291,9 +291,9 @@ int WeddingHallData::GetReservationCouponId()
 {
     switch (m_nGrade)
     {
-    case 1: return 0xd4;
-    case 2: return 0xd5;
-    case 3: return 0xd6;
+    case 1: return 0xd4 /*GMS2 0xd8*/;
+    case 2: return 0xd5 /*GMS2 0xd9*/;
+    case 3: return 0xd6 /*GMS2 0xda*/;
     default: return 0;
     }
 }

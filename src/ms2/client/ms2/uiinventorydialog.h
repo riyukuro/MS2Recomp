@@ -30,6 +30,10 @@ public:
     virtual int vfunc_13();                                     // 13 0x141999a80 Enter key: apply the search text
     virtual void vfunc_15();                                    // 15 0x141997580 per-frame: the pending refreshes
     virtual void vfunc_18();                                    // 18 0x141999c70 follow the dialog it is placed next to
+
+#ifdef MS2_GMS2
+    virtual void OnLoadInit();                                  // 20 finds the bag list
+#endif  // MS2_GMS2
     virtual void OnLoadComplete();                              // 22 0x141997dd0
     virtual void vfunc_26();                                    // 26 0x141998250 drop the controls
     virtual int vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);   // 28 0x141998680

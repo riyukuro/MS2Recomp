@@ -27,6 +27,10 @@
 #include "ms2/client/ms2/ms2inputservice.h"
 #include "ms2/client/ms2/gameobjectcontroller.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/movespeed_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local views of the exe objects and unrecovered callees --------------------------------------------------------
 
 struct Unk_MagicRidee* FUN_141468360(struct Unk_MagicEntity*);   // C3: was FUN_141468360
@@ -361,7 +365,7 @@ void StateWalk::vfunc_9(double fTime)
     unsigned nSeq = FUN_140b7f6a0(FUN_141b6f910(), m_pOwner->GetEntityID());
     if (!m_pOwner->FUN_14166de90(nKey, nSeq) || bChanged)
     {
-        Unk_Vec4 kSpeed = *(Unk_Vec4*)m_pOwner->FUN_141671920();
+        Unk_Vec4 /*GMS2 MoveSpeeds*/ kSpeed = *(Unk_Vec4 /*GMS2 MoveSpeeds*/*)m_pOwner->FUN_141671920();
         if (m_pOwner->GetClassID() == 0x6200045)
         {
             efd::SmartPointer<Ridee> spRidee(((class Ridee*)FUN_141468360((struct Unk_MagicEntity*)(m_pOwner))));
@@ -398,7 +402,9 @@ int StateWalk::vfunc_22(MS2Ptr<StateSyncObject> p)
 {
 
 #ifdef MS2_GMS2
-    if (p == 0 || m_n10 == p->m_nSub)                     // the same way of walking again: nothing to send
+    if (p == 0)
+        return 0;
+    if (m_n10 == p->m_nSub)                               // the same way of walking again: nothing to send
         return 0;
 #endif  // MS2_GMS2
     return 1;

@@ -15,7 +15,7 @@ class GameObject;
 // search reads are named.
 struct Unk_DetectRange
 {
-    char m_pad_00[0xd4];
+    char m_pad_00[0xd4 /*GMS2 0xe0*/];
     int m_nBuffFilter;                  // +0xd4 buff id the target must carry (0: any)
     char m_pad_d8[0xe0 - 0xd8];
     int m_bBuffFromOwner;               // +0xe0 the buff must come from the searching actor
@@ -26,8 +26,8 @@ struct Unk_DetectRange
     int m_nStatSort;                    // +0xf4 stat sort: 0 off, 1/2 value desc/asc, 3/4 ratio desc/asc
     int m_nQueryFlags;                  // +0xf8 passed to the world query (target filter flags)
 };
-MS2_CHECK_OFFSET(Unk_DetectRange, m_nBuffFilter, 0xd4);
-MS2_CHECK_OFFSET(Unk_DetectRange, m_nQueryFlags, 0xf8);
+MS2_CHECK_OFFSET(Unk_DetectRange, m_nBuffFilter, 0xd4 /*GMS2 0xe0*/);
+MS2_CHECK_OFFSET(Unk_DetectRange, m_nQueryFlags, 0xf8 /*GMS2 0x104*/);
 
 class CDetectContext : public CPtred
 {

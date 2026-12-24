@@ -195,6 +195,21 @@
 #undef NDEBUG
 #include <assert.h>
 #include "ms2/placeholder/ms2ptr_impl.h"   // C3: MS2Ptr<CFileBuffer> COMDATs (BufferPtr)
+
+#ifdef MS2_GMS2
+// The path lists call the comparison of two strings.
+// @gms 0x1402b1a70 ??$?MDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
+template <>
+__declspec(noinline) bool std::operator< <char, std::char_traits<char>, std::allocator<char> >(const std::string& left, const std::string& right)
+{
+    const char* pRight = right.c_str();
+    const char* pLeft = left.c_str();
+    return std::_Traits_compare<std::char_traits<char> >(pLeft, left.size(), pRight, right.size()) < 0;
+}
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CStringA, MS2Ptr<CFileBuffer>, CStringElementTraits<CStringA>, ATL::CElementTraits<MS2Ptr<CFileBuffer> > >::Successor
+// The walk through the cache calls the tree's step to the next node; the removal of a node has it expanded.
+POSITION NextCacheNode(const void* tree, POSITION node) throw();
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
@@ -444,9 +459,35 @@ __forceinline int CFileSystem::FUN_1403a0320(const char* path, void** data, unsi
 int CFileSystem::LoadFileData(const char* path, void** data, unsigned __int64* size, std::string* actualPath) {
     if (path != nullptr && data != nullptr && size != nullptr) {
         if (actualPath != nullptr) *actualPath = static_cast<const char*>(FUN_140188f50(path, 0));
+#ifndef MS2_GMS2
         if (FUN_14039bf70() && FUN_1403a0320(path, data, size, actualPath) == 1) return 1;
+#endif  // !MS2_GMS2
         if (FUN_140398190() && !IsConfigPath(CString(path))) return FUN_14039f4b0(path, data, size, true);
+#ifndef MS2_GMS2
         return FUN_1403a0320(path, data, size, actualPath);
+#else   // MS2_GMS2
+        // the loose file is read in place
+        std::string normalized(static_cast<const char*>(FUN_140188f50(path, 0)));
+        ATL::CAtlFile file;
+        std::string alternate = GetLocalePath(normalized);
+        if (FAILED(file.Create(alternate.c_str(), GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING))) {
+            if (FAILED(file.Create(normalized.c_str(), GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING))) return 0;
+        } else if (actualPath != nullptr) actualPath->assign(alternate);
+        *size = 0;
+        file.GetSize(*size);
+        if (*size != 0) {
+            *data = EE_MALLOC(*size);
+            if (FAILED(file.Read(*data, static_cast<DWORD>(*size)))) {
+                *size = 0;
+                EE_FREE(*data);
+                *data = nullptr;
+                file.Close();
+                return 0;
+            }
+            file.Close();
+            return 1;
+        }
+#endif  // !MS2_GMS2
     }
     return 0;
 }
@@ -547,8 +588,12 @@ CFileSystem::BufferPtr CFileSystem::GetFileBuffer(const char* path, int cacheMod
     std::string normalized(static_cast<const char*>(FUN_140188f50(path, 0)));
     if (normalized.empty()) return BufferPtr(0);
     if (FUN_140398190() && !IsConfigPath(CString(path))) {
+#ifndef MS2_GMS2
         if (FUN_14039bf70()) buffer = FUN_14039c810(normalized, flag);
         if (buffer == nullptr) buffer = FUN_14039cc50(normalized, flag);
+#else   // MS2_GMS2
+        buffer = FUN_14039cc50(normalized, flag);
+#endif  // !MS2_GMS2
     } else buffer = FUN_14039c810(normalized, flag);
     if (buffer == nullptr) cacheMode = 0;
     if (buffer.get() != nullptr) {
@@ -589,17 +634,18 @@ bool CFileSystem::DirectoryExists(std::string path) {
         std::string resolved = NormalizePath(path, false);
         if (resolved.empty()) return false;
         if (resolved == "./") return true;
+#ifndef MS2_GMS2
         for (Unk_FileArchive* const& archive : archives) {
+#else   // MS2_GMS2
+        for (auto it = archives.begin(); it != archives.end(); ++it) {
+            Unk_FileArchive* const& archive = *it;
+#endif  // !MS2_GMS2
             if (HasPathPrefix(resolved, archive->GetPath())) {
                 if (resolved.length() == archive->GetPath().length()) return true;
                 std::string relative = resolved.substr(archive->GetPath().length() + 1, resolved.length());
                 if (reinterpret_cast<CPackFile*>(archive)->Contains(relative) != 0) return true;
             }
         }
-
-#ifdef MS2_GMS2
-        return 0;
-#endif  // MS2_GMS2
     } else {
 #ifndef MS2_GMS2
         if (FUN_140398640(path, false)) return false;
@@ -629,6 +675,7 @@ int CFileSystem::FileExists(std::string path) {
         std::string resolved = NormalizePath(path, true);
         if (resolved.empty()) return 0;
         bool stringResource = resolved.find(stringDirectory) != std::string::npos;
+#ifndef MS2_GMS2
         if (FUN_14039bf70()) {
             HANDLE file = nullptr;
             std::string alternate;
@@ -649,16 +696,13 @@ int CFileSystem::FileExists(std::string path) {
             file = CreateFileA(resolved.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
             if (file != INVALID_HANDLE_VALUE) { CloseHandle(file); return 1; }
         }
+#endif  // !MS2_GMS2
         for (auto it = archives.begin(); it != archives.end(); ++it) {
             if (HasPathPrefix(resolved, (*it)->GetPath())) {
                 std::string relative = resolved.substr((*it)->GetPath().length() + 1, resolved.length());
                 if (reinterpret_cast<CPackFile*>((*it))->IsPacked(relative, stringResource) != 0) return 1;
             }
         }
-
-#ifdef MS2_GMS2
-        return 0;
-#endif  // MS2_GMS2
     } else {
 #ifndef MS2_GMS2
         if (FUN_140398640(path, true)) return 0;
@@ -905,7 +949,11 @@ unsigned long CFileSystem::FUN_14039a8a0(unsigned char* data, unsigned long size
         CryptoPP::StringSource(data, size, true, new CryptoPP::Base64Decoder(
             new CryptoPP::StreamTransformationFilter(cipher, new CryptoPP::StringSink(result),
                                                      CryptoPP::StreamTransformationFilter::NO_PADDING, false)));
+#ifndef MS2_GMS2
     } catch (CryptoPP::Exception&) {
+#else   // MS2_GMS2
+    } catch (CryptoPP::Exception& e) {
+#endif  // !MS2_GMS2
         return 0;
     }
     *output = new unsigned char[result.length()];
@@ -926,7 +974,11 @@ unsigned long CFileSystem::FUN_14039aba0(unsigned char* data, unsigned long size
         CryptoPP::StringSource(data, size, true, new CryptoPP::Base64Decoder(
             new CryptoPP::StreamTransformationFilter(cipher, new CryptoPP::StringSink(result),
                                                      CryptoPP::StreamTransformationFilter::NO_PADDING, false)));
+#ifndef MS2_GMS2
     } catch (CryptoPP::Exception&) {
+#else   // MS2_GMS2
+    } catch (CryptoPP::Exception& e) {
+#endif  // !MS2_GMS2
         return 0;
     }
     *output = new unsigned char[result.length()];
@@ -947,7 +999,11 @@ unsigned long CFileSystem::FUN_14039ae90(unsigned char* data, unsigned long size
         CryptoPP::StringSource(data, size, true, new CryptoPP::Base64Decoder(
             new CryptoPP::StreamTransformationFilter(cipher, new CryptoPP::StringSink(result),
                                                      CryptoPP::StreamTransformationFilter::NO_PADDING, false)));
+#ifndef MS2_GMS2
     } catch (CryptoPP::Exception&) {
+#else   // MS2_GMS2
+    } catch (CryptoPP::Exception& e) {
+#endif  // !MS2_GMS2
         return 0;
     }
     *output = new unsigned char[result.length()];
@@ -968,7 +1024,11 @@ unsigned long CFileSystem::FUN_14039b180(unsigned char* data, unsigned long size
         CryptoPP::StringSource(data, size, true, new CryptoPP::Base64Decoder(
             new CryptoPP::StreamTransformationFilter(cipher, new CryptoPP::StringSink(result),
                                                      CryptoPP::StreamTransformationFilter::NO_PADDING, false)));
+#ifndef MS2_GMS2
     } catch (CryptoPP::Exception&) {
+#else   // MS2_GMS2
+    } catch (CryptoPP::Exception& e) {
+#endif  // !MS2_GMS2
         return 0;
     }
     *output = new unsigned char[result.length()];
@@ -1031,7 +1091,11 @@ void CFileSystem::PurgeExpiredCache() {
     POSITION position = cache.GetHeadPosition();
     while (position != nullptr) {
         POSITION current = position;
+#ifndef MS2_GMS2
         cache.GetNext(position);
+#else   // MS2_GMS2
+        position = NextCacheNode(&cache, position);
+#endif  // !MS2_GMS2
         const BufferPtr& buffer = cache.GetValueAt(current);
         double age = GetTimeDifference(now, GetLastAccessTime(buffer.operator->()));
         if (age >= DAT_1439f4830) cache.RemoveAt(current);
@@ -1199,6 +1263,7 @@ CFileSystem::BufferPtr CFileSystem::FUN_14039c810(std::string path, int flag) {
 #ifndef MS2_HOOK_DLL
 // @0x14039cc50
 CFileSystem::BufferPtr CFileSystem::FUN_14039cc50(std::string path, int flag) {
+#ifndef MS2_GMS2
     void* data = nullptr;
     unsigned __int64 size = 0;
     int found = 0;
@@ -1227,6 +1292,33 @@ CFileSystem::BufferPtr CFileSystem::FUN_14039cc50(std::string path, int flag) {
         Unk_FileLog(GetLogString(), 1, 0x13, L"파일을 읽을 수 없습니다 [{0}]", text);
     }
     return BufferPtr(0);
+#else   // MS2_GMS2
+    void* data = nullptr;
+    unsigned __int64 size = 0;
+    int found = 0;
+    std::string resolved = NormalizePath(path, true);
+    if (!resolved.empty()) {
+        bool stringResource = resolved.find(stringDirectory) != std::string::npos;
+        BufferPtr patched = FUN_14039d190(resolved, path, flag);
+        if (patched.get() != nullptr) return patched;
+        for (auto it = archives.begin(); it != archives.end(); ++it) {
+            if (HasPathPrefix(resolved, (*it)->GetPath())) {
+                std::string relative = resolved.substr((*it)->GetPath().length() + 1, resolved.length());
+                found = reinterpret_cast<CPackFile*>((*it))->Read(relative, (unsigned char**)&data, &size, stringResource);
+                if (found != 0) break;
+            }
+        }
+        if (found != 0) {
+            BufferPtr buffer(new CFileBuffer);
+            buffer->Adopt(data, static_cast<unsigned>(size));
+            buffer->m_field38 = flag;
+            return buffer;
+        }
+    }
+    const char* text = resolved.c_str();
+    Unk_FileLog(GetLogString(), 1, 0x13, L"파일을 읽을 수 없습니다 [{0}]", text);
+    return BufferPtr(0);
+#endif  // !MS2_GMS2
 }
 #endif
 // Not hooked: constructs a CFileBuffer with DLL-local RTTI.
@@ -1510,12 +1602,25 @@ bool CFileSystem::IsConfigPath(CString path) {
     return resolved.find("./config") == 0;
 }
 MS2_REPLACE_METHOD(0x14039f3b0, CFileSystem, IsConfigPath, 218, 0xB960F3ED);
-// @0x14039f4b0
-int CFileSystem::FUN_14039f4b0(const char* path, void** data, unsigned __int64* size, bool warn) {
 
 #ifdef MS2_GMS2
-    const bool warn = true;
+// A check for the developers' loose files: strPath is the file's place in the folder of another language. When it exists there too, a box
+// says so ("[name] this file also exists in the multi-language folder") and the answer is false. Nothing in the image calls it.
+// @gms 0x1402b0ca0 ?CheckNotInLanguageFolder@CFileSystem@@QEAA_NAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z
+bool CFileSystem::CheckNotInLanguageFolder(const std::string& strPath, const std::string& strName)
+{
+    HANDLE hFile = CreateFileA(strPath.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (hFile == INVALID_HANDLE_VALUE)
+        return true;
+    CloseHandle(hFile);
+    char szText[0x800];
+    sprintf_s(szText, "[%s]\n \xc7\xd8\xb4\xe7 \xc6\xc4\xc0\xcf\xc0\xcc \xb4\xd9\xb1\xb9\xbe\xee \xc6\xfa\xb4\xf5\xbf\xa1\xb5\xb5 \xc1\xb8\xc0\xe7\xc7\xd5\xb4\xcf\xb4\xd9.\n", static_cast<const char*>(CString(strName.c_str())));
+    MessageBoxA(nullptr, szText, "error", MB_OK);
+    return false;
+}
 #endif  // MS2_GMS2
+// @0x14039f4b0
+int CFileSystem::FUN_14039f4b0(const char* path, void** data, unsigned __int64* size, bool warn) {
     if (path != nullptr && data != nullptr && size != nullptr) {
         std::string normalized(static_cast<const char*>(FUN_140188f50(path, 0)));
         if (normalized.empty()) return 0;
@@ -1538,10 +1643,14 @@ int CFileSystem::FUN_14039f4b0(const char* path, void** data, unsigned __int64* 
             }
         }
     }
+#ifndef MS2_GMS2
     if (warn) {
+#endif  // !MS2_GMS2
         CString text(path == nullptr ? "" : path);
         Unk_FileLog(GetLogString(), 1, 0x13, L"파일을 읽을 수 없습니다 [{0}]", text);
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 #ifndef MS2_GMS2
@@ -1552,6 +1661,7 @@ int CFileSystem::FUN_14039faf0(std::string path) {
     if (FUN_140398190() && !IsConfigPath(CString(path.c_str()))) {
         std::string resolved = NormalizePath(path, true);
         if (resolved.empty()) return 0;
+#ifndef MS2_GMS2
         if (FUN_14039bf70()) {
             bool stringResource = resolved.find(stringDirectory) != std::string::npos;
             HANDLE file = nullptr;
@@ -1573,22 +1683,23 @@ int CFileSystem::FUN_14039faf0(std::string path) {
             file = CreateFileA(resolved.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
             if (file != INVALID_HANDLE_VALUE) { CloseHandle(file); return 1; }
         }
+#endif  // !MS2_GMS2
         for (auto it = archives.begin(); it != archives.end(); ++it) {
             if (HasPathPrefix(resolved, (*it)->GetPath())) {
                 std::string relative = resolved.substr((*it)->GetPath().length() + 1, resolved.length());
                 if (reinterpret_cast<CPackFile*>((*it))->Exists(relative) != 0) return 1;
             }
         }
-
-#ifdef MS2_GMS2
-        return 0;
-#endif  // MS2_GMS2
     } else {
 #ifndef MS2_GMS2
         if (FUN_140398640(path, true)) return 0;
 #endif  // !MS2_GMS2
         HANDLE file = CreateFileA(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
         if (file != INVALID_HANDLE_VALUE) { CloseHandle(file); return 1; }
+
+#ifdef MS2_GMS2
+        return 0;
+#endif  // MS2_GMS2
     }
     return 0;
 }

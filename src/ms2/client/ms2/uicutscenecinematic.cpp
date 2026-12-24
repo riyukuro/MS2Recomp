@@ -629,13 +629,28 @@ void UICutSceneCinematic::OnPacketClose(CInPacket& packet)
 }
 MS2_REPLACE_METHOD(0x141909750, UICutSceneCinematic, OnPacketClose, 29, 0x72FB9950);
 
+#ifdef MS2_GMS2
+// StartCinematic as the packet handler has it: written in place.
+__forceinline void UICutSceneCinematic::StartCinematicHere(int nId, CStringW strText)
+{
+    if (nId == 0)
+        return;
+    m_nMode = 1;
+    m_nCinematicId = nId;
+    m_strText = strText;
+    TranslateScriptText(m_strText);
+    InvokeSetCinematic();
+    ChromaSDK::GetChromaManager()->SetState(0xb);
+}
+#endif  // MS2_GMS2
+
 // @0x141909780
 void UICutSceneCinematic::OnPacketStartCinematic(CInPacket& packet)
 {
     int nId = packet.ReadInt32();
     CStringW strText = packet.ReadUnicodeString();
     CStringW strUnused = packet.ReadUnicodeString();
-    StartCinematic(nId, CStringW(strText));
+    StartCinematic /*GMS2 StartCinematicHere*/(nId, CStringW(strText));
 }
 MS2_REPLACE_METHOD(0x141909780, UICutSceneCinematic, OnPacketStartCinematic, 241, 0x184D9336);
 

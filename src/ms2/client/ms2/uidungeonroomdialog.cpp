@@ -259,6 +259,15 @@ public:
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascriptbind_gms2.h"
+template <>
+CStringW StringFormat<CStringW>(const wchar_t* format, const CStringW& arg);    // out of line here
+// ... and written in place by two functions.
+template <class T0>
+__forceinline CStringW StringFormatHere(const wchar_t* format, const T0& v0)
+{
+    const fmt::internal::ArgArray<1>::Type array = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(v0)};
+    return StringFormat(format, fmt::ArgList(fmt::internal::make_type(v0), array));
+}
 #endif  // MS2_GMS2
 //
 //
@@ -861,9 +870,15 @@ void UIDungeonRoomInfo::RefreshFindHelper()
     else if (!bCanClaim)
     {
         m_findHelperButton->vfunc_4(true);
+#ifndef MS2_GMS2
         m_findHelperButton->SetTooltipText(FUN_14028dfa0<int>(L"s_dungeonRoom_findHelper_button_tooltip", m_spRoom->m_dungeonHelperRequireClearCount));
+#endif  // !MS2_GMS2
         SetChildHtmlText((*m_spPanel).FUN_1422bb890(), "m_findHelperStatus", GetStringByKey(L"s_dungeonRoom_findHelper_status_beginner"));
+#ifndef MS2_GMS2
         if (nClearCount >= m_spRoom->m_dungeonHelperRequireClearCount)
+#else   // MS2_GMS2
+        if (m_spRoom->m_dungeonHelperManualChange && nClearCount >= m_spRoom->m_dungeonHelperRequireClearCount)
+#endif  // !MS2_GMS2
             m_changeExpertButton->vfunc_4(true);
     }
     else
@@ -871,6 +886,10 @@ void UIDungeonRoomInfo::RefreshFindHelper()
         m_helpCoinInfo->vfunc_4(true);
         // CGameEventValueManager keeps the helper bonus as an unrecovered locked blob of the same size
         m_dungeonHelpEvent->vfunc_4((unsigned)reinterpret_cast<CGameEventValueDungeonHelperBonus*>(TSingleton<CGameEventValueManager>::GetInstance()->FindDungeonHelperBonus())->GetBonus() > 0 ? true : false);
+
+#ifdef MS2_GMS2
+        if (m_spRoom->m_isUseFindMember)
+#endif  // MS2_GMS2
         {
             MS2Ptr<DungeonRoom> spHelperRoom = TSingleton<DungeonRoomTable>::GetInstance()->GetRoom1004();
             if (spHelperRoom == 0)
@@ -998,6 +1017,7 @@ void UIDungeonRoomInfo::RefreshRoundReward()
 }
 MS2_REPLACE_METHOD(0x1412B1D50, UIDungeonRoomInfo, RefreshRoundReward, 1274, 0xB3EB2DB6);
 
+#ifndef MS2_GMS2
 // @0x1412b2250
 void UIDungeonRoomInfo::RefreshRewardPreview()
 {
@@ -1088,6 +1108,66 @@ void UIDungeonRoomInfo::RefreshRewardPreview()
         m_rewardItems[i]->Invoke("setData", m_slotBinder.BindItem(spItem.get()));
     }
 }
+#else   // MS2_GMS2
+// The items of the preview table row, after the items of the running event. A room without a row shows nothing.
+// @gms 0x1409f99b0
+void UIDungeonRoomInfo::RefreshRewardPreview()
+{
+    m_slotBinder.FUN_140d43990();
+    PC* pPlayer = static_cast<PC*>(WorldService::GetInstance()->GetLocalPlayer());
+    if (pPlayer == NULL)
+        return;
+    if (m_spRoom == 0)
+        return;
+    MS2Ptr<RewardPreviewInfo> spPreview = ((class CRewardPreviewTable*)GetRewardPreviewTable())->GetDungeon(m_spRoom->GetDungeonRoomID());
+    if (spPreview == 0)
+        return;
+    ATL::CAtlArray<MS2Ptr<RewardPreviewItem> > items;
+    std::vector<unsigned> eventBoxIds;
+    ((class CGameRule*)GetGameRule())->FUN_14047b300(m_spRoom->GetDungeonRoomID(), static_cast<Unk_DungeonGroupType>(m_spRoom->m_groupType), eventBoxIds);
+    if (!eventBoxIds.empty())
+    {
+        ItemDropContext context;
+        context.m_job = pPlayer->GetJobGroupId();
+        context.m_level = pPlayer->vfunc_78();
+        if (context.m_job == 1)
+            context.m_job = 10;
+        std::vector<ItemDropResult> results;
+        TSingleton<ItemDropTable>::GetInstance()->GetUniqueBoxItems(eventBoxIds, context, results);
+        for (size_t i = 0; i < results.size(); ++i)
+        {
+            MS2Ptr<RewardPreviewItem> spItem(new RewardPreviewItem);
+            spItem->Set(results[i]);
+            spItem->SetItemTag(RewardPreviewItemTag_Event);
+            items.Add(spItem);
+        }
+    }
+    spPreview->GetValidArray(pPlayer, items);
+    for (unsigned i = 0; i < m_rewardItems.size(); ++i)
+    {
+        if (i >= items.GetCount())
+        {
+            static_cast<AScript*>(m_rewardItems[i].operator->())->FUN_140e262c0("setData", "");
+            continue;
+        }
+        ItemEntity* pEntity = &items[i]->m_item;
+        MS2Ptr<CItem> spItem(new CItem);
+        if (spItem->FUN_14052b130(pEntity->vfunc_o18_0(), pEntity->vfunc_o18_1(), 0) == 0)
+            continue;
+        switch (items[i]->GetItemTag())
+        {
+        case RewardPreviewItemTag_New:
+            spItem->SetNew(1);
+            break;
+        case RewardPreviewItemTag_Event:
+            spItem->SetEvent(1);
+            break;
+        }
+        m_rewardItems[i]->vfunc_3(1);
+        m_rewardItems[i]->Invoke("setData", m_slotBinder.BindItem(spItem.get()));
+    }
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1412B2250, UIDungeonRoomInfo, RefreshRewardPreview, 3095, 0x7A36D83B);
 
 // @0x1412b2e70
@@ -1858,7 +1938,7 @@ CStringW UIDungeonRoomInfo::GetPartyStatusTooltip(int nState, CStringW strName)
         break;
     }
     if (strState.GetLength() > 0)
-        strState = StringFormat<CStringW>(L" ({0})", strState);
+        strState = StringFormat /*GMS2 StringFormatHere*/<CStringW>(L" ({0})", strState);
     int nColor = nState >= 10 ? 0xff0000 : 0xffffff;
     CStringW strTooltip = FUN_14028dfa0<CStringW, CStringW>(L"s_dungeonRoom_party_status_tooltip", strName, strState);
     strTooltip = FUN_14183e930(strTooltip, nColor);
@@ -2424,7 +2504,7 @@ void ShowEnterLimitMessage(int nRoomId, int nReason)
         for (std::vector<unsigned>::const_iterator it = rEffects.begin(); it != itEnd; ++it)
         {
             unsigned nEffectId = *it;
-            strEffects += StringFormat<CStringW>(L"[{0}] ", TSingleton<CStringTable>::GetInstance()->FUN_141812290(nEffectId, 1, "name"));
+            strEffects += StringFormat /*GMS2 StringFormatHere*/<CStringW>(L"[{0}] ", TSingleton<CStringTable>::GetInstance()->FUN_141812290(nEffectId, 1, "name"));
         }
         ShowSystemNotice(FUN_14028dfa0<CStringW>(L"s_field_limit_additionalEffect", strEffects), 1, 1);
         break;
@@ -2569,7 +2649,19 @@ void UIDungeonRoomDialog::ShowGroup(int nGroup, unsigned nRoomId)
             return;
         TSingleton<DungeonRoomTable>::GetInstance()->GetGroupMatchRooms(static_cast<DungeonGroupType>(2), nLevel, nGearScore, m_rooms);
         TSingleton<DungeonRoomTable>::GetInstance()->GetGroupMatchRooms(static_cast<DungeonGroupType>(1), nLevel, nGearScore, m_rooms);
+#ifndef MS2_GMS2
         std::reverse(m_rooms.begin(), m_rooms.end());
+#else   // MS2_GMS2
+        // std::reverse with an exchange that copies the handles
+        MS2Ptr<DungeonRoom>* pFirst = m_rooms.data();
+        MS2Ptr<DungeonRoom>* pLast = pFirst + m_rooms.size();
+        for (; pFirst != pLast && pFirst != --pLast; ++pFirst)
+        {
+            MS2Ptr<DungeonRoom> spTemp(static_cast<const MS2Ptr<DungeonRoom>&>(*pFirst));
+            *pFirst = static_cast<const MS2Ptr<DungeonRoom>&>(*pLast);
+            *pLast = static_cast<const MS2Ptr<DungeonRoom>&>(spTemp);
+        }
+#endif  // !MS2_GMS2
     }
     else if (nGroup == 0)
     {

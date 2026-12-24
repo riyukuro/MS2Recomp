@@ -82,6 +82,19 @@ EE_IMPLEMENT_CONCRETE_CLASS_INFO(UIPetExtractionScrollDialog::SlotBag);
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiobject.h"
+#include "ms2/client/ms2/uiservice.h"
+template <> MS2_GMS2_FIND_UI(UIPetExtractionScrollDialog*, GetItemUseDialog<UIPetExtractionScrollDialog>, UIPetExtractionScrollDialog, int)
+
+// StringFormat with one argument, expanded at the call.
+template <class T0> __forceinline CStringW FormatOne(const wchar_t* pFormat, const T0& v0)
+{
+    const fmt::internal::ArgArray<1>::Type array = {fmt::internal::MakeValue< fmt::BasicFormatter<wchar_t> >(v0)};
+    return StringFormat(pFormat, fmt::ArgList(fmt::internal::make_type(v0), array));
+}
+#endif  // MS2_GMS2
+
 // @0x140e70aa0
 UIPetExtractionScrollDialog::Slot::Slot(const CString& strName, int nIndex, MS2Ptr<CItem> spItem)
     : MS2DragSlot(strName, nIndex), m_spItem(spItem)
@@ -277,7 +290,7 @@ bool UIPetExtractionScrollDialog::OnConfirmUseScroll(int nResult, const CMsgBoxD
     MS2Ptr<CItem> spScroll = g_143ab2a90.FindItemByUid(m_nScrollUid);
     if (spScroll.IsNull())
         return true;
-    g_143ab2a90.FUN_140a63880(spScroll.get(), StringFormat(L"{0}", reinterpret_cast<const unsigned __int64&>(m_nTargetUid)));
+    g_143ab2a90.FUN_140a63880(spScroll.get(), StringFormat /*GMS2 FormatOne*/(L"{0}", reinterpret_cast<const unsigned __int64&>(m_nTargetUid)));
     return true;
 }
 
@@ -424,9 +437,14 @@ void UIPetExtractionScrollDialog::OnOk()
     MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(m_nTargetUid);
     if (spItem == 0)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(
         1, GetStringByKey(CStringW(L"s_petextraction_conform")), 0, CStringW(L""));
     if (spBox.get() != 0)
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(
+        1, GetStringByKey(CStringW(L"s_petextraction_conform")), 0, CStringW(L"")))
+#endif  // !MS2_GMS2
     {
         spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIPetExtractionScrollDialog::OnConfirmUseScroll));
         FUN_140d73c60(spBox);

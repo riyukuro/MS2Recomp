@@ -97,6 +97,7 @@ void GPUManager::FUN_1413759f0()
 }
 
 // @0x141375a80
+#ifndef MS2_GMS2
 void GPUManager::LogGpuMemory()
 {
     char text[64];
@@ -111,6 +112,12 @@ void GPUManager::LogGpuMemory()
     sprintf_s(text, 0x40, "Nv Alloc GPU memory %zu/%zu(MB)", used, total);
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2b0(text);
 }
+#else   // MS2_GMS2
+// The global client writes nothing about the memory of the graphics card.
+void GPUManager::LogGpuMemory()
+{
+}
+#endif  // !MS2_GMS2
 
 // @0x141375c80
 unsigned __int64 GPUManager::GetUsedMemory() { return m_28; }

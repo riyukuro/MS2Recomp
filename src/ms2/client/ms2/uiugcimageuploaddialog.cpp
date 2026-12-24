@@ -51,7 +51,13 @@ class Unk_UgcImageData : public AScript
 {
 };
 
+#ifndef MS2_GMS2
 UIItemBlueprintCreateDialog* FUN_1418a6920();                   // the create dialog of a blueprint item, if open
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+MS2_GMS2_FIND_UI(UIItemBlueprintCreateDialog*, FindBlueprintCreateDialog, UIItemBlueprintCreateDialog, int)
+__forceinline UIItemBlueprintCreateDialog* FUN_1418a6920() { return FindBlueprintCreateDialog(0x4f89); }
+#endif  // !MS2_GMS2
 void FUN_14151f200();
 int FUN_140d74e80(CStringW& tag);                               // a "terms" message box tag answered with yes
 void FUN_140d74640(void* p, int nBit, int nIdA, int nIdB);
@@ -441,18 +447,18 @@ int UIUGCImageUploadDialog::UploadFile(int nIndex)
         return 1;
     }
     int nBit = 3;
-    int nIdA = 0x9d5;
+    int nIdA = 0x9d5 /*GMS2 0x9f5*/;
     if (m_188 == 6)
     {
         nBit = 4;
-        nIdA = 0x9d6;
+        nIdA = 0x9d6 /*GMS2 0x9f6*/;
     }
     else if (m_188 == 8)
     {
         nBit = 9;
-        nIdA = 0x9d7;
+        nIdA = 0x9d7 /*GMS2 0x9f7*/;
     }
-    FUN_140d74640(static_cast<IMessageListener*>(this), nBit, nIdA, 0x9cf);
+    FUN_140d74640(static_cast<IMessageListener*>(this), nBit, nIdA, 0x9cf /*GMS2 0x9ef*/);
     return 1;
 }
 

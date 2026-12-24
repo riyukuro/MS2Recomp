@@ -654,8 +654,10 @@ bool MS2RenderService::CreateRendererSized(bool bFullscreen, int width, int heig
             NiRenderer::SetCallbackObject(&m_renderCallback);
             DAT_143d6eb48 = Unk_RsDriverErrorHook;
             DAT_143d6eb50 = Unk_RsDeviceLostHook;
+#ifndef MS2_GMS2
             DAT_143d6eb38 = Unk_RsNoopHook;
             DAT_143d6eb40 = Unk_RsResetHook;
+#endif  // !MS2_GMS2
             ((class Unk_RsApp*)FUN_140aadf80())->FUN_141b91290(bFullscreen, settings.m_uiScreenWidth, settings.m_uiScreenHeight);
         }
     }
@@ -681,7 +683,7 @@ efd::AsyncResult MS2RenderService::OnInit()
         if (!m_pRendererDesc->Initialize()) {
             CStringW message;
             message.Format(L"%s", (LPCWSTR)GetStringCommon(0x8d7));
-            CStringA caption = FUN_14028dc80(0x8d4);
+            CStringA caption = FUN_14028dc80(0x8d4 /*GMS2 0x8f4*/);
             CStringA text = FUN_14016a600(message, 0);
             NiMessageBox(text, caption, 0);
             return efd::AsyncResult_Failure;
@@ -720,7 +722,7 @@ efd::AsyncResult MS2RenderService::OnInit()
         ((class Unk_RsUI*)((void*)GetClientPlatform()))->ShowCloseNotice(0x397, "");
         CStringW message;
         message.Format(L"%s\n%s", (LPCWSTR)reinterpret_cast<Unk_GoDeviceInfo*>(TSingleton<GPUManager>::GetInstance())->GetAdapterName(), (LPCWSTR)GetStringCommon(0x8d5));
-        CStringA caption = FUN_14028dc80(0x8d4);
+        CStringA caption = FUN_14028dc80(0x8d4 /*GMS2 0x8f4*/);
         CStringA text = FUN_14016a600(message, 0);
         NiMessageBox(text, caption, 0);
         return efd::AsyncResult_Failure;
@@ -733,7 +735,7 @@ efd::AsyncResult MS2RenderService::OnInit()
             CStringW message;
             message.Format(L"%s\n%s", (LPCWSTR)reinterpret_cast<Unk_GoDeviceInfo*>(TSingleton<GPUManager>::GetInstance())->GetAdapterName(),
                            (LPCWSTR)GetStringCommon(Unk_RsGetFailure() + 0x8d6));
-            NiMessageBox(FUN_14016a600(message, 0), FUN_14028dc80(0x8d4), 0);
+            NiMessageBox(FUN_14016a600(message, 0), FUN_14028dc80(0x8d4 /*GMS2 0x8f4*/), 0);
             return efd::AsyncResult_Failure;
         }
     }
@@ -745,7 +747,7 @@ efd::AsyncResult MS2RenderService::OnInit()
             CStringW message;
             message.Format(L"%s\n%s", (LPCWSTR)reinterpret_cast<Unk_GoDeviceInfo*>(TSingleton<GPUManager>::GetInstance())->GetAdapterName(),
                            (LPCWSTR)GetStringCommon(Unk_RsGetFailure() + 0x8d6));
-            NiMessageBox(FUN_14016a600(message, 0), FUN_14028dc80(0x8d4), 0);
+            NiMessageBox(FUN_14016a600(message, 0), FUN_14028dc80(0x8d4 /*GMS2 0x8f4*/), 0);
             return efd::AsyncResult_Failure;
         }
     }
@@ -766,11 +768,13 @@ efd::AsyncResult MS2RenderService::OnInit()
         pContext->AddRenderSurface(spSurface);
         SetActiveRenderSurface(spSurface);
     }
+#ifndef MS2_GMS2
     MS2RenderContext* pRecordContext = dynamic_cast<MS2RenderContext*>(GetActiveRenderContext());
     if (pRecordContext != 0) {
         pRecordContext->CreateRecodeSurface();
         pRecordContext->ReleaseRecodeSurface();
     }
+#endif  // !MS2_GMS2
     return efd::AsyncResult_Complete;
 }
 

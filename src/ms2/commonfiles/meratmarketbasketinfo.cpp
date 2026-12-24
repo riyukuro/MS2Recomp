@@ -212,8 +212,8 @@ CStringA g_ugcSortNames[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "
 CStringA g_strDesignersHomeLayout("designersHomeLayout.xml");
 CStringA g_strMeratHomeLayout("meratHomeLayout.xml");
 CStringA g_strPremiumHomeLayout("premiumHomeLayout.xml");
-std::string g_strLocaleDir("kr/");
-std::string g_strLocaleDir2("kr/");
+std::string g_strLocaleDir("kr/" /*GMS2 "na/"*/);
+std::string g_strLocaleDir2("kr/" /*GMS2 "en/"*/);
 
 // ---- CMeratMarketBasketInfo ------------------------------------------------------------------------------------------
 
@@ -503,6 +503,7 @@ void CDBPremiumProduct::Write(COutputStream& stream)
     stream.WriteUInt8((unsigned char)m_n158);
     stream.WriteUnicodeStringA(m_str160);
     stream.WriteBool(m_b168);
+#ifndef MS2_GMS2
     if (m_nType == 6)
     {
         stream.WriteUInt8((unsigned char)m_n16c);
@@ -520,6 +521,7 @@ void CDBPremiumProduct::Write(COutputStream& stream)
         stream.WriteInt32(m_n1b4);
         stream.WriteInt64(m_randomSaleDay.Get());
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x14069de70
@@ -688,10 +690,15 @@ int IsPtrEqual(const MS2Ptr<Unk_MmSaleCtx>* sp, Unk_MmSaleCtx* p)
 // @0x14069f980
 __int64 CDBPremiumProduct::GetSalePrice(const CDBPremiumProduct* pParent)
 {
+#ifndef MS2_GMS2
     if (m_nType == 3 || m_nType == 6 || m_nType == 7)
         return m_nSalePrice;
     if (m_nType == 8)
         return FUN_1406a61c0(m_nSalePrice, m_n1b0);
+#else   // MS2_GMS2
+    if (m_nType == 3)
+        return m_nSalePrice;
+#endif  // !MS2_GMS2
 
     int nCurrency = GetCurrencyItemId();
     if (nCurrency == 0)
@@ -731,8 +738,18 @@ __int64 CDBPremiumProduct::GetSalePrice(const CDBPremiumProduct* pParent)
             const unsigned nCategoryId = m_nCategoryId;
             ids.push_back(nCategoryId);
         }
+#ifndef MS2_GMS2
         if (0 < (int)nCouponFlags)
             FUN_14069ffc0(ids, nCouponFlags);
+#else   // MS2_GMS2
+        if ((int)nCouponFlags >= 2)
+        {
+            if ((nCouponFlags & 2) || (nCouponFlags & 8))
+                ids.push_back(10);
+            if ((nCouponFlags & 4) || (nCouponFlags & 0x10))
+                ids.push_back(11);
+        }
+#endif  // !MS2_GMS2
         int nCount = (int)arr.GetCount();
         for (int i = 0; i < nCount; i++)
         {
@@ -818,6 +835,10 @@ int CDBPremiumProduct::GetCurrencyItemId()
 MS2_REPLACE_METHOD(0x14069FF80, CDBPremiumProduct, GetCurrencyItemId, 44, 0xE8D982E0);
 
 // @0x14069ffc0
+
+#ifdef MS2_GMS2
+// The image keeps this function too, although the sale price has it expanded.
+#endif  // MS2_GMS2
 bool CDBPremiumProduct::FUN_14069ffc0(std::vector<unsigned>& ids, const unsigned& nFlags)
 {
 #ifndef MS2_GMS2
@@ -939,9 +960,14 @@ BOOL CMeratMarketPremiumProduct::Copy(MS2Ptr<CDBPremiumProduct> spProduct)
 {
     if (spProduct == 0)
         return FALSE;
+#ifndef MS2_GMS2
     if (spProduct->m_nType != 1 && spProduct->m_nType != 3 && spProduct->m_nType != 6 && spProduct->m_nType != 7 &&
         spProduct->m_nType != 8)
         return FALSE;
+#else   // MS2_GMS2
+    if (spProduct->m_nType != 1 && spProduct->m_nType != 3)
+        return FALSE;
+#endif  // !MS2_GMS2
     CDBPremiumProduct::CopyFrom(spProduct.get());
     SetCounts(0, 0, 0);
     m_mapSub.RemoveAll();
@@ -955,9 +981,14 @@ BOOL CMeratMarketPremiumProduct::Copy(MS2Ptr<CMeratMarketPremiumProduct> spProdu
 {
     if (spProduct == 0)
         return FALSE;
+#ifndef MS2_GMS2
     if (spProduct->m_nType != 1 && spProduct->m_nType != 3 && spProduct->m_nType != 6 && spProduct->m_nType != 7 &&
         spProduct->m_nType != 8)
         return FALSE;
+#else   // MS2_GMS2
+    if (spProduct->m_nType != 1 && spProduct->m_nType != 3)
+        return FALSE;
+#endif  // !MS2_GMS2
     CDBPremiumProduct::CopyFrom(spProduct.get());
     SetCounts(nBuyCount, nLimitCount, nHomeCount);
     m_mapSub.RemoveAll();
@@ -1635,8 +1666,10 @@ int CMeratMarketPremium::Init()
     m_nShopType = 100000;
     Clear();
     LoadCategories();
+#ifndef MS2_GMS2
     CStringA strServerPath = GetXmlPath("Table/Server", "shop_merat.xml");
     SetPath(strServerPath);
+#endif  // !MS2_GMS2
     CStringA strPath = GetXmlPath("Table", "shop_merat.xml");
     return 1;
 }
@@ -2558,7 +2591,7 @@ MS2_REPLACE(0x1406A5720, FUN_1406a5720, 22, 0xCF0C1D8A);
 // @0x1406a5740
 bool IsRedMeratEnabled()
 {
-    return TSingleton<CFeatureManager>::GetInstance()->IsRedMeratFeatureEnabled(0x44);
+    return TSingleton<CFeatureManager>::GetInstance()->IsRedMeratFeatureEnabled(0x44 /*GMS2 0x51*/);
 }
 MS2_REPLACE(0x1406A5740, IsRedMeratEnabled, 27, 0xEECC0297);
 
@@ -2689,6 +2722,7 @@ bool FUN_1406a5a50(MS2Ptr<CItem> spItem, const Unk_MeratItemOwner* pOwner)
             return false;
         return true;
     }
+#ifndef MS2_GMS2
     if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xa9) && spItem->FUN_140525790())
     {
         Unk_MeratMusicScore* pScore = reinterpret_cast<Unk_MeratMusicScore*>(spItem->FUN_140527990());
@@ -2712,6 +2746,26 @@ bool FUN_1406a5a50(MS2Ptr<CItem> spItem, const Unk_MeratItemOwner* pOwner)
             return true;
         }
     }
+#else   // MS2_GMS2
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xbb) && spItem->FUN_140525790())
+    {
+        Unk_MeratMusicScore* pScore = reinterpret_cast<Unk_MeratMusicScore*>(spItem->FUN_140527990());
+        if (pScore == NULL)
+            return false;
+        if (pScore->m_n38 != 0)
+            return false;
+        if (!((class Unk_CommonOwner*)(struct Unk_MeratItemOwner const*)(pOwner))->Matches(pScore->m_nNoteType, pScore->m_nNoteId))
+            return false;
+        int nScore = reinterpret_cast<CItemData*>(spItem->GetData())->musicScore.GetPlayCount();
+        if (spItem->FUN_140527340() != nScore)
+            return false;
+        if (spItem->GetRarity() != 2)
+            return false;
+        if (!FUN_140633d50(spItem))
+            return false;
+        return true;
+    }
+#endif  // !MS2_GMS2
     return false;
 }
 MS2_REPLACE(0x1406A5A50, FUN_1406a5a50, 1498, 0x440A186E);

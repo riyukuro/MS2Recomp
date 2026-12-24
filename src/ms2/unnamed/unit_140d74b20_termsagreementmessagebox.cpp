@@ -34,9 +34,9 @@ public:
     void SetCheckbox1(CStringW str, bool b);
     void SetAgreement(bool b);
 
-    char m_pad[0x2a0];
+    char m_pad[0x2a0 /*GMS2 0x278*/];
 };
-MS2_CHECK_SIZE(CMsgBoxData, 0x2a0);
+MS2_CHECK_SIZE(CMsgBoxData, 0x2a0 /*GMS2 0x278*/);
 
 typedef MS2Ptr<CMsgBoxData> Unk_MsgBoxPtr;
 

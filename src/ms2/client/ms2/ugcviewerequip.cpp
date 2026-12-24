@@ -84,6 +84,10 @@ public:
 class CGuildManager;
 class CGuildInfo { public: __int64 GetGuildId(); };      // the guild id (guilddef_1.h)
 struct Unk_VwSummary { char m_pad[0x20]; int m_nState; };   // the own character's summary (+0x20: 2 = wedding done)
+
+#ifdef MS2_GMS2
+extern class Unk_SingletonObj* DAT_143ab4628;   // the wedding manager; the summary stands in it at +8
+#endif  // MS2_GMS2
 class WeddingManager   // C3: member view for the former free stand-ins
 {
 public:
@@ -830,8 +834,13 @@ int CUgcViewerWeddingProfile::vfunc_3(MS2Ptr<CUploadFile> spFile)
     GameObject* pPlayer = ((GameObject*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
         return 0;
+#ifndef MS2_GMS2
     if (((struct Unk_VwSummary*)((class WeddingManager*)(void*)(((void*)TSingleton<WeddingManager>::GetInstance())))->GetWeddingProxy())->m_nState != 2)
         return 0;
+#else   // MS2_GMS2
+    if (((struct Unk_VwSummary*)((char*)DAT_143ab4628 + 8))->m_nState != 2)
+        return 0;
+#endif  // !MS2_GMS2
     CStringW strPath = spFile->GetPath();
     if (_waccess(strPath, 0) != 0)
         return 0;

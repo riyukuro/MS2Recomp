@@ -32,6 +32,10 @@ CLogString* GetLogString();
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
 CString GetXmlPath(const CString& strDir, const CString& strFile);        // Table/<file>
 
+#ifdef MS2_GMS2
+bool IsElementAvailable(struct Unk_XmlElement*);
+#endif  // MS2_GMS2
+
 // @0x140596fb0
 CExtractionItemInfo::CExtractionItemInfo()
     : m_nScrollCount(0 /*GMS2 0), m_nTryCount(0*/), m_nTargetItemId(0), m_nResultItemId(0)
@@ -64,6 +68,11 @@ void CItemExtractionTable::Load()
     }
     for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("key")); pNode != 0; pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("key")))
     {
+
+#ifdef MS2_GMS2
+        if (!IsElementAvailable((struct Unk_XmlElement*)(pNode)))
+            continue;
+#endif  // MS2_GMS2
         CExtractionItemInfoPtr spInfo(new CExtractionItemInfo);
 
 #ifdef MS2_GMS2

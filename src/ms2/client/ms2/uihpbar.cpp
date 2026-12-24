@@ -29,6 +29,8 @@
 #include "ms2/commonfiles/groggydata_gms2.h"
 CStringW FUN_140719630(int n);
 __int64 GetServerTime();
+#include <math.h>
+#pragma intrinsic(ceilf)
 #endif  // MS2_GMS2
 
 // Unit-local declarations; the unidentified names describe uses rather than original class names.
@@ -167,11 +169,15 @@ void UIHpBar::Entity::vfunc_6(NiPoint3* pPos)
             }
             if (FUN_141992580() != 0)
             {
+#ifndef MS2_GMS2
                 const char* szLabel;
                 if (m_b4 == 1)
                     szLabel = "friendly";
                 else
                     szLabel = "hostile";
+#else   // MS2_GMS2
+                const char* szLabel = m_b4 == 1 ? "friendly" : "hostile";
+#endif  // !MS2_GMS2
                 ((Unk_HpMovie*)render.operator->())->vfunc_15(szLabel);
             }
             *pPos *= ((class GFxManager*)(class Unk_HpUIScale*)(((class Unk_HpUIScale*)GetGFxManager())))->GetMovieScale(m_18);
@@ -211,6 +217,13 @@ int UIHpBar::Entity::vfunc_8(int n)
         Unk_HpActor* pLocal = ((class Unk_HpActor*)((class WorldService*)(class Unk_HpWorld*)(reinterpret_cast<Unk_HpWorld*>(WorldService::GetInstance())))->GetLocalPlayer());
         if (pLocal != 0 && pLocal->vfunc_122(pPc) == 1 && pPc->FUN_141674bc0() != 0)
             return 1;
+
+#ifdef MS2_GMS2
+        // survival field: only who is hidden has no bar
+        MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+        if (spField.get() && spField->IsSurvivalField())
+            return pActor->IsHidden();
+#endif  // MS2_GMS2
         Ridee* pHolder = reinterpret_cast<Ridee*>(pActor->GetRidee());
         if (pHolder != 0)
         {
@@ -249,7 +262,15 @@ float UIHpBar::Entity::vfunc_9()
     Unk_HpActor* pActor = (Unk_HpActor*)FUN_140f49330();
     if (pActor == 0)
         return 0.0f;
+#ifndef MS2_GMS2
     return pActor->FUN_141670390();
+#else   // MS2_GMS2
+    float fAdd = 0.0f;
+    MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+    if (spField.get() && spField->IsSurvivalField())
+        fAdd = 15.0f;       // higher above the head in a survival field
+    return pActor->FUN_141670390() + fAdd;
+#endif  // !MS2_GMS2
 }
 
 // @0x141992140
@@ -315,7 +336,29 @@ void UIHpBar::Entity::FUN_141992230(__int64 nCur, __int64 nMax)
 // @0x1419923b0
 void UIHpBar::Entity::FUN_1419923b0()
 {
+#ifndef MS2_GMS2
     ((Unk_HpClip*)m_38.operator->())->SetScaleFloat(100.0f, 100.0f);
+#else   // MS2_GMS2
+    // survival field: larger bars, the largest without a mount
+    MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+    if (spField.get() && spField->IsSurvivalField())
+    {
+        PCBase* pActor = FUN_140f49330();
+        Ridee* pRidee = 0;
+        if (pActor != 0 && pActor->TypeCast(0x6200045, (void**)&pRidee) && pRidee != 0)
+        {
+            ((Unk_HpClip*)m_38.operator->())->SetScaleFloat(100.0f, 200.0f);
+        }
+        else
+        {
+            ((Unk_HpClip*)m_38.operator->())->SetScaleFloat(150.0f, 300.0f);
+        }
+    }
+    else
+    {
+        ((Unk_HpClip*)m_38.operator->())->SetScaleFloat(100.0f, 100.0f);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x1419923f0
@@ -404,7 +447,7 @@ void UIHpBar::Entity::FUN_141992680()
             if (pData != 0)
             {
                 m_b0 = pData->GetClass();
-                if (reinterpret_cast<CNpc*>(pNpc)->GetNpcData()->HasPropertyTag(1))
+                if (reinterpret_cast<CNpc*>(pNpc)->GetNpcData()->HasPropertyTag(1 /*GMS2 0*/))
                     m_b0 = 10;
             }
         }
@@ -603,6 +646,7 @@ void UITombStoneBar::Entity::FUN_141992ea0(int nHit, int nMax)
     {
         m_c8 = nHit;
         m_cc = nMax;
+#ifndef MS2_GMS2
         const int nStages = 5;
         int nMaxHits = m_cc;
         int nOne = 1;
@@ -610,7 +654,14 @@ void UITombStoneBar::Entity::FUN_141992ea0(int nHit, int nMax)
         int nStage = (int)Ceil(fStep * (float)m_c8);
         if (nStage >= nStages)
             return;
-        CString strLabel = StringFormat("hit{0}", nStage);
+#else   // MS2_GMS2
+        int nOne = 1;
+        float fStep = 5.0f / (float)(nMax <= nOne ? nOne : nMax);
+        int nStage = (int)ceilf(fStep * (float)nHit);
+        if (nStage >= 5)
+            return;
+#endif  // !MS2_GMS2
+        CString strLabel = StringFormat /*GMS2 Unk_SocketFormat*/("hit{0}", nStage);
         m_38.operator->()->GetValue().GotoAndPlay(strLabel);
     }
 }

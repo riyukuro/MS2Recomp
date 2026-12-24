@@ -87,9 +87,12 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifndef MS2_GMS2
 extern template class MS2Ptr<CItem>;
 extern template class MS2Ptr<CItemData>;
 extern template class MS2Ptr<UIObject>;
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
 
 // ---- statics (the .di of this unit constructs them in this order) ----
 static CString s_strCursorSound("System_Fishing_Cursor_01");
@@ -318,6 +321,32 @@ float Unk_EaseOut::Evaluate(float t)
     return sqrt(1.0f - (t - 1.0f) * (t - 1.0f));
 }
 
+
+#ifdef MS2_GMS2
+// The cube service of the framework, looked up in place.
+static __forceinline CubeMapInformationService* CubeMapServiceHere()
+{
+    const Unk_GmsServiceManager* pManager = *reinterpret_cast<const Unk_GmsServiceManager* const*>(&egf::g_bapiContext);
+    Unk_GmsService* pService = pManager->GetSystemService(0x6100017);
+    void* pValue = 0;
+    if (pService != 0 && pService->TypeCast(0x6100017, &pValue))
+        return static_cast<CubeMapInformationService*>(pValue);
+    return 0;
+}
+// FUN_140cd8630 and FUN_140cd85e0 expanded in the update.
+static __forceinline efd::Point3 GuideCellPosHere(Unk_FishLine* p)
+{
+    if (p->m_pGuide == 0)
+        return efd::Point3::ZERO;
+    efd::Point3 kPos = p->m_pGuide->vfunc_3() - efd::Point3(0.0f, 0.0f, 75.0f);
+    p->SnapToCell(kPos);
+    return kPos;
+}
+static __forceinline int GuideCellHere(Unk_FishLine* p)
+{
+    return FUN_1408a13d0(*reinterpret_cast<const NiPoint3*>(&static_cast<const efd::Point3&>(GuideCellPosHere(p))));
+}
+#endif  // MS2_GMS2
 // @0x140cd80d0
 void Unk_FishLine::Update()
 {
@@ -338,14 +367,22 @@ void Unk_FishLine::Update()
             m_flyTimer.Reset();
             FUN_140cd8740(kNow);
             FUN_140cd89c0(kNow);
+#ifndef MS2_GMS2
             MS2Ptr<CFishCube> cube = TSingleton<CFishingManager>::GetInstance()->FindCube(FUN_140cd85e0());
+#else   // MS2_GMS2
+            MS2Ptr<CFishCube> cube = TSingleton<CFishingManager>::GetInstance()->FindCube(GuideCellHere(this));
+#endif  // !MS2_GMS2
             if ((cube.get() ? true : false) && m_pOwner != 0)
                 m_pOwner->FUN_1410a4d30(cube.get());
         }
     }
     else
     {
+#ifndef MS2_GMS2
         efd::SmartPointer<CubeMapInformationService> spCubeMap = ((class CubeMapInformationService*)egf::g_bapiContext.GetSystemServiceAs<CubeMapInformationService>());
+#else   // MS2_GMS2
+        efd::SmartPointer<CubeMapInformationService> spCubeMap = CubeMapServiceHere();
+#endif  // !MS2_GMS2
         efd::Point3 kHit;
         efd::Point3 kCell;
         spCubeMap->FUN_1410b7ba0(*reinterpret_cast<const Vector3*>(&static_cast<const NiPoint3&>(m_pOwner->vfunc_18())),
@@ -371,7 +408,7 @@ int Unk_FishLine::IsWaitTimerExpired()
 MS2_REPLACE_METHOD(0x140CD85B0, Unk_FishLine, IsWaitTimerExpired, 31, 0x3385E2D8);
 
 // @0x140cd85e0
-int Unk_FishLine::FUN_140cd85e0()
+int /*GMS2 __declspec(noinline) int*/ Unk_FishLine::FUN_140cd85e0()
 {
     return FUN_1408a13d0(*reinterpret_cast<const NiPoint3*>(&static_cast<const efd::Point3&>(FUN_140cd8630())));
 }
@@ -541,6 +578,31 @@ CFishingManager::~CFishingManager()
 
 // The packet readers of the fishing records (?\fishcube.cpp / ?\fishsimultedata.cpp).
 
+
+#ifdef MS2_GMS2
+// FUN_140cdce70 expanded in the packet handler.
+static __forceinline void SetRodHere(CFishingManager* p, MS2Ptr<CItem> rod)
+{
+    if (rod.IsNull())
+        return;
+    Unk_FmPC* pPC = ((Unk_FmPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+    if (pPC != 0)
+        pPC->vfunc_59(0x2d, new StateFishingData(rod->GetItemId()), 0, 0);
+    p->m_bFishing = 1;
+    p->m_nBiteEnd = 0;
+    p->m_bGreat = 0;
+    p->m_uidRod = rod->GetItemUid();
+    PlaySystemSound(s_strThrowSound, "");
+    UISystemShopDialog* pDialog = Unk_FmGetDialog<UISystemShopDialog>((eUIClassID)0x4f0a);
+    if (pDialog != 0)
+    {
+        if (pDialog->FUN_141924630() != 0)
+            return;
+        pDialog->SetMode(4);
+        pDialog->FUN_141924680();
+    }
+}
+#endif  // MS2_GMS2
 // @0x140cd9840
 // MS2-FUNCTIONAL: switch on the packet mode, temporaries
 void CFishingManager::FUN_140cd9840(CInPacket* pPacket)
@@ -551,7 +613,11 @@ void CFishingManager::FUN_140cd9840(CInPacket* pPacket)
     if (nMode == 0)
     {
         __int64 uid = pPacket->ReadInt64();
+#ifndef MS2_GMS2
         FUN_140cdce70(g_143ab2a90.FindItemByUid(uid));
+#else   // MS2_GMS2
+        SetRodHere(this, g_143ab2a90.FindItemByUid(uid));
+#endif  // !MS2_GMS2
     }
     else if (nMode == 1)
     {
@@ -619,7 +685,11 @@ void CFishingManager::FUN_140cd9840(CInPacket* pPacket)
         {
             int nItemId = pPacket->ReadInt32();
             unsigned nItemCount = (unsigned short)pPacket->ReadInt16();
+#ifndef MS2_GMS2
             if (FUN_14053f8c0(nItemId) || FUN_14053f900(nItemId))
+#else   // MS2_GMS2
+            if (FUN_14053f900(nItemId))
+#endif  // !MS2_GMS2
                 continue;
             Unk_FmFishGuide* pGuide = ((class Unk_FmFishGuide*)FindRewardNotify(0x4e5d));
             if (pGuide != 0)
@@ -918,11 +988,21 @@ int CFishingManager::FUN_140cdb250()
     return pBody->IsWaitTimerExpired();
 }
 
+
+#ifdef MS2_GMS2
+// The skill of an item, read in place (skill id and level of the item data).
+static __forceinline int ItemSkillIdHere(void* pData) { return *reinterpret_cast<int*>(reinterpret_cast<char*>(pData) + 0x260); }
+static __forceinline unsigned short ItemSkillLevelHere(void* pData) { return *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(pData) + 0x264); }
+#endif  // MS2_GMS2
 // ---- more unit-local placeholders (the per-frame / spot code) ----
 unsigned int FUN_14092f4e0(int);   // C3: was FUN_14092f4e0
 struct Unk_RayCastInfo                                       // physxhelper.h's (it cannot be included here: min/max)
 {
+#ifndef MS2_GMS2
     Unk_RayCastInfo();                                      // 0x140ad4440
+#else   // MS2_GMS2
+    Unk_RayCastInfo() : m_maxDist(0.0f), m_groups(-1), m_20(0), m_28(0), m_hitEntity(0), m_hitActor(0), m_hitShape(0), m_hitDist(0.0f) {}
+#endif  // !MS2_GMS2
     efd::Point3 m_origin;                                   // +0x00
     efd::Point3 m_dir;                                      // +0x0c
     float m_maxDist;                                        // +0x18
@@ -1019,7 +1099,11 @@ void CFishingManager::Update()
         {
             MS2Ptr<CItem> bait = g_143ab2a90.FUN_140a5e2e0(m_nBaitId);
             if ((bait.get() ? true : false) && CanUseBait(MS2Ptr<CItem>(bait)) != 0)
+#ifndef MS2_GMS2
                 FUN_14092f4e0(reinterpret_cast<CItemData*>(bait->GetData())->GetSkillId());
+#else   // MS2_GMS2
+                FUN_14092f4e0(ItemSkillIdHere(bait->GetData()));
+#endif  // !MS2_GMS2
         }
     }
 }
@@ -1042,7 +1126,11 @@ void CFishingManager::GetAllFish(ATL::CAtlArray<MS2Ptr<CFish> >& out)
 }
 
 // @0x140cdbb10
+#ifndef MS2_GMS2
 MS2Ptr<CFishCube> CFishingManager::FindCube(unsigned nCell)
+#else   // MS2_GMS2
+__declspec(noinline) MS2Ptr<CFishCube> CFishingManager::FindCube(unsigned nCell)
+#endif  // !MS2_GMS2
 {
     MS2Ptr<CFishCube> cube(0);
     m_cubes.Lookup(nCell, cube);
@@ -1112,6 +1200,7 @@ int CFishingManager::GetBaitId()
 MS2_REPLACE_METHOD(0x140CDBE60, CFishingManager, GetBaitId, 17, 0x5EB41246);
 
 // @0x140cdbe80
+#ifndef MS2_GMS2
 int CFishingManager::FUN_140cdbe80()
 {
     if (m_nBaitId == 0)
@@ -1122,18 +1211,25 @@ int CFishingManager::FUN_140cdbe80()
     MS2Ptr<SkillLevelData> add = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(data->GetSkillId(), data->GetSkillLevel());
     if (add.IsNull())
         return 0;
-#ifndef MS2_GMS2
     if (add->m_vAdditional.size() == 0)
         return 0;
     return add->m_vAdditional[0]->m_nAdditionalID;
+}
 #else   // MS2_GMS2
-    if (add->m_vConditionSkill.IsEmpty())
+int CFishingManager::FUN_140cdbe80()
+{
+    if (m_nBaitId == 0)
         return 0;
-    if (add->m_vConditionSkill[0]->m_arrSkillID.IsEmpty())
+    MS2Ptr<CItemData> data = FUN_14053f870(m_nBaitId);
+    CItemData* pData = data.get();
+    if (pData == 0)
+        return 0;
+    MS2Ptr<SkillLevelData> add = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(ItemSkillIdHere(pData), ItemSkillLevelHere(pData));
+    if (add.IsNull() || add->m_vConditionSkill.IsEmpty() || add->m_vConditionSkill[0]->m_arrSkillID.IsEmpty())
         return 0;
     return add->m_vConditionSkill[0]->m_arrSkillID[0];
-#endif  // !MS2_GMS2
 }
+#endif  // !MS2_GMS2
 
 // @0x140cdc000
 CStringW CFishingManager::GetSpotDescription(unsigned nSpotId)
@@ -1356,6 +1452,11 @@ void CFishingManager::FUN_140cdce70(MS2Ptr<CItem> rod)
     }
 }
 
+
+#ifdef MS2_GMS2
+// GetCastingBar expanded where the fishing ends.
+static MS2_GMS2_FIND_UI(UICastingBar*, CastingBarHere, UICastingBar, int)
+#endif  // MS2_GMS2
 // @0x140cdd030
 void CFishingManager::FUN_140cdd030()
 {
@@ -1374,7 +1475,11 @@ void CFishingManager::FUN_140cdd030()
         pPC->vfunc_59(1, 0, 0, 0);
     if (TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)0x4f07) != 0)
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4f07);
+#ifndef MS2_GMS2
     Unk_FmCastingBar* pBar = ((class Unk_FmCastingBar*)GetCastingBar(0x4e72));
+#else   // MS2_GMS2
+    UICastingBar* pBar = CastingBarHere(0x4e73);
+#endif  // !MS2_GMS2
     if (pBar != 0)
         pBar->FUN_1418e1390();
 }

@@ -133,6 +133,10 @@ struct Unk_VtmMovieStats { char m_pad[0x20]; efd::SmartPointer<Unk_VtmObjectTabl
 struct Unk_VtmMovieView : Unk_VtmSlots48 { virtual void vfunc_48(); virtual Unk_VtmMovieStats* vfunc_49(); };   // MS2: slot 49
 struct Unk_VtmMovie { char m_pad[0x18]; efd::SmartPointer<Unk_VtmMovieView> m_spView; };       // GetMovie(i): UI layer i
 struct Unk_VtmMover : Unk_VtmSlots88 { virtual void vfunc_88(); virtual void vfunc_89(); virtual void vfunc_90(); virtual void vfunc_91();
+
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_92(); virtual void gms_vfunc_93();   // two more slots before this one than in KMS2
+#endif  // MS2_GMS2
     virtual void vfunc_92(); virtual void vfunc_93(); virtual void vfunc_94(); virtual float GetSpeed(); };       // MS2: slot 95
 struct Unk_VtmActor : Unk_VtmSlots16 { virtual void vfunc_16(); virtual void vfunc_17(); virtual void GetPosition(NiPoint3* pOut); };   // MS2: slot 18
 class Unk_PhysXSceneHandle { public: char m_pad[0x70]; NxScene* m_pScene; };    // FUN_1416892a0(i): completes the forward declaration in physxhelper.h

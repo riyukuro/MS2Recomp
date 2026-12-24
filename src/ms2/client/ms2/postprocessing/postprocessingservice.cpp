@@ -420,7 +420,11 @@ bool FUN_14169ec70(NiRenderClick* pkClick, void* pvData)
 // @0x14169ede0
 void SetSampleOffsets(const NiPoint2* akOffsets, const Unk_ShaderColor* akWeights)
 {
+#ifndef MS2_GMS2
     FUN_1411781e0(&DAT_143ae53e8, (void*)akOffsets, 16);
+#else   // MS2_GMS2
+    gms2_UpdateGlobalShaderConstant(DAT_143ae53e8, 16 * sizeof(NiPoint2), akOffsets);
+#endif  // !MS2_GMS2
     if (akWeights != 0)
         FUN_14135db70(DAT_143ae53f0, akWeights, 16);
 }
@@ -1594,7 +1598,11 @@ bool PostProcessingService::DisableClipPlanes(NiRenderStep* pkStep, void* pvData
 {
     NiDX9RenderState* pkState = NiDX9Renderer::GetRenderer()->GetRenderState();
     pkState->SetRenderState(D3DRS_CLIPPLANEENABLE, 0);
+#ifndef MS2_GMS2
     ((class Unk_DevCaps*)(class NiDX9RenderState*)(pkState))->SetEnabled(false);
+#else   // MS2_GMS2
+    *(int*)((char*)pkState + 0x104) = 0;
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -1757,12 +1765,14 @@ efd::AsyncResult PostProcessingService::OnInit()
     CreateOffscreenTarget();
     BuildPreprocessRenderStep();
 
+#ifndef MS2_GMS2
     AddStep(0, NiNew SSAORenderStep((unsigned __int64)this, "SSAO", 0));
     AddStep(1, NiNew SSAORenderStep((unsigned __int64)this, "SSAOOnly", 0));
     AddStep(5, NiNew ColorPerspectiveRenderStep((unsigned __int64)this, 0));
     AddStep(10, NiNew MotionBlurRenderStep((unsigned __int64)this, 0));
     AddStep(6, NiNew OuterBlurRenderStep((unsigned __int64)this, 0));
     AddStep(0x10, NiNew OverdrawRenderStep((unsigned __int64)this, 0));
+#endif  // !MS2_GMS2
     AddStep(8, NiNew ScreenMaskingRenderStep((unsigned __int64)this, 0));
     AddStep(2, NiNew AntiAliasRenderStep((unsigned __int64)this, 0));
     AddStep(3, NiNew BloomRenderStep((unsigned __int64)this, 0));
@@ -1777,12 +1787,14 @@ efd::AsyncResult PostProcessingService::OnInit()
     AddStep(0x11, NiNew OutlineRenderStep((unsigned __int64)this, 0));
     AddStep(0x12, NiNew PostShimmerRenderStep((unsigned __int64)this, 0));
 
+#ifndef MS2_GMS2
     ToggleStep(0, false);
     ToggleStep(1, false);
     ToggleStep(5, false);
     ToggleStep(10, false);
     ToggleStep(6, false);
     ToggleStep(0x10, false);
+#endif  // !MS2_GMS2
     ToggleStep(8, false);
     ToggleStep(2, false);
     ToggleStep(3, false);
@@ -1824,7 +1836,9 @@ efd::AsyncResult PostProcessingService::OnTick()
 {
     if (m_spSetting)
         m_spSetting->ApplyShaderConstants(TSingleton<CMainSystem>::GetInstance()->GetLastGameTimeDelta());
+#ifndef MS2_GMS2
     FUN_1416a6fc0();
+#endif  // !MS2_GMS2
     ProcessQueuedStepEvents();
     if (m_spTextureEffect)
     {

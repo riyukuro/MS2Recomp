@@ -33,6 +33,7 @@ public:
     int ChangedMainSkills();                                        // changed non-sub skills
     int ChangedMainSkills(int nType);
     int FUN_140a6e640();                                            // the job group, 0 for group 1
+    int CheckSkillBook(MS2Ptr<class CItem> spItem);                 // whether a skill book can be learnt, 0 = yes
 
 private:
     MS2_LAYOUT_FRIEND;

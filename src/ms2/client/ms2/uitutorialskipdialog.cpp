@@ -14,6 +14,10 @@
 #include "ms2/ms2format.h"              // C3: StringFormat<T> (was FUN_1401ceea0 / FUN_141615b70)
 #include "ms2/commonfiles/jobtable.h"     // C3: Unk_JobCode
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/coutpacket.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local views of exe types (unrecovered helpers) ----
 
 class Unk_TsWorld;
@@ -79,5 +83,13 @@ int UITutorialSkipDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::V
 // @0x141b33ca0
 bool UITutorialSkipDialog::FUN_141b33ca0(int nResult, const CMsgBoxData&)
 {
+
+#ifdef MS2_GMS2
+    if (nResult == 0)                               // confirmed: the server ends the tutorial
+    {
+        COutPacket packet(0x5a, 0);
+        FUN_140710590(packet);
+    }
+#endif  // MS2_GMS2
     return true;
 }

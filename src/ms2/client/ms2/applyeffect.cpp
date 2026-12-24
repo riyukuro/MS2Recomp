@@ -81,6 +81,7 @@
 class Unk_AeFieldInfo : public CPtred
 {
 public:
+#ifndef MS2_GMS2
     unsigned char m_pad_18[0x17c - 0x18];
     NiPoint3 m_vOuterGlow;                                  // +0x17c shader constant of the outer glow color
     unsigned char m_pad_188[0x1d8 - 0x188];
@@ -101,8 +102,30 @@ public:
     float m_fSoftParticle2;                                 // +0x22c
     float m_fSoftParticle3;                                 // +0x230
     float m_fSoftParticle4;                                 // +0x234
+#else   // MS2_GMS2
+    unsigned char m_pad_18[0x58 - 0x18];
+    unsigned int m_uiFogColor;                              // +0x58
+    float m_fFogNear;                                       // +0x5c
+    float m_fFogFar;                                        // +0x60
+    bool m_bFieldFog;                                       // +0x64
+    unsigned int m_uiFieldFogColor;                         // +0x68 (passed by address)
+    float m_fFieldFogNear;                                  // +0x6c
+    float m_fFieldFogFar;                                   // +0x70
+    float m_fFieldFogDensity;                               // +0x74
+    unsigned char m_pad_78[4];
+    float m_fSoftParticle0;                                 // +0x7c
+    float m_fSoftParticle1;                                 // +0x80
+    float m_fSoftParticle2;                                 // +0x84
+    float m_fSoftParticle3;                                 // +0x88
+    float m_fSoftParticle4;                                 // +0x8c
+    unsigned char m_pad_90[0x214 - 0x90];
+    NiPoint3 m_vOuterGlow;                                  // +0x214 shader constant of the outer glow color
+    unsigned char m_pad_220[0x270 - 0x220];
+    bool m_bRenderFlag;                                     // +0x270
+    int m_nRenderValue;                                     // +0x274
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_OFFSET(Unk_AeFieldInfo, m_fSoftParticle0, 0x224);
+MS2_CHECK_OFFSET(Unk_AeFieldInfo, m_fSoftParticle0, 0x224 /*GMS2 0x7c*/);
 
 // The current field handle: an MS2Ptr<CFieldDataCli> (0x10 bytes) returned through a hidden pointer by the world singleton.
 void FUN_1414d0180(bool bFlag);
@@ -370,11 +393,13 @@ void ApplyEffect::SetFeature8(bool bEnabled, bool bUnused)
 // @0x1409a5770
 bool UpdateGlobalShaderConstantFloats(NiFixedString& kKey, const float* pfData, int iCount)
 {
+#ifndef MS2_GMS2
     for (int i = 0; i < iCount; i++) {
         if (!FUN_1409a8f90(&pfData[i])) {
             throw 13;
         }
     }
+#endif  // !MS2_GMS2
     if (NiShaderFactory::UpdateGlobalShaderConstant(kKey, (unsigned int)((__int64)iCount * sizeof(float)), pfData)) {
         return true;
     }
@@ -402,7 +427,11 @@ bool FUN_1409a5850(NiFixedString& kKey, const bool* pbData, unsigned int uiSize)
 // @0x1409a3ad0
 void ApplyEffect::ApplyOuterGlowColor()
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> field = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldDataCli> field = CFieldDataCli::Find(WorldService::GetInstance()->GetFieldId());
+#endif  // !MS2_GMS2
     if (reinterpret_cast<Unk_AeFieldInfo*>(field.get()) != 0) {
         if (IsOuterGlowEnabled((const Unk_GraphicState*)Unk_AeGameOption::FUN_1409a8b10()->GetGraphicOption())) {
             FUN_1409a5810(DAT_143ae5348, &reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_vOuterGlow, 1);
@@ -414,7 +443,11 @@ void ApplyEffect::ApplyOuterGlowColor()
 // @0x1409a5080
 void ApplyEffect::ApplyFieldRenderInfo()
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> field = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldDataCli> field = CFieldDataCli::Find(WorldService::GetInstance()->GetFieldId());
+#endif  // !MS2_GMS2
     if (reinterpret_cast<Unk_AeFieldInfo*>(field.get()) != 0) {
         FUN_1414d0180(reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_bRenderFlag);
         FUN_14150ccc0(reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_nRenderValue);
@@ -424,7 +457,11 @@ void ApplyEffect::ApplyFieldRenderInfo()
 // @0x1409a43a0
 void ApplyEffect::ApplyFieldFogRange(bool bEnabled)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> field = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldDataCli> field = CFieldDataCli::Find(WorldService::GetInstance()->GetFieldId());
+#endif  // !MS2_GMS2
     if (reinterpret_cast<Unk_AeFieldInfo*>(field.get()) != 0) {
         SetFogRange(bEnabled, reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_fFogNear, reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_fFogFar,
             reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_uiFogColor);
@@ -481,7 +518,11 @@ void ApplyEffect::SetScreenRatio(float fScale)
 bool ApplyEffect::SetSoftParticlesOption(bool bEnabled, Unk_AeFieldInfo* pField)
 {
     if (pField == 0) {
+#ifndef MS2_GMS2
         pField = reinterpret_cast<Unk_AeFieldInfo*>(WorldService::GetInstance()->GetFieldData().get());
+#else   // MS2_GMS2
+        pField = reinterpret_cast<Unk_AeFieldInfo*>(CFieldDataCli::Find(WorldService::GetInstance()->GetFieldId()).get());
+#endif  // !MS2_GMS2
     }
     if (pField != 0) {
         Unk_AeFeatureState* pState = (Unk_AeFeatureState*)((PostProcessingService*)Unk_AeFeatureMgr::FUN_1409a8b20())->GetStep(3);
@@ -634,6 +675,7 @@ void ApplyEffect::SetFogEffect(bool bEnabled, unsigned int* puiColor, float fNea
 {
     NiColor kColor = FUN_141b6dea0(*puiColor);
     fDensity = fDensity / 100.0f;
+#ifndef MS2_GMS2
     float fRange = ((fNear - fFar) + 1.0f) - fDensity;
     if (IsNearlyEqual(fRange, 0.0f)) {
         throw 13;
@@ -641,27 +683,36 @@ void ApplyEffect::SetFogEffect(bool bEnabled, unsigned int* puiColor, float fNea
     if (!FUN_1409a8f90(&fRange)) {
         throw 13;
     }
+#endif  // !MS2_GMS2
     if (!bEnabled) {
         fNear = -10000.0f;
     }
     bEnabled = true;
     if (NiShaderFactory::GetInstance()->GetGlobalShaderConstantEntry(DAT_143ae52f8) == 0) {
         NiShaderFactory::RegisterGlobalShaderConstant(DAT_143ae52f8, NiShaderAttributeDesc::ATTRIB_TYPE_BOOL, 1, &bEnabled);
+#ifndef MS2_GMS2
         if (!IsColorFinite(&kColor)) {
             throw 13;
         }
+#endif  // !MS2_GMS2
         NiShaderFactory::RegisterGlobalShaderConstant(DAT_143ae5300, NiShaderAttributeDesc::ATTRIB_TYPE_POINT3, 0xc, &kColor);
+#ifndef MS2_GMS2
         if (!FUN_1409a8f90(&fNear)) {
             throw 13;
         }
+#endif  // !MS2_GMS2
         NiShaderFactory::RegisterGlobalShaderConstant(DAT_143ae5308, NiShaderAttributeDesc::ATTRIB_TYPE_FLOAT, 4, &fNear);
+#ifndef MS2_GMS2
         if (!FUN_1409a8f90(&fFar)) {
             throw 13;
         }
+#endif  // !MS2_GMS2
         NiShaderFactory::RegisterGlobalShaderConstant(DAT_143ae5310, NiShaderAttributeDesc::ATTRIB_TYPE_FLOAT, 4, &fFar);
+#ifndef MS2_GMS2
         if (!FUN_1409a8f90(&fDensity)) {
             throw 13;
         }
+#endif  // !MS2_GMS2
         NiShaderFactory::RegisterGlobalShaderConstant(DAT_143ae5318, NiShaderAttributeDesc::ATTRIB_TYPE_FLOAT, 4, &fDensity);
         static_cast<MS2SceneGraphService*>(FUN_1413f98b0())->ClearAllCachedShaders();
     }
@@ -702,7 +753,11 @@ void ApplyEffect::SwapClickProcessor(NiRenderListProcessor* pProcessor)
         return;
     }
     RestoreClickProcessors();
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> field = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldDataCli> field = CFieldDataCli::Find(WorldService::GetInstance()->GetFieldId());
+#endif  // !MS2_GMS2
     if (reinterpret_cast<Unk_AeFieldInfo*>(field.get()) != 0) {
         NiDefaultClickRenderStep* pStep = NiDynamicCast(NiDefaultClickRenderStep, GetActiveRenderSurface()->GetRenderStep());
         if (pStep) {

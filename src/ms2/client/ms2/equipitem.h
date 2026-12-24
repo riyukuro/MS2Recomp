@@ -45,6 +45,10 @@ public:
     MS2Ptr<CItem> GetItem();                                  // 0x1411dc7a0 the item the slot shows
     struct Unk_EquipItemData* GetItemData();                      // 0x1411dc7f0 the item's table data (mypc)
     int FUN_1411dc820();                                            // 0x1411dc820 the item id (mypc)
+
+#ifdef MS2_GMS2
+    int GetOriginId();                                              // the id of the item this one is a copy of (0: none)
+#endif  // MS2_GMS2
     __int64 GetItemUid();                                        // 0x1411dc870 the item uid
     PC* GetPC();                                            // 0x1411dc8c0 the wearer
     void SetPC(PC* pPC);                                    // 0x1411dc8e0

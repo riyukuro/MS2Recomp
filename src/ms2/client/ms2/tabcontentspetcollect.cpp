@@ -109,10 +109,10 @@ MS2Ptr<CNpcData> FindNpcData(int nNpcId);                 // the npc table row o
 // The map record behind a field id: the flag at +0x9c is cleared for fields that are not shown.
 struct Unk_PcMapData
 {
-    unsigned char m_pad_00[0x9c];
+    unsigned char m_pad_00[0x9c /*GMS2 0x124*/];
     bool m_b9c;
 };
-MS2_CHECK_OFFSET(Unk_PcMapData, m_b9c, 0x9c);
+MS2_CHECK_OFFSET(Unk_PcMapData, m_b9c, 0x9c /*GMS2 0x124*/);
 
 // The field record (the table behind DAT_143abfb18 hands them out by key).
 class Unk_PcFieldTable : public WorldMapManager { };

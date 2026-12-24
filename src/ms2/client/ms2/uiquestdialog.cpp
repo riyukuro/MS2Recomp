@@ -121,6 +121,10 @@ static Unk_1402a9d70 s_unk1402a9d70b(17, 0.75f, 0.25f, 2.25f, 10);
 
 // ---- out-of-unit callees (names describe uses) ----
 using ATL::CAtlArray;
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<int>::Add/1
+#endif  // MS2_GMS2
 #ifndef MS2_GMS2
 template<> MS2Ptr<CQuest>::~MS2Ptr();
 template<> CQuest* MS2Ptr<CQuest>::get() const;
@@ -288,9 +292,14 @@ class UIMinimapDialog* FindMinimapDialog(int);   // C3: was FindMinimapDialog
 
 #ifdef MS2_GMS2
 MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog, UIMinimapDialog, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
 #endif  // MS2_GMS2
 class UIQuestGuideDialog;
 template <class T> T* Unk_SptGetUI(int nId);   // C3: was FUN_140e888d0
+
+#ifdef MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_SptGetUI, T, int)
+#endif  // MS2_GMS2
 Scaleform::GFx::Movie* GetMovie(int nMovieId);                                // the movie of a UI layer
 
 // @0x141a993a0
@@ -708,7 +717,7 @@ void UIQuestDialog::RefreshList()
             if (strContinent.GetLength() != 0)
             {
                 ASObj node(2);
-                node.SetWStringMember("label", strContinent);
+                node.SetWStringMember /*GMS2 node.PutWString*/("label", strContinent);
                 node.FUN_140e35d00("type", 0);
                 node.FUN_1409c0dc0("rendererClassName", "qd_renderer_continent");
                 nodes.PushObj(node);
@@ -726,7 +735,7 @@ void UIQuestDialog::RefreshList()
                     unsigned nCode = TSingleton<QuestDataTable>::GetInstance()->GetChapterContinentCode((*spIds.operator->())[0]);
                     ASObj node(2);
                     node.SetWStringMember("code", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x1a, nCode));
-                    node.SetWStringMember("field", strRegion);
+                    node.SetWStringMember /*GMS2 node.PutWString*/("field", strRegion);
                     node.FUN_140e35d00("type", 0);
                     node.FUN_1409c0dc0("rendererClassName", "qd_renderer_region");
                     nodes.PushObj(node);
@@ -1452,10 +1461,10 @@ void UIQuestDialog::AddConditions(int nQuestId, ASObj& rOut)
             int nItemId = (int)spCond->m_code.GetFirstValue();
             CString strTag;
             strTag.Format("summary%d", i);
-            strBind = RewardIconName(nItemId, GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRank*/(nItemId), 1, strTag);
+            strBind = RewardIconName(nItemId, GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne*/(nItemId), 1, strTag);
             ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)&(m_opened))->Add(strBind);
         }
-        cond.SetWStringMember("condition", ConditionText(nQuestId, (int)i));
+        cond.SetWStringMember /*GMS2 cond.PutWString*/("condition", ConditionText(nQuestId, (int)i));
         cond.SetStringMember("binding", strBind);
         summary.PushValue(cond.GetValue());
     }
@@ -1564,11 +1573,19 @@ void UIQuestDialog::GetChapterIDs(CAtlArray<int>& rOut)
 {
     CAtlArray<int> chapters;
     TSingleton<QuestDataTable>::GetInstance()->GetChapterIds(chapters);
+#ifndef MS2_GMS2
     int bSubTabOne = IsSubTabOne();
+#else   // MS2_GMS2
+    int nFilter = GetSubTabFilter();
+#endif  // !MS2_GMS2
     for (size_t i = 0; i < chapters.GetCount(); i++)
     {
         unsigned nChapter = chapters[i];
+#ifndef MS2_GMS2
         if (bSubTabOne != 0)
+#else   // MS2_GMS2
+        if (nFilter == 1)
+#endif  // !MS2_GMS2
         {
             if (((class CQuestManager*)(class CQuestManager*)(((class CQuestManager*)FUN_140764020())))->HasQuestInGroup(nChapter) == 0)
                 continue;

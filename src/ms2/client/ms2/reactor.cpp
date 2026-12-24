@@ -147,7 +147,7 @@ namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 class Unk_RxCellInfo
 {
 public:
-    char m_pad_00[0x44];
+    char m_pad_00[0x44 /*GMS2 0x4c*/];
     int m_nState;                                               // +0x44
     char m_pad_48[8];
     int m_nCount;                                               // +0x50
@@ -158,7 +158,7 @@ template <> efd::SmartPointer<CubeMapInformationService>::~SmartPointer();      
 class Unk_RxMapInfo : public CPtred
 {
 public:
-    char m_pad_18[0xc4 - 0x18];
+    char m_pad_18[0xc4 /*GMS2 0x148*/ - 0x18];
     int m_nKind;                                                // +0xc4
 };
 class Unk_AvPhysicsSvc* GetPhysXHelper();   // C3: was GetPhysXHelper
@@ -171,13 +171,33 @@ class CInteractObject   // C3: member view (real class not in this TU)
 {
 public:
     Vector3 GetPos();
+
+#ifdef MS2_GMS2
+    char m_pad_00[0x4c];
+    Vector3 m_vPos;                                             // +0x4c
+#endif  // MS2_GMS2
 };
 struct Unk_RxActorView {  };     // actor position copy (member: this=rcx, hidden return=rdx)
 class CNpcData   // C3: member view (real class not in this TU)
 {
 public:
     int GetFriendly() const;
+
+#ifdef MS2_GMS2
+    char m_pad_00[0x70];
+    int m_nFriendly;                                            // +0x70
+#endif  // MS2_GMS2
 };
+
+#ifdef MS2_GMS2
+inline int CNpcData::GetFriendly() const
+{
+    return m_nFriendly;
+}
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_WsV148>::Successor
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<Unk_WsPtred298> >::CallDestructors
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<Unk_WsPtred298> >::~CAtlArray
+#endif  // MS2_GMS2
 class NpcDataCli : public CPtred { };   // C3: view of the real class (the npc table row)
 class CNpc { public: MS2Ptr<NpcDataCli> GetNpcData(); };   // C3: view of the real class
 class Unk_RxNpcData : public CPtred { public:  };
@@ -347,9 +367,11 @@ void CReactor::UpdateConnectedEffect()
     }
     if (bFound)
 #else   // MS2_GMS2
-    std::set<unsigned __int64>::iterator itPlayer = m_setPlayers.find(nId);
+    bool bFound = m_setPlayers.find(nId) != m_setPlayers.end();
     MS2Ptr<ReactorData> spData = m_spData;
-    if (itPlayer != m_setPlayers.end())
+    if (spData.IsNull())
+        return;
+    if (bFound)
 #endif  // !MS2_GMS2
         AddEffect(spData->m_strConnectedEffect);
     else
@@ -594,16 +616,20 @@ int CheckReactorGameEvent(PCBase* pPc, int nReactorId)
     if (!ContainsId(spRec->m_30, nField))
         return 5;
 #else   // MS2_GMS2
-    bool bField = false;
-    for (size_t i = 0, n = spRec->m_30.GetCount(); i < n; ++i)
-    {
-        if (spRec->m_30[i] == (unsigned)nField)
+    struct H {
+        static __forceinline bool Contains(const ATL::CAtlArray<unsigned>& ids, unsigned nId)
         {
-            bField = true;
-            break;
+            if (ids.IsEmpty())
+                return false;
+            for (unsigned i = 0; i < ids.GetCount(); ++i)
+            {
+                if (ids[i] == nId)
+                    return true;
+            }
+            return false;
         }
-    }
-    if (!bField)
+    };
+    if (!H::Contains(spRec->m_30, (unsigned)nField))
         return 5;
 #endif  // !MS2_GMS2
     int nDummy = 0;
@@ -631,6 +657,10 @@ int FUN_140b7a5e0(PCBase* pPc)
 // MS2-FUNCTIONAL: behaviour-checked against the exe (same calls, conditions, constants and vector lifetimes); the instruction sequence now matches the exe, but some locals sit in other frame slots (15 bytes longer).
 int CheckReactorPlacement(PCBase* pPc)
 {
+
+#ifdef MS2_GMS2
+    // Not exact: same calls, conditions and constants; stack layout, registers and the kept reference drop of arrNear differ.
+#endif  // MS2_GMS2
     if (pPc == 0)
         return 1;
     WorldService* pWorld = WorldService::GetInstance();

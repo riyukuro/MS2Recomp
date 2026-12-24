@@ -211,6 +211,10 @@ int FUN_1418fc760(char const*, void*, int, void*);   // C3: was FUN_1418fc760
 class Unk_SingletonObj* GetRewardPreviewTable();   // C3: was GetRewardPreviewTable
 class UIBossRewardPreviewDialog : public UIDialog { public: int SetNpcId(int nNpcId); };   // the boss reward preview (view)
 template <class T> T* Unk_MmFindDialog(int nId);                            // the open dialog of an id (uiminimapentity.cpp)
+
+#ifdef MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_MmFindDialog, T, int)
+#endif  // MS2_GMS2
 UIWorldChampionRewardDialog* FindWorldChampionRewardDialog(int nUiId);                      // the open world champion reward dialog
 template <class T> T* Unk_GetUI(int nUiType);
 static MS2Ptr<CMsgBoxData> CreateMsgBox(Delegate<bool(int, const CMsgBoxData&)> kHandler, CStringW strKey, CStringW strArg);   // the formatted prompt (below)
@@ -665,6 +669,7 @@ int UIWorldMapDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value
                 pDialog->OpenRoom(spTile->m_70);
                 TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4ebd);
             }
+#ifndef MS2_GMS2
             if (((class CInputKeyHandler*)FUN_14025e7c0())->IsKeyDown(0x1d, 0, 0))
             {
                 Unk_CommandChat record;
@@ -673,6 +678,7 @@ int UIWorldMapDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value
                 FUN_141276f80(&record);
                 return 1;
             }
+#endif  // !MS2_GMS2
         }
     }
     else if (_stricmp("onClickSearchInfo", szMethod) == 0)
@@ -829,7 +835,7 @@ void UIWorldMapDialog::GetBossIconTooltip(const Scaleform::GFx::FunctionHandler:
         CStringW strExtra;
         if (boss.m_8.size() > nMaxChannels)
         {
-            tooltip.SetWStringMember("extra", FUN_141b62980(0x71d, boss.m_8.size() - nMaxChannels));
+            tooltip.SetWStringMember("extra", FUN_141b62980(0x71d /*GMS2 0x737*/, boss.m_8.size() - nMaxChannels));
         }
     }
     else
@@ -1210,8 +1216,10 @@ void UIWorldMapDialog::FUN_141b58f80()
             int nType = FUN_14074b050(spQuest.operator->());
             if (TSingleton<CQuestMaskTable>::GetInstance()->CheckNpc(nNpcField, nNpc) == 0)
                 continue;
+#ifndef MS2_GMS2
             if (HasProperty(spQuest.operator->(), 3) != 0)
                 continue;
+#endif  // !MS2_GMS2
             if (pQuests->vfunc_1(nQuestId, nNpc) != 0)
             {
                 if ((unsigned short)spQuest->m_require.m_level > (unsigned short)pPlayer->vfunc_78())
@@ -1232,8 +1240,10 @@ void UIWorldMapDialog::FUN_141b58f80()
             int nType = FUN_14074b050(spQuest.operator->());
             if (TSingleton<CQuestMaskTable>::GetInstance()->CheckNpc(nNpcField, nNpc) == 0)
                 continue;
+#ifndef MS2_GMS2
             if (HasProperty(spQuest.operator->(), 3) != 0)
                 continue;
+#endif  // !MS2_GMS2
             if (pQuests->FUN_140746ba0(nQuestId, nNpc, 0) == 0)
             {
                 int nIcon = FUN_141b62a20<int>(nQuestId, 1, 2, 3, 4);
@@ -1973,8 +1983,10 @@ void UIWorldMapDialog::FUN_141b5d4b0(MS2Ptr<UIWorldMap::MapTile> spTile, ASObj* 
         pObj->SetIntMember("tracing", m_218);
         break;
     }
+#ifndef MS2_GMS2
     if (DAT_143ae0fb8 != 0)
         pObj->SetBoolMember("sealed", false);
+#endif  // !MS2_GMS2
 }
 
 // @0x141b5e160
@@ -2427,10 +2439,18 @@ void UIWorldMapDialog::CheckCashTaxi(int nFieldId, MyPC* pPlayer)
         FUN_140d73bc0(0x8f, 0, 0, CStringW(L""));
         return;
     }
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spFrom = CFieldDataCli::Find(FUN_141b69690());
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spFrom = CFieldData::FindField(FUN_141b69690(), 0);
+#endif  // !MS2_GMS2
     if (!spFrom)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spTo = CFieldDataCli::Find(m_190);
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spTo = CFieldData::FindField(m_190, 0);
+#endif  // !MS2_GMS2
     if (!spTo)
         return;
     if (spTo->IsCashTaxiDestinationAllowed() == 0)
@@ -2440,7 +2460,11 @@ void UIWorldMapDialog::CheckCashTaxi(int nFieldId, MyPC* pPlayer)
         return;
     }
     CStringW strError;
+#ifndef MS2_GMS2
     if (FUN_140a55d20(spTo.operator->(), &strError) == 0)
+#else   // MS2_GMS2
+    if (FUN_140a55d20(static_cast<CFieldDataCli*>(spTo.operator->()), &strError) == 0)
+#endif  // !MS2_GMS2
     {
         ShowMessageBox(CStringW(strError), 0, 0, CStringW(L""));
         return;

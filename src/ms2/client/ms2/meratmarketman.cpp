@@ -388,10 +388,12 @@ void CMeratMarketMan::OnMeretMarket(CInPacket& packet)
         OnSettleSettings(packet);
     else if (nOp == 0x1c)
         OnBlueprintPage(packet);
+#ifndef MS2_GMS2
     else if (nOp == 0x6e)
         OnHomeRefreshPacket(packet);
     else if (nOp == 0x72)
         OnRandomCouponPick(packet);
+#endif  // !MS2_GMS2
 }
 
 // Ask for the shop list of a sort kind (sub-opcode 0x65).
@@ -1643,47 +1645,49 @@ CStringW CMeratMarketMan::GetPurchaseErrorText(int nError, MS2Ptr<CPendingBuyBas
         return GetStringCommon(0x9e8);
     case 0x89:
         return GetStringCommon(0x9e9);
-    case 0x90:
+    case 0x90 /*GMS2 0x8f*/:
         return GetStringCommon(0x9ea);
-    case 0x92:
+    case 0x92 /*GMS2 0x91*/:
         return GetStringCommon(0x9eb);
-    case 0x94:
+    case 0x94 /*GMS2 0x93*/:
         return GetStringCommon(0x9ec);
-    case 0x95:
+    case 0x95 /*GMS2 0x94*/:
         return GetStringCommon(0x9ee);
-    case 0x97:
+    case 0x97 /*GMS2 0x96*/:
         return GetStringCommonByKey(L"s_meratmarket_error_result_buy_change_star_point");
     case 0x80:
         return GetStringCommon(0x9ef);
     case 0x6a:
         return GetStringCommon(0x9f0);
-    case 0x9d:
+    case 0x9d /*GMS2 0x9c*/:
         return GetStringCommon(0x9ed);
-    case 0xac:
+    case 0xac /*GMS2 0xa8*/:
         return GetStringCommon(0xa0f);
-    case 0x91:
+    case 0x91 /*GMS2 0x90*/:
         return GetStringCommonByKey(L"s_meratmarket_error_result_gift_own_product");
-    case 0x9f:
+    case 0x9f /*GMS2 0x9e*/:
         return GetStringCommonByKey(L"s_meratmarket_error_result_buy_sold_out_limitedbundle");
+#ifndef MS2_GMS2
     case 0xa1:
         return GetStringCommonByKey(L"s_meratmarket_error_result_buy_sold_out_changeable");
-    case 0xab:
+#endif  // !MS2_GMS2
+    case 0xab /*GMS2 0xa7*/:
         return GetStringCommonByKey(L"s_meratmarket_error_result_buy_ing");
-    case 0xb1:
+    case 0xb1 /*GMS2 0xad*/:
         return GetStringCommonByKey(L"s_meratmarket_error_result_buy_achieve_complete");
-    case 0xb2:
+    case 0xb2 /*GMS2 0xae*/:
         return GetStringCommon(0x9f0);
-    case 0xb3:
+    case 0xb3 /*GMS2 0xaf*/:
         return GetStringCommon(0xa6e);
-    case 0xa6:
+    case 0xa6 /*GMS2 0xa2*/:
         return GetStringCommon(0xa47);
-    case 0xa8:
-    case 0xa9:
+    case 0xa8 /*GMS2 0xa4*/:
+    case 0xa9 /*GMS2 0xa5*/:
         return GetStringCommon(0xa48);
-    case 0xa4:
-    case 0xa5:
+    case 0xa4 /*GMS2 0xa0*/:
+    case 0xa5 /*GMS2 0xa1*/:
         return GetStringCommonByKey(L"s_meratmarket_error_result_gift_cannot");
-    case 0xb4:
+    case 0xb4 /*GMS2 0xb0*/:
         {
             MS2Ptr<CMeratMarketBuy> spMarketBuy(dynamic_cast<CMeratMarketBuy*>(spBuy.get()));
             if (spMarketBuy.get()) {
@@ -1693,36 +1697,38 @@ CStringW CMeratMarketMan::GetPurchaseErrorText(int nError, MS2Ptr<CPendingBuyBas
             }
         }
         return GetStringCommonByKey(L"s_meratmarket_error_buy_limit_level");
-    case 0xb5:
+    case 0xb5 /*GMS2 0xb1*/:
         return GetStringCommonByKey(L"s_meratmarket_error_buy_limit_job");
-    case 0xb6:
+    case 0xb6 /*GMS2 0xb2*/:
         return FUN_14028dee0<int, CStringW>(0x688, *reinterpret_cast<Common::Constants::Value<int>*>(&((class Unk_MmConfig*)GetClientConstants())->m_pcBangLevel)->Get(), BlockFormat(0x5a7));
-    case 0xb7:
+    case 0xb7 /*GMS2 0xb3*/:
         return GetStringCommonByKey(L"s_meratmarket_error_buy_not_pcbang");
-    case 0xb8:
+    case 0xb8 /*GMS2 0xb4*/:
         return GetStringCommonByKey(L"s_meratmarket_error_buy_low_pcbang_level");
-    case 0xbc:
+    case 0xbc /*GMS2 0xb8*/:
         return GetStringCommonByKey(L"s_meratmarket_error_buy_shutdown");
     case 0x87:
         return GetStringCommonByKey(L"s_meratmarket_error_buy_invalid_price_type");
-    case 0xbd: {
+    case 0xbd /*GMS2 0xb9*/: {
         int nLevel = GetBuyLimitCharLevelGoal();
         return FUN_14028dfa0<int>(L"s_meratmarket_error_ugc_buy_limit_achieve_account_char_level", nLevel);
     }
-    case 0xbe: {
+    case 0xbe /*GMS2 0xba*/: {
         int nLevel = GetBuyLimitAdLevelGoal();
         return FUN_14028dfa0<int>(L"s_meratmarket_error_ugc_buy_limit_achieve_account_ad_level", nLevel);
     }
-    case 0xbf:
+    case 0xbf /*GMS2 0xbb*/:
         return FUN_14028dfa0<int>(L"s_meratmarket_error_ugc_buy_limit_product_buy_count", m_n1c0);
-    case 0xc3:
+    case 0xc3 /*GMS2 0xbf*/:
         return GetStringCommonByKey(L"s_meratmarket_error_country_limit");
+#ifndef MS2_GMS2
     case 0xa2:
         return GetStringCommonByKey(L"s_meratmarket_error_random_payback_not_exist");
     case 0xa3:
         return GetStringCommonByKey(L"s_meratmarket_error_random_coupon_not_exist");
     case 0xad:
         return GetStringCommonByKey(L"s_ban_check_err_all_word");
+#endif  // !MS2_GMS2
     default:
         // The exe formats the code through its error enum (the parameter itself, not a copy).
         return FormatStringId(0x9f2, *(Unk_MmErrorCode*)&nError);
@@ -2072,11 +2078,17 @@ void CMeratMarketMan::OnMainPageProducts(CInPacket& packet)
 // @0x140d5bd10
 void CMeratMarketMan::ReadHomePage(CInPacket& packet)
 {
+#ifndef MS2_GMS2
     ClearLists();
     ReadHomeProductGroup(packet);
     ReadHomeProductGroup(packet);
     ReadHomeProductGroup(packet);
     unsigned int nUnused = packet.ReadUInt8();
+#else   // MS2_GMS2
+    // no product groups: the page is one list like a category page
+    unsigned int nUnused = packet.ReadUInt8();
+    ClearLists();
+#endif  // !MS2_GMS2
     int nCount = packet.ReadUInt8();
     for (int i = 0; i < nCount; i++) {
         int bExist = packet.ReadUInt8();
@@ -2831,18 +2843,18 @@ void CMeratMarketMan::OnErrorReply(CInPacket& packet)
         TSingleton<CUIService>::GetInstance()->FUN_141add1f0();
         break;
     case 0x7c:
-        FUN_140d61af0(0xa0c, 1, 1, nError);
+        FUN_140d61af0(0xa0c /*GMS2 0xa2b*/, 1, 1, nError);
         break;
     case 0x68:
-        FUN_140d61af0(0xa0c, 1, 1, nError);
+        FUN_140d61af0(0xa0c /*GMS2 0xa2b*/, 1, 1, nError);
         break;
     case 0x6a:
         FUN_141275260(0x88, 1, 1);
         break;
-    case 0x99:
+    case 0x99 /*GMS2 0x98*/:
         FUN_140d73bc0(0x9f1, 0, 0, CStringW(L""));
         break;
-    case 0x98:
+    case 0x98 /*GMS2 0x97*/:
         FUN_140d73bc0(0xa3f, 0, 0, CStringW(L""));
         break;
     case 0x7d:
@@ -2854,13 +2866,13 @@ void CMeratMarketMan::OnErrorReply(CInPacket& packet)
     case 0x77:
         FUN_140d73bc0(0xa0e, 0, 0, CStringW(L""));
         break;
-    case 0x8e:
+    case 0x8e /*GMS2 0x8d*/:
         FUN_140d73bc0(0xa0d, 0, 0, CStringW(L""));
         break;
-    case 0x8f:
+    case 0x8f /*GMS2 0x8e*/:
         FUN_140d73bc0(0xa0d, 0, 0, CStringW(L""));
         break;
-    case 0x8d:
+    case 0x8d /*GMS2 0x8c*/:
         FUN_140d73bc0(0x444, 0, 0, CStringW(L""));
         break;
     case 0x8a:
@@ -2873,20 +2885,22 @@ void CMeratMarketMan::OnErrorReply(CInPacket& packet)
         FUN_140d73bc0(0xa0a, 0, 0, CStringW(L""));
         break;
     }
+#ifndef MS2_GMS2
     case 0x8c:
         FUN_140d73bc0(0xa0b, 0, 0, CStringW(L""));
         break;
+#endif  // !MS2_GMS2
     case 0x79:
         ShowMessageBox(FormatStringId(0xa29, 100), 0, 0, CStringW(L""));
         break;
-    case 0x9a:
-    case 0xb9:
+    case 0x9a /*GMS2 0x99*/:
+    case 0xb9 /*GMS2 0xb5*/:
         FUN_140d73bc0(0xa07, 0, 0, CStringW(L""));
         break;
-    case 0x9b:
+    case 0x9b /*GMS2 0x9a*/:
         FUN_140d73bc0(0xa08, 0, 0, CStringW(L""));
         break;
-    case 0xad:
+    case 0xad /*GMS2 0xa9*/:
         if (error.m_n30 == 1) {
             UIBlueprintMarketDialog* pBlueprint =
                 Unk_MmGetDialogOf<UIBlueprintMarketDialog>();
@@ -2900,18 +2914,18 @@ void CMeratMarketMan::OnErrorReply(CInPacket& packet)
         }
         FUN_140d73bc0(0x8b7, 0, 0, CStringW(L""));
         break;
-    case 0xaa: {
+    case 0xaa /*GMS2 0xa6*/: {
         CStringW strKey(L"s_meratmarket_error_search_ing");
         ShowSystemNotice(GetStringCommonByKey(strKey), 1, 1);
     }
         break;
-    case 0xb6:
+    case 0xb6 /*GMS2 0xb2*/:
         ShowSystemNotice(FUN_14028dee0<int, CStringW>(0x688, *reinterpret_cast<Common::Constants::Value<int>*>(&((class Unk_MmConfig*)GetClientConstants())->m_pcBangLevel)->Get(), BlockFormat(0x5a7)), 1, 1);
         break;
-    case 0xbc:
+    case 0xbc /*GMS2 0xb8*/:
         break;
     default:
-        FUN_140d61af0(0xa0c, 1, 1, nError);
+        FUN_140d61af0(0xa0c /*GMS2 0xa2b*/, 1, 1, nError);
         break;
     }
     m_n2a0 = 0;

@@ -141,9 +141,13 @@ UIGameOptionDialog::UIGameOptionDialog()
         m_mapPages.SetAt(12, new CGameOptionInputDefault(12, nOrder++));
     m_mapPages.SetAt(13, new CGameOptionInputDefault(13, nOrder++));
     m_mapPages.SetAt(14, new CGameOptionLanguage(14, nOrder++));
+#ifndef MS2_GMS2
     m_mapPages.SetAt(16, new CGameOptionAccount(16, nOrder++));
     if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x117) == 1)
         m_mapPages.SetAt(15, new CGameOptionPersonalInfoAgreement(15, nOrder++));
+#else   // MS2_GMS2
+    m_mapPages.SetAt(15, new CGameOptionAccount(15, nOrder++));
+#endif  // !MS2_GMS2
 }
 
 // @0x141942810
@@ -575,7 +579,7 @@ MS2Ptr<CBaseOption> UIGameOptionDialog::GetPageByIndex(int nIndex)
 // @0x141944590
 void UIGameOptionDialog::FUN_141944590(int n)
 {
-    RemovePage(0x10, n);
+    RemovePage(0x10 /*GMS2 0xf*/, n);
 }
 
 // @0x1419445c0

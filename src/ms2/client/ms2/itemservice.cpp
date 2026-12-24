@@ -240,7 +240,7 @@ MS2Ptr<CEquipItem> CItemService::CreateEquipItem(CItem* pItem, PC* pPC, __int64 
                                                         const_cast<ModelGroup*>(pGroup), const_cast<ModelPart*>(pPart)));
                 if (!spModel->vfunc_4(strPath))
                 {
-                    Unk_FileLog(GetLogString(), 1, 0x13, L"nif \xd30c\xc77c\xc744 \xc77d\xc744 \xc218 \xc5c6\xc2b5\xb2c8\xb2e4" L"EquipItem1 [{0}]",
+                    Unk_FileLog(GetLogString(), 1, 0x13, L"nif \xd30c\xc77c\xc744 \xc77d\xc744 \xc218 \xc5c6\xc2b5\xb2c8\xb2e4" L"EquipItem1 [{0}]" /*GMS2 "[{0}]"*/,
                         IsModel(spModel.get())->FUN_141201780().c_str());
                     return MS2Ptr<CEquipItem>(0);
                 }
@@ -267,14 +267,14 @@ MS2Ptr<CEquipItem> CItemService::CreateEquipItem(CItem* pItem, PC* pPC, __int64 
                 {
                     if (!FUN_141565a20(spModel.get(), strPath, spRoot))
                     {
-                        Unk_FileLog(GetLogString(), 1, 0x13, L"nif \xd30c\xc77c\xc744 \xc77d\xc744 \xc218 \xc5c6\xc2b5\xb2c8\xb2e4" L"EquipItem2 [{0}]",
+                        Unk_FileLog(GetLogString(), 1, 0x13, L"nif \xd30c\xc77c\xc744 \xc77d\xc744 \xc218 \xc5c6\xc2b5\xb2c8\xb2e4" L"EquipItem2 [{0}]" /*GMS2 "[{0}]"*/,
                             IsModel(spModel.get())->FUN_141201780().c_str());
                         return MS2Ptr<CEquipItem>(0);
                     }
                 }
                 else if (!spModel->vfunc_4(strPath))
                 {
-                    Unk_FileLog(GetLogString(), 1, 0x13, L"nif \xd30c\xc77c\xc744 \xc77d\xc744 \xc218 \xc5c6\xc2b5\xb2c8\xb2e4" L"EquipItem3 [{0}]",
+                    Unk_FileLog(GetLogString(), 1, 0x13, L"nif \xd30c\xc77c\xc744 \xc77d\xc744 \xc218 \xc5c6\xc2b5\xb2c8\xb2e4" L"EquipItem3 [{0}]" /*GMS2 "[{0}]"*/,
                         IsModel(spModel.get())->FUN_141201780().c_str());
                     return MS2Ptr<CEquipItem>(0);
                 }

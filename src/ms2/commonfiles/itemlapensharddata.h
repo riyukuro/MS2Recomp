@@ -25,7 +25,9 @@ class CItemLapenshardData : public CPtred
 public:
     CItemLapenshardData();                  // 0x1405b4080
     virtual ~CItemLapenshardData();         // 0x1405b4170
+#ifndef MS2_GMS2
     MS2SvrPtr<CIngredientContainer> GetIngredients(int nScale);   // 0x1405b41b0 the ingredients, money scaled by nScale
+#endif  // !MS2_GMS2
 
     int m_nGroup;                           // +0x18 "LapenGroupID"
     unsigned short m_nLevel;                // +0x1c "LapenLevel"

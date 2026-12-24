@@ -19,6 +19,10 @@
 #include "logstring.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
 class Unk_BanLogger {
 public:
     template<class T> void Write(void* a,void* b,int flags,const wchar_t* format,const T& value) {

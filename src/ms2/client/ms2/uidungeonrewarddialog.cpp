@@ -40,6 +40,11 @@
 #include "ms2/placeholder/wcformat.h"
 #include "ms2/placeholder/packethandlermanager.h"  // C3: PacketHandlerManager::RegisterHandler/UnregisterHandler
 #include "ms2/client/ms2/uirenderview.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uidungeonclosingphotodialog.h"
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/os.h"
 
 #ifdef MS2_GMS2
@@ -95,10 +100,29 @@ class Unk_ModelViewCamera   // uimodelview.h's camera preset (0x30), unit-local 
 { public:
     Unk_ModelViewCamera(); void ApplyCharCamera();
     efd::Point3 eye, target;
+#ifndef MS2_GMS2
     float f18, f1c, f20;
     int n24, n28, n2c;
+#else   // MS2_GMS2
+    float f18, f1c, f20, f24;
+    int n28, n2c;
+#endif  // !MS2_GMS2
 };
 typedef Unk_ModelViewCamera Unk_PetBoxCameraData; MS2_CHECK_SIZE(Unk_ModelViewCamera, 0x30);
+
+#ifdef MS2_GMS2
+// The camera preset is set up in place in the global client.
+__forceinline Unk_ModelViewCamera::Unk_ModelViewCamera()
+    : eye(NiPoint3::ZERO), target(NiPoint3::ZERO)
+{
+    f18 = 0.0f;
+    f1c = 0.0f;
+    f20 = 0.0f;
+    f24 = 0.0f;
+    n28 = 1;
+    n2c = 0;
+}
+#endif  // MS2_GMS2
 // C3: Unk_ModelViewCamera::ApplyCharCamera (uimodelview.h, 0x141b48530) is declared in the camera class above
 class ClonePC { public: void FUN_1410885b0(bool b); };   // C3: member view (clonepc.h)
 class PC { public: class Unk_MyPCEquip* GetGemEquip(); int GetSubJob(); };   // C3: member view (pc.cpp)
@@ -306,6 +330,10 @@ MS2_REPLACE_METHOD(0x140E262C0, AScript, FUN_140e262c0, 148, 0x7E9B9EE2);
 // @0x140e20ae0
 UIDungeonRewardDialog::UIDungeonRewardDialog() {
  ResetState(); m_268="DungeonReward_gainItems"; m_2c=0x1b;
+
+#ifdef MS2_GMS2
+ SetFlag(1,1);
+#endif  // MS2_GMS2
  ((class PacketHandlerManager*)GetPacketHandlerManager())->RegisterHandler(0x1b,Delegate<void(CInPacket&)>(this,&UIDungeonRewardDialog::OnPacket));
 }
 // @0x140e20da0
@@ -390,9 +418,9 @@ void UIDungeonRewardDialog::vfunc_25(void* p1,TPtr<Unk_UISwfEntity_25> p2,void* 
  data.target+=actor->vfunc_18();data.eye+=data.target;reinterpret_cast<Unk_RewardCamera*>(reinterpret_cast<UIAvatarBase*>(m_avatar.operator->())->GetView().operator->())->vfunc_13(data);
  switch(m_type) {case 1:case 4:
  if(m_win)reinterpret_cast<UIAvatarPC*>(m_avatar.operator->())->FUN_1418bc790(14,85);
- else if(reinterpret_cast<std::vector<unsigned int>*>(static_cast<char*>(((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())))+0xe7e0)->size()>0) {
- int index=GetRandomRange(static_cast<int>(reinterpret_cast<std::vector<unsigned int>*>(static_cast<char*>(((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())))+0xe7e0)->size()),0);
- reinterpret_cast<UIAvatarPC*>(m_avatar.operator->())->FUN_1418bce80((*reinterpret_cast<std::vector<int>*>(static_cast<char*>(((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())))+0xe7e0))[index]);
+ else if(reinterpret_cast<std::vector<unsigned int>*>(static_cast<char*>(((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())))+0xe7e0 /*GMS2 0xeb40*/)->size()>0) {
+ int index=GetRandomRange(static_cast<int>(reinterpret_cast<std::vector<unsigned int>*>(static_cast<char*>(((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())))+0xe7e0 /*GMS2 0xeb40*/)->size()),0);
+ reinterpret_cast<UIAvatarPC*>(m_avatar.operator->())->FUN_1418bce80((*reinterpret_cast<std::vector<int>*>(static_cast<char*>(((void*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())))+0xe7e0 /*GMS2 0xeb40*/))[index]);
  }
  break; }
 }
@@ -596,8 +624,17 @@ void UIDungeonRewardDialog::OnRewardPacket(CInPacket& packet) {
    }
   }
  }
+#ifndef MS2_GMS2
  if(m_win) PlaySystemSound(DAT_143ac5988, "");
  FUN_140e22820(); FUN_140e22d70(); FUN_141924680();
+#else   // MS2_GMS2
+ FUN_140e22820(); FUN_140e22d70();
+ // not while the closing photo runs or is open; without its window the reward window stays closed
+ MS2Ptr<UIObject> object=TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)0x4f1c);
+ if(!object) return;
+ UIDungeonClosingPhotoDialog* photo=dynamic_cast<UIDungeonClosingPhotoDialog*>(object.get());
+ if(photo!=0 && !photo->FUN_140e0ea40()) FUN_141924680();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140E22210, UIDungeonRewardDialog, OnRewardPacket, 896, 0x03E608C4);
 

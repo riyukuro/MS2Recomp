@@ -31,6 +31,7 @@ template <class T> void Unk_AdditionalLog(class CLogString*, int, int, const wch
 class Unk_CommonLog;
 template <class A, class B> void Unk_BurningLevelupLog(class Unk_CommonLog*, int, int, const wchar_t*, const A&, const B&);   // C3: was FUN_1403d7960
 
+#ifndef MS2_GMS2
 // @0x1407ad240
 SetItemInfo::SetItemInfo() : m_nId(0), m_bShowEffect(false), m_bDisableTooltip(false)
 {
@@ -189,3 +190,75 @@ CStringA SetItemInfo::GetGroundAttribute(unsigned nCount)
 }
 MS2_REPLACE_METHOD(0x1407ADAA0, SetItemInfo, GetGroundAttribute, 252, 0x7C8F1E49);
 
+#else   // MS2_GMS2
+int XmlGetBool(class TiXmlElement*, char const*, int&);
+
+SetItemInfo::SetItemInfo()
+    : m_nId(0), m_nOptionId(0), m_nOnlyEquipShowTooltip(0), m_bShowEffect(false), m_bDisableTooltip(false)
+{
+}
+
+bool SetItemInfo::Load(TiXmlElement* pNode)
+{
+    XmlGetAttr(pNode, "id", m_nId);
+    XmlGetAttr(pNode, "optionID", m_nOptionId);
+    XmlGetBool(pNode, "onlyEquipItemShowTooltip", m_nOnlyEquipShowTooltip);
+    XmlQuery(pNode, "showEffectIfItsSetItemMotion", m_bShowEffect);
+    XmlQuery(pNode, "isDisableTooltip", m_bDisableTooltip);
+    return Check();
+}
+
+// @gms 0x14044e760 ?Check@SetItemInfo@@QEAA_NXZ
+bool SetItemInfo::Check()
+{
+    if (m_nId == 0)
+    {
+        // "the value is 0."
+        gms2_WriteLog(GetLogString(), 1, 0x13, L"\uac12\uc774 0 \uc785\ub2c8\ub2e4.Set ItemData SetID is NULL", fmt::ArgList());
+        return false;
+    }
+    if (m_nOptionId == 0)
+    {
+        Unk_BurningLevelupLog<unsigned, unsigned>(reinterpret_cast<Unk_CommonLog*>(GetLogString()), 1, 0x13,
+                      L"\uac12\uc774 0 \uc785\ub2c8\ub2e4.Set ItemData setID = {0}, optionID = {1}", m_nId, m_nOptionId);
+        return false;
+    }
+    return true;
+}
+
+// @gms 0x14044e7f0 ?GetId@SetItemInfo@@QEAAIXZ
+unsigned SetItemInfo::GetId()
+{
+    return m_nId;
+}
+
+// @gms 0x14044e800 ?GetOptionId@SetItemInfo@@QEAAIXZ
+unsigned SetItemInfo::GetOptionId()
+{
+    return m_nOptionId;
+}
+
+// @gms 0x14044e810 ?HasItem@SetItemInfo@@QEBAHI@Z
+int SetItemInfo::HasItem(unsigned nItemId) const
+{
+    return m_items.find(nItemId) != m_items.end();
+}
+
+// @gms 0x14044e860 ?IsOnlyEquipShowTooltip@SetItemInfo@@QEAAHXZ
+int SetItemInfo::IsOnlyEquipShowTooltip()
+{
+    return m_nOnlyEquipShowTooltip;
+}
+
+// @gms 0x14044e870 ?IsShowEffect@SetItemInfo@@QEAA_NXZ
+bool SetItemInfo::IsShowEffect()
+{
+    return m_bShowEffect;
+}
+
+// @gms 0x14044e880 ?IsDisableTooltip@SetItemInfo@@QEAA_NXZ
+bool SetItemInfo::IsDisableTooltip()
+{
+    return m_bDisableTooltip;
+}
+#endif  // !MS2_GMS2

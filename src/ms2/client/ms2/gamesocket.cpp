@@ -229,7 +229,11 @@ class Unk_140d86260 { public:
 };
 class IClientPlatform* GetClientPlatform();   // C3: was void* FUN_140d86260()
 struct Unk_SPDC {
+#ifndef MS2_GMS2
     Unk_SPDC():zero(0),version(0),locale(0),key(0),flag(0) {}
+#else   // MS2_GMS2
+    Unk_SPDC() { *reinterpret_cast<__int64*>(&zero) = 0; locale = 0; key = 0; flag = 0; }
+#endif  // !MS2_GMS2
     void ReadFrom(CInputStream*);
     int zero,version,locale,key; bool flag;
 };
@@ -248,6 +252,21 @@ CGameSocket::CGameSocket():m_packets(10),m_receiveQueue(10),m_sendQueue(10),m_lo
 }
 // @0x141264960
 CGameSocket::~CGameSocket() { Close(); }
+
+#ifdef MS2_GMS2
+// Two values one after the other: they share one temporary.
+template <typename A, typename B> inline CString Unk_SocketFormat2(const char* format, const A& a, const B& b)
+{
+    fmt::internal::ArgArray<2>::Type values;
+    values[0] = fmt::internal::MakeValue<fmt::BasicFormatter<char> >(a);
+    values[1] = fmt::internal::MakeValue<fmt::BasicFormatter<char> >(b);
+    return Unk_SocketFormat(format, fmt::ArgList(fmt::internal::make_type(a, b), values));
+}
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+// Not exact: the image releases the lock separately in two places.
+#endif  // MS2_GMS2
 // @0x141264a70
 void CGameSocket::vfunc_1(CSimpleSocket*,int error)
 {
@@ -261,13 +280,20 @@ void CGameSocket::vfunc_1(CSimpleSocket*,int error)
             if(m_specialConnect) {
                 int result=-1,last=-1; char buffer[1024];
                 for(int i=0;i<50;++i) { Sleep(100); result=recv(m_socket,buffer,0,MSG_PEEK);  /* exe: len 0, flags 2 (peek); a consuming recv ate the server hello and stalled login */ if(result==-1 && (last=WSAGetLastError())==WSAEWOULDBLOCK) continue; break; }
+#ifndef MS2_GMS2
                 if(result==-1) {
                     if(last==WSAECONNRESET || last==WSAECONNABORTED) { PostMessageA(((efd::Win32PlatformService*)FUN_140aadf80())->GetWindowRef(),0x46a,0,0); return; }
                     else { ((class Unk_140d86260*)((void*)GetClientPlatform()))->vfunc_31(m_host,m_port,error); FUN_141266500(error); return; }
                 }
+#else   // MS2_GMS2
+                if(result==-1) {
+                    if(last!=WSAECONNRESET && last!=WSAECONNABORTED) { ((class Unk_140d86260*)((void*)GetClientPlatform()))->vfunc_31(m_host,m_port,error); FUN_141266500(error); return; }
+                    PostMessageA(((efd::Win32PlatformService*)FUN_140aadf80())->GetWindowRef(),0x46a,0,0); return;
+                }
+#endif  // !MS2_GMS2
             }
             m_state=Unk_SocketState::Connected;
-            CString text=Unk_SocketFormat("Socket Connected {0} {1}",m_host,m_port);
+            CString text=Unk_SocketFormat /*GMS2 Unk_SocketFormat2*/("Socket Connected {0} {1}",m_host,m_port);
             Unk_AdditionalLog(GetLogString(),12,19,FUN_14016a730(text,0));
         } else { ((class Unk_140d86260*)((void*)GetClientPlatform()))->vfunc_31(m_host,m_port,error); FUN_141266500(error); }
     }
@@ -390,6 +416,10 @@ void CGameSocket::SendPacket(COutPacket& packet)
     } else m_out->FUN_140208960(this,packet);
 }
 MS2_REPLACE_METHOD(0x141265990, CGameSocket, SendPacket, 330, 0x4BA90009);
+
+#ifdef MS2_GMS2
+// Not exact: the image keeps the address of the receive queue in a register and the packet state on the stack.
+#endif  // MS2_GMS2
 // MS2-FUNCTIONAL: equivalent control flow; local temporaries and cleanup code differ.
 // @0x141265ae0
 void CGameSocket::ProcessPacket()
@@ -404,14 +434,18 @@ void CGameSocket::ProcessPacket()
         if(Unk_LockGuard guard = m_lock) {} else {
 #endif  // !MS2_GMS2
             while(!m_receiveQueue.IsEmpty() && !stopped) {
-                Unk_BufferPtr buffer(m_receiveQueue.GetHead());
+
+#ifdef MS2_GMS2
+                ATL::CAtlList<Unk_BufferPtr>& queue = m_receiveQueue;
+#endif  // MS2_GMS2
+                Unk_BufferPtr buffer(m_receiveQueue.GetHead /*GMS2 queue.GetHead*/());
                 while(buffer.get()!=0 && !stopped) {
                     Unk_InPtr packet=m_packets.IsEmpty() ? Unk_InPtr(0) : Unk_InPtr(m_packets.GetHead());
                     if(packet==NULL) { packet=Unk_SocketNew(0); m_packets.AddTail(packet); }
                     struct { int state; int sequence; } framing;
-                    int state=packet->FUN_14070ff00(&buffer,&framing.state,0);
-                    if(buffer.get()!=0) m_receiveQueue.SetAt(m_receiveQueue.GetHeadPosition(),buffer);
-                    else m_receiveQueue.RemoveHeadNoReturn();
+                    int state /*GMS2 nUnused, state*/=packet->FUN_14070ff00(&buffer,&framing.state,0);
+                    if(buffer.get()!=0) m_receiveQueue.SetAt /*GMS2 queue.SetAt*/(m_receiveQueue.GetHeadPosition /*GMS2 queue.GetHeadPosition*/(),buffer);
+                    else m_receiveQueue.RemoveHeadNoReturn /*GMS2 queue.RemoveHeadNoReturn*/();
                     if(state==2) {
                         m_packets.RemoveHeadNoReturn(); Unk_RandomStep((int*)(&m_receiveKey));
                         unsigned key=m_receiveKey;
@@ -422,10 +456,10 @@ void CGameSocket::ProcessPacket()
                             int op=packet->GetOpcode();
                             if(op==1) { Unk_SPDC response; ((class Unk_SPDC&)(response)).ReadFrom(&static_cast<class CInputStream&>(*packet)); ((class CNetworkService*)(void*)(((void*)GetNetworkService())))->FUN_14153a1d0(response.version, response.locale); ((class CNetworkService*)(void*)(((void*)GetNetworkService())))->SetConnectionState(response.key); }
                             else if(op==7) m_sequence=packet->ReadInt32();
-                            else if(op==8) { int sequence=packet->ReadInt32(); framing.sequence=packet->ReadInt32(); m_sequence=sequence; }
+                            else if(op==8) { int sequence=packet->ReadInt32(); framing.sequence /*GMS2 nUnused*/=packet->ReadInt32(); m_sequence=sequence; }
                             ready.AddTail(packet);
                             if(packet->FUN_141269940(m_receiveKey)!=0x9dd /*GMS2 0xc*/) stopped=1;
-                            buffer=m_receiveQueue.IsEmpty() ? Unk_BufferPtr(0) : Unk_BufferPtr(m_receiveQueue.GetHead());
+                            buffer=m_receiveQueue.IsEmpty() ? Unk_BufferPtr(0) : Unk_BufferPtr(m_receiveQueue.GetHead /*GMS2 queue.GetHead*/());
                         }
                     }
                 }

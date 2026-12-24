@@ -22,7 +22,17 @@
 
 // ---- out-of-unit callees (bound to the exe by name) ----
 ecr::SceneGraphService* FUN_1413f98b0();                        // the scene graph service
+#ifndef MS2_GMS2
 ecr::RenderService* FUN_1413fb7a0();                            // the render service
+#else   // MS2_GMS2
+#include <efd/ServiceManager.h>
+class Unk_ServiceManager;
+Unk_ServiceManager* GetServiceManager();
+__forceinline ecr::RenderService* FUN_1413fb7a0()
+{
+    return reinterpret_cast<efd::ServiceManager*>(GetServiceManager())->GetSystemServiceAs<ecr::RenderService>();
+}
+#endif  // !MS2_GMS2
 class NiDX9TextureData   // C3: member view for the former free stand-ins
 {
 public:

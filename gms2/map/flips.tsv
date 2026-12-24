@@ -25,7 +25,7 @@
 ?\interactobjectdata.cpp	CCacheData__dtor	hide
 ?\invenslot.cpp	CItem__GetData	hide
 ?\itemcustomizecontroller.cpp#2	CItem__GetItemId	hide
-?\itemcustomizecontroller_2.cpp	CItem__GetItemId	hide
+?\itemcustomizecontroller.cpp#2	CItem__GetItemId	hide
 ?\itemdatatable.cpp	Scaleform__SFstricmp	hide
 ?\itempreview.cpp	CItem__GetData	hide
 ?\itemsocketsystemutil.cpp	CItem__GetData	hide
@@ -50,7 +50,7 @@
 ?\stateidle.cpp	Timer__IsExpired	hide
 ?\statesummon.cpp	GameObject__GetObjectId	hide
 ?\statuseffectparam.cpp	IsNearlyEqual	hide
-?\storeslot.cpp	CItem__GetData	hide
+client\ms2\storeslot.cpp	CItem__GetData	hide
 ?\tabcontentspetcollect.cpp	AScript__SetWStringMember	hide
 ?\triggeractioncli.cpp	CameraMgr__FUN_140aed720	hide
 ?\triggeractioncli.cpp	CameraMgr__GetTargetMode	hide

@@ -270,6 +270,25 @@ SystemSoundProperty::SystemSoundProperty()
 {
 }
 
+
+#ifdef MS2_GMS2
+// The split of a sound list, in place: the global client calls Unk_SplitA for the outer list and holds its steps at the inner one.
+static __forceinline CStringA Unk_SoundToken(const CStringA& str)
+{
+    return CStringA(str);
+}
+static __forceinline void Unk_SplitHere(CStringA& str, ATL::CAtlArray<CStringA>* pOut, const char* pszSep)
+{
+    int nPos = 0;
+    CStringA strToken = str.Tokenize(pszSep, nPos);
+    while (!strToken.IsEmpty())
+    {
+        pOut->Add(Unk_SoundToken(strToken));
+        strToken = str.Tokenize(pszSep, nPos);
+    }
+}
+
+#endif  // MS2_GMS2
 // MS2-FUNCTIONAL: bytes differ from the exe (local/temporary slot layout, SEH state numbering); behaviour equivalent
 // @0x141790ae0
 void SystemSoundProperty::Load(TiXmlElement* pElem)
@@ -289,7 +308,7 @@ void SystemSoundProperty::Load(TiXmlElement* pElem)
         {
             CString strJob(jobs[i]);
             ATL::CAtlArray<CString> parts;
-            Unk_SplitA(const_cast<CStringA&>(strJob), (ATL::CAtlArray<CStringA>*)&(parts), ":");
+            Unk_SplitA /*GMS2 Unk_SplitHere*/(const_cast<CStringA&>(strJob), (ATL::CAtlArray<CStringA>*)&(parts), ":");
             if (parts.GetCount() != 2)
                 continue;
             int nJob = atoi(FUN_1401c0cc0(&parts, 0));
@@ -380,7 +399,7 @@ void TriggerVoiceProperty::Load(TiXmlElement* pElem)
             if (XmlQuery((class TiXmlElement*)(pElem), strKey, strNames) != 0)
                 continue;
             ATL::CAtlArray<CString> names;
-            Unk_SplitA(const_cast<CStringA&>(strNames), (ATL::CAtlArray<CStringA>*)&(names), ",");
+            Unk_SplitA /*GMS2 Unk_SplitHere*/(const_cast<CStringA&>(strNames), (ATL::CAtlArray<CStringA>*)&(names), ",");
             Unk_SoundNameArrayPtr spNames;
             spNames = Unk_FieldNewTag(0);
             spNames->Copy(names);
@@ -472,7 +491,7 @@ unsigned SoundPropertyMgr::Load()
     pCache->SetPath(strPath);
     {
         CachePtr spCache(pCache);
-        m_cacheFiles.push_front(static_cast<CachePtr&&>(spCache));
+        m_cacheFiles.push_front /*GMS2 m_cacheFiles.push_back*/(static_cast<CachePtr&&>(spCache));
     }
     strPath = GetXmlPath("Table", "systemSound.xml");
     bOk = LoadSystemSound(strPath) & bOk;
@@ -480,7 +499,7 @@ unsigned SoundPropertyMgr::Load()
     pCache->SetPath(strPath);
     {
         CachePtr spCache(pCache);
-        m_cacheFiles.push_front(static_cast<CachePtr&&>(spCache));
+        m_cacheFiles.push_front /*GMS2 m_cacheFiles.push_back*/(static_cast<CachePtr&&>(spCache));
     }
     strPath = GetXmlPath("Table", "pitchSound.xml");
     bOk = LoadPitchSound(strPath) & bOk;
@@ -488,7 +507,7 @@ unsigned SoundPropertyMgr::Load()
     pCache->SetPath(strPath);
     {
         CachePtr spCache(pCache);
-        m_cacheFiles.push_front(static_cast<CachePtr&&>(spCache));
+        m_cacheFiles.push_front /*GMS2 m_cacheFiles.push_back*/(static_cast<CachePtr&&>(spCache));
     }
     strPath = GetXmlPath("Table", "EventSound.xml");
     bOk = LoadEventSound(strPath) & bOk;
@@ -496,7 +515,7 @@ unsigned SoundPropertyMgr::Load()
     pCache->SetPath(strPath);
     {
         CachePtr spCache(pCache);
-        m_cacheFiles.push_front(static_cast<CachePtr&&>(spCache));
+        m_cacheFiles.push_front /*GMS2 m_cacheFiles.push_back*/(static_cast<CachePtr&&>(spCache));
     }
     strPath = GetXmlPath("Table", "TriggerVoice.xml");
     bOk = LoadTriggerVoice(strPath) & bOk;
@@ -504,7 +523,7 @@ unsigned SoundPropertyMgr::Load()
     pCache->SetPath(strPath);
     {
         CachePtr spCache(pCache);
-        m_cacheFiles.push_front(static_cast<CachePtr&&>(spCache));
+        m_cacheFiles.push_front /*GMS2 m_cacheFiles.push_back*/(static_cast<CachePtr&&>(spCache));
     }
     SetInit(true);
     return bOk;
@@ -745,6 +764,7 @@ void SoundPropertyMgr::Reload()
 // @0x141793450
 void SoundPropertyMgr::ReloadIfChanged()
 {
+#ifndef MS2_GMS2
     bool bChanged = false;
     for (std::list<CachePtr>::iterator it = m_cacheFiles.begin(); it != m_cacheFiles.end(); ++it)
     {
@@ -756,6 +776,7 @@ void SoundPropertyMgr::ReloadIfChanged()
     }
     if (bChanged)
         Reload();
+#endif  // !MS2_GMS2
 }
 // @0x141793500
 int FUN_141793500(CString strEvent)

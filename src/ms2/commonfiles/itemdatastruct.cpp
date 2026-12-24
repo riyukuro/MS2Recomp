@@ -2167,6 +2167,7 @@ CStringW ItemModelData::GetName()
 #include "ms2/placeholder/clockcriticalsection.h"
 #include "ms2/placeholder/cxmldata.h"
 #include "ms2_gms2_log.h"
+CStringW GetStringCommon(int nId);
 // The GMS2 blocks (citemdata_gms2.h): every reader looks for its own element below the root of the item file and returns 1
 // when the element is missing too; only <basic> with its locale list and <slots> can refuse the item.
 
@@ -2814,6 +2815,30 @@ int ItemModelData::IsAnyHand() const
     return GetFirstGroupName() == "OH";
 }
 
+// Compares with the words s_word_item_sk, hr, fa, fd, cl, pa, sh and oh: skin (no slot), hair, face, face paint, top, bottom, shoes,
+// weapon. An overall counts as a top only.
+// @gms 0x14034fce0 ?IsKindOfWord@ItemModelData@@QEBAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
+int ItemModelData::IsKindOfWord(const CStringW& strWord) const
+{
+    if (strWord == GetStringCommon(0x514) && GetFirstGroupName() == "")
+        return 1;
+    if (strWord == GetStringCommon(0x515) && GetFirstGroupName() == "HR")
+        return 1;
+    if (strWord == GetStringCommon(0x516) && GetFirstGroupName() == "FA")
+        return 1;
+    if (strWord == GetStringCommon(0x517) && GetFirstGroupName() == "FD")
+        return 1;
+    if (strWord == GetStringCommon(0x51c) && HasGroupType(8))
+        return 1;
+    if (strWord == GetStringCommon(0x51d) && HasGroupType(9))
+        return !IsOverall();
+    if (strWord == GetStringCommon(0x51f) && GetFirstGroupName() == "SH")
+        return 1;
+    if (strWord == GetStringCommon(0x529) && (IsAnyHand() || IsOneHand() || IsTwoHand()))
+        return 1;
+    return 0;
+}
+
 // @gms 0x14034fb40 ?HasSlotName@ItemModelData@@QEBAHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 int ItemModelData::HasSlotName(const CString& strName) const
 {
@@ -2860,16 +2885,10 @@ int ItemLimit::Load(TiXmlElement* pElem)
         XmlGetAttr(p, "levelLimitMax", levelLimitMax);
         XmlGetAttr(p, "transferType", transferType);
         XmlGetAttr(p, "transferTypeVersion", transferTypeVersion);
-        if (GetFeatureManager()->IsFeatureEnabled(0x92))
-        {
-            if (p->Attribute("globalTransferType") != 0)
-                XmlGetAttr(p, "globalTransferType", transferType);
-            if (GetFeatureManager()->IsFeatureEnabled(0x93))
-            {
-                if (p->Attribute("globalTransferTypeNA") != 0)
-                    XmlGetAttr(p, "globalTransferTypeNA", transferType);
-            }
-        }
+        if (GetFeatureManager()->IsFeatureEnabled(0x92) && p->Attribute("globalTransferType") != 0)
+            XmlGetAttr(p, "globalTransferType", transferType);
+        if (GetFeatureManager()->IsFeatureEnabled(0x93) && p->Attribute("globalTransferTypeNA") != 0)
+            XmlGetAttr(p, "globalTransferTypeNA", transferType);
         XmlGetAttr(p, "shopSell", shopSell);
         XmlGetAttr(p, "enableBreak", enableBreak);
         XmlGetAttr(p, "enableRegisterMeratMarket", enableRegisterMeratMarket);

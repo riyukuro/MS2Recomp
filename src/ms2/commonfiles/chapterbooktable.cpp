@@ -259,7 +259,7 @@ int FUN_1401d9b90(TiXmlElement* pElem, const char* pszName, int* pnType)
 }
 
 // @0x1401dbd70
-Unk_ChapterReward::Unk_ChapterReward() : m_nType(0), m_nValue(0), m_item(), m_nKind(1)
+Unk_ChapterReward::Unk_ChapterReward() : m_nType(0), m_nValue(0), m_item(), m_nKind(1 /*GMS2 0*/)
 {
 }
 
@@ -306,10 +306,14 @@ int CChapterBookData::Read(TiXmlElement* pElem)
                 reward.m_nValue = values[0];
             if (values.GetCount() > 1)
             {
+#ifndef MS2_GMS2
                 if (values[1] == 0)
                     reward.m_nKind = 1;
                 else if (values[1] == 1)
                     reward.m_nKind = 2;
+#else   // MS2_GMS2
+                reward.m_nKind = values[1];
+#endif  // !MS2_GMS2
             }
         }
         else

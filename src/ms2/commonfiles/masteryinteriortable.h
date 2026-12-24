@@ -66,7 +66,7 @@ public:
     void AddMastery(__int64& nCurrent, unsigned short& nGrade, __int64 nAmount);    // 0x140662ea0
     void GetInteriorItems(int nLevel, int nJob, ATL::CAtlArray<MS2Ptr<ItemEntity> >& rItems);   // 0x140663010
     unsigned GetMasteryValue(int nGrade);               // 0x1406631b0
-    __int64 GetMasteryTotal(unsigned short nGrade, __int64 nCurrent);   // 0x140663250
+    __int64 /*GMS2 int*/ GetMasteryTotal(unsigned short nGrade, __int64 /*GMS2 int*/ nCurrent);   // 0x140663250
     bool FindNextHeight(unsigned char nHeight, unsigned char& rNext, __int64& rPrice);   // 0x1406632c0
     bool FindNextArea(unsigned char nArea, unsigned char& rNext, __int64& rPrice, int& rWidth, int& rLength);   // 0x1406633a0
     unsigned GetDropBox(__int64 nPoints);               // 0x1406634b0

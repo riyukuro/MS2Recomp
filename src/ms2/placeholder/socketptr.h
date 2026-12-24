@@ -29,7 +29,9 @@ public:
     Unk_SocketPtr(std::nullptr_t):p(0) {}
     Unk_SocketPtr(T* v):p(v) { AddRef(); }
     Unk_SocketPtr(const Unk_SocketPtr& v):p(v.p) { AddRef(); }
+#ifndef MS2_GMS2
     Unk_SocketPtr(Unk_SocketPtr&& v):p(v.p) { v.p=0; }
+#endif  // !MS2_GMS2
     ~Unk_SocketPtr() { Release(); }
     Unk_SocketPtr& operator=(const Unk_SocketPtr& v) { v.AddRef(); Release(); p=v.p; return *this; }
     Unk_SocketPtr& operator=(T* v) { Unk_SocketPtr tmp(v); T* old=p; p=tmp.p; tmp.p=old; return *this; }

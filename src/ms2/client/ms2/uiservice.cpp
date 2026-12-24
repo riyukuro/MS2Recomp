@@ -110,6 +110,10 @@
 #include "ms2/client/ms2/fielddatacli.h"
 #include "ms2/placeholder/xmlattr.h"
 #include "ms2/commonfiles/logstring.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cguidemanager.h"
+#endif  // MS2_GMS2
 #include <new>
 #include <efd/MemoryDefines.h>
 #include <string.h>
@@ -254,7 +258,7 @@ public:
     void FUN_1410c3330(CStringW* pOut);   // C3: the definition's signature
 };
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
-class UIMeratMarketDialog : public UIDialog { public: UIMeratMarketDialog(); int vfunc_48(); void SearchByText(const CStringW& strText); char m_pad[0x660 - sizeof(UIDialog)]; };   // ctor 0x1412e84b0
+class UIMeratMarketDialog : public UIDialog { public: UIMeratMarketDialog(); int vfunc_48(); void SearchByText(const CStringW& strText); char m_pad[0x660 /*GMS2 0x638*/ - sizeof(UIDialog)]; };   // ctor 0x1412e84b0
 UIMeratMarketDialog* FindMeratMarketDialog(int nClass);              // find the dialog (dynamic_cast)
 class UISwfEntityManager* GetUISwfEntityManager();   // C3: was GetUISwfEntityManager
 class UISwfEntityManager   // C3: member view for the former free stand-ins
@@ -300,9 +304,9 @@ template<class T> T* Unk_GetUI(int nUiId);   // C3: the actionkeyobject template
 class UISlimeEventBar* GetSlimeEventBar(int);   // C3: was GetSlimeEventBar
 class UICutSceneMovie* FindCutSceneMovie(int);   // 0x14138fd50 the cut scene movie dialog (guideentity_1b)
 template <class T> T* Unk_AcFindUI(eUIClassID nId);
-class UIGroupMessengerBrowser : public UIDialog { public: UIGroupMessengerBrowser(); int vfunc_48(); int MinimizeAllWindows(); int FUN_141952840(); char m_pad[0x290 - sizeof(UIDialog)]; };   // ctor 0x141950770
-class UIAdPushDialog : public UIDialog { public: UIAdPushDialog(); int vfunc_48(); bool IsAnyAnimating(); bool MaximizeAll(); char m_pad[0x3f0 - sizeof(UIDialog)]; };   // ctor 0x140e3efd0
-class UIHomeMenuDialog : public UIDialog { public: UIHomeMenuDialog(); int vfunc_48(); void FUN_140c296e0(bool bCraft); char m_pad[0x1f8 - sizeof(UIDialog)]; };   // ctor 0x140c29160
+class UIGroupMessengerBrowser : public UIDialog { public: UIGroupMessengerBrowser(); int vfunc_48(); int MinimizeAllWindows(); int FUN_141952840(); char m_pad[0x290 /*GMS2 0x288*/ - sizeof(UIDialog)]; };   // ctor 0x141950770
+class UIAdPushDialog : public UIDialog { public: UIAdPushDialog(); int vfunc_48(); bool IsAnyAnimating(); bool MaximizeAll(); char m_pad[0x3f0 /*GMS2 0x3e8*/ - sizeof(UIDialog)]; };   // ctor 0x140e3efd0
+class UIHomeMenuDialog : public UIDialog { public: UIHomeMenuDialog(); int vfunc_48(); void FUN_140c296e0(bool bCraft); char m_pad[0x1f8 /*GMS2 0x1f0*/ - sizeof(UIDialog)]; };   // ctor 0x140c29160
 class UIUpperHpBar : public UIObject { public: UIUpperHpBar(); int vfunc_48(); void FUN_141b4d0a0(); char m_pad[0x3c0 - sizeof(UIObject)]; };   // ctor 0x141b4bd20
 class UISystemText : public UIObject { public: UISystemText(); int vfunc_48(); void ShowMessage(const CStringW& strText, int nType, int nOption); char m_pad[0x98 - sizeof(UIObject)]; };   // ctor 0x141b15900
 class UICutSceneCinematic : public UIObject { public: UICutSceneCinematic(); int vfunc_48(); void ClearTalks(); void Update(float fDelta); char m_pad[0x148 - sizeof(UIObject)]; };   // ctor 0x141906f30
@@ -431,7 +435,11 @@ inline TSingleton<CUIService>::TSingleton() { s_instance = static_cast<CUIServic
 // @0x141ad8bc0
 CUIService::CUIService()
     : m_pWorldSvc30(0), m_x38(0), m_mapA(17, 0.75f, 0.25f, 2.25f, 10), m_mapDlg(17, 0.75f, 0.25f, 2.25f, 10), m_mapC(17, 0.75f, 0.25f, 2.25f, 10), m_nMode(0x3ed), m_n11c(0), m_b120(0), m_n124(0), m_n128(0), m_n12c(0), m_n130(0), m_nCursor(0),
+#ifndef MS2_GMS2
       m_mapOpen(0x11, 0.75f, 0.25f, 2.25f, 10), m_mapOpen2(0x11, 0.75f, 0.25f, 2.25f, 10), m_listOpen(10), m_listClose(10), m_log(), m_spDebugClick(0)
+#else   // MS2_GMS2
+      m_mapOpen(0x11, 0.75f, 0.25f, 2.25f, 10), m_mapOpen2(0x11, 0.75f, 0.25f, 2.25f, 10), m_listOpen(10), m_listClose(10), m_log()
+#endif  // !MS2_GMS2
 {
     FUN_140a5bb80(reinterpret_cast<Scaleform::Log*>(&m_log));
     ((ATL::CAtlMap<unsigned int, int, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<int>>*)(void*)(&m_mapOpen))->SetAt(0x6200018, 0);
@@ -450,10 +458,14 @@ CUIService::CUIService()
     ((ATL::CAtlMap<unsigned int, int, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<int>>*)(void*)(&m_mapOpen2))->SetAt(0x6200022, 0);
     ((ATL::CAtlMap<unsigned int, int, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<int>>*)(void*)(&m_mapOpen2))->SetAt(0x620007f, 0);
     ((ATL::CAtlMap<unsigned int, int, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<int>>*)(void*)(&m_mapOpen2))->SetAt(0x6200086, 0);
+#ifndef MS2_GMS2
     m_spDebugClick = 0;
+#endif  // !MS2_GMS2
     GetRoomTimerManager();
+#ifndef MS2_GMS2
     m_strTable = GetXmlPath("Table", "alignWidget.xml");
     m_cache.SetPath(CString(m_strTable));
+#endif  // !MS2_GMS2
 }
 #endif
 
@@ -698,6 +710,10 @@ class Unk_TimerPlayer   // C3: member view for the former free stand-ins
 public:
     static void* Get();
 };
+
+#ifdef MS2_GMS2
+__forceinline void* Unk_TimerPlayer::Get() { return TSingleton<class RoomTimerManager>::s_instance; }
+#endif  // MS2_GMS2
 class MyPC   // C3: member view for the former free stand-ins
 {
 public:
@@ -796,6 +812,11 @@ void CUIService::FUN_141ad9e50(int nScene)
             if (((class CPartyManager*)(void*)(((void*)TSingleton<CPartyManager>::GetInstance())))->IsInParty())
                 m_listOpen.AddTail((eUIClassID)0x4f23);
         }
+
+#ifdef MS2_GMS2
+        if (WorldService::GetInstance()->HasTutorial() && TSingleton<CGuideManager>::GetInstance()->HasTutorialSave())
+            m_listOpen.AddTail((eUIClassID)0x4ea6);     // UITutorialSkipDialog
+#endif  // MS2_GMS2
         if (((class CUserEventManager*)(void*)(((void*)TSingleton<CUserEventManager>::GetInstance())))->HasDTReward((unsigned short)pPlayer->vfunc_78()) != 0)
             m_listOpen.AddTail((eUIClassID)0x4f01);
         if (((class CGameRule*)(void*)(GetGameRule()))->GetEventFieldPopup() != 0)
@@ -2126,10 +2147,6 @@ efd::SyncResult CUIService::OnPreInit(efd::IDependencyRegistrar* pRegistrar)
 }
 
 // @0x141adeb70
-#ifdef MS2_GMS2
-struct Unk_UisClickStep { virtual void vfunc_0(); virtual void vfunc_1(); virtual void vfunc_2(); virtual void vfunc_3(); virtual NiRenderTargetGroup* vfunc_4(); };
-#endif  // MS2_GMS2
-
 efd::AsyncResult CUIService::OnInit()
 {
     m_pWorldSvc30 = m_pServiceManager->GetSystemServiceAs<ecr::RenderService>();
@@ -2141,14 +2158,7 @@ efd::AsyncResult CUIService::OnInit()
     void* pWorld = ((ecr::RenderService*)m_pWorldSvc30)->GetActiveRenderSurface();
     if (pWorld == 0)
         return efd::AsyncResult_Pending;                        // no world yet: called again next tick
-#ifndef MS2_GMS2
     CreateClickRenderSteps();
-#else   // MS2_GMS2
-    // The global client has no render steps of its own here: only the size of the target is kept.
-    NiRenderTargetGroup* pTarget = ((struct Unk_UisClickStep*)NiDynamicCast(NiClickRenderStep, ((ecr::RenderSurface*)pWorld)->GetRenderStep()))->vfunc_4();
-    DAT_143af62d4 = pTarget->GetWidth(0);
-    DAT_143af62d8 = pTarget->GetHeight(0);
-#endif  // !MS2_GMS2
     CreateAllDialogs();
     NiDX9Renderer* pEvt = (NiDX9Renderer*)NiDynamicCast(NiDX9Renderer, NiRenderer::GetRenderer());
     pEvt->AddResetNotificationFunc(&CUIService::OnDeviceReset, this);
@@ -2261,35 +2271,35 @@ void FUN_141ade430(void* p, int nMovieId);
 class UIGuideEvent : public UIObject { public: UIGuideEvent(); int vfunc_48(); char m_pad[0x1c0 - sizeof(UIObject)]; };   // 141959330
 class UIExpBar : public UIObject { public: UIExpBar(); int vfunc_48(); char m_pad[0x78 - sizeof(UIObject)]; };   // 141931eb0
 class UIAdventureLevelExpBar : public UIObject { public: UIAdventureLevelExpBar(); int vfunc_48(); char m_pad[0x78 - sizeof(UIObject)]; };   // 140ba6b20
-class UIDamageText : public UIObject { public: UIDamageText(); int vfunc_48(); char m_pad[0x2c8 - sizeof(UIObject)]; };   // 141911060
+class UIDamageText : public UIObject { public: UIDamageText(); int vfunc_48(); char m_pad[0x2c8 /*GMS2 0x2b8*/ - sizeof(UIObject)]; };   // 141911060
 class UIDamageEffect : public UIObject { public: UIDamageEffect(); int vfunc_48(); char m_pad[0x88 - sizeof(UIObject)]; };   // 141910480
 class UIMassiveEvent : public UIObject { public: UIMassiveEvent(); int vfunc_48(); char m_pad[0xb0 - sizeof(UIObject)]; };   // 1419f55d0
 class UIKillCount : public UIObject { public: UIKillCount(); int vfunc_48(); char m_pad[0x88 - sizeof(UIObject)]; };   // 1419df070
 class UIScreenMask : public UIObject { public: UIScreenMask(); int vfunc_48(); char m_pad[0x70 - sizeof(UIObject)]; };   // 141ad0650
 class UIActionTooltip : public UIObject { public: UIActionTooltip(); int vfunc_48(); char m_pad[0x98 - sizeof(UIObject)]; };   // 1418b1520
 class UIGuildFlagTooltip : public UIObject { public: UIGuildFlagTooltip(); int vfunc_48(); char m_pad[0x80 - sizeof(UIObject)]; };   // 1412c3e60
-class UIPopUpMenu : public UIObject { public: UIPopUpMenu(); int vfunc_48(); char m_pad[0x200 - sizeof(UIObject)]; };   // 141a7d580
+class UIPopUpMenu : public UIObject { public: UIPopUpMenu(); int vfunc_48(); char m_pad[0x200 /*GMS2 0x1f8*/ - sizeof(UIObject)]; };   // 141a7d580
 class UIRewardNotify : public UIObject { public: UIRewardNotify(); int vfunc_48(); char m_pad[0x98 - sizeof(UIObject)]; };   // 141abe1d0
 class UICastingBar : public UIObject { public: UICastingBar(); int vfunc_48(); char m_pad[0x108 - sizeof(UIObject)]; };   // 1418e0f10
 class UIMessageBox : public UIObject { public: UIMessageBox(); int vfunc_48(); char m_pad[0x90 - sizeof(UIObject)]; };   // 1419f71e0
 class UIIntroMovie : public UIObject { public: UIIntroMovie(); int vfunc_48(); char m_pad[0xa8 - sizeof(UIObject)]; };   // 1419950d0
 class UITalkCinematic : public UIObject { public: UITalkCinematic(); int vfunc_48(); char m_pad[0xd0 - sizeof(UIObject)]; };   // 141b19ea0
 class UIUpperHudDialog : public UIObject { public: UIUpperHudDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIObject)]; };   // 141353540
-class UIHpBar : public UIObject { public: UIHpBar(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 1419927f0
-class UIShieldBar : public UIObject { public: UIShieldBar(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 140e861f0
-class UITombStoneBar : public UIObject { public: UITombStoneBar(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 141992fd0
-class UINameTag : public UIObject { public: UINameTag(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 141a60c00
-class UIEmoticon : public UIObject { public: UIEmoticon(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 14192fc10
-class UIBuffBalloon : public UIObject { public: UIBuffBalloon(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 14128ee40
-class UIChatBalloon : public UIObject { public: UIChatBalloon(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 1418fbc80
-class UIPopupProfileImage : public UIObject { public: UIPopupProfileImage(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 141a8fa20
-class UIBanner : public UIObject { public: UIBanner(); int vfunc_48(); char m_pad[0x120 - sizeof(UIObject)]; };   // 140ba87d0
+class UIHpBar : public UIObject { public: UIHpBar(); int vfunc_48(); char m_pad[0xf0 /*GMS2 0xf8*/ - sizeof(UIObject)]; };   // 1419927f0
+class UIShieldBar : public UIObject { public: UIShieldBar(); int vfunc_48(); char m_pad[0xf0 /*GMS2 0xf8*/ - sizeof(UIObject)]; };   // 140e861f0
+class UITombStoneBar : public UIObject { public: UITombStoneBar(); int vfunc_48(); char m_pad[0xf0 /*GMS2 0xf8*/ - sizeof(UIObject)]; };   // 141992fd0
+class UINameTag : public UIObject { public: UINameTag(); int vfunc_48(); char m_pad[0xf0 /*GMS2 0xf8*/ - sizeof(UIObject)]; };   // 141a60c00
+class UIEmoticon : public UIObject { public: UIEmoticon(); int vfunc_48(); char m_pad[0xf0 /*GMS2 0xf8*/ - sizeof(UIObject)]; };   // 14192fc10
+class UIBuffBalloon : public UIObject { public: UIBuffBalloon(); int vfunc_48(); char m_pad[0xf0 /*GMS2 0xf8*/ - sizeof(UIObject)]; };   // 14128ee40
+class UIChatBalloon : public UIObject { public: UIChatBalloon(); int vfunc_48(); char m_pad[0xf0 /*GMS2 0xf8*/ - sizeof(UIObject)]; };   // 1418fbc80
+class UIPopupProfileImage : public UIObject { public: UIPopupProfileImage(); int vfunc_48(); char m_pad[0xf0 /*GMS2 0xf8*/ - sizeof(UIObject)]; };   // 141a8fa20
+class UIBanner : public UIObject { public: UIBanner(); int vfunc_48(); char m_pad[0x120 /*GMS2 0x128*/ - sizeof(UIObject)]; };   // 140ba87d0
 class UITopLayerNotify : public UIObject { public: UITopLayerNotify(); int vfunc_48(); char m_pad[0x80 - sizeof(UIObject)]; };   // 140fa8640
 class UISmartPush : public UIObject { public: UISmartPush(); int vfunc_48(); char m_pad[0x70 - sizeof(UIObject)]; };   // 140fa3b10
 class UIEventIntroduce : public UIObject { public: UIEventIntroduce(); int vfunc_48(); char m_pad[0x70 - sizeof(UIObject)]; };   // 140f40ce0
 class UIChapterBook : public UIObject { public: UIChapterBook(); int vfunc_48(); char m_pad[0x78 - sizeof(UIObject)]; };   // 140e09a90
 class UIMasteryObjectMark : public UIObject { public: UIMasteryObjectMark(); int vfunc_48(); char m_pad[0xf8 - sizeof(UIObject)]; };   // 140e59a00
-class UITamingBar : public UIObject { public: UITamingBar(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 140e97e50
+class UITamingBar : public UIObject { public: UITamingBar(); int vfunc_48(); char m_pad[0xf0 /*GMS2 0xf8*/ - sizeof(UIObject)]; };   // 140e97e50
 class UIQuestNavigation : public UIObject { public: UIQuestNavigation(); int vfunc_48(); char m_pad[0xb0 - sizeof(UIObject)]; };   // 140e79f20
 class UISidePopupTalk : public UIObject { public: UISidePopupTalk(); int vfunc_48(); char m_pad[0x140 - sizeof(UIObject)]; };   // 140e86d80
 class UIFameContentsNotify : public UIObject { public: UIFameContentsNotify(); int vfunc_48(); char m_pad[0xa0 - sizeof(UIObject)]; };   // 141ac2190
@@ -2297,7 +2307,7 @@ class UICommunityPopup : public UIObject { public: UICommunityPopup(); int vfunc
 class UIMicroGameRps : public UIObject { public: UIMicroGameRps(); int vfunc_48(); char m_pad[0x78 - sizeof(UIObject)]; };   // 140e66040
 class UIMicroGameCoupleDance : public UIObject { public: UIMicroGameCoupleDance(); int vfunc_48(); char m_pad[0x98 - sizeof(UIObject)]; };   // 140e63e60
 #ifndef MS2_GMS2
-class UISlimeEventBar : public UIObject { public: UISlimeEventBar(); int vfunc_48(); char m_pad[0xf0 - sizeof(UIObject)]; };   // 1419935a0
+class UISlimeEventBar : public UIObject { public: UISlimeEventBar(); int vfunc_48(); char m_pad[0xf0 /*GMS2 0xf8*/ - sizeof(UIObject)]; };   // 1419935a0
 #else   // MS2_GMS2
 #endif  // !MS2_GMS2
 class UIChangeJobEffect : public UIObject { public: UIChangeJobEffect(); int vfunc_48(); char m_pad[0x78 - sizeof(UIObject)]; };   // 140bd09e0
@@ -2307,16 +2317,16 @@ class UIReconnectTopLayerNotify : public UIObject { public: UIReconnectTopLayerN
 class UIHouseMark : public UIObject { public: UIHouseMark(); int vfunc_48(); char m_pad[0xb0 - sizeof(UIObject)]; };   // 14198c750
 class UIRandomCoupon : public UIObject { public: UIRandomCoupon(); int vfunc_48(); char m_pad[0xa0 - sizeof(UIObject)]; };   // 140bfe4b0
 class UIStanceBar : public UIObject { public: UIStanceBar(); int vfunc_48(); char m_pad[0x88 - sizeof(UIObject)]; };   // 140ba2180
-class UILoginDialog : public UIDialog { public: UILoginDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 1419e0cb0
-class UIRegionListDialog : public UIDialog { public: UIRegionListDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 140e80220
-class UIServerListDialog : public UIDialog { public: UIServerListDialog(); int vfunc_48(); char m_pad[0x1c0 - sizeof(UIDialog)]; };   // 141ad0c80
-class UICharacterCreateDialog : public UIDialog { public: UICharacterCreateDialog(); int vfunc_48(); char m_pad[0x278 - sizeof(UIDialog)]; };   // 1418e20a0
-class UICharacterCreateSelectDialog : public UIDialog { public: UICharacterCreateSelectDialog(); int vfunc_48(); char m_pad[0x1d8 - sizeof(UIDialog)]; };   // 140f2e4d0
-class UICharacterListDialog : public UIDialog { public: UICharacterListDialog(); int vfunc_48(); char m_pad[0x240 - sizeof(UIDialog)]; };   // 1418ea2b0
-class UICameraEditDialog : public UIDialog { public: UICameraEditDialog(); int vfunc_48(); char m_pad[0x1f8 - sizeof(UIDialog)]; };   // 1418dd5e0
-class UISystemMenuDialog : public UIDialog { public: UISystemMenuDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 141b12ad0
-class UIGameOptionDialog : public UIDialog { public: UIGameOptionDialog(); int vfunc_48(); char m_pad[0x1d8 - sizeof(UIDialog)]; };   // 141941b80
-class UIRevivalDialog : public UIDialog { public: UIRevivalDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIDialog)]; };   // 141aba6a0
+class UILoginDialog : public UIDialog { public: UILoginDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 1419e0cb0
+class UIRegionListDialog : public UIDialog { public: UIRegionListDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 140e80220
+class UIServerListDialog : public UIDialog { public: UIServerListDialog(); int vfunc_48(); char m_pad[0x1c0 /*GMS2 0x1b8*/ - sizeof(UIDialog)]; };   // 141ad0c80
+class UICharacterCreateDialog : public UIDialog { public: UICharacterCreateDialog(); int vfunc_48(); char m_pad[0x278 /*GMS2 0x270*/ - sizeof(UIDialog)]; };   // 1418e20a0
+class UICharacterCreateSelectDialog : public UIDialog { public: UICharacterCreateSelectDialog(); int vfunc_48(); char m_pad[0x1d8 /*GMS2 0x1d0*/ - sizeof(UIDialog)]; };   // 140f2e4d0
+class UICharacterListDialog : public UIDialog { public: UICharacterListDialog(); int vfunc_48(); char m_pad[0x240 /*GMS2 0x220*/ - sizeof(UIDialog)]; };   // 1418ea2b0
+class UICameraEditDialog : public UIDialog { public: UICameraEditDialog(); int vfunc_48(); char m_pad[0x1f8 /*GMS2 0x1f0*/ - sizeof(UIDialog)]; };   // 1418dd5e0
+class UISystemMenuDialog : public UIDialog { public: UISystemMenuDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 141b12ad0
+class UIGameOptionDialog : public UIDialog { public: UIGameOptionDialog(); int vfunc_48(); char m_pad[0x1d8 /*GMS2 0x1c8*/ - sizeof(UIDialog)]; };   // 141941b80
+class UIRevivalDialog : public UIDialog { public: UIRevivalDialog(); int vfunc_48(); char m_pad[0x1b8 /*GMS2 0x1b0*/ - sizeof(UIDialog)]; };   // 141aba6a0
 class UIDPSDialog : public UIDialog { public: UIDPSDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 141928c80
 class UIBeautyShopDevDialog : public UIDialog { public: UIBeautyShopDevDialog(); int vfunc_48(); char m_pad[0x2c8 - sizeof(UIDialog)]; };   // 14191c7d0
 class UIMoveFieldDialog : public UIDialog { public: UIMoveFieldDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 141a55740
@@ -2354,254 +2364,277 @@ class UIMDEditDialog : public UIDialog { public: UIMDEditDialog(); int vfunc_48(
 class UIObjectCreateDialog : public UIDialog { public: UIObjectCreateDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 14131f690
 class UIItemOptionCreateDialog : public UIDialog { public: UIItemOptionCreateDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 1412d2660
 class UIItemDropInfoDialog : public UIDialog { public: UIItemDropInfoDialog(); int vfunc_48(); char m_pad[0x208 - sizeof(UIDialog)]; };   // 140c39fd0
-class UIMyInfoDialog : public UIDialog { public: UIMyInfoDialog(); int vfunc_48(); char m_pad[0x308 - sizeof(UIDialog)]; };   // 141a58040
-class UIMinimapDialog : public UIDialog { public: UIMinimapDialog(); int vfunc_48(); char m_pad[0x490 - sizeof(UIDialog)]; };   // 141a35220
-class UIGameMenuDialog : public UIDialog { public: UIGameMenuDialog(); int vfunc_48(); char m_pad[0x260 - sizeof(UIDialog)]; };   // 141935f20
-class UIInventoryDialog : public UIDialog { public: UIInventoryDialog(); int vfunc_48(); char m_pad[0x228 - sizeof(UIDialog)]; };   // 141996ec0
-class UIBeautyShopDialog : public UIDialog { public: UIBeautyShopDialog(); int vfunc_48(); char m_pad[0x2f8 - sizeof(UIDialog)]; };   // 1418c3630
-class UIItemColoringDialog : public UIDialog { public: UIItemColoringDialog(); int vfunc_48(); char m_pad[0x2e0 - sizeof(UIDialog)]; };   // 1419abdd0
-class UITimerDialog : public UIDialog { public: UITimerDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 141b265f0
-class UIQuestDialog : public UIDialog { public: UIQuestDialog(); int vfunc_48(); char m_pad[0x310 - sizeof(UIDialog)]; };   // 141a993a0
-class UIShopDialog : public UIDialog { public: UIShopDialog(); int vfunc_48(); char m_pad[0x348 - sizeof(UIDialog)]; };   // 141af2420
-class UIWorldMapDialog : public UIDialog { public: UIWorldMapDialog(); int vfunc_48(); char m_pad[0x280 - sizeof(UIDialog)]; };   // 141b53fc0
-class UIStoreDialog : public UIDialog { public: UIStoreDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIDialog)]; };   // 141b0ebd0
-class UIMailListDialog : public UIDialog { public: UIMailListDialog(); int vfunc_48(); char m_pad[0x1d8 - sizeof(UIDialog)]; };   // 1419e3510
-class UIMailSendDialog : public UIDialog { public: UIMailSendDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 1419ec180
-class UICommunityDialog : public UIDialog { public: UICommunityDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 1418d3190
-class UICommunityQueryDialog : public UIDialog { public: UICommunityQueryDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 1418da510
-class UIPartyDialog : public UIDialog { public: UIPartyDialog(); int vfunc_48(); char m_pad[0x1e8 - sizeof(UIDialog)]; };   // 141a74b40
-class UIQuestGuideDialog : public UIDialog { public: UIQuestGuideDialog(); int vfunc_48(); char m_pad[0x248 - sizeof(UIDialog)]; };   // 141aa97d0
-class UIUGCImageUploadDialog : public UIDialog { public: UIUGCImageUploadDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 141b39900
-class UIUGCCameraDialog : public UIDialog { public: UIUGCCameraDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 141b37fb0
-class UIWhisperNotifyDialog : public UIDialog { public: UIWhisperNotifyDialog(); int vfunc_48(); char m_pad[0x218 - sizeof(UIDialog)]; };   // 141b51780
-class UIMainPlayerInfo : public UIDialog { public: UIMainPlayerInfo(); int vfunc_48(); char m_pad[0x240 - sizeof(UIDialog)]; };   // 1419ee140
-class UIMessengerBrowser : public UIDialog { public: UIMessengerBrowser(); int vfunc_48(); char m_pad[0x310 - sizeof(UIDialog)]; };   // 141a20f90
-class UITalkPanelSettingDialog : public UIDialog { public: UITalkPanelSettingDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 141b224f0
-class UIItemMergeOptionDialog : public UIDialog { public: UIItemMergeOptionDialog(); int vfunc_48(); char m_pad[0x1f0 - sizeof(UIDialog)]; };   // 1419ccd00
-class UIUGCItemEditDialog : public UIDialog { public: UIUGCItemEditDialog(); int vfunc_48(); char m_pad[0x260 - sizeof(UIDialog)]; };   // 141b3b830
-class UIWebBrowser : public UIDialog { public: UIWebBrowser(); int vfunc_48(); char m_pad[0x220 - sizeof(UIDialog)]; };   // 141b4f220
-class UITriggerEditorDialog : public UIDialog { public: UITriggerEditorDialog(); int vfunc_48(); char m_pad[0x1d8 - sizeof(UIDialog)]; };   // 141b29f20
-class UIRouletteDialog : public UIDialog { public: UIRouletteDialog(); int vfunc_48(); char m_pad[0x230 - sizeof(UIDialog)]; };   // 141ac4920
-class UIItemEnchantTransformDialog : public UIDialog { public: UIItemEnchantTransformDialog(); int vfunc_48(); char m_pad[0x208 - sizeof(UIDialog)]; };   // 140c3cc10
-class UIItemGetOptionDialog : public UIDialog { public: UIItemGetOptionDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 1419d95c0
-class UIUGCBannerDialog : public UIDialog { public: UIUGCBannerDialog(); int vfunc_48(); char m_pad[0x248 - sizeof(UIDialog)]; };   // 141b34100
-class UISkillBookTreeDialog : public UIDialog { public: UISkillBookTreeDialog(); int vfunc_48(); char m_pad[0x2f8 - sizeof(UIDialog)]; };   // 140ec4e50
-class UIAchieveDialog : public UIDialog { public: UIAchieveDialog(); int vfunc_48(); char m_pad[0x228 - sizeof(UIDialog)]; };   // 1418a7310
-class UIGemSettingDialog : public UIDialog { public: UIGemSettingDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 141946030
-class UIRealEstateDialog : public UIDialog { public: UIRealEstateDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 141ab20e0
-class UIFittingDollDialog : public UIDialog { public: UIFittingDollDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 141933270
-class UIObjectStoreDialog : public UIDialog { public: UIObjectStoreDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 141a72480
-class UITradeDialogEx : public UIDialog { public: UITradeDialogEx(); int vfunc_48(); char m_pad[0x230 - sizeof(UIDialog)]; };   // 141b26de0
-class UIDynamicActionDialog : public UIDialog { public: UIDynamicActionDialog(); int vfunc_48(); char m_pad[0x1c0 - sizeof(UIDialog)]; };   // 14192ac30
-class UIBillDialog : public UIDialog { public: UIBillDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 1418cd0c0
-class UIJobChangeDialog : public UIDialog { public: UIJobChangeDialog(); int vfunc_48(); char m_pad[0x218 - sizeof(UIDialog)]; };   // 1419db000
-class UIItemEditDialog : public UIDialog { public: UIItemEditDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIDialog)]; };   // 1419bc730
-class UIPerformanceDialog : public UIDialog { public: UIPerformanceDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 141a7c4c0
-class UIRealEstateSell : public UIDialog { public: UIRealEstateSell(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 141ab5d50
-class UIConstructHelpDialog : public UIDialog { public: UIConstructHelpDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 141905eb0
-class UIReportDialog : public UIDialog { public: UIReportDialog(); int vfunc_48(); char m_pad[0x210 - sizeof(UIDialog)]; };   // 141ab8920
-class UICartoonDialog : public UIDialog { public: UICartoonDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 1418df4e0
-class UIGuildDialog : public UIDialog { public: UIGuildDialog(); int vfunc_48(); char m_pad[0x388 - sizeof(UIDialog)]; };   // 141960ce0
-class UIObserveDialog : public UIDialog { public: UIObserveDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 141a732e0
-class UIMyHouseAuthDialog : public UIDialog { public: UIMyHouseAuthDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 141a57b00
-class UIPartyDPSDialog : public UIDialog { public: UIPartyDPSDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 141a7b050
-class UIEnterEventFieldDialog : public UIDialog { public: UIEnterEventFieldDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 140f3fb10
-class UIDTEventDialog : public UIDialog { public: UIDTEventDialog(); int vfunc_48(); char m_pad[0x288 - sizeof(UIDialog)]; };   // 140f359b0
-class UIIndividualDPSDialog : public UIDialog { public: UIIndividualDPSDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 140f4ab90
-class UIItemBreakDialog : public UIDialog { public: UIItemBreakDialog(); int vfunc_48(); char m_pad[0x210 - sizeof(UIDialog)]; };   // 1419a21c0
-class UIItemBreakDonationDialog : public UIDialog { public: UIItemBreakDonationDialog(); int vfunc_48(); char m_pad[0x1c8 - sizeof(UIDialog)]; };   // 1419a4d30
-class UIInviteGroupDialog : public UIDialog { public: UIInviteGroupDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 14199f740
-class UIEnchantSelectDialog : public UIDialog { public: UIEnchantSelectDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 140e291e0
+class UIMyInfoDialog : public UIDialog { public: UIMyInfoDialog(); int vfunc_48(); char m_pad[0x308 /*GMS2 0x2f8*/ - sizeof(UIDialog)]; };   // 141a58040
+class UIMinimapDialog : public UIDialog { public: UIMinimapDialog(); int vfunc_48(); char m_pad[0x490 /*GMS2 0x500*/ - sizeof(UIDialog)]; };   // 141a35220
+class UIGameMenuDialog : public UIDialog { public: UIGameMenuDialog(); int vfunc_48(); char m_pad[0x260 /*GMS2 0x258*/ - sizeof(UIDialog)]; };   // 141935f20
+class UIInventoryDialog : public UIDialog { public: UIInventoryDialog(); int vfunc_48(); char m_pad[0x228 /*GMS2 0x220*/ - sizeof(UIDialog)]; };   // 141996ec0
+class UIBeautyShopDialog : public UIDialog { public: UIBeautyShopDialog(); int vfunc_48(); char m_pad[0x2f8 /*GMS2 0x2e8*/ - sizeof(UIDialog)]; };   // 1418c3630
+class UIItemColoringDialog : public UIDialog { public: UIItemColoringDialog(); int vfunc_48(); char m_pad[0x2e0 /*GMS2 0x2d8*/ - sizeof(UIDialog)]; };   // 1419abdd0
+class UITimerDialog : public UIDialog { public: UITimerDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 141b265f0
+class UIQuestDialog : public UIDialog { public: UIQuestDialog(); int vfunc_48(); char m_pad[0x310 /*GMS2 0x308*/ - sizeof(UIDialog)]; };   // 141a993a0
+class UIShopDialog : public UIDialog { public: UIShopDialog(); int vfunc_48(); char m_pad[0x348 /*GMS2 0x340*/ - sizeof(UIDialog)]; };   // 141af2420
+class UIWorldMapDialog : public UIDialog { public: UIWorldMapDialog(); int vfunc_48(); char m_pad[0x280 /*GMS2 0x278*/ - sizeof(UIDialog)]; };   // 141b53fc0
+class UIStoreDialog : public UIDialog { public: UIStoreDialog(); int vfunc_48(); char m_pad[0x1b8 /*GMS2 0x1b0*/ - sizeof(UIDialog)]; };   // 141b0ebd0
+class UIMailListDialog : public UIDialog { public: UIMailListDialog(); int vfunc_48(); char m_pad[0x1d8 /*GMS2 0x1d0*/ - sizeof(UIDialog)]; };   // 1419e3510
+class UIMailSendDialog : public UIDialog { public: UIMailSendDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 1419ec180
+class UICommunityDialog : public UIDialog { public: UICommunityDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 1418d3190
+class UICommunityQueryDialog : public UIDialog { public: UICommunityQueryDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 1418da510
+class UIPartyDialog : public UIDialog { public: UIPartyDialog(); int vfunc_48(); char m_pad[0x1e8 /*GMS2 0x1e0*/ - sizeof(UIDialog)]; };   // 141a74b40
+class UIQuestGuideDialog : public UIDialog { public: UIQuestGuideDialog(); int vfunc_48(); char m_pad[0x248 /*GMS2 0x240*/ - sizeof(UIDialog)]; };   // 141aa97d0
+class UIUGCImageUploadDialog : public UIDialog { public: UIUGCImageUploadDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 141b39900
+class UIUGCCameraDialog : public UIDialog { public: UIUGCCameraDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 141b37fb0
+class UIWhisperNotifyDialog : public UIDialog { public: UIWhisperNotifyDialog(); int vfunc_48(); char m_pad[0x218 /*GMS2 0x210*/ - sizeof(UIDialog)]; };   // 141b51780
+class UIMainPlayerInfo : public UIDialog { public: UIMainPlayerInfo(); int vfunc_48(); char m_pad[0x240 /*GMS2 0x238*/ - sizeof(UIDialog)]; };   // 1419ee140
+class UIMessengerBrowser : public UIDialog { public: UIMessengerBrowser(); int vfunc_48(); char m_pad[0x310 /*GMS2 0x308*/ - sizeof(UIDialog)]; };   // 141a20f90
+class UITalkPanelSettingDialog : public UIDialog { public: UITalkPanelSettingDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 141b224f0
+class UIItemMergeOptionDialog : public UIDialog { public: UIItemMergeOptionDialog(); int vfunc_48(); char m_pad[0x1f0 /*GMS2 0x218*/ - sizeof(UIDialog)]; };   // 1419ccd00
+class UIUGCItemEditDialog : public UIDialog { public: UIUGCItemEditDialog(); int vfunc_48(); char m_pad[0x260 /*GMS2 0x258*/ - sizeof(UIDialog)]; };   // 141b3b830
+class UIWebBrowser : public UIDialog { public: UIWebBrowser(); int vfunc_48(); char m_pad[0x220 /*GMS2 0x218*/ - sizeof(UIDialog)]; };   // 141b4f220
+class UITriggerEditorDialog : public UIDialog { public: UITriggerEditorDialog(); int vfunc_48(); char m_pad[0x1d8 /*GMS2 0x1d0*/ - sizeof(UIDialog)]; };   // 141b29f20
+class UIRouletteDialog : public UIDialog { public: UIRouletteDialog(); int vfunc_48(); char m_pad[0x230 /*GMS2 0x228*/ - sizeof(UIDialog)]; };   // 141ac4920
+class UIItemEnchantTransformDialog : public UIDialog { public: UIItemEnchantTransformDialog(); int vfunc_48(); char m_pad[0x208 /*GMS2 0x200*/ - sizeof(UIDialog)]; };   // 140c3cc10
+class UIItemGetOptionDialog : public UIDialog { public: UIItemGetOptionDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 1419d95c0
+class UIUGCBannerDialog : public UIDialog { public: UIUGCBannerDialog(); int vfunc_48(); char m_pad[0x248 /*GMS2 0x240*/ - sizeof(UIDialog)]; };   // 141b34100
+class UISkillBookTreeDialog : public UIDialog { public: UISkillBookTreeDialog(); int vfunc_48(); char m_pad[0x2f8 /*GMS2 0x2f0*/ - sizeof(UIDialog)]; };   // 140ec4e50
+class UIAchieveDialog : public UIDialog { public: UIAchieveDialog(); int vfunc_48(); char m_pad[0x228 /*GMS2 0x220*/ - sizeof(UIDialog)]; };   // 1418a7310
+class UIGemSettingDialog : public UIDialog { public: UIGemSettingDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 141946030
+class UIRealEstateDialog : public UIDialog { public: UIRealEstateDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 141ab20e0
+class UIFittingDollDialog : public UIDialog { public: UIFittingDollDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 141933270
+class UIObjectStoreDialog : public UIDialog { public: UIObjectStoreDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 141a72480
+class UITradeDialogEx : public UIDialog { public: UITradeDialogEx(); int vfunc_48(); char m_pad[0x230 /*GMS2 0x228*/ - sizeof(UIDialog)]; };   // 141b26de0
+class UIDynamicActionDialog : public UIDialog { public: UIDynamicActionDialog(); int vfunc_48(); char m_pad[0x1c0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 14192ac30
+class UIBillDialog : public UIDialog { public: UIBillDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 1418cd0c0
+class UIJobChangeDialog : public UIDialog { public: UIJobChangeDialog(); int vfunc_48(); char m_pad[0x218 /*GMS2 0x210*/ - sizeof(UIDialog)]; };   // 1419db000
+class UIItemEditDialog : public UIDialog { public: UIItemEditDialog(); int vfunc_48(); char m_pad[0x1b8 /*GMS2 0x1b0*/ - sizeof(UIDialog)]; };   // 1419bc730
+class UIPerformanceDialog : public UIDialog { public: UIPerformanceDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 141a7c4c0
+class UIRealEstateSell : public UIDialog { public: UIRealEstateSell(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 141ab5d50
+class UIConstructHelpDialog : public UIDialog { public: UIConstructHelpDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 141905eb0
+class UIReportDialog : public UIDialog { public: UIReportDialog(); int vfunc_48(); char m_pad[0x210 /*GMS2 0x208*/ - sizeof(UIDialog)]; };   // 141ab8920
+class UICartoonDialog : public UIDialog { public: UICartoonDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 1418df4e0
+class UIGuildDialog : public UIDialog { public: UIGuildDialog(); int vfunc_48(); char m_pad[0x388 /*GMS2 0x380*/ - sizeof(UIDialog)]; };   // 141960ce0
+class UIObserveDialog : public UIDialog { public: UIObserveDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 141a732e0
+class UIMyHouseAuthDialog : public UIDialog { public: UIMyHouseAuthDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 141a57b00
+class UIPartyDPSDialog : public UIDialog { public: UIPartyDPSDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 141a7b050
+class UIEnterEventFieldDialog : public UIDialog { public: UIEnterEventFieldDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 140f3fb10
+class UIDTEventDialog : public UIDialog { public: UIDTEventDialog(); int vfunc_48(); char m_pad[0x288 /*GMS2 0x280*/ - sizeof(UIDialog)]; };   // 140f359b0
+class UIIndividualDPSDialog : public UIDialog { public: UIIndividualDPSDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 140f4ab90
+class UIItemBreakDialog : public UIDialog { public: UIItemBreakDialog(); int vfunc_48(); char m_pad[0x210 /*GMS2 0x208*/ - sizeof(UIDialog)]; };   // 1419a21c0
+class UIItemBreakDonationDialog : public UIDialog { public: UIItemBreakDonationDialog(); int vfunc_48(); char m_pad[0x1c8 /*GMS2 0x1c0*/ - sizeof(UIDialog)]; };   // 1419a4d30
+class UIInviteGroupDialog : public UIDialog { public: UIInviteGroupDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 14199f740
+class UIEnchantSelectDialog : public UIDialog { public: UIEnchantSelectDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 140e291e0
 class UIKeySettingSelectDialog : public UIDialog { public: UIKeySettingSelectDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 140c581a0
-class UIItemEnchantDialog : public UIDialog { public: UIItemEnchantDialog(); int vfunc_48(); char m_pad[0x328 - sizeof(UIDialog)]; };   // 1419befc0
-class UITriggerTimerDialog : public UIDialog { public: UITriggerTimerDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 141b330c0
-class UIPvPObserverDialog : public UIDialog { public: UIPvPObserverDialog(); int vfunc_48(); char m_pad[0x1d8 - sizeof(UIDialog)]; };   // 141a911b0
-class UIGambleDialog : public UIDialog { public: UIGambleDialog(); int vfunc_48(); char m_pad[0x200 - sizeof(UIDialog)]; };   // 141935200
-class UIBlackMarketDialog : public UIDialog { public: UIBlackMarketDialog(); int vfunc_48(); char m_pad[0x1f8 - sizeof(UIDialog)]; };   // 1418cf080
-class UIFreeForAllTimerDialog : public UIDialog { public: UIFreeForAllTimerDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 141b33620
-class UIPvPRankingDialog : public UIDialog { public: UIPvPRankingDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 141342f10
-class UIPvPResultDialog : public UIDialog { public: UIPvPResultDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 1413439a0
-class UIPvPTeamFlagGagueDialog : public UIDialog { public: UIPvPTeamFlagGagueDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 141344ab0
-class UIMaidDialog : public UIDialog { public: UIMaidDialog(); int vfunc_48(); char m_pad[0x1f8 - sizeof(UIDialog)]; };   // 1412d7040
-class UISmartRecommendNotifyDialog : public UIDialog { public: UISmartRecommendNotifyDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 14134d770
-class UISmartRecommendBillingDialog : public UIDialog { public: UISmartRecommendBillingDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 14134c9d0
-class UIPvPKillLogDialog : public UIDialog { public: UIPvPKillLogDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 141342570
-class UIAutoReviveCountDownDialog : public UIDialog { public: UIAutoReviveCountDownDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 141284ac0
-class UIIGuideMovieDialog : public UIDialog { public: UIIGuideMovieDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 1412c3ac0
-class UIAttendGiftDialog : public UIDialog { public: UIAttendGiftDialog(); int vfunc_48(); char m_pad[0x230 - sizeof(UIDialog)]; };   // 14102b4d0
+class UIItemEnchantDialog : public UIDialog { public: UIItemEnchantDialog(); int vfunc_48(); char m_pad[0x328 /*GMS2 0x320*/ - sizeof(UIDialog)]; };   // 1419befc0
+class UITriggerTimerDialog : public UIDialog { public: UITriggerTimerDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 141b330c0
+class UIPvPObserverDialog : public UIDialog { public: UIPvPObserverDialog(); int vfunc_48(); char m_pad[0x1d8 /*GMS2 0x1d0*/ - sizeof(UIDialog)]; };   // 141a911b0
+class UIGambleDialog : public UIDialog { public: UIGambleDialog(); int vfunc_48(); char m_pad[0x200 /*GMS2 0x1f8*/ - sizeof(UIDialog)]; };   // 141935200
+class UIBlackMarketDialog : public UIDialog { public: UIBlackMarketDialog(); int vfunc_48(); char m_pad[0x1f8 /*GMS2 0x1f0*/ - sizeof(UIDialog)]; };   // 1418cf080
+class UIFreeForAllTimerDialog : public UIDialog { public: UIFreeForAllTimerDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 141b33620
+class UIPvPRankingDialog : public UIDialog { public: UIPvPRankingDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 141342f10
+class UIPvPResultDialog : public UIDialog { public: UIPvPResultDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 1413439a0
+class UIPvPTeamFlagGagueDialog : public UIDialog { public: UIPvPTeamFlagGagueDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 141344ab0
+class UIMaidDialog : public UIDialog { public: UIMaidDialog(); int vfunc_48(); char m_pad[0x1f8 /*GMS2 0x1f0*/ - sizeof(UIDialog)]; };   // 1412d7040
+class UISmartRecommendNotifyDialog : public UIDialog { public: UISmartRecommendNotifyDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 14134d770
+class UISmartRecommendBillingDialog : public UIDialog { public: UISmartRecommendBillingDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 14134c9d0
+class UIPvPKillLogDialog : public UIDialog { public: UIPvPKillLogDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 141342570
+class UIAutoReviveCountDownDialog : public UIDialog { public: UIAutoReviveCountDownDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 141284ac0
+class UIIGuideMovieDialog : public UIDialog { public: UIIGuideMovieDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 1412c3ac0
+class UIAttendGiftDialog : public UIDialog { public: UIAttendGiftDialog(); int vfunc_48(); char m_pad[0x230 /*GMS2 0x228*/ - sizeof(UIDialog)]; };   // 14102b4d0
 class UILongTermAttendGiftDialog : public UIDialog { public: UILongTermAttendGiftDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 140c6b300
-class UICashAttendDialog : public UIDialog { public: UICashAttendDialog(); int vfunc_48(); char m_pad[0x238 - sizeof(UIDialog)]; };   // 140bc2c70
-class UIDTAttendPopup : public UIDialog { public: UIDTAttendPopup(); int vfunc_48(); char m_pad[0x1c8 - sizeof(UIDialog)]; };   // 140c032b0
-class UIDungeonRoomDialog : public UIDialog { public: UIDungeonRoomDialog(); int vfunc_48(); char m_pad[0x258 - sizeof(UIDialog)]; };   // 1412b6c90
-class UIPvPGuildTeamDialog : public UIDialog { public: UIPvPGuildTeamDialog(); int vfunc_48(); char m_pad[0x288 - sizeof(UIDialog)]; };   // 141339640
-class UIPvPGuildTeamResultDialog : public UIDialog { public: UIPvPGuildTeamResultDialog(); int vfunc_48(); char m_pad[0x210 - sizeof(UIDialog)]; };   // 1413409a0
-class UIManufactureDialog : public UIDialog { public: UIManufactureDialog(); int vfunc_48(); char m_pad[0x220 - sizeof(UIDialog)]; };   // 1412e24f0
-class UIItemPreviewDialog : public UIDialog { public: UIItemPreviewDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 1412d5890
-class UISkillPreviewDialog : public UIDialog { public: UISkillPreviewDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 140e93690
-class UIMeratMarketRegisterDialog : public UIDialog { public: UIMeratMarketRegisterDialog(); int vfunc_48(); char m_pad[0x240 - sizeof(UIDialog)]; };   // 141317690
-class UIPCInfoDialog : public UIDialog { public: UIPCInfoDialog(); int vfunc_48(); char m_pad[0x1e8 - sizeof(UIDialog)]; };   // 14132bc00
-class UIManufactureStatus : public UIDialog { public: UIManufactureStatus(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 1412dba80
-class UIBannerAdvertisingDialog : public UIDialog { public: UIBannerAdvertisingDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 141030e20
-class UICashShopDialog : public UIDialog { public: UICashShopDialog(); int vfunc_48(); char m_pad[0x2f0 - sizeof(UIDialog)]; };   // 141033360
-class UIMaidRecipeListDialog : public UIDialog { public: UIMaidRecipeListDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 1412daa40
-class UITokenPocketDialog : public UIDialog { public: UITokenPocketDialog(); int vfunc_48(); char m_pad[0x210 - sizeof(UIDialog)]; };   // 1413518a0
-class UIPcBangDialog : public UIDialog { public: UIPcBangDialog(); int vfunc_48(); char m_pad[0x2b8 - sizeof(UIDialog)]; };   // 141322c00
-class UIIndividualPvPDialog : public UIDialog { public: UIIndividualPvPDialog(); int vfunc_48(); char m_pad[0x1f8 - sizeof(UIDialog)]; };   // 1412c9e70
-class UIPvPTeamResultDialog : public UIDialog { public: UIPvPTeamResultDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 1413450d0
-class UIPvPTeamScoreDialog : public UIDialog { public: UIPvPTeamScoreDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 1413466b0
-class UINameTagSymbolSettingDialog : public UIDialog { public: UINameTagSymbolSettingDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 14131d910
-class UIHomePasswordDialog : public UIDialog { public: UIHomePasswordDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 1412c8bd0
-class UIHomeSummonDialog : public UIDialog { public: UIHomeSummonDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 141299650
-class UIGlobalPortalDialog : public UIDialog { public: UIGlobalPortalDialog(); int vfunc_48(); char m_pad[0x1e8 - sizeof(UIDialog)]; };   // 1412c2020
-class UIHomeInfoDialog : public UIDialog { public: UIHomeInfoDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 1412c4cd0
-class UIVisitorsBookDialog : public UIDialog { public: UIVisitorsBookDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 14135b540
-class UIPartySearchDialog : public UIDialog { public: UIPartySearchDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 140f8c480
-class UIPartySearchRegisterDialog : public UIDialog { public: UIPartySearchRegisterDialog(); int vfunc_48(); char m_pad[0x228 - sizeof(UIDialog)]; };   // 141320660
-class UISystemMailNotifyDialog : public UIDialog { public: UISystemMailNotifyDialog(); int vfunc_48(); char m_pad[0x210 - sizeof(UIDialog)]; };   // 1412a4590
-class UIRecallScrollNotifyDialog : public UIDialog { public: UIRecallScrollNotifyDialog(); int vfunc_48(); char m_pad[0x218 - sizeof(UIDialog)]; };   // 14129ba60
-class UIEnchantScrollDialog : public UIDialog { public: UIEnchantScrollDialog(); int vfunc_48(); char m_pad[0x1e8 - sizeof(UIDialog)]; };   // 140f3b490
-class UIQuizDialog : public UIDialog { public: UIQuizDialog(); int vfunc_48(); char m_pad[0x1d8 - sizeof(UIDialog)]; };   // 14129a3c0
-class UIHouseDemolishDialog : public UIDialog { public: UIHouseDemolishDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 14134fc90
-class UIInteriorBuildDialog : public UIDialog { public: UIInteriorBuildDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140f4b3d0
-class UIInteriorPreviewDialog : public UIDialog { public: UIInteriorPreviewDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 140f4cc50
-class UIDarkStreamScoreDialog : public UIDialog { public: UIDarkStreamScoreDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 140f35340
-class UIDarkStreamResultDialog : public UIDialog { public: UIDarkStreamResultDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIDialog)]; };   // 140f345b0
-class UIFishingBookDialog : public UIDialog { public: UIFishingBookDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140f41250
-class UIFishingFloatDialog : public UIDialog { public: UIFishingFloatDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 140f43df0
-class UINoticeDialog : public UIDialog { public: UINoticeDialog(); int vfunc_48(); char m_pad[0x200 - sizeof(UIDialog)]; };   // 1410084b0
-class UIItemRemakeOptionDialog : public UIDialog { public: UIItemRemakeOptionDialog(); int vfunc_48(); char m_pad[0x228 - sizeof(UIDialog)]; };   // 14129cfa0
-class UIPlayInstrumentDialog : public UIDialog { public: UIPlayInstrumentDialog(); int vfunc_48(); char m_pad[0x288 - sizeof(UIDialog)]; };   // 14100a030
-class UIWriteMusicDialog : public UIDialog { public: UIWriteMusicDialog(); int vfunc_48(); char m_pad[0x270 - sizeof(UIDialog)]; };   // 140fed9c0
-class UIItemAutoUseOptionDialog : public UIDialog { public: UIItemAutoUseOptionDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 140f4f460
-class UISkillCompactControlDialog : public UIDialog { public: UISkillCompactControlDialog(); int vfunc_48(); char m_pad[0x210 - sizeof(UIDialog)]; };   // 140f9e200
-class UIDungeonExpenseRewardDialog : public UIDialog { public: UIDungeonExpenseRewardDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 140f3a810
-class UIDungeonRewardDialog : public UIDialog { public: UIDungeonRewardDialog(); int vfunc_48(); char m_pad[0x348 - sizeof(UIDialog)]; };   // 140e20ae0
-class UILevelUpGuideDialog : public UIDialog { public: UILevelUpGuideDialog(); int vfunc_48(); char m_pad[0x210 - sizeof(UIDialog)]; };   // 140f84310
-class UIBossRewardPreviewDialog : public UIDialog { public: UIBossRewardPreviewDialog(); int vfunc_48(); char m_pad[0x1c8 - sizeof(UIDialog)]; };   // 140f255e0
-class UIArcadeLifeBar : public UIDialog { public: UIArcadeLifeBar(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 140ef4f10
-class UIArcadeMainDialog : public UIDialog { public: UIArcadeMainDialog(); int vfunc_48(); char m_pad[0x2e8 - sizeof(UIDialog)]; };   // 140ef5640
-class UIArcadeTextEffectDialog : public UIDialog { public: UIArcadeTextEffectDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140ba7d90
-class UIBeautyListDialog : public UIDialog { public: UIBeautyListDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140f004b0
-class UISelectItemBoxDialog : public UIDialog { public: UISelectItemBoxDialog(); int vfunc_48(); char m_pad[0x278 - sizeof(UIDialog)]; };   // 140f99280
-class UICardReverseGameDialog : public UIDialog { public: UICardReverseGameDialog(); int vfunc_48(); char m_pad[0x208 - sizeof(UIDialog)]; };   // 140f26990
-class UIBeautyShopStyleDialog : public UIDialog { public: UIBeautyShopStyleDialog(); int vfunc_48(); char m_pad[0x2b8 - sizeof(UIDialog)]; };   // 140f03090
-class UIRankPvPDialog : public UIDialog { public: UIRankPvPDialog(); int vfunc_48(); char m_pad[0x280 - sizeof(UIDialog)]; };   // 140f91d90
-class UIPvPRankDuelResultDialog : public UIDialog { public: UIPvPRankDuelResultDialog(); int vfunc_48(); char m_pad[0x1c0 - sizeof(UIDialog)]; };   // 140f90780
-class UISystemShopDialog : public UIDialog { public: UISystemShopDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140fa4180
-class UIItemLockDialog : public UIDialog { public: UIItemLockDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIDialog)]; };   // 140f56ab0
-class UIItemRemakeScrollDialog : public UIDialog { public: UIItemRemakeScrollDialog(); int vfunc_48(); char m_pad[0x1d8 - sizeof(UIDialog)]; };   // 140f58080
-class UIItemSocketSystemDialog : public UIDialog { public: UIItemSocketSystemDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 140f68da0
-class UIGameDictionaryDialog : public UIDialog { public: UIGameDictionaryDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 140f447d0
-class UICharacterAbilityDialog : public UIDialog { public: UICharacterAbilityDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 140f2a260
-class UIShadowExpeditionBossBar : public UIDialog { public: UIShadowExpeditionBossBar(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 140f9cc60
-class UIKeyboardGuideDialog : public UIDialog { public: UIKeyboardGuideDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140f83ff0
-class UIItemSocketScrollDialog : public UIDialog { public: UIItemSocketScrollDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 140f64630
-class UIItemRePackingScrollDialog : public UIDialog { public: UIItemRePackingScrollDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 140f60e00
-class UIItemPetTrainingDialog : public UIDialog { public: UIItemPetTrainingDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIDialog)]; };   // 140e56eb0
-class UIItemExchangeScrollDialog : public UIDialog { public: UIItemExchangeScrollDialog(); int vfunc_48(); char m_pad[0x230 - sizeof(UIDialog)]; };   // 140f50d60
-class UIBlueMarbleGameDialog : public UIDialog { public: UIBlueMarbleGameDialog(); int vfunc_48(); char m_pad[0x1b0 - sizeof(UIDialog)]; };   // 140f21590
-class UIUGCCubePaletteDialog : public UIDialog { public: UIUGCCubePaletteDialog(); int vfunc_48(); char m_pad[0x238 - sizeof(UIDialog)]; };   // 140ee9f50
-class UILearningQuestDialog : public UIDialog { public: UILearningQuestDialog(); int vfunc_48(); char m_pad[0x358 - sizeof(UIDialog)]; };   // 140ea0850
-class UIMarketBillDialog : public UIDialog { public: UIMarketBillDialog(); int vfunc_48(); char m_pad[0x280 - sizeof(UIDialog)]; };   // 140ea6ee0
-class UIDungeonClosingPhotoDialog : public UIDialog { public: UIDungeonClosingPhotoDialog(); int vfunc_48(); char m_pad[0x1c0 - sizeof(UIDialog)]; };   // 140e0de40
-class UISurveyDialog : public UIDialog { public: UISurveyDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIDialog)]; };   // 140ed9b80
-class UIVIPDialog : public UIDialog { public: UIVIPDialog(); int vfunc_48(); char m_pad[0x1d8 - sizeof(UIDialog)]; };   // 140fb7dc0
-class UIDungeonSearchDialog : public UIDialog { public: UIDungeonSearchDialog(); int vfunc_48(); char m_pad[0x1e8 - sizeof(UIDialog)]; };   // 140e19b60
-class UIVIPGoodsShopDialog : public UIDialog { public: UIVIPGoodsShopDialog(); int vfunc_48(); char m_pad[0x1f0 - sizeof(UIDialog)]; };   // 140fb9ac0
-class UIHomeOptionDialog : public UIDialog { public: UIHomeOptionDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140fa8cc0
-class UIGameRankingDialog : public UIDialog { public: UIGameRankingDialog(); int vfunc_48(); char m_pad[0x250 - sizeof(UIDialog)]; };   // 140e2cc90
-class UIClubDialog : public UIDialog { public: UIClubDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 140e0aa10
-class UIMasteryDialog : public UIDialog { public: UIMasteryDialog(); int vfunc_48(); char m_pad[0x340 - sizeof(UIDialog)]; };   // 140eadeb0
-class UIUGCPortalDialog : public UIDialog { public: UIUGCPortalDialog(); int vfunc_48(); char m_pad[0x1b0 - sizeof(UIDialog)]; };   // 140fb0190
-class UISkillBookAutoDistributeDialog : public UIDialog { public: UISkillBookAutoDistributeDialog(); int vfunc_48(); char m_pad[0x1c8 - sizeof(UIDialog)]; };   // 140ec41e0
-class UIDungeonLobby : public UIDialog { public: UIDungeonLobby(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 140e176a0
-class UIDungeonSearchSelectDialog : public UIDialog { public: UIDungeonSearchSelectDialog(); int vfunc_48(); char m_pad[0x250 - sizeof(UIDialog)]; };   // 140e26c20
-class UIChaosDPSDialog : public UIDialog { public: UIChaosDPSDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 140e05460
-class UIHomeSaveSlotDialog : public UIDialog { public: UIHomeSaveSlotDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140fa9eb0
-class UIHomeResizeDialog : public UIDialog { public: UIHomeResizeDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140c2bc50
-class UIUGCHousingPointDialog : public UIDialog { public: UIUGCHousingPointDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140fadb00
-class UIUGCCubeBillDialog : public UIDialog { public: UIUGCCubeBillDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140ee7610
-class UILoginNotice : public UIDialog { public: UILoginNotice(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 140ea60c0
-class UIItemLulluBoxDialog : public UIDialog { public: UIItemLulluBoxDialog(); int vfunc_48(); char m_pad[0x270 - sizeof(UIDialog)]; };   // 140e9a970
-class UIItemPetBoxDialog : public UIDialog { public: UIItemPetBoxDialog(); int vfunc_48(); char m_pad[0x290 - sizeof(UIDialog)]; };   // 140e4df70
-class UIGuildHouseUpgradeDialog : public UIDialog { public: UIGuildHouseUpgradeDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIDialog)]; };   // 140e39790
-class UILevelUpPackageDialog : public UIDialog { public: UILevelUpPackageDialog(); int vfunc_48(); char m_pad[0x1e8 - sizeof(UIDialog)]; };   // 140ea44b0
-class UITencentCashChargeDialog : public UIDialog { public: UITencentCashChargeDialog(); int vfunc_48(); char m_pad[0x1c0 - sizeof(UIDialog)]; };   // 140e99b90
-class UITencentAas2Dialog : public UIDialog { public: UITencentAas2Dialog(); int vfunc_48(); char m_pad[0x1d0 - sizeof(UIDialog)]; };   // 140e988a0
-namespace TencentUserReport { class UITencentUserReportDialog : public UIDialog { public: UITencentUserReportDialog(); int vfunc_48(); char m_pad[0x270 - sizeof(UIDialog)]; }; }   // 140edb370
-class UIStampEventDialog : public UIDialog { public: UIStampEventDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140ed74c0
-class UIMusicConcertDialog : public UIDialog { public: UIMusicConcertDialog(); int vfunc_48(); char m_pad[0x260 - sizeof(UIDialog)]; };   // 140e694a0
-class UIPetSystemDialog : public UIDialog { public: UIPetSystemDialog(); int vfunc_48(); char m_pad[0x1e0 - sizeof(UIDialog)]; };   // 140e73440
-class UIOtherPetSystemDialog : public UIDialog { public: UIOtherPetSystemDialog(); int vfunc_48(); char m_pad[0x1f8 - sizeof(UIDialog)]; };   // 140e6d3c0
-class UIItemMergeRevertDialog : public UIDialog { public: UIItemMergeRevertDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140e4c050
-class UICameraModeHelpDialog : public UIDialog { public: UICameraModeHelpDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140e05260
-class UIUGCModelHouseDialog : public UIDialog { public: UIUGCModelHouseDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140faf390
-class UIWebBrowserPopup : public UIDialog { public: UIWebBrowserPopup(); int vfunc_48(); char m_pad[0x220 - sizeof(UIDialog)]; };   // 140fc1e20
-class UIItemEventOpenBoxDialog : public UIDialog { public: UIItemEventOpenBoxDialog(); int vfunc_48(); char m_pad[0x1f0 - sizeof(UIDialog)]; };   // 140e47540
-class UITimeRunEventDialog : public UIDialog { public: UITimeRunEventDialog(); int vfunc_48(); char m_pad[0x208 - sizeof(UIDialog)]; };   // 140ee2190
-class UIQuizHostDialog : public UIDialog { public: UIQuizHostDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140e7dc10
-class UIQuizOXSelectDialog : public UIDialog { public: UIQuizOXSelectDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140e7ead0
-class UIPrizeMoneyDialog : public UIDialog { public: UIPrizeMoneyDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 140e78150
-class UIQuizOXCreateDialog : public UIDialog { public: UIQuizOXCreateDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 140e7e2f0
-class UIQuizOXWelcomeDialog : public UIDialog { public: UIQuizOXWelcomeDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140e7ef40
-class UIItemExtractionScrollDialog : public UIDialog { public: UIItemExtractionScrollDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 140e49ec0
-class UIPetExtractionScrollDialog : public UIDialog { public: UIPetExtractionScrollDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 140e71190
-class UIMentoringDialog : public UIDialog { public: UIMentoringDialog(); int vfunc_48(); char m_pad[0x1e8 - sizeof(UIDialog)]; };   // 140e5db70
-class UIInviteMentoringDialog : public UIDialog { public: UIInviteMentoringDialog(); int vfunc_48(); char m_pad[0x1b0 - sizeof(UIDialog)]; };   // 140c2dea0
-class UIPopupNpcTalkDialog : public UIDialog { public: UIPopupNpcTalkDialog(); int vfunc_48(); char m_pad[0x1e0 - sizeof(UIDialog)]; };   // 140e76460
-class UICoupleActionDialog : public UIDialog { public: UICoupleActionDialog(); int vfunc_48(); char m_pad[0x1b0 - sizeof(UIDialog)]; };   // 140bebfb0
-class UIItemBillBoardDialog : public UIDialog { public: UIItemBillBoardDialog(); int vfunc_48(); char m_pad[0x260 - sizeof(UIDialog)]; };   // 140c308c0
-class UIAllianceQuestDialog : public UIDialog { public: UIAllianceQuestDialog(); int vfunc_48(); char m_pad[0x200 - sizeof(UIDialog)]; };   // 140bf60f0
-class UIUGCCubeNoticeDialog : public UIDialog { public: UIUGCCubeNoticeDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 140faf840
-class UIDailyMissionDialog : public UIDialog { public: UIDailyMissionDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIDialog)]; };   // 140bff060
-class UIFamePointBoardDialog : public UIDialog { public: UIFamePointBoardDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140c15460
-class UIBirthdayCardDialog : public UIDialog { public: UIBirthdayCardDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140bb9770
-class UIQuestPostBoxDialog : public UIDialog { public: UIQuestPostBoxDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140e7f2e0
-class UISelectSuperWorldChatDialog : public UIDialog { public: UISelectSuperWorldChatDialog(); int vfunc_48(); char m_pad[0x230 - sizeof(UIDialog)]; };   // 140e8bcb0
-class UIGalleryEventDialog : public UIDialog { public: UIGalleryEventDialog(); int vfunc_48(); char m_pad[0x1c0 - sizeof(UIDialog)]; };   // 140c165e0
-class UIItemTreasureMapDialog : public UIDialog { public: UIItemTreasureMapDialog(); int vfunc_48(); char m_pad[0x208 - sizeof(UIDialog)]; };   // 140c54ee0
-class UISnowmanEventDialog : public UIDialog { public: UISnowmanEventDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 140e943b0
-class UILevelUpPackageWidgetDialog : public UIDialog { public: UILevelUpPackageWidgetDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 140c593d0
-class UIRpsEventDialog : public UIDialog { public: UIRpsEventDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140e82350
-class UINpcDuelHPBarDialog : public UIDialog { public: UINpcDuelHPBarDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 140e6b7b0
-class UIGamePadMenuDialog : public UIDialog { public: UIGamePadMenuDialog(); int vfunc_48(); char m_pad[0x270 - sizeof(UIDialog)]; };   // 140c1aaf0
-class UIUGCPVPControlDialog : public UIDialog { public: UIUGCPVPControlDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140fb53d0
-class UIAdventureLevelDialog : public UIDialog { public: UIAdventureLevelDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 140ba2a80
-class UIWorldChampionRewardDialog : public UIDialog { public: UIWorldChampionRewardDialog(); int vfunc_48(); char m_pad[0x260 - sizeof(UIDialog)]; };   // 140fe9d00
-class UIBurningEventWidgetDialog : public UIDialog { public: UIBurningEventWidgetDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 140c59f10
-class UILapenshardSystemDialog : public UIDialog { public: UILapenshardSystemDialog(); int vfunc_48(); char m_pad[0x1c0 - sizeof(UIDialog)]; };   // 140c611d0
-class UIChangeJobDialog : public UIDialog { public: UIChangeJobDialog(); int vfunc_48(); char m_pad[0x1c8 - sizeof(UIDialog)]; };   // 140bd7e10
-class UIGameModeSelectDialog : public UIDialog { public: UIGameModeSelectDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 140c19f20
-class UIGameMakerMainDialog : public UIDialog { public: UIGameMakerMainDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140c193f0
-class UICoupleDanceEventDialog : public UIDialog { public: UICoupleDanceEventDialog(); int vfunc_48(); char m_pad[0x1c8 - sizeof(UIDialog)]; };   // 140bfcb00
-class UIHighlightGameMenu : public UIDialog { public: UIHighlightGameMenu(); int vfunc_48(); char m_pad[0x1f0 - sizeof(UIDialog)]; };   // 140c220d0
-class UIClosetDialog : public UIDialog { public: UIClosetDialog(); int vfunc_48(); char m_pad[0x2c0 - sizeof(UIDialog)]; };   // 140bd9290
-class UIHomeInfoEditDialog : public UIDialog { public: UIHomeInfoEditDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140c26440
-class UIHomeInsideOptionDialog : public UIDialog { public: UIHomeInsideOptionDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140c27340
-class UIItemBlueprintCreateDialog : public UIDialog { public: UIItemBlueprintCreateDialog(); int vfunc_48(); char m_pad[0x220 - sizeof(UIDialog)]; };   // 140c35890
-class UIOxQuizDialog : public UIDialog { public: UIOxQuizDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140e6e400
-class UIBlueprintMarketDialog : public UIDialog { public: UIBlueprintMarketDialog(); int vfunc_48(); char m_pad[0x1e8 - sizeof(UIDialog)]; };   // 140bb9cf0
-class UIChatEmoticonDialog : public UIDialog { public: UIChatEmoticonDialog(); int vfunc_48(); char m_pad[0x1c8 - sizeof(UIDialog)]; };   // 140bd0e90
-class UICollectItemGroupEventDialog : public UIDialog { public: UICollectItemGroupEventDialog(); int vfunc_48(); char m_pad[0x218 - sizeof(UIDialog)]; };   // 140be6eb0
-class UIBingoEventDialog : public UIDialog { public: UIBingoEventDialog(); int vfunc_48(); char m_pad[0x428 - sizeof(UIDialog)]; };   // 140bad0a0
-class UIDungeonControlCenter : public UIDialog { public: UIDungeonControlCenter(); int vfunc_48(); char m_pad[0x1d0 - sizeof(UIDialog)]; };   // 140c0aea0
-class UIDungeonPopupRewardDialog : public UIDialog { public: UIDungeonPopupRewardDialog(); int vfunc_48(); char m_pad[0x188 - sizeof(UIDialog)]; };   // 140c0ec90
-class UIDungeonSearchSettingDialog : public UIDialog { public: UIDungeonSearchSettingDialog(); int vfunc_48(); char m_pad[0x238 - sizeof(UIDialog)]; };   // 140c0fdc0
-class UIItemMultiOpenBoxDialog : public UIDialog { public: UIItemMultiOpenBoxDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 140c3f350
-class UITypingGameDialog : public UIDialog { public: UITypingGameDialog(); int vfunc_48(); char m_pad[0x200 - sizeof(UIDialog)]; };   // 140ee52f0
-class UIItemGachaBoxDialog : public UIDialog { public: UIItemGachaBoxDialog(); int vfunc_48(); char m_pad[0x200 - sizeof(UIDialog)]; };   // 140c3ff80
-class UIWeddingDialog : public UIDialog { public: UIWeddingDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };   // 140fc6fa0
-class UIWeddingHallReservationDialog : public UIDialog { public: UIWeddingHallReservationDialog(); int vfunc_48(); char m_pad[0x1d0 - sizeof(UIDialog)]; };   // 140fdb090
-class UIWeddingInvitationDialog : public UIDialog { public: UIWeddingInvitationDialog(); int vfunc_48(); char m_pad[0x190 - sizeof(UIDialog)]; };   // 140fe5780
-class UIPhotoStudioMenuDialog : public UIDialog { public: UIPhotoStudioMenuDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140e75ea0
-class UIWeddingBillboardDialog : public UIDialog { public: UIWeddingBillboardDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 140fc2c50
-class UIWatchAGameDialog : public UIDialog { public: UIWatchAGameDialog(); int vfunc_48(); char m_pad[0x238 - sizeof(UIDialog)]; };   // 140fc07a0
-class UIHideAndSeekResultDialog : public UIDialog { public: UIHideAndSeekResultDialog(); int vfunc_48(); char m_pad[0x198 - sizeof(UIDialog)]; };   // 140c1e730
-class UIPaybackDialog : public UIDialog { public: UIPaybackDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140e6ec50
-class UIWeddingGuestDialog : public UIDialog { public: UIWeddingGuestDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };   // 140fcc860
-class UIWeddingAffinityDialog : public UIDialog { public: UIWeddingAffinityDialog(); int vfunc_48(); char m_pad[0x178 - sizeof(UIDialog)]; };   // 140fc2090
-class UIWeddingHallListDialog : public UIDialog { public: UIWeddingHallListDialog(); int vfunc_48(); char m_pad[0x180 - sizeof(UIDialog)]; };   // 140fd8df0
-class UIUnlimitedEnchantDialog : public UIDialog { public: UIUnlimitedEnchantDialog(); int vfunc_48(); char m_pad[0x1d8 - sizeof(UIDialog)]; };   // 140fb5ca0
+class UICashAttendDialog : public UIDialog { public: UICashAttendDialog(); int vfunc_48(); char m_pad[0x238 /*GMS2 0x230*/ - sizeof(UIDialog)]; };   // 140bc2c70
+class UIDTAttendPopup : public UIDialog { public: UIDTAttendPopup(); int vfunc_48(); char m_pad[0x1c8 /*GMS2 0x1c0*/ - sizeof(UIDialog)]; };   // 140c032b0
+class UIDungeonRoomDialog : public UIDialog { public: UIDungeonRoomDialog(); int vfunc_48(); char m_pad[0x258 /*GMS2 0x250*/ - sizeof(UIDialog)]; };   // 1412b6c90
+class UIPvPGuildTeamDialog : public UIDialog { public: UIPvPGuildTeamDialog(); int vfunc_48(); char m_pad[0x288 /*GMS2 0x280*/ - sizeof(UIDialog)]; };   // 141339640
+class UIPvPGuildTeamResultDialog : public UIDialog { public: UIPvPGuildTeamResultDialog(); int vfunc_48(); char m_pad[0x210 /*GMS2 0x208*/ - sizeof(UIDialog)]; };   // 1413409a0
+class UIManufactureDialog : public UIDialog { public: UIManufactureDialog(); int vfunc_48(); char m_pad[0x220 /*GMS2 0x218*/ - sizeof(UIDialog)]; };   // 1412e24f0
+class UIItemPreviewDialog : public UIDialog { public: UIItemPreviewDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 1412d5890
+class UISkillPreviewDialog : public UIDialog { public: UISkillPreviewDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 140e93690
+class UIMeratMarketRegisterDialog : public UIDialog { public: UIMeratMarketRegisterDialog(); int vfunc_48(); char m_pad[0x240 /*GMS2 0x238*/ - sizeof(UIDialog)]; };   // 141317690
+class UIPCInfoDialog : public UIDialog { public: UIPCInfoDialog(); int vfunc_48(); char m_pad[0x1e8 /*GMS2 0x1e0*/ - sizeof(UIDialog)]; };   // 14132bc00
+class UIManufactureStatus : public UIDialog { public: UIManufactureStatus(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 1412dba80
+class UIBannerAdvertisingDialog : public UIDialog { public: UIBannerAdvertisingDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 141030e20
+class UICashShopDialog : public UIDialog { public: UICashShopDialog(); int vfunc_48(); char m_pad[0x2f0 /*GMS2 0x2e8*/ - sizeof(UIDialog)]; };   // 141033360
+class UIMaidRecipeListDialog : public UIDialog { public: UIMaidRecipeListDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 1412daa40
+class UITokenPocketDialog : public UIDialog { public: UITokenPocketDialog(); int vfunc_48(); char m_pad[0x210 /*GMS2 0x208*/ - sizeof(UIDialog)]; };   // 1413518a0
+class UIPcBangDialog : public UIDialog { public: UIPcBangDialog(); int vfunc_48(); char m_pad[0x2b8 /*GMS2 0x288*/ - sizeof(UIDialog)]; };   // 141322c00
+class UIIndividualPvPDialog : public UIDialog { public: UIIndividualPvPDialog(); int vfunc_48(); char m_pad[0x1f8 /*GMS2 0x1f0*/ - sizeof(UIDialog)]; };   // 1412c9e70
+class UIPvPTeamResultDialog : public UIDialog { public: UIPvPTeamResultDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 1413450d0
+class UIPvPTeamScoreDialog : public UIDialog { public: UIPvPTeamScoreDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 1413466b0
+class UINameTagSymbolSettingDialog : public UIDialog { public: UINameTagSymbolSettingDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 14131d910
+class UIHomePasswordDialog : public UIDialog { public: UIHomePasswordDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 1412c8bd0
+class UIHomeSummonDialog : public UIDialog { public: UIHomeSummonDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 141299650
+class UIGlobalPortalDialog : public UIDialog { public: UIGlobalPortalDialog(); int vfunc_48(); char m_pad[0x1e8 /*GMS2 0x1e0*/ - sizeof(UIDialog)]; };   // 1412c2020
+class UIHomeInfoDialog : public UIDialog { public: UIHomeInfoDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 1412c4cd0
+class UIVisitorsBookDialog : public UIDialog { public: UIVisitorsBookDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 14135b540
+class UIPartySearchDialog : public UIDialog { public: UIPartySearchDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 140f8c480
+class UIPartySearchRegisterDialog : public UIDialog { public: UIPartySearchRegisterDialog(); int vfunc_48(); char m_pad[0x228 /*GMS2 0x220*/ - sizeof(UIDialog)]; };   // 141320660
+class UISystemMailNotifyDialog : public UIDialog { public: UISystemMailNotifyDialog(); int vfunc_48(); char m_pad[0x210 /*GMS2 0x208*/ - sizeof(UIDialog)]; };   // 1412a4590
+class UIRecallScrollNotifyDialog : public UIDialog { public: UIRecallScrollNotifyDialog(); int vfunc_48(); char m_pad[0x218 /*GMS2 0x200*/ - sizeof(UIDialog)]; };   // 14129ba60
+class UIEnchantScrollDialog : public UIDialog { public: UIEnchantScrollDialog(); int vfunc_48(); char m_pad[0x1e8 /*GMS2 0x1e0*/ - sizeof(UIDialog)]; };   // 140f3b490
+class UIQuizDialog : public UIDialog { public: UIQuizDialog(); int vfunc_48(); char m_pad[0x1d8 /*GMS2 0x1d0*/ - sizeof(UIDialog)]; };   // 14129a3c0
+class UIHouseDemolishDialog : public UIDialog { public: UIHouseDemolishDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 14134fc90
+class UIInteriorBuildDialog : public UIDialog { public: UIInteriorBuildDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140f4b3d0
+class UIInteriorPreviewDialog : public UIDialog { public: UIInteriorPreviewDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 140f4cc50
+class UIDarkStreamScoreDialog : public UIDialog { public: UIDarkStreamScoreDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 140f35340
+class UIDarkStreamResultDialog : public UIDialog { public: UIDarkStreamResultDialog(); int vfunc_48(); char m_pad[0x1b8 /*GMS2 0x1b0*/ - sizeof(UIDialog)]; };   // 140f345b0
+class UIFishingBookDialog : public UIDialog { public: UIFishingBookDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140f41250
+class UIFishingFloatDialog : public UIDialog { public: UIFishingFloatDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 140f43df0
+class UINoticeDialog : public UIDialog { public: UINoticeDialog(); int vfunc_48(); char m_pad[0x200 /*GMS2 0x1f8*/ - sizeof(UIDialog)]; };   // 1410084b0
+class UIItemRemakeOptionDialog : public UIDialog { public: UIItemRemakeOptionDialog(); int vfunc_48(); char m_pad[0x228 /*GMS2 0x220*/ - sizeof(UIDialog)]; };   // 14129cfa0
+class UIPlayInstrumentDialog : public UIDialog { public: UIPlayInstrumentDialog(); int vfunc_48(); char m_pad[0x288 /*GMS2 0x280*/ - sizeof(UIDialog)]; };   // 14100a030
+class UIWriteMusicDialog : public UIDialog { public: UIWriteMusicDialog(); int vfunc_48(); char m_pad[0x270 /*GMS2 0x260*/ - sizeof(UIDialog)]; };   // 140fed9c0
+class UIItemAutoUseOptionDialog : public UIDialog { public: UIItemAutoUseOptionDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 140f4f460
+class UISkillCompactControlDialog : public UIDialog { public: UISkillCompactControlDialog(); int vfunc_48(); char m_pad[0x210 /*GMS2 0x208*/ - sizeof(UIDialog)]; };   // 140f9e200
+class UIDungeonExpenseRewardDialog : public UIDialog { public: UIDungeonExpenseRewardDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 140f3a810
+class UIDungeonRewardDialog : public UIDialog { public: UIDungeonRewardDialog(); int vfunc_48(); char m_pad[0x348 /*GMS2 0x340*/ - sizeof(UIDialog)]; };   // 140e20ae0
+class UILevelUpGuideDialog : public UIDialog { public: UILevelUpGuideDialog(); int vfunc_48(); char m_pad[0x210 /*GMS2 0x208*/ - sizeof(UIDialog)]; };   // 140f84310
+class UIBossRewardPreviewDialog : public UIDialog { public: UIBossRewardPreviewDialog(); int vfunc_48(); char m_pad[0x1c8 /*GMS2 0x1c0*/ - sizeof(UIDialog)]; };   // 140f255e0
+class UIArcadeLifeBar : public UIDialog { public: UIArcadeLifeBar(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 140ef4f10
+class UIArcadeMainDialog : public UIDialog { public: UIArcadeMainDialog(); int vfunc_48(); char m_pad[0x2e8 /*GMS2 0x2e0*/ - sizeof(UIDialog)]; };   // 140ef5640
+class UIArcadeTextEffectDialog : public UIDialog { public: UIArcadeTextEffectDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140ba7d90
+class UIBeautyListDialog : public UIDialog { public: UIBeautyListDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140f004b0
+class UISelectItemBoxDialog : public UIDialog { public: UISelectItemBoxDialog(); int vfunc_48(); char m_pad[0x278 /*GMS2 0x270*/ - sizeof(UIDialog)]; };   // 140f99280
+class UICardReverseGameDialog : public UIDialog { public: UICardReverseGameDialog(); int vfunc_48(); char m_pad[0x208 /*GMS2 0x200*/ - sizeof(UIDialog)]; };   // 140f26990
+class UIBeautyShopStyleDialog : public UIDialog { public: UIBeautyShopStyleDialog(); int vfunc_48(); char m_pad[0x2b8 /*GMS2 0x2b0*/ - sizeof(UIDialog)]; };   // 140f03090
+class UIRankPvPDialog : public UIDialog { public: UIRankPvPDialog(); int vfunc_48(); char m_pad[0x280 /*GMS2 0x278*/ - sizeof(UIDialog)]; };   // 140f91d90
+class UIPvPRankDuelResultDialog : public UIDialog { public: UIPvPRankDuelResultDialog(); int vfunc_48(); char m_pad[0x1c0 /*GMS2 0x1b8*/ - sizeof(UIDialog)]; };   // 140f90780
+class UISystemShopDialog : public UIDialog { public: UISystemShopDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140fa4180
+class UIItemLockDialog : public UIDialog { public: UIItemLockDialog(); int vfunc_48(); char m_pad[0x1b8 /*GMS2 0x1b0*/ - sizeof(UIDialog)]; };   // 140f56ab0
+class UIItemRemakeScrollDialog : public UIDialog { public: UIItemRemakeScrollDialog(); int vfunc_48(); char m_pad[0x1d8 /*GMS2 0x1d0*/ - sizeof(UIDialog)]; };   // 140f58080
+class UIItemSocketSystemDialog : public UIDialog { public: UIItemSocketSystemDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 140f68da0
+class UIGameDictionaryDialog : public UIDialog { public: UIGameDictionaryDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 140f447d0
+class UICharacterAbilityDialog : public UIDialog { public: UICharacterAbilityDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 140f2a260
+class UIShadowExpeditionBossBar : public UIDialog { public: UIShadowExpeditionBossBar(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 140f9cc60
+class UIKeyboardGuideDialog : public UIDialog { public: UIKeyboardGuideDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140f83ff0
+class UIItemSocketScrollDialog : public UIDialog { public: UIItemSocketScrollDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 140f64630
+class UIItemRePackingScrollDialog : public UIDialog { public: UIItemRePackingScrollDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 140f60e00
+class UIItemPetTrainingDialog : public UIDialog { public: UIItemPetTrainingDialog(); int vfunc_48(); char m_pad[0x1b8 /*GMS2 0x1b0*/ - sizeof(UIDialog)]; };   // 140e56eb0
+class UIItemExchangeScrollDialog : public UIDialog { public: UIItemExchangeScrollDialog(); int vfunc_48(); char m_pad[0x230 /*GMS2 0x228*/ - sizeof(UIDialog)]; };   // 140f50d60
+class UIBlueMarbleGameDialog : public UIDialog { public: UIBlueMarbleGameDialog(); int vfunc_48(); char m_pad[0x1b0 /*GMS2 0x1a8*/ - sizeof(UIDialog)]; };   // 140f21590
+class UIUGCCubePaletteDialog : public UIDialog { public: UIUGCCubePaletteDialog(); int vfunc_48(); char m_pad[0x238 /*GMS2 0x230*/ - sizeof(UIDialog)]; };   // 140ee9f50
+class UILearningQuestDialog : public UIDialog { public: UILearningQuestDialog(); int vfunc_48(); char m_pad[0x358 /*GMS2 0x350*/ - sizeof(UIDialog)]; };   // 140ea0850
+class UIMarketBillDialog : public UIDialog { public: UIMarketBillDialog(); int vfunc_48(); char m_pad[0x280 /*GMS2 0x230*/ - sizeof(UIDialog)]; };   // 140ea6ee0
+class UIDungeonClosingPhotoDialog : public UIDialog { public: UIDungeonClosingPhotoDialog(); int vfunc_48(); char m_pad[0x1c0 /*GMS2 0x1b8*/ - sizeof(UIDialog)]; };   // 140e0de40
+class UISurveyDialog : public UIDialog { public: UISurveyDialog(); int vfunc_48(); char m_pad[0x1b8 /*GMS2 0x1b0*/ - sizeof(UIDialog)]; };   // 140ed9b80
+class UIVIPDialog : public UIDialog { public: UIVIPDialog(); int vfunc_48(); char m_pad[0x1d8 /*GMS2 0x1d0*/ - sizeof(UIDialog)]; };   // 140fb7dc0
+class UIDungeonSearchDialog : public UIDialog { public: UIDungeonSearchDialog(); int vfunc_48(); char m_pad[0x1e8 /*GMS2 0x1e0*/ - sizeof(UIDialog)]; };   // 140e19b60
+class UIVIPGoodsShopDialog : public UIDialog { public: UIVIPGoodsShopDialog(); int vfunc_48(); char m_pad[0x1f0 /*GMS2 0x1e8*/ - sizeof(UIDialog)]; };   // 140fb9ac0
+class UIHomeOptionDialog : public UIDialog { public: UIHomeOptionDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140fa8cc0
+class UIGameRankingDialog : public UIDialog { public: UIGameRankingDialog(); int vfunc_48(); char m_pad[0x250 /*GMS2 0x248*/ - sizeof(UIDialog)]; };   // 140e2cc90
+class UIClubDialog : public UIDialog { public: UIClubDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 140e0aa10
+class UIMasteryDialog : public UIDialog { public: UIMasteryDialog(); int vfunc_48(); char m_pad[0x340 /*GMS2 0x308*/ - sizeof(UIDialog)]; };   // 140eadeb0
+class UIUGCPortalDialog : public UIDialog { public: UIUGCPortalDialog(); int vfunc_48(); char m_pad[0x1b0 /*GMS2 0x1a8*/ - sizeof(UIDialog)]; };   // 140fb0190
+class UISkillBookAutoDistributeDialog : public UIDialog { public: UISkillBookAutoDistributeDialog(); int vfunc_48(); char m_pad[0x1c8 /*GMS2 0x1c0*/ - sizeof(UIDialog)]; };   // 140ec41e0
+class UIDungeonLobby : public UIDialog { public: UIDungeonLobby(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 140e176a0
+class UIDungeonSearchSelectDialog : public UIDialog { public: UIDungeonSearchSelectDialog(); int vfunc_48(); char m_pad[0x250 /*GMS2 0x248*/ - sizeof(UIDialog)]; };   // 140e26c20
+class UIChaosDPSDialog : public UIDialog { public: UIChaosDPSDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 140e05460
+class UIHomeSaveSlotDialog : public UIDialog { public: UIHomeSaveSlotDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140fa9eb0
+class UIHomeResizeDialog : public UIDialog { public: UIHomeResizeDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140c2bc50
+class UIUGCHousingPointDialog : public UIDialog { public: UIUGCHousingPointDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140fadb00
+class UIUGCCubeBillDialog : public UIDialog { public: UIUGCCubeBillDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140ee7610
+class UILoginNotice : public UIDialog { public: UILoginNotice(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 140ea60c0
+class UIItemLulluBoxDialog : public UIDialog { public: UIItemLulluBoxDialog(); int vfunc_48(); char m_pad[0x270 /*GMS2 0x268*/ - sizeof(UIDialog)]; };   // 140e9a970
+class UIItemPetBoxDialog : public UIDialog { public: UIItemPetBoxDialog(); int vfunc_48(); char m_pad[0x290 /*GMS2 0x288*/ - sizeof(UIDialog)]; };   // 140e4df70
+class UIGuildHouseUpgradeDialog : public UIDialog { public: UIGuildHouseUpgradeDialog(); int vfunc_48(); char m_pad[0x1b8 /*GMS2 0x1b0*/ - sizeof(UIDialog)]; };   // 140e39790
+class UILevelUpPackageDialog : public UIDialog { public: UILevelUpPackageDialog(); int vfunc_48(); char m_pad[0x1e8 /*GMS2 0x1e0*/ - sizeof(UIDialog)]; };   // 140ea44b0
+class UITencentCashChargeDialog : public UIDialog { public: UITencentCashChargeDialog(); int vfunc_48(); char m_pad[0x1c0 /*GMS2 0x1b8*/ - sizeof(UIDialog)]; };   // 140e99b90
+class UITencentAas2Dialog : public UIDialog { public: UITencentAas2Dialog(); int vfunc_48(); char m_pad[0x1d0 /*GMS2 0x1c8*/ - sizeof(UIDialog)]; };   // 140e988a0
+namespace TencentUserReport { class UITencentUserReportDialog : public UIDialog { public: UITencentUserReportDialog(); int vfunc_48(); char m_pad[0x270 /*GMS2 0x268*/ - sizeof(UIDialog)]; }; }   // 140edb370
+class UIStampEventDialog : public UIDialog { public: UIStampEventDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140ed74c0
+class UIMusicConcertDialog : public UIDialog { public: UIMusicConcertDialog(); int vfunc_48(); char m_pad[0x260 /*GMS2 0x258*/ - sizeof(UIDialog)]; };   // 140e694a0
+class UIPetSystemDialog : public UIDialog { public: UIPetSystemDialog(); int vfunc_48(); char m_pad[0x1e0 /*GMS2 0x1d8*/ - sizeof(UIDialog)]; };   // 140e73440
+class UIOtherPetSystemDialog : public UIDialog { public: UIOtherPetSystemDialog(); int vfunc_48(); char m_pad[0x1f8 /*GMS2 0x1f0*/ - sizeof(UIDialog)]; };   // 140e6d3c0
+class UIItemMergeRevertDialog : public UIDialog { public: UIItemMergeRevertDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140e4c050
+class UICameraModeHelpDialog : public UIDialog { public: UICameraModeHelpDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140e05260
+class UIUGCModelHouseDialog : public UIDialog { public: UIUGCModelHouseDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140faf390
+class UIWebBrowserPopup : public UIDialog { public: UIWebBrowserPopup(); int vfunc_48(); char m_pad[0x220 /*GMS2 0x218*/ - sizeof(UIDialog)]; };   // 140fc1e20
+class UIItemEventOpenBoxDialog : public UIDialog { public: UIItemEventOpenBoxDialog(); int vfunc_48(); char m_pad[0x1f0 /*GMS2 0x1e8*/ - sizeof(UIDialog)]; };   // 140e47540
+class UITimeRunEventDialog : public UIDialog { public: UITimeRunEventDialog(); int vfunc_48(); char m_pad[0x208 /*GMS2 0x200*/ - sizeof(UIDialog)]; };   // 140ee2190
+class UIQuizHostDialog : public UIDialog { public: UIQuizHostDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140e7dc10
+class UIQuizOXSelectDialog : public UIDialog { public: UIQuizOXSelectDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140e7ead0
+class UIPrizeMoneyDialog : public UIDialog { public: UIPrizeMoneyDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 140e78150
+class UIQuizOXCreateDialog : public UIDialog { public: UIQuizOXCreateDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 140e7e2f0
+class UIQuizOXWelcomeDialog : public UIDialog { public: UIQuizOXWelcomeDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140e7ef40
+class UIItemExtractionScrollDialog : public UIDialog { public: UIItemExtractionScrollDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 140e49ec0
+class UIPetExtractionScrollDialog : public UIDialog { public: UIPetExtractionScrollDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 140e71190
+class UIMentoringDialog : public UIDialog { public: UIMentoringDialog(); int vfunc_48(); char m_pad[0x1e8 /*GMS2 0x1e0*/ - sizeof(UIDialog)]; };   // 140e5db70
+class UIInviteMentoringDialog : public UIDialog { public: UIInviteMentoringDialog(); int vfunc_48(); char m_pad[0x1b0 /*GMS2 0x1a8*/ - sizeof(UIDialog)]; };   // 140c2dea0
+class UIPopupNpcTalkDialog : public UIDialog { public: UIPopupNpcTalkDialog(); int vfunc_48(); char m_pad[0x1e0 /*GMS2 0x1d8*/ - sizeof(UIDialog)]; };   // 140e76460
+class UICoupleActionDialog : public UIDialog { public: UICoupleActionDialog(); int vfunc_48(); char m_pad[0x1b0 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140bebfb0
+class UIItemBillBoardDialog : public UIDialog { public: UIItemBillBoardDialog(); int vfunc_48(); char m_pad[0x260 /*GMS2 0x258*/ - sizeof(UIDialog)]; };   // 140c308c0
+class UIAllianceQuestDialog : public UIDialog { public: UIAllianceQuestDialog(); int vfunc_48(); char m_pad[0x200 /*GMS2 0x1f8*/ - sizeof(UIDialog)]; };   // 140bf60f0
+class UIUGCCubeNoticeDialog : public UIDialog { public: UIUGCCubeNoticeDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 140faf840
+class UIDailyMissionDialog : public UIDialog { public: UIDailyMissionDialog(); int vfunc_48(); char m_pad[0x1b8 /*GMS2 0x1b0*/ - sizeof(UIDialog)]; };   // 140bff060
+class UIFamePointBoardDialog : public UIDialog { public: UIFamePointBoardDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140c15460
+class UIBirthdayCardDialog : public UIDialog { public: UIBirthdayCardDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140bb9770
+class UIQuestPostBoxDialog : public UIDialog { public: UIQuestPostBoxDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140e7f2e0
+class UISelectSuperWorldChatDialog : public UIDialog { public: UISelectSuperWorldChatDialog(); int vfunc_48(); char m_pad[0x230 /*GMS2 0x228*/ - sizeof(UIDialog)]; };   // 140e8bcb0
+class UIGalleryEventDialog : public UIDialog { public: UIGalleryEventDialog(); int vfunc_48(); char m_pad[0x1c0 /*GMS2 0x1b8*/ - sizeof(UIDialog)]; };   // 140c165e0
+class UIItemTreasureMapDialog : public UIDialog { public: UIItemTreasureMapDialog(); int vfunc_48(); char m_pad[0x208 /*GMS2 0x200*/ - sizeof(UIDialog)]; };   // 140c54ee0
+class UISnowmanEventDialog : public UIDialog { public: UISnowmanEventDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 140e943b0
+class UILevelUpPackageWidgetDialog : public UIDialog { public: UILevelUpPackageWidgetDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 140c593d0
+class UIRpsEventDialog : public UIDialog { public: UIRpsEventDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140e82350
+class UINpcDuelHPBarDialog : public UIDialog { public: UINpcDuelHPBarDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 140e6b7b0
+class UIGamePadMenuDialog : public UIDialog { public: UIGamePadMenuDialog(); int vfunc_48(); char m_pad[0x270 /*GMS2 0x268*/ - sizeof(UIDialog)]; };   // 140c1aaf0
+class UIUGCPVPControlDialog : public UIDialog { public: UIUGCPVPControlDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140fb53d0
+class UIAdventureLevelDialog : public UIDialog { public: UIAdventureLevelDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 140ba2a80
+class UIWorldChampionRewardDialog : public UIDialog { public: UIWorldChampionRewardDialog(); int vfunc_48(); char m_pad[0x260 /*GMS2 0x258*/ - sizeof(UIDialog)]; };   // 140fe9d00
+class UIBurningEventWidgetDialog : public UIDialog { public: UIBurningEventWidgetDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 140c59f10
+class UILapenshardSystemDialog : public UIDialog { public: UILapenshardSystemDialog(); int vfunc_48(); char m_pad[0x1c0 /*GMS2 0x1b8*/ - sizeof(UIDialog)]; };   // 140c611d0
+class UIChangeJobDialog : public UIDialog { public: UIChangeJobDialog(); int vfunc_48(); char m_pad[0x1c8 /*GMS2 0x1c0*/ - sizeof(UIDialog)]; };   // 140bd7e10
+class UIGameModeSelectDialog : public UIDialog { public: UIGameModeSelectDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 140c19f20
+class UIGameMakerMainDialog : public UIDialog { public: UIGameMakerMainDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140c193f0
+class UICoupleDanceEventDialog : public UIDialog { public: UICoupleDanceEventDialog(); int vfunc_48(); char m_pad[0x1c8 /*GMS2 0x1c0*/ - sizeof(UIDialog)]; };   // 140bfcb00
+class UIHighlightGameMenu : public UIDialog { public: UIHighlightGameMenu(); int vfunc_48(); char m_pad[0x1f0 /*GMS2 0x1e0*/ - sizeof(UIDialog)]; };   // 140c220d0
+class UIClosetDialog : public UIDialog { public: UIClosetDialog(); int vfunc_48(); char m_pad[0x2c0 /*GMS2 0x2b8*/ - sizeof(UIDialog)]; };   // 140bd9290
+class UIHomeInfoEditDialog : public UIDialog { public: UIHomeInfoEditDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140c26440
+class UIHomeInsideOptionDialog : public UIDialog { public: UIHomeInsideOptionDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140c27340
+class UIItemBlueprintCreateDialog : public UIDialog { public: UIItemBlueprintCreateDialog(); int vfunc_48(); char m_pad[0x220 /*GMS2 0x218*/ - sizeof(UIDialog)]; };   // 140c35890
+class UIOxQuizDialog : public UIDialog { public: UIOxQuizDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140e6e400
+class UIBlueprintMarketDialog : public UIDialog { public: UIBlueprintMarketDialog(); int vfunc_48(); char m_pad[0x1e8 /*GMS2 0x1e0*/ - sizeof(UIDialog)]; };   // 140bb9cf0
+class UIChatEmoticonDialog : public UIDialog { public: UIChatEmoticonDialog(); int vfunc_48(); char m_pad[0x1c8 /*GMS2 0x1c0*/ - sizeof(UIDialog)]; };   // 140bd0e90
+class UICollectItemGroupEventDialog : public UIDialog { public: UICollectItemGroupEventDialog(); int vfunc_48(); char m_pad[0x218 /*GMS2 0x210*/ - sizeof(UIDialog)]; };   // 140be6eb0
+class UIBingoEventDialog : public UIDialog { public: UIBingoEventDialog(); int vfunc_48(); char m_pad[0x428 /*GMS2 0x420*/ - sizeof(UIDialog)]; };   // 140bad0a0
+class UIDungeonControlCenter : public UIDialog { public: UIDungeonControlCenter(); int vfunc_48(); char m_pad[0x1d0 /*GMS2 0x1c8*/ - sizeof(UIDialog)]; };   // 140c0aea0
+class UIDungeonPopupRewardDialog : public UIDialog { public: UIDungeonPopupRewardDialog(); int vfunc_48(); char m_pad[0x188 /*GMS2 0x180*/ - sizeof(UIDialog)]; };   // 140c0ec90
+class UIDungeonSearchSettingDialog : public UIDialog { public: UIDungeonSearchSettingDialog(); int vfunc_48(); char m_pad[0x238 /*GMS2 0x230*/ - sizeof(UIDialog)]; };   // 140c0fdc0
+class UIItemMultiOpenBoxDialog : public UIDialog { public: UIItemMultiOpenBoxDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 140c3f350
+class UITypingGameDialog : public UIDialog { public: UITypingGameDialog(); int vfunc_48(); char m_pad[0x200 /*GMS2 0x1f8*/ - sizeof(UIDialog)]; };   // 140ee52f0
+class UIItemGachaBoxDialog : public UIDialog { public: UIItemGachaBoxDialog(); int vfunc_48(); char m_pad[0x200 /*GMS2 0x1f8*/ - sizeof(UIDialog)]; };   // 140c3ff80
+class UIWeddingDialog : public UIDialog { public: UIWeddingDialog(); int vfunc_48(); char m_pad[0x1a0 /*GMS2 0x198*/ - sizeof(UIDialog)]; };   // 140fc6fa0
+class UIWeddingHallReservationDialog : public UIDialog { public: UIWeddingHallReservationDialog(); int vfunc_48(); char m_pad[0x1d0 /*GMS2 0x1c8*/ - sizeof(UIDialog)]; };   // 140fdb090
+class UIWeddingInvitationDialog : public UIDialog { public: UIWeddingInvitationDialog(); int vfunc_48(); char m_pad[0x190 /*GMS2 0x188*/ - sizeof(UIDialog)]; };   // 140fe5780
+class UIPhotoStudioMenuDialog : public UIDialog { public: UIPhotoStudioMenuDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140e75ea0
+class UIWeddingBillboardDialog : public UIDialog { public: UIWeddingBillboardDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 140fc2c50
+class UIWatchAGameDialog : public UIDialog { public: UIWatchAGameDialog(); int vfunc_48(); char m_pad[0x238 /*GMS2 0x1e8*/ - sizeof(UIDialog)]; };   // 140fc07a0
+class UIHideAndSeekResultDialog : public UIDialog { public: UIHideAndSeekResultDialog(); int vfunc_48(); char m_pad[0x198 /*GMS2 0x190*/ - sizeof(UIDialog)]; };   // 140c1e730
+class UIPaybackDialog : public UIDialog { public: UIPaybackDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140e6ec50
+class UIWeddingGuestDialog : public UIDialog { public: UIWeddingGuestDialog(); int vfunc_48(); char m_pad[0x1a8 /*GMS2 0x1a0*/ - sizeof(UIDialog)]; };   // 140fcc860
+class UIWeddingAffinityDialog : public UIDialog { public: UIWeddingAffinityDialog(); int vfunc_48(); char m_pad[0x178 /*GMS2 0x170*/ - sizeof(UIDialog)]; };   // 140fc2090
+class UIWeddingHallListDialog : public UIDialog { public: UIWeddingHallListDialog(); int vfunc_48(); char m_pad[0x180 /*GMS2 0x178*/ - sizeof(UIDialog)]; };   // 140fd8df0
+class UIUnlimitedEnchantDialog : public UIDialog { public: UIUnlimitedEnchantDialog(); int vfunc_48(); char m_pad[0x1d8 /*GMS2 0x1d0*/ - sizeof(UIDialog)]; };   // 140fb5ca0
+
+#ifdef MS2_GMS2
+// Windows only the global client has.
+class UIStormBar : public UIObject { public: UIStormBar(); int vfunc_48(); char m_pad[0xa0 - sizeof(UIObject)]; };
+class UIApartmentDialog : public UIDialog { public: UIApartmentDialog(); int vfunc_48(); char m_pad[0x2a0 - sizeof(UIDialog)]; };
+class UITutorialSkipDialog : public UIDialog { public: UITutorialSkipDialog(); int vfunc_48(); char m_pad[0x170 - sizeof(UIDialog)]; };
+class UIItemPetStudyDialog : public UIDialog { public: UIItemPetStudyDialog(); int vfunc_48(); char m_pad[0x1a8 - sizeof(UIDialog)]; };
+class UISurvivalKillLogDialog : public UIDialog { public: UISurvivalKillLogDialog(); int vfunc_48(); char m_pad[0x1a0 - sizeof(UIDialog)]; };
+class UISurvivalObserverDialog : public UIDialog { public: UISurvivalObserverDialog(); int vfunc_48(); char m_pad[0x1b0 - sizeof(UIDialog)]; };
+class UIMapleSurvivalDialog : public UIDialog { public: UIMapleSurvivalDialog(); int vfunc_48(); char m_pad[0x278 - sizeof(UIDialog)]; };
+class UIMapleSurvivalPassDialog : public UIDialog { public: UIMapleSurvivalPassDialog(); int vfunc_48(); char m_pad[0x300 - sizeof(UIDialog)]; };
+class UISurvivalGameResultDialog : public UIDialog { public: UISurvivalGameResultDialog(); int vfunc_48(); char m_pad[0x2a0 - sizeof(UIDialog)]; };
+class UIAdventureLevelOldDialog : public UIDialog { public: UIAdventureLevelOldDialog(); int vfunc_48(); char m_pad[0x1b8 - sizeof(UIDialog)]; };
+class UIMapleSurvivalSkinDialog : public UIDialog { public: UIMapleSurvivalSkinDialog(); int vfunc_48(); char m_pad[0x1e0 - sizeof(UIDialog)]; };
+class UIMapleSurvivalBuyBundleDialog : public UIDialog { public: UIMapleSurvivalBuyBundleDialog(); int vfunc_48(); char m_pad[0x1c0 - sizeof(UIDialog)]; };
+class UISteamCashShopDialog : public UIDialog { public: UISteamCashShopDialog(); int vfunc_48(); char m_pad[0x1f0 - sizeof(UIDialog)]; };
+class UICashShopJpDialog : public UIDialog { public: UICashShopJpDialog(); int vfunc_48(); char m_pad[0x1c0 - sizeof(UIDialog)]; };
+namespace NexonArena
+{
+class UICheckoutDialog : public UIDialog { public: UICheckoutDialog(); int vfunc_48(); char m_pad[0x1e0 - sizeof(UIDialog)]; };
+class UICheckoutWebDialog : public UIDialog { public: UICheckoutWebDialog(); int vfunc_48(); char m_pad[0x1c8 - sizeof(UIDialog)]; };
+}
+#endif  // MS2_GMS2
 
 // @0x141adf580
 void CUIService::CreateAllDialogs()
@@ -2653,14 +2686,20 @@ void CUIService::CreateAllDialogs()
     RegisterObject(MS2Ptr<UIObject>(new UICommunityPopup));
     RegisterObject(MS2Ptr<UIObject>(new UIMicroGameRps));
     RegisterObject(MS2Ptr<UIObject>(new UIMicroGameCoupleDance));
+
+#ifdef MS2_GMS2
+    RegisterObject(MS2Ptr<UIObject>(new UIStormBar));
+#endif  // MS2_GMS2
     RegisterObject(MS2Ptr<UIObject>(new UISlimeEventBar));
     RegisterObject(MS2Ptr<UIObject>(new UIChangeJobEffect));
     RegisterObject(MS2Ptr<UIObject>(new UIMicroGameCoupleDanceMessage));
     RegisterObject(MS2Ptr<UIObject>(new UILapenshardShieldBar));
     RegisterObject(MS2Ptr<UIObject>(new UIReconnectTopLayerNotify));
     RegisterObject(MS2Ptr<UIObject>(new UIHouseMark));
+#ifndef MS2_GMS2
     RegisterObject(MS2Ptr<UIObject>(new UIRandomCoupon));
     RegisterObject(MS2Ptr<UIObject>(new UIStanceBar));
+#endif  // !MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UILoginDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIRegionListDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIServerListDialog));
@@ -2671,6 +2710,7 @@ void CUIService::CreateAllDialogs()
     RegisterDialog(MS2Ptr<UIDialog>(new UISystemMenuDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIGameOptionDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIRevivalDialog));
+#ifndef MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UIDPSDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIBeautyShopDevDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIMoveFieldDialog));
@@ -2709,6 +2749,7 @@ void CUIService::CreateAllDialogs()
     RegisterDialog(MS2Ptr<UIDialog>(new UIObjectCreateDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIItemOptionCreateDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIItemDropInfoDialog));
+#endif  // !MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UIMyInfoDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIMinimapDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIGameMenuDialog));
@@ -2743,6 +2784,10 @@ void CUIService::CreateAllDialogs()
     RegisterDialog(MS2Ptr<UIDialog>(new UIUGCBannerDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UISkillBookTreeDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIAchieveDialog));
+
+#ifdef MS2_GMS2
+    RegisterDialog(MS2Ptr<UIDialog>(new UIApartmentDialog));
+#endif  // MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UIGemSettingDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIRealEstateDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIFittingDollDialog));
@@ -2757,6 +2802,10 @@ void CUIService::CreateAllDialogs()
     RegisterDialog(MS2Ptr<UIDialog>(new UIConstructHelpDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIReportDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UICartoonDialog));
+
+#ifdef MS2_GMS2
+    RegisterDialog(MS2Ptr<UIDialog>(new UITutorialSkipDialog));
+#endif  // MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UIGuildDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIObserveDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIMyHouseAuthDialog));
@@ -2786,7 +2835,9 @@ void CUIService::CreateAllDialogs()
     RegisterDialog(MS2Ptr<UIDialog>(new UIAutoReviveCountDownDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIIGuideMovieDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIAttendGiftDialog));
+#ifndef MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UILongTermAttendGiftDialog));
+#endif  // !MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UICashAttendDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIDTAttendPopup));
     RegisterDialog(MS2Ptr<UIDialog>(new UIDungeonRoomDialog));
@@ -2856,6 +2907,10 @@ void CUIService::CreateAllDialogs()
     RegisterDialog(MS2Ptr<UIDialog>(new UIItemSocketScrollDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIItemRePackingScrollDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIItemPetTrainingDialog));
+
+#ifdef MS2_GMS2
+    RegisterDialog(MS2Ptr<UIDialog>(new UIItemPetStudyDialog));
+#endif  // MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UIItemExchangeScrollDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIBlueMarbleGameDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIUGCCubePaletteDialog));
@@ -2924,15 +2979,45 @@ void CUIService::CreateAllDialogs()
     RegisterDialog(MS2Ptr<UIDialog>(new UIRpsEventDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UINpcDuelHPBarDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIGamePadMenuDialog));
+
+#ifdef MS2_GMS2
+    RegisterDialog(MS2Ptr<UIDialog>(new UISurvivalKillLogDialog));
+#endif  // MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UIUGCPVPControlDialog));
+
+#ifdef MS2_GMS2
+    RegisterDialog(MS2Ptr<UIDialog>(new UISurvivalObserverDialog));
+    RegisterDialog(MS2Ptr<UIDialog>(new UIMapleSurvivalDialog));
+    RegisterDialog(MS2Ptr<UIDialog>(new UIMapleSurvivalPassDialog));
+    RegisterDialog(MS2Ptr<UIDialog>(new UISurvivalGameResultDialog));
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UIAdventureLevelDialog));
+#else   // MS2_GMS2
+    // Feature 0x114 decides which layout of the adventure level window the client gets.
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x114))
+        RegisterDialog(MS2Ptr<UIDialog>(new UIAdventureLevelDialog));
+    else
+        RegisterDialog(MS2Ptr<UIDialog>(new UIAdventureLevelOldDialog));
+#endif  // !MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UIWorldChampionRewardDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIBurningEventWidgetDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UILapenshardSystemDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIChangeJobDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIGameModeSelectDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIGameMakerMainDialog));
+
+#ifdef MS2_GMS2
+    RegisterDialog(MS2Ptr<UIDialog>(new NexonArena::UICheckoutDialog));
+    RegisterDialog(MS2Ptr<UIDialog>(new NexonArena::UICheckoutWebDialog));
+#endif  // MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UICoupleDanceEventDialog));
+
+#ifdef MS2_GMS2
+    RegisterDialog(MS2Ptr<UIDialog>(new UIMapleSurvivalSkinDialog));
+    RegisterDialog(MS2Ptr<UIDialog>(new UIMapleSurvivalBuyBundleDialog));
+    RegisterDialog(MS2Ptr<UIDialog>(new UISteamCashShopDialog));
+#endif  // MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UIHighlightGameMenu));
     RegisterDialog(MS2Ptr<UIDialog>(new UIClosetDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIHomeInfoEditDialog));
@@ -2947,6 +3032,10 @@ void CUIService::CreateAllDialogs()
     RegisterDialog(MS2Ptr<UIDialog>(new UIDungeonControlCenter));
     RegisterDialog(MS2Ptr<UIDialog>(new UIDungeonPopupRewardDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIDungeonSearchSettingDialog));
+
+#ifdef MS2_GMS2
+    RegisterDialog(MS2Ptr<UIDialog>(new UICashShopJpDialog));
+#endif  // MS2_GMS2
     RegisterDialog(MS2Ptr<UIDialog>(new UIItemMultiOpenBoxDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UITypingGameDialog));
     RegisterDialog(MS2Ptr<UIDialog>(new UIItemGachaBoxDialog));
@@ -3223,6 +3312,7 @@ void CUIService::FUN_141aec760(float fDelta)
     FUN_140d86260()->vfunc_6();
 }
 
+#ifndef MS2_GMS2
 // @0x141aec8f0
 void CUIService::FUN_141aec8f0(bool bOn, NiAVObject* pRoot)
 {
@@ -3236,6 +3326,7 @@ void CUIService::FUN_141aec8f0(bool bOn, NiAVObject* pRoot)
         ((NiDebugVisualizationClick*)m_spDebugClick)->SetCamera((NiCamera*)GetActiveCamera());
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x141aec9c0
 void CUIService::FUN_141aec9c0()
@@ -3411,6 +3502,7 @@ void CUIService::CreateClickRenderSteps()
     NiRenderTargetGroup* pTarget = ((struct Unk_UisRenderer*)NiRenderStep::DynamicCast(&NiClickRenderStep::ms_RTTI, pScene->GetRenderStep()))->vfunc_4();
     DAT_143af62d4 = pTarget->GetWidth(0);
     DAT_143af62d8 = pTarget->GetHeight(0);
+#ifndef MS2_GMS2
     NiRenderFrame* pFrame = pScene->GetRenderFrame();
 
     *reinterpret_cast<efd::SmartPointer<NiDefaultClickRenderStep>*>(&m_x38) = new (efd::MemHint(efd::MemHint::NONE)) NiDefaultClickRenderStep;
@@ -3431,6 +3523,7 @@ void CUIService::CreateClickRenderSteps()
     m_spDebugClick->ProcessScene();
     if ((NiDefaultClickRenderStep*)*reinterpret_cast<efd::SmartPointer<NiDefaultClickRenderStep>*>(&m_x38) != 0)
         reinterpret_cast<efd::SmartPointer<NiDefaultClickRenderStep>*>(&m_x38)->operator->()->AppendRenderClick(m_spDebugClick);
+#endif  // !MS2_GMS2
 }
 
 // ---- AS callbacks registered on the movie manager's root object ----

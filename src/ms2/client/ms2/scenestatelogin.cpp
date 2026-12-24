@@ -59,7 +59,11 @@ template<> CameraMgr* TSingleton<CameraMgr>::GetInstance();   // actioncameramod
 class CameraMgr   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     int FUN_140a18070();
+#else   // MS2_GMS2
+    int FUN_140a18070() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1b0); }
+#endif  // !MS2_GMS2
     bool GetSavedSetting(struct Unk_CameraSetting&);
     void FUN_140aed720(struct Unk_CameraSetting const&);
     void SetMode(int, int);
@@ -121,7 +125,9 @@ void CSceneStateLogin::OnPacket(CInPacket& packet)
         break;
     case static_cast<int>(RecvOp::ServerList):
     {
+#ifndef MS2_GMS2
         packet.ReadString();
+#endif  // !MS2_GMS2
         int result = packet.ReadUInt8();
         if (result > 0)
         {
@@ -133,7 +139,7 @@ void CSceneStateLogin::OnPacket(CInPacket& packet)
             Unk_ShopLog<int>(GetLogString(), 1, 0x20, L"SceneStateLogin::OnPacket {0}", result);
 #endif  // !MS2_GMS2
             ShowMessageBoxWithCallback(BlockFormat<int>(0x20e, 0), 0, Delegate<bool(int, const CMsgBoxData&)>(FUN_141902530));
-            FUN_140d86260()->vfunc_58(0x20e, 0);
+            FUN_140d86260()->vfunc_58(0x20e /*GMS2 0x21a*/, 0);
         }
         break;
     }

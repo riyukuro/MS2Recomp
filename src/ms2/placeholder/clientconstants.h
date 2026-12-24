@@ -1066,7 +1066,7 @@ public:
     Value<int> FameContentsMissionAttackCount;       // +0x95c8
     Value<unsigned int> FameContentsFieldQuestPickAccept; // +0x9620
     Value<unsigned int> FameContentsFieldQuestPickComplete; // +0x9678
-    Value<int> DailyMissionRequireLevel;             // +0x96d0
+    Value<unsigned short> DailyMissionRequireLevel;  // +0x96d0
     Value<unsigned int> UgcMarketNewMusicScoreItemID; // +0x9728
     Value<unsigned int> SurvivalScanAdditionalID;    // +0x9780
     Value<CString> m_gms97d8;

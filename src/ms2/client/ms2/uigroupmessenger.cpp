@@ -74,6 +74,11 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+CStringW FUN_140719900(CStringW str);                            // quotes a message argument
+__forceinline void CMsgBoxData::AddStringArg(CStringW str) { m_args.Add(FUN_140719900(str)); }
+#endif  // MS2_GMS2
 #include "ms2/placeholder/notifysystem.h"
 #include "ms2/placeholder/uiugceventdispatcher.h"
 #include "ms2/placeholder/cmycharacter.h"
@@ -579,7 +584,9 @@ int UIGroupMessenger::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
                 {
                     Unk_BlockList request(0x4e93, m_nGroupId);
                     request.Add("MessengerName", spName->GetTextW(), 0);
+#ifndef MS2_GMS2
                     request.SetEnabled(1);
+#endif  // !MS2_GMS2
                     if (((class IClientPlatform*)((void*)GetClientPlatform()))->vfunc_37(&request) == 1)
                     {
                         if (FUN_14194ce40(spName->GetTextW()) == 1)

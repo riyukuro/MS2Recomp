@@ -282,9 +282,17 @@ CItemBreakManager::CItemBreakManager() : type(0) { pending.RemoveAll(); ItemBrea
 CItemBreakManager::~CItemBreakManager() {}
 // @0x140531270
 int CItemBreakManager::CanBreakItem(ItemPtr item) {
+#ifndef MS2_GMS2
     if(!item) return 0; if(item->FUN_140528e20()==true) return 0;
+#else   // MS2_GMS2
+    if(!item) return 0;
+#endif  // !MS2_GMS2
     if(FUN_140531510(item)==1) return 1;
+#ifndef MS2_GMS2
     if(!FUN_140531630(item)) return 0; if(!FUN_140633bf0(item)) return 0; if(!HasBreakReward(item)) return 0;
+#else   // MS2_GMS2
+    if(!FUN_140633bf0(item)) return 0; if(!HasBreakReward(item)) return 0;
+#endif  // !MS2_GMS2
     if(item->HasCubeTextureMesh()!=0) { if(TSingleton<CFeatureManager>::GetInstance()->IsRegionJP()) { if(((Unk_BreakEnhance*)item->GetSocket())!=0 && ((Unk_BreakEnhance*)item->GetSocket())->GetOpenSlotCount()>0) return 0; } }
     return 1;
 }
@@ -292,7 +300,7 @@ MS2_REPLACE_METHOD(0x140531270, CItemBreakManager, CanBreakItem, 653, 0xB1394540
 // @0x140531510
 int CItemBreakManager::FUN_140531510(ItemPtr item) {
     MS2Ptr<CItemData> data(((CItemData*)item->GetData())); if(data==0) return 0;
-    if(item->FUN_140526190()==1) { if(((class Unk_BreakFlags*)FUN_14025e7b0())->flags.Get((CContentShutdown::Content)0x71)!=0) return 0; return 1; } return 0;
+    if(item->FUN_140526190()==1) { if(((class Unk_BreakFlags*)FUN_14025e7b0())->flags.Get((CContentShutdown::Content)0x71 /*GMS2 0x74*/)!=0) return 0; return 1; } return 0;
 }
 MS2_REPLACE_METHOD(0x140531510, CItemBreakManager, FUN_140531510, 269, 0x665F5D7D);
 // @0x140531630
@@ -400,7 +408,7 @@ void CItemBreakManager::OnItemDismantlePacket(Unk_BreakPacket& packet) {
         else if(result==2) FUN_141275260(0x8f7,1,1);
         else if(result==3) FUN_141275260(0x43,1,1);
         else if(result==4) {}
-        else if(result==5) ShowSystemNotice(GetStringCommonByKey(L"s_itembreak_empty"),1,1); else Unk_BreakMessage(0x8f8,1,1,result);
+        else if(result==5) ShowSystemNotice(GetStringCommonByKey(L"s_itembreak_empty"),1,1); else Unk_BreakMessage(0x8f8 /*GMS2 0x918*/,1,1,result);
         UIItemBreakDialog* p=Unk_BreakDialog<UIItemBreakDialog>(); if(p && p->FUN_1405352d0()) p->ResetBreak(); FUN_140532220();
     } else if(mode==5) {
         UIItemBreakDialog* p=Unk_BreakDialog<UIItemBreakDialog>(); if(p) p->FUN_1419a44d0(reinterpret_cast<CInPacket*>(&packet));

@@ -61,7 +61,7 @@ int FUN_14025a620(Unk_ConstVal* slot);
 class Unk_McConsts
 {
 public:
-    char m_pad[0x3890];
+    char m_pad[0x3890 /*GMS2 0x3f48*/];
     Unk_McSlot m_boxSeconds;
 };
 #ifndef MS2_GMS2

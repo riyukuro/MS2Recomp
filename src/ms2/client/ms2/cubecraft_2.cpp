@@ -122,6 +122,10 @@ enum { DAT_143ae0fb4 = 0 };   // the developer switch is compiled out
 Vector3 FUN_140a0b080(const Vector3& kFrom, const Vector3& kTo, const Vector3& kUp);   // C3: the definer's signature (0x140a0b080), look-at angles
 void EulerToMatrix(const efd::Point3& kDegrees, NiMatrix3& out);
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/lookatangles_gms2.h"
+#endif  // MS2_GMS2
+
 __int64 GenerateUniqueId();
 // The feature-flag holder and the UI manager (a flag at +10 is the shift key state).
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
@@ -862,8 +866,6 @@ void Unk_PCCubeCraft::FUN_1410ad780()
     m_spEffectB->SetItemUid(GenerateUniqueId());
 #ifndef MS2_GMS2
     m_spEffectB->FUN_140526c10(4);
-#else   // MS2_GMS2
-    m_spEffectB->SetEquipSlotName("LH");
 #endif  // !MS2_GMS2
     m_spEffectB->SetVariant(5);
     m_pOwner->vfunc_127(m_spEffectB.get(), 0);
@@ -877,8 +879,6 @@ void Unk_PCCubeCraft::FUN_1410ad780()
     m_spEffectC->SetItemUid(GenerateUniqueId());
 #ifndef MS2_GMS2
     m_spEffectC->FUN_140526c10(5);
-#else   // MS2_GMS2
-    m_spEffectC->SetEquipSlotName("RH");
 #endif  // !MS2_GMS2
     m_spEffectC->SetVariant(5);
     m_pOwner->vfunc_127(m_spEffectC.get(), 0);
@@ -904,6 +904,10 @@ void Unk_PCCubeCraft::FUN_1410aa6f0(Vector3 kPos, bool bNoUpdate)
     MS2Ptr<Cube> spCell(m_svc->GetCubeAtPoint(m_ptCell));
     if (spCell.get() != 0)
     {
+
+#ifdef MS2_GMS2
+        MS2Ptr<CFieldDataCli> spField = ((WorldService*)(WorldService::GetInstance()))->GetFieldData();   // fetched, not used
+#endif  // MS2_GMS2
         bool bGrow = false;
         if (bGrow)
             SetGuideVisible(false);
@@ -1525,7 +1529,7 @@ void Unk_PCCubeCraft::FUN_1410af1f0()
         MS2Ptr<CQuestData> spData = spQuest->GetData();
         for (size_t j = 0; j < spData->m_conditions.GetCount(); ++j)
         {
-            if (spData->m_conditions[j]->m_nType != 0x9c)
+            if (spData->m_conditions[j]->m_nType != 0x9c /*GMS2 0x9b*/)
                 continue;
             if (spData->m_conditions[j]->m_code.Matches((unsigned)GetItemId()) == 0)
                 continue;

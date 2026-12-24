@@ -56,6 +56,10 @@ enum SAType;   // C3: the special ability type (commonfiles/additionalactionaddi
 
 int FUN_1418fc760(char const*, void*, int, void*);   // C3: was FUN_1418fc760
 
+#ifdef MS2_GMS2
+#include "ms2/gfxui/dragslot.h"
+#endif  // MS2_GMS2
+
 // The trade slot bags (trademanagerex_2.cpp) and the registry of bound slot bags.
 void CreateTradeSlotBag(const CString& strName, int nCount, bool bMine);
 void DestroyTradeSlotBag(const CString& strName);

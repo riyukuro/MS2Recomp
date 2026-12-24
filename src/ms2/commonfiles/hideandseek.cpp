@@ -30,6 +30,11 @@
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/filesystem.h"
 
+#ifdef MS2_GMS2
+// The assignment as a call.
+template <class T> __declspec(noinline) std::vector<T>& AssignCalled(std::vector<T>& to, const std::vector<T>& from) { return to = from; }
+#endif  // MS2_GMS2
+
 // ---- unit-local views of exe objects ----
 
 CString GetXmlPath(const CString& strDir, const CString& strFile);   // Table/<file>
@@ -193,7 +198,11 @@ void HideAndSeek::GetRidingObjects(unsigned nMapCode, std::vector<int>& out)
             LoadHideAndSeek();
         std::map<unsigned, std::vector<int> >::iterator it = s_ridingTable.find(nMapCode);
         if (it != s_ridingTable.end())
+#ifndef MS2_GMS2
             out = it->second;
+#else   // MS2_GMS2
+            AssignCalled(out, it->second);
+#endif  // !MS2_GMS2
     }
 }
 

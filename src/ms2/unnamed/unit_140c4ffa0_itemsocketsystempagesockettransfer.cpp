@@ -45,6 +45,11 @@
 #include "ms2/client/ms2/equipment.h"
 #include "ms2/ms2format.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cluaclient.h"
+#include "ms2/commonfiles/luautil.h"
+#endif  // MS2_GMS2
+
 // The header statics of the original TU (the same set as the other pages of the family).
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill = "skill";
@@ -417,7 +422,12 @@ void ItemSocketSystemPageSocketTransfer::RequestTransfer()
     int flag = sourceData->GetSkinType();
     int itemId = 0;
     int price = 0;
+#ifndef MS2_GMS2
     GetSocketTransferCost(level, flag, &itemId, &price);
+#else   // MS2_GMS2
+    if (!((CLua*)TSingleton<CLuaClient>::GetInstance())->CalcItemSocketTransferPrice(level, flag, &itemId, &price))   // the price is a script value
+        return;
+#endif  // !MS2_GMS2
     CIngredientContainer cost;
     ((class CIngredientContainer*)(class CIngredientContainer*)(&cost))->FUN_14026bd10(itemId, price);
     const std::vector<MS2Ptr<CIngredientInfo> >* entries =
@@ -528,7 +538,12 @@ void ItemSocketSystemPageSocketTransfer::FillIngredientData(ASObj& data)
     int flag = sourceData->GetSkinType();
     int itemId = 0;
     int price = 0;
+#ifndef MS2_GMS2
     GetSocketTransferCost(level, flag, &itemId, &price);
+#else   // MS2_GMS2
+    if (!((CLua*)TSingleton<CLuaClient>::GetInstance())->CalcItemSocketTransferPrice(level, flag, &itemId, &price))   // the price is a script value
+        return;
+#endif  // !MS2_GMS2
 #ifndef MS2_GMS2
     __int64 fee = 0;
 #endif  // !MS2_GMS2

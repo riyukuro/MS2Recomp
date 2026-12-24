@@ -106,6 +106,10 @@
 #include "ms2/unnamed/unit_140ad1860.h"
 #include "ms2/client/ms2/groundeffectdata.h"
 #include "ms2/client/ms2/worldservice.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/fielddatacli.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<float>::Read
 #include "ms2/client/ms2/effectservice.h"   // C3: CEffectService::FUN_1411a49c0/4a00/6060
 
@@ -846,9 +850,15 @@ MS2_REPLACE_METHOD(0x1417b8480, State, FUN_1417b8480, 28, 0xFE73463C);
 MyPC* State::FUN_1417b84b0()
 {
     if (m_pOwner->GetClassID() == 0x6200045) {
+#ifndef MS2_GMS2
         efd::SmartPointer<Ridee> kHolder(reinterpret_cast<Ridee*>(FUN_141468360(reinterpret_cast<Unk_MagicEntity*>(m_pOwner))));
         if (kHolder.operator Ridee*())
             return efd::DynamicCast<MyPC, PCBase>(kHolder->GetRider());
+#else   // MS2_GMS2
+        efd::SmartPointer<Ridee> kHolder(efd::DynamicCast<Ridee, PCBase>(m_pOwner));
+        if (kHolder.operator Ridee*())
+            return efd::DynamicCast<MyPC, PCBase>(kHolder->GetRider());
+#endif  // !MS2_GMS2
     }
     return efd::DynamicCast<MyPC, PCBase>(m_pOwner);
 }
@@ -1016,10 +1026,19 @@ MS2_REPLACE_METHOD(0x1417b9460, State, FUN_1417b9460, 202, 0x2798BF0C);
 // ---- StateClimb ----
 
 // @0x1417bc010
+#ifndef MS2_GMS2
 int StateClimb::FUN_1417bc010()
 {
     return 0x201;
 }
+#else   // MS2_GMS2
+int StateClimb::FUN_1417bc010()
+{
+    // On a survival field the wall tests see collision group 9 only, elsewhere group 0 too.
+    WorldService* pWorld = WorldService::GetInstance();
+    return pWorld != 0 && pWorld->GetFieldData()->IsSurvivalField() ? 0x200 : 0x201;
+}
+#endif  // !MS2_GMS2
 
 // @0x1417bc020
 StateClimb::StateClimb(PCBase* pOwner)
@@ -1720,10 +1739,12 @@ void StateCrawl::vfunc_9(double fTime)
 {
     State::vfunc_9(fTime);
     int bFalling = reinterpret_cast<PCBase*>(m_pOwner)->FUN_141675ed0();
+#ifndef MS2_GMS2
     static int s_nFallDelay = (int)FUN_14028d260(sqrt(3.0f / FUN_14059d930(GameObjectController::GetGravity(true))));
+#endif  // !MS2_GMS2
     if (bFalling) {
         m_pOwner->vfunc_59(0x1b, 0, 0, 0);
-    } else if (m_pOwner->vfunc_99(s_nFallDelay)) {
+    } else if (m_pOwner->vfunc_99(s_nFallDelay /*GMS2 0*/)) {
         m_pOwner->vfunc_59(5, 0, 0, 0);
     } else {
         switch (m_n10) {

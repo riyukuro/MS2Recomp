@@ -466,9 +466,11 @@ MS2_REPLACE_METHOD(0x140BD2660, UIChatEmoticonDialog, ClearEmoticonData, 90, 0xF
 void UIChatEmoticonDialog::AddNewGroup(unsigned nGroupId)
 {
     m_setNewGroups.insert(nGroupId);
+#ifndef MS2_GMS2
     if (((class Unk_EdRestrictions*)FUN_1409331e0()) == 0)
         return;
     ((class CGuideManager*)FUN_1409331e0())->QueueOccurrence((CGuideManager::Occurrence)9, 0);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140BD26C0, UIChatEmoticonDialog, AddNewGroup, 80, 0x9F8D5E99);
 

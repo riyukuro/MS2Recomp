@@ -78,6 +78,10 @@
 #include "ms2/placeholder/creservedwordtable.h"
 #include "ms2/client/ms2/effectservice.h"
 #include "ms2/client/ms2/uiservice.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/fielddata.h"
+#endif  // MS2_GMS2
 class CItemData;   // C3: MS2Ptr<CItemData>::operator->
 
 // ---- helpers of other units (opaque here) ----
@@ -338,14 +342,29 @@ MS2_REPLACE_METHOD(0x141abf450, UIRewardNotify, FUN_141abf450, 647, 0x3500A818);
 // @0x141abf6e0
 void UIRewardNotify::FUN_141abf6e0(int nItemId, int nGrade)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CItemData> info = FUN_14053f870(nItemId);
     if (info.get()) {
+#else   // MS2_GMS2
+    if (MS2Ptr<CItemData> info = FUN_14053f870(nItemId)) {
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+        // Items of category 14 give no notice on a survival field.
+        MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+        if (spField.get() && spField->IsSurvivalField() && info->GetCategory() == 14)
+            return;
+#endif  // MS2_GMS2
         unsigned long nCount = TSingleton<CItemDataTable>::GetInstance()->GetTextColor(static_cast<ItemGradeKey>(nGrade));
         CStringW strMsg = FormatStringId(0x687, nCount, TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId));
         MS2Ptr<AScript> pObj(new ASObj(2));
         RN_OBJ(pObj)->FUN_1409c0dc0("type", "icon");
         RN_OBJ(pObj)->SetWStringMember("msg", strMsg);
+#ifndef MS2_GMS2
         RN_OBJ(pObj)->SetWStringMember("icon", FUN_14016a730(info.operator->()->GetIconPath(), 0));
+#else   // MS2_GMS2
+        RN_OBJ(pObj)->SetWStringMember("icon", FUN_14016a730(info.operator->()->property.slotIcon, 0));
+#endif  // !MS2_GMS2
         RN_OBJ(pObj)->FUN_1409adc90("grade", nGrade);
         RN_OBJ(pObj)->SetBoolMember("itemPiece", info.operator->()->IsPieceItem() == 1);
         RN_OBJ(pObj)->SetMemberUInt("key", nItemId);
@@ -360,6 +379,14 @@ void UIRewardNotify::FUN_141abfa10(MS2Ptr<CItem> item)
     if (FUN_14053f900(item->GetItemId()))
         return;
     if ((item.get() ? true : false) && item->GetData()) {
+
+#ifdef MS2_GMS2
+        // Items of category 14 give no notice on a survival field.
+        MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+        if (spField.get() && spField->IsSurvivalField()
+            && reinterpret_cast<CItemData*>(item->GetData())->GetCategory() == 14)
+            return;
+#endif  // MS2_GMS2
         int nGrade = item->GetRarity();
         unsigned long nCount = TSingleton<CItemDataTable>::GetInstance()->GetTextColor(static_cast<ItemGradeKey>(nGrade));
         CStringW strMsg = FormatStringId(0x687, nCount, item->FUN_140527b10());
@@ -1023,8 +1050,16 @@ void UIRouletteDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
         MS2Ptr<CItem> item(new CItem);
         if (item->FUN_14052b130(m_itemIds[nIndex], m_rarities[nIndex], 0)) {
             item->SetCountClamped(m_counts[nIndex]);
+#ifndef MS2_GMS2
             ASTooltip tooltip(pPlayer, 0x800, 2);
             if (tooltip.FUN_1409e0d40(item.get())) {
+#else   // MS2_GMS2
+            // a skill book shows the skill it teaches
+            const bool bSkillBook = reinterpret_cast<CItemData*>(item->GetData())->FUN_140343fa0() != 0;
+            ASTooltip tooltip(pPlayer, bSkillBook ? 0x80 : 0x800, 2);
+            if (bSkillBook ? tooltip.FUN_1409e1ff0(item.get(), reinterpret_cast<CItemData*>(item->GetData())->skill.skillId)
+                           : tooltip.FUN_1409e0d40(item.get())) {
+#endif  // !MS2_GMS2
                 *pRetVal = tooltip.GetValue();
                 return;
             }
@@ -1036,8 +1071,16 @@ void UIRouletteDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
         MS2Ptr<CItem> item(new CItem);
         if (item->FUN_14052b130(m_itemIds[nIndex], m_rarities[nIndex], 0)) {
             item->SetCountClamped(m_counts[nIndex]);
+#ifndef MS2_GMS2
             ASTooltip tooltip(pPlayer, 0x800, 2);
             if (tooltip.FUN_1409e0d40(item.get())) {
+#else   // MS2_GMS2
+            // a skill book shows the skill it teaches
+            const bool bSkillBook = reinterpret_cast<CItemData*>(item->GetData())->FUN_140343fa0() != 0;
+            ASTooltip tooltip(pPlayer, bSkillBook ? 0x80 : 0x800, 2);
+            if (bSkillBook ? tooltip.FUN_1409e1ff0(item.get(), reinterpret_cast<CItemData*>(item->GetData())->skill.skillId)
+                           : tooltip.FUN_1409e0d40(item.get())) {
+#endif  // !MS2_GMS2
                 *pRetVal = tooltip.GetValue();
                 return;
             }

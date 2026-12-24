@@ -70,6 +70,7 @@ class Unk_SSGDlg4e47* GetStoreDialog(int);   // C3: was GetStoreDialog
 #ifdef MS2_GMS2
 #include "ms2/client/ms2/uiservice.h"
 MS2_GMS2_FIND_UI(Unk_SSGDlg4e47*, GetStoreDialog, UIStoreDialog, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_BreakDialog, T, int)
 #endif  // MS2_GMS2
 
 // The quest event dispatcher (GetQuestEventDispatcher) the slot registers with.
@@ -110,12 +111,27 @@ class Unk_Restrictions* FUN_1409331e0();   // C3: was FUN_1409331e0
 CStringW GetStringCommon(int nStringId);                    // a string table text
 template <class A> CStringW FormatStringId(int nId, const A& a);
 void FUN_141275260(int nStringId, int nA, int nB);        // notice by string id
+#ifndef MS2_GMS2
 template <class T> void Unk_AkoMessage(int, int, int, const T&);   // C3: was FUN_140961010
+#else   // MS2_GMS2
+#include "ms2/ms2format.h"
+// The notice with a format argument is expanded at its callers.
+void FUN_141275460(int nStringId, int nA, int nB, const fmt::ArgList& args);
+template <class T> __forceinline void Unk_AkoMessage(int nStringId, int nA, int nB, const T& x)
+{
+    const fmt::internal::ArgArray<1>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(x)};
+    FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(x), values));
+}
+#endif  // !MS2_GMS2
 void FUN_140d73bc0(int nTable, int nId, void* pListener, CStringW strExtra);
 void ShowMessageBox(CStringW strText, int nType, void* p, CStringW strTag);
 MS2Ptr<CMsgBoxData> CreateMessageBox(int nType, CStringW strText, void* p, CStringW strTag);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> spData);
 int PlaySystemSound(const CString& strA, const CString& strB);
+
+#ifdef MS2_GMS2
+int IsType2ItemId(int nItemId);   // itemdata.cpp
+#endif  // MS2_GMS2
 void FUN_140d2cfc0(MS2Ptr<CItem> spItem);                 // item link / popup for the item
 namespace NotifyContext { class BindData; }
 class MS2DragSlot;
@@ -206,7 +222,11 @@ void StoreSlot::vfunc_6(void* p)
     if (spItem == NULL)
         return;
     int nType = spItem->GetItemId();
+#ifndef MS2_GMS2
     if (spItem->GetData()->GetType() == 2 || spItem->GetData()->GetType() == 0x18)
+#else   // MS2_GMS2
+    if (IsType2ItemId(spItem->GetItemId()))
+#endif  // !MS2_GMS2
         ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)(void*)(p))->Add(FUN_140719210(nType));
     AddCooldownKeys((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>*)p, GetStoreItemType());
 }

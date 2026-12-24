@@ -68,8 +68,18 @@ void FUN_140d73bc0(int nId, int nA, void* pListener, CStringW strExtra);
 void ShowMessageBox(CStringW strText, int nA, void* pListener, CStringW strExtra);
 #include "ms2/placeholder/blockformat.h"   // C3: BlockFormat<...> over FUN_14028dee0 by its real name (was BlockFormat(int, const ArgList&))
 CStringW FUN_140763e10(int nValue);
+#ifndef MS2_GMS2
 template <class T> void Unk_AkoMessage(int nId, int nA, int nB, const T& rArg);
 template <class T> void Unk_AkoMessage(int, int, int, const T&);   // C3: was FUN_140961010
+#else   // MS2_GMS2
+// The notice with a format argument is expanded at its callers.
+void FUN_141275460(int nStringId, int nA, int nB, const fmt::ArgList& args);
+template <class T> __forceinline void Unk_AkoMessage(int nStringId, int nA, int nB, const T& x)
+{
+    const fmt::internal::ArgArray<1>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(x)};
+    FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(x), values));
+}
+#endif  // !MS2_GMS2
 void FUN_140720e50(void* pDest, void* pSrc, unsigned __int64 nCount);
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 Unk_SSGDlg4e47* GetStoreDialog(int nId);

@@ -86,6 +86,10 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/commonfiles/item.h"
 #include "ms2/commonfiles/itemoption.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/itemoptiondata_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/logstring.h"
 #include "ms2/commonfiles/stream.h"
 #include "ms2/ms2format.h"
@@ -222,6 +226,13 @@ CItemMergeOptionProxy::CItemMergeOptionProxy() : m_nMeso /*GMS2 m_nStep(0), m_nM
 {
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x140373a60 ??0CItemMergeOptionProxy@@QEAA@H@Z
+CItemMergeOptionProxy::CItemMergeOptionProxy(int nStep) : m_nStep(nStep), m_nMeso(0)
+{
+}
+#endif  // MS2_GMS2
 // @0x1405bec30
 void CItemMergeOptionProxy::Write(COutputStream& stream)
 {
@@ -817,6 +828,10 @@ int XmlGetAttr(class TiXmlElement*, char const*, float&);
 int XmlGetAttr(class TiXmlElement*, char const*, __int64&);
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);
 bool IsNearlyEqual(float fA, float fB);
+const CString& GetStatName(unsigned nStat);       // the xml names of the options
+const CString& FUN_14081d380(int nSpecial);
+unsigned FUN_140767ff0();                        // a random number
+float FUN_140768090();                          // a random share, 0 to 1
 inline float gms2_RoundRate(float f)
 {
     int n = (int)(f * 1000.0f + 0.5f);
@@ -1252,6 +1267,114 @@ CItemMergeOptionVariation* CItemMergeOptionTable::GetSpecialRange(int nMaterialI
         }
     }
     return 0;
+}
+
+// Rolls the merge groups of an option preset. Per merge step (group step + 3): the option is the first one of the preset's names
+// for this step that the table has, else one by the weights; its value is the lowest, the highest, a weighted one or a share of
+// the range. A step without table data is left out; an option without a range ends the roll.
+// Nothing in the client calls it, and Load does not fill the weighted pools: it belongs to the server.
+// @gms 0x1403772c0 ?MakePreset@CItemMergeOptionTable@@QEAAHV?$MS2Ptr@VUnk_ItemOptionPreset@@@@V?$MS2Ptr@VCItemOption@@@@@Z
+int CItemMergeOptionTable::MakePreset(MS2Ptr<Unk_ItemOptionPreset> spPreset, MS2Ptr<CItemOption> spOption)
+{
+    typedef std::map<unsigned, MergePoolEntry<CItemMergeOption> > OptionPool;
+    typedef std::map<unsigned, MergePoolEntry<CItemMergeOptionVariation> > RangePool;
+    for (int nIndex = 0; nIndex < spPreset->m_nMergeSteps; nIndex++)
+    {
+        int nStep = nIndex + 1;
+        DataPtr spData = FindMergeData(spPreset->m_nItemId, spPreset->m_nMergeMaterialId, nStep);
+        if (spData == 0)
+            continue;
+        MS2Ptr<CItemMergeOption> spPick;
+        Unk_OptionNamesPtr spNames;
+        if (spPreset->m_mergeNames.Lookup(nStep, spNames))
+        {
+            ATL::CAtlArray<MS2Ptr<CItemMergeOption> > aOptions;
+            for (OptionPool::iterator it = spData->m_pool.m_pool.begin(); it != spData->m_pool.m_pool.end(); ++it)
+                aOptions.Add(it->second.m_spOption);
+            for (size_t i = 0; i < spNames->GetCount() && spPick == 0; i++)
+            {
+                CString strName = (*spNames)[i];
+                for (size_t j = 0; j < aOptions.GetCount(); j++)
+                {
+                    if (strName == GetStatName(aOptions[j]->m_nNormal) || strName == FUN_14081d380(aOptions[j]->m_nSpecial))
+                    {
+                        spPick = aOptions[j];
+                        break;
+                    }
+                }
+            }
+        }
+        if (spPick == 0 && spData->m_pool.m_nTotal != 0)
+        {
+            OptionPool::iterator it = spData->m_pool.m_pool.lower_bound(FUN_140767ff0() % (unsigned)spData->m_pool.m_nTotal + 1);
+            if (it != spData->m_pool.m_pool.end())
+                spPick = it->second.m_spOption;
+        }
+        if (spPick == 0)
+            continue;
+        ATL::CAtlArray<MS2Ptr<CItemMergeOptionVariation> > aRanges;
+        for (RangePool::iterator it = spPick->m_pool.m_pool.begin(); it != spPick->m_pool.m_pool.end(); ++it)
+            aRanges.Add(it->second.m_spOption);
+        if (aRanges.GetCount() == 0)
+            return 0;
+        __int64 nValue = 0;
+        float fRate = 0.0f;
+        if (spPreset->m_nMergeKind == 1)
+        {
+            MS2Ptr<CItemMergeOptionVariation> spFirst = aRanges[0];
+            nValue = spFirst->m_range.m_min;
+            fRate = spFirst->m_rate.m_min;
+        }
+        else if (spPreset->m_nMergeKind == 2)
+        {
+            MS2Ptr<CItemMergeOptionVariation> spLast = aRanges[aRanges.GetCount() - 1];
+            nValue = spLast->m_range.m_max;
+            fRate = spLast->m_rate.m_max;
+        }
+        else if (spPreset->m_nMergeKind == 3)
+        {
+            MS2Ptr<CItemMergeOptionVariation> spRange;
+            if (spPick->m_pool.m_nTotal != 0)
+            {
+                RangePool::iterator it = spPick->m_pool.m_pool.lower_bound(FUN_140767ff0() % (unsigned)spPick->m_pool.m_nTotal + 1);
+                if (it != spPick->m_pool.m_pool.end())
+                    spRange = it->second.m_spOption;
+            }
+            if (spRange != 0)
+            {
+                nValue = spRange->m_range.m_min;
+                if (nValue < spRange->m_range.m_max)
+                    nValue = (__int64)(FUN_140768090() * (float)(spRange->m_range.m_max - nValue) + (float)nValue);
+                fRate = spRange->m_rate.m_min;
+                if (fRate < spRange->m_rate.m_max)
+                    fRate = FUN_140768090() * (spRange->m_rate.m_max - fRate) + fRate;
+            }
+        }
+        else if (spPreset->m_nMergeKind == 4)
+        {
+            MS2Ptr<CItemMergeOptionVariation> spFirst = aRanges[0];
+            MS2Ptr<CItemMergeOptionVariation> spLast = aRanges[aRanges.GetCount() - 1];
+            nValue = (__int64)((float)(spLast->m_range.m_max - spFirst->m_range.m_min) * spPreset->m_fMergeFactor + (float)spFirst->m_range.m_min);
+            fRate = (spLast->m_rate.m_max - spFirst->m_rate.m_min) * spPreset->m_fMergeFactor + spFirst->m_rate.m_min;
+        }
+        int nGroup = nIndex + 4;
+        if (spPick->m_nNormal != 0x23)
+        {
+            MS2Ptr<StatOption> spValue(new StatOption);
+            spValue->SetValue(nValue);
+            spValue->SetRate(fRate);
+            spOption->TrySetStatOption(nGroup, spPick->m_nNormal, spValue);
+        }
+        else if (spPick->m_nSpecial != 0)
+        {
+            MS2Ptr<SpecialOption> spValue(new SpecialOption);
+            spValue->SetValue((float)nValue);
+            spValue->SetRate(fRate);
+            spOption->TrySetSpecialOption(nGroup, spPick->m_nSpecial, spValue);
+        }
+        spOption->SetMergeId(spPreset->m_nMergeMaterialId, nGroup);
+    }
+    return 1;
 }
 
 // @gms 0x140378bf0 ?FindMergeData@CItemMergeOptionTable@@QEAA?AV?$MS2Ptr@VCItemMergeOptionData@@@@HH@Z

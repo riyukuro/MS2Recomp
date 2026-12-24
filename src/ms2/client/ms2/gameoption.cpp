@@ -126,7 +126,15 @@ typedef ASSlider Unk_GoSlider;    // C3: was a local view of ASSlider
 // The definers' views: the camera scale setter (unit_140ad1860_mousecontroller), the graphic block getter
 // (ms2clientplatformbase) and the community block getter (buddymanager's Unk_BuddyOptions::GetSettings).
 class CameraMgr;
+#ifndef MS2_GMS2
 void FUN_140ad4ff0(CameraMgr* pCam, float fValue);
+#else   // MS2_GMS2
+__forceinline void FUN_140ad4ff0(CameraMgr* pCam, float fValue)
+{
+    if (pCam->GetMode() != 0)
+        pCam->GetMode()->vfunc_11(fValue);
+}
+#endif  // !MS2_GMS2
 void* GetGraphicState(void* pGame);
 struct Unk_BuddySettings;
 class Unk_BuddyOptions { public: Unk_BuddySettings& GetSettings(); };
@@ -320,7 +328,11 @@ void CGameOptionBattle::vfunc_7()
     {
         const std::pair<CString, int>& opt = arrGive[i];
         MS2Ptr<ASRadioButton> sp = ((Unk_PiDialog*)GetOptionDialog())->GetTabRadioButton(CString(opt.first), -1);
+#ifndef MS2_GMS2
         if (static_cast<ASRadioButton*>(sp) != 0 && sp->IsSelected())
+#else   // MS2_GMS2
+        if (static_cast<ASRadioButton*>(sp) != 0 && sp->IsSelected() == 1)
+#endif  // !MS2_GMS2
         {
             m_state.m_n08 = opt.second;
             break;
@@ -337,7 +349,11 @@ void CGameOptionBattle::vfunc_7()
     {
         const std::pair<CString, int>& opt = arrTake[i];
         MS2Ptr<ASRadioButton> sp = ((Unk_PiDialog*)GetOptionDialog())->GetTabRadioButton(CString(opt.first), -1);
+#ifndef MS2_GMS2
         if (static_cast<ASRadioButton*>(sp) != 0 && sp->IsSelected())
+#else   // MS2_GMS2
+        if (static_cast<ASRadioButton*>(sp) != 0 && sp->IsSelected() == 1)
+#endif  // !MS2_GMS2
         {
             m_state.m_n0c = opt.second;
             break;
@@ -1924,7 +1940,12 @@ void CGameOption::FUN_141243630()
         memset(pBuf, 0, nSize + 2);
         fread(pBuf, nSize, 1, pFile);
         CString strText(pBuf);
+#ifndef MS2_GMS2
         reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2b0(FUN_1409a23d0((const char*)strText, 0));
+#else   // MS2_GMS2
+        // The file text is UTF-8; the report takes the text of the current code page.
+        reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2b0(FUN_14016a600(FUN_14016a730((const char*)strText, 65001), DAT_1439f4840));
+#endif  // !MS2_GMS2
         delete[] pBuf;
         fclose(pFile);
     }
@@ -2162,7 +2183,9 @@ unsigned __int64 Unk_GoDeviceInfo::GetBandwidth()
 }
 
 // @0x1412455e0
+#ifndef MS2_GMS2
 #pragma inline_depth(0)
+#endif  // !MS2_GMS2
 Unk_GoConnect::~Unk_GoConnect()
 {
 }

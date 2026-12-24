@@ -489,6 +489,7 @@ MS2_REPLACE_METHOD(0x141B3CD70, UIUGCItemEditDialog, UnloadRenderTarget, 127, 0x
 // @0x141b3ce00
 int UIUGCItemEditDialog::vfunc_65()
 {
+#ifndef MS2_GMS2
     if (CShopCategoryTable::GetInstance() != 0)
         CShopCategoryTable::GetInstance()->Reload(false);
     if (CUGCDesignTable::GetInstance() != 0)
@@ -497,6 +498,7 @@ int UIUGCItemEditDialog::vfunc_65()
         if (bLoaded)
             m_tabs.RemoveAll();
     }
+#endif  // !MS2_GMS2
     if (m_tabs.IsEmpty())
         BuildShopTabs(99999, m_tabs);
     return UIDialog::vfunc_65();
@@ -688,7 +690,11 @@ void UIUGCItemEditDialog::CreateAvatar(int nModel)
         {
             spAvatar->vfunc_1(static_cast<IUIAvatarEventListener*>(this));
             spAvatar->SetLocked(1);
+#ifndef MS2_GMS2
             m_avatars[1] = spAvatar;
+#else   // MS2_GMS2
+            m_avatars[1].AssignRaw(spAvatar.get());
+#endif  // !MS2_GMS2
         }
     }
     else if (nModel == 0)
@@ -702,7 +708,11 @@ void UIUGCItemEditDialog::CreateAvatar(int nModel)
         {
             spAvatar->vfunc_1(static_cast<IUIAvatarEventListener*>(this));
             spAvatar->SetLocked(1);
+#ifndef MS2_GMS2
             m_avatars[0] = spAvatar;
+#else   // MS2_GMS2
+            m_avatars[0].AssignRaw(spAvatar.get());
+#endif  // !MS2_GMS2
         }
     }
     else if (nModel == 2)
@@ -717,7 +727,11 @@ void UIUGCItemEditDialog::CreateAvatar(int nModel)
         {
             spAvatar->vfunc_1(static_cast<IUIAvatarEventListener*>(this));
             spAvatar->SetLocked(1);
+#ifndef MS2_GMS2
             m_avatars[2] = spAvatar;
+#else   // MS2_GMS2
+            m_avatars[2].AssignRaw(spAvatar.get());
+#endif  // !MS2_GMS2
         }
     }
     else if (nModel == 3)
@@ -728,7 +742,11 @@ void UIUGCItemEditDialog::CreateAvatar(int nModel)
         {
             spAvatar->vfunc_1(static_cast<IUIAvatarEventListener*>(this));
             spAvatar->SetLocked(1);
+#ifndef MS2_GMS2
             m_avatars[3] = spAvatar;
+#else   // MS2_GMS2
+            m_avatars[3].AssignRaw(spAvatar.get());
+#endif  // !MS2_GMS2
         }
     }
     else if (nModel == 4)
@@ -739,7 +757,11 @@ void UIUGCItemEditDialog::CreateAvatar(int nModel)
         {
             spAvatar->vfunc_1(static_cast<IUIAvatarEventListener*>(this));
             spAvatar->SetLocked(1);
+#ifndef MS2_GMS2
             m_avatars[4] = spAvatar;
+#else   // MS2_GMS2
+            m_avatars[4].AssignRaw(spAvatar.get());
+#endif  // !MS2_GMS2
         }
     }
     FUN_1418ffec0((unsigned int*)(&m_nDirty), 1);
@@ -805,7 +827,7 @@ void UIUGCItemEditDialog::SetAvatarAngle(MS2Ptr<UIAvatarBase> spAvatar, bool bUs
         if (spData == 0)
             return;
         int /*GMS2 const CString&*/ nSlot = spData->GetModelOrEmpty()->GetFirstGroupType /*GMS2 GetFirstGroupName*/();
-        if (nSlot /*GMS2 (nSlot.Compare("") != 0)*/ != 0 && spData->FUN_14053cbc0())
+        if (nSlot /*GMS2 !nSlot.IsEmpty()*/ != 0 && spData->FUN_14053cbc0())
             fAngle = FUN_141b48480(1, nSlot);
         else if (spData->IsInstallItem())
             fAngle = FUN_141b48480(6, 0 /*GMS2 ""*/);
@@ -1304,14 +1326,14 @@ void UIUGCItemEditDialog::FUN_141b41090(ASObj& obj)
         std::pair<int, CStringW>& entry = genders[i];
         int nEntry = entry.first;
         ASObj item(2);
-        item.SetWStringMember("label", entry.second);
+        item.SetWStringMember /*GMS2 item.PutWString*/("label", entry.second);
         item.FUN_141b46af0("gender", nEntry);
         list.PushValue(Scaleform::GFx::Value(item.GetValue()));
         if (nEntry == nMyGender)
             nSelected = (int)i;
     }
     obj.FUN_1409adbe0("dpGender", Scaleform::GFx::Value(list.GetValue()));
-    obj.SetIntMember("dpGenderSelectedIndex", nSelected);
+    obj.SetIntMember /*GMS2 obj.PutInt*/("dpGenderSelectedIndex", nSelected);
 }
 MS2_REPLACE_METHOD(0x141B41090, UIUGCItemEditDialog, FUN_141b41090, 1640, 0xC686AEB4);
 
@@ -1501,7 +1523,11 @@ void UIUGCItemEditDialog::AttachViewer(int nKind, MS2Ptr<UIAvatarBase> spAvatar,
         spViewer->m_icon.CopyItemFrom(&item);
         spViewer->m_icon.m_n50 = spViewer->m_item.m_nObjectId;
         spViewer->m_icon.m_nObjectId = spViewer->m_item.m_nSlot;
+#ifndef MS2_GMS2
         spUpload->m_spViewer = spViewer;
+#else   // MS2_GMS2
+        spUpload->m_spViewer.AssignRaw(spViewer.get());
+#endif  // !MS2_GMS2
         spViewer->SetObjectId(spAvatar->vfunc_25());
     }
     else if (nKind == 2)
@@ -1513,7 +1539,11 @@ void UIUGCItemEditDialog::AttachViewer(int nKind, MS2Ptr<UIAvatarBase> spAvatar,
         spViewer->m_icon.CopyItemFrom(&item);
         spViewer->m_icon.m_n50 = spItem.get() != 0 ? spItem->GetObjectId() : 0;
         spViewer->m_icon.m_nObjectId = 0;
+#ifndef MS2_GMS2
         spUpload->m_spViewer = spViewer;
+#else   // MS2_GMS2
+        spUpload->m_spViewer.AssignRaw(spViewer.get());
+#endif  // !MS2_GMS2
         unsigned __int64 nId; egf::EntityID* pId = reinterpret_cast<egf::EntityID*>(&nId);   // raw return slot, no EntityID ctor
         spViewer->SetEntityId(*reinterpret_cast<UIAvatarBaseIdSlotView*>(spAvatar.operator->())->vfunc_26(pId));
     }
@@ -1526,7 +1556,11 @@ void UIUGCItemEditDialog::AttachViewer(int nKind, MS2Ptr<UIAvatarBase> spAvatar,
         spViewer->m_icon.CopyItemFrom(&item);
         spViewer->m_icon.m_n50 = spItem.get() != 0 ? spItem->GetObjectId() : 0;
         spViewer->m_icon.m_nObjectId = 0;
+#ifndef MS2_GMS2
         spUpload->m_spViewer = spViewer;
+#else   // MS2_GMS2
+        spUpload->m_spViewer.AssignRaw(spViewer.get());
+#endif  // !MS2_GMS2
         unsigned __int64 nId; egf::EntityID* pId = reinterpret_cast<egf::EntityID*>(&nId);   // raw return slot, no EntityID ctor
         spViewer->SetEntityId(*reinterpret_cast<UIAvatarBaseIdSlotView*>(spAvatar.operator->())->vfunc_26(pId));
     }
@@ -2243,6 +2277,10 @@ inline int GFxService::GetCaptureBlock()
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // ItemPreviewCommon (the second TU of the range)
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x141b48430
 int GetPreviewKind(int nAvatarKind)
 {
@@ -2260,6 +2298,10 @@ int GetPreviewKind(int nAvatarKind)
 }
 MS2_REPLACE_OVERLOAD(0x141B48430, int(int), GetPreviewKind, 66, 0x4C40EB92);
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 // @0x141b48480
 float FUN_141b48480(int nPreviewKind, int /*GMS2 const CString&*/ nSlot)
 {

@@ -3115,7 +3115,9 @@ MS2_REPLACE_METHOD(0x14047F670, CGameRule, ApplyPetComposeSale, 156, 0x1E2A4E2D)
 // @0x14047f720
 unsigned CGameRule::ApplyPetCrystalSale(unsigned value)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_ea8, 1);
+#endif  // !MS2_GMS2
     unsigned rate = m_ed8.Get(0, 0);
     return FUN_140482050(value, rate);
 }

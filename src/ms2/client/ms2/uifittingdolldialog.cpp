@@ -96,7 +96,7 @@ public:
 class Unk_FdPlot
 {
 public:
-    char m_pad_0[0x50];
+    char m_pad_0[0x50 /*GMS2 0x58*/];
     int m_nKeyA;                                            // +0x50
     int m_nKeyB;                                            // +0x54
 };

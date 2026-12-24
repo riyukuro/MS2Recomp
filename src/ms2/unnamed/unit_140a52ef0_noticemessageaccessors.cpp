@@ -19,8 +19,8 @@ NiAVObject* FUN_141b6ef70(egf::EntityID id);                // 0x141b6ef70 the s
 
 // @0x140a52ef0
 NoticeMessage::NoticeMessage()
-    : m_nObject(9), m_spNode(0), m_p18(0), m_p20(0), m_p28(0), m_bFlag30(false), m_bFlag31(false), m_bFlag32(false),
-      m_bFlag33(false), m_bFlag34(true), m_n38(0), m_nMode48(6), m_n4c(0 /*GMS2 0), m_nActor(0), m_pOwner(0), // */), m_nObjectCode(0), m_nActor(0), m_pOwner(0),
+    : m_nObject(9 /*GMS2 7*/), m_spNode(0), m_p18(0), m_p20(0), m_p28(0), m_bFlag30(false), m_bFlag31(false), m_bFlag32(false),
+      m_bFlag33(false), m_bFlag34(true), m_n38(0), m_nMode48(6), m_n4c /*GMS2 m_nObjectCode*/(0 /*GMS2 0), m_nActor(0), m_pOwner(0), // */), m_nObjectCode(0), m_nActor(0), m_pOwner(0),
       m_nLookupId(0), m_dTimestamp(0)
 {
 }
@@ -50,11 +50,7 @@ int NoticeMessage::GetObjectCode()
 {
     if (m_pOwner)
         return ((class PCBase*)(class GameObject*)(m_pOwner))->GetSoundPitch();
-#ifndef MS2_GMS2
     return m_nObjectCode;
-#else   // MS2_GMS2
-    return 0;
-#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140A53090, NoticeMessage, GetObjectCode, 50, 0x7ED2125A);
 
@@ -80,9 +76,7 @@ MS2_REPLACE_METHOD(0x140A53110, NoticeMessage, CanShow, 83, 0xE0C28375);
 // @0x140a53170
 void NoticeMessage::SetObjectCode(int nCode)
 {
-#ifndef MS2_GMS2
     m_nObjectCode = nCode;
-#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140A53170, NoticeMessage, SetObjectCode, 22, 0x55CC0123);
 
@@ -132,9 +126,7 @@ void NoticeMessage::CopyFrom(const NoticeMessage& other)
     m_bFlag32 = other.m_bFlag32;
     m_bFlag33 = other.m_bFlag33;
     m_bFlag34 = other.m_bFlag34;
-#ifndef MS2_GMS2
     m_nObjectCode = other.m_nObjectCode;
-#endif  // !MS2_GMS2
     m_nLookupId = other.m_nLookupId;
     m_dTimestamp = other.m_dTimestamp;
     m_n38 = other.m_n38;

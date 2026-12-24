@@ -16,3 +16,6 @@ gameeventcli.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	the image calls it
 scenestategame.cpp	MS2_GMS2_SKIP_PCBase__FUN_141670a00	1	the image calls it in this unit
 uidungeonexpenserewarddialog.cpp	MS2_GMS2_SKIP_DungeonRoomTable__GetRoom	1	the image calls GetRoom in this unit
 uidungeonexpenserewarddialog.cpp	MS2_GMS2_SKIP_UIDialog__FUN_141924630	1	the image calls the closed test in this unit
+npcshopdata.cpp	MS2_GMS2_UB_14086a0c0	1	the image calls the empty Unk_DayTime constructor in this unit
+meratmarketbasketinfo.cpp	MS2_GMS2_UB_1407cde30	1	the image calls the event test in the sale price function
+blockchecker.cpp	MS2_GMS2_SKIP_CMsTime__ctor	1	the image calls it in the block message

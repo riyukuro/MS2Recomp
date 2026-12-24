@@ -484,6 +484,11 @@ CString GetXmlPath(const CString& strDir, const CString& strFile);
 CString FUN_14071ae20(const CString& strFile);                      // path of a Table file
 CString ToCString(const char* psz, int n);
 unsigned FUN_14021c7c0(const CString& str);                         // the id of a string key
+
+#ifdef MS2_GMS2
+void InitNpcRaces();
+int FindNpcRace(CString strName, int* pnRace);                      // 0: no such race
+#endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731e0
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
 int FUN_140873420(TiXmlElement*, const char*, CStringW&);
@@ -1137,13 +1142,19 @@ CStringW CStringTable::GetInventoryTabName(int nTab)
     case 6: return GetStringCommon(0x25e);
     case 5: return GetStringCommon(0x25f);
     case 3: return GetStringCommon(0x260);
-    case 8: return GetStringCommon(0x261);
-    case 9: return GetStringCommon(0x262);
-    case 10: return GetStringCommon(0x263);
-    case 11: return GetStringCommon(0x264);
-    case 12: return GetStringCommon(0x265);
-    case 0xd: return GetStringCommonByKey(L"s_inventory_tab_lapenshard");
-    case 0xe: return GetStringCommonByKey(L"s_inventory_tab_piece");
+    case 8 /*GMS2 9*/: return GetStringCommon(0x261);
+    case 9 /*GMS2 10*/: return GetStringCommon(0x262);
+    case 10 /*GMS2 11*/: return GetStringCommon(0x263);
+    case 11 /*GMS2 12*/: return GetStringCommon(0x264);
+    case 12 /*GMS2 13*/: return GetStringCommon(0x265);
+    case 0xd /*GMS2 0xf*/: return GetStringCommonByKey(L"s_inventory_tab_lapenshard");
+    case 0xe /*GMS2 0x10*/: return GetStringCommonByKey(L"s_inventory_tab_piece");
+
+#ifdef MS2_GMS2
+    // Two tabs of the global client: 8 stands between summon and skin, 14 after badge.
+    case 8: return GetStringCommon(0x269);
+    case 0xe: return GetStringCommon(0x273);
+#endif  // MS2_GMS2
     default: return GetStringCommon(0);
     }
 }
@@ -1240,6 +1251,10 @@ int CStringTable::LoadNames(CachePtr spCache)
 // @0x141813f10
 int CStringTable::LoadRaceNames(CachePtr spCache)
 {
+
+#ifdef MS2_GMS2
+    InitNpcRaces();
+#endif  // MS2_GMS2
     Unk_CriticalSectionLock lock(spCache->m_lock, 1);
     spCache->m_strings.RemoveAll();
     for (POSITION pos = spCache->m_files.GetHeadPosition(); pos != 0; spCache->m_files.GetNext(pos))
@@ -1273,7 +1288,12 @@ int CStringTable::LoadRaceNames(CachePtr spCache)
             XmlGetAttr((class TiXmlElement*)(pKey), "id", strId);
             XmlGetAttr((class TiXmlElement*)(pKey), "name", strText);
             strText.Replace(L"\\n", L"\n");
+#ifndef MS2_GMS2
             unsigned nId = FUN_14021c7c0(strId);
+#else   // MS2_GMS2
+            int nId;   // the id is the name of a race; an unknown name leaves the number unset
+            FindNpcRace(strId, &nId);
+#endif  // !MS2_GMS2
             spCache->m_strings.SetAt(nId, strText);
         }
 #ifndef MS2_GMS2

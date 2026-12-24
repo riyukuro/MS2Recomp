@@ -413,8 +413,7 @@ static __forceinline void ShuffleBoardNumbers(ATL::CAtlArray<int>* pValues, Unk_
 // Common::FindElement<int>, expanded here: the index of the value or -1.
 static __forceinline int FindNumber(const ATL::CAtlArray<int>& numbers, const int& value)
 {
-    int count = (int)numbers.GetCount();
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < (int)numbers.GetCount(); ++i)
         if (numbers[i] == value)
             return i;
     return -1;

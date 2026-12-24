@@ -20,13 +20,17 @@
 #include "ms2/client/ms2/effectservice.h"
 #include "ms2/client/ms2/worldservice.h"  // C3: was a local member view
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 
 // The local player's actor: only the birthday test and the birthday time (member +0x11e8) are used here.
 class PC { public: int FUN_141660030(void); }; class Unk_BirthdayActor : public PC {
 public:
 
-    __int64 m_pad_00[0x23d];
+    __int64 m_pad_00[0x23d /*GMS2 0x4f0*/];
     __int64 m_nBirthday;                                        // +0x11e8
 };
 __int64 GetBirthday(Unk_BirthdayActor* pActor);

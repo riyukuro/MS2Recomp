@@ -51,8 +51,18 @@ void SetBoolean(Scaleform::GFx::Value* pValue, bool b);
 class Unk_AttendTable { public: int GetValue(int nKind, unsigned nId, const int& nDefault); };
 extern GameEventUserValue DAT_143ab3010;
 
+#ifndef MS2_GMS2
 class Unk_SSGDlg4e28 { public: void MarkDirty(); };   // the game menu dialog (UI type 0x4e28); def in uileveluppackagedialog
+#else   // MS2_GMS2
+class Unk_SSGDlg4e28 { public: void MarkDirty() { m_nDirty = 1; } char m_unk_00[0x198]; int m_nDirty; };   // the game menu dialog
+#endif  // !MS2_GMS2
 class UIGameMenuDialog* FindGameMenuDialog(int nType);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uigamemenudialog.h"
+MS2_GMS2_FIND_UI(UIGameMenuDialog*, FindGameMenuDialog, UIGameMenuDialog, int)
+#endif  // MS2_GMS2
 
 void* GetGameRule();
 void* FUN_140764020();

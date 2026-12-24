@@ -35,6 +35,10 @@ public:
     float FUN_141759b60(double);
     float FUN_141759d20(double, float);
 };
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/skilloverlapcompare.h"   // SkillMotionData
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/equipment.h"   // CEquipment (was a local member view)
 //
 //
@@ -118,6 +122,7 @@ bool /*GMS2 void*/ CMotionController::vfunc_5(double fTime)
             m_fSpeed = ((class CEquipment*)(void*)(reinterpret_cast<void*>(reinterpret_cast<PC*>(pPc)->GetEquipment())))->FUN_1411e0f50(m_fSpeed);
     }
     Vector3 kDir;
+#ifndef MS2_GMS2
     float fTiltSpeed = 0;
     float fTiltAngle = 0;
     Unk_MotionTilt* pTilt = ((struct Unk_MotionTilt*)((class CSkillRecord*)(struct Unk_MotionData*)(m_pData))->GetMotionData());
@@ -126,6 +131,12 @@ bool /*GMS2 void*/ CMotionController::vfunc_5(double fTime)
         fTiltSpeed = pTilt->m_fSpeed;
         fTiltAngle = pTilt->m_fAngle;
     }
+#else   // MS2_GMS2
+    // The global client has an own angle for up and down.
+    const skill::MotionProperty& kMotion = reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property;
+    float fTiltSpeed = kMotion.m_fMoveDistance;
+    float fTiltAngle = kMotion.m_fMoveAngle;
+#endif  // !MS2_GMS2
     if (IsNearlyEqual(fTiltSpeed, 0) && IsNearlyEqual(m_pData->m_fSpeedScale, 0))
     {
         kDir = m_pData->m_kStart;
@@ -150,7 +161,7 @@ bool /*GMS2 void*/ CMotionController::vfunc_5(double fTime)
         Unk_EfdMatrix3 mxTilt;
         reinterpret_cast<efd::Matrix3*>(&mxTilt)->MakeZRotation((fTiltAngle * 3.1415927f) / 180.0f);
         kDir = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(*reinterpret_cast<efd::Matrix3*>(&mxTilt) * reinterpret_cast<const efd::Point3&>(kBase)));
-        float fRad = (fTiltAngle * 3.1415927f) / 180.0f;
+        float fRad = (fTiltAngle /*GMS2 kMotion.m_fMoveVAngle*/ * 3.1415927f) / 180.0f;
         if (0.0f < fRad)
         {
             efd::Point3 kAxis = reinterpret_cast<const efd::Point3&>(kDir).Cross(reinterpret_cast<const efd::Point3&>(DAT_143a08cf8));
@@ -202,6 +213,7 @@ int CArcMotionController::vfunc_2(Unk_MotionData* pData, PCBase* pTarget)
     {
         kBase = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(GameObject::RotationToDirection(reinterpret_cast<const NiPoint3&>(m_pData->m_kDir))));
     }
+#ifndef MS2_GMS2
     float fSpeed = 0;
     float fAngle = 0;
     float fCtrlHeight = 100.0f;
@@ -212,10 +224,19 @@ int CArcMotionController::vfunc_2(Unk_MotionData* pData, PCBase* pTarget)
         fSpeed = pTilt->m_fSpeed;
         fAngle = pTilt->m_fAngle;
     }
+#else   // MS2_GMS2
+    // The global client has an own angle for up and down, and the highest point of the arc comes from the skill data (Korean: 100 high,
+    // in the middle).
+    const skill::MotionProperty& kMotion = reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property;
+    float fSpeed = kMotion.m_fMoveDistance;
+    float fAngle = kMotion.m_fMoveAngle;
+    float fCtrlHeight = kMotion.m_fMoveHeight;
+    float fCtrlWeight = kMotion.m_fMoveMid;
+#endif  // !MS2_GMS2
     Unk_EfdMatrix3 mxTilt;
     reinterpret_cast<efd::Matrix3*>(&mxTilt)->MakeZRotation((fAngle * 3.1415927f) / 180.0f);
     kRot = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(*reinterpret_cast<efd::Matrix3*>(&mxTilt) * reinterpret_cast<const efd::Point3&>(kBase)));
-    float fRad = (fAngle * 3.1415927f) / 180.0f;
+    float fRad = (fAngle /*GMS2 kMotion.m_fMoveVAngle*/ * 3.1415927f) / 180.0f;
     if (0.0f < fRad)
     {
         efd::Point3 kAxis = reinterpret_cast<const efd::Point3&>(kRot).Cross(reinterpret_cast<const efd::Point3&>(DAT_143a08cf8));

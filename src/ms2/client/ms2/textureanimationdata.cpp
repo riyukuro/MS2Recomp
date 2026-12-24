@@ -533,6 +533,7 @@ int UITextureDensityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx:
 {
     if (UIDialog::vfunc_28(szMethod, pArgs, nArgs))
         return 1;
+#ifndef MS2_GMS2
     if (_stricmp("onCheckEnable", szMethod) == 0)
     {
         ASData data;
@@ -555,6 +556,7 @@ int UITextureDensityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx:
         }
         return 1;
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 MS2_REPLACE_METHOD(0x14184ADA0, UITextureDensityDialog, vfunc_28, 390, 0x6F78477D);

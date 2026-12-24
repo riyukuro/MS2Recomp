@@ -76,7 +76,7 @@ public:
     int preloadIds;
     bool asynchronous;
     volatile int initialized;
-    int dataReady;
+    int /*GMS2 volatile int*/ dataReady;
     int phase;
     CLockCriticalSection stateLock;
     volatile int state;

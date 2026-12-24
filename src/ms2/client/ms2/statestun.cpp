@@ -22,6 +22,13 @@
 #include "ms2/ms2recover.h"
 #include "ms2/client/ms2/additionalclilist.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/skillrecord.h"
+#include "ms2/commonfiles/skilldata_gms2.h"
+
+class Unk_PCMove { public: void SetIgnoreStun(int bIgnore); };
+#endif  // MS2_GMS2
+
 // ---- unit statics (.text$di): the shared sort-name / skill / stun / condition header statics, here only the last two ----
 
 static bool s_bStunDummy;
@@ -196,6 +203,15 @@ void StateStun::EndOfSequence(NiActorManager* pkManager, unsigned int eSequenceI
 // @0x1417f70a0
 void StateStun::vfunc_8(double fTime)
 {
+
+#ifdef MS2_GMS2
+    // A free skill with releaseStunState can be cast out of the stun: the key test ignores the stun for this one query.
+    static_cast<Unk_PCMove*>(m_pOwner->FUN_14166d240())->SetIgnoreStun(true);
+    MS2Ptr<CSkillRecord> spSkill = m_pOwner->vfunc_104(false, true, false);
+    static_cast<Unk_PCMove*>(m_pOwner->FUN_14166d240())->SetIgnoreStun(false);
+    if (spSkill != 0 && spSkill->m_spSkill->m_basic.m_kinds.IsFree() && spSkill->m_spSkill->m_basic.m_kinds.m_bReleaseStunState)
+        m_pOwner->vfunc_102(spSkill, 0);
+#endif  // MS2_GMS2
 }
 
 // @0x1417f70c0

@@ -25,7 +25,7 @@ public:
         : m_x(x), m_y(y), m_a(a), m_b(b), m_c(c), m_str(str), m_p(p)
     {
     }
-    Unk_PopupMenuInfo() : m_x(0), m_y(0), m_a(0), m_b(0x3f3fe), m_c(0), m_p(0) {}
+    Unk_PopupMenuInfo() : m_x(0), m_y(0), m_a(0), m_b(0x3f3fe /*GMS2 0x1f3fe*/), m_c(0), m_p(0) {}
     ~Unk_PopupMenuInfo() {}
     float m_x, m_y;
     int m_a, m_b, m_c;

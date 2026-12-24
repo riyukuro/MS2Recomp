@@ -303,6 +303,10 @@
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);   // C3: was FUN_140873420
 
+#ifdef MS2_GMS2
+int XmlGetAttr(class TiXmlElement*, char const*, unsigned short&);
+#endif  // MS2_GMS2
+
 // ---------------------------------------------------------------------------------------------------------------
 // Unrecovered helpers (externs bound by VA).
 // ---------------------------------------------------------------------------------------------------------------
@@ -673,7 +677,11 @@ inline void CAchieveData::SetInit(bool bInit)
 // Unk_AchieveReward
 // ---------------------------------------------------------------------------------------------------------------
 // @0x140164110
+#ifndef MS2_GMS2
 Unk_AchieveReward::Unk_AchieveReward() : m_nType(0), m_nCode(0), m_nValue(0), m_nRank(1), m_nSubJob(1)
+#else   // MS2_GMS2
+Unk_AchieveReward::Unk_AchieveReward() : m_nType(0), m_nCode(0), m_nValue(0), m_nRank(1), m_nSubJob(0)
+#endif  // !MS2_GMS2
 {
 }
 // @0x140164650
@@ -704,6 +712,10 @@ bool Unk_AchieveReward::operator!=(const Unk_AchieveReward& o) const
 // @0x14015b490
 CAchieveGradeData::CAchieveGradeData() : m_pCondition(new CConditionCommonData)
 {
+
+#ifdef MS2_GMS2
+    m_nBigNews = 0;
+#endif  // MS2_GMS2
     m_nGrade = 0;
 }
 // @0x14015b540
@@ -733,8 +745,7 @@ CAchieveData::CAchieveData()
     m_nNoticePercent = 1;
 
 #ifdef MS2_GMS2
-    m_b54 = false;
-    m_b55 = false;
+    m_nStandardLevel = 0;
 #endif  // MS2_GMS2
     m_nAccount = 0;
     m_nLocking = 0;
@@ -906,6 +917,10 @@ void CAchieveData::Load(CString strPath)
         pData->SetPath(CString(strPath));
         XmlGetAttr((class TiXmlElement*)(pNode), "id", pData->m_nId);
         XmlGetAttr((class TiXmlElement*)(pNode), "noticePercent", pData->m_nNoticePercent);
+
+#ifdef MS2_GMS2
+        XmlGetAttr((class TiXmlElement*)(pNode), "standardLevel", pData->m_nStandardLevel);
+#endif  // MS2_GMS2
         XmlGetBool((class TiXmlElement*)(pNode), "account", *(int*)(&pData->m_nAccount));
         XmlGetAttr((class TiXmlElement*)(pNode), "feature", pData->m_strFeature);
         XmlGetAttr((class TiXmlElement*)(pNode), "locale", pData->m_strLocale);
@@ -926,6 +941,10 @@ void CAchieveData::Load(CString strPath)
         {
             MS2Ptr<CAchieveGradeData> pGrade(new CAchieveGradeData);
             XmlGetAttr((class TiXmlElement*)(pGradeNode), "value", pGrade->m_nGrade);
+
+#ifdef MS2_GMS2
+            XmlGetAttr((class TiXmlElement*)(pGradeNode), "bigNews", pGrade->m_nBigNews);
+#endif  // MS2_GMS2
             if (pGrade->m_nGrade > pData->m_nMaxGrade)
                 pData->m_nMaxGrade = pGrade->m_nGrade;
             if (pGrade->m_nGrade < pData->m_nFirstGrade)
@@ -943,12 +962,17 @@ void CAchieveData::Load(CString strPath)
                 XmlGetAttr((class TiXmlElement*)(pReward), "code", pGrade->m_reward.m_nCode);
                 XmlGetAttr((class TiXmlElement*)(pReward), "value", pGrade->m_reward.m_nValue);
                 Unk_ReadRank(pReward, "rank", &pGrade->m_reward.m_nRank);
+#ifndef MS2_GMS2
                 int nSubJob = 0;
                 XmlGetAttr((class TiXmlElement*)(pReward), "subJobLevel", nSubJob);
                 if (nSubJob == 0)
                     pGrade->m_reward.m_nSubJob = 1;
                 else if (nSubJob == 1)
                     pGrade->m_reward.m_nSubJob = 2;
+#else   // MS2_GMS2
+                // kept as it is written: 0 for the first job, the level of the later one otherwise
+                Unk_ReadRank(pReward, "subJobLevel", (int*)&pGrade->m_reward.m_nSubJob);
+#endif  // !MS2_GMS2
                 CString strExtra;
                 XmlGetAttr((class TiXmlElement*)(pReward), "extra", strExtra);
                 Unk_ParseExtra(CString(strExtra), &pGrade->m_reward.m_mapExtra);

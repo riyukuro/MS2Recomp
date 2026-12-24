@@ -382,6 +382,7 @@ template <class T> T* GetItemUseDialog(int nId);   // C3: was FUN_140d276c0
 
 #ifdef MS2_GMS2
 #include "ms2/client/ms2/uiservice.h"
+#include "ms2/commonfiles/itemsoundtable_gms2.h"
 template <class T> MS2_GMS2_FIND_UI(T*, Unk_UgcGetDialog, T, int)
 template <> MS2_GMS2_FIND_UI_CALLED(UIBannerAdvertisingDialog*, Unk_UgcGetDialog<UIBannerAdvertisingDialog>, UIBannerAdvertisingDialog, int)
 MS2_GMS2_FIND_UI(UICashShopDialog*, FindCashShopDialog, UICashShopDialog, int)
@@ -569,6 +570,7 @@ int UIMessageBox::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pA
             return 1;
         }
     }
+#ifndef MS2_GMS2
     else if (!_stricmp("onHyperLinkClick", name))
     {
         if (m_data == 0)
@@ -578,6 +580,7 @@ int UIMessageBox::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pA
             FUN_1418fe1c0(strLink);
         return 1;
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 MS2_REPLACE_METHOD(0x1419F7980, UIMessageBox, vfunc_28, 1382, 0x80B4CD48);
@@ -726,7 +729,11 @@ void SellItem(MS2Ptr<CItem> spItem, unsigned int nCount)
     int bAsk = 0;
     if (spItem.get())
     {
+#ifndef MS2_GMS2
         if (spItem->GetRarity() > 3)
+#else   // MS2_GMS2
+        if (spItem->GetRarity() >= 3)
+#endif  // !MS2_GMS2
             bAsk = 1;
         else if (spItem->HasSkin() != 0 ||
                  spItem->GetSellPrice() * (int)nCount >= *reinterpret_cast<Common::Constants::Value<unsigned int>*>(&reinterpret_cast<Unk_MessageBoxConsts*>(GetClientConstants())->m_sellConfirmPrice)->Get())
@@ -1440,7 +1447,11 @@ int UIMessageBox::HandleDestroyItemButton(int nButton)
             Unk_MessageBoxRot rot;
             reinterpret_cast<Unk_NiMatrix3*>(&rot)->Unk_NiMatrix3::Unk_NiMatrix3(reinterpret_cast<const Unk_EfdMatrix3&>(DAT_143a09600));
             xf.m_rotate = rot;
+#ifndef MS2_GMS2
             CString strSound = TSingleton<CItemDataTable>::GetInstance()->GetDefaultUiMaterialSound();
+#else   // MS2_GMS2
+            CString strSound = TSingleton<CItemSoundTable>::GetInstance()->GetDestroySound(((class CItemData*)(class Unk_ItemEquipData*)(spItem->GetData()))->drop.typeID);
+#endif  // !MS2_GMS2
             if (!strSound.IsEmpty())
                 TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), CString(strSound), CString(""), 1, (NiTransform*)&xf, 1.0f, 0);
         }
@@ -1474,7 +1485,11 @@ int UIMessageBox::HandleDestroyStoreItemButton(int nButton, CStringW strTag)
             Unk_MessageBoxRot rot;
             reinterpret_cast<Unk_NiMatrix3*>(&rot)->Unk_NiMatrix3::Unk_NiMatrix3(reinterpret_cast<const Unk_EfdMatrix3&>(DAT_143a09600));
             xf.m_rotate = rot;
+#ifndef MS2_GMS2
             CString strSound = TSingleton<CItemDataTable>::GetInstance()->GetDefaultUiMaterialSound();
+#else   // MS2_GMS2
+            CString strSound = TSingleton<CItemSoundTable>::GetInstance()->GetDestroySound(((class CItemData*)(class Unk_ItemEquipData*)(spItem->GetData()))->drop.typeID);
+#endif  // !MS2_GMS2
             if (!strSound.IsEmpty())
                 TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), CString(strSound), CString(""), 1, (NiTransform*)&xf, 1.0f, 0);
         }
@@ -1509,7 +1524,11 @@ int UIMessageBox::HandleDestroyDollItemButton(int nButton, CStringW strTag)
             Unk_MessageBoxRot rot;
             reinterpret_cast<Unk_NiMatrix3*>(&rot)->Unk_NiMatrix3::Unk_NiMatrix3(reinterpret_cast<const Unk_EfdMatrix3&>(DAT_143a09600));
             xf.m_rotate = rot;
+#ifndef MS2_GMS2
             CString strSound = TSingleton<CItemDataTable>::GetInstance()->GetDefaultUiMaterialSound();
+#else   // MS2_GMS2
+            CString strSound = TSingleton<CItemSoundTable>::GetInstance()->GetDestroySound(((class CItemData*)(class Unk_ItemEquipData*)(spItem->GetData()))->drop.typeID);
+#endif  // !MS2_GMS2
             if (!strSound.IsEmpty())
                 TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), CString(strSound), CString(""), 1, (NiTransform*)&xf, 1.0f, 0);
         }
@@ -1946,8 +1965,13 @@ int UIMessageBox::HandleUseBindItemSkillButton(int nButton)
         MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(nUid);
         if (spItem == 0)
             return 0;
+#ifndef MS2_GMS2
         int nSkill = 0;
         m_data->GetIntArg(0, nSkill);
+#else   // MS2_GMS2
+        // the skill comes from the item, not from the first argument of the message
+        int nSkill = reinterpret_cast<Unk_GmsItem*>(spItem.get())->F_14033aa90();
+#endif  // !MS2_GMS2
         MS2Ptr<SkillLevelData> spLevel = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(nSkill, 1);
         if (spLevel == 0)
             return 0;
@@ -2510,7 +2534,7 @@ static int IsItemCountValid(MS2Ptr<CItem> spItem, int nCount)
     if (nCount <= 0 || nCount > nHave)
     {
         int nOne = 1;
-        Unk_BreakMessage(0xee, 1, 1, nOne, nHave);
+        Unk_BreakMessage(0xee /*GMS2 0xed*/, 1, 1, nOne, nHave);
         return 0;
     }
     return 1;

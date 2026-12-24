@@ -569,7 +569,7 @@ __declspec(noinline)
 #endif  // MS2_GMS2
 // @0x140ae8aa0
 Unk_CameraSetup::Unk_CameraSetup()
-    : m_28(0), m_2c(0), m_30(0), m_34(0), m_38(0), m_3c(0), m_40(0, 0, 0), m_4c(0, 0, 0), m_58(false), m_59(true),
+    : m_28 /*GMS2 m_setting(Unk_CameraSetting::kInPlace), m_28*/(0), m_2c(0), m_30(0), m_34(0), m_38(0), m_3c(0), m_40(0, 0, 0), m_4c(0, 0, 0), m_58(false), m_59(true),
       m_5c(1), m_60(1), m_64(0), m_68(0), m_6c(0)
 {
 }

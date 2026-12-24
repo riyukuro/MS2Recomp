@@ -25,11 +25,17 @@ public:
     virtual int vfunc_48();                                     // 48 0x140f6b2b0 0x4f0a
     virtual int vfunc_65();                                     // 65 0x140f69670 open: create the pages
     virtual void vfunc_67();                                    // 67 0x140f69620 close: hide the page
+#ifndef MS2_GMS2
     virtual void vfunc_72();                                    // 72 0x140f695d0 tell the page
+#else   // MS2_GMS2
+    virtual void vfunc_79(void* pData);                         // 79 packet 0xe0: to the shown page (no handler is registered)
+#endif  // !MS2_GMS2
 
     void ChangeTab(const int& nTab);                        // 0x140f699f0 "changeTab"
     void FUN_140f69a60(int nTab);                               // 0x140f69a60 show the page of a tab
+#ifndef MS2_GMS2
     void FUN_140f69b50(CInPacket& packet);                      // 0x140f69b50 packet 0xde: to the shown page
+#endif  // !MS2_GMS2
     void SelectTab(const int& nTab);                        // 0x140f69c10 select a tab
 
 private:

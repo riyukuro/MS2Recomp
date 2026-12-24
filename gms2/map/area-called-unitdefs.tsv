@@ -552,3 +552,7 @@ unit_140f32290_charactercustomizepayloadwriters.cpp	MS2_GMS2_SKIP_AScript__ctor	
 unit_140f32290_charactercustomizepayloadwriters.cpp	MS2_GMS2_SKIP_AScript__dtor	1	the image calls it in this unit
 unit_140f7d060_itemsocketsystempagesocketunlock.cpp	MS2_GMS2_SKIP_ASData__ctor	1	the image calls it in this unit
 guideaction.cpp	MS2_GMS2_SKIP_CEffectService__FUN_1411a6060	1	the image calls it in this unit
+dropitem.cpp	MS2_GMS2_SKIP_PropertyCacheMap__op_index	1	the image has the operator expanded in this unit
+clonepc.cpp	MS2_GMS2_SKIP_PropertyCacheMap__op_index	1	the image has the operator expanded in this unit
+proxyobject.cpp	MS2_GMS2_SKIP_PropertyCacheMap__op_index	1	the image has the operator expanded in this unit
+reactor.cpp	MS2_GMS2_SKIP_PropertyCacheMap__op_index	1	the image has the operator expanded in this unit

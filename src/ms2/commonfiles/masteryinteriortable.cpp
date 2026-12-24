@@ -309,7 +309,7 @@ unsigned CMasteryInteriorTable::GetMasteryValue(int nGrade)
 }
 
 // @0x140663250
-__int64 CMasteryInteriorTable::GetMasteryTotal(unsigned short nGrade, __int64 nCurrent)
+__int64 /*GMS2 int*/ CMasteryInteriorTable::GetMasteryTotal(unsigned short nGrade, __int64 /*GMS2 int*/ nCurrent)
 {
     int nTotal = 0;
     for (int i = 1; i <= nGrade; ++i)

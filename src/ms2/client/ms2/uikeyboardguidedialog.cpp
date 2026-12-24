@@ -9,6 +9,10 @@
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/ascript.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 CString GetInputDeviceName();    // uicommon.cpp: name of the active input device ("xbox", "keyboard", ...)
 
 // @0x140f83ff0

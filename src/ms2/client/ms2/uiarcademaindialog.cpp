@@ -545,7 +545,11 @@ bool UIArcadeMainDialog::FUN_140ef7b00(int nArcadeId)
     efd::SmartPointer<MyPC> spPC = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (spPC == (MyPC*)0)
         return false;
+#ifndef MS2_GMS2
     if (spPC->IsDead() == 1)
+#else   // MS2_GMS2
+    if (spPC->IsDeadState() == 1 || spPC->FUN_140bac4d0() == 1)
+#endif  // !MS2_GMS2
     {
         FUN_141275260(0x279, 1, 1);
         return false;

@@ -181,7 +181,11 @@ int Unk_IntervalTimer::Check(unsigned int nInterval)
 {
     if (nInterval == 0)
         nInterval = m_nInterval;
+#ifndef MS2_GMS2
     if (m_nLast == 0 || GetTickCountMs2() - m_nLast >= nInterval)
+#else   // MS2_GMS2
+    if (GetTickCountMs2() - m_nLast >= nInterval)
+#endif  // !MS2_GMS2
     {
         m_nLast = GetTickCountMs2();
         return 1;

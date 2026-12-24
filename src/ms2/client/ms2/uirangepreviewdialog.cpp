@@ -34,6 +34,10 @@ extern char DAT_143ae95e3;              // collision, npc
 // The npc map iterator and the npc size setters.
 class Unk_NpcTableCli* GetNpcDataTableCli();   // C3: was GetNpcDataTableCli
 void FUN_140a7cbe0(void* p);
+
+#ifdef MS2_GMS2
+void ReloadNpcCapsules();
+#endif  // MS2_GMS2
 // (FUN_140a7b9f0 was the protected CRBTree<UINT, SmartPointer<CNpc>>::Successor; the const GetNext calls it)
 class Unk_RpBody;
 class GameObjectController   // C3: member view for the former free stand-ins
@@ -115,7 +119,11 @@ void OnCheckSkillRange(UIRangePreviewDialog* pDialog, ASData* pArgs)
 // @0x141346e40
 void UIRangePreviewDialog::OnClickNpcExtentReload()
 {
+#ifndef MS2_GMS2
     FUN_140a7cbe0(((void*)GetNpcDataTableCli()));
+#else   // MS2_GMS2
+    ReloadNpcCapsules();
+#endif  // !MS2_GMS2
     void* pMap = WorldService::GetInstance()->GetNpcMap();
     for (POSITION pos = reinterpret_cast<ATL::CRBTree<unsigned, efd::SmartPointer<CNpc> >*>(pMap)->GetHeadPosition(); pos != 0; reinterpret_cast<const ATL::CRBTree<unsigned, efd::SmartPointer<CNpc> >*>(pMap)->GetNext(pos))
     {
@@ -125,11 +133,11 @@ void UIRangePreviewDialog::OnClickNpcExtentReload()
             MS2Ptr<CNpcData> kData(reinterpret_cast<CNpc*>(pNpc)->GetNpcData());
             if (kData == 0)
                 continue;
-            pNpc->FUN_141670d50(efd::Point2(*(float*)((char*)kData.operator->() + 0x2d8),
-                                            *(float*)((char*)kData.operator->() + 0x2dc)));
-            ((class GameObjectController*)(class Unk_RpBody*)(((class Unk_RpBody*)((class PCBase*)(class PCBase*)(pNpc))->GetPhysicsBody())))->SetCapsuleSize(*(float*)((char*)kData.operator->() + 0x2d8), *(float*)((char*)kData.operator->() + 0x2dc));
+            pNpc->FUN_141670d50(efd::Point2(*(float*)((char*)kData.operator->() + 0x2d8 /*GMS2 0x4a8*/),
+                                            *(float*)((char*)kData.operator->() + 0x2dc /*GMS2 0x4ac*/)));
+            ((class GameObjectController*)(class Unk_RpBody*)(((class Unk_RpBody*)((class PCBase*)(class PCBase*)(pNpc))->GetPhysicsBody())))->SetCapsuleSize(*(float*)((char*)kData.operator->() + 0x2d8 /*GMS2 0x4a8*/), *(float*)((char*)kData.operator->() + 0x2dc /*GMS2 0x4ac*/));
             NiPoint3 kPos = pNpc->vfunc_18();
-            kPos.z += *(float*)((char*)kData.operator->() + 0x2dc);
+            kPos.z += *(float*)((char*)kData.operator->() + 0x2dc /*GMS2 0x4ac*/);
             pNpc->vfunc_19(*reinterpret_cast<efd::Point3*>(&kPos));
         }
     }

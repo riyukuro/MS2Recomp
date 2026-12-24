@@ -31,3 +31,44 @@
 140806ff0	140edbcf0	the item branch of the report block: block list 3, then a notice about the blocked target
 14075c340	140de5dd0	constructor; the destructor is the next function
 14075c380	140de5e30	destructor
+140bad380	14166e0d0	animation manager name getter
+1405c5a10	0	finder of the Japanese cash shop window
+1405c1b50	140b04f80	finder of the cash shop window
+140611580	0	global only, Design Lab project tool
+140e01cb0	141a74760	the vote page (this+0x20 is the page), not the party window
+1401e33c0	1401bade0	writes a text check request, no enabled flag
+1401e3470	1401bb000	reads a text check request, no enabled flag
+1405c9620	140b11000	returns the grade effect member
+140ebc4c0	141b94e70	sort order of the map tooltip lines
+140433580	140761c00	guild experience of a quest, helper with kind 0 expanded
+1404336b0	140761c60	guild coins of a quest, helper with kind 4 expanded
+14057c710	140a5bba0	empty shutdown function of the log object
+14057c6e0	140a5bb50	destructor of the log object
+1404e8b10	140931250	the fame grade of an alliance: body same, the lookup expanded
+14051a930	1409a4f40	the blur ratio by screen size: body same, the constant calls expanded
+1401e42d0	1401bd3a0	fills the tab table from the market tables: the lookup of the table object expanded
+1401e4b20	1401bdbd0	constructor of the market product (writes its vftable)
+1406d78f0	140cd0a40	resets the edited equipment of a customize view: takes the actor of the object id and gives it new equipment
+14096c0f0	1411a7000	entity change message of the effect service: the attach helper expanded
+140ac2cf0	141413d80	per-frame update of all open controllers: the drag helper expanded
+14039c610	140627cc0	socket system: the test that takes the item, not the one with the item data
+140ca8db0	14183c5b0	camera setting of the target camera: the position helper expanded
+140ca8f90	14183c670	zoom of the target camera
+1408b7500	140fe5940	place of the wedding invitation beside the talk window
+140805da0	140edacb0	survey notice
+1408978e0	140facfa0	camera mode button of the ugc window: the camera switch expanded
+1412e7370	1422e66a0	layout of the aligned widgets
+1412e7240	1422e6d30	pending layout of the aligned widgets
+1407b5cd0	140e74df0	pet system: the remake tab
+1412e2710	1422dc0b0	unload of a movie entity
+1412e1650	1422d48f0	bring a window to the front of its layer
+14032b3c0	140a5c7a0	constructor of the inventory
+14032b540	140a5c8e0	first set-up of the inventory
+14032b6f0	140a5c970	inventory: clear
+1405b4580	140aea7f0	camera keys
+1408088e0	140eddc90	report page: the chosen report type
+140a6c8b0	14135d4f0	sets the glow flag of the visual effect dialog
+140b79a00	14160c3f0	advances the rotation, with the easing inlined
+140574480	140a38fa0	the full emoticon list: favourites, then groups with expiry
+1407f0700	140ebb730	presets the weapon filter of the market from the worn items
+140ac2cf0	141413d80	UpdateControllers with the highlight function inlined

@@ -369,12 +369,14 @@ void UIDamageText::FUN_141911e90(PCBase* pTarget, int nValue, int nGrade, int nC
                 if ((nState & 2) != 0)
                     bUser = false;
             }
+#ifndef MS2_GMS2
             if (m_bObserver && nCasterKind == 0)
             {
                 PC* pPC = dynamic_cast<PC*>(pCaster);
                 if (pPC != 0 && pPC->FUN_141656a80() == m_nObservedId)
                     bUser = true;
             }
+#endif  // !MS2_GMS2
         }
         unsigned __int64 nOwnerId = pTarget->GetEntityIDValue();
         ASObj obj(m_28);
@@ -388,7 +390,9 @@ void UIDamageText::FUN_141911e90(PCBase* pTarget, int nValue, int nGrade, int nC
             obj.SetBoolMember("myDamage", bMyDamage);
             obj.SetMemberFloat("scale", (float)m_pInterfaceOption->m_n10 / 100.0f);
             obj.SetBoolMember("pcBang", false);
+#ifndef MS2_GMS2
             if (!m_bObserver)
+#endif  // !MS2_GMS2
             {
                 if (!bMyDamage && (nFlags & 1) != 0 && !bMySummon)
                 {
@@ -412,10 +416,12 @@ void UIDamageText::FUN_141911e90(PCBase* pTarget, int nValue, int nGrade, int nC
                 }
             }
         }
+#ifndef MS2_GMS2
         int nRepeat = 1;
         if (1 < m_nRepeat)
             nRepeat = (int)(nGrade == 1 ? m_nRepeat * 0.5 : (double)m_nRepeat);
         for (int i = 0; i < nRepeat; i++)
+#endif  // !MS2_GMS2
         {
             Scaleform::GFx::Value clip = static_cast<Unk_SsFn*>(m_spDamageText.operator->())->FUN_1417620b0(obj.GetValue());
             MS2Ptr<DamageInfo> spInfo(new DamageInfo(0, nOwnerId, kPos, 0, MS2Ptr<ASMovieClip>(0), nGrade));
@@ -651,7 +657,11 @@ int UIDamageText::FUN_141913bd0(GameObject* pTarget, int nGrade, int nCasterId)
             else
             {
                 Unk_DtNpc* pNpc = reinterpret_cast<Unk_DtNpc*>(efd::DynamicCast<CNpc, PCBase>(reinterpret_cast<PCBase*>(pCaster)));
-                if (pNpc != 0 && pNpc->vfunc_116 /*GMS2 gms_vfunc_136*/() > 0)
+#ifndef MS2_GMS2
+                if (pNpc != 0 && pNpc->vfunc_116() > 0)
+#else   // MS2_GMS2
+                if (pNpc != 0 && pNpc->gms_vfunc_136() != 0)
+#endif  // !MS2_GMS2
                 {
                     if (pNpc->GetOwnerId() == nPlayerId)
                         bShow = true;
@@ -722,8 +732,10 @@ int UIDamageText::IsWithinShowDistance(GameObject* pTarget)
     PCBase* pActor = efd::DynamicCast<PCBase, GameObject>(pTarget);
     if (pActor != 0)
     {
+#ifndef MS2_GMS2
         if (m_bObserver)
             return 1;
+#endif  // !MS2_GMS2
         return reinterpret_cast<GameObject*>(pActor)->FUN_140f4a450() <= *reinterpret_cast<Common::Constants::Value<float>*>(&GetClientConstants()->DamageDistance)->Get();
     }
     else if (pTarget != 0)
@@ -849,7 +861,7 @@ CString UIDamageText::GetGradeName(int nGrade)
 MS2_REPLACE_METHOD(0x141914570, UIDamageText, GetGradeName, 193, 0x55B28405);
 
 // @0x141914660
-CString UIDamageText::GetDamageValueText(__int64 nValue, int nGrade)
+CString UIDamageText::GetDamageValueText(__int64 /*GMS2 int*/ nValue, int nGrade)
 {
     CString str;
     switch (nGrade)

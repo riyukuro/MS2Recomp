@@ -83,11 +83,11 @@ public:
 class Unk_FdCube
 {
 public:
-    char m_pad_000[0x50];
+    char m_pad_000[0x50 /*GMS2 0x58*/];
     int m_n50;                                              // +0x50
     int m_n54;                                              // +0x54
 };
-MS2_CHECK_OFFSET(Unk_FdCube, m_n54, 0x54);
+MS2_CHECK_OFFSET(Unk_FdCube, m_n54, 0x54 /*GMS2 0x5c*/);
 
 // The cube service (efd service 0x06100017): the cube of an entity and the owner of a cube column.
 class Unk_FdCubeSvc : public CubeMapInformationService
@@ -101,6 +101,17 @@ public:
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
 
 class MyPC* GetMyPC(class Unk_QueryObj*);   // C3: was GetMyPC
+
+#ifdef MS2_GMS2
+// The fitting doll of a queried object (class id 0x6200046, no error for another class); inlined in the image.
+__forceinline MyPC* GetMyPC(Unk_QueryObj* pObj)
+{
+    void* p = 0;
+    if (pObj != 0 && (*reinterpret_cast<bool (***)(const void*, unsigned, void**)>(pObj))[5](pObj, 0x6200046, &p))
+        return static_cast<MyPC*>(p);
+    return 0;
+}
+#endif  // MS2_GMS2
 namespace NotifyContext { class BindData; }
 class MS2DragSlot;
 MS2DragSlot* AsDragSlot(NotifyContext::BindData* p);   // C3: the real def (displayslot.cpp), TypeCast(0x6200023)

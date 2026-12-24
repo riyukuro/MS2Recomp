@@ -208,7 +208,7 @@ public:
     virtual void vfunc_131();
     virtual void vfunc_132();
     virtual void vfunc_133();
-    virtual void vfunc_134();
+    virtual /*GMS2 */ void vfunc_134();
     virtual void vfunc_135();
     virtual void vfunc_136(const CString& strModel, const efd::utf8string& kAnim, float fScale);   // 0x440 play
     virtual void vfunc_137();
@@ -352,6 +352,7 @@ void CAnimationManager::StopAnimation()
         pMgr->Update(0.0f);
 }
 
+#ifndef MS2_GMS2
 void CAnimationManager::SetAnimationOffset(float fOffset)
 {
     NiActorManager* pMgr = m_pModelCache->GetActorManager(m_pOwner->GetEntityID());
@@ -362,6 +363,23 @@ void CAnimationManager::SetAnimationOffset(float fOffset)
             pSeq->SetOffset(fOffset);
     }
 }
+#else   // MS2_GMS2
+// @gms 0x140515a90 ?SetAnimationOffset@CAnimationManager@@QEAAHM@Z
+int CAnimationManager::SetAnimationOffset(float fOffset)
+{
+    NiActorManager* pMgr = m_pModelCache->GetActorManager(m_pOwner->GetEntityID());
+    if (pMgr != 0)
+    {
+        NiControllerSequence* pSeq = pMgr->GetActiveSequence(pMgr->GetCurAnimation(), true, true);
+        if (pSeq != 0)
+        {
+            pSeq->SetOffset(fOffset);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif  // !MS2_GMS2
 
 void CAnimationManager::FUN_14099e7a0(void* p)
 {

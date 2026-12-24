@@ -89,6 +89,10 @@ public:
     unsigned GetDungeonID();                        // 0x14031de20
     unsigned GetRoomIndex();                        // 0x14031de50
     bool HasEnterRequirement();                     // 0x14031de80
+
+#ifdef MS2_GMS2
+    bool IsAvailable();
+#endif  // MS2_GMS2
     unsigned GetLobbyFieldID();                     // 0x14031df00
     unsigned GetFirstFieldID();                     // 0x14031df20
     int GetLimitType();                             // 0x14031df70

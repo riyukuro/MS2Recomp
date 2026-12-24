@@ -118,9 +118,20 @@ static unsigned char PADDING[64] = {
 class CStringToStringMap
 {
 public:
+#ifndef MS2_GMS2
     CAtlMap<CString, CString> m_map;
+#else   // MS2_GMS2
+    typedef CAtlMap<CString, CString, CStringElementTraits<CString>, CStringElementTraits<CString> > Map;
+    Map m_map;                                              // name -> checksum of the client files
+#endif  // !MS2_GMS2
 };
 static CStringToStringMap s_mapUnknown;
+
+#ifdef MS2_GMS2
+void NormalizePath(CString& strPath);
+CString FUN_14028d3c0(CString strPath);                     // the name of a file without its folder and extension
+#include "ms2/commonfiles/stream.h"
+#endif  // MS2_GMS2
 
 MS2_EMIT_CRT_MEMMOVE_S();  // memmove_s 0x140699ef0
 
@@ -454,7 +465,60 @@ void CMD5Checksum::Update(BYTE* Input, ULONG nInputLen)
 // @0x140698b10
 void MD5Unknown0()
 {
+
+#ifdef MS2_GMS2
+    // The checksums of the client files. Only a file whose name is on the list is read: the one entry is the MD5 of "xml",
+    // so Xml.m2d is the only file that is checked.
+    int nDepth = 0;
+    char szDir[0x800];
+    GetCurrentDirectoryA(sizeof(szDir), szDir);
+    std::string strDir = szDir;
+    nDepth = std::count(strDir.begin(), strDir.end(), '\\');
+    std::vector<std::string> vecFiles;
+    FindFilesRecursive(".m2d", szDir, vecFiles, nDepth, 3);
+    CAtlArray<CString> aNameHashes;
+    CString strPath = "0f635d0e0f3874fff8b581c132e6c7a7";
+    aNameHashes.Add(strPath);
+    for (unsigned int i = 0; i < vecFiles.size(); ++i)
+    {
+        strPath = vecFiles[i].c_str();
+        NormalizePath(strPath);
+        CString strName = FUN_14028d3c0(strPath);
+        CString strNameHash = CMD5Checksum::GetMD5((BYTE*)strName.GetBuffer(strName.GetLength()), strName.GetLength());
+        int nFound = -1;
+        for (size_t j = 0; j < aNameHashes.GetCount(); ++j)
+        {
+            if (aNameHashes[j].Compare(strNameHash) == 0)
+            {
+                nFound = (int)j;
+                break;
+            }
+        }
+        if (nFound == -1)
+            continue;
+        CString strHash = CMD5Checksum::GetMD5(strPath);
+        strName += ".m2d";
+        s_mapUnknown.m_map.SetAt(strName, strHash);
+    }
+#endif  // MS2_GMS2
 }
+
+#ifdef MS2_GMS2
+// The checksums as the packet FileHash has them: the count, then name and checksum of each file.
+// @gms 0x1403e5b00 ?FUN_1403e5b00@@YAXAEAVCOutputStream@@@Z
+void FUN_1403e5b00(COutputStream& stream)
+{
+    stream.WriteInt32((int)s_mapUnknown.m_map.GetCount());
+    for (POSITION pos = s_mapUnknown.m_map.GetStartPosition(); pos != 0;)
+    {
+        const CStringToStringMap::Map::CPair* pPair = s_mapUnknown.m_map.GetNext(pos);
+        CString strName(pPair->m_key);
+        CString strHash(pPair->m_value);
+        stream.WriteString(strName);
+        stream.WriteString(strHash);
+    }
+}
+#endif  // MS2_GMS2
 
 // @0x140698b20
 void MD5Unknown1(void* p)

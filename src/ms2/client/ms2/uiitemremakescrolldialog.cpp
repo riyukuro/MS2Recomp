@@ -1022,7 +1022,8 @@ bool UIItemRemakeScrollDialog::GetScrollLimitNotice(MS2Ptr<CItemRemakeScrollData
 CStringW GetMainOptionText(MS2Ptr<CItem> spItem, bool bRange);   // the main option of the item as a tooltip row
 
 // The key prefix of a scroll description line: 0 the main options, 1 the added ones.
-static inline CStringW GetScrollDescPrefix(int nIndex, int nPetKind)
+// @gms 0x1408647a0 ?GetScrollDescPrefix@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z
+CStringW GetScrollDescPrefix(int nIndex, int nPetKind)
 {
     if (nIndex == 0)
     {

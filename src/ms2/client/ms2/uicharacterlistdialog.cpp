@@ -81,8 +81,10 @@
 
 // ---- statics (.text$di) ---------------------------------------------------------------------------------------------
 
+#ifndef MS2_GMS2
 // @0x140111400
 std::shared_ptr<UICharacterListDialog::DeleteReply> UICharacterListDialog::s_reply(nullptr);
+#endif  // !MS2_GMS2
 
 // @0x140111430
 static CStringW s_strChangeInvalidCharName(L"changeInvalidCharName");
@@ -115,7 +117,7 @@ static CStringW s_strChangeInvalidCharName(L"changeInvalidCharName");
 // @0x1401115d0
 static UICommon::CMyPCKeyInputController s_keyInput;
 
-static int s_nOrder;                                    // 0x143af1980 the next CCharacterInfo order number
+static /*GMS2 extern int s_nOrder;*/ int s_nOrder;                                    // 0x143af1980 the next CCharacterInfo order number
 
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 
@@ -131,7 +133,11 @@ void ShowMessageBox(CStringW strMsg, int nType, void* pTarget, CStringW strTag);
 struct Unk_PayloadItemWire   // C3: the item-wire reader (ctor in gemslot_2, readers in packetpayloadserializers); was Unk_ClItemReader
 {
 public:
+#ifndef MS2_GMS2
     Unk_PayloadItemWire();                                 // 0x141272280
+#else   // MS2_GMS2
+    Unk_PayloadItemWire() {}
+#endif  // !MS2_GMS2
     MS2Ptr<CItem> ReadItem(CInputStream& s);
 }; typedef Unk_PayloadItemWire Unk_ClItemReader;
 class Unk_140bccd50* GetPacketHandlerManager();   // C3: was FUN_140bccd50
@@ -621,6 +627,7 @@ UICharacterListDialog::CDeleteCharacterInfo::~CDeleteCharacterInfo()
     m_spMovie = 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1418ea1e0
 UICharacterListDialog::DeleteReply::DeleteReply(unsigned char nResult, const CStringW& str1, const CStringW& str2, const CStringW& str3)
     : m_nResult(0)
@@ -631,19 +638,26 @@ UICharacterListDialog::DeleteReply::DeleteReply(unsigned char nResult, const CSt
     m_str18 = str3;
 }
 
+#endif  // !MS2_GMS2
 // ---- UICharacterListDialog ------------------------------------------------------------------------------------------
 
 // @0x1418ea2b0
 UICharacterListDialog::UICharacterListDialog()
     : m_180(0), m_1c0(0), m_1c8(0), m_1d0(0), m_1d4(0), m_1d8(0), m_1dc(0), m_1e0(0), m_1e4(0), m_1e8(0),
+#ifndef MS2_GMS2
       m_1f0(10), m_220(0), m_221(0), m_224(0), m_228(0)
+#else   // MS2_GMS2
+      m_1f0(10), m_220(0)
+#endif  // !MS2_GMS2
 {
     m_80 = 0;
     m_198 = reinterpret_cast<Unk_GsConnect*>(TSingleton<CGameOption>::GetInstance()->FUN_140cfd260())->m_strCharName;
     m_1a0 = reinterpret_cast<Unk_GsConnect*>(TSingleton<CGameOption>::GetInstance()->FUN_140cfd260())->m_nCharSN;
     SetFlag(0, 1);
     ((class PacketHandlerManager*)GetPacketHandlerManager())->RegisterHandler(0xc, Delegate<void(CInPacket&)>(this, &UICharacterListDialog::OnCharacterListPacket));
+#ifndef MS2_GMS2
     s_reply = nullptr;
+#endif  // !MS2_GMS2
 }
 
 // @0x1418ea5d0
@@ -661,11 +675,13 @@ CString UICharacterListDialog::GetTypeName()
 // @0x1418ea790
 int UICharacterListDialog::vfunc_65()
 {
+#ifndef MS2_GMS2
     if (DAT_143ab2946 != 0)
     {
         DAT_143ab2946 = 0;
         ShowMessageBox(GetStringCommonByKey(L"s_delete_account_cancel_login_success"), 0, 0, L"");
     }
+#endif  // !MS2_GMS2
     if (UIDialog::vfunc_65() == 0)
         return 0;
     return 1;
@@ -723,12 +739,14 @@ void UICharacterListDialog::vfunc_79(void* p)
                 }
             }
         }
+#ifndef MS2_GMS2
         break;
     case 0x132:
         FUN_1418f2620(p);
         break;
     case 0x133:
         FUN_1418f2820(p);
+#endif  // !MS2_GMS2
         break;
     }
 }
@@ -766,6 +784,7 @@ void UICharacterListDialog::vfunc_15()
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1418eb0a0
 void UICharacterListDialog::vfunc_72()
 {
@@ -778,6 +797,7 @@ void UICharacterListDialog::vfunc_72()
         HandleDeleteReply(spReply->m_nResult, spReply->m_str8, spReply->m_str10, spReply->m_str18);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1418eb1c0
 void UICharacterListDialog::OnLoadComplete()
@@ -826,7 +846,9 @@ void UICharacterListDialog::OnLoadComplete()
     }
     if (MS2Ptr<ASButton> spServer = GetChild<ASButton>("m_serverlist"))
     {
-        int nVisible = DAT_143ab0248 == 0;
+        int nVisible = 0;
+        if (DAT_143ab0248 == 0)
+            nVisible = 1;
         spServer->SetEnabled(nVisible);
         spServer->vfunc_3(nVisible);
     }
@@ -921,7 +943,9 @@ void UICharacterListDialog::vfunc_67()
     m_1f0.RemoveAll();
     CCharacterInfo::FUN_1418ea0a0();
     m_220 = 0;
+#ifndef MS2_GMS2
     m_228 = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1418ed190
@@ -948,7 +972,9 @@ int UICharacterListDialog::vfunc_4()
 int UICharacterListDialog::vfunc_5()
 {
     int nResult = UIDialog::vfunc_5();
+#ifndef MS2_GMS2
     FUN_141260e70(reinterpret_cast<Unk_GsConnect*>(TSingleton<CGameOption>::GetInstance()->FUN_140cfd260()));
+#endif  // !MS2_GMS2
     return nResult;
 }
 
@@ -1154,7 +1180,12 @@ void UICharacterListDialog::PreviewCharacter(CharPtr spCharacter)
         FUN_141b70290();
         TSingleton<CGameOption>::GetInstance()->LoadCharacterOption();
         SetGamepadEnabled(GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance())), *reinterpret_cast<bool*>(GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance()))), false);
+#ifndef MS2_GMS2
         FUN_14125bd20(TSingleton<CGameOption>::GetInstance()->GetInterfaceChar(), *reinterpret_cast<bool*>(TSingleton<CGameOption>::GetInstance()->GetInterfaceChar()));
+#else   // MS2_GMS2
+        Unk_InterfaceFlag* pFlag = &TSingleton<CGameOption>::GetInstance()->m_interfaceChar;
+        FUN_14125bd20(pFlag, *reinterpret_cast<bool*>(pFlag));
+#endif  // !MS2_GMS2
     }
     else
     {
@@ -1860,6 +1891,7 @@ void UICharacterListDialog::FUN_1418f20d0()
     FUN_1412761e0(m_30, 1);
 }
 
+#ifndef MS2_GMS2
 // @0x1418f2120
 void UICharacterListDialog::CheckDeleteAccount()
 {
@@ -1868,7 +1900,9 @@ void UICharacterListDialog::CheckDeleteAccount()
     packet.Encode8(DAT_143ab2820);
     FUN_140710590(packet);
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418f2480
 void UICharacterListDialog::FUN_1418f2480(CStringW str1, CStringW str2)
 {
@@ -1878,7 +1912,9 @@ void UICharacterListDialog::FUN_1418f2480(CStringW str1, CStringW str2)
         return;
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418f2570
 void UICharacterListDialog::SendDeleteAccountRequest(const CStringW& str1, const CStringW& str2, const CStringW& str3)
 {
@@ -1890,7 +1926,9 @@ void UICharacterListDialog::SendDeleteAccountRequest(const CStringW& str1, const
     packet.WriteUnicodeString(str3);
     FUN_140710590(packet);
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418f2620
 void UICharacterListDialog::FUN_1418f2620(void* pPacket)
 {
@@ -1901,7 +1939,9 @@ void UICharacterListDialog::FUN_1418f2620(void* pPacket)
     else
         ShowMessageBox(GetDeleteAccountErrorText(nResult, nId), 0, 0, CStringW(L""));
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418f2730
 void UICharacterListDialog::HandleDeleteReply(unsigned char nResult, const CStringW& str1, const CStringW& str2, const CStringW& str3)
 {
@@ -1911,7 +1951,9 @@ void UICharacterListDialog::HandleDeleteReply(unsigned char nResult, const CStri
     else
         ShowMessageBox(GetStringCommonByKey(L"s_delete_account_check_session_key_fail"), 0, 0, L"");
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418f2820
 void UICharacterListDialog::FUN_1418f2820(void* pPacket)
 {
@@ -1930,7 +1972,9 @@ void UICharacterListDialog::FUN_1418f2820(void* pPacket)
         ShowMessageBox(GetDeleteAccountErrorText(nResult, 0), 0, 0, CStringW(L""));
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418f2960
 CStringW UICharacterListDialog::GetDeleteAccountErrorText(int nError, unsigned __int64 nId)
 {
@@ -1964,7 +2008,9 @@ CStringW UICharacterListDialog::GetDeleteAccountErrorText(int nError, unsigned _
         return GetStringCommonByKey(L"s_delete_account_check_user_cert_id_verify_fail");
     return GetStringCommonByKey(L"s_delete_account_result_unknown");
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418f31a0
 bool UICharacterListDialog::FUN_1418f31a0(int nButton, const CMsgBoxData& box)
 {
@@ -2009,7 +2055,9 @@ bool UICharacterListDialog::FUN_1418f31a0(int nButton, const CMsgBoxData& box)
     }
     return true;
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418f3bd0
 bool UICharacterListDialog::FUN_1418f3bd0(int nButton, const CMsgBoxData& box)
 {
@@ -2062,6 +2110,7 @@ bool UICharacterListDialog::FUN_1418f3bd0(int nButton, const CMsgBoxData& box)
     }
     return true;
 }
+#endif  // !MS2_GMS2
 
 // @0x1418f42c0
 void FUN_1418f42c0(ASObj& obj, UICharacterListDialog::CCharacterInfo* pInfo)
@@ -2275,6 +2324,7 @@ void UICharacterListDialog::AttachBurningLevelupDescButton()
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1418f2190
 void UICharacterListDialog::FUN_1418f2190()
 {
@@ -2289,6 +2339,7 @@ void UICharacterListDialog::FUN_1418f2190()
         m_224 = 1;
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1418f4ca0
 bool UICharacterListDialog::OrderCharacters(CharPtr spA, CharPtr spB)

@@ -838,7 +838,7 @@ public:
     void* m_pad_c680; void* m_pad_c688; void* m_pad_c690; void* m_pad_c698; void* m_pad_c6a0; void* m_pad_c6a8; void* m_pad_c6b0; void* m_pad_c6b8;
     void* m_pad_c6c0; void* m_pad_c6c8; void* m_pad_c6d0; void* m_pad_c6d8; void* m_pad_c6e0; void* m_pad_c6e8; void* m_pad_c6f0; void* m_pad_c6f8;
     void* m_pad_c700; void* m_pad_c708; void* m_pad_c710; void* m_pad_c718; void* m_pad_c720; void* m_pad_c728; void* m_pad_c730; void* m_pad_c738;
-    void* m_pad_c740; void* m_pad_c748; void* m_pad_c750; void* m_pad_c758; void* m_pad_c760;
+    void* m_pad_c740; void* m_pad_c748; void* m_pad_c750; void* m_pad_c758; void* m_pad_c760 /*GMS2 m_pad_c760; char m_padGms[0x1f0]*/;
     Unk_14025a620 m_c768;
     void* m_pad_c770; void* m_pad_c778; void* m_pad_c780; void* m_pad_c788; void* m_pad_c790; void* m_pad_c798; void* m_pad_c7a0; void* m_pad_c7a8;
     void* m_pad_c7b0; void* m_pad_c7b8;

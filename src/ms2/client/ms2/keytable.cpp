@@ -48,6 +48,14 @@
 #include <stdlib.h>
 #include <egf/Entity.h>
 #include "ms2/placeholder/ckeytable.h"
+
+#ifdef MS2_GMS2
+// The global client expands the removal of a key in its callers.
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<int, int, ATL::CDefaultElementTraits<int>, ATL::CDefaultElementTraits<int> >::RemoveNode
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<int, int, ATL::CDefaultElementTraits<int>, ATL::CDefaultElementTraits<int> >::RemoveKey
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::_Tidy
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::~_Tree
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ckeysettingparam.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/cinpacket.h"
@@ -179,6 +187,12 @@ class Unk_ItemEquipData : public CItemData { };             // CItem::FUN_140527
 int UseItem(MS2Ptr<CItem> spItem, int nMode);              // 0x140d1bd60
 int FUN_140dffeb0(class Unk_OxArgs* pArgs);                // the ugc event item command
        // the camera manager: its mode
+
+#ifdef MS2_GMS2
+int gms2_UseClientItem(MS2Ptr<CItemData> spData);          // the item commands named "Client"
+#include "ms2/client/ms2/mypc.h"
+#include "ms2/client/ms2/uikeysettingselectdialog.h"
+#endif  // MS2_GMS2
 class Unk_Inventory;
 extern Unk_Inventory g_143ab2a90;   // C3: the real global (0x143ab2a90);  // the player's inventory
 int FUN_14092f690(int nSkillId, int nItemId, __int64 nItemUid, int nPage, int nSlot);   // send the quick slot change
@@ -294,6 +308,20 @@ CKeyTable::~CKeyTable()
 #endif  // MS2_GMS2
 }
 
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIKeySettingSelectDialog*, FindKeySettingSelect, UIKeySettingSelectDialog, int)
+
+// SetQuickSlotPage without the packet, for the place where the image has it expanded.
+__forceinline void Unk_SetQuickSlotPageHere(CKeyTable* pTable, int nPage)
+{
+    if (nPage < 0 || nPage >= (int)pTable->m_quickSlots.GetCount())
+        return;
+    int nPrev = pTable->m_nQuickSlotPage;
+    pTable->m_nQuickSlotPage = nPage;
+    reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyShortkeyPage(nPrev, nPage)));
+}
+#endif  // MS2_GMS2
+
 // @0x141428bb0
 void CKeyTable::OnKeyTable(CInPacket& packet)
 {
@@ -337,7 +365,9 @@ void CKeyTable::OnKeyTable(CInPacket& packet)
                     int nSlot = packet.ReadInt32();
                     int nPriority = packet.ReadUInt8();
                     FUN_141431c80(nKey, nType, nCode, nSlot, nPriority, 0);
+#ifndef MS2_GMS2
                     if (nCode != 0)
+#endif  // !MS2_GMS2
                         FUN_141432360((int)nCode);
                 }
             }
@@ -357,7 +387,11 @@ void CKeyTable::OnKeyTable(CInPacket& packet)
                     FUN_1414323f0(i, nSlot, nSkillId, nItemId, nItemUid);
                 }
             }
+#ifndef MS2_GMS2
             SetQuickSlotPage(nPage, 0);
+#else   // MS2_GMS2
+            Unk_SetQuickSlotPageHere(this, nPage);
+#endif  // !MS2_GMS2
             RebuildActionKeyMaps();
             BackupKeys();
         }
@@ -385,6 +419,22 @@ void CKeyTable::OnKeyTable(CInPacket& packet)
         }
         SetQuickSlotPage(nPage, 0);
     }
+
+#ifdef MS2_GMS2
+    else if (nMode == 9)   // ask for the default key layout
+    {
+        if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xc2))
+        {
+            TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4f6b);
+            if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xc9) == true)
+            {
+                UIKeySettingSelectDialog* pDialog = FindKeySettingSelect(0x4f6b);
+                if (pDialog != 0)
+                    pDialog->SetAskGamepad(1);
+            }
+        }
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x1414294e0
@@ -495,6 +545,16 @@ int CKeyTable::FUN_1414297e0(const CString& strPath, int n)
                 int nType = atoi(FUN_14028d1f0(((TiXmlElement*)(pNode))->Attribute("type")));
                 __int64 nCode = _atoi64(FUN_14028d1f0(((TiXmlElement*)(pNode))->Attribute("code")));
                 int nPriority = atoi(FUN_14028d1f0(((TiXmlElement*)(pNode))->Attribute("priority")));
+
+#ifdef MS2_GMS2
+                if (nCode == 600001)
+                {
+                    spKey->m_nType = 0;
+                    spKey->m_nCode = 0;
+                    spKey->m_nPriority = nPriority;
+                    continue;
+                }
+#endif  // MS2_GMS2
                 spKey->m_nType = nType;
                 spKey->m_nCode = nCode;
                 spKey->m_nPriority = nPriority;
@@ -858,7 +918,7 @@ int CKeyTable::ExecuteActionKey(int nAction)
     case 400038:
         if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xd3))
         {
-            if (reinterpret_cast<Unk_KtRules*>(FUN_14025e7b0())->m_flags.Get((CContentShutdown::Content)0x5b))
+            if (reinterpret_cast<Unk_KtRules*>(FUN_14025e7b0())->m_flags.Get((CContentShutdown::Content)0x5b /*GMS2 0x5d*/))
             {
                 FUN_141275260(0x2f7, 1, 1);
                 break;
@@ -1002,6 +1062,7 @@ void CKeyTable::FUN_14142bb10()
                 if (!spData)
                     continue;
                 MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(entry.m_nItemUid);
+#ifndef MS2_GMS2
                 if (spItem.get())
                 {
                     if (spData->HasFunction())
@@ -1027,6 +1088,32 @@ void CKeyTable::FUN_14142bb10()
                         continue;
                     }
                 }
+#else   // MS2_GMS2
+                if (spItem.get())
+                {
+                    if (spData->HasFunction())
+                        UseItem(spItem, 0);
+                    else if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x9c) && spData->IsPetItem()
+                        && !reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x107))
+                        reinterpret_cast<MyPC*>(pPlayer)->FUN_14152aa90(spItem, 0);
+                }
+                else
+                {
+                    MS2Ptr<CItem> spAny = g_143ab2a90.FUN_140a5e2e0(entry.m_nItemId);
+                    if (spAny.get())
+                    {
+                        if (spData->HasFunction())
+                            UseItem(spAny, 0);
+                        else if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x9c) && spData->IsPetItem()
+                            && !reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x107))
+                            reinterpret_cast<MyPC*>(pPlayer)->FUN_14152aa90(spAny, 0);
+                    }
+                    else if (spData->function.name == L"Client")
+                        gms2_UseClientItem(spData);
+                    else
+                        FUN_141275260(0xe5, 1, 1);
+                }
+#endif  // !MS2_GMS2
             }
         }
     }
@@ -1790,6 +1877,52 @@ void CKeyTable::RemoveShortKey(int nKey)
 }
 MS2_REPLACE_METHOD(0x14142E770, CKeyTable, RemoveShortKey, 42, 0x359C743D);
 
+#ifdef MS2_GMS2
+// Lists the action and marks all its keys as short keys. Nothing in the readable part of the client calls it.
+// @gms 0x140ad91e0 ?BlockShortKeys@CKeyTable@@QEAAXH@Z
+void CKeyTable::BlockShortKeys(int nAction)
+{
+    m_blockedActions.insert(nAction);
+    __int64 nKeyAction = nAction;
+    POSITION pos = m_actionKeys.FindFirstWithKey(nKeyAction);
+    while (pos)
+    {
+        int nKey = m_actionKeys.GetNextValueWithKey(pos, nKeyAction);
+        m_shortKeys.SetAt(nKey, nKey);
+    }
+}
+
+// Takes the action off the list again and clears the marks of its keys.
+// @gms 0x140ad9300 ?UnblockShortKeys@CKeyTable@@QEAAXH@Z
+void CKeyTable::UnblockShortKeys(int nAction)
+{
+    m_blockedActions.erase(nAction);
+    __int64 nKeyAction = nAction;
+    POSITION pos = m_actionKeys.FindFirstWithKey(nKeyAction);
+    while (pos)
+    {
+        int nKey = m_actionKeys.GetNextValueWithKey(pos, nKeyAction);
+        m_shortKeys.RemoveKey(nKey);
+    }
+}
+
+// The keys of the listed actions are no short keys any more: the world service calls this at the end of each map load.
+// @gms 0x140ad9530 ?ReleaseListedShortKeys@CKeyTable@@QEAAXXZ
+void CKeyTable::ReleaseListedShortKeys()
+{
+    for (std::set<int>::iterator it = m_blockedActions.begin(); it != m_blockedActions.end(); ++it)
+    {
+        __int64 nAction = *it;
+        POSITION pos = m_actionKeys.FindFirstWithKey(nAction);
+        while (pos)
+        {
+            int nKey = m_actionKeys.GetNextValueWithKey(pos, nAction);
+            m_shortKeys.RemoveKey(nKey);
+        }
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x14142e7a0
 int CKeyTable::GetLocked()
 {
@@ -2247,6 +2380,11 @@ int CKeyTable::LoadKeySettingTable()
         XmlGetAttr((class TiXmlElement*)(pNode), "disableprimary", reinterpret_cast<int&>(spParam->m_nPrimaryLocked));
         XmlGetAttr((class TiXmlElement*)(pNode), "disablesecondary", reinterpret_cast<int&>(spParam->m_nSecondaryLocked));
         XmlGetAttr((class TiXmlElement*)(pNode), "disablethirdly", reinterpret_cast<int&>(spParam->m_nThirdlyLocked));
+
+#ifdef MS2_GMS2
+        if (nKeyGuid == 600001)
+            continue;
+#endif  // MS2_GMS2
         spParam->m_nAction = nKeyGuid;
         spParam->m_nType = nType;
         SettingList spList(0);
@@ -2661,6 +2799,11 @@ int CKeyTable::FUN_141431c80(int nKey, int nType, __int64 nCode, int nSlot, int 
     CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_1418125b0((int)nCode);
     if (nCode != 0 && strName.IsEmpty())
         return 0;
+
+#ifdef MS2_GMS2
+    if (nCode == 600001)   // the global client does not bind this action
+        return 0;
+#endif  // MS2_GMS2
     spKey->m_nType = nType;
     spKey->m_nCode = nCode;
     spKey->m_nPriority = nPriority;
@@ -2761,7 +2904,7 @@ void CKeyTable::FUN_141432360(int nSkillId)
     MS2Ptr<SkillData> spSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
     if (spSkill.get())
     {
-        if (reinterpret_cast<SkillData*>(spSkill.operator->())->IsEmotion /*GMS2 m_basic.m_kinds.IsEmotion*/())
+        if (reinterpret_cast<SkillData*>(spSkill.operator->())->IsEmotion /*GMS2 m_basic.m_kinds.HasEmotion*/())
             m_18.SetAt(nSkillId, nSkillId);
     }
 }

@@ -1434,6 +1434,23 @@ void UIAvatarPC::FUN_1418bc860(int nParam)
 }
 MS2_REPLACE_METHOD(0x1418BC860, UIAvatarPC, FUN_1418bc860, 87, 0x23A51193);
 
+
+#ifdef MS2_GMS2
+// The colour row is held by a pointer to a const row; the helpers of CPtred take a non-const pointer.
+template <> template <> inline MS2Ptr<const ItemColorEx>::MS2Ptr(const MS2Ptr<ItemColorEx>& o) { m_p = o.get(); AddRef(); }
+template <> inline void MS2Ptr<const ItemColorEx>::Reference(const ItemColorEx* p)
+{
+    CPtred::AddRefPtred(const_cast<ItemColorEx*>(p));
+}
+template <> inline void MS2Ptr<const ItemColorEx>::ReleaseImpl(void*)
+{
+    if (CPtred::ReleasePtred(const_cast<ItemColorEx*>(m_p)) == 0)
+    {
+        Reference(m_p);
+        CPtred::DeletePtred(const_cast<ItemColorEx*>(m_p));
+    }
+}
+#endif  // MS2_GMS2
 // @0x1418bc8c0
 void UIAvatarPC::SetSkinColor(int nSkin, int /*nUnused*/)
 {
@@ -1442,7 +1459,7 @@ void UIAvatarPC::SetSkinColor(int nSkin, int /*nUnused*/)
     Unk_CharEquip kColor0;
     Unk_CharEquip kColor1;
     {
-        MS2Ptr<ItemColorEx> kRow = TSingleton<CItemDataTable>::GetInstance()->GetPaletteColor(nSkin, 0);
+        MS2Ptr<ItemColorEx /*GMS2 const ItemColorEx*/> kRow = TSingleton<CItemDataTable>::GetInstance()->GetPaletteColor(nSkin, 0);
         if (kRow.get())
         {
             kColor0 = FUN_141b6dea0(kRow.operator->()->m_aValues[0]);
@@ -1565,6 +1582,7 @@ void UIAvatarPC::FUN_1418bce80(int nValue)
 }
 MS2_REPLACE_METHOD(0x1418BCE80, UIAvatarPC, FUN_1418bce80, 71, 0x16AEDF01);
 
+#ifndef MS2_GMS2
 // @0x1418bced0
 void UIAvatarPC::FUN_1418bced0(MS2Ptr<CItemData> spData)
 {
@@ -1575,6 +1593,7 @@ void UIAvatarPC::FUN_1418bced0(MS2Ptr<CItemData> spData)
         pAvatar->FUN_1409f42a0(MS2Ptr<CItemData>(spData));
 }
 MS2_REPLACE_METHOD(0x1418BCED0, UIAvatarPC, FUN_1418bced0, 133, 0x1531DAE4);
+#endif  // !MS2_GMS2
 
 // @0x1418bcf60
 void UIAvatarPC::FUN_1418bcf60(int nSkillId, short nLevel)
@@ -1863,12 +1882,21 @@ UIAvatarRidee::UIAvatarRidee()
 {
 }
 
+#ifndef MS2_GMS2
 // @0x1418bdf30
 UIAvatarRidee::UIAvatarRidee(MS2Ptr<CItemData> spData)
     : m_pItemData(spData.get()), m_spRow(nullptr)
 {
     m_nKind = 3;
 }
+#else   // MS2_GMS2
+// @gms 0x140cfc7a0 ??0UIAvatarRidee@@QEAA@PEAVCItemData@@@Z
+UIAvatarRidee::UIAvatarRidee(CItemData* pData)
+    : m_pItemData(pData), m_spRow(nullptr)
+{
+    m_nKind = 3;
+}
+#endif  // !MS2_GMS2
 
 // @0x1418bdfd0
 UIAvatarRidee::UIAvatarRidee(MS2SvrPtr<CRideeData> spRow)
@@ -1879,6 +1907,10 @@ UIAvatarRidee::UIAvatarRidee(MS2SvrPtr<CRideeData> spRow)
 // @0x1418be060
 UIAvatarRidee::~UIAvatarRidee()
 {
+
+#ifdef MS2_GMS2
+    m_pItemData = 0;
+#endif  // MS2_GMS2
 }
 
 // @0x1418be0b0
@@ -2271,7 +2303,17 @@ bool FUN_1418bf500(int nDepth, MS2Ptr<CItemData> spData, ATL::CAtlArray<MS2Ptr<C
     if (spData == 0)
         return false;
     int nItemId = spData->GetItemId();
+#ifndef MS2_GMS2
     int nGroup = ((struct ItemFunction*)(void*)(&spData->function.name))->GetBoxId();
+#else   // MS2_GMS2
+    // The box id is the last positional value; without positional values it is the named one.
+    int nGroup;
+    int nArgs = spData->function.parameter.GetArgCount();
+    if (nArgs != 0)
+        nGroup = spData->function.parameter.FUN_1408d1fd0(nArgs - 1, 0);
+    else
+        nGroup = spData->function.xml.GetInt(L"individualDropBoxId", 0);
+#endif  // !MS2_GMS2
     if (nGroup == 0)
         return false;
     std::vector<ItemDropResult> kDrops;

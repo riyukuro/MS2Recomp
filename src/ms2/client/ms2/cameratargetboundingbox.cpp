@@ -187,7 +187,11 @@ MS2_REPLACE_METHOD(0x140AFF8C0, CCameraTargetBoundingCylinder, InitFromEntity, 1
 // @0x140aff970
 int CCameraTargetBoundingCylinder::Contains(Vector3 pt)
 {
+#ifndef MS2_GMS2
     if (m_center.z + m_halfHeight < pt.z || pt.z < m_center.z - m_halfHeight)
+#else   // MS2_GMS2
+    if (pt.z > m_center.z + m_halfHeight || pt.z < m_center.z - m_halfHeight)
+#endif  // !MS2_GMS2
         return false;
     float fDx = pt.x - m_center.x;
     float fDy = pt.y - m_center.y;

@@ -152,6 +152,10 @@ public:
 CStringW GetStringCommonByKey(const CStringW& strKey);                             // string table text
 void ShowMessageBox(CStringW text, int type, void* pListener, CStringW tag); // open a message box that reports to pListener
 class UISkillBookTreeDialog* FUN_1409eb120(int);   // C3: was FUN_1409eb120
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UISkillBookTreeDialog*, FUN_1409eb120, UISkillBookTreeDialog, int)
+#endif  // MS2_GMS2
 void FUN_14151f200();                                                       // close the message box
 class Unk_SkillLogService { public: };
 CString FUN_1401d4330(const wchar_t* psz, int nCodePage);                   // narrows a string
@@ -324,6 +328,10 @@ inline Scaleform::GFx::Value AScript::FUN_140ed0fd0(const char* szMethod, int a1
     return FUN_1422bb8f0(szMethod, args);
 }
 
+
+#ifdef MS2_GMS2
+__declspec(noinline)   // always called
+#endif  // MS2_GMS2
 // @0x140ed1090
 inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, CStringW a1, CStringW a2, int a3)
 {
@@ -1827,14 +1835,16 @@ unsigned short UISkillBookTreeDialog::GetLevelValue(MS2Ptr<JobSkill> spSkill)
         if (spData == 0)
             return 0;
         unsigned short nTier = pPlayer->GetSkillTree()->GetSkillLevel(spSkill->GetID());
+#ifndef MS2_GMS2
         unsigned short nUnused = 0;
         unsigned short nOwned = spSkill->m_bLearned ? spSkill->m_nLevel : 0;
-#ifndef MS2_GMS2
         unsigned short nBonus = nTier;
 #else   // MS2_GMS2
-        unsigned short nBonus = nTier + pPlayer->FUN_1416749a0()->GetSkillLevel(spSkill->GetID());
+        unsigned short nBuff = pPlayer->FUN_1416749a0()->GetSkillLevel(spSkill->m_nId);
+        unsigned short nOwned = spSkill->m_bLearned ? spSkill->m_nLevel : 0;
+        unsigned short nBonus = nBuff + nTier;
 #endif  // !MS2_GMS2
-        return spData->GetMaxLevel() < nOwned + nBonus ? spData->GetMaxLevel() : nOwned + nBonus;
+        return spData->GetMaxLevel /*GMS2 GetFileMaxLevel*/() < nOwned + nBonus ? spData->GetMaxLevel /*GMS2 GetFileMaxLevel*/() : nOwned + nBonus;
     }
     return spSkill->m_nLevel;
 }
@@ -1856,9 +1866,7 @@ CStringW UISkillBookTreeDialog::GetLevelText(MS2Ptr<JobSkill> spSkill)
     unsigned short nUnused = 0;
     unsigned short nTierLevel = nTier;
 #else   // MS2_GMS2
-    unsigned nSkillId = spSkill->GetID();
-    unsigned short nBuff = pPlayer->FUN_1416749a0()->GetSkillLevel(nSkillId);
-    unsigned short nTierLevel = nTier + nBuff;
+    unsigned short nTierLevel = nTier + pPlayer->FUN_1416749a0()->GetSkillLevel(spSkill->GetID());
 #endif  // !MS2_GMS2
     if (IsChangedSkill(spSkill))
     {
@@ -1991,11 +1999,21 @@ bool UISkillBookTreeDialog::CanUpgrade(MS2Ptr<JobSkill> spSkill, int bCheck)
 {
     if (!spSkill)
         return false;
+#ifndef MS2_GMS2
     if (!spSkill->m_bLearned)
         return CanLearn(spSkill->GetID(), spSkill->m_nLevel, bCheck);
     if (!CanLevelUp(spSkill->GetID(), spSkill->m_nLevel, bCheck))
         return false;
     return true;
+#else   // MS2_GMS2
+    unsigned short nLevel = spSkill->m_nLevel;
+    int nSkillId = spSkill->m_nId;
+    if (!spSkill->m_bLearned)
+        return CanLearn(nSkillId, nLevel, bCheck);
+    if (CanLevelUp(nSkillId, nLevel, bCheck))
+        return true;
+    return false;
+#endif  // !MS2_GMS2
 }
 
 // @0x140ecf740
@@ -2284,7 +2302,11 @@ void UISkillBookTreeDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const CStri
         if (spSkill == 0)
             return;
         ASTooltip tooltip(pPlayer, 0x10, 2);
+#ifndef MS2_GMS2
         if (tooltip.FUN_1409e1c50(spSkill->GetID(), GetLevelValue(spSkill), 1) != 0)
+#else   // MS2_GMS2
+        if (tooltip.FUN_1409e1c50(spSkill->m_nId, GetLevelValue(spSkill), 1) != 0)
+#endif  // !MS2_GMS2
             *pRetVal = tooltip.GetValue();
     }
     else if (_stricmp("getTooltipFromNextLevel", strMethod) == 0)
@@ -2353,7 +2375,7 @@ int UISkillBookTreeDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::
                 return 0;
             MS2Ptr<CMsgBoxData> spBox(0);
             int nLevel = TSingleton<JobTable>::GetInstance()->GetJobRank(reinterpret_cast<PC*>(pPlayer)->GetSubJob());
-            if (nLevel > 1)
+            if (nLevel > 1 /*GMS2 0*/)
             {
                 spBox = CreateMessageBox(0x19 /*GMS2 0x18*/, GetStringCommonByKey(L"s_msg_skillbook_apply_skill_joblevel"), 0, L"");
                 spBox->SetButtonPreset(1);
@@ -2503,7 +2525,7 @@ int UISkillBookTreeDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::
         ASData dataJob;
         if (dataJob.SetArgsIfAny(pArgs, nArgs) != 0)
         {
-            int nJob = dataJob.PopInt() + 1;
+            int nJob = dataJob.PopInt() + 1 /*GMS2 0*/;
             if (nJob == m_nJobLevel)
                 return 1;
             MyPC* pPlayer = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());

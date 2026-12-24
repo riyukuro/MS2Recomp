@@ -29,6 +29,13 @@
 #include "ms2/client/ms2/gameobjectcontroller.h"
 #include "ms2/client/ms2/gameobjectcontrollerhitreport.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/movespeed_gms2.h"
+#include "ms2/client/ms2/skillrecord.h"
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/2:_Ptr
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
+
 // ---- unit-local views of the exe objects and unrecovered callees --------------------------------------------------------
 
 int FUN_140b7f6a0(void* pSvc, const egf::EntityID& kId);   // 0x140b7f6a0 sequence id of the model
@@ -104,7 +111,7 @@ void StateSwim::vfunc_4(StateData* pData)
         reinterpret_cast<PC*>(pPC)->SendRequestCube();
     if (m_pOwner->GetClassID() == 0x6200045)
         PCBase::FUN_141677f40(m_pOwner);
-    Unk_Vec4* pSpeed = (Unk_Vec4*)m_pOwner->FUN_141671920();
+    Unk_Vec4 /*GMS2 MoveSpeeds*/* pSpeed = (Unk_Vec4 /*GMS2 MoveSpeeds*/*)m_pOwner->FUN_141671920();
     if (FUN_1417fb370() != 0)
     {
         if (m_pOwner->FUN_141676b70() != 0)
@@ -116,11 +123,11 @@ void StateSwim::vfunc_4(StateData* pData)
                 if (spRidee)
                     m_pOwner->FUN_141671960(spRidee->GetRideSpeed());
                 else
-                    m_pOwner->FUN_141671960(pSpeed->m_w);
+                    m_pOwner->FUN_141671960(pSpeed->m_w /*GMS2 m_swim*/);
             }
             else
             {
-                m_pOwner->FUN_141671960(pSpeed->m_w);
+                m_pOwner->FUN_141671960(pSpeed->m_w /*GMS2 m_swim*/);
             }
         }
         else
@@ -132,7 +139,7 @@ void StateSwim::vfunc_4(StateData* pData)
     else
     {
         m_n10 = 0x84;
-        m_pOwner->FUN_141671960(pSpeed->m_w);
+        m_pOwner->FUN_141671960(pSpeed->m_w /*GMS2 m_swim*/);
     }
 }
 
@@ -140,7 +147,7 @@ void StateSwim::vfunc_4(StateData* pData)
 void StateSwim::vfunc_5(int n)
 {
     State::vfunc_5(n);
-    Unk_Vec4* pSpeed = (Unk_Vec4*)m_pOwner->FUN_141671920();
+    Unk_Vec4 /*GMS2 MoveSpeeds*/* pSpeed = (Unk_Vec4 /*GMS2 MoveSpeeds*/*)m_pOwner->FUN_141671920();
     m_pOwner->FUN_141671960(pSpeed->m_z);
     StopEffect();
 }
@@ -151,13 +158,13 @@ void StateSwim::vfunc_3(double fTime)
     State::vfunc_3(fTime);
     if (m_pOwner->vfunc_63() == 0)
         return;
-    Unk_Vec4* pSpeed = (Unk_Vec4*)m_pOwner->FUN_141671920();
+    Unk_Vec4 /*GMS2 MoveSpeeds*/* pSpeed = (Unk_Vec4 /*GMS2 MoveSpeeds*/*)m_pOwner->FUN_141671920();
     if (m_n10 == 0x84)
     {
         if (FUN_1417fb370() != 0)
             m_pOwner->FUN_141671960(pSpeed->m_z);
         else
-            m_pOwner->FUN_141671960(pSpeed->m_w);
+            m_pOwner->FUN_141671960(pSpeed->m_w /*GMS2 m_swim*/);
     }
     else if (m_n10 == 0x85)
     {
@@ -167,11 +174,11 @@ void StateSwim::vfunc_3(double fTime)
             if (spRidee)
                 m_pOwner->FUN_141671960(spRidee->GetRideSpeed());
             else
-                m_pOwner->FUN_141671960(pSpeed->m_w);
+                m_pOwner->FUN_141671960(pSpeed->m_w /*GMS2 m_swim*/);
         }
         else
         {
-            m_pOwner->FUN_141671960(pSpeed->m_w);
+            m_pOwner->FUN_141671960(pSpeed->m_w /*GMS2 m_swim*/);
         }
     }
     efd::Point3 kDir = m_pOwner->CalcMoveDirectionNoYaw(m_pOwner->FUN_14123c360());
@@ -192,7 +199,14 @@ void StateSwim::vfunc_8(double fTime)
         return;
     if (m_pOwner->FUN_141675ed0() != 0)
     {
+#ifndef MS2_GMS2
         if (!FUN_1417b9460())
+#else   // MS2_GMS2
+        MS2Ptr<CSkillRecord> spSkill = m_pOwner->vfunc_104(true, true, false);
+        if (spSkill != 0)
+            m_pOwner->vfunc_102(spSkill, 1);
+        else
+#endif  // !MS2_GMS2
         {
             if (m_pOwner->vfunc_99(0) != 0)
             {
@@ -242,7 +256,7 @@ void StateSwim::vfunc_9(double fTime)
         int nKey = (m_n10 == 0x85) ? 0x1f : 0x1c;
         if (!m_pOwner->FUN_14166de90(nKey, nSeq))
         {
-            Unk_Vec4* pSpeed = (Unk_Vec4*)m_pOwner->FUN_141671920();
+            Unk_Vec4 /*GMS2 MoveSpeeds*/* pSpeed = (Unk_Vec4 /*GMS2 MoveSpeeds*/*)m_pOwner->FUN_141671920();
             vfunc_10(m_pOwner->vfunc_95(), pSpeed->m_z, pSpeed->m_y, 1.0f, 0);
             m_pOwner->PlayAnimationById(nKey);
         }
@@ -261,8 +275,8 @@ void StateSwim::vfunc_9(double fTime)
         bool bPlayed = false;
         if (!strAnim.empty())
         {
-            Unk_Vec4* pSpeed = (Unk_Vec4*)m_pOwner->FUN_141671920();
-            vfunc_10(m_pOwner->vfunc_95(), pSpeed->m_w, pSpeed->m_y, 1.0f, 0);
+            Unk_Vec4 /*GMS2 MoveSpeeds*/* pSpeed = (Unk_Vec4 /*GMS2 MoveSpeeds*/*)m_pOwner->FUN_141671920();
+            vfunc_10(m_pOwner->vfunc_95(), pSpeed->m_w /*GMS2 m_swim*/, pSpeed->m_y, 1.0f, 0);
             bPlayed = m_pOwner->PlayAnimation(strAnim, m_pOwner->FUN_1416713c0(), false, false);
         }
         if (bPlayed)

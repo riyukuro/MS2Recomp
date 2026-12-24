@@ -39,6 +39,13 @@ struct Unk_TamingCfg
     Unk_AdvCfgExp m_8468;
 };
 // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance, GetClientConstants())
+
+#ifdef MS2_GMS2
+__forceinline __int64 Unk_AdvCfgExp::FUN_140ba77c0()
+{
+    return reinterpret_cast<Common::Constants::Value<unsigned int>*>(this)->Read();
+}
+#endif  // MS2_GMS2
 class Unk_TamingUIScale;
 class Unk_AltStringMgr* GetGFxManager();   // C3: was GetGFxManager
 class GFxManager   // C3: member view for the former free stand-ins
@@ -51,7 +58,9 @@ class Unk_TamingTamed : public CPet { };
 class Unk_TamingActor : public PCBase
 {
 };
+#ifndef MS2_GMS2
 template <> CPet* efd::DynamicCast<CPet, PCBase>(PCBase* Source);   // C3: was FUN_1409ffc60
+#endif  // !MS2_GMS2
 class Unk_TamingPlayer : public GameObject { };
 class Unk_TamingWorld;
 class WorldService   // C3: member view for the former free stand-ins

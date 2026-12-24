@@ -37,6 +37,7 @@ unsigned FUN_14081d260(const CString& strName);         // the special option of
 int FUN_14081d830(int nSpecial);                        // the special option is an ability
 bool IsNearlyEqual(float a, float b);
 int FUN_140768040(Unk_Random* pRandom, unsigned nCount, int nBase);
+int GetRandomRange(int nCount, int nBase);             // the shared generator
 float FUN_1407680d0(Unk_Random* pRandom);
 int HasSpecialAbility(MS2Ptr<CItemOption> spOption, int nGroup, unsigned nSpecial);
 int XmlGetAttr(class TiXmlElement*, const char*, __int64&);
@@ -865,7 +866,7 @@ int CItemOptionData::Option::PickPresetRows(MS2Ptr<Unk_ItemOptionPreset> spPrese
         }
         if (!bFound)
         {
-            unsigned nIndex = FUN_140768040(pRandom, (int)arrArmor.GetCount(), 0);
+            unsigned nIndex = GetRandomRange((int)arrArmor.GetCount(), 0);
             vOut.push_back(arrArmor[nIndex]);
         }
     }
@@ -890,7 +891,7 @@ int CItemOptionData::Option::PickPresetRows(MS2Ptr<Unk_ItemOptionPreset> spPrese
         }
         if (!bFound)
         {
-            unsigned nIndex = FUN_140768040(pRandom, (int)arrSpecial.GetCount(), 0);
+            unsigned nIndex = GetRandomRange((int)arrSpecial.GetCount(), 0);
             vOut.push_back(arrSpecial[nIndex]);
         }
     }

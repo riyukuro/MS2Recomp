@@ -31,6 +31,10 @@ class WorldService   // C3: member view for the former free stand-ins
 public:
     class Unk_WsC_GameObj* FindObjectById(int id);   // C3: the real member (0x141bd1180, an object by id)
     static class WorldService* GetInstance();
+
+#ifdef MS2_GMS2
+    int GetFieldId();
+#endif  // MS2_GMS2
     MS2Ptr<CFieldDataCli> GetFieldData();   // C3: the real member (0x141bd30a0, copy of m_298)
 };
 
@@ -96,7 +100,11 @@ void UIModelView::vfunc_3()
 {
     UIRenderView::vfunc_3();
     RefreshSunDirection();
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId());
+#endif  // !MS2_GMS2
     if (spField)
         FUN_141ab7b80(spField->m_bFog);
 }

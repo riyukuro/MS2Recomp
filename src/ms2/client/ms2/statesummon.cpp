@@ -17,6 +17,20 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include <efd/Point3.h>
 
+#ifdef MS2_GMS2
+#include <efd/utf8string.h>
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/2:_Ptr
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+// A string made in place: the image calls the string constructor only for the tired animation.
+struct Unk_Utf8Here
+{
+    __forceinline Unk_Utf8Here(const char* pszText) : m_strText(pszText) {}
+    __forceinline operator const efd::utf8string&() const { return reinterpret_cast<const efd::utf8string&>(m_strText); }
+    efd::utf8string::internal_string m_strText;
+};
+namespace efd { typedef ::Unk_Utf8Here Unk_Utf8Here; }
+#endif  // MS2_GMS2
+
 #include <new>
 #include <float.h>
 #include <egf/Entity.h>
@@ -80,7 +94,11 @@ class CDropItem   // C3: member view for the former free stand-ins
 public:
     void FUN_141190900(int);
     void FUN_141191330(int);
+#ifndef MS2_GMS2
     class CItem* GetItem();                // the dropped item
+#else   // MS2_GMS2
+    class CItem* GetItem() { return *reinterpret_cast<class CItem**>(reinterpret_cast<char*>(this) + 0x1a0); }
+#endif  // !MS2_GMS2
 };
 
 // The actor registry the pet state queries by entity id.
@@ -90,6 +108,12 @@ int FUN_140b7f6a0(void* pRegistry, const egf::EntityID& kEntity);          // 0x
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/animsequence_gms2.h"
+
+// an animation name whose constructor the image calls (it expands the others)
+struct Unk_CalledName : efd::utf8string
+{
+    __declspec(noinline) Unk_CalledName(const char* pszName) : efd::utf8string(pszName) {}
+};
 #endif  // MS2_GMS2
 
 // The client settings / skill services.
@@ -205,7 +229,11 @@ void StateSummon::vfunc_4(StateData* pData)
     m_n48 = 0;
     State::vfunc_4(pData);
 
+#ifndef MS2_GMS2
     int nDuration = ((class Unk_SSGConstValue*)(void const*)(reinterpret_cast<const char*>(((void*)GetClientConstants())) + 0x33c0 /*GMS2 0x3a20*/))->GetValue();
+#else   // MS2_GMS2
+    int nDuration = *static_cast<Client::Constants*>(GetClientConstants())->SummonRideeDuration.Get();
+#endif  // !MS2_GMS2
     int nLabel = 0;
 
     m_spData.AssignRaw(dynamic_cast<StateSummonData*>(pData));
@@ -350,10 +378,12 @@ void StateSummon::vfunc_8(double fTime)
                         // MS2Ptr<RideOnActionUseItem> local (ctor 0x141532400, operator-> 0x141533230, dtor 0x141532ba0)
                         MS2Ptr<RideOnActionUseItem> spAction(new RideOnActionUseItem());
                         *reinterpret_cast<int*>(reinterpret_cast<char*>(spAction.operator->()) + 0x1c) = nItemId;
-                        *reinterpret_cast<__int64*>(reinterpret_cast<char*>(spAction.operator->()) + 0x38) =
+                        *reinterpret_cast<__int64*>(reinterpret_cast<char*>(spAction.operator->()) + 0x38 /*GMS2 0x30*/) =
                             spItem->GetItemUid();
+#ifndef MS2_GMS2
                         *(reinterpret_cast<char*>(spAction.operator->()) + 0x28) =
                             *(static_cast<char*>(((void*)((class CGameOption*)(void*)((void*)TSingleton<CGameOption>::GetInstance()))->FUN_14124ab20())) + 2);
+#endif  // !MS2_GMS2
                         COutPacket packet(static_cast<int>(SendOp::RequestRide), 0);
                         packet.Encode1(0);
                         spAction->vfunc_1(reinterpret_cast<COutputStream*>(&packet));
@@ -382,10 +412,10 @@ void StateSummon::vfunc_9(double fTime)
     switch (m_n10)
     {
     case 0x82:
-        m_pOwner->PlayAnimation("Object_React_A", m_pOwner->FUN_1416713c0(), false, false);
+        m_pOwner->PlayAnimation("Object_React_A" /*GMS2 Unk_Utf8Here("Object_React_A")*/, m_pOwner->FUN_1416713c0(), false, false);
         break;
     case 0x83:
-        m_pOwner->PlayAnimation("Emotion_Pet_A", m_pOwner->FUN_1416713c0(), false, false);
+        m_pOwner->PlayAnimation("Emotion_Pet_A" /*GMS2 Unk_Utf8Here("Emotion_Pet_A")*/, m_pOwner->FUN_1416713c0(), false, false);
         break;
     }
 }
@@ -414,6 +444,10 @@ StateGoToHome::StateGoToHome(PCBase* pOwner) : State(pOwner)
 // @0x1417f8270
 StateGoToHome::~StateGoToHome() {}
 
+
+#ifdef MS2_GMS2
+// not exact: 140c892e0 (two registers)
+#endif  // MS2_GMS2
 // @0x1417f82b0
 // MS2-FUNCTIONAL: the command dispatch call shape differs
 void StateGoToHome::vfunc_4(StateData* pData)
@@ -428,8 +462,12 @@ void StateGoToHome::vfunc_4(StateData* pData)
             reinterpret_cast<PC*>(pRider)->SendRequestCube();
     }
 
+#ifndef MS2_GMS2
     int nDuration = ((class Unk_SSGConstValue*)(void const*)(reinterpret_cast<const char*>(((void*)GetClientConstants())) + 0x35d0 /*GMS2 0x3c88*/))->GetValue();
-    efd::utf8string strAnim("Object_React_A");
+#else   // MS2_GMS2
+    int nDuration = *static_cast<Client::Constants*>(GetClientConstants())->GoToHomeCastingTime.Get();
+#endif  // !MS2_GMS2
+    efd::utf8string /*GMS2 Unk_Utf8Here*/ strAnim("Object_React_A");
     m_pOwner->PlayAnimation(strAnim, 1.0f, false, false);
 
     if (FUN_1417b8560() != 0)
@@ -441,8 +479,12 @@ void StateGoToHome::vfunc_4(StateData* pData)
             pBar->StartCastingText(static_cast<ICastingEventListener*>(this), GetStringCommon(0x651), nDuration, false,
                                 true, strExtra);
         }
+#ifndef MS2_GMS2
         CStringA strArg("");
         PlaySystemSound(s_strReturnHouse6, strArg);
+#else   // MS2_GMS2
+        PlaySystemSound(s_strReturnHouse6, "");
+#endif  // !MS2_GMS2
     }
 }
 
@@ -504,8 +546,12 @@ void StateRecall::vfunc_4(StateData* pData)
             reinterpret_cast<PC*>(pRider)->SendRequestCube();
     }
 
+#ifndef MS2_GMS2
     int nDuration = ((class Unk_SSGConstValue*)(void const*)(reinterpret_cast<const char*>(((void*)GetClientConstants())) + 0x3628 /*GMS2 0x3ce0*/))->GetValue();
-    efd::utf8string strAnim("Object_React_A");
+#else   // MS2_GMS2
+    int nDuration = *static_cast<Client::Constants*>(GetClientConstants())->RecallCastingTime.Get();
+#endif  // !MS2_GMS2
+    efd::utf8string /*GMS2 Unk_Utf8Here*/ strAnim("Object_React_A");
     m_pOwner->PlayAnimation(strAnim, 1.0f, false, false);
 
     if (FUN_1417b8560() != 0)
@@ -646,7 +692,12 @@ void StateSummonIdle::vfunc_9(double fTime)
     if (pOwner->IsDeadState() != 0 && reinterpret_cast<PC*>(pOwner)->IsRevivalBlocked() != 0)
 #endif  // !MS2_GMS2
     {
+#ifndef MS2_GMS2
         m_pOwner->PlayAnimation("Tired_A", m_pOwner->FUN_1416713c0(), false, false);
+#else   // MS2_GMS2
+        Unk_CalledName strTired("Tired_A");
+        m_pOwner->PlayAnimation(strTired, m_pOwner->FUN_1416713c0(), false, false);
+#endif  // !MS2_GMS2
         return;
     }
 
@@ -767,7 +818,7 @@ void FUN_1417f9320(StateSummonIdle* pState, int nActorId)
 void FUN_1417f9380(StateSummonIdle* pState, int nActorId)
 {
     if (pState->m_pOwner->FUN_14166de90(0x44, nActorId) == 0)
-        pState->m_pOwner->PlayAnimation("Revive_A", pState->m_pOwner->FUN_1416713c0(), false,
+        pState->m_pOwner->PlayAnimation("Revive_A" /*GMS2 Unk_Utf8Here("Revive_A")*/, pState->m_pOwner->FUN_1416713c0(), false,
                                         false);
     FUN_1417f94a0(pState, 0x60);
 }
@@ -852,7 +903,12 @@ void StateSummonRevive::vfunc_9(double fTime)
     if (pOwner->IsDeadState() != 0 && reinterpret_cast<PC*>(pOwner)->IsRevivalBlocked() != 0)
 #endif  // !MS2_GMS2
     {
+#ifndef MS2_GMS2
         m_pOwner->PlayAnimation("Tired_A", m_pOwner->FUN_1416713c0(), false, false);
+#else   // MS2_GMS2
+        Unk_CalledName strTired("Tired_A");
+        m_pOwner->PlayAnimation(strTired, m_pOwner->FUN_1416713c0(), false, false);
+#endif  // !MS2_GMS2
         return;
     }
 
@@ -918,8 +974,12 @@ void StateSummonItemPick::vfunc_3(double fTime)
         void* pField = ((void*)((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->FUN_141bd1a50((class Unk_WsC_GameObj*)(pPet)));
         if (pField == 0)
             return;
+#ifndef MS2_GMS2
         void* pDrop = ((class CDropItem*)(void*)(pField))->GetItem();
         if (pDrop == 0)
+#else   // MS2_GMS2
+        if (*reinterpret_cast<void**>(static_cast<char*>(pField) + 0x1a0) == 0)   // the drop's item
+#endif  // !MS2_GMS2
             return;
         ((class CDropItem*)(void*)(pField))->FUN_141191330(reinterpret_cast<GameObject*>(pPet)->GetObjectId());
         ((class CDropItem*)(void*)(pField))->FUN_141190900(reinterpret_cast<GameObject*>(pPet)->GetObjectId());

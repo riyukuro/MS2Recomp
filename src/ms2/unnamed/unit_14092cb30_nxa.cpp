@@ -17,6 +17,11 @@
 #include <new>
 #include <stdarg.h>
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/logstring.h"
+class CLogString* GetLogString();
+#endif  // MS2_GMS2
+
 // This TU's own copies of the UCRT wide stdio inlines (the exe keeps them apart from textlogfile's).
 // @0x14092f210
 static int ms2_vfwprintf_l_nxa(FILE* pStream, const wchar_t* pszFormat, _locale_t hLocale, va_list args)
@@ -524,6 +529,11 @@ static FARPROC s_pfn_enqueueInputAction;
 static FARPROC s_pfn_registerKeymapInfo;
 static FARPROC s_pfn_getPoolAllocator;
 
+#ifdef MS2_GMS2
+static FARPROC s_pfn_preInitializeClientModule;
+static FARPROC s_pfn_initializeClientModule;
+#endif  // MS2_GMS2
+
 typedef bool (*PFN_NxaPresetString)(const Unk_NxString*);
 typedef void (*PFN_NxaPresetBaseClassVersion)(const Unk_NxString*, const Unk_NxString*);
 typedef bool (*PFN_NxaInitializeClientModuleEx)(const Unk_NxEvent*, const Unk_NxString*, const Unk_NxNumber*);
@@ -574,26 +584,26 @@ static void FUN_14092e190(HMODULE* ppModule)
     s_pfn_enqueueInputAction = NULL;
     s_pfn_registerKeymapInfo = NULL;
     s_pfn_getPoolAllocator = NULL;
+
+#ifdef MS2_GMS2
+    s_pfn_preInitializeClientModule = NULL;
+    s_pfn_initializeClientModule = NULL;
+#endif  // MS2_GMS2
 }
 
 // Resolves the DLL's exports group by group; on a missing one prints the group's message and forgets them all.
 // @0x14092d8f0
 bool FUN_14092d8f0(HMODULE* ppModule)
 {
+#ifndef MS2_GMS2
     do
     {
-#ifndef MS2_GMS2
         s_pfn_presetWorkingDirectory = GetProcAddress(*ppModule, "presetWorkingDirectory");
-#endif  // !MS2_GMS2
         s_pfn_presetNxLogVersion = GetProcAddress(*ppModule, "presetNxLogVersion");
-#ifndef MS2_GMS2
         s_pfn_presetBaseClassVersion = GetProcAddress(*ppModule, "presetBaseClassVersion");
-#endif  // !MS2_GMS2
         s_pfn_presetConfigServerAddress = GetProcAddress(*ppModule, "presetConfigServerAddress");
         s_pfn_presetLogServerAddress = GetProcAddress(*ppModule, "presetLogServerAddress");
-#ifndef MS2_GMS2
         s_pfn_presetBackupFileLimit = GetProcAddress(*ppModule, "presetBackupFileLimit");
-#endif  // !MS2_GMS2
         s_pfn_presetSystemInfoLogOff = GetProcAddress(*ppModule, "presetSystemInfoLogOff");
         if (s_pfn_presetWorkingDirectory == NULL || s_pfn_presetNxLogVersion == NULL || s_pfn_presetBaseClassVersion == NULL || s_pfn_presetConfigServerAddress == NULL || s_pfn_presetLogServerAddress == NULL || s_pfn_presetBackupFileLimit == NULL || s_pfn_presetSystemInfoLogOff == NULL)
         {
@@ -604,9 +614,7 @@ bool FUN_14092d8f0(HMODULE* ppModule)
             SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 7);
             break;
         }
-#ifndef MS2_GMS2
         s_pfn_initializeClientModuleEx = GetProcAddress(*ppModule, "initializeClientModuleEx");
-#endif  // !MS2_GMS2
         s_pfn_finalizeModule = GetProcAddress(*ppModule, "finalizeModule");
         if (s_pfn_initializeClientModuleEx == NULL || s_pfn_finalizeModule == NULL)
         {
@@ -650,9 +658,7 @@ bool FUN_14092d8f0(HMODULE* ppModule)
         s_pfn_enqueueJsonLog = GetProcAddress(*ppModule, "enqueueJsonLog");
         s_pfn_enqueueDevLog = GetProcAddress(*ppModule, "enqueueDevLog");
         s_pfn_enqueueSystemInfoLog = GetProcAddress(*ppModule, "enqueueSystemInfoLog");
-#ifndef MS2_GMS2
         s_pfn_assignInfoUser = GetProcAddress(*ppModule, "assignInfoUser");
-#endif  // !MS2_GMS2
         if (s_pfn_enqueueJsonLog == NULL || s_pfn_enqueueDevLog == NULL || s_pfn_enqueueSystemInfoLog == NULL || s_pfn_assignInfoUser == NULL)
         {
             SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 0xc);
@@ -661,12 +667,10 @@ bool FUN_14092d8f0(HMODULE* ppModule)
             SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 7);
             break;
         }
-#ifndef MS2_GMS2
         s_pfn_getCommonFieldA = GetProcAddress(*ppModule, "getCommonFieldA");
         s_pfn_getCommonFieldW = GetProcAddress(*ppModule, "getCommonFieldW");
         s_pfn_getAccountNoA = GetProcAddress(*ppModule, "getAccountNoA");
         s_pfn_getAccountNoW = GetProcAddress(*ppModule, "getAccountNoW");
-#endif  // !MS2_GMS2
         s_pfn_getSessionIdA = GetProcAddress(*ppModule, "getSessionIdA");
         s_pfn_getSessionIdW = GetProcAddress(*ppModule, "getSessionIdW");
         s_pfn_getMachineIdA = GetProcAddress(*ppModule, "getMachineIdA");
@@ -692,11 +696,9 @@ bool FUN_14092d8f0(HMODULE* ppModule)
         }
         s_pfn_setActiveInputLog = GetProcAddress(*ppModule, "setActiveInputLog");
         s_pfn_inputProc = GetProcAddress(*ppModule, "inputProc");
-#ifndef MS2_GMS2
         s_pfn_setInputLogLevel = GetProcAddress(*ppModule, "setInputLogLevel");
         s_pfn_enqueueInputAction = GetProcAddress(*ppModule, "enqueueInputAction");
         s_pfn_registerKeymapInfo = GetProcAddress(*ppModule, "registerKeymapInfo");
-#endif  // !MS2_GMS2
         if (s_pfn_setActiveInputLog == NULL || s_pfn_inputProc == NULL || s_pfn_setInputLogLevel == NULL || s_pfn_enqueueInputAction == NULL || s_pfn_registerKeymapInfo == NULL)
         {
             SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 0xc);
@@ -717,6 +719,100 @@ bool FUN_14092d8f0(HMODULE* ppModule)
         }
         return true;
     } while (0);
+#else   // MS2_GMS2
+    // an older set of exports; "the function was not found in the DLL"
+    do
+    {
+        s_pfn_presetNxLogVersion = GetProcAddress(*ppModule, "presetNxLogVersion");
+        s_pfn_presetConfigServerAddress = GetProcAddress(*ppModule, "presetConfigServerAddress");
+        s_pfn_presetLogServerAddress = GetProcAddress(*ppModule, "presetLogServerAddress");
+        s_pfn_presetSystemInfoLogOff = GetProcAddress(*ppModule, "presetSystemInfoLogOff");
+        s_pfn_preInitializeClientModule = GetProcAddress(*ppModule, "preInitializeClientModule");
+        if (s_pfn_presetNxLogVersion == NULL || s_pfn_presetConfigServerAddress == NULL
+            || s_pfn_presetLogServerAddress == NULL || s_pfn_presetSystemInfoLogOff == NULL
+            || s_pfn_preInitializeClientModule == NULL)
+        {
+            SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 0xc);
+            fprintf(stdout, "DLL \xc6\xc4\xc0\xcf\xbf\xa1\xbc\xad presetNxLogVersion(), presetConfigServerAddress(), "
+                "presetLogServerAddress(), presetSystemInfoLogOff(), preInitializeClientModule(), preInitializeServerModule() "
+                "\xc7\xd4\xbc\xf6\xb8\xa6 \xc3\xa3\xc0\xbb \xbc\xf6\xb0\xa1 \xbe\xf8\xbd\xc0\xb4\xcf\xb4\xd9.");
+            SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 7);
+            break;
+        }
+        s_pfn_preInitializeClientModule = GetProcAddress(*ppModule, "preInitializeClientModule");
+        s_pfn_initializeClientModule = GetProcAddress(*ppModule, "initializeClientModule");
+        s_pfn_finalizeModule = GetProcAddress(*ppModule, "finalizeModule");
+        if (s_pfn_preInitializeClientModule == NULL || s_pfn_initializeClientModule == NULL
+            || s_pfn_finalizeModule == NULL)
+        {
+            GetLogString()->FUN_1406530d0(1, 400, L"Dll \xd30c\xc77c\xc5d0\xc11c "
+                L"preInitializeClientModule(), initializeClientModule(), finalizeModule() "
+                L"\xd568\xc218\xb97c \xcc3e\xc744 \xc218\xac00 \xc5c6\xc2b5\xb2c8\xb2e4.", fmt::ArgList());
+            break;
+        }
+        s_pfn_updateUser = GetProcAddress(*ppModule, "updateUser");
+        s_pfn_setUserExtraInfo = GetProcAddress(*ppModule, "setUserExtraInfo");
+        if (s_pfn_updateUser == NULL || s_pfn_setUserExtraInfo == NULL)
+        {
+            GetLogString()->FUN_1406530d0(1, 400, L"Dll \xd30c\xc77c\xc5d0\xc11c "
+                L"updateUser(), setUserExtraInfo() "
+                L"\xd568\xc218\xb97c \xcc3e\xc744 \xc218\xac00 \xc5c6\xc2b5\xb2c8\xb2e4.", fmt::ArgList());
+            break;
+        }
+        s_pfn_enqueueStageLog = GetProcAddress(*ppModule, "enqueueStageLog");
+        s_pfn_enqueueErrorLog = GetProcAddress(*ppModule, "enqueueErrorLog");
+        s_pfn_enqueueLog = GetProcAddress(*ppModule, "enqueueLog");
+        s_pfn_enqueueLogOnlyOnce = GetProcAddress(*ppModule, "enqueueLogOnlyOnce");
+        s_pfn_enqueueNxLog = GetProcAddress(*ppModule, "enqueueNxLog");
+        s_pfn_enqueueJsonLog = GetProcAddress(*ppModule, "enqueueJsonLog");
+        s_pfn_enqueueDevLog = GetProcAddress(*ppModule, "enqueueDevLog");
+        s_pfn_enqueueSystemInfoLog = GetProcAddress(*ppModule, "enqueueSystemInfoLog");
+        if (s_pfn_enqueueStageLog == NULL || s_pfn_enqueueErrorLog == NULL
+            || s_pfn_enqueueLog == NULL || s_pfn_enqueueLogOnlyOnce == NULL
+            || s_pfn_enqueueNxLog == NULL || s_pfn_enqueueJsonLog == NULL
+            || s_pfn_enqueueDevLog == NULL || s_pfn_enqueueSystemInfoLog == NULL)
+        {
+            GetLogString()->FUN_1406530d0(1, 400, L"Dll \xd30c\xc77c\xc5d0\xc11c "
+                L"enqueueStageLog(), enqueueErrorLog(), enqueueLog(), enqueueLogOnlyOnce(), enqueueNxLog(), enqueueJsonLog(), s_enqueueDevLog(), enqueueSystemInfoLog() "
+                L"\xd568\xc218\xb97c \xcc3e\xc744 \xc218\xac00 \xc5c6\xc2b5\xb2c8\xb2e4.", fmt::ArgList());
+            break;
+        }
+        s_pfn_getSessionIdA = GetProcAddress(*ppModule, "getSessionIdA");
+        s_pfn_getSessionIdW = GetProcAddress(*ppModule, "getSessionIdW");
+        s_pfn_getMachineIdA = GetProcAddress(*ppModule, "getMachineIdA");
+        s_pfn_getMachineIdW = GetProcAddress(*ppModule, "getMachineIdW");
+        s_pfn_getLastError = GetProcAddress(*ppModule, "getLastError");
+        if (s_pfn_getSessionIdA == NULL || s_pfn_getSessionIdW == NULL
+            || s_pfn_getMachineIdA == NULL || s_pfn_getMachineIdW == NULL
+            || s_pfn_getLastError == NULL)
+        {
+            GetLogString()->FUN_1406530d0(1, 400, L"Dll \xd30c\xc77c\xc5d0\xc11c "
+                L"getSessionIdA(), getSessionIdW(), getMachineIdA(), getMachineIdW(), getLastError() "
+                L"\xd568\xc218\xb97c \xcc3e\xc744 \xc218\xac00 \xc5c6\xc2b5\xb2c8\xb2e4.", fmt::ArgList());
+            break;
+        }
+        s_pfn_setDevLogLevel = GetProcAddress(*ppModule, "setDevLogLevel");
+        s_pfn_setActiveInputLog = GetProcAddress(*ppModule, "setActiveInputLog");
+        s_pfn_inputProc = GetProcAddress(*ppModule, "inputProc");
+        if (s_pfn_setDevLogLevel == NULL || s_pfn_setActiveInputLog == NULL
+            || s_pfn_inputProc == NULL)
+        {
+            GetLogString()->FUN_1406530d0(1, 400, L"DLL \xd30c\xc77c\xc5d0\xc11c "
+                L"setDevLogLevel(), setActiveInputLog(), handleUserInput() "
+                L"\xd568\xc218\xb97c \xcc3e\xc744 \xc218\xac00 \xc5c6\xc2b5\xb2c8\xb2e4.", fmt::ArgList());
+            break;
+        }
+        s_pfn_getPoolAllocator = GetProcAddress(*ppModule, "getPoolAllocator");
+        if (s_pfn_getPoolAllocator == NULL)
+        {
+            GetLogString()->FUN_1406530d0(1, 400, L"Dll \xd30c\xc77c\xc5d0\xc11c "
+                L"getPoolAllocator() "
+                L"\xd568\xc218\xb97c \xcc3e\xc744 \xc218\xac00 \xc5c6\xc2b5\xb2c8\xb2e4.", fmt::ArgList());
+            break;
+        }
+        return true;
+    } while (0);
+#endif  // !MS2_GMS2
     FUN_14092e190(ppModule);
     return false;
 }

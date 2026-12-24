@@ -11,6 +11,10 @@
 
 #include "ms2/client/ms2/ms2.h"   // C3: MS2::GetBackgroundColor / SetBackgroundColor
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees ----
 void* GetMS2();                                                  // the renderer singleton
 

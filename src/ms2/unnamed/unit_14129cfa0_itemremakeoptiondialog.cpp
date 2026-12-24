@@ -199,7 +199,11 @@ int FUN_140616b60(MS2Ptr<CItemData> data, unsigned* pDiscount, unsigned rate);
 int GetDiscountedIngredientCount(int a, unsigned b);
 CString FUN_140719530(unsigned __int64 uid);
 void FUN_1409e4950(MS2Ptr<CItem> item, CStringW& out, bool* pFlag);
+#ifndef MS2_GMS2
 void FUN_140f73320(CMsgBoxData* box, bool b);
+#else   // MS2_GMS2
+CStringW FUN_140719730(bool b);   // a bool as text
+#endif  // !MS2_GMS2
 enum SAType;   // C3: the special ability type (commonfiles/additionalactionadditional.h)
 #include "ms2/client/ms2/equipment.h"   // CEquipment (was a local member view)
 //
@@ -220,7 +224,12 @@ extern __int64 DAT_143ab2898;
 MS2Ptr<CItem> FUN_1419be700(unsigned __int64 uid);
 MS2Ptr<CMsgBoxData> CreateMessageBox(int type, CStringW text, void* pListener, CStringW b);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
+#ifndef MS2_GMS2
 #define NOTICE(expr) { CStringW noticeText_ = (expr); MS2Ptr<CMsgBoxData> noticeBox_ = ShowMessageBoxWithCallback(CStringW(noticeText_), 0, FUN_140b240b0()); }
+#else   // MS2_GMS2
+// The global client drops the returned box at once.
+#define NOTICE(expr) { CStringW noticeText_ = (expr); ShowMessageBoxWithCallback(CStringW(noticeText_), 0, FUN_140b240b0()); }
+#endif  // !MS2_GMS2
 
 // CItem members the header declares with another signature.
 
@@ -566,9 +575,14 @@ void UIItemRemakeOptionDialog::OnClickRemake(ASData* pData)
     unsigned lockLevel = GetLockItemLevel(MS2Ptr<CItem>(item));
     CStringW lockText = FUN_140619760(lockId, lockLevel);
     CStringW ask = FUN_14028dfa0<CStringW>(L"s_itemremake_ask_lock_item_option", lockText);
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> box = ShowYesNoMessageBox(
         Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemRemakeOptionDialog::OnLockOptionConfirm), CStringW(ask));
     if (box.get() != 0) {
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> box = ShowYesNoMessageBox(
+            Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemRemakeOptionDialog::OnLockOptionConfirm), CStringW(ask))) {
+#endif  // !MS2_GMS2
         box->Append<__int64>(uid);
         box->Append<int>(option);
     }
@@ -1186,15 +1200,24 @@ void UIItemRemakeOptionDialog::StartRemake(unsigned __int64 uid, int nOption, bo
         text.Append(highSa);
         text.Append(L"\n");
         text.Append(ask);
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x11, CStringW(text), 0, CStringW(L""));
         if (box.get() != 0) {
+#else   // MS2_GMS2
+        if (MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x10, CStringW(text), 0, CStringW(L""))) {
+#endif  // !MS2_GMS2
             box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemRemakeOptionDialog::FUN_1412a0650));
             box->SetItemUid(item->GetItemUid());
             box->SetItemEntry(MS2Ptr<CItem>(item), item->FUN_140527b10(), 1, 0, -1, -1, 1);
             box->SetButtonLabelIds(0x475, 0x476, 0);
             box->Append<__int64>(uid);
             box->Append<int>(nOption);
+#ifndef MS2_GMS2
             FUN_140f73320(box.operator->(), bConfirm);
+#else   // MS2_GMS2
+            CMsgBoxData* pBox = box;
+            pBox->m_args.Add(FUN_140719730(bConfirm));
+#endif  // !MS2_GMS2
             FUN_140d73c60(MS2Ptr<CMsgBoxData>(box));
         }
     } else {

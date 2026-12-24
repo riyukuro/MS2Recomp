@@ -134,7 +134,9 @@ UnlimitedEnchantTable::~UnlimitedEnchantTable()
 // @0x1408c37f0
 bool UnlimitedEnchantTable::Load()
 {
+#ifndef MS2_GMS2
     InitializeCosts();
+#endif  // !MS2_GMS2
     CString strPath = GetXmlPath("Table/Server", "UnlimitedEnchantOption.xml");
     TiXmlDocument doc;
     if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, true, false) == 0)
@@ -191,21 +193,37 @@ bool UnlimitedEnchantTable::Load()
             XmlGetAttr((class TiXmlElement*)(pNode), StringFormat<int>("rate{0}", i), reinterpret_cast<float&>(fRate));
             if (nOption != -1 && (!IsNearlyEqual(fRate, 0) || nValue != 0))
             {
+#ifndef MS2_GMS2
                 MS2Ptr<BaseOption> spOption(new BaseOption);
                 if (nValue != 0)
                     spOption->SetValue((int)nValue);
                 else
                     spOption->SetRate(fRate);
+#else   // MS2_GMS2
+                MS2Ptr<StatOption> spOption(new StatOption);         // both the value and the rate count
+                spOption->m_nValue = nValue;
+                spOption->m_fRate = fRate;
+#endif  // !MS2_GMS2
                 spInfo->m_stats.insert(std::make_pair(nOption, spOption));
             }
             Unk_SocketSpecialStat nSpecial = (Unk_SocketSpecialStat)0;
             float fSpecialRate = 0;
             XmlValue(pNode, StringFormat<int>("sa_option{0}", i), nSpecial);
             XmlGetAttr((class TiXmlElement*)(pNode), StringFormat<int>("sa_rate{0}", i), reinterpret_cast<float&>(fSpecialRate));
+#ifndef MS2_GMS2
             if (nSpecial != 0 && !IsNearlyEqual(fSpecialRate, 0))
             {
                 MS2Ptr<BaseOption> spOption(new BaseOption);
                 spOption->SetRate(fSpecialRate);
+#else   // MS2_GMS2
+            float fSpecialValue = 0;
+            XmlGetAttr(pNode, StringFormat<int>("sa_value{0}", i), fSpecialValue);
+            if (nSpecial != 0 && (!IsNearlyEqual(fSpecialRate, 0) || !IsNearlyEqual(fSpecialValue, 0)))
+            {
+                MS2Ptr<SpecialOption> spOption(new SpecialOption);
+                spOption->SetRate(fSpecialRate);
+                spOption->SetValue(fSpecialValue);
+#endif  // !MS2_GMS2
                 spInfo->m_specials.insert(std::make_pair(nSpecial, spOption));
             }
         }
@@ -261,6 +279,7 @@ MS2Ptr<UnlimitedEnchantOption> UnlimitedEnchantTable::Find(unsigned nItemId, int
     return it->second;
 }
 
+#ifndef MS2_GMS2
 // @0x1408c4810
 void UnlimitedEnchantTable::GetCosts(int nGrade, int nSlot, int& a, int& b, int& c, int& d, int& e)
 {
@@ -295,6 +314,7 @@ void UnlimitedEnchantTable::InitializeCosts()
     m_cost2 = {4, 8, 12, 16, 20, 24, 28, 32, 36, 40};
     m_cost3 = {0x493, 0x79f, 0xaab, 0x1066, 0x1854, 0x2042, 0x3ec5, 0x6fc1, 0xa0c5, 0xb71e};
 }
+#endif  // !MS2_GMS2
 
 // @0x1408ccbd0
 void UnlimitedEnchantTable::SetValid(bool b)

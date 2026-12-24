@@ -47,7 +47,11 @@ int CLearningQuestData::Read(TiXmlElement* pElem)
     MS2Ptr<CQuestData> quest = GetQuestData(m_nReqQuest);
     if (!quest)
         return 0;
+#ifndef MS2_GMS2
     m_nQuestKind = quest->GetKind();
+#else   // MS2_GMS2
+    m_nQuestKind = quest->m_2c == 2;             // the kind has more than two values here
+#endif  // !MS2_GMS2
     if (m_nGotoField == 0)
         return 0;
     return 1;

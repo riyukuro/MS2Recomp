@@ -78,6 +78,21 @@ template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
 class UIUGCEventDispatcher;
 
 int FUN_1408a0d30(int nGroup, Unk_UGCGroup& rResult, int nMapId);   // the apartment group row
+
+#ifdef MS2_GMS2
+int FUN_14028cb70(const CStringW& str, ATL::CAtlArray<CStringW>& out, const wchar_t* szSep, int nMax);   // split
+int FUN_1407181a0(const CStringW& strValue);                // _wtoi
+MS2Ptr<CMsgBoxData> FUN_140d73e40(int nType, int nId, void* pListener, CStringW strExtra);
+void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);                // show
+
+// The address number of a room: 1000 rooms to a building, both counted from 1.
+// @gms 0x14050a140 ?x
+int GetAddressNumber(int nBuilding, int nRoom, int* pnNumber)
+{
+    *pnNumber = nBuilding * 1000 + nRoom - 1000;
+    return 1;
+}
+#endif  // MS2_GMS2
 bool FUN_140e45240(const CStringW& s, const char* c);          // case-insensitive equal
 CStringW GetStringCommon(int nStringId);                          // string table text
 void SetChildText(const Scaleform::GFx::Value& root, CString strName, CStringW strText);
@@ -179,11 +194,32 @@ int UIApartmentDialog::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
 {
     if (UIDialog::OnMessage(pSender, pMsg) != 0)
         return 1;
+#ifndef MS2_GMS2
     if (pMsg->FUN_1422e4520() == 0 && dynamic_cast<UIMessageBox*>(pSender) != 0)
     {
         FUN_14151f200();
         return 1;
     }
+#else   // MS2_GMS2
+    if (pMsg->FUN_1422e4520() == 0 && dynamic_cast<UIMessageBox*>(pSender) != 0)
+    {
+        int nButton = pMsg->PopInt();
+        CStringW strText = pMsg->FUN_1422b8f40();
+        if (strText.Find(L"roomNumber") == 0 && nButton == 0)
+        {
+            // "roomNumber,<building>,<room>"
+            ATL::CAtlArray<CStringW> aParts;
+            if (FUN_14028cb70(strText, aParts, L",", 3) == 0)
+                return 0;
+            int nRoom = 0;
+            GetAddressNumber(FUN_1407181a0(aParts[1]), FUN_1407181a0(aParts[2]), &nRoom);
+            FUN_1418b6990(nRoom);
+            return 1;
+        }
+        FUN_14151f200();
+        return 1;
+    }
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -318,9 +354,22 @@ void UIApartmentDialog::FUN_1418b6d10(const Scaleform::GFx::FunctionHandler::Par
 }
 
 // @0x1418b6d40
+#ifndef MS2_GMS2
 void UIApartmentDialog::FUN_1418b6d40(const Scaleform::GFx::FunctionHandler::Params& params)
 {
 }
+#else   // MS2_GMS2
+void UIApartmentDialog::FUN_1418b6d40(const Scaleform::GFx::FunctionHandler::Params& params)
+{
+    // The third door: asks for building and room (box type 0xc, answered in OnMessage).
+    MS2Ptr<CMsgBoxData> spBox = FUN_140d73e40(0xc, 0x819, static_cast<IMessageListener*>(this), CStringW(L"roomNumber"));
+    if (spBox != 0)
+    {
+        spBox->SetButtonPreset(2);
+        FUN_140d73c60(spBox);
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1418b6d60
 void UIApartmentDialog::FUN_1418b6d60(const Scaleform::GFx::FunctionHandler::Params& params)

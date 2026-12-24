@@ -108,7 +108,7 @@ class CMsgBoxData : public CPtred
 {
 public:
     void FUN_140613810(const char* szName, const wchar_t* szText);
-    void* m_pad_18[0x4f];
+    void* m_pad_18[0x4f /*GMS2 0x4a*/];
     std::map<CString, Scaleform::GFx::Value> m_values;      // +0x290
 };
-MS2_CHECK_OFFSET(CMsgBoxData, m_values, 0x290);
+MS2_CHECK_OFFSET(CMsgBoxData, m_values, 0x290 /*GMS2 0x268*/);

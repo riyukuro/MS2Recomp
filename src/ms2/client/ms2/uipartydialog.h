@@ -175,7 +175,7 @@ class Unk_PopupMenuInfo
 {
 public:
     Unk_PopupMenuInfo(float x, float y, int a, int b, int c, CString str, void* p);   // 0x140c302f0
-    Unk_PopupMenuInfo() : m_x(0), m_y(0), m_a(0), m_b(0x3f3fe), m_c(0), m_p(0) {}   // 0x141a8e0d0
+    Unk_PopupMenuInfo() : m_x(0), m_y(0), m_a(0), m_b(0x3f3fe /*GMS2 0x1f3fe*/), m_c(0), m_p(0) {}   // 0x141a8e0d0
     ~Unk_PopupMenuInfo() {}                                         // 0x140c304c0
     struct Unk_PmA                                                  // ctor 0x140c30440, dtor 0x140c30550
     {

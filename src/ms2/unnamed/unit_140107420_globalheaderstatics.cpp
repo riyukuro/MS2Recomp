@@ -117,6 +117,11 @@ static std::pair<const char*, int> s_gosNames[] = {
     std::make_pair("gosObserver", 63),
     std::make_pair("gosNurturing", 64),
     std::make_pair("gosSkillMagicControl", 65),
+
+#ifdef MS2_GMS2
+    std::make_pair("gosGroggy", 66),
+    std::make_pair("gosRescuee", 67),
+#endif  // MS2_GMS2
     std::make_pair("gosMicroGameCoupleDance", 69),
     std::make_pair("gosTriggerFollowNpc", 70),
     std::make_pair("gosWeddingEmotion", 71),

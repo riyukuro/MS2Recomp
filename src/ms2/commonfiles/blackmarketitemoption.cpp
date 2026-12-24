@@ -143,6 +143,10 @@ int XmlGetBool(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408737
 int XmlQuery(class TiXmlElement*, char const*, float&);   // C3: was FUN_140873a50
 bool IsElementAvailable(struct Unk_XmlElement*);   // C3: was IsElementAvailable
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // 0x140177e10 for CAtlArray<unsigned> (xmlattr.h)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/xmlattr.h"
+#endif  // MS2_GMS2
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
 enum Unk_BmLanguage { Unk_BmLanguage_None = 0 };
 int GetLanguageId(CStringA);                                 // language code -> enum
@@ -439,7 +443,9 @@ unsigned int LoadItemNames()
 // @0x1401bd850
 CStringW GetBlackMarketItemName(Unk_BmLanguage nLanguage, unsigned int nId)
 {
+#ifndef MS2_GMS2
     CBlackMarketUtil::CheckInit();
+#endif  // !MS2_GMS2
     CStringW strName;
     Unk_BmNameMapPtr names(0);
     s_mapItemNames.Lookup(nLanguage, names);
@@ -649,7 +655,7 @@ unsigned int CBlackMarketProduct::RollCount()
 #ifndef MS2_GMS2
         nResult = (unsigned int)(nRoll / nUnit < GetRemain() ? nRoll / nUnit : GetRemain());
 #else   // MS2_GMS2
-        nResult = (unsigned int)(GetRemain() < nRoll / nUnit ? GetRemain() : nRoll / nUnit);
+        nResult = (unsigned int)(nRoll / nUnit >= GetRemain() ? GetRemain() : nRoll / nUnit);
 #endif  // !MS2_GMS2
     return nResult;
 }

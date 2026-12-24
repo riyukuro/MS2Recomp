@@ -23,6 +23,14 @@ template <> MS2Ptr<ASUIComponent> Unk_ASCreate<ASUIComponent>(int nMovieId, cons
 template <> template <>
 MS2Ptr<AScript>& MS2Ptr<AScript>::operator=<ASUIComponent>(const MS2Ptr<ASUIComponent>&);
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+template <class T> __forceinline MS2Ptr<T> CreateHere(int nMovieId, const Scaleform::GFx::Value& v)
+{
+    return MS2Ptr<T>(new T(v, nMovieId));
+}
+#endif  // MS2_GMS2
+
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // @0x141ad0650
@@ -81,16 +89,22 @@ void UIScreenMask::vfunc_43()
 // @0x141ad09e0
 CString UIScreenMask::GetBgMask()
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
     if (spField.get() != 0)
         return spField->m_strBgMask;
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField.get() != 0)
+        return static_cast<CFieldDataCli*>(spField.get())->m_strBgMask;
+#endif  // !MS2_GMS2
     return "";
 }
 
 // @0x141ad0aa0
 void UIScreenMask::vfunc_41(const Scaleform::GFx::Value& root)
 {
-    m_30 = Unk_ASCreate<ASUIComponent>(m_28, root);
+    m_30 = Unk_ASCreate /*GMS2 CreateHere*/<ASUIComponent>(m_28, root);
 }
 
 // @0x141ad0b60

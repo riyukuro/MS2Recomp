@@ -61,6 +61,12 @@ struct Unk_NpcStat
     __int64 GetScaleBaseTap() const;                        // 0x1406c8db0
     __int64 GetScaleBaseDef() const;                        // 0x1406c8dd0
     float GetScaleBaseSpaRate() const;                      // 0x1406c8df0
+
+#ifdef MS2_GMS2
+    __int64 m_aHiddenAdd[3];                                // +0x00 hiddenhpadd, hiddenwapadd, hiddennddadd
+    __int64 m_aHiddenAdd03[3];                              // +0x18 hiddenhpadd03, hiddenwapadd03, hiddennddadd03
+    __int64 m_aHiddenAdd04[3];                              // +0x30 hiddenhpadd04, hiddenwapadd04, hiddennddadd04
+#endif  // MS2_GMS2
     __int64 m_aBase[35];
 #ifndef MS2_GMS2
     float m_fScaleStatRate;
@@ -68,10 +74,10 @@ struct Unk_NpcStat
     __int64 m_nScaleBaseDef;
     float m_fScaleBaseSpaRate;
 #else   // MS2_GMS2
-    union { float m_aScaleStatRate[4]; float m_fScaleStatRate; };           // +0x118 scaleStatRate_1 .. _4
-    union { __int64 m_aScaleBaseTap[4]; __int64 m_nScaleBaseTap; };         // +0x128 scaleBaseTap_1 .. _4
-    union { __int64 m_aScaleBaseDef[4]; __int64 m_nScaleBaseDef; };         // +0x148 scaleBaseDef_1 .. _4
-    union { float m_aScaleBaseSpaRate[4]; float m_fScaleBaseSpaRate; };     // +0x168 scaleBaseSpaRate_1 .. _4
+    union { float m_aScaleStatRate[4]; float m_fScaleStatRate; };           // +0x160 scaleStatRate_1 .. _4
+    union { __int64 m_aScaleBaseTap[4]; __int64 m_nScaleBaseTap; };         // +0x170 scaleBaseTap_1 .. _4
+    union { __int64 m_aScaleBaseDef[4]; __int64 m_nScaleBaseDef; };         // +0x190 scaleBaseDef_1 .. _4
+    union { float m_aScaleBaseSpaRate[4]; float m_fScaleBaseSpaRate; };     // +0x1b0 scaleBaseSpaRate_1 .. _4
 #endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_NpcStat, 0x138);
@@ -445,10 +451,7 @@ public:
     unsigned m_nEmotionId;                          // +0x1e0
     int m_bInstallNpc;                              // +0x1e4
     int m_bLocking;                                 // +0x1e8 locking
-    __int64 m_aHiddenAdd[3];                        // +0x1f0 hiddenhpadd, hiddenwapadd, hiddennddadd
-    __int64 m_aHiddenAdd03[3];                      // +0x208 hiddenhpadd03, hiddenwapadd03, hiddennddadd03
-    __int64 m_aHiddenAdd04[3];                      // +0x220 hiddenhpadd04, hiddenwapadd04, hiddennddadd04
-    Unk_NpcStat m_stat;                             // +0x238
+    Unk_NpcStat m_stat;                             // +0x1f0
     float m_fRotationSpeed;                         // +0x3b0
     float m_fWalkSpeed;                             // +0x3b4
     float m_fRunSpeed;                              // +0x3b8
@@ -498,7 +501,7 @@ MS2_CHECK_SIZE(CNpcData, 0x520);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_strSoundStart, 0xd8);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_strKeepEffect, 0x190);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_strIllust, 0x1d8);
-MS2_GMS2_CHECK_OFFSET(CNpcData, m_stat, 0x238);
+MS2_GMS2_CHECK_OFFSET(CNpcData, m_stat, 0x1f0);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_collision, 0x448);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_corpse, 0x610);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_fRotationSpeed, 0x3b0);

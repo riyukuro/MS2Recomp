@@ -183,11 +183,13 @@ int BlackMarketPageMesoSearch::vfunc_4(const char* szMethod, const Scaleform::GF
                 return 1;
             }
         }
+#ifndef MS2_GMS2
         if (CFeatureManager::GetInstance()->IsFeatureEnabled(0x111) == true && (unsigned char)DAT_143ab2943 != 7)
         {
             FUN_140d73bc0(0xd56, 0, 0, L"");
             return 0;
         }
+#endif  // !MS2_GMS2
         CStringW strMsg = FUN_14028dfa0(CStringW(L"s_mesoMarket_ask_buy_text"), FUN_1409404f0(spProduct->m_n20), FUN_1409404f0(spProduct->m_n28));
         MS2Ptr<CMsgBoxData> spBox = ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)>(this, &BlackMarketPageMesoSearch::SendMesoMarketMode8), strMsg);
         if (spBox)

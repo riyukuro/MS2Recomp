@@ -116,29 +116,41 @@ MS2_CHECK_SIZE(FieldPropertyWeather, 0x20);
 class FieldPropertyAmbientLight : public FieldProperty {
 public:
     FieldPropertyAmbientLight();                        // 0x140381510
+#ifndef MS2_GMS2
     FieldPropertyAmbientLight(const Unk_Rgb3b& color, bool bFlag, float fValue);   // 0x140381580
+#else   // MS2_GMS2
+    FieldPropertyAmbientLight(const Unk_Rgb3b& color);
+#endif  // !MS2_GMS2
     // ~FieldPropertyAmbientLight() is implicit (0x140381c60, no vptr store)
     virtual void vfunc_1(Unk_PktOut* out);
     virtual void vfunc_2(Unk_PktIn* in);
     virtual int vfunc_3();                              // 8
     Unk_Rgb3b m_color;                                  // +0x18
+#ifndef MS2_GMS2
     bool m_bFlag;                                       // +0x1b
     float m_fValue;                                     // +0x1c
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(FieldPropertyAmbientLight, 0x20);
 
 class FieldPropertyDirectionalLight : public FieldProperty {
 public:
     FieldPropertyDirectionalLight();                    // 0x140381750
+#ifndef MS2_GMS2
     FieldPropertyDirectionalLight(const Unk_Rgb3b& c1, const Unk_Rgb3b& c2, bool bFlag, float fValue);   // 0x1403817d0
+#else   // MS2_GMS2
+    FieldPropertyDirectionalLight(const Unk_Rgb3b& c1, const Unk_Rgb3b& c2);
+#endif  // !MS2_GMS2
     // ~FieldPropertyDirectionalLight() is implicit (0x140381c80, no vptr store)
     virtual void vfunc_1(Unk_PktOut* out);
     virtual void vfunc_2(Unk_PktIn* in);
     virtual int vfunc_3();                              // 9
     Unk_Rgb3b m_color1;                                 // +0x18
     Unk_Rgb3b m_color2;                                 // +0x1b
+#ifndef MS2_GMS2
     bool m_bFlag;                                       // +0x1e
     float m_fValue;                                     // +0x20
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(FieldPropertyDirectionalLight, 0x28);
 

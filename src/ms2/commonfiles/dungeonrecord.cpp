@@ -89,7 +89,7 @@ DungeonRecord::DungeonRecord()
 #ifndef MS2_GMS2
       m_68(0), m_pRoom(0)
 #else   // MS2_GMS2
-      m_68Expire(0), m_68(0), m_pRoom(0)
+      m_68Expire(0), m_68(0xffff), m_pRoom(0)
 #endif  // !MS2_GMS2
 {
 }

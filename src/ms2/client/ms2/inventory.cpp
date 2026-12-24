@@ -380,14 +380,23 @@ MS2_CHECK_SIZE(Unk_InventoryUnequipPacket, 8);
 struct Unk_InventoryEquipPacket {
     Unk_InventoryEquipPacket();
     __int64 id;
+#ifndef MS2_GMS2
     int slot, mode;
+#else   // MS2_GMS2
+    CString slot;           // the slot's name ("RH", "CL", ...), not its number
+    int mode;
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(Unk_InventoryEquipPacket, 0x10);
+MS2_CHECK_SIZE(Unk_InventoryEquipPacket, 0x10 /*GMS2 0x18*/);
 // The payload serializers (unit_1401f9eb0): write the payload at p, or set its mode.
 void FUN_1401fbc40(unsigned char* p, COutputStream& stream);
 void FUN_1401fb910(unsigned char* p, COutputStream& stream);
 void FUN_1401fb760(unsigned char* p, COutputStream& stream);
 bool FUN_1401fb870(unsigned char* p, int mode);
+
+#ifdef MS2_GMS2
+CString GetSlotName(int nType);
+#endif  // MS2_GMS2
 class CMsgBoxData;
 MS2Ptr<CMsgBoxData> CreateMessageBox(int, CStringW, void*, CStringW);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData>);
@@ -525,13 +534,15 @@ __forceinline int FUN_140a66750(int category) {
 #endif  // MS2_GMS2
 // @0x140a5cdc0
 bool Unk_Inventory::IsExtraSlotsMaxed(unsigned category) {
-    int maximum = FUN_140a66750(category);
 #ifndef MS2_GMS2
+    int maximum = FUN_140a66750(category);
     for (unsigned i = 0; (int)i < 15; ++i)
         if (extraSlots[(int)i] == maximum && category == i) return true;
 #else   // MS2_GMS2
-    for (__int64 i = 0; i < 17; ++i)
-        if (extraSlots[i] == maximum && (int)category == i) return true;
+    int nCategory = (int)category;
+    int maximum = FUN_140a66750(nCategory);
+    for (int i = 0; i < 17; ++i)
+        if (extraSlots[i] == maximum && nCategory == i) return true;
 #endif  // !MS2_GMS2
     return false;
 }
@@ -632,7 +643,6 @@ full:
 #endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140a5d120, Unk_Inventory, AddItem, 614, 0x2B7971F8);
 // @0x140a5d390
-#ifndef MS2_GMS2
 void Unk_Inventory::RemoveItem(__int64 id) {
     ItemPtr item;
     if (Unk_LockGuard guard = lock) {} else if (items.Lookup(id, item)) {
@@ -647,25 +657,6 @@ void Unk_Inventory::RemoveItem(__int64 id) {
         }
     }
 }
-#else   // MS2_GMS2
-void Unk_Inventory::RemoveItem(__int64 id) {
-    ItemPtr item;
-    {
-        if (Unk_LockGuard guard = lock) {} else if (items.Lookup(id, item)) {
-            items.RemoveKey(id);
-            if (item.get() != nullptr) {
-                int category = FUN_140a617f0(item);
-                if (category < 0 || category >= 17) goto done;
-                ItemArray& bag = slots[category];
-                int slot = item->GetSlot();
-                if (slot < 0 || slot >= (int)bag.GetCount()) goto done;
-                bag[slot] = 0;
-            }
-        }
-    }
-done:;
-}
-#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140a5d390, Unk_Inventory, RemoveItem, 408, 0x3477AB4B);
 // @0x140a5d530
 void Unk_Inventory::ReplaceItem(CItem* item) {
@@ -1265,9 +1256,9 @@ int Unk_Inventory::FUN_140a61430(int category) {
         int last = count - 1;
         for (int i = 0; i < (int)half; ++i) {
 #else   // MS2_GMS2
-        __int64 half = count >> 1;
-        int last = count - 1;
-        for (int i = 0; i < half; ++i) {
+        size_t half = (size_t)count >> 1;
+        size_t last = (size_t)(int)count - 1;
+        for (size_t i = 0; i < half; ++i) {
 #endif  // !MS2_GMS2
             ItemPtr item = slots[category][last - i];
             if (item == nullptr) return 1;
@@ -1483,7 +1474,11 @@ int Unk_Inventory::RequestEquipItem(CItem* item, int slot, int mode, int skipBin
     if (g_143ab2a90.FUN_140a661e0(item) == 0) return 0;
     Unk_InventoryEquipPacket payload;
     payload.id = item->GetItemUid();
+#ifndef MS2_GMS2
     payload.slot = selected;
+#else   // MS2_GMS2
+    payload.slot = GetSlotName(selected);
+#endif  // !MS2_GMS2
     FUN_1401fb870(reinterpret_cast<unsigned char*>(&payload), mode);
     COutPacket packet(static_cast<int>(SendOp::ItemEquip), 0);
     packet.Encode1(0);
@@ -1670,7 +1665,9 @@ unsigned Unk_Inventory::FUN_140a635f0(CItem* item) {
         return player->vfunc_102(record);
 #else   // MS2_GMS2
         int remap = data.operator->()->HasSequenceName() != 0;
-        MS2Ptr<CSkillRecord> record = player->GetSkillSystem()->CreateSkillRecord(FUN_140463cb0(skill), item->IsLapenshard() ? level : 0, remap, 1, 0);
+        unsigned short stoneLevel = 0;
+        if (item->IsLapenshard()) stoneLevel = level;
+        MS2Ptr<CSkillRecord> record = player->GetSkillSystem()->CreateSkillRecord(FUN_140463cb0(skill), stoneLevel, remap, 1, 0);
         if (record == 0) return 0;
         record->m_n1b8 = item->GetItemUid();
         return player->vfunc_102(record, remap);
@@ -1717,7 +1714,7 @@ int Unk_Inventory::CanEquipItem(CItem* item, int slot, int mode) {
         if (!data.get()->HasSkinType()) { FUN_140d73bc0(0xd3, 0, nullptr, L""); return 0; }
     }
     int mask = player->GetGender();
-    if (mode == 2 || data.get()->HasSkinType()) {
+    if (mode == 2 || data.get()->HasSkinType /*GMS2 IsSkin*/()) {
         if (data.get()->FUN_14053d2f0()) {
             bool codiMode = mode == 2;
             int result = reinterpret_cast<PC*>(player)->vfunc_132(item, slot, codiMode);
@@ -1814,7 +1811,7 @@ int Unk_Inventory::CanEquipItem(CItem* item, int slot, int mode) {
         }
     }
     if (FUN_140a61430(FUN_140a617f0(ItemPtr(item))) == 0) {
-        int pairMode = data.get()->HasSkinType() ? 1 : 0;
+        int pairMode = data.get()->HasSkinType /*GMS2 IsSkin*/() ? 1 : 0;
         if (codi && item->FUN_14052a170() == 2) pairMode = 2;
         // Both slots worn by different items although the item needs one combined item.
         if (data.get()->FUN_14053d460()) {
@@ -1876,8 +1873,8 @@ MS2_REPLACE_METHOD(0x140a65770, Unk_Inventory, GetItemUseError, 220, 0x8761E71D)
 // @0x140a65860
 int Unk_Inventory::GetItemRequirementError(MS2Ptr<CItemData> data, int /*GMS2 int nRarity*/) {
     Unk_InventoryPlayer* player = (Unk_InventoryPlayer*)WorldService::GetInstance()->GetLocalPlayer();
-    if (player == nullptr) return 11;
-    if (data == nullptr) return 11;
+    if (player == nullptr) return 11 /*GMS2 10*/;
+    if (data == nullptr) return 11 /*GMS2 10*/;
     if (data->IsPCBangItem() && player->FUN_141658f30() == 0) return 6;
     if (data->IsGenderAllowed(player->GetGender()) == 0) return 2;
     if (data->IsJobAllowed(player->GetJobGroupId()) == 0) return 3;
@@ -1888,9 +1885,11 @@ int Unk_Inventory::GetItemRequirementError(MS2Ptr<CItemData> data, int /*GMS2 in
 #endif  // !MS2_GMS2
     if (data->IsVipItem() && player->IsVip() == 0) return 7;
     if (data->HasWeddingLimit() && !TSingleton<WeddingManager>::GetInstance()->IsInProgress()) return 7;
+#ifndef MS2_GMS2
     if (data->FUN_14053ce40()) {
         if (player->GetSkillSystem()->IsEmotionLearned(data->GetSkillId(), data->GetSkillLevel()) != 0) return 9;
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 // MS2-FUNCTIONAL: typed accessors and equivalent control flow produce different temporaries.
@@ -1913,7 +1912,9 @@ int Unk_Inventory::SendEmotion(CItem* item) {
     if (player->GetSkillSystem()->IsEmotionLearned(item->GetData()->GetSkillId(), item->GetData()->GetSkillLevel()) != 0) { FUN_140d73bc0(2136, 0, nullptr, L""); return 0; }
 #else   // MS2_GMS2
     if (player == nullptr) { FUN_140d73bc0(2167, 0, nullptr, L""); return 0; }
-    if (item == nullptr || item->GetData() == nullptr || item->GetData()->GetSubtype() != 14) { FUN_140d73bc0(2167, 0, nullptr, L""); return 0; }
+    if (item == nullptr) { FUN_140d73bc0(2167, 0, nullptr, L""); return 0; }
+    if (item->GetData() == nullptr) { FUN_140d73bc0(2167, 0, nullptr, L""); return 0; }
+    if (item->GetData()->GetSubtype() != 14) { FUN_140d73bc0(2167, 0, nullptr, L""); return 0; }
     if (player->GetSkillSystem()->IsEmotionLearned(item->GetData()->skill.skillId, item->GetData()->skill.skillLevel) != 0) {
         FUN_140d73bc0(2168, 0, nullptr, L"");
         return 0;
@@ -2217,7 +2218,11 @@ Unk_InventoryUsePacket::Unk_InventoryUsePacket() : id(0), argument(L"") {}
 // @0x140a69c20
 Unk_InventoryUnequipPacket::Unk_InventoryUnequipPacket() : id(0) {}
 // @0x140a69c40
+#ifndef MS2_GMS2
 Unk_InventoryEquipPacket::Unk_InventoryEquipPacket() : id(0), slot(0), mode(3) {}
+#else   // MS2_GMS2
+Unk_InventoryEquipPacket::Unk_InventoryEquipPacket() : id(0), mode(3) {}
+#endif  // !MS2_GMS2
 // @0x140a69c70
 ItemUtilTransfer::TOutBindingParam::TOutBindingParam() : kind(0), characterId(0) {}
 // @0x140a69df0

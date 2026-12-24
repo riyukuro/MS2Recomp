@@ -104,9 +104,16 @@ void UIMassiveEvent::vfunc_43()
     if (spRoot.get())
     {
         spRoot->vfunc_2(5, 0, 0);
+#ifndef MS2_GMS2
         float fScale = reinterpret_cast<Unk_ExpUiScale*>(GetGFxManager())->GetMovieScale(m_28);
         reinterpret_cast<AScript*>(spRoot.operator->())->FUN_14190b490("setStageSize", DAT_143af62d4, DAT_143af62d8, fScale);
         spRoot->vfunc_3(1);
+#else   // MS2_GMS2
+        AScript* pRoot = reinterpret_cast<AScript*>(spRoot.operator->());
+        float fScale = reinterpret_cast<Unk_ExpUiScale*>(GetGFxManager())->GetMovieScale(m_28);
+        pRoot->FUN_14190b490("setStageSize", DAT_143af62d4, DAT_143af62d8, fScale);
+        spRoot->vfunc_3(1);
+#endif  // !MS2_GMS2
     }
 }
 

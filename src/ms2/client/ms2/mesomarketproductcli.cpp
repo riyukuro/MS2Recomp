@@ -231,6 +231,64 @@ void CMesoMarketMan::OnMesoMarket(CInPacket& packet)
     }
 }
 
+
+#ifdef MS2_GMS2
+// The rows are filled in place in the two list functions below, with the text setters expanded.
+struct RowText : public AScript
+{
+    __forceinline void Put(const char* szName, const wchar_t* szValue)
+    {
+        ASData data;
+        data.AddWString(szValue);
+        ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+    }
+    __forceinline void PutText(const char* szName, const CStringW& strValue)
+    {
+        ASData data;
+        data.AddWString(strValue);
+        ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
+    }
+};
+
+static __forceinline void PutTextHere(ASObj& row, const char* szName, const wchar_t* szValue)
+{
+    static_cast<RowText&>(row).Put(szName, szValue);
+}
+
+static __forceinline void PutStringHere(ASObj& row, const char* szName, const CStringW& strValue)
+{
+    static_cast<RowText&>(row).PutText(szName, strValue);
+}
+
+static __forceinline void FillOwnRowHere(CMesoMarketProductCli* p, ASObj& row)
+{
+    p->FillCommonRow(row);
+    if (CMsTime(GetServerTime()) >= p->m_40)
+    {
+        PutTextHere(row, "subText", L"$s_mesoMarket_own_product_expired");
+        PutTextHere(row, "buttonText", L"$s_mesoMarket_cancel_sell_expired");
+    }
+    else
+    {
+        CStringW strTime;
+        {
+            CStringW strKey(L"s_mesoMarket_endSellTime");
+            FUN_141b70f90(CMsTime(p->m_40), GetStringCommonByKey(strKey), strTime);
+        }
+        PutStringHere(row, "subText", strTime);
+        PutTextHere(row, "buttonText", L"$s_mesoMarket_cancel_sale");
+    }
+}
+
+static __forceinline void FillMarketRowHere(CMesoMarketProductCli* p, ASObj& row)
+{
+    p->FillCommonRow(row);
+    PutTextHere(row, "subText", L"");
+    PutTextHere(row, "buttonText", L"$s_mesoMarket_buy_product");
+    if (p->m_b50)
+        PutTextHere(row, "subText", L"$s_mesoMarket_own_product");
+}
+#endif  // MS2_GMS2
 // @0x140d6e5b0
 void CMesoMarketMan::FillOwnRows(ASArray& rows)
 {
@@ -238,7 +296,11 @@ void CMesoMarketMan::FillOwnRows(ASArray& rows)
     {
         MS2Ptr<CMesoMarketProductCli> sp = m_mapOwn.GetValueAt(pos);
         ASObj row(2);
+#ifndef MS2_GMS2
         sp->FillOwnRow(row);
+#else   // MS2_GMS2
+        FillOwnRowHere(sp.operator->(), row);
+#endif  // !MS2_GMS2
         rows.PushValue(row.FUN_1422bb890());
     }
 }
@@ -250,7 +312,11 @@ void CMesoMarketMan::FillMarketRows(ASArray& rows)
     {
         MS2Ptr<CMesoMarketProductCli> sp = m_arrMarket[i];
         ASObj row(2);
+#ifndef MS2_GMS2
         sp->FillMarketRow(row);
+#else   // MS2_GMS2
+        FillMarketRowHere(sp.operator->(), row);
+#endif  // !MS2_GMS2
         rows.PushValue(row.FUN_1422bb890());
     }
 }
@@ -394,7 +460,14 @@ void CMesoMarketMan::OnMesoMarketMarketList(CInPacket& packet)
     m_mapMarket.RemoveAll();
     ReadProductArray(packet, m_arrMarket);
     for (unsigned i = 0; i < m_arrMarket.GetCount(); ++i)
+#ifndef MS2_GMS2
         m_mapMarket.SetAt(m_arrMarket[i]->GetValue18(), m_arrMarket[i]);
+#else   // MS2_GMS2
+    {
+        const MS2Ptr<CMesoMarketProductCli>& sp = m_arrMarket[i];
+        m_mapMarket.SetAt(sp->GetValue18(), sp);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140d6efb0
@@ -477,23 +550,29 @@ void CMesoMarketMan::ShowResultMessage(int nCode)
         break;
     }
     case 0x11:
+#ifndef MS2_GMS2
         ShowSystemNotice(GetStringByKey(CStringW(L"s_mesoMarket_error_alreadySoldProduct")), 1, 1);
+#else   // MS2_GMS2
+        ShowSystemNotice(FUN_14028dfa0(CStringW(L"s_mesoMarket_error_alreadySoldProduct")), 1, 1);
+#endif  // !MS2_GMS2
         break;
     case 0x12:
     case 0x13:
     {
-        int nKind = (nCode == 0x13) ? 0x27 : 0x28;
+        int nKind = (nCode == 0x13) ? 0x27 /*GMS2 0x8000000*/ : 0x28 /*GMS2 0x10000000*/;
         BlockPtr block = ((CBlockManager*)GetBlockManager())->FindBlockedAction(nKind);
         if (block.get() != 0)
             ShowBlockNotice(block, nKind, 0);
     }
         break;
         break;      // the exe has a second jmp to the switch end here
+#ifndef MS2_GMS2
     case 0x14:
     {
         ShowMessageBoxWithCallback(GetStringCommon(0xd56), 0, FUN_140b240b0());
         break;
     }
+#endif  // !MS2_GMS2
     default:
     {
         ShowMessageBoxWithCallback(FUN_14028dfa0<int>(CStringW(L"s_mesoMarket_error_unknown"), +nCode), 0, FUN_140b240b0());

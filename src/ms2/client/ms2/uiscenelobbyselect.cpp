@@ -174,7 +174,10 @@ class UIDialog* FindDialog(int);   // C3: was FindDialog
 void* FindServerListDialog(int);   // C3: was FindServerListDialog
 
 #ifdef MS2_GMS2
+#include "ms2/client/ms2/uidamagetext.h"
 MS2_GMS2_FIND_UI(void*, FindServerListDialog, UIServerListDialog, int)
+MS2_GMS2_FIND_UI(UIDialog*, FindDialog, UIDialog, int)
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_DmgFindUI, T, int)
 #endif  // MS2_GMS2
 class IClientPlatform* GetClientPlatform();   // C3: was void* FUN_140d86260()
 class GFxSceneService   // C3: member view for the former free stand-ins
@@ -235,9 +238,11 @@ int UISceneLobby::vfunc_48(int n)
     TSingleton<CUIService>::GetInstance()->FUN_141adbf00();
     TSingleton<CUIService>::GetInstance()->SetMode(0x3ef);
     TSingleton<CUIService>::GetInstance()->FUN_141ada6f0(m_6c);
-    TSingleton<CBuddyManager>::GetInstance()->FUN_140ae5190();
+    TSingleton<CBuddyManager>::GetInstance()->FUN_140ae5190 /*GMS2 ClearBuddies*/();
     reinterpret_cast<CBlockManager*>(GetBlockManager())->ClearBlocks();
+#ifndef MS2_GMS2
     TSingleton<HomeBlockManager>::GetInstance()->Clear();
+#endif  // !MS2_GMS2
     {
         MS2Ptr<UIHeadUpDisplay> spTutorial(reinterpret_cast<UIHeadUpDisplay*>(Unk_DmgFindUI<UIDamageText>(0x4e32)));
         if (spTutorial.get() != 0) {
@@ -264,6 +269,7 @@ int UISceneLobby::vfunc_13()
         TakeScreenshotJpg(1, 0);
         return 1;
     }
+#ifndef MS2_GMS2
     if (((class Unk_LsLogin*)FUN_14025e7c0())->IsActionKeyPressed(0x927c1, 0, 0)) {
         FUN_140930150(0x32);
         ((class Unk_LsLogin*)FUN_14025e7c0())->SetDebugMode(((class Unk_LsLogin*)FUN_14025e7c0())->IsDebugMode() == 0);
@@ -284,6 +290,7 @@ int UISceneLobby::vfunc_13()
             }
         }
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 MS2_REPLACE_METHOD(0x141ACDC70, UISceneLobby, vfunc_13, 394, 0xCC53711C);
@@ -338,6 +345,7 @@ MS2_REPLACE_METHOD(0x141ACDFE0, UISceneLobbyCreate, GetTypeName, 61, 0x8A27D619)
 void UISceneLobbyCreate::OnLoadComplete()
 {
     UISwfEntity::OnLoadComplete();
+#ifndef MS2_GMS2
     void* pPlayer = WorldService::GetInstance()->GetLocalPlayer();
     if (pPlayer != 0) {
         if (TSingleton<CUIService>::GetInstance()->IsDialogClosed((eUIClassID)0x4e26) != 0) {
@@ -345,6 +353,7 @@ void UISceneLobbyCreate::OnLoadComplete()
             (TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)(0x4ef2)));
         }
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141ACE030, UISceneLobbyCreate, OnLoadComplete, 108, 0xAE336B86);
 

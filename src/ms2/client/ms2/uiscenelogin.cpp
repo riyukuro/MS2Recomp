@@ -114,8 +114,34 @@ class IClientPlatform* GetClientPlatform();   // C3: was void* FUN_140d86260()
 class CNetworkService* GetNetworkService();
 int FUN_1418fc760(char const*, void*, int, void*);   // C3: was FUN_1418fc760
 GFxMovieBackground* FUN_140e85550(const NiRTTI* pRtti, GFxMovie* pObj);
+
+#ifdef MS2_GMS2
+// The cast by the engine's run-time type, expanded in the image.
+static __forceinline bool Unk_IsMovieKindOf(GFxMovie* pObj, const NiRTTI* pRtti)
+{
+    const NiRTTI* pCur = (const NiRTTI*)pObj->vfunc_2();
+    while (pCur != 0)
+    {
+        if (pCur == pRtti)
+            return true;
+        pCur = pCur->GetBaseRTTI();
+    }
+    return false;
+}
+__forceinline GFxMovieBackground* FUN_140e85550(const NiRTTI* pRtti, GFxMovie* pObj)
+{
+    if (pObj == 0)
+        return 0;
+    return Unk_IsMovieKindOf(pObj, pRtti) ? (GFxMovieBackground*)pObj : 0;
+}
+#endif  // MS2_GMS2
 UIIntroMovie* FindIntroMovie(int nUiId);
 class UIDialog* FindDialog(int);   // C3: was FindDialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIIntroMovie*, FindIntroMovie, UIIntroMovie, int)
+MS2_GMS2_FIND_UI(UIDialog*, FindDialog, UIDialog, int)
+#endif  // MS2_GMS2
 #ifndef MS2_GMS2
 int FUN_140e85580(class Unk_SmPlayerState*);   // C3: was FUN_140e85580
 #else   // MS2_GMS2
@@ -243,6 +269,7 @@ int UISceneLogin::vfunc_13()
         TakeScreenshotJpg(1, 0);
         return 1;
     }
+#ifndef MS2_GMS2
     if ((m_nProgress & 0x8000) != 0)
     {
         if (((class CInputKeyHandler*)(class Unk_LgInput*)(((class Unk_LgInput*)FUN_14025e7c0())))->IsEscapePressed() && m_nTitleDone == 0)
@@ -251,6 +278,7 @@ int UISceneLogin::vfunc_13()
             return 1;
         }
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 
@@ -272,8 +300,10 @@ void UISceneLogin::vfunc_61(MS2Ptr<AScript> spBackground, const Scaleform::GFx::
 void UISceneLogin::vfunc_60(MS2Ptr<AScript> spBackground)
 {
     AddProgressBits(0x8000);
+#ifndef MS2_GMS2
     if ((m_nProgress & 0x4000) != 0)
         FUN_141acf7c0();
+#endif  // !MS2_GMS2
 }
 
 // @0x141acf1f0

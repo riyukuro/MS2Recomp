@@ -4,3 +4,15 @@
 1409c7d90	client/ms2/gameoptionstruct.cpp	??0Unk_StatusFlag@@QEAA@XZ	fix	7
 140c36d80	client/ms2/skillrecord.cpp	?GetEffectHit@CDamageRecord@@UEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ	fix-name	164
 140c36e30	client/ms2/skillrecord.cpp	?GetEffectRemain@CDamageRecord@@UEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ	fix-name	164
+1407c2760	client/ms2/uiscenegamemaker.cpp	??_GUISceneGameMaker@@UEAAPEAXI@Z	name	52
+140e3a600	client/ms2/uiscenegamematinee.cpp	??_GUISceneGameMatinee@@UEAAPEAXI@Z	name	84
+140dbfd50	client/ms2/uimatinee.cpp	??_GUIMatinee@@UEAAPEAXI@Z	name	52
+140a5dd40	client/ms2/uiscenetest.cpp	??_GUISceneTest@@UEAAPEAXI@Z	name	88
+1405c2510	client/ms2/cashinventorybag.cpp	?OnCash@CCashMarketMan@@QEAAXAEAVCInPacket@@@Z	name	1188
+1406336a0	client/ms2/uicashshopjpdialog.cpp	??_GUICashShopJpDialog@@UEAAPEAXI@Z	name	227
+1407cebc0	client/ms2/uisteamcashshopdialog.cpp	??_GUISteamCashShopDialog@@UEAAPEAXI@Z	name	212
+1407ceb50	client/ms2/uisteamcashshopdialog.cpp	??_GCBanner@Steam@@UEAAPEAXI@Z	name	107
+1407ce990	client/ms2/uisteamcashshopdialog.cpp	??0CBanner@Steam@@QEAA@XZ	name	123
+1407cea20	client/ms2/uisteamcashshopdialog.cpp	??1CBanner@Steam@@UEAA@XZ	name	75
+140578690	client/ms2/discordmanagercli_gms2.cpp	??_GCDiscordManagerCli@@UEAAPEAXI@Z	name	99
+140578650	client/ms2/discordmanagercli_gms2.cpp	??_G?$TSingleton@VCDiscordManagerCli@@@@UEAAPEAXI@Z	name	54

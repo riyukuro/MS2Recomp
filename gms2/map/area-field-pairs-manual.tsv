@@ -16,3 +16,45 @@
 140402e50	0	fills the race names, no pair
 1402a3360	1403829c0	GetOrAddGroup: map find, new group, stored in the map
 1402a3690	140382cd0	AddData: calls 1402a3360, adds to the group and to both maps
+1404b8c40	0	the node eraser of the owner map, not its clear
+1403fd550	1406cce40	GetStringId
+1403fd760	1406cd080	GetEmptyString
+140404240	1406cd280	HasEventTag
+1404041f0	1406cd240	IsRace
+1403fc5b0	1406c8d90	scale stat rate of the feature
+1403fd670	140a7c970	class constant
+140433580	140761c00	same body
+1404336b0	140761c60	same body
+140435340	1407636f0	same body
+140435560	140763790	same body
+1404362d0	140764760	same body
+140437570	140768040	same body
+140437540	1407685b0	not 140768040
+14042a9e0	14074c9d0	GetQuestById
+140c02b00	141705ac0	141705b60 and 1417060d0 are expanded in it
+140917430	1410ac1c0	adds to the lift, text up limit
+1409175f0	1410ac380	subtracts from the lift, text down limit
+14090d080	0	not the lift of the cube guide
+1408179f0	140ef3f70	raise the lift: calls 140917430
+140817a30	140ef3fc0	lower the lift: calls 1409175f0
+14040faf0	1406fc480	same body: SetSpawnNpcGuarantee
+140c29200	14173a720	same body: OnLegionBattle of the game scene
+14040c320	1406f9750	name table of the field features
+140be8280	1416cfe20	same body: finished daily quests by grade
+140be8480	1416cff70	same body: finished level guide quests by grade
+140be7e80	1416cfc60	pins an account quest
+140281980	14031dff0	same body: GetCooldownEndTime
+140281c50	14031e380	GetRewardDropBoxIds
+140281f40	14031e5b0	same body: GetRoundRewardIds
+1406b6e50	140c9d0c0	OnPacket of the dungeon stage, six modes
+140281870	0	GMS2 only
+1404101b0	0	GMS2 only
+140404540	0	GMS2 only
+1404047f0	0	GMS2 only
+14028a5e0	140347890	the same test as 14028a680 on the default set
+14029e820	1403743e0	member form of 14029e900
+140c02470	0	GMS2 only
+140a87340	0	GMS2 only
+140281950	14031df70	caller IsCooldown, getter of playType
+140281960	14031dfa0	caller GetRewardCooldownTooltip, getter of cooldownType
+140281970	14031dfd0	caller GetRewardCooldownTooltip, getter of cooldownValue

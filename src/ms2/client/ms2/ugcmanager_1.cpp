@@ -472,10 +472,14 @@ int CUgcImageConverter::ConvertTexture(const CStringW& strSrc, int nSize)
         eFileFormat = D3DXIFF_PNG;
     }
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     if (nSize == 0)
         nResult = Convert(eFormat, m_nWidth, m_nHeight, m_nMipLevels);
     else
         nResult = Convert(eFormat, nSize, nSize, nSize);
+#else   // MS2_GMS2
+    nResult = Convert(eFormat, nSize, nSize, nSize);
+#endif  // !MS2_GMS2
     if (nResult != 0)
         return nResult;
     nResult = Save(eFileFormat);
@@ -1182,7 +1186,9 @@ unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
         if (batch.GetCount() > 0)
         {
             CAtlList<CString> loaded(10);
+#ifndef MS2_GMS2
             CAtlList<CString> failed(10);
+#endif  // !MS2_GMS2
             for (POSITION pos = batch.GetHeadPosition(); pos != NULL; batch.GetNext(pos))
             {
                 MS2Ptr<CUgcLoadData> pData = batch.GetAt(pos);
@@ -1195,10 +1201,18 @@ unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
                 if (nDecompress != 0)
                     continue;
                 NiTexturePtr spTexture = 0;
+#ifndef MS2_GMS2
                 CStringW strOrgFile = compress.GetOrgFile();
                 if (strOrgFile.GetLength() == 0)
                     continue;
                 efd::File* pFile = compress.CreateMemFile();
+#else   // MS2_GMS2
+                CStringW strOrgFile = compress.GetOrgFile();
+                if (strOrgFile.GetLength() == 0)
+                    continue;
+                efd::utf8string strOrgName(FUN_14016a600(strOrgFile, 0));
+                efd::File* pFile = compress.CreateMemFile();
+#endif  // !MS2_GMS2
                 NiDDSReader kReader;
                 NiPixelDataPtr spPixelData = kReader.ReadFile(*pFile, NULL);
                 if (spPixelData != NULL)
@@ -1206,6 +1220,7 @@ unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
                     if (GetNifLoadingService())
                         spTexture = reinterpret_cast<Unk_UgcTextureCache*>(GetNifLoadingService())->FUN_1415534d0(ToCString(pData->m_strPath, 0), spPixelData, 5);
                 }
+#ifndef MS2_GMS2
                 else
                 {
                     CUgcImageConverter converter;
@@ -1222,10 +1237,16 @@ unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
                             DeleteFileW(strDstFile);
                     }
                 }
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
                 if (spTexture != NULL)
                     loaded.AddTail(pData->m_strName);
                 else
                     failed.AddTail(pData->m_strName);
+#else   // MS2_GMS2
+                if (spTexture != NULL)
+                    loaded.AddTail(pData->m_strName);
+#endif  // !MS2_GMS2
                 if (pFile)
                     EE_DELETE pFile;
             }
@@ -1237,6 +1258,7 @@ unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
                 if (TSingleton<CUgcDownloadDown>::GetInstance())
                     TSingleton<CUgcDownloadDown>::GetInstance()->Finish(strName, 0);
             }
+#ifndef MS2_GMS2
             for (POSITION pos = failed.GetHeadPosition(); pos != NULL; failed.GetNext(pos))
             {
                 CString strName = failed.GetAt(pos);
@@ -1245,9 +1267,12 @@ unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
                 if (TSingleton<CUgcDownloadDown>::GetInstance())
                     TSingleton<CUgcDownloadDown>::GetInstance()->Finish(strName, 0x20);
             }
+#endif  // !MS2_GMS2
             batch.RemoveAll();
             loaded.RemoveAll();
+#ifndef MS2_GMS2
             failed.RemoveAll();
+#endif  // !MS2_GMS2
         }
     }
     return 0;
@@ -1275,8 +1300,13 @@ void CUgcDownloadLoad::Push(CString strName, CString strPath, int nType, unsigne
     if (_access(strPath, 0) != 0)
         return;
     BOOL bPackage = FALSE;
+#ifndef MS2_GMS2
     if (strName.Find(".m2u") >= 0)
         bPackage = TRUE;
+#else   // MS2_GMS2
+    if (nType == 1 || nType == 2 || nType == 3 || nType == 7)
+        bPackage = TRUE;
+#endif  // !MS2_GMS2
     if (Unk_LockGuard guard = m_lock)
     {
     }

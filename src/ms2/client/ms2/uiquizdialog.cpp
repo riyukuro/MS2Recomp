@@ -19,6 +19,14 @@
 #include "ms2/commonfiles/os.h"   // C3: Unk_OSInput::Read6, Read11
 class UIItemTreasureMapDialog { public: MS2Ptr<ASMovieClip> FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out); };   // bind a child
 
+#ifdef MS2_GMS2
+inline MS2Ptr<ASMovieClip> UIItemTreasureMapDialog::FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out)
+{
+    out = reinterpret_cast<UISwfEntity*>(this)->GetChild<ASMovieClip>(strName);
+    return out;
+}
+#endif  // MS2_GMS2
+
 MS2_EMIT_CRT_MEMMOVE_S();
 
 // ---- unit-local views of exe types / functions ----

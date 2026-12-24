@@ -252,6 +252,11 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+CStringW FUN_140719900(CStringW str);                            // quotes a message argument
+__forceinline void CMsgBoxData::AddStringArg(CStringW str) { m_args.Add(FUN_140719900(str)); }
+#endif  // MS2_GMS2
 #include "ms2/placeholder/cstringtable.h"
 #include "ms2/commonfiles/featuremanager.h"
 #include "ms2/client/ms2/uiitemgetoptiondialog.h"
@@ -712,6 +717,14 @@ void UIInventoryDialog::vfunc_oa0_26(void* a1)
 }
 MS2_REPLACE_METHOD_VIA(0x141997980, UIInventoryDialog, UIStatusEventListener, vfunc_oa0_26, 78, 0);
 
+#ifdef MS2_GMS2
+int IsCapItemId(int nItemId);
+int IsGloveItemId(int nItemId);
+int IsMantleItemId(int nItemId);
+int IsShoesItemId(int nItemId);
+int HasUpperOrLowerSlotItemId(int nItemId);
+#endif  // MS2_GMS2
+
 // @0x1419979e0
 void UIInventoryDialog::vfunc_26(int nItemId)
 {
@@ -720,12 +733,15 @@ void UIInventoryDialog::vfunc_26(int nItemId)
         return;
     if (pPc->GetCurStateId() != 1 && pPc->GetCurStateId() != 0xe)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == 0)
         return;
+#endif  // !MS2_GMS2
     CString strModel = pPc->FUN_14166dc50();
     if (strModel == "Idle_A" && pPc->FUN_141527120() != 0)
     {
+#ifndef MS2_GMS2
         if (spData->GetEquipSubtype() == 0xd)
             pPc->FUN_14166cc40(0x4c);
         else if (spData->GetEquipSubtype() == 0x10)
@@ -736,6 +752,18 @@ void UIInventoryDialog::vfunc_26(int nItemId)
             pPc->FUN_14166cc40(0x53);
         else if (spData->FUN_14053d110())
             pPc->FUN_14166cc40(0x4e);
+#else   // MS2_GMS2
+        if (IsCapItemId(nItemId))
+            pPc->FUN_14166cc40(0x4c);
+        else if (IsGloveItemId(nItemId))
+            pPc->FUN_14166cc40(0x51);
+        else if (IsMantleItemId(nItemId))
+            pPc->FUN_14166cc40(0x52);
+        else if (IsShoesItemId(nItemId))
+            pPc->FUN_14166cc40(0x53);
+        else if (HasUpperOrLowerSlotItemId(nItemId))
+            pPc->FUN_14166cc40(0x4e);
+#endif  // !MS2_GMS2
     }
 }
 #ifndef MS2_STANDALONE
@@ -773,20 +801,28 @@ void UIInventoryDialog::vfunc_80(void* pRequest)
 }
 MS2_REPLACE_METHOD(0x141997BA0, UIInventoryDialog, vfunc_80, 543, 0);
 
+#ifdef MS2_GMS2
+// The list is found here, before the load is complete; its name is "m_itemBag".
+// @gms 0x140d81d20 ?OnLoadInit@UIInventoryDialog@@UEAAXXZ
+void UIInventoryDialog::OnLoadInit()
+{
+    UIObject::OnLoadInit();
+    m_210 = GetChild<ASTileList>("m_itemBag");
+    UpdateButtonState();
+}
+#endif  // MS2_GMS2
+
 // @0x141997dd0
 void UIInventoryDialog::OnLoadComplete()
 {
     UIDialog::OnLoadComplete();
+#ifndef MS2_GMS2
     m_1d8 = "";
     do {
         m_30->FUN_140c57d70("m_itemBagEx", m_210);
         if (m_210 == NULL)
-#ifndef MS2_GMS2
             throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0} {1}({2}) function:{3}", "SwfLoadError",
                                                       MS2_THIS_FILE, MS2_LINE(0x154), __FUNCTION__));
-#else   // MS2_GMS2
-            throw new GfxExceptionSwfLoad(StringFormat("GfxError:{0}", "SwfLoadError"));
-#endif  // !MS2_GMS2
     } while (0);
     UpdateButtonState();
     ASTextInput* pSearch = m_30->FUN_140bbe940("m_inputSearch", m_1e0).get();
@@ -795,6 +831,16 @@ void UIInventoryDialog::OnLoadComplete()
     FUN_14199ca90();
     int nInitData = GetTabButtonIndex(m_194);
     m_30->Invoke("initData", nInitData, DAT_143af62d0);
+#else   // MS2_GMS2
+    if (m_30 != 0)
+    {
+        ASTextInput* pSearch = m_30->FUN_140bbe940("m_inputSearch", m_1e0).get();
+        if (pSearch)
+            m_1e0->AddChangeHandler(ParamsDelegate(this, &UIInventoryDialog::OnSearchTextChanged));
+        FUN_14199ca90();
+        m_30->Invoke("initData", GetTabButtonIndex(m_194), DAT_143af62d0);
+    }
+#endif  // !MS2_GMS2
     m_19c |= 1;
     m_19c |= 2;
     static_cast<UIStatusEventListener&>(*this).vfunc_oa0_11((void*)DAT_143ab2898);
@@ -1317,7 +1363,7 @@ void UIInventoryDialog::OnSearchTextChanged(const Scaleform::GFx::FunctionHandle
     }
     int nRows = candidates.GetLength() > 5 ? 5 : (int)candidates.GetLength();
     static_cast<ASObj*>(static_cast<AScript*>(m_1e0.operator->()))->SetIntMember("m_rowCount", nRows);
-    m_1e0->Invoke /*GMS2 InvokeHere*/("setCandidates", candidates);
+    m_1e0->Invoke /*GMS2 InvokeWithArray*/("setCandidates", candidates);
 }
 MS2_REPLACE_METHOD(0x14199A620, UIInventoryDialog, OnSearchTextChanged, 743, 0);
 
@@ -1409,6 +1455,12 @@ CStringW UIInventoryDialog::GetSearchText()
 }
 MS2_REPLACE_METHOD(0x14199ABE0, UIInventoryDialog, GetSearchText, 68, 0);
 
+
+#ifdef MS2_GMS2
+// The text argument of a message box, written out at the caller.
+CStringW FUN_140719900(CStringW str);
+static __forceinline void gms2_AddArg(CMsgBoxData* box, CStringW str) { box->m_args.Add(FUN_140719900(str)); }
+#endif  // MS2_GMS2
 // @0x14199ac30
 bool UIInventoryDialog::FUN_14199ac30(int nResult, const CMsgBoxData& box)
 {
@@ -1437,7 +1489,11 @@ bool UIInventoryDialog::FUN_14199ac30(int nResult, const CMsgBoxData& box)
         if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, FUN_14028dfa0(CStringW(L"s_coupleeffect_send_confirm"), strName), 0, CStringW(L"")))
         {
             spBox->Append<__int64>(nItemUid);
+#ifndef MS2_GMS2
             spBox->AddStringArg(CStringW(strName));
+#else   // MS2_GMS2
+            gms2_AddArg(spBox, CStringW(strName));
+#endif  // !MS2_GMS2
             spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIInventoryDialog::OnCoupleEffectSendConfirm));
             FUN_140d73c60(spBox);
         }
@@ -1578,7 +1634,7 @@ void UIInventoryDialog::FUN_14199ba10()
     int nCount = g_143ab2a90.GetSlotCount(m_194);
     FUN_14140ed60(m_188);
     CreateSlotBag(m_188, m_194, nCount);
-    MS2Ptr<ASTileList> spBag = m_30 != 0 ? m_30->FUN_140accef0<ASTileList>("m_itemBag") : MS2Ptr<ASTileList>(0);
+    MS2Ptr<ASTileList> spBag = GetChild<ASTileList>("m_itemBag");
     if (spBag != 0)
     {
         spBag->SetStringMember("bagId", m_188);
@@ -1731,8 +1787,12 @@ void UIInventoryDialog::FUN_14199c2b0(CStringW strText)
             int nSlot = pBag->FindSlotBySearch(CStringW(strText));
             if (nSlot > -1)
             {
+#ifndef MS2_GMS2
                 if (m_210.operator ASTileList*() != 0)
                     m_210->SetScrollPosition(nSlot / 6);
+#else   // MS2_GMS2
+                pDlg->Invoke("moveScroll", nSlot);
+#endif  // !MS2_GMS2
             }
             else
             {
@@ -1818,7 +1878,7 @@ void UIInventoryDialog::FUN_14199ca90()
     if (m_1c8 == 0)
         return;
     m_1a8.RemoveAll();
-    m_1a8.SetCount(0xf, -1);
+    m_1a8.SetCount(0xf /*GMS2 0x11*/, -1);
     for (size_t i = 0; i < m_1a8.GetCount(); ++i)
         m_1a8[i] = -1;
     BuildTabList();
@@ -1849,7 +1909,7 @@ void UIInventoryDialog::FUN_14199ca90()
             tooltip.SetStringMember(strId, CString(strTooltipId));
             tooltip.SetStringMember(strAlign, CString(strTopLeft));
             item.SetStringMember(strLabel, CString(strText));
-            item.FUN_1409adbe0(strTooltipData, Scaleform::GFx::Value(tooltip.GetValue()));
+            item.FUN_1409adbe0 /*GMS2 item.PutValue*/(strTooltipData, Scaleform::GFx::Value(tooltip.GetValue()));
             item.SetIntMember(strTabIndex, nTab);
         }
         buttons.PushValue(Scaleform::GFx::Value(item.GetValue()));
@@ -2730,12 +2790,14 @@ void UIItemBreakDialog::OnLoadComplete()
             m_200.insert(std::make_pair(INV_TAB_GEM, nIndex));
             nIndex++;
         }
+#ifndef MS2_GMS2
         ASObj pet(2);
         pet.SetIntMember("type", INV_TAB_PET);
-        pet.SetWStringMember /*GMS2 pet.PutWString*/("label", GetGFxManager()->Localize("$s_inventory_tab_pet"));
+        pet.SetWStringMember("label", GetGFxManager()->Localize("$s_inventory_tab_pet"));
         spType->AddItemRow(pet);
         m_200.insert(std::make_pair(INV_TAB_PET, nIndex));
         nIndex++;
+#endif  // !MS2_GMS2
         unsigned nRows = spType->GetItemCount();
         spType->SetMenuRowCount(nRows > 1 ? nRows : 1);
         int nSelect = 0;
@@ -2748,7 +2810,7 @@ void UIItemBreakDialog::OnLoadComplete()
     if (MS2Ptr<ASDropdownMenu> spRank = GetChild<ASDropdownMenu>("m_bundleRankDropdown"))
     {
         CStringW strOrBelow = GetStringByKey(CStringW(L"s_itembreak_rank_or_below"));
-        for (int nRank = 1; nRank < 7; nRank++)
+        for (int nRank = 1; nRank < 7 /*GMS2 5*/; nRank++)
         {
             ASObj rank(2);
             int nRankId = nRank;
@@ -2786,7 +2848,11 @@ MS2_REPLACE_METHOD(0x1419A2D70, UIItemBreakDialog, vfunc_73, 85, 0);
 // @0x1419a2dd0
 int UIItemBreakDialog::vfunc_86()
 {
+#ifndef MS2_GMS2
     if (FUN_1405352d0() != 0)
+#else   // MS2_GMS2
+    if (m_188 != 0)
+#endif  // !MS2_GMS2
         return 0;
     else
         return IsItemBagVisible();
@@ -2904,8 +2970,12 @@ int UIItemBreakDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
                                                 : GetStringCommonByKey(L"s_itembreak_legendary_item");
                 CStringW strCheck = nRarity == 6 ? GetStringCommonByKey(L"s_itembreak_artifact_item_checkbox")
                                                  : GetStringCommonByKey(L"s_itembreak_legendary_item_checkbox");
+#ifndef MS2_GMS2
                 MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x19, strText, 0, CStringW(L""));
                 if (spBox.get() != 0)
+#else   // MS2_GMS2
+                if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x18, strText, 0, CStringW(L"")))
+#endif  // !MS2_GMS2
                 {
                     spBox->SetButtonPreset(1);
                     spBox->SetCheckboxMust(1);
@@ -3112,7 +3182,11 @@ MS2_REPLACE_METHOD(0x1419A4F70, UIItemBreakDonationDialog, vfunc_73, 85, 0);
 // @0x1419a4fd0
 int UIItemBreakDonationDialog::vfunc_86()
 {
+#ifndef MS2_GMS2
     if (static_cast<UIItemBreakDialog*>(static_cast<UIItemBreakBase*>(this))->FUN_1405352d0() != 0)   // the exe shares UIItemBreakDialog's helper
+#else   // MS2_GMS2
+    if (m_188 != 0)
+#endif  // !MS2_GMS2
         return 0;
     else
         return IsItemBagVisible();
@@ -3167,8 +3241,12 @@ int UIItemBreakDonationDialog::vfunc_28(const char* szMethod, const Scaleform::G
                                                 : GetStringCommonByKey(L"s_itembreak_donation_legendary_item");
                 CStringW strCheck = nRarity == 6 ? GetStringCommonByKey(L"s_itembreak_donation_artifact_item_checkbox")
                                                  : GetStringCommonByKey(L"s_itembreak_donation_legendary_item_checkbox");
+#ifndef MS2_GMS2
                 MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x19, strText, 0, CStringW(L""));
                 if (spBox.get() != 0)
+#else   // MS2_GMS2
+                if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x18, strText, 0, CStringW(L"")))
+#endif  // !MS2_GMS2
                 {
                     spBox->SetButtonPreset(1);
                     spBox->SetCheckboxMust(1);

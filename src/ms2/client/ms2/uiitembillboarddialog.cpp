@@ -53,6 +53,11 @@
 #include "ms2/ms2format.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+CStringW FUN_140719900(CStringW str);                            // quotes a message argument
+__forceinline void CMsgBoxData::AddStringArg(CStringW str) { m_args.Add(FUN_140719900(str)); }
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2ptr_impl.h"
 
 // ---- header statics (the exe runs them in this order: the shared header, the handle, the condition, the key input) ----
@@ -156,7 +161,7 @@ namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 class Unk_RxCellInfo
 {
 public:
-    char m_pad_00[0x44];
+    char m_pad_00[0x44 /*GMS2 0x4c*/];
     int m_nState;                                               // +0x44
     char m_pad_48[8];
     int m_nCount;                                               // +0x50
@@ -168,7 +173,7 @@ class CubeMapInformationService : public efd::ISystemService { public: Cube* Get
 class Unk_RxMapInfo : public CPtred
 {
 public:
-    char m_pad_18[0xc4 - 0x18];
+    char m_pad_18[0xc4 /*GMS2 0x148*/ - 0x18];
     int m_nKind;                                                // +0xc4
 };
 Unk_Int3 FUN_1408a14c0(NiPoint3 pt);                    // cell of a point

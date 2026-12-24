@@ -194,8 +194,12 @@ float UIShieldBar::Entity::vfunc_9()
     Unk_ShieldActor* pActor = (Unk_ShieldActor*)FUN_140f49330();
     if (pActor == 0)
         return 0.0f;
+#ifndef MS2_GMS2
     float f = pActor->FUN_141670390();
     return f + (float)*reinterpret_cast<Common::Constants::Value<int>*>(&((struct Unk_ShieldCfg*)GetClientConstants())->m_e610)->Get();
+#else   // MS2_GMS2
+    return pActor->FUN_141670390() + (float)*reinterpret_cast<Common::Constants::Value<int>*>(&((struct Unk_ShieldCfg*)GetClientConstants())->m_e610)->Get();
+#endif  // !MS2_GMS2
 }
 
 // @0x140e85ed0

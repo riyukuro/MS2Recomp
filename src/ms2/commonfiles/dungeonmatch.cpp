@@ -46,6 +46,30 @@ void ItemDummyInfo::Load(TiXmlElement* pElem)
 }
 MS2_REPLACE_METHOD(0x140314350, ItemDummyInfo, Load, 247, 0xAF1AC415);
 
+#ifdef MS2_GMS2
+struct Unk_UtilFloat3;
+CStringA FUN_141b6ee30(const Unk_UtilFloat3* pt);   // "x, y, z"
+void XmlSetAttr(class TiXmlElement*, char const*, const char*);
+void XmlSetAttr(class TiXmlElement*, char const*, int);
+void XmlSetAttr(class TiXmlElement*, char const*, float);
+void XmlSetAttr(class TiXmlElement*, char const*, CStringA);
+
+// The node back as text; the loader above has no function of its own in the global client.
+// @gms 0x14027d630 ?Save@ItemDummyInfo@@QEBA_NPEAVTiXmlElement@@@Z
+bool ItemDummyInfo::Save(TiXmlElement* pElem) const
+{
+    XmlSetAttr(pElem, "gender", gender);
+    XmlSetAttr(pElem, "sequence", CStringA((const char*)sequence));
+    XmlSetAttr(pElem, "targetnode", CStringA((const char*)targetnode));
+    XmlSetAttr(pElem, "worldmode", worldmode ? "true" : "false");
+    XmlSetAttr(pElem, "worldlerp", worldlerp ? "true" : "false");
+    XmlSetAttr(pElem, "step", step);
+    XmlSetAttr(pElem, "rotation", FUN_141b6ee30(reinterpret_cast<const Unk_UtilFloat3*>(&rotation)));
+    XmlSetAttr(pElem, "translation", FUN_141b6ee30(reinterpret_cast<const Unk_UtilFloat3*>(&translation)));
+    return true;
+}
+#endif  // MS2_GMS2
+
 // @0x140314450
 void FUN_140314450(void* p1, void* p2, CString str)
 {

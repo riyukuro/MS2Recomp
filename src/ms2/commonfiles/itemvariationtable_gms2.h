@@ -9,9 +9,7 @@
 
 class CItem;
 typedef ATL::CAtlArray<float> Unk_FloatArray;
-typedef ATL::CAtlArray<CString> Unk_NameArray;
 MS2_BOXED_REF(Unk_FloatArray)
-MS2_BOXED_REF(Unk_NameArray)
 
 class CItemVariationTable : public CPtred, public CValidData<CItemVariationTable>
 {

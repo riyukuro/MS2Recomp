@@ -52,6 +52,29 @@ CStringW FUN_1401aa6a0(int);
 class UILapenshardShieldBar : public UIHeadUpDisplay {public:void SetBuff(MS2Ptr<AdditionalCli>);MS2Ptr<AdditionalCli> GetBuff();void PlayEnd();};
 template<class T> T* Unk_AcFindUI(eUIClassID);
 class Unk_CameraTargetEntity* FUN_140a38a00(class Unk_BossObject*);   // C3: was FUN_140a38a00
+
+#ifdef MS2_GMS2
+// The type cast of the engine objects (sixth virtual).
+class HpCastSource {
+public:
+    virtual void vfunc_0();
+    virtual void vfunc_1();
+    virtual void vfunc_2();
+    virtual void vfunc_3();
+    virtual void vfunc_4();
+    virtual bool TypeCast(unsigned int nClassId, void** ppValue);
+};
+
+// The npc behind an object, expanded at the call.
+__forceinline class Unk_CameraTargetEntity* ToNpc(class Unk_BossObject* p)
+{
+    HpCastSource* pSource = reinterpret_cast<HpCastSource*>(p);
+    void* pValue = 0;
+    if (pSource != 0 && pSource->TypeCast(0x6200028, &pValue))
+        return static_cast<class Unk_CameraTargetEntity*>(pValue);
+    return 0;
+}
+#endif  // MS2_GMS2
 void FUN_1422bcdd0(Scaleform::GFx::Value*,__int64);void FUN_1422bcea0(Scaleform::GFx::Value*,const wchar_t*);void FUN_1422bccb0(Scaleform::GFx::Value*,int);
 
 class Unk_UpperPC : public PC { };
@@ -117,11 +140,7 @@ void UpperHpBarEntity::SetClip(MS2Ptr<ASUIComponent> clip){
 MS2_REPLACE_METHOD(0x141B4A8B0, UpperHpBarEntity, SetClip, 686, 0x8A562DEA);
 
 // @0x141b4ab70
-#ifndef MS2_GMS2
 bool UpperHpBarEntity::DestroyEntity(const int& id){if(m_id!=id)return false;m_id=0;m_hp=0;if(m_clip.get())m_clip->Invoke("destroyEntity",GetFontName(id));return true;}
-#else   // MS2_GMS2
-bool UpperHpBarEntity::DestroyEntity(const int& id){if(m_id!=id)return false;m_id=0;m_hp=0;if(m_clip.get()){CString strId=GetFontName(id);m_clip->Invoke("destroyEntity",strId);}return true;}
-#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141B4AB70, UpperHpBarEntity, DestroyEntity, 215, 0xE47BB395);
 
 // @0x141b4ac50
@@ -193,10 +212,17 @@ void UpperHpBarEntity::UpdateHp(){
    if(m_hp==cur){
     CNpc* npc=efd::DynamicCast<CNpc, PCBase>(reinterpret_cast<PCBase*>(actor));
     if(npc!=0&&cur>0&&npc->IsClass4Or6()!=0&&npc->vfunc_65()!=0)m_clip.operator->()->SetBoolMember("m_delayHide",true);
+#ifndef MS2_GMS2
     return;
    }
    m_clip.operator->()->Invoke("update",cur,hp,stage,shield);
    m_hp=cur;
+#else   // MS2_GMS2
+   } else {
+   m_clip.operator->()->Invoke("update",cur,hp,stage,shield);
+   m_hp=cur;
+   }
+#endif  // !MS2_GMS2
   }
  }
 }
@@ -262,7 +288,7 @@ void UIUpperHpBar::OnLoadComplete(){UIObject::OnLoadComplete();((class Unk_Upper
 MS2_REPLACE_METHOD(0x141B4BFE0, UIUpperHpBar, OnLoadComplete, 326, 0xF892494F);
 
 // @0x141b4c130
-void UIUpperHpBar::vfunc_26(){UIObject::vfunc_26();((class Unk_UpperEvents*)GetEntityEventDispatcher())->FUN_141930950(this);{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int>(i)];entity.Reset();}}m_current=0;}
+void UIUpperHpBar::vfunc_26(){UIObject::vfunc_26();((class Unk_UpperEvents*)GetEntityEventDispatcher())->FUN_141930950(this);{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int /*GMS2 unsigned int*/>(i)];entity.Reset();}}m_current=0;}
 MS2_REPLACE_METHOD(0x141B4C130, UIUpperHpBar, vfunc_26, 172, 0x8CC6B376);
 
 // @0x141b4c1f0
@@ -274,7 +300,7 @@ void UIUpperHpBar::vfunc_43(){MS2Ptr<ASGameEntity> root(dynamic_cast<ASGameEntit
 MS2_REPLACE_METHOD(0x141B4C260, UIUpperHpBar, vfunc_43, 187, 0x941B81CC);
 
 // @0x141b4c330
-void UIUpperHpBar::vfunc_15(){UISwfEntity::vfunc_15();if(m_30==0)return;{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int>(i)];entity.UpdateHp();}}}
+void UIUpperHpBar::vfunc_15(){UISwfEntity::vfunc_15();if(m_30==0)return;{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int /*GMS2 unsigned int*/>(i)];entity.UpdateHp();}}}
 MS2_REPLACE_METHOD(0x141B4C330, UIUpperHpBar, vfunc_15, 133, 0x4E60939D);
 
 // @0x141b4c3c0
@@ -356,11 +382,11 @@ void UIUpperHpBar::FUN_141b4c4c0(const CString& name,const int& kind){m_entities
 MS2_REPLACE_METHOD(0x141B4C4C0, UIUpperHpBar, FUN_141b4c4c0, 67, 0xCFED0236);
 
 // @0x141b4ce20
-void UIUpperHpBar::FUN_141b4ce20(bool show){if(m_30==0)return;{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int>(i)];entity.SetHpTextVisible(show);}}}
+void UIUpperHpBar::FUN_141b4ce20(bool show){if(m_30==0)return;{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int /*GMS2 unsigned int*/>(i)];entity.SetHpTextVisible(show);}}}
 MS2_REPLACE_METHOD(0x141B4CE20, UIUpperHpBar, FUN_141b4ce20, 132, 0xE0E175AB);
 
 // @0x141b4ceb0
-void UIUpperHpBar::FUN_141b4ceb0(bool show){if(m_30==0)return;{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int>(i)];entity.FUN_141b4b950(show);}}}
+void UIUpperHpBar::FUN_141b4ceb0(bool show){if(m_30==0)return;{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int /*GMS2 unsigned int*/>(i)];entity.FUN_141b4b950(show);}}}
 MS2_REPLACE_METHOD(0x141B4CEB0, UIUpperHpBar, FUN_141b4ceb0, 132, 0xE3C6703A);
 
 // @0x141b4cf40
@@ -376,7 +402,7 @@ void UIUpperHpBar::RemoveBuff(PCBase* actor,int id){GetEntity(actor).RemoveBuff(
 MS2_REPLACE_METHOD(0x141B4D060, UIUpperHpBar, RemoveBuff, 57, 0xEA91662F);
 
 // @0x141b4d0a0
-void UIUpperHpBar::FUN_141b4d0a0(){if(FUN_1422dc430()){UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int>(i)];entity.RemoveBuffDisplays();}}}
+void UIUpperHpBar::FUN_141b4d0a0(){if(FUN_1422dc430()){UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int /*GMS2 unsigned int*/>(i)];entity.RemoveBuffDisplays();}}}
 MS2_REPLACE_METHOD(0x141B4D0A0, UIUpperHpBar, FUN_141b4d0a0, 109, 0x0D08AA72);
 
 // @0x141b4d120
@@ -394,14 +420,14 @@ MS2_REPLACE_METHOD(0x141B4D170, UIUpperHpBar, GetEntity, 411, 0xEE28EACC);
 // @0x141b4d320
 bool UIUpperHpBar::TryShowEntity(UpperHpBarEntity& target){
  if(m_current!=0&&m_current->GetVisible()==true){
-  CNpc* npc=((class CNpc*)FUN_140a38a00((class Unk_BossObject*)(WorldService::GetInstance()->FindObjectById(m_current->GetId()))));
+  CNpc* npc=((class CNpc*)FUN_140a38a00 /*GMS2 ToNpc*/((class Unk_BossObject*)(WorldService::GetInstance()->FindObjectById(m_current->GetId()))));
   bool isBoss=npc&&npc->GetNpcData().operator->()->HasPropertyTag(4);
   if(isBoss)return false;
  }
  int kind=target.GetKind();
  if(kind==3){
-  if(m_entities[1].GetVisible()){CNpc* npc1=((class CNpc*)FUN_140a38a00((class Unk_BossObject*)(WorldService::GetInstance()->FindObjectById(m_entities[1].GetId()))));if(npc1!=0)return false;}
-  if(m_entities[0].GetVisible()){CNpc* npc0=((class CNpc*)FUN_140a38a00((class Unk_BossObject*)(WorldService::GetInstance()->FindObjectById(m_entities[0].GetId()))));if(npc0!=0)return false;}
+  if(m_entities[1].GetVisible()){CNpc* npc1=((class CNpc*)FUN_140a38a00 /*GMS2 ToNpc*/((class Unk_BossObject*)(WorldService::GetInstance()->FindObjectById(m_entities[1].GetId()))));if(npc1!=0)return false;}
+  if(m_entities[0].GetVisible()){CNpc* npc0=((class CNpc*)FUN_140a38a00 /*GMS2 ToNpc*/((class Unk_BossObject*)(WorldService::GetInstance()->FindObjectById(m_entities[0].GetId()))));if(npc0!=0)return false;}
   if(m_entities[2].GetVisible())return false;
  }
  HideAllEntities();
@@ -410,7 +436,7 @@ bool UIUpperHpBar::TryShowEntity(UpperHpBarEntity& target){
 }
 MS2_REPLACE_METHOD(0x141B4D320, UIUpperHpBar, TryShowEntity, 660, 0xFDBB1952);
 // @0x141b4d5c0
-void UIUpperHpBar::HideAllEntities(){{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int>(i)];entity.SetVisible(false);}}}
+void UIUpperHpBar::HideAllEntities(){{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int /*GMS2 unsigned int*/>(i)];entity.SetVisible(false);}}}
 MS2_REPLACE_METHOD(0x141B4D5C0, UIUpperHpBar, HideAllEntities, 97, 0xA3A3684D);
 
 // @0x141b4d630

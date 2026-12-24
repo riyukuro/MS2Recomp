@@ -230,6 +230,30 @@ int IsMesoItemId(unsigned nItemId)
 {
     return nItemId >= 90000001 && nItemId <= 90000003;
 }
+
+// @gms 0x1402427f0 ?IsItem90000008@@YAHI@Z
+int IsItem90000008(unsigned nItemId)
+{
+    return nItemId == 90000008;
+}
+
+// @gms 0x140242810 ?IsItem90000009@@YAHI@Z
+int IsItem90000009(unsigned nItemId)
+{
+    return nItemId == 90000009;
+}
+
+// @gms 0x140242830 ?IsItem90000010@@YAHI@Z
+int IsItem90000010(unsigned nItemId)
+{
+    return nItemId == 90000010;
+}
+
+// @gms 0x140242850 ?IsItem90000019@@YAHI@Z
+int IsItem90000019(unsigned nItemId)
+{
+    return nItemId == 90000019;
+}
 #endif  // MS2_GMS2
 // @0x14028b960
 unsigned FUN_14028b960()
@@ -1222,6 +1246,41 @@ Unk_XmlElementList* FUN_14028f8d0(Unk_XmlElement* pParent)
     return pResult;
 }
 
+#ifdef MS2_GMS2
+class CLogString* GetLogString();
+template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
+
+// The <environment> element of an item file that fits the running service: the file must have an <ms2> root (a
+// missing one is logged with the file name), an element with another "locale" or a "feature" that is switched off is
+// passed over, and of the rest the one with the highest feature level counts.
+// @gms 0x140248210 ?FindEnvironmentElement@@YAPEAVTiXmlElement@@AEAVTiXmlDocument@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+TiXmlElement* FindEnvironmentElement(TiXmlDocument& doc, const CString& strPath)
+{
+    Unk_XmlNode* pRoot = ((class Unk_XmlNode*)(&doc))->FirstChild("ms2");
+    if (pRoot == 0)
+    {
+        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13,
+            L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
+        return 0;
+    }
+    TiXmlElement* pResult = 0;
+    for (Unk_XmlNode* pElem = pRoot->FirstChild("environment"); pElem; pElem = pElem->NextSibling("environment"))
+    {
+        CStringW strFeature;
+        CString strLocale;
+        XmlGetAttr((class TiXmlElement*)(pElem), "feature", strFeature);
+        XmlGetAttr((class TiXmlElement*)(pElem), "locale", strLocale);
+        bool bLocale = !strLocale.IsEmpty() && strLocale != TSingleton<CFeatureManager>::GetInstance()->GetLocaleName();
+        if (bLocale)
+            continue;
+        if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(strFeature))
+            continue;
+        pResult = TSingleton<CFeatureManager>::GetInstance()->SelectFeatureElement(pResult, (class TiXmlElement*)(pElem));
+    }
+    return pResult;
+}
+#endif  // MS2_GMS2
+
 // Shows a modal error box: caption + Format(fmt, nCode) + the suffix text.
 // @0x14028bfb0
 void FUN_14028bfb0(CString strCaption, CString strFormat, unsigned int nCode, CString strSuffix)
@@ -1537,7 +1596,6 @@ unsigned char IsValidItemTab(int nTab)
 // @0x1402905e0
 const std::string& CItemTabNameTable::GetTabName(int nTab)
 {
-#ifndef MS2_GMS2
     static std::string s_strEmpty;
     if (!IsValidItemTab(nTab))
     {
@@ -1545,9 +1603,6 @@ const std::string& CItemTabNameTable::GetTabName(int nTab)
         return s_strEmpty;
     }
     return m_arrNames[nTab][0];
-#else   // MS2_GMS2
-    return GetTabNameHere(nTab);
-#endif  // !MS2_GMS2
 }
 
 // @0x140291190
@@ -2003,11 +2058,11 @@ CString FUN_140249e60(int nGroup, const CString& strName)
 {
     CString strGroup;
     if (nGroup == 0)
-        strGroup += "constant";
+        strGroup = "constant";
     else if (nGroup == 1)
-        strGroup += "static";
+        strGroup = "static";
     else if (nGroup == 2)
-        strGroup += "random";
+        strGroup = "random";
     CString str;
     str.Format("%s_rate_%s", (const char*)strGroup, (const char*)strName);
     return str;
@@ -2019,11 +2074,11 @@ CString FUN_140249f30(int nGroup, const CString& strName)
 {
     CString strGroup;
     if (nGroup == 0)
-        strGroup += "constant";
+        strGroup = "constant";
     else if (nGroup == 1)
-        strGroup += "static";
+        strGroup = "static";
     else if (nGroup == 2)
-        strGroup += "random";
+        strGroup = "random";
     CString str;
     str.Format("%s_value_%s", (const char*)strGroup, (const char*)strName);
     return str;
@@ -2537,5 +2592,44 @@ MS2_REPLACE_METHOD(0x140299E30, Unk_BindHostPtr, AddRef, 38, 0x01C0B517);
 float RateToPercent(float fRate)
 {
     return fRate * 100.0f;
+}
+
+// The pet level from which the random option of a place counts. nCount is the number of random options of the pet. The last three
+// come at the levels 15, 30 and 50 and all in front of them at 10; with fewer than four options the first steps are left out.
+// With the feature PetEvolution01 every option counts from level 1.
+// @gms 0x14024a1a0 ?gms2_GetOptionLevel@@YAGHH@Z
+unsigned short gms2_GetOptionLevel(int nCount, int nIndex)
+{
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x102))
+        return 1;
+    if (nCount == 1)
+        return 50;
+    if (nCount == 2)
+        return nIndex == 0 ? 30 : 50;
+    if (nCount == 3)
+        return nIndex == 0 ? 10 : nIndex == 1 ? 30 : 50;
+    if ((unsigned)nCount > 3)
+    {
+        if ((unsigned)nIndex < (unsigned)(nCount - 3))
+            return 10;
+        if (nIndex == nCount - 3)
+            return 15;
+        if (nIndex == nCount - 2)
+            return 30;
+        if (nIndex == nCount - 1)
+            return 50;
+    }
+    return 1;
+}
+
+// Only in the global client: place of an equipment slot name in the list, counted from 0; -1 for an unknown name.
+// @gms 0x140245ae0 ?FindEquipSlotIndex@@YAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int FindEquipSlotIndex(CString strSlot)
+{
+    static const char* const s_aszSlots[] = {"HR", "FA", "FD", "LH", "RH", "CP", "MT", "CL", "PA", "GL", "SH", "FH", "EY", "EA", "PD", "RI", "BE", "ER"};
+    for (int i = 0; i < _countof(s_aszSlots); i++)
+        if (strSlot.Compare(s_aszSlots[i]) == 0)
+            return i;
+    return -1;
 }
 #endif  // MS2_GMS2

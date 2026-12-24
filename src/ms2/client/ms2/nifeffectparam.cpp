@@ -2251,8 +2251,10 @@ void CNifLoadingService::ApplyWeights(CString strNifPath, NiAVObject* pkRoot)
         TiXmlDocument kDoc;
         m_mapWeightDoc[strXml] = kDoc;
         pDoc = &m_mapWeightDoc[strXml];
+#ifndef MS2_GMS2
         if (GetFileSystem()->FileExists(std::string(strXml)) == 0)
             return;
+#endif  // !MS2_GMS2
         if (GetFileSystem()->LoadXmlFile(pDoc, strXml, 0, true, false) == 0)
             return;
     }
@@ -2329,7 +2331,7 @@ CCachedNifPtr CNifLoadingService::CreateCachedNif(CString strPath, int nClass, b
     NiStream* pStream = TSingleton<CNiStreamLoadThread>::GetInstance()->Get(CString(strPath));
     if (pStream == 0)
     {
-        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"nif \xd30c\xc77c\xc744 \xc77d\xc744 \xc218 \xc5c6\xc2b5\xb2c8\xb2e4" L"CreateCachedNif Stream[{0}]", strPath);
+        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"nif \xd30c\xc77c\xc744 \xc77d\xc744 \xc218 \xc5c6\xc2b5\xb2c8\xb2e4" L"CreateCachedNif Stream[{0}]" /*GMS2 "[{0}]"*/, strPath);
         return 0;
     }
     CCachedNifPtr spEntry = EE_NEW CCachedNif;
@@ -2339,7 +2341,7 @@ CCachedNifPtr CNifLoadingService::CreateCachedNif(CString strPath, int nClass, b
     spEntry->m_nClass = nClass;
     if ((spEntry->m_spData).operator NiAVObject*() == 0)
     {
-        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"nif \xd30c\xc77c\xc744 \xc77d\xc744 \xc218 \xc5c6\xc2b5\xb2c8\xb2e4" L"CreateCachedNif Object[{0}] GetObjectAt()", strPath);
+        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"nif \xd30c\xc77c\xc744 \xc77d\xc744 \xc218 \xc5c6\xc2b5\xb2c8\xb2e4" L"CreateCachedNif Object[{0}] GetObjectAt()" /*GMS2 "[{0}] GetObjectAt()"*/, strPath);
         delete pStream;
         return 0;
     }

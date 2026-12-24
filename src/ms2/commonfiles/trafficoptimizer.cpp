@@ -13,6 +13,10 @@
 #include "hook/ms2hook.h"
 #include <algorithm>
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 class PCBase   // C3: member view for 0x14166c930
 {
 public:

@@ -857,8 +857,8 @@ UIGameMenuDialog::UIGameMenuDialog()
     : m_bPetUpdate(false)
 {
     m_bFlag258 = false;
-    m_bFlag259 = false;
 #ifndef MS2_GMS2
+    m_bFlag259 = false;
     m_bFlag25a = false;
 #endif  // !MS2_GMS2
     m_nDirty = 0;
@@ -1186,11 +1186,17 @@ void UIGameMenuDialog::vfunc_oa0_29()
 }
 
 // @0x141937d70
-void UIGameMenuDialog::vfunc_oa0_9(unsigned short)
+void UIGameMenuDialog::vfunc_oa0_9(unsigned short /*GMS2 short nLevel*/)
 {
     FUN_141938850();
     FUN_141938ae0(0x4f18, 0);
     UpdateQuestMenu();
+
+#ifdef MS2_GMS2
+    // the entry of the daily missions appears with this level: build the menu again
+    if (nLevel == *((Client::Constants*)TSingleton<Client::Constants>::GetInstance())->DailyMissionRequireLevel.Get())
+        m_nDirty = 1;
+#endif  // MS2_GMS2
 }
 
 // @0x141937dd0
@@ -1591,8 +1597,10 @@ void UIGameMenuDialog::RefreshMenu()
     FUN_141938ae0(0x4f33, 0);
     FUN_141938ae0(0x4f59, 0);
     FUN_1419391c0();
+#ifndef MS2_GMS2
     SetNotifyRedCircle16(m_bFlag259);
     SetNotifyRedCircle7(m_bFlag25a);
+#endif  // !MS2_GMS2
     FUN_141939620();
     SendPremiumClubMode1();
     UpdateEventPopups();
@@ -1613,7 +1621,7 @@ void UIGameMenuDialog::RefreshMenu()
 }
 
 // @0x141939cf0
-void UIGameMenuDialog::ModifyMenuEntity(int nId)
+void /*GMS2 __declspec(noinline) void*/ UIGameMenuDialog::ModifyMenuEntity(int nId)
 {
     if (((MS2Ptr<AScript>*)(void*)(&m_30))->IsNull())
         return;
@@ -1669,6 +1677,10 @@ void UIGameMenuDialog::OnNotifyGameEventChanged(NotifyObject* pNotify)
 // @0x14193a0f0
 void UIGameMenuDialog::OnNotifySurvivalState(NotifyObject*)
 {
+
+#ifdef MS2_GMS2
+    ModifyMenuEntity(0x38);     // the Maple Survival entry
+#endif  // MS2_GMS2
     FUN_14193a120();
 }
 
@@ -1869,6 +1881,12 @@ void UIGameMenuDialog::FUN_14193b320(GameEventVariable*)
 // @0x14193b360
 void UIGameMenuDialog::UpdateQuestMenu()
 {
+
+#ifdef MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(((WorldService*)(WorldService::GetInstance()))->GetFieldId(), false);
+    if (spField.get() && spField->IsSurvivalField())
+        return;
+#endif  // MS2_GMS2
     if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xa8))
         return;
     if (((MS2Ptr<AScript>*)(void*)(&m_30))->IsNull())
@@ -2377,23 +2395,21 @@ void UIGameMenuDialog::ToggleSurvivalDialog()
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4f6c);
         return;
     }
-    if (TSingleton<CSurvivalTable>::GetInstance()->IsOpen()) {
-        if (((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xb0))
-            TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4f7a);
-        else
-            TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4f6c);
+    if (!TSingleton<CSurvivalTable>::GetInstance()->IsOpen()) {
+        SurvivalOpenTime time = TSingleton<CSurvivalTable>::GetInstance()->GetOpenTime();
+        if (time.m_tStart == CMsTime(0) || time.m_tEnd == CMsTime(0)) {
+            ShowSystemNotice(GetStringCommonByKey(L"s_maple_survival_game_menu_no_next_period"), 1, 1);
+            return;
+        }
+        CMsTime tStart(time.m_tStart);
+        CMsTime tEnd(time.m_tEnd);
+        ShowSystemNotice(FUN_14028dfa0(CStringW(L"s_maple_survival_game_menu_next_period"),
+                                       tStart.GetYear(), tStart.GetMonth(), tStart.GetDay(), tStart.GetHour(), tStart.GetMinute(), tStart.GetSecond(),
+                                       tEnd.GetYear(), tEnd.GetMonth(), tEnd.GetDay(), tEnd.GetHour(), tEnd.GetMinute(), tEnd.GetSecond()), 1, 1);
         return;
     }
-    SurvivalOpenTime time = TSingleton<CSurvivalTable>::GetInstance()->GetOpenTime();
-    if (time.m_tStart == CMsTime(0) || time.m_tEnd == CMsTime(0)) {
-        ShowSystemNotice(GetStringCommonByKey(L"s_maple_survival_game_menu_no_next_period"), 1, 1);
-        return;
-    }
-    CMsTime tStart(time.m_tStart);
-    CMsTime tEnd(time.m_tEnd);
-    ShowSystemNotice(FUN_14028dfa0(CStringW(L"s_maple_survival_game_menu_next_period"),
-                                   tStart.GetYear(), tStart.GetMonth(), tStart.GetDay(), tStart.GetHour(), tStart.GetMinute(), tStart.GetSecond(),
-                                   tEnd.GetYear(), tEnd.GetMonth(), tEnd.GetDay(), tEnd.GetHour(), tEnd.GetMinute(), tEnd.GetSecond()), 1, 1);
+    TSingleton<CUIService>::GetInstance()->OpenDialog(
+        (eUIClassID)(((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xb0) ? 0x4f7a : 0x4f6c));
 }
 
 // @gms 0x140d4dc50 ?ToggleCashMarketDialog@UIGameMenuDialog@@QEAAXXZ

@@ -254,10 +254,18 @@ bool CImageHttpClient::BuildTemporaryKey(CByteBuffer& data, const std::string& s
     return true;
 }
 
+#ifdef MS2_GMS2
+static std::wstring s_strImageUrl(L"https://test-api-maplestory2.nexon.co.jp/ingame/image");
+#endif  // MS2_GMS2
+
 // @0x140512100
 std::wstring CImageHttpClient::GetUrl()
 {
+#ifndef MS2_GMS2
     return std::wstring(L"");
+#else   // MS2_GMS2
+    return s_strImageUrl;
+#endif  // !MS2_GMS2
 }
 
 // @0x140512150

@@ -64,7 +64,7 @@ private:
     int m_nDialogWidth;                                             // +0x198
     int m_nDialogHeight;                                            // +0x19c
     MS2Ptr<ASUIComponent> m_spTarget;                               // +0x1a0 "m_renderTarget"
-    Unk_AasImagePtr m_spImage;                                      // +0x1b0 the page image
+    Unk_AasImagePtr /*GMS2 MS2Ptr<class ASLoader>*/ m_spImage;                                      // +0x1b0 the page image
     CString m_strPage;                                              // +0x1c0 the page url
     int m_nExitOnClose;                                             // +0x1c8 1: closing the notice quits the game
 };

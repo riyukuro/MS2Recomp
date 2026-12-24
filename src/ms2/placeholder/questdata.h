@@ -82,7 +82,7 @@ public:
 #ifndef MS2_GMS2
     bool Load(TiXmlElement* pElem);      // XML loader (<quest> element)
 #else   // MS2_GMS2
-    bool Load(TiXmlElement* pElem, int bEnabled);      // expanded in LoadQuestFile
+    bool Load(TiXmlElement* pElem, int bEnabled, const CString& strFile);      // expanded in LoadQuestFile
 #endif  // !MS2_GMS2
 #ifndef MS2_GMS2
     int m_id, m_type, m_20, m_level, m_28;

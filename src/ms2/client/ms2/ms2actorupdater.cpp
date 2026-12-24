@@ -90,6 +90,7 @@ void MS2ActorUpdater::FUN_1414a85d0(float fInterval)
 {
     int nMode = WorldService::GetInstance()->FUN_141bdb5c0();
     float fDuration = 0.0f;
+#ifndef MS2_GMS2
     switch (nMode)
     {
     case 0:
@@ -104,6 +105,13 @@ void MS2ActorUpdater::FUN_1414a85d0(float fInterval)
     default:
         MS2_ASSERT_AT(0x31, FALSE);
     }
+#else   // MS2_GMS2
+    // The global client has no mode 2: every other mode gives a duration of zero.
+    if (nMode == 0)
+        fDuration = GetDistA();
+    else if (nMode == 1)
+        fDuration = GetDistB();
+#endif  // !MS2_GMS2
     egf::EntityPtr spEntity(TSingleton<EntityWorldManager>::GetInstance()->FindEntity(m_kId));
     m_pGate->FUN_14176f500(spEntity, fInterval, fDuration);
 }

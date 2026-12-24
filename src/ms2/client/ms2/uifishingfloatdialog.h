@@ -35,6 +35,10 @@ public:
     void StartSound(int nSound);                                 // start sound loop 0..2
     void StopSound(int nSound);                                 // stop sound loop 0..2
 
+#ifdef MS2_GMS2
+    __forceinline void StartSoundHere(int nSound);              // the body of StartSound, expanded where the image has it
+#endif  // MS2_GMS2
+
 private:
     MS2_LAYOUT_FRIEND;
     int m_178;                          // +0x178 fish size

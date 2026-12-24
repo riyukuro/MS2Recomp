@@ -29,17 +29,21 @@ extern NiRenderer* GetNiRenderer();                      // NiRenderer::GetRende
 MS2RenderContext::MS2RenderContext(ecr::RenderService* pRenderService, Ni3DRenderView* pRenderView)
     : ecr::RenderContext(pRenderService, pRenderView)
 {
+#ifndef MS2_GMS2
     m_bRecode = 0;
     m_pCopySurface = 0;
     m_pFrameMemory = 0;
     m_pInfoMemory = 0;
     m_nSerial = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1414dac50
 MS2RenderContext::~MS2RenderContext()
 {
+#ifndef MS2_GMS2
     ReleaseRecodeSurface();
+#endif  // !MS2_GMS2
 }
 
 // @0x1414daca0
@@ -92,11 +96,14 @@ void MS2RenderContext::Draw(efd::Float32 currentTime)
         RaisePostDrawEvent(pSurface);
     }
     pkRenderer->EndFrame();
+#ifndef MS2_GMS2
     CaptureRecodeFrame();
+#endif  // !MS2_GMS2
     pkRenderer->DisplayFrame();
 }
 MS2_REPLACE_METHOD(0x1414DACA0, MS2RenderContext, Draw, 747, 0x3E082227);
 
+#ifndef MS2_GMS2
 // @0x1414dafa0
 int MS2RenderContext::CreateRecodeSurface()
 {
@@ -106,9 +113,7 @@ int MS2RenderContext::CreateRecodeSurface()
     m_pInfoMemory = new Unk_SharedMemory("MS2SurfaceInfo", 0x444);
     if (!m_pInfoMemory->IsValid()) {
         if (((class Unk_RenderLog*)GetLogString()) != 0) {
-#ifndef MS2_GMS2
             Unk_AdditionalLog((class CLogString*)(((class Unk_RenderLog*)GetLogString())), 0xb, 0x15, L"MS2RenderContext::CreateRecodeSurface CSharedMemory false");
-#endif  // !MS2_GMS2
         }
         return 0;
     }
@@ -148,9 +153,7 @@ int MS2RenderContext::CreateRecodeSurface()
             }
             if (pDevice->CreateOffscreenPlainSurface(nWidth, nHeight, D3DFMT_X8R8G8B8, D3DPOOL_SYSTEMMEM, &m_pCopySurface, 0) != 0) {
                 if (((class Unk_RenderLog*)GetLogString()) != 0) {
-#ifndef MS2_GMS2
                     Unk_AdditionalLog((class CLogString*)(((class Unk_RenderLog*)GetLogString())), 0xb, 0x15, L"MS2RenderContext::CreateRecodeSurface copySurface false");
-#endif  // !MS2_GMS2
                 }
                 return 0;
             }
@@ -160,9 +163,7 @@ int MS2RenderContext::CreateRecodeSurface()
             m_pFrameMemory = new Unk_SharedMemory(pInfo->m_szFrameName, pInfo->m_nFrameSize << 1);
             if (!m_pFrameMemory->IsValid()) {
                 if (((class Unk_RenderLog*)GetLogString()) != 0) {
-#ifndef MS2_GMS2
                     Unk_AdditionalLog((class CLogString*)(((class Unk_RenderLog*)GetLogString())), 0xb, 0x15, L"MS2RenderContext::CreateRecodeSurface CSharedMemory false 2");
-#endif  // !MS2_GMS2
                 }
                 return 0;
             }
@@ -276,6 +277,7 @@ void MS2RenderContext::CaptureRecodeFrame()
     MarkRecodeFrameReady(index);
 }
 MS2_REPLACE_METHOD(0x1414DB8A0, MS2RenderContext, CaptureRecodeFrame, 501, 0xADFD84AF);
+#endif  // !MS2_GMS2
 
 // hk1 2026-10-20: hooks for the remaining recovered functions (work/hk1/report.md)
 

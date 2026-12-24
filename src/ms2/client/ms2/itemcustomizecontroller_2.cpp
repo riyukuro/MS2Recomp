@@ -39,9 +39,38 @@
 class Unk_ItemDataX
 {
 public:
-    char m_pad[0x290];
+    char m_pad[0x290 /*GMS2 0x690*/];
     CStringW m_strClass;
 };
+
+#ifdef MS2_GMS2
+// The assignment without the temporary copy.
+template <> inline ItemInfoSlotSlotFn& ItemInfoSlotSlotFn::operator=(const ItemInfoSlotSlotFn& o)
+{
+    if (this == &o)
+        return *this;
+    if (m_pImpl)
+        delete m_pImpl;
+    if (o.m_pImpl == 0)
+        m_pImpl = 0;
+    else
+        m_pImpl = o.m_pImpl->vfunc_1();
+    return *this;
+}
+
+template <> inline ItemInfoSlotTipFn& ItemInfoSlotTipFn::operator=(const ItemInfoSlotTipFn& o)
+{
+    if (this == &o)
+        return *this;
+    if (m_pImpl)
+        delete m_pImpl;
+    if (o.m_pImpl == 0)
+        m_pImpl = 0;
+    else
+        m_pImpl = o.m_pImpl->vfunc_1();
+    return *this;
+}
+#endif  // MS2_GMS2
 
 // Game context: FUN_141bd0cc0 returns the local player (the tooltip owner).
 

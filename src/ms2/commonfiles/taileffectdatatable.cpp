@@ -70,8 +70,10 @@ bool CTailEffectDataTable::Load()
 // @0x1408537c0
 CTailEffectDataTable::DataPtr CTailEffectDataTable::GetData(int nId)
 {
+#ifndef MS2_GMS2
     if (FUN_1401d1320(&m_cache) != 0)
         Load();
+#endif  // !MS2_GMS2
     DataPtr data;
     if (!m_map.Lookup(nId, data))
         return DataPtr(0);

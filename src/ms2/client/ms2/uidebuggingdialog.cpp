@@ -303,7 +303,7 @@ void UIDebuggingDialog::vfunc_72()
             FUN_141286050("m_aniSpeedCondition", FUN_14016a730(pNpc->FUN_1416713e0(), 0));
             FUN_141286050("m_aniSpeedExpression", FUN_14016a730(pNpc->FUN_141671430(), 0));
             CStringW strMoveSpeed;
-            strMoveSpeed.Format(L"%.1f/%.1f", (double)pNpc->vfunc_95(), (double)FromPercent(pNpc->GetNpcData()->m_fRunSpeed));
+            strMoveSpeed.Format(L"%.1f/%.1f", (double)pNpc->vfunc_95(), (double)FromPercent /*GMS2 float*/(pNpc->GetNpcData()->m_fRunSpeed));
             FUN_141286050("m_moveSpeedS", strMoveSpeed);
             MS2Ptr<CNpcData> spData = pNpc->GetNpcData();
             if (spData.get() != 0)
@@ -320,13 +320,22 @@ void UIDebuggingDialog::vfunc_72()
                     }
                 }
                 CStringW strPercent;
+#ifndef MS2_GMS2
                 strPercent.Format(L"%.1f%%", (double)(pNpc->vfunc_95() / fBase));
+#else   // MS2_GMS2
+                strPercent.Format(L"%.1f%%", (double)(pNpc->vfunc_95() / fBase * 100.0f));
+#endif  // !MS2_GMS2
                 FUN_141286050("m_moveSpeedPercent", strPercent);
                 strPercent.Format(L"%.1f%%", (double)(pNpc->FUN_1416713c0() * 100.0f));
                 FUN_141286050("m_aniSpeedPercent", strPercent);
                 strPercent.Format(L"%.1f", (double)spData->m_model.m_fAniSpeed);
                 FUN_141286050("m_aniSpeed", strPercent);
+#ifndef MS2_GMS2
                 FUN_141286050("m_aniSpeedFix", L"false");
+#else   // MS2_GMS2
+                strPercent.Format(L"%s", spData->m_model.m_bAniSpeedFix ? L"true" : L"false");
+                FUN_141286050("m_aniSpeedFix", strPercent);
+#endif  // !MS2_GMS2
             }
             bClear = 0;
             m_bClear = 0;

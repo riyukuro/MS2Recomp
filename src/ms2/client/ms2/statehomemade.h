@@ -38,15 +38,15 @@ public:
     efd::utf8string GetActionAnimation();                        // the action animation of m_n10
     void FillCastingInfo(Unk_HmCastInfo* pInfo);              // fill the casting bar request
     int HasCubeInReach(int nMode);                           // a homemade cube is in reach
+#ifndef MS2_GMS2
     void SendFunctionCubeMode4();                                   // send the cubes in reach (kind 4)
     void SendFunctionCubeMode5();                                   // send the cubes that may be used (kind 5)
+#endif  // !MS2_GMS2
 
     int m_n48;                                              // +0x48 casting finished
     MS2Ptr<StateHomemadeData> m_spHarvest;                  // +0x50 the data of the running harvest
 #ifndef MS2_GMS2
     std::vector<MS2Ptr<CHomemadeCubeObject> > m_aCubes;     // +0x60 homemade cubes in reach
-#else   // MS2_GMS2
-    static std::vector<MS2Ptr<CHomemadeCubeObject> > m_aCubes;   // not a member in GMS2
 #endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(StateHomemade, 0x78);

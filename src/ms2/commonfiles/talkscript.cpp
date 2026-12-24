@@ -868,8 +868,11 @@ void LoadNpcTalks(int nNpcId)
         return;
     }
     CachePtr cache(0);
+    if (Unk_LockGuard guard = s_lock)
     {
-        Unk_CriticalSectionLock lock(s_lock, 1);
+    }
+    else
+    {
         if (!s_npcFiles.Lookup(nNpcId, cache))
         {
             cache = new CCacheData();
@@ -896,8 +899,10 @@ void LoadNpcTalks(int nNpcId)
             FUN_140859160(node, script);
             talks->Add(script);
         }
-        Unk_CriticalSectionLock lock(s_lock, 1);
-        if (talks->GetCount() > 0)
+        if (Unk_LockGuard guard = s_lock)
+        {
+        }
+        else if (talks->GetCount() > 0)
             s_npcTalks.SetAt(nNpcId, talks);
     }
     {
@@ -913,8 +918,10 @@ void LoadNpcTalks(int nNpcId)
             FUN_140859320(node, script);
             monologues->Add(script);
         }
-        Unk_CriticalSectionLock lock(s_lock, 1);
-        if (monologues->GetCount() > 0)
+        if (Unk_LockGuard guard = s_lock)
+        {
+        }
+        else if (monologues->GetCount() > 0)
             s_npcAlt.SetAt(nNpcId, monologues);
     }
 
@@ -923,7 +930,7 @@ void LoadNpcTalks(int nNpcId)
     {
         Unk_ElemArray nodes;
         FUN_14028faa0((struct Unk_XmlElement*)root, kinds[k], "id", (std::vector<struct Unk_XmlElement*>&)nodes);
-        if (nodes.size() != 0)
+        if (nodes.size() > 0)
         {
             Unk_ScriptXmlNode* node = (Unk_ScriptXmlNode*)nodes[0];
             TalkPtr script(new CTalkScript());
@@ -931,8 +938,11 @@ void LoadNpcTalks(int nNpcId)
             XmlGetAttr((class TiXmlElement*)(node), "id", script->m_id);
             XmlGetAttr((class TiXmlElement*)(node), "tag", script->m_tag);
             FUN_140859160(node, script);
-            Unk_CriticalSectionLock lock(s_lock, 1);
-            s_pick[k].SetAt(nNpcId, script);
+            if (Unk_LockGuard guard = s_lock)
+            {
+            }
+            else
+                s_pick[k].SetAt(nNpcId, script);
         }
     }
 }

@@ -48,7 +48,16 @@ private:
 MS2_CHECK_SIZE(CSpecialEffectFunctionManager, 0x50);
 MS2_CHECK_OFFSET(CSpecialEffectFunctionManager, m_map, 0x08);
 
-inline CSpecialEffectFunctionManager::FunctionPtr CSpecialEffectFunctionManager::Find(unsigned int nId)
+#ifdef MS2_GMS2
+// A unit whose functions call it in the image gets the SKIP macro (unitdefs.tsv).
+#ifdef MS2_GMS2_SKIP_CSpecialEffectFunctionManager__Find
+#define MS2_GMS2_FIND_INLINE __declspec(noinline) inline
+#else
+#define MS2_GMS2_FIND_INLINE inline
+#endif
+#endif  // MS2_GMS2
+
+inline /*GMS2 MS2_GMS2_FIND_INLINE*/ CSpecialEffectFunctionManager::FunctionPtr CSpecialEffectFunctionManager::Find(unsigned int nId)
 {
     FunctionPtr pFunction(0);
     m_map.Lookup(nId, pFunction);

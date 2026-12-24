@@ -9,6 +9,11 @@
 #include "ms2/placeholder/classobject.h"
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
+
+#ifdef MS2_GMS2
+#include <egf/Entity.h>
+class Unk_SSGNpc : public egf::Entity {};                  // the npc class, for its counted references
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 

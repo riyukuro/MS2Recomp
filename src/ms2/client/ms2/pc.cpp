@@ -463,7 +463,7 @@ class Unk_PCDialog4e8a
 public:
     // @0x141667f70
     CStringW FUN_141667f70() { return m_str178; }
-    unsigned char unknown0[0x178];
+    unsigned char unknown0[0x178 /*GMS2 0x170*/];
     CStringW m_str178;
 };
 class UIObserveDialog;
@@ -683,17 +683,21 @@ PC::PC()
       m_n10f8(0), m_n10fc(0), m_n1140(0), m_n1148(0), m_n114c(0), m_f1180(1.0f), m_n1184(0), m_n1188(0), m_n1190(0),
       m_n1198(0), m_n119c(0), m_n11a0(0), m_spItem11b8(0), m_n11c8(0), m_n11cc(0), m_n11d0(0), m_spCouple11d8(0),
       m_n11e8(0), m_n11f0(0), m_n11f4(0), m_n11f8(0), m_n1200(0), m_b1204(0), m_n1208(0), m_n120c(0), m_n1220(0),
+#ifndef MS2_GMS2
       m_b1224(false), m_spInteractMode(0), m_mapTail1280(17, .75f, .25f, 2.25f, 10), m_sp12d8(0)
+#else   // MS2_GMS2
+      m_spInteractMode(0), m_mapTail1280(17, .75f, .25f, 2.25f, 10), m_sp12d8(0)
+#endif  // !MS2_GMS2
 {
     m_str1028 = "";
     m_strNameDC8 = "";
     m_strDD0 = "";
     m_unk_180.m_z = 3.5f;
     m_unk_180.m_y = 1.2f;
-    m_unk_180.m_w = 3.5f;
+    m_unk_180.m_w /*GMS2 m_gms180*/ = 3.5f;
     m_unk_190.m_z = 3.5f;
     m_unk_190.m_y = 1.2f;
-    m_unk_190.m_w = 3.5f;
+    m_unk_190.m_w /*GMS2 m_gms194*/ = 3.5f;
     m_bD40 = true;
     m_colorD98[0] = NiColor(1.0f, 0.925490201f, 0.866666675f);
     m_colorD98[1] = NiColor(0.929411769f, 0.435294122f, 0.341176480f);
@@ -860,6 +864,9 @@ void PC::vfunc_9(void* p)
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/kfmhandlelist_gms2.h"
+#include "ms2/placeholder/cmainsystem.h"
+#include "ms2/client/ms2/camera.h"
+#include "ms2/client/ms2/cameramode.h"
 #endif  // MS2_GMS2
 
 // @0x141651370
@@ -2448,6 +2455,114 @@ unsigned PC::IsVip()
 // @0x141662e30
 void PC::FUN_141662e30(int n) { m_n1220 = n; }
 
+#ifdef MS2_GMS2
+float NormalizeAngle(float fDegrees);                        // wrap degrees into [-180, 180]
+void FUN_140291bc0(struct Unk_CommonVec3*);
+
+// @gms 0x140b9f530 ?TurnTowardTargetYaw@PC@@UEAAXM@Z
+void PC::TurnTowardTargetYaw(float fTime)
+{
+    CGuideObject* pCubeGuide = 0;
+    if (m_spGuide1228[0] != 0 && m_spGuide1228[0]->TypeCast(0x6200050, (void**)&pCubeGuide) && pCubeGuide != 0)
+    {
+        // placing cubes: ease into the target angle
+        m_f934 = NormalizeAngle(m_f934);
+        NiPoint3 kRot = vfunc_20();
+        float fDiff = NormalizeAngle(m_f934 - kRot.z);
+        float fLeft = fabsf(fDiff);
+        float fSpeed = std::min(fLeft * 10.0f, GetTurnSpeed());
+        if (fDiff <= 0.0f)
+            fSpeed = fDiff < 0.0f ? -fSpeed : 0.0f;
+        float fStep = fSpeed * fTime;
+        kRot.z = fLeft < fabsf(fStep) ? m_f934 : kRot.z + fStep;
+        kRot.z = NormalizeAngle(kRot.z);
+        FUN_140291bc0((struct Unk_CommonVec3*)&kRot);
+        vfunc_21(kRot);
+        return;
+    }
+    PCBase::TurnTowardTargetYaw(fTime);
+}
+
+// @gms 0x140b9ac50 ?FUN_14166dad0@PC@@UEAAMAEBVPoint3@efd@@0@Z
+float PC::FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir)
+{
+    switch (m_unk_c00)
+    {
+    case 9:
+    case 10:
+        // the character faces where the camera looks
+        return atan2f(kDir.y, kDir.x) * 57.29578f;
+    case 0xe:
+        // left and right turn the character 100 degrees a second
+        if (kLook.x != 0.0f)
+        {
+            float fTime = TSingleton<CMainSystem>::GetInstance()->GetLastGameTimeDelta();
+            fTime = std::min(std::max(fTime, 0.0f), 1.0f / 15.0f);
+            return fTime * 100.0f * kLook.x + m_f934;
+        }
+        return m_f934;
+    }
+    return PCBase::FUN_14166dad0(kLook, kDir);
+}
+
+// Takes the worn items of a slot (outfit and gear) out of the picture or puts them back. Items with doNotSkipRender stay.
+// @gms 0x140ba9240 ?SetSlotUndrawn@PC@@QEAAX_NH@Z
+void PC::SetSlotUndrawn(bool bHide, int nSlot)
+{
+    for (int nLayer = 1; nLayer >= 0; nLayer--)
+    {
+        MS2Ptr<CEquipItem> spEquip = reinterpret_cast<CEquipment*>(&m_kEquipDE0)->GetItemAt(nSlot, nLayer);
+        if (spEquip.get() == 0 || spEquip->GetItemData() == 0 || spEquip->GetItemData()->property.doNotSkipRender)
+            continue;
+        int bChanged = bHide ? spEquip->AddTag("ExceptRender") : spEquip->RemoveTag("ExceptRender");
+        if (bChanged)
+            spEquip->FUN_1411dd280();
+    }
+}
+
+// Leaves out what the camera cannot see: earrings from far away, and the face, its decoration and the eyewear while the
+// camera stands right behind the character. Nothing in the image calls the slot.
+// @gms 0x140ba9030 ?gms_vfunc_157@PC@@UEAAXXZ
+void PC::gms_vfunc_157()
+{
+    SetSlotUndrawn(m_unk_c0 > 1500.0f, 0xe);
+
+    efd::Point3 kForward = GetForwardDirection();
+    efd::Point3 kPos = vfunc_18();
+    float fYaw = DirectionToYawDegrees(kForward);
+    CCameraMode* pMode = TSingleton<CameraMgr>::GetInstance()->GetMode();
+    efd::Point3 kCamera = pMode ? pMode->FUN_1409f2540() : efd::Point3::ZERO;
+    float fDiff = fYaw - DirectionToYawDegrees(kPos - kCamera);
+    float fUp = kForward.x * efd::Point3::UNIT_Z.x + kForward.y * efd::Point3::UNIT_Z.y + kForward.z * efd::Point3::UNIT_Z.z;
+    bool bBehind = fabsf(fDiff) < 16.0f;
+    // a character that looks up shows its face
+    if (bBehind && fUp > 0.0f)
+        bBehind = CCapRotationController::SafeAcos(fUp) * 57.29578f >= 90.0f;
+    SetSlotUndrawn(bBehind, 0xd);
+    SetSlotUndrawn(bBehind, 0xc);
+    SetSlotUndrawn(bBehind, 2);
+}
+
+// @gms 0x140b9ab10 ?CalcMoveDirection@PC@@UEAA?AVPoint3@efd@@V23@PEAM@Z
+efd::Point3 PC::CalcMoveDirection(efd::Point3 kDir, float* pYaw)
+{
+    efd::Point3 kRet = efd::Point3::ZERO;
+    if (kDir != efd::Point3::ZERO)
+    {
+        efd::Point3 kSide;
+        efd::Point3 kFront;
+        vfunc_67(&kSide, &kFront);
+        if (m_unk_c00 == 0xe)
+            kRet = kDir.y * kSide;
+        else
+            kRet = kDir.y * kSide + kDir.x * kFront;
+        kRet.Unitize();
+        *pYaw = UpdateTargetYaw(kDir, kFront);
+    }
+    return kRet;
+}
+#endif  // MS2_GMS2
+
 // @0x141662e50
 bool PC::vfunc_146()
 {
@@ -2738,10 +2853,14 @@ MS2Ptr<Unk_HsInfo> PC::GetHideAndSeekInfo() { return reinterpret_cast<const MS2P
 MS2Ptr<Unk_PCWaterGunInfo> PC::GetWaterGunInfo() { return reinterpret_cast<const MS2Ptr<Unk_PCWaterGunInfo>&>(m_spWaterGun1260); }
 
 // @0x1416642a0
+#ifndef MS2_GMS2
 bool PC::FUN_1416642a0() { return m_b1224; }
+#endif  // !MS2_GMS2
 
 // @0x1416642c0
+#ifndef MS2_GMS2
 void PC::FUN_1416642c0(bool b) { m_b1224 = b; }
+#endif  // !MS2_GMS2
 
 // @0x141657c80
 void PC::FUN_141657c80(bool bEnable)
@@ -3390,7 +3509,7 @@ int PC::vfunc_69()
         if (aParts.GetCount() > 0)
             return spEquip->GetItemData()->GetItemId();
     }
-    int nItemId = CItemDefaultData::FUN_140583f00(GetGender());
+    int nItemId = CItemDefaultData::FUN_140583f00 /*GMS2 GetBaseFace*/(GetGender());
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (!spData)
         return 0;
@@ -4564,7 +4683,7 @@ void PC::vfunc_126(MS2Ptr<Unk_PCArg125> spInfo, int nLayer)
         pMap->SetAt(nSlot, spItem->Clone());
         if (!CanUseItem(spItem.get()))
             continue;
-        if (!bWorn /*GMS2 nLayer != 0*/ || !spItem->FUN_140528980())
+        if (!bWorn /*GMS2 (nLayer == 0)*/ || !spItem->FUN_140528980())
             continue;
         MS2Ptr<CItemData> spData(spItem->GetData());
         if (spData == 0)

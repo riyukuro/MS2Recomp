@@ -164,7 +164,7 @@ int LoadItemOptionSkillTier()
         s_spCache.get()->SetPath(CString(strPath));
         if (s_tierIds.IsEmpty())
         {
-            for (unsigned nTier = 0; nTier < 0xcf; nTier++)
+            for (unsigned nTier = 0; nTier < 0xcf /*GMS2 0xb4*/; nTier++)
             {
                 if (IsSkillLevelUpTier(nTier) == 0)
                     continue;

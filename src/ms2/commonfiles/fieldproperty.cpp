@@ -253,6 +253,7 @@ int FieldPropertyWeather::vfunc_3() { return 7; }
 int GetWeather(FieldPropertyWeather* p) { return p->m_nWeather; }
 
 // @0x140381510
+#ifndef MS2_GMS2
 FieldPropertyAmbientLight::FieldPropertyAmbientLight() { m_bFlag = false; m_fValue = 0; }
 
 // @0x140381580
@@ -262,14 +263,23 @@ FieldPropertyAmbientLight::FieldPropertyAmbientLight(const Unk_Rgb3b& color, boo
     m_bFlag = bFlag;
     m_fValue = fValue;
 }
+#else   // MS2_GMS2
+// The global client's light properties only hold their colours: no fade.
+FieldPropertyAmbientLight::FieldPropertyAmbientLight() {}
+
+// @gms 0x1402a27f0 ??0FieldPropertyAmbientLight@@QEAA@AEBVUnk_Rgb3b@@@Z
+FieldPropertyAmbientLight::FieldPropertyAmbientLight(const Unk_Rgb3b& color) : m_color(color) {}
+#endif  // !MS2_GMS2
 
 // @0x140381600
 void FieldPropertyAmbientLight::vfunc_1(Unk_PktOut* out)
 {
     FieldProperty::vfunc_1(out);
     *(COutputStream *)out << m_color;
+#ifndef MS2_GMS2
     FUN_14070f820(*(COutputStream *)out, m_bFlag);
     WriteFloat(*(COutputStream *)out, m_fValue);
+#endif  // !MS2_GMS2
 }
 
 // @0x140381670
@@ -277,13 +287,16 @@ void FieldPropertyAmbientLight::vfunc_2(Unk_PktIn* in)
 {
     FieldProperty::vfunc_2(in);
     *(CInputStream *)(&in->m_stream) >> m_color;
+#ifndef MS2_GMS2
     ((class Unk_OSInput*)(struct Unk_PktStream*)(&in->m_stream))->Read0(*(bool*)((unsigned char*)&m_bFlag));
     ((class Unk_OSInput*)(struct Unk_PktStream*)(&in->m_stream))->Read9(*(float*)(&m_fValue));
+#endif  // !MS2_GMS2
 }
 
 // @0x1403816f0
 int FieldPropertyAmbientLight::vfunc_3() { return 8; }
 
+#ifndef MS2_GMS2
 // @0x140381710
 bool FUN_140381710(FieldPropertyAmbientLight* p) { return p->m_bFlag; }
 
@@ -301,6 +314,12 @@ FieldPropertyDirectionalLight::FieldPropertyDirectionalLight(const Unk_Rgb3b& c1
     m_bFlag = bFlag;
     m_fValue = fValue;
 }
+#else   // MS2_GMS2
+FieldPropertyDirectionalLight::FieldPropertyDirectionalLight() {}
+
+// @gms 0x1402a28c0 ??0FieldPropertyDirectionalLight@@QEAA@AEBVUnk_Rgb3b@@0@Z
+FieldPropertyDirectionalLight::FieldPropertyDirectionalLight(const Unk_Rgb3b& c1, const Unk_Rgb3b& c2) : m_color1(c1), m_color2(c2) {}
+#endif  // !MS2_GMS2
 
 // @0x140381860
 void FieldPropertyDirectionalLight::vfunc_1(Unk_PktOut* out)
@@ -329,11 +348,13 @@ void FieldPropertyDirectionalLight::vfunc_2(Unk_PktIn* in)
 // @0x140381970
 int FieldPropertyDirectionalLight::vfunc_3() { return 9; }
 
+#ifndef MS2_GMS2
 // @0x140381990
 bool FUN_140381990(FieldPropertyDirectionalLight* p) { return p->m_bFlag; }
 
 // @0x1403819b0
 float FUN_1403819b0(FieldPropertyDirectionalLight* p) { return p->m_fValue; }
+#endif  // !MS2_GMS2
 
 // @0x1403819d0
 FieldPropertyEnableLocalCamera::FieldPropertyEnableLocalCamera() { m_b = false; }

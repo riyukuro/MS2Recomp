@@ -145,7 +145,7 @@ int UIHomeOptionDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Val
                 FUN_140d73bc0(0x6e1, 0, 0, CStringW(L""));
                 return 1;
             }
-            unsigned char nOpenType = data.PopInt();
+            unsigned char nOpenType = data.PopInt /*GMS2 data.PopBool*/();
             CStringW strPassword = data.FUN_1422b8f40();
             strPassword.Trim();
             if (strPassword.GetLength() != 6)
@@ -272,13 +272,33 @@ void UIHomeOptionDialog::SetHomeOpenType(unsigned char nOpenType, CStringW strPa
 }
 MS2_REPLACE_METHOD(0x140FA99B0, UIHomeOptionDialog, SetHomeOpenType, 149, 0x7577FED5);
 
+#ifdef MS2_GMS2
+// The two permission packets, written in place by the row handler below.
+static __forceinline void SendCubeMode42Here(int nRow, bool bOn)
+{
+    COutPacket packet(static_cast<int>(SendOp::RequestCube), 0);
+    packet.WriteUInt8(0x2a);
+    packet.WriteUInt8(nRow);
+    packet.WriteBool(bOn);
+    FUN_140710590(packet);
+}
+static __forceinline void SendCubeMode43Here(int nRow, int nLevel)
+{
+    COutPacket packet(static_cast<int>(SendOp::RequestCube), 0);
+    packet.WriteUInt8(0x2b);
+    packet.WriteUInt8(nRow);
+    packet.WriteUInt8(nLevel);
+    FUN_140710590(packet);
+}
+#endif  // MS2_GMS2
+
 // @0x140fa9a50
 void UIHomeOptionDialog::SetPermissionRow(int nRow, int nValue)
 {
-    SendRequestCubeMode42(nRow, 0 < nValue);
+    SendRequestCubeMode42 /*GMS2 SendCubeMode42Here*/(nRow, 0 < nValue);
     int nLevel = nValue - 1;
     int nZero = 0;
-    SendRequestCubeMode43(nRow, (std::max)(nZero, nLevel));
+    SendRequestCubeMode43 /*GMS2 SendCubeMode43Here*/(nRow, (std::max)(nZero, nLevel));
 }
 MS2_REPLACE_METHOD(0x140FA9A50, UIHomeOptionDialog, SetPermissionRow, 112, 0x83221714);
 

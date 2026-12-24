@@ -228,6 +228,13 @@ void StateHold::vfunc_5(int n)
     ((class GameObjectController*)(((Unk_HoldBody*)(reinterpret_cast<PCBase*>(m_pOwner)->GetPhysicsBody()))))->StopJump();
     m_pOwner->vfunc_31(true);
     m_pOwner->vfunc_21(m_kDir);
+
+#ifdef MS2_GMS2
+    // Survival maps: the end of the hold starts no fall, leaves the camera and sends no ride request.
+    bool bSurvival = WorldService::GetInstance()->GetFieldData()->IsSurvivalField();
+    if (bSurvival)
+        return;
+#endif  // MS2_GMS2
     MyPC* pPC = FUN_1417b84b0();
     if (pPC != 0)
     {
@@ -237,6 +244,7 @@ void StateHold::vfunc_5(int n)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1417cbfa0
 void StateHold::vfunc_3(double fTime)
 {
@@ -283,6 +291,54 @@ void StateHold::vfunc_3(double fTime)
     }
     State::vfunc_3(fTime);
 }
+#else   // MS2_GMS2
+// The held player is moved with the node of the carrier. A carrier that is dead or lies on the ground lets go; the position of the
+// carrier's mount is not copied. A carrier that is not a player also needs the skill to go on.
+// @gms 0x140c697e0 ?vfunc_3@StateHold@@UEAAXN@Z
+void StateHold::vfunc_3(double fTime)
+{
+    efd::SmartPointer<NiAVObject> spNode(0);
+    PCBase* pTarget = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1200(m_spHold.get()->m_nTargetId));
+    if (pTarget != 0)
+        spNode = pTarget->FUN_1416757c0(m_spHold.get()->m_strTargetName);
+    if (spNode != 0 && pTarget->IsDeadState() == 0 && pTarget->FUN_140bac4d0() == 0)
+    {
+        if (pTarget->GetClassID() == 0x6200003 || pTarget->GetClassID() == 0x6200004)
+        {
+            Ridee* pRidee = FUN_1417cd1c0(pTarget->GetRidee());
+            if (pRidee == 0)
+                return;
+            MS2SvrPtr<CRideeData> spData = pRidee->GetData();
+            if (spData == 0)
+                return;
+            Unk_RiderPtr spModel = spData->GetPassenger(pTarget->FUN_141676790(m_pOwner->GetObjectId()));
+            if (spModel == 0)
+                return;
+            Ridee::FUN_1417083a0(m_pOwner, spNode, spModel);
+            State::vfunc_3(fTime);
+            return;
+        }
+        if (pTarget->GetClassID() != 0x6200045)
+        {
+            efd::Point3 kAngles;
+            if (spNode->GetWorldRotate().ToEulerAnglesXYZ(kAngles.x, kAngles.y, kAngles.z))
+            {
+                kAngles *= -57.2957764f;
+                m_pOwner->vfunc_21(kAngles);
+            }
+            efd::Point3 kPos = spNode->GetWorldTranslate();
+            m_pOwner->vfunc_19(kPos);
+        }
+    }
+    else
+    {
+        ChangeState(m_nFallbackState, m_nFallbackSub);
+    }
+    if (FUN_1417df6a0() == 0)
+        return;
+    State::vfunc_3(fTime);
+}
+#endif  // !MS2_GMS2
 
 // @0x1417cc440
 void StateHold::vfunc_8(double fTime)

@@ -97,7 +97,7 @@ int CJobClass::IsLearned(unsigned nSkillId)
 int CJobClass::HasSkill(unsigned nSkillId)
 {
     Unk_CriticalSectionLock lock(m_lock, 1);
-    return m_spData->HasSkill(nSkillId);
+    return m_spData->IsLearnable(nSkillId);
 }
 
 // @gms 0x1403b57c0 ?GetSkills@CJobClass@@QEAAHAEAV?$CAtlList@V?$MS2Ptr@VJobSkill@@@@V?$CElementTraits@V?$MS2Ptr@VJobSkill@@@@@ATL@@@ATL@@H@Z
@@ -301,8 +301,11 @@ JobSkillPtr CJobClass::CreateSkill(unsigned short nLevel, int nSubJob, unsigned 
     int bLearned = 0;
     if (m_spData->GetLearnLevel(nSkillId, nLearnLevel))
     {
-        if (nLevel >= nLearnLevel && nSubJob >= nNeedSubJob)
-            bLearned = 1;
+        if (nLevel >= nLearnLevel)
+        {
+            if (nSubJob >= nNeedSubJob)
+                bLearned = 1;
+        }
     }
     spSkill->m_bLearned = bLearned;
     spSkill->m_nLevel = 1;
@@ -358,7 +361,7 @@ void CJobClass::SyncSubSkills(JobSkillPtr spSkill)
         if (spData == 0)
             continue;
         spSub->m_bLearned = spSkill->m_bLearned;
-        spSub->m_nLevel = spData->GetMaxLevel() < spSkill->m_nLevel ? spData->GetMaxLevel() : spSkill->m_nLevel;
+        spSub->m_nLevel = spData->GetFileMaxLevel() < spSkill->m_nLevel ? spData->GetFileMaxLevel() : spSkill->m_nLevel;
     }
 }
 
@@ -485,7 +488,7 @@ MS2Ptr<SkillLevelData> JobSystem::vfunc_1(unsigned nSkillId)
         if (spData == 0)
             return 0;
         unsigned short nLevel = spSkill->m_bLearned ? spSkill->m_nLevel : 0;
-        nLevel = spData->GetMaxLevel() < nLevel + nBonus ? spData->GetMaxLevel() : nLevel + nBonus;
+        nLevel = spData->GetFileMaxLevel() < nLevel + nBonus ? spData->GetFileMaxLevel() : nLevel + nBonus;
         return SkillDataTable::GetSkillLevelData(spSkill->m_nId, nLevel);
     }
     MS2Ptr<SkillData> spData = SkillDataTable::GetSkillData(nSkillId);

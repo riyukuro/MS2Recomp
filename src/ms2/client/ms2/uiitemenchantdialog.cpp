@@ -1641,8 +1641,9 @@ CStringW UIItemEnchantDialog::FormatEnchantStatText(MS2Ptr<CItem> item, CEnchant
 #else   // MS2_GMS2
             __int64 base = gms2_GetBaseStatValue(item.get(), key);
             float extra = item->GetStatus()->GetStatRate(key, 1, 9);
+            __int64 value = (__int64)((float)base * (extra + opt->m_fRate));
             CStringW text;
-            gms2_GetValueText(text, (__int64)((float)base * (extra + opt->m_fRate)));
+            gms2_GetValueText(text, value);
             out += StringFormat((LPCWSTR)GetStatValueText(key), text);
 #endif  // !MS2_GMS2
             out += L",";

@@ -53,18 +53,28 @@ public:
     __int64 m_30;
     int m_38;
     int m_3c;
+
+#ifdef MS2_GMS2
+    // Global client: 280 bytes of plain values, cleared by the reset and copied as one piece. Nothing in the
+    // image reads them, so what they hold is not known.
+    unsigned char m_block[0x118];                   // +0x40
+#endif  // MS2_GMS2
     int m_40;
     int m_44;
     float m_48;
     int m_4c;
     int m_50;
-    short m_54;
+    short /*GMS2 int*/ m_54;
     int m_58;
     int m_5c;
     int m_60;
     Unk_RefT m_events;                              // +0x68
 };
 MS2_CHECK_SIZE(AdditionalEffectEventCtx, 0x78);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(AdditionalEffectEventCtx, 0x190);
+#endif  // MS2_GMS2
 
 // @0x140267670
 AdditionalEffectEventCtx::AdditionalEffectEventCtx()
@@ -97,6 +107,10 @@ void AdditionalEffectEventCtx::Init()
     m_30 = 0;
     m_38 = 0;
     m_3c = 0;
+
+#ifdef MS2_GMS2
+    memset(m_block, 0, sizeof(m_block));
+#endif  // MS2_GMS2
     m_40 = 0;
     m_44 = 0;
     m_48 = 1.0f;
@@ -120,6 +134,10 @@ void AdditionalEffectEventCtx::CopyFrom(MS2Ptr<AdditionalEffectEventCtx> other)
     m_30 = FUN_14027f2e0(&other)->m_30;
     m_38 = FUN_14027f2e0(&other)->m_38;
     m_3c = FUN_14027f2e0(&other)->m_3c;
+
+#ifdef MS2_GMS2
+    memcpy(m_block, FUN_14027f2e0(&other)->m_block, sizeof(m_block));
+#endif  // MS2_GMS2
     m_40 = FUN_14027f2e0(&other)->m_40;
     m_44 = FUN_14027f2e0(&other)->m_44;
     m_48 = FUN_14027f2e0(&other)->m_48;

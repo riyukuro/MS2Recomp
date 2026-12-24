@@ -56,7 +56,21 @@
 // the "m_heroTrophy" / "m_summaryTrophy" component is an ASGameEntity: the MS2Ptr dtor/bool/->/! at
 // 0x140ba7b40/bf0/c00/0x140ede6c0 and GetChild 0x140ede180 carry only the ASGameEntity name besides stand-ins.
 #include "ms2/placeholder/asgameentity.h"
+#ifndef MS2_GMS2
 class Unk_ReportDialogAccess : public UIDialog { public: template<class T> MS2Ptr<T> GetChild(const CString& name); };   // C3: the child lookup 0x140ede180 (defined in uitencentuserreportdialog.cpp)
+#else   // MS2_GMS2
+class Unk_ReportScript { public: template<class T> MS2Ptr<T> GetChild(const CString& name); };
+class Unk_ReportDialogAccess : public UIDialog {
+public:
+    template<class T> MS2Ptr<T> GetChild(const CString& name);
+    // The same lookup, expanded.
+    template<class T> __forceinline MS2Ptr<T> GetChildHere(const CString& name) {
+        if (m_30 == NULL)
+            return MS2Ptr<T>(0);
+        return reinterpret_cast<Unk_ReportScript*>(m_30.operator->())->GetChild<T>(name);
+    }
+};
+#endif  // !MS2_GMS2
 
 
 // the movie root: gotoAndPlay(label) and the reward count call
@@ -564,7 +578,7 @@ void UIAchieveDialog::FUN_1418a8ff0()
     if (spCategory.IsNull())
         return;
     {
-        if (MS2Ptr<ASGameEntity> spHero = reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetChild<ASGameEntity>("m_heroTrophy")) {
+        if (MS2Ptr<ASGameEntity> spHero = reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetChild /*GMS2 GetChildHere*/<ASGameEntity>("m_heroTrophy")) {
             switch (spCategory->m_nTab) {
             case 2:
                 spHero->vfunc_13("search");
@@ -709,7 +723,7 @@ void UIAchieveDialog::FUN_1418a9c20()
 // @0x1418aa190
 void UIAchieveDialog::FUN_1418aa190(const FilterOptions* pOptions)
 {
-    MS2Ptr<ASGameEntity> spHero = reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetChild<ASGameEntity>("m_heroTrophy");
+    MS2Ptr<ASGameEntity> spHero = reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetChild /*GMS2 GetChildHere*/<ASGameEntity>("m_heroTrophy");
     if (spHero.IsNull())
         return;
     MS2Ptr<ASScrollingList> spList = spHero->FUN_140bc7280<ASScrollingList>("m_list");
@@ -993,8 +1007,8 @@ void UIAchieveDialog::FUN_1418abaa0(ASObj& rRow, CAchieve* pAchieve)
 // @0x1418abc60
 void UIAchieveDialog::FUN_1418abc60(ASObj& rRow, CAchieve* pAchieve)
 {
-    if (pAchieve->GetCondType() == 0x5e || pAchieve->GetCondType() == 0x61 || pAchieve->GetCondType() == 0x62 ||
-        pAchieve->GetCondType() == 0x60) {
+    if (pAchieve->GetCondType() == 0x5e /*GMS2 0x5d*/ || pAchieve->GetCondType() == 0x61 /*GMS2 0x60*/ || pAchieve->GetCondType() == 0x62 /*GMS2 0x61*/ ||
+        pAchieve->GetCondType() == 0x60 /*GMS2 0x5f*/) {
         int nGrade = pAchieve->GetCurGrade();
         MS2Ptr<CAchieveData> spData = pAchieve->GetDataRef();
         if (!spData)

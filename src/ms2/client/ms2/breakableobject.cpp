@@ -918,7 +918,7 @@ void CBreakableObject::FUN_140ae0c20(egf::Entity* pEntity)
 #ifndef MS2_GMS2
         static_cast<Unk_CachedEntity*>(pEntity)->SetPropertyValue(0x3ff293c8, strAnim);
 #else   // MS2_GMS2
-        static_cast<Unk_CachedEntity*>(pEntity)->SetPropertyValueHere<efd::utf8string>(0x3ff293c8, strAnim);
+        static_cast<Unk_CachedEntity*>(pEntity)->SetPropertyValueHere<efd::utf8string, false>(0x3ff293c8, strAnim);
 #endif  // !MS2_GMS2
     }
 }

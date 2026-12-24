@@ -297,6 +297,7 @@ bool UICollectItemGroupEventDialog::HasItem(int nItemId, int nRarity, int nCount
     int nHave = g_143ab2a90.GetItemCountByFilter(&key.m_id);
     if (nHave < nCount)
     {
+#ifndef MS2_GMS2
         bool bWorn = false;
         if (nCount == 1)
         {
@@ -308,6 +309,7 @@ bool UICollectItemGroupEventDialog::HasItem(int nItemId, int nRarity, int nCount
             }
         }
         if (!bWorn)
+#endif  // !MS2_GMS2
             return false;
     }
     return true;

@@ -85,6 +85,12 @@ class CUgcItemProxy : public IUgcProxy
 public:
     CUgcItemProxy();                                        // 0x14088ebf0
     explicit CUgcItemProxy(CItem* pItem);                   // 0x14088ec50
+
+#ifdef MS2_GMS2
+    enum HereTag { kHere };
+    __forceinline void ClearHere() { Clear(); }
+    __forceinline explicit CUgcItemProxy(HereTag) { ClearHere(); }  // the constructor without an item, expanded
+#endif  // MS2_GMS2
     virtual ~CUgcItemProxy();
     virtual void Clear();                                   // 0x14088ed00
     virtual int CopyFrom(const IUgcProxy* pOther);          // 0x14088ed80

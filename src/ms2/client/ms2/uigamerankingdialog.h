@@ -261,6 +261,10 @@ public:
     void FUN_140e34d50(CStringW strSearch);                                                         // search
     void FUN_140e34eb0(MS2Ptr<GameRanking::Page> spReply);                                                    // a page arrived
     Unk_RankCatPtr FindCategory(int nCategoryId);                                                  // find a category
+
+#ifdef MS2_GMS2
+    Unk_RankCatPtr FindCategoryHere(int nCategoryId);       // the same search, expanded in its callers
+#endif  // MS2_GMS2
     void BuildRankingKey(int nCategoryId, CGameRankingParam::Key* pKey);                                         // key of a board
     void BuildMyRankKey(int nCategoryId, CGameRankingParam::Key* pKey);                                         // key of a board (second variant)
     int FindCategoryId(int nType, int nSub);                                                         // category id of (type, sub)

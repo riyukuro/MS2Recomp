@@ -139,7 +139,7 @@ void FormatError(char* buffer, const char* format, ...)
 {
     va_list args;
     va_start(args, format);
-    _vsnprintf(buffer, 100, format, args);
+    _vsnprintf /*GMS2 vsprintf_s*/(buffer, 100, format, args);
 }
 
 // @0x1416415e0

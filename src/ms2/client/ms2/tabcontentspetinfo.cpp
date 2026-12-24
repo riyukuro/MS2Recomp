@@ -118,7 +118,7 @@ public:
 };
 #define PI(p) static_cast<Unk_PiComp*>((p).operator->())
 // Invoke(name, int) 0x140caf230: the COMDAT of tabcontentspetcollect.cpp's component view.
-class Unk_PcComp { public: Scaleform::GFx::Value FUN_140caf230(const char* szMethod, int a1); };
+class Unk_PcComp /*GMS2 Unk_PcComp : public ASUIComponent*/ { public: Scaleform::GFx::Value FUN_140caf230(const char* szMethod, int a1); };
 
 class Unk_PiText : public ASTextField
 {
@@ -157,6 +157,11 @@ public:
 };
 class UIPetSystemDialog;
 template <class T> T* Unk_PetGetDialog(int nId);   // C3: was FUN_140b99ba0 (<UIPetSystemDialog>)
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uipetsystemdialog.h"
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_PetGetDialog, T, int)
+#endif  // MS2_GMS2
 
 // Client configuration: the pet class that may be levelled sits at +0x84c0, the name length limit at +0x9d08.
 class Unk_PetUIntSlot { public: };
@@ -287,6 +292,17 @@ inline Scaleform::GFx::Value Unk_PiComp::FUN_140cbe3a0(const char* szMethod, con
 }
 MS2_REPLACE_METHOD(0x140cbe3a0, Unk_PiComp, FUN_140cbe3a0, 148, 0x74DC573F);
 
+
+#ifdef MS2_GMS2
+// The image calls the assignment, also from the inlined SetUI.
+template <> inline __declspec(noinline) MS2Ptr<ASUIComponent>& MS2Ptr<ASUIComponent>::operator=(const MS2Ptr& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+#endif  // MS2_GMS2
 void SetUI(PetInfoBase* p, MS2Ptr<ASUIComponent> ui);
 
 // ---- helpers ----

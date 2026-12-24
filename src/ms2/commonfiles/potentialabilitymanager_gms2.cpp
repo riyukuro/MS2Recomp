@@ -29,28 +29,26 @@ int CPotentialAbilityManager::Learn(unsigned nId)
         if (m_learned.find(nId) != m_learned.end())
             return 0;
     }
-    if (CPotentialAbilityInfoPtr spInfo = TSingleton<CPotentialAbilityTable>::GetInstance()->Find(nId))
-    {
-        if (Unk_LockGuard guard = m_lock) {} else
-        {
-            m_learned.insert(nId);
-            unsigned nEffect = spInfo->GetAdditionalEffectID();
-            if (nEffect != 0)
-            {
-                m_effects.push_back(std::make_pair(nEffect, spInfo->GetAdditionalEffectLevel()));
-            }
-            unsigned nChange = spInfo->GetChangeSkillID();
-            if (nChange != 0)
-            {
-                m_pChange->SetAt(spInfo->GetOriginalSkillID(), nChange);
-                m_pOriginal->SetAt(nChange, spInfo->GetOriginalSkillID());
-            }
-        }
-        if (spInfo->GetChangeSkillID() != 0)
-            TSingleton<UIStatusEventDispatcher>::GetInstance()->FUN_141b0e380(spInfo->GetOriginalSkillID(), spInfo->GetChangeSkillID());
-    }
-    else
+    CPotentialAbilityInfoPtr spInfo = TSingleton<CPotentialAbilityTable>::GetInstance()->Find(nId);
+    if (spInfo == 0)
         return 0;
+    if (Unk_LockGuard guard = m_lock) {} else
+    {
+        m_learned.insert(nId);
+        unsigned nEffect = spInfo->GetAdditionalEffectID();
+        if (nEffect != 0)
+        {
+            m_effects.push_back(std::make_pair(nEffect, spInfo->GetAdditionalEffectLevel()));
+        }
+        unsigned nChange = spInfo->GetChangeSkillID();
+        if (nChange != 0)
+        {
+            m_pChange->SetAt(spInfo->GetOriginalSkillID(), nChange);
+            m_pOriginal->SetAt(nChange, spInfo->GetOriginalSkillID());
+        }
+    }
+    if (spInfo->GetChangeSkillID() != 0)
+        TSingleton<UIStatusEventDispatcher>::GetInstance()->FUN_141b0e380(spInfo->GetOriginalSkillID(), spInfo->GetChangeSkillID());
     return 1;
 }
 
@@ -62,37 +60,35 @@ int CPotentialAbilityManager::Unlearn(unsigned nId)
         if (m_learned.find(nId) == m_learned.end())
             return 0;
     }
-    if (CPotentialAbilityInfoPtr spInfo = TSingleton<CPotentialAbilityTable>::GetInstance()->Find(nId))
+    CPotentialAbilityInfoPtr spInfo = TSingleton<CPotentialAbilityTable>::GetInstance()->Find(nId);
+    if (spInfo == 0)
+        return 0;
+    if (Unk_LockGuard guard = m_lock) {} else
     {
-        if (Unk_LockGuard guard = m_lock) {} else
+        m_learned.erase(nId);
+        unsigned nEffect = spInfo->GetAdditionalEffectID();
+        unsigned short nLevel = spInfo->GetAdditionalEffectLevel();
+        if (nEffect != 0)
         {
-            m_learned.erase(nId);
-            unsigned nEffect = spInfo->GetAdditionalEffectID();
-            unsigned short nLevel = spInfo->GetAdditionalEffectLevel();
-            if (nEffect != 0)
+            for (std::list<Effect>::iterator it = m_effects.begin(); it != m_effects.end(); ++it)
             {
-                for (std::list<Effect>::iterator it = m_effects.begin(); it != m_effects.end(); ++it)
+                Effect effect = *it;
+                if (effect.first == nEffect && effect.second == nLevel)
                 {
-                    Effect effect = *it;
-                    if (effect.first == nEffect && effect.second == nLevel)
-                    {
-                        m_effects.erase(it);
-                        break;
-                    }
+                    m_effects.erase(it);
+                    break;
                 }
             }
-            unsigned nChange = spInfo->GetChangeSkillID();
-            if (nChange != 0)
-            {
-                m_pChange->RemoveKey(spInfo->GetOriginalSkillID());
-                m_pOriginal->RemoveKey(nChange);
-            }
         }
-        if (spInfo->GetChangeSkillID() != 0)
-            TSingleton<UIStatusEventDispatcher>::GetInstance()->FUN_141b0e380(spInfo->GetChangeSkillID(), spInfo->GetOriginalSkillID());
+        unsigned nChange = spInfo->GetChangeSkillID();
+        if (nChange != 0)
+        {
+            m_pChange->RemoveKey(spInfo->GetOriginalSkillID());
+            m_pOriginal->RemoveKey(nChange);
+        }
     }
-    else
-        return 0;
+    if (spInfo->GetChangeSkillID() != 0)
+        TSingleton<UIStatusEventDispatcher>::GetInstance()->FUN_141b0e380(spInfo->GetChangeSkillID(), spInfo->GetOriginalSkillID());
     return 1;
 }
 

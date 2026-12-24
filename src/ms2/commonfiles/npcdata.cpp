@@ -216,10 +216,18 @@ template <class T> bool IsSameVector(const std::vector<T>& a, const std::vector<
 }
 
 // @0x1406c8c50
+#ifndef MS2_GMS2
 Unk_NpcStat::Unk_NpcStat() : m_fScaleStatRate(0), m_nScaleBaseTap(0), m_nScaleBaseDef(0), m_fScaleBaseSpaRate(0)
 {
     memset(m_aBase, 0, sizeof(m_aBase));
 }
+#else   // MS2_GMS2
+// @gms 0x1403fc560 ??0Unk_NpcStat@@QEAA@XZ
+Unk_NpcStat::Unk_NpcStat() : m_aHiddenAdd(), m_aHiddenAdd03(), m_aHiddenAdd04()
+{
+    memset(m_aBase, 0, sizeof(*this) - offsetof(Unk_NpcStat, m_aBase));
+}
+#endif  // !MS2_GMS2
 
 // @0x1406c8cc0
 bool Unk_NpcStat::operator!=(const Unk_NpcStat& o) const
@@ -242,31 +250,96 @@ bool Unk_NpcStat::operator!=(const Unk_NpcStat& o) const
 MS2_REPLACE_METHOD(0x1406C8CC0, Unk_NpcStat, operator!=, 200, 0x2D2B2069);
 
 // @0x1406c8d90
+#ifndef MS2_GMS2
 float Unk_NpcStat::GetScaleStatRate() const
 {
     return m_fScaleStatRate;
 }
+#else   // MS2_GMS2
+// The npc file has four sets of scaling values; the newest feature that is on selects the set, 0 without any.
+// @gms 0x1403fc5b0 ?GetScaleStatRate@Unk_NpcStat@@QEBAMXZ
+float Unk_NpcStat::GetScaleStatRate() const
+{
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(200))
+        return m_aScaleStatRate[3];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(199))
+        return m_aScaleStatRate[2];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(198))
+        return m_aScaleStatRate[1];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(197))
+        return m_aScaleStatRate[0];
+    return 0;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1406C8D90, Unk_NpcStat, GetScaleStatRate, 19, 0x85525161);
 
 // @0x1406c8db0
+#ifndef MS2_GMS2
 __int64 Unk_NpcStat::GetScaleBaseTap() const
 {
     return m_nScaleBaseTap;
 }
+#else   // MS2_GMS2
+// @gms 0x1403fc660 ?GetScaleBaseTap@Unk_NpcStat@@QEBA_JXZ
+__int64 Unk_NpcStat::GetScaleBaseTap() const
+{
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(200))
+        return m_aScaleBaseTap[3];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(199))
+        return m_aScaleBaseTap[2];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(198))
+        return m_aScaleBaseTap[1];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(197))
+        return m_aScaleBaseTap[0];
+    return 0;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1406C8DB0, Unk_NpcStat, GetScaleBaseTap, 18, 0xCF8A5890);
 
 // @0x1406c8dd0
+#ifndef MS2_GMS2
 __int64 Unk_NpcStat::GetScaleBaseDef() const
 {
     return m_nScaleBaseDef;
 }
+#else   // MS2_GMS2
+// @gms 0x1403fc700 ?GetScaleBaseDef@Unk_NpcStat@@QEBA_JXZ
+__int64 Unk_NpcStat::GetScaleBaseDef() const
+{
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(200))
+        return m_aScaleBaseDef[3];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(199))
+        return m_aScaleBaseDef[2];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(198))
+        return m_aScaleBaseDef[1];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(197))
+        return m_aScaleBaseDef[0];
+    return 0;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1406C8DD0, Unk_NpcStat, GetScaleBaseDef, 18, 0x9A51AD78);
 
 // @0x1406c8df0
+#ifndef MS2_GMS2
 float Unk_NpcStat::GetScaleBaseSpaRate() const
 {
     return m_fScaleBaseSpaRate;
 }
+#else   // MS2_GMS2
+// @gms 0x1403fc7a0 ?GetScaleBaseSpaRate@Unk_NpcStat@@QEBAMXZ
+float Unk_NpcStat::GetScaleBaseSpaRate() const
+{
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(200))
+        return m_aScaleBaseSpaRate[3];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(199))
+        return m_aScaleBaseSpaRate[2];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(198))
+        return m_aScaleBaseSpaRate[1];
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(197))
+        return m_aScaleBaseSpaRate[0];
+    return 0;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1406C8DF0, Unk_NpcStat, GetScaleBaseSpaRate, 19, 0x0F765159);
 
 // @0x1406c8e10
@@ -589,6 +662,10 @@ MS2_REPLACE_METHOD(0x1406C9C00, Unk_NpcDrop, GetIndividualDropBoxIds, 311, 0xC5C
 // @0x1406c9d40
 Unk_NpcCorpse::Unk_NpcCorpse() : m_nHitAble(0), m_fOffsetNametag(0), m_fAdded(0)
 {
+
+#ifdef MS2_GMS2
+    m_shape.m_strShape = "box";
+#endif  // MS2_GMS2
 }
 
 // @0x1406c9dc0
@@ -647,7 +724,11 @@ bool Unk_NpcEffect::operator!=(const Unk_NpcEffect& o) const
 MS2_REPLACE_METHOD(0x1406C9EE0, Unk_NpcEffect, operator!=, 201, 0x5587FF37);
 
 // @0x1406c9fb0
+#ifndef MS2_GMS2
 Unk_NpcInteract::Unk_NpcInteract() : m_nCastingTime(0), m_nCoolTime(0), m_bShowCastingBar(true)
+#else   // MS2_GMS2
+Unk_NpcInteract::Unk_NpcInteract() // the values stay unset without an interact element
+#endif  // !MS2_GMS2
 {
 }
 
@@ -717,9 +798,9 @@ CNpcData::CNpcData()
       m_nGroupSpawnCount(0), m_nRareDegree(0), m_nDifficulty(0), m_bTalkAni(1), m_fDamagedColorScale(2.0f),
       m_fDamagedVibrateDuration(0), m_fDamagedVibrateAmp(0), m_nSkipFrame(1), m_fCheckCameraDistance(0),
       m_fExtraCameraDistance(0), m_fBossSoundDistance(2000.0f), m_fBossSoundEndDistance(3000.0f), m_gms1c8(0), m_bBossNotify(0),
-      m_nGender(3), m_nEmotionId(0), m_bInstallNpc(0), m_bLocking(0), m_aHiddenAdd(), m_aHiddenAdd03(), m_aHiddenAdd04(),
+      m_nGender(3), m_nEmotionId(0), m_bInstallNpc(0), m_bLocking(0),
       m_fRotationSpeed(0), m_fWalkSpeed(0), m_fRunSpeed(0), m_fBattleCylinderRadius(0), m_fBattleCylinderHeight(0),
-      m_nCustomExp(-1), m_fShadowScale(100.0f), m_fShadowBias(5.0f), m_strLookAtDummy(""), m_fLookAtDistance(0),
+      m_fShadowScale(100.0f), m_fShadowBias(5.0f), m_strLookAtDummy(""), m_fLookAtDistance(0),
       m_bLookAtMyPCWhenTalking(1), m_bUseTalkMotion(1), m_gms6d0(0), m_gms6d8(), m_nAssistType1SkillCount(0),
       m_nAssistType2SkillCount(0), m_nAssistType2CheckTick(0), m_nRace(0)
 #endif  // !MS2_GMS2
@@ -1007,10 +1088,21 @@ bool CNpcData::HasPropertyTag(int nTag) const
 MS2_REPLACE_METHOD(0x1406CD200, CNpcData, HasPropertyTag, 51, 0x9A077415);
 
 // @0x1406cd240
+#ifndef MS2_GMS2
 bool CNpcData::IsRace(int nRace) const
 {
     return m_nRace == nRace;
 }
+#else   // MS2_GMS2
+// An npc can have several races.
+// @gms 0x1404041f0 ?IsRace@CNpcData@@QEBA_NH@Z
+bool CNpcData::IsRace(int nRace) const
+{
+    if (nRace >= 13)
+        return false;
+    return m_races.test(nRace);
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1406CD240, CNpcData, IsRace, 52, 0x52B27C1F);
 
 // @0x1406cd280
@@ -1953,6 +2045,26 @@ static __forceinline TiXmlElement* NpcChild(TiXmlElement* pElem, const char* psz
 }
 
 // The names of the property tags, filled when the client starts. The numbers are the bits of m_propertyTags.
+void FindFiles(CString strExt, CString strDir, ATL::CAtlArray<CString>& arrFiles, CString strExclude);
+
+// Reads the row of every npc file; the files of the animation texts have no row.
+// @gms 0x1404028f0 ?LoadAllNpcData@@YAXXZ
+void LoadAllNpcData()
+{
+    ATL::CAtlArray<CString> files;
+    FindFiles(".xml", "./Data/Xml/NPC/", files, "");
+    for (size_t i = 0; i < files.GetCount(); i++)
+    {
+        char szDrive[_MAX_DRIVE];
+        char szDir[_MAX_DIR];
+        char szName[_MAX_FNAME];
+        _splitpath(files[i], szDrive, szDir, szName, 0);
+        if (strcmp(szName, "anikeytext") == 0)
+            continue;
+        FindNpcData(atoi(szName));
+    }
+}
+
 // @gms 0x140402ac0 ?InitNpcPropertyTags@@YAXXZ
 void InitNpcPropertyTags()
 {
@@ -2214,7 +2326,7 @@ MS2Ptr<CNpcData> FindNpcData(int nNpcId)
             strName.Trim();
             int nTag = Parse_14021bc30(strName);
             if (nTag == 0)
-                Unk_NpcLog(GetLogString(), 1, 0x13, L"NpcID {0} [Wrong Event Tag : {1}]", (unsigned)nNpcId, strName);
+                Unk_NpcLog(GetLogString(), 1, 0x13, L" NpcID {0} [Wrong Event Tag : {1}]", (unsigned)nNpcId, strName);
             pData->m_eventTags.set(nTag);
         }
     }
@@ -2231,36 +2343,36 @@ MS2Ptr<CNpcData> FindNpcData(int nNpcId)
         // The hidden parts of a feature are added to the health, both attack and the damage reduction stats.
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x88))
         {
-            XmlGetAttr(pStat, "hiddenhpadd", pData->m_aHiddenAdd[0]);
-            XmlGetAttr(pStat, "hiddennddadd", pData->m_aHiddenAdd[2]);
-            pData->m_stat.m_aBase[4] += pData->m_aHiddenAdd[0];
-            pData->m_stat.m_aBase[20] += pData->m_aHiddenAdd[2];
+            XmlGetAttr(pStat, "hiddenhpadd", pData->m_stat.m_aHiddenAdd[0]);
+            XmlGetAttr(pStat, "hiddennddadd", pData->m_stat.m_aHiddenAdd[2]);
+            pData->m_stat.m_aBase[4] += pData->m_stat.m_aHiddenAdd[0];
+            pData->m_stat.m_aBase[20] += pData->m_stat.m_aHiddenAdd[2];
         }
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x89))
         {
-            XmlGetAttr(pStat, "hiddenwapadd", pData->m_aHiddenAdd[1]);
-            pData->m_stat.m_aBase[23] += pData->m_aHiddenAdd[1];
-            pData->m_stat.m_aBase[24] += pData->m_aHiddenAdd[1];
+            XmlGetAttr(pStat, "hiddenwapadd", pData->m_stat.m_aHiddenAdd[1]);
+            pData->m_stat.m_aBase[23] += pData->m_stat.m_aHiddenAdd[1];
+            pData->m_stat.m_aBase[24] += pData->m_stat.m_aHiddenAdd[1];
         }
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc0))
         {
-            XmlGetAttr(pStat, "hiddenhpadd03", pData->m_aHiddenAdd03[0]);
-            XmlGetAttr(pStat, "hiddenwapadd03", pData->m_aHiddenAdd03[1]);
-            XmlGetAttr(pStat, "hiddennddadd03", pData->m_aHiddenAdd03[2]);
-            pData->m_stat.m_aBase[4] += pData->m_aHiddenAdd03[0];
-            pData->m_stat.m_aBase[20] += pData->m_aHiddenAdd03[2];
-            pData->m_stat.m_aBase[23] += pData->m_aHiddenAdd03[1];
-            pData->m_stat.m_aBase[24] += pData->m_aHiddenAdd03[1];
+            XmlGetAttr(pStat, "hiddenhpadd03", pData->m_stat.m_aHiddenAdd03[0]);
+            XmlGetAttr(pStat, "hiddenwapadd03", pData->m_stat.m_aHiddenAdd03[1]);
+            XmlGetAttr(pStat, "hiddennddadd03", pData->m_stat.m_aHiddenAdd03[2]);
+            pData->m_stat.m_aBase[4] += pData->m_stat.m_aHiddenAdd03[0];
+            pData->m_stat.m_aBase[20] += pData->m_stat.m_aHiddenAdd03[2];
+            pData->m_stat.m_aBase[23] += pData->m_stat.m_aHiddenAdd03[1];
+            pData->m_stat.m_aBase[24] += pData->m_stat.m_aHiddenAdd03[1];
         }
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x106))
         {
-            XmlGetAttr(pStat, "hiddenhpadd04", pData->m_aHiddenAdd04[0]);
-            XmlGetAttr(pStat, "hiddenwapadd04", pData->m_aHiddenAdd04[1]);
-            XmlGetAttr(pStat, "hiddennddadd04", pData->m_aHiddenAdd04[2]);
-            pData->m_stat.m_aBase[4] += pData->m_aHiddenAdd04[0];
-            pData->m_stat.m_aBase[20] += pData->m_aHiddenAdd04[2];
-            pData->m_stat.m_aBase[23] += pData->m_aHiddenAdd04[1];
-            pData->m_stat.m_aBase[24] += pData->m_aHiddenAdd04[1];
+            XmlGetAttr(pStat, "hiddenhpadd04", pData->m_stat.m_aHiddenAdd04[0]);
+            XmlGetAttr(pStat, "hiddenwapadd04", pData->m_stat.m_aHiddenAdd04[1]);
+            XmlGetAttr(pStat, "hiddennddadd04", pData->m_stat.m_aHiddenAdd04[2]);
+            pData->m_stat.m_aBase[4] += pData->m_stat.m_aHiddenAdd04[0];
+            pData->m_stat.m_aBase[20] += pData->m_stat.m_aHiddenAdd04[2];
+            pData->m_stat.m_aBase[23] += pData->m_stat.m_aHiddenAdd04[1];
+            pData->m_stat.m_aBase[24] += pData->m_stat.m_aHiddenAdd04[1];
         }
         CStringA strName;
         for (int i = 0; i < 4; i++)
@@ -2670,6 +2782,32 @@ MS2Ptr<CNpcData> FindNpcData(int nNpcId)
     return spData;
 }
 
+// Reads the collision size of every loaded npc again from its file (developer windows; empty in the KMS client).
+// The capsule is looked for directly in <ms2>, while FindNpcData reads it from the element below.
+// @gms 0x140402620 ?ReloadNpcCapsules@@YAXXZ
+void ReloadNpcCapsules()
+{
+    Unk_LockGuard guard(g_csNpcData);
+    for (POSITION pos = g_mapNpcData.GetStartPosition(); pos != 0;)
+    {
+        MS2Ptr<CNpcData> spNpc = g_mapNpcData.GetNextValue(pos);
+        if (!spNpc)
+            continue;
+        CString strPath = GetNpcPath(spNpc->m_nId);
+        TiXmlDocument doc;
+        if (!GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false, false))
+            continue;
+        TiXmlElement* pRoot = NpcChild((TiXmlElement*)&doc, "ms2");
+        if (pRoot == 0)
+            continue;
+        TiXmlElement* pCapsule = NpcChild(pRoot, "capsule");
+        if (pCapsule == 0)
+            continue;
+        spNpc->m_capsule.m_fRadius = (float)atof(pCapsule->Attribute("radius"));
+        spNpc->m_capsule.m_fHeight = (float)atof(pCapsule->Attribute("height"));
+    }
+}
+
 // The npcs that carry all the given tags within the difficulties, with their chances.
 // @gms 0x140402fe0 ?FindSpawnResult@CNpcDataTable@@SA?AV?$MS2Ptr@VCRegionSpawnResult@@@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z
 MS2Ptr<CRegionSpawnResult> CNpcDataTable::FindSpawnResult(CStringW strTags, int nMinDifficulty, int nMaxDifficulty)
@@ -2759,6 +2897,59 @@ MS2Ptr<CRegionSpawnResult> CNpcDataTable::FindSpawnResult(CStringW strTags, int 
         g_aNpcSpawnResult.Add(pResult);
     }
     return pResult;
+}
+
+// All npcs that have one of the tags (as a main or a sub tag), as keys of kNpcs. Without a lower or an upper difficulty
+// the difficulty is not looked at.
+// @gms 0x140403ea0 ?FindNpcsByTag@@YAXV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HHAEAV?$CAtlMap@IIV?$CElementTraits@I@ATL@@V12@@2@@Z
+void FindNpcsByTag(CStringW strTags, int nMinDifficulty, int nMaxDifficulty, ATL::CAtlMap<unsigned, unsigned>& kNpcs)
+{
+    ATL::CAtlArray<CStringW> aTags;
+    FUN_14025a680(strTags, aTags, L",");
+    for (int i = 0; i < (int)aTags.GetCount(); i++)
+        aTags[i].Trim();
+
+    bool bDifficulty = nMinDifficulty != 0 && nMaxDifficulty != 0;
+    for (int nGroup = 0; nGroup < 2; nGroup++)
+    {
+        for (unsigned j = 0; j < aTags.GetCount(); j++)
+        {
+            Unk_BmBoxPtr<ATL::CAtlArray<MS2Ptr<CNpcData> > > pNpcs;
+            {
+                Unk_LockGuard guard(g_csNpcData);
+                g_mapNpcTag[nGroup].Lookup(aTags[j], pNpcs);
+            }
+            if (pNpcs.get() != 0)
+            {
+                for (unsigned k = 0; k < pNpcs->GetCount(); k++)
+                {
+                    MS2Ptr<CNpcData> spNpc = pNpcs->operator[](k);
+                    if (!bDifficulty)
+                    {
+                        kNpcs.SetAt(spNpc->m_nId, 0);
+                        continue;
+                    }
+                    for (int nDifficulty = nMinDifficulty; nDifficulty <= nMaxDifficulty; nDifficulty++)
+                    {
+                        if (spNpc->m_nDifficulty == nDifficulty)
+                        {
+                            kNpcs.SetAt(spNpc->m_nId, 0);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// The number of a race name of the npc files; 0 when there is no such race.
+// @gms 0x1404042a0 ?FindNpcRace@@YAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAH@Z
+int FindNpcRace(CString strName, int* pnRace)
+{
+    if (g_mapNpcRace.Lookup(strName, *reinterpret_cast<ENpcRace*>(pnRace)))
+        return 1;
+    return 0;
 }
 #endif  // MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).

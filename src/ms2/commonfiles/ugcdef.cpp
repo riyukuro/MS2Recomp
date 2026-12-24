@@ -139,6 +139,11 @@ static CStringA s_strTabIndex = "tabIndex";
 
 // The scoped lock of a CLockCriticalSection (ctor 0x140203610, dtor 0x1401b5120).
 #include "ms2/placeholder/clockcriticalsection.h"   // Unk_CriticalSectionLock (was a local lock view)
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+#include "ms2/placeholder/parseintarray_gms2.h"
+#endif  // MS2_GMS2
 //
 
 // Market lookups of the item and merat market units.
@@ -512,7 +517,11 @@ CUgcItemIconPC::CUgcItemIconPC(CItem* pItem, int n50)
 
 // @0x14088f830
 CUgcItemIconPC::CUgcItemIconPC(const UgcItemIcon::CallBackData& callBack)
+#ifndef MS2_GMS2
     : CUgcItemProxy((CItem*)0)
+#else   // MS2_GMS2
+    : CUgcItemProxy(kHere)
+#endif  // !MS2_GMS2
 {
     SetCallBack(callBack);
 }
@@ -709,6 +718,21 @@ void CUgcBannerProxy::Write(COutputStream& stream) const
     stream.WriteInt64((unsigned int)m_nBannerId);
 }
 
+
+#ifdef MS2_GMS2
+// The reservation key (date and hour as one decimal number) made in place, and the ordered walk of the
+// reservation table expanded: both as the global client has them in this file.
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned __int64, MS2Ptr<CUgcBannerReserve> >::Successor
+static __forceinline unsigned __int64 ReserveKeyOf(const CUgcBannerReserve* pReserve)
+{
+    int nHour = pReserve->m_nHour;
+    int nDate = pReserve->m_nDate;
+    CStringA strKey;
+    strKey.Format("%08d%05d", nDate, nHour);
+    __int64 nKey = _atoi64(strKey);
+    return nKey;
+}
+#endif  // MS2_GMS2
 // @0x140890070
 void CUgcBannerProxy::Read(CInPacket& packet)
 {
@@ -807,7 +831,11 @@ void CUgcPreReserve::Read(CInPacket& packet)
     {
         CUgcBannerReservePtr spReserve(new CUgcBannerReserve);
         spReserve->Read(packet);
+#ifndef MS2_GMS2
         m_reserves.SetAt(spReserve->GetKey(), spReserve);
+#else   // MS2_GMS2
+        m_reserves.SetAt(ReserveKeyOf(spReserve.get()), spReserve);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -872,7 +900,11 @@ void CUgcBannerPost::Read(CInPacket& packet)
         if (spReserve.get() != 0)
         {
             spReserve->Read(packet);
+#ifndef MS2_GMS2
             unsigned __int64 nKey = spReserve->GetKey();
+#else   // MS2_GMS2
+            unsigned __int64 nKey = ReserveKeyOf(spReserve.get());
+#endif  // !MS2_GMS2
             m_reserves.SetAt(nKey, spReserve);
         }
     }
@@ -2105,9 +2137,18 @@ void CUgcMarketProduct::SetStr200(CStringW str)
     m_str200 = str;
 }
 
+
+#ifdef MS2_GMS2
+static __forceinline CStringW GetStr200Here(CUgcMarketProduct* pProduct)
+{
+    Unk_CriticalSectionLock lock(&pProduct->m_lock, 1);
+    return pProduct->m_str200;
+}
+#endif  // MS2_GMS2
 // @0x140895ed0
 CStringW CUgcMarketProduct::GetStr200Head()
 {
+#ifndef MS2_GMS2
     CStringW str = GetStr200();
     int nPos = str.ReverseFind(L',');
     if (nPos != -1)
@@ -2121,6 +2162,21 @@ CStringW CUgcMarketProduct::GetStr200Head()
         str.Delete(nPos, nCount);
     }
     return CStringW(str);
+#else   // MS2_GMS2
+    CStringW str = GetStr200Here(this);
+    int nPos = str.ReverseFind(L',');
+    if (nPos != -1)
+    {
+        int nLen = str.GetLength();
+        int nCount;
+        if (nLen - nPos < 0)
+            nCount = 0;
+        else
+            nCount = nLen - nPos;
+        str.Delete(nPos, nCount);
+    }
+    return str;
+#endif  // !MS2_GMS2
 }
 
 // @0x140895fa0
@@ -2437,8 +2493,13 @@ CUgcBannerRollingImage::~CUgcBannerRollingImage()
 int CUgcBannerRollingImage::ParseIds()
 {
     m_strIds.Trim();
+#ifndef MS2_GMS2
     ATL::CAtlArray<unsigned> ids;
     FUN_140274fc0(m_strIds, &ids, L",");
+#else   // MS2_GMS2
+    ATL::CAtlArray<int> ids;
+    ParseIntArrayHere(m_strIds, ids, L",");
+#endif  // !MS2_GMS2
     int nCount = (int)ids.GetCount();
     for (int i = 0; i < nCount; i++)
     {

@@ -40,14 +40,30 @@ extern "C" _ACRTIMP void __cdecl _wassert(wchar_t const* _Message, wchar_t const
 namespace egf { class Entity; }
 typedef ATL::CAtlList<efd::SmartPointer<egf::Entity> > Unk_FpEntityList;
 struct Unk_WsC_TagPtr {             // 16 byte handle filled by WorldService::FUN_141bd0420 (worldservice_1.cpp defines it)
+#ifndef MS2_GMS2
     ~Unk_WsC_TagPtr();                              // 0x1409f20e0
     Unk_FpEntityList* operator->() const; bool operator==(Unk_FpEntityList* p) const;   // 0x1409f2190 / 0x1409f2130
+#else   // MS2_GMS2
+    ~Unk_WsC_TagPtr()                               // the list is the value of a counted object (+0x18)
+    {
+        if (m_p != 0) {
+            CPtred* p = (CPtred*)((char*)m_p - 0x18);
+            if (CPtred::ReleasePtred(p) == 0) {
+                CPtred::AddRefPtred(p);
+                CPtred::DeletePtred(p);
+            }
+        }
+    }
+    Unk_FpEntityList* operator->() const { return (Unk_FpEntityList*)m_p; }
+    bool operator==(Unk_FpEntityList* p) const { return m_p == p; }
+#endif  // !MS2_GMS2
     void* m_a; void* m_p;
 };
 // (operator== 0x1409f2130: Unk_WsC_TagPtr::operator==, worldservice_1.cpp)
 struct Unk_Rec24 { char b[24]; };
 struct Unk_MapIt { void* p; };                   // map iterator scratch
 struct Unk_MapPair { void* a[4]; };              // 32 byte (key, value) pair scratch
+#ifndef MS2_GMS2
 namespace egf {
 enum PropertyResult { PropertyResult_Unknown };
 class Entity {
@@ -56,10 +72,15 @@ protected:
     PropertyResult SetPropertyValueUnsafe(unsigned id, const void* pValue, unsigned type);     // 0x14212f160
 };
 }
+#else   // MS2_GMS2
+#include <egf/Entity.h>
+#endif  // !MS2_GMS2
 // The entity reference built from the handle's entity.
+#ifndef MS2_GMS2
 template <> efd::SmartPointer<egf::Entity>::SmartPointer(const efd::SmartPointer<egf::Entity>& ptr);   // 0x1408a7ed0
 template <> efd::SmartPointer<egf::Entity>::~SmartPointer();                                         // 0x1408a8720
 template <> egf::Entity* efd::SmartPointer<egf::Entity>::operator->() const;                         // 0x1408a9280
+#endif  // !MS2_GMS2
 struct Unk_EntityAccess : egf::Entity {
     egf::PropertyResult Get(unsigned id, void* p, unsigned t) const { return GetPropertyValueUnsafe(id, p, t); }
     egf::PropertyResult Set(unsigned id, const void* p, unsigned t) { return SetPropertyValueUnsafe(id, p, t); }
@@ -217,6 +238,7 @@ void FieldPropertyAmbientLightCli::vfunc_4()
     if (h == 0 || !FUN_140b285a0(h.operator->()))
         return;
     efd::SmartPointer<egf::Entity> ent(*(const efd::SmartPointer<egf::Entity>*)FUN_140b285b0(h.operator->()));
+#ifndef MS2_GMS2
     if (m_bFlag)
     {
         m_bCached = true;
@@ -224,11 +246,14 @@ void FieldPropertyAmbientLightCli::vfunc_4()
         FUN_140b27ec0(ent.operator->(), 0xb086f4a8, &m_vecOld);
         return;
     }
+#endif  // !MS2_GMS2
     FUN_140b27f00(ent.operator->(), 0xb086f4a8, (void*)&static_cast<const Unk_Vec3f&>(m_color.ToColor()));
 }
 
 // @0x140b27a80
+#ifndef MS2_GMS2
 Unk_Vec3f FieldPropertyAmbientLightCli::GetColor() const { return m_color.ToColor(); }
+#endif  // !MS2_GMS2
 
 // @0x140b27ac0
 void FieldPropertyDirectionalLightCli::vfunc_4()
@@ -237,6 +262,7 @@ void FieldPropertyDirectionalLightCli::vfunc_4()
     if (h == 0 || !FUN_140b285a0(h.operator->()))
         return;
     efd::SmartPointer<egf::Entity> ent(*(const efd::SmartPointer<egf::Entity>*)FUN_140b285b0(h.operator->()));
+#ifndef MS2_GMS2
     if (m_bFlag)
     {
         m_bCached = true;
@@ -244,12 +270,15 @@ void FieldPropertyDirectionalLightCli::vfunc_4()
         FUN_140b27ec0(ent.operator->(), 0x2d8cf386, &m_vecOld);
         return;
     }
+#endif  // !MS2_GMS2
     FUN_140b27f00(ent.operator->(), 0x2d8cf386, (void*)&static_cast<const Unk_Vec3f&>(m_color1.ToColor()));
     FUN_140b27f00(ent.operator->(), 0xc3f0329e, (void*)&static_cast<const Unk_Vec3f&>(m_color1.ToColor()));
 }
 
 // @0x140b27c60
+#ifndef MS2_GMS2
 Unk_Vec3f FieldPropertyDirectionalLightCli::GetColor() const { return m_color1.ToColor(); }
+#endif  // !MS2_GMS2
 
 // @0x140b27ca0
 void FieldPropertyEnableLocalCameraCli::vfunc_4() { ((CameraMgr*)TSingleton<CameraMgr>::GetInstance())->FUN_140aeb900(m_b); }
@@ -270,6 +299,10 @@ struct Unk_PropertyCacheEntry {     // C3: was the free FUN_140947490 (the inlin
     Unk_PropertyCacheEntry() : m_id(0), m_pValue(NULL), m_type(0) {}   unsigned m_id; void* m_pValue; unsigned m_type;   // () 0x1409474d0
 };
 typedef efd::map<unsigned, Unk_PropertyCacheEntry> Unk_PropertyCacheMap;
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::map<unsigned, Unk_PropertyCacheEntry, std::less<unsigned>, efd::CustomAllocator<std::pair<const unsigned, Unk_PropertyCacheEntry> > >::operator[]/1:const
+#endif  // MS2_GMS2
 
 // Remembers the entity's original value for a property before it is overwritten (map find/insert).
 // @0x140b27d50

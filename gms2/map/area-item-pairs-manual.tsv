@@ -1,0 +1,73 @@
+#gms_va	kms_va	why
+14039c610	140627cc0	socket condition of an item: the CItem overload, asks the CItemData one next to it
+14039c810	140627d70	socket condition of an item: the CItemData overload, called by the CItem one
+14039d290	140628d30	reads the uid list of a socket packet
+1403a0060	14062d8d0	IsSocketFeatureEnabled, takes the item by value
+1408747e0	140f78110	GemStoneUpgrade: refreshes the ingredient counts and the sale text after a game event
+140870f10	140f73380	FindGemStoneSlot
+14086a790	0	packet virtual of the socket dialog (slot 79); the KMS client registers a packet handler instead
+140da9050	1419d2eb0	sort rank of a merge list row: equipped, merged, rarity
+14036e370	1405aeb80	gem rows of <tomb>: LoadGems<CGemTombStoneData>, called by Load
+14036d4f0	1405adec0	gem rows of <charEffect>, called by Load
+14036dfc0	1405ae740	gem rows of <swim>, called by Load
+14036d8b0	1405ae300	gem rows of <effect>, called by Load
+140408340	1406de350	CNpcShopItem::IsVisibleNow (no item life in the global client)
+140408440	1406de410	CNpcShopItem::IsBuyableNow
+140408930	1406dea90	CNpcShopItemNew::IsVisibleNow
+140408a20	1406deaf0	CNpcShopItemNew::IsBuyableNow
+140406fc0	1406dcde0	CNpcShopBuyPeriod::SetWindow
+140372040	1405b60e0	Unk_LapenUpgrade::Read: uid, item, slot, materials; no value behind the materials here
+1407155c0	140d40690	ToggleHud, with SetHudMode expanded in it
+140743710	140db8980	merat item of the npc shop: destructor
+1407438b0	140db8ac0	merat item of the npc shop: SetItem
+1407424d0	140db6ff0	merat item of the npc shop, beside the two above
+1405c5670	140b08f50	cash inventory answer: code byte and result, the message switch expanded in it
+140ac2cf0	141413d80	updates every customize controller
+140ac3020	141414050	asks whether any customize controller is dragged
+140ac3070	1414140e0	next to the dragging test in both images
+140ac6990	141418cd0	CItemPickingHelper: destructor
+1406ac170	140c87610	pet slot bag: is a slot free
+1406daa40	140cd33c0	colours of the shown item
+1407cb780	140e95be0	snowman event window, one of six handlers in the same order
+1407cb930	140e95d90	snowman event window
+1407cbae0	140e95f40	snowman event window
+1407cbcc0	140e960d0	snowman event window
+1407cbea0	140e96260	snowman event window
+1407cc080	140e963f0	snowman event window
+1404c60a0	1408e2ed0	CUserMail: constructor
+1404c7f10	1408e49d0	CUserMail::ClearMails
+140d12800	1418de260	camera edit window
+140d17ed0	1418e46c0	character creation: category to slot name
+140d11920	1418dd470	camera edit window: position of the camera from target, direction and distance
+14035e050	140584ad0	default item data
+14035dc10	140584790	default item data
+14035dd80	1405848d0	default item data
+14035f410	140585ed0	default item data
+14035f360	140585e30	default item data
+14035edc0	140585970	default item data
+14035f5b0	140585f90	default item data
+14035f670	140586040	default item data
+14035d0a0	140583ea0	default item data
+140dc8800	1419f8920	SellItem as the message box calls it; the other image copy 140abe280 belongs to the inventory slots
+140abe280	0	second copy of SellItem, with the string constants of the inventory slot unit
+140645650	140be8ba0	attendance gift window; the 140be8790 of pairs.tsv is another function
+1401e2350	1401b7610	GetBanner of the field banner data
+1401e23e0	1401b76c0	banners of a field
+140435ca0	140763e10	text by quest number
+140419e70	140719630	text by number, not 140763e10
+1408d8120	14102d4b0	same code
+140d91280	1419aef10	item colouring: sets the colours
+1408596a0	140f524d0	CanExchange of the scroll exchange window
+1408596c0	140f52520	GetExchangeErrorCode, the function after it
+1406353d0	140bd1fc0	emoticon window, not 140bd5220
+140b92d80	141642800	CopyScene of the ground mesh, not copyTriangleMesh
+140cc19c0	14185f6f0	the keyframe of a transition effect at a time
+1412f6d70	142302ed0	getUserData
+140bd4b10	1416b53c0	ApplyShaderConstants of the post process setting
+140b0cb40	14112e120	asset name of an entity
+140b0c650	14147d2f0	GetSourceName
+140cbc5f0	1418594d0	FindName
+1408f8c20	14107b2d0	skin light constants
+1408f8ca0	14107b360	the first of the two name getters
+140bc85d0	14169ef20	GaussianDistribution
+140b7b020	141610410	the setter of the shadow quality: compares, stores and refreshes, called by the tick with the graphic option

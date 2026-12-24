@@ -8,6 +8,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 extern int DAT_143af4400;               // the id of the modal dialog that is shown
 void FUN_141901470(int, int);
 class ASDialog : public ASDisplayObject {
@@ -36,9 +40,14 @@ void UIModalDialog::vfunc_8(int nVisible) {
         dialog->vfunc_3(nVisible);
         ((AScript*)dialog)->SetBoolMember("visible", nVisible == 1);
         if (m_178 && m_c4 != 0) {
+#ifndef MS2_GMS2
             const char* name;
             if (nVisible != 0) name = "startOpen";
             else name = "startClose";
+#else   // MS2_GMS2
+            const char* name = "startClose";
+            if (nVisible != 0) name = "startOpen";
+#endif  // !MS2_GMS2
             CString method(name);
             if (m_30.get()) {
                 m_30->Invoke(method);

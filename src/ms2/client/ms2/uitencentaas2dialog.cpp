@@ -219,7 +219,7 @@ MS2_REPLACE_METHOD(0x140E98F20, UITencentAas2Dialog, vfunc_26, 66, 0x3FE26FC5);
 // @0x140e98f70
 void UITencentAas2Dialog::vfunc_85()
 {
-    m_spImage.AssignRaw(reinterpret_cast<Unk_AasImage*>(new ASLoader(2)));
+    m_spImage.AssignRaw(reinterpret_cast<Unk_AasImage /*GMS2 ASLoader*/*>(new ASLoader(2)));
     ((MS2Ptr<ASLoader>*)(class Unk_AasImagePtr*)(&m_spImage))->operator->()->Load(MS2Ptr<ASURLRequest>(new ASURLRequest(StringFormat(L"img://{0}:webBrowser/{1}/{2}",
         GetManagerKey(), *reinterpret_cast<Common::Constants::Value<int>*>(&((class Unk_AasConsts*)GetClientConstants())->m_nWidth)->Get(), *reinterpret_cast<Common::Constants::Value<int>*>(&((class Unk_AasConsts*)GetClientConstants())->m_nHeight)->Get()), 2)));
     if (m_spTarget.get() != 0)

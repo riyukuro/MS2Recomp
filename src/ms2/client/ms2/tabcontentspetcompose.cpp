@@ -250,6 +250,17 @@ inline PetComposeBase::~PetComposeBase()
 {
 }
 
+
+#ifdef MS2_GMS2
+// The image calls the assignment, also from the inlined SetUI.
+template <> inline __declspec(noinline) MS2Ptr<ASUIComponent>& MS2Ptr<ASUIComponent>::operator=(const MS2Ptr& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+#endif  // MS2_GMS2
 // @0x140cb8490
 inline void PetComposeBase::SetUI(MS2Ptr<ASUIComponent> ui)
 {
@@ -774,8 +785,12 @@ void TabContentsPetCompose::SendComposeRequest(int bUsePoint)
             if (((class CItemTransfer*)((class CItem*)(class CItem*)(pet))->GetTransfer())->HasBindingRule() != 0 && ((class CItemTransfer*)((class CItem*)(class CItem*)(pet))->GetTransfer())->HasBinding() == 0)
             {
                 CStringW strMsg = FUN_14028dfa0<CStringW>(L"s_msg_transfer_bind_pet_compose", player->vfunc_77());
+#ifndef MS2_GMS2
                 MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x11, strMsg, 0, s_composeBindPet);
                 if (box.get() != 0)
+#else   // MS2_GMS2
+                if (MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x10, strMsg, 0, s_composeBindPet))
+#endif  // !MS2_GMS2
                 {
                     ((class CMsgBoxData*)(class CMsgBoxData*)(box.operator->()))->SetItemUid(pet->GetItemUid());
                     box.operator->()->SetItemEntry(ItemPtr(pet), reinterpret_cast<CItem*>(pet.get())->FUN_140527b10(), 1, 0, -1, -1, 1);
@@ -1123,7 +1138,7 @@ int TabContentsPetCompose::MovePoolToSelected(unsigned __int64 id)
     if (nAvail < 1)
         return 0;
     IdCount& entry = m_pool[nPos];
-    int& nCount = entry.second;
+    int /*GMS2 unsigned*/& nCount = entry.second /*GMS2 reinterpret_cast<unsigned&>(entry.second)*/;
     nCount--;
     if (nCount == 0)
         m_pool.RemoveAt(nPos, 1);

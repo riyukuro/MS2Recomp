@@ -24,6 +24,10 @@
 //
 //
 #include "ms2/placeholder/ms2ptr_impl.h"   // C3: MS2Ptr<T> bodies (CIngredientContainer); the STL/ATL instances below back the views
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/parseintarray_gms2.h"
+#endif  // MS2_GMS2
 typedef std::vector<MS2Ptr<CIngredientInfo>> VIng;
 typedef std::vector<CString> VStr;
 typedef std::vector<ItemEntity> VItem;
@@ -56,7 +60,11 @@ ItemEntity::ItemEntity(ItemAble& source) {
 // @0x14026ad60
 void ItemEntity::vfunc_1(CStringW text) {
     ArrU values;
+#ifndef MS2_GMS2
     FUN_140274fc0(text, &values, L",");
+#else   // MS2_GMS2
+    ParseIntArrayCalled(text, reinterpret_cast<ATL::CAtlArray<int>&>(values), L",");
+#endif  // !MS2_GMS2
     if (values.GetCount() >= 1) m_itemId = values[0];
     if (values.GetCount() >= 2) m_rank = values[1];
     if (values.GetCount() >= 3) m_count = values[2];
@@ -82,9 +90,9 @@ unsigned ItemEntity::vfunc_o18_2() { return m_count; }
 // @0x14026afd0
 bool ItemEntity::vfunc_o18_3() { return m_28; }
 // @0x14026aff0
-bool ItemEntity::FUN_14026aff0() { return m_29; }
+bool ItemEntity::FUN_14026aff0 /*GMS2 GmsVfunc_3*/() { return m_29; }
 // @0x14026b010
-bool ItemEntity::FUN_14026b010() { return m_2b; }
+bool ItemEntity::FUN_14026b010 /*GMS2 GmsVfunc_4*/() { return m_2b; }
 // @0x14026b030
 void ItemEntity::Write(Unk_GiftOutput& stream) {
     reinterpret_cast<COutputStream&>(stream).WriteInt32(m_itemId);
@@ -194,8 +202,25 @@ bool CIngredientContainer::IsDifferentFrom(CIngredientContainer* other) {
 }
 // @0x14026b980
 CIngredientContainer::~CIngredientContainer() { reinterpret_cast<VIng&>(m_items).clear(); }
+
+#ifdef MS2_GMS2
+// The split function for wide text, expanded in the reader below.
+static __forceinline void SplitWideHere(CStringW& text, std::vector<CStringW>& out, const wchar_t* delim) {
+    int pos = 0;
+    CStringW token = text.Tokenize(delim, pos);
+    while (!token.IsEmpty()) {
+        {
+            const CStringW part(token);
+            out.push_back(part);
+        }
+        token = text.Tokenize(delim, pos);
+    }
+}
+int FUN_140718200(const CStringW& value);   // wide text to int
+#endif  // MS2_GMS2
 // @0x14026b9d0
 void CIngredientContainer::FUN_14026b9d0(const CStringW& text) {
+#ifndef MS2_GMS2
     std::vector<CString> parts;   // C3: was Unk_StrVec
     FUN_140275180(const_cast<CStringW&>(text), &parts, L",");
     if (parts.size() != 3) return;
@@ -208,6 +233,20 @@ void CIngredientContainer::FUN_14026b9d0(const CStringW& text) {
     }
     ref->m_c = ParseUInt(parts[2]);
     if (ref->m_a != 0) AddIngredient(Unk_IngRef(ref));
+#else   // MS2_GMS2
+    std::vector<CStringW> parts;
+    SplitWideHere(const_cast<CStringW&>(text), parts, L",");
+    if (parts.size() != 3) return;
+    Unk_IngRef ref(new CIngredientInfo());
+    {
+        std::vector<CStringW> sub;
+        SplitWideHere(parts[0], sub, L":");
+        if (sub.size() > 0) ref->m_a = FUN_140718200(sub[0]);
+        if (sub.size() > 1) ref->m_b = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(FUN_1401d4330(sub[1], 0));
+    }
+    ref->m_c = FUN_140718200(parts[2]);
+    if (ref->m_a != 0) AddIngredient(Unk_IngRef(ref));
+#endif  // !MS2_GMS2
 }
 // @0x14026bbf0
 void CIngredientContainer::FUN_14026bbf0(int a, int b) {
@@ -270,6 +309,25 @@ void CIngredientContainer::Read(CInPacket& in) {
 }
 // @0x14026c230
 Unk_IngVec* CIngredientContainer::FUN_14026c230() { return &m_items; }
+
+#ifdef MS2_GMS2
+// FindIngredient, expanded in Merge.
+static __forceinline Unk_IngRef FindIngredientHere(VIng& items, unsigned key) {
+    VIng::iterator it = items.begin();
+    VIng::iterator end = items.end();
+    for (; it != end; ++it) {
+        unsigned itemKey;
+        {
+            Unk_IngRef item = *reinterpret_cast<Unk_IngRef*>(&*it);
+            if (item == 0) continue;
+            itemKey = item->m_a;
+        }
+        if (itemKey == key) break;
+    }
+    if (it != items.end()) return *reinterpret_cast<Unk_IngRef*>(&*it);
+    return Unk_IngRef(0);
+}
+#endif  // MS2_GMS2
 // @0x14026c250
 void CIngredientContainer::Merge(CIngredientContainer* other) {
     if (other->IsEmpty()) return;
@@ -278,7 +336,11 @@ void CIngredientContainer::Merge(CIngredientContainer* other) {
     for (size_t i = 0; i < count; ++i) {
         Unk_IngRef cur = other->FUN_14026bdc0(i);
         if (cur == 0 || cur->IsEmpty()) continue;
+#ifndef MS2_GMS2
         Unk_IngRef found = FindIngredient(cur->m_a);
+#else   // MS2_GMS2
+        Unk_IngRef found = FindIngredientHere(reinterpret_cast<VIng&>(m_items), cur->m_a);
+#endif  // !MS2_GMS2
         if (found.get() != 0) {
             int* dst = &found->m_c;
             *dst = *dst + cur->m_c;
@@ -332,7 +394,11 @@ void DungeonRewardInfo::Write(COutputStream& out) {
         ItemEntity* item = (ItemEntity*)(void*)&*it2;
         out.WriteInt32(item->m_itemId);
         out.WriteInt32(item->m_count);
+#ifndef MS2_GMS2
         out.WriteInt32(static_cast<ItemAble&>(*item).vfunc_o18_1());
+#else   // MS2_GMS2
+        out.WriteInt32(item->m_rank);
+#endif  // !MS2_GMS2
         out.WriteBool(item->m_28);
         out.WriteBool(item->m_29);
         out.WriteBool(item->m_2b);
@@ -342,7 +408,7 @@ void DungeonRewardInfo::Write(COutputStream& out) {
 void DungeonRewardInfo::Read(CInPacket& in) {
     int count = in.ReadInt32();
     for (int i = 0; i < count; ++i) {
-        unsigned key = in.ReadUInt8();
+        unsigned /*GMS2 int*/ key = in.ReadUInt8();
         int value = in.ReadInt32();
 #ifndef MS2_GMS2
         m_rewards.FUN_14027f180(key) = value;
@@ -405,13 +471,18 @@ bool DungeonRewardInfo::HasRewards() {
     if (reinterpret_cast<VItem&>(m_items).size() > 0) return true;
     return false;
 }
+
+#ifdef MS2_GMS2
+// the map's operator[] as a call
+static __declspec(noinline) int& RewardOf(std::map<int, int>& map, const int& key) { return map[key]; }
+#endif  // MS2_GMS2
 // @0x14026ce80
 void DungeonRewardInfo::AddReward(unsigned key, int delta) {
 #ifndef MS2_GMS2
     int* slot = &m_rewards.FUN_14027f180(key);
     *slot = *slot + delta;
 #else   // MS2_GMS2
-    m_rewards[key] += delta;
+    RewardOf(m_rewards, reinterpret_cast<const int&>(key)) += delta;
 #endif  // !MS2_GMS2
 }
 

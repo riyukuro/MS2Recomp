@@ -53,7 +53,21 @@ template <> MS2Ptr<ASLabel> AScript::FUN_140bbe640<ASLabel>(const CString&, MS2P
 #else   // MS2_GMS2
 #endif  // !MS2_GMS2
 class CInputStream;
+#ifndef MS2_GMS2
 template <class T> CInputStream& operator>>(CInputStream& in, std::vector<T>& vec);   // C3: def in gameeventcontext
+#else   // MS2_GMS2
+template <class T> __forceinline CInputStream& operator>>(CInputStream& in, std::vector<T>& vec)
+{
+    unsigned count = reinterpret_cast<Unk_OSInput&>(in).vfunc_3();
+    vec.reserve(count);
+    for (unsigned i = 0; i < count; i++) {
+        T value;
+        reinterpret_cast<Unk_OSInput&>(in).Read6(reinterpret_cast<unsigned&>(value));
+        vec.push_back(value);
+    }
+    return in;
+}
+#endif  // !MS2_GMS2
 class CInPacket { public: void* p0; Unk_OSInput stream; };   // C3: the stream is os.h's Unk_OSInput
 MS2_CHECK_OFFSET(CInPacket, stream, 8);
 class Unk_140bccd50* GetPacketHandlerManager();

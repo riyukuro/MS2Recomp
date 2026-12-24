@@ -60,10 +60,16 @@ public:
 private:
     MS2_LAYOUT_FRIEND;
     std::map<int, GradeMap> m_options;                              // +0x10 slot -> grade
+#ifndef MS2_GMS2
     std::vector<unsigned> m_cost1;                                  // +0x20
     std::vector<unsigned> m_cost2;                                  // +0x38
     std::vector<unsigned> m_cost3;                                  // +0x50
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UnlimitedEnchantTable, 0x68);
 MS2_CHECK_OFFSET(UnlimitedEnchantTable, m_options, 0x10);
 MS2_CHECK_OFFSET(UnlimitedEnchantTable, m_cost3, 0x50);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(UnlimitedEnchantTable, 0x20);                   // no cost tables in the global client
+#endif  // MS2_GMS2

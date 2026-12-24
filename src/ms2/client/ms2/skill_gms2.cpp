@@ -79,7 +79,7 @@ __int64 CSkill::GetReducedSp(PC* pOwner, unsigned nSkillId, __int64 nBase)
 {
     if (pOwner == 0)
         return 0;
-    float fRate = reinterpret_cast<AdditionalCliList*>(pOwner->FUN_1416749a0())->GetSpRate() * 0.01f;
+    float fRate = reinterpret_cast<AdditionalCliList*>(pOwner->FUN_1416749a0())->GetSpRate() * -1.0f;
     fRate += pOwner->FUN_1416628b0(0x38, nSkillId);
     float fValue = pOwner->FUN_1416628f0(0x38, nSkillId);
     __int64 nCost = (__int64)((float)(nBase - (__int64)fValue) - (float)nBase * fRate);

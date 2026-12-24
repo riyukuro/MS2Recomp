@@ -152,6 +152,7 @@ int SkillTargetRecord::FUN_141759090()
 #endif  // !MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // @0x1417590d0
 const CString& SkillTargetRecord::GetArrowEffect()
 {
@@ -163,6 +164,13 @@ const CString& SkillTargetRecord::GetArrowEffect()
         return s_strEmpty;
     return pAttack->GetArrowEffect();
 }
+#else   // MS2_GMS2
+// @gms 0x140c356c0 ?GetArrowEffect@SkillTargetRecord@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString SkillTargetRecord::GetArrowEffect()
+{
+    return m_spLevel ? m_spLevel->GetMotionEffect(2, m_nMotion, m_nAttack) : CString((const char*)0);
+}
+#endif  // !MS2_GMS2
 
 // @0x141758fb0
 unsigned SkillTargetRecord::GetSkillId()
@@ -194,10 +202,7 @@ void SkillTargetRecord::FUN_1417591b0()
     PCBase* pOwner = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1200(m_nOwnerId));
     if (pOwner == 0)
         return;
-    void* pCast = 0;
-    if (!pOwner->TypeCast(0x6200004, &pCast))
-        return;
-    Unk_SrMyPC* pMe = static_cast<Unk_SrMyPC*>(pCast);
+    Unk_SrMyPC* pMe = reinterpret_cast<Unk_SrMyPC*>(efd::DynamicCast<MyPC>(pOwner));
 #endif  // !MS2_GMS2
     if (pMe != 0) {
 #ifndef MS2_GMS2
@@ -355,19 +360,19 @@ const CString& CSkillRecord::FUN_141759920()
 // @gms 0x140c35ee0 ?FUN_1417598a0@CSkillRecord@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
 CString CSkillRecord::FUN_1417598a0()
 {
-    return m_spLevel ? m_spLevel->GetMotionEffect(3, m_nMotion, 0) : CString();
+    return m_spLevel ? m_spLevel->GetMotionEffect(3, m_nMotion, 0) : CString((const char*)0);
 }
 
 // @gms 0x140c35f90 ?FUN_1417598e0@CSkillRecord@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
 CString CSkillRecord::FUN_1417598e0()
 {
-    return m_spLevel ? m_spLevel->GetMotionEffect(4, m_nMotion, 0) : CString();
+    return m_spLevel ? m_spLevel->GetMotionEffect(4, m_nMotion, 0) : CString((const char*)0);
 }
 
 // @gms 0x140c36040 ?FUN_141759920@CSkillRecord@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
 CString CSkillRecord::FUN_141759920()
 {
-    return m_spLevel ? m_spLevel->GetMotionEffect(5, m_nMotion, 0) : CString();
+    return m_spLevel ? m_spLevel->GetMotionEffect(5, m_nMotion, 0) : CString((const char*)0);
 }
 #endif  // !MS2_GMS2
 
@@ -409,6 +414,19 @@ bool CSkillRecord::FUN_141759a50()
         return false;
     return pMotion->m_bA0 /*GMS2 m_property.m_bIgnoreOptimalHideCastEffect*/;
 }
+
+#ifdef MS2_GMS2
+// @gms 0x140c36130 ?IgnoresOptimalHideEndEffect@CSkillRecord@@QEAA_NXZ
+bool CSkillRecord::IgnoresOptimalHideEndEffect()
+{
+    if (m_spLevel == 0)
+        return false;
+    SkillMotionData* pMotion = m_spLevel->GetMotion(m_nMotion);
+    if (pMotion == 0)
+        return false;
+    return pMotion->m_property.m_bIgnoreOptimalHideEndEffect;
+}
+#endif  // MS2_GMS2
 
 // @0x141759ad0
 float CSkillRecord::FUN_141759ad0()
@@ -770,10 +788,18 @@ int CDamageRecord::GetAttackMaterial()
 }
 
 // @0x14175aeb0
-unsigned __int64 CDamageRecord::GetDamageCount()
+unsigned __int64 /*GMS2 int*/ CDamageRecord::GetDamageCount()
 {
     return m_damages.GetCount();
 }
+
+#ifdef MS2_GMS2
+// @gms 0x140c37040 ?gms_vfunc_10@CDamageRecord@@UEAAHXZ
+int CDamageRecord::gms_vfunc_10()
+{
+    return 1;
+}
+#endif  // MS2_GMS2
 
 // @0x14175aee0
 int CDamageRecord::GetDamageType(int nIndex, int& nType)

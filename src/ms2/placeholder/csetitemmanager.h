@@ -20,6 +20,10 @@
 
 class SetItemInfo;
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/setitemoptionpart.h"   // SetItemOption
+#endif  // MS2_GMS2
+
 // The equip layer of a set piece (0 and 4 are never counted; 3 never activates the bonus).
 namespace eSetItemLayer { enum T { }; }
 
@@ -28,8 +32,13 @@ class CSetItemProxy : public CPtred
 {
 public:
     CSetItemProxy();                                    // 0x1407b59a0
+#ifndef MS2_GMS2
     SetItemInfo* m_pInfo;                               // +0x18
     bool m_bActive;                                     // +0x20
+#else   // MS2_GMS2
+    MS2Ptr<SetItemOption> m_spOption;                   // +0x18
+    bool m_bActive;                                     // +0x28
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CSetItemProxy, 0x28);
 

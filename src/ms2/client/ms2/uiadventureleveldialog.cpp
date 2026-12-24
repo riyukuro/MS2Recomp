@@ -375,7 +375,12 @@ void UIAdventureLevelDialog::FillAbilityList()
                 continue;
         }
         bool bLock = pPlayer->vfunc_141() < pAbility->m_nRequireLevel;
+#ifndef MS2_GMS2
         if (reinterpret_cast<AdditionalCliList*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0())->FUN_140970020(pAbility->m_nEffectId, nStep, 0, 1) == 0) {
+#else   // MS2_GMS2
+        AdditionalCliList* pEffects = reinterpret_cast<AdditionalCliList*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0());
+        if (pEffects->FUN_140970020(pAbility->m_nEffectId, nStep, 0, 1) == 0) {
+#endif  // !MS2_GMS2
             if (pAbility->m_nEffectId != reinterpret_cast<CAdventureLevelTableHelper*>(GetAdventureLevelTableHelper())->GetCurrent()->m_nEffectId)
                 bLock = true;
         }

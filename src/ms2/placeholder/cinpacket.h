@@ -59,6 +59,12 @@ public:
 MS2_CHECK_SIZE(CInPacket,0x50);
 MS2_CHECK_OFFSET(CInPacket,m_data,0x18);
 MS2_CHECK_OFFSET(CInPacket,m_opcode,0x3c);
+
+#ifdef MS2_GMS2
+// A new incoming packet clears its reference counts one after the other, the other boxed values clear them in one step.
+class Unk_PacketCounts : public CPtred { public: Unk_PacketCounts() : CPtred(*(const CPtred*)this) {} };
+template <> class TPtredDummy<CInPacket> : public Unk_PacketCounts { public: CInPacket value; };
+#endif  // MS2_GMS2
 // Definitions of Unk_SocketRef<CInPacket> (declared in socketptr.h, needs the complete CInPacket).
 inline CPtred* Unk_SocketRef<CInPacket>::Base(CInPacket* p) { CPtred* result; if(p==NULL) result=NULL; else result=reinterpret_cast<TPtredDummy<CInPacket>*>(reinterpret_cast<char*>(p)-0x18); return result; }
 inline TPtredDummy<CInPacket>* Unk_SocketRef<CInPacket>::New(void*) { return new TPtredDummy<CInPacket>(); }

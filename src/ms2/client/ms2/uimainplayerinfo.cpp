@@ -57,6 +57,11 @@ static Unk_AsTimer s_refreshTimer;                                              
 #include "ms2/commonfiles/achievedata.h"
 #include "ms2/gfxui/notifyhandler.h"
 #include "ms2/placeholder/crideedata.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/fielddatacli.h"
+#include "ms2/client/ms2/skilldatatablecli.h"
+#endif  // MS2_GMS2
 class CubeMapInformationService;   // C3: efd::SmartPointer<CubeMapInformationService>::operator->
 #undef MS2_STATICS_A_BEFORE_CONDITION
 static UICommon::CMyPCKeyInputController s_keyInput;                                       // @0x140116510
@@ -142,6 +147,10 @@ public:
     bool GetQuickSlotEntry(unsigned nSlot, Unk_SsQuickEntry& entry);
     void ApplySkillSetToQuickSlots(MS2Ptr<CSkillSet> spSet);
     int FUN_140a700b0();                                    // the current quick slot page
+
+#ifdef MS2_GMS2
+    void FUN_14142ef50(int nSkillId, int nItemId, __int64 nItemUid, unsigned nCount);
+#endif  // MS2_GMS2
 };
 
 #ifdef MS2_GMS2
@@ -149,6 +158,15 @@ inline int CKeyTable::FUN_140a700b0()
 {
     return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1a8);   // the page
 }
+
+int IsSubtype2ItemId(int nItemId);
+
+class Unk_MpGmsItem     // the item member only this window calls
+{
+public:
+// @gms 0x140338800 ?IsSurvivalItem@Unk_MpGmsItem@@QEAAHXZ
+    int IsSurvivalItem();
+};
 #endif  // MS2_GMS2
 class Unk_MpKeyTable
 {
@@ -206,6 +224,20 @@ class Unk_ModelViewCamera   // C3: uimodelview.h's camera preset (0x30); was Unk
     int m_28;                                                           // 1
     int m_2c;                                                           // 0
 }; typedef Unk_ModelViewCamera Unk_MpCamData;
+
+#ifdef MS2_GMS2
+// The camera preset is set up in place in the global client.
+__forceinline Unk_ModelViewCamera::Unk_ModelViewCamera()
+    : m_eye(NiPoint3::ZERO), m_target(NiPoint3::ZERO)
+{
+    m_18 = 0.0f;
+    m_1c = 0.0f;
+    m_20 = 0.0f;
+    m_24 = 0.0f;
+    m_28 = 1;
+    m_2c = 0;
+}
+#endif  // MS2_GMS2
 class Unk_MpCamera
 {
 public:
@@ -287,7 +319,24 @@ public:
     __int64 GetProgress();
     int GetState();
     MS2Ptr<CAchieveData> GetDataRef();
+
+#ifdef MS2_GMS2
+    char m_pad_00[0x20];
+    MS2Ptr<CAchieveData> m_pData;                                       // +0x20
+    char m_pad_30[0x18];
+    unsigned int m_nId;                                                 // +0x48
+    int m_nState;                                                       // +0x4c
+    char m_pad_50[0x18];
+    __int64 m_nCount;                                                   // +0x68
+#endif  // MS2_GMS2
 };
+
+#ifdef MS2_GMS2
+__forceinline unsigned int CAchieve::GetId() { return m_nId; }
+__forceinline __int64 CAchieve::GetProgress() { return m_nCount; }
+__forceinline int CAchieve::GetState() { return m_nState; }
+__forceinline MS2Ptr<CAchieveData> CAchieve::GetDataRef() { return m_pData; }
+#endif  // MS2_GMS2
 class Unk_MpAchieve
 {
 public:
@@ -528,8 +577,22 @@ void UIMainPlayerInfo::OnLoadComplete()
     vfunc_oa0_20(pPc->IsRiding());
     if (ASDialog* dialog = dynamic_cast<ASDialog*>((AScript*)m_30))
     {
+#ifndef MS2_GMS2
         dialog->Invoke("enabledExpansionSlotToggle", 1);
         dialog->FUN_1409ba0d0("expansionSlotActive", m_bSkillMinimize, m_bCommonMinimize);
+#else   // MS2_GMS2
+        MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), false);
+        if (!(spField.get() && spField->IsSurvivalField()))
+        {
+            dialog->Invoke("enabledExpansionSlotToggle", 1);
+            dialog->FUN_1409ba0d0("expansionSlotActive", m_bSkillMinimize, m_bCommonMinimize);
+        }
+        else
+        {
+            dialog->FUN_1409ba0d0("expansionSlotActive", 0, 1);
+            dialog->Invoke("enabledExpansionSlotToggle", 0);
+        }
+#endif  // !MS2_GMS2
     }
     int nPage = ((CKeyTable*)(Unk_MpKeyTable*)(((class Unk_MpKeyTable*)GetKeyTable())))->FUN_140a700b0() + 1;
     SetShortkeyPageNumber(nPage);
@@ -598,14 +661,28 @@ int UIMainPlayerInfo::vfunc_28(const char* szMethod, const Scaleform::GFx::Value
     ASData args;
     if (_stricmp("OnToggleSkillExpansionSlot", szMethod) == 0)
     {
+#ifndef MS2_GMS2
         if (args.SetArgsIfAny(pArgs, nArgs) != 0)
             m_bSkillMinimize = args.PopBool();
+#else   // MS2_GMS2
+        // a survival field has a fixed slot layout
+        MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), false);
+        if (!(spField.get() && spField->IsSurvivalField()) && args.SetArgsIfAny(pArgs, nArgs) != 0)
+            m_bSkillMinimize = args.PopBool();
+#endif  // !MS2_GMS2
         return 1;
     }
     else if (_stricmp("OnToggleCommonExpansionSlot", szMethod) == 0)
     {
+#ifndef MS2_GMS2
         if (args.SetArgsIfAny(pArgs, nArgs) != 0)
             m_bCommonMinimize = args.PopBool();
+#else   // MS2_GMS2
+        // a survival field has a fixed slot layout
+        MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), false);
+        if (!(spField.get() && spField->IsSurvivalField()) && args.SetArgsIfAny(pArgs, nArgs) != 0)
+            m_bCommonMinimize = args.PopBool();
+#endif  // !MS2_GMS2
         return 1;
     }
     else if (_stricmp("onRideOff", szMethod) == 0)
@@ -768,7 +845,11 @@ void UIMainPlayerInfo::vfunc_oa0_5(int nCur, int nMax)
         return;
     if (m_playerInfo.get() != 0)
     {
-        reinterpret_cast<Unk_EpEntity /*GMS2 AScript*/*>(m_playerInfo.operator->())->FUN_141931d80 /*GMS2 InvokeHere*/("setEP", m_nEP[0], nCur, nMax);
+#ifndef MS2_GMS2
+        reinterpret_cast<Unk_EpEntity*>(m_playerInfo.operator->())->FUN_141931d80("setEP", m_nEP[0], nCur, nMax);
+#else   // MS2_GMS2
+        reinterpret_cast<AScript*>(m_playerInfo.operator->())->InvokeHere("setEP", (unsigned int)m_nEP[0], (unsigned int)nCur, (unsigned int)nMax);
+#endif  // !MS2_GMS2
         m_nEP[0] = nCur;
         m_nEP[1] = nMax;
     }
@@ -864,17 +945,50 @@ void UIMainPlayerInfo::vfunc_22(void* pItem)
 // @0x1419f09e0
 void UIMainPlayerInfo::vfunc_2(void* pItem)
 {
+#ifndef MS2_GMS2
     if (((class CItemData*)(class CItemData*)(MP_ITEM(pItem)->GetData()))->FUN_14053e460())
         RefreshSlotForItem(MP_ITEM(pItem));
     ((CKeyTable*)(Unk_MpKeyTable*)(((class Unk_MpKeyTable*)GetKeyTable())))->FUN_14142f1c0(((class CItemData*)(class CItemData*)(MP_ITEM(pItem)->GetData()))->GetSkillId(), MP_ITEM(pItem)->GetItemId(), MP_ITEM(pItem)->GetItemUid());
+#else   // MS2_GMS2
+    if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_1403387d0())
+        RefreshSlotForItem(MP_ITEM(pItem));
+    bool bSurvival = WorldService::GetInstance()->GetFieldData()->IsSurvivalField();
+    if (bSurvival)
+    {
+        if (!reinterpret_cast<Unk_MpGmsItem*>(pItem)->IsSurvivalItem())
+            return;
+        // survival field: a found item goes to a free quick slot; one that is used up by its skill, or a
+        // plain one, is stored with its uid
+        __int64 nUid = 0;
+        int bUseItem = 0;
+        MS2Ptr<SkillLevelData> spLevel = SkillDataTable::GetSkillLevelData(reinterpret_cast<Unk_GmsItem*>(pItem)->F_14033aa90(), 1);
+        if (spLevel.get())
+            bUseItem = spLevel->m_consume.m_bUseItem;
+        if (!IsSubtype2ItemId(MP_ITEM(pItem)->GetItemId()) || bUseItem)
+            nUid = MP_ITEM(pItem)->GetItemUid();
+        ((CKeyTable*)(Unk_MpKeyTable*)(((class Unk_MpKeyTable*)GetKeyTable())))->FUN_14142ef50(reinterpret_cast<Unk_GmsItem*>(pItem)->F_14033aa90(), MP_ITEM(pItem)->GetItemId(), nUid, 0x19);
+    }
+    else
+    {
+        ((CKeyTable*)(Unk_MpKeyTable*)(((class Unk_MpKeyTable*)GetKeyTable())))->FUN_14142f1c0(reinterpret_cast<Unk_GmsItem*>(pItem)->F_14033aa90(), MP_ITEM(pItem)->GetItemId(), MP_ITEM(pItem)->GetItemUid());
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x1419f0a80
 void UIMainPlayerInfo::vfunc_3(void* pItem, bool b)
 {
+#ifndef MS2_GMS2
     if (((class CItemData*)(class CItemData*)(MP_ITEM(pItem)->GetData()))->FUN_14053e460())
+#else   // MS2_GMS2
+    if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_1403387d0())
+#endif  // !MS2_GMS2
     {
+#ifndef MS2_GMS2
         int nKey = ((CKeyTable*)(Unk_MpKeyTable*)(((class Unk_MpKeyTable*)GetKeyTable())))->FindKeyBySlotAndPriority(((class CItemData*)(class CItemData*)(MP_ITEM(pItem)->GetData()))->GetSkillId(), 0);
+#else   // MS2_GMS2
+        int nKey = ((CKeyTable*)(Unk_MpKeyTable*)(((class Unk_MpKeyTable*)GetKeyTable())))->FindKeyBySlotAndPriority(reinterpret_cast<Unk_GmsItem*>(pItem)->F_14033aa90(), 0);
+#endif  // !MS2_GMS2
         ((CKeyTable*)(Unk_MpKeyTable*)(((class Unk_MpKeyTable*)GetKeyTable())))->SendKeyTableMode1(nKey);
         RefreshSlotForItem(MP_ITEM(pItem));
     }
@@ -885,7 +999,11 @@ void UIMainPlayerInfo::vfunc_4(void* pItem, int n)
 {
     if (pItem == 0)
         return;
+#ifndef MS2_GMS2
     if (((class CItemData*)(class CItemData*)(MP_ITEM(pItem)->GetData()))->FUN_14053e460())
+#else   // MS2_GMS2
+    if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_1403387d0())
+#endif  // !MS2_GMS2
         RefreshSlotForItem(MP_ITEM(pItem));
 }
 
@@ -912,7 +1030,7 @@ void UIMainPlayerInfo::FUN_1419f0bb0(Unk_MpAchieve* pAchieve)
     else
     {
         int nStep = (float)(int)fPercent - pAchieve->m_18;
-        float fStep = nStep;
+        float /*GMS2 int*/ fStep = nStep;
         bool bNotify = fStep >= (float)((CAchieve*)(Unk_MpAchieve*)(pAchieve))->GetDataRef()->m_nNoticePercent && fPercent >= 1.0f;
         if (bNotify)
         {
@@ -1373,7 +1491,11 @@ void UIMainPlayerInfo::UpdateSlotForItem(CItem* pItem)
     Unk_MpSlot* pSlot = FindSlotForItem(pItem);
     if (pSlot != 0)
     {
+#ifndef MS2_GMS2
         ((SkillSlot*)(Unk_MpSlot*)(pSlot))->SetSkillId(((class CItemData*)(class CItemData*)(pItem->GetData()))->GetSkillId());
+#else   // MS2_GMS2
+        ((SkillSlot*)(Unk_MpSlot*)(pSlot))->SetSkillId(reinterpret_cast<Unk_GmsItem*>(pItem)->F_14033aa90());
+#endif  // !MS2_GMS2
         pSlot->vfunc_10();
     }
     else
@@ -1476,11 +1598,13 @@ CStringW UIMainPlayerInfo::GetPlayerNameWithTitles()
     if (pPc == 0)
         return L"";
     CStringW strName = pPc->vfunc_77();
+#ifndef MS2_GMS2
     for (int i = 0; i < 7; i++)
     {
         if (GetMyCharacter()->FUN_140d9f5d0(i))
             strName += StringFormat<CStringW>(L" {0}", GetMyCharacter()->FUN_140d9f600(i));
     }
+#endif  // !MS2_GMS2
     return strName;
 }
 

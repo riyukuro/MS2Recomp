@@ -56,11 +56,11 @@ void FUN_1406509e0(int);
 void SetCodePage(int);
 
 static CString s_sortNames[] = {"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
-int DAT_143ab0240;
-int DAT_143ab0244;
-int DAT_143ab0248;
-CString DAT_143ab0250("KR");
-CString DAT_143ab0258("KR");
+int DAT_143ab0240 /*GMS2 DAT_143ab0240 = 2*/;
+int DAT_143ab0244 /*GMS2 DAT_143ab0244 = 2*/;
+int DAT_143ab0248 /*GMS2 DAT_143ab0248 = 2*/;
+CString DAT_143ab0250("KR" /*GMS2 "EN"*/);
+CString DAT_143ab0258("KR" /*GMS2 "NA"*/);
 
 // @0x14064ead0
 CLocaleLanguageData::CLocaleLanguageData()
@@ -596,6 +596,7 @@ void SetLanguage(int n)
 // @0x1406509e0
 void FUN_1406509e0(int n)
 {
+#ifndef MS2_GMS2
     DAT_143ab0248 = n;
     DAT_143ab0258 = FUN_140652330(n);
     g_nLocaleMode = n;
@@ -606,6 +607,9 @@ void FUN_1406509e0(int n)
     case 3: g_strLocaleDir = "cn/"; break;
     default: g_strLocaleDir = "kr/";
     }
+#else   // MS2_GMS2
+    // the region of a global client is fixed by the build ("NA")
+#endif  // !MS2_GMS2
 }
 
 // @0x140650ac0

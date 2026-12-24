@@ -161,11 +161,13 @@ MS2Ptr<StateData> StateGrabTarget::vfunc_27()
     return MS2Ptr<StateData>(new StateDataGrabTarget());
 }
 
+#ifndef MS2_GMS2
 // @0x1410249f0
 int StateGrabTarget::vfunc_22(MS2Ptr<StateSyncObject> p)
 {
     return 1;
 }
+#endif  // !MS2_GMS2
 
 // @0x141024a20
 int StateGrabTarget::vfunc_17()

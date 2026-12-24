@@ -54,6 +54,19 @@ public:
     CStringW GetStringValue(int, int, const CStringW&);
 };
 extern GameEventUserValue DAT_143ab2fc0;   // the event user values
+
+#ifdef MS2_GMS2
+__int64 GetServerTime();
+CStringW FUN_140718600(const CStringW& str);
+// The text of an event value; the default once its time has passed.
+template <> inline CStringW GameEventVariable::GetValue<CStringW>(const CStringW& strDefault)
+{
+    CMsTime now(GetServerTime());
+    if (m_time <= now)
+        return strDefault;
+    return FUN_140718600(m_value);
+}
+#endif  // MS2_GMS2
 void ParseIntArray(CStringW&, ATL::CAtlArray<int>&, const wchar_t*);
 MS2Ptr<CItemData> FUN_14053f870(int);
 class Unk_PCBaseComp_ac8 : public CPtred { };
@@ -296,7 +309,11 @@ MS2_REPLACE_METHOD(0x140e83120, UIRpsEventDialog, GetItemIconPath, 211, 0x281900
 void UIRpsEventDialog::FUN_140e83200(ATL::CAtlArray<int>& received) {
     MS2Ptr<RpsContext> event = ((class CGameRule*)GetGameRule())->GetRps();
     if (event == NULL) return;
+#ifndef MS2_GMS2
     CStringW values = reinterpret_cast<Unk_LtaTable&>(DAT_143ab2fc0).GetStringValue(0x709, event->m_48, L"");
+#else   // MS2_GMS2
+    CStringW values = DAT_143ab2fc0.GetValue<CStringW>(0x709, event->m_48, L"");
+#endif  // !MS2_GMS2
     ParseIntArray(values, received, L",");
 }
 MS2_REPLACE_METHOD(0x140e83200, UIRpsEventDialog, FUN_140e83200, 201, 0xDA46B974);

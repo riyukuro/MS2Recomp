@@ -274,7 +274,9 @@ int UIItemCreateDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Val
             packet.b = nCount;
             packet.c = nRank;
             packet.e = nLevel;
+#ifndef MS2_GMS2
             packet.f = nEnchant;
+#endif  // !MS2_GMS2
             packet.d = nPeriod;
             packet.g = g;
             packet.h = h;
@@ -299,7 +301,9 @@ int UIItemCreateDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Val
             packet.b = nCount;
             packet.c = nRank;
             packet.e = nLevel;
+#ifndef MS2_GMS2
             packet.f = nEnchant;
+#endif  // !MS2_GMS2
             packet.d = nPeriod;
             packet.g = g;
             packet.h = h;
@@ -323,7 +327,9 @@ int UIItemCreateDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Val
             packet.b = nCount;
             packet.c = nRank;
             packet.e = nLevel;
+#ifndef MS2_GMS2
             packet.f = nEnchant;
+#endif  // !MS2_GMS2
             packet.d = nPeriod;
             packet.g = g;
             packet.h = h;

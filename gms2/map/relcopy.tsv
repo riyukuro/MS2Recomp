@@ -1,4 +1,6 @@
 #unit	class the unit does not know
+client/ms2/gameoption.cpp	class ASCheckBox
+client/ms2/gameoption.cpp	class ASUIComponent
 client/ms2/gameoptionlanguage.cpp	class ASDropdownMenu
 client/ms2/gemstoneslot.cpp	class ASDisplayObjectContainer
 client/ms2/gemstoneslot.cpp	class ASMovieClip

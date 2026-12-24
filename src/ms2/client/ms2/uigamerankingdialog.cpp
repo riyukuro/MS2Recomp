@@ -110,6 +110,31 @@
 
 #ifdef MS2_GMS2
 #include "ms2/client/ms2/uiservice.h"
+
+// The row of the search result is made in place.
+template <> __forceinline TPtredDummy<CGameRankingData>* TPtrValue<CGameRankingData>::Allocate(void*)
+{
+    return new TPtredDummy<CGameRankingData>();
+}
+template <> __forceinline void TPtrValue<CGameRankingData>::Make()
+{
+    Release();
+    m_p = Create(0);
+}
+
+__forceinline Unk_RankCatPtr UIGameRankingDialog::FindCategoryHere(int nCategoryId)
+{
+    for (POSITION pos = m_categories.GetHeadPosition(); pos != 0; m_categories.GetNext(pos))
+    {
+        Unk_RankCatPtr spCat(static_cast<const Unk_RankCatPtr&>(m_categories.GetAt(pos)));
+        if (spCat)
+        {
+            if (spCat->m_nId == nCategoryId)
+                return static_cast<const Unk_RankCatPtr&>(spCat);
+        }
+    }
+    return Unk_RankCatPtr(0);
+}
 MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
 #endif  // MS2_GMS2
 
@@ -605,6 +630,12 @@ void UIGameRankingDialog::FUN_140e2e620()
     RANK_ADD_TAB(sp2, L"s_gameranking_tab_individual_trophy");
     m_tabs.SetAt(2, sp2);
 
+#ifdef MS2_GMS2
+    // Maple Survival: no tabs
+    Unk_RankTabsPtr spD((Unk_RankNewTag(0)));
+    m_tabs.SetAt(0xd, spD);
+#endif  // MS2_GMS2
+
     Unk_RankTabsPtr spE((Unk_RankNewTag(0)));
     m_tabs.SetAt(0xe, spE);
     Unk_RankTabsPtr sp16((Unk_RankNewTag(0)));
@@ -731,6 +762,32 @@ void UIGameRankingDialog::AddCategory(Unk_RankCatPtr spCategory)
             m_categories.AddTail(spSub);
         }
     }
+
+#ifdef MS2_GMS2
+    else if (nType == 0xd)
+    {
+        // survival: solo is the page of the category itself; the squad page comes with SurvivalContentsTeam
+        spCategory->m_nSub = 1;
+        m_categories.AddTail(spCategory);
+        if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xb1) == true)
+        {
+            Unk_RankCatPtr spSolo((Unk_RankNewTag(0)));
+            spSolo->m_nId = nId + 10;
+            spSolo->m_nSub = 1;
+            spSolo->m_strLabel = FUN_14028dfa0(L"s_gameranking_tab_survival_solo");
+            spSolo->m_nParent = nId;
+            spSolo->m_nType = 0xd;
+            m_categories.AddTail(spSolo);
+            Unk_RankCatPtr spSquad((Unk_RankNewTag(0)));
+            spSquad->m_nId = nId + 20;
+            spSquad->m_nSub = 4;
+            spSquad->m_strLabel = FUN_14028dfa0(L"s_gameranking_tab_survival_squad");
+            spSquad->m_nParent = nId;
+            spSquad->m_nType = 0xd;
+            m_categories.AddTail(spSquad);
+        }
+    }
+#endif  // MS2_GMS2
     else
     {
         m_categories.AddTail(spCategory);
@@ -815,7 +872,7 @@ void UIGameRankingDialog::FUN_140e31510(Unk_RankCatPtr spCategory)
 void UIGameRankingDialog::FUN_140e31910(int nFlag)
 {
     ASObj info(2);
-    Unk_RankCatPtr spCat = FindCategory(m_nCategory);
+    Unk_RankCatPtr spCat = FindCategory /*GMS2 FindCategoryHere*/(m_nCategory);
     if (spCat)
     {
         info.FUN_140e35da0("type", spCat->m_nType);
@@ -832,7 +889,7 @@ void UIGameRankingDialog::FUN_140e31910(int nFlag)
 // @0x140e31b00
 void UIGameRankingDialog::UpdateRankRows()
 {
-    Unk_RankCatPtr spCat = FindCategory(m_nCategory);
+    Unk_RankCatPtr spCat = FindCategory /*GMS2 FindCategoryHere*/(m_nCategory);
     if (!spCat)
         return;
     ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)&static_cast<class ATL::CAtlArray<class ATL::CStringT<char, class StrTraitMFC_DLL<char, class ATL::ChTraitsCRT<char>>>, class ATL::CElementTraits<class ATL::CStringT<char, class StrTraitMFC_DLL<char, class ATL::ChTraitsCRT<char>>>>>&>(m_missingMarks))->RemoveAll();
@@ -1023,7 +1080,11 @@ Unk_RankTabsPtr UIGameRankingDialog::GetCategoryTabs(Unk_RankCatPtr spCategory)
     if (nKind == -1)
         return spTabs;
     spTabs->RemoveAll();
+#ifndef MS2_GMS2
     if (nType == 0xe)
+#else   // MS2_GMS2
+    if (nType == 0xd || nType == 0xe)   // also the survival ranking shows the last season between two seasons
+#endif  // !MS2_GMS2
     {
         if (aSeasons.GetCount() == 0)
         {
@@ -1169,6 +1230,10 @@ void UIGameRankingDialog::FUN_140e33fb0(ASObj& obj, Unk_RankCatPtr spCategory, i
             obj.SetWStringMember("rankText", GetStringByKey(CStringW(L"s_gameranking_tab_no_rank")));
         }
         break;
+
+#ifdef MS2_GMS2
+    case 0xd:   // Maple Survival
+#endif  // MS2_GMS2
     case 0xe:
         if (info.get() != 0)
         {
@@ -1214,6 +1279,10 @@ void UIGameRankingDialog::FUN_140e34830(ASObj& obj, Unk_RankCatPtr spCategory)
         case 9:
         case 0xb:
         case 0xc:
+
+#ifdef MS2_GMS2
+        case 0xd:   // Maple Survival
+#endif  // MS2_GMS2
         case 0xf:
         case 0x11:
             strSub = spTab->m_strLabel;
@@ -1306,7 +1375,11 @@ Unk_RankCatPtr UIGameRankingDialog::FindCategory(int nCategoryId)
         if (spCat)
         {
             if (spCat->m_nId == nCategoryId)
+#ifndef MS2_GMS2
                 return spCat;
+#else   // MS2_GMS2
+                return static_cast<const Unk_RankCatPtr&>(spCat);
+#endif  // !MS2_GMS2
         }
     }
     return Unk_RankCatPtr(0);
@@ -1315,7 +1388,7 @@ Unk_RankCatPtr UIGameRankingDialog::FindCategory(int nCategoryId)
 // @0x140e351d0
 void UIGameRankingDialog::BuildRankingKey(int nCategoryId, CGameRankingParam::Key* pKey)
 {
-    Unk_RankCatPtr spCat = FindCategory(nCategoryId);
+    Unk_RankCatPtr spCat = FindCategory /*GMS2 FindCategoryHere*/(nCategoryId);
     if (spCat)
     {
         Unk_RankTabPtr spTab;
@@ -1329,7 +1402,7 @@ void UIGameRankingDialog::BuildRankingKey(int nCategoryId, CGameRankingParam::Ke
 // @0x140e35350
 void UIGameRankingDialog::BuildMyRankKey(int nCategoryId, CGameRankingParam::Key* pKey)
 {
-    Unk_RankCatPtr spCat = FindCategory(nCategoryId);
+    Unk_RankCatPtr spCat = FindCategory /*GMS2 FindCategoryHere*/(nCategoryId);
     if (spCat)
     {
         Unk_RankTabPtr spTab;

@@ -79,6 +79,16 @@ struct Unk_CameraSetting
         m_18 = o.m_18;
         m_24 = o.m_24;
     }
+    enum InPlace { kInPlace };
+    __forceinline explicit Unk_CameraSetting(InPlace)   // the setup's constructor holds the body
+    {
+        m_c = g_143b01a60;
+        m_18 = g_143b01a60;
+        m_0 = 0.0f;
+        m_4 = 250.0f;
+        m_8 = 18000.0f;
+        m_24 = false;
+    }
     __declspec(noinline) Unk_CameraSetting()   // always called
     {
         m_c = g_143b01a60;

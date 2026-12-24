@@ -166,6 +166,36 @@ int GetItemRank(int);
 CStringW StringFormat(const wchar_t*);
 
 void ParseIntArray(CStringW&, ATL::CAtlArray<int>&, const wchar_t*);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/parseintarray_gms2.h"
+#include "ms2/client/ms2/randomeffectparam.h"
+
+// ShuffleWithSeed (buffercryptmanager.cpp), expanded in its only caller here.
+static __forceinline void ShuffleBoardNumbers(ATL::CAtlArray<int>* pValues, Unk_Random* pRandom)
+{
+    int nCount = (int)pValues->GetCount();
+    for (int i = nCount - 1; i >= 1; --i)
+    {
+        int j = pRandom->FUN_1407684c0() % (i + 1);
+        if (i != j)
+        {
+            int& nRight = (*pValues)[j];
+            int& nLeft = (*pValues)[i];
+            int nTemp = nLeft;
+            int nNew = nRight;
+            nLeft = nNew;
+            nRight = nTemp;
+        }
+    }
+}
+
+static __forceinline void ShuffleBoard(ATL::CAtlArray<int>* pValues, int nSeed)
+{
+    Unk_Random kRandom(nSeed);
+    ShuffleBoardNumbers(pValues, &kRandom);
+}
+#endif  // MS2_GMS2
 __int64 GetServerTime();
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 bool IsEarlierDay(CMsTime, CMsTime, int);   // C3: was FUN_14086ab70 (commonfiles/timeutil.cpp)
@@ -421,10 +451,10 @@ void UIBingoEventDialog::vfunc_79(void* pData)
         m_stage = ((CInPacket*)pData)->ReadInt32();
         CStringW strChecked = ((CInPacket*)pData)->ReadUnicodeString();
         m_checked.RemoveAll();
-        ParseIntArray(strChecked, m_checked, L",");
+        ParseIntArray /*GMS2 ParseIntArrayHere*/(strChecked, m_checked, L",");
         CStringW strReceived = ((CInPacket*)pData)->ReadUnicodeString();
         m_received.RemoveAll();
-        ParseIntArray(strReceived, m_received, L",");
+        ParseIntArray /*GMS2 ParseIntArrayHere*/(strReceived, m_received, L",");
         unsigned count = ((CInPacket*)pData)->ReadInt32();
         m_called.RemoveAll();
         for (unsigned i = 0; i < count; i++)
@@ -436,10 +466,10 @@ void UIBingoEventDialog::vfunc_79(void* pData)
     {
         CStringW strChecked = ((CInPacket*)pData)->ReadUnicodeString();
         m_checked.RemoveAll();
-        ParseIntArray(strChecked, m_checked, L",");
+        ParseIntArray /*GMS2 ParseIntArrayHere*/(strChecked, m_checked, L",");
         CStringW strReceived = ((CInPacket*)pData)->ReadUnicodeString();
         m_received.RemoveAll();
-        ParseIntArray(strReceived, m_received, L",");
+        ParseIntArray /*GMS2 ParseIntArrayHere*/(strReceived, m_received, L",");
         UpdateItemCounts();
         FUN_140bb2720();
     }
@@ -765,7 +795,7 @@ void UIBingoEventDialog::FUN_140bb1580()
     m_board.SetCount(25, -1);
     for (int i = 0; i < (size_t)25; i++)
         m_board.SetAt(i, i + 1);
-    ShuffleWithSeed(&m_board, m_stage);
+    ShuffleWithSeed /*GMS2 ShuffleBoard*/(&m_board, m_stage);
     for (unsigned i = 0; i < m_board.GetCount(); i++)
     {
         int nValue = m_board[i];

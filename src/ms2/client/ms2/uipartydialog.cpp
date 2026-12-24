@@ -185,6 +185,8 @@
 #ifdef MS2_GMS2
 #include <efd/ServiceManager.h>
 #include "ms2/placeholder/ascriptbind_gms2.h"
+#include <math.h>
+#pragma intrinsic(ceilf)
 #endif  // MS2_GMS2
 
 // ---- Delegate<void()> (UIPopUpMenu's menu handlers, RTTI vftable 0x142fd4958): this TU's own COMDAT copies. The
@@ -959,10 +961,15 @@ bool UIPartyDialog::FUN_141a77eb0()
         FUN_140d73bc0(0xb58, 0, 0, CStringW(L""));
         return false;
     }
-    int nLimit = static_cast<Unk_PdWorld*>(WorldService::GetInstance())->GetFieldData()->vfunc_2();
+    int nLimit = static_cast<Unk_PdWorld*>(WorldService::GetInstance())->GetFieldData()->vfunc_2 /*GMS2 GetCapacity*/();
     if (nLimit > 0)
     {
+#ifndef MS2_GMS2
         if (WorldService::GetInstance()->FUN_141bc2bc0() + (nCount + WorldService::GetInstance()->FUN_141bc2b30()) > nLimit)
+#else   // MS2_GMS2
+        WorldService* pWorld = WorldService::GetInstance();
+        if (nCount + pWorld->FUN_141bc2bc0() + pWorld->FUN_141bc2b30() > nLimit)
+#endif  // !MS2_GMS2
         {
             FUN_140d73bc0(0xb5f, 0, 0, CStringW(L""));
             return false;
@@ -1242,10 +1249,15 @@ int UIPartyDPSDialog::FillMeterRow(ASObj& obj, CPartyMember* pMember, unsigned i
     obj.SetWStringMember("name", pUser->GetName());
     double dMeter = ParseDoubleW(CBattleRecordManager::GetInstance()->GetRecordValueText(m_nGroup, pMember->FUN_141637bb0(), m_nMode));
     obj.FUN_140e06d60("meterValue", dMeter);
+#ifndef MS2_GMS2
     {
         CStringW strMeter = CBattleRecordManager::GetInstance()->FUN_140a04830(m_nGroup, pMember->FUN_141637bb0(), m_nMode);
         obj.SetWStringMember("meterText", strMeter);
     }
+#else   // MS2_GMS2
+    CStringW strMeter = CBattleRecordManager::GetInstance()->FUN_140a04830(m_nGroup, pMember->FUN_141637bb0(), m_nMode);
+    obj.SetWStringMember("meterText", strMeter);
+#endif  // !MS2_GMS2
     return 1;
 }
 
@@ -1559,8 +1571,28 @@ void UIPopupEntity::OnLoadComplete()
     UIObject::OnLoadComplete();
 }
 
+#ifndef MS2_GMS2
 float GetMinDistance(void*);   // C3: was Unk_PmCamera::GetMinDistance
 float FUN_1409f2430(class CameraMgr*);   // C3: was Unk_PmCamera::FUN_1409f2430
+#else   // MS2_GMS2
+// The two distances of the current camera mode.
+__forceinline CCameraMode* GetPopupCameraMode(void* pCam)
+{
+    return reinterpret_cast<MS2Ptr<CCameraMode>*>(static_cast<char*>(pCam) + 0x118)->get();
+}
+__forceinline float GetMinDistance(void* pCam)
+{
+    if (GetPopupCameraMode(pCam) != 0)
+        return GetPopupCameraMode(pCam)->vfunc_15();
+    return 0.0f;
+}
+__forceinline float FUN_1409f2430(CameraMgr* pCam)
+{
+    if (GetPopupCameraMode(pCam) != 0)
+        return GetPopupCameraMode(pCam)->vfunc_19();
+    return 0.0f;
+}
+#endif  // !MS2_GMS2
 
 // @0x141a7cdf0
 void UIPopupEntity::vfunc_15()
@@ -1773,6 +1805,11 @@ class UICommunityQueryDialog* FUN_140ae5a30(int);   // C3: was FUN_140ae5a30
 MS2_GMS2_FIND_UI(UICommunityQueryDialog*, FUN_140ae5a30, UICommunityQueryDialog, int)
 #endif  // MS2_GMS2
 class UICoupleActionDialog* FindCoupleActionDialog(int);   // C3: was FindCoupleActionDialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UICoupleActionDialog*, FindCoupleActionDialog, UICoupleActionDialog, int)
+MS2_GMS2_FIND_UI(UICommunityDialog*, FUN_140ae5990, UICommunityDialog, int)
+#endif  // MS2_GMS2
 void FUN_140f8ff40(int nStringId, int a, int b);                        // notice
 class Unk_InventoryStateManager* GetBlockManager();   // C3: was GetBlockManager
 void FUN_14152b800(MyPC* pMe, void* p);
@@ -1807,13 +1844,23 @@ template <class T> T* Unk_PmGetDialog(int nUiId)
     return 0;
 }
 
+
+#ifdef MS2_GMS2
+// The text argument of a message box, written out at the caller.
+CStringW FUN_140719900(CStringW str);
+static __forceinline void gms2_AddArg(CMsgBoxData* box, CStringW str) { box->m_args.Add(FUN_140719900(str)); }
+#endif  // MS2_GMS2
 // A yes / no box with one argument (0x141a879a0).
 template <class A> MS2Ptr<CMsgBoxData> Unk_PmShowYesNo(CStringW strText, int nType, Delegate<bool(int, const CMsgBoxData&)> cb, A arg)
 {
     MS2Ptr<CMsgBoxData> spBox(new CMsgBoxData(nType));
     spBox->SetMsg(strText);
     spBox->SetCallback(cb);
+#ifndef MS2_GMS2
     spBox->AddStringArg(arg);
+#else   // MS2_GMS2
+    gms2_AddArg(spBox, arg);
+#endif  // !MS2_GMS2
     FUN_14151f150(spBox);
     return spBox;
 }
@@ -1994,7 +2041,11 @@ bool UIPopUpMenu::OnProposeMsgBox(int nButton, const CMsgBoxData& data)
 // @0x141a7e1a0
 void UIPopUpMenu::vfunc_ugc_1(void* pId, CString strImage)
 {
+#ifndef MS2_GMS2
     if (IsClosed() != 0)
+#else   // MS2_GMS2
+    if (m_100 != 0)
+#endif  // !MS2_GMS2
         return;
     if (m_a8 == (__int64)pId)
         SetProfileImage(GetProfileImagePath(strImage, 0));
@@ -2028,7 +2079,14 @@ void UIPopUpMenu::PopUpMenu(const Unk_PopupMenuInfo& info, PCBase* pTarget, int 
     target.m_nCharId = pTarget->FUN_141656a80();
     target.m_strImage = FUN_141028be0(pTarget->FUN_141656a80(), static_cast<PC*>(pTarget)->FUN_1416612e0(), 1, CString(""));
     target.m_strName = strName;
+#ifndef MS2_GMS2
     target.m_b38 = pTarget->IsDead() == 0;
+#else   // MS2_GMS2
+    if (pTarget->IsDead())
+        target.m_b38 = false;
+    else
+        target.m_b38 = true;
+#endif  // !MS2_GMS2
     target.m_bOnline = 1;
     target.m_n20 = ((class PC*)(class PCBase*)(pTarget))->GetJobGroupId();
     target.m_nJobCode = ((class PC*)(class PCBase*)(pTarget))->GetSubJob();
@@ -2041,6 +2099,7 @@ void UIPopUpMenu::PopUpMenu(const Unk_PopupMenuInfo& info, PCBase* pTarget, int 
     m_a8 = pTarget->FUN_141656a80();
     m_b0 = pTarget->vfunc_77();
     m_158 = target.m_strImage;
+#ifndef MS2_GMS2
     __int64 nAccountId = 0;
     CBuddyManager::Ptr spBuddy = TSingleton<CBuddyManager>::GetInstance()->FindBuddy(nAccountId, m_a8, m_b0);
     if (spBuddy.get() != 0)
@@ -2048,6 +2107,7 @@ void UIPopUpMenu::PopUpMenu(const Unk_PopupMenuInfo& info, PCBase* pTarget, int 
     HomeBlockManager::HomePtr spHome = TSingleton<HomeBlockManager>::GetInstance()->FindByAccountId(m_a8);
     if (spHome.get() != 0)
         m_d8 = spHome->m_18;
+#endif  // !MS2_GMS2
     if (Open(target, info.m_b, nKind) == 0)
         ResetState();
 }
@@ -2117,6 +2177,7 @@ void UIPopUpMenu::FUN_141a7eb60(const Unk_PopupMenuInfo& info, MS2Ptr<CProxyGame
     m_a0 = (__int64)spProxy->FUN_1416c2310();
     m_a8 = (__int64)spProxy->GetCharacterId();
     m_b0 = spProxy->GetName();
+#ifndef MS2_GMS2
     __int64 nAccountId = 0;
     CBuddyManager::Ptr spBuddy = TSingleton<CBuddyManager>::GetInstance()->FindBuddy(nAccountId, m_a8, m_b0);
     if (spBuddy.get() != 0)
@@ -2124,6 +2185,7 @@ void UIPopUpMenu::FUN_141a7eb60(const Unk_PopupMenuInfo& info, MS2Ptr<CProxyGame
     HomeBlockManager::HomePtr spHome = TSingleton<HomeBlockManager>::GetInstance()->FindByAccountId(m_a8);
     if (spHome.get() != 0)
         m_d8 = spHome->m_18;
+#endif  // !MS2_GMS2
     int nKind = spProxy->IsSelf() != 0 ? 1 : 2;
     if (Open(target, info.m_b, nKind) == 0)
         ResetState();
@@ -2487,9 +2549,11 @@ void UIPopUpMenu::RegisterMenuHandlers()
     m_160.SetAt(0x25a, Delegate<void()>(this, &UIPopUpMenu::RequestHomeActionMode2));
     m_160.SetAt(0x2bd, Delegate<void()>(this, &UIPopUpMenu::InviteToGuild));
     m_160.SetAt(0x321, Delegate<void()>(this, &UIPopUpMenu::ShowProposeConfirm));
+#ifndef MS2_GMS2
     m_160.SetAt(0x385, Delegate<void()>(this, &UIPopUpMenu::FUN_141a87100));
     m_160.SetAt(0x386, Delegate<void()>(this, &UIPopUpMenu::FUN_141a87150));
     m_160.SetAt(0x387, Delegate<void()>(this, &UIPopUpMenu::EditHomeBlockMemo));
+#endif  // !MS2_GMS2
 }
 
 // @0x141a82140
@@ -2659,7 +2723,11 @@ int UIPopUpMenu::CalcMenuPosition(const NiPoint3& pos, NiPoint3& out, float fDir
 // @0x141a82fb0
 void UIPopUpMenu::SetProfileImage(const CString& strImage)
 {
+#ifndef MS2_GMS2
     if (IsClosed() != 0)
+#else   // MS2_GMS2
+    if (m_100 != 0)
+#endif  // !MS2_GMS2
         return;
     if (strImage.IsEmpty())
         return;
@@ -2805,11 +2873,13 @@ int UIPopUpMenu::FUN_141a83810(unsigned nFlags, int nType, const Unk_PmTarget& t
         CBuddy* pBuddy = TSingleton<CBuddyManager>::GetInstance()->FindByAccount(nCharId).get();
         FUN_141a84860(nType, pMe, pBuddy);
     }
+#ifndef MS2_GMS2
     if ((nFlags & 0x20000) != 0 && nType != 1 && nCharId != 0)
     {
         HomeBlockManager::HomePtr spHome = TSingleton<HomeBlockManager>::GetInstance()->FindByAccountId(nCharId);
         FUN_141a84cb0(nType, pMe, spHome);
     }
+#endif  // !MS2_GMS2
     if ((nFlags & 0x400) != 0)
         AddRequestPetMenu(nType);
     if ((nFlags & 0x800) != 0)
@@ -2847,6 +2917,7 @@ float UIPopUpMenu::GetCameraHeightOffset()
     float fOffset = 0;
     if (fDepth != 0.0f)
     {
+#ifndef MS2_GMS2
         float fA = -1.0f / fDepth;
         float fB = fFar / fDepth;
         float fT = fA * fHeight + fB;
@@ -2854,6 +2925,11 @@ float UIPopUpMenu::GetCameraHeightOffset()
         fOffset = (fFar / fHeight) * fT;
         float fScale = (float)(unsigned int)DAT_143af62d8 / 1050.0f;
         fOffset = Ceil(fOffset * fScale);
+#else   // MS2_GMS2
+        fOffset = (fFar - fHeight) / fDepth * 60.0f;
+        fOffset = fOffset * (fFar / fHeight);
+        fOffset = ceilf(fOffset * (float)(unsigned int)DAT_143af62d8 / 1050.0f);
+#endif  // !MS2_GMS2
     }
     return fOffset;
 }
@@ -2861,6 +2937,7 @@ float UIPopUpMenu::GetCameraHeightOffset()
 // @0x141a83ed0
 void UIPopUpMenu::FUN_141a83ed0(int nQuery, int nKind)
 {
+#ifndef MS2_GMS2
     __int64 nBuddyId = m_d0;
     if (nBuddyId != 0)
     {
@@ -2877,12 +2954,35 @@ void UIPopUpMenu::FUN_141a83ed0(int nQuery, int nKind)
     }
     CString strBuddy = FUN_140719530(nBuddyId);
     CString strChar = FUN_140719530(m_a8);
+#else   // MS2_GMS2
+    // The buddy is searched only now: by its id, then by the account, then by the name.
+    __int64 nBuddyId = m_d0;
+    CBuddyManager::Ptr spBuddy = nBuddyId != 0 ? TSingleton<CBuddyManager>::GetInstance()->FindById(nBuddyId) : CBuddyManager::Ptr(0);
+    if (spBuddy == 0)
+    {
+        spBuddy = TSingleton<CBuddyManager>::GetInstance()->FindByAccount(m_a8);
+        if (spBuddy == 0)
+            spBuddy = TSingleton<CBuddyManager>::GetInstance()->FindByName(m_90);
+    }
+    if (spBuddy.get() != 0)
+    {
+        nBuddyId = spBuddy->GetId();
+        if (nKind == 1 && spBuddy->FUN_1401cc5d0() != 0)
+        {
+            FUN_140d73bc0(0x63b, 0, 0, CStringW(L""));
+            return;
+        }
+    }
+    CString strBuddy = FUN_140719530(nBuddyId);
+#endif  // !MS2_GMS2
     UIMsg msg;
     msg.AddInt(nQuery);
     msg.AddInt(nKind);
     msg.AddWString(m_90);
     msg.AddString(strBuddy);
+#ifndef MS2_GMS2
     msg.AddString(strChar);
+#endif  // !MS2_GMS2
     UIDialog* pQuery = ((class UIDialog*)FUN_140ae5a30(0x4e4e));
     if (pQuery != 0)
         pQuery->OnMessage(this, reinterpret_cast<UIMsg*>(&msg));
@@ -2927,7 +3027,7 @@ void UIPopUpMenu::BuildMenuItemArray(ASArray& menu)
     {
         ASObj item(2);
         item.SetMemberUInt("id", m_118[i]);
-        item.SetWStringMember("label", TSingleton<CStringTable>::GetInstance()->FUN_141811980(7, m_118[i]));
+        item.SetWStringMember /*GMS2 item.PutWString*/("label", TSingleton<CStringTable>::GetInstance()->FUN_141811980(7, m_118[i]));
         menu.PushValue(item.GetValue());
     }
 }
@@ -3245,7 +3345,10 @@ void UIPopUpMenu::ShowVoteKickConfirm()
 #ifndef MS2_GMS2
             spBox->Append<__int64>(m_a8);
 #else   // MS2_GMS2
-            spBox->m_args.Add(FUN_140719a80(m_a8));
+        {
+            CMsgBoxData* pBox = spBox;
+            pBox->m_args.Add(FUN_140719a80(m_a8));
+        }
 #endif  // !MS2_GMS2
     }
 }
@@ -3303,7 +3406,7 @@ void UIPopUpMenu::EditBuddyMemo()
     }
     else
     {
-        FUN_141a83ed0(0, 4);
+        FUN_141a83ed0(0, 4 /*GMS2 3*/);
     }
 }
 

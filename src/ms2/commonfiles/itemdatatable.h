@@ -73,6 +73,7 @@ MS2_CHECK_SIZE(Unk_TrophyKey, 0x8);
 
 #ifdef MS2_GMS2
 enum ItemColorKey {};   // the key of the color maps
+enum ItemTypeColorKey {};
 
 class ItemColorRow : public CPtred   // <color id ch0 ch1 ch2>, <typeColor ...>
 {
@@ -234,6 +235,10 @@ private:
 #else   // MS2_GMS2
     void LoadColors(TiXmlElement* pRoot);                                   // 0x1403596c0 <color>, <typeColor>
     void LoadTextures(TiXmlElement* pRoot);                                 // 0x140359c40 <texture>
+    friend int LoadPaletteFile(const CString& strPath);                     // 0x14034a040
+    friend int LoadColorPalettes();                                         // 0x140349dd0
+    friend int ReloadColorPalettes();                                       // 0x14034b1b0
+    friend void ClearItemData();                                            // 0x1403468b0
     // The items, the models and the palettes are in tables of their own; this one keeps only Table/ItemData.xml.
     static ATL::CAtlMap<int, Unk_BmPtr<CColorPaletteInfo> > m_mapPalette;   // 0x14203fcc0
     static ATL::CAtlMap<unsigned, CString> m_mapUiMaterialSound;
@@ -243,7 +248,7 @@ private:
     ATL::CAtlMap<ItemGradeKey, CString> m_mapGradeEffect;                   // +0x110
     ATL::CAtlMap<ItemGradeKey, unsigned> m_mapTextColor;                    // +0x158
     ATL::CAtlMap<ItemColorKey, MS2Ptr<ItemColorRow> > m_mapColor;           // +0x1a0 <color> by id
-    ATL::CAtlMap<ItemColorKey, MS2Ptr<ItemColorRow> > m_mapTypeColor;       // +0x1e8 <typeColor> by id
+    ATL::CAtlMap<ItemTypeColorKey, MS2Ptr<ItemColorRow> > m_mapTypeColor;   // +0x1e8 <typeColor> by id
     ATL::CAtlMap<CString, MS2Ptr<ItemDropEffect>, ATL::CStringElementTraits<CString> > m_mapDropAsset; // +0x230 by name
     ATL::CAtlMap<int, CString> m_mapEnchant;                                // +0x278 by GetEnchantKey
     ATL::CAtlMap<int, CString> m_mapUnlimitedEnchant;                       // +0x2c0 by weapon

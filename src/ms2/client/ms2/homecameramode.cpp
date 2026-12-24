@@ -491,11 +491,7 @@ void CHomeCameraMode::FUN_140b66730(Vector3 ptPos, Vector3 ptRot, Vector3 ptTarg
     }
     ptPos.x = m_50 * m_100.x + ptTarget.x;
     ptPos.y = m_50 * m_100.y + ptTarget.y;
-#ifndef MS2_GMS2
     ptPos.z = m_50 * m_100.z + ptTarget.z;
-#else   // MS2_GMS2
-    ptPos.z = m_100.z * m_50 + ptTarget.z;
-#endif  // !MS2_GMS2
     m_c4.m_pos = ptPos;
     ptRot = CCameraMode::FUN_140afdd40(ptTarget, m_c4.m_pos, reinterpret_cast<Vector3&>(m_10c));
     m_c4.m_rot = ptRot;

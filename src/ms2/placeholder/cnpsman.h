@@ -26,6 +26,10 @@ public:
     virtual ~CNPSMan();
 private:
     MS2_LAYOUT_FRIEND;
-    char m_pad_8[0x38 - 0x8];
+    char m_pad_8[0x38 /*GMS2 0x30*/ - 0x8];
 };
 MS2_CHECK_SIZE(CNPSMan, 0x38);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CNPSMan, 0x30);
+#endif  // MS2_GMS2

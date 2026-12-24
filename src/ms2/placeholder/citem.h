@@ -166,6 +166,15 @@ public:
   int GetRarity();
   int GetUgcTag();                    // 0x140528840 (astooltip.cpp)
   int GetItemId();
+
+#ifdef MS2_GMS2
+  int GetOriginId();                               // the id of the item this one is a copy of (0: none)
+  int GetSkillMainType();                          // 0 active, 1 passive, 2 emotion, 3 free; 4: no skill
+  CString GetBlackMarketCategory();
+  int IsSkinOfGroup3();                            // <property skin> of an item of group 3
+  int IsShopMusicScore();                          // a music score with fixed notes
+  int IsNotCustomNote();                           // anything but a score to write notes into
+#endif  // MS2_GMS2
   Unk_ItemEquipData* FUN_1405277b0();   // 0x1405277b0
   int GetIconCode();                  // 0x140527760
   Unk_ItemEquipData* GetData();   // 0x140527840 the item's data record (equip flags; uiequipiconcontainer.cpp)
@@ -242,6 +251,7 @@ public:
   int FUN_140525e50(int, int);
 
 #ifdef MS2_GMS2
+  int IsSurvivalItem();                             // 0x140338b10
   int HasModelFor(int nGender, int nCategory);      // the model has a part for this gender and weapon category
 #endif  // MS2_GMS2
   int FUN_140525eb0(int, int);

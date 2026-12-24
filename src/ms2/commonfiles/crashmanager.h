@@ -13,10 +13,15 @@
 
 #ifdef MS2_GMS2
 #include <atlcoll.h>
+#include "ms2/commonfiles/os.h"
 #include "ms2/placeholder/clockcriticalsection.h"
 #endif  // MS2_GMS2
 
+#ifndef MS2_GMS2
 class CCrashManager
+#else   // MS2_GMS2
+class CCrashManager : public TSingleton<CCrashManager>
+#endif  // !MS2_GMS2
 {
 public:
     CCrashManager();                                                    // 0x1401ce010

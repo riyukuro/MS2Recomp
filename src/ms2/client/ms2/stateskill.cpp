@@ -726,7 +726,7 @@ void StateSkill::vfunc_5(int n)
         reinterpret_cast<Unk_EffectTarget&>(kTarget).m_strName = m_spRecord->FUN_141759920();
         reinterpret_cast<Unk_EffectTarget&>(kTarget).m_nKind = reinterpret_cast<Unk_SsWorld*>(WorldService::GetInstance())->GetObjectKind(reinterpret_cast<Unk_WsC_GameObj*>(m_pOwner));
         kTarget.SetActor(m_pOwner->GetObjectId());
-        reinterpret_cast<Unk_EffectTarget&>(kTarget).m_b31 = m_spRecord->FUN_141759a50();
+        reinterpret_cast<Unk_EffectTarget&>(kTarget).m_b31 = m_spRecord->IgnoresOptimalHideEndEffect();
         if (!FUN_1417f4bc0(reinterpret_cast<Unk_EffectTarget&>(kTarget)))
             CEffectService::GetInstance()->InsertEffect(reinterpret_cast<Unk_EffectTarget&>(kTarget));
         MyPC* pMy = FUN_1417b84b0();
@@ -1364,6 +1364,15 @@ void StateSkill::EndOfSequence(NiActorManager* pkManager, unsigned int eSequence
     if (m_nRepeat > 0)
         return;
     if (m_nRepeat == 0) {}     // empty test: the exe keeps only its this load (the compare value is not recoverable)
+
+#ifdef MS2_GMS2
+    // A skill with a magic control starts its motion again until the control ends.
+    if (m_n10 == 0x3c)
+    {
+        pkManager->SetTargetAnimation(eSequenceID, m_fSpeed, true);
+        return;
+    }
+#endif  // MS2_GMS2
     if (eSequenceID == pkManager->GetTargetAnimation())
     {
         m_b116 = true;
@@ -3166,6 +3175,7 @@ MS2_REPLACE_METHOD(0x1417f2a90, StateSkill, StopCastingBar, 173, 0x9B19AA5D);
 
 // The debug view of an attack's range (the skill range check boxes, pc / npc): a shape of the attack placed at the
 // caster along the cast's direction (shifted by the attack's range offset), handed to the collision manager.
+#ifndef MS2_GMS2
 // @0x1417f2cb0
 void StateSkill::FUN_1417f2cb0(float fTime, MS2Ptr<CSkillRecord> spRecord, int nAttack, PCBase* pOwner)
 {
@@ -3183,8 +3193,8 @@ void StateSkill::FUN_1417f2cb0(float fTime, MS2Ptr<CSkillRecord> spRecord, int n
     NiPoint3 kTop(SS_PT(static_cast<const NiPoint3&>(pOwner->vfunc_20())));
     if (spRecord->FUN_141759f70() == 0)
     {
-        efd::Point3 kOffset = SS_PT(spRecord->GetCurrentAttackData()->m_range.m_pt2c /*GMS2 m_range.m_rangeOffset*/);
-        efd::Point3 kHeight(0, 0, spRecord->GetCurrentAttackData()->m_range.m_f38 /*GMS2 m_range.m_fRotateZDegree*/);
+        efd::Point3 kOffset = SS_PT(spRecord->GetCurrentAttackData()->m_range.m_pt2c);
+        efd::Point3 kHeight(0, 0, spRecord->GetCurrentAttackData()->m_range.m_f38);
         float fAngle = GameObject::DirectionToNegYawRadians(kDir);
         NiMatrix3 kRot;
         kRot.MakeZRotation(fAngle + 3.1415927f);
@@ -3202,6 +3212,7 @@ void StateSkill::FUN_1417f2cb0(float fTime, MS2Ptr<CSkillRecord> spRecord, int n
     CSkillCollisionManager::GetInstance()->Add(spShape);
 }
 MS2_REPLACE(0x1417f2cb0, StateSkill::FUN_1417f2cb0, 1220, 0x71FD2B5D);
+#endif  // !MS2_GMS2
 
 // Picks the targets of one attack of a cast: an area pick around the caster (unless the arrow flies without a
 // target), cut to the attack's target count (an overlapping arrow fills the rest with random repeats), a hit record
@@ -3683,11 +3694,9 @@ void StateSkill::FUN_1417ee120()
                 return;
 #else   // MS2_GMS2
             MS2Ptr<CSkillRecord> spMotion(new CSkillRecord);
-            Vector3 ptRot = m_spRecord->m_ptRot;
-            Vector3 ptDir = m_spRecord->m_ptDir;
-            Vector3 ptPos = reinterpret_cast<const Vector3&>(m_pOwner->vfunc_18());
             if (!spMotion->Init(GetServerTick(), m_spRecord->m_nCastId, m_spRecord->m_nSkillId, m_spRecord->m_nLevel,
-                    m_spRecord->m_nMotion + 1, ptPos, ptDir, ptRot))
+                    m_spRecord->m_nMotion + 1, reinterpret_cast<const Vector3&>(m_pOwner->vfunc_18()), m_spRecord->m_ptDir,
+                    m_spRecord->m_ptRot))
                 return;
 #endif  // !MS2_GMS2
             if (m_spRecord->m_nB0 != 0)

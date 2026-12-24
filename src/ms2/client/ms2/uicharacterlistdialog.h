@@ -79,6 +79,7 @@ public:
     };
     typedef MS2Ptr<CDeleteCharacterInfo> DeletePtr;
 
+#ifndef MS2_GMS2
     // The answer of the delete request (result, three texts), handed over by a packet.
     struct DeleteReply
     {
@@ -89,6 +90,7 @@ public:
         CStringW m_str18;                                   // +0x18
     };
     static std::shared_ptr<DeleteReply> s_reply;            // 0x143af1a68
+#endif  // !MS2_GMS2
 
     UICharacterListDialog();                                // 0x1418ea2b0
     virtual ~UICharacterListDialog();                       //  0 0x1418ea5d0
@@ -102,7 +104,9 @@ public:
     virtual int vfunc_48();                                 // 48 0x1418f99c0 the UI type id
     virtual int vfunc_65();                                 // 65 0x1418ea790
     virtual void vfunc_67();                                // 67 0x1418ed080
+#ifndef MS2_GMS2
     virtual void vfunc_72();                                // 72 0x1418eb0a0 the delete reply poll
+#endif  // !MS2_GMS2
     virtual void vfunc_79(void* p);                         // 79 0x1418ea860
     virtual int OnMessage(UISwfEntity* pSender, UIMsg* pMsg);   // IMessageListener 0 0x1418eb540
     virtual void vfunc_ugc_1(void* p, CString str);         // UGC 1 0x1418ed310
@@ -136,22 +140,26 @@ public:
     void FUN_1418f1fd0();                                   // 0x1418f1fd0
     void SendCharacterManagementMode5(unsigned __int64 nId, const CStringW& str); // 0x1418f2030 send the rename of a character
     void FUN_1418f20d0();                                   // 0x1418f20d0
+#ifndef MS2_GMS2
     void FUN_1418f2190();                                   // 0x1418f2190 the delete account box, step 1
     void FUN_1418f2480(CStringW str1, CStringW str2);       // 0x1418f2480
     void SendDeleteAccountRequest(const CStringW& str1, const CStringW& str2, const CStringW& str3);   // 0x1418f2570
     bool FUN_1418f31a0(int nButton, const CMsgBoxData& box);   // 0x1418f31a0 delete account box result, steps 1..3
     bool FUN_1418f3bd0(int nButton, const CMsgBoxData& box);   // 0x1418f3bd0 delete account box result, steps 4, 5
     CStringW GetDeleteAccountErrorText(int nError, unsigned __int64 nId);   // 0x1418f2960 the text of a delete account error
+#endif  // !MS2_GMS2
     void FUN_1418f13f0();                                   // 0x1418f13f0 enter the game with the selected character
     void CancelDelete(CharPtr spCharacter);                 // 0x1418f1940
     void CheckDelete(unsigned __int64 nId);                 // 0x1418f1a00
     void ShowPopup();                                       // 0x1418f1af0
     void FUN_1418f1d00();                                   // 0x1418f1d00
     void OnEndPopdown();                                   // 0x1418f1d80
+#ifndef MS2_GMS2
     void CheckDeleteAccount();                              // 0x1418f2120
     void FUN_1418f2620(void* pPacket);                      // 0x1418f2620 packet 0x132
     void FUN_1418f2820(void* pPacket);                      // 0x1418f2820 packet 0x133
     void HandleDeleteReply(unsigned char nResult, const CStringW& str1, const CStringW& str2, const CStringW& str3);   // 0x1418f2730
+#endif  // !MS2_GMS2
     static void ShowDeleteError(int nError);                // 0x1418f47e0
     static unsigned FindFreePreviewSlot();                  // 0x1418f4da0
     bool SendEventReward(int nResult, const CMsgBoxData& box);   // 0x1418f00b0 event reward box result
@@ -200,8 +208,10 @@ public:
     unsigned char m_1e8;                                    // +0x1e8
     ATL::CAtlList<DeletePtr> m_1f0;                         // +0x1f0 the pending deletions
     unsigned char m_220;                                    // +0x220
+#ifndef MS2_GMS2
     unsigned char m_221;                                    // +0x221
     int m_224;                                              // +0x224
     MS2Ptr<CMsgBoxData> m_228;                              // +0x228
     Unk_IntervalTimer m_238;                                // +0x238 delete reply poll
+#endif  // !MS2_GMS2
 };

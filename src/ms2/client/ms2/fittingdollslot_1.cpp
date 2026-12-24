@@ -252,7 +252,7 @@ void FUN_14121b840(int nResult)
         FUN_141275260(0x86b, 1, 1);
         break;
     default:
-        Unk_FdMessage(0x85e, 1, 1, reinterpret_cast<const Unk_FdResult&>(nResult));
+        Unk_FdMessage(0x85e /*GMS2 0x87e*/, 1, 1, reinterpret_cast<const Unk_FdResult&>(nResult));
         break;
     }
 }

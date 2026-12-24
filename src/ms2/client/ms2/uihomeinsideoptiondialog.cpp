@@ -31,6 +31,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/wcformat.h"
+#endif  // MS2_GMS2
+
 MS2_EMIT_CRT_MEMMOVE_S();
 
 // ---- unit-local views of exe objects ----
@@ -176,7 +180,7 @@ int UIHomeInsideOptionDialog::vfunc_28(const char* szMethod, const Scaleform::GF
     UIDialog::vfunc_28(szMethod, pArgs, nArgs);
     if (_stricmp("OnApply", szMethod) == 0)
     {
-        MS2Ptr<CMsgBoxData> box = CreateMessageBox(1, GetStringByKey(CStringW(L"s_home_option_msg_confirm")), 0, CStringW(L""));
+        MS2Ptr<CMsgBoxData> box = CreateMessageBox(1, GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_home_option_msg_confirm")), 0, CStringW(L""));
         if (box.get() != 0)
         {
             box.operator->()->SetCallback(HioAnswerDelegate(this, &UIHomeInsideOptionDialog::FUN_140c27fd0));
@@ -189,7 +193,7 @@ int UIHomeInsideOptionDialog::vfunc_28(const char* szMethod, const Scaleform::GF
         {
             if (spApply.operator->()->IsEnabled() != 0)
             {
-                MS2Ptr<CMsgBoxData> box = CreateMessageBox(1, GetStringByKey(CStringW(L"s_home_option_msg_confirm")), 0, CStringW(L""));
+                MS2Ptr<CMsgBoxData> box = CreateMessageBox(1, GetStringByKey /*GMS2 FUN_14028dfa0*/(CStringW(L"s_home_option_msg_confirm")), 0, CStringW(L""));
                 if (box.get() != 0)
                 {
                     box.operator->()->SetCallback(HioAnswerDelegate(this, &UIHomeInsideOptionDialog::FUN_140c28000));

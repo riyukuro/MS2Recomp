@@ -1127,6 +1127,7 @@ void GameObject::vfunc_54(float f)
         vfunc_56(f);
         return;
     }
+#ifndef MS2_GMS2
     int nMode = WorldService::GetInstance()->FUN_141bdb5c0();
     float fDuration = 0.0f;
     switch (nMode)
@@ -1143,6 +1144,15 @@ void GameObject::vfunc_54(float f)
     default:
         MS2_ASSERT_AT(0x180, FALSE);
     }
+#else   // MS2_GMS2
+    // The third mode of the Korean client, with a constant of the client, is not there.
+    int nMode = WorldService::GetInstance()->FUN_141bdb5c0();
+    float fDuration = 0.0f;
+    if (nMode == 0)
+        fDuration = FUN_140f4a450();
+    else if (nMode == 1)
+        fDuration = FUN_14123ee40();
+#endif  // !MS2_GMS2
     vfunc_55(f, fDuration);
 }
 MS2_REPLACE_METHOD(0x14123e220, GameObject, vfunc_54, 289, 0x2B63C729);

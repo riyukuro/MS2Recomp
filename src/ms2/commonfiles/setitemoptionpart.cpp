@@ -17,6 +17,7 @@ int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FU
 
 template <class C> int XmlTokenList(TiXmlElement*, const char*, C&);
 
+#ifndef MS2_GMS2
 const CStringA& GetStatName(unsigned nStat);                                // the xml name of a stat (stat.cpp)
 CStringA const & FUN_14081d380(int);  // C3: the definition's signature
 class CLogString* GetLogString();
@@ -161,3 +162,174 @@ CStringA& SetItemOptionPart::GetGroundAttribute()
 {
     return m_groundAttribute;
 }
+#else   // MS2_GMS2
+class CLogString* GetLogString();
+class Unk_CommonLog;
+template <class A, class B> void Unk_BurningLevelupLog(class Unk_CommonLog*, int, int, const wchar_t*, const A&, const B&);
+
+// @gms 0x140451570 ??0SetItemOptionPart@@QEAA@XZ
+SetItemOptionPart::SetItemOptionPart() : m_nCount(0)
+{
+}
+
+// @gms 0x140451720 ?GetEffectIds@SetItemOptionPart@@QEAAAEAV?$CAtlArray@HV?$CElementTraits@H@ATL@@@ATL@@XZ
+ATL::CAtlArray<int>& SetItemOptionPart::GetEffectIds()
+{
+    return m_effectIds;
+}
+
+// @gms 0x140451730 ?GetEffectLevels@SetItemOptionPart@@QEAAAEAV?$CAtlArray@GV?$CElementTraits@G@ATL@@@ATL@@XZ
+ATL::CAtlArray<unsigned short>& SetItemOptionPart::GetEffectLevels()
+{
+    return m_effectLevels;
+}
+
+// @gms 0x140451740 ?AddStat@SetItemOptionPart@@QEAAXHV?$MS2Ptr@VStatOption@@@@@Z
+void SetItemOptionPart::AddStat(int nStat, MS2Ptr<StatOption> spOption)
+{
+    if (!spOption->IsSet())
+        return;
+    m_stats.SetAt(nStat, spOption);
+}
+
+// @gms 0x1404517d0 ?AddSpecial@SetItemOptionPart@@QEAAXHV?$MS2Ptr@VSpecialOption@@@@@Z
+void SetItemOptionPart::AddSpecial(int nSpecial, MS2Ptr<SpecialOption> spOption)
+{
+    if (!spOption->IsSet())
+        return;
+    m_specials.SetAt(nSpecial, spOption);
+}
+
+// @gms 0x140451870 ?GetStat@SetItemOptionPart@@QEAA?AV?$MS2Ptr@VStatOption@@@@H@Z
+MS2Ptr<StatOption> SetItemOptionPart::GetStat(int nStat)
+{
+    MS2Ptr<StatOption> spOption(0);
+    m_stats.Lookup(nStat, spOption);
+    return spOption;
+}
+
+// @gms 0x1404518e0 ?GetSpecial@SetItemOptionPart@@QEAA?AV?$MS2Ptr@VSpecialOption@@@@H@Z
+MS2Ptr<SpecialOption> SetItemOptionPart::GetSpecial(int nSpecial)
+{
+    MS2Ptr<SpecialOption> spOption(0);
+    m_specials.Lookup(nSpecial, spOption);
+    return spOption;
+}
+
+// @gms 0x140451950 ?GetStats@SetItemOptionPart@@QEAAAEAV?$CAtlMap@HV?$MS2Ptr@VStatOption@@@@UUnk_EnchantKeyTraits@@V?$CElementTraits@V?$MS2Ptr@VStatOption@@@@@ATL@@@ATL@@XZ
+SetItemOptionPart::StatMap& SetItemOptionPart::GetStats()
+{
+    return m_stats;
+}
+
+// @gms 0x140451960 ?GetSpecials@SetItemOptionPart@@QEAAAEAV?$CAtlMap@HV?$MS2Ptr@VSpecialOption@@@@UUnk_EnchantKeyTraits@@V?$CElementTraits@V?$MS2Ptr@VSpecialOption@@@@@ATL@@@ATL@@XZ
+SetItemOptionPart::SpecialMap& SetItemOptionPart::GetSpecials()
+{
+    return m_specials;
+}
+
+// @gms 0x140451970 ?GetAnimationPrefix@SetItemOptionPart@@QEAAAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CStringA& SetItemOptionPart::GetAnimationPrefix()
+{
+    return m_animationPrefix;
+}
+
+// @gms 0x140451980 ?GetSetEffect@SetItemOptionPart@@QEAAAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CStringA& SetItemOptionPart::GetSetEffect()
+{
+    return m_setEffect;
+}
+
+// @gms 0x140451990 ?GetGroundAttribute@SetItemOptionPart@@QEAAAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CStringA& SetItemOptionPart::GetGroundAttribute()
+{
+    return m_groundAttribute;
+}
+
+// @gms 0x1404519a0 ??0SetItemOption@@QEAA@XZ
+SetItemOption::SetItemOption() : m_nId(0)
+{
+}
+
+// @gms 0x140451a90 ?AddOptionPart@SetItemOption@@QEAAHV?$MS2Ptr@VSetItemOptionPart@@@@@Z
+int SetItemOption::AddOptionPart(MS2Ptr<SetItemOptionPart> spPart)
+{
+    if (spPart.IsNull())
+        return 0;
+    if (spPart->m_nCount < 1)
+    {
+        // "the file could not be read"
+        Unk_BurningLevelupLog<unsigned, unsigned>(reinterpret_cast<Unk_CommonLog*>(GetLogString()), 1, 0x13,
+                      L"\ud30c\uc77c\uc744 \uc77d\uc744 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4[<ms2> {0}] PartCount Error!, optionID = {1}, PartCount = {2}", m_nId, spPart->m_nCount);
+        return 0;
+    }
+    if (m_parts.Lookup(spPart->m_nCount) != NULL)
+        return 0;
+    m_parts.SetAt(spPart->m_nCount, spPart);
+    return 1;
+}
+
+// @gms 0x140451bd0 ?GetOptionPart@SetItemOption@@QEAA?AV?$MS2Ptr@VSetItemOptionPart@@@@I@Z
+MS2Ptr<SetItemOptionPart> SetItemOption::GetOptionPart(unsigned nCount)
+{
+    MS2Ptr<SetItemOptionPart> spPart(0);
+    m_parts.Lookup(nCount, spPart);
+    return spPart;
+}
+
+// @gms 0x140451c40 ?GetOptionParts@SetItemOption@@QEAAXIAEAV?$CAtlArray@V?$MS2Ptr@VSetItemOptionPart@@@@V?$CElementTraits@V?$MS2Ptr@VSetItemOptionPart@@@@@ATL@@@ATL@@@Z
+void SetItemOption::GetOptionParts(unsigned nCount, ATL::CAtlArray<MS2Ptr<SetItemOptionPart> >& parts)
+{
+    for (unsigned i = 1; i <= nCount; i++)
+    {
+        MS2Ptr<SetItemOptionPart> spPart(0);
+        if (m_parts.Lookup(i, spPart))
+            parts.Add(spPart);
+    }
+}
+
+// @gms 0x140451e50 ?GetMaxCount@SetItemOption@@QEAAIXZ
+unsigned SetItemOption::GetMaxCount()
+{
+    unsigned nMax = 0;
+    for (POSITION pos = m_parts.GetStartPosition(); pos != NULL; m_parts.GetNext(pos))
+    {
+        unsigned nLast = nMax;
+        nMax = m_parts.GetKeyAt(pos);
+        nMax = nMax > nLast ? nMax : nLast;
+    }
+    return nMax;
+}
+
+// @gms 0x140451f00 ?GetSetEffect@SetItemOption@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@Z
+CStringA SetItemOption::GetSetEffect(unsigned nCount)
+{
+    CStringA strEffect;
+    for (unsigned i = 1; i <= nCount; i++)
+    {
+        MS2Ptr<SetItemOptionPart> spPart;
+        if (m_parts.Lookup(i, spPart))
+        {
+            if (!spPart->m_setEffect.IsEmpty())
+                strEffect = spPart->m_setEffect;
+        }
+    }
+    return strEffect;
+}
+
+// @gms 0x140452030 ?GetGroundAttribute@SetItemOption@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@Z
+CStringA SetItemOption::GetGroundAttribute(unsigned nCount)
+{
+    CStringA strAttribute;
+    for (unsigned i = 1; i <= nCount; i++)
+    {
+        MS2Ptr<SetItemOptionPart> spPart;
+        if (m_parts.Lookup(i, spPart))
+        {
+            if (!spPart->m_groundAttribute.IsEmpty())
+                strAttribute = spPart->m_groundAttribute;
+        }
+    }
+    return strAttribute;
+}
+#endif  // !MS2_GMS2

@@ -20,9 +20,24 @@ int GetItemRank(int);  // C3: the definition's signature
 enum { ItemRank_Unknown=0 };
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FUN_140873220
 int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731e0
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/citemoptiontable.h"
+enum eItemRank;
+// Checks of data files against the item tables; the option check always passes in the client.
+struct CDataVerifier
+{
+    static int ItemGift(int nItemId, int nRank)
+    {
+        CString strInfo;
+        return TSingleton<CItemOptionTable>::s_instance->FUN_1405f5e90(nItemId, nRank, "CDataVerifier::ItemGift", strInfo);
+    }
+};
+#endif  // MS2_GMS2
 // @0x1405b38e0
 ItemGift::ItemGift() {}
 // @0x1405b3930
+#ifndef MS2_GMS2
 int ItemGift::ValidateItem(CString& error) {
     MS2Ptr<CItemData> item=FUN_14053f870(m_itemId);
     if(item.IsNull()) { error=(const wchar_t*)StringFormat<unsigned int>(L"ItemGift::ValidateItem no item:{0}",m_itemId);return 0; }
@@ -32,13 +47,52 @@ int ItemGift::ValidateItem(CString& error) {
     return 1;
 }
 MS2_REPLACE_METHOD(0x1405B3930, ItemGift, ValidateItem, 363, 0x5ABDEF96);
+#else   // MS2_GMS2
+// @gms 0x14036fc90 ?ValidateItem@ItemGift@@UEAAHAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int ItemGift::ValidateItem(CString& error)
+{
+    MS2Ptr<CItemData> item = FUN_14053f870(m_itemId);
+    if (item.IsNull())
+    {
+        error = (const wchar_t*)StringFormat<unsigned int>(L"ItemGift::ValidateItem no item:{0}", m_itemId);
+        return 0;
+    }
+    if (m_count > 1 && !reinterpret_cast<Unk_GiftItem*>(item.operator->())->IsStackable())
+    {
+        error = (const wchar_t*)StringFormat<unsigned int>(L"ItemGift::ValidateItem no foldable item:{0}", m_itemId);
+        return 0;
+    }
+    if (!CDataVerifier::ItemGift(m_itemId, m_rank))
+    {
+        error = (const wchar_t*)StringFormat(L"ItemGift::ValidateItem CItemOptionTable Check item:{0} grade:{1}", m_itemId, (eItemRank&)m_rank);
+        return 0;
+    }
+    return 1;
+}
+#endif  // !MS2_GMS2
 // @0x1405b3ab0
+#ifndef MS2_GMS2
 int ItemGift::vfunc_o18_1() {
     int itemRank=GetItemRank(vfunc_o18_0());
     MS2_ASSERT_AT(32,itemRank != ItemRank_Unknown);
     return itemRank;
 }
 MS2_REPLACE_METHOD_VIA(0x1405B3AB0, ItemGift, ItemAble, vfunc_o18_1, 92, 0x589C0B82);
+#else   // MS2_GMS2
+// @gms 0x14036ff30 ?ValidateItem@ItemGiftPcBang@@UEAAHAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int ItemGiftPcBang::ValidateItem(CString& error)
+{
+    if (!ItemGift::ValidateItem(error))
+        return 0;
+    MS2Ptr<CItemData> item = FUN_14053f870(m_itemId);
+    if (!item->IsPCBangItem())
+    {
+        error = (const wchar_t*)StringFormat(L"ItemGiftPcBang::ValidateItem is Not PcBang Type item:{0} grade:{1}", m_itemId, (eItemRank&)m_rank);
+        return 0;
+    }
+    return 1;
+}
+#endif  // !MS2_GMS2
 // @0x1405b3b20
 ItemGiftPcBang::ItemGiftPcBang() : m_giftId(0) {}
 // @0x1405b3b70

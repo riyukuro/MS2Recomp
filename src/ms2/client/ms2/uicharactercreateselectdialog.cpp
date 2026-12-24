@@ -131,7 +131,9 @@ void UICharacterCreateSelectDialog::OnLoadComplete()
             row.SetWStringMember("name", spJob.operator->()->m_strName);
             row.SetIntMember("jobCode", spJob.operator->()->m_nJobCode);
             row.SetBoolMember("enabled", spJob.operator->()->m_bEnabled);
+#ifndef MS2_GMS2
             row.SetBoolMember("event", spJob.operator->()->m_bEvent);
+#endif  // !MS2_GMS2
             tabs.PushValue(row.GetValue());
         }
         root.FUN_1409adbe0("arrTab", tabs.GetValue());
@@ -195,11 +197,13 @@ MS2_REPLACE_METHOD(0x140F2EAC0, UICharacterCreateSelectDialog, vfunc_28, 472, 0x
 // @0x140f2ecb0
 int UICharacterCreateSelectDialog::vfunc_65()
 {
+#ifndef MS2_GMS2
     if (m_spCache.get() ? true : false)
     {
         if (FUN_1401d1320(m_spCache.operator->()) != 0)
             LoadCharacterCreateSelect();
     }
+#endif  // !MS2_GMS2
     return UIDialog::vfunc_65();
 }
 
@@ -343,8 +347,10 @@ void UICharacterCreateSelectDialog::LoadCharacterCreateSelect()
         CStringA strRandom;
         XmlGetAttr((class TiXmlElement*)(pSelected), "randomselectJobCode", strRandom);
         XmlSplit(strRandom, m_randomJobs, ",");
+#ifndef MS2_GMS2
         ATL::CAtlArray<int> arrEvent;
         XmlTokenList(pSelected, "eventJobCode", arrEvent);
+#endif  // !MS2_GMS2
         size_t nCount = arrOrder.GetCount();
         for (size_t i = 0; i < nCount; ++i)
         {
@@ -352,8 +358,10 @@ void UICharacterCreateSelectDialog::LoadCharacterCreateSelect()
             JobPtr spJob(0);
             if (!mapJobs.Lookup(nJobCode, spJob))
                 continue;
+#ifndef MS2_GMS2
             if (Contains(arrEvent, nJobCode))
                 spJob.operator->()->m_bEvent = true;
+#endif  // !MS2_GMS2
             if (Contains(arrDisable, nJobCode))
                 spJob.operator->()->m_bEnabled = false;
             if (nJobCode == nSelectJob)

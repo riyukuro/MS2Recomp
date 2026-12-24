@@ -1,8 +1,59 @@
 #unit	kms	file	declarations	symbol
 proxygameobject.cpp	1409669c0	ms2/client/ms2/actionkeyobject.cpp		?Reset@Unk_QmNpcQuestState@@QEAAXXZ
 uiminimapentity.cpp	1409669c0	ms2/client/ms2/actionkeyobject.cpp		?Reset@Unk_QmNpcQuestState@@QEAAXXZ
-cashinventorybag.cpp	140b04f80	ms2/client/ms2/cashchargedialog.cpp	class Unk_CashShopUIMgr;	?FindCashShopDialog@@YAPEAVUICashShopDialog@@H@Z
 gameoption.cpp	1401bf530	ms2/commonfiles/blackmarketitemoption.cpp	int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);	?FUN_1401bf530@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEAVTiXmlElement@@PEBDV12@@Z
 uiupperhuddialog.cpp	140f48210	ms2/client/ms2/uigamedictionarydialog.cpp		?FUN_140f48210@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z
-scenestategame.cpp	140204670	ms2/unnamed/unit_1401f9eb0_packetpayloadserializers.cpp		?FUN_140204670@CByteBuffer@@QEAAXH@Z
 scenestategame.cpp	140715230	ms2/commonfiles/packet.cpp		?FUN_140715230@CByteBuffer@@QEAAXH@Z
+lapenshardslotbag.cpp	140a6fef0	ms2/client/ms2/lapenshardslot.cpp		?FUN_140a6fef0@@YAPEAVLapenshardSlot@@PEAVDragSlot@@@Z
+uiobjectstoredialog.cpp	14180b940	ms2/client/ms2/storeslot.cpp		?GetStoreSlotBag@@YAPEAVStoreSlotBag@@PEAVBindData@NotifyContext@@@Z
+npcshopproductbase.cpp	1406eeb50	ms2/commonfiles/npcshopdata.cpp		??0CNpcShopMeratItemBase@@QEAA@XZ
+tabcontentspetinfo.cpp	140caf230	ms2/client/ms2/tabcontentspetcollect.cpp		?FUN_140caf230@Unk_PcComp@@QEAA?AVValue@GFx@Scaleform@@PEBDH@Z
+uitriggereditordialog.cpp	141931d80	ms2/client/ms2/uiepprogress.cpp		?FUN_141931d80@Unk_EpEntity@@QEAA?AVValue@GFx@Scaleform@@PEBDHHH@Z
+uishopdialog.cpp	140f15b80	ms2/client/ms2/uiblackmarketpage.cpp		?GetInvenSlot@@YAPEAVInvenSlot@@PEAVBindData@NotifyContext@@@Z
+uiplayinstrumentdialog.cpp	140f15b80	ms2/client/ms2/uiblackmarketpage.cpp		?GetInvenSlot@@YAPEAVInvenSlot@@PEAVBindData@NotifyContext@@@Z
+uitradedialogex.cpp	14185edc0	ms2/client/ms2/trademanagerex_3.cpp		?GetTradeSlotBag@@YAPEAVTradeSlotBag@@PEAVBindData@NotifyContext@@@Z
+uishopdialog.cpp	1405957d0	ms2/commonfiles/itemexchangescrolltable.cpp		?ApplyDiscount@@YA_J_JI@Z
+npcshopproductbase.cpp	1406ef7e0	ms2/commonfiles/npcshopdata.cpp		??1CNpcShopMeratItemBase@@UEAA@XZ
+npcshopproductbase.cpp	1406f1840	ms2/commonfiles/npcshopdata.cpp		?vfunc_2@CNpcShopMeratItemBase@@UEAAXPEAVCInPacket@@@Z
+uiquesteventlistener.cpp	1407640c0	ms2/commonfiles/questmasktable.cpp	int FUN_14074b070(CQuestData* pData);	?FUN_1407640c0@@YA_NPEAVCQuestData@@@Z
+uiavatarbase.cpp	1410a7800	ms2/client/ms2/cubecraft_1.cpp		?SetTranslate@@YAXPEAVNiAVObject@@MMM@Z
+uiquesteventlistener.cpp	14074b070	ms2/commonfiles/questdata.cpp		?FUN_14074b070@@YAHPEAVCQuestData@@@Z
+uiworldmapdialog.cpp	14074b070	ms2/commonfiles/questdata.cpp		?FUN_14074b070@@YAHPEAVCQuestData@@@Z
+itemcustomizecontroller_4.cpp	141286170	ms2/client/ms2/uidebuggingdialog.cpp		??0Unk_UVPickerPtr@@QEAA@PEAVCMeshUVPicker@@@Z
+scriptingdialog.cpp	140714520	ms2/commonfiles/packet.cpp		?ReadString@CInPacket@@UEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+scriptingdialog.cpp	141268cb0	ms2/client/ms2/gamesocket.cpp		??1CInPacket@@QEAA@XZ
+cashinventorybag.cpp	140b05530	ms2/client/ms2/cashchargedialog.cpp		?FUN_140b05530@Unk_CashShopRef@@AEAAXXZ
+cashinventorybag.cpp	140b054b0	ms2/client/ms2/cashchargedialog.cpp		?AddRef@Unk_CashShopRef@@AEAAXXZ
+cashinventorybag.cpp	140b05500	ms2/client/ms2/cashchargedialog.cpp		?FUN_140b05500@Unk_CashShopRef@@AEAAXPEAX@Z
+cashinventorybag.cpp	140b05570	ms2/client/ms2/cashchargedialog.cpp		?FUN_140b05570@Unk_CashShopRef@@AEAAXPEAX@Z
+cashinventorybag.cpp	140b054e0	ms2/client/ms2/cashchargedialog.cpp		?FUN_140b054e0@Unk_CashShopRef@@AEAAXPEAVUICashShopDialog@@@Z
+uicashshopjpdialog.cpp	14103ba30	ms2/client/ms2/uicashshopdialog.cpp		??0TCashShopBillDataParam@@QEAA@XZ
+uicashshopjpdialog.cpp	14103b620	ms2/client/ms2/uicashshopdialog.cpp		??0ASCashShopBillData@@QEAA@XZ
+uicashshopjpdialog.cpp	140bbf8d0	ms2/client/ms2/uiblueprintmarketdialog.cpp		??0TMarketBillDataParam@@QEAA@XZ
+uicashshopjpdialog.cpp	14103d2c0	ms2/client/ms2/uicashshopdialog.cpp		?FUN_14103d2c0@CCashMarketMan@@QEAAAEAV?$CAtlArray@V?$MS2Ptr@VCCashSaleProduct@@@@V?$CElementTraits@V?$MS2Ptr@VCCashSaleProduct@@@@@ATL@@@ATL@@XZ
+npcshopproductbase.cpp	1406dc5a0	ms2/commonfiles/npcshopdata.cpp		??0CNpcShopBuyPeriod@@QEAA@XZ
+uishopdialog.cpp	140c8dab0	ms2/client/ms2/petmanager.cpp	struct Unk_PmFixedItem { __int64 m_pad_0[5]; __int64 m_nUid; };	?FUN_140c8dab0@@YA_JPEAUUnk_PmFixedItem@@@Z
+uiquestdialog.cpp	14074b050	ms2/commonfiles/questdata.cpp		?FUN_14074b050@@YAHPEAVCQuestData@@@Z
+uiquestdialog.cpp	14074b070	ms2/commonfiles/questdata.cpp		?FUN_14074b070@@YAHPEAVCQuestData@@@Z
+uiquestdialog.cpp	1407640c0	ms2/commonfiles/questmasktable.cpp	int FUN_14074b070(CQuestData* pData);	?FUN_1407640c0@@YA_NPEAVCQuestData@@@Z
+uiquestdialog.cpp	141082150	ms2/client/ms2/cinematiccomponent.cpp	bool FUN_1407640c0(CQuestData* pData); | int FUN_14074b050(CQuestData* pData);	?SelectStringByQuestKind@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$MS2Ptr@VCQuestData@@@@AEBV12@111@Z
+uiquestdialog.cpp	141082090	ms2/client/ms2/cinematiccomponent.cpp	MS2Ptr<CQuestData> GetQuestData(int nQuestId); | CString SelectStringByQuestKind(MS2Ptr<CQuestData> spQuest, const CString& sNormal, const CString& sDefault, const CString& sAlt, const CString& sEpic);	?SelectStringByQuestId@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HAEBV12@000@Z
+uiquesteventlistener.cpp	14074b050	ms2/commonfiles/questdata.cpp		?FUN_14074b050@@YAHPEAVCQuestData@@@Z
+uiquesteventlistener.cpp	141082150	ms2/client/ms2/cinematiccomponent.cpp	bool FUN_1407640c0(CQuestData* pData); | int FUN_14074b050(CQuestData* pData);	?SelectStringByQuestKind@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$MS2Ptr@VCQuestData@@@@AEBV12@111@Z
+uiquesteventlistener.cpp	141082090	ms2/client/ms2/cinematiccomponent.cpp	MS2Ptr<CQuestData> GetQuestData(int nQuestId); | CString SelectStringByQuestKind(MS2Ptr<CQuestData> spQuest, const CString& sNormal, const CString& sDefault, const CString& sAlt, const CString& sEpic);	?SelectStringByQuestId@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HAEBV12@000@Z
+uiemoticon.cpp	14074b050	ms2/commonfiles/questdata.cpp		?FUN_14074b050@@YAHPEAVCQuestData@@@Z
+uiemoticon.cpp	14074b070	ms2/commonfiles/questdata.cpp		?FUN_14074b070@@YAHPEAVCQuestData@@@Z
+uiemoticon.cpp	1407640c0	ms2/commonfiles/questmasktable.cpp	int FUN_14074b070(CQuestData* pData);	?FUN_1407640c0@@YA_NPEAVCQuestData@@@Z
+uiemoticon.cpp	141082150	ms2/client/ms2/cinematiccomponent.cpp	bool FUN_1407640c0(CQuestData* pData); | int FUN_14074b050(CQuestData* pData);	?SelectStringByQuestKind@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$MS2Ptr@VCQuestData@@@@AEBV12@111@Z
+uiemoticon.cpp	141082090	ms2/client/ms2/cinematiccomponent.cpp	MS2Ptr<CQuestData> GetQuestData(int nQuestId); | CString SelectStringByQuestKind(MS2Ptr<CQuestData> spQuest, const CString& sNormal, const CString& sDefault, const CString& sAlt, const CString& sEpic);	?SelectStringByQuestId@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HAEBV12@000@Z
+store.cpp	140c8dab0	ms2/client/ms2/petmanager.cpp	struct Unk_PmFixedItem { __int64 m_pad_0[5]; __int64 m_nUid; };	?FUN_140c8dab0@@YA_JPEAUUnk_PmFixedItem@@@Z
+invenslot.cpp	140c8dab0	ms2/client/ms2/petmanager.cpp	struct Unk_PmFixedItem { __int64 m_pad_0[5]; __int64 m_nUid; };	?FUN_140c8dab0@@YA_JPEAUUnk_PmFixedItem@@@Z
+uipcinfodialog.cpp	140c25130	ms2/client/ms2/uihighlightgamemenu.cpp	class Unk_HlPc { public: char m_pad_00[0x26b8]; MS2Ptr<CStatPointManager> m_statRef; };	?GetStatPointManager@MyPC@@QEAA?AV?$MS2Ptr@VCStatPointManager@@@@XZ
+equipslot.cpp	1405451e0	ms2/commonfiles/itemdatastruct.cpp		?FUN_1405451e0@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
+unit_140f32290_charactercustomizepayloadwriters.cpp	140547130	ms2/commonfiles/itemdatastruct.cpp		?FUN_140547130@ItemModelHead@@QEAA_NXZ
+unit_140f32290_charactercustomizepayloadwriters.cpp	140547150	ms2/commonfiles/itemdatastruct.cpp		?FUN_140547150@ItemModelHead@@QEAA_NXZ
+unit_140f32290_charactercustomizepayloadwriters.cpp	140547170	ms2/commonfiles/itemdatastruct.cpp		?FUN_140547170@ItemModelHead@@QEAA_NXZ
+unit_140f32290_charactercustomizepayloadwriters.cpp	1405471d0	ms2/commonfiles/itemdatastruct.cpp		?FUN_1405471d0@ItemModelHead@@QEAA_NXZ
+equipment.cpp	1409703d0	ms2/client/ms2/additionalcli_2.cpp		?IsItemSlotDisabled@AdditionalCliList@@QEAAHH@Z
+meratmarketbasketinfo.cpp	1405565f0	ms2/commonfiles/itemdatatable.cpp		?GetMusicScore@CItemDataTable@@QEAA?AV?$MS2Ptr@VItemMusicScore@@@@I@Z
+bookslot.cpp	140637cc0	ms2/guess/jobsystem.cpp		?GetID@JobSkill@@QEAAIXZ

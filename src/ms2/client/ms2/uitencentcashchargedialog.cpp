@@ -81,7 +81,7 @@ private:
     int m_nDialogWidth;                                             // +0x198
     int m_nDialogHeight;                                            // +0x19c
     MS2Ptr<ASUIComponent> m_spTarget;                               // +0x1a0 "m_renderTarget"
-    Unk_CashImagePtr m_spImage;                                     // +0x1b0 the page image
+    Unk_CashImagePtr /*GMS2 MS2Ptr<class ASLoader>*/ m_spImage;                                     // +0x1b0 the page image
 };
 MS2_CHECK_SIZE(UITencentCashChargeDialog, 0x1c0);
 MS2_CHECK_OFFSET(UITencentCashChargeDialog, m_spTarget, 0x1a0);
@@ -152,7 +152,12 @@ void UITencentCashChargeDialog::OnLoadComplete()
     vfunc_43();
     GetChildInto<ASUIComponent>("m_renderTarget", m_spTarget);
     int nId = vfunc_88();
+#ifndef MS2_GMS2
     TSingleton<CWebBrowserService>::GetInstance()->OpenBrowser(m_nBrowserId, *reinterpret_cast<Common::Constants::Value<CString>*>(&((class Unk_CashConsts*)GetClientConstants())->m_strUrl)->Get(), "", nId);
+#else   // MS2_GMS2
+    const CString& strUrl = *reinterpret_cast<Common::Constants::Value<CString>*>(&((class Unk_CashConsts*)GetClientConstants())->m_strUrl)->Get();
+    TSingleton<CWebBrowserService>::GetInstance()->OpenBrowser(m_nBrowserId, strUrl, "", nId);
+#endif  // !MS2_GMS2
     vfunc_87(&m_size);
     TSingleton<CWebBrowserService>::GetInstance()->ResizeBrowser(m_nBrowserId, m_size.cx, m_size.cy);
     vfunc_85();

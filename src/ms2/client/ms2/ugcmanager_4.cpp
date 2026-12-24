@@ -3932,9 +3932,11 @@ void CUgcManager::FUN_14188f450(CInPacket& packet)
         TSingleton<CUIService>::GetInstance()->CloseDialog(eUI_4e70);
         TSingleton<CUIService>::GetInstance()->CloseDialog(eUI_4f7b);
         break;
+#ifndef MS2_GMS2
     case 0x8e:
         ShowMessageBox(GetStringCommonByKey(L"s_ugc_uic_error"), 0, 0, L"");
         break;
+#endif  // !MS2_GMS2
     default:
         TSingleton<CUIService>::GetInstance()->CloseDialog(eUI_4e69);
         TSingleton<CUIService>::GetInstance()->CloseDialog(eUI_4e70);

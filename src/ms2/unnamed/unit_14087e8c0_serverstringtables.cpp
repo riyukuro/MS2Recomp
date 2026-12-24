@@ -88,12 +88,14 @@ bool CServerStringGroup::Load()
 // @0x14087ede0
 CStringW CServerStringGroup::GetString(const CStringW& strKey)
 {
+#ifndef MS2_GMS2
     CheckInit();
     if (FUN_1401d1320(this))
     {
         m_mapFile.RemoveAll();
         Load();
     }
+#endif  // !MS2_GMS2
     bool bMarked = strKey.Left(1) == "$" && strKey.Right(1) == "$";
     if (bMarked)
     {
@@ -110,7 +112,11 @@ CStringW CServerStringGroup::GetString(const CStringW& strKey)
             TSingleton<CReservedWordTable>::GetInstance()->ReplaceValueWords(strText);
             return strText;
         }
+#ifndef MS2_GMS2
         return StringFormat<CStringW>(L"NO KEY : {0}", strKey);
+#else   // MS2_GMS2
+        return CStringW(L"");
+#endif  // !MS2_GMS2
     }
     else
         return strKey;

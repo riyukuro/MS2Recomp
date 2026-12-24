@@ -158,6 +158,10 @@ extern NiFixedString DAT_143ae5188;                             // render group 
 void * GetPickService(void);  // C3: the definition's signature
 ecr::SceneGraphService* FUN_1413f98b0();
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
 NiNode* FUN_1413fa030(egf::Entity* pEntity);                    // entity -> scene root
 void SetCachedBoolProperty(Unk_CachedEntity *, unsigned int, bool const &);  // C3: the definition's signature
 class MS2StandardMaterial { public: static const NiRTTI ms_RTTI; };   // C3: member view (the material class the fade supports)

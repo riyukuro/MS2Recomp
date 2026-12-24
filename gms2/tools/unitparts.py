@@ -67,7 +67,7 @@ def blocks(L):
     for i, ln in enumerate(L):
         m = TAG.match(ln)
         if not m: continue
-        j, gap = i + 1, False
+        j, gap, two = i + 1, False, False
         while j < len(L) and (L[j].startswith(("//", "#pragma")) or not L[j].strip()):
             gap = gap or not L[j].strip()
             if gap and TAG.match(L[j]): break           # the tag of a function without a text here; what follows has its own tag
@@ -75,11 +75,11 @@ def blocks(L):
         if j < len(L) and re.match(r"#\s*ifndef MS2_GMS2\s*$", L[j]):      # the text of the global client is behind the #else
             while j < len(L) and not re.match(r"#\s*(else|endif)", L[j]): j += 1
             if j < len(L) and "else" not in L[j]: continue
-            j += 1
+            j, two = j + 1, True
             while j < len(L) and (L[j].startswith("//") or not L[j].strip()): j += 1
         if j >= len(L) or not re.match(r"[A-Za-z_]", L[j]): continue
         k = j
-        while k < min(len(L), j + 12) and not L[k].rstrip().endswith(("{", "}", ";")) and L[k][:1] != "#": k += 1
+        while k < min(len(L), j + 12) and not L[k].rstrip().endswith(("{", "}", ";")) and (L[k][:1] != "#" or two and re.match(r"#\s*endif", L[k])): k += 1    # only the head has two forms
         if k >= len(L) or not L[k].rstrip().endswith(("{", "}")): continue
         e = k
         if not L[k].rstrip().endswith("}"):
@@ -92,7 +92,7 @@ def plain(L, b):
     """(declaration that stands for the function or "", ) of a plain function, None for one that stays in every part"""
     t = "\n".join(L[b[1]:b[2] + 1])
     if "{" not in t: return None
-    s = re.sub(r"__declspec\(\w+\)\s*|/\*.*?\*/|//[^\n]*", "", t[:t.index("{")], flags=re.S).strip()
+    s = re.sub(r"__declspec\(\w+\)\s*|/\*.*?\*/|//[^\n]*|^#\s*endif", "", t[:t.index("{")], flags=re.S | re.M).strip()
     if NOT_PLAIN.match(s) or "#" in s or "(" not in s: return None
     name = s[:s.index("(")].split()
     return "" if name and "::" in name[-1] or re.search(r"::\s*operator\b", s) or re.search(r"\)\s*:\s", s) else s + ";"

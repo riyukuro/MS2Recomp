@@ -61,6 +61,161 @@
 
 #ifdef MS2_GMS2
 #include "ms2/commonfiles/commonstringtable.h"
+
+// The property block of an effect level: its constructor and the functions that set the start values.
+// @gms 0x1404779e0 ??0AdditionalProperties@@QEAA@XZ
+AdditionalProperties::AdditionalProperties()
+    : m_fDefensiveDamageRate(0), m_fConsumeMoneyByDamage(0), m_fSharingDamageRate(0), m_fSharingDamageReduceRate(1.0f),
+      m_gmsdb8(0), m_nRideeID(0)
+{
+    Clear();
+}
+
+// @gms 0x140477e10 ?Clear@AdditionalProperties@@QEAAXXZ
+void AdditionalProperties::Clear()
+{
+    m_ui.Clear();
+    m_nExpValue = 0;
+    AdditionalBasicProperty::Clear();
+    m_status.Clear();
+    m_finalStatus.Clear();
+    m_motion.Clear();
+    m_dotDamage.Clear();
+    m_consume.Clear();
+    m_reflect.Clear();
+    m_recovery.Clear();
+    m_offensive.Clear();
+    m_defensive.Clear();
+    m_shield.Clear();
+    m_fDefensiveDamageRate = 0;
+    m_fConsumeMoneyByDamage = 0;
+    m_fSharingDamageRate = 0;
+    m_fSharingDamageReduceRate = 1.0f;
+    m_gmsdb8 = 0;
+    m_invokeEffect.Clear();
+    m_specialEffect.Clear();
+    m_dotBuff.Clear();
+}
+
+// @gms 0x14047ba90 ?Clear@AdditionalBasicProperty@@QEAAXXZ
+void AdditionalBasicProperty::Clear()
+{
+    m_nID = 0;
+    m_nLevel = 0;
+    m_bAccountEffect = 0;
+    m_nGroup = 0;
+    m_nBuffType = 1;
+    m_eMainType = static_cast<BuffMainType>(0);
+    m_nCategory = 0;
+    m_nEventBuffType = 0;
+    m_bUseInGameTime = 0;
+    m_nDurationTick = 0;
+    m_nIntervalTick = 0;
+    m_nDelayTick = 0;
+    m_nKeepCondition = 0;
+    m_nResetCondition = 0;
+    m_nMaxBuffCount = 1;
+    m_nDotCondition = 0;
+    m_nInvokeEvent = 0;
+    m_f54 = 100.0f;
+    m_bDeadKeepEffect = 0;
+    m_bLogoutClearEffect = 0;
+    m_bLeaveFieldClearEffect = 0;
+    m_bPvpOnOff = 0;
+    m_fCoolDownTime = 0;
+    m_bCasterKeepEffect = 0;
+    m_bCasterIndividualEffect = 0;
+    m_fClearDistanceFromCaster = 0;
+    m_bUseInvokeEffectFactor = 0;
+    m_bClearEffectFromPVPZone = 0;
+    m_bDoNotClearEffectFromEnterPVPZone = 0;
+    m_bClearCooldownFromPVPZone = 0;
+    m_nForceApplyTarget = 0;
+    m_bIgnoreReduceTimeCondition = 0;
+    m_nSkillSetID = 0;
+    m_nCostumeSetID = 0;
+    m_nStatSetID = 0;
+    m_setEventConditions.clear();
+    m_bDisableRevivalHere = 0;
+    m_nAttackPossibleEffectID = 0;
+    m_setAttackPossibleSkillIDs.clear();
+    m_setAttackPossibleDotEffectIDs.clear();
+    m_arrGroupIDs.RemoveAll();
+    m_bImmediateActiveRequireSkill = 0;
+    memset(m_aItemSlotDisable, 0, sizeof(m_aItemSlotDisable));
+    m_nTailEffect = 0;
+    m_eSkillGroupType = static_cast<SkillGroupType>(0);
+    m_mapUpgradeSkillLevel.clear();
+}
+
+// @gms 0x14047bc00 ?Clear@MotionProperty@AdditionalProperties@@QEAAXXZ
+void AdditionalProperties::MotionProperty::Clear()
+{
+    m_fAlphaBlending = 1.0f;
+    m_nHide = 0;
+    m_nStun = 0;
+    m_nConfusionMove = 0;
+    m_nSoundPitch = 0;
+    m_nAbnormalImmuneBreak = 0;
+    m_nRevival = 0;
+    m_fSequenceSpeed = 0;
+    m_fKnockBackDistance = 0;
+    m_nIgnoreCollisionGroups = 0;
+    m_nNoFly = 0;
+    m_nSuperArmor = 0;
+    m_eSuperArmorApplyFieldType = ApplyFieldType_None;
+    m_nSkillUseDisable = 0;
+    m_bIgnoreOptimalHideStartEffect = false;
+    m_bIgnoreOptimalHideKeepEffect = false;
+    m_bIgnoreOptimalHideStopEffect = false;
+    m_bIgnoreOptimalHideInvokeEffect = false;
+    m_nHoldWeapon = 1;
+    m_fScale = 0;
+    m_listClearCondition.RemoveAll();
+    m_setSkillUseDisableIDs.clear();
+    m_bUseFixedZRotation = 0;
+    m_fFixedZRotation = 0;
+    m_strStunAnimation.Empty();
+}
+
+// @gms 0x14047bd10 ?Clear@StatusProperty@AdditionalProperties@@QEAAXXZ
+void AdditionalProperties::StatusProperty::Clear()
+{
+    memset(m_statValue, 0, sizeof(m_statValue) + sizeof(m_statRate));
+    m_nFinalCapV = 0;
+    m_fFinalCapR = 0;
+    m_nFinalAbpV = 0;
+    m_fFinalAbpR = 0;
+    m_nFinalAtpV = 0;
+    m_fFinalAtpR = 0;
+    m_nFinalEvpV = 0;
+    m_fFinalEvpR = 0;
+    m_nStatChangeBase = 0;
+    m_nStatChangeResult = 0;
+    m_fStatChangeRate = 0;
+    m_fItemCriticalRecoveryRate = 0;
+    m_fItemRecoveryHPRate = 0;
+    m_fHealRecoveryHPRate = 0;
+    memset(m_saValue, 0, sizeof(m_saValue) + sizeof(m_saRate));
+    m_fResWapR = 0;
+    m_fResBapR = 0;
+    m_fResCadR = 0;
+    m_fResAtpR = 0;
+    m_fResEvpR = 0;
+    m_fResPenR = 0;
+    m_fResAspR = 0;
+    m_nDeathResistanceHP = 0;
+    m_gms828 = 0;
+}
+
+// @gms 0x14047bc80 ?Clear@SpecialEffectProperty@AdditionalProperties@@QEAAXXZ
+void AdditionalProperties::SpecialEffectProperty::Clear()
+{
+    m_eType = AdditionalSpecialEffectType_None;
+    m_fProbability = 1.0f;
+    m_xml.AssignRaw(new CXmlData);
+    m_strValues.Empty();
+}
 #endif  // MS2_GMS2
 
 // Unrecovered helpers (the xml loader helpers the other table units use).

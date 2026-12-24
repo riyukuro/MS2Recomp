@@ -289,7 +289,9 @@ public:
     virtual void vfunc_61();
     virtual void vfunc_62();
 
+#ifndef MS2_GMS2
     bool m_bAnalyticsOn;                                        // +0x08 InitializeNexonAnalytics succeeded
     bool m_bAnalyticsLoaded;                                    // +0x09 the analytics module initialised
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(CClientPlatformBase, 0x10);
+MS2_CHECK_SIZE(CClientPlatformBase, 0x10 /*GMS2 8*/);

@@ -34,6 +34,10 @@ class Unk_AnimSvc* GetAnimationService();   // C3: was GetAnimationService
 
 // The actor's buffs (PCBase::FUN_14166d240).
 #include "ms2/placeholder/nipoint3.h"   // C3: Vector3, the return type of Unk_PCMove::GetMoveDirection
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
 class Unk_PCMove { public: Vector3 GetMoveDirection(); Vector3 GetPressedMoveDirection(); bool IsActionKeyPressed(int nKey); };   // C3: view of the real class (unit_141682f80)
 
 // The owner's vtable up to slot 22: slot 18 returns the position as an efd::Point3 straight into the local, slot 22
@@ -74,8 +78,12 @@ void StateHit::vfunc_4(StateData* pData)
         m_f9c = pHit->m_f1c;
         m_fA4 = pHit->m_f24;
         m_fA8 = pHit->m_f20;
+#ifndef MS2_GMS2
         double dDuration = m_fA4;
         m_fA0 = (float)(dDuration + reinterpret_cast<CMainSystem*>(((void*)TSingleton<CMainSystem>::GetInstance()))->GetGameTime());
+#else   // MS2_GMS2
+        m_fA0 = (float)(reinterpret_cast<CMainSystem*>(((void*)TSingleton<CMainSystem>::GetInstance()))->GetGameTime() + m_fA4);
+#endif  // !MS2_GMS2
         m_fB0 = pHit->m_f28;
         m_nB4 = pHit->m_n2c;
         m_fAc = m_pOwner->vfunc_18().z;

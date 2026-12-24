@@ -912,26 +912,12 @@ void CGuildSkill::Read(CInPacket& packet)
 // @0x1404cbb00
 int CGuildSkill::GetRemainingDuration()
 {
-#ifndef MS2_GMS2
     if(f20==0) return 0;
     MS2Ptr<CGuildXmlData::GuildSkill> skill=TSingleton<CGuildXmlData>::GetInstance()->GetSkill(f18,f1c);
     if(skill==0) return 0;
     __int64 now=GetServerTime(); __int64 until=(__int64)skill->f2c+f20;
     if(until<now) return 0;
     return (int)(until-now);
-#else   // MS2_GMS2
-    if (f20 == 0)
-        return 0;
-    MS2Ptr<CGuildXmlData::GuildSkill> skill = TSingleton<CGuildXmlData>::GetInstance()->GetSkill(f18, f1c);
-    if (skill != 0)
-    {
-        __int64 now = GetServerTime();
-        __int64 until = (__int64)skill->f2c + f20;
-        if (until >= now)
-            return (int)(until - now);
-    }
-    return 0;
-#endif  // !MS2_GMS2
 }
 
 // @0x1404cbbf0
@@ -1178,10 +1164,10 @@ static __forceinline MS2Ptr<CGuildXmlData::GuildProperty> FindProperty(int level
         return MS2Ptr<CGuildXmlData::GuildProperty>(0);
     return xml->property[level];
 }
-static __forceinline MS2Ptr<CGuildXmlData::GuildHouse> FindHouse(const int& level, const int& theme)
+static __forceinline MS2Ptr<CGuildXmlData::GuildHouse> FindHouse(const int& level, int theme)
 {
-    CGuildXmlData* xml = TSingleton<CGuildXmlData>::GetInstance();
     std::pair<int, int> key(level, theme);
+    CGuildXmlData* xml = TSingleton<CGuildXmlData>::GetInstance();
     if (xml->house.find(key) == xml->house.end())
         return MS2Ptr<CGuildXmlData::GuildHouse>(0);
     return xml->house[key];
@@ -1245,8 +1231,11 @@ int CGuildInfo::GetCapacity()
         MS2Ptr<CGuildXmlData::GuildProperty> prop = FindProperty(GetGuildLevel());
         if (prop != 0)
             return (std::max)(prop->f20, f50);
+        else
+            return f50;
     }
-    return f50;
+    else
+        return f50;
 #endif  // !MS2_GMS2
 }
 
@@ -2008,7 +1997,9 @@ bool CGuildInfo::AddExp(int delta)
         f15c = 0;
     if (f15c > limit)
         f15c = limit;
-    return before != f15c;
+    if (before == f15c)
+        return false;
+    return true;
 #endif  // !MS2_GMS2
 }
 
@@ -2082,6 +2073,17 @@ int CGuildInfo::GetEventFund()
     return f164;
 }
 
+
+#ifdef MS2_GMS2
+// GetGuildLevel made in place in GetMaxFund, with the exit of the scoped lock marked as never taken.
+static __forceinline int NeverHere() { return 0; }
+static __forceinline int GetGuildLevelHere(CGuildInfo* pGuild)
+{
+    Unk_CriticalSectionLock guard(pGuild->lock, 1);
+    if (NeverHere()) __assume(0);
+    return ((class CGuildXmlData*)(void*)(TSingleton<CGuildXmlData>::GetInstance()))->GetLevelByExp(pGuild->f15c);
+}
+#endif  // MS2_GMS2
 // @0x1404d1e90
 int CGuildInfo::GetMaxFund()
 {
@@ -2093,7 +2095,7 @@ int CGuildInfo::GetMaxFund()
 #else   // MS2_GMS2
     if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80) == true)   // GuildSystem01
     {
-        int level = GetGuildLevel();
+        int level = GetGuildLevelHere(this);
         MS2Ptr<CGuildXmlData::GuildProperty> prop = FindProperty(level);
         if (prop == 0)
             return 0;
@@ -2215,11 +2217,7 @@ int CGuildInfo::GetSkillCost(int a,int b)
     if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x80) == true)   // GuildSystem01
         return skill->f28;
     int capacity = GetCapacity();
-    int members;
-    {
-        Unk_CriticalSectionLock guard(lock, 1);
-        members = (int)f320.GetCount();
-    }
+    int members = GetMemberCount();
     return GetGuildLua()->CalcGuildSkillCost(capacity, members, skill->f28);
 #endif  // !MS2_GMS2
 }
@@ -2543,6 +2541,23 @@ void FUN_1404d3fe0(Unk_GuildStrRec* rec,COutputStream* out)
     out->WriteUnicodeString(*(CStringW*)&rec->q2);
 }
 
+
+#ifdef MS2_GMS2
+// guilddef_1.cpp and guilddef_2.cpp were one source file: the compiler sees this body there and keeps values in registers
+// across the calls. It is the text of guilddef_2.cpp.
+__declspec(noinline) MS2Ptr<CGuildXmlData::GuildSkill> CGuildXmlData::GetSkill(int id, int level)
+{
+    if (skill.find(id) == skill.end())
+        return MS2Ptr<GuildSkill>(0);
+    std::vector<MS2Ptr<GuildSkill>>& list = skill[id];
+    for (size_t i = 0; i < list.size(); ++i)
+    {
+        if (list[i]->f1c == level)
+            return list[i];
+    }
+    return MS2Ptr<GuildSkill>(0);
+}
+#endif  // MS2_GMS2
 // @0x1404d4060
 void FUN_1404d4060(Unk_GuildStrRec* rec,CInPacket* packet)
 {

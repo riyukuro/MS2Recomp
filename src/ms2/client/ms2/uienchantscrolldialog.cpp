@@ -239,10 +239,10 @@ void UIEnchantScrollDialog::FUN_140f3bd10(CInPacket& packet)
         FUN_140cd74a0(GetTypeName());
         FUN_140cd73b0(GetTypeName(), m_nScrollUid, spItem);
         ASObj data(2);
-        data.FUN_140f3f020("scrollType", m_nType);
+        data.FUN_140f3f020 /*GMS2 data.SetIntMember*/("scrollType", m_nType);
         data.SetWStringMember("itemGUID", FUN_141b71910(spItem->GetItemUid()));
         data.SetStringMember("bindID", GetTypeName());
-        data.SetIntMember("ready", 1);
+        data.SetIntMember /*GMS2 data.PutInt*/("ready", 1);
         data.SetWStringMember("itemName", GetItemNameAtLevel(spItem->GetEnchantLevel(), spItem, spItem->FUN_140527030(), 0));
         data.SetWStringMember("desc", GetScrollDescription(spScroll));
         switch (nType) {
@@ -403,7 +403,7 @@ void UIEnchantScrollDialog::FUN_140f3d5b0(MS2Ptr<CItem> spItem, ASObj& rData, CI
         MS2Ptr<BaseOption> spOpt = map.GetValueAt(pos);
         if (!spOpt)
             continue;
-        if (spOpt->HasValue()) {
+        if (spOpt->HasValue /*GMS2 HasRate*/()) {
             ASObj obj(2);
 #ifndef MS2_GMS2
             __int64 nBase = reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetStatValue(nKey, 0, 0);
@@ -483,8 +483,8 @@ void UIEnchantScrollDialog::FUN_140f3db20(MS2Ptr<CItem> spItem, ASObj& rData, CI
             continue;
         if (!mapHigh.Lookup(nKey, spHigh))
             continue;
-        if (spLow->HasValue()) {
-            if (spHigh->HasValue()) {
+        if (spLow->HasValue /*GMS2 HasRate*/()) {
+            if (spHigh->HasValue /*GMS2 HasRate*/()) {
                 ASObj obj(2);
 #ifndef MS2_GMS2
                 __int64 nBase = reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetStatValue(nKey, 0, 0);

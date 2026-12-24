@@ -163,7 +163,7 @@ DecoEditService* BrushService()
 // Stamps random instances inside the circle.
 void PaintBrush::vfunc_4()
 {
-    for (int i = 0; (float)i < Floor(m_fDensity); ++i)
+    for (int i = 0; (float)i < Floor /*GMS2 floorf*/(m_fDensity); ++i)
     {
         NiTransform xf;
         xf.m_fScale = 1.0f;

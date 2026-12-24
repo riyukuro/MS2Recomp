@@ -538,8 +538,7 @@ void UIAttendGiftDialog::UpdateEventButtons()
 #ifndef MS2_GMS2
             m_buttons[i]->SetSelected(events[i]==m_selected.get());
 #else   // MS2_GMS2
-            int bSelected=m_selected.get()==events[i].get();
-            m_buttons[i]->SetSelected(bSelected);
+            m_buttons[i]->SetSelected(events[i].get()==m_selected.get());
 #endif  // !MS2_GMS2
         }
     }

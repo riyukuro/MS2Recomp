@@ -318,8 +318,18 @@ void* CAdventureLevelTable::FindUnused1(unsigned nKey, unsigned nSub)
 // @0x140195e00
 void* CAdventureLevelTable::FindUnused2(unsigned nKey)
 {
+#ifndef MS2_GMS2
     void* pFound = 0;
     return pFound;
+#else   // MS2_GMS2
+    // The map is asked, but no loader fills it: the answer is always null, as in the Korean client.
+    if (nKey == 0)
+        return 0;
+    std::map<unsigned, Unk_ALValue>::iterator it = m_map20.find(nKey);
+    if (it == m_map20.end())
+        return 0;
+    return reinterpret_cast<void*>(it->second.m_v);
+#endif  // !MS2_GMS2
 }
 
 // The two table loaders of the exe that load nothing.

@@ -71,10 +71,10 @@ class CCharacterAbilityTable;
 class Unk_CaQuestState { public: int IsQuestRewarded(int nQuest); };
 class Unk_CaQuestHolder { public: char m_pad_0[0x10]; Unk_CaQuestState m_state; };
 void* FUN_140764020();   // C3: was FUN_140764020
-struct Unk_CaQuestRow { char m_pad_0[0x1c]; int m_nType; char m_pad_20[8]; int m_28; char m_pad_2c[0x2c]; unsigned short m_58; };
-MS2_CHECK_OFFSET(Unk_CaQuestRow, m_nType, 0x1c);   // the exe reads it through 0x14074b050 ([rcx+0x1c])
-MS2_CHECK_OFFSET(Unk_CaQuestRow, m_28, 0x28);
-MS2_CHECK_OFFSET(Unk_CaQuestRow, m_58, 0x58);
+struct Unk_CaQuestRow { char m_pad_0[0x1c /*GMS2 0x30*/]; int m_nType; char m_pad_20[8 /*GMS2 0x10*/]; int m_28; char m_pad_2c[0x2c /*GMS2 0x58*/]; unsigned short m_58; };
+MS2_CHECK_OFFSET(Unk_CaQuestRow, m_nType, 0x1c /*GMS2 0x30*/);   // the exe reads it through 0x14074b050 ([rcx+0x1c])
+MS2_CHECK_OFFSET(Unk_CaQuestRow, m_28, 0x28 /*GMS2 0x44*/);
+MS2_CHECK_OFFSET(Unk_CaQuestRow, m_58, 0x58 /*GMS2 0xa0*/);
 MS2Ptr<CQuestData> GetQuestData(int nQuest);
 int FUN_14074b050(CQuestData* pQuest);                  // the quest type
 CStringW GetQuestName(int nQuest);                     // the quest name
@@ -650,7 +650,7 @@ void UICharacterAbilityDialog::UpdateDisabledText()
             break;
         }
     }
-    CStringW strText = FUN_140f2c170(0xc60, GetQuestName(nQuest), reinterpret_cast<Unk_CaQuestRow*>(quest.operator->())->m_58, strUnlock, GetChapterName(reinterpret_cast<Unk_CaQuestRow*>(quest.operator->())->m_28));
+    CStringW strText = FUN_140f2c170(0xc60 /*GMS2 0xc7c*/, GetQuestName(nQuest), reinterpret_cast<Unk_CaQuestRow*>(quest.operator->())->m_58, strUnlock, GetChapterName(reinterpret_cast<Unk_CaQuestRow*>(quest.operator->())->m_28));
     m_30->Invoke("SetDisabledText", CStringW(strText));
 }
 

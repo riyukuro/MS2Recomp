@@ -276,7 +276,9 @@ def write_symbols(ks, pr, tg):
         for va, s in l:
             rows[s] = (va, "func" if "%x" % va in code else "data")
     for c in pair_rows("refs.tsv"):    # what the exact functions say (exactcheck.py --learn)
-        rows.setdefault(c[0], (int(c[1], 16), "func" if c[1] in code else "data"))
+        v = (int(c[1], 16), "func" if c[1] in code else "data")
+        if c[0].startswith("??_7"): rows[c[0]] = v    # vtnames.py: the data map takes the next base's table
+        else: rows.setdefault(c[0], v)
     for c in pair_rows("pairs-obj.tsv"):    # the same code in our own objects (objname.py)
         rows.setdefault(c[1], (int(c[0], 16), "func"))
     for a, b in STANDIN.items():       # the call inside a body of ms2_gms2_small.h

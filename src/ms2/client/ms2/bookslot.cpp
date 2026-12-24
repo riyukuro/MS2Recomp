@@ -39,6 +39,10 @@ EE_IMPLEMENT_CONCRETE_CLASS_INFO(BookSlotBag);
 #include "ms2/gfxui/notifyhandler.h"   // C3: Unk_NotifyContext::FUN_1422c8e90/f10/f70
 #undef MS2_STATICS_A_BEFORE_CONDITION
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<MS2Ptr<JobSkill> >::~CAtlArray
+#endif  // MS2_GMS2
+
 // @0x140a365c0
 BookSlot::BookSlot(const CString& strName, int nIndex, MS2Ptr<JobSkill> spSkill)
     : MS2DragSlot(strName, nIndex), m_spSkill(spSkill)

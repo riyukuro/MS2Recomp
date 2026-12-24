@@ -422,7 +422,7 @@ public:
     unsigned GetCooldownGroupId();
     bool FUN_1407e9d70();
     int GetState() { return m_basic.m_kinds.m_nState; }                     // the actor state of the skill
-    CString GetEmotion() { return m_basic.m_kinds.m_strEmotion; }
+    const CString& GetEmotion() { return m_basic.m_kinds.m_strEmotion; }
     int GetEmotionType() { return m_basic.m_kinds.m_nEmotionType; }
 
     unsigned m_nId;                                         // +0x28

@@ -101,8 +101,10 @@ void CoupleEffectSystem::Update(float fDelta)
     void* pObj = efd::DynamicCast<Unk_AkoMyPC, PCBase>(m_pOwner);
     if (pObj == 0)
         return;
+#ifndef MS2_GMS2
     if (!FUN_140b0ef20())
         return;
+#endif  // !MS2_GMS2
     if (m_tick.Check(1000) != 0)
     {
         PCBase* pPartner = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1530(m_nPartnerId));

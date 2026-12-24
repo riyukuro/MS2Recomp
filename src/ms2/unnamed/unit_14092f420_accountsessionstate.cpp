@@ -123,11 +123,15 @@ public:
     static WorldService* GetInstance();
     void* GetLocalPlayer();
     MS2Ptr<CFieldDataCli> GetFieldData();
+
+#ifdef MS2_GMS2
+    int GetFieldId();
+#endif  // MS2_GMS2
 };
 
 // A learned skill: its record and flags (the skill book hands out MS2Ptr<SkillLevelData>).
 class SkillLevelData;
-class Unk_SkillRec { public: char m_pad_00[0xa8]; int m_pad_a8; unsigned char m_pad_ac; bool m_bBlocked; };
+class Unk_SkillRec { public: char m_pad_00[0xa8]; int m_pad_a8; unsigned char m_pad_ac /*GMS2 m_pad_ac[0xce4 - 0xac]*/; bool /*GMS2 int*/ m_bBlocked; };
 class Unk_SkillBook
 {
 public:
@@ -282,6 +286,10 @@ extern GameEventUserValue DAT_143ab3010;
 #include "ms2/client/ms2/warehouseitem.h"     // DAT_143ab2e20, the warehouse item table
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/client/ms2/skillsystem.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/skill_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/cskillsettable.h"   // CSkillSet
 extern Unk_CubeStock DAT_143ab2e50;
 template <> void std::_Tree<std::_Tset_traits<Unk_TrophyKey, std::less<Unk_TrophyKey>, std::allocator<Unk_TrophyKey>, false> >::clear() noexcept;   extern std::set<Unk_TrophyKey> DAT_143ab32d8;   // clear 0x140581e40 is another unit's
@@ -327,11 +335,20 @@ unsigned FUN_14092f4e0(int nSkillId)
         Unk_SkillBook* pBook = reinterpret_cast<Unk_SkillBook*>(reinterpret_cast<PC*>(pPc)->GetJobSystem());
         if (pBook->vfunc_2(nSkillId))
         {
+#ifndef MS2_GMS2
             MS2Ptr<SkillLevelData> spSkill = reinterpret_cast<Unk_SkillBook*>(reinterpret_cast<PC*>(pPc)->GetJobSystem())->vfunc_1(nSkillId);
             if (spSkill.get() != 0)
             {
                 if (reinterpret_cast<Unk_SkillRec*>(spSkill.operator->()->GetSkill())->m_bBlocked)
                     return 0;
+#else   // MS2_GMS2
+            MS2Ptr<CSkill> spUse = reinterpret_cast<MyPC*>(pPc)->GetSkillSystem()->GetSkill(nSkillId);
+            MS2Ptr<SkillLevelData> spSkill(spUse.IsNull() ? 0 : spUse.operator->()->m_spLevel.get());
+            if (spSkill.get() != 0)
+            {
+                if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(spSkill.get()) + 0xce4) != 0)   // blocked, by level here
+                    return 0;
+#endif  // !MS2_GMS2
                 return pPc->FUN_141525480(nSkillId, spSkill.operator->()->HasSequenceName());
             }
             return pPc->FUN_141525480(nSkillId, true);   // C3: MyPC::FUN_141525480 (mypc.h)
@@ -899,6 +916,10 @@ int FUN_140930e10()
     return nCount;
 }
 
+
+#ifdef MS2_GMS2
+extern ATL::CAtlMap<int, int> gms2_g_142042670;   // the gathering counts of the day in the homes of others
+#endif  // MS2_GMS2
 // @0x140930f20
 void FUN_140930f20()
 {
@@ -910,7 +931,14 @@ void FUN_140930f20()
     if (DAT_143ab2988 == nNow)
         return;
     if (IsEarlierDay(CMsTime(DAT_143ab2988), CMsTime(nNow), 0))
+#ifndef MS2_GMS2
         g_143ab3150.RemoveAll();
+#else   // MS2_GMS2
+    {
+        g_143ab3150.RemoveAll();
+        gms2_g_142042670.RemoveAll();   // the counts of the other homes are counted apart
+    }
+#endif  // !MS2_GMS2
     DAT_143ab2988 = nNow;
 }
 
@@ -985,9 +1013,15 @@ bool FUN_1409312f0()
         return false;
     if (((class PCBase*)(class Unk_MyPc*)(pPc))->IsDead())
         return false;
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
     if (spField.IsNull())
         return false;
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField.IsNull() || spField.operator->()->IsSurvivalField())   // not on a map of Maple Survival
+        return false;
+#endif  // !MS2_GMS2
     return true;
 }
 

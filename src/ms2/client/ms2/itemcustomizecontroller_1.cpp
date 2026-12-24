@@ -307,7 +307,11 @@ void CItemCustomizeController::vfunc_13(MS2Ptr<CEquipItem> spOld)
 // @0x1414115f0
 const Unk_CustomizeRange* CItemCustomizeController::vfunc_23()
 {
+#ifndef MS2_GMS2
     static ModelFloatList s_kRange;
+#else   // MS2_GMS2
+    static float s_kRange[10] = {1.0f};   // plain data in the image: the largest value 1, all others 0
+#endif  // !MS2_GMS2
     return reinterpret_cast<const Unk_CustomizeRange*>(&s_kRange);
 }
 #endif

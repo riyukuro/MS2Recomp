@@ -14,3 +14,6 @@ client\ms2\clubcli.cpp	CommonString__GetChecker	hide
 ?\worldservice.cpp#1	CInputKeyHandler__IsKeyDown	hide
 ?\actionkeyobject.cpp	GFxSceneService__GetSubSceneId	hide
 ?\actionkeyobject.cpp	CItem__GetItemId	hide
+client\ms2\guildmanager.cpp	Constants_Value__Get	show
+client\ms2\soapclient.cpp	CByteBuffer__dtor	show
+?\ugdmanager.cpp	WorldService__GetLocalPlayer	hide

@@ -140,12 +140,10 @@ float SkillLevelData::GetMaxRangeValue()
 int SkillLevelData::FUN_1408043f0(int nMotion, int nAttack)
 {
     SkillAttackData* pAttack = GetAttack(nMotion, nAttack);
-    if (pAttack != 0)
-    {
-        if (pAttack->m_eAttackMethodType == 1)
-            return 1;
-    }
-    return !GetMotionEffect(2, nMotion, nAttack).IsEmpty();
+    if (pAttack != 0 && pAttack->m_eAttackMethodType == 1)
+        return 1;
+    CString strEffect = GetMotionEffect(2, nMotion, nAttack);
+    return !strEffect.IsEmpty();
 }
 
 // @gms 0x140467230 ?HasSequenceName@SkillLevelData@@QEAAHXZ
@@ -166,9 +164,7 @@ int SkillLevelData::HasTargetItem()
 {
     if (m_targetItem.m_mapItem.GetCount() > 0)
     {
-        POSITION pos = m_targetItem.m_mapItem.GetHeadPosition();
-        int nItemId = m_targetItem.m_mapItem.GetKeyAt(pos);
-        if (IsPetItemId(nItemId))
+        if (IsPetItemId(m_targetItem.m_mapItem.GetKeyAt(m_targetItem.m_mapItem.GetHeadPosition())))
             return 1;
     }
     return 0;

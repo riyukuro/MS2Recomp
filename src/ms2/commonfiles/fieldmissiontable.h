@@ -11,6 +11,10 @@
 #include "ms2/commonfiles/os.h"
 #include "ms2/commonfiles/itemgift.h"
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/skillpoint_gms2.h"   // SubJobPointMapPtr
+#endif  // MS2_GMS2
+
 class TiXmlElement;    // xml element (declared where the loader is)
 
 // Skill point kind of a reward ("subJobLevel": 1 / 2). Name and type invented: the map GetSkillPoints fills has its own
@@ -49,7 +53,11 @@ public:
     int GetPrevRound(int nRound);                               // 0x14037c450 the round before nRound (0 if none)
     int GetNextRound(int nRound);                               // 0x14037c510 the round after nRound (0 if none)
     int GetMaxRound();                                          // 0x14037c610
+#ifndef MS2_GMS2
     void GetSkillPoints(int nRound, std::map<Unk_SubJobLevel, int>& rOut);  // 0x14037c6a0 skill points of the rounds <= nRound per kind
+#else   // MS2_GMS2
+    void GetSkillPoints(int nRound, SubJobPointMapPtr spOut);   // skill points of the rounds <= nRound by job level
+#endif  // !MS2_GMS2
     int GetStatPoints(int nRound);                              // 0x14037c7c0 stat points of the rounds <= nRound
 
 private:

@@ -93,10 +93,12 @@ UIMeratMarketCommon::WeaponType::WeaponType(PC* pOwner)
 // ~WeaponType (0x140ec3500) is implicit: an explicit empty body keeps a dead vptr store the exe does not have.
 
 // @0x140ebb730
+#ifndef MS2_GMS2
 bool UIMeratMarketCommon::WeaponType::FUN_140ebb730(PC* pOwner)
 {
     return true;
 }
+#endif  // !MS2_GMS2
 
 // @0x140ebb750
 void UIMeratMarketCommon::WeaponType::FUN_140ebb750()
@@ -825,10 +827,35 @@ class PC   // C3: member view for the former free stand-ins
 public:
     int GetJobGroupId();
     unsigned char FUN_141658f10();
+
+#ifdef MS2_GMS2
+    struct Unk_PCEquipSet* GetEquipment();
+#endif  // MS2_GMS2
 };
 int CheckJobLimit(struct Unk_MeratJobLimit*, int);   // C3: was CheckJobLimit
 bool FUN_140222a70(unsigned nMask, struct Unk_LevelArray* pOut);
 class JobTable;
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/equipment.h"
+#include "ms2/client/ms2/equipitem.h"
+struct Unk_EquipItemData : public CItemData {};
+// The global client presets the weapon filter for a beginner (job group 1, no weapon type of its own): the
+// weapon types of the items worn in the right (5) and in the left hand (4).
+// @gms 0x1407f0700 ?FUN_140ebb730@WeaponType@UIMeratMarketCommon@@QEAA_NPEAVPC@@@Z
+bool UIMeratMarketCommon::WeaponType::FUN_140ebb730(PC* pOwner)
+{
+    if (pOwner == 0 || pOwner->GetJobGroupId() != 1)
+        return false;
+    MS2Ptr<CEquipItem> spRight = reinterpret_cast<CEquipment*>(pOwner->GetEquipment())->GetItemAt(5, 0);
+    if (spRight.get() != 0 && spRight->GetItemData() != 0)
+        m_n1c = spRight->GetItemData()->GetEquipSubtype();
+    MS2Ptr<CEquipItem> spLeft = reinterpret_cast<CEquipment*>(pOwner->GetEquipment())->GetItemAt(4, 0);
+    if (spLeft.get() != 0 && spLeft->GetItemData() != 0)
+        m_n18 = spLeft->GetItemData()->GetEquipSubtype();
+    return true;
+}
+#endif  // MS2_GMS2
 
 // The achievement the product requires.
 // @0x140ebfb90
@@ -1190,7 +1217,7 @@ void FUN_140ec0c70(const CStringA& strMovie, MS2Ptr<CMeratMarketProduct> spProdu
     {
         if (spProduct->HasLimit() != 0)
         {
-            bool bSoldOut = spProduct->m_premium.IsSoldOut();
+            bool bSoldOut = spProduct->m_premium.IsSoldOut /*GMS2 m_premium.IsBuyLimitReached*/();
             if (bSoldOut)
             {
                 FUN_141275260(0xa17, 1, 1);
@@ -1264,10 +1291,10 @@ void ReportProduct(ASData& data)
         spReport->SetFieldb8(strReason);
         if (MS2Ptr<CMeratMarketProduct> spProduct = ((CMeratMarketMan*)((class Unk_McMarket*)GetMeratMarketMan()))->FUN_140d57150(*(Unk_MeratProductKey*)&id, 0))
         {
-            spReport->SetFielda0(*(__int64*)((char*)spProduct.get() + 0x318));
-            spReport->SetFielda8(*(__int64*)((char*)spProduct.get() + 0x320));
-            spReport->SetFieldc0(*(__int64*)((char*)spProduct.get() + 0x350));
-            spReport->SetFieldc8(*(CStringA*)((char*)spProduct.get() + 0x390));
+            spReport->SetFielda0(*(__int64*)((char*)spProduct.get() + 0x318 /*GMS2 0x2a8*/));
+            spReport->SetFielda8(*(__int64*)((char*)spProduct.get() + 0x320 /*GMS2 0x2b0*/));
+            spReport->SetFieldc0(*(__int64*)((char*)spProduct.get() + 0x350 /*GMS2 0x2e0*/));
+            spReport->SetFieldc8(*(CStringA*)((char*)spProduct.get() + 0x390 /*GMS2 0x320*/));
             spReport->m_n110 = spProduct->m_ugc.IsMusicType();
         }
         ((class IClientPlatform*)((void*)GetClientPlatform()))->vfunc_48(spReport);

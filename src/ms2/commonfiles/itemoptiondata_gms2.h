@@ -50,7 +50,10 @@ public:
 };
 MS2_GMS2_CHECK_SIZE(Unk_ItemOptionReroll, 0x70);
 
-// An option preset: how the static and the random group are rolled, and the options they should have by xml name.
+// An option preset: how the static, the random and the merge groups are rolled, and the options they should have by xml name.
+typedef ATL::CAtlArray<CString> Unk_NameArray;
+MS2_BOXED_REF(Unk_NameArray)
+typedef Unk_SocketPtr<Unk_NameArray> Unk_OptionNamesPtr;
 class Unk_ItemOptionPreset : public CPtred
 {
 public:
@@ -60,9 +63,14 @@ public:
     float m_fStaticFactor;                      // +0x24
     int m_nRandomKind;                          // +0x28
     float m_fRandomFactor;                      // +0x2c
-    int m_n30[4];
+    int m_nMergeKind;                           // +0x30 1 lowest, 2 highest, 3 by the weights, 4 a share of the range
+    float m_fMergeFactor;                       // +0x34
+    int m_nMergeSteps;                          // +0x38 the merge steps 1 to this one are rolled
+    int m_nMergeMaterialId;                     // +0x3c
     ATL::CAtlArray<CString> m_names;            // +0x40
+    ATL::CAtlMap<int, Unk_OptionNamesPtr> m_mergeNames;     // +0x60 by merge step
 };
+MS2_GMS2_CHECK_SIZE(Unk_ItemOptionPreset, 0xa8);
 
 class CItemOptionData : public CPtred
 {

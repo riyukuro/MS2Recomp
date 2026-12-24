@@ -131,7 +131,7 @@ UGCMapSetItemDataPtr CUGCMapSetItemTable::LoadUGCMapSetItem(unsigned int nGroup)
     else
         m_map.RemoveAll();
     TiXmlDocument doc;
-    if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false, false) == 0)
+    if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false, false /*GMS2 true*/) == 0)
         return UGCMapSetItemDataPtr(0);
     TiXmlElement* pRoot = ((class TiXmlElement*)((class Unk_XmlNode*)(reinterpret_cast<TiXmlElement*>(&doc)))->FirstChild("ms2"));
     if (pRoot == 0)

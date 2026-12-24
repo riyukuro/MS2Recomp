@@ -22,7 +22,6 @@ class CLogString* GetLogString();
 void gms2_WriteLog(void* log, int level, int category, const wchar_t* format, const fmt::ArgList& args);
 const CString& GetStatName(unsigned nStat);
 int FindStatByName(CString strName);
-void FUN_1401d3ef0(const CString& str, ATL::CAtlArray<unsigned>& arr, const char* pszSep);
 int FindNpcRace(CString strName, int* pnRace);      // 0: no such race
 int FindMasteryType(CString strName);               // 0: no such mastery
 extern ActorStateName g_aActorStateNames[0x47];
@@ -181,7 +180,7 @@ int skill::SubConditionTarget::vfunc_0()
 int skill::SubConditionTarget::Load(TiXmlElement* pElem)
 {
     CString strBuffID = ReadText(pElem, "hasBuffID", "0");
-    FUN_1401d3ef0(strBuffID, m_arrHasBuffID, ",");
+    XmlSplit(strBuffID, m_arrHasBuffID, ",");
     m_nMultiHasBuffID = ReadInt(pElem, "multiHasBuffID", 0);
     CString strBuffLevel = ReadText(pElem, "hasBuffLevel", "0");
     XmlSplit(strBuffLevel, m_arrHasBuffLevel, ",");
@@ -201,7 +200,7 @@ int skill::SubConditionTarget::Load(TiXmlElement* pElem)
         MS2Ptr<HasBuffOverlap> spOverlap(new HasBuffOverlap);
         ATL::CAtlArray<unsigned>& rCount = spOverlap->m_arrCount;
         ATL::CAtlArray<CString> arrCompare;
-        FUN_1401d3ef0(strCount, rCount, ",");
+        XmlSplit(strCount, rCount, ",");
         Unk_SplitA(strCompare, &arrCompare, ",");
         for (unsigned i = 0; i < arrCompare.GetCount(); i++)
             spOverlap->m_arrSign.Add(skill::ParseCompareSign(arrCompare[i]));
@@ -234,7 +233,7 @@ int skill::SubConditionTarget::Load(TiXmlElement* pElem)
     XmlGetAttr(pElem, "hasSkillLevel", m_nHasSkillLevel);
     XmlGetAttr(pElem, "ignoreOwnerEvent", m_nIgnoreOwnerEvent);
     CString strNotBuffID = ReadText(pElem, "hasNotBuffID", "0");
-    FUN_1401d3ef0(strNotBuffID, m_arrHasNotBuffID, ",");
+    XmlSplit(strNotBuffID, m_arrHasNotBuffID, ",");
     m_nMultiHasNotBuffID = ReadInt(pElem, "multiHasNotBuffID", 0);
     XmlGetAttr(pElem, "hasBuffOverlapGroup", m_nHasBuffOverlapGroup);
 
@@ -311,7 +310,7 @@ int skill::SubConditionTarget::Load(TiXmlElement* pElem)
     for (unsigned i = 0; i < arrMastery.GetCount(); i++)
         m_arrRequireMasteryType.Add(FindMasteryType(arrMastery[i]));
     CString strMasteryValues = ReadText(pElem, "requireMasteryValues", "");
-    FUN_1401d3ef0(strMasteryValues, m_arrRequireMasteryValue, ",");
+    XmlSplit(strMasteryValues, m_arrRequireMasteryValue, ",");
     return 1;
 }
 

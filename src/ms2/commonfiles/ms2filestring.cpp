@@ -162,6 +162,13 @@
 #include <efd/MemoryDefines.h>
 #include "ms2/ms2recover.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/stringless_gms2.h"
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<std::string, void*, std::less<std::string>, std::allocator<std::pair<const std::string, void*> >, false> >::_Insert_nohint<std::pair<const std::string, void*>&, std::_Tree_node<std::pair<const std::string, void*>, void*>*>/3 called:3
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tset_traits<std::string, std::less<std::string>, std::allocator<std::string>, false> >::_Insert_nohint<const std::string&, std::_Not_a_node_tag>/3 called:3
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<std::string, SFileStringInfo, std::less<std::string>, std::allocator<std::pair<const std::string, SFileStringInfo> >, false> >::_Insert_nohint<std::pair<const std::string, SFileStringInfo>&, std::_Tree_node<std::pair<const std::string, SFileStringInfo>, void*>*>/3 called:3
+#endif  // MS2_GMS2
+
 extern int g_nLocaleMode;                  // 2: resolve paths through the mode/locale folders first
 extern std::string g_strLocaleDir2;        // locale resource folder (string files)
 extern std::string g_strLocaleDir;         // default resource folder

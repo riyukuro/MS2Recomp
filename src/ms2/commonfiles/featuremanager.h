@@ -65,6 +65,10 @@ public:
     CString GetLocaleName();                                    // the server name of the window title
     CStringW GetLocaleNameW();                                   // the same as a wide string
     int GetFeatureIdByName(const CStringW& strName);                 // the level of a feature name
+
+#ifdef MS2_GMS2
+    bool SetFeatureEnabled(CStringW strName, bool bOn);                // switches a named feature; false: no such feature
+#endif  // MS2_GMS2
     CStringW GetFeatureNameById(int nFeature);                       // the name of a feature id
     int GetLevelCap();                                        // the level cap of this server
     int FUN_14036dc20();

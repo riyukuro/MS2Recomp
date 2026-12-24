@@ -126,7 +126,9 @@ GFxMovieDamage::~GFxMovieDamage()
 // @0x140b61190
 void GFxMovieDamage::vfunc_11()
 {
+#ifndef MS2_GMS2
     SaveLoadedFontIds();
+#endif  // !MS2_GMS2
     m_90.RemoveAll();
     m_d8.RemoveAll();
     m_128 = 0;
@@ -151,7 +153,9 @@ void GFxMovieDamage::vfunc_4(void* pMovie, const char* szEvent, const Scaleform:
             reinterpret_cast<GFxManager*>(GetGFxManager())->UpdateStageSize(m_18);
         }
         m_128.AssignRaw(Unk_DmgFindUI<UIDamageText>(0x4e32));
+#ifndef MS2_GMS2
         FUN_140b62270();
+#endif  // !MS2_GMS2
     }
     else
     {
@@ -175,8 +179,10 @@ void GFxMovieDamage::vfunc_4(void* pMovie, const char* szEvent, const Scaleform:
                     MS2Ptr<UIDamageFont> spFont(dynamic_cast<UIDamageFont*>(GetUISwfEntityManager()->GetUISwfEntity(szEvent).get()));
                     if (spFont.get())
                         m_128->LoadFont(spFont->m_strName);
+#ifndef MS2_GMS2
                     else
                         FUN_140b621a0();
+#endif  // !MS2_GMS2
                 }
             }
         }

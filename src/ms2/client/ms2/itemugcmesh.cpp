@@ -1328,7 +1328,7 @@ bool CItemUgcMeshContainer::FUN_141426540(MS2Ptr<CItemData> spData, NiAVObjectPt
         return false;
     m_meshes.RemoveAll();
     CAtlArray<CString> aNames;
-    GetPartNames(aNames, spData.get() /*GMS2 spData*/);
+    GetPartNames(aNames, spData.get());
     if (aNames.IsEmpty())
         return false;
     for (size_t i = 0; i < aNames.GetCount(); i++)

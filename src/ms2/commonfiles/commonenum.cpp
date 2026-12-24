@@ -276,6 +276,7 @@ int Parse_1402180a0(const CStringW& value)
 }
 
 // @0x140218100
+#ifndef MS2_GMS2
 int Parse_140218100(const CStringA& value)
 {
     if (value.IsEmpty()) return 1;
@@ -291,28 +292,44 @@ int Parse_140218100(const CStringA& value)
     else if (value.CompareNoCase("item") == 0) return 10;
     return 1;
 }
+#else   // MS2_GMS2
+int Parse_140218100(const CStringA& value)
+{
+    if (value.IsEmpty()) return 0;
+    if (value.CompareNoCase("fail") == 0) return 1;
+    else if (value.CompareNoCase("backward") == 0) return 2;
+    else if (value.CompareNoCase("forward") == 0) return 3;
+    else if (value.CompareNoCase("gotostarting") == 0) return 4;
+    else if (value.CompareNoCase("dicemore") == 0) return 5;
+    else if (value.CompareNoCase("starting") == 0) return 6;
+    else if (value.CompareNoCase("trap") == 0) return 7;
+    else if (value.CompareNoCase("worldtour") == 0) return 8;
+    else if (value.CompareNoCase("paradise") == 0) return 9;
+    return 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x140218290
 CStringW Name_140218290(int value)
 {
     switch(value) {
-        case 1 /*GMS2 0*/:
+        case 1:
         return CStringW(L"fail");
-        case 2 /*GMS2 1*/:
+        case 2:
         return CStringW(L"backward");
-        case 3 /*GMS2 2*/:
+        case 3:
         return CStringW(L"forward");
-        case 4 /*GMS2 3*/:
+        case 4:
         return CStringW(L"gotostarting");
-        case 5 /*GMS2 4*/:
+        case 5:
         return CStringW(L"dicemore");
-        case 6 /*GMS2 5*/:
+        case 6:
         return CStringW(L"starting");
-        case 7 /*GMS2 6*/:
+        case 7:
         return CStringW(L"trap");
-        case 8 /*GMS2 7*/:
+        case 8:
         return CStringW(L"worldtour");
-        case 9 /*GMS2 8*/:
+        case 9:
         return CStringW(L"paradise");
 #ifndef MS2_GMS2
         case 10:
@@ -475,18 +492,18 @@ int Parse_140218c20(const CStringA& value)
 CStringW Name_140218ed0(int value)
 {
     if (value == 0) return CStringW(L"");
-    if (value == 1) return CStringW(L"normal");
-    else if (value == 2) return CStringW(L"raid");
-    else if (value == 3) return CStringW(L"chaosRaid");
-    else if (value == 4) return CStringW(L"reverseRaid");
-    else if (value == 5) return CStringW(L"lapenta");
-    else if (value == 6) return CStringW(L"guildRaid");
-    else if (value == 7) return CStringW(L"darkStream");
-    else if (value == 8) return CStringW(L"worldBossDungeon");
-    else if (value == 9) return CStringW(L"item");
-    else if (value == 10) return CStringW(L"vip");
-    else if (value == 0xb) return CStringW(L"event");
-    else if (value == 0xc) return CStringW(L"fameChallenge");
+    if (value == 1) return CStringW(L"normal" /*GMS2 "Normal"*/);
+    else if (value == 2) return CStringW(L"raid" /*GMS2 "Raid"*/);
+    else if (value == 3) return CStringW(L"chaosRaid" /*GMS2 "ChaosRaid"*/);
+    else if (value == 4) return CStringW(L"reverseRaid" /*GMS2 "ReverseRaid"*/);
+    else if (value == 5) return CStringW(L"lapenta" /*GMS2 "Lapenta"*/);
+    else if (value == 6) return CStringW(L"guildRaid" /*GMS2 "GuildRaid"*/);
+    else if (value == 7) return CStringW(L"darkStream" /*GMS2 "DarkStream"*/);
+    else if (value == 8) return CStringW(L"worldBossDungeon" /*GMS2 "WorldBossDungeon"*/);
+    else if (value == 9) return CStringW(L"item" /*GMS2 "Item"*/);
+    else if (value == 10) return CStringW(L"vip" /*GMS2 "Vip"*/);
+    else if (value == 0xb) return CStringW(L"event" /*GMS2 "Event"*/);
+    else if (value == 0xc) return CStringW(L"fameChallenge" /*GMS2 "FameChallenge"*/);
     (void)((!!0)||(_wassert(L"0",L"e:\\build\\kr\\22_04\\ms2code\\commonfiles\\commonenum.cpp",0x16a),0));
     return CStringW(L"");
 }
@@ -1112,6 +1129,7 @@ int Parse_14021c7c0(const CStringA& value)
 }
 
 // @0x140219400
+#ifndef MS2_GMS2
 int Parse_140219400(const CStringA& value) {
 if(value.IsEmpty()) return 0;
 if(value.CompareNoCase("Greater")==0 || value.Compare(">")==0) return 1;
@@ -1121,6 +1139,16 @@ else if(value.CompareNoCase("Less")==0 || value.Compare("<")==0) return 4;
 else if(value.CompareNoCase("Equal")==0 || value.Compare("==")==0 || value.Compare("=")==0) return 0;
 (void)((!!0)||(_wassert(L"0",L"e:\\build\\kr\\22_04\\ms2code\\commonfiles\\commonenum.cpp",472),0)); return 0;
  }
+#else   // MS2_GMS2
+int Parse_140219400(const CStringA& value) {
+    if (value.CompareNoCase("Greater") == 0 || value.Compare(">") == 0) return 1;
+    else if (value.CompareNoCase("GreaterEqual") == 0 || value.Compare(">=") == 0) return 2;
+    else if (value.CompareNoCase("Equal") == 0 || value.Compare("==") == 0 || value.Compare("=") == 0) return 3;
+    else if (value.CompareNoCase("LessEqual") == 0 || value.Compare("<=") == 0) return 4;
+    else if (value.CompareNoCase("Less") == 0 || value.Compare("<") == 0) return 5;
+    return 0;
+}
+#endif  // !MS2_GMS2
 std::map<CStringA,unsigned,CommonEnumNoCaseLess> cache; // 0x143aac740, inferred
 
 // cashproductdata's enum table (.text$di 0x1400b48d0): its constructor is 0x140220190 (defined
@@ -1136,8 +1164,35 @@ public:
 static Unk_CashEnumTable s_enumTable;
 #endif
 // inferred: 0x140220190 clears the global then inserts literal/int pairs in this order.
+
+#ifdef MS2_GMS2
+// The constructor empties the map in place, the map's own clear is only called when the program ends.
+struct Unk_CashEnumCacheHere : std::map<CStringA, unsigned, CommonEnumNoCaseLess>
+{
+    __forceinline void ClearHere()
+    {
+        _Nodeptr pHead = _Get_data()._Myhead;
+        _Nodeptr pNode = pHead->_Parent;
+        for (_Nodeptr pNext = pNode; !pNext->_Isnil; pNode = pNext)
+        {
+            _Erase(pNext->_Right);
+            pNext = pNext->_Left;
+            _Alnode_traits::destroy(_Getal(), std::addressof(pNode->_Myval));
+            _Node::_Freenode0(_Getal(), pNode);
+        }
+        pHead->_Parent = pHead;
+        pHead->_Left = pHead;
+        pHead->_Right = pHead;
+        _Get_data()._Mysize = 0;
+    }
+};
+#endif  // MS2_GMS2
 Unk_CashEnumTable::Unk_CashEnumTable() {   // was the free InitializeExperienceNames(void*), aliased from this name
+#ifndef MS2_GMS2
     cache.clear();
+#else   // MS2_GMS2
+    static_cast<Unk_CashEnumCacheHere&>(cache).ClearHere();
+#endif  // !MS2_GMS2
     cache.insert(std::make_pair("Exp_MapCommon", 0u));
     cache.insert(std::make_pair("Exp_MapHidden", 1u));
     cache.insert(std::make_pair("Exp_TaxiStation", 2u));

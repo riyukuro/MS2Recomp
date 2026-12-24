@@ -641,7 +641,7 @@ int CMasteryTable::LimitState(int nReceipeId)
     int nHeld = 0;
     int nFactor = 1;
     // In a player's own home the home objects have a count of their own.
-    if (((class CubeMapInformationService*)GetCubeMapInformationService())->FUN_1410d2f10() && (unsigned)(sp->m_nType - 5) <= 1
+    if (((class CubeMapInformationService*)GetCubeMapInformationService())->FUN_1410d2f10() && (sp->m_nType == 5 || sp->m_nType == 6)
         && (nFactor = ((class CubeMapInformationService*)GetCubeMapInformationService())->FUN_1410d5640()) == 0)
         gms2_g_142042670.Lookup(nReceipeId, nHeld);
     else

@@ -236,7 +236,11 @@ void CPCDataPack::WriteItems(const ItemArray& aEquip, const ItemArray& aExtra, c
         const MS2Ptr<CItem>& spItem = aEquip.GetAt(i);
         m_bufItems.WriteInt32(spItem->GetItemId());
         m_bufItems.WriteInt64(spItem->GetItemUid());
+#ifndef MS2_GMS2
         m_bufItems.WriteUInt8(spItem->FUN_140526c30());
+#else   // MS2_GMS2
+        m_bufItems.WriteUnicodeStringA(spItem->GetEquipSlotName());
+#endif  // !MS2_GMS2
         m_bufItems.WriteInt32(spItem->GetRarity());
         spItem->WriteToStream(m_bufItems);
     }
@@ -255,7 +259,11 @@ void CPCDataPack::WriteItems(const ItemArray& aEquip, const ItemArray& aExtra, c
         const MS2Ptr<CItem>& spItem = aMore.GetAt(j);
         m_bufItems.WriteInt32(spItem->GetItemId());
         m_bufItems.WriteInt64(spItem->GetItemUid());
+#ifndef MS2_GMS2
         m_bufItems.WriteUInt8(spItem->FUN_140526c30());
+#else   // MS2_GMS2
+        m_bufItems.WriteUnicodeStringA(spItem->GetEquipSlotName());
+#endif  // !MS2_GMS2
         m_bufItems.WriteInt32(spItem->GetRarity());
         spItem->WriteToStream(m_bufItems);
     }
@@ -279,13 +287,21 @@ void CPCDataPack::ReadItems(ItemArray& aEquip, ItemArray& aExtra, bool& bTimed, 
     for (int i = 0; i < (int)nEquip; i++) {
         int nId = m_bufItems.ReadInt32();
         __int64 nUid = m_bufItems.ReadInt64();
+#ifndef MS2_GMS2
         unsigned nRarity = m_bufItems.ReadUInt8();
+#else   // MS2_GMS2
+        CString strSlot = m_bufItems.ReadUnicodeStringA();
+#endif  // !MS2_GMS2
         int nAmount = m_bufItems.ReadInt32();
         MS2Ptr<CItem> spItem(new CItem);
         if (!spItem->FUN_140523c40(nId, nAmount, 0)) {
             break;
         }
+#ifndef MS2_GMS2
         spItem->FUN_140526c10(nRarity);
+#else   // MS2_GMS2
+        spItem->SetEquipSlotName(strSlot);
+#endif  // !MS2_GMS2
         spItem->ReadFromStream(static_cast<CInputStream&>(m_bufItems));
         spItem->SetItemUid(nUid);
         spItem->SetObjectId(0);
@@ -298,13 +314,21 @@ void CPCDataPack::ReadItems(ItemArray& aEquip, ItemArray& aExtra, bool& bTimed, 
     for (int j = 0; j < (int)nMore; j++) {
         int nId = m_bufItems.ReadInt32();
         __int64 nUid = m_bufItems.ReadInt64();
+#ifndef MS2_GMS2
         unsigned nRarity = m_bufItems.ReadUInt8();
+#else   // MS2_GMS2
+        CString strSlot = m_bufItems.ReadUnicodeStringA();
+#endif  // !MS2_GMS2
         int nAmount = m_bufItems.ReadInt32();
         MS2Ptr<CItem> spItem(new CItem);
         if (!spItem->FUN_140523c40(nId, nAmount, 0)) {
             break;
         }
+#ifndef MS2_GMS2
         spItem->FUN_140526c10(nRarity);
+#else   // MS2_GMS2
+        spItem->SetEquipSlotName(strSlot);
+#endif  // !MS2_GMS2
         spItem->ReadFromStream(static_cast<CInputStream&>(m_bufItems));
         spItem->SetItemUid(nUid);
         spItem->SetObjectId(0);

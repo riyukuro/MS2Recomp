@@ -35,6 +35,21 @@
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/filesystem.h"
 #include "ms2/client/ms2/uiservice.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/maplesurvival.h"
+#include "ms2/placeholder/iclientplatform.h"
+
+// The American client platform; m_nPlatform 2 is the second one of its platforms.
+class CClientPlatformNexonAmerica : public IClientPlatform
+{
+public:
+    char m_unk8[8];
+    int m_nPlatform;                                        // +0x10
+};
+class IClientPlatform* GetClientPlatform();
+extern int DAT_143ab0248;                       // the service region (1 Japan, 2 America)
+#endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731e0
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);   // C3: was FUN_140873420
 class Unk_XmlNode   // C3: member view for the former element stand-ins
@@ -149,6 +164,10 @@ void GameEventManagerCli::Packet0(CInPacket& packet)
 }
 
 // @0x140ceaff0
+
+#ifdef MS2_GMS2
+// A function of its own in the global client.
+#endif  // MS2_GMS2
 void GameEventManagerCli::Packet1(CInPacket& packet)
 {
     int nCount = packet.ReadInt32();
@@ -187,6 +206,10 @@ void GameEventManagerCli::Packet2(CInPacket& packet)
 }
 
 // @0x140ceb480
+
+#ifdef MS2_GMS2
+// A function of its own in the global client.
+#endif  // MS2_GMS2
 void GameEventManagerCli::Packet3(CInPacket& packet)
 {
     int nCount = packet.ReadInt32();
@@ -358,10 +381,12 @@ bool CGameMenuItem::IsVisible()
             return true;
         break;
     }
+#ifndef MS2_GMS2
     case GAMEMENU_FILTER_SEASON:
         if (TSingleton<CSeasonDataTable>::GetInstance()->GetCurrent(TSingleton<CSeasonDataTable>::GetInstance()->GetType(CStringA(m_strFilterValue))).get() != 0)
             return true;
         break;
+#endif  // !MS2_GMS2
     }
     return false;
 }
@@ -925,6 +950,18 @@ int CGameMenuTable::RegisterDefs()
         pDef->m_onClick.Bind(pGameMenu, &UIGameMenuDialog::FUN_14193d400);
         m_defs.SetAt(pDef->m_nId, pDef);
     }
+
+#ifdef MS2_GMS2
+    {
+        CGameMenuDef* pDef = new CGameMenuDef();
+        pDef->m_nId = 50;
+        pDef->m_strName = "survival";
+        pDef->m_strLabel = "$s_gamemenu_popup_survival";
+        pDef->m_strTooltip = L"s_tooltip_gamemenu_survival";
+        pDef->m_onClick.Bind(pGameMenu, &UIGameMenuDialog::ToggleSurvivalDialog);
+        m_defs.SetAt(pDef->m_nId, pDef);
+    }
+#endif  // MS2_GMS2
     {
         CGameMenuDef* pDef = new CGameMenuDef();
         pDef->m_nId = 51;
@@ -978,6 +1015,22 @@ int CGameMenuTable::RegisterDefs()
         pDef->m_nUiId = 0x4f6d;
         m_defs.SetAt(pDef->m_nId, pDef);
     }
+
+#ifdef MS2_GMS2
+    // The survival lobby's own entry: the button blinks while the player is in the queue and works on the lobby map only.
+    {
+        CGameMenuDef* pDef = new CGameMenuDef();
+        pDef->m_nId = 56;
+        pDef->m_strName = "mushking";
+        pDef->m_strLabel = "$s_gamemenu_popup_mushking_royal";
+        pDef->m_strTooltip = L"s_tooltip_gamemenu_mushking_royal";
+        pDef->m_onClick.Bind(pGameMenu, &UIGameMenuDialog::ToggleSurvivalDialog);
+        pDef->m_hasNew.Bind(TSingleton<CMapleSurvivalManager>::GetInstance(), &CMapleSurvivalManager::IsJoining);
+        pDef->m_isEnabled.Bind(TSingleton<CMapleSurvivalManager>::GetInstance(), &CMapleSurvivalManager::IsInLobbyField);
+        pDef->m_28 = 1;
+        m_defs.SetAt(pDef->m_nId, pDef);
+    }
+#endif  // MS2_GMS2
     {
         CGameMenuDef* pDef = new CGameMenuDef();
         pDef->m_nId = 57;
@@ -988,6 +1041,37 @@ int CGameMenuTable::RegisterDefs()
         pDef->m_onClick.Bind(pGameMenu, &UIGameMenuDialog::FUN_14193d320);
         m_defs.SetAt(pDef->m_nId, pDef);
     }
+
+#ifdef MS2_GMS2
+    // The Merat charge button: a page per platform in the American client, the cash market in the Japanese one.
+    if (DAT_143ab0248 == 2)
+    {
+        CGameMenuDef* pDef = new CGameMenuDef();
+        pDef->m_nId = 58;
+        pDef->m_strName = "meratcharge";
+        pDef->m_strLabel = "$s_gamemenu_btn_MeratCharge";
+        pDef->m_strTooltip = L"s_tooltip_gamemenu_MeratCharge";
+        pDef->m_nKeyBind = 400017;
+        pDef->m_nUiId = 0x4f78;
+        pDef->m_onClick.Bind(pGameMenu, &UIGameMenuDialog::TogglePlatformDialog);
+        CClientPlatformNexonAmerica* pPlatform = dynamic_cast<CClientPlatformNexonAmerica*>(GetClientPlatform());
+        if (pPlatform && pPlatform->m_nPlatform == 2)
+            pDef->m_nUiId = 0x4f82;
+        m_defs.SetAt(pDef->m_nId, pDef);
+    }
+    if (DAT_143ab0248 == 1)
+    {
+        CGameMenuDef* pDef = new CGameMenuDef();
+        pDef->m_nId = 58;
+        pDef->m_strName = "meratcharge";
+        pDef->m_strLabel = "$s_gamemenu_btn_MeratCharge";
+        pDef->m_strTooltip = L"s_tooltip_gamemenu_MeratCharge";
+        pDef->m_nKeyBind = 400017;
+        pDef->m_nUiId = 0x4f96;
+        pDef->m_onClick.Bind(pGameMenu, &UIGameMenuDialog::ToggleCashMarketDialog);
+        m_defs.SetAt(pDef->m_nId, pDef);
+    }
+#endif  // MS2_GMS2
     {
         CGameMenuDef* pDef = new CGameMenuDef();
         pDef->m_nId = 59;
@@ -1015,6 +1099,7 @@ int CGameMenuTable::RegisterDefs()
         pDef->m_nUiId = 0x4f83;
         m_defs.SetAt(pDef->m_nId, pDef);
     }
+#ifndef MS2_GMS2
     UIPaybackDialog* pPayback = FindPaybackDialog(0x4f93);
     {
         CGameMenuDef* pDef = new CGameMenuDef();
@@ -1027,6 +1112,19 @@ int CGameMenuTable::RegisterDefs()
         pDef->m_isEnabled.Bind(pPayback, &UIPaybackDialog::IsPaybackAvailable);
         m_defs.SetAt(pDef->m_nId, pDef);
     }
+#else   // MS2_GMS2
+    if (CFeatureManager::GetInstance()->IsFeatureEnabled(0x122))
+    {
+        CGameMenuDef* pDef = new CGameMenuDef();
+        pDef->m_nId = 62;
+        pDef->m_strName = "payback";
+        pDef->m_strLabel = "$s_gamemenu_btn_payback";
+        pDef->m_strTooltip = L"s_tooltip_gamemenu_payback";
+        pDef->m_onClick.Bind(pGameMenu, &UIGameMenuDialog::FUN_14193d700);
+        pDef->m_nUiId = 0x4fa2;
+        m_defs.SetAt(pDef->m_nId, pDef);
+    }
+#endif  // !MS2_GMS2
     {
         CGameMenuDef* pDef = new CGameMenuDef();
         pDef->m_nId = 63;
@@ -1036,18 +1134,18 @@ int CGameMenuTable::RegisterDefs()
         pDef->m_nUiId = 0x4f8c;
         m_defs.SetAt(pDef->m_nId, pDef);
     }
+#ifndef MS2_GMS2
     {
         CGameMenuDef* pDef = new CGameMenuDef();
         pDef->m_nId = 64;
-#ifndef MS2_GMS2
         pDef->m_strName = "longtermattendgift";
         pDef->m_strLabel = "$s_gamemenu_popup_longtermattendgift";
         pDef->m_strTooltip = L"s_tooltip_gamemenu_longtermattendgift";
-#endif  // !MS2_GMS2
         pDef->m_nUiId = 0x4f98;
         pDef->m_onClick.Bind(pGameMenu, &UIGameMenuDialog::OpenLongTermAttendGiftDialog);
         m_defs.SetAt(pDef->m_nId, pDef);
     }
+#endif  // !MS2_GMS2
     {
         CGameMenuDef* pDef = new CGameMenuDef();
         pDef->m_nId = 1000;
@@ -1300,8 +1398,10 @@ EGameMenuFilter ParseGameMenuFilter(const CStringA& str)
         return GAMEMENU_FILTER_ATTEND_GIFT;
     else if (str.CompareNoCase("cashAttend") == 0)
         return GAMEMENU_FILTER_CASH_ATTEND;
+#ifndef MS2_GMS2
     else if (str.CompareNoCase("season") == 0)
         return GAMEMENU_FILTER_SEASON;
+#endif  // !MS2_GMS2
     return GAMEMENU_FILTER_NONE;
 }
 MS2_REPLACE(0x140CF7A60, ParseGameMenuFilter, 186, 0x862A7B7E);

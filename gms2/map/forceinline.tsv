@@ -127,8 +127,6 @@
 141226b20	?vfunc_14@CFunctionCubeObject@@UEAAXV?$MS2Ptr@VUnk_FcStateMsg@@@@@Z	client/ms2/functioncubeobject.cpp
 14123a9b0	?FUN_14123a9b0@@YAPEAVUIItemMergeOptionDialog@@H@Z	client/ms2/fusionslotbag.cpp
 140cea090	?Load@EventIconInfo@@QEAAHPEAVTiXmlElement@@@Z	client/ms2/gameeventcli.cpp
-140ceaff0	?Packet1@GameEventManagerCli@@QEAAXAEAVCInPacket@@@Z	client/ms2/gameeventmanagercli.cpp
-140ceb480	?Packet3@GameEventManagerCli@@QEAAXAEAVCInPacket@@@Z	client/ms2/gameeventmanagercli.cpp
 140cf72f0	?FindTopId@CGameMenuTable@@QEBAHHW4EGameMenuSet@@@Z	client/ms2/gameeventmanagercli.cpp
 14123c280	?SetScale@GameObject@@QEAAXM@Z	client/ms2/gameobject.cpp
 14123c460	?GetEntityID@GameObject@@QEAA?AVEntityID@egf@@XZ	client/ms2/gameobject.cpp
@@ -1062,7 +1060,6 @@
 140809380	??1CSkillSet@@UEAA@XZ	commonfiles/skillset.cpp
 140873420	?XmlGetAttr@@YAHPEAVTiXmlElement@@PEBDAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z	commonfiles/tinyxmlhelper.cpp
 140874760	?XmlQuery@@YAHPEAVTiXmlElement@@PEBDAEAVPoint3@efd@@@Z	commonfiles/tinyxmlhelper.cpp
-1408a0fa0	?FindCubeOwner@@YA?AV?$Unk_PayloadPtr@VCubeOwner@@@@AEAV?$map@HV?$map@HV?$Unk_PayloadPtr@VCubeOwner@@@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHV?$Unk_PayloadPtr@VCubeOwner@@@@@std@@@3@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$map@HV?$Unk_PayloadPtr@VCubeOwner@@@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHV?$Unk_PayloadPtr@VCubeOwner@@@@@std@@@3@@std@@@std@@@2@@std@@HH@Z	commonfiles/ugcmapdata_1.cpp
 1408b3aa0	?FUN_1408b3aa0@CubeItemInfo@@QEAAXAEAVCInPacket@@@Z	commonfiles/ugcmapoptions.cpp
 1408b4450	?FUN_1408b4450@UserUGCMapInfo@@QEBAXAEAVCOutputStream@@H@Z	commonfiles/ugcmapoptions.cpp
 1408b51d0	?FUN_1408b51d0@Cube@@QEAAHXZ	commonfiles/ugcmapoptions.cpp

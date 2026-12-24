@@ -74,6 +74,13 @@
 #include "ms2/client/ms2/equipment.h"
 #include "ms2/commonfiles/pvpinfo.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/uistatuseventdispatcher.h"
+#include "ms2/placeholder/gfxservice.h"
+#include "ms2/commonfiles/usermail.h"
+#include "ms2/commonfiles/featuremanager.h"
+#endif  // MS2_GMS2
+
 // The shield bar entity behind PCBase vfunc_81 and the buff balloon entity behind vfunc_84.
 class Unk_PCBaseComp_a68 : public UIShieldBar::Entity {};
 class Unk_PCBaseComp_a98 : public UIBuffBalloon::Entity {};
@@ -173,9 +180,18 @@ inline int CompareOverlapCount(int nCompare, unsigned nCount, unsigned nOverlap)
 
 // @0x14096ef20
 AdditionalCliList::AdditionalCliList(PCBase* pOwner)
+#ifndef MS2_GMS2
     : m_map(10), m_pOwner(pOwner), m_fAlpha(1.0f), m_nSkillUseDisable(0), m_bDirty(0), m_spShield(0)
 {
     ResetSums();
+#else   // MS2_GMS2
+    : m_spShield(0)
+{
+    m_pOwner = pOwner;
+    m_fAlpha = 1.0f;
+    m_nSkillUseDisable = 0;
+    m_bDirty = 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x14096f000
@@ -192,8 +208,10 @@ int AdditionalCliList::Add(MS2Ptr<AdditionalCli> sp)
     if (m_map.Lookup(sp->GetKey()))
         return 0;
     m_map.SetAt(sp->GetKey(), sp);
+#ifndef MS2_GMS2
     if (IsOwnerMyPC())
         sp->FUN_14096c3f0();
+#endif  // !MS2_GMS2
     sp->FUN_14096c4c0();
     AddBuffUI(sp);
     OnPCBangEffectAdded(sp);
@@ -213,11 +231,20 @@ int AdditionalCliList::Add(MS2Ptr<AdditionalCli> sp)
             pMy->GetSkillSystem()->AddSkillSet(nSet);
             pMy->GetSkillSystem()->ApplySkillSet();
         }
+
+#ifdef MS2_GMS2
+        if (sp->GetLevelData()->GetCinematicPlay() && ((GFxSceneService*)CUserMail::GetGFxSceneService())->GetSubSceneId() == 0x620001d)
+            ((GFxSceneService*)CUserMail::GetGFxSceneService())->SetSubScene(0x620007f);
+#endif  // MS2_GMS2
         CGuildManager::GetInstance()->FUN_1413bce40(sp->GetId(), sp->GetLevel());
         int nEvent = 0xd;
         FUN_1419f37f0(nEvent);
     }
+#ifndef MS2_GMS2
     if (sp->GetLevelData()->m_shield.m_eUIType)
+#else   // MS2_GMS2
+    if (sp->GetLevelData()->m_shield.m_eUIType == 3)
+#endif  // !MS2_GMS2
     {
         m_spShield = sp;
         UIUpperHpBar* pBar = Unk_AcFindUI<UIUpperHpBar>((eUIClassID)20029);
@@ -263,10 +290,19 @@ void AdditionalCliList::Remove(int nKey, int nCaster)
             pMy->GetSkillSystem()->RemoveSkillSet(nSet);
             pMy->GetSkillSystem()->ApplySkillSet();
         }
+
+#ifdef MS2_GMS2
+        if (sp->GetLevelData()->GetCinematicPlay() && ((GFxSceneService*)CUserMail::GetGFxSceneService())->GetSubSceneId() == 0x620007f)
+            ((GFxSceneService*)CUserMail::GetGFxSceneService())->SetSubScene(0x620001d);
+#endif  // MS2_GMS2
         int nEvent = 0xd;
         FUN_1419f37f0(nEvent);
     }
+#ifndef MS2_GMS2
     if (sp->GetLevelData()->m_shield.m_eUIType)
+#else   // MS2_GMS2
+    if (sp->GetLevelData()->m_shield.m_eUIType == 3)
+#endif  // !MS2_GMS2
     {
         if (m_spShield == sp)
             m_spShield = 0;
@@ -284,8 +320,10 @@ MS2Ptr<AdditionalCli> AdditionalCliList::DecodeModifyPacket(const Unk_Additional
     if (sp == 0)
         return MS2Ptr<AdditionalCli>(0);
     sp->DecodeModifyPacket(m_pOwner, nFlags, owner, packet);
+#ifndef MS2_GMS2
     if (!sp->IsValid())
         return MS2Ptr<AdditionalCli>(0);
+#endif  // !MS2_GMS2
     if (nFlags & 1)
     {
         sp->FUN_14096c4c0();
@@ -415,8 +453,13 @@ int AdditionalCliList::HasEnabledWithMainType(int nType)
             continue;
         if (!sp->m_bEnabled)
             continue;
+#ifndef MS2_GMS2
         if (sp->GetLevelData()->GetMainType() == nType)
             return 1;
+#else   // MS2_GMS2
+        if (sp->GetLevelData()->GetMainType() & nType)
+            return 1;
+#endif  // !MS2_GMS2
     }
     return 0;
 }
@@ -460,9 +503,13 @@ bool AdditionalCliList::IsItemSlotDisabled(int nSlot)
 int AdditionalCliList::IsItemSlotDisabled(int nSlot)
 #endif  // !MS2_GMS2
 {
+#ifndef MS2_GMS2
     if (nSlot == 0)
         return false;
     return m_nItemSlotDisable == nSlot;
+#else   // MS2_GMS2
+    return m_aItemSlotDisable[nSlot] != 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x140970420
@@ -496,6 +543,7 @@ void AdditionalCliList::ClearAll()
 // @0x1409705d0
 float AdditionalCliList::GetScaleMultiplier()
 {
+#ifndef MS2_GMS2
     for (POSITION pos = m_map.GetTailPosition(); pos != 0; m_map.GetPrev(pos))
     {
         MS2Ptr<AdditionalCli> sp = m_map.GetValueAt(pos);
@@ -505,6 +553,19 @@ float AdditionalCliList::GetScaleMultiplier()
             return 1.0f + sp->GetLevelData()->m_motion.m_fScale * sp->m_nOverlapCount;
     }
     return 1.0f;
+#else   // MS2_GMS2
+    float fScale;
+    for (POSITION pos = m_map.GetTailPosition(); pos != 0; m_map.GetPrev(pos))
+    {
+        MS2Ptr<AdditionalCli> sp = m_map.GetValueAt(pos);
+        if (!sp->m_bEnabled)
+            continue;
+        fScale = sp->GetLevelData()->m_motion.m_fScale;
+        if (0.0f != fScale)
+            return fScale + 1.0f;
+    }
+    return 1.0f;
+#endif  // !MS2_GMS2
 }
 
 // @0x140970700
@@ -582,7 +643,7 @@ int AdditionalCliList::FUN_140970a00()
 }
 
 // @0x140970a20
-bool AdditionalCliList::IsPvpOnOff()
+bool /*GMS2 int*/ AdditionalCliList::IsPvpOnOff()
 {
     return m_bPvpOnOff;
 }
@@ -600,7 +661,7 @@ int AdditionalCliList::IsSkillUseDisabled(unsigned nSkillId)
 }
 
 // @0x140970ad0
-bool AdditionalCliList::IsDisableRevivalHere()
+bool /*GMS2 int*/ AdditionalCliList::IsDisableRevivalHere()
 {
     return m_bDisableRevivalHere;
 }
@@ -608,7 +669,7 @@ bool AdditionalCliList::IsDisableRevivalHere()
 // @0x140970af0
 int AdditionalCliList::GetInvincible()
 {
-    return m_nInvincible;
+    return m_nInvincible /*GMS2 m_defensive.m_nInvincible*/;
 }
 
 // @0x140970b10
@@ -687,9 +748,9 @@ int AdditionalCliList::FUN_140970c10(MS2Ptr<SkillAttackData> pAttack, int nPush)
 }
 
 // @0x140970d70
-bool AdditionalCliList::IsInfinitySP()
+bool /*GMS2 int*/ AdditionalCliList::IsInfinitySP()
 {
-    return m_bInfinitySP;
+    return m_bInfinitySP /*GMS2 m_ui.m_bInfinitySP*/;
 }
 
 // @0x140970d90
@@ -712,7 +773,11 @@ unsigned AdditionalCliList::GetOverlapCount(unsigned nId, unsigned short nLevel)
 // @0x140970eb0
 int AdditionalCliList::TryGetFixedZRotation(float& fOut)
 {
+#ifndef MS2_GMS2
     if (0.0f == m_motion.m_fFixedZRotation)
+#else   // MS2_GMS2
+    if (!m_motion.m_bUseFixedZRotation)   // a flag of its own: the angle 0 is valid
+#endif  // !MS2_GMS2
         return 0;
     fOut = m_motion.m_fFixedZRotation;
     return 1;
@@ -907,6 +972,7 @@ __int64 AdditionalCliList::GetStatValue(int nStat)
 // @0x140971720
 void AdditionalCliList::CollectInvokeEffectStats(StatMap& skills, StatMap& effects)
 {
+#ifndef MS2_GMS2
     for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
     {
         MS2Ptr<AdditionalCli> sp = m_map.GetValueAt(pos);
@@ -1007,6 +1073,109 @@ void AdditionalCliList::CollectInvokeEffectStats(StatMap& skills, StatMap& effec
             }
         }
     }
+#else   // MS2_GMS2
+    for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
+    {
+        MS2Ptr<AdditionalCli> sp = m_map.GetValueAt(pos);
+        if (!sp->m_bEnabled)
+            continue;
+        if (!sp->FUN_14096d050())
+            continue;
+        AdditionalLevelData* pLevel = sp->GetLevelData();
+        if (!pLevel->m_invokeEffect.FUN_140192ac0())
+            continue;
+        for (unsigned i = 0; i < pLevel->m_invokeEffect.m_vTypes.GetCount(); ++i)
+        {
+            Unk_InvokeOptionType nType = (Unk_InvokeOptionType)pLevel->m_invokeEffect.m_vTypes[i];
+            ATL::CAtlArray<MS2Ptr<SAInvokeEffectStat> > stats;
+            if (pLevel->m_invokeEffect.m_nSkillID)
+            {
+                if (FUN_14081d8a0(nType) == 0)
+                    continue;
+                MS2Ptr<SAInvokeEffectStat> spStat(0);
+                if (!skills.Lookup(pLevel->m_invokeEffect.m_nSkillID, spStat))
+                {
+                    spStat.AssignRaw(new SAInvokeEffectStat);
+                    skills.SetAt(pLevel->m_invokeEffect.m_nSkillID, spStat);
+                }
+                stats.Add(spStat);
+            }
+            else if (pLevel->m_invokeEffect.m_nEffectID)
+            {
+                if (FUN_14081d8e0(nType) == 0)
+                    continue;
+                MS2Ptr<SAInvokeEffectStat> spStat(0);
+                if (!effects.Lookup(pLevel->m_invokeEffect.m_nEffectID, spStat))
+                {
+                    spStat.AssignRaw(new SAInvokeEffectStat);
+                    effects.SetAt(pLevel->m_invokeEffect.m_nEffectID, spStat);
+                }
+                stats.Add(spStat);
+            }
+            else if (pLevel->m_invokeEffect.m_nSkillGroupID)
+            {
+                if (FUN_14081d8a0(nType) == 0)
+                    continue;
+                std::set<unsigned>* pGroup =
+                    reinterpret_cast<Unk_AclSkillTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetGroupSkills(pLevel->m_invokeEffect.m_nSkillGroupID);
+                if (!pGroup)
+                    continue;
+                for (unsigned nId : *pGroup)
+                {
+                    MS2Ptr<SAInvokeEffectStat> spStat(0);
+                    if (!skills.Lookup(nId, spStat))
+                    {
+                        spStat.AssignRaw(new SAInvokeEffectStat);
+                        skills.SetAt(nId, spStat);
+                    }
+                    stats.Add(spStat);
+                }
+            }
+            else if (pLevel->m_invokeEffect.m_nEffectGroupID)
+            {
+                if (FUN_14081d8e0(nType) == 0)
+                    continue;
+                const std::set<unsigned>* pGroup =
+                    TSingleton<SkillDataTableCli>::GetInstance()->GetAdditionalGroup(pLevel->m_invokeEffect.m_nEffectGroupID);
+                if (!pGroup)
+                    continue;
+                for (unsigned nId : *pGroup)
+                {
+                    MS2Ptr<SAInvokeEffectStat> spStat(0);
+                    if (!effects.Lookup(nId, spStat))
+                    {
+                        spStat.AssignRaw(new SAInvokeEffectStat);
+                        effects.SetAt(nId, spStat);
+                    }
+                    stats.Add(spStat);
+                }
+            }
+            if (stats.IsEmpty())
+                continue;
+            for (unsigned j = 0; j < stats.GetCount(); ++j)
+            {
+                MS2Ptr<SAInvokeEffectStat> spStat = stats.GetAt(j);
+                MS2Ptr<InvokeEffectOption> spOption;
+                if (!spStat->m_18.Lookup(nType, spOption))
+                {
+                    spOption.AssignRaw(new InvokeEffectOption);
+                    spOption->m_nA = nType;
+                    spOption->SetCount(pLevel->m_invokeEffect.m_vValues[i] * sp->m_nOverlapCount);
+                    spOption->SetAmount(pLevel->m_invokeEffect.m_vRates[i] * sp->m_nOverlapCount);
+                    spStat->m_18.SetAt(nType, spOption);
+                }
+                else
+                {
+                    MS2Ptr<InvokeEffectOption> spOther(new InvokeEffectOption);
+                    spOther->m_nA = nType;
+                    spOther->SetCount(pLevel->m_invokeEffect.m_vValues[i] * sp->m_nOverlapCount);
+                    spOther->SetAmount(pLevel->m_invokeEffect.m_vRates[i] * sp->m_nOverlapCount);
+                    spOption->Accumulate(spOther);
+                }
+            }
+        }
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140972380
@@ -1081,8 +1250,13 @@ void AdditionalCliList::FUN_140972770()
 {
     if (IsOwnerPortraitPC())
         return;
+#ifndef MS2_GMS2
     if ((IsOwnerMyPC() || IsOwnerPC()) && m_pOwner->IsDead())
         return;
+#else   // MS2_GMS2
+    if ((IsOwnerMyPC() || IsOwnerPC()) && (m_pOwner->IsDeadState() != 0 || m_pOwner->FUN_140bac4d0() != 0))
+        return;
+#endif  // !MS2_GMS2
     float fAlpha = ComputeAlphaBlending();
     if (fAlpha != m_fAlpha)
     {
@@ -1117,6 +1291,7 @@ void AdditionalCliList::UpdateEffects()
 }
 
 // @0x140972a00
+#ifndef MS2_GMS2
 void AdditionalCliList::FUN_140972a00()
 {
     ResetSums();
@@ -1133,8 +1308,8 @@ void AdditionalCliList::FUN_140972a00()
             m_motion.m_nHide = 1;
         if (sp->GetLevelData()->m_motion.m_nNoFly)
             m_motion.m_nNoFly = 1;
-        if (sp->GetLevelData()->m_nInvincible /*GMS2 m_defensive.m_nInvincible*/)
-            m_nInvincible = sp->GetLevelData()->m_nInvincible /*GMS2 m_defensive.m_nInvincible*/;
+        if (sp->GetLevelData()->m_nInvincible)
+            m_nInvincible = sp->GetLevelData()->m_nInvincible;
         unsigned nArmor = sp->GetLevelData()->m_motion.m_nSuperArmor;
         if (FUN_1409726e0(nArmor, sp->GetLevelData()->m_motion.m_eSuperArmorApplyFieldType) &&
             nArmor > m_motion.m_nSuperArmor)
@@ -1185,6 +1360,105 @@ void AdditionalCliList::FUN_140972a00()
     if (MyPC* pMy = GetOwnerMyPC())
         reinterpret_cast<CEquipment*>(pMy->GetEquipment())->FUN_1411e7660();
 }
+#else   // MS2_GMS2
+// @gms 0x140507c00 ?FUN_140972a00@AdditionalCliList@@QEAAXXZ
+void AdditionalCliList::FUN_140972a00()
+{
+    std::map<unsigned, unsigned short> mapOldSkillLevel = m_mapUpgradeSkillLevel;
+    AdditionalProperties::Clear();
+    for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
+    {
+        MS2Ptr<AdditionalCli> sp = m_map.GetValueAt(pos);
+        if (!sp->m_bEnabled)
+            continue;
+        if (sp->m_bSuspended)
+            continue;
+        AdditionalLevelData* pLevel = sp->m_spLevel.get();
+        if (!IsNearlyEqual(pLevel->m_motion.m_fAlphaBlending, 1.0f))
+            m_motion.m_fAlphaBlending = pLevel->m_motion.m_fAlphaBlending;
+        if (pLevel->m_motion.m_nHide)
+            m_motion.m_nHide = 1;
+        if (pLevel->m_motion.m_nNoFly)
+            m_motion.m_nNoFly = 1;
+        if (pLevel->m_defensive.m_nInvincible)
+            m_defensive.m_nInvincible = pLevel->m_defensive.m_nInvincible;
+        unsigned nArmor = pLevel->m_motion.m_nSuperArmor;
+        if (FUN_1409726e0(nArmor, pLevel->m_motion.m_eSuperArmorApplyFieldType) && nArmor > m_motion.m_nSuperArmor)
+            m_motion.m_nSuperArmor = nArmor;
+        if (pLevel->m_bPvpOnOff)
+            m_bPvpOnOff = 1;
+        if (pLevel->m_motion.m_nSoundPitch)
+            m_motion.m_nSoundPitch = pLevel->m_motion.m_nSoundPitch;
+        if (pLevel->m_motion.m_nSkillUseDisable)
+            m_motion.m_nSkillUseDisable |= pLevel->m_motion.m_nSkillUseDisable;
+        if (!pLevel->m_motion.m_setSkillUseDisableIDs.empty())
+            m_motion.m_setSkillUseDisableIDs.insert(pLevel->m_motion.m_setSkillUseDisableIDs.begin(),
+                                                    pLevel->m_motion.m_setSkillUseDisableIDs.end());
+        if (pLevel->m_ui.m_bInfinitySP)
+            m_ui.m_bInfinitySP = 1;
+        if (pLevel->m_motion.m_nConfusionMove)
+            m_motion.m_nConfusionMove = 1;
+        if (pLevel->m_nForceApplyTarget)
+            m_nForceApplyTarget |= pLevel->m_nForceApplyTarget;
+        if (pLevel->m_motion.m_bUseFixedZRotation)
+        {
+            m_motion.m_bUseFixedZRotation = pLevel->m_motion.m_bUseFixedZRotation;
+            m_motion.m_fFixedZRotation = pLevel->m_motion.m_fFixedZRotation;
+        }
+        if (pLevel->m_bDisableRevivalHere)
+            m_bDisableRevivalHere = 1;
+        __int64 nResistance = m_status.m_nDeathResistanceHP;
+        m_status.m_nDeathResistanceHP = max(nResistance, pLevel->m_status.m_nDeathResistanceHP);
+        for (int i = 0; i < 20; ++i)
+        {
+            if (pLevel->m_aItemSlotDisable[i])
+                m_aItemSlotDisable[i] = 1;
+        }
+        if (sp->FUN_14096d050())
+        {
+            const AdditionalProperties& kLevel = *pLevel;
+            for (int i = 0; i < 0xb4; ++i)
+            {
+                m_status.m_saValue[i] += kLevel.m_status.m_saValue[i] * static_cast<float>(sp->m_nOverlapCount);
+                m_status.m_saRate[i] += kLevel.m_status.m_saRate[i] * static_cast<float>(sp->m_nOverlapCount);
+            }
+            // the damage reductions are kept as the rates of two special abilities; set, not added
+            m_status.m_saRate[0xb1] = kLevel.m_offensive.m_fPapDamageR * static_cast<float>(sp->m_nOverlapCount);
+            m_status.m_saRate[0xb2] = kLevel.m_offensive.m_fMapDamageR * static_cast<float>(sp->m_nOverlapCount);
+            for (int i = 0; i < 0x23; ++i)
+            {
+                m_status.m_statValue[i] += kLevel.m_status.m_statValue[i] * sp->m_nOverlapCount;
+                m_status.m_statRate[i] += kLevel.m_status.m_statRate[i] * static_cast<float>(sp->m_nOverlapCount);
+            }
+            m_consume.m_fHpRate += kLevel.m_consume.m_fHpRate * static_cast<float>(sp->m_nOverlapCount);
+            m_consume.m_fSpRate += kLevel.m_consume.m_fSpRate * static_cast<float>(sp->m_nOverlapCount);
+            m_consume.m_fSpConsumeChangeHpRate +=
+                kLevel.m_consume.m_fSpConsumeChangeHpRate * static_cast<float>(sp->m_nOverlapCount);
+            m_status.m_fResWapR += kLevel.m_status.m_fResWapR * static_cast<float>(sp->m_nOverlapCount);
+            m_status.m_fResBapR += kLevel.m_status.m_fResBapR * static_cast<float>(sp->m_nOverlapCount);
+            m_status.m_fResCadR += kLevel.m_status.m_fResCadR * static_cast<float>(sp->m_nOverlapCount);
+            m_status.m_fResAtpR += kLevel.m_status.m_fResAtpR * static_cast<float>(sp->m_nOverlapCount);
+            m_status.m_fResEvpR += kLevel.m_status.m_fResEvpR * static_cast<float>(sp->m_nOverlapCount);
+            m_status.m_fResPenR += kLevel.m_status.m_fResPenR * static_cast<float>(sp->m_nOverlapCount);
+            m_status.m_fResAspR += kLevel.m_status.m_fResAspR * static_cast<float>(sp->m_nOverlapCount);
+            for (std::map<unsigned, unsigned short>::iterator it = pLevel->m_mapUpgradeSkillLevel.begin(),
+                                                              itEnd = pLevel->m_mapUpgradeSkillLevel.end();
+                 it != itEnd; ++it)
+            {
+                std::pair<unsigned, unsigned short> kv = *it;
+                m_mapUpgradeSkillLevel[kv.first] += pLevel->m_mapUpgradeSkillLevel[kv.first];
+            }
+        }
+    }
+    m_bDirty = 0;
+    if (MyPC* pMy = GetOwnerMyPC())
+    {
+        reinterpret_cast<CEquipment*>(pMy->GetEquipment())->FUN_1411e7660();
+        if (mapOldSkillLevel != m_mapUpgradeSkillLevel)
+            TSingleton<UIStatusEventDispatcher>::GetInstance()->NotifyStatusChanged(0xf, 0);
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1409733f0
 void AdditionalCliList::UpdateSoundPitch()
@@ -1213,10 +1487,11 @@ void AdditionalCliList::UpdateInfinitySP()
     if (IsOwnerMyPC())
     {
         if (UIMainPlayerInfo* pInfo = FindMainPlayerInfo(20063))
-            pInfo->SetInfinity(m_bInfinitySP == 0, 0);
+            pInfo->SetInfinity(m_bInfinitySP /*GMS2 m_ui.m_bInfinitySP*/ == 0, 0);
     }
 }
 
+#ifndef MS2_GMS2
 // @0x140973520
 void AdditionalCliList::ResetSums()
 {
@@ -1230,6 +1505,7 @@ void AdditionalCliList::ResetSums()
     m_bInfinitySP = false;
     m_nInvincible = 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x1409735c0
 bool AdditionalCliList::IsOwnerMyPC()
@@ -1282,8 +1558,12 @@ MyPC* AdditionalCliList::GetOwnerMyPC()
 // @0x140973950
 void AdditionalCliList::AddBuffUI(MS2Ptr<AdditionalCli> sp)
 {
+#ifndef MS2_GMS2
     bool bMe = IsUpperTargetId(sp->m_nCasterId);
     if (sp->GetLevelData()->m_ui.FUN_1401927c0(bMe))
+#else   // MS2_GMS2
+    if (sp->GetLevelData()->m_ui.m_eIconOnOff != 0)
+#endif  // !MS2_GMS2
     {
         if (IsOwnerMyPC())
         {
@@ -1312,7 +1592,14 @@ void AdditionalCliList::AddBuffUI(MS2Ptr<AdditionalCli> sp)
         }
     }
     if (sp->GetLevelData()->m_shield.m_fHpByTargetMaxHP > 0.0f || sp->GetLevelData()->m_shield.m_nHpValue > 0)
+#ifndef MS2_GMS2
         m_pOwner->UpdateShieldBar((int)sp->m_nShieldValue, true);
+#else   // MS2_GMS2
+    {
+        if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xf8) == true)
+            m_pOwner->UpdateShieldBar((int)sp->m_nShieldValue, true);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140973cc0
@@ -1358,10 +1645,17 @@ void AdditionalCliList::OnPCBangEffectAdded(MS2Ptr<AdditionalCli> sp)
         pLocal->ClearPCBangFlags();
         if (sp->GetLevelData())
         {
+#ifndef MS2_GMS2
             if (sp->GetLevelData()->HasSA((SAType)1))
                 pLocal->FUN_141658f70((unsigned char)*GetClientConstants()->PCBangAdditionalEffectExp.Get());
             if (sp->GetLevelData()->HasSA((SAType)2))
                 pLocal->FUN_141658f70((unsigned char)*GetClientConstants()->PCBangAdditionalEffectMeso.Get());
+#else   // MS2_GMS2
+            if (0.0f != sp->GetLevelData()->m_status.m_saRate[1])
+                pLocal->FUN_141658f70((unsigned char)*GetClientConstants()->PCBangAdditionalEffectExp.Get());
+            if (0.0f != sp->GetLevelData()->m_status.m_saRate[2])
+                pLocal->FUN_141658f70((unsigned char)*GetClientConstants()->PCBangAdditionalEffectMeso.Get());
+#endif  // !MS2_GMS2
         }
     }
 }

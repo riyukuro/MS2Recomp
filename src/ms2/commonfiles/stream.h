@@ -63,6 +63,27 @@ class COutputStream { public:
 class CByteBuffer : public CIOBuffer, public CInputStream, public COutputStream { public:
     CByteBuffer();
     ~CByteBuffer();
+
+#ifdef MS2_GMS2
+    // The npc movement handler of the global client holds the steps of the constructor, Clear and FUN_140715230 itself;
+    // the other users call them.
+    enum EInPlace { kInPlace };
+    __forceinline explicit CByteBuffer(EInPlace) { m_aByteBuff.SetCount(0x100); ResetInPlace(); }
+    __forceinline void ResetInPlace() { m_uLength = 0; m_uOffset = 0; }
+    __forceinline void GrowInPlace(int nMore)
+    {
+        size_t uNeed = m_uOffset + nMore;
+        size_t uRoom = m_aByteBuff.GetCount();
+        if (uNeed > uRoom)
+        {
+            do
+                uRoom *= 2;
+            while (uNeed > uRoom);
+            m_aByteBuff.SetCount(uRoom, -1);
+        }
+        m_uLength += nMore;
+    }
+#endif  // MS2_GMS2
     unsigned GetOffset() override;
     short GetType() override;
     virtual void vfunc_2(int n,unsigned uOffset);

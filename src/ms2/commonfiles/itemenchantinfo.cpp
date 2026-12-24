@@ -146,6 +146,12 @@ MS2_REPLACE_METHOD(0x14058C850, CItemEnchantInfo, IsChargeFull, 26, 0xEF19BACA);
 // @0x14058c870
 void CItemEnchantInfo::FUN_14058c870() {
     
+
+#ifdef MS2_GMS2
+    // without the feature the item keeps no enchant history: the id stands for "every item"
+    if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xe1))
+        m_history.itemId = 0x7fffffffffffffff;
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14058C870, CItemEnchantInfo, FUN_14058c870, 6, 0xA9AF6E37);
 

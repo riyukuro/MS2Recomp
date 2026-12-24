@@ -172,8 +172,24 @@ MS2Ptr<CMsgBoxData> FUN_140d73e40(int, int, void*, CStringW);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
 MS2Ptr<CMsgBoxData> ShowMessageBoxWithCallback(CStringW text, int nType, Delegate<bool(int, const CMsgBoxData&)> cb);
 void FUN_141275260(int nStringId, int nA, int nB);
+#ifndef MS2_GMS2
 template <class A, class B> void Unk_InvNotice(int nStringId, int nA, int nB, const A& a, const B& b);
 template <class A> void Unk_AkoMessage(int nStringId, int nA, int nB, const A& x);
+#else   // MS2_GMS2
+// The notices with format arguments are expanded at their callers.
+void FUN_141275460(int nStringId, int nA, int nB, const fmt::ArgList& args);
+template <class A, class B> __forceinline void Unk_InvNotice(int nStringId, int nA, int nB, const A& a, const B& b)
+{
+    const fmt::internal::ArgArray<2>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(a),
+                                                     fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(b)};
+    FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(a, b), values));
+}
+template <class A> __forceinline void Unk_AkoMessage(int nStringId, int nA, int nB, const A& x)
+{
+    const fmt::internal::ArgArray<1>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(x)};
+    FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(x), values));
+}
+#endif  // !MS2_GMS2
 template <class A> CStringW BlockFormat(int nStringId, const A& a);
 void FUN_14151f200();
 int GetNumberTextLength(__int64 n, int a);
@@ -730,7 +746,11 @@ int UIStoreDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
         if (CanExpandSlots() != 0)
         {
             CStringW strQuestion = FUN_14028dee0(0x2a8, (__int64)DAT_143ab2d80.Value4500(), 6);
+#ifndef MS2_GMS2
             MS2Ptr<CMsgBoxData> box = ShowMessageBoxWithCallback(CStringW(strQuestion), 1, Delegate<bool(int, const CMsgBoxData&)>(this, &UIStoreDialog::OnExpandConfirmed));
+#else   // MS2_GMS2
+            ShowMessageBoxWithCallback(CStringW(strQuestion), 1, Delegate<bool(int, const CMsgBoxData&)>(this, &UIStoreDialog::OnExpandConfirmed));
+#endif  // !MS2_GMS2
         }
         else
         {
@@ -980,7 +1000,7 @@ void UIStoreDialog::UpdateSearchCandidates(const Scaleform::GFx::FunctionHandler
     }
     int nShown = aCandidates.GetLength() > 5 ? 5 : aCandidates.GetLength();
     static_cast<ASObj*>(static_cast<AScript*>(m_1a8.operator->()))->SetIntMember("m_rowCount", nShown);
-    m_1a8->Invoke("setCandidates", aCandidates);
+    m_1a8->Invoke /*GMS2 InvokeWithArray*/("setCandidates", aCandidates);
 }
 MS2_REPLACE_METHOD(0x141B10BC0, UIStoreDialog, UpdateSearchCandidates, 743, 0xB9D72077);
 
@@ -1049,7 +1069,7 @@ int UIStoreDialog::DepositMesos(const __int64& nAmount)
         else
         {
             int nKind = 1;
-            Unk_InvNotice(0xee, 1, 1, nKind, FUN_1409404f0(nMax));
+            Unk_InvNotice(0xee /*GMS2 0xed*/, 1, 1, nKind, FUN_1409404f0(nMax));
         }
         return 0;
     }
@@ -1083,7 +1103,7 @@ int UIStoreDialog::WithdrawMesos(const __int64& nAmount)
         else
         {
             int nKind = 1;
-            Unk_InvNotice(0xee, 1, 1, nKind, FUN_1409404f0(nMax));
+            Unk_InvNotice(0xee /*GMS2 0xed*/, 1, 1, nKind, FUN_1409404f0(nMax));
         }
         return 0;
     }

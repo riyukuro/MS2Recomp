@@ -36,8 +36,8 @@ public:
     virtual CString GetTypeName();
 
     MS2_LAYOUT_FRIEND;
-    int m_minLevel = 0;                                     // +0x48
-    int m_maxLevel = 0;                                     // +0x4c
+    unsigned m_minLevel = 0;                                // +0x48
+    unsigned m_maxLevel = 0;                                // +0x4c
 };
 MS2_GMS2_CHECK_SIZE(ItemDropDataGlobal, 0x50);
 
@@ -438,9 +438,15 @@ public:
     static bool s_bInit;                                    // 0x14210a3e0
 private:
     MS2_LAYOUT_FRIEND;
-    void* m_unk_10;                                         // +0x10
-    CAtlArray<void*> m_unk_18;                              // +0x18, element type unknown
-    CAtlArray<void*> m_unk_38;                              // +0x38, element type unknown
+    // One member with its own destructor (0x14027be00); no use of its parts was found.
+    struct Unk_State
+    {
+        Unk_State() : m_unk_0(0) {}
+        void* m_unk_0;                                      // +0x00
+        CAtlArray<void*> m_unk_8;                           // +0x08, element type unknown
+        CAtlArray<void*> m_unk_28;                          // +0x28, element type unknown
+    };
+    Unk_State m_unk_10;                                     // +0x10
     std::map<unsigned, ItemDropGlobalGroup*> m_globalGroups;            // +0x58
     std::multimap<GlobalBoxKey, ItemDropGlobalBox*> m_globalBoxes;      // +0x68
     std::vector<ItemDropGlobalBox*> m_globalBoxList;        // +0x78 the owner of the boxes

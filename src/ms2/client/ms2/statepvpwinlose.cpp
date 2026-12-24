@@ -17,6 +17,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 
 // Build the animation name of slot nSlot for the value nId, looked up in the owner's +0xd00 name table.

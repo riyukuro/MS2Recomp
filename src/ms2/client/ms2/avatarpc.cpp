@@ -168,7 +168,7 @@ namespace Common { class Constants { public: template<class T> class Value { pub
 class Unk_AvGlobals
 {
 public:
-    char m_pad_0000[0x43e8];
+    char m_pad_0000[0x43e8 /*GMS2 0x4aa0*/];
     Unk_AvTextCfg m_cfgMale;                                // +0x43e8
     Unk_AvTextCfg m_cfgFemale;                              // +0x4448
     char m_pad_44a8[0x9a98 - 0x44a8];
@@ -281,13 +281,20 @@ public:
     MS2Ptr<SkillData> m_ref;                                // +0x30
     char m_pad_40[0x180];
 #else   // MS2_GMS2
-    char m_pad_18[0x20];
+    char m_pad_18[0x18];
+    unsigned m_nSkillId;                                    // +0x30
+    unsigned short m_nLevel;                                // +0x34
     MS2Ptr<SkillData> m_ref;                                // +0x38
     MS2Ptr<SkillLevelData> m_spLevel;                       // +0x48
     char m_pad_58[0x178];
 #endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CSkillRecord, 0x1c0);
+
+#ifdef MS2_GMS2
+inline unsigned CSkillRecord::GetSkillId() { return m_nSkillId; }
+inline unsigned short CSkillRecord::GetLevel() { return m_nLevel; }
+#endif  // MS2_GMS2
 
 // State payloads (StateData-derived; created with new and handed to vfunc_59, which takes the reference).
 class StateGlideData : public StateData
@@ -547,6 +554,7 @@ void AvatarPC::FUN_1409f41d0(const Unk_CharEquip& kEquip0, const Unk_CharEquip& 
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1409f42a0
 void AvatarPC::FUN_1409f42a0(MS2Ptr<CItemData> spData)
 {
@@ -557,6 +565,7 @@ void AvatarPC::FUN_1409f42a0(MS2Ptr<CItemData> spData)
     spState->m_nItemId = ((class CItemData*)(spData.operator->()))->GetGlideItemId();
     vfunc_59(0x1e, spState.get(), 0, 1);
 }
+#endif  // !MS2_GMS2
 
 // @0x1409f43d0
 void AvatarPC::PlaySkill(int nSkillId, short nLevel)
@@ -774,6 +783,17 @@ bool /*GMS2 int*/ AvatarPC::vfunc_102(MS2Ptr<CSkillRecord> spSkill /*GMS2 spSkil
         int nState = spSkill->m_ref->FUN_1407e9bd0 /*GMS2 GetState*/();
         if (nState == 0x26)
         {
+
+#ifdef MS2_GMS2
+            // The preview does not mount: the item of the skill is made and only asked whether it is a ride.
+            ATL::CRBMap<unsigned, int>& rItems = spSkill->m_spLevel->m_targetItem.m_mapItem;
+            if (rItems.GetCount() > 0)
+            {
+                MS2Ptr<CItem> spItem(new CItem);
+                spItem->FUN_140523c40(rItems.GetKeyAt(rItems.GetHeadPosition()), 1, 0);
+                ((CItemData*)spItem->GetData())->IsRideItem();
+            }
+#endif  // MS2_GMS2
         }
         else
         {
@@ -1208,7 +1228,7 @@ void AvatarPet::vfunc_62(MS2Ptr<CItemData> spData)
         MS2Ptr<CPetData> kPet = TSingleton<CPetDataTable>::GetInstance()->Find(((class CItemData*)(spData.operator->()))->GetPetId());
         if (kPet == 0)
             return;
-        int nNpcId = kPet->GetId();
+        int nNpcId = kPet->GetId /*GMS2 GetNpcId*/();
         MS2Ptr<CNpcData> kNpc = FindNpcData(nNpcId);
         if (kNpc.get() != 0)
         {
@@ -1284,7 +1304,7 @@ void AvatarPet::FUN_1409f8e10()
     MS2Ptr<CPetData> kPet = TSingleton<CPetDataTable>::GetInstance()->Find(((class CItemData*)(m_spItemData.operator->()))->GetPetId());
     if (kPet == 0)
         return;
-    MS2Ptr<NpcDataCli> kNpc = ((NpcDataTableCli*)GetNpcDataTableCli())->Find(kPet->GetId());
+    MS2Ptr<NpcDataCli> kNpc = ((NpcDataTableCli*)GetNpcDataTableCli())->Find(kPet->GetId /*GMS2 GetNpcId*/());
     if (kNpc == 0)
         return;
     if (!kNpc->m_strKeepEffect.IsEmpty())
@@ -1292,7 +1312,7 @@ void AvatarPet::FUN_1409f8e10()
         NoticeMessage kRequest;   // C3: was Unk_AvEffectRequest
         reinterpret_cast<CString&>(reinterpret_cast<Unk_AvEffectRequest*>(&kRequest)->m_pName) = kNpc->m_strKeepEffect;
         kRequest.SetActor(GetObjectId());
-        reinterpret_cast<Unk_AvEffectRequest*>(&kRequest)->m_nKind = kNpc->IsBoss() ? 6 : 5;
+        reinterpret_cast<Unk_AvEffectRequest*>(&kRequest)->m_nKind = kNpc->IsBoss() ? 6 /*GMS2 4*/ : 5 /*GMS2 3*/;
         m_nEffect = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(*reinterpret_cast<Unk_EffectTarget*>(&kRequest));
     }
 }

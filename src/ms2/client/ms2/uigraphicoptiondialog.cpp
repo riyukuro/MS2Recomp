@@ -208,7 +208,11 @@ void UIGraphicOptionDialog::SetDisplayShimmer(int bShimmer)
             if (reinterpret_cast<NiRenderStep*>(pStep)->GetActive() != 0)
                 ((class PostProcessingService*)Unk_AeFeatureMgr::FUN_1409a8b20())->ToggleStep(0xc, true);
             bool bFlag = false;
+#ifndef MS2_GMS2
             FUN_1409a5850(DAT_143ae53c0, (bool const*)(&bFlag), 1);
+#else   // MS2_GMS2
+            gms2_UpdateGlobalShaderConstant(DAT_143ae53c0, 1, &bFlag);
+#endif  // !MS2_GMS2
         }
     }
 }

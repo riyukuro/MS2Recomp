@@ -6,6 +6,7 @@ astooltip.cpp	1409d1d80	IsScoreItem	140337da0
 astooltip.cpp	1409d26d0	IsScoreItem	140337da0
 astooltip.cpp	1409d8d90	FUN_14053cbc0	140337ce0
 astooltip.cpp	1409e6c80	FUN_14053cbc0	140337ce0
+avatarpc.cpp	1409f5340	IsRideItem	1403384c0
 equipment.cpp	1411e76c0	FUN_14053cbc0	140337ce0
 fishingmanager.cpp	140cdb450	GetSkillId	14033aa90
 gameoptionstruct.cpp	141261340	FUN_14053d840	140338a30

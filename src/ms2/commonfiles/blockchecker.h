@@ -48,7 +48,11 @@ public:
     BlockPtr FindId(__int64);
     BlockPtr FindType(int);
     BlockPtr FindAction(int);
+#ifndef MS2_GMS2
     bool GetAll(ATL::CAtlArray<BlockPtr>&);
+#else   // MS2_GMS2
+    bool GetAll(int,ATL::CAtlArray<BlockPtr>&);
+#endif  // !MS2_GMS2
     void Set(const BlockPtr&);
     BlockPtr Remove(__int64);
     BlockPtr ExtendType(int,int);
@@ -70,7 +74,10 @@ int GetBlockMessageId(int,int);
 // GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
 #ifndef MS2_GMS2_SKIP_CBlockChecker__FindAction
 inline BlockPtr CBlockChecker::FindAction(int action) {
-    for(int i=1;i<11;++i) { if(IsExpired(m_records[i])) continue; if(IsBlockedAction(i,action)) return m_records[i]; }
+    for(int i=1;i<10;++i) {
+        BlockPtr record=m_records[i];
+        if(!IsExpired(record) && IsBlockedAction(i,action)==true) return record;
+    }
     return BlockPtr(0);
 }
 #endif

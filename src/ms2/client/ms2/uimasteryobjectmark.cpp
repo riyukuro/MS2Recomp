@@ -59,7 +59,7 @@ public:
 };
 struct Unk_AuConfig
 {
-    char m_pad[0xddd0];
+    char m_pad[0xddd0 /*GMS2 0xe078*/];
     Unk_AuCfgValue m_ddd0;              // +0xddd0 node mark screen offset x
     Unk_AuCfgValue m_de28;              // +0xde28 y
     Unk_AuCfgValue m_de80;              // +0xde80 cube mark screen offset x

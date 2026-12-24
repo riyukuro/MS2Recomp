@@ -2399,7 +2399,9 @@ int CItemData::GetEquipLook(__int64 nLevel, CString& strName, CString& strDispla
         MS2Ptr<EquipItem> pLook = equipItems.GetAt(pos);
         if (pLook->level <= nLevel)
         {
-            if (pBest.IsNull() || pBest->level < pLook->level)
+            if (pBest.IsNull())
+                pBest = pLook;
+            else if (pBest->level < pLook->level)
                 pBest = pLook;
         }
     }
@@ -2419,7 +2421,9 @@ int CItemData::GetEquipLook(unsigned nLevel, CString& strName, CString& strDispl
         MS2Ptr<EquipItem> pLook = equipItems.GetAt(pos);
         if (pLook->level <= nLevel)
         {
-            if (pBest.IsNull() || pBest->level < pLook->level)
+            if (pBest.IsNull())
+                pBest = pLook;
+            else if (pBest->level < pLook->level)
                 pBest = pLook;
         }
     }
@@ -2551,18 +2555,29 @@ static CItemDataMap s_mapItem;                  // 0x14203fc20
 
 CString GetItemXmlPath(unsigned nItemId);                                   // 0x14041a590
 TiXmlElement* FindEnvironmentElement(TiXmlDocument& doc, const CString& strPath);   // 0x140248210
-class CItemPriceTable
+#include "ms2/placeholder/setitemtable.h"
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<CItemData> >::Add/1
+// MS2_GMS2_LIB noinline ATL::CAtlMap<unsigned, MS2Ptr<ItemMaterialSound> >::RemoveAll
+// MS2_GMS2_LIB noinline ATL::CAtlMap<int, Unk_BmPtr<CColorPaletteInfo> >::RemoveAll
+int LoadMaterialSoundTable();                                               // 0x140349a40 (itemdatatable.cpp)
+int LoadColorPalettes();                                                    // 0x140349dd0 (itemdatatable.cpp)
+void SetItemInDictionary(MS2Ptr<CItemData> pItem);                          // 0x140349950
+int LoadItemLooks(MS2Ptr<CItemData> pItem);                                 // 0x14034a9a0
+int AddItemSearchName(MS2Ptr<CItemData> pItem);                             // 0x14034ad80
+void PreloadItemSkills(MS2Ptr<CItemData> pItem);                            // 0x14034b020
+struct Unk_XmlElementList* FUN_14028f8d0(struct Unk_XmlElement* pElem);
+template <class A> void Unk_FileLog(class CLogString*, int, int, const wchar_t*, const A&);
+bool OnItemDataLoaded(MS2Ptr<CItemData> pItem);                             // 0x14034b150 (empty)
+extern ATL::CAtlMap<unsigned, MS2Ptr<ItemMaterialSound> > s_mapMaterialSound;   // 0x14203fc70
+int IsItem90000008(unsigned nItemId);
+#include "ms2/client/ms2/filepreload_1.h"
+#include "ms2/placeholder/cstringtable.h"
+class Unk_LaunchOptions
 {
 public:
-    void GetPrices(unsigned nItemId, ATL::CAtlArray<int>& out);             // 0x140453aa0
+    bool IsEffectPendingLoad();
 };
-CItemPriceTable* GetItemPriceTable();
-void LoadMaterialSoundTable();                                              // 0x140349a40
-void LoadItemAssetTable();                                                  // 0x140349dd0
-void SetMeratMarketItem(MS2Ptr<CItemData> pItem);                           // 0x140349950
-int SetItemIcon(MS2Ptr<CItemData> pItem);                                   // 0x14034a9a0
-int SetItemDropAsset(MS2Ptr<CItemData> pItem);                              // 0x14034ad80
-int SetItemSlotIcon(MS2Ptr<CItemData> pItem);                               // 0x14034b150
+class Unk_LaunchOptions* GetLaunchOptions();
 
 // @gms 0x1403451e0 ?LoadItemData@@YA?AV?$MS2Ptr@VCItemData@@@@I_N@Z
 MS2Ptr<CItemData> LoadItemData(unsigned nItemId, bool bLocalOnly)
@@ -2587,19 +2602,19 @@ MS2Ptr<CItemData> LoadItemData(unsigned nItemId, bool bLocalOnly)
     CString strLocale;
     XmlGetAttr(pElem, "feature", strFeature);
     XmlGetAttr(pElem, "locale", strLocale);
-    pItem = new CItemData;
+    pItem.AssignRaw(new CItemData);
     pItem->model.id = nItemId;
     pItem->model.feature = (LPCWSTR)strFeature;
     pItem->model.locale = strLocale;
     pItem->SetPath(strPath);
     LoadMaterialSoundTable();
-    LoadItemAssetTable();
+    LoadColorPalettes();
     if (pItem->model.Load(pElem) == 0 || pItem->customize.Load(pElem) == 0 || pItem->mutation.Load(pElem) == 0
         || pItem->cutting.Load(pElem) == 0 || pItem->install.Load(pElem) == 0 || pItem->property.Load(pElem) == 0)
         return MS2Ptr<CItemData>(0);
-    GetItemPriceTable()->GetPrices(pItem->GetOriginOrItemId(), pItem->property.array130);
+    TSingleton<SetItemTable>::GetInstance()->GetSetItemIds(pItem->GetOriginOrItemId(), pItem->property.array130);
     if (GetFeatureManager()->IsFeatureEnabled(0x3c) == true)
-        SetMeratMarketItem(pItem);
+        SetItemInDictionary(pItem);
     if (pItem->material.Load(pElem) == 0 || pItem->period.Load(pElem) == 0 || pItem->materialSound.Load(pElem) == 0
         || pItem->limit.Load(pElem) == 0 || pItem->skill.LoadXml(pElem) == 0 || pItem->objectWeaponSkill.LoadXml(pElem) == 0
         || pItem->title.Load(pElem) == 0 || pItem->install.Load(pElem) == 0 || pItem->drop.LoadItem(pElem) == 0
@@ -2619,12 +2634,163 @@ MS2Ptr<CItemData> LoadItemData(unsigned nItemId, bool bLocalOnly)
         return MS2Ptr<CItemData>(0);
     if (pItem->shop.Load(pElem) == 0)
         return MS2Ptr<CItemData>(0);
-    SetItemIcon(pItem);
-    SetItemDropAsset(pItem);
-    SetItemSlotIcon(pItem);
+    LoadItemLooks(pItem);
+    AddItemSearchName(pItem);
+    OnItemDataLoaded(pItem);
     if (Unk_LockGuard guard = s_lockItem) {} else
         s_mapItem.SetAt(nItemId, pItem);
     return pItem;
+}
+
+// Reads one item file into the map (the preload thread, every file of the item folder).
+// @gms 0x1403459a0 ?LoadItemDataFile@@YAXV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+void LoadItemDataFile(CString strPath)
+{
+    char szDrive[_MAX_DRIVE];
+    char szDir[_MAX_DIR];
+    char szName[_MAX_FNAME];
+    MS2Ptr<CItemData> pItem;
+    _splitpath(strPath, szDrive, szDir, szName, 0);
+    int nItemId = atol(szName);
+    if (Unk_LockGuard guard = s_lockItem) {} else
+    {
+        if (DAT_1439ed00c != 0 && s_mapItem.Lookup(nItemId, pItem)
+            && FUN_1401d1320(pItem.get()) == 0 && FUN_1401d1320(&pItem->cache30) == 0)
+            return;
+    }
+    TiXmlDocument doc;
+    if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false) == 0)
+        return;
+    TiXmlElement* pRoot = reinterpret_cast<TiXmlElement*>(&doc)->FirstChildElement("ms2");
+    if (pRoot == 0)
+    {
+        // "the xml format is wrong"
+        Unk_FileLog(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
+        return;
+    }
+    TiXmlElement* pElem = (TiXmlElement*)FUN_14028f8d0((struct Unk_XmlElement*)pRoot);
+    if (pElem == 0)
+        return;
+    CStringW strFeature;
+    CString strLocale;
+    XmlGetAttr(pElem, "feature", strFeature);
+    XmlGetAttr(pElem, "locale", strLocale);
+    pItem.AssignRaw(new CItemData);
+    pItem->model.id = nItemId;
+    pItem->model.feature = (LPCWSTR)strFeature;
+    pItem->model.locale = strLocale;
+    pItem->SetPath(strPath);
+    LoadMaterialSoundTable();
+    LoadColorPalettes();
+    if (pItem->model.Load(pElem) == 0 || pItem->customize.Load(pElem) == 0 || pItem->mutation.Load(pElem) == 0
+        || pItem->cutting.Load(pElem) == 0 || pItem->install.Load(pElem) == 0 || pItem->property.Load(pElem) == 0)
+        return;
+    TSingleton<SetItemTable>::GetInstance()->GetSetItemIds(pItem->GetOriginOrItemId(), pItem->property.array130);
+    if (GetFeatureManager()->IsFeatureEnabled(0x3c) == true)
+        SetItemInDictionary(pItem);
+    if (pItem->material.Load(pElem) == 0 || pItem->period.Load(pElem) == 0 || pItem->materialSound.Load(pElem) == 0
+        || pItem->limit.Load(pElem) == 0 || pItem->skill.LoadXml(pElem) == 0 || pItem->objectWeaponSkill.LoadXml(pElem) == 0
+        || pItem->title.Load(pElem) == 0 || pItem->install.Load(pElem) == 0 || pItem->drop.LoadItem(pElem) == 0
+        || pItem->cubeTextureName.LoadXml(pElem) == 0 || pItem->effect.Load(pElem) == 0 || pItem->fusion.LoadXml(pElem) == 0
+        || pItem->pet.Load(pElem) == 0 || pItem->ride.Load(pElem) == 0 || pItem->gem.Load(pElem) == 0
+        || pItem->additionalEffect.Load(pElem) == 0 || pItem->function.Load(pElem) == 0 || pItem->tool.Load(pElem) == 0)
+        return;
+    if (pItem->option.Load(pElem) == 0)
+        return;
+    if (pItem->maid.Load(pElem) == 0)
+        return;
+    if (pItem->pcBang.Load(pElem) == 0)
+        return;
+    if (pItem->musicScore.LoadXml(pElem) == 0)
+        return;
+    if (pItem->housing.LoadXml(pElem, nItemId) == 0)
+        return;
+    if (pItem->shop.Load(pElem) == 0)
+        return;
+    LoadItemLooks(pItem);
+    AddItemSearchName(pItem);
+    PreloadItemSkills(pItem);
+    if (Unk_LockGuard guard = s_lockItem) {} else
+        s_mapItem.SetAt(nItemId, pItem);
+}
+
+// The best equipment a character can wear in one slot: the rows with the highest level limit.
+// @gms 0x140346120 ?FindBestEquipItems@@YAHGHHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HAEAV?$CAtlArray@V?$MS2Ptr@VCItemData@@@@V?$CElementTraits@V?$MS2Ptr@VCItemData@@@@@ATL@@@2@@Z
+int FindBestEquipItems(unsigned short nLevel, int nGender, int nJob, CString strSlot, int nReference, ATL::CAtlArray<MS2Ptr<CItemData> >& out)
+{
+    unsigned nMaxLevel = 0;
+    if (Unk_LockGuard guard = s_lockItem) {} else
+    {
+        for (POSITION pos = s_mapItem.GetStartPosition(); pos != 0; s_mapItem.GetNext(pos)) {
+            CItemData* pItem = s_mapItem.GetValueAt(pos).get();
+            if (!pItem->FUN_14053cbc0())
+                continue;
+            if (!pItem->IsJobAllowed(nJob))
+                continue;
+            if (!pItem->IsGenderAllowed(nGender))
+                continue;
+            if (!pItem->IsLevelAllowed(nLevel))
+                continue;
+            if (!pItem->model.HasSlotName(strSlot))
+                continue;
+            if (pItem->IsCashItem())
+                continue;
+            if (pItem->property.reference != 1 && pItem->property.reference != nReference)
+                continue;
+            if (strSlot == "RH")
+            {
+                int nCategory = 30;
+                switch (nJob)
+                {
+                case 1: nCategory = 30; break;
+                case 10: nCategory = 32; break;
+                case 20: nCategory = 50; break;
+                case 30: nCategory = 52; break;
+                case 40: nCategory = 33; break;
+                case 50: nCategory = 51; break;
+                case 60: nCategory = 53; break;
+                case 70: nCategory = 31; break;
+                case 80: nCategory = 34; break;
+                case 90: nCategory = 54; break;
+                case 100: nCategory = 55; break;
+                case 110: nCategory = 56; break;
+                }
+                if (pItem->model.category != nCategory)
+                    continue;
+            }
+            else if (strSlot == "LH")
+            {
+                int nCategory = 0;
+                switch (nJob)
+                {
+                case 1:
+                case 20:
+                case 30:
+                case 50:
+                case 60:
+                case 90:
+                    continue;
+                case 10: nCategory = 41; break;
+                case 40: nCategory = 40; break;
+                case 70: nCategory = 31; break;
+                case 80: nCategory = 34; break;
+                case 100: nCategory = 55; break;
+                case 110: nCategory = 56; break;
+                default: continue;
+                }
+                if (pItem->model.category != nCategory)
+                    continue;
+            }
+            if (nMaxLevel < pItem->limit.levelLimit || (nMaxLevel == pItem->limit.levelLimit && nReference == pItem->property.reference))
+            {
+                nMaxLevel = pItem->limit.levelLimit;
+                out.RemoveAll();
+            }
+            if (nMaxLevel == pItem->limit.levelLimit)
+                out.Add(MS2Ptr<CItemData>(pItem));
+        }
+    }
+    return out.GetCount() != 0;
 }
 
 // The furniture of one category among the item rows loaded so far.
@@ -2639,6 +2805,120 @@ void GetHousingItemsByCategory(int nCategory, ATL::CAtlArray<MS2Ptr<CItemData> >
                 out.Add(pItem);
         }
     }
+}
+
+// Forgets every loaded row and the tables read beside them.
+// @gms 0x1403468b0 ?ClearItemData@@YAXXZ
+void ClearItemData()
+{
+    s_mapItem.RemoveAll();
+    s_mapMaterialSound.RemoveAll();
+    CItemDataTable::m_mapPalette.RemoveAll();
+}
+
+// @gms 0x1403468f0 ?IsCashItemId@@YAHI@Z
+int IsCashItemId(unsigned nItemId)
+{
+    MS2Ptr<CItemData> pItem = LoadItemData(nItemId, false);
+    int bCash = 0;
+    if (!pItem.IsNull())
+        bCash = pItem->property.itemGroup == 4;
+    return bCash;
+}
+
+// Whether the player has met the item: its row in the game dictionary.
+// @gms 0x140349950 ?SetItemInDictionary@@YAXV?$MS2Ptr@VCItemData@@@@@Z
+void SetItemInDictionary(MS2Ptr<CItemData> pItem)
+{
+    if (GameDictionaryManager::GetInstance() != 0)
+        pItem->property.flag09 = GameDictionaryManager::GetInstance()->Get(GameDictionaryManager::kItem, pItem->model.id).get() != 0;
+}
+
+// The further looks of the item, from the xml text in its own row.
+// @gms 0x14034a9a0 ?LoadItemLooks@@YAHV?$MS2Ptr@VCItemData@@@@@Z
+int LoadItemLooks(MS2Ptr<CItemData> pItem)
+{
+    if (pItem.IsNull())
+        return 0;
+    CString& strXml = pItem->property.xmlData;
+    if (strXml.GetLength() == 0)
+        return 0;
+    TiXmlDocument doc;
+    if (!doc.LoadMemory(strXml.GetBuffer(), strXml.GetAllocLength(), TIXML_ENCODING_UNKNOWN))
+        return 0;
+    pItem->equipItems.RemoveAll();
+    for (TiXmlElement* pElem = reinterpret_cast<TiXmlElement*>(&doc)->FirstChildElement("v"); pElem != 0; pElem = pElem->NextSiblingElement("v"))
+    {
+        MS2Ptr<EquipItem> pLook = new EquipItem;
+        XmlGetAttr(pElem, "asset", pLook->name);
+        XmlGetAttr(pElem, "displayType", pLook->display);
+        XmlGetAttr(pElem, "min", pLook->level);
+        if (IsItem90000008(pItem->model.id))
+        {
+            float fRate = 0;
+            XmlGetAttr(pElem, "minRate", fRate);
+            pLook->level = (unsigned)(fRate * 10000.0f + 0.000001);
+        }
+        pItem->equipItems.AddTail(pLook);
+    }
+    return 1;
+}
+
+// The names the search box of the black market completes.
+extern ATL::CRBMap<CStringW, int, ATL::CStringElementTraitsI<CStringW> > g_blackMarketSearchable;   // 0x14203fd08
+
+// @gms 0x14034ad80 ?AddItemSearchName@@YAHV?$MS2Ptr@VCItemData@@@@@Z
+int AddItemSearchName(MS2Ptr<CItemData> pItem)
+{
+    if (pItem.IsNull())
+        return 0;
+    if (Unk_LockGuard guard = s_lockItem) {} else
+    {
+        if (pItem->property.flag09 == 0)
+            return 0;
+        if (!pItem->limit.FUN_1403507d0() && pItem->property.tradableCount <= 0)
+            return 0;
+        int nItemId = pItem->model.id;
+        CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId);
+        if (strName.IsEmpty())
+            return 0;
+        g_blackMarketSearchable.SetAt(strName, nItemId);
+    }
+    return 1;
+}
+
+// @gms 0x14034b020 ?PreloadItemSkills@@YAXV?$MS2Ptr@VCItemData@@@@@Z
+void PreloadItemSkills(MS2Ptr<CItemData> pItem)
+{
+    if (!GetLaunchOptions()->IsEffectPendingLoad() && GetFeatureManager()->IsFeatureEnabled(0xae))
+    {
+        if (pItem.IsNull())
+            return;
+        if (Unk_LockGuard guard = s_lockItem) {} else
+        {
+            if (pItem->skill.skillId != 0)
+                TSingleton<CFilePreload>::GetInstance()->FUN_141210540(pItem->skill.skillId, pItem->skill.skillLevel, 2);
+            if (pItem->objectWeaponSkill.skillId != 0)
+                TSingleton<CFilePreload>::GetInstance()->FUN_141210540(pItem->objectWeaponSkill.skillId, pItem->objectWeaponSkill.skillLevel, 2);
+        }
+    }
+}
+
+// @gms 0x14034b150 ?OnItemDataLoaded@@YA_NV?$MS2Ptr@VCItemData@@@@@Z
+bool OnItemDataLoaded(MS2Ptr<CItemData> pItem)
+{
+    return true;
+}
+
+// @gms 0x14034b220 ?GetItemTagByName@@YAHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int GetItemTagByName(const CString& strName)
+{
+    if (TSingleton<CItemDataTable>::GetInstance() == 0)
+        return 0;
+    if (strName.IsEmpty())
+        return 0;
+    CString strTag((LPCSTR)strName);
+    return TSingleton<CItemDataTable>::GetInstance()->GetTagByName(strTag);
 }
 
 static inline int GetItemType(int nItemId)
@@ -2688,7 +2968,7 @@ int CItemData::FUN_14053e530()
         return 1;
     if (FUN_14053d5c0())
         return 2;
-    if (model.IsAnyHand())
+    if (model.IsAnyHand /*GMS2 model.IsWeapon*/())
         return 0;
     if (IsPetItem())
         return 3;
@@ -3625,6 +3905,56 @@ CString CItemData::GetIconPath()
 CString CItemData::GetIconPath(int bCustom)
 {
     return !bCustom ? property.slotIcon : property.slotIconCustom;
+}
+
+// The same list as GetCategory.
+// @gms 0x1403495a0 ?FUN_14053fd90@CItemData@@QEAAHXZ
+int CItemData::FUN_14053fd90()
+{
+    if (property.survival != 0)
+        return 0xe;
+    if (property.HasFunctionTag(1) && GetFeatureManager()->IsFeatureEnabled(0x104) == true)
+        return 0x10;
+    switch (GetType())
+    {
+    case 1:
+        return property.skin != 0;
+    case 5:
+    case 9:
+        return 2;
+    case 0x11:
+        return 8;
+    case 0xd:
+    case 0xe:
+        return 6;
+    case 3:
+        return 5;
+    case 0xf:
+    case 0x13:
+        return 3;
+    case 0xa:
+        if (GetSubtype() != 0x14)
+            break;
+    case 6:
+    case 0xc:
+        return 4;
+    case 0x10:
+        return 9;
+    case 0xb:
+        return 0xa;
+    case 0x14:
+        return 0xc;
+    case 0x15:
+        return 0xf;
+    case 7:
+        return 0xd;
+    default:
+        if (GetSubtype() != 2)
+            break;
+    case 0x12:
+        return 0xb;
+    }
+    return 7;
 }
 #endif  // !MS2_GMS2
 

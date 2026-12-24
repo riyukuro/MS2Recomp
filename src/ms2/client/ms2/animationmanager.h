@@ -29,7 +29,7 @@ public:
     bool PlayAnimation(Unk_AnimRef& kSrc, float fScale, bool bForce);   // 0x14099e050
     void ReplayAnimation();                                   // 0x14099e640 replay the current animation
     void StopAnimation();                                   // 0x14099e680 stop
-    void SetAnimationOffset(float fOffset);                      // 0x14099e710 offset of the current sequence
+    void /*GMS2 int*/ SetAnimationOffset(float fOffset);                      // 0x14099e710 offset of the current sequence
     void FUN_14099e7a0(void* p);                            // 0x14099e7a0 forwards to the table
     void FUN_14099e7d0(void* p);                            // 0x14099e7d0 forwards to the table
     void GetAnimationNames(void* pList);                        // 0x14099e800 append all sequence names to a CString list

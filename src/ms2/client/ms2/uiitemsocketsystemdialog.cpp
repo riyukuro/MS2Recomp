@@ -142,13 +142,17 @@ UIItemSocketSystemDialog::UIItemSocketSystemDialog()
     : m_pPage(0), m_nTab(0)
 {
     SetTweenEnabled(1);
+#ifndef MS2_GMS2
     ((class PacketHandlerManager*)GetPacketHandlerManager())->RegisterHandler(0xde, Delegate<void(CInPacket&)>(this, &UIItemSocketSystemDialog::FUN_140f69b50));
+#endif  // !MS2_GMS2
 }
 
 // @0x140f68ed0
 UIItemSocketSystemDialog::~UIItemSocketSystemDialog()
 {
+#ifndef MS2_GMS2
     ((class PacketHandlerManager*)GetPacketHandlerManager())->UnregisterHandler(0xde, Delegate<void(CInPacket&)>(this, &UIItemSocketSystemDialog::FUN_140f69b50));
+#endif  // !MS2_GMS2
 }
 
 // @0x140f68fc0
@@ -164,14 +168,16 @@ void UIItemSocketSystemDialog::OnLoadComplete()
     if (m_30.get() != 0)
     {
         std::vector<std::pair<int, CStringW> > tabs;
-        tabs.reserve(5);
+        tabs.reserve(5 /*GMS2 4*/);
         tabs.push_back(std::pair<int, CStringW>(0, L"gemstone_upgrade"));
         tabs.push_back(std::pair<int, CStringW>(1, L"gemstone_puton_off"));
         tabs.push_back(std::pair<int, CStringW>(2, L"socket_unlock"));
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xa7))
             tabs.push_back(std::pair<int, CStringW>(3, L"socket_transfer"));
+#ifndef MS2_GMS2
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x10f))
             tabs.push_back(std::pair<int, CStringW>(4, L"gemstone_swap"));
+#endif  // !MS2_GMS2
         int nSelected = 0;
         ASDataProvider array(2);
         {
@@ -212,15 +218,29 @@ int UIItemSocketSystemDialog::vfunc_28(const char* szMethod, const Scaleform::GF
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x140f695d0
 void UIItemSocketSystemDialog::vfunc_72()
 {
     UIDialog::vfunc_72();
-#ifndef MS2_GMS2
     if (m_pPage != 0)
         m_pPage->vfunc_6();
-#endif  // !MS2_GMS2
 }
+#else   // MS2_GMS2
+// @gms 0x14086a790 ?vfunc_79@UIItemSocketSystemDialog@@UEAAXPEAX@Z
+// The dialog manager hands every packet to the open dialogs; the socket system answers with opcode 0xe0.
+void UIItemSocketSystemDialog::vfunc_79(void* pData)
+{
+    CInPacket* packet = (CInPacket*)pData;
+    if (packet->GetOpcode() != 0xe0)
+        return;
+    if (m_30 == 0)
+        return;
+    FUN_1412761e0(MS2Ptr<AScript>(m_30), 1);
+    if (m_pPage != 0)
+        m_pPage->vfunc_5(packet);
+}
+#endif  // !MS2_GMS2
 
 // @0x140f69620
 void UIItemSocketSystemDialog::vfunc_67()
@@ -293,6 +313,7 @@ void UIItemSocketSystemDialog::FUN_140f69a60(int nTab)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x140f69b50
 void UIItemSocketSystemDialog::FUN_140f69b50(CInPacket& packet)
 {
@@ -304,6 +325,7 @@ void UIItemSocketSystemDialog::FUN_140f69b50(CInPacket& packet)
     if (m_pPage != 0)
         m_pPage->vfunc_5(&packet);
 }
+#endif  // !MS2_GMS2
 
 // @0x140f69c10
 void UIItemSocketSystemDialog::SelectTab(const int& nTab)

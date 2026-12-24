@@ -224,7 +224,7 @@ int GetLevelRangeAttr(Unk_DcXmlNode* pNode, const char* szName, Unk_DcLevelRange
         XmlSplit(str, values, "-");
         if (values.GetCount() != 2)
             return 2;
-        range.SetRange(values[0], values[1]);
+        range.SetRange /*GMS2 range.SetRangeHere*/(values[0], values[1]);
     }
     return nResult;
 }
@@ -447,12 +447,17 @@ int UIDungeonControlCenter::vfunc_54(void* pCfg)
 {
     UIDialog::vfunc_54(pCfg);
     m_bookmarks.clear();
+#ifndef MS2_GMS2
     std::vector<unsigned int> ids;
     XmlTokenList(static_cast<TiXmlElement*>(pCfg), "dungeon", ids);
     for (size_t i = 0; i < ids.size(); i++) {
         if (TSingleton<DungeonRoomTable>::GetInstance()->GetRoom(ids[i]).get())
             m_bookmarks.insert(ids[i]);
     }
+#else   // MS2_GMS2
+    // the list is taken as it is saved: a room that is no longer in the table stays a bookmark
+    XmlTokenList(static_cast<TiXmlElement*>(pCfg), "dungeon", m_bookmarks);
+#endif  // !MS2_GMS2
     return 1;
 }
 MS2_REPLACE_METHOD(0x140C0B920, UIDungeonControlCenter, vfunc_54, 325, 0xE146A10B);

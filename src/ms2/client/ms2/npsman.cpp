@@ -18,6 +18,24 @@
 extern "C" __declspec(dllimport) void __cdecl OpenSurveyWindowA(const char* pszUrl, int nFlags, const char* pszParam, const char* pszExtra);
 extern "C" void (__cdecl* __imp_AddSurveyParameterA)(const char* pszName, const char* pszValue);
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cgameoption.h"
+#include "ms2/placeholder/iclientplatform.h"
+// The global client asks for the survey by game code and account, not by address.
+extern "C" __declspec(dllimport) void __cdecl OpenSurveyW(int nGameCode, __int64 hPlayer, const wchar_t* pszText1,
+                                                          const wchar_t* pszText2, const wchar_t* pszParameters);
+int GetLanguage();                              // 1 Japanese, 2 English, 5 German, 6 Portuguese
+int GetRegion();                                // 0 Korea, 1 Japan, 2 America
+class IClientPlatform* GetClientPlatform();
+// The American client platform; m_nPlatform 2 is the second one of its platforms.
+class CClientPlatformNexonAmerica : public IClientPlatform
+{
+public:
+    char m_unk8[8];
+    int m_nPlatform;                                        // +0x10
+};
+#endif  // MS2_GMS2
+
 // ---- unit-local colour types (names invented) ----
 // Unk_NpColor3 was NiColor (ctor 0x1409f72f0 = ??0NiColor@@QEAA@XZ; NiColor(float, float, float) 0x140a56db0)
 
@@ -54,6 +72,8 @@ void CNPSMan::ArmSurvey()
     m_bArmed = true;
 #ifndef MS2_GMS2
     m_strSurveyUrl = FUN_140d86260()->vfunc_75();
+#else   // MS2_GMS2
+    m_nMode = GetGameCode();
 #endif  // !MS2_GMS2
 }
 
@@ -68,9 +88,67 @@ void CNPSMan::ShowSurvey()
         return;
 #ifndef MS2_GMS2
     OpenSurveyWindowA((const char*)m_strSurveyUrl, 1, (const char*)StringFormat(DAT_142e36cd4, *reinterpret_cast<const unsigned __int64*>(&m_hPlayer)), DAT_1439f5dd0);
+#else   // MS2_GMS2
+    CStringW strParameters = GetLanguageParameter();
+    OpenSurveyW(m_nMode, m_hPlayer, m_str18, m_str20, strParameters.IsEmpty() ? 0 : (const wchar_t*)strParameters);
 #endif  // !MS2_GMS2
     m_bShown = true;
 }
+
+#ifdef MS2_GMS2
+// @gms 0x1407443c0 ?GetLanguageParameter@CNPSMan@@SA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
+CStringW CNPSMan::GetLanguageParameter()
+{
+    switch (GetLanguage())
+    {
+    case 1:
+        return L"{'language':'jpn'}";
+    case 2:
+        return L"{'language':'eng'}";
+    case 5:
+        return L"{'language':'deu'}";
+    case 6:
+        return L"{'language':'por'}";
+    }
+    return L"";
+}
+
+// The American service has one code per connection region and platform.
+// @gms 0x140744220 ?GetGameCode@CNPSMan@@SAIXZ
+unsigned int CNPSMan::GetGameCode()
+{
+    switch (GetRegion())
+    {
+    case 0:
+        return 201105;
+    case 1:
+        return 219105;
+    case 2:
+        break;
+    default:
+        return 0;
+    }
+    bool bSecondPlatform = false;
+    CClientPlatformNexonAmerica* pPlatform = dynamic_cast<CClientPlatformNexonAmerica*>(GetClientPlatform());
+    if (pPlatform && pPlatform->m_nPlatform == 2)
+        bSecondPlatform = true;
+    const Unk_GoConnect* pConnect = &TSingleton<CGameOption>::s_instance->m_connect;
+    if (!pConnect)
+        return 238105;
+    CStringW strRegion = pConnect->m_str00;
+    if (strRegion.Compare(L"uswest") == 0)
+        return bSecondPlatform ? 243105 : 238105;
+    if (strRegion.Compare(L"useast") == 0)
+        return bSecondPlatform ? 244105 : 239105;
+    if (strRegion.Compare(L"eu") == 0)
+        return bSecondPlatform ? 245105 : 240105;
+    if (strRegion.Compare(L"oc") == 0)
+        return bSecondPlatform ? 247105 : 242105;
+    if (strRegion.Compare(L"br") == 0)
+        return bSecondPlatform ? 246105 : 241105;
+    return 238105;
+}
+#endif  // MS2_GMS2
 
 // @0x140db9000
 void CNPSMan::SetMode(int nMode)

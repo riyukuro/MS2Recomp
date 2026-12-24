@@ -73,7 +73,14 @@ CLoadingDialog::~CLoadingDialog()
 bool CLoadingDialog::Open(const char* pszName, HINSTANCE hInst)
 {
     m_hInst = hInst;
+#ifndef MS2_GMS2
     m_strClass = FUN_140188f50(pszName, 0);
+#else   // MS2_GMS2
+    {
+        CStringA strClass(pszName);
+        m_strClass = strClass;
+    }
+#endif  // !MS2_GMS2
     m_hThread = (HANDLE)_beginthreadex(0, 0, ThreadProc, this, 0, 0);
     return true;
 }

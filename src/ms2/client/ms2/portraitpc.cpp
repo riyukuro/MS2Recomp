@@ -323,6 +323,14 @@ NiPoint3 FUN_14169a860()
         efd::Point3 kSide;
         pMyPC->vfunc_67(&kDir, &kSide);
         float fZ = pMyPC->FUN_14166dad0(kLook, kSide);
+
+#ifdef MS2_GMS2
+        // The angle comes back as it is here; KMS2 brings it into 0 to 360 in the call.
+        if (fZ < 0.0f)
+            fZ += 360.0f;
+        if (fZ > 360.0f)
+            fZ -= 360.0f;
+#endif  // MS2_GMS2
         return NiPoint3(0.0f, 0.0f, fZ);
     }
     return NiPoint3(efd::Point3::ZERO);

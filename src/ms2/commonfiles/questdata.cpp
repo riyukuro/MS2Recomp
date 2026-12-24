@@ -203,6 +203,10 @@ void* GetGameRule();   // C3: was GetGameRule
 //
 //
 #include "ms2/commonfiles/questmasktable.h"   // QuestMask (C3: was a member view; Unk_QuestCondition is a QuestMask)
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/citemoptiontable.h"
+#endif  // MS2_GMS2
 class Unk_QuestCondition
 {
 public:
@@ -1503,7 +1507,9 @@ static __forceinline void Unk_QueryEnum(TiXmlElement* pElem, const char* pszName
         *pOut = nValue;
 }
 // The reward lists of <completeReward> and <acceptReward>. The image expands these loops in the loader.
-static void LoadRewardItems(TiXmlElement* pReward, const char* pszName, ATL::CAtlArray<CQuestData::QuestRewardItem>& rItems)
+// The items of a quest whose feature and locale are ours go through the item check, which accepts everything in this build.
+static void LoadRewardItems(TiXmlElement* pReward, const char* pszName, ATL::CAtlArray<CQuestData::QuestRewardItem>& rItems,
+                            int bEnabled, const CString& strFile, const CString& strInfo)
 {
     for (TiXmlElement* pItem = ((class TiXmlElement*)((class Unk_XmlNode*)(pReward))->FirstChild(pszName)); pItem != 0; pItem = ((class TiXmlElement*)((class Unk_XmlNode*)(pItem))->NextSibling(pszName)))
     {
@@ -1513,13 +1519,16 @@ static void LoadRewardItems(TiXmlElement* pReward, const char* pszName, ATL::CAt
         Unk_ReadRank((class Unk_XmlNode*)(pItem), "rank", &item.m_count);
         XmlGetAttr(pItem, "equip", item.m_equip);
         rItems.Add(item);
+        if (bEnabled)
+            TSingleton<CItemOptionTable>::GetInstance()->FUN_1405f5e90(item.m_itemId, item.m_count, strFile, strInfo);
     }
 }
 // A list of the global service takes the place of the common one; an entry of zeros only empties it.
-static void LoadGlobalRewardItems(TiXmlElement* pReward, const char* pszName, ATL::CAtlArray<CQuestData::QuestRewardItem>& rItems)
+static void LoadGlobalRewardItems(TiXmlElement* pReward, const char* pszName, ATL::CAtlArray<CQuestData::QuestRewardItem>& rItems,
+                                  int bEnabled, const CString& strFile, const CString& strInfo)
 {
     ATL::CAtlArray<CQuestData::QuestRewardItem> items;
-    LoadRewardItems(pReward, pszName, items);
+    LoadRewardItems(pReward, pszName, items, bEnabled, strFile, strInfo);
     if (items.GetCount() == 0)
         return;
     bool bEmpty = false;
@@ -1538,7 +1547,7 @@ static void LoadGlobalRewardItems(TiXmlElement* pReward, const char* pszName, AT
 #ifndef MS2_GMS2
 bool CQuestData::Load(TiXmlElement* pElem)
 #else   // MS2_GMS2
-__forceinline bool CQuestData::Load(TiXmlElement* pElem, int bEnabled)
+__forceinline bool CQuestData::Load(TiXmlElement* pElem, int bEnabled, const CString& strFile)
 #endif  // !MS2_GMS2
 {
 #ifndef MS2_GMS2
@@ -1602,6 +1611,11 @@ __forceinline bool CQuestData::Load(TiXmlElement* pElem, int bEnabled)
         else
             m_durationMinutes = FUN_140718170(strPeriod);
     }
+
+#ifdef MS2_GMS2
+    CString strInfo;
+    strInfo.Format("chapterID=%i questID=%u", m_28, m_id);
+#endif  // MS2_GMS2
     TiXmlElement* pNotify = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("notify"));
     if (pNotify)
     {
@@ -1742,13 +1756,13 @@ __forceinline bool CQuestData::Load(TiXmlElement* pElem, int bEnabled)
 #else   // MS2_GMS2
         XmlGetAttr(pCompleteReward, "slotTab", m_complete.m_slotTab);
         XmlGetAttr(pCompleteReward, "slotIndex", m_complete.m_slotIndex);
-        LoadRewardItems(pCompleteReward, "selectedItem", m_complete.m_selectedItems);
-        LoadRewardItems(pCompleteReward, "essentialItem", m_complete.m_choiceRewards);
-        LoadRewardItems(pCompleteReward, "essentialJobItem", m_complete.m_jobRewards);
+        LoadRewardItems(pCompleteReward, "selectedItem", m_complete.m_selectedItems, bEnabled, strFile, strInfo);
+        LoadRewardItems(pCompleteReward, "essentialItem", m_complete.m_choiceRewards, bEnabled, strFile, strInfo);
+        LoadRewardItems(pCompleteReward, "essentialJobItem", m_complete.m_jobRewards, bEnabled, strFile, strInfo);
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x95))
         {
-            LoadGlobalRewardItems(pCompleteReward, "globalEssentialItem", m_complete.m_choiceRewards);
-            LoadGlobalRewardItems(pCompleteReward, "globalEssentialJobItem", m_complete.m_jobRewards);
+            LoadGlobalRewardItems(pCompleteReward, "globalEssentialItem", m_complete.m_choiceRewards, bEnabled, strFile, strInfo);
+            LoadGlobalRewardItems(pCompleteReward, "globalEssentialJobItem", m_complete.m_jobRewards, bEnabled, strFile, strInfo);
         }
 #endif  // !MS2_GMS2
     }
@@ -1765,8 +1779,8 @@ __forceinline bool CQuestData::Load(TiXmlElement* pElem, int bEnabled)
 #else   // MS2_GMS2
         XmlGetAttr(pAcceptReward, "slotTab", m_accept.m_slotTab);
         XmlGetAttr(pAcceptReward, "slotIndex", m_accept.m_slotIndex);
-        LoadRewardItems(pAcceptReward, "essentialItem", m_accept.m_choiceRewards);
-        LoadRewardItems(pAcceptReward, "essentialJobItem", m_accept.m_jobRewards);
+        LoadRewardItems(pAcceptReward, "essentialItem", m_accept.m_choiceRewards, bEnabled, strFile, strInfo);
+        LoadRewardItems(pAcceptReward, "essentialJobItem", m_accept.m_jobRewards, bEnabled, strFile, strInfo);
 #endif  // !MS2_GMS2
     }
     TiXmlElement* pProgressMap = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("progressMap"));
@@ -2808,8 +2822,11 @@ MS2_REPLACE_METHOD(0x14074E6C0, QuestDataTable, FUN_14074e6c0, 1004, 0x40F04FF7)
 void QuestDataTable::FUN_14074e6c0(int nGroupId, int nSelector, int nSeed, ATL::CAtlArray<unsigned>& out)
 {
     IdsPtr spIds(0);
+    if (Unk_LockGuard guard = m_lock)
     {
-        Unk_CriticalSectionLock guard(m_lock, 1);
+    }
+    else
+    {
         if (!m_390.Lookup(nGroupId, spIds))
             return;
     }
@@ -3169,7 +3186,7 @@ int LoadQuestFile(CString strFile)
         int bEnabled = ((class CFeatureManager*)FUN_140166410())->IsFeatureEnabledByName(spData->m_strFeature) ? 1 : 0;
         if (spData->m_strLocale.GetLength() > 0 && spData->m_strLocale.Compare(((class CFeatureManager*)FUN_140166410())->GetLocaleName()) != 0)
             bEnabled = 0;
-        spData->Load(pNode, bEnabled);
+        spData->Load(pNode, bEnabled, strFile);
         QuestDataTable::GetInstance()->IndexQuest(spData);
         QuestDataTable::m_quests.SetAt(spData->m_id, spData);
     }
@@ -3835,6 +3852,86 @@ void QuestDataTable::CheckInit()
     }
 }
 #endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// A reward item that is no furnishing.
+// @gms 0x140429ad0 ?IsBagRewardItem@@YAHPEAVQuestRewardItem@CQuestData@@@Z
+int IsBagRewardItem(CQuestData::QuestRewardItem* pItem)
+{
+    if (pItem->m_itemId == 0)
+        return 0;
+    MS2Ptr<CItemData> spItem = FUN_14053f870(pItem->m_itemId);
+    if (spItem && spItem->IsInstallItem())
+        return 0;
+    return 1;
+}
+
+// Quest kinds by the id of the quest; 0 for an unknown quest.
+// @gms 0x14042a450 ?IsPlayerQuestType@@YAHI@Z
+int IsPlayerQuestType(unsigned nQuestId)
+{
+    MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
+    if (!spData)
+        return 0;
+    switch (FUN_14074b050(spData.operator->()))
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 6:
+    case 8:
+    case 9:
+        return 1;
+    }
+    return 0;
+}
+
+// @gms 0x14042a500 ?IsQuestType3@@YAHI@Z
+int IsQuestType3(unsigned nQuestId)
+{
+    MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
+    if (!spData)
+        return 0;
+    return FUN_14074b050(spData.operator->()) == 3;
+}
+
+// @gms 0x14042a560 ?IsQuestType4@@YAHI@Z
+int IsQuestType4(unsigned nQuestId)
+{
+    MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
+    if (!spData)
+        return 0;
+    return FUN_14074b050(spData.operator->()) == 4;
+}
+
+// @gms 0x14042a5c0 ?IsQuestType8@@YAHI@Z
+int IsQuestType8(unsigned nQuestId)
+{
+    MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
+    if (!spData)
+        return 0;
+    return FUN_14074b050(spData.operator->()) == 8;
+}
+
+// @gms 0x14042a620 ?IsQuestType9@@YAHI@Z
+int IsQuestType9(unsigned nQuestId)
+{
+    MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
+    if (!spData)
+        return 0;
+    return FUN_14074b050(spData.operator->()) == 9;
+}
+
+// 1 = a quest of the account; 0 for an unknown quest.
+// @gms 0x14042ad80 ?GetQuestAccountFlag@@YAHI@Z
+int GetQuestAccountFlag(unsigned nQuestId)
+{
+    MS2Ptr<CQuestData> spData = GetQuestData(nQuestId);
+    if (!spData)
+        return 0;
+    return spData->m_2c;
+}
+#endif  // MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9bcc0-0x142c9bd80 .text$yd
 // MS2-PIN: ??1GroupPickData@CQuestData@@UEAA@XZ 0x140758b90 ; gp1: by its exe callers

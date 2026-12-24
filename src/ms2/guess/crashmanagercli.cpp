@@ -33,6 +33,11 @@ extern "C" void (__cdecl* __imp_CrashReporter_RegisterCallback_AfterDump)(void (
 extern "C" __declspec(dllimport) void __cdecl CrashReporter_SetDumpFileName(const wchar_t*);
 extern "C" __declspec(dllimport) void __cdecl CrashReporter_SetFullDumpPath(const wchar_t*);
 
+#ifdef MS2_GMS2
+extern "C" __declspec(dllimport) void __cdecl CrashReporter_SetReceiveServerRegion(int);
+const wchar_t* gms2_g_142037830 = L"ms2_gl";                // the product name for the crash reports
+#endif  // MS2_GMS2
+
 // The modal "the game crashed" dialog (a global instance); the message text sits behind the CDialog base.
 class Unk_CrashDialog : public CDialog
 {
@@ -70,17 +75,27 @@ LONG WINAPI OnUnhandledException(EXCEPTION_POINTERS* pException);
 void CrashManagerCli::FUN_140a435a0()
 {
     g_dwCrashMainThreadId = GetCurrentThreadId();
+#ifndef MS2_GMS2
     int nPlatform = 0;
     int nReportMode = 3;
     const wchar_t* apszProduct[9] = {L"ms2_kr",  L"ms2_krcenter", L"ms2_krlogin",   L"ms2_krgame",   L"ms2_dev",
                                      L"ms2_dev_64", L"ms2_devserver", L"ms2_devserver", L"ms2_devserver"};
     __imp_CrashReporter_Init(apszProduct[nPlatform], nReportMode);
+#else   // MS2_GMS2
+    __imp_CrashReporter_Init(gms2_g_142037830, 3);
+#endif  // !MS2_GMS2
     __imp_CrashReporter_RegisterCallback_BeforeDump(FUN_140a43b20);
     m_nLogId = TSingleton<CFileLogger>::GetInstance()->OpenLog(L"MS2Log.txt");
     __imp_CrashReporter_RegisterCallback_AfterDump(FUN_140a43d40);
     g_pfnPrevExceptionFilter = SetUnhandledExceptionFilter(OnUnhandledException);
+#ifndef MS2_GMS2
     g_dlgCrash.SetMessage(FUN_14016a600(GetStringCommon(0xc3d), 0));
     FUN_140a43f00();
+#else   // MS2_GMS2
+    g_dlgCrash.SetMessage(m_strMessage);
+    FUN_140a43f00();
+    CrashReporter_SetReceiveServerRegion(3);
+#endif  // !MS2_GMS2
 }
 
 // @0x140a43750
@@ -179,6 +194,19 @@ void FUN_140a43b20()
 #endif
         CrashReporter_SetDumpFileName(StringFormat(L"dump{0}", nIndex));
     }
+
+#ifdef MS2_GMS2
+    else if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsRegionNA())
+    {
+        int nStart = 0;
+        CStringW strPath = TSingleton<CrashManagerCli>::GetInstance()->GetDumpPath();
+        CStringW strName = strPath.Tokenize(L".", nStart);
+        CStringW strExt = strPath.Tokenize(L".", nStart);
+        int nIndex = 0;
+        CrashReporter_SetFullDumpPath(L"./Full" + strName + StringFormat(L"_{0}.", nIndex) + strExt);
+        CrashReporter_SetDumpFileName(StringFormat(L"dump{0}", nIndex));
+    }
+#endif  // MS2_GMS2
     else
     {
         CStringW strPath = TSingleton<CrashManagerCli>::GetInstance()->GetDumpPath();
@@ -190,7 +218,9 @@ void FUN_140a43b20()
 void FUN_140a43d40()
 {
     TSingleton<CFileLogger>::GetInstance()->FUN_140392430();
+#ifndef MS2_GMS2
     g_dlgCrash.CDialog::DoModal();     // direct call: the exe knows the global's dynamic type
+#endif  // !MS2_GMS2
 }
 
 // @0x140a43d70

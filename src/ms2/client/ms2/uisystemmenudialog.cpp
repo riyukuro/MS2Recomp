@@ -126,6 +126,10 @@ CStringW BlockFormat(int nStringId);
 CStringW GetStringCommonByKey(const CStringW& strKey);
 #include "ms2/placeholder/formatstringid.h"
 CStringW GetDungeonName();                                               // the dungeon name
+
+#ifdef MS2_GMS2
+MS2Ptr<CFieldData> FindCurrentField();                                   // the field data of the current field id
+#endif  // MS2_GMS2
 MS2Ptr<CMsgBoxData> CreateMessageBox(int nType, CStringW text, void* pListener, CStringW tag);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
 
@@ -171,7 +175,11 @@ void UISystemMenuDialog::OnLoadInit()
     UIObject::OnLoadInit();
     m_188 = GetChild<ASButton>("m_exitRoom");
     {
+#ifndef MS2_GMS2
         MS2Ptr<CFieldDataCli> spField = reinterpret_cast<Unk_SmWorld*>(WorldService::GetInstance())->GetFieldData();
+#else   // MS2_GMS2
+        MS2Ptr<CFieldData> spField = FindCurrentField();
+#endif  // !MS2_GMS2
         if (spField.get() != 0)
         {
             if (spField->FUN_1403751b0())
@@ -192,7 +200,9 @@ void UISystemMenuDialog::OnLoadInit()
         }
     }
     m_30->Invoke("arrangeConrols");
+#ifndef MS2_GMS2
     m_30->Invoke("setSystemOptionNotifyRedCircle", m_198);
+#endif  // !MS2_GMS2
 }
 
 // @0x141b13180
@@ -329,7 +339,11 @@ void UISystemMenuDialog::Notify()
 // @0x141b13880
 void UISystemMenuDialog::OnLeaveFieldClick(const Scaleform::GFx::FunctionHandler::Params&)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = reinterpret_cast<Unk_SmWorld*>(WorldService::GetInstance())->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = FindCurrentField();
+#endif  // !MS2_GMS2
     if (spField == 0)
         return;
     if (spField->m_nFieldID == 0x3a2c94b)
@@ -542,6 +556,12 @@ CStringW UISystemMenuDialog::GetLeaveBoxText(int nMapType)
         return FormatStringId<CStringW>(0xab9, GetDungeonName());
     case 0xd:
         return FUN_14028dfa0<CStringW>(CStringW(L"s_room_exit_msg_arcade"), GetDungeonName());
+
+#ifdef MS2_GMS2
+    case 0xf:
+    case 0x10:
+        return GetStringCommonByKey(CStringW(L"s_room_exit_msg_maple_survival"));   // the two Mushking Royale maps
+#endif  // MS2_GMS2
     default:
         return FUN_14028dfa0<CStringW>(StringFormat<int>(L"s_room_exit_msg_{0}", (int)(unsigned)nMapType), GetDungeonName());
     }

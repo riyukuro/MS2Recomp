@@ -54,7 +54,11 @@ public:
     char m_pad_0000[0x90a0 /*GMS2 0x9890*/];
     Unk_VibrateScale m_90a0;
 };
-namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance() /*GMS2 { return s_instance; } static Client::Constants* s_instance*/; }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#ifndef MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#else   // MS2_GMS2
+namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance() { return s_instance; } static Client::Constants* s_instance; }; class Unk_SingletonObj1;
+#endif  // !MS2_GMS2
 
 // @0x141b72630
 CVibrateEffectParam::CVibrateEffectParam()
@@ -135,7 +139,11 @@ CVibrateEffect* Unk_VibrateEffectFactory::CreateVibrateEffect(const CVibrateEffe
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc3))
         {
             if (reinterpret_cast<Unk_PadOption*>(GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance())))->m_bVibration && 0.0f < pEffect->m_fDuration)
+#ifndef MS2_GMS2
                 FUN_140a58540()->StartRumbleFor(pEffect->m_fDuration * *reinterpret_cast<Common::Constants::Value<float>*>(&((class Unk_ClientConfig*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_90a0)->Get());
+#else   // MS2_GMS2
+                FUN_140a58540()->StartRumbleFor(*reinterpret_cast<Common::Constants::Value<float>*>(&((class Unk_ClientConfig*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_90a0)->Get() * pEffect->m_fDuration);
+#endif  // !MS2_GMS2
         }
         return pEffect;
     }
@@ -159,7 +167,11 @@ bool CVibrateEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarg
     if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc3))
     {
         if (reinterpret_cast<Unk_PadOption*>(GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance())))->m_bVibration && 0.0f < m_fDuration)
+#ifndef MS2_GMS2
             FUN_140a58540()->StartRumbleFor(m_fDuration * *reinterpret_cast<Common::Constants::Value<float>*>(&((class Unk_ClientConfig*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_90a0)->Get());
+#else   // MS2_GMS2
+            FUN_140a58540()->StartRumbleFor(*reinterpret_cast<Common::Constants::Value<float>*>(&((class Unk_ClientConfig*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_90a0)->Get() * m_fDuration);
+#endif  // !MS2_GMS2
     }
     return true;
 }

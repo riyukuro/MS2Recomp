@@ -240,7 +240,9 @@ void UIRecallScrollNotifyDialog::OpenNotify(int nSlot, __time64_t nTime, const C
     CMsTime now(GetServerTime());
     ATL::CTimeSpan span = m_times[nSlot] - now;
     reinterpret_cast<Unk_RsScript*>(m_30.operator->())->FUN_14129cce0("OpenNotify", nSlot, FUN_14129cb50(span));
+#ifndef MS2_GMS2
     SetActive(true);
+#endif  // !MS2_GMS2
 }
 
 // @0x14129caa0

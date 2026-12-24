@@ -965,8 +965,10 @@ void UILapenshardShieldBar::vfunc_43()
 {
     if (MS2Ptr<ASGameEntity> spEntity = dynamic_cast<ASGameEntity*>((AScript*)m_30))
     {
+#ifndef MS2_GMS2
         int nX = (int)spEntity->GetX();
         int nY = (int)spEntity->GetY();
+#endif  // !MS2_GMS2
         spEntity->vfunc_2(1, 0, 0);
         spEntity->vfunc_3(1);
         int nOffset = 0x96;
@@ -977,9 +979,9 @@ void UILapenshardShieldBar::vfunc_43()
                 nOffset = (int)(spHp->GetY() + (float)spHp->GetHeightCeil() + 30.0f);
         }
         spEntity->vfunc_2(1, 0, nOffset);
+#ifndef MS2_GMS2
         int nW = (int)spEntity->GetX();
         int nH = (int)spEntity->GetY();
-#ifndef MS2_GMS2
         ((AScript*)((MS2Ptr<ASObj>*)(&m_30))->operator->())->Invoke("alignmentWithHpBarOffsetY", nOffset, nX, nY, nW, nH);
 #endif  // !MS2_GMS2
     }
@@ -1559,7 +1561,9 @@ void LapenshardUpgradeSlotPanel::vfunc_3()
     case 1:
         if (m_spSource.get() != 0)
         {
+#ifndef MS2_GMS2
             m_pTab->UpdateSaleRate();
+#endif  // !MS2_GMS2
             FUN_140c671d0();
         }
         break;
@@ -1658,7 +1662,11 @@ void LapenshardUpgradeSlotPanel::BindSlotItem(CString& strSlot, MS2Ptr<CItem> sp
 
 // @0x140c67de0
 UILapenshardUpgradeTab::UILapenshardUpgradeTab()
+#ifndef MS2_GMS2
     : LapenshardSystemTabContents(), m_panels(10), m_nState(0), m_ui(0), m_spSource(0), m_ingredients(0x11, 0.75f, 0.25f, 2.25f, 10), m_nTotal(0), m_n_bc(0), m_n_c0(0)
+#else   // MS2_GMS2
+    : LapenshardSystemTabContents(), m_panels(10), m_nState(0), m_ui(0), m_spSource(0), m_ingredients(0x11, 0.75f, 0.25f, 2.25f, 10), m_nTotal(0), m_n_bc(0)
+#endif  // !MS2_GMS2
 {
     m_panels.AddTail(new LapenshardSourceItemSlotBagPanel(this));
     m_panels.AddTail(new LapenshardUpgradeSlotPanel(this));
@@ -1771,7 +1779,9 @@ int UILapenshardUpgradeTab::vfunc_6(const char* szMethod, const Scaleform::GFx::
         COutPacket pkt(static_cast<int>(SendOp::Lapenshard), 0);
         pkt.WriteUInt8(6);
         pkt.WriteInt32(m_spSource->GetItemId());
+#ifndef MS2_GMS2
         pkt.WriteInt32(m_n_c0);
+#endif  // !MS2_GMS2
         FUN_140710590(pkt);
         return 1;
     }
@@ -1937,11 +1947,13 @@ int UILapenshardUpgradeTab::GetIngredientCount(unsigned __int64 nUid)
     return nCount;
 }
 
+#ifndef MS2_GMS2
 // @0x140c69620
 void UILapenshardUpgradeTab::UpdateSaleRate()
 {
     m_n_c0 = ((class CGameRule*)(void*)(GetGameRule()))->GetLapenshardUpgradeSaleRate();
 }
+#endif  // !MS2_GMS2
 
 // ---- the bag registry helpers and the rest of the upgrade slot panel ----
 
@@ -1962,11 +1974,13 @@ int UILapenshardUpgradeTab::GetN_bc()
     return m_n_bc;
 }
 
+#ifndef MS2_GMS2
 // @0x140c69650
 int UILapenshardUpgradeTab::GetSaleRate()
 {
     return m_n_c0;
 }
+#endif  // !MS2_GMS2
 
 // @0x140c60ed0
 void FUN_140c60ed0(CString& strBag, const ItemArray& items, int nIconType, int nFlags)
@@ -2206,10 +2220,14 @@ int UILapenshardUpgradeTab::CanRequestUpgrade()
         ShowSystemNotice(GetStringCommonByKey(L"s_lapenshard_tabname_upgrade_lack_ingredient"), 1, 1);
         return 0;
     }
+#ifndef MS2_GMS2
     MS2SvrPtr<CIngredientContainer> spRecipe = spRec->GetIngredients(m_n_c0);
     if (spRecipe == 0)
         return 0;
     std::vector<MS2Ptr<CIngredientInfo> >* pList = reinterpret_cast<std::vector<MS2Ptr<CIngredientInfo> >*>(spRecipe->FUN_14026c230());
+#else   // MS2_GMS2
+    std::vector<MS2Ptr<CIngredientInfo> >* pList = reinterpret_cast<std::vector<MS2Ptr<CIngredientInfo> >*>(spRec->m_ingredients.FUN_14026c230());
+#endif  // !MS2_GMS2
     unsigned nEntries = (unsigned)pList->size();
     for (unsigned i = 0; i < nEntries; ++i)
     {
@@ -2242,7 +2260,9 @@ void UILapenshardUpgradeTab::SendLapenshardMode5()
     Unk_LsPktB rec;
     rec.m_nItemId = m_spSource->GetItemId();
     rec.m_nUid = m_spSource->GetItemUid();
+#ifndef MS2_GMS2
     rec.m_n5c = m_n_c0;
+#endif  // !MS2_GMS2
     if (rec.m_nUid == 0)
     {
         rec.m_nSlot = pPlayer->FindLapenshardSlot(rec.m_nItemId);
@@ -2388,11 +2408,15 @@ void LapenshardUpgradeSlotPanel::FUN_140c65540(CString& strBag, MS2Ptr<CItemLape
             kinds.Add(nZero);
         }
     }
+#ifndef MS2_GMS2
     int nTier = 0;
     if (m_pTab != 0)
         nTier = m_pTab->GetSaleRate();
     MS2SvrPtr<CIngredientContainer> spRecipe = spRec->GetIngredients(nTier);
     if (spRecipe)
+#else   // MS2_GMS2
+    CIngredientContainer* spRecipe = &spRec->m_ingredients;
+#endif  // !MS2_GMS2
     {
         std::vector<MS2Ptr<CIngredientInfo> >* pList = reinterpret_cast<std::vector<MS2Ptr<CIngredientInfo> >*>(spRecipe->FUN_14026c230());
         unsigned nEntries = (unsigned)pList->size();
@@ -2408,17 +2432,19 @@ void LapenshardUpgradeSlotPanel::FUN_140c65540(CString& strBag, MS2Ptr<CItemLape
             MS2Ptr<CItem> spItem(new CItem());
             if (spItem->InitWithCount(nItemId, nGrade, 0, nCount) == 0)
                 continue;
+#ifndef MS2_GMS2
             if (nTier != 0)
             {
                 bool bMark = nKind == 0x5d || nKind == 0x5e || nKind == 0x5f;
                 if (bMark)
                     spItem->SetEvent(1);
             }
+#endif  // !MS2_GMS2
             items.Add(spItem);
             kinds.Add(nKind);
         }
     }
-    int nStyle = 0x20403;
+    int nStyle = 0x20403 /*GMS2 0x20401*/;
     int nFlags = 0x2020;
     CreateItemSlotBag(strBag, (int)items.GetCount(), (void*)&items, GetItemFromArray, nStyle, nFlags);
     ASArray rows(2);

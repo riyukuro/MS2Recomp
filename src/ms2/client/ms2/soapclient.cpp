@@ -48,6 +48,29 @@ CString ToCString(const char* psz, int n);
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
 unsigned char* InflateBuffer(const char* pSource, int nSourceSize, int* pnOut);
 
+
+#ifdef MS2_GMS2
+// The split with its body: the image keeps the fields of the answer in registers after the call.
+inline void Unk_SplitImplA(CString& str, ATL::CAtlArray<CString>* pOut, const char* pszSep)
+{
+    int nPos = 0;
+    CString strTok = str.Tokenize(pszSep, nPos);
+    while (!strTok.IsEmpty())
+    {
+        pOut->Add(CString(strTok));
+        strTok = str.Tokenize(pszSep, nPos);
+    }
+}
+// VariantToString holds the steps of IntToString itself for the small numbers.
+static __forceinline CString Unk_IntToStringHere(int nValue)
+{
+    CString strText;
+    char szBuf[16];
+    _itoa(nValue, szBuf, 10);
+    strText = szBuf;
+    return strText;
+}
+#endif  // MS2_GMS2
 // ---- CSoapClient ----
 
 // @0x14176fbb0
@@ -111,9 +134,16 @@ int CSoapClient::UploadPendingUgc()
         spCtrl = TSingleton<CUgcManager>::GetInstance()->GetCurrentUpload();
         if (spCtrl == 0)
             throw Exception(CString("pUgcUploadCtrl"), 0xd);
+#ifndef MS2_GMS2
         if (spCtrl->GetImage().get())
             arrUploads.Add(spCtrl->GetImage());
         arrUploads.Add(spCtrl);
+#else   // MS2_GMS2
+        // The global client sends the file itself first, then its image.
+        arrUploads.Add(spCtrl);
+        if (spCtrl->GetImage().get())
+            arrUploads.Add(spCtrl->GetImage());
+#endif  // !MS2_GMS2
         for (size_t i = 0; i < arrUploads.GetCount(); ++i)
         {
             MS2Ptr<CUgcUploadCtrl> spUpload = arrUploads[i];
@@ -186,7 +216,11 @@ MS2Ptr<CGameRankingWebResult> CSoapClient::RequestGameRanking(MS2Ptr<CGameRankin
         spResult->m_result = 0x1f;
         return spResult;
     }
+#ifndef MS2_GMS2
     CByteBuffer buffer;
+#else   // MS2_GMS2
+    CByteBuffer buffer(CByteBuffer::kInPlace);
+#endif  // !MS2_GMS2
     buffer.WriteInt32(spParam->m_key.m_type);
     buffer.WriteInt32(spParam->m_24);
     buffer.WriteInt64(spParam->m_28);
@@ -254,7 +288,11 @@ MS2Ptr<CMenteeSearchWebResult> CSoapClient::RequestMenteeSearch(MS2Ptr<CMenteeSe
         spResult->m_nResult = 0x1f;
         return spResult;
     }
+#ifndef MS2_GMS2
     CByteBuffer buffer;
+#else   // MS2_GMS2
+    CByteBuffer buffer(CByteBuffer::kInPlace);
+#endif  // !MS2_GMS2
     buffer.WriteInt32(spParam->m_nCharType);
     buffer.WriteInt64(spParam->m_nAccountId);
     buffer.WriteInt64(spParam->m_nCharacterId);
@@ -303,7 +341,11 @@ MS2Ptr<CSoapResult> CSoapClient::UploadUgcFile(MS2Ptr<CUgcUploadCtrl> spCtrl, in
 {
     if (spCtrl == 0)
         return MS2Ptr<CSoapResult>(new CSoapResult(0xd, ""));
+#ifndef MS2_GMS2
     CByteBuffer buffer;
+#else   // MS2_GMS2
+    CByteBuffer buffer(CByteBuffer::kInPlace);
+#endif  // !MS2_GMS2
     buffer.WriteInt32(spCtrl->m_user.m_nType);
     buffer.WriteInt32(spCtrl->m_nKind);
     buffer.WriteInt64(spCtrl->m_user.m_accountId);
@@ -315,6 +357,7 @@ MS2Ptr<CSoapResult> CSoapClient::UploadUgcFile(MS2Ptr<CUgcUploadCtrl> spCtrl, in
     int nCode = 0;
     CString strText("");
     int nTry = 0;
+#ifndef MS2_GMS2
     int nMax = 3;
     if (GetRegion() == 3)
         nMax = 1;
@@ -322,6 +365,12 @@ MS2Ptr<CSoapResult> CSoapClient::UploadUgcFile(MS2Ptr<CUgcUploadCtrl> spCtrl, in
     {
         if (++nTry > nMax)
             break;
+#else   // MS2_GMS2
+    while (1)
+    {
+        if (++nTry > 3)      // no single try for one region
+            break;
+#endif  // !MS2_GMS2
         CUgcHttpClient http;
         http.Append(buffer);
         CString strUrl = Unk_SocketFormat("{0}{1}", m_strPath, "urq.aspx");
@@ -334,7 +383,11 @@ MS2Ptr<CSoapResult> CSoapClient::UploadUgcFile(MS2Ptr<CUgcUploadCtrl> spCtrl, in
         char* pBody = http.Body();
         CString strBody = FUN_140188f50(pBody, 0);
         ATL::CAtlArray<CString> arrFields;
+#ifndef MS2_GMS2
         Unk_SplitA(const_cast<CStringA&>(strBody), (ATL::CAtlArray<CStringA>*)&(arrFields), DAT_142f6301c);
+#else   // MS2_GMS2
+        Unk_SplitImplA(strBody, &arrFields, DAT_142f6301c);
+#endif  // !MS2_GMS2
         if (arrFields.GetCount() != 2)
         {
             nCode = 6;
@@ -359,7 +412,11 @@ CString CSoapClient::VariantToString(ATL::CComVariant vValue)
     {
     case VT_I2:
     case VT_UI1:
+#ifndef MS2_GMS2
         strValue = IntToString(vValue.iVal);
+#else   // MS2_GMS2
+        strValue = Unk_IntToStringHere(vValue.iVal);
+#endif  // !MS2_GMS2
         break;
     case VT_I4:
         strValue = IntToString(vValue.lVal);
@@ -489,8 +546,14 @@ unsigned char* InflateBuffer(const char* pSource, int nSourceSize, int* pnOut)
             unsigned have = 0x30000 - strm.avail_out;
             if (nCapacity <= (int)(nTotal + have))
             {
+#ifndef MS2_GMS2
                 nCapacity <<= 1;
                 unsigned char* pNew = new unsigned char[nCapacity];
+#else   // MS2_GMS2
+                __int64 nNew = nCapacity * 2;
+                unsigned char* pNew = new unsigned char[nNew];
+                nCapacity = (int)nNew;
+#endif  // !MS2_GMS2
                 memcpy(pNew, pResult, nTotal);
                 if (pResult != 0)
                 {

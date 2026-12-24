@@ -357,14 +357,14 @@ void UIGalleryEventDialog::FUN_140c17d20(MS2Ptr<GalleryContext> context)
     auto& second = context->m_items[1];
     AScript firstInfo(2);
     reinterpret_cast<ASObj*>(&firstInfo)->SetMemberUInt("id", first.m_itemId);
-    reinterpret_cast<ASObj*>(&firstInfo)->FUN_1409adc90("rank", static_cast<ItemAble&>(first).vfunc_o18_1());
+    reinterpret_cast<ASObj*>(&firstInfo)->FUN_1409adc90("rank", static_cast<ItemAble /*GMS2 ItemEntity*/&>(first).vfunc_o18_1 /*GMS2 .FieldRank*/());
     firstInfo.SetIntMember("active", active);
     firstInfo.SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, first.m_itemId));
     firstInfo.SetStringMember("icon", GetItemIconPath(first.m_itemId));
     reinterpret_cast<ASObj*>(&firstInfo)->SetMemberUInt("itemCount", first.m_count);
     AScript secondInfo(2);
     reinterpret_cast<ASObj*>(&secondInfo)->SetMemberUInt("id", second.m_itemId);
-    reinterpret_cast<ASObj*>(&secondInfo)->FUN_1409adc90("rank", static_cast<ItemAble&>(second).vfunc_o18_1());
+    reinterpret_cast<ASObj*>(&secondInfo)->FUN_1409adc90("rank", static_cast<ItemAble /*GMS2 ItemEntity*/&>(second).vfunc_o18_1 /*GMS2 .FieldRank*/());
     secondInfo.SetIntMember("active", active);
     secondInfo.SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, second.m_itemId));
     secondInfo.SetStringMember("icon", GetItemIconPath(second.m_itemId));

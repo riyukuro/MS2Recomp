@@ -471,7 +471,7 @@ int ItemDropContext::GetLevel()
 }
 
 // @gms 0x140275210 ??0ItemDropTable@@QEAA@XZ
-ItemDropTable::ItemDropTable() : m_unk_10(0)
+ItemDropTable::ItemDropTable()
 {
 }
 

@@ -54,7 +54,7 @@ namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 
 // The efd::Point3 *.
-class Unk_JpConsts { public: char m_pad[0x48e8]; };
+class Unk_JpConsts { public: char m_pad[0x48e8 /*GMS2 0x4fa0*/]; };
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<float>::Get() is 0x140298f40
 class Unk_JpScale { public: };
 #ifndef MS2_GMS2
@@ -214,7 +214,7 @@ void StateJump::vfunc_3(double fTime)
                 m_vDir = kWorld;
             }
         }
-        float fScale = *reinterpret_cast<Common::Constants::Value<float>*>(reinterpret_cast<char*>(((class Unk_JpConsts*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))) + 0x48e8)->Get();
+        float fScale = *reinterpret_cast<Common::Constants::Value<float>*>(reinterpret_cast<char*>(((class Unk_JpConsts*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))) + 0x48e8 /*GMS2 0x4fa0*/)->Get();
         JpBody(m_pOwner)->SetKVelocity((m_vDir * m_pOwner->vfunc_95()) * fScale);
         efd::Point3 kMove = efd::Point3::ZERO;
         m_pOwner->vfunc_68(&kMove, fTime, 0, 0, 0);

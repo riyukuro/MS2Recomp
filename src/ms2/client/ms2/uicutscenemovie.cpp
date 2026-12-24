@@ -51,7 +51,7 @@ struct Unk_GpState* GetGamepadState(class Unk_GpSettings*);   // C3: the real fu
 void FUN_140d73bc0(int nId, int n, void* pListener, CStringW str);
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<float>::Get() is 0x140298f40
 class Unk_140298f40 { public: };
-class Unk_1401d3200 { public: char m_pad[0x3c00]; Unk_140298f40 m_3c00; };
+class Unk_1401d3200 { public: char m_pad[0x3c00 /*GMS2 0x42b8*/]; Unk_140298f40 m_3c00; };
 #ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #else   // MS2_GMS2

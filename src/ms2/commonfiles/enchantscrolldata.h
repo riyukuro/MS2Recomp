@@ -51,15 +51,17 @@ class Unk_EnchantItemData
 public:
     CString FUN_14053fdd0();                // the item's display name
 
-    char m_pad_000[0x290];
+    char m_pad_000[0x290 /*GMS2 0x690*/];
     CStringW m_strFunction;                 // +0x290 "EnchantScroll" for scroll items
+#ifndef MS2_GMS2
     void* m_pad_298;
     void* m_pad_2a0;
     void* m_pad_2a8;
+#endif  // !MS2_GMS2
     char m_params;                          // +0x2b0 the function params (ItemFunctionArgs)
 };
-MS2_CHECK_OFFSET(Unk_EnchantItemData, m_strFunction, 0x290);
-MS2_CHECK_OFFSET(Unk_EnchantItemData, m_params, 0x2b0);
+MS2_CHECK_OFFSET(Unk_EnchantItemData, m_strFunction, 0x290 /*GMS2 0x690*/);
+MS2_CHECK_OFFSET(Unk_EnchantItemData, m_params, 0x2b0 /*GMS2 0x698*/);
 
 // One <recipe> row, 0xb8 bytes (CPtred base).
 class CEnchantScrollRecipe : public CPtred

@@ -474,7 +474,7 @@ int StateFishing::FUN_140ddb620()
             MS2Ptr<CGemFishing> spFishing(dynamic_cast<CGemFishing*>(spGem.operator->()));
             if (spFishing.get() != 0)
             {
-                unsigned nRod = spFishing->GetDataId();
+                unsigned nRod = spFishing->GetDataId /*GMS2 GetFishingRodId*/();
                 if (nRod != 0)
                     return nRod;
             }
@@ -501,7 +501,12 @@ void StateFishing::EquipRod(int nRod)
             m_spItem = 0;
         }
         MS2Ptr<CItem> spNew(new CItem);
+#ifndef MS2_GMS2
         if (spNew->FUN_140523c40(nRod, 1, 0))
+#else   // MS2_GMS2
+        // the row of the rod names the item; the code of the rod is only the key of the row
+        if (spNew->FUN_140523c40(spRod->m_nItemCode, 1, 0))
+#endif  // !MS2_GMS2
         {
             spNew->SetObjectId(m_pOwner->GetObjectId());
             spNew->SetItemUid(GenerateUniqueId());

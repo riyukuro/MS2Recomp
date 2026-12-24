@@ -42,18 +42,24 @@ public:
     unsigned short GetCount();                              // 0x1401bab60
     bool Find(CString strKey, Unk_BlockEntry& kResult);     // 0x1401bab90
     bool Add(CString strKey, CStringW strName, bool bEnabled);   // 0x1401bac80
+#ifndef MS2_GMS2
     void SetEnabled(bool bEnabled);                         // 0x1401badc0
+#endif  // !MS2_GMS2
     void Write(COutputStream& kStream);                     // 0x1401bade0
     void Read(CInPacket& kPacket);                          // 0x1401bb000
 
     std::vector<Unk_BlockEntry> m_entries;                  // +0x00
     unsigned m_nId;                                         // +0x18
     unsigned m_nMode;                                       // +0x1c
+#ifndef MS2_GMS2
     bool m_bEnabled;                                        // +0x20
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(Unk_BlockList, 0x28);
+MS2_CHECK_SIZE(Unk_BlockList, 0x28 /*GMS2 0x20*/);
 MS2_CHECK_OFFSET(Unk_BlockList, m_nId, 0x18);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(Unk_BlockList, m_bEnabled, 0x20);
+#endif  // !MS2_GMS2
 
 // @0x1401ba840
 Unk_BlockEntry::Unk_BlockEntry()
@@ -162,18 +168,22 @@ bool Unk_BlockList::Add(CString strKey, CStringW strName, bool bEnabled)
     return true;
 }
 
+#ifndef MS2_GMS2
 // @0x1401badc0
 void Unk_BlockList::SetEnabled(bool bEnabled)
 {
     m_bEnabled = bEnabled;
 }
+#endif  // !MS2_GMS2
 
 // @0x1401bade0
 void Unk_BlockList::Write(COutputStream& kStream)
 {
     kStream.WriteInt32(GetId());
     kStream.WriteInt32(GetMode());
+#ifndef MS2_GMS2
     kStream.WriteBool(m_bEnabled);
+#endif  // !MS2_GMS2
     kStream.WriteInt16(GetCount());
     for (std::vector<Unk_BlockEntry>::iterator it = m_entries.begin(); it != m_entries.end(); it++)
     {
@@ -191,7 +201,9 @@ void Unk_BlockList::Read(CInPacket& kPacket)
     m_entries.clear();
     m_nId = kPacket.ReadInt32();
     m_nMode = kPacket.ReadInt32();
+#ifndef MS2_GMS2
     m_bEnabled = kPacket.ReadBool();
+#endif  // !MS2_GMS2
     unsigned short nCount = kPacket.ReadInt16();
     for (unsigned short i = 0; i < nCount; ++i)
     {

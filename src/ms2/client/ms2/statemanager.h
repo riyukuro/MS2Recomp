@@ -98,7 +98,7 @@ public:
     efd::Point3 m_posEnd;               // +0xb4 (bit 5)
     efd::Point3 m_posStart;             // +0xc0 (bit 5)
     int m_nA0;                          // +0xcc (0x7fffffff = unset)
-    int m_gmsD0;                        // +0xd0
+    int m_gmsD0;                        // +0xd0 elapsed time of the client, sent before the server tick
     float m_fA4;                        // +0xd4
     int m_nA8;                          // +0xd8 already-fired flag
     int m_nAC;                          // +0xdc server tick
@@ -226,13 +226,17 @@ public:
     virtual void vfunc_8(double fTime);                             // 8  0x1417df2d0
     virtual int vfunc_36();                                         // 36 0x1417df480
     virtual int vfunc_37();                                         // 37 0x1417df4e0
+#ifndef MS2_GMS2
     virtual bool vfunc_38(StateData* pData);                        // 38 0x1417df570
+#else   // MS2_GMS2
+    int vfunc_38(StateData* pData);                                 // no virtual function in the global client
+#endif  // !MS2_GMS2
 
     void FUN_1417df370();                                           // go to the fallback state
     int GetMode();                                            // m_nMode
     int GetSkillId();                                            // skill id of the data (0 if none)
     long long FUN_1417df430();                                      // skill cooldown (0 if none)
-    bool FUN_1417df6a0();                                           // keep-playing check
+    bool /*GMS2 int*/ FUN_1417df6a0();                                           // keep-playing check
 
     int m_nMode;                                                    // +0x40 0 = slot 36 check, 1 = slot 37 check
     int m_n44;

@@ -1657,3 +1657,534 @@
 140eec52c	141bf99b8	same slot of the same class
 140aac870	1413f9290	called first by the constructor of the only derived class
 1405722a0	140a35860	sets the smooth flag of the interpolator at +0x1c8
+1404ab1e0	14088f830	constructor from the call back data (the table pointers of the class are set)
+14040b550	1406e5bf0	the daily buy windows text (called by the buy period loader)
+14040b960	1406e5ea0	the week days text (called by the buy period loader)
+14040ad80	1406e4ef0	beauty shop by id under the lock
+14040b4a0	1406e5af0	coupon list of a beauty shop under the lock
+14040ac40	1406e4860	product of a beauty shop by item id and gender
+140496030	14086a0c0	empty Unk_DayTime constructor
+1401eb5d0	1401c9a00	block checker, order and content
+1401eb850	1401c9bd0	block checker, order and content
+1401ebb00	1401c9db0	block checker, order and content
+1401ebf50	1401ca080	block checker, order and content
+1401ec0d0	1401ca190	block checker, order and content
+1401ec820	1401ca7a0	block checker, order and content
+1403c2bb0	140654b10	GetLevelChar starts here, 1403c2bd0 is its tail
+1406e8600	140ceaff0	GameEventManagerCli::Packet1: called by Dispatch for list type 1, posts change type 0
+1406e89d0	140ceb480	GameEventManagerCli::Packet3: called by Dispatch for list type 3, posts change type 2
+1403181b0	1404d3e70	same body: clears the custom event map and creates one record per event id
+1402ba6b0	1402e3560	GameEvent::ParsePartTime: reads "hh:mm-hh:mm,..." into day times; called by Init and LoadXml of GameEvent
+1402bab10	1402e3810	GameEvent::ParseDayOfWeek: reads a list of day numbers into a set; called next to ParsePartTime
+1402e3560	140406ea0	LimitedQuantityContext::ParseRange: two numbers split by commas into +0x1c and +0x20
+140b096c0	141479ed0	Unk_ArcFlight launch solution: the same planar distance, discriminant and angle terms
+1404a2570	14087d410	CTrafficOptimizer: traffic of a user by field kind (3 or 4) and state (5 or 6)
+1403c00c0	140652030	language number to code (KR JP EN CN FR DE PT ES, else empty)
+1403becb0	140650b50	SetVoiceByCode: compares the upper case code with the eight codes and sets the voice
+1403f5450	1406bcdb0	CMS2FileString::Parse: one line "index,name" or "index,archive,name"
+14046dba0	1408179d0	CSoundDataTable constructor: language from the region
+140239e80	140267670	AdditionalEffectEventCtx constructor
+140239ed0	1402676d0	AdditionalEffectEventCtx constructor with one event
+140239f40	140267750	AdditionalEffectEventCtx copy constructor
+140239ff0	1402677e0	AdditionalEffectEventCtx destructor
+14023a060	140267820	fix: AdditionalEffectEventCtx::Init, the event list constructor is expanded in it
+14023a150	140267960	AdditionalEffectEventCtx::CopyFrom
+14027d100	140314350	fix: ItemDummyInfo::Load, 14027d630 is the writer of the same attributes
+140a73780	141367030	fix: CUserCommandCli::EnableFeature, which has a body in the global client
+140a73920	141367050	fix: CUserCommandCli::EnableSkipFrame, empty in the global client
+140447d90	140792380	CSeasonDataTable::GetType
+140448a80	140794310	CSeasonDataTable::GetReward, newest start not after now
+1403c5fc0	14065d000	MailText(code, value): copies title and paragraphs
+1403c60f0	14065d0a0	MailText(code, key): kind 1
+1403c6350	14065d220	MailText(code, money): kind 3
+14049c770	1408730e0	XmlGetAttr char: QueryIntAttribute, low byte
+14049cc40	140873780	XmlQuery char
+14049cc70	1408737d0	XmlQuery unsigned char
+14049cca0	140873810	XmlQuery short
+14049ccd0	140873850	XmlQuery unsigned short
+14049d250	140873fd0	XmlSetAttr with a wide text, UTF-8
+14049d740	140874590	XmlSetChildAttr with a wide text
+14049d990	1408746b0	XmlGetAttr fixed string
+14049ddc0	1408748b0	XmlQuery fixed string
+14049deb0	140874940	XmlQuery point: three numbers
+14049e100	140874a90	XmlSetAttr fixed string
+14049e430	140874b40	XmlWrite fixed string
+14049e5c0	140874bf0	XmlWrite point, %f, %f, %f
+14049e670	140874c70	XmlWrite transform: position, rotation, scale
+14049e760	140874d20	XmlGetChildAttr fixed string
+14049ec70	1408750a0	XmlSetChildAttr fixed string
+14049f490	140875760	XmlParsePoint
+140456600	1407cdfc0	sale event covers a shop tab: id, else 0 for whole tabs
+1404582e0	1407d1000	value of a couple emotion shutdown
+140458990	1407d15d0	value of an item remake option shutdown
+140495a40	140869b60	time range hh:mm-hh:mm
+14047da20	140838e70	bytes from hex text, 256 entry digit table
+1404a2890	14087d630	field lookup by id and one field test
+140267150	1402c4d60	content state from a text
+14031c310	1404d7cb0	guild raid by id
+14031c3b0	1404d7d80	ids of the guild raids
+1402447f0	14028d7a0	last part of a path
+140244900	14028d890	path before the last part
+1404cd950	1408ef990	club list written
+1404cda40	1408efa00	club list read
+1404ce730	1408f06e0	club list applied
+140417d40	140716c50	sent packet to the log
+140417f10	140716d60	received packet to the log
+140418860	140717860	packet log line
+14023b0b0	140268b20	purchase limit history, constructor
+14023b120	140268b80	purchase limit history from a row
+14023b1c0	140268c30	purchase limit history, reset
+14023b260	140268d60	purchase limit history, write
+14023b320	140268e70	purchase limit history, read
+1401ed930	1401cdc50	buffer crypt manager constructor
+1401ed9e0	1401cdd70	buffer crypt manager destructor
+1403dab10	14067dd80	maid: level added, upper limit of the exp table
+1401fd1f0	1401fcdd0	payload item written
+1401fd530	1401fcfc0	payload item read
+14047f6c0	14083b420	packed stream read
+14047f7a0	14083b530	packed stream written, already prepared
+14047f5f0	14083b2f0	packed stream written: packs above the threshold
+14047f810	14083b600	stream wrapper written
+14047f980	14083b6b0	stream wrapper read
+14047f0a0	14083af10	packing test
+140418bd0	1407180b0	number from a narrow text (first of the group)
+140418bf0	1407180e0	number from a wide text (first of the group)
+140418c30	140718140	number from a wide text (third of the group)
+14023c790	14026a350	price record list written
+1403d9ab0	14067a4a0	lua client destructor
+14024a3b0	140291f40	text by id with arguments
+14028be40	140349b10	ban word list written
+1403dc000	14067fd60	maid craft texts by maid id
+14028aca0	140349200	ban word filter written: the list code expanded
+140295f00	14035ab40	points of the top fame grade
+1402116a0	14021c400	same function, read side by side
+14023b6d0	1402694f0	same function, read side by side
+14023bca0	1402697c0	same function, read side by side
+14023be60	1402699d0	same function, read side by side
+14023bfc0	140269b50	same function, read side by side
+14023c2e0	140269f60	same function, read side by side
+14023c450	14026a0c0	same function, read side by side
+1404bb3c0	1408b46b0	same function, read side by side
+1402e0d70	140403fe0	same function, read side by side
+14030b270	1404c6a00	same function, read side by side
+140360f20	14058d710	same function, read side by side
+140342d00	140539b70	same function, read side by side
+1401e0480	1401b3d10	same function, read side by side
+140429b80	140748cf0	same function, read side by side
+140429f50	140748fa0	same function, read side by side
+1401e53d0	1401be950	same function, read side by side
+1401e5cd0	1401bf440	same function, read side by side
+14023f940	14026e0e0	same function, read side by side
+1402670a0	1402c4c00	same function, read side by side
+140361190	14058d770	same function, read side by side
+140361340	14058d890	same function, read side by side
+140364ae0	1405974b0	same function, read side by side
+1404cf850	1408f16a0	same function, read side by side
+1402046c0	14020ccb0	same function, read side by side
+1403e4500	140696a30	same function, read side by side
+1403e54f0	1406989b0	same function, read side by side
+14033d240	14052df20	same function, read side by side
+1404692c0	140809380	same function, read side by side
+140435910	1407638e0	same function, read side by side
+140139ef0	14209cc20	called at the same place
+14013c270	14209cee0	called at the same place
+140154050	1420b19e0	called at the same place
+140154070	1420b1a00	called at the same place
+1401540a0	1420b19a0	called at the same place
+1401540c0	1420b1900	called at the same place
+1401540f0	1420b1940	called at the same place
+14015f4e0	1420ba030	called at the same place
+14016aa20	1422e7970	called at the same place, same code
+140196c70	142706d40	called at the same place
+1401c9e50	1401655f0	called at the same place, same code
+1401cb710	14016b210	called at the same place, same code
+1401cb720	141135be0	called at the same place, same code
+1401d7500	1403f5890	called at the same place, same code
+1401daa50	140d14920	called at the same place, same code
+1401daa60	141c21930	called at the same place, same code
+1401de180	1401a8eb0	called at the same place, same code
+1401de190	141b68860	called at the same place, same code
+1401de2c0	1401a9b40	called at the same place, same code
+1401dee80	1401ad290	called at the same place, same code
+1401e6370	141c0b5a0	called at the same place, same code
+1401e6f80	140851260	called at the same place, same code
+1401eae20	14018e900	called at the same place, same code
+1401f81b0	1401e8700	called at the same place, same code
+1401f8db0	1401ec0f0	called at the same place, same code
+1401f9860	1401f0f60	called at the same place, same code
+1401f9900	1401f0fa0	called at the same place, same code
+1401f99a0	1401f0fe0	called at the same place, same code
+1401fb330	1401fa3d0	called at the same place, same code
+140202130	140208460	called at the same place, same code
+14020aca0	1404f95c0	called at the same place, same code
+1402107b0	140221170	called at the same place, same code
+1402107f0	140221230	called at the same place, same code
+140210830	140221380	called at the same place, same code
+140210960	140222590	called at the same place, same code
+140215c40	1402272c0	called at the same place, same code
+140215f40	140227670	called at the same place, same code
+140236d70	14025c480	called at the same place, same code
+140237610	14025de10	called at the same place
+140238b50	140262d20	called at the same place, same code
+140238e80	140264320	called at the same place, same code
+140238ee0	140265cd0	called at the same place, same code
+14023b210	140268ca0	called at the same place
+140242530	140289a80	called at the same place
+14024b0d0	140293d20	called at the same place, same code
+14024cd60	141636620	called at the same place, same code
+140265f90	1402c2100	called at the same place, same code
+1402669c0	1402c3910	called at the same place, same code
+140266d10	1402c41d0	called at the same place
+140266dc0	1402c4220	called at the same place, same code
+140266dd0	1402c4270	called at the same place, same code
+140266e20	1402c43a0	called at the same place, same code
+140266e30	1402c43f0	called at the same place, same code
+1402671c0	1402c4dc0	called at the same place
+14026f4f0	1402d95d0	called at the same place
+14026f9d0	1402d9f20	called at the same place
+14026fd80	1402da110	called at the same place
+140270280	1402daa70	called at the same place
+140279ea0	141bde4b0	called at the same place, same code
+14027f530	140317a40	called at the same place, same code
+14027fcb0	14031bb30	called at the same place, same code
+140281820	14031de20	called at the same place, same code
+140281960	14031dfa0	called at the same place
+140281970	14031dfd0	called at the same place, same code
+140288c70	141c21b10	called at the same place, same code
+140299150	14036c4e0	called at the same place, same code
+1402a35c0	140382be0	called at the same place, same code
+1402b8680	1403ba590	called at the same place, same code
+1402da0b0	1403ec080	called at the same place, same code
+1402ec8e0	140424bc0	called at the same place, same code
+1402ec900	140424bf0	called at the same place, same code
+1402ecb70	140424ea0	called at the same place, same code
+1402f19b0	140428810	called at the same place, same code
+1402f2320	140428f00	called at the same place, same code
+1402f25f0	1404290b0	called at the same place, same code
+1403055f0	14048a710	called at the same place, same code
+1403057e0	14048b350	called at the same place, same code
+140305c10	14048e450	called at the same place, same code
+1403064d0	140491930	called at the same place, same code
+140306f90	14049aaa0	called at the same place, same code
+140307000	14049aad0	called at the same place, same code
+140307140	14049c8d0	called at the same place, same code
+1403071e0	14049c910	called at the same place, same code
+140307280	14049c990	called at the same place, same code
+140307320	14049c9d0	called at the same place, same code
+1403073c0	14049ca10	called at the same place, same code
+140307800	1404a5440	called at the same place, same code
+140308330	1404ac2a0	called at the same place, same code
+140308670	1404ad560	called at the same place
+140309fb0	1404c1db0	called at the same place, same code
+14031df10	1404ddfa0	called at the same place, same code
+14031e840	1404e6160	called at the same place, same code
+140320230	1404fca80	called at the same place, same code
+1403270c0	140519680	called at the same place
+140327d20	14051b950	called at the same place
+140327e60	14051c330	called at the same place, same code
+1403361d0	140a6cb90	called at the same place, same code
+14035c500	14056c070	called at the same place, same code
+1403790d0	14082f830	called at the same place, same code
+14037aa20	14139c6d0	called at the same place, same code
+140387120	14161e6b0	called at the same place, same code
+1403871b0	14161eb20	called at the same place, same code
+1403dfe50	14068ef60	called at the same place
+1403efc10	1406aede0	called at the same place
+1403f4760	1406bc4f0	called at the same place, same code
+1403f8420	1406bfda0	called at the same place
+140405ce0	1422d70b0	called at the same place
+140413fa0	14070bc30	called at the same place
+140414060	14070bce0	called at the same place
+14041e930	140725380	called at the same place, same code
+1404225f0	14072ffe0	called at the same place
+140423520	140731770	called at the same place, same code
+140423b80	1407336b0	called at the same place, same code
+1404240e0	141a2de00	called at the same place, same code
+140433200	1401d2ec0	called at the same place
+140456500	1407cde30	called at the same place, same code
+14045a4c0	1407da570	called at the same place, same code
+14045a5b0	1403fabe0	called at the same place, same code
+14046cc90	140812e80	called at the same place, same code
+14046cd70	140813970	called at the same place, same code
+14048f880	140855210	called at the same place, same code
+140499730	14086f660	called at the same place, same code
+140499bc0	14086fa40	called at the same place, same code
+1404ae510	1408934f0	called at the same place, same code
+1404b83c0	1408a5630	called at the same place, same code
+1404c0400	140ffc390	called at the same place, same code
+1404d7d60	140903740	called at the same place, same code
+1404e4570	14092a650	called at the same place, same code
+1404e4c20	141b7fcd0	called at the same place, same code
+1405060a0	140970eb0	called at the same place
+14050dec0	140987850	called at the same place, same code
+14050dee0	140987890	called at the same place, same code
+14051f220	1409af490	called at the same place
+140523d50	1409b97c0	called at the same place, same code
+140523e00	1409b9810	called at the same place, same code
+1405568a0	1409f8080	called at the same place, same code
+1405591c0	1409f3090	called at the same place, same code
+14055dc30	140a02e30	called at the same place, same code
+14055dc40	140a02e50	called at the same place, same code
+14055de90	140a03380	called at the same place
+140566490	140a12e90	called at the same place, same code
+140573370	140a36910	called at the same place, same code
+140576070	140a3aad0	called at the same place
+140578fe0	140a50c40	called at the same place, same code
+140585b50	140a36a10	called at the same place, same code
+14058b7a0	140a91700	called at the same place
+140597630	140abc2b0	called at the same place, same code
+1405bad00	140af73f0	called at the same place, same code
+1405bae20	140af7c00	called at the same place, same code
+1405baf30	140af86c0	called at the same place, same code
+1405bb670	140af9670	called at the same place, same code
+1405bb800	140afa690	called at the same place, same code
+1405dad80	140b2e800	called at the same place
+1405f9bb0	1412069e0	called at the same place, same code
+140679320	140c43900	called at the same place
+1406dcb50	140cd7be0	called at the same place, same code
+1406e9a80	140cef6c0	called at the same place, same code
+1406e9ab0	140cef710	called at the same place, same code
+1406efd70	140cfad00	called at the same place
+1406efdc0	140cfada0	called at the same place
+1406f2eb0	140cfeae0	called at the same place, same code
+1406fdd70	140d0e6a0	called at the same place, same code
+140710bb0	140d35df0	called at the same place, same code
+140711110	140d37eb0	called at the same place, same code
+140716e60	140d42c10	called at the same place, same code
+140716f50	140d43060	called at the same place, same code
+14071f6a0	140d513c0	called at the same place, same code
+14071fa90	140d51900	called at the same place, same code
+140732f80	140d780c0	called at the same place, same code
+1407334b0	140d7b310	called at the same place, same code
+140733580	140d7b480	called at the same place, same code
+140733920	140d7e730	called at the same place, same code
+140733940	140d7e760	called at the same place, same code
+140739450	140d8b010	called at the same place, same code
+1407394e0	140d8b0d0	called at the same place, same code
+14073b600	140d8eea0	called at the same place, same code
+14073c290	140d94510	called at the same place, same code
+140743960	140db8b10	called at the same place, same code
+140744130	140db9000	called at the same place, same code
+140744140	140db9020	called at the same place, same code
+140748cb0	140dbf520	called at the same place, same code
+140748d50	140dbf660	called at the same place, same code
+140748df0	140dc1620	called at the same place, same code
+14075ff80	140dea5d0	called at the same place, same code
+14075ff90	140dea600	called at the same place, same code
+140763510	140df0140	called at the same place, same code
+140763530	140df0180	called at the same place, same code
+1408078b0	140edc650	called at the same place
+1408c4e30	140ff8930	called at the same place, same code
+1408c52a0	140ffa2f0	called at the same place, same code
+1408c5620	140ffbf80	called at the same place, same code
+1408c67a0	1410029c0	called at the same place, same code
+1408cca80	141010da0	called at the same place, same code
+1408f2eb0	141054780	called at the same place, same code
+1408f3340	141056bb0	called at the same place, same code
+1408f37a0	141058f50	called at the same place
+1408f5d90	14105e780	called at the same place
+1408f76e0	14106f280	called at the same place
+1408f7d30	141076380	called at the same place, same code
+1408f7db0	1410763c0	called at the same place, same code
+1408f7e30	141076400	called at the same place, same code
+140903810	14108a010	called at the same place
+14093fcc0	1410de9c0	called at the same place, same code
+14093fdb0	1410df350	called at the same place, same code
+140940080	1410e2040	called at the same place, same code
+140942bd0	1410f0940	called at the same place, same code
+140943be0	1410fa300	called at the same place, same code
+140944590	1410ff8c0	called at the same place, same code
+140944c40	1411029c0	called at the same place, same code
+140949260	1408b0470	called at the same place, same code
+140949c20	141128310	called at the same place
+140949cc0	14112cbc0	called at the same place
+14094f6d0	14115f040	called at the same place, same code
+14094f8f0	141160180	called at the same place, same code
+14094f980	1411602b0	called at the same place, same code
+14094fa90	141160c30	called at the same place
+14094fce0	141160eb0	called at the same place
+14094ff20	141161140	called at the same place
+140951630	1411641e0	called at the same place, same code
+140972560	1411b9e60	called at the same place
+140975ec0	1411bf1b0	called at the same place, same code
+140982bd0	1411e1250	called at the same place
+140982d20	1411e13e0	called at the same place
+1409893c0	1411e7610	called at the same place, same code
+14099bee0	1412135a0	called at the same place, same code
+14099c100	1412149e0	called at the same place, same code
+1409acfe0	14122e300	called at the same place, same code
+1409b10a0	141232d20	called at the same place, same code
+1409b1320	141233080	called at the same place, same code
+1409b1510	141233cc0	called at the same place, same code
+1409b16e0	1412351e0	called at the same place, same code
+1409d0a70	1412675f0	called at the same place, same code
+1409db340	141278920	called at the same place, same code
+1409db5b0	141278e30	called at the same place, same code
+140a0c520	1412ced30	called at the same place
+140a49fb0	141327d40	called at the same place
+140a4a150	141327ea0	called at the same place
+140a5c860	141346430	called at the same place
+140aa4380	1413ccdf0	called at the same place, same code
+140adca40	141431a60	called at the same place, same code
+140af7330	141472aa0	called at the same place, same code
+140b5bc40	141530910	called at the same place
+140b5c410	141527eb0	called at the same place
+140b71790	1415583b0	called at the same place, same code
+140b7a920	14160fe70	called at the same place, same code
+140b82a20	1416f8030	called at the same place, same code
+140b863c0	141629db0	called at the same place, same code
+140b86430	141629df0	called at the same place, same code
+140b864a0	141629e30	called at the same place, same code
+140b86510	141629e70	called at the same place, same code
+140b89650	14162c300	called at the same place, same code
+140bb48c0	1416769a0	called at the same place, same code
+140bb66b0	141679120	called at the same place, same code
+140bbaa70	141684dd0	called at the same place
+140bbb100	141686280	called at the same place, same code
+140bbb470	141687920	called at the same place, same code
+140bbe6e0	14168f6c0	called at the same place, same code
+140bd63b0	1416b91b0	called at the same place, same code
+140bec940	1416d6ea0	called at the same place, same code
+140becb30	1416d7ae0	called at the same place, same code
+140beccb0	1416d8540	called at the same place
+140bed050	1416d8750	called at the same place
+140bed400	1416d8940	called at the same place
+140bee270	1416d8d80	called at the same place
+140c2d530	141743850	called at the same place, same code
+140c2d870	141743e60	called at the same place, same code
+140c2dc80	1417445d0	called at the same place, same code
+140c54df0	1417952d0	called at the same place, same code
+140c55570	141796710	called at the same place, same code
+140c55760	141797350	called at the same place, same code
+140c55950	141799810	called at the same place
+140c55e50	14179b090	called at the same place, same code
+140c565b0	1417a0d20	called at the same place, same code
+140c56730	1417a1130	called at the same place, same code
+140c569b0	1417a1490	called at the same place, same code
+140c57220	1417a7cd0	called at the same place, same code
+140c75890	1417db230	called at the same place, same code
+140c758c0	1417db290	called at the same place, same code
+140c76270	1417dbfc0	called at the same place, same code
+140c99770	1418139f0	called at the same place, same code
+140ca41e0	1406e8e00	called at the same place, same code
+140ca44a0	141829020	called at the same place, same code
+140ca48e0	14182c120	called at the same place, same code
+140ca4d90	14182fc90	called at the same place, same code
+140ca4e30	14182fcd0	called at the same place, same code
+140cc02f0	14185d920	called at the same place, same code
+140cd32c0	14187e010	called at the same place, same code
+140ce4690	141890a20	called at the same place, same code
+140ce6730	14189cf70	called at the same place, same code
+140ce6770	14189cfc0	called at the same place, same code
+140d0a110	1418d1080	called at the same place
+140d11770	1418dd100	called at the same place, same code
+140dca7a0	141a03050	called at the same place, same code
+140dca7b0	141a03070	called at the same place, same code
+140ddb630	141a1c8a0	called at the same place, same code
+140df7e00	141a49a10	called at the same place, same code
+140e12230	141a8cd20	called at the same place
+140e12540	141a8ce60	called at the same place
+140e12940	141a8d030	called at the same place
+140e134b0	141a8d3e0	called at the same place, same code
+140e134c0	141a8d400	called at the same place
+140e137d0	141a8d7e0	called at the same place, same code
+140e43020	141ad7880	called at the same place, same code
+140eade60	141b789d0	called at the same place, same code
+140eb1080	141b80150	called at the same place, same code
+140eb8ff0	141b8ee10	called at the same place, same code
+140ec4f40	141b9fab0	called at the same place, same code
+140ec53b0	141ba6a20	called at the same place, same code
+140ec71a0	141bb2540	called at the same place, same code
+140eeac20	141be2110	called at the same place, same code
+140eec910	141bfc410	called at the same place, same code
+140eee3b0	141c18bb0	called at the same place, same code
+140f15b90	141c54570	called at the same place
+140f16220	141c54d00	called at the same place
+140f16880	141c55470	called at the same place
+140f17440	141c561a0	called at the same place
+140f17d60	141c56c70	called at the same place
+140f18480	141c575b0	called at the same place
+140f19370	141c586f0	called at the same place
+140f19a80	141c58ff0	called at the same place
+140f1a520	141c59d20	called at the same place
+140f1ac80	141c5a770	called at the same place
+140f1b190	141c5ad30	called at the same place
+140f1b730	141c5b5e0	called at the same place
+140f1baa0	141c5bd70	called at the same place
+140f1cab0	141c5cfd0	called at the same place
+140f1d900	141c5e180	called at the same place
+140f1e290	141c5ee10	called at the same place
+140f1e750	141c5f620	called at the same place
+140f1ea70	141c5fd50	called at the same place
+140f1ed20	141c603f0	called at the same place
+140f1f100	141c60c80	called at the same place
+140f1f3f0	141c61410	called at the same place
+140f987a0	141d06b80	called at the same place
+140f98a90	141d06e90	called at the same place
+140f98b20	141d06f20	called at the same place
+140f98bc0	141d06fc0	called at the same place
+140fac510	141d20ab0	called at the same place
+140fd9420	141dc29e0	called at the same place
+140fdbfb0	141d5c280	called at the same place
+140fdc010	141d5c9a0	called at the same place
+14102fbf0	141dc29c0	called at the same place
+14102fc10	141dc2a10	called at the same place
+1410368c0	1422dc370	called at the same place, same code
+141166c10	141fd24e0	called at the same place
+1411880c0	141fff1c0	called at the same place
+141188120	141fff270	called at the same place
+14118b970	1420039f0	called at the same place
+1411f7d40	14216a910	called at the same place
+1412a0d00	1422798e0	called at the same place
+1412c8961	142303a41	called at the same place
+1412c8967	142303a47	called at the same place
+1412c8973	142303a53	called at the same place
+1412c8979	142303a5f	called at the same place
+1412c8985	1422aceec	called at the same place
+1412ca520	1422b5500	called at the same place
+1412cabd0	1422b02b0	called at the same place, same code
+1412cc8b0	1422b7110	called at the same place
+1412ccc40	1422b09a0	called at the same place, same code
+1412cdcb0	1422b0060	called at the same place
+1412cf100	1422b93f0	called at the same place, same code
+1412cf4b0	1422b9ef0	called at the same place
+1412d3590	1422c0e50	called at the same place, same code
+1412d35a0	1422c0e80	called at the same place, same code
+1412e1de0	1422dc3d0	called at the same place, same code
+1412e23e0	1422dc2b0	called at the same place, same code
+1412e6380	1422e4c60	called at the same place, same code
+1412e8a20	1422e9e50	called at the same place
+1412e9dc0	1422eb940	called at the same place
+1412ea2c0	1422eb920	called at the same place, same code
+1412f48a0	1422fe620	called at the same place
+1412f5940	1422fe9e0	called at the same place, same code
+1412f71ac	142303969	called at the same place
+1412f71be	14230397b	called at the same place
+1412f71fa	1423039b7	called at the same place
+1412f7200	1423039bd	called at the same place
+1412f7206	1423039c9	called at the same place
+1412f722a	142303ab9	called at the same place
+1412f7248	142303ad7	called at the same place
+1412f7254	142303ae9	called at the same place
+1412f725a	142303af5	called at the same place
+1412f7260	142303afb	called at the same place
+1412f726c	142303b07	called at the same place
+1412f7272	142303b0d	called at the same place
+1412f72c0	142303b5b	called at the same place
+1412f72fc	142303b97	called at the same place
+141308ad0	142392980	called at the same place
+141547bc0	142649970	called at the same place, same code
+14161f1f4	142778544	called at the same place
+14168c49a	14280ef9a	called at the same place
+14023bad0	1402696c0	CUserLimitGroup::Add, read side by side
+140419ac0	140719110	text "%u"
+140419b80	140719210	text "%ld"
+140419e10	1407195b0	wide text "%u"
+14036a0b0	1405a5c90	copy constructor, sets the table of CGemCharEffect
+14036a010	1405a5c00	constructor from the item gem, sets the table of CGemCharEffect
+1402125a0	140224600	the default ban texts, filled on first use
+1401e7f80	1401c45b0	a tab by its id (map +0xd8)
+14047d670	140837770	cost of an id times the count
+14047d640	140837730	the cost table has the id
+140481be0	14083f560	URL encoding of a text
+140477140	140827420	constructor of the special effect context, called by the skill slot

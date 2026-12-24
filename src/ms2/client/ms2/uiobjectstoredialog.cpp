@@ -42,11 +42,15 @@ typedef UIMsg Unk_OsUIMsg;
 class Unk_OsBind;
 class Unk_OsSlotBag;
 namespace NotifyContext { class BindData; } class StoreSlotBag* GetStoreSlotBag(NotifyContext::BindData* pBind);                        // the slot bag of it (NULL when unbound)
+#ifndef MS2_GMS2
 class DragSlotBag   // C3: member view for the former free stand-ins
 {
 public:
     void FUN_1422cca90();
 };
+#else   // MS2_GMS2
+#include "ms2/gfxui/dragslot.h"
+#endif  // !MS2_GMS2
 void FUN_14180b230(const CString& strBagId);                                    // drop the bag bound to the id
 void CreateStoreSlotBag(const CString& strBagId, int nSlot, int nSize);              // create the bag (StoreSlotBag)
 int GetBankSlotCount(int nItemType);                                       // the slot count of an item type's bank

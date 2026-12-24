@@ -44,6 +44,10 @@ public:
     void OnFieldAddItem(CInPacket& packet);                  // 0x2b
     void OnFieldRemoveItem(CInPacket& packet);                  // 0x2c
     void OnFieldPickupItem(CInPacket& packet);                  // 0x2d
+
+#ifdef MS2_GMS2
+    void OnFieldItemMutation(CInPacket& packet);                // 0x2e
+#endif  // MS2_GMS2
     void OnUserSync(CInPacket& packet);                  // 0x1c
     void OnRideSync(CInPacket& packet);                  // 0x7a
     void OnEmote(CInPacket& packet);                  // 0x1f
@@ -219,6 +223,10 @@ public:
     void SendBeauty(CInPacket& packet);                  // 0x141739910 sub-handler (beauty shop open)
     void OnBirthdayCard(CInPacket& packet);                  // 0x111
     void OnReactor(CInPacket& packet);                  // 0x115
+
+#ifdef MS2_GMS2
+    void OnStorm(CInPacket& packet);                  // 0x118
+#endif  // MS2_GMS2
     void OnTreeWatering(CInPacket& packet);                  // 0x118
     void OnSpectateMushtopia(CInPacket& packet);                  // 0x11a
     void OnLapenshard(CInPacket& packet);                  // 0x11b

@@ -284,6 +284,7 @@ static CString s_strUgcTag = "ugctag";
 
 #ifdef MS2_GMS2
 #include "ms2/client/ms2/skill_gms2.h"
+#include "ms2/commonfiles/skillattackdata.h"
 int IsSubtype2ItemId(int nItemId);                          // commonfiles/itemdata.cpp
 #endif  // MS2_GMS2
 class CItemData;   // C3: MS2Ptr<CItemData>::operator->
@@ -463,6 +464,7 @@ int SkillSlot::vfunc_13()
     }
 #else   // MS2_GMS2
             FUN_14092f4e0(GetSkillId());
+            goto useKey;
         }
     }
 #endif  // !MS2_GMS2
@@ -470,6 +472,10 @@ int SkillSlot::vfunc_13()
     {
         WorldService::GetInstance()->FUN_141bc9fd0(nKey);
     }
+
+#ifdef MS2_GMS2
+useKey:
+#endif  // MS2_GMS2
     return vfunc_10();
 }
 
@@ -1608,6 +1614,17 @@ int SkillSlot::FUN_141761900()
     return spData->HasFunction();
 }
 
+#ifdef MS2_GMS2
+// @gms 0x140c3bd20 ?IsSurvivalItem@SkillSlot@@QEAAHXZ
+int SkillSlot::IsSurvivalItem()
+{
+    MS2Ptr<CItemData> spData = FUN_14053f870(m_nItemId);
+    if (spData.IsNull())
+        return 0;
+    return spData->IsSurvivalItem();
+}
+#endif  // MS2_GMS2
+
 // @0x141761990
 int SkillSlot::FUN_141761990()
 {
@@ -1626,6 +1643,20 @@ int SkillSlot::HasKeyBinding()
 
 #ifdef MS2_GMS2
 bool ContainsId(ATL::CAtlArray<unsigned>& rIds, unsigned nId);   // conditionutil.cpp
+
+// The same search, expanded at its call.
+template <class TArray, class TId>
+static __forceinline bool FindId(const TArray& rIds, TId nId)
+{
+    if (rIds.GetCount() == 0)
+        return false;
+    for (unsigned i = 0; i < rIds.GetCount(); i++)
+    {
+        if (rIds[i] == nId)
+            return true;
+    }
+    return false;
+}
 #endif  // MS2_GMS2
 
 // @0x141761a10
@@ -1646,7 +1677,13 @@ int SkillSlot::IsInSkillSet()
         return 1;
     return 0;
 #else   // MS2_GMS2
-    return !spSet.IsNull() && (spSet->HasItem(m_nItemId) || ContainsId(spSet->m_arrSkillIds, m_nSkillId));
+    if (spSet == 0)
+        return 0;
+    if (FindId(spSet->m_arrItemIds, m_nItemId))
+        return 1;
+    if (ContainsId(spSet->m_arrSkillIds, m_nSkillId))
+        return 1;
+    return 0;
 #endif  // !MS2_GMS2
 }
 
@@ -1800,7 +1837,7 @@ SkillSlot* SkillSlotBag::FindSlotByItemId(int nItemId)
 #else   // MS2_GMS2
     for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos))
     {
-        SkillSlot* pSlot = FUN_141761e60(GetSlotByName(m_slots.GetAt(pos)->m_value));
+        SkillSlot* pSlot = FUN_141761e60(GetSlotByName(m_slots.GetValueAt(pos)));
 #endif  // !MS2_GMS2
         if (pSlot != 0 && pSlot->GetItemId() == nItemId)
             return pSlot;
@@ -1818,7 +1855,7 @@ SkillSlot* SkillSlotBag::FindSlotByItemUid(__int64 nItemUid)
 #else   // MS2_GMS2
     for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos))
     {
-        SkillSlot* pSlot = FUN_141761e60(GetSlotByName(m_slots.GetAt(pos)->m_value));
+        SkillSlot* pSlot = FUN_141761e60(GetSlotByName(m_slots.GetValueAt(pos)));
 #endif  // !MS2_GMS2
         if (pSlot != 0 && pSlot->GetItemUid() == nItemUid)
             return pSlot;
@@ -1855,7 +1892,7 @@ void SkillSlotBag::FUN_141763b00(int nFlags)
 #else   // MS2_GMS2
     for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos))
     {
-        SkillSlot* pSlot = FUN_141761e60(GetSlotByName(m_slots.GetAt(pos)->m_value));
+        SkillSlot* pSlot = FUN_141761e60(GetSlotByName(m_slots.GetValueAt(pos)));
 #endif  // !MS2_GMS2
         if (pSlot != 0)
             pSlot->FUN_14175e310(nFlags);
@@ -1872,7 +1909,7 @@ void SkillSlotBag::FUN_141763bd0(int nSkillId, int nFlags)
 #else   // MS2_GMS2
     for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos))
     {
-        SkillSlot* pSlot = FUN_141761e60(GetSlotByName(m_slots.GetAt(pos)->m_value));
+        SkillSlot* pSlot = FUN_141761e60(GetSlotByName(m_slots.GetValueAt(pos)));
 #endif  // !MS2_GMS2
         if (pSlot != 0)
         {
@@ -3121,6 +3158,7 @@ void CSkillSystem::SetRechargeUsesById(int nSkillId, int nUses)
 #ifndef MS2_GMS2
 void CSkillSystem::SetRechargeUses(SkillData* pData, int nUses)
 #else   // MS2_GMS2
+// @gms 0x140c416d0 ?SetRechargeUses@CSkillSystem@@QEAAXV?$MS2Ptr@VSkillData@@@@H@Z
 void CSkillSystem::SetRechargeUses(MS2Ptr<SkillData> pData, int nUses)
 #endif  // !MS2_GMS2
 {
@@ -3237,8 +3275,16 @@ void CSkillSystem::FUN_141768a50()
             if (IsNearlyEqual(FUN_141765fe0(nRechargeId, 0), 0))
             {
                 MS2Ptr<SkillLevelData> spLevel = reinterpret_cast<Unk_SsSkillBook*>(reinterpret_cast<PC*>(m_pOwner)->GetJobSystem())->vfunc_1(nRechargeId);
+#ifndef MS2_GMS2
                 if (spLevel.get() != 0)
                     FUN_1417664e0(GetServerTick(), nRechargeId, spLevel->GetCooldown(), 0.1f, 0);
+#else   // MS2_GMS2
+                if (spLevel.get() != 0)
+                {
+                    int nTick = GetServerTick();
+                    FUN_1417664e0(nTick, nRechargeId, spLevel->GetCooldown(), 0.1f, 0);
+                }
+#endif  // !MS2_GMS2
             }
         }
     }
@@ -3428,6 +3474,29 @@ int CSkillSystem::FUN_141769410(SkillData* pData, int nSkillId)
     if (pData == 0)
         return 0;
     return pData->m_nJump;
+}
+#else   // MS2_GMS2
+// @gms 0x140c34a70 ?FUN_141769410@CSkillSystem@@QEAAHPEAVSkillData@@H@Z
+// The number of targets of an attack. The callers pass the caster as `this` and the attack as pData.
+int CSkillSystem::FUN_141769410(SkillData* pData, int nSkillId)
+{
+    const SkillAttackData* pAttack = reinterpret_cast<const SkillAttackData*>(pData);
+    if (pAttack == 0)
+        return 0;
+    PC* pPc = 0;
+    GameObject* pCaster = reinterpret_cast<GameObject*>(this);
+    if (pCaster != 0)
+    {
+        void* pOut = 0;
+        if (pCaster->TypeCast(0x6200003, &pOut))
+            pPc = (PC*)pOut;
+    }
+    int nCount = pAttack->m_nTargetCount;
+    if (pPc == 0)
+        return nCount;
+    float fRate = pPc->FUN_1416628b0(0x39, nSkillId);
+    __int64 nLess = (__int64)pPc->FUN_1416628f0(0x39, nSkillId);
+    return (int)((float)(nCount - nLess) - (float)nCount * fRate);
 }
 #endif  // !MS2_GMS2
 

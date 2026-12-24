@@ -170,17 +170,56 @@ ReactorData::~ReactorData()
 // @0x14076ab40
 bool ReactorData::Load(TiXmlElement* pNode)
 {
+
+#ifdef MS2_GMS2
+    // Not exact: only the registers of the last Add differ.
+    struct H {
+        static __forceinline void ReadNames(TiXmlElement* pElement, const char* pszName, ATL::CAtlArray<CString>& names)
+        {
+            CString strNames;
+            if (XmlGetAttr(pElement, pszName, strNames) == 0)
+                Unk_SplitImplA(strNames, &names, ",");
+        }
+        static __forceinline void SplitIds(const CString& strIds, std::vector<unsigned>& ids, const char* pszDelim)
+        {
+            int nPos = 0;
+            CString strToken = strIds.Tokenize(pszDelim, nPos);
+            while (!strToken.IsEmpty())
+            {
+                ids.push_back((unsigned)atoi(strToken));
+                strToken = strIds.Tokenize(pszDelim, nPos);
+            }
+        }
+    };
+#endif  // MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pNode), "id", m_nId);
+#ifndef MS2_GMS2
     XmlTokenList(pNode, "createAnimation", m_createAnims);
     XmlTokenList(pNode, "reactAnimation", m_reactAnims);
+#else   // MS2_GMS2
+    H::ReadNames(pNode, "createAnimation", m_createAnims);
+    H::ReadNames(pNode, "reactAnimation", m_reactAnims);
+#endif  // !MS2_GMS2
     m_nReactTimeMSec = GetIntAttr(pNode, "reactTimeMSec", 15000);
     m_fReactDistance = GetFloatAttr(pNode, "reactDistance", 0);
+#ifndef MS2_GMS2
     std::vector<int> stateIds;
+#else   // MS2_GMS2
+    std::vector<unsigned> stateIds;
+#endif  // !MS2_GMS2
     CStringA strStates = Unk_ReadString((class Unk_XmlNode*)(pNode), "reactorStateList", CStringA(""));
+#ifndef MS2_GMS2
     XmlSplit(strStates, stateIds, ", []");
+#else   // MS2_GMS2
+    H::SplitIds(strStates, stateIds, ", []");
+#endif  // !MS2_GMS2
     m_strConnectedEffect = Unk_ReadString((class Unk_XmlNode*)(pNode), "connectedEffect", CStringA(""));
     m_nGameEventId = GetUIntAttr(pNode, "gameEventId", 0);
+#ifndef MS2_GMS2
     for (std::vector<int>::iterator it = stateIds.begin(); it != stateIds.end(); ++it)
+#else   // MS2_GMS2
+    for (std::vector<unsigned>::iterator it = stateIds.begin(); it != stateIds.end(); ++it)
+#endif  // !MS2_GMS2
     {
         int nStateId = *it;
         StatePtr state = CReactorDataTable::GetInstance()->GetStateData(nStateId);

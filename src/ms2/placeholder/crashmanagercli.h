@@ -11,11 +11,18 @@
 #include "ms2/placeholder/clockcriticalsection.h"
 
 class CrashManagerCli;
+#ifndef MS2_GMS2
 class CrashManagerCli : public CCrashManager, public TSingleton<CrashManagerCli>
+#else   // MS2_GMS2
+// The global client has one class only: CCrashManager is the singleton itself.
+class CrashManagerCli : public CCrashManager
+#endif  // !MS2_GMS2
 {
 public:
+#ifndef MS2_GMS2
     // @0x1414961b0
     CrashManagerCli() {}
+#endif  // !MS2_GMS2
     // implicit dtor @0x141497620 (the exe's stores no vftable pointers)
     void FUN_140a435a0();                                   // installs the crash handler (InitInstance)
     void SetCrashLogEntry(DWORD nId, CString strText);           // set the text of a crash-log entry
@@ -31,4 +38,14 @@ private:
 #endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CrashManagerCli, 0xd0);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CrashManagerCli, 0xd8);
+
+// The shared text asks for the instance under the Korean class name.
+template<> class TSingleton<CrashManagerCli> {
+public:
+    static CrashManagerCli* GetInstance() { return static_cast<CrashManagerCli*>(TSingleton<CCrashManager>::GetInstance()); }
+};
+#endif  // MS2_GMS2
 

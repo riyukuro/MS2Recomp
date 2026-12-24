@@ -22,8 +22,7 @@ class TiXmlElement;
 class CSurvivalLevelData : public CPtred
 {
 public:
-    CSurvivalLevelData(int nId, unsigned short nLevel, __int64 nReqExp, int nGrade)
-        : m_nId(nId), m_nLevel(nLevel), m_nReqExp(nReqExp), m_nGrade(nGrade) {}
+    CSurvivalLevelData() : m_nId(0), m_nLevel(0), m_nReqExp(0), m_nGrade(0) {}
 
     int m_nId;                          // +0x18 "id"
     unsigned short m_nLevel;            // +0x1c "level"
@@ -37,10 +36,11 @@ class CSurvivalLevelTable : public CPtred
 {
 public:
     typedef MS2SvrPtr<CSurvivalLevelData> DataPtr;
-    CSurvivalLevelTable() : m_nMaxLevel(0) {}
+    CSurvivalLevelTable() : m_nMaxLevel(0), m_62(0) {}
 
     ATL::CAtlMap<unsigned short, DataPtr> m_levels;   // +0x18
-    unsigned m_nMaxLevel;               // +0x60
+    unsigned short m_nMaxLevel;         // +0x60
+    unsigned short m_62;                // +0x62 set together with +0x60, no reader seen
 };
 MS2_CHECK_SIZE(CSurvivalLevelTable, 0x68);
 
@@ -63,8 +63,6 @@ public:
     struct Entry
     {
         Entry() : m_nKind(0), m_nId(0), m_nValue(0), m_nCount(0), m_nGender(2) {}
-        Entry(int nKind, unsigned nId, int nValue, int nCount, int nGender)
-            : m_nKind(nKind), m_nId(nId), m_nValue(nValue), m_nCount(nCount), m_nGender(nGender) {}
         int m_nKind;                    // +0x00 "type1", "type2"
         unsigned m_nId;                 // +0x04 "id1", "id2"
         int m_nValue;                   // +0x08 "value1", "value2": item rank or effect level
@@ -84,7 +82,6 @@ MS2_CHECK_SIZE(CSurvivalPassReward, 0x40);
 // An additional effect a pass gives from one level on.
 struct SurvivalPassEffect
 {
-    SurvivalPassEffect(unsigned nId, unsigned short nLevel) : m_nId(nId), m_nLevel(nLevel) {}
     unsigned m_nId;
     unsigned short m_nLevel;
 };
@@ -136,7 +133,7 @@ public:
     CStringA m_strImagePath;            // +0x20 "imagePath"
     CStringA m_strMainImagePath;        // +0x28 "mainImagePath"
     unsigned m_nEffectId;               // +0x30 "additionalEffectId"
-    int m_nEffectLevel;                 // +0x34 "additionalEffectLevel"
+    unsigned short m_nEffectLevel;      // +0x34 "additionalEffectLevel"
     int m_nValue1;                      // +0x38 "value1"
 };
 MS2_CHECK_SIZE(CSurvivalSkinData, 0x40);

@@ -77,6 +77,10 @@ public:
     int IsDisabled();                                // the slot is disabled
     int FUN_141761530(MS2Ptr<SkillData>* pOut);                      // the replacing skill (combo / change)
     int FUN_141761900();
+
+#ifdef MS2_GMS2
+    int IsSurvivalItem();                               // the item belongs to the survival mode
+#endif  // MS2_GMS2
     int FUN_141761990();                                // the slot is fixed or bound
     int HasKeyBinding();                                // the slot index has a key binding
     int IsInSkillSet();                                // the skill (or item) is in the active set

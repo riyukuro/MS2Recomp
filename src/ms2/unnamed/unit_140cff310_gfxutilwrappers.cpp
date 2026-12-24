@@ -191,6 +191,36 @@ template<class T> __declspec(noinline) MS2Ptr<T> Unk_CadNode::FUN_140bc74a0(cons
     }
     return MS2Ptr<T>(0);
 }
+// The six deep searches of the finder are the same template; they stand before their users like it.
+#define MS2_FINDER_DEEP(NAME, T)                                                                                    \
+    __declspec(noinline) MS2Ptr<T> Unk_Finder::NAME(const Scaleform::GFx::Value& root, const CString& strName)      \
+    {                                                                                                              \
+        MS2Ptr<ASDisplayObjectContainer> spObj = CreateDisplayObjectContainer(m_nMovieId, root);                    \
+        if (!spObj->HasMember("getChildByName"))                                                                    \
+            return MS2Ptr<T>(0);                                                                                   \
+        Scaleform::GFx::Value child = spObj->GetChildByName(strName);                                               \
+        if (child.IsObject())                                                                                      \
+            return Unk_ASCreate<T>(m_nMovieId, child);                                                             \
+        if (!spObj->HasMember("numChildren"))                                                                       \
+            return MS2Ptr<T>(0);                                                                                   \
+        int nCount = spObj->GetNumChildren();                                                                       \
+        for (int i = 0; i < nCount; i++)                                                                           \
+        {                                                                                                          \
+            Scaleform::GFx::Value sub = spObj->GetChildAt(i);                                                       \
+            if (!sub.IsObject())                                                                                   \
+                continue;                                                                                          \
+            MS2Ptr<T> spFound = NAME(sub, strName);                                                                \
+            if (spFound.get() != 0)                                                                                \
+                return spFound;                                                                                    \
+        }                                                                                                          \
+        return MS2Ptr<T>(0);                                                                                       \
+    }
+MS2_FINDER_DEEP(FUN_140d01e70, ASButton)
+MS2_FINDER_DEEP(FUN_140d02140, ASCheckBox)
+MS2_FINDER_DEEP(FUN_140d02410, ASDisplayObject)
+MS2_FINDER_DEEP(FUN_140d026e0, ASDisplayObjectContainer)
+MS2_FINDER_DEEP(FUN_140d029b0, ASLabel)
+MS2_FINDER_DEEP(FUN_140d02c80, ASTextField)
 #endif  // !MS2_GMS2
 
 void FUN_1422c6380(Scaleform::GFx::Value& v, int n);
@@ -731,6 +761,7 @@ MS2Ptr<ASTextField> Unk_Finder::FindTextField(const CString& strName)
 #pragma comment(linker, "/alternatename:??$FindTextField@VASUIComponent@@@Unk_CashChildFinder@@QEAA?AV?$MS2Ptr@VASUIComponent@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z=?FindTextField@Unk_Finder@@QEAA?AV?$MS2Ptr@VASTextField@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z")
 #endif
 
+#ifndef MS2_GMS2
 // The six deep searches: getChildByName on the root, else the same search in each child.
 #define MS2_FINDER_DEEP(VA, NAME, T, CREATE)                                                                       \
     /* @0x ## VA */                                                                                              \
@@ -769,6 +800,7 @@ MS2_FINDER_DEEP(140d026e0, FUN_140d026e0, ASDisplayObjectContainer, CreateDispla
 MS2_FINDER_DEEP(140d029b0, FUN_140d029b0, ASLabel, CreateASLabel)
 // @0x140d02c80
 MS2_FINDER_DEEP(140d02c80, FUN_140d02c80, ASTextField, FUN_1409b41a0)
+#endif  // !MS2_GMS2
 
 // ---- the inline handles of this unit ----
 

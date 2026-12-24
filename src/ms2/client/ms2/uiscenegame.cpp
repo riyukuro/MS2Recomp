@@ -129,7 +129,7 @@ CStringW GetStringCommonByKey(const CStringW& str);
 void FUN_1412751b0(const CStringW& str, int nFlags);
 void FUN_141b91b20(bool b);
 void SetNameTagMode(int n);
-class UIArcadeMainDialog   // C3: member view (real class not in this TU)
+class UIArcadeMainDialog /*GMS2 UIArcadeMainDialog : public UIDialog*/   // C3: member view (real class not in this TU)
 {
 public:
     void ClearScores();
@@ -140,6 +140,12 @@ class Unk_ClubManager* GetClubClientManager();   // C3: was GetClubClientManager
 UIRecallScrollNotifyDialog* GetRecallScrollNotifyDialog(int nUiId);
 template <class T> T* Unk_SSGGetDialog(int nUiId);
 class UIClosetDialog* GetClosetDialog();   // C3: was GetClosetDialog
+
+#ifdef MS2_GMS2
+// The finders of the windows that lose their contents when the player leaves the game, expanded in the image.
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_SSGGetDialog, T, int)
+MS2_GMS2_FIND_UI(UIClosetDialog*, Unk_FindCloset, UIClosetDialog, int)
+#endif  // MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -224,7 +230,11 @@ int UISceneGame::vfunc_49(int n)
     if (pDlg1 != 0) pDlg1->ClearTimes();
     Unk_GsDlg2* pDlg2 = (Unk_GsDlg2*)Unk_SSGGetDialog<UIArcadeMainDialog>(0x4efd);
     if (pDlg2 != 0) ((UIArcadeMainDialog*)(Unk_GsDlg2*)(pDlg2))->ClearScores();
+#ifndef MS2_GMS2
     Unk_GsDlg3* pDlg3 = ((class Unk_GsDlg3*)GetClosetDialog());
+#else   // MS2_GMS2
+    Unk_GsDlg3* pDlg3 = ((class Unk_GsDlg3*)Unk_FindCloset(20356));
+#endif  // !MS2_GMS2
     if (pDlg3 != 0) pDlg3->ResetTabs();
     return GetSceneId();
 }
@@ -249,6 +259,7 @@ extern CUserMail g_143ab2ee0;   // C3: was extern char DAT_143ab2ee0 (as scenest
 int UISceneGame::vfunc_13()
 {
     if (UISwfEntity::vfunc_13()) return 1;
+#ifndef MS2_GMS2
     if (((Unk_GsLogin*)FUN_14025e7c0())->IsKeyDown(0x1d, false, 0)) {
         if (((Unk_GsLogin*)FUN_14025e7c0())->WasKeyPressed(0x16, true, 0)) {
             if (((Unk_GsLogin*)FUN_14025e7c0())->IsKeyDown(0x38, true, 0)) {
@@ -271,6 +282,12 @@ int UISceneGame::vfunc_13()
         TakeScreenshotJpg(0, 0);
         return 1;
     }
+#else   // MS2_GMS2
+    if (((Unk_GsLogin*)FUN_14025e7c0())->IsActionKeyPressed(0x493ef, 0, 0)) {
+        TakeScreenshotJpg(0, 0);
+        return 1;
+    }
+#endif  // !MS2_GMS2
     return TSingleton<UITalkManager>::GetInstance()->FUN_141b20ac0();
 }
 MS2_REPLACE_METHOD(0x141ac7650, UISceneGame, vfunc_13, 467, 0xEE67B3FF);
@@ -345,6 +362,24 @@ MS2_REPLACE_METHOD(0x141ac78f0, UISceneGame, vfunc_56, 108, 0xF5771772);
 #include "ms2/placeholder/clientconstants.h"
 #include <NiDX9Renderer.h>   // NiDX9Renderer::SetDeviceLostHeld
 
+#ifdef MS2_GMS2
+// The setting of the current camera mode, expanded in the image (the null vector without a mode).
+inline float CameraMgr::FUN_140ad4b40()
+{
+    CCameraMode* pMode = *(CCameraMode**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->FUN_140ad4b30();
+    return 0;
+}
+inline efd::Point3 CameraMgr::FUN_140a17e10()
+{
+    CCameraMode* pMode = *(CCameraMode**)((char*)this + 0x120);
+    if (pMode != 0)
+        return pMode->FUN_1409f2540();
+    return efd::Point3::ZERO;
+}
+#endif  // MS2_GMS2
+
 class Unk_GsMode : public Unk_ActionKeyManager { };
 struct Unk_MiActionState* Unk_PlayerActionState(struct Unk_MiPlayer*);
 class Unk_GsPlayer                                      // the local player (slots used by the camera code)
@@ -393,6 +428,10 @@ MS2_CHECK_SIZE(Unk_GsMatrix3, 0x24);
 namespace efd { class Point3; class Matrix3; Point3 operator*(const Point3&, const Matrix3&); } typedef Vector3 (*Unk_PtMat3Mul)(Vector3*, Unk_GsMatrix3*);   // C3: was Vector3 FUN_1420834e0(Vector3* pPt, Unk_GsMatrix3* pMat) = efd::operator*(Point3, Matrix3), called through this view
 typedef UIMsg Unk_GsUIMsg;
 class UIDialog* FindDialog(int);   // C3: was FindDialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIDialog*, FindDialog, UIDialog, int)
+#endif  // MS2_GMS2
 
 // @0x141ac7da0
 MS2_EMIT_CRT_MEMMOVE_S();
@@ -455,7 +494,7 @@ int UISceneGameBeautyShop::vfunc_49(int n)
     SetDialogMode(0);
     if (!m_b8.IsEmpty()) {
         COutPacket pkt(static_cast<int>(SendOp::FunctionCube), 0);
-        pkt.WriteUInt8(7);
+        pkt.WriteUInt8(7 /*GMS2 6*/);
         pkt.WriteUnicodeStringA(m_b8);
         FUN_140710590(pkt);
         m_b8 = "";
@@ -984,6 +1023,79 @@ CMyCharacter* GetMyCharacter();
 class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
 class UIDPSDialog;
 template <class T> T* PCBaseDialog(int nId);
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uicutscenemovie.h"
+#include "ms2/client/ms2/uiguideeventarrow.h"
+#include "ms2/client/ms2/uiupperhuddialog.h"
+#include "ms2/client/ms2/gameoptioninterface.h"
+#include "ms2/placeholder/fishingmanager.h"
+#include "ms2/unnamed/unit_140ad1860.h"
+#include "ms2/placeholder/asbutton.h"
+UICutSceneMovie* FindCutSceneMovie(int nUiId);
+UIGuideEvent* FindGuideEvent(int nUiId);
+int FUN_141274ff0();
+int FUN_141275080();
+void CloseAllDialogs();
+MS2_GMS2_FIND_UI(UICutSceneMovie*, FindCutSceneMovie, UICutSceneMovie, int)
+MS2_GMS2_FIND_UI(UIGuideEvent*, FindGuideEvent, UIGuideEvent, int)
+template <class T> T* Unk_GsFindUI(eUIClassID nId);
+
+class Unk_HudButton : public ASButton
+{
+};
+
+__forceinline void UIUpperHudDialog::SetInputMode(int nMode)
+{
+    if (m_keyboardMode)
+        m_keyboardMode->vfunc_3(nMode);
+    if (m_mouseMode)
+        m_mouseMode->vfunc_4(nMode == 0);
+}
+
+// The mouse control switch: the controller and the hud button follow it.
+__forceinline void FUN_14125bd20(Unk_InterfaceFlag* p, bool b)
+{
+    p->m_b = b;
+    TSingleton<CMouseController>::GetInstance()->SetEnabled(b);
+    UIUpperHudDialog* pHud = Unk_GsFindUI<UIUpperHudDialog>((eUIClassID)20159);
+    if (pHud != 0)
+        pHud->SetInputMode(b == false);
+}
+
+// The Escape key in the game: the first thing that can be closed is closed, the game menu opens when nothing is left.
+__forceinline int CloseOnEscape()
+{
+    if (GetGFxManager()->CloseTooltips() != 0)
+        return 1;
+    UICutSceneMovie* pMovie = FindCutSceneMovie(20095);
+    if (pMovie != 0 && pMovie->FUN_1419102c0() != 0)
+        return 0;
+    UIGuideEvent* pGuide = FindGuideEvent(20051);
+    if (pGuide != 0 && pGuide->SkipTextTip() != 0)
+        return 1;
+    if (TSingleton<CUIService>::GetInstance()->IsTextFieldFocused() != 0)
+        return 0;
+    if (FUN_141274ff0() != 0)
+    {
+        if (*reinterpret_cast<unsigned char*>(reinterpret_cast<Unk_ChaosSettings*>(TSingleton<CGameOption>::GetInstance())->FUN_140e09150()) == 0)
+            return 0;
+        CloseAllDialogs();
+    }
+    else
+    {
+        if (TSingleton<CFishingManager>::GetInstance()->FUN_140954150() != 0)
+        {
+            TSingleton<CFishingManager>::GetInstance()->ToggleFishing(0);
+            return 1;
+        }
+        if (FUN_141275080() == 0)
+            return 0;
+        TSingleton<CUIService>::GetInstance()->ToggleDialog((eUIClassID)20001);
+    }
+    return 1;
+}
+#endif  // MS2_GMS2
 void* GetGFxLanguage();   // C3: was GetGFxLanguage
 void* GetScriptTable();   // C3: was GetScriptTable
 class CSoundService* GetSoundService();   // C3: was GetSoundService
@@ -1041,7 +1153,9 @@ UISceneGamePlay::UISceneGamePlay()
 {
     m_6c = 0x620001d;
     m_c8 = 0;
+#ifndef MS2_GMS2
     ((class NotifySystem*)FUN_140939a10())->RegisterNotify(L"NotifyChangeEnableFeature", Delegate<void(NotifyObject*)>(this, &UISceneGamePlay::OnNotifyChangeEnableFeature));
+#endif  // !MS2_GMS2
 }
 
 // @0x141ac9e80
@@ -1090,7 +1204,9 @@ int UISceneGamePlay::vfunc_49(int n)
 {
     UISceneEntity::vfunc_49(n);
     if (FUN_141acc6c0(n) != 0) {
+#ifndef MS2_GMS2
         if (((Unk_C2UiMgr*)(Unk_GsTutMgr*)(((class Unk_GsTutMgr*)GetUISwfEntityManager())))->FUN_1410af770()) GetGFxManager()->FUN_1422aed30(false);
+#endif  // !MS2_GMS2
         if (m_6c == 0x620001d) ((class Unk_GsUI*)TSingleton<CUIService>::GetInstance())->FUN_141adb4c0(0);
     } else {
         ((class Unk_GsUI*)TSingleton<CUIService>::GetInstance())->FUN_141ada610(m_6c);
@@ -1216,6 +1332,7 @@ MS2_REPLACE_METHOD(0x141aca840, UISceneGamePlay, FUN_141aca840, 42, 0x89200DCD);
 int UISceneGamePlay::HandleDebugHotkeys()
 {
     if (((CInputKeyHandler*)(Unk_GsLogin*)FUN_14025e7c0())->FUN_14116d7a0(0xf) != 0) return 0;
+#ifndef MS2_GMS2
     if (((Unk_GsLogin*)FUN_14025e7c0())->IsKeyDown(0x1d, 0, 0) != 0) {
         if (((Unk_GsLogin*)FUN_14025e7c0())->WasKeyPressed(0x3d, 0, 0) != 0) {
             int nMode = (FUN_140ae1c10() + 1) % 5;
@@ -1403,6 +1520,7 @@ int UISceneGamePlay::HandleDebugHotkeys()
         ((Unk_GsLogin*)FUN_14025e7c0())->SetDebugMode(!((Unk_GsLogin*)FUN_14025e7c0())->IsDebugMode());
         return 1;
     }
+#endif  // !MS2_GMS2
     if (((Unk_GsLogin*)FUN_14025e7c0())->IsActionKeyPressed(0x61a82, 0, 0)) {
         ((CKeyTable*)(Unk_GsHk*)(((class Unk_GsHk*)GetKeyTable())))->FUN_14142b300(0x61a82);
         return 1;
@@ -1514,7 +1632,7 @@ int UISceneGamePlay::HandleDebugHotkeys()
         return 1;
     }
     else if (((Unk_GsLogin*)FUN_14025e7c0())->IsEscapePressed()) {
-        return FUN_1418fcb70();
+        return FUN_1418fcb70 /*GMS2 CloseOnEscape*/();
     }
     else if (((Unk_GsLogin*)FUN_14025e7c0())->IsActionKeyPressed(0x61a91, 0, 0)) {
         ((CKeyTable*)(Unk_GsHk*)(((class Unk_GsHk*)GetKeyTable())))->FUN_14142b300(0x61a91);
@@ -1776,12 +1894,14 @@ MS2_REPLACE_METHOD(0x141acd730, UISceneGameScreenShot, vfunc_57, 24, 0xDE7FCC7E)
 int UISceneGameScreenShot::vfunc_13()
 {
     if (UISwfEntity::vfunc_13()) return 1;
+#ifndef MS2_GMS2
     if (((Unk_GsLogin*)FUN_14025e7c0())->IsKeyDown(0x1d, 0, 0) != 0) {
         if (((Unk_GsLogin*)FUN_14025e7c0())->WasKeyPressed(0x14, 1, 0) != 0) {
             SetSubSceneId(0x620001d);
             return 1;
         }
     }
+#endif  // !MS2_GMS2
     return 0;
 }
 MS2_REPLACE_METHOD(0x141acd750, UISceneGameScreenShot, vfunc_13, 121, 0x77A86C42);

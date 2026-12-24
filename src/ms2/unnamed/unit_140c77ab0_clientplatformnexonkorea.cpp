@@ -322,10 +322,12 @@ void CClientPlatformNexonKorea::vfunc_18(void* a1)
 // @0x140c78a00
 void CClientPlatformNexonKorea::vfunc_19(int a1, void* a2, void* a3)
 {
+#ifndef MS2_GMS2
     if (a1 == 1234) {
         if (CNXMan::GetInstance() != 0)
             CNXMan::GetInstance()->FUN_14160db40(a2, a3);
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x140c78a50

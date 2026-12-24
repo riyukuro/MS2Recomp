@@ -726,6 +726,7 @@ LRESULT CALLBACK Unk_WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
         break;
     case 0x281:
         return DefWindowProcA(hWnd, uMsg, wParam, 0);
+#ifndef MS2_GMS2
     case 0x100:
         if (wParam == 0x7b && (GetAsyncKeyState(0x11) & 0x8000) != 0 &&
             AfxMessageBox("Crash \xb8\xb8\xb5\xe9\xb1\xe2", 1, 0) == 1)
@@ -743,6 +744,7 @@ LRESULT CALLBACK Unk_WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
             }
         }
         break;
+#endif  // !MS2_GMS2
     case 0x101:
         if (wParam == 0x2c)
         {

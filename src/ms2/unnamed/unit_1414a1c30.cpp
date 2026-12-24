@@ -1286,9 +1286,9 @@ MS2_REPLACE(0x1414A3EB0, DestroyCostumeSetTable, 94, 0x994256D1);
 // @0x1414a3f10
 void DestroyCrashManagerCli()
 {
-    if (TSingleton<CrashManagerCli>::s_instance != 0) {
+    if (TSingleton<CrashManagerCli /*GMS2 CCrashManager*/>::s_instance != 0) {
         delete reinterpret_cast<Unk_SingletonObj*>(TSingleton<CrashManagerCli>::GetInstance());
-        TSingleton<CrashManagerCli>::s_instance = 0;
+        TSingleton<CrashManagerCli /*GMS2 CCrashManager*/>::s_instance = 0;
     }
 }
 MS2_REPLACE(0x1414A3F10, DestroyCrashManagerCli, 94, 0xF19B752C);

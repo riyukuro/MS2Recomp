@@ -39,7 +39,19 @@ static CString s_strSkill2 = "skill";
 static CString s_strStun2 = "stun";
 #include <egf/EntityID.h>   // B22: was class Unk_BuddyHandle (ctor 0x1401cd100 = egf::EntityID(efd::UInt64))
 static egf::EntityID s_dat_143acbc50(0);                                            // @0x1400e1640
+#ifndef MS2_GMS2
 class UISelectSuperWorldChatDialog { public: MS2Ptr<ASMultiSelectTileCacheList> FUN_140e8d030(const CString& strName, MS2Ptr<ASMultiSelectTileCacheList>& out); };   // C3: the tile-list binder (0x140e8d030, uisidepopuptalk_2.cpp)
+#else   // MS2_GMS2
+class UISelectSuperWorldChatDialog
+{
+public:
+    __forceinline MS2Ptr<ASMultiSelectTileCacheList> FUN_140e8d030(const CString& strName, MS2Ptr<ASMultiSelectTileCacheList>& out)
+    {
+        out = reinterpret_cast<UISwfEntity*>(this)->template GetChild<ASMultiSelectTileCacheList>(strName);
+        return out;
+    }
+};
+#endif  // !MS2_GMS2
 #include "ms2/placeholder/asevent.h"   // C3: ASListEvent (dtor 0x140f83bb0)
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
@@ -61,7 +73,7 @@ class Unk_SibArgs { };                     // an ItemFunctionArgs
 class Unk_SibItemData
 {
 public:
-    char m_pad_0[0x2b0];
+    char m_pad_0[0x2b0 /*GMS2 0x698*/];
     Unk_SibArgs m_args;                     // +0x2b0
     char m_pad_2b1[0x320 - 0x2b0 - 1];
     Unk_SibProps m_props;                   // +0x320

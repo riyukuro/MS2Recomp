@@ -165,7 +165,7 @@ void TradeSlot::PlayItemSound(MS2Ptr<CItem> spItem)
     {
         if (spItem.operator->()->GetData())
         {
-            TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), reinterpret_cast<CItemData*>(spItem.operator->()->GetData())->GetMaterialSoundName(), CString(""), 0, (class NiTransform *)(0), 1.0f, 0);
+            TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), reinterpret_cast<CItemData*>(spItem.operator->()->GetData())->GetMaterialSoundName /*GMS2 GetMaterialDropSoundName*/(), CString(""), 0, (class NiTransform *)(0), 1.0f, 0);
         }
     }
 }

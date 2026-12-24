@@ -40,7 +40,13 @@ template<> CameraMgr* TSingleton<CameraMgr>::GetInstance();   // actioncameramod
 class CameraMgr   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     int FUN_140a18070();
+#else   // MS2_GMS2
+    int FUN_140a18070() { return m_n1b0; }   // inline in the image
+    char m_unk_00[0x1b0];
+    int m_n1b0;
+#endif  // !MS2_GMS2
     bool GetSavedSetting(struct Unk_CameraSetting&);
     void FUN_140aed720(struct Unk_CameraSetting const&);
     void SetMode(int, int);

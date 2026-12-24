@@ -676,11 +676,11 @@ int UIHighlightGameMenu::FUN_140c234d0()
     if (pPc == 0)
         return false;
     int nMax = TSingleton<JobTable>::GetInstance()->GetJobRank(((PC*)pPc)->GetSubJob());
-    for (int i = 1; i <= nMax; i++)
+    for (int i = 1 /*GMS2 0*/; i <= nMax; i++)
     {
         if ((unsigned)((MyPC*)pPc)->GetRemainingSkillPoints(i) <= 0)
             continue;
-        if (i == 1)
+        if (i == 1 /*GMS2 0*/)
         {
             unsigned nNeed = ((CLua*)GetLuaClient())->CalcAvailableSkillPoint(pPc->vfunc_78());
             unsigned nUsed = ((JobSystem*)((PC*)pPc)->GetJobSystem())->GetUsedPoint(i);

@@ -138,6 +138,10 @@ void*GetGameRule();
 //
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 int GetItemRank(int nItemId);                                 // default rarity of an item
+
+#ifdef MS2_GMS2
+int IsEquipItemId(int nItemId);
+#endif  // MS2_GMS2
 __int64 GetServerTime();                                        // server time
 void FUN_140710590(COutPacket& packet);                         // send
 int PlaySystemSound(const CString& strName, const CString& strArg);  // play a system sound
@@ -304,10 +308,15 @@ int CManufactureManager::SendRequest4(unsigned __int64 nId, int nRecipeId, int* 
                 if (spIng.IsNull())
                     continue;
                 unsigned nItemId = reinterpret_cast<MaidIngredient*>(spIng.operator->())->GetItemId();
+#ifndef MS2_GMS2
                 MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
                 if (spItem == 0)
                     continue;
                 int nRarity = spItem->FUN_14053cbc0() ? spIng->m_nRarity : GetItemRank(nItemId);
+#else   // MS2_GMS2
+                // the item data is not asked: an unknown ingredient still counts as missing
+                int nRarity = IsEquipItemId(nItemId) ? spIng->m_nRarity : GetItemRank(nItemId);
+#endif  // !MS2_GMS2
                 unsigned nOwned = 0;
                 if (reinterpret_cast<MaidIngredient*>(spIng.operator->())->GetItemStringId() == 0)
                     nOwned = g_143ab2a90.FUN_140a5f180(nItemId, nRarity);

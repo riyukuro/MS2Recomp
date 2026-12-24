@@ -44,13 +44,20 @@ public:
     int m_nLose;                                                        // +0x2c
     int m_nMode;                                                        // +0x30
     int m_nUnk34;                                                       // +0x34
+#ifndef MS2_GMS2
     int m_nStartTime;                                                   // +0x38 match clock (0 = not started)
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CPvPInfo, 0x40);
 MS2_CHECK_OFFSET(CPvPInfo, m_nPoint, 0x18);
 MS2_CHECK_OFFSET(CPvPInfo, m_nKill, 0x24);
 MS2_CHECK_OFFSET(CPvPInfo, m_nMode, 0x30);
 MS2_CHECK_OFFSET(CPvPInfo, m_nStartTime, 0x38);
+
+#ifdef MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CPvPInfo, 0x38);
+MS2_GMS2_CHECK_OFFSET(CPvPInfo, m_nUnk34, 0x34);
+#endif  // MS2_GMS2
 
 // The two record blocks of the pvp observer popup (ui id 0x4e96; the block is read from a packet, see
 // client\ms2\triggerservice.cpp which holds the same layouts). The 32-bit wire values are zero-extended into the

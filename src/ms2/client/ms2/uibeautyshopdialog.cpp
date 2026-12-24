@@ -364,15 +364,15 @@ public:
 };
 struct Unk_BSConstants
 {
-    char m_pad_0[0x64b8];
+    char m_pad_0[0x64b8 /*GMS2 0x6ac0*/];
     Unk_BSConstI64 m_extendPrice;               // +0x64b8 merets per slot extension
-    char m_pad_6510[0x6518 - 0x6510];
+    char m_pad_6510[0x6518 /*GMS2 0x6b20*/ - 0x6510 /*GMS2 0x6b18*/];
     Unk_BSConstInt m_extendCount;               // +0x6518 slots per extension
     Unk_BSConstInt m_baseSlots;                 // +0x6570 free slots
     Unk_BSConstUInt m_maxExtend;                // +0x65c8 extra slots that can be bought
-    char m_pad_6620[0xccb0 - 0x6620];
+    char m_pad_6620[0xccb0 /*GMS2 0xcea0*/ - 0x6620 /*GMS2 0x6c28*/];
     Unk_StringOptionEntry m_hairGuide;                 // +0xccb0 the hair guide movie
-    char m_pad_cd08[0xcd10 - 0xcd08];
+    char m_pad_cd08[0xcd10 /*GMS2 0xcf00*/ - 0xcd08 /*GMS2 0xcef8*/];
     Unk_StringOptionEntry m_makeUpGuide;               // +0xcd10 the makeup guide movie
 };
 MS2_CHECK_OFFSET(Unk_BSConstants, m_hairGuide, 0xccb0);

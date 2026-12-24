@@ -31,8 +31,10 @@ static egf::EntityID s_pointer(0);
 // ---- unit-local placeholders (unrecovered helpers; promote to src/ms2/placeholder/ when shared) ----
 
 // This assignment COMDAT belongs to the earlier unit at 0x140ba7780.
+#ifndef MS2_GMS2
 template <> template <>
 MS2Ptr<AScript>& MS2Ptr<AScript>::operator=<ASGameEntity>(const MS2Ptr<ASGameEntity>&);
+#endif  // !MS2_GMS2
 
 MS2Ptr<ASGameEntity> CreateGameEntity(int n, const Scaleform::GFx::Value& v);    // new ASGameEntity(v, n)
 

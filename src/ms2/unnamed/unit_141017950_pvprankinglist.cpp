@@ -52,7 +52,14 @@
 // One row of the ranking (0x30 bytes; see uipvprankingdialog.cpp / uipvpresultdialog.cpp for the readers).
 struct Unk_PvpTimerItem
 {
+#ifndef MS2_GMS2
     Unk_PvpTimerItem(unsigned __int64 nCharId, const CStringW& strName, int nScore, int nKill, int nDeath, unsigned n1c);
+#else   // MS2_GMS2
+    Unk_PvpTimerItem(unsigned __int64 nCharId, const CStringW& strName, int nScore, int nKill, int nDeath)
+        : m_nCharId(nCharId), m_strName(strName), m_nScore(nScore), m_nKill(nKill), m_nDeath(nDeath), m_nDamage(0)
+    {
+    }
+#endif  // !MS2_GMS2
     ~Unk_PvpTimerItem();                                            // 0x14101a1b0
     void* FUN_14101a200(unsigned nFlags);                           // scalar deleting destructor
 
@@ -125,7 +132,11 @@ public:
     int GetRowCount();                                            // the row count
     Unk_PvpTimerItem* FUN_141017fb0(int nRank);                     // the row of a rank
     void FUN_141018010();                                           // sort the rows, rebuild the map
+#ifndef MS2_GMS2
     void FUN_141018260(unsigned __int64 nCharId, int nScore, int nKill, int nDeath, unsigned n1c);   // add / update a row
+#else   // MS2_GMS2
+    void FUN_141018260(unsigned __int64 nCharId, int nScore, int nKill, int nDeath);                  // add / update a row
+#endif  // !MS2_GMS2
     void FUN_141018540(unsigned __int64 nCharId, unsigned __int64 nDamage);                           // set the damage of a row
 
     ATL::CAtlMap<unsigned __int64, int> m_ranks;                    // +0x00
@@ -148,9 +159,15 @@ void Unk_PvpTimer::OnMessage(int nMessage, CInPacket& packet)
         int nScore = packet.ReadInt32();
         int nKill = packet.ReadInt32();
         int nDeath = packet.ReadInt32();
+#ifndef MS2_GMS2
         int n1c = packet.ReadInt32();
+#endif  // !MS2_GMS2
         int nFrom = FUN_141017f40(nCharId);
+#ifndef MS2_GMS2
         FUN_141018260(nCharId, nScore, nKill, nDeath, n1c);
+#else   // MS2_GMS2
+        FUN_141018260(nCharId, nScore, nKill, nDeath);
+#endif  // !MS2_GMS2
         int nTo = FUN_141017f40(nCharId);
         if (TSingleton<CUIService>::GetInstance()->IsDialogClosed((eUIClassID)0x4e9a) != 0)
             (((CUIService*)(TSingleton<CUIService>::GetInstance()))->OpenDialog((eUIClassID)(0x4e9a)));
@@ -160,7 +177,9 @@ void Unk_PvpTimer::OnMessage(int nMessage, CInPacket& packet)
         UIPvPResultDialog* pResult = FUN_141018a80(0x4e9b);
         if (pResult != 0)
         {
+#ifndef MS2_GMS2
             pResult->FUN_1413440a0();
+#endif  // !MS2_GMS2
             pResult->FUN_141343c10(nFrom, nTo);
         }
     }
@@ -168,7 +187,11 @@ void Unk_PvpTimer::OnMessage(int nMessage, CInPacket& packet)
     {
         Unk_PvpTimerItem* pFirst = FUN_141017fb0(1);
         if (pFirst != 0)
+#ifndef MS2_GMS2
             FUN_141018260(pFirst->m_nCharId, pFirst->m_nScore, pFirst->m_nKill, pFirst->m_nDeath, pFirst->m_n1c);
+#else   // MS2_GMS2
+            FUN_141018260(pFirst->m_nCharId, pFirst->m_nScore, pFirst->m_nKill, pFirst->m_nDeath);
+#endif  // !MS2_GMS2
         int nRank = packet.ReadInt32();
         if (TSingleton<CUIService>::GetInstance()->IsDialogClosed((eUIClassID)0x4e9b) != 0)
             (((CUIService*)(TSingleton<CUIService>::GetInstance()))->OpenDialog((eUIClassID)(0x4e9b)));
@@ -239,6 +262,7 @@ Unk_PvpTimerItem* Unk_PvpTimer::FUN_141017fb0(int nRank)
 // @0x141018010
 void Unk_PvpTimer::FUN_141018010()
 {
+#ifndef MS2_GMS2
     PC* pPC = (PC*)((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPC == 0)
         return;
@@ -246,6 +270,9 @@ void Unk_PvpTimer::FUN_141018010()
         std::sort(m_items.begin(), m_items.end(), FUN_141018720);
     else if (pPC->GetPvPInfo()->m_nMode == 5)
         std::sort(m_items.begin(), m_items.end(), FUN_141018870);
+#else   // MS2_GMS2
+    std::sort(m_items.begin(), m_items.end(), FUN_141018720);   // one order for every mode
+#endif  // !MS2_GMS2
     m_ranks.RemoveAll();
     for (size_t i = 0; i < m_items.size(); ++i)
     {
@@ -258,7 +285,11 @@ void Unk_PvpTimer::FUN_141018010()
 }
 
 // @0x141018260
+#ifndef MS2_GMS2
 void Unk_PvpTimer::FUN_141018260(unsigned __int64 nCharId, int nScore, int nKill, int nDeath, unsigned n1c)
+#else   // MS2_GMS2
+void Unk_PvpTimer::FUN_141018260(unsigned __int64 nCharId, int nScore, int nKill, int nDeath)
+#endif  // !MS2_GMS2
 {
     Unk_PvpTimerItem* pItem = 0;
     int nIndex = 0;
@@ -268,7 +299,9 @@ void Unk_PvpTimer::FUN_141018260(unsigned __int64 nCharId, int nScore, int nKill
         pItem->m_nScore = nScore;
         pItem->m_nKill = nKill;
         pItem->m_nDeath = nDeath;
+#ifndef MS2_GMS2
         pItem->m_n1c = n1c;
+#endif  // !MS2_GMS2
     }
     else
     {
@@ -276,7 +309,11 @@ void Unk_PvpTimer::FUN_141018260(unsigned __int64 nCharId, int nScore, int nKill
         PCBase* pPlayer = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1530(nCharId));
         if (pPlayer != 0)
             strName = pPlayer->vfunc_77();
+#ifndef MS2_GMS2
         pItem = new Unk_PvpTimerItem(nCharId, strName, nScore, nKill, nDeath, n1c);
+#else   // MS2_GMS2
+        pItem = new Unk_PvpTimerItem(nCharId, strName, nScore, nKill, nDeath);
+#endif  // !MS2_GMS2
         m_items.push_back(pItem);
     }
     for (size_t i = 0; i < m_items.size(); ++i)
@@ -306,7 +343,11 @@ void Unk_PvpTimer::FUN_141018540(unsigned __int64 nCharId, unsigned __int64 nDam
         PCBase* pPlayer = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1530(nCharId));
         if (pPlayer != 0)
             strName = pPlayer->vfunc_77();
+#ifndef MS2_GMS2
         pItem = new Unk_PvpTimerItem(nCharId, strName, 0, 0, 0, 0);
+#else   // MS2_GMS2
+        pItem = new Unk_PvpTimerItem(nCharId, strName, 0, 0, 0);
+#endif  // !MS2_GMS2
         pItem->m_nDamage = nDamage;
         m_items.push_back(pItem);
     }
@@ -396,12 +437,14 @@ UIPvPResultDialog* FUN_141018a80(int nClass)
 
 // ---- the row ----
 
+#ifndef MS2_GMS2
 // @0x14101a120
 Unk_PvpTimerItem::Unk_PvpTimerItem(unsigned __int64 nCharId, const CStringW& strName, int nScore, int nKill, int nDeath, unsigned n1c)
     : m_nCharId(nCharId), m_strName(strName), m_nScore(nScore), m_nKill(nKill), m_nDeath(nDeath), m_n1c(n1c), m_nDamage(0)
 {
 }
 
+#endif  // !MS2_GMS2
 // @0x14101a1b0
 Unk_PvpTimerItem::~Unk_PvpTimerItem()
 {

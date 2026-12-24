@@ -39,6 +39,10 @@
 #include "ms2/placeholder/ichromamanager.h"  // C3: ChromaSDK::GetChromaManager
 #include "ms2/commonfiles/os.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/steammanagercli_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees ----
 
 MS2InputService* FUN_140a58540();                       // TSingleton<MS2InputService>::GetInstance
@@ -692,6 +696,11 @@ void MS2InputService::DetectGamePad()
                         {
                             m_spGamePad = m_spXInputPad;
                             m_nPadKind = PADKIND_XINPUT;
+
+#ifdef MS2_GMS2
+                            if (CSteamManagerCli::GetInstance() != 0)
+                                m_nPadKind = (Unk_PadKind)CSteamManagerCli::GetPadKind();
+#endif  // MS2_GMS2
                             break;
                         }
                     }
@@ -795,12 +804,25 @@ Vector3 MS2InputService::GetLeftStickMoveDir()
         return DAT_143b01a60;
     float fX = (float)m_spGamePad->GetStickAxisValue(NiInputGamePad::NIGP_STICK_LEFT | NiInputGamePad::NIGP_STICK_AXIS_H);
     float fY = (float)m_spGamePad->GetStickAxisValue(NiInputGamePad::NIGP_STICK_LEFT | NiInputGamePad::NIGP_STICK_AXIS_V);
+#ifndef MS2_GMS2
     Vector3 kDir = DAT_143b01a60;
     if (fX != 0.0f || fY != 0.0f)
     {
         kDir.x = fX * -1.0f;
         kDir.y = fY * -1.0f;
     }
+#else   // MS2_GMS2
+    if (fX != 0.0f)
+        fX = -fX;
+    if (fY != 0.0f)
+        fY = -fY;
+    Vector3 kDir = DAT_143b01a60;
+    if (fX != 0.0f || fY != 0.0f)
+    {
+        kDir.x = fX;
+        kDir.y = fY;
+    }
+#endif  // !MS2_GMS2
     kDir.Unitize();
     return kDir;
 }

@@ -124,6 +124,8 @@ public:
             return MS2Ptr<T>(0);
         return reinterpret_cast<Unk_ReportScript*>(m_30.operator->())->GetChild<T>(name);
     }
+    // the same lookup for the call whose result is released in place
+    __forceinline MS2Ptr<class Unk_MmPanel> GetPanelHere(const CString& name);
 };
 #endif  // !MS2_GMS2
 // ---- unit-local views of exe objects ----
@@ -523,6 +525,10 @@ CStringW UIMinimapEntity::GetNpcTooltip(NpcDataCli* pNpc, const CStringW& strAli
 }
 MS2_REPLACE_METHOD(0x141a319f0, UIMinimapEntity, GetNpcTooltip, 648, 0xB42DAA1D);
 
+
+#ifdef MS2_GMS2
+inline int FUN_14074b070(CQuestData* pData) { return *reinterpret_cast<const int*>(reinterpret_cast<const char*>(pData) + 0x34); }
+#endif  // MS2_GMS2
 // @0x141a31c80
 bool UIMinimapEntity::ResolveQuestIcon(const Unk_QmNpcQuestState* pGuide, CString& strIcon, CString& strLayer)
 {
@@ -832,7 +838,7 @@ void UIMinimapEntityProxy::vfunc_5(MS2Ptr<CProxyGameObject> spProxy, CStringW& s
                         unsigned short nLevel = spNpc->GetLevel();
                         strText = FUN_14028dee0<CStringW, unsigned short>(0x71a, FUN_1401aa6a0(spNpc->GetId()), nLevel);
 #else   // MS2_GMS2
-                        strText = FUN_14028dee0<CStringW, unsigned int>(0x734, FUN_1401aa6a0(spNpc->GetId()), spNpc->GetLevel());
+                        strText = FUN_14028dee0<CStringW, unsigned short>(0x734, FUN_1401aa6a0(spNpc->GetId()), reinterpret_cast<const unsigned short&>(spNpc->m_nLevel));
 #endif  // !MS2_GMS2
                     }
                     CStringW strFrame(L"boss");
@@ -1958,7 +1964,7 @@ void UIMinimapDialog::AddNamedObject(MS2Ptr<CInteractObject> spObject)
     NamedMap::CPair* pPair = m_named.Lookup(spObject->GetName());
     if (pPair != 0)
         return;
-    EntityPtr spEntity = new UIMinimapEntity(6);
+    EntityPtr spEntity = new UIMinimapEntity(6 /*GMS2 7*/);
     UpdateNamed(spObject, spEntity);
     if (FUN_141a3e7d0(spEntity))
         m_named.SetAt(spObject->GetName(), spEntity);
@@ -2813,7 +2819,7 @@ void UIMinimapDialog::ShowPlayerMenu(float x, float y, unsigned __int64 nId)
     if (pMenu != 0) {
         ProxyPtr spProxy = WorldService::GetInstance()->FindProxyObjectByOwner((void*)nId);
         if (static_cast<CProxyGameObject*>(spProxy) != 0) {
-            Unk_PopupMenuInfo info(x, y, 3, 0x3f3fe, 1, CString(""), 0);
+            Unk_PopupMenuInfo info(x, y, 3, 0x3f3fe /*GMS2 0x1f3fe*/, 1, CString(""), 0);
             pMenu->FUN_141a7eb60(info, spProxy, 9);
         }
     }
@@ -3132,12 +3138,21 @@ void UIMinimapDialog::BuildTriggers()
         }
     }
     Unk_WsC_TagPtr second = ((class Unk_MmWorld*)WorldService::GetInstance())->FUN_141bd0420(0x4714f9ea);
+#ifndef MS2_GMS2
     if (static_cast<bool>(second.get()) && !second->IsEmpty()) {
         for (POSITION pos = second->GetHeadPosition(); pos != 0; second->GetNext(pos)) {
             efd::SmartPointer<egf::Entity> spObject = second->GetAt(pos);
             AddTrigger(spObject);
         }
     }
+#else   // MS2_GMS2
+    if (!static_cast<bool>(second.get()) || second->IsEmpty())
+        return;
+    for (POSITION pos = second->GetHeadPosition(); pos != 0; second->GetNext(pos)) {
+        efd::SmartPointer<egf::Entity> spObject = second->GetAt(pos);
+        AddTrigger(spObject);
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141a3ef80, UIMinimapDialog, BuildTriggers, 567, 0xD23B9533);
 
@@ -3176,6 +3191,7 @@ void UIMinimapDialog::BuildMapObjects()
 MS2_REPLACE_METHOD(0x141a3f1c0, UIMinimapDialog, BuildMapObjects, 927, 0x9CACB9AE);
 
 #ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<CProxyGameObject> >::GrowBuffer
 // MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<CProxyGameObject> >::Add/1
 #endif  // MS2_GMS2
 
@@ -3506,7 +3522,12 @@ void UIMinimapDialog::RefreshOtherPlayer(ProxyPtr spProxy, EntityPtr spEntity)
                 } else if (spPvP->IsMode3()) {
                     PC* pOther = reinterpret_cast<PC*>(WorldService::GetInstance()->FUN_141bd1530(reinterpret_cast<__int64>(spProxy->GetCharacterId())));
                     if (pOther != 0) {
+#ifndef MS2_GMS2
                         bVisible = pOther->GetPvPInfo()->GetPoint() == pPC->GetPvPInfo()->GetPoint();
+#else   // MS2_GMS2
+                        int nOtherPoint = pOther->GetPvPInfo()->GetPoint();
+                        bVisible = nOtherPoint == pPC->GetPvPInfo()->GetPoint();
+#endif  // !MS2_GMS2
                         if (bVisible) {
                             const CString& strTeam = spPvP->GetPoint() == 0xc9 ? s_strLayerRedTeam : s_strLayerBlueTeam;
                             spClip->vfunc_15(strTeam);
@@ -3598,12 +3619,12 @@ void UIMinimapDialog::UpdateNpc(ProxyPtr spProxy, EntityPtr spEntity)
         return;
     }
     MS2Ptr<NpcDataCli> spNpc = spProxy->GetNpcData();
+#ifndef MS2_GMS2
     if (spNpc == 0)
         return;
     spEntity->SetFromNpcData(spNpc);
     if (spEntity->m_visible)
         spEntity->m_visible = IsProxyVisible(spProxy);
-#ifndef MS2_GMS2
     if (spProxy->m_68 != 0) {
         bBoss = IsBossIcon(spEntity->m_icon);
         if (bBoss)
@@ -3620,10 +3641,16 @@ void UIMinimapDialog::UpdateNpc(ProxyPtr spProxy, EntityPtr spEntity)
     }
 #else   // MS2_GMS2
     // a dead boss shows the dead mark; a boss never gets the quest target mark
-    if (IsBossIcon(spEntity->m_icon)) {
-        if (spProxy->m_68 != 0)
+    bool bBoss = false;
+    if (spNpc != 0) {
+        spEntity->SetFromNpcData(spNpc);
+        if (spEntity->m_visible)
+            spEntity->m_visible = IsProxyVisible(spProxy);
+        bBoss = IsBossIcon(spEntity->m_icon);
+        if (bBoss && spProxy->m_68 != 0)
             spEntity->m_state = s_strDie;
-    } else if (CQuestNavigator::GetInstance()->HasMap(spProxy->GetTemplateId())) {
+    }
+    if (!bBoss && CQuestNavigator::GetInstance()->HasMap(spProxy->GetTemplateId())) {
         spEntity->m_icon = s_strQuestTargetMonster;
         spEntity->m_layer = s_strLayerNpc;
         spEntity->m_64 = true;
@@ -3822,6 +3849,25 @@ public:
 #endif  // !MS2_GMS2
 extern __int64 DAT_143ab2820;                                       // the own account id
 
+
+#ifdef MS2_GMS2
+class Unk_MmPanel : public ASGameEntity {};
+template <> __forceinline MS2Ptr<Unk_MmPanel>::~MS2Ptr()
+{
+    if (m_p) {
+        ReleaseImpl(0);
+        m_p = 0;
+    }
+}
+__forceinline MS2Ptr<Unk_MmPanel> Unk_ReportDialogAccess::GetPanelHere(const CString& name)
+{
+    typedef MS2Ptr<ASGameEntity> (Unk_ReportScript::*ChildFn)(const CString&);
+    typedef MS2Ptr<Unk_MmPanel> (Unk_ReportScript::*PanelFn)(const CString&);
+    if (m_30 == NULL)
+        return MS2Ptr<Unk_MmPanel>(0);
+    return (reinterpret_cast<Unk_ReportScript*>(m_30.operator->())->*reinterpret_cast<PanelFn>(static_cast<ChildFn>(&Unk_ReportScript::GetChild<ASGameEntity>)))(name);
+}
+#endif  // MS2_GMS2
 // @0x141a3c150
 void UIMinimapDialog::BuildUIData()
 {
@@ -3847,7 +3893,11 @@ void UIMinimapDialog::BuildUIData()
     __int64 nOwner = ((class CubeMapInformationService*)(class Unk_MmHome*)(((class Unk_MmHome*)Unk_AkoHouseSvc::GetInstance())))->FUN_1410c3180();
     if (nOwner != 0 && nOwner != DAT_143ab2820)
         bReport = true;
+#ifndef MS2_GMS2
     m_maxPanel = reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetChild<ASGameEntity>("m_maxpanel");
+#else   // MS2_GMS2
+    m_maxPanel = reinterpret_cast<const MS2Ptr<ASGameEntity>&>(static_cast<const MS2Ptr<Unk_MmPanel>&>(reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetPanelHere("m_maxpanel")));
+#endif  // !MS2_GMS2
     MS2Ptr<AScript> spData = m_data;
     if (spData == 0)
         spData.AssignRaw(new AScript(2));
@@ -3948,7 +3998,7 @@ void UIMinimapDialog::AddProxy(ProxyPtr spProxy)
         UpdateOtherPlayer(spProxy, spEntity);
     } else if (spProxy->FUN_1416c2090()) {
         spEntity.AssignRaw(new UIMinimapEntityProxy(spProxy->m_proxyId, 2));
-        if (MS2Ptr<CNpcData> spNpc = spProxy->GetNpcData()) {
+        if (MS2Ptr<CNpcData /*GMS2 NpcDataCli*/> spNpc = spProxy->GetNpcData()) {
             spEntity->m_text = spProxy->GetName();
             spEntity->m_position = reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(spProxy->GetPosition()));
             UpdateNpc(spProxy, spEntity);

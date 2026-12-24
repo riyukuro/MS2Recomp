@@ -67,6 +67,7 @@
 #ifdef MS2_GMS2
 #include "ms2/placeholder/clientconstants.h"
 #include "ms2/placeholder/cgloabalfactor.h"
+#include "ms2/commonfiles/skilloverlapcompare.h"   // SkillData, SkillDataTable
 #endif  // MS2_GMS2
 
 class Unk_ItemEquipData : public CItemData
@@ -637,12 +638,20 @@ int CItem::FUN_140525e50(int nGender, int nCategory)
 MS2_REPLACE_METHOD(0x140525E50, CItem, FUN_140525e50, 86, 0xCD65FAD7);
 
 #ifdef MS2_GMS2
-// @gms 0x1403388e0 ?HasModelFor@CItem@@QEAAHHH@Z
-int CItem::HasModelFor(int nGender, int nCategory)
+// @gms 0x140338b10 ?IsSurvivalItem@CItem@@QEAAHXZ
+int CItem::IsSurvivalItem()
 {
     if (m_spData.get() == 0)
         return 0;
-    return m_spData->FUN_14053cae0(nGender, nCategory);
+    return m_spData->IsSurvivalItem();
+}
+
+// @gms 0x1403388e0 ?HasModelFor@CItem@@QEAAHHH@Z
+int CItem::HasModelFor(int nGender, int nCategory)
+{
+    if (m_spData.get() != 0)
+        return m_spData->FUN_14053cae0(nGender, nCategory);
+    return 0;
 }
 #endif  // MS2_GMS2
 
@@ -2526,6 +2535,51 @@ CString CItem::FUN_140529f60(int nA, int nB, int nC, unsigned nD)
 }
 MS2_REPLACE_METHOD(0x140529F60, CItem, FUN_140529f60, 97, 0xF4F758D0);
 
+#ifdef MS2_GMS2
+// @gms 0x140339d50 ?GetOriginId@CItem@@QEAAHXZ
+int CItem::GetOriginId()
+{
+    return m_spData.get() != 0 ? m_spData->model.originID : 0;
+}
+
+// @gms 0x1403390d0 ?GetSkillMainType@CItem@@QEAAHXZ
+int CItem::GetSkillMainType()
+{
+    if (m_spData->FUN_140343ca0())
+        return 3;
+    MS2Ptr<SkillData> spSkill = SkillDataTable::GetSkillData(m_spData.get() != 0 ? m_spData->GetSkillId() : 0);
+    if (spSkill == 0)
+        return 4;
+    return spSkill->m_basic.m_kinds.m_eMainType;
+}
+
+// @gms 0x14033aa40 ?GetBlackMarketCategory@CItem@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString CItem::GetBlackMarketCategory()
+{
+    if (m_spData.get() == 0)
+        return "";
+    return m_spData->property.blackMarketCategory;
+}
+
+// @gms 0x1403380d0 ?IsSkinOfGroup3@CItem@@QEAAHXZ
+int CItem::IsSkinOfGroup3()
+{
+    return m_spData.get() != 0 && m_spData->FUN_140344970() && m_spData->property.skin != 0;
+}
+
+// @gms 0x140337de0 ?IsShopMusicScore@CItem@@QEAAHXZ
+int CItem::IsShopMusicScore()
+{
+    return m_spData->IsScoreItem() && m_spData->musicScore.isCustomNote == false;
+}
+
+// @gms 0x140339f60 ?IsNotCustomNote@CItem@@QEAAHXZ
+int CItem::IsNotCustomNote()
+{
+    return !(m_spData->IsScoreItem() && m_spData->musicScore.isCustomNote == true);
+}
+#endif  // MS2_GMS2
+
 // @0x14052a060
 #ifndef MS2_GMS2
 int CItem::FUN_14052a060()
@@ -3431,7 +3485,11 @@ bool /*GMS2 int*/ CItem::FUN_140523c40(int nItemId, int nRarity, int nStatusArg)
     FUN_140526bf0(nRarity);
 #endif  // !MS2_GMS2
     reinterpret_cast<Unk_PayloadPtr<CItemExtraData>&>(m_spProxy) = m_spData->CreateExtraData();
-    m_spStatus.AssignRaw(new CItemStatus(nItemId, GetRarity() /*GMS2 nRarity*/, nStatusArg));
+#ifndef MS2_GMS2
+    m_spStatus.AssignRaw(new CItemStatus(nItemId, GetRarity(), nStatusArg));
+#else   // MS2_GMS2
+    m_spStatus.AssignRaw(new CItemStatus(nItemId, nRarity, nStatusArg));
+#endif  // !MS2_GMS2
     if (HasCubeTextureMesh() != 0 || FUN_140526010() != 0)
         m_spUgc.AssignRaw(new CItemUgc);
     if (IsGem() != 0)
@@ -3712,6 +3770,31 @@ CItemBreakIngredientTable::IngredientPtr CItemBreakIngredientTable::GetIngredien
     return spResult;
 }
 MS2_REPLACE_METHOD(0x14052E810, CItemBreakIngredientTable, GetIngredients, 493, 0x57327929);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/setitemtable.h"
+
+// The sets an item belongs to are ids in its row (KMS asks the set table).
+int Unk_GmsItemData::HasSetItem() const
+{
+    return ((const CItemData*)this)->property.array130.GetCount() != 0;
+}
+
+int Unk_GmsItemSet::HasSetItem()
+{
+    CItemData* pData = ((CItem*)this)->GetData();
+    return pData != 0 ? gms2_HasSetItem(pData) : 0;
+}
+
+void Unk_GmsItemSetIds::GetSetItemIds(ATL::CAtlArray<int>& sets)
+{
+    CItemData* pData = ((CItem*)this)->GetData();
+    if (pData == 0)
+        return;
+    for (unsigned i = 0; i < pData->property.array130.GetCount(); i++)
+        sets.Add(pData->property.array130[i]);
+}
+#endif  // MS2_GMS2
 
 // ---- w101 batch 11: MS2Ptr glue instances
 template class MS2Ptr<CItemCoupleInfo>;

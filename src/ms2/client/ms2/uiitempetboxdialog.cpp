@@ -78,7 +78,7 @@ public:
 };
 // the obtained items (std::vector<ItemEntity>) and the "binding" strings (std::vector<CString>)
 #define PETBOX_ITEMS (m_result)
-#define PETBOX_ATTR(p) reinterpret_cast<Unk_PetBoxAttr*>(reinterpret_cast<char*>((p).operator->()) + 0x320)
+#define PETBOX_ATTR(p) reinterpret_cast<Unk_PetBoxAttr*>(reinterpret_cast<char*>((p).operator->()) + 0x320 /*GMS2 0x708*/)
 #define PETBOX_BINDS (m_slotBinds)
 // the item record's attribute table (+0x320) and job table (+0x138)
 class Unk_PetBoxAttr : public CXmlData
@@ -97,10 +97,29 @@ class Unk_ModelViewCamera   // uimodelview.h's camera preset (0x30), unit-local 
 { public:
     Unk_ModelViewCamera(); void ApplyRideeCamera();
     NiPoint3 eye, target;
+#ifndef MS2_GMS2
     float f18, f1c, f20;
     int n24, n28, n2c;
+#else   // MS2_GMS2
+    float f18, f1c, f20, f24;
+    int n28, n2c;
+#endif  // !MS2_GMS2
 };
 typedef Unk_ModelViewCamera Unk_PetBoxCameraData; MS2_CHECK_SIZE(Unk_ModelViewCamera, 0x30);
+
+#ifdef MS2_GMS2
+// The camera preset is set up in place in the global client.
+__forceinline Unk_ModelViewCamera::Unk_ModelViewCamera()
+    : eye(NiPoint3::ZERO), target(NiPoint3::ZERO)
+{
+    f18 = 0.0f;
+    f1c = 0.0f;
+    f20 = 0.0f;
+    f24 = 0.0f;
+    n28 = 1;
+    n2c = 0;
+}
+#endif  // MS2_GMS2
 class Unk_PetBoxActor
 {
 public:
@@ -461,7 +480,7 @@ bool UIItemPetBoxDialog::InitItemData()
         MS2Ptr<CItemData> idata = FUN_14053f870(d->vfunc_o18_0());
         if (idata == 0)
             continue;
-        if (!reinterpret_cast<ItemLimit*>(reinterpret_cast<char*>(idata.operator->()) + 0x138)->IsJobRecommended(self->GetJobGroupId()))
+        if (!reinterpret_cast<ItemLimit*>(reinterpret_cast<char*>(idata.operator->()) + 0x138 /*GMS2 0x1c8*/)->IsJobRecommended(self->GetJobGroupId()))
             continue;
         if (static_cast<Unk_PetBoxData*>(idata.operator->())->IsGenderAllowed(self->GetGender()) == 0)
             continue;

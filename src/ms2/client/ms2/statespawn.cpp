@@ -30,7 +30,7 @@ bool IsNearlyEqual(float a, float b);                                      // ap
 // The mount's proxy handle (PCBase +0xd50, returned by value) and the entry it resolves to (the spawn effect path at +0x550).
 struct Unk_SpawnEntry
 {
-    char m_pad_00[0x550];
+    char m_pad_00[0x550 /*GMS2 0x170*/];
     CString m_strEffect;                                                   // +0x550
 };
 class Unk_SpawnMount : public PCBase

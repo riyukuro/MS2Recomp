@@ -148,7 +148,6 @@
 140205dd0	14020e820	1.00	1	e0	??1CClubMember@@UEAA@XZ
 140205f20	14020e950	1.00	1	1c0	?CopyFrom@CClubMember@@QEAAXPEAV1@@Z
 14020f450	14021da00	1.00	2	480	??$_Insert_at@AEAU?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@std@@PEAU?$_Tree_node@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@IUCommonEnumNoCaseLess@@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@std@@@std@@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@std@@PEAX@1@AEAU?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@1@1@Z
-140210860	140221fc0	1.00	1	2520	?clear@?$_Tree@V?$_Tmap_traits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@IUCommonEnumNoCaseLess@@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@I@std@@@std@@$0A@@std@@@std@@QEAAXXZ
 1402110e0	140222c60	1.00	1	100	?FUN_140222c60@@YA_NI@Z
 140211fa0	140223fe0	0.83	6	3f0	?Find@TextFilterUnit@@QEAA_NAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H_NPEAH2PEAV23@@Z
 1402121a0	140224170	1.00	1	3f0	?Clear@TextFilterUnit@@QEAAXXZ
@@ -242,7 +241,6 @@
 140348e90	140558cc0	1.00	1	610	?FindPaletteColor@CItemDataTable@@QEAA?AV?$MS2Ptr@VItemColorEx@@@@HAEBH@Z
 14034ce70	140543940	1.00	1	2510	??0ItemColorEx@@QEAA@AEBH@Z
 14035e490	140584ff0	1.00	1	d70	?GetCreateItems@CItemDefaultData@@SAXPEAVTCreateCharInfo@@AEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@Z
-14035f150	140586e50	1.00	1	370	??0DefaultItemData@@QEAA@HH@Z
 1403607f0	14058c870	1.00	1	170	?FUN_14058c870@CItemEnchantInfo@@QEAAXXZ
 140364a50	140597430	1.00	1	430	?HasRow@CItemExtractionTable@@QEAAHI@Z
 140371e50	1405b5e40	1.00	1	f0	?Write@Unk_LapenUnequip@@QEBAXPEAVCOutputStream@@@Z
@@ -433,7 +431,6 @@
 140969e60	1411a49a0	1.00	1	1c0	?FUN_1411a49a0@@YAXV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 14096c7b0	1411a7760	1.00	1	160	?GetGroupEffects@CEffectService@@QEAAXIAEAV?$CAtlArray@V?$SmartPointer@VCEffect@@@efd@@V?$CElementTraits@V?$SmartPointer@VCEffect@@@efd@@@ATL@@@ATL@@@Z
 140970de0	1411b8570	1.00	3	9e0	??0Unk_SkipCheck@@QEAA@XZ
-1409715b0	1411b8d20	1.00	1	7a0	?LoadLimitCount@EffectSkipMgr@@QEAA_NXZ
 14097a1e0	1411cdd90	1.00	1	220	?FUN_1411cdd90@CEntityVibrator@@QEAAXXZ
 14097dc70	1411d6fb0	1.00	1	930	??4BlockIdentification@egf@@QEAAAEAV01@AEBV01@@Z
 14097f250	1411dc500	1.00	1	320	?FUN_1411dc500@CEquipItem@@QEAAHPEAX@Z

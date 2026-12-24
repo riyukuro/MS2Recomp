@@ -29,6 +29,7 @@ public:
     // 0x141754580: the cached shape of a skill attribute (rebuilt when the shape kind changed). `this` is used.
     CollisionPtr GetCached(Unk_SkillSrc* pSrc, int nLevel, int nIndex, void* pUnused, float fZOffset);
     void Tick();                                        // 0x141755010: draws the active shapes, drops the expired ones
+#ifndef MS2_GMS2
     // 0x1417551b0 / 0x141755670: build an uncached shape (`this` unused).
     CollisionPtr Create(Unk_SkillSrc* pSrc, int nLevel, int nIndex, void* pUnused, float fZOffset);
     CollisionPtr CreateFromInfo(Unk_ColInfo* pInfo, float fZOffset);
@@ -38,11 +39,18 @@ public:
     CollisionPtr Get(__int64 nHandle);                  // 0x141755c50
     // 0x141755cd0: shows the skill's shape at a position / direction (`this` unused).
     void Show(PCBase* pActor, MS2Ptr<AdditionalLevelData> spSkill, const Vector3& kPos, const Vector3& kDir);
+#endif  // !MS2_GMS2
 
     MS2_LAYOUT_FRIEND;
     CacheMap m_mapCache;                                // +0x08
+#ifndef MS2_GMS2
     ActiveMap m_mapActive;                              // +0x38
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CSkillCollisionManager, 0x80);
 MS2_CHECK_OFFSET(CSkillCollisionManager, m_mapCache, 0x08);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CSkillCollisionManager, m_mapActive, 0x38);
+#else   // MS2_GMS2
+MS2_GMS2_CHECK_SIZE(CSkillCollisionManager, 0x38);   // no list of active shapes
+#endif  // !MS2_GMS2

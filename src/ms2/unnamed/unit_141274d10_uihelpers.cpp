@@ -957,6 +957,31 @@ void AppendConsoleLine(MS2Ptr<Unk_GdTextArea> console, int nColor, const wchar_t
 }
 MS2_REPLACE(0x141276880, AppendConsoleLine, 246, 0x4A32C7FC);
 
+#ifdef MS2_GMS2
+// Lists the items of a drop in the developer output: a line per item with its id and name, or a red line when
+// the item has no data.
+// @gms 0x1409daf90 ?AppendConsoleDrops@@YAXV?$MS2Ptr@VUnk_GdTextArea@@@@AEBV?$CAtlArray@HV?$CElementTraits@H@ATL@@@ATL@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@3@H@Z
+void AppendConsoleDrops(MS2Ptr<Unk_GdTextArea> console, const ATL::CAtlArray<int>& items, const CStringW& strPrefix,
+                        int nColor)
+{
+    if (items.GetCount() == 0)
+        return;
+    AppendConsoleSeparator(console);
+    for (size_t i = 0; i < items.GetCount(); ++i) {
+        int nItemId = items[i];
+        MS2Ptr<CItemData> spItem(nItemId);
+        if (spItem == 0) {
+            AppendConsoleLine(console, 0xff0000,
+                              L"Drop: %s\uc544\uc774\ud15c[%d] xml\ud30c\uc77c\uc774 \uc874\uc7ac\ud558\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.",
+                              (const wchar_t*)strPrefix, nItemId);
+        } else {
+            AppendConsoleLine(console, nColor, L"Drop: %s\uc544\uc774\ud15c[%d][%s] \ub4dc\ub78d.", (const wchar_t*)strPrefix,
+                              nItemId, (const wchar_t*)TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId));
+        }
+    }
+}
+#endif  // MS2_GMS2
+
 // ---- filters ----------------------------------------------------------------------------------------------------------
 #ifndef MS2_GMS2
 class UITalkCinematic : public UISwfEntity { };

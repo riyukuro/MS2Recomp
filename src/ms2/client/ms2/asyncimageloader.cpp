@@ -42,6 +42,10 @@
 #include "ms2/scaleform/include/render/d3d9_texture.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees and data (bound to the exe by their FUN_<va> / DAT_<va> names) ----
 extern const NiPixelFormat DAT_1439fb040;                         // RGBA32
 extern NiTexture::FormatPrefs DAT_1439fc800;                // the format preferences of the placeholder image

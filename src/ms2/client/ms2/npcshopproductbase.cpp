@@ -20,6 +20,10 @@
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 #include "ms2/ms2format.h"   // C3: StringFormat<CStringW> (0x1401e8510)
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/meratmarketbasketinfo.h"
+#endif  // MS2_GMS2
+
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 
 class Unk_ItemEquipData : public CItemData { };                 // CItem::FUN_140527840's record (item.cpp)
@@ -41,11 +45,11 @@ extern Unk_Inventory g_143ab2a90;                               // the player in
 // The merat product record: two ints written by CNpcShopMeratItemCli::vfunc_2.
 struct Unk_ProdPremium
 {
-    char m_pad_00[0x1c8];
+    char m_pad_00[0x1c8 /*GMS2 0x160*/];
     int m_1c8;                                                  // +0x1c8
     int m_1cc;                                                  // +0x1cc
 };
-MS2_CHECK_OFFSET(Unk_ProdPremium, m_1cc, 0x1cc);
+MS2_CHECK_OFFSET(Unk_ProdPremium, m_1cc, 0x1cc /*GMS2 0x164*/);
 
 // Two copies of the sort-type name table (as header_statics_a.h's s_strSortTypeNames; raw CString[7] arrays: their atexit
 // thunks 0x142ca5690/0x142ca56c0 run the eh vector destructor iterator directly), constructed by the .text$di initializers.

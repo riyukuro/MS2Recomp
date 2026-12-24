@@ -150,30 +150,13 @@ template <class M, class K> __forceinline char* MapAtMoved(void* pMap, void* pKe
 template <class M, class K> __forceinline char* MapSet(void* pMap, void* pKey) { return (char*)&((M*)pMap)->try_emplace(*(const K*)pKey).first->second; }
 template <class M, class K> __forceinline char* MapSetMoved(void* pMap, void* pKey) { return (char*)&((M*)pMap)->try_emplace(std::move(*(K*)pKey)).first->second; }
 typedef efd::map<egf::EntityID, efd::SmartPointer<egfPhysX::EntityActorData> > CMISEMap_EntityID_Actor;
-template <> template <> __forceinline CMISEMap_int_KindA::_Pairib CMISEMap_int_KindA::_Try_emplace<int>(int&& key)
-{
-    iterator it = lower_bound(key);
-    if (it == end() || _Getcomp()(key, _Key(it._Ptr)))
-        return _Pairib(emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(std::forward<int>(key)), std::forward_as_tuple()), true);
-    return _Pairib(it, false);
-}
-template <> __forceinline Unk_CMISKindA& CMISEMap_int_KindA::operator[](int&& key) { return _Try_emplace(std::move(key)).first->second; }
-template <> template <> __forceinline CMISEMap_EntityID_Actor::_Pairib CMISEMap_EntityID_Actor::_Try_emplace<const egf::EntityID&>(const egf::EntityID& key)
-{
-    iterator it = lower_bound(key);
-    if (it == end() || _Getcomp()(key, _Key(it._Ptr)))
-        return _Pairib(emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(key), std::forward_as_tuple()), true);
-    return _Pairib(it, false);
-}
-template <> __forceinline efd::SmartPointer<egfPhysX::EntityActorData>& CMISEMap_EntityID_Actor::operator[](const egf::EntityID& key) { return _Try_emplace(key).first->second; }
-template <> template <> __forceinline CMISMap_int_MS2Ptr_UICubeUGCHead::_Pairib CMISMap_int_MS2Ptr_UICubeUGCHead::_Try_emplace<const int&>(const int& key)
-{
-    iterator it = lower_bound(key);
-    if (it == end() || _Getcomp()(key, _Key(it._Ptr)))
-        return _Pairib(emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(key), std::forward_as_tuple()), true);
-    return _Pairib(it, false);
-}
-template <> __declspec(noinline) MS2Ptr<UICubeUGCHead>& CMISMap_int_MS2Ptr_UICubeUGCHead::operator[](const int& key) { return _Try_emplace(key).first->second; }
+// MS2_GMS2_LIB forceinline std::map<int, Unk_CMISKindA, std::less<int>, efd::CustomAllocator<std::pair<const int, Unk_CMISKindA> > >::_Try_emplace<int>
+// MS2_GMS2_LIB forceinline std::map<int, Unk_CMISKindA, std::less<int>, efd::CustomAllocator<std::pair<const int, Unk_CMISKindA> > >::operator[]/&&
+// MS2_GMS2_LIB forceinline std::map<egf::EntityID, efd::SmartPointer<egfPhysX::EntityActorData>, std::less<egf::EntityID>, efd::CustomAllocator<std::pair<const egf::EntityID, efd::SmartPointer<egfPhysX::EntityActorData>> > >::_Try_emplace<const egf::EntityID&>
+// MS2_GMS2_LIB forceinline std::map<egf::EntityID, efd::SmartPointer<egfPhysX::EntityActorData>, std::less<egf::EntityID>, efd::CustomAllocator<std::pair<const egf::EntityID, efd::SmartPointer<egfPhysX::EntityActorData>> > >::try_emplace<>/2:const
+// MS2_GMS2_LIB forceinline std::map<egf::EntityID, efd::SmartPointer<egfPhysX::EntityActorData>, std::less<egf::EntityID>, efd::CustomAllocator<std::pair<const egf::EntityID, efd::SmartPointer<egfPhysX::EntityActorData>> > >::operator[]/1:const
+// MS2_GMS2_LIB forceinline std::map<int, MS2Ptr<UICubeUGCHead>, std::less<int>, std::allocator<std::pair<const int, MS2Ptr<UICubeUGCHead>> > >::_Try_emplace<const int&>
+// MS2_GMS2_LIB noinline std::map<int, MS2Ptr<UICubeUGCHead>, std::less<int>, std::allocator<std::pair<const int, MS2Ptr<UICubeUGCHead>> > >::operator[]/1:const
 // the same lookup where GMS2 expands it
 __forceinline char* MapAtHead(void* pMap, void* pKey) { return (char*)&(*(CMISMap_int_MS2Ptr_UICubeUGCHead*)pMap).try_emplace(*(const int*)pKey).first->second; }
 // the same for the other maps: MapIn stands where GMS2 expands the lookup of a map it calls elsewhere
@@ -1686,6 +1669,17 @@ int CubeMapInformationService::TryGetHouseMarkPosition(int nKey, Vector3* pOut)
 }
 
 #ifdef MS2_GMS2
+// The house mark of one plot.
+// @gms 0x14093b7e0 ?TryGetSalesInfo@CubeMapInformationService@@QEAAHHAEAV?$MS2Ptr@VSalesInfo@@@@@Z
+int CubeMapInformationService::TryGetSalesInfo(int nKey, MS2Ptr<SalesInfo>& out)
+{
+    CMISMap_int_MS2Ptr_SalesInfo& infos = *reinterpret_cast<CMISMap_int_MS2Ptr_SalesInfo*>(&f238);
+    if (infos.find(nKey) == infos.end())
+        return 0;
+    out = infos[nKey];
+    return 1;
+}
+
 // The house marks of one kind.
 // @gms 0x14093b860 ?GetSalesInfos@CubeMapInformationService@@QEAAXHAEAV?$vector@V?$MS2Ptr@VSalesInfo@@@@V?$allocator@V?$MS2Ptr@VSalesInfo@@@@@std@@@std@@@Z
 void CubeMapInformationService::GetSalesInfos(int nSellType, std::vector<MS2Ptr<SalesInfo> >& out)
@@ -3561,7 +3555,12 @@ void CubeMapInformationService::FUN_1410bf470()
     }
 }
 // @0x1410ce600
+#ifndef MS2_GMS2
 void CubeMapInformationService::FUN_1410ce600(int nItemId, Unk_Int3 pt, int nZ)
+#else   // MS2_GMS2
+// The loader of a map file passes the "id" and "tags" of the cube; they are not used here.
+void CubeMapInformationService::FUN_1410ce600(int nItemId, Unk_Int3 pt, int nZ, const std::string& strId, const std::set<std::string>& tags)
+#endif  // !MS2_GMS2
 {
     int nCell = FUN_1408a03c0(pt);
     CubeItemInfo info;
@@ -5232,7 +5231,7 @@ struct Unk_CMISMarkRec                                                      // t
     Timer m_timer;
     efd::vector<efd::SmartPointer<egf::Entity>> m_marks;
 };
-template <> __declspec(noinline) Unk_CMISMarkRec& CMISEMap_int_MarkRec::operator[](const int& key) { return _Try_emplace(key).first->second; }
+// MS2_GMS2_LIB noinline std::map<int, Unk_CMISMarkRec, std::less<int>, efd::CustomAllocator<std::pair<const int, Unk_CMISMarkRec> > >::operator[]/1:const
 #endif  // !MS2_GMS2
 class Unk_RowWithCont { public: Unk_RowWithCont& operator=(const Unk_RowWithCont&); };   // 0x141126920 (unit_1411267c0)
 void FUN_14115a930(void* pList, egf::EntityPtr* pEnt);                      // push_back

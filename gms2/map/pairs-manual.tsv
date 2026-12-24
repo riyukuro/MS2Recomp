@@ -38,7 +38,6 @@
 1405c8450	140b0fb90	slots CPet:53
 1405c8670	140b0fca0	slots CPet:89
 1405c8780	140b0fdf0	slots CPet:16
-1405c87f0	140b0f970	slots CPet:126
 1405c88a0	140b0ff40	slots CPet:52
 1405c9650	140b11050	slots CPet:129
 1405c9e00	140b12310	slots CPet:8
@@ -58,7 +57,6 @@
 140905d80	14108f710	slots CNpc:12
 1409060d0	14108fb00	slots CNpc:14
 140906160	14108fcf0	slots CNpc:58
-140906410	1410916a0	slots CNpc:126
 1409068d0	14108fe10	slots CNpc:79
 140906920	14108fe90	slots CNpc:80
 140906aa0	141090030	slots CNpc:82
@@ -550,7 +548,6 @@
 140e90590	141b4c260	slot position in the class table: vfunc_43@UIUpperHpBar
 140e904d0	141b4c1f0	slot position in the class table: vfunc_41@UIUpperHpBar
 140e086d0	141a7d3a0	slot position in the class table: vfunc_41@UIPopupEntity
-140dfa570	141a599d0	slot position in the class table: vfunc_oa0_3@UIMyInfoDialog
 140de9e30	141a38b10	slot position in the class table: vfunc_oa0_1@UIMinimapDialog
 140dbe0d0	1419f5a60	slot position in the class table: vfunc_26@UIMassiveEvent
 140dbe020	1419f5a30	slot position in the class table: vfunc_15@UIMassiveEvent
@@ -571,7 +568,6 @@
 14089e9e0	140fb4dc0	slot position in the class table: vfunc_15@UIUGCCubeNoticePopup
 140773ed0	140e0dbb0	slot position in the class table: OnLoadComplete@UIDamageFont
 14073bd00	140d900c0	slot position in the class table: LoadKFMTool@ResponseData@MS2KFMFactory
-1406a58b0	140c78cf0	slot position in the class table: vfunc_74@CClientPlatformNexonKorea
 14049c250	140872050	slot position in the class table: Visit@TiXmlPrinter
 14049c190	140871fd0	slot position in the class table: Visit@TiXmlPrinter
 14049c020	140871e80	slot position in the class table: Visit@TiXmlPrinter
@@ -627,7 +623,6 @@
 1407af130	140e6c6c0	slot position in the class table: vfunc_43@UINpcDuelHPBarDialog
 14065f4b0	140c19a30	slot position in the class table: vfunc_43@UIGameMakerMainDialog
 1407c92f0	140e93930	slot position in the class table: vfunc_28@UISkillPreviewDialog
-140a6e110	0	slot position gives its KMS function to another one
 140d0f3a0	1418d9570	slot 1 of 12; the last three slots of our table are not in the image
 140d0f410	1418d9600	slot 2 of 12; the last three slots of our table are not in the image
 140d0f480	1418d9690	slot 3 of 12; the last three slots of our table are not in the image
@@ -639,8 +634,6 @@
 140d0f730	1418d99f0	slot 9 of 12; the last three slots of our table are not in the image
 140d0f7a0	1418d9a80	slot 10 of 12; the last three slots of our table are not in the image
 140d0f820	1418d9b10	slot 11 of 12; the last three slots of our table are not in the image
-140dbabe0	1419efec0	status listener slot 3
-140dbac70	1419effe0	status listener slot 4
 140d7a190	141986c50	slot position in the class table: vfunc_41@UIHeadUpDisplay
 140a6de70	14135f0b0	slot position in the class table: vfunc_25@UIWebBrowserBase
 140a69c90	14135b0a0	slot position in the class table: vfunc_41@UIVideoContents
@@ -793,7 +786,6 @@
 140437540	1407685b0	random number in a range
 1412cf9d0	1409c1770	Value::GetMember
 140e8cc80	0	float scale by slot and name
-1406d9b90	0	equip slot list, not the shop kind
 1403149b0	0	guild member by index
 1402aef70	14039d530	the file search calls it for the archives, with the array itself
 1402af9e0	14039deb0	the file search calls it for loose files, with the array itself
@@ -901,7 +893,6 @@
 140466f90	140804270	call vote: SkillLevelData::GetMotionCount
 1408cd3c0	141017f80	call vote: Unk_PvpTimer::GetRowCount
 14081dce0	140f01070	call vote: FUN_140f01070
-140521140	140171890	call vote: AdditionalLevelData::IsBuff
 14032dfd0	140a5f780	call vote: GetItemCountByTag
 1405a4f80	1409bb7b0	call vote: AScript copy constructor
 140b9a9f0	141654730	call vote: PC::GetSubJob (GetJobRank has the same code)
@@ -1022,3 +1013,82 @@
 14041b9e0	0	PaybackTable: the total weight getter is 14041ba70
 140debc10	0	storm marks of the minimap window, only in the global client
 140dec070	0	storm marks of the minimap window, only in the global client
+140525770	1409bb960	slot 0 of the class table of ASSlot; its body is the same as the one of RemakeOption
+140266b30	1402c3c70	ctor of the length range, called by the name readers
+140266b40	1402c3cd0	check of the length range, called by the name readers
+140266bd0	1402c3e00	ctor of the narrow length limit
+140266be0	1402c3e20	check of the narrow length limit
+1401fc360	1401fbd70	name reader with the range 1..24
+1401fc7b0	1401fc220	name reader with the range 1..24
+1401fb580	1401fa7a0	reader of the chat payload with the markup removal expanded
+140210860	0	_Erase of the experience name map
+1402108c0	140221fc0	clear of the experience name map
+140878d20	140f7f420	called by the page's own three callers with the item pointer
+140c77160	1417df570	StateMoveSkill::vfunc_38
+1405c5a10	0	finds the Japanese cash shop window (class only in the global client)
+14071baf0	140d4b5a0	the loading window's own image drawing
+14071bc60	140d4b5f0	the loading window's mask
+1402a27a0	140381510	ambient light property
+1402a27f0	140381580	ambient light property
+1402a2820	140381600	ambient light property
+1402a2840	140381670	ambient light property
+1402a2870	140381750	directional light property
+1402a28c0	1403817d0	directional light property
+1412dac50	1422cedb0	the mouse cursor lock
+140524600	1409ba460	the item slot fills its data in place, SetItem is inline
+140696a90	0	a dialog function, not the item slot
+140498030	14086d9b0	the tinyxml of the game: the text printer calls it
+1401615b0	0	another library copy of EncodeString
+140498ee0	14086ee20	the tinyxml of the game: the element printer calls it
+140162eb0	0	another library copy of the attribute printer
+1412e5400	1422e37e0	GetSelectedLabel calls it with the selected index
+1412e5670	1422e3a70	compares each label with the text, called by the messenger
+1412cc0d0	1422ae180	called by the tick of the gfx service
+1412cbc30	1422ae690	GFxManager::OnDeviceRestored
+1404aba40	140890180	compares the reserved hour with the server time
+14013bf30	0	not the length error of the utf8 vector
+14168c42e	0	an import thunk
+1403d9d30	14067c310	the login record reads the machine id with it
+140349a40	0	material sound table: a function of its own with its own file record
+14034a040	0	palette file: a function of its own that keeps the file's record
+1403488a0	140555a70	CColorPaletteInfo constructor
+1403488f0	140555ae0	CColorPaletteInfo::Init
+140348b10	140555b80	CColorPaletteInfo::Clear
+140348b80	140555c00	CColorPaletteInfo::AddColor
+1403bcbb0	0	constructor of the learning quest table
+140452c30	0	loader of the option table, not the KMS option part
+140bacd60	14166d8e0	PCBase::FUN_14166d8e0: tilt, target yaw from the look, rotation with it
+140b5a2e0	14152f620	MyPC::UnequipLapenshard
+140b54430	141529900	MyPC::FUN_141529900: the camera steps of the telescope near the player
+140bac7f0	0	PCBase::gms_vfunc_65, only in this client
+140baf680	141671480	PCBase::FUN_141671480
+140b5c3c0	141527e60	MyPC::FUN_141527e60
+140af4800	141467b30	CMagicModel::GetTotalDuration with the projectile's part inlined
+1405e7880	0	Find of the map of the trophy ranking rows, not the function it was paired with
+1406328f0	0	opens the bill window of the Japanese cash shop, only in the global client
+140632e30	0	parameters of the bill window of the Japanese cash shop, only in the global client
+140611a60	0	wrong pair by evidence
+1406160f0	0	wrong pair by evidence
+140767470	0	CUgcHttpClient constructor, not the byte buffer
+14051ba20	1409ab1b0	CArcController::FUN_1409ab1b0
+140594240	140aabd10	CRandomTargetEffectController::FindByPlayerMap
+1405943c0	140aabde0	CRandomTargetEffectController::FindByNpcMap
+140594550	140aabee0	CRandomTargetEffectController::Find
+140604920	140b8cb80	RoomTimerManager::Stop
+1406049d0	140b8cbb0	RoomTimerManager::Cancel
+14060d360	140b95c40	TabContentsPetRemakeOption::SendChangeAttributesMode7, subcommand 5 here
+1406aafc0	140c862c0	Unk_PCItemCooldowns::FindItemByUid
+140419560	140718d00	ParseTimeSpan
+140481980	14083f3d0	ReplaceRange
+1409d67d0	141272c60	CExpEffectInfo::Update
+140a80a20	141383b00	AddDialogLimit
+140a80ad0	141383b90	the opposite of AddDialogLimit
+140c4d5f0	14177d230	CSoundEventMgr::StartEnvironmentSounds
+140cc3ab0	141861a50	CTriggerService::ReadTriggerEvents
+140cfb880	1418bcfc0	preview avatar plays an instrument, not the glider 1418bced0
+140521140	1409b37e0	ASEffect::IsBuffType
+140639710	0	UICheckoutWebDialog::vfunc_86, only in the global client
+140b2c4d0	1414c0d60	creates the lights queued while a world loads, not the functor constructor
+140e3c010	141acd750	slot position in the class table: vfunc_13@UISceneGameScreenShot
+1406e87f0	0	not NotifyGameEventChanged
+1403c2bd0	0	the tail of GetLevelChar

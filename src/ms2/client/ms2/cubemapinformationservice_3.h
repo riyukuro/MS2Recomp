@@ -277,6 +277,7 @@ public:
     int TryGetHouseMarkPosition(int nKey, Vector3* pOut);
 
 #ifdef MS2_GMS2
+    int TryGetSalesInfo(int nKey, MS2Ptr<SalesInfo>& out);
     void GetSalesInfos(int nSellType, std::vector<MS2Ptr<class SalesInfo> >& out);
 #endif  // MS2_GMS2
     CStringW GetOwnerName(int nA, int nB);
@@ -326,7 +327,11 @@ public:
     void FUN_1410caf20(Cube* pCube, int nTime);
     void FUN_1410bbf20(int nGroup, egf::EntityID id);
     void FUN_1410bf470();
+#ifndef MS2_GMS2
     void FUN_1410ce600(int nItemId, Unk_Int3 pt, int nZ);
+#else   // MS2_GMS2
+    void FUN_1410ce600(int nItemId, Unk_Int3 pt, int nZ, const std::string& strId, const std::set<std::string>& tags);
+#endif  // !MS2_GMS2
     Unk_CMISEntityRef FUN_1410cb1b0();
     void FUN_1410bf610(struct Unk_CMISCubeList* pPlaced, MS2SvrPtr<class CUGCMapSetItemData> rSet, struct Unk_CMISCubeList* pOthers);
     void FUN_1410c4850(__int64 nOwner, Unk_Int3 pt, class CubeItemInfo* pInfo, float fRot, int nField50, int nField54,

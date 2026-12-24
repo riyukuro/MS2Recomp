@@ -104,9 +104,12 @@ MS2_REPLACE_METHOD(0x140DC2F80, RewardPreviewItem, Load, 145, 0x55730D5E);
 void RewardPreviewItem::Set(ItemDropResult& result)
 {
     m_item.m_itemId = result.m_itemId;
-    m_item.SetRank(result.vfunc_o18_1());
 #ifndef MS2_GMS2
+    m_item.SetRank(result.vfunc_o18_1());
     m_bTradable = result.vfunc_o18_3();
+#else   // MS2_GMS2
+    m_item.m_count = result.m_count;
+    m_item.SetRank(result.m_rank);
 #endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140DC3020, RewardPreviewItem, Set, 91, 0x33C979F5);

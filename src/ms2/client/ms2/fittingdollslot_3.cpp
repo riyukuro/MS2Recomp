@@ -22,6 +22,10 @@
 
 FittingDollSlotBag* CastToSlotBag(NotifyContext::BindData* p);
 
+#ifdef MS2_GMS2
+CString FUN_1405451e0(int nType);                       // the name of an equip slot type
+#endif  // MS2_GMS2
+
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(FittingDollSlotBag);
 
 // Header-defined statics (the third copy of the shared item header's statics).
@@ -94,8 +98,14 @@ FittingDollSlotBag::~FittingDollSlotBag()
 // @0x14121ecb0
 CString FittingDollSlotBag::vfunc_15(int nIndex)
 {
+#ifndef MS2_GMS2
     Unk_InventoryEquipSlot nSlot = GetEquipSlot(nIndex);
     CString str = StringFormat("{0}.{1}", GetName(), nSlot);
+#else   // MS2_GMS2
+    CString strSlot = FUN_1405451e0(GetEquipSlot(nIndex));
+    CString str;
+    str.Format("%s.%s", (const char*)GetName(), (const char*)strSlot);
+#endif  // !MS2_GMS2
     return str;
 }
 MS2_REPLACE_METHOD(0x14121ecb0, FittingDollSlotBag, vfunc_15, 171, 0xE8D6C8AA);
@@ -120,7 +130,7 @@ Unk_InventoryEquipSlot FittingDollSlotBag::GetEquipSlot(int nIndex)
     Unk_InventoryEquipSlot nSlot;
     if (m_mapSlot.Lookup(nIndex, nSlot))
         return nSlot;
-    return (Unk_InventoryEquipSlot)0;
+    return (Unk_InventoryEquipSlot)0 /*GMS2 0x14*/;
 }
 MS2_REPLACE_METHOD(0x14121ef10, FittingDollSlotBag, GetEquipSlot, 61, 0x92C2A361);
 

@@ -1165,6 +1165,11 @@ public:
 };
 extern int DAT_1439f4a84;
 
+#ifdef MS2_GMS2
+int GetSlotType(CString strSlot);                           // the equip slot of a slot name
+__forceinline Unk_GESub* Unk_GEManagerB::GetSub() { return reinterpret_cast<Unk_GESub*>(reinterpret_cast<char*>(this) + 0x408); }
+#endif  // MS2_GMS2
+
 // The string tables.
 CStringW GetStringCommon(int nStringId);
 #include "ms2/placeholder/blockformat.h"   // C3: BlockFormat<...> over FUN_14028dee0 by its real name (was BlockFormat(int, const ArgList&))
@@ -1535,6 +1540,10 @@ void UICharacterCreateDialog::vfunc_12()
     vfunc_84();
 }
 
+
+#ifdef MS2_GMS2
+int IsWeaponItemId(int nItemId);   // itemdata.cpp
+#endif  // MS2_GMS2
 // @0x1418e3280
 void UICharacterCreateDialog::vfunc_26(int nItemId)
 {
@@ -1549,8 +1558,12 @@ void UICharacterCreateDialog::vfunc_26(int nItemId)
         return;
     if (pPc->GetCurStateId() != 0xe)
         pPc->vfunc_59(0xe, 0, 0, 0);
+#ifndef MS2_GMS2
     CItemData* pData = FUN_14053f870(nItemId);
     if (pData != 0 && pData->FUN_14053d2f0())
+#else   // MS2_GMS2
+    if (IsWeaponItemId(nItemId))
+#endif  // !MS2_GMS2
         pPc->FUN_14166cc40(0x54);
     else
         pPc->FUN_14166cc40(0x4d);
@@ -1692,11 +1705,13 @@ void UICharacterCreateDialog::OnCreateCharacterAnswer(CInPacket* pPacket)
         bNotify = 1;
         strMsg = GetStringCommon(0x13);
     }
+#ifndef MS2_GMS2
     else if (nKind == 0xf)
     {
         bNotify = 1;
         strMsg = GetStringCommon(0x8ba);
     }
+#endif  // !MS2_GMS2
     else
     {
         bNotify = 1;
@@ -1765,9 +1780,14 @@ int UICharacterCreateDialog::FUN_1418e3f50(const CStringW& strName)
 
 // The category / tab of an item.
 // @0x1418e4250
+#ifndef MS2_GMS2
 void UICharacterCreateDialog::GetItemTabAndCategory(CItemData* pData, int* pnTab, int* pnCategory)
+#else   // MS2_GMS2
+void UICharacterCreateDialog::GetItemTabAndCategory(const ItemModelData* pModel, int* pnTab, int* pnCategory)
+#endif  // !MS2_GMS2
 {
     *pnTab = 0;
+#ifndef MS2_GMS2
     if (pData->FUN_14053cfd0())
         *pnCategory = 0;
     else if (pData->FUN_14053d020())
@@ -1782,6 +1802,22 @@ void UICharacterCreateDialog::GetItemTabAndCategory(CItemData* pData, int* pnTab
         *pnCategory = 5;
     else if (pData->GetEquipSubtype() == 0x11)
         *pnCategory = 6;
+#else   // MS2_GMS2
+    if (pModel->IsHair())
+        *pnCategory = 0;
+    else if (pModel->IsFace())
+        *pnCategory = 1;
+    else if (pModel->IsMakeup())
+        *pnCategory = 2;
+    else if (pModel->HasNoSlot())
+        *pnCategory = 3;
+    else if (pModel->HasGroupType(8))
+        *pnCategory = 4;
+    else if (pModel->HasGroupType(9) && !pModel->IsOverall())
+        *pnCategory = 5;
+    else if (pModel->HasGroupType(0xb))
+        *pnCategory = 6;
+#endif  // !MS2_GMS2
     else
     {
         *pnTab = -1;
@@ -1850,6 +1886,7 @@ int UICharacterCreateDialog::SelectItemById(int nTab, int nCategory, int nItemId
 }
 
 // @0x1418e46c0
+#ifndef MS2_GMS2
 int UICharacterCreateDialog::FUN_1418e46c0(int nTab)
 {
     switch (nTab)
@@ -1870,6 +1907,32 @@ int UICharacterCreateDialog::FUN_1418e46c0(int nTab)
         return 0;
     }
 }
+#else   // MS2_GMS2
+// @gms 0x140d17ed0 ?FUN_1418e46c0@UICharacterCreateDialog@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
+// The equipment slots go by their code names here.
+CString UICharacterCreateDialog::FUN_1418e46c0(int nTab)
+{
+    switch (nTab)
+    {
+    case 0:
+        return "HR";
+    case 1:
+        return "FA";
+    case 2:
+        return "FD";
+    case 3:
+        return "SK";
+    case 4:
+        return "CL";
+    case 5:
+        return "PA";
+    case 6:
+        return "SH";
+    default:
+        return "";
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1418e4750
 void UICharacterCreateDialog::FUN_1418e4750()
@@ -1897,7 +1960,8 @@ void UICharacterCreateDialog::FUN_1418e47e0(int nTab, int nCategory)
 #ifndef MS2_GMS2
             MS2Ptr<DefaultItemData> spRow(new DefaultItemData(0x9a1d21, 0));
 #else   // MS2_GMS2
-            MS2Ptr<DefaultItemData> spRow(new DefaultItemData(CItemDefaultData::FUN_140583f00(nGender), 0));
+            int nDefault = CItemDefaultData::FUN_140583f00(nGender);   // one skin item per gender
+            MS2Ptr<DefaultItemData> spRow(new DefaultItemData(nDefault, 0));
 #endif  // !MS2_GMS2
             m_aRows.Add(spRow);
         }
@@ -1905,8 +1969,12 @@ void UICharacterCreateDialog::FUN_1418e47e0(int nTab, int nCategory)
         {
             ATL::CAtlArray<MS2Ptr<DefaultItemData> > aDefaults;
             int nJob = pPc->GetJobGroupId();
+#ifndef MS2_GMS2
             int nType = FUN_1418e46c0(nCategory);
             CItemDefaultData::GetSlotItems(nJob, nGender, (Unk_ItemDefaultKind)nType, aDefaults);
+#else   // MS2_GMS2
+            CItemDefaultData::GetSlotItems(nJob, nGender, FUN_1418e46c0(nCategory), aDefaults);
+#endif  // !MS2_GMS2
             for (size_t i = 0; i < aDefaults.GetCount(); i++)
             {
                 MS2Ptr<DefaultItemData> spRow(aDefaults[i]);
@@ -1997,7 +2065,7 @@ void UICharacterCreateDialog::BuildCurrentItems()
             continue;
         int nTab;
         int nCategory;
-        GetItemTabAndCategory(pData, &nTab, &nCategory);
+        GetItemTabAndCategory(pData /*GMS2 &pData->model*/, &nTab, &nCategory);
         if (nTab == -1)
             continue;
         int nItemId = spItem->GetItemId();
@@ -2044,7 +2112,7 @@ void UICharacterCreateDialog::BuildCurrentItems()
 #endif  // !MS2_GMS2
         int nTab;
         int nCategory;
-        GetItemTabAndCategory(spDefault, &nTab, &nCategory);
+        GetItemTabAndCategory(spDefault /*GMS2 &spDefault->model*/, &nTab, &nCategory);
         ASObj kRow(2);
         kRow.FUN_1409c0e60("itemname", L"");
 #ifndef MS2_GMS2
@@ -2080,7 +2148,11 @@ void UICharacterCreateDialog::BuildColors(MS2Ptr<CItemData> spData)
             MS2Ptr<CEquipItem> spEquip = FUN_1414211a0(spData->GetModelOrEmpty()->GetFirstGroupType(), (AvatarPC*)pPc);
             if (spEquip)
             {
+#ifndef MS2_GMS2
                 int nItemId = spData->GetItemId();
+#else   // MS2_GMS2
+                int nItemId = spData->model.id;
+#endif  // !MS2_GMS2
                 if (spEquip->GetItem()->GetItemId() == nItemId)
                     FUN_141424580(MS2Ptr<CEquipItem>(spEquip), (unsigned int*)&nCurColor, 0);
             }
@@ -2345,7 +2417,7 @@ int UICharacterCreateDialog::FUN_1418e6950(int nItemId, int nTab, int nCategory)
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (!spData)
         return 0;
-    if (*(int*)((char*)spData.get() + 0x13c) != pPc->GetGender() && *(int*)((char*)spData.get() + 0x13c) != 2)
+    if (*(int*)((char*)spData.get() + 0x13c /*GMS2 0x1d0*/) != pPc->GetGender() && *(int*)((char*)spData.get() + 0x13c /*GMS2 0x1d0*/) != 2)
         return 0;
 #ifndef MS2_GMS2
     if (FUN_1418e4380(nTab, nCategory, MS2Ptr<CItemData>(spData)))
@@ -2417,8 +2489,12 @@ void UICharacterCreateDialog::OnChangeCategory(int nTab, int nCategory)
         BuildItems(nTab, nCategory);
         m_aLoaded.SetAt(nCategory, 1);
     }
+#ifndef MS2_GMS2
     int nIndex = FUN_1418e46c0(nCategory);
     m_spCustomize->SelectSlot(nIndex);
+#else   // MS2_GMS2
+    m_spCustomize->SelectSlot(GetSlotType(FUN_1418e46c0(nCategory)));
+#endif  // !MS2_GMS2
 }
 
 // OnChangeItem
@@ -2538,7 +2614,11 @@ void UICharacterCreateDialog::UpdateCurrentItem(MS2Ptr<CItemData> spData)
 {
     if (spData == 0 || m_30 == 0)
         return;
+#ifndef MS2_GMS2
     if (spData->GetEquipSubtype() == 0xe || spData->GetEquipSubtype() == 0xf || spData->GetEquipSubtype() == 0x16)
+#else   // MS2_GMS2
+    if (spData->HasClothesSlot() || spData->HasPantsSlot())
+#endif  // !MS2_GMS2
     {
         Unk_CcPlayer* pPc = static_cast<Unk_CcPlayer*>(WorldService::GetInstance()->GetLocalPlayer());
         if (pPc != 0)
@@ -2561,7 +2641,7 @@ void UICharacterCreateDialog::UpdateCurrentItem(MS2Ptr<CItemData> spData)
                 ASObj kData(2);
                 kData.SetIntMember("category", nCategory);
                 kData.SetStringMember("itemId", FUN_140719210(spData->GetItemId()));
-                kData.SetBoolMember("clearItemData", spEquip == 0);
+                kData.SetBoolMember /*GMS2 kData.SetIntMember*/("clearItemData", spEquip == 0);
                 m_30->Invoke("updateCurrentItem", Scaleform::GFx::Value(kData.GetValue()));
             }
         }

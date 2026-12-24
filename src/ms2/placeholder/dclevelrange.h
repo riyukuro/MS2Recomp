@@ -9,6 +9,15 @@ public:
     Unk_DcLevelRange();                                         // 0x140757bd0
     bool operator!=(const Unk_DcLevelRange& o) const;           // 0x140759050
     void SetRange(unsigned short nLow, unsigned short nHigh);   // set
+
+#ifdef MS2_GMS2
+    // the same, expanded where the image has it
+    __forceinline void SetRangeHere(unsigned short nLow, unsigned short nHigh)
+    {
+        m_nLow = nLow;
+        m_nHigh = nHigh;
+    }
+#endif  // MS2_GMS2
     bool IsEmpty() const;                                 // both ends are 0 (rewardcontentstable.cpp)
     bool FUN_1407790e0(unsigned short nLevel) const;            // nLow <= nLevel <= nHigh
     bool IsValid() const                                        // 0x140c0e770

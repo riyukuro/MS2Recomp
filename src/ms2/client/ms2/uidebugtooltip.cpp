@@ -17,7 +17,7 @@
 #ifndef MS2_GMS2
 extern int g_nDebugUI;                                           // debug switch: UI always shown
 #else   // MS2_GMS2
-static const int g_nDebugUI = 0;   // the debug displays are compiled out
+class CInputKeyHandler { public: bool IsDebugMode(); };
 #endif  // !MS2_GMS2
 int FUN_141277f40();                                                // next UI layer
 class Unk_UIScale;
@@ -151,12 +151,18 @@ void UIDebugTooltip::vfunc_52()
 {
     if (m_30.IsNull())
         return;
+#ifndef MS2_GMS2
     int nDebug = 0;
     nDebug = g_nDebugUI;
+#endif  // !MS2_GMS2
     MS2Ptr<ASMovieClip> pClip(dynamic_cast<ASMovieClip*>((AScript*)m_30));
     if (pClip.get())
     {
+#ifndef MS2_GMS2
         if (m_68 != 0 && nDebug == 0)
+#else   // MS2_GMS2
+        if (m_68 != 0 && !TSingleton<CInputKeyHandler>::GetInstance()->IsDebugMode())
+#endif  // !MS2_GMS2
             vfunc_8(0);
         else
             vfunc_8(1);
@@ -199,14 +205,20 @@ MS2_REPLACE_METHOD(0x14191B0F0, UIDebugTooltip, vfunc_28, 67, 0xE589D637);
 void UIDebugTooltip::UpdateScreenPosition()
 {
     Vector3 screen;
+#ifndef MS2_GMS2
     int nDebug = 0;
     nDebug = g_nDebugUI;
+#endif  // !MS2_GMS2
     if (TSingleton<CameraMgr>::GetInstance()->FUN_140af0700(reinterpret_cast<const efd::Point3&>(m_6c), reinterpret_cast<NiPoint3&>(screen)))
     {
         MS2Ptr<ASGameEntity> pEntity(dynamic_cast<ASGameEntity*>((AScript*)m_30));
         if (pEntity.get())
         {
+#ifndef MS2_GMS2
             if (m_68 != 0 && nDebug == 0)
+#else   // MS2_GMS2
+            if (m_68 != 0 && !TSingleton<CInputKeyHandler>::GetInstance()->IsDebugMode())
+#endif  // !MS2_GMS2
                 vfunc_8(0);
             else
                 vfunc_8(1);

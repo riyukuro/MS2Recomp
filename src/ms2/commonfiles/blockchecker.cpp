@@ -12,6 +12,13 @@ CStringW GetStringCommon(int);
 #include "ms2/placeholder/blockformat.h"
 // Custom game time has the CTime value at offset zero and a flag at offset eight.
 #include "ms2/placeholder/mstime.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/featuremanager.h"
+
+// The image has the expiry test expanded in the lookups of this unit; the two Extend functions call it.
+static __forceinline bool IsExpiredHere(BlockPtr record) { return record==NULL || record->expiry<GetServerTime(); }
+#endif  // MS2_GMS2
 #define BLOCK_BIT_ASSERT(line,expr) (void)((!!(expr)) || (_wassert(_CRT_WIDE(#expr),L"e:\\build\\kr\\22_04\\ms2code\\commonfiles\\bitset.inl",line),0))
 template<int T> class Unk_BlockBits {
 public:
@@ -38,14 +45,14 @@ public:
 private: unsigned char m_bits[(T+7)/8]; // Actual packed bits; causes the original /GS cookie.
 };
 // @0x1401c9a00
-CBlockChecker::CBlockChecker() { m_records.SetCount(11); }
+CBlockChecker::CBlockChecker() { m_records.SetCount(11 /*GMS2 10*/); }
 // @0x1401c9a70
 CBlockChecker::~CBlockChecker() {}
 // @0x1401c9ab0
 BlockPtr CBlockChecker::FindId(__int64 id) {
-    for(int i=1;i<11;++i) {
+    for(int i=1;i<11 /*GMS2 10*/;++i) {
         BlockPtr record=m_records[i];
-        if(!IsExpired(record) && record->id==id) return record;
+        if(!IsExpired /*GMS2 IsExpiredHere*/(record) && record->id==id) return record;
     }
     return BlockPtr(0);
 }
@@ -59,26 +66,44 @@ BlockPtr CBlockChecker::FindType(int type) {
 MS2_REPLACE_METHOD(0x1401C9BD0, CBlockChecker, FindType, 213, 0x7FF27F8E);
 // @0x1401c9cb0
 BlockPtr CBlockChecker::FindAction(int action) {
+#ifndef MS2_GMS2
     for(int i=1;i<11;++i) { if(IsExpired(m_records[i])) continue; if(IsBlockedAction(i,action)) return m_records[i]; }
+#else   // MS2_GMS2
+    for(int i=1;i<10;++i) {
+        BlockPtr record=m_records[i];
+        if(!IsExpiredHere(record) && IsBlockedAction(i,action)==true) return record;
+    }
+#endif  // !MS2_GMS2
     return BlockPtr(0);
 }
 MS2_REPLACE_METHOD(0x1401C9CB0, CBlockChecker, FindAction, 249, 0xE3C274F0);
 // @0x1401c9db0
+#ifndef MS2_GMS2
 bool CBlockChecker::GetAll(ATL::CAtlArray<BlockPtr>& out) {
     for(int i=1;i<11;++i) { BlockPtr record=m_records[i]; if(IsExpired(record)) continue; out.Add(record); }
     return !out.IsEmpty();
 }
+#else   // MS2_GMS2
+// The global client collects only the blocks that forbid the given action.
+bool CBlockChecker::GetAll(int action,ATL::CAtlArray<BlockPtr>& out) {
+    for(int i=1;i<10;++i) {
+        BlockPtr record=m_records[i];
+        if(!IsExpiredHere(record) && IsBlockedAction(i,action)==true) out.Add(record);
+    }
+    return !out.IsEmpty();
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1401C9DB0, CBlockChecker, GetAll, 230, 0x4252A0AE);
 // @0x1401c9ea0
 void CBlockChecker::Set(const BlockPtr& record) {
     int type=record->kind;
-    if(!(type>=1 && type<=10 ? TRUE : FALSE)) { MS2_ASSERT_AT(80,FALSE);return; }
+    if(!(type>=1 && type<=10 /*GMS2 9*/ ? TRUE : FALSE)) { MS2_ASSERT_AT(80,FALSE);return; }
     m_records[type]=record;
 }
 MS2_REPLACE_METHOD(0x1401C9EA0, CBlockChecker, Set, 146, 0x7F454761);
 // @0x1401c9f40
 BlockPtr CBlockChecker::Remove(__int64 id) {
-    for(int i=1;i<11;++i) {
+    for(int i=1;i<11 /*GMS2 10*/;++i) {
         BlockPtr record=m_records[i];
         if(record.get() && record->id==id) {
             BlockPtr removed=m_records[i]; m_records[i]=0; return removed;
@@ -114,7 +139,7 @@ MS2_REPLACE_METHOD(0x1401CA390, CBlockChecker, Clear, 96, 0xEBE98BC1);
 // @0x1401ca400
 CStringW GetBlockActionMessage(const BlockPtr& record,int action) {
     int message=GetBlockMessageId(record->kind,action);
-    switch(message) { case 0x432: case 0x438: {
+    switch(message) { case 0x432 /*GMS2 0x445*/: case 0x438 /*GMS2 0x44b*/: {
         CMsTime time(record->expiry);
         return BlockFormat(message,time.GetYear(),time.GetMonth(),time.GetDay(),time.GetHour(),time.GetMinute(),time.GetSecond());
     }
@@ -123,6 +148,7 @@ CStringW GetBlockActionMessage(const BlockPtr& record,int action) {
 }
 MS2_REPLACE(0x1401CA400, GetBlockActionMessage, 338, 0x2B651537);
 // @0x1401ca560
+#ifndef MS2_GMS2
 int GetBlockMessageId(int type,int action) {
     switch(type) {
     case 2: return action==2 ? 0x433 : 0x432;
@@ -159,11 +185,51 @@ int GetBlockMessageId(int type,int action) {
     }
     return message;
 }
+#else   // MS2_GMS2
+// The global client numbers the actions as bits: one bit per action, so a block type is one mask.
+int GetBlockMessageId(int type,int action) {
+    switch(type) {
+    case 2: return action==2 ? 0x446 : 0x445;
+    case 4: return 0x445;
+    case 8: return 0x465;
+    }
+    int message;
+    switch(action) {
+    case 0x1: message=0x454;break;
+    case 0x2: message=0x455;break;
+    case 0x4: message=0x459;break;
+    case 0x8: message=0x458;break;
+    case 0x10: message=0x456;break;
+    case 0x400000: message=0x457;break;
+    case 0x20: message=0x45a;break;
+    case 0x40: message=0x45b;break;
+    case 0x80: message=0x45c;break;
+    case 0x100: message=0x45d;break;
+    case 0x200: message=0x45e;break;
+    case 0x800: message=0x45f;break;
+    case 0x1000: message=0x460;break;
+    case 0x2000: message=0x461;break;
+    case 0x4000: message=0x462;break;
+    case 0x40000:
+    case 0x200000:
+    case 0x800000:
+    case 0x1000000:
+    case 0x2000000:
+    case 0x4000000:
+    case 0x8000000:
+    case 0x10000000:
+    message=0x464;break;
+    default:message=0x466;break;
+    }
+    return message;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x1401CA560, GetBlockMessageId, 323, 0x2E15B3FC);
 // @0x1401ca720
 bool CBlockChecker::IsExpired(BlockPtr record) { return record==NULL || record->expiry<GetServerTime(); }
 MS2_REPLACE_METHOD(0x1401CA720, CBlockChecker, IsExpired, 120, 0x15368163);
 // @0x1401ca7a0
+#ifndef MS2_GMS2
 bool CBlockChecker::IsBlockedAction(int type,int action) {
     Unk_BlockBits<43> bits;
     switch(type) {
@@ -247,4 +313,39 @@ bool CBlockChecker::IsBlockedAction(int type,int action) {
     }
     return bits[action];
 }
+#else   // MS2_GMS2
+bool CBlockChecker::IsBlockedAction(int type,int action) {
+    int mask=0;
+    switch(type) {
+    case 1:
+    case 9:
+        mask=0x1;
+        break;
+    case 2:
+        mask=0x407bde;
+        if(CFeatureManager::GetInstance()->IsRegionNA()) mask|=0x20000000;
+        break;
+    case 3:
+        mask=0x60;
+        break;
+    case 4:
+        mask=0x407bdc;
+        if(CFeatureManager::GetInstance()->IsRegionNA()) mask|=0x20000000;
+        break;
+    case 5:
+        mask=0x1fe40000;
+        break;
+    case 6:
+        mask=0x2;
+        break;
+    case 7:
+        mask=0x200;
+        break;
+    case 8:
+        mask=0x7ff8000;
+        break;
+    }
+    return (action&mask)!=0;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1401CA7A0, CBlockChecker, IsBlockedAction, 1223, 0xCD503B85);

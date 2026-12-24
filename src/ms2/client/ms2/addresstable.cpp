@@ -62,6 +62,13 @@ CStringW FUN_1401bf530(TiXmlElement*, const char* pszName, CStringW strDefault);
 
 int FUN_1408a0d30(int, struct Unk_UGCGroup&, int);   // C3: was FUN_1408a0d30
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/formatstringid.h"
+int FUN_1408a0890(int nMap, int nBlock, int* pKind);   // the kind of building of a plot
+void Unk_SplitHouseNumber(int nHouse, int* pBuilding, int* pRoom);
+int Unk_IsApartment(int nMap, int nBlock);
+#endif  // MS2_GMS2
+
 #include <egf/EntityID.h>   // B22: was class Unk_BuddyHandle (ctor 0x1401cd100 = egf::EntityID(efd::UInt64))
 Unk_SocketNew FUN_1401b7b90(Unk_SocketNew* pOut, int n);                  // new-tag construct
 
@@ -70,6 +77,12 @@ class CAfterImageEffect { public: static const NiRTTI ms_RTTI; };
 
 typedef Unk_SocketPtr<Unk_AddressBlockMap> Unk_AddressBlockMapPtr;
 typedef ATL::CRBMap<unsigned, Unk_AddressBlockMapPtr> Unk_AddressMap;   // the map code compares unsigned (0x1401b5620), the block code int
+
+#ifdef MS2_GMS2
+// The image looks both maps up by calls.
+// MS2_GMS2_LIB noinline ATL::CRBTree<unsigned, Unk_AddressBlockMapPtr>::Find
+// MS2_GMS2_LIB noinline ATL::CRBTree<int, Unk_AddressPtr>::Find
+#endif  // MS2_GMS2
 
 static Unk_AddressMap s_addresses(10);                                    // 0x143ab3a70
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's flag (symbols.tsv); a local copy stays false -> "is not initialized" box
@@ -197,13 +210,40 @@ CStringW CAddressTable::GetText(int nId)
     return strText;
 }
 
+#ifdef MS2_GMS2
+// The number of a home in an apartment map holds the building and the room, both from 1 on; 1000 rooms a building.
+// @gms 0x14050a140 ?Unk_JoinHouseNumber@@YAXHHPEAH@Z
+void Unk_JoinHouseNumber(int nBuilding, int nRoom, int* pHouse)
+{
+    *pHouse = (nBuilding - 1) * 1000 + nRoom;
+}
+
+// @gms 0x14050a160 ?Unk_SplitHouseNumber@@YAXHPEAH0@Z
+void Unk_SplitHouseNumber(int nHouse, int* pBuilding, int* pRoom)
+{
+    --nHouse;
+    *pBuilding = nHouse / 1000 + 1;
+    *pRoom = nHouse % 1000 + 1;
+}
+#endif  // MS2_GMS2
+
 // @0x1409795f0
-CStringW CAddressTable::GetTextChecked(int nId, int nType, int nUnused)
+CStringW CAddressTable::GetTextChecked(int nId, int nType, int nUnused /*GMS2 nHouse*/)
 {
     Unk_UGCGroup row;
     if (FUN_1408a0d30(nType, row, nId) == 0)
         return CStringW(L"");
     CStringW strText = GetText(nId);
+
+#ifdef MS2_GMS2
+    if (Unk_IsApartment(nId, nType))   // an apartment: the address names building and room
+    {
+        int nBuilding;
+        int nRoom;
+        Unk_SplitHouseNumber(nHouse, &nBuilding, &nRoom);
+        return FormatStringId(0x7e7, strText, nBuilding, nRoom);
+    }
+#endif  // MS2_GMS2
     return strText;
 }
 
@@ -236,6 +276,27 @@ CStringW CAddressTable::FormatBuddy(__int64 nCharId, int nId, int nType, int nUn
     return StringFormat<CStringW, CStringW>(L"{0} \x2014 {1}", strName, strArg);
 }
 
+
+#ifdef MS2_GMS2
+// The name of a home in an apartment: building, room, name.
+// @gms 0x14050aa50 ?FUN_14050aa50@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV12@@Z
+CStringW FUN_14050aa50(int nHouse, CStringW strName)
+{
+    int nBuilding;
+    int nRoom;
+    Unk_SplitHouseNumber(nHouse, &nBuilding, &nRoom);
+    return FormatStringId(0x7e8, nBuilding, nRoom, strName);
+}
+
+// @gms 0x14050ab50 ?Unk_IsApartment@@YAHHH@Z
+int Unk_IsApartment(int nMap, int nBlock)
+{
+    int nKind = 0;
+    if (FUN_1408a0890(nMap, nBlock, &nKind))
+        return nKind == 2;
+    return 0;
+}
+#endif  // MS2_GMS2
 // Shutdown: empties the address map (called from the client's teardown list in ms2.cpp). The atexit destructor of
 // s_addresses (0x142c9d630) is a separate function that runs ~CRBMap.
 // @0x140978fb0

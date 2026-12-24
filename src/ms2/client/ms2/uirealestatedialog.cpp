@@ -80,6 +80,17 @@ private:
 };
 MS2_CHECK_SIZE(CUserReportData, 0x118);
 
+#ifdef MS2_GMS2
+// The setters stand inline in the global client.
+inline void CUserReportData::SetField28(int nKind) { *(int*)&m_pad_28 = nKind; }
+inline void CUserReportData::SetTitle(CStringW strReporterName) { *(CStringW*)&m_pad_30 = strReporterName; }
+inline void CUserReportData::SetField68(__int64 n) { m_68 = n; }
+inline void CUserReportData::SetField70(int n) { m_70 = n; }
+inline void CUserReportData::SetField74(int n) { m_74 = n; }
+inline void CUserReportData::SetFielda0(__int64 nTargetId) { *(__int64*)&m_pad_a0 = nTargetId; }
+inline void CUserReportData::SetFieldb8(CStringW strTargetName) { *(CStringW*)&m_pad_b8 = strTargetName; }
+#endif  // MS2_GMS2
+
 // The house service: the smart pointer to it (8 bytes; the glue COMDATs live in the unit that first used it).
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
 // C3: Unk_Service6100017 (the house service, CLASS_ID 0x06100017) was CubeMapInformationService (cubemapinformationservice_3.h)
@@ -242,7 +253,7 @@ int UIRealEstateDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Val
                 ShowMessageBox(FormatStringId(0x7f6, FUN_14093bad0(nTrophy, spTrophy->m_nMaxGrade, CStringW(L""))), 0, 0, CStringW(L""));
         }
         else
-            FUN_140d74640(static_cast<IMessageListener*>(this), 8, 0x7fb, 0x7fc);
+            FUN_140d74640(static_cast<IMessageListener*>(this), 8, 0x7fb /*GMS2 0x817*/, 0x7fc /*GMS2 0x818*/);
         return 1;
     }
     else if (_stricmp("OnReport", szMethod) == 0)
@@ -610,6 +621,20 @@ void UIRealEstateDialog::FUN_141ab42a0()
         {
             bContractable = 1;
             reinterpret_cast<Unk_ReScript*>(m_30.operator->())->InvokeInt("initMyHouse", 2);
+
+#ifdef MS2_GMS2
+            // An apartment in the field the player stands in: sold out when no free home is left in the group.
+            if (m_nMapId == ((WorldService*)WorldService::GetInstance())->GetFieldId())
+            {
+                int nKind = 0;
+                FUN_1408a0890(((WorldService*)WorldService::GetInstance())->GetFieldId(), m_nGroup, &nKind);
+                if (nKind == 2 && !reinterpret_cast<CubeMapInformationService*>(spSvc.operator->())->IsGroupSalableAndUnowned(m_nGroup))
+                {
+                    bBlocked = 1;
+                    bContractable = 0;
+                }
+            }
+#endif  // MS2_GMS2
         }
     }
     strMapName = CAddressTable::GetText(m_nMapId);

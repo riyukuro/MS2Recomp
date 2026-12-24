@@ -39,23 +39,17 @@ public:
     unsigned short GetCount();                              // 0x1401bab60
     bool Find(CString strKey, Unk_BlockEntry& kResult);     // 0x1401bab90
     bool Add(CString strKey, CStringW strName, bool bEnabled);   // 0x1401bac80
+#ifndef MS2_GMS2
     void SetEnabled(bool bEnabled);                         // 0x1401badc0
+#endif  // !MS2_GMS2
     void Write(COutputStream& kStream);                     // 0x1401bade0
     void Read(CInPacket& kPacket);                          // 0x1401bb000
 
     std::vector<Unk_BlockEntry> m_entries;                  // +0x00
     unsigned m_nId;                                         // +0x18
     unsigned m_nMode;                                       // +0x1c
+#ifndef MS2_GMS2
     bool m_bEnabled;                                        // +0x20
+#endif  // !MS2_GMS2
 };
-MS2_CHECK_SIZE(Unk_BlockList, 0x28);
-
-#ifdef MS2_GMS2
-// GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
-#ifndef MS2_GMS2_SKIP_Unk_BlockList__SetEnabled
-inline void Unk_BlockList::SetEnabled(bool bEnabled)
-{
-    m_bEnabled = bEnabled;
-}
-#endif
-#endif  // MS2_GMS2
+MS2_CHECK_SIZE(Unk_BlockList, 0x28 /*GMS2 0x20*/);

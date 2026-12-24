@@ -108,5 +108,9 @@ MS2_CHECK_SIZE(InventorySlotBag, 0xa0);
 MS2_CHECK_OFFSET(InventorySlotBag, m_nTab, 0x98);
 MS2_CHECK_OFFSET(InventorySlotBag, m_nPendingSlot, 0x9c);
 
+#ifndef MS2_GMS2
 InventorySlotBag* CreateSlotBag(const CString& strName, int nTab, int nCount);   // create and register the bag of a tab
+#else   // MS2_GMS2
+void CreateSlotBag(const CString& strName, int nTab, int nCount);   // create and register the bag of a tab
+#endif  // !MS2_GMS2
 void FUN_14140ed60(const CString& strName);                                       // destroy the bag registered under the name

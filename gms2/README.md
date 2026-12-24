@@ -11,6 +11,7 @@ way, equals the code of the client byte by byte.
 | `gms2/map/` | which function of one client is which of the other, addresses of names, id tables, exceptions for single units |
 | `gms2/progress/` | `status.tsv`: the state of every function in the last full count; `summary.txt`: the numbers |
 | `gms2/tools/` | the compile and compare tools |
+| `gms2/docs/` | what the global client does differently: [tooltips, set items and projectiles](docs/tooltip.md) |
 
 ## Compile and compare
 
@@ -22,6 +23,7 @@ You need what `BUILDING.md` asks for, up to and including the patched engine. Ru
     export GMS2_EXE=/path/to/MapleStory2.exe               # your own client, NA 20_02
     python gms2/tools/gmatch.py uiguilddialog -j 2 -v      # compare one unit
     python gms2/tools/gmatch.py -j 8                       # all units; writes gms2/progress/
+    python gms2/tools/exactcheck.py --apply                # always after it: checks strings, constants and callees, about 15 s
     python gms2/tools/kmstext.py                           # the KMS text is unchanged (see below)
 
 The project does not ship the client and does not help to get one. The compare reads the code at the addresses of `gms2/map/`; the
@@ -37,6 +39,7 @@ tool says so and stops when the file is missing, is another version, or has no r
 | `MS2_THIRD_PARTY`, `MS2_ENGINE_DIR`, `MS2_WINEPREFIX` | as in `BUILDING.md` |
 
 States: `exact`; `callee` (the bytes are equal, but a call or a global goes to another place: usually a name or a pair is missing);
+`ref` (the bytes are equal, but `exactcheck.py` found another string, constant or callee: does not count as matched);
 `near`; `miss`; `nosym` (our object does not define the symbol); `nofile` (the unit does not compile).
 
 Three things of our tree are not published, because they are lists of names out of the client:
@@ -46,16 +49,18 @@ Three things of our tree are not published, because they are lists of names out 
 
       GMS2_EXE=/path/to/MapleStory2.exe python gms2/tools/idmaps.py --make
 
-- `gms2/include/names/`, the key names of texts, item options, special abilities, skill effects and skill conditions. Without them
-  `commonstringtable.cpp`, `itemsocketsystemutil.cpp`, `specialability.cpp`, `skillattackdata_gms2.cpp`,
-  `skillbegincondition_gms2.cpp` and `additionaldata_gms2.cpp` compile without those rows. Eight functions of the count match only with them: `CommonString::CommonString`,
-  `CommonString::RegisterIds` and the `CAtlMap<int, CStringW>::operator[]` they use in `commonstringtable.cpp`, the table and the move
-  assignment of `specialability.cpp`, `SkillAttackData::Load` and `SplashManualActive::Load` of `skillattackdata_gms2.cpp`, and
-  `BeginCondition::Load` of `skillbegincondition_gms2.cpp`.
+- `gms2/include/names/`, the key names of texts, features, item options, special abilities, skill effects and skill conditions, and the
+  names of the map objects the map painters place. Without them `commonstringtable.cpp`, `featuremanager.cpp`,
+  `itemsocketsystemutil.cpp`, `specialability.cpp`, `skillattackdata_gms2.cpp`, `skillbegincondition_gms2.cpp`,
+  `additionaldata_gms2.cpp` and `mappainter_gms2.cpp` compile without those rows. Thirteen functions of the count match only with them:
+  `CommonString::CommonString`, `CommonString::RegisterIds` and the `CAtlMap<int, CStringW>::operator[]` they use in
+  `commonstringtable.cpp`, `CFeatureTable::Init`, `CFeatureManager::Init`, `CFeatureManager::BuildIdNameMap` and two functions of the
+  map they fill in `featuremanager.cpp`, the table and the move assignment of `specialability.cpp`, `SkillAttackData::Load` and
+  `SplashManualActive::Load` of `skillattackdata_gms2.cpp`, and `BeginCondition::Load` of `skillbegincondition_gms2.cpp`.
 
 `gmatch.py` says so when one is missing. `gms2/progress/` was counted with them, from the sources of this release.
 
-The first line of `summary.txt` has more units than a clone compiles (1,760 and 1,734). Our full count also builds the files that have
+The first line of `summary.txt` has more units than a clone compiles (1,794 and 1,767). Our full count also builds the files that have
 no function to compare, found through a list of the KMS client that is not published. All of them compile.
 
 The tools do not compile `src/` itself but a copy in `build-gms2/src`, in which window ids, string ids, opcodes, return types and
@@ -71,6 +76,8 @@ objects into one, because the compiler treats a call inside one file differently
 | `bodyof.py Class::Method` | its definition and declarations in our source |
 | `tagfill.py CPP OBJ` | fills in the mangled names behind `// @gms` lines |
 | `extra.py OBJDIR UNIT` | inline bodies that were left out of a unit |
+| `objplace.py -w` | writes `gms2/map/objrows.tsv`: inline members and template bodies that our objects and the client both have |
+| `unplaced.py OBJDIR OUT 0xVA` | functions of ours with the same code as a GMS2 function that has no source yet |
 | `libbody.py LINE` | the text the build writes for a `// MS2_GMS2_LIB` line |
 
 ## The rule for differences: the KMS text stays the same

@@ -12,6 +12,11 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/jobtable.h"
+#include "ms2/commonfiles/skilloverlapcompare.h"
+#endif  // MS2_GMS2
+
 __int64 GetServerTime();                                            // the current server time
 __int64 GenerateUniqueId();                                            // a new tab id
 void FUN_140274fc0(CStringW& str, void* out, const wchar_t* pszSep);   // C3: the definer's signature (0x140274fc0, commonstruct_wc.cpp): a CAtlArray<unsigned>*
@@ -174,3 +179,23 @@ void Unk_CommonIntPair::Parse(CStringW strText)
     if (values.GetCount() >= 2)
         m_second = values[1];
 }
+
+#ifdef MS2_GMS2
+// Only in the global client: whether a skill tab can be used with a job. A skill that has no data, or one of another job, makes the
+// answer no; a tab without skills fits every job that has data.
+// @gms 0x14023ce40 ?IsForJob@CSkillBookTreeTabConfig@@QEBA_NH@Z
+bool CSkillBookTreeTabConfig::IsForJob(int nJobGroup) const
+{
+    MS2Ptr<JobData> spJob = TSingleton<JobTable>::GetInstance()->GetJobData(nJobGroup);
+    if (spJob == 0)
+        return false;
+    for (POSITION pos = m_slots.GetStartPosition(); pos;)
+    {
+        unsigned nSkillId = m_slots.GetNext(pos)->m_key;
+        MS2Ptr<SkillData> spSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
+        if (spSkill == 0 || !spJob->HasSkill(nSkillId))
+            return false;
+    }
+    return true;
+}
+#endif  // MS2_GMS2

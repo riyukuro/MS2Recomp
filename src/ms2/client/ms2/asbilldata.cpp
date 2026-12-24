@@ -143,7 +143,11 @@ void ASBillData::SetIconFromItem(MS2Ptr<CItemData> spItem, int nRank)
     if (spItem == 0)
         return;
     ASObj icon(2);
+#ifndef MS2_GMS2
     icon.SetStringMember("iconPath", spItem->GetIconPath());
+#else   // MS2_GMS2
+    icon.SetStringMember("iconPath", spItem->GetIconPath(0));
+#endif  // !MS2_GMS2
     icon.FUN_1409adc90("itemGrade", nRank);
     SetIconData(icon.GetValue());
 }
@@ -413,12 +417,15 @@ void ASMeratMarketBuyBillData::FUN_1409ac6f0(CMeratMarketPremiumProduct* pProduc
     __int64 nPrice = pProduct->GetSalePriceOf(nOption);
     CStringW strPrice = FUN_1418fec00(nCurrency, nPrice, false);
     SetSalePrice(strPrice, nPrice);
+#ifndef MS2_GMS2
     if (pProduct->m_nType == 7)
     {
         __int64 nRandom = pProduct->GetPaybackPrice();
         CStringW strRandom = FUN_1418fec00(nCurrency, nRandom, false);
         SetRandomPaybackPrice(strRandom, nRandom);
     }
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     if (SetOptionDropDown(pProduct, nOption, nCurrency))
         SetUseDropDown(true);
     bool bGift = pProduct->IsGiftable(0);

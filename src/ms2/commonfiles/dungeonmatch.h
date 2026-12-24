@@ -15,6 +15,10 @@ struct ItemDummyInfo
     ItemDummyInfo();                        // 0x1403142a0
     void Load(TiXmlElement* pElem);        // 0x140314350
 
+#ifdef MS2_GMS2
+    bool Save(TiXmlElement* pElem) const;
+#endif  // MS2_GMS2
+
     int gender;                             // +0x00
     CString sequence;                       // +0x08
     CString targetnode;                     // +0x10

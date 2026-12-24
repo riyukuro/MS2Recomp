@@ -285,6 +285,10 @@ void StateSyncObject::FUN_140836250(COutputStream& kOut)
         m_optional.Set(2, true);
     if (!m_str70.IsEmpty())
         m_optional.Set(3, true);
+    if (m_gms98 != 0)
+        m_optional.Set(4, true);
+    if (m_nRequester != 0)
+        m_optional.Set(5, true);
 #endif  // !MS2_GMS2
 
     bool bAxisX = m_vel3c.x == -1.0f || m_vel3c.x == 0.0f || m_vel3c.x == 1.0f;
@@ -307,6 +311,10 @@ void StateSyncObject::FUN_140836250(COutputStream& kOut)
         m_nDirFlags = 0x80;
     }
     vfunc_1(kOut);
+
+#ifdef MS2_GMS2
+    kOut.WriteInt32(m_gmsD0);
+#endif  // MS2_GMS2
     kOut.WriteInt32(m_nAC);
 }
 
@@ -314,6 +322,10 @@ void StateSyncObject::FUN_140836250(COutputStream& kOut)
 void StateSyncObject::FUN_140836540(CInPacket& kIn)
 {
     vfunc_2(kIn);
+
+#ifdef MS2_GMS2
+    m_gmsD0 = kIn.ReadInt32();
+#endif  // MS2_GMS2
     m_nAC = kIn.ReadInt32();
 }
 

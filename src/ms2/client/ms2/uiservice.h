@@ -256,9 +256,11 @@ public:
     Unk_UisList m_listOpen;                         // +0x1c8 CAtlList<int>, ctor 0x141926ff0
     Unk_UisList m_listClose;                        // +0x1f8
     Unk_UisLogger m_log;                            // +0x228 GFxLogger
+#ifndef MS2_GMS2
     CStringA m_strTable;                            // +0x238
     CCacheData m_cache;                             // +0x240
     NiPointer<NiDebugVisualizationClick> m_spDebugClick;   // +0x268 NiPointer glue 0x141aedd80 / 0x141aee240 / 0x141aee3b0
+#endif  // !MS2_GMS2
 };
 
 #ifdef MS2_GMS2

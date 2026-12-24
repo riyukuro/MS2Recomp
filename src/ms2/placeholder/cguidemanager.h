@@ -79,6 +79,10 @@ public:
     int IsSkillRestricted(int nSkillId);                    // 0x14138c930
     int IsActionRestricted(int nType);                      // 0x14138c9c0
     bool IsCleared(int nId);                                // 0x14138caa0
+
+#ifdef MS2_GMS2
+    bool HasTutorialSave();                                 // the account finished the tutorial of this job group before
+#endif  // MS2_GMS2
     int GetStateChanged();                                  // 0x14138cc20
     void ResetClearState();                                 // 0x14138cc40
     void TestEntity(int nMode, int nId);                    // 0x14138cce0

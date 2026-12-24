@@ -202,6 +202,10 @@ public:
     int FUN_1406fc6d0(int nNpcId, ATL::CAtlArray<CMsTime>& out);
     int HasPortalTarget(unsigned int nField, unsigned int nId);
     int IsFieldEnabled(unsigned nFieldId);
+
+#ifdef MS2_GMS2
+    int IsNpcEnabled(int nNpcId);
+#endif  // MS2_GMS2
     bool ParseTimeString(CString str, __int64* pTime);
     void LoadFieldMetaData();                                   // Load
 

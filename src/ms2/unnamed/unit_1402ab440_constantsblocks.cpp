@@ -765,6 +765,10 @@ void Common::Constants::vfunc_0()
     BoreWaitingTick.Define("BoreWaitingTick", 20000);
     SkipFrameGameObject.Define("SkipFrameGameObject", 60.0f);
     SkipFrameDistanceGameObject.Define("SkipFrameDistanceGameObject", 1500.0f);
+
+#ifdef MS2_GMS2
+    SkipFrameDistanceGameObject.Set(2000.0f);     // the value of the file is not used
+#endif  // MS2_GMS2
     PassengerProfileImageSize.Define("PassengerProfileImageSize", 50);
     PassengerProfileImageLifeTime.Define("PassengerProfileImageLifeTime", 10000);
     PassengerProfileImageShowNumber.Define("PassengerProfileImageShowNumber", 3);
@@ -839,6 +843,15 @@ void Common::Constants::vfunc_0()
     GetExpControlValue1.Define("GetExpControlValue1", efd::Point3());
     GetExpTargetPCDummyName.Define("GetExpTargetPCDummyName", s_strEffDummy);
     NPCRandomDeadPushRate.Define("NPCRandomDeadPushRate", 0.1f);
+
+#ifdef MS2_GMS2
+    NpcRotSpeed.Define("NpcRotSpeed", 0.0f);
+    NpcRotSpeed.MarkForced();
+    NpcRunSpeed.Define("NpcRunSpeed", 0.0f);
+    NpcRunSpeed.MarkForced();
+    NpcDeadTime.Define("NpcDeadTime", 0.0f);
+    NpcDeadTime.MarkForced();
+#endif  // MS2_GMS2
     CameraVelocityInPortalMove.Define("CameraVelocityInPortalMove", 600.0f);
     EmoticonVisibleDistance.Define("EmoticonVisibleDistance", 1000.0f);
     TalkableFrontOnly.Define("TalkableFrontOnly", 1);
@@ -855,6 +868,25 @@ void Common::Constants::vfunc_0()
     ClimbVelocityH.Define("ClimbVelocityH", 1.0f);
     UserRevivalInvincibleTick.Define("UserRevivalInvincibleTick", 10000);
     EmotionBoreAnimProbability.Define("EmotionBoreAnimProbability", 100);
+
+#ifdef MS2_GMS2
+    // the glide of the global client's fly item
+    Glide_Gravity.Define("Glide_Gravity", 9.8f);
+    Glide_Height_Limit.Define("Glide_Height_Limit", 0.0f);
+    Glide_Horizontal_Accelerate.Define("Glide_Horizontal_Accelerate", 0.0f);
+    Glide_Horizontal_Velocity.Define("Glide_Horizontal_Velocity", 500.0f);
+    Glide_Vertical_Accelerate.Define("Glide_Vertical_Accelerate", 0.0f);
+    Glide_Vertical_Velocity.Define("Glide_Vertical_Velocity", 150.0f);
+    Glide_Vertical_Vibrate_Amplitude.Define("Glide_Vertical_Vibrate_Amplitude", 300.0f);
+    Glide_Vertical_Vibrate_Frequency.Define("Glide_Vertical_Vibrate_Frequency", 1500.0f);
+    Glide_Effect.Define("Glide_Effect", 0);
+    Glide_Effect_Run.Define("Glide_Effect_Run", "CH/Common/Eff_Fly_Balloon_Run.xml");
+    Glide_Effect_Idle.Define("Glide_Effect_Idle", "CH/Common/Eff_Fly_Balloon_Idle.xml");
+    Glide_Ani_Idle.Define("Glide_Ani_Idle", "Fly_Idle_A");
+    Glide_Ani_Left.Define("Glide_Ani_Left", "Gliding_Left_A");
+    Glide_Ani_Right.Define("Glide_Ani_Right", "Gliding_Right_A");
+    Glide_Ani_Run.Define("Glide_Ani_Run", "Fly_Run_A");
+#endif  // MS2_GMS2
     ItemTransferBlackMarketGrade.Define("ItemTransferBlackMarketGrade", 4);
     TaxiCallDuration.Define("TaxiCallDuration", 3000);
     TaxiCallBestDriverDuration.Define("TaxiCallBestDriverDuration", 3000);
@@ -873,6 +905,12 @@ void Common::Constants::vfunc_0()
     WindPeriodVar2Cloak.Define("WindPeriodVar2Cloak", 0.0f);
     WindPeriod2Cloak.Define("WindPeriod2Cloak", 0.8f);
     WindAmp2Cloak.Define("WindAmp2Cloak", 1500.0f);
+
+#ifdef MS2_GMS2
+    UsingNoPhysXModelUserCount.Define("UsingNoPhysXModelUserCount", 10);
+    UsingNoPhysXModelActorCount.Define("UsingNoPhysXModelActorCount", 10);
+    UsingNoPhysXModelJointCount.Define("UsingNoPhysXModelJointCount", 10);
+#endif  // MS2_GMS2
     TransparencyCP.Define("TransparencyCP", 0);
     TransparencyEY.Define("TransparencyEY", 0);
     TransparencyCL.Define("TransparencyCL", 0);
@@ -888,6 +926,10 @@ void Common::Constants::vfunc_0()
     WorldMapAdjustTileY.Define("WorldMapAdjustTileY", -35);
     TimeScalePCScale.Define("TimeScalePCScale", 0.1f);
     TimeScalePCDuration.Define("TimeScalePCDuration", 1.0f);
+
+#ifdef MS2_GMS2
+    returnHomeSkill.Define("returnHomeSkill", 100000000);
+#endif  // MS2_GMS2
     returnHomeSkillMerat.Define("returnHomeSkillMerat", 100000000);
     GoToHomeCastingTime.Define("GoToHomeCastingTime", 5000);
     RecallCastingTime.Define("RecallCastingTime", 5000);
@@ -1001,6 +1043,10 @@ void Common::Constants::vfunc_0()
     DropSPEPBallPickUpGravity.Define("DropSPEPBallPickUpGravity", -38.0f);
     DropSPEPBallPickUpCompleteRotateTime.Define("DropSPEPBallPickUpCompleteRotateTime", 0.1f);
     DropSPEPBallPickUpCompleteRotateVel.Define("DropSPEPBallPickUpCompleteRotateVel", 5.0f);
+
+#ifdef MS2_GMS2
+    enchantItemBindLevel.Define("enchantItemBindLevel", 10);
+#endif  // MS2_GMS2
     BankCallDuration.Define("BankCallDuration", 1000);
     RemakeOptionMaxCount.Define("RemakeOptionMaxCount", 10);
     ATL::CAtlArray<int> warpOpenContinent;
@@ -1091,6 +1137,10 @@ void Common::Constants::vfunc_0()
     bagSlotTabMiscCount.Define("bagSlotTabMiscCount", std::vector<unsigned>());
     bagSlotTabCoinCount.Define("bagSlotTabCoinCount", std::vector<unsigned>());
     bagSlotTabBadgeCount.Define("bagSlotTabBadgeCount", std::vector<unsigned>());
+
+#ifdef MS2_GMS2
+    bagSlotTabSurvivalCount.Define("bagSlotTabSurvivalCount", std::vector<unsigned>());
+#endif  // MS2_GMS2
     bagSlotTabLapenShardCount.Define("bagSlotTabLapenShardCount", std::vector<unsigned>());
     bagSlotTabPieceCount.Define("bagSlotTabPieceCount", std::vector<unsigned>());
     PetPickDistance.Define("PetPickDistance", 1050.0f);
@@ -1125,7 +1175,11 @@ void Common::Constants::vfunc_0()
     WebBrowserSizeHeightMax.Define("WebBrowserSizeHeightMax", 1003);
     WebBrowserEnableSizingButton.Define("WebBrowserEnableSizingButton", true);
     LiveBroadcastURL.Define("LiveBroadcastURL", "http://mxd2.qq.com/web/zhibo/index.shtm");
+#ifndef MS2_GMS2
     TencentWebURL.Define("TencentWebURL", "http://ptlogin2.qq.com/mxd2");
+#else   // MS2_GMS2
+    VIPBotURL.Define("VIPBotURL", "http://ptlogin2.qq.com/mxd2");
+#endif  // !MS2_GMS2
     MaxChatLength.Define("MaxChatLength", 50);
     CodiTabMaxDay.Define("CodiTabMaxDay", 999u);
     WebBrowserPopupSizeWidthMin.Define("WebBrowserPopupSizeWidthMin", 800);
@@ -1139,6 +1193,10 @@ void Common::Constants::vfunc_0()
     MentorRequireLevel.Define("MentorRequireLevel", 50u);
     MenteeRequireLevel.Define("MenteeRequireLevel", 30u);
     MeratRevivalFeeReduceLimit.Define("MeratRevivalFeeReduceLimit", 0.5f);
+
+#ifdef MS2_GMS2
+    FindDungeonHelpEasyDungeonLevel.Define("FindDungeonHelpEasyDungeonLevel", 50u);
+#endif  // MS2_GMS2
     DailyPetEnchantMaxCount.Define("DailyPetEnchantMaxCount", 10u);
     FameContentsSkyFortressMapID.Define("FameContentsSkyFortressMapID");
     FameContentsSkyFortressGotoMapID.Define("FameContentsSkyFortressGotoMapID", 2000421u);
@@ -1147,7 +1205,16 @@ void Common::Constants::vfunc_0()
     FameContentsMissionAttackCount.Define("FameContentsMissionAttackCount", 10);
     FameContentsFieldQuestPickAccept.Define("FameContentsFieldQuestPickAccept", 91000012u);
     FameContentsFieldQuestPickComplete.Define("FameContentsFieldQuestPickComplete", 91000015u);
+
+#ifdef MS2_GMS2
+    unsigned short dailyMissionLevel = 1;
+    DailyMissionRequireLevel.Define("DailyMissionRequireLevel", dailyMissionLevel);
+#endif  // MS2_GMS2
     UgcMarketNewMusicScoreItemID.Define("UgcMarketNewMusicScoreItemID", 35100001u);
+
+#ifdef MS2_GMS2
+    SurvivalScanAdditionalID.Define("SurvivalScanAdditionalID", 71000052u);
+#endif  // MS2_GMS2
     TreewateringEmotion.Define("TreewateringEmotion", 3000u);
     GamePadRumbleMultiple.Define("GamePadRumbleMultiple", 3.0f);
     GetOr("MesoRevivalFeeReduceLimit", &MesoRevivalFeeReduceLimit, 0.5f);
@@ -1165,6 +1232,11 @@ void Common::Constants::vfunc_0()
     AdventureLevelStartLevel.Define("AdventureLevelStartLevel", 50u);
     AdventureLevelLimit.Define("AdventureLevelLimit", 10000u);
     ConstructExpMaxCount.Define("ConstructExpMaxCount", 100u);
+
+#ifdef MS2_GMS2
+    MapleSurvivalTopNRanking.Define("MapleSurvivalTopNRanking", 10u);
+    MapleSurvivalResultDialogDelayTime.Define("MapleSurvivalResultDialogDelayTime", 3000u);
+#endif  // MS2_GMS2
     NurturingEatMaxCount.Define("NurturingEatMaxCount", 6u);
     NurturingPlayMaxCount.Define("NurturingPlayMaxCount", 2u);
     NurturingQuestTag.Define("NurturingQuestTag", L"20180524_RainbowSlime");
@@ -1518,6 +1590,10 @@ void Client::Constants::vfunc_0()
     BossShimmerScaleUpSize.Define("BossShimmerScaleUpSize", 3.0f);
     FUN_1402bab30();
     BossKillSoundRange.Define("BossKillSoundRange", 1500.0f);
+
+#ifdef MS2_GMS2
+    EnableSoundMute.Define("EnableSoundMute", 1);
+#endif  // MS2_GMS2
     ShowNameTagEnchantItemGrade.Define("ShowNameTagEnchantItemGrade", 4);
     ShowNameTagEnchantLevel.Define("ShowNameTagEnchantLevel", 7);
     MeratMarketHomeBannerShowTick.Define("MeratMarketHomeBannerShowTick", 6000);
@@ -1552,6 +1628,10 @@ void Client::Constants::vfunc_0()
     TencentCashChargeWebPageHight.Define("TencentCashChargeWebPageHight", 476);
     NxaCashChargeWebPageWidth.Define("NxaCashChargeWebPageWidth", 650);
     NxaCashChargeWebPageHight.Define("NxaCashChargeWebPageHight", 650);
+
+#ifdef MS2_GMS2
+    CashShopJpDetailUrl.Define("CashShopJpDetailUrl", "");
+#endif  // MS2_GMS2
     extendAutoFishMaxCount.Define("extendAutoFishMaxCount", 8u);
     extendAutoPlayInstrumentMaxCount.Define("extendAutoPlayInstrumentMaxCount", 8u);
     GatheringObjectMarkOffsetX.Define("GatheringObjectMarkOffsetX", 0.0f);
@@ -1572,14 +1652,24 @@ void Client::Constants::vfunc_0()
     AutoHideGroupAlpha.Define("AutoHideGroupAlpha", 0.6f);
 #ifndef MS2_GMS2
     AutoHideGroupHitVisibleTick.Define("AutoHideGroupHitVisibleTick", 3000u);
+#else   // MS2_GMS2
+    AUtoHideGroupHitVisibleTick.Define("AUtoHideGroupHitVisibleTick", 3000u);   // the name in the image has the typing error
 #endif  // !MS2_GMS2
     NameColorDeadDuration.Define("NameColorDeadDuration", 2000u);
     ShopProbInfoUrl.Define("ShopProbInfoUrl", "");
+
+#ifdef MS2_GMS2
+    MapleSurvivalSeasonRewardUrl.Define("MapleSurvivalSeasonRewardUrl", "");
+#endif  // MS2_GMS2
     RegionServerUrl_de.Define("RegionServerUrl_de", "");
     RegionServerUrl_en.Define("RegionServerUrl_en", "");
     RegionServerUrl_bpo.Define("RegionServerUrl_bpo", "");
     GetOr("TooltipLabelMaxWidth", &TooltipLabelMaxWidth, 0);
     GamePadStickMoveValue.Define("GamePadStickMoveValue", 50);
+
+#ifdef MS2_GMS2
+    SurvivalLeaveFieldWaitingTime.Define("SurvivalLeaveFieldWaitingTime", 5000);
+#endif  // MS2_GMS2
     GetOr("RpgModeMoviePath", &RpgModeMoviePath, L"");
     GetOr("RoyaleModeMoviePath", &RoyaleModeMoviePath, L"");
     HighlightMenuUsingLevel.Define("HighlightMenuUsingLevel", 1u);

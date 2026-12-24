@@ -102,6 +102,10 @@
 #include "ms2/ms2format.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/parseintarray_gms2.h"
+#endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);   // C3: was FUN_140873420
 
 // The TinyXML attribute readers (commonfiles\xmldata).
@@ -496,7 +500,7 @@ bool GameEvent::ParseDayOfWeek(const CStringW& text, std::set<int>& days)
         return true;
     {
         ATL::CAtlArray<int> values;
-        ParseIntArray(const_cast<CStringW&>(text), values, L",");
+        ParseIntArray /*GMS2 ParseIntArrayHere*/(const_cast<CStringW&>(text), values, L",");
         for (int i = 0; i < (int)values.GetCount(); i++) {
             int day = values[i];
             if (day < 1 || 7 < day) {

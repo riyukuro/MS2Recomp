@@ -46,6 +46,14 @@
 class TiXmlElement;
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
 
+#ifdef MS2_GMS2
+// the map's destructor calls clear in the image
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<int, std::list<StateEffectData, std::allocator<StateEffectData> >, std::less<int>, std::allocator<std::pair<const int, std::list<StateEffectData, std::allocator<StateEffectData> > > >, false> >::clear
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<int, std::list<StateEffectData, std::allocator<StateEffectData> >, std::less<int>, std::allocator<std::pair<const int, std::list<StateEffectData, std::allocator<StateEffectData> > > >, false> >::erase/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<int, std::list<StateEffectData, std::allocator<StateEffectData> >, std::less<int>, std::allocator<std::pair<const int, std::list<StateEffectData, std::allocator<StateEffectData> > > >, false> >::_Tidy
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<int, std::list<StateEffectData, std::allocator<StateEffectData> >, std::less<int>, std::allocator<std::pair<const int, std::list<StateEffectData, std::allocator<StateEffectData> > > >, false> >::~_Tree
+#endif  // MS2_GMS2
+
 
 
 
@@ -104,7 +112,9 @@ StateEffectMgr::~StateEffectMgr()
 bool StateEffectMgr::Load()
 {
     CString strPath = GetXmlPath("Table", "StateEffectPC.xml");
+#ifndef MS2_GMS2
     m_cache.SetPath(CString(strPath));
+#endif  // !MS2_GMS2
     m_effects.clear();
     return LoadXml(strPath, &m_effects);
 }
@@ -115,8 +125,10 @@ MS2_REPLACE_METHOD(0x140C9F8F0, StateEffectMgr, Load, 253, 0x7EC8B773);
 // @0x140c9fa00
 void StateEffectMgr::GetEffects(GameObject* pObject, int nStateType, Unk_StateEffectIdList* pOut)
 {
+#ifndef MS2_GMS2
     if (FUN_1401d1320(&m_cache) != 0)
         Load();
+#endif  // !MS2_GMS2
     if (!IsPlayerObject(pObject))
         return;
     EffectList& list = m_effects[nStateType];

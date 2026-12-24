@@ -1779,6 +1779,7 @@ inline bool AdditionalLevelData::MotionProperty::IsDifferent(const MotionPropert
     return false;
 }
 
+#ifndef MS2_GMS2
 // @0x140191c40
 inline void AdditionalLevelData::MotionProperty::Clear()
 {
@@ -1796,15 +1797,12 @@ inline void AdditionalLevelData::MotionProperty::Clear()
     m_eSuperArmorApplyFieldType = ApplyFieldType_None;
     m_nSkillUseDisable = 0;
     m_bIgnoreOptimalHideStartEffect = false;
-#ifndef MS2_GMS2
     m_vClearCondition.clear();
-#else   // MS2_GMS2
-    m_listClearCondition.RemoveAll();
-#endif  // !MS2_GMS2
     m_setSkillUseDisableIDs.clear();
     m_fFixedZRotation = 0;
     m_strStunAnimation.Empty();
 }
+#endif  // !MS2_GMS2
 
 // @0x140191db0
 inline bool AdditionalLevelData::StatusProperty::IsDifferent(const StatusProperty& o)
@@ -1825,6 +1823,7 @@ inline bool AdditionalLevelData::StatusProperty::IsDifferent(const StatusPropert
     return false;
 }
 
+#ifndef MS2_GMS2
 // @0x140191f40
 inline void AdditionalLevelData::StatusProperty::Clear()
 {
@@ -1841,6 +1840,7 @@ inline void AdditionalLevelData::StatusProperty::Clear()
     m_eCompulsionEventTypes = CompulsionEventType_None;
     m_fCompulsionEventRate = 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x140192070
 inline bool AdditionalLevelData::RecoveryProperty::IsDifferent(const RecoveryProperty& o)
@@ -1882,6 +1882,10 @@ inline void AdditionalLevelData::DotDamageProperty::Clear()
     m_bUseGrade = false;
     m_nValue = 0;
     m_fRate = 0;
+
+#ifdef MS2_GMS2
+    m_nHand = 0;
+#endif  // MS2_GMS2
     m_eElement = ElementType_None;
     m_fDamageByTargetMaxHP = 0;
     m_fCasterRecoveryHpByDamage = 0;
@@ -1890,6 +1894,14 @@ inline void AdditionalLevelData::DotDamageProperty::Clear()
     m_nEpValue = 0;
     m_bIsConstDotDamageValue = false;
     m_bNotKill = false;
+
+#ifdef MS2_GMS2
+    m_gms34 = 0;
+    m_nDamageRefBap = 0;
+    m_nDamageRefWap = 0;
+    m_nDamageRefTap = 0;
+    m_gms50 = 0;
+#endif  // MS2_GMS2
 }
 
 // @0x140192480
@@ -1918,6 +1930,10 @@ inline void AdditionalLevelData::ReflectProperty::Clear()
     m_nReflectionCount = 0;
     m_nReflectionAdditionalEffectId = 0;
     m_nReflectionAdditionalEffectLevel = 0;
+
+#ifdef MS2_GMS2
+    memset(m_nReflectionValues, 0, sizeof(m_nReflectionValues));
+#endif  // MS2_GMS2
     memset(m_fReflectionRates, 0, sizeof(m_fReflectionRates));
     memset(m_nReflectionRateLimits, 0, sizeof(m_nReflectionRateLimits));
     m_fReflectionDamageReduceRate = 0;
@@ -1972,6 +1988,7 @@ inline bool AdditionalLevelData::SpecialEffectProperty::IsDifferent(const Specia
     return false;
 }
 
+#ifndef MS2_GMS2
 // @0x140192c40
 inline void AdditionalLevelData::SpecialEffectProperty::Clear()
 {
@@ -1980,6 +1997,7 @@ inline void AdditionalLevelData::SpecialEffectProperty::Clear()
     m_xml.AssignRaw(new CXmlData);
     m_strValues.Empty();
 }
+#endif  // !MS2_GMS2
 
 // @0x140192ce0
 inline void AdditionalLevelData::SpecialEffectProperty::Parse()

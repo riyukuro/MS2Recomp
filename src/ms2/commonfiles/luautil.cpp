@@ -232,7 +232,11 @@ void CLua::CLuaContext::Initialize()
         lua_setfield(m_pState, LUA_GLOBALSINDEX, "printWarn");
         lua_pushcclosure(m_pState, LuaPrintError, 0);
         lua_setfield(m_pState, LUA_GLOBALSINDEX, "printError");
+#ifndef MS2_GMS2
         ((class CLua*)GetLuaClient())->LoadScripts(m_pState);
+#else   // MS2_GMS2
+        ((class CLua*)gms2_g_143aac4c8)->LoadScripts(m_pState);
+#endif  // !MS2_GMS2
         SetLocale();
     }
     else
@@ -295,8 +299,10 @@ bool CLua::vfunc_1()
             pContext->SetLocale();
         }
     }
+#ifndef MS2_GMS2
     if (!IsReady())
     return false;
+#endif  // !MS2_GMS2
     return true;
 }
 

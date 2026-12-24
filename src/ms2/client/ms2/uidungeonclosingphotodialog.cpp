@@ -49,10 +49,29 @@ class Unk_ModelViewCamera   // uimodelview.h's camera preset (0x30), unit-local 
 { public:
     Unk_ModelViewCamera(); void ApplyCharCamera();
     efd::Point3 eye, target;
+#ifndef MS2_GMS2
     float f18, f1c, f20;
     int n24, n28, n2c;
+#else   // MS2_GMS2
+    float f18, f1c, f20, f24;
+    int n28, n2c;
+#endif  // !MS2_GMS2
 };
 typedef Unk_ModelViewCamera Unk_PetBoxCameraData; MS2_CHECK_SIZE(Unk_ModelViewCamera, 0x30);
+
+#ifdef MS2_GMS2
+// The camera preset is set up in place in the global client.
+__forceinline Unk_ModelViewCamera::Unk_ModelViewCamera()
+    : eye(NiPoint3::ZERO), target(NiPoint3::ZERO)
+{
+    f18 = 0.0f;
+    f1c = 0.0f;
+    f20 = 0.0f;
+    f24 = 0.0f;
+    n28 = 1;
+    n2c = 0;
+}
+#endif  // MS2_GMS2
 class Unk_ClosingActor
 {
 public:
@@ -92,7 +111,7 @@ public:
     virtual void vfunc_76(CStringW);
     virtual CStringW vfunc_77();
 private:
-    void* m_pad_08[606];
+    void* m_pad_08[606 /*GMS2 1314*/];
     int m_12f8;
     int m_12fc;
 };

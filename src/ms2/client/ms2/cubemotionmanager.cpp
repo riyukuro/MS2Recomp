@@ -56,11 +56,41 @@ void SetCachedBoolProperty(class Unk_CachedEntity*, unsigned int, bool const&); 
 class Unk_CmEntity
 {
 };
+#ifndef MS2_GMS2
 class Unk_CachedEntity : public egf::Entity   // as bosstargetcamera.cpp declares it
 {
 public:
     template <class T> egf::PropertyResult SetPropertyValue(egf::PropertyID nProp, const T& value);
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+// The scale is written with the setter and the cache expanded, the cache map's operator[] called.
+struct Unk_CmCached : Unk_CachedEntity
+{
+    __forceinline void SaveFloatHere(egf::PropertyID propID)
+    {
+        if (m_bCaching)
+        {
+            if (m_mapCache.find(propID) == m_mapCache.end())
+            {
+                float kOld;
+                GetPropertyValueUnsafe(propID, &kOld, efd::GetClassIDFromType<float>());
+                m_mapCache[propID] = Unk_PropertyCacheEntry(propID, new float(kOld), efd::GetClassIDFromType<float>());
+            }
+        }
+    }
+    template <class T> __forceinline void SetPropertyValue(egf::PropertyID propID, const T& data)
+    {
+        SaveFloatHere(propID);
+        SetPropertyValueUnsafe(propID, &data, efd::GetClassIDFromType<T>());
+    }
+};
+// The finished entities of one pass; one of the four passes calls RemoveAll, the others have it expanded.
+struct Unk_CmFinished : ATL::CAtlList<egf::EntityID>
+{
+    __declspec(noinline) void RemoveAll() { ATL::CAtlList<egf::EntityID>::RemoveAll(); }
+};
+#endif  // !MS2_GMS2
 
 // Transparency material attached to a mesh (0x38 bytes); slots 2 and 4 are used here.
 class TransparencyStandardMaterial : public efd::MemObject
@@ -189,8 +219,16 @@ Unk_CmFade::Unk_CmFade(egf::EntityID id, float fFrom, float fTo, unsigned nMs, b
     }
 }
 
+#ifndef MS2_GMS2
 // @0x141161600
 void Unk_CmFade::FUN_141161600()
+#else   // MS2_GMS2
+struct Unk_CmFadeHere : Unk_CmFade
+{
+    __forceinline void FUN_141161600();   // expanded in Update
+};
+void Unk_CmFadeHere::FUN_141161600()
+#endif  // !MS2_GMS2
 {
     egf::EntityPtr spEntity(TSingleton<EntityWorldManager>::GetInstance()->FindEntity(m_id));
     if (spEntity != 0)
@@ -211,6 +249,15 @@ void Unk_CmFade::FUN_141161600()
         }
     }
 }
+
+#ifdef MS2_GMS2
+
+// @gms 0x1409500f0 ?FUN_141161600@Unk_CmFade@@QEAAXXZ
+__declspec(noinline) void Unk_CmFade::FUN_141161600()
+{
+    static_cast<Unk_CmFadeHere*>(this)->FUN_141161600();
+}
+#endif  // MS2_GMS2
 
 // ---- CCubeMotionManager -----------------------------------------------------------------------------------------
 
@@ -399,7 +446,7 @@ void CCubeMotionManager::Update()
         {
             float fRatio = Unk_EaseOut().Evaluate(scale.m_timer.GetRatio());
             float fValue = scale.m_fFrom + (scale.m_fTo - scale.m_fFrom) * fRatio;
-            reinterpret_cast<Unk_CachedEntity*>(((Unk_CmEntity*)spEntity.operator->()))->SetPropertyValue<float>(0x2d7cad2d, fValue);
+            reinterpret_cast<Unk_CachedEntity /*GMS2 Unk_CmCached*/*>(((Unk_CmEntity*)spEntity.operator->()))->SetPropertyValue<float>(0x2d7cad2d, fValue);
             if (scale.m_timer.IsExpired() != 0)
             {
                 scale.m_timer.Reset();
@@ -414,7 +461,7 @@ void CCubeMotionManager::Update()
         egf::EntityID id = finished.GetAt(pos6);
         m_scale.RemoveKey(id);
     }
-    finished.RemoveAll();
+    finished /*GMS2 static_cast<Unk_CmFinished&>(finished)*/.RemoveAll();
 
     // fades
     for (POSITION pos7 = m_fade.GetHeadPosition(); pos7 != 0; m_fade.GetNext(pos7))
@@ -450,7 +497,7 @@ void CCubeMotionManager::Update()
             }
             fade.m_timer.Reset();
             SetCachedBoolProperty((class Unk_CachedEntity*)(((Unk_CmEntity*)spEntity.operator->())), 0xa0b6b179, fade.m_bHide);
-            fade.FUN_141161600();
+            fade /*GMS2 static_cast<Unk_CmFadeHere&>(fade)*/.FUN_141161600();
             finished.AddTail(id);
         }
     }

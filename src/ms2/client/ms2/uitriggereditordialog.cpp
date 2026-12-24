@@ -141,12 +141,18 @@ public:
     Scaleform::GFx::Value Invoke(const char* szMethod, const AScript& a1, CStringW a2);   // inline COMDAT below
 };
 // The (int, int, int) invoke helper, defined as Unk_EpEntity:: by uiepprogress.cpp.
-class Unk_EpEntity { public: Scaleform::GFx::Value FUN_141931d80(const char* szMethod, int a1, int a2, int a3); };
+class Unk_EpEntity /*GMS2 Unk_EpEntity : public ASUIComponent*/ { public: Scaleform::GFx::Value FUN_141931d80(const char* szMethod, int a1, int a2, int a3); };
 // The (string, int, int) invoke helper, defined as Unk_FtEntity:: by uiguildflagtooltip.cpp.
 class Unk_FtEntity { public: Scaleform::GFx::Value Invoke(const char* szMethod, CStringW a1, int a2, int a3); };   // a1 by value
 
 extern int g_bAppActive;                                                // 0x143af7d40
 class UIWebBrowser* FindWebBrowser(int);   // C3: was FindWebBrowser
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiwebbrowser.h"
+MS2_GMS2_FIND_UI(UIWebBrowser*, FindWebBrowser, UIWebBrowser, int)
+#endif  // MS2_GMS2
 CStringW GetStringCommon(int nStringId);                                  // common string by id
 CStringW GetStringCommonByKey(const CStringW& strKey);                         // common string by key
 CStringW ValueToStringW(const Scaleform::GFx::Value& v);                 // the value as a string
@@ -298,7 +304,7 @@ void UITriggerEditorDialog::OnLoadComplete()
     if (m_nCubeId != 0)
     {
         COutPacket packet(static_cast<int>(SendOp::Trigger), 0);
-        packet.WriteUInt8(0xb);
+        packet.WriteUInt8(0xb /*GMS2 0xa*/);
         packet.WriteInt32(m_nCubeId);
         FUN_140710590(packet);
     }
@@ -694,7 +700,7 @@ void UITriggerEditorDialog::SendTriggerMode13()
         return;
     }
     COutPacket packet(static_cast<int>(SendOp::Trigger), 0);
-    packet.WriteUInt8(0xd);
+    packet.WriteUInt8(0xd /*GMS2 0xc*/);
     packet.WriteInt32(m_nCubeId);
     packet.WriteString(FUN_140390ea0((const wchar_t*)strXml, 0));
     FUN_140710590(packet);

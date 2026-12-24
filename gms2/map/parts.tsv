@@ -7,6 +7,7 @@
 #whole	commonfiles/commonutil.cpp	parts win nothing
 #whole	commonfiles/dungeonroom.cpp	parts win nothing
 #whole	commonfiles/gameevent.cpp	parts win nothing
+#whole	client/ms2/inventory.cpp	one file with the lock rule: parts win nothing
 #whole	client/ms2/statecoupleemotion.cpp	one file: the "new data" functions of the states are written in the class and begin no file
 #whole	client/ms2/statemicrogame.cpp	one file: the "new data" functions of the states are written in the class and begin no file
 #whole	client/ms2/stateplayinstrumentdata.cpp	one file: the "new data" functions of the states are written in the class and begin no file
@@ -98,8 +99,6 @@ client/ms2/hardwareinstancingservice.cpp	140aa4b40	140aa4c80	1413d34f0	1413d37f0
 client/ms2/hardwareinstancingservice.cpp	140aa5140	140aa9140	1413d42a0	1413d84e0	??0HardwareInstancingService@@QEAA@XZ
 client/ms2/invenslot.cpp	140ab6590	140abd040	1414043e0	14140c100	?ShowUseStoreCountInput@@YAX_JHHHH@Z
 client/ms2/invenslot.cpp	140abead0	140abf6a0	14140eca0	14140f990	?CreateSlotBag@@YAPEAVInventorySlotBag@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HH@Z
-client/ms2/inventory.cpp	14032b810	140333bb0	140a5ca60	140a66510	?RemoveItemsInCategory@Unk_Inventory@@QEAAXH@Z
-client/ms2/inventory.cpp	140333fd0	140334d10	140a66990	140a675c0	?FUN_140a66990@Unk_Inventory@@QEAAXG@Z
 client/ms2/itembreakslot.cpp	140abfa00	140abfed0	14140ff10	141410480	??0ItemBreakSlot@@QEAA@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
 client/ms2/itembreakslot.cpp	140ac0210	140ac0420	141410780	1414109a0	?FUN_1414106d0@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 client/ms2/itemcustomizecontroller_2.cpp	140ac33e0	140ac36f0	141414d60	141414fd0	?FUN_141414d60@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV?$CAtlArray@_KV?$CElementTraits@_K@ATL@@@2@@Z

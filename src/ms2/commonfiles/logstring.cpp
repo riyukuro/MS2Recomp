@@ -23,6 +23,31 @@
 #include "hook/ms2hook.h"
 #include <io.h>
 
+#ifdef MS2_GMS2
+// The image has the buffer of the narrow text conversion expanded in ReadLogPathFromSettings.
+namespace ATL
+{
+template <>
+__forceinline void AtlConvAllocMemory<char>(char** ppText, int nLength, char* pFixed, int nFixed)
+{
+    ATLENSURE_THROW(nLength >= 0, E_INVALIDARG);
+    *ppText = nLength > nFixed ? static_cast<char*>(calloc(nLength, 1)) : pFixed;
+    if (*ppText == NULL)
+        AtlThrow(E_OUTOFMEMORY);
+}
+}
+
+int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);
+
+static __forceinline CStringW ReadTextHere(TiXmlElement* pNode, const char* szName, CStringW strDefault)
+{
+    CStringW strValue;
+    if (XmlGetAttr(pNode, szName, strValue) != 0)
+        return strDefault;
+    return strValue;
+}
+#endif  // MS2_GMS2
+
 CLogString* TSingleton<CLogString>::s_instance=0;
 extern bool g_logLoadingError;
 class Unk_140659080 {
@@ -266,7 +291,11 @@ void CLogString::RemoveCallback(Callback callback)
 MS2_REPLACE_METHOD(0x140653bf0, CLogString, RemoveCallback, 325, 0xEDF114DF);
 
 // @0x140653d40
-void CLogString::EnqueueLine(const CStringW& text)
+
+#ifdef MS2_GMS2
+// Log calls it, only QueueTaggedLine has it expanded.
+#endif  // MS2_GMS2
+void /*GMS2 __declspec(noinline) void*/ CLogString::EnqueueLine(const CStringW& text)
 {
     CStringW line=FormatTimestampedLine(text); Unk_LockGuard guard(m_queueLock);
     if(guard!=0) {} else { m_queue.AddTail(line); SignalWork(); }
@@ -297,7 +326,11 @@ bool CLogString::ReadLogPathFromSettings()
     if(!root) return false;
     TiXmlElement* node=((class TiXmlElement*)((class Unk_XmlNode*)(root))->FirstChild("logpath"));
     if(!node) return false;
+#ifndef MS2_GMS2
     CStringW path=FUN_1401bf530(node,"logpath",L"");
+#else   // MS2_GMS2
+    CStringW path=ReadTextHere(node,"logpath",L"");
+#endif  // !MS2_GMS2
     if(path.IsEmpty()) return false;
     m_root=path;
     if(!CreateDirectoryW(m_root,0)) { DWORD error=GetLastError(); if(error!=ERROR_ALREADY_EXISTS) return false; }
@@ -372,6 +405,15 @@ MS2_REPLACE_METHOD(0x140654790, CLogString, CloseFiles, 370, 0x57C96FE3);
 bool CLogString::FUN_140654910() { return true; }
 MS2_REPLACE_METHOD(0x140654910, CLogString, FUN_140654910, 8, 0x71679366);
 
+
+#ifdef MS2_GMS2
+static __forceinline CStringW TimestampedLineHere(const CStringW& text)
+{
+    SYSTEMTIME time;
+    GetLocalTime(&time);
+    return StringFormat(L"[{0:02}:{1:02}:{2:02}]{3}\r\n", time.wHour, time.wMinute, time.wSecond, text);
+}
+#endif  // MS2_GMS2
 // @0x140654920
 void CLogString::QueueTaggedLine(unsigned __int64 account,unsigned __int64 character,unsigned category,const CStringW& text)
 {
@@ -384,7 +426,18 @@ void CLogString::QueueTaggedLine(unsigned __int64 account,unsigned __int64 chara
     }
     else
         line.Append(text);
+#ifndef MS2_GMS2
     EnqueueLine(line);
+#else   // MS2_GMS2
+    CStringW strStamped = TimestampedLineHere(line);
+    Unk_LockGuard guard(m_queueLock);
+    if (guard != 0) {}
+    else
+    {
+        m_queue.AddTail(strStamped);
+        SignalWork();
+    }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140654920, CLogString, QueueTaggedLine, 178, 0x52509381);
 

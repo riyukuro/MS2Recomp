@@ -264,7 +264,7 @@ void CGameRankingData::Convert(int nType, MS2Ptr<GameRankingItem::IRankItem> spI
         if (GameRankingItem::Survival* p = static_cast<GameRankingItem::Survival*>(spItem.get())) {
             m_rank = p->m_rank;
             m_id = p->m_id;
-            m_name = p->m_name;
+            m_40 = p->m_name;
             m_point = p->m_48;
             m_14 = p->m_38;
             m_70 = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x2d, p->m_38);   // the grade name
@@ -1717,10 +1717,9 @@ int GameRanking::IResponse::IsValid()
         m_type == 0x5b || m_type == 0x67 || m_type == 0x70 || m_type == 0x79 || m_type == 0x84 || m_type == 0x8e ||
         m_type == 0x97 || m_type == 0xa2 || m_type == 0xb7 || m_type == 0xcb || FUN_140b3e700(m_type) == 1) {
 #else   // MS2_GMS2
-    int nType = m_type;
-    if (nType == 0xd || nType == 0x17 || nType == 0x21 || nType == 0x3f || nType == 0x48 || nType == 0x51 || nType == 0x5b ||
-        nType == 0x67 || nType == 0x70 || nType == 0x79 || nType == 0x84 || nType == 0x8e || nType == 0x97 ||
-        nType == 0xa2 || nType == 0xad || nType == 0xb7 || nType == 0xc1 || nType == 0xcb || IsMyRankType(nType) == 1) {
+    if (m_type == 0xd || m_type == 0x17 || m_type == 0x21 || m_type == 0x3f || m_type == 0x48 || m_type == 0x51 || m_type == 0x5b ||
+        m_type == 0x67 || m_type == 0x70 || m_type == 0x79 || m_type == 0x84 || m_type == 0x8e || m_type == 0x97 ||
+        m_type == 0xa2 || m_type == 0xad || m_type == 0xb7 || m_type == 0xc1 || m_type == 0xcb || IsMyRankType(m_type) == 1) {
 #endif  // !MS2_GMS2
         __int64 nElapsed = GetServerTime() - m_time;
         if (nElapsed >= DAT_1439f4d94)
@@ -3158,15 +3157,29 @@ void FUN_140b3e050(int nYearMonth, __int64& nBegin, __int64& nEnd)
 {
     int nYear = nYearMonth / 100;
     int nMonth = nYearMonth % 100;
+#ifndef MS2_GMS2
     CMsTime tBegin(nYear, nMonth, 1, 0, 0, 0);
     nBegin = tBegin.Get();
+#else   // MS2_GMS2
+    {
+        CMsTime tBegin(nYear, nMonth, 1, 0, 0, 0);
+        nBegin = tBegin.Get();
+    }
+#endif  // !MS2_GMS2
     nMonth++;
     if (nMonth > 12) {
         nYear++;
         nMonth = 1;
     }
+#ifndef MS2_GMS2
     CMsTime tEnd(nYear, nMonth, 1, 0, 0, 0);
     nEnd = tEnd.Get() - 1;
+#else   // MS2_GMS2
+    {
+        CMsTime tEnd(nYear, nMonth, 1, 0, 0, 0);
+        nEnd = tEnd.Get() - 1;
+    }
+#endif  // !MS2_GMS2
 }
 
 // The yyyymmdd ranking day (it changes at 2 o'clock).

@@ -59,6 +59,7 @@ __int64 FUN_14088dcc0()
 }
 
 // @0x14088dcf0
+#ifndef MS2_GMS2
 int GetUgcKind(MS2Ptr<CItemData> spItemData)
 {
     if (spItemData->FUN_14053cbc0())
@@ -71,6 +72,27 @@ int GetUgcKind(MS2Ptr<CItemData> spItemData)
         return 9;
     return 0;
 }
+#else   // MS2_GMS2
+// @gms 0x1404a9e00 ?GetUgcKind@@YAHH@Z
+// The global client asks by item id; the kinds are the same.
+int IsEquipItemId(int nItemId);
+int IsInstallItemId(int nItemId);
+int IsRideItemId(int nItemId);
+int IsType22ItemId(int nItemId);
+
+int GetUgcKind(int nItemId)
+{
+    if (IsEquipItemId(nItemId))
+        return 1;
+    else if (IsInstallItemId(nItemId))
+        return 2;
+    else if (IsRideItemId(nItemId))
+        return 7;
+    else if (IsType22ItemId(nItemId))
+        return 9;
+    return 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x14088de00
 int FUN_14088de00(MS2Ptr<CItemData> spItemData)

@@ -98,12 +98,18 @@ public:
     __int64 m_30;                       // +0x30
     int m_38;                           // +0x38
     int m_3c;                           // +0x3c
+
+#ifdef MS2_GMS2
+    // Global client: 280 bytes of plain values, cleared by the reset and copied as one piece. Nothing in the
+    // image reads them, so what they hold is not known.
+    unsigned char m_block[0x118];                   // +0x40
+#endif  // MS2_GMS2
     int m_40;                           // +0x40
     int m_44;                           // +0x44
     float m_rate;                       // +0x48
     int m_count;                        // +0x4c (1 after Reset)
     int m_50;                           // +0x50
-    short m_54;                         // +0x54
+    short /*GMS2 int*/ m_54;                         // +0x54
     int m_58;                           // +0x58
     int m_5c;                           // +0x5c
     int m_60;                           // +0x60

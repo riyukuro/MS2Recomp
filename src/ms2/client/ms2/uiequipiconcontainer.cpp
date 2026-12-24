@@ -36,7 +36,7 @@ class Unk_ItemEquipData : public CItemData
 
 // @0x140e29f60
 UIEquipIconContainer::UIEquipIconContainer()
-    : m_28(17, 0.75f, 0.25f, 2.25f, 10), m_70(0)
+    : m_28(17, 0.75f, 0.25f, 2.25f, 10), m_70(0 /*GMS2 0x14*/)
 {
 }
 

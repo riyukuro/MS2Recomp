@@ -13,7 +13,23 @@
 #include "ms2/client/ms2/ms2fragmentshader.h"
 
 // ---- unit-local Gamebryo placeholders (NiDX9Renderer is unrecovered; engine headers are not on the include path) --------------
+#ifndef MS2_GMS2
 struct Unk_AeFogState { void FUN_1409a9bf0(float fMaxFog); };
+#else   // MS2_GMS2
+struct Unk_AeFogState
+{
+    void FUN_1409a9bf0(float fMaxFog)
+    {
+        if (fMaxFog <= 0.0f)
+            fMaxFog = 0.00001f;
+        m_fMaxFog = fMaxFog;
+        m_fInverse = 1.0f / fMaxFog - 1.0f;
+    }
+    unsigned char m_pad0[0x94];
+    float m_fInverse;
+    float m_fMaxFog;
+};
+#endif  // !MS2_GMS2
 struct Unk_DevCaps {                                                     // object at MS2Renderer+0xba8 (render state block)
     char m_pad_00[0x98]; float m_f98; char m_pad_9c[0x68]; int m_i104;
     // @0x140d9d800
@@ -137,7 +153,11 @@ void MS2Renderer::SetBackgroundColor(const NiColor& kColor)
     unsigned char r = (unsigned char)(int)(kColor.r * 255.0f);
     unsigned char g = (unsigned char)(int)(kColor.g * 255.0f);
     unsigned char b = (unsigned char)(int)(kColor.b * 255.0f);
+#ifndef MS2_GMS2
     m_uiBackground = (r & 0xffU) << 16 | 0xff000000 | (g & 0xffU) << 8 | (b & 0xffU);
+#else   // MS2_GMS2
+    m_uiBackground = ((((unsigned)r << 8) | g) << 8) | b | 0xff000000;
+#endif  // !MS2_GMS2
 }
 
 // @0x140d9d990

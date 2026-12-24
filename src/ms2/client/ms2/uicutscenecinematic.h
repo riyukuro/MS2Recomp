@@ -75,6 +75,10 @@ public:
 
     void FUN_141907d60(int nState, CStringW strKey, CStringW strLabel);   // set the skip button (by value: the callee destroys them)
     void StartCinematic(int nId, CStringW strText);                  // show a cinematic (mode 1)
+
+#ifdef MS2_GMS2
+    void StartCinematicHere(int nId, CStringW strText);
+#endif  // MS2_GMS2
     void SetCinematicKeyMode(bool bOn);                                   // the cinematic key group on/off
     void FUN_1419080b0();                                           // close everything
     void OnPacket(CInPacket& packet);                          // the cinematic packet

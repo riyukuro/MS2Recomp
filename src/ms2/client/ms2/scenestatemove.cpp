@@ -73,8 +73,10 @@ void CSceneStateMove::OnUpdate(double fTime)
         m_bConnecting = 1;
         GetNetworkService()->ConnectTo(DAT_143ab2a48, DAT_143ab2848, 1, 1, 0);
         m_timer.Start(10000);
+#ifndef MS2_GMS2
         CStringW addr = FUN_14016a730(DAT_143ab2a48, 0);
         Unk_SSGFormatMsg<CStringW, unsigned short>(0x2dd, 1, 1, addr, DAT_143ab2848);
+#endif  // !MS2_GMS2
     }
     if (m_nRetry < 5)
     {
@@ -114,7 +116,7 @@ void CSceneStateMove::OnUpdate(double fTime)
         {
             DAT_143b03490(1, DAT_1430c3b20, efd::LogHelper(FUN_14016a600(BlockFormat<int>(0x20f, 7), 0)));
         }
-        FUN_140d86260()->vfunc_58(0x20f, 7);
+        FUN_140d86260()->vfunc_58(0x20f /*GMS2 0x21b*/, 7);
         {
             CStringW title(L"MS2");
             FUN_141b6fcf0(BlockFormat<int>(0x20f, 7), title, 0);

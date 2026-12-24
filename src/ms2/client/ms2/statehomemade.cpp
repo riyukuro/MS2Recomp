@@ -157,9 +157,14 @@ void StateHomemade::vfunc_4(StateData* pData)
     PCBase* pPC = FUN_1417b8370();
     if (pPC && ((void*)(reinterpret_cast<PC*>(pPC)->GetHeldItem())))
         reinterpret_cast<PC*>(pPC)->SendRequestCube();
+#ifndef MS2_GMS2
     MyPC* pRider = FUN_1417b84b0();
     if (pRider && m_n10 == 0x8f)
     {
+#else   // MS2_GMS2
+    if (FUN_1417b8560() && m_n10 == 0x8f)
+    {
+#endif  // !MS2_GMS2
         UICastingBar* pBar = GetCastingBar(0x4e72);
         if (pBar)
         {
@@ -167,6 +172,7 @@ void StateHomemade::vfunc_4(StateData* pData)
             FillCastingInfo(&kInfo);
             pBar->StartCasting((ICastingEventListener*)this, (const Unk_CastingParam*)&kInfo);
         }
+#ifndef MS2_GMS2
         m_aCubes.clear();
         ATL::CAtlArray<MS2Ptr<CHomemadeCubeObject> > aCubes;
         GetFunctionCubeService()->CollectHomemadeCubes(aCubes, reinterpret_cast<PC*>(pRider)->GetAccountId());
@@ -184,6 +190,7 @@ void StateHomemade::vfunc_4(StateData* pData)
         if (m_aCubes.size() == 0)
             return;
         SendFunctionCubeMode4();
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x140CA4460, StateHomemade, vfunc_4, 1105, 0xF92EE577);
@@ -234,8 +241,32 @@ void StateHomemade::vfunc_3(double fTime)
             UICastingBar* pBar = GetCastingBar(0x4e72);
             if (pBar)
                 pBar->FUN_1418e1390();
+#ifndef MS2_GMS2
             SendFunctionCubeMode5();
         }
+#else   // MS2_GMS2
+            // One request (kind 4) for each cube in reach, sent when the cast is over; no lists and no kind 5.
+            ATL::CAtlArray<MS2Ptr<CHomemadeCubeObject> > aCubes;
+            GetFunctionCubeService()->CollectHomemadeCubes(aCubes, reinterpret_cast<PC*>(pPC)->GetAccountId());
+            for (size_t i = 0; i < aCubes.GetCount(); i++)
+            {
+                if (aCubes[i]->FUN_141229000() == 0)
+                    continue;
+                float fDist = (reinterpret_cast<Unk_HmPos*>(m_pOwner)->vfunc_18() - aCubes[i]->GetPosition()).Length();
+                if (fDist > *static_cast<Client::Constants*>(GetClientConstants())->MasteryObjectInteractionDistance.Get())
+                    continue;
+                if (FUN_1408a1360(reinterpret_cast<Unk_HmPos*>(pPC)->vfunc_18(), aCubes[i]->GetPosition()) == 0)
+                    continue;
+                Unk_HmUseInfo kInfo;
+                kInfo.m_strId = aCubes[i]->GetId();
+                kInfo.m_nCount = 1;
+                COutPacket kPacket(static_cast<int>(SendOp::FunctionCube), 0);
+                kPacket.WriteUInt8(4);
+                FUN_1401fc610((unsigned char*)(&kInfo), *(class COutputStream*)(&kPacket));
+                FUN_140710590(kPacket);
+            }
+        }
+#endif  // !MS2_GMS2
         m_pOwner->vfunc_59(1, 0, 0, 0);
     }
 }
@@ -346,6 +377,7 @@ int StateHomemade::HasCubeInReach(int nMode)
 }
 MS2_REPLACE_METHOD(0x140CA4FD0, StateHomemade, HasCubeInReach, 969, 0x67B2332E);
 
+#ifndef MS2_GMS2
 // @0x140ca53b0
 void StateHomemade::SendFunctionCubeMode4()
 {
@@ -386,6 +418,7 @@ void StateHomemade::SendFunctionCubeMode5()
     FUN_140710590(kPacket);
 }
 MS2_REPLACE_METHOD(0x140CA54F0, StateHomemade, SendFunctionCubeMode5, 442, 0xC4006477);
+#endif  // !MS2_GMS2
 
 // @0x140ca64d0
 MS2Ptr<StateData> StateHomemade::vfunc_27()

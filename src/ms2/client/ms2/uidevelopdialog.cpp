@@ -41,6 +41,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/client/ms2/effectservice.h"
 #include "ms2/client/ms2/worldservice.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/dropitem.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2format.h"   // C3: StringFormat<int> (was FUN_1401ceea0)
 #include "ms2/commonfiles/os.h"
 
@@ -66,6 +70,10 @@ struct Unk_DevObj : public efd::IBase
 // The npc map iterator and the npc size setters.
 class Unk_NpcTableCli* GetNpcDataTableCli();   // C3: was GetNpcDataTableCli
 void FUN_140a7cbe0(void* p);
+
+#ifdef MS2_GMS2
+void ReloadNpcCapsules();
+#endif  // MS2_GMS2
 class Unk_DevBody;
 class GameObjectController   // C3: member view for the former free stand-ins
 {
@@ -333,7 +341,11 @@ int UIDevelopDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value*
 // @0x141292d10
 void UIDevelopDialog::OnClickReloadNpcExtent()
 {
+#ifndef MS2_GMS2
     FUN_140a7cbe0(((void*)GetNpcDataTableCli()));
+#else   // MS2_GMS2
+    ReloadNpcCapsules();
+#endif  // !MS2_GMS2
     Unk_DevNpcMap* pMap = reinterpret_cast<Unk_DevNpcMap*>(WorldService::GetInstance()->GetNpcMap());
     for (POSITION pos = pMap->GetHeadPosition(); pos != 0; pMap->GetNext(pos))
     {
@@ -488,6 +500,13 @@ void UIDevelopDialog::OnClickApplyDropItemHeight(float fHeight)
     WorldService::GetInstance()->CollectObjects(reinterpret_cast<ATL::CAtlList<efd::SmartPointer<Unk_WsC_GameObj> >*>(&list), reinterpret_cast<int (*)(Unk_WsC_GameObj*)>(FUN_141274b80));
     for (POSITION pos = list.GetHeadPosition(); pos != 0; list.GetNext(pos))
     {
+
+#ifdef MS2_GMS2
+        // the item drops of the field (not the meso drops) take both values at once
+        CDropItem* pDrop = reinterpret_cast<CDropItem*>(efd::DynamicCast<Unk_DevObj>(list.GetAt(pos)));
+        if (pDrop != 0 && pDrop->GetItem() != 0)
+            pDrop->SetBounce(m_fDropItemHeight, m_fDropItemPeriod);
+#endif  // MS2_GMS2
     }
 }
 
@@ -500,6 +519,13 @@ void UIDevelopDialog::OnClickApplyDropItemPeriod(float fPeriod)
     WorldService::GetInstance()->CollectObjects(reinterpret_cast<ATL::CAtlList<efd::SmartPointer<Unk_WsC_GameObj> >*>(&list), reinterpret_cast<int (*)(Unk_WsC_GameObj*)>(FUN_141274b80));
     for (POSITION pos = list.GetHeadPosition(); pos != 0; list.GetNext(pos))
     {
+
+#ifdef MS2_GMS2
+        // the item drops of the field (not the meso drops) take both values at once
+        CDropItem* pDrop = reinterpret_cast<CDropItem*>(efd::DynamicCast<Unk_DevObj>(list.GetAt(pos)));
+        if (pDrop != 0 && pDrop->GetItem() != 0)
+            pDrop->SetBounce(m_fDropItemHeight, m_fDropItemPeriod);
+#endif  // MS2_GMS2
     }
 }
 

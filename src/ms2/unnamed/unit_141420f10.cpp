@@ -23,17 +23,24 @@ MS2Ptr<CEquipItem> FUN_1414211a0(int nSlot, AvatarPC* pAvatar);   // 0x1414211a0
 int FUN_141420f10(CItemData* pData, AvatarPC* pAvatar)
 {
     if (pData == 0)
-        return 0;
+        return 0 /*GMS2 0x14*/;
     if (pData->FUN_14053d2b0())
     {
         return 8;
     }
+
+#ifdef MS2_GMS2
+    else if (pData->IsAvatarColorItem())   // an item without a slot (skin colour) has number 0, "no slot" is 0x14
+    {
+        return 0;
+    }
+#endif  // MS2_GMS2
     else
     {
         if (pAvatar != 0)
         {
             int nCustomizeId = FUN_141420b30(pData, pAvatar);
-            if (nCustomizeId != 0)
+            if (nCustomizeId != 0 /*GMS2 0x14*/)
                 return nCustomizeId;
         }
     }
@@ -44,16 +51,20 @@ int FUN_141420f10(CItemData* pData, AvatarPC* pAvatar)
 int GetItemCustomizeId(CItem* pItem, AvatarPC* pAvatar)
 {
     if (pItem == 0)
-        return 0;
+        return 0 /*GMS2 0x14*/;
     CItemData* pData = reinterpret_cast<CItemData*>(pItem->GetData());
     if (pData == 0)
-        return 0;
+        return 0 /*GMS2 0x14*/;
     if (pData->FUN_14053d510())
     {
+#ifndef MS2_GMS2
         if (pItem->FUN_140526c30())
+#else   // MS2_GMS2
+        if (pItem->FUN_140526c30() != 0x14)
+#endif  // !MS2_GMS2
             return pItem->FUN_140526c30();
         int nCustomizeId = FUN_141420b30(pData, pAvatar);
-        if (nCustomizeId != 0)
+        if (nCustomizeId != 0 /*GMS2 0x14*/)
         {
             pItem->FUN_140526c10(nCustomizeId);
             return nCustomizeId;

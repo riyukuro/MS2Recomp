@@ -378,7 +378,7 @@ __forceinline int CompareName(const efd::utf8string& strName, const char* pText)
 }
 
 // The hit sound of a kind at a place; the range is read after the place was copied.
-__forceinline void PlayHitSoundAt(int nSound, int nKind, NiPoint3 kPos, Common::Constants::Value<float>& kRange)
+__forceinline void PlayHitSoundAt(int nSound, const int& nKind, NiPoint3 kPos, Common::Constants::Value<float>& kRange)
 {
     TSingleton<CEffectService>::GetInstance()->PlayHitSound(nSound, nKind, 1, kPos, ReadConstant(kRange));
 }
@@ -2565,6 +2565,10 @@ static int FUN_141239e40(int nState)
     return nState;
 }
 
+
+#ifdef MS2_GMS2
+// not exact: the cube packets 1409ad770 (order of the web link part)
+#endif  // MS2_GMS2
 // The cube packets: 2 = list of cubes, 3 = one cube, 6 = use result, 9 / 10 = homemade progress, 0xb-0xe = nurturing.
 // @0x14122f270
 void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)

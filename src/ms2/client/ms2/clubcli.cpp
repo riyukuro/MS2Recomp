@@ -1140,7 +1140,7 @@ void CClubClientManager::FUN_140b16d20(CInPacket& packet)
         return;
     }
     AddInvite(MS2Ptr<Club::PacketInvite>(spInvite));
-    CStringW strText = FormatStringId<CStringW, CStringW>(0x348, spInvite->m_28, spInvite->m_20);
+    CStringW strText = FormatStringId<CStringW, CStringW>(0x348, spInvite->m_28, spInvite->m_20); /*GMS2 {*/
     Unk_MsgBoxPtr box = CreateMessageBox(1, CStringW(strText), 0, CStringW(L""));
     if (box.get() != 0)
     {
@@ -1149,7 +1149,7 @@ void CClubClientManager::FUN_140b16d20(CInPacket& packet)
         box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &CClubClientManager::FUN_140b18400));
         box->Append<__int64>(spInvite->m_inviteId);
         FUN_140d73c60(box);
-    }
+    } /*GMS2 }*/
 }
 
 // @0x140b17150
@@ -1227,11 +1227,22 @@ void CClubClientManager::FUN_140b17600(CInPacket& packet)
         return;
 }
 
+#ifdef MS2_GMS2
+// A club pointer that is released in place: the dispatcher calls the release for the other handlers.
+class Unk_ClubHeld : public CClubCli {};
+template <> __forceinline MS2Ptr<Unk_ClubHeld>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+typedef MS2Ptr<Unk_ClubHeld> (CClubClientManager::*Unk_GetHeldClubFn)(__int64);
+#endif  // MS2_GMS2
+
 // @0x140b176e0
 void CClubClientManager::FUN_140b176e0(CInPacket& packet)
 {
     __int64 nClubId = packet.ReadInt64();
+#ifndef MS2_GMS2
     MS2Ptr<CClubCli> spClub = GetClub(nClubId);
+#else   // MS2_GMS2
+    MS2Ptr<Unk_ClubHeld>&& spClub = (this->*reinterpret_cast<Unk_GetHeldClubFn>(&CClubClientManager::GetClub))(nClubId);
+#endif  // !MS2_GMS2
     if (spClub == 0)
         return;
     spClub->FUN_140b12ad0(packet);
@@ -1263,7 +1274,11 @@ void CClubClientManager::FUN_140b17780(CInPacket& packet)
 void CClubClientManager::FUN_140b17a60(CInPacket& packet)
 {
     __int64 nClubId = packet.ReadInt64();
+#ifndef MS2_GMS2
     MS2Ptr<CClubCli> spClub = GetClub(nClubId);
+#else   // MS2_GMS2
+    MS2Ptr<Unk_ClubHeld>&& spClub = (this->*reinterpret_cast<Unk_GetHeldClubFn>(&CClubClientManager::GetClub))(nClubId);
+#endif  // !MS2_GMS2
     if (spClub == 0)
         return;
     spClub->FUN_140b12d70(packet);
@@ -1525,7 +1540,7 @@ void FUN_140b18700(int nKind, int nCode)
         strMessage = GetStringCommon(0x386);
         break;
     case 59:
-        strMessage = GetStringCommon(0x387);
+        strMessage = GetStringCommon(0x387 /*GMS2 0x39a*/);
         break;
     default:
         strMessage = GetStringCommon(0x37e);

@@ -92,9 +92,13 @@ def nipoint(text):
         text = text[:m.start()] + new + text[i:]; at = m.start() + len(new)
 
 
+# the branch of the lock macro that is never taken: the image's returns inside the lock have their own copy of the release each
+LOCK = re.compile(r"(if \((?:Unk_(?:LockGuard|CriticalSectionLock) \w+ ?=|[^{};\n]*?\b[lg](?:ock|uard)\b)[^{};\n]*\)\s*)\{\s*\}(?=\s*(?:\\\s*)?else|\s*\n)")
+
+
 def convert(text, name=""):
     """the GMS2 text of a file, with the bodies of helpers the unit only calls (ubody.py)"""
-    out = libbody.expand(ubody.add(plain(text, name), name, plain))
+    out = LOCK.sub(r"\1{ __assume(0); }", libbody.expand(ubody.add(plain(text, name), name, plain)))
     return nipoint(out) if "Unk_NiPoint3" in out and name != "nipoint3.h" else out
 
 
@@ -221,8 +225,14 @@ def late(text, name):
     m = re.search(r"^// @(?:gms )?0x", text, re.M)
     if not m: return text
     lines, open_, at_if, brace, at = text[:m.start()].split("\n"), [], [], 0, 0      # open_: 1 = a block that may be left out
+    macro, end = False, True      # macro: a further line of a #define; end: the code so far ends with a whole declaration
     for i, ln in enumerate(lines):
+        if macro:
+            macro = ln.rstrip()[-1:] == "\\"
+            continue
+        macro = ln[:1] == "#" and ln.rstrip()[-1:] == "\\"
         if re.match(r"#\s*if", ln):
+            if end and not any(open_) and not brace and i > at: at = i      # the block around the first function stays behind it
             open_.append(not re.match(r"#\s*ifdef MS2_GMS2\s*$", ln))
             at_if.append(brace)
         elif re.match(r"#\s*el", ln) and open_: open_[-1], brace = True, at_if[-1]      # each branch counts from the same depth
@@ -231,6 +241,7 @@ def late(text, name):
         elif ln[:1] != "#":
             code = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//.*', "", ln)
             brace += code.count("{") - code.count("}")
+            if code.strip(): end = code.rstrip()[-1:] in ";}"
     if not any(open_) and not brace: at = len(lines) - 1
     lines = text.split("\n")
     cast = ["#define MS2_GMS2_LATE_DynamicCast__%s_%s" % m for m in sorted(set(CAST.findall(text)))]

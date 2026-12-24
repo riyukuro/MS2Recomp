@@ -305,7 +305,7 @@ CEffectPtr CreateEffect(CEffectParam* pParam, Unk_EffectTarget* pTarget)
     case kEffectSoundEvent:
     {
         float fDistance = static_cast<CSoundEventEffectParam*>(pParam)->m_fViewDistance;
-        if (!IsNearlyEqual(fDistance, 0) && (pTarget->m_nKind == 5 || pTarget->m_nKind == 6))
+        if (!IsNearlyEqual(fDistance, 0) && (pTarget->m_nKind == 5 /*GMS2 3*/ || pTarget->m_nKind == 6 /*GMS2 4*/))
             kCheck.m_fViewDistance = fDistance;
         GameObject* pOwner = reinterpret_cast<NoticeMessage*>(pTarget)->GetOwner();
         if (efd::ClassInfo::IsKindOf(pOwner ? pOwner->GetClassDesc() : NULL, 0x6200044))
@@ -1073,8 +1073,10 @@ void Unk_140657820();                                           // invalid call 
 // @0x1411b0e30
 template <> inline void Delegate<void(unsigned int, CString, bool)>::operator()(unsigned int nId, CString strName, bool b) const
 {
+#ifndef MS2_GMS2
     if (m_pImpl == 0)
         Unk_140657820();
+#endif  // !MS2_GMS2
     m_pImpl->vfunc_2(nId, strName, b);
 }
 // CooltimeManager (placeholder/cooltimemanager.h), viewed through the call made here. Its singleton slot (0x143ab6718)
@@ -1094,7 +1096,15 @@ typedef TFunctor<unsigned int, ParamList<const CString&, ParamList<const CString
 class GFxManager { public: void SetSoundCallback(Unk_EsSoundFunctor fn); };   // C3: member view (gfxmanager.h), the field sound callback
 class Unk_AltStringMgr* GetGFxManager();
 class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
+#ifndef MS2_GMS2
 int Clamp(int n, int nMin, int nMax);                  // clamp
+#else   // MS2_GMS2
+static inline int Clamp(int n, int nMin, int nMax)
+{
+    int nLow = n > nMin ? n : nMin;
+    return nLow < nMax ? nLow : nMax;
+}
+#endif  // !MS2_GMS2
 struct Unk_EsOptionData
 {
     char m_pad_00[0x12];
@@ -1225,6 +1235,21 @@ CEffectService::~CEffectService()
 {
 }
 
+#ifdef MS2_GMS2
+class Unk_LaunchOptions
+{
+public:
+    bool IsEffectPendingLoad();
+};
+Unk_LaunchOptions* GetLaunchOptions();
+class CPet
+{
+public:
+    class PCBase* FUN_140b10360();                              // the owner when it is the player
+    class PCBase* GetOwnerPC();                                 // the owner
+};
+#endif  // MS2_GMS2
+
 // @0x1411a47e0
 const char* CEffectService::GetDisplayName() const
 {
@@ -1255,6 +1280,21 @@ MS2_REPLACE(0x1411a4800, FUN_1411a4800, 405, 0x3BC9D76A);
 // Takes the name by value and does nothing (no caller in the exe; name invented).
 void FUN_1411a49a0(CString strName)
 {
+
+#ifdef MS2_GMS2
+    // The global client loads every effect file of the folder here, unless the start option asks for loading on demand.
+    if (GetLaunchOptions()->IsEffectPendingLoad())
+        return;
+    ATL::CAtlArray<CString> files;
+    FindFiles(".xml", strName, files, "", false);
+    __int64 nPrefix = CString("./data/xml/effect/").GetLength();
+    for (unsigned int i = 0; i < files.GetCount(); i++)
+    {
+        const char* pszFile = files[i];
+        CString strEffect(pszFile + nPrefix);
+        FUN_1411a4800(strEffect, 1);
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x1411a49c0
@@ -1265,6 +1305,20 @@ unsigned CEffectService::FUN_1411a49c0(Unk_EffectTarget& kTarget)
 }
 MS2_REPLACE_METHOD(0x1411a49c0, CEffectService, FUN_1411a49c0, 43, 0xA316FB5D);
 
+#ifdef MS2_GMS2
+// The option that hides the effects of other players' pets. The global client has no own effect kind for pets, so it looks
+// the actor up: a pet with an owner that is not the player's own.
+static __forceinline bool IsHiddenPetEffect(NoticeMessage& kTarget)
+{
+    if (!reinterpret_cast<Unk_EsOptionData*>(TSingleton<CGameOption>::GetInstance()->GetStatus())->m_bHide12)
+        return false;
+    CPet* pPet = (CPet*)WorldService::GetInstance()->FindPetById(kTarget.GetActor());
+    if (pPet == 0)
+        return false;
+    return pPet->FUN_140b10360() == 0 && pPet->GetOwnerPC() != 0;
+}
+#endif  // MS2_GMS2
+
 // @0x1411a4a00
 unsigned CEffectService::InsertEffect(Unk_EffectTarget& kTarget)
 {
@@ -1272,15 +1326,35 @@ unsigned CEffectService::InsertEffect(Unk_EffectTarget& kTarget)
         return 0;
     if (kTarget.m_strName.IsEmpty())
         return 0;
+#ifndef MS2_GMS2
     if (!IsEffectTypeVisible(kTarget.m_nKind))
         return 0;
+#endif  // !MS2_GMS2
     EffectSkipMgr* pSkip = TSingleton<EffectSkipMgr>::GetInstance();
     if (pSkip->CanPlay(kTarget.m_strName))
         return 0;
+
+#ifdef MS2_GMS2
+    if (IsHiddenPetEffect(reinterpret_cast<NoticeMessage&>(kTarget)))
+        return 0;
+#endif  // MS2_GMS2
     CEffectDataPtr spData = TSingleton<EffectDataManager>::GetInstance()->GetEffectData(kTarget.m_strName);
+#ifndef MS2_GMS2
     if (!spData)
         return 0;
+#else   // MS2_GMS2
+    if (!spData)
+    {
+        Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 2, 0x133, L"can't find effect [{0}]", kTarget.m_strName);
+        return 0;
+    }
+#endif  // !MS2_GMS2
     unsigned nId = NextEffectId();
+
+#ifdef MS2_GMS2
+    // an effect waits for its resources only with the start option; without it everything was loaded at the start
+    if (GetLaunchOptions()->IsEffectPendingLoad())
+#endif  // MS2_GMS2
     if (!spData->AreAllParamsReady()) {
         // not loaded yet: queue the request until its resources are ready
         reinterpret_cast<NoticeMessage&>(kTarget).Stamp();
@@ -1337,8 +1411,10 @@ unsigned CEffectService::FUN_1411a5110(CString strCategory, CString strName, CSt
 {
     if (!IsEnabled())
         return 0;
+#ifndef MS2_GMS2
     if (!IsEffectTypeVisible(nKind))
         return 0;
+#endif  // !MS2_GMS2
     if (pXform != 0) {
         Unk_SkipCheck kCheck;
         kCheck.m_nRow = 2;
@@ -1347,7 +1423,7 @@ unsigned CEffectService::FUN_1411a5110(CString strCategory, CString strName, CSt
         if (TSingleton<EffectSkipMgr>::GetInstance()->IsOutOfView(&kCheck))
             return 0;
     }
-    float fScale = nKind == 3 ? static_cast<Client::Constants*>(GetClientConstants())->VolumeOtherPc.Read() : 1.0f;
+    float fScale = nKind == 3 /*GMS2 2*/ ? static_cast<Client::Constants*>(GetClientConstants())->VolumeOtherPc.Read() : 1.0f;
     ToLower(strCategory);
     MS2Ptr<CSoundEventEffectParam> spParam = CreateSoundEventEffectParam(strName, strCategory, fScale * fVolume, strExtra);
     NoticeMessage kTarget;   // C3: was Unk_EffectTarget
@@ -1791,7 +1867,7 @@ void CEffectService::FUN_1411a7420(const egf::EntityChangeMessage* pMsg, efd::Ca
 MS2_REPLACE_METHOD(0x1411a7420, CEffectService, FUN_1411a7420, 121, 0x829EF2EC);
 
 // @0x1411a74a0
-void CEffectService::AttachEntityLight(egf::EntityID id, egf::Entity* pEntity)
+void /*GMS2 __forceinline void*/ CEffectService::AttachEntityLight(egf::EntityID id, egf::Entity* pEntity)
 {
     if (pEntity != NULL)
     {
@@ -2105,10 +2181,10 @@ int CEffectService::FUN_1411a88e0(int nKind, float fDistance)
         return m_unk_188;
     switch (nKind) {
         break;
-    case 3:
-    case 5:
-    case 6:
-    case 7:
+    case 3 /*GMS2 2*/:
+    case 5 /*GMS2 3*/:
+    case 6 /*GMS2 4*/:
+    case 7 /*GMS2 5*/:
     {
         float fFps = TSingleton<CMainSystem>::GetInstance()->GetFps();
         int nDrop = 0;
@@ -2142,17 +2218,17 @@ CString CEffectService::FUN_1411a8ae0(int nCaster)
         return "eCaster_System";
     case 1:
         return "eCaster_MyPC";
-    case 3:
+    case 3 /*GMS2 2*/:
         return "eCaster_OtherPC";
-    case 5:
+    case 5 /*GMS2 3*/:
         return "eCaster_NPC";
-    case 6:
+    case 6 /*GMS2 4*/:
         return "eCaster_BossNPC";
-    case 7:
+    case 7 /*GMS2 5*/:
         return "eCaster_Background";
-    case 8:
+    case 8 /*GMS2 6*/:
         return "eCaster_Max";
-    case 9:
+    case 9 /*GMS2 7*/:
         return "eCaster_Invalid";
     default:
         return "eCaster_Invalid";
@@ -2414,7 +2490,9 @@ efd::AsyncResult CEffectService::OnShutdown()
     m_mapGroups.clear();
     m_listTracked.RemoveAll();
     GetMessageService()->Unsubscribe(this, s_catEffectChannel, 0);
+#ifndef MS2_GMS2
     if (TSingleton<CAfterImageEffectManager>::GetInstance())
+#endif  // !MS2_GMS2
         TSingleton<CAfterImageEffectManager>::DestroyInstance();
     return efd::AsyncResult_Complete;
 }

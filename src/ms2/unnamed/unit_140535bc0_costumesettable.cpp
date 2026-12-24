@@ -205,7 +205,7 @@ int CostumeSetTable::LoadXml()
             for (unsigned i = 0; i < arrSlots.GetCount(); i++)
             {
                 int nSlot = FUN_1405451c0(arrSlots[i]);
-                if (nSlot == 0)
+                if (nSlot == 0 /*GMS2 0x14*/)
                     continue;
                 int nValue = 0;
                 if (!s_mapSlotType.Lookup(nSlot, nValue))

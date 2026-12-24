@@ -13,7 +13,7 @@ class CLogString;
 class CLogString* GetLogString();
 void gms2_WriteLog(void* log, int level, int category, const wchar_t* format, const fmt::ArgList& args);
 const CString& GetStatName(unsigned nStat);
-void FUN_1401d3ef0(const CString& str, ATL::CAtlArray<unsigned>& arr, const char* pszSep);
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
 
 // @gms 0x140464f30 ??0Push@skill@@QEAA@XZ
 skill::Push::Push()
@@ -127,8 +127,8 @@ int SkillActionSkill::Load(TiXmlElement* pElem)
     XmlGetAttr(pElem, "splash", m_nSplash);
     XmlGetAttr(pElem, "randomCast", m_nRandomCast);
     XmlSplitImpl(Unk_ReadString((class Unk_XmlNode*)pElem, "level", CString("")), m_arrLevel, ",");
-    FUN_1401d3ef0(Unk_ReadString((class Unk_XmlNode*)pElem, "skillID", CString("")), (ATL::CAtlArray<unsigned>&)m_arrSkillID, ",");
-    FUN_1401d3ef0(Unk_ReadString((class Unk_XmlNode*)pElem, "linkSkillID", CString("")), (ATL::CAtlArray<unsigned>&)m_arrLinkSkillID, ",");
+    XmlSplit(Unk_ReadString((class Unk_XmlNode*)pElem, "skillID", CString("")), m_arrSkillID, ",");
+    XmlSplit(Unk_ReadString((class Unk_XmlNode*)pElem, "linkSkillID", CString("")), m_arrLinkSkillID, ",");
     XmlGetAttr(pElem, "overlapCount", m_nOverlapCount);
     XmlGetAttr(pElem, "skillTarget", m_nSkillTarget);
     XmlGetAttr(pElem, "skillOwner", m_nSkillOwner);
@@ -278,10 +278,10 @@ int skill::ChangeSkill::Load(TiXmlElement* pElem)
     TiXmlElement* p = SkillXmlChild(pElem, "changeSkill");
     if (p != 0)
     {
-        FUN_1401d3ef0(Unk_ReadString((class Unk_XmlNode*)p, "changeSkillCheckEffectID", CString("")), m_arrCheckEffectID, ",");
+        XmlSplit(Unk_ReadString((class Unk_XmlNode*)p, "changeSkillCheckEffectID", CString("")), m_arrCheckEffectID, ",");
         XmlSplitImpl(Unk_ReadString((class Unk_XmlNode*)p, "changeSkillCheckEffectLevel", CString("")), m_arrCheckEffectLevel, ",");
-        FUN_1401d3ef0(Unk_ReadString((class Unk_XmlNode*)p, "changeSkillCheckEffectOverlapCount", CString("")), m_arrCheckEffectOverlapCount, ",");
-        FUN_1401d3ef0(Unk_ReadString((class Unk_XmlNode*)p, "changeSkillID", CString("")), m_arrChangeSkillID, ",");
+        XmlSplit(Unk_ReadString((class Unk_XmlNode*)p, "changeSkillCheckEffectOverlapCount", CString("")), m_arrCheckEffectOverlapCount, ",");
+        XmlSplit(Unk_ReadString((class Unk_XmlNode*)p, "changeSkillID", CString("")), m_arrChangeSkillID, ",");
         XmlSplitImpl(Unk_ReadString((class Unk_XmlNode*)p, "changeSkillLevel", CString("")), m_arrChangeSkillLevel, ",");
         XmlGetAttr(p, "originSkillID", m_nOriginSkillID);
         XmlGetAttr(p, "originSkillLevel", m_nOriginSkillLevel);

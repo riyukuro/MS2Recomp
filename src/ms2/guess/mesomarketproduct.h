@@ -15,7 +15,7 @@
 class Unk_CMesoMarketConfig
 {
 public:
-    char m_pad[0x6018];
+    char m_pad[0x6018 /*GMS2 0x6620*/];
 };
 
 class CMesoMarketProduct : public CPtred

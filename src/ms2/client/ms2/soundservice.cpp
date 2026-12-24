@@ -31,6 +31,10 @@
 #include <efd/Win32/Win32PlatformService.h>  // C3: efd::Win32PlatformService::GetWindowRef
 #include "ms2/commonfiles/os.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ms2ptr_impl.h"
+#endif  // MS2_GMS2
+
 // ---- globals ----
 extern int DAT_1439f86ac;                                           // nonzero: net streams are enabled
 
@@ -79,6 +83,7 @@ public:
 };
 class SoundPropertyMgr;
 class CMainSystem;
+#ifndef MS2_GMS2
 class NiRenderer   // C3: member view for the former free stand-ins
 {
 public:
@@ -98,6 +103,9 @@ public:
     bool RemoveResetNotificationFunc(bool (*pfn)(bool, void*));
     bool RemoveLostDeviceNotificationFunc(bool (*pfn)(void*));
 };
+#else   // MS2_GMS2
+#include <NiDX9Renderer.h>
+#endif  // !MS2_GMS2
 class WorldService;
 class WorldService   // C3: member view for the former free stand-ins
 {
@@ -116,10 +124,18 @@ template<> CameraMgr* TSingleton<CameraMgr>::GetInstance();   // actioncameramod
 class CameraMgr   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     int FUN_140a18070();
+#else   // MS2_GMS2
+    __forceinline int FUN_140a18070() { return *(int*)((char*)this + 0x1b0); }
+#endif  // !MS2_GMS2
     NiPoint3 FUN_140af0250();                                       // camera world direction
     NiPoint3 FUN_140af0340();                                       // camera world up vector
+#ifndef MS2_GMS2
     class Unk_CameraTargetEntity* FUN_140a38d60();                  // C3: bosstargetcamera.cpp
+#else   // MS2_GMS2
+    __forceinline class Unk_CameraTargetEntity* FUN_140a38d60() { return *(class Unk_CameraTargetEntity**)((char*)this + 0x1c0); }
+#endif  // !MS2_GMS2
 };
 class Unk_AudioCam
 {
@@ -223,10 +239,19 @@ int CheckFmodResult(FMOD_RESULT nResult)
 {
     if (nResult != FMOD_OK)
     {
+#ifndef MS2_GMS2
         if (GetLogString() != 0)
+#else   // MS2_GMS2
+        CLogString* pLog = GetLogString();
+        if (pLog != 0)
+#endif  // !MS2_GMS2
         {
             const char* pszText = FUN_1417b0e10(nResult);
+#ifndef MS2_GMS2
             Unk_SndLog2(GetLogString(), 1, 0x12f, L"FMOD error! ({0}) {1}", nResult, pszText);
+#else   // MS2_GMS2
+            Unk_SndLog2(pLog, 1, 0x12f, L"FMOD error! ({0}) {1}", nResult, pszText);
+#endif  // !MS2_GMS2
         }
         return 0;
     }
@@ -308,9 +333,11 @@ CSoundService::CSoundService()
 {
     m_vecBanks.clear();
     m_mapTags.clear();
+#ifndef MS2_GMS2
     m_pNetStream = 0;
     m_pNetSound = 0;
     m_fMessageTimer = 0;
+#endif  // !MS2_GMS2
 }
 #endif
 
@@ -353,8 +380,10 @@ float CSoundService::GetVolume()
 void CSoundService::SetVolume(float fVolume)
 {
     m_fVolume = fVolume;
+#ifndef MS2_GMS2
     if (DAT_1439f86ac != 0 && m_pSystem != 0 && m_pNetStream != 0)
         m_pNetStream->FUN_1417b4f40(fVolume);
+#endif  // !MS2_GMS2
 }
 
 // Log a failed FMOD call (nothing for FMOD_OK).
@@ -571,12 +600,14 @@ int CSoundService::FUN_1417aee20(CStringA strMediaPath, const char* szLanguage)
     }
     m_bLoaded = true;
     OpenVoiceStreams(strMediaPath);
+#ifndef MS2_GMS2
     if (DAT_1439f86ac != 0)
     {
         nResult = m_pSystem->setStreamBufferSize(0x80000, FMOD_TIMEUNIT_RAWBYTES);
         if (CheckFmodResult(nResult) == 0)
             DAT_1439f86ac = 0;
     }
+#endif  // !MS2_GMS2
     return 1;
 }
 
@@ -584,6 +615,7 @@ int CSoundService::FUN_1417aee20(CStringA strMediaPath, const char* szLanguage)
 // @0x1417af340
 void CSoundService::FUN_1417af340()
 {
+#ifndef MS2_GMS2
     if (m_pNetStream != 0)
     {
         m_pNetStream->FUN_1417b5000(this);
@@ -595,6 +627,7 @@ void CSoundService::FUN_1417af340()
         m_pNetSound->release();
         m_pNetSound = 0;
     }
+#endif  // !MS2_GMS2
     if (m_pEventSystem != 0)
         m_pEventSystem->unload();
     for (size_t i = 0; i < m_vecBanks.size(); i++)
@@ -624,6 +657,7 @@ void CSoundService::FUN_1417af340()
 // @0x1417af4f0
 void CSoundService::FUN_1417af4f0(CStringA strUrl)
 {
+#ifndef MS2_GMS2
     FUN_1417af600();
     if (DAT_1439f86ac != 0 && m_bLoaded)
     {
@@ -634,6 +668,7 @@ void CSoundService::FUN_1417af4f0(CStringA strUrl)
                 m_pNetStream = new CNetStreamSound;
         }
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x1417af600
@@ -953,6 +988,7 @@ efd::AsyncResult CSoundService::OnTick()
             s_nReload = 2;
         }
     }
+#ifndef MS2_GMS2
     if (DAT_1439f86ac != 0 && m_pNetStream != 0)
     {
         if (m_pNetStream->vfunc_1(this) == -1)
@@ -976,6 +1012,7 @@ efd::AsyncResult CSoundService::OnTick()
             m_listMessages.clear();
         }
     }
+#endif  // !MS2_GMS2
     if (((class CameraMgr*)(void*)(TSingleton<CameraMgr>::GetInstance()))->FUN_140a18070() != 0 && ((class Unk_AudioCam*)((class CameraMgr*)(void*)(TSingleton<CameraMgr>::GetInstance()))->FUN_140a38d60()) != 0)
     {
         Unk_AudioCam* pCam = ((class Unk_AudioCam*)((class CameraMgr*)(void*)(TSingleton<CameraMgr>::GetInstance()))->FUN_140a38d60());
@@ -1020,7 +1057,9 @@ efd::AsyncResult CSoundService::OnTick()
 // @0x1417b0d70
 efd::AsyncResult CSoundService::OnShutdown()
 {
+#ifndef MS2_GMS2
     FUN_1417af600();
+#endif  // !MS2_GMS2
     void* pObj = ((void*)NiObject::DynamicCast(&NiDX9Renderer::ms_RTTI, (class NiObject const*)(((void*)NiRenderer::GetRenderer()))));
     if (pObj != 0)
     {

@@ -100,6 +100,10 @@
 #include "ms2/guess/worldmapmanager.h"
 #include "ms2/client/ms2/uimeratmarketdialog.h"
 #include "ms2/placeholder/packethandlermanager.h"  // C3: PacketHandlerManager::RegisterHandler/UnregisterHandler
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<unsigned int, ATL::CElementTraits<unsigned int> >::GrowBuffer
+#endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);   // C3: was FUN_140873420
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
@@ -123,14 +127,14 @@ class Unk_AttendTable
 public:
     int GetValue(int nKind, unsigned nId, const int& nDefault);
     bool FUN_140482280(int nKind, const bool& bDefault);
-    static __int64 ReadUserId(GameEventVariable* pValue, __int64 nDefault)
+    static __forceinline __int64 ReadUserId(GameEventVariable* pValue, __int64 nDefault)
     {
         CMsTime now(GetServerTime());
         if (pValue->m_time <= now)
             return nDefault;
         return ParseUInt64W(pValue->m_value);
     }
-    __int64 FUN_140c5af20(int nKind, unsigned nId, __int64 nDefault)
+    __declspec(noinline) __int64 FUN_140c5af20(int nKind, unsigned nId, const __int64& nDefault)
     {
         GameEventVariable::Key key(nKind, nId);
         MS2Ptr<GameEventVariable> it;
@@ -138,14 +142,30 @@ public:
             return ReadUserId(it.operator->(), nDefault);
         return nDefault;
     }
-    static __int64 ReadInt64(GameEventVariable* pValue, __int64 nDefault)
+    __forceinline __int64 GetUserIdHere(int nKind, unsigned nId, __int64 nDefault)
+    {
+        GameEventVariable::Key key(nKind, nId);
+        MS2Ptr<GameEventVariable> it;
+        if (reinterpret_cast<GameEventUserValue*>(this)->m_variables.Lookup(key, it))
+            return ReadUserId(it.operator->(), nDefault);
+        return nDefault;
+    }
+    static __forceinline __int64 ReadInt64(GameEventVariable* pValue, __int64 nDefault)
     {
         CMsTime now(GetServerTime());
         if (pValue->m_time <= now)
             return nDefault;
         return ParseInt64W(pValue->m_value);
     }
-    __int64 GetInt64(int nKind, unsigned nId, __int64 nDefault)
+    __declspec(noinline) __int64 GetInt64(int nKind, unsigned nId, const __int64& nDefault)
+    {
+        GameEventVariable::Key key(nKind, nId);
+        MS2Ptr<GameEventVariable> it;
+        if (reinterpret_cast<GameEventUserValue*>(this)->m_variables.Lookup(key, it))
+            return ReadInt64(it.operator->(), nDefault);
+        return nDefault;
+    }
+    __forceinline __int64 GetInt64Here(int nKind, unsigned nId, __int64 nDefault)
     {
         GameEventVariable::Key key(nKind, nId);
         MS2Ptr<GameEventVariable> it;
@@ -162,14 +182,14 @@ int FUN_140718200(const CStringW& str);
 class Unk_LtaTable
 {
 public:
-    static int ReadValue(GameEventVariable* pValue, int nDefault)
+    static __forceinline int ReadValue(GameEventVariable* pValue, int nDefault)
     {
         CMsTime now(GetServerTime());
         if (pValue->m_time <= now)
             return nDefault;
         return FUN_140718200(pValue->m_value);
     }
-    int GetIntValue(int nKind, int nId, int nDefault)
+    __forceinline int GetIntValue(int nKind, int nId, int nDefault)
     {
         GameEventVariable::Key key(nKind, nId);
         MS2Ptr<GameEventVariable> it;
@@ -785,8 +805,8 @@ void GameEventItemBuffCli::ShowReturnUserBuffNotice(NotifyObject*)
 {
     if (m_d0 == 0x140) {
         bool bDefault = false;
-        if (reinterpret_cast<Unk_AttendTable&>(DAT_143ab2fc0).FUN_140482280(m_d0, bDefault))
-            FUN_1412751b0(GetStringCommonByKey(L"s_event_return_user_item_buff"), 0x14);
+        if (reinterpret_cast<Unk_AttendTable&>(DAT_143ab2fc0).FUN_140482280(m_d0, bDefault /*GMS2 false*/))
+            FUN_1412751b0(GetStringCommonByKey(L"s_event_return_user_item_buff"), 0x14 /*GMS2 0xe*/);
     }
 }
 
@@ -1233,14 +1253,14 @@ bool GameEventBurningLevelupCli::FUN_140ce64e0(short nLevel)
     if (m_d0 == 0)
         return false;
     __int64 b0 = 0;
-    unsigned __int64 r = reinterpret_cast<Unk_AttendTable&>(DAT_143ab2fc0).FUN_140c5af20(2000, m_d0->m_eventId, b0);
+    unsigned __int64 r = reinterpret_cast<Unk_AttendTable&>(DAT_143ab2fc0).FUN_140c5af20 /*GMS2 .GetUserIdHere*/(2000, m_d0->m_eventId, b0);
     if (r != DAT_143ab2828)
         return false;
 #ifndef MS2_GMS2
     __int64 q = 0;
     __int64 s = DAT_143ab2fc0.GetValue(0x7d1, m_d0->m_eventId, q);
 #else   // MS2_GMS2
-    __int64 s = reinterpret_cast<Unk_AttendTable&>(DAT_143ab2fc0).GetInt64(0x7d1, m_d0->m_eventId, 0);
+    __int64 s = reinterpret_cast<Unk_AttendTable&>(DAT_143ab2fc0).GetInt64Here(0x7d1, m_d0->m_eventId, 0);
 #endif  // !MS2_GMS2
     if (s != 0)
         return false;

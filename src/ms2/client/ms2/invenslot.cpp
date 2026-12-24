@@ -194,11 +194,9 @@ void* FUN_14025e7c0();   // C3: was FUN_14025e7c0
 // The key bindings (GetKeyTable).
 #ifndef MS2_GMS2
 class CKeyTable { public: CStringW GetActionKeyName(int nAction, int nPriority); int FUN_140a700b0(); };   // C3: member view (keytable.cpp)
+class Unk_SoundSink* GetKeyTable();   // C3: was GetKeyTable
 #else   // MS2_GMS2
 #include "ms2/placeholder/ckeytable.h"
-#endif  // !MS2_GMS2
-#ifndef MS2_GMS2
-class Unk_SoundSink* GetKeyTable();   // C3: was GetKeyTable
 #endif  // !MS2_GMS2
 
 
@@ -214,7 +212,18 @@ CStringW GetStringCommon(int nStringId);                    // string table text
 CStringW GetStringByKey(CStringW strKey);
 void FUN_141275260(int nStringId, int nA, int nB);        // notice by string id
 void ShowSystemNotice(const CStringW& strText, int nA, int nB);
+#ifndef MS2_GMS2
 template <class T> void Unk_AkoMessage(int, int, int, const T&);   // C3: was FUN_140961010
+#else   // MS2_GMS2
+#include "ms2/ms2format.h"
+// The notice with a format argument is expanded at its callers.
+void FUN_141275460(int nStringId, int nA, int nB, const fmt::ArgList& args);
+template <class T> __forceinline void Unk_AkoMessage(int nStringId, int nA, int nB, const T& x)
+{
+    const fmt::internal::ArgArray<1>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(x)};
+    FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(x), values));
+}
+#endif  // !MS2_GMS2
 int PlaySystemSound(const CString& strA, const CString& strB);
 void FUN_140d73bc0(int nId, int nType, void* p, CStringW strTag);
 void ShowMessageBox(CStringW strText, int nType, void* p, CStringW strTag);
@@ -253,6 +262,48 @@ public:
     void SetEditItem(MS2Ptr<CItem> spItem);             // put the UGC item into the editor
 };
 UIUGCItemEditDialog* GetUGCItemEditDialog(int nId);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIUGCItemEditDialog*, GetUGCItemEditDialog, UIUGCItemEditDialog, int)
+int IsSubtype14ItemId(int nItemId);
+
+// The job system as far as skill books need it (JobSystemCli::CheckSkillBook).
+class JobSystemCli
+{
+public:
+    int CheckSkillBook(MS2Ptr<CItem> spItem);
+};
+
+static CStringW s_strLearnSkill = L"learn_skill";
+
+// A skill book is used: ask before it is learnt, or say why it cannot be. The answer goes to UIMessageBox.
+static __forceinline int LearnSkillBook(MS2Ptr<CItem>& spItem, MyPC* pPC, __int64 nItemUid)
+{
+    int nResult = ((PC*)pPC)->GetJobSystem()->CheckSkillBook(spItem);
+    if (nResult == 0)
+    {
+        MS2Ptr<CMsgBoxData> spBox = FUN_140d73e40(1, 0x2ea, 0, s_strLearnSkill);    // s_msg_skillbook_learn_messagebox
+        if (spBox.get() != 0)
+        {
+            spBox->SetItemUid(nItemUid);
+            FUN_140d73c60(spBox);
+        }
+    }
+    else if (nResult == 3)
+        FUN_140d73bc0(0x2ec, 0, 0, L"");    // s_msg_skillbook_error_job
+    else if (nResult == 1)
+        FUN_140d73bc0(0x2ed, 0, 0, L"");    // s_msg_skillbook_error_level
+    else if (nResult == 4)
+        FUN_140d73bc0(0x2ee, 0, 0, L"");    // s_msg_skillbook_error_master
+    else if (nResult == 5)
+        FUN_140d73bc0(0x2ef, 0, 0, L"");    // s_msg_skillbook_error_expired
+    else if (nResult == 6)
+        FUN_140d73bc0(0xe1, 0, 0, L"");     // s_item_err_puton_pcbang
+    else if (nResult == 7)
+        ShowMessageBox(GetStringCommonByKey(L"s_item_err_puton_vip"), 0, 0, L"");
+    return 1;
+}
+#endif  // MS2_GMS2
 class Unk_IsInstrumentMgr
 {
 public:
@@ -279,6 +330,11 @@ class UIMyInfoDialog* FindMyInfoDialog(int);   // C3: was FindMyInfoDialog
 bool EquipGem(MS2Ptr<CItem> spItem, int nSlot, int nFlag);   // put the gem item on (packet 0x47)
 template <class T> T* Unk_ImGetDialog(int nId);   // C3: was FUN_140d0c040
 template <class T> T* GetItemUseDialog(int nId);   // C3: was FUN_140d274e0/FUN_140d27300
+
+#ifdef MS2_GMS2
+template <class T> MS2_GMS2_FIND_UI(T*, Unk_ImGetDialog, T, int)
+template <class T> MS2_GMS2_FIND_UI(T*, GetItemUseDialog, T, int)
+#endif  // MS2_GMS2
 UIBlackMarketDialog* FindBlackMarketDialog(int nId);
 static int FUN_14140d3e0(MS2Ptr<CItem> spItem, int bHint);
 static void FUN_14140c4d0(__int64 nUid, int nItemId, int nCount, int nMax);
@@ -646,8 +702,12 @@ static __forceinline void gms2_AddArg(CMsgBoxData* box, CStringW str) { box->m_a
 // Ask whether to destroy the item (the inventory window answers the box).
 void FUN_141405440(MS2Ptr<CItem> spItem)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = FUN_140d73e40(10, 0xcd2, 0, CStringW(L""));
     if (spBox.get() != 0)
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> spBox = FUN_140d73e40(10, 0xcee, 0, CStringW(L"")))
+#endif  // !MS2_GMS2
     {
         UIInventoryDialog* pDlg = Unk_BreakDialog<UIInventoryDialog>(0x4e2d);
         if (pDlg != 0 && pDlg->FUN_141924630() != 0)
@@ -745,6 +805,11 @@ MS2_REPLACE_METHOD(0x141405A30, InvenSlot, SetItemUid, 28, 0x932389C7);
 #ifdef MS2_GMS2
 int GetSlotType(CString strName);                   // the number of a slot name
 CString GetSlotName(int nType);                     // its name
+static __forceinline void gms2_WriteUnicodeStringA(COutPacket* pPacket, const CString& strValue)
+{
+    CStringW strText = FUN_14016a730(strValue, 0);
+    pPacket->WriteUnicodeString(strText);
+}
 #endif  // MS2_GMS2
 
 // MS2-FUNCTIONAL: equivalent control flow; branch order / temporaries differ (not tuned)
@@ -786,7 +851,7 @@ int InvenSlot::FUN_141405a60(CItem* pItem, int nSlot)
 #ifndef MS2_GMS2
         packet.WriteUInt8((unsigned char)nType);
 #else   // MS2_GMS2
-        packet.WriteUnicodeString(FUN_14016a730(GetSlotName(nType), 0));
+        gms2_WriteUnicodeStringA(&packet, GetSlotName(nType));
 #endif  // !MS2_GMS2
         FUN_140710590(packet);
     }
@@ -937,14 +1002,22 @@ int InvenSlot::vfunc_13()
                 pDialog->ViewScore(spItem);
         }
     }
+#ifndef MS2_GMS2
     else if (spItem->GetData()->HasFunction() == true)
+#else   // MS2_GMS2
+    else if (reinterpret_cast<Unk_GmsItem*>(spItem.get())->F_1403384e0() == 1)
+#endif  // !MS2_GMS2
     {
         if (g_143ab2a90.FUN_140a661e0(spItem.get()) == 0)
             return 0;
         if (FUN_14140dea0(spItem.get(), pPC) != 0)
             return TryUseItem(spItem);
     }
+#ifndef MS2_GMS2
     else if (spItem->GetData()->GetShopId() > 0u)
+#else   // MS2_GMS2
+    else if (spItem->GetData()->FUN_1403441e0() == 1)
+#endif  // !MS2_GMS2
     {
         if (FUN_14140dea0(spItem.get(), pPC) == 0)
             return 0;
@@ -958,11 +1031,21 @@ int InvenSlot::vfunc_13()
         FUN_140710590(packet);
         return 1;
     }
+#ifndef MS2_GMS2
     else if (spItem->IsPetItem() != 0)
+#else   // MS2_GMS2
+    else if (spItem->IsPetItem() == 1)
+#endif  // !MS2_GMS2
     {
         pPC->FUN_14152aa90(spItem, 0);
     }
+#ifndef MS2_GMS2
     else if (spItem->GetData()->FUN_14053ce40())
+#else   // MS2_GMS2
+    else if (spItem->GetData()->FUN_140343fa0())
+        return LearnSkillBook(spItem, pPC, m_nItemUid);
+    else if (IsSubtype14ItemId(spItem->GetItemId()))
+#endif  // !MS2_GMS2
     {
         if (FUN_14140dea0(spItem.get(), pPC) != 0)
         {
@@ -975,7 +1058,11 @@ int InvenSlot::vfunc_13()
             }
         }
     }
+#ifndef MS2_GMS2
     else if (spItem->GetData()->FUN_14053cbc0())
+#else   // MS2_GMS2
+    else if (reinterpret_cast<Unk_GmsItem*>(spItem.get())->F_140337ce0())
+#endif  // !MS2_GMS2
     {
         if (TSingleton<CUIService>::GetInstance()->IsDialogClosed((eUIClassID)0x4e3b) == 0)
         {
@@ -983,6 +1070,13 @@ int InvenSlot::vfunc_13()
             g_143ab2a90.FUN_140a621c0(GetItemUid(), 0 /*GMS2 0x14*/, nSlot);
         }
     }
+
+#ifdef MS2_GMS2
+    else if (reinterpret_cast<Unk_GmsItem*>(spItem.get())->F_1403384a0())    // never reached: pets are handled above
+    {
+        pPC->FUN_14152aa90(spItem, 0);
+    }
+#endif  // MS2_GMS2
     else if (spItem->GetData()->FUN_14053c8b0())
     {
         if (FUN_14140dea0(spItem.get(), pPC) != 0)
@@ -1046,7 +1140,7 @@ int InvenSlot::vfunc_14()
     {
         MS2Ptr<CItem> spCur = g_143ab2a90.FindItemByUid(GetItemUid());
         if (spCur.get() != 0)
-            FUN_141405a60(spCur.get(), 0);
+            FUN_141405a60(spCur.get(), 0 /*GMS2 0x14*/);
     }
         break;
     case 7:
@@ -1232,7 +1326,7 @@ int InvenSlot::vfunc_17()
     else if (nResult == 1)
     {
         vfunc_12();
-        int nAction = 0x14;
+        int nAction = 0x14 /*GMS2 0x40000*/;
         {
             BlockPtr spBlocked = ((class CBlockManager*)GetBlockManager())->FindBlockedAction(nAction);
             if (spBlocked.get() != 0)
@@ -1498,6 +1592,14 @@ int InvenSlot::vfunc_26(MS2Ptr<CItem> spItem)
     MS2Ptr<CItemData> spData(spItem->GetData());
     if (spData == 0)
         return 0;
+
+#ifdef MS2_GMS2
+    if (spData->property.disableDrop == true)
+    {
+        FUN_140d73bc0(0xd6, 0, 0, L"");     // s_item_err_drop
+        return 0;
+    }
+#endif  // MS2_GMS2
     if (((CGuideManager*)((void*)FUN_1409331e0()))->IsRestricted(6) != 0)
     {
         FUN_141275260(0x88a, 1, 1);
@@ -1535,7 +1637,11 @@ int InvenSlot::vfunc_26(MS2Ptr<CItem> spItem)
         ShowMessageBox(GetStringCommonByKey(L"s_err_cannot_destroy_petsystem_opendialog"), 0, 0, L"");
         return 0;
     }
+#ifndef MS2_GMS2
     if (spData->GetStringTag() == 0xd8 && TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)0x4f38) != 0)
+#else   // MS2_GMS2
+    if (spData->function.name == L"AddPetEXP" && TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)0x4f3b) != 0)
+#endif  // !MS2_GMS2
     {
         ShowMessageBox(GetStringCommonByKey(L"s_err_cannot_destroy_petsystem_opendialog"), 0, 0, L"");
         return 0;
@@ -1547,6 +1653,11 @@ int InvenSlot::vfunc_26(MS2Ptr<CItem> spItem)
     }
     if (CanDestroyItem(spItem) == false)
     {
+
+#ifdef MS2_GMS2
+        if (spItem->IsSurvivalItem() != 0)
+            return 0;
+#endif  // MS2_GMS2
         CStringW strError;
         if (((class CQuestManager*)FUN_140764020())->IsItemUsedByQuest(spItem) != 0)
         {
@@ -1635,6 +1746,18 @@ int InvenSlot::vfunc_0(void* p)
         if (spHud.operator ASMouseCursor*() != 0)
             spHud.operator->()->ChangeType((Unk_MouseCursorType)8);
     }
+
+#ifdef MS2_GMS2
+    // a skill book shows the skill it teaches
+    if (spItem->GetData()->FUN_140343fa0())
+    {
+        ASTooltip tip(pPC, 0x80, 2);
+        if (tip.FUN_1409e1ff0(spItem.get(), spItem->GetData()->skill.skillId) == 0)
+            return 0;
+        *static_cast<Scaleform::GFx::Value*>(p) = tip.GetValue();
+        return 1;
+    }
+#endif  // MS2_GMS2
     if (spItem->GetData()->function.name == L"ItemExchangeScroll")
     {
         MS2Ptr<CExchangeItemInfo> spInfo = TSingleton<CItemExchangeScrollTable>::GetInstance()->GetData(spItem->GetItemId());
@@ -1978,8 +2101,12 @@ static void FUN_14140c4d0(__int64 nUid, int nItemId, int nCount, int nMax)
         MS2Ptr<CItem> spCur = g_143ab2a90.FindItemByUid(nUid);
         if (!spCur)
             return;
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(nType, strText, 0, s_strDrop);
         if (spBox.get() != 0)
+#else   // MS2_GMS2
+        if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(nType, strText, 0, s_strDrop))
+#endif  // !MS2_GMS2
         {
             CStringW strCount;
             strCount.Format(L"%d", nCount);
@@ -2285,6 +2412,7 @@ MS2_REPLACE(0x14140E3F0, FUN_14140e3f0, 251, 0x18B38322);
 
 // @0x14140eca0
 // Create the slot bag of an inventory tab with nCount slots and register it under its name.
+#ifndef MS2_GMS2
 InventorySlotBag* CreateSlotBag(const CString& strName, int nTab, int nCount)
 {
     InventorySlotBag* pBag = new (efd::MemHint(efd::MemHint::NONE)) InventorySlotBag(strName, nTab);
@@ -2295,6 +2423,18 @@ InventorySlotBag* CreateSlotBag(const CString& strName, int nTab, int nCount)
     }
     return pBag;
 }
+#else   // MS2_GMS2
+// @gms 0x140abead0 ?CreateSlotBag@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HH@Z
+void CreateSlotBag(const CString& strName, int nTab, int nCount)
+{
+    InventorySlotBag* pBag = new (efd::MemHint(efd::MemHint::NONE)) InventorySlotBag(strName, nTab);
+    if (pBag)
+    {
+        static_cast<DragSlotBag*>(pBag)->vfunc_10(nCount);
+        Unk_NotifyContext::RegisterBinding(strName, pBag);
+    }
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x14140ECA0, CreateSlotBag, 186, 0x331442C2);
 
 // @0x14140ed60
@@ -2466,7 +2606,8 @@ int InventorySlotBag::FindSlotBySearch(CStringW strSearch)
 #else   // MS2_GMS2
     for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos))
     {
-        InvenSlot* pSlot = reinterpret_cast<InvenSlot*>(AsDragSlot(reinterpret_cast<NotifyContext::BindData*>(GetSlotByName(m_slots.GetValueAt(pos)))));
+        CString strName = m_slots.GetValueAt(pos);
+        InvenSlot* pSlot = reinterpret_cast<InvenSlot*>(AsDragSlot(reinterpret_cast<NotifyContext::BindData*>(GetSlotByName(strName))));
 #endif  // !MS2_GMS2
         if (pSlot != 0)
         {

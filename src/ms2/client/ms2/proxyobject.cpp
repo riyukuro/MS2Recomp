@@ -25,6 +25,10 @@ EE_IMPLEMENT_CONCRETE_CLASS_INFO(CProxyObject);
 // The header statics follow in the exe's order (the object's initializers start inside one copy of the shared header
 // statics and end inside another: skill, stun, handle | sort names, skill, stun, handle, condition | sort names).
 #include <egf/EntityID.h>   // B22: was class Unk_BuddyHandle (ctor 0x1401cd100 = egf::EntityID(efd::UInt64))
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+#endif  // MS2_GMS2
 static CString s_skill1 = "skill";                                  // @0x1400fe460
 static CString s_stun1 = "stun";                                    // @0x1400fe490
 static egf::EntityID s_handle1(0);                                 // @0x1400fe4c0
@@ -139,7 +143,11 @@ int CProxyObject::vfunc_11()
         SetShadowCaster(pRoot, false);
     }
     bool bVisible = false;
+#ifndef MS2_GMS2
     SetCachedBoolProperty((class Unk_CachedEntity*)(static_cast<egf::Entity*>(m_unk_80)), 0x90d6d437, bVisible);
+#else   // MS2_GMS2
+    ((class Unk_CachedEntity*)(static_cast<egf::Entity*>(m_unk_80)))->SetPropertyValueHere<bool>(0x90d6d437, bVisible);
+#endif  // !MS2_GMS2
     return 1;
 }
 

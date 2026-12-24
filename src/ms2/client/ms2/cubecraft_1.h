@@ -222,15 +222,21 @@ public:
     virtual int vfunc_11() override;                        // 11  0x1410a65c0
     virtual void vfunc_24(int n) override;                  // 24  0x1410a65e0
     virtual void vfunc_53(float f) override;                // 53  0x1410a6840
+#ifndef MS2_GMS2
     virtual void vfunc_125(double fTime) override;          // 125 0x1410a64d0
+#endif  // !MS2_GMS2
     virtual void vfunc_127() override;                      // 127 0x1410a60e0
     virtual void vfunc_128() override;                      // 128 0x1410a63d0
 
     int FUN_1410a5ea0(int nOwnerId, efd::Point3 kPos, efd::Point3 kDir, PCBase* pOwner,
         MS2Ptr<Unk_SkillMagicInfo> spInfo);                 // init (the info is by value: the callee destroys it)
+#ifndef MS2_GMS2
     void ReleaseGuide();                                   // release the control
+#endif  // !MS2_GMS2
     int IsOutOfRange(int nSkill);                          // true when the target is out of range
+#ifndef MS2_GMS2
     bool IsReleased();                                   // +0xdd0 released
+#endif  // !MS2_GMS2
     efd::Point3 GetOriginPosition();                            // 12 bytes at +0xdb8
     float GetMoveSpeed();                                  // +0xdc8 (0 once released)
     float GetMaxDistance();                                  // +0xdcc
@@ -243,7 +249,9 @@ public:
 #endif  // !MS2_GMS2
     float m_fDc8;                                           // +0xdc8
     float m_fDcc;                                           // +0xdcc
+#ifndef MS2_GMS2
     bool m_bReleased;                                       // +0xdd0
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CSkillMagicControlGuide, 0xdd8);
 

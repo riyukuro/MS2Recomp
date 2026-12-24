@@ -81,8 +81,10 @@ void BlindManager::Load()
     ClearLists();
     CreateLists();
     CString strPath = JoinPath(GetAccountFolder(), "BlindList.xml");
+#ifndef MS2_GMS2
     if (GetFileSystem()->FileExists(std::string((const char*)strPath)) == 0)
         return;
+#endif  // !MS2_GMS2
     TiXmlDocument document;
     if (GetFileSystem()->LoadXmlFile(&document, strPath, 0, true, false) == 0)
         return;

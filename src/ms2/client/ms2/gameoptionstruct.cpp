@@ -1336,7 +1336,11 @@ MS2_REPLACE(0x14125BBE0, IsChaosDamageMeterOn, 60, 0xDDB74B71);
 // @0x14125bc30
 Unk_InterfaceFlag::Unk_InterfaceFlag()
 {
+#ifndef MS2_GMS2
     FUN_14125bc60(this);
+#else   // MS2_GMS2
+    m_b = false;
+#endif  // !MS2_GMS2
     // (an out-of-line ctor: CGameOption and the option page own one by value)
 }
 MS2_REPLACE_CTOR(0x14125BC30, Unk_InterfaceFlag, 29, 0xFD4A1B24);
@@ -2560,6 +2564,11 @@ public:
     // C3: the members are CAtlArray<unsigned __int64>'s (cast at the call; the id parser Adds through CAtlArray<__int64>)
 };
 // The connect block (Unk_GoConnect) with its fields named.
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<unsigned __int64>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<unsigned __int64>::SetCount
+#endif  // MS2_GMS2
 struct Unk_GsConnect
 {
     CStringW m_strRegion;                                       // +0x00
@@ -3013,7 +3022,11 @@ MS2_REPLACE(0x141260310, FUN_141260310, 99, 0xB89F9496);
 // @0x141260380
 Unk_SoundFlag::Unk_SoundFlag()
 {
+#ifndef MS2_GMS2
     FUN_1412603b0(this);
+#else   // MS2_GMS2
+    m_b = false;
+#endif  // !MS2_GMS2
     // (an out-of-line ctor: CGameOption and the option page own one by value)
 }
 MS2_REPLACE_CTOR(0x141260380, Unk_SoundFlag, 29, 0xFD4A1B24);
@@ -3081,6 +3094,20 @@ void FUN_141260550(Unk_GsConnect* p)
 }
 MS2_REPLACE(0x141260550, FUN_141260550, 166, 0xD45BD42F);
 
+
+#ifdef MS2_GMS2
+// The id list of the connect block is split in place, into the array of unsigned ids.
+static __forceinline void ParseIdListHere(CString& str, Unk_GsIdArray* pArr, const char* pszTokens)
+{
+    int nPos = 0;
+    CString strToken = str.Tokenize(pszTokens, nPos);
+    while (!strToken.IsEmpty())
+    {
+        ((ATL::CAtlArray<unsigned __int64>*)pArr)->Add(XmlConvert<unsigned __int64>(strToken));
+        strToken = str.Tokenize(pszTokens, nPos);
+    }
+}
+#endif  // MS2_GMS2
 // @0x141260600
 int LoadGameOptionConnect(Unk_GsConnect* p, TiXmlDocument* pDoc)
 {
@@ -3094,7 +3121,11 @@ int LoadGameOptionConnect(Unk_GsConnect* p, TiXmlDocument* pDoc)
     CString strList;
     ReadGameOptionString(pDoc, "connect", "CharList", &strList);
     if (!strList.IsEmpty())
+#ifndef MS2_GMS2
         ParseIdList(strList, &p->m_charList, ",");
+#else   // MS2_GMS2
+        ParseIdListHere(strList, &p->m_charList, ",");
+#endif  // !MS2_GMS2
     ReadGameOptionBool(pDoc, "connect", "LoginByLocaleName", &p->m_bLoginByLocaleName);
     return 1;
 }
@@ -4280,6 +4311,10 @@ MS2_REPLACE(0x141263D30, FUN_141263d30, 90, 0xE379D4E2);
 
 // Split the "a,b,c" id list into the array.
 // @0x141263f00
+
+#ifdef MS2_GMS2
+__declspec(noinline)
+#endif  // MS2_GMS2
 void ParseIdList(CString& str, Unk_GsIdArray* pArr, const char* pszTokens)
 {
     int nPos = 0;

@@ -239,6 +239,7 @@ void CStateManager::Update(double fTime)
     }
     m_pState->vfunc_3((double)fDelta);
     m_pState->vfunc_9((double)fDelta);
+#ifndef MS2_GMS2
     bool bCheck = true;
     if (DAT_143ab0248 == 2)
         bCheck = DAT_143ab2914 >= 0x33;
@@ -253,6 +254,7 @@ void CStateManager::Update(double fTime)
                 pSlots->vfunc_36(pSlots->vfunc_37() == 0);
         }
     }
+#endif  // !MS2_GMS2
     if (m_pState->vfunc_20() != 0)
     {
         if (FUN_1417ddbf0(m_pOwner != 0 ? m_pOwner->GetClassDesc() : 0, 0x6200004))
@@ -281,7 +283,9 @@ void CStateManager::Update(double fTime)
 // @0x1417daeb0
 void CStateManager::RegisterState(int state, State* pState)
 {
+#ifndef MS2_GMS2
     MS2_ASSERT_MSG_AT(0x45, L"state == pState->GetState()", state == pState->vfunc_1());
+#endif  // !MS2_GMS2
     State* pOld = 0;
     m_states.Lookup(state, pOld);
     m_states.SetAt(state, pState);
@@ -458,7 +462,11 @@ void CStateManager::FUN_1417db550(StateSyncObject* pReq)
             pActor3->vfunc_59(pReq->m_nState, spData.get(), pReq->m_nSub, nForce);
         }
     }
+#ifndef MS2_GMS2
     else if (PCBase* pActor4 = reinterpret_cast<PCBase*>(FUN_140ddc910(m_pOwner)))
+#else   // MS2_GMS2
+    else if (PCBase* pActor4 = reinterpret_cast<PCBase*>(efd::DynamicCast<CFishingGuideObject>(m_pOwner)))
+#endif  // !MS2_GMS2
     {
         pActor4->vfunc_22(pReq->m_vel3c);
         pActor4->vfunc_19(pReq->m_pos20);
@@ -595,6 +603,10 @@ MS2Ptr<StateSyncObject> CStateManager::FUN_1417dc230(float* pDelta)
         }
         else
         {
+
+#ifdef MS2_GMS2
+            *pDelta -= spReq->m_fTime;
+#endif  // MS2_GMS2
             m_requests.pop_front();
             spReq = *m_requests.begin();
             return spReq;
@@ -752,6 +764,15 @@ long long StateMoveSkill::FUN_1417df430()
         return 0;
     return (long long)m_spRec->m_nEp;
 }
+#else   // MS2_GMS2
+// The skill's cost of stat 10.
+// @gms 0x140c76fb0 ?FUN_1417df430@StateMoveSkill@@QEAA_JXZ
+inline long long StateMoveSkill::FUN_1417df430()
+{
+    if (m_spRec == 0)
+        return 0;
+    return m_spRec->m_consume.m_arrStat[10];
+}
 #endif  // !MS2_GMS2
 
 // @0x1417df480
@@ -777,6 +798,7 @@ int StateMoveSkill::vfunc_37()
 // gave NULL).
 class StateSkillData : public StateData {};
 // @0x1417df570
+#ifndef MS2_GMS2
 bool StateMoveSkill::vfunc_38(StateData* pData)
 {
     m_spData.AssignRaw(reinterpret_cast<Unk_SMSkillData*>(dynamic_cast<StateSkillData*>(pData)));
@@ -787,9 +809,23 @@ bool StateMoveSkill::vfunc_38(StateData* pData)
         return false;
     return true;
 }
+#else   // MS2_GMS2
+// @gms 0x140c77160 ?vfunc_38@StateMoveSkill@@QEAAHPEAVStateData@@@Z
+// The level needs motion data too.
+__declspec(noinline) int StateMoveSkill::vfunc_38(StateData* pData)
+{
+    m_spData.AssignRaw(reinterpret_cast<Unk_SMSkillData*>(dynamic_cast<StateSkillData*>(pData)));
+    if (m_spData == 0)
+        return 0;
+    m_spRec = SkillDataTable::GetSkillLevelData(m_spData->m_nSkill, m_spData->m_nLevel);
+    if (m_spRec == 0)
+        return 0;
+    return MS2Ptr<SkillMotionData>(m_spRec->GetMotion(0)) != 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x1417df6a0
-bool StateMoveSkill::FUN_1417df6a0()
+bool /*GMS2 int*/ StateMoveSkill::FUN_1417df6a0()
 {
     if (FUN_1417b8560() == 0)
         return true;
@@ -922,7 +958,7 @@ public:
 class Unk_SMNpcTpl : public CPtred
 {
 public:
-    char m_pad_18[0x538];
+    char m_pad_18[0x538 /*GMS2 0x158*/];
     CStringA m_str550;                  // +0x550 effect name
 };
 void FUN_1410943b0(PCBase* p, int n);
@@ -1164,12 +1200,16 @@ void StateRide::vfunc_9(double fTime)
             static_cast<PCBase*>(m_pOwner)->PlayAnimation(kName, reinterpret_cast<PCBase*>(pRider)->FUN_1416713c0(), false, false);
         }
     }
+#ifndef MS2_GMS2
     else if (reinterpret_cast<PCBase*>(pRider)->GetCurStateId() == 4)
     {
         efd::utf8string kName(spAnim->m_strAniPCIdle);
         static_cast<PCBase*>(m_pOwner)->PlayAnimation(kName, reinterpret_cast<PCBase*>(pRider)->FUN_1416713c0(), false, false);
     }
     else if (reinterpret_cast<PCBase*>(pRider)->GetCurStateId() == 1)
+#else   // MS2_GMS2
+    else if (reinterpret_cast<PCBase*>(pRider)->GetCurStateId() == 1 || reinterpret_cast<PCBase*>(pRider)->GetCurStateId() == 4)
+#endif  // !MS2_GMS2
     {
         if (reinterpret_cast<PCBase*>(pRider)->FUN_14166cc80() == 0xc || reinterpret_cast<PCBase*>(pRider)->FUN_14166cc80() == 0x87)
         {

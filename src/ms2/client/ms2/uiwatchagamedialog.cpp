@@ -164,7 +164,9 @@ void UIWatchAGameDialog::OnLoadComplete()
 #else   // MS2_GMS2
 #endif  // !MS2_GMS2
     ((CTriggerService*)GetTriggerService())->FindObjectsByModel(s_nCameraModel, m_cameras);
+#ifndef MS2_GMS2
     FUN_140fc0b60(m_bFlag);
+#endif  // !MS2_GMS2
 }
 
 // @0x140fc1300

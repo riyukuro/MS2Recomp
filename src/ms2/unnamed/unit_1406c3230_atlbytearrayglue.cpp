@@ -82,7 +82,7 @@ void FUN_1406c34a0(void*) {}
 
 // @0x1406c34b0
 // MS2-FUNCTIONAL: byte-patched to `mov eax,0; ret` in the exe (nexon_platform_compat.cpp)
-int FUN_1406c34b0() { return 0; }
+int FUN_1406c34b0() { return 0 /*GMS2 1*/; }
 
 // @0x1406c34c0
 int IsNexonPlatform()

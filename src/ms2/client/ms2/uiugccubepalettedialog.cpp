@@ -475,7 +475,7 @@ void ShowMessageBox(CStringW strMsg, int n, void* pOwner, CStringW strTag);
 void FUN_140d73bc0(int nStringId, int n, void* pOwner, CStringW strTag);
 void FUN_141275260(int nStringId, int a, int b);
 void FUN_1412752d0(const CStringW& strKey, int n);
-class UIHomeInfoDialog   // C3: member view for the former free stand-ins
+class UIHomeInfoDialog /*GMS2 UIHomeInfoDialog : public UIDialog*/   // C3: member view for the former free stand-ins
 {
 public:
     int FUN_1412c72d0();
@@ -525,6 +525,10 @@ public:
     int OpenPreview(MS2Ptr<CItem> sp, int n);
 };
 class UIHomeInfoDialog* GetHomeInfoDialog(int);   // C3: was GetHomeInfoDialog
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIHomeInfoDialog*, GetHomeInfoDialog, UIHomeInfoDialog, int)
+#endif  // MS2_GMS2
 UIOxQuizDialog* FindOxQuizDialog(int nId);
 
 // ---- world / editor ----
@@ -2282,8 +2286,12 @@ void FUN_140ef2fb0()
                 {
                     CStringW strOrigin = FUN_1409404f0(nOrigin);
                     CStringW strMsg = GetBuyCubeConfirmMessage();
+#ifndef MS2_GMS2
                     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x1a, strMsg, 0, CStringW(L""));
                     if (spBox.get() != 0)
+#else   // MS2_GMS2
+                    if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x19, strMsg, 0, CStringW(L"")))
+#endif  // !MS2_GMS2
                     {
                         MS2Ptr<CItem> spItem(new CItem());
                         if (spItem->FUN_140523c40(spCube->GetItemId(), 1, 0))

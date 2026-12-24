@@ -223,6 +223,7 @@ class UIMeratMarketDialog* FindMeratMarketDialog(int);   // C3: was FindMeratMar
 
 #ifdef MS2_GMS2
 MS2_GMS2_FIND_UI(void*, FindGuildDialog, UIGuildDialog, int)
+MS2_GMS2_FIND_UI(UIUGCCubePaletteDialog*, FindCubePaletteDialog, UIUGCCubePaletteDialog, int)
 MS2_GMS2_FIND_UI(UIMeratMarketDialog*, FindMeratMarketDialog, UIMeratMarketDialog, int)
 #endif  // MS2_GMS2
 // The client platform (the scene-state game service); slot 47 shows a downloaded shop banner.
@@ -338,13 +339,33 @@ CString CUgcDownloadCtrl::GetPath()
 }
 MS2_REPLACE_METHOD(0x14186f370, CUgcDownloadCtrl, GetPath, 68, 0x887E5F1A);
 
+
+#ifdef MS2_GMS2
+// The split of a storage URL, in place.
+static __forceinline CStringA Unk_UrlToken(const CStringA& str)
+{
+    return CStringA(str);
+}
+// MS2_GMS2_LIB noinline ATL::CAtlArray<CStringA, ATL::CElementTraits<CStringA> >::GrowBuffer
+static __forceinline void Unk_SplitHere(CStringA& str, ATL::CAtlArray<CStringA>* pOut, const char* pszSep)
+{
+    int nPos = 0;
+    CStringA strToken = str.Tokenize(pszSep, nPos);
+    while (!strToken.IsEmpty())
+    {
+        pOut->Add(Unk_UrlToken(strToken));
+        strToken = str.Tokenize(pszSep, nPos);
+    }
+}
+
+#endif  // MS2_GMS2
 // @0x14186f3c0
 CString CUgcDownloadCtrl::GetFileName()
 {
     if (m_strUrl.Find(".s3.", 0) != -1)
     {
         CAtlArray<CString> parts;
-        Unk_SplitA(const_cast<CStringA&>(m_strUrl), (ATL::CAtlArray<CStringA>*)&(parts), "/");
+        Unk_SplitA /*GMS2 Unk_SplitHere*/(const_cast<CStringA&>(m_strUrl), (ATL::CAtlArray<CStringA>*)&(parts), "/");
         int nLast = parts.GetCount() - 1;
         if (nLast < 0)
             return "";
@@ -566,7 +587,7 @@ void CUgcDownloadCube::ProcessResult()
             else
                 TSingleton<CUgcManager>::GetInstance()->ApplyImageToCube(sp.get(), m_strPath, m_param.m_upload.m_uid);
         }
-        UIUGCCubePaletteDialog* pDialog = GetUGCCubePaletteDialog(0x4f16);
+        UIUGCCubePaletteDialog* pDialog = GetUGCCubePaletteDialog /*GMS2 FindCubePaletteDialog*/(0x4f16);
         if (pDialog)
             pDialog->FUN_140eec480();
     }
@@ -1389,16 +1410,51 @@ CUgcDownloadDown::~CUgcDownloadDown()
         CloseHandle(m_hEvent);
 }
 
+
+#ifdef MS2_GMS2
+// The start handshake of a worker thread, in place: +0x18 the ready event, +0x20 the resume event, +0x28 the error.
+struct Unk_ThreadStart
+{
+    char m_head[0x18];
+    HANDLE m_hReady;
+    HANDLE m_hResume;
+    int m_nError;
+};
+static __forceinline int Unk_StartFailed(Unk_140659080& start, int nError)
+{
+    Unk_ThreadStart* pStart = reinterpret_cast<Unk_ThreadStart*>(&start);
+    CloseHandle(pStart->m_hResume);
+    pStart->m_nError = nError;
+    SetEvent(pStart->m_hReady);
+    return -1;
+}
+static __forceinline void Unk_StartDone(Unk_140659080& start)
+{
+    Unk_ThreadStart* pStart = reinterpret_cast<Unk_ThreadStart*>(&start);
+    HANDLE hResume = pStart->m_hResume;
+    pStart->m_nError = 0;
+    SetEvent(pStart->m_hReady);
+    WaitForSingleObject(hResume, INFINITE);
+    CloseHandle(hResume);
+}
+
+#endif  // MS2_GMS2
 // @0x141874c20
 unsigned int CUgcDownloadDown::vfunc_1(void* pParam, Unk_140659080& start)
 {
     m_hEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     if (m_hEvent == NULL)
     {
+#ifndef MS2_GMS2
         start.Fail(E_FAIL);
         return -1;
     }
     start.FUN_1401d42d0();
+#else   // MS2_GMS2
+        return Unk_StartFailed(start, E_FAIL);
+    }
+    Unk_StartDone(start);
+#endif  // !MS2_GMS2
     while (FALSE != TRUE)
     {
         WaitForSingleObject(m_hSemaphore, INFINITE);

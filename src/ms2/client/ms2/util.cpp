@@ -227,7 +227,7 @@ int FUN_141b6db40(size_t nSize)
     DAT_143af7d44 = 1;
     if (DAT_143ab0248 == 0) {
         DAT_143af7e00.FUN_140d53570(FUN_14028dc80(0xb22 /*GMS2 0xb3c*/));
-        reinterpret_cast<Unk_UtilErrorDialog&>(DAT_143af7e00).SetKText(FUN_14028dc80(0xb24));
+        reinterpret_cast<Unk_UtilErrorDialog&>(DAT_143af7e00).SetKText(FUN_14028dc80(0xb24 /*GMS2 0xb3e*/));
         if (DAT_143af7e00.DoModal() == -1) {
             FUN_141b6fcf0(GetStringCommon(0xb24), L"Error", 0x10);
         }
@@ -1395,7 +1395,7 @@ MS2_REPLACE(0x141b71bb0, GetPlayerSkinFloatsExtraData, 63, 0x4FF135C2);
 struct Unk_ClientConfig;
 class Unk_ConstVal;
 int FUN_14025a620(Unk_ConstVal* pVal);
-struct Unk_ClientConfig { char m_pad_00[0x2b28]; char m_kLimit; };
+struct Unk_ClientConfig { char m_pad_00[0x2b28 /*GMS2 0x3080*/]; char m_kLimit; };
 #ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #else   // MS2_GMS2

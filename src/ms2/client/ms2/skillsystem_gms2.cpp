@@ -551,7 +551,7 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
             return 0;
         }
     }
-    if (!pSkill->m_basic.m_kinds.IsFree() && !pSkill->m_basic.m_kinds.IsEmotion() && WorldService::GetInstance()->FUN_141bdb660(2) != 0
+    if (!pSkill->m_basic.m_kinds.IsFree() && !pSkill->m_basic.m_kinds.HasEmotion() && WorldService::GetInstance()->FUN_141bdb660(2) != 0
         && pSkill->GetState() != 0x1d)
     {
         if (m_nShowError != 0)

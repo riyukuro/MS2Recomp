@@ -931,7 +931,11 @@ static void Rw_NpcLink(unsigned int nId, CStringW& strText, CStringW& strOut)
 {
     strOut.Empty();
     MS2Ptr<CNpcData> spNpc = FindNpcData(nId);
+#ifndef MS2_GMS2
     if ((spNpc.get() ? true : false) && spNpc->m_bBossNotifyDefault)
+#else   // MS2_GMS2
+    if ((spNpc.get() ? true : false) && spNpc->m_gms1c8)
+#endif  // !MS2_GMS2
     {
         int bMonster = nId / 10000000 != 1;
         const char* pszKind = bMonster ? "MonsterView" : "NpcView";
@@ -1025,6 +1029,12 @@ static void Rw_MapBold(CStringW& strOut, CStringW strArg, CStringW& strWhole)
     unsigned int nMapId = _wtoi(strArg);
     if (nMapId == 0)
         return;
+
+#ifdef MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(nMapId, 0);    // no text for a map this client does not have
+    if (spField.IsNull())
+        return;
+#endif  // MS2_GMS2
     if (((class WorldMapManager*)(class Unk_RwMapTable*)(((class Unk_RwMapTable*)GetWorldMapManager())))->HasFieldSearchInfo(nMapId) != 0)
     {
         CStringW strName = CStringTable::GetInstance()->FUN_141811980(3, nMapId);

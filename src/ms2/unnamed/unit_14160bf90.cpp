@@ -49,7 +49,11 @@ void Unk_ArcMover::Advance(float fDelta, Vector3* pPos, float* pAngle)
     pPos->z = pPos->z + m_fHeight * 4.0f * fT * (1.0f - fT);
     Vector3 vDir = (m_vEnd - m_vStart);
     if (LengthSquared(vDir) > 0.0f)
+#ifndef MS2_GMS2
         *pAngle = 90.0f + FUN_140a4e660(vDir.y, vDir.x) * 180.0f / 3.1415927f;
+#else   // MS2_GMS2
+        *pAngle = 90.0f + FUN_140a4e660(vDir.y, vDir.x) * (180.0f / 3.1415927f);
+#endif  // !MS2_GMS2
 }
 
 // @0x14160c1c0

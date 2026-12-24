@@ -43,6 +43,12 @@
 #include "ms2/placeholder/coutpacket.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascript.h"
+template <> __forceinline MS2Ptr<class CQuest>::~MS2Ptr() { Release(); }   // expanded in the state check
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/worldservice.h"
 extern template class MS2Ptr<class CQuestData>; extern template class MS2Ptr<class CConditionCommonData>; // C3: only MS2Ptr<CQuest> takes the generic bodies here
 #include "ms2/placeholder/ms2ptr_impl.h"
@@ -75,7 +81,7 @@ void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the
 #ifndef MS2_GMS2
 struct Unk_QuestMaskRange { int a, b, c, d; Unk_QuestMaskRange(); };   // C3: the ctor's spelling in commonstruct_tail.inl; was Unk_QmRange
 #else   // MS2_GMS2
-struct Unk_QuestMaskRange { int a, b, c, d; Unk_QuestMaskRange() : a(0), b(0), c(0), d(0) {} };
+struct Unk_QuestMaskRange { int a, b, c, d; Unk_QuestMaskRange() { a = 0; c = 0; b = 0; d = 0; } };
 #endif  // !MS2_GMS2
 class CNpc   // C3: member view for the former free stand-ins
 {
@@ -186,6 +192,10 @@ int ParseQuestMask(const CStringA& strStarts, const CStringA& strEnds, QuestMask
 }
 
 // QuestMask::QuestMask() (0x140266860) is defined by unit_140266860.cpp.
+
+#ifdef MS2_GMS2
+// not exact: ParseQuestMask 140435db0 (registers of the two lists), LoadFile 140436d50 (one address operand order)
+#endif  // MS2_GMS2
 
 // @0x1407648d0
 CQuestMaskTable::CQuestMaskTable()
@@ -317,13 +327,6 @@ int CQuestMaskTable::CheckPortal(Unk_QmPortal* pPortal)
     return 0;
 }
 
-#ifdef MS2_GMS2
-struct Unk_QuestMaskRangeInl : Unk_Z16i
-{
-    __forceinline Unk_QuestMaskRangeInl() { a = 0; b = 0; c = 0; d = 0; }
-};
-#endif  // MS2_GMS2
-
 // @0x140765080
 int CQuestMaskTable::LoadFile(CStringA strFile, Unk_QmFieldMap& rMap)
 {
@@ -364,7 +367,7 @@ int CQuestMaskTable::LoadFile(CStringA strFile, Unk_QmFieldMap& rMap)
                         if (!IsElementAvailable((struct Unk_XmlElement*)(pMask)))
                             continue;
                         {
-                            Unk_QuestMaskRange /*GMS2 Unk_QuestMaskRangeInl*/ range;
+                            Unk_QuestMaskRange range;
                             XmlGetAttr((class TiXmlElement*)(pMask), "startQuestID", *(unsigned int*)(&range.a));
                             FUN_140765520(pMask, "startQuestState", &range.c);
                             XmlGetAttr((class TiXmlElement*)(pMask), "endQuestID", *(unsigned int*)(&range.b));
@@ -605,6 +608,10 @@ CString GetAllianceSymbol(int nAlliance)
 // @0x140762ee0
 CStringW FUN_140762ee0(int nAlliance, int nPoint);
 
+#ifdef MS2_GMS2
+// not exact: one stack slot of the format value (140434bc0)
+#endif  // MS2_GMS2
+
 // @0x140762f50
 CStringW FUN_140762f50(int nAlliance, int nGrade)
 {
@@ -613,13 +620,8 @@ CStringW FUN_140762f50(int nAlliance, int nGrade)
 
 CStringW FUN_140762ee0(int nAlliance, int nPoint)
 {
-#ifndef MS2_GMS2
     int nGrade = FameTable()->GetGradeByPoint((Unk_FameAlliance)nAlliance, nPoint);
     return FUN_140762f50(nAlliance, nGrade);
-#else   // MS2_GMS2
-    int nGrade = FameTable()->GetGradeByPoint((Unk_FameAlliance)nAlliance, nPoint);
-    return GetStringByKey(StringFormat(L"s_fame_grade_{0}", nGrade));
-#endif  // !MS2_GMS2
 }
 
 // @0x1407631e0
@@ -1369,10 +1371,8 @@ int FUN_140764480(MS2Ptr<CQuest> spQuest, int nMode)
     case 3:
         if (bRewarded)
             return 0;
-#ifndef MS2_GMS2
         if (bAbsent || bActive || bCompleted)
             return 2;
-#endif  // !MS2_GMS2
         break;
     }
     return 2;
@@ -1385,6 +1385,23 @@ unsigned FUN_140767ff0()
 {
     return s_random.FUN_1407684c0();
 }
+
+#ifdef MS2_GMS2
+// A normally distributed number (polar method). No caller is known.
+// @gms 0x140437a90 ?GetRandomNormal@@YAMMM@Z
+float GetRandomNormal(float fMean, float fDeviation)
+{
+    float x;
+    float s;
+    do
+    {
+        x = 2.0f * (float)rand() / 32767.0f - 1.0f;
+        float y = 2.0f * (float)rand() / 32767.0f - 1.0f;
+        s = x * x + y * y;
+    } while (s >= 1.0f || s == 0.0f);
+    return sqrtf(-2.0f * logf(s) / s) * x * fDeviation + fMean;
+}
+#endif  // MS2_GMS2
 #endif
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142c9bd80-0x142c9be60 .text$yd

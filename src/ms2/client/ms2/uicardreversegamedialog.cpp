@@ -395,6 +395,17 @@ void UICardReverseGameDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* p
     if (spItem->FUN_14052b130(nItemId, nRank, 0) != 0)
     {
         spItem->SetCountClamped(nCount);
+
+#ifdef MS2_GMS2
+        // a skill book shows the skill it teaches
+        if (reinterpret_cast<CItemData*>(spItem->GetData())->FUN_140343fa0())
+        {
+            ASTooltip tipSkill(pPlayer, 0x80, 2);
+            if (tipSkill.FUN_1409e1ff0(spItem.get(), reinterpret_cast<CItemData*>(spItem->GetData())->skill.skillId) != 0)
+                *pRetVal = tipSkill.GetValue();
+            return;
+        }
+#endif  // MS2_GMS2
         ASTooltip tip(pPlayer, 0x20, 2);
         if (tip.FUN_1409e0d40(spItem.get()) != 0)
         {

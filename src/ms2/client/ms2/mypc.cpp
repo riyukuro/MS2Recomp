@@ -328,10 +328,10 @@ class Unk_MyPCWorld : public WorldService { public: PCBase* GetLocalPlayer();
     };
 
 // The pet table (TSingleton<CPetDataTable>, 0x14052d210) and the npc table row of a pet.
-class CPetData : public CPtred { public: unsigned int GetId(); };   // the npc id of the pet
+class CPetData : public CPtred { public: unsigned int GetId /*GMS2 GetNpcId*/(); };   // the npc id of the pet
 
 #ifdef MS2_GMS2
-__forceinline unsigned int CPetData::GetId() { return *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(this) + 0x20); }
+__forceinline unsigned int CPetData::GetNpcId() { return *reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(this) + 0x20); }
 #endif  // MS2_GMS2
 class CPetDataTable { public: MS2Ptr<CPetData> Find(unsigned int nPetId); };
 #include "ms2/placeholder/pcinfo.h"
@@ -1151,6 +1151,45 @@ void MyPC::vfunc_110()
 }
 MS2_REPLACE_METHOD(0x1415216A0, MyPC, vfunc_110, 18, 0x491EF149);
 
+#ifdef MS2_GMS2
+// The turn keys act once per key report, not once per frame.
+// @gms 0x140b548e0 ?FUN_14166dad0@MyPC@@UEAAMAEBVPoint3@efd@@0@Z
+float MyPC::FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir)
+{
+    if (m_unk_c00 == 0xe)
+    {
+        if (kLook.x != 0.0f && m_n15d8 != 0)
+        {
+            float fTime = TSingleton<CMainSystem>::GetInstance()->GetLastGameTimeDelta();
+            fTime = (std::min)((std::max)(fTime, 0.0f), 1.0f / 15.0f);
+            m_n15d8 = 0;
+            return fTime * 100.0f * kLook.x + m_f934;
+        }
+        return m_f934;
+    }
+    return PC::FUN_14166dad0(kLook, kDir);
+}
+
+// @gms 0x140b54990 ?GetYawOfMove@MyPC@@QEAAMXZ
+float MyPC::GetYawOfMove()
+{
+    efd::Point3 kDir;
+    efd::Point3 kSide;
+    vfunc_67(&kDir, &kSide);
+    return FUN_14166dad0(FUN_14123c360(), kSide);
+}
+#endif  // MS2_GMS2
+
+
+#ifdef MS2_GMS2
+// The rotation is asked for and not used; then the turn of every player.
+// @gms 0x140b5bc00 ?TurnTowardTargetYaw@MyPC@@UEAAXM@Z
+void MyPC::TurnTowardTargetYaw(float fTime)
+{
+    vfunc_20();
+    PC::TurnTowardTargetYaw(fTime);
+}
+#endif  // MS2_GMS2
 // @0x1415216c0
 void MyPC::vfunc_66(int n)
 {
@@ -1241,6 +1280,11 @@ public:
     char m_pad_40[0x13c /*GMS2 0x17c*/ - 0x40];
     unsigned int m_nElapsed;                                // +0x13c
 };
+
+#ifdef MS2_GMS2
+inline int Unk_RowId(SkillData* pRow) { return pRow->GetId(); }
+inline unsigned short Unk_RowLevel(const SkillLevelData* pLevel) { return pLevel->m_nLevel; }
+#endif  // MS2_GMS2
 // Cast a skill record: check the cooldown, the item a bound item skill uses, then start the skill state.
 // @0x141521fc0
 bool /*GMS2 int*/ MyPC::vfunc_102(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRecord, int nRemap*/)
@@ -1330,8 +1374,8 @@ bool /*GMS2 int*/ MyPC::vfunc_102(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRecord,
     reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyUseSKill(spRecord->m_spRow->GetId(),
         spRecord->m_spLevel.operator->()->GetLevel())));
 #else   // MS2_GMS2
-    reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyUseSKill(spRecord->m_spRow->GetId(),
-        spRecord->m_spLevel->m_nLevel)));
+    reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyUseSKill(Unk_RowId(spRecord->m_spRow.get()),
+        Unk_RowLevel(spRecord->m_spLevel.get()))));
 #endif  // !MS2_GMS2
     m_kSkillSystem.FUN_141766cc0(spRecord);
     if (nStarted != 0)
@@ -1359,7 +1403,8 @@ bool /*GMS2 int*/ MyPC::vfunc_102(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRecord,
 #ifndef MS2_GMS2
     m_kSkillSystem.FUN_141767990(spRecord->m_spRow->GetId(), spRecord->m_spLevel.operator->()->GetLevel());
 #else   // MS2_GMS2
-    m_kSkillSystem.FUN_141767990(spRecord->m_spRow->GetId(), spRecord->m_spLevel->m_nLevel);
+    const SkillLevelData* pLevel = spRecord->m_spLevel.get();
+    m_kSkillSystem.FUN_141767990(spRecord->m_spRow->GetId(), pLevel->m_nLevel);
 #endif  // !MS2_GMS2
     if (bSend != 0)
         FUN_141525ff0(spRecord, fDelay);
@@ -2108,6 +2153,26 @@ MS2Ptr<CSkillRecord> MyPC::vfunc_104(int a, int b, int c)
     return CreateKeySkillRecord(nSkillId, nLevel, a, b, nKey);
 }
 
+// The pointers of CreateKeySkillRecord: the image releases each of them in place there and calls the release elsewhere.
+class Unk_KeyRecord : public CSkillRecord {};
+template <> __forceinline MS2Ptr<Unk_KeyRecord>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+class Unk_KeyItem : public CItem {};
+template <> __forceinline MS2Ptr<Unk_KeyItem>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+class Unk_KeyRow : public SkillData {};
+template <> __forceinline MS2Ptr<Unk_KeyRow>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+class Unk_KeySkill : public CSkill {};
+template <> __forceinline MS2Ptr<Unk_KeySkill>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+class Unk_KeyLevel : public SkillLevelData {};
+template <> __forceinline MS2Ptr<Unk_KeyLevel>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <> __forceinline MS2Ptr<Unk_KeyRecord>& MS2Ptr<Unk_KeyRecord>::operator=(const MS2Ptr& o) { o.AddRef(); if (m_p) { ReleaseImpl(0); m_p = 0; } m_p = o.m_p; return *this; }
+typedef MS2Ptr<CSkillRecord> (CSkillSystem::*Unk_CreateRecordFn)(int, unsigned short, int, int, int);
+typedef MS2Ptr<Unk_KeyRecord> (CSkillSystem::*Unk_CreateKeyRecordFn)(int, unsigned short, int, int, int);
+typedef MS2Ptr<Unk_KeySkill> (CSkillSystem::*Unk_GetKeySkillFn)(unsigned);
+typedef MS2Ptr<Unk_KeyItem> (Unk_Inventory::*Unk_FindKeyItemFn)(__int64);
+typedef MS2Ptr<Unk_KeyRow> (*Unk_GetKeyRowFn)(unsigned);
+typedef MS2Ptr<SkillLevelData> (*Unk_GetLevelFn)(unsigned, unsigned short);
+typedef MS2Ptr<Unk_KeyLevel> (*Unk_GetKeyLevelFn)(unsigned, unsigned short);
+
 // The record of a skill used by a key. When the skill cannot be used but names a default skill, that one is used and
 // the record keeps the first skill. The skill system does this in the KMS client (FUN_141764e30).
 // @gms 0x140b4de50 ?CreateKeySkillRecord@MyPC@@QEAA?AV?$MS2Ptr@VCSkillRecord@@@@HGHHH@Z
@@ -2121,13 +2186,13 @@ MS2Ptr<CSkillRecord> MyPC::CreateKeySkillRecord(int nSkillId, unsigned short nLe
         PlaySystemSound(s_strIncorrectWeapon, "");
         return 0;
     }
-    MS2Ptr<CSkillRecord> spRecord = m_kSkillSystem.CreateSkillRecord(nSkillId, nLevel, nRemap, nShow, nKey);
+    MS2Ptr<Unk_KeyRecord>&& spRecord = (m_kSkillSystem.*reinterpret_cast<Unk_CreateKeyRecordFn>(static_cast<Unk_CreateRecordFn>(&CSkillSystem::CreateSkillRecord)))(nSkillId, nLevel, nRemap, nShow, nKey);
     if (spRecord.get() != 0)
     {
         spRecord->m_nOriginId = nOrigin;
         spRecord->m_nOriginLevel = nOriginLevel;
         __int64 nItemUid = GetKeyTable()->GetQuickSlotItemUidByKey(nKey);
-        MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(nItemUid);
+        MS2Ptr<Unk_KeyItem>&& spItem = (g_143ab2a90.*reinterpret_cast<Unk_FindKeyItemFn>(&Unk_Inventory::FindItemByUid))(nItemUid);
         if (spItem == 0 && nItemUid != 0)
             return 0;
         spRecord->m_n1b8 = nItemUid;
@@ -2139,20 +2204,20 @@ MS2Ptr<CSkillRecord> MyPC::CreateKeySkillRecord(int nSkillId, unsigned short nLe
     }
     else
     {
-        MS2Ptr<SkillData> spRow = SkillDataTable::GetSkillData(nSkillId);
+        MS2Ptr<Unk_KeyRow>&& spRow = reinterpret_cast<Unk_GetKeyRowFn>(&SkillDataTable::GetSkillData)(nSkillId);
         if (spRow == 0)
             return 0;
         int nDefaultId = spRow->m_basic.m_stateAttr.m_nUseDefaultSkillID;
         int bUseDefault = spRow->m_basic.m_stateAttr.m_bUseDefaultSkill;
         if (nDefaultId != 0 || bUseDefault != 0)
         {
-            MS2Ptr<CSkill> spSkill = m_kSkillSystem.GetSkill(nSkillId);
+            MS2Ptr<Unk_KeySkill>&& spSkill = (m_kSkillSystem.*reinterpret_cast<Unk_GetKeySkillFn>(&CSkillSystem::GetSkill))(nSkillId);
             if (spSkill == 0)
                 return 0;
             int nError = 0;
             int nNotice = 0;
             int nShowError = m_kSkillSystem.SetShowError(0);
-            int bOk = m_kSkillSystem.CheckUse(spSkill, nRemap, nKey, &nError, &nNotice);
+            int bOk = m_kSkillSystem.CheckUse(MS2Ptr<CSkill>(spSkill.get()), nRemap, nKey, &nError, &nNotice);
             m_kSkillSystem.SetShowError(nShowError);
             if (bOk == 1)
                 return 0;
@@ -2166,23 +2231,23 @@ MS2Ptr<CSkillRecord> MyPC::CreateKeySkillRecord(int nSkillId, unsigned short nLe
                 nOrigin = nSkillId;
                 nOriginLevel = 1;
             }
-            MS2Ptr<SkillLevelData> spLevel = SkillDataTable::GetSkillLevelData(nDefaultId, 1);
+            MS2Ptr<Unk_KeyLevel>&& spLevel = reinterpret_cast<Unk_GetKeyLevelFn>(static_cast<Unk_GetLevelFn>(&SkillDataTable::GetSkillLevelData))(nDefaultId, 1);
             if (spLevel == 0)
                 return 0;
-            spRecord = m_kSkillSystem.CreateSkillRecord(nDefaultId, 0, spLevel->HasSequenceName() ? 1 : 0, nShow, nKey);
+            spRecord = (m_kSkillSystem.*reinterpret_cast<Unk_CreateKeyRecordFn>(static_cast<Unk_CreateRecordFn>(&CSkillSystem::CreateSkillRecord)))(nDefaultId, 0, spLevel->HasSequenceName() ? 1 : 0, nShow, nKey);
             if (spRecord.get() != 0)
             {
                 spRecord->m_nOriginId = nOrigin;
                 spRecord->m_nOriginLevel = nOriginLevel;
                 __int64 nItemUid = GetKeyTable()->GetQuickSlotItemUidByKey(nKey);
-                MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(nItemUid);
+                MS2Ptr<Unk_KeyItem>&& spItem = (g_143ab2a90.*reinterpret_cast<Unk_FindKeyItemFn>(&Unk_Inventory::FindItemByUid))(nItemUid);
                 if (spItem == 0 && nItemUid != 0)
                     return 0;
                 spRecord->m_n1b8 = nItemUid;
             }
         }
     }
-    return spRecord;
+    return MS2Ptr<CSkillRecord>(spRecord.get());
 }
 #endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1415219D0, MyPC, vfunc_104, 1509, 0xDEE50707);
@@ -2190,7 +2255,11 @@ MS2_REPLACE_METHOD(0x1415219D0, MyPC, vfunc_104, 1509, 0xDEE50707);
 // @0x1415248d0
 int MyPC::TryUseChairOrBed(int nSide, int nType)
 {
+#ifndef MS2_GMS2
     if (nType == (int)0xbadf0a13 || nType == 0) {
+#else   // MS2_GMS2
+    if (nType == 0xbadf0a13 || nType == 0) {
+#endif  // !MS2_GMS2
         void* pChair = this->FUN_141659b80(nSide, 0xbadf0a13, 90.0f);
         if (pChair != 0) {
             int nSub = 0x2a;
@@ -2202,7 +2271,11 @@ int MyPC::TryUseChairOrBed(int nSide, int nType)
             return 1;
         }
     }
+#ifndef MS2_GMS2
     if (nType == (int)0xc13e30c8 || nType == 0) {
+#else   // MS2_GMS2
+    if (nType == 0xc13e30c8 || nType == 0) {
+#endif  // !MS2_GMS2
         void* pBed = this->FUN_141659b80(nSide, 0xc13e30c8, 90.0f);
         if (pBed != 0) {
             if (nSide == 2)
@@ -2861,7 +2934,7 @@ void MyPC::FUN_141524a80(bool bForce)
         else
             (&m_kStateCtl)->vfunc_0();
     }
-
+    {
 #endif  // !MS2_GMS2
     MS2Ptr<StateSyncObject> spNew = CreateStateSyncObject(GetCurStateId());
     spNew->m_nSub = FUN_14166cc80();
@@ -2938,6 +3011,10 @@ void MyPC::FUN_141524a80(bool bForce)
     reinterpret_cast<StatePcGuideObjectController&>(m_kStateCtl).FUN_1417b7670(reinterpret_cast<Unk_GuideRecord*>(spNew.get()));
     if (bFlushAfter)
         (&m_kStateCtl)->vfunc_0();
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141524A80, MyPC, FUN_141524a80, 2543, 0x2C1C320A);
 
@@ -2981,7 +3058,7 @@ struct Unk_MyPCSkillMotion
     CStringA m_strSeq;                                      // +0x18 the sequence name
     char m_pad_20[0xb8 - 0x20];
     float m_fB8;                                            // +0xb8 the cast move distance
-    char m_pad_bc[0xc8 - 0xbc];
+    char m_pad_bc[0xc8 /*GMS2 0xc4*/ - 0xbc];
     int m_nLoops;                                           // +0xc8
 };
 MS2_CHECK_OFFSET(Unk_MyPCSkillMotion, m_nLoops, 0xc8);
@@ -3373,9 +3450,9 @@ void MyPC::FUN_141526c80(int& nSkillId, unsigned short& nLevel)
     const ATL::CAtlArray<unsigned>& aBuffIds = spLevel->m_changeSkill.m_arrCheckEffectID;
     const ATL::CAtlArray<unsigned short>& aBuffLevels = spLevel->m_changeSkill.m_arrCheckEffectLevel;
     const ATL::CAtlArray<unsigned>& aBuffCounts = spLevel->m_changeSkill.m_arrCheckEffectOverlapCount;
-    if (aBuffIds.IsEmpty() || aBuffIds.GetCount() != aBuffLevels.GetCount()
-        || aBuffIds.GetCount() != aBuffCounts.GetCount())
-        return;
+    if (!aBuffIds.IsEmpty() && aBuffIds.GetCount() == aBuffLevels.GetCount()
+        && aBuffIds.GetCount() == aBuffCounts.GetCount())
+    {
     int bFound = 0;
     MS2Ptr<Unk_PCBaseComp_b18> spCast = vfunc_103();
     if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xdf))
@@ -3423,6 +3500,7 @@ void MyPC::FUN_141526c80(int& nSkillId, unsigned short& nLevel)
                 break;
             }
         }
+    }
     }
 }
 #endif  // !MS2_GMS2
@@ -4130,6 +4208,22 @@ public:
 MS2_CHECK_SIZE(StateCashCallData, 0x30);
 bool RequestCoupleEmotion(__int64, int);   // C3: was FUN_140b845a0
 
+#ifdef MS2_GMS2
+// Released in place in the ride-off handler.
+class Unk_HeldSummonPetOn : public RideOffActionSummonPetOn {};
+template <> __forceinline MS2Ptr<Unk_HeldSummonPetOn>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+class Unk_HeldSummonPetTransfer : public RideOffActionSummonPetTransfer {};
+template <> __forceinline MS2Ptr<Unk_HeldSummonPetTransfer>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+class Unk_HeldAutoClimb : public RideOffActionAutoClimb {};
+template <> __forceinline MS2Ptr<Unk_HeldAutoClimb>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+class Unk_HeldHomeConvenient : public RideOffActionHomeConvenient {};
+template <> __forceinline MS2Ptr<Unk_HeldHomeConvenient>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+// Not exact: the stack slots of three pointers are in another order in the image.
+#endif  // MS2_GMS2
+
 // Dismounted: drop the ridee's skill, then run the action the dismount was for.
 // @0x14152c670
 void MyPC::vfunc_121(MS2Ptr<RideOffAction> spAction)
@@ -4256,9 +4350,14 @@ void MyPC::vfunc_121(MS2Ptr<RideOffAction> spAction)
                 if (pTarget->GetClassID() == 0x6200003 && pTarget->GetRidee() != 0)
                 {
                     // a mounted pc: ride along with it
+#ifndef MS2_GMS2
                     if (FUN_1415279d0(pTarget) == 0)
                         return;
                     SendRequestRideMode3(pTarget->GetObjectId());
+#else   // MS2_GMS2
+                    if (FUN_1415279d0(pTarget) != 0)
+                        SendRequestRideMode3(pTarget->GetObjectId());
+#endif  // !MS2_GMS2
                 }
                 else
                     vfunc_59(0x20, spHold, 0, 0);
@@ -4274,21 +4373,33 @@ void MyPC::vfunc_121(MS2Ptr<RideOffAction> spAction)
             break;
         case 9:
         {
+#ifndef MS2_GMS2
             MS2Ptr<RideOffActionSummonPetOn> spPet(static_cast<RideOffActionSummonPetOn*>(spAction.get()));
+#else   // MS2_GMS2
+            MS2Ptr<Unk_HeldSummonPetOn> spPet(static_cast<Unk_HeldSummonPetOn*>(spAction.get()));
+#endif  // !MS2_GMS2
             if (spPet)
                 FUN_14152b2d0(spPet->m_n28);
         }
             break;
         case 10:
         {
+#ifndef MS2_GMS2
             MS2Ptr<RideOffActionSummonPetTransfer> spPet(static_cast<RideOffActionSummonPetTransfer*>(spAction.get()));
+#else   // MS2_GMS2
+            MS2Ptr<Unk_HeldSummonPetTransfer> spPet(static_cast<Unk_HeldSummonPetTransfer*>(spAction.get()));
+#endif  // !MS2_GMS2
             if (spPet)
                 FUN_14152b8d0(spPet->m_n28);
         }
             break;
         case 0xb:
         {
+#ifndef MS2_GMS2
             MS2Ptr<RideOffActionHomeConvenient> spHome(static_cast<RideOffActionHomeConvenient*>(spAction.get()));
+#else   // MS2_GMS2
+            MS2Ptr<Unk_HeldHomeConvenient> spHome(static_cast<Unk_HeldHomeConvenient*>(spAction.get()));
+#endif  // !MS2_GMS2
             if (spHome)
                 vfunc_59(0x36, new StateHomeConvenientData(spHome->m_n28), 0, 0);
         }
@@ -4322,8 +4433,16 @@ void MyPC::vfunc_121(MS2Ptr<RideOffAction> spAction)
             break;
         case 0x12:
         {
+#ifndef MS2_GMS2
             MS2Ptr<RideOffActionAutoClimb> spClimb(static_cast<RideOffActionAutoClimb*>(spAction.get()));
+#else   // MS2_GMS2
+            MS2Ptr<Unk_HeldAutoClimb> spClimb(static_cast<Unk_HeldAutoClimb*>(spAction.get()));
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
             if (spClimb.get() != 0 && this->FUN_14165b500(1) != 0)
+#else   // MS2_GMS2
+            if (spClimb && this->FUN_14165b500(1) != 0)
+#endif  // !MS2_GMS2
                 FUN_1416788d0();
         }
             break;
@@ -4564,7 +4683,7 @@ void MyPC::FUN_14152aa90(MS2Ptr<CItem> spItem, int bConfirmed)
 #endif  // !MS2_GMS2
     if (spPet == 0)
         return;
-    int nNpcId = spPet->GetId();
+    int nNpcId = spPet->GetId /*GMS2 GetNpcId*/();
     MS2Ptr<CNpcData> spNpc = FindNpcData(nNpcId);
     if (spNpc == 0)
         return;
@@ -5456,7 +5575,9 @@ MS2_REPLACE(0x1415308D0, MyPC::FUN_1415308d0, 51, 0x1D1AFDAD);
 // @0x141530910
 void MyPC::FUN_141530910(int n)
 {
+#ifndef MS2_GMS2
     DAT_143ae0fbc = n;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141530910, MyPC::FUN_141530910, 15, 0x2F579261);
 

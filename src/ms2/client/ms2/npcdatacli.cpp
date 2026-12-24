@@ -93,7 +93,7 @@ template <class T> struct alignas(8) Unk_NpcConstant
 };
 struct Unk_NpcConstants
 {
-    char m_pad_00[0xae70];
+    char m_pad_00[0xae70 /*GMS2 0xb060*/];
     Unk_NpcConstant<unsigned> m_friendly;                   // +0xae70
     Unk_NpcConstant<unsigned> m_class1;                     // +0xaec8
     Unk_NpcConstant<unsigned> m_unknownaf20;                // +0xaf20
@@ -262,6 +262,11 @@ unsigned NpcDataCli::GetClassConstant()
     {
     case 1:
         return NpcConstantValue(&reinterpret_cast<Unk_NpcConstants*>(reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_class1);
+
+#ifdef MS2_GMS2
+    case 2:
+        return NpcConstantValue(&reinterpret_cast<Unk_NpcConstants*>(reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_unknownaf20);   // NameTagColorLeader
+#endif  // MS2_GMS2
     case 3:
     case 7:
         return NpcConstantValue(&reinterpret_cast<Unk_NpcConstants*>(reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_class3or7);

@@ -338,7 +338,7 @@ PCBase* CMouseInteractNpc::FindTarget(const Unk_Vec3* pOrigin, const Unk_Vec3* p
             bPick = 1;
         if (bPick == 0)
             continue;
-        float fSize = *(float*)(reinterpret_cast<char*>(spRec.operator->()) + 0x2dc);
+        float fSize = *(float*)(reinterpret_cast<char*>(spRec.operator->()) + 0x2dc /*GMS2 0x4ac*/);
         Unk_NiPoint3 vCenter(reinterpret_cast<const Vector3&>((const NiPoint3&)ref->vfunc_18()));
         vCenter.z += fSize * 0.5;
         if (FUN_14147ad10(*(Vector3 const*)&static_cast<struct Unk_NiPoint3 const&>(reinterpret_cast<const Vector3&>(*pOrigin)), *(Vector3 const*)&static_cast<struct Unk_NiPoint3 const&>(reinterpret_cast<const Vector3&>(*pEnd)), *(Vector3 const*)&static_cast<struct Unk_NiPoint3 const&>(vCenter), (float)(fSize * 0.5)))
