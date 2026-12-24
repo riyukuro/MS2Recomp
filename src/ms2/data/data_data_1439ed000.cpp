@@ -11,6 +11,13 @@
 
 #ifndef MS2_HOOK_DLL
 
+// The archive key tables and the keys of three web services are not in the repository: tools/archivekeys.py makes the
+// include file that fills them (BUILDING.md, "Archive keys"). MS2_KEY_TABLE picks the table.
+#define MS2_ARCHIVE_KEYS_INC <archivekeys/archive_keys.inc>
+#if !__has_include(MS2_ARCHIVE_KEYS_INC)
+#error third_party/src/archivekeys/archive_keys.inc is missing: run python tools/archivekeys.py inc third_party/src/archivekeys/archive_keys.inc
+#endif
+
 // Functions and objects the tables below point at (static members, free functions and globals defined in other
 // units), declared here so the slots name them directly; the owning classes are reduced to those members.
 namespace ChromaSDK {
@@ -60,27 +67,60 @@ int DAT_1439ed00c = 1;                                          // 0x1439ed00c
 // 0x1439ed010
 alignas(16) float g_ClientConstantsFloats[8] = {1.2f, 0.1f, 0.7f, 0.1f, 0.5f, 0.1f, 0.1f, 0.0f};
 // 0x1439ed030
-alignas(16) unsigned char DAT_1439ed030[128][32] = {};
+alignas(16) unsigned char DAT_1439ed030[128][32] = {
+#define MS2_KEY_TABLE 0
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439ee030
-alignas(16) unsigned char DAT_1439ee030[128][16] = {};
+alignas(16) unsigned char DAT_1439ee030[128][16] = {
+#define MS2_KEY_TABLE 1
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439ee830
-alignas(16) unsigned char DAT_1439ee830[128][32] = {};
+alignas(16) unsigned char DAT_1439ee830[128][32] = {
+#define MS2_KEY_TABLE 2
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439ef830
-alignas(16) unsigned char DAT_1439ef830[128][16] = {};
+alignas(16) unsigned char DAT_1439ef830[128][16] = {
+#define MS2_KEY_TABLE 3
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439f0030
-alignas(16) unsigned char DAT_1439f0030[128][32] = {};
+alignas(16) unsigned char DAT_1439f0030[128][32] = {
+#define MS2_KEY_TABLE 4
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439f1030
-alignas(16) unsigned char DAT_1439f1030[128][16] = {};
+alignas(16) unsigned char DAT_1439f1030[128][16] = {
+#define MS2_KEY_TABLE 5
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439f1830
-alignas(16) unsigned char DAT_1439f1830[128][32] = {};
+alignas(16) unsigned char DAT_1439f1830[128][32] = {
+#define MS2_KEY_TABLE 6
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439f2830
-alignas(16) unsigned char DAT_1439f2830[128][16] = {};
+alignas(16) unsigned char DAT_1439f2830[128][16] = {
+#define MS2_KEY_TABLE 7
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439f3030
-alignas(16) unsigned char DAT_1439f3030[0x800] = {};
+alignas(16) unsigned char DAT_1439f3030[0x800] = {
+#define MS2_KEY_TABLE 8
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439f3830
-alignas(16) unsigned char DAT_1439f3830[0x800] = {};
+alignas(16) unsigned char DAT_1439f3830[0x800] = {
+#define MS2_KEY_TABLE 9
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439f4030
-alignas(16) unsigned char DAT_1439f4030[0x800] = {};
+alignas(16) unsigned char DAT_1439f4030[0x800] = {
+#define MS2_KEY_TABLE 10
+#include MS2_ARCHIVE_KEYS_INC
+};
 double DAT_1439f4830 = 300.0;                                   // 0x1439f4830
 float DAT_1439f4838 = 0.01f;                                    // 0x1439f4838
 float DAT_1439f483c = 0.01f;                                    // 0x1439f483c
@@ -158,9 +198,15 @@ const char* PTR_DAT_1439f4da0 = "B";                            // 0x1439f4da0
 const char* PTR_DAT_1439f4da8 = "A";                            // 0x1439f4da8
 const char* PTR_s_Eff_center_1439f4db0 = "Eff_center";          // 0x1439f4db0
 // 0x1439f5448
-alignas(8) unsigned char DAT_1439f5448[0x10] = {};
+alignas(8) unsigned char DAT_1439f5448[0x10] = {
+#define MS2_KEY_TABLE 11
+#include MS2_ARCHIVE_KEYS_INC
+};
 // 0x1439f5458
-alignas(8) unsigned char DAT_1439f5458[0x10] = {};
+alignas(8) unsigned char DAT_1439f5458[0x10] = {
+#define MS2_KEY_TABLE 12
+#include MS2_ARCHIVE_KEYS_INC
+};
 int g_1439f5a0c = 11;                                           // 0x1439f5a0c
 const char* DAT_1439f5dd0 = "NXSN";                             // 0x1439f5dd0
 long DAT_1439f60ac = 1;                                         // 0x1439f60ac
@@ -441,7 +487,10 @@ extern "C" alignas(8) Sd_1439f8358 DAT_1439f8358 = {
 };
 unsigned int DAT_1439f862c = 0x1388u;                           // 0x1439f862c
 // 0x1439f8630
-alignas(16) unsigned char DAT_1439f8630[0x10] = {};
+alignas(16) unsigned char DAT_1439f8630[0x10] = {
+#define MS2_KEY_TABLE 13
+#include MS2_ARCHIVE_KEYS_INC
+};
 int DAT_1439f8640 = 16;                                         // 0x1439f8640
 int DAT_1439f86ac = 1;                                          // 0x1439f86ac
 // 0x1439f87a8-0x1439f880f are texttohtml's s_color0..25 (alias-manual.tsv): the DAT_ names bind to them, not to copies here
