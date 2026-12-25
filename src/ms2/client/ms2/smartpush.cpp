@@ -1428,7 +1428,11 @@ void CSmartPushAutoInteractObjectBuffItem::vfunc_3()
 // @0x140dd4b40
 int CSmartPushAutoInteractObjectBuffItem::vfunc_14()
 {
+#ifndef MS2_GMS2
     return FindBestBuffItemId(m_nAbility);
+#else   // MS2_GMS2
+    return 0;   // no buff item of this kind in the global client
+#endif  // !MS2_GMS2
 }
 
 // @0x140dd4b70
@@ -1470,7 +1474,11 @@ void CSmartPushAutoFunctionCubeObjectBuffItem::vfunc_3()
 // @0x140dd4fc0
 int CSmartPushAutoFunctionCubeObjectBuffItem::vfunc_14()
 {
+#ifndef MS2_GMS2
     return FindBestBuffItemId(m_nAbility);
+#else   // MS2_GMS2
+    return 0;   // no buff item of this kind in the global client
+#endif  // !MS2_GMS2
 }
 
 // @0x140dd4ff0

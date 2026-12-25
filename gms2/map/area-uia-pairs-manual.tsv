@@ -6,11 +6,11 @@
 140d03560	1418c80b0	OnBeautyShopPacket: the beauty shop packets, without the sale id
 14081ce50	1403e8960	std::map<int,int> operator[]
 140cfb6e0	1418bcd80	UIAvatarPC::ApplyPose
-14083a3b0	140f267d0	SlotBag::TypeCast (void**); same code as the next one, order of the Korean client
+14083a3b0	140f26780	Slot::TypeCast, both overloads by the table of Slot
 14083a430	140f26820	SlotBag::TypeCast (const void**)
-140857f80	140f50ba0	SlotBag::TypeCast (void**); same code as the next one, order of the Korean client
+140857f80	140f50b50	Slot::TypeCast, both overloads by the table of Slot
 140858000	140f50bf0	SlotBag::TypeCast (const void**)
-14079a4f0	140e4bd50	SlotBag::TypeCast (void**); same code as the next one, order of the Korean client
+14079a4f0	140e4bd00	Slot::TypeCast, both overloads by the table of Slot
 14079a570	140e4bda0	SlotBag::TypeCast (const void**)
 140d152b0	1418e1a00	UICastingBar::OnCastingComplete
 140d1ae50	140e2b2d0	AScript::Invoke(name, int, uint, wstr, wstr)

@@ -3485,9 +3485,9 @@ int CSkillSystem::FUN_141769410(SkillData* pData, int nSkillId)
         return 0;
     PC* pPc = 0;
     GameObject* pCaster = reinterpret_cast<GameObject*>(this);
+    void* pOut = 0;
     if (pCaster != 0)
     {
-        void* pOut = 0;
         if (pCaster->TypeCast(0x6200003, &pOut))
             pPc = (PC*)pOut;
     }

@@ -55,12 +55,22 @@ public:
     virtual ~CAntiHackManager();
     void FUN_1409a33d0();                           // @0x1409a33d0 tell the network service about the current state
     void FUN_1409a3410(Unk_AntiHackRecord* pRecord);  // @0x1409a3410 ask the object the record carries
+
+#ifdef MS2_GMS2
+    void* m_pWatcher;                               // +0x08 CAntiHackNGS of the protection module: not written, always 0
+    void* m_pUnk10;                                 // +0x10
+#endif  // MS2_GMS2
 };
 MS2_CHECK_SIZE(CAntiHackManager, 8);
 
 // @0x1409a3360
 CAntiHackManager::CAntiHackManager()
 {
+
+#ifdef MS2_GMS2
+    m_pWatcher = 0;
+    m_pUnk10 = 0;
+#endif  // MS2_GMS2
 }
 
 // @0x1409a33a0

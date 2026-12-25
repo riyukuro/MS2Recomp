@@ -106,7 +106,11 @@ template<> WorldService* TSingleton<WorldService>::s_instance{};                
 int DAT_143aaef18;                                              // 0x143aaef18
 bool DAT_143aaef60;                                             // 0x143aaef60
 template<> ItemGachaBoxTable* TSingleton<ItemGachaBoxTable>::s_instance{};                                // 0x143aaf1d0
+#ifndef MS2_GMS2
 int g_nLocaleMode;                                              // 0x143ab0560
+#else   // MS2_GMS2
+int g_nLocaleMode = 2;                                          // 0x142040068, nothing changes it: paths go through the mode folders
+#endif  // !MS2_GMS2
 int DAT_143ab5b00;                                              // 0x143ab5b00
 alignas(8) long (__cdecl *g_pfnPrevExceptionFilter)(struct _EXCEPTION_POINTERS *);                    // 0x143ab6728
 template<> MS2InputService* TSingleton<MS2InputService>::s_instance{};                                            // 0x143ab7800
@@ -158,7 +162,9 @@ int DAT_143af62dc;                                              // 0x143af62dc
 int DAT_143af62e0;                                              // 0x143af62e0
 int g_bAppActive;                                               // 0x143af7d40
 int DAT_143af7d44;                                              // 0x143af7d44
+#ifndef MS2_GMS2
 struct tagRECT { long left; long top; long right; long bottom; };
+#endif  // !MS2_GMS2
 alignas(8) tagRECT g_rcWindow;                               // 0x143af7d48
 int g_143af7d58;                                                // 0x143af7d58
 int g_bDefaultWndProc;                                          // 0x143af7d5c

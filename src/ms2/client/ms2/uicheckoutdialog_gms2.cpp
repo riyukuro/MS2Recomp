@@ -289,7 +289,7 @@ void UICheckoutDialog::UpdateProducts()
 }
 
 // @gms 0x140637f60 ?SetBalance@UICheckoutDialog@NexonArena@@QEAAX_J0@Z
-void UICheckoutDialog::SetBalance(__int64 nCash, __int64 nMerat)
+__declspec(noinline) void UICheckoutDialog::SetBalance(__int64 nCash, __int64 nMerat)
 {
     m_nCash = nCash;
     m_nMerat = nMerat;
@@ -335,7 +335,7 @@ void UICheckoutDialog::ShowBanner(const CString& strSide)
         return;
     MS2Ptr<CBanner> spBanner;
     if (m_banners.Lookup(strSide, spBanner)) {
-        CString strMethod = strSide == "left" ? "setBannerL" : "setBannerR";
+        CString strMethod = strSide.CompareNoCase("left") == 0 ? "setBannerL" : "setBannerR";
         m_30->Invoke(strMethod, spBanner->m_strPath);
     }
 }
@@ -362,7 +362,7 @@ int UICheckoutDialog::vfunc_48()
 
 // @gms 0x1406387f0 ??0UICheckoutWebDialog@NexonArena@@QEAA@XZ
 UICheckoutWebDialog::UICheckoutWebDialog()
-    : UIWebBrowserBase(4), m_bSuccess(false)
+    : UIWebBrowserBase(4), m_nDialogWidth(0), m_nDialogHeight(0), m_bSuccess(false)
 {
     m_84 = 1;
     m_e0 = 0;

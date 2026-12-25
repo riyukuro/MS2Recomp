@@ -616,13 +616,17 @@ int UIMessageBox::ShowMessage(MS2Ptr<CMsgBoxData> spData)
 MS2_REPLACE_METHOD(0x1419F7FF0, UIMessageBox, ShowMessage, 296, 0x5EB61E8B);
 
 // @0x1419f8120
-void UIMessageBox::FUN_1419f8120()
+void /*GMS2 int*/ UIMessageBox::FUN_1419f8120()
 {
     int bClose = 0;
     if (m_closing)
         bClose = 1;
     FUN_1419f9250(bClose);
+#ifndef MS2_GMS2
     FUN_1419f8270();
+#else   // MS2_GMS2
+    return FUN_1419f8270();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1419F8120, UIMessageBox, FUN_1419f8120, 65, 0x31213ACE);
 

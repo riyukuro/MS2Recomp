@@ -1739,21 +1739,33 @@ unsigned int CLua::CalePcDefenseScore(const Unk_DefenseScore* score) {
 // @0x14067b740
 int LuaPrintInfo(lua_State* pState)
 {
+#ifndef MS2_GMS2
     LuaPrint(pState, 0xb);
+#else   // MS2_GMS2
+    // The global client gives the scripts empty print functions (0x1403d98c0).
+#endif  // !MS2_GMS2
     return 0;
 }
 
 // @0x14067b770
 int LuaPrintError(lua_State* pState)
 {
+#ifndef MS2_GMS2
     LuaPrint(pState, 1);
+#else   // MS2_GMS2
+    // empty (0x1403d98d0)
+#endif  // !MS2_GMS2
     return 0;
 }
 
 // @0x14067b7a0
 int LuaPrintWarn(lua_State* pState)
 {
+#ifndef MS2_GMS2
     LuaPrint(pState, 2);
+#else   // MS2_GMS2
+    // empty (0x1403d98e0)
+#endif  // !MS2_GMS2
     return 0;
 }
 

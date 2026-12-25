@@ -1063,6 +1063,7 @@ CStringA Name_14021c050(int value)
 }
 
 // @0x14021c400
+#ifndef MS2_GMS2
 int Parse_14021c400(const CStringA& value)
 {
     if (value.CompareNoCase("Fishing") == 0) return 1;
@@ -1078,6 +1079,26 @@ int Parse_14021c400(const CStringA& value)
     if (value.CompareNoCase("PetTaming") == 0) return 0xb;
     return 0;
 }
+#else   // MS2_GMS2
+// The GMS2 client takes the name by value.
+// @gms 0x1402116a0 ?FindMasteryType@@YAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int FindMasteryType(CStringA value)
+{
+    if (value.CompareNoCase("Fishing") == 0) return 1;
+    if (value.CompareNoCase("Music") == 0) return 2;
+    if (value.CompareNoCase("Mining") == 0) return 3;
+    if (value.CompareNoCase("Gathering") == 0) return 4;
+    if (value.CompareNoCase("Breeding") == 0) return 5;
+    if (value.CompareNoCase("Farming") == 0) return 6;
+    if (value.CompareNoCase("Blacksmithing") == 0) return 7;
+    if (value.CompareNoCase("Evgraving") == 0) return 8;
+    if (value.CompareNoCase("Alchemist") == 0) return 9;
+    if (value.CompareNoCase("Cooking") == 0) return 10;
+    if (value.CompareNoCase("PetTaming") == 0) return 0xb;
+    return 0;
+}
+int Parse_14021c400(const CStringA& value) { return FindMasteryType(value); }
+#endif  // !MS2_GMS2
 
 // @0x14021c570
 CStringA Name_14021c570(int value)

@@ -35,9 +35,9 @@ CHitControl::~CHitControl()
 }
 
 // @0x1413fca40
-bool CHitControl::vfunc_1(GameObject* pActor, double dTime)
+bool /*GMS2 void*/ CHitControl::vfunc_1(GameObject* pActor, double dTime)
 {
-    return false;
+    return false /*GMS2 (void)0*/;
 }
 MS2_REPLACE_METHOD(0x1413FCA40, CHitControl, vfunc_1, 19, 0x1FFCE454);
 
@@ -56,16 +56,16 @@ CPushControl::~CPushControl()
 }
 
 // @0x1413fcb30
-bool CPushControl::vfunc_1(GameObject* pActor, double dTime)
+bool /*GMS2 void*/ CPushControl::vfunc_1(GameObject* pActor, double dTime)
 {
     if (m_kDir == efd::Point3::ZERO)
-        return false;
+        return false /*GMS2 (void)0*/;
     float fDist = Update(dTime);
     if (IsNearlyEqual(fDist, 0)) {
         if (m_b38)
             static_cast<PCBase*>(pActor)->vfunc_59(1, 0, 0, 0);
         Reset();
-        return false;
+        return false /*GMS2 (void)0*/;
     }
     float fUp = 0.0f;
     if (m_b30 != 0) {
@@ -94,7 +94,7 @@ bool CPushControl::vfunc_1(GameObject* pActor, double dTime)
             static_cast<PCBase*>(pActor)->vfunc_59(1, 0, 0, 0);
         Reset();
     }
-    return true;
+    return true /*GMS2 (void)0*/;
 }
 MS2_REPLACE_METHOD(0x1413FCB30, CPushControl, vfunc_1, 750, 0x21EB2633);
 

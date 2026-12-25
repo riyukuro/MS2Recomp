@@ -3201,6 +3201,7 @@ bool FUN_140633e40(MS2Ptr<CItem> spItem, int* pReason)
 // @gms 0x1403ae220 ?FUN_140633e40@@YA_NV?$MS2Ptr@VCItem@@@@PEAH@Z
 // May the item be traded? The global client asks the item data first: no trade for items whose trades are counted and cost a
 // count. Transfer type 7 (pets) also goes by rarity: below 3 only with feature PetTrade01, never from 4 on with PetTradeKR01.
+// All of that only for an item the client built itself from an id (flag +0x19c; the KMS name IsEquipped is misleading).
 __declspec(noinline) bool FUN_140633e40(MS2Ptr<CItem> spItem, int* pReason)
 {
     *pReason = 0;
@@ -3469,8 +3470,8 @@ unsigned CItemTransfer::ComputeRule(int nType, CItemData* pData, int nId)
     case 0:
         if (nId < pData->limit.tradeLimitRank)
             nRule = 4;
-        else
-            nRule = pData->property.tradableCount > 0 ? 0x10 : 0;
+        else if (pData->property.tradableCount > 0)
+            nRule = 0x10;
         break;
     case 1:
         nRule = pData->property.tradableCount > 0 ? 0x10 : 0;
@@ -3491,8 +3492,8 @@ unsigned CItemTransfer::ComputeRule(int nType, CItemData* pData, int nId)
             nRule = 4;
         else if (nId < pData->limit.tradeLimitRank)
             nRule = 4;
-        else
-            nRule = pData->property.tradableCount > 0 ? 0x10 : 0;
+        else if (pData->property.tradableCount > 0)
+            nRule = 0x10;
         break;
     }
     if (nId < pData->limit.tradeLimitRank && (nRule & 4) != 0)

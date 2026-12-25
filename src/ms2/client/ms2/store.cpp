@@ -97,6 +97,10 @@ extern __int64 DAT_143ab28f8;
 #define Unk_StoreInstance() (&DAT_143ab2d80)
 
 // ---- CStore -----------------------------------------------------------------------------------------------------
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+// MS2_GMS2_LIB forceinline ATL::CRBTree<__int64, MS2Ptr<CItem> >::RBDelete
+#endif  // !MS2_GMS2
 // @0x140de11a0
 int CStore::Add(CItem* pItem)
 {

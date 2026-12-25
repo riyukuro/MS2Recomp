@@ -20,6 +20,11 @@
 // ---- exe callees ----
 #define DAT_143b01a60 (*(const NiPoint3*)&efd::Point3::ZERO)          // C3: was extern const NiPoint3 DAT_143b01a60
 class CrashManagerCli;
+
+#ifdef MS2_GMS2
+class CCrashManager;
+template<> class TSingleton<CrashManagerCli> { public: static CrashManagerCli* GetInstance() { return reinterpret_cast<CrashManagerCli*>(TSingleton<CCrashManager>::GetInstance()); } };   // as in crashmanagercli.h
+#endif  // MS2_GMS2
 CString ToCString(const char* psz, int nCodePage);                                  // narrows a string
 
 inline CString Unk_DbgPrepend(char ch, const CString& str) { return ch + str; }

@@ -191,12 +191,7 @@ EE_IMPLEMENT_CONCRETE_CLASS_INFO(CDropItem);                        // @0x1400e7
 #include "ms2/placeholder/intervaltimer.h"  // C3: Unk_IntervalTimer::Check (0x140268870)
 
 #ifdef MS2_GMS2
-class Unk_ItemSoundTable            // the sounds of a drop by its look (single object 0x14211af70, name invented)
-{
-public:
-    CString GetDropSound(int nTypeId);      // 0x140acab40
-    CString GetPickupSound(int nTypeId);    // 0x140acaba0
-};
+#include "ms2/commonfiles/itemsoundtable_gms2.h"    // the sounds of a drop by its look
 #endif  // MS2_GMS2
 #ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes)
@@ -808,7 +803,7 @@ void CDropItem::SetState(int nState)
 #ifndef MS2_GMS2
             CString strSound = m_spEffect /*GMS2 (&m_effect)*/->dropSoundID;
 #else   // MS2_GMS2
-            CString strSound = TSingleton<Unk_ItemSoundTable>::GetInstance()->GetDropSound(m_effect.typeID);
+            CString strSound = TSingleton<CItemSoundTable>::GetInstance()->GetDropSound(m_effect.typeID);
 #endif  // !MS2_GMS2
             if (!strSound.IsEmpty())
                 TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), CString(strSound), CString(""), nKind, &kXform, 1.0f, 0);
@@ -1193,7 +1188,7 @@ void CDropItem::OnPickedUp(int nPickerId)
 #ifndef MS2_GMS2
                 CString strSound = m_spEffect /*GMS2 (&m_effect)*/->getSoundID;
 #else   // MS2_GMS2
-                CString strSound = TSingleton<Unk_ItemSoundTable>::GetInstance()->GetPickupSound(m_effect.typeID);
+                CString strSound = TSingleton<CItemSoundTable>::GetInstance()->GetPickupSound(m_effect.typeID);
 #endif  // !MS2_GMS2
                 if (!strSound.IsEmpty())
                     TSingleton<CEffectService>::GetInstance()->FUN_1411a5110(CString("ms2sound/sound/item"), CString(strSound), CString(""), 1, &kXform, 1.0f, 0);

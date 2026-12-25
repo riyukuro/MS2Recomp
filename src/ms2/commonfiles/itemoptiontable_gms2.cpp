@@ -48,7 +48,7 @@ public:
     class Unk_XmlNode* FirstChild(char const*);
     class Unk_XmlNode* NextSibling(char const*);
 };
-int XmlGetAttr(class TiXmlElement*, char const*, int&);
+int XmlQuery(class TiXmlElement*, char const*, int&);
 int XmlGetAttr(class TiXmlElement*, char const*, float&);
 CLogString* GetLogString();
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
@@ -57,6 +57,13 @@ void FindFiles(CString strMask, CString strDir, ATL::CAtlArray<CString>& rOut, C
 struct Unk_XmlElement;
 void FUN_14028fd90(Unk_XmlElement* pParent, const char* pszName, const char* pszAttr, const char* pszAttr2, std::vector<Unk_XmlElement*>& arrOut);
 
+template <> __declspec(noinline) MS2Ptr<CItemOptionData>& MS2Ptr<CItemOptionData>::operator=(const MS2Ptr<CItemOptionData>& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
 template <> inline int XmlConvert<int>(const CString& str) { return atoi(str); }
 
 // "xml format is wrong[<ms2> {0}]"
@@ -457,6 +464,12 @@ void CItemOptionTable::AddHidden(unsigned nId, int nGrade, unsigned nGroup, int 
         spData->AddHidden(nGroup, nStat, pValue);
 }
 
+// @gms 0x14038a990 ?GetVariationTable@CItemOptionTable@@QEAA?AV?$MS2Ptr@VCItemVariationTable@@@@XZ
+MS2Ptr<CItemVariationTable> CItemOptionTable::GetVariationTable()
+{
+    return m_spVariation;
+}
+
 // @gms 0x14038a9b0 ?FindOptionNameList@CItemOptionTable@@QEAA?AV?$Unk_SocketPtr@V?$CAtlList@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@ATL@@@@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 Unk_OptionNameListPtr CItemOptionTable::FindOptionNameList(CString strName)
 {
@@ -499,11 +512,11 @@ int CItemOptionTable::LoadOptions(int nKind, Unk_SocketPtr<Unk_ItemOptionMap> sp
             if (pElem == 0)
                 continue;
             int nCode = 0;
-            XmlGetAttr(pElem, "code", nCode);
+            pElem->Attribute("code", &nCode);
             if (nCode == 0)
                 continue;
             int nGrade = 0;
-            XmlGetAttr(pElem, "grade", nGrade);
+            pElem->Attribute("grade", &nGrade);
             MS2Ptr<CItemOptionData> spData = FindOption(spOptions, nCode, nGrade);
             if (spData->GetGroup(nKind)->m_stats.GetCount() != 0 || spData->GetGroup(nKind)->m_specials.GetCount() != 0)
             {
@@ -616,9 +629,9 @@ int CItemOptionTable::LoadRanks(int nKind, Unk_SocketPtr<Unk_RankMap> spRanks)
         for (TiXmlElement* pElem = Child(pRoot, "option"); pElem != 0; pElem = Next(pElem, "option"))
         {
             int nCode = 0;
-            XmlGetAttr(pElem, "code", nCode);
+            pElem->Attribute("code", &nCode);
             int nGrade = 0;
-            XmlGetAttr(pElem, "grade", nGrade);
+            pElem->Attribute("grade", &nGrade);
             AddRank(spRanks, nCode, (eItemRank)nGrade);
         }
     }
@@ -642,7 +655,7 @@ int CItemOptionTable::LoadSpecials(TiXmlElement* pElem, MS2Ptr<CItemOptionData> 
         SplitInline(strRate, rates, ",");
         SplitInline(strValue, values, ",");
         int nTarget = 0;
-        if (XmlGetAttr(pElem, DAT_143ab1a40[(int)nSpecial].m_strTarget, nTarget) == 0)
+        if (XmlQuery(pElem, DAT_143ab1a40[(int)nSpecial].m_strTarget, nTarget) == 0)
         {
             if (nTarget == 1)
                 spOption->m_nId = 9;
@@ -695,8 +708,8 @@ int CItemOptionTable::LoadPick(Unk_SocketPtr<Unk_RankMap> spRanks)
     for (TiXmlElement* pElem = Child(pRoot, "itemOptionPick"); pElem != 0; pElem = Next(pElem, "itemOptionPick"))
     {
         MS2Ptr<CItemOptionData> spData(new CItemOptionData);
-        XmlGetAttr(pElem, "optionPickID", spData->m_nId);
-        XmlGetAttr(pElem, "itemGrade", spData->m_nGrade);
+        pElem->Attribute("optionPickID", &spData->m_nId);
+        pElem->Attribute("itemGrade", &spData->m_nGrade);
         CString strPick = pElem->Attribute("randomPick");
         if (!strPick.IsEmpty())
         {

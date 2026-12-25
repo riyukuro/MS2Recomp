@@ -48,8 +48,8 @@ class CItemData   // C3: member view for the former free stand-ins
 public:
     bool HasSkinType();
     bool /*GMS2 int*/ FUN_14053d2f0 /*GMS2 IsWeaponModel*/();
-    bool FUN_14053d5c0();
-    bool FUN_14053d600();
+    bool /*GMS2 int*/ FUN_14053d5c0();
+    bool /*GMS2 int*/ FUN_14053d600();
 };
 
 extern const int DAT_142cf60e0[12];                     // the level-limit ids

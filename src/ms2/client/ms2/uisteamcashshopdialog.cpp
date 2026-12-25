@@ -218,6 +218,12 @@ int UISteamCashShopDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::
     return 0;
 }
 
+// @gms 0x1407ceca0 ?vfunc_48@UISteamCashShopDialog@@UEAAHXZ
+int UISteamCashShopDialog::vfunc_48()
+{
+    return 0x4f82;
+}
+
 // @gms 0x1407cda00 ?vfunc_49@UISteamCashShopDialog@@UEAAXPEAVValue@GFx@Scaleform@@PEAVASData@@@Z
 void UISteamCashShopDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
 {

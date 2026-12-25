@@ -4871,7 +4871,7 @@ extern ATL::CAtlArray<int> DAT_143ab3128;                    // templates whose 
 extern ATL::CAtlMap<int, int> g_143ab3150;                  // item id -> count
 
 #ifdef MS2_GMS2
-extern ATL::CAtlMap<int, int> g_142042670;                  // a second list of the same message
+extern ATL::CAtlMap<int, int> gms2_g_142042670;                  // a second list of the same message
 #endif  // MS2_GMS2
 extern ATL::CAtlMap<unsigned int, int> DAT_143ab31a0;       // mastery id -> value
 extern ATL::CAtlMap<Unk_FameAlliance, int> DAT_143ab3220;   // alliance -> fame points
@@ -4945,7 +4945,7 @@ void CSceneStateGame::OnUserEnv(CInPacket& packet)
         g_143ab3150.RemoveAll();
 
 #ifdef MS2_GMS2
-        g_142042670.RemoveAll();
+        gms2_g_142042670.RemoveAll();
 #endif  // MS2_GMS2
         size_t nCount = static_cast<unsigned int>(packet.ReadInt32());
         for (size_t i = 0; i < nCount; i++)
@@ -4961,7 +4961,7 @@ void CSceneStateGame::OnUserEnv(CInPacket& packet)
         {
             int nId = packet.ReadInt32();
             int nValue = packet.ReadInt32();
-            g_142042670.SetAt(nId, nValue);
+            gms2_g_142042670.SetAt(nId, nValue);
         }
 #endif  // MS2_GMS2
     }

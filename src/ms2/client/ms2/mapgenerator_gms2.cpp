@@ -33,7 +33,7 @@ void XmlSetAttr(TiXmlElement* pElem, const char* szName, const char* szValue);
 void XmlSetAttr(TiXmlElement* pElem, const char* szName, const CStringA& strValue);
 void XmlSetAttr(TiXmlElement* pElem, const char* szName, bool bValue);
 unsigned long GetTickCountMs2();
-class CLogString* GetLogString();
+void gms2_WriteLog(void* log, int level, int category, const wchar_t* format, const fmt::ArgList& args);
 struct Unk_UtilFloat3;
 CStringA FUN_141b6ee30(const Unk_UtilFloat3* pt);                                 // the text of a point for a block file
 
@@ -53,13 +53,8 @@ TiXmlElement* NextSibling(TiXmlElement* pNode, const char* szName)
     return reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(pNode)->NextSibling(szName));
 }
 
-efd::SmartPointer<HardwareInstancingService> GetInstancingService()
-{
-    return efd::SmartPointer<HardwareInstancingService>(egf::g_bapiContext.GetSystemServiceAs<HardwareInstancingService>());
-}
-
 // The current folder and a folder below it, written with backslashes and without ".\" parts.
-CStringA GetFolderBelowCurrent(const CStringA& strFolder)
+__forceinline CStringA GetFolderBelowCurrent(const CStringA& strFolder)
 {
     char szCurrent[2048];
     GetCurrentDirectoryA(sizeof(szCurrent), szCurrent);
@@ -97,8 +92,11 @@ MapGenerator* MapGenerator::Create()
 }
 
 // @gms 0x140afac50 ??0MapGenerator@@QEAA@XZ
-MapGenerator::MapGenerator() : m_n20(0), m_nDone(0), m_nBlocksPerSecond(0), m_pPainter(NULL)
+MapGenerator::MapGenerator()
 {
+    m_nDone = 0;
+    m_nBlocksPerSecond = 0;
+    m_pPainter = NULL;
     m_strBlockPath = GetFolderBelowCurrent(BLOCK_FOLDER);
     m_field.Init(5000.0f, 1500.0f);
 }
@@ -123,7 +121,7 @@ MapGenerator::~MapGenerator()
 //   Erode                 how often loose cubes are taken away
 //   Shell                 takes the cubes away that cannot be seen from above
 //   Water, Object         let the theme add its water / its trees and things
-//   Sort                  order of the blocks, see SortBlocks
+//   Sort                  order of the blocks, see BlockSorter
 // @gms 0x140afaf20 ?Generate@MapGenerator@@UEAAHAEAV?$CAtlMap@V?$CStringT@DV?$StrTraitATL@DV?$ChTraitsCRT@D@ATL@@@ATL@@@ATL@@V12@V?$CElementTraits@V?$CStringT@DV?$StrTraitATL@DV?$ChTraitsCRT@D@ATL@@@ATL@@@ATL@@@2@V32@@ATL@@@Z
 int MapGenerator::Generate(MapGenParams& params)
 {
@@ -155,13 +153,16 @@ int MapGenerator::Generate(MapGenParams& params)
         bChanged = m_pPainter->MakeTerrain(m_field, params);
         double fSeconds = (GetTickCountMs2() - nStart) * 0.001f;
         const fmt::internal::ArgArray<1>::Type args = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(fSeconds)};
-        GetLogString()->FUN_1406530d0(0xc, 0x13, L"MapGenerator::Generate() {0} sec",
+        gms2_WriteLog(TSingleton<CLogString>::s_instance, 0xc, 0x13, L"MapGenerator::Generate() {0} sec",
             fmt::ArgList(fmt::internal::make_type(fSeconds), args));
     }
     unsigned nMeteors = 0;
     if (GetMapGenParam(params, "Meteor", nMeteors))
     {
-        MapGenRange radius(params, "MeteorSize", 300.0f);
+        MapGenRange radius(params, "MeteorSize", 0.0f);
+        ATL::CAtlStringA strSize;
+        if (!params.Lookup("MeteorSize", strSize))
+            radius.m_fMin = radius.m_fMax = 300.0f;
         radius.m_fMin *= 0.5f;
         radius.m_fMax *= 0.5f;
         MakeCraters(nMeteors, radius);
@@ -276,7 +277,7 @@ bool MapGenerator::MakeCraters(unsigned nCount, const MapGenRange& radius)
             {
                 for (int nZ = nMinZ; nZ <= nMaxZ; ++nZ)
                 {
-                    if (IsCellInSphere(m_field, nX, nY, nZ, center, fRadius))
+                    if (IsCellInSphere(center, fRadius, nX, nY, nZ))
                         m_field.Set(nX, nY, nZ, 0);
                 }
             }
@@ -286,17 +287,17 @@ bool MapGenerator::MakeCraters(unsigned nCount, const MapGenRange& radius)
 }
 
 // Is the middle of the cube within the radius.
-// @gms 0x140afdc80 ?IsCellInSphere@MapGenerator@@CA_NAEBVCubeField@@IIIAEBVPoint3@efd@@M@Z
-bool MapGenerator::IsCellInSphere(const CubeField& field, unsigned x, unsigned y, unsigned z, const efd::Point3& center, float fRadius)
+// @gms 0x140afdc80 ?IsCellInSphere@MapGenerator@@AEBA_NAEBVPoint3@efd@@MHHH@Z
+bool MapGenerator::IsCellInSphere(const efd::Point3& center, float fRadius, int x, int y, int z) const
 {
-    if ((int)x < 0 || (int)y < 0 || (int)z < 0)
+    if (x < 0 || y < 0 || z < 0)
         return false;
-    if (x >= field.GetCountXY() || y >= field.GetCountXY() || z >= field.GetCountZ())
+    if (x >= (int)m_field.GetCountXY() || y >= (int)m_field.GetCountXY() || z >= (int)m_field.GetCountZ())
         return false;
-    int nHalf = field.GetCountXY() / 2;
-    float dx = center.x - (float)((int)x - nHalf) * MAP_CUBE_SIZE;
-    float dy = center.y - (float)((int)y - nHalf) * MAP_CUBE_SIZE;
-    float dz = center.z - ((float)(int)z * MAP_CUBE_SIZE + MAP_CUBE_SIZE * 0.5f);
+    int nHalf = m_field.GetCountXY() / 2;
+    float dx = center.x - (float)(x - nHalf) * MAP_CUBE_SIZE;
+    float dy = center.y - (float)(y - nHalf) * MAP_CUBE_SIZE;
+    float dz = center.z - ((float)z * MAP_CUBE_SIZE + MAP_CUBE_SIZE * 0.5f);
     return sqrtf(dx * dx + dy * dy + dz * dz) < fRadius;
 }
 
@@ -395,14 +396,15 @@ void MapGenerator::ShowBlocks(int nSort, unsigned nBlocksPerSecond)
             }
         }
     }
-    SortBlocks(m_blocks, nSort);
+    BlockSorter sorter;
+    sorter.Sort(m_blocks, nSort);
 }
 
 // 0: from the corner with the largest x and y at the bottom to the opposite one at the top; 1: from below; else: all blocks count the
 // same. Then it is loosened up: a window of a tenth of the list moves on by a twentieth and is mixed each time.
 // Fault of the client: with fewer than 20 blocks the step is 0 and this never ends.
-// @gms 0x140b00200 ?SortBlocks@MapGenerator@@CAXAEAV?$CAtlArray@UPending@MapGenerator@@V?$CElementTraits@UPending@MapGenerator@@@ATL@@@ATL@@H@Z
-void MapGenerator::SortBlocks(PendingArray& blocks, int nSort)
+// @gms 0x140b00200 ?Sort@BlockSorter@MapGenerator@@QEAAXAEAV?$CAtlArray@UPending@MapGenerator@@V?$CElementTraits@UPending@MapGenerator@@@ATL@@@ATL@@H@Z
+void MapGenerator::BlockSorter::Sort(PendingArray& blocks, int nSort)
 {
     std::map<const Pending*, int> mapKey;
     std::vector<const Pending*> order;
@@ -419,8 +421,8 @@ void MapGenerator::SortBlocks(PendingArray& blocks, int nSort)
         mapKey.insert(std::make_pair(pBlock, nKey));
     }
     std::random_shuffle(order.begin(), order.end());
-    std::sort(order.begin(), order.end(),
-        [&mapKey](const Pending* pA, const Pending* pB) { return mapKey.find(pA)->second < mapKey.find(pB)->second; });
+    m_pKeys = &mapKey;
+    std::sort(order.begin(), order.end(), *this);
 
     int nWindow = (int)(order.size() / 10);
     int nStep = (int)(order.size() / 20);
@@ -449,26 +451,29 @@ void MapGenerator::Update(double fDelta)
         m_nDone += PlaceBlocks(m_blocks, m_nDone, (int)(__int64)ceilf((float)(m_nBlocksPerSecond * fDelta)));
 }
 
-// The number of the blocks placed, 0 when a cube could not be made. The cubes are turned by a random quarter.
+// The number of the blocks placed (always from m_blocks, the first parameter is not read), 0 when a cube could not be made. The cubes are turned by a random quarter.
 // @gms 0x140afd850 ?PlaceBlocks@MapGenerator@@AEAAHAEBV?$CAtlArray@UPending@MapGenerator@@V?$CElementTraits@UPending@MapGenerator@@@ATL@@@ATL@@IH@Z
-int MapGenerator::PlaceBlocks(const PendingArray& blocks, unsigned nFrom, int nCount)
+int MapGenerator::PlaceBlocks(const PendingArray&, unsigned nFrom, int nCount)
 {
-    efd::SmartPointer<HardwareInstancingService> spInstancing(GetInstancingService());
+    HardwareInstancingService* pService = egf::g_bapiContext.GetSystemServiceAs<HardwareInstancingService>();
     std::set<MeshInstancing*> changed;
-    unsigned nEnd = min(nFrom + nCount, (unsigned)blocks.GetCount());
+    unsigned nEnd = min(nFrom + nCount, (unsigned)m_blocks.GetCount());
     for (unsigned i = nFrom; i < nEnd; ++i)
     {
-        const Pending& block = blocks[i];
-        Placed placed;
-        placed.m_pEntity = m_pPainter->CreateBlock(block.m_nBlock, placed.m_eType);
-        if (placed.m_pEntity == NULL)
+        const Pending& block = m_blocks[i];
+        int eType;
+        egf::Entity* pEntity = m_pPainter->CreateBlock(block.m_nBlock, eType);
+        if (pEntity == NULL)
             return 0;
-        placed.m_pEntity->SetPropertyValue(PROP_ROTATION, efd::Point3(0, 0, (float)(rand() % 4 * 90)));
-        placed.m_pEntity->SetPropertyValue(PROP_POSITION, block.m_pos);
+        pEntity->SetPropertyValue(PROP_ROTATION, efd::Point3(0, 0, (float)(rand() % 4 * 90)));
+        pEntity->SetPropertyValue(PROP_POSITION, block.m_pos);
+        Placed placed;
+        placed.m_pEntity = pEntity;
+        placed.m_eType = eType;
         m_placed.Add(placed);
-        if (spInstancing != NULL)
+        if (pService != NULL)
         {
-            MeshInstancing* pInstancing = spInstancing->FUN_1413d80f0(placed.m_pEntity);
+            MeshInstancing* pInstancing = pService->FUN_1413d80f0(pEntity);
             if (pInstancing != NULL)
                 changed.insert(pInstancing);
         }
@@ -481,13 +486,12 @@ int MapGenerator::PlaceBlocks(const PendingArray& blocks, unsigned nFrom, int nC
 // @gms 0x140afdb80 ?Clear@MapGenerator@@AEAAXXZ
 void MapGenerator::Clear()
 {
-    efd::SmartPointer<HardwareInstancingService> spInstancing(GetInstancingService());
+    HardwareInstancingService* pService = egf::g_bapiContext.GetSystemServiceAs<HardwareInstancingService>();
     for (unsigned i = 0; i < m_placed.GetCount(); ++i)
     {
-        egf::Entity* pEntity = m_placed[i].m_pEntity;
-        if (spInstancing != NULL)
-            spInstancing->FUN_1413d6f40(pEntity);
-        TSingleton<EntityWorldManager>::GetInstance()->DestroyEntity(pEntity);
+        if (pService != NULL)
+            pService->FUN_1413d6f40(m_placed[i].m_pEntity);
+        TSingleton<EntityWorldManager>::GetInstance()->DestroyEntity(m_placed[i].m_pEntity);
     }
     m_placed.RemoveAll();
     m_blocks.RemoveAll();

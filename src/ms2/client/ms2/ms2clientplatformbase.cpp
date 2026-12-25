@@ -99,6 +99,11 @@ class CAntiHackManager : public TSingleton<CAntiHackManager>
 public:
     CAntiHackManager();
     virtual ~CAntiHackManager();
+
+#ifdef MS2_GMS2
+    void* m_pWatcher;    // +0x08 always 0
+    void* m_pUnk10;      // +0x10
+#endif  // MS2_GMS2
 };
 
 // @0x140c74e70

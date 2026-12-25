@@ -44,4 +44,4 @@ public:
 
     ATL::CAtlList<NiAVObject*> m_list;
 };
-MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
+MS2_GMS2_CHECK_SIZE(Unk_NodeQueue, 0x30);

@@ -101,8 +101,21 @@ public:
 };
 MS2_CHECK_SIZE(Unk_BSFee, 0x38);
 
+#ifdef MS2_GMS2
+class TShopPaymentAttr;
+// The part both sides share (npcshopdata.h; the fields stand in the derived view below).
+class CBeautyShopDataCommon : public CPtred
+{
+public:
+    virtual ~CBeautyShopDataCommon() {}
+    void Reset();
+    TShopPaymentAttr& GetPayment();
+    TShopPaymentAttr& GetRecolorPayment();
+};
+#endif  // MS2_GMS2
+
 // The beauty shop's data (0xa8 bytes, ctor 0x1406e53e0, dtor 0x1406ef480; npcshopdata).
-class CBeautyShopDataCli /*GMS2 CBeautyShopDataCli : public CPtred*/
+class CBeautyShopDataCli /*GMS2 CBeautyShopDataCli : public CBeautyShopDataCommon*/
 {
 public:
     CBeautyShopDataCli();

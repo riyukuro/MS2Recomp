@@ -1,6 +1,7 @@
 // skillpointsimulator_gms2.h - the skill point preview of the skill window in GMS2: points by job rank 0 / 1 in hash maps instead of
 // 1 / 2 in trees, no bonus point, skill lists instead of vectors. Included by skillpointsimulator.h.
 #pragma once
+#include "ms2_gms2_layout.h"
 
 class CSkillPointSimulator : public CPtred
 {
@@ -57,6 +58,6 @@ private:
     PointMap m_mapSpent;                                // +0x198
     PointMap m_mapExtra;                                // +0x1e0
 };
-MS2_CHECK_SIZE(CSkillPointSimulator, 0x228);
-MS2_CHECK_OFFSET(CSkillPointSimulator, m_mapEdit, 0x70);
-MS2_CHECK_OFFSET(CSkillPointSimulator, m_mapExtra, 0x1e0);
+MS2_GMS2_CHECK_SIZE(CSkillPointSimulator, 0x228);
+MS2_GMS2_CHECK_PRIVATE(CSkillPointSimulator, m_mapEdit, 0x70);
+MS2_GMS2_CHECK_PRIVATE(CSkillPointSimulator, m_mapExtra, 0x1e0);

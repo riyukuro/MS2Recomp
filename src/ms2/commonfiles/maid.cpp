@@ -397,7 +397,7 @@ int CMaidExpTable::GetExp(int nLevel)
 MS2_REPLACE_METHOD(0x14067ED30, CMaidExpTable, GetExp, 72, 0x323CC01F);
 
 // @0x14067ed80
-int CMaidExpTable::GetMaxLevel()
+int /*GMS2 __declspec(noinline) int*/ CMaidExpTable::GetMaxLevel()
 {
     CheckInit();
     return (int)m_exps.GetCount();

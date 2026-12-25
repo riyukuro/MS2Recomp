@@ -2296,7 +2296,7 @@ int CUserCommandCli::CrashDump(ItemFunctionArgs& args) {
 }
 // @0x14136d520
 int CUserCommandCli::FUN_14136d520(ItemFunctionArgs&) {
-    CString path=((CCrashManager*)TSingleton<CrashManagerCli>::GetInstance())->GetBuildString();
+    CString path=((CCrashManager*)TSingleton<CrashManagerCli /*GMS2 CCrashManager*/>::GetInstance())->GetBuildString();
     FUN_1412751b0(FUN_14016a730(path,0),20);
     FUN_14083d890(FUN_14016a730(path,0));
     {
@@ -2360,6 +2360,7 @@ int CUserCommandCli::SetAutoInstallEquipment(ItemFunctionArgs& args) {
     g_143ab2a90.SetAutoEquipEnabled(v);
     return 1;
 }
+#ifndef MS2_GMS2
 // @0x14136da20
 int CUserCommandCli::ReloadSkill(ItemFunctionArgs&) {
     { CStringW text(L"Start Client ReloadSKill"); FUN_1412751b0(text,20); }
@@ -2367,6 +2368,7 @@ int CUserCommandCli::ReloadSkill(ItemFunctionArgs&) {
     { CStringW text(L"Complete Client ReloadSKill"); FUN_1412751b0(text,20); }
     return 1;
 }
+#endif  // !MS2_GMS2
 // @0x14136dab0
 int CUserCommandCli::FUN_14136dab0(ItemFunctionArgs& args) {
     unsigned enabled=args.FUN_1408d20b0(0,1);

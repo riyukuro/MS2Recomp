@@ -1,0 +1,4 @@
+#unit	macro	text	why
+ugcmanager_4.cpp	EE_CONFIG_SHIPPING	1	the image has no function names in the property lookups: the shipping setting of the engine
+worldservice_1.cpp	EE_CONFIG_SHIPPING	1	the image has no function names in the property lookups: the shipping setting of the engine
+lib_egflua_tail.cpp	EE_CONFIG_SHIPPING	1	the image has no function names in the property lookups: the shipping setting of the engine

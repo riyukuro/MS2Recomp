@@ -28,7 +28,7 @@ public:
     unsigned m_nChangeSkillID;                          // +0x2c
     CStringW m_strDebugText;                            // +0x30
 };
-MS2_CHECK_SIZE(CPotentialAbilityInfo, 0x38);
+MS2_GMS2_CHECK_SIZE(CPotentialAbilityInfo, 0x38);
 
 typedef MS2Ptr<CPotentialAbilityInfo> CPotentialAbilityInfoPtr;
 
@@ -56,9 +56,9 @@ public:
     Unk_CubeBoxPtr<SkillMap> m_pChange;                 // +0x68 original -> change
     Unk_CubeBoxPtr<SkillMap> m_pOriginal;               // +0x78 change -> original
 };
-MS2_CHECK_SIZE(CPotentialAbilityManager, 0x88);
-MS2_CHECK_OFFSET(CPotentialAbilityManager, m_learned, 0x48);
-MS2_CHECK_OFFSET(CPotentialAbilityManager, m_pChange, 0x68);
+MS2_GMS2_CHECK_SIZE(CPotentialAbilityManager, 0x88);
+MS2_GMS2_CHECK_OFFSET(CPotentialAbilityManager, m_learned, 0x48);
+MS2_GMS2_CHECK_OFFSET(CPotentialAbilityManager, m_pChange, 0x68);
 
 class CPotentialAbilityTable : public TSingleton<CPotentialAbilityTable>, public CValidData<CPotentialAbilityTable>
 {
@@ -80,5 +80,5 @@ public:
     Unk_CubeBoxPtr<SkillMap> m_pOriginal;               // +0x58 change -> original
     Unk_CubeBoxPtr<SkillMap> m_pChange;                 // +0x68 original -> change
 };
-MS2_CHECK_SIZE(CPotentialAbilityTable, 0x78);
+MS2_GMS2_CHECK_SIZE(CPotentialAbilityTable, 0x78);
 #endif  // MS2_GMS2

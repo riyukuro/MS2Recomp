@@ -262,7 +262,6 @@
 14148a120	?SetWorkingDirectory@MS2@@SAX_N@Z	client/ms2/ms2.cpp
 14148a820	?MessageLoop@MS2@@QEAAXXZ	client/ms2/ms2.cpp
 14148e860	?CreateLogger@MS2@@QEAAPEAVLogger@efd@@XZ	client/ms2/ms2.cpp
-14148ec40	?RemoveLogDestinations@MS2@@QEAAXXZ	client/ms2/ms2.cpp
 140d8b470	?StartRumble@MS2InputService@@QEAAXXZ	client/ms2/ms2inputservice.cpp
 140d8b600	?IsComboKeyDown@MS2InputService@@QEAAHH@Z	client/ms2/ms2inputservice.cpp
 140d8b6a0	?WasComboKeyPressed@MS2InputService@@QEAAHH@Z	client/ms2/ms2inputservice.cpp

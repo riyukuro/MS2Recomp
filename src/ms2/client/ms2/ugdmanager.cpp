@@ -61,9 +61,7 @@ extern const char* g_szCefMessageDlProjectReset;
 extern const char* g_szCefMessageDlDoAction;
 extern const char* g_szCefMessageDlExecuteCommand;
 
-extern int gms2_g_14203ff54;                                    // code page of the file names (1252)
-extern char gms2_g_14305cd3c[];                                 // between the project folder and a file name
-extern float gms2_g_142ceab84;                                  // near distance of the maker's camera
+extern int DAT_1439f4840;                                       // code page of the file names (1252)
 
 MS2_GMS2_FIND_UI(UIDialog*, FindDialog, UIDialog, int)
 
@@ -84,7 +82,7 @@ int CALLBACK BrowseCallback(HWND hWnd, UINT uMsg, LPARAM lParam, LPARAM lpData)
 }
 
 // @gms 0x1406113f0 ??0UGDManager@@QEAA@XZ
-UGDManager::UGDManager() : m_dialog(NULL), m_strProject("")
+UGDManager::UGDManager() : m_dialog(NULL), m_strProject(L"")
 {
     char szFolder[256];
     GetCurrentDirectoryA(256, szFolder);
@@ -133,7 +131,7 @@ void UGDManager::Show()
     {
         UIDialog* pDialog = FindDialog(anDialogId[i]);
         if (pDialog != 0)
-            pDialog->vfunc_66();
+            pDialog->vfunc_67();                                // close
     }
 }
 
@@ -374,7 +372,7 @@ void UGDManager::SaveCollision()
 void UGDManager::OnPacket(CInPacket& packet)
 {
     CInputStream& in = packet;
-    switch (in.ReadInt16())
+    switch (static_cast<unsigned short>(in.ReadInt16()))
     {
     case 0x1f:
         m_dialog.OnLog(packet);
@@ -467,7 +465,7 @@ void UGDManager::SetProject(const CString& strFolder)
     m_strProject = strFolder;
     CString strName = m_strProject.Mid(m_strProject.ReverseFind('\\') + 1);
     strName.Replace("'", "\\'");
-    m_dialog.RunScript(Unk_SocketFormat("app.setProject('{0}')", FUN_14016a600(FUN_14016a730(strName, gms2_g_14203ff54), CP_UTF8)));
+    m_dialog.RunScript(Unk_SocketFormat("app.setProject('{0}')", FUN_14016a600(FUN_14016a730(strName, DAT_1439f4840), CP_UTF8)));
     m_files.clear();
     m_dialog.RunScript("app.clearFiles()");
     ScanFolder(strFolder, "");
@@ -521,7 +519,7 @@ void UGDManager::Upload()
                 ++nPiece;
             }
             CString strShown(entry.strPath.c_str());
-            strShown.Replace(gms2_g_14305cd3c, "\\\\");
+            strShown.Replace("\\", "\\\\");
             m_dialog.RunScript(Unk_SocketFormat("app.appendLog('upload {0} complete.')", strShown));
         }
     }
@@ -562,14 +560,14 @@ void UGDManager::ScanFolder(const CString& strFolder, const CString& strBelow)
             {
                 if (find.IsDirectory())
                 {
-                    ScanFolder(find.GetFilePath(), strBelow + gms2_g_14305cd3c + strName);
+                    ScanFolder(find.GetFilePath(), strBelow + "\\" + strName);
                 }
                 else
                 {
                     CString strPath = Unk_SocketFormat("{0}\\{1}", strBelow, strName);
-                    strPath.Replace(gms2_g_14305cd3c, "/");
+                    strPath.Replace("\\", "/");
                     m_files.push_back(UGDFile(strPath, find.GetFilePath()));
-                    strPath.Replace(gms2_g_14305cd3c, "\\\\");
+                    strPath.Replace("\\", "\\\\");
                     strPath.Replace("'", "\\'");
                     m_dialog.RunScript(Unk_SocketFormat("app.addFile('{0}')", strPath));
                 }
@@ -639,7 +637,7 @@ void UGDManager::OnLoadMap(CInPacket& packet)
 {
     CInputStream& in = packet;
     CString strFile = in.ReadString();
-    Load(Unk_FileConcat(m_strProject + gms2_g_14305cd3c, strFile));
+    Load(Unk_FileConcat(m_strProject + "\\", strFile));
 }
 
 // The server moves the camera: mode, field of view, place, direction and three numbers that are not used.
@@ -661,8 +659,8 @@ void UGDManager::OnCamera(CInPacket& packet)
     in.ReadFloat();
     in.ReadFloat();
 
-    CameraMgr::GetInstance()->FUN_140af0b70(1, gms2_g_142ceab84, 10000.0f);
-    CameraMgr::GetInstance()->SetFlyBy(0, 1, gms2_g_142ceab84);
+    CameraMgr::GetInstance()->FUN_140af0b70(1, 1.0f, 10000.0f);
+    CameraMgr::GetInstance()->SetFlyBy(0, 1, 1.0f);
     Unk_CameraSetting set;
     set.m_0 = fFov;
     set.m_4 = 1.0f;

@@ -37,14 +37,14 @@ struct IRteWorldObject : public IUnknown {};
 struct Unk_RtePlayer : public IRteWorldObject
 {
     CRandomTargetEffect* GetEffectPtr() const;      // 0x140aac710 raw pointer of the +0x12c8 slot
-    char m_pad_08[0x12c8 - 8];
+    char m_pad_08[0x12c8 /*GMS2 0x28e8*/ - 8];
     MS2Ptr<CRandomTargetEffect> m_spEffect;         // +0x12c8
 };
 class Unk_UpperNpc : public IRteWorldObject
 {
 public:
     MS2Ptr<CRandomTargetEffect> GetEffect();        // 0x140aac6c0 copy of the +0xf28 slot
-    char m_pad_08[0xf28 - 8];
+    char m_pad_08[0xf28 /*GMS2 0x1cd0*/ - 8];
     MS2Ptr<CRandomTargetEffect> m_spEffect;         // +0xf28
 };
 

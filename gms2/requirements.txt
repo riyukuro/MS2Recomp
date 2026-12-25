@@ -1,0 +1,2 @@
+# only for gms2/tools/emucmp.py; the build and the compare need the requirements.txt of the top folder
+unicorn>=2.0

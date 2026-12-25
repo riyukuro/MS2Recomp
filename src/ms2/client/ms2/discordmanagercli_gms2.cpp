@@ -47,7 +47,7 @@ struct DiscordRichPresence
     const char* spectateSecret;
     signed char instance;                                       // +0x68
 };
-MS2_CHECK_SIZE(DiscordRichPresence, 0x70);
+MS2_GMS2_CHECK_SIZE(DiscordRichPresence, 0x70);
 extern "C" void Discord_Initialize(const char* pszAppId, DiscordEventHandlers* pHandlers, int bAutoRegister, const char* pszSteamId);
 extern "C" void Discord_RunCallbacks();
 extern "C" void Discord_UpdatePresence(const DiscordRichPresence* pPresence);

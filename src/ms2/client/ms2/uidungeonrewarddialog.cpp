@@ -93,8 +93,14 @@ class UIMassiveEvent* FindMassiveEvent(int);   // C3: was FindMassiveEvent
  void* FUN_140764020();
 class ASTooltip : public AScript {
 public: ASTooltip(int,int); virtual ~ASTooltip(); int ApplyTextTooltip(const CStringW&);
+#ifndef MS2_GMS2
 private: void* m_40; void* m_48; void* m_50; void* m_58;
 };
+#else   // MS2_GMS2
+private: __int64 m_40; unsigned m_48; CStringW m_50;   // m_50: text, 0x58 bytes as in astooltip.h
+};
+MS2_CHECK_SIZE(ASTooltip, 0x58);
+#endif  // !MS2_GMS2
 class Unk_RewardThing : public PCGemEquip { };
 class Unk_ModelViewCamera   // uimodelview.h's camera preset (0x30), unit-local field names
 { public:

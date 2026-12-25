@@ -828,7 +828,7 @@ int HasTextKey(NiControllerSequence* pSeq, const NiFixedString& kKey)
 {
     if (pSeq == NULL)
         return 0;
-    return IsNearlyEqual(GetTextKeyTime(pSeq, kKey), -FLT_MAX /*GMS2 NiActorManager::INVALID_TIME*/) == 0 ? 1 : 0;
+    return IsNearlyEqual(GetTextKeyTime(pSeq, kKey), -FLT_MAX) == 0 ? 1 : 0;
 }
 MS2_REPLACE(0x141b6ff60, HasTextKey, 88, 0x49F663AD);
 

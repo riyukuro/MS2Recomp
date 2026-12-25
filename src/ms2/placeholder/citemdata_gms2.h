@@ -50,7 +50,7 @@ public:
     CString dropDisplay;            // +0x90
     CString unknown98;              // +0x98
 };
-MS2_CHECK_SIZE(ItemDropEffect, 0xa0);
+MS2_GMS2_CHECK_SIZE(ItemDropEffect, 0xa0);
 
 struct ItemPeriod                   // <life ...>
 {
@@ -61,7 +61,7 @@ struct ItemPeriod                   // <life ...>
     ItemExpirationType expirationType;  // +0x18
     unsigned numberOfWeeksMonths;   // +0x1c
 };
-MS2_CHECK_SIZE(ItemPeriod, 0x20);
+MS2_GMS2_CHECK_SIZE(ItemPeriod, 0x20);
 
 struct ItemMaterialSound : public CPtred    // the <material ui> row of the material sound table
 {
@@ -70,7 +70,7 @@ struct ItemMaterialSound : public CPtred    // the <material ui> row of the mate
     CString name;                   // +0x18
     CString name20;                 // +0x20
 };
-MS2_CHECK_SIZE(ItemMaterialSound, 0x28);
+MS2_GMS2_CHECK_SIZE(ItemMaterialSound, 0x28);
 
 struct ItemLimit                    // <limit ...>
 {
@@ -107,7 +107,7 @@ struct ItemLimit                    // <limit ...>
     int vipLevel;                   // +0x8c
     bool enableSocketTransfer;      // +0x90 (default true)
 };
-MS2_CHECK_SIZE(ItemLimit, 0x98);
+MS2_GMS2_CHECK_SIZE(ItemLimit, 0x98);
 
 struct ItemTitle                    // <title maxCount>
 {
@@ -148,7 +148,7 @@ struct ItemInstallData              // <install ...>
     unsigned bankType;              // +0x68
     bool useInstancing;             // +0x6c (default true)
 };
-MS2_CHECK_SIZE(ItemInstallData, 0x70);
+MS2_GMS2_CHECK_SIZE(ItemInstallData, 0x70);
 
 struct ItemProperty                 // <property ...>
 {
@@ -208,11 +208,11 @@ struct ItemProperty                 // <property ...>
     bool disableDrop;               // +0x1c4
     std::set<int> functionTags;     // +0x1c8
 };
-MS2_CHECK_SIZE(ItemProperty, 0x1d8);
-MS2_CHECK_OFFSET(ItemProperty, type, 0x70);
-MS2_CHECK_OFFSET(ItemProperty, sellPrice, 0x98);
-MS2_CHECK_OFFSET(ItemProperty, tradableCount, 0x154);
-MS2_CHECK_OFFSET(ItemProperty, functionTags, 0x1c8);
+MS2_GMS2_CHECK_SIZE(ItemProperty, 0x1d8);
+MS2_GMS2_CHECK_OFFSET(ItemProperty, type, 0x70);
+MS2_GMS2_CHECK_OFFSET(ItemProperty, sellPrice, 0x98);
+MS2_GMS2_CHECK_OFFSET(ItemProperty, tradableCount, 0x154);
+MS2_GMS2_CHECK_OFFSET(ItemProperty, functionTags, 0x1c8);
 
 struct ItemMutation                 // <mutation interval changeeffect> with its <assets> and <skills>
 {
@@ -223,7 +223,7 @@ struct ItemMutation                 // <mutation interval changeeffect> with its
     ATL::CAtlArray<CString> assets; // +0x10
     ATL::CAtlArray<int> skills;     // +0x30
 };
-MS2_CHECK_SIZE(ItemMutation, 0x50);
+MS2_GMS2_CHECK_SIZE(ItemMutation, 0x50);
 
 struct ItemCapTransform             // <CP> <transform>, 0x34 bytes (read as a NiTransform: 14049dc40)
 {
@@ -231,7 +231,7 @@ struct ItemCapTransform             // <CP> <transform>, 0x34 bytes (read as a N
     efd::Point3 m_Translate;        // +0x24
     float m_fScale;                 // +0x30
 };
-MS2_CHECK_SIZE(ItemCapTransform, 0x34);
+MS2_GMS2_CHECK_SIZE(ItemCapTransform, 0x34);
 
 struct ItemModelHead                // <customize> block
 {
@@ -281,7 +281,7 @@ struct ItemModelHead                // <customize> block
     int defaultColorIndex;          // +0x40 (default -1)
     ATL::CAtlArray<ItemCapTransform> capTransforms; // +0x48
 };
-MS2_CHECK_SIZE(ItemModelHead, 0x68);
+MS2_GMS2_CHECK_SIZE(ItemModelHead, 0x68);
 
 struct ModelFloatList               // <scale> element
 {
@@ -293,7 +293,7 @@ struct ModelFloatList               // <scale> element
     int reverse;                    // +0x08
     ATL::CAtlArray<float> values;   // +0x10
 };
-MS2_CHECK_SIZE(ModelFloatList, 0x30);
+MS2_GMS2_CHECK_SIZE(ModelFloatList, 0x30);
 
 struct ModelNamedColor              // <jointangle> element
 {
@@ -304,7 +304,7 @@ struct ModelNamedColor              // <jointangle> element
     float zero;                     // +0x10
     float negz;                     // +0x14
 };
-MS2_CHECK_SIZE(ModelNamedColor, 0x18);
+MS2_GMS2_CHECK_SIZE(ModelNamedColor, 0x18);
 
 struct ModelFloat3                  // three floats that are copied as one block
 {
@@ -316,7 +316,7 @@ struct ModelDecalCustom             // <custom icon position rotation>
     efd::Point3 rotation;           // +0x0c
     CString icon;                   // +0x18
 };
-MS2_CHECK_SIZE(ModelDecalCustom, 0x20);
+MS2_GMS2_CHECK_SIZE(ModelDecalCustom, 0x20);
 
 struct ModelPart                    // <asset> element
 {
@@ -349,9 +349,9 @@ struct ModelPart                    // <asset> element
     std::map<CString, CString> properties;          // +0x130
     std::vector<ItemDummyInfo> entries[2];          // +0x140
 };
-MS2_CHECK_SIZE(ModelPart, 0x170);
-MS2_CHECK_OFFSET(ModelPart, colors, 0xd0);
-MS2_CHECK_OFFSET(ModelPart, entries, 0x140);
+MS2_GMS2_CHECK_SIZE(ModelPart, 0x170);
+MS2_GMS2_CHECK_OFFSET(ModelPart, colors, 0xd0);
+MS2_GMS2_CHECK_OFFSET(ModelPart, entries, 0x140);
 
 struct ModelDecal                   // <decal> of a slot (the KMS CharacterDecalData)
 {
@@ -361,7 +361,7 @@ struct ModelDecal                   // <decal> of a slot (the KMS CharacterDecal
     CString name8;                  // +0x08
     ATL::CAtlArray<ModelDecalCustom> customs;   // +0x10
 };
-MS2_CHECK_SIZE(ModelDecal, 0x30);
+MS2_GMS2_CHECK_SIZE(ModelDecal, 0x30);
 
 struct ModelGroup                   // <slot> element, 0x80 bytes
 {
@@ -381,7 +381,7 @@ struct ModelGroup                   // <slot> element, 0x80 bytes
     ModelDecal decal;               // +0x30
     ATL::CAtlArray<ModelFloatList> floats;  // +0x60
 };
-MS2_CHECK_SIZE(ModelGroup, 0x80);
+MS2_GMS2_CHECK_SIZE(ModelGroup, 0x80);
 
 class ItemModelData                 // <basic> and <slots>
 {
@@ -434,11 +434,11 @@ public:
     ATL::CAtlArray<ModelGroup> groups;  // +0x18
     CString name38;                 // +0x38
     CStringW name40;                // +0x40
-    CStringW feature;               // +0x48
+    CString feature;                // +0x48
     CString locale;                 // +0x50
 };
-MS2_CHECK_SIZE(ItemModelData, 0x58);
-MS2_CHECK_OFFSET(ItemModelData, groups, 0x18);
+MS2_GMS2_CHECK_SIZE(ItemModelData, 0x58);
+MS2_GMS2_CHECK_OFFSET(ItemModelData, groups, 0x18);
 
 struct ItemObjectWeaponSkill        // <objectWeaponSkill skillID skillLevel>
 {
@@ -477,7 +477,7 @@ struct ItemCutting                  // <cutting> <mesh name gender>
     ATL::CAtlList<CString> names;       // +0x00
     ATL::CAtlList<CString> femaleNames; // +0x30
 };
-MS2_CHECK_SIZE(ItemCutting, 0x60);
+MS2_GMS2_CHECK_SIZE(ItemCutting, 0x60);
 
 struct ItemGem : public CPtred      // <gem system property>
 {
@@ -486,7 +486,7 @@ struct ItemGem : public CPtred      // <gem system property>
     int system;                     // +0x18
     CString property;               // +0x20
 };
-MS2_CHECK_SIZE(ItemGem, 0x28);
+MS2_GMS2_CHECK_SIZE(ItemGem, 0x28);
 
 struct ItemFunction                 // <function name parameter ...>
 {
@@ -503,7 +503,7 @@ struct ItemFunction                 // <function name parameter ...>
     CXmlData xml;                   // +0x78
     int onlyShadowContinent;        // +0xd8
 };
-MS2_CHECK_SIZE(ItemFunction, 0xe0);
+MS2_GMS2_CHECK_SIZE(ItemFunction, 0xe0);
 
 struct ItemTool                     // <tool itemPreset itemPresetPath>
 {
@@ -533,7 +533,7 @@ struct ItemOptionData               // <option ...>
     unsigned titleID;               // +0x40 "title"
     int unknown44, unknown48, unknown4c, unknown50, unknown54;
 };
-MS2_CHECK_SIZE(ItemOptionData, 0x58);
+MS2_GMS2_CHECK_SIZE(ItemOptionData, 0x58);
 
 struct ItemMaid                     // <maid maidID>
 {
@@ -569,7 +569,7 @@ struct ItemMusicScore               // <MusicScore ...>
     CString fileName;               // +0x18
     int playTime;                   // +0x20
 };
-MS2_CHECK_SIZE(ItemMusicScore, 0x28);
+MS2_GMS2_CHECK_SIZE(ItemMusicScore, 0x28);
 
 class ItemHousing : public CPtred   // <housing ...>
 {
@@ -590,7 +590,7 @@ public:
     unsigned setItemID;             // +0x40
     bool doNotInstallBlueprint;     // +0x44
 };
-MS2_CHECK_SIZE(ItemHousing, 0x48);
+MS2_GMS2_CHECK_SIZE(ItemHousing, 0x48);
 
 struct ItemShop                     // <Shop systemShopID>
 {
@@ -807,13 +807,13 @@ public:
     ItemHousing housing;            // +0x810
     ItemShop shop;                  // +0x858
 };
-MS2_CHECK_SIZE(CItemData, 0x860);
-MS2_CHECK_OFFSET(CItemData, model, 0x148);
-MS2_CHECK_OFFSET(CItemData, limit, 0x1c8);
-MS2_CHECK_OFFSET(CItemData, property, 0x2e8);
-MS2_CHECK_OFFSET(CItemData, customize, 0x510);
-MS2_CHECK_OFFSET(CItemData, function, 0x690);
-MS2_CHECK_OFFSET(CItemData, housing, 0x810);
+MS2_GMS2_CHECK_SIZE(CItemData, 0x860);
+MS2_GMS2_CHECK_OFFSET(CItemData, model, 0x148);
+MS2_GMS2_CHECK_OFFSET(CItemData, limit, 0x1c8);
+MS2_GMS2_CHECK_OFFSET(CItemData, property, 0x2e8);
+MS2_GMS2_CHECK_OFFSET(CItemData, customize, 0x510);
+MS2_GMS2_CHECK_OFFSET(CItemData, function, 0x690);
+MS2_GMS2_CHECK_OFFSET(CItemData, housing, 0x810);
 
 MS2Ptr<CItemData> LoadItemData(unsigned nItemId, bool bLocalOnly);  // 0x1403451e0 the row from the cache or its file
 

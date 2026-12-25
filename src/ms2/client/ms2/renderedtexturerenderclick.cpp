@@ -111,13 +111,19 @@ void FUN_1416f9340(RTRC* p, unsigned w, unsigned h)
     ((class NiViewRenderClick*)(void*)(p))->AppendRenderView(p->m_spView);
 }
 
+#ifdef MS2_GMS2
+void FUN_1416fa310(void* o, void* click);
+#endif  // MS2_GMS2
+
 // @0x1416f9400
 void RenderedTextureRenderClick::vfunc_9()
 {
     NiDefaultClickRenderStep* o = NiDynamicCast(NiDefaultClickRenderStep, GetActiveRenderSurface()->GetRenderStep());
     if (o) {
         o->RemoveRenderClick((class NiRenderClick*)(this));
+#ifndef MS2_GMS2
         extern void FUN_1416fa310(void*, void*);
+#endif  // !MS2_GMS2
         FUN_1416fa310(o, this);
     }
     NiDX9Renderer* r = NiDynamicCast(NiDX9Renderer, NiRenderer::GetRenderer());
@@ -275,10 +281,12 @@ void CreateRenderTargetGroup(RTRC* p, unsigned, unsigned)
 // @0x1416f9d40
 void RenderedTextureRenderClick::PerformRendering(unsigned int uiFrameID)
 {
+#ifndef MS2_GMS2
     for (;;) {
         if (NiRenderer::GetRenderer()) NiRenderer::GetRenderer()->PushProfileMarkerVA("ViewRC(%s)", (const char*)GetName());
         break;
     }
+#endif  // !MS2_GMS2
     if (!FUN_1416fa2e0(&m_kRenderViews)) return;
     NiRenderer* renderer = (NiRenderer*)((void*)NiRenderer::GetRenderer());
     NiRenderListProcessor* proc = m_spProcessor;
@@ -307,10 +315,12 @@ void RenderedTextureRenderClick::PerformRendering(unsigned int uiFrameID)
         m_fRenderTime = m_fRenderTime + (FUN_1416fa2f0() - t0);
         ((NiVisibleArray*)(void*)(&m_kProcessedGeometry))->RemoveAll();
     }
+#ifndef MS2_GMS2
     for (;;) {
         if (((void*)NiRenderer::GetRenderer())) ((NiRenderer*)((void*)NiRenderer::GetRenderer()))->PopProfileMarker();
         break;
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x1416fa120

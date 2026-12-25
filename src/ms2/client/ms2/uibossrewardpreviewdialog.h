@@ -49,6 +49,10 @@ public:
         SlotBag(const CString& strName, int nNpcId);    // 0x140f251c0
         // ~SlotBag implicit (0x140f26480, no vftable store)
 
+#ifdef MS2_GMS2
+        virtual ~SlotBag() {}
+#endif  // MS2_GMS2
+
         // slots 2-4: GetClassDesc 0x140f26640, TypeCast 0x140f267d0 / 0x140f26820; ms_ClassInfo 0x143ac9c90,
         // SetupClassInfo 0x140f266d0 (parent DragSlotBag, id 0x620006e).
         EE_DECLARE_CLASS1(SlotBag, 0x0620006E, DragSlotBag);

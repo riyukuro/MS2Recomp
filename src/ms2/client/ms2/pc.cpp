@@ -841,7 +841,7 @@ PC::~PC()
     }
     for (std::set<unsigned int>::iterator it = m_set11a8.begin(), itEnd = m_set11a8.end(); it != itEnd; ++it)
     {
-        ClonePC* pClone = dynamic_cast<ClonePC*>(((PCBase*)((WorldService*)(Unk_PCWorld*)(((class Unk_PCWorld*)WorldService::GetInstance())))->FindPCById(*it)));
+        ClonePC* pClone = dynamic_cast<ClonePC*>(((PCBase /*GMS2 PC*/*)((WorldService*)(Unk_PCWorld*)(((class Unk_PCWorld*)WorldService::GetInstance())))->FindPCById(*it)));
         if (pClone == 0)
             continue;
         pClone->FUN_1410873d0();
@@ -4599,7 +4599,7 @@ void PC::vfunc_125(MS2Ptr<Unk_PCArg125> spInfo)
     memcpy(spInfo->m_aStats0, m_unk_1c0[0], sizeof(m_unk_1c0[0]));
     memcpy(spInfo->m_aStats2, m_unk_1c0[2], sizeof(m_unk_1c0[2]));
     for (unsigned int i = 0; i < 0x23; i++)
-        spInfo->m_3b0.m_statRate[i] = OptionToPercent(reinterpret_cast<CEquipment*>(&m_kEquipDE0)->GetStatRate(i));
+        spInfo->m_3b0.m_statRate[i] = RateToPercent(reinterpret_cast<CEquipment*>(&m_kEquipDE0)->GetStatRate(i));
     for (unsigned int i = 0; i < 0xb4; i++)
     {
         SAType eType = (SAType)i;

@@ -1318,25 +1318,19 @@ void Common::Constants::vfunc_0()
     PaybackEndDate.Define("PaybackEndDate", 0);
 #endif  // !MS2_GMS2
     PaybackRewardMinutes.Define("PaybackRewardMinutes", 5);
-    unsigned short adventureLevel = 30;
 #ifndef MS2_GMS2
+    unsigned short adventureLevel = 30;
     AdventureProtectedRequireLevel.Define("AdventureProtectedRequireLevel", adventureLevel);
     AdventureProtectedRequireQuest.Define("AdventureProtectedRequireQuest", 50001605u);
     AdventureProtectedCharCreateTime.Define("AdventureProtectedCharCreateTime", 72);
     DeleteAccountPendingDay.Define("DeleteAccountPendingDay", 60u);
-#endif  // !MS2_GMS2
     unsigned pendingDay = (int)DeleteAccountPendingDay.Read() < 7 ? 7 : DeleteAccountPendingDay.Read();
     DeleteAccountPendingDay.Set(pendingDay);
-#ifndef MS2_GMS2
     PvpOnePunchRewardItem.Define("PvpOnePunchRewardItem", 0);
-#endif  // !MS2_GMS2
     for (int i = 0; i < 10; i++)
     {
-#ifndef MS2_GMS2
         PvpOnePunchRewardCount[i].Define(StringFormat("PvpOnePunchReward{0}Count", i + 1), 0);
-#endif  // !MS2_GMS2
     }
-#ifndef MS2_GMS2
     PvpOnePunchScoreNpcKill.Define("PvpOnePunchScoreNpcKill", -7);
     BothHandGearScorePenaltyDiv.Define("BothHandGearScorePenaltyDiv", 4.0f);
 #endif  // !MS2_GMS2

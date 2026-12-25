@@ -193,8 +193,12 @@ bool UIWeddingPageMessage::vfunc_3(const char* szMethod, const Scaleform::GFx::V
         if (data.SetArgsIfAny(pArgs, nArgs) != 0)
         {
             CStringW strMessage = data.FUN_1422b8f40();
+#ifndef MS2_GMS2
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, GetStringByKey(CStringW(L"s_wedding_dialog_couple_message_confirm")), 0, CStringW(L""));
             if (spBox.get() != 0)
+#else   // MS2_GMS2
+            if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, GetStringByKey(CStringW(L"s_wedding_dialog_couple_message_confirm")), 0, CStringW(L"")))
+#endif  // !MS2_GMS2
             {
                 spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIWeddingPageMessage::SendWedding));
                 spBox->AddStringArg(CStringW(strMessage));

@@ -25,7 +25,7 @@ MS2Ptr<CItemData> FUN_14053f870(int nItemId);                   // the item data
 MS2Ptr<CNpcData> FindNpcData(int nNpcId);
 MS2Ptr<CQuestData> GetQuestData(int nQuestId);
 CStringW FUN_141b720b0(int nTitleId, __int64 nUnused);          // the name of a title
-extern int gms2_g_14203ff54;                                    // code page of the locale
+extern int DAT_1439f4840;                                       // code page of the locale
 
 // @gms 0x1406d0cb0 ?IsKnownReference@@YA_NAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@0@Z
 bool IsKnownReference(const CStringW& strKind, const CStringW& strId)
@@ -70,7 +70,7 @@ bool CheckReferences(const CStringW& strKind, CStringW strIds)
     {
         if (!IsKnownReference(strKind, aIds[i]))
         {
-            AfxMessageBox(Unk_SocketFormat("Constraints Error! [{1}:{0}]", FUN_14016a600(strKind, gms2_g_14203ff54), FUN_14016a600(aIds[i], gms2_g_14203ff54)), 0, 0);
+            AfxMessageBox(Unk_SocketFormat("Constraints Error! [{1}:{0}]", FUN_14016a600(strKind, DAT_1439f4840), FUN_14016a600(aIds[i], DAT_1439f4840)), 0, 0);
             return false;
         }
     }
@@ -93,7 +93,7 @@ bool CheckItemRanks(CStringW strItems, CStringW strRanks)
         int nRank = FUN_1407181a0(aRanks[i]);
         if (FUN_14053f870(nItemId) == 0 || !TSingleton<CItemOptionTable>::GetInstance()->IsRankAllowed(nItemId, nRank))
         {
-            AfxMessageBox(Unk_SocketFormat("Constraints Error! [{1}:{0}]", "item rank", FUN_14016a600(aItems[i], gms2_g_14203ff54)), 0, 0);
+            AfxMessageBox(Unk_SocketFormat("Constraints Error! [{1}:{0}]", "item rank", FUN_14016a600(aItems[i], DAT_1439f4840)), 0, 0);
             return false;
         }
     }

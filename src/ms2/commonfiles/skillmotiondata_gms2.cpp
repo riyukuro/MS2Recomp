@@ -7,7 +7,7 @@
 #include "ms2/commonfiles/skilloverlapcompare.h"
 
 // Splits a text into at most nMax parts; 0 if there is no text.
-int FUN_14028c3e0(const CString& str, ATL::CAtlArray<CString>* pArr, const char* pszSep, int nMax);
+int FUN_14028c3e0(const CString& str, ATL::CAtlArray<CString>& arrOut, const char* pszSep, int nMax);
 
 // @gms 0x140468020 ??0SkillMotionData@@QEAA@XZ
 SkillMotionData::SkillMotionData()
@@ -66,7 +66,7 @@ int SkillMotionData::LoadMotion(TiXmlElement* pElem)
         for (unsigned i = 0; i < vTag.GetCount(); i++)
         {
             ATL::CAtlArray<CString> vPart;
-            if (FUN_14028c3e0(vTag[i], &vPart, "=", 2))
+            if (FUN_14028c3e0(vTag[i], vPart, "=", 2))
                 m_property.m_mapTagEffects->SetAt(vPart[0], vPart[1]);
         }
 

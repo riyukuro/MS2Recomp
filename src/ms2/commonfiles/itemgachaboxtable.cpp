@@ -359,8 +359,16 @@ int ItemGachaBoxTable::GetSeasonByCoinOrBoxItemId(int nId)
     for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
     {
         GachaBoxDataPtr sp = m_map.GetValueAt(pos);
-        if (sp->m_nRandomBoxID == nId || sp->m_nCoinItemID == nId)
-            return sp->GetSeason();
+        if (sp.get() != 0)
+        {
+            BOOL bFound = FALSE;
+            if (sp->m_nCoinItemID == nId)
+                bFound = TRUE;
+            if (sp->m_nRandomBoxID == nId)
+                bFound = TRUE;
+            if (bFound == TRUE)
+                return sp->GetSeason();
+        }
     }
     return 0;
 #endif  // !MS2_GMS2

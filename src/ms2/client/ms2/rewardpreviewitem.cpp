@@ -197,7 +197,14 @@ bool RewardPreviewItem::IsLevelValid(PC* pPC)
 {
     if (m_reqLevel.m_nHigh == 0 && m_reqLevel.m_nLow == 0)
         return true;
+#ifndef MS2_GMS2
     return m_reqLevel.FUN_1407790e0((unsigned short)pPC->vfunc_78()) == true;
+#else   // MS2_GMS2
+    unsigned short nLevel = (unsigned short)pPC->vfunc_78();
+    if (m_reqLevel.m_nLow > nLevel)
+        return false;
+    return m_reqLevel.m_nHigh >= nLevel;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140DC36E0, RewardPreviewItem, IsLevelValid, 116, 0xA1A1320B);
 

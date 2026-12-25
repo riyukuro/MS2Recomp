@@ -52,7 +52,7 @@ CStringA FUN_141b6ee30(const Unk_UtilFloat3* pt);   // "x, y, z"
 void XmlSetAttr(class TiXmlElement*, char const*, const char*);
 void XmlSetAttr(class TiXmlElement*, char const*, int);
 void XmlSetAttr(class TiXmlElement*, char const*, float);
-void XmlSetAttr(class TiXmlElement*, char const*, CStringA);
+void XmlSetAttr(class TiXmlElement*, char const*, const CStringA&);
 
 // The node back as text; the loader above has no function of its own in the global client.
 // @gms 0x14027d630 ?Save@ItemDummyInfo@@QEBA_NPEAVTiXmlElement@@@Z

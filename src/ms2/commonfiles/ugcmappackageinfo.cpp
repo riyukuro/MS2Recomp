@@ -34,7 +34,7 @@ template <class C> void XmlSplit(const CString& str, C& out, const char* pszDeli
 #else   // MS2_GMS2
 #include "ms2/placeholder/xmlattr.h"
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned char&);
-template <> void XmlSplit(const CString& str, ATL::CAtlArray<unsigned>& out, const char* pszDelim);
+template <> void XmlSplitImpl(const CString& str, ATL::CAtlArray<unsigned>& out, const char* pszDelim);
 #endif  // !MS2_GMS2
 //
 unsigned char FUN_1401d1320(CCacheData*);
@@ -112,7 +112,7 @@ static Unk_Int3* ParseInt3(Unk_Int3* out, CString& text)
 static __forceinline Unk_PackageCubePoint ParseInt3(const CString& text)
 {
     ATL::CAtlArray<unsigned> parts;
-    XmlSplit(text, parts, ",");
+    XmlSplitImpl(text, parts, ",");
     Unk_PackageCubePoint point;
     if (parts.GetCount() == 3)
     {

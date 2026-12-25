@@ -248,7 +248,11 @@ void BlackMarketPageMesoSearch::OnRangeDropdownChanged(const Scaleform::GFx::Fun
     }
     else if (params.pUserData == (ASDropdownMenu*)m_spSearchEnd)
     {
+#ifndef MS2_GMS2
         if (m_spSearchEnd->GetSelectedIndex() < m_spSearchBegin->GetSelectedIndex())
+#else   // MS2_GMS2
+        if (m_spSearchBegin->GetSelectedIndex() > m_spSearchEnd->GetSelectedIndex())
+#endif  // !MS2_GMS2
             m_spSearchBegin->SetSelectedIndex(m_spSearchEnd->GetSelectedIndex());
     }
 }
@@ -524,8 +528,12 @@ int BlackMarketPageMesoRegister::vfunc_4(const char* szMethod, const Scaleform::
         if (spProduct->IsExpired())
             strKey = L"s_mesoMarket_ask_stopsale_expire";
         CStringW strMsg = FUN_14028dfa0(strKey, FUN_1409404f0(spProduct->m_n20));
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> spBox = ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)>(this, &BlackMarketPageMesoRegister::SendMesoMarketMode6), strMsg);
         if (spBox)
+#else   // MS2_GMS2
+        if (MS2Ptr<CMsgBoxData> spBox = ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)>(this, &BlackMarketPageMesoRegister::SendMesoMarketMode6), strMsg))
+#endif  // !MS2_GMS2
             spBox->Append<__int64>(nId);
     }
     return 1;

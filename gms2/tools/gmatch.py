@@ -9,6 +9,7 @@
 A unit is compiled with the KMS game flags, /Od /Ob0 replaced by /O2, plus /DNDEBUG /DMS2_GMS2=1 and
 gms2/include/ms2_gms2_force.h. A function is looked for at the
 address its KMS twin is paired with (gms2/map/pairs.tsv), or where a tag `// @gms 0x<va> <mangled>` in the source puts it.
+A unit without a function of the image is compiled too when gms2/map/linkunits.tsv lists it: the full link needs its names.
 States: exact | callee (bytes equal, a call or global goes elsewhere) | near | miss | nosym (the object does not define it).
 """
 import argparse
@@ -27,6 +28,7 @@ import struct
 import signal
 import subprocess
 import sys
+import time
 
 import gpaths as gp
 import retypes
@@ -41,6 +43,7 @@ for k, v in (("MS2_THIRD_PARTY", os.path.join(gp.MAIN, "third_party")),
     os.environ.setdefault(k, v)
 gp.tools()
 R = gp.ROOT
+START = time.time()
 SYMS = os.path.join(gp.MAP, "symbols.tsv")
 FORCE = os.path.join(R, "gms2", "include", "ms2_gms2_force.h")
 try: _acc = open(os.path.join(R, "gms2", "include", "ms2_gms2_accessors.h")).read()
@@ -413,9 +416,10 @@ def early_defs(path):
 
 @functools.lru_cache(None)
 def unit_defs():
-    """{file name: ["/Dname=text"]} of gms2/map/unitdefs.tsv: switches of engine headers for single units"""
+    """{file name: ["/Dname=text"]} of gms2/map/unitdefs.tsv: switches of engine headers for single units; a name that starts with / is a
+    compiler option instead"""
     d = collections.defaultdict(list)
-    for c in pair_rows("unitdefs.tsv"): d[c[0]].append("/D%s=%s" % (c[1], c[2]))
+    for c in pair_rows("unitdefs.tsv"): d[c[0]].append(c[1] if c[1].startswith("/") else "/D%s=%s" % (c[1], c[2]))
     return d
 
 
@@ -496,6 +500,13 @@ class Units:
             except OSError: self.sums[p] = None
         return self.sums[p]
 
+    def used(self, p):
+        """sha for the record of an object. A file that changed since this run started may not be the text the compiler read
+        (the home server gets its copy at the start): no sum, so the next run compiles the unit again"""
+        try: late = os.path.getmtime(p) > START
+        except OSError: late = True
+        return "" if late else self.sha(p)
+
     def build(self, u, prefer=None):
         """object path or None. A unit with several original files is compiled in parts, the objects are put together. prefer: {symbol: address}"""
         parts, obj = unitparts.table().get(u.rel), os.path.join(self.dir, u.rel[:-4].replace("/", "~") + ".obj")
@@ -529,7 +540,7 @@ class Units:
             source = "%s~%d.cpp" % (source[:-4], part[1])
             if not os.path.exists(source) or open(source, encoding="latin1", newline="").read() != text: open(source, "w", encoding="latin1", newline="").write(text)
         flags = self.uflags.apply(self.flags, u.profile if u.profile != "oiintrin" else None) + log_flags(u.path) + early_defs(u.path) + \
-            (["/DMS2_GMS2_NO_MFC"] if u.rel.startswith("scaleform/as3/") else []) + unit_defs().get(os.path.basename(u.path), [])
+            (["/DMS2_GMS2_NO_MFC"] if u.rel.startswith(("scaleform/as3/", "scaleform/video/")) else []) + unit_defs().get(os.path.basename(u.path), [])
         skip = own_bodies(u.path) | self.hidden.get(u.name, set())
         key = hashlib.sha1("\0".join(flags + sorted(skip) + [self.atl] + ([repr(part)] if part else [])).encode()).hexdigest()
         failed = {}                    # left-out bodies that also failed alone, with the text they had
@@ -590,11 +601,11 @@ class Units:
         for _ in range(2):             # an empty object without an error was seen once at high load
             if r.returncode or os.path.getsize(obj): break
             r = compile(skip)
-        deps, msgs = {u.path: self.sha(u.path), FORCE: self.sha(FORCE)}, []
+        deps, msgs = {u.path: self.used(u.path), FORCE: self.used(FORCE)}, []
         for ln in (r.stdout + r.stderr).splitlines():
             if ln.startswith("Note: including file:"):
                 p = uiids.original(self.pg.unixpath(ln.split(":", 2)[2]))
-                if p.startswith(tuple(os.path.join(R, d) for d in ("src", "engine", "gms2"))): deps[p] = self.sha(p)
+                if p.startswith(tuple(os.path.join(R, d) for d in ("src", "engine", "gms2"))): deps[p] = self.used(p)
             elif "error" in ln: msgs.append(ln)
         ok = r.returncode == 0
         if not ok and not msgs: msgs.append("the compiler ended with code %d and no message" % r.returncode)
@@ -680,6 +691,11 @@ def init_units(kms):
     return {c[2] for c in (ln.split("\t") for ln in open(kms)) if "dynamic initializer for" in c[1][:30] and not c[2].startswith("gb:")}
 
 
+def link_units():
+    """units without a counted function that the full link needs (gms2/map/linkunits.tsv and the area files of it: unit, why)"""
+    return {c[0] for c in pair_rows("linkunits.tsv")}
+
+
 def functions():
     """{va: (size, kind, bucket)}"""
     return {int(c[0], 16): (int(c[1]), c[2], c[3]) for c in (ln.rstrip("\n").split("\t") for ln in open(os.path.join(gp.MAP, "functions.tsv")) if ln[0] != "#")}
@@ -731,7 +747,7 @@ def work_list(extra=(), compare=True):
     tagged = {va for l in tg.values() for va, s in l}         # a tag replaces the row of the pair
     for g, k in pr.items():
         if g not in tagged and k in unit_of and ks.get(k) and g in size and size[g][1] == "prim": byunit[unit_of[k]].append((g, ks[k]))
-    ini, has = init_rows(), {c for c in init_units(kms)}
+    ini, has, need = init_rows(), {c for c in init_units(kms)}, link_units()
     for l in ini.values():
         for va, s, n in l: size.setdefault(va, (n, "prim"))
     placed, fix = obj_rows(tagged | {va for l in ini.values() for va, s, n in l})
@@ -744,7 +760,7 @@ def work_list(extra=(), compare=True):
         rows = sorted(byunit.get(u.name, []) + old + [(va, [s]) for va, s in tg.get("src/ms2/" + u.rel, []) if va in size]
                       + [(va, [s]) for va, s, n in ini.get(u.rel, []) if va not in tagged]
                       + [(va, [s]) for va, s in placed.get(u.rel, []) if va in size])
-        if rows or u.name in has: units.append((u, rows))
+        if rows or u.name in has or u.rel in need: units.append((u, rows))
     return units, size, alias, symkey, U
 
 

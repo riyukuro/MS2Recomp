@@ -421,7 +421,7 @@ void UIRewardNotify::FUN_141abffa0(int nEmotionId)
 {
     MS2Ptr<SkillData> ref = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(nEmotionId);
     if (ref.get()) {
-        if (!ref->IsEmotion /*GMS2 m_basic.m_kinds.IsEmotion*/())
+        if (!ref->IsEmotion /*GMS2 m_basic.m_kinds.HasEmotion*/())
             return;
         MS2Ptr<AScript> pObj(new ASObj(2));
         RN_OBJ(pObj)->FUN_1409c0dc0("type", "icon");

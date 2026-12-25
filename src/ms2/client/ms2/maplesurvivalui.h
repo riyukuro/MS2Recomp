@@ -21,6 +21,9 @@ class ASButton;
 class ASButtonBar;
 class ASMovieClip;
 class ASScrollingList;
+#ifdef MS2_GMS2
+class ASTileList;
+#endif  // MS2_GMS2
 class ASTextField;
 class UIAvatarPC;
 class CMsgBoxData;
@@ -196,7 +199,7 @@ public:
     void LoadRenderTarget();
     void UnloadRenderTarget();
 
-    MS2Ptr<ASScrollingList> m_spItems;    // +0x178 one row per skin that has not run out
+    MS2Ptr<ASScrollingList /*GMS2 ASTileList*/> m_spItems;    // +0x178 one row per skin that has not run out
     MS2Ptr<ASButtonBar> m_spCategory;     // +0x188
     MS2Ptr<ASButton> m_spOk;              // +0x198
     MS2Ptr<ASButton> m_spCancel;          // +0x1a8

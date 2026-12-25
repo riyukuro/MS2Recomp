@@ -88,6 +88,7 @@ void CPriortyCutting::vfunc_2()
         if (!equip) {
             continue;
         }
+#ifndef MS2_GMS2
         ItemModelData* pModel = reinterpret_cast<CItemData*>(equip.get()->GetItemData())->GetModelOrEmpty();
         std::vector<CString>* pNames = pModel->GetCuttingNames(nGender);
         std::vector<CString>& names = *pNames;
@@ -96,6 +97,13 @@ void CPriortyCutting::vfunc_2()
             CString strName(*it);
             ((class CEquipment*)(m_pTarget))->FUN_1411e8d20(strName);
         }
+#else   // MS2_GMS2
+        CItemData* pData = reinterpret_cast<CItemData*>(equip.get()->GetItemData());
+        const ATL::CAtlList<CString>& names = nGender == 0 ? pData->cutting.names : pData->cutting.femaleNames;
+        POSITION posName = names.GetHeadPosition();
+        while (posName != 0)
+            ((class CEquipment*)(m_pTarget))->FUN_1411e8d20(names.GetNext(posName));
+#endif  // !MS2_GMS2
     }
 }
 

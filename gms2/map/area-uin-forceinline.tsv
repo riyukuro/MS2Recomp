@@ -1,2 +1,3 @@
 #kms	symbol	unit
 140bd8fa0	?TooltipText@CTab@UICloset@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ	client/ms2/uiclosetdialog.cpp
+1409ac2c0	?GetSalePriceFromData@ASBillData@@QEAA_JPEAVAScript@@@Z	client/ms2/asbilldata.cpp

@@ -168,6 +168,7 @@ public:
     int GetStatRollGrade(MS2Ptr<CItem> spItem, int nStat, int nKind, float fValue);
     int GetSpecialRollGrade(MS2Ptr<CItem> spItem, int nSpecial, int nKind, float fValue);
     void AddHidden(unsigned nId, int nGrade, unsigned nGroup, int nStat, __int64* pValue);
+    MS2Ptr<CItemVariationTable> GetVariationTable();
     Unk_OptionNameListPtr FindOptionNameList(CString strName);  // the exclusive group of a stat name (null: none)
     static void CheckInit() {}
     static bool s_bInit;

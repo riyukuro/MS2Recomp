@@ -146,6 +146,17 @@ template <class C> void XmlSplit(const CString& str, C& out, const char* pszDeli
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/xmlattr.h"
+// XmlSplit, expanded at the call.
+template <class T> static __forceinline void SplitList(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim)
+{
+    int nPos = 0;
+    CString strToken = str.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        arr.Add(XmlConvert<T>(strToken));
+        strToken = str.Tokenize(pszDelim, nPos);
+    }
+}
 #endif  // MS2_GMS2
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
 enum Unk_BmLanguage { Unk_BmLanguage_None = 0 };
@@ -1142,7 +1153,7 @@ void CBlackMarketTable::Load()
                 XmlGetAttr((class TiXmlElement*)(pOption), "id", nId);
                 IdArrayPtr ids((Unk_BmNewTag(0)));
                 CStringA strTables(((class TiXmlElement*)(class TiXmlElement*)(pOption))->Attribute("stat_tables"));
-                XmlSplit(strTables, *ids.operator->(), ",");
+                XmlSplit /*GMS2 SplitList*/(strTables, *ids.operator->(), ",");
                 m_options.SetAt(nId, ids);
             }
         }

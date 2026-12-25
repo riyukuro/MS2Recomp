@@ -515,6 +515,10 @@ int GetRandomRange(int nCount, int nBase)
 }
 
 // @0x140768040
+
+#ifdef MS2_GMS2
+// @gms 0x140437570 ?FUN_140768040@@YA_NI@Z
+#endif  // MS2_GMS2
 bool FUN_140768040(unsigned nChance)
 {
     const int nMax = 10000;
@@ -889,7 +893,6 @@ void FUN_140761f00(const CStringW& strIds, int nState)
 }
 MS2_REPLACE(0x140761f00, FUN_140761f00, 85, 0x1CC52EE5);
 
-#ifndef MS2_GMS2
 // @0x140761f60
 // The quest list request (packet 0x29 mode 5): the action of nState, the ids and, for the progress actions, the
 // condition goals of each quest (0 for the reset actions).
@@ -940,7 +943,6 @@ void FUN_140761f60(const std::vector<unsigned>& ids, int nState)
     FUN_140710590(packet);
 }
 MS2_REPLACE(0x140761f60, FUN_140761f60, 608, 0x6646476B);
-#endif  // !MS2_GMS2
 
 // @0x1407621d0
 Unk_QuestRewardCalc::Unk_QuestRewardCalc()
@@ -1395,8 +1397,8 @@ float GetRandomNormal(float fMean, float fDeviation)
     float s;
     do
     {
-        x = 2.0f * (float)rand() / 32767.0f - 1.0f;
-        float y = 2.0f * (float)rand() / 32767.0f - 1.0f;
+        x = 2.0f * ((float)rand() / 32767.0f) - 1.0f;
+        float y = 2.0f * ((float)rand() / 32767.0f) - 1.0f;
         s = x * x + y * y;
     } while (s >= 1.0f || s == 0.0f);
     return sqrtf(-2.0f * logf(s) / s) * x * fDeviation + fMean;

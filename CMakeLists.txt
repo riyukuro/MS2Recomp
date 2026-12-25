@@ -3,6 +3,7 @@
 #            data/fullexe/plain, linked into MapleStory2.exe. It never reads the original exe.
 #   MS2_EXE_BUILD=ON (preset "fullexe", maintainers): the exe-reading build (cmake/fullexe), which also checks the objs
 #            against the original exe (MS2_EXE).
+#   MS2_GLOBAL_CLIENT=ON (preset "global"): the exe of the global client (cmake/fullexe-gms2).
 cmake_minimum_required(VERSION 3.21)
 project(ms2 NONE)
 
@@ -28,7 +29,10 @@ if(MS2_TOK_TOOLBENCH_PLUGIN)
     include(tools/tok/plugin/tok-plugin.cmake)
 endif()
 
-if(MS2_EXE_BUILD)
+option(MS2_GLOBAL_CLIENT "build the exe of the global client (cmake/fullexe-gms2)" OFF)
+if(MS2_GLOBAL_CLIENT)
+    add_subdirectory(cmake/fullexe-gms2)
+elseif(MS2_EXE_BUILD)
     add_subdirectory(cmake/fullexe)
 else()
     # compile the objs here (no obj cache from an exe-reading build to read them from)

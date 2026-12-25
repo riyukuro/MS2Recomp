@@ -1473,7 +1473,7 @@ void UIDungeonRoomInfo::OnAddExtraRewardCount(const ASParams& params)
 
 #ifdef MS2_GMS2
     __int64 nItemUid = 0;
-    if (int nTag = spRewardRoom->GetCouponTicketTag())
+    if (int nTag = spRewardRoom->GetExtraRewardItemTag())
     {
         spItem = g_143ab2a90.FindItemByTag(nTag);
         if (spItem)
@@ -1515,8 +1515,12 @@ void UIDungeonRoomInfo::OnChangeExpert(const ASParams& params)
     if (m_spRoom == 0)
         return;
     CStringW strMsg = GetStringByKey(L"s_dungeonRoom_change_expert_message");
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> box = ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)>(this, &UIDungeonRoomInfo::OnChangeExpertConfirm), strMsg);
     if (box)
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> box = ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)>(this, &UIDungeonRoomInfo::OnChangeExpertConfirm), strMsg))
+#endif  // !MS2_GMS2
         box->Append<unsigned>(m_spRoom->GetDungeonRoomID());
 }
 MS2_REPLACE_METHOD(0x1412B49D0, UIDungeonRoomInfo, OnChangeExpert, 349, 0x41F82966);

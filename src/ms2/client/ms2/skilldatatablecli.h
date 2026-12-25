@@ -57,6 +57,7 @@ public:
     typedef ATL::CAtlMap<unsigned, MS2Ptr<AdditionalData> > AdditionalMap;
     static ATL::CRBMap<unsigned, MS2Ptr<AdditionalData> > m_additionals;    // the effects read so far
     static ATL::CAtlMap<unsigned, TPtrValue<AdditionalMap> > m_additionalGroups;    // first-level group -> the effects read so far
+    static TPtrValue<AdditionalMap> FindAdditionalGroup(unsigned nGroupId);
 #endif  // !MS2_GMS2
 };
 #ifndef MS2_GMS2

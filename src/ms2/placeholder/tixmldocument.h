@@ -15,6 +15,23 @@ struct Unk_TiXmlDocumentNode   // = TiXmlNode
     Unk_TiXmlDocumentNode();
     Unk_TiXmlDocumentNode(int nType);
     virtual ~Unk_TiXmlDocumentNode();
+    // the virtual functions in the order of tinyxml.h, so that a table written through this view is the one of the real class
+    virtual void Print(FILE* pFile, int nDepth) const = 0;
+    virtual const char* Parse(const char* p, class TiXmlParsingData* pData, TiXmlEncoding nEncoding) = 0;
+    virtual const class TiXmlDocument* ToDocument() const { return 0; }
+    virtual const class TiXmlElement* ToElement() const { return 0; }
+    virtual const class TiXmlComment* ToComment() const { return 0; }
+    virtual const class TiXmlUnknown* ToUnknown() const { return 0; }
+    virtual const class TiXmlText* ToText() const { return 0; }
+    virtual const class TiXmlDeclaration* ToDeclaration() const { return 0; }
+    virtual class TiXmlDocument* ToDocument() { return 0; }
+    virtual class TiXmlElement* ToElement() { return 0; }
+    virtual class TiXmlComment* ToComment() { return 0; }
+    virtual class TiXmlUnknown* ToUnknown() { return 0; }
+    virtual class TiXmlText* ToText() { return 0; }
+    virtual class TiXmlDeclaration* ToDeclaration() { return 0; }
+    virtual class TiXmlNode* Clone() const = 0;
+    virtual bool Accept(class TiXmlVisitor* pVisitor) const = 0;
     void* m_08; void* m_10; void* m_18; void* m_20; void* m_28; void* m_30;
     void* m_38; void* m_40; void* m_48;
 };

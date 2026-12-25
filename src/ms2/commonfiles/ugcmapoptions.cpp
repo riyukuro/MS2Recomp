@@ -1062,3 +1062,10 @@ int GetBankSlotCount(int nItemId)
     return spBank->m_nSlotCount;
 }
 MS2_REPLACE(0x1408B6200, GetBankSlotCount, 237, 0x7FEBF024);
+
+#ifdef MS2_GMS2
+// Other units call these; the addresses keep them as functions.
+extern int (Cube::* const g_pfnKeepCubeLook)() = &Cube::FUN_1408b51d0;
+extern int (* const g_pfnKeepSummonsNpc)(MS2Ptr<CItemData>) = &FUN_1408b56c0;
+extern int (* const g_pfnKeepTriggerTool)(MS2Ptr<CItemData>) = &FUN_1408b58c0;
+#endif  // MS2_GMS2

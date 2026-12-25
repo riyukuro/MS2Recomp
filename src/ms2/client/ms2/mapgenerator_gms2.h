@@ -14,9 +14,27 @@
 // The settings of a run: name -> value, all text ("Seed", "Width", "Paint", ...; see MapGenerator::Generate).
 typedef ATL::CAtlMap<ATL::CAtlStringA, ATL::CAtlStringA> MapGenParams;
 
+float FUN_140718450(const CStringA& strText);                                   // text -> float
+unsigned int ParseUInt(const CStringA& strText);
+
 // Reads a setting; false when it is missing.
-bool GetMapGenParam(MapGenParams& params, const CStringA& strName, unsigned& nOut);
-bool GetMapGenParam(MapGenParams& params, const CStringA& strName, float& fOut);
+inline bool GetMapGenParam(MapGenParams& params, const CStringA& strName, unsigned& nOut)
+{
+    ATL::CAtlStringA strValue;
+    if (!params.Lookup((const char*)strName, strValue))
+        return false;
+    nOut = ParseUInt(CStringA(strValue));
+    return true;
+}
+
+inline bool GetMapGenParam(MapGenParams& params, const CStringA& strName, float& fOut)
+{
+    ATL::CAtlStringA strValue;
+    if (!params.Lookup((const char*)strName, strValue))
+        return false;
+    fOut = FUN_140718450(CStringA(strValue));
+    return true;
+}
 
 const float MAP_CUBE_SIZE = 150.0f;                         // edge of a cube in world units
 
@@ -26,7 +44,7 @@ inline float Rand01() { return rand() * (1.0f / RAND_MAX); }
 struct MapGenRange
 {
     MapGenRange() {}
-    MapGenRange(MapGenParams& params, CStringA strName, float fDefault);
+    MapGenRange(MapGenParams& params, const CStringA& strName, float fDefault);
     float Pick() const;                                     // a random number of the range
 
     float m_fMin;
@@ -42,7 +60,7 @@ struct CubeCell
 
     unsigned x, y, z;
 };
-MS2_CHECK_SIZE(CubeCell, 0xc);
+MS2_GMS2_CHECK_SIZE(CubeCell, 0xc);
 typedef ATL::CAtlArray<CubeCell> CubeCellArray;
 
 // The grid: n x n x h cells, 0 = empty, else an index into the block list of the painter. The middle of the grid is the origin of the map.
@@ -75,7 +93,7 @@ public:
     int* m_pCells;                                          // +0x18 [(z * n + y) * n + x]
     std::map<CubeCell, int> m_mapDug;                       // +0x20
 };
-MS2_CHECK_SIZE(CubeField, 0x30);
+MS2_GMS2_CHECK_SIZE(CubeField, 0x30);
 
 enum MapBlockType
 {
@@ -109,9 +127,8 @@ public:
     void ClearObjects(CubeField& field) const;
 
     ATL::CAtlArray<Block> m_blocks;                         // +0x08 [0] is empty, [1] the grey test cube
-    unsigned m_n20;                                         // +0x20 0, no reader found
 };
-MS2_CHECK_SIZE(MapPainter, 0x28);
+MS2_GMS2_CHECK_SIZE(MapPainter, 0x28);
 
 // All in the grey test cube: the theme of an import without "Paint".
 class GrayPainter : public MapPainter
@@ -167,7 +184,7 @@ public:
     virtual void PaintGround(CubeField& field, MapGenParams& params);
 };
 
-class IMapGenerator
+class __declspec(novtable) IMapGenerator
 {
 public:
     virtual int Generate(MapGenParams& params) = 0;
@@ -206,23 +223,30 @@ public:
     };
     typedef ATL::CAtlArray<Pending> PendingArray;
 
+    // Puts the blocks into the order of placing; std::sort compares with a copy of it.
+    struct BlockSorter
+    {
+        void Sort(PendingArray& blocks, int nSort);
+        bool operator()(const Pending* pA, const Pending* pB) const { return m_pKeys->find(pA)->second < m_pKeys->find(pB)->second; }
+
+        std::map<const Pending*, int>* m_pKeys;
+    };
+
 private:
     static MapPainter* CreatePainter(MapGenParams& params);
     static void InitField(CubeField& field, MapGenParams& params);
     void Paint(MapGenParams& params, bool& bChanged);
     void Import(MapGenParams& params);
     bool MakeCraters(unsigned nCount, const MapGenRange& radius);
-    static bool IsCellInSphere(const CubeField& field, unsigned x, unsigned y, unsigned z, const efd::Point3& center, float fRadius);
+    bool IsCellInSphere(const efd::Point3& center, float fRadius, int x, int y, int z) const;
     void Erode(unsigned nTimes);
     void ErodeOnce();
     void HollowOut();
     void ShowBlocks(int nSort, unsigned nBlocksPerSecond);
-    static void SortBlocks(PendingArray& blocks, int nSort);
     int PlaceBlocks(const PendingArray& blocks, unsigned nFrom, int nCount);
     void Clear();
 
     ATL::CAtlArray<Placed> m_placed;                        // +0x08
-    unsigned m_n20;                                         // +0x20 0, no reader found
     CubeField m_field;                                      // +0x28
     PendingArray m_blocks;                                  // +0x58 the blocks of the map in the order of placing
     unsigned m_nDone;                                       // +0x78 how many of m_blocks stand
@@ -230,5 +254,5 @@ private:
     MapPainter* m_pPainter;                                 // +0x80
     CStringA m_strBlockPath;                                // +0x88 file of the last export
 };
-MS2_CHECK_SIZE(MapGenerator, 0x90);
+MS2_GMS2_CHECK_SIZE(MapGenerator, 0x90);
 #endif  // MS2_GMS2

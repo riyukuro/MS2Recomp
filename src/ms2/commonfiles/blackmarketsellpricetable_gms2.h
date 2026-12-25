@@ -18,7 +18,7 @@ typedef ATL::CRBMap<eItemRank, __int64> BlackMarketRankPriceMap;
 class CBlackMarketSellMaxPriceSlotCode : public CPtred
 {
 public:
-    CBlackMarketSellMaxPriceSlotCode() { m_prices.RemoveAll(); m_nSlotCode = -1; }
+    CBlackMarketSellMaxPriceSlotCode() { m_nSlotCode = -1; m_prices.RemoveAll(); }
     __int64 GetPrice(const eItemRank& eRank)
     {
         __int64 nPrice = 0;
@@ -37,7 +37,7 @@ MS2_GMS2_CHECK_SIZE(CBlackMarketSellMaxPriceSlotCode, 0x50);
 class CBlackMarketSellMaxPriceItem : public CPtred
 {
 public:
-    CBlackMarketSellMaxPriceItem() { m_prices.RemoveAll(); m_nItemId = 0; }
+    CBlackMarketSellMaxPriceItem() { m_nItemId = 0; m_prices.RemoveAll(); }
     __int64 GetPrice(const eItemRank& eRank)
     {
         __int64 nPrice = 0;

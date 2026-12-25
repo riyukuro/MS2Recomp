@@ -3,7 +3,9 @@
 // MS2-RANGE: 0x141935200-0x141935f20 .text$mn
 // MS2-PIN: ??1UIGambleDialog@@UEAA@XZ 0x141935d40
 // MS2-PIN: ??_GUIGambleDialog@@UEAAPEAXI@Z 0x141935db0
+#ifndef MS2_GMS2
 #define MS2_UISWFENTITY_VF15_RET
+#endif  // !MS2_GMS2
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\uigambledialog.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "uigambledialog.h"
@@ -122,7 +124,11 @@ void UIGambleDialog::vfunc_43()
 }
 
 // @0x1419354d0
+#ifndef MS2_GMS2
 UISwfEntity* UIGambleDialog::vfunc_15() { return this; }
+#else   // MS2_GMS2
+void UIGambleDialog::vfunc_15() {}
+#endif  // !MS2_GMS2
 
 // @0x1419354f0
 void UIGambleDialog::vfunc_79(void* pPacket)

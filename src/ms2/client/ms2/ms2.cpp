@@ -1243,7 +1243,9 @@ efd::AsyncResult MS2::OnShutdown()
         delete m_pSurfaceCreator;
         m_pSurfaceCreator = 0;
     }
+#ifndef MS2_GMS2
     RemoveLogDestinations();
+#endif  // !MS2_GMS2
     return eResult;
 }
 MS2_REPLACE_METHOD(0x14148F1C0, MS2, OnShutdown, 264, 0x260E0DAC);
@@ -2486,8 +2488,8 @@ BOOL CGameApp::InitInstance()
     GetClientPlatform()->vfunc_29();
     GetClientPlatform()->vfunc_15();
     GetClientPlatform()->vfunc_51();
-    CDebugConsole::DestroyInstance();
 #ifndef MS2_GMS2
+    CDebugConsole::DestroyInstance();
     DestroyClientLogManager();
 #endif  // !MS2_GMS2
     GetClientPlatform()->vfunc_69();
@@ -2845,7 +2847,9 @@ template class Unk_SingletonCreator<CUserEventManager>;
 template class Unk_SingletonCreator<CUserMaidManager>;
 template class Unk_SingletonCreator<CVIPTable>;
 template class Unk_SingletonCreator<CameraMgr>;
+#ifndef MS2_GMS2
 template class Unk_SingletonCreator<ClientLogManager>;
+#endif  // !MS2_GMS2
 template class Unk_SingletonCreator<CommonEffectDummy>;
 template class Unk_SingletonCreator<CommonResource>;
 template class Unk_SingletonCreator<CommonString>;
@@ -2880,10 +2884,14 @@ template class Unk_SingletonCreator<PacketHandlerManager>;
 template class Unk_SingletonCreator<PaybackManagerClient>;
 template class Unk_SingletonCreator<PaybackTable>;
 template class Unk_SingletonCreator<QuestDataTable>;
+#ifndef MS2_GMS2
 template class Unk_SingletonCreator<RecodeMgr>;
+#endif  // !MS2_GMS2
 template class Unk_SingletonCreator<RewardContentsTable>;
 template class Unk_SingletonCreator<SetItemTable>;
+#ifndef MS2_GMS2
 template class Unk_SingletonCreator<SkillDataTableCli>;
+#endif  // !MS2_GMS2
 template class Unk_SingletonCreator<SoundPropertyMgr>;
 template class Unk_SingletonCreator<StanceTable>;
 template class Unk_SingletonCreator<StateEffectMgr>;

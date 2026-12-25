@@ -9,6 +9,7 @@
 #include <string>
 #include "ms2/client/ms2/uiupperhuddialog.h"
 #include "ms2/commonfiles/itemgift.h"
+#include "ms2_gms2_layout.h"
 
 class ASLoader;
 class ASUIComponent;
@@ -31,7 +32,7 @@ public:
     int m_nRarity;                                              // +0x1c
     __int64 m_nCount;                                           // +0x20
 };
-MS2_CHECK_SIZE(CProductItem, 0x28);
+MS2_GMS2_CHECK_SIZE(CProductItem, 0x28);
 
 class CProduct : public CPtred
 {
@@ -44,7 +45,7 @@ public:
     bool m_bPrepaid;                                            // +0x34 the buyer is told about the meso market's limits
     MS2Ptr<CProductItem> m_spItem;                              // +0x38
 };
-MS2_CHECK_SIZE(CProduct, 0x48);
+MS2_GMS2_CHECK_SIZE(CProduct, 0x48);
 
 // One of the two banners of the window.
 class CBanner : public CPtred
@@ -56,7 +57,7 @@ public:
     CString m_strType;                                          // +0x28
     CString m_strValue;                                         // +0x30
 };
-MS2_CHECK_SIZE(CBanner, 0x38);
+MS2_GMS2_CHECK_SIZE(CBanner, 0x38);
 
 class UICheckoutDialog : public UIDialog
 {
@@ -94,10 +95,7 @@ private:
     bool m_bBalanceAsked;                                       // +0x190
     BannerMap m_banners;                                        // +0x198 "left" / "right"
 };
-MS2_CHECK_SIZE(UICheckoutDialog, 0x1e0);
-MS2_CHECK_OFFSET(UICheckoutDialog, m_products, 0x170);
-MS2_CHECK_OFFSET(UICheckoutDialog, m_nCash, 0x180);
-MS2_CHECK_OFFSET(UICheckoutDialog, m_banners, 0x198);
+MS2_GMS2_CHECK_SIZE(UICheckoutDialog, 0x1e0);
 
 class UICheckoutWebDialog : public UIWebBrowserBase
 {
@@ -135,9 +133,12 @@ private:
     CString m_strPayUrl;                                        // +0x1b8 the page, later the last one seen
     bool m_bSuccess;                                            // +0x1c0 the success page was seen, not reported yet
 };
-MS2_CHECK_SIZE(UICheckoutWebDialog, 0x1c8);
-MS2_CHECK_OFFSET(UICheckoutWebDialog, m_nDialogWidth, 0x190);
-MS2_CHECK_OFFSET(UICheckoutWebDialog, m_strPayUrl, 0x1b8);
+MS2_GMS2_CHECK_SIZE(UICheckoutWebDialog, 0x1c8);
 }
+MS2_GMS2_CHECK_PRIVATE(NexonArena::UICheckoutDialog, m_products, 0x170);
+MS2_GMS2_CHECK_PRIVATE(NexonArena::UICheckoutDialog, m_nCash, 0x180);
+MS2_GMS2_CHECK_PRIVATE(NexonArena::UICheckoutDialog, m_banners, 0x198);
+MS2_GMS2_CHECK_PRIVATE(NexonArena::UICheckoutWebDialog, m_nDialogWidth, 0x190);
+MS2_GMS2_CHECK_PRIVATE(NexonArena::UICheckoutWebDialog, m_strPayUrl, 0x1b8);
 
 #endif  // MS2_GMS2

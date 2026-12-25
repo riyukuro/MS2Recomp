@@ -8,24 +8,17 @@
 #include "ms2/commonfiles/skilloverlapcompare.h"
 #include "ms2/commonfiles/featuremanager.h"
 #include "ms2/placeholder/cxmldata.h"
+#include "ms2/client/ms2/uinametag_gos.h"               // s_gosNames, the names of the actor states in the xml files
 
 const char* FUN_140499500(TiXmlElement* pElem, const char* pszName);    // the raw attribute text or 0
 int FUN_14049cd10(TiXmlElement* pElem, const char* pszName, int& nOut);
 
-// The names of the actor states in the xml files.
-struct ActorStateName
-{
-    const char* m_pszName;
-    int m_nState;
-};
-extern ActorStateName g_aActorStateNames[0x47];
-
 inline int ParseActorState(const CString& str)
 {
-    for (int i = 0; i < _countof(g_aActorStateNames); i++)
+    for (int i = 0; i < _countof(s_gosNames); i++)
     {
-        if (str == g_aActorStateNames[i].m_pszName)
-            return g_aActorStateNames[i].m_nState;
+        if (str == s_gosNames[i].first)
+            return s_gosNames[i].second;
     }
     return 0;
 }
@@ -36,6 +29,9 @@ __forceinline void CopyArray(ATL::CAtlArray<unsigned>& arr, const ATL::CAtlArray
         AtlThrow(E_OUTOFMEMORY);
     ATL::CElementTraits<unsigned>::CopyElements(arr.GetData(), other.GetData(), other.GetCount());
 }
+
+// The split of a list of numbers with the inner function expanded; the inner function has a copy of its own at 0x1401d3fe0.
+// @gms 0x1401d3ef0 ??$XmlSplit@V?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV?$CAtlArray@IV?$CElementTraits@I@ATL@@@1@PEBD@Z
 
 // @gms 0x14045ca60 ??0ToolTip@skill@@QEAA@XZ
 skill::ToolTip::ToolTip()

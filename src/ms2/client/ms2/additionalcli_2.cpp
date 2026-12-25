@@ -1116,12 +1116,12 @@ void AdditionalCliList::CollectInvokeEffectStats(StatMap& skills, StatMap& effec
             {
                 if (FUN_14081d8a0(nType) == 0)
                     continue;
-                std::set<unsigned>* pGroup =
-                    reinterpret_cast<Unk_AclSkillTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetGroupSkills(pLevel->m_invokeEffect.m_nSkillGroupID);
-                if (!pGroup)
+                TPtrValue<SkillDataTable::SkillMap> spGroup = SkillDataTable::FindGroup(pLevel->m_invokeEffect.m_nSkillGroupID);
+                if (!spGroup)
                     continue;
-                for (unsigned nId : *pGroup)
+                for (POSITION posId = spGroup->GetStartPosition(); posId != 0; spGroup->GetNext(posId))
                 {
+                    unsigned nId = spGroup->GetKeyAt(posId);
                     MS2Ptr<SAInvokeEffectStat> spStat(0);
                     if (!skills.Lookup(nId, spStat))
                     {
@@ -1135,12 +1135,12 @@ void AdditionalCliList::CollectInvokeEffectStats(StatMap& skills, StatMap& effec
             {
                 if (FUN_14081d8e0(nType) == 0)
                     continue;
-                const std::set<unsigned>* pGroup =
-                    TSingleton<SkillDataTableCli>::GetInstance()->GetAdditionalGroup(pLevel->m_invokeEffect.m_nEffectGroupID);
-                if (!pGroup)
+                TPtrValue<SkillDataTableCli::AdditionalMap> spGroup = SkillDataTableCli::FindAdditionalGroup(pLevel->m_invokeEffect.m_nEffectGroupID);
+                if (!spGroup)
                     continue;
-                for (unsigned nId : *pGroup)
+                for (POSITION posId = spGroup->GetStartPosition(); posId != 0; spGroup->GetNext(posId))
                 {
+                    unsigned nId = spGroup->GetKeyAt(posId);
                     MS2Ptr<SAInvokeEffectStat> spStat(0);
                     if (!effects.Lookup(nId, spStat))
                     {
@@ -1441,13 +1441,14 @@ void AdditionalCliList::FUN_140972a00()
             m_status.m_fResEvpR += kLevel.m_status.m_fResEvpR * static_cast<float>(sp->m_nOverlapCount);
             m_status.m_fResPenR += kLevel.m_status.m_fResPenR * static_cast<float>(sp->m_nOverlapCount);
             m_status.m_fResAspR += kLevel.m_status.m_fResAspR * static_cast<float>(sp->m_nOverlapCount);
-            for (std::map<unsigned, unsigned short>::iterator it = pLevel->m_mapUpgradeSkillLevel.begin(),
-                                                              itEnd = pLevel->m_mapUpgradeSkillLevel.end();
-                 it != itEnd; ++it)
-            {
-                std::pair<unsigned, unsigned short> kv = *it;
-                m_mapUpgradeSkillLevel[kv.first] += pLevel->m_mapUpgradeSkillLevel[kv.first];
-            }
+        }
+        // not behind the test above, which is always true for a switched-on effect with data
+        for (std::map<unsigned, unsigned short>::iterator it = pLevel->m_mapUpgradeSkillLevel.begin(),
+                                                          itEnd = pLevel->m_mapUpgradeSkillLevel.end();
+             it != itEnd; ++it)
+        {
+            std::pair<unsigned, unsigned short> kv = *it;
+            m_mapUpgradeSkillLevel[kv.first] += pLevel->m_mapUpgradeSkillLevel[kv.first];
         }
     }
     m_bDirty = 0;

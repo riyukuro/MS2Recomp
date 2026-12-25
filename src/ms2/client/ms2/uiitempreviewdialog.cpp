@@ -44,7 +44,19 @@ public:
 };
 class AvatarPC;
 class GameObject;
+#ifndef MS2_GMS2
 template <> AvatarPC* efd::DynamicCast<AvatarPC, GameObject>(GameObject* Source);   // C3: was FUN_140a535c0
+#else   // MS2_GMS2
+namespace efd {
+template <> __forceinline AvatarPC* DynamicCast<AvatarPC, GameObject>(GameObject* p)
+{
+    void* pValue = 0;
+    if (p != 0 && p->TypeCast(0x6200044, &pValue))
+        return (AvatarPC*)pValue;
+    return 0;
+}
+}
+#endif  // !MS2_GMS2
 
 // The preview service (singleton 0x1409bb9e0): the item shown on the preview avatar.
 class Unk_IpPreview : public ItemPreviewMgr

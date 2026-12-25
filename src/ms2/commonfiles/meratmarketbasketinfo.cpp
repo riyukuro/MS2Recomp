@@ -217,6 +217,16 @@ std::string g_strLocaleDir2("kr/" /*GMS2 "en/"*/);
 
 // ---- CMeratMarketBasketInfo ------------------------------------------------------------------------------------------
 
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+template <> __forceinline MS2Ptr<CMeratMarketPremiumProduct>& MS2Ptr<CMeratMarketPremiumProduct>::operator=(const MS2Ptr<CMeratMarketPremiumProduct>& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+#endif  // !MS2_GMS2
 // @0x14069c3e0
 int FUN_14069c3e0(int nType)
 {

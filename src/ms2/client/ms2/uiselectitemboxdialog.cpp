@@ -42,12 +42,13 @@ static egf::EntityID s_dat_143acbc50(0);                                        
 #ifndef MS2_GMS2
 class UISelectSuperWorldChatDialog { public: MS2Ptr<ASMultiSelectTileCacheList> FUN_140e8d030(const CString& strName, MS2Ptr<ASMultiSelectTileCacheList>& out); };   // C3: the tile-list binder (0x140e8d030, uisidepopuptalk_2.cpp)
 #else   // MS2_GMS2
-class UISelectSuperWorldChatDialog
+class UISelectSuperWorldChatDialog : public UISwfEntity
 {
 public:
     __forceinline MS2Ptr<ASMultiSelectTileCacheList> FUN_140e8d030(const CString& strName, MS2Ptr<ASMultiSelectTileCacheList>& out)
     {
-        out = reinterpret_cast<UISwfEntity*>(this)->template GetChild<ASMultiSelectTileCacheList>(strName);
+        AScript* pRoot = m_30.get();
+        out = pRoot == 0 ? MS2Ptr<ASMultiSelectTileCacheList>() : pRoot->FUN_140e159f0<ASMultiSelectTileCacheList>(strName);
         return out;
     }
 };

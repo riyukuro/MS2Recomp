@@ -26,6 +26,10 @@ template <class A, class B> CStringW FUN_14028dee0(int nId, const A& a, const B&
 CString FUN_141028be0(__int64 nCharId, const CString& strKey, int nFlag, CString strEmpty);   // the profile image key
 CStringW FUN_14016a730(const char* psz, int nCodePage);
 
+#ifdef MS2_GMS2
+long CMsgBoxData::s_nLastId = 1;             // 0x14206bbc8, the box ids
+#endif  // MS2_GMS2
+
 // @0x141a00db0
 CMsgBoxData::CMsgBoxData(int nType)
     : m_18(0),

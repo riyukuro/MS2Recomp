@@ -33,8 +33,8 @@ public:
     int m_nQuickSlotPriority;                           // +0x34
     int m_nSubJob;                                      // +0x38
 };
-MS2_CHECK_SIZE(JobSkill, 0x40);
-MS2_CHECK_OFFSET(JobSkill, m_nQuickSlotPriority, 0x34);
+MS2_GMS2_CHECK_SIZE(JobSkill, 0x40);
+MS2_GMS2_CHECK_OFFSET(JobSkill, m_nQuickSlotPriority, 0x34);
 
 typedef MS2Ptr<JobSkill> JobSkillPtr;
 typedef ATL::CAtlList<JobSkillPtr> JobSkillList;
@@ -82,8 +82,8 @@ public:
     JobDataPtr m_spData;                                // +0x48
     SkillMap m_skills[SKILL_TYPES];                     // +0x58
 };
-MS2_CHECK_SIZE(CJobClass, 0x178);
-MS2_CHECK_OFFSET(CJobClass, m_skills, 0x58);
+MS2_GMS2_CHECK_SIZE(CJobClass, 0x178);
+MS2_GMS2_CHECK_OFFSET(CJobClass, m_skills, 0x58);
 
 typedef MS2Ptr<CJobClass> JobClassPtr;
 
@@ -129,6 +129,6 @@ public:
     int m_nTotalPoint;                                  // +0xb0
     int m_nRank;                                        // +0xb4 the sub job
 };
-MS2_CHECK_SIZE(JobSystem, 0xb8);
-MS2_CHECK_OFFSET(JobSystem, m_classes, 0x38);
-MS2_CHECK_OFFSET(JobSystem, m_usedPoints, 0x68);
+MS2_GMS2_CHECK_SIZE(JobSystem, 0xb8);
+MS2_GMS2_CHECK_OFFSET(JobSystem, m_classes, 0x38);
+MS2_GMS2_CHECK_OFFSET(JobSystem, m_usedPoints, 0x68);

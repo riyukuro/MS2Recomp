@@ -21,7 +21,7 @@ public:
     bool m_bEnemyRescuable;                                 // +0x20 "enermyRescuable" (spelled so in the table)
     float m_fRescueeFillHp;                                 // +0x24 "rescueeFillHpPercent" / 100
 };
-MS2_CHECK_SIZE(CGroggyData, 0x28);
+MS2_GMS2_CHECK_SIZE(CGroggyData, 0x28);
 typedef ATL::CRBMap<unsigned int, MS2Ptr<CGroggyData> > GroggyDataMap;
 
 void LoadGroggyData();

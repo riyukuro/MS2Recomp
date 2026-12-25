@@ -178,7 +178,7 @@ void* GetMachineIDManager();   // C3: was GetMachineIDManager
 int GetLanguage();
 int GetRegion();                                            // the language / region id
 CString GetRegionCode(int nRegion);
-CString FUN_140652030(int n);
+CString FUN_140652030 /*GMS2 FUN_1406522f0*/(int n);
 void FUN_140710590(COutPacket& packet);                         // send the packet
 
 // The reply of the enter-game packet (opcode 10); defined in networkservice.cpp (ctor 0x141540de0, dtor 0x141541170).
@@ -596,13 +596,15 @@ void UIServerListDialog::OnSelectServer(CStringW strServer)
     }
 }
 #else   // MS2_GMS2
-// The global client shows no channel list: picking another server takes the first channel with free places.
+// The global client shows no channel list. Picking a server, also the chosen one again, picks the channel too: the present one while it has
+// free places (1 after a change of the server), else the first with free places.
 __declspec(noinline) void UIServerListDialog::OnSelectServer(CStringW strServer)
 {
     if (ATL::CRBMap<CStringW, MS2Ptr<CMultiServer> >::CPair* pPair = m_servers.Lookup(strServer)) {
         CMultiServer* pServer = pPair->m_value.get();
-        if (pServer != 0 && m_strServer != strServer) {
-            m_nChannel = 1;
+        if (pServer != 0) {
+            if (m_strServer != strServer)
+                m_nChannel = 1;
             m_strServer = strServer;
             int nOne = 1;
             m_nServerId = std::max<int>(pServer->m_nId, nOne);
@@ -645,7 +647,7 @@ void UIServerListDialog::SendLoginRequest(void* pPacket)
         reinterpret_cast<Unk_MachineId*>(&request.m_machineId)->Assign(reinterpret_cast<const Unk_MachineId*>(reinterpret_cast<CMachineIDManager*>(GetMachineIDManager())->GetID()));
         request.m_n2c = reinterpret_cast<CMachineIDManager*>(GetMachineIDManager())->GetValue();
         request.m_n30 = DAT_143ab2858;
-        request.m_strRegion = FUN_140652030(GetLanguage());
+        request.m_strRegion = FUN_140652030 /*GMS2 FUN_1406522f0*/(GetLanguage());
 #ifndef MS2_GMS2
         if (reinterpret_cast<Unk_SlOptions*>(TSingleton<CGameOption>::GetInstance()->FUN_140cfd260())->m_bLocaledName == 1)
             request.m_strId = DAT_143ab29d8 + GetRegionCode(GetRegion());

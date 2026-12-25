@@ -153,13 +153,10 @@ inline void CLogString::Log(unsigned __int64 account,unsigned __int64 character,
 }
 #endif
 #ifndef MS2_GMS2_SKIP_CLogString__FUN_1406535b0
-extern bool g_logLoadingError;
+// the client shows no message box for a table error
 inline void CLogString::FUN_1406535b0(unsigned __int64 a,unsigned __int64 c,int category,const wchar_t* format,const fmt::ArgList& args)
 {
     Log(a,c,1,category,format,args);
-    if(m_loadingError && g_logLoadingError) if(FUN_140654910()) {
-        MessageBoxW(0,StringFormat(format,args),L"Loading Error",0); g_logLoadingError=false;
-    }
 }
 #endif
 #endif  // MS2_GMS2

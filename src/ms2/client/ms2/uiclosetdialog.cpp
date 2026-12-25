@@ -188,7 +188,27 @@ extern const Unk_ClEquipSlotEntry DAT_142d34e50[];
 inline EquipSlotType GetEquipSlotGroup(__int64 nSlot) { return DAT_142d34e50[nSlot].m_eGroup; }   // 0x140be4750
 #else   // MS2_GMS2
 struct Unk_ClEquipSlotEntry { int m_nId; const char* m_szCode; const char* m_szName; int m_bBeauty; };
-extern const Unk_ClEquipSlotEntry g_equipSlotNames[];
+extern const Unk_ClEquipSlotEntry g_equipSlotNames[18] =   // 0x1418a49e0, by slot: code, name, belongs to the looks
+{
+    { 0, "HR", "Hair", 1 },
+    { 1, "FA", "Face", 1 },
+    { 2, "FD", "FaceDeco", 1 },
+    { 3, "LH", "LeftHand", 0 },
+    { 4, "RH", "RightHand", 0 },
+    { 5, "CP", "Cap", 0 },
+    { 6, "MT", "Mantle", 0 },
+    { 7, "CL", "Clothes", 0 },
+    { 8, "PA", "Pants", 0 },
+    { 9, "GL", "Gloves", 0 },
+    { 10, "SH", "Shoes", 0 },
+    { 11, "FH", "ForeHead", 0 },
+    { 12, "EY", "EyeAccessory", 0 },
+    { 13, "EA", "EarAccessory", 0 },
+    { 14, "PD", "Pendant", 0 },
+    { 15, "RI", "Ring", 0 },
+    { 16, "BE", "Belt", 0 },
+    { 17, "ER", "ER", 1 },
+};
 __forceinline CString GetEquipSlotGroup(unsigned nSlot) { return CString(g_equipSlotNames[nSlot].m_szCode); }
 #endif  // !MS2_GMS2
 

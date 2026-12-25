@@ -319,9 +319,9 @@ CString FUN_141827280(const char* pszFormat, const unsigned long long& nIndex, c
 // @0x141821bf0
 void DeleteBlockProperties(CString strModelFilter, CString strDeleteProps)
 {
+#ifndef MS2_GMS2
     ((class CDebugConsole*)(class Unk_ExportLog*)(((class Unk_ExportLog*)CDebugConsole::GetInstance())))->OpenConsole();
     ((class CDebugConsole*)(class Unk_ExportLog*)(((class Unk_ExportLog*)CDebugConsole::GetInstance())))->SetFileLog(1);
-#ifndef MS2_GMS2
     CDebugConsole::GetInstance()->Print("Export FieldMetaTable");
     CDebugConsole::GetInstance()->Print("Read Model....");
 #endif  // !MS2_GMS2
@@ -420,7 +420,9 @@ void DeleteBlockProperties(CString strModelFilter, CString strDeleteProps)
         }
     }
     MessageBoxA(NULL, "Complete!", "", 0);
+#ifndef MS2_GMS2
     ((class CDebugConsole*)(class Unk_ExportLog*)(((class Unk_ExportLog*)CDebugConsole::GetInstance())))->CloseConsole();
+#endif  // !MS2_GMS2
 }
 
 // index of the first string equal to str in the array, -1 if absent
@@ -612,7 +614,9 @@ bool ExportSoundDataTable(bool bMessageBox)
         strResult.Format("saved [%s]", (const char*)strPath);
     else
         strResult.Format("failed to save [%s]", (const char*)strPath);
+#ifndef MS2_GMS2
     CDebugConsole::GetInstance()->Print(strResult);
+#endif  // !MS2_GMS2
     if (bMessageBox)
         AfxMessageBox(strResult, 0, 0);
     return bOk;
@@ -692,8 +696,8 @@ CString FUN_141827280(const char* pszFormat, const unsigned long long& nIndex, c
 bool ExportFieldMetaTable(bool bLog)
 {
     if (bLog) {
-        ((class CDebugConsole*)(class Unk_ExportLog*)(((class Unk_ExportLog*)CDebugConsole::GetInstance())))->OpenConsole();
 #ifndef MS2_GMS2
+        ((class CDebugConsole*)(class Unk_ExportLog*)(((class Unk_ExportLog*)CDebugConsole::GetInstance())))->OpenConsole();
         CDebugConsole::GetInstance()->Print("Export FieldMetaTable");
         CDebugConsole::GetInstance()->Print("Read Model....");
 #endif  // !MS2_GMS2
@@ -703,8 +707,10 @@ bool ExportFieldMetaTable(bool bLog)
         MessageBoxA(NULL, "Fail to initialize Model Manager.", "Error", 0);
         return false;
     }
+#ifndef MS2_GMS2
     if (bLog)
         CDebugConsole::GetInstance()->Print("Read Model Complete");
+#endif  // !MS2_GMS2
 
     std::vector<MS2Ptr<CFieldData> > blocks;
     CFieldData::LoadFieldData();
@@ -907,8 +913,10 @@ bool ExportFieldMetaTable(bool bLog)
         }
     }
 
+#ifndef MS2_GMS2
     if (bLog)
         CDebugConsole::GetInstance()->Print("Parse GameEvent NpcSpwan");
+#endif  // !MS2_GMS2
     {
         CString strGameEvent = GetXmlPath("Table/Server", "GameEvent.xml");
         TiXmlDocument docGame;
@@ -948,8 +956,10 @@ bool ExportFieldMetaTable(bool bLog)
         return false;
     }
 
+#ifndef MS2_GMS2
     if (bLog)
         CDebugConsole::GetInstance()->Print("Write FieldMetaTable");
+#endif  // !MS2_GMS2
     TiXmlDocument docOut;
     TiXmlDeclaration decl("1.0", "utf-8", "");
     ((class TiXmlNode*)(void*)(&docOut))->InsertEndChild(decl);
@@ -1065,14 +1075,18 @@ bool ExportFieldMetaTable(bool bLog)
         elemRoot.InsertEndChild(elemLiftable);
     }
 
+#ifndef MS2_GMS2
     if (bLog)
         CDebugConsole::GetInstance()->Print("Write FieldMetaTable Complete.");
+#endif  // !MS2_GMS2
     ((class TiXmlNode*)(void*)(&docOut))->InsertEndChild(elemRoot);
     CString strOut = Unk_SocketFormat("./Data/Xml/Table/{0}/FieldMetaData.xml", static_cast<const CString&>(static_cast<CFeatureManager*>(((void*)FUN_140166410()))->GetLocaleName()));
     if (!docOut.SaveFile(strOut))
         return false;
+#ifndef MS2_GMS2
     if (bLog && ((class Unk_ExportLog*)CDebugConsole::GetInstance()) != NULL)
         ((class CDebugConsole*)(class Unk_ExportLog*)(((class Unk_ExportLog*)CDebugConsole::GetInstance())))->CloseConsole();
+#endif  // !MS2_GMS2
     if (bLog) {
         CString strDone;
         strDone.Format("Complete!\n : %s", (const char*)strOut);

@@ -170,6 +170,13 @@ public:
 public:
     void SetMode(int, int);   // C3: was free SetMode
 };
+
+#ifdef MS2_GMS2
+inline void CameraMgr::SetPendingMode(int nMode)
+{
+    *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0xb4) = nMode;  // the mode to change to
+}
+#endif  // MS2_GMS2
 float Cos(float f);
 float Sin(float f);
 

@@ -91,7 +91,19 @@ inline MS2Ptr<ASMovieClip> UIItemTreasureMapDialog::FUN_140c57ce0(const CString&
 static CString s_sndOpen = "LulluOpenBox_Open";
 static CString s_sndSpecial = "LulluOpenBox_SpecialItem_Get";
 static CString s_snd10 = "LulluOpenBox_10Items_Open";
+#ifndef MS2_GMS2
 class UIItemPetBoxDialog { public: MS2Ptr<ASCheckBox> BindCheckBox(const CString& strName, MS2Ptr<ASCheckBox>& out); };   // C3: the check-box binder (0x140e52700, uiitempetboxdialog.cpp)
+#else   // MS2_GMS2
+class UIItemPetBoxDialog
+{
+public:
+    __forceinline MS2Ptr<ASCheckBox> BindCheckBox(const CString& strName, MS2Ptr<ASCheckBox>& out)
+    {
+        out = reinterpret_cast<UISwfEntity*>(this)->template GetChild<ASCheckBox>(strName);
+        return out;
+    }
+};
+#endif  // !MS2_GMS2
 // ---- local stand-ins for classes whose units are not recovered yet ----
 class CMsgBoxData : public CPtred
 {

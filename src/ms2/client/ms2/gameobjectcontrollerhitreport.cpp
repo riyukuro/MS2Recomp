@@ -10,7 +10,7 @@
 // The null entity id is the first static of the unit (exe: first .text$di entry), i.e. it comes before the statics
 // the engine headers below define; its type is the game's egf::EntityID (8 bytes, ctor from a 64-bit id).
 #include <egf/EntityID.h>   // B22: was class Unk_BuddyHandle (ctor 0x1401cd100 = egf::EntityID(efd::UInt64))
-static egf::EntityID s_nullEntityId(0);
+static /*GMS2 extern*/ egf::EntityID s_nullEntityId(0);
 
 #include "gameobjectcontrollerhitreport.h"
 #include <egf/Entity.h>
@@ -36,7 +36,11 @@ static Unk_1402a9d70 s_condition2(17, 0.75f, 0.25f, 2.25f, 10);
 
 // @0x140cfad00
 GameObjectControllerHitReport::GameObjectControllerHitReport()
+#ifndef MS2_GMS2
     : NxUserControllerHitReport(), m_normal(0.0f), m_entity(0), m_pOther(0), m_p28(0), m_bHit(0)
+#else   // MS2_GMS2
+    : NxUserControllerHitReport(), m_normal(0.0f), m_id(s_nullEntityId), m_entity(0), m_pOther(0), m_p28(0), m_bHit(0)
+#endif  // !MS2_GMS2
 {
 }
 
@@ -134,7 +138,7 @@ void GameObjectControllerHitReport::SetEntity(Unk_Entity* pEntity)
     m_entity = (egf::Entity*)pEntity;
 
 #ifdef MS2_GMS2
-    m_id = m_entity == 0 ? s_nullEntityId : m_entity->GetEntityID();
+    m_id = pEntity == 0 ? s_nullEntityId : ((egf::Entity*)pEntity)->GetEntityID();
 #endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140CFB020, GameObjectControllerHitReport, SetEntity, 41, 0x04B44E2C);

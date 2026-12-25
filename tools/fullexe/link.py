@@ -14,7 +14,7 @@
   --force-multiple  link with /force:multiple (a duplicate definition keeps the first instead of failing: LNK2005);
                off by default since TAG 17, whose links had no duplicate
   Always: the asm objs and libs of asm.py (<OUT>/asm/*.obj, *.lib: hookglue.lib's ms2::hook::Register) and the SDK
-  data libs (dinput8; the DirectX SDK's dxguid).
+  data libs (dinput8; uuid; the DirectX SDK's dxguid).
   --max-held   wait until at most N heavy slots are held before taking one (default slots - 2: leave the gates a free slot);
                meanwhile work/locks/heavy.drain holds new heavy_lock acquirers off (tools/heavy_lock.py)
 Outputs: <OUT>/link<TAG>.rsp, link<TAG>.log, fullexe<TAG>.exe/.map (TAG: FULLEXE_TAG)."""
@@ -29,11 +29,11 @@ import heavy_lock  # noqa: E402
 NODEFAULT = ("D3DX9.lib", "D3DX10.lib", "D3DX11.lib", "D3DCompiler.lib", "NiDX9Renderer.lib")
 # Windows SDK libs for what the generated import libs lack (exports the exe never imported)
 SDK_LIBS = ("kernel32", "user32", "ws2_32", "shlwapi", "oleaut32", "shell32", "dsound")
-# static data the objs need in every link: dinput8's c_dfDI* data formats; the DirectX SDK's dxguid (a superset of the
+# static data the objs need in every link: dinput8's c_dfDI* data formats; uuid's Text Services ids; the DirectX SDK's dxguid (a superset of the
 # Windows SDK one: the D3DX IIDs, IID_ID3DXEffect ...)
 SDK_UM = os.path.join(ms2paths.THIRD_PARTY, "msvc", "Windows Kits", "10", "Lib", ms2paths.WINSDK_VERSION, "um", "x64")
 LEGACY_STDIO = os.path.join(ms2paths.THIRD_PARTY, "msvc", "VC", "Tools", "MSVC", ms2paths.TOOLSET, "lib", "x64", "legacy_stdio_definitions.lib")
-DATA_LIBS = (os.path.join(SDK_UM, "dinput8.lib"), os.path.join(ms2paths.THIRD_PARTY, "dxsdk", "DXSDK", "Lib", "x64", "dxguid.lib"))
+DATA_LIBS = (os.path.join(SDK_UM, "dinput8.lib"), os.path.join(SDK_UM, "uuid.lib"), os.path.join(ms2paths.THIRD_PARTY, "dxsdk", "DXSDK", "Lib", "x64", "dxguid.lib"))
 
 
 def toolset_objs(objs):

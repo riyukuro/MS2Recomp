@@ -861,7 +861,11 @@ static void Unk_RsDeviceLostHook(bool bDeviceOk)
                 s_deviceLostNoticeShown = true;
                 CStringW message = GetStringCommon(0xb1f);
                 FUN_141b6fcf0(message, GetStringCommon(0x8d4), 0);
+#ifndef MS2_GMS2
                 throw 0xd;
+#else   // MS2_GMS2
+                PostQuitMessage(0);
+#endif  // !MS2_GMS2
             }
         }
     } else {

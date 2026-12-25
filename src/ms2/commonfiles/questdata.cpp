@@ -1130,7 +1130,7 @@ CQuestData::CompleteReward::CompleteReward()
       m_missionPoint(0), m_useMainFamePoint(0), m_fameLog(0), m_weddingExp(0), m_38(1.0f), m_relativeExp(-1),
       m_40(1.0f), m_relativeMeso(0), m_rewardExpExtra(0), m_choiceRewards()
 #else   // MS2_GMS2
-    : m_money(0), m_karma(0), m_lu(0), m_slotTab(0), m_slotIndex(0), m_exp(0), m_guildFund(0), m_guildExp(0),
+    : m_money(0), m_karma(0), m_lu(0), m_slotTab(4), m_slotIndex(0), m_exp(0), m_guildFund(0), m_guildExp(0),
       m_guildCoin(0), m_menteeCoin(0), m_missionPoint(0), m_useMainFamePoint(0), m_fameLog(0), m_weddingExp(0),
       m_38(1.0f), m_relativeExp(-1), m_40(1.0f), m_relativeMeso(0), m_rewardExpExtra(0), m_selectedItems(),
       m_choiceRewards(), m_jobRewards()
@@ -1496,14 +1496,14 @@ class CFeatureManager { public: bool IsFeatureEnabled(int nFeature); bool IsFeat
 
 #ifdef MS2_GMS2
 int XmlGetBool(class TiXmlElement*, char const*, int&);
-int XmlQueryInt(class TiXmlElement*, char const*, int&);
+int XmlQuery(class TiXmlElement*, char const*, int&);
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);
 struct Unk_XmlElementList* FUN_14028f8d0(struct Unk_XmlElement*);
 // An enum attribute is written as a number; a missing one keeps the default.
 static __forceinline void Unk_QueryEnum(TiXmlElement* pElem, const char* pszName, int* pOut)
 {
     int nValue = 0;
-    if (XmlQueryInt(pElem, pszName, nValue) == 0)
+    if (XmlQuery(pElem, pszName, nValue) == 0)
         *pOut = nValue;
 }
 // The reward lists of <completeReward> and <acceptReward>. The image expands these loops in the loader.
@@ -3158,9 +3158,10 @@ __forceinline void QuestDataTable::IndexQuest(MS2Ptr<CQuestData>& spData)
 MS2_REPLACE_METHOD(0x14074F160, QuestDataTable, BuildIndexes, 3448, 0xCBA25530);
 
 #ifdef MS2_GMS2
-// Loads one file of the quest folder. Every <quest> of the environment element that is on becomes a record, also when the
-// feature or the locale of the element is off (such a quest is only kept out of its random group). Not exact: the image
-// has the loader and the index code expanded here in one piece.
+// Loads one file of the quest folder. Every <quest> of the first environment element that is on becomes a record. A file
+// whose elements are all off (feature not enabled, or the locale of another client) gives no quest: FUN_14028f8d0 finds no
+// element. The later test of feature and locale (random group) repeats that check. Not exact: the image has the loader and
+// the index code expanded here in one piece.
 // @gms 0x14042c5b0 ?LoadQuestFile@@YAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 int LoadQuestFile(CString strFile)
 {
@@ -3882,6 +3883,12 @@ int IsPlayerQuestType(unsigned nQuestId)
     case 8:
     case 9:
         return 1;
+    case 3:
+    case 4:
+    case 5:
+    case 7:
+    case 10:
+        break;
     }
     return 0;
 }

@@ -779,11 +779,17 @@ bool CPetInventory::UseItemSkill(ItemPtr spItem)
         FUN_141275260(0x888, 1, 1);
         return false;
     }
+#ifndef MS2_GMS2
     if (!((class CItemData*)(class CItemData*)(reinterpret_cast<CItemData*>(spItem->GetData())))->FUN_14053d270())
         return false;
+#else   // MS2_GMS2
+    if (!((Unk_InventoryItem*)spItem.get())->IsRemakeSkillItem() && !((Unk_InventoryItem*)spItem.get())->IsSkillItem())
+        return false;
+#endif  // !MS2_GMS2
     MS2Ptr<SkillLevelData> spLevel = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(((class CItemData*)(class CItemData*)(reinterpret_cast<CItemData*>(spItem->GetData())))->GetSkillId(), 1);
     if (spLevel == 0)
         return false;
+#ifndef MS2_GMS2
     Unk_InventorySkillRequest request(((class CItemData*)(class CItemData*)(reinterpret_cast<CItemData*>(spItem->GetData())))->GetSkillId(), 1);
     request.remap = spLevel->HasSequenceName();
     request.itemUse = true;
@@ -791,7 +797,16 @@ bool CPetInventory::UseItemSkill(ItemPtr spItem)
     MS2Ptr<CSkillRecord> spRecord = ((Unk_PmSkills*)((MyPC*)(Unk_PmPlayer*)(pPlayer))->GetSkillSystem())->CreateSkillRecord(request);
     if (spRecord == 0)
         return false;
-    return pPlayer->vfunc_102(spRecord /*GMS2 spRecord, spLevel->HasSequenceName() != 0*/);
+    return pPlayer->vfunc_102(spRecord);
+#else   // MS2_GMS2
+    int nRemap = spLevel->HasSequenceName() != 0;
+    unsigned nSkillId = FUN_140463cb0(((class CItemData*)(reinterpret_cast<CItemData*>(spItem->GetData())))->GetSkillId());
+    MS2Ptr<CSkillRecord> spRecord = ((Unk_PmSkills*)((MyPC*)(Unk_PmPlayer*)(pPlayer))->GetSkillSystem())->CreateSkillRecord(nSkillId, 0, nRemap, 1, 0, true);
+    if (spRecord == 0)
+        return false;
+    spRecord->m_n1b8 = spItem->GetItemUid();
+    return pPlayer->vfunc_102(spRecord, nRemap);
+#endif  // !MS2_GMS2
 }
 
 // ---- CPetManager ------------------------------------------------------------------------------------------------

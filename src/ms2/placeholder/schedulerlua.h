@@ -36,7 +36,7 @@ protected:
     virtual void Shutdown();
 private:
     MS2_LAYOUT_FRIEND;
-    char m_opaque[0x78 - sizeof(egf::ISchedulerScripting)];
+    char m_opaque[0x78 /*GMS2 0x70*/ - sizeof(egf::ISchedulerScripting)];
 };
 }
-MS2_CHECK_SIZE(egf::SchedulerLua, 0x78);
+MS2_CHECK_SIZE(egf::SchedulerLua, 0x78 /*GMS2 0x70*/);

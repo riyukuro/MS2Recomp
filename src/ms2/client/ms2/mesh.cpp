@@ -217,7 +217,7 @@ void CMesh::UpdateBound()
 MS2_REPLACE_METHOD(0x14147ba30, CMesh, UpdateBound, 151, 0xF47CE4A7);
 
 // @0x14147bb30
-void CMesh::AddStream(const NiFixedString& kSemantic, unsigned int uiIndex, NiDataStreamElement::Format eFormat,
+void /*GMS2 __declspec(noinline) void*/ CMesh::AddStream(const NiFixedString& kSemantic, unsigned int uiIndex, NiDataStreamElement::Format eFormat,
     unsigned int uiCount, unsigned char ucAccessMask, NiDataStream::Usage eUsage, const void* pvSource,
     bool bForceToolDS)
 {
@@ -228,7 +228,7 @@ void CMesh::AddStream(const NiFixedString& kSemantic, unsigned int uiIndex, NiDa
 MS2_REPLACE_METHOD(0x14147bb30, CMesh, AddStream, 142, 0xA041BA35);
 
 // @0x14147bcc0
-NiDataStream* CMesh::GetDataStream(const NiFixedString& kSemantic, unsigned int uiIndex)
+NiDataStream /*GMS2 __declspec(noinline) NiDataStream*/* CMesh::GetDataStream(const NiFixedString& kSemantic, unsigned int uiIndex)
 {
     NiDataStreamRef* pkRef = m_spMesh->FindStreamRef(kSemantic, uiIndex);
     if (pkRef)

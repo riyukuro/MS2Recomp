@@ -294,6 +294,7 @@ void StateNurturing::vfunc_3(double fTime)
 #ifndef MS2_GMS2
             SendFunctionCubeMode5();
         }
+        m_pOwner->vfunc_59(1, 0, 0, 0);
 #else   // MS2_GMS2
             // One request (kind 4) for each usable cube in reach, sent when the cast is over; no lists and no kind 5.
             ATL::CAtlArray<MS2Ptr<CNurturingCubeObject> > aCubes;
@@ -315,9 +316,9 @@ void StateNurturing::vfunc_3(double fTime)
                 FUN_1401fc610((unsigned char*)(&kInfo), *(class COutputStream*)(&kPacket));
                 FUN_140710590(kPacket);
             }
+            m_pOwner->vfunc_59(1, 0, 0, 0);
         }
 #endif  // !MS2_GMS2
-        m_pOwner->vfunc_59(1, 0, 0, 0);
     }
 }
 MS2_REPLACE_METHOD(0x140AC10C0, StateNurturing, vfunc_3, 245, 0xD3F33937);

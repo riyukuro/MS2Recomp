@@ -1256,9 +1256,9 @@ int Unk_Inventory::FUN_140a61430(int category) {
         int last = count - 1;
         for (int i = 0; i < (int)half; ++i) {
 #else   // MS2_GMS2
-        size_t half = (size_t)count >> 1;
-        size_t last = (size_t)(int)count - 1;
-        for (size_t i = 0; i < half; ++i) {
+        ptrdiff_t half = (size_t)count >> 1;
+        ptrdiff_t last = (ptrdiff_t)(int)count - 1;
+        for (ptrdiff_t i = 0; i < half; ++i) {
 #endif  // !MS2_GMS2
             ItemPtr item = slots[category][last - i];
             if (item == nullptr) return 1;
@@ -1757,7 +1757,7 @@ int Unk_Inventory::CanEquipItem(CItem* item, int slot, int mode) {
                 }
             }
         } else {
-            if (data.get()->FUN_14053d2f0()) {
+            if (data.get()->FUN_14053d2f0 /*GMS2 model.IsWeapon*/()) {
                 // A worn two-slot head item blocks this one; then the item worn in the target slot must accept it.
                 MS2Ptr<CEquipItem> head = player->GetEquipItemLayer1(5);
                 if ((head.get() ? true : false) && head->GetItemData() != nullptr && head->GetItemData()->FUN_14053d460()) {

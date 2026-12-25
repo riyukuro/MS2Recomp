@@ -19,6 +19,11 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\commonfiles\\itemgempropertytable.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/placeholder/citemgempropertytable.h"
+
+#ifdef MS2_GMS2
+// The image calls this one:
+// MS2_GMS2_LIB noinline ATL::CAtlArray<MS2Ptr<CCacheData> >::~CAtlArray
+#endif  // MS2_GMS2
 #include "itemgem.h"
 #include "ms2/placeholder/tixmldocument.h"
 #include "ms2/placeholder/xmlattr.h"
@@ -55,6 +60,10 @@ CItemGemPropertyTable* TSingleton<CItemGemPropertyTable>::s_instance;   // DAT_1
 bool CItemGemPropertyTable::s_bInit;
 #endif
 
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<MS2Ptr<CCacheData> >::Add/1
+#endif  // !MS2_GMS2
 // @0x1405abd00
 CItemGemPropertyTable::CItemGemPropertyTable()
 {

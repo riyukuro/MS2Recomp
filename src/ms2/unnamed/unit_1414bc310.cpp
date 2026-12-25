@@ -21,7 +21,11 @@ public:
 
 #include <efd/ServiceManager.h>
 class Unk_ServiceManager* GetServiceManager();   // C3: was GetServiceManager
+#ifndef MS2_GMS2
 class Unk_PhysXSceneView; template <> Unk_PhysXSceneView* efd::ServiceManager::GetSystemServiceAs<Unk_PhysXSceneView>() const;   // 0x1411d15f0, entityworldmanager's scene service
+#else   // MS2_GMS2
+class Unk_PhysXSceneView : public efd::ISystemService { public: enum { CLASS_ID = 0x07001008 }; };   // egfPhysX::SceneService
+#endif  // !MS2_GMS2
 
 // @0x1414bc310
 ElapsedTimeUpdate::ElapsedTimeUpdate()

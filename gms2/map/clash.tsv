@@ -259,3 +259,12 @@
 1412d71b0	140cea090
 1412e2af0	140be3520
 1412e2ce0	140e28100
+1412ccda0	?RemoveKey@?$CRBMap@IV?$SmartPointer@VNiTexture@@@efd@@V?$CElementTraits@I@ATL@@V?$CElementTraits@V?$SmartPointer@VNiTexture@@@efd@@@4@@ATL@@QEAA_NI@Z
+140b3db80	??1?$SmartPointer@VKFMCacheRequestData@AnimationService@egmAnimation@@@efd@@QEAA@XZ
+14128fca0	?LuaPrintError@@YAHPEAUlua_State@@@Z
+140af50c0	??1AccountBlockInfo@@UEAA@XZ
+140af50c0	?FUN_14027e4e0@@YAXPEAUUnk_DtW30@@@Z
+140c5a4d0	?clear@?$_Tree@V?$_Tmap_traits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@U?$pair@HPEAUUnk_XmlElement@@@std@@U?$less@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@U?$pair@HPEAUUnk_XmlElement@@@std@@@std@@@4@$0A@@std@@@std@@QEAAXXZ
+140c5a4d0	?clear@?$_Tree@V?$_Tmap_traits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@VCMsTime@@U?$less@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@$$CBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@VCMsTime@@@std@@@5@$0A@@std@@@std@@QEAAXXZ
+1411db3b0	??1?$map@EEU?$less@E@std@@@efd@@QEAA@XZ
+1411db3b0	??1?$map@EEU?$less@E@std@@V?$CustomAllocator@U?$pair@$$CBEE@std@@@efd@@@std@@QEAA@XZ

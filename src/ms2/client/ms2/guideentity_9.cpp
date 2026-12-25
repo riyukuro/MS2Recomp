@@ -462,12 +462,14 @@ int CGuideConditionTrigger::vfunc_3()
         return ApplyNot(((class Unk_GeMgr*)FUN_1409331e0())->FUN_14138c210(m_n28, m_range) != 0);
     return ApplyNot(((class CGuideManager*)FUN_1409331e0())->CheckTrigger((CGuideManager::TriggerType)m_n28, m_a, m_b) != 0);
 #else   // MS2_GMS2
-    bool bRaised;
+    int bRaised;
     if (IsRangeSet((const Unk_MergeRange*)&m_range))
         bRaised = ((class Unk_GeMgr*)FUN_1409331e0())->FUN_14138c210(m_n28, m_range);
     else
         bRaised = ((class CGuideManager*)FUN_1409331e0())->CheckTrigger((CGuideManager::TriggerType)m_n28, m_a, m_b);
-    return ApplyNot(bRaised);
+    if (m_b1c)
+        bRaised ^= 1;
+    return bRaised;
 #endif  // !MS2_GMS2
 }
 

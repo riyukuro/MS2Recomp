@@ -297,7 +297,9 @@ int UIItemRePackingScrollDialog::vfunc_28(const char* szMethod, const Scaleform:
 // @0x140f61e70
 int UIItemRePackingScrollDialog::vfunc_65()
 {
+#ifndef MS2_GMS2
     reinterpret_cast<CItemRePackingScrollTable*>(GetItemRePackingScrollTable())->Reload();
+#endif  // !MS2_GMS2
     return UIDialog::vfunc_65();
 }
 

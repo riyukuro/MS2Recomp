@@ -48,6 +48,10 @@ bool TryMakeUpper(CString& s);
 CString GetLanguageCode();
 CString FUN_140651390();
 CString FUN_1406522f0(int);
+
+#ifdef MS2_GMS2
+CString FUN_140652030(int);
+#endif  // MS2_GMS2
 CString FUN_140652330(int);
 void SetVoice(int);
 int GetVoice();
@@ -263,7 +267,7 @@ void SetVoice(int n)
 void SetVoiceByCode(CString strCode)
 {
     strCode.MakeUpper();
-    if (FUN_1406522f0(GetVoice()) == strCode) return;
+    if (FUN_1406522f0 /*GMS2 FUN_140652030*/(GetVoice()) == strCode) return;
     if (strCode == FUN_1406522f0(0)) SetVoice(0);
     else if (strCode == FUN_1406522f0(1)) SetVoice(1);
     else if (strCode == FUN_1406522f0(2)) SetVoice(2);
@@ -578,7 +582,7 @@ bool TryMakeUpper(CString& s)
 void SetLanguage(int n)
 {
     DAT_143ab0240 = n;
-    DAT_143ab0250 = FUN_1406522f0(n);
+    DAT_143ab0250 = FUN_1406522f0 /*GMS2 FUN_140652030*/(n);
     SetCodePage(n);
     switch (n)
     {

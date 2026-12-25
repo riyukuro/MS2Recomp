@@ -317,7 +317,9 @@ int UIItemRemakeScrollDialog::vfunc_28(const char* szMethod, const Scaleform::GF
 // @0x140f58f10
 int UIItemRemakeScrollDialog::vfunc_65()
 {
+#ifndef MS2_GMS2
     TSingleton<CItemRemakeScrollTable>::GetInstance()->Reload();
+#endif  // !MS2_GMS2
     return UIDialog::vfunc_65();
 }
 

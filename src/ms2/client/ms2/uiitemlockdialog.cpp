@@ -61,7 +61,11 @@ public:
     int HasLockedItem();                                    // any slot locked
     int SendRequestItemLockMode3();
     void RequestUnlockMissingItems();
+#ifndef MS2_GMS2
     Unk_LockMode GetMode() const;                           // the tab (0 lock, 1 unlock)
+#else   // MS2_GMS2
+    Unk_LockMode GetMode() const { return (Unk_LockMode)reinterpret_cast<const Unk_LdLockMgr*>(this)->m_nTab; }   // the tab (0 lock, 1 unlock)
+#endif  // !MS2_GMS2
 };
 class CItemLockManager;
 inline Unk_LdLockMgr* FUN_140535310() { return reinterpret_cast<Unk_LdLockMgr*>(TSingleton<CItemLockManager>::s_instance); }

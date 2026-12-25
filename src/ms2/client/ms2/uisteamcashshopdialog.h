@@ -48,6 +48,7 @@ public:
     virtual CString GetTypeName();                                  //  1 "SteamCashShopDialog"
     virtual void OnLoadComplete();                                  // 22 banners, asks for the products
     virtual int vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);   // 28 the movie calls
+    virtual int vfunc_48();                                         // 48 0x4f82
     virtual void vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs);   // 49 tooltips
     virtual int vfunc_65();                                         // 65
     virtual void vfunc_67();                                        // 67 close

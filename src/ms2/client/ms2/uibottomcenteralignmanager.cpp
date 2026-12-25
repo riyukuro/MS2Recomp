@@ -47,6 +47,7 @@ UIRecallScrollNotifyDialog* GetRecallScrollNotifyDialog(int nId)
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x140bc1730
 void UIBottomCenterAlignManager::FUN_140bc1730()
 {
@@ -62,6 +63,7 @@ void UIBottomCenterAlignManager::FUN_140bc1730()
         nOffset -= 60;
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x140bc19e0
 MS2_EMIT_CRT_MEMMOVE_S_COPY(1);

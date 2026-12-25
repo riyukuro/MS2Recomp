@@ -1679,7 +1679,7 @@
 1402e3560	140406ea0	LimitedQuantityContext::ParseRange: two numbers split by commas into +0x1c and +0x20
 140b096c0	141479ed0	Unk_ArcFlight launch solution: the same planar distance, discriminant and angle terms
 1404a2570	14087d410	CTrafficOptimizer: traffic of a user by field kind (3 or 4) and state (5 or 6)
-1403c00c0	140652030	language number to code (KR JP EN CN FR DE PT ES, else empty)
+1403c00c0	1406522f0	language number to code (KR JP EN CN FR DE PT ES, else empty)
 1403becb0	140650b50	SetVoiceByCode: compares the upper case code with the eight codes and sets the voice
 1403f5450	1406bcdb0	CMS2FileString::Parse: one line "index,name" or "index,archive,name"
 14046dba0	1408179d0	CSoundDataTable constructor: language from the region
@@ -2155,6 +2155,7 @@
 1412e6380	1422e4c60	called at the same place, same code
 1412e8a20	1422e9e50	called at the same place
 1412e9dc0	1422eb940	called at the same place
+1412e9fb0	1422ebc80	called at the same place, reads the same keys
 1412ea2c0	1422eb920	called at the same place, same code
 1412f48a0	1422fe620	called at the same place
 1412f5940	1422fe9e0	called at the same place, same code

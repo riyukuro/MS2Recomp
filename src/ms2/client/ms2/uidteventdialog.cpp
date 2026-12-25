@@ -69,20 +69,35 @@ public:
     virtual ~ASTooltip /*GMS2 ASTooltip() {} void GmsASTooltip*/();
     int FUN_1409e0d40(class CItem* pItem);
 private:
+#ifndef MS2_GMS2
     void* m_40; void* m_48; void* m_50; void* m_58;
 };
 MS2_CHECK_SIZE(ASTooltip, 0x60);
+#else   // MS2_GMS2
+    __int64 m_40; unsigned m_48; CStringW m_50;   // m_50: text, 0x58 bytes as in astooltip.h
+};
+MS2_CHECK_SIZE(ASTooltip, 0x58);
+#endif  // !MS2_GMS2
 
 // The item class (0x1a0 bytes).
 class CItem
 {
 public:
     CItem();
-    bool /*GMS2 int*/ FUN_140523c40(int nId, int nRarity, int nFlag);
+#ifndef MS2_GMS2
+    bool FUN_140523c40(int nId, int nRarity, int nFlag);
+#else   // MS2_GMS2
+    virtual void vfunc_0();                                 // the destructor
+    virtual int FUN_140523c40(int nId, int nRarity, int nFlag);
+#endif  // !MS2_GMS2
     int FUN_14052b130(int nId, int nRarity, int nFlag);
     void SetCountClamped(int nCount);
 private:
+#ifndef MS2_GMS2
     void* m_0; void* m_8; void* m_10; void* m_18; void* m_20; void* m_28; void* m_30; void* m_38;
+#else   // MS2_GMS2
+    void* m_8; void* m_10; void* m_18; void* m_20; void* m_28; void* m_30; void* m_38;
+#endif  // !MS2_GMS2
     void* m_40; void* m_48; void* m_50; void* m_58; void* m_60; void* m_68; void* m_70; void* m_78;
     void* m_80; void* m_88; void* m_90; void* m_98; void* m_a0; void* m_a8; void* m_b0; void* m_b8;
     void* m_c0; void* m_c8; void* m_d0; void* m_d8; void* m_e0; void* m_e8; void* m_f0; void* m_f8;

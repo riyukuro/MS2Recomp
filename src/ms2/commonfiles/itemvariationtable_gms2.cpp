@@ -42,6 +42,7 @@ public:
     class Unk_XmlNode* NextSibling(char const*);
 };
 int XmlGetAttr(class TiXmlElement*, char const*, int&);
+int XmlGetAttr(class TiXmlElement*, char const*, unsigned&);
 int XmlGetAttr(class TiXmlElement*, char const*, float&);
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);
 bool IsElementAvailable(struct Unk_XmlElement*);
@@ -635,7 +636,7 @@ int CItemVariationTable::LoadProbability()
             continue;
         CString strName = pElem->Attribute("name");
         int nWeapon = 0;
-        XmlGetAttr(pElem, "weaponProbability", nWeapon);
+        XmlGetAttr(pElem, "weaponProbability", (unsigned&)nWeapon);
         m_weights[0].SetAt(strName, nWeapon);
         Unk_NameArray weaponSlots;
         CString strWeapon = XmlText(pElem, "weaponSpecialSlots");
@@ -647,7 +648,7 @@ int CItemVariationTable::LoadProbability()
             m_slots[0].SetAt(strName, spSlots);
         }
         int nArmor = 0;
-        XmlGetAttr(pElem, "armorProbability", nArmor);
+        XmlGetAttr(pElem, "armorProbability", (unsigned&)nArmor);
         m_weights[1].SetAt(strName, nArmor);
         Unk_NameArray armorSlots;
         CString strArmor = XmlText(pElem, "armorSpecialSlots");
@@ -659,7 +660,7 @@ int CItemVariationTable::LoadProbability()
             m_slots[1].SetAt(strName, spSlots);
         }
         int nAcc = 0;
-        XmlGetAttr(pElem, "accProbability", nAcc);
+        XmlGetAttr(pElem, "accProbability", (unsigned&)nAcc);
         m_weights[2].SetAt(strName, nAcc);
         Unk_NameArray accSlots;
         CString strAcc = XmlText(pElem, "accSpecialSlots");
@@ -671,7 +672,7 @@ int CItemVariationTable::LoadProbability()
             m_slots[2].SetAt(strName, spSlots);
         }
         int nPet = 0;
-        XmlGetAttr(pElem, "petProbability", nPet);
+        XmlGetAttr(pElem, "petProbability", (unsigned&)nPet);
         m_weights[3].SetAt(strName, nPet);
     }
     return 1;

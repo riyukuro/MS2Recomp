@@ -87,9 +87,15 @@ template <> MS2Ptr<ASTileList> UISwfEntity::GetChild<ASTileList>(const CString& 
 class WorldService { public: static WorldService* GetInstance(); void* GetLocalPlayer(); };   // C3: member view
 class ASTooltip : public AScript {
 public: ASTooltip(void*, int, int); virtual ~ASTooltip(); int FUN_1409e0d40(CItem*);
+#ifndef MS2_GMS2
 private: void* m_40; void* m_48; void* m_50; void* m_58;
 };
 MS2_CHECK_SIZE(ASTooltip, 0x60);
+#else   // MS2_GMS2
+private: __int64 m_40; unsigned m_48; CStringW m_50;   // m_50: text, 0x58 bytes as in astooltip.h
+};
+MS2_CHECK_SIZE(ASTooltip, 0x58);
+#endif  // !MS2_GMS2
 void DestroyItemInfoSlot(const CString&);
 void CreateItemInfoSlot(const CString&, MS2Ptr<CItem>, int, int, int);
 CStringW GetItemDisplayName(unsigned);

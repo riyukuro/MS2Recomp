@@ -272,24 +272,24 @@ void UISurvivalGameResultDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const 
         {
             CStringW strTip;
             if (m_fPassKill > 0.0f)
-                strTip += FUN_14028dfa0(L"s_maple_survival_pass_buff_improve_kill_exp", m_fPassKill);
+                strTip.Append(FUN_14028dfa0(L"s_maple_survival_pass_buff_improve_kill_exp", m_fPassKill));
             if (m_fPassTime > 0.0f)
             {
                 if (!strTip.IsEmpty())
-                    strTip += L"\n";
-                strTip += FUN_14028dfa0(L"s_maple_survival_pass_buff_improve_time_exp", m_fPassTime);
+                    strTip.Append(L"\n");
+                strTip.Append(FUN_14028dfa0(L"s_maple_survival_pass_buff_improve_time_exp", m_fPassTime));
             }
             if (m_fEventKill > 0.0f)
             {
                 if (!strTip.IsEmpty())
-                    strTip += L"\n";
-                strTip += FUN_14028dfa0(L"s_maple_survival_event_buff_improve_kill_exp", m_fEventKill);
+                    strTip.Append(L"\n");
+                strTip.Append(FUN_14028dfa0(L"s_maple_survival_event_buff_improve_kill_exp", m_fEventKill));
             }
             if (m_fEventTime > 0.0f)
             {
                 if (!strTip.IsEmpty())
-                    strTip += L"\n";
-                strTip += FUN_14028dfa0(L"s_maple_survival_event_buff_improve_time_exp", m_fEventTime);
+                    strTip.Append(L"\n");
+                strTip.Append(FUN_14028dfa0(L"s_maple_survival_event_buff_improve_time_exp", m_fEventTime));
             }
             if (strTip.IsEmpty() != true)
             {

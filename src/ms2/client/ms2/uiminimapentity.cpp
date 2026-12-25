@@ -2339,7 +2339,7 @@ void UIMinimapDialog::GetMarkSize(unsigned int nRadius, const efd::Point3& kPos,
             if (m_viewport->WorldToMinimap(kMoved, kEdge)) {
                 float x = kCenter.x - kEdge.x;
                 float y = kCenter.y - kEdge.y;
-                nWidth = nHeight = (unsigned int)(sqrtf(x * x + y * y) * 14.1f);
+                nWidth = nHeight = (unsigned int)(sqrtf(x * x + y * y) * 1.41f * 10.0f);
             }
         }
     }

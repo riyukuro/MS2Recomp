@@ -95,8 +95,12 @@ int CGuideConditionDialog::vfunc_8()
 {
     if (m_nIsOpen == 0)
         return 0;
+#ifndef MS2_GMS2
     int nResult = reinterpret_cast<CGuideManager*>(FUN_1409331e0())->InternOccurrence(m_strDialog);
     return nResult;
+#else   // MS2_GMS2
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1413a6480

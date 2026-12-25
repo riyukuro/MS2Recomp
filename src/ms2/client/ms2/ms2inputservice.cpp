@@ -698,8 +698,8 @@ void MS2InputService::DetectGamePad()
                             m_nPadKind = PADKIND_XINPUT;
 
 #ifdef MS2_GMS2
-                            if (CSteamManagerCli::GetInstance() != 0)
-                                m_nPadKind = (Unk_PadKind)CSteamManagerCli::GetPadKind();
+                            if (CSteamManagerCli* pSteam = CSteamManagerCli::GetInstance())
+                                m_nPadKind = (Unk_PadKind)pSteam->GetPadKind();
 #endif  // MS2_GMS2
                             break;
                         }

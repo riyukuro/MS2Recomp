@@ -1,6 +1,7 @@
 // jobsystemcli_gms2.h - the client side of the job skill tree in GMS2 (RTTI name CJobSystemCli, 0xc0), see jobsystemcli.h. Included by
 // jobsystemcli.h.
 #pragma once
+#include "ms2_gms2_layout.h"
 
 class JobSystemCli : public JobSystem
 {
@@ -39,5 +40,5 @@ private:
     MS2_LAYOUT_FRIEND;
     PCBase* m_pOwner;                                               // +0xb8
 };
-MS2_CHECK_SIZE(JobSystemCli, 0xc0);
-MS2_CHECK_OFFSET(JobSystemCli, m_pOwner, 0xb8);
+MS2_GMS2_CHECK_SIZE(JobSystemCli, 0xc0);
+MS2_GMS2_CHECK_PRIVATE(JobSystemCli, m_pOwner, 0xb8);

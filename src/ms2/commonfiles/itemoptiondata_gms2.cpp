@@ -2113,4 +2113,15 @@ inline bool Unk_ItemOptionPicker<T>::PickN(std::vector<T>& out, unsigned n, Unk_
 }
 // @gms 0x140387b20 ?Pick@?$Unk_ItemOptionPicker@PEAVOptionBase@CItemOptionData@@@@QEBA_NPEAVUnk_Random@@AEAPEAVOptionBase@CItemOptionData@@@Z
 // @gms 0x140387ba0 ?PickN@?$Unk_ItemOptionPicker@PEAVOptionBase@CItemOptionData@@@@QEBA_NAEAV?$vector@PEAVOptionBase@CItemOptionData@@V?$allocator@PEAVOptionBase@CItemOptionData@@@std@@@std@@IPEAVUnk_Random@@@Z
+
+// The names the client's own chance tables ask for; the stat of a candidate is -1 for a special stat.
+CString ItemOptionValueRandom::GetName()
+{
+    int nStat = GetStat();
+    if (nStat != -1)
+        return GetStatName(nStat);
+    return FUN_14081d380(GetSpecial());
+}
+int ItemOptionValueRandom::GetStat() { return m_nStat; }
+unsigned ItemOptionValueRandom::GetSpecial() { return m_nSpecial; }
 #endif  // MS2_GMS2

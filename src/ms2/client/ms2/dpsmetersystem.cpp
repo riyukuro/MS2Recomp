@@ -677,8 +677,10 @@ unsigned CDPSMeterSystem::ThreadProc()
                 int bOpen = file.Open(FUN_1401d4330(szFile, 0), 0x5022, NULL);
                 if (bOpen)
                 {
+#ifndef MS2_GMS2
                     CStringA strText = FUN_140390ea0(FUN_141181540(), 0);
                     file.Write(strText, strText.GetLength());
+#endif  // !MS2_GMS2
                     file.Close();
                 }
                 memset(szFile, 0, sizeof(szFile));
@@ -1073,6 +1075,7 @@ int CDPSMeterSystem::AddEffect(CStringW strEvent, int nSide, int nCasterId, int 
 }
 MS2_REPLACE_METHOD(0x14117D460, CDPSMeterSystem, AddEffect, 735, 0xC9DC9D73);
 
+#ifndef MS2_GMS2
 // @0x14117d750
 void CDPSMeterSystem::OnDamage(MS2Ptr<CDamageRecord> spRecord)
 {
@@ -1112,6 +1115,7 @@ void CDPSMeterSystem::OnDamage(MS2Ptr<CDamageRecord> spRecord)
     } while (0);
 }
 MS2_REPLACE_METHOD(0x14117D750, CDPSMeterSystem, OnDamage, 1154, 0xC509C0DD);
+#endif  // !MS2_GMS2
 
 // @0x14117dbe0
 void CDPSMeterSystem::OnDotDamage(MS2Ptr<CDotDamageRecord> spRecord)
@@ -1155,6 +1159,7 @@ void CDPSMeterSystem::OnDotDamage(MS2Ptr<CDotDamageRecord> spRecord)
 }
 MS2_REPLACE_METHOD(0x14117DBE0, CDPSMeterSystem, OnDotDamage, 1093, 0xE87D6C3E);
 
+#ifndef MS2_GMS2
 // @0x14117e030
 void CDPSMeterSystem::OnSplashDamage(MS2Ptr<CSplashDamageRecord> spRecord)
 {
@@ -1194,6 +1199,7 @@ void CDPSMeterSystem::OnSplashDamage(MS2Ptr<CSplashDamageRecord> spRecord)
     } while (0);
 }
 MS2_REPLACE_METHOD(0x14117E030, CDPSMeterSystem, OnSplashDamage, 1154, 0x5CD12C2E);
+#endif  // !MS2_GMS2
 
 // @0x14117e4c0
 void CDPSMeterSystem::AddMeso(__int64 nMeso)
@@ -1334,6 +1340,7 @@ void CDPSMeterSystem::GetSummary(CStringW& str)
 }
 MS2_REPLACE_METHOD(0x14117E960, CDPSMeterSystem, GetSummary, 285, 0x1832DDFF);
 
+#ifndef MS2_GMS2
 // A stat value as text (IsStatKindTwo false: a whole number).
 // @0x141182600
 static CStringW GetStatValueString(int nStat, int nValue)
@@ -1399,6 +1406,7 @@ static const CStringW& GetItemText(CItem* pItem)
     return s_str;
 }
 MS2_REPLACE(0x141182760, GetItemText, 1471, 0xCB4EE308);
+#endif  // !MS2_GMS2
 
 // The summary text (and with bCsv the csv line) of the running record at nTime.
 // @0x14117ea90
@@ -1597,6 +1605,7 @@ void CDPSMeterSystem::FUN_14117ea90(unsigned nTime, int bCsv)
 }
 MS2_REPLACE_METHOD(0x14117EA90, CDPSMeterSystem, FUN_14117ea90, 10915, 0x1CF28555);
 
+#ifndef MS2_GMS2
 // The character sheet of the own player (the "0_캐릭터정보" file): name, job, level and the worn items of both layers.
 // @0x141181540
 const CStringW& CDPSMeterSystem::FUN_141181540()
@@ -1645,6 +1654,7 @@ const CStringW& CDPSMeterSystem::FUN_141181540()
     return s_str;
 }
 MS2_REPLACE_METHOD(0x141181540, CDPSMeterSystem, FUN_141181540, 1175, 0x80BAE760);
+#endif  // !MS2_GMS2
 
 // The mean weapon attack of the two hands (slots 4 and 5); the plain stat value when a hand is empty.
 // @0x1411819e0

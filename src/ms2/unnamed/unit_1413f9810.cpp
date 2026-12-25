@@ -109,6 +109,10 @@ int FUN_1408a01e0(CStringA kText);
 void FUN_140b27ec0(void*, unsigned int, void*);   // C3: was FUN_140b27ec0
 CStringW FUN_14016a730(const char* psz, int cp);
 CStringA FUN_14016a600(const wchar_t* psz, int cp);
+
+#ifdef MS2_GMS2
+#define DAT_143a0acf8 g_kNullAssetHere      // the null asset of this source file, see hardwareinstancingservice.cpp
+#endif  // MS2_GMS2
 extern efd::AssetID DAT_143a0acf8;
 void FUN_14025a680(CStringW&, ATL::CAtlArray<CStringW>&, const wchar_t*);
 

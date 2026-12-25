@@ -2168,6 +2168,16 @@ CStringW ItemModelData::GetName()
 #include "ms2/placeholder/cxmldata.h"
 #include "ms2_gms2_log.h"
 CStringW GetStringCommon(int nId);
+
+// @gms 0x14034ce70 ??0ItemColorEx@@QEAA@AEBH@Z
+ItemColorEx::ItemColorEx(const int& nId)
+    : m_n38(0), m_nId(nId), m_nColor(-1), m_bFlag(false), m_n24(0), m_n28(0), m_n2c(0), m_n30(0), m_n34(0)
+{
+    m_aValues[0] = 0;
+    m_aValues[1] = 0;
+    m_aValues[2] = 0;
+}
+
 // The GMS2 blocks (citemdata_gms2.h): every reader looks for its own element below the root of the item file and returns 1
 // when the element is missing too; only <basic> with its locale list and <slots> can refuse the item.
 
@@ -2180,7 +2190,8 @@ template <class E> static __forceinline void XmlQueryValue(TiXmlElement* pElem, 
     if (XmlQuery(pElem, pszName, nValue) == 0)
         eOut = (E)nValue;
 }
-void Unk_SplitA(CString& str, ATL::CAtlArray<CStringW>* pOut, const char* pszSep);
+void Unk_SplitImplA(CString& str, ATL::CAtlArray<CString>* pOut, const char* pszSep);
+void Unk_SplitImplW(CString& str, ATL::CAtlArray<CStringW>* pOut, const char* pszSep);
 static __forceinline CString ToText(const char* psz)
 {
     return psz;
@@ -2248,7 +2259,7 @@ int ItemDropEffect::LoadItem(TiXmlElement* pElem)
             dropDisplay = strDisplay;
             assetName = strNif;
             ATL::CAtlArray<CString> parts;
-            Unk_SplitA(assetName, &parts, ".");
+            Unk_SplitImplA(assetName, &parts, ".");
             if (parts.GetCount() == 2 && parts[1] == "nif")
             {
                 flag1c = false;
@@ -2386,7 +2397,7 @@ int ModelPart::Load(TiXmlElement* pElem)
     {
         CString strCapHair = Unk_ReadString((class Unk_XmlNode*)(pElem), "capHair", "");
         ATL::CAtlArray<CString> capHairs;
-        Unk_SplitA(strCapHair, &capHairs, ",");
+        Unk_SplitImplA(strCapHair, &capHairs, ",");
         char chKey = 'B';
         for (unsigned i = 0; i < capHairs.GetCount(); i++)
         {
@@ -2415,7 +2426,7 @@ int ModelPart::Load(TiXmlElement* pElem)
     if (pPhysX != 0)
     {
         CString strAction = Unk_ReadString((class Unk_XmlNode*)(pPhysX), "action", "");
-        Unk_SplitA(strAction, &names, ", ");
+        Unk_SplitImplA(strAction, &names, ", ");
     }
     return 1;
 }
@@ -2627,7 +2638,7 @@ int ItemModelData::Load(TiXmlElement* pElem)
             {
                 CString strTags;
                 if (XmlGetAttr(pBasic, "attributeTag", strTags) == 0)
-                    Unk_SplitA(strTags, &tags, ",");
+                    Unk_SplitImplW(strTags, &tags, ",");
             }
             for (size_t i = 0; i < tags.GetCount(); i++)
             {
@@ -2673,6 +2684,26 @@ const CString& ItemModelData::GetFirstGroupName() const
     if (groups.IsEmpty())
         return s_strEmpty;
     return groups[0].name;
+}
+
+// The same three questions, in place of the call in the longer functions below.
+static __forceinline const CString& FirstGroupName(const ItemModelData& model)
+{
+    if (model.groups.IsEmpty())
+        return s_strEmpty;
+    return model.groups[0].name;
+}
+
+static __forceinline int IsAnyHandModel(const ItemModelData& model)
+{
+    return FirstGroupName(model) == "OH";
+}
+
+static __forceinline int IsOneHandModel(const ItemModelData& model)
+{
+    if (FirstGroupName(model) == "OH" || (!model.IsTwoHand() && (model.HasGroupType(5) || model.HasGroupType(4))))
+        return 1;
+    return 0;
 }
 
 // @gms 0x14034f360 ?GetFirstGroupType@ItemModelData@@QEBAHXZ
@@ -2788,7 +2819,7 @@ int ItemModelData::IsOverall() const
 // @gms 0x14034f930 ?IsWeapon@ItemModelData@@QEBAHXZ
 int ItemModelData::IsWeapon() const
 {
-    if (IsAnyHand() || IsOneHand() || IsTwoHand())
+    if (IsAnyHandModel(*this) || IsOneHandModel(*this) || IsTwoHand())
         return 1;
     return 0;
 }
@@ -2820,21 +2851,21 @@ int ItemModelData::IsAnyHand() const
 // @gms 0x14034fce0 ?IsKindOfWord@ItemModelData@@QEBAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 int ItemModelData::IsKindOfWord(const CStringW& strWord) const
 {
-    if (strWord == GetStringCommon(0x514) && GetFirstGroupName() == "")
+    if (strWord == GetStringCommon(0x514) && FirstGroupName(*this) == "")
         return 1;
-    if (strWord == GetStringCommon(0x515) && GetFirstGroupName() == "HR")
+    if (strWord == GetStringCommon(0x515) && FirstGroupName(*this) == "HR")
         return 1;
-    if (strWord == GetStringCommon(0x516) && GetFirstGroupName() == "FA")
+    if (strWord == GetStringCommon(0x516) && FirstGroupName(*this) == "FA")
         return 1;
-    if (strWord == GetStringCommon(0x517) && GetFirstGroupName() == "FD")
+    if (strWord == GetStringCommon(0x517) && FirstGroupName(*this) == "FD")
         return 1;
     if (strWord == GetStringCommon(0x51c) && HasGroupType(8))
         return 1;
     if (strWord == GetStringCommon(0x51d) && HasGroupType(9))
         return !IsOverall();
-    if (strWord == GetStringCommon(0x51f) && GetFirstGroupName() == "SH")
+    if (strWord == GetStringCommon(0x51f) && FirstGroupName(*this) == "SH")
         return 1;
-    if (strWord == GetStringCommon(0x529) && (IsAnyHand() || IsOneHand() || IsTwoHand()))
+    if (strWord == GetStringCommon(0x529) && (IsAnyHandModel(*this) || IsOneHandModel(*this) || IsTwoHand()))
         return 1;
     return 0;
 }
@@ -3140,7 +3171,7 @@ int ItemMutation::Load(TiXmlElement* pElem)
     if (p != 0)
     {
         XmlGetAttr(p, "interval", interval);
-        Unk_SplitA(ToText(p->Attribute("assets")), &assets, ",");
+        Unk_SplitImplA(ToText(p->Attribute("assets")), &assets, ",");
         XmlSplit(ToText(p->Attribute("skills")), skills, ",");
         XmlGetAttr(p, "changeeffect", changeeffect);
     }
@@ -3859,7 +3890,7 @@ int ItemOptionData::Load(TiXmlElement* pElem)
     TiXmlElement* p = FirstChild(pElem, "option");
     if (p != 0)
     {
-        int aMakeType[10];                                          // three are used, the frame has room for ten
+        unsigned aMakeType[10];                                          // three are used, the frame has room for ten
         XmlGetAttr(p, "title", titleID);
         XmlGetAttr(p, "static", staticID);
         XmlGetAttr(p, "random", randomID);
@@ -4022,15 +4053,11 @@ int ItemShop::Load(TiXmlElement* pElem)
 // @gms 0x1403544e0 ?GetFunctionTagName@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z
 CStringW GetFunctionTagName(int nTag)
 {
+    if (nTag == 0)
+        return L"";
     const wchar_t* pszName = L"";
-    switch (nTag)
-    {
-    case 0:
-        break;
-    case 1:
+    if (nTag == 1)
         pszName = L"piece";
-        break;
-    }
     return pszName;
 }
 

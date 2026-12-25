@@ -934,6 +934,7 @@ void CItemDataTable::GetAllModels(std::vector<ModelPtr>& out)
     for (std::map<unsigned, ModelPtr>::iterator it = m_mapModel.begin(); it != m_mapModel.end(); it++)
         out.push_back(it->second);
 }
+#endif  // !MS2_GMS2
 
 // @0x1405594b0
 void CItemDataTable::LoadItemNameIds(std::vector<unsigned>& out)
@@ -956,6 +957,7 @@ void CItemDataTable::LoadItemNameIds(std::vector<unsigned>& out)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x140559690
 void CItemDataTable::ResetAllItemData()
 {
@@ -1909,10 +1911,9 @@ void FUN_140583ea0()
 // MS2_GMS2_LIB noinline ATL::CAtlMap<unsigned, MS2Ptr<ItemMaterialSound> >::RemoveAll
 extern CLockCriticalSection s_lockItem;                                     // 0x14203fbf0 (itemdata.cpp)
 extern ATL::CAtlMap<unsigned, MS2Ptr<ItemMaterialSound> > s_mapMaterialSound;   // 0x14203fc70
-extern CCacheData s_materialSoundFile;                                      // 0x14210c538
-extern ATL::CAtlArray<MS2Ptr<CCacheData> > s_paletteFiles;                  // 0x14210c560
+CCacheData s_materialSoundFile;                                             // 0x14210c538
+ATL::CAtlArray<MS2Ptr<CCacheData> > s_paletteFiles;                         // 0x14210c560
 int FUN_1401d1320(CCacheData* pFile);                                       // the file is newer than the row
-template <class A> void Unk_FileLog(class CLogString*, int, int, const wchar_t*, const A&);
 
 // @gms 0x140349a40 ?LoadMaterialSoundTable@@YAHXZ
 int LoadMaterialSoundTable()
@@ -1989,7 +1990,7 @@ int LoadPaletteFile(const CString& strPath)
     if (pRoot == 0)
     {
         // "the xml format is wrong"
-        Unk_FileLog(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
+        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
         return 0;
     }
     if (Unk_LockGuard guard = s_lockItem) {} else

@@ -873,9 +873,9 @@ void UGCCubePalette::FUN_140df2250()
 // @gms 0x140765880 ?IsOutsideTabs@UGCCubePalette@@AEAA_NAEBV?$CAtlList@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@@ATL@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@3@@Z
 bool UGCCubePalette::IsOutsideTabs(const ATL::CAtlList<CStringW>& tabs, const CStringW& strTag)
 {
-    for (POSITION pos = tabs.GetHeadPosition(); pos != NULL;)
+    for (POSITION pos = tabs.GetHeadPosition(); pos != NULL; tabs.GetNext(pos))
     {
-        if (HasCommonCategory(strTag, tabs.GetNext(pos)))
+        if (HasCommonCategory(strTag, tabs.GetAt(pos)))
             return false;
     }
     return true;

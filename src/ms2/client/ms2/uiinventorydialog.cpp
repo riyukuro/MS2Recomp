@@ -520,6 +520,10 @@ static CString s_strExtractProgress = "Extract_Progress";          // 0x143af30d
 int UIInventoryDialog::s_nAlignMode;
 #endif
 
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<int>::SetCount/2
+#endif  // !MS2_GMS2
 // @0x141996ec0
 UIInventoryDialog::UIInventoryDialog()
 #ifndef MS2_GMS2
@@ -1459,7 +1463,9 @@ MS2_REPLACE_METHOD(0x14199ABE0, UIInventoryDialog, GetSearchText, 68, 0);
 #ifdef MS2_GMS2
 // The text argument of a message box, written out at the caller.
 CStringW FUN_140719900(CStringW str);
+CStringW FUN_140719a80(unsigned __int64 v);
 static __forceinline void gms2_AddArg(CMsgBoxData* box, CStringW str) { box->m_args.Add(FUN_140719900(str)); }
+static __forceinline void gms2_AddArg(CMsgBoxData* box, unsigned __int64 v) { box->m_args.Add(FUN_140719a80(v)); }
 #endif  // MS2_GMS2
 // @0x14199ac30
 bool UIInventoryDialog::FUN_14199ac30(int nResult, const CMsgBoxData& box)
@@ -1523,7 +1529,7 @@ bool UIInventoryDialog::OnCoupleEffectSendConfirm(int nResult, const CMsgBoxData
 #ifndef MS2_GMS2
             spBox->Append<__int64>(nItemUid);
 #else   // MS2_GMS2
-            spBox->AppendInt64(nItemUid);
+            gms2_AddArg(spBox, static_cast<unsigned __int64>(nItemUid));   // the item uid as an unsigned number
 #endif  // !MS2_GMS2
             spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIInventoryDialog::FUN_14199ac30));
             FUN_140d73c60(spBox);

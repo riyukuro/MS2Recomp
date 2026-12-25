@@ -1079,7 +1079,11 @@ void UIMeratMarketRegisterDialog::OnChangeSelectedIndex(ASData& data)
         PlaySystemSound(s_marketItemChoice, "");
         if (spOld)
         {
+#ifndef MS2_GMS2
             bChanged = ((class CItemData*)((class CItem*)(class CItem*)(spOld.operator->()))->GetData())->GetEquipSubtype() != ((class CItemData*)((class CItem*)(class CItem*)(m_spSelected.operator->()))->GetData())->GetEquipSubtype();
+#else   // MS2_GMS2
+            bChanged = spOld->GetEquipSubtype() != m_spSelected->GetEquipSubtype();
+#endif  // !MS2_GMS2
         }
         else
             bChanged = true;

@@ -165,6 +165,12 @@ extern CAdventureLevelReward DAT_142ceae98;    // the exe's default rows
 extern CAdventureLevelAbility DAT_142ceaea8;
 extern CAdventureLevelMission DAT_142ceaec8;
 
+#ifdef MS2_GMS2
+CAdventureLevelReward DAT_142ceae98;           // 0x14186c7a8
+CAdventureLevelAbility DAT_142ceaea8;
+CAdventureLevelMission DAT_142ceaec8;
+#endif  // MS2_GMS2
+
 #define s_defReward DAT_142ceae98
 #define s_defAbility DAT_142ceaea8
 #define s_defMission DAT_142ceaec8
@@ -355,7 +361,7 @@ const CAdventureLevelReward* CAdventureLevelTable::GetReward(unsigned nLevel)
 }
 
 // @0x140195ed0
-const CAdventureLevelAbility* CAdventureLevelTable::GetAbility(unsigned nEffectId)
+const /*GMS2 __declspec(noinline) const*/ CAdventureLevelAbility* CAdventureLevelTable::GetAbility(unsigned nEffectId)
 {
     std::map<unsigned, CAdventureLevelAbility>::iterator it = m_mapAbility.find(nEffectId);
     if (it == m_mapAbility.end())

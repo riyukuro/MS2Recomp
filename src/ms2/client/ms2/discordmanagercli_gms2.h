@@ -7,6 +7,7 @@
 #include "ms2/commonfiles/os.h"
 #include "ms2/placeholder/cthread.h"
 #include "ms2/ms2layout.h"
+#include "ms2_gms2_layout.h"
 
 class CDiscordManagerCli : public CThread, public TSingleton<CDiscordManagerCli>
 {
@@ -25,7 +26,7 @@ private:
     __int64 m_nNextUpdate;                                      // +0x20 server time; 0 = not logged in yet
     int m_nReady;                                               // +0x28 Discord has answered
 };
-MS2_CHECK_SIZE(CDiscordManagerCli, 0x30);
-MS2_CHECK_OFFSET(CDiscordManagerCli, m_nNextUpdate, 0x20);
+MS2_GMS2_CHECK_SIZE(CDiscordManagerCli, 0x30);
+MS2_GMS2_CHECK_PRIVATE(CDiscordManagerCli, m_nNextUpdate, 0x20);
 
 #endif  // MS2_GMS2

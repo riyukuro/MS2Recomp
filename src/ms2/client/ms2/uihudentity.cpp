@@ -170,7 +170,7 @@ void UIHudEntity::Entity::vfunc_3()
 void UIHudEntity::Entity::vfunc_4()
 {
     FUN_140f48dc0(0);
-    vfunc_1();
+    vfunc_1 /*GMS2 Entity::vfunc_1*/();
 }
 
 // @0x140f49040

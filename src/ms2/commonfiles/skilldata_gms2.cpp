@@ -425,4 +425,20 @@ int SkillDataTableCli::CheckSkillChain(unsigned nId, unsigned short nLevel, unsi
     }
     return 1;
 }
+
+// Named by other units; the global client has them inlined.
+SkillRangeType SkillData::GetRangeType()
+{
+    return m_basic.m_kinds.m_eRangeType;
+}
+
+ElementType SkillData::GetElement()
+{
+    return m_basic.m_kinds.m_eElement;
+}
+
+bool SkillData::FUN_1407e9de0()
+{
+    return m_basic.m_kinds.IsPassive() != 0;
+}
 #endif  // MS2_GMS2

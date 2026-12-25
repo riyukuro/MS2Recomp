@@ -32,7 +32,7 @@ public:
     virtual int vfunc_48() { return 20040; }                        // the UI id (0x4e48)
 
     int ShowMessage(MS2Ptr<CMsgBoxData> spData);                  // show now (replacing the current box)
-    void FUN_1419f8120();                                           // close the current box
+    void /*GMS2 int*/ FUN_1419f8120();                                           // close the current box
     void CloseAll(int nResult);                                // close all
     void ShowIfIdle(MS2Ptr<CMsgBoxData> spData);                 // show when idle
     int FUN_1419f8270();                                            // no box shown

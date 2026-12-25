@@ -223,11 +223,13 @@ public:
     __int64 GetAmount() const;
     ePaymentType GetPaymentType() const;
 };
+#ifndef MS2_GMS2
 class CBeautyShopDataCommon
 {
 public:
     TShopPaymentAttr& GetRecolorPayment();
 };
+#endif  // !MS2_GMS2
 struct Unk_ColorItems       // the view of ChangeColors in unit_1401f9eb0
 {
     void FUN_140200950(COutputStream&);

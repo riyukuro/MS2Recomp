@@ -102,6 +102,17 @@ int CItemEnchantInfo::GetCharge() {
 }
 MS2_REPLACE_METHOD(0x14058C730, CItemEnchantInfo, GetCharge, 14, 0xBA6447E3);
 
+#ifdef MS2_GMS2
+// Keeps a charge between 0 and 10000.
+static __forceinline void ClampCharge(int& nCharge)
+{
+    if (nCharge < 0)
+        nCharge = 0;
+    else
+        nCharge = nCharge > 10000 ? 10000 : nCharge;
+}
+#endif  // MS2_GMS2
+
 // @0x14058c750
 void CItemEnchantInfo::AddCharge(int charge) {
     m_charge+=charge;
@@ -109,8 +120,7 @@ void CItemEnchantInfo::AddCharge(int charge) {
     if (m_charge<0) m_charge=0;
     if (m_charge>10000) m_charge=10000;
 #else   // MS2_GMS2
-    if (m_charge<0) m_charge=0;
-    else m_charge=m_charge>10000 ? 10000 : m_charge;
+    ClampCharge(m_charge);
 #endif  // !MS2_GMS2
     SetVersion(Version());
 }
@@ -123,8 +133,7 @@ void CItemEnchantInfo::SetCharge(int charge) {
     if (m_charge<0) m_charge=0;
     if (m_charge>10000) m_charge=10000;
 #else   // MS2_GMS2
-    if (m_charge<0) m_charge=0;
-    else m_charge=m_charge>10000 ? 10000 : m_charge;
+    ClampCharge(m_charge);
 #endif  // !MS2_GMS2
     SetVersion(Version());
 }
@@ -163,7 +172,14 @@ MS2_REPLACE_METHOD(0x14058C880, CItemEnchantInfo, ClearHistoryItemId, 19, 0xD904
 
 // @0x14058c8a0
 int CItemEnchantInfo::FUN_14058c8a0() {
+#ifndef MS2_GMS2
     return false;
+#else   // MS2_GMS2
+    // the old rules: an item with a history id is broken by the enchant
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xe1))
+        return false;
+    return m_history.itemId != 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14058C8A0, CItemEnchantInfo, FUN_14058c8a0, 8, 0x7F371472);
 

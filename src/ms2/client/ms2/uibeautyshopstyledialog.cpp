@@ -143,12 +143,18 @@ public:
     int ApplyTextTooltip(const CStringW& strText);     // set the text (0: empty)
     void SetTooltipAlign(int nType);                  // tooltip layout
 private:
+#ifndef MS2_GMS2
     void* m_40;
     void* m_48;
     void* m_50;
     void* m_58;
 };
 MS2_CHECK_SIZE(ASTooltip, 0x60);
+#else   // MS2_GMS2
+    __int64 m_40; unsigned m_48; CStringW m_50;   // m_50: text, 0x58 bytes as in astooltip.h
+};
+MS2_CHECK_SIZE(ASTooltip, 0x58);
+#endif  // !MS2_GMS2
 
 // The colour palette rows are ItemColorEx (CItemDataTable::GetPaletteColor*, 0x1405587f0 / 0x140558960 / 0x140558ad0):
 // the former unit-local views Unk_BSColorRow / Unk_BSColorList / Unk_BSColorTable went to the real classes.
@@ -198,7 +204,9 @@ void WriteItemInfo(ASObj& obj, MS2Ptr<CItemData> spData, bool b);
 // The achieve manager.
 class CAchieve : public CPtred {};
 class TShopPaymentAttr;
+#ifndef MS2_GMS2
 class CBeautyShopDataCommon { public: void Reset(); TShopPaymentAttr& GetPayment(); };   // C3: npcshopdata members (CBeautyShopDataCli base)
+#endif  // !MS2_GMS2
 class CAchieveManager   // C3: member view
 {
 public:

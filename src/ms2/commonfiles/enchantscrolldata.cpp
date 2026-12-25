@@ -50,6 +50,10 @@ int XmlGetAttr(class TiXmlElement*, char const*, __int64&);   // C3: was FUN_140
 void FUN_140873420(TiXmlElement*, const char*, CStringW&);
 int XmlQuery(class TiXmlElement*, char const*, int&);   // C3: was FUN_140873890
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140177e10 (CAtlArray<unsigned>)
+
+#ifdef MS2_GMS2
+template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim);
+#endif  // MS2_GMS2
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 class CGloabalFactor;
 class CGloabalFactor   // C3: member view for the former free stand-ins
@@ -97,8 +101,8 @@ int CEnchantScrollData::Read(TiXmlElement* pElem)
     CString strRank;
     XmlGetAttr((class TiXmlElement*)(pElem), "slot", strSlot);
     XmlGetAttr((class TiXmlElement*)(pElem), "rank", strRank);
-    XmlSplit(strSlot, m_slots, ",");
-    XmlSplit(strRank, m_ranks, ",");
+    XmlSplit /*GMS2 XmlSplitImpl*/(strSlot, m_slots, ",");
+    XmlSplit /*GMS2 XmlSplitImpl*/(strRank, m_ranks, ",");
     return 1;
 }
 
@@ -120,7 +124,11 @@ unsigned CEnchantScrollData::GetMinKey()
     unsigned nMin = 0xffffffff;
     for (POSITION pos = m_map.GetStartPosition(); pos != 0; m_map.GetNext(pos))
     {
+#ifndef MS2_GMS2
         unsigned nKey = m_map.GetAt(pos)->m_key;
+#else   // MS2_GMS2
+        unsigned nKey = m_map.GetKeyAt(pos);
+#endif  // !MS2_GMS2
         if (nMin > nKey)
             nMin = nKey;
     }
@@ -135,7 +143,11 @@ unsigned CEnchantScrollData::GetMaxKey()
     unsigned nMax = 0;
     for (POSITION pos = m_map.GetStartPosition(); pos != 0; m_map.GetNext(pos))
     {
+#ifndef MS2_GMS2
         unsigned nKey = m_map.GetAt(pos)->m_key;
+#else   // MS2_GMS2
+        unsigned nKey = m_map.GetKeyAt(pos);
+#endif  // !MS2_GMS2
         if (nMax < nKey)
             nMax = nKey;
     }

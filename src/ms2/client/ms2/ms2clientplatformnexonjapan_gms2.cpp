@@ -35,7 +35,7 @@ static const char* const JPN_SERVICE_ID_5 = "";
 // @gms 0x1406a4df0 ??0CClientPlatformNexonJapan@@QEAA@XZ
 CClientPlatformNexonJapan::CClientPlatformNexonJapan() {}
 
-// @gms 0x1406a54e0 ??1CClientPlatformNexonJapan@@UEAA@XZ
+// @gms 0x1406a54e0 ??_GCClientPlatformNexonJapan@@UEAAPEAXI@Z
 CClientPlatformNexonJapan::~CClientPlatformNexonJapan() {}
 
 // @gms 0x1406a52c0 ?vfunc_1@CClientPlatformNexonJapan@@UEAAHXZ

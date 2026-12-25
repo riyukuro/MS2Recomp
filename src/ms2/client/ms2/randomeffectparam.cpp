@@ -37,6 +37,12 @@ public:
 CString FUN_140188f50(const char* psz, int n);                                          // null-safe CString
 template <class C> void XmlSplit(const CString&, C&, const char*);  // split to uints
 
+#ifdef MS2_GMS2
+// This client calls the inner function of the split (placeholder/xmlattr.h).
+template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim);
+#define XmlSplit XmlSplitImpl
+#endif  // MS2_GMS2
+
 // Effect factory (effectservice): parse one <effect> element / create the runtime effect of a param.
 CEffectParamPtr CreateEffectParam(const CString& strOwner, TiXmlElement* pNode);
 CEffectPtr CreateEffect(CEffectParam* pParam, Unk_EffectTarget* pTarget);

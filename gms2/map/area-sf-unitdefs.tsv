@@ -1,0 +1,1 @@
+sfr_render_02f.cpp	/EHsc	-	the PNG reader of the global client is built apart from the Scaleform library: header of libpng 1.2.18 and C++ exceptions

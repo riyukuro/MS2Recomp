@@ -12,4 +12,9 @@ public:
     virtual ~CAntiHackManager();
     void FUN_1409a33d0();                                    // tell the network service about the current state (antihackmanager.cpp)
     void FUN_1409a3410(struct Unk_AntiHackRecord* pRecord);   // CClientPlatformNexonKorea::vfunc_32 forwards its argument (antihackmanager.cpp)
+
+#ifdef MS2_GMS2
+    void* m_pWatcher;                                       // +0x08 see antihackngs_gms2.h
+    void* m_pUnk10;                                         // +0x10
+#endif  // MS2_GMS2
 };

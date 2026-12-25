@@ -414,9 +414,14 @@ void UIItemExtractionScrollDialog::OnOk()
     CExtractionItemInfoPtr spRow = ((CItemExtractionTable*)GetItemExtractionTable())->GetData(spItem->GetItemId());
     if (spRow == 0)
         return;
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(
         1, FUN_14028dfa0<unsigned>(CStringW(L"s_itemextraction_conform"), spRow->m_nScrollCount), 0, CStringW(L""));
     if (spBox.get() != 0)
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(
+        1, FUN_14028dfa0<unsigned>(CStringW(L"s_itemextraction_conform"), spRow->m_nScrollCount), 0, CStringW(L"")))
+#endif  // !MS2_GMS2
     {
         spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemExtractionScrollDialog::SendItemExtractionScroll));
         FUN_140d73c60(spBox);

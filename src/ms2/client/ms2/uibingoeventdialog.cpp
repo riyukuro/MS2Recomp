@@ -134,7 +134,7 @@ class Unk_BingoClip : public ASMovieClip
 public:
     MS2Ptr<ASItemSlot> GetItemSlot(const CString&);
 };
-class UIMessageBox { public: void FUN_1419f8120(); };
+class UIMessageBox { public: void /*GMS2 int*/ FUN_1419f8120(); };
 UIMessageBox* GetMessageBoxLayer();
 MS2Ptr<CMsgBoxData> CreateMessageBox(int, CStringW, void*, CStringW);
 void FUN_14151f150(MS2Ptr<CMsgBoxData>);

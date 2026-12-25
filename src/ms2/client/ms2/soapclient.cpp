@@ -35,8 +35,10 @@
 
 // ---- out-of-unit callees and data (bound to the exe by their FUN_<va> / DAT_<va> names) ----
 
+#ifndef MS2_GMS2
 extern unsigned char DAT_1439f8630[16];             // the xor key of the answer bytes
 extern int DAT_1439f8640;                           // its length
+#endif  // !MS2_GMS2
 extern char DAT_142f6301c[];                        // "," the field separator of the upload answer
 
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
@@ -468,6 +470,7 @@ CString CSoapClient::Int64ToString(__int64 nValue)
 
 // ---- the answer bytes ----
 
+#ifndef MS2_GMS2
 // Xors the bytes with the repeating key (the key length is made odd-ish by the remainder rule).
 // @0x141771a60
 void FUN_141771a60(char* pData, int nSize)
@@ -488,6 +491,7 @@ void FUN_141771a60(char* pData, int nSize)
         ++nKey;
     }
 }
+#endif  // !MS2_GMS2
 
 // zlib's zpipe inf() over a memory block: returns the new[]'d result (doubling from 1 MB) or 0.
 // @0x141771b40

@@ -56,7 +56,8 @@
 140ca8f90	14183c670	zoom of the target camera
 1408b7500	140fe5940	place of the wedding invitation beside the talk window
 140805da0	140edacb0	survey notice
-1408978e0	140facfa0	camera mode button of the ugc window: the camera switch expanded
+1408977e0	140facfa0	camera mode button of the ugc window: the camera switch expanded
+1408978e0	140fad070	the same with the forwarded call expanded; order of the source file
 1412e7370	1422e66a0	layout of the aligned widgets
 1412e7240	1422e6d30	pending layout of the aligned widgets
 1407b5cd0	140e74df0	pet system: the remake tab
@@ -72,3 +73,5 @@
 140574480	140a38fa0	the full emoticon list: favourites, then groups with expiry
 1407f0700	140ebb730	presets the weapon filter of the market from the worn items
 140ac2cf0	141413d80	UpdateControllers with the highlight function inlined
+14062e860	140bc74a0	item slot search
+14062eb60	140bc7770	movie clip search

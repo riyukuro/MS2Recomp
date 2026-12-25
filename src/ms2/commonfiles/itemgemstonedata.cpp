@@ -56,6 +56,10 @@ public:
 extern MS2Ptr<CItemData> FUN_14053f870(int);
 CString FUN_140719210(long n);                                           // number text
 void FUN_140275080(CString&, void*, const char*);                        // split at a separator (C3: the exe's void* signature)
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+CString FUN_14016a600(const wchar_t* psz, int nCodePage);                 // wide -> narrow
+#endif  // !MS2_GMS2
 template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim);   // 0x140177f30
 
 // The three-argument log call of this unit (FMT_VARIADIC wrapper over CLogString::FUN_1406530d0).
@@ -166,7 +170,7 @@ int CItemGemStoneUpgradeTable::Load()
             CString strNumber = FUN_140719210(i + 1);
             CString strIngredientAttr = strIngredient + strNumber;
             CString strCountAttr = strCount + strNumber;
-            CStringA strValue;
+            CStringA /*GMS2 CStringW*/ strValue;
             unsigned nAmount = 0;
             if (XmlGetAttr((class TiXmlElement*)(pNode), strIngredientAttr, strValue) == 0)
             {
@@ -176,11 +180,25 @@ int CItemGemStoneUpgradeTable::Load()
                     int nTag = 0;
                     {
                         std::vector<CString> tokens;   // C3: was Unk_StrVec
+#ifndef MS2_GMS2
                         FUN_140275080(strValue, &tokens, ":");
+#else   // MS2_GMS2
+                        int nPos = 0;
+                        CStringW strToken = strValue.Tokenize(L":", nPos);
+                        while (!strToken.IsEmpty())
+                        {
+                            tokens.push_back(FUN_14016a600(strToken, 0));
+                            strToken = strValue.Tokenize(L":", nPos);
+                        }
+#endif  // !MS2_GMS2
                         if (tokens.size() > 0)
                             nId = ParseUInt(tokens[0]);
                         if (tokens.size() > 1)
+#ifndef MS2_GMS2
                             nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(tokens[1]);
+#else   // MS2_GMS2
+                            nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(CString((const char*)tokens[1]));
+#endif  // !MS2_GMS2
                     }
                     Unk_IngRef info(new CIngredientInfo(nId, nAmount, 0));
                     Unk_GemIngredientTag(info.operator->(), nTag);

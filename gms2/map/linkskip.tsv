@@ -1,0 +1,29 @@
+# units gmatch.py --compile can build that the full link of the global client does not take (gms2/fullexe/build.py): unit, why
+client/ms2/aidebugdialog.cpp	of the global image it has only merged string vector templates that other units have too
+client/ms2/uiadditionalcontroldialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uibeautyshopdevdialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uidebugguidedialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uidpsdialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uihairphysxdialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uiitemcreatedialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uiitemdropinfodialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uiitemdropsimulatordialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uiitemoptioncreatedialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uimovefielddialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uinpccreatedialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/uiquestdebugdialog.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+client/ms2/worldservice_3.cpp	instantiates templates of the Korean image; the one function the global image has too is in client/ms2/worldservice_1.cpp
+commonfiles/jobtable.cpp	jobtable_gms2.cpp has the global table
+unnamed/lib_di_atl_cx13.cpp	its one function, a start value, is in scaleform/gfx/sfr_gfx_13.cpp
+unnamed/unit_1400c28c0_orphanheaderinitializers.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+unnamed/unit_1400c36d0_mixedheaderstatics.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+unnamed/unit_1400d8a30_marketandchartstatics.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+unnamed/unit_1400d9080_marketheaderstatics.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+unnamed/unit_1400e3eb0_marketheaderstatics.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+unnamed/unit_140103020_marketheaderstatics.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+unnamed/unit_14010f440_orphanugcstatics.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+unnamed/unit_14010f630_mixedheaderstatics.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+unnamed/unit_1401105f0_orphanuistatics.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+unnamed/unit_140114300_equipmentslotlabels.cpp	no function of the global image; on the list only for the start values it has in the Korean one
+unnamed/unit_140c7fc20_nexoncashshopurlcipher.cpp	the cipher tables of the shop address have no source; cashshopurl_gms2.cpp answers instead
+unnamed/unit_141bb15d0.cpp	its one function is a map template that guess/worldmapmanager.cpp has too

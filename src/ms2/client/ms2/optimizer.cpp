@@ -81,7 +81,12 @@ public:
 class Unk_GoDeviceInfo { public: CStringW GetAdapterName(); };   // gameoption.cpp's device info view
 // (C3: FUN_141245b20 = TSingleton<GPUManager>::GetInstance, gpumanager.h)
 class CrashManagerCli;
+#ifndef MS2_GMS2
 template<> CrashManagerCli* TSingleton<CrashManagerCli>::GetInstance();
+#else   // MS2_GMS2
+class CCrashManager;
+template<> class TSingleton<CrashManagerCli> { public: static CrashManagerCli* GetInstance() { return reinterpret_cast<CrashManagerCli*>(TSingleton<CCrashManager>::GetInstance()); } };   // as in crashmanagercli.h
+#endif  // !MS2_GMS2
 struct IDirect3D9* GetIDirect3D9();   // C3: was FUN_14151e7e0
 class GFxService* GetGFxService();   // the GFxService instance (gfxservice.h)
 class GFxService   // C3: member view for the former free stand-ins

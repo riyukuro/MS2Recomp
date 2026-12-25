@@ -565,6 +565,11 @@ public:
 class CStringTable;
 class CameraMgr;
 class CrashManagerCli;
+
+#ifdef MS2_GMS2
+class CCrashManager;
+template<> class TSingleton<CrashManagerCli> { public: static CrashManagerCli* GetInstance() { return reinterpret_cast<CrashManagerCli*>(TSingleton<CCrashManager>::GetInstance()); } };   // as in crashmanagercli.h
+#endif  // MS2_GMS2
 class OnceCallbackTimer;
 // Explicit TSingleton specializations whose GetInstance is out of line (camera.h, soundeventmgr.h, filepreload_1.h).
 template <> class TSingleton<CameraMgr> { public: static CameraMgr* GetInstance(); };   // 0x1409478c0
@@ -10342,8 +10347,10 @@ MS2_REPLACE_METHOD(0x141BDABB0, WorldService, ShowResearchAndDevelopmentDialog, 
 // @0x141bdac80
 void WorldService::SetResearchDialogStatus(CStringA text)
 {
+#ifndef MS2_GMS2
     if (m_8d0 != 0)
         ((class CResearchAndDevelopmentDialog*)(void*)(m_8d0))->SetStatusText(CStringA(text));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141BDAC80, WorldService, SetResearchDialogStatus, 108, 0x2545F22D);
 

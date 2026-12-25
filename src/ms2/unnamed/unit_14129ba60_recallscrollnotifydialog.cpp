@@ -274,9 +274,9 @@ void UIRecallScrollNotifyDialog::SetActive(bool bActive)
 {
 #ifndef MS2_GMS2
     m_bActive = bActive;
-#endif  // !MS2_GMS2
     if (((class UIBottomCenterAlignManager*)GetUIBottomCenterAlignManager()) != 0)
         ((class UIBottomCenterAlignManager*)GetUIBottomCenterAlignManager())->FUN_140bc1730();
+#endif  // !MS2_GMS2
 }
 
 // @0x14129cce0

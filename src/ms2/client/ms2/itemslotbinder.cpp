@@ -51,7 +51,11 @@ void SetFlags(ItemSlotBinder* pBinder, int n)
 // @0x140d43310
 CString ItemSlotBinder::BindNewItem(int nItemId, int nRarity, int nAmount)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CItem> item(new CItem);
+#else   // MS2_GMS2
+    CItem* item = new CItem;
+#endif  // !MS2_GMS2
     if (item->FUN_14052b130(nItemId, nRarity, 0) != 0)
     {
         item->SetCountClamped(nAmount);
@@ -67,7 +71,11 @@ CString ItemSlotBinder::BindNewItem(int nItemId, int nRarity, int nAmount)
 // @0x140d43510
 CString ItemSlotBinder::FUN_140d43510(const void* pItem)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CItem> item(new CItem);
+#else   // MS2_GMS2
+    CItem* item = new CItem;
+#endif  // !MS2_GMS2
     if (item->FUN_14052b130(((Unk_SlotBindInfo*)pItem)->vfunc_0(), ((Unk_SlotBindInfo*)pItem)->vfunc_1(), 0) != 0)
     {
         item->SetCountClamped(((Unk_SlotBindInfo*)pItem)->vfunc_2());

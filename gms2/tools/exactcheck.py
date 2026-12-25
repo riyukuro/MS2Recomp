@@ -62,6 +62,7 @@ def one(t):
             want = {want} if isinstance(want, int) else set(want)
             if tgt in want or call and thunk(tgt) in {thunk(w) for w in want}: yes[name] += 1; continue
             if call and any(BM.same_code(EXE, w, thunk(tgt)) for w in want): continue
+            if not call and thunk(tgt) in {thunk(w) for w in want}: continue      # the address of a function, once by its jump
             if call: tgt = thunk(tgt)
             out.append(("call" if call else "data", va, unit, sym, off, name, "%x" % min(want), "%x" % tgt))
         try: hits = BM.literal_mismatches(o, sym, va, EXE)

@@ -12,6 +12,6 @@ class CHitControl : public CPtred
 public:
     CHitControl();                                                  // 0x1413fc9d0
     virtual ~CHitControl();                                         // 0x1413fca10 (scalar deleting 0x1413fd0a0)
-    virtual bool vfunc_1(GameObject* pActor, double dTime);         // 0x1413fca40 per-frame update: nothing to do
+    virtual bool /*GMS2 void*/ vfunc_1(GameObject* pActor, double dTime);         // 0x1413fca40 per-frame update: nothing to do
 };
 MS2_CHECK_SIZE(CHitControl, 0x18);

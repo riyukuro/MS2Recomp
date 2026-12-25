@@ -72,6 +72,7 @@ inline void Unk_SkillTableLog(CLogString* log, int level, int category, const wc
     log->FUN_1406530d0(level, category, format, fmt::ArgList(fmt::internal::make_type(first, second, third), args));
 }
 
+#ifndef MS2_GMS2
 // @0x140aae580
 SkillDataTableCli::SkillDataTableCli()
 {
@@ -87,7 +88,6 @@ void SkillDataTableCli::ReloadFiles()
 }
 MS2_REPLACE_METHOD(0x140aae640, SkillDataTableCli, ReloadFiles, 24, 0xCDC5B560);
 
-#ifndef MS2_GMS2
 // @0x140aae660
 SkillAttackData* SkillDataTableCli::FindSkillAttack(unsigned nSkillId, unsigned short nLevel, CString strPoint)
 {

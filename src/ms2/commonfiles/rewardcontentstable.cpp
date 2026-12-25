@@ -37,7 +37,9 @@ int XmlGetAttr(class TiXmlElement*, char const*, __int64&);   // C3: was FUN_140
 
 class CLogString* GetLogString();
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
+#ifndef MS2_GMS2
 class Unk_MeratLog { public: template <class T> void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* format, const T& value); };   // C3: 0x1406a6d70 = Log<unsigned int> (meratmarketbasketinfo.cpp)
+#endif  // !MS2_GMS2
 #ifndef MS2_GMS2
 class Unk_CommonLog { public: void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message); };
 #else   // MS2_GMS2
@@ -46,6 +48,16 @@ class Unk_CommonLog
 public:
     void FUN_1406535b0(unsigned __int64, unsigned __int64, int, const wchar_t*, const fmt::ArgList&);
     void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* message) { FUN_1406535b0(a, b, flags, message, fmt::ArgList()); }
+};
+// The image expands the log with one value.
+class Unk_MeratLog : public Unk_CommonLog
+{
+public:
+    template <class T> void Log(unsigned __int64 a, unsigned __int64 b, int flags, const wchar_t* format, const T& value)
+    {
+        fmt::internal::Value values[] = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(value)};
+        FUN_1406535b0(a, b, flags, format, fmt::ArgList(fmt::internal::make_type(value), values));
+    }
 };
 #endif  // !MS2_GMS2
 CString GetXmlPath(const CString& strDir, const CString& strFile);   // Table/<file>

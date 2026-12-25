@@ -371,6 +371,14 @@ void CNifEffectParam::vfunc_1(TiXmlElement* pNode)
         m_strFilePath.TrimRight();
     }
     XmlGetAttr((class TiXmlElement*)(pNode), "effectObjectKfmName", m_strEffectObjectKfm);
+
+#ifdef MS2_GMS2
+    // The global client also trims this path, like filePath.
+    if (!m_strEffectObjectKfm.IsEmpty()) {
+        m_strEffectObjectKfm.TrimLeft();
+        m_strEffectObjectKfm.TrimRight();
+    }
+#endif  // MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pNode), "notForceStop", m_bNotForceStop);
     XmlGetAttr((class TiXmlElement*)(pNode), "bipedLoop", m_bBipedLoop);
     XmlGetAttr((class TiXmlElement*)(pNode), "viewDistance", m_fViewDistance);

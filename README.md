@@ -13,14 +13,12 @@ that built the original (MSVC 14.16: cl 19.16.27054 of Visual Studio 2017 15.9).
 
 What this branch does not do yet:
 
-- **It does not link into an exe.** `main` builds a complete `MapleStory2.exe` that runs without the original. This branch compiles
-  every source file in which a function of the global client was found and compares the result with the original function by function,
-  but there is no link, no exe and nothing to play. The build in [`BUILDING.md`](BUILDING.md) is the one of `main` for the KMS2 client; run it on `main`, it
-  is not tested from this branch.
-- Not every function matches (the tables below have the shares). The rest is written but still differs, or is not written.
-- The engine and the libraries are not compiled for the global client: the Gamebryo engine, Lua, CEF, CRI, Crypto++ and the image
-  and compression libraries. They hardly changed between the two clients, and most of their code already equals what `main` builds,
-  so the work went into the game code first.
+- Not every function matches (the tables below have the shares). The rest is written but still differs, or is not written. In the
+  [full exe](#build-a-full-exe) such a function runs as we wrote it, so it can behave differently from the original.
+- The compare and the tables cover the game code. The engine and the libraries (Gamebryo, Lua, CEF, CRI, Crypto++, the image and
+  compression libraries) are compiled for the full exe from the source you bring, but hardly compared: they changed little between the
+  two clients, and most of their code already equals what `main` builds.
+- The builds in [`BUILDING.md`](BUILDING.md) for the KMS2 client are those of `main`. Run them on `main`; they are not tested from here.
 - A function that does not match has not been judged by hand. `main` counts functions that behave the same as "Equivalent"; here
   they count as not matched.
 
@@ -42,41 +40,39 @@ Shares and totals of the last full count (regenerated on each publish together w
 <!-- progress:start -->
 | Share of | Functions | Matched, by count | Matched, by bytes | With the same code as main, by count | by bytes |
 |---|---:|---:|---:|---:|---:|
-| the whole exe | 71,014 | 48,583 (68.4%) | 50.8% | 89.3% | 66.8% |
-| the game code in it | 39,817 | 35,627 (89.5%) | 74.4% | 90.6% | 74.9% |
-| the functions compiled here | 59,456 | 55,996 (94.2%) | 78.9% | | |
-| the same, built from this public tree | 59,456 | 55,983 (94.2%) | 77.9% | | |
+| the whole exe | 71,014 | 49,326 (69.5%) | 52.1% | 90.3% | 68.1% |
+| the game code in it | 39,409 | 36,260 (92.0%) | 78.8% | 92.3% | 78.8% |
+| the functions compiled here | 59,936 | 56,782 (94.7%) | 80.3% | | |
+| the same, built from this public tree | 59,936 | 56,771 (94.7%) | 79.3% | | |
 
 By area of the whole exe, every percentage a share of the functions of its row, by count:
 
 | Area | Functions | Matched | Same code as main | Both |
 |---|---:|---:|---:|---:|
-| Game · ms2 | 38,624 | 33,859 (87.7%) | 1,277 (3.3%) | 91.0% |
-| Runtime & middleware | 12,494 | 9,385 (75.1%) | 2,386 (19.1%) | 94.2% |
-| Gamebryo engine | 11,242 | 3,524 (31.3%) | 6,792 (60.4%) | 91.8% |
-| Game framework · egf | 4,361 | 922 (21.1%) | 2,413 (55.3%) | 76.5% |
-| Libraries | 2,065 | 188 (9.1%) | 1,374 (66.5%) | 75.6% |
-| Foundation | 2,228 | 705 (31.6%) | 576 (25.9%) | 57.5% |
-| **Total** | **71,014** | 48,583 (68.4%) | 14,818 (20.9%) | 89.3% |
-| *Built, not matched yet* | 3,285 | | | |
-| *Not matched and not built* | 4,328 | | | |
+| Game · ms2 | 38,065 | 34,425 (90.4%) | 901 (2.4%) | 92.8% |
+| Runtime & middleware | 13,045 | 9,504 (72.9%) | 2,749 (21.1%) | 93.9% |
+| Gamebryo engine | 11,244 | 3,553 (31.6%) | 6,780 (60.3%) | 91.9% |
+| Game framework · egf | 4,362 | 938 (21.5%) | 2,413 (55.3%) | 76.8% |
+| Libraries | 2,069 | 196 (9.5%) | 1,373 (66.4%) | 75.8% |
+| Foundation | 2,229 | 710 (31.9%) | 579 (26.0%) | 57.8% |
+| **Total** | **71,014** | 49,326 (69.5%) | 14,795 (20.8%) | 90.3% |
+| *Built, not matched yet* | 3,009 | | | |
+| *Not matched and not built* | 3,884 | | | |
 
 What the shares stand for:
 
 - *The whole exe* is the list of functions in `gms2/map/functions.tsv`, *the game code* the functions of it that belong to the game and not to the engine or a library (the table by area groups them as on `main`, so its game rows have other totals). Large functions are harder to match than small ones, so the shares by bytes are lower.
-- *The functions compiled here* are those in the 1,767 source files this branch compiles, so their share says nothing about the rest of the exe. 7,501 of them, mostly small ones, are not in the list of the whole exe.
-- *Built from this public tree* 55,983 functions match, 13 fewer than in our count. Those 13 need the key names of texts, features, special abilities, skill effects and skill conditions, which are not published.
-- 5,468 of the 59,456 compiled functions were paired because their code is equal, so they match by selection. Without them 50,582 of 53,988 match (93.7%).
-- 41 of the 55,996 matched functions have equal bytes but one call or global in them goes to another place than in the exe.
-- 6,601 of the 55,996 matched functions are initializers of static objects. Many of these have the same code, so the bytes do not say which is which. They are matched by their place in the exe's table of initializers and by the data they set up, not by their own code alone.
-- 285 functions have equal bytes, but a string, a constant or a callee in them is another one than in the exe. They do not count as matched.
+- *The functions compiled here* are those in the 1,772 source files this branch compiles, so their share says nothing about the rest of the exe. 7,529 of them, mostly small ones, are not in the list of the whole exe.
+- *Built from this public tree* 56,771 functions match, 11 fewer than in our count. Those 11 need the key names of texts, features, special abilities, skill effects and skill conditions, which are not published.
+- 5,468 of the 59,936 compiled functions were paired because their code is equal, so they match by selection. Without them 51,356 of 54,468 match (94.3%).
+- 54 of the 56,782 matched functions have equal bytes but one call or global in them goes to another place than in the exe.
+- 6,608 of the 56,782 matched functions are initializers of static objects. Many of these have the same code, so the bytes do not say which is which. They are matched by their place in the exe's table of initializers and by the data they set up, not by their own code alone.
+- 104 functions have equal bytes, but a string, a constant or a callee in them is another one than in the exe. They do not count as matched.
 <!-- progress:end -->
 
 How this is counted: a function is matched when every byte of our object code equals the original, with addresses compared by the name
 they stand for. A second step reads the strings, the constants and the called functions behind those addresses; when one of them is
-another one than in the exe, the function gets the state `ref` and does not count as matched. This step is new, so the check is stricter
-than for the release before: by the same measure that one had 92.5% of the functions compiled here and 65.9% of the whole exe. Exception-handling funclets are not
-counted, as on `main`. The global client has about 71,000 functions and the KMS2 dev build 252,084, because the optimiser expands small
+another one than in the exe, the function gets the state `ref` and does not count as matched. Exception-handling funclets are not counted, as on `main`. The global client has about 71,000 functions and the KMS2 dev build 252,084, because the optimiser expands small
 functions where they are called and the linker keeps one copy of identical functions.
 The state of every function is in `gms2/progress/status.tsv`, the full numbers are in `gms2/progress/summary.txt`.
 
@@ -91,6 +87,8 @@ The state of every function is in `gms2/progress/status.tsv`, the full numbers a
 | `gms2/map/` | tables: which function of one client is which of the other, addresses of names, ids that moved |
 | `gms2/progress/` | the state of every function in the last full count |
 | `gms2/tools/` | the compile and compare tools |
+| `gms2/fullexe/`, `data/fullexe-gms2/` | the build of the full exe and the tables it reads |
+| `gms2/docs/` | notes: [the full exe](gms2/docs/fullexe.md), [tooltips and set items](gms2/docs/tooltip.md) |
 | everything else | as on `main`, see its [layout table](https://github.com/riyukuro/MS2Recomp/blob/main/README.md#layout) |
 
 ## Requirements
@@ -98,9 +96,11 @@ The state of every function is in `gms2/progress/status.tsv`, the full numbers a
 - **Linux** with Python 3 and Wine. The tools of this branch have not been used on Windows
 - MSVC 14.16 (VS2017 15.9, cl 19.16.27054) with MFC/ATL and the Windows 10 SDK 10.0.19041, installed with
   [msvc-wine](https://github.com/mstorsjo/msvc-wine) into `third_party/msvc/`; `tools/check_toolchain.py` verifies the install
-- The LLVM tools (`llvm-objdump`, `llvm-undname`)
+- The LLVM tools (`llvm-objdump`, `llvm-undname`, `llvm-nm`)
 - The SDKs and library sources listed in [`BUILDING.md`](BUILDING.md#your-sdks), and stock Gamebryo LightSpeed 3.2.0.661 source
   (not included), patched with `engine-patches/` into `engine/gamebryo/`. The global client needs no engine change beyond those of `main`
+- For the full exe also: the Scaleform 4.1.19 SDK, the MSVC 14.14 toolset, cl 15 (VS2008, from the WDK 7.1), and for the archive
+  keys the .NET SDK 8 or a key file (see [`BUILDING.md`](BUILDING.md#the-global-client)). None of them is included
 - To compare, not to compile: your own copy of the global client, NA 20_02
 
 ## Build
@@ -122,15 +122,34 @@ export GMS2_EXE=/path/to/MapleStory2.exe
 
 The maps of string and feature ids are not published. You make them from your own client, once, with `idmaps.py --make`; it reads the
 client file and writes the two tables to `gms2/map/`. The key names of texts, features, item options, special abilities,
-skill effects, skill conditions and map objects are not published either; without them eight source files lack table rows, and thirteen
+skill effects, skill conditions and map objects are not published either; without them eight source files lack table rows, and eleven
 of the functions matched above do not match. The numbers were counted with all of these, from the sources of this release.
 
 When the client is missing, is another version or cannot be read, the tool says which and stops. [`gms2/README.md`](gms2/README.md)
 has the details.
 
-## Running
+## Build a full exe
 
-There is nothing to run yet. For a client that runs, build `main`.
+The branch also builds a complete `MapleStory2.exe` of the global client from the sources. It reads no original exe. There is no
+exe to download here; you build it yourself, on Linux, with the SDKs you own.
+
+```sh
+.venv/bin/python gms2/fullexe/build.py --sdk <Scaleform folder> --check    # says what is missing
+.venv/bin/python gms2/fullexe/build.py --sdk <Scaleform folder>            # or: cmake --preset global
+```
+
+A first build takes a bit more than an hour with four compilers, and 3 GB. [`BUILDING.md`](BUILDING.md#the-global-client) has every step, and how to start
+the exe with the data files of your own client on a private server.
+
+What to expect:
+
+- It starts, logs in and plays on a private test server under Wine. Not tested: PvP, changing the channel, life skills other than
+  fishing, seven of the eleven classes in a fight, and Windows.
+- The functions that do not match yet (tables above) are in it as we wrote them. The 844 game functions without a source file are
+  not in it; none was reached in the tests.
+- Some parts are plain stand-ins that give an empty answer: the libraries of the launcher, Steam and Discord, and the pages for
+  charging and the web shop. The protection module of the original is neither in it nor imitated. The full list is in
+  [`gms2/docs/fullexe.md`](gms2/docs/fullexe.md).
 
 ## Contributing
 

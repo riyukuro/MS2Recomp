@@ -238,7 +238,11 @@ public:
 
     void* m_pEntitySvc28;                           // +0x28 (OnInit: FUN_14168ab40(service manager))
     void* m_pWorldSvc30;                            // +0x30 (OnInit: FUN_1411d15b0(service manager))
+#ifndef MS2_GMS2
     Unk_UisPtr8 m_x38;                              // +0x38 ctor 0x1416ae2a0, dtor 0x1416aecf0
+#else   // MS2_GMS2
+    efd::SmartPointer<NiDefaultClickRenderStep> m_x38;  // +0x38
+#endif  // !MS2_GMS2
     ATL::CAtlMap<eUIClassID, MS2Ptr<UIObject> > m_mapA;                                       // +0x40 ctor 0x141aed9e0, clear 0x141af0f00, dtor 0x141aee190
     ATL::CAtlMap<eUIClassID, MS2Ptr<UIDialog> > m_mapDlg;                            // +0x88 class id -> dialog, ctor 0x141aed8f0, clear 0x141af0df0
     ATL::CAtlMap<CStringA, MS2Ptr<UIObject>, ATL::CStringElementTraitsI<CStringA> > m_mapC;                              // +0xd0 name -> dialog, ctor 0x141aed800, clear 0x141af0ce0

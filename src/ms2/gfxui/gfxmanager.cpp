@@ -878,6 +878,16 @@ CStringW GFxManager::Localize(const CString& strKey)
 }
 MS2_REPLACE_METHOD(0x1422B0570, GFxManager, Localize, 145, 0x1114C221);
 
+#ifdef MS2_GMS2
+// @gms 0x1412ca690 ?HasString@GFxManager@@QEAA_NAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+bool GFxManager::HasString(const CString& strKey)
+{
+    if (m_spLocalize)
+        return m_spLocalize->HasString(strKey);
+    return false;
+}
+#endif  // MS2_GMS2
+
 // @0x1422b0610
 int GFxManager::InvokeSoundCallback(const CString& strSound, const CString& strArg)
 {

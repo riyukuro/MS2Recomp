@@ -92,6 +92,7 @@ public:
 
 #ifdef MS2_GMS2
     bool IsAvailable();
+    unsigned GetExtraRewardItemTag();
 #endif  // MS2_GMS2
     unsigned GetLobbyFieldID();                     // 0x14031df00
     unsigned GetFirstFieldID();                     // 0x14031df20

@@ -100,7 +100,7 @@ inline void FUN_141275260(int nId, int a, int b)
 }
 #endif
 #ifndef MS2_GMS2_SKIP_FUN_140651390
-CString DAT_143ab0258("KR");
+extern CString DAT_143ab0258;   // localepath.cpp
 inline CString FUN_140651390()
 {
     return DAT_143ab0258;

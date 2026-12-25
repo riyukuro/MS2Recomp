@@ -110,7 +110,7 @@ struct Unk_NpcSkill
     ATL::CAtlArray<Row> m_aRows;                            // sorted by priority, highest first
     ATL::CAtlArray<unsigned> m_aPriorities;                 // +0x20 "priorities", 0 when missing
     ATL::CAtlArray<unsigned> m_aProbs;                      // +0x40 "probs", 1 when missing
-    CStringA m_strCoolDown;                                 // +0x60 "coolDown"
+    int m_nCoolDown;                                        // +0x60 "coolDown"
 #endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_NpcSkill, 0x48);
@@ -464,6 +464,7 @@ public:
     Unk_NpcCapsule m_capsule;                       // +0x4a8
     float m_fBattleCylinderRadius;                  // +0x4b4 validBattleCylinder radius
     float m_fBattleCylinderHeight;                  // +0x4b8 validBattleCylinder height
+    int m_gms4bc;
     Unk_NpcDead m_dead;                             // +0x4c0
     Unk_NpcPush m_push;                             // +0x520
     __int64 m_nCustomExp;                           // +0x530

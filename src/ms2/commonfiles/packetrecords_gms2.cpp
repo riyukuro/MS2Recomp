@@ -502,7 +502,7 @@ void ReadRecord_1402b4800(PacketRecord24* pRecord, CInPacket& in)
     pRecord->m_n1c = stream.ReadInt32();
     pRecord->m_n20 = stream.ReadInt32();
     pRecord->m_n24 = stream.ReadInt32();
-    pRecord->m_n28 = stream.ReadInt16();
+    pRecord->m_n28 = (unsigned short)stream.ReadInt16();
 }
 
 struct PacketRecord25

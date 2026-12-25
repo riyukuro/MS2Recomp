@@ -425,7 +425,7 @@ bool ChaosLightEffect::vfunc_9()
 }
 
 // @0x141041e90
-const ChaosLightEffectParam* FUN_141041e90()
+const /*GMS2 __declspec(noinline) const*/ ChaosLightEffectParam* FUN_141041e90()
 {
     return &s_defaultParam;
 }
@@ -461,7 +461,7 @@ void FUN_141041ea0(const ChaosLightEffectParam* pParam)
 
 #ifndef MS2_HOOK_DLL
 // @0x1410420a0
-void FUN_1410420a0(bool bApply)
+void /*GMS2 __declspec(noinline) void*/ FUN_1410420a0(bool bApply)
 {
     s_bApply = bApply;
 }
@@ -469,7 +469,7 @@ void FUN_1410420a0(bool bApply)
 
 #ifndef MS2_HOOK_DLL
 // @0x1410420c0
-bool FUN_1410420c0()
+bool /*GMS2 __declspec(noinline) bool*/ FUN_1410420c0()
 {
     return s_bApply;
 }

@@ -36,6 +36,7 @@ struct Unk_PngInfo                                          // the png_info fiel
     unsigned int m_uiWidth;                                 // +0x00
     unsigned int m_uiHeight;                                // +0x04
     unsigned int m_uiValid;                                 // +0x08
+#ifndef MS2_GMS2
     unsigned __int64 m_nRowBytes;                           // +0x10
     Unk_PngColor* m_pPalette;                               // +0x18
     unsigned short m_usNumPalette;                          // +0x20
@@ -49,6 +50,21 @@ MS2_CHECK_OFFSET(Unk_PngInfo, m_pPalette, 0x18);
 MS2_CHECK_OFFSET(Unk_PngInfo, m_usNumTrans, 0x22);
 MS2_CHECK_OFFSET(Unk_PngInfo, m_pTransAlpha, 0xb8);
 MS2_CHECK_OFFSET(Unk_PngInfo, m_ppRowPointers, 0x150);
+#else   // MS2_GMS2
+    unsigned int m_uiRowBytes;                              // +0x0c
+    Unk_PngColor* m_pPalette;                               // +0x10
+    unsigned short m_usNumPalette;                          // +0x18
+    unsigned short m_usNumTrans;                            // +0x1a
+    char m_pad1c[0x58 - 0x1c];
+    unsigned char* m_pTransAlpha;                           // +0x58
+    char m_pad60[0x138 - 0x60];
+    unsigned char** m_ppRowPointers;                        // +0x138
+};
+MS2_CHECK_OFFSET(Unk_PngInfo, m_pPalette, 0x10);
+MS2_CHECK_OFFSET(Unk_PngInfo, m_usNumTrans, 0x1a);
+MS2_CHECK_OFFSET(Unk_PngInfo, m_pTransAlpha, 0x58);
+MS2_CHECK_OFFSET(Unk_PngInfo, m_ppRowPointers, 0x138);
+#endif  // !MS2_GMS2
 
 typedef void (*PngMessageFn)(Unk_PngStruct*, const char*);
 typedef void (*PngReadFn)(Unk_PngStruct*, unsigned char*, unsigned int);
@@ -69,6 +85,18 @@ extern const NiPixelFormat DAT_1439faf00;                   // PAL4
 extern const NiPixelFormat DAT_1439fafa0;                   // PAL8
 extern const NiPixelFormat DAT_1439fb040;                   // RGBA32
 
+
+#ifdef MS2_GMS2
+// Reads a big-endian 32-bit number from its four bytes.
+static __forceinline unsigned int SwapUInt32(unsigned char uc0, unsigned char uc1, unsigned char uc2, unsigned char uc3)
+{
+    unsigned int uiValue = uc0;
+    uiValue = (uiValue << 8) + uc1;
+    uiValue = (uiValue << 8) + uc2;
+    uiValue = (uiValue << 8) + uc3;
+    return uiValue;
+}
+#endif  // MS2_GMS2
 void ChunkTypeToString(unsigned int uiType, char* pcOut);   // 0x140d9cb80
 void PngError(Unk_PngStruct* pPng, const char* szMessage);  // 0x140d9cc20
 void PngWarning(Unk_PngStruct* pPng, const char* szMessage);   // 0x140d9cc40
@@ -214,16 +242,28 @@ bool MS2PNGReader::ReadHeader(efd::File& kIst, unsigned int& uiWidth, unsigned i
     NiStreamLoadBinary(kIst, m_aucSignature[6]);
     NiStreamLoadBinary(kIst, m_aucSignature[7]);
     NiStreamLoadBinary(kIst, m_uiChunkLength);
+#ifndef MS2_GMS2
     m_uiChunkLength = (m_ucLen0 << 24) + (m_ucLen1 << 16) + (m_ucLen2 << 8) + m_ucLen3;
+#else   // MS2_GMS2
+    m_uiChunkLength = SwapUInt32(m_ucLen0, m_ucLen1, m_ucLen2, m_ucLen3);
+#endif  // !MS2_GMS2
     NiStreamLoadBinary(kIst, m_uiChunkType);
     ChunkTypeToString(m_uiChunkType, m_acChunkType);
     cBitDepth = 0;
     if (strcmp(m_acChunkType, "IHDR") == 0)
     {
         NiStreamLoadBinary(kIst, uiWidth);
+#ifndef MS2_GMS2
         uiWidth = (*(unsigned char*)&uiWidth << 24) + (*((unsigned char*)&uiWidth + 1) << 16) + (*((unsigned char*)&uiWidth + 2) << 8) + *((unsigned char*)&uiWidth + 3);
+#else   // MS2_GMS2
+        uiWidth = SwapUInt32(*(unsigned char*)&uiWidth, *((unsigned char*)&uiWidth + 1), *((unsigned char*)&uiWidth + 2), *((unsigned char*)&uiWidth + 3));
+#endif  // !MS2_GMS2
         NiStreamLoadBinary(kIst, uiHeight);
+#ifndef MS2_GMS2
         uiHeight = (*(unsigned char*)&uiHeight << 24) + (*((unsigned char*)&uiHeight + 1) << 16) + (*((unsigned char*)&uiHeight + 2) << 8) + *((unsigned char*)&uiHeight + 3);
+#else   // MS2_GMS2
+        uiHeight = SwapUInt32(*(unsigned char*)&uiHeight, *((unsigned char*)&uiHeight + 1), *((unsigned char*)&uiHeight + 2), *((unsigned char*)&uiHeight + 3));
+#endif  // !MS2_GMS2
         NiStreamLoadBinary(kIst, cBitDepth);
         NiStreamLoadBinary(kIst, m_ucColorType);
         NiStreamLoadBinary(kIst, cCompression);
@@ -268,10 +308,14 @@ bool MS2PNGReader::ReadHeader(efd::File& kIst, unsigned int& uiWidth, unsigned i
         break;
     case 0x18:
         m_ucConverterKind = 3;
+#ifndef MS2_GMS2
         if (m_ucColorType == 0 && cBitDepth == 8)
             m_pfnConvert = &MS2PNGReader::ConvertGray32;
         else
             m_pfnConvert = &MS2PNGReader::ConvertRGB32;
+#else   // MS2_GMS2
+        m_pfnConvert = &MS2PNGReader::ConvertRGB32;
+#endif  // !MS2_GMS2
         break;
     case 0x20:
         m_ucConverterKind = 4;
@@ -299,7 +343,11 @@ bool MS2PNGReader::ReadHeader(efd::File& kIst, unsigned int& uiWidth, unsigned i
 NiPixelData* MS2PNGReader::ReadImage(efd::File& kIst, NiPixelData* pkOptDest)
 {
     kIst.Seek(0, efd::File::SO_BEGIN);
+#ifndef MS2_GMS2
     Unk_PngStruct* pPng = 0;
+#else   // MS2_GMS2
+    Unk_PngStruct* pPng;
+#endif  // !MS2_GMS2
     Unk_PngInfo* pInfo = 0;
     int nUser;
     pPng = png_create_read_struct("1.6.17" /*GMS2 "1.2.16"*/, &nUser, PngError, PngWarning);
@@ -311,7 +359,11 @@ NiPixelData* MS2PNGReader::ReadImage(efd::File& kIst, NiPixelData* pkOptDest)
         png_destroy_read_struct(&pPng, 0, 0);
         return 0;
     }
+#ifndef MS2_GMS2
     if (setjmp(*png_set_longjmp_fn(pPng, longjmp, sizeof(jmp_buf))) != 0)
+#else   // MS2_GMS2
+    if (setjmp(*(jmp_buf*)pPng) != 0)                       // libpng 1.2: the jump buffer is the first member of png_struct
+#endif  // !MS2_GMS2
     {
         png_destroy_read_struct(&pPng, &pInfo, 0);
         return 0;
@@ -364,11 +416,17 @@ NiPixelData* MS2PNGReader::ReadImage(efd::File& kIst, NiPixelData* pkOptDest)
     }
     unsigned char* pucDst = pkPixels->GetPixels(0, 0);
     unsigned int uiWidth = pkPixels->GetWidth(0, 0);
+#ifndef MS2_GMS2
     unsigned int uiPitch = uiWidth * pkPixels->GetPixelStride();
     if (uiPitch == 0)
     {
         uiPitch = pkPixels->GetWidth(0, 0) >> 1;
     }
+#else   // MS2_GMS2
+    int uiPitch = uiWidth * pkPixels->GetPixelStride();
+    if (uiPitch == 0)
+        uiPitch = uiWidth / 2;
+#endif  // !MS2_GMS2
     if (m_bFlipVertical != 0)
     {
         pucDst = pucDst + (int)(uiPitch * (m_usHeight - 1));

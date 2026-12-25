@@ -480,7 +480,7 @@ inline void Unk_QmNpcQuestState::Reset()
     m_icon = 0xb;
     m_state = 4;
     m_questId = 0;
-    m_text = L"";
+    m_text = "";
     m_npcId = 0;
 }
 #endif  // MS2_GMS2
@@ -702,10 +702,14 @@ float CNpc::vfunc_46(const efd::Point3& kPos)
 // @0x14108fc10
 void CNpc::vfunc_47(bool b)
 {
+#ifndef MS2_GMS2
     if (m_spNpcData->IsBossNpc())
         GameObject::vfunc_47(false);
     else
         GameObject::vfunc_47(b);
+#else   // MS2_GMS2
+    GameObject::vfunc_47(m_spNpcData->m_nSkipFrame ? b : false);
+#endif  // !MS2_GMS2
 }
 
 // @0x14108fc70

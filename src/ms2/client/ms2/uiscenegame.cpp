@@ -142,6 +142,8 @@ template <class T> T* Unk_SSGGetDialog(int nUiId);
 class UIClosetDialog* GetClosetDialog();   // C3: was GetClosetDialog
 
 #ifdef MS2_GMS2
+class UISceneGameMaker : public UISceneEntity { public: UISceneGameMaker(); };   // the Design Lab's map maker, uiscenegamemaker.h
+
 // The finders of the windows that lose their contents when the player leaves the game, expanded in the image.
 template <class T> MS2_GMS2_FIND_UI(T*, Unk_SSGGetDialog, T, int)
 MS2_GMS2_FIND_UI(UIClosetDialog*, Unk_FindCloset, UIClosetDialog, int)
@@ -177,6 +179,13 @@ UISceneGame::UISceneGame()
         Unk_ScenePtr<UISceneEntity> ref(new UISceneGameCinematicPlay);
         m_78.AddTail(ref);
     }
+
+#ifdef MS2_GMS2
+    {
+        Unk_ScenePtr<UISceneEntity> ref(new UISceneGameMaker);
+        m_78.AddTail(ref);
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x141ac7310

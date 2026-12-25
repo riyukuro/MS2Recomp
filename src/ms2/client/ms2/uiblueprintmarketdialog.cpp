@@ -80,6 +80,10 @@
 
 // ---- Header statics of the TU (the market sort names, an input map, AS member names); no code of the unit reads them.
 
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+__forceinline TMarketBillDataParam::TooltipCallback::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+#endif  // !MS2_GMS2
 // @0x1400ca1f0
 static CStringA s_marketSortNames[8] = { "None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd" };
 // @0x1400ca2c0
@@ -890,7 +894,7 @@ inline /*GMS2 __forceinline*/ Scaleform::GFx::Value AScript::Invoke(const char* 
 }
 
 // @0x140bbeb40
-Scaleform::GFx::Value /*GMS2 Value __forceinline*/ AScript::FUN_140bbeb40(const char* szMethod, const ASArray& a1, int a2, bool a3, Scaleform::GFx::Value a4)
+Scaleform::GFx::Value AScript::FUN_140bbeb40(const char* szMethod, const ASArray& a1, int a2, bool a3, Scaleform::GFx::Value a4)
 {
     ASArgList args;
     args.resize(4);
@@ -902,7 +906,7 @@ Scaleform::GFx::Value /*GMS2 Value __forceinline*/ AScript::FUN_140bbeb40(const 
 }
 
 // @0x140bbec80
-Scaleform::GFx::Value /*GMS2 Value __forceinline*/ AScript::FUN_140bbec80(const char* szMethod, ASDataProvider a1, int a2, bool a3)
+Scaleform::GFx::Value AScript::FUN_140bbec80(const char* szMethod, ASDataProvider a1, int a2, bool a3)
 {
     ASArgList args;
     args.resize(3);

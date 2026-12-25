@@ -319,6 +319,17 @@ void DetachFromParent(NiAVObject* pObj);                   // detach from the pa
 void FUN_1412751b0(const CStringW& strMessage, int nColor);   // the debug chat line
 extern int DAT_143ae2b58;                               // the optimizer debug level
 
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+template <> __forceinline MS2Ptr<CEquipmentSlotLayerInfo>& MS2Ptr<CEquipmentSlotLayerInfo>::AssignRaw(CEquipmentSlotLayerInfo* p)
+{
+    MS2Ptr tmp(p);
+    CEquipmentSlotLayerInfo* pOld = m_p;
+    m_p = tmp.m_p;
+    tmp.m_p = pOld;
+    return *this;
+}
+#endif  // !MS2_GMS2
 // @0x14036e770 (the one-argument log call, as featuremanager.cpp's Unk_FeatureLog).
 template <class A>
 inline void Unk_EquipLog1(CLogString* log, int level, int category, const wchar_t* format, const A& a)
@@ -3349,9 +3360,9 @@ void CEquipment::FUN_1411e76c0(double fTime)
                                     MS2Ptr<StatOption> spEnchant = spCItem->GetStatus()->GetEnchant()->GetOption(k);
                                     if (spEnchant.get() != 0)
                                         spSum->Accumulate(spEnchant);
+                                    m_statValues[k] += spSum->GetValue();
+                                    m_options.m_statRate[k] += spSum->GetRate();
                                 }
-                                m_statValues[k] += spSum->GetValue();
-                                m_options.m_statRate[k] += spSum->GetRate();
                             } else {
                                 m_statValues[k] += spCItem->GetStatus()->GetStatValue(k, 3, 9);
                                 m_options.m_statRate[k] += spCItem->GetStatus()->GetStatRate(k, 3, 9);

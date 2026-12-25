@@ -34,6 +34,11 @@ class TiXmlElement { public: const char* Attribute(const char* name) const; cons
 CString FUN_140188f50(const char* psz, int nCodePage);      // string from an attribute value
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);
 
+#ifdef MS2_GMS2
+// This client calls the inner function of the split (placeholder/xmlattr.h).
+template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim);
+#endif  // MS2_GMS2
+
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's table (symbols.tsv); a local copy would stay empty
 bool CWeaponActionTable::s_bInit;
 CWeaponActionTable::AllowMap CWeaponActionTable::s_allows(17, 0.75f, 0.25f, 2.25f, 10);
@@ -97,7 +102,11 @@ int CWeaponActionTable::Load()
         int nRightHand;
         ((TiXmlElement*)pNode)->Attribute("rh", &nRightHand);
         CStringA strList(FUN_140188f50(((TiXmlElement*)pNode)->Attribute("lh"), 0));
+#ifndef MS2_GMS2
         XmlSplit<ATL::CAtlArray<int> >(strList, allow->m_leftHands, ",");
+#else   // MS2_GMS2
+        XmlSplitImpl<int>(strList, allow->m_leftHands, ",");
+#endif  // !MS2_GMS2
         s_allows.SetAt(nRightHand, allow);
     }
     SetInit(true);

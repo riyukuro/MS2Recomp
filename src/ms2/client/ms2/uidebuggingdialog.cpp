@@ -333,7 +333,7 @@ void UIDebuggingDialog::vfunc_72()
 #ifndef MS2_GMS2
                 FUN_141286050("m_aniSpeedFix", L"false");
 #else   // MS2_GMS2
-                strPercent.Format(L"%s", spData->m_model.m_bAniSpeedFix ? L"true" : L"false");
+                strPercent.Format(L"%s", spData->m_model.m_bAniSpeedFix ? "true" : "false");   // narrow text for a wide format
                 FUN_141286050("m_aniSpeedFix", strPercent);
 #endif  // !MS2_GMS2
             }

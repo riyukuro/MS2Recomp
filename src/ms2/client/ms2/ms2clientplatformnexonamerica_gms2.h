@@ -9,6 +9,7 @@
 #include "ms2/client/ms2/ms2clientplatformbase.h"
 #include "ms2/client/ms2/uiregionlistdialog.h"
 #include "ms2/commonfiles/os.h"
+#include "ms2_gms2_layout.h"
 
 // Who started the client ("--nxapp").
 enum ENexonAmericaPlatform
@@ -73,9 +74,9 @@ private:
     CStringA m_strTrackingServiceId;                            // +0x30
     __int64 m_nBypassKey;                                       // +0x38 goes back to the server with the login request
 };
-MS2_CHECK_SIZE(CClientPlatformNexonAmerica, 0x40);
-MS2_CHECK_OFFSET(CClientPlatformNexonAmerica, m_nPlatform, 0x10);
-MS2_CHECK_OFFSET(CClientPlatformNexonAmerica, m_strTicket, 0x18);
-MS2_CHECK_OFFSET(CClientPlatformNexonAmerica, m_nBypassKey, 0x38);
+MS2_GMS2_CHECK_SIZE(CClientPlatformNexonAmerica, 0x40);
+MS2_GMS2_CHECK_OFFSET(CClientPlatformNexonAmerica, m_nPlatform, 0x10);
+MS2_GMS2_CHECK_PRIVATE(CClientPlatformNexonAmerica, m_strTicket, 0x18);
+MS2_GMS2_CHECK_PRIVATE(CClientPlatformNexonAmerica, m_nBypassKey, 0x38);
 
 #endif  // MS2_GMS2

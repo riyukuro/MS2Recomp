@@ -589,6 +589,13 @@ bool DungeonRoom::IsAvailable()
 {
     return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(m_20) && m_dungeonRoomID != 0;
 }
+
+// The tag of the item that pays for an extra reward of the room, 0 = none.
+// @gms 0x140281b00
+unsigned DungeonRoom::GetExtraRewardItemTag()
+{
+    return m_extraRewardItemType;
+}
 #endif  // MS2_GMS2
 
 // @0x14031df00

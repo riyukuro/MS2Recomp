@@ -225,6 +225,12 @@ void CEmotionGroup::GetNames(std::vector<CString>& names)
     for (POSITION pos = m_emotions.GetStartPosition(); pos != 0; m_emotions.GetNext(pos))
     {
         MS2Ptr<CEmotionData> spData = m_emotions.GetValueAt(pos);
+
+#ifdef MS2_GMS2
+        // the global client lists only the emotions marked as tool
+        if (!spData->m_bTool)
+            continue;
+#endif  // MS2_GMS2
         names.push_back(m_emotions.GetKeyAt(pos));
     }
 }

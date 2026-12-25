@@ -3179,8 +3179,8 @@ void UIMessengerBrowser::vfunc_15()
 
 #ifdef MS2_GMS2
 // Called when the own player is taken out of the world. On the survival field of a squad every window goes to the party chat.
-// @gms 0x140dde1b0 ?GmsVfunc_12@UIMessengerBrowser@@UEAAXXZ
-void UIMessengerBrowser::GmsVfunc_12()
+// @gms 0x140dde1b0 ?vfunc_12@UIMessengerBrowser@@UEAAXXZ
+void UIMessengerBrowser::vfunc_12()
 {
     MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
     if (spField.get() == 0 || !spField->IsSquadField())

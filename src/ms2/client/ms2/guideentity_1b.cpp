@@ -666,7 +666,7 @@ int CGuideManager::IsActionRestricted(int nType)
 }
 
 // @0x14138caa0
-bool CGuideManager::IsCleared(int nId)
+bool /*GMS2 __declspec(noinline) bool*/ CGuideManager::IsCleared(int nId)
 {
     MS2Ptr<CGuideEntity> spEntity = FindEntity(nId);
     if (spEntity == 0)

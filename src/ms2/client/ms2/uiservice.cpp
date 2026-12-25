@@ -160,6 +160,10 @@
 #include "ms2/placeholder/cgamemenutable.h"
 
 #ifdef MS2_GMS2
+#include "ms2/placeholder/creservedwordtable.h"
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
 #include "ms2/client/ms2/stormmanager.h"
 #endif  // MS2_GMS2
 class CGameOption;
@@ -184,6 +188,10 @@ public:
     int IsTextFieldFocused(int);
     void FUN_1422afb00();
     CStringW Localize(const CString& strKey);   // C3: the real member (0x1422b0570, a $-key's localized string)
+
+#ifdef MS2_GMS2
+    bool HasString(const CString& strKey);      // the string table has this key
+#endif  // MS2_GMS2
     float GetMovieScale(int);
     int FUN_1422aff10(float);
     void SetMoviesScale(float);
@@ -1016,7 +1024,7 @@ public:
     UISlimeEventBar();
     int vfunc_48();
 
-    char m_pad[0xf0 - sizeof(UIObject)];
+    char m_pad[0xf8 - sizeof(UIObject)];
 };
 #endif  // MS2_GMS2
 
@@ -3187,6 +3195,7 @@ int FUN_141adda20()
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x141aecc30
 void CUIService::RebuildSceneUI()
 {
@@ -3211,6 +3220,7 @@ void CUIService::RebuildSceneUI()
     ((GFxManager*)(Unk_UisMovieMgr*)(reinterpret_cast<Unk_UisMovieMgr*>(GetGFxManager())))->ReloadMovies();
     TSingleton<CUIService>::GetInstance()->UnloadDamageTextMovie();
 }
+#endif  // !MS2_GMS2
 
 // @0x141ade1f0
 bool CUIService::OnDeviceReset(bool bFlag, void* pUnused)
@@ -3326,7 +3336,6 @@ void CUIService::FUN_141aec8f0(bool bOn, NiAVObject* pRoot)
         ((NiDebugVisualizationClick*)m_spDebugClick)->SetCamera((NiCamera*)GetActiveCamera());
     }
 }
-#endif  // !MS2_GMS2
 
 // @0x141aec9c0
 void CUIService::FUN_141aec9c0()
@@ -3356,6 +3365,7 @@ void CUIService::FUN_141aec9c0()
         ((GFxManager*)(Unk_UisMovieMgr*)(reinterpret_cast<Unk_UisMovieMgr*>(GetGFxManager())))->FUN_1422b27e0(0);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x141aecd70
 void CUIService::RequestCloseAllDialogs()
@@ -3456,7 +3466,12 @@ class Unk_GpDb* GetGameMenuTable();   // C3: was GetGameMenuTable
 // @0x141aee920
 void* FUN_141aee920()
 {
+#ifndef MS2_GMS2
     return TSingleton<CGameMenuTable>::s_instance ? ((void*)GetGameMenuTable()) : new CGameMenuTable;
+#else   // MS2_GMS2
+    CGameMenuTable* pTable = TSingleton<CGameMenuTable>::s_instance;
+    return pTable ? pTable : new CGameMenuTable;
+#endif  // !MS2_GMS2
 }
 
 // @0x141aee9a0
@@ -3468,11 +3483,19 @@ void* GetRoomTimerManager()
 // @0x141aeec30
 void DestroyGameMenuTable()
 {
+#ifndef MS2_GMS2
     if (TSingleton<CGameMenuTable>::s_instance)
     {
         delete static_cast<Unk_UisSingleton*>(((void*)GetGameMenuTable()));
         TSingleton<CGameMenuTable>::s_instance = 0;
     }
+#else   // MS2_GMS2
+    if (CGameMenuTable* pTable = TSingleton<CGameMenuTable>::s_instance)
+    {
+        delete pTable;
+        TSingleton<CGameMenuTable>::s_instance = 0;
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x141aeec90
@@ -3666,6 +3689,7 @@ void FUN_141addb30(long long n)
         Scaleform::GFx::Value kRet = data.PopValue();
         CString strKey = data.FUN_1422b8d30();
         CStringW strKeyW(strKey);
+#ifndef MS2_GMS2
         if (strKey.IsEmpty())
             return;
         CStringW strFormat;
@@ -3673,6 +3697,26 @@ void FUN_141addb30(long long n)
             strFormat = reinterpret_cast<GFxManager*>(GetGFxManager())->Localize(strKey);
         else if (strKeyW.Find(L"s_", 0) == 0)
             strFormat = GetStringCommonByKey(strKeyW);
+#else   // MS2_GMS2
+        if (strKeyW.IsEmpty())
+            return;
+        CStringW strFormat;
+        if (strKeyW.Find(L"$", 0) == 0)
+        {
+            strFormat = reinterpret_cast<GFxManager*>(GetGFxManager())->Localize(CString(strKeyW));
+        }
+        else if (strKeyW.Find(L"s_", 0) == 0)
+        {
+            strFormat = GetStringCommonByKey(strKeyW);
+        }
+        else if (reinterpret_cast<GFxManager*>(GetGFxManager())->HasString(CString(strKeyW)))
+        {
+            // Any other key of the movie texts: its text, with the object and value words filled in.
+            CStringW strText = reinterpret_cast<GFxManager*>(GetGFxManager())->Localize(CString(strKeyW));
+            TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectAndValueWords(strText);
+            strFormat = strText;
+        }
+#endif  // !MS2_GMS2
         else
             strFormat = strKeyW;
         if (strFormat.IsEmpty())

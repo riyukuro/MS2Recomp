@@ -187,6 +187,10 @@
 
 // ---- Header statics of the TU (market sort names, state names, an input map, ...); no code of the unit reads them.
 
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+__forceinline TMarketBillDataParam::TooltipCallback::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+#endif  // !MS2_GMS2
 // @0x1400ee9d0
 static CStringA s_marketSortNames[8] = { "None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd" };
 // @0x1400eeaa0
@@ -4621,8 +4625,12 @@ void UIMeratMarketDialog::OnRightClickSeller(ASData& data)
         if (nCharId > 0)
         {
             Unk_PopupMenuInfo info(fX, fY, 3, 0x3f3fe /*GMS2 0x1f3fe*/, 0, "", 0);
+#ifndef MS2_GMS2
             MS2Ptr<CProxyGameObject> spProxy = WorldService::GetInstance()->FindProxyObjectByOwner((void*)nCharId);
             if (spProxy.get() != 0)
+#else   // MS2_GMS2
+            if (MS2Ptr<CProxyGameObject> spProxy = WorldService::GetInstance()->FindProxyObjectByOwner((void*)nCharId))
+#endif  // !MS2_GMS2
                 pMenu->FUN_141a7eb60(info, spProxy, 5);
             else
                 pMenu->FUN_141a7f090(info, strName, 0, 0, 5, 1);
@@ -4792,8 +4800,12 @@ void UIMeratMarketDialog::OnShowHistory()
     {
         for (POSITION pos = history.GetHeadPosition(); pos != 0; history.GetNext(pos))
         {
+#ifndef MS2_GMS2
             MS2Ptr<CUgcMarketSeller> spSeller = history.GetValueAt(pos);
             if (spSeller.get() != 0)
+#else   // MS2_GMS2
+            if (MS2Ptr<CUgcMarketSeller> spSeller = history.GetValueAt(pos))
+#endif  // !MS2_GMS2
             {
                 int nKey = ((CMeratMarketMan*)GetMeratMarketMan())->IsSettled(spSeller) ? 0xa2f : 0xa30;
                 __int64 nTime = spSeller->m_n80;
@@ -6559,8 +6571,12 @@ void UIMeratMarketDialog::OnUpdateItem(MS2Ptr<CMeratMarketProduct> spProduct)
     if (m_30 == 0 || spProduct == 0)
         return;
     {
+#ifndef MS2_GMS2
         MS2Ptr<AScript> spPage = GetPage(4);
         if (spPage.get() != 0)
+#else   // MS2_GMS2
+        if (MS2Ptr<AScript> spPage = GetPage(4))
+#endif  // !MS2_GMS2
         {
             ASMeratMarketProduct row(FUN_1422db730());
             Unk_MmViewScope scope;

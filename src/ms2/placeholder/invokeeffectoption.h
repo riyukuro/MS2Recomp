@@ -44,8 +44,8 @@ public:
     float GetTotal() const;
     void SetAmount(float fRate) { m_fC = fRate; }
     void SetCount(float fValue) { m_nB = fValue; }
-    float GetAmount() { return m_fC; }
-    float GetCount() { return m_nB; }
+    float GetAmount();
+    float GetCount();
 
     int m_nA;                                       // +0x20 stat option type
     float m_fC;                                     // +0x24

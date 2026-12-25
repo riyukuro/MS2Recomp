@@ -1069,7 +1069,7 @@ public:
     Value<unsigned short> DailyMissionRequireLevel;  // +0x96d0
     Value<unsigned int> UgcMarketNewMusicScoreItemID; // +0x9728
     Value<unsigned int> SurvivalScanAdditionalID;    // +0x9780
-    Value<CString> m_gms97d8;
+    Value<__int64> m_gms97d8;
     Value<unsigned int> TreewateringEmotion;         // +0x9838
     Value<float> GamePadRumbleMultiple;              // +0x9890
     float MesoRevivalFeeReduceLimit;

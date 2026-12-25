@@ -76,10 +76,10 @@ public:
     ATL::CAtlMap<unsigned, Unk_JobCode> m_skillSubJob;  // +0x280
     unsigned m_startField;                              // +0x2c8
 };
-MS2_CHECK_SIZE(JobData, 0x2d0);
-MS2_CHECK_OFFSET(JobData, m_rewards, 0x80);
-MS2_CHECK_OFFSET(JobData, m_skills, 0x150);
-MS2_CHECK_OFFSET(JobData, m_quickSlotPriority, 0x238);
+MS2_GMS2_CHECK_SIZE(JobData, 0x2d0);
+MS2_GMS2_CHECK_OFFSET(JobData, m_rewards, 0x80);
+MS2_GMS2_CHECK_OFFSET(JobData, m_skills, 0x150);
+MS2_GMS2_CHECK_OFFSET(JobData, m_quickSlotPriority, 0x238);
 
 typedef MS2Ptr<JobData> JobDataPtr;
 
@@ -94,7 +94,7 @@ public:
     int m_subJobLevel;                                  // +0x1c
     Unk_JobCode m_subJobCode;                            // +0x20
 };
-MS2_CHECK_SIZE(CJobGroup, 0x28);
+MS2_GMS2_CHECK_SIZE(CJobGroup, 0x28);
 
 typedef MS2Ptr<CJobGroup> CJobGroupPtr;
 
@@ -126,5 +126,5 @@ public:
     JobMap m_jobs;                                      // +0x10
     GroupMap m_groups;                                  // +0x40
 };
-MS2_CHECK_SIZE(JobTable, 0x88);
-MS2_CHECK_OFFSET(JobTable, m_groups, 0x40);
+MS2_GMS2_CHECK_SIZE(JobTable, 0x88);
+MS2_GMS2_CHECK_OFFSET(JobTable, m_groups, 0x40);

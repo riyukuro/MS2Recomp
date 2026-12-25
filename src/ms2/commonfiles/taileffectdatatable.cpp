@@ -47,7 +47,9 @@ bool CTailEffectDataTable::Reload()
 bool CTailEffectDataTable::Load()
 {
     CString strPath = GetXmlPath("Table", "tailEffect.xml");
+#ifndef MS2_GMS2
     m_cache.SetPath(CString(strPath));
+#endif  // !MS2_GMS2
     TiXmlDocument doc;
     if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, true, false) == 0)
         return false;

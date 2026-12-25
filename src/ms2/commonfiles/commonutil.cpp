@@ -1146,6 +1146,28 @@ void NormalizePath(CString& strPath)
     strPath.Replace('\\', '/');
 }
 
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+// The money and experience items: the fishing result does not list them.
+// @gms 0x140245bd0 ?IsMoneyOrExpItem@@YAHI@Z
+int IsMoneyOrExpItem(unsigned nItemId)
+{
+    switch (nItemId)
+    {
+    case 90000001:
+    case 90000002:
+    case 90000003:
+    case 90000008:
+    case 90000009:
+    case 90000010:
+    case 90000019:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+#endif  // !MS2_GMS2
 // @0x14028e900
 int FUN_14028e900(CString strPath)
 {
@@ -2605,18 +2627,28 @@ unsigned short gms2_GetOptionLevel(int nCount, int nIndex)
     if (nCount == 1)
         return 50;
     if (nCount == 2)
-        return nIndex == 0 ? 30 : 50;
+    {
+        if (nIndex == 0)
+            return 30;
+        return 50;
+    }
     if (nCount == 3)
-        return nIndex == 0 ? 10 : nIndex == 1 ? 30 : 50;
+    {
+        if (nIndex == 0)
+            return 10;
+        if (nIndex == 1)
+            return 30;
+        return 50;
+    }
     if ((unsigned)nCount > 3)
     {
-        if ((unsigned)nIndex < (unsigned)(nCount - 3))
+        if ((unsigned)(nCount - 3) > (unsigned)nIndex)
             return 10;
-        if (nIndex == nCount - 3)
+        if (nCount - 3 == nIndex)
             return 15;
-        if (nIndex == nCount - 2)
+        if (nCount - 2 == nIndex)
             return 30;
-        if (nIndex == nCount - 1)
+        if (nCount - 1 == nIndex)
             return 50;
     }
     return 1;
@@ -2627,7 +2659,7 @@ unsigned short gms2_GetOptionLevel(int nCount, int nIndex)
 int FindEquipSlotIndex(CString strSlot)
 {
     static const char* const s_aszSlots[] = {"HR", "FA", "FD", "LH", "RH", "CP", "MT", "CL", "PA", "GL", "SH", "FH", "EY", "EA", "PD", "RI", "BE", "ER"};
-    for (int i = 0; i < _countof(s_aszSlots); i++)
+    for (int i = 0; i < (int)_countof(s_aszSlots); i++)
         if (strSlot.Compare(s_aszSlots[i]) == 0)
             return i;
     return -1;

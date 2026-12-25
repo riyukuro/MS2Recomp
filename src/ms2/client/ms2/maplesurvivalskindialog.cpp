@@ -11,6 +11,9 @@
 #include "ms2/ms2layout.h"
 #include "ms2/ms2format.h"
 #include "ms2/placeholder/ascorelist.h"
+#ifdef MS2_GMS2
+#include "ms2/placeholder/astilelist.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/asbutton.h"
 #include "ms2/placeholder/asbuttonbar.h"
 #include "ms2/placeholder/asdata.h"
@@ -72,7 +75,11 @@ void UIMapleSurvivalSkinDialog::OnLoadComplete()
     UIDialog::OnLoadComplete();
     BindCloseButton("m_closeButton");
     BindDragBar("m_dragBar");
+#ifndef MS2_GMS2
     m_spItems = GetChild<ASScrollingList>("m_items");
+#else   // MS2_GMS2
+    m_spItems = GetChild<ASTileList>("m_items");
+#endif  // !MS2_GMS2
     m_spCategory = GetChild<ASButtonBar>("m_category");
     m_spOk = GetChild<ASButton>("m_okButton");
     m_spCancel = GetChild<ASButton>("m_cancelButton");
@@ -84,8 +91,13 @@ void UIMapleSurvivalSkinDialog::OnLoadComplete()
     }
     m_spCategory->AddIndexChangeHandler(SkinHandler(this, &UIMapleSurvivalSkinDialog::OnCategory), 0);
     m_spItems->AddListIndexChangeHandler(SkinHandler(this, &UIMapleSurvivalSkinDialog::OnSelect), 0);
+#ifndef MS2_GMS2
     m_spOk->AddClickHandler(SkinHandler(this, &UIMapleSurvivalSkinDialog::OnPutOn), 0);
     m_spCancel->AddClickHandler(SkinHandler(this, &UIMapleSurvivalSkinDialog::OnTakeOff), 0);
+#else   // MS2_GMS2: the "click" event of the movie clip, not "buttonClick"
+    m_spOk->FUN_1422c2a70(SkinHandler(this, &UIMapleSurvivalSkinDialog::OnPutOn), static_cast<void*>(0));
+    m_spCancel->FUN_1422c2a70(SkinHandler(this, &UIMapleSurvivalSkinDialog::OnTakeOff), static_cast<void*>(0));
+#endif  // !MS2_GMS2
     {
         ASObj category1(2);
         category1.SetWStringMember("label", GetStringCommonByKey(L"s_maple_survival_ui_skin_category1"));

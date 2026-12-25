@@ -16,6 +16,8 @@ public:
 private:
     MS2_LAYOUT_FRIEND;
     CContentShutdown m_flags;                               // +0x8 (0x1d4 bytes)
+#ifndef MS2_GMS2
     int m_pad_1dc;
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CContentShutdownManager, 0x1e0);

@@ -293,8 +293,10 @@ LONG WINAPI OnUnhandledException(EXCEPTION_POINTERS* pException)
     if (dwCode == 0x80000003)
     {
         FUN_141b6db40(2);
+#ifndef MS2_GMS2
         if (g_pfnPrevExceptionFilter != 0)
             return g_pfnPrevExceptionFilter(pException);
+#endif  // !MS2_GMS2
     }
     else if (g_pfnPrevExceptionFilter != 0)
         return g_pfnPrevExceptionFilter(pException);

@@ -151,7 +151,7 @@ void UgcHomeOptionData::ApplyBg(unsigned char nType)
 }
 
 // @0x140b682f0
-void UgcHomeOptionData::ApplyLight(unsigned char nType)
+void /*GMS2 __declspec(noinline) void*/ UgcHomeOptionData::ApplyLight(unsigned char nType)
 {
     NiPoint3 color = GetLightColor(nType);
     Unk_WsC_TagPtr hTag = WorldService::GetInstance()->FUN_141bd0420(0x169ea355);

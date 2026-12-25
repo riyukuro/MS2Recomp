@@ -1,8 +1,8 @@
 # Building MapleStory2.exe
 
-> **`gms2` branch:** this guide is the one of `main` and builds the KMS2 client; run that build on `main`. The code for the global
-> client is compiled and compared file by file, without a link: see [`gms2/README.md`](gms2/README.md). It needs the toolchain, the
-> SDKs and the patched engine described here.
+> **`gms2` branch:** the builds of the KMS2 client in this guide are the ones of `main`; run them on `main`. The exe of the global client
+> has its own chapter, [The global client](#the-global-client), and needs the toolchain, the SDKs and the engine trees described here. To
+> compile and compare single files see [`gms2/README.md`](gms2/README.md).
 
 The build compiles every object from this checkout and links a replacement `MapleStory2.exe`. You supply the SDKs
 yourself (below). The build never reads the original exe. No SDK, object file or generated import library is ever part
@@ -42,6 +42,11 @@ The build uses only this checkout:
 - the game units (the sources under `src/ms2`) are compiled with `/DMS2_STANDALONE`, so the `MS2_REPLACE*` lines
   that register each function with the maintainers' hook DLL expand to nothing and the exe holds no registration
   (see `MS2_PLAIN_STANDALONE` under [Options](#options)).
+
+The client of the global service has its own preset, `global`: see [The global client](#the-global-client).
+
+`MapleStory2.exe --ip <address or host name> --port <n>` starts the built client against that login server. The two
+options are our addition and are compiled only with `/DMS2_STANDALONE`; see [Running](README.md#running) in the README.
 
 The exe-reading build that the maintainers check against the original exe is described under
 [Maintainer builds](#maintainer-builds-with-the-original-exe). You do not need it.
@@ -267,6 +272,58 @@ On a Windows 10 install without recent updates, VS 2022 may fail to start ("Coul
 Windows updates, or turn off the shadow-stack mitigation for the ServiceHub exes in an elevated PowerShell:
 `gci "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\ServiceHub" -r -fi *.exe |
 % { Set-ProcessMitigation -Name $_.Name -Disable UserShadowStack }`.
+
+## The global client
+
+The same checkout also builds the exe of the global service's client (version 12 of the protocol, MSVC 14.16 at `/O2`).
+Its text sits in `MS2_GMS2` guards and in the `*_gms2` files; the tools and lists are in `gms2/`. This build runs on Linux
+only for now and reads no original exe either.
+
+```
+export MS2_SCALEFORM_ROOT=<your Scaleform 4.1.19 folder, the one that holds Src>
+cmake --preset global
+cmake --build --preset global
+```
+
+or, without CMake, `gms2/fullexe/build.py --sdk <Scaleform folder>`. It needs what the `linux` preset needs
+(of the old compilers only 14.14 and vc9), and also:
+
+- the [archive keys](#archive-keys), the same as for the Korean client: from the package (.NET SDK) or from a key file,
+  `-DMS2_ARCHIVE_KEYS=<file>` (`build.py --keys <file>`). They are written to the build folder only;
+- `llvm-undname`, `llvm-nm` and `llvm-objdump` (LLVM);
+- both [engine trees](#engine-trees), made by hand: this preset's configure step does not make `gamebryo-v2525/`;
+- `fxc.exe` of the Windows SDK, which comes with it: the shader programs of the Scaleform library are compiled here.
+
+`--check` says what is missing, and so does the configure step. The exe is `build/global/fullexe/link/MapleStory2.exe`,
+with its `.map`; the stand-in DLLs are in `dll/` beside it. The build has ten stages (`build.py --list`), each with a log in
+`build/global/fullexe/log/` and a CMake target `global-<stage>`:
+
+| stage | what it makes |
+| --- | --- |
+| units | the game's and the libraries' units with the global options |
+| engine, scaleform, cri | the engine in its SHIPPING configuration, libpng 1.2.16; Scaleform's shader programs and tables; the CRI movie library |
+| keys, libs | archive key tables; assembler units, import libraries, stand-in DLLs |
+| plan | the list of objs; units that hold several original files are cut into them; one copy is kept of each merged function (`data/fullexe-gms2/pick.tsv`) |
+| open, stubs, link | a first link that lists the names without a source, a trap for each of them (none at the moment), the link |
+
+A first build of a new clone, measured: the 1882 units are most of it, 42 a minute with four compilers (45 minutes); then the
+engine 20 minutes with four compilers on a busy PC, and all other stages together about 5 minutes, the last link 2 of
+them. The clone takes 2.7 GB after it, 2.4 GB of that is `build/global`.
+
+After an edit run the same command again: each compile stage keeps what is up to date, and here header changes are
+seen. `MS2_GMS2_JOBS` sets the number of compilers, `MS2_RESOURCES_RES` a `.res` of your own.
+
+To start it you need the files of a global client you own:
+
+1. a folder with the client's `Data`, `PackClient.ini` and `Config.ini`. The client opens only the archives
+   `PackClient.ini` names, and without `Config.ini` it waits for its shaders for ever;
+2. `x64/` in it with the client's own DLLs, `MapleStory2.exe` and the files of `dll/` over them. The protection module
+   is not needed; the exe does not load it;
+3. in that folder: `x64/MapleStory2.exe <port> --stage=<address> --nxapp=nxl`, with the address and port of a private test
+   server. Without `--nxapp=nxl` it does not start, and **without `--stage` it looks for the public servers.**
+
+The login ticket of the launcher is empty, or the text of `MS2_TEST_TICKET`, so the server has to accept that. What is a stand-in and what is still wrong:
+[gms2/docs/fullexe.md](gms2/docs/fullexe.md).
 
 ## How the build works
 

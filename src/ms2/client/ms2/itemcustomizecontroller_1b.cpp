@@ -210,7 +210,7 @@ void UpdateControllers()
                         sp->vfunc_38(bHit, kPos);
                         if (bHit != 0)
                         {
-                            NiString kSlot(sp->GetSlot());
+                            NiString /*GMS2 CString*/ kSlot(sp->GetSlot());
                             bDragging = kSlot != "FD";
                         }
                     }
@@ -261,7 +261,7 @@ void FUN_1414140e0(ControllerPtr spController)
 {
     bool bHair;
     {
-        NiString kSlot(spController->GetSlot());
+        NiString /*GMS2 CString*/ kSlot(spController->GetSlot());
         bHair = kSlot == "HR";
     }
     if (bHair)

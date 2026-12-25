@@ -332,3 +332,19 @@ u64 FUN_141bf8160(void* p) { return FUN_141bf8040((u64*)p); }
 
 // @0x141bf8180
 u64 FUN_141bf8180(void* p) { return FUN_141bf8060((u64*)p); }
+
+#ifdef MS2_GMS2
+// The inserts of m_1f8[cell] and m_ad0[key] (in worldservice_3.cpp for the Korean client). At the end of the unit, after
+// their users.
+__declspec(noinline) void* FUN_141beef50(void* pMap, void* pKeyBuf, void* pKey)
+{
+    typedef WsReal::Map1f8 Map;
+    return new (pKeyBuf) std::pair<Map::iterator, bool>(static_cast<Map*>(pMap)->try_emplace(*static_cast<const int*>(pKey)));
+}
+__declspec(noinline) void* FUN_141bef090(void* pMap, void* pKeyBuf, void* pKey)
+{
+    typedef WsReal::Mapad0 Map;
+    return new (pKeyBuf) std::pair<Map::iterator, bool>(
+        static_cast<Map*>(pMap)->try_emplace(std::move(*static_cast<unsigned __int64*>(pKey))));
+}
+#endif  // MS2_GMS2

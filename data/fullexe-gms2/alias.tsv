@@ -1,0 +1,214 @@
+# Names our units use for a function that is defined under another name (gms2/fullexe/galias.py). A row goes when the source uses the right name.
+#name	definition	note
+??$FindElement@I@Common@@YAHAEBV?$CAtlArray@IV?$CElementTraits@I@ATL@@@ATL@@AEBI@Z	??$FindElement@H@Common@@YAHAEBV?$CAtlArray@HV?$CElementTraits@H@ATL@@@ATL@@AEBH@Z	same address, seen in code equal to the image
+??0Unk_SSGMachineId@@QEAA@XZ	??0Unk_MachineId@@QEAA@XZ	other name of the same function in this unit
+??0Unk_TiXmlDocumentNode@@QEAA@H@Z	??0TiXmlNode@@IEAA@W4NodeType@0@@Z	the user's name for the same object or function
+??1Unk_TiXmlDocumentNode@@UEAA@XZ	??1TiXmlNode@@UEAA@XZ	same address, seen in code equal to the image
+??4?$MS2Ptr@VUnk_BillProduct@@@@QEAAAEAV0@AEBV0@@Z	??$?4VASDialog@@@?$MS2Ptr@VAScript@@@@QEAAAEAV0@AEBV?$MS2Ptr@VASDialog@@@@@Z	same address, seen in code equal to the image
+?CallGetStringByKey@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V12@@Z	?FUN_14028dfa0@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V12@@Z	same address, seen in code equal to the image
+?CreateMessageBox@@YA?AV?$MS2Ptr@VCMsgBoxData@@@@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEAVIMessageListener@@0@Z	?CreateMessageBox@@YA?AV?$MS2Ptr@VCMsgBoxData@@@@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEAX0@Z	same address, seen in code equal to the image
+?DAT_1439faf00@@3VNiPixelFormat@@B	?PALA4@NiPixelFormat@@2V1@B	the user's name for the same object or function
+?DAT_1439fafa0@@3VNiPixelFormat@@B	?PALA8@NiPixelFormat@@2V1@B	the user's name for the same object or function
+?DAT_1439faff0@@3VNiPixelFormat@@B	?RGB24@NiPixelFormat@@2V1@B	the user's name for the same object or function
+?DAT_1439fb040@@3VNiPixelFormat@@B	?RGBA32@NiPixelFormat@@2V1@B	the user's name for the same object or function
+?DAT_1439fc800@@3VFormatPrefs@NiTexture@@A	?ms_kDefaultPrefs@NiSourceTexture@@1VFormatPrefs@NiTexture@@A	the user's name for the same object or function
+?DAT_143a08d08@@3VPoint3@efd@@A	?UNIT_ALL@Point3@efd@@2V12@B	the user's name for the same object or function
+?DAT_143a09600@@3VMatrix3@efd@@B	?IDENTITY@Matrix3@efd@@2V12@B	the user's name for the same object or function
+?DAT_143a09670@@3VColorA@efd@@A	?WHITE@ColorA@efd@@2V12@B	the user's name for the same object or function
+?DAT_143a0acf8@@3VAssetID@efd@@A	?INVALID_ASSET_ID@AssetID@efd@@2V12@B	the user's name for the same object or function
+?DAT_143a7b760@@3USd_143a7b760@@A	??_R0?AVUISceneEntity@@@8	type descriptor the compiler makes
+?DAT_143a7b788@@3USd_143a7b788@@A	??_R0?AVUISceneLogin@@@8	type descriptor the compiler makes
+?DetachFromRoots@StormEffectService@@QEAAXPEAVNiAVObject@@@Z	?DetachChildFromRoots@CEffectService@@QEAAXPEAVNiAVObject@@@Z	same address, seen in code equal to the image
+?FUN_1403b0bf0@CFishCube@@QEAAXPEAVCByteBuffer@@@Z	?ReadRecord_1402b48f0@@YAXPEAUPacketRecord25@@AEAVCInPacket@@@Z	same address in the maps
+?FUN_14042ad20@@YAHH@Z	?Unk_GetQuestRepeatKind@@YAHH@Z	same address, seen in code equal to the image
+?FUN_140463cb0@@YAHH@Z	?GetWeaponSkillId@SkillDataTable@@SAII@Z	same address, seen in code equal to the image
+?FUN_140499500@@YAPEBDPEAVTiXmlElement@@PEBD@Z	?Attribute@TiXmlElement@@QEBAPEBDPEBD@Z	same address, seen in code equal to the image
+?FUN_14049cd10@@YAHPEAVTiXmlElement@@PEBDAEAH@Z	?QueryUnsignedAttribute@TiXmlElement@@QEBAHPEBDPEAI@Z	same address, seen in code equal to the image
+?FUN_1405451e0@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z	?GetSlotName@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z	same address, seen in code equal to the image
+?FUN_1405471d0@ItemModelHead@@QEAAHXZ	?FUN_140351560@ItemModelHead@@QEBAHXZ	same address, seen in code equal to the image
+?FUN_1406535b0@Unk_CommonLog@@QEAAX_K0HPEB_WAEBVArgList@fmt@@@Z	?FUN_1406535b0@CLogString@@QEAAX_K0HPEB_WAEBVArgList@fmt@@@Z	same address, seen in code equal to the image
+?FUN_140719a80@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@_J@Z	?FUN_140719a80@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@_K@Z	same address, seen in code equal to the image
+?FUN_140768040@@YAHPEAVUnk_Random@@IH@Z	?Range@Unk_Random@@QEAAHIH@Z	same address, seen in code equal to the image
+?FUN_140a33480@Unk_EfdMatrix3@@QEBA?AU1@AEBU1@@Z	??DMatrix3@efd@@QEBA?AV01@AEBV01@@Z	same address in the maps
+?FUN_140a38a50@@YAXPEAVUnk_CachedEntity@@IAEBVPoint3@efd@@@Z	??$SetPropertyValue@VPoint3@efd@@@Entity@egf@@QEAA?AW4PropertyResult@1@IAEBVPoint3@efd@@@Z	same address, seen in code equal to the image
+?FUN_1412751b0@@YAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z	?FUN_1412751b0@@YAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z	same address, seen in code equal to the image
+?FUN_1412752d0@@YAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z	?FUN_1412752d0@@YAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z	same address, seen in code equal to the image
+?FUN_141275460@@YAXHHHAEBVArgList@fmt@@@Z	?FUN_141275460@@YAHHHHAEBVArgList@fmt@@@Z	same address, seen in code equal to the image
+?Find@CFieldDataCli@@SA?AV?$MS2Ptr@VCFieldDataCli@@@@HPEAX@Z	?FindField@CFieldData@@SA?AV?$MS2Ptr@VCFieldData@@@@HPEAX@Z	same address, seen in code equal to the image
+?Find@NpcDataTableCli@@SA?AV?$MS2Ptr@VNpcDataCli@@@@I@Z	?FindNpcData@@YA?AV?$MS2Ptr@VCNpcData@@@@H@Z	same address, seen in code equal to the image
+?FindBinding@@YAPEAVBindData@NotifyContext@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	?FindBinding@Unk_NotifyContext@@SAPEAVBindData@NotifyContext@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	same address, seen in code equal to the image
+?FindSpawnResult@Unk_GmsSpawnTable@@SA?AV?$MS2Ptr@VCRegionSpawnResult@@@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z	?FindSpawnResult@CNpcDataTable@@SA?AV?$MS2Ptr@VCRegionSpawnResult@@@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z	same address in the maps
+?FindStatByName@@YAIV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	?FindStatByName@@YAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	same address, seen in code equal to the image
+?GetBundle@SurvivalBundleEvent@@QEAA_NAEA_J0AEAH@Z	?Get@Unk_GameEventValueC50@@QEAA_NAEA_J0AEAH@Z	same address, seen in code equal to the image
+?GetChannelCount@UIServerListDialog@@QEAA_KXZ	?GetChannelCount@UIServerListDialog@@QEAAHXZ	same address, seen in code equal to the image
+?GetItemRank@SurvivalItemTable@@QEAAHH@Z	?GetItemRank@CItemOptionTable@@QEBAHH@Z	same address, seen in code equal to the image
+?GetObjectId@SurvivalGameObject@@QEAAHXZ	?GetObjectId@GameObject@@QEAAHXZ	other name of the same function in this unit
+?GetOrder@Unk_OptionOrder@@QEAAHHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	?GetOrder@CItemVariationTable@@QEAAHHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	same address, seen in code equal to the image
+?GetRank@Unk_GmsItemRankTable@@QEAAHH@Z	?GetItemRank@CItemOptionTable@@QEBAHH@Z	same address, seen in code equal to the image
+?GetRankOrOne@Unk_GmsItemRankTable@@QEAAHH@Z	?GetRank@CItemOptionTable@@QEAAHH@Z	same address, seen in code equal to the image
+?GetSurvivalServerTime@@YA_JXZ	?GetServerTime@@YA_JXZ	same address, seen in code equal to the image
+?GetValue@Unk_GcOptVec3@@QEBAAEBVPoint3@efd@@XZ	?GetValue@Unk_GcOptVec3@@QEAAAEAVPoint3@efd@@XZ	the const form of the same code
+?HasRank@CItemOptionTable@@QEAAHHH@Z	?IsRankAllowed@CItemOptionTable@@QEBAHHH@Z	same address, seen in code equal to the image
+?Invoke@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDAEBVASDataProvider@@@Z	?Invoke@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDAEBV1@@Z	same address in the maps
+?IsMatching@SurvivalPartyManager@@QEBA_NXZ	?IsSurvivalSquadRegistered@CPartyManager@@QEAA_NXZ	other name of the same function in this unit
+?IsSquadField@SurvivalFieldData@@QEBA_NXZ	?IsSquadField@CFieldData@@QEBA_NXZ	other name of the same function in this unit
+?IsSurvivalField@SurvivalFieldData@@QEBA_NXZ	?IsSurvivalField@CFieldData@@QEBA_NXZ	other name of the same function in this unit
+?LoadCapTransform@@YAXPEAVTiXmlElement@@AEAUItemCapTransform@@@Z	?XmlGetAttr@@YAHPEAVTiXmlElement@@AEAVNiTransform@@@Z	same address, seen in code equal to the image
+?NextCacheNode@@YAPEAU__POSITION@@PEBXPEAU1@@Z	?Successor@?$CRBTree@IV?$MS2Ptr@VClubBuffData@CClubDataTable@@@@UUnk_BuffKeyTraits@CClubDataTable@@V?$CElementTraits@V?$MS2Ptr@VClubBuffData@CClubDataTable@@@@@ATL@@@ATL@@IEBAPEAVCNode@12@PEAV312@@Z	other name of the same function in this unit
+?ParseVector3@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAVPoint3@efd@@@Z	?ParseVector3@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAVPoint3@efd@@@Z	same address, seen in code equal to the image
+?ReadGameOptionInt@@YAHPEAVTiXmlElement@@PEBDAEAH@Z	?Attribute@TiXmlElement@@QEBAPEBDPEBDPEAH@Z	same address, seen in code equal to the image
+?ReadXmlString@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAVUnk_XmlNode@@PEBDV12@@Z	?Unk_ReadString@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAVUnk_XmlNode@@PEBDV12@@Z	same address, seen in code equal to the image
+?ReplaceTextA@DocView@Text@Render@Scaleform@@QEAA_KPEB_W_K11@Z	?ReplaceText@DocView@Text@Render@Scaleform@@QEAA_KPEB_W_K11@Z	same address, seen in code equal to the image
+?RollSmartDrop@CItemOptionTable@@QEAA_NH@Z	?IsPicked@CItemOptionTable@@QEBA_NI@Z	same address in the maps
+?ShowSystemNotice@@YAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z	?ShowSystemNotice@@YAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z	same address, seen in code equal to the image
+?ShowTopLayerNotify@@YAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z	?ShowTopLayerNotify@@YAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z	same address, seen in code equal to the image
+?Unk_FileConcat@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV12@0@Z	??HATL@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@0@AEBV10@0@Z	same address in the maps
+?Unk_FileConcat@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV12@PEBD@Z	??HATL@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@0@AEBV10@PEBD@Z	same address in the maps
+?XmlGetBool@@YAHPEAVTiXmlElement@@PEBDAEA_N@Z	?XmlQuery@@YAHPEAVTiXmlElement@@PEBDAEA_N@Z	the same code, a jump to QueryBoolAttribute
+?XmlGetChildAttr@@YAHPEAVTiXmlElement@@PEBD1PEA_J@Z	?XmlGetChildAttr@@YAHPEAVTiXmlElement@@PEBD1AEA_K@Z	same address, seen in code equal to the image
+?XmlQueryInt@@YAHPEAVTiXmlElement@@PEBDAEAH@Z	?XmlQuery@@YAHPEAVTiXmlElement@@PEBDAEAH@Z	other name of the same function in this unit
+?assign@Unk_TiXmlDocumentText@@QEAAAEAU1@PEBD_K@Z	?assign@TiXmlString@@QEAAAEAV1@PEBD_K@Z	the user's name for the same object or function
+?g_143a09660@@3VColor@efd@@B	?WHITE@Color@efd@@2V12@B	the user's name for the same object or function
+?g_kNullAssetHere@@3VAssetID@efd@@A	?INVALID_ASSET_ID@AssetID@efd@@2V12@B	the user's name for the same object or function
+?gms2_UpdateGlobalShaderConstant@@YA_NAEBVNiFixedString@@IPEBX@Z	?UpdateGlobalShaderConstant@NiShaderFactory@@SA_NAEBVNiFixedString@@IPEBX@Z	same address, seen in code equal to the image
+?gms2_WriteLog@@YAXPEAXHHPEB_WAEBVArgList@fmt@@@Z	?FUN_1406530d0@CLogString@@QEAAXHHPEB_WAEBVArgList@fmt@@@Z	same address, seen in code equal to the image
+gms2_g_143aab388	?s_instance@?$TSingleton@VCFeatureManager@@@@2PEAVCFeatureManager@@EA	same KMS address, same address in the global image
+gms2_g_143aab390	?s_instance@?$TSingleton@VCLogString@@@@2PEAVCLogString@@EA	same KMS address, no global address on record
+gms2_g_143aab398	?s_instance@?$TSingleton@VCFileSystem@@@@2PEAVCFileSystem@@EA	same KMS address, no global address on record
+gms2_g_143aab4f8	?s_instance@?$TSingleton@VCItemOptionTable@@@@2PEAVCItemOptionTable@@EA	same KMS address, no global address on record
+gms2_g_143aac270	?s_instance@?$TSingleton@VStanceTable@@@@2PEAVStanceTable@@EA	same KMS address, no global address on record
+gms2_g_143aac280	?s_instance@?$TSingleton@VCAdventureLevelTableHelper@@@@2PEAVCAdventureLevelTableHelper@@EA	same KMS address, same address in the global image
+gms2_g_143aac2a8	?s_instance@?$TSingleton@VAttendGiftDataTable@@@@2PEAVAttendGiftDataTable@@EA	same KMS address
+gms2_g_143aac3c8	?s_instance@?$TSingleton@VCBlackMarketTable@@@@2PEAVCBlackMarketTable@@EA	same KMS address
+gms2_g_143aac4c8	?s_instance@?$TSingleton@VCLuaClient@@@@2PEAVCLuaClient@@EA	same KMS address, same address in the global image
+gms2_g_143aac4d0	?s_instance@?$TSingleton@VCGameRule@@@@2PEAVCGameRule@@EA	same KMS address, same address in the global image
+gms2_g_143aac4d8	?s_instance@?$TSingleton@VCLocaleLanguage@@@@2PEAVCLocaleLanguage@@EA	same KMS address, no global address on record
+gms2_g_143aac528	?s_instance@?$TSingleton@VCBufferCryptManager@@@@2PEAVCBufferCryptManager@@EA	same KMS address, no global address on record
+gms2_g_143aac5b8	?s_instance@?$TSingleton@VCDirWatcher@@@@2PEAVCDirWatcher@@EA	same KMS address
+gms2_g_143aac5c0	?s_instance@?$TSingleton@VCommonResource@@@@2PEAVCommonResource@@EA	same KMS address, same address in the global image
+gms2_g_143aac658	?s_instance@?$TSingleton@VCChatEmoticonTable@@@@2PEAVCChatEmoticonTable@@EA	same KMS address, same address in the global image
+gms2_g_143aac6f8	?s_instance@?$TSingleton@VCClubDataTable@@@@2PEAVCClubDataTable@@EA	same KMS address, no global address on record
+gms2_g_143aacce8	?s_instance@?$TSingleton@VCommonString@@@@2PEAVCommonString@@EA	same KMS address, same address in the global image
+gms2_g_143aaccf8	?ms_pSingleton@?$SingletonClass@VGFxManager@@@@2PEAVGFxManager@@EA	same KMS address, same address in the global image
+gms2_g_143aacd00	?s_instance@?$TSingleton@VCInputKeyHandler@@@@2PEAVCInputKeyHandler@@EA	same KMS address, same address in the global image
+gms2_g_143aacd08	?s_instance@?$TSingleton@VCContentShutdownManager@@@@2PEAVCContentShutdownManager@@EA	same KMS address, same address in the global image
+gms2_g_143aad288	?s_instance@?$TSingleton@VCDynamicBanWordManager@@@@2PEAVCDynamicBanWordManager@@EA	same KMS address, no global address on record
+gms2_g_143aaeb00	?s_instance@?$TSingleton@VCExpTable@@@@2PEAVCExpTable@@EA	same KMS address, same address in the global image
+gms2_g_143aaeb10	?s_instance@?$TSingleton@VCFameTable@@@@2PEAVCFameTable@@EA	same KMS address, same address in the global image
+gms2_g_143aaecf8	?s_instance@?$TSingleton@VGameDictionaryManager@@@@2PEAVGameDictionaryManager@@EA	same KMS address, no global address on record
+gms2_g_143aaee10	?s_instance@?$TSingleton@VWorldService@@@@2PEAVWorldService@@EA	same KMS address, same address in the global image
+gms2_g_143aaf1a8	?s_instance@?$TSingleton@VCInstrumentDataTable@@@@2PEAVCInstrumentDataTable@@EA	same KMS address, same address in the global image
+gms2_g_143aaf1b0	?s_instance@?$TSingleton@VCItemEnchantUtil@@@@2PEAVCItemEnchantUtil@@EA	same KMS address
+gms2_g_143aaf1b8	?s_instance@?$TSingleton@VCItemExtractionTable@@@@2PEAVCItemExtractionTable@@EA	same KMS address, same address in the global image
+gms2_g_143aaf1c0	?s_instance@?$TSingleton@VCItemSocketTable@@@@2PEAVCItemSocketTable@@EA	same KMS address, same address in the global image
+gms2_g_143aaf1c8	?s_instance@?$TSingleton@VCPetDataTable@@@@2PEAVCPetDataTable@@EA	same KMS address, same address in the global image
+gms2_g_143aaf1d0	?s_instance@?$TSingleton@VItemGachaBoxTable@@@@2PEAVItemGachaBoxTable@@EA	same KMS address, same address in the global image
+gms2_g_143aaf1e0	?s_instance@?$TSingleton@VCItemBreakIngredientTable@@@@2PEAVCItemBreakIngredientTable@@EA	same KMS address, no global address on record
+gms2_g_143aaf300	?s_instance@?$TSingleton@VCItemBreakManager@@@@2PEAVCItemBreakManager@@EA	same KMS address, same address in the global image
+gms2_g_143aaf308	?s_instance@?$TSingleton@VCItemLockManager@@@@2PEAVCItemLockManager@@EA	same KMS address, same address in the global image
+gms2_g_143aaf310	?s_instance@?$TSingleton@VCPetManager@@@@2PEAVCPetManager@@EA	same KMS address, same address in the global image
+gms2_g_143aaf5e8	?s_instance@?$TSingleton@VCPriceTable@@@@2PEAVCPriceTable@@EA	same KMS address, no global address on record
+gms2_g_143aafd08	?s_instance@?$TSingleton@VCItemGemPropertyTable@@@@2PEAVCItemGemPropertyTable@@EA	same KMS address, no global address on record
+gms2_g_143aafd18	?s_instance@?$TSingleton@VCItemGemStoneUpgradeTable@@@@2PEAVCItemGemStoneUpgradeTable@@EA	same KMS address, same address in the global image
+gms2_g_143aafd98	?s_instance@?$TSingleton@VCItemLapenshardTable@@@@2PEAVCItemLapenshardTable@@EA	same KMS address, same address in the global image
+gms2_g_143aaff58	?s_instance@?$TSingleton@VCItemRePackingScrollTable@@@@2PEAVCItemRePackingScrollTable@@EA	same KMS address
+gms2_g_143ab0260	?s_instance@?$TSingleton@VCMasteryInteriorTable@@@@2PEAVCMasteryInteriorTable@@EA	same KMS address, same address in the global image
+gms2_g_143ab02e0	?s_instance@?$TSingleton@VCMasteryTable@@@@2PEAVCMasteryTable@@EA	same KMS address, same address in the global image
+gms2_g_143ab03d8	?s_instance@?$TSingleton@VCMaidRecipeGroupTable@@@@2PEAVCMaidRecipeGroupTable@@EA	same KMS address, no global address on record
+gms2_g_143ab0468	?s_instance@?$TSingleton@VMentoringDataTable@@@@2PEAVMentoringDataTable@@EA	same KMS address, same address in the global image
+gms2_g_143ab05b8	?s_instance@?$TSingleton@VCNametagSymbolTable@@@@2PEAVCNametagSymbolTable@@EA	same KMS address, same address in the global image
+gms2_g_143ab0668	?s_instance@?$TSingleton@VCAchieveManager@@@@2PEAVCAchieveManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab06f0	?s_instance@?$TSingleton@VNpcDataTableCli@@@@2PEAVNpcDataTableCli@@EA	same KMS address, no global address on record
+gms2_g_143ab0ac0	?s_instance@?$TSingleton@VCNetworkService@@@@2PEAVCNetworkService@@EA	same KMS address, same address in the global image
+gms2_g_143ab0d58	?s_instance@?$TSingleton@VCQuestManager@@@@2PEAVCQuestManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab0d60	?s_instance@?$TSingleton@VRewardContentsTable@@@@2PEAVRewardContentsTable@@EA	same KMS address, same address in the global image
+gms2_g_143ab0e50	?s_instance@?$TSingleton@VCRankingArenaDataTable@@@@2PEAVCRankingArenaDataTable@@EA	same KMS address, no global address on record
+gms2_g_143ab0e60	?s_instance@?$TSingleton@VCRankViewer@@@@2PEAVCRankViewer@@EA	same KMS address, no global address on record
+gms2_g_143ab1c98	?s_instance@?$TSingleton@VStringManager@@@@2PEAVStringManager@@EA	same KMS address, no global address on record
+gms2_g_143ab1d28	?s_instance@?$TSingleton@VCTailEffectDataTable@@@@2PEAVCTailEffectDataTable@@EA	same KMS address, no global address on record
+gms2_g_143ab1fa8	?s_instance@?$TSingleton@VCMainSystem@@@@2PEAVCMainSystem@@EA	same KMS address, same address in the global image
+gms2_g_143ab1fc8	?s_instance@?$TSingleton@VCTitleTable@@@@2PEAVCTitleTable@@EA	same KMS address, no global address on record
+gms2_g_143ab2128	?s_instance@?$TSingleton@VUGCCubeCategoryTable@@@@2PEAVUGCCubeCategoryTable@@EA	same KMS address, same address in the global image
+gms2_g_143ab22a8	?s_instance@?$TSingleton@VCUgcGetCostTable@@@@2PEAVCUgcGetCostTable@@EA	same KMS address, no global address on record
+gms2_g_143ab25e8	?ms_pSingleton@?$SingletonClass@VGFxSceneService@@@@2PEAVGFxSceneService@@EA	same KMS address, same address in the global image
+gms2_g_143ab2628	?s_instance@?$TSingleton@VCVIPTable@@@@2PEAVCVIPTable@@EA	same KMS address, same address in the global image
+gms2_g_143ab26c8	?s_instance@?$TSingleton@VWeddingEmotionTable@@@@2PEAVWeddingEmotionTable@@EA	same KMS address, no global address on record
+gms2_g_143ab3328	?s_instance@?$TSingleton@VCKeyTable@@@@2PEAVCKeyTable@@EA	same KMS address, same address in the global image
+gms2_g_143ab3330	?s_instance@?$TSingleton@VCGuideManager@@@@2PEAVCGuideManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab3338	?s_instance@?$TSingleton@VGameEventUserValueManager@@@@2PEAVGameEventUserValueManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab3340	?s_instance@?$TSingleton@VUIServerEventDispatcher@@@@2PEAVUIServerEventDispatcher@@EA	same KMS address, same address in the global image
+gms2_g_143ab34d0	?s_instance@?$TSingleton@VCMeratMarketMan@@@@2PEAVCMeratMarketMan@@EA	same KMS address, same address in the global image
+gms2_g_143ab34d8	?s_instance@?$TSingleton@VNotifySystem@@@@2PEAVNotifySystem@@EA	same KMS address, same address in the global image
+gms2_g_143ab3700	?s_instance@?$TSingleton@VCameraMgr@@@@2PEAVCameraMgr@@EA	same KMS address, same address in the global image
+gms2_g_143ab3848	?s_instance@?$TSingleton@VCFishingManager@@@@2PEAVCFishingManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab3900	?s_instance@?$TSingleton@VUITalkManager@@@@2PEAVUITalkManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab3908	?s_instance@?$TSingleton@VCubeMapInformationService@@@@2PEAVCubeMapInformationService@@EA	same KMS address, same address in the global image
+gms2_g_143ab3910	?s_instance@?$TSingleton@VEntityWorldManager@@@@2PEAVEntityWorldManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab3918	?s_instance@?$TSingleton@VCFunctionCubeService@@@@2PEAVCFunctionCubeService@@EA	same KMS address, same address in the global image
+gms2_g_143ab3920	?s_instance@?$TSingleton@VCAdBannerManagerCli@@@@2PEAVCAdBannerManagerCli@@EA	same KMS address, same address in the global image
+gms2_g_143ab3aa0	?s_instance@?$TSingleton@VCBuddyManager@@@@2PEAVCBuddyManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab3b58	?s_instance@?$TSingleton@VCAfterImageEffectManager@@@@2PEAVCAfterImageEffectManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab3be0	?s_instance@?$TSingleton@VAnimationCallbackManager@@@@2PEAVAnimationCallbackManager@@EA	same KMS address
+gms2_g_143ab3da0	?s_instance@?$TSingleton@VPostProcessingService@@@@2PEAVPostProcessingService@@EA	same KMS address, same address in the global image
+gms2_g_143ab3da8	?s_instance@?$TSingleton@VCGameOption@@@@2PEAVCGameOption@@EA	same KMS address, same address in the global image
+gms2_g_143ab3fc0	?s_instance@?$TSingleton@VItemPreviewMgr@@@@2PEAVItemPreviewMgr@@EA	same KMS address, same address in the global image
+gms2_g_143ab4148	?s_instance@?$TSingleton@VBlindManager@@@@2PEAVBlindManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab4150	?s_instance@?$TSingleton@VPaybackManagerClient@@@@2PEAVPaybackManagerClient@@EA	same KMS address, same address in the global image
+gms2_g_143ab4618	?s_instance@?$TSingleton@VCManufactureManager@@@@2PEAVCManufactureManager@@EA	same KMS address, no global address on record
+gms2_g_143ab4620	?s_instance@?$TSingleton@VCUGCMapSetItemTable@@@@2PEAVCUGCMapSetItemTable@@EA	same KMS address, no global address on record
+gms2_g_143ab4628	?s_instance@?$TSingleton@VWeddingManager@@@@2PEAVWeddingManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab50b8	?s_instance@?$TSingleton@VCPhysXHelper@@@@2PEAVCPhysXHelper@@EA	same KMS address, same address in the global image
+gms2_g_143ab50c0	?s_instance@?$TSingleton@VCOptimizer@@@@2PEAVCOptimizer@@EA	same KMS address, same address in the global image
+gms2_g_143ab5bc8	?s_instance@?$TSingleton@VCNifLoadingService@@@@2PEAVCNifLoadingService@@EA	same KMS address, same address in the global image
+gms2_g_143ab5c68	?s_instance@?$TSingleton@VBGTransparencyMgr@@@@2PEAVBGTransparencyMgr@@EA	same KMS address, same address in the global image
+gms2_g_143ab5c70	?s_instance@?$TSingleton@VCBigDataLogSystem@@@@2PEAVCBigDataLogSystem@@EA	same KMS address, same address in the global image
+gms2_g_143ab5cc8	?s_instance@?$TSingleton@VCBlockManager@@@@2PEAVCBlockManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab6718	?s_instance@?$TSingleton@VCooltimeManager@@@@2PEAVCooltimeManager@@EA	same KMS address, no global address on record
+gms2_g_143ab6730	?s_instance@?$TSingleton@VCCrashManager@@@@2PEAVCCrashManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab6dc8	?s_instance@?$TSingleton@VCEmotionManager@@@@2PEAVCEmotionManager@@EA	same KMS address, no global address on record
+gms2_g_143ab7800	?s_instance@?$TSingleton@VMS2InputService@@@@2PEAVMS2InputService@@EA	same KMS address, same address in the global image
+gms2_g_143ab7908	?s_instance@?$TSingleton@VUIItemEventDispatcher@@@@2PEAVUIItemEventDispatcher@@EA	same KMS address, same address in the global image
+gms2_g_143ab89e8	?s_instance@?$TSingleton@VCStateService@@@@2PEAVCStateService@@EA	same KMS address, same address in the global image
+gms2_g_143ab89f0	?s_instance@?$TSingleton@VUIStatusEventDispatcher@@@@2PEAVUIStatusEventDispatcher@@EA	same KMS address, same address in the global image
+gms2_g_143ab8a98	?s_instance@?$TSingleton@VCWindowService@@@@2PEAVCWindowService@@EA	same KMS address, same address in the global image
+gms2_g_143ab8aa0	?s_instance@?$TSingleton@VCReconnectionManagerCli@@@@2PEAVCReconnectionManagerCli@@EA	same KMS address, same address in the global image
+gms2_g_143ab8aa8	?s_instance@?$TSingleton@VCMachineIDManager@@@@2PEAVCMachineIDManager@@EA	same KMS address, same address in the global image
+gms2_g_143ab8f48	?s_instance@?$TSingleton@VMS2@@@@2PEAVMS2@@EA	same KMS address, same address in the global image
+gms2_g_143ab8f50	?s_instance@?$TSingleton@VCFilePreload@@@@2PEAVCFilePreload@@EA	same KMS address, same address in the global image
+gms2_g_143ab9508	?s_instance@?$TSingleton@VMS2SceneGraphService@@@@2PEAVMS2SceneGraphService@@EA	same KMS address, same address in the global image
+gms2_g_143ab9510	?s_instance@?$TSingleton@VCTriggerService@@@@2PEAVCTriggerService@@EA	same KMS address, same address in the global image
+gms2_g_143aba268	?s_instance@?$TSingleton@VCCashMarketMan@@@@2PEAVCCashMarketMan@@EA	same KMS address, same address in the global image
+gms2_g_143abad48	?s_instance@?$TSingleton@VCClubClientManager@@@@2PEAVCClubClientManager@@EA	same KMS address, same address in the global image
+gms2_g_143abb058	?ms_pSingleton@?$SingletonClass@VUISwfEntityManager@@@@2PEAVUISwfEntityManager@@EA	same KMS address, same address in the global image
+gms2_g_143abb830	?s_instance@?$TSingleton@VCMicroGameManagerCli@@@@2PEAVCMicroGameManagerCli@@EA	same KMS address, no global address on record
+gms2_g_143abd628	?s_instance@?$TSingleton@VUIBottomCenterAlignManager@@@@2PEAVUIBottomCenterAlignManager@@EA	same KMS address, no global address on record
+gms2_g_143abd630	?s_instance@?$TSingleton@VPacketHandlerManager@@@@2PEAVPacketHandlerManager@@EA	same KMS address, same address in the global image
+gms2_g_143abdd70	?s_instance@?$TSingleton@VUIQuestEventDispatcher@@@@2PEAVUIQuestEventDispatcher@@EA	same KMS address, same address in the global image
+gms2_g_143abe318	?s_instance@?$TSingleton@VCGameMenuTable@@@@2PEAVCGameMenuTable@@EA	same KMS address, same address in the global image
+gms2_g_143abf028	?s_instance@?$TSingleton@VUIEntityEventDispatcher@@@@2PEAVUIEntityEventDispatcher@@EA	same KMS address, same address in the global image
+gms2_g_143abf520	?s_instance@?$TSingleton@VCNPSMan@@@@2PEAVCNPSMan@@EA	same KMS address, no global address on record
+gms2_g_143abf720	?s_instance@?$TSingleton@VCInstrumentManager@@@@2PEAVCInstrumentManager@@EA	same KMS address, same address in the global image
+gms2_g_143abf748	?s_instance@?$TSingleton@VCQuestNavigationMap@@@@2PEAVCQuestNavigationMap@@EA	same KMS address, same address in the global image
+gms2_g_143abf7e8	?s_instance@?$TSingleton@VCQuestNavigator@@@@2PEAVCQuestNavigator@@EA	same KMS address, same address in the global image
+gms2_g_143abf890	?s_instance@?$TSingleton@VCSoundService@@@@2PEAVCSoundService@@EA	same KMS address, same address in the global image
+gms2_g_143abfb18	?s_instance@?$TSingleton@VWorldMapManager@@@@2PEAVWorldMapManager@@EA	same KMS address, same address in the global image
+gms2_g_143ac0d40	?s_instance@?$TSingleton@VCSmartPushManager@@@@2PEAVCSmartPushManager@@EA	same KMS address, same address in the global image
+gms2_g_143ac1928	?s_instance@?$TSingleton@VCSoundEventMgr@@@@2PEAVCSoundEventMgr@@EA	same KMS address, same address in the global image
+gms2_g_143ac48f8	?s_instance@?$TSingleton@VCRewardPreviewTable@@@@2PEAVCRewardPreviewTable@@EA	same KMS address, same address in the global image
+gms2_g_143ac5c38	?s_instance@?$TSingleton@VCArcadeDataTable@@@@2PEAVCArcadeDataTable@@EA	same KMS address, no global address on record
+gms2_g_143ac5d88	?ms_pSingleton@?$SingletonClass@VUIAlignWidgetManager@@@@2PEAVUIAlignWidgetManager@@EA	same KMS address, no global address on record
+gms2_g_143ac90f0	?s_instance@?$TSingleton@VCubeHolderManager@@@@2PEAVCubeHolderManager@@EA	same KMS address, same address in the global image
+gms2_g_143acce38	?s_instance@?$TSingleton@VCScriptTable@@@@2PEAVCScriptTable@@EA	same KMS address, no global address on record
+gms2_g_143acf6c8	?s_instance@?$TSingleton@VCCubeMotionManager@@@@2PEAVCCubeMotionManager@@EA	same KMS address, same address in the global image
+gms2_g_143ad03d0	?s_instance@?$TSingleton@VCDebugHelper@@@@2PEAVCDebugHelper@@EA	same KMS address, no global address on record
+gms2_g_143ad08c8	?s_instance@?$TSingleton@VDecoEditService@@@@2PEAVDecoEditService@@EA	same KMS address, no global address on record
+gms2_g_143ad5158	?s_instance@?$TSingleton@VGPUManager@@@@2PEAVGPUManager@@EA	same KMS address, same address in the global image
+gms2_g_143ad8330	?s_instance@?$TSingleton@VCSmartRecommendShopTable@@@@2PEAVCSmartRecommendShopTable@@EA	same KMS address, no global address on record
+gms2_g_143ad8960	?s_instance@?$TSingleton@VCGFxLanguage@@@@2PEAVCGFxLanguage@@EA	same KMS address, no global address on record
+gms2_g_143ad8ba8	?s_instance@?$TSingleton@VCGroupChatManager@@@@2PEAVCGroupChatManager@@EA	same KMS address, same address in the global image
+gms2_g_143ad9d78	?s_instance@?$TSingleton@VCTradeManagerEx@@@@2PEAVCTradeManagerEx@@EA	same KMS address, same address in the global image
+gms2_g_143adca98	?s_instance@?$TSingleton@VCSkillCollisionManager@@@@2PEAVCSkillCollisionManager@@EA	same KMS address, no global address on record
+gms2_g_143ae0748	?ms_pSingleton@?$SingletonClass@VGFxService@@@@2PEAVGFxService@@EA	same KMS address, same address in the global image
+gms2_g_143ae0788	?s_instance@?$TSingleton@VCNiStreamLoadThread@@@@2PEAVCNiStreamLoadThread@@EA	same KMS address, same address in the global image
+gms2_g_143afa648	?ms_pkRenderer@NiRenderer@@1PEAV1@EA	same KMS address, same address in the global image
+gms2_g_143d6ea00	?ms_pkD3D9@NiDX9Renderer@@1PEAUIDirect3D9@@EA	same KMS address, same address in the global image

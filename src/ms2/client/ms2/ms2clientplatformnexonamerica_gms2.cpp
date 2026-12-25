@@ -115,7 +115,7 @@ struct Unk_LoginD
     CString m_strLanguage;                                      // +0x38
     int m_nPlatform;                                            // +0x40 1 launcher, 2 Steam
 };
-MS2_CHECK_SIZE(Unk_LoginD, 0x48);
+MS2_GMS2_CHECK_SIZE(Unk_LoginD, 0x48);
 void WriteLoginD(Unk_LoginD* p, COutputStream* pOut);
 
 // ---- constants ----

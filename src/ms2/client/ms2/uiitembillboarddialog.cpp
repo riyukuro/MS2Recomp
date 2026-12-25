@@ -47,6 +47,10 @@
 #include "ms2/placeholder/nipoint3.h"
 #include "ms2/placeholder/cinpacket.h"
 #include "ms2/placeholder/coutpacket.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/packet.h"   // the inline bodies: this unit's own views leave them out of coutpacket.h
+#endif  // MS2_GMS2
 #include "ms2/placeholder/cmypckeyinputcontroller.h"
 #include "ms2/placeholder/mstime.h"
 #include "ms2/placeholder/unk_1402a9d70.h"
@@ -582,8 +586,8 @@ void UIItemBillBoardDialog::SendItemBillboard(const Scaleform::GFx::FunctionHand
     if (DAT_143ab2914 < 0x32)
         return;
     COutPacket packet(static_cast<int>(SendOp::ItemBillboard), 0);
-    packet.WriteUInt8(8);
-    packet.WriteInt64(m_info.owner);
+    packet.WriteUInt8 /*GMS2 packet.Encode1*/(8);
+    packet.WriteInt64 /*GMS2 packet.Encode8*/(m_info.owner);
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x140C33FD0, UIItemBillBoardDialog, SendItemBillboard, 113, 0x96BD63CB);

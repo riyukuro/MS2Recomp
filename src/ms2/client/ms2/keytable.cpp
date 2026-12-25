@@ -1152,7 +1152,7 @@ int CKeyTable::IsActionKeyDown(int nAction)
 {
 
 #ifdef MS2_GMS2
-    if (m_blockedActions.find(nAction) != m_blockedActions.end())
+    if (m_blockedActions.find((Unk_KeyActionId)nAction) != m_blockedActions.end())
         return 0;
 #endif  // MS2_GMS2
     __int64 nCode = nAction;
@@ -1199,7 +1199,7 @@ int CKeyTable::IsActionKeyPressed(int nAction)
 {
 
 #ifdef MS2_GMS2
-    if (m_blockedActions.find(nAction) != m_blockedActions.end())
+    if (m_blockedActions.find((Unk_KeyActionId)nAction) != m_blockedActions.end())
         return 0;
 #endif  // MS2_GMS2
     __int64 nCode = nAction;
@@ -1219,7 +1219,7 @@ int CKeyTable::IsActionKeyReleased(int nAction)
 {
 
 #ifdef MS2_GMS2
-    if (m_blockedActions.find(nAction) != m_blockedActions.end())
+    if (m_blockedActions.find((Unk_KeyActionId)nAction) != m_blockedActions.end())
         return 0;
 #endif  // MS2_GMS2
     __int64 nCode = nAction;
@@ -1879,8 +1879,8 @@ MS2_REPLACE_METHOD(0x14142E770, CKeyTable, RemoveShortKey, 42, 0x359C743D);
 
 #ifdef MS2_GMS2
 // Lists the action and marks all its keys as short keys. Nothing in the readable part of the client calls it.
-// @gms 0x140ad91e0 ?BlockShortKeys@CKeyTable@@QEAAXH@Z
-void CKeyTable::BlockShortKeys(int nAction)
+// @gms 0x140ad91e0 ?BlockShortKeys@CKeyTable@@QEAAXW4Unk_KeyActionId@@@Z
+void CKeyTable::BlockShortKeys(Unk_KeyActionId nAction)
 {
     m_blockedActions.insert(nAction);
     __int64 nKeyAction = nAction;
@@ -1893,8 +1893,8 @@ void CKeyTable::BlockShortKeys(int nAction)
 }
 
 // Takes the action off the list again and clears the marks of its keys.
-// @gms 0x140ad9300 ?UnblockShortKeys@CKeyTable@@QEAAXH@Z
-void CKeyTable::UnblockShortKeys(int nAction)
+// @gms 0x140ad9300 ?UnblockShortKeys@CKeyTable@@QEAAXW4Unk_KeyActionId@@@Z
+void CKeyTable::UnblockShortKeys(Unk_KeyActionId nAction)
 {
     m_blockedActions.erase(nAction);
     __int64 nKeyAction = nAction;
@@ -1910,7 +1910,7 @@ void CKeyTable::UnblockShortKeys(int nAction)
 // @gms 0x140ad9530 ?ReleaseListedShortKeys@CKeyTable@@QEAAXXZ
 void CKeyTable::ReleaseListedShortKeys()
 {
-    for (std::set<int>::iterator it = m_blockedActions.begin(); it != m_blockedActions.end(); ++it)
+    for (std::set<Unk_KeyActionId>::iterator it = m_blockedActions.begin(); it != m_blockedActions.end(); ++it)
     {
         __int64 nAction = *it;
         POSITION pos = m_actionKeys.FindFirstWithKey(nAction);

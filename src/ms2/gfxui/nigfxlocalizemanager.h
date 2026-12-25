@@ -25,6 +25,10 @@ public:
     bool LoadFontConfig(Scaleform::GFx::Loader* pLoader, const char* szPath, const CString& strConfig);
     void AddString(const CString& strKey, const CStringW& strText);         // add a string (and a translator mapping)
     CStringW GetString(const CString& strKey);                              // the string of a key ("" if unknown)
+
+#ifdef MS2_GMS2
+    bool HasString(const CString& strKey);                                  // the table has this key
+#endif  // MS2_GMS2
     void ReloadStringTables();                                                       // reload the XML string tables
     void LoadStringTables();                                                       // load the four XML string tables
     bool SelectFontConfig(Scaleform::GFx::Loader* pLoader, const CString& strConfig);   // select and apply a font config

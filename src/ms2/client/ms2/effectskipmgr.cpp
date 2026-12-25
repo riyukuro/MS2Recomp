@@ -127,7 +127,7 @@ bool EffectSkipMgr::s_bInit;
 // @0x1411b8510
 Unk_SkipRow::Unk_SkipRow()
 {
-    m_dist.resize(8, 0);
+    m_dist.resize(8 /*GMS2 6*/, 0);
 }
 
 // @0x1411b8570

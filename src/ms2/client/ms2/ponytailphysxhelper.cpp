@@ -193,6 +193,11 @@ public:
 };
 int FUN_1409a8f90(const float* pf);                             // is finite
 class CrashManagerCli;
+
+#ifdef MS2_GMS2
+class CCrashManager;
+template<> class TSingleton<CrashManagerCli> { public: static CrashManagerCli* GetInstance() { return reinterpret_cast<CrashManagerCli*>(TSingleton<CCrashManager>::GetInstance()); } };   // as in crashmanagercli.h
+#endif  // MS2_GMS2
 class CCrashManager   // C3: member view for the former free stand-ins
 {
 public:

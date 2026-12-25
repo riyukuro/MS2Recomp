@@ -70,7 +70,7 @@ AttendGiftData::AttendGiftData()
 }
 
 // @0x1401ae040
-bool AttendGiftData::Load(TiXmlElement* pNode)
+bool /*GMS2 __declspec(noinline) bool*/ AttendGiftData::Load(TiXmlElement* pNode)
 {
     XmlGetAttr((class TiXmlElement*)(pNode), "giftID", m_nGiftId);
     CString strContext;

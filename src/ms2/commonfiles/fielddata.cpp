@@ -1335,3 +1335,18 @@ MS2_REPLACE(0x1403759c0, XmlGetShortList, 121, 0x483C9A71);
 MS2_REPLACE(0x140375a40, XmlGetExploreType, 131, 0xD5C88EBF);
 MS2_REPLACE(0x140375ad0, XmlGetTutorialType, 131, 0x1EA967D6);
 
+
+#ifdef MS2_GMS2
+// The two kinds of field of the survival mode.
+// @gms 0x1402a00c0 ?IsSurvivalField@CFieldData@@QEBA_NXZ
+bool CFieldData::IsSurvivalField() const
+{
+    return m_nMapType == 0xf || m_nMapType == 0x10;
+}
+
+// @gms 0x1402a00f0 ?IsSquadField@CFieldData@@QEBA_NXZ
+bool CFieldData::IsSquadField() const
+{
+    return m_nMapType == 0x10;
+}
+#endif  // MS2_GMS2

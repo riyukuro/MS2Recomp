@@ -714,8 +714,8 @@ CStringW CItemMergeOptionTable::GetMergeOptionDescription(MS2Ptr<CItem> spItem, 
                 if (IsStatAtMaximum(spItem->GetItemId(), nMergeId, bSpecial, nStat, spValue))
                 {
                     strLine = FormatStringId<CStringW>(0x4a0, strLine);
-                    strLine = FUN_14028dfa0(CStringW(L"s_word_stat_max_color"), strLine);
                 }
+                strLine = FUN_14028dfa0(CStringW(L"s_word_stat_max_color"), strLine);
             }
 #endif  // !MS2_GMS2
             if (nFlag == 0)
@@ -744,8 +744,8 @@ CStringW CItemMergeOptionTable::GetMergeOptionDescription(MS2Ptr<CItem> spItem, 
                 if (IsSpecialAtMaximum(spItem->GetItemId(), nMergeId, bSpecial, nStat, spValue))
                 {
                     strLine = FormatStringId<CStringW>(0x4a0, strLine);
-                    strLine = FUN_14028dfa0(CStringW(L"s_word_stat_max_color"), strLine);
                 }
+                strLine = FUN_14028dfa0(CStringW(L"s_word_stat_max_color"), strLine);
             }
 #endif  // !MS2_GMS2
             if (nFlag == 0)
@@ -832,6 +832,17 @@ const CString& GetStatName(unsigned nStat);       // the xml names of the option
 const CString& FUN_14081d380(int nSpecial);
 unsigned FUN_140767ff0();                        // a random number
 float FUN_140768090();                          // a random share, 0 to 1
+// XmlSplit, expanded at the call.
+template <class T> static __forceinline void SplitList(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim)
+{
+    int nPos = 0;
+    CString strToken = str.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        arr.Add(XmlConvert<T>(strToken));
+        strToken = str.Tokenize(pszDelim, nPos);
+    }
+}
 inline float gms2_RoundRate(float f)
 {
     int n = (int)(f * 1000.0f + 0.5f);
@@ -914,7 +925,7 @@ bool /*GMS2 int*/ CItemMergeOptionData::Load(TiXmlElement* pSlot)
             if (bValue)
             {
                 ATL::CAtlArray<unsigned> aValues;
-                XmlSplit(strValue, aValues, ",");
+                SplitList(strValue, aValues, ",");
                 if (aValues.GetCount() != 2)
                     continue;
                 spStep->m_range.Set(aValues[0], aValues[1]);
@@ -922,7 +933,7 @@ bool /*GMS2 int*/ CItemMergeOptionData::Load(TiXmlElement* pSlot)
             else
             {
                 ATL::CAtlArray<float> aValues;
-                XmlSplit(strValue, aValues, ",");
+                SplitList(strValue, aValues, ",");
                 if (aValues.GetCount() != 2)
                     continue;
                 spStep->m_rate.Set(aValues[0], aValues[1]);

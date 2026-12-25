@@ -38,7 +38,10 @@ public:
     virtual CStringA vfunc_75() override;                       // the service id
     virtual CStringA vfunc_76() override;                       // the session id
     virtual CStringA vfunc_77() override;                       // the user number
+
+private:
+    __int64 m_n10 = 0;                                          // +0x10 only the constructor touches it
 };
-MS2_CHECK_SIZE(CClientPlatformNexonJapan, 0x18);
+MS2_GMS2_CHECK_SIZE(CClientPlatformNexonJapan, 0x18);
 
 #endif  // MS2_GMS2

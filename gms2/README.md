@@ -11,7 +11,8 @@ way, equals the code of the client byte by byte.
 | `gms2/map/` | which function of one client is which of the other, addresses of names, id tables, exceptions for single units |
 | `gms2/progress/` | `status.tsv`: the state of every function in the last full count; `summary.txt`: the numbers |
 | `gms2/tools/` | the compile and compare tools |
-| `gms2/docs/` | what the global client does differently: [tooltips, set items and projectiles](docs/tooltip.md) |
+| `gms2/fullexe/` | the build of the full exe, [described here](docs/fullexe.md); its tables are in `data/fullexe-gms2/` |
+| `gms2/docs/` | what the global client does differently: [tooltips, set items and projectiles](docs/tooltip.md); [the full exe](docs/fullexe.md) |
 
 ## Compile and compare
 
@@ -52,15 +53,16 @@ Three things of our tree are not published, because they are lists of names out 
 - `gms2/include/names/`, the key names of texts, features, item options, special abilities, skill effects and skill conditions, and the
   names of the map objects the map painters place. Without them `commonstringtable.cpp`, `featuremanager.cpp`,
   `itemsocketsystemutil.cpp`, `specialability.cpp`, `skillattackdata_gms2.cpp`, `skillbegincondition_gms2.cpp`,
-  `additionaldata_gms2.cpp` and `mappainter_gms2.cpp` compile without those rows. Thirteen functions of the count match only with them:
+  `additionaldata_gms2.cpp` and `mappainter_gms2.cpp` compile without those rows. Eleven functions of the count match only with them:
   `CommonString::CommonString`, `CommonString::RegisterIds` and the `CAtlMap<int, CStringW>::operator[]` they use in
   `commonstringtable.cpp`, `CFeatureTable::Init`, `CFeatureManager::Init`, `CFeatureManager::BuildIdNameMap` and two functions of the
-  map they fill in `featuremanager.cpp`, the table and the move assignment of `specialability.cpp`, `SkillAttackData::Load` and
-  `SplashManualActive::Load` of `skillattackdata_gms2.cpp`, and `BeginCondition::Load` of `skillbegincondition_gms2.cpp`.
+  map they fill in `featuremanager.cpp`, the table and the move assignment of `specialability.cpp`, and `BeginCondition::Load` of
+  `skillbegincondition_gms2.cpp`. `SkillAttackData::Load` and `SplashManualActive::Load` of `skillattackdata_gms2.cpp` need them too;
+  in this count both have the state `ref` and do not count as matched.
 
 `gmatch.py` says so when one is missing. `gms2/progress/` was counted with them, from the sources of this release.
 
-The first line of `summary.txt` has more units than a clone compiles (1,794 and 1,767). Our full count also builds the files that have
+The first line of `summary.txt` has more units than a clone compiles (1,910 and 1,882). Our full count also builds the files that have
 no function to compare, found through a list of the KMS client that is not published. All of them compile.
 
 The tools do not compile `src/` itself but a copy in `build-gms2/src`, in which window ids, string ids, opcodes, return types and
@@ -79,6 +81,17 @@ objects into one, because the compiler treats a call inside one file differently
 | `objplace.py -w` | writes `gms2/map/objrows.tsv`: inline members and template bodies that our objects and the client both have |
 | `unplaced.py OBJDIR OUT 0xVA` | functions of ours with the same code as a GMS2 function that has no source yet |
 | `libbody.py LINE` | the text the build writes for a `// MS2_GMS2_LIB` line |
+
+Tools for functions that do not match, and for the full exe:
+
+| tool | |
+|---|---|
+| `semdiff.py`, `orddiff.py`, `conddiff.py`, `swapcheck.py` | what differs in a `near` function: the operations, only their order, the conditions, the fields that get another value |
+| `casecheck.py` | the cases of the switches against the client |
+| `datacmp.py OUT.tsv OBJ...` | the start values of our data units against the client |
+| `emucmp.py EXE MAP` | runs a function of the client and ours in an emulator and compares what they leave behind; needs `gms2/requirements.txt` |
+| `newdel.py EXE MAP` | classes that are freed with another size than they were allocated with |
+| `sf_build.py`, `sf_shaders.py`, `cri_build.py`, `png_build.py` | the parts of Scaleform, CRI and libpng for the full exe; `gms2/fullexe/build.py` calls them |
 
 ## The rule for differences: the KMS text stays the same
 
@@ -115,6 +128,8 @@ table does not name were made by tools which are not part of this branch yet; `s
 | `unitdefs.tsv` | unit, macro, text, why | a macro for one unit, such as `MS2_GMS2_SKIP_<marker>` = `1` |
 | `retypes.tsv` | KMS symbol, code, why | a changed return type: `H` int, `_N` bool, `E` unsigned char, `S` static; `+int n = 0` one more parameter |
 | `ifdecl.tsv` | unit, KMS function, site | `P p = f(); if (p)` becomes `if (P p = f())` |
+| `linkunits.tsv` | unit, why | a unit without a function to compare that the full exe needs |
+| `linkskip.tsv` | unit, why | a unit the full exe leaves out |
 
 `gms2/map/area-<area>-<name>.tsv` are further rows of `<name>.tsv` with the same columns.
 

@@ -78,7 +78,7 @@ skill::Consume::Consume()
 {
     m_bUseItem = 0;
     m_fHpRate = 0;
-    m_arrStat.SetCount(0x22, 0);
+    m_arrStat.SetAtGrow(0x22, 0);                   // 0x23 entries: one per stat
 }
 
 // @gms 0x140465260 ?vfunc_0@Consume@skill@@UEAAHXZ

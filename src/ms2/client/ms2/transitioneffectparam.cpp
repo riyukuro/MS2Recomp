@@ -146,7 +146,7 @@ void TransitionEffect::AddKeyframe(TransitionData* pData)
 MS2_REPLACE_METHOD(0x14185f670, TransitionEffect, AddKeyframe, 77, 0x11902412);
 
 // @0x14185f6f0
-bool TransitionEffect::FUN_14185f6f0(double dNow, unsigned int* pnIndex, float* pfT)
+bool /*GMS2 __declspec(noinline) bool*/ TransitionEffect::FUN_14185f6f0(double dNow, unsigned int* pnIndex, float* pfT)
 {
     if (!m_arrData.GetCount())
         return false;

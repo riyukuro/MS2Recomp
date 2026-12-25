@@ -1,0 +1,3 @@
+14157e590	scaleform/render/sfr_render_05d.cpp	?GetCorrectBounds@MeshKeySet@Render@Scaleform@@UEBA?AV?$Rect@M@23@AEBV?$Matrix2x4@M@23@MPEAUStrokeGenerator@23@PEBUToleranceParams@23@@Z	fix: StrokeGenerator is a struct here, the Korean unit names it a class
+1412f0ef0	scaleform/render/sfr_render_02f.cpp	?CreateCompatibleImage@PNGFileImageSource@PNG@Render@Scaleform@@UEAAPEAVImage@34@AEBUImageCreateArgs@34@@Z	fix: slot 15 of the PNG file source's vtable, not the glyph cache
+1412f1730	scaleform/render/sfr_render_02f.cpp	?CreateTextureOnlyImage@PNGFileImageSource@PNG@Render@Scaleform@@QEAAPEAVImage@34@AEBUImageCreateArgs@34@@Z	fix: only called by 1412f0ef0, not the image writer

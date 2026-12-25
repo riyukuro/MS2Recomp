@@ -97,7 +97,7 @@ void CFishSimulteData::Read(CByteBuffer& in)
 }
 
 #ifdef MS2_GMS2
-int XmlQueryInt(TiXmlElement* pElement, const char* pszName, int& nOut);
+int XmlQuery(TiXmlElement* pElement, const char* pszName, int& nOut);
 
 template <> inline int XmlConvert<int>(const CString& str) { return atoi(str); }
 
@@ -141,7 +141,7 @@ int CFishData::Load(TiXmlElement* pNode)
     Unk_ReadRank((class Unk_XmlNode*)(pNode), "rank", &m_nRank);
 #else   // MS2_GMS2
     int nRank = 0;
-    if (XmlQueryInt(pNode, "rank", nRank) == 0)
+    if (XmlQuery(pNode, "rank", nRank) == 0)
         m_nRank = nRank;
 #endif  // !MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pNode), "ignoreSpotMastery", reinterpret_cast<int&>(m_nIgnoreSpotMastery));

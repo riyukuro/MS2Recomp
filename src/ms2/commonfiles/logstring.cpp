@@ -388,7 +388,7 @@ void CLogString::OpenGroupFile(GroupPtr group)
 MS2_REPLACE_METHOD(0x140654520, CLogString, OpenGroupFile, 607, 0xD962302B);
 
 // @0x140654790
-void CLogString::CloseFiles()
+void /*GMS2 __declspec(noinline) void*/ CLogString::CloseFiles()
 {
     if(m_file) { FlushFileBuffers(m_file); CloseHandle(m_file); m_file=0; }
     Unk_LockGuard guard(m_groupLock);

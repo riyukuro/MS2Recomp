@@ -340,7 +340,11 @@ void UICashShopJpDialog::ShowBanner(const CString& strSide)
     BannerMap::const_iterator it = m_banners.find(strSide);
     if (it == m_banners.end())
         return;
+#ifndef MS2_GMS2
     CString strMethod = strSide == "left" ? "setBannerL" : "setBannerR";
+#else   // MS2_GMS2
+    CString strMethod = strSide.CompareNoCase("left") == 0 ? "setBannerL" : "setBannerR";
+#endif  // !MS2_GMS2
     m_30->Invoke(strMethod, it->second->m_strPath);
 }
 

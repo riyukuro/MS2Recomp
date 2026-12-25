@@ -426,7 +426,11 @@ void ASItemSlot::UpdateSlotData()
 }
 
 // @0x1409ba5d0
-void /*GMS2 __forceinline void*/ ASItemSlot::SetItem(int nItemId, int nRarity, int nCount)
+
+#ifdef MS2_GMS2
+// @gms 0x1405247e0 ?SetItem@ASItemSlot@@QEAAXHHH@Z
+#endif  // MS2_GMS2
+void ASItemSlot::SetItem(int nItemId, int nRarity, int nCount)
 {
     m_itemId = nItemId;
     m_rarity = nRarity;
@@ -1300,6 +1304,7 @@ void ASSlot::FUN_1409c34e0(CItem* pItem)
             }
             int nPetId = pItem->GetData()->GetPetId();
             MS2Ptr<CPetData> spPet = TSingleton<CPetDataTable>::GetInstance()->Find(nPetId);
+#ifndef MS2_GMS2
             if (spPet.IsNull())
             {
                 SetItemSeal(1);
@@ -1310,6 +1315,10 @@ void ASSlot::FUN_1409c34e0(CItem* pItem)
                 SetItemSeal(1);
                 break;
             }
+#else   // MS2_GMS2
+            if (spPet.IsNull() || !spPet->m_bEnablePetExtraction)
+                SetItemSeal(1);
+#endif  // !MS2_GMS2
             break;
         }
         default:

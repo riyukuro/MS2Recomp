@@ -1568,7 +1568,12 @@ static int FUN_1419d2eb0(MS2Ptr<CItem> spItem)
     unsigned nRank = spItem->GetRarity();
     unsigned nResult = 0;
     nResult |= nEquipped << 4;
+#ifndef MS2_GMS2
     nResult |= nMerged << 3;
+#else   // MS2_GMS2
+    if ((int)nMerged > 0)                                   // the last merge step, only its sign counts
+        nResult |= 8;
+#endif  // !MS2_GMS2
     nResult |= nRank;
     return nResult;
 }

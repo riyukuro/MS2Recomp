@@ -566,7 +566,7 @@ int UIGuideEventArrow::vfunc_2(void* out)
 // @0x14195dfa0
 void /*GMS2 __declspec(noinline) void*/ UIGuideEventArrow::IncrementUseCount() { m_useCount++; }
 // @0x14195dfc0
-void UIGuideEventArrow::DecrementUseCount()
+void /*GMS2 __declspec(noinline) void*/ UIGuideEventArrow::DecrementUseCount()
 {
     if (m_useCount == 0) {
         MS2_ASSERT_AT(0x27, 0);

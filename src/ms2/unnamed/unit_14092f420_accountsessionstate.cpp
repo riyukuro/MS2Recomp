@@ -215,6 +215,10 @@ MS2_ZONE_GLOBAL(Unk_Inventory, g_143ab2a90);                                    
 MS2_ZONE_GLOBAL(CString, g_143ab2a50);                                                          // @0x1400be640
 MS2_ZONE_GLOBAL(CUserMail, g_143ab2ee0);                                                        // @0x1400be670
 MS2_ZONE_GLOBAL(Unk_IntMapA, g_143ab3150);                                                      // @0x1400be6a0
+
+#ifdef MS2_GMS2
+Unk_IntMapA gms2_g_142042670;   // the gathering counts of the day in the homes of others
+#endif  // MS2_GMS2
 MS2_ZONE_GLOBAL(Unk_MasteryMap, DAT_143ab31a0);                                                  // @0x1400be6f0
 MS2_ZONE_GLOBAL_INIT(Unk_Wallet, g_143ab2a78, (4, (__int64)0));                                 // @0x1400be740
 
@@ -394,7 +398,11 @@ int FUN_14092f690(int nSkillId, int nItemId, __int64 nItemUid, int nSlot, int nK
         MS2Ptr<SkillData> spRow = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(nSkillId);
         if (spRow.IsNull())
             return 0;
-        if (spRow->FUN_1407e9de0 /*GMS2 m_basic.m_kinds.IsPassive*/())
+#ifndef MS2_GMS2
+        if (spRow->FUN_1407e9de0())
+#else   // MS2_GMS2
+        if (spRow->m_basic.m_kinds.m_eMainType == 1)
+#endif  // !MS2_GMS2
         {
             FUN_141275260(0x9a7, 1, 1);
             return 0;
@@ -451,7 +459,11 @@ int FUN_14092fac0(int nSkillId, int nItemId, __int64 nItemUid, int nSlot)
         MS2Ptr<SkillData> spRow = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(nSkillId);
         if (spRow.IsNull())
             return 0;
-        if (spRow->FUN_1407e9de0 /*GMS2 m_basic.m_kinds.IsPassive*/())
+#ifndef MS2_GMS2
+        if (spRow->FUN_1407e9de0())
+#else   // MS2_GMS2
+        if (spRow->m_basic.m_kinds.m_eMainType == 1)
+#endif  // !MS2_GMS2
         {
             FUN_141275260(0x9a7, 1, 1);
             return 0;
@@ -916,10 +928,6 @@ int FUN_140930e10()
     return nCount;
 }
 
-
-#ifdef MS2_GMS2
-extern ATL::CAtlMap<int, int> gms2_g_142042670;   // the gathering counts of the day in the homes of others
-#endif  // MS2_GMS2
 // @0x140930f20
 void FUN_140930f20()
 {

@@ -344,6 +344,10 @@ MS2_REPLACE_METHOD(0x1406C8DF0, Unk_NpcStat, GetScaleBaseSpaRate, 19, 0x0F765159
 
 // @0x1406c8e10
 Unk_NpcSkill::Unk_NpcSkill()
+
+#ifdef MS2_GMS2
+    : m_nCoolDown(0)
+#endif  // MS2_GMS2
 {
 }
 
@@ -720,6 +724,24 @@ bool Unk_NpcEffect::operator!=(const Unk_NpcEffect& o) const
         return true;
     return false;
 }
+#else   // MS2_GMS2
+bool Unk_NpcEffect::operator!=(const Unk_NpcEffect& o) const
+{
+    return !IsSameArray(m_aCodes, o.m_aCodes) || !IsSameArray(m_aLevels, o.m_aLevels) || !IsSameVector(m_aGroups, o.m_aGroups) ||
+        !IsSameArray(m_aRewardCodes, o.m_aRewardCodes) || !IsSameArray(m_aRewardLevels, o.m_aRewardLevels);
+}
+
+bool Unk_NpcSkill::operator!=(const Unk_NpcSkill& o) const
+{
+    if (m_aRows.GetCount() != o.m_aRows.GetCount())
+        return true;
+    for (size_t i = 0; i < m_aRows.GetCount(); i++)
+    {
+        if (m_aRows[i].m_nId != o.m_aRows[i].m_nId || m_aRows[i].m_nLevel != o.m_aRows[i].m_nLevel)
+            return true;
+    }
+    return !IsSameArray(m_aPriorities, o.m_aPriorities) || !IsSameArray(m_aProbs, o.m_aProbs) || m_nCoolDown != o.m_nCoolDown;
+}
 #endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1406C9EE0, Unk_NpcEffect, operator!=, 201, 0x5587FF37);
 
@@ -799,12 +821,20 @@ CNpcData::CNpcData()
       m_fDamagedVibrateDuration(0), m_fDamagedVibrateAmp(0), m_nSkipFrame(1), m_fCheckCameraDistance(0),
       m_fExtraCameraDistance(0), m_fBossSoundDistance(2000.0f), m_fBossSoundEndDistance(3000.0f), m_gms1c8(0), m_bBossNotify(0),
       m_nGender(3), m_nEmotionId(0), m_bInstallNpc(0), m_bLocking(0),
-      m_fRotationSpeed(0), m_fWalkSpeed(0), m_fRunSpeed(0), m_fBattleCylinderRadius(0), m_fBattleCylinderHeight(0),
+      m_distance(Unk_NoInit()), m_fBattleCylinderRadius(0), m_fBattleCylinderHeight(0), m_gms4bc(0),
       m_fShadowScale(100.0f), m_fShadowBias(5.0f), m_strLookAtDummy(""), m_fLookAtDistance(0),
       m_bLookAtMyPCWhenTalking(1), m_bUseTalkMotion(1), m_gms6d0(0), m_gms6d8(), m_nAssistType1SkillCount(0),
-      m_nAssistType2SkillCount(0), m_nAssistType2CheckTick(0), m_nRace(0)
+      m_nAssistType2SkillCount(0), m_nAssistType2CheckTick(0)
 #endif  // !MS2_GMS2
 {
+
+#ifdef MS2_GMS2
+    // The speeds and the distances are one block; the sight heights have no defaults here.
+    memset(&m_fRotationSpeed, 0, offsetof(CNpcData, m_skill) - offsetof(CNpcData, m_fRotationSpeed));
+    memset(&m_capsule, 0, sizeof(m_capsule));
+    memset(&m_stat, 0, sizeof(m_stat));
+    m_nRace = 0;
+#endif  // MS2_GMS2
 }
 
 // @0x1406ca570
@@ -1799,7 +1829,7 @@ bool CNpcData::LoadXml(TiXmlElement* pElem)
             m_skill.m_aPriorities.Add(aPriorities[i]);
             m_skill.m_aProbs.Add(aProbs[i]);
         }
-        m_skill.m_strCoolDown = pSkill->Attribute("coolDown");
+        XmlGetAttr(pSkill, "coolDown", m_skill.m_nCoolDown);
 #endif  // !MS2_GMS2
     }
     TiXmlElement* pAdditionalEffect = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("additionalEffect"));
@@ -1875,11 +1905,13 @@ bool CNpcData::LoadXml(TiXmlElement* pElem)
         XmlGetAttr((class TiXmlElement*)(pCapsule), "radius", reinterpret_cast<float&>(m_capsule.m_fRadius));
         XmlGetAttr((class TiXmlElement*)(pCapsule), "height", reinterpret_cast<float&>(m_capsule.m_fHeight));
         XmlGetAttr((class TiXmlElement*)(pCapsule), "ignore", reinterpret_cast<int&>(m_capsule.m_nIgnore));
+#ifndef MS2_GMS2
         if (m_capsule.m_fRadius <= 0.0f || m_capsule.m_fHeight <= 0.0f)
         {
             int nId = GetId();
             reinterpret_cast<Unk_MeratLog*>(GetLogString())->Log<unsigned int>(0, 0, 0x16, L"NpcID={0}, Capsule.radius, Capsule.height는 0보다 커야합니다.", reinterpret_cast<const unsigned&>(nId));
         }
+#endif  // !MS2_GMS2
     }
     TiXmlElement* pDead = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("dead"));
     if (pDead)
@@ -2512,7 +2544,7 @@ MS2Ptr<CNpcData> FindNpcData(int nNpcId)
             pData->m_skill.m_aPriorities.Add(aPriorities[i]);
             pData->m_skill.m_aProbs.Add(aProbs[i]);
         }
-        XmlGetAttr(pSkill, "coolDown", pData->m_skill.m_strCoolDown);
+        XmlGetAttr(pSkill, "coolDown", pData->m_skill.m_nCoolDown);
     }
 
     TiXmlElement* pEffect = NpcChild(pElem, "additionalEffect");

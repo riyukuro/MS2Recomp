@@ -333,12 +333,14 @@ struct Unk_SSGGemUnequip {
     int m_nSlot;
 };
 #else   // MS2_GMS2
-// the record is the item uid and the slot; the gem uid is not in it
-struct Unk_SSGGemUnequip {
-    Unk_SSGGemUnequip() : m_nItemUid(0), m_nSlot(0) {}
+// the record is the item uid and the slot; the gem uid is not in it. Its own name: the swap page's record with
+// the gem uid has the constructor under the old name.
+struct SocketSlotRecord {
+    SocketSlotRecord() : m_nItemUid(0), m_nSlot(0) {}
     __int64 m_nItemUid;
     int m_nSlot;
 };
+typedef SocketSlotRecord Unk_SSGGemUnequip;
 void FUN_1401fb9f0(unsigned char* payload, void* inputPacket);
 void FUN_1401fd190(unsigned char* payload, COutputStream& stream);
 #endif  // !MS2_GMS2

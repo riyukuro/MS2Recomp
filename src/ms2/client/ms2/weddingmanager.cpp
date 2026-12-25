@@ -892,7 +892,7 @@ bool WeddingManager::OnActingAnswer(int result, const CMsgBoxData& box)
     if (!user)
         return false;
     COutPacket packet(static_cast<int>(SendOp::Wedding), 0);
-    int type = box.FUN_141a02e50(0, 0);
+    int type = box.FUN_141a02e50 /*GMS2 box.FUN_141a02e90*/(0, 0);
     bool accept = result == 0 ? true : false;
     packet.Encode1(0x1e);
     packet.Encode1(type);

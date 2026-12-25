@@ -254,7 +254,7 @@ public:
     virtual int vfunc_9();                                                  //  9 0x141a21c50 any window
 
 #ifdef MS2_GMS2
-    virtual void GmsVfunc_12();                                             // 13 0x140dde1b0 GMS2 only: the own player left the field
+    virtual void vfunc_12();                                                // 13 0x140dde1b0 GMS2 only: the own player left the field
 #endif  // MS2_GMS2
     virtual void vfunc_15();                                                // 15 0x141a23b30 flushes the pending lines
     virtual void OnLoadInit();                                              // 20 0x141a23af0

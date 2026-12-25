@@ -23,6 +23,15 @@
       "condition": { "type": "notEquals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     },
     {
+      "name": "global",
+      "displayName": "MapleStory2 client of the global service (Linux, MSVC 14.16 under Wine)",
+      "description": "The exe of the global client (gms2/fullexe/build.py). Reads no original exe. See 'The global client' in BUILDING.md.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/global",
+      "cacheVariables": { "MS2_GLOBAL_CLIENT": "ON" },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    },
+    {
       "name": "fullexe",
       "displayName": "Maintainer: exe-reading build (needs the original exe)",
       "description": "cmake/fullexe: builds from this checkout and checks the objs against the original exe (MS2_EXE). For maintainers; the test lanes run this one.",
@@ -34,6 +43,7 @@
   "buildPresets": [
     { "name": "windows", "configurePreset": "windows" },
     { "name": "linux", "configurePreset": "linux" },
+    { "name": "global", "configurePreset": "global" },
     { "name": "fullexe", "configurePreset": "fullexe", "targets": ["fullexe"] }
   ]
 }

@@ -11,14 +11,15 @@
 #include "ms2/placeholder/invokeeffectoption.h"
 
 // Three decimals.
-// @gms 0x1402390f0 ?RoundOption@@YAMM@Z
-float RoundOption(float f)
+// @gms 0x1402390f0 ?Round@Unk_BaseOption@@QEBAMM@Z
+float Unk_BaseOption::Round(float f) const
 {
     return (float)(int)(f * 1000.0f + 0.5f) * 0.001f;
 }
 
-// @gms 0x140239120 ?OptionToPercent@@YAMM@Z
-float OptionToPercent(float f)
+// Nobody calls it.
+// @gms 0x140239120 ?ToPercent@Unk_BaseOption@@QEBAMM@Z
+float Unk_BaseOption::ToPercent(float f) const
 {
     return f * 100.0f;
 }
@@ -185,6 +186,18 @@ void InvokeEffectOption::Read(CInputStream& kIn)
     m_nA = kIn.ReadInt32();
 }
 
+// @gms 0x140239630 ?GetAmount@InvokeEffectOption@@QEAAMXZ
+float InvokeEffectOption::GetAmount()
+{
+    return m_fC;
+}
+
+// @gms 0x140239640 ?GetCount@InvokeEffectOption@@QEAAMXZ
+float InvokeEffectOption::GetCount()
+{
+    return m_nB;
+}
+
 // @gms 0x140239670 ?Assign@InvokeEffectOption@@QEAAXV?$MS2Ptr@VInvokeEffectOption@@@@@Z
 void InvokeEffectOption::Assign(MS2Ptr<InvokeEffectOption> spOther)
 {
@@ -278,13 +291,13 @@ void SpecialOption::Read(CInputStream& kIn)
 // @gms 0x1402399e0 ?GetRate@SpecialOption@@QEBAMXZ
 float SpecialOption::GetRate() const
 {
-    return RoundOption(m_fRate);
+    return Round(m_fRate);
 }
 
 // @gms 0x140239a10 ?GetValue@SpecialOption@@QEBAMXZ
 float SpecialOption::GetValue() const
 {
-    return RoundOption(m_fValue);
+    return Round(m_fValue);
 }
 
 // @gms 0x140239a40 ?SetRate@SpecialOption@@QEAAXM@Z

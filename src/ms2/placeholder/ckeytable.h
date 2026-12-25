@@ -16,6 +16,7 @@
 
 #ifdef MS2_GMS2
 #include <set>
+enum Unk_KeyActionId { KEY_ACTION_NONE = 0 };              // an action of the key settings
 #endif  // MS2_GMS2
 
 class CKeySettingParam;
@@ -119,8 +120,8 @@ public:
     int GetLocked();
 
 #ifdef MS2_GMS2
-    void BlockShortKeys(int nAction);                    // the keys of the action become short keys and the action is listed
-    void UnblockShortKeys(int nAction);                  // the opposite
+    void BlockShortKeys(Unk_KeyActionId nAction);                    // the keys of the action become short keys and the action is listed
+    void UnblockShortKeys(Unk_KeyActionId nAction);                  // the opposite
     void ReleaseListedShortKeys();                       // clears the short key marks of the actions in m_blockedActions (each map load)
 #endif  // MS2_GMS2
     void ApplySkillSetToQuickSlots(MS2Ptr<CSkillSet> spSet);            // enter the skill set mode: the set fills the quick slots
@@ -179,7 +180,7 @@ public:
     ATL::CRBMultiMap<unsigned int, int, ATL::CElementTraits<unsigned int>, KeyTraits> m_d8; // +0xd8 slot -> keys
 
 #ifdef MS2_GMS2
-    std::set<int> m_blockedActions;   // +0x108 actions whose keys are ignored
+    std::set<Unk_KeyActionId> m_blockedActions;   // +0x108 actions whose keys are ignored
 #endif  // MS2_GMS2
     KeyPairMap m_pairKeys;                                  // +0x108 left/right modifier twins
     KeyPairMap m_shortKeys;                                 // +0x150

@@ -132,11 +132,9 @@ static int ReadDecal(TiXmlElement* pItem, unsigned nItemId, MS2Ptr<CharacterDeca
                 efd::Point3 ptRotation;
                 ParseVector3(strPosition, ptPosition);
                 ParseVector3(strRotation, ptRotation);
-                ModelDecalCustom custom;
-                *(ModelFloat3*)&custom.position = *(ModelFloat3*)&ptPosition;
-                *(ModelFloat3*)&custom.rotation = *(ModelFloat3*)&ptRotation;
-                custom.icon = strIcon;
-                spData->customs.Add(custom);
+                struct { ModelFloat3 position, rotation; CString icon; } custom = {
+                    *(ModelFloat3*)&ptPosition, *(ModelFloat3*)&ptRotation, strIcon };   // a ModelDecalCustom
+                spData->customs.Add((ModelDecalCustom&)custom);
             }
         }
         break;

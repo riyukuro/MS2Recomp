@@ -82,6 +82,11 @@ class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
 extern NiFixedString DAT_143ae50a0;
 float FUN_140a38cd0(float);
 class CrashManagerCli;
+
+#ifdef MS2_GMS2
+class CCrashManager;
+template<> class TSingleton<CrashManagerCli> { public: static CrashManagerCli* GetInstance() { return reinterpret_cast<CrashManagerCli*>(TSingleton<CCrashManager>::GetInstance()); } };   // as in crashmanagercli.h
+#endif  // MS2_GMS2
 MS2Ptr<CItemData> FUN_14053f870(int);
 CString GetDownloadFilePath(int, CString);
 NiPointer<NiAVObject> FindMeshByName(NiPointer<NiAVObject>, const CString&);

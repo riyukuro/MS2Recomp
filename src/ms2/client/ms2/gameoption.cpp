@@ -529,7 +529,12 @@ void CGameOptionCamera::vfunc_10()
     if (nApply != 0)
     {
         float fScale = WorldService::GetInstance()->FUN_141bcfc50();
+#ifndef MS2_GMS2
         FUN_140ad4ff0(TSingleton<CameraMgr>::GetInstance(), fScale);
+#else   // MS2_GMS2
+        if (CCameraMode* pCurrent = TSingleton<CameraMgr>::GetInstance()->m_spMode.get())
+            pCurrent->vfunc_11(fScale);
+#endif  // !MS2_GMS2
         float fStep = (float)m_state.m_n04 / 100.0f;
         float f1 = *reinterpret_cast<Common::Constants::Value<float>*>(&((struct Unk_GoConfig*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_1a80)->Get() * fStep;
         float f2 = *reinterpret_cast<Common::Constants::Value<float>*>(&((struct Unk_GoConfig*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_1ad8)->Get() * fStep;

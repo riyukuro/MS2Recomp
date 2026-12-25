@@ -85,6 +85,14 @@ void NiGFxLocalizeManager::AddString(const CString& strKey, const CStringW& strT
 }
 MS2_REPLACE_METHOD(0x1422EB790, NiGFxLocalizeManager, AddString, 188, 0x3EEA964A);
 
+#ifdef MS2_GMS2
+// @gms 0x1412e99c0 ?HasString@NiGFxLocalizeManager@@QEAA_NAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+bool NiGFxLocalizeManager::HasString(const CString& strKey)
+{
+    return m_strings.Lookup(strKey) != 0;
+}
+#endif  // MS2_GMS2
+
 // @0x1422eb860
 CStringW NiGFxLocalizeManager::GetString(const CString& strKey)
 {
@@ -185,6 +193,17 @@ void NiGFxLocalizeManager::ParseStringXml(TiXmlDocument* pDoc, CString strAttrNa
             strText.Replace(L"\\n", L"\n");
             strText.Replace(L"\\r", L"\r");
         }
+
+#ifdef MS2_GMS2
+        // The Korean locale takes its own text for this one tooltip.
+        if (ms_strLocale == "KR" || ms_strLocale == "kr")
+        {
+            if (strKey == "$s_tooltip_myinfo_stat_1_1")
+                continue;
+            if (strKey == "$s_tooltip_myinfo_stat_1_1_kr")
+                strKey = "$s_tooltip_myinfo_stat_1_1";
+        }
+#endif  // MS2_GMS2
         AddString(strKey, strText);
     }
 }

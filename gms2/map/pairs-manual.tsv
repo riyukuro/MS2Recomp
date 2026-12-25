@@ -1092,3 +1092,5 @@
 140e3c010	141acd750	slot position in the class table: vfunc_13@UISceneGameScreenShot
 1406e87f0	0	not NotifyGameEventChanged
 1403c2bd0	0	the tail of GetLevelChar
+1412d9630	1422ccb50	DragSlotBag::AddSlot
+1412d9b30	0	a map insert, not DragSlotBag::AddSlot

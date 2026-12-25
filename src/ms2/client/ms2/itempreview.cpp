@@ -84,6 +84,10 @@ bool IsPackageItem(MS2Ptr<CItemData> spData);                           // the i
 
 // ---- ItemPreview ------------------------------------------------------------------------------------------------------
 
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+// MS2_GMS2_LIB forceinline std::vector<MS2Ptr<CItem>, std::allocator<MS2Ptr<CItem> > >::erase/1
+#endif  // !MS2_GMS2
 // @0x140d3b9f0
 ItemPreview::ItemPreview(PC* pPC, IUIAvatarEventListener* pListener, int nMode)
     : m_pPC(pPC), m_spItem(0), m_spPreview(0), m_spAvatar(0), m_pListener(pListener), m_nMode(nMode)

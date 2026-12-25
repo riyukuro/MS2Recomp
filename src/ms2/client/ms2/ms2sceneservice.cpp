@@ -72,10 +72,14 @@ MS2_REPLACE_METHOD(0x1415034C0, MS2SceneService, OnInit, 112, 0xBCB98835);
 // @0x141503540
 void MS2SceneService::Simulate(const efd::Bool forceSim)
 {
+#ifndef MS2_GMS2
     efd::TimeType tStart = ClockNow(&m_clock);
     egfPhysX::SceneService::Simulate(forceSim);
     m_simulateTotal += ClockNow(&m_clock) - tStart;
     m_simulateCount = m_simulateCount + 1;
+#else   // MS2_GMS2
+    egfPhysX::SceneService::Simulate(forceSim);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141503540, MS2SceneService, Simulate, 143, 0x7215FA59);
 

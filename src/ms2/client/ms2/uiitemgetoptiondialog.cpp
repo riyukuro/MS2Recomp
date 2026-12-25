@@ -85,7 +85,11 @@ public:
 };
 class Unk_BreakSelected* GetPetManager();   // C3: was GetPetManager
 #define FUN_140c8b450(p) ((Unk_GoAutoCfg*)reinterpret_cast<CPetManager*>(p)->GetInfo())   // C3: CPetManager::GetInfo (cpetmanager.h)
+#ifndef MS2_GMS2
 class CGameOption { public: void SaveCharacterSettings(); class TiXmlDocument* GetCharacterDoc(); Unk_GoAutoLoot* FUN_141533e20(); };   // C3: member view (gameoption.cpp)
+#else   // MS2_GMS2
+class CGameOption { public: void SaveCharacterSettings(); class TiXmlDocument* GetCharacterDoc(); Unk_GoAutoLoot* FUN_141533e20() { return (Unk_GoAutoLoot*)((char*)this + 0x14c); } };   // the auto loot options
+#endif  // !MS2_GMS2
 void FUN_140710590(COutPacket& packet);                         // send
 
 // @0x1419d95c0

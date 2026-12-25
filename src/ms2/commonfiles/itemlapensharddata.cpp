@@ -73,6 +73,11 @@ public:
 extern MS2Ptr<CItemData> FUN_14053f870(int);
 CString FUN_140719210(long n);                                           // number text
 void FUN_140275080(CString&, void*, const char*);                        // split at a separator
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+CString FUN_14016a600(const wchar_t* psz, int nCodePage);                 // wide -> narrow
+int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);
+#endif  // !MS2_GMS2
 template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim);   // C3: was FUN_140177f30
 unsigned FUN_140482050(unsigned nAmount, unsigned nScale);               // scaled money amount
 // The three-argument log call (the instantiation of itemgemstonedata.cpp's Unk_GemLog, same exe function)
@@ -260,7 +265,7 @@ int CItemLapenshardTable::Load()
             CString strNumber = FUN_140719210(i + 1);
             CString strIngredientAttr = strIngredient + strNumber;
             CString strCountAttr = strCount + strNumber;
-            CStringA strValue;
+            CStringA /*GMS2 CStringW*/ strValue;
             unsigned nAmount = 0;
             if (XmlGetAttr((class TiXmlElement*)(pNode), strIngredientAttr, strValue) == 0)
             {
@@ -270,11 +275,25 @@ int CItemLapenshardTable::Load()
                     int nTag = 0;
                     {
                         std::vector<CString> tokens;   // C3: was Unk_StrVec
+#ifndef MS2_GMS2
                         FUN_140275080(strValue, (void*)&tokens, ":");
+#else   // MS2_GMS2
+                        int nPos = 0;
+                        CStringW strToken = strValue.Tokenize(L":", nPos);
+                        while (!strToken.IsEmpty())
+                        {
+                            tokens.push_back(FUN_14016a600(strToken, 0));
+                            strToken = strValue.Tokenize(L":", nPos);
+                        }
+#endif  // !MS2_GMS2
                         if (tokens.size() > 0)
                             nId = ParseUInt(tokens[0]);
                         if (tokens.size() > 1)
+#ifndef MS2_GMS2
                             nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(tokens[1]);
+#else   // MS2_GMS2
+                            nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(CString((const char*)tokens[1]));
+#endif  // !MS2_GMS2
                     }
                     Unk_IngRef info(new CIngredientInfo(nId, nAmount, 0));
                     Unk_LapenIngredientTag(info.operator->(), nTag);
@@ -358,6 +377,8 @@ CItemLapenshardTable::DataPtr CItemLapenshardTable::Get(int nItemId)
 #ifndef MS2_GMS2
     if (FUN_1401d1320(&static_cast<CCacheData&>(*this)))
         Reload();
+#else   // MS2_GMS2
+    FUN_1401d1320(&static_cast<CCacheData&>(*this));
 #endif  // !MS2_GMS2
     DataPtr data(0);
     if (Unk_LockGuard guard = m_lock)
@@ -465,6 +486,8 @@ unsigned CItemLapenshardTable::GetItem(int nGroup, unsigned short nLevel)
 #ifndef MS2_GMS2
     if (FUN_1401d1320(&static_cast<CCacheData&>(*this)))
         Reload();
+#else   // MS2_GMS2
+    FUN_1401d1320(&static_cast<CCacheData&>(*this));
 #endif  // !MS2_GMS2
     unsigned nItem = 0;
     if (Unk_LockGuard guard = m_lock)

@@ -224,6 +224,13 @@ template<> Unk_CadCheck* MS2Ptr<Unk_CadCheck>::operator->() const;
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascriptbind_gms2.h"
+template<> inline MS2Ptr<ASItemSlot> Unk_ASCreate<ASItemSlot>(int n,const Scaleform::GFx::Value& v)
+{
+    MS2Ptr<ASItemSlot> sp(new ASItemSlot(v,n));
+    return sp;
+}
+// The mark search calls the movie clip creator.
+template<> __declspec(noinline) MS2Ptr<Unk_CadCheck> Unk_ASCreate<Unk_CadCheck>(int n,const Scaleform::GFx::Value& v);
 #endif  // MS2_GMS2
 template<> inline MS2Ptr<Unk_CadCheck> Unk_ASCreate<Unk_CadCheck>(int n,const Scaleform::GFx::Value& v)
 {

@@ -33,7 +33,7 @@ public:
 };
 int XmlGetAttr(class TiXmlElement*, char const*, bool&);
 int XmlQuery(class TiXmlElement*, char const*, bool&);
-int XmlQueryInt(class TiXmlElement*, char const*, int&);     // 0x14049cd00, only a jump to the int XmlQuery
+int XmlQuery(class TiXmlElement*, char const*, int&);        // 0x14049cd00, only a jump to QueryIntAttribute
 bool IsElementAvailable(struct Unk_XmlElement*);
 CString GetXmlPath(const CString& strDir, const CString& strFile);
 class CLogString* GetLogString();
@@ -68,7 +68,7 @@ bool ItemDropData::Load(TiXmlElement* pElem)
     XmlGetAttr(pElem, "itemCode", m_itemID);
     XmlGetAttr(pElem, "weight", m_weight);
     int nRank = 0;
-    if (XmlQueryInt(pElem, "PackageUIShowGrade", nRank) == 0)
+    if (XmlQuery(pElem, "PackageUIShowGrade", nRank) == 0)
         m_uiItemRank = nRank;
     XmlQuery(pElem, "assistBonus", m_assistBonus);
     XmlQuery(pElem, "constraintsQuest", m_constraintsQuest);

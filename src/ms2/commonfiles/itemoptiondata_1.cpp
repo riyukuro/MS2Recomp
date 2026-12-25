@@ -13,13 +13,17 @@
 
 #ifdef MS2_GMS2
 #include "ms2/commonfiles/stat.h"
+#include "ms2/commonfiles/citemoptiontable.h"
+#include "ms2/commonfiles/itemvariationtable_gms2.h"
 #endif  // MS2_GMS2
 
 static CString s_sortNames[]={"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
 
 // The option table (CItemOptionTable; GetItemOptionTable returns the singleton).
 class Unk_140166430;
+#ifndef MS2_GMS2
 class CItemOptionTable { public: int GetDisplayOrder(Unk_SocketSpecialStat nKey) const; };   // C3: member view (citemoptiontable.h)
+#endif  // !MS2_GMS2
 Unk_140166430* GetItemOptionTable();
 int FUN_14081d480(int nStat);                   // the display key of a stat
 const CString& GetStatName(unsigned nStat);        // C3: was FUN_14082efb0 (the xml name of a stat)
@@ -310,9 +314,6 @@ bool CItemOption::HasSameGroupOptions(int nGroup, CItemOption* pOther) const {
 #else   // MS2_GMS2
 extern std::vector<StatDefinition> s_definitions;              // stat.cpp
 extern std::vector<SpecialAbilityInfo> DAT_143ab1a40;           // specialability.cpp
-// The display order of the options by name and kind (a record of the option table).
-class Unk_OptionOrder : public CPtred { public: int GetOrder(int nKind, CString strName); };
-class Unk_OptionOrderOwner { public: MS2Ptr<Unk_OptionOrder> GetOptionOrder(); };
 unsigned short gms2_GetOptionLevel(int nCount, int nIndex);    // the enchant level from which the option of a place counts
 int FindStatByName(const CString& strName);
 unsigned FUN_14081d260(const CString& strName);     // the special stat of a name
@@ -475,7 +476,7 @@ void CItemOption::FUN_1405cb900(int nGroup, int nKind, Unk_OptionTextMap& kOut) 
         CString strName;
         if (spOption->HasRate()) strName=s_definitions[nStat].m_strRate;
         else if (spOption->HasValue ()) strName=s_definitions[nStat].m_strValue;
-        unsigned nOrder=reinterpret_cast<Unk_OptionOrderOwner*>(GetItemOptionTable())->GetOptionOrder()->GetOrder(nKind,strName);
+        unsigned nOrder=reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->GetVariationTable()->GetOrder(nKind,strName);
         CString strKey((const char*)GetStatName((unsigned)nStat));
         kOut.SetAt(nOrder,strKey);
     }
@@ -485,7 +486,7 @@ void CItemOption::FUN_1405cb900(int nGroup, int nKind, Unk_OptionTextMap& kOut) 
         CString strName;
         if (spOption->HasRate()) strName=DAT_143ab1a40[eStat].m_strRate;
         else if (spOption->HasValue ()) strName=DAT_143ab1a40[eStat].m_strValue;
-        unsigned nOrder=reinterpret_cast<Unk_OptionOrderOwner*>(GetItemOptionTable())->GetOptionOrder()->GetOrder(nKind,strName);
+        unsigned nOrder=reinterpret_cast<CItemOptionTable*>(GetItemOptionTable())->GetVariationTable()->GetOrder(nKind,strName);
         CString strKey((const char*)FUN_14081d380(eStat));
         kOut.SetAt(nOrder,strKey);
     }

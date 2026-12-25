@@ -18,7 +18,7 @@ public:
 
     __int64 m_nEndTime;                                     // +0x18 server time
 };
-MS2_CHECK_SIZE(StateDataGroggy, 0x20);
+MS2_GMS2_CHECK_SIZE(StateDataGroggy, 0x20);
 
 // 0x50.
 class StateGroggy : public State
@@ -40,7 +40,7 @@ public:
 
     MS2Ptr<StateDataGroggy> m_spGroggy;                     // +0x40
 };
-MS2_CHECK_SIZE(StateGroggy, 0x50);
+MS2_GMS2_CHECK_SIZE(StateGroggy, 0x50);
 
 // 0x40.
 class StateRescuee : public State
@@ -53,5 +53,5 @@ public:
     virtual void EndOfSequence(NiActorManager* pkManager, unsigned int eSequenceID,
         NiControllerSequence* pkSeq, float fEventTime);     // back to idle
 };
-MS2_CHECK_SIZE(StateRescuee, 0x40);
+MS2_GMS2_CHECK_SIZE(StateRescuee, 0x40);
 #endif  // MS2_GMS2

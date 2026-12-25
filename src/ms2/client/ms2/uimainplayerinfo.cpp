@@ -289,12 +289,16 @@ template <> efd::SmartPointer<CubeMapInformationService>::operator CubeMapInform
 namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 #define DAT_143b059e8 egf::g_bapiContext
 
+#ifndef MS2_GMS2
 // The actor state of the player.
 class JobSystem   // C3: member view (jobsystem.h needs MS2_THIS_FILE)
 {
 public:
     JobDataPtr GetJobData();
 };
+#else   // MS2_GMS2
+#include "ms2/commonfiles/jobsystem_gms2.h"
+#endif  // !MS2_GMS2
 #include "ms2/client/ms2/additionalclilist.h"   // C3: AdditionalCliList (the local member view is gone)
 //
 //
@@ -1528,7 +1532,7 @@ void UIMainPlayerInfo::InitPlayerInfo()
     Unk_MpPC* pPc = ((Unk_MpPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)
         return;
-    if (((JobSystem*)((PC*)(Unk_MpPC*)(pPc))->GetJobSystem())->GetJobData() == 0)
+    if (((JobSystem*)((PC*)(Unk_MpPC*)(pPc))->GetJobSystem())->GetJobData /*GMS2 GetJobClass*/() == 0)
         return;
     if (m_playerInfo.get() != 0)
     {

@@ -2542,12 +2542,28 @@ int CItem::GetOriginId()
     return m_spData.get() != 0 ? m_spData->model.originID : 0;
 }
 
+// @gms 0x140339d70 ?GetEquipSubtype@CItem@@QEAAHXZ
+int CItem::GetEquipSubtype()
+{
+    return m_spData.get() != 0 ? m_spData->GetEquipSubtype() : 0;
+}
+
+// @gms 0x140337cc0 ?IsRemakeSkillItem@CItem@@QEAAHXZ
+int CItem::IsRemakeSkillItem()
+{
+    return m_spData->FUN_140343ca0();
+}
+
 // @gms 0x1403390d0 ?GetSkillMainType@CItem@@QEAAHXZ
 int CItem::GetSkillMainType()
 {
     if (m_spData->FUN_140343ca0())
         return 3;
+#ifndef MS2_GMS2
     MS2Ptr<SkillData> spSkill = SkillDataTable::GetSkillData(m_spData.get() != 0 ? m_spData->GetSkillId() : 0);
+#else   // MS2_GMS2
+    MS2Ptr<SkillData> spSkill = SkillDataTable::GetSkillData(m_spData.get() == 0 ? 0 : m_spData->GetSkillId());
+#endif  // !MS2_GMS2
     if (spSkill == 0)
         return 4;
     return spSkill->m_basic.m_kinds.m_eMainType;
@@ -3068,7 +3084,7 @@ int CItem::GetMusicDuration()
         return 0;
     return spIng->GetPlayTime();
 #else   // MS2_GMS2
-    if (!m_spData->IsScoreItem() || m_spData->musicScore.isCustomNote != true)
+    if (FUN_140525680() == 0)
         return m_spData->musicScore.GetPlayTime();
     if (m_spMusic == NULL)
         return 0;
@@ -3245,7 +3261,7 @@ CStringW CItem::FUN_140529aa0()
         return CStringW(L"");
     return spIng->GetRecommendCategoryName();
 #else   // MS2_GMS2
-    if (!m_spData->IsScoreItem() || m_spData->musicScore.isCustomNote != true)
+    if (FUN_140525680() == 0)
         return m_spData->musicScore.GetRecommendCategoryName();
     if (m_spMusic == NULL)
         return CStringW(L"");
@@ -3824,3 +3840,30 @@ static __inline errno_t ms2_item_memmove_s(void* const d, size_t const dsz, void
     return 0;
 }
 __declspec(selectany) extern errno_t(__cdecl* const ms2_pfnItemMemmoveS)(void*, size_t, const void*, size_t) = &ms2_item_memmove_s;
+
+#ifdef MS2_GMS2
+// Other units call it; the address keeps it as a function.
+extern int (CItem::* const g_pfnKeepIsMerat)() = &CItem::IsMerat;
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+// A title item counts up to the maximum of its row; its options are active once it is full.
+int gms2_IsItemTitleComplete(CItem* pItem);
+void gms2_SetItemTitleCount(CItem* pItem, int nCount);
+
+// @gms 0x140338820 ?gms2_IsItemTitleComplete@@YAHPEAVCItem@@@Z
+int gms2_IsItemTitleComplete(CItem* pItem)
+{
+    unsigned nMax = pItem->m_spData->title.maxCount;
+    return nMax != 0 && nMax <= (unsigned)pItem->m_7c ? 1 : 0;
+}
+
+// @gms 0x140339620 ?gms2_SetItemTitleCount@@YAXPEAVCItem@@H@Z
+void gms2_SetItemTitleCount(CItem* pItem, int nCount)
+{
+    unsigned nMax = pItem->m_spData->title.maxCount;
+    pItem->m_7c = (unsigned)nCount < nMax ? nCount : nMax;
+    if (pItem->m_spStatus != 0)
+        pItem->m_spStatus->SetGroup3Active(gms2_IsItemTitleComplete(pItem) != 0);
+}
+#endif  // MS2_GMS2

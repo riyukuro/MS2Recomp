@@ -169,6 +169,8 @@ public:
 
 #ifdef MS2_GMS2
   int GetOriginId();                               // the id of the item this one is a copy of (0: none)
+  int GetEquipSubtype();                           // the data's, 0 without data
+  int IsRemakeSkillItem();                         // subtype 2
   int GetSkillMainType();                          // 0 active, 1 passive, 2 emotion, 3 free; 4: no skill
   CString GetBlackMarketCategory();
   int IsSkinOfGroup3();                            // <property skin> of an item of group 3
@@ -460,6 +462,8 @@ private:
 
 #ifdef MS2_GMS2
   int m_7c;                             // GMS2 only: sent behind the count
+  friend int gms2_IsItemTitleComplete(CItem* pItem);
+  friend void gms2_SetItemTitleCount(CItem* pItem, int nCount);
 #endif  // MS2_GMS2
   int m_70;
   char m_pad_74[12];

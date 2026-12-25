@@ -116,7 +116,11 @@ int CItemExtractionTable::HasRow(unsigned int nTargetItemId)
 {
     CExtractionItemInfoPtr spInfo(0);
     if (m_map.Lookup(nTargetItemId, spInfo))
+#ifndef MS2_GMS2
         return 1;
+#else   // MS2_GMS2
+        return spInfo->m_nTryCount;                                         // the number of extractions, not only "yes"
+#endif  // !MS2_GMS2
     return 0;
 }
 

@@ -178,7 +178,7 @@ uimeratmarketdialog.cpp	140bc00a0	ms2/client/ms2/uiblueprintmarketdialog.cpp		??
 uimeratmarketdialog.cpp	140e78470	ms2/client/ms2/uiprizemoneydialog.cpp		?Invoke@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@1@Z
 uimeratmarketdialog.cpp	1409e7dc0	ms2/client/ms2/astooltip.cpp		?FUN_1409e7dc0@@YA?AV?$MS2Ptr@VAScript@@@@HAEBVValue@GFx@Scaleform@@@Z
 tableexporter.cpp	140a2a140	ms2/unnamed/unit_140a2a0a0_modelpropertycache.cpp		??1Unk_ModelMgr@@QEAA@XZ
-tableexporter.cpp	140374090	ms2/commonfiles/fielddata.cpp	CLockCriticalSection s_fieldLock; | ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;	?GetAllFields@CFieldData@@SAXAEAV?$vector@V?$MS2Ptr@VCFieldData@@@@V?$allocator@V?$MS2Ptr@VCFieldData@@@@@std@@@std@@@Z
+tableexporter.cpp	140374090	ms2/commonfiles/fielddata.cpp	extern CLockCriticalSection s_fieldLock; | extern ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;	?GetAllFields@CFieldData@@SAXAEAV?$vector@V?$MS2Ptr@VCFieldData@@@@V?$allocator@V?$MS2Ptr@VCFieldData@@@@@std@@@std@@@Z
 tableexporter.cpp	140391100	ms2/commonfiles/filebuffer_1.cpp		?WideToUtf8@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEB_W@Z
 guideentity_1b.cpp	1413989f0	ms2/client/ms2/guideentity_5.cpp		?FUN_1413989f0@@YAPEBHPEBUUnk_GcOptInt@@@Z
 postprocessingservice.cpp	1411781e0	ms2/client/ms2/depthoffieldmanager.cpp	bool UpdateGlobalShaderConstantPoint2(const NiFixedString& name, const efd::Point2* data, int n);	?FUN_1411781e0@@YAXPEAX0H@Z
@@ -374,7 +374,7 @@ uipaybackdialog.cpp	140bc0160	ms2/client/ms2/uiblueprintmarketdialog.cpp		??4?$D
 uipaybackdialog.cpp	140bc00a0	ms2/client/ms2/uiblueprintmarketdialog.cpp		??4?$Delegate@$$A6A_NV?$MS2Ptr@VTMarketBillDataParam@@@@AEBV?$CAtlMap@W4ePayType@@_JV?$CElementTraits@W4ePayType@@@ATL@@V?$CElementTraits@_J@3@@ATL@@@Z@@QEAAAEAV0@AEBV0@@Z
 uiscenelobbyselect.cpp	140a47940	ms2/client/ms2/homeblockmanager.cpp		?Clear@HomeBlockManager@@QEAAXXZ
 uiscenelobbyselect.cpp	141adbb40	ms2/client/ms2/uiservice.cpp		?CycleCursor@CUIService@@QEAAXXZ
-worldmapmanager.cpp	140374090	ms2/commonfiles/fielddata.cpp	CLockCriticalSection s_fieldLock; | ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;	?GetAllFields@CFieldData@@SAXAEAV?$vector@V?$MS2Ptr@VCFieldData@@@@V?$allocator@V?$MS2Ptr@VCFieldData@@@@@std@@@std@@@Z
+worldmapmanager.cpp	140374090	ms2/commonfiles/fielddata.cpp	extern CLockCriticalSection s_fieldLock; | extern ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;	?GetAllFields@CFieldData@@SAXAEAV?$vector@V?$MS2Ptr@VCFieldData@@@@V?$allocator@V?$MS2Ptr@VCFieldData@@@@@std@@@std@@@Z
 fieldpropertycli.cpp	1406c4340	ms2/unnamed/unit_1406c3700_fieldrgbcolor.cpp		??0Unk_Vec3f@@QEAA@MMM@Z
 state.cpp	1408356c0	ms2/commonfiles/statesyncobject.cpp		?FUN_1408356c0@StateSyncObject@@QEAAXAEAVCOutPacket@@@Z
 uitalkcinematic.cpp	140efe330	ms2/client/ms2/uiarcademaindialog.cpp		?Unk_ArcWide@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEB_WH@Z
@@ -410,7 +410,7 @@ target2dcameramode.cpp	14029dba0	ms2/commonfiles/commonutil.cpp		?Sin@@YAMM@Z
 textureutil.cpp	1414a5a40	ms2/unnamed/unit_1414a1c30.cpp		?MakeDirectory@@YAHV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 uiquesteventlistener.cpp	141aa4980	ms2/client/ms2/uiquestdialog.cpp		?FUN_141aa4980@@YA_JPEAVCQuest@@@Z
 uiquesteventlistener.cpp	1416d2600	ms2/client/ms2/questmanager_2.cpp		?GetNextQuestId@CQuestManager@@QEAAIHH@Z
-usercommandcli.cpp	140374090	ms2/commonfiles/fielddata.cpp	CLockCriticalSection s_fieldLock; | ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;	?GetAllFields@CFieldData@@SAXAEAV?$vector@V?$MS2Ptr@VCFieldData@@@@V?$allocator@V?$MS2Ptr@VCFieldData@@@@@std@@@std@@@Z
+usercommandcli.cpp	140374090	ms2/commonfiles/fielddata.cpp	extern CLockCriticalSection s_fieldLock; | extern ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;	?GetAllFields@CFieldData@@SAXAEAV?$vector@V?$MS2Ptr@VCFieldData@@@@V?$allocator@V?$MS2Ptr@VCFieldData@@@@@std@@@std@@@Z
 unit_140d73aa0_messageboxfactory.cpp	14062c060	ms2/commonfiles/itemsocketsystemutil.cpp		??0?$Delegate@$$A6A_NHAEBVCMsgBoxData@@@Z@@QEAA@AEBV0@@Z
 unit_141274d10_uihelpers.cpp	140a3aad0	ms2/client/ms2/chatemoticoncli.cpp		?FindGroupMessengerBrowser@@YAPEAVUIGroupMessengerBrowser@@H@Z
 additionalcli_1.cpp	140175220	ms2/commonfiles/additionalactionadditional.cpp		?HasOverlapKeepEffect@AdditionalLevelData@@QEAA_NXZ
@@ -498,7 +498,7 @@ uicashshopdialog.cpp	140bc00a0	ms2/client/ms2/uiblueprintmarketdialog.cpp		??4?$
 uipcinfodialog.cpp	140ba4b30	ms2/client/ms2/uiadventureleveldialog.cpp		?FUN_140ba4b30@@YAGPEAVUnk_ALConstU16@@@Z
 uipcinfodialog.cpp	140caa1c0	ms2/client/ms2/statpointmanager.cpp		?GetUsed@CStatPointManager@@QEAAHXZ
 uipcinfodialog.cpp	140caa1e0	ms2/client/ms2/statpointmanager.cpp		?GetStatPoints@CStatPointManager@@QEAAHW4Unk_StatKey@1@@Z
-fieldmetatable.cpp	140374090	ms2/commonfiles/fielddata.cpp	CLockCriticalSection s_fieldLock; | ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;	?GetAllFields@CFieldData@@SAXAEAV?$vector@V?$MS2Ptr@VCFieldData@@@@V?$allocator@V?$MS2Ptr@VCFieldData@@@@@std@@@std@@@Z
+fieldmetatable.cpp	140374090	ms2/commonfiles/fielddata.cpp	extern CLockCriticalSection s_fieldLock; | extern ATL::CAtlMap<unsigned,MS2Ptr<CFieldData> > s_fields;	?GetAllFields@CFieldData@@SAXAEAV?$vector@V?$MS2Ptr@VCFieldData@@@@V?$allocator@V?$MS2Ptr@VCFieldData@@@@@std@@@std@@@Z
 fieldmetatable.cpp	1402a6bd0	ms2/commonfiles/conditionutil.cpp		?Set@Unk_FieldTimeSpan@@QEAAX_J0@Z
 fieldmetatable.cpp	1402a54a0	ms2/commonfiles/conditionutil.cpp		??0Unk_FieldTimeSpan@@QEAA@XZ
 fieldmetatable.cpp	1402a6f60	ms2/commonfiles/conditionutil.cpp		?Contains@Unk_FieldTimeSpan@@QEBA_N_J@Z

@@ -350,8 +350,13 @@ void StateUseFurniture::vfunc_5(int n)
                 kUse.m_strId = m_spCube->GetId();
                 kUse.m_nCount = 1;
                 COutPacket packet(static_cast<int>(SendOp::FunctionCube), 0);
+#ifndef MS2_GMS2
                 packet.Encode1(5);
                 packet.Encode4(1);
+#else   // MS2_GMS2
+                // the global client has one mode less, and the use request carries no number
+                packet.Encode1(4);
+#endif  // !MS2_GMS2
                 FUN_1401fc610((unsigned char*)(&kUse), *(class COutputStream*)(&packet));
                 FUN_140710590(packet);
             }

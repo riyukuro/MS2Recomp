@@ -15,7 +15,7 @@ struct Unk_SteamTxnAnswer
     unsigned __int64 m_nOrderId;                                // +0x08
     unsigned char m_bAuthorized;                                // +0x10
 };
-MS2_CHECK_SIZE(Unk_SteamTxnAnswer, 0x18);
+MS2_GMS2_CHECK_SIZE(Unk_SteamTxnAnswer, 0x18);
 
 // The base Steam calls back, with its own name.
 class CCallbackBase
@@ -58,7 +58,7 @@ public:
     int Start();                                                // 0: Steam runs and the player owns the game; 1: leave
     void Shutdown();                                            // ends the thread and the API
     static unsigned __int64 GetSteamId();
-    static int GetPadKind();                                    // a value of Unk_PadKind
+    int GetPadKind();                                           // a value of Unk_PadKind
     void OnMicroTxnAuthorizationResponse(Unk_SteamTxnAnswer* pAnswer);
 
 private:
@@ -73,6 +73,6 @@ private:
     int m_bStop;                                                // +0x30
     HANDLE m_hWake;                                             // +0x38
 };
-MS2_CHECK_SIZE(CSteamManagerCli, 0x40);
+MS2_GMS2_CHECK_SIZE(CSteamManagerCli, 0x40);
 
 #endif  // MS2_GMS2

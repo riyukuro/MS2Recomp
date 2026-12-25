@@ -103,6 +103,10 @@ public:
     int GetMovieViewportWidth(int nMovieId);                                // its width
     int GetMovieViewportHeight(int nMovieId);                                // its height
     CStringW Localize(const CString& strKey);                  // the localized string of a key ("" without string table)
+
+#ifdef MS2_GMS2
+    bool HasString(const CString& strKey);                     // the string table has this key
+#endif  // MS2_GMS2
     int InvokeSoundCallback(const CString& strSound, const CString& strArg); // play a UI sound (NotifySwfEntity "playSound")
     void SetSoundCallback(TFunctor<unsigned int, ParamList<const CString&, ParamList<const CString&, EmptyParam> > > fn);
     void GetStageSize(int nMovieId, int* pnWidth, int* pnHeight);  // the stage size of a movie

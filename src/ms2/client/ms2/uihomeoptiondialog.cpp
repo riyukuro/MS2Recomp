@@ -293,7 +293,7 @@ static __forceinline void SendCubeMode43Here(int nRow, int nLevel)
 #endif  // MS2_GMS2
 
 // @0x140fa9a50
-void UIHomeOptionDialog::SetPermissionRow(int nRow, int nValue)
+void /*GMS2 __declspec(noinline) void*/ UIHomeOptionDialog::SetPermissionRow(int nRow, int nValue)
 {
     SendRequestCubeMode42 /*GMS2 SendCubeMode42Here*/(nRow, 0 < nValue);
     int nLevel = nValue - 1;

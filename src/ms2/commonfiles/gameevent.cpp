@@ -4700,6 +4700,10 @@ void GameEventShutdownSkillItem::vfunc_6()
     }
 }
 MS2_REPLACE_METHOD(0x1403CBB60, GameEventShutdownSkillItem, vfunc_6, 137, 0x73A937C6);
+#else   // MS2_GMS2
+// The global client keeps no list of closed skill items: the event has nothing to switch.
+void GameEventShutdownSkillItem::OnStart() { }
+void GameEventShutdownSkillItem::vfunc_6() { }
 #endif  // !MS2_GMS2
 
 // ---- GameEventShutdownUGCUpload -------------------------------------------------------------------------------------

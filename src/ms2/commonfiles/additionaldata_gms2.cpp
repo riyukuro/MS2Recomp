@@ -23,12 +23,7 @@
 #include "ms2/placeholder/cstringtable.h"
 #include "ms2/placeholder/tixmldocument.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
-
-struct ActorStateName
-{
-    const char* m_pszName;
-    int m_nState;
-};
+#include "ms2/client/ms2/uinametag_gos.h"               // s_gosNames, the names of the actor states in the xml files
 
 // MS2_GMS2_LIB forceinline ATL::CAtlList<int>::GetFreeNode
 // MS2_GMS2_LIB forceinline ATL::CAtlList<int>::NewNode/3
@@ -43,7 +38,6 @@ const CString& GetStatName(unsigned nStat);
 CString ReadXmlString(class Unk_XmlNode* pNode, const char* pszName, CString strDefault);   // Unk_ReadString as a call
 bool FUN_1411a4800(const CString& strPath, int nPriority);      // preloads one effect file (false: not found)
 extern int DAT_1439ed00c;
-extern ActorStateName g_aActorStateNames[0x47];
 extern std::vector<StatDefinition> s_definitions;
 extern std::vector<SpecialAbilityInfo> DAT_143ab1a40;
 
@@ -201,10 +195,10 @@ void SkillDataTableCli::PreloadAdditional(unsigned nId, unsigned short nLevel, i
 // The value of an actor state name, 0 for an unknown name.
 static int FindActorState(const CString& strName)
 {
-    for (int i = 0; i < _countof(g_aActorStateNames); i++)
+    for (int i = 0; i < _countof(s_gosNames); i++)
     {
-        if (strName.Compare(g_aActorStateNames[i].m_pszName) == 0)
-            return g_aActorStateNames[i].m_nState;
+        if (strName.Compare(s_gosNames[i].first) == 0)
+            return s_gosNames[i].second;
     }
     return 0;
 }
@@ -459,5 +453,25 @@ MS2Ptr<AdditionalData> SkillDataTableCli::GetAdditional(unsigned nId)
             return spData;
     }
     return spData;
+}
+
+// @gms 0x1401d3bf0 ?FindAdditionalGroup@SkillDataTableCli@@SA?AV?$TPtrValue@V?$CAtlMap@IV?$MS2Ptr@VAdditionalData@@@@V?$CElementTraits@I@ATL@@V?$CElementTraits@V?$MS2Ptr@VAdditionalData@@@@@3@@ATL@@@@I@Z
+TPtrValue<SkillDataTableCli::AdditionalMap> SkillDataTableCli::FindAdditionalGroup(unsigned nGroupId)
+{
+    TPtrValue<AdditionalMap> spGroup;
+    Unk_LockGuard guard(m_csAdditional);
+    m_additionalGroups.Lookup(nGroupId, spGroup);
+    return spGroup;
+}
+
+// The two marks of the stance effects. The global client has no stance table, so no effect has them.
+bool AdditionalLevelData::GetFlag48()
+{
+    return false;
+}
+
+bool AdditionalLevelData::GetFlag49()
+{
+    return false;
 }
 #endif  // MS2_GMS2

@@ -1,0 +1,5 @@
+#gms_va	kms_va	why
+14055ca70	1409ff8d0	FilterTarget: the start value of the filter pointer CBaseCollision::Detect passes to the world query
+14058daf0	140a96f90	ChromaEffectPlaying::StartCooldown: slot below 0x19, time above 0, writes the slot time
+1405c1a30	140b04ed0	CCashChargeDialog::OnClose: in the message map, tells the cash shop window, then CWnd::OnClose
+1409a1850	14121f9f0	CFlyByCameraMode::FUN_14121f9f0: the callback CFlyByCameraMode::vfunc_6 gives its interpolator

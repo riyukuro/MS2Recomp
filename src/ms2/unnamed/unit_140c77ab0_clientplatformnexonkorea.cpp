@@ -144,6 +144,7 @@ const char* CClientPlatformNexonKorea::vfunc_3()
 // @0x140c77c70
 int CClientPlatformNexonKorea::vfunc_4()
 {
+#ifndef MS2_GMS2
     int nResult = 1;
     RawString rawString;
     CStringW strError;
@@ -162,11 +163,15 @@ int CClientPlatformNexonKorea::vfunc_4()
         return nResult;
     }
     return nResult;
+#else   // MS2_GMS2
+    return 1;
+#endif  // !MS2_GMS2
 }
 
 // @0x140c77e80
 void CClientPlatformNexonKorea::vfunc_6()
 {
+#ifndef MS2_GMS2
     int nNow = GetTickCountMs2();
     if (m_34 == 0)
         m_34 = nNow;
@@ -197,27 +202,38 @@ void CClientPlatformNexonKorea::vfunc_6()
             }
         }
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140C77E80, CClientPlatformNexonKorea, vfunc_6, 602, 0x180C0463);
 
 // @0x140c780e0
 int CClientPlatformNexonKorea::vfunc_12()
 {
+#ifndef MS2_GMS2
     return m_30;
+#else   // MS2_GMS2
+    return 1;
+#endif  // !MS2_GMS2
 }
 
 // @0x140c78100
 CStringA CClientPlatformNexonKorea::vfunc_13()
 {
+#ifndef MS2_GMS2
     return g_strPassport;
+#else   // MS2_GMS2
+    return "";
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140C78100, CClientPlatformNexonKorea, vfunc_13, 61, 0xB5418E8C);
 
 // @0x140c78150
 void CClientPlatformNexonKorea::vfunc_14()
 {
+#ifndef MS2_GMS2
     CNXMan::CreateInstance();
     CNXMan::GetInstance()->Start();
+#endif  // !MS2_GMS2
 }
 #ifndef MS2_HOOK_DLL   // hook DLL: the vtable slot binds the exe body, which the compat NexonKorea_ShutdownNX replaces
 // @0x140c78180
@@ -225,23 +241,28 @@ void CClientPlatformNexonKorea::vfunc_14()
 // so vslot 14 never creates CNXMan; the exe body would call FUN_14160da80 on null at exit.
 void CClientPlatformNexonKorea::vfunc_15()
 {
+#ifndef MS2_GMS2
     if (CNXMan* pNx = CNXMan::GetInstance())
         pNx->Shutdown();
     CNXMan::DestroyInstance();
+#endif  // !MS2_GMS2
 }
 #endif
 // @0x140c781b0
 void CClientPlatformNexonKorea::vfunc_16()
 {
+#ifndef MS2_GMS2
     if (CNXMan::GetInstance()->LoginWithPassport() == 0) {
         DAT_143ac2fd0 = 0x450;
         g_143ac2fe0 = FUN_14016a730(CNXMan::GetInstance()->FUN_14160e5a0(), 0);
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x140c78260
 void CClientPlatformNexonKorea::vfunc_26(void* a1)
 {
+#ifndef MS2_GMS2
     int nMode = (*(CInPacket*)a1).ReadUInt8();
     if (nMode == 0) {
         int nKind = (*(CInPacket*)a1).ReadUInt8();
@@ -281,12 +302,14 @@ void CClientPlatformNexonKorea::vfunc_26(void* a1)
             ShowSystemNotice(strMessage, 3, 1);
         }
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140C78260, CClientPlatformNexonKorea, vfunc_26, 1297, 0x9DCDB96C);
 
 // @0x140c78780
 int CClientPlatformNexonKorea::vfunc_17()
 {
+#ifndef MS2_GMS2
     RawString rawString;
     ParseLaunchArguments();
     if (!g_launchBits[0]) {
@@ -302,12 +325,16 @@ int CClientPlatformNexonKorea::vfunc_17()
     if (g_launchBits[3]) {}     // read and ignored
     if (g_launchBits[2]) {}
     return 1;
+#else   // MS2_GMS2
+    return 1;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140C78780, CClientPlatformNexonKorea, vfunc_17, 437, 0x39A21ECE);
 
 // @0x140c78940
 void CClientPlatformNexonKorea::vfunc_18(void* a1)
 {
+#ifndef MS2_GMS2
     int nResult = reinterpret_cast<int (*)(CNXMan*, void*)>(&CNXMan::FUN_14160dac0)(CNXMan::GetInstance(), a1);
     if (nResult == 0) {
         {
@@ -317,6 +344,7 @@ void CClientPlatformNexonKorea::vfunc_18(void* a1)
         PostQuitMessage(0);
     }
     m_30 = 1;
+#endif  // !MS2_GMS2
 }
 
 // @0x140c78a00
@@ -333,6 +361,7 @@ void CClientPlatformNexonKorea::vfunc_19(int a1, void* a2, void* a3)
 // @0x140c78a50
 void CClientPlatformNexonKorea::vfunc_20(int a1, int a2)
 {
+#ifndef MS2_GMS2
     CNXMan::GetInstance()->UpdateAuthStrings();
     Unk_NxLoginRequest request;
     request.m_nType = a2;
@@ -352,6 +381,7 @@ void CClientPlatformNexonKorea::vfunc_20(int a1, int a2)
     COutPacket packet(static_cast<int>(SendOp::ResponseLogin), 0);
     WriteLoginB((struct Unk_LoginB*)&request, &packet);
     FUN_140710590(packet);
+#endif  // !MS2_GMS2
 }
 
 // @0x140c78c30
@@ -393,10 +423,14 @@ MS2_REPLACE_METHOD(0x140C78CB0, CClientPlatformNexonKorea, vfunc_1, 48, 0x205960
 // field entry. 4 is the result for a CNXMan whose game code is not 0x1A002.
 int CClientPlatformNexonKorea::vfunc_74()
 {
+#ifndef MS2_GMS2
     CNXMan* pNx = CNXMan::GetInstance();
     if (pNx != 0 && ((class CNXMan*)(class CNXMan*)(pNx))->FUN_14160e5f0() != 0)
         return 5;
     return 4;
+#else   // MS2_GMS2
+    return 4;
+#endif  // !MS2_GMS2
 }
 #endif
 // @0x140c78d30

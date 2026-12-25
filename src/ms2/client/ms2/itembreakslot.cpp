@@ -71,6 +71,18 @@ static CString s_skill2("skill");
 static CString s_stun2("stun");
 static Unk_1402a9d70 s_condition2(17, 0.75f, 0.25f, 2.25f, 10);
 
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+namespace efd {
+template <> __forceinline ItemBreakSlot* DynamicCast<ItemBreakSlot, DragSlot>(DragSlot* p)
+{
+    void* pValue = 0;
+    if (p != 0 && p->TypeCast(0x620005b, &pValue))
+        return (ItemBreakSlot*)pValue;
+    return 0;
+}
+}
+#endif  // !MS2_GMS2
 // @0x14140ff10
 ItemBreakSlot::ItemBreakSlot(const CString& strName, int nIndex)
     : MS2DragSlot(strName, nIndex)

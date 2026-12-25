@@ -117,7 +117,6 @@
 140acd320	1412014f0	2 votes, body 0.85	?FUN_1412014f0@@YAXPEAVCEquipModel@@PEAX@Z
 140acd410	141201620	2 votes, body 0.85	?FUN_141201620@@YAXPEAVCEquipModel@@PEAX@Z
 140c41530	141768380	2 votes, body same	?GetSkillSet@CSkillSystem@@QEAA?AV?$MS2Ptr@VCSkillSet@@@@XZ
-1415f4c34	140b76b10	2 votes, body noimg	??0?$Delegate@$$A6A_NHAEBVCMsgBoxData@@@Z@@QEAA@P6A_NHAEBVCM
 140907f40	141093c60	2 votes, body same	?GetQuestState@CNpc@@QEAAHXZ
 14029a600	14036d8b0	2 votes, body same	?GetLevel@CFeatureManager@@QEAAHXZ
 140c5a5b0	1417b7430	2 votes, body same	?SetOwner@StatePcGuideObjectController@@QEAAXPEAVPCBase@@@Z

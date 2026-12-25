@@ -1,0 +1,8 @@
+#kms	symbol	unit
+1401bf350	?FUN_1401bf350@@YAXPEAV?$CRBMap@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$Unk_BmPtr@VTabInfo@CBlackMarketTable@@@@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@V?$CElementTraits@V?$Unk_BmPtr@VTabInfo@CBlackMarketTable@@@@@2@@ATL@@V?$Unk_BmPtr@VTabInfo@CBlackMarketTable@@@@@Z	commonfiles/blackmarketitemoption.cpp
+1405aca90	??0CGemCharEffectData@@QEAA@XZ	commonfiles/itemgempropertytable.cpp
+14066b310	?Value@CMasteryTable@@QEAAIHH@Z	commonfiles/masterytable.cpp
+140d3fea0	?AddWornItem@ItemPreview@@QEAAXV?$MS2Ptr@VCItem@@@@@Z	client/ms2/itempreview.cpp
+1409c0e60	?FUN_1409c0e60@AScript@@QEAAXPEBDPEB_W@Z	client/ms2/asitemslot.cpp
+14052dfa0	?Reload@CItemBreakIngredientTable@@QEAAHXZ	commonfiles/item.cpp
+140ea7e70	?FillFeeTexts@UIMarketBillDialog@@QEAAHPEAVASTextField@@0AEBV?$CAtlMap@W4ePayType@@_JV?$CElementTraits@W4ePayType@@@ATL@@V?$CElementTraits@_J@3@@ATL@@@Z	client/ms2/uimarketbilldialog.cpp

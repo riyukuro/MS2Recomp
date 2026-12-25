@@ -38,3 +38,4 @@ effectservice.cpp	MS2_GMS2_SKIP_CMainSystem__GetGameTime	1	the image calls it in
 skillsystem_gms2.cpp	MS2_GMS2_SKIP_CMainSystem__GetGameTime	1	the image calls it in this unit
 effectservice.cpp	MS2_GMS2_SKIP_Constants_Value__Get	1	the image calls it in this unit
 stateland.cpp	EE_MS2_UTF8_ASSIGN_CSTR_CALL	1	the image calls the assignment from a C string in this unit
+soundmusiceffectparam.cpp	MS2_GMS2_SKIP_CLogString__FUN_1406530d0	1	the image calls it in this unit

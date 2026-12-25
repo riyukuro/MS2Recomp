@@ -24,7 +24,9 @@ static CString s_strSortTypeNames1[] = {"None", "Buy", "Like", "PriceLow", "Pric
 static CString s_strSkill1 = "skill";
 static CString s_strStun1 = "stun";
 static Unk_1402a9d70 s_condition1(17, 0.75f, 0.25f, 2.25f, 10);
+#ifndef MS2_GMS2
 static CNMCharacter s_nmCharacter;
+#endif  // !MS2_GMS2
 
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill2 = "skill";

@@ -14,6 +14,7 @@ service_keys.*
 /ghidra/
 /build*/
 /.venv/
+archivekeys_gms2.*
 /server/
 *.pyc
 /GB/

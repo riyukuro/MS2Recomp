@@ -47,6 +47,19 @@ CString Unk_ReadString(class Unk_XmlNode*, char const*, CString);   // C3: was F
 template <class C> void XmlSplit(const CString&, C&, const char*);         // split into unsigneds
 template <class C> int XmlTokenList(TiXmlElement*, const char*, C&);                // list attribute
 // C3: FUN_140178570 is XmlTokenList<ATL::CAtlArray<int> >
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);
+// XmlTokenList, expanded at the call.
+template <class C> static __forceinline int ReadList(TiXmlElement* pElem, const char* pszName, C& out)
+{
+    CString str;
+    int nRet = XmlGetAttr(pElem, pszName, str);
+    if (nRet == 0)
+        XmlSplit(str, out, ",");
+    return nRet;
+}
+#endif  // !MS2_GMS2
 
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 
@@ -134,9 +147,9 @@ bool CMasteryInteriorTable::LoadMastery()
         ATL::CAtlArray<unsigned> ids;
         ATL::CAtlArray<int> ranks;
         ATL::CAtlArray<int> counts;
-        XmlTokenList(pRow, "rewardJobItemID", ids);
-        XmlTokenList(pRow, "rewardJobItemRank", ranks);
-        XmlTokenList(pRow, "rewardJobItemCount", counts);
+        XmlTokenList /*GMS2 ReadList*/(pRow, "rewardJobItemID", ids);
+        XmlTokenList /*GMS2 ReadList*/(pRow, "rewardJobItemRank", ranks);
+        XmlTokenList /*GMS2 ReadList*/(pRow, "rewardJobItemCount", counts);
         if (ids.GetCount() != ranks.GetCount())
             return false;
         if (ranks.GetCount() != counts.GetCount())

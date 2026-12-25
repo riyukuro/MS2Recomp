@@ -72,6 +72,10 @@ public:
 int CanSwapEquippedItems(MS2Ptr<CItem> spFrom, MS2Ptr<CItem> spTo, MS2Ptr<PCInfo> spPC);   // may the worn items be swapped
 void FUN_1401fb9a0(unsigned char* payload, COutputStream& stream);
 void FUN_140710590(COutPacket& packet);                 // send the packet
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+CString GetSlotName(int nType);                         // itemdatastruct.cpp
+#endif  // !MS2_GMS2
 
 // Registry of named bags/slots (GFx bind data).
 #include "ms2/gfxui/notifyhandler.h"   // C3: Unk_NotifyContext::FUN_1422c8e90/f10/f70
@@ -80,11 +84,13 @@ void FUN_140710590(COutPacket& packet);                 // send the packet
 struct Unk_EquipReq
 {
     __int64 m_nItemUid;
-    int m_nSlot;
+    int /*GMS2 CString*/ m_nSlot;
     Unk_EquipReq()                                      // 0x14120d5b0
     {
         m_nItemUid = 0;
+#ifndef MS2_GMS2
         m_nSlot = 0;
+#endif  // !MS2_GMS2
     }
 };
 
@@ -171,7 +177,11 @@ int EquipSlot::vfunc_18(void* p)
             {
                 Unk_EquipReq req;
                 req.m_nItemUid = ((CItem*)spFrom)->GetItemUid();
+#ifndef MS2_GMS2
                 req.m_nSlot = m_nSlot;
+#else   // MS2_GMS2
+                req.m_nSlot = GetSlotName(m_nSlot);     // the global client sends the name of the slot
+#endif  // !MS2_GMS2
                 COutPacket packet(static_cast<int>(SendOp::ItemEquip), 0);
                 packet.WriteUInt8(2);
                 FUN_1401fb9a0((unsigned char*)&req, packet);

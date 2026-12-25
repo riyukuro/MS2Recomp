@@ -219,3 +219,8 @@ bool StateEffectMgr::LoadXml(const char* pszPath, EffectMap* pMap)
 MS2_REPLACE_METHOD(0x140C9FC90, StateEffectMgr, LoadXml, 640, 0xFFBF770E);
 #endif
 MS2_EMIT_CRT_MEMMOVE_S();
+
+#ifdef MS2_GMS2
+// Other units call it; the address keeps it as a function.
+extern bool (StateEffectMgr::* const g_pfnKeepStateEffectLoad)() = &StateEffectMgr::Load;
+#endif  // MS2_GMS2

@@ -66,7 +66,11 @@ class Unk_CrashSingleton
 {
 public:
     // @0x1401d04d0
+#ifndef MS2_GMS2
     static CCrashManager* GetInstance() { return s_instance; }
+#else   // MS2_GMS2
+    static CCrashManager* GetInstance() { return TSingleton<CCrashManager>::GetInstance(); }
+#endif  // !MS2_GMS2
     static CCrashManager* s_instance;                                   // 0x143aac538
 };
 

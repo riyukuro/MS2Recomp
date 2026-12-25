@@ -11,6 +11,19 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+// The index of a value in a list, -1 when it is missing; expanded at every call.
+template <class T> static __forceinline int FindValue(const ATL::CAtlArray<T>& values, const T& value)
+{
+    for (int i = 0; i < (int)values.GetCount(); ++i)
+    {
+        if (values.GetAt(i) == value)
+            return i;
+    }
+    return -1;
+}
+#endif  // !MS2_GMS2
 class Unk_Inventory { public: class MS2Ptr<class CItem> FindItemByUid(__int64); };
 // @0x1406125d0
 CItemLockManager::CItemLockManager()
@@ -182,7 +195,7 @@ int CItemLockManager::FUN_140612e90(MS2Ptr<CItem> item)
     if (item.IsNull())
         return 0;
     unsigned __int64 nItemUid = item->GetItemUid();
-    if (Unk_BreakFind(m_locked, nItemUid) != -1)
+    if (Unk_BreakFind /*GMS2 FindValue*/(m_locked, nItemUid) != -1)
     {
         {
             CStringW sKey(L"s_itemlock_selected_item");
@@ -256,7 +269,7 @@ void CItemLockManager::RequestUnlockMissingItems()
         if (nItemUid == 0)
             continue;
         MS2Ptr<CItem> item = g_143ab2a90.FindItemByUid(nItemUid);
-        if (item.IsNull() && Unk_BreakFind(m_pending, nItemUid) == -1)
+        if (item.IsNull() && Unk_BreakFind /*GMS2 FindValue*/(m_pending, nItemUid) == -1)
         {
             COutPacket packet(static_cast<int>(SendOp::RequestItemLock), 0);
             packet.WriteUInt8(2);
@@ -286,7 +299,7 @@ int CItemLockManager::CanAddItem(MS2Ptr<CItem> item)
         break;
     }
     unsigned __int64 nItemUid = item->GetItemUid();
-    if (Unk_BreakFind(m_locked, nItemUid) != -1)
+    if (Unk_BreakFind /*GMS2 FindValue*/(m_locked, nItemUid) != -1)
         return 0;
     return 1;
 }

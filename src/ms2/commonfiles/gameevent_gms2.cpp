@@ -147,14 +147,14 @@ void GameEventDungeonHelpBonusReward::vfunc_4(Unk_GEIn* in)
 // @gms 0x1402bc990 ?OnStart@GameEventDungeonHelpBonusReward@@UEAAXXZ
 void GameEventDungeonHelpBonusReward::OnStart()
 {
-    for (const MS2Ptr<DungeonBonusRewardCtx> spContext : m_d0)
+    for each (const MS2Ptr<DungeonBonusRewardCtx> spContext in m_d0)
         TSingleton<CGameRule>::GetInstance()->AddDungeonBonusRewardByDungeon(spContext);
 }
 
 // @gms 0x1402bca60 ?vfunc_6@GameEventDungeonHelpBonusReward@@UEAAXXZ
 void GameEventDungeonHelpBonusReward::vfunc_6()
 {
-    for (const MS2Ptr<DungeonBonusRewardCtx> spContext : m_d0)
+    for each (const MS2Ptr<DungeonBonusRewardCtx> spContext in m_d0)
         TSingleton<CGameRule>::GetInstance()->RemoveDungeonBonusRewardByDungeon(spContext);
 }
 

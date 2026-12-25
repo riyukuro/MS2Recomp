@@ -207,6 +207,10 @@ int GetServerTick();   // C3: was FUN_141472bc0
 // The item helpers.
 bool /*GMS2 int*/ FUN_14053f8c0(unsigned int);   // C3: was FUN_14053f8c0
 bool FUN_14053f900(unsigned int);   // C3: was FUN_14053f900
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+int IsMoneyOrExpItem(unsigned nItemId);
+#endif  // !MS2_GMS2
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);
 class Unk_AvPhysicsSvc* GetPhysXHelper();   // C3: was GetPhysXHelper
 void FUN_140ad4440(void* pHit);
@@ -688,7 +692,7 @@ void CFishingManager::FUN_140cd9840(CInPacket* pPacket)
 #ifndef MS2_GMS2
             if (FUN_14053f8c0(nItemId) || FUN_14053f900(nItemId))
 #else   // MS2_GMS2
-            if (FUN_14053f900(nItemId))
+            if (IsMoneyOrExpItem(nItemId))
 #endif  // !MS2_GMS2
                 continue;
             Unk_FmFishGuide* pGuide = ((class Unk_FmFishGuide*)FindRewardNotify(0x4e5d));
@@ -990,6 +994,8 @@ int CFishingManager::FUN_140cdb250()
 
 
 #ifdef MS2_GMS2
+// The item with the skill id of its data (0: no data).
+class Unk_InventoryItem { public: int GetSkillId(); };
 // The skill of an item, read in place (skill id and level of the item data).
 static __forceinline int ItemSkillIdHere(void* pData) { return *reinterpret_cast<int*>(reinterpret_cast<char*>(pData) + 0x260); }
 static __forceinline unsigned short ItemSkillLevelHere(void* pData) { return *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(pData) + 0x264); }
@@ -1102,7 +1108,7 @@ void CFishingManager::Update()
 #ifndef MS2_GMS2
                 FUN_14092f4e0(reinterpret_cast<CItemData*>(bait->GetData())->GetSkillId());
 #else   // MS2_GMS2
-                FUN_14092f4e0(ItemSkillIdHere(bait->GetData()));
+                FUN_14092f4e0(reinterpret_cast<Unk_InventoryItem*>(bait.get())->GetSkillId());
 #endif  // !MS2_GMS2
         }
     }

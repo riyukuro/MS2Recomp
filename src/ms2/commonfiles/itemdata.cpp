@@ -252,7 +252,9 @@ bool CItemChangeBeautyTable::Load()
 // @0x140539b70
 CItemChangeBeautyTable::DataPtr CItemChangeBeautyTable::Get(int nId)
 {
+#ifndef MS2_GMS2
     GetInstance()->Reload();
+#endif  // !MS2_GMS2
     CheckInit();
     if (m_data.IsEmpty())
         return DataPtr(0);
@@ -1927,9 +1929,7 @@ int CItemData::IsLevelAllowed(const unsigned short& nLevel, int nRarity)
 {
     if (limit.levelLimit > nLevel)
         return 0;
-    if (limit.levelLimitMax != 0 && limit.levelLimitMax < nLevel)
-        return 0;
-    return 1;
+    return limit.levelLimitMax == 0 || limit.levelLimitMax >= nLevel ? 1 : 0;
 }
 
 // @gms 0x140343af0 ?FUN_14053ce40@CItemData@@QEAAHXZ
@@ -2399,9 +2399,7 @@ int CItemData::GetEquipLook(__int64 nLevel, CString& strName, CString& strDispla
         MS2Ptr<EquipItem> pLook = equipItems.GetAt(pos);
         if (pLook->level <= nLevel)
         {
-            if (pBest.IsNull())
-                pBest = pLook;
-            else if (pBest->level < pLook->level)
+            if (pBest.IsNull() || pBest->level < pLook->level)
                 pBest = pLook;
         }
     }
@@ -2421,9 +2419,7 @@ int CItemData::GetEquipLook(unsigned nLevel, CString& strName, CString& strDispl
         MS2Ptr<EquipItem> pLook = equipItems.GetAt(pos);
         if (pLook->level <= nLevel)
         {
-            if (pBest.IsNull())
-                pBest = pLook;
-            else if (pBest->level < pLook->level)
+            if (pBest.IsNull() || pBest->level < pLook->level)
                 pBest = pLook;
         }
     }
@@ -2550,7 +2546,7 @@ int CItemData::FUN_14053e410()
 
 extern int DAT_1439ed00c;                       // 0x142037f50 the row caches are on
 typedef ATL::CAtlMap<unsigned, MS2Ptr<CItemData> > CItemDataMap;
-static CLockCriticalSection s_lockItem;         // 0x14203fbf0
+CLockCriticalSection s_lockItem;                // 0x14203fbf0
 static CItemDataMap s_mapItem;                  // 0x14203fc20
 
 CString GetItemXmlPath(unsigned nItemId);                                   // 0x14041a590
@@ -2566,9 +2562,8 @@ int LoadItemLooks(MS2Ptr<CItemData> pItem);                                 // 0
 int AddItemSearchName(MS2Ptr<CItemData> pItem);                             // 0x14034ad80
 void PreloadItemSkills(MS2Ptr<CItemData> pItem);                            // 0x14034b020
 struct Unk_XmlElementList* FUN_14028f8d0(struct Unk_XmlElement* pElem);
-template <class A> void Unk_FileLog(class CLogString*, int, int, const wchar_t*, const A&);
 bool OnItemDataLoaded(MS2Ptr<CItemData> pItem);                             // 0x14034b150 (empty)
-extern ATL::CAtlMap<unsigned, MS2Ptr<ItemMaterialSound> > s_mapMaterialSound;   // 0x14203fc70
+ATL::CAtlMap<unsigned, MS2Ptr<ItemMaterialSound> > s_mapMaterialSound;      // 0x14203fc70
 int IsItem90000008(unsigned nItemId);
 #include "ms2/client/ms2/filepreload_1.h"
 #include "ms2/placeholder/cstringtable.h"
@@ -2665,7 +2660,7 @@ void LoadItemDataFile(CString strPath)
     if (pRoot == 0)
     {
         // "the xml format is wrong"
-        Unk_FileLog(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
+        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
         return;
     }
     TiXmlElement* pElem = (TiXmlElement*)FUN_14028f8d0((struct Unk_XmlElement*)pRoot);
@@ -2865,7 +2860,7 @@ int LoadItemLooks(MS2Ptr<CItemData> pItem)
 }
 
 // The names the search box of the black market completes.
-extern ATL::CRBMap<CStringW, int, ATL::CStringElementTraitsI<CStringW> > g_blackMarketSearchable;   // 0x14203fd08
+ATL::CRBMap<CStringW, int, ATL::CStringElementTraitsI<CStringW> > g_blackMarketSearchable;   // 0x14203fd08
 
 // @gms 0x14034ad80 ?AddItemSearchName@@YAHV?$MS2Ptr@VCItemData@@@@@Z
 int AddItemSearchName(MS2Ptr<CItemData> pItem)
@@ -2936,9 +2931,9 @@ bool CItemData::FUN_14053e460()
         return true;
     if (HasFunction())
     {
-        if (function.name == L"TreasureMap")
-            return false;
-        return true;
+        if (function.name != L"TreasureMap")
+            return true;
+        return false;
     }
     if (GetItemType(GetItemId()) == 4)
         return true;
@@ -3039,21 +3034,22 @@ int CItemData::HasAdditionalEffect()
 // @gms 0x140344f60 ?FUN_14053e940@CItemData@@QEAA_NXZ
 bool CItemData::FUN_14053e940()
 {
-    if (GetType() != 1)
+    if (GetType() == 1)
     {
-        if (GetType() == 0xb)
-            return true;
-        return false;
+        const CString& strSlot = model.GetFirstGroupName();
+        if (property.skin != 0)
+        {
+            if (strSlot == "CP" || strSlot == "CL" || strSlot == "PA" || strSlot == "SH" || strSlot == "GL"
+                || strSlot == "MT" || strSlot == "RI" || strSlot == "EA")
+                return true;
+        }
+        else
+        {
+            if (strSlot == "PD" || strSlot == "EA" || strSlot == "RI")
+                return true;
+        }
     }
-    const CString& strSlot = model.GetFirstGroupName();
-    if (property.skin != 0)
-    {
-        if (strSlot == "CP" || strSlot == "CL" || strSlot == "PA" || strSlot == "SH" || strSlot == "GL"
-            || strSlot == "MT" || strSlot == "RI" || strSlot == "EA")
-            return true;
-        return false;
-    }
-    if (strSlot == "PD" || strSlot == "EA" || strSlot == "RI")
+    else if (GetType() == 0xb)
         return true;
     return false;
 }
@@ -3131,7 +3127,9 @@ int GetItemCategory(int nItemId)
     case 0x13:
         return 3;
     case 0xa:       // GetCategory asks this for every other type
-        return pItem->GetSubtype() == 0x14 ? 4 : 7;
+        if (pItem->GetSubtype() == 0x14)
+            return 4;
+        return 7;
     case 0x10:
         return 9;
     case 0xb:
@@ -3662,10 +3660,7 @@ int HasUpperOrLowerSlotItemId(int nItemId)
     {
         if (pItem->model.HasGroupType(8))
             return 1;
-        else if (pItem->model.HasGroupType(9))
-            return 1;
-        else
-            return 0;
+        return pItem->model.HasGroupType(9) ? 1 : 0;
     }
     return 0;
 }
@@ -3948,11 +3943,12 @@ int CItemData::FUN_14053fd90()
         return 0xf;
     case 7:
         return 0xd;
-    default:
-        if (GetSubtype() != 2)
-            break;
     case 0x12:
         return 0xb;
+    default:
+        if (GetSubtype() == 2)
+            return 0xb;
+        break;
     }
     return 7;
 }

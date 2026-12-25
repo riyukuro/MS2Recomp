@@ -68,6 +68,10 @@ int IsSubtype2ItemId(int nItemId);                          // commonfiles/itemd
 #include "ms2/client/ms2/blockmanager.h"
 #include "ms2/client/ms2/uitradedialogex.h"
 #include "ms2/client/ms2/physxhelper.h"
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+#include "ms2/placeholder/clientconstants.h"
+#endif  // !MS2_GMS2
 #include "ms2/commonfiles/itemsocket.h"
 #include "ms2/client/ms2/questmanager_2.h"
 #include "ms2/commonfiles/itemexchangescrolltable.h"
@@ -365,7 +369,11 @@ void RequestSellItem(__int64, int, void*);   // C3: was RequestSellItem
 static void ShowTradeCountInput(__int64 nUid, int nCount, int nMax);
 static void FUN_14140cb90(__int64 nUid, int nItemId, int nCount, int nMax, int nPrice, CStringW strName);
 CNetworkService* GetNetworkService();
+#ifndef MS2_GMS2
 void SellItem(MS2Ptr<CItem> spItem, unsigned int nCount);     // sell without a box
+#else   // MS2_GMS2
+static void SellSlotItem(MS2Ptr<CItem> spItem, unsigned int nCount);     // the same as in uimessagebox.cpp, a copy of its own
+#endif  // !MS2_GMS2
 static int FUN_14140d350(CItem* pItem);
 
 // The right click mode (FUN_14140d3e0).
@@ -422,6 +430,10 @@ static CStringW s_strDestroyItem = L"destroy_item";
 static CStringW s_strDrop = L"drop";
 static CStringW s_strLearnEmotion = L"learn_emotion";
 static CStringW s_strSell = L"sell";
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+static CStringW s_strSellConfirm = L"sellconfirm";
+#endif  // !MS2_GMS2
 static CStringW s_strSwapStoreIn = L"swapstorein-";
 static CStringW s_strSwapStoreOut = L"swapstoreout-";
 static CStringW s_strTradeIn = L"tradein";
@@ -2122,6 +2134,54 @@ static void FUN_14140c4d0(__int64 nUid, int nItemId, int nCount, int nMax)
 }
 MS2_REPLACE(0x14140C4D0, FUN_14140c4d0, 1719, 0x28342F3F);
 
+#ifdef MS2_GMS2
+// Sell an item: asks first when the item is rare or the price is over the confirm limit.
+// @gms 0x140abe280 ?SellSlotItem@@YAXV?$MS2Ptr@VCItem@@@@I@Z
+static void SellSlotItem(MS2Ptr<CItem> spItem, unsigned int nCount)
+{
+    if (!spItem)
+        return;
+    int bAsk = 0;
+    if (spItem.get())
+    {
+        if (spItem->GetRarity() >= 3)
+            bAsk = 1;
+        else if (spItem->HasSkin() != 0 || spItem->GetSellPrice() * (int)nCount >= *GetClientConstants()->ShopSellConfirmPrice.Get())
+            bAsk = 1;
+    }
+    if (bAsk != 0)
+    {
+        CStringW strTag;
+        strTag.Format(L"%s,%d", (const wchar_t*)s_strSellConfirm, nCount);
+        CStringW strAsk = GetStringCommon(0x299);
+        CStringW strMsg;
+        CStringW strExtra;
+        bool bExtra = false;
+        FUN_1409e4950(spItem, strExtra, &bExtra);
+        if (bExtra == true && strExtra.GetLength() > 0)
+        {
+            strMsg.Append(strExtra);
+            strMsg.Append(L"\n");
+        }
+        strMsg.Append(strAsk);
+        MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x10, strMsg, 0, strTag);
+        if (spBox.get())
+        {
+            MS2Ptr<CItem> spCopy = spItem->Clone();
+            spCopy->SetCountClamped(nCount);
+            spBox->SetItemUid(spItem->GetItemUid());
+            spBox->SetItemEntry(spCopy, spCopy->FUN_140527b10(), 1, 0, -1, -1, 1);
+            spBox->SetButtonLabelIds(0x491, 0x489, 0);
+            FUN_140d73c60(spBox);
+        }
+    }
+    else
+    {
+        RequestSellItem(spItem->GetItemUid(), nCount, (void*)(spItem.get()));
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x14140cb90
 // Sell the item to the npc shop: at once for one non-quest item, else ask.
 static void FUN_14140cb90(__int64 nUid, int nItemId, int nCount, int nMax, int nPrice, CStringW strName)
@@ -2158,7 +2218,7 @@ static void FUN_14140cb90(__int64 nUid, int nItemId, int nCount, int nMax, int n
         }
     }
     else
-        SellItem(g_143ab2a90.FindItemByUid(nUid), nCount);
+        SellItem /*GMS2 SellSlotItem*/(g_143ab2a90.FindItemByUid(nUid), nCount);
 }
 MS2_REPLACE(0x14140CB90, FUN_14140cb90, 1637, 0xE0599DE8);
 

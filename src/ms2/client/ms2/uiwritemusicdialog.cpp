@@ -300,6 +300,15 @@ public:
         m_bCData = false;
     }
     virtual ~TiXmlText() {}
+    // tinyxml.cpp and tinyxmlparser.cpp define these
+    virtual void Print(FILE* pFile, int nDepth) const;
+    virtual const char* Parse(const char* p, class TiXmlParsingData* pData, TiXmlEncoding nEncoding);
+    virtual const TiXmlText* ToText() const { return this; }
+    virtual TiXmlText* ToText() { return this; }
+    virtual bool Accept(class TiXmlVisitor* pVisitor) const;
+protected:
+    virtual class TiXmlNode* Clone() const;
+public:
     void SetCDATA(bool bCData) { m_bCData = bCData; }
 private:
     bool m_bCData;                                                          // +0x50

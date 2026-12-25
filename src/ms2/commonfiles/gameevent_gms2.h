@@ -21,7 +21,7 @@ public:
 private:
     std::vector<MS2Ptr<DungeonBonusRewardCtx> > m_d0;       // +0xd0
 };
-MS2_CHECK_SIZE(GameEventDungeonHelpBonusReward, 0xe8);
+MS2_GMS2_CHECK_SIZE(GameEventDungeonHelpBonusReward, 0xe8);
 
 // Mini game reward rate: value1.
 class GameEventMiniGameReward : public GameEvent
@@ -36,7 +36,7 @@ public:
 private:
     int m_d0;                                               // +0xd0
 };
-MS2_CHECK_SIZE(GameEventMiniGameReward, 0xd8);
+MS2_GMS2_CHECK_SIZE(GameEventMiniGameReward, 0xd8);
 
 // Field boss reward rate, one per event id: value1.
 class GameEventFieldBossReward : public GameEvent
@@ -51,7 +51,7 @@ public:
 private:
     int m_d0;                                               // +0xd0
 };
-MS2_CHECK_SIZE(GameEventFieldBossReward, 0xd8);
+MS2_GMS2_CHECK_SIZE(GameEventFieldBossReward, 0xd8);
 
 // Reward of a dungeon run with guild members: value1 the dungeon group type, value2 and value3 the two rates.
 class GameEventGuildPartyDungeonReward : public GameEvent
@@ -68,7 +68,7 @@ private:
     int m_d4;                                               // +0xd4
     int m_d8;                                               // +0xd8
 };
-MS2_CHECK_SIZE(GameEventGuildPartyDungeonReward, 0xe0);
+MS2_GMS2_CHECK_SIZE(GameEventGuildPartyDungeonReward, 0xe0);
 
 // Ranked duel reward rate: value1.
 class GameEventRankDuelReward : public GameEvent
@@ -83,7 +83,7 @@ public:
 private:
     int m_d0;                                               // +0xd0
 };
-MS2_CHECK_SIZE(GameEventRankDuelReward, 0xd8);
+MS2_GMS2_CHECK_SIZE(GameEventRankDuelReward, 0xd8);
 
 // A switch: more pieces of the premium items in the NPC shops.
 class GameEventNpcShopPremiumItemBonusCount : public GameEvent
@@ -95,7 +95,7 @@ public:
     virtual void OnStart();
     virtual void vfunc_6();
 };
-MS2_CHECK_SIZE(GameEventNpcShopPremiumItemBonusCount, 0xd0);
+MS2_GMS2_CHECK_SIZE(GameEventNpcShopPremiumItemBonusCount, 0xd0);
 
 // Shows hidden goods of an NPC shop: value1 the shop id, value2 a comma list.
 class GameEventNpcShopShowItem : public GameEvent
@@ -111,7 +111,7 @@ private:
     unsigned m_d0;                                          // +0xd0
     ATL::CAtlArray<int> m_d8;                               // +0xd8
 };
-MS2_CHECK_SIZE(GameEventNpcShopShowItem, 0xf8);
+MS2_GMS2_CHECK_SIZE(GameEventNpcShopShowItem, 0xf8);
 
 // Swaps a recommended item of the merat market: value1..value3.
 class GameEventMeratMarketRecommendSwap : public GameEvent
@@ -130,7 +130,7 @@ private:
     int m_d4;                                               // +0xd4
     int m_d8;                                               // +0xd8
 };
-MS2_CHECK_SIZE(GameEventMeratMarketRecommendSwap, 0xe0);
+MS2_GMS2_CHECK_SIZE(GameEventMeratMarketRecommendSwap, 0xe0);
 
 // Switches drop boxes off: value1 is an XML list of <v dropId>.
 class GameEventShutdownDropId : public GameEvent
@@ -145,7 +145,7 @@ public:
 private:
     std::set<unsigned> m_d0;                                // +0xd0
 };
-MS2_CHECK_SIZE(GameEventShutdownDropId, 0xe0);
+MS2_GMS2_CHECK_SIZE(GameEventShutdownDropId, 0xe0);
 
 // Switches quests off: value1 a comma list of quest ids, value2 one of quest kinds.
 class GameEventShutdownQuest : public GameEvent
@@ -161,7 +161,7 @@ private:
     ATL::CAtlArray<int> m_d0;                               // +0xd0
     ATL::CAtlArray<int> m_f0;                               // +0xf0
 };
-MS2_CHECK_SIZE(GameEventShutdownQuest, 0x110);
+MS2_GMS2_CHECK_SIZE(GameEventShutdownQuest, 0x110);
 
 // Switches item transfer off for a comma list of kinds.
 class GameEventShutdownItemTransfer : public GameEvent
@@ -176,7 +176,7 @@ public:
 private:
     ATL::CAtlArray<int> m_d0;                               // +0xd0
 };
-MS2_CHECK_SIZE(GameEventShutdownItemTransfer, 0xf0);
+MS2_GMS2_CHECK_SIZE(GameEventShutdownItemTransfer, 0xf0);
 
 // Switches couple emotions off: a comma list.
 class GameEventShutdownCoupleEmotion : public GameEvent
@@ -191,7 +191,7 @@ public:
 private:
     ATL::CAtlArray<int> m_d0;                               // +0xd0
 };
-MS2_CHECK_SIZE(GameEventShutdownCoupleEmotion, 0xf0);
+MS2_GMS2_CHECK_SIZE(GameEventShutdownCoupleEmotion, 0xf0);
 
 // Switches parts of the wedding content off: value1 kinds 0..6, value2 kinds 0..1.
 class GameEventShutdownWedding : public GameEvent
@@ -207,7 +207,7 @@ private:
     ATL::CAtlArray<int> m_d0;                               // +0xd0
     ATL::CAtlArray<int> m_f0;                               // +0xf0
 };
-MS2_CHECK_SIZE(GameEventShutdownWedding, 0x110);
+MS2_GMS2_CHECK_SIZE(GameEventShutdownWedding, 0x110);
 
 // An operator tool event (IDIP is the name of the publisher's interface): value1 the kind; runs to the end time.
 class GameEventIDIP : public GameEvent
@@ -224,7 +224,7 @@ public:
 private:
     int m_d0;                                               // +0xd0
 };
-MS2_CHECK_SIZE(GameEventIDIP, 0xd8);
+MS2_GMS2_CHECK_SIZE(GameEventIDIP, 0xd8);
 
 // Switches options off in the item remake: a comma list.
 class GameEventShutdownItemRemakeOption : public GameEvent
@@ -239,7 +239,7 @@ public:
 private:
     ATL::CAtlArray<int> m_d0;                               // +0xd0
 };
-MS2_CHECK_SIZE(GameEventShutdownItemRemakeOption, 0xf0);
+MS2_GMS2_CHECK_SIZE(GameEventShutdownItemRemakeOption, 0xf0);
 
 // Switches Maple Survival off.
 class GameEventShutdownMapleSurvival : public GameEvent
@@ -251,7 +251,7 @@ public:
     virtual void OnStart();
     virtual void vfunc_6();
 };
-MS2_CHECK_SIZE(GameEventShutdownMapleSurvival, 0xd0);
+MS2_GMS2_CHECK_SIZE(GameEventShutdownMapleSurvival, 0xd0);
 
 // Switches the squad mode of Maple Survival off.
 class GameEventShutdownMapleSurvivalSquad : public GameEvent
@@ -263,7 +263,7 @@ public:
     virtual void OnStart();
     virtual void vfunc_6();
 };
-MS2_CHECK_SIZE(GameEventShutdownMapleSurvivalSquad, 0xd0);
+MS2_GMS2_CHECK_SIZE(GameEventShutdownMapleSurvivalSquad, 0xd0);
 
 // Switches the Maple Survival pass off.
 class GameEventShutdownMapleSurvivalPass : public GameEvent
@@ -275,7 +275,7 @@ public:
     virtual void OnStart();
     virtual void vfunc_6();
 };
-MS2_CHECK_SIZE(GameEventShutdownMapleSurvivalPass, 0xd0);
+MS2_GMS2_CHECK_SIZE(GameEventShutdownMapleSurvivalPass, 0xd0);
 
 // Switches the observer mode of Maple Survival off.
 class GameEventShutdownSurvivalObserver : public GameEvent
@@ -287,7 +287,7 @@ public:
     virtual void OnStart();
     virtual void vfunc_6();
 };
-MS2_CHECK_SIZE(GameEventShutdownSurvivalObserver, 0xd0);
+MS2_GMS2_CHECK_SIZE(GameEventShutdownSurvivalObserver, 0xd0);
 
 // Maple Survival fields with a better drop chance; the client only stores it (a tooltip or map mark would read it).
 class GameEventSurvivalHotField : public GameEvent
@@ -304,7 +304,7 @@ public:
 protected:
     MS2Ptr<Unk_FieldObjectDropContext> m_spContext;         // +0xd0
 };
-MS2_CHECK_SIZE(GameEventSurvivalHotField, 0xe0);
+MS2_GMS2_CHECK_SIZE(GameEventSurvivalHotField, 0xe0);
 
 // The second kind of hot field.
 class GameEventSurvivalDoubleHotField : public GameEventSurvivalHotField
@@ -316,7 +316,7 @@ public:
 private:
     MS2Ptr<Unk_FieldObjectDropContext> m_spOwnContext;      // +0xe0
 };
-MS2_CHECK_SIZE(GameEventSurvivalDoubleHotField, 0xf0);
+MS2_GMS2_CHECK_SIZE(GameEventSurvivalDoubleHotField, 0xf0);
 
 // A hot field for a time of the day.
 class GameEventSurvivalHotTime : public GameEventSurvivalHotField
@@ -328,7 +328,7 @@ public:
 private:
     MS2Ptr<Unk_FieldObjectDropContext> m_spOwnContext;      // +0xe0
 };
-MS2_CHECK_SIZE(GameEventSurvivalHotTime, 0xf0);
+MS2_GMS2_CHECK_SIZE(GameEventSurvivalHotTime, 0xf0);
 
 // Lucky chance: the client reads nothing but the id.
 class GameEventLuckyChance : public GameEvent
@@ -345,7 +345,7 @@ public:
 private:
     MS2Ptr<Unk_DayItemContext> m_spContext;                 // +0xd0
 };
-MS2_CHECK_SIZE(GameEventLuckyChance, 0xe0);
+MS2_GMS2_CHECK_SIZE(GameEventLuckyChance, 0xe0);
 
 // Items in the boxes of Maple Survival.
 class GameEventSurvivalBox : public GameEvent
@@ -362,7 +362,7 @@ public:
 private:
     MS2Ptr<Unk_FieldObjectDropListContext> m_spContext;     // +0xd0
 };
-MS2_CHECK_SIZE(GameEventSurvivalBox, 0xe0);
+MS2_GMS2_CHECK_SIZE(GameEventSurvivalBox, 0xe0);
 
 // Items of the monsters of Maple Survival.
 // The image has a class of its own for the monster drops, derived from the box context without new members (vftable 1418ad600).
@@ -381,7 +381,7 @@ public:
 private:
     MS2Ptr<Unk_FieldObjectDropListContext> m_spContext;     // +0xd0
 };
-MS2_CHECK_SIZE(GameEventSurvivalMonster, 0xe0);
+MS2_GMS2_CHECK_SIZE(GameEventSurvivalMonster, 0xe0);
 
 // Rewards by the place reached in Maple Survival: value1 is <rewards><v itemID count grade ranking="1,2" rank_range="3-10"/></rewards>.
 class GameEventSurvivalPlayRewards : public GameEvent
@@ -398,7 +398,7 @@ public:
 private:
     MS2Ptr<Unk_GameRuleC00Context> m_spContext;             // +0xd0
 };
-MS2_CHECK_SIZE(GameEventSurvivalPlayRewards, 0xe0);
+MS2_GMS2_CHECK_SIZE(GameEventSurvivalPlayRewards, 0xe0);
 
 // The exp of a kill in Maple Survival: value1.
 class GameEventSurvivalKillExp : public GameEvent
@@ -415,7 +415,7 @@ public:
 private:
     unsigned m_d0;                                          // +0xd0
 };
-MS2_CHECK_SIZE(GameEventSurvivalKillExp, 0xd8);
+MS2_GMS2_CHECK_SIZE(GameEventSurvivalKillExp, 0xd8);
 
 // The exp of the time survived in Maple Survival: value1.
 class GameEventSurvivalTimeExp : public GameEvent
@@ -432,7 +432,7 @@ public:
 private:
     unsigned m_d0;                                          // +0xd0
 };
-MS2_CHECK_SIZE(GameEventSurvivalTimeExp, 0xd8);
+MS2_GMS2_CHECK_SIZE(GameEventSurvivalTimeExp, 0xd8);
 
 // Sale time of the pass bundle: value1 and value2 two times, value3 the goods id.
 class GameEventMapleSurvivalPassBundle : public GameEvent
@@ -451,7 +451,7 @@ private:
     __int64 m_d8;                                           // +0xd8
     int m_e0;                                               // +0xe0
 };
-MS2_CHECK_SIZE(GameEventMapleSurvivalPassBundle, 0xe8);
+MS2_GMS2_CHECK_SIZE(GameEventMapleSurvivalPassBundle, 0xe8);
 
 // Goods with a limited number of pieces: value1 a range, value2 the item list.
 class GameEventLimitedQuantity : public GameEvent
@@ -468,4 +468,4 @@ public:
 private:
     MS2Ptr<LimitedQuantityContext> m_spContext;             // +0xd0
 };
-MS2_CHECK_SIZE(GameEventLimitedQuantity, 0xe0);
+MS2_GMS2_CHECK_SIZE(GameEventLimitedQuantity, 0xe0);

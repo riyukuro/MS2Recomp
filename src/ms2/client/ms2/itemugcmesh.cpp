@@ -892,6 +892,14 @@ int FUN_1414248a0(MS2Ptr<CItemData> spData, const int& nKey, int* pOut)
 }
 #endif  // !MS2_GMS2
 
+#ifdef MS2_GMS2
+// the row test is handed on by value
+template <> inline Delegate<bool(const ItemColorEx&, MS2Ptr<CItemData>)>::Delegate(const Delegate& o)
+{
+    m_pImpl = o.m_pImpl != 0 ? o.m_pImpl->vfunc_1() : 0;
+}
+#endif  // MS2_GMS2
+
 // @0x141424970 - true when the item has a colour table row for the colours of the equipped item
 int FUN_141424970(MS2Ptr<CItem> spItem, Unk_UgcPlayer* pPlayer)
 {
@@ -1168,6 +1176,7 @@ CStringW GetItemDisplayName(unsigned nItemId)
 }
 #endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x141425c00 - name of the first item of a category
 CStringW FUN_141425c00(int nCategory)
 {
@@ -1188,6 +1197,7 @@ CStringW FUN_141425c00(int nCategory)
     }
     return CStringW((const wchar_t*)0);
 }
+#endif  // !MS2_GMS2
 
 // @0x141425e40 - logs the scene graph below pObj, one tab per depth
 void LogNodeTree(NiAVObject* pObj, int nDepth)

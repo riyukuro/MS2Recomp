@@ -102,7 +102,15 @@ void FUN_140b6c7a0(const CString& strName, __int64 nTarget, MS2Ptr<CItem> spItem
 void FUN_140b6c890(const CString& strName);                         // drop the drag slot
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);                       // the item data of an id
 int GetItemRank(int);   // C3: was GetItemRank
+#ifndef MS2_GMS2
 int Clamp(int a, int b, int nMax);                          // clamp
+#else   // MS2_GMS2
+static __forceinline int Clamp(int n, int nMin, int nMax)
+{
+    n = n > nMin ? n : nMin;
+    return n < nMax ? n : nMax;
+}
+#endif  // !MS2_GMS2
 CStringW FUN_1409404f0(__int64 nMeso);                              // meso text
 CStringW GetStringCommonByKey(const CStringW& strKey);                     // string table text
 void ShowSystemNotice(const CStringW& strText, int a, int b);          // show a notice

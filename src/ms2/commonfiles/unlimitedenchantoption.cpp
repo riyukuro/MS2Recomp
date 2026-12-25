@@ -148,14 +148,25 @@ bool UnlimitedEnchantTable::Load()
         return false;
     }
     typedef std::map<std::pair<int, int>, MS2Ptr<UnlimitedEnchantOption> > RangeMap;
+#ifndef MS2_GMS2
     std::map<int, RangeMap> ranges;
+#else   // MS2_GMS2
+    enum UnlimitedEnchantSlot {};
+    std::map<UnlimitedEnchantSlot, RangeMap> ranges;
+#endif  // !MS2_GMS2
     for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("option")); pNode != 0; pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("option")))
     {
         if (!IsElementAvailable((struct Unk_XmlElement*)(pNode)))
             continue;
+#ifndef MS2_GMS2
         int nSlot = 0;
         CString strGrade;
         XmlGetAttr((class TiXmlElement*)(pNode), "slot", reinterpret_cast<int&>(nSlot));
+#else   // MS2_GMS2
+        UnlimitedEnchantSlot nSlot = (UnlimitedEnchantSlot)0;
+        CString strGrade;
+        XmlValue(pNode, "slot", nSlot);
+#endif  // !MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pNode), "grade", strGrade);
         ATL::CAtlArray<int> grades;
         XmlSplit(strGrade, grades, "-");
@@ -229,7 +240,11 @@ bool UnlimitedEnchantTable::Load()
         }
         ranges[nSlot].insert(std::make_pair(key, spInfo));
     }
+#ifndef MS2_GMS2
     std::map<int, RangeMap>::iterator it = ranges.begin();
+#else   // MS2_GMS2
+    std::map<UnlimitedEnchantSlot, RangeMap>::iterator it = ranges.begin();
+#endif  // !MS2_GMS2
     for (; it != ranges.end(); ++it)
     {
         int nSlot = it->first;
@@ -269,7 +284,7 @@ MS2Ptr<UnlimitedEnchantOption> UnlimitedEnchantTable::Find(unsigned nItemId, int
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == 0)
         return MS2Ptr<UnlimitedEnchantOption>(0);
-    unsigned nSlot = spData->GetEquipSubtype();
+    unsigned /*GMS2 int*/ nSlot = spData->GetEquipSubtype();
     std::map<int, GradeMap>::iterator itSlot = m_options.find(nSlot);
     if (itSlot == m_options.end())
         return MS2Ptr<UnlimitedEnchantOption>(0);

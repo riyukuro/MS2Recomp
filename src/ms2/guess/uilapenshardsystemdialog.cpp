@@ -1497,7 +1497,11 @@ Unk_LsRecHead::Unk_LsRecHead() : m_nUid(0), m_nItemId(0), m_nSlot(0) {}
 // @0x140c6a050
 Unk_LsPktA::Unk_LsPktA() : m_n10(0), m_nTotal(0) {}
 // @0x140c69fb0
+#ifndef MS2_GMS2
 Unk_LsPktB::Unk_LsPktB() : m_ingredients(0x11, 0.75f, 0.25f, 2.25f, 10), m_bSuccess(false), m_n5c(0) {}
+#else   // MS2_GMS2
+Unk_LsPktB::Unk_LsPktB() : m_ingredients(0x11, 0.75f, 0.25f, 2.25f, 10) {}   // the result fields stay unset
+#endif  // !MS2_GMS2
 void* FUN_14025e7c0();
 class CInputKeyHandler   // C3: member view for the former free stand-ins
 {

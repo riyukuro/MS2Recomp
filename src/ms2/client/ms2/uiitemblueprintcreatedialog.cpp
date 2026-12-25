@@ -5192,8 +5192,13 @@ template<> class Delegate<bool(int, const CMsgBoxData&)> {
 public:
     class DelegateImplBase {
     public:
+#ifndef MS2_GMS2
         DelegateImplBase();
         virtual ~DelegateImplBase();
+#else   // MS2_GMS2
+        DelegateImplBase() {}
+        virtual ~DelegateImplBase() {}
+#endif  // !MS2_GMS2
         virtual DelegateImplBase* vfunc_1() const = 0;
         virtual bool vfunc_2(int, const CMsgBoxData&) = 0;
         virtual bool vfunc_3(const DelegateImplBase*) const = 0;

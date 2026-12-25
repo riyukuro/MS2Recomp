@@ -731,7 +731,11 @@ void CFilePreload::FUN_1412119e0(void*) {
     { if(Unk_LockGuard guard=itemIdsLock) { __assume(0); } else { pending=itemIds; itemIds.clear(); } }
     for(auto it=pending.begin();it!=pending.end();++it) {
         if(stopped==0 && ((class CNifLoadingService*)GetNifLoadingService())!=0) {
+#ifndef MS2_GMS2
             if(TSingleton<SkillDataTableCli>::GetInstance()!=0) {
+#else   // MS2_GMS2
+            {   // the skill table has no instance here, all its functions are static
+#endif  // !MS2_GMS2
                 TSingleton<SkillDataTableCli>::GetInstance()->GetAdditional(*it);
             }
         }
@@ -787,7 +791,7 @@ MS2_REPLACE(0x141211b80, CFilePreload::FUN_141211b80, 144, 0x5105728F);
 void CFilePreload::ClearBackgroundThread() { backgroundThread=0; }
 MS2_REPLACE_METHOD(0x141211c20, CFilePreload, ClearBackgroundThread, 22, 0x94B5ABB3);
 
-static unsigned __stdcall PreloadThreadEntry(void* context);
+static /*GMS2 extern*/ unsigned __stdcall PreloadThreadEntry(void* context);
 #pragma function(memset)
 // @0x141215220
 int CThread::Start(void* user,int priority,int suspended,unsigned stackSize,LPSECURITY_ATTRIBUTES attributes) {
@@ -846,7 +850,7 @@ int COptimizer::GetPreloadMode() const { return preloadMode; }
 // @0x141215640
 DWORD CThread::GetThreadId() const { return m_threadId; }
 // @0x141215aa0
-static unsigned __stdcall PreloadThreadEntry(void* context) {
+static /*GMS2 extern*/ unsigned __stdcall PreloadThreadEntry(void* context) {
     Unk_140659080* startup=static_cast<Unk_140659080*>(context);
     InitThread();
     try {

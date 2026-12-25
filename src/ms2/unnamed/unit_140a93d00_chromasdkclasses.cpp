@@ -244,6 +244,10 @@ namespace ChromaSDK {
 
 ChromaManagerDummy g_chromaManagerDummy;                    // 0x143ab89f8
 
+#ifdef MS2_GMS2
+IChromaManager* g_pChromaManager = &g_chromaManagerDummy;   // 0x142045ef8, the dummy until the sdk is up
+#endif  // MS2_GMS2
+
 // static_cast helper of the effects (instances IChromaManager -> ChromaManagerImpl, ChromaEffectBase -> Character)
 template <class T, class U> T* chroma_cast(U* p)
 {

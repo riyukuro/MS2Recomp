@@ -35,6 +35,6 @@ private:
     int m_nStarted;                                             // +0x18
 };
 }
-MS2_CHECK_SIZE(NxAAuth::NxAAuthManager, 0x20);
+MS2_GMS2_CHECK_SIZE(NxAAuth::NxAAuthManager, 0x20);
 
 #endif  // MS2_GMS2

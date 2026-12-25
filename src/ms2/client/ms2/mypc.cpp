@@ -3056,9 +3056,9 @@ struct Unk_MyPCSkillMotion
 {
     char m_pad_00[0x18];
     CStringA m_strSeq;                                      // +0x18 the sequence name
-    char m_pad_20[0xb8 - 0x20];
+    char m_pad_20[0xb8 /*GMS2 0xa8*/ - 0x20];
     float m_fB8;                                            // +0xb8 the cast move distance
-    char m_pad_bc[0xc8 /*GMS2 0xc4*/ - 0xbc];
+    char m_pad_bc[0xc8 /*GMS2 0xc4*/ - 0xbc /*GMS2 0xac*/];
     int m_nLoops;                                           // +0xc8
 };
 MS2_CHECK_OFFSET(Unk_MyPCSkillMotion, m_nLoops, 0xc8);
@@ -3118,10 +3118,19 @@ bool /*GMS2 int*/ MyPC::FUN_141525580(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRec
             SendRequestRideMode1(0);
         else
         {
+#ifndef MS2_GMS2
             if (spRecord->m_spRow->FUN_1407e9d70() && spRecord->FUN_1417599c0() != 0)
+#else   // MS2_GMS2
+            if (spRecord->m_spRow->m_basic.m_kinds.m_eMainType == 3 && spRecord->m_n1b8 != 0
+                && spRecord->m_spRow->m_basic.m_kinds.m_nSubType == 7)     // only a glider
+#endif  // !MS2_GMS2
             {
                 MS2Ptr<RideOffActionUseGlideItem> spAction(new RideOffActionUseGlideItem(0));
+#ifndef MS2_GMS2
                 spAction->m_n28 = spRecord->FUN_1417599c0();
+#else   // MS2_GMS2
+                spAction->m_n28 = spRecord->m_n1b8;
+#endif  // !MS2_GMS2
 #ifndef MS2_GMS2
                 spAction->m_b30 = spRecord->m_bAD;
 #else   // MS2_GMS2
@@ -3157,7 +3166,7 @@ bool /*GMS2 int*/ MyPC::FUN_141525580(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRec
         if (((class CItemData*)(class Unk_ItemEquipData*)(pItem->GetData()))->FUN_14053dc90() != spRecord->GetSkillId())
             return false;
     }
-    if (spRow->IsEmotion /*GMS2 m_basic.m_kinds.IsEmotion*/())
+    if (spRow->IsEmotion /*GMS2 m_basic.m_kinds.HasEmotion*/())
     {
         if (m_kSkillSystem.IsEmotionLearned(spLevel.operator->()->GetSkillId(), spLevel.operator->()->GetLevel()) == 0)
             return false;
@@ -3177,7 +3186,11 @@ bool /*GMS2 int*/ MyPC::FUN_141525580(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRec
         FUN_141275260(0x2f7, 1, 1);
         return false;
     }
+#ifndef MS2_GMS2
     unsigned __int64 nItemUid = spRecord->FUN_1417599c0();
+#else   // MS2_GMS2
+    unsigned __int64 nItemUid = spRecord->m_n1b8;
+#endif  // !MS2_GMS2
     if (nItemUid > 0)
     {
         MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(nItemUid);

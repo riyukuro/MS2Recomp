@@ -484,6 +484,18 @@ void XmlSetChildAttr(TiXmlElement* pElem, const char* pszChild, const char* pszN
     }
 }
 
+#ifdef MS2_GMS2
+// @gms 0x14049d7e0 ?XmlSetChildAttr@@YAXPEAVTiXmlElement@@PEBD1AEB_J_N@Z
+void XmlSetChildAttr(TiXmlElement* pElem, const char* pszChild, const char* pszName, const __int64& value, bool bReuse)
+{
+    if (pElem)
+    {
+        if (TiXmlElement* pChild = XmlChild(pElem, pszChild, bReuse))
+            XmlSetAttr(pChild, pszName, value);
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x140874670
 int XmlGetAttr(TiXmlElement* pElem, const char* pszName, efd::Point3& out) { return XmlQuery(pElem, pszName, out); }
 // @0x1408746b0
@@ -590,7 +602,12 @@ void XmlWrite(TiXmlElement* pElem, const char* pszName, const NiFixedString& val
 // @0x140874bf0
 void XmlWrite(TiXmlElement* pElem, const char* pszName, const efd::Point3& value)
 {
+#ifndef MS2_GMS2
     CString str = StringFormat("{0},{1},{2}", *(const float*)&value, value.y, value.z);
+#else   // MS2_GMS2
+    CString str;
+    str.Format("%f, %f, %f", value.x, value.y, value.z);
+#endif  // !MS2_GMS2
     XmlSetAttr(pElem, pszName, str);
 }
 

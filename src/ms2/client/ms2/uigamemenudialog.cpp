@@ -1881,16 +1881,16 @@ void UIGameMenuDialog::FUN_14193b320(GameEventVariable*)
 // @0x14193b360
 void UIGameMenuDialog::UpdateQuestMenu()
 {
+    if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xa8))
+        return;
+    if (((MS2Ptr<AScript>*)(void*)(&m_30))->IsNull())
+        return;
 
 #ifdef MS2_GMS2
     MS2Ptr<CFieldData> spField = CFieldData::FindField(((WorldService*)(WorldService::GetInstance()))->GetFieldId(), false);
     if (spField.get() && spField->IsSurvivalField())
         return;
 #endif  // MS2_GMS2
-    if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xa8))
-        return;
-    if (((MS2Ptr<AScript>*)(void*)(&m_30))->IsNull())
-        return;
     ATL::CAtlArray<int> arrQuests;
     ((class CQuestManager*)(class Unk_GmQuestHolder*)(((class Unk_GmQuestHolder*)FUN_140764020())))->FUN_1416d0920(reinterpret_cast<ATL::CAtlArray<unsigned>&>(arrQuests));
     int bNew = 0;
@@ -2397,7 +2397,11 @@ void UIGameMenuDialog::ToggleSurvivalDialog()
     }
     if (!TSingleton<CSurvivalTable>::GetInstance()->IsOpen()) {
         SurvivalOpenTime time = TSingleton<CSurvivalTable>::GetInstance()->GetOpenTime();
+#ifndef MS2_GMS2
         if (time.m_tStart == CMsTime(0) || time.m_tEnd == CMsTime(0)) {
+#else   // MS2_GMS2
+        if (time.m_tStart == 0 || time.m_tEnd == 0) {
+#endif  // !MS2_GMS2
             ShowSystemNotice(GetStringCommonByKey(L"s_maple_survival_game_menu_no_next_period"), 1, 1);
             return;
         }
@@ -2408,8 +2412,15 @@ void UIGameMenuDialog::ToggleSurvivalDialog()
                                        tEnd.GetYear(), tEnd.GetMonth(), tEnd.GetDay(), tEnd.GetHour(), tEnd.GetMinute(), tEnd.GetSecond()), 1, 1);
         return;
     }
+#ifndef MS2_GMS2
     TSingleton<CUIService>::GetInstance()->OpenDialog(
         (eUIClassID)(((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xb0) ? 0x4f7a : 0x4f6c));
+#else   // MS2_GMS2
+    if (((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0xb0))
+        TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4f7a);
+    else
+        TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4f6c);
+#endif  // !MS2_GMS2
 }
 
 // @gms 0x140d4dc50 ?ToggleCashMarketDialog@UIGameMenuDialog@@QEAAXXZ
@@ -2663,30 +2674,41 @@ int UIGameMenuDialog::FUN_14193e940(int nField)
     return 0;
 }
 
+#ifdef MS2_GMS2
+// The home map of the player; the global client asks this again for each of the four windows.
+static __forceinline bool IsOwnHome(efd::SmartPointer<CubeMapInformationService>& grid)
+{
+    CubeMapInformationService* pGrid = grid.operator->();
+    return pGrid->FUN_1410d2f10() != 0 && pGrid->FUN_1410c3180() == DAT_143ab2820;
+}
+#endif  // MS2_GMS2
+
 // @0x14193e9c0
 bool UIGameMenuDialog::FUN_14193e9c0()
 {
     efd::SmartPointer<CubeMapInformationService> grid(egf::g_bapiContext.GetSystemServiceAs<CubeMapInformationService>());
     if ((grid == (CubeMapInformationService*)0) != 0)
         return false;
+#ifndef MS2_GMS2
     bool bField = ((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410d2f10() != 0 && ((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3180() == DAT_143ab2820;
+#endif  // !MS2_GMS2
     void* pDlg1;
-    if (((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3650() == 0 && bField && (pDlg1 = ((void*)GetHomeInfoDialog(0x4ed8))) != 0) {
+    if (((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3650() == 0 && bField /*GMS2 IsOwnHome(grid)*/ && (pDlg1 = ((void*)GetHomeInfoDialog(0x4ed8))) != 0) {
         ((class UIHomeInfoDialog*)(void*)(pDlg1))->FUN_1412c7600();
         return true;
     }
     void* pDlg2;
-    if (((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3600(1) != 0 && bField && (pDlg2 = ((void*)GetHomeMenuDialog(0x4f7c))) != 0) {
+    if (((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3600(1) != 0 && bField /*GMS2 IsOwnHome(grid)*/ && (pDlg2 = ((void*)GetHomeMenuDialog(0x4f7c))) != 0) {
         ((class UIHomeMenuDialog*)(void*)(pDlg2))->ToggleDesignMode();
         return true;
     }
     void* pDlg3;
-    if (((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3600(3) != 0 && bField && (pDlg3 = ((void*)GetHomeMenuDialog(0x4f7c))) != 0) {
+    if (((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3600(3) != 0 && bField /*GMS2 IsOwnHome(grid)*/ && (pDlg3 = ((void*)GetHomeMenuDialog(0x4f7c))) != 0) {
         ((class UIHomeMenuDialog*)(void*)(pDlg3))->ToggleBlueprintMode();
         return true;
     }
     void* pDlg4;
-    if (((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3600(2) != 0 && bField && (pDlg4 = ((void*)GetHomeInfoDialog(0x4ed8))) != 0) {
+    if (((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3600(2) != 0 && bField /*GMS2 IsOwnHome(grid)*/ && (pDlg4 = ((void*)GetHomeInfoDialog(0x4ed8))) != 0) {
         ((class UIHomeInfoDialog*)(void*)(pDlg4))->FUN_1412c7600();
         return true;
     }

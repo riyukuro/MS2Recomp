@@ -3566,8 +3566,6 @@ tanf	14168c51e
 ?s_nullrep@Unk_TiXmlDocumentText@@2_JA	14210dc60
 ?gms2_g_142042670@@3V?$CAtlMap@HHV?$CElementTraits@H@ATL@@V12@@ATL@@A	142042670
 ?FindStatByName@@YAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	14047a850
-?GetOptionOrder@Unk_OptionOrderOwner@@QEAA?AV?$MS2Ptr@VUnk_OptionOrder@@@@XZ	14038a990
-?GetOrder@Unk_OptionOrder@@QEAAHHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	1403b2e40
 ?gms2_GetOptionLevel@@YAHHH@Z	14024a1a0
 ?gms2_GetOptionLevel@@YAGHH@Z	14024a1a0
 ?RemoveAll@?$CAtlMap@HV?$MS2Ptr@VStatOption@@@@UUnk_EnchantKeyTraits@@V?$CElementTraits@V?$MS2Ptr@VStatOption@@@@@ATL@@@ATL@@QEAAXXZ	1401caa90

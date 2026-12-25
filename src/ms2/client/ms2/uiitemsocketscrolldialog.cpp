@@ -556,8 +556,12 @@ void UIItemSocketScrollDialog::FUN_140f672a0(CInPacket& packet)
     if (spItem == 0)
         return;
     CStringW strMessage = FUN_14028dfa0<unsigned int>(L"s_itemsocket_scroll_complete_use", one.m_nByte);
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x11, strMessage, 0, L"");
     if (box.get() != 0)
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x10, strMessage, 0, L""))
+#endif  // !MS2_GMS2
     {
         box->FUN_141a024a0(0);
         box->SetItemEntry(MS2Ptr<CItem>(spItem), spItem->FUN_140527b10(), 1, 0, -1, -1, 1);

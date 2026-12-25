@@ -51,6 +51,10 @@ CString Unk_ReadString(class Unk_XmlNode*, char const*, CString);   // C3: was F
 CLogString* GetLogString();                                                                // the log singleton
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140177de0 (CAtlArray<int>), FUN_1401782a0 (std::vector<unsigned>)
+
+#ifdef MS2_GMS2
+template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim);
+#endif  // MS2_GMS2
 void Unk_ParseExtra(CString strBody, CConditionDict* pDict);                                // "k=v,k=v" into a dictionary
 int FUN_140718170(const CString& str);
 unsigned int ParseUInt(const CString& str);
@@ -235,7 +239,7 @@ __int64 ParseInt64(const CString& str)
 
 
 // @0x1402a5040
-static void ParseInt64ListImpl(CString& str, ATL::CAtlArray<__int64>& rOut, const char* pszSep)
+static /*GMS2 extern*/ void ParseInt64ListImpl(CString& str, ATL::CAtlArray<__int64>& rOut, const char* pszSep)
 {
     int iStart = 0;
     CString strToken = str.Tokenize(pszSep, iStart);
@@ -927,7 +931,7 @@ MS2_REPLACE_METHOD(0x1402a9540, CQuestConditionCheckerUserFind, CheckJobId, 75, 
 bool CQuestConditionCheckerUserFind::CheckLevel(const CString& strValue, ConditionUserFindContext* pContext)
 {
     ATL::CAtlArray<int> range;
-    XmlSplit(strValue, range, " ");
+    XmlSplit /*GMS2 XmlSplitImpl*/(strValue, range, " ");
     if (range.GetCount() != 2)
     {
         MS2_ASSERT_AT(0x5c, 0);

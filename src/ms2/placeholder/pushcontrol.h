@@ -15,7 +15,7 @@ class CPushControl : public CHitControl
 public:
     CPushControl();                                                 // 0x1413fca60
     virtual ~CPushControl();                                        // 0x1413fcad0
-    virtual bool vfunc_1(GameObject* pActor, double dTime);         // 0x1413fcb30
+    virtual bool /*GMS2 void*/ vfunc_1(GameObject* pActor, double dTime);         // 0x1413fcb30
     float Update(double dTime);                              // advance the push clock, returns this frame's distance
     void Reset();                                           // reset (stopped, no distance calculator)
     void SetCurve(int nCurve);                                 // set the distance calculator (FUN_14028e960)

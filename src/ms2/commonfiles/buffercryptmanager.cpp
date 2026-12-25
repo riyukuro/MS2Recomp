@@ -255,9 +255,9 @@ CBufferCryptManager::CBufferCryptManager()
 {
     // The digit table is filled out of order (and m_crypters[0] stays empty: the digit 0 crypts nothing).
     m_crypters[0] = 0;
-    m_crypters[3] = &m_tableCrypter;
-    m_crypters[1] = &m_rearrangeCrypter;
-    m_crypters[2] = &m_xorCrypter;
+    m_crypters[3 /*GMS2 1*/] = &m_tableCrypter;
+    m_crypters[1 /*GMS2 2*/] = &m_rearrangeCrypter;
+    m_crypters[2 /*GMS2 3*/] = &m_xorCrypter;
     for (int i = 1; i <= 3; ++i)
         m_crypters[i]->Init();
 }

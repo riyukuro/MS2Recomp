@@ -33,7 +33,7 @@ struct Hill
     float m_fFootScale;                                     // +0x20 width of the foot, 1 = as the top
     int m_eEase;                                            // +0x24
 };
-MS2_CHECK_SIZE(Hill, 0x28);
+MS2_GMS2_CHECK_SIZE(Hill, 0x28);
 
 struct Ellipsoid
 {
@@ -46,7 +46,7 @@ struct Ellipsoid
         return dx * dx / m_radiusSq.x + dy * dy / m_radiusSq.y + dz * dz / m_radiusSq.z;
     }
 };
-MS2_CHECK_SIZE(Ellipsoid, 0x18);
+MS2_GMS2_CHECK_SIZE(Ellipsoid, 0x18);
 
 // Spots of a second kind of ground: a random cell and a strength.
 struct GroundSpots
@@ -371,32 +371,14 @@ using namespace MapGenHelpers;
 
 // ---- settings ----
 
-bool GetMapGenParam(MapGenParams& params, const CStringA& strName, unsigned& nOut)
-{
-    ATL::CAtlStringA strValue;
-    if (!params.Lookup((const char*)strName, strValue))
-        return false;
-    nOut = ParseUInt(CStringA(strValue));
-    return true;
-}
-
-bool GetMapGenParam(MapGenParams& params, const CStringA& strName, float& fOut)
-{
-    ATL::CAtlStringA strValue;
-    if (!params.Lookup((const char*)strName, strValue))
-        return false;
-    fOut = FUN_140718450(CStringA(strValue));
-    return true;
-}
-
 // @gms 0x140b01710 ?Pick@MapGenRange@@QEBAMXZ
 float MapGenRange::Pick() const
 {
     return (m_fMax - m_fMin) * Rand01() + m_fMin;
 }
 
-// @gms 0x140b01750 ??0MapGenRange@@QEAA@AEAV?$CAtlMap@V?$CStringT@DV?$StrTraitATL@DV?$ChTraitsCRT@D@ATL@@@ATL@@@ATL@@V12@V?$CElementTraits@V?$CStringT@DV?$StrTraitATL@DV?$ChTraitsCRT@D@ATL@@@ATL@@@ATL@@@2@V32@@ATL@@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@2@M@Z
-MapGenRange::MapGenRange(MapGenParams& params, CStringA strName, float fDefault)
+// @gms 0x140b01750 ??0MapGenRange@@QEAA@AEAV?$CAtlMap@V?$CStringT@DV?$StrTraitATL@DV?$ChTraitsCRT@D@ATL@@@ATL@@@ATL@@V12@V?$CElementTraits@V?$CStringT@DV?$StrTraitATL@DV?$ChTraitsCRT@D@ATL@@@ATL@@@ATL@@@2@V32@@ATL@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@2@M@Z
+MapGenRange::MapGenRange(MapGenParams& params, const CStringA& strName, float fDefault)
 {
     ATL::CAtlStringA strValue;
     if (!params.Lookup((const char*)strName, strValue))
@@ -419,7 +401,7 @@ MapGenRange::MapGenRange(MapGenParams& params, CStringA strName, float fDefault)
 // ---- MapPainter ----
 
 // @gms 0x140b026e0 ??0MapPainter@@QEAA@XZ
-MapPainter::MapPainter() : m_n20(0)
+MapPainter::MapPainter()
 {
     ResetBlocks();
 }

@@ -1650,11 +1650,22 @@ void PCBase::SetTargetYaw(float fAngle)
 // @0x14166d8e0
 void PCBase::FUN_14166d8e0(efd::Point3 kTilt)
 {
+#ifndef MS2_GMS2
     vfunc_22(kTilt);
     UpdateTargetYawFromLook();
     NiPoint3 kRot = vfunc_20();
     kRot.z = GetTargetYaw();
     SetRotationAndTargetYaw(kRot);
+#else   // MS2_GMS2
+    // turns to the given direction itself, a zero direction too
+    vfunc_22(kTilt);
+    efd::Point3 kA;
+    efd::Point3 kB;
+    vfunc_67(&kA, &kB);
+    NiPoint3 kRot = vfunc_20();
+    kRot.z = UpdateTargetYaw(kTilt, kB);
+    vfunc_21(static_cast<efd::Point3&>(kRot));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14166d8e0, PCBase, FUN_14166d8e0, 132, 0x81D98B51);
 
@@ -3754,6 +3765,10 @@ void PCBase::vfunc_121(MS2Ptr<RideOffAction> spAction)
     if (pBody != 0) {
         efd::SmartPointer<egf::Entity> spEntity(((Unk_PCBaseEntity*)(((((GameObjectController*)(Unk_PCBaseBody*)(pBody))->GetHitReport())))->GetEntity()));
         if (spEntity != 0) {
+
+#ifdef MS2_GMS2
+            GetPhysicsBody()->GetHitReport()->SetEntityID(spEntity->GetEntityID());
+#endif  // MS2_GMS2
             (((GetPhysicsBody()->GetHitReport())))->SetEntity((Unk_Entity*)(egf::Entity*)(spEntity));
             MS2Ptr<Unk_WsB_Marker> spObj = WorldService::GetInstance()->FindMarkerByEntity(spEntity);
             if (reinterpret_cast<MS2Ptr<Unk_RideeFieldObj>&>(spObj).get()) {
@@ -4148,6 +4163,7 @@ void PCBase::vfunc_53(float f)
     FUN_14166f940();
     m_spStateMgr->Update(f);
     m_colorBoost.UpdateBoosts(GetEntityID());
+#ifndef MS2_GMS2
     bool bMoved = false;
     efd::SmartPointer<Ridee> spRidee = GetRidee();
     if (spRidee)
@@ -4156,6 +4172,13 @@ void PCBase::vfunc_53(float f)
         bMoved = m_pushControl.vfunc_1(this, f);
     if (bMoved)
         vfunc_110();
+#else   // MS2_GMS2
+    efd::SmartPointer<Ridee> spRidee = GetRidee();   // the push tells nobody here that it moved the actor
+    if (spRidee)
+        m_pushControl.vfunc_1(spRidee, f);
+    else
+        m_pushControl.vfunc_1(this, f);
+#endif  // !MS2_GMS2
     m_unk_748.Update(f);
 }
 MS2_REPLACE_METHOD(0x141679450, PCBase, vfunc_53, 383, 0x2D2ECE5C);

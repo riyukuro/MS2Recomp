@@ -605,7 +605,7 @@
 14009fdb0	client/ms2/avatarpc.cpp	??__Es_strSkill@@YAXXZ	data	40
 14009fde0	client/ms2/avatarpc.cpp	??__Es_strStun@@YAXXZ	data	40
 14009fe10	client/ms2/avatarpc.cpp	??__Es_unk1402a9d70@@YAXXZ	data	124
-1400a0070	client/ms2/avatarpc.cpp	??__E?ms_ClassInfo@AvatarPet@@2VClassInfo@efd@@B@@YAXXZ	data	14
+1400a0070	client/ms2/avatarpc.cpp	??__E?ms_ClassInfo@AvatarRidee@@2VClassInfo@efd@@B@@YAXXZ	data	14
 1400a0080	client/ms2/avatarpc.cpp	??__Es_strSortTypeNamesPet@@YAXXZ	data	176
 1400a0130	client/ms2/avatarpc.cpp	??__Es_strSkillPet@@YAXXZ	data	40
 1400a0160	client/ms2/avatarpc.cpp	??__Es_strStunPet@@YAXXZ	data	40
@@ -2170,7 +2170,7 @@
 1400c9530	client/ms2/decoeditservice.cpp	??__Es_strStun@@YAXXZ	data	40
 1400c9560	client/ms2/decoeditservice.cpp	??__Es_cat@@YAXXZ	data	74
 1400c95b0	client/ms2/decoeditservice.cpp	??__Es_unk1402a9d70@@YAXXZ	data	124
-1400c9630	client/ms2/decoeditservice.cpp	??__E?ms_ClassInfo@DecoEditService@@2VClassInfo@efd@@B@@YAXXZ	data	14
+1400c9630	client/ms2/decoeditservice.cpp	??__E?ms_ClassInfo@DecoItem@@2VClassInfo@efd@@B@@YAXXZ	data	14
 1400c9640	client/ms2/decoeditservice.cpp	??__Es_aSortNames2@@YAXXZ	data	176
 1400c96f0	client/ms2/decoeditservice.cpp	??__Es_strSkill2@@YAXXZ	data	40
 1400c9720	client/ms2/decoeditservice.cpp	??__Es_strStun2@@YAXXZ	data	40
@@ -2291,7 +2291,7 @@
 1400cbb00	client/ms2/fittingdollslot_1.cpp	??__Es_strSkill@@YAXXZ	data	40
 1400cbb30	client/ms2/fittingdollslot_1.cpp	??__Es_strStun@@YAXXZ	data	40
 1400cbb60	client/ms2/fittingdollslot_1.cpp	??__Es_unk1402a9d70@@YAXXZ	data	124
-1400cbbe0	client/ms2/fittingdollslot_1.cpp	??__E?ms_ClassInfo@FittingDollPC@@2VClassInfo@efd@@B@@YAXXZ	data	14
+1400cbbe0	client/ms2/fittingdollslot_2.cpp	??__E?ms_ClassInfo@FittingDollSlot@@2VClassInfo@efd@@B@@YAXXZ	data	14
 1400cbbf0	client/ms2/fittingdollslot_2.cpp	??__Es_strDestroyDollItem@@YAXXZ	data	40
 1400cbc20	client/ms2/fittingdollslot_2.cpp	??__Es_strSortTypeNames@@YAXXZ	data	176
 1400cbcd0	client/ms2/fittingdollslot_2.cpp	??__Es_strSkill@@YAXXZ	data	40

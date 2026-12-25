@@ -37,3 +37,46 @@
 1406a1e00	140c76c30	slot 81: vfunc_77, the text 0
 1406ef540	140cf7a60	ParseGameMenuFilter: event id, event type, attend gift, cash attend
 1412e5050	1422e2b60	ASIndexEvent::GetData, called by the tab change of the inventory; the image has no itemData text
+140972b80	1411f4950	the calls of the exact functions go there
+14034b370	0	CAtlMap destructor of another type; the calls of it go to 1401c5460
+1401c5690	1405b7f60	the calls of the exact functions go there
+1404b4bc0	0	Add of another type; the calls of it go to 14031f9a0
+1406baba0	140caa220	the calls of the exact functions go there
+1406fe200	0	_Tree destructor of another type; the calls of it go to 1401c9920
+1408c6800	0	clear of another type; the calls of it go to 1408c68b0
+140945f10	14110bc60	the calls of the exact functions go there
+1401e0230	1416e2d20	the calls of the exact functions go there
+1401d5290	1402e4c70	the calls of the exact functions go there
+1403d98d0	14067b770	LuaPrintError: empty in the image
+1412cc5f0	1422b6e90	the calls of the exact functions go there
+1403bfef0	140652030	language number to code, called by the login and the language option
+1403ef700	1406acc80	RemoveAll of the premium products, the node removal expanded; the color palettes call 1401caa90
+1401ded70	1401acfd0	the calls of the exact functions go there
+1403d98c0	14067b740	LuaPrintInfo: empty in the image, registered as print
+1403d98e0	14067b7a0	LuaPrintWarn: empty in the image, registered as printWarn
+140322430	0	copy constructor of a vector with another element type; the vector<int> one is 140321840
+14035ca30	0	RemoveAll with text keys; the one of the equip slots is 1401caa90
+14062e4f0	140bc6da0	gets an ASGaugeControl: calls its constructor 140523f50
+14062e5d0	0	the same for another control class
+1409494e0	141127d50	operator[] of the map with sets inside, called from 140927260 and 140927800
+1401d4730	1402f60a0	the calls of the exact functions go there
+1401d7510	140310ba0	the calls of the exact functions go there
+140321840	14050bb10	copy constructor of vector<int>: nine calls of the exact functions go there
+1401caa90	140a6c250	RemoveAll of the equip slots: the calls of the exact functions go there
+140419f30	140719730	bool to text, called by the exact functions
+140943800	1410f8a80	_Insert_hint of the map with maps of sets inside: node size 0x38, called from 1409494e0
+140967010	0	not the destructor of Font: another vtable
+1406e46d0	0	not FontResource::GetKey: copies another type
+14102e050	0	CreateFragment0 of another library
+141020bf0	0	CreateFragment7 of another library
+141021690	0	CreateFragment9 of another library
+141051b80	0	CreateFragment32 of another library
+1401ef9a0	14061aad0	destructor of CRBTree<unsigned, CStringA>: the import slot is the one of the narrow string
+140af50c0	141468d80	destructor of CMagicData: a narrow string at +0x30
+140c5a4d0	1417b69b0	clear of the tag map of CSoundService
+1404d4780	1405f9130	list constructor with nodes of 0x28 bytes
+1408f6aa0	0	destructor of vector<map<uchar, uchar>>
+1408f6be0	0	destructor of vector<vector<uchar>>
+1408f6570	0	destructor of map<uchar, uchar>
+1408f6d70	1410682d0	destructor of MergeInfo
+1408f2de0	0	copy constructor of the tree of map<uchar, uchar>

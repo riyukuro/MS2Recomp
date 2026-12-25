@@ -12,6 +12,12 @@
 #include <NiCodeBlock.h>
 #include "ms2/client/ms2/material/ms2materialnodelibrary.h"
 
+#ifdef MS2_GMS2
+// ms2materialnodelibrary.cpp has static functions with the same names at other addresses.
+#define CreateFragment0 CreateUIFragment0
+#define CreateFragment3 CreateUIFragment3
+#endif  // MS2_GMS2
+
 //--------------------------------------------------------------------------------------------------
 // @0x142777210
 EE_NOINLINE static void CreateFragment0(NiMaterialNodeLibrary* pkLib)

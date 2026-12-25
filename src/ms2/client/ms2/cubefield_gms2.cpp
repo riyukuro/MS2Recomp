@@ -18,8 +18,13 @@ bool CubeCell::operator<(const CubeCell& other) const
 }
 
 // @gms 0x140919d30 ??0CubeField@@QEAA@XZ
-CubeField::CubeField() : m_fWidth(0), m_fHeight(0), m_nCountXY(0), m_nCountZ(0), m_pCells(NULL)
+CubeField::CubeField()
 {
+    m_fWidth = 0;
+    m_fHeight = 0;
+    m_nCountXY = 0;
+    m_nCountZ = 0;
+    m_pCells = NULL;
 }
 
 // @gms 0x140919d90 ??1CubeField@@UEAA@XZ

@@ -421,6 +421,7 @@ public:
     unsigned __int64 GetCooldownKey();                      // cooldown group << 32 | id
     unsigned GetCooldownGroupId();
     bool FUN_1407e9d70();
+    bool FUN_1407e9de0();                                   // a passive skill
     int GetState() { return m_basic.m_kinds.m_nState; }                     // the actor state of the skill
     const CString& GetEmotion() { return m_basic.m_kinds.m_strEmotion; }
     int GetEmotionType() { return m_basic.m_kinds.m_nEmotionType; }

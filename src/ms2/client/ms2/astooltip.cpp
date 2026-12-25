@@ -950,6 +950,10 @@ bool gms2_FormatPetSpecialRow(CStringW& strOut, MS2Ptr<CItem> spItem, int nStat,
     return true;
 }
 
+// An option value scaled by a factor; the small addend keeps a product that is a whole number from falling below it.
+__forceinline float gms2_ScaleOption(float fValue, float fFactor) { return (float)(fValue * fFactor + 0.000001); }
+__forceinline __int64 gms2_ScaleOption(__int64 nValue, float fFactor) { return (__int64)((double)nValue * fFactor + 0.000001); }
+
 // The option rows of one option kind: the text the three users below have in common (each has it inline in the image).
 // Kind 1 is the item's representative option: it goes to the top of the constant rows, and kind 0 leaves it out.
 // The constant options of a pet (kind 0) grow with its level by floor(value * constantOptionFactor) for each level; the second row
@@ -1000,7 +1004,7 @@ __forceinline void AppendOptionRows(CStringW& strKind, const ItemPtr& spItem, CI
                     if (spStat->HasRate())
                     {
                         float fValue = spStat->GetRate();
-                        float fStep = (float)floor(fValue * pPet->m_fConstantOptionFactor + 0.000001);
+                        float fStep = floor(gms2_ScaleOption(fValue, pPet->m_fConstantOptionFactor));
                         float fMax = fValue + fStep * (float)(int)(*GetClientConstants()->PetMaxLevel.Get() - 1);
                         strValue = FUN_140631720(nStat, fValue + fStep * (float)(spItem->GetPetLevel() - 1), true);
                         strBase = FormatRatePercent(spStat->GetRate());
@@ -1010,7 +1014,7 @@ __forceinline void AppendOptionRows(CStringW& strKind, const ItemPtr& spItem, CI
                     else if (spStat->HasValue())
                     {
                         __int64 nValue = spStat->GetValue();
-                        float fStep = (float)floor((double)nValue * pPet->m_fConstantOptionFactor + 0.000001);
+                        float fStep = (float)floor((double)gms2_ScaleOption(nValue, pPet->m_fConstantOptionFactor));
                         __int64 nMax = (__int64)((float)nValue + fStep * (float)(int)(*GetClientConstants()->PetMaxLevel.Get() - 1));
                         nValue = (__int64)((float)nValue + fStep * (float)(spItem->GetPetLevel() - 1));
                         strValue = FUN_140631720(nStat, (float)nValue, false);
@@ -1071,7 +1075,7 @@ __forceinline void AppendOptionRows(CStringW& strKind, const ItemPtr& spItem, CI
             if (spSpecial->HasRate())
             {
                 float fValue = spSpecial->GetRate();
-                float fStep = (float)floor(fValue * pPet->m_fConstantOptionFactor + 0.000001);
+                float fStep = floor(gms2_ScaleOption(fValue, pPet->m_fConstantOptionFactor));
                 float fMax = fValue + fStep * (float)(int)(*GetClientConstants()->PetMaxLevel.Get() - 1);
                 strValue = gms2_FormatSpecial(eSpecial, fValue + fStep * (float)(spItem->GetPetLevel() - 1), true, spItem->GetData());
                 strBase = FormatRatePercent(spSpecial->GetRate());
@@ -1081,7 +1085,7 @@ __forceinline void AppendOptionRows(CStringW& strKind, const ItemPtr& spItem, CI
             else if (spSpecial->HasValue())
             {
                 float fValue = spSpecial->GetValue();
-                float fStep = (float)floor(fValue * pPet->m_fConstantOptionFactor + 0.000001);
+                float fStep = floor(gms2_ScaleOption(fValue, pPet->m_fConstantOptionFactor));
                 float fMax = fValue + fStep * (float)(int)(*GetClientConstants()->PetMaxLevel.Get() - 1);
                 strValue = gms2_FormatSpecial(eSpecial, fValue + fStep * (float)(spItem->GetPetLevel() - 1), false, spItem->GetData());
                 strBase = StringFormat(L"{0:0.1f}", spSpecial->GetRate());     // the rate, not the value: as in the image
@@ -1273,8 +1277,12 @@ void ASTooltip::SetMaidInfo(CItem* pItem)
     row.SetIntMember("type", 0);
     row.SetWStringMember("text", strText);
     FUN_1409adbe0("statDescription", Scaleform::GFx::Value(row.GetValue()));
+#ifndef MS2_GMS2
     MS2Ptr<CMaid> spMaid = CUserMaidManager::GetInstance()->GetMaid(pItem->GetItemUid());
     if (spMaid.get() != 0)
+#else   // MS2_GMS2
+    if (MS2Ptr<CMaid> spMaid = CUserMaidManager::GetInstance()->GetMaid(pItem->GetItemUid()))
+#endif  // !MS2_GMS2
     {
     CStringW strName = spMaid->FUN_1409eeda0().IsEmpty() ? ((CStringTable*)(Unk_CommandStrings*)(((struct Unk_CommandStrings*)TSingleton<CStringTable>::GetInstance())))->FUN_141811980(1, pItem->GetItemId()) : spMaid->FUN_1409eeda0();
     FUN_1409dbbc0(strName);
@@ -3633,55 +3641,58 @@ void ASTooltip::FUN_1409d26d0(CItem* pItem)
             return;
         }
     }
-    int nStat = pItem->GetData()->property.representOption;
-    if (nStat < 0x23)
+    else
     {
-        float fMinRate = pItem->GetStatus()->GetStatRate(nStat, 0, 0);
-        float fMaxRate = pItem->GetStatus()->GetStatRate(nStat, 0, 0);
-        __int64 nMin = pItem->GetStatus()->GetStatValue(nStat, 0, 0);
-        __int64 nMax = pItem->GetStatus()->GetStatValue(nStat, 0, 0);
-        if (nStat == 0x1b || nStat == 0x1c)
+        int nStat = pItem->GetData()->property.representOption;
+        if (nStat < 0x23)
         {
-            nMin = pItem->GetStatus()->GetStatValue(0x1b, 0, 0);
-            nMax = pItem->GetStatus()->GetStatValue(0x1c, 0, 0);
-            float fMin = pItem->GetStatus()->GetStatRate(0x1b, 2, 0) + pItem->GetStatus()->GetStatRate(0x1b, 1, 0);
-            float fMax = pItem->GetStatus()->GetStatRate(0x1c, 2, 0) + pItem->GetStatus()->GetStatRate(0x1c, 1, 0);
-            nMin = (__int64)((fMin + 1.0f) * (double)nMin + 0.000001);
-            nMax = (__int64)((fMax + 1.0f) * (double)nMax + 0.000001);
+            float fMinRate = pItem->GetStatus()->GetStatRate(nStat, 0, 0);
+            float fMaxRate = pItem->GetStatus()->GetStatRate(nStat, 0, 0);
+            __int64 nMin = pItem->GetStatus()->GetStatValue(nStat, 0, 0);
+            __int64 nMax = pItem->GetStatus()->GetStatValue(nStat, 0, 0);
+            if (nStat == 0x1b || nStat == 0x1c)
+            {
+                nMin = pItem->GetStatus()->GetStatValue(0x1b, 0, 0);
+                nMax = pItem->GetStatus()->GetStatValue(0x1c, 0, 0);
+                float fMin = pItem->GetStatus()->GetStatRate(0x1b, 2, 0) + pItem->GetStatus()->GetStatRate(0x1b, 1, 0);
+                float fMax = pItem->GetStatus()->GetStatRate(0x1c, 2, 0) + pItem->GetStatus()->GetStatRate(0x1c, 1, 0);
+                nMin = (__int64)((fMin + 1.0f) * (double)nMin + 0.000001);
+                nMax = (__int64)((fMax + 1.0f) * (double)nMax + 0.000001);
+            }
+            else if (nStat == 0x14)
+            {
+                float fMin = pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+                float fMax = pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+                nMin = (__int64)((fMin + 1.0f) * (double)nMin + 0.000001);
+                nMax = (__int64)((fMax + 1.0f) * (double)nMax + 0.000001);
+            }
+            else
+            {
+                fMinRate += pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+                fMaxRate += pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
+            }
+            if (fMinRate != 0.0f || fMaxRate != 0.0f)
+            {
+                ASObj obj(2);
+                obj.SetIntMember("type", 2);
+                obj.SetWStringMember("title", GetStatCommonText(nStat));
+                obj.SetIntMember("extraup", 0);
+                obj.SetWStringMember("min", FormatRatePercent(fMinRate));
+                obj.SetWStringMember("max", FormatRatePercent(fMaxRate));
+                FUN_1409adbe0("statDescription", obj.GetValue());
+            }
+            else if (nMin != 0 || nMax != 0)
+            {
+                ASObj obj(2);
+                obj.SetIntMember("type", 2);
+                obj.SetWStringMember("title", GetStatCommonText(nStat));
+                obj.SetIntMember("extraup", 0);
+                obj.SetWStringMember("min", FormatInt((int)nMin));
+                obj.SetWStringMember("max", FormatInt((int)nMax));
+                FUN_1409adbe0("statDescription", obj.GetValue());
+            }
+            return;
         }
-        else if (nStat == 0x14)
-        {
-            float fMin = pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
-            float fMax = pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
-            nMin = (__int64)((fMin + 1.0f) * (double)nMin + 0.000001);
-            nMax = (__int64)((fMax + 1.0f) * (double)nMax + 0.000001);
-        }
-        else
-        {
-            fMinRate += pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
-            fMaxRate += pItem->GetStatus()->GetStatRate(nStat, 2, 0) + pItem->GetStatus()->GetStatRate(nStat, 1, 0);
-        }
-        if (fMinRate != 0.0f || fMaxRate != 0.0f)
-        {
-            ASObj obj(2);
-            obj.SetIntMember("type", 2);
-            obj.SetWStringMember("title", GetStatCommonText(nStat));
-            obj.SetIntMember("extraup", 0);
-            obj.SetWStringMember("min", FormatRatePercent(fMinRate));
-            obj.SetWStringMember("max", FormatRatePercent(fMaxRate));
-            FUN_1409adbe0("statDescription", obj.GetValue());
-        }
-        else if (nMin != 0 || nMax != 0)
-        {
-            ASObj obj(2);
-            obj.SetIntMember("type", 2);
-            obj.SetWStringMember("title", GetStatCommonText(nStat));
-            obj.SetIntMember("extraup", 0);
-            obj.SetWStringMember("min", FormatInt((int)nMin));
-            obj.SetWStringMember("max", FormatInt((int)nMax));
-            FUN_1409adbe0("statDescription", obj.GetValue());
-        }
-        return;
     }
     if (reinterpret_cast<Unk_GmsItem*>(pItem)->F_140337da0())
     {

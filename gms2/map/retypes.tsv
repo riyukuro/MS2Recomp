@@ -46,8 +46,6 @@
 ?FUN_14053d550@CItemData@@QEAA_NXZ	H	3 call sites of the image test eax, none al
 ?HasFunction@CItemData@@QEAA_NXZ	H	3 call sites of the image test eax, none al
 ?IsGroupSalableAndUnowned@CubeMapInformationService@@QEAA_NH@Z	H	2 call sites of the image test eax, none al
-?CanExchange@UIItemExchangeScrollDialog@@QEAA_NI@Z	H	2 call sites of the image test eax, none al
-?FUN_140768040@@YA_NI@Z	H	2 call sites of the image test eax, none al
 ?IsGachaCoinItem@CItemData@@QEAA_NXZ	H	2 call sites of the image test eax, none al
 ?IsPieceItem@CItemData@@QEAA_NXZ	H	2 call sites of the image test eax, none al
 ?IsBeautyItem@CItemData@@QEAA_NXZ	H	2 call sites of the image test eax, none al

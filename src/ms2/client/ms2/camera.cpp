@@ -341,7 +341,11 @@ public:
     class Unk_XmlNode* NextSibling(char const*);
 };
 
+#ifndef MS2_GMS2
 CameraMgr* TSingleton<CameraMgr>::s_instance;
+#else   // MS2_GMS2
+__declspec(selectany) CameraMgr* TSingleton<CameraMgr>::s_instance = 0;   // other units hold the copy of the class template
+#endif  // !MS2_GMS2
 
 // @0x140af7fd0
 inline egf::EntityID Camera::GetEntityID()

@@ -206,7 +206,11 @@ int IsJobSoundDisabled(Unk_SoundFlag* pFlag);                        // nonzero:
 int FUN_141793500(CString strEvent);
 
 // The job codes of the "Job<n>" attributes of a trigger voice (index 0 unused).
+#ifndef MS2_GMS2
 extern const unsigned DAT_142f67fe8;   // table of 12 job codes (1, 10, 20 ... 110)
+#else   // MS2_GMS2
+extern const unsigned DAT_142f67fe8[12];
+#endif  // !MS2_GMS2
 
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's singleton and init flag (symbols-manual.tsv)
 bool SoundPropertyMgr::s_bInit;
@@ -392,7 +396,11 @@ void TriggerVoiceProperty::Load(TiXmlElement* pElem)
         }
         for (unsigned __int64 i = 1; i < 12; i++)
         {
+#ifndef MS2_GMS2
             int nJob = (&DAT_142f67fe8)[i];
+#else   // MS2_GMS2
+            int nJob = DAT_142f67fe8[i];
+#endif  // !MS2_GMS2
             CString strKey;
             strKey.Format("Job%d", nJob);
             CString strNames;

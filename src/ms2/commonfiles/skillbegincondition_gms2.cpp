@@ -6,16 +6,13 @@
 #include "ms2/commonfiles/skillxml_gms2.h"
 #include "ms2/commonfiles/skillbegincondition_gms2.h"
 #include "ms2/commonfiles/skilloverlapcompare.h"
+#include "ms2/client/ms2/uinametag_gos.h"               // s_gosNames
+#include "ms2/placeholder/gosubstatenames.h"             // s_gosSubStateNames
 #include "ms2/fmt/format.h"
 
 // MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<CString>::RelocateElements
 // MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::GrowBuffer
 // MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::Add/1
-struct ActorStateName
-{
-    const char* m_pszName;
-    int m_nState;
-};
 
 class CLogString;
 class CLogString* GetLogString();
@@ -24,16 +21,14 @@ const CString& GetStatName(unsigned nStat);
 int FindStatByName(CString strName);
 int FindNpcRace(CString strName, int* pnRace);      // 0: no such race
 int FindMasteryType(CString strName);               // 0: no such mastery
-extern ActorStateName g_aActorStateNames[0x47];
-extern ActorStateName g_aActorSubStateNames[0x92];
 
 // The value of an actor state name, 0 for an unknown name.
-template <int N> inline int FindStateName(const ActorStateName (&aNames)[N], const CString& strName)
+template <class T, int N> inline int FindStateName(const std::pair<const char*, T> (&aNames)[N], const CString& strName)
 {
     for (int i = 0; i < static_cast<unsigned>(N); i++)
     {
-        if (strName.Compare(aNames[i].m_pszName) == 0)
-            return aNames[i].m_nState;
+        if (strName.Compare(aNames[i].first) == 0)
+            return aNames[i].second;
     }
     return 0;
 }
@@ -294,7 +289,7 @@ int skill::SubConditionTarget::Load(TiXmlElement* pElem)
     for (unsigned i = 0; i < arrState.GetCount(); i++)
     {
         CString strName(static_cast<const char*>(arrState[i]));
-        m_arrRequireState.Add(FindStateName(g_aActorStateNames, strName));
+        m_arrRequireState.Add(FindStateName(s_gosNames, strName));
     }
     ATL::CAtlArray<CString> arrSubState;
     CString strSubStates = ReadText(pElem, "requireSubStates", "");
@@ -302,7 +297,7 @@ int skill::SubConditionTarget::Load(TiXmlElement* pElem)
     for (unsigned i = 0; i < arrSubState.GetCount(); i++)
     {
         CString strName(static_cast<const char*>(arrSubState[i]));
-        m_arrRequireSubState.Add(FindStateName(g_aActorSubStateNames, strName));
+        m_arrRequireSubState.Add(FindStateName(s_gosSubStateNames, strName));
     }
     ATL::CAtlArray<CString> arrMastery;
     CString strMastery = ReadText(pElem, "requireMasteryTypes", "");
@@ -404,5 +399,13 @@ __declspec(noinline) SkillCompareSign skill::ParseCompareSign(CString str)
     if (str.Compare("GreaterEquals") == 0)
         return SkillCompareSign_GreaterEquals;
     return SkillCompareSign_Never;
+}
+
+skill::SubConditionTarget::~SubConditionTarget()
+{
+}
+
+skill::BeginCondition::~BeginCondition()
+{
 }
 #endif  // MS2_GMS2

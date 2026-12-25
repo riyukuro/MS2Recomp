@@ -18,6 +18,8 @@ public:
     virtual bool HasRate() const = 0;               // 4
     virtual void Write(COutputStream& kOut) const = 0;  // 5
     virtual void Read(CInputStream& kIn) = 0;       // 6
+    float Round(float f) const;                     // three decimals
+    float ToPercent(float f) const;
 
     int m_n18;
 };
@@ -71,7 +73,7 @@ public:
     float m_fValue;                                 // +0x24
 };
 MS2_GMS2_CHECK_SIZE(SpecialOption, 0x28);
-float OptionToPercent(float f);
+float RateToPercent(float fRate);                // commonutil.cpp
 
 // One row of the special ability table (specialability.cpp): the xml names of its item option columns.
 struct SpecialAbilityInfo
@@ -100,5 +102,4 @@ CStringW gms2_FormatSpecial(int nStat, float fValue, bool bRate, CItemData* pDat
 CStringW gms2_FormatSpecialRate(int nSaType, float fRate, CItemData* pData);     // fRate in percent
 CStringW gms2_FormatSpecialValue(int nSaType, int nValue, CItemData* pData);
 CStringW GetEnchantStatText(int nStat, MS2Ptr<StatOption> spOption, CItemStatus* pStatus);
-float RoundOption(float f);
 bool gms2_IsSpecialAbilityId(int nId);              // a used row of the special ability table

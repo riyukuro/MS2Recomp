@@ -313,7 +313,11 @@ int UIItemAutoUseOptionDialog::Slot::vfunc_18(void* p)
             FUN_140d73bc0(0xc1d, 0, 0, CStringW(L""));
             return static_cast<DragSlot*>(p)->vfunc_10();
         }
-        if (!spItem->GetData()->FUN_14053d270 /*GMS2 FUN_140343ca0*/())
+#ifndef MS2_GMS2
+        if (!spItem->GetData()->FUN_14053d270())
+#else   // MS2_GMS2
+        if (!spItem->IsRemakeSkillItem())
+#endif  // !MS2_GMS2
         {
             FUN_140d73bc0(0xc1c, 0, 0, CStringW(L""));
             return static_cast<DragSlot*>(p)->vfunc_10();
@@ -337,7 +341,11 @@ int UIItemAutoUseOptionDialog::Slot::vfunc_18(void* p)
             FUN_140d73bc0(0xc1d, 0, 0, CStringW(L""));
             return static_cast<DragSlot*>(p)->vfunc_10();
         }
-        if (!spItem->GetData()->FUN_14053d270 /*GMS2 FUN_140343ca0*/())
+#ifndef MS2_GMS2
+        if (!spItem->GetData()->FUN_14053d270())
+#else   // MS2_GMS2
+        if (!spItem->IsRemakeSkillItem())
+#endif  // !MS2_GMS2
         {
             FUN_140d73bc0(0xc1c, 0, 0, CStringW(L""));
             return static_cast<DragSlot*>(p)->vfunc_10();
@@ -614,7 +622,11 @@ void UIItemAutoUseOptionDialog::FUN_140f4fc40(int nItemId)
     MS2Ptr<CItem> spItem = reinterpret_cast<CPetManager*>(((class CPetManager*)GetPetManager())->FUN_140c8b430())->FindItemById(nItemId);
     if (spItem == 0)
         return;
-    if (!spItem->GetData()->FUN_14053d270 /*GMS2 FUN_140343ca0*/())
+#ifndef MS2_GMS2
+    if (!spItem->GetData()->FUN_14053d270())
+#else   // MS2_GMS2
+    if (!spItem->IsRemakeSkillItem())
+#endif  // !MS2_GMS2
     {
         FUN_140d73bc0(0xc1c, 0, 0, CStringW(L""));
         return;
