@@ -114,6 +114,90 @@ extern int g_nLogLevel;                                                         
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#ifdef MS2_STANDALONE
+// Not in the exe: "--ip <address>" / "--ip=<address>" and "--port <n>" / "--port=<n>", for the standalone build only.
+// They may stand anywhere among the original's arguments, which are read as if ours were not there, and they win over
+// them. An address or a port the client could not connect to ends the start with a message, in the original forms too:
+// those read any text as a port with atoi and skip an option without its value.
+static int RefuseArguments(const CString& strText)
+{
+    MessageBoxA(0, strText + "\n\nExample:\nMapleStory2.exe --ip 127.0.0.1 --port 20001", "MapleStory2",
+                MB_OK | MB_ICONERROR);
+    return 0;
+}
+
+// 1..65535, or 0 for anything else
+static int ParsePort(const CString& str)
+{
+    if (str.IsEmpty() || str.GetLength() > 5)
+        return 0;
+    int nPort = 0;
+    for (int i = 0; i < str.GetLength(); i++)
+    {
+        if (str[i] < '0' || str[i] > '9')
+            return 0;
+        nPort = nPort * 10 + (str[i] - '0');
+    }
+    return nPort <= 65535 ? nPort : 0;
+}
+
+// the loop over the arguments and the "-key" options; 0 = quit
+static int ReadArguments()
+{
+    CString strAddr;
+    CString strPort;
+    CString strBadPort;
+    int nIndex = 0;
+    for (int i = 1; i < g_nArgc; i++)
+    {
+        CString strArg(__argv[i]);
+        CString strName = strArg;
+        CString strValue;
+        int nEqual = strArg.Find('=');
+        if (nEqual >= 0)
+        {
+            strName = strArg.Left(nEqual);
+            strValue = strArg.Mid(nEqual + 1);
+        }
+        bool bAddr = strName.CompareNoCase("--ip") == 0;
+        if (bAddr || strName.CompareNoCase("--port") == 0)
+        {
+            if (nEqual < 0 && i + 1 < g_nArgc && __argv[i + 1][0] != '-')
+                strValue = __argv[++i];
+            if (strValue.IsEmpty())
+                return RefuseArguments(strName + (bAddr ? " needs an address or a host name after it."
+                                                        : " needs a port number after it."));
+            (bAddr ? strAddr : strPort) = strValue;
+            continue;
+        }
+        if (strArg == "-ip" || strArg == "-ip:" || strArg == "-port" || strArg == "-port:")
+            return RefuseArguments(strArg + " needs its value after a colon, without a space.");
+        nIndex++;
+        if (nIndex == 2 && !strArg.IsEmpty() && strArg[0] != '-' && ParsePort(strArg) == 0)
+            strBadPort = strArg;
+        FUN_1414b13f0(nIndex, strArg);
+    }
+    FUN_1414b1f10();
+
+    CString strOption;
+    if (g_args.Lookup("-port", strOption) && ParsePort(strOption) == 0)
+        strBadPort = strOption;
+    if (!strPort.IsEmpty())
+    {
+        g_nPort = ParsePort(strPort);
+        if (g_nPort == 0)
+            strBadPort = strPort;
+    }
+    if (!strBadPort.IsEmpty())
+        return RefuseArguments("\"" + strBadPort + "\" is not a port. A port is a number from 1 to 65535.");
+    if (!strAddr.IsEmpty())
+        g_strServerAddr = strAddr;
+    if (g_strServerAddr.FindOneOf(" \t:/\\") >= 0)
+        return RefuseArguments("\"" + g_strServerAddr + "\" is not an address or a host name. The port is given separately.");
+    return 1;
+}
+#endif
+
 // @0x1414b1230
 int FUN_1414b1230()
 {
@@ -132,12 +216,17 @@ int FUN_1414b1230()
     if (IsNexonPlatform() == 0)
     {
         FUN_1414b21d0();
+#ifdef MS2_STANDALONE
+        if (ReadArguments() == 0)
+            return 0;
+#else
         if (g_nArgc >= 2)
         {
             for (int j = 1; j < g_nArgc; j++)
                 FUN_1414b13f0(j, CString(__argv[j]));
         }
         FUN_1414b1f10();
+#endif
     }
     return 1;
 }

@@ -332,7 +332,7 @@ add_custom_command(OUTPUT "${OUT}/shim/shim_runtime.obj"
 set(SDK_UM "${_tp}/msvc/Windows Kits/10/Lib/${WINSDK_VERSION}/um/x64")
 set(LIBS "")
 set(SYSLIBS "")
-foreach(l kernel32 user32 ws2_32 shlwapi oleaut32 shell32 dsound dinput8)
+foreach(l kernel32 user32 ws2_32 shlwapi oleaut32 shell32 dsound dinput8 uuid)
   if(CMAKE_HOST_WIN32)
     list(APPEND SYSLIBS "${l}.lib")
   else()

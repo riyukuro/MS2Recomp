@@ -39,6 +39,9 @@ The build uses only this checkout:
   that register each function with the maintainers' hook DLL expand to nothing and the exe holds no registration
   (see `MS2_PLAIN_STANDALONE` under [Options](#options)).
 
+`MapleStory2.exe --ip <address or host name> --port <n>` starts the built client against that login server. The two
+options are our addition and are compiled only with `/DMS2_STANDALONE`; see [Running](README.md#running) in the README.
+
 The exe-reading build that the maintainers check against the original exe is described under
 [Maintainer builds](#maintainer-builds-with-the-original-exe). You do not need it.
 

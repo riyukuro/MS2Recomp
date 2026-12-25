@@ -57,11 +57,11 @@ Merged totals by area (functions in the original executable; regenerated on each
 <!-- progress:start -->
 | Area | Functions | Matched | Equivalent | Done |
 |---|---:|---:|---:|---:|
-| Game · ms2 | 176,747 | 176,600 (99.9%) | 142 (0.1%) | 100.0% |
-| Runtime & middleware | 24,765 | 24,009 (96.9%) | 639 (2.6%) | 99.5% |
+| Game · ms2 | 176,222 | 176,199 (100.0%) | 22 (0.0%) | 100.0% |
+| Runtime & middleware | 25,279 | 24,399 (96.5%) | 759 (3.0%) | 99.5% |
 | Gamebryo engine | 16,881 | 16,841 (99.8%) | 27 (0.2%) | 99.9% |
 | Game framework · egf | 13,113 | 13,101 (99.9%) | 11 (0.1%) | 100.0% |
-| Libraries | 6,731 | 6,372 (94.7%) | 22 (0.3%) | 95.0% |
+| Libraries | 6,742 | 6,383 (94.7%) | 22 (0.3%) | 95.0% |
 | Foundation | 13,065 | 13,061 (100.0%) | 4 (0.0%) | 100.0% |
 | Imports | 782 | 780 (99.7%) | 1 (0.1%) | 99.9% |
 | **Total** | **252,084** | 250,764 (99.5%) | 846 (0.3%) | 99.8% |
@@ -84,13 +84,19 @@ Link aliases: 5 left: 0 `/alternatename` lines in `data/fullexe/plain/alias.rsp`
 
 Since the last publish:
 
-- No function changed state, and the code of this build is the same. One comment in `src/ms2/placeholder/citem.h` was
-  corrected, and the Scaleform submodule has one more line, for a build against the global client. That line is behind
-  `MS2_GMS2`, which this build never defines.
-- The check of the default build at the last publish therefore still holds: from a clean checkout with the stock
-  `linux` preset and no options (3,734 steps, no unresolved symbol), into the game field. See
-  [`BUILDING.md`](BUILDING.md).
-- No new bugs that the byte-match checks can't see were fixed in this round.
+- The standalone build takes `--ip` and `--port` to pick the login server (see [Running](#running)). The original's own
+  forms work as before.
+- The progress table counted 876 functions of the middleware (CRI, Scaleform, PhysX and the C runtime) as game code, and
+  351 functions of the game's own web browser classes as part of CEF, the browser library. Both are in the right rows
+  now: Game goes from 176,747 to 176,222 functions, and its equivalent ones from 142 to 22. The totals and the state of
+  each function are the same.
+- The byte-match tool now finds a symbol that an object lists twice, first as undefined and then as defined. A full
+  recount with this fix gave the same result for every function.
+- Several Scaleform character tables and the movie decoder's tables are written as code or in the form of their standard
+  instead of raw numbers.
+- The default build was checked again with these changes: the earlier version from a clean checkout (3,734 steps), then
+  this one on top, with no unresolved symbol. The new tables were run up to the login page, with the start movie equal in
+  picture and sound; the last run into the game field was made before them. See [`BUILDING.md`](BUILDING.md).
 
 Fixed in an earlier publish. The byte-match checks can't see any of these bugs. None was seen in the client; the
 effects come from reading the code.
@@ -205,6 +211,17 @@ In a copy of the game folder, replace `x64/MapleStory2.exe` with the built `Mapl
 start the game as usual (under Wine: `wine x64/MapleStory2.exe`). If the exe calls a function no object defines, the
 runtime shim writes its name to `fullexe-trap.log` beside the exe and exits. A build with `-DMS2_SHIM_DIAGNOSTICS=ON`
 also logs crashes and hangs there.
+
+To pick the login server, start it with `--ip` and `--port`:
+
+```
+MapleStory2.exe --ip 192.0.2.10 --port 20001
+```
+
+`--ip` takes an address or a host name, and `--ip=<address>` and `--port=<n>` work too. Without them the client connects
+to `127.0.0.1` and port `20001`. These two options are ours, not the original's, and only the standalone build (the
+default one) has them. The original's own forms still work: the address and the port as the first two plain arguments,
+or `-ip:<address>` and `-port:<n>`. A missing value or a port outside 1-65535 shows a message and the client quits.
 
 ### Hook DLL (development)
 

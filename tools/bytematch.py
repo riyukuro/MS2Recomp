@@ -211,6 +211,8 @@ class Obj:
         self.by_name = {}
         for idx, s in self.syms.items():
             self.by_name.setdefault(s[0], idx)
+            if s[2] > 0 and self.syms[self.by_name[s[0]]][2] <= 0:   # a name can be listed undefined first, then defined
+                self.by_name[s[0]] = idx
         self._pdata = None
         if LAZY_DEBUG:
             self.d = None
