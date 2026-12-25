@@ -1,0 +1,130 @@
+// begin_condition.inl: the body of skill::BeginCondition::Load, made of key names of the global client. The file is optional: without
+// it the element is skipped.
+    TiXmlElement* p = SkillXmlChild(pElem, $1418e31f8$);
+    if (p != 0)
+    {
+        XmlGetAttr(p, $14186b438$, m_nLevel);
+        XmlGetAttr(p, $1418cfed4$, m_nMoney);
+        XmlGetAttr(p, $141893a70$, m_nGender);
+        XmlGetBool(p, $14186c110$, m_nTarget);
+        XmlGetAttr(p, $14186c458$, m_fProbability);
+        XmlGetAttr(p, $1418e3208$, m_fInvokeEffectFactor);
+        XmlGetAttr(p, $1418e3220$, m_fCooldownTime);
+        XmlGetAttr(p, $1418e3230$, m_fDefaultRechargingCooldownTime);
+        XmlGetBool(p, $1418e3250$, m_nUseCoolDownShowUI);
+        XmlGetAttr(p, $1418e3268$, m_nAllowDeadState);
+        XmlGetAttr(p, $1418e3278$, m_fRequireDurationWithoutDamage);
+        XmlGetAttr(p, $1418e3298$, m_fRequireDurationWithoutMove);
+        XmlGetBool(p, $1418e32b8$, m_nUseTargetCountFactor);
+        XmlGetBool(p, $1418e32d0$, m_nOnlyShadowWorld);
+        XmlGetBool(p, $1418e32e0$, m_nOnlyFlyableMap);
+        XmlGetAttr(p, $1418e32f0$, m_nApplyPvPZoneType);
+        XmlGetBool(p, $1418e3308$, m_nAllowBattleRidingState);
+        XmlGetBool(p, $1418e3320$, m_nOnlyBattleRidingState);
+        XmlGetBool(p, $1418e3338$, m_nRequireFieldMissionAllComplete);
+        XmlGetBool(p, $1418e3358$, m_nAllowMapleSurvival);
+        TiXmlElement* c;
+        for (c = SkillXmlChild(p, $14189203c$); c != 0; c = SkillXmlNext(c, $14189203c$))
+        {
+            unsigned nCode = 0;
+            XmlGetAttr(c, $14186a828$, nCode);
+            m_arrJob.Add(nCode);
+        }
+        for (c = SkillXmlChild(p, $1418e3370$); c != 0; c = SkillXmlNext(c, $1418e3370$))
+        {
+            unsigned nCode = 0;
+            XmlGetAttr(c, $14186a828$, nCode);
+            m_arrRequireEffect.Add(nCode);
+        }
+        for (c = SkillXmlChild(p, $1418e3380$); c != 0; c = SkillXmlNext(c, $1418e3380$))
+        {
+            unsigned nElement = 0;
+            XmlGetAttr(c, $14186c060$, nElement);
+            m_arrRequireSkillElement.Add(nElement);
+        }
+        for (c = SkillXmlChild(p, $1418e3398$); c != 0; c = SkillXmlNext(c, $1418e3398$))
+        {
+            unsigned nCode = 0;
+            XmlGetAttr(c, $14186a828$, nCode);
+            m_arrRequireMapCodes.Add(nCode);
+        }
+        for (c = SkillXmlChild(p, $1418e33a8$); c != 0; c = SkillXmlNext(c, $1418e33a8$))
+        {
+            unsigned nCode = 0;
+            XmlGetAttr(c, $14186a828$, nCode);
+            m_arrRequireMapCategoryCodes.Add(nCode);
+        }
+        for (c = SkillXmlChild(p, $1418e33c0$); c != 0; c = SkillXmlNext(c, $1418e33c0$))
+        {
+            unsigned nCode = 0;
+            XmlGetAttr(c, $14186a828$, nCode);
+            m_arrRequireMapContinentCodes.Add(nCode);
+        }
+        for (c = SkillXmlChild(p, $1418e33e0$); c != 0; c = SkillXmlNext(c, $1418e33e0$))
+        {
+            CStringW strType;
+            XmlGetAttr(c, $141b255f4$, strType);
+            if (!strType.IsEmpty())
+                m_arrRequireDungeonRoomGroupTypes.Add(strType);
+        }
+        for (c = SkillXmlChild(p, $1418e3400$); c != 0; c = SkillXmlNext(c, $1418e3400$))
+        {
+            unsigned nCode = 0;
+            XmlGetAttr(c, $14186a828$, nCode);
+            m_arrRequireSkillCodes.Add(nCode);
+        }
+        for (c = SkillXmlChild(p, $1418e3418$); c != 0; c = SkillXmlNext(c, $1418e3418$))
+        {
+            int nId = 0;
+            XmlGetAttr(c, $14186a73c$, nId);
+            m_arrHasNotAdditionalEffectGroup.Add(nId);
+        }
+        for (c = SkillXmlChild(p, $1418e3438$); c != 0; c = SkillXmlNext(c, $1418e3438$))
+        {
+            int nId = 0;
+            XmlGetAttr(c, $14186a73c$, nId);
+            m_arrRequireAchieveCodes.Add(nId);
+        }
+        for (c = SkillXmlChild(p, $1418e3450$); c != 0; c = SkillXmlNext(c, $1418e3450$))
+        {
+            int nGrade = 0;
+            XmlGetAttr(c, $14186a7e4$, nGrade);
+            m_arrRequireAchieveGrades.Add(nGrade);
+        }
+        c = SkillXmlChild(p, $14186de8c$);
+        if (c != 0)
+        {
+            for (unsigned i = 0; i < m_arrStat.GetCount(); i++)
+            {
+                CString strName = GetStatName(i);
+                XmlGetAttr(c, strName, m_arrStat[i]);
+            }
+        }
+        for (c = SkillXmlChild(p, $141bd69d8$); c != 0; c = SkillXmlNext(c, $141bd69d8$))
+        {
+            unsigned nId = 0;
+            int nCount = 0;
+            int nRank = 1;
+            XmlGetAttr(c, $14186a73c$, nId);
+            XmlGetAttr(c, $141890a48$, nCount);
+            XmlGetAttr(c, $14186a830$, nRank);
+            NeedItem item = {0, nCount, nRank};
+            m_mapItem.SetAt(nId, item);
+        }
+        for (c = SkillXmlChild(p, $1418b9b48$); c != 0; c = SkillXmlNext(c, $1418b9b48$))
+        {
+            Weapon weapon = {0, 0};
+            XmlGetAttr(c, $1418e3468$, weapon.m_nLeftHand);
+            XmlGetAttr(c, $1418e346c$, weapon.m_nRightHand);
+            m_arrWeapon.Add(weapon);
+        }
+        c = SkillXmlChild(p, $1418e3470$);
+        if (c != 0 && m_owner.Load(c) == 0)
+            return 0;
+        c = SkillXmlChild(p, $1418e3478$);
+        if (c != 0 && m_caster.Load(c) == 0)
+            return 0;
+        c = SkillXmlChild(p, $14186c110$);
+        if (c != 0 && m_targetCondition.Load(c) == 0)
+            return 0;
+    }

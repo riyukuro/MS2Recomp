@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""MapleStory2.exe of the global client from the sources, in one command. No client image is needed.
+"""MapleStory2.exe of the global client from the sources, in one command. The build reads no client image; two id tables and the key
+names are not published and are made once before it, from your own client (gms2/tools/idmaps.py --make).
     build.py [--out DIR] [--sdk DIR] [-j N] [--from STAGE] [--to STAGE] [--only STAGE] [--objs DIR] [--res FILE] [--list] [--check]
   --out    build folder, about 2.5 GB (default build-gms2/fullexe); the exe is <out>/link/MapleStory2.exe, with its .map
   --sdk    the Scaleform 4.1.19 folder, the one that holds Src (default $MS2_SCALEFORM_ROOT, else engine/scaleform)
@@ -31,6 +32,7 @@ STAGES = (("units", "the game's and the libraries' units (gmatch.py --compile)")
           ("stubs", "a trap for every name without a source (stubs.py)"),
           ("link", "the closed link (link.py --shim)"))
 NAMES = [n for n, _ in STAGES]
+MAKE = "Made once from your own client: GMS2_EXE=<file> python gms2/tools/idmaps.py --make"
 __doc__ += "".join("  %-10s %s\n" % s for s in STAGES)
 
 
@@ -170,6 +172,12 @@ class Build:
         need(os.path.join(R, "engine", "gamebryo-v2525"), "second engine tree (engine-patches-v2525/; BUILDING.md, Engine trees)")
         need(os.path.join(R, "engine", "fmt-ms2"), "fmt source (fmt-patches/; BUILDING.md, Your SDKs)")
         need(os.path.join(R, "src", "ms2", "scaleform", "include"), "Scaleform submodule (git submodule update --init)")
+        for f, w in (("string", "it shows wrong texts"), ("feature", "it switches the wrong features")):
+            need(os.path.join(R, "gms2", "map", "ids-%s.tsv" % f), "%s ids of the global client, not published. The exe links without them, but %s. %s" % (f, w, MAKE))
+        import keynames
+        if keynames.missing():
+            bad.append("key names of the global client, not published. The exe links without them, but it does not start (no feature names), and texts, item "
+                       "options, abilities, skills, effects and map blocks have no names to load by. %s: gms2/include/names/ lacks %s" % (MAKE, ", ".join(keynames.missing())))
         need(os.path.join(self.a.sdk, "Src"), "Scaleform SDK (--sdk)")
         need(self.a.fxc, "shader compiler (--fxc)")
         if not ms2paths.is_nt():

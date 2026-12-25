@@ -2,7 +2,8 @@
 
 Goal: a complete MapleStory2.exe of the global client, linked from our source, the engine source with our patches, the
 library sources and Microsoft's libraries, as main has for the Korean one (BUILDING.md). No byte of the original image goes
-in: what has no source is a trap that writes its name to fullexe-trap.log and stops, missing data is zeros.
+in: what has no source is a trap that writes its name to fullexe-trap.log and stops, missing data is zeros. The key names and two id
+tables are not published; `gms2/tools/idmaps.py --make` makes them from your own client before the first build (BUILDING.md).
 
 State: the exe links with no name missing and no stub. On a private server with the global data set it starts, logs in, creates a
 character and plays in the field. What was tried and what was not: "Tried in the client" below.

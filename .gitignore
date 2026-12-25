@@ -20,3 +20,7 @@ archivekeys_gms2.*
 /GB/
 *.rar
 /ghidra.bak*/
+# made from your own client by gms2/tools/idmaps.py --make
+/gms2/include/names/
+/gms2/map/ids-string.tsv
+/gms2/map/ids-feature.tsv

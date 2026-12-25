@@ -114,26 +114,29 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 # compare with your own client
 export GMS2_EXE=/path/to/MapleStory2.exe
-.venv/bin/python gms2/tools/idmaps.py --make                # once: two id tables that are not published
+.venv/bin/python gms2/tools/idmaps.py --make                # once: id tables and key names that are not published
 .venv/bin/python gms2/tools/gmatch.py uiguilddialog -v      # one file
 .venv/bin/python gms2/tools/gmatch.py -j 8                  # all files, writes gms2/progress/
 .venv/bin/python gms2/tools/exactcheck.py --apply           # always after a full run: checks strings, constants and callees
 ```
 
-The maps of string and feature ids are not published. You make them from your own client, once, with `idmaps.py --make`; it reads the
-client file and writes the two tables to `gms2/map/`. The key names of texts, features, item options, special abilities,
-skill effects, skill conditions and map objects are not published either; without them eight source files lack table rows, and eleven
-of the functions matched above do not match. The numbers were counted with all of these, from the sources of this release.
+The maps of string and feature ids and the key names of texts, features, item options, special abilities, skill effects, skill
+conditions and map objects are not published. You make them from your own client, once, with `idmaps.py --make`; the repository only
+has the addresses of the names (`gms2/map/names/`). Without them everything still compiles, but eight source files lack table rows, and
+eleven of the functions matched above, and those that pass such an id, do not match. The numbers were counted with all of these, from
+the sources of this release.
 
 When the client is missing, is another version or cannot be read, the tool says which and stops. [`gms2/README.md`](gms2/README.md)
 has the details.
 
 ## Build a full exe
 
-The branch also builds a complete `MapleStory2.exe` of the global client from the sources. It reads no original exe. There is no
-exe to download here; you build it yourself, on Linux, with the SDKs you own.
+The branch also builds a complete `MapleStory2.exe` of the global client from the sources. There is no exe to download here; you
+build it yourself, on Linux, with the SDKs you own. **A clone alone gives no playable exe:** the key names and two id tables of the
+global client are not published. You make them once from your own client; the build itself reads no original exe.
 
 ```sh
+GMS2_EXE=/path/to/MapleStory2.exe .venv/bin/python gms2/tools/idmaps.py --make    # once
 .venv/bin/python gms2/fullexe/build.py --sdk <Scaleform folder> --check    # says what is missing
 .venv/bin/python gms2/fullexe/build.py --sdk <Scaleform folder>            # or: cmake --preset global
 ```

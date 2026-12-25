@@ -277,7 +277,16 @@ Windows updates, or turn off the shadow-stack mitigation for the ServiceHub exes
 
 The same checkout also builds the exe of the global service's client (version 12 of the protocol, MSVC 14.16 at `/O2`).
 Its text sits in `MS2_GMS2` guards and in the `*_gms2` files; the tools and lists are in `gms2/`. This build runs on Linux
-only for now and reads no original exe either.
+only for now. The build itself reads no original exe, but **a clone alone does not give an exe that starts**: two id tables and the
+key names of the global client are not published. Make them once, from your own client (NA 20_02), before the first build:
+
+```
+GMS2_EXE=/path/to/MapleStory2.exe .venv/bin/python gms2/tools/idmaps.py --make
+```
+
+It writes `gms2/map/ids-string.tsv`, `gms2/map/ids-feature.tsv` and `gms2/include/names/`, and stops when the file is another client.
+The repository holds only the lines around the names and their addresses (`gms2/map/names/`). Without the names there are no feature
+names, so the client ends at its start; without the id tables it shows wrong texts. Then:
 
 ```
 export MS2_SCALEFORM_ROOT=<your Scaleform 4.1.19 folder, the one that holds Src>

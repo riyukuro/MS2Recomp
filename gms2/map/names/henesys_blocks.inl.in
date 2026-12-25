@@ -1,0 +1,43 @@
+// the blocks of the Henesys painter in the order of their numbers, from 2 on (HenesysPainter::HenesysPainter)
+    AddBlock($1419e6f00$, MAP_BLOCK_GROUND);                // 2
+    AddBlock($1419e6f18$, MAP_BLOCK_GROUND);
+    AddBlock($1419e6f30$, MAP_BLOCK_GROUND);
+    AddBlock($1419e6f48$, MAP_BLOCK_GROUND);
+    AddBlock($1419e6f60$, MAP_BLOCK_GROUND);
+    AddBlock($1419e6f78$, MAP_BLOCK_GROUND);                // 7
+    AddBlock($1419e6f90$, MAP_BLOCK_GROUND);
+    AddBlock($1419e6fa8$, MAP_BLOCK_GROUND);
+    AddBlock($1419e6fc0$, MAP_BLOCK_GROUND);
+    AddBlock($1419e6fd8$, MAP_BLOCK_GROUND);
+    AddBlock($1419e6ff0$, MAP_BLOCK_GROUND);                 // 12
+    AddBlock($1419e7008$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7020$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7038$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7050$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7068$, MAP_BLOCK_GROUND);                 // 17
+    AddBlock($1419e7080$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7098$, MAP_BLOCK_GROUND);
+    AddBlock($1419e70b0$, MAP_BLOCK_GROUND);
+    AddBlock($1419e70c8$, MAP_BLOCK_GROUND);
+    AddBlock($1419e70e0$, MAP_BLOCK_GROUND);                 // 22
+    AddBlock($1419e70f8$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7110$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7128$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7140$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7158$, MAP_BLOCK_GROUND);                 // 27
+    AddBlock($1419e7170$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7188$, MAP_BLOCK_PROP);
+    AddBlock($1419e71a0$, MAP_BLOCK_PROP);
+    AddBlock($1419e71b8$, MAP_BLOCK_PROP);
+    AddBlock($1419e71d0$, MAP_BLOCK_PROP);                // 32
+    AddBlock($1419e71e8$, MAP_BLOCK_PROP);
+    AddBlock($1419e7200$, MAP_BLOCK_PROP);
+    AddBlock($1419e7218$, MAP_BLOCK_PROP);
+    AddBlock($1419e7230$, MAP_BLOCK_PROP);
+    AddBlock($1419e7248$, MAP_BLOCK_PROP);                // 37
+    AddBlock($1419e7260$, MAP_BLOCK_PROP);
+    AddBlock($1419e7278$, MAP_BLOCK_PROP);
+    AddBlock($1419e7290$, MAP_BLOCK_PROP);
+    AddBlock($1419e72a8$, MAP_BLOCK_PROP);
+    AddBlock($1419e72c0$, MAP_BLOCK_PROP);                // 42
+    AddBlock($1419e72d8$, MAP_BLOCK_WATER);

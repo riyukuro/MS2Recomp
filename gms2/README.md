@@ -43,22 +43,23 @@ States: `exact`; `callee` (the bytes are equal, but a call or a global goes to a
 `ref` (the bytes are equal, but `exactcheck.py` found another string, constant or callee: does not count as matched);
 `near`; `miss`; `nosym` (our object does not define the symbol); `nofile` (the unit does not compile).
 
-Three things of our tree are not published, because they are lists of names out of the client:
+Three things of our tree are not published, because they are lists of names out of the client. One command makes them from your own
+client, once, before the first compare or the first full exe; it stops when the file is another client:
+
+    GMS2_EXE=/path/to/MapleStory2.exe python gms2/tools/idmaps.py --make
 
 - `gms2/map/ids-string.tsv` and `ids-feature.tsv`, the string and feature ids that moved. Without them every unit still compiles, with
-  the KMS ids, but functions that pass such an id do not match. Make them once from your own client, before the first compare:
-
-      GMS2_EXE=/path/to/MapleStory2.exe python gms2/tools/idmaps.py --make
-
+  the KMS ids, but functions that pass such an id do not match.
 - `gms2/include/names/`, the key names of texts, features, item options, special abilities, skill effects and skill conditions, and the
-  names of the map objects the map painters place. Without them `commonstringtable.cpp`, `featuremanager.cpp`,
+  names of the map objects the map painters place. `gms2/map/names/` holds our lines with an address in the place of each name;
+  `keynames.py` fills them in and compares the result with a SHA-256. Without them `commonstringtable.cpp`, `featuremanager.cpp`,
   `itemsocketsystemutil.cpp`, `specialability.cpp`, `skillattackdata_gms2.cpp`, `skillbegincondition_gms2.cpp`,
   `additionaldata_gms2.cpp` and `mappainter_gms2.cpp` compile without those rows. Eleven functions of the count match only with them:
   `CommonString::CommonString`, `CommonString::RegisterIds` and the `CAtlMap<int, CStringW>::operator[]` they use in
   `commonstringtable.cpp`, `CFeatureTable::Init`, `CFeatureManager::Init`, `CFeatureManager::BuildIdNameMap` and two functions of the
   map they fill in `featuremanager.cpp`, the table and the move assignment of `specialability.cpp`, and `BeginCondition::Load` of
   `skillbegincondition_gms2.cpp`. `SkillAttackData::Load` and `SplashManualActive::Load` of `skillattackdata_gms2.cpp` need them too;
-  in this count both have the state `ref` and do not count as matched.
+  in this count both have the state `ref` and do not count as matched. A full exe without them ends at its start.
 
 `gmatch.py` says so when one is missing. `gms2/progress/` was counted with them, from the sources of this release.
 

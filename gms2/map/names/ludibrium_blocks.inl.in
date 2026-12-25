@@ -1,0 +1,16 @@
+// the blocks of the Ludibrium painter in the order of their numbers, from 2 on (LudibriumPainter::LudibriumPainter)
+    AddBlock($1419e7498$, MAP_BLOCK_GROUND);                  // 2
+    AddBlock($1419e7498$, MAP_BLOCK_GROUND);
+    AddBlock($1419e74b0$, MAP_BLOCK_GROUND);
+    AddBlock($1419e74c8$, MAP_BLOCK_GROUND);
+    AddBlock($1419e74e0$, MAP_BLOCK_GROUND);
+    AddBlock($1419e74f8$, MAP_BLOCK_GROUND);                   // 7
+    AddBlock($1419e7510$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7528$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7540$, MAP_BLOCK_PROP);
+    AddBlock($1419e7540$, MAP_BLOCK_PROP);
+    AddBlock($1419e7558$, MAP_BLOCK_PROP);                // 12
+    AddBlock($1419e7558$, MAP_BLOCK_PROP);
+    AddBlock($1419e7540$, MAP_BLOCK_PROP);
+    AddBlock($1419e7540$, MAP_BLOCK_PROP);
+    AddBlock($1419e7558$, MAP_BLOCK_PROP);

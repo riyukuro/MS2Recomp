@@ -1,0 +1,16 @@
+// the blocks of the Ellinia painter in the order of their numbers, from 2 on (ElliniaPainter::ElliniaPainter)
+    AddBlock($1419e7570$, MAP_BLOCK_GROUND);                 // 2
+    AddBlock($1419e7588$, MAP_BLOCK_GROUND);
+    AddBlock($1419e75a0$, MAP_BLOCK_GROUND);
+    AddBlock($1419e75b8$, MAP_BLOCK_GROUND);
+    AddBlock($1419e75d0$, MAP_BLOCK_GROUND);
+    AddBlock($1419e75e8$, MAP_BLOCK_GROUND);                // 7
+    AddBlock($1419e7600$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7618$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7630$, MAP_BLOCK_PROP);
+    AddBlock($1419e7648$, MAP_BLOCK_PROP);
+    AddBlock($1419e7660$, MAP_BLOCK_PROP);                // 12
+    AddBlock($1419e7678$, MAP_BLOCK_PROP);
+    AddBlock($1419e7690$, MAP_BLOCK_PROP);
+    AddBlock($1419e76a8$, MAP_BLOCK_PROP);
+    AddBlock($1419e76c8$, MAP_BLOCK_PROP);

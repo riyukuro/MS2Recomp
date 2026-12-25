@@ -1,0 +1,14 @@
+// the blocks of the Cave painter in the order of their numbers, from 2 on (CavePainter::CavePainter)
+    AddBlock($1419e76e8$, MAP_BLOCK_GROUND);                  // 2
+    AddBlock($1419e7700$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7718$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7730$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7748$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7760$, MAP_BLOCK_GROUND);                 // 7
+    AddBlock($1419e7778$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7790$, MAP_BLOCK_GROUND);
+    AddBlock($1419e77a8$, MAP_BLOCK_GROUND);
+    AddBlock($1419e77c0$, MAP_BLOCK_GROUND);
+    AddBlock($1419e77d8$, MAP_BLOCK_GROUND);                 // 12
+    AddBlock($1419e77f0$, MAP_BLOCK_PROP);
+    AddBlock($1419e7808$, MAP_BLOCK_PROP);

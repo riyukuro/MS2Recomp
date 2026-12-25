@@ -2,7 +2,7 @@
 """Ids that have other numbers in GMS2: string ids, feature ids and small enums. The sources write them as plain numbers.
 
     idmaps.py --make      read the id tables (name -> number) of the image and of the KMS sources, write gms2/map/ids-string.tsv
-                          and ids-feature.tsv
+                          and ids-feature.tsv; and the key names, gms2/include/names/ (keynames.py)
     convert(text)         used by uiids.py: the text with the arguments listed in gms2/map/idargs.tsv replaced
 
 gms2/map/idargs.tsv: function, argument (1 = first in the source), kind. A kind is one ids-KIND.tsv (kms, gms, name). An argument that is
@@ -133,12 +133,17 @@ def missing():
     if lack:
         out.append("note: no gms2/map/ids-%s.tsv. The %s ids of the KMS client are used, so functions that pass one do not match.\n"
                    "      Make the tables from your own client: GMS2_EXE=... python gms2/tools/idmaps.py --make" % (".tsv, ids-".join(lack), " and ".join(lack)))
-    if not os.path.isdir(os.path.join(gp.ROOT, "gms2", "include", "names")):
-        out.append("note: no gms2/include/names/ (key names, not published). commonstringtable, itemsocketsystemutil, specialability, skillattackdata_gms2, skillbegincondition_gms2, additionaldata_gms2, featuremanager and mappainter_gms2 lack rows; eleven matched functions do not match without them.")
+    import keynames
+    if keynames.missing():
+        out.append("note: no gms2/include/names/%s (key names, made by the same command). commonstringtable, itemsocketsystemutil, specialability, skillattackdata_gms2, "
+                   "skillbegincondition_gms2, additionaldata_gms2, featuremanager and mappainter_gms2 lack rows; eleven matched functions do not match without them." % ", ".join(keynames.missing()))
     return "\n".join(out)
 
 
 def make():
+    import gmatch, keynames
+    gmatch.check_image()
+    keynames.make()                                                       # first: it stops when the client is not the right one
     size = {int(c[0], 16): int(c[1]) for c in rows("functions.tsv")}
     for kind, va, wide, src, head, pat in (
             ("string", 0x140218870, False, "commonstringtable.cpp", "void CommonString::RegisterIds()", r'm_strings\[(\d+)\] = "([^"]*)"'),

@@ -1,0 +1,455 @@
+// additional_effect.inl: how the attributes of one additional effect level are read, made of key names of the global client. The file
+// is optional: without it additionaldata_gms2.cpp compiles and reads only the skeleton (conditions, triggered skills, levels).
+#ifndef EFFECT_LOAD_BODY
+#define EFFECT_CHILD(name) reinterpret_cast<TiXmlElement*>(((class Unk_XmlNode*)pElem)->FirstChild(name))
+#define EFFECT_STRING(p, name) EffectString((class Unk_XmlNode*)(p), name, CString(""))
+#define EFFECT_STRING_CALL(p, name) ReadXmlString((class Unk_XmlNode*)(p), name, CString(""))
+#define EFFECT_ULONG(member) reinterpret_cast<unsigned long&>(member)
+#define EFFECT_INT(member) reinterpret_cast<int&>(member)
+
+// Unk_ReadString, expanded in place.
+static __forceinline CString EffectString(class Unk_XmlNode* pNode, const char* pszName, CString strDefault)
+{
+    CString str;
+    if (XmlGetAttr(reinterpret_cast<TiXmlElement*>(pNode), pszName, str) != 0)
+        return strDefault;
+    return str;
+}
+
+// XmlSplit, expanded in place.
+template <class T> static __forceinline void EffectSplit(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim)
+{
+    int nPos = 0;
+    CString strToken = str.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        arr.Add(XmlConvert<T>(strToken));
+        strToken = str.Tokenize(pszDelim, nPos);
+    }
+}
+
+static __forceinline void ReadMotionProperty(AdditionalLevelData* pLevel, TiXmlElement* p)
+{
+    pLevel->m_motion.m_strSequenceName = EFFECT_STRING(p, $14186b870$);
+    XmlGetAttr(p, $14186b880$, pLevel->m_motion.m_fSequenceSpeed);
+    pLevel->m_motion.m_strStartEffect = EFFECT_STRING(p, $14186b890$);
+    pLevel->m_motion.m_strKeepEffect = EFFECT_STRING(p, $14186b8a0$);
+    pLevel->m_motion.m_strStopEffect = EFFECT_STRING(p, $14186b8b0$);
+    pLevel->m_motion.m_strInvokeEffect = EFFECT_STRING(p, $14186b8c0$);
+    XmlGetAttr(p, $14186b8d0$, pLevel->m_motion.m_bIgnoreOptimalHideStartEffect);
+    XmlGetAttr(p, $14186b8f0$, pLevel->m_motion.m_bIgnoreOptimalHideKeepEffect);
+    XmlGetAttr(p, $14186b910$, pLevel->m_motion.m_bIgnoreOptimalHideStopEffect);
+    XmlGetAttr(p, $14186b930$, pLevel->m_motion.m_bIgnoreOptimalHideInvokeEffect);
+    ATL::CAtlArray<CString> arrStates;
+    Unk_SplitA(EFFECT_STRING(p, $14186b950$), &arrStates, ",");
+    for (unsigned i = 0; i < arrStates.GetCount(); i++)
+        pLevel->m_motion.m_setDisableEffectStates.insert(FindActorState(arrStates[i]));
+    XmlGetAttr(p, $14186b964$, EFFECT_INT(pLevel->m_motion.m_nHide));
+    pLevel->m_motion.m_strClearCondition = EFFECT_STRING(p, $14186b970$);
+    if (pLevel->m_motion.m_strClearCondition.GetLength() > 0)
+    {
+        ATL::CAtlArray<unsigned> arrConditions;
+        EffectSplit(pLevel->m_motion.m_strClearCondition, arrConditions, ",");
+        pLevel->m_motion.m_listClearCondition.RemoveAll();
+        for (unsigned i = 0; i < arrConditions.GetCount(); i++)
+            pLevel->m_motion.m_listClearCondition.AddTail(static_cast<int>(arrConditions[i]));
+    }
+    XmlGetAttr(p, $14186b980$, pLevel->m_motion.m_fAlphaBlending);
+    XmlGetAttr(p, $14186b990$, reinterpret_cast<unsigned&>(pLevel->m_motion.m_nStun));
+    XmlGetAttr(p, $14186b998$, pLevel->m_motion.m_strStunAnimation);
+    XmlGetAttr(p, $14186b9a8$, EFFECT_INT(pLevel->m_motion.m_nConfusionMove));
+    XmlGetAttr(p, $14186b9b8$, EFFECT_INT(pLevel->m_motion.m_nSoundPitch));
+    XmlGetAttr(p, $14186b9c8$, EFFECT_INT(pLevel->m_motion.m_nAbnormalImmuneBreak));
+    XmlGetAttr(p, $14186b9e0$, EFFECT_INT(pLevel->m_motion.m_nRevival));
+    XmlGetAttr(p, $14186b9e8$, EFFECT_INT(pLevel->m_motion.m_nHoldWeapon));
+    XmlGetAttr(p, $14186b9f4$, pLevel->m_motion.m_fScale);
+    XmlGetAttr(p, $14186b880$, pLevel->m_motion.m_fSequenceSpeed);
+    XmlGetAttr(p, $14186ba00$, pLevel->m_motion.m_fKnockBackDistance);
+    XmlGetAttr(p, $14186ba18$, reinterpret_cast<unsigned&>(pLevel->m_motion.m_nIgnoreCollisionGroups));
+    XmlGetAttr(p, $14186ba30$, EFFECT_INT(pLevel->m_motion.m_nNoFly));
+    XmlGetAttr(p, $14186ba38$, reinterpret_cast<unsigned&>(pLevel->m_motion.m_nSuperArmor));
+    XmlValue(p, $14186ba48$, pLevel->m_motion.m_eSuperArmorApplyFieldType);
+    XmlGetAttr(p, $14186ba68$, reinterpret_cast<unsigned&>(pLevel->m_motion.m_nSkillUseDisable));
+    XmlGetAttr(p, $14186ba78$, EFFECT_INT(pLevel->m_motion.m_bUseFixedZRotation));
+    XmlGetAttr(p, $14186ba90$, pLevel->m_motion.m_fFixedZRotation);
+    ATL::CAtlArray<unsigned> arrSkillIds;
+    EffectSplit(EFFECT_STRING(p, $14186baa0$), arrSkillIds, ",");
+    for (unsigned i = 0; i < arrSkillIds.GetCount(); i++)
+        pLevel->m_motion.m_setSkillUseDisableIDs.insert(arrSkillIds[i]);
+}
+
+static __forceinline void ReadStatusProperty(AdditionalLevelData* pLevel, TiXmlElement* pElem)
+{
+    if (TiXmlElement* p = EFFECT_CHILD($14186bcf0$))
+    {
+        for (int i = 0; i < static_cast<int>(_countof(pLevel->m_status.m_statValue)); i++)
+        {
+            __int64 nValue = 0;
+            XmlGetAttr(p, s_definitions[i].m_strValue, nValue);
+            if (nValue != 0)
+                pLevel->m_status.m_statValue[i] = nValue;
+            float fRate = 0.0f;
+            XmlGetAttr(p, s_definitions[i].m_strRate, fRate);
+            if (!IsNearlyEqual(fRate, 0.0f))
+                pLevel->m_status.m_statRate[i] = fRate;
+        }
+    }
+    XmlGetAttr(pElem, $14186bcf8$, EFFECT_INT(pLevel->m_status.m_nStatChangeBase));
+    XmlGetAttr(pElem, $14186bd08$, EFFECT_INT(pLevel->m_status.m_nStatChangeResult));
+    XmlGetAttr(pElem, $14186bd20$, pLevel->m_status.m_fStatChangeRate);
+    XmlGetAttr(pElem, $14186bd30$, pLevel->m_status.m_nFinalCapV);
+    XmlGetAttr(pElem, $14186bd40$, pLevel->m_status.m_fFinalCapR);
+    XmlGetAttr(pElem, $14186bd50$, pLevel->m_status.m_nFinalAbpV);
+    XmlGetAttr(pElem, $14186bd60$, pLevel->m_status.m_fFinalAbpR);
+    XmlGetAttr(pElem, $14186bd70$, pLevel->m_status.m_nFinalAtpV);
+    XmlGetAttr(pElem, $14186bd80$, pLevel->m_status.m_fFinalAtpR);
+    XmlGetAttr(pElem, $14186bd90$, pLevel->m_status.m_nFinalEvpV);
+    XmlGetAttr(pElem, $14186bda0$, pLevel->m_status.m_fFinalEvpR);
+    XmlGetAttr(pElem, $14186bdb0$, pLevel->m_status.m_fItemCriticalRecoveryRate);
+    XmlGetAttr(pElem, $14186bdd0$, pLevel->m_status.m_fItemRecoveryHPRate);
+    XmlGetAttr(pElem, $14186bde8$, pLevel->m_status.m_fHealRecoveryHPRate);
+    XmlGetAttr(pElem, $14186be00$, pLevel->m_status.m_fResWapR);
+    XmlGetAttr(pElem, $14186be08$, pLevel->m_status.m_fResBapR);
+    XmlGetAttr(pElem, $14186be10$, pLevel->m_status.m_fResCadR);
+    XmlGetAttr(pElem, $14186be18$, pLevel->m_status.m_fResAtpR);
+    XmlGetAttr(pElem, $14186be20$, pLevel->m_status.m_fResEvpR);
+    XmlGetAttr(pElem, $14186be28$, pLevel->m_status.m_fResPenR);
+    XmlGetAttr(pElem, $14186be30$, pLevel->m_status.m_fResAspR);
+    XmlGetAttr(pElem, $14186be38$, pLevel->m_status.m_nDeathResistanceHP);
+    if (TiXmlElement* p = EFFECT_CHILD($14186be50$))
+    {
+        for (int i = 0; i < static_cast<int>(_countof(pLevel->m_status.m_saValue)); i++)
+        {
+            float fValue = 0.0f;
+            XmlGetAttr(p, DAT_143ab1a40[i].m_strValue, fValue);
+            if (!IsNearlyEqual(fValue, 0.0f))
+                pLevel->m_status.m_saValue[i] = fValue;
+            float fRate = 0.0f;
+            XmlGetAttr(p, DAT_143ab1a40[i].m_strRate, fRate);
+            if (!IsNearlyEqual(fRate, 0.0f))
+                pLevel->m_status.m_saRate[i] = fRate;
+        }
+    }
+    EffectSplit(EFFECT_STRING(pElem, $14186be60$), pLevel->m_status.m_arrCompulsionEventTypes, ",");
+    EffectSplit(EFFECT_STRING_CALL(pElem, $14186be78$), pLevel->m_status.m_arrCompulsionEventRates, ",");
+    EffectSplit(EFFECT_STRING_CALL(pElem, $14186be90$), pLevel->m_status.m_arrCompulsionSkillCodes, ",");
+}
+
+static __forceinline void ReadFinalStatusProperty(AdditionalLevelData* pLevel, TiXmlElement* pElem)
+{
+    if (TiXmlElement* p = EFFECT_CHILD($14186bcf0$))
+    {
+        for (int i = 0; i < static_cast<int>(_countof(pLevel->m_finalStatus.m_nValue)); i++)
+        {
+            __int64 nValue = 0;
+            XmlGetAttr(p, $14186bec4$ + GetStatName(i) + $141bd69e0$, nValue);
+            if (nValue != 0)
+                pLevel->m_finalStatus.m_nValue[i] = nValue;
+            float fRate = 0.0f;
+            XmlGetAttr(p, $14186bec4$ + GetStatName(i) + $14186becc$, fRate);
+            if (!IsNearlyEqual(fRate, 0.0f))
+                pLevel->m_finalStatus.m_fRate[i] = fRate;
+        }
+    }
+}
+#else
+    // The second part stands in AdditionalData::Load: all "...Property" children of the level except the begin condition.
+        if (TiXmlElement* p = EFFECT_CHILD($14186b440$))
+        {
+            pLevel->m_nID = nId;
+            XmlGetAttr(p, $14186b438$, pLevel->m_nLevel);
+            XmlGetAttr(p, $14186b4a0$, EFFECT_INT(pLevel->m_bAccountEffect));
+            XmlGetAttr(p, $14186b4b0$, EFFECT_INT(pLevel->m_nGroup));
+            XmlGetAttr(p, $14186b4b8$, EFFECT_INT(pLevel->m_nBuffType));
+            XmlGetAttr(p, $14186b4c8$, reinterpret_cast<unsigned&>(pLevel->m_eMainType));
+            XmlGetAttr(p, $14186b4d8$, reinterpret_cast<unsigned&>(pLevel->m_nCategory));
+            XmlGetAttr(p, $14186b4e8$, reinterpret_cast<unsigned&>(pLevel->m_nEventBuffType));
+            XmlGetAttr(p, $14186b4f8$, EFFECT_INT(pLevel->m_bUseInGameTime));
+            XmlGetAttr(p, $14186b508$, EFFECT_ULONG(pLevel->m_nDurationTick));
+            XmlGetAttr(p, $14186b518$, EFFECT_ULONG(pLevel->m_nIntervalTick));
+            XmlGetAttr(p, $14186b528$, EFFECT_ULONG(pLevel->m_nDelayTick));
+            XmlGetAttr(p, $14186b538$, EFFECT_INT(pLevel->m_nKeepCondition));
+            XmlGetAttr(p, $14186b548$, EFFECT_INT(pLevel->m_nResetCondition));
+            XmlGetAttr(p, $14186b558$, reinterpret_cast<unsigned&>(pLevel->m_nMaxBuffCount));
+            XmlGetAttr(p, $14186b568$, EFFECT_INT(pLevel->m_nDotCondition));
+            XmlGetAttr(p, $14186b578$, EFFECT_INT(pLevel->m_nInvokeEvent));
+            XmlGetAttr(p, $14186b588$, EFFECT_INT(pLevel->m_bDeadKeepEffect));
+            XmlGetAttr(p, $14186b598$, EFFECT_INT(pLevel->m_bLogoutClearEffect));
+            XmlGetAttr(p, $14186b5b0$, EFFECT_INT(pLevel->m_bLeaveFieldClearEffect));
+            XmlGetAttr(p, $14186b5c8$, EFFECT_INT(pLevel->m_bPvpOnOff));
+            XmlGetAttr(p, $14186b5d8$, EFFECT_INT(pLevel->m_bCasterKeepEffect));
+            XmlGetAttr(p, $14186b5f0$, EFFECT_INT(pLevel->m_bCasterIndividualEffect));
+            XmlGetAttr(p, $14186b608$, pLevel->m_fCoolDownTime);
+            XmlGetAttr(p, $14186b618$, pLevel->m_fClearDistanceFromCaster);
+            XmlGetAttr(p, $14186b630$, EFFECT_INT(pLevel->m_bUseInvokeEffectFactor));
+            XmlGetAttr(p, $14186b648$, EFFECT_INT(pLevel->m_bClearEffectFromPVPZone));
+            XmlGetAttr(p, $14186b660$, EFFECT_INT(pLevel->m_bDoNotClearEffectFromEnterPVPZone));
+            XmlGetAttr(p, $14186b688$, EFFECT_INT(pLevel->m_bClearCooldownFromPVPZone));
+            XmlGetAttr(p, $14186b6a8$, EFFECT_INT(pLevel->m_nForceApplyTarget));
+            XmlGetAttr(p, $14186b6c0$, EFFECT_INT(pLevel->m_bIgnoreReduceTimeCondition));
+            XmlGetAttr(p, $14186b6e0$, reinterpret_cast<unsigned&>(pLevel->m_nSkillSetID));
+            XmlGetAttr(p, $14186b6f0$, reinterpret_cast<unsigned&>(pLevel->m_nCostumeSetID));
+            XmlGetAttr(p, $14186b700$, reinterpret_cast<unsigned&>(pLevel->m_nStatSetID));
+            XmlGetAttr(p, $14186b710$, EFFECT_INT(pLevel->m_bDisableRevivalHere));
+            XmlGetAttr(p, $14186b728$, reinterpret_cast<unsigned&>(pLevel->m_nAttackPossibleEffectID));
+            XmlValue(p, $14186b740$, pLevel->m_eSkillGroupType);
+            ATL::CAtlArray<unsigned> arrPossibleSkillId;
+            XmlSplit(EFFECT_STRING(p, $14186b750$), arrPossibleSkillId, ",");
+            for (unsigned i = 0; i < arrPossibleSkillId.GetCount(); i++)
+                pLevel->m_setAttackPossibleSkillIDs.insert(arrPossibleSkillId[i]);
+            ATL::CAtlArray<unsigned> arrPossibleDotEffectId;
+            XmlSplit(EFFECT_STRING(p, $14186b768$), arrPossibleDotEffectId, ",");
+            for (unsigned i = 0; i < arrPossibleDotEffectId.GetCount(); i++)
+                pLevel->m_setAttackPossibleDotEffectIDs.insert(arrPossibleDotEffectId[i]);
+            {
+                CString strIds;
+                if (XmlGetAttr(p, $14186b788$, strIds) == 0)
+                    XmlSplit(strIds, pLevel->m_arrGroupIDs, ",");
+            }
+            XmlGetAttr(p, $14186b798$, EFFECT_INT(pLevel->m_bImmediateActiveRequireSkill));
+            ATL::CAtlArray<unsigned> arrSlots;
+            XmlTokenList(p, $14186b7b8$, arrSlots);
+            for (unsigned i = 0; i < arrSlots.GetCount(); i++)
+            {
+                if (arrSlots[i] < _countof(pLevel->m_aItemSlotDisable))
+                    pLevel->m_aItemSlotDisable[arrSlots[i]] = 1;
+            }
+            XmlGetAttr(p, $14186b7c8$, EFFECT_INT(pLevel->m_nTailEffect));
+            ATL::CAtlArray<unsigned> arrSkillId;
+            EffectSplit(EFFECT_STRING(p, $14186b7d8$), arrSkillId, ",");
+            ATL::CAtlArray<unsigned> arrSkillLevel;
+            EffectSplit(EFFECT_STRING(p, $14186b7f0$), arrSkillLevel, ",");
+            if (arrSkillId.GetCount() != arrSkillLevel.GetCount())
+            {
+                gms2_WriteLog(GetLogString(), 1, 0x13, L$14186b810$, fmt::ArgList());
+                return 0;
+            }
+            for (unsigned i = 0; i < arrSkillId.GetCount(); i++)
+            {
+                unsigned nSkillId = arrSkillId[i];
+                unsigned short nSkillLevel = static_cast<unsigned short>(arrSkillLevel[i]);
+                pLevel->m_mapUpgradeSkillLevel[nSkillId] = nSkillLevel;
+            }
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186b860$))
+            ReadMotionProperty(pLevel, p);
+        if (TiXmlElement* p = EFFECT_CHILD($14186bab8$))
+        {
+            XmlGetAttr(p, $14186bad0$, EFFECT_INT(pLevel->m_bCancelCheckSameCaster));
+            XmlGetAttr(p, $14186bae8$, EFFECT_INT(pLevel->m_bCancelPassiveEffect));
+            EffectSplit(EFFECT_STRING(p, $14186bb00$), pLevel->m_arrCancelEffectCodes, ",");
+            EffectSplit(EFFECT_STRING(p, $14186bb18$), pLevel->m_arrCancelBuffCategories, ",");
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186bb30$))
+        {
+            EffectSplit(EFFECT_STRING(p, $14186bb48$), pLevel->m_arrImmuneEffectCodes, ",");
+            EffectSplit(EFFECT_STRING(p, $14186bb60$), pLevel->m_arrImmuneBuffCategories, ",");
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186bb78$))
+            EffectSplit(EFFECT_STRING(p, $14186bb98$), pLevel->m_arrResetSkillCodes, ",");
+        if (TiXmlElement* p = EFFECT_CHILD($14186bba8$))
+        {
+            ATL::CAtlArray<unsigned> arrCodes;
+            ATL::CAtlArray<float> arrFactors;
+            ATL::CAtlArray<float> arrValues;
+            EffectSplit(EFFECT_STRING(p, $14186bbc8$), arrCodes, ",");
+            EffectSplit(EFFECT_STRING(p, $14186bbd8$), arrFactors, ",");
+            EffectSplit(EFFECT_STRING(p, $14186bbe8$), arrValues, ",");
+            if (arrCodes.GetCount() > 0)
+            {
+                bool bFactors = arrCodes.GetCount() == arrFactors.GetCount();
+                bool bValues = arrCodes.GetCount() == arrValues.GetCount();
+                if (bFactors == false && bValues == false)
+                {
+                    gms2_WriteLog(GetLogString(), 1, 0x13, L$14186bc00$, fmt::ArgList());
+                    return 0;
+                }
+                if (bFactors == true && bValues == false)
+                {
+                    for (unsigned i = 0; i < arrCodes.GetCount(); i++)
+                    {
+                        pLevel->m_mapModifyEffectDuration.SetAt(arrCodes[i], std::pair<float, float>(arrFactors[i], 0.0f));
+                    }
+                }
+                else if (bValues == true && bFactors == true)
+                {
+                    for (unsigned i = 0; i < arrCodes.GetCount(); i++)
+                    {
+                        float fFactor = arrFactors[i];
+                        float fValue = arrValues[i];
+                        pLevel->m_mapModifyEffectDuration.SetAt(arrCodes[i], std::make_pair(fFactor, fValue));
+                    }
+                }
+                else
+                {
+                    for (unsigned i = 0; i < arrCodes.GetCount(); i++)
+                    {
+                        pLevel->m_mapModifyEffectDuration.SetAt(arrCodes[i], std::pair<float, float>(1.0f, arrValues[i]));
+                    }
+                }
+            }
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186bc60$))
+        {
+            ATL::CAtlArray<unsigned> arrCodes;
+            ATL::CAtlArray<unsigned> arrOffsets;
+            EffectSplit(EFFECT_STRING(p, $14186bbc8$), arrCodes, ",");
+            XmlSplit(EFFECT_STRING(p, $14186bc80$), arrOffsets, ",");
+            if (arrCodes.GetCount() != arrOffsets.GetCount())
+            {
+                gms2_WriteLog(GetLogString(), 1, 0x13, L$14186bc90$, fmt::ArgList());
+                return 0;
+            }
+            for (unsigned i = 0; i < arrCodes.GetCount(); i++)
+                pLevel->m_mapModifyOverlapCount.SetAt(arrCodes[i], static_cast<int>(arrOffsets[i]));
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186bce0$))
+            ReadStatusProperty(pLevel, p);
+        if (TiXmlElement* p = EFFECT_CHILD($14186beb0$))
+            ReadFinalStatusProperty(pLevel, p);
+        if (TiXmlElement* p = EFFECT_CHILD($14186bed8$))
+        {
+            XmlGetAttr(p, $14186bef0$, pLevel->m_offensive.m_nPapDamageV);
+            XmlGetAttr(p, $14186bf00$, pLevel->m_offensive.m_fPapDamageR);
+            XmlGetAttr(p, $14186bf10$, pLevel->m_offensive.m_nMapDamageV);
+            XmlGetAttr(p, $14186bf20$, pLevel->m_offensive.m_fMapDamageR);
+            XmlGetAttr(p, $14186bf30$, EFFECT_INT(pLevel->m_offensive.m_bAttackSuccessCritical));
+            XmlGetAttr(p, $14186bf48$, EFFECT_INT(pLevel->m_offensive.m_nHitImmuneBreak));
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186bf58$))
+        {
+            XmlGetAttr(p, $14186bef0$, pLevel->m_defensive.m_nPapDamageV);
+            XmlGetAttr(p, $14186bf00$, pLevel->m_defensive.m_fPapDamageR);
+            XmlGetAttr(p, $14186bf10$, pLevel->m_defensive.m_nMapDamageV);
+            XmlGetAttr(p, $14186bf20$, pLevel->m_defensive.m_fMapDamageR);
+            XmlGetAttr(p, $14186bf70$, EFFECT_INT(pLevel->m_defensive.m_nInvincible));
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186bf80$))
+        {
+            XmlGetAttr(p, $14186bf98$, EFFECT_INT(pLevel->m_recovery.m_bShowUIText));
+            XmlGetAttr(p, $14186bfa8$, pLevel->m_recovery.m_fRecoveryRate);
+            XmlGetAttr(p, $14186bfb8$, pLevel->m_recovery.m_nHpValue);
+            XmlGetAttr(p, $14186bfc0$, pLevel->m_recovery.m_fHpRate);
+            XmlGetAttr(p, $14186bfc8$, pLevel->m_recovery.m_nSpValue);
+            XmlGetAttr(p, $14186bfd0$, pLevel->m_recovery.m_fSpRate);
+            XmlGetAttr(p, $14186bfd8$, pLevel->m_recovery.m_nEpValue);
+            XmlGetAttr(p, $14186bfe0$, pLevel->m_recovery.m_fEpRate);
+            XmlGetAttr(p, $14186bfe8$, pLevel->m_recovery.m_fHpConsumeRate);
+            XmlGetAttr(p, $14186bff8$, pLevel->m_recovery.m_fSpConsumeRate);
+            XmlGetAttr(p, $14186bcf8$, EFFECT_INT(pLevel->m_recovery.m_nStatChangeBase));
+            XmlGetAttr(p, $14186bd08$, EFFECT_INT(pLevel->m_recovery.m_nStatChangeResult));
+            XmlGetAttr(p, $14186bd20$, pLevel->m_recovery.m_fStatChangeRate);
+            XmlGetAttr(p, $14186c008$, EFFECT_INT(pLevel->m_recovery.m_bDisableCriticalRecovery));
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c020$))
+            XmlGetAttr(p, $141bd69e0$, EFFECT_INT(pLevel->m_nExpValue));
+        if (TiXmlElement* p = EFFECT_CHILD($14186c030$))
+        {
+            XmlGetAttr(p, $141b255f4$, EFFECT_INT(pLevel->m_dotDamage.m_eType));
+            XmlGetAttr(p, $14186c048$, EFFECT_INT(pLevel->m_dotDamage.m_bUseGrade));
+            XmlGetAttr(p, $141bd69e0$, EFFECT_INT(pLevel->m_dotDamage.m_nValue));
+            XmlGetAttr(p, $14186becc$, pLevel->m_dotDamage.m_fRate);
+            XmlGetAttr(p, $14186bfc8$, EFFECT_INT(pLevel->m_dotDamage.m_nSpValue));
+            XmlGetAttr(p, $14186bfd8$, EFFECT_INT(pLevel->m_dotDamage.m_nEpValue));
+            XmlGetAttr(p, $14186c054$, EFFECT_INT(pLevel->m_dotDamage.m_nHand));
+            XmlGetAttr(p, $14186c060$, reinterpret_cast<unsigned&>(pLevel->m_dotDamage.m_eElement));
+            XmlGetAttr(p, $14186c068$, pLevel->m_dotDamage.m_fDamageByTargetMaxHP);
+            XmlGetAttr(p, $14186c080$, pLevel->m_dotDamage.m_fCasterRecoveryHpByDamage);
+            XmlGetAttr(p, $14186c0a0$, EFFECT_INT(pLevel->m_dotDamage.m_nSoundMaterial));
+            XmlGetAttr(p, $14186c0b0$, EFFECT_INT(pLevel->m_dotDamage.m_bIsConstDotDamageValue));
+            XmlGetAttr(p, $14186c0c8$, EFFECT_INT(pLevel->m_dotDamage.m_bNotKill));
+            XmlGetAttr(p, $14186c0d0$, pLevel->m_dotDamage.m_nDamageRefBap);
+            XmlGetAttr(p, $14186c0e0$, pLevel->m_dotDamage.m_nDamageRefWap);
+            XmlGetAttr(p, $14186c0f0$, pLevel->m_dotDamage.m_nDamageRefTap);
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c100$))
+        {
+            XmlGetAttr(p, $14186c110$, EFFECT_INT(pLevel->m_dotBuff.m_nTarget));
+            XmlGetAttr(p, $14186c118$, reinterpret_cast<unsigned&>(pLevel->m_dotBuff.m_nBuffID));
+            XmlGetAttr(p, $14186c120$, pLevel->m_dotBuff.m_nBuffLevel);
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c130$))
+        {
+            XmlGetAttr(p, $14186bfc0$, pLevel->m_consume.m_fHpRate);
+            XmlGetAttr(p, $14186bfd0$, pLevel->m_consume.m_fSpRate);
+            XmlGetAttr(p, $14186c140$, pLevel->m_consume.m_fSpConsumeChangeHpRate);
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c158$))
+        {
+            XmlGetAttr(p, $14186c168$, pLevel->m_reflect.m_fReflectionRate);
+            XmlGetAttr(p, $14186c178$, reinterpret_cast<unsigned&>(pLevel->m_reflect.m_nReflectionAdditionalEffectId));
+            XmlGetAttr(p, $14186c198$, pLevel->m_reflect.m_nReflectionAdditionalEffectLevel);
+            XmlGetAttr(p, $14186c1b8$, EFFECT_INT(pLevel->m_reflect.m_nReflectionCount));
+            XmlGetAttr(p, $14186c1c8$, pLevel->m_reflect.m_nReflectionValues[1]);
+            XmlGetAttr(p, $14186c1e0$, pLevel->m_reflect.m_fReflectionRates[1]);
+            XmlGetAttr(p, $14186c1f8$, pLevel->m_reflect.m_nReflectionRateLimits[1]);
+            XmlGetAttr(p, $14186c218$, pLevel->m_reflect.m_nReflectionValues[2]);
+            XmlGetAttr(p, $14186c230$, pLevel->m_reflect.m_fReflectionRates[2]);
+            XmlGetAttr(p, $14186c248$, pLevel->m_reflect.m_nReflectionRateLimits[2]);
+            XmlGetAttr(p, $14186c268$, pLevel->m_reflect.m_fReflectionDamageReduceRate);
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c288$))
+        {
+            XmlGetAttr(p, $14186c298$, EFFECT_INT(pLevel->m_ui.m_eIconOnOff));
+            XmlGetAttr(p, $14186c2a8$, EFFECT_INT(pLevel->m_ui.m_bIconBalloonOnOff));
+            XmlGetAttr(p, $14186c2c0$, EFFECT_INT(pLevel->m_ui.m_bIsHideCooltime));
+            XmlGetAttr(p, $14186c2d0$, EFFECT_INT(pLevel->m_ui.m_nPriority));
+            XmlGetAttr(p, $14186c2e0$, EFFECT_INT(pLevel->m_ui.m_bInfinitySP));
+            XmlGetAttr(p, $14186c2f0$, EFFECT_INT(pLevel->m_ui.m_bVisibleItemOption));
+            XmlGetAttr(p, $14186c308$, EFFECT_INT(pLevel->m_ui.m_bCinematicPlay));
+            pLevel->m_ui.m_strIcon = EFFECT_STRING_CALL(p, $14186a7dc$);
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c318$))
+        {
+            XmlGetAttr(p, $14186bfb8$, pLevel->m_shield.m_nHpValue);
+            XmlGetAttr(p, $14186c328$, pLevel->m_shield.m_fHpByTargetMaxHP);
+            XmlValue(p, $14186c338$, pLevel->m_shield.m_eUIType);
+            XmlGetAttr(p, $14186c340$, reinterpret_cast<unsigned&>(pLevel->m_shield.m_nUITypeValue));
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c350$))
+        {
+            XmlGetAttr(p, $14186c368$, pLevel->m_fDefensiveDamageRate);
+            XmlGetAttr(p, $14186c380$, pLevel->m_fConsumeMoneyByDamage);
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c398$))
+        {
+            XmlGetAttr(p, $14186c3b0$, pLevel->m_fSharingDamageRate);
+            XmlGetAttr(p, $14186c3c8$, pLevel->m_fSharingDamageReduceRate);
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c3e0$))
+        {
+            XmlGetAttr(p, $14186b3e8$, reinterpret_cast<unsigned&>(pLevel->m_invokeEffect.m_nSkillID));
+            XmlGetAttr(p, $14186c3f8$, reinterpret_cast<unsigned&>(pLevel->m_invokeEffect.m_nSkillGroupID));
+            XmlGetAttr(p, $14186c408$, reinterpret_cast<unsigned&>(pLevel->m_invokeEffect.m_nEffectID));
+            XmlGetAttr(p, $14186c418$, reinterpret_cast<unsigned&>(pLevel->m_invokeEffect.m_nEffectGroupID));
+            EffectSplit(EFFECT_STRING_CALL(p, $14186c428$), pLevel->m_invokeEffect.m_vTypes, ",");
+            EffectSplit(EFFECT_STRING_CALL(p, $14186c430$), pLevel->m_invokeEffect.m_vValues, ",");
+            EffectSplit(EFFECT_STRING_CALL(p, $14186c438$), pLevel->m_invokeEffect.m_vRates, ",");
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c440$))
+        {
+            int nType = 0;
+            if (XmlQuery(p, $141b255f4$, nType) == 0)
+                pLevel->m_specialEffect.m_eType = static_cast<AdditionalSpecialEffectType>(nType);
+            XmlGetAttr(p, $14186c458$, pLevel->m_specialEffect.m_fProbability);
+            XmlGetAttr(p, $14186c430$, pLevel->m_specialEffect.m_strValues);
+            XmlGetAttr(p, $14186c468$, pLevel->m_specialEffect.m_strActivateMsg);
+            if (pLevel->m_specialEffect.m_xml != 0)
+            {
+                const CStringW& strValues = pLevel->m_specialEffect.m_strValues;
+                if (!strValues.IsEmpty())
+                {
+                    pLevel->m_specialEffect.m_xml->ClearValues();
+                    pLevel->m_specialEffect.m_xml->ParseValues(strValues);
+                }
+            }
+        }
+        if (TiXmlElement* p = EFFECT_CHILD($14186c478$))
+            XmlGetAttr(p, $14186c488$, reinterpret_cast<unsigned&>(pLevel->m_nRideeID));
+
+#undef EFFECT_CHILD
+#undef EFFECT_STRING
+#undef EFFECT_STRING_CALL
+#undef EFFECT_ULONG
+#undef EFFECT_INT
+#endif

@@ -1,0 +1,16 @@
+// the blocks of the Perion painter in the order of their numbers, from 2 on (PerionPainter::PerionPainter)
+    AddBlock($1419e7328$, MAP_BLOCK_GROUND);                 // 2
+    AddBlock($1419e7340$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7358$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7370$, MAP_BLOCK_GROUND);
+    AddBlock($1419e7388$, MAP_BLOCK_GROUND);
+    AddBlock($1419e73a0$, MAP_BLOCK_GROUND);                 // 7
+    AddBlock($1419e7328$, MAP_BLOCK_GROUND);
+    AddBlock($1419e73b8$, MAP_BLOCK_GROUND);
+    AddBlock($1419e73d0$, MAP_BLOCK_PROP);
+    AddBlock($1419e73f0$, MAP_BLOCK_PROP);
+    AddBlock($1419e7410$, MAP_BLOCK_PROP);              // 12
+    AddBlock($1419e7430$, MAP_BLOCK_PROP);
+    AddBlock($1419e7450$, MAP_BLOCK_PROP);
+    AddBlock($1419e7468$, MAP_BLOCK_PROP);
+    AddBlock($1419e7480$, MAP_BLOCK_PROP);

@@ -1,0 +1,107 @@
+// SkillAttackData::Load of the global client: the attributes of one <attack> element.
+int SkillAttackData::Load(TiXmlElement* pElem)
+{
+    m_strPoint = Unk_ReadString((class Unk_XmlNode*)(pElem), $1418e1724$, CString(""));
+    XmlGetAttr(pElem, $1418e1730$, m_nPointGroupID);
+    XmlGetAttr(pElem, $1418e1740$, m_nTargetCount);
+    XmlGetAttr(pElem, $1418e1750$, m_nMagicPathID);
+    XmlGetAttr(pElem, $1418e1760$, m_nCubeMagicPathID);
+    XmlGetAttr(pElem, $1418e1770$, m_nDirection);
+    XmlGetAttr(pElem, $14189a9c8$, m_nSequence);
+    XmlValue(pElem, $1418e1780$, m_eAttackType);
+    XmlValue(pElem, $1418e1790$, m_eAttackMethodType);
+    XmlGetAttr(pElem, $14186bf48$, m_nHitImmuneBreak);
+    double fBrokenForce = 0;
+    XmlGetAttr(pElem, $1418e17a8$, fBrokenForce);
+    m_fBrokenForce = (float)fBrokenForce;
+    XmlGetAttr(pElem, $1418e17b8$, m_nBrokenOffence);
+    XmlValue(pElem, $1418e17c8$, m_eUnrideOnHit);
+    XmlGetAttr(pElem, $1418e17d8$, m_nReleaseObjectWeaponOnHit);
+    m_strCompulsionType = Unk_ReadString((class Unk_XmlNode*)(pElem), $1418e17f8$, CString(""));
+    ATL::CAtlArray<unsigned> arr;
+    XmlSplit(m_strCompulsionType, arr, ",");
+    for (unsigned i = 0; i < arr.GetCount(); i++)
+        m_compulsionType.set(arr[i]);
+    XmlValue(pElem, $1418e1808$, m_eGrabTargetType);
+    m_strGrabNodeCategory = Unk_ReadString((class Unk_XmlNode*)(pElem), $1418e1818$, CString(""));
+    Unk_SplitA(m_strGrabNodeCategory, &m_arrGrabNodeCategory, ",");
+    m_petTaming.Load(pElem);
+    m_splashManualActive.Load(pElem);
+    m_pause.Load(pElem);
+    TiXmlElement* p = (TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild($1418e1830$);
+    if (p != 0 && !m_range.Load(p))
+        return 0;
+    m_chain.Load(pElem);
+    p = (TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild($1418e1840$);
+    if (p != 0)
+    {
+        class Unk_XmlNode* pArrow = (class Unk_XmlNode*)(p);
+        XmlGetAttr(p, $1418e1850$, m_arrow.m_nOverlap);
+        XmlGetAttr(p, $1418e1858$, m_arrow.m_nExplosion);
+        XmlGetAttr(p, $1418e1868$, m_arrow.m_nRayPhysxTest);
+        XmlValue(p, $1418e1878$, m_arrow.m_eNonTarget);
+        XmlGetAttr(p, $1418e1888$, m_arrow.m_nBounceType);
+        XmlGetAttr(p, $1418e1898$, m_arrow.m_nBounceCount);
+        XmlGetAttr(p, $1418e18a8$, m_arrow.m_fBounceRadius);
+        XmlGetAttr(p, $1418e18b8$, m_arrow.m_nBounceOverlap);
+        m_arrow.m_collision = FUN_14028f060(ReadXmlString(pArrow, $1418d5f88$, CString("")));
+        m_arrow.m_collisionAdd = FUN_14028f060(ReadXmlString(pArrow, $1418e18c8$, CString("")));
+        XmlGetAttr(p, $1418e18d8$, m_arrow.m_nRayType);
+        m_arrow.m_strEffect = Unk_ReadString(pArrow, $141873024$, CString(""));
+        m_arrow.m_strEffectRemain = Unk_ReadString(pArrow, $1418e18e0$, CString(""));
+        m_arrow.m_strEffectRay = Unk_ReadString(pArrow, $1418e18f0$, CString(""));
+        m_arrow.m_strEffectDestroy = Unk_ReadString(pArrow, $1418e1900$, CString(""));
+        m_arrow.m_strTargetKeepEffect = Unk_ReadString(pArrow, $1418e1910$, CString(""));
+        m_arrow.m_strEffectInvoke = Unk_ReadString(pArrow, $1418e1928$, CString(""));
+    }
+    p = (TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild($1418e1938$);
+    if (p != 0)
+    {
+        class Unk_XmlNode* pDamage = (class Unk_XmlNode*)(p);
+        XmlGetAttr(p, $141890a48$, m_damage.m_nCount);
+        XmlGetAttr(p, $14186c054$, m_damage.m_nHand);
+        XmlGetAttr(p, $14186becc$, m_damage.m_fRate);
+        XmlGetAttr(p, $1418e1948$, m_damage.m_fHitSpeedRate);
+        XmlGetAttr(p, $1418e1958$, m_damage.m_fHitPauseTime);
+        XmlGetAttr(p, $1418e1968$, m_damage.m_fDamagedVibrateRatio);
+        XmlGetAttr(p, $141bd69e0$, m_damage.m_nValue);
+        XmlGetAttr(p, $1418e1980$, m_damage.m_nIsConstDamageValue);
+        XmlGetAttr(p, $14186c068$, m_damage.m_fDamageByTargetMaxHP);
+        XmlGetAttr(p, $1418e1998$, m_damage.m_nConstDamageByTargetHP);
+        XmlGetAttr(p, $1418e19b0$, m_damage.m_nConstDamageByTargetSP);
+        m_damage.m_strEffectHit = Unk_ReadString(pDamage, $1418e19c8$, CString(""));
+        m_damage.m_strEffectRemain = Unk_ReadString(pDamage, $1418e18e0$, CString(""));
+        XmlGetAttr(p, $1418e19d8$, m_damage.m_bIgnoreOptimalHideDamageHitEffect);
+        XmlGetAttr(p, $1418e1a00$, m_damage.m_bIgnoreOptimalHideDamageRemainEffect);
+        XmlValue(p, $1418d6070$, m_damage.m_ePush);
+        XmlGetAttr(p, $1418e1a28$, m_damage.m_fPushDistance);
+        XmlGetAttr(p, $1418e1a38$, m_damage.m_fPushDuration);
+        XmlGetAttr(p, $1418e1a48$, m_damage.m_fPushProb);
+        XmlValue(p, $1418e1a58$, m_damage.m_ePushEaseType);
+        if (static_cast<unsigned>(m_damage.m_ePushEaseType) > 2)
+            m_damage.m_ePushEaseType = (SkillPushEaseType)0;
+        XmlValue(p, $1418e1a68$, m_damage.m_ePushApplyField);
+        XmlGetAttr(p, $1418e1a78$, m_damage.m_nPushDown);
+        XmlGetAttr(p, $1418e1a88$, m_damage.m_nPushFall);
+        XmlGetAttr(p, $1418e1a98$, m_damage.m_nPushPriority);
+        XmlGetAttr(p, $1418e1aa8$, m_damage.m_nPushPriorityHitImmune);
+        XmlGetAttr(p, $1418e1ac0$, m_damage.m_strPushAnimation);
+        XmlGetAttr(p, $1418e1ad0$, m_damage.m_fPushUpDistance);
+        XmlGetAttr(p, $1418e1ae0$, m_damage.m_nAttackMaterial);
+        XmlGetAttr(p, $1418e1af0$, m_damage.m_nJumpHitIgnore);
+        XmlGetAttr(p, $1418e1b00$, m_damage.m_nSuperArmorBreak);
+        XmlGetAttr(p, $1418e1b10$, m_damage.m_nInvokeEffectDisable);
+        XmlGetAttr(p, $1418e1b28$, m_damage.m_nDamageEventDisable);
+        XmlGetAttr(p, $14186c0d0$, m_damage.m_nRefBap);
+        XmlGetAttr(p, $14186c0e0$, m_damage.m_nRefWap);
+        XmlGetAttr(p, $14186c0f0$, m_damage.m_nRefTap);
+    }
+    for (class Unk_XmlNode* pChild = ((class Unk_XmlNode*)(pElem))->FirstChild($14186c490$); pChild != 0; pChild = pChild->NextSibling($14186c490$))
+    {
+        MS2Ptr<SkillActionSkill> spSkill(new SkillActionSkill);
+        if (!spSkill->Load((TiXmlElement*)(pChild)))
+            return 0;
+        m_vSkill.Add(spSkill);
+    }
+    return 1;
+}
