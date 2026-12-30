@@ -54,6 +54,9 @@ option(MS2_PLAIN_COMPILE "compile the objs here from MS2_PLAIN_GLUE/compile.tsv,
 # init). The define is added here only: the glue's flag sets, tools/progress.py, the gates' obj cache and the hook DLL
 # never see it (the DLL needs the registrations).
 option(MS2_PLAIN_STANDALONE "MS2_PLAIN_COMPILE: compile the game units with /DMS2_STANDALONE (no hook registrations in the exe)" OFF)
+# MS2_PLAIN_FILE_CHECK: compile src/standalone/gamefilecheck.cpp (ours, not the original's) with the game units' flags, link
+# it, and compile ms2.cpp with /DMS2_FILE_CHECK, so CGameApp::InitInstance calls it. In no glue list, like the define above.
+option(MS2_PLAIN_FILE_CHECK "MS2_PLAIN_COMPILE: check at start that the game files are the Korean 2525 ones" ${MS2_PLAIN_STANDALONE})
 set(MS2_PLAIN_CHECKOUT "${MS2_ROOT}" CACHE PATH "MS2_PLAIN_COMPILE: the checkout whose sources compile.tsv names (\${ROOT})")
 set(MS2_PLAIN_ENGINE "${MS2_ROOT}/engine" CACHE PATH "MS2_PLAIN_COMPILE: the dir holding gamebryo/ and fmt-ms2/ (\${ENGINE}, MS2_GAMEBRYO_ROOT)")
 set(MS2_MSVC_ROOT "" CACHE PATH "third_party/-layout dir: msvc/ (MSVC 14.16 + Windows SDK, msvc-wine), dxsdk/, src/cryptopp562; empty = third_party")
@@ -362,6 +365,7 @@ string(APPEND RSP "/out:\"${_exe}\" /map:\"${_map}\"\n")
 if(MS2_PLAIN_DERIVED)
   string(APPEND RSP "/ignore:4037\n")   # derived order.txt is not filtered to the defined names (that needs the objs)
 endif()
+set(_checkobj "")
 # MS2_PLAIN_COMPILE: one cl command per obj, as progress.py / gbprogress.py ran it (compile.tsv: obj, tool, cwd, source,
 # flag set; flags.tsv: id, args). Paths are tokens: ${TP} the third_party layout, ${ENGINE} the engine dir, ${GEN} the
 # generated include trees (tree.tsv: L = symlink, F = one-line forwarding header), ${ROOT} the checkout. Sources keep
@@ -478,6 +482,15 @@ if(MS2_PLAIN_COMPILE)
         set(_sa /DMS2_STANDALONE)
       endif()
     endif()
+    if(MS2_PLAIN_STANDALONE AND MS2_PLAIN_FILE_CHECK AND o MATCHES "/client/ms2/ms2\\.obj$")
+      list(APPEND _sa /DMS2_FILE_CHECK)
+      set(_checkobj "${OUT}/standalone/gamefilecheck.obj")
+      set(_checksrc "${MS2_PLAIN_CHECKOUT}/src/standalone/gamefilecheck.cpp")
+      file(MAKE_DIRECTORY "${OUT}/standalone")
+      add_custom_command(OUTPUT "${_checkobj}"
+                         COMMAND ${TOOL_ENV} "${MS2_CL_${tool}}" ${_cl_args_${tool}} ${_flags_${id}} "/Fo${_checkobj}" "${_checksrc}"
+                         DEPENDS "${_checksrc}" WORKING_DIRECTORY "${cwd}" VERBATIM)
+    endif()
     set(_keydep "")
     if(o MATCHES "data_data_1439ed000\\.obj$")   # its key tables are in an include file made at configure
       set(_keydep "${_k_inc}")
@@ -504,7 +517,7 @@ foreach(f IN LISTS LIBS OBJS)
   tp(_f "${f}")
   string(APPEND RSP "\"${_f}\"\n")
 endforeach()
-foreach(f "${OUT}/asm/hookglue.lib" ${ASMOBJS} "${OUT}/shim/shim_runtime.obj" ${_stubobj} "${MS2_RESOURCES_RES}")
+foreach(f "${OUT}/asm/hookglue.lib" ${ASMOBJS} "${OUT}/shim/shim_runtime.obj" ${_checkobj} ${_stubobj} "${MS2_RESOURCES_RES}")
   tp(_f "${f}")
   string(APPEND RSP "\"${_f}\"\n")
 endforeach()
@@ -525,7 +538,7 @@ tp(_r "${OUT}/link.rsp")
 add_custom_command(OUTPUT "${OUT}/${MS2_PLAIN_NAME}.exe" "${OUT}/${MS2_PLAIN_NAME}.map"
                    COMMAND ${MS2_PLAIN_LAUNCHER} ${TOOL_ENV} "${MS2_link}" "@${_r}"
                    DEPENDS "${OUT}/link.rsp" ${IMPLIBS} ${ASMOBJS} "${OUT}/asm/hookglue.lib" "${OUT}/shim/shim_runtime.obj"
-                           ${_stubobj} "${MS2_RESOURCES_RES}" ${_orderdep} ${OBJS}
+                           ${_checkobj} ${_stubobj} "${MS2_RESOURCES_RES}" ${_orderdep} ${OBJS}
                    WORKING_DIRECTORY "${OUT}" USES_TERMINAL VERBATIM)
 # the game's file name: a plain copy, the bytes stay those of <MS2_PLAIN_NAME>.exe
 add_custom_command(OUTPUT "${OUT}/MapleStory2.exe"

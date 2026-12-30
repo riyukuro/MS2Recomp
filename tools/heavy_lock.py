@@ -20,11 +20,15 @@ Measured (2026-10-19, tools/rss_peak.py): one progress.py gate ~0.5 GB, one unit
 """
 import contextlib
 import errno
-import fcntl
 import os
 import subprocess
 import sys
 import time
+
+try:
+    import fcntl
+except ImportError:      # native Windows: no slots, heavy() and client_lock() let every caller go on
+    fcntl = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -230,7 +234,7 @@ def acquire_client(quiet=False):
 @contextlib.contextmanager
 def client_lock(quiet=False):
     """`with client_lock(): ...`; no-op if MS2_CLIENT_HELD is set (independent of MS2_HEAVY_HELD)"""
-    if os.environ.get("MS2_CLIENT_HELD"):
+    if os.environ.get("MS2_CLIENT_HELD") or not fcntl:
         yield
         return
     fd = acquire_client(quiet)
@@ -244,7 +248,7 @@ def client_lock(quiet=False):
 
 @contextlib.contextmanager
 def heavy(exclusive=False, quiet=False, leave=0):
-    if os.environ.get("MS2_HEAVY_HELD"):
+    if os.environ.get("MS2_HEAVY_HELD") or not fcntl:
         yield
         return
     fds = acquire_all(quiet, leave) if exclusive else acquire_one(quiet)

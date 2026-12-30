@@ -37,23 +37,22 @@ def prep(src, dst, drop):
 def main():
     d = os.path.join(OUT, "asm")
     os.makedirs(d, exist_ok=True)
-    env = dict(os.environ, WINEPREFIX=ms2paths.WINEPREFIX, WINEDEBUG="-all")
+    env = ms2paths.toolchain_env()
     rc = 0
     for u, drop in UNITS.items():
         a = os.path.join(d, u + ".asm")
         prep(os.path.join(SRC, u + ".asm"), a, set(drop))
-        r = subprocess.run([os.path.join(ms2paths.THIRD_PARTY, "msvc", "bin", "x64", "ml64"), "/nologo", "/c",
+        r = subprocess.run([ms2paths.tool("ml64", env), "/nologo", "/c",
                             "/I", wine(INC), "/Fo" + wine(os.path.join(d, u + ".obj")), wine(a)],
                            env=env, cwd=ROOT, capture_output=True, text=True)
         print(u, "rc=%d" % r.returncode, (r.stdout + r.stderr).strip().splitlines()[-1:] if r.returncode else "")
         rc |= r.returncode
-    tool = os.path.join(ms2paths.THIRD_PARTY, "msvc", "bin", "x64")
     g = os.path.join(d, "glue")
     os.makedirs(g, exist_ok=True)
-    r = subprocess.run([os.path.join(tool, "ml64"), "/nologo", "/c", "/Fo" + wine(os.path.join(g, "hookglue.obj")),
+    r = subprocess.run([ms2paths.tool("ml64", env), "/nologo", "/c", "/Fo" + wine(os.path.join(g, "hookglue.obj")),
                         wine(os.path.join(INC, "hookglue.asm"))], env=env, cwd=ROOT, capture_output=True, text=True)
     if not r.returncode:
-        r = subprocess.run([os.path.join(tool, "lib"), "/nologo", "/machine:x64", "/out:" + wine(os.path.join(d, "hookglue.lib")),
+        r = subprocess.run([ms2paths.tool("lib", env), "/nologo", "/machine:x64", "/out:" + wine(os.path.join(d, "hookglue.lib")),
                             wine(os.path.join(g, "hookglue.obj"))], env=env, cwd=ROOT, capture_output=True, text=True)
     print("hookglue", "rc=%d" % r.returncode, (r.stdout + r.stderr).strip().splitlines()[-1:] if r.returncode else "")
     rc |= r.returncode

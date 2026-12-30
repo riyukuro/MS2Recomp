@@ -212,6 +212,9 @@ start the game as usual (under Wine: `wine x64/MapleStory2.exe`). If the exe cal
 runtime shim writes its name to `fullexe-trap.log` beside the exe and exits. A build with `-DMS2_SHIM_DIAGNOSTICS=ON`
 also logs crashes and hangs there.
 
+The game files must be those of the Korean version 2525 (`22_04`). With a later Korean version or the global version (GMS2)
+the client shows a message that says so and quits.
+
 To pick the login server, start it with `--ip` and `--port`:
 
 ```

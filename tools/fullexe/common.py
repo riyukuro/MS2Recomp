@@ -20,14 +20,14 @@ TREE = os.path.abspath(os.environ.get("FULLEXE_TREE") or os.path.join(ROOT, "wor
 TAG = os.environ.get("FULLEXE_TAG", "")
 EXE = ms2paths.EXE
 SYMBOL_TABLES = ("symbols.tsv", "symbols-manual.tsv", "symbols-engine.tsv", "symbols-engine-manual.tsv")
-GB_OVERLAY = [os.path.abspath(d) for d in os.environ.get("FULLEXE_GB_OVERLAY", "").split(":") if d]
+GB_OVERLAY = [os.path.abspath(d) for d in os.environ.get("FULLEXE_GB_OVERLAY", "").split(os.pathsep) if d]
 
 
 def status_tsv():
     """the tree's committed progress/status.tsv, else the one this build's compile stage wrote (first FULLEXE_OBJ_CACHES
     dir): the published mirror does not ship progress/status.tsv"""
     f = os.path.join(TREE, "progress", "status.tsv")
-    caches = [c for c in os.environ.get("FULLEXE_OBJ_CACHES", "").split(":") if c]
+    caches = [c for c in os.environ.get("FULLEXE_OBJ_CACHES", "").split(os.pathsep) if c]
     if not os.path.exists(f) and caches and os.path.exists(os.path.join(caches[0], "status.tsv")):
         return os.path.join(caches[0], "status.tsv")
     return f
@@ -49,7 +49,7 @@ def _hermetic():
         # plan.py and alias.py otherwise read every agent's build/progress*/results.json and obj: not the build's own tree
         sys.exit("FULLEXE_HERMETIC: FULLEXE_OBJ_CACHES is not set (plan.py/alias.py would read every build/progress*); "
                  "set it to this build's progress cache dir")
-    for d in GB_OVERLAY + [c for c in os.environ.get("FULLEXE_OBJ_CACHES", "").split(":") if c]:
+    for d in GB_OVERLAY + [c for c in os.environ.get("FULLEXE_OBJ_CACHES", "").split(os.pathsep) if c]:
         if (os.path.abspath(d) + os.sep).startswith(work):
             sys.exit(f"FULLEXE_HERMETIC: cache {d} is under work/ (not committed)")
     # the engine tree the engine objs compile from must be what engine-patches/ produces: a checkout whose SDK copy was
@@ -112,8 +112,18 @@ def tagged(name):
 
 
 def wine(path):
-    """z:\\ form of a host path (MSVC under wine)"""
-    return "z:" + os.path.abspath(path).replace("/", "\\")
+    """a host path for MSVC: z:\\ under wine"""
+    return ms2paths.win_path(path)
+
+
+def lib_names(path):
+    """the names a .lib defines: its symbol table, the first member"""
+    with open(path, "rb") as f:
+        b = f.read(8 + 60)
+        size = int(b[56:66]) if b[:8] == b"!<arch>\n" and b[8:24].strip() == b"/" else 0
+        b = f.read(size)
+    n = struct.unpack_from(">I", b)[0] if size else 0
+    return set(b[4 + 4 * n:].decode("latin1").split("\0")[:n])
 
 
 def coff_externals(path):
@@ -152,12 +162,10 @@ def udt_return_abi(names):
     """{name: "member" | "free"} for the mangled functions in names that return a class/struct/union by value (llvm-undname):
     a non-static member takes the hidden return pointer in rdx (this in rcx), a free or static function in rcx, so a
     free declaration of a member (`CString FUN_<va>(void* pThis)`) bound to the member's definition swaps the two"""
-    import subprocess
     names = list(names)
     if not names:
         return {}
-    out = subprocess.run(["llvm-undname"], input="\n".join(names) + "\n", capture_output=True, text=True,
-                         errors="replace").stdout.split("\n")
+    out = ms2paths.undname("\n".join(names) + "\n").split("\n")
     res = {}
     want = set(names)
     for n, d in zip(out, out[1:]):                       # llvm-undname echoes each input line, then its demangling
@@ -175,12 +183,10 @@ def cri_any_shift(pairs):
     any-scalar type: its constructors make MSVC return it through a hidden pointer in rcx) while the declaration is a
     free function returning a scalar in rax with at most 3 arguments: shim.py's shift adapter slides the arguments one
     register right, passes a stack slot as the return pointer and loads rax from it"""
-    import subprocess
     names = sorted({x for p in pairs for x in p})
     if not names:
         return set()
-    out = subprocess.run(["llvm-undname"], input="\n".join(names) + "\n", capture_output=True, text=True,
-                         errors="replace").stdout.split("\n")
+    out = ms2paths.undname("\n".join(names) + "\n").split("\n")
     want, dem = set(names), {}
     for n, d in zip(out, out[1:]):
         if n in want:

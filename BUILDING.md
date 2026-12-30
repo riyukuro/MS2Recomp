@@ -42,6 +42,9 @@ The build uses only this checkout:
 `MapleStory2.exe --ip <address or host name> --port <n>` starts the built client against that login server. The two
 options are our addition and are compiled only with `/DMS2_STANDALONE`; see [Running](README.md#running) in the README.
 
+At start the client checks that the game files are the ones it was made for, the Korean version 2525, and shows one
+message if not (`src/standalone/gamefilecheck.cpp`, also ours); see `MS2_PLAIN_FILE_CHECK` under [Options](#options).
+
 The exe-reading build that the maintainers check against the original exe is described under
 [Maintainer builds](#maintainer-builds-with-the-original-exe). You do not need it.
 
@@ -152,6 +155,13 @@ from a 48-byte binary file, if you have one.
   `InitializeCAtlStringMgr` and `InitializeCImage`. The original exe runs these four once each as well, later in its
   table. Both exes reach the field the same way. Setting the option ON when configuring
   `cmake/fullexe-plain` directly has the same effect; there the default is OFF.
+- `MS2_PLAIN_FILE_CHECK=OFF`: leave out the start check of the game files. The default is ON with
+  `MS2_PLAIN_STANDALONE`, and without that there is no check. ON compiles `src/standalone/gamefilecheck.cpp`, links it,
+  and compiles `ms2.cpp` with `/DMS2_FILE_CHECK`, which adds the call. The check reads
+  `table/specialabilitystringtable.xml`. This exe has 207 rows for it (ids 0-206). Later Korean files have an id 207,
+  which the client writes past the end of the array: it crashes, and the crash dialog has no text that early. The global
+  files do not have the table. In both cases a message in Korean and English says which version is needed and which one
+  was found, and the client quits. All other files start as they would without the check.
 - `MS2_PLAIN_DERIVE=AUTO|ON|OFF`: make the glue at configure (see below). `AUTO`, the default, falls back to the
   committed glue without a usable Python; `ON` stops instead; `OFF` always links the committed glue.
 - `MS2_PLAIN_ORDER=OFF`: let the linker lay functions out in its own order instead of the original's.

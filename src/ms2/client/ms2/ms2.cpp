@@ -1514,6 +1514,9 @@ void DestroyWeddingManager();
 void DestroyWeddingTable();
 void DestroyWorldMapManager();
 void FUN_141627390();
+#ifdef MS2_FILE_CHECK
+bool CheckGameFiles();
+#endif
 void FUN_1416275e0();
 void FUN_1416bb2e0();
 void FUN_1416bb5f0();
@@ -1748,6 +1751,10 @@ BOOL CGameApp::InitInstance()
         FUN_1416275e0();
     else
         FUN_141627390();
+#ifdef MS2_FILE_CHECK   // not in the exe: src/standalone/gamefilecheck.cpp
+    if (!CheckGameFiles())
+        return FALSE;
+#endif
     Unk_SingletonCreator<CFilePreload>::CreateInstance();
     InitMaterialNames();
     FUN_1416bb2e0();
