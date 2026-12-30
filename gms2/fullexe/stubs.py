@@ -15,7 +15,7 @@ import bisect, collections, functools, os, re, struct, subprocess, sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(R, "tools", "fullexe"), os.path.join(R, "gms2", "tools")]
 from shim import CC, Coff, DATA, RDATA, REL_ADDR64, REL_REL32, TEXT  # noqa: E402
-from common import OUT, ROOT, coff_externals, wine  # noqa: E402
+from common import OUT, ROOT, coff_externals, lib_names, wine  # noqa: E402
 import galias  # noqa: E402
 import ms2paths  # noqa: E402
 import gpaths as gp  # noqa: E402
@@ -66,9 +66,7 @@ def main():
     from link import SDK_LIBS, SDK_UM
     provided = set(RUNTIME)
     for lib in SDK_LIBS:
-        t = subprocess.run(["llvm-nm", "--defined-only", "--no-sort", "-j", os.path.join(SDK_UM, lib + ".lib")],
-                           capture_output=True, text=True, errors="replace").stdout
-        provided.update(x.strip() for x in t.splitlines())
+        provided |= lib_names(os.path.join(SDK_UM, lib + ".lib"))
     want, known = {}, set()
     for l in open(sys.argv[1], encoding="latin1"):
         c = l.rstrip("\n").split("\t")
@@ -139,7 +137,7 @@ def main():
     if res:
         open(out, "wb").write(open(res, "rb").read())
     else:
-        rc = os.path.join(os.path.dirname(ms2paths.find_cl(env)), "rc")
+        rc = ms2paths.tool("rc", env)
         d = os.path.join(R, "cmake", "fullexe-plain", "standin")
         tool([rc, "/nologo", "/fo" + wine(out), wine(os.path.join(d, "standin.rc"))], "standin.rc", d)
 

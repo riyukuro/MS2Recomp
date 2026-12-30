@@ -120,14 +120,17 @@ The state of every function is in `gms2/progress/status.tsv`, the full numbers a
 
 ## Requirements
 
-- **Linux** with Python 3 and Wine. The tools of this branch have not been used on Windows
-- MSVC 14.16 (VS2017 15.9, cl 19.16.27054) with MFC/ATL and the Windows 10 SDK 10.0.19041, installed with
+- **Linux** with Python 3 and Wine, or **native Windows 10/11** with Python 3.10+ and Visual Studio 2022 with the v141 toolset (no Wine, WSL or
+  bash). On Windows 10 the full exe was built and `gmatch.py --compile` was used; Windows 11 was not tried. The compare with a client was only
+  used on Linux
+- MSVC 14.16 (VS2017 15.9, cl 19.16.27054) with MFC/ATL and the Windows 10 SDK 10.0.19041. On Linux installed with
   [msvc-wine](https://github.com/mstorsjo/msvc-wine) into `third_party/msvc/`; `tools/check_toolchain.py` verifies the install
-- The LLVM tools (`llvm-objdump`, `llvm-undname`, `llvm-nm`)
+- Linux: `llvm-undname` of LLVM; on Windows the dbghelp library of the system does its work
 - The SDKs and library sources listed in [`BUILDING.md`](BUILDING.md#your-sdks), and stock Gamebryo LightSpeed 3.2.0.661 source
   (not included), patched with `engine-patches/` into `engine/gamebryo/`. The global client needs no engine change beyond those of `main`
 - For the full exe also: the Scaleform 4.1.19 SDK, the MSVC 14.14 toolset, cl 15 (VS2008, from the WDK 7.1), and for the archive
-  keys the .NET SDK 8 or a key file (see [`BUILDING.md`](BUILDING.md#the-global-client)). None of them is included
+  keys the .NET SDK 8 or a key file (see [`BUILDING.md`](BUILDING.md#the-global-client)). None of them is included. On Windows 14.14 and
+  cl 15 are optional. [`BUILDING.md`](BUILDING.md#where-to-get-it) has the links to everything that is free
 - To compare, not to compile: your own copy of the global client, NA 20_02
 
 ## Build
@@ -159,7 +162,7 @@ has the details.
 ## Build a full exe
 
 The branch also builds a complete `MapleStory2.exe` of the global client from the sources. There is no exe to download here; you
-build it yourself, on Linux, with the SDKs you own. **A clone alone gives no playable exe:** the key names and two id tables of the
+build it yourself, on Linux or on Windows, with the SDKs you own. **A clone alone gives no playable exe:** the key names and two id tables of the
 global client are not published. You make them once from your own client; the build itself reads no original exe.
 
 ```sh
@@ -174,7 +177,9 @@ the exe with the data files of your own client on a private server.
 What to expect:
 
 - It starts, logs in and plays on a private test server under Wine. Not tested: PvP, changing the channel, life skills other than
-  fishing, seven of the eleven classes in a fight, and Windows.
+  fishing, and seven of the eleven classes in a fight. On native Windows 10 (a virtual
+  machine without a graphics card) an exe built there was tried for ten minutes, as far as the first map. The wrong
+  colours of the films in count 38 are fixed since; that fix was checked under Wine.
 - The functions that do not match yet (tables above) are in it as we wrote them. The 844 game functions without a source file are
   not in it; none was reached in the tests.
 - Some parts are plain stand-ins that give an empty answer: the libraries of the launcher, Steam and Discord, and the pages for

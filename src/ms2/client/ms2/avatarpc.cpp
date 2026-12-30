@@ -121,7 +121,6 @@ public:
 class Unk_AnimSvc { public: bool PlayAnimation(const egf::EntityID& id, const efd::utf8string& kName, float fBlend, bool b); };   // C3: play (animationmanager.cpp's view; was Unk_AcAnimSvc::PlayAnimation)
 #else   // MS2_GMS2
 // The two update functions expand the play call; the key comparison of its map is called.
-#define MS2_GMS2_UTF8_LESS_CALLED
 #include "ms2/placeholder/animsvc_gms2.h"
 #endif  // !MS2_GMS2
 namespace egmAnimation { class AnimationService; }

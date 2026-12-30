@@ -2962,13 +2962,7 @@ extern "C" { alignas(16) unsigned char DAT_143d4ab80[0x8]; }                   /
 #pragma bss_seg(".bss$crid_143d4ab88")
 extern "C" { alignas(8) unsigned char _DAT_143d4ab88[0x8]; }                    // 0x143d4ab88
 #pragma bss_seg(".bss$crid_143d4ab90")
-#ifndef MS2_GMS2
 extern "C" { alignas(16) unsigned char DAT_143d4ab90[0x60]; }                  // 0x143d4ab90
-#else   // MS2_GMS2
-extern "C" { alignas(16) unsigned char DAT_143d4ab90[0x20]; }                  // 0x143d4ab90
-#pragma bss_seg(".bss$crid_143d4abb0")
-extern "C" { alignas(16) unsigned char DAT_143d4abb0[0x40]; }                  // 0x143d4abb0 the weights of the inverse DCT, up to 0x143d4adb0
-#endif  // !MS2_GMS2
 #pragma bss_seg(".bss$crid_143d4abf0")
 extern "C" { alignas(16) unsigned char DAT_143d4abf0[0x8]; }                   // 0x143d4abf0
 #pragma bss_seg(".bss$crid_143d4abf8")

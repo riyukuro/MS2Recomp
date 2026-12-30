@@ -48,6 +48,9 @@ The client of the global service has its own preset, `global`: see [The global c
 `MapleStory2.exe --ip <address or host name> --port <n>` starts the built client against that login server. The two
 options are our addition and are compiled only with `/DMS2_STANDALONE`; see [Running](README.md#running) in the README.
 
+At start the client checks that the game files are the ones it was made for, the Korean version 2525, and shows one
+message if not (`src/standalone/gamefilecheck.cpp`, also ours); see `MS2_PLAIN_FILE_CHECK` under [Options](#options).
+
 The exe-reading build that the maintainers check against the original exe is described under
 [Maintainer builds](#maintainer-builds-with-the-original-exe). You do not need it.
 
@@ -80,6 +83,51 @@ The exe-reading build that the maintainers check against the original exe is des
   compile from it).
 - About 20 GB of free disk for the build tree (a clean build measured 16 GB), not counting your SDK trees, and 16 GB
   of RAM.
+
+### Where to get it
+
+The free parts, with the versions the build is made for. The last two columns say which client needs it: the Korean one (presets `windows` and
+`linux`) or the one of the [global service](#the-global-client) (preset `global`). [Your SDKs](#your-sdks) says where each goes.
+
+Needed:
+
+| what | version | from | Korean | global |
+| --- | --- | --- | --- | --- |
+| Visual Studio 2022 Community (Windows), or its Build Tools without the IDE | 17.x, with MSVC v141 (14.16), ATL and MFC for v141, Windows SDK 10.0.19041 | [vs_community.exe](https://aka.ms/vs/17/release/vs_community.exe), [vs_buildtools.exe](https://aka.ms/vs/17/release/vs_buildtools.exe) | yes | yes |
+| msvc-wine (Linux): the same compiler and SDK | MSVC 14.16.27023, SDK 10.0.19041 | [mstorsjo/msvc-wine](https://github.com/mstorsjo/msvc-wine) | yes | yes |
+| Python | 3.10 or newer, with `requirements.txt` | [python.org](https://www.python.org/downloads/) | yes | yes |
+| .NET SDK, for the [archive keys](#archive-keys) (not with a key file) | 8 or newer | [dotnet.microsoft.com](https://dotnet.microsoft.com/download) | yes | yes |
+| CMake and Ninja (parts of Visual Studio) | CMake 3.21 or newer | [cmake.org](https://cmake.org/download/) | yes | only for the preset |
+| LLVM, for `llvm-undname` (Linux) | any | your distribution, or [releases.llvm.org](https://releases.llvm.org/) | maintainers | yes |
+| DirectX SDK | June 2010 | [DXSDK_Jun10.exe](https://download.microsoft.com/download/A/E/7/AE743F1F-632B-4809-87A9-AA1BB3458E31/DXSDK_Jun10.exe) | yes | yes |
+| Chromium Embedded Framework, minimal | 3.3396.1786.gd3e36d0, windows64 | [cef-builds.spotifycdn.com](https://cef-builds.spotifycdn.com/cef_binary_3.3396.1786.gd3e36d0_windows64_minimal.tar.bz2) | yes | yes |
+| Crypto++ | 5.6.2 | [tag CRYPTOPP_5_6_2](https://github.com/weidai11/cryptopp/archive/refs/tags/CRYPTOPP_5_6_2.tar.gz) | yes | yes |
+| libpng | 1.6.17 | [libpng-1.6.17.tar.gz](https://download.sourceforge.net/libpng/libpng-1.6.17.tar.gz) | yes | yes |
+| zlib | 1.2.3 | [zlib-1.2.3.tar.gz](https://zlib.net/fossils/zlib-1.2.3.tar.gz) | yes | yes |
+| jpeg | 6b | [jpegsrc.v6b.tar.gz](https://www.ijg.org/files/jpegsrc.v6b.tar.gz) | yes | yes |
+| Lua | 5.1.4 | [lua-5.1.4.tar.gz](https://www.lua.org/ftp/lua-5.1.4.tar.gz) | yes | yes |
+| Expat | 2.0.1 | [tag R_2_0_1](https://github.com/libexpat/libexpat/archive/refs/tags/R_2_0_1.tar.gz) | yes | yes |
+| PCRE | 8.21 | [pcre-8.21.tar.gz](https://ftp.exim.org/pub/pcre/pcre-8.21.tar.gz) | yes | yes |
+| fmt (cppformat) | commit 5ca3d00e2 | [fmtlib/fmt](https://github.com/fmtlib/fmt/tree/5ca3d00e2) | yes | yes |
+| Razer's Chroma sample CSDK_SampleApp (headers), to `razer/CSDK_SampleApp` | commit 77c6db7 | [razerofficial/CSDK_SampleApp](https://github.com/razerofficial/CSDK_SampleApp) | yes | yes |
+
+Only for a byte-identical exe on Windows; on Linux the build needs them (there 14.16 does not stand in):
+
+| what | version | from | Korean | global |
+| --- | --- | --- | --- | --- |
+| WDK 7.1, for its C++ compiler (vc9); it needs the [Visual C++ 2008 SP1 runtime (x86)](https://download.microsoft.com/download/5/D/8/5D8C65CB-C849-4025-8E95-C3966CAFD8AE/vcredist_x86.exe) | cl 15.00.30729 | [GRMWDK_EN_7600_1.ISO](https://download.microsoft.com/download/4/A/2/4A25C7D5-EFBE-4182-B6A9-AE6850409A78/GRMWDK_EN_7600_1.ISO), `tools/fetch-vc9.sh` gets the compiler out of it | yes | yes |
+| MSVC 14.14 (1414) and 14.15 (1415) | cl 19.14.26433, cl 19.15.26731 | Visual Studio 2017 [Build Tools](https://aka.ms/vs/15/release/vs_buildtools.exe), individual components "VC++ 2017 version 15.7 v14.14 toolset" and "15.8 v14.15 toolset" | yes | 14.14 only |
+| Visual Studio 2012 Update 4 and the Windows SDK 8.0 headers (vc11) | cl 17.00.61030 | [VS2012.4.iso](https://download.microsoft.com/download/D/4/8/D48D1AC2-A297-4C9E-A9D0-A218E6609F06/VSU4/VS2012.4.iso), [VS2012_WDX_ENU.iso](https://download.microsoft.com/download/1/F/5/1F519CC5-0B90-4EA3-8159-33BFB97EF4D9/VS2012_WDX_ENU.iso), `tools/fetch-vs2012.sh` gets the parts out of them | yes | no |
+
+Licensed products, or ones that need an account with the maker: get these from the maker or from your own licence. There is no link here.
+
+| what | version |
+| --- | --- |
+| Gamebryo LightSpeed, with source | 3.2.0.661 |
+| Scaleform GFx SDK, with source (only the global client) | 4.1.19 |
+| PathEngine, evaluation sources | the ones of `pathengine-sigmaco` |
+| FMOD Ex programmer's API (headers) | 4.44.64 |
+| NVIDIA PhysX SDK | 2.8.4 |
 
 ## Your SDKs
 
@@ -158,6 +206,13 @@ from a 48-byte binary file, if you have one.
   `InitializeCAtlStringMgr` and `InitializeCImage`. The original exe runs these four once each as well, later in its
   table. Both exes reach the field the same way. Setting the option ON when configuring
   `cmake/fullexe-plain` directly has the same effect; there the default is OFF.
+- `MS2_PLAIN_FILE_CHECK=OFF`: leave out the start check of the game files. The default is ON with
+  `MS2_PLAIN_STANDALONE`, and without that there is no check. ON compiles `src/standalone/gamefilecheck.cpp`, links it,
+  and compiles `ms2.cpp` with `/DMS2_FILE_CHECK`, which adds the call. The check reads
+  `table/specialabilitystringtable.xml`. This exe has 207 rows for it (ids 0-206). Later Korean files have an id 207,
+  which the client writes past the end of the array: it crashes, and the crash dialog has no text that early. The global
+  files do not have the table. In both cases a message in Korean and English says which version is needed and which one
+  was found, and the client quits. All other files start as they would without the check.
 - `MS2_PLAIN_DERIVE=AUTO|ON|OFF`: make the glue at configure (see below). `AUTO`, the default, falls back to the
   committed glue without a usable Python; `ON` stops instead; `OFF` always links the committed glue.
 - `MS2_PLAIN_ORDER=OFF`: let the linker lay functions out in its own order instead of the original's.
@@ -276,13 +331,15 @@ Windows updates, or turn off the shadow-stack mitigation for the ServiceHub exes
 ## The global client
 
 The same checkout also builds the exe of the global service's client (version 12 of the protocol, MSVC 14.16 at `/O2`).
-Its text sits in `MS2_GMS2` guards and in the `*_gms2` files; the tools and lists are in `gms2/`. This build runs on Linux
-only for now. The build itself reads no original exe, but **a clone alone does not give an exe that starts**: two id tables and the
+Its text sits in `MS2_GMS2` guards and in the `*_gms2` files; the tools and lists are in `gms2/`. The build is the same on Linux and on
+native Windows (no Wine, WSL or bash; done on Windows 10, not tried on 11). The build itself reads no original exe, but **a clone alone does not give an exe that starts**: two id tables and the
 key names of the global client are not published. Make them once, from your own client (NA 20_02), before the first build:
 
 ```
 GMS2_EXE=/path/to/MapleStory2.exe .venv/bin/python gms2/tools/idmaps.py --make
 ```
+
+On Windows, in a plain command prompt: `set GMS2_EXE=C:\path\to\MapleStory2.exe`, then `.venv\Scripts\python gms2\tools\idmaps.py --make`.
 
 It writes `gms2/map/ids-string.tsv`, `gms2/map/ids-feature.tsv` and `gms2/include/names/`, and stops when the file is another client.
 The repository holds only the lines around the names and their addresses (`gms2/map/names/`). Without the names there are no feature
@@ -294,14 +351,27 @@ cmake --preset global
 cmake --build --preset global
 ```
 
-or, without CMake, `gms2/fullexe/build.py --sdk <Scaleform folder>`. It needs what the `linux` preset needs
+or, without CMake, `gms2/fullexe/build.py --sdk <Scaleform folder>`. On Windows `set` takes the place of `export`, and the second form is
+`.venv\Scripts\python gms2\fullexe\build.py --sdk <Scaleform folder>`. It needs what the `linux` or `windows` preset needs
 (of the old compilers only 14.14 and vc9), and also:
 
 - the [archive keys](#archive-keys), the same as for the Korean client: from the package (.NET SDK) or from a key file,
   `-DMS2_ARCHIVE_KEYS=<file>` (`build.py --keys <file>`). They are written to the build folder only;
-- `llvm-undname`, `llvm-nm` and `llvm-objdump` (LLVM);
+- Linux: `llvm-undname` (LLVM);
 - both [engine trees](#engine-trees), made by hand: this preset's configure step does not make `gamebryo-v2525/`;
 - `fxc.exe` of the Windows SDK, which comes with it: the shader programs of the Scaleform library are compiled here.
+
+On Windows also:
+
+- steps 1 to 4 of [Windows](#windows), and `gamebryo-v2525` made by hand as well:
+  `python tools\apply_engine_patches.py engine-patches-v2525 third_party\gamebryo\APPDIR\Source engine\gamebryo-v2525`. Step 5, the
+  two junctions for CEF, is not needed: the build finds these folders by itself;
+- a plain command prompt is enough. The build looks for the 14.16 compiler of the installed Visual Studio itself;
+- a short path: the compiler takes no path over 259 characters, so the checkout's own path may have about 50. `--check` says so when it is too long;
+- the old compilers are optional. 14.14 is found in `third_party\msvc147` or in an installed Visual Studio, cl 15 (vc9) in
+  `third_party\msvc9`; `MS2_CL_1414` and `MS2_CL_vc9` may name others. Without them 14.16 compiles those files, `--check` notes it, and
+  264 engine objects and 31 of the CRI library then have other code than the original's. An exe made that way was started as far as the
+  login page.
 
 143 units of the engine are compiled twice, the second time with /GL: the original has them that way, and the last link makes their
 code. `build.py --fast` leaves that out; the exe does the same, only those functions have other code.
@@ -320,7 +390,8 @@ with its `.map`; the stand-in DLLs are in `dll/` beside it. The build has ten st
 
 A first build of a new clone, measured: the 1882 units are most of it, 42 a minute with four compilers (45 minutes); then the
 engine 20 minutes with four compilers on a busy PC, and all other stages together about 5 minutes, the last link 2 of
-them. The clone takes 2.7 GB after it, 2.4 GB of that is `build/global`.
+them. The clone takes 2.7 GB after it, 2.4 GB of that is `build/global`. On native Windows 10, in a virtual machine with 8 threads and
+6 GB of memory and with four compilers: 58 minutes, 47 of them for the units, 9 for the engine and half a minute for the last link.
 
 After an edit run the same command again: each compile stage keeps what is up to date, and here header changes are
 seen. `MS2_GMS2_JOBS` sets the number of compilers, `MS2_RESOURCES_RES` a `.res` of your own.
@@ -329,10 +400,26 @@ To start it you need the files of a global client you own:
 
 1. a folder with the client's `Data`, `PackClient.ini` and `Config.ini`. The client opens only the archives
    `PackClient.ini` names, and without `Config.ini` it waits for its shaders for ever;
-2. `x64/` in it with the client's own DLLs, `MapleStory2.exe` and the files of `dll/` over them. The protection module
-   is not needed; the exe does not load it;
+2. `x64/` in it with the global client's own DLLs (the table below), `MapleStory2.exe` and the files of `dll/` over them. The
+   protection module is not needed; the exe does not load it. Of the Korean client's DLLs all but two are the same files;
+   its `nps64.dll` has no `OpenSurveyW`, and Windows then ends the exe at once with 0xC0000139 (Wine starts it all the same);
 3. in that folder: `x64/MapleStory2.exe <port> --stage=<address> --nxapp=nxl`, with the address and port of a private test
-   server. Without `--nxapp=nxl` it does not start, and **without `--stage` it looks for the public servers.**
+   server (Windows: `x64\MapleStory2.exe`, started from that folder). Without `--nxapp=nxl` it does not start, and **without `--stage` it
+   looks for the public servers.** A box "FMOD Error: File not found" means that `Data/Sound` is missing.
+
+The client's own DLLs, as seen in the process on Windows 10 from the start to a field:
+
+| in `x64/` | which |
+| --- | --- |
+| needed at the start (without one of them Windows does not start the exe) | `concrt140`, `CrashReporter_64`, `chrome_elf`, `D3DX9_42`, `fmod_event64`, `fmodex64`, `libcef`, `mfc140`, `msvcp140`, `nps64`, `NxCharacter64`, `PhysXLoader64`, `vcruntime140` |
+| loaded later | `PhysXCore64`, `PhysXCooking64`, `cudart64_30_9`, `D3DCompiler_47` |
+| data of the browser part | `icudtl.dat`, `natives_blob.bin`, `snapshot_blob.bin`, `v8_context_snapshot.bin`, the `.pak` files and `locales/`, all of the same CEF version as `libcef.dll` |
+| from the build, `dll/` | `discord-rpc`, `nexon_api_x64`, `steam_api64` |
+| named in the code but not loaded in that run | `NexonAnalytics64` |
+| not seen in use | `BugTrap-x64`, `D3DCompiler_42`, `d3dcompiler_43`, `d3dx10_42`, `d3dx11_42`, `glut32`, `libEGL`, `libGLESv2`, `mfc140u`, `mfcm140`, `mfcm140u`, `nexon_x64`, `nmcogame64`, `PhysXDevice64`, `vccorlib140`, the `CHECKED` ones |
+
+Copy the whole folder all the same: only a start and one field were looked at. The films are in `Data/Resource/Movie`; without them the
+first map of a new character stays black, because its opening waits for one.
 
 The login ticket of the launcher is empty, or the text of `MS2_TEST_TICKET`, so the server has to accept that. What is a stand-in and what is still wrong:
 [gms2/docs/fullexe.md](gms2/docs/fullexe.md).

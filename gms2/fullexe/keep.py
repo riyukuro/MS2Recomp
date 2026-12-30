@@ -8,7 +8,9 @@ of the engine 18. Our game units are compiled with /Gy, for the comparison. This
 `/include:<name>` per ordinary function (a section that must be the only one with its name) of the game units, for link.py --keep.
 With --status also the functions our list places in the image that are inline here: about 1,250 of them stand there without a reference, so they
 were ordinary ones in the original source, and 600 are used by functions that are not written yet."""
-import argparse, multiprocessing, os, struct
+import argparse, multiprocessing, os, struct, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools"))
+import ms2paths  # noqa: E402
 
 OWN = ("client", "commonfiles", "unnamed", "guess", "data")      # folders of the units compiled without /Gy; the UI library and Scaleform had it
 LIBS = ("gb:fmt/",) + tuple("scaleform~cri~sfr_cri_" + n for n in ("01c", "02c", "03", "05c"))    # libraries compiled the same way: fmt, CRI's movie player
@@ -57,8 +59,7 @@ def main():
     rows = [l.rstrip("\n").split("\t") for l in open(a.order) if l[0] != "#"]
     there = {c[4] for l in open(a.status) if l[0] != "#" and len(c := l.rstrip("\n").split("\t")) > 4 and c[0]} if a.status else set()
     jobs = [(r[3], r[2].split("~")[0] in OWN or r[2].startswith(LIBS[0]) or r[2] in LIBS) for r in rows if r[1] == "gms2" or r[2].startswith(LIBS)]
-    multiprocessing.set_start_method("fork")
-    with multiprocessing.Pool(a.j, share, (there,)) as pool:
+    with multiprocessing.get_context("spawn" if ms2paths.is_nt() else "fork").Pool(a.j, share, (there,)) as pool:
         names = {n for l in pool.imap(one, jobs, 8) for n in l}
     with open(a.out, "w", encoding="latin-1") as f:
         f.writelines('"/include:%s"\n' % n for n in sorted(names))

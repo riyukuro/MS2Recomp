@@ -289,20 +289,25 @@ def mirror(p):
 
 
 def original(p):
-    return SRC + p[len(OUT):] if p.startswith(OUT + os.sep) else p
+    import ms2paths      # not at the top: gmatch.py sets its variables first
+    return SRC + p[len(OUT):] if ms2paths.under(p, OUT + os.sep) else p
 
 
 def refresh():
     """bring the mirror up to date; the number of files whose text differs from src/"""
+    import ms2paths
     n, seen, force = 0, set(), gone.scan()
     for d, ds, fs in os.walk(SRC):
         o = mirror(d + os.sep).rstrip(os.sep)
         os.makedirs(o, exist_ok=True)
-        for f in ds:                               # third_party folders
-            if os.path.islink(os.path.join(d, f)) and not os.path.lexists(os.path.join(o, f)):
-                os.symlink(os.path.realpath(os.path.join(d, f)), os.path.join(o, f))
+        for f in [f for f in ds if ms2paths.is_link(os.path.join(d, f))]:           # third_party folders
+            ds.remove(f)
+            if not os.path.lexists(os.path.join(o, f)): ms2paths.link_dir(os.path.realpath(os.path.join(d, f)), os.path.join(o, f))
         for f in fs:
             p, q = os.path.join(d, f), os.path.join(o, f)
+            if "." not in f and (to := ms2paths.git_link(p)):          # such a folder in a checkout without symlinks
+                if not os.path.lexists(q): ms2paths.link_dir(to, q)
+                continue
             seen.add(q)
             t = max(os.stat(p).st_mtime_ns, STAMP, force.get(p, 0), ubody.stamp(f))
             try:
@@ -310,7 +315,7 @@ def refresh():
             except OSError: pass
             b = open(p, "rb").read()
             if not f.endswith((".cpp", ".h", ".inl")): c = b
-            elif SKIP.match(os.path.relpath(p, gp.ROOT)):       # no ids in there, but `x /*GMS2 y*/`
+            elif SKIP.match(os.path.relpath(p, gp.ROOT).replace(os.sep, "/")):       # no ids in there, but `x /*GMS2 y*/`
                 text = b.decode("latin1"); c = tokens(sfbody.add(text, f) if sfbody.rows(f) else text).encode("latin1")
             else: c = convert(b.decode("latin1"), f).encode("latin1")
             n += b != c
@@ -318,7 +323,8 @@ def refresh():
             with open(tmp, "wb") as h: h.write(c)
             os.utime(tmp, ns=(t, t))
             os.replace(tmp, q)
-    for d, _, fs in os.walk(OUT):
+    for d, ds, fs in os.walk(OUT):
+        ds[:] = [x for x in ds if not ms2paths.is_link(os.path.join(d, x))]          # nothing behind a link is ours to remove
         for f in fs:
             q = os.path.join(d, f)
             if q not in seen and not re.search(r"(\.\d+|~\d+\.cpp)$", f): os.remove(q)       # its source is gone

@@ -208,11 +208,13 @@ bool CNPSMan::IsShown()
     return m_bShown;
 }
 
+#ifndef MS2_GMS2
 // @0x140db9170
 void CNPSMan::AddPlatformSurveyParameter()
 {
     __imp_AddSurveyParameterA("platform", DAT_142e36cfc);
 }
+#endif  // !MS2_GMS2
 
 // @0x140db91a0
 TSingleton<CNPSMan>::TSingleton()

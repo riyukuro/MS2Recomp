@@ -10,10 +10,11 @@ unresolved.tsv: owner, class, size, gms_va, state, refs, symbol, name, first uni
   state  gmatch.py's state of the function (exact, near ..., none = in no unit)
 duplicates.tsv: symbol, kind, where, objs
   where  parts (all copies in the parts of one unit), units (our units), engine, mixed"""
-import bisect, collections, os, re, subprocess, sys
+import bisect, collections, os, re, sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(R, "tools", "fullexe"))
 from common import OUT, coff_externals, tagged  # noqa: E402
+import ms2paths  # noqa: E402
 MAP = os.path.join(R, "gms2", "map")
 
 
@@ -31,7 +32,7 @@ def undname(names):
     names, out = list(names), {}
     for i in range(0, len(names), 4000):
         c = names[i:i + 4000]
-        t = subprocess.run(["llvm-undname"], input="\n".join(c), capture_output=True, text=True).stdout.split("\n")
+        t = ms2paths.undname("\n".join(c)).split("\n")
         j = 0
         for n in c:
             while j < len(t) and t[j] != n:

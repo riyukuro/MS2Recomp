@@ -52,6 +52,14 @@ class FakeNt(unittest.TestCase):
             return types.SimpleNamespace(stdout=FAKE_SET, stderr="", returncode=0)
         return mock.patch.object(ms2paths.subprocess, "run", run)
 
+    def test_run_finds_the_program_on_the_toolchain_path(self):
+        got = []
+        with self.fake_run([]), mock.patch.object(ms2paths.shutil, "which", lambda c, path=None: got.append(path) or "C:\\VS\\cl.exe"), \
+                mock.patch.object(ms2paths.subprocess, "call", lambda cmd, **kw: got.append(cmd) or 0):
+            self.assertEqual(ms2paths._main(["run", "cl", "/c", "a.cpp"]), 0)
+        self.assertTrue(got[0].startswith("C:\\VS"))      # not the caller's PATH
+        self.assertEqual(got[1], ["C:\\VS\\cl.exe", "/c", "a.cpp"])
+
     def test_parse_set_output_skips_drive_cwd_entries(self):
         env = ms2paths.parse_set_output(FAKE_SET)
         self.assertEqual(env["INCLUDE"], "C:\\VS\\VC\\Tools\\MSVC\\14.16.27023\\include")
@@ -64,7 +72,8 @@ class FakeNt(unittest.TestCase):
             e1 = ms2paths.toolchain_env({"PATH": "/x", "FOO": "1"})
             e2 = ms2paths.toolchain_env({"PATH": "/y"})
         self.assertEqual(len(calls), 1)
-        cmd = calls[0][-1]
+        cmd = calls[0]
+        self.assertTrue(cmd.startswith('cmd /d /s /c "call "'))      # a string: cmd takes no \\" of a list
         self.assertIn("vcvarsall.bat", cmd)
         self.assertIn("x64 -vcvars_ver=14.16 10.0.19041.0", cmd)
         self.assertEqual([k for k in e1 if k.upper() == "PATH"], ["Path"])      # not duplicated
@@ -175,7 +184,7 @@ class LinuxUnchanged(unittest.TestCase):
         self.assertEqual(env["WINEDEBUG"], "-all")
         self.assertEqual(env["WINEPREFIX"], ms2paths.WINEPREFIX)
         self.assertEqual(ms2paths.find_cl(), ms2paths.CL)
-        self.assertEqual(ms2paths.host_path("Z:\\home\\x\\a.h"), "~/a.h")
+        self.assertEqual(ms2paths.host_path("Z:\\srv\\x\\a.h"), "/srv/x/a.h")
         cmd = ["cl"] + ["x" * 1000] * 50
         self.assertIs(ms2paths.cl_cmdline(cmd), cmd)
         with tempfile.TemporaryDirectory() as d, ms2paths.file_lock(os.path.join(d, "l")):
@@ -183,6 +192,7 @@ class LinuxUnchanged(unittest.TestCase):
 
 
 class CheckToolchain(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "needs a file system that tells X.h from x.h")
     def test_tree_digest_ignores_symlinks_and_case_duplicates(self):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "a"))

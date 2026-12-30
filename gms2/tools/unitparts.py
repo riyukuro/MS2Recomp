@@ -120,7 +120,7 @@ def cut(text, parts, n, path):
         while t > 2 and (L[t].startswith("//") or not L[t].strip()): t -= 1
         if t > 1 and re.match(r"#\s*endif", L[t]) and L[t - 1].strip() == "__declspec(noinline)" and re.match(r"#\s*if", L[t - 2]):
             L[t - 2:t + 1] = [""] * 3
-    return ("#define MS2_GMS2_PART %d\n" % n if "MS2_GMS2_PART" in text else "") + '#line 1 "%s"\n' % path + "\n".join(L)
+    return ("#define MS2_GMS2_PART %d\n" % n if "MS2_GMS2_PART" in text else "") + '#line 1 "%s"\n' % path.replace(os.sep, "/") + "\n".join(L)
 
 
 def join(objs, out, prefer, length=None):

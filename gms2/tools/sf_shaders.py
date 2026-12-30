@@ -196,6 +196,8 @@ def build(sdk):
 def compile_all(progs, out, fxc, jobs):
     """fxc of every different program text; adds the bytes to each program"""
     # Microsoft's compiler next to fxc.exe: Wine's own d3dcompiler_47 does not optimise
+    import gpaths  # noqa: F401  (tools/ on the path)
+    import ms2paths
     env = dict(os.environ, WINEDEBUG="-all", WINEDLLOVERRIDES="d3dcompiler_47=n")
     if "MS2_WINEPREFIX" in env:
         env["WINEPREFIX"] = env["MS2_WINEPREFIX"]
@@ -215,7 +217,7 @@ def compile_all(progs, out, fxc, jobs):
                 os.remove(base + ".cso")
             with open(base + ".hlsl", "w") as f:
                 f.write(text)
-            r = subprocess.run(["wine", fxc, "/nologo", "/T", "vs_3_0" if st == "Vertex" else "ps_3_0", "/E", "main", "/O3",
+            r = subprocess.run(ms2paths.program(fxc) + ["/nologo", "/T", "vs_3_0" if st == "Vertex" else "ps_3_0", "/E", "main", "/O3",
                                 "/Fo", os.path.basename(base) + ".cso", os.path.basename(base) + ".hlsl"], cwd=d, env=env,
                                capture_output=True, text=True, errors="replace")
             if r.returncode or not os.path.exists(base + ".cso"):

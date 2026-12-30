@@ -64,7 +64,7 @@ if arg("--write-imports"):
             for s, _ in sorted(syms):
                 f.write("%s\t%s\n" % (dll, s))
     sys.exit(0)
-env = dict(os.environ, WINEPREFIX=ms2paths.WINEPREFIX, WINEDEBUG="-all")
+env = ms2paths.toolchain_env()
 for dll, syms in sorted(per.items()):
     base = os.path.splitext(dll)[0]
     with open(os.path.join(OUT, base + ".def"), "w") as f:
@@ -78,6 +78,6 @@ for dll, syms in sorted(per.items()):
     print(base)
     if "--lib" in sys.argv:
         d = os.path.join(OUT, base + ".def")
-        subprocess.run([os.path.join(ms2paths.THIRD_PARTY, "msvc", "bin", "x64", "lib"), "/nologo", "/machine:x64",
+        subprocess.run([ms2paths.tool("lib", env), "/nologo", "/machine:x64",
                         "/def:" + wine(d), "/out:" + wine(d[:-4] + ".lib")], env=env, cwd=R, check=True,
                        stdout=subprocess.DEVNULL)

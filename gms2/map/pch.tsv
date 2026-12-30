@@ -30,3 +30,7 @@ client/ms2/hardwareinstancingservice.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8
 client/ms2/loadingdialog.cpp	<afx.h> <atlimage.h>
 client/ms2/itemservice.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8string.h>
 unnamed/unit_140841c70_hiddenstringcomdatinternals.cpp	<string>
+client/ms2/ugdmanager.cpp	"ms2/placeholder/ms2stdafx.h" "ms2/placeholder/animsvc_gms2.h"
+client/ms2/physxhelper.cpp	"ms2/placeholder/ms2stdafx.h" "ms2/placeholder/animsvc_gms2.h"
+client/ms2/avatarpc.cpp	"ms2/placeholder/ms2stdafx.h" "ms2/placeholder/animsvc_gms2.h"
+client/ms2/avatarpet_gms2.cpp	"ms2/placeholder/ms2stdafx.h" "ms2/placeholder/animsvc_gms2.h"

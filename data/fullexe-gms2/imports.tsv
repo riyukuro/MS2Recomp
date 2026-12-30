@@ -1,5 +1,5 @@
 # dll	symbol (@n = by ordinal): names of the import libs of the global client's link: main's list (data/fullexe/imports.tsv)
-# and the global client's own libraries (Discord, Steam, the launcher API)
+# and the global client's own libraries (Discord, Steam, the launcher API); of nps64.dll only what the global client's file exports
 ADVAPI32.dll	CryptAcquireContextA
 ADVAPI32.dll	CryptCreateHash
 ADVAPI32.dll	CryptDestroyHash
@@ -1279,9 +1279,7 @@ nmcogame64.dll	NMCO_MemoryFree
 nmcogame64.dll	NMCO_SetLocaleAndRegion
 nmcogame64.dll	NMCO_SetPatchOption
 nmcogame64.dll	NMCO_SetVersionFileUrlA
-nps64.dll	AddSurveyParameterA
 nps64.dll	OpenSurveyW
-nps64.dll	OpenSurveyWindowA
 ole32.dll	CLSIDFromProgID
 ole32.dll	CoBuildVersion
 ole32.dll	CoCreateGuid

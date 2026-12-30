@@ -25,23 +25,24 @@ import os
 import pickle
 import re
 import struct
-import signal
 import subprocess
 import sys
 import time
 
 import gpaths as gp
-import retypes
-import samecode
-import uiids
-import unitparts
 
+# ms2paths.py reads these at its first import
 os.environ.update(MS2_EXE=gp.GEXE, MS2_MAP_DIR=os.path.join(gp.BUILD, "bmmap"))
 for k, v in (("MS2_THIRD_PARTY", os.path.join(gp.MAIN, "third_party")),
              ("MS2_CLASSES_DIR", os.path.join(gp.MAIN, "work", "classes")),
              ("MS2_WINEPREFIX", os.path.join(gp.MAIN, "work", "wineprefix-msvc"))):
     os.environ.setdefault(k, v)
-gp.tools()
+
+import retypes  # noqa: E402
+import samecode  # noqa: E402
+import uiids  # noqa: E402
+import unitparts  # noqa: E402
+
 R = gp.ROOT
 START = time.time()
 SYMS = os.path.join(gp.MAP, "symbols.tsv")
@@ -55,7 +56,7 @@ ACCESSORS, GLOBALS = set(re.findall(r"MS2_GMS2_SKIP_(\w+)", _acc)), {int(v, 16) 
 
 # inline blocks at the end of headers under src/ms2: marker <Class>__<member>, <Class>__ctor, <Class>__dtor or a free function
 MARKS = {}
-_heads = subprocess.run(["grep", "-rlE", "--include=*.h", "MS2_GMS2_SKIP_", os.path.join(R, "src", "ms2")], capture_output=True, text=True).stdout.split()
+_heads = [_p for _p, _t in gp.texts(".h", os.path.join(R, "src", "ms2")) if "MS2_GMS2_SKIP_" in _t]
 _heads.append(os.path.join(R, "gms2", "include", "ms2_gms2_invoke.h"))      # mkinvoke.py: AScript__I<kms va>
 _heads.append(os.path.join(R, "gms2", "include", "ms2_gms2_setters.h"))     # mksetters.py
 _heads.append(os.path.join(R, "gms2", "include", "ms2_gms2_getters.h"))     # getters.py
@@ -252,11 +253,8 @@ def pairs(more=True, order=True, leaf=True, gap=True):
 def tags():
     """`// @gms 0x<va> <mangled>` lines of the GMS-only sources and of blocks under MS2_GMS2"""
     out = collections.defaultdict(list)
-    r = subprocess.run(["grep", "-rnoE", r"// @gms 0x[0-9a-f]+ \S+", os.path.join(R, "src", "ms2"), os.path.join(R, "gms2", "include")], capture_output=True, text=True)
-    for ln in r.stdout.splitlines():
-        p, _, t = ln.split(":", 2)
-        _, _, va, sym = t.split()
-        out[os.path.relpath(p, R)].append((int(va, 16), sym))
+    for p, t in gp.texts("", os.path.join(R, "src", "ms2"), os.path.join(R, "gms2", "include")):
+        for va, sym in re.findall(r"// @gms (0x[0-9a-f]+) (\S+)", t, re.A) if "// @gms " in t else (): out[os.path.relpath(p, R).replace(os.sep, "/")].append((int(va, 16), sym))
     return out
 
 
@@ -342,8 +340,8 @@ def check_inputs(paths):
             ("the patched engine (BUILDING.md, Engine trees)", os.path.join(paths.ENGINE_DIR, "gamebryo", "CoreRuntime")),
             ("the DirectX SDK of June 2010", os.path.join(paths.THIRD_PARTY, "dxsdk", "DXSDK", "Include"))]
     if not paths.is_nt():
-        need += [("the compiler, MSVC 14.16 of msvc-wine", paths.CL), ("the Windows SDK " + paths.WINSDK_VERSION, os.path.join(paths.winsdk_include(), "um")),
-                 ("the Wine prefix, named by MS2_WINEPREFIX (WINEPREFIX=<folder> wineboot -i makes one)", paths.WINEPREFIX)]
+        need += [("the compiler, MSVC 14.16" + " of msvc-wine" * (not paths.is_nt()), paths.find_cl()), ("the Windows SDK " + paths.WINSDK_VERSION, os.path.join(paths.winsdk_include(), "um"))]
+        if not paths.is_nt(): need += [("the Wine prefix, named by MS2_WINEPREFIX (WINEPREFIX=<folder> wineboot -i makes one)", paths.WINEPREFIX)]
     lost = ["%s: %s" % (what, p) for what, p in need if not os.path.exists(p)]
     if lost: stop("these inputs are missing (BUILDING.md, Your SDKs):\n  " + "\n  ".join(lost))
 
@@ -493,30 +491,20 @@ def string_header(paths):
     return out
 
 
-def crashed(sid):
-    """true when wine's debugger runs in the session of a compile: the compiler crashed"""
-    for d in os.listdir("/proc"):
-        if not d.isdigit(): continue
-        try:
-            with open("/proc/%s/cmdline" % d, "rb") as f: line = f.read()
-            if b"winedbg" in line and os.getsid(int(d)) == sid: return True
-        except OSError: pass
-    return False
-
-
 def run(cmd, env, limit=1200):
     """one compile. A compiler that crashes under wine must not wait in winedbg for good: it is stopped as soon as the debugger shows up
     (the compiler's environment script sets WINEDLLOVERRIDES itself, so the debugger cannot be turned off from here), and there is a time limit"""
     while os.environ.get("GMS2_PAUSE") and os.path.exists(os.environ["GMS2_PAUSE"]):   # the machine is needed for a measurement
         time.sleep(10)
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, encoding="latin1", start_new_session=True)
+    import ms2paths
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, encoding="latin1", **ms2paths.new_group())
     end = time.time() + limit
     while True:
         try: out, err = p.communicate(timeout=15); break
         except subprocess.TimeoutExpired:
-            why = "the compiler crashed" if crashed(p.pid) else "no result after %d s" % limit if time.time() > end else None
+            why = "the compiler crashed" if ms2paths.in_debugger(p.pid) else "no result after %d s" % limit if time.time() > end else None
         if why:
-            os.killpg(p.pid, signal.SIGKILL)
+            ms2paths.kill_group(p.pid)
             return subprocess.CompletedProcess(cmd, 1, "", "error: " + why)
     return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
@@ -546,7 +534,7 @@ def compile_unit(U, u, args, obj, source, limit=1200):
         put(head + "int ms2_gms2_pch;\n")
         a = cl(["/Yc", "/Fp" + pch], pch + ".obj", src)
         if a.returncode: return a
-        put(head + ("" if text.startswith("#line") else '#line 1 "%s"\n' % source) + text)
+        put(head + ("" if text.startswith("#line") else '#line 1 "%s"\n' % source.replace(os.sep, "/")) + text)
         b = cl(["/Yu", "/Fp" + pch], obj, src)
         return subprocess.CompletedProcess(b.args, b.returncode, a.stdout + b.stdout, a.stderr + b.stderr)
     finally:
@@ -728,7 +716,7 @@ class Units:
         for ln in (r.stdout + r.stderr).splitlines():
             if ln.startswith("Note: including file:"):
                 p = uiids.original(self.pg.unixpath(ln.split(":", 2)[2]))
-                if p.startswith(tuple(os.path.join(R, d) for d in ("src", "engine", "gms2"))): deps[p] = self.used(p)
+                if any(self.paths.under(p, os.path.join(R, d)) for d in ("src", "engine", "gms2")): deps[p] = self.used(p)
             elif "error" in ln: msgs.append(ln)
         ok = r.returncode == 0
         if not ok and not msgs: msgs.append("the compiler ended with code %d and no message" % r.returncode)
@@ -957,7 +945,7 @@ def work_list(extra=(), compare=True):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(fromfile_prefix_chars="@")          # @FILE: more arguments, one a line
     ap.add_argument("units", nargs="*"); ap.add_argument("-j", type=int, default=6); ap.add_argument("-v", action="store_true")
     ap.add_argument("--flags", default="")
     ap.add_argument("--compile", action="store_true", help="compile only, no client image needed")

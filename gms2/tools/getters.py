@@ -11,7 +11,6 @@ A function qualifies when its KMS code is `mov rax,[global]; ret` and no GMS fun
 import os
 import re
 import struct
-import subprocess
 import sys
 
 import gpaths as gp
@@ -52,10 +51,8 @@ def make():
         for m in filter(None, map(SPECIAL.match, syms)):
             b = b or exe.read(va, 8)
             if va not in paired and b and b[:3] == b"\x48\x8b\x05" and b[7] == 0xC3: special.add((m[1], va + 7 + struct.unpack("<i", b[3:7])[0]))
-    decl = subprocess.run(["grep", "-rhoE", "--include=*.h", "--include=*.cpp", r"template *<> *\w+\* TSingleton<\w+>::GetInstance\(\);", os.path.join(gp.ROOT, "src", "ms2")],
-                          capture_output=True, text=True).stdout
-    decl += subprocess.run(["grep", "-rhoE", "--include=*.h", "--include=*.cpp", r"template *<> *(class|struct) TSingleton<(class )?\w+>", os.path.join(gp.ROOT, "src", "ms2")],
-                           capture_output=True, text=True).stdout.replace("<class ", "<")
+    form = re.compile(r"template *<> *\w+\* TSingleton<\w+>::GetInstance\(\);|template *<> *(?:class|struct) TSingleton<(?:class )?\w+>")
+    decl = "\n".join(x.replace("<class ", "<") for _, t in gp.texts((".h", ".cpp"), os.path.join(gp.ROOT, "src", "ms2")) for x in form.findall(t))
     special = sorted((c, g) for c, g in special if "TSingleton<%s>" % c in decl)
     rows = sorted(set(rows))
     with open(OUT, "w") as f:

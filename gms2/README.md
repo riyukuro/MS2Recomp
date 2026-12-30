@@ -27,6 +27,10 @@ You need what `BUILDING.md` asks for, up to and including the patched engine. Ru
     python gms2/tools/exactcheck.py --apply                # always after it: checks strings, constants and callees, about 15 s
     python gms2/tools/kmstext.py                           # the KMS text is unchanged (see below)
 
+The full exe builds on Linux and on native Windows (done on Windows 10; `BUILDING.md`, "The global client"). `gmatch.py --compile` and `idmaps.py --make` were
+used on both; the compare with a client was only used on Linux. On Windows the interpreter is `.venv\Scripts\python`, and `set NAME=value`
+gives a variable to a tool.
+
 The project does not ship the client and does not help to get one. The compare reads the code at the addresses of `gms2/map/`; the
 tool says so and stops when the file is missing, is another version, or has no readable code at those addresses. It also reads the
 `mfc140.dll` that comes with the client (looked for beside the exe, or named by `GMS2_MFC140`).

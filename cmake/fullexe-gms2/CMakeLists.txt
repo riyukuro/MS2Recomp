@@ -1,16 +1,20 @@
 # The global client's exe (preset "global"): gms2/fullexe/build.py does the work and keeps what is up to date, one target per stage.
+# The same on Linux and on Windows: what differs between them is in tools/ms2paths.py.
 #   cmake --build --preset global                    everything
 #   cmake --build --preset global --target global-link    one stage (names: gms2/fullexe/build.py --list)
-if(CMAKE_HOST_WIN32)
-    message(FATAL_ERROR "the global client's exe is built on Linux only for now (BUILDING.md, chapter 'The global client')")
-endif()
 set(MS2_SCALEFORM_ROOT "" CACHE PATH "Scaleform 4.1.19 folder, the one that holds Src (default: environment MS2_SCALEFORM_ROOT, else engine/scaleform)")
 set(MS2_GMS2_JOBS "" CACHE STRING "compilers at a time (default: half the cores)")
 set(MS2_ARCHIVE_KEYS "" CACHE FILEPATH "key file of the archives (tools/archivekeys.py save); empty = made from the NuGet package")
 set(MS2_RESOURCES_RES "" CACHE FILEPATH "a compiled .res for the exe (default: the stand-in)")
-set(_venv "${CMAKE_SOURCE_DIR}/.venv/bin/python")
+if(CMAKE_HOST_WIN32)
+    set(_venv "${CMAKE_SOURCE_DIR}/.venv/Scripts/python.exe")
+    set(_python python)       # python3 may be the stub that opens the Microsoft Store
+else()
+    set(_venv "${CMAKE_SOURCE_DIR}/.venv/bin/python")
+    set(_python python3)
+endif()
 if(NOT EXISTS "${_venv}")
-    set(_venv python3)
+    set(_venv "${_python}")
 endif()
 set(MS2_PLAIN_PYTHON "${_venv}" CACHE STRING "Python 3 with the packages of requirements.txt")
 
@@ -32,6 +36,7 @@ execute_process(COMMAND ${_cmd} --check OUTPUT_VARIABLE _out ERROR_VARIABLE _out
 if(_rc)
     message(FATAL_ERROR "missing for the build:\n${_out}")
 endif()
+message(STATUS "global client: ${_out}")
 execute_process(COMMAND ${_cmd} --list OUTPUT_VARIABLE _list COMMAND_ERROR_IS_FATAL ANY)
 add_custom_target(global ALL COMMAND ${_cmd} USES_TERMINAL VERBATIM COMMENT "MapleStory2.exe of the global client")
 string(REGEX MATCHALL "(^|\n)[a-z]+" _stages "${_list}")

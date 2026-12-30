@@ -35,7 +35,6 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/propertycache.h"
 #include "ms2/placeholder/scriptcontext.h"
-#define MS2_GMS2_UTF8_LESS_CALLED_AFTER_SEARCH
 #include "ms2/placeholder/animsvc_gms2.h"
 
 CString FUN_14016a600(const wchar_t* psz, int nCodePage);       // wide to multi-byte

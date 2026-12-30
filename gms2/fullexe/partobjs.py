@@ -181,7 +181,7 @@ def main():
         dup = {n for n, c in count.items() if c > 1}
         units = collections.defaultdict(list)
         for r in mine:
-            units[re.sub(r"~\d+$", "", r[2]) if "/parts/" in r[3] else r[2]].append((r[2], r[3], os.path.join(new, r[2] + ".obj")))
+            units[re.sub(r"~\d+$", "", r[2]) if os.path.basename(os.path.dirname(r[3])) == "parts" else r[2]].append((r[2], r[3], os.path.join(new, r[2] + ".obj")))
         log = [l for x in ex.map(functools.partial(unit), [(u, m, dup) for u, m in units.items()], chunksize=4) for l in x]
     for r in mine:
         r[3] = os.path.join(new, r[2] + ".obj")

@@ -20,7 +20,6 @@
 #include <NiActorManager.h>
 #include <efd/utf8string.h>
 // The play call is expanded; the key comparison of its map is called.
-#define MS2_GMS2_UTF8_LESS_CALLED
 #include "ms2/placeholder/animsvc_gms2.h"
 
 egmAnimation::AnimationService* FUN_141b6f910();

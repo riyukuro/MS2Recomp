@@ -122,7 +122,26 @@ but one start ended through the menu with exit code 0.
 That one start ended after some minutes with a heap message of glibc ("double free or corruption"), so in the Unix side of Wine
 and not in the game's own heap. Ten starts with glibc's heap check on did not show it again. The cause is not known.
 
-Not tried: PvP, change of channel, life skills other than fishing, the other seven classes in a fight, a real Windows.
+Not tried: PvP, change of channel, life skills other than fishing, the other seven classes in a fight.
+
+All of that was under Wine, with an exe linked on Linux. On native Windows 10 (a virtual machine without a graphics card, so Direct3D drew in
+software) an exe built there, with the global client's own DLLs, was tried on a private server for ten minutes: start, login, making a
+character, the opening film, the first map with its interface, walking, exit through the menu with code 0. Nothing after the first map was
+tried on Windows, and nothing with a graphics card. The opening film had wrong
+colours and speckles in that run. The cause was a fault in our source since count 38, not Windows: the film decoder wrote its weight table to
+another place than it read it from. It was fixed after count 38 and checked under Wine; the film was not looked at again on Windows.
+
+### The same exe from both systems
+
+One commit built from nothing on Linux and on Windows, with the same compilers, then compared:
+
+- all 2,344 objects of the units and 1,749 of the engine, the libraries and the stand-ins have the same code and data. Only debug
+  records, source paths and names the compiler makes out of a path (unnamed namespaces, lambdas) differ;
+- the 143 `/GL` objects hold no code before the link, so they are compared in the exe;
+- the exes have the same size, sections, functions at the same addresses and the same 879,548 names in the map. Every byte that differs is one
+  of these: two source paths in texts, an address or offset of read-only data that moved by up to 24 bytes because of their
+  length, a path hash in a type name, the time stamp of the link.
+
 
 ## Left
 

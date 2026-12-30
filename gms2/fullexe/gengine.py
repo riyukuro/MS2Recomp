@@ -40,9 +40,9 @@ def tree():
         d, s = sub(dst), sub(src)
         os.makedirs(os.path.dirname(d), exist_ok=True)
         if k == "L":
-            if not (os.path.islink(d) and os.readlink(d) == s):
+            if not ms2paths.same_file(d, s):
                 t = "%s.%d" % (d, os.getpid())             # by rename: another run may make the same tree
-                os.symlink(s, t); os.replace(t, d)
+                ms2paths.link_or_copy(s, t); os.replace(t, d)
         else:
             t = s if "\n" in s or s.startswith("#") else '#include "%s"\n' % s
             if not os.path.exists(d) or open(d).read() != t:
@@ -76,11 +76,7 @@ def units(config):
     return out
 
 
-def cl(tool):
-    return ms2paths.find_cl(ENV) if tool == "cl" else ms2paths.find_cl_toolset(tool, ENV)
-
-
-def run(cmd, env, cwd, source):
+def run(cmd, env, cwd):
     p = subprocess.run(cmd, env=env, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, timeout=1200)
     return p.returncode, (p.stdout + p.stderr).decode("latin1")
 
@@ -119,7 +115,7 @@ def real(p):
 def one(u, out):
     obj, tool, cwd, src, args = u
     o = os.path.join(out, obj)
-    key = hashlib.sha1("\0".join([tool, cwd, src] + args).encode()).hexdigest()
+    key = hashlib.sha1("\0".join([tool + " by 14.16" * ms2paths.stand_in(tool), cwd, src] + args).encode()).hexdigest()
     try:
         d = json.load(open(o + ".json"))
         if d["key"] == key and os.path.exists(o) and all(s and sha(p) == s for p, s in d["deps"].items()):    # no sum: the header was not found then
@@ -129,13 +125,14 @@ def one(u, out):
     os.makedirs(os.path.dirname(o), exist_ok=True)
     if os.path.exists(o):
         os.remove(o)
-    rc, text = run([cl(tool)] + args + ["/showIncludes", "/Fo" + o, src], ENV, cwd, src)
+    cl, env = ms2paths.cl_command(tool, ENV)
+    rc, text = run(ms2paths.cl_cmdline(cl + args + ["/showIncludes", "/Fo" + o, src]), env, cwd)
     deps, rest = {src}, []
     for ln in text.replace("\r", "").split("\n"):
         m = re.match(r"Note: including file:\s*(.*)", ln)
         if m:
-            p = os.path.normpath(re.sub(r"^[zZ]:", "", m.group(1)).replace("\\", "/"))
-            if "/msvc" not in p:                    # the toolset and SDK headers do not change
+            p = ms2paths.host_path(m.group(1))
+            if not ms2paths.toolset_header(p):
                 deps.add(real(p))
         elif ln.strip():
             rest.append(ln)

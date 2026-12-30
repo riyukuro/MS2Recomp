@@ -36,7 +36,6 @@ extern "C" float (__cdecl* __imp_sqrtf)(float);
 #include "hook/ms2hook.h"
 
 #ifdef MS2_GMS2
-#define MS2_GMS2_UTF8_LESS_CALLED           // the scene map compares its names through a called function
 #include "ms2/placeholder/animsvc_gms2.h"
 // ... while the search loop around it is expanded, as for the sequence names.
 class Unk_PropServiceNames : public ecrPhysX::PropService { public: typedef ecrPhysX::PropService::SceneData Scene; };   // the type is protected

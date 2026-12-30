@@ -12,8 +12,9 @@ names are not published and are made once before it, from your own client (gms2/
   --keys   the key file of the archives (BUILDING.md, "Archive keys"; default $MS2_ARCHIVE_KEYS, else the package, needs dotnet)
   --res    a compiled .res for the exe; default the stand-in of cmake/fullexe-plain
   --check  only say what is missing for the build
-Linux with the msvc-wine toolchain, cl 14.14 and cl 15 (VS2008), the engine trees and third_party/ as for the main build (BUILDING.md),
-dotnet, llvm (undname, nm, objdump).
+Runs on Linux (msvc-wine toolchain, llvm-undname) and on Windows 10/11 (Visual Studio or its Build Tools with MSVC 14.16 and MFC), the same steps
+on both. It needs the engine trees and third_party/ as for the main build (BUILDING.md), and dotnet for the archive keys. A few libraries were built
+with cl 14.14 and cl 15 (VS2008); on Windows 14.16 stands in for them when they are not there.
 Output of a stage: <out>/log/<stage>.log. Stages:
 """
 import argparse, filecmp, importlib.util, os, shutil, subprocess, sys, time
@@ -35,6 +36,7 @@ STAGES = (("units", "the game's and the libraries' units (gmatch.py --compile)")
           ("link", "the closed link (link.py --shim)"))
 NAMES = [n for n, _ in STAGES]
 MAKE = "Made once from your own client: GMS2_EXE=<file> python gms2/tools/idmaps.py --make"
+LONGEST = 183                # the longest path below --out; cl.exe takes no path over 259 characters
 __doc__ += "".join("  %-10s %s\n" % s for s in STAGES)
 
 
@@ -74,7 +76,10 @@ class Build:
 
     def units(self):
         if not self.a.objs:
-            self.must(os.path.join(T, "gmatch.py"), "--compile", "-j", self.a.j, *self.wanted())
+            units = os.path.join(self.out, "log", "units.txt")          # a command line of Windows has no room for them
+            with open(units, "w") as f:
+                f.write("".join(u + "\n" for u in self.wanted()))
+            self.must(os.path.join(T, "gmatch.py"), "--compile", "-j", self.a.j, "@" + units)
 
     def engine(self):
         self.must(os.path.join(G, "gengine.py"), "-j", self.a.j)
@@ -111,14 +116,14 @@ class Build:
         missing = []
         for u in sorted(want):
             p = os.path.join(src, u + ".obj")
-            os.symlink(p, os.path.join(self.objs, u + ".obj")) if os.path.exists(p) else missing.append(u)
+            ms2paths.link_or_copy(p, os.path.join(self.objs, u + ".obj")) if os.path.exists(p) else missing.append(u)
         for f in os.listdir(os.path.join(src, "parts")):
             if f.endswith(".obj") and f.rsplit("~", 1)[0] in want:
-                os.symlink(os.path.join(src, "parts", f), os.path.join(self.objs, "parts", f))
+                ms2paths.link_or_copy(os.path.join(src, "parts", f), os.path.join(self.objs, "parts", f))
         for n in ("scaleform", "cri"):
             for f in os.listdir(self.gen[n]):
                 if f.endswith(".obj"):
-                    os.symlink(os.path.join(self.gen[n], f), os.path.join(self.objs, f))
+                    ms2paths.link_or_copy(os.path.join(self.gen[n], f), os.path.join(self.objs, f))
         if missing:
             raise SystemExit("no obj of %d units: %s" % (len(missing), " ".join(missing[:20])))
 
@@ -186,22 +191,34 @@ class Build:
                 os.remove(os.path.join(self.dir, "fullexe-open." + e))
 
     def check(self):
-        """what the build needs and does not find"""
-        tp, bad = ms2paths.THIRD_PARTY, []
+        """(what the build needs and does not find, what it can do without)"""
+        tp, bad, note, nt = ms2paths.THIRD_PARTY, [], [], ms2paths.is_nt()
 
         def need(p, what):
             if not os.path.exists(p):
                 bad.append("%s: %s" % (what, p))
-        need(os.path.join(tp, "msvc", "bin", "x64", "cl"), "compiler (msvc-wine)")
-        need(ms2paths.find_cl_toolset("1414") if not ms2paths.is_nt() else tp, "compiler 14.14, for some engine libraries")
-        need(os.path.join(tp, "msvc9", "bin", "cl.exe"), "compiler cl 15 (VS2008), for the CRI library (tools/fetch-vc9.sh)")
-        need(os.path.join(tp, "dxsdk", "DXSDK", "Lib", "x64", "dxguid.lib"), "DirectX SDK")
+        if nt:
+            bad += ms2paths.missing_toolchain()
+            if len(self.out) + 1 + LONGEST > 259:
+                bad.append("a shorter build folder: the compiler takes no path over 259 characters, so --out may have %d and has %d: %s" % (258 - LONGEST, len(self.out), self.out))
+        else:
+            need(ms2paths.CL, "compiler (msvc-wine)")
+        for tool, what, where in (("1414", "compiler 14.14, for some engine libraries", "third_party/msvc147"),
+                                  ("vc9", "compiler cl 15 (VS2008), for the CRI library (tools/fetch-vc9.sh)", "third_party/msvc9")):
+            if ms2paths.stand_in(tool):
+                note.append("%s: not in %s, so 14.16 compiles those files. The exe does the same; their code is not the original's byte for byte" % (what, where))
+            elif not nt:
+                need(ms2paths.find_cl_toolset(tool) if tool == "1414" else os.path.join(tp, "msvc9", "bin", "cl.exe"), what)
+            elif not ms2paths.starts(ms2paths.cl_command(tool, os.environ)[0][0]):
+                bad.append("%s: it is in %s and does not start. It needs the Microsoft Visual C++ 2008 SP1 Redistributable (x86)" % (what, where))
+        need(os.path.join(tp, "dxsdk", "DXSDK", "Lib", "x64", "dxguid.lib"), "DirectX SDK (June 2010)")
         for f in ("cryptopp562", "libpng-1.6.17", "lua-5.1.4", "zlib-1.2.3", "pcre-8.21", "pathengine-sigmaco",
                   "cef_binary_3.3396.1786.gd3e36d0_windows64_minimal"):
             need(os.path.join(tp, "src", f), "library source")
-        need(os.path.join(tp, "physx284"), "PhysX SDK")
+        need(os.path.join(tp, "physx284"), "PhysX SDK 2.8.4")
         need(os.path.join(tp, "razer"), "Razer Chroma headers")
         need(os.path.join(tp, "gamebryo", "APPDIR", "Source"), "stock Gamebryo source, unpatched")
+        need(os.path.join(tp, "gamebryo", "APPDIR", "sdk", "Win32", "Include"), "stock Gamebryo headers, unpatched")
         for f in ("fmod44464/api/inc/fmod.hpp", "src/expat-2.0.1/lib/expat.h", "src/jpeg-6b/jpeglib.h"):   # some sources name them by this path
             need(os.path.join(R, "third_party", f), "third_party/ in the checkout has to lead to the SDKs (BUILDING.md, Your SDKs)")
         need(os.path.join(R, "engine", "gamebryo"), "engine tree (engine-patches/; BUILDING.md, Engine trees)")
@@ -215,20 +232,19 @@ class Build:
             bad.append("key names of the global client, not published. The exe links without them, but it does not start (no feature names), and texts, item "
                        "options, abilities, skills, effects and map blocks have no names to load by. %s: gms2/include/names/ lacks %s" % (MAKE, ", ".join(keynames.missing())))
         need(os.path.join(self.a.sdk, "Src"), "Scaleform SDK (--sdk)")
-        need(self.a.fxc, "shader compiler (--fxc)")
-        if not ms2paths.is_nt():
+        need(self.a.fxc, "shader compiler of the Windows SDK (--fxc)")
+        if not nt:
             need(ms2paths.WINEPREFIX, "Wine prefix (MS2_WINEPREFIX; WINEPREFIX=<folder> wineboot -i makes one)")
-        bad += ["program not found: " + t for t in ("wine", "llvm-undname", "llvm-nm", "llvm-objdump") + (() if self.a.keys else ("dotnet",)) if not shutil.which(t)]
+        bad += ["program not found: " + t for t in (() if nt else ("wine", "llvm-undname")) + (() if self.a.keys else ("dotnet",)) if not shutil.which(t)]
         bad += ["Python package not found: %s (requirements.txt)" % m for m in ("capstone", "pefile") if not importlib.util.find_spec(m)]
-        return bad
+        return bad, note
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(R, "build-gms2", "fullexe"))
     ap.add_argument("--sdk", default=os.environ.get("MS2_SCALEFORM_ROOT") or os.path.join(R, "engine", "scaleform"))
-    ap.add_argument("--fxc", default=os.environ.get("MS2_FXC") or os.path.join(
-        ms2paths.THIRD_PARTY, "msvc", "Windows Kits", "10", "bin", ms2paths.WINSDK_VERSION, "x64", "fxc.exe"))
+    ap.add_argument("--fxc", default=os.environ.get("MS2_FXC") or ms2paths.find_fxc())
     ap.add_argument("-j", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     ap.add_argument("--from", dest="first", choices=NAMES, default=NAMES[0]); ap.add_argument("--to", choices=NAMES, default=NAMES[-1])
     ap.add_argument("--only", choices=NAMES); ap.add_argument("--objs"); ap.add_argument("--res")
@@ -237,10 +253,13 @@ def main():
     a = ap.parse_args()
     if a.list:
         print("".join("%-10s %s\n" % s for s in STAGES), end=""); return
+    a.j = ms2paths.worker_processes(a.j)
     b = Build(a)
-    bad = b.check()
+    bad, note = b.check()
+    print("".join("note: %s\n" % n for n in note), end="")
     if bad or a.check:
         print("\n".join(bad) or "nothing is missing"); sys.exit(bool(bad))
+    b.env = ms2paths.child_env(b.env)
     todo = [a.only] if a.only else NAMES[NAMES.index(a.first):NAMES.index(a.to) + 1]
     for n in todo:
         t = time.time()

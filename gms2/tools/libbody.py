@@ -27,7 +27,7 @@ import sys
 
 import gpaths as gp
 
-VC = os.path.join(gp.MAIN, "third_party", "msvc", "VC", "Tools", "MSVC", "14.16.27023")
+VC = gp.toolset()
 HEADERS = [os.path.join(VC, *p.split("/")) for p in ("atlmfc/include/atlcoll.h", "atlmfc/include/cstringt.h", "atlmfc/include/atlsimpstr.h", "include/xtree", "include/vector", "include/list", "include/map", "include/xstring", "include/xmemory0")]
 ENGINE = [os.path.join(gp.MAIN, "third_party", "gamebryo", "APPDIR", "sdk", "Win32", "Include", *p.split("/")) for p in ("efd/customalloc.inl", "NiTPointerAllocator.inl", "NiTSet.inl", "NiTMapBase.inl", "NiTCollection.h")]
 PLAIN = [os.path.join(gp.MAIN, "third_party", "gamebryo", "APPDIR", "sdk", "Win32", "Include", *p) for p in (("efd", "Quaternion.inl"), ("NiTransform.inl",), ("NiVisibleArray.inl",), ("egmAnimation", "AnimationService.inl"))]    # engine classes that are no templates

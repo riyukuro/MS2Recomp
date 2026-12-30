@@ -5,7 +5,6 @@ Anything else that names such a member needs its own MS2_GMS2 text."""
 import json
 import os
 import re
-import subprocess
 
 import gpaths as gp
 
@@ -17,10 +16,11 @@ CLS = re.compile(r"^(\s*)(?:class|struct)\s+(?:__declspec\([^)]*\)\s+|MS2_\w+\s+
 
 def scan():
     """fill GONE from the headers; {file: time} of the files to convert again because a class changed"""
-    r = subprocess.run(["grep", "-rlF", MARK, os.path.join(gp.ROOT, "src", "ms2")], capture_output=True, text=True).stdout.split()
+    src = dict(gp.texts("", os.path.join(gp.ROOT, "src", "ms2")))
     GONE.clear()
-    for p in r:
-        L = open(p, encoding="latin1").read().split("\n")
+    for p, t in src.items():
+        if MARK not in t: continue
+        L = t.split("\n")
         for i, ln in enumerate(L):
             if MARK not in ln: continue
             code = ln.split("//")[0]
@@ -36,8 +36,8 @@ def scan():
     if ch:
         import time
         t = time.time_ns()
-        f = subprocess.run(["grep", "-rlE", r"\b(%s)\b" % "|".join(ch), os.path.join(gp.ROOT, "src", "ms2")], capture_output=True, text=True).stdout.split()
-        old = {"gone": now, "force": {**old["force"], **{x: t for x in f}}}
+        name = re.compile(r"\b(%s)\b" % "|".join(ch), re.A)
+        old = {"gone": now, "force": {**old["force"], **{p: t for p, x in src.items() if name.search(x)}}}
         json.dump(old, open(SAVE, "w"), indent=0)
     return old["force"]
 

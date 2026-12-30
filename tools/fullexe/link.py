@@ -33,8 +33,8 @@ NODEFAULT = ("D3DX9.lib", "D3DX10.lib", "D3DX11.lib", "D3DCompiler.lib", "NiDX9R
 SDK_LIBS = ("kernel32", "user32", "ws2_32", "shlwapi", "oleaut32", "shell32", "dsound")
 # static data the objs need in every link: dinput8's c_dfDI* data formats; uuid's Text Services ids; the DirectX SDK's dxguid (a superset of the
 # Windows SDK one: the D3DX IIDs, IID_ID3DXEffect ...)
-SDK_UM = os.path.join(ms2paths.THIRD_PARTY, "msvc", "Windows Kits", "10", "Lib", ms2paths.WINSDK_VERSION, "um", "x64")
-LEGACY_STDIO = os.path.join(ms2paths.THIRD_PARTY, "msvc", "VC", "Tools", "MSVC", ms2paths.TOOLSET, "lib", "x64", "legacy_stdio_definitions.lib")
+SDK_UM = ms2paths.sdk_um_lib()
+LEGACY_STDIO = os.path.join(ms2paths.msvc_tools_dir(), "lib", "x64", "legacy_stdio_definitions.lib")
 DATA_LIBS = (os.path.join(SDK_UM, "dinput8.lib"), os.path.join(SDK_UM, "uuid.lib"), os.path.join(ms2paths.THIRD_PARTY, "dxsdk", "DXSDK", "Lib", "x64", "dxguid.lib"))
 
 
@@ -52,6 +52,8 @@ def toolset_objs(objs):
 
 
 def held():
+    if ms2paths.is_nt():      # no slots there
+        return 0
     t = subprocess.run(["lslocks", "-o", "PATH"], capture_output=True, text=True).stdout
     return sum(1 for l in t.splitlines() if "work/locks/heavy." in l)
 
@@ -182,11 +184,11 @@ def main():
                 os.remove(drain)
             except OSError:
                 pass
-    env = dict(os.environ, WINEPREFIX=ms2paths.WINEPREFIX, WINEDEBUG="-all", MS2_HEAVY_IGNORE_DRAIN="1")
+    env = dict(ms2paths.toolchain_env(), MS2_HEAVY_IGNORE_DRAIN="1")
     t0 = time.time()
     with open(tagged("link.log"), "w") as log:
         rc = subprocess.call([sys.executable, "-P", os.path.join(ROOT, "tools", "heavy_lock.py"), "--",
-                              os.path.join(ms2paths.THIRD_PARTY, "msvc", "bin", "x64", "link"), "@" + wine(tagged("link.rsp"))],
+                              ms2paths.tool("link"), "@" + wine(tagged("link.rsp"))],
                              stdout=log, stderr=subprocess.STDOUT, cwd=ROOT, env=env)
     print("link%s rc=%d %.0fs" % (os.environ.get("FULLEXE_TAG", ""), rc, time.time() - t0))
     return rc
