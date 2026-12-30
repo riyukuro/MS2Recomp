@@ -71,6 +71,16 @@ class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
 
 // A Constants::Value<int> seen through its Read (the inline COMDAT 0x140ad5c50 lives in another unit).
 class Unk_SSGConstValue { public: int GetValue(void); }; class Unk_TcConstValue : public Unk_SSGConstValue {};
+
+#ifdef MS2_GMS2
+// A client constant, expanded in StateTaxiCall::vfunc_4.
+template <class T> __forceinline T& ReadConstant(Common::Constants::Value<T>& kValue)
+{
+    if (!kValue.m_defined)
+        kValue.Error("constants is not set");
+    return kValue.m_value;
+}
+#endif  // MS2_GMS2
 // C3: the former option-entry member view. 0x140298f40 is Common::Constants::Value<float>::Get()
 // (clientconstants.h). Its body is the generic Value<T>::Get() instantiated in
 // unit_1402ab440_constantsblocks.cpp, and the callers read the float through the
@@ -208,10 +218,18 @@ void StateTaxiCall::vfunc_4(StateData* pData)
         m_strCall = ((struct Unk_TcStrings*)GetCommonResource())->m_strCall;
         m_strArrive = ((struct Unk_TcStrings*)GetCommonResource())->m_strArrive;
         m_strLeave = ((struct Unk_TcStrings*)GetCommonResource())->m_strLeave;
+#ifndef MS2_GMS2
         int nDuration = reinterpret_cast<Unk_TcConstValue*>(&static_cast<Client::Constants*>(GetClientConstants())->TaxiCallDuration)->GetValue();
+#else   // MS2_GMS2
+        int nDuration = ReadConstant(static_cast<Client::Constants*>(GetClientConstants())->TaxiCallDuration);
+#endif  // !MS2_GMS2
         if (FUN_141b71c00((unsigned short)m_pOwner->vfunc_78()) != 0)
         {
+#ifndef MS2_GMS2
             nDuration = reinterpret_cast<Unk_TcConstValue*>(&static_cast<Client::Constants*>(GetClientConstants())->TaxiCallBestDriverDuration)->GetValue();
+#else   // MS2_GMS2
+            nDuration = ReadConstant(static_cast<Client::Constants*>(GetClientConstants())->TaxiCallBestDriverDuration);
+#endif  // !MS2_GMS2
             m_strCall = ((struct Unk_TcStrings*)GetCommonResource())->m_strBestCall;
             m_strArrive = ((struct Unk_TcStrings*)GetCommonResource())->m_strBestArrive;
             m_strLeave = ((struct Unk_TcStrings*)GetCommonResource())->m_strBestLeave;

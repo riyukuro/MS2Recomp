@@ -595,11 +595,6 @@ struct IoEntityAccess : public egf::Entity
     using egf::Entity::SetPropertyValueUnsafe;
 };
 
-// Whether the player has a buff of at least this level.
-__forceinline int PlayerHasBuff(PCBase* pPlayer, unsigned int nId, unsigned short nLevel)
-{
-    return reinterpret_cast<AdditionalCliList*>(pPlayer->FUN_1416749a0())->FUN_140970020(nId, nLevel, 0, 1);
-}
 #endif  // MS2_GMS2
 
 // @0x1413fe220
@@ -627,10 +622,8 @@ int CInteractObject::HasAnyRequiredItem()
         return 1;
     for (std::vector<Unk_InteractReqItem>::const_iterator it = aReq.begin(), itEnd = aReq.end(); it != itEnd; ++it)
     {
-        unsigned __int64 nReq = *reinterpret_cast<const unsigned __int64*>(&*it);   // id, level
-        unsigned int nId = (unsigned int)nReq;
-        unsigned short nLevel = (unsigned short)(nReq >> 32);
-        if (PlayerHasBuff(reinterpret_cast<PCBase*>(pPlayer), nId, nLevel) == 1)
+        Unk_InteractReqItem req = *it;
+        if (reinterpret_cast<AdditionalCliList*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0())->FUN_140970020(req.first, req.second, 0) == 1)
             return 1;
     }
 #endif  // !MS2_GMS2
@@ -1430,9 +1423,7 @@ UINT CInteractDisplayImage::GetURLFromGameRanking(LPVOID pParam)
     int nPos = strUrl.Find(strTag, 0);
     int nRank = pThis->m_spRow->m_displayUrl.m_strIndirectUrl.GetAt(nPos + strTag.GetLength()) - '0';
 #else   // MS2_GMS2
-    auto& displayUrl = pThis->m_spRow->m_displayUrl;
-    int nPos = strUrl.Find(strTag, 0);
-    int nRank = displayUrl.m_strIndirectUrl.GetAt(strTag.GetLength() + nPos) - '0';
+    int nRank = pThis->m_spRow->m_displayUrl.m_strIndirectUrl.GetAt(strUrl.Find(strTag, 0) + strTag.GetLength()) - '0';
 #endif  // !MS2_GMS2
     switch (nImageType)
     {

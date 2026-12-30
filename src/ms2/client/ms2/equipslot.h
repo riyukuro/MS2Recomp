@@ -59,6 +59,7 @@ MS2_CHECK_OFFSET(EquipSlot, m_spPC, 0x90);
 MS2_CHECK_OFFSET(EquipSlot, m_nKind, 0xa0);
 MS2_CHECK_OFFSET(EquipSlot, m_nSlot, 0xa8);
 
+#ifndef MS2_GMS2
 // 0xe8 bytes. vftable (16 slots, ??_G 0x14120e9... sized delete 0xe8).
 class EquipSlotBag : public DragSlotBag
 {
@@ -86,3 +87,4 @@ public:
 MS2_CHECK_SIZE(EquipSlotBag, 0xe8);
 MS2_CHECK_OFFSET(EquipSlotBag, m_spPC, 0x88);
 MS2_CHECK_OFFSET(EquipSlotBag, m_mapSlot, 0xa0);
+#endif  // !MS2_GMS2

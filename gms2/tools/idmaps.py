@@ -136,7 +136,7 @@ def missing():
     import keynames
     if keynames.missing():
         out.append("note: no gms2/include/names/%s (key names, made by the same command). commonstringtable, itemsocketsystemutil, specialability, skillattackdata_gms2, "
-                   "skillbegincondition_gms2, additionaldata_gms2, featuremanager and mappainter_gms2 lack rows; eleven matched functions do not match without them." % ", ".join(keynames.missing()))
+                   "skillbegincondition_gms2, additionaldata_gms2, featuremanager and mappainter_gms2 lack rows; 25 matched functions do not match without them." % ", ".join(keynames.missing()))
     return "\n".join(out)
 
 

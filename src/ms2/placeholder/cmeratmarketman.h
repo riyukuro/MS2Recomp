@@ -141,6 +141,10 @@ public:
     void StartPendingPurchases(int nBuyType);
     void OnPendingPurchaseResult(int bSuccess, int nResult, int nIndex);
     void RefreshAfterBuyFailure(CMeratMarketPacket::BuyPacket& buy, int nError);
+
+#ifdef MS2_GMS2
+    void RefreshProductViews(CMeratMarketPacket::BuyPacket& buy, int nError);
+#endif  // MS2_GMS2
     void FinishPendingPurchases(int bCancel);
     void ClearPendingPurchases();
     int FillBasketInfo(MS2Ptr<CMeratMarketBasketInfo> spInfo, MS2Ptr<CMeratMarketBasket> spLine, int nPayType);

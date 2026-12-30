@@ -2,3 +2,6 @@
 1403148e0	??0DungeonMissionData@@QEAA@XZ	commonfiles/dungeonmissiondata.cpp
 140de5190	??0TriggerActionCli@@QEAA@XZ	client/ms2/triggeractioncli.cpp
 140e366f0	??0GameRankingCategory@@QEAA@XZ	client/ms2/uigamerankingdialog.cpp
+1422e6d80	?LayoutAllWidgets@UIAlignWidgetManager@@QEAAXH@Z	gfxui/uialignwidget.cpp
+140bbf8d0	??0TMarketBillDataParam@@QEAA@XZ	client/ms2/uiblueprintmarketdialog.cpp
+14194b960	?GetName@UIGroupMessenger@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ	client/ms2/uigroupmessenger.cpp

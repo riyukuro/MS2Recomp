@@ -110,6 +110,10 @@
 #include "ms2/placeholder/cstringtable.h"
 #include "ms2/commonfiles/filesystem.h"
 #include "ms2/commonfiles/luautil.h"
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<unsigned>::GrowBuffer
+#endif  // MS2_GMS2
 class TiXmlElement;
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
 
@@ -198,6 +202,10 @@ typedef ATL::CRBMap<unsigned int, CStringW> Unk_BmNameMap;
 typedef Unk_BmBoxPtr<Unk_BmNameMap> Unk_BmNameMapPtr;
 typedef ATL::CRBMap<CStringA, CBlackMarketTable::TabPtr> Unk_BmTabIndex;
 typedef ATL::CRBMap<Unk_BmLanguage, Unk_BmNameMapPtr> Unk_BmNameTable;
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CRBMap<Unk_BmLanguage, Unk_BmNameMapPtr, ATL::CElementTraits<Unk_BmLanguage>, ATL::CElementTraits<Unk_BmNameMapPtr>>::Lookup/mutable
+#endif  // MS2_GMS2
 
 float GetBlackMarketCostRate();
 Unk_BmPriceMgr* GetLuaClient();
@@ -294,6 +302,17 @@ int FUN_1401bceb0(unsigned int a, unsigned int b, int c)
     int nResult = atoi(str);
     return nResult;
 }
+
+#ifdef MS2_GMS2
+// The three parts of a category number: thousands, thousands below ten thousand, the rest.
+// @gms 0x1401e3fc0 ?SplitItemCategory@@YAXHAEAH00@Z
+void SplitItemCategory(int nCategory, int& nMain, int& nMiddle, int& nSub)
+{
+    nMain = nCategory / 1000;
+    nMiddle = nCategory % 10000 / 1000;
+    nSub = nCategory % 1000;
+}
+#endif  // MS2_GMS2
 
 // @0x1401bd000
 unsigned int FUN_1401bd000(unsigned int n)
@@ -459,7 +478,13 @@ CStringW GetBlackMarketItemName(Unk_BmLanguage nLanguage, unsigned int nId)
 #endif  // !MS2_GMS2
     CStringW strName;
     Unk_BmNameMapPtr names(0);
+#ifndef MS2_GMS2
     s_mapItemNames.Lookup(nLanguage, names);
+#else   // MS2_GMS2
+    Unk_BmNameTable::CPair* pNames = s_mapItemNames.Lookup(nLanguage);
+    if (pNames != 0)
+        names = pNames->m_value;
+#endif  // !MS2_GMS2
     if (names.get() != 0)
         names->Lookup(nId, strName);
     return strName;

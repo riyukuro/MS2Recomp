@@ -132,7 +132,11 @@ MS2Ptr<CMsgBoxData> ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)> 
 MS2Ptr<CMsgBoxData> CreateMessageBox(int type, CStringW text, void* pListener, CStringW b);
 void ShowMessageBox(CStringW text, int a, void* pListener, CStringW c);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
+#ifndef MS2_GMS2
 #define NOTICE(expr) { CStringW noticeText_ = (expr); MS2Ptr<CMsgBoxData> noticeBox_ = ShowMessageBoxWithCallback(CStringW(noticeText_), 0, FUN_140b240b0()); }
+#else   // MS2_GMS2
+#define NOTICE(expr) { CStringW noticeText_ = (expr); ShowMessageBoxWithCallback(CStringW(noticeText_), 0, FUN_140b240b0()); }
+#endif  // !MS2_GMS2
 
 ItemScrollSlot* FUN_140d42c30(NotifyContext::BindData* p);
 void FUN_140d42540(const CString& strName, unsigned __int64 nOwner, MS2Ptr<CItem> spItem);
@@ -417,7 +421,7 @@ void UIItemRemakeScrollDialog::FUN_140f59420(unsigned __int64 nOptionUid, int nU
         CStringW strText;
         strText.Append(strHighSa);
         strText.Append(L"\n");
-        strText.Append(strAsk);
+        strText.Append(strAsk); /*GMS2 {*/
         MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x11, CStringW(strText), 0, CStringW(L""));
         if (box.get() != 0)
         {
@@ -428,7 +432,7 @@ void UIItemRemakeScrollDialog::FUN_140f59420(unsigned __int64 nOptionUid, int nU
             box->Append<__int64>(nOptionUid);
             box->Append<int>(nUnk);
             FUN_140d73c60(MS2Ptr<CMsgBoxData>(box));
-        }
+        } /*GMS2 }*/
     }
     else
         SendRemakeRequest(nOptionUid, nUnk);
@@ -507,7 +511,7 @@ void UIItemRemakeScrollDialog::SendRemakeRequest(unsigned __int64 nOptionUid, in
         if (nHave <= 0)
         {
             CStringW lockText = FUN_140619760(nLockId, nLockLevel);
-            NOTICE(FUN_14028dfa0<CStringW>(CStringW(L"s_itemremake_notice_disable_lock_item_option_when_click_remake"), lockText));
+            NOTICE(FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_itemremake_notice_disable_lock_item_option_when_click_remake"), lockText));
             return;
         }
 
@@ -1012,7 +1016,7 @@ bool UIItemRemakeScrollDialog::GetScrollLimitNotice(MS2Ptr<CItemRemakeScrollData
                     else
                         strSlots.Append(strSlot);
                 }
-                strCondition = FUN_14028dfa0<CStringW>(CStringW(L"s_itemremake_scroll_notice_slot_condition"), strSlots);
+                strCondition = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_itemremake_scroll_notice_slot_condition"), strSlots);
             }
         }
     }

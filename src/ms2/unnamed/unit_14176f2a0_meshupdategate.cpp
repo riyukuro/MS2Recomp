@@ -47,6 +47,17 @@ void CMeshUpdateGate::ReleaseProcess()
 }
 MS2_REPLACE_METHOD(0x14176f390, CMeshUpdateGate, ReleaseProcess, 107, 0xF384864A);
 
+#ifdef MS2_GMS2
+CMeshUpdateGate::~CMeshUpdateGate()
+{
+    if (m_pProcess)
+    {
+        NiDelete m_pProcess;
+        m_pProcess = NULL;
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x14176f410
 bool CMeshUpdateGate::FUN_14176f410(egf::Entity* pEntity, float fInterval)
 {

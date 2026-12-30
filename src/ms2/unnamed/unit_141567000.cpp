@@ -39,6 +39,7 @@
 
 #ifdef MS2_GMS2
 #include <NiColorExtraData.h>
+#include <NiBooleanExtraData.h>
 #endif  // MS2_GMS2
 
 // ---- unit-local views of exe objects ----
@@ -62,6 +63,7 @@ typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_Nod
 MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 
 // Breadth-first walk over a node's subtree (0x30 bytes, as in uichaoslightdialog.h).
+#ifndef MS2_GMS2
 class Unk_NodeWalker
 {
 public:
@@ -72,6 +74,9 @@ public:
 private:
     ATL::CAtlList<NiAVObject*> m_list;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodewalker_gms2.h"
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(Unk_NodeWalker, 0x30);
 
 extern int DAT_143ae2b34;                       // 1: the markers are MS2 flag bits instead of extra data (instancing)
@@ -88,11 +93,13 @@ extern const efd::Color g_143a09660;          // white
 
 bool FUN_14098dfc0(NiAVObject* pkObject);                                               // 0x14098dfc0 flag 0x400 set
 bool FUN_1409943d0(NiAVObject* pkObject);                                               // 0x1409943d0 flag 0x20 set
+#ifndef MS2_GMS2
 class Unk_EffectNodeView   // C3: member view for the former free stand-ins
 {
 public:
     int GetMode();
 };
+#endif  // !MS2_GMS2
 void FUN_1410865e0(class NiObjectNET*, class NiFixedString const&, bool);   // C3: was FUN_1410865e0
 void FUN_1410479a0(NiObjectNET* pkObject, const NiFixedString& kName, const NiColor& kColor);   // set colour extra data
 NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);                                         // the entity's scene graph
@@ -451,6 +458,23 @@ void FUN_1415681c0(NiAVObject* pRoot)
     }
 }
 MS2_REPLACE(0x1415681C0, FUN_1415681c0, 220, 0x21181327);
+
+#ifdef MS2_GMS2
+// Stands behind its first caller: that one calls the function, SetShimmerFlag expands it.
+inline void FUN_1410865e0(NiObjectNET* pObj, const NiFixedString& kKey, bool bValue)
+{
+    NiBooleanExtraData* pData = NiDynamicCast(NiBooleanExtraData, pObj->GetExtraData(kKey));
+    if (!pData)
+    {
+        pData = NiNew NiBooleanExtraData(bValue);
+        pObj->AddExtraData(kKey, pData);
+    }
+    else
+    {
+        pData->SetValue(bValue);
+    }
+}
+#endif  // MS2_GMS2
 
 // @0x1415682b0
 void SetShimmerFlag(NiAVObject* pRoot)

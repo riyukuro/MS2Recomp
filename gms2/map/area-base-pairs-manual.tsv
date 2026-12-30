@@ -1,0 +1,41 @@
+# gms_va	kms_va	why
+14096bdc0	1411a6d50	CEffectService::DetachChildFromRoots, called by the storm manager
+140bfecc0	1416ffcb0	FindRouletteDialog: its three callers are the roulette words
+140161020	0	std::_Allocate (operator new for a byte count), not an Add
+140449ca0	0	the tree RemoveAll of the string cache, not the destructor
+14099c610	0	CFileSearcher's destructor, not the TSingleton constructor
+1406a5540	140c77ab0	Korea platform constructor (stores the vtables, zeroes the two members), not the destructor
+1406a5910	140c7cd70	Tencent platform constructor, called after the allocation of 0x30 bytes
+1406a5960	140c7cde0	Tencent platform destructor, frees the array
+14049d7e0	140874600	the image keeps one 64-bit form, unsigned
+14058b420	0	plain destructor of ChromaColorTable, called by UnloadSDK
+1401852d0	1420f28e0	FoundationSDM::Init with the time and memory set-up expanded
+140167140	0	not FoundationSDM::Init
+14023b670	1402694a0	the destructor: both RemoveAll calls and the free of the tree's blocks
+1415f7130	0	_com_issue_error of the library, not a destructor
+14166cd90	0	PurgeBufferData of the engine renderer
+140fa94c0	0	constructor of NiTexturingProperty::Map
+140159530	0	a map insertion called by Logger::SetLogLevel, not the logger singleton
+140158b60	14206f930	LoggerSingleton::Initialize, called by MS2::CreateLogger
+140607ae0	140b8f050	FormatShortDayOfWeekList: calls GetShortDayOfWeekName per day, not a stream constructor
+140481dc0	14083f880	the hex text of a string: two characters per byte into a stream, not a stream constructor
+140d47f60	141937ea0	the achievement entry of the game menu: opens entry 0x4e74, two unused parameters
+1406a7240	140c7fcd0	words to bytes, called by the decryption
+1406a72b0	140c7fd70	the key schedule, called by both users of the cipher
+1406a7eb0	140c810a0	the block chaining, next to its neighbours
+1406a8490	140c818a0	the decryption, next to the encryption
+1402e8c30	14041f5a0	the whole function is the merge of the variable map
+1402e8c79	0	an address inside 1402e8c30
+1402e8d19	0	an address inside 1402e8c30
+1402b4700	1403b08b0	constructor of the fish cube, called by the packet handler of the fishing manager
+1402b4730	1403b0910	the writer with the fixed item id 10000001, next to the constructor
+14023e4d0	0	CIngredientContainer::FindIngredient, not the holder of commonstruct_2
+140163190	0	the engine library's own TinyXML: TiXmlText::Clone, not Accept
+140caf4f0	141842130	system line with a string id and one id, the colour from the constants
+140caf5e0	1418421e0	its sibling with the next string id and colour
+1403d9c40	14067c1d0	compare with the empty machine id, returned here
+1403d9bc0	14067c0c0	machine id from a buffer, without the length check
+1403f9410	1406c3230	GetData of a byte array
+1403f9430	1406c3270	GetData of a constant byte array
+1415f1670	0	resets a sound handle through the audio interface, not ClearSoundBuffer
+140133be0	0	reserve of 0x400 characters inside the engine library, not the append of the cube map unit

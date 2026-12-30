@@ -43,6 +43,10 @@ public:
     void SetMute(unsigned bMute);
     int FUN_14177ac80();                                        // started or stopped
     CString GetName();                                    // the event name
+
+#ifdef MS2_GMS2
+    CString GetEventName() { return m_strName; }          // the same, expanded at the caller
+#endif  // MS2_GMS2
     void SetVolume(float fVolume);
 
 public:

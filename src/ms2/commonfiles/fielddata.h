@@ -48,6 +48,10 @@
 #ifdef MS2_GMS2
 #include <bitset>
 #include <float.h>
+#include <NiPoint3.h>
+#include "ms2/commonfiles/fieldproperty.h"   // Unk_Vec3f
+struct Unk_Vec3Cli : Unk_Vec3f { Unk_Vec3Cli(float x, float y, float z); };   // in KMS in fielddatacli.h
+class CMinimap;
 #endif  // MS2_GMS2
 
 class TiXmlElement;   // game TinyXML element (TiXmlElement/TiXmlNode); FirstChildElement = FUN_140165cf0
@@ -55,14 +59,14 @@ class TiXmlElement;   // game TinyXML element (TiXmlElement/TiXmlNode); FirstChi
 #ifndef MS2_GMS2
 class CFieldData : public CObjectCount<CFieldData>, public CPtred
 #else   // MS2_GMS2
-// The global client has one field class (0x2a0) with only the destructor in its table and one file per field. The two
-// classes stay apart here; novtable keeps the base from storing a table of its own.
+// The global client has one field class (0x2a0) with only the destructor in its table and one file per field: the
+// members of CFieldDataCli stand here, and its constructor and destructor in fielddatacli.cpp build this class.
 struct Unk_FieldBound   // one corner of the field's bounds
 {
     explicit Unk_FieldBound(float f) : x(f), y(f), z(f) {}
     float x, y, z;
 };
-class __declspec(novtable) CFieldData : public CObjectCount<CFieldData>, public CPtred
+class CFieldData : public CObjectCount<CFieldData>, public CPtred
 #endif  // !MS2_GMS2
 {
 public:
@@ -70,27 +74,8 @@ public:
     CFieldData();                                   // 0x1403738d0
     virtual ~CFieldData();                          // slot 0: ??_G 0x1403779d0, dtor 0x140373c90
 #else   // MS2_GMS2
-    __forceinline CFieldData()   // one class, one ctor in the global client
-        : m_nFieldID(0), m_nRevivalReturnId(0), m_nEnterReturnId(0), m_nMapCategoryCode(0), m_nContinentCode(0),
-          m_nRegionCode(0), m_bFog(false), m_fFogNear(1000.0f), m_fFogFar(10000.0f), m_bHeightFog(false),
-          m_nHeightFogColor(0), m_fHeightFogUpper(0), m_fHeightFogLower(-500.0f), m_fHeightFogPercentage(100.0f),
-          m_bHdr(false), m_fHdrThreshold(0), m_fHdrOffset(0), m_fHdrMiddleGray(0), m_fHdrBloomScale(0),
-          m_fHdrGlowScale(0.1f), m_bUnk238(false), m_fZoomOutHeightOffset(60.0f), m_fZoomInHeightOffset(95.0f),
-          m_bUseFileSetting(false), m_fShadowIntensity(1.0f), m_fShadowSimple(1.0f), m_boundMax(-FLT_MAX),
-          m_boundMin(FLT_MAX), m_nGlobalSplit(0), m_fFov(40.0f), m_nUseDummyTarget(0), m_gmsd8(false),
-          m_nUseTimeEvent(0), m_nHomeReturnable(1), m_nDeathPenalty(1), m_nMinimapInvisible(0), m_nAutoRevivalType(0),
-          m_nAutoRevivalTime(0), m_nOnlyDarkTomb(0), m_nMapLevel(1), m_nDropRank(1), m_nLimitContent(0),
-          m_bMapSearch(true), m_nFallDamage(1), m_nUseEPSkill(1), m_nUsePet(1), m_nUseRidee(1), m_nUseOptimalHide(1),
-          m_nPkMode(0), m_nAutoFindTaxiStation(1), m_nEnterMinLevel(0), m_nEnterMaxLevel(0), m_nMassiveEventField(0),
-          m_nRecoveryFullHP(0), m_nEnterAdminLevel(0), m_nChannelGroupId(0), m_nWebFinder(0),
-          m_nCashTaxiNotDeparture(0), m_nCashTaxiNotDestination(0), m_nCashCallMedicProhibit(0),
-          m_nCashCallMarketProhibit(0), m_nRecallOtherUserProhibit(0), m_nCheckFly(0), m_nCheckClimb(1), m_nLimitMove(0),
-          m_nCheckPartyObserve(0), m_nDoNotRevivalHere(0), m_fCubeSkillIntervalTime(0), m_nSkillUseDisableMask(0),
-          m_nInfinityMeratRevival(1), m_nExploreType(0), m_nTutorialType(0), m_gms1cc(0), m_gms1d0(0), m_gms1d4(0),
-          m_gms1e0(0), m_nRequireQuest(0), m_bMinimapPing(false), m_bPopupMenu(true), m_bGemSystem(true), m_nCapacity(0)
-    {
-    }
-    virtual __forceinline ~CFieldData() {}
+    CFieldData();                                   // @gms 0x14029da40
+    virtual ~CFieldData();                          // @gms 0x14029ddb0
 #endif  // !MS2_GMS2
 #ifndef MS2_GMS2
     // slot 1 (0x140374530): reads the <fieldData> element's children (<locale>, <feature>, <xblock>, <property>, a
@@ -124,6 +109,7 @@ public:
     static MS2Ptr<CFieldData> FindField(int fieldId, void* pLoad = 0);
     bool IsSurvivalField() const;                   // @gms 0x1402a00c0 ?IsSurvivalField@CFieldData@@QEBA_NXZ
     bool IsSquadField() const;                   // @gms 0x1402a00f0 ?IsSquadField@CFieldData@@QEBA_NXZ
+    bool HasPropertyTag(int nTag) const;         // @gms 0x1402a0150 ?HasPropertyTag@CFieldData@@QEBA_NH@Z
     static MS2Ptr<CFieldData> LoadField(int fieldId, void* pLoad);   // 0x14029e500: reads the field file when the table has no entry
 #endif  // !MS2_GMS2
     // 0x140374270: find the entry whose m_strXBlock equals xblock (case-insensitive compare 0x1401c0090).
@@ -313,6 +299,34 @@ public:
     bool m_bPopupMenu;                              // +0x1ed
     bool m_bGemSystem;                              // +0x1ee
     int m_nCapacity;                                // +0x1f0
+    MS2Ptr<CMinimap> m_spMinimap;                   // +0x1f8
+    NiPoint3 m_vecDummyTargetPos;                 // +0x208 <camera dummyTargetPos>
+    Unk_Vec3Cli m_vecUnk17c;                        // +0x214
+    unsigned m_nBgmId;                                   // +0x220 <bgm id>
+    unsigned m_nBgmParam;                                // +0x224
+    float m_fBgmValue;                              // +0x228
+    unsigned m_nBossBgmId;                               // +0x22c
+    unsigned m_nBossBgmParam;                            // +0x230
+    float m_fBossBgmValue;                          // +0x234
+    CString m_strEnterSystemSound;                  // +0x238
+    CString m_strBgMask;                            // +0x240 <ui bgMask>
+    CString m_strBgDay;                             // +0x248 <clientProperty bgDay>
+    int m_nVScroll;                                 // +0x250
+    int m_nHScroll;                                 // +0x254
+    int m_nUseEffLight;                             // +0x258
+    int m_nFieldName;                               // +0x25c
+    int m_nEffectLOD;                               // +0x260
+    int m_nInstancingGrid;                          // +0x264
+    CString m_strMapEffectId;                       // +0x268
+    bool m_bFastGlow;                               // +0x270 <optimize fastglow>
+    int m_nFastShimmer;                             // +0x274
+    int m_nGlobalNameTag;                           // +0x278
+    int m_nShowHitEffect;                           // +0x27c
+    int m_nApplyCameraOption;                       // +0x280
+    float m_fCameraExtraDistance;                   // +0x284
+    bool m_bNoSkipFrame;                            // +0x288
+    CString m_strDefaultNameTag;                    // +0x290 <survival defaultNameTag>
+    unsigned short m_nDefaultMark;                  // +0x298 <survival defaultMark>
     static int m_pad_7c;                            // not a member in GMS2
     static int m_nShadowOptionHighLevel;            // not a member in GMS2
     static bool m_bBigDataCharacterSkillUseLog;     // not a member in GMS2
@@ -322,7 +336,8 @@ public:
 MS2_CHECK_SIZE(CFieldData, 0x160);
 
 #ifdef MS2_GMS2
-MS2_GMS2_CHECK_SIZE(CFieldData, 0x1f8);
+MS2_GMS2_CHECK_SIZE(CFieldData, 0x2a0);
+MS2_GMS2_CHECK_OFFSET(CFieldData, m_strDefaultNameTag, 0x290);
 MS2_GMS2_CHECK_OFFSET(CFieldData, m_nCapacity, 0x1f0);
 MS2_GMS2_CHECK_OFFSET(CFieldData, m_fFov, 0xd0);
 MS2_GMS2_CHECK_OFFSET(CFieldData, m_nRequireQuest, 0x1e8);

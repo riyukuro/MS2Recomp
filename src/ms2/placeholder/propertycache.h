@@ -72,8 +72,7 @@ public:
     {
         if (m_bCaching)
         {
-            CacheMap::iterator itEnd = m_mapCache.end();
-            if (m_mapCache.find(propID) == itEnd)
+            if (m_mapCache.find(propID) == m_mapCache.end())
             {
                 T kOld;
                 GetPropertyValueUnsafe(propID, &kOld, efd::GetClassIDFromType<T>());
@@ -89,6 +88,27 @@ public:
     __forceinline void SetPropertyValueHere(egf::PropertyID propID, const T& data)
     {
         CachePropertyValueHere<T, bInsertHere>(propID, data);
+        SetPropertyValueUnsafe(propID, &data, efd::GetClassIDFromType<T>());
+    }
+    // The same with the insert left to the map's own operator[].
+    template<typename T>
+    __forceinline void CachePropertyValueByKey(egf::PropertyID propID, const T& data)
+    {
+        if (m_bCaching)
+        {
+            if (m_mapCache.find(propID) == m_mapCache.end())
+            {
+                T kOld;
+                GetPropertyValueUnsafe(propID, &kOld, efd::GetClassIDFromType<T>());
+                Unk_PropertyCacheEntry kNew(propID, ::new T(kOld), efd::GetClassIDFromType<T>());
+                m_mapCache[propID] = kNew;
+            }
+        }
+    }
+    template<typename T>
+    __forceinline void SetPropertyValueByKey(egf::PropertyID propID, const T& data)
+    {
+        CachePropertyValueByKey<T>(propID, data);
         SetPropertyValueUnsafe(propID, &data, efd::GetClassIDFromType<T>());
     }
     // The same for an asset id: its cache step is a function of its own.

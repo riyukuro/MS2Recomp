@@ -29,9 +29,11 @@ public:
 #endif  // !MS2_GMS2
     int CheckClose(unsigned* pnFailed);                    // 0x1413a2dd0
     int CheckCancel(unsigned* pnFailed);                   // 0x1413a2e70
+#ifndef MS2_GMS2
     void GetFailedText(CStringW& strOut, bool bTrigger, unsigned nIdx);   // 0x1413a2f30
     void GetCloseText(CStringW& strOut, unsigned nIdx);     // 0x1413a30a0
     void GetCancelText(CStringW& strOut, unsigned nIdx);    // 0x1413a3150
+#endif  // !MS2_GMS2
     void StartActions();                                    // 0x1413a3210
     void StopActions();                                     // 0x1413a32a0
     int AreActionsDone();                                  // 0x1413a3330
@@ -47,12 +49,18 @@ public:
 #else   // MS2_GMS2
     void SetState(int nState) { m_nState = nState; }
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void UpdateConditions();                                // 0x1413a36b0
+#endif  // !MS2_GMS2
     void MoveStartedConditions();                           // 0x1413a3720
+#ifndef MS2_GMS2
     void CollectTriggerValues(std::map<int, int>& mapValues);   // 0x1413a3820
+#endif  // !MS2_GMS2
     void LoadConditions(TiXmlElement* pElem, Unk_GcCondList& list);   // 0x1413a3960
     void LoadActions(TiXmlElement* pElem, CAtlArray<MS2Ptr<CGuideAction> >& list);   // 0x1413a3a30
+#ifndef MS2_GMS2
     void PruneConditions(Unk_GcCondList& list);             // 0x1413a3b00
+#endif  // !MS2_GMS2
     void ResetConditions(Unk_GcCondList& list);             // 0x1413a3be0
 
     unsigned m_nId;                                         // +0x18

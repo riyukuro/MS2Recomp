@@ -10,11 +10,13 @@ class ItemDropData : public CPtred                          // RTTI CItemDropDat
 public:
     virtual bool Load(TiXmlElement* pElem);
     virtual CString GetTypeName();
+    virtual bool IsGlobalDrop() const { return false; }     // names of these two: ours, the image has only the answers
+    virtual bool IsIndividualDrop() const { return false; }
 
     MS2_LAYOUT_FRIEND;
     unsigned m_itemID = 0;                                  // +0x18
     unsigned m_itemID2 = 0;                                 // +0x1c
-    unsigned m_weight = 1;                                  // +0x20
+    unsigned m_weight = 0;                                  // +0x20
     bool m_assistBonus = false;                             // +0x24
     int m_uiItemRank = 0;                                   // +0x28 "PackageUIShowGrade"
     bool m_constraintsQuest = false;                        // +0x2c
@@ -34,6 +36,7 @@ class ItemDropDataGlobal : public ItemDropData              // RTTI CItemDropDat
 public:
     virtual bool Load(TiXmlElement* pElem);
     virtual CString GetTypeName();
+    virtual bool IsGlobalDrop() const { return true; }
 
     MS2_LAYOUT_FRIEND;
     unsigned m_minLevel = 0;                                // +0x48
@@ -46,6 +49,7 @@ class ItemDropDataIndividual : public ItemDropData          // RTTI CItemDropDat
 public:
     virtual bool Load(TiXmlElement* pElem);
     virtual CString GetTypeName();
+    virtual bool IsIndividualDrop() const { return true; }
 
     MS2_LAYOUT_FRIEND;
     unsigned m_properJobWeight = 0;                         // +0x48
@@ -93,6 +97,7 @@ public:
     }
     unsigned GetCount();
     unsigned GetCountScaled(float fRate);
+    BOOL HasGrade(ItemDropGrade nGrade);
 
     unsigned GetItemId()
     {
@@ -285,12 +290,7 @@ MS2_GMS2_CHECK_SIZE(ItemDropIndividualGroup, 0x60);
 class ItemDropIndividualBox
 {
 public:
-    ~ItemDropIndividualBox()
-    {
-        for (auto& group : m_groups)
-            delete group.second;
-        m_groups.clear();
-    }
+    ~ItemDropIndividualBox();
 
     std::map<unsigned, ItemDropIndividualGroup*> m_groups;  // +0x00 the groups by "dropGroup"
 };
@@ -398,7 +398,7 @@ template <> inline void MS2Ptr<ItemDropResult>::Release()
         m_p = 0;
     }
 }
-template <> inline MS2Ptr<ItemDropResult>::MS2Ptr(ItemDropResult* p)
+template <> inline MS2Ptr<ItemDropResult>::MS2Ptr(ItemDropResult* p, int bAddRef)
 {
     m_p = static_cast<ItemDropResult*>(static_cast<CPtred*>(p));
     AddRef();

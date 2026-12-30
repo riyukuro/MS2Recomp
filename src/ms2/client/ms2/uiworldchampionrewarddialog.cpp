@@ -44,6 +44,7 @@
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascriptbind_gms2.h"
+// MS2_GMS2_LIB forceinline std::vector<MS2Ptr<ASMovieClip>, std::allocator<MS2Ptr<ASMovieClip> > >::_Destroy/2
 #endif  // MS2_GMS2
 
 // Unit-local declarations; the unidentified names describe uses rather than original class names.

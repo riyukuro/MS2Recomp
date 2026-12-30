@@ -16,5 +16,5 @@
 ??$AssignCalled@UItemEntity@@@@YAAEAV?$MS2Ptr@UItemEntity@@@@AEAV0@AEBV0@@Z	1401c9b30
 ??$AssignCalled@H@@YAAEAV?$vector@HV?$allocator@H@std@@@std@@AEAV01@AEBV01@@Z	140263bf0
 ?ParseIntArrayCalled@@YAXAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEAV?$CAtlArray@HV?$CElementTraits@H@ATL@@@2@PEB_W@Z	1401f39f0
-?RewardOf@@YAAEAHAEAV?$map@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@@std@@AEBH@Z	1402411d0
-??$GetIntArray@$0A@@CXmlData@@QEAA?AV?$vector@HV?$allocator@H@std@@@std@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEBV12@@Z	140354730
+??A?$map@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@@std@@QEAAAEAHAEBH@Z	1402411d0
+??$GetIntArray@$0A@@CXmlData@@QEAA?AV?$vector@IV?$allocator@I@std@@@std@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEBV12@@Z	140354730

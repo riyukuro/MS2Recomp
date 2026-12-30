@@ -207,6 +207,27 @@ int CPortal::CreateTooltip()
     return 1;
 }
 
+
+#ifdef MS2_GMS2
+static __forceinline bool Unk_IsKindOf(const NiRTTI* pType, const NiObject* pObject)
+{
+    const NiRTTI* p = pObject->GetRTTI();
+    while (p)
+    {
+        if (p == pType)
+            return true;
+        p = p->GetBaseRTTI();
+    }
+    return false;
+}
+
+static __forceinline NiObject* Unk_DynamicCast(const NiRTTI* pType, const NiObject* pObject)
+{
+    if (!pObject)
+        return 0;
+    return Unk_IsKindOf(pType, pObject) ? const_cast<NiObject*>(pObject) : 0;
+}
+#endif  // MS2_GMS2
 // @0x14169ba90
 int CPortal::ApplyMinimapTexture()
 {
@@ -228,8 +249,7 @@ int CPortal::ApplyMinimapTexture()
 #ifndef MS2_GMS2
             NiTexturingProperty* pTexProp = (NiTexturingProperty*)NiObject::DynamicCast(&NiTexturingProperty::ms_RTTI, (class NiObject const*)(pPlane->GetProperty(NiProperty::TEXTURING)));
 #else   // MS2_GMS2
-            NiObject* pProp = pPlane->GetProperty(NiProperty::TEXTURING);
-            NiTexturingProperty* pTexProp = NiDynamicCast(NiTexturingProperty, pProp);
+            NiTexturingProperty* pTexProp = (NiTexturingProperty*)Unk_DynamicCast(&NiTexturingProperty::ms_RTTI, pPlane->GetProperty(NiProperty::TEXTURING));
 #endif  // !MS2_GMS2
             if (pTexProp != 0)
             {

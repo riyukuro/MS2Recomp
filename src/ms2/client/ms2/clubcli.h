@@ -65,6 +65,21 @@ public:
     __int64 GetClubIdByName(CStringW strName);                        // a joined club's id by name, 0 if none
     CStringW GetClubName(__int64 nClubId);                        // a club's name
     int HasClub(__int64 nClubId);                             // the club is known
+
+#ifdef MS2_GMS2
+    __forceinline MS2Ptr<CClubCli> GetClubHere(__int64 nClubId)
+    {
+        MS2Ptr<CClubCli> spClub(0);
+        if (Unk_LockGuard guard = m_lock)
+        {
+        }
+        else
+        {
+            m_clubs.Lookup(nClubId, spClub);
+        }
+        return spClub;
+    }
+#endif  // MS2_GMS2
     int FUN_140b15290(__int64 nClubId);                             // same, other caller
     int FUN_140b15310();                                            // 1 when a fully joined club exists
     void AddClub(MS2Ptr<CClubCli> spClub);                    // add a club

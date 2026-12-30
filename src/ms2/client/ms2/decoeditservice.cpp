@@ -92,6 +92,12 @@ struct Unk_DecoAnimAccess : egmAnimation::AnimationService
 class Unk_AnimSvc* GetAnimationService();   // C3: was GetAnimationService
 struct Unk_DecoModelCache { char m_pad[0x10]; };
 
+#ifdef MS2_GMS2
+// The image expands the assignment from a C string in this file.
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/2:_Ptr
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
+
 // ---- entities ----
 NiAVObject* FUN_141b6efc0(egf::Entity* pEntity);
 const void* FUN_1408b76f0(const void* pEntity);

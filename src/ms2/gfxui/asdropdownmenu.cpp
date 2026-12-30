@@ -13,6 +13,20 @@
 
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+// The callers know that the getter keeps no pointer to its result: the body is needed in front of them.
+template <class T> MS2Ptr<T> AScript::FUN_1422de460(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+    {
+        MS2Ptr<T> sp(new T(v, m_nMovieId));
+        return sp;
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
+
 typedef Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)> ASCallback;
 
 CStringW XmlWide(const char* sz);                         // a UTF-8 text as a wide string

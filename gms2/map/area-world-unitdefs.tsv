@@ -1,0 +1,13 @@
+#unit	macro	value	why
+fieldpropertycli.cpp	MS2_GMS2_UB_140381510	1	the image calls the ambient light constructor in this unit
+cubespawnobject.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the image expands utf8string(const char*) down to the allocation in this unit
+stateskill.cpp	MS2_GMS2_UB_141759f20	1	the image calls the last motion test in this unit
+tinyxmlhelper.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+npcdata.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the forwarding copy in this unit
+ugcviewerequip.cpp	EE_CONFIG_SHIPPING	1	the image has no function names in the property lookups: the shipping setting
+unit_1416c4de0.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls it in this unit
+unit_141a00db0.cpp	MS2_SF_VALUE_ASSIGN	__forceinline	the image has the assignment of the movie value expanded (140dc9200)
+rootrotateinterpolator.cpp	EE_MS2_MATRIX3_MUL_INLINE	inline	the image expands some matrix products of this unit and calls others
+uiblackmarketdialog.cpp	MS2_GMS2_SKIP_CItem__GetItemId	1	the image calls it in this unit
+uidebuggingdialog.cpp	EE_MS2_STR_COPY_ASSIGN_FORCE	1	the string assignment is expanded in the image of this unit
+uimessageboxdata.cpp	MS2_GMS2_SKIP_FUN_1422bcea0	1	the image calls it in this unit (140dca7e0)

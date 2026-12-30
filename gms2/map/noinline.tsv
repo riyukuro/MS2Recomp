@@ -342,7 +342,6 @@
 140298740	14024c5b0	0	2	?AtlHresultFromLastError@ATL@@YAJXZ
 140298be0	14024c5d0	0	1	?Find@?$CRBTree@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@V?$CStringElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@ATL@@IEBAPEAVCNode@12@PEBD@Z
 140299da0	14024cc70	0	2	?ThrowMemoryException@?$CSimpleStringT@D$0A@@ATL@@KAXXZ
-14029b680	14024cdc0	0	1	?FUN_14029b680@@YAXPEAPEAX@Z
 14029d790	14024d420	0	1	?replace@?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@QEAAAEAV12@_K_KQEB_W0@Z
 14029e0a0	14024d710	0	3	??1CConditionParam@@UEAA@XZ
 1402aa3e0	140253340	0	1	??A?$CAtlMap@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$DelegateMember2@VCQuestConditionCheckerUserFind@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAUConditionUserFindContext@@_N@DelegateLib@@V?$CStringElementTraitsI@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CDefaultCharTraits@D@2@@2@V?$CElementTraits@V?$DelegateMember2@VCQuestConditionCheckerUserFind@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAUConditionUserFindContext@@_N@DelegateLib@@@2@@ATL@@QEAAAEAV?$DelegateMember2@VCQuestConditionCheckerUserFind@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAUConditionUserFindContext@@_N@DelegateLib@@PEBD@Z
@@ -520,6 +519,7 @@
 140534630	140340f90	0	1	??$Unk_BreakDialog@VUIItemBreakDialog@@@@YAPEAVUIItemBreakDialog@@XZ
 1405346e0	140341030	0	8	??$Unk_BreakDialog@VUIItemBreakDonationDialog@@@@YAPEAVUIItemBreakDonationDialog@@H@Z
 140536030	1403418d0	0	2	?Load@CostumeSetTable@@QEAAHXZ
+14053f870	1403451c0	0	1	?FUN_14053f870@@YA?AV?$MS2Ptr@VCItemData@@@@H@Z
 140540d10	14034b890	0	1	??1ItemFunction@@QEAA@XZ
 1405435b0	14034c980	0	1	??0ItemDropEffect@@QEAA@XZ
 14054cb90	140354850	0	1	??$_Buynode@U?$pair@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@@std@@@?$_Tree_comp_alloc@V?$_Tmap_traits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@@std@@@4@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@@std@@PEAX@1@$$QEAU?$pair@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@@1@@Z
@@ -532,7 +532,7 @@
 140599050	140364e10	0	3	?vfunc_4@CItemExtraData@@UEAAXPEAVCItemData@@@Z
 140599250	140364f50	0	3	?vfunc_6@CItemExtraData@@UEAAXAEAVCInputStream@@@Z
 1405b56a0	1403715b0	0	4	?Get@CItemLapenshardTable@@QEAA?AV?$MS2Ptr@VCItemLapenshardData@@@@H@Z
-1405bc680	140372b30	0	1	?SetAt@?$CAtlMap@FHV?$CElementTraits@F@ATL@@V?$CElementTraits@H@2@@ATL@@QEAAPEAU__POSITION@@FH@Z
+1405bc680	140372b30	0	1	?SetAt@?$CAtlMap@GHV?$CElementTraits@G@ATL@@V?$CElementTraits@H@2@@ATL@@QEAAPEAU__POSITION@@GH@Z
 1405cb110	14037b350	0	3	?ClearAll@CItemOption@@QEAAXXZ
 1405cdfa0	14037ce30	0	1	?SetAt@?$CRBMap@IV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@I@2@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@ATL@@QEAAPEAU__POSITION@@IAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@2@@Z
 140608460	14035f9f0	0	1	?FreeNode@?$CAtlMap@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$Unk_SocketPtr@V?$CAtlList@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@ATL@@@@V?$CStringElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@V?$CElementTraits@V?$Unk_SocketPtr@V?$CAtlList@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@ATL@@@@@2@@ATL@@AEAAXPEAVCNode@12@@Z
@@ -565,7 +565,6 @@
 140661170	1403c91a0	0	3	?CallDestructors@?$CAtlArray@VMailTextParagraph@@V?$CElementTraits@VMailTextParagraph@@@ATL@@@ATL@@CAXPEAVMailTextParagraph@@_K@Z
 1406611d0	1403c9240	0	3	?Copy@?$CAtlArray@VMailTextValue@@V?$CElementTraits@VMailTextValue@@@ATL@@@ATL@@QEAAXAEBV12@@Z
 14066af60	1403cd9b0	0	2	?Grade@CMasteryTable@@QEAAHHI@Z
-14066b310	1403cdde0	0	1	?Value@CMasteryTable@@QEAAIHH@Z
 14066bb00	1403ce650	0	4	?IsProduction@CMasteryTable@@QEAAHV?$MS2Ptr@VCMasteryReceipe@@@@@Z
 1406727e0	1403cf440	0	2	??1CLua@@UEAA@XZ
 140672c30	1403cf750	0	62	?Call@CLuaContext@CLua@@QEAA_NXZ
@@ -579,7 +578,6 @@
 140680da0	1403dc080	0	1	??1MaidDesc@@QEAA@XZ
 140687080	1403deab0	0	1	??$_Med3_unchecked@PEAV?$TPtrValue@URecipeLevel@@@@P6A_NAEBV1@0@Z@std@@YAXPEAV?$TPtrValue@URecipeLevel@@@@00P6A_NAEBV1@1@Z@Z
 140692c60	1403e2360	0	1	??1MailText@@QEAA@XZ
-1406953a0	1403e39b0	0	1	?Update@Unk_Md5@@QEAAXPEBEI@Z
 14069c860	1403e8340	0	4	??0CDBPremiumProduct@@QEAA@XZ
 14069c9c0	1403e8400	0	2	??1CDBPremiumProduct@@UEAA@XZ
 1406a0510	1403e9d60	0	3	??1CMeratMarketPremiumProduct@@UEAA@XZ
@@ -715,7 +713,6 @@
 1408b15d0	1404ba320	0	2	?_Buyheadnode@?$_Tree_comp_alloc@V?$_Tmap_traits@HUUnk_UGCGroup@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUUnk_UGCGroup@@@std@@@3@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBHUUnk_UGCGroup@@@std@@PEAX@2@XZ
 1408b1900	1404ba360	0	2	?_Erase@?$_Tree@V?$_Tmap_traits@HUUnk_UGCGroup@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUUnk_UGCGroup@@@std@@@3@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBHUUnk_UGCGroup@@@std@@PEAX@2@@Z
 1408b2bd0	1404ba3c0	0	5	?clear@?$_Tree@V?$_Tmap_traits@HUUnk_UGCGroup@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUUnk_UGCGroup@@@std@@@3@$0A@@std@@@std@@QEAAXXZ
-1408c3140	1404be4f0	0	1	??0UnlimitedEnchantOption@@QEAA@XZ
 1408c31e0	1404be5a0	0	1	?Merge@UnlimitedEnchantOption@@QEAAXV?$MS2Ptr@VUnlimitedEnchantOption@@@@@Z
 1408c59c0	1404b7bc0	0	1	??$_Buynode@AEBUpiecewise_construct_t@std@@V?$tuple@AEBH@2@V?$tuple@$$V@2@@?$_Tree_comp_alloc@V?$_Tmap_traits@HV?$map@HV?$MS2Ptr@VUnlimitedEnchantOption@@@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHV?$MS2Ptr@VUnlimitedEnchantOption@@@@@std@@@3@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$map@HV?$MS2Ptr@VUnlimitedEnchantOption@@@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHV?$MS2Ptr@VUnlimitedEnchantOption@@@@@std@@@3@@std@@@std@@@2@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBHV?$map@HV?$MS2Ptr@VUnlimitedEnchantOption@@@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHV?$MS2Ptr@VUnlimitedEnchantOption@@@@@std@@@3@@std@@@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBH@1@$$QEAV?$tuple@$$V@1@@Z
 1408d54a0	1404c2800	0	1	?AddItem@UserEventContext@@QEAA_NHHEH_J@Z
@@ -750,7 +747,6 @@
 14093e190	1404ef2b0	0	1	?FUN_14093e190@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HAEBV12@0@Z
 14093e2b0	1404ef390	0	3	?GetConditionDisplayKind@@YAHH@Z
 14093e3e0	1404ef480	0	2	?FindSpecialReward@CAchieveUIData@@SA?AV?$MS2Ptr@VSpecialRewardDesc@CAchieveUIData@@@@HH@Z
-14093e4a0	1404ef540	0	1	??0CAchieveCategory@@QEAA@XZ
 140940370	1404f0d70	0	1	?FUN_140940370@@YAHPEAVTiXmlElement@@PEBDPEAH@Z
 140945830	1404f1dd0	0	1	??$_Buynode@AEBUpiecewise_construct_t@std@@V?$tuple@AEBI@2@V?$tuple@$$V@2@@?$_Tree_comp_alloc@V?$_Tmap_traits@IUPropertyCacheEntry@Entity@egf@@U?$less@I@std@@V?$CustomAllocator@U?$pair@$$CBIUPropertyCacheEntry@Entity@egf@@@std@@@efd@@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBIUPropertyCacheEntry@Entity@egf@@@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBI@1@$$QEAV?$tuple@$$V@1@@Z
 140945ad0	1404f1e20	0	2	??$_Insert_at@AEAU?$pair@$$CBIUUnk_PropertyCacheEntry@@@std@@PEAU?$_Tree_node@U?$pair@$$CBIUUnk_PropertyCacheEntry@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@IUUnk_PropertyCacheEntry@@U?$less@I@std@@V?$CustomAllocator@U?$pair@$$CBIUUnk_PropertyCacheEntry@@@std@@@efd@@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIUUnk_PropertyCacheEntry@@@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBIUUnk_PropertyCacheEntry@@@std@@PEAX@1@AEAU?$pair@$$CBIUUnk_PropertyCacheEntry@@@1@1@Z
@@ -797,7 +793,6 @@
 1409a8070	14051b010	0	3	??A?$map@HV?$MS2Ptr@VCScreenEffectBase@@@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHV?$MS2Ptr@VCScreenEffectBase@@@@@std@@@3@@std@@QEAAAEAV?$MS2Ptr@VCScreenEffectBase@@@@AEBH@Z
 1409ac0b0	14051c600	0	3	?GetSelectCurData@ASBillData@@QEAA?AVValue@GFx@Scaleform@@XZ
 1409ac190	14051c6d0	0	2	?GetSelectPrevData@ASBillData@@QEAA?AVValue@GFx@Scaleform@@XZ
-1409ac2c0	14051c7d0	0	2	?GetSalePriceFromData@ASBillData@@QEAA_JPEAVAScript@@@Z
 1409adbe0	14051ddc0	0	4	?FUN_1409adbe0@AScript@@QEAAXPEBDVValue@GFx@Scaleform@@@Z
 1409b03f0	14051f670	0	2	?SetProduct@ASMeratMarketBuyBillData@@QEAAXV?$MS2Ptr@VCMeratMarketProduct@@@@@Z
 1409b1090	14051f900	0	2	?Create@ASCommonDepth@@SA?AV?$MS2Ptr@VASCommonDepth@@@@H@Z
@@ -978,7 +973,6 @@
 140b2d030	1405da8b0	0	3	?FUN_140b2d030@@YAPEAVUIGameRankingDialog@@H@Z
 140b2dbf0	1405da950	0	1	??1CGameRankingData@@QEAA@XZ
 140b30d30	1405db7c0	0	1	?SetAt@?$CRBMap@UKey@CGameRankingParam@@V?$MS2Ptr@VIResponse@GameRanking@@@@V?$CElementTraits@UKey@CGameRankingParam@@@ATL@@V?$CElementTraits@V?$MS2Ptr@VIResponse@GameRanking@@@@@5@@ATL@@QEAAPEAU__POSITION@@AEBUKey@CGameRankingParam@@AEBV?$MS2Ptr@VIResponse@GameRanking@@@@@Z
-140b319a0	1405db9a0	0	2	?Clear@CGameRankingData@@QEAAXXZ
 140b31bf0	1405dba50	0	3	??0GuildTrophy@GameRankingItem@@QEAA@XZ
 140b31f60	1405dbce0	0	3	??0UserTrophy@GameRankingItem@@QEAA@XZ
 140b32240	1405dbee0	0	3	??0DarkStream@GameRankingItem@@QEAA@XZ
@@ -1052,7 +1046,6 @@
 140be0b90	140642620	0	1	?SetSlot@UIClosetDialog@@QEAAXHV?$MS2Ptr@VCSlotData@UICloset@@@@@Z
 140be0ca0	140642780	0	3	?EmptyTabIndex@UIClosetDialog@@QEAAHXZ
 140be0da0	140642870	0	3	?FindTab@UIClosetDialog@@QEAA?AV?$MS2Ptr@VCTab@UICloset@@@@AEB_J@Z
-140be23c0	1406436f0	0	1	??$FUN_140be23c0@VASButtonBar@@@AScript@@QEAA?AV?$MS2Ptr@VASButtonBar@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 140be3030	1406437d0	0	1	??0CSlotData@UICloset@@QEAA@V?$MS2Ptr@USlotInfo@ItemCloset@@@@V?$MS2Ptr@VCItem@@@@_N@Z
 140be61d0	140643bf0	0	1	?SetTab@PendingKeyInput@UICloset@@QEAAXV?$MS2Ptr@VCTab@UICloset@@@@@Z
 140bea540	140646850	0	2	?FUN_140bea540@UICommunityPopup@@QEAAXXZ
@@ -1069,7 +1062,6 @@
 140c189d0	14065e9c0	0	2	?GetItemIconPath@UIGalleryEventDialog@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
 140c18c60	14065eb90	0	2	?GetQuestState@UIGalleryEventDialog@@QEAAHH@Z
 140c18f10	14065eda0	0	4	?CheckEventContext@UIGalleryEventDialog@@QEAA_NXZ
-140c1bcd0	140660f70	0	1	?GetMenuName@UIGamePadMenuDialog@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
 140c20ec0	1406636c0	0	2	?_Erase@?$_Tree@V?$_Tset_traits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@std@@V?$allocator@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAX@2@@Z
 140c21b40	140663720	0	6	?clear@?$_Tree@V?$_Tset_traits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@std@@V?$allocator@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@$0A@@std@@@std@@QEAAXXZ
 140c24d50	140665bc0	0	2	?FreeNode@?$CAtlMap@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@P8UIHighlightGameMenu@@EAAHXZV?$CStringElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@V?$CElementTraits@P8UIHighlightGameMenu@@EAAHXZ@2@@ATL@@AEAAXPEAVCNode@12@@Z
@@ -1085,7 +1077,6 @@
 140c436d0	1406791a0	0	1	??$FUN_140c436d0@VASLabel@@@AScript@@QEAA?AV?$MS2Ptr@VASLabel@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 140c46800	14067c160	0	1	?_Erase@?$_Tree@V?$_Tset_traits@UItemEntity@@UUnk_GachaLess@@V?$allocator@UItemEntity@@@std@@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@UItemEntity@@PEAX@2@@Z
 140c47550	14067c1d0	0	4	?clear@?$_Tree@V?$_Tset_traits@UItemEntity@@UUnk_GachaLess@@V?$allocator@UItemEntity@@@std@@$0A@@std@@@std@@QEAAXXZ
-140c53fc0	14067fa80	0	1	?SendItemSocketSystemMode12@ItemSocketSystemPageSocketTransfer@@QEAAXAEAUUnk_SockUidPair@@@Z
 140c57a70	140682480	0	2	?IsTreasureMap@UIItemTreasureMapDialog@@QEAA_NV?$MS2Ptr@VCItem@@@@@Z
 140c57b50	140682540	0	2	?ClearChildren@UIItemTreasureMapDialog@@QEAAXXZ
 140c58de0	1406836d0	0	5	??1UIEventWidgetDialog@@UEAA@XZ
@@ -1096,14 +1087,12 @@
 140c6ea90	14069be10	0	1	?Refresh@ASMentoringMenteePage@@QEAAXXZ
 140c71610	14069d8d0	0	1	?Refresh@ASMentoringMentorPage@@QEAAXXZ
 140c74a50	1406a0970	0	3	??0UIMentoringPage@@QEAA@PEAVUIMentoringDialog@@@Z
-140c74ac0	1406a09a0	0	5	??1UIMentoringPage@@UEAA@XZ
 140c74c70	1406a0bc0	0	2	?vfunc_2@UIMentoringPage@@UEAAXXZ
 140c74ce0	1406a0c30	0	1	?vfunc_5@UIMentoringPage@@UEAAHPEBDPEBVValue@GFx@Scaleform@@I@Z
 140c75240	1406a0ff0	0	2	?Reset@CUserReportData@@QEAAXXZ
-140c77bf0	1406a5540	0	1	??1CClientPlatformNexonKorea@@UEAA@XZ
 140c868d0	1406ab370	0	4	?ResetSlots@CPetInventory@@QEAAXXZ
 140c87250	1406abe30	0	1	?GetItemByUid@CPetInventory@@QEAA?AV?$MS2Ptr@VCItem@@@@_K@Z
-140c87b90	1406ac610	0	2	?FindEmptySlot@CPetInventory@@QEAAIXZ
+140c87b90	1406ac610	0	2	?FindEmptySlot@CPetInventory@@QEAAHXZ
 140c8d680	1406b0760	0	2	??1CPetInventory@@QEAA@XZ
 140c8f490	1406b0e40	0	2	?SetShimmerTexture@@YAXV?$SmartPointer@VNiTexture@@@efd@@@Z
 140c90340	1406b15f0	0	1	??0TraceContext@QuestNavigation@@QEAA@XZ
@@ -1122,7 +1111,7 @@
 140ca3c40	1406b8890	0	3	?clear@?$_Tree@V?$_Tmap_traits@HV?$list@UStateEffectData@@V?$allocator@UStateEffectData@@@std@@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$list@UStateEffectData@@V?$allocator@UStateEffectData@@@std@@@std@@@std@@@2@$0A@@std@@@std@@QEAAXXZ
 140ca7790	1406b9fe0	0	1	??$_Insert_at@AEAU?$pair@$$CBIUEntry@OnceCallbackTimer@@@std@@PEAU?$_Tree_node@U?$pair@$$CBIUEntry@OnceCallbackTimer@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@IUEntry@OnceCallbackTimer@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIUEntry@OnceCallbackTimer@@@std@@@4@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIUEntry@OnceCallbackTimer@@@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBIUEntry@OnceCallbackTimer@@@std@@PEAX@1@AEAU?$pair@$$CBIUEntry@OnceCallbackTimer@@@1@1@Z
 140ca99f0	1406ba650	0	2	?erase@?$_Tree@V?$_Tmap_traits@IUEntry@OnceCallbackTimer@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIUEntry@OnceCallbackTimer@@@std@@@4@$0A@@std@@@std@@QEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIUEntry@OnceCallbackTimer@@@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIUEntry@OnceCallbackTimer@@@std@@@std@@@std@@@2@@Z
-140caa220	1406bab01	0	1	?GetExtra@CStatPointManager@@QEAAIW4Unk_ExtraKey@1@@Z
+140caa220	1406baba0	0	1	?GetExtra@CStatPointManager@@QEAAIW4Unk_ExtraKey@1@@Z
 140caf620	1406bdb40	0	2	??$_Buffered_inplace_merge_unchecked@PEAIU?$less@X@std@@@std@@YAXPEAI00_J1QEAI_JU?$less@X@0@@Z
 140cb0230	1406be200	0	2	??$_Insertion_sort_unchecked@PEAIU?$less@X@std@@@std@@YAPEAIPEAIQEAIU?$less@X@0@@Z
 140cb0a60	1406be2b0	0	2	??$_Stable_sort_unchecked@PEAIU?$less@X@std@@@std@@YAXQEAI0_J01U?$less@X@0@@Z
@@ -1165,7 +1154,6 @@
 140cebe00	1406e9160	0	1	??$_Buynode@AEBUpiecewise_construct_t@std@@V?$tuple@$$QEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@V?$tuple@$$V@2@@?$_Tree_comp_alloc@V?$_Tmap_traits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@IU?$less@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@$$CBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@I@std@@@4@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@I@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@$$QEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@1@$$QEAV?$tuple@$$V@1@@Z
 140cede90	1406e98e0	0	2	??A?$map@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@IU?$less@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@$$CBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@I@std@@@4@@std@@QEAAAEAI$$QEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 140cf0300	1406e9b10	0	2	?clear@?$_Tree@V?$_Tmap_traits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@IU?$less@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@$$CBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@I@std@@@4@$0A@@std@@@std@@QEAAXXZ
-140cf0b50	1406ea080	0	3	?HasId@CGameMenuItem@@QEAA_NH@Z
 140cf8fa0	1406ef820	0	1	??0CGameMenuDef@@QEAA@XZ
 140cfca90	1406f1780	0	1	?FUN_140cfca90@CGameOptionLanguage@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@3@@Z
 140d01530	1406f51e0	0	3	?GetTextFieldEx@@YA?AVUnk_TextFieldExPtr@@H@Z
@@ -1184,7 +1172,6 @@
 140d1c470	1406ffec0	0	2	?IsBoxNotAgainChecked@@YA_NAEBVCMsgBoxData@@@Z
 140d29f80	140709840	0	1	?SetAt@?$CAtlMap@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@P6AHV?$MS2Ptr@VCItem@@@@PEAVPC@@@ZV?$CStringElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@V?$CElementTraits@P6AHV?$MS2Ptr@VCItem@@@@PEAVPC@@@Z@2@@ATL@@QEAAPEAU__POSITION@@PEB_WAEBQ6AHV?$MS2Ptr@VCItem@@@@PEAVPC@@@Z@Z
 140d31670	14070e280	0	3	??0CItemLoadInfo@@QEAA@XZ
-140d31860	140451150	0	2	??1CItemLoader@@UEAA@XZ
 140d33780	140710330	0	1	??$_Buynode@AEAU?$pair@$$CBIV?$TPtrValue@V?$CAtlArray@V?$MS2Ptr@VCItemLoadInfo@@@@V?$CElementTraits@V?$MS2Ptr@VCItemLoadInfo@@@@@ATL@@@ATL@@@@@std@@@?$_Tree_comp_alloc@V?$_Tmap_traits@IV?$TPtrValue@V?$CAtlArray@V?$MS2Ptr@VCItemLoadInfo@@@@V?$CElementTraits@V?$MS2Ptr@VCItemLoadInfo@@@@@ATL@@@ATL@@@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIV?$TPtrValue@V?$CAtlArray@V?$MS2Ptr@VCItemLoadInfo@@@@V?$CElementTraits@V?$MS2Ptr@VCItemLoadInfo@@@@@ATL@@@ATL@@@@@std@@@3@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBIV?$TPtrValue@V?$CAtlArray@V?$MS2Ptr@VCItemLoadInfo@@@@V?$CElementTraits@V?$MS2Ptr@VCItemLoadInfo@@@@@ATL@@@ATL@@@@@std@@PEAX@1@AEAU?$pair@$$CBIV?$TPtrValue@V?$CAtlArray@V?$MS2Ptr@VCItemLoadInfo@@@@V?$CElementTraits@V?$MS2Ptr@VCItemLoadInfo@@@@@ATL@@@ATL@@@@@1@@Z
 140d33810	140710390	0	1	??$_Buynode@AEBUpiecewise_construct_t@std@@V?$tuple@$$QEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$tuple@$$V@2@@?$_Tree_comp_alloc@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$list@V?$SmartPointer@VNiAVObject@@@efd@@V?$allocator@V?$SmartPointer@VNiAVObject@@@efd@@@std@@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$list@V?$SmartPointer@VNiAVObject@@@efd@@V?$allocator@V?$SmartPointer@VNiAVObject@@@efd@@@std@@@2@@std@@@2@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$list@V?$SmartPointer@VNiAVObject@@@efd@@V?$allocator@V?$SmartPointer@VNiAVObject@@@efd@@@std@@@2@@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@$$QEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@$$QEAV?$tuple@$$V@1@@Z
 140d33b60	140710460	0	2	??$_Copy_nodes@U_Copy_tag@?$_Tree@V?$_Tmap_traits@IV?$TPtrValue@V?$CAtlArray@V?$MS2Ptr@VCItemLoadInfo@@@@V?$CElementTraits@V?$MS2Ptr@VCItemLoadInfo@@@@@ATL@@@ATL@@@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIV?$TPtrValue@V?$CAtlArray@V?$MS2Ptr@VCItemLoadInfo@@@@V?$CElementTraits@V?$MS2Ptr@VCItemLoadInfo@@@@@ATL@@@ATL@@@@@std@@@3@$0A@@std@@@std@@@?$_Tree@V?$_Tmap_traits@IV?$TPtrValue@V?$CAtlArray@V?$MS2Ptr@VCItemLoadInfo@@@@V?$CElementTraits@V?$MS2Ptr@VCItemLoadInfo@@@@@ATL@@@ATL@@@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIV?$TPtrValue@V?$CAtlArray@V?$MS2Ptr@VCItemLoadInfo@@@@V?$CElementTraits@V?$MS2Ptr@VCItemLoadInfo@@@@@ATL@@@ATL@@@@@std@@@3@$0A@@std@@@std@@IEAAPEAU?$_Tree_node@U?$pair@$$CBIV?$TPtrValue@V?$CAtlArray@V?$MS2Ptr@VCItemLoadInfo@@@@V?$CElementTraits@V?$MS2Ptr@VCItemLoadInfo@@@@@ATL@@@ATL@@@@@std@@PEAX@1@PEAU21@0U_Copy_tag@01@@Z
@@ -1229,7 +1216,6 @@
 140d90780	140152430	0	1	??$_Buynode@AEBUpiecewise_construct_t@std@@V?$tuple@$$QEAV?$SmartPointer@$$CBVAssetLoadRequest@efd@@@efd@@@2@V?$tuple@$$V@2@@?$_Tree_comp_alloc@V?$_Tmap_traits@V?$SmartPointer@$$CBVAssetLoadRequest@efd@@@efd@@V?$SmartPointer@VIAssetResponseData@efd@@@2@U?$less@V?$SmartPointer@$$CBVAssetLoadRequest@efd@@@efd@@@std@@V?$CustomAllocator@U?$pair@$$CBV?$SmartPointer@$$CBVAssetLoadRequest@efd@@@efd@@V?$SmartPointer@VIAssetResponseData@efd@@@2@@std@@@2@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBV?$SmartPointer@$$CBVAssetLoadRequest@efd@@@efd@@V?$SmartPointer@VIAssetResponseData@efd@@@2@@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@$$QEAV?$SmartPointer@$$CBVAssetLoadRequest@efd@@@efd@@@1@$$QEAV?$tuple@$$V@1@@Z
 140d947d0	1401510b0	0	1	?_Buynode0@?$_Tree_comp_alloc@V?$_Tmap_traits@V?$SmartPointer@$$CBVAssetLoadRequest@efd@@@efd@@V?$SmartPointer@VIAssetResponseData@efd@@@2@U?$less@V?$SmartPointer@$$CBVAssetLoadRequest@efd@@@efd@@@std@@V?$CustomAllocator@U?$pair@$$CBV?$SmartPointer@$$CBVAssetLoadRequest@efd@@@efd@@V?$SmartPointer@VIAssetResponseData@efd@@@2@@std@@@2@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBV?$SmartPointer@$$CBVAssetLoadRequest@efd@@@efd@@V?$SmartPointer@VIAssetResponseData@efd@@@2@@std@@PEAX@2@XZ
 140d954b0	14073c650	0	1	?_Reallocate_exactly@?$vector@V?$SmartPointer@VKFRequest@KFMFactory@egmAnimation@@@efd@@V?$CustomAllocator@V?$SmartPointer@VKFRequest@KFMFactory@egmAnimation@@@efd@@@2@@std@@AEAAX_K@Z
-140d96010	14073c7f0	0	1	??0MS2MeshCullingProcess@@QEAA@PEAVNiVisibleArray@@PEAVNiSPWorkflowManager@@@Z
 140d96a50	140151100	0	1	??$_Buynode@AEBUpiecewise_construct_t@std@@V?$tuple@AEBI@2@V?$tuple@$$V@2@@?$_Tree_comp_alloc@V?$_Tmap_traits@IP6A?AV?$SmartPointer@VIMessage@efd@@@efd@@XZU?$less@I@std@@V?$CustomAllocator@U?$pair@$$CBIP6A?AV?$SmartPointer@VIMessage@efd@@@efd@@XZ@std@@@2@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBIP6A?AV?$SmartPointer@VIMessage@efd@@@efd@@XZ@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBI@1@$$QEAV?$tuple@$$V@1@@Z
 140d98d40	140151aa0	0	1	??1MessageWithCategory@MessageService@efd@@QEAA@XZ
 140d9e010	14073d360	0	1	??1?$NiTPointerListBase@V?$NiTPointerAllocator@_K@@V?$SmartPointer@VNiAVObject@@@efd@@@@UEAA@XZ
@@ -1260,7 +1246,6 @@
 140de1070	140757990	0	1	?Clear@CStore@@QEAAXXZ
 140de1af0	1407586c0	0	1	?Slot@CStore@@QEAA?AV?$MS2Ptr@VCItem@@@@H@Z
 140de20a0	140758c50	0	2	?EmptySlot@CStore@@QEAAHXZ
-140de4690	14075b550	0	1	?ReadItem@CStore@@QEAAXPEAVCInPacket@@@Z
 140de4d60	14075b8e0	0	1	?Create@TriggerActionCli@@SA?AV?$MS2Ptr@VTriggerActionCli@@@@PEAX@Z
 140de4eb0	14075ba50	0	2	?GetName@TriggerActionCli@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
 140de4f90	14075bad0	0	1	?GetIntArg0@TriggerActionCli@@QEAAHXZ
@@ -1377,17 +1362,6 @@
 140efe9b0	14081d110	0	6	?_Erase@?$_Tree@V?$_Tmap_traits@HURankPage@UIArcadeMainDialog@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHURankPage@UIArcadeMainDialog@@@std@@@4@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBHURankPage@UIArcadeMainDialog@@@std@@PEAX@2@@Z
 140eff7b0	14081d1a0	0	1	?_Tidy@?$vector@U?$pair@HV?$TPtrValue@V?$CAtlArray@V?$TPtrValue@UCGameRankingData@@@@V?$CElementTraits@V?$TPtrValue@UCGameRankingData@@@@@ATL@@@ATL@@@@@std@@V?$allocator@U?$pair@HV?$TPtrValue@V?$CAtlArray@V?$TPtrValue@UCGameRankingData@@@@V?$CElementTraits@V?$TPtrValue@UCGameRankingData@@@@@ATL@@@ATL@@@@@std@@@2@@std@@AEAAXXZ
 140eff880	14081d230	0	1	?_Umove@?$vector@U?$pair@HV?$TPtrValue@V?$CAtlArray@V?$TPtrValue@UCGameRankingData@@@@V?$CElementTraits@V?$TPtrValue@UCGameRankingData@@@@@ATL@@@ATL@@@@@std@@V?$allocator@U?$pair@HV?$TPtrValue@V?$CAtlArray@V?$TPtrValue@UCGameRankingData@@@@V?$CElementTraits@V?$TPtrValue@UCGameRankingData@@@@@ATL@@@ATL@@@@@std@@@2@@std@@AEAAPEAU?$pair@HV?$TPtrValue@V?$CAtlArray@V?$TPtrValue@UCGameRankingData@@@@V?$CElementTraits@V?$TPtrValue@UCGameRankingData@@@@@ATL@@@ATL@@@@@2@PEAU32@00@Z
-140f01070	14081dce0	0	5	?FUN_140f01070@@YAHH@Z
-140f01140	14081dd90	0	4	?GetPlayerLevel@@YAHXZ
-140f01180	14081ddc0	0	1	?GetExtendPrice@@YA_JXZ
-140f01220	14081deb0	0	1	?FUN_140f01220@@YAHXZ
-140f01250	14081def0	0	1	?SendBeautyMode16@@YA_N_J@Z
-140f012d0	14081dfc0	0	1	?SendBeautyMode17@@YA_N_J@Z
-140f01350	14081e090	0	1	?PlayHairApplyEffect@@YAXXZ
-140f01430	14081e1a0	0	1	?FUN_140f01430@@YAXXZ
-140f01470	14081e1e0	0	1	?FUN_140f01470@@YA_NI@Z
-140f026f0	14081f620	0	1	?FUN_140f026f0@@YA_NV?$MS2Ptr@VItemColorEx@@@@PEA_N@Z
-140f02790	14081f6c0	0	5	?FUN_140f02790@@YA_NIHPEA_N@Z
 140f07cc0	140824050	0	5	?FUN_140f07cc0@UIBeautyShopStyleDialog@@QEAAXXZ
 140f08950	140824f10	0	1	?FUN_140f08950@UIBeautyShopStyleDialog@@QEAAXH@Z
 140f09630	140825be0	0	2	?FUN_140f09630@UIBeautyShopStyleDialog@@QEAA_NXZ
@@ -1447,7 +1421,6 @@
 140f66f70	140869510	0	2	?ShowSocketScrollError@UIItemSocketScrollDialog@@QEAAXH@Z
 140f670e0	140869610	0	2	?SendItemSocketScroll@UIItemSocketScrollDialog@@QEAAX_J@Z
 140f6be60	14086af40	0	1	?assign@?$vector@PEAVItemSocketSystemPageBase@@V?$allocator@PEAVItemSocketSystemPageBase@@@std@@@std@@QEAAX_KAEBQEAVItemSocketSystemPageBase@@@Z
-140f6c6e0	14086b110	0	2	??1ItemSocketSystemPageBase@@UEAA@XZ
 140f6c720	14086b180	0	2	?vfunc_1@ItemSocketSystemPageBase@@UEAAXXZ
 140f6c780	14086b1a0	0	2	?vfunc_2@ItemSocketSystemPageBase@@UEAAXXZ
 140f6c8d0	14086b370	0	2	?vfunc_7@ItemSocketSystemPageBase@@UEAAXV?$MS2Ptr@VAScript@@@@@Z
@@ -1501,6 +1474,7 @@
 14100f1f0	1408cc730	0	2	?UpdateSlotCount@UIPlayInstrumentDialog@@QEAAXXZ
 14100ffc0	1408cca30	0	2	??$_Buynode@AEBUpiecewise_construct_t@std@@V?$tuple@AEBH@2@V?$tuple@$$V@2@@?$_Tree_comp_alloc@V?$_Tmap_traits@HU?$pair@HV?$MS2Ptr@VASButton@@@@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHU?$pair@HV?$MS2Ptr@VASButton@@@@@std@@@std@@@2@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBHU?$pair@HV?$MS2Ptr@VASButton@@@@@std@@@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBH@1@$$QEAV?$tuple@$$V@1@@Z
 1410106e0	140379350	0	1	??$_Insert_at@AEAU?$pair@$$CBHU?$pair@HV?$MS2Ptr@VASButton@@@@@std@@@std@@PEAU?$_Tree_node@U?$pair@$$CBHU?$pair@HV?$MS2Ptr@VASButton@@@@@std@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@HU?$pair@HV?$MS2Ptr@VASButton@@@@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHU?$pair@HV?$MS2Ptr@VASButton@@@@@std@@@std@@@2@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBHU?$pair@HV?$MS2Ptr@VASButton@@@@@std@@@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBHU?$pair@HV?$MS2Ptr@VASButton@@@@@std@@@std@@PEAX@1@AEAU?$pair@$$CBHU?$pair@HV?$MS2Ptr@VASButton@@@@@std@@@1@1@Z
+141018010	1408cd410	0	2	?FUN_141018010@Unk_PvpTimer@@QEAAXXZ
 1410216f0	1408cf640	0	1	??1?$CAtlMap@_KV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CElementTraits@_K@2@V?$CElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@@ATL@@QEAA@XZ
 1410223a0	140308160	0	2	?RemoveAll@?$CAtlMap@_KV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CElementTraits@_K@2@V?$CElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@@ATL@@QEAAXXZ
 141022660	1408cf8e0	0	1	?SetAt@?$CAtlMap@_KV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CElementTraits@_K@2@V?$CElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@@ATL@@QEAAPEAU__POSITION@@_KAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@2@@Z
@@ -1554,7 +1528,6 @@
 1410a2440	140910a40	0	1	?FUN_1410a2440@CConstructionGuideObject@@QEAAXXZ
 1410a29c0	140910d10	0	2	?FUN_1410a29c0@CConstructionGuideObject@@QEAAXXZ
 1410a5690	140913210	0	2	?FUN_1410a5690@CFishingGuideObject@@QEAAXXZ
-1410a6bb0	14090f6b0	0	3	??0StatePcGuideObjectController@@QEAA@XZ
 1410a9cc0	1409158f0	0	2	?RebuildGuides@Unk_PCCubeCraft@@QEAAXXZ
 1410a9d60	140915960	0	4	?ReleaseGuide@Unk_PCCubeCraft@@QEAAXXZ
 1410a9e70	140915a50	0	4	?ReleaseGuides@Unk_PCCubeCraft@@QEAAXXZ
@@ -1620,7 +1593,6 @@
 141194820	140961ae0	0	1	??$_Insert_at@AEAU?$pair@$$CBVEntityID@egf@@UUnk_MeshInstanceEntry@@@std@@PEAU?$_Tree_node@U?$pair@$$CBVEntityID@egf@@UUnk_MeshInstanceEntry@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@VEntityID@egf@@UUnk_MeshInstanceEntry@@U?$less@VEntityID@egf@@@std@@V?$allocator@U?$pair@$$CBVEntityID@egf@@UUnk_MeshInstanceEntry@@@std@@@5@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBVEntityID@egf@@UUnk_MeshInstanceEntry@@@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBVEntityID@egf@@UUnk_MeshInstanceEntry@@@std@@PEAX@1@AEAU?$pair@$$CBVEntityID@egf@@UUnk_MeshInstanceEntry@@@1@1@Z
 141196390	140962190	0	2	??1Unk_MeshInstanceEntry@@QEAA@XZ
 141197370	1409623d0	0	2	?vfunc_2@EditBrush@@UEAAXXZ
-14119afc0	1409660a0	0	1	?GetState@TriggerCli@@QEAA?AV?$MS2Ptr@VTriggerStateCli@@@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 14119f330	140966f20	0	4	?GetName@CEffect@@QEBA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
 14119f3e0	140966f80	0	1	?IsLoop@CEffect@@QEBA_NXZ
 14119f400	140966f90	0	1	?FUN_14119f400@CEffect@@QEBA_NXZ
@@ -1770,7 +1742,6 @@
 1412a98d0	1409f3d20	0	3	?Clear@UIDungeonRoomLimitTextGroup@@QEAAXXZ
 1412b3e90	1409fb000	0	2	?RefreshPartySearchButton@UIDungeonRoomInfo@@QEAAXXZ
 1412b3fe0	1409fb0d0	0	3	?RefreshSearchingIndicator@UIDungeonRoomInfo@@QEAAXXZ
-1412b56f0	1409fc680	0	2	?RequestChangeExpert@UIDungeonRoomInfo@@QEAAXI@Z
 1412b5760	1409fc800	0	1	?RequestLeaveDungeon@UIDungeonRoomInfo@@QEAAXXZ
 1412b57c0	1409fc890	0	2	?LayoutSubPanels@UIDungeonRoomInfo@@QEAAXXZ
 1412b6bb0	1409fd980	0	2	?IsCooldown@UIDungeonRoomInfo@@QEAAHXZ
@@ -1814,7 +1785,6 @@
 141340810	140a576c0	0	1	?FUN_141340810@Unk_PgtrGuild@@QEAAXPEAVCInPacket@@@Z
 14134cf50	140a61650	0	1	?SetItem@UISmartRecommendBillingDialog@@QEAAXV?$MS2Ptr@VCRecommendItem@@@@@Z
 1413581f0	140a680b0	0	2	?UpdateNoticeScroll@UIUpperHudDialog@@QEAAXXZ
-141358420	140a682e0	0	1	?UpdateSearchDungeon@UIUpperHudDialog@@QEAAXXZ
 141359340	140a69060	0	1	?ShowPendingNotice@UIUpperHudDialog@@QEAAXXZ
 14135b1c0	140a69d40	0	4	??$FUN_140accef0@VASVideoPlayer@@@AScript@@QEAA?AV?$MS2Ptr@VASVideoPlayer@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 14135d9d0	140a6cd90	0	2	?SetMotionBlurMode@@YAXH@Z
@@ -1928,8 +1898,6 @@
 141479770	140b01550	0	3	?RemoveAll@?$CRBTree@Vutf8string@efd@@VEntityID@egf@@V?$CElementTraits@Vutf8string@efd@@@ATL@@V?$CElementTraits@VEntityID@egf@@@6@@ATL@@QEAAXXZ
 1414797f0	140b01630	0	2	?RemovePostOrder@?$CRBTree@Vutf8string@efd@@VEntityID@egf@@V?$CElementTraits@Vutf8string@efd@@@ATL@@V?$CElementTraits@VEntityID@egf@@@6@@ATL@@AEAAXPEAVCNode@12@@Z
 141479a60	140b016c0	0	1	?_Buynode0@?$_List_alloc@U?$_List_base_types@Vutf8string@efd@@V?$CustomAllocator@Vutf8string@efd@@@2@@std@@@std@@QEAAPEAU?$_List_node@Vutf8string@efd@@PEAX@2@PEAU32@0@Z
-14147bb30	140b0b210	0	1	?AddStream@CMesh@@QEAAXAEBVNiFixedString@@IW4Format@NiDataStreamElement@@IEW4Usage@NiDataStream@@PEBX_N@Z
-14147bcc0	140b0b4b0	0	12	?GetDataStream@CMesh@@QEAAPEAVNiDataStream@@AEBVNiFixedString@@I@Z
 14147dae0	140b0ca30	0	2	?CompactChildren@@YAXPEAVNiNode@@_N@Z
 14147dd70	140b0cbe0	0	3	?_Erase@?$_Tree@V?$_Tmap_traits@VEntityID@egf@@UUnk_MeshInstanceEntry@@U?$less@VEntityID@egf@@@std@@V?$allocator@U?$pair@$$CBVEntityID@egf@@UUnk_MeshInstanceEntry@@@std@@@5@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBVEntityID@egf@@UUnk_MeshInstanceEntry@@@std@@PEAX@2@@Z
 14147f570	140b0dd30	0	1	?CreateResources@CMeshUVPicker@@QEAA_NXZ
@@ -1999,7 +1967,6 @@
 141533910	140b5cd40	0	2	?Find@?$CRBTree@UUnk_MyPCPortalKey@@V?$MS2Ptr@VUnk_MyPCPortalLock@@@@V?$CElementTraits@UUnk_MyPCPortalKey@@@ATL@@V?$CElementTraits@V?$MS2Ptr@VUnk_MyPCPortalLock@@@@@4@@ATL@@IEBAPEAVCNode@12@AEBUUnk_MyPCPortalKey@@@Z
 1415352f0	140b5cef0	0	1	?RBDelete@?$CRBTree@UUnk_MyPCPortalKey@@V?$MS2Ptr@VUnk_MyPCPortalLock@@@@V?$CElementTraits@UUnk_MyPCPortalKey@@@ATL@@V?$CElementTraits@V?$MS2Ptr@VUnk_MyPCPortalLock@@@@@4@@ATL@@AEAA_NPEAVCNode@12@@Z
 14153a250	140b60520	0	2	?SendTimeSyncRequest@CNetworkService@@QEAAXXZ
-14153fb70	140b64a40	0	2	?Reset@Unk_NetworkLatency@@QEAAXXZ
 141551ae0	140b6d5d0	0	2	?ClearNifCache@CNifLoadingService@@QEAAXXZ
 141551db0	140b6d8a0	0	1	?IsCached@CNifLoadingService@@QEAA_NV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 1415527a0	140b6dfc0	0	2	?FindCachedNif@CNifLoadingService@@QEAA?AV?$SmartPointer@VCCachedNif@@@efd@@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HPEA_N@Z
@@ -2056,11 +2023,8 @@
 14167b0a0	140bb75e0	0	1	??$_Insert_at@AEAU?$pair@$$CBHV?$map@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@@std@@@std@@PEAU?$_Tree_node@U?$pair@$$CBHV?$map@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@@std@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@HV?$map@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$map@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@@std@@@std@@@2@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBHV?$map@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@@std@@@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBHV?$map@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@@std@@@std@@PEAX@1@AEAU?$pair@$$CBHV?$map@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@@std@@@1@1@Z
 141680d00	140bb83e0	0	2	?_Erase@?$_Tree@V?$_Tmap_traits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@PEAX@2@@Z
 141680da0	140bb8440	0	4	?_Erase@?$_Tree@V?$_Tmap_traits@HV?$map@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$map@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@@std@@@std@@@2@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBHV?$map@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@U?$less@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@V?$allocator@U?$pair@$$CBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$vector@IV?$allocator@I@std@@@std@@@std@@@4@@std@@@std@@PEAX@2@@Z
-141682f80	140bb8730	0	1	?IsKeyDown@Unk_PCMove@@QEAA_NH@Z
 141683290	140bb8a00	0	1	?GetMoveDirection@Unk_PCMove@@QEAA?AVPoint3@efd@@XZ
-1416840c0	140bba000	0	6	?FUN_1416840c0@Unk_PCMove@@QEAA_NH@Z
 1416885c0	140bbb500	0	2	?clear@?$_Tree@V?$_Tmap_traits@HV?$vector@VCEffectDummy@@V?$allocator@VCEffectDummy@@@std@@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$vector@VCEffectDummy@@V?$allocator@VCEffectDummy@@@std@@@std@@@std@@@2@$0A@@std@@@std@@QEAAXXZ
-141689970	140bbc1f0	0	1	?GetEntityFromActor@CPhysXHelper@@QEAAPEAVEntity@egf@@PEAVNxActor@@@Z
 141689d00	140bbc590	0	1	?FUN_141689d00@CPhysXHelper@@QEAAXPEAVNxActor@@GPEBVNxGroupsMask@@@Z
 14168b120	140bbd6f0	0	1	?FUN_14168b120@ClosestHitReport@@QEAA_NPEAVNxActor@@0@Z
 14168bed0	14013c040	0	2	??$_Destroy_range@V?$CustomAllocator@Vutf8string@efd@@@efd@@@std@@YAXPEAVutf8string@efd@@0AEAV?$CustomAllocator@Vutf8string@efd@@@2@@Z
@@ -2079,7 +2043,6 @@
 1416a13b0	140bc9d00	0	1	??0GaussianBlurRenderStep@@QEAA@_KI@Z
 1416a1990	140bca140	0	1	??0HeatShimmerRenderStep@@QEAA@_KI@Z
 1416a1c50	140bca330	0	1	??0MonochromeRenderStep@@QEAA@_KI@Z
-1416a2880	140bcac90	0	10	??0PostProcessEffect@@QEAA@_KI@Z
 1416a2910	140bcad00	0	18	??1PostProcessEffect@@UEAA@XZ
 1416a2b50	140bcaf90	0	7	?vfunc_16@PostProcessEffect@@UEAAXXZ
 1416a2bb0	140bcb020	0	2	??0ReloadablePostProcess@@QEAA@_KAEBVNiFixedString@@EI@Z
@@ -2129,7 +2092,6 @@
 1417604f0	140c3ae40	0	2	?GetRechargeMaxCount@SkillSlot@@QEAAHXZ
 141761d90	140c3bfa0	0	14	?GetEffectiveSkillId@SkillSlot@@QEAAHXZ
 141768380	140c41530	0	7	?GetSkillSet@CSkillSystem@@QEAA?AV?$MS2Ptr@VCSkillSet@@@@XZ
-1417683d0	140c41550	0	1	?ApplySkillSet@CSkillSystem@@QEAAXXZ
 1417685c0	140c416d0	0	3	?SetRechargeUses@CSkillSystem@@QEAAXPEAVSkillData@@H@Z
 141768680	140c41880	0	4	?GetRechargeUses@CSkillSystem@@QEAAHV?$MS2Ptr@VSkillData@@@@@Z
 141768770	140c419e0	0	5	?GetRechargeRemainCount@CSkillSystem@@QEAAHV?$MS2Ptr@VSkillData@@@@@Z
@@ -2215,7 +2177,6 @@
 141813150	140c99190	0	2	?GetRankName@CStringTable@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z
 141813b80	140c99840	0	1	?FUN_141813b80@CDesc@CStringTable@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@4@@Z
 1418169c0	140c9c270	0	1	??0CStringCache@CStringTable@@QEAA@XZ
-141816f40	140449ca0	0	3	??1CStringCache@CStringTable@@UEAA@XZ
 14181d650	140c9ce90	0	1	??1CSwooshEffect@@UEAA@XZ
 14181f1d0	140c9e340	0	1	?UpdateTrail@CSwooshEffect@@QEAAXXZ
 1418213c0	140c9f060	0	1	?_Reallocate_exactly@?$vector@VPoint3@efd@@V?$CustomAllocator@VPoint3@efd@@@2@@std@@AEAAX_K@Z
@@ -2229,6 +2190,7 @@
 14184b170	140cb24f0	0	1	?SetMapTexture@TextureLayer@@QEAAXPEAX@Z
 141851630	140cb6fd0	0	1	?IsDirectory@@YAHV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 141852080	140cb7700	0	1	?FUN_141852080@@YAXPEAXPEAUUnk_CtrlValue@@@Z
+141852690	140cb7b60	0	3	?FUN_141852690@@YAXPEAXPEAUUnk_CtrlValue@@@Z
 141855a30	140cb9ed0	0	1	?OnUpdateValue@CSliderProp@@UEAAHXZ
 14185a190	140cbc990	0	1	?NewNode@?$CRBTree@UUnk_XBlockGuid@@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@UUnk_XBlockGuid@@@3@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@3@@ATL@@AEAAPEAVCNode@12@AEBUUnk_XBlockGuid@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@2@@Z
 14185a740	140cbce70	0	2	?RemoveAll@?$CRBTree@UUnk_XBlockGuid@@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@UUnk_XBlockGuid@@@3@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@3@@ATL@@QEAAXXZ
@@ -2238,7 +2200,6 @@
 14185b8e0	140cbde20	0	1	?FUN_14185b8e0@CTradeManagerEx@@QEAAX_JH@Z
 14185fcb0	140cc1d70	0	2	?Copy@?$CAtlArray@V?$SmartPointer@VTransitionData@@@efd@@V?$CElementTraits@V?$SmartPointer@VTransitionData@@@efd@@@ATL@@@ATL@@QEAAXAEBV12@@Z
 141863260	140cc5300	0	1	?RunNextCameraStep@CTriggerService@@QEAAXXZ
-141863a90	140cc5b00	0	1	?FUN_141863a90@CTriggerService@@QEAAXPEAVCInPacket@@_N@Z
 1418694d0	140cc6e40	0	1	??0CUgcCompress@@QEAA@XZ
 1418695a0	140cc6ed0	0	1	??1CUgcCompress@@QEAA@XZ
 141869c10	140cc7430	0	1	?GetOrgFile@CUgcCompress@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
@@ -2246,8 +2207,6 @@
 141869e90	140cc7580	0	1	?DoCompress@CUgcCompress@@QEAAHXZ
 14186a0b0	140cc7730	0	1	?DoDecompress@CUgcCompress@@QEAAHXZ
 14186a5b0	140cc7ac0	0	2	?ConvertTexture@CUgcImageConverter@@QEAAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H_N@Z
-14186af30	140cc7ed0	0	2	?Clear@CUgcImageConverter@@QEAAXXZ
-14186b930	140cc84a0	0	4	?Save@CUgcImageConverter@@QEAAHW4_D3DXIMAGE_FILEFORMAT@@@Z
 14186e3a0	140ccaab0	0	5	??0Unk_UgcFileResult@@QEAA@XZ
 14186f290	140ccb0a0	0	29	??1CUgcDownloadCtrl@@UEAA@XZ
 141872fb0	140cce6d0	0	1	??0CUgcDownloadShopBanner@@QEAA@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
@@ -2389,7 +2348,6 @@
 14197fac0	140d79d70	0	1	?_Umove@?$vector@U?$pair@_KV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@_KV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@std@@@2@@std@@AEAAPEAU?$pair@_KV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@PEAU32@00@Z
 14198b340	140d7a900	0	2	?UpdateScreenPosition@UIHouseMarkEntity@@QEAAXXZ
 14198c210	140d7b380	0	2	?SetIconType@UIHouseMarkEntity@@QEAAXH@Z
-14198c370	140d7b620	0	1	?SetWaitingProgress@UIHouseMarkEntity@@QEAAXH@Z
 14198c5a0	140d7b800	0	2	?FUN_14198c5a0@UIHouseMarkEntity@@QEAAXXZ
 14198cc20	140d7c160	0	1	?CreateEntity@UIHouseMark@@QEAAXV?$MS2Ptr@VUIHouseMarkEntity@@@@@Z
 141992580	140d7d6c0	0	6	?FUN_141992580@Entity@UIHpBar@@QEAAHXZ
@@ -2449,7 +2407,7 @@
 1419f32f0	140dbd5c0	0	3	?UnloadRenderTarget@UIMainPlayerInfo@@QEAAXXZ
 1419f3420	140dbd6c0	0	2	?GetPlayerNameWithTitles@UIMainPlayerInfo@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
 1419f36c0	140dbd870	0	2	?OnNextPage@UIMainPlayerInfo@@QEAA_NXZ
-1419f3990	140dbd8f0	0	1	?CreateEffectManager@@YA?AV?$MS2Ptr@VASEffectManager@@@@HAEBVValue@GFx@Scaleform@@@Z
+1419f3a40	140dbd8f0	0	1	?GetEffectManager@Unk_MpScript@@QEAA?AV?$MS2Ptr@VASEffectManager@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 1419f82b0	140dc0c60	0	3	?UpdateErrorMessage@UIMessageBox@@QEAAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 1419fde80	140dc66c0	0	1	?HandleUseBindFuncItemButton@UIMessageBox@@QEAAHH@Z
 1419fe110	140dc68b0	0	1	?HandleUseBindGemEquipItemButton@UIMessageBox@@QEAAHH@Z
@@ -2487,7 +2445,6 @@
 141a32640	140de3b50	0	2	?HasNpcMinimapInfo@UIMinimapEntity@@QEAA_NPEAVCNpcData@@@Z
 141a32d30	140de4070	0	2	??0UIMinimapEntityProxy@@QEAA@AEBH0@Z
 141a34810	140de5e80	0	2	??0UIMinimapEntityTaxi@@QEAA@AEBVPoint3@efd@@@Z
-141a3a9a0	140deb3c0	0	1	?UpdateReturn@UIMinimapDialog@@QEAAX_N@Z
 141a3abd0	140deb4f0	0	5	?OnTabKeyUp@UIMinimapDialog@@QEAAXXZ
 141a3ef80	140df0530	0	1	?BuildTriggers@UIMinimapDialog@@QEAAXXZ
 141a3f1c0	140df06c0	0	1	?BuildMapObjects@UIMinimapDialog@@QEAAXXZ
@@ -2597,7 +2554,6 @@
 141b3e370	140e85e50	0	2	?ReleaseAvatars@UIUGCItemEditDialog@@QEAAXXZ
 141b40220	140e87840	0	2	?ClearDesign@UIUGCItemEditDialog@@QEAAXXZ
 141b40b00	140e88050	0	6	?BuildImageFiles@UIUGCItemEditDialog@@QEAAXH@Z
-141b41a20	140e89010	0	1	?RequestCapture@UIUGCItemEditDialog@@QEAAXXZ
 141b428d0	140e89bd0	0	2	?SaveScreenshot@UIUGCItemEditDialog@@QEAAXH@Z
 141b430b0	140e8a120	0	2	?GetMakeCount@UIUGCItemEditDialog@@QEAAHXZ
 141b43140	140e8a190	0	4	?GetItemName@UIUGCItemEditDialog@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
@@ -2665,8 +2621,7 @@
 1422c4220	1412d48b0	0	1	??1?$CAtlArray@V?$Ptr@VASEventHandlerCtx@@@Scaleform@@V?$CElementTraits@V?$Ptr@VASEventHandlerCtx@@@Scaleform@@@ATL@@@ATL@@QEAA@XZ
 1422c4960	1412d5270	0	2	?RemoveAll@?$CAtlArray@V?$Ptr@VASEventHandlerCtx@@@Scaleform@@V?$CElementTraits@V?$Ptr@VASEventHandlerCtx@@@Scaleform@@@ATL@@@ATL@@QEAAXXZ
 1422c4da0	1412d57e0	0	1	?GetTextW@ASTextField@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
-1422c6100	1412d5ce0	0	2	??0ASTooltipManager@@QEAA@VValue@GFx@Scaleform@@H@Z
-1422c6b70	1412d63f0	0	1	?RemoveChild@ASDisplayObjectContainer@@QEAA?AVValue@GFx@Scaleform@@V234@@Z
+1422c6240	1412d5ce0	0	2	?GetTooltipManager@@YA?AV?$MS2Ptr@VASTooltipManager@@@@H@Z
 1422c8a40	1412d86a0	0	2	?FUN_1422c8a40@BindData@NotifyContext@@QEAAXXZ
 1422c8b50	1412d7f70	0	2	?ClearBinding@BindData@NotifyContext@@QEAAXXZ
 1422cbae0	1412d8c50	0	2	?RemovePostOrder@?$CRBTree@V?$SmartPointer@VBindData@NotifyContext@@@efd@@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@V?$SmartPointer@VBindData@NotifyContext@@@efd@@@4@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@4@@ATL@@AEAAXPEAVCNode@12@@Z
@@ -2679,11 +2634,9 @@
 1422d8880	1412e1510	0	2	?SetAt@?$CAtlMap@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAU__POSITION@@V?$CStringElementTraitsI@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CDefaultCharTraits@D@2@@2@V?$CElementTraits@PEAU__POSITION@@@2@@ATL@@QEAAPEAU__POSITION@@PEBDAEBQEAU3@@Z
 1422d8f00	1412dc1c0	0	2	?SetClipboardText@GFxMovieEventHandler@@QEAAXV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 1422db790	1412e24f0	0	1	?GetSwfFileName@UISwfEntity@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
-1422de540	1412e27f0	0	3	?get@?$MS2Ptr@VASDataProvider@@@@QEBAPEAVASDataProvider@@XZ
 1422e32b0	1412e5360	0	1	?GetButtonAt@ASButtonBar@@QEAA?AV?$MS2Ptr@VASButton@@@@H@Z
 1422e3a00	1412e58d0	0	1	?RemoveItemAt@ASButtonBar@@QEAAXH@Z
 1422e54a0	1412e48c0	0	1	?BindContentLoaderInfo@ASLoader@@QEAAXXZ
-1422e65a0	1412e6c20	0	1	?FUN_1422e65a0@UIAlignWidget@@QEAAHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
 1422eb2f0	1412e96f0	0	1	?FUN_1422eb2f0@GFxFileOpener@@QEAAPEAVFile@Scaleform@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HH@Z
 1422ebe90	1412e9910	0	2	?ReleaseConfigAndStrings@NiGFxLocalizeManager@@QEAAXXZ
 1422ed7a0	1412eb1d0	0	1	?Token@Protocol@GFxImageLoader@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV34@V34@@Z
@@ -3630,3 +3583,22 @@
 14096c7a0	140502d70	0	5	?PlayKeepEffect@AdditionalCli@@QEAAXXZ
 1409b37e0	140521140	0	2	?IsBuffType@ASEffect@@QEAA_NXZ
 140d758c0	140732150	0	1	?IsOpen@Unk_MidiDevice@@QEBA_NXZ
+140ae8ec0	1405b3390	0	1	??0CBossTargetCameraData@@QEAA@AEBVCMapCameraData@@@Z
+1413d7160	140aa7ef0	0	1	?FUN_1413d7160@HardwareInstancingService@@QEAA?AVUnk_InstanceIdList@@PEAVEntity@egf@@@Z
+140a9b420	14058ee60	0	1	??0ChromaLinkEffect@ChromaSDK@@QEAA@XZ
+140d75850	140732110	0	1	?Close@Unk_MidiDevice@@QEAAIXZ
+140d75890	140732130	0	4	?SendShort@Unk_MidiDevice@@QEAAXI@Z
+140b14d80	1405cc490	0	30	?GetClub@CClubClientManager@@QEAA?AV?$MS2Ptr@VCClubCli@@@@_J@Z
+140b2d680	14078fe50	0	1	??0CGameRankingData@@QEAA@XZ
+1422e65a0	1412e6c20	0	1	?FUN_1422e65a0@UIAlignWidget@@QEAAHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
+140a96f60	14058dae0	0	1	?SetSp@ChromaEffectPlaying@ChromaSDK@@QEAAXII@Z
+140a96f90	14058daf0	0	1	?StartCooldown@ChromaEffectPlaying@ChromaSDK@@QEAAXHH_JM@Z
+140a97000	14058db50	0	1	?ResetCooldown@ChromaEffectPlaying@ChromaSDK@@QEAAXH@Z
+140a97160	14058dc70	0	1	?ResetKeys@ChromaEffectPlaying@ChromaSDK@@QEAAXXZ
+140d75430	140731e60	0	3	??1CMidiMessage@@UEAA@XZ
+140d75640	140731fd0	0	2	?AllNotesOff@CMidiMessage@@QEAAXI@Z
+140d75670	140731fe0	0	2	?ResetControllers@CMidiMessage@@QEAAXI@Z
+140c7fd70	1406a72b0	0	2	?FUN_140c7fd70@@YAHPEAUUnk_SeedCbc@@HPEBIPEBX@Z
+140195f50	1401d8020	0	1	?GetAbilityIds@CAdventureLevelTable@@QEAAAEAV?$vector@IV?$allocator@I@std@@@std@@XZ
+140771ad0	14043c470	0	1	?GetItems@RewardContentsTable@@QEAAXIGAEAV?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@@Z
+141084740	140900130	0	4	?BuildLines@CCylinderCollision@@QEAAXPEAVNiMesh@@PEAVVector3@@I@Z

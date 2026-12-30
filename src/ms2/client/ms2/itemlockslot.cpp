@@ -12,6 +12,14 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\itemlockslot.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "itemlockslot.h"
+
+#ifdef MS2_GMS2
+#if MS2_GMS2_PART == 1   // the bag was a file of its own
+#include "ms2/client/ms2/itemlockslotbag_gms2.h"
+#else
+class ItemLockSlotBag;
+#endif
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/citem.h"
 #include "ms2/placeholder/astooltip.h"
@@ -52,13 +60,25 @@ public:
 
 ItemLockSlotBag* FUN_140d42380(NotifyContext::BindData* p);
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(ItemLockSlot);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 0
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(ItemLockSlot);
+#endif
+#endif  // !MS2_GMS2
 
 // Header-defined statics (same in every obj that includes the shared item header).
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/gfxui/notifyhandler.h"   // C3: Unk_NotifyContext::FUN_1422c8e90/f10/f70
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(ItemLockSlotBag);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 1
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(ItemLockSlotBag);
+#endif
+#endif  // !MS2_GMS2
 
 static CString s_sortNames2[] = {"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
 static CString s_skill2("skill");

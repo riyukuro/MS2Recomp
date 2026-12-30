@@ -193,6 +193,13 @@ public:
     ATL::CAtlArray<Unk_MyPCKeyId> m_240;                              // +0x240
     ATL::CAtlMap<int, SettingList> m_settings;              // +0x260 category -> settings
 };
+
+#ifdef MS2_GMS2
+inline int CKeyTable::FUN_140a700b0()
+{
+    return m_nQuickSlotPage;
+}
+#endif  // MS2_GMS2
 MS2_CHECK_SIZE(CKeyTable, 0x2a8);
 MS2_CHECK_SIZE(CKeyTable::stKeyData, 0x38);
 MS2_CHECK_OFFSET(CKeyTable, m_18, 0x18);

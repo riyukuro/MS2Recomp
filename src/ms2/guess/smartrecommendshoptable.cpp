@@ -106,7 +106,11 @@ MS2Ptr<CRecommendItem> CSmartRecommendShopTable::FUN_140815890(int nCode)
     {
         if (FUN_1401d1320(m_spData.operator->()) != 0)
         {
+#ifndef MS2_GMS2
             if (FUN_140815ac0(CString(*m_spData->GetPath())) == 0)
+#else   // MS2_GMS2
+            if (FUN_140815ac0(m_spData->GetPath()) == 0)
+#endif  // !MS2_GMS2
                 return MS2Ptr<CRecommendItem>(0);
         }
         MS2Ptr<CRecommendItem> spItem(0);

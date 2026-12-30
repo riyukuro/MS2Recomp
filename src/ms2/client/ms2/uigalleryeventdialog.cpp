@@ -31,6 +31,10 @@ static CString s_sortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create"
 static CString s_jobCode = "jobCode";
 static CString s_sortValue = "sortValue";
 static CString s_tabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 static UICommon::CMyPCKeyInputController s_keyInputController;
 
 class AScript;
@@ -279,9 +283,9 @@ void UIGalleryEventDialog::FUN_140c17200(unsigned int type, Unk_GalleryPacket* p
     }
     case 9: {
         auto context = ((CGameRule*)GetGameRule())->GetGallery();
-        if (context == 0) return;
+        if (context == 0) return /*GMS2 break*/;
         UIRewardNotify* dialog = FindRewardNotify(20061);
-        if (!dialog) return;
+        if (!dialog) return /*GMS2 break*/;
         int count = reinterpret_cast<Unk_GalleryInput*>(&packet->stream)->vfunc_3();
         for (int i = 0; i < count; ++i) {
             int id = reinterpret_cast<Unk_GalleryInput*>(&packet->stream)->vfunc_3();
@@ -289,7 +293,7 @@ void UIGalleryEventDialog::FUN_140c17200(unsigned int type, Unk_GalleryPacket* p
             dialog->FUN_141abf6e0(id, amount);
         }
         FUN_140c17d20(context);
-        return;
+        return /*GMS2 break*/;
     }
     }
 }

@@ -84,6 +84,16 @@ bool IsUnlightable(NiRenderObject* pObject);
 bool FUN_141567260(class NiAVObject*);   // C3: was FUN_141567260
 float FUN_14059d930(float f);                               // fabsf
 float GetDistance2D(NiPoint3 kA, NiPoint3 kB);       // horizontal distance
+
+#ifdef MS2_GMS2
+// The image expands the distance here.
+static __forceinline float Distance2DHere(NiPoint3 kA, NiPoint3 kB)
+{
+    kA.z = 0.0f;
+    kB.z = 0.0f;
+    return (kA - kB).Length();
+}
+#endif  // MS2_GMS2
 bool FUN_1409a5850(class NiFixedString&, bool const*, unsigned int);   // C3: was FUN_1409a5850
 
 void FUN_14150cc30(MS2ShimmerSortProcessor* pProcessor, NiAVObject* pkObject);
@@ -119,7 +129,7 @@ void MS2ShimmerSortProcessor::PreRenderProcessList(const NiVisibleArray* pkInput
             float fDz = FUN_14059d930(kPlayerPos.z - kPos.z);
             if (fDz < *((Common::Constants::Value<float>*)(void*)((char*)((struct Unk_ShSettings*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())) + 0xce28 /*GMS2 0xd018*/))->Get() * DAT_1439f8010)
             {
-                float fDist = GetDistance2D(kPlayerPos, kPos);
+                float fDist = GetDistance2D /*GMS2 Distance2DHere*/(kPlayerPos, kPos);
                 if (fDist < *((Common::Constants::Value<float>*)(void*)((char*)((struct Unk_ShSettings*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance())) + 0xcdd0 /*GMS2 0xcfc0*/))->Get() * DAT_1439f8010)
                     bNear = 1;
             }

@@ -190,8 +190,8 @@ void FUN_140710590(COutPacket& kPacket);                            // sends the
 // These stand in the same original file as the manager (guideentity_1.cpp holds the bodies here), so the calls are expanded.
 inline void GuideTriggerEventGroup::AddValue(int nValue) { m_values.insert(nValue); }
 inline void GuideTriggerEventGroup::AddSubValue(int nValue) { m_subValues.insert(nValue); }
-inline bool GuideTriggerEventGroup::HasValue(int nValue) { return m_values.find(nValue) != m_values.end(); }
-inline bool GuideTriggerEventGroup::HasSubValue(int nValue) { return m_subValues.find(nValue) != m_subValues.end(); }
+inline bool GuideTriggerEventGroup::HasValue(int nValue) { return !(m_values.find(nValue) == m_values.end()); }
+inline bool GuideTriggerEventGroup::HasSubValue(int nValue) { return !(m_subValues.find(nValue) == m_subValues.end()); }
 inline bool GuideTriggerEventGroup::HasValueInRange(Unk_GameEventIntRange* pRange)
 {
     for (std::set<int>::iterator it = m_values.begin(), itEnd = m_values.end(); it != itEnd; it++)
@@ -769,7 +769,7 @@ void CGuideManager::TestEntity(int nMode, int nId)
         FUN_1412751b0(StringFormat(L"[Guide] CancelCondition Test Fail Step({0})", strText), 0x14);
     }
 #else   // MS2_GMS2
-    FUN_1412751b0(StringFormat(L"[Guide] Condition Test Fail Step({0})", (int)(nFailed + 1)), 0xe);
+    FUN_1412751b0(StringFormat(L"[Guide] Condition Test Fail Step({0})", nFailed + 1), 0xe);
 #endif  // !MS2_GMS2
 }
 
@@ -816,10 +816,11 @@ void CGuideManager::ShowEntityState(int nId)
     else
     {
         MS2Ptr<CGuideEntity> spEntity = FindEntity(nId);
+#ifndef MS2_GMS2
         if (spEntity == 0)
         {
             CStringW strMessage(L"[Guide] Not Found Guide!!");
-            FUN_1412751b0(strMessage, 0x14 /*GMS2 0xe*/);
+            FUN_1412751b0(strMessage, 0x14);
             return;
         }
         CStringW strState(L"Unknown");
@@ -830,7 +831,26 @@ void CGuideManager::ShowEntityState(int nId)
         else if (spEntity->m_nState == 2)
             strState = L"Open";
         CStringW strCleared(IsCleared(spEntity->m_nId) ? L"O" : L"X");
-        FUN_1412751b0(StringFormat(L"[Guide] {0}:{1} State({2}) isClear({3})", *reinterpret_cast<unsigned*>(&nId), spEntity->m_strDesc, strState, strCleared), 0x14 /*GMS2 0xe*/);
+        FUN_1412751b0(StringFormat(L"[Guide] {0}:{1} State({2}) isClear({3})", *reinterpret_cast<unsigned*>(&nId), spEntity->m_strDesc, strState, strCleared), 0x14);
+#else   // MS2_GMS2
+        if (spEntity == 0)
+        {
+            CStringW strMessage(L"[Guide] Not Found Guide!!");
+            FUN_1412751b0(strMessage, 0xe);
+        }
+        else
+        {
+            CStringW strState(L"Unknown");
+            if (spEntity->m_nState == 0)
+                strState = L"Init";
+            else if (spEntity->m_nState == 1)
+                strState = L"Opening";
+            else if (spEntity->m_nState == 2)
+                strState = L"Open";
+            CStringW strCleared(IsCleared(spEntity->m_nId) ? L"O" : L"X");
+            FUN_1412751b0(StringFormat(L"[Guide] {0}:{1} State({2}) isClear({3})", *reinterpret_cast<unsigned*>(&nId), spEntity->m_strDesc, strState, strCleared), 0xe);
+        }
+#endif  // !MS2_GMS2
     }
 }
 

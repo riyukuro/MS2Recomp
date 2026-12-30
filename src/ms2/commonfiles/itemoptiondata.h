@@ -181,10 +181,16 @@ class Unk_ItemOptionPicker
 public:
     struct Entry
     {
+#ifndef MS2_GMS2
         Entry() : weight(0), index(0) {}
+#else   // MS2_GMS2
+        Entry() : weight(0) {}
+#endif  // !MS2_GMS2
         T value;
         unsigned weight;
+#ifndef MS2_GMS2
         int index;                                  // insertion order
+#endif  // !MS2_GMS2
     };
 
     Unk_ItemOptionPicker() : m_total(0) {}
@@ -196,7 +202,9 @@ public:
         Entry entry;
         entry.value = value;
         entry.weight = weight;
+#ifndef MS2_GMS2
         entry.index = (int)m_entries.size();
+#endif  // !MS2_GMS2
         m_entries.insert(std::make_pair(m_total, entry));
     }
     bool Pick(Entry& out) const

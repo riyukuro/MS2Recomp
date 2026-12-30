@@ -85,10 +85,10 @@
     case 0x9a: str = FUN_14028dfa0(CStringW(L$1418ca7a0$), fValue); break;
     case 0x9b: str = FUN_14028dfa0(CStringW(L$1418ca800$), fValue); break;
     case 0x9c: str = FUN_14028dfa0(CStringW(L$1418ca860$), fValue); break;
-    case 0x9d: str = GetStringCommonByKey(CStringW(L$1418ca8b0$)); break;
-    case 0x9e: str = GetStringCommonByKey(CStringW(L$1418ca900$)); break;
-    case 0x9f: str = GetStringCommonByKey(CStringW(L$1418ca950$)); break;
-    case 0xa0: str = GetStringCommonByKey(CStringW(L$1418ca9a0$)); break;
+    case 0x9d: str = GetStringCommonByKey(L$1418ca8b0$); break;
+    case 0x9e: str = GetStringCommonByKey(L$1418ca900$); break;
+    case 0x9f: str = GetStringCommonByKey(L$1418ca950$); break;
+    case 0xa0: str = GetStringCommonByKey(L$1418ca9a0$); break;
     case 0xa3: str = FUN_14028dfa0(CStringW(L$1418ca9f0$), fValue); break;
     case 0xa4: str = FUN_14028dfa0(CStringW(L$1418caa50$), fValue); break;
     case 0xa5: str = FUN_14028dfa0(CStringW(L$1418caaa0$), fValue); break;

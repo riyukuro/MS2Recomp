@@ -125,9 +125,9 @@ public:
         CStringW m_strQuestTag;
         RewardItem m_rewardByFeeding;
         RewardItem m_reward;
-        ATL::CAtlMap<short, unsigned __int64> m_requiredGrowth;
-        ATL::CAtlMap<short, int> m_pluralNpcIds;
-        ATL::CAtlMap<short, RewardItem> m_rewardByGrowth;
+        ATL::CAtlMap<short /*GMS2 unsigned short*/, unsigned __int64> m_requiredGrowth;
+        ATL::CAtlMap<short /*GMS2 unsigned short*/, int> m_pluralNpcIds;
+        ATL::CAtlMap<short /*GMS2 unsigned short*/, RewardItem> m_rewardByGrowth;
     };
 
     // The <pvp> element. 8 bytes.

@@ -333,11 +333,17 @@ int UINameTag::Entity::vfunc_8(int n)
 {
     if (GetNameTagMode() == 0)
         return 1;
+#ifndef MS2_GMS2
     {
         PCBase* pPlayer = ((PCBase*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
         if (pPlayer == 0)
             return 1;
     }
+#else   // MS2_GMS2
+    MyPC* pMe = (MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer();
+    if (pMe == 0)
+        return 1;
+#endif  // !MS2_GMS2
     PCBase* pActor = FUN_140f49330();
     if (pActor == 0)
         return 1;
@@ -351,7 +357,6 @@ int UINameTag::Entity::vfunc_8(int n)
     // On a survival field the name options do not count: the own squad is shown unless hidden, all others only when not hostile.
     if (s_nHideUpperHpBar != 0)
     {
-        MyPC* pMe = (MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer();
         if (Ridee* pMount = pActor->GetRidee())
         {
             MS2SvrPtr<CRideeData> spData = pMount->GetData();
@@ -578,8 +583,8 @@ void UINameTag::Entity::FUN_141a5ff60()
                     if (((class PC*)(class PC*)(pPc))->FUN_141661e40(&nGrade, &nRank) != 0)
                     {
                         obj.FUN_1409c0dc0("symbol", "enchant");
-                        obj.SetIntMember /*GMS2 obj.PutInt*/("grade", nGrade);
-                        obj.FUN_1409adc90("rank", nRank);
+                        obj.SetIntMember("grade", nGrade);
+                        obj.FUN_1409adc90 /*GMS2 obj.PutInt*/("rank", nRank);
                     }
                 }
                 else if (((class PCBase*)(class PC*)(pPc))->FUN_141661e20() != 0)

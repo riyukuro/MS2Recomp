@@ -186,9 +186,11 @@ void MS2FragmentShader::Do_RenderMeshes(NiVisibleArray* pkVisibleArray)
                 unsigned int uiElementCount = pkStreamRef->GetCount(uiSubmesh);
                 unsigned int uiPrimitiveCount = pkMesh->GetPrimitiveCountFromElementCount(uiElementCount);
 
+#ifndef MS2_GMS2
                 int iInstancedPrimitiveCount = 0;
                 if (pkMesh->GetInstanced())
                     iInstancedPrimitiveCount = uiPrimitiveCount * NiInstancingUtilities::GetVisibleInstanceCount(pkMesh);
+#endif  // !MS2_GMS2
 
                 if (uiPrimitiveCount == 0)
                 {
@@ -206,16 +208,20 @@ void MS2FragmentShader::Do_RenderMeshes(NiVisibleArray* pkVisibleArray)
                 if (bIndexed)
                 {
                     uiNumVertices = pkMesh->GetVertexCount(uiSubmesh);
+#ifndef MS2_GMS2
                     Unk_RendererDrawStats::AddVertexCount(pkRenderer, uiNumVertices);
                     Unk_RendererDrawStats::AddPrimitiveCount(pkRenderer, iInstancedPrimitiveCount != 0 ? iInstancedPrimitiveCount : uiPrimitiveCount);
+#endif  // !MS2_GMS2
 
                     pkD3DDevice9->DrawIndexedPrimitive(eGeomType, 0, 0, uiNumVertices, kRegion.GetStartIndex(), uiPrimitiveCount);
                 }
                 else
                 {
                     uiNumVertices = kRegion.GetRange();
+#ifndef MS2_GMS2
                     Unk_RendererDrawStats::AddVertexCount(pkRenderer, uiNumVertices);
                     Unk_RendererDrawStats::AddPrimitiveCount(pkRenderer, iInstancedPrimitiveCount != 0 ? iInstancedPrimitiveCount : uiPrimitiveCount);
+#endif  // !MS2_GMS2
 
                     pkD3DDevice9->DrawPrimitive(eGeomType, 0, uiPrimitiveCount);
                 }

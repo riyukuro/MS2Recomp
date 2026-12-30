@@ -190,12 +190,12 @@ void ShowBlockNotice(const BlockPtr& rec, int action, u64 cb)
             title = GetStringCommon(0x43b);
             body = BlockFormat(0x43c, t1.GetYear(), t1.GetMonth(), t1.GetDay(), t1.GetHour(), t1.GetMinute(), t1.GetSecond(),
                             t2.GetYear(), t2.GetMonth(), t2.GetDay(), t2.GetHour(), t2.GetMinute(), t2.GetSecond(), *(CStringW*)&rec->m_30);
-        }
+        } /*GMS2 {*/
         MS2Ptr<CMsgBoxData> h = CreateMessageBox(0x10, CStringW(body), (void*)cb, CStringW(L""));
         if (h) {
             reinterpret_cast<CMsgBoxData*>(h.operator->())->SetTitle(title);
             FUN_140d73c60(MS2Ptr<CMsgBoxData>(h));
-        }
+        } /*GMS2 }*/
     }
         break;
     case 5:
@@ -212,12 +212,12 @@ void ShowBlockNotice(const BlockPtr& rec, int action, u64 cb)
             CStringW title, body;
             title = GetStringCommon(0x43d);
             body = BlockFormat(0x43e, t1.GetYear(), t1.GetMonth(), t1.GetDay(), t1.GetHour(), t1.GetMinute(), t1.GetSecond(),
-                            t2.GetYear(), t2.GetMonth(), t2.GetDay(), t2.GetHour(), t2.GetMinute(), t2.GetSecond(), *(CStringW*)&rec->m_30);
+                            t2.GetYear(), t2.GetMonth(), t2.GetDay(), t2.GetHour(), t2.GetMinute(), t2.GetSecond(), *(CStringW*)&rec->m_30); /*GMS2 {*/
             MS2Ptr<CMsgBoxData> h = CreateMessageBox(0x10, CStringW(body), (void*)cb, CStringW(L""));
             if (h) {
                 reinterpret_cast<CMsgBoxData*>(h.operator->())->SetTitle(title);
                 FUN_140d73c60(MS2Ptr<CMsgBoxData>(h));
-            }
+            } /*GMS2 }*/
         }
         break;
     default:

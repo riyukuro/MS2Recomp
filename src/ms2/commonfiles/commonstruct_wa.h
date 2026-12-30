@@ -169,6 +169,12 @@ public:
 MS2_CHECK_SIZE(DungeonRewardInfo, 0x40);
 MS2_CHECK_OFFSET(DungeonRewardInfo, m_items, 0x28);
 
+#ifdef MS2_GMS2
+#ifndef MS2_GMS2_SKIP_DungeonRewardInfo__dtor
+inline DungeonRewardInfo::~DungeonRewardInfo() {}
+#endif
+#endif  // MS2_GMS2
+
 class WeddingHallReservationFee : public CPtred {
 public:
     WeddingHallReservationFee();           // 0x14026e700

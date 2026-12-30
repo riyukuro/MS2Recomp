@@ -38,7 +38,9 @@ public:
     Unk_FieldPtr(int);                                      // m_p = NULL (0x140443900)
     Unk_FieldPtr(const Unk_FieldNewTag&);                   // fresh box (0x1404438d0)
     Unk_FieldPtr(const Unk_FieldPtr& o);                    // copy + AddRef (0x1406feb00)
+#ifndef MS2_GMS2
     Unk_FieldPtr(Unk_FieldPtr&& o);                         // move: steal the pointer (0x1406fead0)
+#endif  // !MS2_GMS2
     ~Unk_FieldPtr();                                        // 0x140446410
     Unk_FieldPtr& operator=(const Unk_FieldPtr& o);
     Unk_FieldPtr& operator=(const Unk_FieldNewTag&);        // 0x1406ffb10
@@ -62,37 +64,39 @@ private:
     T* m_p;
 };
 
-template <class T> Unk_FieldPtr<T>::Unk_FieldPtr() { m_p = 0; }
-template <class T> Unk_FieldPtr<T>::Unk_FieldPtr(int) { m_p = 0; }
-template <class T> Unk_FieldPtr<T>::Unk_FieldPtr(const Unk_FieldNewTag&) { m_p = 0; Make(); }
-template <class T> Unk_FieldPtr<T>::Unk_FieldPtr(const Unk_FieldPtr& o) { m_p = o.m_p; AddRef(); }
-template <class T> Unk_FieldPtr<T>::Unk_FieldPtr(Unk_FieldPtr&& o) { m_p = o.m_p; o.m_p = 0; }
-template <class T> Unk_FieldPtr<T>::~Unk_FieldPtr() { Release(); }
-template <class T> Unk_FieldPtr<T>& Unk_FieldPtr<T>::operator=(const Unk_FieldPtr& o)
+template <class T> Unk_FieldPtr /*GMS2 inline Unk_FieldPtr*/<T>::Unk_FieldPtr() { m_p = 0; }
+template <class T> Unk_FieldPtr /*GMS2 inline Unk_FieldPtr*/<T>::Unk_FieldPtr(int) { m_p = 0; }
+template <class T> Unk_FieldPtr /*GMS2 inline Unk_FieldPtr*/<T>::Unk_FieldPtr(const Unk_FieldNewTag&) { m_p = 0; Make(); }
+template <class T> Unk_FieldPtr /*GMS2 inline Unk_FieldPtr*/<T>::Unk_FieldPtr(const Unk_FieldPtr& o) { m_p = o.m_p; AddRef(); }
+#ifndef MS2_GMS2
+template <class T> Unk_FieldPtr /*GMS2 inline Unk_FieldPtr*/<T>::Unk_FieldPtr(Unk_FieldPtr&& o) { m_p = o.m_p; o.m_p = 0; }
+#endif  // !MS2_GMS2
+template <class T> Unk_FieldPtr /*GMS2 inline Unk_FieldPtr*/<T>::~Unk_FieldPtr() { Release(); }
+template <class T> Unk_FieldPtr /*GMS2 inline Unk_FieldPtr*/<T>& Unk_FieldPtr<T>::operator=(const Unk_FieldPtr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> Unk_FieldPtr<T>& Unk_FieldPtr<T>::operator=(const Unk_FieldNewTag&) { Make(); return *this; }
-template <class T> T* Unk_FieldPtr<T>::get() const { return m_p; }
-template <class T> T* Unk_FieldPtr<T>::operator->() const { return m_p; }
-template <class T> bool Unk_FieldPtr<T>::operator!() const { return m_p == 0 ? 1 : 0; }
-template <class T> bool Unk_FieldPtr<T>::operator==(T* p) const { return m_p == p; }
-template <class T> void Unk_FieldPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void Unk_FieldPtr<T>::Make() { Release(); m_p = Create(0); }
-template <class T> void Unk_FieldPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-template <class T> TPtredDummy<T>* Unk_FieldPtr<T>::Allocate(void*) { return new TPtredDummy<T>(); }
-template <class T> T* Unk_FieldPtr<T>::Value(TPtredDummy<T>* p) { return p == NULL ? NULL : &p->value; }
-template <class T> TPtredDummy<T>* Unk_FieldPtr<T>::Owner(T* p)
+template <class T> Unk_FieldPtr /*GMS2 inline Unk_FieldPtr*/<T>& Unk_FieldPtr<T>::operator=(const Unk_FieldNewTag&) { Make(); return *this; }
+template <class T> T /*GMS2 inline T*/* Unk_FieldPtr<T>::get() const { return m_p; }
+template <class T> T /*GMS2 inline T*/* Unk_FieldPtr<T>::operator->() const { return m_p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_FieldPtr<T>::operator!() const { return m_p == 0 ? 1 : 0; }
+template <class T> bool /*GMS2 inline bool*/ Unk_FieldPtr<T>::operator==(T* p) const { return m_p == p; }
+template <class T> void /*GMS2 inline void*/ Unk_FieldPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ Unk_FieldPtr<T>::Make() { Release(); m_p = Create(0); }
+template <class T> void /*GMS2 inline void*/ Unk_FieldPtr<T>::Release() { if (m_p) { ReleaseImpl(0 /*GMS2 m_p*/); m_p = 0; } }
+template <class T> TPtredDummy /*GMS2 inline TPtredDummy*/<T>* Unk_FieldPtr<T>::Allocate(void*) { return new TPtredDummy<T>(); }
+template <class T> T /*GMS2 inline T*/* Unk_FieldPtr<T>::Value(TPtredDummy<T>* p) { return p == NULL ? NULL : &p->value; }
+template <class T> TPtredDummy /*GMS2 inline TPtredDummy*/<T>* Unk_FieldPtr<T>::Owner(T* p)
 {
     return p == NULL ? NULL : reinterpret_cast<TPtredDummy<T>*>(reinterpret_cast<char*>(p) - offsetof(TPtredDummy<T>, value));
 }
-template <class T> void Unk_FieldPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
-template <class T> T* Unk_FieldPtr<T>::Create(void*) { return Value(static_cast<TPtredDummy<T>*>(InitRefCount(Allocate(0)))); }
-template <class T> void Unk_FieldPtr<T>::AddRefImpl(void*) const { Ref(Owner(m_p)); }
-template <class T> void Unk_FieldPtr<T>::ReleaseImpl(void*)
+template <class T> void /*GMS2 inline void*/ Unk_FieldPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
+template <class T> T /*GMS2 inline T*/* Unk_FieldPtr<T>::Create(void*) { return Value(static_cast<TPtredDummy<T>*>(InitRefCount(Allocate(0)))); }
+template <class T> void /*GMS2 inline void*/ Unk_FieldPtr<T>::AddRefImpl(void*) const { Ref(Owner(m_p)); }
+template <class T> void /*GMS2 inline void*/ Unk_FieldPtr<T>::ReleaseImpl(void*)
 {
     CPtred* owner = Owner(m_p);
     if (CPtred::ReleasePtred(owner) == 0) { Ref(owner); CPtred::DeletePtred(owner); }

@@ -22,6 +22,10 @@
 #include "ms2/placeholder/coutpacket.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/client/ms2/iteminfoslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/itemslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 #include "ms2/client/ms2/uiservice.h"  // C3: CUIService::OpenDialog

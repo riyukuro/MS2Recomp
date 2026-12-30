@@ -301,11 +301,10 @@ JobSkillPtr CJobClass::CreateSkill(unsigned short nLevel, int nSubJob, unsigned 
     int bLearned = 0;
     if (m_spData->GetLearnLevel(nSkillId, nLearnLevel))
     {
-        if (nLevel >= nLearnLevel)
-        {
-            if (nSubJob >= nNeedSubJob)
-                bLearned = 1;
-        }
+        if (nLevel < nLearnLevel || nSubJob < nNeedSubJob)
+            bLearned = 0;
+        else
+            bLearned = 1;
     }
     spSkill->m_bLearned = bLearned;
     spSkill->m_nLevel = 1;

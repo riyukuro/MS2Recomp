@@ -58,6 +58,7 @@
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/coutpacket.h"
+#include "ms2/placeholder/rotationrows_gms2.h"
 #endif  // MS2_GMS2
 class Unk_HsInfo : public CPtred { };
 #endif  // !MS2_GMS2
@@ -494,7 +495,8 @@ int Ridee::vfunc_10()
                 {
 
 #ifdef MS2_GMS2
-                    ((GameObjectController*)GetPhysicsBody())->GetHitReport()->SetEntityID(spEntity->GetEntityID());
+                    egf::EntityID kEntityId = spEntity->GetEntityID();
+                    ((GameObjectController*)GetPhysicsBody())->GetHitReport()->SetEntityID(kEntityId);
 #endif  // MS2_GMS2
                     ((class GameObjectController*)(class Unk_RideeBody*)(GetPhysicsBody()))->GetHitReport()->SetEntity((Unk_Entity*)spEntity.data());
                 }
@@ -897,7 +899,9 @@ __forceinline void Ridee::UpdateRunEffects(double fTime)
         }
         else if (m_pRider->FUN_141670a00(10) >= m_spData->m_basic.m_nRunXConsumeEp)
         {
-            if (((class Unk_RideeWorld*)WorldService::GetInstance())->GetFieldData()->m_nA4 != 0 || m_spData->m_basic.m_nRunXConsumeEp == 0)
+            int nCost = ((class Unk_RideeWorld*)WorldService::GetInstance())->GetFieldData()->m_nA4;
+            int bFree = m_spData->m_basic.m_nRunXConsumeEp == 0;
+            if (nCost != 0 || bFree != 0)
             {
                 if (FUN_141676b70() == 0)
                 {
@@ -941,8 +945,16 @@ __forceinline void Ridee::UpdateRunEffects(double fTime)
         Unk_EffectQuery kQuery;
         kQuery.m_nObject = 1;
         kQuery.SetActor(GetObjectId());
-        kQuery.m_strName = FUN_1416749c0() ? m_spData->m_basic.m_strReleaseXEffectRun : m_spData->m_basic.m_strReleaseXEffectIdle;
-        ((CEffectService*)TSingleton<CEffectService>::GetInstance())->InsertEffect(*(Unk_EffectTarget*)(NoticeMessage*)(&kQuery));
+        if (FUN_1416749c0())
+        {
+            kQuery.m_strName = m_spData->m_basic.m_strReleaseXEffectRun;
+            ((CEffectService*)TSingleton<CEffectService>::GetInstance())->InsertEffect(*(Unk_EffectTarget*)(NoticeMessage*)(&kQuery));
+        }
+        else
+        {
+            kQuery.m_strName = m_spData->m_basic.m_strReleaseXEffectIdle;
+            ((CEffectService*)TSingleton<CEffectService>::GetInstance())->InsertEffect(*(Unk_EffectTarget*)(NoticeMessage*)(&kQuery));
+        }
         FUN_141676b50(0);
     }
 
@@ -1070,15 +1082,15 @@ MS2_REPLACE_METHOD(0x1417065f0, Ridee, vfunc_114, 75, 0x2A3EE1C8);
 // @0x141706650
 void Ridee::FUN_141706650(bool bForce)
 {
-#ifndef MS2_GMS2
-#else   // MS2_GMS2
-    int bSink = 0;                                          // the argument is not read here
-#endif  // !MS2_GMS2
     if (!GetCurStateId())
         return;
     ((StatePcGuideObjectController*)&m_controller)->FUN_1417b76b0(reinterpret_cast<Unk_RideeClock*>(TSingleton<CMainSystem>::GetInstance())->GetLastGameTimeDelta());
     if (((StatePcGuideObjectController*)&m_controller)->IsRecordDue())
         m_controller.vfunc_0();
+#ifndef MS2_GMS2
+#else   // MS2_GMS2
+    int bSink = 0;                                          // the argument is not read here
+#endif  // !MS2_GMS2
     if (m_nDE0 == 0)
     {
         if (vfunc_18().z < ((class Unk_RideeWorld*)WorldService::GetInstance())->GetBoundsMin().z)
@@ -1097,8 +1109,13 @@ void Ridee::FUN_141706650(bool bForce)
 #endif  // !MS2_GMS2
         || FUN_14166ccb0()->vfunc_22(reinterpret_cast<MS2Ptr<StateSyncObject>&>(spCur)))
         bSend = true;
+#ifndef MS2_GMS2
     if (!bSend)
         return;
+#else   // MS2_GMS2
+    if (bSend)
+    {
+#endif  // !MS2_GMS2
 
 #ifndef MS2_GMS2
     m_bDF8 = false;
@@ -1174,7 +1191,7 @@ void Ridee::FUN_141706650(bool bForce)
     }
     ((StatePcGuideObjectController*)&m_controller)->FUN_1417b7670((Unk_GuideRecord*)spNew.get());
     if (bFlushAfter)
-        m_controller.vfunc_0();
+        m_controller.vfunc_0(); /*GMS2 }*/
 }
 
 // @0x141706fd0
@@ -1547,9 +1564,15 @@ void Ridee::FUN_1417083a0(PCBase* pRider, efd::SmartPointer<NiAVObject> spSeat, 
 
         efd::Point3 kAngles;
         efd::Point3 kSeatRot(spModel->m_vRotation.x, spModel->m_vRotation.y, spModel->m_vRotation.z);
+#ifndef MS2_GMS2
         NiMatrix3 kSeatMatrix;
         EulerToMatrix(kSeatRot, kSeatMatrix);
         kRotate = kRotate * kSeatMatrix;
+#else   // MS2_GMS2
+        RotationRows kSeatMatrix;
+        EulerToMatrix(kSeatRot, reinterpret_cast<NiMatrix3&>(kSeatMatrix));
+        kRotate = kRotate * reinterpret_cast<NiMatrix3&>(kSeatMatrix);
+#endif  // !MS2_GMS2
         FUN_140a0b1f0(kRotate, kAngles);
 
         NiPoint3 kX;

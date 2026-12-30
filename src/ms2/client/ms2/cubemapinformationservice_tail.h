@@ -157,7 +157,11 @@ typedef efd::map<int, Unk_CMISStdMapCube> Unk_CMISMapCubeGroups;                
 typedef efd::set<int> Unk_CMISIntSet;
 typedef efd::map<int, Unk_CMISIntSet> Unk_CMISMapColumns;                                  // fd8
 typedef efd::vector<egf::EntityPtr> Unk_CMISEntVec;
+#ifndef MS2_GMS2
 typedef efd::map<int, Unk_CMISEntVec> Unk_CMISMapEntVec;                                   // f1e8
+#else   // MS2_GMS2
+typedef efd::map<int, efd::vector<egf::EntityID> > Unk_CMISMapEntVec;                      // f1e8
+#endif  // !MS2_GMS2
 typedef efd::map<int, egf::EntityID> Unk_CMISMapEntityId;                                  // f108 f2c8 f2e0
 typedef efd::map<int, Unk_CMISCubeTimer> Unk_CMISMapCubeTimer;                             // f1f8
 typedef efd::map<int, Unk_CMISKindA> Unk_CMISMapKind;                                      // f298

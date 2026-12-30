@@ -75,6 +75,11 @@
 #include <NiRenderObject.h>
 #include <NiStudioShaderContext.h>
 
+#ifdef MS2_GMS2
+// The image calls the assignment from a C string in this file.
+// MS2_GMS2_LIB forceinline NiTNewInterface<NiFixedString>::Allocate
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees and data (bound to the exe by name) ----
 CLogString* GetLogString();                                                 // the game log, or 0
 void Unk_AdditionalLog(CLogString* pLog, int nLevel, int nCategory, const wchar_t* pszMessage);
@@ -137,15 +142,26 @@ inline bool Unk_RsGetShaderSource(NiString& kNifPath, NiString& kNodeName)
 class Unk_AeGraphicOption
 {
 public:
+#ifndef MS2_GMS2
     unsigned int GetHeight() const;         // width
     unsigned int GetWidth() const;         // height
+#else   // MS2_GMS2
+    unsigned int GetHeight() const { return m_uiWidth; }         // width
+    unsigned int GetWidth() const { return m_uiHeight; }         // height
+#endif  // !MS2_GMS2
 public:
     int m_n0;                    // +0x00
     int m_n4;                    // +0x04
     int m_nMode;                 // +0x08
     char m_pad0c[0x0a];          // +0x0c
     bool m_bVSync;               // +0x16
+#ifndef MS2_GMS2
     char m_pad17[0x15];          // +0x17
+#else   // MS2_GMS2
+    char m_pad17[0x0d];          // +0x17
+    unsigned int m_uiWidth;      // +0x24
+    unsigned int m_uiHeight;     // +0x28
+#endif  // !MS2_GMS2
     int m_nBufferFormat;         // +0x2c
 };
 MS2_CHECK_OFFSET(Unk_AeGraphicOption, m_nMode, 0x8);
@@ -179,6 +195,10 @@ public:
     bool FUN_141b91010(bool bFullscreen, int nWidth, int nHeight);
     // @0x1414f0610
     bool IsWindowHidden() const { return m_bHidden; }
+
+#ifdef MS2_GMS2
+    void FUN_1412642e0(bool b) { m_bHidden = b; }
+#endif  // MS2_GMS2
 public:
     char m_pad[0xd0];
     bool m_bHidden;                // +0xd0
@@ -189,7 +209,14 @@ void* FUN_140aadf80();   // C3: was FUN_140aadf80
 class Unk_GoDeviceInfo   // C3: gameoption.cpp's device info view
 {
 public:
+#ifndef MS2_GMS2
     CStringW GetAdapterName();                       // adapter description
+#else   // MS2_GMS2
+    CStringW GetAdapterName() { return m_strAdapterName; }   // adapter description
+private:
+    char m_pad[0x18];
+    CStringW m_strAdapterName;   // +0x18
+#endif  // !MS2_GMS2
 };
 // (C3: FUN_141245b20 = TSingleton<GPUManager>::GetInstance, gpumanager.h)
 class Unk_AvModeSvc* GetOptimizer();   // C3: was GetOptimizer
@@ -295,11 +322,13 @@ static void Unk_RsDeviceLostHook(bool bDeviceOk);
 // @0x1414ea3d0
 void CRenderCallback::Message(const char* pText)
 {
+#ifndef MS2_GMS2
     if (GetLogString() != 0) {
         CStringA text(pText);
         text.Trim();
         Unk_AdditionalLog(GetLogString(), 0xb, 0x13, FUN_14016a730(text, 0));
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1414EA3D0, CRenderCallback, Message, 184, 0x559ACDD4);
 

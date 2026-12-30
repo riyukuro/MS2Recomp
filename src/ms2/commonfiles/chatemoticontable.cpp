@@ -364,11 +364,15 @@ MS2_REPLACE_METHOD(0x1401E74C0, CChatEmoticonTable, GetEmoticonsByCommand, 231, 
 int CChatEmoticonTable::FUN_1401e75b0(unsigned int nGroupId)
 {
     ChatEmoticonCachedDataPtr spData = GetCachedData();
+#ifndef MS2_GMS2
     if (!spData)
         return 0;
     if (spData->m_byGroup.find(nGroupId) == spData->m_byGroup.end())
         return 0;
     return 1;
+#else   // MS2_GMS2
+    return spData && spData->m_byGroup.find(nGroupId) != spData->m_byGroup.end();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1401E75B0, CChatEmoticonTable, FUN_1401e75b0, 228, 0x9F2F41A5);
 

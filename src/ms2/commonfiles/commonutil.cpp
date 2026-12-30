@@ -948,7 +948,11 @@ CString FUN_14028db70()
 CString FUN_14028dbd0()
 {
     CString strBuild;
+#ifndef MS2_GMS2
     strBuild.Format("%s %s", "Apr 13 2022", "17:36:52");
+#else   // MS2_GMS2
+    strBuild.Format("%s %s", "Mar 16 2020", "19:18:23");
+#endif  // !MS2_GMS2
     return FUN_140188f50(strBuild, 0);
 }
 
@@ -1089,7 +1093,11 @@ int FUN_14028e280(CMsTime& kOut, const CString& strFormat, const CString& strTex
     int nHour = 0;
     int nMinute = 0;
     int nSecond = 0;
+#ifndef MS2_GMS2
     sscanf(CString(strText), (LPCSTR)CString(strFormat), &nYear, &nMonth, &nDay, &nHour, &nMinute, &nSecond);
+#else   // MS2_GMS2
+    sscanf_s(CString(strText), (LPCSTR)CString(strFormat), &nYear, &nMonth, &nDay, &nHour, &nMinute, &nSecond);
+#endif  // !MS2_GMS2
     if (!(nYear < 1900 || nMonth < 1 || nMonth > 12 || nDay < 1 || nDay > 31 || nHour < 0 || nHour > 23 || nMinute < 0
           || nMinute > 59 || nSecond < 0 || nSecond > 59))
     {
@@ -1152,19 +1160,13 @@ void NormalizePath(CString& strPath)
 // @gms 0x140245bd0 ?IsMoneyOrExpItem@@YAHI@Z
 int IsMoneyOrExpItem(unsigned nItemId)
 {
-    switch (nItemId)
-    {
-    case 90000001:
-    case 90000002:
-    case 90000003:
-    case 90000008:
-    case 90000009:
-    case 90000010:
-    case 90000019:
+    if (nItemId >= 90000001 && nItemId <= 90000003)
         return 1;
-    default:
-        return 0;
-    }
+    if (nItemId >= 90000008 && nItemId <= 90000010)
+        return 1;
+    if (nItemId == 90000019)
+        return 1;
+    return 0;
 }
 
 #endif  // !MS2_GMS2
@@ -1281,8 +1283,10 @@ TiXmlElement* FindEnvironmentElement(TiXmlDocument& doc, const CString& strPath)
     Unk_XmlNode* pRoot = ((class Unk_XmlNode*)(&doc))->FirstChild("ms2");
     if (pRoot == 0)
     {
-        Unk_AchieveLog<CString>(GetLogString(), 1, 0x13,
-            L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
+        CLogString* pLog = GetLogString();
+        if (pLog != 0)
+            Unk_AchieveLog<CString>(pLog, 1, 0x13,
+                L"xml \uD615\uC2DD\uC774 \uC798\uBABB \uB418\uC5C8\uC2B5\uB2C8\uB2E4[<ms2> {0}]", strPath);
         return 0;
     }
     TiXmlElement* pResult = 0;
@@ -1299,6 +1303,8 @@ TiXmlElement* FindEnvironmentElement(TiXmlDocument& doc, const CString& strPath)
             continue;
         pResult = TSingleton<CFeatureManager>::GetInstance()->SelectFeatureElement(pResult, (class TiXmlElement*)(pElem));
     }
+    if (pResult == 0)
+        return 0;
     return pResult;
 }
 #endif  // MS2_GMS2
@@ -1394,7 +1400,11 @@ CStringW FUN_14028efb0(efd::Point3 kPoint)
     return strOut;
 }
 
+#ifndef MS2_GMS2
 void ParseFloatList(const CStringW& strText, CAtlArray<float>& arrOut, const wchar_t* pszDelim);
+#else   // MS2_GMS2
+#include "ms2/commonfiles/parsefloatlist_gms2.h"
+#endif  // !MS2_GMS2
 
 // Parses "x,y,z"; anything else gives the zero vector.
 // @0x14028f060
@@ -1985,6 +1995,7 @@ float ParseFloat(const CStringW& strText)
     return (float)_wtof((const wchar_t*)strText);
 }
 
+#ifndef MS2_GMS2
 // Splits on the delimiter characters and appends each token as a float.
 // @0x1402928e0
 void ParseFloatList(const CStringW& strText, CAtlArray<float>& arrOut, const wchar_t* pszDelim)
@@ -1997,6 +2008,7 @@ void ParseFloatList(const CStringW& strText, CAtlArray<float>& arrOut, const wch
         strToken = strText.Tokenize(pszDelim, nStart);
     }
 }
+#endif  // !MS2_GMS2
 
 // Same, as ints.
 // @0x1402929a0
@@ -2642,9 +2654,9 @@ unsigned short gms2_GetOptionLevel(int nCount, int nIndex)
     }
     if ((unsigned)nCount > 3)
     {
-        if ((unsigned)(nCount - 3) > (unsigned)nIndex)
+        if ((unsigned)nCount - 3 > (unsigned)nIndex)
             return 10;
-        if (nCount - 3 == nIndex)
+        if ((unsigned)nCount - 3 == (unsigned)nIndex)
             return 15;
         if (nCount - 2 == nIndex)
             return 30;
@@ -2655,13 +2667,22 @@ unsigned short gms2_GetOptionLevel(int nCount, int nIndex)
 }
 
 // Only in the global client: place of an equipment slot name in the list, counted from 0; -1 for an unknown name.
+static const char* const s_aszSlots[] = {"HR", "FA", "FD", "LH", "RH", "CP", "MT", "CL", "PA", "GL", "SH", "FH", "EY", "EA", "PD", "RI", "BE", "ER"};
+
 // @gms 0x140245ae0 ?FindEquipSlotIndex@@YAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 int FindEquipSlotIndex(CString strSlot)
 {
-    static const char* const s_aszSlots[] = {"HR", "FA", "FD", "LH", "RH", "CP", "MT", "CL", "PA", "GL", "SH", "FH", "EY", "EA", "PD", "RI", "BE", "ER"};
     for (int i = 0; i < (int)_countof(s_aszSlots); i++)
         if (strSlot.Compare(s_aszSlots[i]) == 0)
             return i;
     return -1;
+}
+
+// @gms 0x140245b80 ?GetEquipSlotName@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
+CString GetEquipSlotName(int nSlot)
+{
+    if (nSlot >= 0 && nSlot < (int)_countof(s_aszSlots))
+        return s_aszSlots[nSlot];
+    return "";
 }
 #endif  // MS2_GMS2

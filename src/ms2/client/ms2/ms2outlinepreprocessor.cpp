@@ -239,8 +239,13 @@ void CollectOutlineTargets(OutlineMap& map)
     void* sc = ((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer();
     if (sc == 0) return;
     Unk_AeSceneIter wl((NiAVObject*)FUN_141b6efc0(reinterpret_cast<GameObject*>(sc)->GetEntity()));
+#ifndef MS2_GMS2
     while ((size_t)FUN_1414d3ff0(&wl) > 0) {
         NiAVObject* node = reinterpret_cast<Unk_OlpAtlList*>(&wl)->RemoveHead();
+#else   // MS2_GMS2
+    while (wl.m_list.GetCount() > 0) {
+        NiAVObject* node = wl.m_list.RemoveHead();
+#endif  // !MS2_GMS2
         if (node != 0) {
             void* c1 = ((void*)NiObject::DynamicCast(&NiStringExtraData::ms_RTTI, (class NiObject const*)(((void*)((class NiObjectNET*)(void*)(node))->GetExtraData(DAT_143ae51b8)))));
             if (c1 != 0) {
@@ -256,7 +261,11 @@ void CollectOutlineTargets(OutlineMap& map)
                 map.SetAt(node, node);
             void* c3 = ((void*)NiObject::DynamicCast(&NiNode::ms_RTTI, (class NiObject const*)(node)));
             if (c3 != 0)
+#ifndef MS2_GMS2
                 ((class Unk_NodeQueue*)(void*)(&wl))->AddChildren((class NiNode*)(c3));
+#else   // MS2_GMS2
+                wl.AddChildren((NiNode*)c3);
+#endif  // !MS2_GMS2
         }
     }
 }

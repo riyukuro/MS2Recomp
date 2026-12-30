@@ -28,6 +28,10 @@ public:
 };
 MS2_CHECK_SIZE(CPremiumProductLimitInfo, 0x80);
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlList<MS2Ptr<CUserLimitHistory>, ATL::CElementTraits<MS2Ptr<CUserLimitHistory> > >::AddTail/1
+#endif  // MS2_GMS2
+
 // @0x1402698d0
 CPremiumProductLimitInfo::CPremiumProductLimitInfo(int nProductId)
 {

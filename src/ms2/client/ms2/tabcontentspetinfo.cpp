@@ -80,6 +80,10 @@ static CString s_dropShadowDisable("dropShadowDisable");
 static CString s_iconPath("iconPath");
 static CString s_itemLevel("itemLevel");
 static CString s_itemPetRank("itemPetRank");
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/client/ms2/skilldatatablecli.h"
 #include "ms2/commonfiles/additionalactionadditional.h"   // C3: AdditionalLevelData
@@ -235,9 +239,26 @@ class Unk_ModelViewCamera   // uimodelview.h's camera preset (0x30), unit-local 
 { public:
     Unk_ModelViewCamera(); void ApplyRideeCamera();                                             // 0x140cb13b0
     NiPoint3 eye, target;
+#ifndef MS2_GMS2
     float f18, f1c, f20;
     int n24, n28, n2c;
+#else   // MS2_GMS2
+    float f18, f1c, f20, f24;
+    int n28, n2c;
+#endif  // !MS2_GMS2
 };
+
+#ifdef MS2_GMS2
+__forceinline Unk_ModelViewCamera::Unk_ModelViewCamera() : eye(NiPoint3::ZERO), target(NiPoint3::ZERO)
+{
+    f18 = 0.0f;
+    f1c = 0.0f;
+    f20 = 0.0f;
+    f24 = 0.0f;
+    n28 = 1;
+    n2c = 0;
+}
+#endif  // MS2_GMS2
 typedef Unk_ModelViewCamera Unk_PetBoxCameraData; MS2_CHECK_SIZE(Unk_ModelViewCamera, 0x30);
 class Unk_PetBoxActor
 {
@@ -273,6 +294,15 @@ template <> inline bool TPtr<Unk_UISwfEntity_25>::operator==(Unk_UISwfEntity_25*
 {
     return m_p == p;
 }
+
+#ifdef MS2_GMS2
+template <> __forceinline TPtr<Unk_UISwfEntity_25>::TPtr(const TPtr& o)
+{
+    if (o.m_p != 0)
+        ((Unk_TPtrPointee*)o.m_p)->AddRef();
+    m_p = o.m_p;
+}
+#endif  // MS2_GMS2
 
 // The Value setters the Invoke helpers use.
 void FUN_1422bcea0(Scaleform::GFx::Value* pValue, const wchar_t* psz);
@@ -934,7 +964,7 @@ void PetInfoSkill::FillSkillList(MS2Ptr<ASScrollingList> list)
         ASObj obj(2);
         obj.SetWStringMember("buffName", CStringW(strName));
         obj.SetWStringMember("buffTooltip", CStringW(strTip));
-        obj.SetStringMember(s_iconPath, CString(rec->m_ui.m_strIcon));
+        obj.SetStringMember(s_iconPath, CString(rec->m_ui /*GMS2 m_prop.m_ui*/.m_strIcon));
         list->AddItem(obj);
     }
 }

@@ -27,9 +27,15 @@ class Unk_AltStringMgr;
 
 // The CrashReporter_64.dll imports; the exe calls through the IAT slots (SetDumpFileName/SetFullDumpPath
 // as dllimport functions: the IAT-pointer form spills the converted CString argument through an extra slot).
+#ifndef MS2_GMS2
 extern "C" void (__cdecl* __imp_CrashReporter_Init)(const wchar_t*, int);
 extern "C" void (__cdecl* __imp_CrashReporter_RegisterCallback_BeforeDump)(void (__cdecl*)());
 extern "C" void (__cdecl* __imp_CrashReporter_RegisterCallback_AfterDump)(void (__cdecl*)());
+#else   // MS2_GMS2
+extern "C" __declspec(dllimport) void __cdecl CrashReporter_Init(const wchar_t*, int);
+extern "C" __declspec(dllimport) void __cdecl CrashReporter_RegisterCallback_BeforeDump(void (__cdecl*)());
+extern "C" __declspec(dllimport) void __cdecl CrashReporter_RegisterCallback_AfterDump(void (__cdecl*)());
+#endif  // !MS2_GMS2
 extern "C" __declspec(dllimport) void __cdecl CrashReporter_SetDumpFileName(const wchar_t*);
 extern "C" __declspec(dllimport) void __cdecl CrashReporter_SetFullDumpPath(const wchar_t*);
 
@@ -81,12 +87,17 @@ void CrashManagerCli::FUN_140a435a0()
     const wchar_t* apszProduct[9] = {L"ms2_kr",  L"ms2_krcenter", L"ms2_krlogin",   L"ms2_krgame",   L"ms2_dev",
                                      L"ms2_dev_64", L"ms2_devserver", L"ms2_devserver", L"ms2_devserver"};
     __imp_CrashReporter_Init(apszProduct[nPlatform], nReportMode);
-#else   // MS2_GMS2
-    __imp_CrashReporter_Init(gms2_g_142037830, 3);
-#endif  // !MS2_GMS2
     __imp_CrashReporter_RegisterCallback_BeforeDump(FUN_140a43b20);
+#else   // MS2_GMS2
+    CrashReporter_Init(gms2_g_142037830, 3);
+    CrashReporter_RegisterCallback_BeforeDump(FUN_140a43b20);
+#endif  // !MS2_GMS2
     m_nLogId = TSingleton<CFileLogger>::GetInstance()->OpenLog(L"MS2Log.txt");
+#ifndef MS2_GMS2
     __imp_CrashReporter_RegisterCallback_AfterDump(FUN_140a43d40);
+#else   // MS2_GMS2
+    CrashReporter_RegisterCallback_AfterDump(FUN_140a43d40);
+#endif  // !MS2_GMS2
     g_pfnPrevExceptionFilter = SetUnhandledExceptionFilter(OnUnhandledException);
 #ifndef MS2_GMS2
     g_dlgCrash.SetMessage(FUN_14016a600(GetStringCommon(0xc3d), 0));
@@ -119,15 +130,27 @@ void CrashManagerCli::WriteCrashLogEntries()
     for (POSITION pos = m_map.GetHeadPosition(); pos != NULL; m_map.GetNext(pos))
     {
         CString strLine = Unk_SocketFormat("{0} {1}", m_map.GetKeyAt(pos), m_map.GetValueAt(pos));
+#ifndef MS2_GMS2
         AddLogLine(strLine);
+#else   // MS2_GMS2
+        if (m_nLogId != -1)
+            TSingleton<CFileLogger>::GetInstance()->FUN_140392750(m_nLogId, strLine);
+#endif  // !MS2_GMS2
     }
 }
 
 // @0x140a43920
 BOOL CrashManagerCli::GetCrashLogEntry(DWORD nId, CString& strText)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_lock, 1);
     return m_map.Lookup(nId, strText) != 0;
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = m_lock) { __assume(0); } else
+    {
+        return m_map.Lookup(nId, strText) != 0;
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140a439b0

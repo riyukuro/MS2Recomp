@@ -104,6 +104,7 @@ public:
 };
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FUN_140873220
 
+#ifndef MS2_GMS2
 // @0x1413a9df0
 CStringW CGuideConditionFieldId::vfunc_7()
 {
@@ -111,7 +112,9 @@ CStringW CGuideConditionFieldId::vfunc_7()
     str.Append(StringFormat(L"value({0}), range({1}-{2})", m_n20, reinterpret_cast<const unsigned&>(m_nRangeBeg), reinterpret_cast<const unsigned&>(m_nRangeEnd)));
     return str;
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413a9ec0
 int CGuideConditionFieldId::vfunc_8()
 {
@@ -121,6 +124,7 @@ int CGuideConditionFieldId::vfunc_8()
         return m_n20;
     return 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413a9f10
 ClassObject* CGuideConditionContinentCode::CreateObject()
@@ -219,6 +223,7 @@ void CGuideConditionAllOf::vfunc_2(TiXmlElement* pElem)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1413aa440
 // MS2-FUNCTIONAL: branch layout / instruction order differs from the exe (same calls and conditions)
 bool CGuideConditionAllOf::vfunc_6(Unk_GcCondList* pFailed)
@@ -229,6 +234,7 @@ bool CGuideConditionAllOf::vfunc_6(Unk_GcCondList* pFailed)
     }
     return true;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413aa500
 // MS2-FUNCTIONAL: branch layout / instruction order differs from the exe (same calls and conditions)
@@ -270,6 +276,7 @@ int CGuideConditionAchieveExistTrophy::vfunc_3()
     return ApplyNot(reinterpret_cast<CAchieveManager*>(GetAchieveManager())->HasCompletedOfType(*reinterpret_cast<Unk_NullableInt*>(&m_type)));
 }
 
+#ifndef MS2_GMS2
 // @0x1413aa6c0
 CStringW CGuideConditionAchieveExistTrophy::vfunc_7()
 {
@@ -280,6 +287,7 @@ CStringW CGuideConditionAchieveExistTrophy::vfunc_7()
         str.Append(StringFormat(L"achieveType({0})", *reinterpret_cast<Unk_GcAchieveType*>(reinterpret_cast<Unk_NullableInt*>(&m_type)->GetValue())));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413aa7e0
 ClassObject* CGuideConditionGuideOpen::CreateObject()
@@ -317,6 +325,7 @@ int CGuideConditionGuideOpen::vfunc_3()
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1413aa990
 CStringW CGuideConditionGuideOpen::vfunc_7()
 {
@@ -324,12 +333,15 @@ CStringW CGuideConditionGuideOpen::vfunc_7()
     str.Append(GcFmtId(L"guideID({0})", m_nGuideId));
     return str;
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413aaa40
 int CGuideConditionGuideOpen::vfunc_8()
 {
     return 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413aaa50
 ClassObject* CGuideConditionGuideClear::CreateObject()
@@ -360,6 +372,7 @@ int CGuideConditionGuideClear::vfunc_3()
     return ApplyNotBool(reinterpret_cast<CGuideManager*>(FUN_1409331e0())->IsCleared(m_nGuideId));
 }
 
+#ifndef MS2_GMS2
 // @0x1413aaba0
 CStringW CGuideConditionGuideClear::vfunc_7()
 {
@@ -367,7 +380,9 @@ CStringW CGuideConditionGuideClear::vfunc_7()
     str.Append(GcFmtId(L"guideID({0})", m_nGuideId));
     return str;
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413aac50
 int CGuideConditionGuideClear::vfunc_8()
 {
@@ -375,6 +390,7 @@ int CGuideConditionGuideClear::vfunc_8()
         return 0;
     return m_nGuideId;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413aac80
 ClassObject* CGuideConditionExistShortcut::CreateObject()
@@ -405,6 +421,7 @@ int CGuideConditionExistShortcut::vfunc_3()
     return ApplyNotBool(nSkill == m_nSkillId);
 }
 
+#ifndef MS2_GMS2
 // @0x1413aae10
 CStringW CGuideConditionExistShortcut::vfunc_7()
 {
@@ -412,6 +429,7 @@ CStringW CGuideConditionExistShortcut::vfunc_7()
     str.Append(GcFmtIntInt(L"slotIndex({0}), skillID({1})", m_nSlotIndex, m_nSkillId));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413aaed0
 ClassObject* CGuideConditionUgcCollectMoney::CreateObject()
@@ -482,11 +500,13 @@ int CGuideConditionMyPlayerLevel::vfunc_3()
     return ApplyNotBool(pPC->vfunc_78() >= m_n20);
 }
 
+#ifndef MS2_GMS2
 // @0x1413ab240
 int CGuideConditionMyPlayerLevel::vfunc_8()
 {
     return 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413ab250
 ClassObject* CGuideConditionMoney::CreateObject()
@@ -543,6 +563,7 @@ int CGuideConditionPlaceUgcCube::vfunc_3()
     return ApplyNot(1);
 }
 
+#ifndef MS2_GMS2
 // @0x1413ab5b0
 CStringW CGuideConditionPlaceUgcCube::vfunc_7()
 {
@@ -554,6 +575,7 @@ CStringW CGuideConditionPlaceUgcCube::vfunc_7()
         str.Append(GcFmtMinMax(L", maxCount({0})", *FUN_1413989f0(&m_max)));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413ab750
 ClassObject* CGuideConditionPlaceUgcCubeItem::CreateObject()
@@ -624,6 +646,7 @@ int CGuideConditionPlaceUgcCubeItem::vfunc_3()
     return ApplyNot(1);
 }
 
+#ifndef MS2_GMS2
 // @0x1413ab9e0
 CStringW CGuideConditionPlaceUgcCubeItem::vfunc_7()
 {
@@ -635,6 +658,7 @@ CStringW CGuideConditionPlaceUgcCubeItem::vfunc_7()
         str.Append(GcFmtBool(L"isAttachable({0})", m_attachable.GetValue()));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413abb80
 ClassObject* CGuideConditionPlaceUgcCubeByIconType::CreateObject()
@@ -664,6 +688,7 @@ int CGuideConditionPlaceUgcCubeByIconType::vfunc_3()
     return ApplyNot(1);
 }
 
+#ifndef MS2_GMS2
 // @0x1413abce0
 CStringW CGuideConditionPlaceUgcCubeByIconType::vfunc_7()
 {
@@ -671,6 +696,7 @@ CStringW CGuideConditionPlaceUgcCubeByIconType::vfunc_7()
     str.Append(GcFmtMinMax(L"iconType({0})", m_nIconType));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413abd90
 ClassObject* CGuideConditionInteractObject::CreateObject()
@@ -710,6 +736,7 @@ int CGuideConditionInteractObject::vfunc_3()
     return ApplyNot(1);
 }
 
+#ifndef MS2_GMS2
 // @0x1413ac050
 CStringW CGuideConditionInteractObject::vfunc_7()
 {
@@ -717,6 +744,7 @@ CStringW CGuideConditionInteractObject::vfunc_7()
     str.Append(StringFormat(L"interactID({0}), interactID({1}), interactID({2})", m_nInteractId, m_fDistance, m_nState));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413ac120
 ClassObject* CGuideConditionLastClosedTextTip::CreateObject()
@@ -749,6 +777,7 @@ int CGuideConditionLastClosedTextTip::vfunc_3()
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1413ac2f0
 CStringW CGuideConditionLastClosedTextTip::vfunc_7()
 {
@@ -756,6 +785,7 @@ CStringW CGuideConditionLastClosedTextTip::vfunc_7()
     str.Append(GcFmtMinMax(L"entityID({0})", m_nEntityId));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413ac3a0
 ClassObject* CGuideConditionConstructSlot::CreateObject()
@@ -793,6 +823,7 @@ void CGuideConditionConstructSlot::vfunc_5()
     
 }
 
+#ifndef MS2_GMS2
 // @0x1413ac520
 CStringW CGuideConditionConstructSlot::vfunc_7()
 {
@@ -800,6 +831,7 @@ CStringW CGuideConditionConstructSlot::vfunc_7()
     str.Append(StringFormat(L"slotIdx({0}), isIndoor({1}), isOutDoor({2})", m_nSlotIdx, m_bIndoor, m_bOutdoor));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413ac5f0
 ClassObject* CGuideConditionTitle::CreateObject()
@@ -870,6 +902,7 @@ void CGuideConditionServerTime::vfunc_5()
     FUN_1412751b0(GcFmtStr /*GMS2 StringFormat*/(L"(passed)={0}", FUN_140719730(m_time <= now)), 0x14);
 }
 
+#ifndef MS2_GMS2
 // @0x1413acbe0
 CStringW CGuideConditionServerTime::vfunc_7()
 {
@@ -877,6 +910,7 @@ CStringW CGuideConditionServerTime::vfunc_7()
     str.Append(GcFmtStr(L"dateTime({0})", FUN_14083bdc0(m_time.Get(), true, CStringW(L"/"), CStringW(L":"))));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413acd60
 ClassObject* CGuideConditionHasManufacture::CreateObject()

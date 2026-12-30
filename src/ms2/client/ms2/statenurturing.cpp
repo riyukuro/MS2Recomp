@@ -174,9 +174,15 @@ void StateNurturing::vfunc_4(StateData* pData)
     m_n48 = 0;
     m_pOwner->PlayAnimation(GetActionAnimation(), 1.0f, false, false);
     PCBase* pPC = FUN_1417b8370();
+#ifndef MS2_GMS2
     MyPC* pRider = FUN_1417b84b0();
+#endif  // !MS2_GMS2
     if (pPC && ((void*)(reinterpret_cast<PC*>(pPC)->GetHeldItem())))
         reinterpret_cast<PC*>(pPC)->SendRequestCube();
+
+#ifdef MS2_GMS2
+    MyPC* pRider = FUN_1417b84b0();
+#endif  // MS2_GMS2
     if (pRider)
     {
         UICastingBar* pBar = GetCastingBar(0x4e72);
@@ -281,8 +287,12 @@ MS2_REPLACE_METHOD(0x140AC0F80, StateNurturing, vfunc_5, 306, 0x16327DE0);
 void StateNurturing::vfunc_3(double fTime)
 {
     State::vfunc_3(fTime);
+#ifndef MS2_GMS2
     Vector3 kZero = DAT_143b01a60;
     m_pOwner->vfunc_68(&kZero, fTime, 0, 0, 0);
+#else   // MS2_GMS2
+    reinterpret_cast<Unk_PCBaseMoveSlot*>(m_pOwner)->Move(efd::Point3::ZERO, fTime, 0, 0, 0);
+#endif  // !MS2_GMS2
     if (m_n48 != 0)
     {
         MyPC* pRider = FUN_1417b84b0();
@@ -399,6 +409,7 @@ MS2Ptr<CNurturingCubeObject> StateNurturing::FindNearestUsableCube()
     {
         MS2Ptr<CNurturingCubeObject> spCube = aCubes[i];
         float fDist = (reinterpret_cast<Unk_NuPos*>(pPC)->vfunc_18() - spCube->GetPosition()).Length();
+#ifndef MS2_GMS2
         bool bUsable = fDist < *static_cast<Client::Constants*>(GetClientConstants())->MasteryObjectInteractionDistance.Get();
         if (FUN_1408a1360(reinterpret_cast<Unk_NuPos*>(pPC)->vfunc_18(), spCube->GetPosition()) == 0)
             bUsable = false;
@@ -409,6 +420,18 @@ MS2Ptr<CNurturingCubeObject> StateNurturing::FindNearestUsableCube()
             spNearest = spCube;
             fNearest = fDist;
         }
+#else   // MS2_GMS2
+        int nUsable = fDist < *static_cast<Client::Constants*>(GetClientConstants())->MasteryObjectInteractionDistance.Get();
+        if (FUN_1408a1360(reinterpret_cast<Unk_NuPos*>(pPC)->vfunc_18(), spCube->GetPosition()) == 0)
+            nUsable = 0;
+        if (spCube->FUN_140967140() != nUsable)
+            spCube->FUN_1412277d0(static_cast<unsigned char>(nUsable));
+        if (nUsable && fDist < fNearest)
+        {
+            spNearest = spCube;
+            fNearest = fDist;
+        }
+#endif  // !MS2_GMS2
     }
     return spNearest;
 }

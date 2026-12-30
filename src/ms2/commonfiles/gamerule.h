@@ -322,9 +322,13 @@ public:
     int GetAutoPlayInstrumentSale();
     void SetAutoPlayInstrumentName(CStringW str);
     CStringW GetAutoPlayInstrumentName();
+#ifndef MS2_GMS2
     bool IsDungeonRoomShutdown(unsigned roomId);
+#endif  // !MS2_GMS2
     bool FUN_140479bd0(Unk_DungeonGroupType group);
+#ifndef MS2_GMS2
     void SetDungeonRoomShutdown(MS2Ptr<DungeonRoomShutdownContext> spContext);       // GameEventDungeonRoomShutdown
+#endif  // !MS2_GMS2
     bool FUN_140479cf0(unsigned roomId);
     void FUN_140479da0(MS2Ptr<DungeonRoomShutdownContext> spContext);
     bool IsEventTimeLimitDungeonOpen(unsigned dungeonId);
@@ -598,13 +602,7 @@ private:
     CStringW m_708;
 #ifndef MS2_GMS2
     CLockCriticalSection m_710;
-#else   // MS2_GMS2
-    static CLockCriticalSection m_710;   // not a member in GMS2
-#endif  // !MS2_GMS2
-#ifndef MS2_GMS2
     MS2Ptr<DungeonRoomShutdownContext> m_740;
-#else   // MS2_GMS2
-    static MS2Ptr<DungeonRoomShutdownContext> m_740;   // not a member in GMS2
 #endif  // !MS2_GMS2
     CLockCriticalSection m_750;
     MS2Ptr<DungeonRoomShutdownContext> m_780;

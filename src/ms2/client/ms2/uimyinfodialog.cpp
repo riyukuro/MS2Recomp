@@ -561,7 +561,7 @@ void UIMyInfoDialog::vfunc_22(void* p)
 }
 
 // @0x141a59d80
-void UIMyInfoDialog::vfunc_il23(void* p)
+void UIMyInfoDialog::vfunc_il23(void* p /*GMS2 p, const CString& strSlot*/)
 {
     FUN_141a5a560();
     m_20c = 1;
@@ -662,7 +662,11 @@ void UIMyInfoDialog::vfunc_dl_3(void* p)
                 if (reinterpret_cast<CItemData*>(spItem->GetData())->GetType() == 7)
                     strKind = "gem";
                 else
+#ifndef MS2_GMS2
                     strKind = Name_14021c050(reinterpret_cast<CItemData*>(spItem->GetData())->GetModelOrEmpty()->GetFirstGroupType());
+#else   // MS2_GMS2
+                    strKind = reinterpret_cast<CItemData*>(spItem->GetData())->GetModelOrEmpty()->GetFirstGroupName();
+#endif  // !MS2_GMS2
                 pDialog->Invoke("onDragStart", CString(strKind));
             }
         }
@@ -744,6 +748,7 @@ void UIMyInfoDialog::OnTitleChange(int nTitle)
         return;
     if (nTitle == 0)
     {
+#ifndef MS2_GMS2
         COutPacket pkt(static_cast<int>(SendOp::RequestUserEnv), 0);
         pkt.Encode1(1);
         pkt.Encode4(0);
@@ -759,6 +764,21 @@ void UIMyInfoDialog::OnTitleChange(int nTitle)
         pkt.Encode4(nTitle);
         FUN_140710590(pkt);
     }
+#else   // MS2_GMS2
+        COutPacket pkt(static_cast<int>(SendOp::RequestUserEnv), 0);
+        pkt.Encode1(1);
+        pkt.Encode4(0);
+        FUN_140710590(pkt);
+        return;
+    }
+    ATL::CAtlArray<int>* pTitles = reinterpret_cast<ATL::CAtlArray<int>*>(&m_spInfo->m_aIds);
+    if (Unk_ArrayFind<int>(*pTitles, nTitle) == -1)
+        return;
+    COutPacket pkt(static_cast<int>(SendOp::RequestUserEnv), 0);
+    pkt.Encode1(1);
+    pkt.Encode4(nTitle);
+    FUN_140710590(pkt);
+#endif  // !MS2_GMS2
 }
 
 // @0x141a5a9f0
@@ -865,7 +885,7 @@ void UIMyInfoDialog::vfunc_91(int nStat)
     if (pPc == 0)
         return;
     // the points chosen in the window (m_250) stay as they are
-    static_cast<Unk_MiPc*>(pPc)->GetStatPointManager()->RequestAdd(aStats[nStat], 1);
+    static_cast<Unk_MiPc*>(pPc)->GetStatPointManager()->RequestAdd(aStats[nStat]);
 #endif  // !MS2_GMS2
 }
 
@@ -912,8 +932,10 @@ void UIMyInfoDialog::vfunc_92()
     MyPC* pPc = ((MyPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)
         return;
+#ifndef MS2_GMS2
     m_250 = 0;
     m_254 = false;
+#endif  // !MS2_GMS2
     static_cast<Unk_MiPc*>(pPc)->GetStatPointManager()->RequestReset();
 }
 
@@ -1237,11 +1259,16 @@ void UIMyInfoDialog::FUN_141a5cf30(int nStat)
     if (((Unk_MiStatArray*)&aStats)->GetCount() < (unsigned __int64)nStat)
         return;
     int* pStat = (int*)&(*(Unk_MiStatArray*)&aStats)[nStat];
+#ifndef MS2_GMS2
     static_cast<Unk_MiPc*>(pPc)->GetStatPointManager()->RequestAdd(*pStat, m_250);
+#else   // MS2_GMS2
+    static_cast<Unk_MiPc*>(pPc)->GetStatPointManager()->RequestAdd(*pStat);
+#endif  // !MS2_GMS2
     m_250 = 0;
     m_254 = true;
 }
 
+#ifndef MS2_GMS2
 // @0x141a5d060
 void UIMyInfoDialog::vfunc_87()
 {
@@ -1249,6 +1276,7 @@ void UIMyInfoDialog::vfunc_87()
         return;
     UIPCInfoDialog::vfunc_87();
 }
+#endif  // !MS2_GMS2
 
 // @0x141a5d0c0
 void UIMyInfoDialog::vfunc_25(void* p1, TPtr<Unk_UISwfEntity_25> p2, void* p3, void* p4)

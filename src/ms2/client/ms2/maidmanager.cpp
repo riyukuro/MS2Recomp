@@ -41,6 +41,16 @@ public:
 };
 void FUN_1412dc3c0(class UIManufactureStatus*);   // C3: was FUN_1412dc3c0
 
+#ifdef MS2_GMS2
+class UIManufactureStatus : public UIObject {};
+
+// The image looks the maid map up by calls.
+// MS2_GMS2_LIB noinline ATL::CRBTree<unsigned __int64, MS2Ptr<CMaid> >::Find
+
+MS2_GMS2_FIND_UI(UIManufactureDialog*, FindManufactureDialog, UIManufactureDialog, int)
+MS2_GMS2_FIND_UI(UIManufactureStatus*, FindManufactureStatus, UIManufactureStatus, int)
+#endif  // MS2_GMS2
+
 // @0x14127e190
 CFieldMaidManager::CFieldMaidManager()
     : m_mapMaid(10)
@@ -144,7 +154,11 @@ void CUserMaidManager::OnPacket(CInPacket* pPacket)
         }
         if ((((CUIService*)(TSingleton<CUIService>::GetInstance()))->IsDialogOpen((eUIClassID)(0x4ec0))) != 0)
         {
+#ifndef MS2_GMS2
             void* pDlg = ((void*)CManufactureManager::GetManufactureDialog(0x4ec0));
+#else   // MS2_GMS2
+            UIManufactureDialog* pDlg = FindManufactureDialog(0x4ec1);
+#endif  // !MS2_GMS2
             if (pDlg != 0)
             {
                 ((class UIManufactureDialog*)(void*)(pDlg))->SetTitle();
@@ -180,7 +194,11 @@ void CUserMaidManager::OnPacket(CInPacket* pPacket)
     {
         if ((((CUIService*)(TSingleton<CUIService>::GetInstance()))->IsDialogOpen((eUIClassID)(0x4ec9))) != 0)
         {
+#ifndef MS2_GMS2
             void* pDlg = ((void*)CManufactureManager::GetManufactureStatus(0x4ec9));
+#else   // MS2_GMS2
+            UIManufactureStatus* pDlg = FindManufactureStatus(0x4eca);
+#endif  // !MS2_GMS2
             if (pDlg != 0)
                 FUN_1412dc3c0((class UIManufactureStatus*)(pDlg));
         }

@@ -27,6 +27,10 @@
 
 // ---- header statics (the order of the unit's dynamic initializers) ----
 static CStringA s_strReportSiren("PremiumShop_ReportSiren");        // 0x143abf4c0
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 #ifndef MS2_HOOK_DLL   // s_strMaintenanceExit: the exe's object at 0x143abf510, which other units reach as DAT_143abf510 (the hook DLL binds it)
 CStringW DAT_143abf510(L"maintenanceExit");           // 0x143abf510
 #else
@@ -300,17 +304,18 @@ void CClientPlatformBase::vfunc_25(void*) {}
 int CClientPlatformBase::vfunc_27() { return 1; }
 
 // @0x140c75a60
+#ifndef MS2_GMS2
 void* CClientPlatformBase::vfunc_28()
 {
-#ifndef MS2_GMS2
     return CAntiHackManager::CreateInstance();
+}
 #else   // MS2_GMS2
-    // The pointer of the new object stays in the return register; the callers do not use it.
+void CClientPlatformBase::vfunc_28()
+{
     if (CAntiHackManager::s_instance == 0)
         new CAntiHackManager;
-    return 0;
-#endif  // !MS2_GMS2
 }
+#endif  // !MS2_GMS2
 
 // @0x140c75a80
 void CClientPlatformBase::vfunc_29()
@@ -448,6 +453,15 @@ int CClientPlatformBase::vfunc_52(void*, int) { return 1; }
 int CClientPlatformBase::vfunc_53(void*, int) { return 1; }
 // @0x140c764b0
 int CClientPlatformBase::vfunc_54(CStringW, CStringW, int, CStringW) { return 1; }
+
+#ifdef MS2_GMS2
+// @gms 0x1406a1bf0 ?OnDungeonStart@CClientPlatformBase@@UEAAXXZ
+void CClientPlatformBase::OnDungeonStart() {}
+// @gms 0x1406a1c00 ?OnDungeonEnd@CClientPlatformBase@@UEAAXXZ
+void CClientPlatformBase::OnDungeonEnd() {}
+// @gms 0x1406a1c10 ?OnShowDungeonVoiceUi@CClientPlatformBase@@UEAAX_N@Z
+void CClientPlatformBase::OnShowDungeonVoiceUi(bool) {}
+#endif  // MS2_GMS2
 // @0x140c76500
 void CClientPlatformBase::vfunc_55(float) {}
 // @0x140c76520

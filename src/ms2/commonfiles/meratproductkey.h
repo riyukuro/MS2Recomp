@@ -14,6 +14,10 @@ struct Unk_MeratProductKey
     Unk_MeratProductKey() { Reset(); }
     // @0x1406a8510
     Unk_MeratProductKey(int nPremiumId, __int64 nUgcId) : m_nPremiumId(nPremiumId), m_nUgcId(nUgcId) {}
+
+#ifdef MS2_GMS2
+    explicit Unk_MeratProductKey(const CStringW& strText) { ParseOid(strText); }      // the text sets both ids
+#endif  // MS2_GMS2
     // @0x140207730
     void Reset() { m_nPremiumId = 0; m_nUgcId = 0; }
     // @0x1406ad6b0
@@ -27,7 +31,17 @@ struct Unk_MeratProductKey
     CStringW GetKeyString() const;                         // 0x1409b0470 the key as text ("P<n>" / "U<n>")
     bool FUN_140899ce0(const Unk_MeratProductKey& other) const;   // 0x140899ce0 same key (body in another unit)
     bool operator==(const Unk_MeratProductKey& other) const;     // 0x140899ce0 (CRBMap key compare; body in ugcdef.cpp)
+#ifndef MS2_GMS2
     bool operator<(const Unk_MeratProductKey& other) const;      // 0x140899d90 (body in ugcdef.cpp)
+#else   // MS2_GMS2
+    bool operator<(const Unk_MeratProductKey& other) const
+    {
+        if (m_nPremiumId != other.m_nPremiumId)
+            return m_nPremiumId < other.m_nPremiumId;
+        else
+            return m_nUgcId < other.m_nUgcId;
+    }
+#endif  // !MS2_GMS2
 
     int m_nPremiumId;                                       // +0x00
     unsigned __int64 m_nUgcId;                              // +0x08 (unsigned: the key text formats it as ULONG_LONG, 0x1409b0470)

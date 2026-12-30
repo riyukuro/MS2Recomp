@@ -2926,9 +2926,10 @@ float UIPopUpMenu::GetCameraHeightOffset()
         float fScale = (float)(unsigned int)DAT_143af62d8 / 1050.0f;
         fOffset = Ceil(fOffset * fScale);
 #else   // MS2_GMS2
-        fOffset = (fFar - fHeight) / fDepth * 60.0f;
-        fOffset = fOffset * (fFar / fHeight);
-        fOffset = ceilf(fOffset * (float)(unsigned int)DAT_143af62d8 / 1050.0f);
+        float fT = (fFar - fHeight) / fDepth * 60.0f;
+        fOffset = fFar / fHeight * fT;
+        float fScale = (float)(unsigned int)DAT_143af62d8 / 1050.0f;
+        fOffset = ceilf(fOffset * fScale);
 #endif  // !MS2_GMS2
     }
     return fOffset;

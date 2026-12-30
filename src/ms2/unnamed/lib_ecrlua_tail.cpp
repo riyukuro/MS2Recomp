@@ -172,7 +172,11 @@ int FUN_142054a70(lua_State* L, int index, void** ptr, swig_type_info* type, int
 
 // SWIG_Lua_GetModule: the module list the first loaded wrapper stored in the registry, or null.
 // @0x142054b60
+#ifndef MS2_GMS2
 static __declspec(noinline) swig_module_info* SWIG_Lua_GetModule(lua_State* L)
+#else   // MS2_GMS2
+static swig_module_info* SWIG_Lua_GetModule(lua_State* L)
+#endif  // !MS2_GMS2
 {
     swig_module_info* module = 0;
     lua_pushstring(L, "swig_runtime_data_type_pointer4");
@@ -185,7 +189,12 @@ static __declspec(noinline) swig_module_info* SWIG_Lua_GetModule(lua_State* L)
 
 // SWIG_Lua_typename: a SWIG userdata's C type string, else Lua's name for the value's type.
 // @0x142054bd0
+#ifndef MS2_GMS2
 static __declspec(noinline) const char* SWIG_Lua_typename(lua_State* L, int tp)
+#else   // MS2_GMS2
+// Only the engine's script wrappers call it in the global client: this file no longer registers with the script debugger.
+__declspec(noinline) const char* SWIG_Lua_typename(lua_State* L, int tp)
+#endif  // !MS2_GMS2
 {
     if (lua_isuserdata(L, tp))
     {
@@ -417,8 +426,10 @@ void ecr::lua_ecrInitializePropertyHandlers(lua_State* L)
     swig_type_info* typeInfo = SWIG_TypeQueryModule(module, module, "ecr::AttachNifData *");
     pScheduler->RegisterPropertyHandler(ecr::AttachNifData::CLASS_ID, EE_NEW AttachNifDataSwigPropHandler(typeInfo));
 
+#ifndef MS2_GMS2
     egf::LuaBehaviorDebugger* pDebugger = egf::LuaBehaviorDebugger::Instance();
     if (pDebugger)
         pDebugger->RegisterUserDataInterpreter("AttachedNifAsset", &IntepretAttachNifUserData);
+#endif  // !MS2_GMS2
     s_initialized = true;
 }

@@ -106,6 +106,10 @@ class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
 
 #ifndef MS2_HOOK_DLL
 #include <atlcoll.h>   // 0x1402a9d70 = CAtlMap<unsigned, CStringA>::CAtlMap(nBins, fOptimal, fLo, fHi, nBlock) (conditionutil)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/unk_1402a9d70.h"
+#endif  // MS2_GMS2
 void DestroyMarker();                                               // the exe's atexit destructor of the marker
 struct Unk_QnMarker {};
 #endif
@@ -118,6 +122,10 @@ static CString s_skill("skill");
 
 // @0x1400cf570
 static CString s_stun("stun");
+
+#ifdef MS2_GMS2
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 
 #ifndef MS2_HOOK_DLL
 // @0x1400cf5a0
@@ -493,7 +501,11 @@ bool CQuestNavigator::CanShowBeam()
 
 // The end point of the beam: from the player towards pos.
 // @0x140c9b0a0
+#ifndef MS2_GMS2
 Vector3 CQuestNavigator::FUN_140c9b0a0(const Vector3& pos)
+#else   // MS2_GMS2
+Vector3 CQuestNavigator::FUN_140c9b0a0(Vector3 pos)
+#endif  // !MS2_GMS2
 {
     PCBase* pPC = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
     if (pPC == 0)
@@ -505,7 +517,11 @@ Vector3 CQuestNavigator::FUN_140c9b0a0(const Vector3& pos)
 
 // The distance text from the player to pos.
 // @0x140c9b150
+#ifndef MS2_GMS2
 CStringW CQuestNavigator::GetDistanceText(const Vector3& pos)
+#else   // MS2_GMS2
+CStringW CQuestNavigator::GetDistanceText(Vector3 pos)
+#endif  // !MS2_GMS2
 {
     PCBase* pPC = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
     if (pPC == 0)

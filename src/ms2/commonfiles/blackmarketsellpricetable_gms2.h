@@ -19,6 +19,7 @@ class CBlackMarketSellMaxPriceSlotCode : public CPtred
 {
 public:
     CBlackMarketSellMaxPriceSlotCode() { m_nSlotCode = -1; m_prices.RemoveAll(); }
+    virtual ~CBlackMarketSellMaxPriceSlotCode() { m_prices.RemoveAll(); }
     __int64 GetPrice(const eItemRank& eRank)
     {
         __int64 nPrice = 0;
@@ -38,6 +39,7 @@ class CBlackMarketSellMaxPriceItem : public CPtred
 {
 public:
     CBlackMarketSellMaxPriceItem() { m_nItemId = 0; m_prices.RemoveAll(); }
+    virtual ~CBlackMarketSellMaxPriceItem() { m_prices.RemoveAll(); }
     __int64 GetPrice(const eItemRank& eRank)
     {
         __int64 nPrice = 0;
@@ -74,7 +76,7 @@ private:
     int AddSlotCode(CString strSlotCode, eItemRank eRank, __int64 nPrice);
     int AddItem(CString strId, eItemRank eRank, __int64 nPrice);
     __int64 GetSlotCodePrice(int nItemId, eItemRank eRank);
-    __int64 GetItemPrice(int nItemId, const eItemRank& eRank);
+    __int64 GetItemPrice(int nItemId, eItemRank eRank);
 
     SlotCodeMap m_slotCodes;            // +0x08
     ItemMap m_items;                    // +0x38

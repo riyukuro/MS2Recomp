@@ -54,6 +54,10 @@ static UICommon::CMyPCKeyInputController s_keyInput;
 static CString s_jobCode = "jobCode";
 static CString s_sortValue = "sortValue";
 static CString s_tabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 static CString s_strPCMakeUgcItem = "PC_make_ugcItem";
 // The ItemPreviewCommon obj's copies of the same header statics.
 static CString s_sortNames2[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};
@@ -64,6 +68,11 @@ static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
 static CString s_jobCode2 = "jobCode";
 static CString s_sortValue2 = "sortValue";
 static CString s_tabIndex2 = "tabIndex";
+
+#ifdef MS2_GMS2
+#define MS2_SLOT_NAME(name) s_preview##name
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 
 #include "uiugcitemeditdialog.h"
 #include "uimessagebox.h"
@@ -172,6 +181,10 @@ class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
 class Unk_Inventory { public: int GetItemCountByTag(int nTag, int nRarity); MS2Ptr<CItem> FindItemByTag(int nKind); };   // C3: member view (inventory.h)
 extern Unk_Inventory g_143ab2a90;
 #include "ms2/gfxui/notifyhandler.h"   // C3: Unk_NotifyContext::FUN_1422c8e90/f10/f70
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+#endif  // MS2_GMS2
 UGCItemSlot* FindUGCItemSlot(const CString& strName);
 
 // The content switches (singleton 0x140166410).
@@ -287,9 +300,15 @@ void UIUGCItemEditDialog::OnLoadComplete()
     ASObj obj(2);
     BuildModelRadios(obj);
     FUN_1418bee30(&obj, 10000);
+#ifndef MS2_GMS2
     obj.SetStringMember("slotBindID", m_strSlotBindId);
     FUN_141b41090(obj);
     {
+#else   // MS2_GMS2
+    {
+        obj.SetStringMember("slotBindID", m_strSlotBindId);
+        FUN_141b41090(obj);
+#endif  // !MS2_GMS2
         // The exe builds the delegate before it reads the movie id, so it is a named local in its own scope.
         Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)> cb(this, &UIUGCItemEditDialog::SetDesignDataImpl);
         obj.SetFunction("setDesignDataImpl", ASFunction(cb, 0, FUN_1422db730()));
@@ -1491,7 +1510,11 @@ struct UIAvatarBaseIdSlotView
     virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24();
     virtual void v25();
+#ifndef MS2_GMS2
     virtual egf::EntityID* vfunc_26(egf::EntityID* pId);   // 26 0x1418b9330 UIAvatarBase::vfunc_26
+#else   // MS2_GMS2
+    virtual egf::EntityID vfunc_26();   // 26 UIAvatarBase::vfunc_26
+#endif  // !MS2_GMS2
 };
 
 // @0x141b420f0
@@ -1544,8 +1567,12 @@ void UIUGCItemEditDialog::AttachViewer(int nKind, MS2Ptr<UIAvatarBase> spAvatar,
 #else   // MS2_GMS2
         spUpload->m_spViewer.AssignRaw(spViewer.get());
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         unsigned __int64 nId; egf::EntityID* pId = reinterpret_cast<egf::EntityID*>(&nId);   // raw return slot, no EntityID ctor
         spViewer->SetEntityId(*reinterpret_cast<UIAvatarBaseIdSlotView*>(spAvatar.operator->())->vfunc_26(pId));
+#else   // MS2_GMS2
+        spViewer->SetEntityId(reinterpret_cast<UIAvatarBaseIdSlotView*>(spAvatar.operator->())->vfunc_26());
+#endif  // !MS2_GMS2
     }
     else if (nKind == 7)
     {
@@ -1561,8 +1588,12 @@ void UIUGCItemEditDialog::AttachViewer(int nKind, MS2Ptr<UIAvatarBase> spAvatar,
 #else   // MS2_GMS2
         spUpload->m_spViewer.AssignRaw(spViewer.get());
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         unsigned __int64 nId; egf::EntityID* pId = reinterpret_cast<egf::EntityID*>(&nId);   // raw return slot, no EntityID ctor
         spViewer->SetEntityId(*reinterpret_cast<UIAvatarBaseIdSlotView*>(spAvatar.operator->())->vfunc_26(pId));
+#else   // MS2_GMS2
+        spViewer->SetEntityId(reinterpret_cast<UIAvatarBaseIdSlotView*>(spAvatar.operator->())->vfunc_26());
+#endif  // !MS2_GMS2
     }
 }
 

@@ -145,10 +145,16 @@ struct Unk_SMKeyTraits : public ATL::CDefaultElementTraits<int>
 
 // CRBMap<unsigned> traits with the ordering function spelled out locally (the exe's copy at 0x140212de0 is not the one
 // the other CRBMap<unsigned, ...> units share).
+#ifndef MS2_GMS2
 struct Unk_SMSceneTraits : public ATL::CElementTraits<unsigned>
 {
     static int CompareElementsOrdered(const unsigned& a, const unsigned& b) { return (a < b) ? -1 : ((a > b) ? 1 : 0); }
 };
+#else   // MS2_GMS2
+struct Unk_SMSceneTraits : public ATL::CElementTraits<int>      // the standard ordering here
+{
+};
+#endif  // !MS2_GMS2
 
 class CStateManager : public CPtred
 {
@@ -381,7 +387,7 @@ public:
     void FUN_1417e27d0(CInPacket* pPacket);         // forward a packet to the current scene
     int FUN_1417e2830(int nScene);                  // the switch itself
 
-    ATL::CRBMap<unsigned, efd::SmartPointer<CSceneStateBase>, Unk_SMSceneTraits> m_mapScenes;   // +0x28 scene id -> scene state
+    ATL::CRBMap<unsigned /*GMS2 int*/, efd::SmartPointer<CSceneStateBase>, Unk_SMSceneTraits> m_mapScenes;   // +0x28 scene id -> scene state
     efd::SmartPointer<CSceneStateBase> m_spCurrent; // +0x58
 };
 MS2_CHECK_SIZE(CStateService, 0x60);

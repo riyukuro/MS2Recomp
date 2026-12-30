@@ -6,6 +6,8 @@ names are not published and are made once before it, from your own client (gms2/
   --sdk    the Scaleform 4.1.19 folder, the one that holds Src (default $MS2_SCALEFORM_ROOT, else engine/scaleform)
   -j       compilers at a time (default: half the cores); the links take one job and up to 12 GB
   --from, --to, --only   part of the stages; each compile stage keeps what is up to date, so a full run after a change is short
+  --fast   without link-time code: efd, efdPhysX, TinyXML, libpng, zlib and pcre were built with /GL in the original, which costs 143 more
+           compiles, some minutes more in the last link and 0.8 GB. The exe does the same without it
   --objs   take the game's objs from this folder and leave the stage `units` out
   --keys   the key file of the archives (BUILDING.md, "Archive keys"; default $MS2_ARCHIVE_KEYS, else the package, needs dotnet)
   --res    a compiled .res for the exe; default the stand-in of cmake/fullexe-plain
@@ -14,11 +16,11 @@ Linux with the msvc-wine toolchain, cl 14.14 and cl 15 (VS2008), the engine tree
 dotnet, llvm (undname, nm, objdump).
 Output of a stage: <out>/log/<stage>.log. Stages:
 """
-import argparse, importlib.util, os, shutil, subprocess, sys, time
+import argparse, filecmp, importlib.util, os, shutil, subprocess, sys, time
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 G, T = os.path.join(R, "gms2", "fullexe"), os.path.join(R, "gms2", "tools")
 F, D = os.path.join(R, "tools", "fullexe"), os.path.join(R, "data", "fullexe-gms2")
-sys.path[:0] = [os.path.join(R, "tools"), T]
+sys.path[:0] = [os.path.join(R, "tools"), T, G]
 import ms2paths  # noqa: E402
 
 STAGES = (("units", "the game's and the libraries' units (gmatch.py --compile)"),
@@ -54,6 +56,8 @@ class Build:
 
     def run(self, script, *args, **env):
         cmd = [sys.executable, script] + [str(x) for x in args]
+        while os.environ.get("GMS2_PAUSE") and os.path.exists(os.environ["GMS2_PAUSE"]):   # the machine is needed for a measurement
+            time.sleep(10)
         self.log.write("$ %s\n" % " ".join(cmd)); self.log.flush()
         return subprocess.call(cmd, cwd=R, env=dict(self.env, **env), stdout=self.log, stderr=subprocess.STDOUT)
 
@@ -74,6 +78,9 @@ class Build:
 
     def engine(self):
         self.must(os.path.join(G, "gengine.py"), "-j", self.a.j)
+        if not self.a.fast:
+            self.must(os.path.join(G, "gengine.py"), "-j", self.a.j, "--ltcg")
+            self.must(os.path.join(T, "png_build.py"), os.path.join(self.eng + "-ltcg", "gb", "obj", "stock"), "-j", self.a.j, "--ltcg")
         self.must(os.path.join(T, "png_build.py"), self.gen["png"], "-j", self.a.j)
         stock = os.path.join(self.eng, "gb", "obj", "stock")
         for f in os.listdir(self.gen["png"]):
@@ -126,7 +133,9 @@ class Build:
         self.must(os.path.join(G, "galias.py"))
 
     def linker(self, *args, **env):
-        return self.run(os.path.join(F, "link.py"), "--force-multiple", "--max-held", 99, "--before", self.before, *args, **env)
+        keep = os.path.join(self.dir, "keep.rsp")
+        self.must(os.path.join(G, "keep.py"), os.path.join(self.dir, "order.tsv"), keep, "-j", self.a.j, "--status", os.path.join(R, "gms2", "progress", "status.tsv"))
+        return self.run(os.path.join(F, "link.py"), "--force-multiple", "--keep", keep, "--max-held", 99, "--before", self.before, *args, **env)
 
     def open(self):
         self.linker(FULLEXE_TAG="-open")                 # ends with open names, that is what it is for
@@ -141,13 +150,40 @@ class Build:
         if n:
             print("%d names without a source, see %s/unresolved-open.tsv; " % (n, self.dir), end="")
 
+    def choose(self):
+        """order-link.tsv: the link plan with the engine objs a link takes from libraries, those with /GL in the order of ltcgorder.tsv"""
+        import libpick
+        gl, order = self.eng + "-ltcg", lines(os.path.join(G, "ltcgorder.tsv"))
+        rows, left = libpick.split(os.path.join(self.dir, "order.tsv"), self.eng, order)
+        if not self.a.fast:
+            there = lambda c: os.path.join(gl, os.path.relpath(c[3], self.eng))
+            at = [i for i, c in enumerate(rows) if len(c) > 3 and c[3].startswith(self.eng + os.sep) and os.path.basename(c[3]) in order and os.path.exists(there(c))]
+            if len(at) != len(order):
+                raise SystemExit("%d of the %d /GL objs of ltcgorder.tsv are in the plan and in %s: run the stage engine first, or use --fast" % (len(at), len(order), gl))
+            new = sorted((rows[i] for i in at), key=lambda c: order.index(os.path.basename(c[3])))
+            for i, c in zip(at, new):
+                rows[i] = c[:3] + [there(c)] + c[4:]
+        print("%d engine objs that nothing needs are left out; " % len(left), end="")
+        open(os.path.join(self.dir, "order-link.tsv"), "w").writelines("\t".join(c) + "\n" for c in rows)
+
     def link(self):
-        if self.linker("--shim"):
+        order, plain, new = (os.path.join(self.dir, n) for n in ("order.tsv", "order-plain.tsv", "order-link.tsv"))
+        if os.path.exists(plain) and (not os.path.exists(order) or filecmp.cmp(order, new, False)):
+            os.replace(plain, order)                     # the last link was stopped
+        self.choose()
+        os.replace(order, plain)
+        try:
+            shutil.copyfile(new, order)                  # full code generation as the image has it, no guessed targets of virtual calls
+            rc = self.linker("--shim", **({} if self.a.fast else dict(LINK="/LTCG /d2:-notypeopt")))
+        finally:
+            os.replace(plain, order)
+        if rc:
             raise SystemExit("the link failed, see %s/link.log" % self.dir)
         for e in ("exe", "map"):
             os.replace(os.path.join(self.dir, "fullexe." + e), os.path.join(self.dir, "MapleStory2." + e))
-        for e in ("exe", "map"):
-            os.remove(os.path.join(self.dir, "fullexe-open." + e))
+        for e in ("exe", "map"):                         # gone already when only this step runs again
+            if os.path.exists(os.path.join(self.dir, "fullexe-open." + e)):
+                os.remove(os.path.join(self.dir, "fullexe-open." + e))
 
     def check(self):
         """what the build needs and does not find"""
@@ -197,7 +233,7 @@ def main():
     ap.add_argument("--from", dest="first", choices=NAMES, default=NAMES[0]); ap.add_argument("--to", choices=NAMES, default=NAMES[-1])
     ap.add_argument("--only", choices=NAMES); ap.add_argument("--objs"); ap.add_argument("--res")
     ap.add_argument("--keys", default=os.environ.get("MS2_ARCHIVE_KEYS"))
-    ap.add_argument("--list", action="store_true"); ap.add_argument("--check", action="store_true")
+    ap.add_argument("--fast", action="store_true"); ap.add_argument("--list", action="store_true"); ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     if a.list:
         print("".join("%-10s %s\n" % s for s in STAGES), end=""); return

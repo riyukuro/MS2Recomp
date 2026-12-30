@@ -87,7 +87,7 @@ public:
     void OnEndPopdown();                                       // the end of the pop-down
 
 #ifdef MS2_GMS2
-    void SetPending(bool bPending) { m_bPending = bPending; }
+    void SetPending(bool bPending);
 #endif  // MS2_GMS2
 
     int m_nTitleDone;                                           // +0xa8

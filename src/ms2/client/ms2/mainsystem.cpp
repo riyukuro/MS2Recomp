@@ -44,6 +44,12 @@
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/placeholder/cgameoption.h"
 
+#ifdef MS2_GMS2
+// The image expands the assignment from a C string in this file.
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/2:_Ptr
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
+
 // The manager singletons CMainSystem creates (only the extents are modelled).
 class CEmotionManager : public TSingleton<CEmotionManager>
 {

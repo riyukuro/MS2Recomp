@@ -22,11 +22,20 @@ extern CString DAT_143b0ae38;                            // the method FUN_1422b
 
 Scaleform::GFx::Movie* GetMovie(int nMovieId);
 
+#ifdef MS2_GMS2
+// GetMovie as the constructor has it expanded; the other callers call it.
+static __forceinline Scaleform::GFx::Movie* FindMovieOf(int nMovieId)
+{
+    GFxMovie* pMovie = GetGFxManager()->FindMovie(nMovieId);
+    return pMovie != 0 ? pMovie->FUN_1422bd0f0() : 0;
+}
+#endif  // MS2_GMS2
+
 // @0x1422ba6e0
 AScript::AScript(int nMovieId)
     : m_nMovieId(nMovieId)
 {
-    if (Scaleform::GFx::Movie* pMovie = GetMovie(m_nMovieId))
+    if (Scaleform::GFx::Movie* pMovie = GetMovie /*GMS2 FindMovieOf*/(m_nMovieId))
         pMovie->CreateObject(&m_value);
 }
 

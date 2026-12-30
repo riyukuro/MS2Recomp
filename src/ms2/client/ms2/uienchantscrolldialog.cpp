@@ -281,7 +281,7 @@ void UIEnchantScrollDialog::FUN_140f3c6c0(CInPacket& packet)
         spItem->ReadFromStream(packet);
         UIInventoryDialog* pInventory = Unk_BreakDialog<UIInventoryDialog>(0x4e2d);
         if (pInventory != 0)
-            pInventory->FUN_141999e00();
+            pInventory->FUN_141999e00(); /*GMS2 {*/
         MS2Ptr<CMsgBoxData> spBox = FUN_140d73e40(0x11, 0xb71, static_cast<IMessageListener*>(this), L"enchant_ok");
         if (spBox.get()) {
             // The box methods live on the derived box; the downcast is offset 0 (no code).
@@ -290,7 +290,7 @@ void UIEnchantScrollDialog::FUN_140f3c6c0(CInPacket& packet)
             spBox.operator->()->SetItemEntry(spItem, spItem->FUN_140527b10(), 1, 0, -1, -1, 1);
             spBox.operator->()->SetButtonLabelIds(0x475, 0, 0);
             FUN_140d73c60(spBox);
-        }
+        } /*GMS2 }*/
     }
     else {
         switch (nResult) {

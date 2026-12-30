@@ -252,7 +252,11 @@ bool ReactorData::Load(TiXmlElement* pNode)
         {
             ItemEntity item;
             item.vfunc_2(pItem);
+#ifndef MS2_GMS2
             ((ATL::CAtlArray<ItemEntity, ATL::CElementTraits<ItemEntity>>*)&static_cast<class ATL::CAtlArray<struct ItemEntity, class ATL::CElementTraits<struct ItemEntity>>&>(m_rewards))->Add(item);
+#else   // MS2_GMS2
+            m_rewards.Add(item);
+#endif  // !MS2_GMS2
         }
     } while (0);
     return true;
@@ -408,7 +412,11 @@ CReactorDataTable::DataPtr CReactorDataTable::GetReactorData(int nId)
     }
     else
     {
+#ifndef MS2_GMS2
         if (!GetFileSystem()->FUN_140398190() && IsCacheStale())
+#else   // MS2_GMS2
+        if (!TSingleton<CFileSystem>::GetInstance()->FUN_140398190() && IsCacheStale())
+#endif  // !MS2_GMS2
             Load();
         if (m_reactors.Lookup(nId, data))
             return data;

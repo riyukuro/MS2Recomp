@@ -526,6 +526,14 @@ void UISceneLogin::FUN_141acfc70()
     FUN_141acf470();
 }
 
+#ifdef MS2_GMS2
+// @gms 0x140e3e690 ?SetPending@UISceneLogin@@QEAAX_N@Z
+void UISceneLogin::SetPending(bool bPending)
+{
+    m_bPending = bPending;
+}
+#endif  // MS2_GMS2
+
 // @0x141acfcc0
 void UISceneLogin::OnEndPopdown()
 {

@@ -73,6 +73,7 @@ int GetItemCustomizeId(CItem* pItem, AvatarPC* pAvatar)
     return FUN_141420f10(pData, pAvatar);
 }
 
+#ifndef MS2_GMS2
 // @0x141421040
 int FUN_141421040(int nSlot, AvatarPC* pAvatar)
 {
@@ -83,3 +84,4 @@ int FUN_141421040(int nSlot, AvatarPC* pAvatar)
     }
     return 0;
 }
+#endif  // !MS2_GMS2

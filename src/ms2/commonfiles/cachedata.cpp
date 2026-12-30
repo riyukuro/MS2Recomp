@@ -52,7 +52,7 @@ class CDirWatcher : public CThread, public TSingleton<CDirWatcher> {
 public:
     CDirWatcher();                                          // 0x1401d1940
     // implicit dtor 0x1401d2980 (no vptr store in the exe)
-    virtual unsigned int vfunc_1(void*, Unk_140659080&);    // 0x1401d19b0
+    virtual unsigned /*GMS2 signed*/ int vfunc_1(void*, Unk_140659080&);    // 0x1401d19b0
     void Stop();                                   // close the directory handle and wait for the thread
     int FUN_1401d1d20() const;                             // the directory handle was closed
 private:
@@ -170,7 +170,11 @@ CLockCriticalSection g_cacheLock;               // 0x143aac550
 CDirWatcher* GetDirWatcher();
 CString FUN_1401d4330(const wchar_t* psz, int nCodePage = 0);
 void ToLower(CString& str);
+#ifndef MS2_GMS2
 unsigned char FUN_1401d1730(CString strPath, FILETIME* pTime);
+#else   // MS2_GMS2
+int FUN_1401d1730(CString strPath, FILETIME* pTime);
+#endif  // !MS2_GMS2
 
 // @0x1401d1020
 CCacheData::CCacheData()
@@ -305,7 +309,11 @@ void OnFileChanged(CString strPath)
 #endif
 
 // @0x1401d1730
+#ifndef MS2_GMS2
 unsigned char FUN_1401d1730(CString strPath, FILETIME* pTime)
+#else   // MS2_GMS2
+int FUN_1401d1730(CString strPath, FILETIME* pTime)
+#endif  // !MS2_GMS2
 {
 #ifndef MS2_GMS2
     ToLower(strPath);
@@ -354,8 +362,12 @@ CDirWatcher::CDirWatcher()
 {
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x1401f0a60 ?vfunc_1@CDirWatcher@@UEAAHPEAXAEAVUnk_140659080@@@Z
+#endif  // MS2_GMS2
 // @0x1401d19b0
-unsigned int CDirWatcher::vfunc_1(void*, Unk_140659080& kStart)
+unsigned /*GMS2 signed*/ int CDirWatcher::vfunc_1(void*, Unk_140659080& kStart)
 {
     kStart.FUN_1401d42d0();
 #ifndef MS2_GMS2
@@ -534,8 +546,12 @@ void ToLower(CString& str)
     FUN_1401d3720(str);
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x1401f10c0 ?vfunc_1@CThread@@UEAAHPEAXAEAVUnk_140659080@@@Z
+#endif  // MS2_GMS2
 // @0x1401d4030
-unsigned int CThread::vfunc_1(void*, Unk_140659080& kStart)
+unsigned /*GMS2 signed*/ int CThread::vfunc_1(void*, Unk_140659080& kStart)
 {
     kStart.FUN_1401d42d0();
     return 0;

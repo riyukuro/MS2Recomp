@@ -826,13 +826,22 @@ void Unk_NexonAnalytics::UnloadModule()
     if (!FreeLibrary(*(HMODULE*)this))
     {
         SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 0xc);
+#ifndef MS2_GMS2
         fprintf(stdout, "DLL \xc6\xc4\xc0\xcf\xc0\xbb \xbe\xf0\xb7\xce\xb5\xe5\xc7\xcf\xc1\xf6 "
                 "\xb8\xf8\xc7\xdf\xbd\xc0\xb4\xcf\xb4\xd9. - error-code=%lu", GetLastError());
+#else   // MS2_GMS2
+        fprintf(stdout, "DLL \xc6\xc4\xc0\xcf\xc0\xbb \xbe\xf0\xb7\xce\xb5\xe5\xc7\xcf\xc1\xf6 "
+                "\xb8\xf8\xc7\xdf\xbd\xc0\xb4\xcf\xb4\xd9. - error-code=%u", GetLastError());
+#endif  // !MS2_GMS2
         SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 7);
         if (!UnmapViewOfFile(*(HMODULE*)this))
         {
             SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 0xc);
+#ifndef MS2_GMS2
             fprintf(stdout, "Couldn't unmap the file! - error-code=%lu", GetLastError());
+#else   // MS2_GMS2
+            fprintf(stdout, "Couldn't unmap the file! - error-code=%u", GetLastError());
+#endif  // !MS2_GMS2
             SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 7);
         }
     }
@@ -886,6 +895,7 @@ static bool FUN_14092d1a0(HMODULE* ppModule, int nCode, const Unk_NxString* pLog
     return ((PFN_NxaEnqueueLog)s_pfn_enqueueErrorLog)(nCode, pLog);
 }
 
+#ifndef MS2_GMS2
 // @0x14092d1f0
 bool Unk_NexonAnalytics::EnqueueStageLog(int nCode, const CStringA& strLog)
 {
@@ -899,6 +909,218 @@ bool Unk_NexonAnalytics::EnqueueErrorLog(int nCode, const CStringA& strLog)
     Unk_NxString kLog((const char*)strLog, 3);
     return FUN_14092d1a0((HMODULE*)this, nCode, &kLog);
 }
+#else   // MS2_GMS2
+namespace nxa {
+
+// The value classes of the older library: no pool of an own in a value, strings from malloc.
+class ValuePool
+{
+public:
+    struct Chunk { Chunk* m_pNext; };
+    __forceinline ~ValuePool()
+    {
+        Chunk* pNext;
+        for (Chunk* p = m_pChunks; p != NULL; p = pNext) {
+            pNext = p->m_pNext;
+            m_pAllocator->Free(p);
+        }
+    }
+    MemoryAllocator* m_pAllocator;
+    Chunk* m_pChunks;
+};
+
+
+// Kind (0 none, 5 and 6 strings, 7 an array, 8 an object), flags (0x10 inline string, 0x30 heap string), heap size.
+class ValueData
+{
+public:
+    __forceinline explicit ValueData(const char* psz) : m_nFlags(0), m_nSize(0)
+    {
+        if (psz == NULL) {
+            m_nKind = 0;
+        } else {
+            m_nKind = 5;
+            const size_t nSize = strlen(psz) + 1;
+            void* pDst;
+            if (nSize <= sizeof(m_abPayload)) {
+                m_nFlags = 0x13;
+                pDst = m_abPayload;
+            } else {
+                m_nFlags = 0x33;
+                pDst = malloc(nSize);
+                HeapString() = pDst;
+                m_nSize = (unsigned)nSize;
+            }
+            memcpy(pDst, psz, nSize);
+        }
+    }
+    __forceinline void Release();
+
+    unsigned short m_nKind;
+    unsigned short m_nFlags;
+    unsigned m_nSize;
+    void*& HeapString() { return *(void**)m_abPayload; }
+    unsigned char m_abPayload[0x28];
+};
+
+// The value of one log call, and a value inside of an array or an object.
+class Value : public ValueData
+{
+public:
+    __forceinline explicit Value(const char* psz) : ValueData(psz) {}
+    __forceinline ~Value() { Reset(); }
+    void Reset();
+};
+MS2_CHECK_SIZE(Value, 0x30);
+
+class ValueArray
+{
+public:
+    struct Node
+    {
+        Node* m_pNext;
+        Value m_kValue;
+    };
+    __forceinline ~ValueArray()
+    {
+        Clear();
+        if (m_pPool != NULL) {
+            MemoryAllocator* pAllocator = m_pPool->m_pAllocator;
+            m_pPool->~ValuePool();
+            pAllocator->Free(m_pPool);
+        }
+    }
+    void Clear()
+    {
+        if (m_nCount == 0)
+            return;
+        Node* pNext;
+        for (Node* p = m_pHead; p != NULL; p = pNext) {
+            pNext = p->m_pNext;
+            p->m_kValue.~Value();
+        }
+        m_pHead = m_pTail = NULL;
+        m_nCount = 0;
+    }
+    ValuePool* m_pPool;
+    Node* m_pHead;
+    Node* m_pTail;
+    int m_nCount;
+};
+
+class ValueObject
+{
+public:
+    // the members of one hash value hang on m_pNextSame
+    struct Member
+    {
+        Member* m_pNext;
+        Member* m_pNextSame;
+        Value m_kName;
+        Value m_kValue;
+    };
+    __forceinline ~ValueObject()
+    {
+        Clear();
+        if (m_pPool != NULL) {
+            MemoryAllocator* pAllocator = m_pPool->m_pAllocator;
+            m_pPool->~ValuePool();
+            pAllocator->Free(m_pPool);
+        }
+    }
+    void Clear();
+    ValuePool* m_pPool;
+    Member* m_pHead;
+    int m_nCount;
+};
+
+// @gms 0x1404e6810 ??_GValueArray@nxa@@QEAAPEAXI@Z
+// @gms 0x1404e68f0 ??_GValueObject@nxa@@QEAAPEAXI@Z
+
+// @gms 0x1404e6990 ?Clear@ValueObject@nxa@@QEAAXXZ
+void ValueObject::Clear()
+{
+    if (m_nCount == 0)
+        return;
+    Member* pNext;
+    for (Member* p = m_pHead; p != NULL; p = pNext) {
+        pNext = p->m_pNext;
+        Member* pNextSame;
+        for (Member* pSame = p; pSame != NULL; pSame = pNextSame) {
+            pNextSame = pSame->m_pNextSame;
+            pSame->m_kName.~Value();
+            pSame->m_kValue.~Value();
+        }
+    }
+    m_pHead = NULL;
+    m_nCount = 0;
+}
+
+__forceinline void ValueData::Release()
+{
+    switch (m_nKind) {
+    case 0:
+        return;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        break;
+    case 5:
+    case 6:
+        if ((m_nFlags & 0xf0) == 0x30)
+            free(HeapString());
+        break;
+    case 7:
+        if ((m_nFlags & 0xf) == 2)
+            ((ValueArray*)m_abPayload)->~ValueArray();
+        break;
+    case 8:
+        if ((m_nFlags & 0xf) == 2)
+            ((ValueObject*)m_abPayload)->~ValueObject();
+        break;
+    }
+    memset(this, 0, sizeof(*this));
+}
+
+// @gms 0x1404e6a10 ?Reset@Value@nxa@@QEAAXXZ
+void Value::Reset()
+{
+    Release();
+}
+
+typedef bool (*PFN_EnqueueLog)(int, const ValueData*);
+
+static bool EnqueueStageLog(HMODULE* ppModule, int nCode, const ValueData* pLog)
+{
+    if (!IsModuleLoaded(ppModule))
+        return false;
+    return ((PFN_EnqueueLog)s_pfn_enqueueStageLog)(nCode, pLog);
+}
+
+static bool EnqueueErrorLog(HMODULE* ppModule, int nCode, const ValueData* pLog)
+{
+    if (!IsModuleLoaded(ppModule))
+        return false;
+    return ((PFN_EnqueueLog)s_pfn_enqueueErrorLog)(nCode, pLog);
+}
+
+} // namespace nxa
+
+// @gms 0x1404e5dd0 ?EnqueueStageLog@Unk_NexonAnalytics@@QEAA_NHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+bool Unk_NexonAnalytics::EnqueueStageLog(int nCode, const CStringA& strLog)
+{
+    nxa::Value kLog((const char*)strLog);
+    return nxa::EnqueueStageLog((HMODULE*)this, nCode, &kLog);
+}
+
+// @gms 0x1404e5f30 ?EnqueueErrorLog@Unk_NexonAnalytics@@QEAA_NHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+bool Unk_NexonAnalytics::EnqueueErrorLog(int nCode, const CStringA& strLog)
+{
+    nxa::Value kLog((const char*)strLog);
+    return nxa::EnqueueErrorLog((HMODULE*)this, nCode, &kLog);
+}
+#endif  // !MS2_GMS2
 
 // ---- the other export wrappers (the game calls none of them) ----
 
@@ -911,10 +1133,17 @@ bool LoadModule(HMODULE* ppModule, LPCWSTR pszPath)
     *ppModule = LoadLibraryW(pszPath);
     if (*ppModule == NULL) {
         DWORD dwError = GetLastError();
+#ifndef MS2_GMS2
         SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 0xc);
         ms2_fwprintf_nxa(stdout, L"DLL \xd30c\xc77c\xc744 \xb85c\xb4dc\xd558\xc9c0 \xbabb\xd588\xc2b5\xb2c8\xb2e4. "
                 L"- module-path=\"%ls\", error-code=%lu", pszPath, dwError);
         SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 7);
+#else   // MS2_GMS2
+        const fmt::internal::ArgArray<2>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(pszPath),
+            fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(dwError)};
+        GetLogString()->FUN_1406530d0(1, 400, L"DLL \xd30c\xc77c\xc744 \xb85c\xb4dc\xd558\xc9c0 \xbabb\xd588\xc2b5\xb2c8\xb2e4. "
+            L"- module-path=\"{0}\", error-code={1}", fmt::ArgList(fmt::internal::make_type(pszPath, dwError), values));
+#endif  // !MS2_GMS2
         return false;
     }
     return FUN_14092d8f0(ppModule);

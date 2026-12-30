@@ -301,6 +301,7 @@ class Unk_RuMentoring : public CGameEventValueMentoring { };
 class Unk_RuManager { public: Unk_RuMentoring* GetMentoring(); };
 
 #ifdef MS2_GMS2
+WC_WRAP(7)
 inline Unk_RuMentoring* Unk_RuManager::GetMentoring()
 {
     return reinterpret_cast<Unk_RuMentoring*>(reinterpret_cast<char*>(this) + 0x448);
@@ -433,6 +434,7 @@ MS2_CHECK_OFFSET(Unk_MentorInstance, m_progress, 0x18);
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascriptbind_gms2.h"
+// MS2_GMS2_LIB noinline ATL::CAtlArray<unsigned int>::GrowBuffer
 #endif  // MS2_GMS2
 // The quest instance is a CQuest: CPtred (0x18) then CQuestCommon at +0x18, whose slots (GetData, IsComplete,
 // IsActive, IsRewarded, GetStartTime) are Unk_MentorProgress above. CQuestManagerCommon (CQuestManager+0x10)

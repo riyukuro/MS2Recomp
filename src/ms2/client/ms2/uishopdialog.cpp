@@ -147,11 +147,15 @@
 // ---- unit-local placeholders (names invented) -------------------------------------------------------------------
 
 // The "m_money" label of the star shop (an ASUIComponent; text setter 0x1422e4b80).
+#ifndef MS2_GMS2
 class ASLabel : public ASDisplayObject
 {
 public:
     void FUN_1422e4b80(const CStringW& strText);
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/aslabel.h"
+#endif  // !MS2_GMS2
 
 // The "openWindowPos" UI message sent to the inventory (ASData + type, 0x50 bytes).
 typedef UIMsg Unk_ShopUIMsg;
@@ -337,6 +341,13 @@ namespace NotifyContext { class BindData; }
 
 #ifdef MS2_GMS2
 #include "ms2/gfxui/dragslot.h"
+template <> __forceinline MS2Ptr<ASMovieClip>& MS2Ptr<ASMovieClip>::operator=(const MS2Ptr<ASMovieClip>& other)   // expanded in this unit
+{
+    other.AddRef();
+    Release();
+    m_p = other.m_p;
+    return *this;
+}
 #endif  // MS2_GMS2
 class Unk_NotifyContext { public: static NotifyContext::BindData* FindBinding(const CString& strName); };   // the bound UI component of a name
 class InvenSlot                                                     // the inventory slot the movie's OnSell names
@@ -521,6 +532,10 @@ static UICommon::CMyPCKeyInputController s_keyInput;
 static CString s_strJobCode("jobCode");
 static CString s_strSortValue("sortValue");
 static CString s_strTabIndex("tabIndex");
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 static CString s_strBuySound("shop_itembuy");
 static CString s_strResetSound("shop_reset");
 static CString s_strErrorSound("system_notice_error_warningBag");
@@ -866,9 +881,9 @@ void UIShopDialog::OnLoadComplete()
         if (spNpc != 0) {
 #endif  // !MS2_GMS2
             if (strIcon.IsEmpty()) {
-                strIcon = spNpc->m_strShopIcon;
+                strIcon = spNpc->m_strShopIcon /*GMS2 m_basic.m_strShopIcon*/;
                 if (strIcon.IsEmpty())
-                    strIcon = spNpc->m_strIcon;
+                    strIcon = spNpc->m_strIcon /*GMS2 m_basic.m_strIcon*/;
             }
             strGender = spNpc->IsFemale() ? "girl" : "boy";
         }
@@ -951,10 +966,14 @@ void UIShopDialog::OnLoadComplete()
                 m_spEquip->SetClip(spClip);
         }
     }
+#ifndef MS2_GMS2
     {
         CString strName("m_money");
         m_spMoney = m_spShop->FUN_140c436d0<ASLabel>(strName);
     }
+#else   // MS2_GMS2
+    m_spMoney = m_spShop->FUN_140c436d0<ASLabel>("m_money");
+#endif  // !MS2_GMS2
     if (m_spMoney.get() != 0 && m_nShopType == 2) {
         __int64 nOwned = GetCurrencyAmount(0xf, 0, 0);
         const CStringW& strAmount = FUN_1418fec00(0xf, nOwned, 0);
@@ -1186,10 +1205,18 @@ int UIShopDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pA
             MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
             if (spData == 0)
                 return 1;
+#ifndef MS2_GMS2
             if (0 < spData->GetMaidId()) {
+#else   // MS2_GMS2
+            if (0 < spData->maid.maidID) {
+#endif  // !MS2_GMS2
                 UIMaidRecipeListDialog* pList = GetMaidRecipeListDialog(0x4ecb);
                 if (pList != 0) {
+#ifndef MS2_GMS2
                     pList->FUN_1412db660(spData->GetMaidId(), fX, fY);
+#else   // MS2_GMS2
+                    pList->FUN_1412db660(spData->maid.maidID, fX, fY);
+#endif  // !MS2_GMS2
                     if ((((CUIService*)(TSingleton<CUIService>::GetInstance()))->IsDialogOpen((eUIClassID)(0x4ecb))) != 0)
                         pList->FUN_1412db6c0();
                     else
@@ -1334,7 +1361,7 @@ void UIShopDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
 
 #ifdef MS2_GMS2
         if (spBox->GetSeason() != 0)                // the coin's name with the season of its box
-            strText = FUN_14028dfa0<CStringW, int>(CStringW(L"s_common_gacha_item_name"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nCoin), spBox->GetSeason());
+            strText = FUN_14028dfa0<CStringW, unsigned>(CStringW(L"s_common_gacha_item_name"), TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nCoin), spBox->GetSeason());
 #endif  // MS2_GMS2
         ASTooltip tip(1, 2);
         if (tip.ApplyTextTooltip(strText)) {

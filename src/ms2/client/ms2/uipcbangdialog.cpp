@@ -727,7 +727,11 @@ void UIPcBangDialog::OnClickItemGet(const Scaleform::GFx::FunctionHandler::Param
 {
     COutPacket packet(static_cast<int>(SendOp::PcBangBonus), 0);
     packet.WriteUInt8(1);
+#ifndef MS2_GMS2
     packet.WriteUInt8((unsigned char)(unsigned __int64)params.pUserData);
+#else   // MS2_GMS2
+    packet.WriteUInt8((unsigned char)m_received);
+#endif  // !MS2_GMS2
     FUN_140710590(packet);
 }
 MS2_REPLACE_METHOD(0x141325D70, UIPcBangDialog, OnClickItemGet, 99, 0x1DF98A6C);

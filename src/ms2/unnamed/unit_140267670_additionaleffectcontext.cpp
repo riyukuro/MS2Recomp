@@ -23,9 +23,17 @@ Unk_List* FUN_14027c650(Unk_List* l, int blockSize) noexcept;
 struct Unk_AEList { void* pad[6]; Unk_AEList() { FUN_14027c650((Unk_List*)this, 10); } };
 enum Unk_AdditionalEventValue { Unk_AdditionalEventValue_None = 0 };   // as commonstructptred.h
 typedef ATL::CAtlList<Unk_AdditionalEventValue> Unk_AEValueList;
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlList<Unk_AdditionalEventValue>::AddTail/1
+#endif  // MS2_GMS2
 class CAdditionalEvent : public CPtred { public:
-    Unk_AEList events;
+    Unk_AEList /*GMS2 Unk_AEValueList*/ events;
+#ifndef MS2_GMS2
     void Add(Unk_AdditionalEventValue value);   // 0x1402804b0
+#else   // MS2_GMS2
+    void Add(Unk_AdditionalEventValue value) { events.AddTail(value); }
+#endif  // !MS2_GMS2
     virtual ~CAdditionalEvent();
 };
 MS2_CHECK_SIZE(CAdditionalEvent, 0x48);
@@ -126,8 +134,13 @@ void AdditionalEffectEventCtx::Init()
 // @0x140267960
 void AdditionalEffectEventCtx::CopyFrom(MS2Ptr<AdditionalEffectEventCtx> other)
 {
+#ifndef MS2_GMS2
     if (FUN_14027ece0((Unk_Ref16*)&other, 0) != 0)
         return;
+#else   // MS2_GMS2
+    if (other == 0)
+        return;
+#endif  // !MS2_GMS2
     m_18 = FUN_14027f2e0(&other)->m_18;
     m_20 = FUN_14027f2e0(&other)->m_20;
     m_28 = FUN_14027f2e0(&other)->m_28;

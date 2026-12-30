@@ -188,6 +188,22 @@ struct Unk_TransformLess
     bool operator()(const NiTransform& kA, const NiTransform& kB) const;
 };
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::_Destroy_range1<efd::CustomAllocator<efd::set<unsigned char> > >/4:false_type
+// MS2_GMS2_LIB forceinline std::_Destroy_range<efd::CustomAllocator<efd::set<unsigned char> > >/3
+// MS2_GMS2_LIB forceinline std::_Destroy_range1<efd::CustomAllocator<efd::set<NiAVObject*> > >/4:false_type
+// MS2_GMS2_LIB forceinline std::_Destroy_range<efd::CustomAllocator<efd::set<NiAVObject*> > >/3
+// MS2_GMS2_LIB forceinline std::_Destroy_range1<efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >/4:false_type
+// MS2_GMS2_LIB forceinline std::_Destroy_range<efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >/3
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move_al_unchecked<efd::set<unsigned char>*, efd::set<unsigned char>*, efd::CustomAllocator<efd::set<unsigned char> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move_al_unchecked<efd::set<NiAVObject*>*, efd::set<NiAVObject*>*, efd::CustomAllocator<efd::set<NiAVObject*> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move_al_unchecked<efd::map<unsigned char, unsigned char>*, efd::map<unsigned char, unsigned char>*, efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move<efd::set<unsigned char>*, efd::set<unsigned char>*, efd::CustomAllocator<efd::set<unsigned char> > >
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move<efd::set<NiAVObject*>*, efd::set<NiAVObject*>*, efd::CustomAllocator<efd::set<NiAVObject*> > >
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move<efd::map<unsigned char, unsigned char>*, efd::map<unsigned char, unsigned char>*, efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<NiTransform, MeshList, Unk_TransformLess, efd::CustomAllocator<std::pair<const NiTransform, MeshList> >, false> >::clear
+#endif  // MS2_GMS2
+
 template class std::vector<unsigned char, efd::CustomAllocator<unsigned char> >;
 template class std::vector<efd::vector<unsigned char>, efd::CustomAllocator<efd::vector<unsigned char> > >;
 template class std::vector<efd::set<unsigned char>, efd::CustomAllocator<efd::set<unsigned char> > >;

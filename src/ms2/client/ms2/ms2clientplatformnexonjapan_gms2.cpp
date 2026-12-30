@@ -73,7 +73,7 @@ bool CClientPlatformNexonJapan::vfunc_41(__int64 a1)
 {
     if (!((class CFeatureManager*)FUN_140166410())->FUN_14036d650())
         return false;
-    return GetRedMeratBalance() >= a1;
+    return GetRedMeratBalance() - a1 >= 0;
 }
 
 // @gms 0x1406a4f40 ?vfunc_26@CClientPlatformNexonJapan@@UEAAXPEAX@Z
@@ -85,17 +85,15 @@ int CClientPlatformNexonJapan::vfunc_17() { return 1; }
 // @gms 0x1406a4f60 ?vfunc_20@CClientPlatformNexonJapan@@UEAAXHH@Z
 void CClientPlatformNexonJapan::vfunc_20(int, int) {}
 
-// @gms 0x1406a4f70 ?vfunc_28@CClientPlatformNexonJapan@@UEAAPEAXXZ
-void* CClientPlatformNexonJapan::vfunc_28()
+// @gms 0x1406a4f70 ?vfunc_28@CClientPlatformNexonJapan@@UEAAXXZ
+void CClientPlatformNexonJapan::vfunc_28()
 {
-    void* pManager = CClientPlatformBase::vfunc_28();
-    if (MS2Ptr<CAntiHackNGS> spWatcher = GetAntiHackWatcher()) {
-        if (spWatcher->Start() == 0)
-            g_nWatchError = 0x67;
-    } else {
+    CClientPlatformBase::vfunc_28();
+    MS2Ptr<CAntiHackNGS> spWatcher = GetAntiHackWatcher();
+    if (spWatcher == 0)
         g_nWatchError = 0x68;
-    }
-    return pManager;
+    else if (spWatcher->Start() == 0)
+        g_nWatchError = 0x67;
 }
 
 // @gms 0x1406a5010 ?vfunc_29@CClientPlatformNexonJapan@@UEAAXXZ
@@ -155,10 +153,11 @@ CStringA CClientPlatformNexonJapan::vfunc_75()
     if (TSingleton<CClientPlatformNexonJapan>::GetInstance() == 0)
         return strServiceId;
     CStringA aServiceIds[6];
-    aServiceIds[1] = JPN_SERVICE_ID_1;
     aServiceIds[4] = JPN_SERVICE_ID_4;
     aServiceIds[5] = JPN_SERVICE_ID_5;
-    strServiceId = aServiceIds[(unsigned int)vfunc_74()];
+    aServiceIds[1] = JPN_SERVICE_ID_1;
+    unsigned nIndex = vfunc_74();
+    strServiceId = aServiceIds[nIndex];
     return strServiceId;
 }
 

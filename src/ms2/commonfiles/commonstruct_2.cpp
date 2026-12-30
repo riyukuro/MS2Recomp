@@ -505,7 +505,11 @@ template MS2Ptr<CIngredientInfo>::MS2Ptr(const MS2Ptr<CIngredientInfo>&);
 // @0x14027c9f0
 template MS2Ptr<CIngredientInfo>::MS2Ptr(int);
 // @0x14027ca10
+#ifndef MS2_GMS2
 template MS2Ptr<CIngredientInfo>::MS2Ptr(CIngredientInfo*);
+#else   // MS2_GMS2
+template MS2Ptr<CIngredientInfo>::MS2Ptr(CIngredientInfo*, int);
+#endif  // !MS2_GMS2
 // @0x14027ca40
 template TPtrValue<ATL::CAtlList<MS2Ptr<CUserLimitHistory>>>::TPtrValue(const TPtrValue<ATL::CAtlList<MS2Ptr<CUserLimitHistory>>>&);
 // @0x14027ca80
@@ -514,7 +518,11 @@ Unk_Ref16* FUN_14027ca80(Unk_Ref16* t, int) { t->m_p = 0; return t; }
 template MS2Ptr<AdditionalEffectEventCtx>::MS2Ptr(const MS2Ptr<AdditionalEffectEventCtx>&);
 class CAdditionalEvent; typedef MS2Ptr<CAdditionalEvent> Unk_RefT;   // C3: was a Unk_Ref16 view
 // @0x14027cae0
+#ifndef MS2_GMS2
 template MS2Ptr<CAdditionalEvent>::MS2Ptr(CAdditionalEvent*);
+#else   // MS2_GMS2
+template MS2Ptr<CAdditionalEvent>::MS2Ptr(CAdditionalEvent*, int);
+#endif  // !MS2_GMS2
 // @0x14027cb10
 template MS2Ptr<CAdditionalEvent>::MS2Ptr();
 // @0x14027cb30
@@ -526,7 +534,11 @@ Unk_Ref16* FUN_14027cb70(Unk_Ref16* t, int) { t->m_p = 0; return t; }
 // @0x14027cb90
 template MS2Ptr<CUgcItemLook>::MS2Ptr(int);
 // @0x14027cbb0
+#ifndef MS2_GMS2
 template MS2Ptr<CUgcItemLook>::MS2Ptr(CUgcItemLook*);
+#else   // MS2_GMS2
+template MS2Ptr<CUgcItemLook>::MS2Ptr(CUgcItemLook*, int);
+#endif  // !MS2_GMS2
 // @0x14027cbe0
 Unk_HistRef::Unk_HistRef(Unk_HistRef&& o) { m_p = o.m_p; o.m_p = 0; }   // was the free FUN_14027cbe0(Unk_Ref16*, Unk_Ref16*)
 // @0x14027cc10

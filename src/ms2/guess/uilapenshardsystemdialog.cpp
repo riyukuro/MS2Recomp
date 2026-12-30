@@ -95,6 +95,10 @@
 #include "ms2/placeholder/astooltip.h"
 #include "ms2/placeholder/asslot.h"
 #include "ms2/client/ms2/iteminfoslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/itemslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/uientityeventdispatcher.h"
 
 // The tooltip callback's Delegate base is first emitted here.
@@ -445,7 +449,7 @@ inline LapenshardSlotBag* FUN_140a70b70(NotifyContext::BindData* pEntry)
 #endif  // MS2_GMS2
 
 // @0x140c610e0
-static LapenshardSlotBag* BindBagReg(CString* pstrBag)
+static /*GMS2 __declspec(noinline) static*/ LapenshardSlotBag* BindBagReg(CString* pstrBag)
 {
     RemoveLapenshardSlotBag(*pstrBag);
     return FUN_140a703d0(*pstrBag);
@@ -453,6 +457,17 @@ static LapenshardSlotBag* BindBagReg(CString* pstrBag)
 
 // ---- LapenshardEquipSlotPanel ----
 
+
+#ifdef MS2_GMS2
+// The child lookup of the script object: called, its body is known here as in the image.
+inline __declspec(noinline) MS2Ptr<ASMovieClip> AScript::FUN_1409b4560(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<ASMovieClip>::Own(v, m_nMovieId);
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x140c5d680
 void LapenshardEquipSlotPanel::vfunc_3()
 {
@@ -1495,7 +1510,11 @@ struct Unk_LsPktB : Unk_LsRecHead
 // @0x140c6a020
 Unk_LsRecHead::Unk_LsRecHead() : m_nUid(0), m_nItemId(0), m_nSlot(0) {}
 // @0x140c6a050
+#ifndef MS2_GMS2
 Unk_LsPktA::Unk_LsPktA() : m_n10(0), m_nTotal(0) {}
+#else   // MS2_GMS2
+Unk_LsPktA::Unk_LsPktA() { memset(this, 0, sizeof(*this)); }
+#endif  // !MS2_GMS2
 // @0x140c69fb0
 #ifndef MS2_GMS2
 Unk_LsPktB::Unk_LsPktB() : m_ingredients(0x11, 0.75f, 0.25f, 2.25f, 10), m_bSuccess(false), m_n5c(0) {}
@@ -1512,6 +1531,10 @@ void DestroyItemInfoSlot(const CString& strSlot);                               
 void DestroyItemSlotBag(const CString& strSlot);
 void CreateItemInfoSlot(const CString& strSlot, MS2Ptr<CItem> spItem, int a, int b, int c);   // create the item slot of a name
 int GetItemRank(int nItemId);
+
+#ifdef MS2_GMS2
+class CItemOptionTable;                                                            // knows the rank of an item
+#endif  // MS2_GMS2
 void* GetGameRule();
 class CGameRule   // C3: member view for the former free stand-ins
 {
@@ -1648,7 +1671,7 @@ void LapenshardUpgradeSlotPanel::FUN_140c65360(ItemInfoSlot& slot, ASTooltip& to
         {
             spShown = spItem->Clone();
             if (spShown.get() != 0)
-                spShown->FUN_140526bf0(GetItemRank(spItem->GetItemId()));
+                spShown->FUN_140526bf0(GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)TSingleton<CItemOptionTable>::GetInstance())->GetRankOrOne*/(spItem->GetItemId()));
         }
         tooltip.FUN_1409e0d40(spShown.get());
     }
@@ -2430,22 +2453,28 @@ void LapenshardUpgradeSlotPanel::FUN_140c65540(CString& strBag, MS2Ptr<CItemLape
             if (spEntry == 0 || spEntry->IsEmpty())
                 continue;
             unsigned nItemId = spEntry->GetItemId();
+#ifndef MS2_GMS2
             int nKind = spEntry->m_b;
+#endif  // !MS2_GMS2
             int nGrade = GetItemRank(nItemId);
             int nCount = spEntry->m_c;
             MS2Ptr<CItem> spItem(new CItem());
+#ifndef MS2_GMS2
             if (spItem->InitWithCount(nItemId, nGrade, 0, nCount) == 0)
                 continue;
-#ifndef MS2_GMS2
             if (nTier != 0)
             {
                 bool bMark = nKind == 0x5d || nKind == 0x5e || nKind == 0x5f;
                 if (bMark)
                     spItem->SetEvent(1);
             }
+#else   // MS2_GMS2
+            const bool bCreated = spItem->InitWithCount(nItemId, nGrade, 0, nCount) != 0;
+            if (bCreated)
+            {
 #endif  // !MS2_GMS2
             items.Add(spItem);
-            kinds.Add(nKind);
+            kinds.Add(nKind /*GMS2 spEntry->m_b*/); /*GMS2 }*/
         }
     }
     int nStyle = 0x20403 /*GMS2 0x20401*/;
@@ -2498,7 +2527,7 @@ void LapenshardUpgradeSlotPanel::UpdateSourceAndResultSlots()
                     ASObj obj(2);
                     obj.SetStringMember("bindID", m_strSource);
                     spSourceSlot->FUN_140acd1f0("setData", AScript(obj));
-                    strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spItem->GetItemId()), GetItemRank(spItem->GetItemId()));
+                    strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spItem->GetItemId()), GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)TSingleton<CItemOptionTable>::GetInstance())->GetRankOrOne*/(spItem->GetItemId()));
                 }
             }
         }
@@ -2529,7 +2558,7 @@ void LapenshardUpgradeSlotPanel::UpdateSourceAndResultSlots()
                     ASObj obj(2);
                     obj.SetStringMember("bindID", m_strResult);
                     spResultSlot->FUN_140acd1f0("setData", AScript(obj));
-                    strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spItem->GetItemId()), GetItemRank(spItem->GetItemId()));
+                    strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spItem->GetItemId()), GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)TSingleton<CItemOptionTable>::GetInstance())->GetRankOrOne*/(spItem->GetItemId()));
                 }
             }
         }
@@ -2621,7 +2650,7 @@ void LapenshardUpgradeSlotPanel::ShowUpgradeResult(bool bSuccess)
             if (pBag != 0)
                 pBag->SetTipFn(Delegate<void(ItemInfoSlot&, ASTooltip&)>(this, &LapenshardUpgradeSlotPanel::FUN_140c65360));
         }
-        CStringW strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spItem->GetItemId()), GetItemRank(spItem->GetItemId()));
+        CStringW strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spItem->GetItemId()), GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)TSingleton<CItemOptionTable>::GetInstance())->GetRankOrOne*/(spItem->GetItemId()));
         obj.SetStringMember("successSlotBindID", strSuccess);
         obj.SetWStringMember("successItemName", strName);
     }
@@ -2645,7 +2674,7 @@ void LapenshardUpgradeSlotPanel::ShowUpgradeResult(bool bSuccess)
             if (pBag != 0)
                 pBag->SetTipFn(Delegate<void(ItemInfoSlot&, ASTooltip&)>(this, &LapenshardUpgradeSlotPanel::FUN_140c65360));
         }
-        CStringW strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spItem->GetItemId()), GetItemRank(spItem->GetItemId()));
+        CStringW strName = FUN_14183e9c0(TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spItem->GetItemId()), GetItemRank /*GMS2 ((Unk_GmsItemRankTable*)TSingleton<CItemOptionTable>::GetInstance())->GetRankOrOne*/(spItem->GetItemId()));
         obj.SetStringMember("failSlotBindID", strFail);
         obj.SetWStringMember("failItemName", strName);
     }

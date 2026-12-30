@@ -419,6 +419,17 @@ CString UIPlayInstrumentDialog::GetTypeName()
     return "PlayInstrumentDialog";
 }
 
+#ifdef MS2_GMS2
+// In place in the lookup of the child: the old bar is released before the new one is stored.
+template <> __forceinline MS2Ptr<ASButtonBar>& MS2Ptr<ASButtonBar>::operator=(const MS2Ptr<ASButtonBar>& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+#endif  // MS2_GMS2
+
 // @0x14100a470
 void UIPlayInstrumentDialog::OnLoadComplete()
 {

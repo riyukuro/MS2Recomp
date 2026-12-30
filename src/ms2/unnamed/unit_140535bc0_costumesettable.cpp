@@ -63,7 +63,11 @@ int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
 int FUN_1405451c0(CStringA &);  // C3: the definition's signature
-CStringA FUN_1405451e0(int);  // C3: the definition's signature
+
+#ifdef MS2_GMS2
+int GetSlotType(CString strName);  // the number of a slot name
+#endif  // MS2_GMS2
+CStringA FUN_1405451e0 /*GMS2 GetSlotName*/(int);  // C3: the definition's signature
 Unk_LaunchOptions* GetLaunchOptions();
 class Unk_LaunchOptions   // C3: member view for the former free stand-ins
 {
@@ -204,7 +208,7 @@ int CostumeSetTable::LoadXml()
             Unk_SplitA(strSlots, (ATL::CAtlArray<CStringA>*)&(arrSlots), ",");
             for (unsigned i = 0; i < arrSlots.GetCount(); i++)
             {
-                int nSlot = FUN_1405451c0(arrSlots[i]);
+                int nSlot = FUN_1405451c0 /*GMS2 GetSlotType*/(arrSlots[i]);
                 if (nSlot == 0 /*GMS2 0x14*/)
                     continue;
                 int nValue = 0;
@@ -217,7 +221,7 @@ int CostumeSetTable::LoadXml()
                 int nKey = nIndex;
                 if (spSet->m_mapTransparency.Lookup(nKey) != 0)
                     continue;
-                CString strNumber = FUN_1405451e0(nKey);
+                CString strNumber = FUN_1405451e0 /*GMS2 GetSlotName*/(nKey);
                 CString strAttr = Unk_SocketFormat("slot_{0}", strNumber);
                 unsigned nItemId = 0;
                 XmlGetAttr((class TiXmlElement*)(pNode), strAttr, nItemId);

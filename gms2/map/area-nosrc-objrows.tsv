@@ -7,12 +7,10 @@
 1401d3bf0	commonfiles/additionaldata_gms2.cpp	?FindAdditionalGroup@SkillDataTableCli@@SA?AV?$TPtrValue@V?$CAtlMap@IV?$MS2Ptr@VAdditionalData@@@@V?$CElementTraits@I@ATL@@V?$CElementTraits@V?$MS2Ptr@VAdditionalData@@@@@3@@ATL@@@@I@Z	code	156
 1401d5520	client/ms2/additionalcli_2.cpp	??1AdditionalProperties@@QEAA@XZ	call	530
 1401d5a40	commonfiles/questmasktable.cpp	??_G?$TPtredDummy@V?$CAtlMap@IV?$TPtr@UQuestMask@@@@V?$CElementTraits@I@ATL@@V?$CElementTraits@V?$TPtr@UQuestMask@@@@@3@@ATL@@@@UEAAPEAXI@Z	slot	66
-1401d6eb0	commonfiles/additionaldata_gms2.cpp	?SetAt@?$CAtlMap@IU?$pair@MM@std@@V?$CElementTraits@I@ATL@@V?$CElementTraits@U?$pair@MM@std@@@4@@ATL@@QEAAPEAU__POSITION@@IAEBU?$pair@MM@std@@@Z	order	175
+1401d6eb0	commonfiles/additionaldata_gms2.cpp	?SetAt@?$CAtlMap@IUUnk_DurationChange@@V?$CElementTraits@I@ATL@@V?$CElementTraits@UUnk_DurationChange@@@3@@ATL@@QEAAPEAU__POSITION@@IAEBUUnk_DurationChange@@@Z	order	175
 1401d7630	client/ms2/uiupperhuddialog.cpp	?deallocate@?$allocator@VValue@GFx@Scaleform@@@std@@QEAAXQEAVValue@GFx@Scaleform@@_K@Z	near-call	66
-1401de130	client/ms2/uiitemsocketsystemdialog.cpp	??1?$_Uninitialized_backout_al@PEAU?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@2@@std@@QEAA@XZ	code	52
 1401de220	commonfiles/arcademaindata.cpp	?FreeNode@?$CAtlMap@HV?$vector@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@2@@std@@V?$CDefaultElementTraits@H@ATL@@V?$CElementTraits@V?$vector@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@2@@std@@@4@@ATL@@AEAAXPEAVCNode@12@@Z	code	155
 1401de830	commonfiles/arcademaindata.cpp	?RemoveAtPos@?$CAtlMap@HV?$vector@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@2@@std@@V?$CDefaultElementTraits@H@ATL@@V?$CElementTraits@V?$vector@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@2@@std@@@4@@ATL@@QEAAXPEAU__POSITION@@@Z	code	122
-1401ded10	client/ms2/uiitemsocketsystemdialog.cpp	?_Destroy@?$vector@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@V?$allocator@U?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@2@@std@@AEAAXPEAU?$pair@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@0@Z	code	51
 1401e03d0	commonfiles/banktable.cpp	??0CBankItemDefine@@QEAA@XZ	code	104
 1401e0440	commonfiles/banktable.cpp	??1CBankItemDefine@@UEAA@XZ	code	45
 1401e49d0	commonfiles/blackmarketitemoption.cpp	??1CDBBlackMarketProductInfo@@UEAA@XZ	code	66
@@ -36,7 +34,7 @@
 14023c9c0	unnamed/unit_14026a1b0_commonstructpriceconfigs.cpp	?Clear@Unk_CommonPriceRecordList@@QEAAXXZ	order	58
 14023d040	unnamed/forwarders_gms2.cpp	?Parse@Unk_JobSkipField@@QEAAXV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z	near-call	164
 140240ff0	client/ms2/aidebugdialog.cpp	??1?$_Uninitialized_backout_al@PEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$allocator@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@std@@QEAA@XZ	code	51
-1402411d0	commonfiles/commonstruct_wa.cpp	?RewardOf@@YAAEAHAEAV?$map@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@@std@@AEBH@Z	call	154
+1402411d0	commonfiles/commonstruct_wa.cpp	??A?$map@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@@std@@QEAAAEAHAEBH@Z	call	154
 140241850	unnamed/unit_1402ab440_constantsblocks.cpp	?Add@?$CAtlArray@_JV?$CElementTraits@_J@ATL@@@ATL@@QEAA_K_J@Z	call	85
 1402424e0	client/ms2/aidebugdialog.cpp	?_Destroy@?$vector@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$allocator@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@std@@AEAAXPEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@0@Z	code	50
 14024c140	commonfiles/commonutil.cpp	??HATL@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@0@PEB_WAEBV10@@Z	near-call	159
@@ -75,7 +73,6 @@
 1402f8700	commonfiles/gameeventvaluemanager.cpp	??1CGameEventValueFieldEffect@@QEAA@XZ	code	94
 1402f8760	commonfiles/gameeventvaluemanager.cpp	??1CGameEventValueIDIPEvent@@QEAA@XZ	order	44
 1402f8b00	commonfiles/shopeventmanager.cpp	??1CShutdownEventQuest@@UEAA@XZ	code	67
-140307090	commonfiles/shutdowneventvalue.cpp	??1?$map@KHU?$less@K@std@@V?$allocator@U?$pair@$$CBKH@std@@@2@@std@@QEAA@XZ	code	55
 1403087a0	commonfiles/gamerule.cpp	?_Destroy_if_node@?$_Tree@V?$_Tmap_traits@KV?$map@KKU?$less@K@std@@V?$allocator@U?$pair@$$CBKK@std@@@2@@std@@U?$less@K@2@V?$allocator@U?$pair@$$CBKV?$map@KKU?$less@K@std@@V?$allocator@U?$pair@$$CBKK@std@@@2@@std@@@std@@@2@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBKV?$map@KKU?$less@K@std@@V?$allocator@U?$pair@$$CBKK@std@@@2@@std@@@std@@PEAX@2@@Z	call	86
 140308800	commonfiles/gamerule.cpp	?_Erase@?$_Tree@V?$_Tmap_traits@KV?$map@KKU?$less@K@std@@V?$allocator@U?$pair@$$CBKK@std@@@2@@std@@U?$less@K@2@V?$allocator@U?$pair@$$CBKV?$map@KKU?$less@K@std@@V?$allocator@U?$pair@$$CBKK@std@@@2@@std@@@std@@@2@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBKV?$map@KKU?$less@K@std@@V?$allocator@U?$pair@$$CBKK@std@@@2@@std@@@std@@PEAX@2@@Z	call	142
 140308960	commonfiles/gamerule.cpp	?erase@?$_Tree@V?$_Tmap_traits@KV?$map@KKU?$less@K@std@@V?$allocator@U?$pair@$$CBKK@std@@@2@@std@@U?$less@K@2@V?$allocator@U?$pair@$$CBKV?$map@KKU?$less@K@std@@V?$allocator@U?$pair@$$CBKK@std@@@2@@std@@@std@@@2@$0A@@std@@@std@@QEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBKV?$map@KKU?$less@K@std@@V?$allocator@U?$pair@$$CBKK@std@@@2@@std@@@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBKV?$map@KKU?$less@K@std@@V?$allocator@U?$pair@$$CBKK@std@@@2@@std@@@std@@@std@@@std@@@2@0@Z	call	384
@@ -94,7 +91,7 @@
 14034b4c0	client/ms2/string/stringidinterfacebase.cpp	??1?$CRBTree@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@W4PVPStringId@@V?$CStringElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@V?$CElementTraits@W4PVPStringId@@@2@@ATL@@QEAA@XZ	call	143
 14034bcb0	commonfiles/itemdata.cpp	??_GEquipItem@@UEAAPEAXI@Z	slot	77
 14034bdb0	commonfiles/itemdatatable.cpp	??_GCColorPaletteInfo@@UEAAPEAXI@Z	slot	170
-14034bea0	commonfiles/itemdatastruct.cpp	?CallDestructors@?$CAtlArray@UModelGroup@@V?$CElementTraits@UModelGroup@@@ATL@@@ATL@@CAXPEAUModelGroup@@_K@Z	call	240
+14034bea0	commonfiles/itemdata.cpp	?CallDestructors@?$CAtlArray@UModelGroup@@V?$CElementTraits@UModelGroup@@@ATL@@@ATL@@CAXPEAUModelGroup@@_K@Z	call	240
 14034c3b0	commonfiles/itemdata.cpp	?NewNode@?$CRBTree@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV?$CStringElementTraitsI@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CDefaultCharTraits@_W@2@@2@V?$CElementTraits@H@2@@ATL@@AEAAPEAVCNode@12@PEB_WH@Z	call	417
 14034c560	commonfiles/itemdata.cpp	?RBInsert@?$CRBTree@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV?$CStringElementTraitsI@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CDefaultCharTraits@_W@2@@2@V?$CElementTraits@H@2@@ATL@@IEAAPEAVCNode@12@PEB_WH@Z	call	759
 140355690	commonfiles/itemdata.cpp	??_GModelPart@@QEAAPEAXI@Z	code	378
@@ -171,7 +168,6 @@
 1404985f0	commonfiles/tinyxml.cpp	?InsertBeforeChild@TiXmlNode@@QEAAPEAV1@PEAV1@AEBV1@@Z	near	168
 1404986a0	commonfiles/tinyxml.cpp	?InsertAfterChild@TiXmlNode@@QEAAPEAV1@PEAV1@AEBV1@@Z	near	168
 140498750	commonfiles/tinyxml.cpp	?ReplaceChild@TiXmlNode@@QEAAPEAV1@PEAV1@AEBV1@@Z	near	213
-14049acc0	commonfiles/tinyxml.cpp	?CopyTo@TiXmlComment@@IEBAXPEAV1@@Z	near	78
 1404b0620	commonfiles/ugcdef.cpp	?GetStr200@CUgcMarketProduct@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ	code	103
 1404b1950	commonfiles/ugcdef.cpp	??0RideeItemInfo@@QEAA@H_JPEBVCUgcItemLook@@@Z	call	135
 1404bb560	commonfiles/ugcmapoptions.cpp	??1NoticeCubeInfo@@UEAA@XZ	code	45
@@ -368,7 +364,6 @@
 140b39300	client/ms2/ms2renderservice.cpp	?Unk_RsDeviceLostHook@@YAX_N@Z	call	206
 140b4f600	client/ms2/mypc.cpp	?FUN_141525580@MyPC@@QEAAHV?$MS2Ptr@VCSkillRecord@@@@H@Z	order	1575
 140b6bf30	client/ms2/nifeffectparam.cpp	?ParseAttachType@@YAHAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	code	135
-140b6c170	client/ms2/nifeffectparam.cpp	?Next@Unk_NodeQueue@@QEAAPEAVNiAVObject@@_N@Z	call	253
 140b70d50	client/ms2/nifeffectparam.cpp	?SetWeights@@YAXPEAVNiAVObject@@H@Z	call	402
 140b738a0	client/ms2/nifeffectparam.cpp	?RemoveAt@?$CRBTree@UUnk_NifTexKey@@V?$SmartPointer@V?$CCached@V?$SmartPointer@VNiTexture@@@efd@@@@@efd@@V?$CElementTraits@UUnk_NifTexKey@@@ATL@@V?$CElementTraits@V?$SmartPointer@V?$CCached@V?$SmartPointer@VNiTexture@@@efd@@@@@efd@@@5@@ATL@@QEAAXPEAU__POSITION@@@Z	near-call	289
 140ba9d50	client/ms2/pc.cpp	??1CSyncValueMap@@QEAA@XZ	code	43
@@ -396,8 +391,6 @@
 140c66900	client/ms2/stateglide.cpp	?GetEffectIdle@Unk_GlideMove@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ	code	62
 140c7a2e0	client/ms2/worldservice_3.cpp	??1?$CRBTree@IUUnk_WsV1a8@@V?$CElementTraits@I@ATL@@V?$CElementTraits@UUnk_WsV1a8@@@3@@ATL@@QEAA@XZ	near-call	41
 140c7a950	client/ms2/stateskill.cpp	??0Unk_SkillPauseEvent@@QEAA@XZ	code	71
-140ca4230	commonfiles/npcshopdata.cpp	??$_Insert_at@AEAU?$pair@$$CBIV?$MS2Ptr@VCNpcShopData@@@@@std@@PEAU?$_Tree_node@U?$pair@$$CBIV?$MS2Ptr@VCNpcShopData@@@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@IV?$MS2Ptr@VCNpcShopData@@@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIV?$MS2Ptr@VCNpcShopData@@@@@std@@@3@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIV?$MS2Ptr@VCNpcShopData@@@@@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBIV?$MS2Ptr@VCNpcShopData@@@@@std@@PEAX@1@AEAU?$pair@$$CBIV?$MS2Ptr@VCNpcShopData@@@@@1@1@Z~2	call	618
-140ca51e0	commonfiles/npcshopdata.cpp	?_Destroy_if_node@?$_Tree@V?$_Tmap_traits@IV?$MS2Ptr@VCNpcShopData@@@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIV?$MS2Ptr@VCNpcShopData@@@@@std@@@3@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBIV?$MS2Ptr@VCNpcShopData@@@@@std@@PEAX@2@@Z~2	call	82
 140cb4cb0	client/ms2/textureutil.cpp	?SaveTextureToFileW@@YAHPEAV?$CSimpleStringT@_W$00@ATL@@W4_D3DXIMAGE_FILEFORMAT@@PEAVNiTexture@@@Z	near-call	80
 140cb99a0	client/ms2/toolcolorlistbox.cpp	??0Unk_ToolDummyRow@@QEAA@XZ	code	40
 140cbab40	client/ms2/toolpropertygrid.cpp	?UpdateWithParent@CMS2VectorProperty@@QEAAHXZ	code	62
@@ -406,7 +399,6 @@
 140cf6220	client/ms2/uiapartmentdialog.cpp	?FUN_1418b6d40@UIApartmentDialog@@QEAAXAEBUParams@FunctionHandler@GFx@Scaleform@@@Z	call	183
 140d1bcf0	client/ms2/uicharacterlistdialog.cpp	?FUN_1418e9ed0@CCharacterInfo@UICharacterListDialog@@QEAAXI@Z	code	59
 140d24150	client/ms2/uicharacterlistdialog.cpp	??$_Sort_unchecked@PEAV?$MS2Ptr@VCCharacterInfo@UICharacterListDialog@@@@P6A_NV1@0@Z@std@@YAXPEAV?$MS2Ptr@VCCharacterInfo@UICharacterListDialog@@@@0_JP6A_NV1@2@Z@Z	sort	565
-140d2ad30	client/ms2/uicommon.cpp	?FUN_141901170@CMyPCKeyInputController@UICommon@@QEAAHHHPEAV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@Z	call	432
 140d4d600	client/ms2/uigamemenudialog.cpp	?FUN_14193d400@UIGameMenuDialog@@QEAAXXZ	code	47
 140d59310	client/ms2/uigroupmessenger.cpp	??1TalkLog@GroupMessengerData@@UEAA@XZ~1	near	45
 140d59340	client/ms2/uigroupmessenger.cpp	??1Unk_MdEntry@@QEAA@XZ	near	45

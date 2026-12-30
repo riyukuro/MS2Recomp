@@ -59,6 +59,10 @@ unsigned int ParseUInt(const CString& str);                                     
 
 void FUN_140275080(CString& str, void* pOut, const char* pszDelim);   // C3: the exe's void* signature (was Unk_StrVec*)   // splits into a std::vector<CString>
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/splitvector_gms2.h"
+#endif  // MS2_GMS2
+
 // The maps whose movie has already played (playOneTime).
 extern ATL::CAtlArray<unsigned int> DAT_143ab3058;
 template <class T> int Unk_ArrayFind(const ATL::CAtlArray<T>& rArray, const T& rValue);   // index of the value, -1 if absent (0x140408410)
@@ -131,7 +135,16 @@ int CLoadingImageTable::LoadingImage::IsInPeriod() const
 }
 
 // The interval test at 0x1403b4ef0 (defined in fishsimultedata.cpp).
+#ifndef MS2_GMS2
 struct Unk_FishRange { bool IsInRange(unsigned n) const; };   // C3: was CLoadingImageTable::Unk_MapRange::IsInRange
+#else   // MS2_GMS2
+struct Unk_FishRange
+{
+    unsigned m_nMin;
+    unsigned m_nMax;
+    bool IsInRange(unsigned n) const { return m_nMin <= n && m_nMax >= n; }
+};
+#endif  // !MS2_GMS2
 
 // @0x140d44390
 int CLoadingImageTable::LoadingImage::IsExceptMap(int nMapCode) const
@@ -189,12 +202,12 @@ int CLoadingImageTable::Load()
         {
             MoviePtr spMovie(new LoadingMovie);
             std::vector<CString> tokens;   // C3: was Unk_StrVec
-            FUN_140275080(strMovie, &tokens, ",");
+            FUN_140275080 /*GMS2 VectorSplit*/(strMovie, &tokens, ",");
             for (size_t i = 0; i < tokens.size(); i++)
             {
                 tokens[i].Trim();
                 std::vector<CString> parts;   // C3: was Unk_StrVec
-                FUN_140275080(tokens[i], &parts, ":");
+                FUN_140275080 /*GMS2 VectorSplit*/(tokens[i], &parts, ":");
                 if (parts.size() == 2)
                 {
                     int nIndex = ParseUInt(parts[0]);

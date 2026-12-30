@@ -21,6 +21,13 @@ typedef MapII::_Mybase TreeII;
 typedef std::_Tree_val<std::_Tree_simple_types<std::pair<const int, int>>> TValII;
 typedef TValII::_Nodeptr NodeII; struct WdTreeAcc : TreeII { using TreeII::_Destroy_if_node; using TreeII::_Key; using TreeII::_Kfn; using TreeII::_Compare; };   // the protected _Tree members
 typedef MS2Ptr<CIngredientInfo> PIng;
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::allocator<MS2Ptr<CIngredientInfo> >::allocate/1
+// MS2_GMS2_LIB noinline std::vector<MS2Ptr<CIngredientInfo>, std::allocator<MS2Ptr<CIngredientInfo> > >::_Change_array/3
+// MS2_GMS2_LIB forceinline std::vector<MS2Ptr<CIngredientInfo>, std::allocator<MS2Ptr<CIngredientInfo> > >::_Umove_if_noexcept1/4:false_type
+// MS2_GMS2_LIB noinline std::vector<MS2Ptr<CIngredientInfo>, std::allocator<MS2Ptr<CIngredientInfo> > >::_Umove_if_noexcept/3
+#endif  // MS2_GMS2
 typedef MS2Ptr<Probability::LogContext> PLog;
 typedef std::vector<PIng> VIng;
 typedef std::vector<PLog> VLog;

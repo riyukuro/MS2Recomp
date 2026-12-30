@@ -50,7 +50,11 @@ CString GetXmlPath(const CString& strDir, const CString& strFile);
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);   // C3: was FUN_14015eb90
 bool IsElementAvailable(struct Unk_XmlElement*);   // C3: was IsElementAvailable
 int XmlGetAttr(class TiXmlElement*, char const*, class CMsTime&);   // C3: was FUN_140873600
+#ifndef MS2_GMS2
 void ParseFloatList(const CStringW& str, ATL::CAtlArray<float>& arr, const wchar_t* pszDelim);
+#else   // MS2_GMS2
+#include "ms2/commonfiles/parsefloatlist_gms2.h"
+#endif  // !MS2_GMS2
 int GetNextSceneId();
 __int64 GetServerTime();
 

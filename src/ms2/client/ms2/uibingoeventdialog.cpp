@@ -171,6 +171,15 @@ void ParseIntArray(CStringW&, ATL::CAtlArray<int>&, const wchar_t*);
 #include "ms2/placeholder/parseintarray_gms2.h"
 #include "ms2/client/ms2/randomeffectparam.h"
 
+// Exchanges two values of the same size without copying them as objects.
+template <class T> static __forceinline void SwapBits(T& a, T& b)
+{
+    char aHeld[sizeof(T)];
+    memcpy(aHeld, &a, sizeof(T));
+    memcpy(&a, &b, sizeof(T));
+    memcpy(&b, aHeld, sizeof(T));
+}
+
 // ShuffleWithSeed (buffercryptmanager.cpp), expanded in its only caller here.
 static __forceinline void ShuffleBoardNumbers(ATL::CAtlArray<int>* pValues, Unk_Random* pRandom)
 {
@@ -180,12 +189,7 @@ static __forceinline void ShuffleBoardNumbers(ATL::CAtlArray<int>* pValues, Unk_
         int j = pRandom->FUN_1407684c0() % (i + 1);
         if (i != j)
         {
-            int& nRight = (*pValues)[j];
-            int& nLeft = (*pValues)[i];
-            int nTemp = nLeft;
-            int nNew = nRight;
-            nLeft = nNew;
-            nRight = nTemp;
+            SwapBits((*pValues)[i], (*pValues)[j]);
         }
     }
 }
@@ -232,6 +236,24 @@ MS2Ptr<ASItemSlot> Unk_BingoClip::GetItemSlot(const CString& strName)
     return MS2Ptr<ASItemSlot>(0);
 }
 
+
+#ifdef MS2_GMS2
+// The clip and the text lookup are called everywhere in this file.
+inline __declspec(noinline) MS2Ptr<ASMovieClip> AScript::FUN_1409b4560(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<ASMovieClip>::Own(v, m_nMovieId);
+    return 0;
+}
+inline __declspec(noinline) MS2Ptr<ASTextField> AScript::FUN_1409b4620(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<ASTextField>::Own(v, m_nMovieId);
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x140bb4c60
 template <> MS2Ptr<ASItemSlot> UISwfEntity::GetChild<ASItemSlot>(const CString& strName)
 {
@@ -248,7 +270,17 @@ template <> MS2Ptr<ASTextField> UISwfEntity::GetChild<ASTextField>(const CString
     return m_30->FUN_1409b4620(strName);
 }
 
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName);
+#else   // MS2_GMS2
+// the child clips come from the clip's own lookup here
+template <> inline MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName)
+{
+    if (m_30 == 0)
+        return MS2Ptr<ASMovieClip>(0);
+    return reinterpret_cast<AScript*>(m_30.operator->())->FUN_1409b4560(strName);
+}
+#endif  // !MS2_GMS2
 
 #define BINGO_CLIP(p) static_cast<Unk_BingoClip*>((p).operator->())
 #define BINGO_TEXT(p) static_cast<Unk_BingoText*>((p).operator->())
@@ -378,7 +410,7 @@ void UIBingoEventDialog::OnLoadComplete()
                         break;
                     slots->Add(slot);
                     ItemEntity item(rewards->GetAt(i)->GetAt(k));
-                    BINGO_SLOT(slot)->SetItem(item.m_itemId, item.vfunc_o18_1(), item.m_count);
+                    BINGO_SLOT(slot)->SetItem(item.m_itemId, item.vfunc_o18_1 /*GMS2 item.FieldRank*/(), item.m_count);
                     BINGO_SLOT(slot)->FUN_1409ba6d0();
                 }
             }
@@ -1044,6 +1076,16 @@ void UIBingoEventDialog::UpdateCompletedLines()
     }
 }
 
+
+#ifdef MS2_GMS2
+// Queues the step that turns a covered cell and hides its cover.
+__forceinline void UIBingoEventDialog::OpenCell(const MS2Ptr<ASMovieClip>& cell, const MS2Ptr<ASMovieClip>& blind, bool bPlus)
+{
+    m_steps.push(Unk_BingoStep(2, cell, bPlus));
+    blind->vfunc_4(false);
+}
+
+#endif  // MS2_GMS2
 // @0x140bb3050
 void UIBingoEventDialog::FUN_140bb3050(int nIndex)
 {
@@ -1074,8 +1116,12 @@ void UIBingoEventDialog::FUN_140bb3050(int nIndex)
                 MS2Ptr<ASMovieClip> blind = cell->FUN_1409b4560("m_blind");
                 if (blind == 0)
                     continue;
+#ifndef MS2_GMS2
                 m_steps.push(Unk_BingoStep(2, cell, bPlus));
                 blind->vfunc_4(false);
+#else   // MS2_GMS2
+                OpenCell(cell, blind, bPlus);
+#endif  // !MS2_GMS2
             }
         }
         else if (i < 10)
@@ -1088,8 +1134,12 @@ void UIBingoEventDialog::FUN_140bb3050(int nIndex)
                 MS2Ptr<ASMovieClip> blind = cell->FUN_1409b4560("m_blind");
                 if (blind == 0)
                     continue;
+#ifndef MS2_GMS2
                 m_steps.push(Unk_BingoStep(2, cell, bPlus));
                 blind->vfunc_4(false);
+#else   // MS2_GMS2
+                OpenCell(cell, blind, bPlus);
+#endif  // !MS2_GMS2
             }
         }
         else if (i == 10)
@@ -1102,8 +1152,12 @@ void UIBingoEventDialog::FUN_140bb3050(int nIndex)
                 MS2Ptr<ASMovieClip> blind = cell->FUN_1409b4560("m_blind");
                 if (blind == 0)
                     continue;
+#ifndef MS2_GMS2
                 m_steps.push(Unk_BingoStep(2, cell, bPlus));
                 blind->vfunc_4(false);
+#else   // MS2_GMS2
+                OpenCell(cell, blind, bPlus);
+#endif  // !MS2_GMS2
             }
         }
         else if (i == 11)
@@ -1116,8 +1170,12 @@ void UIBingoEventDialog::FUN_140bb3050(int nIndex)
                 MS2Ptr<ASMovieClip> blind = cell->FUN_1409b4560("m_blind");
                 if (blind == 0)
                     continue;
+#ifndef MS2_GMS2
                 m_steps.push(Unk_BingoStep(2, cell, bPlus));
                 blind->vfunc_4(false);
+#else   // MS2_GMS2
+                OpenCell(cell, blind, bPlus);
+#endif  // !MS2_GMS2
             }
         }
         m_steps.push(Unk_BingoStep(1, m_lines[i], bPlus));
@@ -1210,8 +1268,14 @@ void UIBingoEventDialog::FUN_140bb4150(unsigned nLines)
     if ((size_t)nLines == 12)
     {
         ShowSystemNotice(StringFormat(GetGFxManager()->Localize("$s_bingo_event_complete_all_bingo")), 3, 1);
+#ifndef MS2_GMS2
         return;
     }
+#else   // MS2_GMS2
+    }
+    else
+    {
+#endif  // !MS2_GMS2
     MS2Ptr<BingoContext> ref = reinterpret_cast<CGameEventValueBingo*>(reinterpret_cast<CGameEventValueManager*>(reinterpret_cast<Unk_BingoMgr*>(TSingleton<CGameEventValueManager>::GetInstance()))->GetBingoEvent())->Get();
     if (!ref)
         return;
@@ -1224,6 +1288,10 @@ void UIBingoEventDialog::FUN_140bb4150(unsigned nLines)
             return;
         }
     }
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x140bb43a0

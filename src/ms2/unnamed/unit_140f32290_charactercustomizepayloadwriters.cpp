@@ -266,8 +266,9 @@ void FUN_140f32a70(MS2Ptr<CItemData> spData, MS2Ptr<Customize> spCustomize, ASOb
 #else   // MS2_GMS2
             if (!spData->model.groups.IsEmpty())
             {
-                if (spData->model.groups[0].parts.GetCount() > 1)
-                    pList = &spData->model.groups[0].parts[1].customs;
+                const auto& parts = spData->model.groups[0].parts;
+                if (parts.GetCount() > 1)
+                    pList = &parts[1].customs;
             }
 #endif  // !MS2_GMS2
         }
@@ -281,11 +282,12 @@ void FUN_140f32a70(MS2Ptr<CItemData> spData, MS2Ptr<Customize> spCustomize, ASOb
 #endif  // !MS2_GMS2
             {
                 ASObj kEntry(2);
-                kEntry.FUN_140e846b0("id", k);
 #ifndef MS2_GMS2
+                kEntry.FUN_140e846b0("id", k);
                 const MS2Ptr<ItemCustom>& spCustom = (*pList)[k];
                 kEntry.SetStringMember("iconpath", spCustom->name);
 #else   // MS2_GMS2
+                ((class AScript&)(kEntry)).SetIntMember("id", k);
                 kEntry.SetStringMember("iconpath", (*pList)[k].icon);
 #endif  // !MS2_GMS2
                 if ((int)k == nSelected)
@@ -315,15 +317,21 @@ bool FUN_140f33250(ASObj& obj, MS2Ptr<ItemColorEx> spColor, MS2Ptr<CItemData> sp
     }
     else
     {
+#ifndef MS2_GMS2
         unsigned nIndex0 = 0;
         unsigned nWorn;
-        if (spData->IsAvatarColorItem /*GMS2 HasNoSlotModel*/())
+        if (spData->IsAvatarColorItem())
             nWorn = 1;
         else
             nWorn = 2;
         unsigned nIndex1 = nWorn;
         nColor1 = spColor->m_aValues[nIndex0];
         nColor2 = spColor->m_aValues[nIndex1];
+#else   // MS2_GMS2
+        unsigned nIndex1 = spData->HasNoSlotModel() ? 1 : 2;
+        nColor1 = spColor->m_aValues[0];
+        nColor2 = spColor->m_aValues[nIndex1];
+#endif  // !MS2_GMS2
     }
     FUN_140f33400(obj, MS2Ptr<ItemColorEx>(spColor), &nColor1, &nColor2, bAlt);
     return true;
@@ -374,8 +382,9 @@ void FUN_140f33570(MS2Ptr<CItemData> spData, int* pnColor1, int* pnColor2)
 #ifndef MS2_GMS2
             if (spEquip->GetItem()->GetItemId() == spData->GetItemId())
 #else   // MS2_GMS2
+            CItem* pEquipped = spEquip->GetItem().get();
             CItemData* pData = spData.get();
-            if (pData->GetItemId() == spEquip->GetItem()->GetItemId())
+            if (pEquipped->GetItemId() == pData->model.id)
 #endif  // !MS2_GMS2
             {
                 FUN_141424580(MS2Ptr<CEquipItem>(spEquip), (unsigned int*)(pnColor1), 0);

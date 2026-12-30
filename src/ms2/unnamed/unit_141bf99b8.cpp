@@ -284,6 +284,12 @@
 #define NOMINMAX                                // worldservice_tail.h -> interactobject.h -> NxPhysics.h
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\worldservice.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#include <efd/utf8string.h>
+// The destructors of utf8string and AssetLoadResponse call it.
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::_Tidy_deallocate
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/client/ms2/worldservice_tail.h"
 #include "ms2/client/ms2/alphaanimation.h"
@@ -312,6 +318,10 @@
 #include "ms2/placeholder/tptreddummy.h"
 #include "ms2/placeholder/tptrvalue.h"
 #include "ms2/client/ms2/gamerankingcli.h"        // CGameRankingData (m_a18 = pair<CStringA, TPtrValue<CGameRankingData> >)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/global_delete_gms2.h"
+#endif  // MS2_GMS2
 // The container drivers of worldservice_inst.inl, copied: the CAtlMap value types whose destructors are not trivial in the exe
 // (CAtlMap::FreeNode then calls the CNode scalar deleting dtor) are unit-local stand-ins with an out-of-line dtor.
 template <class K> static K WsKey(int n) { return (K)n; }
@@ -530,7 +540,7 @@ void* Unk_WsScalarDeletingDtor(WorldService* pService, unsigned int nFlags)
         if ((nFlags & 4) == 0)
             efd::MemObject::operator delete(pService, sizeof(WorldService));
         else
-            ::operator delete(pService, sizeof(WorldService));
+            ::operator /*GMS2 */ delete /*GMS2 __global_delete*/(pService, sizeof(WorldService));
     }
     return pService;
 }
@@ -545,7 +555,7 @@ void* Unk_WsTextureLayerManagerDeletingDtor(TextureLayerManager* pManager, unsig
         if ((nFlags & 4) == 0)
             efd::MemObject::operator delete(pManager, sizeof(TextureLayerManager));
         else
-            ::operator delete(pManager, sizeof(TextureLayerManager));
+            ::operator /*GMS2 */ delete /*GMS2 __global_delete*/(pManager, sizeof(TextureLayerManager));
     }
     return pManager;
 }

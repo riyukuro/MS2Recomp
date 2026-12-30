@@ -19,8 +19,12 @@ const NiRTTI OutlineRenderStep::ms_RTTI("OutlineRenderStep", &ReloadablePostProc
 OutlineRenderStep::OutlineRenderStep(unsigned __int64 a, unsigned int b)
     : ReloadablePostProcess(a, "OutlineTechnique", 0, b), m_b8(0), m_c0(0)
 {
+#ifndef MS2_GMS2
     NiFixedString name("OutlineRenderStep");
     SetName(name);
+#else   // MS2_GMS2
+    SetName("OutlineRenderStep");
+#endif  // !MS2_GMS2
 }
 
 // @0x1416264b0

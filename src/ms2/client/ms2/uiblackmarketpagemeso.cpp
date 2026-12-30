@@ -236,6 +236,10 @@ void BlackMarketPageMesoSearch::OnMesoPacket(CInPacket& packet)
 }
 MS2_REPLACE_METHOD(0x140F19AE0, BlackMarketPageMesoSearch, OnMesoPacket, 145, 0xCBB38DF1);
 
+
+#ifdef MS2_GMS2
+inline bool IsBelow(int nEnd, int nBegin) { return nEnd < nBegin; }
+#endif  // MS2_GMS2
 // @0x140f19b80
 void BlackMarketPageMesoSearch::OnRangeDropdownChanged(const Scaleform::GFx::FunctionHandler::Params& params)
 {
@@ -251,7 +255,7 @@ void BlackMarketPageMesoSearch::OnRangeDropdownChanged(const Scaleform::GFx::Fun
 #ifndef MS2_GMS2
         if (m_spSearchEnd->GetSelectedIndex() < m_spSearchBegin->GetSelectedIndex())
 #else   // MS2_GMS2
-        if (m_spSearchBegin->GetSelectedIndex() > m_spSearchEnd->GetSelectedIndex())
+        if (IsBelow(m_spSearchEnd->GetSelectedIndex(), m_spSearchBegin->GetSelectedIndex()))
 #endif  // !MS2_GMS2
             m_spSearchBegin->SetSelectedIndex(m_spSearchEnd->GetSelectedIndex());
     }

@@ -80,7 +80,12 @@ CEffectPtr CAfterImageEffectParam::vfunc_6()
 Unk_AfterImageRef::Unk_AfterImageRef(CAfterImageEffectParam* pParam)
 {
     m_pParam = pParam;
+#ifndef MS2_GMS2
     AddRef();
+#else   // MS2_GMS2
+    if (m_pParam)
+        CPtred::AddRefPtred(m_pParam);
+#endif  // !MS2_GMS2
 }
 
 // 0x140987930 is NiColorA(const efd::ColorA&) (Gamebryo inline, emitted by

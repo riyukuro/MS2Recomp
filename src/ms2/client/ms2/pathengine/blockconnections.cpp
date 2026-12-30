@@ -130,10 +130,16 @@ static void CollectLayers(const tSigned32* minimumBlock, const tSigned32* maximu
             cPosition position = mesh->positionFor3DPoint(point[0], point[1], point[2]);
             while (position.cell != -1)
             {
+#ifndef MS2_GMS2
                 cBlockId id = {static_cast<unsigned short>(bx), static_cast<unsigned short>(by)};
+#else   // MS2_GMS2
+                const short x = static_cast<short>(bx);
+                const short y = static_cast<short>(by);
+                cBlockId id = {static_cast<unsigned short>(x), static_cast<unsigned short>(y)};
+#endif  // !MS2_GMS2
                 std::vector<cGroundPoint>& column = layers[id.key()];
                 float height = mesh->heightAtPositionF(position);
-                column.push_back(cGroundPoint(mesh, bx, by, height, position));
+                column.push_back(cGroundPoint(mesh, bx /*GMS2 x*/, by /*GMS2 y*/, height, position));
                 point[2] = static_cast<tSigned32>(height) - 25;
                 position = mesh->positionFor3DPoint(point[0], point[1], point[2]);
             }

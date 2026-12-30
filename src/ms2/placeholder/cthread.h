@@ -7,7 +7,7 @@ class CThread {
 public:
     CThread();
     virtual ~CThread();
-    virtual unsigned int vfunc_1(void*, Unk_140659080&);    // 0x1401d4030 (base: signals ready, returns 0)
+    virtual unsigned /*GMS2 signed*/ int vfunc_1(void*, Unk_140659080&);    // 0x1401d4030 (base: signals ready, returns 0)
     int /*GMS2 __declspec(nothrow) int*/ FUN_1401d3510(DWORD timeout);
     // gamesocket.cpp worker management (non-virtual).
     int FUN_141215220(void*,void*,int,int,void*);

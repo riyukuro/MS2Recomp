@@ -286,10 +286,19 @@ typedef ATL::CRBMap<int, MS2Ptr<AScript> > Unk_CashSlotMap;
 typedef ATL::CRBMap<int, TPtrValue<Unk_CashSlotMap> > Unk_CashPageMap;
 
 // The recursive getChildByName of uiswfentity.inl.
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/finderdeep_gms2.h"
+#endif  // MS2_GMS2
 class Unk_CashChildFinder : public ASDisplayObjectContainer
 {
 public:
+#ifndef MS2_GMS2
     template <class T> MS2Ptr<T> FindTextField(const CString& strName);
+#else   // MS2_GMS2
+    MS2_GMS2_FINDER_DEEP(FindTextFieldDeep, ASTextField)
+    template <class T> MS2Ptr<T> FindTextField(const CString& strName) { return FindTextFieldDeep(m_value, strName); }
+#endif  // !MS2_GMS2
     template <class T> MS2Ptr<T> FUN_14103a840(const CString& strName);
     template <class T> MS2Ptr<T> FUN_14103a9d0(const Scaleform::GFx::Value& v, const CString& strName);
 };
@@ -331,6 +340,7 @@ int UICashShopDialog::CategoryFilter::FUN_141033300(int nCategory, int nId)
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x14103b9a0
 UICashShopDialog::CategoryFilter::CategoryFilter()
     : m_mapInclude(17, 0.75f, 0.25f, 2.25f, 10), m_mapExclude(17, 0.75f, 0.25f, 2.25f, 10)
@@ -341,6 +351,7 @@ UICashShopDialog::CategoryFilter::CategoryFilter()
 UICashShopDialog::CategoryFilter::~CategoryFilter()
 {
 }
+#endif  // !MS2_GMS2
 
 // ---- UICashShopDialog ----
 
@@ -522,14 +533,14 @@ int UICashShopDialog::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
                 if (values.GetCount() != 2)
                     return 0;
                 int nSerial = FUN_1407181a0(values[0]);
-                int nCount = FUN_140718200(values[1]);
+                int nCount = FUN_140718200(values[1]); /*GMS2 {*/
                 MS2Ptr<CMsgBoxData> spBox = FUN_140d73e40(1, 0xa58, 0, CStringW(L""));
                 if (spBox.get() != 0) {
                     spBox->Append<int>(nSerial);
                     spBox->Append<unsigned>(nCount);
                     spBox->SetCallback(Unk_CashBoxDelegate(this, &UICashShopDialog::FUN_141039da0));
                     FUN_140d73c60(spBox);
-                }
+                } /*GMS2 }*/
             }
         }
         return 1;
@@ -887,7 +898,7 @@ void UICashShopDialog::FUN_1410360c0()
         size_t nCapacity = 6;
         if (nPageKey == 1)
             nCapacity = 5;
-        if (MS2Ptr<ASUIComponent> spEmpty = FUN_14103a700(StringFormat("empty{0}", nPageKey)))
+        if (MS2Ptr<ASUIComponent /*GMS2 ASTextField*/> spEmpty = FUN_14103a700(StringFormat("empty{0}", nPageKey)))
             spEmpty->vfunc_4(spSlots->GetCount() == 0);
         size_t nAdded = 0;
         for (POSITION posSlot = spSlots->GetHeadPosition(); posSlot != 0; spSlots->GetNext(posSlot)) {
@@ -937,6 +948,13 @@ void UICashShopDialog::FUN_141036ca0()
     spList->vfunc_24(true);
 }
 
+
+#ifdef MS2_GMS2
+CStringW FUN_1407196b0(long);                                    // number -> text
+// The two numbers of the gift box, added to its text arguments.
+__forceinline void AddNumber(CMsgBoxData* pBox, int n) { pBox->m_args.Add(FUN_140719630(n)); }
+__forceinline void AddCount(CMsgBoxData* pBox, long n) { pBox->m_args.Add(FUN_1407196b0(n)); }
+#endif  // MS2_GMS2
 // @0x141037360
 void UICashShopDialog::FUN_141037360()
 {
@@ -952,8 +970,13 @@ void UICashShopDialog::FUN_141037360()
             if (spBox.get() != 0) {
                 spGift->SetCountClamped(1);
                 spBox->SetItemEntry(spGift, spGift->FUN_140527b10(), 1, 0, -1, -1, 1);
+#ifndef MS2_GMS2
                 spBox->Append<int>(spRow->m_n1c);
                 spBox->Append<unsigned>(spRow->m_n18);
+#else   // MS2_GMS2
+                AddNumber(spBox.get(), spRow->m_n1c);
+                AddCount(spBox.get(), spRow->m_n18);
+#endif  // !MS2_GMS2
                 spBox->SetCallback(Unk_CashBoxDelegate(this, &UICashShopDialog::FUN_141039d30));
                 FUN_140d73c60(spBox);
             }
@@ -969,6 +992,9 @@ void UICashShopDialog::OnChargeCash()
     reinterpret_cast<Unk_CashWorld*>(WorldService::GetInstance())->FUN_141bd9990(strUrl);
 }
 #else   // MS2_GMS2
+// The address as a text of its own.
+inline CString Unk_MakeUrl(LPCSTR pszUrl) { return CString(pszUrl); }
+
 // The global client opens the charge page in its own window while content 0x34 is on; m_n2c8 is 1 until it closes.
 __declspec(noinline) void UICashShopDialog::OnChargeCash()
 {
@@ -977,8 +1003,9 @@ __declspec(noinline) void UICashShopDialog::OnChargeCash()
     {
         // "this account cannot charge"
         ShowMessageBox(L"\ucda9\uc804\ud560 \uc218 \uc5c6\ub294 \uacc4\uc815\uc785\ub2c8\ub2e4.", 0, 0, L"");
+        return;
     }
-    else if (reinterpret_cast<CContentShutdown&>(reinterpret_cast<char*>(TSingleton<CContentShutdownManager>::GetInstance())[8]).Get((CContentShutdown::Content)0x34) == 1)
+    if (reinterpret_cast<CContentShutdown&>(reinterpret_cast<char*>(TSingleton<CContentShutdownManager>::GetInstance())[8]).Get((CContentShutdown::Content)0x34) == 1)
     {
         if (m_n2c8 != 1)
         {
@@ -991,17 +1018,15 @@ __declspec(noinline) void UICashShopDialog::OnChargeCash()
             if (static_cast<CCashChargeDialog*>(m_p2c0)->Create(0x94, CWnd::FromHandle(((efd::Win32PlatformService*)FUN_140aadf80())->GetWindowRef())) != 0)
             {
                 m_n2c8 = 1;
-                static_cast<CCashChargeDialog*>(m_p2c0)->Navigate((LPCSTR)GetChargeUrl());
+                static_cast<CCashChargeDialog*>(m_p2c0)->Navigate(Unk_MakeUrl(GetChargeUrl()));
                 static_cast<CCashChargeDialog*>(m_p2c0)->CenterOnScreen();
                 static_cast<CCashChargeDialog*>(m_p2c0)->ShowWindow(SW_SHOW);
             }
         }
+        return;
     }
-    else
-    {
-        CString strUrl = GetCashShopPayUrl(DAT_143ab2840);
-        reinterpret_cast<Unk_CashWorld*>(WorldService::GetInstance())->FUN_141bd9990(strUrl);
-    }
+    CString strUrl = GetCashShopPayUrl(DAT_143ab2840);
+    reinterpret_cast<Unk_CashWorld*>(WorldService::GetInstance())->FUN_141bd9990(strUrl);
 }
 #endif  // !MS2_GMS2
 
@@ -1422,16 +1447,16 @@ ASCashShopBillData::~ASCashShopBillData()
 // ---- COMDATs: the uiswfentity.inl child lookups ----
 
 // @0x14103a700
-MS2Ptr<ASUIComponent> UICashShopDialog::FUN_14103a700(const CString& strName)
+MS2Ptr<ASUIComponent /*GMS2 ASTextField*/> UICashShopDialog::FUN_14103a700(const CString& strName)
 {
     if (m_30 == NULL)
-        return MS2Ptr<ASUIComponent>(0);
+        return MS2Ptr<ASUIComponent /*GMS2 ASTextField*/>(0);
     MS2Ptr<ASDisplayObjectContainer> spContainer(dynamic_cast<ASDisplayObjectContainer*>((AScript*)m_30));
     if (spContainer == 0) {
         UICASHSHOP_INL_ASSERT_0();
-        return MS2Ptr<ASUIComponent>(0);
+        return MS2Ptr<ASUIComponent /*GMS2 ASTextField*/>(0);
     }
-    return static_cast<Unk_CashChildFinder*>(spContainer.operator->())->FindTextField<ASUIComponent>(strName);
+    return static_cast<Unk_CashChildFinder*>(spContainer.operator->())->FindTextField<ASUIComponent /*GMS2 ASTextField*/>(strName);
 }
 
 // @0x14103a840

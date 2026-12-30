@@ -202,12 +202,25 @@ void StateFishingData::vfunc_2(Unk_StateDataArg* p)
 
 // ---- StateFishing ----
 
+
+#ifdef MS2_GMS2
+// A call in the image where the rod is replaced; the other places drop the item with Reset.
+template <> __declspec(noinline) MS2Ptr<CItem>& MS2Ptr<CItem>::operator=(int)
+{
+    Release();
+    return *this;
+}
+#endif  // MS2_GMS2
 // @0x140dda3e0
 StateFishing::StateFishing(PCBase* pOwner) : State(pOwner), m_spEffect(0)
 {
     m_n14 = 0;
     m_spEffect = 0;
+#ifndef MS2_GMS2
     m_spItem = 0;
+#else   // MS2_GMS2
+    m_spItem.Reset();
+#endif  // !MS2_GMS2
     m_nRod = 0;
     m_nA8 = 0;
     m_nAC = 1;
@@ -257,7 +270,11 @@ void StateFishing::vfunc_5(int n)
     if (pPC != 0)
     {
         pPC->vfunc_128(m_spItem.get(), 0);
+#ifndef MS2_GMS2
         m_spItem = 0;
+#else   // MS2_GMS2
+        m_spItem.Reset();
+#endif  // !MS2_GMS2
     }
     if (FUN_1417b8560() != 0)
     {
@@ -486,11 +503,20 @@ int StateFishing::FUN_140ddb620()
 // @0x140ddb740
 void StateFishing::EquipRod(int nRod)
 {
+#ifdef MS2_GMS2
+    do
+    {
+#endif  // MS2_GMS2
+
     MS2Ptr<CFishingRodData> spRod = CFishingTable::GetInstance()->GetRod(nRod);
     if (spRod.IsNull())
     {
         m_pOwner->vfunc_59(1, 0, 0, 0);
+#ifndef MS2_GMS2
         return;
+#else   // MS2_GMS2
+        break;
+#endif  // !MS2_GMS2
     }
     Unk_FsPC* pPC = static_cast<Unk_FsPC*>(FUN_1417b8370());
     if (pPC != 0)
@@ -564,6 +590,10 @@ void StateFishing::EquipRod(int nRod)
         kQuery.SetActor(m_pOwner->GetObjectId());
         m_nEffect = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(reinterpret_cast<Unk_EffectTarget&>(kQuery));
     }
+#ifdef MS2_GMS2
+    } while (0);
+#endif  // MS2_GMS2
+
 }
 
 // @0x140ddcbd0

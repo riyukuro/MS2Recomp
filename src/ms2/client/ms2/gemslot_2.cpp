@@ -367,12 +367,16 @@ int PCGemEquip::FUN_141271290(int nGemType)
 {
     if (nGemType == 0)
         return -1;
+#ifndef MS2_GMS2
     int nIndex;
     if (nGemType - 1 < 0)
         nIndex = 0;
     else
         nIndex = nGemType - 1;
     return nIndex;
+#else   // MS2_GMS2
+    return max(0, nGemType - 1);
+#endif  // !MS2_GMS2
 }
 
 // @0x1412712e0
@@ -464,8 +468,12 @@ bool EquipGem(MS2Ptr<CItem> spItem, int nSlot, int nFlag)
         && ((CItemTransfer*)spItem->GetTransfer())->HasBinding() == 0)
     {
         CStringW strMsg = FUN_14028dfa0<CStringW>(L"s_msg_transfer_bind_when_equip", pActor->vfunc_77());
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(17, strMsg, 0, s_useBindGemEquipItem);
         if (spBox)
+#else   // MS2_GMS2
+        if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x10, strMsg, 0, s_useBindGemEquipItem))
+#endif  // !MS2_GMS2
         {
             spBox->Append<int>(nSlot);
             spBox->SetItemUid(spItem->GetItemUid());

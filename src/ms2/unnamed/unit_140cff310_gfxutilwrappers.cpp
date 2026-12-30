@@ -866,7 +866,11 @@ void FUN_140d03320(Unk_AasImage* p) { Unk_AasImagePtrView::Reference(p); }
 Unk_TextFieldExPtr::Unk_TextFieldExPtr(int) { m_p = 0; }
 MS2_UNK_PTR_IMPL(Unk_TextFieldExPtr, Unk_TextFieldEx)
 // The image source handle: MS2Ptr<ASURLRequest> (the ASLoader::Load argument, 0x1422e5530 destroys it with 0x140d03100).
+#ifndef MS2_GMS2
 template MS2Ptr<ASURLRequest>::MS2Ptr(ASURLRequest*);
+#else   // MS2_GMS2
+template MS2Ptr<ASURLRequest>::MS2Ptr(ASURLRequest*, int);
+#endif  // !MS2_GMS2
 template MS2Ptr<ASURLRequest>::~MS2Ptr();
 template ASURLRequest* MS2Ptr<ASURLRequest>::get() const;
 template ASURLRequest* MS2Ptr<ASURLRequest>::operator->() const;

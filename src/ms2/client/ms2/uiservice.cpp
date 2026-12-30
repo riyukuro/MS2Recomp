@@ -112,6 +112,7 @@
 #include "ms2/commonfiles/logstring.h"
 
 #ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<CStringA, ATL::CElementTraits<CStringA> >::GrowBuffer
 #include "ms2/placeholder/cguidemanager.h"
 #endif  // MS2_GMS2
 #include <new>
@@ -435,6 +436,10 @@ static CString s_jobCode = "jobCode";                                           
 static CString s_sortValue = "sortValue";                                                           // @0x14011d4e0
 static CString s_tabIndex = "tabIndex";                                                             // @0x14011d510
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
+
 // @0x141aedf10
 inline TSingleton<CUIService>::TSingleton() { s_instance = static_cast<CUIService*>(this); }
 
@@ -660,12 +665,12 @@ void CUIService::CheckVersionFile()
             FUN_141aec3e0();
         }
     }
-    FUN_141b70290();
+    FUN_141b70290(); /*GMS2 {*/
     TiXmlDocument kDoc;
     TiXmlElement* pRoot = new TiXmlElement("ms2");
     XmlSetAttr(pRoot, "version", 0x15);
     ((void*)((class TiXmlNode*)(class TiXmlDocument*)(&kDoc))->LinkEndChild((class TiXmlNode*)(pRoot)));
-    kDoc.SaveFile(JoinPath(GetCharacterFolder(), "version.xml"));
+    kDoc.SaveFile(JoinPath(GetCharacterFolder(), "version.xml")); /*GMS2 }*/
 }
 MS2_REPLACE_METHOD(0x141ad93b0, CUIService, CheckVersionFile, 655, 0x104E5C39);
 
@@ -778,6 +783,10 @@ MS2_CHECK_SIZE(NotifyOpenDialogByScene, 0x20);
 
 
 
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIHomeMenuDialog*, FindHomeMenuDialog, UIHomeMenuDialog, int)
+#endif  // MS2_GMS2
 // @0x141ad9e50
 void CUIService::FUN_141ad9e50(int nScene)
 {
@@ -855,9 +864,15 @@ void CUIService::FUN_141ad9e50(int nScene)
     } else if (nScene == 0x620001f) {
         m_listOpen.AddTail((eUIClassID)eUI_4ef2);
         if (FUN_1418fd280() != 0) {
+#ifndef MS2_GMS2
             void* pDlg = ((void*)GetHomeMenuDialog(0x4f7c));
             if (pDlg)
                 ((UIHomeMenuDialog*)pDlg)->FUN_140c296e0(true);
+#else   // MS2_GMS2
+            UIHomeMenuDialog* pDlg = FindHomeMenuDialog(0x4f8a);
+            if (pDlg)
+                pDlg->FUN_140c296e0(true);
+#endif  // !MS2_GMS2
         }
     }
 }
@@ -1130,16 +1145,15 @@ int CUIService::CloseAllDialogs()
         POSITION cur = pos;
         m_mapDlg.GetNext(pos);
         MS2Ptr<UIDialog> spDlg = m_mapDlg.GetValueAt(cur);
-        if (spDlg) {
 #ifndef MS2_GMS2
+        if (spDlg) {
             if (IsDialogClosable(spDlg))
                 spDlg->vfunc_67();
+        }
 #else   // MS2_GMS2
-            if (IsDialogClosable(spDlg) == 0)
-                continue;
+        if (spDlg && IsDialogClosable(spDlg))
             spDlg->vfunc_67();
 #endif  // !MS2_GMS2
-        }
     }
     if (UIGroupMessengerBrowser* pBrowser = FindGroupMessengerBrowser(eUI_4e93))
         pBrowser->MinimizeAllWindows();
@@ -2644,6 +2658,10 @@ class UICheckoutWebDialog : public UIDialog { public: UICheckoutWebDialog(); int
 }
 #endif  // MS2_GMS2
 
+#ifdef MS2_GMS2
+// Not exact: the code agrees, but the image expands the pointer constructor only for the first 282 windows (expansion budget).
+#endif  // MS2_GMS2
+
 // @0x141adf580
 void CUIService::CreateAllDialogs()
 {
@@ -3568,6 +3586,15 @@ private:
     void* m_40;
 };
 
+
+#ifdef MS2_GMS2
+CStringW FUN_140719900(CStringW strNumber);                     // separators in a number that is text already
+CStringW FUN_14083cb20(const CStringW& strNumber);              // digits grouped the way of the client language
+static inline CStringW GroupNumberText(CStringW strNumber)
+{
+    return FUN_14083cb20(FUN_140719900(strNumber));
+}
+#endif  // MS2_GMS2
 // @0x141ade740
 static void GetMesoText(const Unk_UisAsParams& params)
 {
@@ -3581,8 +3608,13 @@ static void GetMesoText(const Unk_UisAsParams& params)
     if (data.SetArgsIfAny(pArgs, nArgs) == 0)
         return;
     Scaleform::GFx::Value val = data.PopValue();
+#ifndef MS2_GMS2
     CStringW strArg(data.FUN_1422b8d30());
     CStringW strText = FUN_140e70010(strArg);
+#else   // MS2_GMS2
+    CStringW strArg(data.FUN_1422b8d30());
+    CStringW strText = GroupNumberText(strArg);
+#endif  // !MS2_GMS2
     ASObj obj(val, 2);
     obj.SetWStringMember("text", strText);
 }
@@ -3755,8 +3787,12 @@ void FUN_141addb30(long long n)
                 arrKeep.Add(strArg);
                 arrValues.Add(reinterpret_cast<const Unk_StFmtArg&>(static_cast<const fmt::internal::Value&>(fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(strArg))));
             }
+#ifndef MS2_GMS2
             fmt::ArgList kList(kTypes, reinterpret_cast<const fmt::internal::Value*>(&arrValues[0]));
             strResult = StringFormat((const wchar_t*)strFormat, kList);
+#else   // MS2_GMS2
+            strResult = StringFormat((const wchar_t*)strFormat, fmt::ArgList(kTypes, reinterpret_cast<const fmt::internal::Value*>(&arrValues[0])));
+#endif  // !MS2_GMS2
         }
         else
             strResult = strFormat;

@@ -2,6 +2,7 @@
 // MS2-UNIT: unit_14164c5a0
 // MS2-RANGE: 0x14164c5a0-0x14164cc70 .text$mn
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\cphysxtrianglemeshwrapper.cpp"
+#ifndef MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/ms2layout.h"
 #include "ms2/ms2recover.h"
@@ -205,3 +206,130 @@ int cPhysXTriangleMeshWrapper::vfunc_7(int, int what) {
 // @0x14164cbd0
 void cPhysXTriangleMeshWrapper::SetFlag(bool f) { flag = f; }
 // @0x14164cbf0 implicit ~cPhysXTriangleMeshWrapper
+#else   // MS2_GMS2
+// The same class with the types of the PhysX SDK and of the glue header, as in physxterrainwrapper.cpp.
+#define NOMINMAX
+#include "ms2/placeholder/ms2stdafx.h"
+#include "ms2/client/ms2/pathengine/pathengineglue.h"
+
+#include <NxPhysics.h>
+#include <NxTriangleMesh.h>
+#include <NxTriangleMeshDesc.h>
+#include <NxTriangleMeshShape.h>
+#include <NxMat34.h>
+
+#include "ms2/ms2layout.h"
+
+int RoundToInt(float value);   // the client's round-half-away-from-zero float -> int
+
+MS2_CHECK_SIZE(cPhysXTriangleMeshWrapper, 0x40);
+
+// @gms 0x140b958e0 ??0cPhysXTriangleMeshWrapper@@QEAA@AEBVNxTriangleMeshShape@@AEBVcCoordinateMapping@@M@Z
+cPhysXTriangleMeshWrapper::cPhysXTriangleMeshWrapper(const NxTriangleMeshShape& source, const cCoordinateMapping& mapping, float scale)
+{
+    NxMat34 pose = source.getGlobalPose();
+    pose.M *= scale;
+    pose.t *= scale;
+
+    const NxTriangleMesh& mesh = source.getTriangleMesh();
+    NxTriangleMeshDesc desc;
+    mesh.saveToDesc(desc);
+
+    _coords.reserve(desc.numVertices * 3);
+    tSigned32 i;
+    const char* cursor = (const char*)(desc.points);
+    for (i = 0; i != desc.numVertices; ++i)
+    {
+        const NxReal y = ((const NxVec3*)cursor)->y;
+        const NxReal x = ((const NxVec3*)cursor)->x;
+        const NxReal z = ((const NxVec3*)cursor)->z;
+        NxVec3 world;
+        pose.multiply(NxVec3(x, y, z), world);
+        _coords.push_back(RoundToInt(world.x));
+        _coords.push_back(RoundToInt(world.y));
+        _coords.push_back(RoundToInt(world.z));
+        cursor += desc.pointStrideBytes;
+    }
+    for (i = 0; i != desc.numVertices; ++i)
+    {
+        mapping.applyTo(&_coords[i * 3]);
+    }
+
+    // The winding is turned round.
+    _indices.reserve(desc.numTriangles * 3);
+    cursor = (const char*)(desc.triangles);
+    if (desc.flags & NX_MF_16_BIT_INDICES)
+    {
+        for (i = 0; i != desc.numTriangles; ++i)
+        {
+            const NxU16* triangle = (const NxU16*)cursor;
+            _indices.push_back(triangle[0]);
+            _indices.push_back(triangle[2]);
+            _indices.push_back(triangle[1]);
+            cursor += desc.triangleStrideBytes;
+        }
+    }
+    else
+    {
+        for (i = 0; i != desc.numTriangles; ++i)
+        {
+            const NxU32* triangle = (const NxU32*)cursor;
+            _indices.push_back(triangle[0]);
+            _indices.push_back(triangle[2]);
+            _indices.push_back(triangle[1]);
+            cursor += desc.triangleStrideBytes;
+        }
+    }
+    _excludeFromGround = false;
+}
+
+// @gms 0x140b95d30 ?faces@cPhysXTriangleMeshWrapper@@UEBAJXZ
+tSigned32 cPhysXTriangleMeshWrapper::faces() const
+{
+    return static_cast<tSigned32>(_indices.size() / 3);
+}
+
+// @gms 0x140b95d60 ?vertices@cPhysXTriangleMeshWrapper@@UEBAJXZ
+tSigned32 cPhysXTriangleMeshWrapper::vertices() const
+{
+    return static_cast<tSigned32>(_coords.size() / 3);
+}
+
+// @gms 0x140b95d90 ?vertexIndex@cPhysXTriangleMeshWrapper@@UEBAJJJ@Z
+tSigned32 cPhysXTriangleMeshWrapper::vertexIndex(tSigned32 face, tSigned32 vertexInFace) const
+{
+    return _indices[face * 3 + vertexInFace];
+}
+
+// @gms 0x140b95db0 ?vertexX@cPhysXTriangleMeshWrapper@@UEBAJJ@Z
+tSigned32 cPhysXTriangleMeshWrapper::vertexX(tSigned32 vertex) const
+{
+    return _coords[vertex * 3];
+}
+
+// @gms 0x140b95dd0 ?vertexY@cPhysXTriangleMeshWrapper@@UEBAJJ@Z
+tSigned32 cPhysXTriangleMeshWrapper::vertexY(tSigned32 vertex) const
+{
+    return _coords[vertex * 3 + 1];
+}
+
+// @gms 0x140b95df0 ?vertexZ@cPhysXTriangleMeshWrapper@@UEBAMJ@Z
+float cPhysXTriangleMeshWrapper::vertexZ(tSigned32 vertex) const
+{
+    return static_cast<float>(_coords[vertex * 3 + 2]);
+}
+
+// @gms 0x140b95e10 ?faceAttribute@cPhysXTriangleMeshWrapper@@UEBAJJJ@Z
+tSigned32 cPhysXTriangleMeshWrapper::faceAttribute(tSigned32, tSigned32 attributeIndex) const
+{
+    if (attributeIndex == 2 && _excludeFromGround)          // PE_FaceAttribute_CP3D_ExcludeFromGroundResult
+        return 1;
+    return -1;
+}
+
+// @gms 0x140b95e30 ?SetFlag@cPhysXTriangleMeshWrapper@@QEAAX_N@Z
+void cPhysXTriangleMeshWrapper::SetFlag(bool excludeFromGround)
+{
+    _excludeFromGround = excludeFromGround;
+}
+#endif  // !MS2_GMS2

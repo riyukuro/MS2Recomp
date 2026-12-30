@@ -66,15 +66,14 @@ CStringW CBlackMarketSellMaxPriceTable::GetErrorText()
 // @gms 0x1401e8440 ?GetMaxPrice@CBlackMarketSellMaxPriceTable@@QEAA_JHW4eItemRank@@@Z
 __int64 CBlackMarketSellMaxPriceTable::GetMaxPrice(int nItemId, eItemRank eRank)
 {
-    if (CFeatureManager::GetInstance()->IsFeatureEnabled(0xb5))
-    {
-        __int64 nPrice = GetItemPrice(nItemId, eRank);
-        if (nPrice != 0)
-            return nPrice;
-        nPrice = GetSlotCodePrice(nItemId, eRank);
-        if (nPrice != 0)
-            return nPrice;
-    }
+    if (!CFeatureManager::GetInstance()->IsFeatureEnabled(0xb5))
+        return m_nMaxPrice;
+    __int64 nPrice = GetItemPrice(nItemId, eRank);
+    if (nPrice != 0)
+        return nPrice;
+    nPrice = GetSlotCodePrice(nItemId, eRank);
+    if (nPrice != 0)
+        return nPrice;
     return m_nMaxPrice;
 }
 
@@ -220,6 +219,18 @@ int CBlackMarketSellMaxPriceTable::AddItem(CString strId, eItemRank eRank, __int
     return 1;
 }
 
+// @gms 0x1401e93d0 ?GetItemPrice@CBlackMarketSellMaxPriceTable@@AEAA_JHW4eItemRank@@@Z
+__int64 CBlackMarketSellMaxPriceTable::GetItemPrice(int nItemId, eItemRank eRank)
+{
+    MS2Ptr<CBlackMarketSellMaxPriceItem> spRow;
+    ItemMap::CPair* pPair = m_items.Lookup(nItemId);
+    if (pPair != 0)
+        spRow = pPair->m_value;
+    if (spRow)
+        return spRow->GetPrice(eRank);
+    return 0;
+}
+
 // The price of the item's slot; only equipment has one.
 // @gms 0x1401e9460 ?GetSlotCodePrice@CBlackMarketSellMaxPriceTable@@AEAA_JHW4eItemRank@@@Z
 __int64 CBlackMarketSellMaxPriceTable::GetSlotCodePrice(int nItemId, eItemRank eRank)
@@ -229,25 +240,11 @@ __int64 CBlackMarketSellMaxPriceTable::GetSlotCodePrice(int nItemId, eItemRank e
         return 0;
     if (!spData->FUN_14053cbc0())
         return 0;
-    SlotCodeMap::CPair* pPair = m_slotCodes.Lookup(spData->GetEquipSubtype());
-    __int64 nPrice = 0;
+    int nSlotCode = spData->GetEquipSubtype();
     MS2Ptr<CBlackMarketSellMaxPriceSlotCode> spRow;
-    if (pPair != 0)
-        spRow.operator=<CBlackMarketSellMaxPriceSlotCode>(pPair->m_value);
+    m_slotCodes.Lookup(nSlotCode, spRow);
     if (spRow)
-        nPrice = spRow->GetPrice(eRank);
-    return nPrice;
-}
-
-__forceinline __int64 CBlackMarketSellMaxPriceTable::GetItemPrice(int nItemId, const eItemRank& eRank)
-{
-    ItemMap::CPair* pPair = m_items.Lookup(nItemId);
-    __int64 nPrice = 0;
-    MS2Ptr<CBlackMarketSellMaxPriceItem> spRow;
-    if (pPair != 0)
-        spRow.operator=<CBlackMarketSellMaxPriceItem>(pPair->m_value);
-    if (spRow)
-        nPrice = spRow->GetPrice(eRank);
-    return nPrice;
+        return spRow->GetPrice(eRank);
+    return 0;
 }
 #endif  // MS2_GMS2

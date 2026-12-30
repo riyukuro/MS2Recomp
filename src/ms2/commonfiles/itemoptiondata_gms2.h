@@ -81,7 +81,7 @@ public:
     class OptionBase : public CPtred
     {
     public:
-        OptionBase() : m_value(0, 0), m_rate(0.0f, 0.0f) {}
+        OptionBase();
         OptionBase(int nId) : m_value(0, 0), m_rate(0.0f, 0.0f), m_nId(nId) {}
         virtual CString GetName() = 0;                              // 1 the xml name
         virtual int GetId() { return m_nId; }                       // 2 the stat or special id
@@ -105,7 +105,7 @@ public:
     class OptionStat : public OptionBase
     {
     public:
-        OptionStat() : OptionBase(0) {}
+        OptionStat();
         OptionStat(int nStat) : OptionBase(nStat) {}
         virtual CString GetName();
         virtual void LoadHidden(TiXmlElement* pElem) {}             // 8
@@ -154,9 +154,10 @@ public:
     class OptionSpecial : public OptionBase
     {
     public:
-        OptionSpecial() {}
+        OptionSpecial();
         OptionSpecial(int nSpecial);
         virtual CString GetName();
+        virtual int IsValid();
         virtual int IsSpecialAbility();
         virtual int IsSpecial() { return 1; }
     };
@@ -196,6 +197,7 @@ public:
         int MakeStatic(MS2Ptr<CItemOption> spOption, Unk_Random* pRandom);
         int MakePreset(MS2Ptr<Unk_ItemOptionPreset> spPreset, MS2Ptr<CItemOption> spOption, Unk_Random* pRandom);
         std::pair<int, int> GetPickRange();
+        unsigned PickCount(Unk_Random* pRandom);
         void AddRefs(CString strList, int bValue);          // "name,index,...": the rows made by a script function
         int Collect(OptionList& kOut);
         int CollectHeld(OptionVector& vOut, CItemOption* pOption);

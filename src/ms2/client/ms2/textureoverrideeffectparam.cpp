@@ -29,6 +29,7 @@ Unk_ResourceMgr* GetNifLoadingService();
 
 
 // Depth-first walk over a node's subtree (0x30 bytes; ?\uichaoslightdialog.cpp COMDATs).
+#ifndef MS2_GMS2
 class Unk_NodeWalker
 {
 public:
@@ -38,6 +39,9 @@ public:
 private:
     void* m_unk[6];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodewalker_gms2.h"
+#endif  // !MS2_GMS2
 
 CString JoinPath(const CString& strRoot, const CString& strPath);   // resource path join
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0

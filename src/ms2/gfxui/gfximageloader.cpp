@@ -41,6 +41,16 @@ class Unk_UISwfEntity_25 : public Image
 {
 };
 
+#ifdef MS2_GMS2
+// The image's pointer counts the reference first and stores afterwards (Scaleform::Ptr).
+template <> __forceinline TPtr<Unk_UISwfEntity_25>::TPtr(Unk_UISwfEntity_25* p) throw()
+{
+    if (p != 0)
+        ((Unk_TPtrPointee*)p)->AddRef();
+    m_p = p;
+}
+#endif  // MS2_GMS2
+
 // Scaleform::MemoryFile's private layout (SF_File.h), for the game's validity re-check below (not an SDK method).
 class Unk_MemoryFileView : public File
 {
@@ -74,11 +84,25 @@ GFxImageLoader::Protocol::Protocol()
 {
 }
 
+#ifdef MS2_GMS2
+// The part of a text in front of the separator, which is taken off: Token, expanded.
+static __forceinline CString TakeToken(CString& str, CString strDelim)
+{
+    str.Replace("img://", "");
+    int nPos = str.Find(strDelim, 0);
+    if (nPos == -1)
+        nPos = str.GetLength();
+    CString strToken = str.Mid(0, nPos);
+    str = str.Mid(nPos + 1);
+    return strToken;
+}
+#endif  // MS2_GMS2
+
 // @0x1422eced0
 int GFxImageLoader::Protocol::Parse(const String& strUrl)
 {
     CString str(strUrl.ToCStr());
-    m_strHost = Token(str, ":");
+    m_strHost = Token /*GMS2 TakeToken*/(str, ":");
     if (m_strHost.IsEmpty())
         return 0;
 
@@ -263,8 +287,12 @@ found:
         pFile = GetGFxManager()->GetCachedFile(String(strPath));
         if (pFile)
             pMemFile = dynamic_cast<MemoryFile*>(pFile.GetPtr());
+#ifndef MS2_GMS2
         if (pMemFile != NULL)
             bCached = true;
+#else   // MS2_GMS2
+        bCached = pMemFile != NULL;
+#endif  // !MS2_GMS2
     }
     if (!pFile)
     {

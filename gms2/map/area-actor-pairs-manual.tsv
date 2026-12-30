@@ -1,0 +1,24 @@
+#gms_va	kms_va	why
+1405a4280	140acc1d0	checks the index and the pet, then calls 1405a43d0 and the refresh 0xb
+1405a43d0	140acc380	MoveSelectedToPool: called by the row above and by vfunc_6
+1406c24e0	140cb5fd0	the same pair of functions in the compose window
+1406c2630	140cb6180	the same pair of functions in the compose window
+140b20ff0	1414a8380	destructor of the updater, between its constructor and the distance functions
+14070e4d0	140d31860	the destructor of the loader: two handles, two maps, the instance pointer
+140427380	140743430	the constructor of the record, before its small getters; the constructor of the player calls it
+140266e40	1402c4450	constraint check, in link order between the paired neighbours; the state request reader calls the second
+140266e50	1402c44b0	constraint check, in link order between the paired neighbours; the state request reader calls the second
+140266e60	1402c4510	constraint check, in link order between the paired neighbours; the state request reader calls the second
+140266e70	1402c4570	constraint check, in link order between the paired neighbours; the state request reader calls the second
+140266ea0	1402c4630	constraint check, in link order between the paired neighbours; the state request reader calls the second
+1403ad240	140632150	found by the source order and the same code
+1409d8ba0	141275b40	found by the source order and the same code
+1409d8be0	141275b70	found by the source order and the same code
+1409d8c20	141275ba0	found by the source order and the same code
+1409d8c60	141275bd0	found by the source order and the same code
+1403fd580	1406cce90	found by the source order and the same code
+14074b150	140dc9b30	found by the source order and the same code
+14074b1b0	140dc9bd0	found by the source order and the same code
+140a52bd0	141335d20	found by the source order and the same code
+140ba6bd0	141661840	found by the source order and the same code
+14099cce0	141218810	found by the source order and the same code

@@ -49,6 +49,10 @@
 #include <assert.h>
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Become_small
+#endif  // MS2_GMS2
 CString FUN_14016a600(const wchar_t*,int);
 CString FUN_140390ea0(const wchar_t*,int);
 CString WideToUtf8(const wchar_t*);
@@ -97,7 +101,11 @@ void CFileBuffer::SetText(const CStringW& text)
 {
     CString narrow = FUN_140390ea0(text,0);
     Allocate(narrow.GetAllocLength()+1);
+#ifndef MS2_GMS2
     __movsb(static_cast<unsigned char*>(m_pBuffer), reinterpret_cast<const unsigned char*>(narrow.GetBuffer()), narrow.GetAllocLength());
+#else   // MS2_GMS2
+    memcpy(m_pBuffer, narrow.GetBuffer(), narrow.GetAllocLength());
+#endif  // !MS2_GMS2
     narrow.ReleaseBuffer();
 }
 MS2_REPLACE_METHOD(0x14038ba10, CFileBuffer, SetText, 164, 0x50F5091D);

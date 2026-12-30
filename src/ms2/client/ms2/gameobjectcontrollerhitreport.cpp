@@ -105,7 +105,7 @@ void GameObjectControllerHitReport::FUN_140cfaf30()
 MS2_REPLACE_METHOD(0x140CFAF30, GameObjectControllerHitReport, FUN_140cfaf30, 45, 0xB1B85EDE);
 
 #ifdef MS2_GMS2
-// @gms 0x1406effb0 8
+// @gms 0x1406effb0 ?SetEntityID@GameObjectControllerHitReport@@QEAAXAEBVEntityID@egf@@@Z
 void GameObjectControllerHitReport::SetEntityID(const egf::EntityID& id)
 {
     m_id = id;

@@ -26,8 +26,17 @@ public:
 class Unk_AeGraphicOption
 {
 public:
+#ifndef MS2_GMS2
     unsigned int GetHeight() const;   // width
     unsigned int GetWidth() const;   // height
+#else   // MS2_GMS2
+    unsigned int GetHeight() const { return m_nWidth; }
+    unsigned int GetWidth() const { return m_nHeight; }
+
+    char m_pad00[0x24];
+    unsigned int m_nWidth;    // +0x24
+    unsigned int m_nHeight;   // +0x28
+#endif  // !MS2_GMS2
 };
 class Unk_AeGameOption { public: class Unk_AeGraphicOption* GetGraphicOption(); };   // C3: unit-local view (def in applyeffect)
 

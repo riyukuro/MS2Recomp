@@ -47,7 +47,7 @@
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascript.h"
 template <> __forceinline MS2Ptr<class CQuest>::~MS2Ptr() { Release(); }   // expanded in the state check
-// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+// MS2_GMS2_LIB noinline ATL::CAtlArray<unsigned>::GrowBuffer
 #endif  // MS2_GMS2
 #include "ms2/client/ms2/worldservice.h"
 extern template class MS2Ptr<class CQuestData>; extern template class MS2Ptr<class CConditionCommonData>; // C3: only MS2Ptr<CQuest> takes the generic bodies here
@@ -125,6 +125,33 @@ void* GetRewardContentsTable()
     return reinterpret_cast<Unk_SingletonObj*>(TSingleton<RewardContentsTable>::s_instance);
 }
 
+
+#ifdef MS2_GMS2
+// The generator's bodies stand in front of its static here: the static's initialiser expands the constructor.
+int Unk_RandomStep(int* pState)
+{
+    int nValue = *pState;
+    *pState = *pState * 0x343fd + 0x269ec3;
+    return nValue;
+}
+
+void Unk_Random::SetState(unsigned s1, unsigned s2, unsigned s3)
+{
+    Unk_CriticalSectionLock lock(m_lock, 1);
+    m_s1 = s1 | 0x100000;
+    m_s2 = s2 | 0x1000;
+    m_s3 = s3 | 0x10;
+}
+
+Unk_Random::Unk_Random()
+{
+    int nSeed = GetTickCountMs2() + rand();
+    unsigned s1 = Unk_RandomStep(&nSeed);
+    unsigned s2 = Unk_RandomStep(&nSeed);
+    unsigned s3 = Unk_RandomStep(&nSeed);
+    SetState(s1, s2, s3);
+}
+#endif  // MS2_GMS2
 // Header statics (the shared list of header_statics_a.h with the random generator in front of the second name table).
 #ifndef MS2_HOOK_DLL
 static CString s_sortNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
@@ -149,7 +176,11 @@ MS2_EMIT_CRT_MEMMOVE_S_COPY(1);
 
 
 // @0x140764760
+#ifndef MS2_GMS2
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // 0x140177de0 for CAtlArray<int> (xmlattr.h)
+#else   // MS2_GMS2
+#include "ms2/placeholder/splitlist_gms2.h"
+#endif  // !MS2_GMS2
 // Two lists "a,b" (start quest / state) and "c,d" (end quest / state) -> one range.
 int FUN_140764760(const CStringA& strStart, const CStringA& strEnd, Unk_Z16i* pRange)
 {
@@ -385,6 +416,7 @@ int CQuestMaskTable::LoadFile(CStringA strFile, Unk_QmFieldMap& rMap)
 }
 
 // @0x140768600
+#ifndef MS2_GMS2
 int Unk_RandomStep(int* pState)
 {
     int nValue = *pState;
@@ -401,6 +433,7 @@ Unk_Random::Unk_Random()
     unsigned s3 = Unk_RandomStep(&nSeed);
     SetState(s1, s2, s3);
 }
+#endif  // !MS2_GMS2
 
 // @0x1407681b0
 Unk_Random::Unk_Random(const Unk_Random& o)
@@ -435,6 +468,7 @@ void Unk_Random::Seed(int nSeed)
 }
 
 // @0x140768350
+#ifndef MS2_GMS2
 void Unk_Random::SetState(unsigned s1, unsigned s2, unsigned s3)
 {
     Unk_CriticalSectionLock lock(m_lock, 1);
@@ -442,6 +476,7 @@ void Unk_Random::SetState(unsigned s1, unsigned s2, unsigned s3)
     m_s2 = s2 | 0x1000;
     m_s3 = s3 | 0x10;
 }
+#endif  // !MS2_GMS2
 
 // @0x1407683d0
 void Unk_Random::GetState(unsigned* s1, unsigned* s2, unsigned* s3)
@@ -838,7 +873,7 @@ void FUN_140761f00(const CStringW& strIds, int nState)
     FUN_140761f60(ids, nState);
 #else   // MS2_GMS2
     // One function here: the list is split and sent, also when it is empty.
-    ATL::CAtlArray<int> ids;
+    ATL::CAtlArray<unsigned> ids;
     {
         int nPos = 0;
         CStringW strId = strIds.Tokenize(L",", nPos);
@@ -1389,6 +1424,13 @@ unsigned FUN_140767ff0()
 }
 
 #ifdef MS2_GMS2
+// The game's random generator itself.
+// @gms 0x140437a80 ?GetRandom@@YAAEAVUnk_Random@@XZ
+Unk_Random& GetRandom()
+{
+    return s_random;
+}
+
 // A normally distributed number (polar method). No caller is known.
 // @gms 0x140437a90 ?GetRandomNormal@@YAMMM@Z
 float GetRandomNormal(float fMean, float fDeviation)

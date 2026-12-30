@@ -26,6 +26,7 @@ import viewslots
 import gpaths as gp
 import idmaps
 import ubody
+import sfbody
 
 SRC = os.path.join(gp.ROOT, "src")
 OUT = os.path.join(gp.BUILD, "src")
@@ -39,7 +40,7 @@ LINES = {"nxman.cpp": re.compile(r"\bcase 0x4e")}                               
 # `0xd /*GMS2 0xb*/`: one value that differs; the comment leaves the KMS build alone
 SCOPE = re.compile(r"([;{}]) /\*GMS2 ([{}]+)\*/")       # `x; /*GMS2 {*/ ... y; /*GMS2 }*/`: an inner scope of the GMS2 text
 VALUE = re.compile(r'(?:"[^"\n]*"|[\w.]+) /\*GMS2 (.*?)\*/')
-STAMP = max(ubody.STAMP, os.stat(libbody.__file__).st_mtime_ns, os.stat(optypes.__file__).st_mtime_ns, os.stat(itemfwd.__file__).st_mtime_ns, os.stat(itemfwd.FILE).st_mtime_ns, os.stat(ifdecl.__file__).st_mtime_ns, os.stat(ifdecl.FILE).st_mtime_ns if os.path.exists(ifdecl.FILE) else 0, os.stat(MAPF).st_mtime_ns, os.stat(__file__).st_mtime_ns, os.stat(gone.__file__).st_mtime_ns, os.stat(getters.__file__).st_mtime_ns, os.stat(retypes.__file__).st_mtime_ns, os.stat(retypes.FILE).st_mtime_ns, os.stat(viewslots.__file__).st_mtime_ns, os.stat(viewslots.FILE).st_mtime_ns, os.stat(noinline.__file__).st_mtime_ns, os.stat(noinline.FILE).st_mtime_ns, os.stat(getters.OUT).st_mtime_ns if os.path.exists(getters.OUT) else 0, *(os.stat(f).st_mtime_ns for f in idmaps.FILES + gp.parts("retypes.tsv") + gp.parts("ifdecl.tsv") + gp.parts("forceinline.tsv") if os.path.exists(f)))
+STAMP = max(ubody.STAMP, os.stat(libbody.__file__).st_mtime_ns, os.stat(optypes.__file__).st_mtime_ns, os.stat(sfbody.__file__).st_mtime_ns, os.stat(itemfwd.__file__).st_mtime_ns, os.stat(itemfwd.FILE).st_mtime_ns, os.stat(ifdecl.__file__).st_mtime_ns, os.stat(ifdecl.FILE).st_mtime_ns if os.path.exists(ifdecl.FILE) else 0, os.stat(MAPF).st_mtime_ns, os.stat(__file__).st_mtime_ns, os.stat(gone.__file__).st_mtime_ns, os.stat(getters.__file__).st_mtime_ns, os.stat(retypes.__file__).st_mtime_ns, os.stat(retypes.FILE).st_mtime_ns, os.stat(viewslots.__file__).st_mtime_ns, os.stat(viewslots.FILE).st_mtime_ns, os.stat(noinline.__file__).st_mtime_ns, os.stat(noinline.FILE).st_mtime_ns, os.stat(getters.OUT).st_mtime_ns if os.path.exists(getters.OUT) else 0, *(os.stat(f).st_mtime_ns for f in idmaps.FILES + gp.parts("retypes.tsv") + gp.parts("ifdecl.tsv") + gp.parts("forceinline.tsv") if os.path.exists(f)))
 
 
 def gms(v):
@@ -49,7 +50,7 @@ def gms(v):
 MODELKIND = {"0xd": "IsCap", "0x10": "IsGlove", "0x11": "IsShoes", "0x12": "IsMantle"}
 # the KMS exe calls these through the import table or as functions; the GMS2 one is built with /Oi
 IMPCALL = re.compile(r"\b__imp_([a-z]\w*)(?=\s*\()")
-# the angle helpers of the KMS exe are out of line; the GMS2 image calls the CRT functions at every place
+# the angle helpers of the KMS exe are the inline overloads for float of the C++ headers, out of line there; the GMS2 image expands them
 TRIG = re.compile(r"(?<!float )(?<!void )(?<![\w:.>])(FUN_1409f2310|Cos|FUN_1409f25a0|Sin)(?=\()")
 FUNPRAGMA = re.compile(r"#\s*pragma function\(")
 KINDTEST = re.compile(r"->GetEquipSubtype\(\) ([!=])= (0xd|0x1[012])\b")
@@ -102,6 +103,9 @@ def convert(text, name=""):
     return nipoint(out) if "Unk_NiPoint3" in out and name != "nipoint3.h" else out
 
 
+def tokens(text): return SCOPE.sub(r"\1 \2", VALUE.sub(lambda m: m[1], text))
+
+
 def plain(text, name=""):
     if name == "opcodes.h": return idmaps.opcodes(text)
     out, stack, no, kms = [], [], LINES.get(name), []
@@ -119,11 +123,11 @@ def plain(text, name=""):
         if not s.startswith("#") and kms[-1] and not (no and no.search(ln)):
             code, sl, rem = ln.partition("//")
             if "__imp_" in code: code = IMPCALL.sub(r"\1", code)
-            if "Cos(" in code or "Sin(" in code or "FUN_1409f2" in code: code = TRIG.sub(lambda m: "cosf" if m[1] in ("FUN_1409f2310", "Cos") else "sinf", code)
+            if "Cos(" in code or "Sin(" in code or "FUN_1409f2" in code: code = TRIG.sub(lambda m: "cos" if m[1] in ("FUN_1409f2310", "Cos") else "sin", code)
             code = HEX.sub(lambda m: "0x%x" % gms(int(m[0], 16)), code)
             ln = modelkind(DEC.sub(lambda m: m[1] + str(gms(int(m[2]))), code)) + sl + rem
         out.append(ln)
-    return SCOPE.sub(r"\1 \2", VALUE.sub(lambda m: m[1], late(spdecl(smartptr(optypes.convert(noinline.convert(ifdecl.convert(itemfwd.convert(viewslots.convert(retypes.convert(getters.convert(gone.convert(idmaps.convert("\n".join(out), kms.__getitem__))))), name), name)), name))), name)))
+    return tokens(late(spdecl(smartptr(optypes.convert(noinline.convert(ifdecl.convert(itemfwd.convert(viewslots.convert(retypes.convert(getters.convert(gone.convert(idmaps.convert("\n".join(out), kms.__getitem__))))), name), name)), name))), name))
 
 
 SMART = re.compile(r"template ?<> (?:(bool|\w+ ?\*) ?)?efd::SmartPointer<(CubeMapInformationService|Unk_HwService)>::([^;()]*|operator ?\(\))\(([^;()]*)\)( ?const)?;")
@@ -242,7 +246,7 @@ def late(text, name):
             code = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//.*', "", ln)
             brace += code.count("{") - code.count("}")
             if code.strip(): end = code.rstrip()[-1:] in ";}"
-    if not any(open_) and not brace: at = len(lines) - 1
+    if end and not any(open_) and not brace: at = len(lines) - 1
     lines = text.split("\n")
     cast = ["#define MS2_GMS2_LATE_DynamicCast__%s_%s" % m for m in sorted(set(CAST.findall(text)))]
     head = "\n".join(lines[:at])
@@ -305,8 +309,10 @@ def refresh():
                 if os.stat(q).st_mtime_ns == t: continue
             except OSError: pass
             b = open(p, "rb").read()
-            c = b if SKIP.match(os.path.relpath(p, gp.ROOT)) or not f.endswith((".cpp", ".h", ".inl")) else \
-                convert(b.decode("latin1"), f).encode("latin1")
+            if not f.endswith((".cpp", ".h", ".inl")): c = b
+            elif SKIP.match(os.path.relpath(p, gp.ROOT)):       # no ids in there, but `x /*GMS2 y*/`
+                text = b.decode("latin1"); c = tokens(sfbody.add(text, f) if sfbody.rows(f) else text).encode("latin1")
+            else: c = convert(b.decode("latin1"), f).encode("latin1")
             n += b != c
             tmp = "%s.%d" % (q, os.getpid())
             with open(tmp, "wb") as h: h.write(c)

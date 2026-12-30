@@ -123,6 +123,10 @@ static UICommon::CMyPCKeyInputController s_keyController;
 static CString s_jobCode = "jobCode";
 static CString s_sortValue = "sortValue";
 static CString s_tabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 #endif
 static CString s_designUpload = "design_Upload";
 static CString s_cashBuy = "cash_Buy";
@@ -993,8 +997,12 @@ int CMeratMarketMan::ShowSettlementResult()
         if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0, FormatStringId(0xa36, FUN_1409404f0(m_ne0)), 0, CStringW(L""))) {
             spBox->SetSound(s_marketCalculate);
             FUN_140d73c60(spBox);
+#ifndef MS2_GMS2
             CString strArg("");
             PlaySystemSound(s_ugcEndSale, strArg);
+#else   // MS2_GMS2
+            PlaySystemSound(s_ugcEndSale, "");
+#endif  // !MS2_GMS2
         }
         m_ne0 = 0;
     }
@@ -1118,7 +1126,13 @@ MS2Ptr<CMeratMarketProduct> CMeratMarketMan::FUN_140d57150(Unk_MeratProductKey k
     } else {
         MS2Ptr<CUgcCharBookMark> spMark = FindBookMark(nBookMarkId);
         if (spMark.get() != 0)
+#ifndef MS2_GMS2
             spProduct = spMark->FindProduct(Unk_MeratProductKey(key));
+#else   // MS2_GMS2
+        {
+            spProduct = spMark->FindProduct(key);
+        }
+#endif  // !MS2_GMS2
     }
     return spProduct;
 }
@@ -2715,7 +2729,13 @@ void CMeratMarketMan::OnItemUpdatePacket(CInPacket& packet)
 
 // A failed purchase: refresh what shows the product.
 // @0x140d5f330
+#ifndef MS2_GMS2
 void CMeratMarketMan::RefreshAfterBuyFailure(CMeratMarketPacket::BuyPacket& buy, int nError)
+#else   // MS2_GMS2
+// Expanded in RefreshAfterBuyFailure: the return without a product has an epilogue of its own in the image, as the returns of an expanded
+// function have.
+inline void CMeratMarketMan::RefreshProductViews(CMeratMarketPacket::BuyPacket& buy, int nError)
+#endif  // !MS2_GMS2
 {
     Unk_MeratProductKey key = buy.m_key;
     __int64 nBookMarkId = buy.m_n38;
@@ -2731,7 +2751,7 @@ void CMeratMarketMan::RefreshAfterBuyFailure(CMeratMarketPacket::BuyPacket& buy,
         return;
     }
     MS2Ptr<CMeratMarketProduct> spProduct = CMeratMarketMan::GetInstance()->FUN_140d57150(key, nBookMarkId);
-    if (spProduct == 0)
+    if (spProduct /*GMS2 spProduct.get()*/ == 0)
         return;
     if (spProduct->IsUgc()) {
         int nState = 0;
@@ -2754,6 +2774,13 @@ void CMeratMarketMan::RefreshAfterBuyFailure(CMeratMarketPacket::BuyPacket& buy,
             pDialog->OnProductSelected(spProduct);
     }
 }
+
+#ifdef MS2_GMS2
+void CMeratMarketMan::RefreshAfterBuyFailure(CMeratMarketPacket::BuyPacket& buy, int nError)
+{
+    RefreshProductViews(buy, nError);
+}
+#endif  // MS2_GMS2
 
 // 0x20: the same as 0x19.
 // @0x140d5f5b0

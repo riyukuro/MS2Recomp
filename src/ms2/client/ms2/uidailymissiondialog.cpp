@@ -320,7 +320,7 @@ int UIDailyMissionDialog::FUN_140bffff0()
 #ifndef MS2_GMS2
     return pPlayer->vfunc_78() >= 1;
 #else   // MS2_GMS2
-    return pPlayer->vfunc_78() >= Client::Constants::GetInstance()->DailyMissionRequireLevel.Read();
+    return pPlayer->vfunc_78() >= *Client::Constants::GetInstance()->DailyMissionRequireLevel.Get();
 #endif  // !MS2_GMS2
 }
 
@@ -346,8 +346,14 @@ void UIDailyMissionDialog::SendQuest(int nQuestId)
 // @0x140c001d0
 void UIDailyMissionDialog::RefreshRecommendList()
 {
+#ifndef MS2_GMS2
     if (MS2Ptr<ASScrollingList> spList = GetScrollingList("m_recommendList"))
     {
+#else   // MS2_GMS2
+    MS2Ptr<ASScrollingList> spList = GetScrollingList("m_recommendList");
+    if (!spList)
+        return;
+#endif  // !MS2_GMS2
         spList->FUN_1422dd1d0();
         ATL::CAtlArray<MS2Ptr<CQuest>> quests;
         ((class CQuestManager*)FUN_140764020())->GetQuestsByStateAndGrade(quests, 1, 0);
@@ -369,7 +375,9 @@ void UIDailyMissionDialog::RefreshRecommendList()
             spList->AddItem(row);
         }
         spList->vfunc_24(true);
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
 }
 
 // Fill the level guide bar and the mission point gauge.
@@ -533,7 +541,11 @@ int UIDailyMissionDialog::FillLevelGuideRow(ASObj& rRow, unsigned nQuestId)
     rRow.SetStringMember("state", strState);
     ((class AScript&)(rRow)).SetIntMember("level", nLevel);
     ((class AScript&)(rRow)).SetWStringMember("levelStr", strLevel);
+#ifndef MS2_GMS2
     BindRewardItem(rRow, FUN_14074b030(spData.operator->()), 0);
+#else   // MS2_GMS2
+    BindRewardItem(rRow, spData->m_id, 0);
+#endif  // !MS2_GMS2
     return 1;
 }
 

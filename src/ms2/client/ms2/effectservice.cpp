@@ -214,6 +214,15 @@ bool IsNearlyEqual(float a, float b);                   // nearly equal
 class CLogString* GetLogString();   // C3: was FUN_140166440
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);   // C3: was FUN_14015eb90
 
+#ifdef MS2_GMS2
+// The same log line, expanded in its caller.
+template <class T> static __forceinline void WriteLogHere(class CLogString* pLog, int nLevel, int nCategory, const wchar_t* pszFormat, const T& value)
+{
+    const typename fmt::internal::ArgArray<1>::Type values = {MS2_GMS2_LOG_VALUE(value)};
+    gms2_WriteLog(pLog, nLevel, nCategory, pszFormat, fmt::ArgList(fmt::internal::make_type(value), values));
+}
+#endif  // MS2_GMS2
+
 // Game clock (commonfiles singleton 0x14086d260, mainsystem.cpp 0x141473280: current time in seconds).
 
 // World service (singleton 0x1403ed2d0): the local player.
@@ -348,10 +357,22 @@ CEffectPtr CreateEffect(CEffectParam* pParam, Unk_EffectTarget* pTarget)
             return 0;
         }
     }
+#ifndef MS2_GMS2
     if (spEffect->FUN_14119f400() && spEffect->IsLoop())
+#else   // MS2_GMS2
+    if (spEffect->m_b2f && spEffect->m_b2c)
+#endif  // !MS2_GMS2
     {
+#ifndef MS2_GMS2
         Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x133,
             L"Loop가 걸린 이펙트의 경우 명시적으로 해당 이펙트를 비활성화 시켜주어야 합니다[{0}]", spEffect->GetName());
+#else   // MS2_GMS2
+        {
+            CString strName(spEffect->m_str10);
+            WriteLogHere<CString>((class CLogString*)GetLogString(), 1, 0x133,
+            L"Loop가 걸린 이펙트의 경우 명시적으로 해당 이펙트를 비활성화 시켜주어야 합니다[{0}]", strName);
+        }
+#endif  // !MS2_GMS2
         return 0;
     }
     return spEffect;
@@ -624,7 +645,11 @@ CEffectDataPtr EffectDataManager::LoadEffectData(const CString& strPath)
         if (spParam == 0)
         {
             Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x133, L"Effect Fail CreateParam:{0}", strFile);
+#ifndef MS2_GMS2
             return CEffectDataPtr(0);
+#else   // MS2_GMS2
+            continue;
+#endif  // !MS2_GMS2
         }
         spData->AddParam(spParam.get());
     }
@@ -736,8 +761,10 @@ CEffectParamPtr CreateEffectParam(const CString& strName, TiXmlElement* pNode)
         return CEffectParamPtr(0);
     spParam->m_str20 = strName;
     spParam->vfunc_1(pNode);
+#ifndef MS2_GMS2
     if (!spParam->vfunc_2())
         return CEffectParamPtr(0);
+#endif  // !MS2_GMS2
     return spParam;
 }
 MS2_REPLACE(0x1411a04e0, CreateEffectParam, 2620, 0x309C5D75);
@@ -865,7 +892,7 @@ struct Unk_RayCastInfo
     efd::Point3 m_origin;                                       // +0x00
     efd::Point3 m_dir;                                          // +0x0c
     float m_maxDist;                                            // +0x18
-    int m_groups;                                               // +0x1c
+    int /*GMS2 unsigned*/ m_groups;                                               // +0x1c
     void* m_20;
     void* m_28;
     class Unk_EffNodeEntity* m_hitEntity;                       // +0x30
@@ -1076,8 +1103,10 @@ template <> inline void Delegate<void(unsigned int, CString, bool)>::operator()(
 #ifndef MS2_GMS2
     if (m_pImpl == 0)
         Unk_140657820();
-#endif  // !MS2_GMS2
     m_pImpl->vfunc_2(nId, strName, b);
+#else   // MS2_GMS2
+    return m_pImpl->vfunc_2(nId, strName, b);
+#endif  // !MS2_GMS2
 }
 // CooltimeManager (placeholder/cooltimemanager.h), viewed through the call made here. Its singleton slot (0x143ab6718)
 // is the one TSingleton<CooltimeManager>::s_instance every CooltimeManager user shares (a TSingleton<CCooltimeManager>
@@ -1291,8 +1320,7 @@ void FUN_1411a49a0(CString strName)
     for (unsigned int i = 0; i < files.GetCount(); i++)
     {
         const char* pszFile = files[i];
-        CString strEffect(pszFile + nPrefix);
-        FUN_1411a4800(strEffect, 1);
+        FUN_1411a4800(CString(pszFile + nPrefix), 1);
     }
 #endif  // MS2_GMS2
 }
@@ -1405,6 +1433,16 @@ unsigned CEffectService::PlayVoiceAt(CString strName, const NiPoint3& kPos)
     return nId;
 }
 
+
+#ifdef MS2_GMS2
+// Common::Constants::Value<float>::Get, built into the caller.
+static __forceinline float ReadConstant(Common::Constants::Value<float>& kValue)
+{
+    if (!kValue.m_defined)
+        kValue.Error("constants is not set");
+    return kValue.m_value;
+}
+#endif  // MS2_GMS2
 // @0x1411a5110
 unsigned CEffectService::FUN_1411a5110(CString strCategory, CString strName, CString strExtra, int nKind,
     NiTransform* pXform, float fVolume, int nOwner)
@@ -1423,7 +1461,11 @@ unsigned CEffectService::FUN_1411a5110(CString strCategory, CString strName, CSt
         if (TSingleton<EffectSkipMgr>::GetInstance()->IsOutOfView(&kCheck))
             return 0;
     }
-    float fScale = nKind == 3 /*GMS2 2*/ ? static_cast<Client::Constants*>(GetClientConstants())->VolumeOtherPc.Read() : 1.0f;
+#ifndef MS2_GMS2
+    float fScale = nKind == 3 ? static_cast<Client::Constants*>(GetClientConstants())->VolumeOtherPc.Read() : 1.0f;
+#else   // MS2_GMS2
+    float fScale = nKind == 2 ? ReadConstant(static_cast<Client::Constants*>(GetClientConstants())->VolumeOtherPc) : 1.0f;
+#endif  // !MS2_GMS2
     ToLower(strCategory);
     MS2Ptr<CSoundEventEffectParam> spParam = CreateSoundEventEffectParam(strName, strCategory, fScale * fVolume, strExtra);
     NoticeMessage kTarget;   // C3: was Unk_EffectTarget
@@ -2139,7 +2181,12 @@ void CEffectService::WriteCrashLog()
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Infinite Effect count %d", GetLoopingEffectCount());
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("EffectOID %d", FUN_1411b1bd0());
     Unk_EsGroupMap::iterator it = m_mapGroups.find(FUN_1411b1bd0());
+#ifndef MS2_GMS2
     if (it == m_mapGroups.end())
+#else   // MS2_GMS2
+    Unk_EsGroupMap::iterator itEnd = m_mapGroups.end();
+    if (it == itEnd)
+#endif  // !MS2_GMS2
         return;
     Unk_EsEffectGroup* pGroup = it->second;
     for (std::list<CEffectPtr>::iterator itEffect = pGroup->FUN_141044280(); itEffect != pGroup->FUN_1410443f0(); ++itEffect) {
@@ -2492,8 +2539,14 @@ efd::AsyncResult CEffectService::OnShutdown()
     GetMessageService()->Unsubscribe(this, s_catEffectChannel, 0);
 #ifndef MS2_GMS2
     if (TSingleton<CAfterImageEffectManager>::GetInstance())
-#endif  // !MS2_GMS2
         TSingleton<CAfterImageEffectManager>::DestroyInstance();
+#else   // MS2_GMS2
+    if (CAfterImageEffectManager* pManager = TSingleton<CAfterImageEffectManager>::GetInstance())
+    {
+        delete pManager;
+        TSingleton<CAfterImageEffectManager>::s_instance = 0;
+    }
+#endif  // !MS2_GMS2
     return efd::AsyncResult_Complete;
 }
 MS2_REPLACE_METHOD(0x1411aa690, CEffectService, OnShutdown, 354, 0xA9225F85);

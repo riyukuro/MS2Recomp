@@ -59,12 +59,38 @@ extern Vector3 DAT_143a08d08;   // zero colour
 // The entity list a WorldService model lookup returns (worldservice.h declares it incomplete).
 struct Unk_WsC_TagPtr
 {
+#ifndef MS2_GMS2
     ~Unk_WsC_TagPtr();                                                      // 0x1409f20e0
+#else   // MS2_GMS2
+    ~Unk_WsC_TagPtr()                                                       // the list is the value of a counted object (+0x18)
+    {
+        if (m_p != 0) {
+            CPtred* p = (CPtred*)((char*)m_p - 0x18);
+            if (CPtred::ReleasePtred(p) == 0) {
+                CPtred::AddRefPtred(p);
+                CPtred::DeletePtred(p);
+            }
+            m_p = 0;
+        }
+    }
+#endif  // !MS2_GMS2
     ATL::CAtlList<efd::SmartPointer<egf::Entity> >* get() const { return (ATL::CAtlList<efd::SmartPointer<egf::Entity> >*)m_p; }   // 0x1409f2170
+#ifndef MS2_GMS2
     ATL::CAtlList<efd::SmartPointer<egf::Entity> >* operator->() const;     // 0x1409f2190 (worldservice_1.cpp)
+#else   // MS2_GMS2
+    ATL::CAtlList<efd::SmartPointer<egf::Entity> >* operator->() const { return get(); }
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void* m_a; void* m_p; void* m_c;
+#else   // MS2_GMS2
+    void* m_a; void* m_p;
+#endif  // !MS2_GMS2
 };
 void* FUN_140b285b0(void* p);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+#endif  // MS2_GMS2
 void FUN_140b27f00(void* pEntity, unsigned id, void* p);
 
 // The part of the camera manager used here (the current mode holder).
@@ -159,7 +185,11 @@ void /*GMS2 __declspec(noinline) void*/ UgcHomeOptionData::ApplyLight(unsigned c
     {
         efd::SmartPointer<egf::Entity> ent(*reinterpret_cast<efd::SmartPointer<egf::Entity>*>(FUN_140b285b0(hTag.operator->())));
         efd::Color vec(color.x, color.y, color.z);
+#ifndef MS2_GMS2
         FUN_140b27f00(reinterpret_cast<void*>(ent.operator->()), 0xb086f4a8, &vec);
+#else   // MS2_GMS2
+        static_cast<Unk_CachedEntity*>(ent.operator->())->SetPropertyValueHere<efd::Color, false>(0xb086f4a8, vec);
+#endif  // !MS2_GMS2
     }
 }
 

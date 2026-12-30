@@ -142,6 +142,7 @@ int CGuideConditionEquipSkill::vfunc_3()
 }
 MS2_REPLACE_METHOD(0x1413A84B0, CGuideConditionEquipSkill, vfunc_3, 110, 0x37B43B46);
 
+#ifndef MS2_GMS2
 // @0x1413a8530
 CStringW CGuideConditionEquipSkill::vfunc_7()
 {
@@ -150,6 +151,7 @@ CStringW CGuideConditionEquipSkill::vfunc_7()
     return str;
 }
 MS2_REPLACE_METHOD(0x1413A8530, CGuideConditionEquipSkill, vfunc_7, 179, 0xF55F10F5);
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionConstructable -----------------------------------------------------------------------------------------
 
@@ -280,6 +282,7 @@ int CGuideConditionEquipItem::vfunc_3()
 }
 MS2_REPLACE_METHOD(0x1413A8AA0, CGuideConditionEquipItem, vfunc_3, 757, 0x78B4A17E);
 
+#ifndef MS2_GMS2
 // @0x1413a8da0
 CStringW CGuideConditionEquipItem::vfunc_7()
 {
@@ -289,6 +292,7 @@ CStringW CGuideConditionEquipItem::vfunc_7()
     return str;
 }
 MS2_REPLACE_METHOD(0x1413A8DA0, CGuideConditionEquipItem, vfunc_7, 261, 0x4F887A03);
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionUgcManagementTab --------------------------------------------------------------------------------------
 
@@ -366,6 +370,7 @@ int CGuideConditionDesignItem::vfunc_3()
 }
 MS2_REPLACE_METHOD(0x1413A90D0, CGuideConditionDesignItem, vfunc_3, 386, 0xD184D0EF);
 
+#ifndef MS2_GMS2
 // @0x1413a9260
 CStringW CGuideConditionDesignItem::vfunc_7()
 {
@@ -374,13 +379,16 @@ CStringW CGuideConditionDesignItem::vfunc_7()
     return str;
 }
 MS2_REPLACE_METHOD(0x1413A9260, CGuideConditionDesignItem, vfunc_7, 167, 0x9A48A0DC);
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413a9310
 int CGuideConditionDesignItem::vfunc_8()
 {
     return 0;
 }
 MS2_REPLACE_METHOD(0x1413A9310, CGuideConditionDesignItem, vfunc_8, 8, 0x7F371472);
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionExistItem ---------------------------------------------------------------------------------------------
 
@@ -423,6 +431,7 @@ int CGuideConditionExistItem::vfunc_3()
 }
 MS2_REPLACE_METHOD(0x1413A9480, CGuideConditionExistItem, vfunc_3, 182, 0x3855BA85);
 
+#ifndef MS2_GMS2
 // @0x1413a9540
 CStringW CGuideConditionExistItem::vfunc_7()
 {
@@ -431,6 +440,7 @@ CStringW CGuideConditionExistItem::vfunc_7()
     return str;
 }
 MS2_REPLACE_METHOD(0x1413A9540, CGuideConditionExistItem, vfunc_7, 193, 0x3B640C0B);
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionCountItem ---------------------------------------------------------------------------------------------
 
@@ -478,6 +488,7 @@ int CGuideConditionCountItem::vfunc_3()
 }
 MS2_REPLACE_METHOD(0x1413A9770, CGuideConditionCountItem, vfunc_3, 161, 0x33243481);
 
+#ifndef MS2_GMS2
 // @0x1413a9820
 CStringW CGuideConditionCountItem::vfunc_7()
 {
@@ -486,13 +497,16 @@ CStringW CGuideConditionCountItem::vfunc_7()
     return str;
 }
 MS2_REPLACE_METHOD(0x1413A9820, CGuideConditionCountItem, vfunc_7, 193, 0xB3E1E02E);
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413a98f0
 int CGuideConditionCountItem::vfunc_8()
 {
     return 0;
 }
 MS2_REPLACE_METHOD(0x1413A98F0, CGuideConditionCountItem, vfunc_8, 8, 0x7F371472);
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionCountInDoorInstallItem --------------------------------------------------------------------------------
 

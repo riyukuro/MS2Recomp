@@ -575,7 +575,11 @@ void UIRealEstateDialog::FUN_141ab42a0()
     m_nOwnerId = 0;
     if (bOwn != 0)
     {
+#ifndef MS2_GMS2
         reinterpret_cast<Unk_ReScript*>(m_30.operator->())->InvokeInt("initMyHouse", 0);
+#else   // MS2_GMS2
+        m_30->Invoke("initMyHouse", 0);
+#endif  // !MS2_GMS2
         SetExpireDate(&pPC->GetUGCMapInfo()->m_n30);
         m_30->Invoke("setContractEffect", 0);
         SetHomeName(pPC->GetHomeName());
@@ -584,7 +588,11 @@ void UIRealEstateDialog::FUN_141ab42a0()
     {
         if (reinterpret_cast<CubeMapInformationService*>(spSvc.operator->())->FUN_1410c8470(m_nGroup, m_nMapId, &nState, &nTime) != 0)
         {
+#ifndef MS2_GMS2
             reinterpret_cast<Unk_ReScript*>(m_30.operator->())->InvokeInt("initMyHouse", nState == 4 ? 2 : 1);
+#else   // MS2_GMS2
+            m_30->Invoke("initMyHouse", nState == 4 ? 2 : 1);
+#endif  // !MS2_GMS2
             if (nState == 4)
             {
                 CMsTime tWait(nTime + *GetClientConstants()->UgcHomeSaleWaitingTime.Get());
@@ -620,7 +628,11 @@ void UIRealEstateDialog::FUN_141ab42a0()
         else
         {
             bContractable = 1;
+#ifndef MS2_GMS2
             reinterpret_cast<Unk_ReScript*>(m_30.operator->())->InvokeInt("initMyHouse", 2);
+#else   // MS2_GMS2
+            m_30->Invoke("initMyHouse", 2);
+#endif  // !MS2_GMS2
 
 #ifdef MS2_GMS2
             // An apartment in the field the player stands in: sold out when no free home is left in the group.
@@ -660,7 +672,11 @@ void UIRealEstateDialog::FUN_141ab42a0()
         MS2Ptr<CItemData> spData = FUN_14053f870(nItem);
         if (spData.get() != 0)
         {
+#ifndef MS2_GMS2
             obj.SetStringMember("icon", spData->GetIconPath());
+#else   // MS2_GMS2
+            obj.SetStringMember("icon", spData->property.slotIcon);
+#endif  // !MS2_GMS2
             obj.SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItem));
         }
     }

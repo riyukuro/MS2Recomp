@@ -90,7 +90,7 @@ public:
     volatile int m_captureEnabled;               // +0x20
     unsigned /*GMS2 volatile unsigned*/ m_limit;                   // +0x24
     volatile unsigned m_capturedSize;            // +0x28
-    unsigned m_sequence;                // +0x2c
+    unsigned /*GMS2 volatile unsigned*/ m_sequence;                // +0x2c
     volatile int m_pendingSize;                  // +0x30
     volatile int m_loopbackSize;                 // +0x34
     CLockCriticalSection m_lock;        // +0x38

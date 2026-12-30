@@ -1,0 +1,32 @@
+# Units the matching build compiles with a precompiled header: the unit, the headers in it (parted by a blank). Out of a precompiled header
+# the compiler does not take some inline functions apart, e.g. std::string::assign(const char*) stays a call, as in the image.
+#unit	headers
+client/ms2/physxerror.cpp	<string>
+client/ms2/soundeventmgr.cpp	<string>
+client/ms2/util.cpp	<string>
+commonfiles/md5checksum.cpp	<string>
+unnamed/unit_14083f3d0_stringutilities.cpp	<sstream>
+commonfiles/commonutil.cpp	<afx.h>
+commonfiles/chapterbooktable.cpp	<string>
+commonfiles/itemenchantlimittable.cpp	<sstream>
+unnamed/unit_140b8e760_clientdatetimehelpers.cpp	<sstream>
+client/ms2/pathengine/errormessages_gms2.cpp	<sstream>
+commonfiles/stream.cpp	<string>
+client/ms2/scenestategame.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8string.h>
+client/ms2/effectskipmgr.cpp	<string>
+unnamed/unit_1416bc380.cpp	<string>
+client/ms2/itemloadinfo.cpp	<string>
+client/ms2/effectservice.cpp	<string>
+client/ms2/triggeractioncli.cpp	<string>
+unnamed/unit_1413f9810.cpp	<string>
+client/ms2/ms2renderservice.cpp	<string>
+client/ms2/animationmanager.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8string.h>
+client/ms2/entityworldmanager.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8string.h>
+client/ms2/lighteffectparam.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8string.h>
+client/ms2/postprocessing/postprocessingservice.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8string.h>
+client/ms2/stateusefurnituredata.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8string.h>
+client/ms2/ms2.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8string.h>
+client/ms2/hardwareinstancingservice.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8string.h>
+client/ms2/loadingdialog.cpp	<afx.h> <atlimage.h>
+client/ms2/itemservice.cpp	"ms2/placeholder/ms2stdafx.h" <efd/utf8string.h>
+unnamed/unit_140841c70_hiddenstringcomdatinternals.cpp	<string>

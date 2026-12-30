@@ -17,8 +17,8 @@ public:
     virtual void vfunc_7(__int64, bool);
     void AddVote(unsigned __int64, bool);
     int GetKind() const;      // kind
-    size_t GetYesCount();         // yes count
-    size_t GetNoCount();         // no count
+    size_t /*GMS2 int*/ GetYesCount();         // yes count
+    size_t /*GMS2 int*/ GetNoCount();         // no count
     bool HasVoted();     // the local player already voted
     void SendParty(bool);       // sends the vote (0x2c / 0x30)
     CStringW GetRemainingTimeText() const; // remaining time text

@@ -123,6 +123,10 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include "filepreload_2.h"
 #include "ms2/placeholder/cthread_startup.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cthread_start_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/clockcriticalsection.h"
 #include "ms2/commonfiles/filesystem.h"
 #include "hook/ms2hook.h"
@@ -141,9 +145,13 @@ extern const char DAT_142ec24a0[];
 CFileSearcher::CFileSearcher() : cancelled(false),running(false),removeFound(false),mode(0) {}
 // @0x1412180f0
 CFileSearcher::~CFileSearcher() {}
+
+#ifdef MS2_GMS2
+// @gms 0x14099c700 ?vfunc_1@CFileSearcher@@UEAAHPEAXAEAVUnk_140659080@@@Z
+#endif  // MS2_GMS2
 // MS2-FUNCTIONAL: explicit typed lists and lexical lock scopes preserve worker ordering.
 // @0x1412181a0
-unsigned CFileSearcher::vfunc_1(void*,Unk_140659080& startup) {
+unsigned /*GMS2 int*/ CFileSearcher::vfunc_1(void*,Unk_140659080& startup) {
     results.clear();
     startup.FUN_1401d42d0();
     { if(Unk_LockGuard lock=g_searchLock) {} else if(!progress.IsNull()) {

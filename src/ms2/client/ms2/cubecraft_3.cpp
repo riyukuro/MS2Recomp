@@ -126,11 +126,15 @@ public:
 NiAVObject* FUN_141b6efc0(egf::Entity*);
 // C3: FUN_140a38a50 is egf::Entity::SetPropertyValue<efd::Point3> (0x140a38a50)
 void SetCachedBoolProperty(class Unk_CachedEntity*, unsigned int, bool const&);   // C3: was FUN_14098c6e0
+#ifndef MS2_GMS2
 class Unk_CachedEntity : public egf::Entity   // as propertycache.h declares it
 {
 public:
     template <class T> egf::PropertyResult SetPropertyValue(egf::PropertyID nProp, const T& value);   // 0x1409457c0 for float
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+#endif  // !MS2_GMS2
 
 // @0x1410af930
 CCubeGuideWrapper::CCubeGuideWrapper() {}
@@ -269,7 +273,12 @@ int CNifCubeGuide::FUN_1410b0680() {
     if (data == NULL) return 0;
     CString textureName(data->cubeTextureName.mesh);
     if (textureName.GetLength() == 0) return 0;
+#ifndef MS2_GMS2
     CString path = GetDownloadFilePath(2, item->look->m_strUrl);
+#else   // MS2_GMS2
+    CString path;
+    path = GetDownloadFilePath(2, item->look->m_strUrl);
+#endif  // !MS2_GMS2
     if (_access(path, 4) != 0) return 1;
     NiPointer<NiTexture> texture = ((class CNifLoadingService*)GetNifLoadingService())->FindTexture(path, NULL);
     if (texture == NULL) {
@@ -435,13 +444,21 @@ void CKfmCubeGuide::vfunc_8(float value) {
     } else { pendingAlpha = 1; alpha = value; }
 }
 // @0x1410b1ce0
+#ifndef MS2_GMS2
 void CKfmCubeGuide::vfunc_6(int visible) { bool hidden = visible ? false : true; SetCachedBoolProperty((class Unk_CachedEntity*)(entity.operator->()), 0xa0b6b179, hidden); }
+#else   // MS2_GMS2
+void CKfmCubeGuide::vfunc_6(int visible) { bool hidden = !visible; static_cast<Unk_CachedEntity*>(entity.operator->())->SetPropertyValueHere<bool, false>(0xa0b6b179, hidden); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1410b1ce0, CKfmCubeGuide, vfunc_6, 81, 0x4D8BA781);
 // @0x1410b1d40
 int CKfmCubeGuide::vfunc_7() { bool hidden; entity.operator->()->GetPropertyValue(0xa0b6b179, hidden); return hidden ? false : true; }
 MS2_REPLACE_METHOD(0x1410b1d40, CKfmCubeGuide, vfunc_7, 75, 0xED65222D);
 // @0x1410b1da0
+#ifndef MS2_GMS2
 void CKfmCubeGuide::vfunc_9(float scale) { static_cast<Unk_CachedEntity*>(entity.operator->())->SetPropertyValue<float>(0x2d7cad2d, scale); }
+#else   // MS2_GMS2
+void CKfmCubeGuide::vfunc_9(float scale) { static_cast<Unk_CachedEntity*>(entity.operator->())->SetPropertyValueHere<float, false>(0x2d7cad2d, scale); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1410b1da0, CKfmCubeGuide, vfunc_9, 55, 0x6A503D0B);
 // @0x1410b1de0
 void CKfmCubeGuide::vfunc_10(NiNode* node, int) {

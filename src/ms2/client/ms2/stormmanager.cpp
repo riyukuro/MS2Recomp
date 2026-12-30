@@ -22,14 +22,6 @@ void ShowSystemNotice(const CStringW& strText, int nType, int nFlag);
 UIMinimapDialog* FindMinimapDialog(int nUiId);
 void FUN_141851f90(void* pNode, float fTime);
 
-// A function of the effect service only this image has.
-class StormEffectService
-{
-public:
-    // @gms 0x14096bdc0 ?DetachFromRoots@StormEffectService@@QEAAXPEAVNiAVObject@@@Z
-    void DetachFromRoots(NiAVObject* pNode);
-};
-
 // @gms 0x140604e80 ??0CStormManager@@QEAA@XZ
 CStormManager::CStormManager()
     : m_fBaseRadius(5000.0f), m_strMark(L"storm"), m_strNextMark(L"storm_preview")
@@ -113,7 +105,7 @@ void CStormManager::Remove(unsigned int nId)
     NiAVObjectPtr spNode;
     if (m_nodes.Lookup(nId, spNode))
     {
-        reinterpret_cast<StormEffectService*>(TSingleton<CEffectService>::GetInstance())->DetachFromRoots(spNode);
+        TSingleton<CEffectService>::GetInstance()->DetachChildFromRoots(spNode);
         m_nodes.RemoveKey(nId);
         UIMinimapDialog* pMinimap = FindMinimapDialog(0x4e29);
         if (pMinimap != 0)
@@ -130,13 +122,13 @@ void CStormManager::Clear()
 {
     if (m_spShrink != 0)
     {
-        reinterpret_cast<StormEffectService*>(TSingleton<CEffectService>::GetInstance())->DetachFromRoots(m_spShrink);
+        TSingleton<CEffectService>::GetInstance()->DetachChildFromRoots(m_spShrink);
         m_spShrink = 0;
     }
     for (POSITION pos = m_nodes.GetStartPosition(); pos != 0; m_nodes.GetNext(pos))
     {
         NiAVObjectPtr spNode = m_nodes.GetValueAt(pos);
-        reinterpret_cast<StormEffectService*>(TSingleton<CEffectService>::GetInstance())->DetachFromRoots(spNode);
+        TSingleton<CEffectService>::GetInstance()->DetachChildFromRoots(spNode);
     }
     m_nodes.RemoveAll();
     UIMinimapDialog* pMinimap = FindMinimapDialog(0x4e29);

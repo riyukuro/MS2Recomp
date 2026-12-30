@@ -6,6 +6,10 @@
 #include <string.h>
 #include "ms2/ms2layout.h"
 
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_TIXML_STRING
+#endif  // MS2_GMS2
 class TiXmlDocument;
 class TiXmlElement;
 class TiXmlAttribute;

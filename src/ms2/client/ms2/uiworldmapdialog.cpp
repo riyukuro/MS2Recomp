@@ -147,9 +147,27 @@ private:
 // The entity list a WorldService model lookup returns (worldservice.h declares it incomplete).
 struct Unk_WsC_TagPtr
 {
+#ifndef MS2_GMS2
     ~Unk_WsC_TagPtr();                                                      // 0x1409f20e0
+#else   // MS2_GMS2
+    ~Unk_WsC_TagPtr()                                                       // the list is the value of a counted object (+0x18)
+    {
+        if (m_8 != 0) {
+            CPtred* p = (CPtred*)((char*)m_8 - 0x18);
+            if (CPtred::ReleasePtred(p) == 0) {
+                CPtred::AddRefPtred(p);
+                CPtred::DeletePtred(p);
+            }
+            m_8 = 0;
+        }
+    }
+#endif  // !MS2_GMS2
     ATL::CAtlList<efd::SmartPointer<egf::Entity> >* get() const { return (ATL::CAtlList<efd::SmartPointer<egf::Entity> >*)m_8; }   // 0x1409f2170
+#ifndef MS2_GMS2
     ATL::CAtlList<efd::SmartPointer<egf::Entity> >* operator->() const;     // 0x1409f2190 (worldservice_1.cpp)
+#else   // MS2_GMS2
+    ATL::CAtlList<efd::SmartPointer<egf::Entity> >* operator->() const { return get(); }
+#endif  // !MS2_GMS2
     void* m_0;
     void* m_8;
 };
@@ -253,6 +271,11 @@ template <class T> T FUN_141b62a20(int nQuestId, const T& a0, const T& a1, const
 static bool FUN_141b62110(const MS2Ptr<UIWorldMap::MapTile>& spA, const MS2Ptr<UIWorldMap::MapTile>& spB);   // the tile order
 
 // ---- statics --------------------------------------------------------------------------------------------------------
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+#endif  // MS2_GMS2
 static UICommon::CMyPCKeyInputController s_keyInput;
 
 // @0x141b53fc0
@@ -813,8 +836,12 @@ void UIWorldMapDialog::GetBossIconTooltip(const Scaleform::GFx::FunctionHandler:
     }
     else
     {
+#ifndef MS2_GMS2
         unsigned short nLevel = spNpc->GetLevel();
         strTitle = FUN_14028dee0<CStringW, unsigned short>(0x71a, FUN_1401aa6a0(boss.m_0), nLevel);
+#else   // MS2_GMS2
+        strTitle = FUN_14028dee0<CStringW, unsigned short>(0x734, FUN_1401aa6a0(boss.m_0), spNpc->m_basic.m_nLevel);
+#endif  // !MS2_GMS2
     }
     tooltip.SetWStringMember("text", strTitle);
     if (boss.m_20 == 1)
@@ -944,6 +971,16 @@ void UIWorldMapDialog::ApplyPendingSearch()
 }
 MS2_REPLACE_METHOD(0x141B57740, UIWorldMapDialog, ApplyPendingSearch, 294, 0x24CD3D3A);
 
+
+#ifdef MS2_GMS2
+static __forceinline float TileDistance(const Vector3& a, const Vector3& b)
+{
+    const float x = b.x - a.x;
+    const float z = b.z - a.z;
+    const float y = b.y - a.y;
+    return sqrtf(x * x + y * y + z * z);
+}
+#endif  // MS2_GMS2
 // @0x141b57870
 void UIWorldMapDialog::BuildWorldTiles()
 {
@@ -983,9 +1020,15 @@ void UIWorldMapDialog::BuildWorldTiles()
         for (size_t i = 0; i < tiles.size(); i++)
         {
             MS2Ptr<UIWorldMap::MapTile> spTile = tiles[i];
+#ifndef MS2_GMS2
             efd::Point3 kTile((float)spTile->m_24, (float)spTile->m_28, (float)spTile->m_2c);
             efd::Point3 kCur((float)GetCurrentTile()->m_24, (float)GetCurrentTile()->m_28, (float)GetCurrentTile()->m_2c);
             float fDistance = GetDistance(reinterpret_cast<const Vector3&>(kTile), reinterpret_cast<const Vector3&>(kCur));
+#else   // MS2_GMS2
+            Vector3 kTile((float)spTile->m_24, (float)spTile->m_28, (float)spTile->m_2c);
+            Vector3 kCur((float)GetCurrentTile()->m_24, (float)GetCurrentTile()->m_28, (float)GetCurrentTile()->m_2c);
+            float fDistance = TileDistance(kTile, kCur);
+#endif  // !MS2_GMS2
             spTile->m_50 = (unsigned)fDistance;
             sorted.push_back(spTile);
             if (spTile->m_24 > nMaxX)
@@ -1066,6 +1109,36 @@ void UIWorldMapDialog::UpdateAdditionalInfo(MS2Ptr<UIWorldMap::MapTile> spTile)
     m_30->Invoke("updateAdditional", obj);
 }
 
+
+#ifdef MS2_GMS2
+template <class T> static __forceinline T QuestStateValue(MS2Ptr<CQuestData> spQuest, const T& a0, const T& a1, const T& a2, const T& a3)
+{
+    if (spQuest.get() != 0)
+    {
+        switch (FUN_14074b050(spQuest.operator->()))
+        {
+        case 0:
+            return a0;
+        case 2:
+            return a3;
+        case 8:
+        case 9:
+            return a1;
+        case 1:
+        case 6:
+            return FUN_1407640c0(spQuest.operator->()) ? a2 : a1;
+        default:
+            return a1;
+        }
+    }
+    return a1;
+}
+template <class T> static __forceinline T QuestValue(int nQuestId, const T& a0, const T& a1, const T& a2, const T& a3)
+{
+    MS2Ptr<CQuestData> spQuest = GetQuestData(nQuestId);
+    return QuestStateValue(spQuest, a0, a1, a2, a3);
+}
+#endif  // MS2_GMS2
 // @0x141b58670
 void UIWorldMapDialog::AddQuestLine(unsigned int nFieldId, int nQuestId, int nLevel, int bRelated)
 {
@@ -1083,7 +1156,11 @@ void UIWorldMapDialog::AddQuestLine(unsigned int nFieldId, int nQuestId, int nLe
     entry.m_8 = strName;
     entry.m_10 = nLevel;
     if (bRelated != 0)
+#ifndef MS2_GMS2
         entry.m_4 = FUN_141b62a20(nQuestId, 1, 2, 3, 4);
+#else   // MS2_GMS2
+        entry.m_4 = QuestValue(nQuestId, 1, 2, 3, 4);
+#endif  // !MS2_GMS2
     else
         entry.m_4 = 5;
     spInfo->m_28.push_back(entry);
@@ -1388,8 +1465,10 @@ void UIWorldMapDialog::TakeTaxi(int nFieldId)
         return;
     if (pPlayer->GetCurStateId() == 0x25 || pPlayer->GetCurStateId() == 0x2a)
         return;
+#ifndef MS2_GMS2
     const float& fRange = *TSingleton<Client::Constants>::GetInstance()->TaxiStationFindDistance.Get();
-    if (TSingleton<WorldService>::GetInstance()->FUN_141bcfd30(0x85359406, reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pPlayer->FUN_1416767d0())), fRange, 1, 0) == 0)
+#endif  // !MS2_GMS2
+    if (TSingleton<WorldService>::GetInstance()->FUN_141bcfd30(0x85359406, reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pPlayer->FUN_1416767d0())), fRange /*GMS2 *TSingleton<Client::Constants>::GetInstance()->TaxiStationFindDistance.Get()*/, 1, 0) == 0)
     {
         FUN_140d73bc0(0x89, 0, 0, CStringW(L""));
         return;
@@ -1725,7 +1804,11 @@ void UIWorldMapDialog::SetFieldMissionReward(int nRound, ASObj* pObj)
         if (spReward->m_nType == 1)
         {
             MS2Ptr<CItem> spItem(new CItem);
+#ifndef MS2_GMS2
             if (spItem->FUN_140523c40(spReward->m_item.m_itemId, spReward->m_item.vfunc_o18_1(), 0))
+#else   // MS2_GMS2
+            if (spItem->FUN_140523c40(spReward->m_item.m_itemId, spReward->m_item.m_rank, 0))
+#endif  // !MS2_GMS2
             {
                 spItem->SetCountClamped(spReward->m_item.m_count);
                 DestroyItemInfoSlot(GetTypeName());
@@ -2006,7 +2089,7 @@ void UIWorldMapDialog::FUN_141b5e160(MS2Ptr<UIWorldMap::IconInfo> spIcon, ASObj*
     }
     else
     {
-        if (spNpc->m_nClass <= 3 || spNpc->m_nClass == 7)
+        if (spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ <= 3 || spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ == 7)
             strFrame = L"elite";
         else
             strFrame = L"boss";
@@ -2041,8 +2124,14 @@ void UIWorldMapDialog::FUN_141b5e580(MS2Ptr<UIWorldMap::IconInfo> spIcon, ASObj*
     void* pMovie = GetMovie(m_28);
     if (pMovie == 0)
         return;
+#ifndef MS2_GMS2
     if (spIcon->m_80.size() > 1)
         std::sort(spIcon->m_80.begin(), spIcon->m_80.end(), WorldMapTooltipLess);
+#else   // MS2_GMS2
+    std::vector<UIWorldMap::TooltipEntry>& list = spIcon->m_80;
+    if (list.size() > 1)
+        std::sort(list.begin(), list.end(), WorldMapTooltipLess);
+#endif  // !MS2_GMS2
     Scaleform::GFx::Value quests;
     ((Scaleform::GFx::Movie*)(void*)(pMovie))->CreateArray(&quests);
     Scaleform::GFx::Value types;
@@ -2225,8 +2314,14 @@ void UIWorldMapDialog::FUN_141b5fb80(MS2Ptr<UIWorldMap::AddtionalInfo> spInfo, A
         return;
     if (spInfo == 0)
         return;
+#ifndef MS2_GMS2
     if (spInfo->m_28.size() > 1)
         std::sort(spInfo->m_28.begin(), spInfo->m_28.end(), WorldMapTooltipLess);
+#else   // MS2_GMS2
+    std::vector<UIWorldMap::TooltipEntry>& list = spInfo->m_28;
+    if (list.size() > 1)
+        std::sort(list.begin(), list.end(), WorldMapTooltipLess);
+#endif  // !MS2_GMS2
     Scaleform::GFx::Value quests;
     ((Scaleform::GFx::Movie*)(void*)(pMovie))->CreateArray(&quests);
     Scaleform::GFx::Value types;
@@ -2239,7 +2334,12 @@ void UIWorldMapDialog::FUN_141b5fb80(MS2Ptr<UIWorldMap::AddtionalInfo> spInfo, A
         data.AddInt(spInfo->m_28[i].m_4);
         types.PushBack(data.PopValue());
         quests.PushBack(Scaleform::GFx::Value(spInfo->m_28[i].m_8));
+#ifndef MS2_GMS2
         levels.PushBack(Scaleform::GFx::Value(FUN_141b622d0(spInfo->m_28[i].m_10, spInfo->m_28[i].m_4)));
+#else   // MS2_GMS2
+        std::vector<UIWorldMap::TooltipEntry>& entries = spInfo->m_28;
+        levels.PushBack(Scaleform::GFx::Value(FUN_141b622d0(entries[i].m_10, entries[i].m_4)));
+#endif  // !MS2_GMS2
     }
     pObj->FUN_1409adbe0("quest", Scaleform::GFx::Value(quests));
     pObj->FUN_1409adbe0("questType", Scaleform::GFx::Value(types));

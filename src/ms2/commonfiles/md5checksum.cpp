@@ -121,7 +121,7 @@ public:
 #ifndef MS2_GMS2
     CAtlMap<CString, CString> m_map;
 #else   // MS2_GMS2
-    typedef CAtlMap<CString, CString, CStringElementTraits<CString>, CStringElementTraits<CString> > Map;
+    typedef CAtlMap<CString, CString, CStringElementTraits<CString>, CElementTraits<CString> > Map;
     Map m_map;                                              // name -> checksum of the client files
 #endif  // !MS2_GMS2
 };
@@ -462,6 +462,19 @@ void CMD5Checksum::Update(BYTE* Input, ULONG nInputLen)
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Nexon additions
 
+#ifdef MS2_GMS2
+// The place of a text in a list, -1 when it is not there.
+static inline int FindText(const CAtlArray<CString>& aText, const CString& strText)
+{
+    for (int i = 0; i < (int)aText.GetCount(); ++i)
+    {
+        if (aText[i].Compare(strText) == 0)
+            return i;
+    }
+    return -1;
+}
+#endif  // MS2_GMS2
+
 // @0x140698b10
 void MD5Unknown0()
 {
@@ -477,28 +490,19 @@ void MD5Unknown0()
     std::vector<std::string> vecFiles;
     FindFilesRecursive(".m2d", szDir, vecFiles, nDepth, 3);
     CAtlArray<CString> aNameHashes;
-    CString strPath = "0f635d0e0f3874fff8b581c132e6c7a7";
-    aNameHashes.Add(strPath);
+    aNameHashes.Add("0f635d0e0f3874fff8b581c132e6c7a7");
     for (unsigned int i = 0; i < vecFiles.size(); ++i)
     {
-        strPath = vecFiles[i].c_str();
+        CString strPath = vecFiles[i].c_str();
         NormalizePath(strPath);
         CString strName = FUN_14028d3c0(strPath);
         CString strNameHash = CMD5Checksum::GetMD5((BYTE*)strName.GetBuffer(strName.GetLength()), strName.GetLength());
-        int nFound = -1;
-        for (size_t j = 0; j < aNameHashes.GetCount(); ++j)
+        if (FindText(aNameHashes, strNameHash) != -1)
         {
-            if (aNameHashes[j].Compare(strNameHash) == 0)
-            {
-                nFound = (int)j;
-                break;
-            }
+            CString strHash = CMD5Checksum::GetMD5(strPath);
+            strName += ".m2d";
+            s_mapUnknown.m_map.SetAt(strName, (const char*)strHash);
         }
-        if (nFound == -1)
-            continue;
-        CString strHash = CMD5Checksum::GetMD5(strPath);
-        strName += ".m2d";
-        s_mapUnknown.m_map.SetAt(strName, strHash);
     }
 #endif  // MS2_GMS2
 }
@@ -508,12 +512,12 @@ void MD5Unknown0()
 // @gms 0x1403e5b00 ?FUN_1403e5b00@@YAXAEAVCOutputStream@@@Z
 void FUN_1403e5b00(COutputStream& stream)
 {
-    stream.WriteInt32((int)s_mapUnknown.m_map.GetCount());
-    for (POSITION pos = s_mapUnknown.m_map.GetStartPosition(); pos != 0;)
+    const CStringToStringMap::Map& files = s_mapUnknown.m_map;
+    stream.WriteInt32((int)files.GetCount());
+    for (POSITION pos = files.GetStartPosition(); pos != 0; files.GetNext(pos))
     {
-        const CStringToStringMap::Map::CPair* pPair = s_mapUnknown.m_map.GetNext(pos);
-        CString strName(pPair->m_key);
-        CString strHash(pPair->m_value);
+        CString strName(files.GetKeyAt(pos));
+        CString strHash(files.GetValueAt(pos));
         stream.WriteString(strName);
         stream.WriteString(strHash);
     }

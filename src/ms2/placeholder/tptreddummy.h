@@ -10,5 +10,11 @@ template <class T>
 class TPtredDummy : public CPtred
 {
 public:
+
+#ifdef MS2_GMS2
+#ifdef MS2_GMS2_EXPAND_TPtredDummy
+    __forceinline TPtredDummy() = default;              // units whose image has it in place at the new
+#endif
+#endif  // MS2_GMS2
     T value;
 };

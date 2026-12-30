@@ -48,13 +48,11 @@ banktable.cpp	14053eba0	ms2/commonfiles/itemdata.cpp		?GetModelOrEmpty@CItemData
 bannerurlgetter.cpp	14016e5a0	ms2/commonfiles/adbannerdata.cpp		??CUnk_AdbPtr@@QEBAPEAVAdBannerData@@XZ
 beameffectparam.cpp	1401973d0	ms2/commonfiles/adventureleveltablehelper.cpp		?GetFloatAttr@@YAMPEAVTiXmlElement@@PEBDM@Z
 bgtransparencymgr.cpp	140868af0	ms2/commonfiles/timer.cpp		?GetPeriod@Timer@@QEBAHXZ
-blindmanager.cpp	140354150	ms2/commonfiles/exptable.cpp		?Unk_ExpGetInt64@@YA_JPEAVTiXmlElement@@PEBD_J@Z
+blindmanager.cpp	140354150	ms2/commonfiles/exptable.cpp	int XmlGetAttr(class TiXmlElement*, const char*, __int64&);	?Unk_ExpGetInt64@@YA_JPEAVTiXmlElement@@PEBD_J@Z
 breakableobject.cpp	140868af0	ms2/commonfiles/timer.cpp		?GetPeriod@Timer@@QEBAHXZ
 buddymanager.cpp	141937e70	ms2/client/ms2/uigamemenudialog.cpp		?FUN_141937e70@UIGameMenuDialog@@QEAAXH@Z
 camera.cpp	140947440	ms2/client/ms2/actioncameramode.cpp		??0Unk_CameraFlyBy@@QEAA@XZ
 camera.cpp	140a17e10	ms2/client/ms2/bgtransparencymgr.cpp		?FUN_140a17e10@CameraMgr@@QEAA?AVPoint3@efd@@XZ
-camera.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
-camera.cpp	140a38e00	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38e00@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
 camera.cpp	140ad4b40	ms2/unnamed/unit_140ad1860_mousecontroller.cpp		?FUN_140ad4b40@CameraMgr@@QEAAMXZ
 camera.cpp	140ad4ff0	ms2/unnamed/unit_140ad1860_mousecontroller.cpp		?FUN_140ad4ff0@@YAXPEAVCameraMgr@@M@Z
 camera.cpp	14153a020	ms2/client/ms2/networkservice.cpp		?SendPacket@CNetworkService@@QEAAXAEAVCOutPacket@@@Z
@@ -89,7 +87,6 @@ cubemapinformationservice_3.cpp	140885360	ms2/commonfiles/ugcbuildvalidator.cpp	
 cubemapinformationservice_3.cpp	140a16d80	ms2/client/ms2/bgtransparencymgr.cpp		?FUN_140a16d80@@YAPEAXPEAX@Z
 cubemapinformationservice_3.cpp	1410dbf80	ms2/unnamed/unit_1410dbc10_houseandentitycomdatglue.cpp		?FindHouseDemolishDialog@@YAPEAUUnk_CMISDemolishUI@@I@Z
 cubemapinformationservice_3.cpp	14111eb40	ms2/client/ms2/cubemapinformationservice_tail6.cpp		??0?$TSingleton@VCubeMapInformationService@@@@QEAA@XZ
-cubemapinformationservice_3.cpp	141122e70	ms2/unnamed/unit_141121cf0_cubemapinformationserviceconstructorcomdats.cpp		??0AutomaticCreateCubeInfo@@QEAA@XZ
 cubemapinformationservice_3.cpp	141122f30	ms2/unnamed/unit_141121cf0_cubemapinformationserviceconstructorcomdats.cpp		??0Unk_CMISMarkRec@@QEAA@XZ
 cubemapinformationservice_3.cpp	141123050	ms2/unnamed/unit_141121cf0_cubemapinformationserviceconstructorcomdats.cpp		??0Unk_CMISCell@@QEAA@AEBU0@@Z
 cubemapinformationservice_3.cpp	141126920	ms2/unnamed/unit_1411267c0_stlvalueassignmentsanditeratorcomparisons.cpp		??4Unk_RowWithCont@@QEAAAEAV0@AEBV0@@Z
@@ -119,7 +116,6 @@ gameevent.cpp	140168650	ms2/commonfiles/achievedata.cpp		?NextSiblingElement@TiX
 gameevent_gms2.cpp	140168650	ms2/commonfiles/achievedata.cpp		?NextSiblingElement@TiXmlNode@@QEAAPEAVTiXmlElement@@PEBD@Z
 gameeventcontext.cpp	1401cdae0	ms2/commonfiles/buffercryptmanager.cpp		?ShuffleWithSeed@@YAXPEAV?$CAtlArray@HV?$CElementTraits@H@ATL@@@ATL@@H@Z
 gameeventcontext.cpp	14027aaa0	ms2/commonfiles/commonstruct_wd.cpp		??$_Uninitialized_copy@PEAUItemEntity@@PEAU1@V?$allocator@UItemEntity@@@std@@@std@@YAPEAUItemEntity@@QEAU1@0PEAU1@AEAV?$allocator@UItemEntity@@@0@@Z
-gameobject.cpp	140ad4bd0	ms2/unnamed/unit_140ad1860_mousecontroller.cpp		?GetPoint@Unk_McPickHit@@QEAAPEAVPoint3@efd@@XZ
 gameoptionlanguage.cpp	140bbe120	ms2/client/ms2/uiblueprintmarketdialog.cpp		??$Unk_BpCreate@VASDropdownMenu@@@@YA?AV?$MS2Ptr@VASDropdownMenu@@@@HAEBVValue@GFx@Scaleform@@@Z
 gamerule.cpp	1403b4ef0	ms2/commonfiles/fishsimultedata.cpp		?IsInRange@Unk_FishRange@@QEBA_NI@Z
 gamesocket.cpp	1401d42d0	ms2/commonfiles/cachedata.cpp		?FUN_1401d42d0@Unk_140659080@@QEAAXXZ
@@ -151,7 +147,7 @@ homecameramode.cpp	140ad4b40	ms2/unnamed/unit_140ad1860_mousecontroller.cpp		?FU
 instrumentmanager.cpp	1402c8940	ms2/commonfiles/coupleemotiontable.cpp		?Unk_CoupleEmotionSplit@@YAXAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV?$vector@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$allocator@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@std@@@std@@PEBD@Z
 interactobject.cpp	140b27ec0	ms2/client/ms2/fieldpropertycli.cpp		?FUN_140b27ec0@@YAXPEAXI0@Z
 interactobject.cpp	141529900	ms2/client/ms2/mypc.cpp		?FUN_141529900@MyPC@@QEAAPEAVEntity@egf@@XZ
-invenslot.cpp	1406201d0	ms2/commonfiles/itemsocket.cpp		?GetBindName@TSocketGemStoneInfo@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
+invenslot.cpp	1406201d0	ms2/commonfiles/itemsocket.cpp	visible	?GetBindName@TSocketGemStoneInfo@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
 invenslot.cpp	140a700b0	ms2/client/ms2/lapenshardslot.cpp		?FUN_140a700b0@CKeyTable@@QEAAHXZ
 invenslot.cpp	140c8dab0	ms2/client/ms2/petmanager.cpp		?FUN_140c8dab0@@YA_JPEAUUnk_PmFixedItem@@@Z
 item.cpp	14053c5a0	ms2/commonfiles/itemdata.cpp		?GetRank@CItemData@@QEAAHXZ
@@ -310,7 +306,6 @@ scenestatemulti.cpp	140ad63d0	ms2/unnamed/unit_140ad5f00_termtagmanagercli.cpp		
 scenestatemulti.cpp	140ad65f0	ms2/unnamed/unit_140ad5f00_termtagmanagercli.cpp		?OnEnd@TermTagManagerCli@@QEAAXAEAVCInPacket@@@Z
 separatenode.cpp	14144b240	ms2/client/ms2/lighteffectparam.cpp		??0Unk_BitRef@@QEAA@PEAV?$Unk_Bitset@$02@@I@Z
 skillcompactcontroltable.cpp	1406363a0	ms2/commonfiles/jobconditiontable.cpp		??$XmlValue@W4Unk_JobGroupID@@@@YAHPEAVTiXmlElement@@PEBDAEAW4Unk_JobGroupID@@@Z
-smartpushtable.cpp	140275080	ms2/commonfiles/commonstruct_wc.cpp		?FUN_140275080@@YAXAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAXPEBD@Z
 smartrecommendshoptable.cpp	14015f500	ms2/commonfiles/achievedata.cpp		?Unk_ReadRank@@YAHPEAVUnk_XmlNode@@PEBDPEAH@Z
 sounddatatable.cpp	140197350	ms2/commonfiles/adventureleveltablehelper.cpp		?GetIntAttr@@YAHPEAVTiXmlElement@@PEBDH@Z
 soundeventmgr.cpp	140a53090	ms2/unnamed/unit_140a52ef0_noticemessageaccessors.cpp		?GetObjectCode@NoticeMessage@@QEAAHXZ
@@ -320,7 +315,6 @@ statefloat.cpp	1410a77e0	ms2/client/ms2/cubecraft_1.cpp		?FUN_1410a77e0@@YAXPEAV
 stateholddata.cpp	14166ebf0	ms2/client/ms2/pcbase.cpp		?FUN_14166ebf0@PCBase@@QEAAXPEAV1@@Z
 stateinteractdata.cpp	1413ff840	ms2/client/ms2/interactobject.cpp		?PlayReactAni@CInteractMeshObject@@QEAAXXZ
 stateinteractdata.cpp	1417b9460	ms2/client/ms2/state.cpp		?FUN_1417b9460@State@@QEAA_NXZ
-statejumpto.cpp	1409ab320	ms2/client/ms2/arccontroller.cpp		?IsRising@CArcController@@QEBA_NXZ
 statemicrogame.cpp	1417b9460	ms2/client/ms2/state.cpp		?FUN_1417b9460@State@@QEAA_NXZ
 stateplayinstrumentdata.cpp	14053c650	ms2/commonfiles/itemdata.cpp		?GetParam1@CItemData@@QEAAHXZ
 stateplayinstrumentdata.cpp	14053ec50	ms2/commonfiles/itemdata.cpp		?GetItemPreset@CItemData@@QEAAHXZ
@@ -347,8 +341,6 @@ tableexporter.cpp	1411683e0	ms2/unnamed/unit_141168140_debugconsole.cpp		?Print@
 tableexporter.cpp	141168580	ms2/unnamed/unit_141168140_debugconsole.cpp		?SetFileLog@CDebugConsole@@QEAAXH@Z
 terrainexportscheduler.cpp	140374090	ms2/commonfiles/fielddata.cpp		?GetAllFields@CFieldData@@SAXAEAV?$vector@V?$MS2Ptr@VCFieldData@@@@V?$allocator@V?$MS2Ptr@VCFieldData@@@@@std@@@std@@@Z
 texttohtml.cpp	1412780f0	ms2/unnamed/unit_141274d10_uihelpers.cpp		?FUN_1412780f0@@YAIPEAU?$Unk_McValue@I@@@Z
-textureoverrideeffectparam.cpp	141043760	ms2/client/ms2/uichaoslightdialog.cpp		??0Unk_NodeWalker@@QEAA@PEAVNiAVObject@@@Z
-textureoverrideeffectparam.cpp	1410439e0	ms2/client/ms2/uichaoslightdialog.cpp		??1Unk_NodeWalker@@QEAA@XZ
 trademanagerex_2.cpp	14185ec30	ms2/client/ms2/trademanagerex_3.cpp		?SetMine@TradeSlotBag@@QEAAX_N@Z
 trademanagerex_2.cpp	14185edc0	ms2/client/ms2/trademanagerex_3.cpp		?GetTradeSlotBag@@YAPEAVTradeSlotBag@@PEAVBindData@NotifyContext@@@Z
 triggercli.cpp	1401bf530	ms2/commonfiles/blackmarketitemoption.cpp		?FUN_1401bf530@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEAVTiXmlElement@@PEBDV12@@Z
@@ -358,13 +350,8 @@ ugcmanager_2.cpp	1401d42d0	ms2/commonfiles/cachedata.cpp		?FUN_1401d42d0@Unk_140
 ugcmanager_4.cpp	1401b76c0	ms2/unnamed/unit_1401b6d10_fieldbannerdata.cpp		?GetBannersOfField@CFieldBannerData@@SAXHAEAV?$CRBMap@IVUnk_BannerPtr@@V?$CElementTraits@I@ATL@@V?$CElementTraits@VUnk_BannerPtr@@@3@@ATL@@@Z
 ugcmapdata_1.cpp	1402237c0	ms2/unnamed/unit_1402226b0_featureenumhelpers.cpp		?FUN_1402237c0@@YAXPEAUUnk_LevelArray@@@Z
 ugcviewerequip.cpp	140d295d0	ms2/unnamed/unit_140d1ae30_itemfunctiondispatch.cpp		?GetWeddingProxy@WeddingManager@@QEAAPEAVWeddingProxy@@XZ
-uiactiontooltip.cpp	1413b4140	ms2/unnamed/unit_1413a9df0_4.cpp		?GetValue@Unk_GcOptVec3@@QEBAAEBVPoint3@efd@@XZ
-uiactiontooltip.cpp	1413b4180	ms2/unnamed/unit_1413a9df0_4.cpp		?GetValue@Unk_GcOptVec3@@QEAAAEAVPoint3@efd@@XZ
-uiactiontooltip.cpp	1413b5870	ms2/unnamed/unit_1413a9df0_5.cpp		?Unk_GcVec3IsNull@@YA_NPEBUUnk_GcOptVec3@@@Z
-uiactiontooltip.cpp	1413b58d0	ms2/unnamed/unit_1413a9df0_5.cpp		?Unk_GcVec3HasValue@@YA_NPEBUUnk_GcOptVec3@@@Z
 uiadventurelevelolddialog.cpp	140ba4b30	ms2/client/ms2/uiadventureleveldialog.cpp		?FUN_140ba4b30@@YAGPEAVUnk_ALConstU16@@@Z
 uiadventurelevelolddialog.cpp	140ba4b50	ms2/client/ms2/uiadventureleveldialog.cpp		?FUN_140ba4b50@@YAMPEAVUnk_ALConstU32@@@Z
-uialignwidget.cpp	141629320	ms2/client/ms2/ms2memfile.cpp		??4?$Delegate@$$A6A_NAEAVTiXmlDocument@@@Z@@QEAAAEAV0@AEBV0@@Z
 uiapartmentdialog.cpp	140e45240	ms2/unnamed/unit_140e3efd0_uiadpushdialog.cpp		?FUN_140e45240@@YA_NAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEBD@Z
 uiarcademaindialog.cpp	140391100	ms2/commonfiles/filebuffer_1.cpp		?WideToUtf8@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEB_W@Z
 uiarcademaindialog.cpp	140763e10	ms2/commonfiles/questmasktable.cpp		?FUN_140763e10@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z
@@ -381,9 +368,7 @@ uicameradialog.cpp	140b67d10	ms2/client/ms2/homecameramode.cpp		?FUN_140b67d10@C
 uicameraeditdialog.cpp	14041cb30	ms2/commonfiles/gameeventlobbymap.cpp		?GetSub@Unk_GEManagerB@@QEAAPEAUUnk_GESub@@XZ
 uicameraeditdialog.cpp	140ad4b40	ms2/unnamed/unit_140ad1860_mousecontroller.cpp		?FUN_140ad4b40@CameraMgr@@QEAAMXZ
 uicashshopdialog.cpp	140bc5fc0	ms2/client/ms2/uicashattenddialog.cpp		?CreateDisplayObjectContainer@@YA?AV?$MS2Ptr@VASDisplayObjectContainer@@@@HAEBVValue@GFx@Scaleform@@@Z
-uicashshopdialog.cpp	140d01e20	ms2/unnamed/unit_140cff310_gfxutilwrappers.cpp		??$FindTextField@VASUIComponent@@@Unk_CashChildFinder@@QEAA?AV?$MS2Ptr@VASUIComponent@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 uicashshopdialog.cpp	1415c3b50	ms2/unnamed/unit_1415c30d0.cpp		?NMCO_GetUrlEx4@@YAHPEBDPEADHHH@Z
-uicharacterlistdialog.cpp	14041cb30	ms2/commonfiles/gameeventlobbymap.cpp		?GetSub@Unk_GEManagerB@@QEAAPEAUUnk_GESub@@XZ
 uicharacterlistdialog.cpp	140be9030	ms2/client/ms2/uicollectitemgroupeventdialog.cpp		??$GetValue@_J@GameEventVariable@@QEAA_JAEB_J@Z
 uicharacterlistdialog.cpp	140c58ac0	ms2/client/ms2/uikeysettingselectdialog.cpp		?GetInterfaceChar@CGameOption@@QEAAPEAUUnk_InterfaceFlag@@XZ
 uicharacterlistdialog.cpp	140fa9c90	ms2/client/ms2/uihomeoptiondialog.cpp		?SetMemberInt@@YAXPEAVAScript@@PEBDE@Z
@@ -393,23 +378,16 @@ uichatballoon.cpp	14124ab20	ms2/client/ms2/gameoption.cpp		?FUN_14124ab20@CGameO
 uiclosetdialog.cpp	14021c050	ms2/commonfiles/commonenum.cpp		?Name_14021c050@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
 uicommon.cpp	140630d60	ms2/commonfiles/itemsocketsystemutil.cpp		?GetEnchant@CItemStatus@@QEAAPEAVCItemEnchantInfo@@XZ
 uicubeugchead.cpp	140e78470	ms2/client/ms2/uiprizemoneydialog.cpp		?Invoke@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@1@Z
-uidamagetext.cpp	140970b10	ms2/client/ms2/additionalcli_2.cpp		?GetForceApplyTarget@AdditionalCliList@@QEAAHXZ
-uidamagetext.cpp	140a17e10	ms2/client/ms2/bgtransparencymgr.cpp		?FUN_140a17e10@CameraMgr@@QEAA?AVPoint3@efd@@XZ
-uidialog.cpp	140d01c90	ms2/unnamed/unit_140cff310_gfxutilwrappers.cpp		?FindButton@Unk_Finder@@QEAA?AV?$MS2Ptr@VASButton@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 uidialog.cpp	1422dbd70	ms2/gfxui/uiswfentity.cpp		?PreloadSwf@UISwfEntity@@QEAAXHH@Z
-uidtattendpopup.cpp	140bc7100	ms2/client/ms2/uicashattenddialog.cpp		??$FUN_140bc7100@VASItemSlot@@@AScript@@QEAA?AV?$MS2Ptr@VASItemSlot@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV1@@Z
 uidteventdialog.cpp	1409617d0	ms2/client/ms2/actionkeyobject.cpp		?GetValue@Unk_AttendTable@@QEAAHHIAEBH@Z
 uidungeonclosingphotodialog.cpp	140cb13b0	ms2/client/ms2/tabcontentspetcollect.cpp		??0Unk_ModelViewCamera@@QEAA@XZ
 uidungeonrewarddialog.cpp	140cb13b0	ms2/client/ms2/tabcontentspetcollect.cpp		??0Unk_ModelViewCamera@@QEAA@XZ
-uidungeonrewarddialog.cpp	140d01e20	ms2/unnamed/unit_140cff310_gfxutilwrappers.cpp		?FindTextField@Unk_Finder@@QEAA?AV?$MS2Ptr@VASTextField@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 uidungeonroomdialog.cpp	1409b4560	ms2/client/ms2/aseffect.cpp		?FUN_1409b4560@AScript@@QEAA?AV?$MS2Ptr@VASMovieClip@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 uidungeonroomdialog.cpp	140bc71c0	ms2/client/ms2/uicashattenddialog.cpp		??$FUN_140bc71c0@VASMovieClip@@@AScript@@QEAA?AV?$MS2Ptr@VASMovieClip@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV1@@Z
 uidungeonsearchdialog.cpp	140d01c90	ms2/unnamed/unit_140cff310_gfxutilwrappers.cpp		?FindButton@Unk_Finder@@QEAA?AV?$MS2Ptr@VASButton@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 uidungeonsearchdialog.cpp	140d01dd0	ms2/unnamed/unit_140cff310_gfxutilwrappers.cpp		?FindLabel@Unk_Finder@@QEAA?AV?$MS2Ptr@VASLabel@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 uidungeonsearchsettingdialog.cpp	1422dfce0	ms2/gfxui/asdropdownmenu.cpp		?AddItemLabel@ASDropdownMenu@@QEAAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 uiemoticon.cpp	141082090	ms2/client/ms2/cinematiccomponent.cpp		?SelectStringByQuestId@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HAEBV12@000@Z
-uifittingdolldialog.cpp	140967160	ms2/client/ms2/actionkeyobject.cpp		?FUN_140967160@Unk_AkoFittingDoll@@QEAAHXZ
-uifittingdolldialog.cpp	140a50b50	ms2/client/ms2/displayslot.cpp		?AsDragSlot@@YAPEAVMS2DragSlot@@PEAVBindData@NotifyContext@@@Z
 uigamemenudialog.cpp	140a8be20	ms2/client/ms2/paybackmanagerclient.cpp		?IsAvailable@PaybackManagerClient@@QEAA_NE@Z
 uigamemenudialog.cpp	140ee5060	ms2/client/ms2/uitimeruneventdialog.cpp		?FUN_140ee5060@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@_N@Z
 uigraphicoptiondialog.cpp	1409a5850	ms2/client/ms2/applyeffect.cpp		?FUN_1409a5850@@YA_NAEAVNiFixedString@@PEB_NI@Z
@@ -418,7 +396,7 @@ uihomeoptiondialog.cpp	141530720	ms2/client/ms2/mypc.cpp		?SendHouseSetting@MyPC
 uiindividualpvpdialog.cpp	140bb9640	ms2/client/ms2/uibingoeventdialog.cpp		?UserDataToInt@@YAHPEAX@Z
 uiinventorydialog.cpp	140bbe700	ms2/client/ms2/uiblueprintmarketdialog.cpp		?GetDropdownMenu@AScript@@QEAA?AV?$MS2Ptr@VASDropdownMenu@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 uiitemautouseoptiondialog.cpp	140dbc0d0	ms2/client/ms2/petslot.cpp		?AsPetSlot@@YAPEAVPetSlot@@PEAVDragSlot@@@Z
-uiitemautouseoptiondialog.cpp	1422ccd20	ms2/gfxui/dragslotbag.cpp		?GetSlotCount@DragSlotBag@@QEAA_KXZ
+uiitemautouseoptiondialog.cpp	1422ccd20	ms2/gfxui/dragslotbag.cpp		?GetSlotCount@DragSlotBag@@QEAAHXZ
 uiitemblueprintcreatedialog.cpp	140534c50	ms2/commonfiles/itembreakmanager.cpp		??0DelegateImplBase@?$Delegate@$$A6A_NHAEBVCMsgBoxData@@@Z@@QEAA@XZ
 uiitemeditdialog.cpp	1409f6f30	ms2/client/ms2/avatarpc.cpp		??BUnk_AvTextCfg@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
 uiitemexchangescrolldialog.cpp	140ad0d60	ms2/client/ms2/taileffectobject.cpp		?Clamp@@YAHHHH@Z
@@ -428,7 +406,6 @@ uiitempetboxdialog.cpp	1409e8620	ms2/client/ms2/astooltip.cpp		?GetIntArray@CXml
 uiitempetboxdialog.cpp	140cb13b0	ms2/client/ms2/tabcontentspetcollect.cpp		??0Unk_ModelViewCamera@@QEAA@XZ
 uiitemsocketscrolldialog.cpp	1406250e0	ms2/commonfiles/itemsocketscrolldata.cpp		?Reload@CItemSocketScrollTable@@QEAAHXZ
 uiitemsocketscrolldialog.cpp	140b191a0	ms2/client/ms2/clubcli.cpp		?FUN_140b191a0@@YA?AV?$MS2Ptr@VCMsgBoxData@@@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV?$Delegate@$$A6A_NHAEBVCMsgBoxData@@@Z@@_J@Z
-uikillcount.cpp	141670a60	ms2/client/ms2/pcbase.cpp		?FUN_141670a60@PCBase@@QEAA_JH@Z
 uilapenshardsystemdialog.cpp	1405b41b0	ms2/commonfiles/itemlapensharddata.cpp		?GetIngredients@CItemLapenshardData@@QEAA?AV?$MS2SvrPtr@VCIngredientContainer@@@@H@Z
 uilapenshardsystemdialog.cpp	1409b4560	ms2/client/ms2/aseffect.cpp		?FUN_1409b4560@AScript@@QEAA?AV?$MS2Ptr@VASMovieClip@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 uilapenshardsystemdialog.cpp	1409bb7b0	ms2/client/ms2/asitemslot.cpp		??0AScript@@QEAA@AEBV0@@Z
@@ -457,7 +434,6 @@ uiminimapentity.cpp	140a55460	ms2/client/ms2/fielddatacli.cpp		?Find@CFieldDataC
 uiminimapentity.cpp	140a7c970	ms2/client/ms2/npcdatacli.cpp		?GetClassConstant@NpcDataCli@@QEAAIXZ
 uiminimapentity.cpp	140a7d630	ms2/client/ms2/npcdatacli.cpp		?NpcConstantValue@@YAIPEAU?$Unk_NpcConstant@I@@@Z
 uimusicconcertdialog.cpp	140bb9640	ms2/client/ms2/uibingoeventdialog.cpp		?UserDataToInt@@YAHPEAX@Z
-uimyinfodialog.cpp	140c25130	ms2/client/ms2/uihighlightgamemenu.cpp		?GetStatPointManager@MyPC@@QEAA?AV?$MS2Ptr@VCStatPointManager@@@@XZ
 uinoticedialog.cpp	140e99980	ms2/client/ms2/uitencentaas2dialog.cpp		??0Unk_AasImagePtr@@QEAA@PEAVUnk_AasImage@@@Z
 uinpcduelhpbardialog.cpp	1401927c0	ms2/commonfiles/additionalactionadditional.cpp		?FUN_1401927c0@UIProperty@AdditionalUIBlock@@QEAA_N_N@Z
 uiobjectstoredialog.cpp	14180b940	ms2/client/ms2/storeslot.cpp		?GetStoreSlotBag@@YAPEAVStoreSlotBag@@PEAVBindData@NotifyContext@@@Z
@@ -474,7 +450,6 @@ uipaybackdialog.cpp	140a8be80	ms2/client/ms2/paybackmanagerclient.cpp		?IsEnable
 uipcinfodialog.cpp	140518490	ms2/commonfiles/imagehttpclient.cpp		?Clear@CByteBuffer@@QEAAXXZ
 uipcinfodialog.cpp	140720c30	ms2/commonfiles/pcdata.cpp		?AppendRemainingTo@CByteBuffer@@QEAAXAEAV1@@Z
 uipcinfodialog.cpp	140c25130	ms2/client/ms2/uihighlightgamemenu.cpp		?GetStatPointManager@MyPC@@QEAA?AV?$MS2Ptr@VCStatPointManager@@@@XZ
-uiplayinstrumentdialog.cpp	140be2480	ms2/client/ms2/uiclosetdialog.cpp		??$FUN_140be2480@VASButtonBar@@@AScript@@QEAA?AV?$MS2Ptr@VASButtonBar@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV1@@Z
 uiplayinstrumentdialog.cpp	140f15b80	ms2/client/ms2/uiblackmarketpage.cpp		?GetInvenSlot@@YAPEAVInvenSlot@@PEAVBindData@NotifyContext@@@Z
 uipvpteamscoredialog.cpp	141346600	ms2/client/ms2/uipvpteamresultdialog.cpp		?GetTeamScores@Unk_PtMgr@@QEAAXPEAH0@Z
 uiquestdialog.cpp	141082090	ms2/client/ms2/cinematiccomponent.cpp		?SelectStringByQuestId@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HAEBV12@000@Z
@@ -483,7 +458,6 @@ uiquesteventlistener.cpp	1416d26c0	ms2/client/ms2/questmanager_2.cpp		?GetFollow
 uiquestnavigation.cpp	140a7b530	ms2/client/ms2/mouseinteract.cpp		??1?$SmartPointer@VUnk_SSGNpc@@@efd@@QEAA@XZ
 uirangepreviewdialog.cpp	140a7cbe0	ms2/client/ms2/npcdatacli.cpp		?FUN_140a7cbe0@@YAXPEAX@Z
 uirankpvpdialog.cpp	140dc1390	ms2/client/ms2/pvprankduelcomponent.cpp		??0RankDuelStatisticalData@@QEAA@XZ
-uirpseventdialog.cpp	140c6d980	ms2/client/ms2/uilongtermattendgiftdialog.cpp		?GetStringValue@Unk_LtaTable@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HHAEBV23@@Z
 uiscenegame.cpp	140a17e10	ms2/client/ms2/bgtransparencymgr.cpp		?FUN_140a17e10@CameraMgr@@QEAA?AVPoint3@efd@@XZ
 uiscenegame.cpp	140ad4b40	ms2/unnamed/unit_140ad1860_mousecontroller.cpp		?FUN_140ad4b40@CameraMgr@@QEAAMXZ
 uiscenegame.cpp	140c58ac0	ms2/client/ms2/uikeysettingselectdialog.cpp		?GetInterfaceChar@CGameOption@@QEAAPEAUUnk_InterfaceFlag@@XZ
@@ -539,10 +513,8 @@ uishopdialog.cpp	1413153b0	ms2/client/ms2/uimeratmarketdialog.cpp		?Add@TDirtyPr
 uiskillbookautodistributedialog.cpp	1409eb120	ms2/client/ms2/astooltip.cpp		?FUN_1409eb120@@YAPEAVUISkillBookTreeDialog@@H@Z
 uiskillbookautodistributedialog.cpp	140acce30	ms2/client/ms2/tabcontentspetevolution.cpp		??$FUN_140acce30@VASButton@@@AScript@@QEAA?AV?$MS2Ptr@VASButton@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 uiskillcompactcontroldialog.cpp	140e78470	ms2/client/ms2/uiprizemoneydialog.cpp		?Invoke@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@1@Z
-uistampeventdialog.cpp	140c6d980	ms2/client/ms2/uilongtermattendgiftdialog.cpp		?GetStringValue@Unk_LtaTable@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HHAEBV23@@Z
 uiswfentity.cpp	140d01be0	ms2/unnamed/unit_140cff310_gfxutilwrappers.cpp		?CreateDisplayObject@@YA?AV?$MS2Ptr@VASDisplayObject@@@@HAEBVValue@GFx@Scaleform@@@Z
 uisystemmailnotifydialog.cpp	140bc5fc0	ms2/client/ms2/uicashattenddialog.cpp		?CreateDisplayObjectContainer@@YA?AV?$MS2Ptr@VASDisplayObjectContainer@@@@HAEBVValue@GFx@Scaleform@@@Z
-uitamingbar.cpp	140b11000	ms2/unnamed/unit_140b0f4c0_petactor.cpp		?GetGradeFx@CPet@@QEAAHXZ
 uitimeruneventdialog.cpp	140ea5f80	ms2/client/ms2/uileveluppackagedialog.cpp		?MarkDirty@Unk_SSGDlg4e28@@QEAAXXZ
 uitradedialogex.cpp	14185edc0	ms2/client/ms2/trademanagerex_3.cpp		?GetTradeSlotBag@@YAPEAVTradeSlotBag@@PEAVBindData@NotifyContext@@@Z
 uiugccubenoticepopup.cpp	140e78470	ms2/client/ms2/uiprizemoneydialog.cpp		?Invoke@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@1@Z
@@ -563,7 +535,6 @@ uiwebbrowser.cpp	141927640	ms2/client/ms2/uidialog.cpp		?FUN_141927640@WebGuideT
 uiweddingaffinitydialog.cpp	140d295d0	ms2/unnamed/unit_140d1ae30_itemfunctiondispatch.cpp		?GetWeddingProxy@WeddingManager@@QEAAPEAVWeddingProxy@@XZ
 uiweddingguestdialog.cpp	1422bb8f0	ms2/gfxui/ascript.cpp		?FUN_1422bb8f0@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDAEAV?$vector@VValue@GFx@Scaleform@@V?$allocator@VValue@GFx@Scaleform@@@std@@@std@@@Z
 uiweddinghallreservationpagechange.cpp	140d295d0	ms2/unnamed/unit_140d1ae30_itemfunctiondispatch.cpp		?GetWeddingProxy@WeddingManager@@QEAAPEAVWeddingProxy@@XZ
-uiweddinghallreservationpageconfirm.cpp	140fe2d20	ms2/client/ms2/uiweddinghallreservationpagechange.cpp		?FUN_140fe2d20@@YAHPEAVUIDialog@@@Z
 uiworldmapdialog.cpp	14074b070	ms2/commonfiles/questdata.cpp		?FUN_14074b070@@YAHPEAVCQuestData@@@Z
 uiworldmapdialog.cpp	140a55460	ms2/client/ms2/fielddatacli.cpp		?Find@CFieldDataCli@@SA?AV?$MS2Ptr@VCFieldDataCli@@@@H@Z
 uiwritemusicdialog.cpp	1409aff60	ms2/client/ms2/asbilldata.cpp		??0Unk_BillOwner@@QEAA@XZ
@@ -633,25 +604,20 @@ unit_1413a9df0.cpp	1413b5860	ms2/unnamed/unit_1413a9df0_5.cpp		?Unk_GcClear1@@YA
 unit_1413a9df0_2.cpp	140c25130	ms2/client/ms2/uihighlightgamemenu.cpp		?GetStatPointManager@MyPC@@QEAA?AV?$MS2Ptr@VCStatPointManager@@@@XZ
 unit_1413a9df0_2.cpp	1413b1b20	ms2/unnamed/unit_1413a9df0_6.cpp		?GetChatEmoticonDialog@@YAPEAXI@Z
 unit_141420f10.cpp	1405451e0	ms2/commonfiles/itemdatastruct.cpp		?FUN_1405451e0@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
-unit_141448b90.cpp	1409a8a80	ms2/client/ms2/applyeffect.cpp		?GetNiFogProperty@@YAPEAVNiFogProperty@@XZ
+unit_141448b90.cpp	1409a8a80	ms2/client/ms2/applyeffect.cpp	struct NiFogPropertyStatics : NiFogProperty { using NiFogProperty::ms_spDefault; };	?GetNiFogProperty@@YAPEAVNiFogProperty@@XZ
 unit_141448b90.cpp	1409a9bf0	ms2/client/ms2/applyeffect.cpp		?FUN_1409a9bf0@Unk_AeFogState@@QEAAXM@Z
 unit_14150c5e0.cpp	1409a5850	ms2/client/ms2/applyeffect.cpp		?FUN_1409a5850@@YA_NAEAVNiFixedString@@PEB_NI@Z
 unit_14150c5e0.cpp	141403f20	ms2/client/ms2/interactobject.cpp		?GetDistance2D@@YAMVNiPoint3@@0@Z
-unit_141567000.cpp	141043760	ms2/client/ms2/uichaoslightdialog.cpp		??0Unk_NodeWalker@@QEAA@PEAVNiAVObject@@@Z
-unit_141567000.cpp	1410444a0	ms2/client/ms2/uichaoslightdialog.cpp		?GetMode@Unk_EffectNodeView@@QEAAHXZ
-unit_141682f80.cpp	140a58520	ms2/client/ms2/gameoptiongamepad.cpp		?FUN_140a58520@@YAHPEAX@Z
+unit_141682f80.cpp	140a58520	ms2/client/ms2/gameoptiongamepad.cpp	struct Unk_GpInputView { char m_pad[0x124]; int m_nCursorMode; };	?FUN_140a58520@@YAHPEAX@Z
 unit_141682f80.cpp	140d8c550	ms2/client/ms2/ms2inputservice.cpp		?FUN_140d8c550@MS2InputService@@QEAA_NXZ
-unit_1416c4de0.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
+unit_1416c4de0.cpp	140a38dc0	ms2/client/ms2/bosstargetcamera.cpp	class Unk_CachedEntity; | void FUN_140a38a50(Unk_CachedEntity* pEntity, unsigned nId, const Vector3& pt);	?FUN_140a38dc0@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
 unit_1416c4de0.cpp	140a38e00	ms2/client/ms2/bosstargetcamera.cpp		?FUN_140a38e00@Unk_CameraOwner@@QEAAXVPoint3@efd@@@Z
 unit_141851ba0.cpp	1418528d0	ms2/unnamed/unit_141851fd0.cpp		??0Unk_CtrlValue@@QEAA@M@Z
-unit_141a00db0.cpp	141a06ff0	ms2/client/ms2/uimessageboxdata.cpp		?GetSoundName@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
 userconditioneventdata.cpp	14015f500	ms2/commonfiles/achievedata.cpp		?Unk_ReadRank@@YAHPEAVUnk_XmlNode@@PEBDPEAH@Z
 usereventcontext.cpp	140274f70	ms2/commonfiles/commonstruct_wc.cpp		?FUN_140274f70@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@2@@Z
 util.cpp	1406c4340	ms2/unnamed/unit_1406c3700_fieldrgbcolor.cpp		??0Unk_Vec3f@@QEAA@MMM@Z
 util.cpp	140d96630	ms2/client/ms2/ms2meshcullingprocess.cpp		?FUN_140d96630@@YAIPEAVNiAVObject@@@Z
 vipgoods.cpp	14015f500	ms2/commonfiles/achievedata.cpp		?Unk_ReadRank@@YAHPEAVUnk_XmlNode@@PEBDPEAH@Z
-weaponattachtransformnode.cpp	141207f70	ms2/client/ms2/equipmodel.cpp		?SetBaseRotate@WeaponAttachTransformNode@@QEAAXAEBVNiMatrix3@@@Z
-weaponattachtransformnode.cpp	141207fd0	ms2/client/ms2/equipmodel.cpp		?SetBasePosition@WeaponAttachTransformNode@@QEAAXAEBVNiPoint3@@@Z
 weddingemotiondata.cpp	1402c8940	ms2/commonfiles/coupleemotiontable.cpp		?Unk_CoupleEmotionSplit@@YAXAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV?$vector@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$allocator@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@std@@@std@@PEBD@Z
 windowservice.cpp	141296b50	ms2/client/ms2/uidialogcenterdialog.cpp		?FUN_141296b50@@YAPEAVUnk_DcService@@PEAVUnk_DcHost@@@Z
 worldmapmanager.cpp	140764040	ms2/commonfiles/questmasktable.cpp		?IsEpicQuest@@YA_NPEAVCQuestData@@@Z

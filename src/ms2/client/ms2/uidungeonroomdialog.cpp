@@ -92,6 +92,32 @@
 #include "ms2/placeholder/delegate.h"
 #include "ms2/placeholder/asdisplayobject.h"
 class UIItemTreasureMapDialog { public: MS2Ptr<ASMovieClip> FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out); };   // bind a child
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::vector<MS2Ptr<ASItemRendererBase>, std::allocator<MS2Ptr<ASItemRendererBase> > >::_Destroy
+#if MS2_GMS2_PART == 0
+// The file of the rank panel calls the assignment of a clip, the file of the dialog has it in place.
+template <> inline __declspec(noinline) MS2Ptr<ASMovieClip>& MS2Ptr<ASMovieClip>::operator=(const MS2Ptr& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+#endif
+// The clip's lookup goes through the same template as the other controls of this file.
+template <> inline MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140e159f0<ASMovieClip>(strName);
+}
+inline MS2Ptr<ASMovieClip> UIItemTreasureMapDialog::FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out)
+{
+    out = reinterpret_cast<UISwfEntity*>(this)->GetChild<ASMovieClip>(strName);
+    return out;
+}
+#endif  // MS2_GMS2
 #include "ms2/placeholder/asuicomponent.h"
 #include "ms2/placeholder/asbutton.h"
 #include "ms2/placeholder/ascorelist.h"
@@ -161,6 +187,14 @@ CStringW GetDayOfWeekName(int nDay);                                // the name 
 
 // ---- out-of-unit callees ----
 class Unk_CadScript : public AScript { public: template<class T> MS2Ptr<T> FUN_140bc6e60(const CString&, MS2Ptr<T>&); };   // C3: view as uitimergaugedialog declares it
+
+#ifdef MS2_GMS2
+template<class T> MS2Ptr<T> AScript::FUN_141009c70(const CString& strName, MS2Ptr<T>& outChild)
+{
+    outChild = FUN_140accfb0<T>(strName);
+    return outChild;
+}
+#endif  // MS2_GMS2
 CMyCharacter* GetMyCharacter();                                                          // the local character state
 class Unk_140166410* FUN_140166410();   // C3: was FUN_140166410
                                    // WorldService (worldservice.h): the local player
@@ -301,10 +335,19 @@ template<class T> MS2Ptr<T> AScript::FUN_140bc7340(const CString& strName, MS2Pt
 }
 
 // The container lookups (asdisplayobjectcontainer.h; the deep search is defined in unit_140cff310).
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/finderdeep_gms2.h"
+#include "ms2/placeholder/astextfield.h"
+#endif  // MS2_GMS2
 class Unk_Finder : public ASDisplayObjectContainer
 {
 public:
+#ifndef MS2_GMS2
     MS2Ptr<ASTextField> FUN_140d02c80(const Scaleform::GFx::Value& root, const CString& strName);
+#else   // MS2_GMS2
+    MS2_GMS2_FINDER_DEEP(FUN_140d02c80, ASTextField)
+#endif  // !MS2_GMS2
     // @0x1412bc730 (text field): bind the child into outControl
     template <class T> MS2Ptr<T> FUN_1412bc730(const CString& strName, MS2Ptr<T>& outControl);
 };
@@ -327,6 +370,28 @@ template <class T> MS2Ptr<T> Unk_Finder::FUN_1412bc730(const CString& strName, M
 
 // ======== UIDungeonRoomRankPanel ========
 
+
+#ifdef MS2_GMS2
+// The image calls this assignment, also from inlined helpers.
+template <> inline __declspec(noinline) MS2Ptr<DungeonRoom>& MS2Ptr<DungeonRoom>::operator=(const MS2Ptr& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+// The child lookup of the script object: called, its body is known here as in the image.
+inline __declspec(noinline) MS2Ptr<ASMovieClip> AScript::FUN_1409b4560(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<ASMovieClip>::Own(v, m_nMovieId);
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x1412a74a0
 UIDungeonRoomRankPanel::UIDungeonRoomRankPanel(MS2Ptr<ASMovieClip> spPanel)
     : m_spPanel(spPanel)
@@ -729,20 +794,20 @@ void UIDungeonRoomInfo::RefreshLimits()
     if (m_spRoom->m_limitPlayerLevel > 0)
     {
         nColor = pPlayer->vfunc_78() >= m_spRoom->m_limitPlayerLevel ? 0xffffff : 0xff0000;
-        strLimit += StringFormat<CStringW>(L"{0}\n", FUN_14183e930(FUN_14028dfa0<unsigned short>(L"s_dungeonRoom_limit_Level", m_spRoom->m_limitPlayerLevel), nColor));
+        strLimit += StringFormat /*GMS2 StringFormatHere*/<CStringW>(L"{0}\n", FUN_14183e930(FUN_14028dfa0<unsigned short>(L"s_dungeonRoom_limit_Level", m_spRoom->m_limitPlayerLevel), nColor));
     }
     if (m_spRoom->m_gearScore > 0)
     {
         nColor = (unsigned)pPlayer->FUN_14152ea50() >= m_spRoom->m_gearScore ? 0xffffff : 0xff0000;
-        strLimit += StringFormat<CStringW>(L"{0}\n", FUN_14183e930(FUN_14028dfa0<unsigned>(L"s_dungeonRoom_limit_GearScore", m_spRoom->m_gearScore), nColor));
+        strLimit += StringFormat /*GMS2 StringFormatHere*/<CStringW>(L"{0}\n", FUN_14183e930(FUN_14028dfa0<unsigned>(L"s_dungeonRoom_limit_GearScore", m_spRoom->m_gearScore), nColor));
     }
     if (!m_spRoom->m_limitDayOfWeeks.IsNone())
-        strLimit += StringFormat<CStringW>(L"{0}\n", FUN_14028dfa0<CStringW>(L"s_dungeonRoom_limit_DayOfWeeks", FormatDayOfWeekList(m_spRoom->m_limitDayOfWeeks)));
+        strLimit += StringFormat /*GMS2 StringFormatHere*/<CStringW>(L"{0}\n", FUN_14028dfa0<CStringW>(L"s_dungeonRoom_limit_DayOfWeeks", FormatDayOfWeekList(m_spRoom->m_limitDayOfWeeks)));
     if (m_spRoom->m_minUserCount > 0)
     {
         int nUserCount = TSingleton<CPartyManager>::GetInstance()->GetMemberCount();
         nColor = (unsigned)nUserCount >= m_spRoom->m_minUserCount ? 0xffffff : 0xff0000;
-        strLimit += StringFormat<CStringW>(L"{0}\n", FUN_14183e930(FUN_14028dfa0<unsigned>(L"s_dungeonRoom_limit_minUserCount", m_spRoom->m_minUserCount), nColor));
+        strLimit += StringFormat /*GMS2 StringFormatHere*/<CStringW>(L"{0}\n", FUN_14183e930(FUN_14028dfa0<unsigned>(L"s_dungeonRoom_limit_minUserCount", m_spRoom->m_minUserCount), nColor));
     }
     if (m_spRoom->m_limitClearDungeon.size() > 0)
     {
@@ -752,15 +817,15 @@ void UIDungeonRoomInfo::RefreshLimits()
         {
             unsigned nRoomId = *it;
             nColor = GetMyCharacter()->GetRecord()->HasProgress(nRoomId) ? 0xffffff : 0xff0000;
-            strLimit += StringFormat<CStringW>(L"{0}\n", FUN_14183e930(FUN_14028dfa0<CStringW>(L"s_dungeonRoom_limit_clearDungeon", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, nRoomId)), nColor));
+            strLimit += StringFormat /*GMS2 StringFormatHere*/<CStringW>(L"{0}\n", FUN_14183e930(FUN_14028dfa0<CStringW>(L"s_dungeonRoom_limit_clearDungeon", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, nRoomId)), nColor));
         }
     }
     if (m_spRoom->m_limitRecommendWeapon)
     {
         if (pPlayer->FUN_1415272b0())
-            strLimit += StringFormat<CStringW>(L"{0}\n", FUN_14183e930(GetStringByKey(L"s_dungeonRoom_limit_recommendJobs_weapon_equip"), 0xffffff));
+            strLimit += StringFormat /*GMS2 StringFormatHere*/<CStringW>(L"{0}\n", FUN_14183e930(GetStringByKey(L"s_dungeonRoom_limit_recommendJobs_weapon_equip"), 0xffffff));
         else
-            strLimit += StringFormat<CStringW>(L"{0}\n", FUN_14183e930(GetStringByKey(L"s_dungeonRoom_limit_recommendJobs_weapon"), 0xff0000));
+            strLimit += StringFormat /*GMS2 StringFormatHere*/<CStringW>(L"{0}\n", FUN_14183e930(GetStringByKey(L"s_dungeonRoom_limit_recommendJobs_weapon"), 0xff0000));
     }
     if (m_spRoom->m_isLimitTime)
     {
@@ -768,14 +833,14 @@ void UIDungeonRoomInfo::RefreshLimits()
         ((class CGameRule*)GetGameRule())->GetEventTimeLimitDungeonRanges(m_spRoom->GetDungeonRoomID(), times);
         if (times.empty())
         {
-            strLimit += StringFormat<CStringW>(L"{0}\n", FUN_14183e930(GetStringByKey(L"s_dungeonRoom_limit_cannot_enter"), 0xff0000));
+            strLimit += StringFormat /*GMS2 StringFormatHere*/<CStringW>(L"{0}\n", FUN_14183e930(GetStringByKey(L"s_dungeonRoom_limit_cannot_enter"), 0xff0000));
         }
         else
         {
             CStringW strTimes;
             for (unsigned i = 0; i < times.size(); ++i)
                 strTimes += StringFormat(L"{0:02d}:{1:02d}~{2:02d}:{3:02d} ", (int)times[i].m_start.GetHour(), (int)times[i].m_start.GetMinute(), (int)times[i].m_end.GetHour(), (int)times[i].m_end.GetMinute());
-            strLimit += StringFormat<CStringW>(L"{0}\n", FUN_14028dfa0<CStringW>(L"s_dungeonRoom_limit_time", strTimes));
+            strLimit += StringFormat /*GMS2 StringFormatHere*/<CStringW>(L"{0}\n", FUN_14028dfa0<CStringW>(L"s_dungeonRoom_limit_time", strTimes));
         }
     }
     m_limitText->SetTextHTMLW(strLimit);
@@ -785,7 +850,11 @@ void UIDungeonRoomInfo::RefreshLimits()
     m_spLimitTextGroup->SetPosition((int)m_limitText->GetX(), nY);
     for (size_t i = 0; i < m_spRoom->m_limitAdditionalEffects.size(); ++i)
     {
+#ifndef MS2_GMS2
         nColor = reinterpret_cast<AdditionalCliList*>(pPlayer->FUN_1416749a0())->FUN_140970020(m_spRoom->m_limitAdditionalEffects[i], 0, 0, 1) != 0 ? 0xffffff : 0xff0000;
+#else   // MS2_GMS2
+        nColor = reinterpret_cast<AdditionalCliList*>(pPlayer->FUN_1416749a0())->FUN_140970020(m_spRoom->m_limitAdditionalEffects[i], 0, 0) != 0 ? 0xffffff : 0xff0000;
+#endif  // !MS2_GMS2
         CStringW strEffect = FUN_14183e930(FUN_14028dfa0<CStringW>(L"s_dungeonRoom_limit_additionalEffect", TSingleton<CStringTable>::GetInstance()->FUN_141812290(m_spRoom->m_limitAdditionalEffects[i], 1, "name")), nColor);
         CStringW strTooltip = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x4c, m_spRoom->m_limitAdditionalEffects[i]);
         m_spLimitTextGroup->AddText(strEffect, nColor, strTooltip);
@@ -1137,7 +1206,9 @@ void UIDungeonRoomInfo::RefreshRewardPreview()
         for (size_t i = 0; i < results.size(); ++i)
         {
             MS2Ptr<RewardPreviewItem> spItem(new RewardPreviewItem);
-            spItem->Set(results[i]);
+            spItem->m_item.m_itemId = results[i].m_itemId;
+            spItem->m_item.m_count = results[i].m_count;
+            spItem->m_item.SetRank(results[i].m_rank);
             spItem->SetItemTag(RewardPreviewItemTag_Event);
             items.Add(spItem);
         }
@@ -1487,11 +1558,12 @@ void UIDungeonRoomInfo::OnAddExtraRewardCount(const ASParams& params)
     CStringW strRoom = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, spRewardRoom->GetDungeonRoomID());
     CStringW strMsg = FUN_14028dfa0(CStringW(L"s_dungeonRoom_use_extra_count_item"), strItem, nCost, strRoom);
     if (spRewardRoom->GetCooldownType() == 1)
-        strMsg = FUN_14028dfa0(CStringW(L"s_dungeonRoom_use_extra_count_item_week"), strItem, nCost, strRoom);
+        strMsg = FUN_14028dfa0(CStringW(L"s_dungeonRoom_use_extra_count_item_week"), strItem, nCost, strRoom); /*GMS2 {*/
 #ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> box = FUN_140d73f20(strMsg, 1);
 #else   // MS2_GMS2
-    MS2Ptr<CMsgBoxData> box = FUN_140d73f20(strMsg, spItem ? 0x18 : 1);   // 0x18: with a check box
+    int nType = nItemUid != 0 ? 0x18 : 1;   // 0x18: with a check box
+    MS2Ptr<CMsgBoxData> box = FUN_140d73f20(strMsg, nType);
 #endif  // !MS2_GMS2
     if (box)
     {
@@ -1501,11 +1573,14 @@ void UIDungeonRoomInfo::OnAddExtraRewardCount(const ASParams& params)
 
 #ifdef MS2_GMS2
         box->Append<__int64>(nItemUid);
-        if (spItem)
-            box->SetCheckbox0(FUN_14028dfa0(CStringW(L"s_dungeonRoom_use_extra_coupon"), spItem->FUN_140527b10()), true);
+        if (nItemUid != 0)
+        {
+            CStringW strCheck = FUN_14028dfa0(CStringW(L"s_dungeonRoom_use_extra_coupon"), spItem->FUN_140527b10());
+            box->SetCheckbox0(strCheck, true);
+        }
 #endif  // MS2_GMS2
         FUN_140d73c60(box);
-    }
+    } /*GMS2 }*/
 }
 MS2_REPLACE_METHOD(0x1412B4480, UIDungeonRoomInfo, OnAddExtraRewardCount, 1354, 0x745AEE53);
 
@@ -1605,6 +1680,7 @@ MS2_REPLACE_METHOD(0x1412B51C0, UIDungeonRoomInfo, OnRequireCondition, 188, 0xDB
 // @0x1412b5290
 void UIDungeonRoomInfo::OnReset(const ASParams& params)
 {
+#ifndef MS2_GMS2
     void* pPc = WorldService::GetInstance()->GetLocalPlayer();
     if (pPc == 0)
         return;
@@ -1615,6 +1691,11 @@ void UIDungeonRoomInfo::OnReset(const ASParams& params)
     if (AskExtraTicketEnter(true))
         return;
     RequestEntry(true, false);
+#else   // MS2_GMS2
+    // the global client leaves the dungeon here, whoever leads the party
+    if (m_spRoom != 0)
+        RequestLeaveDungeon();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1412B5290, UIDungeonRoomInfo, OnReset, 135, 0x0D56CD86);
 
@@ -2022,7 +2103,11 @@ void UIDungeonRoomDialog::OnLoadComplete()
     FUN_140c123f0<ASItemRendererBase>((*m_30).FUN_1422bb890(), "m_dungeonListItem", 0x15, m_240, 1);
     do
     {
+#ifndef MS2_GMS2
         static_cast<Unk_CadScript*>(static_cast<AScript*>(static_cast<ASUIComponent*>(m_1f0)))->FUN_140bc6e60("m_summaryGauge", m_220);
+#else   // MS2_GMS2
+        static_cast<AScript*>(static_cast<ASUIComponent*>(m_1f0))->FUN_140bc7340<ASGaugeControl>("m_summaryGauge", m_220);
+#endif  // !MS2_GMS2
         if (m_220 == 0)
             throw DR_SWF_ERROR(0x6df);
     } while (0);
@@ -2335,9 +2420,9 @@ struct SeasonRecordOrder
 {
     bool operator()(const DungeonRecordCliPtr& a, const DungeonRecordCliPtr& b) const
     {
-        if (a->GetRaw68() == b->GetRaw68())
-            return a->GetDungeonRoomID() < b->GetDungeonRoomID();
-        return a->GetRaw68() > b->GetRaw68();
+        if (a->GetRaw68() != b->GetRaw68())
+            return (short)a->GetRaw68() > (short)b->GetRaw68();   // the scores are signed
+        return a->GetDungeonRoomID() < b->GetDungeonRoomID();
     }
 };
 
@@ -2653,19 +2738,7 @@ void UIDungeonRoomDialog::ShowGroup(int nGroup, unsigned nRoomId)
             return;
         TSingleton<DungeonRoomTable>::GetInstance()->GetGroupMatchRooms(static_cast<DungeonGroupType>(2), nLevel, nGearScore, m_rooms);
         TSingleton<DungeonRoomTable>::GetInstance()->GetGroupMatchRooms(static_cast<DungeonGroupType>(1), nLevel, nGearScore, m_rooms);
-#ifndef MS2_GMS2
         std::reverse(m_rooms.begin(), m_rooms.end());
-#else   // MS2_GMS2
-        // std::reverse with an exchange that copies the handles
-        MS2Ptr<DungeonRoom>* pFirst = m_rooms.data();
-        MS2Ptr<DungeonRoom>* pLast = pFirst + m_rooms.size();
-        for (; pFirst != pLast && pFirst != --pLast; ++pFirst)
-        {
-            MS2Ptr<DungeonRoom> spTemp(static_cast<const MS2Ptr<DungeonRoom>&>(*pFirst));
-            *pFirst = static_cast<const MS2Ptr<DungeonRoom>&>(*pLast);
-            *pLast = static_cast<const MS2Ptr<DungeonRoom>&>(spTemp);
-        }
-#endif  // !MS2_GMS2
     }
     else if (nGroup == 0)
     {

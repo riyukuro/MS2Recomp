@@ -14,6 +14,16 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include "pathengineglue.h"
 
+#ifdef MS2_GMS2
+// The spring's own check stands in the check of the wheel shape.
+#include <Nx.h>
+#undef NX_INLINE
+#define NX_INLINE __forceinline
+#include <NxSpringDesc.h>
+#undef NX_INLINE
+#define NX_INLINE inline
+#endif  // MS2_GMS2
+
 #include <NxPhysics.h>
 #include <NxCooking.h>
 #include <NiMemObject.h>
@@ -22,6 +32,10 @@
 
 #include <stdio.h>
 #include <errno.h>
+
+#ifdef MS2_GMS2
+#include <math.h>
+#endif  // MS2_GMS2
 #include <map>
 #include <set>
 #include <vector>
@@ -34,7 +48,7 @@ void LoadContentProcessing3D(const char* fileName, iErrorHandler* errorHandler, 
                              iContentProcessing3D*& contentProcessing);
 void ReportErrorMessage(const char* title, const char* text);
 void Error(const char* errorType, const char* errorString, const char* const* attributes);
-bool HandleAssertion(const char* file, long line, const char* comment);
+bool HandleAssertion(const char* file, long /*GMS2 int*/ line, const char* comment);
 
 float Tan(float);
 
@@ -164,7 +178,11 @@ public:
     }
 
     NxShapeDesc* copyBox(NxShape* shape);
+#ifndef MS2_GMS2
     NxShapeDesc* copyTriangleMesh(NxShape* shape);
+#else   // MS2_GMS2
+    inline NxShapeDesc* copyTriangleMesh(NxShape* shape);
+#endif  // !MS2_GMS2
     NxShapeDesc* copyOther(NxShape* shape);
 };
 
@@ -247,7 +265,7 @@ bool BuildAndSaveGround(const NiString& fileName, NxScene* scene, std::set<NxAct
 
     const tSigned32 extrudeHeight = 128;
     const tSigned32 maxStepHeight = 145;
-    tSigned32 maxSlope = static_cast<tSigned32>(Tan(1.553343f) * 100.f);
+    tSigned32 maxSlope = static_cast<tSigned32>(Tan /*GMS2 tanf*/(1.553343f) * 100.f);
     const char* options[] = {"method", "bsp", "excludeDownwardFacingFromGroundResult", "true", 0};
     iMesh* mesh = contentProcessing->buildGround(meshes.empty() ? 0 : &meshes[0],
                                                  static_cast<tSigned32>(meshes.size()), solids,
@@ -287,7 +305,7 @@ bool BuildAndSaveGround(std::vector<unsigned char>& buffer, NxScene* scene, std:
 
     const tSigned32 extrudeHeight = 128;
     const tSigned32 maxStepHeight = 145;
-    tSigned32 maxSlope = static_cast<tSigned32>(Tan(1.553343f) * 100.f);
+    tSigned32 maxSlope = static_cast<tSigned32>(Tan /*GMS2 tanf*/(1.553343f) * 100.f);
     const char* options[] = {"method", "bsp", "excludeDownwardFacingFromGroundResult", "true", 0};
     iMesh* mesh = contentProcessing->buildGround(meshes.empty() ? 0 : &meshes[0],
                                                  static_cast<tSigned32>(meshes.size()), solids,

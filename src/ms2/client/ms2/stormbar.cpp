@@ -14,7 +14,7 @@
 #include <math.h>
 
 // How far the storm's edge still has to come to the next circle.
-inline float Reach(const efd::Point3& kPos, const efd::Point3& kNextPos, unsigned int nRadius, unsigned int nNextRadius)
+__forceinline float Reach(const efd::Point3& kPos, const efd::Point3& kNextPos, unsigned int nRadius, unsigned int nNextRadius)
 {
     return max(0.0f, (kPos - kNextPos).Length() + (float)nRadius - (float)nNextRadius);
 }
@@ -59,16 +59,18 @@ void UIStormBar::vfunc_43()
     }
 }
 
-struct StormPoint2
-{
-    float x, y;
-};
+#include <NiPoint2.h>
+typedef NiPoint2 StormPoint2;
 
-inline float DistanceTo(StormPoint2 kPos, const SurvivalStormCircle& circle)
+inline float DistanceTo(StormPoint2 kPos, const StormPoint2& kTo)
 {
-    float dx = kPos.x - circle.kPos.x;
-    float dy = kPos.y - circle.kPos.y;
-    return sqrtf(dx * dx + dy * dy) - (float)circle.nRadius;
+    float dx = kPos.x - kTo.x;
+    float dy = kPos.y - kTo.y;
+    return sqrtf(dx * dx + dy * dy);
+}
+inline float Gap(StormPoint2 kPos, StormPoint2 kTo, const unsigned int& nRadius)
+{
+    return max(0.0f, DistanceTo(kPos, kTo) - (float)nRadius);
 }
 
 // @gms 0x1407cefd0 ?vfunc_15@UIStormBar@@UEAAXXZ
@@ -79,9 +81,8 @@ void UIStormBar::vfunc_15()
     PCBase* pPlayer = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
     if (pPlayer == 0)
         return;
-    float fY = pPlayer->vfunc_18().y;
-    StormPoint2 kPos = { pPlayer->vfunc_18().x, fY };
-    unsigned int nDistance = (unsigned int)((DistanceTo(kPos, m_zone.next) < 0.0f ? 0.0f : DistanceTo(kPos, m_zone.next)) * 0.01f);
+    StormPoint2 kPos(pPlayer->vfunc_18().x, pPlayer->vfunc_18().y);
+    unsigned int nDistance = (unsigned int)(Gap(kPos, StormPoint2(m_zone.next.kPos.x, m_zone.next.kPos.y), m_zone.next.nRadius) * 0.01f);
     unsigned int nReach = (unsigned int)Reach(m_zone.storm.kPos, m_zone.next.kPos, m_zone.storm.nRadius, m_zone.next.nRadius);
     m_30->Invoke("update", nDistance, nReach, m_zone.nStartReach);
 }

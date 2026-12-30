@@ -33,6 +33,10 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/citem.h"
 #include "ms2/client/ms2/iteminfoslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/itemslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/cinpacket.h"
 #include "ms2/placeholder/coutpacket.h"
 #include "ms2/placeholder/delegate.h"
@@ -162,11 +166,11 @@ struct Unk_SockUidList {
 #ifndef MS2_GMS2
     Unk_SockUidList() : m_nUid(0) {}                                // 0x140f83b00
 #else   // MS2_GMS2
-    Unk_SockUidList() { m_nUid = 0; }                               // the list is made first
+    Unk_SockUidList() : m_nUid(0) {}
 #endif  // !MS2_GMS2
     ~Unk_SockUidList() {}                                           // 0x140f83bd0
-    __int64 m_nUid;
-    std::vector<__int64> m_aUids;
+    __int64 /*GMS2 unsigned __int64*/ m_nUid;
+    std::vector<__int64 /*GMS2 unsigned __int64*/> m_aUids;
 };
 struct Unk_SockItemMsg {
     Unk_SockItemMsg() : m_bValid(false), m_spItem(0), m_nByte(-1) {}   // 0x140f83b30
@@ -212,7 +216,7 @@ void FUN_140628c80(Unk_SockUidList&, COutputStream&);
 void SetItemUids(Unk_SockUidList&, const __int64&, const std::vector<MS2Ptr<CItem> >&);
 // The exe indexes the ingredient vector through the identical-code operator[] COMDAT copy at 0x140f0ba50;
 // symbols.tsv binds std::vector<MS2Ptr<CItem>>::operator[] to the 0x140a69f20 copy.
-void SetUids(Unk_SockUidList&, const __int64&, const std::vector<__int64>&);
+void SetUids(Unk_SockUidList&, const __int64&, const std::vector<__int64 /*GMS2 unsigned __int64*/>&);
 void FUN_140629140(Unk_SockItemMsg&, CInPacket&);
 void FUN_140629c50(struct Unk_SockMsgI64&, class COutputStream&);   // C3: was FUN_140629c50
 void FUN_140629d60(struct Unk_SockMsgF&, class CInPacket&);   // C3: was FUN_140629d60
@@ -544,8 +548,12 @@ void ItemSocketSystemPageSocketUnlock::SelectIngredientEquip(MS2Ptr<CItem> item)
         text.Append(highSa);
         text.Append(L"\n");
         text.Append(ask);
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x11, CStringW(text), 0, CStringW(L""));
         if (box.get() != 0) {
+#else   // MS2_GMS2
+        if (MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x10, CStringW(text), 0, CStringW(L""))) {
+#endif  // !MS2_GMS2
             box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &ItemSocketSystemPageSocketUnlock::FUN_140f83560));
             box->SetItemUid(item->GetItemUid());
             box->SetItemEntry(MS2Ptr<CItem>(item), item->FUN_140527b10(), 1, 0, -1, -1, 1);
@@ -1004,7 +1012,7 @@ void ItemSocketSystemPageSocketUnlock::SendItemSocketSystemMode14(const Scalefor
         return;
     if (m_state != 1)
         return;
-    std::vector<__int64> uids;
+    std::vector<__int64 /*GMS2 unsigned __int64*/> uids;
     Unk_SockUidList request;
     __int64 uid = m_selected->GetItemUid();
     SetUids(request, uid, uids);
@@ -1161,10 +1169,10 @@ bool ItemSocketSystemPageSocketUnlock::FUN_140f83440(int result, const CMsgBoxDa
 {
     if (result == 0) {
         __int64 uid = box.FUN_141a02f10(0, 0);
-        std::vector<__int64> uids;
+        std::vector<__int64 /*GMS2 unsigned __int64*/> uids;
         unsigned __int64 count = box.FUN_141a02f10(1, 0);
         for (unsigned __int64 i = 0; i < count; ++i) {
-            __int64 value = const_cast<CMsgBoxData&>(box).FUN_141a02ed0(i + 2, 0);
+            __int64 /*GMS2 unsigned __int64*/ value = const_cast<CMsgBoxData&>(box).FUN_141a02ed0(i + 2, 0);
             uids.push_back(value);
         }
         Unk_SockUidList request;

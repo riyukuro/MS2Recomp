@@ -268,7 +268,11 @@ void PostShimmerEffect::vfunc_1()
     SetShimmerTexture(((class CNifLoadingService*)GetNifLoadingService())->GetTexture(CString((const char*)strPath), 5));
     UpdateGlobalShaderConstantFloats(DAT_143ae5438, &fBlend, 1);
     efd::Point2 kMove(0.0f, 0.0f);
+#ifndef MS2_GMS2
     UpdateGlobalShaderConstantPoint2(DAT_143ae5448, &kMove, 1);
+#else   // MS2_GMS2
+    NiShaderFactory::UpdateGlobalShaderConstant(DAT_143ae5448, sizeof(kMove), &kMove);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140c8fc40, PostShimmerEffect, vfunc_1, 425, 0xB2DD6343);
 
@@ -280,7 +284,11 @@ bool PostShimmerEffect::vfunc_2()
     {
         float fElapsed = (float)(TSingleton<CMainSystem>::GetInstance()->GetGameTime() - m_dStart);
         efd::Point2 kMove = fElapsed * m_kMove;
+#ifndef MS2_GMS2
         UpdateGlobalShaderConstantPoint2(DAT_143ae5448, &kMove, 1);
+#else   // MS2_GMS2
+        NiShaderFactory::UpdateGlobalShaderConstant(DAT_143ae5448, sizeof(kMove), &kMove);
+#endif  // !MS2_GMS2
     }
     return bRet;
 }

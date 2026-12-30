@@ -436,8 +436,12 @@ void CItemCustomizeController::BeginDrag(const NiPoint3& kPos)
         {
             efd::Point3 kAnchor, kP1, kP2, kP3;
             FUN_141202480(pTarget, reinterpret_cast<NiPoint3*>(&kAnchor), reinterpret_cast<float*>(&kP1), &kP2, &kP3, 0);
-            NiPoint3 kWorld(kAnchor /*GMS2 reinterpret_cast<const NiPoint3&>(kAnchor)*/);
+#ifndef MS2_GMS2
+            NiPoint3 kWorld(kAnchor);
             ((class Ni3DRenderView*)(void*)(pCameraManager))->GetCamera()->WorldPtToScreenPt(kWorld, m_kScreenStart.x, m_kScreenStart.y);
+#else   // MS2_GMS2
+            ((class Ni3DRenderView*)(void*)(pCameraManager))->GetCamera()->WorldPtToScreenPt(kAnchor, m_kScreenStart.x, m_kScreenStart.y);
+#endif  // !MS2_GMS2
             m_kScreenStart.x *= (float)pTarget2->GetWidth(0);
             m_kScreenStart.y = (1.0f - m_kScreenStart.y) * (float)pTarget2->GetHeight(0);
         }

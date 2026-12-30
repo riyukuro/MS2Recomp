@@ -4,10 +4,16 @@
 #ifdef MS2_GMS2
 #define MS2_THIS_FILE ""
 #include "ms2/placeholder/ms2stdafx.h"
+#include <atlstr.h>
+// MS2_GMS2_LIB noinline ATL::CStringT<char, ATL::StrTraitATL<char, ATL::ChTraitsCRT<char> > >::operator=/1:CStringT
 #include "ms2/client/ms2/mapgenerator_gms2.h"
 #include "ms2/client/ms2/entityworldmanager.h"
 #include <math.h>
 #include "ms2/ms2recover.h"
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<efd::Point3>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<efd::Point3>::Add/1
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<float>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<float>::Add/1
 
 float FUN_140718450(const CStringA& strText);                                   // text -> float
 unsigned int ParseUInt(const CStringA& strText);
@@ -21,8 +27,33 @@ enum HillEase { HILL_EASE_NONE = 0, HILL_EASE_IN = 1, HILL_EASE_OUT = 2 };
 // An upright body that is an ellipse, a rectangle or something between, and that gets wider or narrower towards its foot. 0x28.
 struct Hill
 {
+    Hill() {}
+    Hill(const efd::Point3& pos, float fHeight, float fRadiusX, float fRadiusY, float fSquareness, float fFootScale, int eEase)
+    {
+        Set(pos, fHeight, fRadiusX, fRadiusY, fSquareness, fFootScale, eEase);
+    }
+
+    // fSquareness: 0 = ellipse, near 1 = rectangle.
+    __forceinline void Set(const efd::Point3& pos, float fHeight, float fRadiusX, float fRadiusY, float fSquareness, float fFootScale,
+        int eEase)
+    {
+        m_pos.x = pos.x;
+        m_pos.y = pos.y;
+        m_pos.z = pos.z;
+        m_fHeight = fHeight;
+        m_fRadiusX = fRadiusX;
+        m_fRadiusY = fRadiusY;
+        float fRest = 1.0f - fSquareness;
+        if (IsNearlyEqual(fRest, 0))
+            fRest = FLT_EPSILON;
+        m_fCurveX = 1.0f / fRest * fRadiusX;
+        m_fCurveY = 1.0f / fRest * fRadiusY;
+        m_fFootScale = fFootScale;
+        m_eEase = eEase;
+    }
+
     bool Contains(const efd::Point3& pos) const;
-    void SetSquareness(float fSquareness);
+    __forceinline bool IsInside(const efd::Point3& pos) const;
 
     efd::Point3 m_pos;                                      // +0x00 middle of the foot
     float m_fHeight;                                        // +0x0c
@@ -35,54 +66,65 @@ struct Hill
 };
 MS2_GMS2_CHECK_SIZE(Hill, 0x28);
 
+
+}  // namespace MapGenHelpers
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MapGenHelpers::Hill>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MapGenHelpers::Hill>::Add/1
+namespace MapGenHelpers {
+
 struct Ellipsoid
 {
+    Ellipsoid(const efd::Point3& center, float fRadiusX, float fRadiusY, float fRadiusZ)
+        : m_center(center.x, center.y, center.z), m_radiusSq(fRadiusX * fRadiusX, fRadiusY * fRadiusY, fRadiusZ * fRadiusZ)
+    {
+    }
+
     efd::Point3 m_center;
     efd::Point3 m_radiusSq;
     // 1 on the surface
     float GetDistance(const efd::Point3& pos) const
     {
-        float dx = pos.x - m_center.x, dy = pos.y - m_center.y, dz = pos.z - m_center.z;
-        return dx * dx / m_radiusSq.x + dy * dy / m_radiusSq.y + dz * dz / m_radiusSq.z;
+        efd::Point3 diff = pos - m_center;
+        return diff.x * diff.x / m_radiusSq.x + diff.y * diff.y / m_radiusSq.y + diff.z * diff.z / m_radiusSq.z;
     }
 };
 MS2_GMS2_CHECK_SIZE(Ellipsoid, 0x18);
 
 // Spots of a second kind of ground: a random cell and a strength.
-struct GroundSpots
+static __forceinline void AddGroundSpot(ATL::CAtlArray<efd::Point3>& centers, ATL::CAtlArray<float>& strengths, const CubeField& field,
+    float fShare)
 {
-    void Add(const CubeField& field, float fShare)
-    {
-        unsigned z = rand(), y = rand(), x = rand();
-        m_centers.Add(efd::Point3((float)(x % field.GetCountXY()), (float)(y % field.GetCountXY()), (float)(z % field.GetCountZ())));
-        m_strengths.Add(0.12f * field.GetCountXY() * Rand01() * fShare + 2.0f);
-    }
-    // Is the cell of the second kind: surely above 1, never at 0.5 or less, by chance between.
-    bool Hits(unsigned x, unsigned y, unsigned z) const
-    {
-        float fSum = 0;
-        for (unsigned i = 0; i < m_centers.GetCount(); ++i)
-        {
-            float dx = x - m_centers[i].x, dy = y - m_centers[i].y, dz = z - m_centers[i].z;
-            float fDistSq = dx * dx + dy * dy + dz * dz;
-            fSum += (fDistSq > 0 ? 1.0f / fDistSq : FLT_MAX) * m_strengths[i] * m_strengths[i];
-        }
-        return fSum > 1.0f || (fSum > 0.5f && Rand01() < (fSum - 0.5f) + (fSum - 0.5f));
-    }
+    unsigned z = rand(), y = rand(), x = rand();
+    centers.Add(efd::Point3((float)(x % field.GetCountXY()), (float)(y % field.GetCountXY()), (float)(z % field.GetCountZ())));
+    strengths.Add(Rand01() * field.GetCountXY() * 0.12f * fShare + 2.0f);
+}
 
-    ATL::CAtlArray<efd::Point3> m_centers;
-    ATL::CAtlArray<float> m_strengths;
-};
+// Is the cell of the second kind: surely above 1, never at 0.5 or less, by chance between.
+static __forceinline bool IsNearGroundSpot(const ATL::CAtlArray<efd::Point3>& centers, const ATL::CAtlArray<float>& strengths,
+    unsigned x, unsigned y, unsigned z)
+{
+    float fSum = 0;
+    for (unsigned i = 0; i < centers.GetCount(); ++i)
+    {
+        const efd::Point3& center = centers[i];
+        float fStrength = strengths[i];
+        efd::Point3 diff = efd::Point3((float)x, (float)y, (float)z) - center;
+        float fDistSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
+        fSum += (fDistSq > 0 ? 1.0f / fDistSq : FLT_MAX) * fStrength * fStrength;
+    }
+    return fSum > 1.0f || (fSum > 0.5f && Rand01() < (fSum - 0.5f) + (fSum - 0.5f));
+}
 
 // Empty cells among the eight around a cell on its layer; cells outside the grid do not count.
-int CountOpenAround(const CubeField& field, unsigned x, unsigned y, unsigned z)
+__forceinline int CountOpenAround(const CubeField& field, unsigned x, unsigned y, unsigned z)
 {
     int nOpen = 0;
-    for (int dx = -1; dx < 2; ++dx)
+    for (int dx = -1; dx <= 1; ++dx)
     {
-        for (int dy = -1; dy < 2; ++dy)
+        unsigned nX = x + dx;
+        for (int dy = -1; dy <= 1; ++dy)
         {
-            if (x + dx < field.GetCountXY() && y + dy < field.GetCountXY() && field.Get(x + dx, y + dy, z) == 0)
+            if (nX < field.GetCountXY() && y + dy < field.GetCountXY() && field.Get(nX, y + dy, z) == 0)
                 ++nOpen;
         }
     }
@@ -101,20 +143,29 @@ bool IsFilled(unsigned x, unsigned y, unsigned z, const CubeField& field, CubeCe
 
 // The longest run of filled cells on the way around a cell (x-1, y-1, x+1, y+1 and the first two again), 0 to 6. 3 = one side is open,
 // 2 = two sides next to each other are open. open = the last open side.
-// @gms 0x140b08b00 ?CountWallRun@MapGenHelpers@@YAEIIIAEBVCubeField@@AEAUCubeCell@@@Z
-unsigned char CountWallRun(unsigned x, unsigned y, unsigned z, const CubeField& field, CubeCell& open)
+// @gms 0x140b08b00 ?CountWallRun@MapGenHelpers@@YAIIIIAEBVCubeField@@AEAUCubeCell@@@Z
+unsigned CountWallRun(unsigned x, unsigned y, unsigned z, const CubeField& field, CubeCell& open)
 {
-    bool filled[4];
+    bool filled[6];
     filled[0] = IsFilled(x - 1, y, z, field, open);
     filled[1] = IsFilled(x, y - 1, z, field, open);
     filled[2] = IsFilled(x + 1, y, z, field, open);
     filled[3] = IsFilled(x, y + 1, z, field, open);
-    unsigned char nRun = 0;
-    unsigned char nBest = 0;
+    filled[4] = filled[0];
+    filled[5] = filled[1];
+    unsigned nRun = 0;
+    unsigned nBest = 0;
     for (int i = 0; i < 6; ++i)
     {
-        nRun = filled[i % 4] ? nRun + 1 : 0;
-        nBest = max(nBest, nRun);
+        if (filled[i])
+        {
+            ++nRun;
+            nBest = max(nBest, nRun);
+        }
+        else
+        {
+            nRun = 0;
+        }
     }
     return nBest;
 }
@@ -124,7 +175,8 @@ bool ContainsCell(unsigned x, unsigned y, unsigned z, const CubeCellArray& cells
 {
     for (unsigned i = 0; i < cells.GetCount(); ++i)
     {
-        if (cells[i].x == x && cells[i].y == y && cells[i].z == z)
+        const CubeCell& cell = cells[i];
+        if (cell.x == x && cell.y == y && cell.z == z)
             return true;
     }
     return false;
@@ -142,12 +194,13 @@ void CollectCliff(unsigned x, unsigned y, unsigned z, const Ellipsoid& area, con
         return;
     CubeCell cell(x, y, z);
     visited.Add(cell);
-    if (area.GetDistance(field.CellToPos(x, y, z)) > 1.0f)
+    efd::Point3 pos = field.CellToPos(x, y, z);
+    if (area.GetDistance(pos) > 1.0f)
         return;
     if (field.Get(x, y, z + 1) == 0 || field.Get(x, y, z - 1) == 0)
         return;
     CubeCell open(0, 0, 0);
-    int nRun = CountWallRun(x, y, z, field, open);
+    unsigned nRun = CountWallRun(x, y, z, field, open);
     if (nRun != 2 && nRun != 3)
         return;
     cells.Add(cell);
@@ -186,63 +239,63 @@ void PourWater(CubeField& field, const CubeCell& cell)
 int GetHillEase(MapGenParams& params)
 {
     ATL::CAtlStringA strEase;
-    if (params.Lookup("CylBottomWidthEase", strEase))
-    {
-        if (strEase == "In")
-            return HILL_EASE_IN;
-        if (strEase == "Out")
-            return HILL_EASE_OUT;
-    }
+    if (!params.Lookup("CylBottomWidthEase", strEase))
+        return HILL_EASE_NONE;
+    if (strEase == "In")
+        return HILL_EASE_IN;
+    if (strEase == "Out")
+        return HILL_EASE_OUT;
     return HILL_EASE_NONE;
 }
 
-// @gms 0x140b09350 ?Contains@Hill@MapGenHelpers@@QEBA_NAEBVPoint3@efd@@@Z
-bool Hill::Contains(const efd::Point3& pos) const
+// The body of Contains; MakeTerrain has it in place.
+__forceinline bool Hill::IsInside(const efd::Point3& pos) const
 {
-    float dx = pos.x - m_pos.x;
-    float dy = pos.y - m_pos.y;
-    float dz = pos.z - m_pos.z;
+    efd::Point3 diff = pos;
+    diff -= m_pos;
+    float dx = diff.x, dy = diff.y, dz = diff.z;
     if (dz > m_fHeight || dz < 0)
         return false;
     // The two diagonals cut the body into four parts: left and right have a flat arc of their own, so have front and back.
     float fDiagonal = m_fRadiusY / m_fRadiusX * dx;
     float fRadiusX = m_fRadiusX;
     float fRadiusY = m_fRadiusY;
-    if ((-fDiagonal < dy) == (fDiagonal < dy))
-        fRadiusX = m_fCurveX;                               // front and back
-    else
+    bool bAboveRising = dy > fDiagonal;
+    bool bAboveFalling = dy > -fDiagonal;
+    if (bAboveFalling != bAboveRising)
         fRadiusY = m_fCurveY;                               // left and right
+    else
+        fRadiusX = m_fCurveX;                               // front and back
     float t = 1.0f - dz / m_fHeight;                        // 1 at the foot
     if (m_eEase == HILL_EASE_IN)
         t = 1.0f - sqrtf(1.0f - t * t);
     else if (m_eEase == HILL_EASE_OUT)
         t = sqrtf(1.0f - (t - 1.0f) * (t - 1.0f));
     float fScale = (m_fFootScale - 1.0f) * t + 1.0f;
-    float fInvX = 1.0f / (fRadiusX * fScale);
-    float fInvY = 1.0f / (fRadiusY * fScale);
-    return dx * dx * fInvX * fInvX + dy * dy * fInvY * fInvY < 1.0f;
+    fRadiusX *= fScale;
+    fRadiusY *= fScale;
+    if (dx * dx / fRadiusX / fRadiusX + dy * dy / fRadiusY / fRadiusY < 1.0f)
+        return true;
+    return false;
 }
 
-// 0 = ellipse, near 1 = rectangle.
-void Hill::SetSquareness(float fSquareness)
+// @gms 0x140b09350 ?Contains@Hill@MapGenHelpers@@QEBA_NAEBVPoint3@efd@@@Z
+__declspec(noinline) bool Hill::Contains(const efd::Point3& pos) const
 {
-    float fRest = 1.0f - fSquareness;
-    if (IsNearlyEqual(fRest, 0))
-        fRest = FLT_EPSILON;
-    m_fCurveX = 1.0f / fRest * m_fRadiusX;
-    m_fCurveY = 1.0f / fRest * m_fRadiusY;
+    return IsInside(pos);
 }
 
 // The cells of a hill that hang together with the given one.
 // @gms 0x140b09140 ?CollectHill@MapGenHelpers@@YAXAEBUHill@1@AEAV?$CAtlArray@UCubeCell@@V?$CElementTraits@UCubeCell@@@ATL@@@ATL@@1AEBVCubeField@@AEBUCubeCell@@@Z
-void CollectHill(const Hill& hill, CubeCellArray& cells, CubeCellArray& cells2, const CubeField& field, const CubeCell& cell)
+__declspec(noinline) void CollectHill(const Hill& hill, CubeCellArray& cells, CubeCellArray& cells2, const CubeField& field, const CubeCell& cell)
 {
     for (unsigned i = 0; i < cells.GetCount(); ++i)
     {
         if (cells[i] == cell)
             return;
     }
-    if (!hill.Contains(field.CellToPos(cell)))
+    efd::Point3 pos = field.CellToPos(cell);
+    if (!hill.Contains(pos))
         return;
     cells.Add(cell);
     cells2.Add(cell);
@@ -256,23 +309,40 @@ void CollectHill(const Hill& hill, CubeCellArray& cells, CubeCellArray& cells2, 
         CollectHill(hill, cells, cells2, field, next[i]);
 }
 
-// @gms 0x140b094b0 ?FillHill@MapGenHelpers@@YAXAEBUHill@1@HAEAVCubeField@@@Z
-void FillHill(const Hill& hill, int nBlock, CubeField& field)
+static __forceinline void SetHillCells(const Hill& hill, int nBlock, CubeField& field)
 {
     CubeCellArray cells;
     {
         CubeCellArray cells2;                               // same content, not read
-        CollectHill(hill, cells, cells2, field, field.PosToCell(hill.m_pos));
+        CubeCell cell = field.PosToCell(hill.m_pos);
+        CollectHill(hill, cells, cells2, field, cell);
     }
     for (unsigned i = 0; i < cells.GetCount(); ++i)
         field.Set(cells[i], nBlock);
 }
 
-// Catmull-Rom curve through p1 (t = 0) and p2 (t = 1).
-float Spline(const float (&p)[4], float t)
+// @gms 0x140b094b0 ?FillHill@MapGenHelpers@@YAXAEBUHill@1@HAEAVCubeField@@@Z
+__declspec(noinline) void FillHill(const Hill& hill, int nBlock, CubeField& field)
 {
-    return ((p[2] - p[0]) * t + (p[0] * 2.0f - p[1] * 5.0f + p[2] * 4.0f - p[3]) * t * t
-        + (p[1] * 3.0f - p[0] - p[2] * 3.0f + p[3]) * t * t * t) * 0.5f + p[1];
+    SetHillCells(hill, nBlock, field);
+}
+
+// Catmull-Rom curve through p1 (t = 0) and p2 (t = 1).
+static __forceinline float Spline(const float (&p)[4], float t)
+{
+    float t2 = t * t;
+    float t3 = t2 * t;
+    return 0.5f * (p[1] * 2.0f + (p[2] - p[0]) * t + (p[0] * 2.0f - p[1] * 5.0f + p[2] * 4.0f - p[3]) * t2
+        + (p[1] * 3.0f - p[0] - p[2] * 3.0f + p[3]) * t3);
+}
+
+// Four random widths, the first one is the given one.
+static __forceinline void MakeWidthCurve(float (&curve)[4], float fRadius)
+{
+    curve[0] = fRadius;
+    curve[1] = Rand01() * fRadius;
+    curve[2] = Rand01() * fRadius;
+    curve[3] = Rand01() * fRadius;
 }
 
 // Flying islands: next to the given one a flat round top and below it a column whose width follows a random curve, then one to three
@@ -282,19 +352,16 @@ void MakeIslands(MapPainter* pPainter, CubeField& field, const Hill& from, int n
 {
     if (nDepth >= 4)
         return;
-    Hill top;
     float fRadius = (float)(rand() % 700 + 300);
-    float fDistance = from.m_fRadiusX + fRadius + 1000.0f;
+    float fDistance = from.m_fRadiusX;
+    fDistance += fRadius;
+    fDistance += 1000.0f;
     float fAngle = Rand01() * 6.2831855f;
-    top.m_pos.x = from.m_pos.x + cosf(fAngle) * fDistance;
-    top.m_pos.y = from.m_pos.y + sinf(fAngle) * fDistance;
-    top.m_pos.z = from.m_pos.z + (float)((rand() % 5 - 2) * 150);
-    top.m_fHeight = 75.0f;
-    top.m_fRadiusX = fRadius;
-    top.m_fRadiusY = fRadius;
-    top.SetSquareness(Rand01() * 0.5f);
-    top.m_fFootScale = 1.0f;
-    top.m_eEase = HILL_EASE_NONE;
+    efd::Point3 pos = from.m_pos;
+    pos.x += cosf(fAngle) * fDistance;
+    pos.y += sinf(fAngle) * fDistance;
+    pos.z += (float)((rand() % 5 - 2) * 150);
+    Hill top(pos, 75.0f, fRadius, fRadius, Rand01() * 0.5f, 1.0f, HILL_EASE_NONE);
     FillHill(top, 1, field);
 
     unsigned nLayers = (unsigned)(field.GetCountZ() * 0.25f);
@@ -302,22 +369,24 @@ void MakeIslands(MapPainter* pPainter, CubeField& field, const Hill& from, int n
         nLayers = 1;
     float curveX[4];
     float curveY[4];
-    curveX[0] = max(150.0f, top.m_fRadiusX);
-    curveY[0] = max(150.0f, top.m_fRadiusY);
-    for (int i = 1; i < 4; ++i)
-        curveX[i] = max(150.0f, Rand01() * top.m_fRadiusX);
-    for (int i = 1; i < 4; ++i)
-        curveY[i] = max(150.0f, Rand01() * top.m_fRadiusY);
-    nLayers += rand() % nLayers;
-    Hill layer = top;
-    for (unsigned i = 0; i < nLayers; ++i)
+    MakeWidthCurve(curveX, top.m_fRadiusX);
+    MakeWidthCurve(curveY, top.m_fRadiusY);
+    for (int i = 0; i < 4; ++i)
     {
-        layer.m_pos.z -= MAP_CUBE_SIZE;
-        float t = (top.m_pos.z - layer.m_pos.z) / (float)(nLayers * 150);
-        layer.m_fRadiusX = Spline(curveX, t);
-        layer.m_fRadiusY = Spline(curveY, t);
-        layer.SetSquareness(Rand01() * 0.5f);
-        FillHill(layer, 1, field);
+        curveX[i] = max(150.0f, curveX[i]);
+        curveY[i] = max(150.0f, curveY[i]);
+    }
+    unsigned nAll = nLayers + rand() % nLayers;
+    float fDepth = (float)(nAll * 150);
+    Hill layer = top;
+    for (unsigned i = 0; i < nAll; ++i)
+    {
+        efd::Point3 layerPos(layer.m_pos.x, layer.m_pos.y, layer.m_pos.z - MAP_CUBE_SIZE);
+        float t = (top.m_pos.z - layerPos.z) / fDepth;
+        float fRadiusX = Spline(curveX, t);
+        float fRadiusY = Spline(curveY, t);
+        layer.Set(layerPos, 75.0f, fRadiusX, fRadiusY, Rand01() * 0.5f, 1.0f, HILL_EASE_NONE);
+        SetHillCells(layer, 1, field);
     }
     int nMore = rand() % 3 + 1;
     for (int i = 0; i < nMore; ++i)
@@ -325,19 +394,24 @@ void MakeIslands(MapPainter* pPainter, CubeField& field, const Hill& from, int n
 }
 
 // Ground in two kinds and things on the edges, for the themes with 5 + 3 ground blocks and 7 things.
-void PaintSpotted(CubeField& field)
+static __forceinline void PaintSpotted(CubeField& field)
 {
-    GroundSpots spots;
+    ATL::CAtlArray<efd::Point3> centers;
+    ATL::CAtlArray<float> strengths;
     for (unsigned i = 0; i < (unsigned)(field.GetCountZ() * 0.3f); ++i)
-        spots.Add(field, 1.0f);
+        AddGroundSpot(centers, strengths, field, 1.0f);
     for (unsigned x = 0; x < field.GetCountXY(); ++x)
     {
         for (unsigned y = 0; y < field.GetCountXY(); ++y)
         {
             for (unsigned z = 0; z < field.GetCountZ(); ++z)
             {
-                if (field.Get(x, y, z) != 0 && z < field.GetCountZ() - 1)
-                    field.Set(x, y, z, spots.Hits(x, y, z) ? rand() % 5 + 2 : rand() % 3 + 7);
+                if (field.Get(x, y, z) == 0 || z >= field.GetCountZ() - 1)
+                    continue;
+                if (IsNearGroundSpot(centers, strengths, x, y, z))
+                    field.Set(x, y, z, rand() % 5 + 2);
+                else
+                    field.Set(x, y, z, rand() % 3 + 7);
             }
         }
     }
@@ -389,13 +463,16 @@ MapGenRange::MapGenRange(MapGenParams& params, const CStringA& strName, float fD
     int nPos = strValue.Find("~");
     if (nPos < 0)
     {
-        m_fMin = m_fMax = FUN_140718450(CStringA(strValue));
-        return;
+        CStringA strNumber(strValue);
+        m_fMin = m_fMax = FUN_140718450(strNumber);
     }
-    CStringA strMin(strValue.Left(nPos));
-    CStringA strMax(strValue.Right(strValue.GetLength() - strMin.GetLength() - 1));
-    m_fMin = FUN_140718450(strMin);
-    m_fMax = FUN_140718450(strMax);
+    else
+    {
+        CStringA strMin(strValue.Left(nPos));
+        CStringA strMax(strValue.Right(strValue.GetLength() - strMin.GetLength() - 1));
+        m_fMin = FUN_140718450(strMin);
+        m_fMax = FUN_140718450(strMax);
+    }
 }
 
 // ---- MapPainter ----
@@ -409,14 +486,11 @@ MapPainter::MapPainter()
 // @gms 0x140b02730 ?AddBlock@MapPainter@@QEAAXPEBDH@Z
 void MapPainter::AddBlock(const char* szName, int eType)
 {
-    Block block;
-    block.m_strName = szName;
-    block.m_eType = eType;
-    m_blocks.Add(block);
+    m_blocks.Add(Block(szName, eType));
 }
 
 // @gms 0x140b029b0 ?ResetBlocks@MapPainter@@QEAAXXZ
-void MapPainter::ResetBlocks()
+__declspec(noinline) void MapPainter::ResetBlocks()
 {
     m_blocks.RemoveAll();
     AddBlock(NULL, MAP_BLOCK_GROUND);
@@ -431,12 +505,12 @@ int MapPainter::GetBlockType(unsigned nBlock) const
     return m_blocks[nBlock].m_eType;
 }
 
-// @gms 0x140b02ac0 ?CreateBlockEntity@MapPainter@@SA?AV?$SmartPointer@VEntity@egf@@@efd@@PEBD@Z
-egf::EntityPtr MapPainter::CreateBlockEntity(const char* szName)
+// @gms 0x140b02ac0 ?CreateBlockEntity@MapPainter@@QEBA?AV?$SmartPointer@VEntity@egf@@@efd@@PEBD@Z
+egf::EntityPtr MapPainter::CreateBlockEntity(const char* szName) const
 {
-    EntityWorldManager* pWorld = TSingleton<EntityWorldManager>::GetInstance();
-    egf::EntityID id = pWorld->CreateEntity(szName, efd::kCAT_INVALID, NULL, NULL, egf::kENTITY_INVALID, true);
-    return egf::EntityPtr(TSingleton<EntityWorldManager>::GetInstance()->FindEntity(id));
+    efd::utf8string strName(szName);
+    egf::EntityID id = TSingleton<EntityWorldManager>::GetInstance()->CreateEntity(strName, efd::kCAT_INVALID, NULL, NULL, egf::kENTITY_INVALID, true);
+    return TSingleton<EntityWorldManager>::GetInstance()->FindEntity(id);
 }
 
 // @gms 0x140b01ae0 ?CreateBlock@MapPainter@@QEBA?AV?$SmartPointer@VEntity@egf@@@efd@@IAEAH@Z
@@ -444,8 +518,9 @@ egf::EntityPtr MapPainter::CreateBlock(unsigned nBlock, int& eType) const
 {
     if (nBlock == 0 || nBlock > m_blocks.GetCount())
         return egf::EntityPtr();
-    eType = m_blocks[nBlock].m_eType;
-    return CreateBlockEntity(m_blocks[nBlock].m_strName);
+    const Block& block = m_blocks[nBlock];
+    eType = block.m_eType;
+    return CreateBlockEntity(block.m_strName);
 }
 
 // @gms 0x140b027c0 ?ClearWater@MapPainter@@QEBAXAEAVCubeField@@@Z
@@ -504,23 +579,24 @@ bool MapPainter::MakeTerrain(CubeField& field, MapGenParams& params)
     ATL::CAtlArray<Hill> hills;
     for (unsigned i = 0; i < nCount; ++i)
     {
-        Hill hill;
-        bool bSwap = rand() % 2 != 0;                       // half of the hills lie the other way
-        hill.m_fRadiusX = (bSwap ? widthY : widthX).Pick();
-        hill.m_fRadiusY = (bSwap ? widthX : widthY).Pick();
-        hill.m_fFootScale = footScale.Pick();
+        const MapGenRange* pRangeX = &widthX;
+        const MapGenRange* pRangeY = &widthY;
+        if (rand() % 2 != 0)                                // half of the hills lie the other way
+            std::swap(pRangeX, pRangeY);
+        float fRadiusX = pRangeX->Pick();
+        float fRadiusY = pRangeY->Pick();
+        float fFootScale = footScale.Pick();
         // The whole hill stays a cube away from the edge of the map.
-        float fWidest = max(hill.m_fFootScale, 1.0f);
-        float fMarginX = fWidest * hill.m_fRadiusX + MAP_CUBE_SIZE;
-        float fMarginY = fWidest * hill.m_fRadiusY + MAP_CUBE_SIZE;
-        hill.m_pos.x = (field.GetWidth() - fMarginX * 2) * (Rand01() - 0.5f);
-        hill.m_pos.y = (field.GetWidth() - fMarginY * 2) * (Rand01() - 0.5f);
-        hill.m_pos.z = bottomZ.Pick();
+        float fWidest = max(fFootScale, 1.0f);
+        float fMarginX = fWidest * fRadiusX + MAP_CUBE_SIZE;
+        float fMarginY = fWidest * fRadiusY + MAP_CUBE_SIZE;
+        float fX = Rand01();
+        fX = (field.GetWidth() - fMarginX * 2) * (fX - 0.5f);
+        float fY = Rand01();
+        fY = (field.GetWidth() - fMarginY * 2) * (fY - 0.5f);
+        float fZ = bottomZ.Pick();
         float fSquareness = squareness.Pick();
-        hill.m_fHeight = height.Pick();
-        hill.SetSquareness(fSquareness);
-        hill.m_eEase = eEase;
-        hills.Add(hill);
+        hills.Add(Hill(efd::Point3(fX, fY, fZ), height.Pick(), fRadiusX, fRadiusY, fSquareness, fFootScale, eEase));
     }
     for (unsigned z = 0; z < field.GetCountZ(); ++z)
     {
@@ -532,7 +608,7 @@ bool MapPainter::MakeTerrain(CubeField& field, MapGenParams& params)
                 efd::Point3 pos(((float)x - (float)nHalf) * MAP_CUBE_SIZE, ((float)y - (float)nHalf) * MAP_CUBE_SIZE, z * MAP_CUBE_SIZE);
                 for (unsigned i = 0; i < nCount; ++i)
                 {
-                    if (hills[i].Contains(pos))
+                    if (hills[i].IsInside(pos))
                     {
                         field.Set(x, y, z, 1);
                         break;
@@ -590,9 +666,10 @@ void HenesysPainter::PaintGround(CubeField& field, MapGenParams& params)
 // @gms 0x140b044b0 ?PaintGrass@HenesysPainter@@QEAAXAEAVCubeField@@M@Z
 void HenesysPainter::PaintGrass(CubeField& field, float fAutumn)
 {
-    GroundSpots green;
-    for (int i = 0; i < 10; ++i)
-        green.Add(field, 1.0f - fAutumn);
+    ATL::CAtlArray<efd::Point3> centers;
+    ATL::CAtlArray<float> strengths;
+    for (unsigned i = 0; i < 10; ++i)
+        AddGroundSpot(centers, strengths, field, 1.0f - fAutumn);
     for (unsigned x = 0; x < field.GetCountXY(); ++x)
     {
         for (unsigned y = 0; y < field.GetCountXY(); ++y)
@@ -601,12 +678,15 @@ void HenesysPainter::PaintGrass(CubeField& field, float fAutumn)
             {
                 if (field.Get(x, y, z) == 0 || z >= field.GetCountZ() - 1)
                     continue;
-                if (CountOpenAround(field, x, y, z) * 0.0625f > Rand01())
+                int nOpen = CountOpenAround(field, x, y, z);
+                if (Rand01() < nOpen * 0.0625f)
                     field.Set(x, y, z, rand() % 6 + 23);
                 else if (field.Get(x, y, z + 1) != 0)
                     field.Set(x, y, z, rand() % 11 + 12);
+                else if (IsNearGroundSpot(centers, strengths, x, y, z))
+                    field.Set(x, y, z, rand() % 5 + 7);
                 else
-                    field.Set(x, y, z, green.Hits(x, y, z) ? rand() % 5 + 7 : rand() % 5 + 2);
+                    field.Set(x, y, z, rand() % 5 + 2);
             }
         }
     }
@@ -634,12 +714,12 @@ void HenesysPainter::MakeWaterfalls(CubeField& field, unsigned nCount)
     for (unsigned i = 0; i < nCount; ++i)
     {
         const CubeCell& source = cliffs[rand() % cliffs.GetCount()];
-        Ellipsoid area;
-        area.m_center = field.CellToPos(source.x, source.y, source.z);
-        float fZ = (float)(rand() % 300 + 100);
-        float fY = (float)(rand() % 300 + 100);
-        float fX = (float)(rand() % 300 + 100);
-        area.m_radiusSq = efd::Point3(fX * fX, fY * fY, fZ * fZ);
+        efd::Point3 center = field.CellToPos(source.x, source.y, source.z);
+        int nZ = rand(), nY = rand(), nX = rand();
+        float fRadiusX = (float)(nX % 300 + 100);
+        float fRadiusY = (float)(nY % 300 + 100);
+        float fRadiusZ = (float)(nZ % 300 + 100);
+        Ellipsoid area(center, fRadiusX, fRadiusY, fRadiusZ);
         CubeCellArray cells;
         CubeCellArray visited;
         CollectCliff(source.x, source.y, source.z, area, field, cells, visited);
@@ -664,10 +744,10 @@ void HenesysPainter::FindCliffs(CubeField& field, CubeCellArray& cells)
                 if (field.Get(x, y, z + 1) == 0 || field.Get(x, y, z - 1) == 0)
                     continue;
                 CubeCell open(0, 0, 0);
-                int nRun = CountWallRun(x, y, z, field, open);
+                unsigned nRun = CountWallRun(x, y, z, field, open);
                 if (nRun != 2 && nRun != 3)
                     continue;
-                for (int nBelow = open.z - 1; nBelow != 0; --nBelow)
+                for (unsigned nBelow = open.z - 1; nBelow != 0; --nBelow)
                 {
                     if (field.Get(open.x, open.y, nBelow) != 0)
                     {
@@ -686,9 +766,11 @@ void HenesysPainter::PaintObjects(CubeField& field, MapGenParams& params)
     ClearObjects(field);
     float fGreenBelt = 50.0f;
     GetMapGenParam(params, "GreenBeltPercent", fGreenBelt);
+    fGreenBelt *= 0.01f;
     float fAutumn = 50.0f;
     GetMapGenParam(params, "AutumnPercent", fAutumn);
-    PlantTrees(field, fGreenBelt * 0.01f, fAutumn * 0.01f);
+    fAutumn *= 0.01f;
+    PlantTrees(field, fGreenBelt, fAutumn);
 }
 
 // Groups of trees on the grass at the edges: one in the middle and with a chance of 10 % one on each cell of the 5 x 5 around it. On green
@@ -706,9 +788,9 @@ void HenesysPainter::PlantTrees(CubeField& field, float fGreenBelt, float fAutum
                 if (nGround < 2 || nGround > 11 || field.Get(x, y, z + 1) != 0 || z >= field.GetCountZ() - 1)
                     continue;
                 int nOpen = 0;                              // cells outside the grid count as open here
-                for (int dx = -1; dx < 2; ++dx)
+                for (int dx = -1; dx <= 1; ++dx)
                 {
-                    for (int dy = -1; dy < 2; ++dy)
+                    for (int dy = -1; dy <= 1; ++dy)
                     {
                         if (field.Get(x + dx, y + dy, z) == 0)
                             ++nOpen;
@@ -716,19 +798,24 @@ void HenesysPainter::PlantTrees(CubeField& field, float fGreenBelt, float fAutum
                 }
                 if (nOpen <= 0 || Rand01() >= fGreenBelt * 0.2f)
                     continue;
-                for (int dx = -2; dx < 3; ++dx)
+                for (int dx = -2; dx <= 2; ++dx)
                 {
-                    for (int dy = -2; dy < 3; ++dy)
+                    for (int dy = -2; dy <= 2; ++dy)
                     {
-                        int nNear = field.Get(x + dx, y + dy, z);
-                        if (nNear < 2 || nNear > 11 || field.Get(x + dx, y + dy, z + 1) != 0 || Rand01() >= 0.1f)
+                        unsigned nX = x + dx;
+                        unsigned nY = y + dy;
+                        int nNear = field.Get(nX, nY, z);
+                        if (nNear < 2 || nNear > 11 || field.Get(nX, nY, z + 1) != 0 || Rand01() >= 0.1f)
                             continue;
-                        field.Set(x + dx, y + dy, z + 1, PickTree(nNear >= 7 && nNear <= 11 ? fAutumn * 0.5f : fAutumn));
+                        field.Set(nX, nY, z + 1, PickTree(nNear >= 7 && nNear <= 11 ? fAutumn * 0.5f : fAutumn));
                     }
                 }
                 // The image looks at the cell above the ground here, which is never grass, so the middle tree does not get the half chance.
+                float fChance = fAutumn;
                 int nAbove = field.Get(x, y, z + 1);
-                field.Set(x, y, z + 1, PickTree(nAbove >= 7 && nAbove <= 11 ? fAutumn * 0.5f : fAutumn));
+                if (nAbove >= 7 && nAbove <= 11)
+                    fChance *= 0.5f;
+                field.Set(x, y, z + 1, PickTree(fChance));
             }
         }
     }
@@ -759,37 +846,19 @@ void PerionPainter::PaintGround(CubeField& field, MapGenParams& params)
 // @gms 0x140b06ab0 ??0LudibriumPainter@@QEAA@XZ
 LudibriumPainter::LudibriumPainter()
 {
+    ResetBlocks();
 #if __has_include("names/ludibrium_blocks.inl")   // see HenesysPainter
 #include "names/ludibrium_blocks.inl"
 #endif
 }
 
-bool LudibriumPainter::MakeTerrain(CubeField& field, MapGenParams& params)
-{
-    return MapPainter::MakeTerrain(field, params);
-}
-
-void LudibriumPainter::PaintGround(CubeField& field, MapGenParams& params)
-{
-    PaintSpotted(field);
-}
-
 // @gms 0x140b07140 ??0ElliniaPainter@@QEAA@XZ
 ElliniaPainter::ElliniaPainter()
 {
+    ResetBlocks();
 #if __has_include("names/ellinia_blocks.inl")   // see HenesysPainter
 #include "names/ellinia_blocks.inl"
 #endif
-}
-
-bool ElliniaPainter::MakeTerrain(CubeField& field, MapGenParams& params)
-{
-    return MapPainter::MakeTerrain(field, params);
-}
-
-void ElliniaPainter::PaintGround(CubeField& field, MapGenParams& params)
-{
-    PaintSpotted(field);
 }
 
 // ---- CavePainter ----
@@ -803,7 +872,7 @@ CavePainter::CavePainter()
 }
 
 // How much a cell belongs to the bubbles around it: 1.25 in the middle of one, 0.75 at the last place where it counts.
-static float GetBubbleWeight(const ATL::CAtlArray<Ellipsoid>& bubbles, unsigned x, unsigned y, unsigned z)
+static __forceinline float GetBubbleWeight(const ATL::CAtlArray<Ellipsoid>& bubbles, unsigned x, unsigned y, unsigned z)
 {
     float fSum = 0;
     for (unsigned i = 0; i < bubbles.GetCount(); ++i)
@@ -815,18 +884,17 @@ static float GetBubbleWeight(const ATL::CAtlArray<Ellipsoid>& bubbles, unsigned 
     return fSum;
 }
 
-static void AddBubbles(const CubeField& field, unsigned nCount, ATL::CAtlArray<Ellipsoid>& bubbles)
+static __forceinline void AddBubbles(const CubeField& field, unsigned nCount, ATL::CAtlArray<Ellipsoid>& bubbles)
 {
     for (unsigned i = 0; i < nCount; ++i)
     {
-        Ellipsoid bubble;
         unsigned z = rand(), y = rand(), x = rand();
-        bubble.m_center = efd::Point3((float)(x % field.GetCountXY()), (float)(y % field.GetCountXY()), (float)(z % field.GetCountZ()));
-        float fZ = (float)(rand() % 4 + 2);
-        float fY = (float)(rand() % 4 + 2);
-        float fX = (float)(rand() % 4 + 2);
-        bubble.m_radiusSq = efd::Point3(fX * fX, fY * fY, fZ * fZ);
-        bubbles.Add(bubble);
+        efd::Point3 center((float)(x % field.GetCountXY()), (float)(y % field.GetCountXY()), (float)(z % field.GetCountZ()));
+        int nZ = rand(), nY = rand(), nX = rand();
+        float fRadiusX = (float)(nX % 4 + 2);
+        float fRadiusY = (float)(nY % 4 + 2);
+        float fRadiusZ = (float)(nZ % 4 + 2);
+        bubbles.Add(Ellipsoid(center, fRadiusX, fRadiusY, fRadiusZ));
     }
 }
 
@@ -836,8 +904,7 @@ void CavePainter::PaintGround(CubeField& field, MapGenParams& params)
 {
     ATL::CAtlArray<Ellipsoid> lava;
     ATL::CAtlArray<Ellipsoid> rock;
-    float fShare = field.GetCountXY() * 0.0012f;
-    unsigned nCount = (unsigned)((float)field.GetCountZ() * (float)field.GetCountXY() * fShare);
+    unsigned nCount = (unsigned)(field.GetCountZ() * (field.GetCountXY() * (field.GetCountXY() * 0.0012f)));
     AddBubbles(field, nCount, lava);
     AddBubbles(field, nCount, rock);
     for (unsigned x = 0; x < field.GetCountXY(); ++x)
@@ -850,14 +917,12 @@ void CavePainter::PaintGround(CubeField& field, MapGenParams& params)
                     continue;
                 float fLava = GetBubbleWeight(lava, x, y, z);
                 float fRock = GetBubbleWeight(rock, x, y, z);
-                int nBlock;
-                if (fRock > Rand01())
-                    nBlock = rand() % 3 + 10;
-                else if (fLava > Rand01())
-                    nBlock = rand() % 5 + 2;
+                if (Rand01() < fRock)
+                    field.Set(x, y, z, rand() % 3 + 10);
+                else if (Rand01() < fLava)
+                    field.Set(x, y, z, rand() % 5 + 2);
                 else
-                    nBlock = rand() % 3 + 7;
-                field.Set(x, y, z, nBlock);
+                    field.Set(x, y, z, rand() % 3 + 7);
             }
         }
     }

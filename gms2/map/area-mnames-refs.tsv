@@ -1,0 +1,7 @@
+#symbol	va	kind
+sscanf	140179630	fix
+sscanf_s	140161110
+??1?$pair@VID128@efd@@V?$SmartPointer@VEntity@egf@@@2@@std@@QEAA@XZ	1411db490
+??0bad_alloc@std@@QEAA@AEBV01@@Z	14012a830
+??0_com_error@@QEAA@JPEAUIErrorInfo@@_N@Z	1415f7470
+??$_Insert_nohint@AEAU?$pair@$$CBVutf8string@efd@@V?$SmartPointer@VAssetData@SceneGraphService@ecr@@@2@@std@@PEAU?$_Tree_node@U?$pair@$$CBVutf8string@efd@@V?$SmartPointer@VAssetData@SceneGraphService@ecr@@@2@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@Vutf8string@efd@@V?$SmartPointer@VAssetData@SceneGraphService@ecr@@@2@U?$less@Vutf8string@efd@@@std@@V?$CustomAllocator@U?$pair@$$CBVutf8string@efd@@V?$SmartPointer@VAssetData@SceneGraphService@ecr@@@2@@std@@@2@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBVutf8string@efd@@V?$SmartPointer@VAssetData@SceneGraphService@ecr@@@2@@std@@@std@@@std@@@std@@_N@1@_NAEAU?$pair@$$CBVutf8string@efd@@V?$SmartPointer@VAssetData@SceneGraphService@ecr@@@2@@1@PEAU?$_Tree_node@U?$pair@$$CBVutf8string@efd@@V?$SmartPointer@VAssetData@SceneGraphService@ecr@@@2@@std@@PEAX@1@@Z	140b3d860	fix

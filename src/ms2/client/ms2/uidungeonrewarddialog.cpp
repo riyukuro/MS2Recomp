@@ -72,12 +72,33 @@ class Unk_RewardClip : public ASMovieClip {};
 // The child clip lookup is uicashattenddialog's Unk_CadNode::FUN_140bc7400<Unk_CadCheck> (0x140bc7450): the exe folds the
 // movie clip instantiations into that one body. Its result is MS2Ptr<Unk_CadCheck>; this view of it is MS2Ptr<ASMovieClip>
 // for every member, and its dtor is the same body (0x1409b4a90, folded with MS2Ptr<ASMovieClip>'s).
+#ifndef MS2_GMS2
 class Unk_CadCheck;
-template<> class MS2Ptr<Unk_CadCheck> : public MS2Ptr<ASMovieClip> { public: ~MS2Ptr /*GMS2 MS2Ptr() {} void GmsMS2Ptr*/(); };
+template<> class MS2Ptr<Unk_CadCheck> : public MS2Ptr<ASMovieClip> { public: ~MS2Ptr(); };
 class Unk_CadNode : public ASDisplayObjectContainer { public:
-    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName /*GMS2 strName) { return FUN_140bc74a0<T>(m_value, strName); } template<class T> MS2Ptr<T> FUN_140bc74a0(const Scaleform::GFx::Value& v, const CString& strChild*/);
+    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName);
+#else   // MS2_GMS2
+#include "ms2/placeholder/finderdeep_gms2.h"
+typedef ASMovieClip Unk_CadCheck;
+class Unk_CadNode : public ASDisplayObjectContainer
+{
+public:
+    template <class T> MS2Ptr<T> FUN_140bc7400(const CString& strName) { return FUN_140bc74a0<T>(m_value, strName); }
+    template <class T> MS2_GMS2_FINDER_DEEP_AS(FUN_140bc74a0, FUN_140bc74a0<T>, T)
+#endif  // !MS2_GMS2
 };
+#ifndef MS2_GMS2
 class Unk_Finder : public ASDisplayObjectContainer { public: MS2Ptr<ASTextField> FindTextField(const CString&); };   // C3: was Unk_RewardClip::FindTextField
+#else   // MS2_GMS2
+#include "ms2/placeholder/finderdeep_gms2.h"
+#include "ms2/placeholder/astextfield.h"
+class Unk_Finder : public ASDisplayObjectContainer
+{
+public:
+    MS2_GMS2_FINDER_DEEP(FUN_140d02c80, ASTextField)
+    MS2Ptr<ASTextField> FindTextField(const CString& strName) { return FUN_140d02c80(m_value, strName); }
+};
+#endif  // !MS2_GMS2
 class Unk_RewardMission { public: };
 class Unk_RewardMissionPtr {
 public: bool operator==(Unk_RewardMission*) const; Unk_RewardMission* get() const {return m_p;}
@@ -92,7 +113,11 @@ class UIMassiveEvent { public: void HidePanel(); void FUN_1419f6a70(int,CStringW
 class UIMassiveEvent* FindMassiveEvent(int);   // C3: was FindMassiveEvent
  void* FUN_140764020();
 class ASTooltip : public AScript {
+#ifndef MS2_GMS2
 public: ASTooltip(int,int); virtual ~ASTooltip(); int ApplyTextTooltip(const CStringW&);
+#else   // MS2_GMS2
+public: ASTooltip(int,int); int ApplyTextTooltip(const CStringW&);
+#endif  // !MS2_GMS2
 #ifndef MS2_GMS2
 private: void* m_40; void* m_48; void* m_50; void* m_58;
 };
@@ -360,9 +385,17 @@ void UIDungeonRewardDialog::OnLoadComplete() {
  UIDialog::OnLoadComplete();
  m_180=GetChild<ASMovieClip>("m_rewardAvatar");
  MS2Ptr<ASMovieClip> reward=GetChild<ASMovieClip>("m_rewardAni");
+#ifndef MS2_GMS2
  m_190=reward->FUN_1409b4560("m_rewardInfo");
+#else   // MS2_GMS2
+ m_190=reward->FUN_140accef0<ASMovieClip>("m_rewardInfo");
+#endif  // !MS2_GMS2
  MS2Ptr<ASMovieClip> rank=GetChild<ASMovieClip>("m_rankAni");
+#ifndef MS2_GMS2
  m_1a0=rank->FUN_1409b4560("m_rankInfo");
+#else   // MS2_GMS2
+ m_1a0=rank->FUN_140accef0<ASMovieClip>("m_rankInfo");
+#endif  // !MS2_GMS2
  if(MS2Ptr<ASMovieClip> buttons=GetChild<ASMovieClip>("m_buttonArea")) {
  do { buttons->FUN_140bbe640("m_closeButton",m_1c0);
 #ifndef MS2_GMS2
@@ -499,8 +532,12 @@ void UIDungeonRewardDialog::FUN_140e24060() {
   if(mask) mask->SetWidthInt(width);
   MS2Ptr<ASMovieClip> eff=gauge->FUN_1409b4560("m_eff");
   if(eff) {
+#ifndef MS2_GMS2
    float base=(float)width;
    eff->SetXFloat((base+mask->GetX())-10.0f);
+#else   // MS2_GMS2
+   eff->SetXFloat((mask->GetX()+(float)width)-10.0f);
+#endif  // !MS2_GMS2
   }
  }
  MS2Ptr<ASMovieClip> movie=m_1a0->FUN_1409b4560("m_rankMovie");
@@ -609,6 +646,19 @@ MS2_REPLACE_METHOD(0x140E25790, UIDungeonRewardDialog, RequestClose, 155, 0xBA65
 void UIDungeonRewardDialog::SendDungeonReward() { COutPacket packet(static_cast<int>(SendOp::DungeonReward),0);packet.Encode1(6);FUN_140710590(packet); }
 MS2_REPLACE_METHOD(0x140E25FF0, UIDungeonRewardDialog, SendDungeonReward, 75, 0x31064D84);
 
+
+#ifdef MS2_GMS2
+inline UIDungeonClosingPhotoDialog* FindClosingPhoto(int nId)
+{
+    if (TSingleton<CUIService>::GetInstance() != 0) {
+        MS2Ptr<UIObject> spObject = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)nId);
+        if (spObject == 0)
+            return 0;
+        return dynamic_cast<UIDungeonClosingPhotoDialog*>(spObject.get());
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x140e22210
 void UIDungeonRewardDialog::OnRewardPacket(CInPacket& packet) {
  m_type=1; m_tip.Empty();
@@ -636,9 +686,7 @@ void UIDungeonRewardDialog::OnRewardPacket(CInPacket& packet) {
 #else   // MS2_GMS2
  FUN_140e22820(); FUN_140e22d70();
  // not while the closing photo runs or is open; without its window the reward window stays closed
- MS2Ptr<UIObject> object=TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)0x4f1c);
- if(!object) return;
- UIDungeonClosingPhotoDialog* photo=dynamic_cast<UIDungeonClosingPhotoDialog*>(object.get());
+ UIDungeonClosingPhotoDialog* photo=FindClosingPhoto(0x4f1c);
  if(photo!=0 && !photo->FUN_140e0ea40()) FUN_141924680();
 #endif  // !MS2_GMS2
 }
@@ -757,10 +805,10 @@ void UIDungeonRewardDialog::SetCharacterInfo() {
  if(info==0) return;
  MS2Ptr<ASMovieClip> charInfo=info->FUN_1409b4560("m_charInfo");
  if(charInfo.get()) {
-  SetChildText((*charInfo).FUN_1422bb890(),"m_charName",actor->vfunc_77());
+  SetChildText((*charInfo).FUN_1422bb890(),"m_charName",actor->vfunc_77()); /*GMS2 {*/
   Unk_ClosingJob job=(Unk_ClosingJob)((PC*)(void*)actor)->GetSubJob();
   CString jobStr=StringFormat("_{0}",job);
-  FUN_140cffca0((*charInfo).FUN_1422bb890(),"m_jobMovie",jobStr);
+  FUN_140cffca0((*charInfo).FUN_1422bb890(),"m_jobMovie",jobStr); /*GMS2 }*/
  }
 }
 MS2_REPLACE_METHOD(0x140E25170, UIDungeonRewardDialog, SetCharacterInfo, 669, 0xC754DD4F);

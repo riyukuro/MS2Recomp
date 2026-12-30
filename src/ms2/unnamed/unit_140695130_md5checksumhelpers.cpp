@@ -47,7 +47,7 @@ CString FUN_140695130(const unsigned char* pDigest)
 {
     int i;
     char szHex[256];
-    char szByte[24];
+    char szByte[24 /*GMS2 10*/];
     memset(szHex, 0, sizeof(szHex));
     memset(szByte, 0, 10);
     for (i = 0; i < 16; i++)

@@ -372,13 +372,21 @@ void UISystemShopDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
     CStringW strTip;
     if (m_nMode == 4)
     {
+#ifndef MS2_GMS2
         int nCount = CFishingManager::GetInstance()->GetAutoCount();
         strTip = FUN_14028dfa0<int>(CStringW(L"s_system_shop_autofishing_icon_tooltip"), nCount);
+#else   // MS2_GMS2
+        strTip = FUN_14028dfa0<int>(CStringW(L"s_system_shop_autofishing_icon_tooltip"), CFishingManager::GetInstance()->GetAutoCount());
+#endif  // !MS2_GMS2
     }
     else if (m_nMode == 5)
     {
+#ifndef MS2_GMS2
         unsigned nCount = CInstrumentManager::GetInstance()->GetVolume();
         strTip = FUN_14028dfa0<unsigned int>(CStringW(L"s_system_shop_play_instrument_icon_tooltip"), nCount);
+#else   // MS2_GMS2
+        strTip = FUN_14028dfa0<unsigned int>(CStringW(L"s_system_shop_play_instrument_icon_tooltip"), CInstrumentManager::GetInstance()->GetVolume());
+#endif  // !MS2_GMS2
     }
     if (strTip.IsEmpty())
         return;
@@ -539,7 +547,7 @@ void UISystemShopDialog::OnNotifyChangeBuff(NotifyObject* pNotify)
         }
         else
         {
-            switch (spLevel->m_nEventBuffType)
+            switch (spLevel->m_nEventBuffType /*GMS2 m_prop.m_nEventBuffType*/)
             {
             case 1:
                 FUN_140fa5bc0();

@@ -34,7 +34,11 @@ bool FUN_14098dfc0(NiAVObject* pObj);
 bool IsUnlightable(NiRenderObject* pObj);
 unsigned int FUN_141568d50(class NiAVObject*);   // C3: was FUN_141568d50
 bool FUN_141567260(NiAVObject* pObj);
+#ifndef MS2_GMS2
 class NiTexturingProperty { public: class Map; Map* GetGlowMap(); };
+#else   // MS2_GMS2
+#include <NiTexturingProperty.h>
+#endif  // !MS2_GMS2
 
 // @0x1414cf9b0
 MaterialSwapper::MaterialSwapper(MaterialSwapPredicate pfnPredicate, NiMaterial* pMaterial)

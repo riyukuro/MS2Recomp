@@ -94,6 +94,8 @@ private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28; void* m_pad_30;
 };
 #else   // MS2_GMS2
+// The image calls it in this unit.
+// MS2_GMS2_LIB noinline ATL::CAtlList<NiAVObject*>::RemoveTail
 #include "ms2/placeholder/nodequeue_gms2.h"
 #endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
@@ -379,8 +381,12 @@ void CRibbonEffect::UpdateMesh()
         {
             for (unsigned j = 0; j < (unsigned)m_nQuality; ++j)
             {
+#ifndef MS2_GMS2
                 float fT = (float)j / (float)(unsigned)m_nQuality;
                 kCurve.push_back(FUN_140a0adf0((*m_pPoints)[i], (*m_pPoints)[i + 1], (*m_pPoints)[i + 2], (*m_pPoints)[i + 3], fT));
+#else   // MS2_GMS2
+                kCurve.push_back(FUN_140a0adf0((*m_pPoints)[i], (*m_pPoints)[i + 1], (*m_pPoints)[i + 2], (*m_pPoints)[i + 3], (float)j / (float)(unsigned)m_nQuality));
+#endif  // !MS2_GMS2
             }
         }
         Vector3 kCamera = reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(TSingleton<CameraMgr>::GetInstance()->FUN_140af0250()));

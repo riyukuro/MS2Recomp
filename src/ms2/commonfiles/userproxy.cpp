@@ -1972,7 +1972,12 @@ void Unk_UserProxy::FUN_1408f1e60() {
   m_34 = 1;
   m_14 = rand() % 2 ? 1 : 0;
   MS2Ptr<CItem> item(new CItem());
+#ifndef MS2_GMS2
   if (item->FUN_140523c40(0x9a1d21 /*GMS2 CItemDefaultData::FUN_140583f00(m_14)*/, 1, 0)) {
+#else   // MS2_GMS2
+  int nItemId = CItemDefaultData::FUN_140583f00(m_14);
+  if (item->FUN_140523c40(nItemId, 1, 0)) {
+#endif  // !MS2_GMS2
     Unk_UserProxyItemData *data = item->GetProxy();
     if (data) {
       for (int i = 0; i < 2; ++i)

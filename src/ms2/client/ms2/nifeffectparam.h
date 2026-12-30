@@ -43,7 +43,7 @@ class DuplicatedAlphaController : public NiAlphaController
 {
     NiDeclareRTTI;
 public:
-    explicit DuplicatedAlphaController(NiSingleInterpController* pkSource);        // 0x141548790
+    explicit /*GMS2 __declspec(noinline) explicit*/ DuplicatedAlphaController(NiSingleInterpController* pkSource);        // 0x141548790
     virtual ~DuplicatedAlphaController() = default;                // 0x14154f230
     virtual void Update(float fTime);                                       // 0x141548880
     // @0x141548850
@@ -119,7 +119,12 @@ public:
     float m_fVelocity;                                          // +0x50 (setter 0x141550030)
     float m_fMaxLength;                                         // +0x54 (setter 0x14154ff50)
     float m_fMinLength;                                         // +0x58 (setter 0x14154ff70)
+#ifndef MS2_GMS2
     char m_pad_5c[4];
+#else   // MS2_GMS2
+    float m_fStep;                                              // +0x5c
+    void SetStep(float f) { m_fStep = f; }
+#endif  // !MS2_GMS2
     void SetMaxLength(float f) { m_fMaxLength = f; }            // @0x14154ff50
     void SetMinLength(float f) { m_fMinLength = f; }            // @0x14154ff70
     void SetVelocity(float f) { m_fVelocity = f; }              // @0x141550030
@@ -204,7 +209,7 @@ class CNiStreamLoadThread : public CThread, public TSingleton<CNiStreamLoadThrea
 public:
     CNiStreamLoadThread();                                      // 0x1415509b0
     virtual ~CNiStreamLoadThread();                             // 0x141550af0
-    virtual unsigned vfunc_1(void* pParam, Unk_140659080& kStartup);    // 1 0x141550cf0 worker loop
+    virtual unsigned /*GMS2 int*/ vfunc_1(void* pParam, Unk_140659080& kStartup);    // 1 0x141550cf0 worker loop
 
     void Stop();                                                // 0x141550f20 signal the worker and join
     void Enqueue(CString strPath);                              // 0x141550f90 queue a path (loads inline when paused off)

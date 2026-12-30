@@ -1751,7 +1751,6 @@
 140418bf0	1407180e0	number from a wide text (first of the group)
 140418c30	140718140	number from a wide text (third of the group)
 14023c790	14026a350	price record list written
-1403d9ab0	14067a4a0	lua client destructor
 14024a3b0	140291f40	text by id with arguments
 14028be40	140349b10	ban word list written
 1403dc000	14067fd60	maid craft texts by maid id
@@ -1776,8 +1775,8 @@
 1401e5cd0	1401bf440	same function, read side by side
 14023f940	14026e0e0	same function, read side by side
 1402670a0	1402c4c00	same function, read side by side
-140361190	14058d770	same function, read side by side
-140361340	14058d890	same function, read side by side
+140361190	14058d890	same function, read side by side
+140361340	14058d9f0	same function, read side by side
 140364ae0	1405974b0	same function, read side by side
 1404cf850	1408f16a0	same function, read side by side
 1402046c0	14020ccb0	same function, read side by side
@@ -1893,8 +1892,8 @@
 1403f4760	1406bc4f0	called at the same place, same code
 1403f8420	1406bfda0	called at the same place
 140405ce0	1422d70b0	called at the same place
-140413fa0	14070bc30	called at the same place
-140414060	14070bce0	called at the same place
+140413fa0	0	the key is unsigned here, the name is in the refs file
+140414060	0	the key is unsigned here, the name is in the refs file
 14041e930	140725380	called at the same place, same code
 1404225f0	14072ffe0	called at the same place
 140423520	140731770	called at the same place, same code

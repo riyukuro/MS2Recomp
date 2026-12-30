@@ -102,37 +102,37 @@ private:
     T* m_p;
 };
 
-template <class T> Unk_RankPtr<T>::Unk_RankPtr() { m_p = 0; }
-template <class T> Unk_RankPtr<T>::Unk_RankPtr(Unk_RankPtr&& o) { m_p = o.m_p; o.m_p = 0; }
-template <class T> Unk_RankPtr<T>::Unk_RankPtr(const Unk_RankPtr& o) { m_p = o.m_p; AddRef(); }
-template <class T> Unk_RankPtr<T>::Unk_RankPtr(const Unk_RankNewTag&) { m_p = 0; Make(); }
-template <class T> Unk_RankPtr<T>::Unk_RankPtr(int) { m_p = 0; }
-template <class T> Unk_RankPtr<T>::~Unk_RankPtr() { Release(); }
-template <class T> Unk_RankPtr<T>& Unk_RankPtr<T>::operator=(const Unk_RankPtr& o)
+template <class T> Unk_RankPtr /*GMS2 inline Unk_RankPtr*/<T>::Unk_RankPtr() { m_p = 0; }
+template <class T> Unk_RankPtr /*GMS2 inline Unk_RankPtr*/<T>::Unk_RankPtr(Unk_RankPtr&& o) { m_p = o.m_p; o.m_p = 0; }
+template <class T> Unk_RankPtr /*GMS2 inline Unk_RankPtr*/<T>::Unk_RankPtr(const Unk_RankPtr& o) { m_p = o.m_p; AddRef(); }
+template <class T> Unk_RankPtr /*GMS2 inline Unk_RankPtr*/<T>::Unk_RankPtr(const Unk_RankNewTag&) { m_p = 0; Make(); }
+template <class T> Unk_RankPtr /*GMS2 inline Unk_RankPtr*/<T>::Unk_RankPtr(int) { m_p = 0; }
+template <class T> Unk_RankPtr /*GMS2 inline Unk_RankPtr*/<T>::~Unk_RankPtr() { Release(); }
+template <class T> Unk_RankPtr /*GMS2 inline Unk_RankPtr*/<T>& Unk_RankPtr<T>::operator=(const Unk_RankPtr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> Unk_RankPtr<T>::operator T*() const { return m_p; }
-template <class T> T* Unk_RankPtr<T>::operator->() const { return m_p; }
-template <class T> bool Unk_RankPtr<T>::operator!() const { return m_p == 0 ? 1 : 0; }
-template <class T> bool Unk_RankPtr<T>::operator==(T* p) const { return m_p == p; }
-template <class T> void Unk_RankPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void Unk_RankPtr<T>::AddRefImpl(void*) const { Reference(m_p); }
-template <class T> void Unk_RankPtr<T>::Reference(T* p) { CPtred::AddRefPtred(p); }
-template <class T> void Unk_RankPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-template <class T> void Unk_RankPtr<T>::ReleaseImpl(void*)
+template <class T> Unk_RankPtr /*GMS2 inline Unk_RankPtr*/<T>::operator T*() const { return m_p; }
+template <class T> T /*GMS2 inline T*/* Unk_RankPtr<T>::operator->() const { return m_p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_RankPtr<T>::operator!() const { return m_p == 0 ? 1 : 0; }
+template <class T> bool /*GMS2 inline bool*/ Unk_RankPtr<T>::operator==(T* p) const { return m_p == p; }
+template <class T> void /*GMS2 inline void*/ Unk_RankPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ Unk_RankPtr<T>::AddRefImpl(void*) const { Reference(m_p); }
+template <class T> void /*GMS2 inline void*/ Unk_RankPtr<T>::Reference(T* p) { CPtred::AddRefPtred(p); }
+template <class T> void /*GMS2 inline void*/ Unk_RankPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <class T> void /*GMS2 inline void*/ Unk_RankPtr<T>::ReleaseImpl(void*)
 {
     if (CPtred::ReleasePtred(m_p) == 0) {
         Reference(m_p);
         CPtred::DeletePtred(m_p);
     }
 }
-template <class T> void Unk_RankPtr<T>::Make() { Release(); m_p = Create(0); }
-template <class T> T* Unk_RankPtr<T>::Create(void*) { return static_cast<T*>(InitRefCount(Allocate(0))); }
-template <class T> T* Unk_RankPtr<T>::Allocate(void*) { return new T; }
+template <class T> void /*GMS2 inline void*/ Unk_RankPtr<T>::Make() { Release(); m_p = Create(0); }
+template <class T> T /*GMS2 inline T*/* Unk_RankPtr<T>::Create(void*) { return static_cast<T*>(InitRefCount(Allocate(0))); }
+template <class T> T /*GMS2 inline T*/* Unk_RankPtr<T>::Allocate(void*) { return new T; }
 
 typedef Unk_RankPtr<GameRankingCategory> Unk_RankCatPtr;
 typedef Unk_RankPtr<GameRankingTabData> Unk_RankTabPtr;
@@ -168,27 +168,31 @@ private:
     T* m_p;
 };
 
-template <class T> Unk_RankBoxPtr<T>::Unk_RankBoxPtr() { m_p = 0; }
-template <class T> Unk_RankBoxPtr<T>::Unk_RankBoxPtr(const Unk_RankNewTag&) { m_p = 0; Make(); }
+template <class T> Unk_RankBoxPtr /*GMS2 inline Unk_RankBoxPtr*/<T>::Unk_RankBoxPtr() { m_p = 0; }
+template <class T> Unk_RankBoxPtr /*GMS2 inline Unk_RankBoxPtr*/<T>::Unk_RankBoxPtr(const Unk_RankNewTag&) { m_p = 0; Make(); }
+#ifndef MS2_GMS2
 template <class T> Unk_RankBoxPtr<T>::Unk_RankBoxPtr(Unk_RankBoxPtr& o) { m_p = o.m_p; o.m_p = 0; }
-template <class T> Unk_RankBoxPtr<T>::Unk_RankBoxPtr(int) { m_p = 0; }
-template <class T> Unk_RankBoxPtr<T>::~Unk_RankBoxPtr() { Release(); }
-template <class T> Unk_RankBoxPtr<T>& Unk_RankBoxPtr<T>::operator=(const Unk_RankBoxPtr& o)
+#else   // MS2_GMS2
+template <class T> inline Unk_RankBoxPtr<T>::Unk_RankBoxPtr(Unk_RankBoxPtr& o) { m_p = o.m_p; AddRef(); }      // a counted copy
+#endif  // !MS2_GMS2
+template <class T> Unk_RankBoxPtr /*GMS2 inline Unk_RankBoxPtr*/<T>::Unk_RankBoxPtr(int) { m_p = 0; }
+template <class T> Unk_RankBoxPtr /*GMS2 inline Unk_RankBoxPtr*/<T>::~Unk_RankBoxPtr() { Release(); }
+template <class T> Unk_RankBoxPtr /*GMS2 inline Unk_RankBoxPtr*/<T>& Unk_RankBoxPtr<T>::operator=(const Unk_RankBoxPtr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> T* Unk_RankBoxPtr<T>::operator->() const { return m_p; }
-template <class T> bool Unk_RankBoxPtr<T>::operator!() const { return m_p == 0 ? 1 : 0; }
-template <class T> bool Unk_RankBoxPtr<T>::operator==(T* p) const { return m_p == p; }
-template <class T> void Unk_RankBoxPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void Unk_RankBoxPtr<T>::AddRefImpl(void*) const { Reference(Owner(m_p)); }
-template <class T> void Unk_RankBoxPtr<T>::Reference(TPtredDummy<T>* p) { CPtred::AddRefPtred(p); }
-template <class T> void Unk_RankBoxPtr<T>::Make() { Release(); m_p = Create(0); }
-template <class T> void Unk_RankBoxPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-template <class T> void Unk_RankBoxPtr<T>::ReleaseImpl(void*)
+template <class T> T /*GMS2 inline T*/* Unk_RankBoxPtr<T>::operator->() const { return m_p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_RankBoxPtr<T>::operator!() const { return m_p == 0 ? 1 : 0; }
+template <class T> bool /*GMS2 inline bool*/ Unk_RankBoxPtr<T>::operator==(T* p) const { return m_p == p; }
+template <class T> void /*GMS2 inline void*/ Unk_RankBoxPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ Unk_RankBoxPtr<T>::AddRefImpl(void*) const { Reference(Owner(m_p)); }
+template <class T> void /*GMS2 inline void*/ Unk_RankBoxPtr<T>::Reference(TPtredDummy<T>* p) { CPtred::AddRefPtred(p); }
+template <class T> void /*GMS2 inline void*/ Unk_RankBoxPtr<T>::Make() { Release(); m_p = Create(0); }
+template <class T> void /*GMS2 inline void*/ Unk_RankBoxPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <class T> void /*GMS2 inline void*/ Unk_RankBoxPtr<T>::ReleaseImpl(void*)
 {
     TPtredDummy<T>* owner = Owner(m_p);
     if (CPtred::ReleasePtred(owner) == 0) {
@@ -196,13 +200,13 @@ template <class T> void Unk_RankBoxPtr<T>::ReleaseImpl(void*)
         CPtred::DeletePtred(owner);
     }
 }
-template <class T> TPtredDummy<T>* Unk_RankBoxPtr<T>::Allocate(void*) { return new TPtredDummy<T>(); }
-template <class T> T* Unk_RankBoxPtr<T>::Value(TPtredDummy<T>* p) { return p == NULL ? NULL : &p->value; }
-template <class T> TPtredDummy<T>* Unk_RankBoxPtr<T>::Owner(T* p)
+template <class T> TPtredDummy /*GMS2 inline TPtredDummy*/<T>* Unk_RankBoxPtr<T>::Allocate(void*) { return new TPtredDummy<T>(); }
+template <class T> T /*GMS2 inline T*/* Unk_RankBoxPtr<T>::Value(TPtredDummy<T>* p) { return p == NULL ? NULL : &p->value; }
+template <class T> TPtredDummy /*GMS2 inline TPtredDummy*/<T>* Unk_RankBoxPtr<T>::Owner(T* p)
 {
     return p == NULL ? NULL : reinterpret_cast<TPtredDummy<T>*>(reinterpret_cast<char*>(p) - offsetof(TPtredDummy<T>, value));
 }
-template <class T> T* Unk_RankBoxPtr<T>::Create(void*)
+template <class T> T /*GMS2 inline T*/* Unk_RankBoxPtr<T>::Create(void*)
 {
     return Value(static_cast<TPtredDummy<T>*>(InitRefCount(Allocate(0))));
 }

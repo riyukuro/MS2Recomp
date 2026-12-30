@@ -29,7 +29,9 @@ public:
     virtual void vfunc_2(void* pItem);                          // UIItemEventListener 2 0x140be89e0
     virtual void vfunc_3(void* pItem, bool bRemoved);           // UIItemEventListener 3 0x140be8a30
     virtual void vfunc_4(void* pItem, int n);                   // UIItemEventListener 4 0x140be8a80
+#ifndef MS2_GMS2
     virtual void vfunc_30(void* pItem);                         // UIItemEventListener 30 0x140be8ad0
+#endif  // !MS2_GMS2
 
     void RefreshEvents();                                       // 0x140be7880 the event tab buttons
     void Refresh();                                             // 0x140be7b60 the selected event's items and reward

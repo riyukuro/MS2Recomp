@@ -30,8 +30,10 @@ void FUN_1422bce40(Value* pValue, const AScript& obj);
 // @0x1422c4400
 template <> inline void ASEventHandlerCtx::Callback::operator()(const Scaleform::GFx::FunctionHandler::Params& a1) const
 {
+#ifndef MS2_GMS2
     if (m_pImpl == 0)
         Unk_140657820();
+#endif  // !MS2_GMS2
     m_pImpl->vfunc_2(a1);
 }
 

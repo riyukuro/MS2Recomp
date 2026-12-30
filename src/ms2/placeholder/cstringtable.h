@@ -29,7 +29,7 @@ public:
     public:
         CString m_strParser;                                // +0x18 "parser" ("raceName", "customValue", ...)
         CString m_strParserValue;                           // +0x20 "parserValue"
-        ATL::CRBMap<DWORD, CStringW> m_strings;             // +0x28
+        ATL::CRBMap<DWORD /*GMS2 int*/, CStringW> m_strings;             // +0x28
         CLockCriticalSection m_lock;                        // +0x58
         ATL::CAtlList<MS2Ptr<CCacheData> > m_files;         // +0x88 the xml files and their load stamps
 

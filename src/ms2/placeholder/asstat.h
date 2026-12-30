@@ -14,6 +14,11 @@ class ASStat : public ASObj
 public:
     explicit ASStat(int nType);
     virtual ~ASStat() = default;
+#ifdef MS2_GMS2
+    void AddTitle(int nStat, __int64 nValue);                        // 0x140551360: "stat value" as one text -> title
+    void AddHiddenText(int nStat, __int64 nValue);                   // 0x140551490: a fixed text -> hidden, the arguments are not used
+#endif  // MS2_GMS2
+
     void AddCompare(int nStat, __int64 nValue);                      // 0x1409f04f0: statName, statValue -> compare
     void AddStat(int nStat, unsigned nValue, unsigned nStrengthen, int bEssential);   // 0x1409f05d0: -> random, or essential
     void AddEssentialText(int a1, int a2);                           // 0x1409f06f0: formatted text row -> essential

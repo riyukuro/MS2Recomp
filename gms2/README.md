@@ -9,7 +9,7 @@ way, equals the code of the client byte by byte.
 | `src/ms2/` | the source, both versions; GMS2 text is inside `MS2_GMS2` guards |
 | `gms2/include/` | headers only the GMS2 compile reads: small inline bodies the GMS2 build had in its headers |
 | `gms2/map/` | which function of one client is which of the other, addresses of names, id tables, exceptions for single units |
-| `gms2/progress/` | `status.tsv`: the state of every function in the last full count; `summary.txt`: the numbers |
+| `gms2/progress/` | `status.tsv`: the state of every function in the last full count; `engine.tsv`, `objects.tsv`: the functions the other objects of the full exe give (`gms2/fullexe/engcount.py`); `summary.txt`: the numbers; its last columns say for each part how much code is there and how much is proven exact |
 | `gms2/tools/` | the compile and compare tools |
 | `gms2/fullexe/` | the build of the full exe, [described here](docs/fullexe.md); its tables are in `data/fullexe-gms2/` |
 | `gms2/docs/` | what the global client does differently: [tooltips, set items and projectiles](docs/tooltip.md); [the full exe](docs/fullexe.md) |
@@ -54,17 +54,15 @@ client, once, before the first compare or the first full exe; it stops when the 
   names of the map objects the map painters place. `gms2/map/names/` holds our lines with an address in the place of each name;
   `keynames.py` fills them in and compares the result with a SHA-256. Without them `commonstringtable.cpp`, `featuremanager.cpp`,
   `itemsocketsystemutil.cpp`, `specialability.cpp`, `skillattackdata_gms2.cpp`, `skillbegincondition_gms2.cpp`,
-  `additionaldata_gms2.cpp` and `mappainter_gms2.cpp` compile without those rows. Eleven functions of the count match only with them:
-  `CommonString::CommonString`, `CommonString::RegisterIds` and the `CAtlMap<int, CStringW>::operator[]` they use in
-  `commonstringtable.cpp`, `CFeatureTable::Init`, `CFeatureManager::Init`, `CFeatureManager::BuildIdNameMap` and two functions of the
-  map they fill in `featuremanager.cpp`, the table and the move assignment of `specialability.cpp`, and `BeginCondition::Load` of
-  `skillbegincondition_gms2.cpp`. `SkillAttackData::Load` and `SplashManualActive::Load` of `skillattackdata_gms2.cpp` need them too;
-  in this count both have the state `ref` and do not count as matched. A full exe without them ends at its start.
+  `additionaldata_gms2.cpp` and `mappainter_gms2.cpp` compile without those rows, and 25 functions of the count do not match:
+  the functions that fill or read those tables (six in `featuremanager.cpp`, four painters in `mappainter_gms2.cpp`, three each in
+  `commonstringtable.cpp`, `itemsocketsystemutil.cpp` and `skillbegincondition_gms2.cpp`, two each in `specialability.cpp`,
+  `skillattackdata_gms2.cpp` and `additionaldata_gms2.cpp`). A full exe without them ends at its start.
 
 `gmatch.py` says so when one is missing. `gms2/progress/` was counted with them, from the sources of this release.
 
-The first line of `summary.txt` has more units than a clone compiles (1,910 and 1,882). Our full count also builds the files that have
-no function to compare, found through a list of the KMS client that is not published. All of them compile.
+The first line of `summary.txt` counts the units that have a function to compare (1,785). More files are compiled: 1,890 in a clone and
+1,917 in our full count, which also builds files found through a list of the KMS client that is not published. All of them compile.
 
 The tools do not compile `src/` itself but a copy in `build-gms2/src`, in which window ids, string ids, opcodes, return types and
 option classes are converted by the tables in `gms2/map/`. Read compile errors against the copy, edit only `src/`. An inline body with

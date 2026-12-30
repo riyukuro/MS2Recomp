@@ -1,0 +1,14 @@
+# Engine units whose settings differ in the global build: unit, then what is taken away (-) and what is added (+).
+# The two memcpy switches write memcpy_s out in place, as the image does in these units.
+CoreRuntime__UtilityLibs__NiInput__NiInputKeyboard.cpp.obj	+-DEE_MS2_MEMCPY_FORCE	+-D_CRT_MEMCPY_S_INLINE=static __forceinline
+CoreRuntime__EngineLibs__NiMain__NiTextureCodec.cpp.obj	+-DEE_MS2_MEMCPY_FORCE	+-D_CRT_MEMCPY_S_INLINE=static __forceinline
+CoreRuntime__EngineLibs__NiMain__NiBinaryExtraData.cpp.obj	+-DEE_MS2_MEMCPY_FORCE	+-D_CRT_MEMCPY_S_INLINE=static __forceinline
+CoreRuntime__EngineLibs__NiMain__NiPersistentSrcTextureRendererData.cpp.obj	+-DEE_MS2_MEMCPY_FORCE	+-D_CRT_MEMCPY_S_INLINE=static __forceinline
+CoreRuntime__EngineLibs__NiMain__NiRangeLODData.cpp.obj	+-DEE_MS2_MEMCPY_FORCE	+-D_CRT_MEMCPY_S_INLINE=static __forceinline
+CoreRuntime__EngineLibs__NiSystem__NiMemStream.cpp.obj	+-DEE_MS2_MEMCPY_FORCE	+-D_CRT_MEMCPY_S_INLINE=static __forceinline
+# This unit calls the string compare helper in its maps: the switch of the Korean build which expands it is off.
+GameFramework__egf__BehaviorDescriptor.cpp.obj	--DEE_MS2_LESS_UTF8_CALL
+# the float model of the other engine units: with another one the linker does not expand the unit's functions elsewhere
+foundation__efd__win32__systemdesc_win32.obj	--fp:fast
+# the formatting library is optimised in the global image
+gb/obj/lib-fmt/fmt__format.obj	--Od	--Ob0	+/O2

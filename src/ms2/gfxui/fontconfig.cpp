@@ -8,6 +8,11 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include <stdio.h>
 
+#ifdef MS2_GMS2
+#define MS2_SF_STRING_SDK_GETDATA   // the strings of this file are read as the SDK does it, through the union
+#define MS2_SF_UPPERBIT_INLINE      // the hash sets of this file have the bit search in place
+#endif  // MS2_GMS2
+
 #include "ms2/placeholder/fontconfigparser.h"
 
 #include "ms2/scaleform/include/gfx/gfx_fontlib.h"
@@ -28,6 +33,20 @@ using Scaleform::GFx::FontLib;
 using Scaleform::GFx::MovieDef;
 using Scaleform::GFx::Translator;
 namespace Alg = Scaleform::Alg;
+
+#ifdef MS2_GMS2
+namespace Scaleform
+{
+// The font map of a config is taken over in place.
+template <> __forceinline const Ptr<GFx::FontMap>& Ptr<GFx::FontMap>::operator=(GFx::FontMap& src)
+{
+    if (pObject)
+        pObject->Release();
+    pObject = &src;
+    return *this;
+}
+}
+#endif  // MS2_GMS2
 
 // @0x1422f8c70
 ConfigParser::ConfigParser(const char* pfilename)
@@ -515,7 +534,11 @@ void FontConfigSet::AddMapping(const String& key, const String& value)
 }
 
 // @0x1422fbcf0
+#ifndef MS2_GMS2
 FontConfig::FontConfig()
+#else   // MS2_GMS2
+inline FontConfig::FontConfig()
+#endif  // !MS2_GMS2
 {
     Provider = Provider_Undefined;
     pTranslation = *new FontTranslator();

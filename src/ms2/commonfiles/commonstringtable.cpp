@@ -132,7 +132,11 @@ public:
 bool MakeLower(CStringW& str);                                          // MakeLower
 extern int DAT_143ab2914;                                                   // client build / region level (below 50: checks active)
 extern int DAT_143ab0248;                                                   // client country (0..3)
+#ifndef MS2_GMS2
 void FUN_14025a680(CStringW& src, ATL::CAtlArray<CStringW>& out, const wchar_t* pszSep);   // split into the pieces between separators
+#else   // MS2_GMS2
+#include "ms2/placeholder/splitwide_gms2.h"
+#endif  // !MS2_GMS2
 
 // The game constants table (FUN_1401d3200()): only the 0x58-byte slots read here.
 class Unk_ConstVal { char m_pad_00[0x58]; };
@@ -454,7 +458,11 @@ bool CBanTextChecker::IsAlnumName(const CStringW& str, void*)
 CStringW CBanTextChecker::GetLimitErrString(CheckerLimit& limit, unsigned nKind)
 {
     EBanErrKind eKind = static_cast<EBanErrKind>(0);
+#ifndef MS2_GMS2
     switch (nKind) {
+#else   // MS2_GMS2
+    switch (static_cast<int>(nKind)) {
+#endif  // !MS2_GMS2
     case 1: {
         eKind = static_cast<EBanErrKind>(5);
         CStringW format = CBanTextChecker::GetErrString(eKind, limit.m_errs);
@@ -1058,6 +1066,7 @@ CStringW CopyString(const CStringW& str)
 }
 
 // @0x14025a680
+#ifndef MS2_GMS2
 void FUN_14025a680(CStringW& src, ATL::CAtlArray<CStringW>& out, const wchar_t* pszSep)
 {
     int iStart = 0;
@@ -1068,6 +1077,7 @@ void FUN_14025a680(CStringW& src, ATL::CAtlArray<CStringW>& out, const wchar_t* 
         tok = src.Tokenize(pszSep, iStart);
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1402272c0
 int CBanTextChecker::LoadWords(CString strPath, TextFilterUnit* pTrie)

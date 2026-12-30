@@ -4,6 +4,12 @@
 #pragma once
 #include "ms2/commonfiles/timeutil.h"
 
+#ifdef MS2_GMS2
+// A day of the week of the "dayOfWeek" lists (1 = Sunday). The sets of days are sets of this enum in GMS2: their insert
+// is the one of the enum sets, not the one of std::set<int>.
+enum Unk_WeekDay { Unk_WeekDay_First = 1, Unk_WeekDay_Last = 7 };
+#endif  // MS2_GMS2
+
 // Start / end second of the day (two Unk_DayTime).
 struct Unk_DayTimeRange {
     typedef Unk_DayTime ValueType;      // not exe code: the token type of the "a,b" reader

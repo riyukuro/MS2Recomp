@@ -149,6 +149,7 @@ MS2_CHECK_SIZE(TradeSlot, 0xa8);
 MS2_CHECK_OFFSET(TradeSlot, m_spItem, 0x90);
 MS2_CHECK_OFFSET(TradeSlot, m_bMine, 0xa0);
 
+#ifndef MS2_GMS2
 // 0x98 bytes. vftable 0x142f87ef0 (17 slots, ??_G 0x14185ee20 sized delete 0x98), UIItemEventListener @+0x88 0x142f87f80.
 class TradeSlotBag : public DragSlotBag, public UIItemEventListener
 {
@@ -175,3 +176,4 @@ public:
 };
 MS2_CHECK_SIZE(TradeSlotBag, 0x98);
 MS2_CHECK_OFFSET(TradeSlotBag, m_bMine, 0x90);
+#endif  // !MS2_GMS2

@@ -47,26 +47,26 @@ private:
     T* m_p;
 };
 
-template <class T> Unk_PetGroupPtr<T>::Unk_PetGroupPtr() { m_p = 0; }
-template <class T> Unk_PetGroupPtr<T>::Unk_PetGroupPtr(int) { m_p = 0; }
-template <class T> Unk_PetGroupPtr<T>::Unk_PetGroupPtr(T* p) { m_p = p; AddRef(); }
-template <class T> Unk_PetGroupPtr<T>::Unk_PetGroupPtr(const Unk_PetGroupPtr& o) { m_p = o.m_p; AddRef(); }
-template <class T> Unk_PetGroupPtr<T>::~Unk_PetGroupPtr() { Release(); }
-template <class T> Unk_PetGroupPtr<T>& Unk_PetGroupPtr<T>::operator=(const Unk_PetGroupPtr& o)
+template <class T> Unk_PetGroupPtr /*GMS2 inline Unk_PetGroupPtr*/<T>::Unk_PetGroupPtr() { m_p = 0; }
+template <class T> Unk_PetGroupPtr /*GMS2 inline Unk_PetGroupPtr*/<T>::Unk_PetGroupPtr(int) { m_p = 0; }
+template <class T> Unk_PetGroupPtr /*GMS2 inline Unk_PetGroupPtr*/<T>::Unk_PetGroupPtr(T* p) { m_p = p; AddRef(); }
+template <class T> Unk_PetGroupPtr /*GMS2 inline Unk_PetGroupPtr*/<T>::Unk_PetGroupPtr(const Unk_PetGroupPtr& o) { m_p = o.m_p; AddRef(); }
+template <class T> Unk_PetGroupPtr /*GMS2 inline Unk_PetGroupPtr*/<T>::~Unk_PetGroupPtr() { Release(); }
+template <class T> Unk_PetGroupPtr /*GMS2 inline Unk_PetGroupPtr*/<T>& Unk_PetGroupPtr<T>::operator=(const Unk_PetGroupPtr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> T* Unk_PetGroupPtr<T>::get() const { return m_p; }
-template <class T> T* Unk_PetGroupPtr<T>::operator->() const { return m_p; }
-template <class T> bool Unk_PetGroupPtr<T>::operator==(T* p) const { return m_p == p; }
-template <class T> void Unk_PetGroupPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void Unk_PetGroupPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-template <class T> void Unk_PetGroupPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
-template <class T> void Unk_PetGroupPtr<T>::AddRefImpl(void*) const { Ref(m_p); }
-template <class T> void Unk_PetGroupPtr<T>::ReleaseImpl(void*)
+template <class T> T /*GMS2 inline T*/* Unk_PetGroupPtr<T>::get() const { return m_p; }
+template <class T> T /*GMS2 inline T*/* Unk_PetGroupPtr<T>::operator->() const { return m_p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_PetGroupPtr<T>::operator==(T* p) const { return m_p == p; }
+template <class T> void /*GMS2 inline void*/ Unk_PetGroupPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ Unk_PetGroupPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <class T> void /*GMS2 inline void*/ Unk_PetGroupPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
+template <class T> void /*GMS2 inline void*/ Unk_PetGroupPtr<T>::AddRefImpl(void*) const { Ref(m_p); }
+template <class T> void /*GMS2 inline void*/ Unk_PetGroupPtr<T>::ReleaseImpl(void*)
 {
     if (CPtred::ReleasePtred(m_p) == 0) { Ref(m_p); CPtred::DeletePtred(m_p); }
 }

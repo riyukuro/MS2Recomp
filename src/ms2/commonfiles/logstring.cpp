@@ -25,17 +25,7 @@
 
 #ifdef MS2_GMS2
 // The image has the buffer of the narrow text conversion expanded in ReadLogPathFromSettings.
-namespace ATL
-{
-template <>
-__forceinline void AtlConvAllocMemory<char>(char** ppText, int nLength, char* pFixed, int nFixed)
-{
-    ATLENSURE_THROW(nLength >= 0, E_INVALIDARG);
-    *ppText = nLength > nFixed ? static_cast<char*>(calloc(nLength, 1)) : pFixed;
-    if (*ppText == NULL)
-        AtlThrow(E_OUTOFMEMORY);
-}
-}
+// MS2_GMS2_LIB forceinline ATL::AtlConvAllocMemory<char>
 
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);
 
@@ -66,6 +56,18 @@ private:
     int m_result;
 };
 MS2_CHECK_SIZE(Unk_140659080,0x30);
+
+#ifdef MS2_GMS2
+// the thread runs: wake the starter and wait until it has read the result
+__forceinline void Unk_140659080::FUN_1401d42d0()
+{
+    HANDLE hResume = m_wait;
+    m_result = 0;
+    SetEvent(m_ready);
+    WaitForSingleObject(hResume, INFINITE);
+    CloseHandle(hResume);
+}
+#endif  // MS2_GMS2
 class TiXmlElement;
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
@@ -145,8 +147,12 @@ void CLogString::SignalWork()
 }
 MS2_REPLACE_METHOD(0x140652c40, CLogString, SignalWork, 96, 0xE55A0BF7);
 
+
+#ifdef MS2_GMS2
+// @gms 0x1403c09e0 ?vfunc_1@CLogString@@UEAAHPEAXAEAVUnk_140659080@@@Z
+#endif  // MS2_GMS2
 // @0x140652cd0
-unsigned int CLogString::vfunc_1(void*,Unk_140659080& start)
+unsigned /*GMS2 signed*/ int CLogString::vfunc_1(void*,Unk_140659080& start)
 {
     if(m_Handles[0]==0) { start.Fail(E_FAIL); return -1; }
     start.FUN_1401d42d0();

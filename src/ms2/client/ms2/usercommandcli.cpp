@@ -112,6 +112,10 @@ static Unk_1402a9d70 s_table(17,.75f,.25f,2.25f,10);
 static CString s_job="jobCode";
 static CString s_sort="sortValue";
 static CString s_tab="tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 static CString s_sort7b[]={"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
 static CString s_skillb="skill";
 static CString s_stunb="stun";
@@ -155,6 +159,7 @@ class CTriggerService { public: void QueueCameraSteps(const ATL::CAtlArray<int>&
 #ifdef MS2_GMS2
 // MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
 // MS2_GMS2_LIB noinline ATL::CAtlArray<CString>::SetCount
+// MS2_GMS2_LIB forceinline std::vector<unsigned long, std::allocator<unsigned long> >::_Change_array/3
 #endif  // MS2_GMS2
 #include <efd/SmartPointer.h>
 class WorldService   // C3: member view for the former free stand-ins
@@ -639,6 +644,12 @@ extern bool DAT_143ae9750;
 #include "ms2/client/ms2/uiservice.h"  // C3: CUIService::OpenDialog
 #include "ms2/placeholder/wcformat.h"  // C3: FUN_14028dfa0 wrappers
 #include "ms2/commonfiles/questdatatable.h"  // C3: GetQuestIdsByChapter
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cmycharacter.h"
+#include "ms2/placeholder/iclientplatform.h"
+CMyCharacter* GetMyCharacter();
+#endif  // MS2_GMS2
 class CItemData;   // C3: MS2Ptr<CItemData>::operator->
 class UICutSceneCinematic : public UIObject {public:
     void SetCinematicKeyMode(bool);   // C3: was free SetCinematicKeyMode
@@ -1254,14 +1265,14 @@ int CUserCommandCli::EnableFeature(ItemFunctionArgs& args)
 {
     CStringW strName = args.FUN_1408d21c0(0, L"");
     bool bOn = args.FUN_1408d2140(1, true);
-    if (!((CFeatureManager*)(void*)FUN_140166410())->SetFeatureEnabled(strName, bOn))
+    if (((CFeatureManager*)(void*)FUN_140166410())->SetFeatureEnabled(strName, bOn))
     {
-        FUN_1412751b0(StringFormat(L"NotFound Feature"), 0xe);
-        return 1;
+        FUN_1412751b0(StringFormat(L"Success EnableFeature"), 0xe);
+        int nFeature = ((CFeatureManager*)(void*)FUN_140166410())->GetFeatureIdByName(strName);
+        ((NotifySystem*)FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyChangeEnableFeature(nFeature, bOn)));
     }
-    FUN_1412751b0(StringFormat(L"Success EnableFeature"), 0xe);
-    int nFeature = ((CFeatureManager*)(void*)FUN_140166410())->GetFeatureIdByName(strName);
-    ((NotifySystem*)FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyChangeEnableFeature(nFeature, bOn)));
+    else
+        FUN_1412751b0(StringFormat(L"NotFound Feature"), 0xe);
     return 1;
 }
 #endif  // !MS2_GMS2
@@ -1698,11 +1709,34 @@ int CUserCommandCli::ClubCommand(ItemFunctionArgs& args) {
     return 1;
 }
 // @0x141369b70
+#ifndef MS2_GMS2
 int CUserCommandCli::EnterDungeonVoiceChat(ItemFunctionArgs&) { return 1; }
+#else   // MS2_GMS2
+int CUserCommandCli::EnterDungeonVoiceChat(ItemFunctionArgs& args) {
+    int nStage=args.FUN_1408d1f60(0,0);
+    GetMyCharacter()->gms2_SetStage28(nStage);
+    GetClientPlatform()->OnDungeonStart();
+    return 1;
+}
+#endif  // !MS2_GMS2
 // @0x141369b90
+#ifndef MS2_GMS2
 int CUserCommandCli::LeaveDungeonVoiceChat(ItemFunctionArgs&) { return 1; }
+#else   // MS2_GMS2
+int CUserCommandCli::LeaveDungeonVoiceChat(ItemFunctionArgs&) {
+    GetClientPlatform()->OnDungeonEnd();
+    return 1;
+}
+#endif  // !MS2_GMS2
 // @0x141369bb0
+#ifndef MS2_GMS2
 int CUserCommandCli::ShowDungeonVoiceChatUi(ItemFunctionArgs&) { return 1; }
+#else   // MS2_GMS2
+int CUserCommandCli::ShowDungeonVoiceChatUi(ItemFunctionArgs& args) {
+    GetClientPlatform()->OnShowDungeonVoiceUi(args.FUN_1408d2140(0,false));
+    return 1;
+}
+#endif  // !MS2_GMS2
 // @0x141369bd0
 int CUserCommandCli::TraceQuest(ItemFunctionArgs&) {
     CStringW text;

@@ -4,6 +4,14 @@
 // MS2-RANGE: 0x140ea44b0-0x140ea60c0 .text$mn
 // MS2-RANGE: 0x1400dbc00-0x1400dbd70 .text$di
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\uileveluppackagedialog.cpp"
+
+#ifdef MS2_GMS2
+#include <afx.h>
+#include <atlcoll.h>
+// MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<CString>::RelocateElements
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::Add/1
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "uileveluppackagedialog.h"
 #include "ms2/placeholder/header_statics_a.h"
@@ -238,7 +246,7 @@ void UILevelUpPackageDialog::FUN_140ea4d00()
 void UILevelUpPackageDialog::FUN_140ea4f10(unsigned short nLevel)
 {
     m_1a8.FUN_140d43990();
-    unsigned nItemId = GetRewardItemId(nLevel);
+    unsigned nItemId = GetRewardItemId(nLevel); /*GMS2 {*/
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
     if (spItem.get() != 0) {
         unsigned nArgs = spItem->function.parameter.GetArgCount();
@@ -261,7 +269,7 @@ void UILevelUpPackageDialog::FUN_140ea4f10(unsigned short nLevel)
         obj.SetIntMember("count", 0);
         obj.FUN_1409c0e60("text", L"");
         m_30->Invoke("setRewardSlot", obj);
-    }
+    } /*GMS2 }*/
 }
 
 // @0x140ea52d0

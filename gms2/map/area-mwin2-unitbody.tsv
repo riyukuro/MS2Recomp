@@ -1,0 +1,57 @@
+#unit	kms	file	flags	symbol: bodies the image expands in these units (windows m to z)
+uiugccubebilldialog.cpp	140c16160	ms2/client/ms2/uifamepointboarddialog.cpp		?FUN_140c16160@AScript@@QEAAXPEBDVASArray@@@Z
+uiworldmapdialog.cpp	140c16160	ms2/client/ms2/uifamepointboarddialog.cpp		?FUN_140c16160@AScript@@QEAAXPEBDVASArray@@@Z
+uitimergaugedialog.cpp	140bc6e60	ms2/client/ms2/uicashattenddialog.cpp	#define MS2_ASCRIPT_INL_ASSERT(line, expression) ((void)0)	??$FUN_140bc6e60@VASGaugeControl@@@Unk_CadScript@@QEAA?AV?$MS2Ptr@VASGaugeControl@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV1@@Z
+uimessageboxdata.cpp	141a01800	ms2/unnamed/unit_141a00db0.cpp		?SetButtonPreset@CMsgBoxData@@QEAAXH@Z
+unit_141a00db0.cpp	141a06ff0	ms2/client/ms2/uimessageboxdata.cpp	extern CString s_strDialogOpen; | extern CString s_strSystemNoticeConfirm; | extern CString s_strSystemNoticeError;	?GetSoundName@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
+uiplayinstrumentdialog.cpp	140be2480	ms2/client/ms2/uiclosetdialog.cpp	#define MS2_ASCRIPT_INL_ASSERT(line, expression) ((void)0)	??$FUN_140be2480@VASButtonBar@@@AScript@@QEAA?AV?$MS2Ptr@VASButtonBar@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV1@@Z
+uiweddinghallreservationpageconfirm.cpp	140fe2d20	ms2/client/ms2/uiweddinghallreservationpagechange.cpp	struct Unk_ReservationDialogView : UIDialog { int m_nSelectedHallId; };	?FUN_140fe2d20@@YAHPEAVUIDialog@@@Z
+unit_141a00db0.cpp	141a064e0	ms2/client/ms2/uimessageboxdata.cpp		??0CMsgBoxDataItem@@QEAA@XZ
+uiscenelogo.cpp	141215220	ms2/client/ms2/filepreload_1.cpp	#include <process.h> | #include "ms2/placeholder/cthread_startup.h" | unsigned __stdcall PreloadThreadEntry(void* context);	?Start@CThread@@QEAAHPEAXHHIPEAU_SECURITY_ATTRIBUTES@@@Z
+uiweddinginvitationdialog.cpp	140a7b2b0	ms2/client/ms2/mouseinteract.cpp	class Unk_MiUiMgr;	?FindTalkCinematic@@YAPEAVUITalkCinematic@@H@Z
+uimyinfodialog.cpp	140c25130	ms2/client/ms2/uihighlightgamemenu.cpp	class Unk_HlPc { public: char m_pad_00[0x26b8]; MS2Ptr<CStatPointManager> m_statRef; };	?GetStatPointManager@MyPC@@QEAA?AV?$MS2Ptr@VCStatPointManager@@@@XZ
+asdata.cpp	1409a23d0	ms2/client/ms2/animationmanager.cpp	extern int DAT_1439f4840; | CStringW XmlWide(const char* psz);	?FUN_1409a23d0@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEBDH@Z
+uiupperhuddialog.cpp	1406c4340	ms2/unnamed/unit_1406c3700_fieldrgbcolor.cpp		??0Unk_Vec3f@@QEAA@MMM@Z
+uiupperhuddialog.cpp	141207f70	ms2/client/ms2/equipmodel.cpp	struct Unk_AttachDummy { char m_pad_00[0x50]; char m_aRotate[0x24]; NiPoint3 m_kTranslate; char m_pad_80[0xb8]; void* m_pFollow; void* m_hold[2]; int m_nMode; int m_nFlag; NiPoint3 m_kBasePos; char m_aBaseRotate[0x24]; };	?SetBaseRotate@WeaponAttachTransformNode@@QEAAXAEBVNiMatrix3@@@Z
+uiupperhuddialog.cpp	141207fd0	ms2/client/ms2/equipmodel.cpp		?SetBasePosition@WeaponAttachTransformNode@@QEAAXAEBVNiPoint3@@@Z
+uirealestatesell.cpp	1410865e0	ms2/client/ms2/clonecube.cpp	#include <NiBooleanExtraData.h>	?FUN_1410865e0@@YAXPEAVNiObjectNET@@AEBVNiFixedString@@_N@Z
+astooltip.cpp	1407e9a80	ms2/commonfiles/skilldata_gms2.cpp		?GetRangeType@SkillData@@QEAA?AW4SkillRangeType@@XZ
+uishopdialog.cpp	140e70220	ms2/client/ms2/uipaybackdialog.cpp		??0ASMeratMarketBuyBillData@@QEAA@XZ
+skillsystem_gms2.cpp	141765cf0	ms2/client/ms2/skillslot.cpp		?SetShowError@CSkillSystem@@QEAAHH@Z
+ribboneffectparam.cpp	140a0adf0	ms2/client/ms2/beameffect.cpp	#include <d3dx9math.h>	?FUN_140a0adf0@@YA?AVPoint3@efd@@AEBV12@000M@Z
+ms2shadowclickgenerator.cpp	1409943d0	ms2/client/ms2/alphacomponent.cpp		?FUN_1409943d0@@YA_NPEAVNiAVObject@@@Z
+raindroponcubeemitter.cpp	1410b27c0	ms2/client/ms2/cubemapinformationservice_1.cpp	#include <efd/ServiceManager.h> | class Unk_ServiceManager* GetServiceManager();	?GetCubeMapService@@YAPEAVCubeMapInformationService@@XZ
+gfxmoviepostdisplay.cpp	140b62350	ms2/client/ms2/gfxmoviedamage.cpp		?CreateMovieClipLoader@@YA?AV?$MS2Ptr@VASMovieClipLoader@@@@HAEBVValue@GFx@Scaleform@@@Z
+gfxmoviepostdisplay.cpp	140b62400	ms2/client/ms2/gfxmoviedamage.cpp		?CreateStage@@YA?AV?$MS2Ptr@VASStage@@@@HAEBVValue@GFx@Scaleform@@@Z
+sfr_d3d9_01e.cpp	1426bf130	ms2/scaleform/render/sfr_render_06g.cpp	visible	??0MatrixState@Render@Scaleform@@QEAA@XZ
+sfr_as3_19.cpp	142521f00	ms2/scaleform/as3/sfr_as3_18.cpp	visible	?ReleaseInternal@Value@AS3@GFx@Scaleform@@AEAAXXZ
+sfr_as3_19.cpp	14251cd30	ms2/scaleform/as3/sfr_as3_18.cpp	visible	?PopOpValue@State@TR@AS3@GFx@Scaleform@@QEAA?AVValue@345@XZ
+sfr_as3_19.cpp	14250a060	ms2/scaleform/as3/sfr_as3_18.cpp	visible | declared	?FUN_14250a060@AS3@GFx@Scaleform@@YAAEAVTraits@InstanceTraits@123@AEAVVM@123@AEBVValue@123@@Z
+sfr_as3_19.cpp	142416fb0	ms2/scaleform/as3/sfr_as3_04.cpp	visible	?GetSlotInfo@Slots@AS3@GFx@Scaleform@@QEBAAEBVSlotInfo@234@VAbsoluteIndex@234@@Z
+sfr_as3_17.cpp	142521f00	ms2/scaleform/as3/sfr_as3_18.cpp	visible	?ReleaseInternal@Value@AS3@GFx@Scaleform@@AEAAXXZ
+sfr_as3_17d.cpp	142521f00	ms2/scaleform/as3/sfr_as3_18.cpp	visible	?ReleaseInternal@Value@AS3@GFx@Scaleform@@AEAAXXZ
+sfr_as3_17.cpp	14250ffc0	ms2/scaleform/as3/sfr_as3_18.cpp	visible	?GetValueTraits@VM@AS3@GFx@Scaleform@@QEBAAEBVTraits@234@AEBVValue@234@@Z
+sfr_as3_19.cpp	14250ffc0	ms2/scaleform/as3/sfr_as3_18.cpp	visible	?GetValueTraits@VM@AS3@GFx@Scaleform@@QEBAAEBVTraits@234@AEBVValue@234@@Z
+sfr_as3_19.cpp	142508bd0	ms2/scaleform/as3/sfr_as3_17.cpp	visible	?GetDefaultValueUnsafe@Object@AS3@GFx@Scaleform@@QEAAXAEAVValue@234@W4Hint@5234@@Z
+sfr_as3_19.cpp	142514470	ms2/scaleform/as3/sfr_as3_18.cpp	visible	?IsNumberType@Tracer@AS3@GFx@Scaleform@@QEBA_NAEBVValue@234@@Z
+sfr_as3_19.cpp	142514c30	ms2/scaleform/as3/sfr_as3_18.cpp	visible	?IsSIntType@Tracer@AS3@GFx@Scaleform@@QEBA_NAEBVValue@234@@Z
+sfr_as3_17.cpp	14252b5a0	ms2/scaleform/as2/sfr_as2_01p.cpp	visible	?SetupRegisters@CallFrame@AS3@GFx@Scaleform@@QEAAXAEBVMethodInfo@Abc@234@AEBVValue@234@IPEBV7234@@Z
+sfr_as3_17.cpp	1424dde10	ms2/scaleform/as3/sfr_as3_16.cpp	visible	??1CallFrame@AS3@GFx@Scaleform@@QEAA@XZ
+sfr_as3_17.cpp	1424d6900	ms2/scaleform/as3/sfr_as3_15.cpp	visible	??0CallFrame@AS3@GFx@Scaleform@@QEAA@AEBV0123@@Z
+sfr_as3_19.cpp	14252b5a0	ms2/scaleform/as2/sfr_as2_01p.cpp	visible	?SetupRegisters@CallFrame@AS3@GFx@Scaleform@@QEAAXAEBVMethodInfo@Abc@234@AEBVValue@234@IPEBV7234@@Z
+sfr_as3_19.cpp	1424dde10	ms2/scaleform/as3/sfr_as3_16.cpp	visible	??1CallFrame@AS3@GFx@Scaleform@@QEAA@XZ
+sfr_as3_19.cpp	1424d6900	ms2/scaleform/as3/sfr_as3_15.cpp	visible	??0CallFrame@AS3@GFx@Scaleform@@QEAA@AEBV0123@@Z
+sfr_as3_19.cpp	14250b240	ms2/scaleform/as3/sfr_as3_18.cpp	visible	?GetInternedString@VMAbcFile@AS3@GFx@Scaleform@@QEAA?AVASString@34@_K@Z
+sfr_as3_20.cpp	1424d7690	ms2/scaleform/as3/sfr_as3_15.cpp	visible	??0Error@VM@AS3@GFx@Scaleform@@QEAA@W4ErrorID@1234@AEAV1234@PEBD2@Z
+sfr_as3_20.cpp	1424d7850	ms2/scaleform/as3/sfr_as3_15.cpp	visible	??0Error@VM@AS3@GFx@Scaleform@@QEAA@W4ErrorID@1234@AEAV1234@PEBD@Z
+sfr_as3_20.cpp	1424f0d30	ms2/scaleform/as3/sfr_as3_17.cpp	visible	?Convert2Int32@Value@AS3@GFx@Scaleform@@QEBA?AVCheckResult@234@AEAJ@Z
+sfr_as3_20.cpp	1424f1a30	ms2/scaleform/as3/sfr_as3_17.cpp	visible	?Convert2UInt32@Value@AS3@GFx@Scaleform@@QEBA?AVCheckResult@234@AEAK@Z
+sfr_as3_20.cpp	142560f90	ms2/scaleform/as3/sfr_as3_21.cpp	visible	?MakeInstanceS@Vector_double@fl_vec@InstanceTraits@AS3@GFx@Scaleform@@QEAA?AV?$Pickable@VVector_double@fl_vec@Instances@AS3@GFx@Scaleform@@@6@AEAV123456@@Z
+sfr_as3_20.cpp	142561170	ms2/scaleform/as3/sfr_as3_21.cpp	visible	?MakeInstanceS@Vector_uint@fl_vec@InstanceTraits@AS3@GFx@Scaleform@@QEAA?AV?$Pickable@VVector_uint@fl_vec@Instances@AS3@GFx@Scaleform@@@6@AEAV123456@@Z
+sfr_as3_20.cpp	142561030	ms2/scaleform/as3/sfr_as3_21.cpp	visible	?MakeInstanceS@Vector_int@fl_vec@InstanceTraits@AS3@GFx@Scaleform@@QEAA?AV?$Pickable@VVector_int@fl_vec@Instances@AS3@GFx@Scaleform@@@6@AEAV123456@@Z
+sfr_as3_19.cpp	1424efd80	ms2/scaleform/as3/sfr_as3_17.cpp	visible	?ClearScopeStack@CallFrame@AS3@GFx@Scaleform@@QEAAXXZ
+sfr_as3_16z.cpp	1424e6670	ms2/scaleform/as3/sfr_as3_16.cpp	visible	?Add@Slots@AS3@GFx@Scaleform@@IEAA?AVAbsoluteIndex@234@AEBVASString@34@AEBVSlotInfo@234@@Z
+sfr_as3_16z.cpp	1424def30	ms2/scaleform/as3/sfr_as3_16.cpp	visible	??1SlotInfo@AS3@GFx@Scaleform@@QEAA@XZ
+sfr_as3_16z.cpp	142502c30	ms2/scaleform/as3/sfr_as3_17.cpp	visible	?FindSlotValues@Slots@AS3@GFx@Scaleform@@QEBAPEBKAEBVASString@34@@Z
+sfr_as3_16z.cpp	142502b20	ms2/scaleform/as3/sfr_as3_17.cpp	visible	?FindSlotInfoIndex@Slots@AS3@GFx@Scaleform@@IEBA?AVAbsoluteIndex@234@AEBVASString@34@AEBVNamespace@Instances@234@@Z
+sfr_as3_17.cpp	1424d29d0	ms2/scaleform/as3/sfr_as3_15.cpp	visible | marker	??$add@PEAVGASRefCountBase@AS3@GFx@Scaleform@@@?$HashSetBase@V?$SPtr@VGASRefCountBase@AS3@GFx@Scaleform@@@AS3@GFx@Scaleform@@V?$FixedSizeHash@V?$SPtr@VGASRefCountBase@AS3@GFx@Scaleform@@@AS3@GFx@Scaleform@@@4@V54@U?$AllocatorLH@V?$SPtr@VGASRefCountBase@AS3@GFx@Scaleform@@@AS3@GFx@Scaleform@@$01@4@V?$HashsetCachedEntry@V?$SPtr@VGASRefCountBase@AS3@GFx@Scaleform@@@AS3@GFx@Scaleform@@V?$FixedSizeHash@V?$SPtr@VGASRefCountBase@AS3@GFx@Scaleform@@@AS3@GFx@Scaleform@@@4@@4@@Scaleform@@AEAAXPEAXAEBQEAVGASRefCountBase@AS3@GFx@1@_K@Z

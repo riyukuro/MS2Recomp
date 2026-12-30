@@ -12,6 +12,7 @@
 TerrainExportScheduler::TerrainExportScheduler() { m_cur = 0x7fffffff; }
 
 // @0x14183e2c0
+#ifndef MS2_GMS2
 void TerrainExportScheduler::FUN_14183e2c0(unsigned char select)
 {
     WorldService::GetInstance()->AddCallback((IWorldServiceCallback*)this);
@@ -35,6 +36,30 @@ void TerrainExportScheduler::FUN_14183e2c0(unsigned char select)
     unsigned* p = &m_maps[m_cur];
     WorldService::GetInstance()->LoadMap(*p, 1, 0);
 }
+#else   // MS2_GMS2
+extern void FindFiles(CString strExt, CString strDir, ATL::CAtlArray<CString>& arrFiles, CString strPrefix);
+CString FUN_14028d3c0(CString strPath);  // the file name of a path
+
+// The global client walks every map file on disk, not only the maps of the field table.
+void TerrainExportScheduler::FUN_14183e2c0(unsigned char select)
+{
+    WorldService::GetInstance()->AddCallback((IWorldServiceCallback*)this);
+    m_maps.RemoveAll();
+    m_cur = 0;
+    ATL::CAtlArray<CString> files;
+    FindFiles(".xml", "./Data/Xml/Map", files, "");
+    int curId = WorldService::GetInstance()->GetFieldId();
+    for (size_t i = 0; i < files.GetCount(); i++)
+    {
+        CString strName = FUN_14028d3c0(files[i]);
+        unsigned int id = atoi(strName);
+        m_maps.Add(id);
+        if (select && curId == id)
+            m_cur = i;
+    }
+    WorldService::GetInstance()->LoadMap(m_maps[m_cur], 1, 0);
+}
+#endif  // !MS2_GMS2
 
 MS2_REPLACE_METHOD(0x14183E2C0, TerrainExportScheduler, FUN_14183e2c0, 383, 0xBF38375E);
 

@@ -53,7 +53,7 @@ template<> void MS2Ptr<CClubCli>::AddRef() const
     if (m_p)
         AddRefImpl(static_cast<CPtred*>(static_cast<CClubCli*>(0)));
 }
-template<> MS2Ptr<CClubCli>::MS2Ptr(CClubCli* p)
+template<> MS2Ptr<CClubCli>::MS2Ptr(CClubCli* p /*GMS2 p, int bAddRef*/)
 {
     m_p = static_cast<CClubCli*>(static_cast<CPtred*>(p));
     AddRef();
@@ -149,8 +149,11 @@ void FUN_140b18700(int nKind, int nCode);
 // The global client copies the callback of a message box in place.
 template <>
 __forceinline Delegate<bool(int, const CMsgBoxData&)>::Delegate(const Delegate& o)
-    : m_pImpl(o.m_pImpl != 0 ? o.m_pImpl->vfunc_1() : 0)
 {
+    if (o.m_pImpl == 0)
+        m_pImpl = 0;
+    else
+        m_pImpl = o.m_pImpl->vfunc_1();
 }
 #endif  // MS2_GMS2
 
@@ -693,7 +696,7 @@ CStringW CClubClientManager::GetClubName(__int64 nClubId)
 // @0x140b15210
 int CClubClientManager::HasClub(__int64 nClubId)
 {
-    if (GetClub(nClubId) == 0)
+    if (GetClub /*GMS2 GetClubHere*/(nClubId) == 0)
         return 0;
     return 1;
 }
@@ -1227,22 +1230,11 @@ void CClubClientManager::FUN_140b17600(CInPacket& packet)
         return;
 }
 
-#ifdef MS2_GMS2
-// A club pointer that is released in place: the dispatcher calls the release for the other handlers.
-class Unk_ClubHeld : public CClubCli {};
-template <> __forceinline MS2Ptr<Unk_ClubHeld>::~MS2Ptr() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-typedef MS2Ptr<Unk_ClubHeld> (CClubClientManager::*Unk_GetHeldClubFn)(__int64);
-#endif  // MS2_GMS2
-
 // @0x140b176e0
 void CClubClientManager::FUN_140b176e0(CInPacket& packet)
 {
     __int64 nClubId = packet.ReadInt64();
-#ifndef MS2_GMS2
     MS2Ptr<CClubCli> spClub = GetClub(nClubId);
-#else   // MS2_GMS2
-    MS2Ptr<Unk_ClubHeld>&& spClub = (this->*reinterpret_cast<Unk_GetHeldClubFn>(&CClubClientManager::GetClub))(nClubId);
-#endif  // !MS2_GMS2
     if (spClub == 0)
         return;
     spClub->FUN_140b12ad0(packet);
@@ -1274,11 +1266,7 @@ void CClubClientManager::FUN_140b17780(CInPacket& packet)
 void CClubClientManager::FUN_140b17a60(CInPacket& packet)
 {
     __int64 nClubId = packet.ReadInt64();
-#ifndef MS2_GMS2
     MS2Ptr<CClubCli> spClub = GetClub(nClubId);
-#else   // MS2_GMS2
-    MS2Ptr<Unk_ClubHeld>&& spClub = (this->*reinterpret_cast<Unk_GetHeldClubFn>(&CClubClientManager::GetClub))(nClubId);
-#endif  // !MS2_GMS2
     if (spClub == 0)
         return;
     spClub->FUN_140b12d70(packet);

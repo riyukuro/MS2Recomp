@@ -458,8 +458,6 @@ gfxmovie.cpp	MS2_GMS2_SKIP_AScript__GetValue	1	the image calls it in this unit
 nigfxlocalizemanager.cpp	MS2_GMS2_SKIP_CLogString__FUN_1406530d0	1	the image calls it in this unit
 nigfxlocalizemanager.cpp	MS2_GMS2_SKIP_Unk_AdditionalLog	1	the image calls it in this unit
 regionskillobject.cpp	MS2_GMS2_SKIP_SkillData__GetLevelData	1	the image calls it in this unit
-uilapenshardsystemdialog.cpp	MS2_GMS2_SKIP_AScript__FUN_1409b4560	1	the image calls it in this unit
-uilapenshardsystemdialog.cpp	MS2_GMS2_SKIP_AScript__SetStringMember	1	the image calls it in this unit
 weddingrewarditem.cpp	MS2_GMS2_SKIP_CLogString__FUN_1406535b0	1	the image calls it in this unit
 worldmapmanager.cpp	MS2_GMS2_SKIP_FUN_14028dfa0	1	the image calls it in this unit
 unit_1401f9eb0_packetpayloadserializers.cpp	MS2_GMS2_SKIP_CItem__SetItemUid	1	the image calls it in this unit
@@ -534,7 +532,6 @@ uifishingfloatdialog.cpp	MS2_GMS2_SKIP_NoticeMessage__ctor	1	the image calls it 
 uihomeoptiondialog.cpp	MS2_GMS2_SKIP_ASData__ctor	1	the image calls it in this unit
 uiitemenchanttransformdialog.cpp	MS2_GMS2_SKIP_ASData__ctor	1	the image calls it in this unit
 uiitemgachaboxdialog.cpp	MS2_GMS2_SKIP_ItemEntity__ctor	1	the image calls it in this unit
-uilapenshardsystemdialog.cpp	MS2_GMS2_SKIP_AScript__ctorcopy	1	the image calls it in this unit
 uimassiveevent.cpp	MS2_GMS2_SKIP_ASData__ctor	1	the image calls it in this unit
 uimeratmarketdialog.cpp	MS2_GMS2_SKIP_ASData__ctor	1	the image calls it in this unit
 uimeratmarketdialog.cpp	MS2_GMS2_SKIP_AScript__ctor	1	the image calls it in this unit
@@ -556,3 +553,35 @@ dropitem.cpp	MS2_GMS2_SKIP_PropertyCacheMap__op_index	1	the image has the operat
 clonepc.cpp	MS2_GMS2_SKIP_PropertyCacheMap__op_index	1	the image has the operator expanded in this unit
 proxyobject.cpp	MS2_GMS2_SKIP_PropertyCacheMap__op_index	1	the image has the operator expanded in this unit
 reactor.cpp	MS2_GMS2_SKIP_PropertyCacheMap__op_index	1	the image has the operator expanded in this unit
+uibottomcenteralignmanager.cpp	MS2_GMS2_SKIP_CUIService__FindObject	1	the image calls it in this unit
+uicommunitypopup.cpp	MS2_GMS2_SKIP_CUIService__FindObject	1	the image calls it in this unit
+uialignwidget.cpp	MS2_GMS2_SKIP_UISwfEntity__FUN_1422dc430	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_ASArray__PushValue	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_ASData__SetArgsIfAny	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_ASData__ctor	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_ASData__AddInt	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_TMarketBillDataParam__ctor	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_ASTooltip__ctor	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_AScript__FUN_1422bb890	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_AScript__GetValue	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_AScript__FUN_1422bb8f0	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_AScript__ctor	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_AScript__dtor	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_CMsgBoxData__SetCallback	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_FUN_1422bcea0	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_ParseUInt	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_UIDialog__FUN_141924630	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_UISwfEntity__FUN_1422dc430	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	the image calls it in this unit
+uihpbar.cpp	MS2_GMS2_SKIP_PCBase__GetStateMgr	1	the image calls it in this unit
+uiblueprintmarketdialog.cpp	MS2_GMS2_SKIP_FUN_1422bccb0	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_AScript__SetStringMember	1	the image calls it in this unit
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_AScript__SetWStringMember	1	the image calls it in this unit
+uidungeonhelper.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	its body holds a second use of the Value assignment, which the image expands here
+uihighlightgamemenu.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	its body holds a second use of the Value assignment, which the image expands here
+uidungeonsearchselectdialog.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	its body holds a second use of the Value assignment, which the image expands here
+uidteventdialog.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	its body holds a second use of the Value assignment, which the image expands here
+uiblackmarketdialog.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	its body holds a second use of the Value assignment, which the image expands here
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	its body holds a second use of the Value assignment, which the image expands here
+uidungeonrewarddialog.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	its body holds a second use of the Value assignment, which the image expands here
+uisystemshopdialog.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	its body holds a second use of the Value assignment, which the image expands here

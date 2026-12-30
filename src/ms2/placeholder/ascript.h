@@ -37,7 +37,7 @@ public:
     // `MS2Ptr<T> p(Unk_BmNewTag(0))`: m_p = NULL, then a fresh pooled T (explicit specializations only, e.g.
     // worldmapmanager.cpp: 0x141bacbb0 for T = UIWorldMap::MapTile)
     explicit MS2Ptr(const Unk_BmNewTag& tag);
-    MS2Ptr(T* p);                       // m_p = p; AddRef() (0x140f9c100 for T = UISwfEntity)
+    MS2Ptr(T* p /*GMS2 p, int bAddRef = 1*/);                       // m_p = p; AddRef() (0x140f9c100 for T = UISwfEntity)
     MS2Ptr(const MS2Ptr& o);            // 0x1409b9940 for T = AScript
     // Converting copy (U derives from T): m_p = o.m_p; AddRef() (0x1405ace70 for T = CGemDataBase, U = CGemTombStoneData).
     template <class U> MS2Ptr(const MS2Ptr<U>& o) { m_p = o.m_p; AddRef(); }   MS2Ptr(const Unk_DTCtxPtr<T>& o);   // s63: from the DT handle, 0x14041ba70 (gameeventdtreward.h)
@@ -136,6 +136,7 @@ public:
     // Invoke(method, ...) at the places where the image has it expanded although the unit calls it elsewhere
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, int a1);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, unsigned int a1);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, bool a1);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CString a1);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CStringW a1);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, const AScript& a1);
@@ -150,6 +151,7 @@ public:
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CString a1, CStringW a2);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, CStringW a1, int a2, int a3);
     __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, int a1, int a2);
+    __forceinline Scaleform::GFx::Value InvokeHere(const char* szMethod, const AScript& a1, int a2);
 #endif  // MS2_GMS2
     Scaleform::GFx::Value Invoke(const char* szMethod, int a1, int a2, int a3, CStringW a4, int a5);   // 0x140f24720 (inline COMDAT, defined in uibluemarblegamedialog.cpp; a4 by value: the callee destroys it)
     Scaleform::GFx::Value Invoke(const char* szMethod, CStringW a1, CStringW a2, int a3, int a4);      // 0x140f24850 (inline COMDAT, defined in uibluemarblegamedialog.cpp; a1/a2 by value)
@@ -482,6 +484,7 @@ MS2_CHECK_SIZE(AScript, 0x40);
 #ifdef MS2_GMS2
 // GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
 void FUN_1422bccb0(Scaleform::GFx::Value* pValue, int n);
+void SetBoolean(Scaleform::GFx::Value* pValue, bool b);
 void FUN_1422bcea0(Scaleform::GFx::Value* pValue, const wchar_t* psz);
 #ifndef MS2_GMS2_SKIP_AScript__dtor
 inline AScript::~AScript() { m_value.SetNull(); }
@@ -553,6 +556,13 @@ __forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, un
     ASArgList args;
     args.resize(1);
     SetUInt(&args[0], a1);
+    return FUN_1422bb8f0(szMethod, args);
+}
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, bool a1)
+{
+    ASArgList args;
+    args.resize(1);
+    SetBoolean(&args[0], a1);
     return FUN_1422bb8f0(szMethod, args);
 }
 __forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, CString a1)
@@ -666,24 +676,32 @@ __forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, in
     FUN_1422bccb0(&args[1], a2);
     return FUN_1422bb8f0(szMethod, args);
 }
+__forceinline Scaleform::GFx::Value AScript::InvokeHere(const char* szMethod, const AScript& a1, int a2)
+{
+    ASArgList args;
+    args.resize(2);
+    FUN_1422bce40(&args[0], a1);
+    FUN_1422bccb0(&args[1], a2);
+    return FUN_1422bb8f0(szMethod, args);
+}
 // The child lookups. The image calls them, but the compiler had read their bodies: it knows that they keep no pointer to the result
 // and leaves the result in a register. T may be incomplete or a view without the constructor here: then only the declaration is used.
 // One function deep: every further level gives the callers one more conditional temporary.
 template <class T> class MS2AsMaker
 {
 public:
-    template <class U> static MS2Ptr<U> Make(const Scaleform::GFx::Value& v, int nMovieId, decltype(new U(v, nMovieId))*)
+    template <class U> static MS2Ptr<U> Make(Scaleform::GFx::Value& v, int nMovieId, decltype(new U(v, nMovieId))*)
     {
         MS2Ptr<U> sp(new U(v, nMovieId));
         return sp;
     }
-    template <class U> static MS2Ptr<U> Make(const Scaleform::GFx::Value& v, int nMovieId, ...);
+    template <class U> static MS2Ptr<U> Make(Scaleform::GFx::Value& v, int nMovieId, ...);
     // For the getters which are no templates: T is looked at only at the end of the unit.
-    template <class U> static char Known(decltype(new U(*static_cast<const Scaleform::GFx::Value*>(0), 0))*);
+    template <class U> static char Known(decltype(new U(*static_cast<Scaleform::GFx::Value*>(0), 0))*);
     template <class U> static long Known(...);
 #pragma warning(push)
 #pragma warning(disable : 4984)
-    static MS2Ptr<T> Own(const Scaleform::GFx::Value& v, int nMovieId)
+    static MS2Ptr<T> Own(Scaleform::GFx::Value& v, int nMovieId)
     {
         if constexpr (sizeof(Known<T>(0)) == 1)
         {
@@ -759,7 +777,11 @@ template <class T> MS2Ptr<T> AScript::FUN_140c436d0(const CString& strName)
 }
 #endif
 #ifndef MS2_GMS2_SKIP_AScript__FUN_140be23c0
+#ifndef MS2_GMS2
 template <class T> __declspec(noinline) MS2Ptr<T> AScript::FUN_140be23c0(const CString& strName)
+#else   // MS2_GMS2
+template <class T> MS2Ptr<T> AScript::FUN_140be23c0(const CString& strName)
+#endif  // !MS2_GMS2
 {
     Scaleform::GFx::Value v = GetMember(strName);
     if (v.IsObject())

@@ -361,6 +361,7 @@ void UISystemMenuDialog::OnLeaveFieldClick(const Scaleform::GFx::FunctionHandler
     }
 }
 
+#ifndef MS2_GMS2
 // @0x141b13b00
 void UISystemMenuDialog::OnLeaveHomeClick(const Scaleform::GFx::FunctionHandler::Params&)
 {
@@ -370,13 +371,23 @@ void UISystemMenuDialog::OnLeaveHomeClick(const Scaleform::GFx::FunctionHandler:
 // The leave click of a home: leave at once, or ask first when the design has changes.
 // @0x141b13b30
 void UISystemMenuDialog::LeaveHome()
+#else   // MS2_GMS2
+// The leave click of a home: leave at once, or ask first when the design has changes.
+// @gms 0x140e66b40 ?OnLeaveHomeClick@UISystemMenuDialog@@QEAAXAEBUParams@FunctionHandler@GFx@Scaleform@@@Z
+void UISystemMenuDialog::OnLeaveHomeClick(const Scaleform::GFx::FunctionHandler::Params&)
+#endif  // !MS2_GMS2
 {
     MyPC* pPc = static_cast<MyPC*>(reinterpret_cast<Unk_SmWorld*>(WorldService::GetInstance())->GetLocalPlayer());
     if (pPc == 0)
         return;
     if (reinterpret_cast<CubeMapInformationService*>(Unk_AkoHouseSvc::GetInstance())->FUN_1410c3600(2))
     {
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, BlockFormat(0x877), 0, CStringW(L""));
+#else   // MS2_GMS2
+        CStringW strText = FormatStringId<CStringW>(0x897, TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, pPc->FUN_14152e950()));
+        MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, CStringW(strText), 0, CStringW(L""));
+#endif  // !MS2_GMS2
         spBox->SetButtonPreset(1);
         spBox->SetCallback(SmBoxDelegate(this, &UISystemMenuDialog::FUN_141b14510));
         FUN_140d73c60(MS2Ptr<CMsgBoxData>(spBox));
@@ -411,17 +422,26 @@ void UISystemMenuDialog::LeaveHome()
             pPc->SendRequestMoveFieldMode3();
         }
     }
+#ifndef MS2_GMS2
     else if (pPc->FUN_14152e950())
+#else   // MS2_GMS2
+    else
+#endif  // !MS2_GMS2
     {
         CStringW strText = FormatStringId<CStringW>(0x876, TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, pPc->FUN_14152e950()));
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, CStringW(strText), 0, CStringW(L""));
         if (spBox.get() != 0)
+#else   // MS2_GMS2
+        if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, CStringW(strText), 0, CStringW(L"")))
+#endif  // !MS2_GMS2
         {
             spBox->SetButtonPreset(1);
             spBox->SetCallback(SmBoxDelegate(this, &UISystemMenuDialog::FUN_141b14510));
             FUN_140d73c60(MS2Ptr<CMsgBoxData>(spBox));
         }
     }
+#ifndef MS2_GMS2
     else
     {
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, BlockFormat(0x877), 0, CStringW(L""));
@@ -438,6 +458,7 @@ void UISystemMenuDialog::LeaveHome()
         }));
         FUN_140d73c60(MS2Ptr<CMsgBoxData>(spBox));
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x141b144f0
@@ -560,7 +581,10 @@ CStringW UISystemMenuDialog::GetLeaveBoxText(int nMapType)
 #ifdef MS2_GMS2
     case 0xf:
     case 0x10:
-        return GetStringCommonByKey(CStringW(L"s_room_exit_msg_maple_survival"));   // the two Mushking Royale maps
+    {   // the two Mushking Royale maps
+        CStringW strKey(L"s_room_exit_msg_maple_survival");
+        return GetStringCommonByKey(strKey);
+    }
 #endif  // MS2_GMS2
     default:
         return FUN_14028dfa0<CStringW>(StringFormat<int>(L"s_room_exit_msg_{0}", (int)(unsigned)nMapType), GetDungeonName());

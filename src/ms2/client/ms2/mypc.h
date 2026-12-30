@@ -220,6 +220,10 @@ public:
     float GetYawOfMove();                                   // that yaw for the present movement
 #endif  // MS2_GMS2
     int FUN_141529620();
+
+#ifdef MS2_GMS2
+    void OnPickUpMeso(__int64 nMeso);   // empty in the image
+#endif  // MS2_GMS2
     int FUN_141529ae0(int nMapId, int nA, int nB, __int64 nC);   // check the portal lock, then stop
     void SendRequestMoveFieldMode3();
     void SendRequestHome(int nId);

@@ -18,7 +18,7 @@ void NiInputDI8GamePad::SetFFDevice(LPDIRECTINPUTDEVICE8 pkFFDevice)
             "SetCooperativeLevel failed!\n");
     }
 
-    hr = m_pkMS2FFDevice->SetDataFormat(&c_dfDIJoystick);
+    hr = m_pkMS2FFDevice->SetDataFormat(&c_dfDIJoystick2);
     if (FAILED(hr))
     {
         NILOG(NIMESSAGE_GENERAL_1, "DI8GamePad> Warning - Set "

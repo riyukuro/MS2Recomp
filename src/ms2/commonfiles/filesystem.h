@@ -72,7 +72,11 @@ public:
     int LoadFileData(const char* path, void** data, unsigned __int64* size, std::string* actualPath);
     int LoadXmlFile(TiXmlDocument* document, const char* path, int encoding, bool warn, bool localOnly);
     BufferPtr GetFileBuffer(const char* path, int cacheMode, int flag);
+#ifndef MS2_GMS2
     bool FUN_140398190();
+#else   // MS2_GMS2
+    int FUN_140398190();  // the pack mode itself, an int: the image loads it before the operands beside it
+#endif  // !MS2_GMS2
 #ifndef MS2_GMS2
     bool HasAlternatePaths();
 #else   // MS2_GMS2
@@ -215,7 +219,7 @@ MS2_GMS2_CHECK_OFFSET(CFileSystem, texturePaths, 0x1a0);
 MS2_GMS2_CHECK_OFFSET(CFileSystem, mode, 0x1d0);
 // GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
 #ifndef MS2_GMS2_SKIP_CFileSystem__FUN_140398190
-inline bool CFileSystem::FUN_140398190() { return packed != 0; }
+inline int CFileSystem::FUN_140398190() { return packed; }
 #endif
 #ifndef MS2_GMS2_SKIP_CFileSystem__FUN_140398640
 inline int CFileSystem::FUN_140398640(std::string path, bool checkFile) {  // no ignore list in this version

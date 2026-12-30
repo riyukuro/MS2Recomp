@@ -26,7 +26,16 @@ public:
 
     // slots 2-4: GetClassDesc 0x14121e560, TypeCast 0x14121e5d0 / 0x14121e620; ms_ClassInfo 0x143ad3740,
     // SetupClassInfo 0x14121e570 (parent MS2DragSlot, id 0x6200055).
+#ifndef MS2_GMS2
     EE_DECLARE_CLASS1(FittingDollSlot, 0x06200055, MS2DragSlot);
+#else   // MS2_GMS2
+// the class info initializer calls SetupClassInfo in the image
+#define SetupClassInfo __declspec(noinline) SetupClassInfo
+    EE_BEGIN_DECLARE_CLASS(FittingDollSlot, 0x06200055);
+#undef SetupClassInfo
+        EE_INCLUDE_CLASS(MS2DragSlot);
+    EE_END_DECLARE_CLASS();
+#endif  // !MS2_GMS2
 public:
     virtual int vfunc_8(void* p);                       // 8  0x14121d810 build the slot (item, flags) into p
     virtual void vfunc_9();                             // 9  0x14121dc90 set m_strSlotType on the bound value

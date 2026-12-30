@@ -323,7 +323,8 @@ SAType GetSATypeByName(const CStringA& strName)
 // @gms 0x1404764c0 ?FUN_14081d260@@YAIAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 unsigned FUN_14081d260(const CStringA& strName)     // the row index of a name (case insensitive), 0xb4 if there is none
 {
-    CStringA strKey((const char*)strName);
+    const char* pszName = strName;
+    CStringA strKey(pszName);
     for (unsigned i = 0; i < DAT_143ab1a40.size(); i++)
     {
         const SpecialAbilityInfo& kInfo = DAT_143ab1a40[i];

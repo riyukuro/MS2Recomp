@@ -12,6 +12,7 @@
 
 class CItem;
 
+#ifndef MS2_GMS2
 // 0x90 bytes. vftable (17 slots, ??_G 0x140b05b70 sized delete 0x90).
 class CashInventoryBag : public DragSlotBag
 {
@@ -33,6 +34,7 @@ public:
 };
 MS2_CHECK_SIZE(CashInventoryBag, 0x90);
 MS2_CHECK_OFFSET(CashInventoryBag, m_nType, 0x88);
+#endif  // !MS2_GMS2
 
 // 0xa8 bytes. vftable (26 slots, ??_G 0x140b0dad0 sized delete 0xa8), ITooltip @+0x78.
 class CashInventorySlot : public MS2DragSlot

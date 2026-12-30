@@ -6,8 +6,6 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include <time.h>
 #include "ms2/placeholder/ascript.h"
-// The image calls it for the parameters of this file. (The comment in front keeps the declaration in the compiled copy.)
-/*called*/ template <> MS2Ptr<class Unk_ItemOptionReroll>::~MS2Ptr();
 #include "ms2/commonfiles/citemoptiontable.h"
 #include "ms2/commonfiles/stat.h"
 #include "logstring.h"
@@ -69,6 +67,10 @@ template <> inline int XmlConvert<int>(const CString& str) { return atoi(str); }
 // "xml format is wrong[<ms2> {0}]"
 #define OPTION_XML_ERROR L"xml \ud615\uc2dd\uc774 \uc798\ubabb \ub418\uc5c8\uc2b5\ub2c8\ub2e4[<ms2> {0}]"
 
+// Text of an attribute; an empty string when it is missing.
+static __forceinline CString XmlTextOf(TiXmlElement* pElem, const char* pszName) { return pElem->Attribute(pszName); }
+static __forceinline CString XmlText(TiXmlElement* pElem, const char* pszName) { return XmlTextOf(pElem, pszName); }
+
 // XmlSplit of xmlattr.h, inlined in the loaders.
 template <class T> static __forceinline void SplitInline(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim)
 {
@@ -79,6 +81,16 @@ template <class T> static __forceinline void SplitInline(const CString& str, ATL
         arr.Add(XmlConvert<T>(strToken));
         strToken = str.Tokenize(pszDelim, nPos);
     }
+}
+
+// Reads a number attribute; the output stays as it is when the attribute is missing.
+static inline bool ReadInt(TiXmlElement* pElem, const char* pszName, int& nOut)
+{
+    int nValue = 0;
+    if (XmlQuery(pElem, pszName, nValue) != 0)
+        return false;
+    nOut = nValue;
+    return true;
 }
 
 static inline TiXmlElement* Child(TiXmlElement* pNode, const char* pszName)
@@ -103,9 +115,16 @@ static inline bool IsFeatureOn(int nFeature)
         const_cast<CItemOptionTable*>(this)->LoadAll()
 
 // The image calls these, the compiler would inline them here.
-template <> bool ATL::CAtlArray<float>::GrowBuffer(size_t nNewSize);
+// MS2_GMS2_LIB noinline ATL::CAtlArray<float>::GrowBuffer
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<eItemRank>::RelocateElements
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<eItemRank>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<eItemRank>::Add/1
 template <>
-MS2Ptr<CItemOptionData>& Unk_ItemOptionMap::GetNextValueWithKey(POSITION& pos, unsigned nKey) throw();
+__declspec(noinline) MS2Ptr<CItemOptionData>& Unk_ItemOptionMap::GetNextValueWithKey(POSITION& pos, unsigned nKey) throw()
+{
+    return GetNextWithKey(pos, nKey)->m_value;
+}
 
 bool CItemOptionTable::s_bInit;
 
@@ -297,21 +316,30 @@ int CItemOptionTable::RerollRandomOptions(MS2Ptr<CItemOption> spOption, int nIte
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (spData == 0)
         return 0;
-    Unk_Random random(time(0));
-    spOption->ClearGroup(0);
-    if (ApplyConstantOptions(spOption, nItemId, nRank) == 0)
-        return 0;
-    unsigned nId = spData->option.FUN_1403540c0(2);
-    POSITION pos = m_spOptions->FindFirstWithKey(nId);
-    while (pos != 0)
+    else
     {
-        MS2Ptr<CItemOptionData> spRow = m_spOptions->GetNextValueWithKey(pos, nId);
-        if (spRow == 0)
-            continue;
-        if (spRow->m_nGrade == nRank)
-            return spRow->GetGroup(2)->AddOne(spOption, &random);
+        Unk_Random random(time(0));
+        spOption->ClearGroup(0);
+        if (ApplyConstantOptions(spOption, nItemId, nRank) == 0)
+            return 0;
+        else
+        {
+            unsigned nId = spData->option.FUN_1403540c0(2);
+            POSITION pos = m_spOptions->FindFirstWithKey(nId);
+            while (pos != 0)
+            {
+                MS2Ptr<CItemOptionData> spRow = m_spOptions->GetNextValueWithKey(pos, nId);
+                if (spRow == 0)
+                    continue;
+                else
+                {
+                    if (spRow->m_nGrade == nRank)
+                        return spRow->GetGroup(2)->AddOne(spOption, &random);
+                }
+            }
+            return 0;
+        }
     }
-    return 0;
 }
 
 // @gms 0x140389ad0 ?ApplyConstantOptions@CItemOptionTable@@QEAAHV?$MS2Ptr@VCItemOption@@@@HH@Z
@@ -534,7 +562,7 @@ int CItemOptionTable::LoadOptions(int nKind, Unk_SocketPtr<Unk_ItemOptionMap> sp
                 spData->GetGroup(nKind)->m_nPickMin = picks[0];
                 spData->GetGroup(nKind)->m_nPickMax = picks[1];
             }
-            for (int nStat = 0; nStat < CItemOptionData::STAT_COUNT; ++nStat)
+            for (int nStat = 0; (unsigned)nStat < CItemOptionData::STAT_COUNT; ++nStat)
             {
                 CString strRate = pElem->Attribute(s_definitions[nStat].m_strRateBase);
                 CString strValue = pElem->Attribute(s_definitions[nStat].m_strValueBase);
@@ -545,13 +573,13 @@ int CItemOptionTable::LoadOptions(int nKind, Unk_SocketPtr<Unk_ItemOptionMap> sp
                 SplitInline(strRate, rates, ",");
                 XmlSplit(strValue, values, ",");
                 const CString& strName = GetStatName(nStat);
-                MS2Ptr<OptionStat> spOption;
+                MS2Ptr<OptionBase> spOption;
                 if (nKind == 2)
-                    spOption = new OptionStatRandom(nStat);
+                    spOption.AssignRaw(new OptionStatRandom(nStat));
                 else
-                    spOption = new OptionStatStatic(nStat);
+                    spOption.AssignRaw(new OptionStatStatic(nStat));
                 if (bHidden)
-                    spOption->LoadHidden(pElem);
+                    static_cast<OptionStat*>(spOption.get())->LoadHidden(pElem);
                 if (rates.GetCount() == 1)
                 {
                     spOption->m_rate.first = rates[0];
@@ -576,14 +604,17 @@ int CItemOptionTable::LoadOptions(int nKind, Unk_SocketPtr<Unk_ItemOptionMap> sp
                     spData->GetGroup(nKind)->m_stats.AddTail(spOption);
             }
             if (LoadSpecials(pElem, spData, nKind) == 0)
+            {
                 Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, OPTION_XML_ERROR, strPath);
+                return 0;
+            }
         }
     }
     return 1;
 }
 
 // Adds a grade to the grades of an option id.
-static __forceinline void AddRank(Unk_SocketPtr<Unk_RankMap>& spRanks, unsigned nId, eItemRank nGrade)
+static __forceinline void AddRank(Unk_SocketPtr<Unk_RankMap>& spRanks, const unsigned& nId, const eItemRank& nGrade)
 {
     Unk_SocketPtr<Unk_RankArray> spGrades;
     if (spRanks->Lookup(nId, spGrades))
@@ -632,7 +663,7 @@ int CItemOptionTable::LoadRanks(int nKind, Unk_SocketPtr<Unk_RankMap> spRanks)
             pElem->Attribute("code", &nCode);
             int nGrade = 0;
             pElem->Attribute("grade", &nGrade);
-            AddRank(spRanks, nCode, (eItemRank)nGrade);
+            AddRank(spRanks, reinterpret_cast<const unsigned&>(nCode), (const eItemRank&)nGrade);
         }
     }
     return 1;
@@ -649,22 +680,25 @@ int CItemOptionTable::LoadSpecials(TiXmlElement* pElem, MS2Ptr<CItemOptionData> 
         CString strValue = pElem->Attribute(DAT_143ab1a40[(int)nSpecial].m_strValueBase);
         if (strRate.IsEmpty() && strValue.IsEmpty())
             continue;
-        MS2Ptr<OptionSpecial> spOption(new OptionSpecial(nSpecial));
+        MS2Ptr<OptionBase> spOption(new OptionSpecial(nSpecial));
         ATL::CAtlArray<float> rates;
-        ATL::CAtlArray<int> values;
+        ATL::CAtlArray<long> values;
         SplitInline(strRate, rates, ",");
         SplitInline(strValue, values, ",");
         int nTarget = 0;
-        if (XmlQuery(pElem, DAT_143ab1a40[(int)nSpecial].m_strTarget, nTarget) == 0)
+        if (ReadInt(pElem, DAT_143ab1a40[(int)nSpecial].m_strTarget, nTarget))
         {
             if (nTarget == 1)
                 spOption->m_nId = 9;
             else if (nTarget == 2)
                 spOption->m_nId = 10;
-            if (nTarget == 3 || nTarget == 7)
-                spOption->m_nId = 0xb;
-            if (nTarget == 4 || nTarget == 6)
-                spOption->m_nId = 0xc;
+            else
+            {
+                if (nTarget == 3 || nTarget == 7)
+                    spOption->m_nId = 0xb;
+                if (nTarget == 4 || nTarget == 6)
+                    spOption->m_nId = 0xc;
+            }
         }
         if (rates.GetCount() == 1)
         {
@@ -710,7 +744,7 @@ int CItemOptionTable::LoadPick(Unk_SocketPtr<Unk_RankMap> spRanks)
         MS2Ptr<CItemOptionData> spData(new CItemOptionData);
         pElem->Attribute("optionPickID", &spData->m_nId);
         pElem->Attribute("itemGrade", &spData->m_nGrade);
-        CString strPick = pElem->Attribute("randomPick");
+        CString strPick = XmlText(pElem, "randomPick");
         if (!strPick.IsEmpty())
         {
             ATL::CAtlArray<int> picks;
@@ -726,14 +760,14 @@ int CItemOptionTable::LoadPick(Unk_SocketPtr<Unk_RankMap> spRanks)
                 }
             }
         }
-        spData->GetGroup(0)->AddRefs(pElem->Attribute("constant_value"), 1);
-        spData->GetGroup(0)->AddRefs(pElem->Attribute("constant_rate"), 0);
-        spData->GetGroup(1)->AddRefs(pElem->Attribute("static_value"), 1);
-        spData->GetGroup(1)->AddRefs(pElem->Attribute("static_rate"), 0);
-        spData->GetGroup(2)->AddRefs(pElem->Attribute("random_value"), 1);
-        spData->GetGroup(2)->AddRefs(pElem->Attribute("random_rate"), 0);
+        spData->GetGroup(0)->AddRefs(XmlText(pElem, "constant_value"), 1);
+        spData->GetGroup(0)->AddRefs(XmlText(pElem, "constant_rate"), 0);
+        spData->GetGroup(1)->AddRefs(XmlText(pElem, "static_value"), 1);
+        spData->GetGroup(1)->AddRefs(XmlText(pElem, "static_rate"), 0);
+        spData->GetGroup(2)->AddRefs(XmlText(pElem, "random_value"), 1);
+        spData->GetGroup(2)->AddRefs(XmlText(pElem, "random_rate"), 0);
         m_spOptions->Insert(spData->m_nId, spData);
-        AddRank(spRanks, spData->m_nId, (eItemRank)spData->m_nGrade);
+        AddRank(spRanks, reinterpret_cast<const unsigned&>(spData->m_nId), (const eItemRank&)spData->m_nGrade);
     }
     return 1;
 }
@@ -761,11 +795,10 @@ void CItemOptionTable::MakeGroup(MS2Ptr<CItemOption> spOption, unsigned nId, int
         MS2Ptr<CItemOptionData> spData = m_spOptions->GetNextValueWithKey(pos, nId);
         if (spData == 0)
             continue;
-        if (spData->m_nGrade == nRank)
-        {
-            spData->Make(spOption, nGroup, pRandom);
-            return;
-        }
+        if (spData->m_nGrade != nRank)
+            continue;
+        spData->Make(spOption, nGroup, pRandom);
+        return;
     }
 }
 
@@ -779,8 +812,9 @@ int CItemOptionTable::RerollGroup(MS2Ptr<Unk_ItemOptionReroll> spTarget, unsigne
         MS2Ptr<CItemOptionData> spData = m_spOptions->GetNextValueWithKey(pos, nId);
         if (spData == 0)
             continue;
-        if (spData->m_nGrade == spTarget->m_n38)
-            return spData->Reroll(spTarget, pRandom);
+        if (spData->m_nGrade != spTarget->m_n38)
+            continue;
+        return spData->Reroll(spTarget, pRandom);
     }
     return 0;
 }
@@ -796,11 +830,10 @@ void CItemOptionTable::MakePresetGroup(MS2Ptr<Unk_ItemOptionPreset> spPreset, MS
         MS2Ptr<CItemOptionData> spData = m_spOptions->GetNextValueWithKey(pos, nId);
         if (spData == 0)
             continue;
-        if (spData->m_nGrade == spPreset->m_nRank)
-        {
-            spData->Make(spPreset, spOption, nGroup, pRandom);
-            return;
-        }
+        if (spData->m_nGrade != spPreset->m_nRank)
+            continue;
+        spData->Make(spPreset, spOption, nGroup, pRandom);
+        return;
     }
 }
 
@@ -812,10 +845,13 @@ MS2Ptr<CItemOptionData> CItemOptionTable::FindOption(Unk_SocketPtr<Unk_ItemOptio
     while (pos != 0)
     {
         spData = spOptions->GetNextValueWithKey(pos, nId);
-        if (spData != 0 && spData->m_nGrade == nGrade)
-            return spData;
+        if (spData == 0)
+            continue;
+        if (spData->m_nGrade != nGrade)
+            continue;
+        return spData;
     }
-    spData = new CItemOptionData;
+    spData.AssignRaw(new CItemOptionData);
     spOptions->Insert(nId, spData);
     return spData;
 }

@@ -27,12 +27,15 @@ static CString s_strStun = "stun";
 
 // @0x1403142a0
 ItemDummyInfo::ItemDummyInfo()
+#ifndef MS2_GMS2
     : gender(2), rotation(0.0f, 0.0f, 0.0f), translation(0.0f, 0.0f, 0.0f), step(0.0003f), worldmode(false),
       worldlerp(false)
+#endif  // !MS2_GMS2
 {
 }
 
 // @0x140314350
+#ifndef MS2_GMS2
 void ItemDummyInfo::Load(TiXmlElement* pElem)
 {
     XmlGetAttr((class TiXmlElement*)(pElem), "gender", reinterpret_cast<int&>(gender));
@@ -44,6 +47,59 @@ void ItemDummyInfo::Load(TiXmlElement* pElem)
     XmlGetAttr((class TiXmlElement*)(pElem), "rotation", reinterpret_cast<efd::Point3&>(rotation));
     XmlGetAttr((class TiXmlElement*)(pElem), "translation", reinterpret_cast<efd::Point3&>(translation));
 }
+#else   // MS2_GMS2
+int XmlGetAttr(class TiXmlElement*, char const*, double&);
+
+static inline bool IsTrue(const char* psz)
+{
+    return psz != NULL && strcmp(psz, "true") == 0;
+}
+
+// The numbers of a comma separated text.
+static __forceinline void ReadFloatList(const CStringA& strText, ATL::CAtlArray<float>& aOut, const char* pszDelim)
+{
+    int nPos = 0;
+    CStringA strToken = strText.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        aOut.Add((float)atof(strToken));
+        strToken = strText.Tokenize(pszDelim, nPos);
+    }
+}
+
+// @gms 0x14027d100 ?Load@ItemDummyInfo@@QEAA_NPEAVTiXmlElement@@@Z
+bool ItemDummyInfo::Load(TiXmlElement* pElem)
+{
+    gender = 2;
+    XmlGetAttr(pElem, "gender", gender);
+    if ((unsigned)gender > 2)
+        gender = 2;
+    sequence = pElem->Attribute("sequence");
+    targetnode = pElem->Attribute("targetnode");
+    worldmode = IsTrue(pElem->Attribute("worldmode"));
+    worldlerp = IsTrue(pElem->Attribute("worldlerp"));
+    double dStep = 0.0003f;
+    XmlGetAttr(pElem, "step", dStep);
+    step = (float)dStep;
+    ATL::CAtlArray<float> aRotation;
+    ATL::CAtlArray<float> aTranslation;
+    CStringA strRotation(pElem->Attribute("rotation"));
+    ReadFloatList(strRotation, aRotation, ",");
+    if (aRotation.GetCount() < 3)
+        aRotation.SetCount(3);
+    CStringA strTranslation(pElem->Attribute("translation"));
+    ReadFloatList(strTranslation, aTranslation, ",");
+    if (aTranslation.GetCount() < 3)
+        aTranslation.SetCount(3);
+    rotation.x = aRotation[0];
+    rotation.y = aRotation[1];
+    rotation.z = aRotation[2];
+    translation.x = aTranslation[0];
+    translation.y = aTranslation[1];
+    translation.z = aTranslation[2];
+    return true;
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140314350, ItemDummyInfo, Load, 247, 0xAF1AC415);
 
 #ifdef MS2_GMS2
@@ -59,8 +115,14 @@ void XmlSetAttr(class TiXmlElement*, char const*, const CStringA&);
 bool ItemDummyInfo::Save(TiXmlElement* pElem) const
 {
     XmlSetAttr(pElem, "gender", gender);
-    XmlSetAttr(pElem, "sequence", CStringA((const char*)sequence));
-    XmlSetAttr(pElem, "targetnode", CStringA((const char*)targetnode));
+    {
+        CStringA strText((const char*)sequence);
+        XmlSetAttr(pElem, "sequence", strText);
+    }
+    {
+        CStringA strText((const char*)targetnode);
+        XmlSetAttr(pElem, "targetnode", strText);
+    }
     XmlSetAttr(pElem, "worldmode", worldmode ? "true" : "false");
     XmlSetAttr(pElem, "worldlerp", worldlerp ? "true" : "false");
     XmlSetAttr(pElem, "step", step);

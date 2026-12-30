@@ -32,6 +32,20 @@ int FUN_1407181a0(const CStringW& value);
 // s63 C3: CUserEventManager::AddDTReward (0x1408d7cd0) takes MS2Ptr<DTRewardEventContext> by value; it was declared
 // here as FUN_1408d7cd0 taking the Unk_DTCtxArg stand-in. m_spContext converts through 0x14041ba70.
 
+
+#ifdef MS2_GMS2
+// The split function, inlined in the loop.
+static __forceinline void SplitInline(const CStringW& str, ATL::CAtlArray<unsigned int>& arr, const wchar_t* pszDelim)
+{
+    int nPos = 0;
+    CStringW strToken = str.Tokenize(pszDelim, nPos);
+    while (!strToken.IsEmpty())
+    {
+        arr.Add(_wtoi(strToken));
+        strToken = str.Tokenize(pszDelim, nPos);
+    }
+}
+#endif  // MS2_GMS2
 // ---- GameEventDTReward -----------------------------------------------------------------------------------------------
 
 // @0x14041b140
@@ -99,7 +113,11 @@ void GameEventDTReward::BuildContext(const CStringW& rewards, const CStringW& le
     m_spContext.AssignRaw(new DTRewardEventContext(GetID(), GetEndTime()));
     for (unsigned i = 0; i < rows.GetCount(); i++) {
         ATL::CAtlArray<unsigned int> fields;
+#ifndef MS2_GMS2
         FUN_140274fc0(rows[i], &fields, L",");
+#else   // MS2_GMS2
+        SplitInline(rows[i], fields, L",");
+#endif  // !MS2_GMS2
         if (fields.IsEmpty() || fields.GetCount() != 9)
             continue;
         ((class Unk_EventRewardList*)(void*)(m_spContext.operator->()))->AddReward(fields);

@@ -659,7 +659,7 @@ int CheckReactorPlacement(PCBase* pPc)
 {
 
 #ifdef MS2_GMS2
-    // Not exact: same calls, conditions and constants; stack layout, registers and the kept reference drop of arrNear differ.
+    // Not exact: base and index of three address operands are swapped.
 #endif  // MS2_GMS2
     if (pPc == 0)
         return 1;
@@ -707,8 +707,13 @@ int CheckReactorPlacement(PCBase* pPc)
     CString strName = StringFormat("Reactor_{0}", nCellId);
     void* pSpawn = pWorld->FindSpawnByName(strName).data();
     if (pSpawn != 0) return 1;
+#ifndef MS2_GMS2
     ATL::CAtlArray<MS2Ptr<Unk_WsPtred298> > arrField;
     pWorld->FUN_141bc2c90(reinterpret_cast<NiPoint3&>(ptCenter), reinterpret_cast<ATL::CAtlArray<MS2Ptr<CPortal> >*>(&arrField));
+#else   // MS2_GMS2
+    ATL::CAtlArray<MS2Ptr<CPortal> > arrField;
+    pWorld->FUN_141bc2c90(reinterpret_cast<NiPoint3&>(ptCenter), &arrField);
+#endif  // !MS2_GMS2
     if (arrField.GetCount() > 0)
         return 1;
 

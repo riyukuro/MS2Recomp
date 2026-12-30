@@ -300,10 +300,11 @@ void UIMapleSurvivalDialog::OnExp()
 {
     if (m_30 == 0)
         return;
-    unsigned nLevel = CMapleSurvivalManager::GetInstance()->GetLevel();
+    unsigned short nLevel = CMapleSurvivalManager::GetInstance()->GetLevel();
     __int64 nExp = CMapleSurvivalManager::GetInstance()->GetExp();
     m_spLevelText->SetTextW(FUN_14028dfa0(L"s_maple_survival_ui_survival_level", nLevel));
-    nLevel = max(1u, nLevel);
+    if (nLevel < 1)
+        nLevel = 1;
     unsigned nLevelId = 0;
     CSurvivalTable::PeriodPtr spPeriod = CSurvivalTable::GetInstance()->GetPeriod(GetSurvivalServerTime());
     if (spPeriod.get() != 0)

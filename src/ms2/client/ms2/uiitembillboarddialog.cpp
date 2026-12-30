@@ -138,6 +138,16 @@ inline ULongLong wc_make_type(Unk_WcArgType t0 = Unk_WcArgType(), Unk_WcArgType 
     }
 WC_WRAP(6)
 
+#ifdef MS2_GMS2
+// The one-argument form, expanded where it is used
+template <typename T0>
+__forceinline CStringW FormatKeyText(CStringW arg1, const T0& v0)
+{
+    const fmt::internal::ArgArray<1>::Type array = {WC_REF(0)};
+    return FUN_14028dfa0(arg1, fmt::ArgList(fmt::internal::wc_make_type(v0), array));
+}
+#endif  // MS2_GMS2
+
 // The text filter.
 
 // Message boxes and the inventory (0x143ab2a90).
@@ -188,11 +198,19 @@ class NpcDataCli : public CPtred { };   // C3: view of the real class (the npc t
 class CNpc { public: MS2Ptr<NpcDataCli> GetNpcData(); };   // C3: view of the real class
 class Unk_RxNpc : public CPtred { public:  };
 // The five actor ids near which a bill board can't be installed (.rdata, defined in data_rdata_game; passed by address).
+#ifndef MS2_GMS2
 extern const unsigned int DAT_142e03614;
 extern const unsigned int DAT_142e03694;
 extern const unsigned int DAT_142e0346c;
 extern const unsigned int DAT_142e035dc;
 extern const unsigned int DAT_142e0372c;
+#else   // MS2_GMS2
+static const unsigned int DAT_142e03614 = 0x85359406;     // the values are visible: written directly into the list
+static const unsigned int DAT_142e03694 = 0xc7f9dd65;
+static const unsigned int DAT_142e0346c = 0x12cd8b5;
+static const unsigned int DAT_142e035dc = 0x32767dd;
+static const unsigned int DAT_142e0372c = 0xd3b04f05;
+#endif  // !MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -225,13 +243,13 @@ void UIItemBillBoardDialog::OnLoadComplete()
     UIDialog::OnLoadComplete();
     BindCloseButton("m_close");
     BindDragBar("m_dragBar");
-    MS2Ptr<ASMovieClip> content = m_30->FUN_1409b4560("m_content");
+    MS2Ptr<ASMovieClip> content = m_30->FUN_1409b4560 /*GMS2 FUN_140acce30<ASMovieClip>*/("m_content");
     if (content == 0) {
         vfunc_67();
         return;
     }
-    m_advertiserMovie = content->FUN_1409b4560("advertiserMovie");
-    m_customerMovie = content->FUN_1409b4560("customerMovie");
+    m_advertiserMovie = content->FUN_1409b4560 /*GMS2 FUN_140acce30<ASMovieClip>*/("advertiserMovie");
+    m_customerMovie = content->FUN_1409b4560 /*GMS2 FUN_140acce30<ASMovieClip>*/("customerMovie");
     if (m_advertiserMovie == 0 || m_customerMovie == 0) {
         vfunc_67();
         return;
@@ -387,9 +405,9 @@ bool UIItemBillBoardDialog::CanInstallBillboard()
     int nError = FUN_1409313b0();
     if (nError != 0) {
         if (nError == 1) {
-            ShowSystemNotice(FUN_14028dfa0<unsigned short>(CStringW(L"s_common_block_for_spamer_not_enough_max_level"), DAT_143ab2964), 1, 1);
+            ShowSystemNotice(FUN_14028dfa0 /*GMS2 FormatKeyText*/<unsigned short>(CStringW(L"s_common_block_for_spamer_not_enough_max_level"), DAT_143ab2964), 1, 1);
         } else if (nError == 2) {
-            ShowSystemNotice(FUN_14028dfa0<unsigned>(CStringW(L"s_common_block_for_spamer_not_enough_adventure_level"), reinterpret_cast<const unsigned&>(DAT_143ab2970)), 1, 1);
+            ShowSystemNotice(FUN_14028dfa0 /*GMS2 FormatKeyText*/<unsigned>(CStringW(L"s_common_block_for_spamer_not_enough_adventure_level"), reinterpret_cast<const unsigned&>(DAT_143ab2970)), 1, 1);
         } else {
             ShowSystemNotice(GetStringCommonByKey(L"s_common_block_for_spamer_level_and_adventure_level"), 1, 1);
         }
@@ -530,6 +548,10 @@ void UIItemBillBoardDialog::ClearMovieClips()
 }
 MS2_REPLACE_METHOD(0x140C337C0, UIItemBillBoardDialog, ClearMovieClips, 119, 0xFF1547D0);
 
+#ifdef MS2_GMS2
+bool FUN_14028d780(unsigned char b);                                   // b != 0
+#endif  // MS2_GMS2
+
 // @0x140c33840
 void UIItemBillBoardDialog::FUN_140c33840(const Scaleform::GFx::FunctionHandler::Params& params)
 {
@@ -544,7 +566,11 @@ void UIItemBillBoardDialog::FUN_140c33840(const Scaleform::GFx::FunctionHandler:
         return;
     CStringW strTitle = spTitle.operator->()->GetText();
     CStringW strDesc = spDesc.operator->()->GetText();
+#ifndef MS2_GMS2
     bool bHome = spCheck->IsSelected();
+#else   // MS2_GMS2
+    bool bHome = FUN_14028d780(spCheck->IsSelected());
+#endif  // !MS2_GMS2
     strTitle.Replace(L"'", L"`");
     strDesc.Replace(L"'", L"`");
     CStringW strInfo = StringFormat(L"{0}'{1}'{2}", strTitle, strDesc, bHome);

@@ -235,40 +235,46 @@ void CSetItemManager::AddItemCount(int nItemId, __int64 nUid, eSetItemLayer::T n
 {
     if (nLayer == 0 || nLayer == 4)
         return;
-    MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
-    if (spItem == 0)
-        return;
-    if (!gms2_HasSetItem(spItem))
-        return;
-    const ATL::CAtlArray<int>& sets = spItem->property.array130;
-    Unk_CriticalSectionLock lock(m_lock, 1);
-    for (unsigned i = 0; i < sets.GetCount(); i++)
+    while (1)
     {
-        unsigned nSetId = sets[i];
-        if (!SetItemTable::GetInstance()->HasSet(nSetId))
-            continue;
-        LayerKey key(nSetId, nLayer);
-        int nAmount = SetItemTable::GetInstance()->GetItemAmount(nItemId);
-        std::map<LayerKey, int>::iterator itCount = m_counts->find(key);
-        if (itCount != m_counts->end())
-            itCount->second += nAmount;
-        else
-            m_counts->insert(std::make_pair(key, nAmount));
-        std::map<LayerKey, MS2Ptr<CSetItemProxy> >::iterator itProxy = m_proxies->find(key);
-        if (itProxy == m_proxies->end())
+        MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
+        if (spItem == 0)
+            break;
+        if (!gms2_HasSetItem(spItem))
+            break;
+        const ATL::CAtlArray<int>& sets = spItem->property.array130;
         {
-            MS2Ptr<SetItemOption> spOption = SetItemTable::GetInstance()->GetSetItemOption(nSetId);
-            if (spOption != 0)
+            Unk_CriticalSectionLock lock(m_lock, 1);
+            for (unsigned i = 0; i < sets.GetCount(); i++)
             {
-                MS2Ptr<CSetItemProxy> spProxy(new CSetItemProxy);
-                if (spProxy)
+                unsigned nSetId = sets[i];
+                if (!SetItemTable::GetInstance()->HasSet(nSetId))
+                    continue;
+                LayerKey key(nSetId, nLayer);
+                int nAmount = SetItemTable::GetInstance()->GetItemAmount(nItemId);
+                std::map<LayerKey, int>::iterator itCount = m_counts->find(key);
+                if (itCount != m_counts->end())
+                    itCount->second += nAmount;
+                else
+                    m_counts->insert(std::make_pair(key, nAmount));
+                std::map<LayerKey, MS2Ptr<CSetItemProxy> >::iterator itProxy = m_proxies->find(key);
+                if (itProxy == m_proxies->end())
                 {
-                    spProxy->m_spOption = spOption;
-                    spProxy->m_bActive = bActive;
-                    m_proxies->insert(std::make_pair(key, spProxy));
+                    MS2Ptr<SetItemOption> spOption = SetItemTable::GetInstance()->GetSetItemOption(nSetId);
+                    if (spOption != 0)
+                    {
+                        MS2Ptr<CSetItemProxy> spProxy(new CSetItemProxy);
+                        if (spProxy)
+                        {
+                            spProxy->m_spOption = spOption;
+                            spProxy->m_bActive = bActive;
+                            m_proxies->insert(std::make_pair(key, spProxy));
+                        }
+                    }
                 }
             }
         }
+        break;
     }
 }
 
@@ -276,28 +282,34 @@ void CSetItemManager::RemoveItem(int nItemId, __int64 nUid, eSetItemLayer::T nLa
 {
     if (nLayer == 0 || nLayer == 4)
         return;
-    MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
-    if (spItem == 0)
-        return;
-    if (!gms2_HasSetItem(spItem))
-        return;
-    Unk_CriticalSectionLock lock(m_lock, 1);
-    const ATL::CAtlArray<int>& sets = spItem->property.array130;
-    for (unsigned i = 0; i < sets.GetCount(); i++)
+    while (1)
     {
-        unsigned nSetId = sets[i];
-        if (!SetItemTable::GetInstance()->HasSet(nSetId))
-            continue;
-        LayerKey key(nSetId, nLayer);
-        std::map<LayerKey, int>::iterator itCount = m_counts->find(key);
-        if (itCount != m_counts->end())
+        MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
+        if (spItem == 0)
+            break;
+        if (!gms2_HasSetItem(spItem))
+            break;
+        const ATL::CAtlArray<int>& sets = spItem->property.array130;
         {
-            itCount->second -= SetItemTable::GetInstance()->GetItemAmount(nItemId);
-            if (itCount->second > 0)
-                continue;
+            Unk_CriticalSectionLock lock(m_lock, 1);
+            for (unsigned i = 0; i < sets.GetCount(); i++)
+            {
+                unsigned nSetId = sets[i];
+                if (!SetItemTable::GetInstance()->HasSet(nSetId))
+                    continue;
+                LayerKey key(nSetId, nLayer);
+                std::map<LayerKey, int>::iterator itCount = m_counts->find(key);
+                if (itCount != m_counts->end())
+                {
+                    itCount->second -= SetItemTable::GetInstance()->GetItemAmount(nItemId);
+                    if (itCount->second > 0)
+                        continue;
+                }
+                m_counts->erase(key);
+                m_proxies->erase(key);
+            }
         }
-        m_counts->erase(key);
-        m_proxies->erase(key);
+        break;
     }
 }
 
@@ -307,101 +319,108 @@ void CSetItemManager::AddItem(int nItemId, __int64 nUid, eSetItemLayer::T nLayer
         return;
     if (nLayer == 3)
         bActive = false;
-    MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
-    if (spItem == 0)
-        return;
-    if (!gms2_HasSetItem(spItem))
-        return;
+    while (1)
     {
-        Unk_CriticalSectionLock lock(m_lock, 1);
-        const ATL::CAtlArray<int>& sets = spItem->property.array130;
-        for (unsigned i = 0; i < sets.GetCount(); i++)
+        MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
+        if (spItem == 0)
+            break;
+        if (!gms2_HasSetItem(spItem))
+            break;
         {
-            unsigned nSetId = sets[i];
-            if (!SetItemTable::GetInstance()->HasSet(nSetId))
-                continue;
-            LayerKey key(nSetId, nLayer);
-            TPtrValue<UidList> spUids(0);
-            std::map<LayerKey, TPtrValue<UidList> >::iterator itUids = m_uids->find(key);
-            if (itUids == m_uids->end())
+            Unk_CriticalSectionLock lock(m_lock, 1);
+            const ATL::CAtlArray<int>& sets = spItem->property.array130;
+            for (unsigned i = 0; i < sets.GetCount(); i++)
             {
-                spUids = Unk_GrNewTag(0);
-                m_uids->insert(std::make_pair(key, spUids));
-            }
-            else
-            {
-                spUids = itUids->second;
-            }
-            if (spUids == 0)
-                continue;
-            spUids->AddTail(nUid);
-            int nAmount = SetItemTable::GetInstance()->GetItemAmount(nItemId);
-            std::map<LayerKey, int>::iterator itCount = m_counts->find(key);
-            if (itCount == m_counts->end())
-                m_counts->insert(std::make_pair(key, nAmount));
-            else
-                itCount->second += nAmount;
-            std::map<LayerKey, MS2Ptr<CSetItemProxy> >::iterator itProxy = m_proxies->find(key);
-            if (itProxy == m_proxies->end())
-            {
-                MS2Ptr<SetItemOption> spOption = SetItemTable::GetInstance()->GetSetItemOption(nSetId);
-                if (spOption != 0)
+                unsigned nSetId = sets[i];
+                if (!SetItemTable::GetInstance()->HasSet(nSetId))
+                    continue;
+                TPtrValue<UidList> spUids(0);
+                LayerKey key(nSetId, nLayer);
+                std::map<LayerKey, TPtrValue<UidList> >::iterator itUids = m_uids->find(key);
+                if (itUids == m_uids->end())
                 {
-                    MS2Ptr<CSetItemProxy> spProxy(new CSetItemProxy);
-                    if (spProxy)
+                    spUids = Unk_GrNewTag(0);
+                    m_uids->insert(std::make_pair(key, spUids));
+                }
+                else
+                {
+                    spUids = itUids->second;
+                }
+                if (spUids == 0)
+                    continue;
+                spUids->AddTail(nUid);
+                int nAmount = SetItemTable::GetInstance()->GetItemAmount(nItemId);
+                std::map<LayerKey, int>::iterator itCount = m_counts->find(key);
+                if (itCount == m_counts->end())
+                    m_counts->insert(std::make_pair(key, nAmount));
+                else
+                    itCount->second += nAmount;
+                std::map<LayerKey, MS2Ptr<CSetItemProxy> >::iterator itProxy = m_proxies->find(key);
+                if (itProxy == m_proxies->end())
+                {
+                    MS2Ptr<SetItemOption> spOption = SetItemTable::GetInstance()->GetSetItemOption(nSetId);
+                    if (spOption != 0)
                     {
-                        spProxy->m_spOption = spOption;
-                        spProxy->m_bActive = bActive;
-                        m_proxies->insert(std::make_pair(key, spProxy));
+                        MS2Ptr<CSetItemProxy> spProxy(new CSetItemProxy);
+                        if (spProxy)
+                        {
+                            spProxy->m_spOption = spOption;
+                            spProxy->m_bActive = bActive;
+                            m_proxies->insert(std::make_pair(key, spProxy));
+                        }
                     }
                 }
             }
         }
+        Refresh();
+        break;
     }
-    Refresh();
 }
 
 void CSetItemManager::RemoveItemByUid(int nItemId, __int64 nUid, eSetItemLayer::T nLayer)
 {
     if (nLayer == 0 || nLayer == 4)
         return;
-    MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
-    if (spItem == 0)
-        return;
-    if (!gms2_HasSetItem(spItem))
-        return;
+    do
     {
-        Unk_CriticalSectionLock lock(m_lock, 1);
+        MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
+        if (spItem == 0)
+            break;
+        if (!gms2_HasSetItem(spItem))
+            break;
         const ATL::CAtlArray<int>& sets = spItem->property.array130;
-        for (unsigned i = 0; i < sets.GetCount(); i++)
         {
-            unsigned nSetId = sets[i];
-            if (!SetItemTable::GetInstance()->HasSet(nSetId))
-                continue;
-            LayerKey key(nSetId, nLayer);
-            std::map<LayerKey, TPtrValue<UidList> >::iterator itUids = m_uids->find(key);
-            if (itUids == m_uids->end())
-                continue;
-            TPtrValue<UidList> spUids = itUids->second;
-            if (spUids == 0)
-                continue;
-            POSITION pos = spUids->Find(nUid, 0);
-            if (pos == 0)
-                continue;
-            spUids->RemoveAt(pos);
-            std::map<LayerKey, int>::iterator itCount = m_counts->find(key);
-            if (itCount != m_counts->end())
+            Unk_CriticalSectionLock lock(m_lock, 1);
+            for (unsigned i = 0; i < sets.GetCount(); i++)
             {
-                itCount->second -= SetItemTable::GetInstance()->GetItemAmount(nItemId);
-                if (itCount->second > 0)
+                unsigned nSetId = sets[i];
+                if (!SetItemTable::GetInstance()->HasSet(nSetId))
                     continue;
+                TPtrValue<UidList> spUids(0);
+                LayerKey key(nSetId, nLayer);
+                std::map<LayerKey, TPtrValue<UidList> >::iterator itUids = m_uids->find(key);
+                if (itUids == m_uids->end())
+                    continue;
+                spUids = itUids->second;
+                if (spUids == 0)
+                    continue;
+                POSITION pos = spUids->Find(nUid, 0);
+                if (pos == 0)
+                    continue;
+                spUids->RemoveAt(pos);
+                std::map<LayerKey, int>::iterator itCount = m_counts->find(key);
+                if (itCount == m_counts->end() ||
+                    (itCount->second -= SetItemTable::GetInstance()->GetItemAmount(nItemId)) <= 0)
+                {
+                    m_uids->erase(key);
+                    m_counts->erase(key);
+                    m_proxies->erase(key);
+                }
             }
-            m_uids->erase(key);
-            m_counts->erase(key);
-            m_proxies->erase(key);
         }
+        Refresh();
     }
-    Refresh();
+    while (0);
 }
 #endif  // !MS2_GMS2
 

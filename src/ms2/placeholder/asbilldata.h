@@ -27,7 +27,9 @@ public:
     virtual __int64 vfunc_6();                                      //  6 0x1409abf50 the payback (0)
     virtual __int64 vfunc_7();                                      //  7 0x1409abf60 the payback discount (0)
     virtual int vfunc_8();                                          //  8 0x1409abf70 the payback type (m_4c)
+#ifndef MS2_GMS2
     virtual __int64 vfunc_9();                                      //  9 0x1409abf90 the random payback (0)
+#endif  // !MS2_GMS2
 
     // Setters of the row's AS members (uivipgoodsshopdialog.cpp fills a VIP row with them; the names follow the AS members).
     void ResetDefaults();                                           // 0x1409ab900 the defaults of the C++ side members

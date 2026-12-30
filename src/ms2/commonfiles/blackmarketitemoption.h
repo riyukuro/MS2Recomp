@@ -39,7 +39,9 @@ public:
     Unk_BmPtr(T* p);                                        // raw pointer + AddRef
     Unk_BmPtr(const Unk_BmNewTag&);                         // fresh object
     Unk_BmPtr(const Unk_BmPtr& o);                          // copy + AddRef
+#ifndef MS2_GMS2
     Unk_BmPtr(Unk_BmPtr&& o);                               // move (a returned local)
+#endif  // !MS2_GMS2
     ~Unk_BmPtr();
     Unk_BmPtr& operator=(const Unk_BmPtr& o);
     Unk_BmPtr& operator=(const Unk_BmNewTag&);
@@ -65,23 +67,25 @@ private:
     T* m_p;
 };
 
-template <class T> Unk_BmPtr<T>::Unk_BmPtr() { m_p = 0; }
-template <class T> Unk_BmPtr<T>::Unk_BmPtr(int) { m_p = 0; }
-template <class T> Unk_BmPtr<T>::Unk_BmPtr(decltype(nullptr)) { m_p = 0; }
-template <class T> Unk_BmPtr<T>::Unk_BmPtr(T* p) { m_p = p; AddRef(); }
-template <class T> Unk_BmPtr<T>::Unk_BmPtr(const Unk_BmNewTag&) { m_p = 0; Make(); }
-template <class T> Unk_BmPtr<T>::Unk_BmPtr(const Unk_BmPtr& o) { m_p = o.m_p; AddRef(); }
-template <class T> Unk_BmPtr<T>::Unk_BmPtr(Unk_BmPtr&& o) { m_p = o.m_p; o.m_p = 0; }
-template <class T> Unk_BmPtr<T>::~Unk_BmPtr() { Release(); }
-template <class T> Unk_BmPtr<T>& Unk_BmPtr<T>::operator=(const Unk_BmPtr& o)
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>::Unk_BmPtr() { m_p = 0; }
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>::Unk_BmPtr(int) { m_p = 0; }
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>::Unk_BmPtr(decltype(nullptr)) { m_p = 0; }
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>::Unk_BmPtr(T* p) { m_p = p; AddRef(); }
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>::Unk_BmPtr(const Unk_BmNewTag&) { m_p = 0; Make(); }
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>::Unk_BmPtr(const Unk_BmPtr& o) { m_p = o.m_p; AddRef(); }
+#ifndef MS2_GMS2
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>::Unk_BmPtr(Unk_BmPtr&& o) { m_p = o.m_p; o.m_p = 0; }
+#endif  // !MS2_GMS2
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>::~Unk_BmPtr() { Release(); }
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>& Unk_BmPtr<T>::operator=(const Unk_BmPtr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> Unk_BmPtr<T>& Unk_BmPtr<T>::operator=(const Unk_BmNewTag&) { Make(); return *this; }
-template <class T> Unk_BmPtr<T>& Unk_BmPtr<T>::AssignRaw(T* p)
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>& Unk_BmPtr<T>::operator=(const Unk_BmNewTag&) { Make(); return *this; }
+template <class T> Unk_BmPtr /*GMS2 inline Unk_BmPtr*/<T>& Unk_BmPtr<T>::AssignRaw(T* p)
 {
     Unk_BmPtr tmp(p);
     T* pOld = m_p;
@@ -89,19 +93,19 @@ template <class T> Unk_BmPtr<T>& Unk_BmPtr<T>::AssignRaw(T* p)
     tmp.m_p = pOld;
     return *this;
 }
-template <class T> T* Unk_BmPtr<T>::get() const { return m_p; }
-template <class T> T* Unk_BmPtr<T>::operator->() const { return m_p; }
-template <class T> T& Unk_BmPtr<T>::operator*() const { return *m_p; }
-template <class T> bool Unk_BmPtr<T>::operator==(T* p) const { return m_p == p; }
-template <class T> bool Unk_BmPtr<T>::operator!() const { return m_p == 0; }
-template <class T> void Unk_BmPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void Unk_BmPtr<T>::Make() { Release(); m_p = Create(0); }
-template <class T> void Unk_BmPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-template <class T> T* Unk_BmPtr<T>::Allocate(void*) { return new T(); }
-template <class T> T* Unk_BmPtr<T>::Create(void*) { return static_cast<T*>(InitRefCount(Allocate(0))); }
-template <class T> void Unk_BmPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
-template <class T> void Unk_BmPtr<T>::AddRefImpl(void*) const { Ref(m_p); }
-template <class T> void Unk_BmPtr<T>::ReleaseImpl(void*)
+template <class T> T /*GMS2 inline T*/* Unk_BmPtr<T>::get() const { return m_p; }
+template <class T> T /*GMS2 inline T*/* Unk_BmPtr<T>::operator->() const { return m_p; }
+template <class T> T /*GMS2 inline T*/& Unk_BmPtr<T>::operator*() const { return *m_p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_BmPtr<T>::operator==(T* p) const { return m_p == p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_BmPtr<T>::operator!() const { return m_p == 0; }
+template <class T> void /*GMS2 inline void*/ Unk_BmPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ Unk_BmPtr<T>::Make() { Release(); m_p = Create(0); }
+template <class T> void /*GMS2 inline void*/ Unk_BmPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <class T> T /*GMS2 inline T*/* Unk_BmPtr<T>::Allocate(void*) { return new T(); }
+template <class T> T /*GMS2 inline T*/* Unk_BmPtr<T>::Create(void*) { return static_cast<T*>(InitRefCount(Allocate(0))); }
+template <class T> void /*GMS2 inline void*/ Unk_BmPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
+template <class T> void /*GMS2 inline void*/ Unk_BmPtr<T>::AddRefImpl(void*) const { Ref(m_p); }
+template <class T> void /*GMS2 inline void*/ Unk_BmPtr<T>::ReleaseImpl(void*)
 {
     if (CPtred::ReleasePtred(m_p) == 0) { Ref(m_p); CPtred::DeletePtred(m_p); }
 }
@@ -115,7 +119,9 @@ public:
     Unk_BmBoxPtr(int);
     Unk_BmBoxPtr(const Unk_BmNewTag&);
     Unk_BmBoxPtr(const Unk_BmBoxPtr& o);
+#ifndef MS2_GMS2
     Unk_BmBoxPtr(Unk_BmBoxPtr&& o);
+#endif  // !MS2_GMS2
     ~Unk_BmBoxPtr();
     Unk_BmBoxPtr& operator=(const Unk_BmBoxPtr& o);
     Unk_BmBoxPtr& operator=(const Unk_BmNewTag&);
@@ -141,39 +147,41 @@ private:
     T* m_p;
 };
 
-template <class T> Unk_BmBoxPtr<T>::Unk_BmBoxPtr() { m_p = 0; }
-template <class T> Unk_BmBoxPtr<T>::Unk_BmBoxPtr(int) { m_p = 0; }
-template <class T> Unk_BmBoxPtr<T>::Unk_BmBoxPtr(const Unk_BmNewTag&) { m_p = 0; Make(); }
-template <class T> Unk_BmBoxPtr<T>::Unk_BmBoxPtr(const Unk_BmBoxPtr& o) { m_p = o.m_p; AddRef(); }
+template <class T> Unk_BmBoxPtr /*GMS2 inline Unk_BmBoxPtr*/<T>::Unk_BmBoxPtr() { m_p = 0; }
+template <class T> Unk_BmBoxPtr /*GMS2 inline Unk_BmBoxPtr*/<T>::Unk_BmBoxPtr(int) { m_p = 0; }
+template <class T> Unk_BmBoxPtr /*GMS2 inline Unk_BmBoxPtr*/<T>::Unk_BmBoxPtr(const Unk_BmNewTag&) { m_p = 0; Make(); }
+template <class T> Unk_BmBoxPtr /*GMS2 inline Unk_BmBoxPtr*/<T>::Unk_BmBoxPtr(const Unk_BmBoxPtr& o) { m_p = o.m_p; AddRef(); }
+#ifndef MS2_GMS2
 template <class T> Unk_BmBoxPtr<T>::Unk_BmBoxPtr(Unk_BmBoxPtr&& o) { m_p = o.m_p; o.m_p = 0; }
-template <class T> Unk_BmBoxPtr<T>::~Unk_BmBoxPtr() { Release(); }
-template <class T> Unk_BmBoxPtr<T>& Unk_BmBoxPtr<T>::operator=(const Unk_BmBoxPtr& o)
+#endif  // !MS2_GMS2
+template <class T> Unk_BmBoxPtr /*GMS2 inline Unk_BmBoxPtr*/<T>::~Unk_BmBoxPtr() { Release(); }
+template <class T> Unk_BmBoxPtr /*GMS2 inline Unk_BmBoxPtr*/<T>& Unk_BmBoxPtr<T>::operator=(const Unk_BmBoxPtr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> Unk_BmBoxPtr<T>& Unk_BmBoxPtr<T>::operator=(const Unk_BmNewTag&) { Make(); return *this; }
-template <class T> Unk_BmBoxPtr<T>& Unk_BmBoxPtr<T>::operator=(int) { Release(); return *this; }
-template <class T> T* Unk_BmBoxPtr<T>::get() const { return m_p; }
-template <class T> T* Unk_BmBoxPtr<T>::operator->() const { return m_p; }
-template <class T> T& Unk_BmBoxPtr<T>::operator*() const { return *m_p; }
-template <class T> bool Unk_BmBoxPtr<T>::operator==(T* p) const { return m_p == p; }
-template <class T> bool Unk_BmBoxPtr<T>::operator!() const { return m_p == 0; }
-template <class T> void Unk_BmBoxPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void Unk_BmBoxPtr<T>::Make() { Release(); m_p = Create(0); }
-template <class T> void Unk_BmBoxPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-template <class T> TPtredDummy<T>* Unk_BmBoxPtr<T>::Allocate(void*) { return new TPtredDummy<T>(); }
-template <class T> T* Unk_BmBoxPtr<T>::Value(TPtredDummy<T>* p) { return p == NULL ? NULL : &p->value; }
-template <class T> TPtredDummy<T>* Unk_BmBoxPtr<T>::Owner(T* p)
+template <class T> Unk_BmBoxPtr /*GMS2 inline Unk_BmBoxPtr*/<T>& Unk_BmBoxPtr<T>::operator=(const Unk_BmNewTag&) { Make(); return *this; }
+template <class T> Unk_BmBoxPtr /*GMS2 inline Unk_BmBoxPtr*/<T>& Unk_BmBoxPtr<T>::operator=(int) { Release(); return *this; }
+template <class T> T /*GMS2 inline T*/* Unk_BmBoxPtr<T>::get() const { return m_p; }
+template <class T> T /*GMS2 inline T*/* Unk_BmBoxPtr<T>::operator->() const { return m_p; }
+template <class T> T /*GMS2 inline T*/& Unk_BmBoxPtr<T>::operator*() const { return *m_p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_BmBoxPtr<T>::operator==(T* p) const { return m_p == p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_BmBoxPtr<T>::operator!() const { return m_p == 0; }
+template <class T> void /*GMS2 inline void*/ Unk_BmBoxPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ Unk_BmBoxPtr<T>::Make() { Release(); m_p = Create(0); }
+template <class T> void /*GMS2 inline void*/ Unk_BmBoxPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <class T> TPtredDummy /*GMS2 inline TPtredDummy*/<T>* Unk_BmBoxPtr<T>::Allocate(void*) { return new TPtredDummy<T>(); }
+template <class T> T /*GMS2 inline T*/* Unk_BmBoxPtr<T>::Value(TPtredDummy<T>* p) { return p == NULL ? NULL : &p->value; }
+template <class T> TPtredDummy /*GMS2 inline TPtredDummy*/<T>* Unk_BmBoxPtr<T>::Owner(T* p)
 {
     return p == NULL ? NULL : reinterpret_cast<TPtredDummy<T>*>(reinterpret_cast<char*>(p) - offsetof(TPtredDummy<T>, value));
 }
-template <class T> void Unk_BmBoxPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
-template <class T> T* Unk_BmBoxPtr<T>::Create(void*) { return Value(static_cast<TPtredDummy<T>*>(InitRefCount(Allocate(0)))); }
-template <class T> void Unk_BmBoxPtr<T>::AddRefImpl(void*) const { Ref(Owner(m_p)); }
-template <class T> void Unk_BmBoxPtr<T>::ReleaseImpl(void*)
+template <class T> void /*GMS2 inline void*/ Unk_BmBoxPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
+template <class T> T /*GMS2 inline T*/* Unk_BmBoxPtr<T>::Create(void*) { return Value(static_cast<TPtredDummy<T>*>(InitRefCount(Allocate(0)))); }
+template <class T> void /*GMS2 inline void*/ Unk_BmBoxPtr<T>::AddRefImpl(void*) const { Ref(Owner(m_p)); }
+template <class T> void /*GMS2 inline void*/ Unk_BmBoxPtr<T>::ReleaseImpl(void*)
 {
     CPtred* owner = Owner(m_p);
     if (CPtred::ReleasePtred(owner) == 0) { Ref(owner); CPtred::DeletePtred(owner); }

@@ -90,6 +90,10 @@ class CFieldDataCli;   // C3: the real class (fielddatacli.h), MS2Ptr<CFieldData
 class TiXmlElement;
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
 
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/logstring.h"
+#endif  // MS2_GMS2
+
 
 
 
@@ -103,12 +107,33 @@ public:
 private:
     Unk_TiXmlString version, encoding, standalone;
 };
+#ifndef MS2_GMS2
 class TiXmlComment : public TiXmlNode   // C3: member view (the const char* ctor 0x140a27ec0 is emitted by blindmanager.cpp)
 {
 public:
     TiXmlComment(const char* pszValue);
     virtual ~TiXmlComment();
 };
+#else   // MS2_GMS2
+// The image expands the constructor and the empty destructor.
+class TiXmlComment : public Unk_TiXmlDocumentNode
+{
+public:
+    TiXmlComment(const char* pszText) : Unk_TiXmlDocumentNode(2)
+    {
+        reinterpret_cast<Unk_TiXmlDocumentText&>(m_38).assign(pszText, strlen(pszText));
+    }
+    virtual ~TiXmlComment() {}
+    // tinyxml.cpp and tinyxmlparser.cpp define these
+    virtual class TiXmlNode* Clone() const;
+    virtual void Print(FILE* pFile, int nDepth) const;
+    virtual const char* Parse(const char* p, class TiXmlParsingData* pData, TiXmlEncoding nEncoding);
+    virtual const TiXmlComment* ToComment() const { return this; }
+    virtual TiXmlComment* ToComment() { return this; }
+    virtual bool Accept(class TiXmlVisitor* pVisitor) const;
+    operator const TiXmlNode&() const { return reinterpret_cast<const TiXmlNode&>(*this); }
+};
+#endif  // !MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);   // C3: was FUN_140873420
 struct Unk_AvBox;
@@ -164,6 +189,7 @@ CStringW GetBlackMarketItemName(Unk_BmLanguage nLanguage, unsigned int nId);    
 
 class CNpcSpawnData;
 template <class T> class TPtr;
+#ifndef MS2_GMS2
 template <> class TPtr<CNpcSpawnData>   // C3: unit-local view of the counted handle
 {
 public:
@@ -172,6 +198,24 @@ public:
     CNpcSpawnData* operator->() const;
     void* m_pObj; void* m_pCtrl;
 };
+#else   // MS2_GMS2
+template <> class TPtr<CNpcSpawnData>
+{
+public:
+    TPtr() : p(0) {}
+    TPtr(const TPtr& v) : p(v.p) { AddRef(); }
+    ~TPtr() { Release(); }
+    CNpcSpawnData* operator->() const { return p; }
+private:
+    static void Reference(CNpcSpawnData* v) { CPtred::AddRefPtred(v); }
+    void AddRef() const { if (p) AddRefImpl((void*)0); }
+    void AddRefImpl(void*) const { Reference(p); }
+    void Release() { if (p) { ReleaseImpl((void*)0); p = 0; } }
+    void ReleaseImpl(void*) { if (CPtred::ReleasePtred(p) == 0) { Reference(p); CPtred::DeletePtred(p); } }
+    void* pad;
+    CNpcSpawnData* p;
+};
+#endif  // !MS2_GMS2
 // Model manager (editor side), 0x98 bytes (unit_140a2a0a0_modelpropertycache.cpp).
 class Unk_ModelMgr
 {
@@ -199,7 +243,11 @@ typedef std::map<CStringA, Unk_SoundTag> Unk_SoundTagMap;
 
 // the sound service's tag map, +0x58
 // ---- the field meta table export (editor side) ----------------------------------------------------------------
+#ifndef MS2_GMS2
 namespace Unk_TableExporter {                   // the exe has these in an anonymous namespace (RTTI: PortalInfo / _NpcInfo @?A0xb97b5ba5); named here because ?A0x<hash> mangling depends on the source path (the pins broke in the merge worktree)
+#else   // MS2_GMS2
+namespace {
+#endif  // !MS2_GMS2
 struct PortalInfo                           // <portal> row collected per field, 0x10 bytes
 {
     unsigned int m_nId;
@@ -219,7 +267,9 @@ struct _NpcInfo                              // npc spawn of a field, 0x20 bytes
     CStringW m_strEnd;
 };
 }
+#ifndef MS2_GMS2
 using namespace Unk_TableExporter;
+#endif  // !MS2_GMS2
 
 typedef ATL::CAtlList<PortalInfo> Unk_PortalList;
 typedef Unk_FieldPtr<Unk_PortalList> Unk_PortalListPtr;
@@ -283,6 +333,18 @@ struct Unk_XmlElementList* FUN_14028f8d0(struct Unk_XmlElement*);   // C3: was F
 bool IsElementAvailable(Unk_XmlElement *);  // C3: the definition's signature
 class CLogString;
 template <class T> void Unk_AchieveLog(CLogString*, int, int, const wchar_t*, const T&);   // C3: was FUN_14015eb90
+
+#ifdef MS2_GMS2
+CString FUN_14028d3c0(CString strPath);                                 // the file name of a path
+
+// A log line with one value.
+template <class T> inline void Unk_AchieveLog(CLogString* log, int level, int category, const wchar_t* format,
+                                              const T& first)
+{
+    const fmt::internal::ArgArray<1>::Type args = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(first)};
+    log->FUN_1406530d0(level, category, format, fmt::ArgList(fmt::internal::make_type(first), args));
+}
+#endif  // MS2_GMS2
 class CLogString* GetLogString();   // C3: was FUN_140166440
 CString FUN_1409a2360(const char* psz, int n);                          // text conversion
                        // language directory name (member: this=rcx, hidden return=rdx)
@@ -533,8 +595,19 @@ bool FUN_141825610(CString strPath, bool bMessageBox)
         strPath.Append(".sql");
     ATL::CAtlArray<int, ATL::CDefaultElementTraits<int> > languages;
     GetLocaleLanguage()->GetLanguages(languages);
+#ifndef MS2_GMS2
     std::vector<unsigned int> ids;
     ((class CItemDataTable*)(class Unk_IngTable*)(reinterpret_cast<Unk_IngTable*>(TSingleton<CItemDataTable>::GetInstance())))->LoadItemNameIds(ids);
+#else   // MS2_GMS2
+    ATL::CAtlArray<CString> files;                         // the item ids are the names of the item files
+    FindFiles(".xml", "./Data/Xml/item/", files, "", false);
+    ATL::CAtlArray<int> ids;
+    for (size_t i = 0; i < files.GetCount(); i++) {
+        char szName[_MAX_FNAME];
+        _splitpath(files[i], NULL, NULL, szName, NULL);
+        ids.Add(atoi(szName));
+    }
+#endif  // !MS2_GMS2
     ATL::CAtlFile file;
     file.Create(strPath, GENERIC_WRITE, 3, 2, 0x80, 0, 0);
     CString strHeader("USE [ms2_market]\n\nDELETE FROM dbo.tb_item_info\n");
@@ -546,11 +619,11 @@ bool FUN_141825610(CString strPath, bool bMessageBox)
     file.Write(strInsert, strInsert.GetLength());
     CString strRow;
     int nRows = 0;
-    for (unsigned int i = 0; i < ids.size(); i++) {
+    for (unsigned int i = 0; i < ids.size /*GMS2 ids.GetCount*/(); i++) {
         unsigned int nItemId = ids[i];
         MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
         if (spItem.get() != 0) {
-            if (nItemId == 0x9a1d21)
+            if (nItemId == 0x9a1d21 /*GMS2 1 || nItemId == 2*/)
                 continue;
             if (spItem->FUN_14053d550())
                 continue;
@@ -678,9 +751,15 @@ bool AddNpcInfo(unsigned int nNpc, _NpcInfo info, Unk_NpcMap& rMap)
         rMap[nNpc] = fresh;
     }
     Unk_NpcListPtr list(static_cast<const Unk_NpcListPtr&>(rMap[nNpc]));
+#ifndef MS2_GMS2
     POSITION pos = list.get()->Find(info, NULL);
     if (pos == NULL)
         list.get()->AddTail(info);
+#else   // MS2_GMS2
+    if (list.get()->Find(info) != NULL)
+        return true;
+    list.get()->AddTail(info);
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -712,13 +791,19 @@ bool ExportFieldMetaTable(bool bLog)
         CDebugConsole::GetInstance()->Print("Read Model Complete");
 #endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
     std::vector<MS2Ptr<CFieldData> > blocks;
     CFieldData::LoadFieldData();
     CFieldData::GetAllFields(blocks);
+#else   // MS2_GMS2
+    ATL::CAtlArray<CString> files;                         // one file for each map, the name is the map's id
+    FindFiles(".xml", "./Data/Xml/Map", files, "", false);
+#endif  // !MS2_GMS2
     Unk_PortalMap mapPortals;
     ATL::CAtlMap<unsigned int, CString> mapFluid(17, 0.75f, 0.25f, 2.25f, 10);
     Unk_FieldMapB mapInteract;
     CString strErrors;
+#ifndef MS2_GMS2
     int nBlock = 0;
 
     {
@@ -733,13 +818,31 @@ bool ExportFieldMetaTable(bool bLog)
             XmlGetAttr((class TiXmlElement*)(pField), "id", nFieldId);
             if (bLog) {
                 nBlock++;
-#ifndef MS2_GMS2
                 CDebugConsole::GetInstance()->Print("Parse blockfile : %d (%d of %d)", nFieldId, nBlock, blocks.size());
-#endif  // !MS2_GMS2
             }
             if (nFieldId >= 90000000)
                 continue;
             TiXmlElement* pBlock = ((class TiXmlElement*)FUN_14028f8d0((struct Unk_XmlElement*)(pField)));
+#else   // MS2_GMS2
+
+    {
+        for (size_t i = 0; i < files.GetCount(); i++) {
+            CString strFile = FUN_14028d3c0(files[i]);
+            unsigned int nFieldId = atoi(strFile);
+            if (nFieldId >= 90000000)
+                continue;
+            TiXmlDocument docField;
+            if (GetFileSystem()->LoadXmlFile(&docField, files[i], 0, true, false) == 0) {
+                strErrors.AppendFormat("** Not Find XmlFile. \n: %s\n", (const char*)files[i]);
+                continue;
+            }
+            TiXmlElement* pRoot = ((TiXmlElement*)((class Unk_XmlNode*)(&docField))->FirstChild("ms2"));
+            if (pRoot == NULL) {
+                strErrors.AppendFormat("** Invalid Xml format. \n: %s\n", (const char*)files[i]);
+                continue;
+            }
+            TiXmlElement* pBlock = ((class TiXmlElement*)FUN_14028f8d0((struct Unk_XmlElement*)(pRoot)));
+#endif  // !MS2_GMS2
             if (pBlock == NULL)
                 continue;
             TiXmlElement* pXblock = ((TiXmlElement*)((class Unk_XmlNode*)(pBlock))->FirstChild("xblock"));
@@ -764,15 +867,27 @@ bool ExportFieldMetaTable(bool bLog)
                 for (pEntity = ((TiXmlElement*)((class Unk_XmlNode*)(pEntity))->FirstChild("entity")); pEntity != NULL; pEntity = ((class TiXmlElement*)((class Unk_XmlNode*)(class TiXmlElement*)(pEntity))->NextSibling("entity"))) {
                     CString strModel = FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pEntity))->Attribute("modelName"), 0);
                     if (mgr.FUN_140a2a920(strModel, CString("SpawnPointNPC")) != 0) {
+#ifndef MS2_GMS2
                         Unk_RefArrayA npcs;
                         mgr.FUN_140a2aab0(pEntity, CString(strModel), "NpcList", (ATL::CAtlArray<TPtr<CNpcSpawnData> >*)&npcs);
+#else   // MS2_GMS2
+                        ATL::CAtlArray<TPtr<CNpcSpawnData> > npcs;
+                        mgr.FUN_140a2aab0(pEntity, CString(strModel), "NpcList", &npcs);
+#endif  // !MS2_GMS2
                         _NpcInfo npc;
                         npc.m_nFieldId = nFieldId;
                         mgr.GetPoint3Property(pEntity, strModel, "Position", (efd::Point3*)&npc.m_pos);
+#ifndef MS2_GMS2
                         for (size_t i = 0; i < FUN_1418311c0(&npcs); i++) {
                             TPtr<CNpcSpawnData> ref(*reinterpret_cast<TPtr<CNpcSpawnData>*>(FUN_14182fc10(&npcs, i)));
                             AddNpcInfo(((Unk_NpcData*)ref.operator->())->m_nId, npc, g_mapNpc);
                         }
+#else   // MS2_GMS2
+                        for (size_t i = 0; i < npcs.GetCount(); i++) {
+                            TPtr<CNpcSpawnData> ref(npcs[i]);
+                            AddNpcInfo(ref->id, npc, g_mapNpc);
+                        }
+#endif  // !MS2_GMS2
                     } else if (mgr.FUN_140a2a920(strModel, CString("MS2TaxiStation")) != 0) {
                         bool bHome;
                         mgr.GetBoolProperty(pEntity, strModel, "IsHomePrivilege", &bHome);
@@ -816,21 +931,33 @@ bool ExportFieldMetaTable(bool bLog)
                         mgr.FUN_140a2b270(pEntity, strModel, "SpawnPointID", &nSpawnPoint);
                         TPtr<CFieldSpawnTag> region = GetOrCreateSpawnTag(nFieldId, nSpawnPoint);
                         if (region->population > 0) {
+#ifndef MS2_GMS2
                             MS2Ptr<CRegionSpawnResult> group = ((CNpcDataTable*)(void*)((struct Unk_SpawnMgr*)GetNpcDataTableCli())->m_groups)->FindSpawnResult(CStringW(region->tag),
                                           region->difficultyMin, region->difficulty);
+#else   // MS2_GMS2
+                            MS2Ptr<CRegionSpawnResult> group = CNpcDataTable::FindSpawnResult(CStringW(region->tag), region->difficultyMin, region->difficulty);
+#endif  // !MS2_GMS2
                             if (FUN_14182fd90((Unk_Ref*)&group) != 0) {
                                 for (unsigned int i = 0; i < ((const Unk_ProbArray*)&group->m_aProb)->GetCount(); i++) {
                                     MS2Ptr<CRegionSpawnProb> entry(((const Unk_ProbArray*)&group->m_aProb)->operator[](i));
+#ifndef MS2_GMS2
                                     if (entry->m_pSpawn == 0)
                                         continue;
-                                    int nNpcId = entry->m_pSpawn->m_nNpcId /*GMS2 m_nId*/;
+                                    int nNpcId = entry->m_pSpawn->m_nNpcId;
                                     MS2Ptr<NpcDataCli> npcRow = ((NpcDataTableCli*)(void*)GetNpcDataTableCli())->Find(nNpcId);
                                     if (FUN_1409f90f0((Unk_AvBox *)&npcRow, 0) != 0)
                                         continue;
+#else   // MS2_GMS2
+                                    int nNpcId = entry->m_pSpawn->m_nId;
+#endif  // !MS2_GMS2
                                     _NpcInfo npc;
                                     npc.m_nFieldId = nFieldId;
                                     AddNpcInfo(nNpcId, npc, g_mapNpc);
+#ifndef MS2_GMS2
                                     CPetDataTable::PetPtr model = TSingleton<CPetDataTable>::GetInstance()->Find(CString(((Unk_NpcRow*)npcRow.operator->())->m_strModel));
+#else   // MS2_GMS2
+                                    CPetDataTable::PetPtr model = TSingleton<CPetDataTable>::GetInstance()->Find(CString(entry->m_pSpawn->m_model.m_strKfm));
+#endif  // !MS2_GMS2
                                     if (model.get() != 0)
                                         FUN_141826e40(model->GetId(), nFieldId, g_mapPet);
                                 }
@@ -870,6 +997,7 @@ bool ExportFieldMetaTable(bool bLog)
 #endif  // !MS2_GMS2
     }
     {
+#ifndef MS2_GMS2
         CString strTimeEvent = GetXmlPath("Table/Server", "timeEventData.xml");
         TiXmlDocument docTime;
         if (GetFileSystem()->LoadXmlFile(&docTime, strTimeEvent, 0, true, false) == 0)
@@ -877,6 +1005,35 @@ bool ExportFieldMetaTable(bool bLog)
         TiXmlElement* pTimeRoot = ((TiXmlElement*)((class Unk_XmlNode*)(&docTime))->FirstChild("ms2"));
         if (pTimeRoot == NULL)
             return false;
+#else   // MS2_GMS2
+        CString strTimeFiles = GetXmlPath("Table/Server", "TimeEventFiles.xml");
+        TiXmlDocument docFiles;
+        if (GetFileSystem()->LoadXmlFile(&docFiles, strTimeFiles, 0, true, false) == 0)
+            return false;
+        TiXmlElement* pFilesRoot = ((TiXmlElement*)((class Unk_XmlNode*)(&docFiles))->FirstChild("ms2"));
+        if (pFilesRoot == NULL) {
+            Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml \xd615\xc2dd\xc774 \xc798\xbabb \xb418\xc5c8\xc2b5\xb2c8\xb2e4[<ms2> {0}]", strTimeFiles);
+            return false;
+        }
+        ATL::CAtlArray<CString> timeFiles;
+        for (TiXmlElement* pFile = ((TiXmlElement*)((class Unk_XmlNode*)(pFilesRoot))->FirstChild("TimeEventFile")); pFile != NULL; pFile = ((class TiXmlElement*)((class Unk_XmlNode*)(class TiXmlElement*)(pFile))->NextSibling("TimeEventFile"))) {
+            if (!IsElementAvailable((Unk_XmlElement *)pFile))
+                continue;
+            int nId = 0;
+            CString strFile;
+            XmlGetAttr((class TiXmlElement*)(pFile), "id", nId);
+            XmlGetAttr((class TiXmlElement*)(pFile), "fileName", strFile);
+            timeFiles.Add(strFile);
+        }
+        for (size_t nFile = 0; nFile < timeFiles.GetCount(); nFile++) {
+        CString strTimeEvent = GetXmlPath("Table/Server", timeFiles[nFile]);
+        TiXmlDocument docTime;
+        if (GetFileSystem()->LoadXmlFile(&docTime, strTimeEvent, 0, true, false) == 0)
+            return false;
+        TiXmlElement* pTimeRoot = ((TiXmlElement*)((class Unk_XmlNode*)(&docTime))->FirstChild("ms2"));
+        if (pTimeRoot == NULL)
+            continue;
+#endif  // !MS2_GMS2
         for (TiXmlElement* pEvent = ((TiXmlElement*)((class Unk_XmlNode*)(pTimeRoot))->FirstChild("event")); pEvent != NULL; pEvent = ((class TiXmlElement*)((class Unk_XmlNode*)(class TiXmlElement*)(pEvent))->NextSibling("event"))) {
             if (!IsElementAvailable((Unk_XmlElement *)pEvent))
                 continue;
@@ -911,6 +1068,10 @@ bool ExportFieldMetaTable(bool bLog)
                     AddInteractFieldId(nInteract, fieldIds[i], mapInteract);
             }
         }
+
+#ifdef MS2_GMS2
+        }
+#endif  // MS2_GMS2
     }
 
 #ifndef MS2_GMS2

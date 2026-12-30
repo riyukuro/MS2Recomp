@@ -8,6 +8,12 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\pathengine\\loadcontentprocessing3d.cpp"
 #define NOMINMAX
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#include <string>
+// The image calls the assignment from a C string in this file.
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
 #include "pathengineglue.h"
 
 #include <windows.h>
@@ -21,7 +27,7 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
-bool HandleAssertion(const char* file, long line, const char* comment);
+bool HandleAssertion(const char* file, long /*GMS2 int*/ line, const char* comment);
 
 // The sample's assertD: reports once per site until the user answers No. The exe keeps the original build paths.
 #define MS2_PE_ASSERTD(file, line, expr)                                                                             \
@@ -95,7 +101,11 @@ void UnloadDLL(HMODULE module)
     MS2_PE_ASSERTD(MS2_PE_LOADDLL_H, 39, result != 0);
 }
 
+#ifndef MS2_GMS2
 void FormatError(char* buffer, const char* format, ...);
+#else   // MS2_GMS2
+int FormatError(char* buffer, const char* format, ...);
+#endif  // !MS2_GMS2
 
 // @0x1416413f0
 void GetRootInterfaces(HMODULE module, std::string& errorInfo, iErrorHandler* errorHandler, void*& root,
@@ -135,11 +145,15 @@ bool LoadDLL(const char* fileName, HMODULE& module, std::string& errorInfo)
 }
 
 // @0x1416415a0
-void FormatError(char* buffer, const char* format, ...)
+void /*GMS2 int*/ FormatError(char* buffer, const char* format, ...)
 {
     va_list args;
     va_start(args, format);
-    _vsnprintf /*GMS2 vsprintf_s*/(buffer, 100, format, args);
+#ifndef MS2_GMS2
+    _vsnprintf(buffer, 100, format, args);
+#else   // MS2_GMS2
+    return vsprintf_s(buffer, 100, format, args);
+#endif  // !MS2_GMS2
 }
 
 // @0x1416415e0
@@ -155,6 +169,7 @@ void ReportErrorMessage(const char* title, const char* text)
     MessageBoxA(0, text, title, MB_TASKMODAL);
 }
 
+#ifndef MS2_GMS2
 // @0x141641630
 bool AskYesNo(const char* title, const char* question, const char* detail)
 {
@@ -188,7 +203,7 @@ void Error(const char* errorType, const char* errorString, const char* const* at
 }
 
 // @0x141641d90
-void HandleTestFailure(const char* file, long line, const char* comment)
+void HandleTestFailure(const char* file, long /*GMS2 int*/ line, const char* comment)
 {
     std::ostringstream os;
     os << file << "(" << line << "): test(" << comment << ")";
@@ -197,7 +212,7 @@ void HandleTestFailure(const char* file, long line, const char* comment)
 }
 
 // @0x141641ec0
-bool HandleAssertion(const char* file, long line, const char* comment)
+bool HandleAssertion(const char* file, long /*GMS2 int*/ line, const char* comment)
 {
     std::ostringstream os;
     os << file << "(" << line << "): assertD(" << comment << ")" << std::endl;
@@ -207,6 +222,7 @@ bool HandleAssertion(const char* file, long line, const char* comment)
                            "Select Yes to continue to report this assertion in the future, or No to stop checking this.");
     return result;
 }
+#endif  // !MS2_GMS2
 
 typedef void tLoadContentProcessing3D(const char*, iErrorHandler*, void*&, iContentProcessing3D*&);
 typedef iContentProcessing3D* tLoadContentProcessing3DResult(const char*, iErrorHandler*);

@@ -908,9 +908,15 @@ int FUN_141424970(MS2Ptr<CItem> spItem, Unk_UgcPlayer* pPlayer)
     MS2Ptr<CItemData> spData = FUN_14053f870(spItem->GetItemId());
     if (spData == 0)
         return 0;
+
+#ifdef MS2_GMS2
+    unsigned aColor[4];
+#endif  // MS2_GMS2
     if (((Unk_UgcItemData*)spData.operator->())->IsAvatarColorItem())
     {
+#ifndef MS2_GMS2
         unsigned aColor[4];                                         // 16-byte buffer in the exe (/GS cookie), two used
+#endif  // !MS2_GMS2
         FUN_1414239e0(&aColor[0], 0, pPlayer);
         FUN_1414239e0(&aColor[1], 1, pPlayer);
         unsigned nItemId = ((Unk_UgcItemData*)spData.operator->())->FUN_14053e260();
@@ -927,13 +933,8 @@ int FUN_141424970(MS2Ptr<CItem> spItem, Unk_UgcPlayer* pPlayer)
         if (nItemId > 0)
         {
             CItemExtraData* pExtra = (Unk_UgcProxy*)spItem->GetProxy();
-#ifndef MS2_GMS2
             MS2Ptr<ItemColorEx> kRow = TSingleton<CItemDataTable>::GetInstance()->FindPaletteColor(
                 nItemId, spData, Delegate<bool(const ItemColorEx&, MS2Ptr<CItemData>)>(pExtra, &CItemExtraData::IsSameColor));
-#else   // MS2_GMS2
-            Delegate<bool(const ItemColorEx&, MS2Ptr<CItemData>)> kMatch(pExtra, &CItemExtraData::IsSameColor);
-            MS2Ptr<ItemColorEx> kRow = TSingleton<CItemDataTable>::GetInstance()->FindPaletteColor(nItemId, spData, kMatch);
-#endif  // !MS2_GMS2
             if (kRow.get() != 0)
                 return 1;
         }

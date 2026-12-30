@@ -127,6 +127,10 @@ bool /*GMS2 int*/ FUN_14053f8c0(unsigned nUid);
 bool /*GMS2 int*/ FUN_14053f940(unsigned nUid);
 extern Unk_Inventory g_143ab2a90;                           // the player's inventory
 #include <atlcoll.h>   // 0x1402a9d70 = CAtlMap<unsigned, CStringA>::CAtlMap(nBins, fOptimal, fLo, fHi, nBlock) (conditionutil)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/unk_1402a9d70.h"
+#endif  // MS2_GMS2
 void FUN_142ca4bc0();                                       // the exe's atexit destructors of the string arrays / marker
 void FUN_142ca4bf0();
 void FUN_142ca4c20();
@@ -156,6 +160,10 @@ static CString s_skill("skill");
 
 // @0x1400d24c0
 static CString s_stun("stun");
+
+#ifdef MS2_GMS2
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 
 #ifndef MS2_HOOK_DLL
 // @0x1400d24f0
@@ -369,7 +377,11 @@ CStringW FUN_140d2b8f0(MS2Ptr<CItem> spItem, const CStringW& strFilter)
                 std::pair<int, int> key;
                 key.first = FUN_1407181a0(ids.GetAt(0));
                 key.second = FUN_1407181a0(ids.GetAt(1));
+#ifndef MS2_GMS2
                 wanted.push_back(key);
+#else   // MS2_GMS2
+                wanted.push_back(std::move(key));
+#endif  // !MS2_GMS2
             }
         }
         int nRemaining = (int)wanted.size();
@@ -447,8 +459,13 @@ void FUN_140d2c2a0(MS2Ptr<ASTextInput> spInput, ATL::CAtlArray<CStringW>& arrLin
     if (arrLinks.IsEmpty())
         return;
     CStringW strHtml = spInput->GetHtmlText();
+#ifndef MS2_GMS2
     if (strHtml.IsEmpty())
         return;
+#else   // MS2_GMS2
+    if (!strHtml.IsEmpty())
+    {
+#endif  // !MS2_GMS2
 
     ATL::CAtlList<CStringW> links(10);
     if (FindLinks(CStringW(strHtml), links, CStringW(L"<A HREF="), CStringW(L"/A>")))
@@ -476,6 +493,10 @@ void FUN_140d2c2a0(MS2Ptr<ASTextInput> spInput, ATL::CAtlArray<CStringW>& arrLin
             }
         }
     }
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x140d2c620
@@ -776,10 +797,14 @@ CStringW FUN_140d2e6f0(MS2Ptr<CItem> spItem)
 // @0x140d2e900
 CStringW FUN_140d2e900(unsigned nItemId, int nGrade)
 {
+#ifndef MS2_GMS2
     unsigned __int64 nLinkId = nItemId;
     int nZero = 0;
     Unk_ChatLinkKind eKind = CHATLINK_ITEM_ID;
     CStringW strLink = StringFormat(L"'event:itemTooltip,{0},{1},{2},{3},{4}'", nLinkId, eKind, nZero, nItemId, reinterpret_cast<ItemGradeKey&>(nGrade));
+#else   // MS2_GMS2
+    CStringW strLink = StringFormat(L"'event:itemTooltip,{0},{1},{2},{3},{4}'", (unsigned __int64)nItemId, CHATLINK_ITEM_ID, 0, nItemId, reinterpret_cast<ItemGradeKey&>(nGrade));
+#endif  // !MS2_GMS2
     CStringW strColor = TSingleton<CItemDataTable>::GetInstance()->GetTextColorString((ItemGradeKey)nGrade);
     return FUN_140d2ef00(CStringW(strLink), CStringW(strColor), GetItemDisplayName((int)nItemId));
 }
@@ -788,10 +813,15 @@ CStringW FUN_140d2e900(unsigned nItemId, int nGrade)
 // @0x140d2ea90
 CStringW FUN_140d2ea90(int nNameId, int nGrade, unsigned nCount, int nUid)
 {
+#ifndef MS2_GMS2
     unsigned __int64 nLinkId = (__int64)nUid;
     int nZero = 0;
     Unk_ChatLinkKind eKind = CHATLINK_ITEM_OWNED;
     CStringW strLink = StringFormat(L"'event:itemTooltip,{0},{1},{2},{3},{4}'", nLinkId, eKind, nZero, nUid, nCount);
+#else   // MS2_GMS2
+    unsigned __int64 nLinkId = (__int64)nUid;
+    CStringW strLink = StringFormat(L"'event:itemTooltip,{0},{1},{2},{3},{4}'", nLinkId, CHATLINK_ITEM_OWNED, 0, nUid, nCount);
+#endif  // !MS2_GMS2
     CStringW strColor = TSingleton<CItemDataTable>::GetInstance()->GetTextColorString((ItemGradeKey)nGrade);
     return FUN_140d2ef00(CStringW(strLink), CStringW(strColor), GetItemDisplayName(nNameId));
 }

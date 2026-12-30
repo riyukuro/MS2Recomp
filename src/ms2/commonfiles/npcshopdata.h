@@ -15,6 +15,12 @@
 #else
 #define MS2_NPCSHOPDATA_STATIC static
 #endif
+
+#ifdef MS2_GMS2
+// the image has them as globals (the order of the loads and stores around them shows it)
+#undef MS2_NPCSHOPDATA_STATIC
+#define MS2_NPCSHOPDATA_STATIC
+#endif  // MS2_GMS2
 #include <afx.h>
 #include <atlcoll.h>
 #include <map>
@@ -75,7 +81,7 @@ public:
     bool IsBuyableNow();                            // buyable now
 
 #ifdef MS2_GMS2
-    void Validate(CString& strError, const unsigned& nShopId);   // checks the row (strError: what is wrong)
+    int Validate(CString& strError, const unsigned& nShopId);   // checks the row (strError: what is wrong)
 #endif  // MS2_GMS2
 
     unsigned m_nSn;                                  // +0x18 sn

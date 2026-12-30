@@ -305,6 +305,7 @@ CStringW CubeMapInformationService::GetMessageText(int nMessage)
 // @0x1410d6590
 void Unk_MyPCHousingSvc::ShowBuildNotice(int nMessage)
 {
+#ifndef MS2_GMS2
     if (nMessage == 0x22) {
         ((class CUIService*)(class Unk_LockUIManager*)(reinterpret_cast<Unk_LockUIManager*>(TSingleton<CUIService>::GetInstance())))->FUN_141add1f0();
     }
@@ -321,6 +322,24 @@ void Unk_MyPCHousingSvc::ShowBuildNotice(int nMessage)
             ShowSystemNotice(strText, 1, 1);
         }
     }
+#else   // MS2_GMS2
+    if (nMessage == 0x22) {
+        ((class CUIService*)(class Unk_LockUIManager*)(reinterpret_cast<Unk_LockUIManager*>(TSingleton<CUIService>::GetInstance())))->FUN_141add1f0();
+        return;
+    }
+    else if (nMessage == 1) {
+        return;
+    }
+    CString strKey;
+    if (GetMessageSoundKey(nMessage, strKey) == 1) {
+        CString strNone("");
+        PlaySystemSound(strKey, strNone);
+    }
+    CStringW strText = reinterpret_cast<CubeMapInformationService*>(this)->GetMessageText(nMessage);
+    if (!strText.IsEmpty()) {
+        ShowSystemNotice(strText, 1, 1);
+    }
+#endif  // !MS2_GMS2
 }
 
 // a byte-sized enum (value of an int-keyed map; the name only fixes the COMDAT sort position, before Unk_CMISKindA)
@@ -350,5 +369,10 @@ void Unk_CMISDriveHead()
     efd::vector<int> v;
     (void)v;
 }
+
+#ifdef MS2_GMS2
+// not in the unit of the service's constructor: there the call may throw as far as the compiler knows
+__declspec(noinline) Unk_CMISFlags3::Unk_CMISFlags3() : a(false), b(false), c(false) {}
+#endif  // MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142cac290-0x142cac3b0 .text$yd

@@ -113,9 +113,11 @@ CCustomizedTexInfo::~CCustomizedTexInfo()
 // @0x1411660b0
 void* FUN_1411660b0(CCustomizedTextureManager* pMgr, CCustomizedTexInfo* pA, CCustomizedTexInfo* pB)
 {
+#ifndef MS2_GMS2
     void* pResult = FUN_141166c80(pMgr, pA, pB);
     if (pResult != 0)
         return pResult;
+#endif  // !MS2_GMS2
     return FUN_141166110(pMgr, pA, pB);
 }
 

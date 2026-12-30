@@ -5,17 +5,57 @@
 #include "ms2/commonfiles/stream.h"
 #include "ms2/commonfiles/constraints.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/exception.h"
+#endif  // MS2_GMS2
+
 // Inclusive range constraint and the constrained byte read: unit_1401f9eb0's Unk_140203550<T> (ctor 0x140203550 for
 // unsigned char) and Unk_Read8 (0x140202740). Declared only; unit_1401f9eb0 holds the definitions.
+#ifndef MS2_GMS2
 template<class T> struct Unk_140203550 { T minimum, maximum; Unk_140203550(T constraintMin, T constraintMax); bool Check(T value) const; };
 template<class Constraint> unsigned char Unk_Read8(void* packet, Constraint constraint);
+#else   // MS2_GMS2
+// The global client expands the constrained reads where they are used, so their bodies stand here.
+template<class T> struct Unk_140203550 {
+    T minimum, maximum;
+    Unk_140203550(T constraintMin, T constraintMax) : minimum(constraintMin), maximum(constraintMax) {}
+    bool Check(T value) const { return minimum <= value && maximum >= value; }
+};
+template<class Constraint> unsigned char Unk_Read8(void* packet, Constraint constraint)
+{
+    unsigned char value = reinterpret_cast<CInputStream*>(static_cast<unsigned char*>(packet) + 8)->ReadUInt8();
+    if (!constraint.Check(value))
+        throw Exception(13);
+    return value;
+}
+#endif  // !MS2_GMS2
 // Reader wrapper: CIOBuffer at +0, CInputStream at +8. Only the constrained read helpers used here are declared.
 class Unk_SPDReader : public CIOBuffer, public CInputStream {
 public:
     // the constrained byte read is the free Unk_Read8 (0x140202740); the wide read is Unk_PayloadReader::ReadWide (0x140202f40)
 };
 // The payload reader of unit_1401f9eb0 (same object: CIOBuffer + CInputStream at +8), which owns the constrained read templates.
+#ifndef MS2_GMS2
 struct Unk_PayloadReader : Unk_SPDReader { template<class C> CString ReadNarrowWrapper(C constraint); template<class C> CStringW ReadWide(C constraint); };
+#else   // MS2_GMS2
+struct Unk_PayloadReader : Unk_SPDReader {
+    template<class C> CString ReadNarrow(C constraint)
+    {
+        CString value = ReadString();
+        if (!constraint.Check(value))
+            throw Exception(13);
+        return value;
+    }
+    template<class C> CString ReadNarrowWrapper(C constraint) { return ReadNarrow(constraint); }
+    template<class C> CStringW ReadWide(C constraint)
+    {
+        CStringW value = ReadUnicodeString();
+        if (!constraint.Check(value))
+            throw Exception(13);
+        return value;
+    }
+};
+#endif  // !MS2_GMS2
 
 // Plain data record copied into Unk_SPDA.
 struct Unk_SPD0 {

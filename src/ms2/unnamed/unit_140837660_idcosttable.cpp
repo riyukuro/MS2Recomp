@@ -14,6 +14,10 @@
 #define MS2_THIS_FILE ""
 #include "ms2/placeholder/ms2stdafx.h"
 #include <atlcoll.h>
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CRBMap<int, unsigned __int64, ATL::CDefaultElementTraits<int> >::Lookup/mutable
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/clockcriticalsection.h"
 
@@ -51,8 +55,14 @@ unsigned __int64 FUN_140837770(int nId, unsigned nCount)
     unsigned __int64 nCost = 0;
     if (HasCost(nId) == 0)
         return nCost;
+#ifndef MS2_GMS2
     s_costs.Lookup(nId, nCost);
     return nCost * nCount;
+#else   // MS2_GMS2
+    if (const Unk_CostMap::CPair* pPair = s_costs.Lookup(nId))
+        nCost = pPair->m_value;
+    return nCost * nCount;
+#endif  // !MS2_GMS2
 }
 
 // @0x1408377d0

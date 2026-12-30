@@ -172,6 +172,7 @@ CString SkillTargetRecord::GetArrowEffect()
 }
 #endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x141758fb0
 unsigned SkillTargetRecord::GetSkillId()
 {
@@ -183,6 +184,7 @@ unsigned short SkillTargetRecord::FUN_141758fe0()
 {
     return m_spLevel->GetLevel();
 }
+#endif  // !MS2_GMS2
 
 // @0x141759190
 int SkillTargetRecord::GetStartTick()
@@ -521,6 +523,38 @@ int CSkillRecord::FUN_141759f70()
     return m_spLevel->FUN_1408043f0(m_nMotion, m_nAttackIndex);
 }
 
+#ifdef MS2_GMS2
+// @gms 0x140c36470 ?Reset@CSkillRecord@@QEAAXXZ
+void CSkillRecord::Reset()
+{
+    m_nTick = 0;
+    m_nSendTick = 0;
+    m_nCastId = 0;
+    m_nSkillId = 0;
+    m_nLevel = 0;
+    m_spSkill = 0;
+    m_spLevel = 0;
+    m_nMotion = 0;
+    m_fDuration = 0;
+    m_fElapsed = 0;
+    m_f80 = 0;
+    m_n84 = 0;
+    m_nA0 = 0;
+    m_n88 = 0;
+    m_nAttack = 0;
+    m_ptDir = DAT_143b01a60;
+    m_ptRot = DAT_143b01a60;
+    m_nAttackIndex = 0;
+    m_bEnd = 0;
+    m_n98 = 0;
+    m_n9c = 0;
+    m_nSendCount = 0;
+    m_bAE = false;
+    m_nB0 = 0;
+    m_mapC0.RemoveAll();
+}
+#endif  // MS2_GMS2
+
 // @0x141759fc0
 void CSkillRecord::FUN_141759fc0()
 {
@@ -613,7 +647,11 @@ int CSkillRecord::HasTarget(unsigned nKey, unsigned nTarget)
 {
     TargetSetPtr spTargets;
     if (m_targets.Lookup(nKey, spTargets))
+#ifndef MS2_GMS2
         return spTargets->find(nTarget) != spTargets->end();
+#else   // MS2_GMS2
+        return spTargets->find(nTarget) != spTargets->end() ? 1 : 0;
+#endif  // !MS2_GMS2
     return 0;
 }
 

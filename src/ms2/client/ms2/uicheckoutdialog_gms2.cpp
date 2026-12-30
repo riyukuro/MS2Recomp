@@ -51,7 +51,12 @@ public:
     CStringW m_strImage;                                        // +0x40
 };
 CStringW FUN_14028dfa0(const CStringW&, const fmt::ArgList&);  // the text of a key, with its values
-FMT_VARIADIC_W(CStringW, FUN_14028dfa0, CStringW)
+template <typename T0, typename T1, typename T2>
+__forceinline CStringW FormatKeyText(CStringW strKey, const T0& v0, const T1& v1, const T2& v2)
+{
+    const fmt::internal::ArgArray<3>::Type array = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(v0), fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(v1), fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(v2)};
+    return FUN_14028dfa0(strKey, fmt::ArgList(fmt::internal::make_type(v0, v1, v2), array));
+}
 class Unk_CashPlayer;
 class Unk_140166410* FUN_140166410();
 struct Unk_BanConfig* FUN_14025e7b0();
@@ -62,7 +67,7 @@ void FUN_141901470(int nRelease, int nLayer);
 unsigned ParseUInt(const CString& str);
 CString FUN_14016a600(const wchar_t* sz, int nCodePage);
 CString FUN_14102a0b0(int nType, const CString& strKey, const CString& strImage, CString strPath);   // the banner file
-CStringW FUN_1409404f0(__int64 nValue);                         // a number with separators
+CStringW FUN_140719a00(__int64 nValue);                         // a number
 CStringW FUN_140719900(CStringW strNumber);                     // separators in a number that is text already
 CStringW FUN_14083cb20(const CStringW& str);
 CStringW GetStringCommonByKey(const CStringW& strKey);
@@ -204,7 +209,7 @@ int UICheckoutDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value
                         // tells the limits of the meso market that the token falls under
                         Unk_MesoLimits& rLimits = TSingleton<CMesoMarketMan>::GetInstance()->GetLimits();
                         int nBuy = TSingleton<CMesoMarketMan>::GetInstance()->GetBuy();
-                        CStringW strText = FUN_14028dfa0(CStringW(L"s_msg_item_buy_confirm_prepaid"), nBuy, rLimits.m_n20, rLimits.m_nBase);
+                        CStringW strText = FormatKeyText(CStringW(L"s_msg_item_buy_confirm_prepaid"), nBuy, rLimits.m_n20, rLimits.m_nBase);
                         spBox = CreateMessageBox(0x10, strText, 0, L"");
                     }
                     if (spBox.get() != 0) {
@@ -249,7 +254,7 @@ void UICheckoutDialog::ReadProducts(CInPacket& rPacket)
         spProduct->m_nSaleTag = rPacket.ReadUInt8();
         spProduct->m_bPrepaid = rPacket.ReadUInt8() != 0;
         bPrepaid = bPrepaid || spProduct->m_bPrepaid;
-        spProduct->m_spItem = new CProductItem();
+        spProduct->m_spItem.AssignRaw(new CProductItem());
         spProduct->m_spItem->m_nItemId = rPacket.ReadInt32();
         spProduct->m_spItem->m_nRarity = rPacket.ReadUInt8();
         spProduct->m_spItem->m_nCount = (unsigned)rPacket.ReadInt32();
@@ -262,6 +267,12 @@ void UICheckoutDialog::ReadProducts(CInPacket& rPacket)
     }
 }
 
+// an amount with separators
+static __forceinline CStringW AmountText(__int64 nAmount)
+{
+    return FUN_14083cb20(FUN_140719a00(nAmount));
+}
+
 // @gms 0x140637a00 ?UpdateProducts@UICheckoutDialog@NexonArena@@QEAAXXZ
 void UICheckoutDialog::UpdateProducts()
 {
@@ -271,21 +282,21 @@ void UICheckoutDialog::UpdateProducts()
     for (ProductMap::iterator it = m_products.begin(); it != m_products.end(); ++it) {
         int nItemId = it->second->m_spItem->m_nItemId;
         MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
-        if (spItem == 0)
-            continue;
-        ASObj obj(2);
-        obj.SetStringMember("productSN", Unk_SocketFormat("{0}", it->second->m_nId));
-        obj.SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId));
-        obj.SetStringMember("iconPath", *spItem->property.GetSlotIcon());
-        obj.PutInt("saleTag", it->second->m_nSaleTag);
-        obj.PutInt("tooltip", 1);
-        __int64 nPrice = it->second->m_nPrice;
-        __int64 nSalePrice = it->second->m_nSalePrice;
-        obj.SetWStringMember("originalPrice", nPrice > nSalePrice ? FUN_14083cb20(FUN_1409404f0(nPrice)) : CStringW(L""));
-        obj.SetWStringMember("salePrice", FUN_14083cb20(FUN_1409404f0(nSalePrice)));
-        arr.PushValue(obj.GetValue());
+        if (spItem != 0) {
+            ASObj obj(2);
+            obj.SetStringMember("productSN", Unk_SocketFormat("{0}", it->second->m_nId));
+            obj.SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId));
+            obj.SetStringMember("iconPath", *spItem->property.GetSlotIcon());
+            obj.PutInt("saleTag", it->second->m_nSaleTag);
+            obj.PutInt("tooltip", 1);
+            __int64 nPrice = it->second->m_nPrice;
+            __int64 nSalePrice = it->second->m_nSalePrice;
+            obj.SetWStringMember("originalPrice", nPrice > nSalePrice ? AmountText(nPrice) : CStringW(L""));
+            obj.SetWStringMember("salePrice", AmountText(nSalePrice));
+            arr.PushValue(obj.GetValue());
+        }
     }
-    m_30->Invoke("setProduct", arr);
+    m_30->InvokeHere("setProduct", arr);
 }
 
 // @gms 0x140637f60 ?SetBalance@UICheckoutDialog@NexonArena@@QEAAX_J0@Z
@@ -294,7 +305,7 @@ __declspec(noinline) void UICheckoutDialog::SetBalance(__int64 nCash, __int64 nM
     m_nCash = nCash;
     m_nMerat = nMerat;
     if (FUN_141924630() != 0 && m_30 != NULL)
-        m_30->Invoke("setBalance", FUN_14083cb20(FUN_1409404f0(m_nCash)), FUN_14083cb20(FUN_1409404f0(m_nMerat)));
+        m_30->InvokeHere("setBalance", AmountText(m_nCash), AmountText(m_nMerat));
 }
 
 // @gms 0x140638150 ?BuildBanners@UICheckoutDialog@NexonArena@@QEAAXAEAV?$CAtlArray@V?$MS2Ptr@VUnk_CashBannerRecord@@@@V?$CElementTraits@V?$MS2Ptr@VUnk_CashBannerRecord@@@@@ATL@@@ATL@@@Z
@@ -302,8 +313,7 @@ void UICheckoutDialog::BuildBanners(ATL::CAtlArray<MS2Ptr<Unk_CashBannerRecord> 
 {
     for (size_t i = 0; i < rRecords.GetCount(); i++) {
         MS2Ptr<Unk_CashBannerRecord> spRecord = rRecords[i];
-        if (spRecord == 0)
-            continue;
+        if (spRecord != 0) {
         MS2Ptr<CBanner> spBanner(new CBanner());
         CString strKey = FUN_14016a600(spRecord->m_strKey, 0);
         spBanner->m_strImage = FUN_14016a600(spRecord->m_strImage, 0);
@@ -314,6 +324,7 @@ void UICheckoutDialog::BuildBanners(ATL::CAtlArray<MS2Ptr<Unk_CashBannerRecord> 
         if (strPath.GetLength() > 0) {
             spBanner->m_strPath = strPath;
             ShowBanner(strKey);
+        }
         }
     }
 }
@@ -360,6 +371,8 @@ int UICheckoutDialog::vfunc_48()
 
 // ---- the payment page ----
 
+bool UICheckoutWebDialog::ms_bNavigated;
+
 // @gms 0x1406387f0 ??0UICheckoutWebDialog@NexonArena@@QEAA@XZ
 UICheckoutWebDialog::UICheckoutWebDialog()
     : UIWebBrowserBase(4), m_nDialogWidth(0), m_nDialogHeight(0), m_bSuccess(false)
@@ -385,6 +398,7 @@ void UICheckoutWebDialog::SetUrl(CStringA strUrl)
 void UICheckoutWebDialog::OnNavigate(const CStringA& strUrl)
 {
     m_strPayUrl = strUrl;
+    ms_bNavigated = true;
     if (HasResult("cancel")) {
         COutPacket packet(CHECKOUT_SEND_PACKET, 0);
         packet.Encode1(5);
@@ -408,7 +422,7 @@ void UICheckoutWebDialog::OnUrlChanged(const std::string& strUrl)
 {
     size_t nPos = strUrl.find_last_of("/");
     if (nPos != std::string::npos) {
-        if (strUrl.substr(nPos, strUrl.length() - nPos) == "/success")
+        if (strUrl.substr(nPos).compare("/success") == 0)
             m_bSuccess = true;
     }
 }
@@ -492,12 +506,12 @@ void UICheckoutWebDialog::OnLoadComplete()
 // @gms 0x140639420 ?vfunc_26@UICheckoutWebDialog@NexonArena@@UEAAXXZ
 void UICheckoutWebDialog::vfunc_26()
 {
-    UIDialog::vfunc_26();
+    UIWebBrowserBase::vfunc_26();
     vfunc_86();
     m_strPayUrl.Empty();
     if (COffscreenWebBrowser* pBrowser = TSingleton<CWebBrowserService>::GetInstance()->FindBrowser(m_nBrowserId)) {
         pBrowser->FUN_141612ba0();
-        pBrowser->SetOnUrlChanged(Delegate<void(const std::string&)>());
+        pBrowser->FUN_141612c20();
     }
 }
 

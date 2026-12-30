@@ -27,6 +27,10 @@ public:
     void GetState(unsigned* s1, unsigned* s2, unsigned* s3);        // 0x1407683d0
     void SetRaw(unsigned s1, unsigned s2, unsigned s3);     // 0x140768450
     unsigned int FUN_1407684c0();                   // next
+
+#ifdef MS2_GMS2
+    unsigned operator()(unsigned nCount) { return FUN_1407684c0() % nCount; }     // for std::random_shuffle
+#endif  // MS2_GMS2
     int Range(unsigned nCount, int nBase);          // 0x1407685b0 nBase + next % nCount
 private:
     unsigned m_s1;                                  // +0x00

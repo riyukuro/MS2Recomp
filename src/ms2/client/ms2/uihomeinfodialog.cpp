@@ -83,7 +83,11 @@ public:
 template <> MS2Ptr<ASDropdownMenu> UISwfEntity::GetChild<ASDropdownMenu>(const CString& strName);   // 0x140c28560, owned by uiinventorydialog
 // The home info panel the visitors book button is looked up on: an ASGameEntity (the MS2Ptr dtor/bool/-> at
 // 0x140ba7b40/bf0/c00 and GetChild 0x140ede180 carry only the ASGameEntity name besides stand-ins).
+#ifndef MS2_GMS2
 class ASGameEntity : public ASDisplayObject { public: virtual void vfunc_2(int, int, int); };
+#else   // MS2_GMS2
+#include "ms2/placeholder/asgameentity.h"
+#endif  // !MS2_GMS2
 
 
 
@@ -101,7 +105,20 @@ extern __int64 DAT_143ab2898;                                       // wallet: m
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<unsigned int>::Get
 #include "ms2/client/ms2/fielddatacli.h"
 #include "ms2/client/ms2/addresstable.h"   // C3: CAddressTable::FormatChecked
+#ifndef MS2_GMS2
 class Unk_ReportDialogAccess : public UIDialog { public: template<class T> MS2Ptr<T> GetChild(const CString& name); };   // C3: the child lookup 0x140ede180 (defined in uitencentuserreportdialog.cpp)
+#else   // MS2_GMS2
+class Unk_ReportDialogAccess : public UIDialog    // the child lookup, expanded by its callers
+{
+public:
+    template<class T> __forceinline MS2Ptr<T> GetChild(const CString& name)
+    {
+        if (m_30 == 0)
+            return 0;
+        return m_30->FUN_140accfb0<T>(name);
+    }
+};
+#endif  // !MS2_GMS2
 template <int N> struct Unk_CMISTree;                              // the visitor id tree (a std::set<__int64>)
 class CubeMapInformationService : public efd::ISystemService   // C3: member view (the real header brings dynamic initializers)
 {
@@ -621,12 +638,14 @@ void UIHomeInfoDialog::FUN_1412c7600()
     if (((CubeMapInformationService*)Unk_AkoHouseSvc::GetInstance())->FUN_1410c3600(2))
         nText = 0x897;
     CStringW strText = FormatStringId<CStringW>(nText, TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, m_17c));
-    MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, strText, 0, CStringW(L""));
-    if (spBox.get() != 0)
     {
-        spBox->SetButtonPreset(1);
-        spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIHomeInfoDialog::FUN_1412c7aa0));
-        FUN_140d73c60(spBox);
+        MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, strText, 0, CStringW(L""));
+        if (spBox.get() != 0)
+        {
+            spBox->SetButtonPreset(1);
+            spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIHomeInfoDialog::FUN_1412c7aa0));
+            FUN_140d73c60(spBox);
+        }
     }
 #endif  // !MS2_GMS2
 }

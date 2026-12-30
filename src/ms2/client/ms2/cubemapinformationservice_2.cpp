@@ -53,16 +53,28 @@ public:
 MS2Ptr<CItemData> FUN_14053f870(int);
 class UIUGCCubePaletteDialog;
 UIUGCCubePaletteDialog* GetUGCCubePaletteDialog(int);
+#ifndef MS2_GMS2
 class UIUGCCubePaletteDialog   // C3: member view for the former free stand-ins
 {
 public:
     void FUN_140eef560(int);
 };
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/client/ms2/uiugccubepalettedialog.h"
+#endif  // !MS2_GMS2
 
 // @0x1410b4e80
 CubeHolderManager::CubeHolderManager() : palette(0),selected(0) {}
 // @0x1410b4f00
+#ifndef MS2_GMS2
 CubeHolderManager::~CubeHolderManager() {}
+#else   // MS2_GMS2
+CubeHolderManager::~CubeHolderManager()
+{
+    selected = NULL;
+}
+#endif  // !MS2_GMS2
 
 // Constructs a local RTTI object; not hooked.
 // @0x1410b4f60
@@ -87,7 +99,9 @@ int CubeHolderManager::FUN_1410b50d0(MS2Ptr<CubeItemInfo>& out) {
         if(cube==0) continue;
         if(IsItemAllowedInCurrentSpace(cube->GetItemId())) {
             out=cube->GetInfo();
+#ifndef MS2_GMS2
             selected=cube;
+#endif  // !MS2_GMS2
             return 1;
         }
     }

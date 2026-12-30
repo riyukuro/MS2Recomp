@@ -16,7 +16,7 @@ unsigned long ParseULongW(const CStringW& str);   // a wide string as an unsigne
 #ifdef MS2_GMS2
 // The getters below have no function of their own in the image.
 CString ToNarrowString(const CStringW& str);
-std::vector<int> FUN_140719090(const CStringW& str);
+std::vector<int /*GMS2 unsigned*/> FUN_140719090(const CStringW& str);
 __int64 ParseInt64W(const CStringW& str);
 bool ParseBoolW(const CStringW& str);
 CStringW FUN_140718600(const CStringW& str);   // a quoted text value as plain text
@@ -63,7 +63,7 @@ public:
     __int64 GetInt64(const CStringW& strKey, const __int64& nDefault);   // value as an __int64 (unit_140d1ae30)
 #else   // MS2_GMS2
     // a template: a unit without this getter must not see the copy of a vector<int> in front of its own
-    template <int N = 0> std::vector<int> GetIntArray(const CStringW& strKey, const std::vector<int>& vDefault)
+    template <int N = 0> std::vector<unsigned> GetIntArray(const CStringW& strKey, const std::vector<unsigned>& vDefault)
     {
         CStringW strValue;
         if (!m_values.Lookup(strKey, strValue))

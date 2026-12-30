@@ -58,12 +58,6 @@ public:
 // The map data of the current field: +0x140375570 tells whether the field revives players on its own.
 class Unk_DeadField : public CFieldData { };
 
-#ifdef MS2_GMS2
-// The image calls this small one, which only the state of the dead uses.
-// @gms 0x1402a0150 ?HasPropertyTag@Unk_DeadFieldTags@@QEAA_N_K@Z
-struct Unk_DeadFieldTags { bool HasPropertyTag(size_t nTag); };
-#endif  // MS2_GMS2
-
 // The player manager singleton.
 class Unk_DeadWorld
 {
@@ -150,7 +144,7 @@ void StateDead::vfunc_4(StateData* pData)
                 bRevive = true;
                 nAnimId = *reinterpret_cast<Common::Constants::Value<int>*>(&((struct Unk_DeadConsts*)GetClientConstants())->m_reviveAnim)->Get();
             }
-            else if (reinterpret_cast<Unk_DeadFieldTags*>(pField)->HasPropertyTag(0))   // NoTombAnimation
+            else if (pField->HasPropertyTag(0))   // NoTombAnimation
             {
                 bRevive = true;
                 nAnimId = 1;

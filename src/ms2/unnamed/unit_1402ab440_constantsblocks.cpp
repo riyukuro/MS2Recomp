@@ -206,7 +206,7 @@ class CFileSystem;
 class CLogString;
 
 // Registry of every Object (filled by Value<T>::Value through Constants::Register).
-static ATL::CAtlArray<Common::Constants::Object*> s_objects;                             // @0x1400b59f0 (DAT_143aad0f0)
+static /*GMS2 ::*/ ATL::CAtlArray<Common::Constants::Object*> s_objects;                             // @0x1400b59f0 (DAT_143aad0f0)
 
 #ifdef MS2_GMS2
 // MS2_GMS2_LIB forceinline ATL::CRBMap<CStringA, CStringA>::Lookup/2
@@ -216,7 +216,11 @@ namespace Common {
 
 // ---- Object -------------------------------------------------------------------------------------------------------
 // @0x1402b7560
+#ifndef MS2_GMS2
 void Constants::Object::Error(const char* msg) { MessageBoxA(NULL, msg, "Constants error", 0); }
+#else   // MS2_GMS2
+void Constants::Object::Error(const char* msg) {}   // the global build reports nothing
+#endif  // !MS2_GMS2
 // @0x1402b72d0
 Constants::Object::Object(const char* typeName) : m_defined(false), m_hasKey(false), m_loaded(false), m_forced(false)
 {
@@ -1289,7 +1293,11 @@ void Common::Constants::vfunc_0()
     tierItems.SetAt(4, &SellPriceExcellentMax);
     tierItems.SetAt(5, &SellPriceLegendaryMax);
     tierItems.SetAt(6, &SellPriceArtifactMax);
+#ifndef MS2_GMS2
     LapenShardOpenQuestID.Define("LapenShardOpenQuestID", std::vector<unsigned>());
+#else   // MS2_GMS2
+    GetOr("LapenShardOpenQuestID", &LapenShardOpenQuestID, 0);
+#endif  // !MS2_GMS2
     MaidNameLengthMin.Define("MaidNameLengthMin", 1);
     MaidNameLengthMax.Define("MaidNameLengthMax", 12);
     MaidDescLengthMin.Define("MaidDescLengthMin", 1);

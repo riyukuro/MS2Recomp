@@ -1,0 +1,63 @@
+#unit	macro	text	why
+reservedwordtable.cpp	MS2_GMS2_SKIP_CUIService__FindObject	1	the image calls it in FindRouletteDialog
+decoeditservice.cpp	MS2_GMS2_UTF8_LESS_CALLED	1	the image calls the key comparison in PlayAnim
+stringtable.cpp	MS2_GMS2_FILELOG_CALLED	1	the image calls the log of the file loaders in this unit
+loadingdialog.cpp	_ATL_XP_TARGETING	1	the forced header reads the ATL headers before the unit can ask for it
+constraintcheck_gms2.cpp	MS2_GMS2_SKIP_FUN_1407181a0	1	the image calls it in this unit
+unit_140a93d00_chromasdkclasses.cpp	MS2_GMS2_SKIP_FUN_14028d260	1	the image calls it in this unit
+unit_140fdab30_weddinghallreservationdata.cpp	MS2_GMS2_SKIP_wrap_FormatStringId	1	the image calls the wrapper 14033d020 for the price text
+unit_1401ce010_crashmanager.cpp	MS2_GMS2_GIVEN_StringFormat	1	the unit has the body of the function itself
+webbrowserservice.cpp	MS2_GMS2_ATLRX_COPY_EXPANDED	1	the image has the checked copy expanded in this unit
+targetcameramode.cpp	MS2_GMS2_SKIP_CameraMgr__GetTargetMode	1	the image calls the getter 1405b9d80 in this unit
+trafficoptimizer.cpp	MS2_GMS2_SKIP_WorldService__GetFieldId	1	the image calls it in this unit
+unit_1418c34c0.cpp	MS2_GMS2_SKIP_CItem__GetItemId	1	the image calls it in this unit
+trademanagerex_2.cpp	MS2_GMS2_SKIP_CItem__GetItemId	1	the image calls it in this unit
+forwarders_gms2.cpp	MS2_GMS2_SKIP_CUIService__FindObject	1	the image calls it in this unit
+clientreconnectionstructs.cpp	_CRT_MEMCPY_S_INLINE	__forceinline	the image expands memmove_s in the buffer growth
+unit_141347b10.cpp	MS2_GMS2_SKIP_ASTooltip__ctor	1	the image calls it in this unit
+gameentitycommon.cpp	MS2_GMS2_SKIP_CItemData__GetItemId	1	the image calls it in this unit
+microgamemanagercli.cpp	MS2_GMS2_DELEGATE_FN	__forceinline	the image expands the constructor from a free function
+tinyxmlhelper.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the image expands utf8string(const char*) completely in this unit
+unit_141859130.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the image expands utf8string(const char*) completely in this unit
+unit_14116d540_inputkeyhandler.cpp	EE_MS2_TEXPROP_SETBASE_INLINE	__declspec(noinline) inline	the image calls the out-of-line copy
+asyncimageloader.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+mapmetamanager.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+ms2kfmfactory.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+unit_14150c5e0.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+charactermeshmerger.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+objectdata.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image expands the split in this unit
+forwarders_gms2.cpp	MS2_GMS2_SKIP_CItemData__IsSkillItem	1	the image calls it in this unit
+packet.cpp	_CRT_MEMCPY_S_INLINE	__forceinline	the image expands memmove_s in the buffer growth
+unit_141420f10.cpp	MS2_GMS2_SKIP_CItem__FUN_140526c30	1	the image calls it in GetItemCustomizeId
+unit_141420f10.cpp	MS2_GMS2_SKIP_CItem__FUN_140526c10	1	the image calls it in GetItemCustomizeId
+pvpinfo.cpp	MS2_GMS2_SKIP_Unk_ArrayFind	1	the image calls the array search in the quest check of a field
+ms2clientplatformnexonamerica_gms2.cpp	MS2_GMS2_SKIP_CUIService__FindObject	1	the image calls it in this unit
+ms2clientplatformnexonjapan_gms2.cpp	MS2_GMS2_SKIP_CUIService__FindObject	1	the image calls it in this unit
+unit_140781d80_ridingtable.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image expands the split in this unit
+proxygameobject.cpp	MS2_GMS2_SKIP_Unk_UGCGroup__dtor	1	the image expands the destructor in this unit
+discordmanagercli_gms2.cpp	MS2_GMS2_SKIP_FUN_14028dfa0	1	the image calls it in this unit
+discordmanagercli_gms2.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	the image calls it in this unit
+discordmanagercli_gms2.cpp	MS2_GMS2_SKIP_DungeonRoomTable__GetRoom	1	the image calls it in this unit
+avatarcube.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+unit_1400e5dd0_cubemapserviceinit.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+decoeditservice.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+entityworldmanager.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+functioncubeobject.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+hardwareinstancingservice.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+itemservice.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+magicdata.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+mainsystem.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+ms2.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+networkservice.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+nifanimationservice.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+statemanager.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+triggerservice.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+uiservice.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+worldservice_1.cpp	EE_MS2_ISYSTEMSERVICE_SCI_FORCEINLINE	1	the class set-up of the service base is expanded in every service of the image
+avatarpc.cpp	MS2_GMS2_PCBASE_CLASSINFO_CALL	1	the class info initializer of AvatarPC calls the function of PCBase
+sfr_gfx_01i.cpp	MS2_GMS2_TRANSFORM_BY_INVERSE_CALL	1	all five functions of the unit call the inverse transform in the image
+ms2sceneservice.cpp	EE_MS2_UTF8_COPY_FORCE	1	the string copy is expanded in the image of this unit
+hardwareinstancingservice.cpp	EE_MS2_UTF8_COPY_FORCE	1	the string copy is expanded in the image of this unit
+questdata.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the forwarding copy in this unit
+skillbegincondition_gms2.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the forwarding copy in this unit
+additionaldata_gms2.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the forwarding copy in this unit

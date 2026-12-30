@@ -61,33 +61,33 @@ private:
     T* m_p;
 };
 
-template <class T> Unk_CubePtr<T>::Unk_CubePtr() { m_p = 0; }
-template <class T> Unk_CubePtr<T>::Unk_CubePtr(int) { m_p = 0; }
-template <class T> Unk_CubePtr<T>::Unk_CubePtr(const Unk_CubeNewTag&) { m_p = 0; Make(); }
-template <class T> Unk_CubePtr<T>::Unk_CubePtr(const Unk_CubePtr& o) { m_p = o.m_p; AddRef(); }
+template <class T> Unk_CubePtr /*GMS2 inline Unk_CubePtr*/<T>::Unk_CubePtr() { m_p = 0; }
+template <class T> Unk_CubePtr /*GMS2 inline Unk_CubePtr*/<T>::Unk_CubePtr(int) { m_p = 0; }
+template <class T> Unk_CubePtr /*GMS2 inline Unk_CubePtr*/<T>::Unk_CubePtr(const Unk_CubeNewTag&) { m_p = 0; Make(); }
+template <class T> Unk_CubePtr /*GMS2 inline Unk_CubePtr*/<T>::Unk_CubePtr(const Unk_CubePtr& o) { m_p = o.m_p; AddRef(); }
 #ifndef MS2_GMS2
-template <class T> Unk_CubePtr<T>::Unk_CubePtr(Unk_CubePtr&& o) { m_p = o.m_p; o.m_p = 0; }
+template <class T> Unk_CubePtr /*GMS2 inline Unk_CubePtr*/<T>::Unk_CubePtr(Unk_CubePtr&& o) { m_p = o.m_p; o.m_p = 0; }
 #endif  // !MS2_GMS2
-template <class T> Unk_CubePtr<T>::~Unk_CubePtr() { Release(); }
-template <class T> Unk_CubePtr<T>& Unk_CubePtr<T>::operator=(const Unk_CubePtr& o)
+template <class T> Unk_CubePtr /*GMS2 inline Unk_CubePtr*/<T>::~Unk_CubePtr() { Release(); }
+template <class T> Unk_CubePtr /*GMS2 inline Unk_CubePtr*/<T>& Unk_CubePtr<T>::operator=(const Unk_CubePtr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> Unk_CubePtr<T>& Unk_CubePtr<T>::operator=(const Unk_CubeNewTag&) { Make(); return *this; }
-template <class T> T* Unk_CubePtr<T>::get() const { return m_p; }
-template <class T> T* Unk_CubePtr<T>::operator->() const { return m_p; }
-template <class T> bool Unk_CubePtr<T>::operator==(T* p) const { return m_p == p; }
-template <class T> void Unk_CubePtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void Unk_CubePtr<T>::Make() { Release(); m_p = Create(0); }
-template <class T> void Unk_CubePtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-template <class T> T* Unk_CubePtr<T>::Allocate(void*) { return new T(); }
-template <class T> T* Unk_CubePtr<T>::Create(void*) { return static_cast<T*>(InitRefCount(Allocate(0))); }
-template <class T> void Unk_CubePtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
-template <class T> void Unk_CubePtr<T>::AddRefImpl(void*) const { Ref(m_p); }
-template <class T> void Unk_CubePtr<T>::ReleaseImpl(void*)
+template <class T> Unk_CubePtr /*GMS2 inline Unk_CubePtr*/<T>& Unk_CubePtr<T>::operator=(const Unk_CubeNewTag&) { Make(); return *this; }
+template <class T> T /*GMS2 inline T*/* Unk_CubePtr<T>::get() const { return m_p; }
+template <class T> T /*GMS2 inline T*/* Unk_CubePtr<T>::operator->() const { return m_p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_CubePtr<T>::operator==(T* p) const { return m_p == p; }
+template <class T> void /*GMS2 inline void*/ Unk_CubePtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ Unk_CubePtr<T>::Make() { Release(); m_p = Create(0); }
+template <class T> void /*GMS2 inline void*/ Unk_CubePtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <class T> T /*GMS2 inline T*/* Unk_CubePtr<T>::Allocate(void*) { return new T(); }
+template <class T> T /*GMS2 inline T*/* Unk_CubePtr<T>::Create(void*) { return static_cast<T*>(InitRefCount(Allocate(0))); }
+template <class T> void /*GMS2 inline void*/ Unk_CubePtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
+template <class T> void /*GMS2 inline void*/ Unk_CubePtr<T>::AddRefImpl(void*) const { Ref(m_p); }
+template <class T> void /*GMS2 inline void*/ Unk_CubePtr<T>::ReleaseImpl(void*)
 {
     if (CPtred::ReleasePtred(m_p) == 0) { Ref(m_p); CPtred::DeletePtred(m_p); }
 }
@@ -124,36 +124,36 @@ private:
     T* m_p;
 };
 
-template <class T> Unk_CubeBoxPtr<T>::Unk_CubeBoxPtr() { m_p = 0; }
-template <class T> Unk_CubeBoxPtr<T>::Unk_CubeBoxPtr(int) { m_p = 0; }
-template <class T> Unk_CubeBoxPtr<T>::Unk_CubeBoxPtr(const Unk_CubeNewTag&) { m_p = 0; Make(); }
-template <class T> Unk_CubeBoxPtr<T>::Unk_CubeBoxPtr(const Unk_CubeBoxPtr& o) { m_p = o.m_p; AddRef(); }
-template <class T> Unk_CubeBoxPtr<T>::Unk_CubeBoxPtr(Unk_CubeBoxPtr&& o) { m_p = o.m_p; o.m_p = 0; }
-template <class T> Unk_CubeBoxPtr<T>::~Unk_CubeBoxPtr() { Release(); }
-template <class T> Unk_CubeBoxPtr<T>& Unk_CubeBoxPtr<T>::operator=(const Unk_CubeBoxPtr& o)
+template <class T> Unk_CubeBoxPtr /*GMS2 inline Unk_CubeBoxPtr*/<T>::Unk_CubeBoxPtr() { m_p = 0; }
+template <class T> Unk_CubeBoxPtr /*GMS2 inline Unk_CubeBoxPtr*/<T>::Unk_CubeBoxPtr(int) { m_p = 0; }
+template <class T> Unk_CubeBoxPtr /*GMS2 inline Unk_CubeBoxPtr*/<T>::Unk_CubeBoxPtr(const Unk_CubeNewTag&) { m_p = 0; Make(); }
+template <class T> Unk_CubeBoxPtr /*GMS2 inline Unk_CubeBoxPtr*/<T>::Unk_CubeBoxPtr(const Unk_CubeBoxPtr& o) { m_p = o.m_p; AddRef(); }
+template <class T> Unk_CubeBoxPtr /*GMS2 inline Unk_CubeBoxPtr*/<T>::Unk_CubeBoxPtr(Unk_CubeBoxPtr&& o) { m_p = o.m_p; o.m_p = 0; }
+template <class T> Unk_CubeBoxPtr /*GMS2 inline Unk_CubeBoxPtr*/<T>::~Unk_CubeBoxPtr() { Release(); }
+template <class T> Unk_CubeBoxPtr /*GMS2 inline Unk_CubeBoxPtr*/<T>& Unk_CubeBoxPtr<T>::operator=(const Unk_CubeBoxPtr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> Unk_CubeBoxPtr<T>& Unk_CubeBoxPtr<T>::operator=(const Unk_CubeNewTag&) { Make(); return *this; }
-template <class T> T* Unk_CubeBoxPtr<T>::get() const { return m_p; }
-template <class T> T* Unk_CubeBoxPtr<T>::operator->() const { return m_p; }
-template <class T> bool Unk_CubeBoxPtr<T>::operator==(T* p) const { return m_p == p; }
-template <class T> void Unk_CubeBoxPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void Unk_CubeBoxPtr<T>::Make() { Release(); m_p = Create(0); }
-template <class T> void Unk_CubeBoxPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-template <class T> TPtredDummy<T>* Unk_CubeBoxPtr<T>::Allocate(void*) { return new TPtredDummy<T>(); }
-template <class T> T* Unk_CubeBoxPtr<T>::Value(TPtredDummy<T>* p) { return p == NULL ? NULL : &p->value; }
-template <class T> TPtredDummy<T>* Unk_CubeBoxPtr<T>::Owner(T* p)
+template <class T> Unk_CubeBoxPtr /*GMS2 inline Unk_CubeBoxPtr*/<T>& Unk_CubeBoxPtr<T>::operator=(const Unk_CubeNewTag&) { Make(); return *this; }
+template <class T> T /*GMS2 inline T*/* Unk_CubeBoxPtr<T>::get() const { return m_p; }
+template <class T> T /*GMS2 inline T*/* Unk_CubeBoxPtr<T>::operator->() const { return m_p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_CubeBoxPtr<T>::operator==(T* p) const { return m_p == p; }
+template <class T> void /*GMS2 inline void*/ Unk_CubeBoxPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ Unk_CubeBoxPtr<T>::Make() { Release(); m_p = Create(0); }
+template <class T> void /*GMS2 inline void*/ Unk_CubeBoxPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <class T> TPtredDummy /*GMS2 inline TPtredDummy*/<T>* Unk_CubeBoxPtr<T>::Allocate(void*) { return new TPtredDummy<T>(); }
+template <class T> T /*GMS2 inline T*/* Unk_CubeBoxPtr<T>::Value(TPtredDummy<T>* p) { return p == NULL ? NULL : &p->value; }
+template <class T> TPtredDummy /*GMS2 inline TPtredDummy*/<T>* Unk_CubeBoxPtr<T>::Owner(T* p)
 {
     return p == NULL ? NULL : reinterpret_cast<TPtredDummy<T>*>(reinterpret_cast<char*>(p) - offsetof(TPtredDummy<T>, value));
 }
-template <class T> void Unk_CubeBoxPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
-template <class T> T* Unk_CubeBoxPtr<T>::Create(void*) { return Value(static_cast<TPtredDummy<T>*>(InitRefCount(Allocate(0)))); }
-template <class T> void Unk_CubeBoxPtr<T>::AddRefImpl(void*) const { Ref(Owner(m_p)); }
-template <class T> void Unk_CubeBoxPtr<T>::ReleaseImpl(void*)
+template <class T> void /*GMS2 inline void*/ Unk_CubeBoxPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
+template <class T> T /*GMS2 inline T*/* Unk_CubeBoxPtr<T>::Create(void*) { return Value(static_cast<TPtredDummy<T>*>(InitRefCount(Allocate(0)))); }
+template <class T> void /*GMS2 inline void*/ Unk_CubeBoxPtr<T>::AddRefImpl(void*) const { Ref(Owner(m_p)); }
+template <class T> void /*GMS2 inline void*/ Unk_CubeBoxPtr<T>::ReleaseImpl(void*)
 {
     CPtred* owner = Owner(m_p);
     if (CPtred::ReleasePtred(owner) == 0) { Ref(owner); CPtred::DeletePtred(owner); }

@@ -14,6 +14,10 @@
 #include <NiRenderObject.h>
 #include "ms2/ms2recover.h"
 
+#ifdef MS2_GMS2
+#include <NiBooleanExtraData.h>
+#endif  // MS2_GMS2
+
 extern int DAT_143ae2b34;                                       // flag-based mesh cull mode
 extern NiFixedString DAT_143ae5190;                             // extra-data key of the culled meshes
 void FUN_1410865e0(NiObjectNET* pObj, const NiFixedString& kKey, bool bValue);

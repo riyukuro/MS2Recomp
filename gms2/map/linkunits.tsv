@@ -1,7 +1,6 @@
 # units built for the full link though no function of the image is placed in them: other units use their names. unit, note
 client/ms2/cubemapinformationservice_tail9.cpp
 client/ms2/homeblockmanager.cpp
-client/ms2/pathengine/blockconnections.cpp
 client/ms2/targetlookcentercameramode.cpp
 client/ms2/toolbasedialog.cpp
 commonfiles/commonstruct_wb.cpp

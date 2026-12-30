@@ -2,6 +2,7 @@
 // its addresses. First restored from the 2019 32-bit client, then corrected against the 64-bit image.
 // MS2-UNIT: ?\maplesurvivalpassdialog.cpp
 #ifdef MS2_GMS2
+#include "ms2/placeholder/cmypckeyinputcontroller.h"
 #define MS2_THIS_FILE ""
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/ms2layout.h"
@@ -37,6 +38,7 @@
 #include "ms2/placeholder/notifysystem.h"
 #include "ms2/placeholder/wcformat.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
+#include "ms2/placeholder/unk_1402a9d70.h"
 
 CStringW GetStringCommonByKey(const CStringW& strKey);
 bool SendPacketThrottled(COutPacket* pPacket, int nKey, int nDelay);
@@ -122,6 +124,11 @@ struct SurvivalPassConstants
     SurvivalPassUrlConstant m_strSeasonRewardUrl;
 };
 
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+static UICommon::CMyPCKeyInputController s_keyInputControl;
 static CStringW s_strSoloBoxTag(L"mapleSurvivalJoin");
 static CStringW s_strSquadBoxTag(L"mapleSurvivalTeamJoin");
 
@@ -195,17 +202,17 @@ void UIMapleSurvivalPassDialog::OnLoadComplete()
     m_spSoloSelect->AddClickHandler(PassClickHandler(this, &UIMapleSurvivalPassDialog::OnSelectMode), (void*)1);
     m_spSquadSelect->AddClickHandler(PassClickHandler(this, &UIMapleSurvivalPassDialog::OnSelectMode), (void*)2);
     m_spSelectorClose->AddClickHandler(PassClickHandler(this, &UIMapleSurvivalPassDialog::OnSelectMode), 0);
-    m_spSkinPlus[0] = m_spSkinInfo->FUN_1409b4560("m_tailSkin")->FUN_140acce30<ASButton>("m_plus");
-    m_spSkinPlus[1] = m_spSkinInfo->FUN_1409b4560("m_ridingSkin")->FUN_140acce30<ASButton>("m_plus");
-    m_spSkinPlus[2] = m_spSkinInfo->FUN_1409b4560("m_glidingSkin")->FUN_140acce30<ASButton>("m_plus");
+    m_spSkinPlus[0] = m_spSkinInfo->FUN_1409b4560 /*GMS2 FUN_140acce30<ASMovieClip>*/("m_tailSkin")->FUN_140acce30<ASButton>("m_plus");
+    m_spSkinPlus[1] = m_spSkinInfo->FUN_1409b4560 /*GMS2 FUN_140acce30<ASMovieClip>*/("m_ridingSkin")->FUN_140acce30<ASButton>("m_plus");
+    m_spSkinPlus[2] = m_spSkinInfo->FUN_1409b4560 /*GMS2 FUN_140acce30<ASMovieClip>*/("m_glidingSkin")->FUN_140acce30<ASButton>("m_plus");
     m_spSkinPlus[0]->AddClickHandler(PassClickHandler(this, &UIMapleSurvivalPassDialog::OnSkinPlus), 0);
     m_spSkinPlus[1]->AddClickHandler(PassClickHandler(this, &UIMapleSurvivalPassDialog::OnSkinPlus), (void*)1);
     m_spSkinPlus[2]->AddClickHandler(PassClickHandler(this, &UIMapleSurvivalPassDialog::OnSkinPlus), (void*)2);
     MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(m_nPassItemUid);
     RegisterDisplaySlot(m_strPassItemSlot, spItem, SURVIVAL_PASS_ITEM_TAG);
-    MS2Ptr<ASMovieClip> spItemSlot = m_spItemInfo->FUN_1409b4560("m_killUseItem")->FUN_1409b4560("m_slot");
+    MS2Ptr<ASMovieClip> spItemSlot = m_spItemInfo->FUN_1409b4560 /*GMS2 FUN_140acce30<ASMovieClip>*/("m_killUseItem")->FUN_1409b4560 /*GMS2 FUN_140acce30<ASMovieClip>*/("m_slot");
     spItemSlot->SetStringMember("binding", m_strPassItemSlot);
-    MS2Ptr<ASMovieClip> spPaidInfo = m_spRewardInfo->FUN_1409b4560("m_paidPassInfo");
+    MS2Ptr<ASMovieClip> spPaidInfo = m_spRewardInfo->FUN_1409b4560 /*GMS2 FUN_140acce30<ASMovieClip>*/("m_paidPassInfo");
     if (spPaidInfo.get() != 0)
         m_spBuyPaidPass = spPaidInfo->FUN_140acce30<ASButton>("m_activePaidPassButton");
     m_spPrevPage = m_spRewardInfo->FUN_140acce30<ASButton>("m_prevPage");
@@ -264,7 +271,7 @@ void UIMapleSurvivalPassDialog::vfunc_67()
 int UIMapleSurvivalPassDialog::vfunc_54(void* pCfg)
 {
     UIDialog::vfunc_54(pCfg);
-    XmlGetChildAttr(static_cast<TiXmlElement*>(pCfg), "Items", "firework", &m_nPassItemUid);
+    XmlGetChildAttr(static_cast<TiXmlElement*>(pCfg), "Items", "firework", m_nPassItemUid);
     return 1;
 }
 
@@ -518,30 +525,31 @@ void UIMapleSurvivalPassDialog::OnState()
     if (m_bSquad)
     {
         bMatching = reinterpret_cast<SurvivalPartyManager*>(TSingleton<CPartyManager>::GetInstance())->IsMatching();
-        bEnable = 1;
-        if (TSingleton<CPartyManager>::GetInstance()->IsInParty())
-            if (!TSingleton<CPartyManager>::GetInstance()->IsLocalPlayerLeader())
-                bEnable = 0;
+        int bLeader = 1;
+        if (TSingleton<CPartyManager>::GetInstance()->IsInParty() && !TSingleton<CPartyManager>::GetInstance()->IsLocalPlayerLeader())
+            bLeader = 0;
+        bEnable = bLeader;
     }
     else
     {
+        int nState = CMapleSurvivalManager::GetInstance()->GetState();
         bEnable = 1;
-        if (CMapleSurvivalManager::GetInstance()->GetState() == CMapleSurvivalManager::STATE_MATCHING)
+        if (nState == CMapleSurvivalManager::STATE_MATCHING)
             bMatching = true;
     }
-    if (!bMatching)
-    {
-        m_spRegister->vfunc_3(1);
-        m_spRegister->SetEnabled(bEnable);
-        m_spUnregister->vfunc_3(0);
-        SetChildVisible(m_spMainInfo->FUN_1422bb890(), "m_progressIcon", 0);
-    }
-    else
+    if (bMatching)
     {
         m_spRegister->vfunc_3(0);
         m_spUnregister->vfunc_3(1);
         m_spUnregister->SetEnabled(bEnable);
         SetChildVisible(m_spMainInfo->FUN_1422bb890(), "m_progressIcon", 1);
+    }
+    else
+    {
+        m_spRegister->vfunc_3(1);
+        m_spRegister->SetEnabled(bEnable);
+        m_spUnregister->vfunc_3(0);
+        SetChildVisible(m_spMainInfo->FUN_1422bb890(), "m_progressIcon", 0);
     }
 }
 
@@ -670,13 +678,13 @@ static inline bool IsReached(const unsigned short& nLevel, const unsigned short&
 // @gms 0x140697060 ?RefreshComplete@UIMapleSurvivalPassDialog@@AEAAXXZ
 void UIMapleSurvivalPassDialog::RefreshComplete()
 {
-    if (m_spRewardInfo.get() == 0)
+    if (m_spRewardInfo == 0)
         return;
-    unsigned short nFree = CMapleSurvivalManager::GetInstance()->GetFreeClaimed();
-    unsigned short nPaid = CMapleSurvivalManager::GetInstance()->GetPaidClaimed();
+    const unsigned short& nFree = CMapleSurvivalManager::GetInstance()->GetFreeClaimed();
+    const unsigned short& nPaid = CMapleSurvivalManager::GetInstance()->GetPaidClaimed();
     unsigned short nMax = CSurvivalTable::GetInstance()->GetMaxRewardLevel();
     MS2Ptr<ASMovieClip> spFree = m_spRewardInfo->FUN_1409b4560("m_freeRewardComplete");
-    if (spFree.get() != 0)
+    if (spFree != 0)
     {
         if (IsReached(nMax, nFree))
             spFree->vfunc_4(true);
@@ -684,7 +692,7 @@ void UIMapleSurvivalPassDialog::RefreshComplete()
             spFree->vfunc_4(false);
     }
     MS2Ptr<ASMovieClip> spPaid = m_spRewardInfo->FUN_1409b4560("m_paidRewardComplete");
-    if (spPaid.get() != 0)
+    if (spPaid != 0)
     {
         if (IsReached(nMax, nPaid))
             spPaid->vfunc_4(true);
@@ -700,7 +708,7 @@ void UIMapleSurvivalPassDialog::RefreshRewards()
     if (m_spRewardInfo.get() == 0)
         return;
     unsigned nFree = CMapleSurvivalManager::GetInstance()->GetFreeClaimed();
-    unsigned short nPaid = CMapleSurvivalManager::GetInstance()->GetPaidClaimed();
+    unsigned nPaid = CMapleSurvivalManager::GetInstance()->GetPaidClaimed();
     CSurvivalTable::PeriodPtr spPeriod = CSurvivalTable::GetInstance()->GetPeriod(GetSurvivalServerTime());
     if (spPeriod.get() == 0)
         return;
@@ -788,6 +796,7 @@ void UIMapleSurvivalPassDialog::SetReward(CSurvivalTable::PassRewardPtr spReward
     unsigned short nLevel = CMapleSurvivalManager::GetInstance()->GetLevel();
     unsigned short nRewardLevel = spReward->m_nLevel;
     MS2Ptr<ASMovieClip> spOverlap = spMovie->FUN_1409b4560("m_slotOverLap");
+#ifndef MS2_GMS2
     if (spOverlap.get() == 0)
         return;
     if (nClaimed >= nRewardLevel)
@@ -801,6 +810,22 @@ void UIMapleSurvivalPassDialog::SetReward(CSurvivalTable::PassRewardPtr spReward
         spOverlap->vfunc_15("normal");
         FUN_140cffb90(spOverlap->FUN_1422bb890(), "m_effect", 1);
     }
+#else   // MS2_GMS2
+    if (spOverlap.get() != 0)   // the special mark below is set without the overlap clip too
+    {
+        if (nClaimed >= nRewardLevel)
+            spOverlap->vfunc_15("received");
+        else if (bPaid && !CMapleSurvivalManager::GetInstance()->HasGoldPass())
+            spOverlap->vfunc_15("needPaidPass");
+        else if (nLevel < nRewardLevel)
+            spOverlap->vfunc_15("needLevel");
+        else
+        {
+            spOverlap->vfunc_15("normal");
+            FUN_140cffb90(spOverlap->FUN_1422bb890(), "m_effect", 1);
+        }
+    }
+#endif  // !MS2_GMS2
     MS2Ptr<ASMovieClip> spSpecial = spMovie->FUN_1409b4560("m_isSpecialItem");
     if (spSpecial.get() != 0)
         spSpecial->vfunc_4(spReward->m_bSpecial);
@@ -829,10 +854,10 @@ void UIMapleSurvivalPassDialog::OnRegister(const Scaleform::GFx::FunctionHandler
 // @gms 0x140697fa0 ?OnUnregister@UIMapleSurvivalPassDialog@@QEAAXAEBUParams@FunctionHandler@GFx@Scaleform@@@Z
 void UIMapleSurvivalPassDialog::OnUnregister(const Scaleform::GFx::FunctionHandler::Params& params)
 {
-    if (!m_bSquad)
-        CMapleSurvivalManager::GetInstance()->CancelMatch();
-    else
+    if (m_bSquad)
         CMapleSurvivalManager::GetInstance()->CancelSquadMatch();
+    else
+        CMapleSurvivalManager::GetInstance()->CancelMatch();
 }
 
 // @gms 0x140697fc0 ?OnSeasonRewardInfo@UIMapleSurvivalPassDialog@@QEAAXAEBUParams@FunctionHandler@GFx@Scaleform@@@Z
@@ -974,7 +999,8 @@ void UIMapleSurvivalPassDialog::OnReceive(const Scaleform::GFx::FunctionHandler:
 void UIMapleSurvivalPassDialog::OnPrevPage(const Scaleform::GFx::FunctionHandler::Params& params)
 {
     m_nPage -= REWARD_COUNT;
-    m_nPage = max(1, m_nPage);
+    if (m_nPage < 1)
+        m_nPage = 1;
     RefreshRewards();
 }
 
@@ -982,9 +1008,11 @@ void UIMapleSurvivalPassDialog::OnPrevPage(const Scaleform::GFx::FunctionHandler
 void UIMapleSurvivalPassDialog::OnNextPage(const Scaleform::GFx::FunctionHandler::Params& params)
 {
     m_nPage += REWARD_COUNT;
-    int nLast = CSurvivalTable::GetInstance()->GetMaxRewardLevel() - REWARD_COUNT + 1;
-    if (m_nPage > nLast)
-        m_nPage = nLast;
+    int nMax = CSurvivalTable::GetInstance()->GetMaxRewardLevel();
+    if (m_nPage > nMax - REWARD_COUNT + 1)
+        m_nPage = nMax - REWARD_COUNT + 1;
+    if (m_nPage < 1)
+        m_nPage = 1;
     RefreshRewards();
 }
 

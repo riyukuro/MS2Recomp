@@ -92,6 +92,26 @@
 #define NOMINMAX                                                            // PhysX (via entityworldmanager.h)
 #endif
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#include <NiRenderView.h>
+#include <NiRenderTargetGroup.h>
+#include <NiRenderListProcessor.h>
+#include <NiVisibleArray.h>
+#include <NiTPointerList.h>
+#include <NiFixedString.h>
+#include <NiRenderer.h>
+#if MS2_GMS2_PART == 14
+// The file of setupRenderClick has the small functions of the click classes in place, the other files do not.
+#define inline __forceinline
+#include <NiRenderClick.h>
+#include <NiViewRenderClick.h>
+#include <NiRenderStep.h>
+#include <NiClickRenderStep.h>
+#include <NiDefaultClickRenderStep.h>
+#undef inline
+#endif
+#endif  // MS2_GMS2
 #include "postprocessingservice.h"
 #include <NiClickRenderStep.h>
 #include <NiPoint2.h>
@@ -167,8 +187,14 @@ extern NiFixedString DAT_143ae53f0;                         // "gakSampleWeights
 class Unk_ShaderVec4
 {
 public:
+#ifndef MS2_GMS2
     Unk_ShaderVec4();                                       // 0x141480230
     void Assign(float a, float b, float c, float d);        // 0x14135e000
+#else   // MS2_GMS2
+    __forceinline Unk_ShaderVec4() {}
+    __forceinline Unk_ShaderVec4(float a, float b, float c, float d) : m_x(a), m_y(b), m_z(c), m_w(d) {}
+    __forceinline void Assign(float a, float b, float c, float d) { m_x = a; m_y = b; m_z = c; m_w = d; }
+#endif  // !MS2_GMS2
     Unk_ShaderVec4& operator=(const Unk_ShaderVec4& rhs)    // 0x14169f230 (user-declared, so the derived copy/move both call it)
     {
         ((float*)this)[0] = ((const float*)&rhs)[0];
@@ -186,8 +212,16 @@ class Unk_ShaderColor : public Unk_ShaderVec4
 {
 public:
     Unk_ShaderColor() {}                                    // 0x141480210
+#ifndef MS2_GMS2
     Unk_ShaderColor(float a, float b, float c, float d);    // 0x14135dc80
+#else   // MS2_GMS2
+    __forceinline Unk_ShaderColor(float a, float b, float c, float d) : Unk_ShaderVec4(a, b, c, d) {}
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     void SetZero() { Assign(0.0f, 0.0f, 0.0f, 0.0f); }
+#else   // MS2_GMS2
+    void SetZero() { *this = Unk_ShaderColor(0.0f, 0.0f, 0.0f, 0.0f); }
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_ShaderColor, 0x10);
 
@@ -254,7 +288,11 @@ bool AntiAliasRenderStep::FUN_14169dbb0(NiRenderClick* pkClick, void* pvData)
     akOffsets[5] = NiPoint2(fX, 0.0f);
     akOffsets[6] = NiPoint2(0.0f, -fY);
     akOffsets[7] = NiPoint2(0.0f, fY);
+#ifndef MS2_GMS2
     FUN_1411781e0(&DAT_143ae53e0, akOffsets, 8);
+#else   // MS2_GMS2
+    gms2_UpdateGlobalShaderConstant(DAT_143ae53e0, 8 * sizeof(NiPoint2), akOffsets);
+#endif  // !MS2_GMS2
     return true;
 }
 
@@ -426,7 +464,11 @@ void SetSampleOffsets(const NiPoint2* akOffsets, const Unk_ShaderColor* akWeight
     gms2_UpdateGlobalShaderConstant(DAT_143ae53e8, 16 * sizeof(NiPoint2), akOffsets);
 #endif  // !MS2_GMS2
     if (akWeights != 0)
+#ifndef MS2_GMS2
         FUN_14135db70(DAT_143ae53f0, akWeights, 16);
+#else   // MS2_GMS2
+        gms2_UpdateGlobalShaderConstant(DAT_143ae53f0, 16 * sizeof(Unk_ShaderColor), akWeights);
+#endif  // !MS2_GMS2
 }
 
 // @0x14169ee30
@@ -493,8 +535,12 @@ const NiRTTI ColorPerspectiveRenderStep::ms_RTTI("ColorPerspectiveRenderStep", &
 ColorPerspectiveRenderStep::ColorPerspectiveRenderStep(unsigned __int64 a, unsigned int b)
     : ReloadablePostProcess(a, "ColorPerspective", 1, b), m_b8(0)
 {
+#ifndef MS2_GMS2
     NiFixedString name("ColorPerspectiveRenderStep");
     SetName(name);
+#else   // MS2_GMS2
+    SetName("ColorPerspectiveRenderStep");
+#endif  // !MS2_GMS2
 }
 
 // @0x14169f460
@@ -1262,8 +1308,13 @@ public:
 MS2_CHECK_OFFSET(Unk_PPGraphicsOptions, m_bReflection, 0x1f);
 class Unk_AeGraphicOption;
 class Unk_AeGameOption { public: Unk_AeGraphicOption* GetGraphicOption(); };   // C3: unit-local view (def in applyeffect)
+#ifndef MS2_GMS2
 class Unk_AeFeatureState { public: bool IsActive() const; };   // C3: unit-local view (def in applyeffect)
 class Unk_HudMotionBlur { public: void SetMode(int nMode); };   // C3: unit-local view of the folded int setter (0x14135e060)
+#else   // MS2_GMS2
+class Unk_AeFeatureState { public: bool IsActive() const { return m_bActive; } unsigned char m_pad0[0x90]; bool m_bActive; };
+class Unk_HudMotionBlur : public MS2VelocityMaterialSwapProcessor { public: void SetMode(int nMode) { m_nMode = nMode; } };
+#endif  // !MS2_GMS2
 void FUN_141178000(void* pMgr, double dDelta);   // C3: the definition's signature (CDepthOfFieldManager::FUN_141178000)
 class Unk_PPSecondView;
 class Unk_PPPostEffectMgr : public ApplyEffect
@@ -1773,19 +1824,23 @@ efd::AsyncResult PostProcessingService::OnInit()
     AddStep(6, NiNew OuterBlurRenderStep((unsigned __int64)this, 0));
     AddStep(0x10, NiNew OverdrawRenderStep((unsigned __int64)this, 0));
 #endif  // !MS2_GMS2
-    AddStep(8, NiNew ScreenMaskingRenderStep((unsigned __int64)this, 0));
-    AddStep(2, NiNew AntiAliasRenderStep((unsigned __int64)this, 0));
-    AddStep(3, NiNew BloomRenderStep((unsigned __int64)this, 0));
-    AddStep(4, NiNew DepthOfFieldRenderStep((unsigned __int64)this, 0));
-    AddStep(0xb, NiNew GaussianBlurRenderStep((unsigned __int64)this, 0));
-    AddStep(7, NiNew MonochromeRenderStep((unsigned __int64)this, 0));
-    AddStep(9, NiNew RadialBlurRenderStep((unsigned __int64)this, 0));
-    AddStep(0xc, NiNew HeatShimmerRenderStep((unsigned __int64)this, 0));
-    AddStep(0xd, NiNew FadeInOutRenderStep((unsigned __int64)this, 0));
-    AddStep(0xe, NiNew FadeInRenderStep((unsigned __int64)this, 0));
-    AddStep(0xf, NiNew WorldFadeOutRenderStep((unsigned __int64)this, 0));
-    AddStep(0x11, NiNew OutlineRenderStep((unsigned __int64)this, 0));
-    AddStep(0x12, NiNew PostShimmerRenderStep((unsigned __int64)this, 0));
+
+#ifdef MS2_GMS2
+    PostProcessingService* pOwner = this;                   // the owner of every step
+#endif  // MS2_GMS2
+    AddStep(8, NiNew ScreenMaskingRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(2, NiNew AntiAliasRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(3, NiNew BloomRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(4, NiNew DepthOfFieldRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(0xb, NiNew GaussianBlurRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(7, NiNew MonochromeRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(9, NiNew RadialBlurRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(0xc, NiNew HeatShimmerRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(0xd, NiNew FadeInOutRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(0xe, NiNew FadeInRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(0xf, NiNew WorldFadeOutRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(0x11, NiNew OutlineRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
+    AddStep(0x12, NiNew PostShimmerRenderStep((unsigned __int64)this /*GMS2 pOwner*/, 0));
 
 #ifndef MS2_GMS2
     ToggleStep(0, false);

@@ -109,13 +109,26 @@ MS2_EMIT_CRT_MEMMOVE_S();
 // ---- header statics (dynamic initializers 0x1400dd850..0x1400ddb70) ----
 #ifndef MS2_HOOK_DLL
 static CString s_strSkill = "skill";
+
+#ifdef MS2_GMS2
+static CString s_strStunTag("stun");
+#endif  // MS2_GMS2
 static CString s_strStun = "stun";
 static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
 static UICommon::CMyPCKeyInputController s_keyInputController;
 static CString s_strSortNames8[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};
 static CString s_strSortNames7[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+#endif  // MS2_GMS2
 static CString s_strSkill2 = "skill";
 static CString s_strStun2 = "stun";
+
+#ifdef MS2_GMS2
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static Unk_1402a9d70 s_unk1402a9d70b(17, 0.75f, 0.25f, 2.25f, 10);
 static UICommon::CMyPCKeyInputController s_keyInputController2;
 #endif
@@ -281,7 +294,11 @@ void UIArcadeMainDialog::OnLoadComplete()
     {
         if (m_games.size() >= 9)
             break;
+#ifndef MS2_GMS2
         MS2SvrPtr<CArcadeMainData> spGame = games[i];
+#else   // MS2_GMS2
+        MS2SvrPtr<CArcadeMainData> spGame = *(games.begin() + i);
+#endif  // !MS2_GMS2
         if (spGame == (CArcadeMainData*)0)
             continue;
         if (spGame->m_bIsEventArcade == 1)
@@ -332,8 +349,10 @@ void UIArcadeMainDialog::vfunc_72()
         return;
 #endif  // MS2_GMS2
     }
+#ifndef MS2_GMS2
     else
     {
+#endif  // !MS2_GMS2
         CStringW strResponse;
         if (Unk_LockGuard guard = m_resultLock)
         {
@@ -349,7 +368,9 @@ void UIArcadeMainDialog::vfunc_72()
         m_pWorker = 0;
         FUN_140ef6dd0();
     }
+#ifndef MS2_GMS2
 }
+#endif  // !MS2_GMS2
 
 // @0x140ef6750
 void UIArcadeMainDialog::vfunc_26()
@@ -408,7 +429,9 @@ void UIArcadeMainDialog::FUN_140ef6a60(const Scaleform::GFx::FunctionHandler::Pa
 {
     if (m_nSelected < 0 || m_nSelected >= (int)m_games.size())
         return;
+#ifndef MS2_GMS2
     {
+#endif  // !MS2_GMS2
         MS2SvrPtr<CArcadeMainData> spGame = m_games[m_nSelected];
         if (spGame == (CArcadeMainData*)0)
             return;
@@ -420,20 +443,22 @@ void UIArcadeMainDialog::FUN_140ef6a60(const Scaleform::GFx::FunctionHandler::Pa
         {
             CStringW strMsg;
             if (!bMovable)
-                strMsg = GetStringCommonByKey(L"s_beauty_goto_map_return_warn");
+                strMsg = GetStringCommonByKey(L"s_beauty_goto_map_return_warn"); /*GMS2 {*/
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, strMsg, 0, L"");
             if (spBox.get() != 0)
             {
                 spBox->Append<int>(spGame->m_nId);
                 spBox->SetCallback(ArcBoxDelegate(this, &UIArcadeMainDialog::FUN_140ef7ab0));
                 FUN_140d73c60(spBox);
-            }
+            } /*GMS2 }*/
         }
         else
         {
             FUN_140ef7b00(spGame->m_nId);
         }
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x140ef6dd0
@@ -486,6 +511,10 @@ void UIArcadeMainDialog::FUN_140ef6dd0()
     FUN_140ef7230();
 }
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::map<int, int, std::less<int>, std::allocator<std::pair<const int, int> > >::operator[]/&&
+#endif  // MS2_GMS2
+
 // @0x140ef7230
 void UIArcadeMainDialog::FUN_140ef7230()
 {
@@ -521,7 +550,12 @@ void UIArcadeMainDialog::FUN_140ef7230()
     MS2Ptr<ASMovieClip> spMine = m_rankView->FUN_1409b4560("m_myRank");
     if (spMine.get() != 0)
     {
+#ifndef MS2_GMS2
         SetChildText((*spMine).FUN_1422bb890(), "m_score", FUN_140763e10(m_scores[+spGame->m_nId]));
+#else   // MS2_GMS2
+        const int nId = spGame->m_nId;
+        SetChildText((*spMine).FUN_1422bb890(), "m_score", FUN_140763e10(m_scores[nId]));
+#endif  // !MS2_GMS2
     }
     m_30.operator->()->Invoke("setImage", m_bannerPath, spGame->m_strArcadeBanner);
 }

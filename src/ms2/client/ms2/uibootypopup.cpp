@@ -211,7 +211,7 @@ void UIBootyPopup::FUN_141031a60(int bShow)
                         int nA = 0;
                         int nC = 0;
                         int nB = 0;
-                        FUN_141b706a0(spAttr->m_nDurationTick, (unsigned int*)(&nA), (unsigned int*)(&nC), (unsigned int*)(&nB));
+                        FUN_141b706a0(spAttr->m_nDurationTick /*GMS2 m_prop.m_nDurationTick*/, (unsigned int*)(&nA), (unsigned int*)(&nC), (unsigned int*)(&nB));
                         CStringW strLine = StringFormat<int>(GetStringCommon(0x9a8), nA);
                         strDesc += L"\n" + strLine;
                     }

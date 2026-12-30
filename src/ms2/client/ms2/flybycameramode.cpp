@@ -58,6 +58,7 @@ public:
 
 #ifdef MS2_GMS2
 inline void CameraMgr::FUN_140947860(int n) { *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x108) = n; }
+inline void CameraMgr::SetPendingMode(int nMode) { *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0xb4) = nMode; }   // the mode to change to
 #endif  // MS2_GMS2
 
 
@@ -123,7 +124,6 @@ void CFlyByCameraMode::vfunc_6(int n)
     }
     TSingleton<CameraMgr>::GetInstance()->FUN_140947860(0);
     Unk_FlyByCameraData* pFly = TSingleton<CameraMgr>::GetInstance()->GetFlyByData();
-#ifndef MS2_GMS2
     switch (pFly->m_nKind)
     {
     case 1:
@@ -147,27 +147,6 @@ void CFlyByCameraMode::vfunc_6(int n)
         m_fDuration = pFly->m_fDuration;
         break;
     }
-#else   // MS2_GMS2
-    TInterpolator<Unk_CameraSetting>* pInterp;
-    switch (pFly->m_nKind)
-    {
-    case 1:
-        pInterp = new TLinearInterpolator<Unk_CameraSetting>(pFly->m_fDuration, pFly->m_from, pFly->m_to);
-        break;
-    case 2:
-        pInterp = new TLogInterpolator<Unk_CameraSetting>(pFly->m_fDuration, pFly->m_from, pFly->m_to);
-        break;
-    case 3:
-        pInterp = new TExpInterpolator<Unk_CameraSetting>(pFly->m_fDuration, pFly->m_from, pFly->m_to);
-        break;
-    default:
-        pInterp = new TLinearInterpolator<Unk_CameraSetting>(pFly->m_fDuration, pFly->m_from, pFly->m_to);
-        break;
-    }
-    m_pInterp = pInterp;
-    m_fElapsed = 0;
-    m_fDuration = pFly->m_fDuration;
-#endif  // !MS2_GMS2
     if (m_pInterp != 0)
     {
         m_pInterp->vfunc_1();
@@ -199,11 +178,12 @@ Vector3 CFlyByCameraMode::FUN_14121f910(const Vector3& a, const Vector3& b, cons
     (reinterpret_cast<Vector3&>(ptMid) += ((ptDiff.Length() * 0.5f) * reinterpret_cast<const Vector3&>(ptUp)));
     return reinterpret_cast<Vector3&>(ptMid);
 #else   // MS2_GMS2
-    Vector3 ptDiff = (c - a);
-    float fHalf = ptDiff.Length() * 0.5f;
-    return Vector3((g_143a08cf8.x + DAT_143a08cd8.x) * fHalf + (a.x + b.x) * 0.5f,
-                   (g_143a08cf8.y + DAT_143a08cd8.y) * fHalf + (a.y + b.y) * 0.5f,
-                   (g_143a08cf8.z + DAT_143a08cd8.z) * fHalf + (a.z + b.z) * 0.5f);
+    Vector3 ptMid = (a + b) * 0.5f;
+    Vector3 ptUp = g_143a08cf8 + DAT_143a08cd8;
+    float fLength = (c - a).Length();
+    ptUp *= fLength * 0.5f;
+    ptMid += ptUp;
+    return ptMid;
 #endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14121F910, CFlyByCameraMode, FUN_14121f910, 210, 0x5B2C953F);

@@ -1,0 +1,11 @@
+# unit marker hide|see, found by a trial compile
+?\uitutorialskipdialog.cpp	FUN_140710590	hide
+?\uipopupnpctalkdialog.cpp	UIDialog__FUN_141924680	hide
+?\asuicomponent.cpp	ASFunction__ctor	hide
+unit_141a00db0	Timer__Start	hide
+client\ms2\uiwritemusicdialog.cpp	FUN_1422bcea0	hide
+?\uipvpteamresultdialog.cpp	FUN_1422bcea0	hide
+client\ms2\uimessenger.cpp	WorldService__GetFieldData	hide
+?\astooltip.cpp	Constants_Value__Get	hide
+?\uiquestdialog.cpp	CQuestManager__GetQuestsFiltered	hide
+?\uiworldmapdialog.cpp	FUN_140d73bc0	hide

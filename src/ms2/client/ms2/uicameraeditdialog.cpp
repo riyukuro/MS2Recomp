@@ -150,6 +150,12 @@ inline efd::Point3 CameraMgr::FUN_140a17e10()
         return m_spMode->FUN_1409f2540();
     return reinterpret_cast<const efd::Point3&>(DAT_143b01a60);
 }
+inline float CameraMgr::FUN_140ad4b40()
+{
+    if (m_spMode.get() != 0)
+        return m_spMode->FUN_140ad4b30();
+    return 0.0f;
+}
 inline void FUN_140ad4ff0(class CameraMgr* pCam, float fValue)
 {
     if (pCam->m_spMode.get() != 0)
@@ -899,6 +905,17 @@ inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, float a1, flo
 // The cast arguments read from a <cast> node (tick, startFrame, color, startGauge, maxGauge, text, ease).
 CStringW GetStringCommonByKey(const CStringW& strKey);                     // string table text
 
+#ifdef MS2_GMS2
+float ParseFloatW(const CStringW& strValue);
+inline float CXmlData::GetFloat(const CStringW& strKey, float* pfDefault)
+{
+    CStringW strValue;
+    if (!reinterpret_cast<Values*>(m_unknown18)->Lookup(strKey, strValue))
+        return *pfDefault;
+    return ParseFloatW(strValue);
+}
+#endif  // MS2_GMS2
+
 // @0x1418e0ad0
 void FUN_1418e0ad0(Unk_CastingParam* pThis, MS2Ptr<CXmlData> spXml)
 {
@@ -1306,6 +1323,14 @@ CString UICharacterCreateDialog::GetTypeName()
 {
     return "CharacterCreateDialog";
 }
+
+#ifdef MS2_GMS2
+// @gms 0x140d15dd0 ?OnLoadInit@UICharacterCreateDialog@@UEAAXXZ
+void UICharacterCreateDialog::OnLoadInit()
+{
+    UIObject::OnLoadInit();
+}
+#endif  // MS2_GMS2
 
 // @0x1418e2430
 void UICharacterCreateDialog::OnLoadComplete()
@@ -1783,7 +1808,7 @@ int UICharacterCreateDialog::FUN_1418e3f50(const CStringW& strName)
 #ifndef MS2_GMS2
 void UICharacterCreateDialog::GetItemTabAndCategory(CItemData* pData, int* pnTab, int* pnCategory)
 #else   // MS2_GMS2
-void UICharacterCreateDialog::GetItemTabAndCategory(const ItemModelData* pModel, int* pnTab, int* pnCategory)
+void UICharacterCreateDialog::GetItemTabAndCategory(int* pnTab, int* pnCategory, const ItemModelData* pModel)
 #endif  // !MS2_GMS2
 {
     *pnTab = 0;
@@ -1973,7 +1998,8 @@ void UICharacterCreateDialog::FUN_1418e47e0(int nTab, int nCategory)
             int nType = FUN_1418e46c0(nCategory);
             CItemDefaultData::GetSlotItems(nJob, nGender, (Unk_ItemDefaultKind)nType, aDefaults);
 #else   // MS2_GMS2
-            CItemDefaultData::GetSlotItems(nJob, nGender, FUN_1418e46c0(nCategory), aDefaults);
+            CString strSlot = FUN_1418e46c0(nCategory);
+            CItemDefaultData::GetSlotItems(nJob, nGender, strSlot, aDefaults);
 #endif  // !MS2_GMS2
             for (size_t i = 0; i < aDefaults.GetCount(); i++)
             {
@@ -2060,12 +2086,20 @@ void UICharacterCreateDialog::BuildCurrentItems()
         MS2Ptr<CItem> spItem = spEquip->GetItem();
         if (!spItem)
             continue;
+#ifndef MS2_GMS2
         CItemData* pData = (CItemData*)spEquip->GetItemData();
+#else   // MS2_GMS2
+        MS2Ptr<CItemData> pData((CItemData*)spEquip->GetItemData());
+#endif  // !MS2_GMS2
         if (pData == 0)
             continue;
         int nTab;
         int nCategory;
-        GetItemTabAndCategory(pData /*GMS2 &pData->model*/, &nTab, &nCategory);
+#ifndef MS2_GMS2
+        GetItemTabAndCategory(pData, &nTab, &nCategory);
+#else   // MS2_GMS2
+        GetItemTabAndCategory(&nTab, &nCategory, &pData->model);
+#endif  // !MS2_GMS2
         if (nTab == -1)
             continue;
         int nItemId = spItem->GetItemId();
@@ -2082,7 +2116,7 @@ void UICharacterCreateDialog::BuildCurrentItems()
 #ifndef MS2_GMS2
             FUN_1414248a0(reinterpret_cast<Unk_UgcItemData*>((CItemData*)pData), reinterpret_cast<__int64>(&nColor), &nOutColor);
 #else   // MS2_GMS2
-            FUN_1414248a0(MS2Ptr<CItemData>(pData), nColor, &nOutColor);
+            FUN_1414248a0(pData, nColor, &nOutColor);
 #endif  // !MS2_GMS2
             kRow.FUN_1409c4990("itemcolor", nOutColor);
         }
@@ -2112,7 +2146,11 @@ void UICharacterCreateDialog::BuildCurrentItems()
 #endif  // !MS2_GMS2
         int nTab;
         int nCategory;
-        GetItemTabAndCategory(spDefault /*GMS2 &spDefault->model*/, &nTab, &nCategory);
+#ifndef MS2_GMS2
+        GetItemTabAndCategory(spDefault, &nTab, &nCategory);
+#else   // MS2_GMS2
+        GetItemTabAndCategory(&nTab, &nCategory, &spDefault->model);
+#endif  // !MS2_GMS2
         ASObj kRow(2);
         kRow.FUN_1409c0e60("itemname", L"");
 #ifndef MS2_GMS2
@@ -2257,15 +2295,20 @@ void UICharacterCreateDialog::BuildCustom(MS2Ptr<CItemData> spData)
                 && spData->GetModelOrEmpty()->GetGroup(0)->GetPartCount() > 1)
                 pList = &spData->GetModelOrEmpty()->GetGroup(0)->GetPart(1)->customs;
 #else   // MS2_GMS2
-            else if (!spData->model.groups.IsEmpty() && spData->model.groups[0].parts.GetCount() > 1)
-                pList = &spData->model.groups[0].parts[1].customs;
+            else if (!spData->model.groups.IsEmpty())
+            {
+                const ModelGroup& kGroup = spData->model.groups[0];
+                if (kGroup.parts.GetCount() > 1)
+                    pList = &kGroup.parts[1].customs;
+            }
 #endif  // !MS2_GMS2
             if (pList != 0)
             {
 #ifndef MS2_GMS2
                 for (int i = 0; i < (int)pList->size(); i++)
 #else   // MS2_GMS2
-                for (int i = 0; i < (int)pList->GetCount(); i++)
+                const int nCount = (int)pList->GetCount();
+                for (int i = 0; i < nCount; i++)
 #endif  // !MS2_GMS2
                 {
                     ASObj kPos(2);
@@ -2413,7 +2456,7 @@ int UICharacterCreateDialog::FUN_1418e6950(int nItemId, int nTab, int nCategory)
 {
     Unk_CcPlayer* pPc = static_cast<Unk_CcPlayer*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pPc == 0)
-        return 0;
+        return 0; /*GMS2 {*/
     MS2Ptr<CItemData> spData = FUN_14053f870(nItemId);
     if (!spData)
         return 0;
@@ -2424,7 +2467,7 @@ int UICharacterCreateDialog::FUN_1418e6950(int nItemId, int nTab, int nCategory)
 #else   // MS2_GMS2
     if (FUN_1418e4380(nTab, nCategory, &spData->model))
 #endif  // !MS2_GMS2
-        return 1;
+        return 1; /*GMS2 }*/
     return 0;
 }
 
@@ -2493,7 +2536,8 @@ void UICharacterCreateDialog::OnChangeCategory(int nTab, int nCategory)
     int nIndex = FUN_1418e46c0(nCategory);
     m_spCustomize->SelectSlot(nIndex);
 #else   // MS2_GMS2
-    m_spCustomize->SelectSlot(GetSlotType(FUN_1418e46c0(nCategory)));
+    int nIndex = GetSlotType(FUN_1418e46c0(nCategory));
+    m_spCustomize->SelectSlot(nIndex);
 #endif  // !MS2_GMS2
 }
 

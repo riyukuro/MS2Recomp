@@ -17,7 +17,6 @@
 14024d5f0	14280f50a	6 votes, body same	memcpy_s
 1404e85a0	140930c90	6 votes, body same	?IsHousingOwner@@YAE_J@Z
 1404e85e0	140930d20	6 votes, body same	?FUN_140930d20@@YAE_J@Z
-1412ce2a0	140bbf8d0	6 votes, body 0.52	??0TMarketBillDataParam@@QEAA@XZ
 1414d7a70	1425c20c0	6 votes, body same	?IsVerboseParseShape@Stream@GFx@Scaleform@@QEBA_NXZ
 1407111b0	140d37ef0	5 votes, body 0.94	??A?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator
 1403fa930	1406c5210	5 votes, body same	?SetTimeZone@CMsTime@@SAXHH@Z
@@ -121,7 +120,6 @@
 14029a600	14036d8b0	2 votes, body same	?GetLevel@CFeatureManager@@QEAAHXZ
 140c5a5b0	1417b7430	2 votes, body same	?SetOwner@StatePcGuideObjectController@@QEAAXPEAVPCBase@@@Z
 140593320	140aaadb0	2 votes, body same	??0CRandomTargetEffect@@QEAA@PEAX@Z
-14168c45e	140a51370	2 votes, body noimg	?GetName@CEffectDummy@@QEBAAEBV?$CStringT@DV?$StrTraitMFC_DL
 140424140	140b7ec60	2 votes, body same	?deallocate@?$allocator@UUnk_Int3@@@std@@QEAAXQEAUUnk_Int3@@
 140c07970	14170b940	2 votes, body same	?OnUpdate@CSceneStateBase@@UEAAXN@Z
 140eea050	141bdb690	2 votes, body same	?FUN_141bdb690@WorldService@@QEAAXXZ

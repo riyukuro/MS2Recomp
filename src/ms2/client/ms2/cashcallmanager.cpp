@@ -294,6 +294,14 @@ int CCashCallManager::FUN_140b03d70(__int64 nItemUid)
     return 1;
 }
 
+
+#ifdef MS2_GMS2
+// The field takes no more users than its limit.
+static inline bool IsOverLimit(int nCount, int nLimit)
+{
+    return ((class Unk_CcWorld*)WorldService::GetInstance())->FUN_141bc2b30() + (nCount + ((class Unk_CcWorld*)WorldService::GetInstance())->FUN_141bc2bc0()) > nLimit;
+}
+#endif  // MS2_GMS2
 // @0x140b040a0
 int CCashCallManager::CanRecall(int nCount)
 {
@@ -330,10 +338,14 @@ int CCashCallManager::CanRecall(int nCount)
         FUN_140d73bc0(0xb58, 0, 0, CStringW(L""));
         return 0;
     }
-    int nLimit = ((class Unk_CcWorld*)WorldService::GetInstance())->GetFieldData()->vfunc_2();
+    int nLimit = ((class Unk_CcWorld*)WorldService::GetInstance())->GetFieldData()->vfunc_2 /*GMS2 GetCapacity*/();
     if (nLimit > 0)
     {
+#ifndef MS2_GMS2
         if (((class Unk_CcWorld*)WorldService::GetInstance())->FUN_141bc2bc0() + (nCount + ((class Unk_CcWorld*)WorldService::GetInstance())->FUN_141bc2b30()) > nLimit)
+#else   // MS2_GMS2
+        if (IsOverLimit(nCount, nLimit))
+#endif  // !MS2_GMS2
         {
             FUN_140d73bc0(0xb5f, 0, 0, CStringW(L""));
             return 0;

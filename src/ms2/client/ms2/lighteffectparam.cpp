@@ -60,6 +60,10 @@ int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_14
 int XmlGetAttr(class TiXmlElement*, char const*, efd::Point3&);   // C3: was FUN_140874670 (0x140874670, xmlattr's Point3 reader)
 CString FUN_140188f50(const char* psz, int n);                      // null-safe CString
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140177e10 (CAtlArray<unsigned>)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/splitlist_gms2.h"
+#endif  // MS2_GMS2
 void ReadTransitionData(TransitionData* pData, TiXmlElement* pNode, float* pfTime);    // type / duration / start time
 
 // C3: m_update is bitset.h's Unk_Bitset<3> (Set 0x140314670, any 0x1411fe0e0, all 0x140afc5a0)
@@ -326,6 +330,10 @@ bool CLightEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarget
     efd::SmartPointer<EffectNode> spNode = new (efd::MemHint(efd::MemHint::NONE)) EffectNode(true, false);
     spNode->SetName("Light Effect Root");
     m_spOuter = spNode;
+
+#ifdef MS2_GMS2
+    spNode->SetTranslation(reinterpret_cast<const efd::Point3&>(m_ptTranslate));
+#endif  // MS2_GMS2
     m_spLightNode = spNode;
 
 #ifndef MS2_GMS2
@@ -340,8 +348,6 @@ bool CLightEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarget
     {
         spNode->SetTranslation(reinterpret_cast<const efd::Point3&>(m_ptTranslate));
     }
-#else   // MS2_GMS2
-    spNode->SetTranslation(reinterpret_cast<const efd::Point3&>(m_ptTranslate));
 #endif  // !MS2_GMS2
 
     if (pShadow != 0)
@@ -410,7 +416,11 @@ void CLightEffect::vfunc_4()
     {
         NiNode* pParent = static_cast<NiNode*>(m_spParent.operator->());
         pParent->AttachChild(static_cast<NiAVObject*>((NiNode*)m_spOuter), true);
+#ifndef MS2_GMS2
         m_spOuter->Update((float)TSingleton<CMainSystem>::GetInstance()->GetGameTime(), true);
+#else   // MS2_GMS2
+        ((NiNode*)m_spOuter)->Update((float)TSingleton<CMainSystem>::GetInstance()->GetGameTime(), true);
+#endif  // !MS2_GMS2
     }
     m_b2e = true;
 }
@@ -446,10 +456,18 @@ void CLightEffect::vfunc_13(TransitionData* pFromBase, TransitionData* pToBase, 
     LightEffectTransitionData* pTo = static_cast<LightEffectTransitionData*>(pToBase);
     FUN_140b27f00(reinterpret_cast<Unk_Entity*>(reinterpret_cast<egf::EntityPtr&>(m_entity).operator->()), 0x2d8cf386, const_cast<efd::Color*>(&static_cast<const efd::Color&>(pFrom->m_clrDiffuse + fT * (pTo->m_clrDiffuse - pFrom->m_clrDiffuse))));
     FUN_140b27f00(reinterpret_cast<Unk_Entity*>(reinterpret_cast<egf::EntityPtr&>(m_entity).operator->()), 0xc3f0329e, const_cast<efd::Color*>(&static_cast<const efd::Color&>(pFrom->m_clrSpecular + fT * (pTo->m_clrSpecular - pFrom->m_clrSpecular))));
+#ifndef MS2_GMS2
     float fDimmer = pFrom->m_fDimmer + fT * (pTo->m_fDimmer - pFrom->m_fDimmer);
     static_cast<Unk_CachedEntity*>(reinterpret_cast<egf::EntityPtr&>(m_entity).operator->())->SetPropertyValue<float>(0x18f5d90e, fDimmer);
+#else   // MS2_GMS2
+    static_cast<Unk_CachedEntity*>(reinterpret_cast<egf::EntityPtr&>(m_entity).operator->())->SetPropertyValue<float>(0x18f5d90e, pFrom->m_fDimmer + fT * (pTo->m_fDimmer - pFrom->m_fDimmer));
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     float fRange = pFrom->m_fRange + fT * (pTo->m_fRange - pFrom->m_fRange);
     static_cast<Unk_CachedEntity*>(reinterpret_cast<egf::EntityPtr&>(m_entity).operator->())->SetPropertyValue<float>(0x4871503b, fRange);
+#else   // MS2_GMS2
+    static_cast<Unk_CachedEntity*>(reinterpret_cast<egf::EntityPtr&>(m_entity).operator->())->SetPropertyValue<float>(0x4871503b, pFrom->m_fRange + fT * (pTo->m_fRange - pFrom->m_fRange));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14144AE60, CLightEffect, vfunc_13, 495, 0x7A080091);
 

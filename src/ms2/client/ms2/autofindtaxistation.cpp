@@ -17,6 +17,13 @@
 // MS2-PIN: ?get@?$Unk_TaxiPtr@V?$CAtlList@UUnk_TaxiEntRef@@V?$CElementTraits@UUnk_TaxiEntRef@@@ATL@@@ATL@@@@QEBAPEAV?$CAtlList@UUnk_TaxiEntRef@@V?$CElementTraits@UUnk_TaxiEntRef@@@ATL@@@ATL@@XZ 0x1409f2170
 // MS2-PIN: ??C?$Unk_TaxiPtr@V?$CAtlList@UUnk_TaxiEntRef@@V?$CElementTraits@UUnk_TaxiEntRef@@@ATL@@@ATL@@@@QEBAPEAV?$CAtlList@UUnk_TaxiEntRef@@V?$CElementTraits@UUnk_TaxiEntRef@@@ATL@@@ATL@@XZ 0x1409f2190
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\autofindtaxistation.cpp"
+
+#ifdef MS2_GMS2
+#include <afx.h>
+#include <atlcoll.h>
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<unsigned int, ATL::CElementTraits<unsigned int> >::Add/1
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int, ATL::CElementTraits<int> >::Add/1
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 
 #include <atlcoll.h>
@@ -275,8 +282,15 @@ void CAutoFindTaxiStation::FUN_1409f1450()
                                 float fDist = FUN_1409f2430(TSingleton<CameraMgr>::GetInstance());
                                 float fYaw = TSingleton<CameraMgr>::GetInstance()->FUN_140af0c70();
                                 float fPitch = TSingleton<CameraMgr>::GetInstance()->FUN_140af0d30();
+#ifndef MS2_GMS2
                                 float x = fDist * FUN_1409f25a0(fYaw) + base.x;
                                 float y = fDist * FUN_1409f2310(fYaw) + base.y;
+#else   // MS2_GMS2
+                                float fSin = FUN_1409f25a0(fYaw);
+                                float fCos = FUN_1409f2310(fYaw);
+                                float x = fDist * fSin + base.x;
+                                float y = fDist * fCos + base.y;
+#endif  // !MS2_GMS2
                                 float z = fDist * FUN_1409f2310(fPitch) + base.z;
                                 Vector3 delta = (setting.m_c - Vector3(x, y, z));
                                 setting.m_c = Vector3(x, y, z);
@@ -395,7 +409,7 @@ int CAutoFindTaxiStation::FUN_1409f1cb0()
                 {
                     if (!((class CTaxiManager*)(class Unk_TaxiResTable*)(GetTaxiManager()))->FUN_14085f730(DAT_143ab2870))
                     {
-                        ((ATL::CAtlArray<unsigned int, ATL::CElementTraits<unsigned int>>*)(void*)(&DAT_143ab3098))->Add(DAT_143ab2870);
+                        ((ATL::CAtlArray<unsigned /*GMS2 signed*/ int, ATL::CElementTraits<unsigned /*GMS2 signed*/ int>>*)(void*)(&DAT_143ab3098))->Add(DAT_143ab2870);
                         COutPacket packet(static_cast<int>(SendOp::RequestTaxi), 0);
                         packet.WriteUInt8(5);
                         FUN_140710590(packet);

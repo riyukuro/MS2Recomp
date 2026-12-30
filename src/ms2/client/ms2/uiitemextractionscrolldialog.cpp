@@ -147,7 +147,11 @@ int UIItemExtractionScrollDialog::Slot::vfunc_0(void* p)
         return 0;
     if (m_spItem == 0)
         return 0;
+#ifndef MS2_GMS2
     ASTooltip tip(pPlayer, m_nFlags, 2);
+#else   // MS2_GMS2
+    ASTooltip tip((Unk_TooltipOwner*)pPlayer, m_nFlags, 2);
+#endif  // !MS2_GMS2
     if (tip.FUN_1409e0d40(m_spItem.get()) != 0) {
         *static_cast<Scaleform::GFx::Value*>(p) = tip.GetValue();
         return 1;

@@ -282,6 +282,11 @@
 #include <efd/ecrLogIDs.h>
 #include "ms2/ms2recover.h"
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<const efd::SmartPointer<const efd::AssetLoadRequest>, efd::SmartPointer<efd::IAssetResponseData> > > > >::operator--/0
+// MS2_GMS2_LIB forceinline std::_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<const efd::SmartPointer<const efd::AssetLoadRequest>, efd::SmartPointer<efd::IAssetResponseData> > > > >::operator++/0
+#endif  // MS2_GMS2
+
 // ClassInfo constructors only fill local metadata; they do not register globally.
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(MS2KFMFactory);
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(MS2KFMFactory::ResponseData);

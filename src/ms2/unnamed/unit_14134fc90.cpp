@@ -58,6 +58,7 @@ public:
     static class WorldService* GetInstance();
 #else   // MS2_GMS2
     static WorldService* GetInstance() { return TSingleton<WorldService>::s_instance; }
+    int GetFieldId();
 #endif  // !MS2_GMS2
     MS2Ptr<CFieldDataCli> GetFieldData();   // C3: the real member (0x141bd30a0, copy of m_298)
 };
@@ -241,7 +242,11 @@ void UIHouseDemolishDialog::Refresh(const unsigned* pnFlags)
         Unk_DemolishPC* pPC = ((Unk_DemolishPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
         if (pPC != 0)
         {
+#ifndef MS2_GMS2
             MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
+#else   // MS2_GMS2
+            MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+#endif  // !MS2_GMS2
             if (spField ? true : false)
             {
                 if (spField->IsIndoor() == 0)

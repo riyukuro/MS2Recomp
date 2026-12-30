@@ -33,6 +33,7 @@ public:
 };
 MS2_CHECK_SIZE(ItemBreakSlot, 0x90);
 
+#ifndef MS2_GMS2
 // 0x88 bytes. vftable (16 slots, ??_G 0x141410a40 sized delete 0x88).
 class ItemBreakSlotBag : public DragSlotBag
 {
@@ -48,3 +49,4 @@ public:
     virtual DragSlot* vfunc_16(int nIndex);             // 16 0x1414108a0 new ItemBreakSlot
 };
 MS2_CHECK_SIZE(ItemBreakSlotBag, 0x88);
+#endif  // !MS2_GMS2

@@ -42,8 +42,8 @@ public:
     void Accumulate(MS2Ptr<InvokeEffectOption> spOther);
     float GetTextValue() const;
     float GetTotal() const;
-    void SetAmount(float fRate) { m_fC = fRate; }
-    void SetCount(float fValue) { m_nB = fValue; }
+    void SetAmount(float fRate);
+    void SetCount(float fValue);
     float GetAmount();
     float GetCount();
 

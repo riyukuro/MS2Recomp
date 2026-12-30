@@ -181,12 +181,22 @@ bool CRandomEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarge
         int nSeed = TSingleton<CEffectService>::GetInstance()->GetTick();
         Unk_Random kRandom(nSeed);
         nIndex = *kPicker.Pick(kRandom);
+
+#ifdef MS2_GMS2
+        const CEffectParamPtr& spParam = pRandom->m_arrEffects[nIndex];
+        m_spEffect = CreateEffect(spParam.get(), pTarget);
+        if (m_spEffect == NULL)
+            return false;
+        return true;
+#endif  // MS2_GMS2
     }
+#ifndef MS2_GMS2
     const CEffectParamPtr& spParam = pRandom->m_arrEffects[nIndex];
     m_spEffect = CreateEffect(spParam.get(), pTarget);
     if (m_spEffect == NULL)
         return false;
     return true;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1416f48e0, CRandomEffect, vfunc_3, 622, 0x5D44BBC8);
 

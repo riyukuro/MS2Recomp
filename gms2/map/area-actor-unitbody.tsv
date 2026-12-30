@@ -1,0 +1,7 @@
+#unit	kms	file	flags	symbol: bodies the image expands in these units (actor)
+meshinstancing.cpp	1410865e0	ms2/client/ms2/clonecube.cpp	#include <NiBooleanExtraData.h>	?FUN_1410865e0@@YAXPEAVNiObjectNET@@AEBVNiFixedString@@_N@Z
+pc.cpp	140a01250	ms2/client/ms2/basecollision.cpp	visible	?FUN_140a01250@@YAXVPoint3@efd@@PEAV12@1@Z
+customize.cpp	141655c30	ms2/client/ms2/pc.cpp	visible	?GetEquipByUid@PC@@QEAA?AV?$MS2Ptr@VCEquipItem@@@@_J@Z
+customize.cpp	141655e10	ms2/client/ms2/pc.cpp	visible	?FUN_141655e10@PC@@QEAA?AV?$MS2Ptr@VCEquipItem@@@@H@Z
+itemlinkdata.cpp	1402a4fe0	ms2/commonfiles/conditionutil.cpp	visible	?ParseInt64@@YA_JAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+itemlinkdata.cpp	1402a5040	ms2/commonfiles/conditionutil.cpp	visible	?ParseInt64ListImpl@@YAXAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV?$CAtlArray@_JV?$CElementTraits@_J@ATL@@@2@PEBD@Z

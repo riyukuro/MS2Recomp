@@ -619,7 +619,7 @@ void UIManufactureDialog::SelectItem()
         return;
     int nRecipeId = 0;
     if (!m_mapRecipes.Lookup(m_nSelected, nRecipeId))
-        return;
+        return; /*GMS2 {*/
     MS2Ptr<CMaidRecipe> spRecipe = TSingleton<CMaidRecipeTable>::GetInstance()->Find(nRecipeId);
     if (spRecipe.get() != 0)
     {
@@ -719,7 +719,7 @@ void UIManufactureDialog::SelectItem()
             }
             m_30->Invoke("workbench", nRow, CStringW(strMesoCount), CStringW(strMesoText));
         }
-    }
+    } /*GMS2 }*/
 }
 
 // @0x1412e5c90

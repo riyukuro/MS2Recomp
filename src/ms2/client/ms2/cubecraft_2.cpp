@@ -5,6 +5,10 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\cubecraft.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "cubecraft_2.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/cubecraft_1.h"   // FUN_1410a77e0 with its body
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
@@ -49,9 +53,17 @@ public:
 class Unk_AkoLiftTarget : public CPtred
 {
 public:
+#ifndef MS2_GMS2
     Vector3 GetPosition();                                // the position
+#else   // MS2_GMS2
+    Vector3 GetPosition() { return m_pos; }               // the position
+#endif  // !MS2_GMS2
     int GetId() { return m_nId; }                          // 0x1410af780
     int m_nId;                                                      // +0x18
+
+#ifdef MS2_GMS2
+    Vector3 m_pos;                                                  // +0x1c
+#endif  // MS2_GMS2
 };
 MS2_CHECK_OFFSET(Unk_AkoLiftTarget, m_nId, 0x18);
 
@@ -61,6 +73,10 @@ void* FUN_140764020();   // C3: was FUN_140764020
 
 class CLogString* GetLogString();   // C3: was FUN_140166440
 void Unk_AdditionalLog(CLogString* pLog, int nLevel, int nCategory, const wchar_t* pszFormat);
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/logstring.h"      // the image has the log call with an empty argument list in the function itself
+#endif  // MS2_GMS2
 class UGCCubePalette* GetUGCCubePalette();
 
 // The client string table holding the guide asset names.
@@ -123,6 +139,7 @@ Vector3 FUN_140a0b080(const Vector3& kFrom, const Vector3& kTo, const Vector3& k
 void EulerToMatrix(const efd::Point3& kDegrees, NiMatrix3& out);
 
 #ifdef MS2_GMS2
+__forceinline Vector3 FUN_140a0b080(const Vector3& kEnd, const Vector3& kStart, const Vector3& kUp);   // expanded in both callers
 #include "ms2/placeholder/lookatangles_gms2.h"
 #endif  // MS2_GMS2
 
@@ -218,7 +235,9 @@ public:
     virtual Vector3 vfunc_20();
 };
 class CGuideObject;
+#ifndef MS2_GMS2
 void FUN_1410a77e0(CGuideObject* pLift, float fStep);
+#endif  // !MS2_GMS2
 int HasLift(PC* pPC);
 
 void FUN_140710590(COutPacket&);
@@ -521,7 +540,12 @@ void Unk_PCCubeCraft::FUN_1410a9630()
     if ((m_spGuide2.get() ? true : false) && m_spItem->FUN_1408b3860() == 1)
     {
         {
+#ifndef MS2_GMS2
             CString strLook = GetDownloadFilePath(2, m_spItem->look->m_strUrl);
+#else   // MS2_GMS2
+            CString strLook;
+            strLook = GetDownloadFilePath(2, m_spItem->look->m_strUrl);
+#endif  // !MS2_GMS2
             if (_access(strLook, 0) != 0)
             {
                 TSingleton<CUgcManager>::GetInstance()->DownloadCubeLook(m_spItem.get(), 0);
@@ -857,7 +881,11 @@ void Unk_PCCubeCraft::FUN_1410ad780()
     if (((class PC*)(m_pOwner))->IsCubeMode1() == 0)
         return;
     m_spEffectB.AssignRaw(new CItem);
+#ifndef MS2_GMS2
     if (!m_spEffectB->FUN_140523c40(FUN_140ec2b60(&((struct Unk_C2Consts*)GetClientConstants())->m_effectB), 1, 0))
+#else   // MS2_GMS2
+    if (!m_spEffectB->FUN_140523c40(reinterpret_cast<Common::Constants::Value<int>&>(((struct Unk_C2Consts*)GetClientConstants())->m_effectB).Read(), 1, 0))
+#endif  // !MS2_GMS2
     {
         m_spEffectB = 0;
         return;
@@ -870,7 +898,11 @@ void Unk_PCCubeCraft::FUN_1410ad780()
     m_spEffectB->SetVariant(5);
     m_pOwner->vfunc_127(m_spEffectB.get(), 0);
     m_spEffectC.AssignRaw(new CItem);
+#ifndef MS2_GMS2
     if (!m_spEffectC->FUN_140523c40(FUN_140ec2b60(&((struct Unk_C2Consts*)GetClientConstants())->m_effectC), 1, 0))
+#else   // MS2_GMS2
+    if (!m_spEffectC->FUN_140523c40(reinterpret_cast<Common::Constants::Value<int>&>(((struct Unk_C2Consts*)GetClientConstants())->m_effectC).Read(), 1, 0))
+#endif  // !MS2_GMS2
     {
         m_spEffectC = 0;
         return;

@@ -399,6 +399,14 @@
 #include "ms2/placeholder/worldmapmanager.h"
 #include "ms2/unnamed/unit_1406125d0.h"
 #include "ms2/unnamed/unit_140ad1860.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/instrumentmanager.h"
+#include "ms2/commonfiles/learningquesttable.h"
+#include "ms2/commonfiles/meratmarketbasketinfo.h"
+#include "ms2/commonfiles/shopcategorytable.h"
+#include <d3d9.h>
+#endif  // MS2_GMS2
 class Unk_PerfLog { public: void LogInterval(const char* pszFormat, ...); };   // C3: unit_1402e12c0's interval logger = CGameApp::m_profiler (Unk_StepProfiler, same 0x58 layout)
 // The create-or-get step InitInstance runs for every manager singleton: the live instance if one exists, else a new
 // one (its ctor registers it). One COMDAT per T (0x141498d90-0x14149fc10, sorted by T); the name is invented.
@@ -406,7 +414,11 @@ template <class T>
 class Unk_SingletonCreator
 {
 public:
+#ifndef MS2_GMS2
     static T* CreateInstance() { return TSingleton<T>::s_instance ? TSingleton<T>::GetInstance() : new T; }
+#else   // MS2_GMS2
+    static T* CreateInstance() { return TSingleton<T>::s_instance ? TSingleton<T>::s_instance : new T; }
+#endif  // !MS2_GMS2
 };
 
 // The single-instance marker: a named auto-reset event "<base>_<n>" for the first n that does not exist yet. The index
@@ -418,8 +430,24 @@ class Unk_InstanceEvent
 {
 public:
     explicit Unk_InstanceEvent(const efd::utf8string& strBase) : m_hEvent(0), m_nIndex(0) { Create(strBase); }
+#ifndef MS2_GMS2
     ~Unk_InstanceEvent() { Close((HANDLE*)this); }
+#else   // MS2_GMS2
+    ~Unk_InstanceEvent() { Close(); }
+#endif  // !MS2_GMS2
     bool Create(const efd::utf8string& strBase);
+
+#ifdef MS2_GMS2
+    int GetIndex() const { return m_nIndex; }
+
+    void Close()
+    {
+        if (m_hEvent)
+            CloseHandle(m_hEvent);
+        m_hEvent = NULL;
+        m_nIndex = 0;
+    }
+#endif  // MS2_GMS2
 
     HANDLE m_hEvent;
     int m_nIndex;
@@ -451,8 +479,24 @@ template <>
 inline CLogString* Unk_SingletonCreator<CLogString>::CreateInstance() { return TSingleton<CLogString>::s_instance ? GetLogString() : new CLogString; }
 class Unk_Ms2PhysXHelper;
 class Unk_AvPhysicsSvc* GetPhysXHelper();   // C3: was GetPhysXHelper
+#ifndef MS2_GMS2
 void DestroyPhysXHelper();                                           // TSingleton delete of GetPhysXHelper()
 void DestroyCrashManagerCli();                                           // TSingleton delete of CrashManagerCli::GetInstance()
+#else   // MS2_GMS2
+// physxhelper.h needs NOMINMAX ahead of windows.h, so the helper is named on a local view.
+class CPhysXHelper { public: virtual ~CPhysXHelper(); };
+template <> class TSingleton<CPhysXHelper> { public: static CPhysXHelper* s_instance; };
+inline void DestroyPhysXHelper()
+{
+    delete TSingleton<CPhysXHelper>::s_instance;
+    TSingleton<CPhysXHelper>::s_instance = 0;
+}
+inline void DestroyCrashManagerCli()
+{
+    delete TSingleton<CCrashManager>::s_instance;
+    TSingleton<CCrashManager>::s_instance = 0;
+}
+#endif  // !MS2_GMS2
 void TriggerCrash(int n);                                      // crash on purpose (the /crash command)
 class Unk_Ms2PrecacheOption;
 class Unk_LaunchOptions* GetLaunchOptions();   // C3: was GetLaunchOptions
@@ -476,10 +520,19 @@ extern "C" unsigned char __identifier("?DAT_143afc898@@3DA");
 extern char DAT_143afc8d0, DAT_143afc8e8, DAT_143afc900, DAT_143afcb90, DAT_143afcba8, DAT_143b08a3c;
 extern int DAT_143ab0248;                                       // the service locale
 CString FUN_14028dc80(int nId);                                 // a string table text
+#ifndef MS2_GMS2
 int MakeDirectory(CStringW sPath);                              // _wmkdir
+#else   // MS2_GMS2
+inline int MakeDirectory(CStringW sPath) { return _wmkdir(sPath); }
+#endif  // !MS2_GMS2
 // Clears a ServiceManager flag (+0x119) before the shutdown request: an MS2 engine addition missing from the SDK
 // headers (the exe calls it through SmartPointer::operator->).
+#ifndef MS2_GMS2
 void ClearFlag119(efd::ServiceManager* pServiceManager);
+#else   // MS2_GMS2
+struct Unk_ServiceManagerFlags { char m_pad_00[0x119]; bool m_b119; };
+inline void ClearFlag119(efd::ServiceManager* pServiceManager) { reinterpret_cast<Unk_ServiceManagerFlags*>(pServiceManager)->m_b119 = false; }
+#endif  // !MS2_GMS2
 efd::utf8string MakeWindowTitle();
 namespace Scaleform { namespace Render { class Image; class TextureManager; } }
 typedef TFunctor<Scaleform::Render::Image*, ParamList<const GFxImageLoader::Protocol&,
@@ -491,7 +544,13 @@ template Unk_GFxImageCallback& Unk_GFxImageCallback::operator=(const Unk_GFxImag
 class Unk_GFxManager
 {
 public:
+#ifndef MS2_GMS2
     void SetImageCallback(Unk_GFxImageCallback fnCallback);        // the image creator callback (+0x138)
+#else   // MS2_GMS2
+    char m_pad_00[0x138];
+    Unk_GFxImageCallback m_callback138;   // the image creator callback
+    void SetImageCallback(Unk_GFxImageCallback fnCallback) { m_callback138 = fnCallback; }
+#endif  // !MS2_GMS2
 };
 class Unk_AltStringMgr* GetGFxManager();   // the GFxManager singleton (0x14025e7a0, commonstringtable.cpp, the definer's signature)
 class GFxManager { public: void FUN_1422af0b0(int bArchive, int bRelease); };   // loads ./Data/Resource/gfx/fontconfig.txt
@@ -499,6 +558,12 @@ Scaleform::Render::Image* FUN_140a59830(const GFxImageLoader::Protocol& kProtoco
     Scaleform::Render::TextureManager* pTextureManager);       // ?\asyncimageloader.cpp
 int GetRegion();                                            // the service locale: 1 jp, 2 en, 3 cn, else kr
 CString FUN_140652330(int nLocale);                             // the locale's UI font name
+
+#ifdef MS2_GMS2
+// The font name goes through one more small function in the global client.
+inline CString Unk_GetFontName(int nLocale) { return FUN_140652330(nLocale); }
+static inline int GetPackMode(const CFileSystem* pFileSystem) { return pFileSystem->packed; }
+#endif  // MS2_GMS2
 void SetKFMCacheFactory(efd::IBase* (*pfnFactory)());                // the KFM cache factory of egmAnimation
 efd::IBase* CreateKFMCache();                                    // creates an MS2KFMCache
 struct Unk_MCPPtr;
@@ -519,7 +584,7 @@ int luaopen_PhysX(lua_State* L);
 
 // ---- statics (.text$di 0x1400f82a0..)
 // @0x1400f82a0
-static Unk_InstanceEvent s_instanceEvent("MapleStory2");
+static /*GMS2 */ Unk_InstanceEvent s_instanceEvent("MapleStory2");
 // @0x1400f8310
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(MS2);
 // @0x1400f8330
@@ -569,6 +634,7 @@ static egf::EntityID s_pointer2(0);
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/kfmhandlelist_gms2.h"
+#include <ecr/SceneGraphCache.h>
 #include "ms2/client/ms2/maplesurvival.h"
 #include "ms2/client/ms2/stormmanager.h"
 #include "ms2/client/ms2/survivaltable.h"
@@ -704,7 +770,15 @@ void MS2::SetWorkingDirectory(bool bParent)
     SetCurrentDirectoryA(szPath);
 }
 MS2_REPLACE(0x14148A120, MS2::SetWorkingDirectory, 301, 0x956F153E);
+#ifndef MS2_GMS2
 // @0x14148a260
+#else   // MS2_GMS2
+// The image expands the release of the handles.
+// MS2_GMS2_LIB forceinline std::_Destroy_range1<efd::CustomAllocator<ecr::SceneGraphCache::SceneGraphCacheHandle > >/4:false_type
+// MS2_GMS2_LIB forceinline std::_Destroy_range<efd::CustomAllocator<ecr::SceneGraphCache::SceneGraphCacheHandle > >/3
+// MS2_GMS2_LIB forceinline std::vector<ecr::SceneGraphCache::SceneGraphCacheHandle, efd::CustomAllocator<ecr::SceneGraphCache::SceneGraphCacheHandle > >::_Destroy/2
+// @0x14148a260
+#endif  // !MS2_GMS2
 void MS2::Precache()
 {
     efd::vector<ecr::SceneGraphCache::SceneGraphCacheHandle> kSceneGraphHandles;
@@ -793,6 +867,7 @@ MS2_CHECK_SIZE(TiXmlDeclaration, 0x68);
 #else   // MS2_GMS2
 #include "ms2/placeholder/tixmldeclaration_gms2.h"
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 class TiXmlComment   // C3: member view (the inline ctor's COMDAT is emitted by blindmanager.cpp)
 {
 public:
@@ -802,6 +877,9 @@ private:
     void* m_data[0x9];
 };
 MS2_CHECK_SIZE(TiXmlComment, 0x50);
+#else   // MS2_GMS2
+#include "ms2/placeholder/tixmlcomment_gms2.h"
+#endif  // !MS2_GMS2
 TiXmlElement* DocRootElement(TiXmlDocument* pDoc);             // the root element
 // C3 #12: was a local TiXml view
 
@@ -825,7 +903,7 @@ void MS2::PrepareShaderCache()
     kWorkDir = efd::PathUtils::ConvertToAbsolute(kWorkDir);
     NiMaterial::SetDefaultWorkingDirectory(kWorkDir.c_str());
     NiFragmentMaterial::SetDefaultAutoSaveProgramCache(true);
-    NiFragmentMaterial::SetDefaultWriteDebugProgramData(true);
+    NiFragmentMaterial::SetDefaultWriteDebugProgramData(true /*GMS2 false*/);
     NiFragmentMaterial::SetDefaultLoadProgramCacheOnCreation(true);
     NiFragmentMaterial::SetDefaultLockProgramCache(false);
     if (kDoc.LoadFile(strVersionFile, TIXML_ENCODING_UNKNOWN))
@@ -909,7 +987,11 @@ void MS2::Shutdown()
             m_spServiceManager->RunOnce();
             nState = m_spServiceManager->GetCurrentState();
         }
+#ifndef MS2_GMS2
         if (((class Unk_Ms2PhysXHelper*)GetPhysXHelper()))
+#else   // MS2_GMS2
+        if (TSingleton<CPhysXHelper>::s_instance)
+#endif  // !MS2_GMS2
             DestroyPhysXHelper();
         m_spServiceManager = 0;
     }
@@ -1098,7 +1180,7 @@ bool MS2::RegisterServices(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR l
     m_spServiceManager->RegisterSystemService(EE_NEW GFxService, 1997);
     m_spServiceManager->RegisterSystemService(EE_NEW GFxSceneService, 1997);
     DAT_143b0d368 = CUIService::FUN_141ade400;
-    GetGFxService()->SetFont(FUN_140652330(DAT_143ab0248));
+    GetGFxService()->SetFont(FUN_140652330 /*GMS2 Unk_GetFontName*/(DAT_143ab0248));
     efd::SmartPointer<CWebBrowserService> spWebBrowser = EE_NEW CWebBrowserService(hInstance);
     spWebBrowser->EnsureCefInitialized();
     m_spServiceManager->RegisterSystemService(spWebBrowser);
@@ -1106,7 +1188,11 @@ bool MS2::RegisterServices(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR l
     m_spServiceManager->RegisterSystemService(spPropertyVisualization);
 
     int n = 0 /*GMS2 1*/;
+#ifndef MS2_GMS2
     reinterpret_cast<GFxManager*>(GetGFxManager())->FUN_1422af0b0(GetFileSystem()->FUN_140398190(), n);
+#else   // MS2_GMS2
+    reinterpret_cast<GFxManager*>(GetGFxManager())->FUN_1422af0b0(GetPackMode(GetFileSystem()), n);
+#endif  // !MS2_GMS2
     reinterpret_cast<Unk_GFxManager*>(GetGFxManager())->SetImageCallback(Unk_GFxImageCallback(FUN_140a59830));
     RegisterUIScenes();
     efd::SmartPointer<DecoEditService> spDecoEdit = EE_NEW DecoEditService;
@@ -1122,10 +1208,16 @@ efd::Logger* MS2::CreateLogger()
 {
     efd::SmartPointer<efd::Logger> spLogger = EE_NEW efd::Logger;
     efd::LoggerSingleton::Initialize(spLogger);
+#ifndef MS2_GMS2
     efd::utf8string strLogFile(efd::Formatted, "%s_%d.log", "MapleStory2", GetIndex((char*)&s_instanceEvent));
+#else   // MS2_GMS2
+    efd::utf8string strLogFile(efd::Formatted, "%s_%d.log", "MapleStory2", s_instanceEvent.GetIndex());
+#endif  // !MS2_GMS2
     m_strLogFile = strLogFile;
     efd::FileDestination::FileOption eOption = efd::FileDestination::kFileOverwrite;
+#ifndef MS2_GMS2
     eOption = efd::FileDestination::kFileAppend;
+#endif  // !MS2_GMS2
     m_spFileDest = EE_NEW efd::FileDestination("default", m_strLogFile, eOption, false, true, false);
     spLogger->AddDest(m_spFileDest, false, false);
     m_spDebugOutDest = EE_NEW efd::DebugOutDestination("DebugOut", false, false);
@@ -1296,11 +1388,13 @@ public:
 void FUN_14037c010(CFieldMissionTable* p);
 void FUN_1405943b0(CItemEnchantUtil* p);
 void MD5Unknown0();
+#ifndef MS2_GMS2
 class CShopCategoryTable   // C3: member view for the former free stand-ins
 {
 public:
     static class CShopCategoryTable* CreateInstance();
 };
+#endif  // !MS2_GMS2
 void FUN_1406c54d0(CNametagSymbolTable* p);
 bool LoadShopBeautyCoupon();   // C3: was FUN_1406e55b0
 int LoadItemOptionSkillTier();   // C3: was FUN_14080bc00
@@ -1582,8 +1676,13 @@ public:
 class Unk_TextFormat
 {
 public:
+#ifndef MS2_GMS2
     explicit Unk_TextFormat(const CStringW& strFormat);         // 0x1410254e0
     ~Unk_TextFormat();                                          // 0x141025530
+#else   // MS2_GMS2
+    explicit Unk_TextFormat(const CStringW& strFormat) : m_str(strFormat), m_nArg(0), m_nPos(0) {}
+    ~Unk_TextFormat() {}
+#endif  // !MS2_GMS2
     Unk_TextFormat& FUN_14083ff40(const wchar_t* pszArg);
     Unk_TextFormat& FUN_140840530(CStringW strArg);
     operator CStringW() const;                           // the formatted text (0x1408405d0)
@@ -1651,6 +1750,40 @@ CGameApp::CGameApp() : CWinApp(NULL), m_nExitCode(0)
 static const unsigned kClientVersion = 2525 /*GMS2 12*/;
 static const unsigned kClientRevision = 106302 /*GMS2 106161*/;
 
+#ifdef MS2_GMS2
+// The global client runs once per computer: the mutex with the platform's name exists while a client runs.
+class Unk_InstanceMutex
+{
+public:
+    explicit Unk_InstanceMutex(const char* pszName)
+    {
+        m_hMutex = CreateMutexA(NULL, FALSE, pszName);
+        m_dwError = GetLastError();
+    }
+    ~Unk_InstanceMutex()
+    {
+        if (m_hMutex)
+        {
+            CloseHandle(m_hMutex);
+            m_hMutex = NULL;
+        }
+    }
+    bool IsRunning() const { return m_dwError == ERROR_ALREADY_EXISTS; }
+private:
+    DWORD m_dwError;
+    HANDLE m_hMutex;
+};
+// TSingleton<T>::DestroyInstance for the instances that are declared by hand.
+template <class T> inline void Unk_DestroySingleton()
+{
+    if (TSingleton<T>::s_instance)
+    {
+        delete TSingleton<T>::s_instance;
+        TSingleton<T>::s_instance = 0;
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x14148f360
 BOOL CGameApp::InitInstance()
 {
@@ -1666,6 +1799,12 @@ BOOL CGameApp::InitInstance()
             FUN_141b6fcf0(kErrors.Get((ERawString)1), L"", 0);
         return FALSE;
     }
+
+#ifdef MS2_GMS2
+    static Unk_InstanceMutex kInstance(GetClientPlatform()->vfunc_3());
+    if (kInstance.IsRunning())
+        return FALSE;
+#endif  // MS2_GMS2
     InitThread();
     DAT_143b023c0 = InitThread;
     DAT_143b023c8 = FUN_141b6db40;
@@ -1674,11 +1813,13 @@ BOOL CGameApp::InitInstance()
     AfxEnableControlContainer();
     Unk_SingletonCreator<CLogString>::CreateInstance();
     GetLogString()->Init(CStringW(L"client"));
+#ifndef MS2_GMS2
     if (g_nLogLevel > 0)
         GetLogString()->SetFileLevel(g_nLogLevel);
     else
         GetLogString()->SetFileLevel(11);
     GetLogString()->SetDebugLevel(11);
+#endif  // !MS2_GMS2
     Unk_GameLog(GetLogString(), 0, 0, 1, L"==============================");
     Unk_GameLog(GetLogString(), 0, 0, 1, L"Game Start: [build={0}] [tick={1}]", FUN_14028dbd0(),
                 GetTickCountMs2());
@@ -1699,7 +1840,11 @@ BOOL CGameApp::InitInstance()
     TSingleton<CrashManagerCli>::GetInstance()->FUN_140a435a0();
     Unk_UtilLogScope kLogScope(CString("CGameApp::InitInstance"));
     if (FUN_1406c34b0() == 1 && DAT_143ac2fd4 != 0)
+#ifndef MS2_GMS2
         TSingleton<CrashManagerCli>::GetInstance()->FUN_1401ce2b0(CW2A(g_143ac2fe8));
+#else   // MS2_GMS2
+        TSingleton<CrashManagerCli>::GetInstance()->FUN_1401ce2b0(CW2A(g_143ac2fe8, CP_THREAD_ACP));
+#endif  // !MS2_GMS2
     TSingleton<CrashManagerCli>::GetInstance()->FUN_1401ce2b0(StringFormat("ver '{0}', '{1}'", kClientVersion, kClientRevision));
     char szCurrentDirectory[0x100];
     GetCurrentDirectoryA(0x100, szCurrentDirectory);
@@ -1728,7 +1873,9 @@ BOOL CGameApp::InitInstance()
     TSingleton<CrashManagerCli>::GetInstance()->AddLogLine(strMachine);
 #endif  // !MS2_GMS2
     Unk_SingletonCreator<CNPSMan>::CreateInstance();
+#ifndef MS2_GMS2
     MS2::SetWorkingDirectory(false);
+#endif  // !MS2_GMS2
     if (IsNexonPlatform() == 1)
     {
         GetClientPlatform()->vfunc_14();
@@ -1738,7 +1885,11 @@ BOOL CGameApp::InitInstance()
         GetClientPlatform()->vfunc_22(0x1fe, "SecurityInit");
         if (DAT_143ac2fd4 != 0)
         {
+#ifndef MS2_GMS2
             GetClientPlatform()->vfunc_23(0x396, (const char*)CW2A(g_143ac2fe8));
+#else   // MS2_GMS2
+            GetClientPlatform()->vfunc_23(0x396, (const char*)CW2A(g_143ac2fe8, CP_THREAD_ACP));
+#endif  // !MS2_GMS2
             FUN_141b6fcf0(g_143ac2fe8, L"", 0);
             return FALSE;
         }
@@ -1780,6 +1931,10 @@ BOOL CGameApp::InitInstance()
     kControls.dwSize = sizeof(kControls);
     kControls.dwICC = ICC_WIN95_CLASSES;
     InitCommonControlsEx(&kControls);
+
+#ifdef MS2_GMS2
+    D3DPERF_SetOptions(1);      // no graphics debugger may attach
+#endif  // MS2_GMS2
     CWinApp::InitInstance();
     MS2::SetWorkingDirectory(true);
     Unk_SingletonCreator<COptimizer>::CreateInstance();
@@ -1791,8 +1946,16 @@ BOOL CGameApp::InitInstance()
     NiStaticDataManager::Init(pInitOptions, true);
     Unk_SingletonCreator<COnlinePatchManagerCli>::CreateInstance();
     MD5Unknown0();
+#ifndef MS2_GMS2
     Unk_SingletonCreator<CFileSystem>::CreateInstance();
     if (TSingleton<CFileSystem>::GetInstance()->FUN_140396770(g_nIgnorePack > 0, g_nIgnorePack) == 0)
+#else   // MS2_GMS2
+    int bIgnorePack = 0;
+    if (g_nIgnorePack > 0)
+        bIgnorePack = 1;
+    Unk_SingletonCreator<CFileSystem>::CreateInstance();
+    if (TSingleton<CFileSystem>::GetInstance()->FUN_140396770(bIgnorePack, g_nIgnorePack) == 0)
+#endif  // !MS2_GMS2
     {
         FUN_141b6fcf0(Unk_TextFormat(kErrors.Get((ERawString)0)).Arg(0x29), L"", 0);
         return FALSE;
@@ -1907,7 +2070,7 @@ BOOL CGameApp::InitInstance()
 #endif  // !MS2_GMS2
     Unk_SingletonCreator<CKeyTable>::CreateInstance();
     ((class CServerString*)(class CServerString*)(Unk_SingletonCreator<CServerString>::CreateInstance()))->Load();
-    CShopCategoryTable::CreateInstance();
+    CShopCategoryTable /*GMS2 Unk_SingletonCreator<CShopCategoryTable>*/::CreateInstance();
     Unk_SingletonCreator<CServerListTable>::CreateInstance();
     Unk_SingletonCreator<CScriptTable>::CreateInstance();
 
@@ -2021,7 +2184,11 @@ BOOL CGameApp::InitInstance()
     Unk_SingletonCreator<CMapleSurvivalManager>::CreateInstance();
 #endif  // MS2_GMS2
     Unk_SingletonCreator<AttendGiftDataTable>::CreateInstance();
+#ifndef MS2_GMS2
     FUN_1401ae2f0(TSingleton<AttendGiftDataTable>::GetInstance());
+#else   // MS2_GMS2
+    TSingleton<AttendGiftDataTable>::GetInstance()->Load();
+#endif  // !MS2_GMS2
     Unk_SingletonCreator<PCActionDataTable>::CreateInstance();
     ((class ItemGachaBoxTable*)(class ItemGachaBoxTable*)(Unk_SingletonCreator<ItemGachaBoxTable>::CreateInstance()))->Load();
     Unk_SingletonCreator<CItemBreakIngredientTable>::CreateInstance();
@@ -2035,12 +2202,13 @@ BOOL CGameApp::InitInstance()
         return FALSE;
     }
     Unk_SingletonCreator<CContentShutdownManager>::CreateInstance();
+#ifndef MS2_GMS2
     GetOrCreateBlackMarketTable();
-
-#ifdef MS2_GMS2
+#else   // MS2_GMS2
+    Unk_SingletonCreator<CBlackMarketTable>::CreateInstance();
     Unk_SingletonCreator<CBlackMarketSellMaxPriceTable>::CreateInstance();
     TSingleton<CBlackMarketSellMaxPriceTable>::GetInstance()->Load();
-#endif  // MS2_GMS2
+#endif  // !MS2_GMS2
     Unk_SingletonCreator<UITalkManager>::CreateInstance();
     Unk_SingletonCreator<CGroupChatManager>::CreateInstance();
     Unk_SingletonCreator<CGuildManager>::CreateInstance();
@@ -2238,8 +2406,13 @@ BOOL CGameApp::InitInstance()
 #endif  // !MS2_GMS2
     if (DAT_143ae2b30 != 0)
     {
+#ifndef MS2_GMS2
         DestroyAnimationCallbackManager();
         DestroyMultiSceneUpdater();
+#else   // MS2_GMS2
+        Unk_DestroySingleton<AnimationCallbackManager>();
+        TSingleton<MultiSceneUpdater>::DestroyInstance();
+#endif  // !MS2_GMS2
     }
     ((class CMyCharacter*)(class CChatEmoticonCli*)(((class CChatEmoticonCli*)GetMyCharacter())))->ClearDungeonState();
     if (TSingleton<CUgcDownloadDown>::GetInstance())
@@ -2248,13 +2421,10 @@ BOOL CGameApp::InitInstance()
         ((class CUgcDownloadLoad*)(class CUgcDownloadLoad*)(TSingleton<CUgcDownloadLoad>::GetInstance()))->Stop();
     if (TSingleton<CAsyncImageLoader>::GetInstance())
         TSingleton<CAsyncImageLoader>::GetInstance()->Shutdown();
+#ifndef MS2_GMS2
     FUN_14149fec0();
     DestroyCSoundDataTable();
     DestroyMouseController();
-
-#ifdef MS2_GMS2
-    TSingleton<CStormManager>::DestroyInstance();
-#endif  // MS2_GMS2
     DestroyItemEnchantTransformTable();
     DestroyFameTable();
     DestroyCUGCMapSetItemTable();
@@ -2292,10 +2462,6 @@ BOOL CGameApp::InitInstance()
     DestroyInstrumentManager();
     DestroyFishingManager();
     DestroyFishingTable();
-
-#ifdef MS2_GMS2
-    TSingleton<CPotentialAbilityTable>::DestroyInstance();
-#endif  // MS2_GMS2
     DestroyCUserCommandCli();
     DestroyGameEventValueManager();
     DestroyGameRule();
@@ -2309,20 +2475,81 @@ BOOL CGameApp::InitInstance()
     DestroyCTaxiManager();
     DestroyBGTransparencyMgr();
     DestroyFilePreload();
+#else   // MS2_GMS2
+    TSingleton<CSoundDataTable>::DestroyInstance();
+    TSingleton<CMouseController>::DestroyInstance();
+    TSingleton<CStormManager>::DestroyInstance();
+    TSingleton<CItemEnchantTransformTable>::DestroyInstance();
+    TSingleton<CFameTable>::DestroyInstance();
+    Unk_DestroySingleton<CUGCMapSetItemTable>();
+    TSingleton<RewardContentsTable>::DestroyInstance();
+    TSingleton<CostumeSetTable>::DestroyInstance();
+    TSingleton<CItemMergeOptionTable>::DestroyInstance();
+    TSingleton<StateEffectMgr>::DestroyInstance();
+    TSingleton<CItemGemPropertyTable>::DestroyInstance();
+    TSingleton<CPetManager>::DestroyInstance();
+    TSingleton<CPetDataTable>::DestroyInstance();
+    TSingleton<CChapterBookTable>::DestroyInstance();
+    TSingleton<CTitleTable>::DestroyInstance();
+    TSingleton<CQuestMaskTable>::DestroyInstance();
+    TSingleton<WebGuideTable>::DestroyInstance();
+    TSingleton<CEnchantScrollTable>::DestroyInstance();
+    TSingleton<CAutoFindTaxiStation>::DestroyInstance();
+    TSingleton<OnceCallbackTimer>::DestroyInstance();
+    TSingleton<UgcHomeOptionData>::DestroyInstance();
+    TSingleton<CBattleRecordManager>::DestroyInstance();
+    Unk_DestroySingleton<CReconnectionManagerCli>();
+    TSingleton<CLocaleLanguage>::DestroyInstance();
+    TSingleton<UGCCubeCategoryTable>::DestroyInstance();
+    TSingleton<CUGCDesignTable>::DestroyInstance();
+    TSingleton<CVIPTable>::DestroyInstance();
+    TSingleton<CLoadingImageTable>::DestroyInstance();
+    TSingleton<CFieldMissionTable>::DestroyInstance();
+    TSingleton<CSkillSetTable>::DestroyInstance();
+    TSingleton<CNametagSymbolTable>::DestroyInstance();
+    TSingleton<CCharacterAbilityManager>::DestroyInstance();
+    TSingleton<CCharacterAbilityTable>::DestroyInstance();
+    TSingleton<CSpecialEffectFunctionManager>::DestroyInstance();
+    TSingleton<StringManager>::DestroyInstance();
+    TSingleton<CSkillCompactControlTable>::DestroyInstance();
+    TSingleton<CInstrumentDataTable>::DestroyInstance();
+    TSingleton<CInstrumentManager>::DestroyInstance();
+    TSingleton<CFishingManager>::DestroyInstance();
+    TSingleton<CFishingTable>::DestroyInstance();
+    TSingleton<CPotentialAbilityTable>::DestroyInstance();
+    TSingleton<CUserCommandCli>::DestroyInstance();
+    TSingleton<CGameEventValueManager>::DestroyInstance();
+    TSingleton<CGameRule>::DestroyInstance();
+    TSingleton<ItemPreviewMgr>::DestroyInstance();
+    TSingleton<CExpTable>::DestroyInstance();
+    TSingleton<CMasteryTable>::DestroyInstance();
+    TSingleton<CMasteryInteriorTable>::DestroyInstance();
+    TSingleton<CMasteryManager>::DestroyInstance();
+    TSingleton<JobTable>::DestroyInstance();
+    Unk_DestroySingleton<GPUManager>();
+    TSingleton<CTaxiManager>::DestroyInstance();
+    Unk_DestroySingleton<BGTransparencyMgr>();
+    Unk_DestroySingleton<CFilePreload>();
+#endif  // !MS2_GMS2
     if (TSingleton<CDirWatcher>::GetInstance())
         TSingleton<CDirWatcher>::GetInstance()->Stop();
     SetImageConverter(0);
+#ifndef MS2_GMS2
     DestroyDynamicBanWordManager();
     DestroyItemBreakIngredientTable();
     DestroyPCActionDataTable();
     DestroyAttendGiftDataTable();
-
-#ifdef MS2_GMS2
+#else   // MS2_GMS2
+    TSingleton<CDynamicBanWordManager>::DestroyInstance();
+    TSingleton<CItemBreakIngredientTable>::DestroyInstance();
+    TSingleton<PCActionDataTable>::DestroyInstance();
+    TSingleton<AttendGiftDataTable>::DestroyInstance();
     TSingleton<CMapleSurvivalManager>::DestroyInstance();
     TSingleton<CSurvivalTable>::DestroyInstance();
-#endif  // MS2_GMS2
+#endif  // !MS2_GMS2
     CFieldData::ClearFields();
     ClearCache();
+#ifndef MS2_GMS2
     DestroyCTailEffectDataTable();
     DestroyReactorDataTable();
     DestroyMicroGameManagerCli();
@@ -2343,9 +2570,7 @@ BOOL CGameApp::InitInstance()
     DestroyExpTable();
     DestroyPartyManager();
     DestroyBuddyManager();
-#ifndef MS2_GMS2
     DestroyHomeBlockManager();
-#endif  // !MS2_GMS2
     DestroyPopupProfileImageMan();
     DestroyBlockManager();
     DestroyCTradeManagerEx();
@@ -2354,9 +2579,7 @@ BOOL CGameApp::InitInstance()
     DestroyGuideManager();
     DestroyAdBannerManagerCli();
     DestroyGameEventManagerCli();
-#ifndef MS2_GMS2
     DestroyTermTagManagerCli();
-#endif  // !MS2_GMS2
     DestroyCUserEventManager();
     DestroyShopEventManager();
     DestroyFieldMaidManager();
@@ -2364,10 +2587,8 @@ BOOL CGameApp::InitInstance()
     DestroyPVPManager();
     DestroyManufactureManager();
     DestroyCStringTable();
-#ifndef MS2_GMS2
     DestroySkillDataTableCli();
     DestroyStanceTable();
-#endif  // !MS2_GMS2
     DestroyKeyTable();
     DestroyServerString();
     DestroyCommonString();
@@ -2378,14 +2599,10 @@ BOOL CGameApp::InitInstance()
     DestroyShopCategoryTable();
     DestroyServerListTable();
     DestroyPriceTable();
-#ifndef MS2_GMS2
     DestroyNpcDataTableCli();
-#endif  // !MS2_GMS2
     DestroyItemDataTable();
     DestroySetItemTable();
-#ifndef MS2_GMS2
     DestroyItemEnchantUtil();
-#endif  // !MS2_GMS2
     DestroyItemDropTable();
     DestroyBankTable();
     DestroyLuaClient();
@@ -2395,16 +2612,10 @@ BOOL CGameApp::InitInstance()
     DestroyClubClientManager();
     DestroyGroupChatManager();
     DestroyBlackMarketTable();
-
-#ifdef MS2_GMS2
-    TSingleton<CBlackMarketSellMaxPriceTable>::DestroyInstance();
-#endif  // MS2_GMS2
     DestroyQuestNavigationMap();
     DestroyQuestNavigator();
     DestroyQuestManager();
-#ifndef MS2_GMS2
     DestroyQuestDataTable();
-#endif  // !MS2_GMS2
     DestroyScriptTable();
     DestroyGameEventUserValueManager();
     DestroyPacketHandlerManager();
@@ -2418,14 +2629,8 @@ BOOL CGameApp::InitInstance()
     DestroyUIBuddyEventDispatcher();
     DestroyUIServerEventDispatcher();
     DestroyUIWorldShareInfoEventDispatcher();
-#ifndef MS2_GMS2
     DestroyUIBottomCenterAlignManager();
-#endif  // !MS2_GMS2
     DestroyCommonEffectDummy();
-
-#ifdef MS2_GMS2
-    TSingleton<CItemSoundTable>::DestroyInstance();
-#endif  // MS2_GMS2
     DestroyPCEffectDummy();
     DestroyCameraMgr();
     DestroyEffectDataManager();
@@ -2453,7 +2658,112 @@ BOOL CGameApp::InitInstance()
     DestroyAsyncImageLoader();
     DestroyMeratMarketPremium();
     DestroyAchieveManager();
+#else   // MS2_GMS2
+    TSingleton<CTailEffectDataTable>::DestroyInstance();
+    TSingleton<CReactorDataTable>::DestroyInstance();
+    TSingleton<CMicroGameManagerCli>::DestroyInstance();
+    TSingleton<MentoringDataTable>::DestroyInstance();
+    TSingleton<CSeasonDataTable>::DestroyInstance();
+    TSingleton<CMentoringManager>::DestroyInstance();
+    TSingleton<CGameRankingCli>::DestroyInstance();
+    TSingleton<CMenteeSearchManager>::DestroyInstance();
+    TSingleton<CBigDataLogSystem>::DestroyInstance();
+    TSingleton<CubeHolderManager>::DestroyInstance();
+    TSingleton<CUgcManager>::DestroyInstance();
+    TSingleton<CUgcGetCostTable>::DestroyInstance();
+    TSingleton<CMeratMarketMan>::DestroyInstance();
+    TSingleton<CMesoMarketMan>::DestroyInstance();
+    TSingleton<CBlackMarketMan>::DestroyInstance();
+    TSingleton<CCashMarketMan>::DestroyInstance();
+    TSingleton<CRankViewer>::DestroyInstance();
+    TSingleton<CExpTable>::DestroyInstance();
+    TSingleton<CPartyManager>::DestroyInstance();
+    TSingleton<CBuddyManager>::DestroyInstance();
+    TSingleton<CPopupProfileImageMan>::DestroyInstance();
+    TSingleton<CBlockManager>::DestroyInstance();
+    Unk_DestroySingleton<CTradeManagerEx>();
+    TSingleton<CJobConditionTable>::DestroyInstance();
+    TSingleton<WorldMapManager>::DestroyInstance();
+    TSingleton<CGuideManager>::DestroyInstance();
+    TSingleton<CAdBannerManagerCli>::DestroyInstance();
+    TSingleton<GameEventManagerCli>::DestroyInstance();
+    TSingleton<CUserEventManager>::DestroyInstance();
+    TSingleton<CShopEventManager>::DestroyInstance();
+    TSingleton<CFieldMaidManager>::DestroyInstance();
+    TSingleton<CUserMaidManager>::DestroyInstance();
+    TSingleton<CPVPManager>::DestroyInstance();
+    TSingleton<CManufactureManager>::DestroyInstance();
+    TSingleton<CStringTable>::DestroyInstance();
+    TSingleton<CKeyTable>::DestroyInstance();
+    TSingleton<CServerString>::DestroyInstance();
+    Unk_DestroySingleton<CommonString>();
+    TSingleton<ApplyEffect>::DestroyInstance();
+    TSingleton<CGameOption>::DestroyInstance();
+    Unk_DestroySingleton<CNiStreamLoadThread>();
+    TSingleton<CGraphicOptionTable>::DestroyInstance();
+    TSingleton<CShopCategoryTable>::DestroyInstance();
+    TSingleton<CServerListTable>::DestroyInstance();
+    TSingleton<CPriceTable>::DestroyInstance();
+    TSingleton<CItemDataTable>::DestroyInstance();
+    TSingleton<SetItemTable>::DestroyInstance();
+    TSingleton<ItemDropTable>::DestroyInstance();
+    TSingleton<CBankTable>::DestroyInstance();
+    TSingleton<CLuaClient>::DestroyInstance();
+    Unk_DestroySingleton<Client::Constants>();
+    TSingleton<CFileSystem>::DestroyInstance();
+    TSingleton<CGuildManager>::DestroyInstance();
+    TSingleton<CClubClientManager>::DestroyInstance();
+    TSingleton<CGroupChatManager>::DestroyInstance();
+    TSingleton<CBlackMarketTable>::DestroyInstance();
+    TSingleton<CBlackMarketSellMaxPriceTable>::DestroyInstance();
+    TSingleton<CQuestNavigationMap>::DestroyInstance();
+    TSingleton<CQuestNavigator>::DestroyInstance();
+    TSingleton<CQuestManager>::DestroyInstance();
+    TSingleton<CScriptTable>::DestroyInstance();
+    TSingleton<GameEventUserValueManager>::DestroyInstance();
+    TSingleton<PacketHandlerManager>::DestroyInstance();
+    TSingleton<NotifySystem>::DestroyInstance();
+    TSingleton<UIItemEventDispatcher>::DestroyInstance();
+    TSingleton<UIStatusEventDispatcher>::DestroyInstance();
+    TSingleton<UIEntityEventDispatcher>::DestroyInstance();
+    TSingleton<UIQuestEventDispatcher>::DestroyInstance();
+    TSingleton<UIDialogEventDispatcher>::DestroyInstance();
+    TSingleton<UIUGCEventDispatcher>::DestroyInstance();
+    TSingleton<UIBuddyEventDispatcher>::DestroyInstance();
+    TSingleton<UIServerEventDispatcher>::DestroyInstance();
+    TSingleton<UIWorldShareInfoEventDispatcher>::DestroyInstance();
+    TSingleton<CommonEffectDummy>::DestroyInstance();
+    TSingleton<CItemSoundTable>::DestroyInstance();
+    TSingleton<CPCEffectDummy>::DestroyInstance();
+    Unk_DestroySingleton<CameraMgr>();
+    TSingleton<EffectDataManager>::DestroyInstance();
+    TSingleton<EffectSkipMgr>::DestroyInstance();
+    TSingleton<SoundPropertyMgr>::DestroyInstance();
+    Unk_DestroySingleton<CSoundEventMgr>();
+    TSingleton<CItemOptionTable>::DestroyInstance();
+    TSingleton<CArcadeDataTable>::DestroyInstance();
+    TSingleton<CSpecialDungeonDataTable>::DestroyInstance();
+    TSingleton<CGuildXmlData>::DestroyInstance();
+    TSingleton<CClubDataTable>::DestroyInstance();
+    TSingleton<CRewardPreviewTable>::DestroyInstance();
+    TSingleton<GameDictionaryManager>::DestroyInstance();
+    TSingleton<UITalkManager>::DestroyInstance();
+    TSingleton<CReservedWordTable>::DestroyInstance();
+    TSingleton<CFishingManager>::DestroyInstance();
+    TSingleton<CFieldMetaTable>::DestroyInstance();
+    TSingleton<CQuestTable>::DestroyInstance();
+    TSingleton<CContinentRegionTable>::DestroyInstance();
+    Unk_DestroySingleton<CDirWatcher>();
+    TSingleton<CItemLoader>::DestroyInstance();
+    TSingleton<CSoapClient>::DestroyInstance();
+    TSingleton<CUgcDownloadDown>::DestroyInstance();
+    TSingleton<CUgcDownloadLoad>::DestroyInstance();
+    TSingleton<CAsyncImageLoader>::DestroyInstance();
+    TSingleton<CMeratMarketPremium>::DestroyInstance();
+    TSingleton<CAchieveManager>::DestroyInstance();
+#endif  // !MS2_GMS2
     ClearAddressTable();
+#ifndef MS2_GMS2
     DestroyLoadingDescriptionTable();
     DestroyItemBreakManager();
     DestroyItemEnchantLimitTable();
@@ -2467,21 +2777,41 @@ BOOL CGameApp::InitInstance()
     DestroyCashCallManager();
     DestroyContentShutdownManager();
     DestroyCommonResource();
+#else   // MS2_GMS2
+    TSingleton<CLoadingDescriptionTable>::DestroyInstance();
+    TSingleton<CItemBreakManager>::DestroyInstance();
+    TSingleton<CItemEnchantLimitTable>::DestroyInstance();
+    TSingleton<CSmartRecommendShopTable>::DestroyInstance();
+    TSingleton<CMaidExpTable>::DestroyInstance();
+    TSingleton<CMaidInfoTable>::DestroyInstance();
+    TSingleton<CMaidDescTable>::DestroyInstance();
+    TSingleton<CMaidManufactureMsgTable>::DestroyInstance();
+    TSingleton<CMaidRecipeTable>::DestroyInstance();
+    TSingleton<CMaidRecipeGroupTable>::DestroyInstance();
+    TSingleton<CCashCallManager>::DestroyInstance();
+    TSingleton<CContentShutdownManager>::DestroyInstance();
+    TSingleton<CommonResource>::DestroyInstance();
+#endif  // !MS2_GMS2
     ResetDummyNames();
     ResetShaderConstantNames();
     FUN_1416bb5f0();
     ResetMaterialNames();
+#ifndef MS2_GMS2
     DestroyGloabalFactor();
     DestroyItemLockManager();
     DestroyCoupleEmotionTable();
     DestroyWeddingEmotionTable();
-#ifndef MS2_GMS2
     DestroyLoginBgBgmTable();
-#endif  // !MS2_GMS2
     DestroyPortalTable();
     DestroyItemGachaBoxTable();
-#ifndef MS2_GMS2
     DestroyIgnoreFile();
+#else   // MS2_GMS2
+    TSingleton<CGloabalFactor>::DestroyInstance();
+    TSingleton<CItemLockManager>::DestroyInstance();
+    TSingleton<CCoupleEmotionTable>::DestroyInstance();
+    TSingleton<WeddingEmotionTable>::DestroyInstance();
+    TSingleton<CPortalTable>::DestroyInstance();
+    Unk_DestroySingleton<ItemGachaBoxTable>();
 #endif  // !MS2_GMS2
     NiStaticDataManager::Shutdown(true);
     delete pInitOptions;
@@ -2496,6 +2826,7 @@ BOOL CGameApp::InitInstance()
     GetClientPlatform()->vfunc_70();
     if (GetLogString())
         GetLogString()->StopThread();
+#ifndef MS2_GMS2
     DestroyLogString();
     DestroyPaybackTable();
     DestroyPaybackManagerClient();
@@ -2531,12 +2862,52 @@ BOOL CGameApp::InitInstance()
     DestroyCooltimeManager();
     DestroyFieldWarDataTable();
     DestroyChatEmoticonTable();
-    DestroyClientPlatform();
-    DestroyOnlinePatchManagerCli();
-#ifndef MS2_GMS2
-    DestroyRecodeMgr();
+#else   // MS2_GMS2
+    Unk_DestroySingleton<CLogString>();
+    TSingleton<PaybackTable>::DestroyInstance();
+    TSingleton<PaybackManagerClient>::DestroyInstance();
+    TSingleton<WeddingTable>::DestroyInstance();
+    TSingleton<WeddingManager>::DestroyInstance();
+    Unk_DestroySingleton<CMachineIDManager>();
+    TSingleton<COSInfo>::DestroyInstance();
+    TSingleton<COptimizer>::DestroyInstance();
+    TSingleton<CStoryBookTable>::DestroyInstance();
+    TSingleton<BlindManager>::DestroyInstance();
+    TSingleton<DungeonRoomTable>::DestroyInstance();
+    TSingleton<DungeonMissionDataTable>::DestroyInstance();
+    TSingleton<UIDungeonCategoryTable>::DestroyInstance();
+    TSingleton<CRankingArenaDataTable>::DestroyInstance();
+    TSingleton<CIndividualArenaDataTable>::DestroyInstance();
+    TSingleton<CGFxLanguage>::DestroyInstance();
+    TSingleton<CFeatureManager>::DestroyInstance();
+    TSingleton<CSmartPushTable>::DestroyInstance();
+    TSingleton<CSmartPushManager>::DestroyInstance();
+    TSingleton<CItemRePackingScrollTable>::DestroyInstance();
+    TSingleton<CItemRemakeScrollTable>::DestroyInstance();
+    TSingleton<CTrafficOptimizer>::DestroyInstance();
+    TSingleton<CItemGemStoneUpgradeTable>::DestroyInstance();
+    TSingleton<CItemSocketScrollTable>::DestroyInstance();
+    TSingleton<CItemSocketTable>::DestroyInstance();
+    TSingleton<EngineLog>::DestroyInstance();
+    TSingleton<CItemLapenshardTable>::DestroyInstance();
+    TSingleton<CItemExtractionTable>::DestroyInstance();
+    TSingleton<CItemExchangeScrollTable>::DestroyInstance();
+    TSingleton<CLearningQuestTable>::DestroyInstance();
+    TSingleton<CAdventureLevelTable>::DestroyInstance();
+    TSingleton<CAdventureLevelTableHelper>::DestroyInstance();
+    TSingleton<CooltimeManager>::DestroyInstance();
+    TSingleton<FieldWarDataTable>::DestroyInstance();
+    Unk_DestroySingleton<CChatEmoticonTable>();
 #endif  // !MS2_GMS2
+    DestroyClientPlatform();
+#ifndef MS2_GMS2
+    DestroyOnlinePatchManagerCli();
+    DestroyRecodeMgr();
     DestroyNPSMan();
+#else   // MS2_GMS2
+    TSingleton<COnlinePatchManagerCli>::DestroyInstance();
+    Unk_DestroySingleton<CNPSMan>();
+#endif  // !MS2_GMS2
     return FALSE;
 }
 // @0x141491d00
@@ -2673,7 +3044,11 @@ MS2_REPLACE(0x141492410, MakeWindowTitle, 779, 0x9C281391);
 // @0x141498cb0
 inline bool Unk_InstanceEvent::Create(const efd::utf8string& strBase)
 {
+#ifndef MS2_GMS2
     Close((HANDLE*)this);
+#else   // MS2_GMS2
+    Close();
+#endif  // !MS2_GMS2
     for (unsigned int n = 1; n != 0; n++) {
         m_strName.sprintf("%s_%d", strBase.c_str(), n);
         HANDLE hEvent = CreateEventA(NULL, FALSE, TRUE, m_strName.c_str());

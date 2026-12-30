@@ -211,10 +211,15 @@ struct Unk_NametagFlags* FUN_1406c7610();   // C3: was FUN_1406c7610
 #ifndef MS2_GMS2
 namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* GetInstance(); }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
 #else   // MS2_GMS2
-namespace Client { class Constants; } template<class T> class TSingleton; template<> class TSingleton<Client::Constants> { public: static Client::Constants* s_instance; static Client::Constants* GetInstance() { return s_instance; } }; class Unk_SingletonObj1;   // C3: was FUN_1401d3200 (= TSingleton<Client::Constants>::GetInstance)
+#include "ms2/placeholder/clientconstants.h"
 #endif  // !MS2_GMS2
 template <class T> struct Unk_McValue;
+#ifndef MS2_GMS2
 unsigned FUN_1412780f0(Unk_McValue<unsigned>* pColor);
+#else   // MS2_GMS2
+// A colour of the constants file; asking for one that the file does not have writes an error.
+inline unsigned FUN_1412780f0(Unk_McValue<unsigned>* pColor) { return *reinterpret_cast<Common::Constants::Value<unsigned>*>(pColor)->Get(); }
+#endif  // !MS2_GMS2
 
 // The wedding hall / room records.
 class Unk_ThRoomRef
@@ -321,6 +326,16 @@ void FUN_14183e690()
     }
 }
 
+#ifdef MS2_GMS2
+// The body of FUN_14183e930 as the texts below have it expanded.
+static __forceinline CStringW FontColorText(const CStringW& strText, unsigned nColor)
+{
+    CStringW str;
+    str.Format(L"<FONT color='#%x'>%s</FONT>", nColor, (LPCWSTR)strText);
+    return str;
+}
+#endif  // MS2_GMS2
+
 // @0x14183e930
 CStringW FUN_14183e930(const CStringW& strText, unsigned nColor)
 {
@@ -421,6 +436,10 @@ CStringW FUN_14183f1c0(const CStringW& strText, const CStringW& strIcon, ULong n
 }
 
 // The body of a chat line by kind.
+#ifdef MS2_GMS2
+// Not exact: the code agrees, but the image calls some of the small text helpers that are expanded here (expansion budget).
+#endif  // MS2_GMS2
+
 // @0x14183f310
 CStringW FUN_14183f310(const Unk_ThMsg& msg, const CStringW& strText, unsigned nSize)
 {
@@ -685,16 +704,16 @@ CStringW FUN_141841fd0(CStringW strName, unsigned nSize)
 CStringW FUN_141842130(__int64 nId)
 {
     CStringW strBody;
-    strBody = FormatStringId<__int64>(0x625, nId);
-    return FUN_14183e930(strBody, FUN_141275bd0((void*)nId));
+    strBody = FormatStringId<__int64>(0x625 /*GMS2 0x63d*/, nId);
+    return FUN_14183e930 /*GMS2 FontColorText*/(strBody, FUN_141275bd0((void*)nId));
 }
 
 // @0x1418421e0
 CStringW FUN_1418421e0(__int64 nId)
 {
     CStringW strBody;
-    strBody = FormatStringId<__int64>(0x624, nId);
-    return FUN_14183e930(strBody, FUN_141275b40());
+    strBody = FormatStringId<__int64>(0x624 /*GMS2 0x63c*/, nId);
+    return FUN_14183e930 /*GMS2 FontColorText*/(strBody, FUN_141275b40());
 }
 
 // @0x141842290

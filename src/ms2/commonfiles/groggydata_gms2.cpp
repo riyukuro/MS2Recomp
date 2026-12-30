@@ -23,7 +23,7 @@ int XmlGetAttr(class TiXmlElement*, char const*, unsigned long&);
 void FUN_14028faa0(struct Unk_XmlElement*, char const*, char const*, std::vector<struct Unk_XmlElement*>&);
 unsigned char FUN_1401d1320(CCacheData*);
 
-static Unk_UgcBoxPtr<GroggyDataMap> s_spGroggyData;
+Unk_UgcBoxPtr<GroggyDataMap> s_spGroggyData;
 static MS2Ptr<CCacheData> s_spGroggyCache;
 
 // @gms 0x14029d450 ?LoadGroggyData@@YAXXZ

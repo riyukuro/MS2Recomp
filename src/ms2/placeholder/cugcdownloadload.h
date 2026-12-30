@@ -30,7 +30,7 @@ public:
 
     CUgcDownloadLoad();                                     // 0x14186d1c0
     virtual ~CUgcDownloadLoad();
-    virtual unsigned int vfunc_1(void* pParam, Unk_140659080& start);
+    virtual unsigned /*GMS2 signed*/ int vfunc_1(void* pParam, Unk_140659080& start);
     void Stop();                                            // 0x14186df80
     void Push(CString strName, CString strPath, int nType, unsigned __int64 userData);
 private:

@@ -185,8 +185,13 @@ struct Unk_DkNearer
         Vector3 kPosB = DAT_143b01a60;
         kA->GetPropertyValue<efd::Point3>(0xfd95ca52, (efd::Point3&)(kPosA));
         kB->GetPropertyValue<efd::Point3>(0xfd95ca52, (efd::Point3&)(kPosB));
+#ifndef MS2_GMS2
         float fA = GetDistance(reinterpret_cast<const Vector3&>(kPlayer), kPosA);
         return fA < GetDistance(reinterpret_cast<const Vector3&>(kPlayer), kPosB);
+#else   // MS2_GMS2
+        float fA = (kPosA - reinterpret_cast<const Vector3&>(kPlayer)).Length();
+        return fA < (kPosB - reinterpret_cast<const Vector3&>(kPlayer)).Length();
+#endif  // !MS2_GMS2
     }
 };
 bool Unk_DkNearerAnchor(GameObject* pPlayer, egf::EntityPtr kA, egf::EntityPtr kB)

@@ -197,6 +197,14 @@
 #endif
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\nifeffectparam.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#include <efd/EEBasicString.h>
+#include <efd/customalloc.h>
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::operator+=/1:_Ptr
+#include <efd/utf8string.h>
+int XmlQuery(class TiXmlElement*, char const*, CString&);
+#endif  // MS2_GMS2
 #include "nifeffectparam.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include <efd/AssetFactoryManager.h>
@@ -219,6 +227,10 @@
 #include <NiString.h>
 #include <NiStudioShaderContext.h>
 #include <NiFloatData.h>
+
+#ifdef MS2_GMS2
+#include <NiFloatExtraData.h>
+#endif  // MS2_GMS2
 #include <NiLinFloatKey.h>
 #include <NiFloatInterpolator.h>
 #include <efd/ServiceManager.h>
@@ -370,7 +382,7 @@ void CNifEffectParam::vfunc_1(TiXmlElement* pNode)
         m_strFilePath.TrimLeft();
         m_strFilePath.TrimRight();
     }
-    XmlGetAttr((class TiXmlElement*)(pNode), "effectObjectKfmName", m_strEffectObjectKfm);
+    XmlGetAttr /*GMS2 XmlQuery*/((class TiXmlElement*)(pNode), "effectObjectKfmName", m_strEffectObjectKfm);
 
 #ifdef MS2_GMS2
     // The global client also trims this path, like filePath.
@@ -577,7 +589,9 @@ void NiStudioShaderContext::AddNifPath(NiAVObject* pkObject, const char* pszPath
 // @0x141550050
 inline void AddNifPath(void* pNode, const char* pszPath)
 {
+#ifndef MS2_GMS2
     NiGetStudioShaderContext().AddNifPath(static_cast<NiAVObject*>(pNode), pszPath);
+#endif  // !MS2_GMS2
 }
 
 
@@ -709,7 +723,11 @@ bool CNifEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarget)
         MS2Ptr<CBirdMovement> spBird(new CBirdMovement);
         spBird->SetMaxLength(m_spParam->m_fMaxLength);
         spBird->SetMinLength(m_spParam->m_fMinLength);
+#ifndef MS2_GMS2
         SetScale((struct Unk_HoldTarget*)spBird.operator->(), m_spParam->m_fStep);
+#else   // MS2_GMS2
+        spBird->SetStep(m_spParam->m_fStep);
+#endif  // !MS2_GMS2
         spBird->SetVelocity(m_spParam->m_fVelocity);
         spRoot->SetMovement((class INodeMovement*)(spBird.get()));
     }
@@ -724,7 +742,11 @@ bool CNifEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarget)
     if (reinterpret_cast<Unk_NifTarget*>(pTarget)->m_pPost != 0)
         m_kXform = m_kXform * *reinterpret_cast<Unk_NifTarget*>(pTarget)->m_pPost;
     spRoot->SetLocalTransform(m_kXform);
+#ifndef MS2_GMS2
     spRoot->SetOnGround(m_spParam->m_bOnGround);
+#else   // MS2_GMS2
+    spRoot->m_bOnGround = m_spParam->m_bOnGround;
+#endif  // !MS2_GMS2
 
     switch (m_spParam->m_nAttachType)
     {
@@ -1404,8 +1426,12 @@ CNiStreamLoadThread::~CNiStreamLoadThread()
     m_spPalette = 0;
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x140b6c640 ?vfunc_1@CNiStreamLoadThread@@UEAAHPEAXAEAVUnk_140659080@@@Z
+#endif  // MS2_GMS2
 // @0x141550cf0
-unsigned CNiStreamLoadThread::vfunc_1(void* pParam, Unk_140659080& kStartup)
+unsigned /*GMS2 int*/ CNiStreamLoadThread::vfunc_1(void* pParam, Unk_140659080& kStartup)
 {
     m_pParam = pParam;
     m_hStop = CreateEventA(0, 0, 0, 0);
@@ -1832,7 +1858,15 @@ efd::AsyncResult CNifLoadingService::OnShutdown()
     if (TSingleton<CNiStreamLoadThread>::GetInstance() != 0)
     {
         TSingleton<CNiStreamLoadThread>::GetInstance()->Stop();
+#ifndef MS2_GMS2
         DestroyNiStreamLoadThread();
+#else   // MS2_GMS2
+        if (TSingleton<CNiStreamLoadThread>::GetInstance() != 0)
+        {
+            delete TSingleton<CNiStreamLoadThread>::GetInstance();
+            TSingleton<CNiStreamLoadThread>::s_instance = 0;
+        }
+#endif  // !MS2_GMS2
     }
     ClearTextureCache();
     ClearNifCache();
@@ -1901,8 +1935,12 @@ void CNifLoadingService::Sweep()
     }
     else
     {
+#ifndef MS2_GMS2
         POSITION pos = m_mapNif.GetHeadPosition();
         while (pos != 0)
+#else   // MS2_GMS2
+        for (POSITION pos = m_mapNif.GetHeadPosition(); pos != 0;)
+#endif  // !MS2_GMS2
         {
             POSITION posCur = pos;
             m_mapNif.GetNext(pos);
@@ -1964,8 +2002,12 @@ void CNifLoadingService::Sweep()
     }
     else
     {
+#ifndef MS2_GMS2
         POSITION pos = m_mapTex.GetHeadPosition();
         while (pos != 0)
+#else   // MS2_GMS2
+        for (POSITION pos = m_mapTex.GetHeadPosition(); pos != 0;)
+#endif  // !MS2_GMS2
         {
             POSITION posCur = pos;
             m_mapTex.GetNext(pos);
@@ -2008,7 +2050,9 @@ void CNifLoadingService::Sweep()
                 m_mapTex.RemoveAt(posCur);
         }
     }
+#ifndef MS2_GMS2
     RefreshTextures();
+#endif  // !MS2_GMS2
 }
 
 
@@ -2039,8 +2083,12 @@ void CNifLoadingService::DumpNifs()
         }
         else
         {
+#ifndef MS2_GMS2
             POSITION pos = m_mapNif.GetHeadPosition();
             while (pos != 0)
+#else   // MS2_GMS2
+            for (POSITION pos = m_mapNif.GetHeadPosition(); pos != 0;)
+#endif  // !MS2_GMS2
             {
                 POSITION posCur = pos;
                 m_mapNif.GetNext(pos);
@@ -2123,8 +2171,12 @@ void CNifLoadingService::DumpTextures()
         }
         else
         {
+#ifndef MS2_GMS2
             POSITION pos = m_mapTex.GetHeadPosition();
             while (pos != 0)
+#else   // MS2_GMS2
+            for (POSITION pos = m_mapTex.GetHeadPosition(); pos != 0;)
+#endif  // !MS2_GMS2
             {
                 POSITION posCur = pos;
                 m_mapTex.GetNext(pos);
@@ -2187,14 +2239,14 @@ struct Unk_VtmCaches { unsigned GetNifCacheCount(); unsigned GetTextureCacheCoun
 void CNifLoadingService::LogCounts()
 {
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2b0("\n--- CNifLoadingService Log ---");
-    reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("NIF cache count : %d", GetNifCacheCount());
+    reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("NIF cache count : %d", GetNifCacheCount /*GMS2 (unsigned)m_mapNif.GetCount*/());
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Nif NotCacheCount %d", m_kNifCount.nNotCache);
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Nif ForceKeepCount %d", m_kNifCount.nForceKeep);
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Nif MySkillCount %d", m_kNifCount.nMySkill);
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Nif OtherSkillCount %d", m_kNifCount.nOtherSkill);
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Nif NPCCount %d", m_kNifCount.nNPC);
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Nif DependTimeCount %d", m_kNifCount.nDependTime);
-    reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Texture cache count : %d", GetTextureCacheCount());
+    reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Texture cache count : %d", GetTextureCacheCount /*GMS2 (unsigned)m_mapTex.GetCount*/());
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Texture NotCacheCount %d", m_kTexCount.nNotCache);
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Texture ForceKeepCount %d", m_kTexCount.nForceKeep);
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("Texture MySkillCount %d", m_kTexCount.nMySkill);
@@ -2224,6 +2276,18 @@ void FUN_141047ac0(class NiObjectNET*, class NiFixedString const&, float);   // 
 void PrepareLoadedNif(NiAVObject* pNode, bool bFlag);                  // prepare a loaded nif
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);   // C3: was FUN_14015eb90
 
+
+#ifdef MS2_GMS2
+// Writes a float extra data of the object, or adds it when there is none.
+static __forceinline void SetFloatExtraData(NiObjectNET* pObject, const NiFixedString& kKey, float fValue)
+{
+    NiFloatExtraData* pExtra = NiDynamicCast(NiFloatExtraData, pObject->GetExtraData(kKey));
+    if (pExtra != 0)
+        pExtra->SetValue(fValue);
+    else
+        pObject->AddExtraData(kKey, NiNew NiFloatExtraData(fValue));
+}
+#endif  // MS2_GMS2
 // @0x141556810
 static void SetWeights(NiAVObject* pObj, int nWeight)
 {
@@ -2238,7 +2302,7 @@ static void SetWeights(NiAVObject* pObj, int nWeight)
     }
     else
     {
-        FUN_141047ac0((class NiObjectNET*)(pObj), DAT_143ae5178, (float)nWeight / 100.0f);
+        FUN_141047ac0 /*GMS2 SetFloatExtraData*/((class NiObjectNET*)(pObj), DAT_143ae5178, (float)nWeight / 100.0f);
     }
 }
 

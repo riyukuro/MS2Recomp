@@ -7,8 +7,13 @@ size_t std::hash<efd::utf8string>::operator()(efd::utf8string s) const
 {
     // Same function as STLport's __stl_hash_string (32-bit 'unsigned long' accumulator), so hash
     // values do not depend on the STL in use.
+#if defined(EE_CONFIG_SHIPPING)  // MS2: the global client gets the text first
+    const char* p = s.c_str(); unsigned long h = 0;
+    for (; *p; ++p)
+#else
     unsigned long h = 0;
     for (const char* p = s.c_str(); *p; ++p)
+#endif
         h = 5 * h + *p;
     return size_t(h);
 }

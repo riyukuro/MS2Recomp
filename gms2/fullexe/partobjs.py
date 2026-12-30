@@ -7,6 +7,8 @@ part. The original has it once. In our own objs, on symbols and relocations only
             one, as it does for an inline function
   data      an external variable stays in one part, the others refer to it
   statics   a writable static that the code of more than one part uses becomes one variable (external, with the unit in its name)
+  header    a unit compiled with a precompiled header (gms2/map/pch.tsv) names the header's object by a signature in its debug record and
+            by a symbol to include, and the linker then asks for that object (LNK2011); it holds no code and is not kept: both are cleared
   inits     the dynamic initialiser of a variable stays in the part that keeps the variable; one of a static that the part does not use
             is dropped, but every initialiser stays in one part at least (some register something and nothing uses the object)
 --list: what was done (unit, part, action, symbol)."""
@@ -49,6 +51,23 @@ class Obj:
                 self.syms[i] = (nm.rstrip(b"\0").decode("latin1"), sec, cls)
             i += 1 + aux
 
+    def forget_header(self):
+        """clear the signature of S_OBJNAME, the first record of .debug$S, and the /INCLUDE of the header's symbol in .drectve; True when
+        there was one"""
+        n, h = (struct.unpack_from("<I", self.b, 44)[0], 56) if self.big else (struct.unpack_from("<H", self.b, 2)[0], 20)
+        found = False
+        for h in range(h, h + n * 40, 40):
+            size, p = struct.unpack_from("<II", self.b, h + 16)
+            if self.b[h:h + 8] == b".debug$S" and struct.unpack_from("<II", self.b, p) == (4, 0xf1) and self.b[p + 14:p + 16] == b"\x01\x11":
+                found |= struct.unpack_from("<I", self.b, p + 16)[0] != 0
+                struct.pack_into("<I", self.b, p + 16, 0)
+            elif self.b[h:h + 8] == b".drectve":
+                m = re.search(rb"[-/]INCLUDE:__@@_PchSym_\S*", bytes(self.b[p:p + size]))
+                if m:
+                    self.b[p + m.start():p + m.end()] = b" " * (m.end() - m.start())
+                    found = True
+        return found
+
     def undefine(self, i):
         struct.pack_into("<Ii" if self.big else "<Ih", self.b, self.ptr + i * self.ss + 8, 0, 0)
         self.b[self.ptr + i * self.ss + self.ss - 2] = 2
@@ -76,6 +95,8 @@ def unit(job):
     tag = "@%08x" % zlib.crc32(name.encode())
     act = lambda k, a, n: log.append("%s\t%s\t%s\t%s\n" % (name, members[k][0], a, n))
     for k, o in enumerate(objs):
+        if o.forget_header():
+            act(k, "header", "")
         for i, (n, s, c) in o.syms.items():
             if c == 2 and s > 0 and n in dup and s in o.sel and o.sel[s][1] == 1:
                 o.b[o.sel[s][0]] = 2

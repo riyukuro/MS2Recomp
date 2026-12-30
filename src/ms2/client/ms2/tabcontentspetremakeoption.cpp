@@ -58,6 +58,10 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/unk_1402a9d70.h"
+#endif  // MS2_GMS2
+
 // MS2Ptr<ASUIComponent>: the exe shares every member except these four, which are COMDATs of the evolution unit.
 #ifndef MS2_GMS2
 template <> MS2Ptr<ASUIComponent>::MS2Ptr(MS2Ptr<ASUIComponent>&& o);                 // 0x140acd480
@@ -95,6 +99,13 @@ static CStringW s_remakeOptionBindPet(L"remakeOptionBindPet");
 #include "ms2/placeholder/astilelist.h"
 #include "ms2/placeholder/ascript.h"
 static UICommon::CMyPCKeyInputController s_keyInput;
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 
 #ifdef __clang__
 // OnRemakeResult passes the address of the temporary CString from FUN_140b9ad20 (an MSVC extension).
@@ -1339,9 +1350,16 @@ void TabContentsPetRemakeOption::ApplyRemadeItem(MS2Ptr<CItem> item)
         return;
     g_143ab2a90.ReplaceItem(item.get());
     ItemPtr equipped = ((class PC*)(class Unk_PetPlayer*)(player))->GetPetItem();
+#ifndef MS2_GMS2
     if (equipped.get() != 0)
     {
         if (m_pet->GetItemUid() == equipped->GetItemUid())
+#else   // MS2_GMS2
+    CItem* pEquipped = equipped.get();
+    if (pEquipped != 0)
+    {
+        if (m_pet->GetItemUid() == pEquipped->GetItemUid())
+#endif  // !MS2_GMS2
             ((class PC*)(class Unk_PetPlayer*)(player))->SetPetItem(ItemPtr(item));
     }
     m_pet = item;
@@ -1388,14 +1406,20 @@ void TabContentsPetRemakeOption::RebuildPetCards()
 #ifndef MS2_GMS2
         MS2Ptr<CPetData> pet = TSingleton<CPetDataTable>::GetInstance()->Find(item->GetData()->GetPetId());
 #else   // MS2_GMS2
-        CPetDataTable* pTable = TSingleton<CPetDataTable>::GetInstance();
-        MS2Ptr<CPetData> pet = pTable->Find(item->GetData()->GetPetId());
+        MS2Ptr<CPetData> pet(TSingleton<CPetDataTable>::GetInstance()->Find(item->GetData()->pet.petID));
 #endif  // !MS2_GMS2
         if (pet == 0)
             continue;
+#ifndef MS2_GMS2
         if (item.operator->()->CanRemakeOption(2) == 0)
             continue;
         m_petCards.Add(item->GetItemUid());
+#else   // MS2_GMS2
+        if (item.operator->()->CanRemakeOption(2) == 0)
+            continue;
+        else
+            m_petCards.Add(item->GetItemUid());
+#endif  // !MS2_GMS2
     }
 }
 
@@ -1479,6 +1503,14 @@ void TabContentsPetRemakeOption::FUN_140b972f0(int nIndex)
     vfunc_2(0xb);
 }
 
+
+#ifdef MS2_GMS2
+// String table text without arguments.
+static inline CStringW GetTextOfKey(CStringW strKey)
+{
+    return FUN_14028dfa0(strKey, fmt::ArgList());
+}
+#endif  // MS2_GMS2
 // @0x140b973b0
 void TabContentsPetRemakeOption::OnGetEnableLockOption(ASData* pData)
 {
@@ -1493,7 +1525,11 @@ void TabContentsPetRemakeOption::OnGetEnableLockOption(ASData* pData)
     unsigned nMax = pData->PopUInt();
     if (nMax == 0)
     {
+#ifndef MS2_GMS2
         CStringW strNotice = GetStringByKey(CStringW(L"s_pet_remake_notice_disable_lock_item_option"));
+#else   // MS2_GMS2
+        CStringW strNotice = GetTextOfKey(CStringW(L"s_pet_remake_notice_disable_lock_item_option"));
+#endif  // !MS2_GMS2
         TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectAndValueWords(strNotice);
         ShowMessageBox(strNotice, 0, 0, CStringW(L""));
     }

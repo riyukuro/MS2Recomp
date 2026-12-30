@@ -848,7 +848,7 @@ MS2Ptr<CFieldData> CFieldData::LoadField(int fieldId, void* pLoad)
 {
     if (fieldId == 0)
         return MS2Ptr<CFieldData>(0);
-    MS2Ptr<CFieldData> field(new CFieldDataCli);
+    MS2Ptr<CFieldData> field(new CFieldData);
     field->m_nFieldID = fieldId;
     {
         CString strPath;
@@ -1153,7 +1153,7 @@ MS2_REPLACE_METHOD(0x1403751b0, CFieldData, FUN_1403751b0, 77, 0xB30C2B41);
 // @0x140375270
 bool CFieldData::FUN_140375270()
 {
-    switch (m_nMapType) { case 4: case 5: case 9: case 11: case 17: return true; }
+    switch (m_nMapType) { case 4: case 5: case 9: case 11 /*GMS2 11: case 15: case 16*/: case 17: return true; }
     return false;
 }
 MS2_REPLACE_METHOD(0x140375270, CFieldData, FUN_140375270, 63, 0xA39B972E);
@@ -1348,5 +1348,13 @@ bool CFieldData::IsSurvivalField() const
 bool CFieldData::IsSquadField() const
 {
     return m_nMapType == 0x10;
+}
+
+// @gms 0x1402a0150 ?HasPropertyTag@CFieldData@@QEBA_NH@Z
+bool CFieldData::HasPropertyTag(int nTag) const
+{
+    if (nTag >= 1)
+        return false;
+    return m_propertyTags.test(nTag);
 }
 #endif  // MS2_GMS2

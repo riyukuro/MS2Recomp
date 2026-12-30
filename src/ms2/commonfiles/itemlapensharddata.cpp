@@ -76,9 +76,36 @@ void FUN_140275080(CString&, void*, const char*);                        // spli
 #ifndef MS2_GMS2
 #else   // MS2_GMS2
 CString FUN_14016a600(const wchar_t* psz, int nCodePage);                 // wide -> narrow
+
+static __forceinline CString ToNarrow(const CStringW& str)
+{
+    return FUN_14016a600(str, 0);
+}
+static __forceinline CString ToText(const char* psz)
+{
+    return psz;
+}
+static __forceinline CString ToTagName(const CString& str)
+{
+    return ToText(str);
+}
+static __forceinline void SplitText(CStringW& str, std::vector<CString>* pOut, const wchar_t* pszSep)
+{
+    int nPos = 0;
+    CStringW strToken = str.Tokenize(pszSep, nPos);
+    while (!strToken.IsEmpty())
+    {
+        pOut->push_back(ToNarrow(strToken));
+        strToken = str.Tokenize(pszSep, nPos);
+    }
+}
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim);   // C3: was FUN_140177f30
+#else   // MS2_GMS2
+#include "ms2/placeholder/splitlist_gms2.h"
+#endif  // !MS2_GMS2
 unsigned FUN_140482050(unsigned nAmount, unsigned nScale);               // scaled money amount
 // The three-argument log call (the instantiation of itemgemstonedata.cpp's Unk_GemLog, same exe function)
 template <class A, class B, class C> void Unk_GemLog(class CLogString*, int, int, const wchar_t*, const A&, const B&, const C&);   // C3: was FUN_1405b1bd0
@@ -278,13 +305,7 @@ int CItemLapenshardTable::Load()
 #ifndef MS2_GMS2
                         FUN_140275080(strValue, (void*)&tokens, ":");
 #else   // MS2_GMS2
-                        int nPos = 0;
-                        CStringW strToken = strValue.Tokenize(L":", nPos);
-                        while (!strToken.IsEmpty())
-                        {
-                            tokens.push_back(FUN_14016a600(strToken, 0));
-                            strToken = strValue.Tokenize(L":", nPos);
-                        }
+                        SplitText(strValue, &tokens, L":");
 #endif  // !MS2_GMS2
                         if (tokens.size() > 0)
                             nId = ParseUInt(tokens[0]);
@@ -292,7 +313,7 @@ int CItemLapenshardTable::Load()
 #ifndef MS2_GMS2
                             nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(tokens[1]);
 #else   // MS2_GMS2
-                            nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(CString((const char*)tokens[1]));
+                            nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(ToTagName(tokens[1]));
 #endif  // !MS2_GMS2
                     }
                     Unk_IngRef info(new CIngredientInfo(nId, nAmount, 0));

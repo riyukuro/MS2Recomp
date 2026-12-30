@@ -201,13 +201,17 @@ bool CShopEventManager::FUN_1407ce690(int nId, int nCurrency)
     return false;
 }
 
+#ifdef MS2_GMS2
+struct Unk_ShopSaleRecord;   // the sale record again, under a name the unit has no class text of: the array of this function
+#endif  // MS2_GMS2
+
 // @0x1407ce7c0
 bool CShopEventManager::FUN_1407ce7c0()
 {
     Unk_CriticalSectionLock lock(&m_lock, 1);
-    ATL::CAtlArray<MS2Ptr<PreminmMarketSaleEventContext> > arr;
+    ATL::CAtlArray<MS2Ptr<PreminmMarketSaleEventContext /*GMS2 Unk_ShopSaleRecord*/> > arr;
     int nCurrency = 0x186a2;
-    TSingleton<CShopEventManager>::GetInstance()->GetEventsByCurrency(arr, nCurrency);
+    TSingleton<CShopEventManager>::GetInstance()->GetEventsByCurrency(arr /*GMS2 reinterpret_cast<ATL::CAtlArray<MS2Ptr<PreminmMarketSaleEventContext> >&>(arr)*/, nCurrency);
     return !arr.IsEmpty();
 }
 

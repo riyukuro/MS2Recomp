@@ -15,6 +15,11 @@
 
 #include "ugchttpclient.h"
 
+#ifdef MS2_GMS2
+// the text of an exception is copied in place here
+inline CString Exception::GetText() { return m_message; }
+#endif  // MS2_GMS2
+
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Statics. The exe emits them in this order: the base64 alphabet, the byte counter of InternetReadFile, then the two
 // sort-name tables (the .text$di order follows the declaration order).
@@ -155,16 +160,34 @@ int CUgcHttpClient::RequestEx(const char* pszUrl)
 int CUgcHttpClient::Response(char* pszHeader, unsigned nHeaderSize, char* pszBody, unsigned nBodySize,
                              unsigned* pnRead)
 {
+#ifndef MS2_GMS2
     int bOk = 1;
     char szChunk[1024] = "";
     unsigned nChunk = 0;
+#else   // MS2_GMS2
+    char szChunk[1024] = "";
+#endif  // !MS2_GMS2
     try {
         if (m_hRequest == 0) {
             throw Exception(CString("Response : handle request is null"), GetLastError());
         }
         memset(pszBody, 0, nBodySize);
         *pnRead = 0;
+#ifndef MS2_GMS2
         while ((nChunk = ResponseOfBytes(szChunk, 0x400)) != 0 && *pnRead < nBodySize) {
+#else   // MS2_GMS2
+        for (;;) {
+            if (m_hRequest == 0) {
+                throw Exception(CString("ResponseOfBytes : handle request is null"), GetLastError());
+            }
+            memset(szChunk, 0, 0x400);
+            if (InternetReadFile(m_hRequest, szChunk, 0x400, &s_nBytesRead) == 0) {
+                throw Exception(CString("ResponseOfBytes : InternetReadFile"), GetLastError());
+            }
+            unsigned nChunk = s_nBytesRead;
+            if (nChunk == 0 || *pnRead >= nBodySize)
+                break;
+#endif  // !MS2_GMS2
             memcpy(pszBody + *pnRead, szChunk, nChunk);
             *pnRead += nChunk;
         }
@@ -178,9 +201,11 @@ int CUgcHttpClient::Response(char* pszHeader, unsigned nHeaderSize, char* pszBod
         if (m_hRequest != 0) {
             InternetCloseHandle(m_hRequest);
         }
+#ifndef MS2_GMS2
         bOk = 0;
     }
     if (!bOk) {
+#endif  // !MS2_GMS2
         return 0;
     }
     return *pnRead != 0;
@@ -213,13 +238,22 @@ int CUgcHttpClient::RequestPost(const char* pszUrl)
         m_strError = "RequestPost : UgcDataEmpty";
         return 0;
     }
+
+#ifdef MS2_GMS2
+    const char* pszAccept = "*/*";   // one entry, no closing null: HttpOpenRequestA reads on through the stack (a bug of the image, kept)
+#endif  // MS2_GMS2
     const char* pszContentType = "Content-Type: application/octet-stream\r\n";
     const char* pszConnection = "Connection: close\r\n";
+#ifndef MS2_GMS2
     CString strLength = Unk_SocketFormat<unsigned int>("Content-Length: {0}\r\n", m_buffer.GetLength());
     CString strHeaders = Unk_SocketFormat("{0}{1}{2}", pszContentType, strLength, pszConnection);
     const char* aszAccept[2] = {"*/*", 0};
+#else   // MS2_GMS2
+    CString strLength = Unk_SocketFormat("Content-Length: {0}\r\n", m_buffer.GetLength());
+    CString strHeaders = Unk_SocketFormat("{0}{1}{2}", pszContentType, strLength, pszConnection);
+#endif  // !MS2_GMS2
     try {
-        m_hRequest = HttpOpenRequestA(m_hConnect, "POST", pszUrl, "HTTP/1.0", "", aszAccept, 0x4400040, 0);
+        m_hRequest = HttpOpenRequestA(m_hConnect, "POST", pszUrl, "HTTP/1.0", "", aszAccept /*GMS2 &pszAccept*/, 0x4400040, 0);
         if (m_hRequest == 0) {
             throw Exception(CString("RequestPost : HttpOpenRequest"), GetLastError());
         }

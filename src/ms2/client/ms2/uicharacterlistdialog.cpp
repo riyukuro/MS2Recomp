@@ -166,6 +166,10 @@ extern std::set<unsigned __int64> DAT_143ab2a30;        // ids of the characters
 extern GameEventUserValue DAT_143ab2fc0;
 
 class ASTileList;   // the m_charlist child
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/astilelist.h"   // the child's lookup needs the whole class
+#endif  // MS2_GMS2
 #ifndef MS2_GMS2
 template <> MS2Ptr<ASTileList>::~MS2Ptr();                           // 0x140acd710
 template <> ASTileList* MS2Ptr<ASTileList>::get() const;              // 0x140acd9d0
@@ -327,6 +331,10 @@ struct Unk_ClRewardEntry { char m_pad[0x18]; Unk_ClRewardRef m_ref; };
 typedef std::list<MS2Ptr<BurningLevelupContext> > BurnEvents;           // CGameEventValueBurningLevelup::GetAll fills a list
 struct Unk_GESub : public Unk_GameEventValue408 { }; typedef Unk_GESub Unk_ClCountEvent;   // IsSet / GetValue (+0x408)
 class Unk_GEManagerB { public: Unk_GESub* GetSub(); }; typedef Unk_GEManagerB Unk_ClBurnMgr;   // C3: uicameraeditdialog / gameeventlobbymap's view
+
+#ifdef MS2_GMS2
+inline Unk_GESub* Unk_GEManagerB::GetSub() { return reinterpret_cast<Unk_GESub*>(reinterpret_cast<char*>(this) + 0x408); }
+#endif  // MS2_GMS2
 int FUN_1418fc810();   // C3: was FUN_1418fc810
 void FUN_1418f4df0(MS2Ptr<BurningLevelupContext> spEvent, MS2Ptr<CMsgBoxData> spBox);   // attach the reward items to the box
 namespace efd { class Win32PlatformService { public: HWND GetWindowRef() const; }; }   // C3: member view
@@ -417,6 +425,7 @@ UICharacterListDialog::CCharacterInfo::~CCharacterInfo()
 }
 
 // @0x1418e9520
+#ifndef MS2_GMS2
 void UICharacterListDialog::CCharacterInfo::Read(CInPacket& packet)
 {
     Unk_UserProxy& state = m_state;
@@ -431,20 +440,12 @@ void UICharacterListDialog::CCharacterInfo::Read(CInPacket& packet)
     {
         int nId = packet.ReadInt32();
         __int64 nUid = packet.ReadInt64();
-#ifndef MS2_GMS2
         int nRank = packet.ReadUInt8();
-#else   // MS2_GMS2
-        CString nRank = packet.ReadUnicodeStringA();
-#endif  // !MS2_GMS2
         int nAmount = packet.ReadInt32();
         MS2Ptr<CItem> spItem(new CItem);
         if (!spItem->FUN_140523c40(nId, nAmount, 0))
             break;
-#ifndef MS2_GMS2
         spItem->FUN_140526c10(nRank);
-#else   // MS2_GMS2
-        spItem->SetEquipSlotName(nRank);
-#endif  // !MS2_GMS2
         spItem->ReadFromStream(packet);
         spItem->SetItemUid(nUid);
         state.m_220.Add(spItem);
@@ -472,20 +473,12 @@ void UICharacterListDialog::CCharacterInfo::Read(CInPacket& packet)
             {
                 int nId = packet.ReadInt32();
                 __int64 nUid = packet.ReadInt64();
-#ifndef MS2_GMS2
                 int nRank = packet.ReadUInt8();
-#else   // MS2_GMS2
-                CString nRank = packet.ReadUnicodeStringA();
-#endif  // !MS2_GMS2
                 int nAmount = packet.ReadInt32();
                 MS2Ptr<CItem> spItem(new CItem);
                 if (!spItem->FUN_140523c40(nId, nAmount, 0))
                     return;
-#ifndef MS2_GMS2
                 spItem->FUN_140526c10(nRank);
-#else   // MS2_GMS2
-                spItem->SetEquipSlotName(nRank);
-#endif  // !MS2_GMS2
                 spItem->ReadFromStream(packet);
                 spItem->SetItemUid(nUid);
                 spItem->SetVariant(2);
@@ -494,6 +487,84 @@ void UICharacterListDialog::CCharacterInfo::Read(CInPacket& packet)
         }
     }
 }
+#else   // MS2_GMS2
+// Reads the list of worn items; the first one that cannot be set up ends it.
+static __forceinline void ReadEquips(Unk_UserProxy& state, CInPacket& packet)
+{
+    int nCount = packet.ReadUInt8();
+    for (int i = 0; i < nCount; ++i)
+    {
+        int nId = packet.ReadInt32();
+        __int64 nUid = packet.ReadInt64();
+        CString nRank = packet.ReadUnicodeStringA();
+        int nAmount = packet.ReadInt32();
+        MS2Ptr<CItem> spItem(new CItem);
+        bool bOk = spItem->FUN_140523c40(nId, nAmount, 0);
+        if (!bOk)
+            return;
+        spItem->SetEquipSlotName(nRank);
+        spItem->ReadFromStream(packet);
+        spItem->SetItemUid(nUid);
+        state.m_220.Add(spItem);
+    }
+}
+
+// Reads the list of worn items with their second look.
+static __forceinline void ReadSkins(Unk_UserProxy& state, CInPacket& packet)
+{
+    int nCount = packet.ReadUInt8();
+    if (nCount > 0)
+    {
+        for (int i = 0; i < nCount; ++i)
+        {
+            int nId = packet.ReadInt32();
+            __int64 nUid = packet.ReadInt64();
+            CString nRank = packet.ReadUnicodeStringA();
+            int nAmount = packet.ReadInt32();
+            MS2Ptr<CItem> spItem(new CItem);
+            bool bOk = spItem->FUN_140523c40(nId, nAmount, 0);
+            if (!bOk)
+                return;
+            spItem->SetEquipSlotName(nRank);
+            spItem->ReadFromStream(packet);
+            spItem->SetItemUid(nUid);
+            spItem->SetVariant(2);
+            state.m_260.Add(spItem);
+        }
+    }
+}
+
+void UICharacterListDialog::CCharacterInfo::Read(CInPacket& packet)
+{
+    Unk_UserProxy& state = m_state;
+    state.FUN_1408eeb60(&packet);
+    m_text368 = packet.ReadUnicodeStringA();
+    int nMode = ((class Unk_ClUgc*)TSingleton<CUgcManager>::GetInstance())->GetMode();
+    if (nMode == 1)
+        m_text368 = "";
+    __int64 nDeleteTime = packet.ReadInt64();
+    FUN_1418e9fa0(nDeleteTime);
+    ReadEquips(state, packet);
+    int nCount = packet.ReadUInt8();
+    Unk_ClItemReader reader;
+    for (int i = 0; i < nCount; ++i)
+    {
+        MS2Ptr<CItem> spItem = reinterpret_cast<Unk_PayloadItemWire*>(&reader)->ReadItem(packet);
+        if (spItem == 0)
+            continue;
+        state.m_240.Add(spItem);
+    }
+    bool bHas = packet.ReadBool();
+    if (bHas)
+    {
+        __int64 nFirst = packet.ReadInt64();
+        __int64 nSecond = packet.ReadInt64();
+        state.m_280 = nFirst;
+        state.m_288 = nSecond;
+        ReadSkins(state, packet);
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x1418e9cb0
 unsigned __int64 UICharacterListDialog::CCharacterInfo::FUN_1418e9cb0()
@@ -1103,8 +1174,13 @@ void UICharacterListDialog::OnCharacterListPacket(CInPacket& packet)
             __int64 nDeleteTime = packet.ReadInt64();
             if (nError == 0)
             {
+#ifndef MS2_GMS2
                 unsigned nIndex = 0xffffffff;
                 CharPtr spCharacter = FindCharacter(nId, &nIndex);
+#else   // MS2_GMS2
+                int nIndex = -1;
+                CharPtr spCharacter = FindCharacter(nId, (unsigned*)&nIndex);
+#endif  // !MS2_GMS2
                 if (spCharacter.get() != 0)
                 {
                     int nSeconds = spCharacter->FUN_1418e9fa0(nDeleteTime);
@@ -1137,8 +1213,13 @@ void UICharacterListDialog::OnCharacterListPacket(CInPacket& packet)
         int nError = packet.ReadInt32();
         if (nError == 0)
         {
+#ifndef MS2_GMS2
             unsigned nIndex = 0xffffffff;
             CharPtr spCharacter = FindCharacter(nId, &nIndex);
+#else   // MS2_GMS2
+            int nIndex = -1;
+            CharPtr spCharacter = FindCharacter(nId, (unsigned*)&nIndex);
+#endif  // !MS2_GMS2
             if (spCharacter.get() != 0)
             {
                 spCharacter->FUN_1418e9fa0(0);
@@ -1598,8 +1679,14 @@ void UICharacterListDialog::OnCreatePC()
     if (GetCharacterCount() >= DAT_1439f4a84)
     {
         ShowMessageBox(BlockFormat(9, DAT_1439f4a84), 0, 0, CStringW(L""));
+#ifndef MS2_GMS2
         return;
+#endif  // !MS2_GMS2
     }
+
+#ifdef MS2_GMS2
+    else
+#endif  // MS2_GMS2
     (((CUIService*)(TSingleton<CUIService>::GetInstance()))->OpenDialog((eUIClassID)(0x4eea)));
 }
 
@@ -2373,7 +2460,12 @@ void FUN_1418f4df0(MS2Ptr<BurningLevelupContext> spEvent, MS2Ptr<CMsgBoxData> sp
     {
         spSecond.AssignRaw(new CMsgBoxDataItem);
         MS2Ptr<CItem> spItem(new CItem);
+#ifndef MS2_GMS2
         spItem->FUN_140523c40((&reinterpret_cast<Unk_ClRewardEntry*>(spEvent->m_rewardItems.begin().operator->())->m_ref)->vfunc_0(), (&reinterpret_cast<Unk_ClRewardEntry*>(spEvent->m_rewardItems.begin().operator->())->m_ref)->vfunc_1(), 0);
+#else   // MS2_GMS2
+        std::vector<ItemEntity>::iterator it = spEvent->m_rewardItems.begin();
+        spItem->FUN_140523c40(it->vfunc_o18_0(), it->vfunc_o18_1(), 0);
+#endif  // !MS2_GMS2
         spItem->SetCountClamped((&reinterpret_cast<Unk_ClRewardEntry*>(spEvent->m_rewardItems.begin().operator->())->m_ref)->vfunc_2());
         spSecond->SetName(spItem->FUN_140527b10(), true, spItem->GetRarity());
         spSecond->m_spItem = spItem;

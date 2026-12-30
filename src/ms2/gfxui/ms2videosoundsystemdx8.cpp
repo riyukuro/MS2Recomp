@@ -24,7 +24,12 @@
 #include "hook/ms2hook.h"
 
 // The GFx UI library is built with /fp:precise (IEEE-ordered float compares); the per-unit build uses the game's /fp:fast.
+#ifndef MS2_GMS2
 #pragma float_control(precise, on)
+#else   // MS2_GMS2
+// The global client's build of this library uses the game's /fp:fast.
+#pragma intrinsic(log10f)
+#endif  // !MS2_GMS2
 #pragma function(memset)                // ZeroMemory / memset are CRT calls in the exe
 
 extern void (*DAT_143b15f88)();         // called once on every video sound thread before its loop (set by the game)
@@ -90,7 +95,11 @@ private:
 protected:
     inline SInt16 PcmfToPcm16(float pcmf)
     {
+#ifndef MS2_GMS2
         if ((pcmf > -1.0f) && (pcmf <= 1.0f))
+#else   // MS2_GMS2
+        if ((pcmf > -1.0f) && !(pcmf > 1.0f))
+#endif  // !MS2_GMS2
             return (SInt16)(pcmf * 32767.0f);
         else if (pcmf > 1.0f)
             return 32767;

@@ -166,8 +166,15 @@ void MeshInstancing::FUN_14147cbc0() {
     for (std::map<egf::EntityID, Unk_MeshInstanceEntry>::iterator it = entries.begin(); it != entries.end(); ++it) {
         egf::Entity* entity = it->second.entity;
         if (entity != NULL) {
+#ifndef MS2_GMS2
             SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0xa0b6b179, false);
             SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0x2a7fd9f4, true);
+#else   // MS2_GMS2
+            bool bOff = false;
+            SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0xa0b6b179, bOff);
+            bool bOn = true;
+            SetCachedBoolProperty((class Unk_CachedEntity*)(entity), 0x2a7fd9f4, bOn);
+#endif  // !MS2_GMS2
             if (!((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->FUN_141bc7b20(*(unsigned __int64 const*)&static_cast<class egf::EntityID const&>(entity->GetEntityID())))
                 renderer->RemoveRenderedEntity(entity, it->second.original);
         }
@@ -196,7 +203,11 @@ NiMesh* MeshInstancing::FindMeshByName(const NiFixedString& name) {
     efd::vector<NiMesh*>& range = meshes;
     for (efd::vector<NiMesh*>::const_iterator end = range.end(), it = range.begin(); it != end; ++it) {
         NiMesh* mesh = *it;
+#ifndef MS2_GMS2
         if (mesh->GetName() == (const char*)name) return mesh;
+#else   // MS2_GMS2
+        if (mesh->GetName().Equals(name)) return mesh;
+#endif  // !MS2_GMS2
     }
     return NULL;
 }

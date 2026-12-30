@@ -130,7 +130,11 @@ void UIRangePreviewDialog::OnClickNpcExtentReload()
         PCBase* pNpc = reinterpret_cast<const ATL::CRBTree<unsigned, efd::SmartPointer<CNpc> >*>(pMap)->GetValueAt(pos).operator CNpc*();
         if (pNpc != 0)
         {
+#ifndef MS2_GMS2
             MS2Ptr<CNpcData> kData(reinterpret_cast<CNpc*>(pNpc)->GetNpcData());
+#else   // MS2_GMS2
+            MS2Ptr<NpcDataCli> kData = reinterpret_cast<CNpc*>(pNpc)->GetNpcData();
+#endif  // !MS2_GMS2
             if (kData == 0)
                 continue;
             pNpc->FUN_141670d50(efd::Point2(*(float*)((char*)kData.operator->() + 0x2d8 /*GMS2 0x4a8*/),

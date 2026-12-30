@@ -26,7 +26,7 @@ public:
 
     CUgcDownloadDown();                                     // 0x141874a40
     virtual ~CUgcDownloadDown();                            // 0x141874b40
-    virtual unsigned int vfunc_1(void* pParam, Unk_140659080& start);   // 0x141874c20 the worker
+    virtual unsigned /*GMS2 signed*/ int vfunc_1(void* pParam, Unk_140659080& start);   // 0x141874c20 the worker
     void Stop();                                            // 0x141875140
     int Push(CUgcDownloadParam* pParam, IUgcProxy* pProxy); // 0x141875210
     void Finish(CString strName, int nResult);              // 0x1418760a0 0 ok, 0x1f download failed, 0x20 load failed

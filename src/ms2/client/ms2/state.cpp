@@ -264,7 +264,7 @@ struct Unk_RayCastInfo
     efd::Point3 m_origin;                               // +0x00
     efd::Point3 m_dir;                                  // +0x0c
     float m_maxDist;                                    // +0x18
-    int m_groups;                                       // +0x1c
+    int /*GMS2 unsigned*/ m_groups;                                       // +0x1c
     void* m_20;
     void* m_28;
     egf::Entity* m_hitEntity;                           // +0x30
@@ -307,7 +307,20 @@ namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
 //
 float GetPlanarDistance(Vector3 a, Vector3 b);   // C3: actionkeyobject.cpp's definition (0x140966ea0)
+#ifndef MS2_GMS2
 void FUN_140a01250(efd::Point3 kDir, efd::Point3* pRight, efd::Point3* pSide);
+#else   // MS2_GMS2
+// The forward and right axes of a z rotation in degrees (basecollision.cpp).
+__forceinline void FUN_140a01250(efd::Point3 kDir, efd::Point3* pRight, efd::Point3* pSide)
+{
+    efd::Point3 kForwardAxis = -efd::Point3::UNIT_Y;
+    efd::Point3 kRightAxis = -efd::Point3::UNIT_X;
+    efd::Matrix3 kMat;
+    kMat.MakeZRotation(-kDir.z * 3.1415927f / 180.0f);
+    *pRight = kMat * kForwardAxis;
+    *pSide = kMat * kRightAxis;
+}
+#endif  // !MS2_GMS2
 
 // The actor's physics body and its hit report.
 class GameObjectControllerHitReport
@@ -391,7 +404,17 @@ public:
 struct Unk_StSpeedCfg { float m_f0; float m_f4; float m_f8; };
 class Unk_AkoMyPC;
 template <> Unk_AkoMyPC* efd::DynamicCast<Unk_AkoMyPC, PCBase>(PCBase* Source);
+#ifndef MS2_GMS2
 template <> MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source);
+#else   // MS2_GMS2
+template <> __forceinline MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source)
+{
+    void* pCast = 0;
+    if (Source != 0 && reinterpret_cast<efd::IBase*>(Source)->TypeCast(0x6200004, &pCast))
+        return reinterpret_cast<MyPC*>(pCast);
+    return 0;
+}
+#endif  // !MS2_GMS2
 struct Unk_MagicEntity;
 struct Unk_MagicRidee;
 Unk_MagicRidee* FUN_141468360(Unk_MagicEntity* pOwner);          // as Ridee holder

@@ -19,7 +19,7 @@ public:
     void SetOuterRadius(float fMax);                                 // 0x1416c4bf0 the outer radius
 
 private:
-    void BuildWire(NiMesh* pMesh, const Vector3* pPoints, unsigned int nCount);   // 0x1418692d0
+    void BuildWire(NiMesh* pMesh, const Vector3* pPoints, unsigned /*GMS2 signed*/ int nCount);   // 0x1418692d0
 
     MS2_LAYOUT_FRIEND;
     NiMeshPtr m_spInner;                // +0x78 inner circle mesh

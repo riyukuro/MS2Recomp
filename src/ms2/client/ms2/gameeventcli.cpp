@@ -103,6 +103,8 @@
 
 #ifdef MS2_GMS2
 // MS2_GMS2_LIB forceinline ATL::CAtlArray<unsigned int, ATL::CElementTraits<unsigned int> >::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CStringW, CStringW>::RemoveAll
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CStringW, CStringW>::~CRBTree
 #endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);   // C3: was FUN_140873420
 class Unk_XmlNode   // C3: member view for the former element stand-ins
@@ -242,7 +244,7 @@ typedef void (UICoupleDanceEventDialog::*Unk_CliCoupleFn)(GameEventVariable*);
 //
 
 // The dialog lookup behind the five COMDATs at 0x140ce8270..0x140ce84f0 (CUIService object by class id, then a cast).
-template <> MS2Ptr<GameEventAttendGiftCli>::MS2Ptr(GameEventAttendGiftCli* p);    // 0x140ce8d10 (defined below)
+template <> MS2Ptr<GameEventAttendGiftCli>::MS2Ptr(GameEventAttendGiftCli* p /*GMS2 p, int bAddRef*/);    // 0x140ce8d10 (defined below)
 
 template <class T> T* FindCliDialog(int id)
 {
@@ -615,8 +617,12 @@ int GameEventAttendGiftCli::FUN_140ce39a0()
 {
     int nDefault = 0;
     int nTotal = reinterpret_cast<Unk_LtaTable&>(DAT_143ab2fc0).GetIntValue(0x6a, GetID(), nDefault);
+#ifndef MS2_GMS2
     nTotal += (int)TSingleton<CMainSystem>::GetInstance()->FUN_141473560();
     return nTotal;
+#else   // MS2_GMS2
+    return nTotal + (int)TSingleton<CMainSystem>::GetInstance()->FUN_141473560();
+#endif  // !MS2_GMS2
 }
 
 // @0x140ce3a00
@@ -1317,8 +1323,13 @@ void GameEventBurningLevelupCli::vfunc_10(NotifyObject* pNotify)
         if (v == 0)
             return;
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x2a, StringFormat(GetStringCommonByKey(m_d0->m_jumpingItemNotifyStringKey)), 0, L"");
+#ifndef MS2_GMS2
         if (spBox == 0)
             return;
+#else   // MS2_GMS2
+        if (spBox != 0)
+        {
+#endif  // !MS2_GMS2
         spBox->SetButtonPreset(3);
         if (m_d0->m_spJumpingItem.get()) {
             MS2Ptr<CMsgBoxDataItem> spData(new CMsgBoxDataItem());
@@ -1334,10 +1345,19 @@ void GameEventBurningLevelupCli::vfunc_10(NotifyObject* pNotify)
             spBox->SetItem(spData);
         }
         FUN_140d73c60(spBox);
+
+#ifdef MS2_GMS2
+        }
+#endif  // MS2_GMS2
     } else if (pChg->m_nOldLevel < m_d0->m_8c && pChg->m_nLevel >= m_d0->m_8c) {
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x2a, StringFormat(GetStringCommonByKey(m_d0->m_jumpingCompleteStringKey)), 0, L"");
+#ifndef MS2_GMS2
         if (spBox == 0)
             return;
+#else   // MS2_GMS2
+        if (spBox != 0)
+        {
+#endif  // !MS2_GMS2
         spBox->SetButtonPreset(3);
         if (!m_d0->m_rewardItems.empty()) {
             MS2Ptr<CMsgBoxDataItem> spData(new CMsgBoxDataItem());
@@ -1353,6 +1373,10 @@ void GameEventBurningLevelupCli::vfunc_10(NotifyObject* pNotify)
             spBox->SetItem(spData);
         }
         FUN_140d73c60(spBox);
+
+#ifdef MS2_GMS2
+        }
+#endif  // MS2_GMS2
     }
 }
 
@@ -1496,6 +1520,10 @@ static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
 static CString s_strJobCode = "jobCode";
 static CString s_strSortValue = "sortValue";
 static CString s_strTabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 static CStringA s_sortNames8B[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 #endif
@@ -1504,7 +1532,7 @@ static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "Pric
 
 // C3: 0x140c07070 (was the free FUN_140c07070) is MS2Ptr<GameEventAttendGiftCli>::AddRef
 // @0x140ce8d10
-template <> MS2Ptr<GameEventAttendGiftCli>::MS2Ptr(GameEventAttendGiftCli* p)
+template <> MS2Ptr<GameEventAttendGiftCli>::MS2Ptr(GameEventAttendGiftCli* p /*GMS2 p, int bAddRef*/)
 {
     m_p = p;
     AddRef();
@@ -1523,7 +1551,11 @@ int EventIconInfo::Load(TiXmlElement* pElem)
 }
 
 // @0x140ce8ce0
+#ifndef MS2_GMS2
 template MS2Ptr<CMsgBoxDataItem>::MS2Ptr(CMsgBoxDataItem*);
+#else   // MS2_GMS2
+template MS2Ptr<CMsgBoxDataItem>::MS2Ptr(CMsgBoxDataItem*, int);
+#endif  // !MS2_GMS2
 
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142ca44b0-0x142ca4570 .text$yd

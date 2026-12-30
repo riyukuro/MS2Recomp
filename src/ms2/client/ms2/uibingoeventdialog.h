@@ -116,6 +116,10 @@ public:
     void UpdateDailyNumbers();
     void FUN_140bb2720();
     void UpdateCompletedLines();
+
+#ifdef MS2_GMS2
+    __forceinline void OpenCell(const MS2Ptr<ASMovieClip>& cell, const MS2Ptr<ASMovieClip>& blind, bool bPlus);
+#endif  // MS2_GMS2
     void FUN_140bb3050(int);
     void FUN_140bb3bd0();
     unsigned GetCompletedLineCount();

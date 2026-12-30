@@ -14,6 +14,10 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/ms2recover.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/propertycache.h"
+#endif  // MS2_GMS2
+
 template void MS2Ptr<GameRankingItem::Arcade>::Release();
 template void MS2Ptr<GameRankingItem::BossColosseum>::Release();
 template void MS2Ptr<GameRankingItem::BossDamageAmount>::Release();
@@ -102,7 +106,11 @@ bool IsVisible(egf::Entity* pEntity)
 // @0x140b60e10
 void FUN_140b60e10(egf::Entity* pEntity, bool bValue)
 {
+#ifndef MS2_GMS2
     SetCachedBoolProperty((class Unk_CachedEntity*)(pEntity), 0xa0b6b179, *(bool const*)(&bValue));
+#else   // MS2_GMS2
+    static_cast<Unk_CachedEntity*>(pEntity)->SetPropertyValueHere<bool>(0xa0b6b179, bValue);
+#endif  // !MS2_GMS2
 }
 
 // @0x140b60e40

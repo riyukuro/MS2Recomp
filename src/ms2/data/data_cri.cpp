@@ -115,11 +115,20 @@ void FUN_14008c880(void *);
 void FUN_14008d220(unsigned __int64);
 void FUN_14008d240(unsigned __int64);
 void FUN_14008d280(unsigned __int64);
+#ifndef MS2_GMS2
 unsigned int FUN_140095b40(__int64, unsigned int *);
 unsigned int FUN_14009a3d0(__int64, unsigned int *);
 unsigned int FUN_14009ec40(__int64, unsigned int *);
 unsigned int FUN_1400a3920(__int64, unsigned int *);
 unsigned int FUN_1400a8ad0(__int64, unsigned int *);
+#else   // MS2_GMS2
+struct cri07_m1v;
+unsigned int FUN_140095b40(cri07_m1v *, unsigned int *);
+unsigned int FUN_14009a3d0(cri07_m1v *, unsigned int *);
+unsigned int FUN_14009ec40(cri07_m1v *, unsigned int *);
+unsigned int FUN_1400a3920(cri07_m1v *, unsigned int *);
+unsigned int FUN_1400a8ad0(cri07_m1v *, unsigned int *);
+#endif  // !MS2_GMS2
 unsigned int FUN_1400adc50(__int64, unsigned int *);
 namespace Scaleform { namespace GFx { namespace Video {
     void * FUN_14002d9e0(Scaleform::GFx::Video::VideoReader *, unsigned long);
@@ -2953,7 +2962,13 @@ extern "C" { alignas(16) unsigned char DAT_143d4ab80[0x8]; }                   /
 #pragma bss_seg(".bss$crid_143d4ab88")
 extern "C" { alignas(8) unsigned char _DAT_143d4ab88[0x8]; }                    // 0x143d4ab88
 #pragma bss_seg(".bss$crid_143d4ab90")
+#ifndef MS2_GMS2
 extern "C" { alignas(16) unsigned char DAT_143d4ab90[0x60]; }                  // 0x143d4ab90
+#else   // MS2_GMS2
+extern "C" { alignas(16) unsigned char DAT_143d4ab90[0x20]; }                  // 0x143d4ab90
+#pragma bss_seg(".bss$crid_143d4abb0")
+extern "C" { alignas(16) unsigned char DAT_143d4abb0[0x40]; }                  // 0x143d4abb0 the weights of the inverse DCT, up to 0x143d4adb0
+#endif  // !MS2_GMS2
 #pragma bss_seg(".bss$crid_143d4abf0")
 extern "C" { alignas(16) unsigned char DAT_143d4abf0[0x8]; }                   // 0x143d4abf0
 #pragma bss_seg(".bss$crid_143d4abf8")

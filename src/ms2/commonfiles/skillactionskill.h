@@ -79,7 +79,7 @@ MS2_GMS2_CHECK_SIZE(SkillActionSkill, 0xa90);
 
 #ifdef MS2_GMS2
 // The pointer is taken through its counted base, which is not at offset 0 here.
-template <> inline MS2Ptr<SkillActionSkill>::MS2Ptr(SkillActionSkill* p)
+template <> inline MS2Ptr<SkillActionSkill>::MS2Ptr(SkillActionSkill* p /*GMS2 p, int bAddRef*/)
 {
     m_p = static_cast<SkillActionSkill*>(static_cast<CPtred*>(p));
     AddRef();

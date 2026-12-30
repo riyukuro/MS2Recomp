@@ -1,3 +1,9 @@
-70c
+70a
+#else
             if (pExistingRequest->GetAssetPath().raw().compare(pRequest->GetAssetPath().raw()) == 0) // MS2: exe inlines the compare
+#endif
+#line 71 // MS2 __LINE__ (linefix)
+.
+69a
+#if defined(EE_CONFIG_SHIPPING)
 .

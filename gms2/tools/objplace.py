@@ -127,10 +127,14 @@ def main():
     for k, v in sorted(n.items()): print(v, *k)
     print(len(out), "places,", sum(r[4] for r in out), "bytes")
     with open(os.path.join(gp.BUILD, "objplace.txt"), "w") as f: f.write("\n".join(other) + "\n")     # counted as another function
-    if a.w:
+    if a.w:         # a row that is there stays, also one of an area file: one body has many names, and a new run may take the next one
+        keep = {int(c[0], 16): c for ln in open(FILE) if ln[0] != "#" for c in [ln.rstrip("\n").split("\t")]} if os.path.exists(FILE) else {}
+        area = {int(c[0], 16) for c in gm.pair_rows("objrows.tsv")} - set(keep)
+        for r in out:
+            if r[0] not in area: keep.setdefault(r[0], ["%x" % r[0], *r[1:4], str(r[4])])
         with open(FILE, "w") as f:
             f.write("#gms_va\tunit\tsymbol\thow\tsize\n")
-            for r in out: f.write("%x\t%s\t%s\t%s\t%d\n" % r)
+            for va in sorted(keep): f.write("\t".join(keep[va]) + "\n")
 
 
 if __name__ == "__main__":

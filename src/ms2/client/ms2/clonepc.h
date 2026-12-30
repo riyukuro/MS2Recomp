@@ -75,6 +75,10 @@ public:
     // pList receives the equip records of pEquip (the source PC's holder or this clone's own, +0xde0)
     virtual void vfunc_152(ATL::CAtlList<MS2Ptr<CEquipItem> >* pList, Unk_PCEquipSet* pEquip);   // 152 0x1410884f0
 
+#ifdef MS2_GMS2
+    virtual void gms_vfunc_157() {}                         // nothing for the copies of a character
+#endif  // MS2_GMS2
+
     // non-virtual (out of line in the unrecovered clonepc unit; called by AvatarPC)
     void FUN_141087220(bool b);                             // 0x141087220 m_b12fa = b, then vfunc_47(b)
     bool FUN_141087260();                                   // 0x141087260 m_b12fa

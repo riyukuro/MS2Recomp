@@ -35,6 +35,30 @@ extern "C" float (__cdecl* __imp_sqrtf)(float);
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#define MS2_GMS2_UTF8_LESS_CALLED           // the scene map compares its names through a called function
+#include "ms2/placeholder/animsvc_gms2.h"
+// ... while the search loop around it is expanded, as for the sequence names.
+class Unk_PropServiceNames : public ecrPhysX::PropService { public: typedef ecrPhysX::PropService::SceneData Scene; };   // the type is protected
+typedef efd::map<efd::utf8string, Unk_PropServiceNames::Scene*> Unk_SceneDataMap;
+template <>
+template <>
+__forceinline Unk_SceneDataMap::_Nodeptr Unk_SceneDataMap::_Mybase::_Lbound<efd::utf8string>(const efd::utf8string& kKey) const
+{
+    _Nodeptr pWhere = this->_Get_data()._Myhead;
+    _Nodeptr pNode = pWhere->_Parent;
+    while (!pNode->_Isnil) {
+        if (this->_Compare(this->_Key(pNode), kKey)) {
+            pNode = pNode->_Right;
+        } else {
+            pWhere = pNode;
+            pNode = pNode->_Left;
+        }
+    }
+    return pWhere;
+}
+#endif  // MS2_GMS2
+
 
 // Header statics, in the original initialization order. These are private
 // constants and a condition table, with no registration into exe registries.
@@ -128,7 +152,17 @@ public:
     class Unk_PCBaseBody* GetPhysicsBody();
 };
 class GameObject;
+#ifndef MS2_GMS2
 namespace efd { template <> PCBase* DynamicCast<PCBase, GameObject>(GameObject* Source); }
+#else   // MS2_GMS2
+template <> inline PCBase* efd::DynamicCast<PCBase, GameObject>(GameObject* Source)      // expanded in the caller; class 0x6200013
+{
+    void* p = 0;
+    if (Source != 0 && (*(bool (***)(const void*, unsigned, void**))Source)[5](Source, 0x6200013, &p))      // TypeCast(ClassID, void**), slot 5
+        return (PCBase*)p;
+    return 0;
+}
+#endif  // !MS2_GMS2
 class GameObjectController   // C3: member view for the former free stand-ins
 {
 public:

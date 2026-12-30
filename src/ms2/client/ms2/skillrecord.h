@@ -62,8 +62,13 @@ public:
 #else   // MS2_GMS2
     CString GetArrowEffect();                                // 0x140c356c0 the arrow effect of the attack
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     unsigned GetSkillId();                               // the skill id
     unsigned short FUN_141758fe0();                         // the skill level
+#else   // MS2_GMS2
+    unsigned GetSkillId() { return m_nSkillId; }            // the skill id
+    unsigned short FUN_141758fe0() { return m_nSkillLevel; }    // the skill level
+#endif  // !MS2_GMS2
     int GetStartTick();                                    // the start tick
     void FUN_1417591b0();                                   // hands the record to the attack state of the own player
 
@@ -119,6 +124,7 @@ public:
         Vector3 ptDir, Vector3 ptRot);
     int Init(int nTick, __int64 nCastId, int nSkillId, unsigned short nLevel, int nMotion, Vector3 ptPos,
         Vector3 ptDir, Vector3 ptRot, bool b);
+    void Reset();                                           // no cast
 #endif  // MS2_GMS2
     SkillMotionData* GetMotionData();                       // the motion
 #ifndef MS2_GMS2

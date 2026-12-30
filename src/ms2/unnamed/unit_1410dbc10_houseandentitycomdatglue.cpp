@@ -88,7 +88,11 @@ Unk_CMISHouseMark* FindHouseMark()
     CUIService* pUI = TSingleton<CUIService>::GetInstance();
     if (pUI == 0)
         return 0;
+#ifndef MS2_GMS2
     MS2Ptr<UIObject> sp = pUI->FindObject((eUIClassID)FUN_14112e2a0());
+#else   // MS2_GMS2
+    MS2Ptr<UIObject> sp = pUI->FindObject((eUIClassID)0x4e89);   // the house mark dialog's id, expanded in place
+#endif  // !MS2_GMS2
     if (sp.IsNull())
         return 0;
     return reinterpret_cast<Unk_CMISHouseMark*>(dynamic_cast<UIHouseMark*>(sp.operator->()));

@@ -180,6 +180,14 @@
 // MS2-PIN: ??__Fs_condition2@@YAXXZ 0x142c9f6f0 ; unique
 // MS2-PINS-END tplpin
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\inventory.cpp"
+
+#ifdef MS2_GMS2
+#include <afx.h>
+#include <atlcoll.h>
+// MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<CStringW>::RelocateElements
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CStringW>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CStringW>::Add/1
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "inventory.h"
 #include <algorithm>
@@ -192,8 +200,19 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/unk_1402a9d70.h"
+#endif  // MS2_GMS2
+
 // First group precedes the common header's statics in the original object.
 static CStringW s_useBindEquipItem = L"useBindEquipItem";
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 static CString s_chartSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/client/ms2/usercommandcli.h"
@@ -402,7 +421,11 @@ MS2Ptr<CMsgBoxData> CreateMessageBox(int, CStringW, void*, CStringW);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData>);
 class Unk_InventoryBinding { public: int FUN_140635100(); int FUN_140635120(); };
 int FUN_141420a70(class CItem*, class AvatarPC*);   // C3: was FUN_141420a70
+#ifndef MS2_GMS2
 bool FUN_1406344b0(Unk_Inventory::ItemPtr, const __int64*, ItemUtilTransfer::TOutBindingParam*);
+#else   // MS2_GMS2
+bool FUN_1406344b0(Unk_Inventory::ItemPtr, const __int64&, ItemUtilTransfer::TOutBindingParam*);
+#endif  // !MS2_GMS2
 class Unk_InventoryEnchant : public CItemSocket { };
 struct Unk_InventoryAccount {
     unsigned char prefix[0xa9c /*GMS2 0x1404*/]; bool flag;
@@ -419,7 +442,7 @@ class CBlockManager;
 class UIItemEventDispatcher;
 
 // @0x140a5c650
-bool FUN_140a5c650(Unk_Inventory::ItemPtr first, Unk_Inventory::ItemPtr second) {
+bool /*GMS2 inline bool*/ FUN_140a5c650(Unk_Inventory::ItemPtr first, Unk_Inventory::ItemPtr second) {
     if (!first || !second) return false;
     if (first->FUN_140525c60() == 0) return false;
     if (second->FUN_140525c60() == 0) return true;
@@ -547,11 +570,25 @@ bool Unk_Inventory::IsExtraSlotsMaxed(unsigned category) {
     return false;
 }
 MS2_REPLACE_METHOD(0x140a5cdc0, Unk_Inventory, IsExtraSlotsMaxed, 99, 0xEFF4AAF4);
+
+#ifdef MS2_GMS2
+// IsExtraSlotsMaxed, expanded in the list of the full tabs.
+static __forceinline bool IsExtraSlotsMaxedHere(const int* extraSlots, unsigned category) {
+    int maximum = FUN_140a66750(category);
+    for (int i = 0; i < 17; ++i)
+        if (extraSlots[i] == maximum && (int)category == i) return true;
+    return false;
+}
+#endif  // MS2_GMS2
 // @0x140a5ce30
 int Unk_Inventory::FUN_140a5ce30(CStringW& names) {
     unsigned count = 0;
     for (size_t i = 0; i < 15 /*GMS2 17*/; ++i) {
+#ifndef MS2_GMS2
         if (IsExtraSlotsMaxed((unsigned)i)) {
+#else   // MS2_GMS2
+        if (IsExtraSlotsMaxedHere(extraSlots, (unsigned)i)) {
+#endif  // !MS2_GMS2
             if (count++ > 0) names += L", ";
             names += TSingleton<CStringTable>::GetInstance()->GetInventoryTabName((int)i);
         }
@@ -1251,15 +1288,9 @@ int Unk_Inventory::FUN_140a61430(int category) {
     if (category < 0 || category >= 15 /*GMS2 17*/) return 0;
     if (Unk_LockGuard guard = lock) {} else {
         unsigned count = (unsigned)slots[category].GetCount();
-#ifndef MS2_GMS2
-        unsigned half = count >> 1;
+        unsigned /*GMS2 int*/ half = count >> 1;
         int last = count - 1;
         for (int i = 0; i < (int)half; ++i) {
-#else   // MS2_GMS2
-        ptrdiff_t half = (size_t)count >> 1;
-        ptrdiff_t last = (ptrdiff_t)(int)count - 1;
-        for (ptrdiff_t i = 0; i < half; ++i) {
-#endif  // !MS2_GMS2
             ItemPtr item = slots[category][last - i];
             if (item == nullptr) return 1;
             item = slots[category][i];
@@ -1379,16 +1410,18 @@ __forceinline void Unk_InvNotice(int nStringId, const T1& arg)
     const typename fmt::internal::ArgArray<1>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(arg)};
     FUN_141275460(nStringId, 1, 1, fmt::ArgList(fmt::internal::make_type(arg), values));
 }
+inline bool Unk_InSurvivalField() { return WorldService::GetInstance()->GetFieldData()->IsSurvivalField(); }
 // In a survival field the equipment, summon, gem and badge tabs are closed for all items without the tag.
+// @gms 0x140333820 ?FUN_140a661e0@Unk_Inventory@@QEAAHPEAVCItem@@@Z
 int Unk_Inventory::FUN_140a661e0(CItem* item) {
-    if (WorldService::GetInstance()->GetFieldData()->IsSurvivalField()) {
-        if (item->HasStringTag(0x7e) != true) {
-            unsigned tab = g_143ab2a90.FUN_140a617f0(ItemPtr(item));
-            switch (tab) {
-            case 0: case 2: case 7: case 11:
-                Unk_InvNotice(0x72, TSingleton<CStringTable>::GetInstance()->GetInventoryTabName((int)tab));
-                return 0;
-            }
+    if (!Unk_InSurvivalField())
+        return 1;
+    if (item->HasStringTag(0x7e) != true) {
+        unsigned tab = g_143ab2a90.FUN_140a617f0(ItemPtr(item));
+        switch (tab) {
+        case 0: case 2: case 7: case 11:
+            Unk_InvNotice(0x72, TSingleton<CStringTable>::GetInstance()->GetInventoryTabName((int)tab));
+            return 0;
         }
     }
     return 1;
@@ -1970,8 +2003,12 @@ int Unk_Inventory::FUN_140a66200(CItem* item, int* reason, CStringW& name) {
     if (binding == nullptr) return 0;
     CStringW unused;
     ItemUtilTransfer::TOutBindingParam output;
+#ifndef MS2_GMS2
     __int64 character = player->FUN_141656a80();
     if (FUN_1406344b0(ItemPtr(item), &character, &output)) return 1;
+#else   // MS2_GMS2
+    if (FUN_1406344b0(ItemPtr(item), player->FUN_141656a80(), &output)) return 1;
+#endif  // !MS2_GMS2
     name = output.name;
     bool allowed = ((struct Unk_InventoryAccount*)GetGameRule())->FUN_140a6a0d0() && item->HasSkin() != 0;
     bool enchanted = ((Unk_InventoryEnchant*)item->GetSocket())->HasAnyGem();

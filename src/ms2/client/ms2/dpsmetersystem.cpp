@@ -1145,7 +1145,7 @@ void CDPSMeterSystem::OnDotDamage(MS2Ptr<CDotDamageRecord> spRecord)
     float fRate = 0.0f;
     if (!bTarget)
     {
-        fRate = spBuff->GetLevelData()->m_dotDamage.m_fRate;
+        fRate = spBuff->GetLevelData()->m_dotDamage /*GMS2 m_prop.m_dotDamage*/.m_fRate;
         fRate = fRate + fRate * ((class PC*)(class PCBase*)(pMe))->FUN_1416628b0(5, spBuff->GetId());
         m_spRecord->m_attack.m_dRate += fRate;
     }
@@ -1153,7 +1153,7 @@ void CDPSMeterSystem::OnDotDamage(MS2Ptr<CDotDamageRecord> spRecord)
     int nGrade = spRecord->GetFirstType();
     unsigned short nLevel = spBuff->GetLevelData()->GetLevel();
     unsigned nEffectId = spBuff->GetLevelData()->GetID();
-    AddDamage(bTarget, nAttackerId, spRecord->m_nCasterId, 1, spBuff->GetLevelData()->m_dotDamage.m_eElement,
+    AddDamage(bTarget, nAttackerId, spRecord->m_nCasterId, 1, spBuff->GetLevelData()->m_dotDamage /*GMS2 m_prop.m_dotDamage*/.m_eElement,
         (unsigned)spRecord->m_nEffectLevel, nEffectId, nLevel, nGrade, nDamage, fRate);
     } while (0);
 }

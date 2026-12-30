@@ -74,10 +74,6 @@
 // The exe's memcpy_s copy calls memset/memcpy (no /Oi expansion): the pragma must precede its inline definition.
 #include <vcruntime_string.h>
 #pragma function(memcpy, memset)
-
-#ifdef MS2_GMS2
-#define MS2_GMS2_EXPAND_CameraSetting
-#endif  // MS2_GMS2
 #define NOMINMAX
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/client/ms2/entityworldmanager.h"
@@ -323,6 +319,13 @@ EE_IMPLEMENT_CONCRETE_CLASS_INFO(Camera);
 static egf::EntityID s_invalidEntity(0ull);
 // @0x1400c6590
 static CLockCriticalSection s_testValueLock;
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+// MS2_GMS2_LIB noinline ATL::CRBMap<CString, CString>::~CRBMap
+#endif  // MS2_GMS2
 // @0x1400c65c0
 static ATL::CRBMap<CString, CString> s_testValues(10);
 #define MS2_STATICS_A_BEFORE_CONDITION "ms2/client/ms2/camera_statics.h"
@@ -389,6 +392,42 @@ Camera::~Camera()
 }
 
 // ---- Unk_CameraSetting ----
+
+#ifdef MS2_GMS2
+// @gms 0x1405b2600
+Unk_CameraSetting::Unk_CameraSetting()
+{
+    m_c = g_143b01a60;
+    m_18 = g_143b01a60;
+    m_0 = 0.0f;
+    m_4 = 250.0f;
+    m_8 = 18000.0f;
+    m_24 = false;
+}
+
+// @gms 0x1405b2670
+Unk_CameraSetting::Unk_CameraSetting(const Unk_CameraSetting& o)
+{
+    m_0 = o.m_0;
+    m_4 = o.m_4;
+    m_8 = o.m_8;
+    m_c = o.m_c;
+    m_18 = o.m_18;
+    m_24 = o.m_24;
+}
+
+// @gms 0x1405b26c0
+Unk_CameraSetting& Unk_CameraSetting::operator=(const Unk_CameraSetting& o)
+{
+    m_0 = o.m_0;
+    m_4 = o.m_4;
+    m_8 = o.m_8;
+    m_c = o.m_c;
+    m_18 = o.m_18;
+    m_24 = o.m_24;
+    return *this;
+}
+#endif  // MS2_GMS2
 
 // @0x140ae7e80
 Unk_CameraSetting Unk_CameraSetting::Scaled(float f) const
@@ -573,7 +612,7 @@ __declspec(noinline)
 #endif  // MS2_GMS2
 // @0x140ae8aa0
 Unk_CameraSetup::Unk_CameraSetup()
-    : m_28 /*GMS2 m_setting(Unk_CameraSetting::kInPlace), m_28*/(0), m_2c(0), m_30(0), m_34(0), m_38(0), m_3c(0), m_40(0, 0, 0), m_4c(0, 0, 0), m_58(false), m_59(true),
+    : m_28(0), m_2c(0), m_30(0), m_34(0), m_38(0), m_3c(0), m_40(0, 0, 0), m_4c(0, 0, 0), m_58(false), m_59(true),
       m_5c(1), m_60(1), m_64(0), m_68(0), m_6c(0)
 {
 }
@@ -779,12 +818,15 @@ bool CVibrateCameraEffect::vfunc_1(double fTime, Vector3& ptLook, Vector3& ptUp)
 
 // ---- CameraMgr ----
 
+#ifndef MS2_GMS2
 // @0x140af5dd0
 TSingleton<CameraMgr>::TSingleton()
 {
     s_instance = (CameraMgr*)this;
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x140af6760
 Unk_CameraEffectState::Unk_CameraEffectState() : m_spScene(0), m_spCameraNode(0), m_spFOV(0)
 {
@@ -798,6 +840,7 @@ Unk_CameraEffectState::Unk_CameraEffectState() : m_spScene(0), m_spCameraNode(0)
     m_spFOV = 0;
     m_fFOV = 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x140ae9b10
 CameraMgr::CameraMgr()
@@ -2478,14 +2521,8 @@ void CameraMgr::FUN_140af1f70()
                     NiTransform kEffect = m_effect.m_pCamera->GetWorldTransform();
                     NiTransform kAxis;
                     kAxis.m_Rotate.MakeYRotation(1.5707964f);
-#ifndef MS2_GMS2
                     NiMatrix3 kRot(kAxis.m_Rotate * kEffect.m_Rotate);
                     kEffect.m_Rotate = kRot;
-#else   // MS2_GMS2
-                    Unk_NiMatrix3 kRot(reinterpret_cast<const Unk_EfdMatrix3&>(kAxis.m_Rotate).FUN_140a33480(
-                        reinterpret_cast<const Unk_EfdMatrix3&>(kEffect.m_Rotate)));
-                    reinterpret_cast<Unk_NiMatrix3&>(kEffect.m_Rotate) = kRot;
-#endif  // !MS2_GMS2
                     float fX = kEffect.m_Translate.x;
                     kEffect.m_Translate.x = -kEffect.m_Translate.z;
                     kEffect.m_Translate.z = fX;
@@ -2557,7 +2594,11 @@ void CameraMgr::FUN_140aefb20(const Unk_CameraPathRow* pRow)
             NiTimeController* pTime = m_effect.m_spCameraNode->GetControllers();
             while (pTime)
             {
+#ifndef MS2_GMS2
                 if (pTime->GetEndKeyTime() > m_effect.m_fMaxTime)
+#else   // MS2_GMS2
+                if (m_effect.m_fMaxTime < pTime->GetEndKeyTime())
+#endif  // !MS2_GMS2
                     m_effect.m_fMaxTime = pTime->GetEndKeyTime();
                 pTime = pTime->GetNext();
             }

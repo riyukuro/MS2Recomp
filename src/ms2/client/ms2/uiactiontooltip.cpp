@@ -27,9 +27,11 @@
 
 // ---- unit-local placeholders (unrecovered helpers; promote to src/ms2/placeholder/ when shared) ----
 
+#ifndef MS2_GMS2
 // This assignment COMDAT belongs to the earlier unit at 0x140ba7780.
 template <> template <>
 MS2Ptr<AScript>& MS2Ptr<AScript>::operator=<ASGameEntity>(const MS2Ptr<ASGameEntity>&);
+#endif  // !MS2_GMS2
 
 MS2Ptr<ASGameEntity> CreateGameEntity(int n, const Scaleform::GFx::Value& v);    // new ASGameEntity(v, n)
 
@@ -73,6 +75,7 @@ namespace Client { class Constants; } template<class T> class TSingleton; templa
 #endif  // !MS2_GMS2
 
 // The target point accessors (a "valid" flag then the point, see Unk_AkoTarget).
+#ifndef MS2_GMS2
 bool Unk_GcVec3HasValue(struct Unk_GcOptVec3 const*);   // C3: was FUN_1413b58d0
 bool Unk_GcVec3IsNull(struct Unk_GcOptVec3 const*);   // C3: was FUN_1413b5870
 struct Unk_GcOptVec3   // C3: member view for the former free stand-ins
@@ -81,8 +84,23 @@ public:
     Vector3& GetValue();
     const Vector3& GetValue() const;
 };
+#else   // MS2_GMS2
+struct Unk_GcOptVec3
+{
+public:
+    Vector3& GetValue() { return reinterpret_cast<Vector3&>(m_x); }
+    const Vector3& GetValue() const { return reinterpret_cast<const Vector3&>(m_x); }
+    bool m_bSet; float m_x; float m_y; float m_z;
+};
+inline bool Unk_GcVec3HasValue(const Unk_GcOptVec3* p) { return p->m_bSet; }
+inline bool Unk_GcVec3IsNull(const Unk_GcOptVec3* p) { return p->m_bSet == false; }
+#endif  // !MS2_GMS2
 void WorldToScreen(Vector3 ptWorld, efd::Point2* pScreen);        // project a world point to the screen
+#ifndef MS2_GMS2
 template <class T> T ClampProxyValue(const T& x, T lo, T hi);   // C3: userproxy.cpp
+#else   // MS2_GMS2
+template <class T> inline T ClampProxyValue(const T& x, T lo, T hi) { return x < lo ? lo : (x > hi ? hi : x); }
+#endif  // !MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -136,12 +154,24 @@ void UIActionTooltip::vfunc_3()
 // @0x1418b16f0
 void UIActionTooltip::FUN_1418b16f0()
 {
+#ifndef MS2_GMS2
     if (FUN_1418b23a0() == 0x1e || operator==(FUN_1418b1a20(), L""))
         HideAction();
     else if (FUN_1418b2140() != 0)
         HideAction();
     else
         FUN_1418b1ab0();
+#else   // MS2_GMS2
+    if (FUN_1418b23a0() == 0x1e || operator==(FUN_1418b1a20(), L"")) {
+        HideAction();
+        return;
+    }
+    if (FUN_1418b2140() != 0) {
+        HideAction();
+        return;
+    }
+    FUN_1418b1ab0();
+#endif  // !MS2_GMS2
 }
 
 // @0x1418b17d0

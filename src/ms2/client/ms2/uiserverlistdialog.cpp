@@ -178,7 +178,7 @@ void* GetMachineIDManager();   // C3: was GetMachineIDManager
 int GetLanguage();
 int GetRegion();                                            // the language / region id
 CString GetRegionCode(int nRegion);
-CString FUN_140652030 /*GMS2 FUN_1406522f0*/(int n);
+CString FUN_140652030(int n);
 void FUN_140710590(COutPacket& packet);                         // send the packet
 
 // The reply of the enter-game packet (opcode 10); defined in networkservice.cpp (ctor 0x141540de0, dtor 0x141541170).
@@ -546,6 +546,13 @@ void UIServerListDialog::FUN_141ad2560(int nChannel)
     ConnectToServer();
 }
 
+
+#ifdef MS2_GMS2
+__declspec(noinline) inline POSITION FirstChannel(const ATL::CRBMap<int, MS2Ptr<CMultiServerChannel> >& channels)
+{
+    return channels.GetHeadPosition();
+}
+#endif  // MS2_GMS2
 // @0x141ad25a0
 #ifndef MS2_GMS2
 void UIServerListDialog::OnSelectServer(CStringW strServer)
@@ -610,21 +617,26 @@ __declspec(noinline) void UIServerListDialog::OnSelectServer(CStringW strServer)
             m_nServerId = std::max<int>(pServer->m_nId, nOne);
             float fLimit = 1.0f;
             ATL::CRBMap<int, MS2Ptr<CMultiServerChannel> >::CPair* pChannel = pServer->m_channels.Lookup(m_nChannel);
+            int bFound = 0;
             if (pChannel != 0) {
                 CMultiServerChannel* pCh = pChannel->m_value.get();
                 if (pCh != 0 && pCh->HasLowerLoad(fLimit) != 0) {
                     m_nChannel = pCh->m_nId;
-                    return;
+                    bFound = 1;
                 }
             }
-            for (POSITION pos = pServer->m_channels.GetHeadPosition(); pos != 0; pServer->m_channels.GetNext(pos)) {
+            if (bFound == 0) {
+            for (POSITION pos = FirstChannel(pServer->m_channels); pos != 0; pServer->m_channels.GetNext(pos)) {
                 CMultiServerChannel* pCh = pServer->m_channels.GetValueAt(pos).get();
                 if (pCh != 0 && pCh->HasLowerLoad(fLimit) != 0) {
                     m_nChannel = pCh->m_nId;
-                    return;
+                    bFound = 1;
+                    break;
                 }
             }
-            m_nChannel = 1;
+            }
+            if (bFound == 0)
+                m_nChannel = 1;
         }
     }
 }
@@ -647,7 +659,7 @@ void UIServerListDialog::SendLoginRequest(void* pPacket)
         reinterpret_cast<Unk_MachineId*>(&request.m_machineId)->Assign(reinterpret_cast<const Unk_MachineId*>(reinterpret_cast<CMachineIDManager*>(GetMachineIDManager())->GetID()));
         request.m_n2c = reinterpret_cast<CMachineIDManager*>(GetMachineIDManager())->GetValue();
         request.m_n30 = DAT_143ab2858;
-        request.m_strRegion = FUN_140652030 /*GMS2 FUN_1406522f0*/(GetLanguage());
+        request.m_strRegion = FUN_140652030(GetLanguage());
 #ifndef MS2_GMS2
         if (reinterpret_cast<Unk_SlOptions*>(TSingleton<CGameOption>::GetInstance()->FUN_140cfd260())->m_bLocaledName == 1)
             request.m_strId = DAT_143ab29d8 + GetRegionCode(GetRegion());

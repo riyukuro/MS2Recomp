@@ -178,7 +178,11 @@ class Unk_CrashDumper
 public:
     typedef void (*Callback)(int nPhase, const char* pszDumpPath);
 
+#ifndef MS2_GMS2
     Unk_CrashDumper();
+#else   // MS2_GMS2
+    __forceinline Unk_CrashDumper();
+#endif  // !MS2_GMS2
     ~Unk_CrashDumper();
     LONG Write(EXCEPTION_POINTERS* pException);
     static LONG WINAPI Filter(EXCEPTION_POINTERS* pException);
@@ -191,6 +195,7 @@ private:
     HANDLE m_hFile;                                 // +0x138
     int m_bHandled;                                 // +0x140 EXCEPTION_EXECUTE_HANDLER instead of the previous filter's
     Callback m_pfnCallback;                         // +0x148 0 before / 1 after the dump
+#ifndef MS2_GMS2
     void* m_150;                                    // +0x150 (+0x150..+0x188 cleared by the ctor, otherwise unused)
     void* m_158;
     void* m_160;
@@ -199,6 +204,16 @@ private:
     void* m_178;
     void* m_180;
     void* m_188;
+#else   // MS2_GMS2
+    efd::UInt64 m_150;
+    efd::UInt64 m_158;
+    efd::UInt64 m_160;
+    efd::UInt64 m_168;
+    efd::UInt64 m_170;
+    efd::UInt64 m_178;
+    efd::UInt64 m_180;
+    efd::UInt64 m_188;
+#endif  // !MS2_GMS2
 };
 
 static Unk_CrashDumper s_crashDumper;

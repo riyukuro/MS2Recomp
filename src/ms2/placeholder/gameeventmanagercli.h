@@ -23,6 +23,10 @@ public:
     void Dispatch(CInPacket& packet);                       // 0x140ceab50
     void Clear();                                           // 0x140ceac00
     MS2Ptr<GameEvent> Find(int nId);                        // 0x140ceacd0
+
+#ifdef MS2_GMS2
+    MS2Ptr<GameEvent> FindHere(int nId);
+#endif  // MS2_GMS2
     bool IsEnabled(CStringW strName);                       // 0x140cead80 an event of that name is running
     void Packet0(CInPacket& packet);                        // 0x140ceae40 the full list
     void Packet1(CInPacket& packet);                        // 0x140ceaff0 added events

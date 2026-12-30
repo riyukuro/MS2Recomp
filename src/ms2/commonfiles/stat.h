@@ -27,7 +27,7 @@ MS2_CHECK_SIZE(StatDefinition, 0x28);
 // One stat of the stat table (0x78 bytes): the xml names of its item option columns, its name and three string ids.
 struct StatDefinition
 {
-    StatDefinition() : m_nId(0), m_strName(""), m_nValueTextId(0), m_nRateTextId(0), m_nCommonTextId(0) {}
+    StatDefinition();
     StatDefinition(int nId, CStringA strName, int nValueTextId, int nRateTextId, int nCommonTextId);
     int GetId() const { return m_nId; }
     const CStringA& GetName() const { return m_strName; }

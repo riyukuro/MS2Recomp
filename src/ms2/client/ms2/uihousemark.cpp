@@ -426,7 +426,7 @@ void UIHouseMarkEntity::UpdateAddress()
     CStringW strMap = CAddressTable::GetText(nMapId);
     CStringW strEmpty(L"");
     CStringW strItem;
-    CStringW strPrice;
+    CStringW strPrice; /*GMS2 {*/
     __int64 nPrice = 0;
     unsigned nItem = 0;
     FUN_1408a09d0(&nItem, &nPrice, nMapId, nGroup);
@@ -442,7 +442,7 @@ void UIHouseMarkEntity::UpdateAddress()
     {
         strPrice = FUN_1409404f0(nPrice);
         strItem = TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItem);
-    }
+    } /*GMS2 }*/
     CStringW strAddress = spService->FUN_1410c7ce0(nGroup, nBlock);
     m_clip->Invoke("setAddress", nState, strMap, strEmpty, strOwner, strPrice, strItem, strAddress);
 }

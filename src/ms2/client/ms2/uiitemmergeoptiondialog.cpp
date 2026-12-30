@@ -539,14 +539,8 @@ void UIItemMergeOptionDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const CSt
     UIObject::vfunc_45(pRetVal, strMethod, pArgs);
     if (_stricmp("isMergeable", strMethod) == 0)
     {
-#ifndef MS2_GMS2
         Scaleform::GFx::Value value(true);
         *pRetVal = value;
-#else   // MS2_GMS2
-        Scaleform::GFx::Value value;
-        value.SetBoolean(true);
-        *pRetVal = value;
-#endif  // !MS2_GMS2
     }
     else if (_stricmp("getTooltipByGUID", strMethod) == 0)
     {
@@ -1073,7 +1067,7 @@ void UIItemMergeOptionDialog::ShowMergePrice(MS2Ptr<CItem> spItem)
     }
     if (MS2Ptr<ASButton> spButton = GetChild<ASButton>("m_merge"))
     {
-        CStringW strMeso = FUN_14083cb20(FUN_1409404f0(nMeso));
+        CStringW strMeso = FUN_1409404f0(nMeso);
         CStringW strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_consume_meso"), strMeso);
         spButton->FUN_1422cdfb0(strText);
     }
@@ -1232,6 +1226,7 @@ void UIItemMergeOptionDialog::ShowMergeResult(MS2Ptr<CItem> spItem)
     SetPhase(6);
 }
 #else   // MS2_GMS2
+// @gms 0x140da5ef0 ?ShowMergeResult@UIItemMergeOptionDialog@@QEAAXV?$MS2Ptr@VCItem@@@@@Z
 void UIItemMergeOptionDialog::ShowMergeResult(MS2Ptr<CItem> spItem)
 {
     reinterpret_cast<CItemStatus*>(spItem->GetStatus())->GetStatValue(0x1b, 0, 0);
@@ -1250,27 +1245,29 @@ void UIItemMergeOptionDialog::ShowMergeResult(MS2Ptr<CItem> spItem)
         {
             int nStat = stats.GetKeyAt(pos);
             MS2Ptr<StatOption> spOption(stats.GetValueAt(pos));
-            if (spOption && spOption->IsSet())
-            {
-                int nStep = (int)nGroup - 3;
-                CStringW strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_result"), nStep, FUN_140631600(nStat, spOption));
-                obj.SetWStringMember(NumberedName("option{0}", nGroup - 3), strText);
-            }
+            if (!spOption)
+                continue;
+            if (!spOption->IsSet())
+                continue;
+            int nStep = (int)nGroup - 3;
+            CStringW strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_result"), nStep, FUN_140631600(nStat, spOption));
+            obj.SetWStringMember(NumberedName("option{0}", nGroup - 3), strText);
         }
         for (POSITION pos = specials.GetStartPosition(); pos != 0; specials.GetNext(pos))
         {
             int nSpecial = specials.GetKeyAt(pos);
             MS2Ptr<SpecialOption> spOption(specials.GetValueAt(pos));
-            if (spOption && spOption->IsSet())
-            {
-                int nStep = (int)nGroup - 3;
-                CStringW strText;
-                if (IsSkillLevelUpTier(nSpecial) != 0)
-                    strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_result"), nStep, GetSATypeName(nSpecial));
-                else
-                    strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_result"), nStep, FUN_140631830(nSpecial, spOption, 0));
-                obj.SetWStringMember(NumberedName("option{0}", nGroup - 3), strText);
-            }
+            if (!spOption)
+                continue;
+            if (!spOption->IsSet())
+                continue;
+            int nStep = (int)nGroup - 3;
+            CStringW strText;
+            if (IsSkillLevelUpTier(nSpecial) != 0)
+                strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_result"), nStep, GetSATypeName(nSpecial));
+            else
+                strText = FUN_14028dfa0(CStringW(L"s_item_merge_option_result"), nStep, FUN_140631830(nSpecial, spOption, 0));
+            obj.SetWStringMember(NumberedName("option{0}", nGroup - 3), strText);
         }
     }
     if (m_30.get() != 0)
@@ -1571,8 +1568,7 @@ static int FUN_1419d2eb0(MS2Ptr<CItem> spItem)
 #ifndef MS2_GMS2
     nResult |= nMerged << 3;
 #else   // MS2_GMS2
-    if ((int)nMerged > 0)                                   // the last merge step, only its sign counts
-        nResult |= 8;
+    nResult |= (int)nMerged > 0 ? 8 : 0;                    // the last merge step, only its sign counts
 #endif  // !MS2_GMS2
     nResult |= nRank;
     return nResult;
@@ -1598,7 +1594,7 @@ static CItemMergeOptionProxy* NewMergeOptionProxy(void* pUnused)
 
 // The sort functor of the option preview.
 // @0x1419d7300
-bool UIItemMergeOptionDialog::OptionLess::operator()(const std::pair<Unk_StatType, Unk_SocketSpecialStat>& left, const std::pair<Unk_StatType, Unk_SocketSpecialStat>& right)
+bool /*GMS2 inline bool*/ UIItemMergeOptionDialog::OptionLess::operator()(const std::pair<Unk_StatType, Unk_SocketSpecialStat>& left, const std::pair<Unk_StatType, Unk_SocketSpecialStat>& right)
 {
     int nLeft = 0x7fffffff;
     int nRight = 0x7fffffff;

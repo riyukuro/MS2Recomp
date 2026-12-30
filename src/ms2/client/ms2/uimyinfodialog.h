@@ -50,7 +50,9 @@ public:
     virtual int vfunc_65();                                     // 65 0x141a58310
     virtual void vfunc_67();                                    // 67 0x141a58630
     virtual void vfunc_84();                                    // 84 0x141a5ae40
+#ifndef MS2_GMS2
     virtual void vfunc_87();                                    // 87 0x141a5d060
+#endif  // !MS2_GMS2
     virtual void vfunc_90(int nTab);                            // 90 0x141a5b3b0
     virtual void vfunc_91(int n);                               // 91 0x141a5af10 one more point on a stat
     virtual void vfunc_92();                                    // 92 0x141a5b2c0
@@ -65,7 +67,7 @@ public:
     virtual int vfunc_il1();                                    //  1 0x141a58270
     virtual void vfunc_21(void* p);                             // 21 0x141a59bd0
     virtual void vfunc_22(void* p);                             // 22 0x141a59cf0
-    virtual void vfunc_il23(void* p);                           // 23 0x141a59d80
+    virtual void vfunc_il23(void* p /*GMS2 p, const CString& strSlot*/);                           // 23 0x141a59d80
     virtual void vfunc_30(void* p);                             // 30 0x141a59fa0
     virtual void vfunc_31(void* p);                             // 31 0x141a5a090
     virtual void vfunc_32(void* p, int a, int b);               // 32 0x141a5a190

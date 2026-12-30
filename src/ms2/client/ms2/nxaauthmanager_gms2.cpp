@@ -8,7 +8,7 @@
 #include "ms2/client/ms2/rawstring.h"
 #include "ms2/ms2recover.h"
 
-extern "C" __declspec(dllimport) bool nxapi_init(const char* pszProduct);
+extern "C" __declspec(dllimport) int nxapi_init(const char* pszProduct);
 extern "C" __declspec(dllimport) INxApi* nxapi_get_api();
 extern "C" __declspec(dllimport) void nxapi_shutdown();
 
@@ -21,8 +21,11 @@ static const char NXA_PRODUCT_ID[] = "";
 namespace NxAAuth
 {
 // @gms 0x1406a6c10 ??0NxAAuthManager@NxAAuth@@QEAA@XZ
-NxAAuthManager::NxAAuthManager() : m_pApi(0), m_nStarted(0)
+NxAAuthManager::NxAAuthManager()
 {
+    m_pApi = 0;
+    m_strTicket.Empty();
+    m_nStarted = 0;
 }
 
 // @gms 0x1406a6c70 ??1NxAAuthManager@NxAAuth@@UEAA@XZ

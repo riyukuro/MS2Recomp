@@ -24,8 +24,9 @@ single tools want `. gms2/fullexe/genv.sh` first:
 | stand-ins for the launcher's, Steam's and Discord's libraries | `standin.py`, sources in standin/ |
 | order of the static initialisers; `--before` writes the rules of `data/fullexe-gms2/before.tsv` for `link.py --before` | `initorder.py` |
 | stubs that a start point reaches (static initialisers, or a function by name) | `stubreach.py init`, `stubreach.py NAME` |
-| our code against the image | `engsame.py` (engine, libraries), `reftargets.py` (what a name of ours is in the image) |
+| our code against the image | `engcount.py`, then `engplace.py` (every function of the image against every object of the link; which object it comes from), `reftargets.py` (what a name of ours is in the image) |
 | our functions against the image's by what they do | `gms2/tools/emucmp.py` (runs both in an emulator), `swapcheck.py` (fields that get another value) |
+| our vtables against the image's, length and every slot: run it after each link, with the list of names without a definition | `gms2/tools/vtcheck.py EXE MAP -o OUT.tsv` |
 
 Tables a build reads and an original image makes, so that a build needs no image. Make them again when units change:
 
@@ -51,13 +52,42 @@ closed link: `stubs.py` prints them, and the exe writes the name to fullexe-trap
 
 - The engine is Gamebryo as on main, built as SHIPPING with `EE_DISABLE_LOGGING`. Of the 14,023 engine and
   library functions of the image main's RELEASE objs differ in 667, these in 298; 3,895 have no name to compare yet.
-- 143 objs of the original were compiled with /GL (its Rich header counts them; they fit the Foundation libraries: efd,
-  efdNetwork, efdPhysX, efdLogService). Calls are inlined across files there, so these cannot match one file at a time. The
-  exe does the same without it; /GL for these units is a late, optional step.
+- 143 objs of the original were compiled with /GL (its Rich header counts them): efd, efdPhysX, TinyXML, libpng, zlib and pcre. Calls are inlined across files there, so these cannot match one file at a time.
+  `build.py` compiles them with /GL too and makes their code in the last link (engine.md, "The Foundation libraries"). The exe does the same
+  without it: `--fast` leaves the step out, for daily work. It saves 143 compiles, about a minute of the link and 0.8 GB.
 - Same versions as on main: CRI, jpeg 6b, CEF 47.0.2526.80, Lua 5.1.4, Gamebryo 30.2.0.3, PathEngine, FMOD, expat, zlib 1.2.3.
   Different: libpng is 1.2.16, the copy in the engine source (main: 1.6.17); Scaleform's PNG reader was compiled with a 1.2.18 header.
+- Equal functions stay apart in the image, and unused ones are missing where they belong to the engine, to Scaleform or to a library: it was
+  linked with `/OPT:REF /OPT:NOICF`. The game itself was compiled without `/Gy`: all ordinary functions of a file are one section there, so
+  they stay, and 5,401 of them (of 40 bytes or more) have no reference at all in the image, of the engine's 18. Only inline functions and template
+  copies have sections of their own, and unused ones of those are gone. fmt and the CRI movie player were compiled like the game.
+  Our game objects have `/Gy`, for the comparison; `keep.py` therefore names the functions that have to stay (`link.py --keep`).
+  A link with `/OPT:NOREF` makes an exe of 67 MB instead of 46 and misleads `engcount.py`, which asks the map which functions exist.
 - DLLs only the global exe loads: discord-rpc (4 functions), steam_api64 (10), nexon_api_x64 (3), and the protection module.
   Ours gets plain stand-ins for the first three and does not load the fourth, see below.
+
+### Numbers of the link-time code, after a full count
+
+`gmatch.py` counts these functions from a table, because it does not link. After a full count, in this order (OUT is the folder of
+`build.py --out`, `X=OUT/link/MapleStory2`):
+
+| command | time, 3 or 4 jobs on a busy PC | disk |
+|---|---|---|
+| `python gms2/fullexe/build.py --only engine` | 4 minutes for the 143 units when the rest is up to date | 0.65 GB |
+| `python gms2/fullexe/build.py --only link` | 3 to 8 minutes, up to 12 GB of memory | 0.2 GB |
+| `python gms2/fullexe/ltcg.py compare $X.exe $X.map --save` | 1 to 2 minutes | none |
+| `python gms2/fullexe/engcount.py --order OUT/link/order.tsv` | 2 to 4 minutes | 0.3 GB |
+| `python gms2/fullexe/engplace.py --save` | 1 minute | none |
+| `python gms2/fullexe/ltcg.py compare $X.exe $X.map --save` once more | 1 to 2 minutes | none |
+| `python gms2/tools/gmatch.py --summary` | seconds | none |
+
+The third command writes `gms2/progress/ltcg.tsv` and the state `linked` into `engine.tsv`. `engcount.py` takes the functions that stand there under
+their own name as a witness for its call targets, and `engplace.py` writes `engine.tsv` anew: so `ltcg.py` runs before and after them. It never takes
+a name back that it put into `engine.tsv` itself. Both have a test with `--wrong N`: N targets are led to a wrong place in the memory, and none may
+count under the same name. The assembler unit of Crypto++ (`OUT/link/asm/x64dll.obj`, from the x64dll.asm of its release 5.6.2) is counted like
+the other library units, and so are the objects of the compiler's own libraries that the linker takes for the exe (start code, exception
+handling, `comsuppw`, `atls`, the data formats of DirectInput; the table `RUNTIME` in `engcount.py`): they come out of the .lib files. The first two are needed only when the summary says that linked rows are stale, which it does by itself
+when a source of the Foundation libraries or a switch of one of their units changed.
 
 ## Stand-ins
 
@@ -97,7 +127,7 @@ Not tried: PvP, change of channel, life skills other than fishing, the other sev
 ## Left
 
 1. The functions with another form, by the systems that use them.
-2. Optional: /GL for the Foundation units.
+2. The functions of the Foundation libraries that still differ in the linked exe (engine.md).
 
 Can stay as they are for long: Discord, Steam, checkout and web shop, ChromaSDK, the PC room check, survival mode, the tools' dialogs.
 

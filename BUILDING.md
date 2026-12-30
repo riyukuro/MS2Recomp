@@ -303,6 +303,9 @@ or, without CMake, `gms2/fullexe/build.py --sdk <Scaleform folder>`. It needs wh
 - both [engine trees](#engine-trees), made by hand: this preset's configure step does not make `gamebryo-v2525/`;
 - `fxc.exe` of the Windows SDK, which comes with it: the shader programs of the Scaleform library are compiled here.
 
+143 units of the engine are compiled twice, the second time with /GL: the original has them that way, and the last link makes their
+code. `build.py --fast` leaves that out; the exe does the same, only those functions have other code.
+
 `--check` says what is missing, and so does the configure step. The exe is `build/global/fullexe/link/MapleStory2.exe`,
 with its `.map`; the stand-in DLLs are in `dll/` beside it. The build has ten stages (`build.py --list`), each with a log in
 `build/global/fullexe/log/` and a CMake target `global-<stage>`:

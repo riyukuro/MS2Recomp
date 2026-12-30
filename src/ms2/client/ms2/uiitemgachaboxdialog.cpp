@@ -41,6 +41,10 @@ static CString s_strItemSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "
 #include "ms2/placeholder/mstime.h"
 #include "inventory.h"
 #include "iteminfoslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/itemslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2format.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
@@ -167,7 +171,7 @@ void UIItemGachaBoxDialog::vfunc_67()
 // @0x140c40240
 void UIItemGachaBoxDialog::OnLoadComplete()
 {
-    UIDialog::OnLoadComplete();
+    UIDialog::OnLoadComplete(); /*GMS2 {*/
     MS2Ptr<CItemData> data = FUN_14053f870(m_boxItemId);
     if (data == 0) {
         vfunc_67();
@@ -177,7 +181,7 @@ void UIItemGachaBoxDialog::OnLoadComplete()
     if (machine.get())
         machine->FUN_140bc71c0<ASMovieClip>("m_resultItem", m_resultItem);
     m_sndRolling = 0;
-    FUN_140c40ad0();
+    FUN_140c40ad0(); /*GMS2 }*/
 }
 
 // @0x140c403a0

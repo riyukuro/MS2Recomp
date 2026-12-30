@@ -212,3 +212,12 @@ gms2_g_143ae0748	?ms_pSingleton@?$SingletonClass@VGFxService@@@@2PEAVGFxService@
 gms2_g_143ae0788	?s_instance@?$TSingleton@VCNiStreamLoadThread@@@@2PEAVCNiStreamLoadThread@@EA	same KMS address, same address in the global image
 gms2_g_143afa648	?ms_pkRenderer@NiRenderer@@1PEAV1@EA	same KMS address, same address in the global image
 gms2_g_143d6ea00	?ms_pkD3D9@NiDX9Renderer@@1PEAUIDirect3D9@@EA	same KMS address, same address in the global image
+crimvply_clearFrameInfoMembers	?crimvply_clearFrameInfoMembers@@YAXPEAX@Z	the unit is built as C, the definition as C++
+criVdec_GetFramePointer	?criVdec_GetFramePointer@@YAPEAXPEAX0@Z	the unit is built as C, the definition as C++
+criVdec_ReleaseFramePointer	?criVdec_ReleaseFramePointer@@YAXPEAX0@Z	the unit is built as C, the definition as C++
+criAlphaDec_ReleaseAlphaFramePointer	?criAlphaDec_ReleaseAlphaFramePointer@@YAXPEA_KPEAX@Z	the unit is built as C, the definition as C++
+?SetMode@Ime42Bar@IME@GFx@Scaleform@@QEAAXI@Z	?FUN_1423ca560@IME@GFx@Scaleform@@YAXPEAVGFxIMEManagerWin32@123@I@Z	the unit names a method, the definition is a function with the object as first argument
+?SetVersion@Ime42Bar@IME@GFx@Scaleform@@QEAAXI@Z	?FUN_1423ca660@IME@GFx@Scaleform@@YAXPEAXI@Z	the unit names a method, the definition is a function with the object as first argument
+?UpdateLayout@Ime42Owner@IME@GFx@Scaleform@@QEAAXXZ	?FUN_1423cb660@IME@GFx@Scaleform@@YAXPEAX@Z	the unit names a method, the definition is a function with the object as first argument
+?SetLayoutText@Ime42Owner@IME@GFx@Scaleform@@QEAAXVString@4@@Z	?FUN_1423ccdc0@IME@GFx@Scaleform@@YAXPEA_KVString@3@@Z	the unit names a method, the definition is a function with the object as first argument
+?PushBack@?$ArrayBase@U?$ArrayData@VString@Scaleform@@U?$AllocatorLH@VString@Scaleform@@$01@2@UArrayDefaultPolicy@2@@Scaleform@@@Scaleform@@QEAAXAEBVString@2@@Z	?PushBack@?$ArrayData@VString@Scaleform@@U?$AllocatorGH@VString@Scaleform@@$01@2@UArrayDefaultPolicy@2@@Scaleform@@QEAAXAEBVString@2@@Z	same address in the maps

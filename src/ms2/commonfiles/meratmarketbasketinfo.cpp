@@ -2931,7 +2931,11 @@ CMeratMarketPacket::ErrorPacket::ErrorPacket() : m_nKind(0), m_key(0, 0), m_n30(
 }
 
 // @0x1406a6ac0
+#ifndef MS2_GMS2
 CMeratMarketPacket::ErrorPacket::ErrorPacket(int nKind, int nError, const Unk_MeratProductKey& key, __int64 nValue)
+#else   // MS2_GMS2
+CMeratMarketPacket::ErrorPacket::ErrorPacket(int nKind, int nError, Unk_MeratProductKey key, __int64 nValue)
+#endif  // !MS2_GMS2
     : m_nKind(nKind), m_nError(nError), m_key(key.m_nPremiumId, key.m_nUgcId), m_n30(0), m_nValue(nValue)
 {
 }

@@ -23,6 +23,7 @@
 #include "ms2/placeholder/tptrvalue.h"
 #include "ms2/commonfiles/commonstringtable.h"
 #include "ms2/commonfiles/contentshutdown.h"
+#include "ms2/commonfiles/featuremanager.h"
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/ms2format.h"
@@ -117,6 +118,12 @@ int UISteamCashShopDialog::vfunc_73()
     return UIDialog::vfunc_73();
 }
 
+// @gms 0x1407cd060 ?vfunc_75@UISteamCashShopDialog@@UEAA_NXZ
+bool UISteamCashShopDialog::vfunc_75()
+{
+    return ((CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xd6);
+}
+
 // @gms 0x1407cd080 ?OnLoadComplete@UISteamCashShopDialog@@UEAAXXZ
 void UISteamCashShopDialog::OnLoadComplete()
 {
@@ -147,8 +154,7 @@ void UISteamCashShopDialog::vfunc_67()
 void UISteamCashShopDialog::vfunc_79(void* pPacket)
 {
     UIDialog::vfunc_79(pPacket);
-    CInPacket& rPacket = *(CInPacket*)pPacket;
-    if (rPacket.GetOpcode() == 0x73) {
+    if (((CInPacket*)pPacket)->GetOpcode() == 0x73) {
         MS2Ptr<CMsgBoxData> spOpen = FUN_14151f820();
         if (spOpen != 0 && spOpen == m_spBox) {
             FUN_14151f200();
@@ -159,10 +165,10 @@ void UISteamCashShopDialog::vfunc_79(void* pPacket)
             m_spBox = 0;
         }
     }
-    if (rPacket.GetOpcode() == 0xef) {
-        switch (rPacket.ReadUInt8()) {
+    if (((CInPacket*)pPacket)->GetOpcode() == 0xef) {
+        switch (((CInPacket*)pPacket)->ReadUInt8()) {
         case 9:
-            ReadProducts(rPacket);
+            ReadProducts(*(CInPacket*)pPacket);
             UpdateProducts();
             break;
         case 0xb:
@@ -171,8 +177,9 @@ void UISteamCashShopDialog::vfunc_79(void* pPacket)
                 if (spOpen != 0 && spOpen == m_spBox) {
                     FUN_14151f200();
                     m_spBox = 0;
+                    break;
                 }
-                else if (m_spBox != 0) {
+                if (m_spBox != 0) {
                     RemoveFromQueue(m_spBox);
                     m_spBox = 0;
                 }
@@ -190,28 +197,29 @@ int UISteamCashShopDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::
     if (FUN_1418fc760(szMethod, (void*)pArgs, nArgs, this) != 0)
         return 1;
     if (_stricmp("onBuyProduct", szMethod) == 0) {
-        if (GetSteamUtils() != NULL && GetSteamUtils()->IsOverlayEnabled()) {
-            ASData data;
-            if (data.SetArgsIfAny(pArgs, nArgs) != 0) {
-                unsigned nProductId = ParseUInt(data.FUN_1422b8d30());
-                if (m_products.count(nProductId) != 0) {
-                    COutPacket packet(0x97, 0);
-                    packet.WriteUInt8(10);
-                    packet.WriteInt64(m_nListId);
-                    packet.WriteInt32(nProductId);
-                    FUN_140710590(packet);
-                    m_spBox = new CMsgBoxData(0);
-                    m_spBox->SetMsg(GetStringCommonByKey(L"s_cashshop_steam_purchase_in_progress"));
-                    m_spBox->SetTimer(0x1e, 0, L"");
-                    FUN_140d73c60(m_spBox);
-                }
-            }
-        }
-        else {
+        if (GetSteamUtils() == NULL || !GetSteamUtils()->IsOverlayEnabled()) {
             MS2Ptr<CMsgBoxData> spBox(new CMsgBoxData(0));
             spBox->SetMsg(GetStringCommonByKey(L"s_cashshop_err_purchase_steam_overlay_disabled"));
             spBox->SetTimer(0x1e, 0, L"");
             FUN_140d73c60(spBox);
+        }
+        else {
+            ASData data;
+            if (data.SetArgsIfAny(pArgs, nArgs) == 0)
+                return 0;
+            unsigned nProductId = ParseUInt(data.FUN_1422b8d30());
+            if (m_products.count(nProductId) == 0)
+                return 0;
+            COutPacket packet(0x97, 0);
+            packet.WriteUInt8(10);
+            packet.WriteInt64(m_nListId);
+            packet.WriteInt32(nProductId);
+            FUN_140710590(packet);
+            m_spBox.AssignRaw(new CMsgBoxData(0));
+            m_spBox->SetMsg(GetStringCommonByKey(L"s_cashshop_steam_purchase_in_progress"));
+            m_spBox->SetTimer(0x1e, 0, L"");
+            FUN_140d73c60(m_spBox);
+            return 1;
         }
         return 1;
     }
@@ -256,16 +264,16 @@ void UISteamCashShopDialog::ReadProducts(CInPacket& rPacket)
     m_bNoCents = rPacket.ReadBool();
     m_products.clear();
     unsigned short nCount = rPacket.ReadInt16();
-    for (int i = 0; i < nCount; i++) {
+    for (size_t i = 0; i < nCount; i++) {
         MS2Ptr<Steam::CProduct> spProduct(new Steam::CProduct());
         spProduct->m_nId = rPacket.ReadInt32();
         spProduct->m_nOriginalPrice = (unsigned)rPacket.ReadInt32();
         spProduct->m_nSalePrice = (unsigned)rPacket.ReadInt32();
         spProduct->m_nSaleTag = rPacket.ReadUInt8();
         unsigned nItemId = rPacket.ReadInt32();
-        unsigned char nRank = rPacket.ReadUInt8();
+        int nRank = rPacket.ReadUInt8();
         unsigned nItems = rPacket.ReadInt32();
-        spProduct->m_spItem = new ItemEntity(nItemId, nRank, nItems, false, false, false, false);
+        spProduct->m_spItem.AssignRaw(new ItemEntity(nItemId, nRank, nItems, false, false, false, false));
         m_products.insert(std::make_pair(spProduct->m_nId, spProduct));
     }
 }
@@ -275,7 +283,7 @@ void UISteamCashShopDialog::UpdateProducts()
 {
     if (m_30 == NULL)
         return;
-    ASArray arr(2);
+    ASDataProvider arr(2);
     for (ProductMap::iterator it = m_products.begin(); it != m_products.end(); ++it) {
         MS2Ptr<Steam::CProduct>& spProduct = it->second;
         MS2Ptr<CItemData> spItem = FUN_14053f870(spProduct->m_spItem->m_itemId);
@@ -287,15 +295,15 @@ void UISteamCashShopDialog::UpdateProducts()
         obj.SetStringMember("iconPath", *spItem->property.GetSlotIcon());
         obj.PutInt("saleTag", spProduct->m_nSaleTag);
         obj.PutInt("tooltip", 1);
-        if (spProduct->m_nOriginalPrice > spProduct->m_nSalePrice)
-            obj.SetWStringMember("originalPrice", PriceText((unsigned)spProduct->m_nOriginalPrice, m_bNoCents));
-        else
+        if (spProduct->m_nOriginalPrice <= spProduct->m_nSalePrice)
             obj.FUN_1409c0e60("originalPrice", L"");
+        else
+            obj.SetWStringMember("originalPrice", PriceText((unsigned)spProduct->m_nOriginalPrice, m_bNoCents));
         obj.SetWStringMember("salePrice", PriceText((unsigned)spProduct->m_nSalePrice, m_bNoCents));
         obj.SetWStringMember("priceCurrency", m_strCurrency);
         arr.PushValue(obj.GetValue());
     }
-    m_30->Invoke("setProduct", arr);
+    m_30->Invoke("setProduct", static_cast<const ASArray&>(arr));
 }
 
 // @gms 0x1407ce4a0 ?BuildBanners@UISteamCashShopDialog@@QEAAXAEAV?$CAtlArray@V?$MS2Ptr@VUnk_CashBannerRecord@@@@V?$CElementTraits@V?$MS2Ptr@VUnk_CashBannerRecord@@@@@ATL@@@ATL@@@Z

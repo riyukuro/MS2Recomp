@@ -296,8 +296,17 @@ void StateWalk::vfunc_8(double fTime)
         m_n10 = 0x18;
         return;
     }
+#ifndef MS2_GMS2
     if (FUN_1417b9460())
         return;
+#else   // MS2_GMS2
+    MS2Ptr<CSkillRecord> spSkill = m_pOwner->vfunc_104(true, true, false);
+    if (spSkill != 0)
+    {
+        m_pOwner->vfunc_102(spSkill, 1);
+        return;
+    }
+#endif  // !MS2_GMS2
     if (pPC != 0 && (pBuff->IsActionKeyDown(0x30d41) || TSingleton<CMouseController>::GetInstance()->FUN_140ad2220() != 0))
     {
         if (reinterpret_cast<PC*>(pPC)->FUN_141659b80(1, 0xbadf0a13, 90.0f) != 0)
@@ -375,8 +384,12 @@ void StateWalk::vfunc_9(double fTime)
         vfunc_10(m_pOwner->vfunc_95(), kSpeed.m_z, kSpeed.m_y, 1.0f, 0);
         m_fSpeed1 = m_pOwner->vfunc_96();
         m_fSpeed2 = m_pOwner->vfunc_97();
+#ifndef MS2_GMS2
         efd::utf8string strAnim(m_pOwner->vfunc_123(nKey));
         m_pOwner->PlayAnimation(strAnim, m_pOwner->FUN_1416713c0(), bChanged, bForce);
+#else   // MS2_GMS2
+        m_pOwner->PlayAnimation(efd::utf8string(m_pOwner->vfunc_123(nKey)), m_pOwner->FUN_1416713c0(), bChanged, bForce);
+#endif  // !MS2_GMS2
     }
 }
 

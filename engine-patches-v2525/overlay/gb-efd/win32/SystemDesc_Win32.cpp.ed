@@ -25,7 +25,7 @@
 #include <bitset>
 #include <string>
 #include <vector>
-
+#if !defined(EE_CONFIG_SHIPPING)
 // MS2: std::string::assign(const char*) 0x1401d4770 (game /Od copy): the exe's InstructionSet_Internal ctor calls it
 // out of line for vendor_ = vendor and brand_ = brand (the linker kept the game's copy of the COMDAT)
 namespace std
@@ -35,7 +35,7 @@ template<> inline __declspec(noinline) string& string::assign(_In_z_ const char*
     return assign(_Ptr, _Convert_size<size_type>(traits_type::length(_Ptr)));
 }
 }
-
+#endif
 class InstructionSet
 {
     class InstructionSet_Internal;

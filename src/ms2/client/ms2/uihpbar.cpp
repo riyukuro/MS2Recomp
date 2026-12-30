@@ -552,10 +552,19 @@ void UITombStoneBar::Entity::UpdateGroggyTime()
     PC* pPc = dynamic_cast<PC*>(FUN_140f49330());
     if (pPc == 0 || pPc->FUN_140bac4d0() == 0)
         return;
+#ifndef MS2_GMS2
     if (MS2Ptr<CGroggyData> spData = GetGroggyData(nMapId))
     {
         if (MS2Ptr<CStateManager> spMgr = pPc->GetStateMgr())
         {
+#else   // MS2_GMS2
+    MS2Ptr<CGroggyData> spData = GetGroggyData(nMapId);
+    if (!spData)
+        return;
+    MS2Ptr<CStateManager> spMgr = pPc->GetStateMgr();
+    if (!spMgr)
+        return;
+#endif  // !MS2_GMS2
             StateGroggy* pState = (StateGroggy*)spMgr->FindState(0x42);
             if (pState != 0)
             {
@@ -571,13 +580,20 @@ void UITombStoneBar::Entity::UpdateGroggyTime()
                         nMax = nLeft;
                     if (nMax > 0)
                     {
+#ifndef MS2_GMS2
                         if (MS2Ptr<ASTextField> spText = m_38->FUN_1409b4620("m_remainTime"))
+#else   // MS2_GMS2
+                        MS2Ptr<ASTextField> spText = m_38->FUN_1409b4620("m_remainTime");
+                        if (spText)
+#endif  // !MS2_GMS2
                             spText->SetTextW(FUN_140719630(nMax));
                     }
                 }
             }
+#ifndef MS2_GMS2
         }
     }
+#endif  // !MS2_GMS2
 }
 #endif  // MS2_GMS2
 

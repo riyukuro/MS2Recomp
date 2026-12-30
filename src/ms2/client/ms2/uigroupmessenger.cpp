@@ -495,12 +495,24 @@ void UIGroupMessenger::OnLoadComplete()
     UIDialog::OnLoadComplete();
     TSingleton<UIUGCEventDispatcher>::GetInstance()->AddListener(this);
     RefreshWindow();
+#ifndef MS2_GMS2
     if (GetState()->m_pBrowser != 0)
     {
+#else   // MS2_GMS2
+    const bool bBrowser = GetState()->m_pBrowser != 0;
+    if (bBrowser)
+    {
+#endif  // !MS2_GMS2
         ATL::CAtlArray<TalkLog> logs;
         MS2Ptr<TalkLogList> spLog;
+#ifndef MS2_GMS2
         if (GetState()->m_pBrowser->m_logs.Lookup(m_nGroupId, spLog))
             logs.Copy(spLog->m_logs);
+#else   // MS2_GMS2
+        const bool bFound = GetState()->m_pBrowser->m_logs.Lookup(m_nGroupId, spLog);
+        if (bFound)
+            logs.Copy(spLog->m_logs);
+#endif  // !MS2_GMS2
         int nScrollPosition = m_nScrollPosition;
         for (unsigned int i = 0; i < logs.GetCount(); i++)
         {
@@ -700,7 +712,7 @@ int UIGroupMessenger::vfunc_28(const char* szMethod, const Scaleform::GFx::Value
     }
     else if (_stricmp("OnLeaveGroupMessenger", szMethod) == 0)
     {
-        if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, FormatStringId<CStringW>(0x81b, GetName()), static_cast<IMessageListener*>(this), s_strGroupExit))
+        if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, FormatStringId<CStringW>(0x81b, GetName /*GMS2 GetNameInline*/()), static_cast<IMessageListener*>(this), s_strGroupExit))
             FUN_140d73c60(spBox);
     }
     else if (_stricmp("OnBuildScrollingList", szMethod) == 0)
@@ -1357,7 +1369,11 @@ MS2_REPLACE_METHOD(0x14194D100, UIGroupMessenger, AppendInputText, 701, 0x77104F
 // @0x14194d3d0
 void UIGroupMessenger::AddMessageLine(int nKind, const CStringW& strName, const CStringW& strMsg, int bSystem)
 {
+#ifndef MS2_GMS2
     if (MS2Ptr<ASScrollingList> spOutput = reinterpret_cast<UIDailyMissionDialog*>(this)->GetScrollingList("m_textOutput"))
+#else   // MS2_GMS2
+    if (MS2Ptr<ASScrollingList> spOutput = GetChild<ASScrollingList>("m_textOutput"))
+#endif  // !MS2_GMS2
     {
         bool bVisibleBg = ShowsLineBackground(strMsg);
         CStringW strFrame = GetMessageFrameName(strName, bSystem);

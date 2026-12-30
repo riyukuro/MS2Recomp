@@ -235,7 +235,11 @@ CEntityVibrator::CEntityVibrator(Unk_Entity* pEntity, MS2Ptr<CSkillRecord> param
             efd::utf8string strKey;
             reinterpret_cast<egf::Entity*>(pEntity)->GetPropertyValue(0x82e054a5, strKey);
             CString strFound;
-            bool bFound = reinterpret_cast<Unk_VibZone*>(params.operator->()->GetMotionData())->m_pMap->Lookup(CString(strKey.c_str()), strFound);
+            bool bFound;
+            {
+                CString strLookup(strKey.c_str());
+                bFound = reinterpret_cast<Unk_VibZone*>(params.operator->()->GetMotionData())->m_pMap->Lookup(strLookup, strFound);
+            }
 #endif  // !MS2_GMS2
             if (bFound) {
                 Unk_VibXform xf2;

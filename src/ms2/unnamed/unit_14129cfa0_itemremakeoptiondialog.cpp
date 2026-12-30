@@ -32,6 +32,10 @@
 // placeholders") or in src/ms2/placeholder/; their names are Ghidra's (FUN_<va>) unless evident.
 #define MS2_THIS_FILE ""
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<CStringW>::Add/1
+#endif  // MS2_GMS2
 #include "ms2/placeholder/astilelist.h"
 
 #include "ms2/client/ms2/uiitemremakeoptiondialog.h"
@@ -557,8 +561,12 @@ void UIItemRemakeOptionDialog::OnClickRemake(ASData* pData)
     int option = pData->PopInt();
     if (option < 0) {
         StartRemake(uid, option, true);
+#ifndef MS2_GMS2
         return;
     }
+#else   // MS2_GMS2
+    } else {
+#endif  // !MS2_GMS2
     MS2Ptr<CItem> item = FindItemByUid(uid);
     if (item == 0 || item->GetData() == 0) {
         CStringW str = GetStringCommonByKey(L"s_itemremake_error_server_not_in_inven");
@@ -575,17 +583,12 @@ void UIItemRemakeOptionDialog::OnClickRemake(ASData* pData)
     unsigned lockLevel = GetLockItemLevel(MS2Ptr<CItem>(item));
     CStringW lockText = FUN_140619760(lockId, lockLevel);
     CStringW ask = FUN_14028dfa0<CStringW>(L"s_itemremake_ask_lock_item_option", lockText);
-#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> box = ShowYesNoMessageBox(
         Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemRemakeOptionDialog::OnLockOptionConfirm), CStringW(ask));
     if (box.get() != 0) {
-#else   // MS2_GMS2
-    if (MS2Ptr<CMsgBoxData> box = ShowYesNoMessageBox(
-            Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemRemakeOptionDialog::OnLockOptionConfirm), CStringW(ask))) {
-#endif  // !MS2_GMS2
         box->Append<__int64>(uid);
         box->Append<int>(option);
-    }
+    } /*GMS2 }*/
 }
 
 // @0x14129ed90
@@ -997,6 +1000,18 @@ void UIItemRemakeOptionDialog::FUN_1412a0e30(ASObj& obj, MS2Ptr<CItem> item, CIn
         obj.SetWStringMember("remakeFee", FUN_14028dfa0<CStringW>(CStringW(L"s_itemenchant_fee"), FUN_1409404f0(fee)));
 }
 #else   // MS2_GMS2
+// The text of a running remake sale: the plain sale or the one of the special ability.
+static __forceinline void GetRemakeSaleText(CStringW& saleDesc, int nSale, unsigned discount)
+{
+    if (nSale == 1) {
+        float rateText = (float)discount * 0.01f;
+        saleDesc = FUN_14028dfa0<float>(CStringW(L"s_itemremake_sale_desc"), rateText);
+    } else if (nSale == 2) {
+        float rateText = (float)discount * 0.01f;
+        saleDesc = FUN_14028dfa0<float>(CStringW(L"s_itemremake_sa_sale_desc"), rateText);
+    }
+}
+
 // The client asks the remake formula for the ingredients.
 // @gms 0x1409ed3c0 ?FUN_1412a0e30@UIItemRemakeOptionDialog@@QEAAXAEAVAScript@@V?$MS2Ptr@VCItem@@@@@Z
 void UIItemRemakeOptionDialog::FUN_1412a0e30(ASObj& obj, MS2Ptr<CItem> item)
@@ -1042,13 +1057,7 @@ void UIItemRemakeOptionDialog::FUN_1412a0e30(ASObj& obj, MS2Ptr<CItem> item)
         }
     }
     CStringW saleDesc;
-    if (bSale == 1) {
-        float rateText = (float)discount * 0.01f;
-        saleDesc = FUN_14028dfa0<float>(CStringW(L"s_itemremake_sale_desc"), rateText);
-    } else if (bSale == 2) {
-        float rateText = (float)discount * 0.01f;
-        saleDesc = FUN_14028dfa0<float>(CStringW(L"s_itemremake_sa_sale_desc"), rateText);
-    }
+    GetRemakeSaleText(saleDesc, bSale, discount);
     obj.SetWStringMember("saleDesc", CStringW(saleDesc));
     obj.FUN_1409eb1d0("ingredient", list);
 }
@@ -1079,18 +1088,11 @@ void UIItemRemakeOptionDialog::UpdateIngredientCounts(MS2Ptr<CItem> item)
             need = GetDiscountedIngredientCount(need, discount);
         reinterpret_cast<ItemInfoSlot*>(slot)->SetCountText(have, need);
     }
-    MS2Ptr<ASMovieClip> info = m_enchantAni->FUN_1409b4560("remakeOptionInfo");
-    if (info) {
+    if (MS2Ptr<ASMovieClip> info = m_enchantAni->FUN_1409b4560("remakeOptionInfo")) {
         MS2Ptr<ASTextField> desc = info->FUN_1409b4620("m_saleDesc");
         if (desc.get() != 0) {
             CStringW saleDesc;
-            if (bSale == 1) {
-                float rateText = (float)discount * 0.01f;
-                saleDesc = FUN_14028dfa0<float>(CStringW(L"s_itemremake_sale_desc"), rateText);
-            } else if (bSale == 2) {
-                float rateText = (float)discount * 0.01f;
-                saleDesc = FUN_14028dfa0<float>(CStringW(L"s_itemremake_sa_sale_desc"), rateText);
-            }
+            GetRemakeSaleText(saleDesc, bSale, discount);
             desc->SetTextHTMLW(saleDesc);
         }
     }

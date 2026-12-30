@@ -18,6 +18,14 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\equipslot.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "equipslot.h"
+
+#ifdef MS2_GMS2
+#if MS2_GMS2_PART == 1   // the bag was a file of its own
+#include "ms2/client/ms2/equipslotbag_gms2.h"
+#else
+class EquipSlotBag;
+#endif
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "ms2/ms2format.h"
 #include "ms2/placeholder/citem.h"
@@ -85,23 +93,37 @@ struct Unk_EquipReq
 {
     __int64 m_nItemUid;
     int /*GMS2 CString*/ m_nSlot;
+#ifndef MS2_GMS2
     Unk_EquipReq()                                      // 0x14120d5b0
     {
         m_nItemUid = 0;
-#ifndef MS2_GMS2
         m_nSlot = 0;
-#endif  // !MS2_GMS2
     }
+#else   // MS2_GMS2
+    Unk_EquipReq() : m_nItemUid(0) {}
+#endif  // !MS2_GMS2
 };
 
 // The ids of the two entries of the EquipSlot / EquipSlotBag SetupClassInfo.
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(EquipSlot);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 0
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(EquipSlot);
+#endif
+#endif  // !MS2_GMS2
 
 // Header-defined statics (same in every obj that includes the shared item header).
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/placeholder/fittingdollpc.h"  // C3: PC::FUN_1416561a0
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(EquipSlotBag);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 1
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(EquipSlotBag);
+#endif
+#endif  // !MS2_GMS2
 
 EquipSlot* FUN_14120d560(NotifyContext::BindData* p);
 EquipSlotBag* FUN_14120e140(NotifyContext::BindData* p);
@@ -288,7 +310,7 @@ void EquipSlot::vfunc_9()
     {
         ASObj obj(m_value18, 2);
         if (obj.IsUndefinedOrNull() == 0)
-            obj.SetStringMember("m_strSlotType", FUN_1405451e0(m_nSlot));
+            obj.SetStringMember("m_strSlotType", FUN_1405451e0 /*GMS2 GetSlotName*/(m_nSlot));
     }
 }
 
@@ -479,7 +501,7 @@ CString EquipSlotBag::vfunc_15(int nIndex)
     Unk_InventoryEquipSlot nSlot = FUN_14120e0c0(nIndex);
     CString str = StringFormat("{0}.{1}", GetName(), nSlot);
 #else   // MS2_GMS2
-    CString strSlot = FUN_1405451e0(FUN_14120e0c0(nIndex));
+    CString strSlot = FUN_1405451e0 /*GMS2 ::GetSlotName*/(FUN_14120e0c0(nIndex));
     CString str;
     str.Format("%s.%s", (const char*)GetName(), (const char*)strSlot);
 #endif  // !MS2_GMS2

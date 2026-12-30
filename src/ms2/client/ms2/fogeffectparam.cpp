@@ -45,6 +45,10 @@ public:
 int XmlGetAttr(class TiXmlElement*, char const*, float&);   // C3: was FUN_140873360
 CString FUN_140188f50(const char* psz, int n);                                          // null-safe CString
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // split to uints
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/splitlist_gms2.h"
+#endif  // MS2_GMS2
 bool IsNearlyEqual(float a, float b);                                                   // nearly equal
 
 // Game clock (commonfiles singleton 0x14086d260): current time in seconds.
@@ -160,6 +164,14 @@ void CFogEffect::FUN_141220f50()
 {
 }
 
+
+#ifdef MS2_GMS2
+// The bytes of a D3DCOLOR.
+struct Unk_ColorBytes
+{
+    unsigned char b, g, r, a;
+};
+#endif  // MS2_GMS2
 // @0x141220f60
 void CFogEffect::FUN_141220f60(double dNow)
 {
@@ -167,11 +179,21 @@ void CFogEffect::FUN_141220f60(double dNow)
     double t = dElapsed / m_fDuration;
     float fNear = (float)((1.0 - t) * m_fNearFrom + t * m_fNear);
     float fFar = (float)((1.0 - t) * m_fFarFrom + t * m_fFar);
+#ifndef MS2_GMS2
     unsigned char r = (unsigned char)((1.0 - t) * ((m_dwColorFrom >> 16) & 0xff) + t * ((m_dwColor >> 16) & 0xff));
     unsigned char g = (unsigned char)((1.0 - t) * ((m_dwColorFrom >> 8) & 0xff) + t * ((m_dwColor >> 8) & 0xff));
     unsigned char b = (unsigned char)((1.0 - t) * (m_dwColorFrom & 0xff) + t * (m_dwColor & 0xff));
+#else   // MS2_GMS2
+    const Unk_ColorBytes& kFrom = reinterpret_cast<const Unk_ColorBytes&>(m_dwColorFrom);
+    const Unk_ColorBytes& kTo = reinterpret_cast<const Unk_ColorBytes&>(m_dwColor);
+    unsigned char r = (unsigned char)((1.0 - t) * kFrom.r + t * kTo.r);
+    unsigned char g = (unsigned char)((1.0 - t) * kFrom.g + t * kTo.g);
+    unsigned char b = (unsigned char)((1.0 - t) * (m_dwColorFrom & 0xff) + t * (m_dwColor & 0xff));
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     unsigned int dwColor = MS2_D3DCOLOR_XRGB(r, g, b);
-    TSingleton<ApplyEffect>::GetInstance()->SetFogRange(IsFogEnabled((const Unk_GraphicState*)((class Unk_AeGameOption*)(TSingleton<CGameOption>::GetInstance()))->GetGraphicOption()), fNear, fFar, dwColor);
+#endif  // !MS2_GMS2
+    TSingleton<ApplyEffect>::GetInstance()->SetFogRange(IsFogEnabled((const Unk_GraphicState*)((class Unk_AeGameOption*)(TSingleton<CGameOption>::GetInstance()))->GetGraphicOption()), fNear, fFar, dwColor /*GMS2 MS2_D3DCOLOR_XRGB(r, g, b)*/);
 }
 MS2_REPLACE_METHOD(0x141220f60, CFogEffect, FUN_141220f60, 579, 0xAA2C7DF0);
 

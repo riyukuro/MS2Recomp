@@ -100,6 +100,19 @@ CString DAT_143b0d338("top");
 extern CString DAT_143b0d338;
 #endif
 
+#ifdef MS2_GMS2
+// The image expands the release of the loaders in their exit functions.
+template <>
+__forceinline Delegate<bool(TiXmlDocument&)>::~Delegate()
+{
+    if (m_pImpl != 0)
+    {
+        delete m_pImpl;
+        m_pImpl = 0;
+    }
+}
+#endif  // MS2_GMS2
+
 // Loads the widget-layout document ("widget" offsetX/offsetY ...); set by FUN_1422e6e20.
 // @0x14013ae70
 static Delegate<bool(TiXmlDocument&)> s_widgetXmlLoader;

@@ -1,7 +1,6 @@
-1117a
-                }
+1118a
 
-                // MS2: measure again and print "OnShutdown [<KB freed>][<service>]".
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: measure again and print "OnShutdown [<KB freed>][<service>]".
                 // A service that grew is reported as 0 KB freed.
                 PROCESS_MEMORY_COUNTERS_EX kPmcAfter;
                 memset(&kPmcAfter, 0, sizeof(kPmcAfter));
@@ -18,7 +17,8 @@
                     char acText[256];
                     sprintf_s(acText, sizeof(acText), "OnShutdown [%s KB][%s]\n", kKB.c_str(),
                         pServiceInfo->m_spSysSer->GetDisplayName());
-                    OutputDebugStringA(acText);
+                    OutputDebugStringA(acText); }
+#endif
 .
 1114a
                     if (DAT_143b03490)   // MS2: forward to the client
@@ -27,8 +27,7 @@
                             pServiceInfo->m_spSysSer->GetDisplayName(), pServiceInfo->m_idSysSer));
 .
 1094a
-                // MS2: the private bytes each OnShutdown frees are printed to the debugger
-                // (PrivateUsage before and after the call, in KB)
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: the Korean client prints the private bytes each OnShutdown frees (in KB)
                 SIZE_T uiMS2After = 0;
                 PROCESS_MEMORY_COUNTERS_EX kPmcBefore;
                 memset(&kPmcBefore, 0, sizeof(kPmcBefore));
@@ -39,6 +38,7 @@
                 {
                     uiMS2Before = kPmcBefore.PrivateUsage;
                 }
+#endif
 .
 1014a
                     if (DAT_143b03490)   // MS2: forward to the client
@@ -91,7 +91,7 @@
 
 .
 145a
-    // MS2: release the services one by one and print the private bytes each one frees
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: the Korean client releases the services one by one and print the private bytes each one frees
     SIZE_T uiMS2Before = 0;
     SIZE_T uiMS2After = 0;
     for (SystemServiceMap::iterator iter = m_SysSerMap.begin(); iter != m_SysSerMap.end(); ++iter)
@@ -113,13 +113,13 @@
         efd::string kKB = BytesToCommaString((uiMS2Before - uiMS2After) >> 10);
         char acText[256];
         sprintf_s(acText, sizeof(acText), "~ServiceManager [%s KB][%s]\n", kKB.c_str(), kName.c_str());
-        OutputDebugStringA(acText);
-    }
+        OutputDebugStringA(acText); }
+#endif
 .
 44a
-
+#if !defined(EE_CONFIG_SHIPPING)  // the Korean client only
 #include <psapi.h>   // MS2: GetProcessMemoryInfo for the shutdown memory prints
-
+#endif
 // MS2: the client's error-log hook (game: scenestategame.cpp); Nexon forwards the critical service failures to it
 extern void (*DAT_143b03490)(short, unsigned char, const char*);
 
@@ -128,7 +128,7 @@ namespace efd
 // MS2: post WM_QUIT once when the ServiceManager main loop completes
 static bool s_bMS2PostQuitOnComplete = true;
 
-//------------------------------------------------------------------------------------------------
+#if !defined(EE_CONFIG_SHIPPING)  // the Korean client only
 // MS2: "1234567" -> "1,234,567" for the OnShutdown / ~ServiceManager memory prints
 static efd::string BytesToCommaString(efd::UInt64 uiValue)
 {
@@ -147,8 +147,8 @@ static efd::string BytesToCommaString(efd::UInt64 uiValue)
             uiGroup = 0;
         }
     }
-    return kResult;
-}
+    return kResult; }
+#endif
 } // namespace efd
 
 

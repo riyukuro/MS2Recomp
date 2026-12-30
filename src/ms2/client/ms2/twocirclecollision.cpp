@@ -98,7 +98,7 @@ void CTwoCircleCollision::vfunc_5()
 MS2_REPLACE_METHOD(0x141868DB0, CTwoCircleCollision, vfunc_5, 1293, 0x3C30EDE8);
 
 // @0x1418692d0
-void CTwoCircleCollision::BuildWire(NiMesh* pMesh, const Vector3* pPoints, unsigned int nCount)
+void CTwoCircleCollision::BuildWire(NiMesh* pMesh, const Vector3* pPoints, unsigned /*GMS2 signed*/ int nCount)
 {
     pMesh->RemoveAllStreamRefs();
     pMesh->AddStream(NiCommonSemantics::POSITION(), 0, NiDataStreamElement::F_FLOAT32_3, nCount, 0x13,

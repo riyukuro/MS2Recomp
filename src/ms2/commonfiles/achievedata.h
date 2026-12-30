@@ -18,7 +18,11 @@
 // Loaded from the <reward type= code= value= rank= subJobLevel= extra=> element.
 struct Unk_AchieveReward
 {
+#ifndef MS2_GMS2
     Unk_AchieveReward();                // 0x140164110
+#else   // MS2_GMS2
+    __forceinline Unk_AchieveReward() : m_nType(0), m_nCode(0), m_nValue(0), m_nRank(1), m_nSubJob(0) {}
+#endif  // !MS2_GMS2
     ~Unk_AchieveReward();               // 0x140164650
     bool operator!=(const Unk_AchieveReward& o) const;  // 0x140164880
     int m_nType;                        // +0x00 (1 item, 2 title, 3 statpoint, 4 skillpoint, ...)

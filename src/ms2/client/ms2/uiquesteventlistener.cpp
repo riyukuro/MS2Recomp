@@ -142,6 +142,13 @@ CStringW GetQuestCompleteText(int nQuestId);
 CStringW GetChapterName(int nChapter);
 CString GetAllianceSymbol(int nAlliance);
 bool FUN_1407640c0(CQuestData* pData);
+
+#ifdef MS2_GMS2
+static inline int IsRepeatQuest(CQuestData* pData)
+{
+    return pData->m_20 != 0;
+}
+#endif  // MS2_GMS2
 bool FUN_14074b090(CQuestData /*GMS2 CQuestData::Basic*/* pData);
 int FUN_14074b050(CQuestData* pData);
 int FUN_14074b790(int nQuestId);
@@ -174,6 +181,10 @@ void SetString(Scaleform::GFx::Value* pOut, const char* sz);
 extern __int64 DAT_143ab2828;                                               // the character id
 
 #ifndef MS2_HOOK_DLL
+
+#ifdef MS2_GMS2
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+#endif  // MS2_GMS2
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill = "skill";
 static CString s_strStun = "stun";
@@ -193,11 +204,7 @@ __declspec(noinline) UIQuestEventListener::UIQuestEventListener()   // own sourc
 }
 
 // @0x141aa8700
-#ifndef MS2_GMS2
 UIQuestEventListener::~UIQuestEventListener()
-#else   // MS2_GMS2
-__declspec(noinline) UIQuestEventListener::~UIQuestEventListener()   // own source file in the original: the dialogs of this unit call it
-#endif  // !MS2_GMS2
 {
 }
 
@@ -1064,7 +1071,11 @@ int UIQuestGuideDialog::FUN_141aad6b0(CQuest* pQuest, ASObj& obj)
     // The quest id is read again at each use.
     obj.SetMemberUInt("id", pQuest->GetQuestId());
     obj.FUN_141aafcd0("type", pQuest->GetQuestType());
+#ifndef MS2_GMS2
     obj.SetIntMember("repeat", FUN_1407640c0(pQuest->GetData().operator->()) != 0);
+#else   // MS2_GMS2
+    obj.SetIntMember("repeat", IsRepeatQuest(pQuest->GetData().operator->()));
+#endif  // !MS2_GMS2
     obj.SetIntMember("satisfied", pQuest->IsComplete());
     obj.SetIntMember("progress", 1);
     obj.SetStringMember("icon", GetQuestIcon(pQuest));
@@ -1212,6 +1223,18 @@ void UIQuestGuideDialog::RefreshRecommendedQuest()
 }
 MS2_REPLACE_METHOD(0x141aae5a0, UIQuestGuideDialog, RefreshRecommendedQuest, 293, 0xF16BBB76);
 
+
+#ifdef MS2_GMS2
+class PC : public PCBase { public: int GetJobGroupId(); };
+static __forceinline int FindJobIndex(const ATL::CAtlArray<int>& jobs, int nJob)
+{
+    for (int i = 0; i < (int)jobs.GetCount(); ++i) {
+        if (jobs[i] == nJob)
+            return i;
+    }
+    return -1;
+}
+#endif  // MS2_GMS2
 // @0x141aae6d0
 int UIQuestGuideDialog::FUN_141aae6d0()
 {
@@ -1239,7 +1262,36 @@ int UIQuestGuideDialog::FUN_141aae6d0()
             nBest = quests[i]->GetQuestId();
         }
     }
+#ifndef MS2_GMS2
     return ((class CQuestManager*)(class CQuestManager*)(((class CQuestManager*)FUN_140764020())))->GetNextQuestId(nBest, 1);
+#else   // MS2_GMS2
+    // The follow-up quest search stands in the caller here.
+    MS2Ptr<CQuestData> spData = GetQuestData(nBest);
+    if (!spData)
+        return 0;
+    ATL::CAtlArray<unsigned> next;
+    for (size_t i = 0; i < spData->m_require.m_followingQuests.GetCount(); ++i) {
+        unsigned nNext = spData->m_require.m_followingQuests[i];
+        MS2Ptr<CQuestData> spNext = GetQuestData(nNext);
+        if (!spNext)
+            continue;
+        if (spNext->m_type != 0)
+            continue;
+        if (spNext->m_30 != 0)
+            continue;
+        if (spNext->m_require.m_job.GetCount() != 0) {
+            int nJob = reinterpret_cast<PC*>(pActor)->GetJobGroupId();
+            if (FindJobIndex(spNext->m_require.m_job, nJob) == -1)
+                continue;
+        }
+        next.Add(nNext);
+    }
+    for (size_t i = 0; i < next.GetCount(); ++i) {
+        if (((class CQuestManager*)FUN_140764020())->vfunc_1(next[i], 0))
+            return next[i];
+    }
+    return 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141aae6d0, UIQuestGuideDialog, FUN_141aae6d0, 499, 0x25DB618B);
 
@@ -1254,7 +1306,11 @@ int UIQuestGuideDialog::FUN_141aae8d0(int nQuestId, ASObj& obj)
         return 0;
     obj.SetMemberUInt("id", nQuestId);
     obj.FUN_141aafcd0("type", 0);
+#ifndef MS2_GMS2
     obj.SetIntMember("repeat", FUN_1407640c0(spData.operator->()) != 0);
+#else   // MS2_GMS2
+    obj.SetIntMember("repeat", spData->m_20 != 0);
+#endif  // !MS2_GMS2
     obj.SetIntMember("satisfied", 0);
     obj.SetIntMember("progress", 0);
     obj.FUN_1409c0dc0("icon", ((class CQuestManager*)FUN_140764020())->vfunc_1(nQuestId, 0) ? "able" : "init");

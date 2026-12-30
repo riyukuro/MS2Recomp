@@ -10,6 +10,16 @@
 
 #include "ms2/placeholder/gfxmovie.h"
 
+#ifdef MS2_GMS2
+// The global client expands the copy of a movie pointer (the by-value argument of GFxObjectAdapter).
+template <> __forceinline Scaleform::Ptr<Scaleform::GFx::Movie>::Ptr(const Scaleform::Ptr<Scaleform::GFx::Movie>& src)
+{
+    if (src.pObject)
+        src.pObject->AddRef();
+    pObject = src.pObject;
+}
+#endif  // MS2_GMS2
+
 class ASUIComponent;
 
 class GFxMovieTooltip : public GFxMovieEventHandler
@@ -27,7 +37,7 @@ public:
 
     int DestroyTooltips();                                            // destroy every open tooltip; 0 if none was open
     // "createTooltip"(id, a, b): remember the id, call the TooltipManager clip
-    void CreateTooltip(const Scaleform::GFx::Value& vId, const Scaleform::GFx::Value& vA, const Scaleform::GFx::Value& vB);
+    void /*GMS2 __declspec(noinline) void*/ CreateTooltip(const Scaleform::GFx::Value& vId, const Scaleform::GFx::Value& vA, const Scaleform::GFx::Value& vB);
     void DestroyTooltip(const Scaleform::GFx::Value& vId);           // "destroyTooltip"(id)
 
 private:
@@ -43,7 +53,7 @@ class GFxObjectAdapter : public Scaleform::GFx::Value::ObjectVisitor
 {
 public:
     // 0x1422f1de0 (inline; the movie pointer is taken by value: the callee releases it)
-    GFxObjectAdapter(Scaleform::Ptr<Scaleform::GFx::Movie> pMovie)
+    GFxObjectAdapter /*GMS2 __forceinline GFxObjectAdapter*/(Scaleform::Ptr<Scaleform::GFx::Movie> pMovie)
         : m_pMovie(pMovie)
     {
         if (m_pMovie)
@@ -61,7 +71,7 @@ class GFxArrayAdapter : public Scaleform::GFx::Value::ArrayVisitor
 {
 public:
     // 0x1422f1d20 (inline)
-    GFxArrayAdapter(Scaleform::Ptr<Scaleform::GFx::Movie> pMovie)
+    GFxArrayAdapter /*GMS2 __forceinline GFxArrayAdapter*/(Scaleform::Ptr<Scaleform::GFx::Movie> pMovie)
         : m_pMovie(pMovie)
     {
         if (m_pMovie)

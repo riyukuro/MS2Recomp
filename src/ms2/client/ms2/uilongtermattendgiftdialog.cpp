@@ -59,6 +59,20 @@ static CString s_strSortTypeNamesLtaA[] = {"None", "Buy", "Like", "PriceLow", "P
 static CString s_strSkillLtaA = "skill";
 static CString s_strStunLtaA = "stun";
 
+#ifdef MS2_GMS2
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+#include "ms2/placeholder/cmypckeyinputcontroller.h"
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+static CString s_strStunTag2("stun");
+static Unk_1402a9d70 s_unk1402a9d70_3(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
+
 static CString s_strSortTypeNamesLtaB[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 
 static CString s_strSortTypeNamesLtaC[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};

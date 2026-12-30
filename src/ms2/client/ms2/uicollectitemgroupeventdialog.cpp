@@ -91,6 +91,16 @@ public:
     MS2Ptr<ASItemSlot> GetItemSlot(const CString& strName);
 };
 
+#ifdef MS2_GMS2
+inline MS2Ptr<ASItemSlot> Unk_BingoClip::GetItemSlot(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<ASItemSlot>::Make<ASItemSlot>(v, FUN_14198f250(), 0);
+    return MS2Ptr<ASItemSlot>(0);
+}
+#endif  // MS2_GMS2
+
 // The worn equipment of the player (PC::FUN_1416561a0) and the worn gems (PC::FUN_14165f460).
 struct Unk_CigEquipSet : public Unk_PCEquipSet
 {
@@ -191,7 +201,11 @@ void UICollectItemGroupEventDialog::RefreshEvents()
     {
         if (m_contexts.size() > i)
         {
+#ifndef MS2_GMS2
             MS2Ptr<CollectItemGroupContext> spContext = m_contexts[i];
+#else   // MS2_GMS2
+            MS2Ptr<CollectItemGroupContext> spContext = m_contexts.at(i);
+#endif  // !MS2_GMS2
             if (spContext == 0)
                 continue;
             CMsTime beginTime(spContext->m_beginTime);
@@ -224,7 +238,9 @@ void UICollectItemGroupEventDialog::Refresh()
     m_slots.clear();
     HideItemPanels();
     __int64 nReceived = DAT_143ab2fc0.GetValue(0x898, spContext->m_eventId, (__int64)0);
+#ifndef MS2_GMS2
     bool bReceived = nReceived > 0;
+#endif  // !MS2_GMS2
     size_t nCount = spContext->m_conditions.size();
     if (nCount > 5 || nCount < 2)
         return;
@@ -237,16 +253,27 @@ void UICollectItemGroupEventDialog::Refresh()
     for (size_t i = 0; i < nCount; ++i)
     {
         ItemEntity& item = spContext->m_conditions[i];
+#ifndef MS2_GMS2
         bool bHave = HasItem(item.vfunc_o18_0(), item.vfunc_o18_1(), item.vfunc_o18_2());
+#else   // MS2_GMS2
+        Unk_InventoryItemKey key;
+        key.m_id = item.vfunc_o18_0();
+        key.m_rarity = item.vfunc_o18_1();
+        unsigned nHave = g_143ab2a90.GetItemCountByFilter(&key.m_id);
+        unsigned nNeed = item.vfunc_o18_2();
+        bool bHave = false;
+        if (nHave >= nNeed)
+            bHave = true;
+#endif  // !MS2_GMS2
         CString strName = StringFormat("m_slotMovie{0}", i);
         MS2Ptr<ASMovieClip> spSlotMovie = spPanel->FUN_1409b4560(strName);
         if (spSlotMovie == 0)
             continue;
-        if (bHave && !bReceived)
+        if (bHave && !bReceived /*GMS2 (nReceived > 0)*/)
             spSlotMovie->vfunc_15("checking");
         else
             spSlotMovie->vfunc_15("normal");
-        SetChildVisible((*spSlotMovie).FUN_1422bb890(), "m_recivedMovie", bReceived);
+        SetChildVisible((*spSlotMovie).FUN_1422bb890(), "m_recivedMovie", bReceived /*GMS2 (nReceived > 0)*/);
         MS2Ptr<ASItemSlot> spSlot = static_cast<Unk_BingoClip*>(spSlotMovie.operator->())->GetItemSlot("m_slot");
         if (spSlot == 0)
             continue;
@@ -260,12 +287,12 @@ void UICollectItemGroupEventDialog::Refresh()
         spReward->SetItem(spContext->m_result.vfunc_o18_0(), spContext->m_result.vfunc_o18_1(), spContext->m_result.vfunc_o18_2());
     }
     bool bComplete = IsComplete(m_selected);
-    if (bComplete && !bReceived)
+    if (bComplete && !bReceived /*GMS2 (nReceived > 0)*/)
         m_rewardPanel->vfunc_15("checking");
     else
         m_rewardPanel->vfunc_15("normal");
-    SetChildVisible((*m_rewardPanel).FUN_1422bb890(), "m_recivedMovie", bReceived);
-    bool bEnable = bComplete && !bReceived;
+    SetChildVisible((*m_rewardPanel).FUN_1422bb890(), "m_recivedMovie", bReceived /*GMS2 (nReceived > 0)*/);
+    bool bEnable = bComplete && !bReceived /*GMS2 (nReceived > 0)*/;
     MS2Ptr<ASMovieClip> spEffect = m_rewardPanel->FUN_1409b4560("m_effect");
     if (spEffect.get() != 0)
         spEffect->vfunc_4(bEnable);
@@ -328,10 +355,17 @@ bool UICollectItemGroupEventDialog::IsComplete(int nIndex)
     std::map<std::pair<unsigned, int>, unsigned>::iterator itEnd = spContext->m_conditionKeys.end();
     for (; it != itEnd; ++it)
     {
+#ifndef MS2_GMS2
         unsigned nItemId = it->first.first;
         int nRarity = it->first.second;
         unsigned nAmount = it->second;
         if (!HasItem(nItemId, nRarity, nAmount))
+#else   // MS2_GMS2
+        Unk_InventoryItemKey key;
+        key.m_id = it->first.first;
+        key.m_rarity = it->first.second;
+        if (g_143ab2a90.GetItemCountByFilter(&key.m_id) < (int)it->second)
+#endif  // !MS2_GMS2
             return false;
     }
     return true;
@@ -378,6 +412,7 @@ void UICollectItemGroupEventDialog::vfunc_4(void* pItem, int n)
 }
 MS2_REPLACE_METHOD_VIA(0x140BE8A80, UICollectItemGroupEventDialog, UIItemEventListener, vfunc_4, 73, 0x7C5F2C40);
 
+#ifndef MS2_GMS2
 // @0x140be8ad0
 void UICollectItemGroupEventDialog::vfunc_30(void* pItem)
 {
@@ -386,6 +421,7 @@ void UICollectItemGroupEventDialog::vfunc_30(void* pItem)
     Refresh();
 }
 MS2_REPLACE_METHOD_VIA(0x140BE8AD0, UICollectItemGroupEventDialog, UIItemEventListener, vfunc_30, 68, 0xF06D45E4);
+#endif  // !MS2_GMS2
 
 // @0x140be8b20
 void UICollectItemGroupEventDialog::OnGameEvent(GameEventVariable* pVariable)

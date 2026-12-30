@@ -39,10 +39,6 @@ MS2_CHECK_SIZE(NiDefaultClickRenderStep, 0x70);     // exe: ctor 0x141474910, dt
 
 class PostProcessEffect : public NiDefaultClickRenderStep {
 public:
-
-#ifdef MS2_GMS2
-    __declspec(noinline)    // the derived constructors call it
-#endif  // MS2_GMS2
     PostProcessEffect(unsigned __int64 a, unsigned int b);     // 0x1416a2880
     virtual ~PostProcessEffect() = 0;                          // 0x1416a2910
     virtual const NiRTTI* GetRTTI() const;

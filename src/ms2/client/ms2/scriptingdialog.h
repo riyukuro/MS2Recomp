@@ -36,6 +36,7 @@ public:
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
     virtual BOOL OnInitDialog();                                // 0x140595c30
+    virtual void OnBrowserClosed(CefRefPtr<CefBrowser> browser);    // 0x1405965f0 empty; replaces nothing of the handlers. Name assumed.
     DECLARE_MESSAGE_MAP()
 
     IMPLEMENT_REFCOUNTING(CScriptingDialog);

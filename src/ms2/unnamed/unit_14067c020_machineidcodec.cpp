@@ -63,11 +63,15 @@ MS2_REPLACE_METHOD(0x14067C080, Unk_MachineId, Assign, 49, 0xD3408B84);
 // @0x14067c0c0
 Unk_MachineId* Unk_MachineId::SetFromBuffer(const CByteBuffer& buf)
 {
+#ifndef MS2_GMS2
     if (!(buf.GetLength() > 0x10))
     {
         memcpy(m_data, buf.GetData(), buf.GetLength());
 
     }
+#else   // MS2_GMS2
+    memcpy(m_data, const_cast<CByteBuffer&>(buf).GetBuffer(), buf.GetLength());   // the global client does not check that the length fits (its own defect)
+#endif  // !MS2_GMS2
     return this;
 }
 MS2_REPLACE_METHOD(0x14067C0C0, Unk_MachineId, SetFromBuffer, 93, 0x9EA9E230);
@@ -87,10 +91,14 @@ bool Unk_MachineId::IsNotEqual(const Unk_MachineId* pOther) const
 MS2_REPLACE_METHOD(0x14067C180, Unk_MachineId, IsNotEqual, 64, 0xAA03750C);
 
 // @0x14067c1d0
-void FUN_14067c1d0(const Unk_MachineId* pId)
+void /*GMS2 bool*/ FUN_14067c1d0(const Unk_MachineId* pId)
 {
     static Unk_MachineId s_zero;
+#ifndef MS2_GMS2
     pId->IsEqual(&s_zero);
+#else   // MS2_GMS2
+    return pId->IsEqual(&s_zero);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x14067C1D0, FUN_14067c1d0, 123, 0xDDF60160);
 

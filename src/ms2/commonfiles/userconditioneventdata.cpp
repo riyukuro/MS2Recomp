@@ -35,8 +35,6 @@ int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FU
 typedef ATL::CRBMap<int, CUserConditionEventData::Ptr> Unk_UceMap;
 
 #ifdef MS2_GMS2
-// MS2_GMS2_LIB noinline ATL::CRBTree<int, MS2Ptr<CUserConditionEventData> >::Find
-// MS2_GMS2_LIB noinline ATL::CRBTree<int, MS2Ptr<CUserConditionEventData> >::RemoveAll
 #endif  // MS2_GMS2
 
 // ---- unrecovered helpers ----
@@ -55,7 +53,7 @@ bool CUserConditionEventData::s_bInit;
 #endif
 
 // The id -> event map. The exe constructs it in a dynamic initializer (.text$di), then the shared name tables.
-static Unk_UceMap s_events(10);
+static /*GMS2 extern*/ Unk_UceMap s_events(10);
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill = "skill";
 static CString s_strStun = "stun";

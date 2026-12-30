@@ -36,6 +36,11 @@
 #include "hook/ms2hook.h"
 #include "ms2/placeholder/clockcriticalsection.h"   // Unk_CriticalSectionLock (was a local lock view)
 
+#ifdef MS2_GMS2
+// The image calls the removal by key of the option table.
+// MS2_GMS2_LIB noinline ATL::CAtlMap<int, int>::RemoveKey
+#endif  // MS2_GMS2
+
 #ifndef MS2_HOOK_DLL
 // The ctors of these classes (0x1407d00f0 ... 0x1407d1000) are shopeventmanager.cpp's, but the exe keeps their
 // vftables' ??_G COMDATs in this range. The tag ctors emit the vftables and ??_G here without a second definition of

@@ -16,11 +16,11 @@
 #include "ms2/fmt/format.h"
 class CLogString* GetLogString();
 void gms2_WriteLog(void* log, int level, int category, const wchar_t* format, const fmt::ArgList& args);
-static __forceinline void gms2_DllLog(CLogString* log, int level, int category, const wchar_t* format, const char* path, unsigned long error)
+static __forceinline void gms2_DllLog(int level, int category, const wchar_t* format, const char* path, unsigned long error)
 {
     typedef fmt::BasicFormatter<wchar_t> Formatter;
     const fmt::internal::ArgArray<2>::Type values = {fmt::internal::MakeValue<Formatter>(path), fmt::internal::MakeValue<Formatter>(error)};
-    gms2_WriteLog(log, level, category, format, fmt::ArgList(fmt::internal::make_type(path, error), values));
+    gms2_WriteLog(GetLogString(), level, category, format, fmt::ArgList(fmt::internal::make_type(path, error), values));
 }
 #endif  // MS2_GMS2
 
@@ -201,7 +201,7 @@ bool FUN_14092ca70(HMODULE* ppModule, LPCSTR pszDll)
         SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 7);
 #else   // MS2_GMS2
         // the global client writes a log entry instead of the red console line
-        gms2_DllLog(GetLogString(), 1, 400,
+        gms2_DllLog(1, 400,
                     L"DLL \xd30c\xc77c\xc744 \xb85c\xb4dc\xd558\xc9c0 \xbabb\xd588\xc2b5\xb2c8\xb2e4. - module-path=\"{0}\", error-code={1}",
                     pszDll, GetLastError());
 #endif  // !MS2_GMS2

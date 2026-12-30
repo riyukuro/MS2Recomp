@@ -31,7 +31,7 @@ class CRegionSpawnResult;
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ccachedata.h"
-class CEffectDummy;
+#include "ms2/client/ms2/effectdummy.h"   // the row's inline destructor destroys the list
 #endif  // MS2_GMS2
 
 // <model>: the kfm, scale, animation speed, spawn alpha animation and offset.
@@ -94,9 +94,8 @@ struct Unk_NpcSkill
 #ifdef MS2_GMS2
     struct Row                                              // one skill of the npc
     {
-        Row() : m_nId(0), m_nLevel(0) {}
-        int m_nId;
-        unsigned short m_nLevel;
+        int m_nId = 0;
+        unsigned short m_nLevel = 0;
     };
     int Count() const;                                      // 0x1403fc9b0
     Row GetAt(int nIndex) const;                            // 0x1403fc8a0 {0, 0} past the end
@@ -268,6 +267,93 @@ struct Unk_NpcLookAt
 };
 MS2_CHECK_SIZE(Unk_NpcLookAt, 0xc);
 
+#ifdef MS2_GMS2
+// The attributes of <basic>, one block of the row (0x188 bytes).
+struct Unk_NpcBasic
+{
+    Unk_NpcBasic();
+    CStringA m_strStringId;                         // +0x0
+    int m_nFriendly;                                // +0x8
+    int m_nAttackGroup;                             // +0xc
+    int m_nDefenseGroup;                            // +0x10
+    int m_nKind;                                    // +0x14
+    CStringA m_strIcon;                             // +0x18 iconName
+    CStringA m_strMinimapIcon;                      // +0x20 minimapIconName
+    CStringA m_strShopIcon;                         // +0x28 shopIconName
+    unsigned m_nShopId;                             // +0x30
+    int m_bNametag;                                 // +0x34
+    int m_nNametagSize;                             // +0x38 nametagSize
+    int m_nLocal;                                   // +0x3c local
+    int m_bMinimap;                                 // +0x40
+    int m_bHpBar;                                   // +0x44
+    int m_bAttackDamage;                            // +0x48
+    int m_nDefenceMaterial;                         // +0x4c
+    int m_nHitImmune;                               // +0x50
+    int m_nAbnormalImmune;                          // +0x54
+    unsigned short m_nLevel;                        // +0x58
+    int m_nClass;                                   // +0x5c
+    CStringA m_strRankIcon;                         // +0x60
+    int m_bRotationDisabled;                        // +0x68
+    int m_bCarePathToEnemy;                         // +0x6c
+    CStringA m_strSoundStart;                       // +0x70 npcSoundStart
+    CStringA m_strSoundEnd;                         // +0x78 npcSoundEnd
+    CStringA m_strSoundCombatStart;                 // +0x80 npcSoundCombatStart
+    CStringA m_strSoundCombatEnd;                   // +0x88 npcSoundCombatEnd
+    CStringA m_strSoundDead;                        // +0x90 npcSoundDead
+    ATL::CAtlArray<CStringW> m_aTags[2];            // +0x98 mainTags, +0xb8 subTags (trimmed pieces)
+    int m_nMaxSpawnCount;                           // +0xd8
+    int m_nGroupSpawnCount;                         // +0xdc
+    int m_nRareDegree;                              // +0xe0
+    int m_nDifficulty;                              // +0xe4
+    int m_bTalkAni;                                 // +0xe8
+    int m_gms154[1];
+    CStringA m_strPortrait;                         // +0xf0
+    float m_fDamagedColorScale;                     // +0xf8
+    float m_fDamagedVibrateDuration;                // +0xfc
+    float m_fDamagedVibrateAmp;                     // +0x100
+    int m_gms16c;
+    CStringA m_strRegenEffect;                      // +0x108
+    CStringA m_strDeadEffect;                       // +0x110
+    CStringA m_strDamageEffect;                     // +0x118
+    CStringA m_strCreateEffect;                     // +0x120
+    CStringA m_strKeepEffect;                       // +0x128
+    int m_nSkipFrame;                               // +0x130 skipFrame
+    float m_fCheckCameraDistance;                   // +0x134
+    float m_fExtraCameraDistance;                   // +0x138
+    float m_fBossSoundDistance;                     // +0x13c
+    float m_fBossSoundEndDistance;                  // +0x140
+    int m_gms1ac;
+    CStringA m_strPropertyTags;                     // +0x148 text of the property tags
+    CStringA m_strRace;                             // +0x150 text of the races
+    CStringA m_strEventTags;                        // +0x158 text of the event tags
+    int m_gms1c8;                                   // +0x160 set when the npc has a row in the boss table
+    int m_bBossNotify;                              // +0x164
+    int m_nGender;                                  // +0x168 (3 = unspecified)
+    int m_gms1d4;
+    CStringA m_strIllust;                           // +0x170
+    unsigned m_nEmotionId;                          // +0x178
+    int m_bInstallNpc;                              // +0x17c
+    int m_bLocking;                                 // +0x180 locking
+};
+
+// <lookattarget>: the dummy the npc turns its head with, and how far it looks.
+struct Unk_NpcLookTarget
+{
+    Unk_NpcLookTarget()
+    {
+        m_strLookAtDummy = "";
+        m_fLookAtDistance = 0;
+        m_bLookAtMyPCWhenTalking = 1;
+        m_bUseTalkMotion = 1;
+    }
+
+    CStringA m_strLookAtDummy;                      // targetdummy
+    float m_fLookAtDistance;                        // +0x8 distance
+    int m_bLookAtMyPCWhenTalking;                   // +0xc
+    int m_bUseTalkMotion;                           // +0x10
+};
+#endif  // MS2_GMS2
+
 // One npc row (the <ms2><npc> element of Xml/NpcData/<id>.xml). 0x520 bytes.
 #ifndef MS2_GMS2
 class CNpcData : public CPtred
@@ -299,8 +385,16 @@ public:
 #endif  // MS2_GMS2
 
     CNpcData();                                             // 0x1406ca1c0
+#ifndef MS2_GMS2
     virtual ~CNpcData();                                    // 0x1406ca570
+#else   // MS2_GMS2
+    virtual __forceinline ~CNpcData() {}
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     virtual bool LoadXml(TiXmlElement* pElem);             // 0x1406cae60
+#else   // MS2_GMS2
+    bool LoadXml(TiXmlElement* pElem);
+#endif  // !MS2_GMS2
     bool operator!=(const CNpcData& o) const;               // 0x1406ca6b0
     bool Load(TiXmlElement* pRoot);                        // 0x1406cade0
 
@@ -389,68 +483,7 @@ public:
     CStringW m_strFeature;                          // +0x30 the feature the npc belongs to
     CStringA m_strLocale;                           // +0x38 the locale the npc belongs to
     Unk_NpcModel m_model;                           // +0x40
-    CStringA m_strStringId;                         // +0x68
-    int m_nFriendly;                                // +0x70
-    int m_nAttackGroup;                             // +0x74
-    int m_nDefenseGroup;                            // +0x78
-    int m_nKind;                                    // +0x7c
-    CStringA m_strIcon;                             // +0x80 iconName
-    CStringA m_strMinimapIcon;                      // +0x88 minimapIconName
-    CStringA m_strShopIcon;                         // +0x90 shopIconName
-    unsigned m_nShopId;                             // +0x98
-    int m_bNametag;                                 // +0x9c
-    int m_nNametagSize;                             // +0xa0 nametagSize
-    int m_nLocal;                                   // +0xa4 local
-    int m_bMinimap;                                 // +0xa8
-    int m_bHpBar;                                   // +0xac
-    int m_bAttackDamage;                            // +0xb0
-    int m_nDefenceMaterial;                         // +0xb4
-    int m_nHitImmune;                               // +0xb8
-    int m_nAbnormalImmune;                          // +0xbc
-    unsigned short m_nLevel;                        // +0xc0
-    int m_nClass;                                   // +0xc4
-    CStringA m_strRankIcon;                         // +0xc8
-    int m_bRotationDisabled;                        // +0xd0
-    int m_bCarePathToEnemy;                         // +0xd4
-    CStringA m_strSoundStart;                       // +0xd8 npcSoundStart
-    CStringA m_strSoundEnd;                         // +0xe0 npcSoundEnd
-    CStringA m_strSoundCombatStart;                 // +0xe8 npcSoundCombatStart
-    CStringA m_strSoundCombatEnd;                   // +0xf0 npcSoundCombatEnd
-    CStringA m_strSoundDead;                        // +0xf8 npcSoundDead
-    ATL::CAtlArray<CStringW> m_aTags[2];            // +0x100 mainTags, +0x120 subTags (trimmed pieces)
-    int m_nMaxSpawnCount;                           // +0x140
-    int m_nGroupSpawnCount;                         // +0x144
-    int m_nRareDegree;                              // +0x148
-    int m_nDifficulty;                              // +0x14c
-    int m_bTalkAni;                                 // +0x150
-    int m_gms154[1];
-    CStringA m_strPortrait;                         // +0x158
-    float m_fDamagedColorScale;                     // +0x160
-    float m_fDamagedVibrateDuration;                // +0x164
-    float m_fDamagedVibrateAmp;                     // +0x168
-    int m_gms16c;
-    CStringA m_strRegenEffect;                      // +0x170
-    CStringA m_strDeadEffect;                       // +0x178
-    CStringA m_strDamageEffect;                     // +0x180
-    CStringA m_strCreateEffect;                     // +0x188
-    CStringA m_strKeepEffect;                       // +0x190
-    int m_nSkipFrame;                               // +0x198 skipFrame
-    float m_fCheckCameraDistance;                   // +0x19c
-    float m_fExtraCameraDistance;                   // +0x1a0
-    float m_fBossSoundDistance;                     // +0x1a4
-    float m_fBossSoundEndDistance;                  // +0x1a8
-    int m_gms1ac;
-    CStringA m_strPropertyTags;                     // +0x1b0 text of the property tags
-    CStringA m_strRace;                             // +0x1b8 text of the races
-    CStringA m_strEventTags;                        // +0x1c0 text of the event tags
-    int m_gms1c8;                                   // +0x1c8 set when the npc has a row in the boss table
-    int m_bBossNotify;                              // +0x1cc
-    int m_nGender;                                  // +0x1d0 (3 = unspecified)
-    int m_gms1d4;
-    CStringA m_strIllust;                           // +0x1d8
-    unsigned m_nEmotionId;                          // +0x1e0
-    int m_bInstallNpc;                              // +0x1e4
-    int m_bLocking;                                 // +0x1e8 locking
+    Unk_NpcBasic m_basic;                           // +0x68
     Unk_NpcStat m_stat;                             // +0x1f0
     float m_fRotationSpeed;                         // +0x3b0
     float m_fWalkSpeed;                             // +0x3b4
@@ -472,20 +505,20 @@ public:
     float m_fShadowBias;                            // +0x53c bias
     Unk_NpcNormal m_normal;                         // +0x540
     Unk_NpcDrop m_drop;                             // +0x570
-    CStringA m_strLookAtDummy;                      // +0x5f8 lookattarget targetdummy
-    float m_fLookAtDistance;                        // +0x600 lookattarget distance
-    int m_bLookAtMyPCWhenTalking;                   // +0x604
-    int m_bUseTalkMotion;                           // +0x608
+    Unk_NpcLookTarget m_lookTarget;                 // +0x5f8
     Unk_NpcCorpse m_corpse;                         // +0x610
     ATL::CAtlMap<int, MS2Ptr<Crystal> > m_mapCrystal;   // +0x668 crystals by id
     Unk_NpcInteract m_interact;                     // +0x6b0
     __int64 m_gms6d0;
-    bool m_gms6d8[2];
+    bool m_gms6d8;
+    bool m_gms6d9;
     int m_nAssistType1SkillCount;                   // +0x6dc
     int m_nAssistType2SkillCount;                   // +0x6e0
     int m_nAssistType2CheckTick;                    // +0x6e4
     CStringA m_strAiPath;                           // +0x6e8 aiInfo path
-    CCacheData m_aCache[3];                         // +0x6f0 further files the row depends on
+    CCacheData m_cacheFile0;                        // +0x6f0 further files the row depends on
+    CCacheData m_cacheFile1;                        // +0x718
+    CCacheData m_cacheFile2;                        // +0x740
     Unk_NpcEffect m_effect;                         // +0x768
     std::bitset<29> m_propertyTags;                 // +0x800
     std::bitset<13> m_races;                        // +0x804
@@ -499,9 +532,9 @@ public:
 MS2_CHECK_SIZE(CNpcData, 0x520);
 
 #ifdef MS2_GMS2
-MS2_GMS2_CHECK_OFFSET(CNpcData, m_strSoundStart, 0xd8);
-MS2_GMS2_CHECK_OFFSET(CNpcData, m_strKeepEffect, 0x190);
-MS2_GMS2_CHECK_OFFSET(CNpcData, m_strIllust, 0x1d8);
+MS2_GMS2_CHECK_OFFSET(Unk_NpcBasic, m_strSoundStart, 0x70);
+MS2_GMS2_CHECK_OFFSET(Unk_NpcBasic, m_strKeepEffect, 0x128);
+MS2_GMS2_CHECK_OFFSET(Unk_NpcBasic, m_strIllust, 0x170);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_stat, 0x1f0);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_collision, 0x448);
 MS2_GMS2_CHECK_OFFSET(CNpcData, m_corpse, 0x610);
@@ -600,7 +633,7 @@ inline int CNpcData::GetId() const
 #ifndef MS2_GMS2_SKIP_CNpcData__IsBoss
 inline bool CNpcData::IsBoss() const
 {
-    if (GetFriendly() == 0 && m_nClass >= 3)
+    if (GetFriendly() == 0 && m_basic.m_nClass >= 3)
         return true;
     return false;
 }
@@ -608,19 +641,19 @@ inline bool CNpcData::IsBoss() const
 #ifndef MS2_GMS2_SKIP_CNpcData__GetFriendly
 inline int CNpcData::GetFriendly() const
 {
-    return m_nFriendly;
+    return m_basic.m_nFriendly;
 }
 #endif
 #ifndef MS2_GMS2_SKIP_CNpcData__GetKind
 inline int CNpcData::GetKind() const
 {
-    return m_nKind;
+    return m_basic.m_nKind;
 }
 #endif
 #ifndef MS2_GMS2_SKIP_CNpcData__GetLevel
 inline unsigned short CNpcData::GetLevel() const
 {
-    return m_nLevel;
+    return m_basic.m_nLevel;
 }
 #endif
 #endif  // MS2_GMS2

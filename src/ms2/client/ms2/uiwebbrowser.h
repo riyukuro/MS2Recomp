@@ -23,7 +23,9 @@ public:
     virtual int vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);   // 28 0x141b50530
     virtual void vfunc_43();                                    // 43 0x141b50380
     virtual int vfunc_48() { return 0x4e6a; }                   // 48 (COMDAT 0x141b513e0)
+#ifndef MS2_GMS2
     virtual int vfunc_65();                                     // 65 0x141b4f670
+#endif  // !MS2_GMS2
     virtual void vfunc_84(bool bVisible);                       // 84 0x141b50610
     virtual int vfunc_88();                                     // 88 0x141b503c0 2 when the window has its small size
     virtual void vfunc_89(const CString& strUrl);               // 89 0x141b50680 navigate

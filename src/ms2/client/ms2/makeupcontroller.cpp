@@ -314,13 +314,17 @@ void CMakeupController::vfunc_9(int nIndex)
             }
         }
 #else   // MS2_GMS2
-        MS2Ptr<CharacterDecalData> spOwner = GetItemDecalData(m_spEquipItem->GetItemData()->GetModelOrEmpty()->id);
-        if (spOwner)
         {
-            if ((int)spOwner->customs.GetCount() > nIndex)
+            const auto* pModel = m_spEquipItem->GetItemData()->GetModelOrEmpty();
+            MS2Ptr<CharacterDecalData> spOwner = GetItemDecalData(pModel->id);
+            if (spOwner)
             {
-                const ModelDecalCustom& kPreset = spOwner->customs[nIndex];
-                vfunc_44(kPreset.position.x, kPreset.position.y, 0);
+                const ATL::CAtlArray<ModelDecalCustom>& kList = spOwner->customs;
+                if ((int)kList.GetCount() > nIndex)
+                {
+                    const ModelDecalCustom& kPreset = kList[nIndex];
+                    vfunc_44(kPreset.position.x, kPreset.position.y, 0);
+                }
             }
         }
 #endif  // !MS2_GMS2

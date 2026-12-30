@@ -51,6 +51,8 @@ CString FUN_1406522f0(int);
 
 #ifdef MS2_GMS2
 CString FUN_140652030(int);
+// The image calls the assignment from a C string in this file.
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign/1:_Ptr
 #endif  // MS2_GMS2
 CString FUN_140652330(int);
 void SetVoice(int);
@@ -60,6 +62,10 @@ void FUN_1406509e0(int);
 void SetCodePage(int);
 
 static CString s_sortNames[] = {"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 int DAT_143ab0240 /*GMS2 DAT_143ab0240 = 2*/;
 int DAT_143ab0244 /*GMS2 DAT_143ab0244 = 2*/;
 int DAT_143ab0248 /*GMS2 DAT_143ab0248 = 2*/;
@@ -267,7 +273,7 @@ void SetVoice(int n)
 void SetVoiceByCode(CString strCode)
 {
     strCode.MakeUpper();
-    if (FUN_1406522f0 /*GMS2 FUN_140652030*/(GetVoice()) == strCode) return;
+    if (FUN_1406522f0(GetVoice()) == strCode) return;
     if (strCode == FUN_1406522f0(0)) SetVoice(0);
     else if (strCode == FUN_1406522f0(1)) SetVoice(1);
     else if (strCode == FUN_1406522f0(2)) SetVoice(2);
@@ -551,7 +557,22 @@ CString GetRegionCode(int n)
 // @0x1406522f0
 CString FUN_1406522f0(int n)
 {
+#ifndef MS2_GMS2
     return FUN_140652030(n);
+#else   // MS2_GMS2
+    switch (n)
+    {
+    case 0: return CString("KR");
+    case 1: return CString("JP");
+    case 2: return CString("EN");
+    case 3: return CString("CN");
+    case 4: return CString("FR");
+    case 5: return CString("DE");
+    case 6: return CString("PT");
+    case 7: return CString("ES");
+    default: return CString("");
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140652330
@@ -582,7 +603,7 @@ bool TryMakeUpper(CString& s)
 void SetLanguage(int n)
 {
     DAT_143ab0240 = n;
-    DAT_143ab0250 = FUN_1406522f0 /*GMS2 FUN_140652030*/(n);
+    DAT_143ab0250 = FUN_1406522f0(n);
     SetCodePage(n);
     switch (n)
     {

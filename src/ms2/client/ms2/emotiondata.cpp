@@ -228,8 +228,7 @@ void CEmotionGroup::GetNames(std::vector<CString>& names)
 
 #ifdef MS2_GMS2
         // the global client lists only the emotions marked as tool
-        if (!spData->m_bTool)
-            continue;
+        if (spData->m_bTool)
 #endif  // MS2_GMS2
         names.push_back(m_emotions.GetKeyAt(pos));
     }
@@ -336,9 +335,14 @@ MS2_REPLACE_METHOD(0x1411BE330, CEmotionTable, LoadAll, 471, 0x21C1CF46);
 // @0x1411be510
 void CEmotionTable::LoadTextures(unsigned int nId, CString strDir)
 {
+#ifndef MS2_GMS2
     MS2Ptr<CEmotionGroup> spGroup = GetGroup(nId);
     if (spGroup)
         spGroup->LoadTextures(strDir);
+#else   // MS2_GMS2
+    if (MS2Ptr<CEmotionGroup> spGroup = GetGroup(nId))
+        spGroup->LoadTextures(strDir);
+#endif  // !MS2_GMS2
 }
 
 // @0x1411be590

@@ -10,6 +10,10 @@
 #include <efd/Point3.h>
 
 #include <string>
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
 #include <new>
 #include <NiRenderer.h>
 #include <efd/StringUtilities.h>
@@ -32,8 +36,14 @@ inline CString Unk_DbgPrepend(char ch, const CString& str) { return ch + str; }
 // @0x14118b420
 CDrawDebugString::CDrawDebugString(const char* pcName, NiColorA kColor) : NiVisualTrackerBase(NiRect<float>(0, 5.0f, 400.0f, 0), false, pcName)
 {
+#ifndef MS2_GMS2
     m_pText = NiNew NiVisualTrackerBase::ScreenText(0x20, &m_kScreenTextures, kColor);
     m_pShadow = NiNew NiVisualTrackerBase::ScreenText(0x20, &m_kScreenTextures, efd::ColorA::BLACK);    // C3: was DAT_143a09680; implicit NiColorA(const efd::ColorA&) temp
+#else   // MS2_GMS2
+    auto fnTextures = [this]() { return &m_kScreenTextures; };
+    m_pText = NiNew NiVisualTrackerBase::ScreenText(0x20, fnTextures(), kColor);
+    m_pShadow = NiNew NiVisualTrackerBase::ScreenText(0x20, fnTextures(), efd::ColorA::BLACK);
+#endif  // !MS2_GMS2
     m_pShadow->SetTextOrigin(1, 1);
     m_nValue = 0;
     *reinterpret_cast<efd::Point3*>(&m_kPoint) = *reinterpret_cast<const efd::Point3*>(&DAT_143b01a60);
@@ -131,9 +141,7 @@ void CDrawDebugString::FUN_14118bc70(bool bValue, bool bForce, const char* pszSu
             else
                 pszValue = "False";
 #else   // MS2_GMS2
-            const char* pszValue = "False";
-            if (bValue != 0)
-                pszValue = "True";
+            const char* pszValue = bValue ? "True" : "False";
 #endif  // !MS2_GMS2
             efd::Sprintf(m_acName, 0xff, "%s %s%s", (const char*)m_strLabel, pszValue, pszSuffix);
         }
@@ -146,9 +154,7 @@ void CDrawDebugString::FUN_14118bc70(bool bValue, bool bForce, const char* pszSu
             else
                 pszValue = "False";
 #else   // MS2_GMS2
-            const char* pszValue = "False";
-            if (bValue != 0)
-                pszValue = "True";
+            const char* pszValue = bValue ? "True" : "False";
 #endif  // !MS2_GMS2
             efd::Sprintf(m_acName, 0xff, "%s %s", (const char*)m_strLabel, pszValue);
         }
@@ -219,7 +225,11 @@ std::string CDrawDebugString::FormatWithThousandsSeparator(unsigned nValue)
     int nDigits = 0;
     for (int i = strNum.GetLength(); 0 < i; --i)
     {
+#ifndef MS2_GMS2
         strOut = Unk_DbgPrepend(strNum[i - 1], strOut);
+#else   // MS2_GMS2
+        strOut = strNum[i - 1] + strOut;
+#endif  // !MS2_GMS2
         ++nDigits;
         if (i - 1 != 0 && nDigits == 3)
         {

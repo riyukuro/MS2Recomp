@@ -3,7 +3,19 @@
 // MS2-RANGE: 0x140a50d40-0x140a52ef0 .text$mn
 // MS2-PIN: ?__empty_global_delete@@YAXPEAX_K@Z 0x140a50f00 ; unique
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\effectdummy.cpp"
+
+#ifdef MS2_GMS2
+// This unit calls _stricmp through the import table: the common header's plain declaration gets another name here.
+#include <afx.h>
+#include <afxwin.h>
+#include <string.h>
+#define _stricmp Unk_PlainStricmp
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#undef _stricmp
+#endif  // MS2_GMS2
 #include "effectdummy.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
@@ -101,10 +113,16 @@ void CEffectDummy::Parse(TiXmlElement* pNode)
     {
         const char* pszTranslate = pXf->Attribute("translate");
         if (pszTranslate)
-            ParseVector3(CStringA(pszTranslate), m_vTranslate);
+        {
+            CStringA strTranslate(pszTranslate);
+            ParseVector3(strTranslate, m_vTranslate);
+        }
         const char* pszRotation = pXf->Attribute("rotation");
         if (pszRotation)
-            ParseVector3(CStringA(pszRotation), m_vRotation);
+        {
+            CStringA strRotation(pszRotation);
+            ParseVector3(strRotation, m_vRotation);
+        }
         XmlGetAttr((class TiXmlElement*)(pXf), "scale", m_fScale);
     }
 }

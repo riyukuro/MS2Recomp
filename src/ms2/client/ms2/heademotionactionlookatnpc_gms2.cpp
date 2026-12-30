@@ -131,7 +131,9 @@ bool CHeadEmotionActionLookAtNPC::vfunc_3()
 bool CHeadEmotionActionLookAtNPC::vfunc_4()
 {
     PC* pPC = reinterpret_cast<PC*>(WorldService::GetInstance()->FUN_141bd1200(m_n18));
-    if (pPC == 0 || vfunc_5())
+    if (pPC == 0)
+        return true;
+    if (vfunc_5())
         return true;
     CNpc* pNpc = efd::DynamicCast<CNpc>(reinterpret_cast<GameObject*>(WorldService::GetInstance()->FindObjectByEntityId(m_kTarget)));
     if (pNpc == 0)

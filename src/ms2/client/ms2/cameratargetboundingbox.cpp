@@ -213,7 +213,11 @@ Vector3 CCameraTargetBoundingCylinder::GetClosest(const Vector3& pt)
     {
         efd::Point2 ptDir(pt.x - m_center.x, pt.y - m_center.y);
         reinterpret_cast<Unk_Point2&>(ptDir).FUN_140affeb0();
+#ifndef MS2_GMS2
         Unk_Point2 ptEdge = reinterpret_cast<Unk_Point2&>(ptDir).Scaled(m_radius);
+#else   // MS2_GMS2
+        efd::Point2 ptEdge = ptDir * m_radius;
+#endif  // !MS2_GMS2
         ptNear.x = m_center.x + ptEdge.x;
         ptNear.y = m_center.y + ptEdge.y;
     }

@@ -72,6 +72,8 @@ static __forceinline CString Unk_IntToStringHere(int nValue)
     strText = szBuf;
     return strText;
 }
+// the text of an exception is copied in place here
+inline CString Exception::GetText() { return m_message; }
 #endif  // MS2_GMS2
 // ---- CSoapClient ----
 
@@ -462,7 +464,7 @@ CString CSoapClient::IntToString(int nValue)
 CString CSoapClient::Int64ToString(__int64 nValue)
 {
     CString strText;
-    char szBuf[24];
+    char szBuf[24 /*GMS2 20*/];
     _i64toa(nValue, szBuf, 20);
     strText = szBuf;
     return strText;
@@ -554,9 +556,8 @@ unsigned char* InflateBuffer(const char* pSource, int nSourceSize, int* pnOut)
                 nCapacity <<= 1;
                 unsigned char* pNew = new unsigned char[nCapacity];
 #else   // MS2_GMS2
-                __int64 nNew = nCapacity * 2;
-                unsigned char* pNew = new unsigned char[nNew];
-                nCapacity = (int)nNew;
+                nCapacity *= 2;
+                unsigned char* pNew = new unsigned char[nCapacity];
 #endif  // !MS2_GMS2
                 memcpy(pNew, pResult, nTotal);
                 if (pResult != 0)

@@ -5,8 +5,8 @@
 14040ad80	commonfiles/npcshopdata.cpp	?FindBeautyShop@@YA?AV?$MS2Ptr@VCBeautyShopData@@@@I@Z	fix: the beauty shop table
 1403faa20	commonfiles/nametagsymboltable.cpp	?Load@CNametagSymbolTable@@QEAAHXZ	fix: the table member, not the forwarding view
 1403fb610	commonfiles/nametagsymboltable.cpp	?GetIconRanked@CNametagSymbolTable@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@GPEAVUnk_NametagActor@@@Z	fix: the table member, not the forwarding view
-1403fb950	commonfiles/nametagsymboltable.cpp	?GetIcon@CNametagSymbolTable@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@GPEAVUnk_NametagActor@@@Z	fix: the table member, not the forwarding view
+1403fb950	commonfiles/nametagsymboltable.cpp	?GetIcon@CNametagSymbolTable@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@GPEAVUnk_NametagActor@@H@Z	fix: the table member, not the forwarding view
 1403c04f0	commonfiles/logstring.cpp	??1CLogString@@UEAA@XZ	fix: the destructor, not the constructor of its base
 1406e87f0	client/ms2/gameeventmanagercli.cpp	?Packet2@GameEventManagerCli@@QEAAXAEAVCInPacket@@@Z	fix: the removed events of the list packet, not the constructor of the notice
 1403e0e40	commonfiles/mailattachitem.cpp	?GetAttachmentReceiveTime@CMailInfo@@QEBA_JH@Z	the receive time of one attachment of a mail
-140354730	commonfiles/itemdatastruct.cpp	??$GetIntArray@$0A@@CXmlData@@QEAA?AV?$vector@HV?$allocator@H@std@@@std@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEBV12@@Z	int list of an attribute
+140354730	commonfiles/itemdatastruct.cpp	??$GetIntArray@$0A@@CXmlData@@QEAA?AV?$vector@IV?$allocator@I@std@@@std@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEBV12@@Z	int list of an attribute

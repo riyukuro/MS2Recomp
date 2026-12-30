@@ -376,6 +376,11 @@
 #include "worldservice.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/reactor.h"
+#include "worldservice_real.h"   // the member types of the class have to be complete for the instances below
+#endif  // MS2_GMS2
 #define WS_INST_FN Unk_WsInst3
 #include "worldservice_inst.inl"
 

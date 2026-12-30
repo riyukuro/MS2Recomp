@@ -418,7 +418,7 @@ struct Unk_WeddingRecord
     unsigned int m_nb8;
     unsigned int m_nbc;
     __int64 m_nc0;
-    Unk_GuildArray m_arr;                                   // +0xc8
+    Unk_GuildArray /*GMS2 ATL::CAtlArray<unsigned char>*/ m_arr;                                   // +0xc8
     __int64 m_ne8;
     __int64 m_nf0;
     WeddingHallReservationFee m_fee;                        // +0xf8

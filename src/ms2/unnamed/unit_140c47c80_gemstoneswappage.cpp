@@ -31,6 +31,10 @@
 #include "ms2/placeholder/citem.h"
 #include "ms2/placeholder/cgemstoneitem.h"
 #include "ms2/client/ms2/iteminfoslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/itemslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/cinpacket.h"
 #include "ms2/placeholder/coutpacket.h"
 #include "ms2/placeholder/delegate.h"

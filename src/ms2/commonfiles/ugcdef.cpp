@@ -69,6 +69,10 @@ struct Unk_DateParts
 MS2_CHECK_SIZE(Unk_DateParts, 0x30);
 unsigned __int64 FUN_14088dbf0(int nDate, int nHour);
 Unk_DateParts* FUN_14088dfa0(Unk_DateParts* out, __int64 t, int nHourOffset);
+
+#ifdef MS2_GMS2
+void FUN_14088e170(Unk_DateParts* out, __int64 t);
+#endif  // MS2_GMS2
 __int64 GetServerTime();
 unsigned char FUN_140898b80(CInPacket& packet, Unk_1402c45d0 checker);     // a byte that Unk_1402c45d0 accepts, else throws
 
@@ -81,6 +85,7 @@ Unk_MusicBookTable* GetInstrumentDataTable();
 
 // The product id of the merat market (Unk_MeratProductKey, meratproductkey.h) is the key of the bookmark map.
 
+#ifndef MS2_GMS2
 // @0x140899d90
 bool Unk_MeratProductKey::operator<(const Unk_MeratProductKey& o) const
 {
@@ -89,6 +94,7 @@ bool Unk_MeratProductKey::operator<(const Unk_MeratProductKey& o) const
     else
         return m_nUgcId < o.m_nUgcId;
 }
+#endif  // !MS2_GMS2
 
 // @0x140899ce0
 bool Unk_MeratProductKey::operator==(const Unk_MeratProductKey& o) const
@@ -136,6 +142,10 @@ static ATL::CAtlMap<unsigned int, CStringA> s_mapNames;
 static CStringA s_strJobCode = "jobCode";
 static CStringA s_strSortValue = "sortValue";
 static CStringA s_strTabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 
 // The scoped lock of a CLockCriticalSection (ctor 0x140203610, dtor 0x1401b5120).
 #include "ms2/placeholder/clockcriticalsection.h"   // Unk_CriticalSectionLock (was a local lock view)
@@ -761,7 +771,11 @@ int CUgcBannerReserve::FUN_140890180() const
 {
     unsigned __int64 nReserved = FUN_14088dbf0(m_nDate, m_nHour);
     Unk_DateParts now;
+#ifndef MS2_GMS2
     FUN_14088dfa0(&now, GetServerTime(), 0);
+#else   // MS2_GMS2
+    FUN_14088e170(&now, GetServerTime());
+#endif  // !MS2_GMS2
     if (nReserved < (unsigned __int64)now.m_00)
         return 1;
     return 0;
@@ -2824,7 +2838,11 @@ void CUgcCharBookMark::FUN_140896e50(ATL::CAtlArray<MS2Ptr<Unk_MeratEquipEntry> 
 }
 
 // @0x140896e80
+#ifndef MS2_GMS2
 MS2Ptr<CMeratMarketProduct> CUgcCharBookMark::FindProduct(const Unk_MeratProductKey& key)
+#else   // MS2_GMS2
+MS2Ptr<CMeratMarketProduct> CUgcCharBookMark::FindProduct(Unk_MeratProductKey key)
+#endif  // !MS2_GMS2
 {
     MS2Ptr<CMeratMarketProduct> spEntry(0);
     m_map.Lookup(key, reinterpret_cast<MS2Ptr<Unk_MeratEquipEntry>&>(spEntry));

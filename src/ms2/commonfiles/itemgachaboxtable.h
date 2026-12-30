@@ -32,7 +32,7 @@ public:
     bool m_bSeasonNumberOnIcon;             // +0x30 "seasonNumberOnIcon" (ctor: byte 0)
     CMsTime m_saleEndDate;                  // +0x38 "saleEndDate" (ctor 0x1406c47a0 with 0)
     int m_nUi;                              // +0x48 attribute "ui"
-    int m_nIndividualDropBoxID;             // +0x4c "individualDropBoxID"
+    int /*GMS2 unsigned*/ m_nIndividualDropBoxID;             // +0x4c "individualDropBoxID"
     int m_nShopID;                          // +0x50 "shopID"
     int m_nCoinItemID;                      // +0x54 "coinItemID"
     int m_nCoinItemAmount;                  // +0x58 "coinItemAmount" (ctor 1)

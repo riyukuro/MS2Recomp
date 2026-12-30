@@ -40,6 +40,11 @@ struct Unk_DevCaps {                                                     // obje
     void SetEnabled(bool b) { int v; if (b) v = 1; else v = 0; m_i104 = v; }
 };
 
+#ifdef MS2_GMS2
+// NiVisibleArray::Add, expanded where the renderer adds its one mesh
+// MS2_GMS2_LIB forceinline NiVisibleArray::Add of:Unk_RenderArray
+#endif  // MS2_GMS2
+
 class MS2Renderer : public NiDX9Renderer {
 public:
     MS2Renderer();
@@ -57,7 +62,11 @@ public:
     virtual bool GetLeftRightSwap() const;
     virtual bool SetLeftRightSwap(bool bSwap);
     virtual float GetMaxFogValue() const;
+#ifndef MS2_GMS2
     virtual void SetMaxFogValue(float fFogVal);
+#else   // MS2_GMS2
+                                                          // SetMaxFogValue is the one of NiDX9Renderer
+#endif  // !MS2_GMS2
     virtual NiShader* GetErrorShader() const;
     virtual void SetErrorShader(NiShader* pkErrorShader);
     virtual bool PreloadTexture(NiTexture* pkTexture);
@@ -94,7 +103,11 @@ void MS2Renderer::Do_RenderMesh(NiMesh* pkMesh)
     if (pkShader == 0 || spBinding == 0 || ((void*)((class NiDX9MeshMaterialBinding*)(class NiDX9MeshMaterialBinding*)((NiDX9MeshMaterialBinding*)spBinding))->GetD3DDeclaration()) == 0)
         return;
     NiDX9Renderer::ms_pkDefaultVisibleArray->RemoveAll();
+#ifndef MS2_GMS2
     NiDX9Renderer::ms_pkDefaultVisibleArray->Add(*pkMesh);
+#else   // MS2_GMS2
+    static_cast<Unk_RenderArray*>(NiDX9Renderer::ms_pkDefaultVisibleArray)->Add(*pkMesh);
+#endif  // !MS2_GMS2
     ((class NiShader*)(void*)(pkShader))->RenderMeshes(NiDX9Renderer::ms_pkDefaultVisibleArray);
 }
 
@@ -156,7 +169,7 @@ void MS2Renderer::SetBackgroundColor(const NiColor& kColor)
 #ifndef MS2_GMS2
     m_uiBackground = (r & 0xffU) << 16 | 0xff000000 | (g & 0xffU) << 8 | (b & 0xffU);
 #else   // MS2_GMS2
-    m_uiBackground = ((((unsigned)r << 8) | g) << 8) | b | 0xff000000;
+    m_uiBackground = (r << 16) | (g << 8) | b | 0xff000000;
 #endif  // !MS2_GMS2
 }
 
@@ -187,7 +200,9 @@ bool MS2Renderer::SetLeftRightSwap(bool bSwap)
 }
 
 // @0x140d9db20
+#ifndef MS2_GMS2
 void MS2Renderer::SetMaxFogValue(float fFogVal) { ((Unk_AeFogState*)m_pkRenderState)->FUN_1409a9bf0(fFogVal); }
+#endif  // !MS2_GMS2
 
 struct NiDX9ShadowWriteShaderStatics : NiDX9ShadowWriteShader { using NiDX9ShadowWriteShader::ms_bRenderBackfaces; };   // C3: was extern char DAT_143a4b228 (protected static)
 // @0x140d9db50
@@ -217,7 +232,9 @@ MS2_REPLACE_METHOD(0x140d9d8c0, MS2Renderer, PreloadTexture, 13, 0xC078F4D1);
 MS2_REPLACE_METHOD(0x140d9da50, MS2Renderer, SetDepthClear, 31, 0x59D81CDB);
 MS2_REPLACE_METHOD(0x140d9da70, MS2Renderer, SetErrorShader, 49, 0xFE5B089D);
 MS2_REPLACE_METHOD(0x140d9daf0, MS2Renderer, SetLeftRightSwap, 42, 0x76F7D3A0);
+#ifndef MS2_GMS2
 MS2_REPLACE_METHOD(0x140d9db20, MS2Renderer, SetMaxFogValue, 43, 0x243EBFB8);
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x140d9db50, FUN_140d9db50, 16, 0x3A4B02C9);
 MS2_REPLACE_METHOD(0x140d9db60, MS2Renderer, SetRenderShadowCasterBackfaces, 28, 0x00A045DA);
 MS2_REPLACE_METHOD(0x140d9db80, MS2Renderer, SetStencilClear, 25, 0x0E7C0D3C);

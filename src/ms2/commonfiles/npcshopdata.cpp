@@ -477,8 +477,8 @@ void CNpcShopBuyPeriod::Write(COutputStream& out)
         }
         int nDays = (int)m_setDays.size();
         out.WriteUInt8((unsigned char)nDays);
-        std::set<int>& days = m_setDays;
-        for (std::set<int>::iterator it = days.begin(); it != days.end(); ++it)
+        std::set<int /*GMS2 Unk_WeekDay*/>& days = m_setDays;
+        for (std::set<int /*GMS2 Unk_WeekDay*/>::iterator it = days.begin(); it != days.end(); ++it)
         {
             int nDay = *it;
             out.WriteUInt8((unsigned char)nDay);
@@ -512,7 +512,7 @@ void CNpcShopBuyPeriod::Read(CInPacket& in)
         int nDays = in.ReadUInt8();
         for (int i = 0; i < nDays; i++)
         {
-            int nDay = in.ReadUInt8();
+            int /*GMS2 Unk_WeekDay*/ nDay = in.ReadUInt8 /*GMS2 (Unk_WeekDay)in.ReadUInt8*/();
             m_setDays.insert(nDay);
         }
     }
@@ -527,13 +527,21 @@ void CNpcShopBuyPeriod::SetWindow(const CMsTime& tmFrom, const CMsTime& tmTo)
         MS2_ASSERT_AT(0xba7, FALSE);
         return;
     }
+#ifndef MS2_GMS2
     CMsTime tmZero(0);
     if (m_tmStart > tmZero)
+#else   // MS2_GMS2
+    if (m_tmStart > 0)
+#endif  // !MS2_GMS2
         m_tmWindowStart = (std::max)(tmFrom, m_tmStart);
     else
         m_tmWindowStart = tmFrom;
+#ifndef MS2_GMS2
     CMsTime tmZero2(0);
     if (m_tmEnd > tmZero2)
+#else   // MS2_GMS2
+    if (m_tmEnd > 0)
+#endif  // !MS2_GMS2
         m_tmWindowEnd = (std::min)(tmTo, m_tmEnd);
     else
         m_tmWindowEnd = tmTo;
@@ -598,13 +606,13 @@ void CNpcShopBuyPeriod::FUN_1406dcf10(const CMsTime& tmNow)
     {
         if (bParts)
         {
-            int nDay = tmStart.GetDayOfWeek();
+            int /*GMS2 Unk_WeekDay*/ nDay = tmStart.GetDayOfWeek /*GMS2 (Unk_WeekDay)tmStart.GetDayOfWeek*/();
             if (m_setDays.find(nDay) == m_setDays.end())
             {
                 AddDays(tmStart, 1);
                 for (int i = 0; i < 7; i++)
                 {
-                    int nNext = tmStart.GetDayOfWeek();
+                    int /*GMS2 Unk_WeekDay*/ nNext = tmStart.GetDayOfWeek /*GMS2 (Unk_WeekDay)tmStart.GetDayOfWeek*/();
                     if (m_setDays.find(nNext) != m_setDays.end())
                         break;
                     AddDays(tmStart, 1);
@@ -622,7 +630,7 @@ void CNpcShopBuyPeriod::FUN_1406dcf10(const CMsTime& tmNow)
             tmStart = CMsTime(tm.GetYear(), tm.GetMonth(), tm.GetDay(), 0, 0, 0);
             for (int i = 0; i < 7; i++)
             {
-                int nDay = tmStart.GetDayOfWeek();
+                int /*GMS2 Unk_WeekDay*/ nDay = tmStart.GetDayOfWeek /*GMS2 (Unk_WeekDay)tmStart.GetDayOfWeek*/();
                 if (m_setDays.find(nDay) != m_setDays.end())
                     break;
                 AddDays(tmStart, 1);
@@ -630,7 +638,7 @@ void CNpcShopBuyPeriod::FUN_1406dcf10(const CMsTime& tmNow)
             tmEnd = AddByUnit(0, tmStart, 1);
             for (int i = 0; i < 7; i++)
             {
-                int nDay = tmEnd.GetDayOfWeek();
+                int /*GMS2 Unk_WeekDay*/ nDay = tmEnd.GetDayOfWeek /*GMS2 (Unk_WeekDay)tmEnd.GetDayOfWeek*/();
                 if (m_setDays.find(nDay) == m_setDays.end())
                     break;
                 AddDays(tmEnd, 1);
@@ -761,8 +769,12 @@ bool CNpcShopItem::IsVisibleNow()
     if (m_spPeriod != 0)
     {
         CMsTime tmNow(GetServerTime());
+#ifndef MS2_GMS2
         if (!m_spPeriod->IsVisibleNow(tmNow))
             return false;
+#else   // MS2_GMS2
+        return m_spPeriod->IsVisibleNow(tmNow);
+#endif  // !MS2_GMS2
     }
 #ifndef MS2_GMS2
     if (m_spLife != 0)
@@ -782,8 +794,12 @@ bool CNpcShopItem::IsBuyableNow()
     if (m_spPeriod != 0)
     {
         CMsTime tmNow(GetServerTime());
+#ifndef MS2_GMS2
         if (!m_spPeriod->FUN_1406ddc90(tmNow))
             return false;
+#else   // MS2_GMS2
+        return m_spPeriod->FUN_1406ddc90(tmNow);
+#endif  // !MS2_GMS2
     }
 #ifndef MS2_GMS2
     if (m_spLife != 0)
@@ -804,19 +820,19 @@ bool FUN_1406e5ba0(int nPrice);
 
 // Checks one <item> of a shop and says in strError what is wrong with it. A row in order that is sold for meso also
 // raises the highest meso price of the item and rarity (SetShopLimit: item id, rarity, price). Nothing calls it.
-// @gms 0x140407b00 ?Validate@CNpcShopItem@@QEAAXAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBI@Z
-void CNpcShopItem::Validate(CString& strError, const unsigned& nShopId)
+// @gms 0x140407b00 ?Validate@CNpcShopItem@@QEAAHAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBI@Z
+int CNpcShopItem::Validate(CString& strError, const unsigned& nShopId)
 {
     if (m_nSn == 0)
     {
         strError = (const wchar_t*)StringFormat(L"CNpcShopData::Read - shopID ({1}) error sn ({0}). sn > 0", m_nSn, nShopId);
-        return;
+        return 0;
     }
     MS2Ptr<CItemData> spItem = FUN_14053f870(m_nItemId);
     if (!spItem)
     {
         strError = (const wchar_t*)StringFormat(L"CNpcShopData::Read - shopID ({1}) error item id ({0})", m_nItemId, nShopId);
-        return;
+        return 0;
     }
     if (IsSkillItemId(m_nItemId))
     {
@@ -826,45 +842,47 @@ void CNpcShopItem::Validate(CString& strError, const unsigned& nShopId)
             strError = (const wchar_t*)StringFormat(
                 L"CNpcShopData::Read - shopID ({3}) error item id ({0}) skill ({1}, {2})", m_nItemId,
                 spItem->skill.skillId, spItem->skill.skillLevel, nShopId);
-            return;
+            return 0;
         }
     }
     if (FUN_1406e5ba0(m_nPrice))
     {
         strError = (const wchar_t*)StringFormat(
             L"CNpcShopData::Read - shopID({1}) error item id ({0}) price is #N/A", m_nItemId, nShopId);
-        return;
+        return 0;
     }
     if (FUN_1406e5ba0(m_nOriginalPrice))
     {
         strError = (const wchar_t*)StringFormat(
             L"CNpcShopData::Read - shopID({1}) error item id ({0}) OriginalPrice is #N/A", m_nItemId, nShopId);
-        return;
+        return 0;
     }
     if (m_ePaymentType == 0)                         // meso: a shop never sells below what it pays for the item
     {
         __int64 nSellPrice = spItem->property.GetSellPrice(m_nGrade);
         if (spItem->FUN_14053cbc0())
-            nSellPrice = (__int64)((float)nSellPrice
-                                   * TSingleton<CGloabalFactor>::GetInstance()->GetMultiControlFactor(3, m_nGrade));
-        if (m_ePaymentType == 0 && (__int64)m_nPrice < nSellPrice)
+        {
+            float fFactor = TSingleton<CGloabalFactor>::GetInstance()->GetMultiControlFactor(3, m_nGrade);
+            nSellPrice = (__int64)((float)nSellPrice * fFactor);
+        }
+        if (m_ePaymentType == 0 && nSellPrice > (__int64)m_nPrice)
         {
             strError = (const wchar_t*)StringFormat(
                 L"CNpcShopData::Read - shopID({4}) error item price. sellPrice > price. itemid=({0}). sellprice=({1}), "
                 L"shop_price=({2}), grade=({3})",
                 m_nItemId, (unsigned)nSellPrice, m_nPrice, m_nGrade, nShopId);
-            return;
+            return 0;
         }
         if (spItem->cubeTextureName.mesh.GetLength() > 0 && spItem->limit.IsShopSell())   // a player made design
         {
             int nMinPrice = TSingleton<Client::Constants>::GetInstance()->UGCShopSellMinPrice.Read();
-            if (nMinPrice < nSellPrice)
+            if (nSellPrice > nMinPrice)
             {
                 strError = (const wchar_t*)StringFormat(
                     L"CNpcShopData::Read - shopID({4}) error ugc item price. sellPrice > ugcShopSellMinPrice. "
                     L"itemid=({0}). sellprice=({1}), ugcSellMinPrice=({2}), grade=({3})",
                     m_nItemId, (unsigned)nSellPrice, nMinPrice, m_nGrade, nShopId);
-                return;
+                return 0;
             }
         }
         SetShopLimit(m_nItemId, m_nGrade, m_nPrice);
@@ -876,20 +894,24 @@ void CNpcShopItem::Validate(CString& strError, const unsigned& nShopId)
         {
             strError = (const wchar_t*)StringFormat(
                 L"CNpcShopData::Read - shopID({1}) error payment item itemid=({0})", m_nPaymentItemId, nShopId);
-            return;
+            return 0;
         }
         if (!spPayment->FUN_14053d150())
         {
             strError = (const wchar_t*)StringFormat(
                 L"CNpcShopData::Read - shopID({1}) error payment item isn't Consumable itemid=({0})", m_nPaymentItemId,
                 nShopId);
-            return;
+            return 0;
         }
     }
-    if (spItem->property.slotMax < m_nSellUnit)
+    if (m_nSellUnit > spItem->property.slotMax)
+    {
         strError = (const wchar_t*)StringFormat(
             L"CNpcShopData::Read -  shopID({2}) error sellUnit > slotMax. itemid=({0}), slotMax=({1})", m_nItemId,
             spItem->property.slotMax, nShopId);
+        return 0;
+    }
+    return 1;
 }
 #endif  // MS2_GMS2
 
@@ -1208,7 +1230,7 @@ int CompareShopTables()
 }
 
 bool /*GMS2 __declspec(noinline) bool*/ ParseDayTimeRanges(const CStringW& str, ATL::CAtlArray<Unk_DayTimeRange>& out);
-bool /*GMS2 __declspec(noinline) bool*/ ParseDays(const CStringW& str, std::set<int>& out);
+bool /*GMS2 __declspec(noinline) bool*/ ParseDays(const CStringW& str, std::set<int /*GMS2 Unk_WeekDay*/>& out);
 MS2SvrPtr<CNpcShopBuyPeriod> ReadBuyPeriod(TiXmlElement* pElem, unsigned nItemId, unsigned nShopId,
                                                   const CString& strPath, CStringW& strError);
 MS2SvrPtr<CPtred> ReadItemLife(TiXmlElement* pElem);
@@ -1709,7 +1731,7 @@ void FUN_1406e2ee0(int nGroupId, Unk_MeratItemArray& out)
 
 #ifdef MS2_GMS2
 // ParseDays as ReadBuyPeriod expands it.
-static __forceinline bool ParseDaysHere(const CStringW& str, std::set<int>& out)
+static __forceinline bool ParseDaysHere(const CStringW& str, std::set<int /*GMS2 Unk_WeekDay*/>& out)
 {
     out.clear();
     if (str.IsEmpty())
@@ -1718,7 +1740,7 @@ static __forceinline bool ParseDaysHere(const CStringW& str, std::set<int>& out)
     ParseIntArrayCalled(const_cast<CStringW&>(str), days, L",");
     for (int i = 0; i < (int)days.GetCount(); i++)
     {
-        int nDay = days[i];
+        int /*GMS2 Unk_WeekDay*/ nDay = days /*GMS2 (Unk_WeekDay)days*/[i];
         if (nDay < 1 || nDay > 7)
             return false;
         if (out.find(nDay) != out.end())
@@ -2098,7 +2120,7 @@ CBeautyShopData::CBeautyShopData()
 #ifndef MS2_GMS2
     m_spGroups.AssignRaw(new CBeautyShopItemGroups);
 #else   // MS2_GMS2
-    m_nUnkA8 = 0;
+    memset(&m_nUnkA8, 0, sizeof(m_nUnkA8));
 #endif  // !MS2_GMS2
 }
 
@@ -2485,9 +2507,13 @@ bool ParseDayTimeRanges(const CStringW& str, ATL::CAtlArray<Unk_DayTimeRange>& o
     return true;
 }
 
+#ifdef MS2_GMS2
+// @gms 0x14040b960 ?ParseDays@@YA_NAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEAV?$set@W4Unk_WeekDay@@U?$less@W4Unk_WeekDay@@@std@@V?$allocator@W4Unk_WeekDay@@@3@@std@@@Z
+#endif  // MS2_GMS2
+
 // Parses a dayOfWeek list ("1,2,...", 1..7, no repeats).
 // @0x1406e5ea0
-bool /*GMS2 extern bool*/ ParseDays(const CStringW& str, std::set<int>& out)
+bool /*GMS2 extern bool*/ ParseDays(const CStringW& str, std::set<int /*GMS2 Unk_WeekDay*/>& out)
 {
     out.clear();
     if (str.IsEmpty())
@@ -2496,7 +2522,7 @@ bool /*GMS2 extern bool*/ ParseDays(const CStringW& str, std::set<int>& out)
     ParseIntArray /*GMS2 ParseIntArrayCalled*/(const_cast<CStringW&>(str), days, L",");
     for (int i = 0; i < (int)days.GetCount(); i++)
     {
-        int nDay = days[i];
+        int /*GMS2 Unk_WeekDay*/ nDay = days /*GMS2 (Unk_WeekDay)days*/[i];
         if (nDay < 1 || nDay > 7)
         {
             MS2_ASSERT_AT(0x75, FALSE);

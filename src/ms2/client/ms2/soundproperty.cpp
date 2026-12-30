@@ -199,6 +199,11 @@ struct Unk_Arr1c0cc0 { CString* m_pData; size_t m_nSize; };
 inline CString& FUN_1401c0cc0(ATL::CAtlArray<CString>* pArr, unsigned __int64 i) { ATLASSERT(i < ((Unk_Arr1c0cc0*)pArr)->m_nSize); if (i >= ((Unk_Arr1c0cc0*)pArr)->m_nSize) AtlThrow(E_INVALIDARG); return ((Unk_Arr1c0cc0*)pArr)->m_pData[i]; }
 #endif
 unsigned FUN_140767ff0();                                               // random number
+
+#ifdef MS2_GMS2
+class Unk_Random { public: unsigned int FUN_1407684c0(); };             // questmasktable.cpp
+Unk_Random& GetRandom();
+#endif  // MS2_GMS2
 unsigned char FUN_1401d1320(CCacheData* pCache);                        // the file changed since it was loaded
 class Unk_SpWorld { public: GameObject* GetLocalPlayer(); };
 int IsJobSoundDisabled(Unk_SoundFlag* pFlag);                        // nonzero: the female voices
@@ -282,6 +287,17 @@ static __forceinline CStringA Unk_SoundToken(const CStringA& str)
     return CStringA(str);
 }
 static __forceinline void Unk_SplitHere(CStringA& str, ATL::CAtlArray<CStringA>* pOut, const char* pszSep)
+{
+    int nPos = 0;
+    CStringA strToken = str.Tokenize(pszSep, nPos);
+    while (!strToken.IsEmpty())
+    {
+        pOut->Add(Unk_SoundToken(strToken));
+        strToken = str.Tokenize(pszSep, nPos);
+    }
+}
+// The first split of the list is a call of this copy.
+inline __declspec(noinline) void Unk_SplitA(CStringA& str, ATL::CAtlArray<CStringA>* pOut, const char* pszSep)
 {
     int nPos = 0;
     CStringA strToken = str.Tokenize(pszSep, nPos);
@@ -682,7 +698,11 @@ unsigned SoundPropertyMgr::GetHitSound(int nAttack, int nDefence)
     std::vector<int>& ids = m_hitSounds[Unk_HitSoundKey(nAttack, nDefence)];
     size_t nCount = ids.size();
     if (nCount != 0)
+#ifndef MS2_GMS2
         return ids[FUN_140767ff0() % nCount];
+#else   // MS2_GMS2
+        return ids[GetRandom().FUN_1407684c0() % nCount];
+#endif  // !MS2_GMS2
     return 0;
 }
 // @0x141792e00

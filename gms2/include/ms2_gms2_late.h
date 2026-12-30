@@ -30,9 +30,13 @@ __forceinline void State::UseNextSkill()
 #endif
 #if defined(MS2_GMS2_LATE_StringFormat) && !defined(MS2_GMS2_GIVEN_StringFormat)
 #define MS2_GMS2_GIVEN_StringFormat
-#ifndef MS2_GMS2_SKIP_StringFormat
 #include "ms2/fmt/format.h"
 #include "ms2/fmt/writer.h"
+// The original header has the body, so every unit sees it: also a unit that calls it keeps its locals in registers
+// around the call (the compiler knows that the function does not store the address of its arguments).
+#ifdef MS2_GMS2_SKIP_StringFormat
+__declspec(noinline)
+#endif
 inline CStringW StringFormat(const wchar_t* format, const fmt::ArgList& args)
 {
     try
@@ -47,7 +51,6 @@ inline CStringW StringFormat(const wchar_t* format, const fmt::ArgList& args)
     }
     return format;
 }
-#endif
 #endif
 #if defined(MS2_GMS2_LATE_CInputKeyHandler__WasKeyPressed) && !defined(MS2_GMS2_GIVEN_CInputKeyHandler__WasKeyPressed)
 #define MS2_GMS2_GIVEN_CInputKeyHandler__WasKeyPressed
@@ -471,10 +474,9 @@ inline float GetPlanarDistance(Vector3 a, Vector3 b)
 #define MS2_GMS2_GIVEN_FUN_140ae1c10
 #ifndef MS2_GMS2_SKIP_FUN_140ae1c10
 extern int DAT_1439f8208;
-extern int DAT_143ae2960;
 inline int FUN_140ae1c10()
 {
-    return (std::max)(DAT_1439f8208, DAT_143ae2960);
+    return DAT_1439f8208;
 }
 #endif
 #endif

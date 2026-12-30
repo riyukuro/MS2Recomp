@@ -1,0 +1,7 @@
+#unit	marker	choice
+?\avatarpet_gms2.cpp	CEffectService__FUN_1411a6060	hide
+?\avatarpet_gms2.cpp	CNpcData__IsBoss	hide
+?\avatarpet_gms2.cpp	GameObject__GetObjectId	hide
+?\avatarpet_gms2.cpp	NoticeMessage__SetActor	hide
+?\avatarpet_gms2.cpp	NoticeMessage__ctor	hide
+?\uiskillbookautodistributedialog.cpp	AScript__FUN_140be23c0	hide

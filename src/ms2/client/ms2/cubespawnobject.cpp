@@ -34,11 +34,6 @@
 #include "ms2/client/ms2/effectdummy.h"   // C3: std::vector<CEffectDummy> (the npc row part list)
 #include <vector>
 
-#ifdef MS2_GMS2
-// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/2:_Ptr
-// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
-#endif  // MS2_GMS2
-
 // ---- unit-local placeholders ----
 
 class Unk_NpcTableCli* GetNpcDataTableCli();   // C3: was GetNpcDataTableCli
@@ -231,8 +226,8 @@ int CubeSpawnObject::vfunc_69()
 {
     if (m_spNpc == NULL)
         return 0;
-    if (m_spNpc->m_nEmotionId != 0)
-        return m_spNpc->m_nEmotionId;
+    if (m_spNpc->m_nEmotionId /*GMS2 m_basic.m_nEmotionId*/ != 0)
+        return m_spNpc->m_nEmotionId /*GMS2 m_basic.m_nEmotionId*/;
     return m_spNpc->GetId();
 }
 MS2_REPLACE_METHOD(0x140a4eff0, CubeSpawnObject, vfunc_69, 128, 0xCE493C67);

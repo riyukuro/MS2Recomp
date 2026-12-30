@@ -487,7 +487,9 @@ unsigned FUN_14021c7c0(const CString& str);                         // the id of
 
 #ifdef MS2_GMS2
 void InitNpcRaces();
-int FindNpcRace(CString strName, int* pnRace);                      // 0: no such race
+#include "ms2/placeholder/npcrace_gms2.h"
+extern ATL::CAtlMap<CString, ENpcRace, ATL::CStringElementTraits<CString> > g_mapNpcRace;   // npcdata.cpp: race -> number
+template <class T> void Unk_FileLog(class CLogString*, int, int, const wchar_t*, const T&);   // the called form of the log below
 #endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731e0
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
@@ -563,7 +565,11 @@ void FUN_141815db0(void* pThis)
 }
 
 // @0x1418176e0
+#ifndef MS2_GMS2
 void CStringTable::CStringCache::FUN_1418176e0(CString strFile)
+#else   // MS2_GMS2
+inline void CStringTable::CStringCache::FUN_1418176e0(CString strFile)
+#endif  // !MS2_GMS2
 {
     CString strPath = FUN_14071ae20(strFile);
     MS2Ptr<CCacheData> spFile(new CCacheData);
@@ -1039,14 +1045,15 @@ int CStringTable::FindIdByName(int nTable, const CStringW& strName)
 int CStringTable::FindIdByName(int nTable, const CStringW& strName)
 {
     CachePtr spCache(0);
-    if (m_caches.Lookup(nTable, spCache))
+    if (!m_caches.Lookup(nTable, spCache))
+        return -1;
+    if (Unk_LockGuard guard = spCache->m_lock) { __assume(0); } else
     {
-        Unk_CriticalSectionLock lock(spCache->m_lock, 1);
-        for (POSITION pos = spCache->m_strings.GetHeadPosition(); pos; spCache->m_strings.GetNext(pos))
-        {
-            if (strName.CompareNoCase(spCache->m_strings.GetValueAt(pos)) == 0)
-                return spCache->m_strings.GetKeyAt(pos);
-        }
+    for (POSITION pos = spCache->m_strings.GetHeadPosition(); pos; spCache->m_strings.GetNext(pos))
+    {
+        if (strName.CompareNoCase(spCache->m_strings.GetValueAt(pos)) == 0)
+            return spCache->m_strings.GetKeyAt(pos);
+    }
     }
     return -1;
 }
@@ -1138,6 +1145,10 @@ CStringW CStringTable::GetInventoryTabName(int nTab)
     case 4: return GetStringCommon(0x25a);
     case 7: return GetStringCommon(0x25b);
     case 2: return GetStringCommon(0x25c);
+
+#ifdef MS2_GMS2
+    case 8: return GetStringCommon(0x269);     // a tab of the global client
+#endif  // MS2_GMS2
     case 1: return GetStringCommon(0x25d);
     case 6: return GetStringCommon(0x25e);
     case 5: return GetStringCommon(0x25f);
@@ -1147,14 +1158,12 @@ CStringW CStringTable::GetInventoryTabName(int nTab)
     case 10 /*GMS2 11*/: return GetStringCommon(0x263);
     case 11 /*GMS2 12*/: return GetStringCommon(0x264);
     case 12 /*GMS2 13*/: return GetStringCommon(0x265);
-    case 0xd /*GMS2 0xf*/: return GetStringCommonByKey(L"s_inventory_tab_lapenshard");
-    case 0xe /*GMS2 0x10*/: return GetStringCommonByKey(L"s_inventory_tab_piece");
 
 #ifdef MS2_GMS2
-    // Two tabs of the global client: 8 stands between summon and skin, 14 after badge.
-    case 8: return GetStringCommon(0x269);
-    case 0xe: return GetStringCommon(0x273);
+    case 0xe: return GetStringCommon(0x273);   // a tab of the global client
 #endif  // MS2_GMS2
+    case 0xd /*GMS2 0xf*/: return GetStringCommonByKey(L"s_inventory_tab_lapenshard");
+    case 0xe /*GMS2 0x10*/: return GetStringCommonByKey(L"s_inventory_tab_piece");
     default: return GetStringCommon(0);
     }
 }
@@ -1255,7 +1264,12 @@ int CStringTable::LoadRaceNames(CachePtr spCache)
 #ifdef MS2_GMS2
     InitNpcRaces();
 #endif  // MS2_GMS2
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(spCache->m_lock, 1);
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = spCache->m_lock) { __assume(0); } else
+    {
+#endif  // !MS2_GMS2
     spCache->m_strings.RemoveAll();
     for (POSITION pos = spCache->m_files.GetHeadPosition(); pos != 0; spCache->m_files.GetNext(pos))
     {
@@ -1275,7 +1289,7 @@ int CStringTable::LoadRaceNames(CachePtr spCache)
 #ifndef MS2_GMS2
             Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, *spFile->GetPath());
 #else   // MS2_GMS2
-            Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, spFile->GetPath());
+            Unk_FileLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, spFile->GetPath());
 #endif  // !MS2_GMS2
             return 0;
         }
@@ -1291,8 +1305,8 @@ int CStringTable::LoadRaceNames(CachePtr spCache)
 #ifndef MS2_GMS2
             unsigned nId = FUN_14021c7c0(strId);
 #else   // MS2_GMS2
-            int nId;   // the id is the name of a race; an unknown name leaves the number unset
-            FindNpcRace(strId, &nId);
+            ENpcRace nId;   // the id is the name of a race; an unknown name leaves the number unset
+            g_mapNpcRace.Lookup(strId, nId);
 #endif  // !MS2_GMS2
             spCache->m_strings.SetAt(nId, strText);
         }
@@ -1303,12 +1317,21 @@ int CStringTable::LoadRaceNames(CachePtr spCache)
 #endif  // !MS2_GMS2
     }
     return 1;
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x141814310
 int CStringTable::FUN_141814310(CachePtr spCache, CString strAttr)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(spCache->m_lock, 1);
+#else   // MS2_GMS2
+    if (Unk_LockGuard guard = spCache->m_lock) { __assume(0); } else
+    {
+#endif  // !MS2_GMS2
     spCache->m_strings.RemoveAll();
     for (POSITION pos = spCache->m_files.GetHeadPosition(); pos != 0; spCache->m_files.GetNext(pos))
     {
@@ -1328,7 +1351,7 @@ int CStringTable::FUN_141814310(CachePtr spCache, CString strAttr)
 #ifndef MS2_GMS2
             Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, *spFile->GetPath());
 #else   // MS2_GMS2
-            Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, spFile->GetPath());
+            Unk_FileLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, spFile->GetPath());
 #endif  // !MS2_GMS2
             return 0;
         }
@@ -1352,6 +1375,10 @@ int CStringTable::FUN_141814310(CachePtr spCache, CString strAttr)
 #endif  // !MS2_GMS2
     }
     return 1;
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 
 // @0x141814750
@@ -1476,7 +1503,7 @@ int CStringTable::LoadLevelDescFiles(LevelDescMap& rMap, CachePtr spCache)
 #ifndef MS2_GMS2
             Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, *spFile->GetPath());
 #else   // MS2_GMS2
-            Unk_AchieveLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, spFile->GetPath());
+            Unk_FileLog<CString>((class CLogString*)GetLogString(), 1, 0x13, MS2_XML_FORMAT_ERROR, spFile->GetPath());
 #endif  // !MS2_GMS2
             continue;
         }

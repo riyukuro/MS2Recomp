@@ -22,7 +22,7 @@ public:
     typedef TFunctor<void,EmptyParam> CompletionCallback;
     CFileSearcher();
     virtual ~CFileSearcher();
-    virtual unsigned vfunc_1(void*,Unk_140659080&);
+    virtual unsigned /*GMS2 int*/ vfunc_1(void*,Unk_140659080&);
     void SetProgressCallback(ProgressCallback);
     void SetCompleteCallback(CompletionCallback);
     bool StartSearch(const EntryList&,const std::set<CString>&,int,bool);

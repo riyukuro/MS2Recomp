@@ -1907,7 +1907,8 @@ bool CLua::CalcItemSocketUnlockIngredient(int a, int b, unsigned short c, unsign
         if (!context->Call()) { return false; }
         int nKinds = (int)context->Integer(1);
         if (nKinds > 0) {
-            for (int i = 2; i < nKinds * 2 + 2; i += 2) {
+            int nEnd = nKinds * 2 + 2;
+            for (int i = 2; i < nEnd; i += 2) {
                 int nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(CString(context->String(i)));
                 int nCount = (int)context->Integer(i + 1);
                 rList.FUN_14026bd10(nTag, nCount);
@@ -2169,6 +2170,12 @@ float CLua::CalcSurvivalObservingAdventureFactor(int a, int b) {
         if (!context->Call()) { return 0; }
         return (float)context->Number(1);
     }
+}
+
+// @gms 0x1403d8390 ?Validate@CLuaItemOption@@UEAAXXZ
+void CLuaItemOption::Validate()
+{
+    CLua::Validate();
 }
 
 // @gms 0x1403d83a0 ?CalcOptionRange@CLua@@QEAAXPEBDHIHHMHIHPEAM1@Z

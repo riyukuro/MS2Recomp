@@ -41,6 +41,10 @@
 #include "ms2/commonfiles/meratproductkey.h"   // C3: the product key of CMeratMarketMan::FUN_140d578d0
 #include <efd/Point2.h>   // C3: efd::Point2::ZERO
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/pcinfo.h"
+#endif  // MS2_GMS2
+
 MS2_EMIT_CRT_MEMMOVE_S();
 
 // ---- statics of the market's shared header (init order: the two sort name tables, then three attribute names) ----
@@ -50,6 +54,10 @@ static CString s_strSortTypeNamesLike[] = {"None", "Buy", "Like", "PriceLow", "P
 static CString s_strJobCode = "jobCode";
 static CString s_strSortValue = "sortValue";
 static CString s_strTabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 
 // ---- unit-local views of exe objects ----
 
@@ -73,6 +81,10 @@ struct Unk_MeratOid
     int m_nPremiumId;                                       // +0x00
     __int64 m_nUgcId;                                       // +0x08
 };
+
+#ifdef MS2_GMS2
+inline Unk_MeratOid::Unk_MeratOid() : m_nPremiumId(0), m_nUgcId(0) {}
+#endif  // MS2_GMS2
 
 // The world singleton: the pending buy list.
 class Unk_LpWorld : public CMeratMarketMan

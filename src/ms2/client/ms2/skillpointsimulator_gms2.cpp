@@ -24,8 +24,7 @@ void CopyMap(MAP& kDest, MAP& kSrc)
 {
     for (POSITION pos = kSrc.GetStartPosition(); pos != 0; kSrc.GetNext(pos))
     {
-        const typename MAP::CPair* pPair = kSrc.GetAt(pos);
-        kDest.SetAt(pPair->m_key, pPair->m_value);
+        kDest.SetAt(kSrc.GetKeyAt(pos), kSrc.GetValueAt(pos));
     }
 }
 
@@ -310,29 +309,28 @@ int CSkillPointSimulator::CheckRequirements(unsigned nSkillId, unsigned short nL
         return 0;
     if (((const Unk_SkillRequirement*)spData.get())->m_nLevel > m_nLevel)
         return 0;
-    if (((const Unk_SkillRequirement*)spData.get())->m_skillIds.GetCount() != 0)
+    const Unk_SkillRequirement* pSkills = (const Unk_SkillRequirement*)spData.get();
+    const ATL::CAtlArray<unsigned>& skillIds = pSkills->m_skillIds;
+    for (unsigned i = 0; i < skillIds.GetCount(); i++)
     {
-        const Unk_SkillRequirement* pNeed = (const Unk_SkillRequirement*)spData.get();
-        for (unsigned i = 0; pNeed->m_skillIds.GetCount() > i; i++)
-        {
-            JobSkillPtr spReq = GetEditSkill(pNeed->m_skillIds[i]);
-            if (spReq == 0)
-                return 0;
-            if (!spReq->m_bLearned)
-                return 0;
-            if (spReq->m_nLevel < pNeed->m_skillLevels[i])
-                return 0;
-        }
+        JobSkillPtr spReq = GetEditSkill(skillIds[i]);
+        if (spReq == 0)
+            return 0;
+        if (!spReq->m_bLearned)
+            return 0;
+        if (spReq->m_nLevel < pSkills->m_skillLevels[i])
+            return 0;
     }
-    if (((const Unk_SkillRequirement*)spData.get())->m_questIds.GetCount() != 0)
+    const Unk_SkillRequirement* pNeed = (const Unk_SkillRequirement*)spData.get();
+    const ATL::CAtlArray<unsigned>& questIds = pNeed->m_questIds;
+    if (questIds.GetCount() != 0)
     {
         MyPC* pPlayer = (MyPC*)WorldService::GetInstance()->GetLocalPlayer();
         if (pPlayer == 0)
             return 0;
-        const Unk_SkillRequirement* pNeed = (const Unk_SkillRequirement*)spData.get();
-        for (unsigned i = 0; pNeed->m_questIds.GetCount() > i; i++)
+        for (unsigned i = 0; i < questIds.GetCount(); i++)
         {
-            if (!((CQuestManagerCommon*)((char*)pPlayer->GetQuestManager() + 0x10))->IsQuestRewarded(pNeed->m_questIds[i]))
+            if (!((CQuestManagerCommon*)((char*)pPlayer->GetQuestManager() + 0x10))->IsQuestRewarded(questIds[i]))
                 return 0;
         }
     }
@@ -559,7 +557,7 @@ void CSkillPointSimulator::Commit(int nRank)
             continue;
         JobSkillPtr spCopy(new JobSkill);
         CopySkill(*spCopy, *sp);
-        m_mapSnapshot.SetAt(sp->GetID(), spCopy);
+        m_mapSnapshot.SetAt(sp->m_nId, spCopy);
     }
     for (POSITION posKeep = keep.GetStartPosition(); posKeep != 0; keep.GetNext(posKeep))
     {

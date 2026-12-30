@@ -249,6 +249,10 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+#include <algorithm>
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/featuremanager.h"
 #include "ms2/commonfiles/item.h"
 #include "ms2/client/ms2/uimainplayerinfo.h"
@@ -354,7 +358,24 @@ void FUN_140a01250(efd::Point3 kRot, efd::Point3* pForward, efd::Point3* pRight)
 class CCapRotationController   // C3: static member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     static float SafeAcos(float);
+#else   // MS2_GMS2
+    static float SafeAcos(float fCos)
+    {
+        if (-1.0f < fCos)
+        {
+            if (fCos < 1.0f)
+                return acosf(fCos);
+            else
+                return 0.0f;
+        }
+        else
+        {
+            return 3.1415927f;
+        }
+    }
+#endif  // !MS2_GMS2
 };
 float FUN_1409f2310(float f);                                       // sin
 class CLogString;
@@ -422,7 +443,7 @@ struct Unk_RayCastInfo
     efd::Point3 m_origin;                                           // +0x00
     efd::Point3 m_dir;                                              // +0x0c
     float m_maxDist;                                                // +0x18
-    int m_groups;                                                   // +0x1c collision groups
+    int /*GMS2 unsigned*/ m_groups;                                                   // +0x1c collision groups
     void* m_20;
     void* m_28;
     void* m_hitEntity;                                              // +0x30
@@ -867,6 +888,7 @@ void PC::vfunc_9(void* p)
 #include "ms2/placeholder/cmainsystem.h"
 #include "ms2/client/ms2/camera.h"
 #include "ms2/client/ms2/cameramode.h"
+#include "ms2/commonfiles/logstring.h"
 #endif  // MS2_GMS2
 
 // @0x141651370
@@ -1086,7 +1108,7 @@ void PC::vfunc_34(void* p)
         MS2Ptr<AdditionalCli> spBuff = m_unk_748.FUN_14096fc80(static_cast<CDotDamageRecord*>(p)->m_nEffectLevel);
         if (!spBuff)
             break;
-        int nMaterial = spBuff->GetLevelData()->m_dotDamage.m_nSoundMaterial;
+        int nMaterial = spBuff->GetLevelData()->m_dotDamage /*GMS2 m_prop.m_dotDamage*/.m_nSoundMaterial;
         if (nMaterial == 0)
             break;
 #ifndef MS2_GMS2
@@ -1511,6 +1533,14 @@ MS2Ptr<CEquipItem> PC::GetEquipItemLayer4(int nSlot)
 {
     return reinterpret_cast<CEquipment*>(&m_kEquipDE0)->GetItemAt(nSlot, 4 /*GMS2 5*/);
 }
+
+#ifdef MS2_GMS2
+// @gms 0x140b9bd20 ?GetEquipItemKind4@PC@@QEAA?AV?$MS2Ptr@VCEquipItem@@@@H@Z
+MS2Ptr<CEquipItem> PC::GetEquipItemKind4(int nSlot)
+{
+    return reinterpret_cast<CEquipment*>(&m_kEquipDE0)->GetItemAt(nSlot, 4);
+}
+#endif  // MS2_GMS2
 
 // @0x141655e10
 MS2Ptr<CEquipItem> PC::FUN_141655e10(int nSlot)
@@ -2217,19 +2247,19 @@ __forceinline void PC::FUN_141661840(int nSkillId, short nLevel)
     if (GetLaunchOptions()->IsEffectPendingLoad())
         return;
     MS2Ptr<SkillLevelData> spLevel = SkillDataTable::GetSkillLevelData(nSkillId, nLevel);
-    if (spLevel.get())
+    if (spLevel.IsNull())
+        return;
+    MyPC* pMyPC = (MyPC*)efd::DynamicCast<Unk_AkoMyPC, PCBase>(this);
+    const auto& kIds = spLevel->m_changeSkill.m_arrChangeSkillID;
+    const auto& kLevels = spLevel->m_changeSkill.m_arrChangeSkillLevel;
+    if (kIds.GetCount() != kLevels.GetCount())
+        return;
+    if (kIds.GetCount() == 0)
+        return;
+    for (unsigned i = 0; i < kIds.GetCount(); i++)
     {
-        MyPC* pMyPC = (MyPC*)efd::DynamicCast<Unk_AkoMyPC, PCBase>(this);
-        if (spLevel->m_changeSkill.m_arrChangeSkillID.GetCount() == spLevel->m_changeSkill.m_arrChangeSkillLevel.GetCount()
-            && !spLevel->m_changeSkill.m_arrChangeSkillID.IsEmpty())
-        {
-            for (unsigned i = 0; i < spLevel->m_changeSkill.m_arrChangeSkillID.GetCount(); i++)
-            {
-                if (spLevel->m_changeSkill.m_arrChangeSkillID[i] != nSkillId)
-                    TSingleton<CFilePreload>::GetInstance()->FUN_141210540(spLevel->m_changeSkill.m_arrChangeSkillID[i],
-                        spLevel->m_changeSkill.m_arrChangeSkillLevel[i], pMyPC ? 2 : 3);
-            }
-        }
+        if (kIds[i] != nSkillId)
+            TSingleton<CFilePreload>::GetInstance()->FUN_141210540(kIds[i], kLevels[i], pMyPC ? 2 : 3);
     }
 }
 #endif  // !MS2_GMS2
@@ -2462,43 +2492,53 @@ void FUN_140291bc0(struct Unk_CommonVec3*);
 // @gms 0x140b9f530 ?TurnTowardTargetYaw@PC@@UEAAXM@Z
 void PC::TurnTowardTargetYaw(float fTime)
 {
-    CGuideObject* pCubeGuide = 0;
-    if (m_spGuide1228[0] != 0 && m_spGuide1228[0]->TypeCast(0x6200050, (void**)&pCubeGuide) && pCubeGuide != 0)
     {
-        // placing cubes: ease into the target angle
-        m_f934 = NormalizeAngle(m_f934);
-        NiPoint3 kRot = vfunc_20();
-        float fDiff = NormalizeAngle(m_f934 - kRot.z);
-        float fLeft = fabsf(fDiff);
-        float fSpeed = std::min(fLeft * 10.0f, GetTurnSpeed());
-        if (fDiff <= 0.0f)
-            fSpeed = fDiff < 0.0f ? -fSpeed : 0.0f;
-        float fStep = fSpeed * fTime;
-        kRot.z = fLeft < fabsf(fStep) ? m_f934 : kRot.z + fStep;
-        kRot.z = NormalizeAngle(kRot.z);
-        FUN_140291bc0((struct Unk_CommonVec3*)&kRot);
-        vfunc_21(kRot);
-        return;
+        CGuideObject* pCubeGuide = 0;
+        if (m_spGuide1228[0] != 0 && m_spGuide1228[0]->TypeCast(0x6200050, (void**)&pCubeGuide) && pCubeGuide != 0)
+        {
+            // placing cubes: ease into the target angle
+            m_f934 = NormalizeAngle(m_f934);
+            NiPoint3 kRot = vfunc_20();
+            float fDiff = NormalizeAngle(m_f934 - kRot.z);
+            float fLeft = fabsf(fDiff);
+            float fSpeed = (std::min)(fLeft * 10.0f, m_unk_190.m_x);
+            if (fDiff <= 0.0f)
+                fSpeed = fDiff < 0.0f ? -fSpeed : 0.0f;
+            float fStep = fSpeed * fTime;
+            kRot.z = fLeft < fabsf(fStep) ? m_f934 : kRot.z + fStep;
+            kRot.z = NormalizeAngle(kRot.z);
+            FUN_140291bc0((struct Unk_CommonVec3*)&kRot);
+            vfunc_21(kRot);
+            return;
+        }
     }
     PCBase::TurnTowardTargetYaw(fTime);
+}
+
+static __forceinline const float& MaxOf(const float& a, const float& b)
+{
+    if (a > b)
+        return a;
+    return b;
+}
+
+static __forceinline const float& MinOf(const float& a, const float& b)
+{
+    return a < b ? a : b;
 }
 
 // @gms 0x140b9ac50 ?FUN_14166dad0@PC@@UEAAMAEBVPoint3@efd@@0@Z
 float PC::FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir)
 {
-    switch (m_unk_c00)
-    {
-    case 9:
-    case 10:
-        // the character faces where the camera looks
+    // the character faces where the camera looks
+    if (m_unk_c00 == 9 || m_unk_c00 == 10)
         return atan2f(kDir.y, kDir.x) * 57.29578f;
-    case 0xe:
-        // left and right turn the character 100 degrees a second
+    if (m_unk_c00 == 0xe)   // left and right turn the character 100 degrees a second
+    {
         if (kLook.x != 0.0f)
         {
             float fTime = TSingleton<CMainSystem>::GetInstance()->GetLastGameTimeDelta();
-            fTime = std::min(std::max(fTime, 0.0f), 1.0f / 15.0f);
-            return fTime * 100.0f * kLook.x + m_f934;
+            return MinOf(MaxOf(fTime, 0.0f), 1.0f / 15.0f) * 100.0f * kLook.x + m_f934;
         }
         return m_f934;
     }
@@ -2509,15 +2549,47 @@ float PC::FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir)
 // @gms 0x140ba9240 ?SetSlotUndrawn@PC@@QEAAX_NH@Z
 void PC::SetSlotUndrawn(bool bHide, int nSlot)
 {
-    for (int nLayer = 1; nLayer >= 0; nLayer--)
+    MS2Ptr<CEquipItem> spOver = reinterpret_cast<CEquipment*>(&m_kEquipDE0)->GetItemAt(nSlot, 1);
+    if (spOver.get() != 0)
     {
-        MS2Ptr<CEquipItem> spEquip = reinterpret_cast<CEquipment*>(&m_kEquipDE0)->GetItemAt(nSlot, nLayer);
-        if (spEquip.get() == 0 || spEquip->GetItemData() == 0 || spEquip->GetItemData()->property.doNotSkipRender)
-            continue;
-        int bChanged = bHide ? spEquip->AddTag("ExceptRender") : spEquip->RemoveTag("ExceptRender");
-        if (bChanged)
-            spEquip->FUN_1411dd280();
+        Unk_EquipItemData* pData = spOver->GetItemData();
+        if (pData != 0 && !pData->property.doNotSkipRender)
+        {
+            const char* pszTag = "ExceptRender";
+            int bChanged;
+            if (bHide)
+                bChanged = spOver->AddTag(pszTag);
+            else
+                bChanged = spOver->RemoveTag(pszTag);
+            if (bChanged)
+                spOver->FUN_1411dd280();
+        }
     }
+    MS2Ptr<CEquipItem> spBase = reinterpret_cast<CEquipment*>(&m_kEquipDE0)->GetItemAt(nSlot, 0);
+    if (spBase.get() != 0)
+    {
+        Unk_EquipItemData* pData = spBase->GetItemData();
+        if (pData != 0 && !pData->property.doNotSkipRender)
+        {
+            const char* pszTag = "ExceptRender";
+            int bChanged;
+            if (bHide)
+                bChanged = spBase->AddTag(pszTag);
+            else
+                bChanged = spBase->RemoveTag(pszTag);
+            if (bChanged)
+                spBase->FUN_1411dd280();
+        }
+    }
+}
+
+// Where the camera of the current mode stands.
+static inline efd::Point3 Unk_CameraPoint()
+{
+    CCameraMode* pMode = TSingleton<CameraMgr>::GetInstance()->GetMode();
+    if (pMode)
+        return pMode->FUN_1409f2540();
+    return efd::Point3::ZERO;
 }
 
 // Leaves out what the camera cannot see: earrings from far away, and the face, its decoration and the eyewear while the
@@ -2527,17 +2599,24 @@ void PC::gms_vfunc_157()
 {
     SetSlotUndrawn(m_unk_c0 > 1500.0f, 0xe);
 
-    efd::Point3 kForward = GetForwardDirection();
-    efd::Point3 kPos = vfunc_18();
+    efd::Point3 kForward;
+    efd::Point3 kPos;
+    kForward = GetForwardDirection();
+    kPos = vfunc_18();
     float fYaw = DirectionToYawDegrees(kForward);
-    CCameraMode* pMode = TSingleton<CameraMgr>::GetInstance()->GetMode();
-    efd::Point3 kCamera = pMode ? pMode->FUN_1409f2540() : efd::Point3::ZERO;
-    float fDiff = fYaw - DirectionToYawDegrees(kPos - kCamera);
-    float fUp = kForward.x * efd::Point3::UNIT_Z.x + kForward.y * efd::Point3::UNIT_Z.y + kForward.z * efd::Point3::UNIT_Z.z;
-    bool bBehind = fabsf(fDiff) < 16.0f;
+    float fCameraYaw = DirectionToYawDegrees(kPos - Unk_CameraPoint());
+    bool bUp = false;
+    float fUp = kForward.Dot(efd::Point3::UNIT_Z);
+    if (fUp > 0.0f)
+        bUp = true;
+    bool bBehind = fabsf(fYaw - fCameraYaw) < 16.0f;
     // a character that looks up shows its face
-    if (bBehind && fUp > 0.0f)
+    if (bBehind && bUp)
+#ifndef MS2_GMS2
         bBehind = CCapRotationController::SafeAcos(fUp) * 57.29578f >= 90.0f;
+#else   // MS2_GMS2
+        bBehind = acosf(fUp) * 57.29578f >= 90.0f;
+#endif  // !MS2_GMS2
     SetSlotUndrawn(bBehind, 0xd);
     SetSlotUndrawn(bBehind, 0xc);
     SetSlotUndrawn(bBehind, 2);
@@ -2783,10 +2862,10 @@ void PC::FUN_141663ea0()
 // @0x141663ef0
 void PC::AddAdditionalTailEffect(AdditionalCli* pCli)
 {
-    if (pCli->GetLevelData()->m_nTailEffect == 0)
+    if (pCli->GetLevelData()->m_nTailEffect /*GMS2 m_prop.m_nTailEffect*/ == 0)
         return;
     AdditionalLevelData* pData = pCli->GetLevelData();
-    MS2SvrPtr<TailEffectData> spData = GetTailEffectDataTable()->GetData(pData->m_nTailEffect);
+    MS2SvrPtr<TailEffectData> spData = GetTailEffectDataTable()->GetData(pData->m_nTailEffect /*GMS2 m_prop.m_nTailEffect*/);
     if (spData == 0)
         return;
     MS2Ptr<CTailEffectObjectFromAdditional> spTail(0);
@@ -2821,29 +2900,33 @@ void PC::RemoveAdditionalTailEffect(AdditionalCli* pCli)
 
 
 #ifdef MS2_GMS2
+// The skill set of the player's own character is applied again.
+static inline MyPC* CastToMyPC(PCBase* pThis)
+{
+    void* pCast = 0;
+    return pThis != 0 && pThis->TypeCast(0x6200004, &pCast) ? static_cast<MyPC*>(pCast) : 0;
+}
+
+static inline void ApplyOwnSkillSet(PCBase* pThis)
+{
+    MyPC* pPlayer = CastToMyPC(pThis);
+    if (pPlayer != 0)
+        pPlayer->GetSkillSystem()->ApplySkillSet();
+}
+
 // @gms 0x140ba8f50 ?ApplySkin@PC@@QEAAXW4SurvivalSkinKind@@@Z
 void PC::ApplySkin(SurvivalSkinKind eKind)
 {
-    switch (eKind)
-    {
-    case SURVIVAL_SKIN_TAIL:
+    if (eKind == SURVIVAL_SKIN_TAIL)
     {
         int nTailId = 0;
         if (m_kSkinValues.GetInt(SURVIVAL_SKIN_TAIL, nTailId) && m_spTailEffect1270 != 0)
             m_spTailEffect1270->FUN_140ad0120(nTailId);
-        break;
     }
-    case SURVIVAL_SKIN_RIDE:
-    case SURVIVAL_SKIN_GLIDER:
-    {
-        PCBase* pThis = this;
-        void* pCast = 0;
-        MyPC* pPlayer = pThis != 0 && pThis->TypeCast(0x6200004, &pCast) ? static_cast<MyPC*>(pCast) : 0;
-        if (pPlayer != 0)
-            pPlayer->GetSkillSystem()->ApplySkillSet();
-        break;
-    }
-    }
+    if (eKind == SURVIVAL_SKIN_RIDE)
+        ApplyOwnSkillSet(this);
+    if (eKind == SURVIVAL_SKIN_GLIDER)
+        ApplyOwnSkillSet(this);
 }
 #endif  // MS2_GMS2
 // @0x141664200
@@ -3123,7 +3206,11 @@ void PC::vfunc_24(int nFlags)
         {
             if (bShow && (nFlags & 2) && CPartyManager::GetInstance()->IsMemberByCharId(m_nCharIdDB8))
                 bShow = 0;
+#ifndef MS2_GMS2
             if (bShow && (nFlags & 4))
+#else   // MS2_GMS2
+            else if (bShow && (nFlags & 4))
+#endif  // !MS2_GMS2
             {
                 if (CGuildManager::GetInstance()->FindMemberByName(vfunc_77()).get())
                     bShow = 0;
@@ -3371,6 +3458,11 @@ MS2Ptr<CEquipItem> PC::FUN_141655ee0(int nSlot, bool bKind0Only)
     return spItem;
 }
 
+#ifdef MS2_GMS2
+// The cast to a player stays a call here.
+template <> PC* efd::DynamicCast<PC, PCBase>(PCBase* Source);
+#endif  // MS2_GMS2
+
 // @0x141660120
 bool PC::FUN_141660120()
 {
@@ -3516,6 +3608,17 @@ int PC::vfunc_69()
     return nItemId;
 }
 
+#ifdef MS2_GMS2
+// The entity as a player, or null.
+static __forceinline PC* CastToPC(PCBase* pActor)
+{
+    void* pValue = NULL;
+    if (pActor && pActor->TypeCast(0x6200003, &pValue))
+        return (PC*)pValue;
+    return NULL;
+}
+#endif  // MS2_GMS2
+
 // @0x14165f5d0
 int PC::vfunc_122(void* p)
 {
@@ -3560,20 +3663,23 @@ int PC::vfunc_122(void* p)
     }
 
 #ifdef MS2_GMS2
-    Ridee* pRidee = 0;
-    if (pTarget != 0 && pTarget->TypeCast(0x6200045, (void**)&pRidee) && pRidee != 0)
+    else
     {
-        if (WorldService::GetInstance()->GetFieldData()->IsSurvivalField())
+        Ridee* pRidee = 0;
+        if (pTarget != 0 && pTarget->TypeCast(0x6200045, (void**)&pRidee) && pRidee != 0)
         {
-            PC* pRider = efd::DynamicCast<PC>(pRidee->GetRider());
-            if (pRider != 0 && pRider == this)
-                return 0;
-            if (WorldService::GetInstance()->GetFieldData()->IsSquadField())
+            if (WorldService::GetInstance()->GetFieldData()->IsSurvivalField())
             {
-                if (m_nFF0 != 0 && pRider != 0 && m_nFF0 == pRider->m_nFF0)
+                PC* pRider = CastToPC(pRidee->GetRider());
+                if (pRider != 0 && pRider == this)
                     return 0;
+                if (WorldService::GetInstance()->GetFieldData()->IsSquadField())
+                {
+                    if (m_nFF0 != 0 && pRider != 0 && m_nFF0 == pRider->m_nFF0)
+                        return 0;
+                }
+                return 1;
             }
-            return 1;
         }
     }
 #endif  // MS2_GMS2
@@ -3746,6 +3852,19 @@ BOOL PC::FUN_141661e40(int* pnEnchant, int* pnGrade)
             continue;
         aEnchants.push_back(std::make_pair(pEnchant->GetLevel(), spItem->GetRarity()));
     }
+
+#ifdef MS2_GMS2
+    // the global client's order is local to this function (its sort steps know the registers of the ones they call)
+    struct Unk_PCEnchantOrder
+    {
+        bool operator()(const std::pair<int, int>& a, const std::pair<int, int>& b) const
+        {
+            if (a.first == b.first)
+                return a.second >= b.second;
+            return a.first >= b.first;
+        }
+    };
+#endif  // MS2_GMS2
     std::sort(aEnchants.begin(), aEnchants.end(), Unk_PCEnchantOrder());
     if (aEnchants.size() > 0)
     {

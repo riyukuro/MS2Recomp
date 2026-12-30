@@ -634,7 +634,7 @@ void CAfterImageEffectManager::RemoveEffect(CEffectPtr spEffect)
 }
 
 // @0x1409820d0
-bool /*GMS2 __declspec(noinline) bool*/ CAfterImageEffectManager::IsIdle() const
+bool CAfterImageEffectManager::IsIdle() const
 {
     return m_setEffects.empty();
 }

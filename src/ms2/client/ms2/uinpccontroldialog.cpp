@@ -59,7 +59,7 @@ template <> void MS2Ptr<AiDebugDialog>::Release()
 }
 
 // @0x141a67f30
-template <> MS2Ptr<AiDebugDialog>::MS2Ptr(AiDebugDialog* p)
+template <> MS2Ptr<AiDebugDialog>::MS2Ptr(AiDebugDialog* p /*GMS2 p, int bAddRef*/)
 {
     m_p = static_cast<AiDebugDialog*>(static_cast<CPtred*>(p));
     AddRef();

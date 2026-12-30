@@ -87,6 +87,10 @@ public:
 };
 UITalkCinematic* FindTalkCinematic(int nId);
 
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UITalkCinematic*, FindTalkCinematic, UITalkCinematic, int)
+#endif  // MS2_GMS2
+
 // The chat/name filter.
 class Unk_CinNameFilter : public CReservedWordTable
 {
@@ -131,6 +135,10 @@ int FUN_14074b050(CQuestData*);
 int FUN_14074b840(int nQuestId);
 int FUN_14074b950(int nQuestId);
 int FUN_140748050(CQuestData::QuestRewardItem*, int);
+
+#ifdef MS2_GMS2
+inline CQuestData::QuestRewardItem::QuestRewardItem() : m_itemId(0), m_count(1), m_job(0), m_equip(0) {}
+#endif  // MS2_GMS2
 bool FUN_1407640c0(CQuestData*);
 __int64 FUN_140761ba0(int, int);
 __int64 FUN_140761cc0(int, int);
@@ -212,7 +220,7 @@ static void FUN_141082cf0(Unk_CinIcon* pData, size_t nCount) throw()
 // @0x141082390
 Unk_CinIconArray::Unk_CinIconArray() : m_pData(0), m_nSize(0), m_nMaxSize(0), m_nGrowBy(0) {}
 // @0x141082570
-Unk_CinIconArray::~Unk_CinIconArray() throw()
+Unk_CinIconArray /*GMS2 __forceinline Unk_CinIconArray*/::~Unk_CinIconArray() throw()
 {
     if (m_pData != 0) {
         FUN_141082cf0(m_pData, m_nSize);
@@ -220,11 +228,19 @@ Unk_CinIconArray::~Unk_CinIconArray() throw()
     }
 }
 // @0x141083080
+
+#ifdef MS2_GMS2
+inline
+#endif  // MS2_GMS2
 void FUN_141083080(void* pDst, void* pSrc, size_t n)
 {
     ATL::Checked::memmove_s(pDst, n * sizeof(Unk_CinIcon), pSrc, n * sizeof(Unk_CinIcon));
 }
 // @0x141082ed0
+
+#ifdef MS2_GMS2
+inline
+#endif  // MS2_GMS2
 bool Unk_CinIconArray::GrowBuffer(size_t nNewSize)
 {
     if (nNewSize > m_nMaxSize) {
@@ -255,6 +271,10 @@ bool Unk_CinIconArray::GrowBuffer(size_t nNewSize)
     return true;
 }
 // @0x141082c40
+
+#ifdef MS2_GMS2
+inline
+#endif  // MS2_GMS2
 size_t Unk_CinIconArray::Add(const Unk_CinIcon& e)
 {
     size_t iElement = m_nSize;

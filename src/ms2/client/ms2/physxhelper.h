@@ -29,7 +29,7 @@ struct Unk_RayCastInfo {
     Vector3 m_origin;       // +0x00
     Vector3 m_dir;          // +0x0c
     float m_maxDist;                // +0x18
-    int m_groups;                   // +0x1c collision groups (0x389 by default)
+    int /*GMS2 unsigned*/ m_groups;                   // +0x1c collision groups (0x389 by default)
     void* m_20;                     // +0x20 first ignored entity
     void* m_28;                     // +0x28 second ignored entity
     void* m_hitEntity;              // +0x30 entity owning the hit actor

@@ -10,6 +10,10 @@
 #undef min
 #undef max
 #include <NxVec3.h>       // C3: the box corners
+
+#ifdef MS2_GMS2
+#include <NxPhysics.h>
+#endif  // MS2_GMS2
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include <math.h>
@@ -59,11 +63,17 @@ void CFrustumCollision::vfunc_3(NiPoint3 ptPos, NiPoint3 ptDir, float fScale)
     m_ptForward.Unitize();
     m_ptRight.Unitize();
 
+#ifndef MS2_GMS2
     m_ptOrigin = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>((reinterpret_cast<const efd::Point3&>(ptPos) + reinterpret_cast<const efd::Point3&>(m_ptForward) * (-m_ptSize.y)) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(Vector3(0.0f, 0.0f, -m_ptSize.z)))));
     m_ptApex = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(m_ptOrigin) + reinterpret_cast<const efd::Point3&>(m_ptForward) * (-m_fApexDist)));
+#else   // MS2_GMS2
+    m_ptOrigin = (reinterpret_cast<const efd::Point3&>(ptPos) + -m_ptSize.y * m_ptForward) + (Vector3(0.0f, 0.0f, -m_ptSize.z));
+    m_ptApex = m_ptOrigin + -m_fApexDist * m_ptForward;
+#endif  // !MS2_GMS2
 
     m_spMesh->SetPrimitiveType(NiPrimitiveType::PRIMITIVE_LINESTRIPS);
     m_spMesh->RemoveAllStreamRefs();
+#ifndef MS2_GMS2
     m_aCorners[0] = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>((reinterpret_cast<const efd::Point3&>(m_ptOrigin) + reinterpret_cast<const efd::Point3&>(m_ptRight) * (-m_fNearHalfWidth)) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(Vector3(0.0f, 0.0f, m_fHeight * 2.0f)))));
     m_aCorners[1] = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>((reinterpret_cast<const efd::Point3&>(m_ptOrigin) + reinterpret_cast<const efd::Point3&>(m_ptRight) * (-m_fNearHalfWidth)) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(Vector3(0.0f, 0.0f, 0.0f)))));
     m_aCorners[2] = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>((reinterpret_cast<const efd::Point3&>(m_ptOrigin) + reinterpret_cast<const efd::Point3&>(m_ptRight) * m_fNearHalfWidth) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(Vector3(0.0f, 0.0f, 0.0f)))));
@@ -73,6 +83,17 @@ void CFrustumCollision::vfunc_3(NiPoint3 ptPos, NiPoint3 ptDir, float fScale)
     m_aCorners[5] = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(((reinterpret_cast<const efd::Point3&>(m_ptOrigin) + reinterpret_cast<const efd::Point3&>(m_ptForward) * m_fDepth) + reinterpret_cast<const efd::Point3&>(m_ptRight) * (-m_fFarHalfWidth)) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(Vector3(0.0f, 0.0f, 0.0f)))));
     m_aCorners[6] = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(((reinterpret_cast<const efd::Point3&>(m_ptOrigin) + reinterpret_cast<const efd::Point3&>(m_ptForward) * m_fDepth) + reinterpret_cast<const efd::Point3&>(m_ptRight) * m_fFarHalfWidth) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(Vector3(0.0f, 0.0f, 0.0f)))));
     m_aCorners[7] = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(((reinterpret_cast<const efd::Point3&>(m_ptOrigin) + reinterpret_cast<const efd::Point3&>(m_ptForward) * m_fDepth) + reinterpret_cast<const efd::Point3&>(m_ptRight) * m_fFarHalfWidth) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(Vector3(0.0f, 0.0f, m_fHeight * 2.0f)))));
+#else   // MS2_GMS2
+    m_aCorners[0] = (m_ptOrigin + m_ptRight * -m_fNearHalfWidth) + (Vector3(0.0f, 0.0f, m_fHeight + m_fHeight));
+    m_aCorners[1] = (m_ptOrigin + m_ptRight * -m_fNearHalfWidth) + (Vector3(0.0f, 0.0f, 0.0f));
+    m_aCorners[2] = (m_ptOrigin + m_ptRight * m_fNearHalfWidth) + (Vector3(0.0f, 0.0f, 0.0f));
+    m_aCorners[3] = (m_ptOrigin + m_ptRight * m_fNearHalfWidth) + (Vector3(0.0f, 0.0f, m_fHeight + m_fHeight));
+
+    m_aCorners[4] = ((m_ptOrigin + m_fDepth * m_ptForward) + -m_fFarHalfWidth * m_ptRight) + (Vector3(0.0f, 0.0f, m_fHeight + m_fHeight));
+    m_aCorners[5] = ((m_ptOrigin + m_fDepth * m_ptForward) + -m_fFarHalfWidth * m_ptRight) + (Vector3(0.0f, 0.0f, 0.0f));
+    m_aCorners[6] = ((m_ptOrigin + m_fDepth * m_ptForward) + m_fFarHalfWidth * m_ptRight) + (Vector3(0.0f, 0.0f, 0.0f));
+    m_aCorners[7] = ((m_ptOrigin + m_fDepth * m_ptForward) + m_fFarHalfWidth * m_ptRight) + (Vector3(0.0f, 0.0f, m_fHeight + m_fHeight));
+#endif  // !MS2_GMS2
 
     m_aEdgeA[0] = static_cast<NiPoint3&&>(const_cast<NiPoint3&>(reinterpret_cast<const NiPoint3&>(static_cast<const Unk_NiPoint3&>(m_ptApex))));
     m_aEdgeA[1] = static_cast<NiPoint3&&>(const_cast<NiPoint3&>(reinterpret_cast<const NiPoint3&>(static_cast<const Unk_NiPoint3&>(m_aCorners[4]))));
@@ -126,7 +147,11 @@ int CFrustumCollision::ContainsPoint(const Vector3& pt) const
 int CFrustumCollision::IntersectsBox(const void* pBox) const
 {
     NxVec3 aBoxCorners[8];
+#ifndef MS2_GMS2
     NxComputeBoxPoints(*(class NxBox const*)(pBox), (class NxVec3*)(aBoxCorners));
+#else   // MS2_GMS2
+    NxGetUtilLib()->NxComputeBoxPoints(*(class NxBox const*)(pBox), (class NxVec3*)(aBoxCorners));
+#endif  // !MS2_GMS2
 
     NiPoint2 akBoxEdge[8];
     akBoxEdge[0] = NiPoint2(aBoxCorners[0].x, aBoxCorners[0].y);

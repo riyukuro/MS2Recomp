@@ -139,7 +139,11 @@ public:
 #else   // MS2_GMS2
     void FUN_1409dfba0(MS2Ptr<CItemData> spData, ATL::CAtlList<CStringW>& list, int* pExpiring, unsigned nMax);
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     int FUN_1409e0450(int nItemId, __int64 nExpiry);                     // part 5: the item expires soon
+#else   // MS2_GMS2
+    int FUN_1409e0450(int nItemId);                                      // part 5: an item of the box has a life time
+#endif  // !MS2_GMS2
     // ---- end part 2 ----
     // ---- astooltip.cpp part 3 members (owner: part 3 agent; append here only) ----
     void FUN_1409d3010(CItem* pItem);                                    // customizeColorData

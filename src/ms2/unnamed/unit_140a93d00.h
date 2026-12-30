@@ -197,7 +197,7 @@ public:
     virtual void Create();                                  // 0x140a9a9c0
     virtual void Play();                                    // 0x140a9ad10
     void OnFieldChanged(unsigned short nFieldType);         // 0x140a9ac20
-    void SetReturnState(int nState) { m_nReturnState = nState; }  // 0x140a9acf0
+    void /*GMS2 __declspec(noinline) void*/ SetReturnState(int nState) { m_nReturnState = nState; }  // 0x140a9acf0
 
     int m_nReturnState;                                     // +0x30
     unsigned short m_nFieldType;                            // +0x34

@@ -185,12 +185,24 @@ void EquipModelWindApplier::OnTick(double fDeltaTime)
         m_fElapsed = 0;
     }
     static float s_fStrength = reinterpret_cast<Common::Constants::Value<float>*>(((char*)GetClientConstants()) + 0x2ff8 /*GMS2 0x3550*/)->Read();
+#ifndef MS2_GMS2
     float fGust = s_fStrength * (float)fDeltaTime * (FUN_1409f2310((m_fElapsed / m_fPeriod) * 2.0f * 3.1415927f - 3.1415927f) + 1.0f);
+#else   // MS2_GMS2
+    float fWave = FUN_1409f2310((m_fElapsed / m_fPeriod) * 2.0f * 3.1415927f - 3.1415927f);
+    float fGust = (float)fDeltaTime * s_fStrength * (fWave + 1.0f);
+#endif  // !MS2_GMS2
     m_fElapsed = (float)(m_fElapsed + fDeltaTime);
 
     Vector3 ptRot = pObj->GetRotation();
     ptRot = (reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(ptRot) * 3.1415927f)) / 180.0f);
+#ifndef MS2_GMS2
     NxVec3 vForce(-fGust * FUN_1409f25a0(ptRot.z), fGust * FUN_1409f2310(ptRot.z), 0);
+#else   // MS2_GMS2
+    NxVec3 vForce;
+    vForce.x = -fGust * FUN_1409f25a0(ptRot.z);
+    vForce.y = fGust * FUN_1409f2310(ptRot.z);
+    vForce.z = 0;
+#endif  // !MS2_GMS2
     if (!vForce.isFinite()) {
         EE_LOG_AT(0x12, efd::ILogger::kERR1, ("EquipModelWindApplier::OnTick"), MS2_THIS_FILE, 0x54);
         if (DAT_143afc898 != 0) {

@@ -112,9 +112,18 @@ void TriggerCrash(int nType)
         Printf(psz);
         break;
     }
+#ifndef MS2_GMS2
     case 5:
         FUN_140cca9d0();
         break;
+#else   // MS2_GMS2
+    case 5:
+    {
+        char* pBuffer = new char[0x7ffffffc];
+        FUN_140cca9d0();
+    }
+        break;
+#endif  // !MS2_GMS2
     case 6:
         ATL::AtlThrowImpl(0x8007000e);
         break;

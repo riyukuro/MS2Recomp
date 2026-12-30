@@ -236,7 +236,12 @@ bool WeddingHallData::Read(TiXmlElement* pNode)
         {
             if (((ItemAble&)(*it)->m_item).vfunc_o18_0() == ((ItemAble&)spItem->m_item).vfunc_o18_0())
             {
+#ifndef MS2_GMS2
                 if (((ItemAble&)(*it)->m_item).vfunc_o18_1() == ((ItemAble&)spItem->m_item).vfunc_o18_1())
+#else   // MS2_GMS2
+                ItemAble& kHave = (ItemAble&)(*it)->m_item;
+                if (kHave.vfunc_o18_1() == ((ItemAble&)spItem->m_item).vfunc_o18_1())
+#endif  // !MS2_GMS2
                 {
                     (*it)->m_item.m_count += ((ItemAble&)spItem->m_item).vfunc_o18_2();
                     bMerged = true;
@@ -813,6 +818,7 @@ bool WeddingTable::GetUpgradeItems(int nFromPackageId, int nFromHallId, int nToP
     const std::vector<MS2Ptr<WeddingRewardItem> >& toItems = spToHall->m_items;
     for (std::vector<MS2Ptr<WeddingRewardItem> >::const_iterator itTo = toItems.begin(); itTo != toItems.end(); ++itTo)
     {
+#ifndef MS2_GMS2
         ItemEntity& to = (*itTo)->m_item;
         bool bFound = false;
         for (std::vector<MS2Ptr<WeddingRewardItem> >::const_iterator itFrom = fromItems.begin(); itFrom != fromItems.end();
@@ -845,6 +851,40 @@ bool WeddingTable::GetUpgradeItems(int nFromPackageId, int nFromHallId, int nToP
             item.m_count = to.m_count;
             items.push_back(item);
         }
+#else   // MS2_GMS2
+        WeddingRewardItem* pTo = *itTo;
+        bool bFound = false;
+        for (std::vector<MS2Ptr<WeddingRewardItem> >::const_iterator itFrom = fromItems.begin(); itFrom != fromItems.end();
+             ++itFrom)
+        {
+            ItemEntity& from = (*itFrom)->m_item;
+            if (((ItemAble&)pTo->m_item).vfunc_o18_0() == ((ItemAble&)from).vfunc_o18_0())
+            {
+                if (((ItemAble&)pTo->m_item).vfunc_o18_1() == ((ItemAble&)from).vfunc_o18_1())
+                {
+                    int nCount = ((unsigned int)(pTo->m_item.m_count - from.m_count) < 0) ? 0 : pTo->m_item.m_count - from.m_count;
+                    if (nCount > 0)
+                    {
+                        ItemEntity item;
+                        item.m_itemId = pTo->m_item.m_itemId;
+                        item.SetRank(pTo->m_item.FieldRank());
+                        item.m_count = nCount;
+                        items.push_back(item);
+                    }
+                    bFound = true;
+                    break;
+                }
+            }
+        }
+        if (!bFound)
+        {
+            ItemEntity item;
+            item.m_itemId = pTo->m_item.m_itemId;
+            item.SetRank(pTo->m_item.FieldRank());
+            item.m_count = pTo->m_item.m_count;
+            items.push_back(item);
+        }
+#endif  // !MS2_GMS2
     }
     return true;
 }

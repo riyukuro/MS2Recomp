@@ -132,6 +132,10 @@ public:
     int GetRowCount();                                            // the row count
     Unk_PvpTimerItem* FUN_141017fb0(int nRank);                     // the row of a rank
     void FUN_141018010();                                           // sort the rows, rebuild the map
+
+#ifdef MS2_GMS2
+    void SortRowsHere();                                            // the same, for the place where the compiler expanded it
+#endif  // MS2_GMS2
 #ifndef MS2_GMS2
     void FUN_141018260(unsigned __int64 nCharId, int nScore, int nKill, int nDeath, unsigned n1c);   // add / update a row
 #else   // MS2_GMS2
@@ -259,6 +263,22 @@ Unk_PvpTimerItem* Unk_PvpTimer::FUN_141017fb0(int nRank)
     return m_items[nIndex];
 }
 
+#ifdef MS2_GMS2
+__forceinline void Unk_PvpTimer::SortRowsHere()
+{
+    std::sort(m_items.begin(), m_items.end(), FUN_141018720);   // one order for every mode
+    m_ranks.RemoveAll();
+    for (size_t i = 0; i < m_items.size(); ++i)
+    {
+        Unk_PvpTimerItem* pItem = m_items[i];
+        if (pItem == 0)
+            continue;
+        int nRank = (int)(i + 1);
+        m_ranks.SetAt(pItem->m_nCharId, nRank);
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x141018010
 void Unk_PvpTimer::FUN_141018010()
 {
@@ -270,9 +290,6 @@ void Unk_PvpTimer::FUN_141018010()
         std::sort(m_items.begin(), m_items.end(), FUN_141018720);
     else if (pPC->GetPvPInfo()->m_nMode == 5)
         std::sort(m_items.begin(), m_items.end(), FUN_141018870);
-#else   // MS2_GMS2
-    std::sort(m_items.begin(), m_items.end(), FUN_141018720);   // one order for every mode
-#endif  // !MS2_GMS2
     m_ranks.RemoveAll();
     for (size_t i = 0; i < m_items.size(); ++i)
     {
@@ -282,6 +299,9 @@ void Unk_PvpTimer::FUN_141018010()
         int nRank = (int)(i + 1);
         m_ranks.SetAt(pItem->m_nCharId, nRank);
     }
+#else   // MS2_GMS2
+    SortRowsHere();
+#endif  // !MS2_GMS2
 }
 
 // @0x141018260
@@ -324,7 +344,11 @@ void Unk_PvpTimer::FUN_141018260(unsigned __int64 nCharId, int nScore, int nKill
         else
             m_items[i]->m_bOnline = false;
     }
+#ifndef MS2_GMS2
     FUN_141018010();
+#else   // MS2_GMS2
+    SortRowsHere();
+#endif  // !MS2_GMS2
 }
 
 // @0x141018540

@@ -47,6 +47,10 @@ class TiXmlElement;
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
 
 #ifdef MS2_GMS2
+#include "ms2/placeholder/unk_1402a9d70.h"
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
 // the map's destructor calls clear in the image
 // MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<int, std::list<StateEffectData, std::allocator<StateEffectData> >, std::less<int>, std::allocator<std::pair<const int, std::list<StateEffectData, std::allocator<StateEffectData> > > >, false> >::clear
 // MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<int, std::list<StateEffectData, std::allocator<StateEffectData> >, std::less<int>, std::allocator<std::pair<const int, std::list<StateEffectData, std::allocator<StateEffectData> > > >, false> >::erase/2
@@ -83,6 +87,17 @@ public:
 };
 
 // State name table (the strings the stateType attribute is matched against) and two single names.
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+static CString s_strStunTag2("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 static CString s_strStateNames[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
 static CString s_strSkill("skill");
 static CString s_strStun("stun");
@@ -94,6 +109,10 @@ StateEffectData::StateEffectData()
 }
 
 // @0x140c9f820
+
+#ifdef MS2_GMS2
+__declspec(noinline)   // the list code of this unit calls it
+#endif  // MS2_GMS2
 StateEffectData::~StateEffectData()
 {
 }

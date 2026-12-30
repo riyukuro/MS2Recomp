@@ -47,6 +47,7 @@ class StateRescuee : public State
 {
 public:
     StateRescuee(PCBase* pOwner);
+    virtual ~StateRescuee() { }
     virtual int vfunc_1();                                  // 0x43
     virtual void vfunc_3(double fTime);
     virtual void vfunc_4(StateData* pData);

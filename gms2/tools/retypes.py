@@ -28,7 +28,7 @@ def cpp(code):
 ROWS = [ln.rstrip("\n").split("\t") for ln in gp.lines("retypes.tsv")]
 RULES, SYMBOL, STATIC, MORE, LESS, ONLY, VALUE = [], {}, [], [], [], [], []
 MTYPE = {"int": "H", "bool": "_N", "__int64": "_J"}
-DECL = re.compile(r"\?(\w+)@(?:(\w+)@)?@")
+DECL = re.compile(r"\?(\w+)@(?:(\w+)@(?:\w+@)*)?@")     # name, class; the namespaces around the class do not matter
 for _s, _r, *_ in ROWS:
     if _r == "S":
         _m = MEMBER.match(_s)
@@ -134,9 +134,9 @@ def less(text, name, only=False):
     return text
 
 
-# the format wrapper without arguments stands in place in the image: a declaration gets the body
+# the format wrapper without arguments stands in place in the image: a declaration gets the body (an ordinary inline function: the guild window calls it once)
 PLAIN = re.compile(r"(?m)^(?:extern )?CStringW BlockFormat\(int(?: \w+)?\);")
-PLAINBODY = ("namespace fmt { class ArgList; } CStringW FUN_14028dee0(int nId, const fmt::ArgList& args); __forceinline CStringW BlockFormat(int nId) "
+PLAINBODY = ("namespace fmt { class ArgList; } CStringW FUN_14028dee0(int nId, const fmt::ArgList& args); inline CStringW BlockFormat(int nId) "
              "{ struct { unsigned __int64 types; const void* args; } a; a.types = 0; return FUN_14028dee0(nId, (const fmt::ArgList&)a); }")
 
 

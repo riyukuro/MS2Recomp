@@ -402,7 +402,11 @@ MS2Ptr<AdditionalLevelData> CVIPTable::GetFirstEffect()
     GetBenefitEffects(effects);
     if (effects.IsEmpty())
         return MS2Ptr<AdditionalLevelData>(0);
+#ifndef MS2_GMS2
     return TSingleton<SkillDataTableCli>::GetInstance()/*C3:TSingleton<SkillDataTableCli>::GetInstance*/->FUN_140aafef0(effects[0]->m_nEffectId, effects[0]->m_nEffectLevel);
+#else   // MS2_GMS2
+    return SkillDataTableCli::FUN_140aafef0(effects[0]->m_nEffectId, effects[0]->m_nEffectLevel);
+#endif  // !MS2_GMS2
 }
 
 #ifndef MS2_GMS2

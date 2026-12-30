@@ -73,7 +73,7 @@ int CPotentialAbilityManager::Unlearn(unsigned nId)
             for (std::list<Effect>::iterator it = m_effects.begin(); it != m_effects.end(); ++it)
             {
                 Effect effect = *it;
-                if (effect.first == nEffect && effect.second == nLevel)
+                if (effect.first == nEffect && nLevel == effect.second)
                 {
                     m_effects.erase(it);
                     break;
@@ -119,17 +119,19 @@ void CPotentialAbilityManager::RemoveAll()
 // @gms 0x140424d30 ?GetChangedSkill@CPotentialAbilityManager@@QEAAII@Z
 unsigned CPotentialAbilityManager::GetChangedSkill(unsigned nSkillId)
 {
+    unsigned nResult = nSkillId;
     Unk_LockGuard guard(m_lock);
-    m_pChange->Lookup(nSkillId, nSkillId);
-    return nSkillId;
+    m_pChange->Lookup(nSkillId, nResult);
+    return nResult;
 }
 
 // @gms 0x140424db0 ?GetOriginalSkill@CPotentialAbilityManager@@QEAAII@Z
 unsigned CPotentialAbilityManager::GetOriginalSkill(unsigned nSkillId)
 {
+    unsigned nResult = nSkillId;
     Unk_LockGuard guard(m_lock);
-    m_pOriginal->Lookup(nSkillId, nSkillId);
-    return nSkillId;
+    m_pOriginal->Lookup(nSkillId, nResult);
+    return nResult;
 }
 
 // @gms 0x140424e30 ?IsChangedSkill@CPotentialAbilityManager@@QEAAHI@Z

@@ -344,6 +344,10 @@ EE_HANDLER_WRAP(HardwareInstancingService, FUN_1413d7800, egf::EntityChangeMessa
 static CString s_strSkill = "skill";
 // @0x1400f4cb0
 static CString s_strStun = "stun";
+
+#ifdef MS2_GMS2
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 // @0x1400f4ce0
 static const efd::Category s_catEntityChannel(efd::UniversalID::ECU_Any, 0xfff, 0x07f00004);
 // @0x1400f4d10
@@ -396,8 +400,17 @@ Unk_MeshInstancingConfig& Unk_MeshInstancingConfig::operator=(const Unk_MeshInst
 // @0x1413d3370
 bool Unk_MeshInstancingConfig::operator==(const Unk_MeshInstancingConfig& other) const
 {
+#ifndef MS2_GMS2
     if (asset != other.asset)
         return false;
+#else   // MS2_GMS2
+    const efd::utf8string& strName = asset;
+    const efd::utf8string& strOther = other.asset;
+    const char* pszOther = strOther.c_str();
+    const char* pszName = strName.c_str();
+    if (std::_Traits_compare<std::char_traits<char> >(pszName, strName.size(), pszOther, strOther.size()) != 0)
+        return false;
+#endif  // !MS2_GMS2
     return Equals(other);
 }
 
@@ -504,11 +517,7 @@ Unk_InstancingCell::Unk_InstancingCell(egf::Entity* pEntity, int nSize)
 }
 
 // @0x1413d38c0
-
-#ifdef MS2_GMS2
-__declspec(noinline)
-#endif  // MS2_GMS2
-Unk_InstancingCell& Unk_InstancingCell::operator=(const Unk_InstancingCell& other)
+Unk_InstancingCell /*GMS2 __declspec(noinline) Unk_InstancingCell*/& Unk_InstancingCell::operator=(const Unk_InstancingCell& other)
 {
     x = other.x;
     y = other.y;
@@ -524,11 +533,7 @@ bool Unk_InstancingCell::operator==(const Unk_InstancingCell& other) const
 }
 
 // @0x1413d3990
-
-#ifdef MS2_GMS2
-__declspec(noinline)
-#endif  // MS2_GMS2
-bool Unk_InstancingCell::operator!=(const Unk_InstancingCell& other) const
+bool /*GMS2 __declspec(noinline) bool*/ Unk_InstancingCell::operator!=(const Unk_InstancingCell& other) const
 {
     return !(*this == other);
 }
@@ -834,7 +839,7 @@ void HardwareInstancingService::BuildInstancings()
     if (!IsEnabled())
         return;
     Unk_HwiNearby kNearby;
-    egf::Entity* pEntity;
+    egf::Entity* pEntity; /*GMS2 {*/
     Unk_WorldEntityMap::iterator itEntity = TSingleton<EntityWorldManager>::GetInstance()->BeginLoadedEntities();
     m_maps[m_nMap].m_listNearby.clear();
     while (TSingleton<EntityWorldManager>::GetInstance()->NextLoadedEntity(itEntity, pEntity))
@@ -855,7 +860,7 @@ void HardwareInstancingService::BuildInstancings()
                 }
             }
         }
-    }
+    } /*GMS2 }*/
 
     std::list<Unk_HwiCreated> listCreated;
     {

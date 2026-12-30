@@ -839,11 +839,13 @@ void UIMasteryDialog::FUN_140eb0610(int nType)
         }
         spLevel->FUN_140eba060("setGrade", arr, nNow);
         int nGrade = FUN_1409670c0()->Grade(nType, nNow);
-        int nMaxGrade = FUN_1409670c0()->MaxGrade(nType);
+        int bMax = nGrade == FUN_1409670c0()->MaxGrade(nType);
         int nBase = FUN_1409670c0()->Value(nType, nGrade);
         int nNext = FUN_1409670c0()->Value(nType, nGrade + 1);
+        int nCur = nNow - nBase;
+        int nMax = nNext - nBase;
         CStringW strGrade = StringFormat(L"{0} {1}", FUN_1409670c0()->TypeName(nType), FUN_1409670c0()->GradeName(nType, nGrade));
-        reinterpret_cast<Unk_MLevelCtrl*>(spLevel.operator->())->FUN_140eb9f50("setPcGrade", nNow - nBase, nNext - nBase, strGrade, nGrade == nMaxGrade);
+        reinterpret_cast<Unk_MLevelCtrl*>(spLevel.operator->())->FUN_140eb9f50("setPcGrade", nCur, nMax, strGrade, bMax);
     }
 }
 #endif  // !MS2_GMS2
@@ -1191,8 +1193,6 @@ void UIMasteryDialog::FUN_140eb3010(int nId)
             row.SetBoolMember("lock", IsHousingItemUnlocked(MS2Ptr<ItemHousing>(spFurn)) == 0);
 #else   // MS2_GMS2
             MS2Ptr<CItemData> spFurn(furn[i]);
-            if (spFurn == 0)
-                continue;
             if (!spFurn->housing.hasPrice && !DAT_143ab2e20.FindItemById(spFurn->model.id))
                 continue;
             ASObj row(2);
@@ -1554,7 +1554,7 @@ void UIMasteryDialog::OnSelectList(int nIndex)
 
 // @0x140eb55e0
 void UIMasteryDialog::FUN_140eb55e0(int nId)
-{
+{ /*GMS2 {*/
     MS2Ptr<CMasteryReceipe> spRec = FUN_1409670c0()->Find(nId);
     if (spRec.IsNull())
         return;
@@ -1587,7 +1587,7 @@ void UIMasteryDialog::FUN_140eb55e0(int nId)
             spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIMasteryDialog::OnRecipeCraftCountInput));
             FUN_140d73c60(spBox);
         }
-    }
+    } /*GMS2 }*/
 }
 
 // @0x140eb5e30
@@ -1661,7 +1661,11 @@ void UIMasteryDialog::FUN_140eb6660(void* pArg)
                     Unk_IngRef ref = spRec->m_ingredients.FUN_14026bdc0(i);
                     if (ref == 0)
                         continue;
+#ifndef MS2_GMS2
                     if (ref->m_b != 0 && static_cast<CItem*>(pArg)->HasStringTag(ref->m_b)) {
+#else   // MS2_GMS2
+                    if (ref->m_b != 0 && ref->m_b == reinterpret_cast<CItemData*>(static_cast<CItem*>(pArg)->GetData())->model.stringTag) {
+#endif  // !MS2_GMS2
                         bFound = 1;
                         break;
                     }
@@ -1679,7 +1683,7 @@ void UIMasteryDialog::FUN_140eb6660(void* pArg)
 
 
 #ifdef MS2_GMS2
-// @gms 0x1407efce0 ?FindText@@YAHAEBV?$CAtlArray@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@ATL@@PEBD@Z
+// @gms 0x1407efce0 ?FindTextA@@YAHAEBV?$CAtlArray@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$CElementTraits@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@2@@ATL@@PEBD@Z
 int FindText(const ATL::CAtlArray<CString>& arr, const char* sz)
 {
     for (int i = 0; i < (int)arr.GetCount(); i++)

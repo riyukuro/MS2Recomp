@@ -528,6 +528,12 @@ MS2_GAMERANKING_LIST(BossColosseum, ATL::CStringElementTraits<CStringW>);
 // The row of the ranking dialog, converted from a GameRankingItem row (boxed: TPtrValue<CGameRankingData>).
 struct CGameRankingData
 {
+
+#ifdef MS2_GMS2
+#ifdef MS2_GMS2_EXPAND_CGameRankingData
+    __forceinline                                           // the unit whose image has it in place at the new
+#endif
+#endif  // MS2_GMS2
     CGameRankingData()                                      // 0x140b2d680
     {
         Clear();

@@ -73,9 +73,7 @@ public:
     virtual int vfunc_13();                                                 // 13 0x141a0a4a0 key input
     virtual void vfunc_15();                                                // 15 0x141a0a810 scroll the lines to the end
     virtual void OnLoadComplete();                                          // 22 0x141a09e90
-#ifndef MS2_GMS2
     virtual void vfunc_26();                                                // 26 0x141a0a3a0
-#endif  // !MS2_GMS2
     virtual int vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);
                                                                             // 28 0x141a0bfd0
     virtual void vfunc_43();                                                // 43 0x141a0a3f0 alignment
@@ -133,7 +131,11 @@ public:
     int AddTab(MessengerData::TalkTab* pTab);                        // 0x141a0e4d0 adds a tab
     int InsertTab(MessengerData::TalkTab* pTab);                        // 0x141a0e650 inserts a tab (refreshes the bar)
     int CreateTab(const CStringW& strName, int nClose, int nDetach, int nAdditive);   // 0x141a0e810 creates a tab
+#ifndef MS2_GMS2
     size_t GetTabs(ATL::CAtlArray<MS2Ptr<MessengerData::TalkTab> >& tabs);   // 0x141a0e900 copies the tabs
+#else   // MS2_GMS2
+    int GetTabs(ATL::CAtlArray<MS2Ptr<MessengerData::TalkTab> >& tabs);      // 0x140dd2a40 copies the tabs
+#endif  // !MS2_GMS2
     void ReselectCurrentTab();                                                   // 0x141a0e990 selects the default tab
     void RenameTab(const CStringW& strOld, const CStringW& strNew);     // 0x141a0e9f0 renames a tab
     void ReplaceFontSize(unsigned nFontSize, CStringW& strHtml);              // 0x141a0ead0 sets the html font size
@@ -262,7 +264,9 @@ public:
     virtual int vfunc_48();                                                 // 48 0x141a2cf30 UI type id
     virtual int vfunc_65();                                                 // 65 0x141a21ab0 Open
     virtual void vfunc_67();                                                // 67 0x141a21b10 Close
+#ifndef MS2_GMS2
     virtual int vfunc_74(int a1, void* p2, void* p3);                       // 74 0x141a21d60 key messages
+#endif  // !MS2_GMS2
     virtual void vfunc_84(CInPacket& packet);                               // 84 0x141a22140 a chat line (0x1d)
     virtual void vfunc_85(CInPacket& packet);                               // 85 0x141a22cd0 linked items (0x1e)
     // UIItemEventListener (+0x178)
@@ -308,6 +312,7 @@ public:
     void CreateWindowWithTabs(const ATL::CAtlArray<MS2Ptr<MessengerData::TalkTab> >& tabs, int nX, int nY, int nWidth,
                        int nHeight, int nTarget);                           // 0x141a24160 a new window with the tabs
 #else   // MS2_GMS2
+    void CreateWindowAtCursor(const ATL::CAtlArray<MS2Ptr<MessengerData::TalkTab> >& tabs);   // 0x140dde730
     void CreateWindowWithTabs(const ATL::CAtlArray<MS2Ptr<MessengerData::TalkTab> >& tabs, float fX, float fY, int nWidth, int nHeight);
 #endif  // !MS2_GMS2
     void CloseEmptyWindow(const CStringW& strName);                            // 0x141a245d0 closes an empty window
@@ -352,6 +357,6 @@ public:
     std::deque<Unk_MsgHistory> m_history;                                   // +0x2b0 the input history (at most 10)
     std::deque<Unk_MsgHistory>::iterator m_itHistory;                       // +0x2d8 the history browse position
     std::multimap<__int64, CStringW> m_timedLogs;                           // +0x2f0 the report lines by time (at most 51)
-    std::set<int> m_hiddenTypes;                                            // +0x300 the chat types hidden
+    std::set<int /*GMS2 Unk_MessengerChatType*/> m_hiddenTypes;                                            // +0x300 the chat types hidden
 };
 MS2_CHECK_SIZE(UIMessengerBrowser, 0x310);

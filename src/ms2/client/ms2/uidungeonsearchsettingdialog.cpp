@@ -24,6 +24,7 @@
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascriptbind_gms2.h"
+#include "ms2/placeholder/erasekey_gms2.h"
 #endif  // MS2_GMS2
 
 // ---- statics (.text$di): the shared header statics a second time (another header of the unit pulls them in) ----
@@ -236,16 +237,24 @@ void UIDungeonSearchSettingDialog::FUN_140c11420(const Scaleform::GFx::FunctionH
     {
         MS2Ptr<ASItemRendererBase> row = m_rows[nRow];
         MS2Ptr<ASCheckBox> check = m_checks[nRow];
+#ifndef MS2_GMS2
         if (row == NULL || check == NULL)
             return;
         void* pPlayer = WorldService::GetInstance()->GetLocalPlayer();
         if (pPlayer == 0)
             return;
+#else   // MS2_GMS2
+        if (row != NULL && check != NULL && WorldService::GetInstance()->GetLocalPlayer() != 0) {
+#endif  // !MS2_GMS2
         unsigned nRoom = params.pArgs[0].GetUInt();
         if (!(nRoom < m_rooms.size())) {
             row->vfunc_3(0);
+#ifndef MS2_GMS2
             return;
         }
+#else   // MS2_GMS2
+        } else {
+#endif  // !MS2_GMS2
         bool bOk = TSingleton<CPartyManager>::GetInstance()->CanEnterDungeonRoom(m_rooms[nRoom]->GetDungeonRoomID());
         CStringW strName = GetRoomListText(m_rooms[nRoom], true);
         int nColor;
@@ -261,6 +270,11 @@ void UIDungeonSearchSettingDialog::FUN_140c11420(const Scaleform::GFx::FunctionH
         check->FUN_1422cdfb0(strName);
         unsigned nDungeon = m_rooms[nRoom]->GetDungeonRoomID();
         check->SetSelected(m_selected.find(nDungeon) != m_selected.end());
+
+#ifdef MS2_GMS2
+        }
+        }
+#endif  // MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x140C11420, UIDungeonSearchSettingDialog, FUN_140c11420, 1039, 0xF3C3DE4F);
@@ -279,7 +293,11 @@ void UIDungeonSearchSettingDialog::FUN_140c11840(const Scaleform::GFx::FunctionH
     if (check->IsSelected())
         m_selected.insert(nDungeon);
     else
+#ifndef MS2_GMS2
         m_selected.erase(nDungeon);
+#else   // MS2_GMS2
+        EraseKey(m_selected, nDungeon);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140C11840, UIDungeonSearchSettingDialog, FUN_140c11840, 321, 0xF0904311);
 

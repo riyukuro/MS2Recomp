@@ -399,6 +399,10 @@ public:
     void FUN_141a458d0(bool b);                                 // SetInputMode
     float GetPlayerHeading(PCBase* pPC);                           // PlayerHeading
     bool GetWindowSize(int& nWidth, int& nHeight);              // WindowSize
+
+#ifdef MS2_GMS2
+    void SelectNpcIcon(MS2Ptr<NpcDataCli> spNpc, CString& strIcon, CString& strLayer);   // icon and layer of an npc by its data
+#endif  // MS2_GMS2
     bool IsProxyVisible(ProxyPtr spProxy);                       // ProxyVisible
     bool IsBossIcon(const CString& strIcon);                 // IsBossIcon
     bool IsPingAllowed();                                       // CanPing

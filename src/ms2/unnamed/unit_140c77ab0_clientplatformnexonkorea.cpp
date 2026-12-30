@@ -33,6 +33,12 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/antihackngs_gms2.h"
+
+extern int g_nWatchError;                                       // 0x142115d84 a second failure code, of the watcher
+#endif  // MS2_GMS2
+
 // ---- the launch-argument flags (filled by the command-line parser 0x1414b1980 of unit_1414b1230) ----
 // The bitset template of commonfiles\bitset.inl with its proxy reference (operator[] line 152, Test line 404); the
 // class names are invented. Bits: 0 passport given, 1 sid given, 2/3 read and ignored.
@@ -123,10 +129,12 @@ void WriteLoginB(struct Unk_LoginB* p, COutputStream* pOut);   // classobject.cp
 // @0x140c77ab0
 CClientPlatformNexonKorea::CClientPlatformNexonKorea() : m_30(0), m_34(0)
 {
+#ifndef MS2_GMS2
     m_strings.resize(6, "");
     m_strings[4] = "430008425";
     m_strings[5] = "430011497";
     m_strings[1] = "430007401";
+#endif  // !MS2_GMS2
 }
 
 // @0x140c77bf0
@@ -384,6 +392,7 @@ void CClientPlatformNexonKorea::vfunc_20(int a1, int a2)
 #endif  // !MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // @0x140c78c30
 void* CClientPlatformNexonKorea::vfunc_28()
 {
@@ -402,6 +411,33 @@ MS2_REPLACE_METHOD(0x140C78C50, CClientPlatformNexonKorea, vfunc_29, 24, 0x83545
 void CClientPlatformNexonKorea::vfunc_30()
 {
 }
+#else   // MS2_GMS2
+// @gms 0x1406a56a0 ?vfunc_28@CClientPlatformNexonKorea@@UEAAXXZ
+void CClientPlatformNexonKorea::vfunc_28()
+{
+    CClientPlatformBase::vfunc_28();
+    MS2Ptr<CAntiHackNGS> spWatcher = GetAntiHackWatcher();
+    if (spWatcher == 0)
+        g_nWatchError = 0x68;
+    else if (spWatcher->Start() == 0)
+        g_nWatchError = 0x67;
+}
+
+// @gms 0x1406a5740 ?vfunc_29@CClientPlatformNexonKorea@@UEAAXXZ
+void CClientPlatformNexonKorea::vfunc_29()
+{
+    if (MS2Ptr<CAntiHackNGS> spWatcher = GetAntiHackWatcher())
+        spWatcher->Stop();
+    CClientPlatformBase::vfunc_29();
+}
+
+// @gms 0x1406a57d0 ?vfunc_30@CClientPlatformNexonKorea@@UEAAXXZ
+void CClientPlatformNexonKorea::vfunc_30()
+{
+    if (MS2Ptr<CAntiHackNGS> spWatcher = GetAntiHackWatcher())
+        spWatcher->OnSlot30();
+}
+#endif  // !MS2_GMS2
 
 // @0x140c78c80
 void CClientPlatformNexonKorea::vfunc_32(void* a1)
@@ -409,6 +445,7 @@ void CClientPlatformNexonKorea::vfunc_32(void* a1)
     CAntiHackManager::GetInstance()->FUN_1409a3410((Unk_AntiHackRecord*)a1);
 }
 
+#ifndef MS2_GMS2
 // @0x140c78cb0
 int CClientPlatformNexonKorea::vfunc_1()
 {
@@ -417,20 +454,18 @@ int CClientPlatformNexonKorea::vfunc_1()
     return 0;
 }
 MS2_REPLACE_METHOD(0x140C78CB0, CClientPlatformNexonKorea, vfunc_1, 48, 0x20596032);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 #ifndef MS2_HOOK_DLL   // hook DLL: the vtable slot binds the exe body (null CNXMan; compat NexonKorea_GetServiceIndex)
 // @0x140c78cf0
 // MS2-FUNCTIONAL: null-safe like vfunc_15 (no CNXMan in the rebuild): the exe body reads the null CNXMan on every
 // field entry. 4 is the result for a CNXMan whose game code is not 0x1A002.
 int CClientPlatformNexonKorea::vfunc_74()
 {
-#ifndef MS2_GMS2
     CNXMan* pNx = CNXMan::GetInstance();
     if (pNx != 0 && ((class CNXMan*)(class CNXMan*)(pNx))->FUN_14160e5f0() != 0)
         return 5;
     return 4;
-#else   // MS2_GMS2
-    return 4;
-#endif  // !MS2_GMS2
 }
 #endif
 // @0x140c78d30
@@ -458,6 +493,7 @@ CStringA CClientPlatformNexonKorea::vfunc_77()
     return StringFormat<CString>("{0}", g_strNexonSn);
 }
 MS2_REPLACE_METHOD(0x140C78EA0, CClientPlatformNexonKorea, vfunc_77, 67, 0x513DB67F);
+#endif  // !MS2_GMS2
 
 
 MS2_EMIT_CRT_MEMMOVE_S();

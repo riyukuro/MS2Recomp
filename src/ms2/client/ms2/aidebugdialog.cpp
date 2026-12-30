@@ -282,7 +282,11 @@ void FUN_140988d60(CStringW& strSrc, std::vector<CStringW>& arrOut, const wchar_
     CStringW strToken = strSrc.Tokenize(pszSep, iStart);
     while (!strToken.IsEmpty())
     {
+#ifndef MS2_GMS2
         arrOut.push_back(CopyString(strToken));            // 0x14041ad70 push_back(CStringW&&)
+#else   // MS2_GMS2
+        arrOut.push_back(static_cast<const CStringW&>(CopyString(strToken)));
+#endif  // !MS2_GMS2
         strToken = strSrc.Tokenize(pszSep, iStart);
     }
 }

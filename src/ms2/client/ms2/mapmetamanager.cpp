@@ -21,6 +21,10 @@ extern "C" float (__cdecl* __imp_atanf)(float);
 extern "C" float (__cdecl* __imp_cosf)(float);
 extern "C" float (__cdecl* __imp_sinf)(float);
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::list<efd::utf8string, efd::CustomAllocator<efd::utf8string> >::~list
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees ----
 
 // @0x1400f7d10
@@ -116,3 +120,27 @@ void Unk_ArcFlight::FUN_141479ed0(Vector3 origin, Vector3 target, float speed, f
             m_flightScale = distance / (m_angle.x * speed);
     }
 }
+
+#ifdef MS2_GMS2
+// The launch solution for a given launch angle: the speed that brings the projectile to the target. No call from the game code was found.
+// @gms 0x140b09950 ?SolveForAngle@Unk_ArcFlight@@QEAAXVPoint3@efd@@0MM@Z
+void Unk_ArcFlight::SolveForAngle(Vector3 origin, Vector3 target, float angle, float gravity)
+{
+    m_origin = origin;
+    m_target = target;
+    m_direction = GetHorizontalDirection(origin, target, true);
+    m_gravity = gravity;
+    m_angle.x = cosf(angle);
+    m_angle.y = sinf(angle);
+    float distance = GetPlanarDistance(target, origin);
+    float tangent = tanf(angle);
+    const float& speedSq = gravity * (tangent * tangent + 1.0f) * (0.5f / (distance * tangent - (target.z - origin.z)));
+    if (speedSq < 0.0f) {
+        m_speed = 0.0f;
+        m_flightScale = 0.0f;
+    } else {
+        m_speed = efd::Sqrt(speedSq * (distance * distance));
+        m_flightScale = distance / (m_angle.x * m_speed);
+    }
+}
+#endif  // MS2_GMS2

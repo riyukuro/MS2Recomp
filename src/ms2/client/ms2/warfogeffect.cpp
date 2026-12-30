@@ -156,7 +156,11 @@ void CWarFogEffect::BuildMesh(const Unk_WarFogParam* pParam)
         ((CMesh*)m_spMesh)->SetColor(i * 3 + 2, NiColorA(0.0f, 0.0f, 0.0f, m_fAlpha));
     }
     for (int i = 0; i < 0x3f; ++i) {
+#ifndef MS2_GMS2
         ((CMesh*)m_spMesh)->SetQuad(i << 2, (unsigned short)(i * 3), (unsigned short)(i * 3 + 1),
+#else   // MS2_GMS2
+        ((CMesh*)m_spMesh)->SetQuad(i * 4, (unsigned short)(i * 3), (unsigned short)(i * 3 + 1),
+#endif  // !MS2_GMS2
             (unsigned short)(i * 3 + 4), (unsigned short)(i * 3 + 3));
         ((CMesh*)m_spMesh)->SetQuad(i * 4 + 2, (unsigned short)(i * 3 + 1), (unsigned short)(i * 3 + 2),
             (unsigned short)(i * 3 + 5), (unsigned short)(i * 3 + 4));

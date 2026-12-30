@@ -45,8 +45,7 @@ void UIModalDialog::vfunc_8(int nVisible) {
             if (nVisible != 0) name = "startOpen";
             else name = "startClose";
 #else   // MS2_GMS2
-            const char* name = "startClose";
-            if (nVisible != 0) name = "startOpen";
+            const char* name = nVisible != 0 ? "startOpen" : "startClose";
 #endif  // !MS2_GMS2
             CString method(name);
             if (m_30.get()) {

@@ -196,7 +196,19 @@ public:
     unsigned FUN_141bd86c0();
 };
 // EntityWorldManager::FUN_1411d0ab0/af0: block/game-object entity counts (size_t, narrowed to the tracker's 32-bit arg)
+#ifndef MS2_GMS2
 class Unk_GoGpuMgr { public: unsigned __int64 GetVideoMem(); };            // memory/system statistics (gameoption.cpp)
+#else   // MS2_GMS2
+class Unk_GoGpuMgr
+{
+public:
+    unsigned __int64 GetVideoMem() { return m_28; }   // memory/system statistics (gameoption.cpp)
+
+private:
+    char m_0[0x28];
+    unsigned __int64 m_28;
+};
+#endif  // !MS2_GMS2
 class Unk_AvModeSvc* GetOptimizer();   // C3: was GetOptimizer
 namespace ecr { class SceneGraphService; }
 ecr::SceneGraphService* FUN_1413f98b0();
@@ -209,7 +221,19 @@ egmAnimation::AnimationService* FUN_141b6f910();
 namespace Scaleform { namespace GFx { class Movie; } }
 Scaleform::GFx::Movie* GetMovie(int nLayer);
 CString GetUILayerName(int nLayer);                                      // name of UI layer nLayer
+#ifndef MS2_GMS2
 class Unk_GoDeviceInfo { public: unsigned __int64 GetBandwidth(); };   // the memory bandwidth (gameoption.cpp)
+#else   // MS2_GMS2
+class Unk_GoDeviceInfo
+{
+public:
+    unsigned __int64 GetBandwidth() { return m_38; }   // the memory bandwidth (gameoption.cpp)
+
+private:
+    char m_0[0x38];
+    unsigned __int64 m_38;
+};
+#endif  // !MS2_GMS2
 // (C3: FUN_141245b20 = TSingleton<GPUManager>::GetInstance, gpumanager.h)
 CNetworkService* GetNetworkService();
 class Unk_AvPhysicsSvc* GetPhysXHelper();   // C3: was GetPhysXHelper

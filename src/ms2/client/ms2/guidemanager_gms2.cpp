@@ -13,18 +13,18 @@
 #include "ms2/commonfiles/jobtable.h"
 #include "ms2/client/ms2/worldservice.h"
 
-// @gms 0x140a87340 ?HasTutorialSave@CGuideManager@@QEAA_NXZ
-bool CGuideManager::HasTutorialSave()
+// @gms 0x140a87340 ?HasTutorialSave@CGuideManager@@QEAAHXZ
+int CGuideManager::HasTutorialSave()
 {
     PC* pPlayer = (PC*)WorldService::GetInstance()->GetLocalPlayer();
     if (pPlayer == 0)
-        return false;
+        return 0;
     JobClassPtr spClass = pPlayer->GetJobSystem()->GetJobClass();
     if (spClass == 0)
-        return false;
+        return 0;
     JobDataPtr spData = spClass->GetData();
     if (spData == 0 || !spData->HasTutorialSave())
-        return false;
+        return 0;
     return m_bits.HasBit(spData->GetTutorialSaveID());
 }
 #endif  // MS2_GMS2

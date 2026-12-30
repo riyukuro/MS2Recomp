@@ -412,6 +412,7 @@ void ASCoreList::RemoveItemDoubleClickHandler(const Delegate<void(const Scalefor
 MS2_REPLACE_METHOD(0x1422DE400, ASCoreList, RemoveItemDoubleClickHandler, 82, 0xB39E0A2C);
 
 // @0x1422de460
+#ifndef MS2_GMS2
 template <class T> MS2Ptr<T> AScript::FUN_1422de460(const CString& strName)
 {
     Scaleform::GFx::Value v = GetMember(strName);
@@ -419,3 +420,18 @@ template <class T> MS2Ptr<T> AScript::FUN_1422de460(const CString& strName)
         return CreateDataProvider(m_nMovieId, v);
     return MS2Ptr<T>(0);
 }
+#else   // MS2_GMS2
+// The new object in an MS2Ptr; the movie id is read before the object is made.
+template <class T> inline MS2Ptr<T> CreateObject(int nMovieId, Scaleform::GFx::Value& v)
+{
+    return new T(v, nMovieId);
+}
+// The callers know that the getter keeps no pointer to its result: the body is needed in front of them.
+template <class T> MS2Ptr<T> AScript::FUN_1422de460(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return CreateObject<T>(m_nMovieId, v);
+    return 0;
+}
+#endif  // !MS2_GMS2

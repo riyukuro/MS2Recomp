@@ -59,15 +59,12 @@
 #ifndef MS2_GMS2
 class Unk_ReportDialogAccess : public UIDialog { public: template<class T> MS2Ptr<T> GetChild(const CString& name); };   // C3: the child lookup 0x140ede180 (defined in uitencentuserreportdialog.cpp)
 #else   // MS2_GMS2
-class Unk_ReportScript { public: template<class T> MS2Ptr<T> GetChild(const CString& name); };
 class Unk_ReportDialogAccess : public UIDialog {
 public:
-    template<class T> MS2Ptr<T> GetChild(const CString& name);
-    // The same lookup, expanded.
-    template<class T> __forceinline MS2Ptr<T> GetChildHere(const CString& name) {
+    template<class T> __forceinline MS2Ptr<T> GetChild(const CString& name) {
         if (m_30 == NULL)
             return MS2Ptr<T>(0);
-        return reinterpret_cast<Unk_ReportScript*>(m_30.operator->())->GetChild<T>(name);
+        return m_30->FUN_140acce30<T>(name);
     }
 };
 #endif  // !MS2_GMS2
@@ -152,10 +149,36 @@ extern ATL::CAtlMap<unsigned int, unsigned int> DAT_143ab30e0;        // achieve
 extern int DAT_143ab2914;                                       // the GM level
 
 // the trophies updated by the server (refreshed per frame) and the claim sound
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cmypckeyinputcontroller.h"
+#include "ms2/placeholder/unk_1402a9d70.h"
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strMarketSortName[8] = { "None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd" };
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+static CString s_strStunTag2("stun");
+static Unk_1402a9d70 s_unk1402a9d70_3(17, 0.75f, 0.25f, 2.25f, 10);
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+static CString s_strSortTypeName3[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag3("skill");
+static CString s_strStunTag3("stun");
+static Unk_1402a9d70 s_unk1402a9d70_4(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 ATL::CAtlMap<unsigned int, int> DAT_143af0f30;
 #include <egf/EntityID.h>   // B22: was class Unk_BuddyHandle (ctor 0x1401cd100 = egf::EntityID(efd::UInt64))
 egf::EntityID DAT_143af0fc8(0);   // @0x14010fb50
 static CString kTrophyRewardGet("system_Trophy_Reward_Get");
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName4[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag4("skill");
+static CString s_strStunTag4("stun");
+static Unk_1402a9d70 s_unk1402a9d70_5(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 
 class Unk_NametagTrophy* GetAchieveManager();   // C3: was GetAchieveManager
 
@@ -517,8 +540,15 @@ void UIAchieveDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const CString& st
         int nKind = CAchieveData::ParseRewardType(strKind);
         int bEnabled = 1;
         m_198.Lookup(nKind, bEnabled);
+#ifndef MS2_GMS2
         Scaleform::GFx::Value value(bEnabled != 0);
         *pRetVal = value;
+#else   // MS2_GMS2
+        {
+            Scaleform::GFx::Value value(bEnabled != 0);
+            *pRetVal = value;
+        }
+#endif  // !MS2_GMS2
     }
     else if (_stricmp("getTooltipColor", strMethod) == 0) {
         unsigned nUnk1 = pArgs->PopUInt();
@@ -578,7 +608,7 @@ void UIAchieveDialog::FUN_1418a8ff0()
     if (spCategory.IsNull())
         return;
     {
-        if (MS2Ptr<ASGameEntity> spHero = reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetChild /*GMS2 GetChildHere*/<ASGameEntity>("m_heroTrophy")) {
+        if (MS2Ptr<ASGameEntity> spHero = reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetChild<ASGameEntity>("m_heroTrophy")) {
             switch (spCategory->m_nTab) {
             case 2:
                 spHero->vfunc_13("search");
@@ -723,7 +753,7 @@ void UIAchieveDialog::FUN_1418a9c20()
 // @0x1418aa190
 void UIAchieveDialog::FUN_1418aa190(const FilterOptions* pOptions)
 {
-    MS2Ptr<ASGameEntity> spHero = reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetChild /*GMS2 GetChildHere*/<ASGameEntity>("m_heroTrophy");
+    MS2Ptr<ASGameEntity> spHero = reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetChild<ASGameEntity>("m_heroTrophy");
     if (spHero.IsNull())
         return;
     MS2Ptr<ASScrollingList> spList = spHero->FUN_140bc7280<ASScrollingList>("m_list");
@@ -1388,6 +1418,19 @@ static void AcCollectClears(std::vector<UIAchieveDialog::ClearRecord>& rRecords)
             rRecords.push_back(record);
         }
     }
+
+#ifdef MS2_GMS2
+    // the global client's order is local to this function (its sort steps know the registers of the ones they call)
+    struct AcClearOrder
+    {
+        bool operator()(const UIAchieveDialog::ClearRecord& a, const UIAchieveDialog::ClearRecord& b) const
+        {
+            if (a.m_time == b.m_time)
+                return a.m_grade > b.m_grade;
+            return a.m_time > b.m_time;
+        }
+    };
+#endif  // MS2_GMS2
     std::sort(rRecords.begin(), rRecords.end(), AcClearOrder());
 }
 

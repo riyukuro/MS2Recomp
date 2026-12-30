@@ -65,51 +65,10 @@ struct Unk_CameraSetting
         m_24 = false;
     }
 #else   // MS2_GMS2
-#ifndef MS2_GMS2_EXPAND_CameraSetting   // the bodies: camera.cpp
+    // the bodies: camera.cpp
     Unk_CameraSetting(const Unk_CameraSetting& o);
     Unk_CameraSetting();
     Unk_CameraSetting& operator=(const Unk_CameraSetting& o);
-#else
-    __declspec(noinline) Unk_CameraSetting(const Unk_CameraSetting& o)   // always called
-    {
-        m_0 = o.m_0;
-        m_4 = o.m_4;
-        m_8 = o.m_8;
-        m_c = o.m_c;
-        m_18 = o.m_18;
-        m_24 = o.m_24;
-    }
-    enum InPlace { kInPlace };
-    __forceinline explicit Unk_CameraSetting(InPlace)   // the setup's constructor holds the body
-    {
-        m_c = g_143b01a60;
-        m_18 = g_143b01a60;
-        m_0 = 0.0f;
-        m_4 = 250.0f;
-        m_8 = 18000.0f;
-        m_24 = false;
-    }
-    __declspec(noinline) Unk_CameraSetting()   // always called
-    {
-        m_c = g_143b01a60;
-        m_18 = g_143b01a60;
-        m_0 = 0.0f;
-        m_4 = 250.0f;
-        m_8 = 18000.0f;
-        m_24 = false;
-    }
-
-    __declspec(noinline) Unk_CameraSetting& operator=(const Unk_CameraSetting& o)   // always called
-    {
-        m_0 = o.m_0;
-        m_4 = o.m_4;
-        m_8 = o.m_8;
-        m_c = o.m_c;
-        m_18 = o.m_18;
-        m_24 = o.m_24;
-        return *this;
-    }
-#endif
 #endif  // !MS2_GMS2
 
     // The member-wise arithmetic (camera.cpp; the interpolators blend settings with them). The compound forms
@@ -242,9 +201,9 @@ public:
     // @0x140af9820
     void SetOwner(Unk_CameraOwner* pOwner) { m_pOwner = pOwner; }
     // @0x140af99d0
-    void FUN_140af99d0(float f) { m_setting.m_4 = f; m_pOwner->FUN_140af9a10(f); }
+    void /*GMS2 __forceinline void*/ FUN_140af99d0(float f) { m_setting.m_4 = f; m_pOwner->FUN_140af9a10(f); }
     // @0x140af9950
-    void FUN_140af9950(float f) { m_setting.m_8 = f; m_pOwner->FUN_140af9990(f); }
+    void /*GMS2 __forceinline void*/ FUN_140af9950(float f) { m_setting.m_8 = f; m_pOwner->FUN_140af9990(f); }
     // @0x140af7ef0
     float FUN_140af7ef0() { return m_setting.m_4; }
     // @0x140af7e90
@@ -276,7 +235,7 @@ MS2_CHECK_OFFSET(CCameraMode, m_70, 0x70);
 // initializers to TUs whose exe objs have none.
 #ifdef EE_ENTITY_H
 // @0x140af8160
-inline bool Unk_CameraOwner::FUN_140af8160()
+inline /*GMS2 __forceinline*/ bool Unk_CameraOwner::FUN_140af8160()
 {
     bool b = false;
     if (m_10)
@@ -284,13 +243,13 @@ inline bool Unk_CameraOwner::FUN_140af8160()
     return b;
 }
 // @0x140af9a10
-inline void Unk_CameraOwner::FUN_140af9a10(float f)
+inline /*GMS2 __forceinline*/ void Unk_CameraOwner::FUN_140af9a10(float f)
 {
     if (m_10)
         m_10->SetPropertyValue<float>(0xd2c672d5, f);
 }
 // @0x140af9990
-inline void Unk_CameraOwner::FUN_140af9990(float f)
+inline /*GMS2 __forceinline*/ void Unk_CameraOwner::FUN_140af9990(float f)
 {
     if (m_10)
         m_10->SetPropertyValue<float>(0x4b35f1d, f);

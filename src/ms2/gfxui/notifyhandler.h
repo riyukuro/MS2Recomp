@@ -34,8 +34,13 @@ public:
     static void MarkNamePushed(const CString& strName);                         // 0x1422c93e0 strName pushed its own data
 
     // The registry (?\notifycontext.cpp). The exe's dynamic initializers are in unit_140135ac0.cpp (0x140135b60-0x140135bc0).
+#ifndef MS2_GMS2
     static std::set<CString> ms_setChanged;                                    // 0x143b0b258 names changed since the last NotifyChangedBindings
     static std::set<CString> ms_setPushed;                                     // 0x143b0b268 names that pushed their own data meanwhile
+#else   // MS2_GMS2
+    static CRBMap<CString, CString> ms_setChanged;      // names changed since the last NotifyChangedBindings (name -> the same name)
+    static CRBMap<CString, CString> ms_setPushed;       // names that pushed their own data meanwhile
+#endif  // !MS2_GMS2
     static CRBMap<CString, efd::SmartPointer<NotifyContext::BindData> > ms_mapBindings;   // 0x143b0b278 name -> binding
 };
 

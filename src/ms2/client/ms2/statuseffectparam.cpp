@@ -45,6 +45,7 @@ private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28; void* m_pad_30;
 };
 #else   // MS2_GMS2
+#define MS2_NODEQUEUE_INLINE __forceinline
 #include "ms2/placeholder/nodequeue_gms2.h"
 #endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
@@ -56,7 +57,7 @@ struct Unk_MaterialEntry
 {
     char m_pad[0x540];
     unsigned m_nState;
-    bool IsActive() const { return m_nState - 1 <= 2; }
+    bool /*GMS2 __declspec(noinline) bool*/ IsActive() const { return m_nState - 1 <= 2; }
 };
 extern NiFixedString DAT_143ae5130;                                 // extra-data keys
 extern NiFixedString DAT_143ae5138;

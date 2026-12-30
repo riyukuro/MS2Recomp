@@ -31,6 +31,12 @@ class Unk_ShaderVec4
 public:
     Unk_ShaderVec4() {}                         // 0x141480230
     float GetComponent(int nIndex) const;      // component getter
+
+#ifdef MS2_GMS2
+    float GetX() const { return m_f0; }
+    float GetY() const { return m_f1; }
+    float GetZ() const { return m_f2; }
+#endif  // MS2_GMS2
     void Assign(float x, float y, float z, float w);   // 0x14135e000
 private:
     float m_f0, m_f1, m_f2, m_f3;
@@ -70,7 +76,7 @@ public:
 
     unsigned m_10;                              // +0x10 format of the read-back surface
     bool m_14;                                  // +0x14 initialised
-    int m_18;                                   // +0x18 reset notification index (-1 = none)
+    int /*GMS2 unsigned*/ m_18;                                   // +0x18 reset notification index (-1 = none)
     NiPropertyStatePtr m_20;
     NiMaterialPtr m_28;
     NiMaterialPtr m_30;

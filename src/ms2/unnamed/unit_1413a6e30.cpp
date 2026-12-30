@@ -212,6 +212,7 @@ int CGuideConditionPosition::vfunc_3()
 }
 MS2_REPLACE_METHOD(0x1413A70E0, CGuideConditionPosition, vfunc_3, 307, 0xD9D4F299);
 
+#ifndef MS2_GMS2
 // @0x1413a7220
 CStringW CGuideConditionPosition::vfunc_7()
 {
@@ -226,6 +227,7 @@ CStringW CGuideConditionPosition::vfunc_7()
     return str;
 }
 MS2_REPLACE_METHOD(0x1413A7220, CGuideConditionPosition, vfunc_7, 366, 0x78D8B49A);
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionState -------------------------------------------------------------------------------------------------
 

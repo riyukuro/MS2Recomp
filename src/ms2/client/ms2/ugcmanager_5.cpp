@@ -32,6 +32,13 @@ class InvalidCallException : public std::exception
 
 typedef Delegate<CString(const CString&)> Unk_UgcUrlFn;
 
+#ifdef MS2_GMS2
+// The url functions take the string by value here.
+// @gms 0x140ce67f0 ?vfunc_1@?$DelegateImpl@P6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@@Z@?$Delegate@$$A6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV12@@Z@@UEBAPEAVDelegateImplBase@2@XZ
+// @gms 0x140ce6830 ?vfunc_2@?$DelegateImpl@P6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@@Z@?$Delegate@$$A6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV12@@Z@@UEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV34@@Z
+// @gms 0x140ce6890 ?vfunc_3@?$DelegateImpl@P6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@@Z@?$Delegate@$$A6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV12@@Z@@UEBA_NPEBVDelegateImplBase@2@@Z
+#endif  // MS2_GMS2
+
 template <> inline Unk_UgcUrlFn::DelegateImplBase::DelegateImplBase()
 {
 }
@@ -77,7 +84,11 @@ CStringW Unk_14189cd00_MapAnchor(std::map<CStringW, CStringW>& m, const CStringW
     return m.empty() ? k : CStringW();
 }
 
+#ifndef MS2_GMS2
 void Unk_14189cd00_DelegateAnchor(CString (*pfn)(const CString&))
+#else   // MS2_GMS2
+void Unk_14189cd00_DelegateAnchor(CString (*pfn)(CString))
+#endif  // !MS2_GMS2
 {
     Unk_UgcUrlFn fn(pfn);
     Unk_UgcUrlFn fn2(fn);

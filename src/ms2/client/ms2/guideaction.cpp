@@ -56,6 +56,7 @@ int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned long&);   // C3: was FUN_1408732a0
 int XmlGetAttr(class TiXmlElement*, char const*, float&);   // C3: was FUN_140873360
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
+#ifndef MS2_GMS2
 class NoticeMessage   // C3: unit-local view (ctor 0x140a52ef0, dtor 0x1405a89e0, 0x70 bytes; field names from placeholder/effectquery.h)
 {
 public:
@@ -76,6 +77,31 @@ public:
     void* m_p40[5];         // +0x40 callback, mode, object code, actor, owner, lookup id (no char padding: it would add a /GS cookie)
     double m_dTimestamp;    // +0x68
 };
+#else   // MS2_GMS2
+struct Unk_GuideFxCallback { virtual ~Unk_GuideFxCallback(); };
+struct Unk_GuideFxCallbackPtr { ~Unk_GuideFxCallbackPtr() { if (m_p) delete m_p; } Unk_GuideFxCallback* m_p; };
+class NoticeMessage   // GMS2 (/O2): the members with their types, the destructor is inline
+{
+public:
+    NoticeMessage();
+    ~NoticeMessage() {}
+    CString m_strName;      // +0x00 effect file name
+    int m_nObject;          // +0x08
+    efd::SmartPointer<NiAVObject> m_p10;   // +0x10
+    void* m_p18;            // +0x18 the transform to play at
+    void* m_p20;
+    void* m_p28;
+    bool m_bFlag30;
+    bool m_bFlag31;
+    bool m_bFlag32;         // +0x32
+    bool m_bFlag33;
+    bool m_bFlag34;
+    unsigned __int64 m_n38; // +0x38
+    Unk_GuideFxCallbackPtr m_callback;        // +0x40
+    void* m_p48[4];
+    double m_dTimestamp;    // +0x68
+};
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(NoticeMessage, 0x70);
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
@@ -162,7 +188,10 @@ __forceinline void SplitHere(CStringA& str, ATL::CAtlArray<CStringA>* pOut, cons
     CStringA strToken = str.Tokenize(pszSep, nStart);
     while (!strToken.IsEmpty())
     {
-        pOut->Add(CStringA(strToken));
+        {
+            CStringA strPart(strToken);
+            pOut->Add(strPart);
+        }
         strToken = str.Tokenize(pszSep, nStart);
     }
 }

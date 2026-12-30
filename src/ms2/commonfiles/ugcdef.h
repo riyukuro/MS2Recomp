@@ -704,7 +704,11 @@ public:
     // CMeratMarketProduct, Unk_MeratOid = Unk_MeratProductKey; client\ms2\meratmarketman.cpp calls these).
     explicit CUgcCharBookMark(MS2Ptr<CUgcBookMark> spOwner);                        // 0x140896c50
     void AddProduct(MS2Ptr<CMeratMarketProduct> spProduct);                      // 0x140896dd0
+#ifndef MS2_GMS2
     MS2Ptr<CMeratMarketProduct> FindProduct(const Unk_MeratProductKey& key);      // 0x140896e80
+#else   // MS2_GMS2
+    MS2Ptr<CMeratMarketProduct> FindProduct(Unk_MeratProductKey key);             // 0x140896e80
+#endif  // !MS2_GMS2
 
     MS2Ptr<Unk_CharBookMarkOwner> m_spOwner;                // +0x18
     ATL::CRBMap<Unk_MeratProductKey, MS2Ptr<Unk_MeratEquipEntry> > m_map;        // +0x28

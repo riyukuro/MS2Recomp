@@ -109,7 +109,7 @@ void UIGuildFlagTooltip::ShowTooltip(const CString& strName)
 {
     if (m_70 == 1)
         return;
-    m_78 = strName;
+    m_78 = strName; /*GMS2 {*/
     MS2Ptr<ASGameEntity> pEntity(dynamic_cast<ASGameEntity*>((AScript*)m_30));
     if (pEntity.get())
     {
@@ -149,7 +149,7 @@ void UIGuildFlagTooltip::ShowTooltip(const CString& strName)
             }
             FUN_1412c46d0();
         }
-    }
+    } /*GMS2 }*/
 }
 
 // @0x1412c45a0

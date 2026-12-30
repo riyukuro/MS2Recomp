@@ -1201,12 +1201,9 @@ void DungeonRoomTable::LoadRooms()
             DungeonRoomPtr pRoom(new DungeonRoom);
             pRoom->Load(pNode);
             // rooms of a feature that is off, and rooms without an id, are not in the table
-            if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(pRoom->m_20))
-            {
-                unsigned nRoomID = pRoom->m_dungeonRoomID;
-                if (nRoomID != 0)
-                    m_rooms[nRoomID] = pRoom;
-            }
+            if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(pRoom->m_20) || pRoom->GetDungeonRoomID() == 0)
+                continue;
+            m_rooms[pRoom->GetDungeonRoomID()] = pRoom;
         }
     }
 #endif  // !MS2_GMS2
@@ -1662,11 +1659,20 @@ MS2_REPLACE_METHOD(0x140321C90, DungeonRoomTable, FindUnitedWeeklyReward, 284, 0
 // @0x140321dc0
 void DungeonRoomTable::LinkRoom(DungeonRoomPtr pRoom)
 {
+#ifndef MS2_GMS2
     pRoom->m_pCoupon = GetCoupon(pRoom->m_extraRewardTicketTableID);
     if (pRoom->m_roundID != 0)
         pRoom->m_pRoundGroup = GetRoundGroup(pRoom->m_roundID);
     m_roomList.push_back(pRoom);
     AddToSets(pRoom);
+#else   // MS2_GMS2
+    const DungeonRoomPtr& kRoom = pRoom;
+    kRoom->m_pCoupon = GetCoupon(kRoom->m_extraRewardTicketTableID);
+    if (kRoom->m_roundID != 0)
+        kRoom->m_pRoundGroup = GetRoundGroup(kRoom->m_roundID);
+    m_roomList.push_back(kRoom);
+    AddToSets(kRoom);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140321DC0, DungeonRoomTable, LinkRoom, 225, 0x592BB6F6);
 

@@ -317,6 +317,10 @@ void SetValue(Scaleform::GFx::Value* pValue, Scaleform::GFx::Value v)
 MS2_REPLACE(0x1422BCC70, SetValue, 54, 0x0F9A74BE);
 
 // @0x1422bccb0
+
+#ifdef MS2_GMS2
+__declspec(noinline)   // called in the image
+#endif  // MS2_GMS2
 void FUN_1422bccb0(Scaleform::GFx::Value* pValue, int n)
 {
     pValue->SetInt(n);
@@ -331,6 +335,10 @@ void SetBoolean(Scaleform::GFx::Value* pValue, bool b)
 MS2_REPLACE_OVERLOAD(0x1422BCCE0, void(Scaleform::GFx::Value*, bool), SetBoolean, 33, 0x173D63A6);
 
 // @0x1422bcd10
+
+#ifdef MS2_GMS2
+__declspec(noinline)   // called in the image
+#endif  // MS2_GMS2
 void SetUInt(Scaleform::GFx::Value* pValue, unsigned int n)
 {
     pValue->SetUInt(n);

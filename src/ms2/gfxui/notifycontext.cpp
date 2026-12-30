@@ -86,7 +86,12 @@ void BindData::ClearBinding()
         v.SetNull();
         m_value38.InvokeSelf(NULL, &v, 1);
         FUN_1422c8a40();
+#ifndef MS2_GMS2
         m_arr58.RemoveAll();
+#else   // MS2_GMS2
+        m_arr58.RemoveAll();
+        vfunc_6(&m_arr58);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x1422C8B50, BindData, ClearBinding, 136, 0xB0A6362F);
@@ -217,16 +222,26 @@ void Unk_NotifyContext::ClearAllBindings()
 void Unk_NotifyContext::NotifyChangedBindings()
 {
     CRBMap<efd::SmartPointer<BindData>, CString> mapNotify;
+#ifndef MS2_GMS2
     // a range-for over the set as const: the exe calls the const begin()/end() COMDATs 0x1422cc2c0/0x1422cc310
     for (const CString& strChanged : static_cast<const std::set<CString>&>(ms_setChanged))
     {
+#else   // MS2_GMS2
+    for (POSITION posChanged = ms_setChanged.GetHeadPosition(); posChanged != NULL; ms_setChanged.GetNext(posChanged))
+    {
+        CString strChanged = ms_setChanged.GetValueAt(posChanged);
+#endif  // !MS2_GMS2
         for (POSITION pos = ms_mapBindings.GetHeadPosition(); pos != NULL; ms_mapBindings.GetNext(pos))
         {
             efd::SmartPointer<BindData> spData = ms_mapBindings.GetValueAt(pos);
             if (!spData)
                 continue;
             CString strName = spData->GetName();
+#ifndef MS2_GMS2
             if (ms_setPushed.find(strName) != ms_setPushed.end())
+#else   // MS2_GMS2
+            if (ms_setPushed.Lookup(strName, strName))
+#endif  // !MS2_GMS2
                 continue;
             if (spData->ContainsName(strChanged))
                 mapNotify.SetAt(spData, strChanged);
@@ -238,8 +253,13 @@ void Unk_NotifyContext::NotifyChangedBindings()
         CString strName = mapNotify.GetValueAt(pos);
         spData->vfunc_7(&strName);
     }
+#ifndef MS2_GMS2
     ms_setChanged.clear();
     ms_setPushed.clear();
+#else   // MS2_GMS2
+    ms_setChanged.RemoveAll();
+    ms_setPushed.RemoveAll();
+#endif  // !MS2_GMS2
 }
 
 // @0x1422c9380
@@ -249,7 +269,11 @@ void Unk_NotifyContext::MarkNameChanged(const CString& strName)
         return;
     if (strName == "0")
         return;
+#ifndef MS2_GMS2
     ms_setChanged.insert(strName);
+#else   // MS2_GMS2
+    ms_setChanged.SetAt(strName, strName);
+#endif  // !MS2_GMS2
 }
 
 // @0x1422c93e0
@@ -259,7 +283,11 @@ void Unk_NotifyContext::MarkNamePushed(const CString& strName)
         return;
     if (strName == "0")
         return;
+#ifndef MS2_GMS2
     ms_setPushed.insert(strName);
+#else   // MS2_GMS2
+    ms_setPushed.SetAt(strName, strName);
+#endif  // !MS2_GMS2
 }
 
 // MS2-PIN: ??_GBindData@NotifyContext@@UEAAPEAXI@Z 0x1422c9a80

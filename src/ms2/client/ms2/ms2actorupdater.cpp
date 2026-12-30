@@ -56,10 +56,15 @@ MS2ActorUpdater::~MS2ActorUpdater()
 {
     if (m_pGate)
     {
+#ifndef MS2_GMS2
         CMeshUpdateGate* pTmp = m_pGate;
         CMeshUpdateGate* pGate = pTmp;
         pGate ? FUN_14123ed90(pGate, 1) : 0;
         m_pGate = 0;
+#else   // MS2_GMS2
+        delete m_pGate;
+        m_pGate = 0;
+#endif  // !MS2_GMS2
     }
 }
 

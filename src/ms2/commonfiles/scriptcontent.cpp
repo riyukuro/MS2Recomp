@@ -244,11 +244,30 @@ static int FUN_14078ebd0(Unk_ScriptXmlNode* pNode, const char* pszName, int* pOu
     return nResult;
 }
 
+#ifdef MS2_GMS2
+// The attribute readers: true when the attribute is there and has a value.
+template <class T_>
+static inline bool ReadElementAttribute(class TiXmlElement* pElement, const char* pszName, T_& value)
+{
+    const int nResult = XmlGetAttr(pElement, pszName, value);
+    return nResult == 0;
+}
+
+template <class T_>
+static inline bool ReadAttribute(Unk_ScriptXmlNode* pNode, const char* pszName, T_& value)
+{
+    class TiXmlElement* pElement = (class TiXmlElement*)(pNode);
+    const bool bRead = ReadElementAttribute(pElement, pszName, value);
+    return bRead;
+}
+#endif  // MS2_GMS2
+
 // @0x14078de70
 int CCinematicContent::vfunc_2(Unk_ScriptXmlNode* pNode)
 {
     if (CScriptContent::vfunc_2(pNode) == 0)
         return 0;
+#ifndef MS2_GMS2
     if (((class TiXmlElement*)(class Unk_ScriptXmlNode*)(pNode))->Attribute("buttonSet") != 0)
         XmlGetAttr((class TiXmlElement*)(pNode), "buttonSet", m_buttonSet);
     if (((class TiXmlElement*)(class Unk_ScriptXmlNode*)(pNode))->Attribute("openTalkReward") != 0)
@@ -268,14 +287,41 @@ int CCinematicContent::vfunc_2(Unk_ScriptXmlNode* pNode)
     XmlGetAttr((class TiXmlElement*)(pNode), "screenEffectMovie", m_screenEffectMovie);
     XmlGetAttr((class TiXmlElement*)(pNode), "screenEffectAction", m_screenEffectAction);
     XmlGetAttr((class TiXmlElement*)(pNode), "screenEffectValue", reinterpret_cast<unsigned int&>(m_screenEffectValue));
+#else   // MS2_GMS2
+    if (((class TiXmlElement*)(class Unk_ScriptXmlNode*)(pNode))->Attribute("buttonSet") != 0)
+        ReadAttribute(pNode, "buttonSet", m_buttonSet);
+    if (((class TiXmlElement*)(class Unk_ScriptXmlNode*)(pNode))->Attribute("openTalkReward") != 0)
+        XmlGetBool((class TiXmlElement*)(pNode), "openTalkReward", *(int*)(&m_openTalkReward));
+    if (((class TiXmlElement*)(class Unk_ScriptXmlNode*)(pNode))->Attribute("functionID") != 0)
+        ReadAttribute(pNode, "functionID", m_functionId);
+    if (((class TiXmlElement*)(class Unk_ScriptXmlNode*)(pNode))->Attribute("otherNpcTalk") != 0)
+        ReadAttribute(pNode, "otherNpcTalk", reinterpret_cast<unsigned int&>(m_otherNpcTalk));
+    ReadAttribute(pNode, "leftIllust", m_leftIllust);
+    ReadAttribute(pNode, "rightIllust", m_rightIllust);
+    ReadAttribute(pNode, "speakerIllust", m_speakerIllust);
+    ReadAttribute(pNode, "speakerNpc", reinterpret_cast<unsigned int&>(m_speakerNpc));
+    ReadAttribute(pNode, "imagePlate", m_imagePlate);
+    FUN_14078ebd0(pNode, "myTalk", &m_myTalk);
+    ReadAttribute(pNode, "movie", m_movie);
+    ReadAttribute(pNode, "redirect", m_redirect);
+    ReadAttribute(pNode, "screenEffectMovie", m_screenEffectMovie);
+    ReadAttribute(pNode, "screenEffectAction", m_screenEffectAction);
+    ReadAttribute(pNode, "screenEffectValue", reinterpret_cast<unsigned int&>(m_screenEffectValue));
+#endif  // !MS2_GMS2
     Unk_ScriptPtr<CCinematicDistractor> spDistractor(0);
     for (Unk_ScriptXmlNode* pChoice = ((class Unk_ScriptXmlNode*)((class Unk_XmlNode*)(class Unk_ScriptXmlNode*)(pNode))->FirstChild("distractor")); pChoice != 0; pChoice = ((class Unk_ScriptXmlNode*)((class Unk_XmlNode*)(class Unk_ScriptXmlNode*)(pChoice))->NextSibling("distractor"))) {
         if (spDistractor == 0)
             spDistractor = new CCinematicDistractor();
         Unk_ScriptChoice choice;
+#ifndef MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pChoice), "text", choice.m_text);
         XmlGetAttr((class TiXmlElement*)(pChoice), "goto", choice.m_goto);
         XmlGetAttr((class TiXmlElement*)(pChoice), "gotoFail", choice.m_gotoFail);
+#else   // MS2_GMS2
+        ReadAttribute(pChoice, "text", choice.m_text);
+        ReadAttribute(pChoice, "goto", choice.m_goto);
+        ReadAttribute(pChoice, "gotoFail", choice.m_gotoFail);
+#endif  // !MS2_GMS2
         TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectWords(choice.m_text);
         spDistractor->m_choices.Add(choice);
     }

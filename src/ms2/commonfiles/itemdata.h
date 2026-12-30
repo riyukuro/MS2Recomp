@@ -311,7 +311,19 @@ public:
 MS2_CHECK_SIZE(ItemDropEffect, 0x88);
 #endif  // !MS2_GMS2
 
-class ItemColorEx : public CPtred   // 0x48 bytes
+
+#ifdef MS2_GMS2
+// The colour itself: the palette entry and its three channels.
+class ItemColorBase : public CPtred
+{
+public:
+    ItemColorBase() : m_n38(0), m_aValues() {}
+    virtual ~ItemColorBase() = default;
+    int m_n38;                      // +0x18 "palette" (the shown colour)
+    int m_aValues[3];               // +0x1c "ch0" "ch1" "ch2"
+};
+#endif  // MS2_GMS2
+class ItemColorEx : public CPtred /*GMS2 ItemColorBase*/   // 0x48 bytes
 {
 public:
     ItemColorEx(const int& nId);    // 0x140543940
@@ -323,8 +335,6 @@ public:
     int m_n24, m_n28, m_n2c, m_n30, m_n34, m_n38;
     int m_aValues[3];               // +0x3c
 #else   // MS2_GMS2
-    int m_n38;                      // +0x18 "palette" (the shown colour)
-    int m_aValues[3];               // +0x1c "ch0" "ch1" "ch2"
     int m_nId;                      // +0x28
     int m_nColor;                   // +0x2c "colorSN" (default -1)
     bool m_bFlag;                   // +0x30 "show2color"

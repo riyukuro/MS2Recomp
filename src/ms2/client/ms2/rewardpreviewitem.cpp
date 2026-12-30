@@ -67,10 +67,7 @@ inline int GetLevelRangeAttr(Unk_DcXmlNode* pNode, const char* szName, Unk_DcLev
         XmlSplit(str, values, "-");
         if (values.GetCount() != 2)
             return 2;
-        unsigned short nLow = values[0];
-        unsigned short nHigh = values[1];
-        range.m_nLow = nLow;
-        range.m_nHigh = nHigh;
+        range.SetRangeHere(values[0], values[1]);
     }
     return nResult;
 }
@@ -331,7 +328,7 @@ bool CRewardPreviewTable::ValidateBoss()
             std::vector<unsigned>& boxes = spNpc->m_drop.m_aIndividualDropBoxId;
             for (size_t i = 0; i < boxes.size(); i++)
             {
-                if (ItemDropTable::GetInstance()->HasItem(boxes[i], item.m_itemId, item.vfunc_o18_1()))
+                if (ItemDropTable::GetInstance()->HasItem(boxes[i], item.m_itemId, item.vfunc_o18_1 /*GMS2 item.FieldRank*/()))
                     bFound = true;
             }
             if (!bFound)
@@ -388,7 +385,7 @@ bool CRewardPreviewTable::ValidateDungeon()
             std::vector<unsigned>& boxes = spRoom->m_rewardDropBoxIds;
             for (size_t i = 0; i < boxes.size(); i++)
             {
-                if (ItemDropTable::GetInstance()->HasItem(boxes[i], item.m_itemId, item.vfunc_o18_1()))
+                if (ItemDropTable::GetInstance()->HasItem(boxes[i], item.m_itemId, item.vfunc_o18_1 /*GMS2 item.FieldRank*/()))
                     bFound = true;
             }
             if (!bFound)

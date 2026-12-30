@@ -20,6 +20,14 @@
 class CLogString* GetLogString();   // C3: was FUN_140166440
 template <class T, class U> void Unk_FileLog(CLogString* pLog, int nLevel, int nCategory, const wchar_t* szFormat, const T& a, const U& b);   // C3: was FUN_1403a1310 (T = U = const char*, filesystem)
 void Unk_AdditionalLog(class CLogString*, int, int, wchar_t const*);   // C3: was FUN_1401859c0
+
+#ifdef MS2_GMS2
+#include "ms2_gms2_log.h"
+inline void Unk_AdditionalLog(CLogString* log, int level, int category, const wchar_t* format)
+{
+    gms2_WriteLog(log, level, category, format, fmt::ArgList());
+}
+#endif  // MS2_GMS2
 CStringW FUN_14016a730(const char* psz, int n);                     // narrow -> wide
 int FUN_141b6fc50(const CString& strText, const CString& strCaption, unsigned n);   // message box
 
@@ -105,7 +113,9 @@ void CPhysXError::reportError(NxErrorCode code, const char* message, const char*
         }
         reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2b0("\n--- CPhysXError Log---");
         reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("reportError : %s, %s, %s, %d", strType.c_str(), message, file, line);
+#ifndef MS2_GMS2
         throw 13;
+#endif  // !MS2_GMS2
     }
 }
 

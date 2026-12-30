@@ -753,7 +753,6 @@
 1400a3e70	client/ms2/camera.cpp	??__Es_strGameplayCamera@@YAXXZ	data	40
 1400a3ea0	client/ms2/camera.cpp	??__E?ms_ClassInfo@Camera@@2VClassInfo@efd@@B@@YAXXZ	data	85
 1400a3f00	client/ms2/camera.cpp	??__Es_testValueLock@@YAXXZ	data	38
-1400a3f30	client/ms2/camera.cpp	??__EefdPhysXSDMObject@efdPhysX@@YAXXZ	data	12
 1400a4050	client/ms2/camera.cpp	??__Es_unk1402a9d70@@YAXXZ	data	124
 1400a40d0	unnamed/unit_1400c6730_cameraheaderstatics.cpp	??__Es_strSortTypeNames1@@YAXXZ	order	176
 1400a4180	unnamed/unit_1400c6730_cameraheaderstatics.cpp	??__Es_strSkill1@@YAXXZ	order	40
@@ -1725,11 +1724,11 @@
 1400be260	unnamed/unit_1400dc420_marketheaderstatics.cpp	??__Es_strJobCode@@YAXXZ	order	40
 1400be290	unnamed/unit_1400dc420_marketheaderstatics.cpp	??__Es_strSortValue@@YAXXZ	order	40
 1400be2c0	unnamed/unit_1400dc420_marketheaderstatics.cpp	??__Es_strTabIndex@@YAXXZ	order	40
-1400be2f0	client/ms2/uimeratmarketcommon.cpp	??__Es_slotBlueprint@@YAXXZ	data	40
-1400be320	client/ms2/uimeratmarketcommon.cpp	??__Es_cube@@YAXXZ	data	40
-1400be380	client/ms2/uimeratmarketcommon.cpp	??__Es_slotMusicScore@@YAXXZ	data	40
-1400be3b0	client/ms2/uimeratmarketcommon.cpp	??__Es_slotPackage@@YAXXZ	data	40
-1400be440	client/ms2/uimeratmarketcommon.cpp	??__Es_slotState@@YAXXZ	data	40
+1400be2f0	client/ms2/uimeratmarketcommon.cpp	??__Es_marketSlotBlueprint@@YAXXZ	data	40
+1400be320	client/ms2/uimeratmarketcommon.cpp	??__Es_marketSlotCube@@YAXXZ	data	40
+1400be380	client/ms2/uimeratmarketcommon.cpp	??__Es_marketSlotMusicScore@@YAXXZ	data	40
+1400be3b0	client/ms2/uimeratmarketcommon.cpp	??__Es_marketSlotPackage@@YAXXZ	data	40
+1400be440	client/ms2/uimeratmarketcommon.cpp	??__Es_marketSlotState@@YAXXZ	data	40
 1400be470	unnamed/unit_1400dc420_marketheaderstatics.cpp	??__Es_strSortTypeNames@@YAXXZ	order	176
 1400be520	unnamed/unit_1400dc420_marketheaderstatics.cpp	??__Es_strSkill@@YAXXZ	order	40
 1400be550	unnamed/unit_1400dc420_marketheaderstatics.cpp	??__Es_strStun@@YAXXZ	order	40
@@ -3605,6 +3604,7 @@
 1400e8b80	unnamed/unit_140104530_marketheaderstatics.cpp	??__Es_strSkill1@@YAXXZ	order	40
 1400e8bb0	unnamed/unit_140104530_marketheaderstatics.cpp	??__Es_strStun1@@YAXXZ	order	40
 1400e8be0	unnamed/unit_140104530_marketheaderstatics.cpp	??__Es_condition1@@YAXXZ	order	124
+1400e8c60	client/ms2/stateswimdash.cpp	??__Es_strNoticeEp@@YAXXZ	data	40
 1400e8c90	unnamed/unit_140104530_marketheaderstatics.cpp	??__Es_strSortTypeNames2@@YAXXZ	order	176
 1400e8d40	unnamed/unit_140104530_marketheaderstatics.cpp	??__Es_strSkill2@@YAXXZ	order	40
 1400e8d70	unnamed/unit_140104530_marketheaderstatics.cpp	??__Es_strStun2@@YAXXZ	order	40
@@ -4043,7 +4043,6 @@
 1400ee2e0	unnamed/unit_140107420_globalheaderstatics.cpp	??__Es_str215@@YAXXZ	order	40
 1400ee310	unnamed/unit_140107420_globalheaderstatics.cpp	??__Es_str216@@YAXXZ	order	40
 1400ee340	unnamed/unit_140107420_globalheaderstatics.cpp	??__Es_str217@@YAXXZ	order	40
-1400ee370	unnamed/unit_140107420_globalheaderstatics.cpp	??__Es_pointer2@@YAXXZ	row	14
 1400ee380	client/ms2/storeslot.cpp	??__Es_strUpdateIconSearchOn@@YAXXZ	data	40
 1400ee3b0	client/ms2/storeslot.cpp	??__Es_strDestroyStoreItem@@YAXXZ	data	40
 1400ee3e0	client/ms2/storeslot.cpp	??__Es_strSortTypeNames@@YAXXZ	data	176

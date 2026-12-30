@@ -110,10 +110,19 @@ template <> __forceinline Unk_ConstColor* Common::Constants::Value<Unk_ConstColo
 #ifndef MS2_GMS2
 class Unk_ReportDialogAccess : public UIDialog { public: template<class T> MS2Ptr<T> GetChild(const CString& name); };   // C3: the child lookup 0x140ede180 (defined in uitencentuserreportdialog.cpp)
 #else   // MS2_GMS2
-class Unk_ReportScript    // the m_30 root script view
+class Unk_ReportScript : public CPtred    // the m_30 root script view (as in uitencentuserreportdialog.cpp)
 {
 public:
-    template<class T> MS2Ptr<T> GetChild(const CString& name);
+    template<class T> static MS2Ptr<T> NewEntity(int nUiId, const Scaleform::GFx::Value& root) { return MS2Ptr<T>(new T(root, nUiId)); }
+    template<class T> __declspec(noinline) MS2Ptr<T> GetChild(const CString& name)
+    {
+        Scaleform::GFx::Value child = reinterpret_cast<AScript*>(this)->GetMember(name);
+        if (child.IsObject())
+            return NewEntity<T>(m_id, child);
+        return MS2Ptr<T>(0);
+    }
+private:
+    int m_id;
 };
 class Unk_ReportDialogAccess : public UIDialog
 {
@@ -124,8 +133,6 @@ public:
             return MS2Ptr<T>(0);
         return reinterpret_cast<Unk_ReportScript*>(m_30.operator->())->GetChild<T>(name);
     }
-    // the same lookup for the call whose result is released in place
-    __forceinline MS2Ptr<class Unk_MmPanel> GetPanelHere(const CString& name);
 };
 #endif  // !MS2_GMS2
 // ---- unit-local views of exe objects ----
@@ -182,6 +189,7 @@ struct Unk_WsC_TagPtr
                 CPtred::AddRefPtred(p);
                 CPtred::DeletePtred(p);
             }
+            m_8 = 0;
         }
     }
 #endif  // !MS2_GMS2
@@ -406,8 +414,23 @@ static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
 static UICommon::CMyPCKeyInputController s_keyInputController;
 static CString s_strBluePingSound = "System_BluePing_01";
 static CString s_strRedPingSound = "System_RedPing_01";
+
+#ifdef MS2_GMS2
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+static UICommon::CMyPCKeyInputController s_keyInputControl2;
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_strSkill2 = "skill";
 static CString s_strStun2 = "stun";
+
+#ifdef MS2_GMS2
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70_3(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strSortTypeName3[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static UICommon::CMyPCKeyInputController s_keyInputController2;
 
 // ---- UIMinimapEntity ----
@@ -669,14 +692,14 @@ CString UIMinimapEntity::GetNpcIcon(NpcDataCli* pNpc)
 {
     if (!pNpc->IsMinimap())
         return s_strNoIcon;
-    if (pNpc->m_strMinimapIcon != "")
-        return pNpc->m_strMinimapIcon;
+    if (pNpc->m_strMinimapIcon /*GMS2 m_basic.m_strMinimapIcon*/ != "")
+        return pNpc->m_strMinimapIcon /*GMS2 m_basic.m_strMinimapIcon*/;
     if (pNpc->HasPropertyTag(0xd))
         return s_strEventBoss;
 #ifndef MS2_GMS2
     int nType = pNpc->GetNpcType();
 #else   // MS2_GMS2
-    int nType = GetNpcTypeOfKind(pNpc->m_nKind);
+    int nType = GetNpcTypeOfKind(pNpc->m_basic.m_nKind);
 #endif  // !MS2_GMS2
     switch (nType) {
     case 0:
@@ -720,7 +743,7 @@ CString UIMinimapEntity::GetLayerForNpc(NpcDataCli* pNpc, const CString& strIcon
 #ifndef MS2_GMS2
     switch (pNpc->GetNpcType()) {
 #else   // MS2_GMS2
-    switch (GetNpcTypeOfKind(pNpc->m_nKind)) {
+    switch (GetNpcTypeOfKind(pNpc->m_basic.m_nKind)) {
 #endif  // !MS2_GMS2
     case 1:
         return s_strLayerShop;
@@ -830,7 +853,7 @@ void UIMinimapEntityProxy::vfunc_5(MS2Ptr<CProxyGameObject> spProxy, CStringW& s
         } else {
             MS2Ptr<NpcDataCli> spNpc = spProxy->GetNpcData();
             if (spNpc.get()) {
-                if (spNpc->m_nClass == 4 || spNpc->m_nClass == 6) {
+                if (spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ == 4 || spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ == 6) {
                     if (spNpc->HasPropertyTag(3)) {
                         strText = FUN_14028dee0(0x71a, FUN_1401aa6a0(spNpc->GetId()), L"??");
                     } else {
@@ -838,18 +861,22 @@ void UIMinimapEntityProxy::vfunc_5(MS2Ptr<CProxyGameObject> spProxy, CStringW& s
                         unsigned short nLevel = spNpc->GetLevel();
                         strText = FUN_14028dee0<CStringW, unsigned short>(0x71a, FUN_1401aa6a0(spNpc->GetId()), nLevel);
 #else   // MS2_GMS2
-                        strText = FUN_14028dee0<CStringW, unsigned short>(0x734, FUN_1401aa6a0(spNpc->GetId()), reinterpret_cast<const unsigned short&>(spNpc->m_nLevel));
+                        strText = FUN_14028dee0<CStringW, unsigned short>(0x734, FUN_1401aa6a0(spNpc->GetId()), reinterpret_cast<const unsigned short&>(spNpc->m_basic.m_nLevel));
 #endif  // !MS2_GMS2
                     }
                     CStringW strFrame(L"boss");
                     if (spNpc->HasPropertyTag(0xd)) {
                         strFrame = L"event";
-                    } else if (spNpc->m_nClass <= 3 || spNpc->m_nClass == 7) {
+                    } else if (spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ <= 3 || spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ == 7) {
                         strFrame = L"elite";
                     }
                     data.SetMemberUInt("npcID", spNpc->GetId());
                     data.SetWStringMember("bossFrameName", strFrame);
+#ifndef MS2_GMS2
                     reinterpret_cast<WorldMapManager*>(GetWorldMapManager())->BuildNpcRewardPreview(spNpc->GetId(), &data);
+#else   // MS2_GMS2
+                    reinterpret_cast<WorldMapManager*>(GetWorldMapManager())->BuildNpcRewardPreview(spNpc->m_nId, &data);
+#endif  // !MS2_GMS2
                 } else {
                     strText = GetNpcTooltip(spNpc, s_strCenter, true);
                 }
@@ -2337,9 +2364,8 @@ void UIMinimapDialog::GetMarkSize(unsigned int nRadius, const efd::Point3& kPos,
             NiPoint3 kEdge;
             NiPoint3 kMoved(fMove + kPos.x, fMove + kPos.y, 0.0f);
             if (m_viewport->WorldToMinimap(kMoved, kEdge)) {
-                float x = kCenter.x - kEdge.x;
-                float y = kCenter.y - kEdge.y;
-                nWidth = nHeight = (unsigned int)(sqrtf(x * x + y * y) * 1.41f * 10.0f);
+                NiPoint2 kDiff(kCenter.x - kEdge.x, kCenter.y - kEdge.y);
+                nWidth = nHeight = (unsigned int)(kDiff.Length() * 1.41f * 10.0f);
             }
         }
     }
@@ -2986,23 +3012,36 @@ void UIMinimapDialog::BuildReturn()
 }
 
 #ifdef MS2_GMS2
+__forceinline UIHouseMark* FindHouseMark()   // expanded at its one use here
+{
+    if (TSingleton<CUIService>::GetInstance() == 0)
+        return 0;
+    MS2Ptr<UIObject> spFound = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)0x4e89);
+    if (spFound.get() == 0)
+        return 0;
+    return dynamic_cast<UIHouseMark*>((UIObject*)spFound);
+}
+
 // The apartment buildings with a plot for sale; a price in merets has an own icon.
 // @gms 0x140deebf0 ?BuildApartments@UIMinimapDialog@@QEAAXXZ
 void UIMinimapDialog::BuildApartments()
 {
-    if (Unk_GetUI<UIHouseMark>(0x4e89) == 0)
+    if (FindHouseMark() == 0)
         return;
     std::vector<MS2Ptr<SalesInfo> > infos;
     efd::SmartPointer<CubeMapInformationService> spService(egf::g_bapiContext.GetSystemServiceAs<CubeMapInformationService>());
     spService->GetSalesInfos(2, infos);
+    if (infos.empty())
+        return;
     for (size_t i = 0; i < infos.size(); ++i) {
         MS2Ptr<SalesInfo> spInfo = infos[i];
         if (spInfo == 0)
             continue;
         if (spInfo->m_showEmoticon) {
-            Unk_UGCGroup group;
             bool bMerat = false;
-            if (FUN_1408a0d30(spInfo->m_nA, group, ((class Unk_MmWorld*)WorldService::GetInstance())->GetFieldId()) != 0 && group.FUN_1408ad2f0() != 0)
+            Unk_UGCGroup group;
+            int nFieldId = ((class Unk_MmWorld*)WorldService::GetInstance())->GetFieldId();
+            if (FUN_1408a0d30(spInfo->m_nA, group, nFieldId) != 0 && group.FUN_1408ad2f0() != 0)
                 bMerat = true;
             EntityPtr spEntity = new UIMinimapEntityApart(spInfo);
             spEntity->m_icon = bMerat ? s_strApartmentMerat : s_strApartment;
@@ -3440,6 +3479,12 @@ bool UIMinimapDialog::IsShownInSurvival(ProxyPtr spProxy)
         return true;
     return false;
 }
+
+__forceinline bool IsSameTeam(const MS2Ptr<CPvPInfo>& spMine, const MS2Ptr<CPvPInfo>& spOther)
+{
+    int nTeam = spOther->GetPoint();
+    return nTeam == spMine->GetPoint();
+}
 #endif  // MS2_GMS2
 
 // @0x141a41560
@@ -3525,8 +3570,7 @@ void UIMinimapDialog::RefreshOtherPlayer(ProxyPtr spProxy, EntityPtr spEntity)
 #ifndef MS2_GMS2
                         bVisible = pOther->GetPvPInfo()->GetPoint() == pPC->GetPvPInfo()->GetPoint();
 #else   // MS2_GMS2
-                        int nOtherPoint = pOther->GetPvPInfo()->GetPoint();
-                        bVisible = nOtherPoint == pPC->GetPvPInfo()->GetPoint();
+                        bVisible = IsSameTeam(pPC->GetPvPInfo(), pOther->GetPvPInfo());
 #endif  // !MS2_GMS2
                         if (bVisible) {
                             const CString& strTeam = spPvP->GetPoint() == 0xc9 ? s_strLayerRedTeam : s_strLayerBlueTeam;
@@ -3616,8 +3660,12 @@ void UIMinimapDialog::UpdateNpc(ProxyPtr spProxy, EntityPtr spEntity)
         spEntity->m_visible = IsProxyVisible(spProxy);
         spEntity->m_showGuide = true;
         spEntity->m_guideName = GetQuestGuideText(reinterpret_cast<const int&>(pGuide->m_questId), pGuide->m_state);
+#ifndef MS2_GMS2
         return;
     }
+#else   // MS2_GMS2
+    } else {
+#endif  // !MS2_GMS2
     MS2Ptr<NpcDataCli> spNpc = spProxy->GetNpcData();
 #ifndef MS2_GMS2
     if (spNpc == 0)
@@ -3655,8 +3703,51 @@ void UIMinimapDialog::UpdateNpc(ProxyPtr spProxy, EntityPtr spEntity)
         spEntity->m_layer = s_strLayerNpc;
         spEntity->m_64 = true;
     }
+    }
 #endif  // !MS2_GMS2
 }
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/questdatatable.h"
+
+// Icon and layer of an npc from its data alone: its own icon, else the icon of its function, else friend or enemy when
+// it is marked for the minimap or has quests. No caller is left in the image.
+// @gms 0x140df4a10 ?SelectNpcIcon@UIMinimapDialog@@QEAAXV?$MS2Ptr@VNpcDataCli@@@@AEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@1@Z
+void UIMinimapDialog::SelectNpcIcon(MS2Ptr<NpcDataCli> spNpc, CString& strIcon, CString& strLayer)
+{
+    if (spNpc == 0)
+        return;
+    if (!spNpc->m_basic.m_strMinimapIcon.IsEmpty()) {
+        strIcon = spNpc->m_basic.m_strMinimapIcon;
+    } else {
+        strIcon = GetNpcMovieName(spNpc->m_basic.m_nKind);
+        if (strIcon.IsEmpty() && spNpc->m_basic.m_bMinimap != 0 && spNpc->GetFriendly() != 0)
+            strIcon = s_strFriendly;
+        if (strIcon.IsEmpty() && QuestDataTable::GetQuestIdsByNpc(spNpc->GetId()).get() != 0) {
+            strIcon = spNpc->GetFriendly() != 0 ? s_strFriendly : s_strEnemy;
+        }
+    }
+    if (strIcon == s_strFriendly)
+        strLayer = s_strLayerFriendly;
+    else
+        strLayer = s_strLayerNpc;
+    switch (GetNpcTypeOfKind(spNpc->m_basic.m_nKind)) {
+    case 0:
+        if (spNpc->IsBossNpc()) {
+            strIcon = s_strAlive;
+            strLayer = s_strLayerNpc;
+        }
+        break;
+    case 1:
+        strLayer = s_strLayerShop;
+        break;
+    case 0x55:
+        strIcon = "gatekeeper";
+        strLayer = s_strLayerInteract;
+        break;
+    }
+}
+#endif  // MS2_GMS2
 
 namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }   // the entity app framework
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
@@ -3849,25 +3940,6 @@ public:
 #endif  // !MS2_GMS2
 extern __int64 DAT_143ab2820;                                       // the own account id
 
-
-#ifdef MS2_GMS2
-class Unk_MmPanel : public ASGameEntity {};
-template <> __forceinline MS2Ptr<Unk_MmPanel>::~MS2Ptr()
-{
-    if (m_p) {
-        ReleaseImpl(0);
-        m_p = 0;
-    }
-}
-__forceinline MS2Ptr<Unk_MmPanel> Unk_ReportDialogAccess::GetPanelHere(const CString& name)
-{
-    typedef MS2Ptr<ASGameEntity> (Unk_ReportScript::*ChildFn)(const CString&);
-    typedef MS2Ptr<Unk_MmPanel> (Unk_ReportScript::*PanelFn)(const CString&);
-    if (m_30 == NULL)
-        return MS2Ptr<Unk_MmPanel>(0);
-    return (reinterpret_cast<Unk_ReportScript*>(m_30.operator->())->*reinterpret_cast<PanelFn>(static_cast<ChildFn>(&Unk_ReportScript::GetChild<ASGameEntity>)))(name);
-}
-#endif  // MS2_GMS2
 // @0x141a3c150
 void UIMinimapDialog::BuildUIData()
 {
@@ -3893,11 +3965,7 @@ void UIMinimapDialog::BuildUIData()
     __int64 nOwner = ((class CubeMapInformationService*)(class Unk_MmHome*)(((class Unk_MmHome*)Unk_AkoHouseSvc::GetInstance())))->FUN_1410c3180();
     if (nOwner != 0 && nOwner != DAT_143ab2820)
         bReport = true;
-#ifndef MS2_GMS2
     m_maxPanel = reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetChild<ASGameEntity>("m_maxpanel");
-#else   // MS2_GMS2
-    m_maxPanel = reinterpret_cast<const MS2Ptr<ASGameEntity>&>(static_cast<const MS2Ptr<Unk_MmPanel>&>(reinterpret_cast<Unk_ReportDialogAccess*>(this)->GetPanelHere("m_maxpanel")));
-#endif  // !MS2_GMS2
     MS2Ptr<AScript> spData = m_data;
     if (spData == 0)
         spData.AssignRaw(new AScript(2));

@@ -78,7 +78,6 @@
 ?erase@?$_Tree@V?$_Tmap_traits@IIU?$less@I@std@@V?$allocator@U?$pair@$$CBII@std@@@2@$00@std@@@std@@QEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBII@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBII@std@@@std@@@std@@@2@0@Z	140308e20
 ??$_Emplace_reallocate@AEBV?$MS2Ptr@VUnk_DcRoom@@@@@?$vector@V?$MS2Ptr@VUnk_DcRoom@@@@V?$allocator@V?$MS2Ptr@VUnk_DcRoom@@@@@std@@@std@@QEAAPEAV?$MS2Ptr@VUnk_DcRoom@@@@QEAV2@AEBV2@@Z	1401dc0a0
 ??$_Emplace_reallocate@AEBV?$MS2Ptr@VUnk_DsRoom@@@@@?$vector@V?$MS2Ptr@VUnk_DsRoom@@@@V?$allocator@V?$MS2Ptr@VUnk_DsRoom@@@@@std@@@std@@QEAAPEAV?$MS2Ptr@VUnk_DsRoom@@@@QEAV2@AEBV2@@Z	1401dc0a0
-??$_Insert_nohint@AEBHU_Not_a_node_tag@std@@@?$_Tree@V?$_Tset_traits@HU?$less@H@std@@V?$allocator@H@2@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@H@std@@@std@@@std@@_N@1@_NAEBHU_Not_a_node_tag@1@@Z	1401d4b30
 ??_7CCefMS2ClientApp@@6BCefBaseRefCounted@@@	14193b870
 ??_7CMS2JavascriptHandler@@6BCefBaseRefCounted@@@	1419eadc8
 ??_7COffscreenWebBrowser@@6BCefBaseRefCounted@@@	1419f4f00
@@ -117,5 +116,6 @@
 ??_7UIUGCItemEditDialog@@6BUIStatusEventListener@@@	141a61ce0
 ??_7UIUGCItemEditDialog@@6BUIUGCEventListener@@@	141a61e10
 ??1?$vector@V?$MS2Ptr@VASItemRendererBase@@@@V?$allocator@V?$MS2Ptr@VASItemRendererBase@@@@@std@@@std@@QEAA@XZ	1401def20
-?vfunc_2@CFieldData@@QEAAHXZ	1402a01a0
+?GetCapacity@CFieldData@@QEAAHXZ	1402a01a0
 ?g_equipSlotNames@@3QBUUnk_ClEquipSlotEntry@@B	1418a49e0
+?GetSlotCount@DragSlotBag@@QEAAHXZ	140743bf0

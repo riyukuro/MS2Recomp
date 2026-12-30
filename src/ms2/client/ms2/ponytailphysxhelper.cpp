@@ -39,6 +39,14 @@
 #undef max
 #include <NxD6JointDesc.h>
 #include <NiPhysXActorDesc.h>
+
+#ifdef MS2_GMS2
+#include <NiPhysXJointDesc.h>
+#include <NiPhysXD6JointDesc.h>
+#include <NiPhysXPropDesc.h>
+#include <NiPhysXProp.h>
+#include <ecrPhysX/PropService.h>
+#endif  // MS2_GMS2
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include "ms2/placeholder/ms2ptr_impl.h"
@@ -52,7 +60,9 @@
 #include "ms2/commonfiles/itemdata.h"
 #include "ms2/placeholder/citemdata.h"
 #include "ms2/placeholder/itemcustom.h"
+#ifndef MS2_GMS2
 #include "ms2/placeholder/physxpropservice.h"
+#endif  // !MS2_GMS2
 #include "ms2/placeholder/ecrcameraservice.h"
 #include "ms2/placeholder/clientconstants.h"
 #include <NiTexturingProperty.h>
@@ -139,6 +149,7 @@ struct Unk_PonyPreset
     float m_f18;
     float m_f1c;
 };
+#define GMS2_PONY_PRESETS(pInfo) (*(CAtlArray<Unk_PonyPreset>*)((char*)(pInfo) + 0x58))
 void* FUN_141200ab0(class CEquipModel*);
 
 // Number of presets of a part.
@@ -172,6 +183,7 @@ public:
     void FUN_14168a540(int);
     void Unlock();
 };
+#ifndef MS2_GMS2
 namespace efd { template <> CKfmModel* DynamicCast<CKfmModel, CEquipModel>(CEquipModel* p); }   // the part's model as a .kfm model
 template <> ecrPhysX::PropService* Unk_ServiceManager::GetSystemServiceAs<ecrPhysX::PropService>() const;
 class NiPhysXProp   // C3: member view for the former free stand-ins
@@ -191,6 +203,7 @@ public:
     class NxD6Joint* GetJoint();
     static const NiRTTI ms_RTTI;
 };
+#endif  // !MS2_GMS2
 int FUN_1409a8f90(const float* pf);                             // is finite
 class CrashManagerCli;
 
@@ -707,7 +720,13 @@ void CPonyTailController::vfunc_32(const NiPoint3& kHit, const NiPoint3& kNormal
                 Vector3 kOldAnchor = reinterpret_cast<const Vector3&>(m_kSecond.m_kAnchor);
                 NiPoint3 kPlayerPos = pPlayer->vfunc_18();
                 Vector3 kMirror = MirrorPoint(reinterpret_cast<const Vector3&>(kPlayerPos), reinterpret_cast<const Vector3&>(kHit), kRight);
+#ifndef MS2_GMS2
                 efd::Point3 kTip = reinterpret_cast<const efd::Point3&>(kHit) + kAnchor * 10.0f;
+#else   // MS2_GMS2
+                Vector3 kLength(kAnchor);
+                kLength *= 10.0f;
+                Vector3 kTip = reinterpret_cast<const Vector3&>(kHit) + kLength;
+#endif  // !MS2_GMS2
                 reinterpret_cast<efd::Point3&>(kPlayerPos) = reinterpret_cast<const efd::Point3&>(static_cast<const NiPoint3&>(pPlayer->vfunc_18()));
                 m_kSecond.m_kAnchor = MirrorPoint(reinterpret_cast<const Vector3&>(kPlayerPos), kTip, kRight) - kMirror;
                 reinterpret_cast<efd::Point3&>(m_kSecond.m_kAnchor).Unitize();
@@ -863,6 +882,11 @@ void CPonyTailController::FUN_141694ea0(CEquipModel** ppFirst, CEquipModel** ppS
         *ppSecond = pB;
 }
 
+
+#ifdef MS2_GMS2
+// The engine's product of two transforms, expanded in the function below.
+// MS2_GMS2_LIB forceinline NiTransform::operator*/1:xform as:Unk_Product
+#endif  // MS2_GMS2
 // @0x141694fb0
 void CPonyTailController::GetPartLocalTransform(MS2Ptr<CEquipModel> spPart, NiNode* pRoot, int nValue, int nSecond,
                                         Vector3& kPos, Vector3& kEuler, float& fScale)
@@ -875,12 +899,7 @@ void CPonyTailController::GetPartLocalTransform(MS2Ptr<CEquipModel> spPart, NiNo
 #ifndef MS2_GMS2
         kLocal = kInverse * kLocal;
 #else   // MS2_GMS2
-        // the engine's product of two transforms, written out as the image has it
-        NiTransform kProduct;
-        kProduct.m_fScale = kInverse.m_fScale * kLocal.m_fScale;
-        kProduct.m_Rotate = kInverse.m_Rotate * kLocal.m_Rotate;
-        kProduct.m_Translate = kInverse.m_Translate + kInverse.m_fScale * (kInverse.m_Rotate * kLocal.m_Translate);
-        kLocal = kProduct;
+        kLocal = Unk_Product(kInverse, kLocal);
 #endif  // !MS2_GMS2
         kPos = reinterpret_cast<const Vector3&>(kLocal.m_Translate);
         FUN_141422950(*(class NiMatrix3 const*)&static_cast<class NiTransform const&>(kLocal), &kEuler);
@@ -911,12 +930,11 @@ void CPonyTailController::GetPresetTransform(MS2Ptr<CEquipModel> spPart, NiNode*
             }
         }
 #else   // MS2_GMS2
-        CAtlArray<Unk_PonyPreset>& aPresets = *(CAtlArray<Unk_PonyPreset>*)((char*)pInfo + 0x58);
-        if (aPresets.IsEmpty() == false)
+        if (GMS2_PONY_PRESETS(pInfo).IsEmpty() == false)
         {
-            if (nIndex < (int)aPresets.GetCount())
+            if (nIndex < (int)GMS2_PONY_PRESETS(pInfo).GetCount())
             {
-                const Unk_PonyPreset& kPreset = aPresets[nIndex];
+                const Unk_PonyPreset& kPreset = GMS2_PONY_PRESETS(pInfo)[nIndex];
                 kPos = kPreset.m_kPos;
                 kEuler = kPreset.m_kEuler;
             }

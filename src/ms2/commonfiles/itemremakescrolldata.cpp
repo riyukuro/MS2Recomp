@@ -65,6 +65,7 @@
 #include "ms2/commonfiles/luautil.h"
 #include "ms2/commonfiles/itemoptiondata_gms2.h"
 #include "ms2/placeholder/options_gms2.h"
+#include "ms2/placeholder/emptyscope.h"
 bool IsNearlyEqual(float a, float b);
 unsigned short gms2_GetOptionLevel(int nCount, int nIndex);   // the enchant level from which the option of a place counts
 #endif  // MS2_GMS2
@@ -112,12 +113,21 @@ CStringW FUN_14183e9c0(CStringW strName, int nRank);        // the item name col
 int GetItemRank(int nItemId);                             // the default rank of an item
 unsigned FUN_140482050(unsigned nAmount, unsigned nScale);  // scaled amount
 void FUN_14025a680(CStringW& str, ATL::CAtlArray<CStringW>& out, const wchar_t* pszDelim);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/splitwide_gms2.h"
+#endif  // MS2_GMS2
 int FUN_1406198a0(int nValue, float fRate);
 
 // The option list of the remake records (Unk_RemakeLockOptList, was Unk_RemakeOptionList50) is read here as a vector of (option index, value) pairs.
 typedef std::vector<std::pair<int, int> > Unk_RemakeOptionPairs;
 
 // The market sort-key names of an included header (names invented).
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 
 // The unit's init flag is an exe global (symbols-manual.tsv); the hook DLL binds the exe's.
@@ -138,7 +148,11 @@ CItemRemakeScrollData::CItemRemakeScrollData()
 {
 
 #ifdef MS2_GMS2
-    memset(&m_nLockOption, 0, sizeof(m_nLockOption) + sizeof(m_aKind) + sizeof(m_aValue));   // the five numbers after the pet kind
+    m_nLockOption = RemakeScrollOpValueNone;
+    m_aKind[0] = 0;
+    m_aValue[0] = 0;
+    m_aKind[1] = 0;
+    m_aValue[1] = 0;
 #endif  // MS2_GMS2
 }
 
@@ -165,7 +179,12 @@ CItemRemakeScrollTable::~CItemRemakeScrollTable()
 }
 
 // @0x140615700
+#ifndef MS2_GMS2
 int CItemRemakeScrollTable::Load()
+#else   // MS2_GMS2
+// The body stands in a function of its own that Load only calls: inferred from the places on the stack.
+__forceinline int CItemRemakeScrollTable::LoadTable()
+#endif  // !MS2_GMS2
 {
     CString strPath = GetXmlPath("Table", "itemRemakeScroll.xml");
     SetPath(strPath);
@@ -263,6 +282,13 @@ int CItemRemakeScrollTable::Load()
     SetInit(true);
     return 1;
 }
+
+#ifdef MS2_GMS2
+int CItemRemakeScrollTable::Load()
+{
+    return LoadTable();
+}
+#endif  // MS2_GMS2
 
 // @0x140615b70
 int CItemRemakeScrollTable::Reload()
@@ -406,10 +432,11 @@ bool GetRemakeGroups(MS2Ptr<CItemRemakeScrollData> spScroll, ATL::CAtlArray<int>
         {
             if (spScroll->m_aKind[i] != 0 || spScroll->m_aValue[i] != 0)
             {
+                const unsigned nKind = i;
                 int nGroup;
-                if (i == 0)
+                if (nKind == 0)
                     nGroup = 1;
-                else if (i == 1)
+                else if (nKind == 1)
                     nGroup = 2;
                 else
                     continue;
@@ -1050,7 +1077,7 @@ CStringW GetOptionText(Unk_RemakeStat& stat, unsigned* pCount)
             else
                 strValue = strName;
             if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x102) && item->IsPetItem())
-                strValue = FUN_14028dfa0<CStringW>(L"s_tooltip_itemoption_stat_row_pet_level", strValue, (unsigned)gms2_GetOptionLevel(nNames, nCount));
+                strValue = FUN_14028dfa0<CStringW>(L"s_tooltip_itemoption_stat_row_pet_level", strValue, gms2_GetOptionLevel(nNames, nCount));
             if (bBest == true || ((class CItemOptionTable*)GetItemOptionTable())->GetStatRollGrade(item, nStat, nGroup, spStat->GetAmount()) != 0)
                 strText.Append(StringFormat<CStringW>(strRowBest, strValue));
             else
@@ -1108,7 +1135,7 @@ CStringW GetOptionText(Unk_RemakeStat& stat, unsigned* pCount)
             else
                 strValue = strName;
             if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x102) && item->IsPetItem())
-                strValue = FUN_14028dfa0<CStringW>(L"s_tooltip_itemoption_stat_row_pet_level", strValue, (unsigned)gms2_GetOptionLevel(nNames, nCount));
+                strValue = FUN_14028dfa0<CStringW>(L"s_tooltip_itemoption_stat_row_pet_level", strValue, gms2_GetOptionLevel(nNames, nCount));
             if (bBest == true || ((class CItemOptionTable*)GetItemOptionTable())->GetSpecialRollGrade(item, nSpecial, nGroup, spSpecial->GetAmount()) != 0)
                 strText.Append(StringFormat<CStringW>(strRowBest, strValue));
             else

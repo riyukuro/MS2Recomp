@@ -24,7 +24,7 @@ public:
     virtual unsigned short vfunc_5(unsigned nSkillId);              // 6 bonus levels
     virtual void vfunc_7(CByteBuffer& buf);                         // 8
 
-    void SetOwner(PCBase* pOwner) { m_pOwner = pOwner; }
+    void SetOwner(PCBase* pOwner);
     void RequestReset();
     void RequestSkill(unsigned __int64 nSerial, int nSkill, unsigned short nLevel);
     void SendRequest(int nJob, unsigned __int64 nSerial, int nSkill, unsigned short nLevel);

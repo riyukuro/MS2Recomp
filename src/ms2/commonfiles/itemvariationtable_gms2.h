@@ -27,6 +27,8 @@ public:
     class VariationPair : public CPtred
     {
     public:
+        float GetRateVariation(float fRate);        // 0x1403afce0 of the band the rate is in, above the last band that of the last one
+        float GetValueVariation(float fValue);      // 0x1403afd60
         ATL::CAtlList<Variation> m_rates;       // +0x18
         ATL::CAtlList<Variation> m_values;      // +0x48
     };

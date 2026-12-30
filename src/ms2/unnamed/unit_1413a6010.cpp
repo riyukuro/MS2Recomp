@@ -82,6 +82,7 @@ int CGuideConditionDialog::vfunc_3()
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x1413a6300
 CStringW CGuideConditionDialog::vfunc_7()
 {
@@ -89,19 +90,18 @@ CStringW CGuideConditionDialog::vfunc_7()
     str.Append(StringFormat(L"dialogName({0}), isOpen({1}), subIndex({2})", FUN_14016a730(m_strDialog, 0), m_nIsOpen, m_nSubIndex));
     return str;
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413a6430
 int CGuideConditionDialog::vfunc_8()
 {
     if (m_nIsOpen == 0)
         return 0;
-#ifndef MS2_GMS2
     int nResult = reinterpret_cast<CGuideManager*>(FUN_1409331e0())->InternOccurrence(m_strDialog);
     return nResult;
-#else   // MS2_GMS2
-    return 0;
-#endif  // !MS2_GMS2
 }
+#endif  // !MS2_GMS2
 
 // @0x1413a6480
 void CGuideConditionDialog::vfunc_2(TiXmlElement* pElem)

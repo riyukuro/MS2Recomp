@@ -352,7 +352,7 @@ int UICardReverseGameDialog::vfunc_28(const char* szMethod, const Scaleform::GFx
                         }
                         obj.SetStringMember("bindID", CString(spCard->m_strBindId));
                         obj.SetMemberUInt("itemID", spCard->m_nItemId);
-                        obj.FUN_1409adc90("itemRank", spCard->m_nRank);
+                        obj.FUN_1409adc90 /*GMS2 obj.PutInt*/("itemRank", spCard->m_nRank);
                         obj.SetIntMember("itemCount", spCard->m_nCount);
                         obj.SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spCard->m_nItemId));
                         static_cast<Unk_CRAS*>(m_30.operator->())->Invoke("updateItem", Scaleform::GFx::Value(obj.GetValue()));
@@ -389,8 +389,8 @@ void UICardReverseGameDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* p
     if (pPlayer == 0)
         return;
     int nItemId = pArgs->PopUInt();
-    int nRank = pArgs->PopUInt();
-    int nCount = pArgs->PopUInt();
+    int nRank = pArgs->PopUInt /*GMS2 PopInt*/();
+    int nCount = pArgs->PopUInt /*GMS2 PopInt*/();
     MS2Ptr<CItem> spItem(new CItem);
     if (spItem->FUN_14052b130(nItemId, nRank, 0) != 0)
     {
@@ -398,20 +398,24 @@ void UICardReverseGameDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* p
 
 #ifdef MS2_GMS2
         // a skill book shows the skill it teaches
-        if (reinterpret_cast<CItemData*>(spItem->GetData())->FUN_140343fa0())
+        if (reinterpret_cast<CItemData*>(spItem->GetData())->property.subtype == 8)
         {
             ASTooltip tipSkill(pPlayer, 0x80, 2);
             if (tipSkill.FUN_1409e1ff0(spItem.get(), reinterpret_cast<CItemData*>(spItem->GetData())->skill.skillId) != 0)
+            {
                 *pRetVal = tipSkill.GetValue();
-            return;
+                return;
+            }
         }
+        else
+        {
 #endif  // MS2_GMS2
         ASTooltip tip(pPlayer, 0x20, 2);
         if (tip.FUN_1409e0d40(spItem.get()) != 0)
         {
             *pRetVal = tip.GetValue();
             return;
-        }
+        } /*GMS2 }*/
     }
 }
 

@@ -21,6 +21,14 @@
 #include <atlcoll.h>
 #include <mbstring.h>
 
+
+#ifdef MS2_GMS2
+// The image keeps this helper as a function of its own beside the regular expression class of the http client;
+// the web browser service has it expanded.
+#ifndef MS2_GMS2_ATLRX_COPY_EXPANDED
+namespace ATL { namespace Checked { __declspec(noinline) void __cdecl memcpy_s(void* pDest, size_t nDest, const void* pSrc, size_t nSrc); } }
+#endif
+#endif  // MS2_GMS2
 // MS2: the game links the DLL CRT, so CAtlRECharTraitsW::ByteLen (0x1409276a0) calls the imported wcslen
 // (`call [__imp_wcslen]`); the static-CRT headers used here declare it without dllimport.
 extern "C" size_t (__cdecl* __imp_wcslen)(const wchar_t*);

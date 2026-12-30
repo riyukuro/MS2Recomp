@@ -397,7 +397,7 @@ void UINpcCreateDialog::BuildEntries()
         MS2Ptr<NpcDataCli> row = reinterpret_cast<NpcDataTableCli*>(GetNpcDataTableCli())->Find(nNpc);
         if (row.IsNull())
             continue;
-        CStringW strKind = GetNpcKindName(row->m_nClass, row->GetFriendly());
+        CStringW strKind = GetNpcKindName(row->m_nClass /*GMS2 m_basic.m_nClass*/, row->GetFriendly());
         CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(10, nNpc);
         CStringW strNpc = FUN_1401aa6a0(nNpc);
         CStringW strEmpty(L"");

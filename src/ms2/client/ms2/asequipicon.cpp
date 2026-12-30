@@ -117,12 +117,18 @@ MS2Ptr<CItem> ASEquipIcon::GetItem()
 // @0x1409b95a0
 int ASEquipIcon::GetItemId()
 {
+#ifndef MS2_GMS2
     int n;
     if (m_40.get() != 0)
         n = ((CItem*)m_40)->GetItemId();
     else
         n = 0;
     return n;
+#else   // MS2_GMS2
+    if (m_40.get() != 0)
+        return ((CItem*)m_40)->GetItemId();
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x1409b9600

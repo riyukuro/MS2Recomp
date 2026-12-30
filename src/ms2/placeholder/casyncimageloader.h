@@ -132,6 +132,10 @@ template <> class TPtr<Unk_UISwfEntity_25>
 {
 public:
     // @0x140a5a450
+
+#ifdef MS2_GMS2
+    __forceinline       // in place in its only caller
+#endif  // MS2_GMS2
     TPtr(Unk_GfxImage* p)
     {
         if (p)
@@ -173,7 +177,7 @@ public:
 
     CAsyncImageLoader();                                    // 0x140a58820
     virtual ~CAsyncImageLoader();                           // 0x140a58900
-    virtual unsigned int vfunc_1(void*, Unk_140659080&);    // 0x140a58d70 the loader thread
+    virtual unsigned /*GMS2 signed*/ int vfunc_1(void*, Unk_140659080&);    // 0x140a58d70 the loader thread
     void QueueImage(const CString& strFile, Unk_GfxRef spImage);   // queue a request
     void FUN_140a58b90();                                   // bind the loaded textures (main thread)
     void Shutdown();                                   // stops it

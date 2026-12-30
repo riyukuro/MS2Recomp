@@ -19,7 +19,7 @@ class CLogString* GetLogString();
 void gms2_WriteLog(void* log, int level, int category, const wchar_t* format, const fmt::ArgList& args);
 const CString& GetStatName(unsigned nStat);
 int FindStatByName(CString strName);
-int FindNpcRace(CString strName, int* pnRace);      // 0: no such race
+int FindNpcRace(CString strName, ENpcRace* peRace);      // 0: no such race
 int FindMasteryType(CString strName);               // 0: no such mastery
 
 // The value of an actor state name, 0 for an unknown name.
@@ -72,18 +72,30 @@ __forceinline void SplitNumbers(const CString& str, ATL::CAtlArray<unsigned>& ar
     }
 }
 
+// Reads an attribute; the value stays when it is missing.
+template <class T> inline bool HasValue(TiXmlElement* pElem, const char* pszName, T& rValue)
+{
+    int nResult = XmlGetAttr(pElem, pszName, rValue);
+    return nResult == 0;
+}
+
 __forceinline CString ReadText(TiXmlElement* pElem, const char* pszName, CString strDefault)
 {
     CString strValue;
-    if (XmlGetAttr(pElem, pszName, strValue) != 0)
+    if (!HasValue(pElem, pszName, strValue))
         return strDefault;
     return strValue;
+}
+
+__forceinline CString ReadText(TiXmlElement* pElem, const char* pszName)
+{
+    return ReadText(pElem, pszName, "");
 }
 
 inline int ReadInt(TiXmlElement* pElem, const char* pszName, int nDefault)
 {
     int nValue;
-    if (XmlGetAttr(pElem, pszName, nValue) != 0)
+    if (!HasValue(pElem, pszName, nValue))
         return nDefault;
     return nValue;
 }
@@ -119,7 +131,8 @@ int skill::CompareStat::Load(TiXmlElement* pElem)
         if (XmlGetAttr(pElem, strName, m_fValue) == 0)
             m_nStat = FindStatByName(strName);
     }
-    m_eFunc = skill::ParseCompareSign(CString(pElem->Attribute("func")));
+    const char* pszFunc = pElem->Attribute("func");
+    m_eFunc = skill::ParseCompareSign(CString(pszFunc));
     ReadOptional(pElem, "type", m_nType);
     return 1;
 }
@@ -171,6 +184,13 @@ int skill::SubConditionTarget::vfunc_0()
     return 1;
 }
 
+// The lists of numbers are read through the forwarding copy of the splitter at every place of this unit.
+template <>
+__declspec(noinline) inline void XmlSplit<ATL::CAtlArray<unsigned> >(const CString& str, ATL::CAtlArray<unsigned>& arr, const char* pszDelim)
+{
+    XmlSplitImpl(str, arr, pszDelim);
+}
+
 // @gms 0x14045e0e0 ?Load@SubConditionTarget@skill@@QEAAHPEAVTiXmlElement@@@Z
 int skill::SubConditionTarget::Load(TiXmlElement* pElem)
 {
@@ -214,7 +234,8 @@ int skill::SubConditionTarget::Load(TiXmlElement* pElem)
         {
             MS2Ptr<HasBuffOverlap> spOverlap(new HasBuffOverlap);
             ATL::CAtlArray<CString> arrSign;
-            SplitNumbers(arrCount[i], spOverlap->m_arrCount, ",");
+            ATL::CAtlArray<unsigned>& rCount = spOverlap->m_arrCount;
+            SplitNumbers(arrCount[i], rCount, ",");
             SplitStrings(arrCompare[i], arrSign, ",");
             for (unsigned j = 0; j < arrSign.GetCount(); j++)
                 spOverlap->m_arrSign.Add(skill::ParseCompareSign(arrSign[j]));
@@ -233,42 +254,42 @@ int skill::SubConditionTarget::Load(TiXmlElement* pElem)
     XmlGetAttr(pElem, "hasBuffOverlapGroup", m_nHasBuffOverlapGroup);
 
     ATL::CAtlArray<unsigned> arrEventSkill;
-    CString strEventSkill = ReadText(pElem, "eventSkillID", "");
-    XmlSplit(strEventSkill, arrEventSkill, ",");
+    CString strEventSkill = ReadText(pElem, "eventSkillID");
+    SplitNumbers(strEventSkill, arrEventSkill, ",");
     for (unsigned i = 0; i < arrEventSkill.GetCount(); i++)
         m_eventSkillID.AddTail(arrEventSkill[i]);
     ATL::CAtlArray<unsigned> arrIgnoreSkill;
-    CString strIgnoreSkill = ReadText(pElem, "eventIgnoreSkillID", "");
-    XmlSplit(strIgnoreSkill, arrIgnoreSkill, ",");
+    CString strIgnoreSkill = ReadText(pElem, "eventIgnoreSkillID");
+    SplitNumbers(strIgnoreSkill, arrIgnoreSkill, ",");
     for (unsigned i = 0; i < arrIgnoreSkill.GetCount(); i++)
         m_eventIgnoreSkillID.AddTail(arrIgnoreSkill[i]);
     ATL::CAtlArray<unsigned> arrEventEffect;
-    CString strEventEffect = ReadText(pElem, "eventEffectID", "");
-    XmlSplit(strEventEffect, arrEventEffect, ",");
+    CString strEventEffect = ReadText(pElem, "eventEffectID");
+    SplitNumbers(strEventEffect, arrEventEffect, ",");
     for (unsigned i = 0; i < arrEventEffect.GetCount(); i++)
         m_eventEffectID.AddTail(arrEventEffect[i]);
 
-    m_strNpcRace = ReadText(pElem, "NpcRaceString", "");
+    m_strNpcRace = ReadText(pElem, "NpcRaceString");
     ATL::CAtlArray<CString> arrRace;
     Unk_SplitA(m_strNpcRace, &arrRace, ",");
     for (unsigned i = 0; i < arrRace.GetCount(); i++)
     {
         CString& strRace = arrRace[i];
         strRace.Trim();
-        int nRace;
-        if (FindNpcRace(strRace, &nRace) != 0)
-            m_setNpcRace.insert(nRace);
+        ENpcRace eRace;
+        if (FindNpcRace(strRace, &eRace) != 0)
+            m_setNpcRace.insert(eRace);
         else
             Unk_RaceLog(GetLogString(), 1, 0x13, L"\xc874\xc7ac \xd558\xc9c0 \xc54a\xb294 \xc885\xc871\xc785\xb2c8\xb2e4. [Race String Error : {0}]", strRace);
     }
-    CString strRanks = ReadText(pElem, "NpcRanks", "");
+    CString strRanks = ReadText(pElem, "NpcRanks");
     ATL::CAtlArray<unsigned> arrRank;
-    XmlSplit(strRanks, arrRank, ",");
+    SplitNumbers(strRanks, arrRank, ",");
     for (unsigned i = 0; i < arrRank.GetCount(); i++)
-        m_setNpcRank.insert(arrRank[i]);
-    CString strNpcIDs = ReadText(pElem, "NpcIDs", "");
+        m_setNpcRank.insert((ENpcRank)arrRank[i]);
+    CString strNpcIDs = ReadText(pElem, "NpcIDs");
     ATL::CAtlArray<unsigned> arrNpcID;
-    XmlSplit(strNpcIDs, arrNpcID, ",");
+    SplitNumbers(strNpcIDs, arrNpcID, ",");
     for (unsigned i = 0; i < arrNpcID.GetCount(); i++)
     {
         unsigned nNpcID = arrNpcID[i];
@@ -284,27 +305,21 @@ int skill::SubConditionTarget::Load(TiXmlElement* pElem)
     }
 
     ATL::CAtlArray<CString> arrState;
-    CString strStates = ReadText(pElem, "requireStates", "");
+    CString strStates = ReadText(pElem, "requireStates");
     Unk_SplitA(strStates, &arrState, ",");
     for (unsigned i = 0; i < arrState.GetCount(); i++)
-    {
-        CString strName(static_cast<const char*>(arrState[i]));
-        m_arrRequireState.Add(FindStateName(s_gosNames, strName));
-    }
+        m_arrRequireState.Add(FindStateName(s_gosNames, static_cast<const char*>(arrState[i])));
     ATL::CAtlArray<CString> arrSubState;
-    CString strSubStates = ReadText(pElem, "requireSubStates", "");
+    CString strSubStates = ReadText(pElem, "requireSubStates");
     Unk_SplitA(strSubStates, &arrSubState, ",");
     for (unsigned i = 0; i < arrSubState.GetCount(); i++)
-    {
-        CString strName(static_cast<const char*>(arrSubState[i]));
-        m_arrRequireSubState.Add(FindStateName(s_gosSubStateNames, strName));
-    }
+        m_arrRequireSubState.Add(FindStateName(s_gosSubStateNames, static_cast<const char*>(arrSubState[i])));
     ATL::CAtlArray<CString> arrMastery;
-    CString strMastery = ReadText(pElem, "requireMasteryTypes", "");
+    CString strMastery = ReadText(pElem, "requireMasteryTypes");
     Unk_SplitA(strMastery, &arrMastery, ",");
     for (unsigned i = 0; i < arrMastery.GetCount(); i++)
         m_arrRequireMasteryType.Add(FindMasteryType(arrMastery[i]));
-    CString strMasteryValues = ReadText(pElem, "requireMasteryValues", "");
+    CString strMasteryValues = ReadText(pElem, "requireMasteryValues");
     XmlSplit(strMasteryValues, m_arrRequireMasteryValue, ",");
     return 1;
 }
@@ -399,13 +414,5 @@ __declspec(noinline) SkillCompareSign skill::ParseCompareSign(CString str)
     if (str.Compare("GreaterEquals") == 0)
         return SkillCompareSign_GreaterEquals;
     return SkillCompareSign_Never;
-}
-
-skill::SubConditionTarget::~SubConditionTarget()
-{
-}
-
-skill::BeginCondition::~BeginCondition()
-{
 }
 #endif  // MS2_GMS2

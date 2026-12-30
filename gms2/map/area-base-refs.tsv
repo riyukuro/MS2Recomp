@@ -1,0 +1,26 @@
+#symbol	gms_va
+?GrowBuffer@?$CAtlArray@VUnk_CommonPriceRecord@@V?$CElementTraits@VUnk_CommonPriceRecord@@@ATL@@@ATL@@AEAA_N_K@Z	140241c60
+?SetCount@Unk_PacketBuffer@@QEAA_N_KH@Z	140203d80
+?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV12@QEBD@Z	140160e10
+?GetRandom@@YAAEAVUnk_Random@@XZ	140437a80
+??_GCLuaItemOption@@UEAAPEAXI@Z	1403d9ab0
+??_7CLuaItemOption@@6B@	1418d1a10
+?ReloadIfChanged@SoundPropertyMgr@@QEAAXXZ	140c54af0
+?erase@?$_Tree@V?$_Tmap_traits@KHU?$less@K@std@@V?$allocator@U?$pair@$$CBKH@std@@@2@$0A@@std@@@std@@QEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBKH@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBKH@std@@@std@@@std@@@2@0@Z	1402f76a0
+?Rehash@?$CAtlMap@W4MergeNormalOption@@VCItemMergeOptionVariation@@V?$CElementTraits@W4MergeNormalOption@@@ATL@@V?$CElementTraits@VCItemMergeOptionVariation@@@4@@ATL@@QEAAXI@Z	14037a6d0
+??1?$_Tree@V?$_Tmap_traits@EEU?$less@E@std@@V?$CustomAllocator@U?$pair@$$CBEE@std@@@efd@@$0A@@std@@@std@@QEAA@XZ	1408f6570
+??1?$_Tree@V?$_Tset_traits@EU?$less@E@std@@V?$CustomAllocator@E@efd@@$0A@@std@@@std@@QEAA@XZ	1408f6570
+??1?$map@EEU?$less@E@std@@V?$CustomAllocator@U?$pair@$$CBEE@std@@@efd@@@std@@QEAA@XZ	1408f6570
+??1?$set@EU?$less@E@std@@@efd@@QEAA@XZ	1408f6570
+??1?$set@EU?$less@E@std@@V?$CustomAllocator@E@efd@@@std@@QEAA@XZ	1408f6570
+?Find@?$CRBTree@HV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$CElementTraits@H@2@V?$CElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@@ATL@@IEBAPEAVCNode@12@H@Z	1403df930
+?GetSkillLevel@CItemData@@QEAAGH@Z	1403446b0
+?SetCount@?$CAtlArray@V?$MS2Ptr@VTriggerActionCli@@@@V?$CElementTraits@V?$MS2Ptr@VTriggerActionCli@@@@@ATL@@@ATL@@QEAA_N_KH@Z	1402e5010
+?_Tidy_deallocate@?$basic_string@DU?$char_traits@D@std@@V?$CustomAllocator@D@efd@@@std@@QEAAXXZ	140134710
+?allocate@?$allocator@D@std@@QEAAPEAD_K@Z	140161080	fix
+?_Destroy_if_node@?$_Tree@V?$_Tmap_traits@KV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@K@2@V?$allocator@U?$pair@$$CBKV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@std@@@2@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBKV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@std@@PEAX@2@@Z	14094a610	fix
+?Reserve@?$ArrayDataBase@VString@Scaleform@@U?$AllocatorLH@VString@Scaleform@@$01@2@UArrayDefaultPolicy@2@@Scaleform@@QEAAXPEBX_K@Z	1412f44b0	fix
+?erase@?$_Tree@V?$_Tmap_traits@IV?$Unk_FieldPtr@V?$CAtlList@U_NpcInfo@Unk_TableExporter@@V?$CElementTraits@U_NpcInfo@Unk_TableExporter@@@ATL@@@ATL@@@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIV?$Unk_FieldPtr@V?$CAtlList@U_NpcInfo@Unk_TableExporter@@V?$CElementTraits@U_NpcInfo@Unk_TableExporter@@@ATL@@@ATL@@@@@std@@@3@$0A@@std@@@std@@QEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIV?$Unk_FieldPtr@V?$CAtlList@U_NpcInfo@Unk_TableExporter@@V?$CElementTraits@U_NpcInfo@Unk_TableExporter@@@ATL@@@ATL@@@@@std@@@std@@@std@@@2@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIV?$Unk_FieldPtr@V?$CAtlList@U_NpcInfo@Unk_TableExporter@@V?$CElementTraits@U_NpcInfo@Unk_TableExporter@@@ATL@@@ATL@@@@@std@@@std@@@std@@@2@0@Z	140ca5890	fix
+?FUN_14252ecb0@@YAXPEAXPEBX1@Z	1414635e0	fix
+??1?$ArrayDataBase@VString@Scaleform@@U?$AllocatorGH@VString@Scaleform@@$01@2@UArrayDefaultPolicy@2@@Scaleform@@QEAA@XZ	1412f2af0	fix
+??1?$Array@VString@Scaleform@@$01UArrayDefaultPolicy@2@@Scaleform@@QEAA@XZ	1412f2af0	fix

@@ -1658,6 +1658,7 @@ CStringW CGameRule::GetAutoPlayInstrumentName()
 }
 MS2_REPLACE_METHOD(0x140479A90, CGameRule, GetAutoPlayInstrumentName, 131, 0x5F7CA11A);
 
+#ifndef MS2_GMS2
 // @0x140479b20
 bool CGameRule::IsDungeonRoomShutdown(unsigned roomId)
 {
@@ -1667,6 +1668,7 @@ bool CGameRule::IsDungeonRoomShutdown(unsigned roomId)
     return m_740->HasRoomId(roomId);
 }
 MS2_REPLACE_METHOD(0x140479B20, CGameRule, IsDungeonRoomShutdown, 158, 0xF60A8655);
+#endif  // !MS2_GMS2
 
 // @0x140479bd0
 bool CGameRule::FUN_140479bd0(Unk_DungeonGroupType group)
@@ -1685,12 +1687,14 @@ bool CGameRule::FUN_140479bd0(Unk_DungeonGroupType group)
 }
 MS2_REPLACE_METHOD(0x140479BD0, CGameRule, FUN_140479bd0, 158, 0x24A87FE1);
 
+#ifndef MS2_GMS2
 // @0x140479c80
 void CGameRule::SetDungeonRoomShutdown(MS2Ptr<DungeonRoomShutdownContext> spContext)
 {
     Unk_CriticalSectionLock lock(m_710, 1);
     m_740 = spContext;
 }
+#endif  // !MS2_GMS2
 
 // @0x140479cf0
 bool CGameRule::FUN_140479cf0(unsigned roomId)
@@ -1729,7 +1733,12 @@ bool CGameRule::IsEventTimeLimitDungeonOpen(unsigned dungeonId)
     std::pair<Iter, Iter> range = m_7c0.equal_range(dungeonId);
     for (; range.first != range.second; range.first++) {
         MS2Ptr<EventTimeLimitDungeonContext> spContext = range.first->second;
+#ifndef MS2_GMS2
         if (spContext->m_rangeTime.Contains(now))
+#else   // MS2_GMS2
+        const bool bOpen = spContext->m_rangeTime.Contains(now) == true;
+        if (bOpen)
+#endif  // !MS2_GMS2
             return true;
     }
     return false;

@@ -50,7 +50,11 @@ float CNPCRotationOverrider::GetEasedAngle()
 {
     float fHalf = m_fDuration * 0.5f;
     float fRatio = 0.0f;
+#ifndef MS2_GMS2
     if (fHalf > m_fElapsed) {
+#else   // MS2_GMS2
+    if (m_fElapsed < fHalf) {
+#endif  // !MS2_GMS2
         float fT = efd::Clamp(m_fElapsed / fHalf, 0.0f, 1.0f);
         fRatio = -0.15915494f * FUN_1409f2310(3.1415927f * fT - 1.5707964f) + 0.5f * fT;
     } else {

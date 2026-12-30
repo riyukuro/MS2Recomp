@@ -95,9 +95,25 @@ const NiRTTI CAfterImageEffect::ms_RTTI("CAfterImageEffect", &CEffect::ms_RTTI);
 // Header statics (the shared list of header_statics_a.h with the pointer in front of the condition map).
 static CString s_sortNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill = "skill";
+
+#ifdef MS2_GMS2
+static CString s_strStunTag2("stun");
+#endif  // MS2_GMS2
 static CString s_strStun = "stun";
+
+#ifdef MS2_GMS2
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static egf::EntityID s_pointer(0);   // @0x1400bfc60
 static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+#endif  // MS2_GMS2
 static CString s_strSkill2 = "skill";
 static CString s_strStun2 = "stun";
 #endif
@@ -221,9 +237,8 @@ void Unk_JoinHouseNumber(int nBuilding, int nRoom, int* pHouse)
 // @gms 0x14050a160 ?Unk_SplitHouseNumber@@YAXHPEAH0@Z
 void Unk_SplitHouseNumber(int nHouse, int* pBuilding, int* pRoom)
 {
-    --nHouse;
-    *pBuilding = nHouse / 1000 + 1;
-    *pRoom = nHouse % 1000 + 1;
+    *pBuilding = (nHouse - 1) / 1000 + 1;
+    *pRoom = (nHouse - 1) % 1000 + 1;
 }
 #endif  // MS2_GMS2
 

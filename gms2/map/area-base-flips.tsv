@@ -1,0 +1,9 @@
+#unit	marker	choice
+?\maidmanager.cpp	FUN_140710590	hide
+?\ms2clientplatformnexonamerica_gms2.cpp	FUN_140710590	hide
+?\unit_140a93d00_chromasdkclasses.cpp	FUN_14028d260	hide
+?\magicdata.cpp	CCacheData__ctor	hide
+?\fielddata.cpp	CCacheData__ctor	hide
+?\skillcompactcontroltable.cpp	CCacheData__ctor	hide
+?\smallhelpers_gms2.cpp	CItem__GetItemId	hide
+?\smallhelpers_gms2.cpp	FUN_141275260	hide

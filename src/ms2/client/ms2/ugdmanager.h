@@ -16,6 +16,10 @@ struct UGDFile
     UGDFile(const CString& path, const CString& file) { strPath = (const char*)path; strFile = (const char*)file; }
     ~UGDFile() {}                          // 0x1402b2e80
 
+#ifdef MS2_GMS2
+    __declspec(noinline) UGDFile(const UGDFile& file) { strPath = file.strPath; strFile = file.strFile; }
+#endif  // MS2_GMS2
+
     std::string strPath;                                        // +0x00 below the project folder, with '/'
     std::string strFile;                                        // +0x20 the whole path
 };

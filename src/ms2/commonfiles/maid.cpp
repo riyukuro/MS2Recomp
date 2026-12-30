@@ -285,7 +285,11 @@ MS2_REPLACE_METHOD(0x14067DC50, CMaid, IsTime40Over, 71, 0xB40A8361);
 int CMaid::IsAffinityLevelAtMax()
 {
     int nMaxLevel = CMaidExpTable::GetInstance()->GetMaxLevel();
+#ifndef MS2_GMS2
     int nLimit = (std::min)(*GetClientConstants()->MaidAffinityMax.Get(), nMaxLevel);
+#else   // MS2_GMS2
+    int nLimit = (std::min)((int)GetClientConstants()->MaidAffinityMax, nMaxLevel);
+#endif  // !MS2_GMS2
     if (nLimit <= m_nOrder)
         return 1;
     return 0;
@@ -316,7 +320,11 @@ void CMaid::AddLevel(int nDelta, int bIgnoreLimit)
 {
     m_nOrder += nDelta;
     int nMaxLevel = CMaidExpTable::GetInstance()->GetMaxLevel();
+#ifndef MS2_GMS2
     int nLimit = (std::min)(*GetClientConstants()->MaidAffinityMax.Get(), nMaxLevel);
+#else   // MS2_GMS2
+    int nLimit = (std::min)((int)GetClientConstants()->MaidAffinityMax, nMaxLevel);
+#endif  // !MS2_GMS2
     if (bIgnoreLimit != 0)
         nLimit = CMaidExpTable::GetInstance()->GetMaxLevel();
     if (nLimit <= m_nOrder)

@@ -24,7 +24,11 @@ public:
     bool Load();                                            // 0x14087ea50 reads <ms2><key id name/> into the file map
     CStringW GetString(const CStringW& strKey);             // 0x14087ede0 "$key$" -> text, "NO KEY : {0}" when missing
     void SetString(const CStringW& strKey, const CStringW& strText);   // 0x14087f0f0 into the run time map
+#ifndef MS2_GMS2
     bool RemoveString(const CStringW& strKey);              // 0x14087f140 from the run time map
+#else   // MS2_GMS2
+    void RemoveString(const CStringW& strKey);              // no result in this image
+#endif  // !MS2_GMS2
 
 #ifndef MS2_GMS2
     static void CheckInit();                                // 0x14087f7b0

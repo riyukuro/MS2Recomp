@@ -33,6 +33,7 @@ public:
     virtual void vfunc_26();                                            // 26 0x140f216f0 release the bound reward items
 #else   // MS2_GMS2
     virtual int vfunc_65();
+    virtual void vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs);
 #endif  // !MS2_GMS2
     virtual int vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);
                                                                         // 28 0x140f22350

@@ -29,7 +29,11 @@ public:
     virtual void vfunc_20(int a1, int a2) override;
     virtual void vfunc_24() override;
     virtual void vfunc_25(void* a1) override;
+#ifndef MS2_GMS2
     virtual void* vfunc_28() override;
+#else   // MS2_GMS2
+    virtual void vfunc_28() override;
+#endif  // !MS2_GMS2
     virtual void vfunc_29() override;
     virtual void vfunc_31(CStringA a1, int a2, int a3) override;
     virtual void vfunc_33(__int64 a1) override;
@@ -52,6 +56,12 @@ public:
     virtual int vfunc_52(void* a1, int a2) override;
     virtual int vfunc_53(void* a1, int a2) override;
     virtual int vfunc_54(CStringW a1, CStringW a2, int a3, CStringW a4) override;
+
+#ifdef MS2_GMS2
+    virtual void OnDungeonStart() override;
+    virtual void OnDungeonEnd() override;
+    virtual void OnShowDungeonVoiceUi(bool bShow) override;
+#endif  // MS2_GMS2
     virtual void vfunc_55(float a1) override;
     virtual void vfunc_56(int a1) override;
     virtual void vfunc_58(int a1, int a2) override;

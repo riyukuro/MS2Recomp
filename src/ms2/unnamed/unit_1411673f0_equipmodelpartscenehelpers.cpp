@@ -65,7 +65,11 @@ MS2_CHECK_SIZE(Unk_SceneWalker, 0x30);
 extern NiFixedString DAT_143ae51b8;     // name of the extra data that tags a node
 extern NiFixedString DAT_143ae50e8;     // substring of that tag that excludes the node from the highlight
 
+#ifndef MS2_GMS2
 int FUN_1405451c0(CString& strName);   // equip slot of a part name (C3: the definition's signature)
+#else   // MS2_GMS2
+int GetSlotType(CString strName);      // equip slot of a part name
+#endif  // !MS2_GMS2
 void FUN_1414d37a0(void*, int);   // C3: was FUN_1414d37a0
 void RemoveOutline(void*);   // C3: was RemoveOutline
 
@@ -214,7 +218,11 @@ NiAVObject* FUN_141167cf0(const CString& strName)
     if (pPlayer == 0)
         return 0;
     {
+#ifndef MS2_GMS2
         MS2Ptr<CEquipItem> spItem = pPlayer->FUN_141655e10(FUN_1405451c0(const_cast<CString&>(strName)));
+#else   // MS2_GMS2
+        MS2Ptr<CEquipItem> spItem = pPlayer->FUN_141655e10(GetSlotType(strName));
+#endif  // !MS2_GMS2
         if (spItem.get() != 0) {
             CAtlArray<MS2Ptr<CEquipModel> > aParts;
             spItem->GetModels(aParts);   // C3: was the free FUN_1411dcc80 view

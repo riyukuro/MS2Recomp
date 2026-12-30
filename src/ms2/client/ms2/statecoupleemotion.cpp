@@ -145,7 +145,7 @@ struct Unk_RayCastInfo
     efd::Point3 m_origin;                               // +0x00
     efd::Point3 m_dir;                                  // +0x0c
     float m_maxDist;                                    // +0x18
-    int m_groups;                                       // +0x1c
+    int /*GMS2 unsigned*/ m_groups;                                       // +0x1c
     void* m_20;
     void* m_28;
     void* m_hitEntity;                                  // +0x30
@@ -656,7 +656,12 @@ void StateCoupleEmotion::vfunc_24()
             * m_spAnimInfo->m_spOwnerNode->GetLocalTransform();
         FUN_140a0b1f0(reinterpret_cast<const NiMatrix3&>(kXform), reinterpret_cast<efd::Point3&>(kRot));
         kRot = m_spCoupleData->m_posEnd + kRot;
+#ifndef MS2_GMS2
         pOwnerPC->SetRotationAndTargetYaw(kRot);
+#else   // MS2_GMS2
+        pOwnerPC->vfunc_21(kRot);
+        pOwnerPC->SetTargetYaw(kRot.z);
+#endif  // !MS2_GMS2
     } while (0);
     do
     {
@@ -1058,24 +1063,29 @@ void StateCoupleEmotion::SyncWithPartner(double fTime)
         MS2_ASSERT_AT(0x187, "m_pAnimInfo->m_spOwnerNode" && 0);
         return;
     }
+
+#ifdef MS2_GMS2
+    do
+    {
+#endif  // MS2_GMS2
     NiAVObjectPtr spParentNode(m_spAnimInfo->m_spOwnerNode->GetParent());
     if (!spParentNode)
     {
         MS2_ASSERT_AT(0x18a, "spParentNode" && 0);
-        return;
+        return /*GMS2 break*/;
     }
     if ((NiNode*)m_spAnimInfo->m_spCenterNode == 0)
     {
         MS2_ASSERT_AT(0x18b, "m_pAnimInfo->m_spCenterNode" && 0);
-        return;
+        return /*GMS2 break*/;
     }
     if ((NiNode*)m_spLoopEffectNode == 0)
     {
         MS2_ASSERT_AT(0x18c, "m_loopEffectNode" && 0);
-        return;
+        return /*GMS2 break*/;
     }
     if (GetAniIndex() != pPeerState->GetAniIndex())
-        return;
+        return /*GMS2 break*/;
     m_spAnimInfo->UpdateNif();
     NiTransform kParentXf = spParentNode->GetWorldTransform();
     EulerToMatrix(m_spCoupleData->m_posEnd, kParentXf.m_Rotate);
@@ -1093,6 +1103,10 @@ void StateCoupleEmotion::SyncWithPartner(double fTime)
     m_spLoopEffectNode->SetWorldTranslate(kCenterXf.m_Translate);
     m_spLoopEffectNode->SetWorldRotate(*reinterpret_cast<const NiMatrix3*>(static_cast<const NiTransform*>(&kCenterXf)));
     m_spLoopEffectNode->SetLocalFromWorldTransform(kCenterXf);
+
+#ifdef MS2_GMS2
+    } while (0);
+#endif  // MS2_GMS2
 }
 
 // @0x140b83260

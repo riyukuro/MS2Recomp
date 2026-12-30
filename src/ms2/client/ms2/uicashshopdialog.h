@@ -73,8 +73,10 @@ public:
     // The product filter of the shop: the categories shown (m_mapInclude) and the product ids hidden (m_mapExclude).
     struct CategoryFilter
     {
+#ifndef MS2_GMS2
         CategoryFilter();                                           // 0x14103b9a0
         ~CategoryFilter();                                          // 0x14103be90
+#endif  // !MS2_GMS2
         void FUN_141033200();                                       // 0x141033200 clear both maps
         void FUN_141033240(int nCategory);                          // 0x141033240 show one category, hide the listed inventory ids
         int FUN_141033300(int nCategory, int nId);                  // 0x141033300 is the product shown?
@@ -137,7 +139,7 @@ public:
     bool FUN_141039da0(int nButton, const CMsgBoxData& rData);      // 0x141039da0 use an inventory row
     bool FUN_141039e80(int nButton, const CMsgBoxData& rData);      // 0x141039e80 send the gift
     bool FUN_14103a040(int nButton, const CMsgBoxData& rData);      // 0x14103a040 open the charge page on "ok"
-    MS2Ptr<ASUIComponent> FUN_14103a700(const CString& strName);    // 0x14103a700 child lookup (uiswfentity.inl)
+    MS2Ptr<ASUIComponent /*GMS2 ASTextField*/> FUN_14103a700(const CString& strName);    // 0x14103a700 child lookup (uiswfentity.inl)
     MS2Ptr<ASTileList> FUN_14103a890(const CString& strName);     // 0x14103a890 child lookup (uiswfentity.inl)
 
 private:

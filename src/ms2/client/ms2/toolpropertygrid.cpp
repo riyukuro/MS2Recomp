@@ -138,7 +138,11 @@ void CMS2VectorProperty::OnDrawValue(CDC* pDC, CRect rect)
     CRect rcOld = rect;
     rect.left += rect.Height();
     CMFCPropertyGridProperty::OnDrawValue(pDC, rect);
+#ifndef MS2_GMS2
     rcOld.right = rcOld.left + rcOld.Height();
+#else   // MS2_GMS2
+    rcOld.right = rcOld.left + (rcOld.bottom - rcOld.top);
+#endif  // !MS2_GMS2
     rcOld.DeflateRect(1, 1);
     rcOld.top++;
     rcOld.left++;

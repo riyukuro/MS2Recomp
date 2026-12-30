@@ -212,7 +212,7 @@ int UIClubDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pA
             return 1;
         CClubDataTable::BuffPtr buff = GetClubDataTable()->GetFirstBuff();
         int nBuffId = buff->m_effectId;
-        unsigned short nLevel = buff->m_effectLevel;
+        unsigned short nLevel = buff->m_effectLevel; /*GMS2 {*/
         MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x25, GetStringByKey(CStringW(L"s_club_ui_msg_buff_setting")), 0, CStringW(L""));
         if (box.get() != 0) {
             box->SetExtra(s_strClubBuff);
@@ -225,7 +225,7 @@ int UIClubDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pA
                 box->SetBuff(nBuffId, nLevel, TSingleton<CStringTable>::GetInstance()->FUN_141812290(nBuffId, nLevel, CString("name")));
             }
             FUN_140d73c60(box);
-        }
+        } /*GMS2 }*/
     } else if (_stricmp("onNameChange", szMethod) == 0) {
         int nCost = *reinterpret_cast<Common::Constants::Value<int>*>(&((class Unk_ClubConsts*)GetClientConstants())->m_nameChange)->Get();
         MS2Ptr<CMsgBoxData> box = CreateMessageBox(10, FUN_14028dfa0<int, int>(CStringW(L"s_party_change_name"), nCost / 2, nCost), 0, CStringW(L""));
@@ -365,7 +365,7 @@ void UIClubDialog::RefreshCategoryList()
 
 // @0x140e0c570
 void UIClubDialog::RefreshMemberList(__int64 nClubId)
-{
+{ /*GMS2 {*/
     MS2Ptr<CClubCli> spClub = GetClubClientManager()->GetClub(nClubId);
     if (spClub.get() != 0) {
         MS2Ptr<ASMovieClip> spClip = GetChild<ASMovieClip>("m_clubData");
@@ -394,7 +394,7 @@ void UIClubDialog::RefreshMemberList(__int64 nClubId)
             spList->vfunc_25(rows.GetValue());
             spList->vfunc_24(true);
         }
-    }
+    } /*GMS2 }*/
 }
 
 // @0x140e0ca20

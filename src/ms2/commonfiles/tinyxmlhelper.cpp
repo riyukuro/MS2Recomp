@@ -33,7 +33,11 @@ CStringA FUN_140390ea0(const wchar_t* psz, int nCodePage);                      
 ATL::CTimeSpan ParseTimeSpan(const CString& str);                               // "d,h,m,s" span
 CMsTime FUN_140718950(const CString& str);                                      // date/time text
 int FUN_14028c3e0(const CString& str, ATL::CAtlArray<CString>& arr, const char* pszDelim, int nCount);   // split, exact count
+#ifndef MS2_GMS2
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);  // xmlattr.h (0x140177e40 for CAtlArray<float>)
+#else   // MS2_GMS2
+template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim);   // xmlattr.h, called without its wrapper
+#endif  // !MS2_GMS2
 
 // A 3-byte colour (r, g, b) parsed from text by FUN_1406c3910.
 class Unk_Rgb3b
@@ -484,18 +488,6 @@ void XmlSetChildAttr(TiXmlElement* pElem, const char* pszChild, const char* pszN
     }
 }
 
-#ifdef MS2_GMS2
-// @gms 0x14049d7e0 ?XmlSetChildAttr@@YAXPEAVTiXmlElement@@PEBD1AEB_J_N@Z
-void XmlSetChildAttr(TiXmlElement* pElem, const char* pszChild, const char* pszName, const __int64& value, bool bReuse)
-{
-    if (pElem)
-    {
-        if (TiXmlElement* pChild = XmlChild(pElem, pszChild, bReuse))
-            XmlSetAttr(pChild, pszName, value);
-    }
-}
-#endif  // MS2_GMS2
-
 // @0x140874670
 int XmlGetAttr(TiXmlElement* pElem, const char* pszName, efd::Point3& out) { return XmlQuery(pElem, pszName, out); }
 // @0x1408746b0
@@ -512,7 +504,11 @@ int XmlQuery(TiXmlElement* pElem, const char* pszName, efd::Point3& out)
     if (pElem->Attribute(pszName) == NULL)
         return TIXML_NO_ATTRIBUTE;
     ATL::CAtlArray<float> values;
+#ifndef MS2_GMS2
     XmlSplit(CString(pElem->Attribute(pszName)), values, ",");
+#else   // MS2_GMS2
+    XmlSplitImpl(CString(pElem->Attribute(pszName)), values, ",");
+#endif  // !MS2_GMS2
     if (values.GetCount() != 3)
         return TIXML_WRONG_TYPE;
     out.x = values[0];

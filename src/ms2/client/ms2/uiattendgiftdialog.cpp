@@ -52,13 +52,33 @@
 template <> inline ItemGift* MS2Ptr<ItemGift>::get() const { return m_p; }   // 0x14102ffa0, this unit's COMDAT
 
 static CString s_marketSort[]={"None","Buy","PriceLow","PriceHigh","Create","ChartOrder","BuyTotal","EnumEnd"};
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName3[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_shopSort[]={"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
 static CString s_skill="skill";
 static CString s_stun="stun";
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+static CString s_strStunTag2("stun");
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static UICommon::CMyPCKeyInputController s_keyController;
 static CString s_jobCode="jobCode";
 static CString s_sortValue="sortValue";
 static CString s_tabIndex="tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 
 class Unk_140bccd50;
 class PacketHandlerManager { public:   // C3: member view
@@ -128,7 +148,13 @@ class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(co
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascriptbind_gms2.h"
 template <>
-MS2Ptr<ASButton>& MS2Ptr<ASButton>::operator=(const MS2Ptr<ASButton>&);   // one shared copy, always called
+inline __declspec(noinline) MS2Ptr<ASButton>& MS2Ptr<ASButton>::operator=(const MS2Ptr<ASButton>& o)   // one shared copy, always called
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
 #endif  // MS2_GMS2
 class UIAllianceQuestDialog : public UIDialog { public: MS2Ptr<ASTileCacheList> FUN_140bfa760(const CString& strName); };   // C3: 0x140bfa760, the list child lookup
 //
@@ -209,6 +235,16 @@ CString FUN_14016a600(const wchar_t*,int);
 CStringW FUN_14016a730(const char*,int);
 CString FUN_141029ca0(const CString&);
 
+
+#ifdef MS2_GMS2
+// The list child of the script object, null while the window has no movie.
+inline MS2Ptr<ASTileCacheList> UIAllianceQuestDialog::FUN_140bfa760(const CString& strName)
+{
+    if (*(const MS2Ptr<AScript>*)&m_30 == 0)
+        return MS2Ptr<ASTileCacheList>(0);
+    return m_30->FUN_140acce30<ASTileCacheList>(strName);
+}
+#endif  // MS2_GMS2
 // @0x14102f840
 void FUN_14102f840(ATL::CAtlArray<MS2Ptr<GameEventAttendGiftCli> >& dst,const ATL::CAtlArray<MS2Ptr<GameEventAttendGiftCli> >& src) { dst.Copy(src); }
 // @0x14102f870
@@ -411,6 +447,15 @@ void UIAttendGiftDialog::SendSelectedEventRequest()
 }
 MS2_REPLACE_METHOD(0x14102F0E0, UIAttendGiftDialog, SendSelectedEventRequest, 144, 0x6F4A4D63);
 
+
+#ifdef MS2_GMS2
+// Binds a child to its member and hands it back.
+template <class T> __forceinline MS2Ptr<T> FindButton(UISwfEntity* pOwner, const CString& strName, MS2Ptr<T>& out)
+{
+    T* pChild = out.template operator=<T>(pOwner->template GetChild<T>(strName)).get();
+    return pChild;
+}
+#endif  // MS2_GMS2
 // @0x14102bb00
 void UIAttendGiftDialog::OnLoadComplete()
 {
@@ -441,7 +486,11 @@ void UIAttendGiftDialog::OnLoadComplete()
     m_buttons.RemoveAll();
     for(unsigned int i=0;i<3;i++) {
         MS2Ptr<ASButton> button;
+#ifndef MS2_GMS2
         if(reinterpret_cast<UICashAttendDialog*>(this)->FUN_140bc6d10<ASButton>(StringFormat("m_eventButton{0}",i),button).get()) {
+#else   // MS2_GMS2
+        if(FindButton<ASButton>(this,StringFormat("m_eventButton{0}",i),button).get()) {
+#endif  // !MS2_GMS2
             button->AddClickHandler(Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)>(this,&UIAttendGiftDialog::SelectEventByIndex),FUN_140bd09d0(i));
             m_buttons.Add(button);
         }
@@ -489,7 +538,7 @@ void UIAttendGiftDialog::FUN_14102cf30(const Scaleform::GFx::FunctionHandler::Pa
                 MS2Ptr<CItem> found=g_143ab2a90.FUN_140a5e2e0(m_selected->GetCouponItemId());
                 if(found.get()!=0) couponUid=found->GetItemUid();
             }
-            CStringW text=FUN_14028dfa0(strKey,*(const unsigned*)&remain,m_selected->GetPayCost());
+            CStringW text=FUN_14028dfa0(strKey,*(const unsigned*)&remain,m_selected->GetPayCost()); /*GMS2 {*/
             MS2Ptr<CMsgBoxData> box=FUN_140d73f20(text,0x19 /*GMS2 0x18*/);
             if(box.get()!=0) {
                 box->SetButtonPreset(1);
@@ -498,7 +547,7 @@ void UIAttendGiftDialog::FUN_14102cf30(const Scaleform::GFx::FunctionHandler::Pa
                 box->SetCallback(Delegate<bool(int,const CMsgBoxData&)>(this,&UIAttendGiftDialog::OnAttendanceMsgBox));
                 box->Append<__int64>(couponUid);
                 FUN_140d73c60(box);
-            }
+            } /*GMS2 }*/
         }
     }
     }
@@ -538,7 +587,8 @@ void UIAttendGiftDialog::UpdateEventButtons()
 #ifndef MS2_GMS2
             m_buttons[i]->SetSelected(events[i]==m_selected.get());
 #else   // MS2_GMS2
-            m_buttons[i]->SetSelected(events[i].get()==m_selected.get());
+            int bSelected=events[i]==m_selected;
+            m_buttons[i]->SetSelected(bSelected);
 #endif  // !MS2_GMS2
         }
     }
@@ -578,8 +628,12 @@ void UIAttendGiftDialog::UpdateGiftList()
                 slot.SetBoolMember("isBorder",border);
                 {
                     MS2Ptr<CItem> item(new CItem);
+#ifndef MS2_GMS2
                     ItemAble* it3=&static_cast<ItemAble&>(*reward.operator->());
-                    if(item->FUN_14052b130(id,it3 /*GMS2 static_cast<ItemEntity*>(it3)*/->vfunc_o18_1 /*GMS2 FieldRank*/(),0)) {
+                    if(item->FUN_14052b130(id,it3->vfunc_o18_1(),0)) {
+#else   // MS2_GMS2
+                    if(item->FUN_14052b130(id,reward->m_rank,0)) {
+#endif  // !MS2_GMS2
                         ASTooltip tip(WorldService::GetInstance()->GetLocalPlayer(),8,2);
                         if(tip.FUN_1409e0d40(item.get())) {
                             tip.SetTooltipAlign(1);

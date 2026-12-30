@@ -29,6 +29,11 @@
 
 #include "chatemoticoncli.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/erasekey_gms2.h"
+// MS2_GMS2_LIB noinline std::list<MS2Ptr<ChatEmoticonGroupInfo>, std::allocator<MS2Ptr<ChatEmoticonGroupInfo> > >::clear
+#endif  // MS2_GMS2
+
 #include <set>
 
 #include "ms2/placeholder/cinpacket.h"
@@ -421,7 +426,11 @@ void CChatEmoticonCli::RemoveGroup(unsigned nGroupId)
     MS2Ptr<ChatEmoticonGroupInfo> spGroup = FindGroup(nGroupId);
     if (spGroup.IsNull())
         return;
+#ifndef MS2_GMS2
     m_groupById.erase(nGroupId);
+#else   // MS2_GMS2
+    EraseKey(m_groupById, nGroupId);
+#endif  // !MS2_GMS2
     m_groups.remove(spGroup);
 }
 MS2_REPLACE_METHOD(0x140A3A380, CChatEmoticonCli, RemoveGroup, 132, 0x5133450B);

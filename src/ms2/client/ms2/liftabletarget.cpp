@@ -126,8 +126,12 @@ void CLiftableTarget::FUN_1414483e0()
                 continue;
             if (spData->m_conditions[j]->m_code.Matches((unsigned __int64)(unsigned)reinterpret_cast<MyPC*>(pActor)->GetActiveCubeCraft()->GetItemId()) == 0)
                 continue;
+#ifndef MS2_GMS2
             CreateEffect();
             return;
+#else   // MS2_GMS2
+            return CreateEffect();
+#endif  // !MS2_GMS2
         }
     }
     DestroyEffect();

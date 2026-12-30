@@ -172,10 +172,18 @@ void StateReact::vfunc_4(StateData* pData)
                     reinterpret_cast<PC*>(pRider)->SendRequestCube();
                 Unk_CastInfo kInfo;
                 efd::SmartPointer<Unk_WsB_Spawn> kSpawn = WorldService::GetInstance()->FindSpawnByName(m_spData->m_strTarget);
+#ifndef MS2_GMS2
                 if (kRef == 0)
+#else   // MS2_GMS2
+                if (static_cast<CReactor*>(kRef) == 0)
+#endif  // !MS2_GMS2
                 {
                     m_pOwner->vfunc_59(1, 0, 0, 0);
+#ifndef MS2_GMS2
                     return;
+#else   // MS2_GMS2
+                    break;
+#endif  // !MS2_GMS2
                 }
                 kRef.operator->()->GetReactorInfo((struct Unk_ReactorInfo*)(&kInfo));
                 UICastingBar* pBar = GetCastingBar(0x4e72);
@@ -246,8 +254,12 @@ void StateReact::vfunc_8(double fTime)
             else
             {
                 float fReach = kRef.operator->()->GetData().get() != 0 ? kRef.operator->()->GetData()->m_fReactDistance : 0.0f;
+#ifndef MS2_GMS2
                 PCBase* pTarget = reinterpret_cast<PCBase*>(kRef.operator->());
                 if ((reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pTarget->vfunc_18())) - reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pRider->vfunc_18()))).Length() > fReach)
+#else   // MS2_GMS2
+                if ((reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(reinterpret_cast<PCBase*>(kRef.operator->())->vfunc_18())) - reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pRider->vfunc_18()))).Length() > fReach)
+#endif  // !MS2_GMS2
                 {
                     pRider->vfunc_59(1, 0, 0, 0);
                     return;

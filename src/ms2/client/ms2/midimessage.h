@@ -73,6 +73,10 @@ public:
     void SendShort(unsigned int dwMsg);                     // 0x140d75890
     bool IsOpen() const;                                    // 0x140d758c0
 
+#ifdef MS2_GMS2
+    __forceinline void SendShortHere(unsigned int dwMsg) { midiOutShortMsg(m_hMidiOut, dwMsg); }
+#endif  // MS2_GMS2
+
 public:
     MS2_LAYOUT_FRIEND;
     unsigned int m_uDeviceId;                               // +0x00

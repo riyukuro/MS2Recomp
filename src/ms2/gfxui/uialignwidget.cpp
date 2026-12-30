@@ -28,6 +28,39 @@ public:
 int XmlGetAttr(class TiXmlElement* pElem, const char* pszName, int& nOut);           // 0x1408731e0
 int XmlGetAttr(class TiXmlElement* pElem, const char* pszName, CString& strOut);     // 0x1408733e0
 
+#ifdef MS2_GMS2
+// The image expands the loader's copy and release in this unit.
+template <>
+__forceinline void Delegate<bool(TiXmlDocument&)>::Reset()
+{
+    if (m_pImpl != 0)
+    {
+        delete m_pImpl;
+        m_pImpl = 0;
+    }
+}
+template <>
+inline Delegate<bool(TiXmlDocument&)>::~Delegate()
+{
+    Reset();
+}
+template <>
+inline Delegate<bool(TiXmlDocument&)>::DelegateImplBase* Delegate<bool(TiXmlDocument&)>::Clone(DelegateImplBase* p)
+{
+    if (p == 0)
+        return 0;
+    DelegateImplBase* pCopy = p->vfunc_1();
+    return pCopy;
+}
+template <>
+inline Delegate<bool(TiXmlDocument&)>& Delegate<bool(TiXmlDocument&)>::operator=(const Delegate& o)
+{
+    Reset();
+    m_pImpl = Clone(o.m_pImpl);
+    return *this;
+}
+#endif  // MS2_GMS2
+
 // The exe has this instance's call operator here (0x1422e7080): slot 2 without a null check.
 template <>
 inline bool Delegate<bool(TiXmlDocument&)>::operator()(TiXmlDocument& doc) const
@@ -95,6 +128,23 @@ void UIAlignWidget::AddEntity(const CString& strName)
 }
 MS2_REPLACE_METHOD(0x1422E6640, UIAlignWidget, AddEntity, 81, 0xE3730B32);
 
+#ifdef MS2_GMS2
+__forceinline int UIAlignWidget::HoldsEntity(const CString& strName, int bAny)
+{
+    POSITION pos = m_listEntities.Find(strName);
+    if (pos == NULL)
+        return 0;
+    UISwfEntity* pEntity = GetUISwfEntityManager()->FindEntityByTypeName(strName);
+    if (pEntity == NULL)
+        return 0;
+    if (bAny != 0)
+        return 1;
+    if (pEntity->vfunc_6() != 0)
+        return 0;
+    return 1;
+}
+#endif  // MS2_GMS2
+
 // @0x1422e66a0
 void UIAlignWidget::LayoutEntities(int bAny)
 {
@@ -109,7 +159,7 @@ void UIAlignWidget::LayoutEntities(int bAny)
             continue;
         int nWidth = 0;
         int nHeight = 0;
-        int bAlign = FUN_1422e65a0(pEntity->GetTypeName(), bAny);
+        int bAlign = FUN_1422e65a0 /*GMS2 HoldsEntity*/(pEntity->GetTypeName(), bAny);
         if (bAlign != 0)
         {
             pEntity->vfunc_44(m_nAlignType, nX, nY, &nWidth, &nHeight);
@@ -176,7 +226,12 @@ void UIAlignWidgetManager::LoadWidgets()
                     XmlGetAttr((TiXmlElement*)pEntity, "name", strName);
                     if (strName.IsEmpty())
                         continue;
+#ifndef MS2_GMS2
                     spWidget->AddEntity(strName);
+#else   // MS2_GMS2
+                    if (spWidget->GetEntities().Find(strName) == NULL)
+                        spWidget->GetEntities().AddTail(strName);
+#endif  // !MS2_GMS2
                 }
                 m_listWidgets.AddTail(spWidget);
             }

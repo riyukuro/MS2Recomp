@@ -29,8 +29,16 @@ extern int DAT_143ab0248;                       // the service region (0 Korea, 
 extern const char* g_szCefMessageToken;         // 0x1439f7eb0 "token" (the CEF process message names table)
 
 // The web page urls: the maview (news) page and the web api (both set from the server by SceneStateGame).
+#ifndef MS2_GMS2
 CStringA g_strWebApiURL("http://ms2plan:8002");                 // 0x143af7be8
+#else   // MS2_GMS2
+CStringA g_strWebApiURL("http://10.10.64.192:8002");
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 CStringA g_strMaviewURL("http://ms2plan:8000");                 // 0x143af7be0
+#else   // MS2_GMS2
+CStringA g_strMaviewURL("http://10.10.64.192:8000");
+#endif  // !MS2_GMS2
 
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(CWebBrowserService);
 

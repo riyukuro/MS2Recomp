@@ -86,6 +86,10 @@ int FUN_1403baee0(int value);
 void Unk_140657820();                                            // 'invalid call' of an empty Delegate
 
 // ---- header statics (.text$di) ----
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_strSortTypeNames1[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill = "skill";
@@ -95,6 +99,10 @@ static UICommon::CMyPCKeyInputController s_keyInput;
 static CString s_strJobCode = "jobCode";
 static CString s_strSortValue = "sortValue";
 static CString s_strTabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 static CString s_strBuildOpenShop = "System_BuildOpenShop";      // DAT_143ad82b0
 static CString s_strSortTypeNames3[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 
@@ -338,7 +346,11 @@ void BuildCategoryList(const Unk_ShopTabArray& arr, MS2Ptr<AScript> spRoot, int 
     int nMaxDepth = 0;
     FUN_141348dd0(arr, arrTabs, &nMaxDepth, nSale, pfnEach);
     if (spRoot.get())
+#ifndef MS2_GMS2
         spRoot->Invoke("buildCategoryList", arrTabs, nMaxDepth);
+#else   // MS2_GMS2
+        spRoot->InvokeHere("buildCategoryList", arrTabs, nMaxDepth);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141348cf0, BuildCategoryList, 211, 0xEC8D684F);
 
@@ -397,10 +409,11 @@ void FUN_141349210(MS2Ptr<CItem> spItem, Scaleform::GFx::Value* pOut, bool bCapt
     void* pPlayer = WorldService::GetInstance()->GetLocalPlayer();
     if (pPlayer == 0)
         return;
+    MS2Ptr<CItem> spEquipped(0);
 
 #ifdef MS2_GMS2
     // a skill book shows the skill it teaches
-    if (reinterpret_cast<CItemData*>(spItem->GetData())->FUN_140343fa0())
+    if (reinterpret_cast<CItemData*>(spItem->GetData())->GetSubtype() == 8)
     {
         if (pLhs->FUN_1409e1ff0(spItem.get(), reinterpret_cast<CItemData*>(spItem->GetData())->skill.skillId))
         {
@@ -411,10 +424,10 @@ void FUN_141349210(MS2Ptr<CItem> spItem, Scaleform::GFx::Value* pOut, bool bCapt
             }
             *pOut = pLhs->GetValue();
         }
-        return;
     }
+    else
+    {
 #endif  // MS2_GMS2
-    MS2Ptr<CItem> spEquipped(0);
     int bAlt = spItem->HasSkin() != 0;
     MS2Ptr<CEquipItem> spEquip(0);
     if (reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053d510())
@@ -477,6 +490,10 @@ void FUN_141349210(MS2Ptr<CItem> spItem, Scaleform::GFx::Value* pOut, bool bCapt
             *pOut = tip.GetValue();
         }
     }
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 
 // ---- shop open / message boxes ----

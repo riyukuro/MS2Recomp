@@ -355,7 +355,12 @@ int CPackFile::Open(std::string path, const char* directory) {
     } else {
         return 0;
     }
+#ifndef MS2_GMS2
     return m_index.Open(m_magic, m_path, m_handles, directory);
+#else   // MS2_GMS2
+    const int result = m_index.Open(m_magic, m_path, m_handles, directory);
+    return result;
+#endif  // !MS2_GMS2
 }
 
 // @0x1406b0e20

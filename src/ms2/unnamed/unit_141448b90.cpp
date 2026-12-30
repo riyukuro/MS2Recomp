@@ -26,15 +26,38 @@ struct Unk_Colc { float x, y, z; Unk_Colc(float x, float y, float z); };    // c
 class NiFogProperty* GetNiFogProperty();   // C3: was FUN_1409a8a80
 
 // The renderer's state block (MS2Renderer +0xba8).
+#ifndef MS2_GMS2
 struct Unk_AeFogState { void FUN_1409a9bf0(float fMaxFog); };
+#else   // MS2_GMS2
+struct Unk_AeFogState                                                     // the small members are expanded in the image
+{
+    char m_pad00[0x94];
+    float m_fInverse;                                                     // +0x94
+    float m_fMaxFog;                                                      // +0x98
+    void FUN_1409a9bf0(float fMaxFog)
+    {
+        if (fMaxFog <= 0.0f)
+            fMaxFog = 0.00001f;
+        m_fMaxFog = fMaxFog;
+        m_fInverse = 1.0f / fMaxFog - 1.0f;
+    }
+};
+#endif  // !MS2_GMS2
 class NiDX9RenderState;
 
 // The main 3D view -> camera -> view frustum (near/far at +0x10/+0x14).
 class NiFrustum { public: float m_fLeft, m_fRight, m_fTop, m_fBottom, m_fNear, m_fFar; bool m_bOrtho; };
-class NiCamera { public: const NiFrustum& GetViewFrustum() const; };       // C3: member view (0x1409a8de0)
 #ifndef MS2_GMS2
+class NiCamera { public: const NiFrustum& GetViewFrustum() const; };       // C3: member view (0x1409a8de0)
 class Ni3DRenderView { public: NiCamera* GetCamera() const; };             // C3: member view (0x1409a8a60)
 #else   // MS2_GMS2
+class NiCamera
+{
+    char m_pad00[0x128];
+    NiFrustum m_kViewFrustum;                                             // +0x128
+public:
+    const NiFrustum& GetViewFrustum() const { return m_kViewFrustum; }
+};
 class Ni3DRenderView                                                      // the camera getter is always expanded
 {
     char m_pad00[0x38];
@@ -49,7 +72,18 @@ class NiRenderer   // C3: member view for the former free stand-ins
 public:
     static class NiRenderer* GetRenderer();
 };
+#ifndef MS2_GMS2
 class NiDX9Renderer { public: static const NiRTTI ms_RTTI; NiDX9RenderState* GetRenderState() const; };      // C3: was extern char DAT_143d6eb58
+#else   // MS2_GMS2
+class NiDX9Renderer
+{
+    char m_pad00[0xba8];
+    NiDX9RenderState* m_pRenderState;                                     // +0xba8
+public:
+    static const NiRTTI ms_RTTI;
+    NiDX9RenderState* GetRenderState() const { return m_pRenderState; }
+};
+#endif  // !MS2_GMS2
 namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 #define DAT_143b059e8 (*(char*)&egf::g_bapiContext)          // C3: was extern char DAT_143b059e8
 class MS2SceneGraphService;

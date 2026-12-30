@@ -40,8 +40,8 @@ public:
     bool IsShown();                               // survey already shown
 
 #ifdef MS2_GMS2
-    static CStringW GetLanguageParameter();             // the survey's language, by the client's language
-    static unsigned int GetGameCode();                  // the survey's game code, by country and connection region
+    CStringW GetLanguageParameter();             // the survey's language, by the client's language
+    unsigned int GetGameCode();                  // the survey's game code, by country and connection region
 #endif  // MS2_GMS2
 
     __int64 m_hPlayer;                                  // +0x08

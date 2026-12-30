@@ -119,7 +119,22 @@ MS2_CHECK_SIZE(Unk_CameraFlyBy, 0x80);
 // and the running camera effects.
 struct Unk_CameraEffectState
 {
+#ifndef MS2_GMS2
     Unk_CameraEffectState();                                            // 0x140af6760
+#else   // MS2_GMS2
+    Unk_CameraEffectState() : m_spScene(0), m_spCameraNode(0), m_spFOV(0)
+    {
+        m_fStart = 0;
+        m_fMaxTime = 0;
+        m_20 = 0;
+        m_24 = 0;
+        m_28 = 0;
+        m_pCamera = 0;
+        m_spCameraNode = 0;
+        m_spFOV = 0;
+        m_fFOV = 0;
+    }
+#endif  // !MS2_GMS2
 
     double m_fStart;                                                    // +0x00
     Vector3 m_ptOffset;                                         // +0x08
@@ -140,7 +155,11 @@ template <class T> class TSingleton;
 template <> class TSingleton<CameraMgr>
 {
 public:
+#ifndef MS2_GMS2
     TSingleton();                                                       // 0x140af5dd0 (inline, camera.cpp)
+#else   // MS2_GMS2
+    __forceinline TSingleton() { s_instance = (CameraMgr*)this; }
+#endif  // !MS2_GMS2
     virtual ~TSingleton() { s_instance = 0; }                           // 0x140af6a20
     static CameraMgr* s_instance;                                       // 0x143ab3700
 #ifndef MS2_GMS2

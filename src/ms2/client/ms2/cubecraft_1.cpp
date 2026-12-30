@@ -750,7 +750,12 @@ int CConstructionGuideObject::FUN_1410a2a60(void* pCube)
     {
         if (m_spItem->FUN_1408b3860() == 1)
         {
+#ifndef MS2_GMS2
             CString strLook = GetDownloadFilePath(2, m_spItem->look->m_strUrl);
+#else   // MS2_GMS2
+            CString strLook;
+            strLook = GetDownloadFilePath(2, m_spItem->look->m_strUrl);
+#endif  // !MS2_GMS2
             if (_access(strLook, 0) != 0)
             {
                 TSingleton<CUgcManager>::GetInstance()->DownloadCubeLook(((Unk_CubeSelection*)pCube)->FUN_1410ad670(), egf::EntityID(0));
@@ -807,15 +812,9 @@ void CConstructionGuideObject::FUN_1410a3190()
             kB.z = (float)(int)((kB.z + 89.0f) / 90.0f) * 90.0f;
     }
     kC.z = kB.z - kA.z;
-#ifndef MS2_GMS2
     NiMatrix3 kRot;
     EulerToMatrix(kC, kRot);
     m_spLiftNode->SetRotate(kRot);
-#else   // MS2_GMS2
-    efd::Matrix3 kRot;
-    EulerToMatrix(kC, reinterpret_cast<NiMatrix3&>(kRot));
-    m_spLiftNode->SetRotate(reinterpret_cast<const NiMatrix3&>(kRot));
-#endif  // !MS2_GMS2
 }
 
 // @0x1410a34f0
@@ -1400,7 +1399,7 @@ int CSkillMagicControlGuide::FUN_1410a5ea0(int nOwnerId, efd::Point3 kPos, efd::
     FUN_140a0b1f0(reinterpret_cast<const NiMatrix3&>(kRot), reinterpret_cast<efd::Point3&>(kFwd));
 #else   // MS2_GMS2
     kRot.ToEulerAnglesXYZ(kFwd.x, kFwd.y, kFwd.z);
-    kFwd = efd::Point3(kFwd.x * -57.295776f, kFwd.y * -57.295776f, kFwd.z * -57.295776f);
+    kFwd *= -57.295776f;
 #endif  // !MS2_GMS2
     if (CGuideObject::vfunc_124(nOwnerId, kPos, kFwd, pOwner) == 0)
         return 0;
@@ -1720,10 +1719,12 @@ bool FUN_1410a82b0(Unk_NullableFloat* p)
 }
 
 // The controller's member destruction (the destructor below runs the same steps through the compiler).
+#ifndef MS2_GMS2
 // @0x1410a6bb0
 StatePcGuideObjectController::StatePcGuideObjectController()
 {
 }
+#endif  // !MS2_GMS2
 
 // MS2-PIN: ??1StatePcGuideObjectController@@QEAA@XZ 0x1410a6df0 ; implicit dtor (calls the base dtor only)
 // MS2-PIN: ??1StateLocalController@@QEAA@XZ 0x1410a6dc0 ; implicit dtor (no vptr reset, like the exe)
@@ -1783,7 +1784,11 @@ Unk_SPtr* FUN_1410a6ad0(Unk_SPtr* p, int) { p->m_p = 0; return p; }
 // @0x1410a6af0
 Unk_SPtr* FUN_1410a6af0(Unk_SPtr* p, int) { p->m_p = 0; return p; }
 // @0x1410a6b10
+#ifndef MS2_GMS2
 template MS2Ptr<Unk_FcTag>::MS2Ptr(Unk_FcTag*);
+#else   // MS2_GMS2
+template MS2Ptr<Unk_FcTag>::MS2Ptr(Unk_FcTag*, int);
+#endif  // !MS2_GMS2
 // @0x1410a6b90
 Unk_SPtr* FUN_1410a6b90(Unk_SPtr* p) { p->m_p = 0; return p; }
 

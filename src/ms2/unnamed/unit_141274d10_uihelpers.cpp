@@ -623,28 +623,44 @@ MS2_REPLACE(0x141275aa0, GetColorByCode, 139, 0x50397E44);
 // @0x141275b40
 unsigned FUN_141275b40()
 {
+#ifndef MS2_GMS2
     return Unk_ColorValue(*(struct Unk_ConstColor const*)(reinterpret_cast<Unk_NpcConstant<unsigned>*>(&UNK_CLIENT_CONSTS()->m_b270)->Get()));
+#else   // MS2_GMS2
+    return *UNK_CLIENT_CONSTS()->m_b270.FUN_1412788b0();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141275b40, FUN_141275b40, 36, 0x353EE636);
 
 // @0x141275b70
 unsigned FUN_141275b70()
 {
+#ifndef MS2_GMS2
     return Unk_ColorValue(*(struct Unk_ConstColor const*)(reinterpret_cast<Unk_NpcConstant<unsigned>*>(&UNK_CLIENT_CONSTS()->m_b2c8)->Get()));
+#else   // MS2_GMS2
+    return *UNK_CLIENT_CONSTS()->m_b2c8.FUN_1412788b0();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141275b70, FUN_141275b70, 36, 0x92818E0E);
 
 // @0x141275ba0
 unsigned FUN_141275ba0()
 {
+#ifndef MS2_GMS2
     return Unk_ColorValue(*(struct Unk_ConstColor const*)(reinterpret_cast<Unk_NpcConstant<unsigned>*>(&UNK_CLIENT_CONSTS()->m_b320)->Get()));
+#else   // MS2_GMS2
+    return *UNK_CLIENT_CONSTS()->m_b320.FUN_1412788b0();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141275ba0, FUN_141275ba0, 36, 0xB9F8727F);
 
 // @0x141275bd0
 unsigned FUN_141275bd0(void*)
 {
+#ifndef MS2_GMS2
     return FUN_1412780f0(&UNK_CLIENT_CONSTS()->m_b408);
+#else   // MS2_GMS2
+    return *UNK_CLIENT_CONSTS()->m_b408.FUN_1412788b0();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE(0x141275bd0, FUN_141275bd0, 33, 0x3752B9CB);
 
@@ -800,12 +816,11 @@ float FUN_1412762d0(const NiPoint3& kPos)
     efd::Point3 vOrigin = TSingleton<CameraMgr>::GetInstance()->FUN_140a17e10();
     fLength = reinterpret_cast<const Unk_Point2&>(static_cast<const efd::Point2&>(efd::Point2(vOrigin.x, vOrigin.y) - efd::Point2(kPos.x, kPos.y))).FUN_140affe70();
 #else   // MS2_GMS2
-    CameraMgr* pCamera = TSingleton<CameraMgr>::GetInstance();
-    if (pCamera->FUN_140a18070() == 0)
+    if (TSingleton<CameraMgr>::GetInstance()->FUN_140a18070() == 0)
         return 0.0f;
-    efd::Point3 vOrigin = GetLookAtHere(pCamera);
-    float fY = vOrigin.y - kPos.y;
+    efd::Point3 vOrigin = GetLookAtHere(TSingleton<CameraMgr>::GetInstance());
     float fX = vOrigin.x - kPos.x;
+    float fY = vOrigin.y - kPos.y;
     fLength = sqrtf(fY * fY + fX * fX);
 #endif  // !MS2_GMS2
     fBase = -40.0f;
@@ -813,7 +828,7 @@ float FUN_1412762d0(const NiPoint3& kPos)
 #ifndef MS2_GMS2
     fZoomRaw = GetMinDistance(TSingleton<CameraMgr>::GetInstance());
 #else   // MS2_GMS2
-    fZoomRaw = GetDistanceHere(pCamera);
+    fZoomRaw = GetDistanceHere(TSingleton<CameraMgr>::GetInstance());
 #endif  // !MS2_GMS2
     if (fLength <= fZoomRaw)
         fRatio = 1.0f;
@@ -824,7 +839,7 @@ float FUN_1412762d0(const NiPoint3& kPos)
 #ifndef MS2_GMS2
     fAngle = FUN_141032e60(TSingleton<CameraMgr>::GetInstance());
 #else   // MS2_GMS2
-    fAngle = GetVAngleHere(pCamera);
+    fAngle = GetVAngleHere(TSingleton<CameraMgr>::GetInstance());
 #endif  // !MS2_GMS2
     fZero = 0.0f;
     fT = (std::max)(fZero, (std::min)(fAngle, fMaxAngle));
@@ -958,25 +973,25 @@ void AppendConsoleLine(MS2Ptr<Unk_GdTextArea> console, int nColor, const wchar_t
 MS2_REPLACE(0x141276880, AppendConsoleLine, 246, 0x4A32C7FC);
 
 #ifdef MS2_GMS2
+MS2Ptr<CItemData> FUN_14053f870(int nItemId);
+
 // Lists the items of a drop in the developer output: a line per item with its id and name, or a red line when
 // the item has no data.
-// @gms 0x1409daf90 ?AppendConsoleDrops@@YAXV?$MS2Ptr@VUnk_GdTextArea@@@@AEBV?$CAtlArray@HV?$CElementTraits@H@ATL@@@ATL@@AEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@3@H@Z
-void AppendConsoleDrops(MS2Ptr<Unk_GdTextArea> console, const ATL::CAtlArray<int>& items, const CStringW& strPrefix,
+// @gms 0x1409daf90 ?AppendConsoleDrops@@YAXV?$MS2Ptr@VUnk_GdTextArea@@@@AEBV?$CAtlArray@HV?$CElementTraits@H@ATL@@@ATL@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@3@H@Z
+void AppendConsoleDrops(MS2Ptr<Unk_GdTextArea> console, const ATL::CAtlArray<int>& items, CStringW strPrefix,
                         int nColor)
 {
-    if (items.GetCount() == 0)
-        return;
-    AppendConsoleSeparator(console);
+    if (items.GetCount() != 0)
+        AppendConsoleSeparator(console);
     for (size_t i = 0; i < items.GetCount(); ++i) {
         int nItemId = items[i];
-        MS2Ptr<CItemData> spItem(nItemId);
-        if (spItem == 0) {
+        if (FUN_14053f870(nItemId) != 0) {
+            AppendConsoleLine(console, nColor, L"Drop: %s\uc544\uc774\ud15c[%d][%s] \ub4dc\ub78d.", (const wchar_t*)strPrefix,
+                              nItemId, (const wchar_t*)TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId));
+        } else {
             AppendConsoleLine(console, 0xff0000,
                               L"Drop: %s\uc544\uc774\ud15c[%d] xml\ud30c\uc77c\uc774 \uc874\uc7ac\ud558\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.",
                               (const wchar_t*)strPrefix, nItemId);
-        } else {
-            AppendConsoleLine(console, nColor, L"Drop: %s\uc544\uc774\ud15c[%d][%s] \ub4dc\ub78d.", (const wchar_t*)strPrefix,
-                              nItemId, (const wchar_t*)TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId));
         }
     }
 }

@@ -231,9 +231,14 @@ static __forceinline void JpegIdctRow(const float* wsptr, unsigned char* outptr,
 {
     float tmp10 = wsptr[0] + wsptr[4];
     float tmp11 = wsptr[0] - wsptr[4];
+#ifndef MS2_GMS2
     float w2 = wsptr[2], w6 = wsptr[6];
     float tmp13 = w2 + w6;
     float tmp12 = (w2 - w6) * 1.414213562f - tmp13;
+#else   // MS2_GMS2
+    float tmp13 = wsptr[2] + wsptr[6];
+    float tmp12 = (wsptr[2] - wsptr[6]) * 1.414213562f - tmp13;
+#endif  // !MS2_GMS2
     float tmp0 = tmp10 + tmp13;
     float tmp3 = tmp10 - tmp13;
     float tmp1 = tmp11 + tmp12;
@@ -267,12 +272,29 @@ static __forceinline void JpegIdctRow(const float* wsptr, unsigned char* outptr,
 // @0x142702350
 void JpegIdctFloat(JpegDecompressLite* cinfo, JpegComponentLite* compptr, short* coef_block, unsigned char** output_buf, unsigned int output_col)
 {
+#ifndef MS2_GMS2
     float workspace[64];
     const unsigned char* range_limit = cinfo->sample_range_limit + 128;
     const float* quantptr = compptr->dct_table;
     float* wsptr = workspace;
     short* inptr = coef_block;
     for (int ctr = 8; ctr > 0; --ctr)
+#else   // MS2_GMS2
+    float tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7;
+    float tmp10, tmp11, tmp12, tmp13;
+    float z5, z10, z11, z12, z13;
+    short* inptr;
+    const float* quantptr;
+    float* wsptr;
+    unsigned char* outptr;
+    const unsigned char* range_limit = cinfo->sample_range_limit + 128;
+    int ctr;
+    float workspace[64];
+    inptr = coef_block;
+    quantptr = compptr->dct_table;
+    wsptr = workspace;
+    for (ctr = 8; ctr > 0; ctr--)
+#endif  // !MS2_GMS2
     {
         if (inptr[8] == 0 && inptr[16] == 0 && inptr[24] == 0 && inptr[32] == 0 && inptr[40] == 0 && inptr[48] == 0 && inptr[56] == 0)
         {
@@ -285,6 +307,7 @@ void JpegIdctFloat(JpegDecompressLite* cinfo, JpegComponentLite* compptr, short*
             wsptr[40] = dcval;
             wsptr[48] = dcval;
             wsptr[56] = dcval;
+#ifndef MS2_GMS2
             ++inptr; ++quantptr; ++wsptr;
             continue;
         }
@@ -330,6 +353,55 @@ void JpegIdctFloat(JpegDecompressLite* cinfo, JpegComponentLite* compptr, short*
     }
     wsptr = workspace;
     for (int ctr = 0; ctr < 8; ctr += 4)
+#else   // MS2_GMS2
+            inptr++;
+            quantptr++;
+            wsptr++;
+            continue;
+        }
+        tmp0 = (float)inptr[0] * quantptr[0];
+        tmp1 = (float)inptr[16] * quantptr[16];
+        tmp2 = (float)inptr[32] * quantptr[32];
+        tmp3 = (float)inptr[48] * quantptr[48];
+        tmp10 = tmp0 + tmp2;
+        tmp11 = tmp0 - tmp2;
+        tmp13 = tmp1 + tmp3;
+        tmp12 = (tmp1 - tmp3) * 1.414213562f - tmp13;
+        tmp0 = tmp10 + tmp13;
+        tmp3 = tmp10 - tmp13;
+        tmp1 = tmp11 + tmp12;
+        tmp2 = tmp11 - tmp12;
+        tmp4 = (float)inptr[8] * quantptr[8];
+        tmp5 = (float)inptr[24] * quantptr[24];
+        tmp6 = (float)inptr[40] * quantptr[40];
+        tmp7 = (float)inptr[56] * quantptr[56];
+        z13 = tmp6 + tmp5;
+        z10 = tmp6 - tmp5;
+        z11 = tmp4 + tmp7;
+        z12 = tmp4 - tmp7;
+        tmp7 = z11 + z13;
+        tmp11 = (z11 - z13) * 1.414213562f;
+        z5 = (z10 + z12) * 1.847759065f;
+        tmp10 = 1.082392200f * z12 - z5;
+        tmp12 = -2.613125930f * z10 + z5;
+        tmp6 = tmp12 - tmp7;
+        tmp5 = tmp11 - tmp6;
+        tmp4 = tmp10 + tmp5;
+        wsptr[0] = tmp0 + tmp7;
+        wsptr[56] = tmp0 - tmp7;
+        wsptr[8] = tmp1 + tmp6;
+        wsptr[48] = tmp1 - tmp6;
+        wsptr[16] = tmp2 + tmp5;
+        wsptr[40] = tmp2 - tmp5;
+        wsptr[32] = tmp3 + tmp4;
+        wsptr[24] = tmp3 - tmp4;
+        inptr++;
+        quantptr++;
+        wsptr++;
+    }
+    wsptr = workspace;
+    for (ctr = 0; ctr < 8; ctr += 4)
+#endif  // !MS2_GMS2
     {
         JpegIdctRow(wsptr, output_buf[ctr] + output_col, range_limit);
         JpegIdctRow(wsptr + 8, output_buf[ctr + 1] + output_col, range_limit);

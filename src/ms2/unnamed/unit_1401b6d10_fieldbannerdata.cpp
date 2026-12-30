@@ -65,7 +65,11 @@ int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FUN_140873220
 int XmlGetAttr(class TiXmlElement*, char const*, bool&);   // C3: was FUN_1408730a0
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
+#ifndef MS2_GMS2
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140177de0 (CAtlArray<int>)
+#else   // MS2_GMS2
+#include "ms2/placeholder/splitlist_gms2.h"
+#endif  // !MS2_GMS2
 __int64 GetServerTime();                                                  // current time
 
 // The broken-down time (0x30 bytes, unit_14088dbf0) built by FUN_14088dfa0(out, time, hourOffset): hour at +0xc.
@@ -89,6 +93,12 @@ Unk_DateParts* FUN_14088dfa0(Unk_DateParts* out, __int64 t, int nHourOffset);
 typedef ATL::CRBMap<unsigned, Unk_BannerPtr> Unk_BannerMap;
 typedef Unk_SocketPtr<Unk_BannerList> Unk_BannerListPtr;
 typedef ATL::CRBMap<unsigned, Unk_BannerListPtr> Unk_FieldMap;
+
+#ifdef MS2_GMS2
+// The image looks both maps up by calls.
+// MS2_GMS2_LIB noinline ATL::CRBTree<unsigned, Unk_BannerPtr>::Find
+// MS2_GMS2_LIB noinline ATL::CRBTree<unsigned, Unk_BannerListPtr>::Find
+#endif  // MS2_GMS2
 
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's flag (symbols.tsv); a local copy stays false -> "is not initialized" box
 bool CFieldBannerData::s_bInit;

@@ -22,6 +22,10 @@ struct Unk_ArcFlight
     efd::Point2 m_angle;                // +0x30 cos (x) / sin (y) of the launch angle
 
     void FUN_141479ed0(Vector3 origin, Vector3 target, float speed, float gravity);
+
+#ifdef MS2_GMS2
+    void SolveForAngle(Vector3 origin, Vector3 target, float angle, float gravity);
+#endif  // MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_ArcFlight, 0x38);
 

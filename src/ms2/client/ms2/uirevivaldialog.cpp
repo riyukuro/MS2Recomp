@@ -76,6 +76,16 @@ struct Unk_RevConsts
 };
 MS2_CHECK_OFFSET(Unk_RevConsts, m_cfe0, 0xcfe0 /*GMS2 0xd1d0*/);
 
+#ifdef MS2_GMS2
+// The value of a constant, expanded where the image has the check in place.
+template <class T> __forceinline const T& ConstantHere(Common::Constants::Value<T>& kConstant)
+{
+    if (!kConstant.m_defined)
+        kConstant.Error("constants is not set");
+    return kConstant.m_value;
+}
+#endif  // MS2_GMS2
+
 class Unk_BmPriceMgr;
 class Unk_140166410;
 Unk_BmPriceMgr* GetLuaClient();
@@ -414,22 +424,38 @@ void UIRevivalDialog::FUN_141abb600()
     {
 #ifndef MS2_GMS2
         MS2Ptr<CFieldDataCli> spField = WorldService::GetInstance()->GetFieldData();
-#else   // MS2_GMS2
-        MS2Ptr<CFieldData> spField = FindCurrentField();
-#endif  // !MS2_GMS2
         if (spField == 0)
             return;
+#else   // MS2_GMS2
+        MS2Ptr<CFieldData> spField = FindCurrentField();
+        if (spField.get() == 0)
+            return;
+#endif  // !MS2_GMS2
         CStringW strMsg = FUN_14028dfa0<CStringW>(CStringW(L"s_room_exit_msg_default_revival_limit_dungeon"), GetDungeonName());
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0, strMsg, static_cast<IMessageListener*>(this), CStringW(L"leaveInField"));
         if (spBox.get() != 0)
+#else   // MS2_GMS2
+        if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0, strMsg, static_cast<IMessageListener*>(this), CStringW(L"leaveInField")))
+#endif  // !MS2_GMS2
         {
             spBox->SetButtonLabelIds(0x476, 0, 0);
+#ifndef MS2_GMS2
             spBox->SetTimer(*reinterpret_cast<Common::Constants::Value<int>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_cfe0)->Get(), 1, GetStringCommon(0x2b8));
+#else   // MS2_GMS2
+            spBox->SetTimer(ConstantHere(*reinterpret_cast<Common::Constants::Value<int>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_cfe0)), 1, GetStringCommon(0x2c6));
+#endif  // !MS2_GMS2
             FUN_140d73c60(spBox);
         }
+
+#ifdef MS2_GMS2
+        return;
+#endif  // MS2_GMS2
     }
+#ifndef MS2_GMS2
     else
     {
+#endif  // !MS2_GMS2
         int nFieldId = WorldService::GetInstance()->GetFieldId();
         MS2Ptr<CFieldDataCli> spField = CFieldDataCli::Find(nFieldId);
         if (spField.IsNull() != 0)
@@ -448,7 +474,9 @@ void UIRevivalDialog::FUN_141abb600()
             packet.WriteUInt8(0);
             FUN_140710590(packet);
         }
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x141abbb20
@@ -549,8 +577,13 @@ void UIRevivalDialog::FUN_141abc080()
     if (bHasCoupon == 0 && FUN_141abcad0(m_198) == 0)
     {
         __int64 nCost = ((CLua*)GetLuaClient())->CalcRevivalMerat(pPc->vfunc_78(), 0);
+#ifndef MS2_GMS2
         float fRate = *reinterpret_cast<Common::Constants::Value<float>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_8cc0)->Get() < reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pPc)->GetEquipment())->GetAbilityRate((SAType)0x42)
             ? *reinterpret_cast<Common::Constants::Value<float>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_8cc0)->Get() : reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pPc)->GetEquipment())->GetAbilityRate((SAType)0x42);
+#else   // MS2_GMS2
+        float fRate = reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pPc)->GetEquipment())->GetAbilityRate((SAType)0x42) > *reinterpret_cast<Common::Constants::Value<float>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_8cc0)->Get()
+            ? *reinterpret_cast<Common::Constants::Value<float>*>(&reinterpret_cast<Unk_RevConsts*>(GetClientConstants())->m_8cc0)->Get() : reinterpret_cast<CEquipment*>(reinterpret_cast<PC*>(pPc)->GetEquipment())->GetAbilityRate((SAType)0x42);
+#endif  // !MS2_GMS2
         nCost = ScaleValue(nCost, 1.0f - fRate);
         nCost = nCost < 0 ? 0 : nCost;
         if (FUN_141abc930() == 0 || FUN_141abcb10(nCost) == 0)

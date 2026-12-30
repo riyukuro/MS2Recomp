@@ -91,6 +91,10 @@ static CString s_strJobCode = "jobCode";
 static CString s_strSortValue = "sortValue";
 static CString s_strTabIndex = "tabIndex";
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
+
 // ---- unit-local views of exe types ----
 
 // The movie root of the "limitedbundle" child (RTTI .?AVASDialog@@).
@@ -123,6 +127,10 @@ class UIMinimapDialog* FindMinimapDialog(int);   // C3: was FindMinimapDialog
 MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog, UIMinimapDialog, int)
 #endif  // MS2_GMS2
 template <class T> T* FindCliDialog(int id);   // gameeventcli.cpp
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIDTEventDialog*, FindDTEventDialog, UIDTEventDialog, int)
+#endif  // MS2_GMS2
 int FUN_1422dc430(UIObject* p);
 Unk_140e45740* GetAlignWidgetManager();
 bool FUN_1418ffe80(unsigned int, unsigned int);   // C3: was FUN_1418ffe80
@@ -774,7 +782,11 @@ bool UIAdPushDialog::FindMinimizePos(float* pX, float* pY)
 {
     if (m_limitedBundle == 0)
         return false;
+#ifndef MS2_GMS2
     UIObject* pObj = FindCliDialog<UIDTEventDialog>(0x4f01);
+#else   // MS2_GMS2
+    UIObject* pObj = FindDTEventDialog(0x4f04);
+#endif  // !MS2_GMS2
     if (pObj)
     {
         bool bLoaded = (pObj->FUN_1422dc430() != 0 && (pObj->GetScript().get() ? true : false)) ? 1 : 0;

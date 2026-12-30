@@ -75,17 +75,26 @@ template <class T> class Unk_MfValuePtr                         // the exe's 16-
 {
 public:
     Unk_MfValuePtr() : m_pad(0), m_p(0) {}
+#ifndef MS2_GMS2
     Unk_MfValuePtr(const Unk_MfValuePtr& o) : m_pad(0), m_p(o.m_p) { AddRef(); }
+#else   // MS2_GMS2
+    Unk_MfValuePtr(const Unk_MfValuePtr& o) : m_p(o.m_p) { AddRef(); }
+#endif  // !MS2_GMS2
     ~Unk_MfValuePtr() { Release(); }
     Unk_MfValuePtr& operator=(const Unk_MfValuePtr& o) { o.AddRef(); Release(); m_p = o.m_p; return *this; }
     T* get() const { return m_p; }
     T* operator->() const { return m_p; }
     bool IsNull() const { return m_p == 0; }
 private:
+#ifndef MS2_GMS2
     static CPtred* Base(T* p) { return reinterpret_cast<CPtred*>(reinterpret_cast<char*>(p) - sizeof(CPtred)); }
+#else   // MS2_GMS2
+    static CPtred* Base(T* p) { return p == 0 ? 0 : reinterpret_cast<CPtred*>(reinterpret_cast<char*>(p) - sizeof(CPtred)); }
+#endif  // !MS2_GMS2
     void AddRef() const { if (m_p) CPtred::AddRefPtred(Base(m_p)); }
     void Release()
     {
+#ifndef MS2_GMS2
         if (m_p)
         {
             if (CPtred::ReleasePtred(Base(m_p)) == 0)
@@ -95,6 +104,18 @@ private:
             }
             m_p = 0;
         }
+#else   // MS2_GMS2
+        if (m_p)
+        {
+            CPtred* pBase = Base(m_p);
+            if (CPtred::ReleasePtred(pBase) == 0)
+            {
+                CPtred::AddRefPtred(pBase);
+                CPtred::DeletePtred(pBase);
+            }
+            m_p = 0;
+        }
+#endif  // !MS2_GMS2
     }
     void* m_pad;
     T* m_p;

@@ -876,8 +876,14 @@ unsigned FUN_14112e110(char* p) { return *reinterpret_cast<unsigned*>(p + 0x40);
 // @0x14112e120 the entity's model name
 const efd::utf8string& FUN_14112e120(egf::Entity* pEntity)
 {
+#ifndef MS2_GMS2
     if (reinterpret_cast<efd::SmartPointer<const egf::FlatModel>*>(reinterpret_cast<char*>(pEntity) + 0x48)->operator const egf::FlatModel*())
         return static_cast<egf::PropertyDescriptor*>(reinterpret_cast<const Unk_Head<0>*>(reinterpret_cast<char*>(pEntity) + 0x48)->Get())->GetName();
+#else   // MS2_GMS2
+    const egf::FlatModel* pModel = *reinterpret_cast<efd::SmartPointer<const egf::FlatModel>*>(reinterpret_cast<char*>(pEntity) + 0x48);
+    if (pModel)
+        return pModel->GetName();
+#endif  // !MS2_GMS2
     return efd::utf8string::NullString();
 }
 
@@ -933,7 +939,9 @@ void FUN_14112f140(char* pThis, char* pReg)
     (*reinterpret_cast<void (**)(void*, unsigned, void*)>(*reinterpret_cast<char**>(pReg) + 0x10))(pReg, *reinterpret_cast<unsigned*>(pThis + 0x10), (void*)&efd::MessageFactory::GenerateFactoryMethod<egf::EntityChangeMessage>);
 }
 // @0x14112f180 MessageWrapperSubclassHandler<...>::RegisterMessageFactory
+#ifndef MS2_GMS2
 void FUN_14112f180(void*, void* pReg) { efd::RegisterMessageWrapperFactory<egf::EntityChangeMessage, 8253>(static_cast<efd::MessageFactory*>(pReg)); }
+#endif  // !MS2_GMS2
 
 // @0x14112f2a0 set the low 27 bits
 bool FUN_14112f2a0(Unk_CMISBits* p, u64 v)

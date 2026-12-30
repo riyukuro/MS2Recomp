@@ -114,12 +114,14 @@ CStringW CServerStringGroup::GetString(const CStringW& strKey)
         }
 #ifndef MS2_GMS2
         return StringFormat<CStringW>(L"NO KEY : {0}", strKey);
-#else   // MS2_GMS2
-        return CStringW(L"");
 #endif  // !MS2_GMS2
     }
     else
         return strKey;
+
+#ifdef MS2_GMS2
+    return CStringW(L"");
+#endif  // MS2_GMS2
 }
 
 // @0x14087f0f0
@@ -129,10 +131,17 @@ void CServerStringGroup::SetString(const CStringW& strKey, const CStringW& strTe
 }
 
 // @0x14087f140
+#ifndef MS2_GMS2
 bool CServerStringGroup::RemoveString(const CStringW& strKey)
 {
     return m_mapRuntime.RemoveKey(strKey);
 }
+#else   // MS2_GMS2
+void CServerStringGroup::RemoveString(const CStringW& strKey)
+{
+    m_mapRuntime.RemoveKey(strKey);
+}
+#endif  // !MS2_GMS2
 
 // @0x14087f180
 CServerString::CServerString()

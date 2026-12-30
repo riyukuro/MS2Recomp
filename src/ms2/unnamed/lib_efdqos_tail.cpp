@@ -77,6 +77,7 @@ efd::UInt32 FUN_1420e6090(AssetLoaderThreadFunctorLayout* self, void* pArg)
 // The out-of-line instance the QOS lookups call.
 template bool efd::DataDrivenEnum<efd::UInt32>::FindEnumValue(const efd::utf8string&, efd::UInt32&);   // 0x1420e62a0
 
+#ifndef MS2_GMS2
 // QOSCompare.cpp's file statics and QOSCompare's static members. The file statics have internal linkage in the engine
 // TU, so the full exe gets this unit's copies; the hook DLL binds the exe's own through the symbols table. The static
 // members are the engine TU's (tools/fullexe/alias-manual.tsv).
@@ -208,3 +209,4 @@ void FUN_1420e65e0(efd::IConfigManager* pConfigManager, efd::EnumManager* pEnumM
         }
     }
 }
+#endif  // !MS2_GMS2

@@ -39,6 +39,16 @@ static CStringW s_strRankArenaObserve = L"rankArenaObserve";
 static CStringW s_strRankArenaRegister = L"rankArenaRegister";
 static CString s_strBuyTypeNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};
 #include "ms2/placeholder/header_statics_a.h"
+
+#ifdef MS2_GMS2
+// The clip lookup of this unit is the plain function, not the general template.
+template <> inline MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_1409b4560(strName);
+}
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/uiupperhuddialog.h"
 #include "ms2/client/ms2/uigamerankingdialog.h"
 #include "ms2/client/ms2/uiservice.h"
@@ -529,7 +539,12 @@ bool UIRankPvPDialog::FUN_140f95750()
     PCBase* pPlayer = ((PCBase*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
         return false;
+#ifndef MS2_GMS2
     if (pPlayer->FUN_1416749a0()->FUN_140970020(0x5f5e107, 0, 0, 1) != 0)
+#else   // MS2_GMS2
+    unsigned short nLevel = 0;
+    if (pPlayer->FUN_1416749a0()->FUN_140970020(0x5f5e107, nLevel, 0) != 0)
+#endif  // !MS2_GMS2
     {
         ShowMessageBox(GetStringCommon(0x429), 0, 0, CStringW(L""));
         return false;

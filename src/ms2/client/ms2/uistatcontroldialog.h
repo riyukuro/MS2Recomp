@@ -51,7 +51,7 @@ public:
     virtual int vfunc_il1();                                            // o180 1 0x14134e560
     virtual void vfunc_21(void* pItem);                                 // o180 21 0x14134f000
     virtual void vfunc_22(void* pItem);                                 // o180 22 0x14134f070
-    virtual void vfunc_il23(void* pItem);                               // o180 23 0x14134f0e0
+    virtual void vfunc_il23(void* pItem /*GMS2 pItem, const CString& strSlot*/);                               // o180 23 0x14134f0e0
 
     void FUN_14134f150();                                               // refill the stat list
     void AddStatRow(MS2Ptr<ASScrollingList> list, int nStat, int bFloat);   // append the row of one stat

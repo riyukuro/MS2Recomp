@@ -442,10 +442,15 @@ void LightningEffect::BuildPath(Vector3 kStart, Vector3 kEnd)
         kStep.y = kStep.y + FUN_14109ace0() * m_fSpread * kStep.x;
         kStep.x = kStep.x + fDx;
         kStep.Unitize();
+#ifndef MS2_GMS2
         kStep.x = kStep.x * m_fJointLen;
         kStep.y = kStep.y * m_fJointLen;
         kCur.x = kCur.x + kStep.x;
         kCur.y = kCur.y + kStep.y;
+#else   // MS2_GMS2
+        kCur.x = kCur.x + kStep.x * m_fJointLen;
+        kCur.y = kCur.y + kStep.y * m_fJointLen;
+#endif  // !MS2_GMS2
         Vector3 kRel = (kCur - kStart);
         fAlong = reinterpret_cast<const efd::Point3&>(kDir).Dot(reinterpret_cast<const efd::Point3&>(kRel));
         kCur.z = kStart.z + kDir.z * fAlong;

@@ -1,0 +1,18 @@
+#symbol	gms_va	how (fix: replaces the address of the pair files)
+?Func@?$ThunkFunc1@VDisplayObjectContainer@fl_display@Instances@AS3@GFx@Scaleform@@$03$$CBVValue@456@_N@AS3@GFx@Scaleform@@SAXAEBUThunkInfo@234@AEAVVM@234@AEBVValue@234@AEAV7234@IPEBV7234@@Z	14139c9e0	fix
+?Func@?$ThunkFunc1@VSoundTransform@fl_media@Instances@AS3@GFx@Scaleform@@$02$$CBVValue@456@N@AS3@GFx@Scaleform@@SAXAEBUThunkInfo@234@AEAVVM@234@AEBVValue@234@AEAV7234@IPEBV7234@@Z	141411d50	fix
+?Func@?$ThunkFunc1@VStage@fl_display@Instances@AS3@GFx@Scaleform@@$0P@$$CBVValue@456@N@AS3@GFx@Scaleform@@SAXAEBUThunkInfo@234@AEAVVM@234@AEBVValue@234@AEAV7234@IPEBV7234@@Z	14139b1e0	fix
+?Func@?$ThunkFunc1@VTextField@fl_text@Instances@AS3@GFx@Scaleform@@$0BB@$$CBVValue@456@_N@AS3@GFx@Scaleform@@SAXAEBUThunkInfo@234@AEAVVM@234@AEBVValue@234@AEAV7234@IPEBV7234@@Z	1413ee5b0	fix
+?Method@?$ThunkFunc1@VDisplayObjectContainer@fl_display@Instances@AS3@GFx@Scaleform@@$03$$CBVValue@456@_N@AS3@GFx@Scaleform@@2Q8DisplayObjectContainer@fl_display@Instances@234@EAAXAEBVValue@234@_N@ZEQ567234@	14213dda8	fix
+?Method@?$ThunkFunc1@VDisplayObjectContainer@fl_display@Instances@AS3@GFx@Scaleform@@$05V?$SPtr@VDisplayObject@fl_display@Instances@AS3@GFx@Scaleform@@@456@PEAVDisplayObject@23456@@AS3@GFx@Scaleform@@2Q8DisplayObjectContainer@fl_display@Instances@234@EAAXAEAV?$SPtr@VDisplayObject@fl_display@Instances@AS3@GFx@Scaleform@@@234@PEAVDisplayObject@67234@@ZEQ567234@	14213ddc8	fix
+?Method@?$ThunkFunc1@VSoundTransform@fl_media@Instances@AS3@GFx@Scaleform@@$02$$CBVValue@456@N@AS3@GFx@Scaleform@@2Q8SoundTransform@fl_media@Instances@234@EAAXAEBVValue@234@N@ZEQ567234@	142141a18	fix
+?Method@?$ThunkFunc1@VStage@fl_display@Instances@AS3@GFx@Scaleform@@$0P@$$CBVValue@456@N@AS3@GFx@Scaleform@@2Q8Stage@fl_display@Instances@234@EAAXAEBVValue@234@N@ZEQ567234@	14213e698	fix
+?Method@?$ThunkFunc1@VTextField@fl_text@Instances@AS3@GFx@Scaleform@@$0BB@$$CBVValue@456@_N@AS3@GFx@Scaleform@@2Q8TextField@fl_text@Instances@234@EAAXAEBVValue@234@_N@ZEQ567234@	1421409a8	fix
+?condenseWhiteSet@TextField@fl_text@Instances@AS3@GFx@Scaleform@@QEAAXAEBVValue@456@_N@Z	1413fa460	fix
+?heightSet@Stage@fl_display@Instances@AS3@GFx@Scaleform@@QEAAXAEBVValue@456@N@Z	1413adc10	fix
+?leftToRightSet@SoundTransform@fl_media@Instances@AS3@GFx@Scaleform@@QEAAXAEBVValue@456@N@Z	1414140b0	fix
+?localYGet@TouchEvent@fl_events@Instances@AS3@GFx@Scaleform@@QEAAXAEAN@Z	1413c5810	fix
+?offsetXGet@TransformGestureEvent@fl_events@Instances@AS3@GFx@Scaleform@@QEAAXAEAN@Z	1413c58e0	fix
+?sizeXGet@TouchEvent@fl_events@Instances@AS3@GFx@Scaleform@@QEAAXAEAN@Z	1413c5f80	fix
+?sizeYGet@TouchEvent@fl_events@Instances@AS3@GFx@Scaleform@@QEAAXAEAN@Z	1413c5ff0	fix
+?tapLocalXGet@PressAndTapGestureEvent@fl_events@Instances@AS3@GFx@Scaleform@@QEAAXAEAN@Z	1413c6150	fix

@@ -252,11 +252,17 @@ void CToolColorListBox::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
             rcBlend.DeflateRect(nPad, nPad);
             CDC dcMem;
             dcMem.CreateCompatibleDC(pDC);
+#ifndef MS2_GMS2
             int nSrcH = ((class CRect*)(class CRect const*)(&rcBlend))->Height();
             int nSrcW = ((class CRect*)(class CRect const*)(&rcBlend))->Width();
             HDC hMem = dcMem;
             int nH = ((class CRect*)(class CRect const*)(&rcBlend))->Height();
             AlphaBlendRect(*pDC, rcBlend.left, rcBlend.top, ((class CRect*)(class CRect const*)(&rcBlend))->Width(), nH, hMem, rcBlend.left, rcBlend.top, nSrcW, nSrcH, 0x32);
+#else   // MS2_GMS2
+            HDC hDst = *pDC;
+            HDC hMem = dcMem;
+            AlphaBlendRect(hDst, rcBlend.left, rcBlend.top, rcBlend.Width(), rcBlend.Height(), hMem, rcBlend.left, rcBlend.top, rcBlend.Width(), rcBlend.Height(), 0x32);
+#endif  // !MS2_GMS2
             dcMem.DeleteDC();
         }
         if ((lpDrawItemStruct->itemAction & ODA_FOCUS) != 0 && (lpDrawItemStruct->itemState & ODS_FOCUS) != 0)
@@ -313,6 +319,14 @@ class Unk_ToolDummyRow
 {
 public:
     Unk_ToolDummyRow();                                     // 0x1418550f0
+
+#ifdef MS2_GMS2
+    Unk_ToolDummyRow(const Unk_ToolDummyRow& other);
+    Unk_ToolDummyRow& operator=(const Unk_ToolDummyRow& other);
+    bool operator==(const Unk_ToolDummyRow& other) const;
+    bool operator!=(const Unk_ToolDummyRow& other) const;
+    void SetDummy(const CEffectDummy& dummy);               // the dummy and its parent node as the shown name
+#endif  // MS2_GMS2
     CEffectDummy m_dummy;                                   // +0x00
     CString m_strTool;                                      // +0x50
     int m_nTool;                                            // +0x58
@@ -323,3 +337,38 @@ Unk_ToolDummyRow::Unk_ToolDummyRow()
 {
     m_nTool = 0;
 }
+
+#ifdef MS2_GMS2
+// @gms 0x140cb99d0 ??0Unk_ToolDummyRow@@QEAA@AEBV0@@Z
+Unk_ToolDummyRow::Unk_ToolDummyRow(const Unk_ToolDummyRow& other)
+{
+    *this = other;
+}
+
+// @gms 0x140cb9a50 ??4Unk_ToolDummyRow@@QEAAAEAV0@AEBV0@@Z
+Unk_ToolDummyRow& Unk_ToolDummyRow::operator=(const Unk_ToolDummyRow& other)
+{
+    SetDummy(other.m_dummy);
+    m_nTool = other.m_nTool;
+    return *this;
+}
+
+// @gms 0x140cb9aa0 ??9Unk_ToolDummyRow@@QEBA_NAEBV0@@Z
+bool Unk_ToolDummyRow::operator!=(const Unk_ToolDummyRow& other) const
+{
+    return !(*this == other);
+}
+
+// @gms 0x140cb9b10 ??8Unk_ToolDummyRow@@QEBA_NAEBV0@@Z
+bool Unk_ToolDummyRow::operator==(const Unk_ToolDummyRow& other) const
+{
+    return (m_dummy == other.m_dummy) & (m_strTool == other.m_strTool) & (m_nTool == other.m_nTool);
+}
+
+// @gms 0x140cb9b80 ?SetDummy@Unk_ToolDummyRow@@QEAAXAEBVCEffectDummy@@@Z
+void Unk_ToolDummyRow::SetDummy(const CEffectDummy& dummy)
+{
+    m_dummy = dummy;
+    m_strTool = dummy.GetParentNode();
+}
+#endif  // MS2_GMS2

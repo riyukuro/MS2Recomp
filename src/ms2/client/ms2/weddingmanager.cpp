@@ -43,6 +43,12 @@
 #include "ms2/placeholder/tixmldocument.h"
 #include "ms2/placeholder/mstime.h"
 #include "ms2/client/ms2/uimessageboxdata.h"
+
+#ifdef MS2_GMS2
+// Appends a message argument, expanded in the image.
+CStringW FUN_1407196b0(long);                          // number text
+template <> __forceinline void CMsgBoxData::Append(unsigned v) { m_args.Add(FUN_1407196b0(v)); }
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/uiweddinghalllistdialog.h"
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/client/ms2/fielddatacli.h"   // CFieldDataCli (WorldService::FUN_141bd30a0)

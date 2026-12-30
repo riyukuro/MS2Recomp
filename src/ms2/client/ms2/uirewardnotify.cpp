@@ -1053,16 +1053,25 @@ void UIRouletteDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
 #ifndef MS2_GMS2
             ASTooltip tooltip(pPlayer, 0x800, 2);
             if (tooltip.FUN_1409e0d40(item.get())) {
-#else   // MS2_GMS2
-            // a skill book shows the skill it teaches
-            const bool bSkillBook = reinterpret_cast<CItemData*>(item->GetData())->FUN_140343fa0() != 0;
-            ASTooltip tooltip(pPlayer, bSkillBook ? 0x80 : 0x800, 2);
-            if (bSkillBook ? tooltip.FUN_1409e1ff0(item.get(), reinterpret_cast<CItemData*>(item->GetData())->skill.skillId)
-                           : tooltip.FUN_1409e0d40(item.get())) {
-#endif  // !MS2_GMS2
                 *pRetVal = tooltip.GetValue();
                 return;
             }
+#else   // MS2_GMS2
+            // a skill book shows the skill it teaches
+            if (reinterpret_cast<CItemData*>(item->GetData())->property.subtype == 8) {
+                ASTooltip tooltip(pPlayer, 0x80, 2);
+                if (tooltip.FUN_1409e1ff0(item.get(), reinterpret_cast<CItemData*>(item->GetData())->skill.skillId)) {
+                    *pRetVal = tooltip.GetValue();
+                    return;
+                }
+            } else {
+                ASTooltip tooltip(pPlayer, 0x800, 2);
+                if (tooltip.FUN_1409e0d40(item.get())) {
+                    *pRetVal = tooltip.GetValue();
+                    return;
+                }
+            }
+#endif  // !MS2_GMS2
         }
     }
     if (strName.Find("slot_", 0) != -1) {
@@ -1074,16 +1083,25 @@ void UIRouletteDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
 #ifndef MS2_GMS2
             ASTooltip tooltip(pPlayer, 0x800, 2);
             if (tooltip.FUN_1409e0d40(item.get())) {
-#else   // MS2_GMS2
-            // a skill book shows the skill it teaches
-            const bool bSkillBook = reinterpret_cast<CItemData*>(item->GetData())->FUN_140343fa0() != 0;
-            ASTooltip tooltip(pPlayer, bSkillBook ? 0x80 : 0x800, 2);
-            if (bSkillBook ? tooltip.FUN_1409e1ff0(item.get(), reinterpret_cast<CItemData*>(item->GetData())->skill.skillId)
-                           : tooltip.FUN_1409e0d40(item.get())) {
-#endif  // !MS2_GMS2
                 *pRetVal = tooltip.GetValue();
                 return;
             }
+#else   // MS2_GMS2
+            // a skill book shows the skill it teaches
+            if (reinterpret_cast<CItemData*>(item->GetData())->property.subtype == 8) {
+                ASTooltip tooltip(pPlayer, 0x80, 2);
+                if (tooltip.FUN_1409e1ff0(item.get(), reinterpret_cast<CItemData*>(item->GetData())->skill.skillId)) {
+                    *pRetVal = tooltip.GetValue();
+                    return;
+                }
+            } else {
+                ASTooltip tooltip(pPlayer, 0x800, 2);
+                if (tooltip.FUN_1409e0d40(item.get())) {
+                    *pRetVal = tooltip.GetValue();
+                    return;
+                }
+            }
+#endif  // !MS2_GMS2
         }
     }
 }

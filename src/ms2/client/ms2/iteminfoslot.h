@@ -90,6 +90,7 @@ MS2_CHECK_OFFSET(ItemInfoSlot, m_nTipArg, 0xc8);
 MS2_CHECK_OFFSET(ItemInfoSlot, m_fnSlot, 0xd0);
 MS2_CHECK_OFFSET(ItemInfoSlot, m_fnCan, 0xe0);
 
+#ifndef MS2_GMS2
 // 0xa8 bytes. vftable (16 slots, ??_G 0x141415220 sized delete 0xa8).
 class ItemEnchantSlotBag : public DragSlotBag
 {
@@ -110,7 +111,9 @@ public:
 };
 MS2_CHECK_SIZE(ItemEnchantSlotBag, 0xa8);
 MS2_CHECK_OFFSET(ItemEnchantSlotBag, m_uids, 0x88);
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // 0xa0 bytes. vftable 0x142f10eb8 (17 slots, ??_G 0x141420570 sized delete 0xa0). A bag of ItemInfoSlots whose items come
 // from a caller-owned item array through CreateParam::m_pfnGetItem. The ctor, dtor and the three overrides live in the
 // unrecovered unit around 0x14141f6e0 (listed as ?\itemservice.cpp, 0x141419df0-0x141420a70). The free function
@@ -159,6 +162,7 @@ MS2_CHECK_OFFSET(ItemSlotBag, m_pItems, 0x88);
 MS2_CHECK_OFFSET(ItemSlotBag, m_spParam, 0x90);
 MS2_CHECK_SIZE(ItemSlotBag::CreateParam, 0x40);
 MS2_CHECK_OFFSET(ItemSlotBag::CreateParam, m_bEnabled, 0x38);
+#endif  // !MS2_GMS2
 
 #ifdef MS2_GMS2
 // GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).

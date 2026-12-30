@@ -350,6 +350,7 @@ template <> int XmlValueByName(TiXmlElement* pElem, const char* pszName, Unk_Dun
 #include "ms2/placeholder/clockcriticalsection.h"
 
 // MS2_GMS2_LIB noinline ATL::CAtlArray<ItemEntity>::GrowBuffer
+// MS2_GMS2_LIB noinline std::vector<CoupleDanceContext::Step, std::allocator<CoupleDanceContext::Step> >::clear
 
 // The destructors of these two trees call clear(): the range erase in _Tidy is expanded down to it.
 // MS2_GMS2_LIB noinline std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear
@@ -392,11 +393,12 @@ private:
     CLockCriticalSection m_lock;                    // +0x10
 };
 
-static __forceinline void SwapBoardNumbers(int* pLeft, int* pRight)
+template <class T> static __forceinline void SwapBits(T& a, T& b)
 {
-    int nTemp = *pLeft;
-    *pLeft = *pRight;
-    *pRight = nTemp;
+    char aHeld[sizeof(T)];
+    memcpy(aHeld, &a, sizeof(T));
+    memcpy(&a, &b, sizeof(T));
+    memcpy(&b, aHeld, sizeof(T));
 }
 
 static __forceinline void ShuffleBoardNumbers(ATL::CAtlArray<int>* pValues, Unk_Random* pRandom)
@@ -406,7 +408,7 @@ static __forceinline void ShuffleBoardNumbers(ATL::CAtlArray<int>* pValues, Unk_
     {
         int j = pRandom->FUN_1407684c0() % (i + 1);
         if (i != j)
-            SwapBoardNumbers(&(*pValues)[i], &(*pValues)[j]);
+            SwapBits((*pValues)[i], (*pValues)[j]);
     }
 }
 
@@ -1521,7 +1523,7 @@ bool CoupleDanceContext::LoadDance(TiXmlElement* pElem)
     for (TiXmlElement* pDance = GetFirstChildElement((TiXmlDocument *)pDances); pDance != NULL; pDance = pDance->NextSiblingElement()) {
         CStringW strAnim;
         XmlGetAttr((class TiXmlElement*)(pDance), "anim", strAnim);
-        m_dances.push_back(strAnim);
+        m_dances.push_back(strAnim /*GMS2 std::move(strAnim)*/);
     }
     TiXmlElement* pPlay = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("play"));
     if (pPlay == NULL) {
@@ -1637,7 +1639,11 @@ void CoupleDanceContext::Read(CInPacket& packet)
     m_maxRound = packet.ReadUInt8();
     size_t danceCount = (unsigned)packet.ReadInt32();
     for (size_t i = 0; i < danceCount; i++)
+#ifndef MS2_GMS2
         m_dances.push_back(packet.ReadUnicodeString());
+#else   // MS2_GMS2
+        m_dances.push_back(static_cast<const CStringW&>(packet.ReadUnicodeString()));
+#endif  // !MS2_GMS2
     m_steps.clear();
     size_t stepCount = (unsigned)packet.ReadInt32();
     for (size_t i = 0; i < stepCount; i++) {

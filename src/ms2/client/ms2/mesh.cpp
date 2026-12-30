@@ -12,6 +12,19 @@
 
 extern NiFixedString DAT_143ae51e0;    // name of the material every CMesh uses
 
+#ifdef MS2_GMS2
+// One stream for every set of texture coordinates.
+__forceinline void CMesh::AddUVStreams(unsigned int nUVSets, unsigned int nMaxVerts, unsigned char ucAccessMask)
+{
+    if (nUVSets > 0)
+    {
+        for (unsigned int i = 0; i < nUVSets; i++)
+            AddStream(NiCommonSemantics::TEXCOORD(), i, NiDataStreamElement::F_FLOAT32_2, nMaxVerts, ucAccessMask,
+                NiDataStream::USAGE_VERTEX, NULL, false);
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x14147af80
 CMesh::CMesh(bool bNormals, bool bColors, unsigned int nUVSets, unsigned int nMaxVerts, unsigned int nMaxTris,
     unsigned char ucAccessMask)
@@ -33,12 +46,16 @@ CMesh::CMesh(bool bNormals, bool bColors, unsigned int nUVSets, unsigned int nMa
     if (bColors)
         AddStream(NiCommonSemantics::COLOR(), 0, NiDataStreamElement::F_FLOAT32_4, nMaxVerts, ucAccessMask,
             NiDataStream::USAGE_VERTEX, NULL, false);
+#ifndef MS2_GMS2
     if (nUVSets > 0)
     {
         for (unsigned int i = 0; i < nUVSets; i++)
             AddStream(NiCommonSemantics::TEXCOORD(), i, NiDataStreamElement::F_FLOAT32_2, nMaxVerts, ucAccessMask,
                 NiDataStream::USAGE_VERTEX, NULL, false);
     }
+#else   // MS2_GMS2
+    AddUVStreams(nUVSets, nMaxVerts, ucAccessMask);
+#endif  // !MS2_GMS2
     AddStream(NiCommonSemantics::INDEX(), 0, NiDataStreamElement::F_UINT16_1, nMaxTris * 3, ucAccessMask,
         NiDataStream::USAGE_VERTEX_INDEX, NULL, false);
     m_spMesh->SetSubmeshCount(1);
@@ -217,18 +234,26 @@ void CMesh::UpdateBound()
 MS2_REPLACE_METHOD(0x14147ba30, CMesh, UpdateBound, 151, 0xF47CE4A7);
 
 // @0x14147bb30
-void /*GMS2 __declspec(noinline) void*/ CMesh::AddStream(const NiFixedString& kSemantic, unsigned int uiIndex, NiDataStreamElement::Format eFormat,
+#ifndef MS2_GMS2
+void CMesh::AddStream(const NiFixedString& kSemantic, unsigned int uiIndex, NiDataStreamElement::Format eFormat,
+#else   // MS2_GMS2
+inline NiDataStreamRef* CMesh::AddStream(const NiFixedString& kSemantic, unsigned int uiIndex, NiDataStreamElement::Format eFormat,
+#endif  // !MS2_GMS2
     unsigned int uiCount, unsigned char ucAccessMask, NiDataStream::Usage eUsage, const void* pvSource,
     bool bForceToolDS)
 {
     NiDataStream* pkStream = NiDataStream::CreateSingleElementDataStream(eFormat, uiCount, ucAccessMask, eUsage,
         pvSource, true, bForceToolDS);
+#ifndef MS2_GMS2
     m_spMesh->AddStreamRef(pkStream, kSemantic, uiIndex, false);
+#else   // MS2_GMS2
+    return m_spMesh->AddStreamRef(pkStream, kSemantic, uiIndex, false);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14147bb30, CMesh, AddStream, 142, 0xA041BA35);
 
 // @0x14147bcc0
-NiDataStream /*GMS2 __declspec(noinline) NiDataStream*/* CMesh::GetDataStream(const NiFixedString& kSemantic, unsigned int uiIndex)
+NiDataStream /*GMS2 inline NiDataStream*/* CMesh::GetDataStream(const NiFixedString& kSemantic, unsigned int uiIndex)
 {
     NiDataStreamRef* pkRef = m_spMesh->FindStreamRef(kSemantic, uiIndex);
     if (pkRef)

@@ -412,7 +412,11 @@ void UIDamageText::FUN_141911e90(PCBase* pTarget, int nValue, int nGrade, int nC
                 {
                     MS2Ptr<CGemBase> spGem = pPC->GetGemEquip()->FUN_141270740(2);
                     if (spGem.get() != 0)
-                        obj.SetWStringMember("gem", FUN_140719630 /*GMS2 CStringW*/(spGem->GetGemId()));
+#ifndef MS2_GMS2
+                        obj.SetWStringMember("gem", FUN_140719630(spGem->GetGemId()));
+#else   // MS2_GMS2
+                        obj.SetStringMember("gem", spGem->GetGemId());
+#endif  // !MS2_GMS2
                 }
             }
         }
@@ -666,7 +670,7 @@ int UIDamageText::FUN_141913bd0(GameObject* pTarget, int nGrade, int nCasterId)
                     if (pNpc->GetOwnerId() == nPlayerId)
                         bShow = true;
                     else if (pNpc->GetNpcData().get())
-                        bShow = pNpc->GetNpcData()->m_bAttackDamage ? true : false;
+                        bShow = pNpc->GetNpcData()->m_bAttackDamage /*GMS2 m_basic.m_bAttackDamage*/ ? true : false;
                 }
             }
         }
@@ -1221,8 +1225,12 @@ void UIDamageText::UpdateNormals()
             int nOtherLine2 = nMyLine2;
             if ((m_pBattleOption->m_n10 & 1) != 0)
             {
+#ifndef MS2_GMS2
                 float fLine = (float)m_nLineHeight;
                 nOtherLine = (int)(fLine * *reinterpret_cast<Common::Constants::Value<float>*>(&GetClientConstants()->DamageOtherScale)->Get());
+#else   // MS2_GMS2
+                nOtherLine = (int)((float)m_nLineHeight * *reinterpret_cast<Common::Constants::Value<float>*>(&GetClientConstants()->DamageOtherScale)->Get());
+#endif  // !MS2_GMS2
                 nOtherLine2 = nOtherLine << 1;
             }
             float fUIScale = ((class GFxManager*)(class Unk_DtUIScale*)(((class Unk_DtUIScale*)GetGFxManager())))->GetMovieScale(m_28);
@@ -1292,7 +1300,11 @@ void UIDamageText::UpdateNormals()
                                     else if (spInfo->m_nType == 0)
                                     {
                                         int nLines = nBehind - 1;
+#ifndef MS2_GMS2
                                         nLines = nLines < 0 ? 0 : nLines;
+#else   // MS2_GMS2
+                                        nLines = 0 > nLines ? 0 : nLines;
+#endif  // !MS2_GMS2
                                         if (nLines > 0)
                                             kScreen.y -= (float)(nLines * (bMine ? nMyLine : nOtherLine));
                                         nStacked = 0;
@@ -1404,8 +1416,12 @@ void UIDamageText::UpdateOwnerFollowersClearing(MS2Ptr<ASGameEntity> spRoot)
                         }
                         kScreen.y += GetHeightOffset(pOwner);
                         spClip->SetPositionFloat(kScreen.x, kScreen.y);
+#ifndef MS2_GMS2
                         float fDistanceScale = FUN_141914c40(pOwner);
                         float fScale = fDistanceScale * spInfo->m_fScale;
+#else   // MS2_GMS2
+                        float fScale = FUN_141914c40(pOwner) * spInfo->m_fScale;
+#endif  // !MS2_GMS2
                         static_cast<Unk_DtClip*>(spClip.operator->())->SetScaleFloat(fScale, fScale);
                         spClip->vfunc_3(1);
                     }
@@ -1450,8 +1466,12 @@ void UIDamageText::UpdateNormalsClearing(MS2Ptr<ASGameEntity> spRoot)
     int nOtherLine2 = nMyLine2;
     if ((m_pBattleOption->m_n10 & 1) != 0)
     {
+#ifndef MS2_GMS2
         float fLine = (float)m_nLineHeight;
         nOtherLine = (int)(fLine * *reinterpret_cast<Common::Constants::Value<float>*>(&GetClientConstants()->DamageOtherScale)->Get());
+#else   // MS2_GMS2
+        nOtherLine = (int)((float)m_nLineHeight * *reinterpret_cast<Common::Constants::Value<float>*>(&GetClientConstants()->DamageOtherScale)->Get());
+#endif  // !MS2_GMS2
         nOtherLine2 = nOtherLine << 1;
     }
     while (pos != 0)
@@ -1520,7 +1540,11 @@ void UIDamageText::UpdateNormalsClearing(MS2Ptr<ASGameEntity> spRoot)
                             else if (spInfo->m_nType == 0)
                             {
                                 int nLines = nBehind - 1;
+#ifndef MS2_GMS2
                                 nLines = nLines < 0 ? 0 : nLines;
+#else   // MS2_GMS2
+                                nLines = 0 > nLines ? 0 : nLines;
+#endif  // !MS2_GMS2
                                 if (nLines > 0)
                                     kScreen.y -= (float)(nLines * (bMine ? nMyLine : nOtherLine));
                                 nStacked = 0;
@@ -1529,8 +1553,12 @@ void UIDamageText::UpdateNormalsClearing(MS2Ptr<ASGameEntity> spRoot)
                                 m_onNextAni.InvokeSelf(0, &clip, 1);
                             kScreen.y += FUN_141913b80(spInfo->m_kPos);
                             spClip->SetPositionFloat(kScreen.x, kScreen.y);
+#ifndef MS2_GMS2
                             float fDistanceScale = FUN_141914a90(spInfo->m_kPos);
                             float fScale = fDistanceScale * spInfo->m_fScale;
+#else   // MS2_GMS2
+                            float fScale = FUN_141914a90(spInfo->m_kPos) * spInfo->m_fScale;
+#endif  // !MS2_GMS2
                             static_cast<Unk_DtClip*>(spClip.operator->())->SetScaleFloat(fScale, fScale);
                         }
                         else
@@ -1573,7 +1601,12 @@ int UIDamageText::FUN_1419175c0(MS2Ptr<DamageInfo> spInfo, const NiPoint3& kPos,
             spInfo->m_spClip = spClip;
             Scaleform::GFx::Value ani = spClip->GetMember("m_ani");
             spInfo->m_spAni.AssignRaw(new ASMovieClip(Scaleform::GFx::Value(ani), m_28));
+#ifndef MS2_GMS2
             spInfo->m_fScale = static_cast<Unk_DtClip*>(spClip.operator->())->GetXScale();
+#else   // MS2_GMS2
+            float fScale = static_cast<Unk_DtClip*>(spClip.operator->())->GetXScale();
+            spInfo->m_fScale = fScale;
+#endif  // !MS2_GMS2
             NiPoint3 kWorld = kPos;
             if (bRecover != 0)
                 InsertDamageInfo(bAppend, &m_posOwnerFollowers, m_ownerFollowers, m_ownerFollowerCounter, spInfo, m_nMaxList);

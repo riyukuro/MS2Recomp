@@ -120,7 +120,7 @@ private:
     int m_184;                                  // +0x184 the sub tab to restore
     int m_188;                                  // +0x188 the quest to focus once the movie is loaded
     ATL::CAtlArray<CString> m_opened;           // +0x190 the quest movie names opened in the info panel
-    ATL::CAtlArray<int> m_pinned;               // +0x1b0 quests accepted while the dialog was open
+    ATL::CAtlArray<int /*GMS2 unsigned*/> m_pinned;               // +0x1b0 quests accepted while the dialog was open
     ATL::CAtlMap<int, int> m_1d0;               // +0x1d0 (only the ctor / dtor touch it)
     int m_filterA[4];                           // +0x218 "properLevel" check per tab
     int m_filterB[4];                           // +0x228 "progressOnly" check per tab

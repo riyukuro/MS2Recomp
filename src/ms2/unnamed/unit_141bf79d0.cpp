@@ -64,11 +64,20 @@ u64 FUN_141bf8180(void* p);
 // pair<iterator, bool> of the insert: the node at +0, the inserted flag at +8
 struct Unk_InsertPair { void* m_node; bool m_bInserted; };
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::map<int, std::pair<egf::EntityID, unsigned>, std::less<int>, std::allocator<std::pair<const int, std::pair<egf::EntityID, unsigned> > > >::_Try_emplace<const int&>
+// MS2_GMS2_LIB forceinline std::map<int, std::pair<egf::EntityID, unsigned>, std::less<int>, std::allocator<std::pair<const int, std::pair<egf::EntityID, unsigned> > > >::try_emplace<>/2:const
+#endif  // MS2_GMS2
+
 // @0x141bf79d0
 u64 FUN_141bf79d0(void* pMap, void* pKey)
 {
+#ifndef MS2_GMS2
     Unk_InsertPair keybuf;
     return (u64)FUN_141bf7dd0(FUN_141beef50(pMap, &keybuf, pKey)) + 8;
+#else   // MS2_GMS2
+    return (u64)&(*reinterpret_cast<std::map<int, std::pair<egf::EntityID, unsigned> >*>(pMap))[*static_cast<const int*>(pKey)];
+#endif  // !MS2_GMS2
 }
 
 // @0x141bf7a10

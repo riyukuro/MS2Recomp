@@ -488,7 +488,7 @@ void UIGameDictionaryDialog::SetDetailInfo(int nId, int nType, CStringW strName,
                         TSingleton<CReservedWordTable>::GetInstance()->ReplaceBoldWords(strContent);
                         strContent.Replace(L"#5c2b00", L"#a0a0a0");
                         detail.SetWStringMember("content", CStringW(strContent));
-                        detail.SetStringMember("iconPath", CStringA(pNpc->m_strPortrait));
+                        detail.SetStringMember("iconPath", CStringA(pNpc->m_strPortrait /*GMS2 m_basic.m_strPortrait*/));
                     }
                 }
                     break;
@@ -525,7 +525,7 @@ void UIGameDictionaryDialog::SetDetailInfo(int nId, int nType, CStringW strName,
                                     strMaps = strMaps + StringFormat<unsigned int>(L", $map:{0}$", nFieldId);
                             }
                         }
-                        if (pNpc->m_nClass == 4)
+                        if (pNpc->m_nClass /*GMS2 m_basic.m_nClass*/ == 4)
                         {
                             CMsTime time;
                             if (CFieldMetaTable::GetInstance()->FUN_1406fc620(entry.m_id, time) != 0)
@@ -544,7 +544,7 @@ void UIGameDictionaryDialog::SetDetailInfo(int nId, int nType, CStringW strName,
                         TSingleton<CReservedWordTable>::GetInstance()->ReplaceBoldWords(strContent);
                         strContent.Replace(L"#5c2b00", L"#a0a0a0");
                         detail.SetWStringMember("content", CStringW(strContent));
-                        detail.SetStringMember("iconPath", CStringA(pNpc->m_strPortrait));
+                        detail.SetStringMember("iconPath", CStringA(pNpc->m_strPortrait /*GMS2 m_basic.m_strPortrait*/));
                     }
                 }
                     break;

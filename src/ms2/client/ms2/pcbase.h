@@ -170,7 +170,18 @@ public:
 // efd: TypeCast 0x141680770/0x141680720, GetClassDesc 0x14167f940, ??_G 0x14167f670, ClassInfo 0x143ae32d0.
 class PCBase : public GameObject
 {
+#ifndef MS2_GMS2
     EE_DECLARE_CLASS1(PCBase, 0x06200013, GameObject);
+#else   // MS2_GMS2
+// As in gameobject.h: some class info initializers call the function of this parent class (a choice per unit).
+#ifdef MS2_GMS2_PCBASE_CLASSINFO_CALL
+#define SetupClassInfo __declspec(noinline) SetupClassInfo
+#endif
+    EE_BEGIN_DECLARE_CLASS(PCBase, 0x06200013);
+#undef SetupClassInfo
+        EE_INCLUDE_CLASS(GameObject);
+    EE_END_DECLARE_CLASS();
+#endif  // !MS2_GMS2
 
 public:
     PCBase();                                               // 0x14166a650

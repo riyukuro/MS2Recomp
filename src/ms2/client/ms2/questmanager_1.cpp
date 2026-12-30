@@ -325,6 +325,17 @@ void CQuest::PlayRewardSound()
 }
 MS2_REPLACE_METHOD(0x1416C7270, CQuest, PlayRewardSound, 152, 0x1390298C);
 
+
+#ifdef MS2_GMS2
+static __forceinline int HasAdditionalReward(int type, int subtype)
+{
+    for (size_t i = 0; i < 8; ++i) {
+        if (((class CGameRule*)(void*)(GetGameRule()))->GetQuestAdditionalRewardRate(type, subtype, (int)i) != 0)
+            return 1;
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x1416c7310
 void CQuest::ShowRewards(int reward)
 {
@@ -334,6 +345,7 @@ void CQuest::ShowRewards(int reward)
     int id = GetQuestId();
     int type = FUN_14074b050(m_data.operator->());
     int subtype = FUN_14074b070(m_data.operator->());
+#ifndef MS2_GMS2
     int eventBonus = 0;
     for (size_t i = 0; i < 8; ++i) {
         if (((class CGameRule*)(void*)(GetGameRule()))->GetQuestAdditionalRewardRate(type, subtype, (int)i) != 0) {
@@ -341,6 +353,9 @@ void CQuest::ShowRewards(int reward)
             break;
         }
     }
+#else   // MS2_GMS2
+    int eventBonus = HasAdditionalReward(type, subtype);
+#endif  // !MS2_GMS2
     UIRewardNotify* dialog = FindRewardNotify(0x4e5d);
     if (dialog) {
         int useBonus = 1;

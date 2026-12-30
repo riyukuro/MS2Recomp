@@ -281,11 +281,15 @@ Customize::EditItems::~EditItems()
 // @0x140ccafa0
 unsigned Customize::EditItems::GetItemId()
 {
+#ifndef MS2_GMS2
     if (m_spItem.get())
         return m_spItem->GetItemId();
     if (m_spData.get())
         return m_spData->GetItemId();
     return 0;
+#else   // MS2_GMS2
+    return m_spItem.get() ? m_spItem->GetItemId() : m_spData.get() ? m_spData->GetItemId() : 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140CCAFA0, Customize::EditItems, GetItemId, 114, 0x582343C9);
 
@@ -670,7 +674,7 @@ void Customize::CloneItems::Apply(MS2Ptr<CItem> spItem, Unk_InventoryEquipSlot e
     bool bNewTwoSlot = false;
     if ((spItem.get() ? true : false) && spItem->GetData()) {
         MS2Ptr<CItemData> spData(spItem->GetData());
-        bNewTwoSlot = spData->FUN_14053d2b0() || spData->FUN_14053d460();
+        bNewTwoSlot = spData->FUN_14053d2b0() || spData->FUN_14053d460 /*GMS2 IsTwoHandModel*/();
     }
     Unk_InventoryEquipSlot ePairSlot = Unk_InventoryEquipSlotNone /*GMS2 static_cast<Unk_InventoryEquipSlot>(0x14)*/;
     MS2Ptr<CItem> spPair(0);
@@ -689,9 +693,13 @@ void Customize::CloneItems::Apply(MS2Ptr<CItem> spItem, Unk_InventoryEquipSlot e
     if (spOld.get())
         aItems.Add(spOld);
     bool bOldTwoSlot = false;
+#ifndef MS2_GMS2
     MS2Ptr<CItemData> spOldData(spOld.get() ? static_cast<CItemData*>(spOld->GetData()) : 0);
+#else   // MS2_GMS2
+    MS2Ptr<CItemData> spOldData(spOld.get() ? spOld->GetData() : 0);
+#endif  // !MS2_GMS2
     if (spOldData.get() ? true : false) {
-        if (spOldData->FUN_14053d2b0() || spOldData->FUN_14053d460())
+        if (spOldData->FUN_14053d2b0() || spOldData->FUN_14053d460 /*GMS2 IsTwoHandModel*/())
             bOldTwoSlot = true;
     }
     if (!bOldTwoSlot && ePairSlot != 0 /*GMS2 0x14*/ && eOrigSlot != ePairSlot && m_mapSlots.Lookup(ePairSlot, spPair)) {
@@ -710,7 +718,7 @@ void Customize::CloneItems::Apply(MS2Ptr<CItem> spItem, Unk_InventoryEquipSlot e
         Unk_InventoryEquipSlot eOther = Unk_InventoryEquipSlotNone /*GMS2 static_cast<Unk_InventoryEquipSlot>(0x14)*/;
         if (spData->FUN_14053d2b0())
             eOther = static_cast<Unk_InventoryEquipSlot>(eOrigSlot == 9 ? 8 : 9);
-        else if (spData->FUN_14053d460())
+        else if (spData->FUN_14053d460 /*GMS2 IsTwoHandModel*/())
             eOther = static_cast<Unk_InventoryEquipSlot>(eOrigSlot == 4 ? 5 : 4);
         else if (!bEquip)
             bEquip = bNewTwoSlot;
@@ -720,9 +728,18 @@ void Customize::CloneItems::Apply(MS2Ptr<CItem> spItem, Unk_InventoryEquipSlot e
             if (bWorn) {
                 MS2Ptr<CItem> spOther(0);
                 if (m_mapSlots.Lookup(eOther, spOther)) {
+#ifndef MS2_GMS2
                     bEquip = spOther->GetItemUid() == spEquip->GetItem()->GetItemUid();
+#else   // MS2_GMS2
+                    const __int64 nWornUid = spEquip->GetItem()->GetItemUid();
+                    bEquip = spOther->GetItemUid() == nWornUid;
+#endif  // !MS2_GMS2
                 } else {
+#ifndef MS2_GMS2
                     CItemData* pData = static_cast<CItemData*>(spEquip->GetItemData());
+#else   // MS2_GMS2
+                    MS2Ptr<CItemData> pData(static_cast<CItemData*>(spEquip->GetItemData()));
+#endif  // !MS2_GMS2
                     if (pData)
                         bEquip = pData->FUN_14053d460 /*GMS2 IsTwoHandModel*/() || pData->FUN_14053d2b0();
                 }
@@ -731,8 +748,16 @@ void Customize::CloneItems::Apply(MS2Ptr<CItem> spItem, Unk_InventoryEquipSlot e
             }
         } else {
             MS2Ptr<CEquipItem> spEquip = pPc->GetEquipByUid(spCur->GetItemUid());
+#ifndef MS2_GMS2
             if ((spEquip.get() ? true : false) && spEquip->FUN_1411dc820() == spCur->GetItemId())
                 bEquip = false;
+#else   // MS2_GMS2
+            if (spEquip.get() ? true : false) {
+                const int nWornId = spEquip->FUN_1411dc820();
+                if (nWornId == spCur->GetItemId())
+                    bEquip = false;
+            }
+#endif  // !MS2_GMS2
         }
         if (bEquip) {
             MS2Ptr<CItem> spClone = FUN_140cd4650(spCur);
@@ -1609,10 +1634,18 @@ void Customize::Equipment::ResetCapPosition(MS2Ptr<CItem> spItem)
     MS2Ptr<CEquipItem> spCap = reinterpret_cast<CEquipment*>(pPc->GetEquipment())->FUN_1411e1860(6, 6, 0);
     if (spCap == 0)
         return;
+#ifndef MS2_GMS2
     CItemData* pData = static_cast<CItemData*>(spCap->GetItemData());
+#else   // MS2_GMS2
+    MS2Ptr<CItemData> pData(static_cast<CItemData*>(spCap->GetItemData()));
+#endif  // !MS2_GMS2
     if (pData == 0)
         return;
+#ifndef MS2_GMS2
     if (!pData->FUN_14053ec70()->IsCapAttach())
+#else   // MS2_GMS2
+    if (pData->FUN_14053ec70()->attach != 1)
+#endif  // !MS2_GMS2
         return;
     CCapExtraData* pExtra = static_cast<CCapExtraData*>(static_cast<CPtred*>(spCap->GetItem()->GetProxy()));
     if (pExtra == 0)
@@ -1672,9 +1705,13 @@ __int64 Customize::GetEditItemUid()
     if (m_spEquipment == 0)
         return 0;
     MS2Ptr<EditItems> spEdit = m_spEquipment->GetEditItems();
+#ifndef MS2_GMS2
     if (spEdit == 0)
         return 0;
     return spEdit->GetItemUid();
+#else   // MS2_GMS2
+    return spEdit == 0 ? 0 : spEdit->GetItemUid();
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140CD1980, Customize, GetEditItemUid, 167, 0x316B7350);
 

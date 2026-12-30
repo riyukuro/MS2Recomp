@@ -29,7 +29,7 @@ public:
 #ifndef MS2_GMS2
     CPtred(const CPtred&) : m_nRef(0), m_pad_10(0) {}
 #else   // MS2_GMS2
-    CPtred(const CPtred&) { *(__int64*)&m_nRef = 0; m_pad_10 = 0; }   // 8 bytes from the shared zero register
+    CPtred(const CPtred&) { memset(this, 0, sizeof(CPtred)); }   // the whole object, as the default constructor does
 #endif  // !MS2_GMS2
     // Assigning a value keeps this object's own reference bookkeeping (the implicit operator= copied the count).
     // @0x1404efd80
@@ -74,7 +74,7 @@ MS2_CHECK_OFFSET(CPtred, m_nRef, 0x08);
 #ifdef MS2_GMS2
 // GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
 #ifndef MS2_GMS2_SKIP_CPtred__ctor
-inline CPtred::CPtred() { memset(&m_nRef, 0, 0x10); }   // one 16 byte block, not two members
+inline CPtred::CPtred() { memset(this, 0, sizeof(CPtred)); }   // the whole object, the table pointer with it
 #endif
 #ifndef MS2_GMS2_SKIP_CPtred__dtor
 inline CPtred::~CPtred() {}

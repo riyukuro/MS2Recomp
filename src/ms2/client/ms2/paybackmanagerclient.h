@@ -23,11 +23,11 @@ public:
     void OnPaybackPacket(CInPacket& packet);                          // 0x140a8afb0 the 0x12d packet: 0 level / merat, 1 the product list
     void GetMenuButton(CStringW& strButton, bool& bShow);           // 0x140a8b240 the payback button of the merat market
     void TogglePaybackDialog();                                           // 0x140a8b290 click on that button: open / toggle the dialog
-
-#ifdef MS2_GMS2
-    __declspec(noinline)
-#endif  // MS2_GMS2
+#ifndef MS2_GMS2
     int FUN_140a8b320() const { return m_nLevel; }                  // 0x140a8b320
+#else   // MS2_GMS2
+    int FUN_140a8b320() const;
+#endif  // !MS2_GMS2
     unsigned GetMerat() const;             // 0x140a8b340
     MS2Ptr<CMeratMarketProduct> GetFirstSellingProduct() const;              // 0x140a8b360 the first product that is on sale
     void FUN_140a8b490(MS2Ptr<TMarketBillDataParam> spParam);       // 0x140a8b490 text of the bottom line of the bill

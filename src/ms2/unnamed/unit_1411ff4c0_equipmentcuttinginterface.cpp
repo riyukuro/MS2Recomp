@@ -81,7 +81,7 @@ void CPriortyCutting::vfunc_2()
 {
     ATL::CAtlList<MS2Ptr<CEquipItem> > equipped(10);
     ((class CEquipment*)(m_pTarget))->FUN_1411e2e40(equipped);
-    unsigned nGender = ((class PC*)(class MyPC*)(((class MyPC *)((class CEquipment*)(m_pTarget))->GetPC())))->GetGender();
+    unsigned /*GMS2 int*/ nGender = ((class PC*)(class MyPC*)(((class MyPC *)((class CEquipment*)(m_pTarget))->GetPC())))->GetGender();
     POSITION pos = equipped.GetHeadPosition();
     while (pos != 0) {
         MS2Ptr<CEquipItem> equip(equipped.GetNext(pos));
@@ -98,11 +98,14 @@ void CPriortyCutting::vfunc_2()
             ((class CEquipment*)(m_pTarget))->FUN_1411e8d20(strName);
         }
 #else   // MS2_GMS2
-        CItemData* pData = reinterpret_cast<CItemData*>(equip.get()->GetItemData());
-        const ATL::CAtlList<CString>& names = nGender == 0 ? pData->cutting.names : pData->cutting.femaleNames;
-        POSITION posName = names.GetHeadPosition();
+        const ATL::CAtlList<CString>* pNames;
+        if (nGender == 0)
+            pNames = &reinterpret_cast<CItemData*>(equip.get()->GetItemData())->cutting.names;
+        else
+            pNames = &reinterpret_cast<CItemData*>(equip.get()->GetItemData())->cutting.femaleNames;
+        POSITION posName = pNames->GetHeadPosition();
         while (posName != 0)
-            ((class CEquipment*)(m_pTarget))->FUN_1411e8d20(names.GetNext(posName));
+            ((class CEquipment*)(m_pTarget))->FUN_1411e8d20(pNames->GetNext(posName));
 #endif  // !MS2_GMS2
     }
 }

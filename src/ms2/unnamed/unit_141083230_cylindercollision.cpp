@@ -28,7 +28,11 @@ public:
 
     float GetTopZ() const { return m_center.z + m_height; }                 // 0x141083470
     float GetBottomZ() const { return m_center.z - m_ptSize.z; }                // 0x1410834a0
+#ifndef MS2_GMS2
     void BuildLines(NiMesh* pkMesh, Vector3* pkPoints, unsigned int uiCount);   // 0x141084740
+#else   // MS2_GMS2
+    __declspec(noinline) void BuildLines(NiMesh* pkMesh, Vector3* pkPoints, int uiCount);   // 0x141084740
+#endif  // !MS2_GMS2
     void RenderBottomMesh();
 
     NiMeshPtr m_spTopMesh;                                                  // +0x78
@@ -164,7 +168,7 @@ void CCylinderCollision::vfunc_1()
 
 // Uploads the points as the position stream and a constant-colour stream (the shape colour), then refreshes the mesh.
 // @0x141084740
-void CCylinderCollision::BuildLines(NiMesh* pkMesh, Vector3* pkPoints, unsigned int uiCount)
+void CCylinderCollision::BuildLines(NiMesh* pkMesh, Vector3* pkPoints, unsigned /*GMS2 */ int uiCount)
 {
     pkMesh->RemoveAllStreamRefs();
     pkMesh->AddStream(NiCommonSemantics::POSITION(), 0, NiDataStreamElement::F_FLOAT32_3, uiCount,

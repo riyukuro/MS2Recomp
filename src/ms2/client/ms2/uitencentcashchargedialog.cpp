@@ -151,12 +151,12 @@ void UITencentCashChargeDialog::OnLoadComplete()
     }
     vfunc_43();
     GetChildInto<ASUIComponent>("m_renderTarget", m_spTarget);
-    int nId = vfunc_88();
 #ifndef MS2_GMS2
+    int nId = vfunc_88();
     TSingleton<CWebBrowserService>::GetInstance()->OpenBrowser(m_nBrowserId, *reinterpret_cast<Common::Constants::Value<CString>*>(&((class Unk_CashConsts*)GetClientConstants())->m_strUrl)->Get(), "", nId);
 #else   // MS2_GMS2
     const CString& strUrl = *reinterpret_cast<Common::Constants::Value<CString>*>(&((class Unk_CashConsts*)GetClientConstants())->m_strUrl)->Get();
-    TSingleton<CWebBrowserService>::GetInstance()->OpenBrowser(m_nBrowserId, strUrl, "", nId);
+    TSingleton<CWebBrowserService>::GetInstance()->OpenBrowser(m_nBrowserId, strUrl, "", vfunc_88());
 #endif  // !MS2_GMS2
     vfunc_87(&m_size);
     TSingleton<CWebBrowserService>::GetInstance()->ResizeBrowser(m_nBrowserId, m_size.cx, m_size.cy);

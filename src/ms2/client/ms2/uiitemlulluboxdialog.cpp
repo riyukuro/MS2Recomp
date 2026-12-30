@@ -44,6 +44,26 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include "uiitemlulluboxdialog.h"
 static CString s_strItemSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};   // @0x1400db7c0
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cmypckeyinputcontroller.h"
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+static CString s_strStunTag2("stun");
+static CString s_strSortTypeName3[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag3("skill");
+static CString s_strStunTag3("stun");
+static UICommon::CMyPCKeyInputController s_keyInputControl2;
+static UICommon::CMyPCKeyInputController s_keyInputControl3;
+static CString s_strMarketSortName[8] = { "None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd" };
+static CString s_strSortTypeName4[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag4("skill");
+static CString s_strStunTag4("stun");
+#endif  // MS2_GMS2
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/asobj.h"
@@ -56,6 +76,10 @@ static CString s_strItemSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "
 #include "ms2/placeholder/citemdata.h"
 #include "inventory.h"
 #include "iteminfoslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/itemslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2format.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
@@ -97,7 +121,7 @@ class UIItemPetBoxDialog { public: MS2Ptr<ASCheckBox> BindCheckBox(const CString
 class UIItemPetBoxDialog
 {
 public:
-    __forceinline MS2Ptr<ASCheckBox> BindCheckBox(const CString& strName, MS2Ptr<ASCheckBox>& out)
+    MS2Ptr<ASCheckBox> BindCheckBox(const CString& strName, MS2Ptr<ASCheckBox>& out)
     {
         out = reinterpret_cast<UISwfEntity*>(this)->template GetChild<ASCheckBox>(strName);
         return out;
@@ -186,7 +210,7 @@ void UIItemLulluBoxDialog::vfunc_67()
 // @0x140e9adf0
 void UIItemLulluBoxDialog::OnLoadComplete()
 {
-    UIDialog::OnLoadComplete();
+    UIDialog::OnLoadComplete(); /*GMS2 {*/
     MS2Ptr<CItemData> data = FUN_14053f870(m_boxItemId);
     if (data == 0) {
         vfunc_67();
@@ -223,7 +247,7 @@ void UIItemLulluBoxDialog::OnLoadComplete()
     if (m_simple)
         InitSimpleBox();
     else
-        UpdateAutoPay();
+        UpdateAutoPay(); /*GMS2 }*/
 }
 
 // @0x140e9b670
@@ -494,12 +518,12 @@ bool UIItemLulluBoxDialog::FUN_140e9d2b0()
     MS2Ptr<CItemData> data = FUN_14053f870(m_boxItemId);
     if (data == 0)
         return false;
-    std::vector<int> ids = LULLUBOX_ATTR(data)->GetIntArray(L"unCommonBoxId", std::vector<int>());
+    std::vector<int /*GMS2 unsigned*/> ids = LULLUBOX_ATTR(data)->GetIntArray(L"unCommonBoxId", std::vector<int /*GMS2 unsigned*/>());
     std::vector<ItemDropResult> drops;
     for (size_t i = 0; i < ids.size(); ++i)
         TSingleton<ItemDropTable>::GetInstance()->GetBoxItems(ids[i], drops);
     if (data->function.name == L"OpenItemBoxLulluSimple") {
-        std::vector<int> common = LULLUBOX_ATTR(data)->GetIntArray(L"commonBoxId", std::vector<int>());
+        std::vector<int /*GMS2 unsigned*/> common = LULLUBOX_ATTR(data)->GetIntArray(L"commonBoxId", std::vector<int /*GMS2 unsigned*/>());
         for (size_t i = 0; i < common.size(); ++i)
             TSingleton<ItemDropTable>::GetInstance()->GetBoxItems(common[i], drops);
     }
@@ -696,12 +720,12 @@ void UIItemLulluBoxDialog::FUN_140e9ece0()
                 int lack = need - have;
                 int total = price * lack;
                 CStringW msg = FUN_14028dfa0(CStringW(L"s_lullu_key_not_enough_box"), FUN_140763e10(total), keyItem, boxItem);
-                TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectAndValueWords(msg);
+                TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectAndValueWords(msg); /*GMS2 {*/
                 MS2Ptr<CMsgBoxData> box = FUN_140d73f20(msg, 1);
                 if (box.get()) {
                     box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemLulluBoxDialog::FUN_140e9c2a0));
                     FUN_140d73c60(box);
-                }
+                } /*GMS2 }*/
             } else
                 FUN_140e9f870(L"box", boxItem);
         }
@@ -768,12 +792,12 @@ void UIItemLulluBoxDialog::FUN_140e9f870(const CStringW& kind, unsigned itemId)
     CStringW popup = LULLUBOX_ATTR(data)->FUN_14042cad0(L"meratMarketPopup", L"");
     if (popup == kind) {
         CStringW msg = FUN_14028dfa0(CStringW(L"s_lullu_key_not_enough_item_shop_link"), itemId);
-        TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectAndValueWords(msg);
+        TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectAndValueWords(msg); /*GMS2 {*/
         MS2Ptr<CMsgBoxData> box = FUN_140d73f20(msg, 1);
         if (box.get()) {
             box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemLulluBoxDialog::FUN_140e9c260));
             FUN_140d73c60(box);
-        }
+        } /*GMS2 }*/
     } else {
         CStringW msg = FUN_14028dfa0(CStringW(L"s_lullu_key_not_enough_item"), itemId);
         TSingleton<CReservedWordTable>::GetInstance()->ReplaceObjectAndValueWords(msg);

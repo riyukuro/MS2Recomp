@@ -150,7 +150,7 @@ public:
 
     Scaleform::String ConfigName;                           // +0x10
     ProviderType Provider;                                  // +0x18
-    Scaleform::ArrayLH<Scaleform::String> FontLibFiles;     // +0x20
+    Scaleform::ArrayLH /*GMS2 Array*/<Scaleform::String> FontLibFiles;     // +0x20
     Scaleform::Ptr<Scaleform::GFx::FontMap> pFontMap;       // +0x38
     Scaleform::Ptr<FontTranslator> pTranslation;            // +0x40
 

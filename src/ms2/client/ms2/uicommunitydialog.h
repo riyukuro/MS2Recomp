@@ -49,9 +49,11 @@ public:
     virtual void vfunc_buddy_8(__int64 nId);                    //  8 0x1418d5950
     virtual void vfunc_buddy_9(__int64 nId);                    //  9 0x1418d59c0
     virtual void vfunc_buddy_11(__int64 nId);                   // 11 0x1418d5ae0
+#ifndef MS2_GMS2
     virtual void vfunc_buddy_12(__int64 nId);                   // 12 0x1418d5c60
     virtual void vfunc_buddy_13(__int64 nId);                   // 13 0x1418d5cf0
     virtual void vfunc_buddy_14();                              // 14 0x1418d5e50
+#endif  // !MS2_GMS2
     // UIEntityEventListener (+0x188)
     virtual void vfunc_3(MS2Ptr<CProxyGameObject> spActor);     // 3 0x1418d5e90 an actor entered
     virtual void vfunc_4(MS2Ptr<CProxyGameObject> spActor);     // 4 0x1418d6060 an actor left

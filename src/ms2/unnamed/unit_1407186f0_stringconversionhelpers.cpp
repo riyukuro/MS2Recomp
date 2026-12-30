@@ -143,14 +143,14 @@ std::vector<unsigned int> ParseUIntList(const CString& s) {
 // The exe parses into a std::vector<unsigned int> and returns it through the move ctor the linker folded with
 // vector<int>'s (0x14071a240); astooltip declares it as returning std::vector<int>.
 // @0x140719090
-std::vector<int> FUN_140719090(const CStringW& s) {
+std::vector<int /*GMS2 unsigned*/> FUN_140719090(const CStringW& s) {
 #ifndef MS2_GMS2
     std::vector<unsigned int> v;
     FUN_1402929a0(s, reinterpret_cast<std::vector<int>&>(v), L",");
     return reinterpret_cast<std::vector<int>&&>(v);
 #else   // MS2_GMS2
-    std::vector<int> v;
-    FUN_1402929a0(s, v, L",");
+    std::vector<unsigned int> v;
+    FUN_1402929a0(s, reinterpret_cast<std::vector<int>&>(v), L",");
     return v;
 #endif  // !MS2_GMS2
 }
@@ -166,7 +166,7 @@ CString FUN_140719210(long v) { CString s; s.Format("%ld", v); return s; }
 #ifndef MS2_GMS2
 CString FUN_140719290(bool v) { const char* t; if (v) t = "True"; else t = "False"; return CString(t); }
 #else   // MS2_GMS2
-CString FUN_140719290(bool v) { const char* t = "False"; if (v) t = "True"; return CString(t); }
+CString FUN_140719290(bool v) { return CString(v ? "True" : "False"); }
 #endif  // !MS2_GMS2
 // @0x140719300
 CString FUN_140719300(float v) { CString s; s.Format("%f", (double)v); return s; }
@@ -189,7 +189,11 @@ CStringW FUN_140719630(int v) { CStringW s; s.Format(L"%d", v); return s; }
 // @0x1407196b0
 CStringW FUN_1407196b0(long v) { CStringW s; s.Format(L"%ld", v); return s; }
 // @0x140719730
+#ifndef MS2_GMS2
 CStringW FUN_140719730(bool v) { const wchar_t* t; if (v) t = L"True"; else t = L"False"; return CStringW(t); }
+#else   // MS2_GMS2
+CStringW FUN_140719730(bool v) { return CStringW(v ? L"True" : L"False"); }
+#endif  // !MS2_GMS2
 // @0x1407197a0
 CStringW FUN_1407197a0(float v) { CStringW s; s.Format(L"%f", (double)v); return s; }
 // @0x140719830

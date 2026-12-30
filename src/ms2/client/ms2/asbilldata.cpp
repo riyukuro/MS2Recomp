@@ -41,6 +41,10 @@ static CStringA s_strSortValue = "sortValue";
 // @0x1400c0390
 static CStringA s_strTabIndex = "tabIndex";
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
+
 // ---- exe functions called here ----
 
 CString FUN_1407194b0(__int64 n);                               // a number as text (unit_1407186f0)
@@ -146,7 +150,7 @@ void ASBillData::SetIconFromItem(MS2Ptr<CItemData> spItem, int nRank)
 #ifndef MS2_GMS2
     icon.SetStringMember("iconPath", spItem->GetIconPath());
 #else   // MS2_GMS2
-    icon.SetStringMember("iconPath", spItem->GetIconPath(0));
+    icon.SetStringMember("iconPath", spItem->property.slotIcon);
 #endif  // !MS2_GMS2
     icon.FUN_1409adc90("itemGrade", nRank);
     SetIconData(icon.GetValue());
@@ -296,12 +300,14 @@ int ASBillData::vfunc_8()
 }
 MS2_REPLACE_METHOD(0x1409ABF70, ASBillData, vfunc_8, 14, 0xAA28048B);
 
+#ifndef MS2_GMS2
 // @0x1409abf90
 __int64 ASBillData::vfunc_9()
 {
     return 0;
 }
 MS2_REPLACE_METHOD(0x1409ABF90, ASBillData, vfunc_9, 8, 0x7F371472);
+#endif  // !MS2_GMS2
 
 // The item ids of the bill rows (rows without an item are skipped).
 // @0x1409abfa0
@@ -524,6 +530,7 @@ __int64 ASMeratMarketBuyBillData::vfunc_7()
 }
 MS2_REPLACE_METHOD(0x1409ACDC0, ASMeratMarketBuyBillData, vfunc_7, 251, 0x7F30790C);
 
+#ifndef MS2_GMS2
 // @0x1409aced0
 __int64 ASMeratMarketBuyBillData::vfunc_9()
 {
@@ -536,6 +543,7 @@ __int64 ASMeratMarketBuyBillData::vfunc_9()
     return FUN_1409adb70("randomPaybackPrice", this);
 }
 MS2_REPLACE_METHOD(0x1409ACED0, ASMeratMarketBuyBillData, vfunc_9, 251, 0x99716318);
+#endif  // !MS2_GMS2
 
 // The option drop down of a premium product: the product itself, then its sub products in their option order.
 // @0x1409acfe0
@@ -620,10 +628,14 @@ void ASBillData::AddOptionRow(ASArray& arr, int nCurrency, CDBPremiumProduct* pS
     FUN_1409ad850(row, strSalePrice, nSalePrice);
     FUN_1409ad8e0(row, strPrice, nPrice);
     SetStarPoint(row, strPoint, nPoint);
+#ifndef MS2_GMS2
     unsigned nMarketSN = 0;
     if (nBaseId != pSub->m_nId)
         nMarketSN = pSub->m_nId;
     SetMarketSN(row, nMarketSN);
+#else   // MS2_GMS2
+    SetMarketSN(row, nBaseId == pSub->m_nId ? 0 : pSub->m_nId);
+#endif  // !MS2_GMS2
     arr.PushValue(row.GetValue());
 }
 MS2_REPLACE_METHOD(0x1409AD420, ASBillData, AddOptionRow, 903, 0xADC38BEA);

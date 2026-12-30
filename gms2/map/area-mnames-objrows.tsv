@@ -1,0 +1,3 @@
+#gms_va	unit	symbol	how	size
+1401d5a90	commonfiles/additionaldata_gms2.cpp	??_GAdditionalLevelData@@UEAAPEAXI@Z	table	352
+14073d180	guess/ms2renderer.cpp	?SetMaxFogValue@NiDX9Renderer@@UEAAXM@Z	fix: the renderer of the game inherits it	62

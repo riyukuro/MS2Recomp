@@ -4,10 +4,14 @@
 #include <atlcoll.h>
 #include <NiNode.h>
 
+#ifndef MS2_NODEQUEUE_INLINE
+#define MS2_NODEQUEUE_INLINE    // __forceinline where the compiler would call the functions
+#endif
+
 class Unk_NodeQueue
 {
 public:
-    Unk_NodeQueue(NiAVObject* pkRoot) { SetRoot(pkRoot); }
+    MS2_NODEQUEUE_INLINE Unk_NodeQueue(NiAVObject* pkRoot) { SetRoot(pkRoot); }
     ~Unk_NodeQueue() {}
 
     void SetRoot(NiAVObject* pkRoot)
@@ -16,7 +20,7 @@ public:
         m_list.AddTail(pkRoot);
     }
 
-    void AddChildren(NiNode* pkNode)
+    MS2_NODEQUEUE_INLINE void AddChildren(NiNode* pkNode)
     {
         int nCount = pkNode->GetArrayCount();
         for (int i = 0; i < nCount; i++)
@@ -27,7 +31,7 @@ public:
         }
     }
 
-    NiAVObject* Next(bool bAddChildren)
+    MS2_NODEQUEUE_INLINE NiAVObject* Next(bool bAddChildren)
     {
         if (m_list.IsEmpty())
             return NULL;

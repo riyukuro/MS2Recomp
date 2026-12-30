@@ -157,6 +157,17 @@ BOOL CTableCrypter::Decrypt(BYTE* pBuffer, UINT nSize, unsigned* /*pKey*/)
     return TRUE;
 }
 
+#ifdef MS2_GMS2
+// Exchanges two plain values through a byte copy of the left one.
+template <class T> static inline void SwapValues(T& left, T& right)
+{
+    char aHeld[sizeof(T)];
+    memcpy(aHeld, &left, sizeof(T));
+    memcpy(&left, &right, sizeof(T));
+    memcpy(&right, aHeld, sizeof(T));
+}
+#endif  // MS2_GMS2
+
 // ---- CRearrangeCrypter: swap the two halves of the buffer (an odd size leaves the last byte alone) ----
 
 // @0x1401cd8b0
@@ -177,17 +188,29 @@ void CRearrangeCrypter::Init()
 // @0x1401cd920
 void CRearrangeCrypter::Encrypt(BYTE* pBuffer, UINT nSize, unsigned* /*pKey*/)
 {
+#ifndef MS2_GMS2
     UINT nHalf = nSize / 2;
     for (UINT i = 0; i < nHalf; ++i)
         SwapBytes(&pBuffer[i], &pBuffer[nHalf + i]);
+#else   // MS2_GMS2
+    UINT nHalf = nSize / 2;
+    for (UINT i = 0; i < nHalf; ++i)
+        SwapValues(pBuffer[i], pBuffer[i + nHalf]);
+#endif  // !MS2_GMS2
 }
 
 // @0x1401cd9b0
 BOOL CRearrangeCrypter::Decrypt(BYTE* pBuffer, UINT nSize, unsigned* /*pKey*/)
 {
+#ifndef MS2_GMS2
     UINT nHalf = nSize / 2;
     for (UINT i = 0; i < nHalf; ++i)
         SwapBytes(&pBuffer[i], &pBuffer[nHalf + i]);
+#else   // MS2_GMS2
+    UINT nHalf = nSize / 2;
+    for (UINT i = 0; i < nHalf; ++i)
+        SwapValues(pBuffer[i], pBuffer[i + nHalf]);
+#endif  // !MS2_GMS2
     return TRUE;
 }
 
@@ -202,7 +225,11 @@ void ShuffleValues(ATL::CAtlArray<int>* pValues, Unk_Random* pRandom)
     {
         int j = pRandom->FUN_1407684c0() % (i + 1);
         if (i != j)
+#ifndef MS2_GMS2
             SwapInts(&(*pValues)[i], &(*pValues)[j]);
+#else   // MS2_GMS2
+            SwapValues((*pValues)[i], (*pValues)[j]);
+#endif  // !MS2_GMS2
     }
 }
 

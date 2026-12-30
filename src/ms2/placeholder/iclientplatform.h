@@ -50,7 +50,11 @@ public:
     virtual void vfunc_25(void* a1) MS2_ICLIENTPLATFORM_PURE;
     virtual void vfunc_26(void* a1) MS2_ICLIENTPLATFORM_PURE;
     virtual int vfunc_27() MS2_ICLIENTPLATFORM_PURE;
+#ifndef MS2_GMS2
     virtual void* vfunc_28() MS2_ICLIENTPLATFORM_PURE;
+#else   // MS2_GMS2
+    virtual void vfunc_28() MS2_ICLIENTPLATFORM_PURE;
+#endif  // !MS2_GMS2
     virtual void vfunc_29() MS2_ICLIENTPLATFORM_PURE;
     virtual void vfunc_30() MS2_ICLIENTPLATFORM_PURE;
     virtual void vfunc_31(CStringA a1, int a2, int a3) MS2_ICLIENTPLATFORM_PURE;
@@ -81,7 +85,7 @@ public:
 #ifdef MS2_GMS2
     virtual void OnDungeonStart() MS2_ICLIENTPLATFORM_PURE;                          // 0x1b8: a dungeon stage starts
     virtual void OnDungeonEnd() MS2_ICLIENTPLATFORM_PURE;                            // 0x1c0: the stage is dropped
-    virtual void vfunc_gms57() MS2_ICLIENTPLATFORM_PURE;                             // one more slot; its place among the three is a guess
+    virtual void OnShowDungeonVoiceUi(bool bShow) MS2_ICLIENTPLATFORM_PURE;          // 0x1c8: the third dungeon voice chat command
 #endif  // MS2_GMS2
     virtual void vfunc_55(float a1) MS2_ICLIENTPLATFORM_PURE;
     virtual void vfunc_56(int a1) MS2_ICLIENTPLATFORM_PURE;
@@ -104,7 +108,7 @@ public:
     virtual void vfunc_73(int a1) MS2_ICLIENTPLATFORM_PURE;
 
 #ifdef MS2_GMS2
-    virtual ~IClientPlatform() {}                                                    // 0x268: in the KMS client the destructor is the last slot
+    virtual ~IClientPlatform() = default;                                                    // 0x268: in the KMS client the destructor is the last slot
 #endif  // MS2_GMS2
     virtual int vfunc_74() MS2_ICLIENTPLATFORM_PURE;
     virtual CStringA vfunc_75() MS2_ICLIENTPLATFORM_PURE;

@@ -300,7 +300,48 @@ void UIUpperHpBar::vfunc_43(){MS2Ptr<ASGameEntity> root(dynamic_cast<ASGameEntit
 MS2_REPLACE_METHOD(0x141B4C260, UIUpperHpBar, vfunc_43, 187, 0x941B81CC);
 
 // @0x141b4c330
+#ifndef MS2_GMS2
 void UIUpperHpBar::vfunc_15(){UISwfEntity::vfunc_15();if(m_30==0)return;{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<int /*GMS2 unsigned int*/>(i)];entity.UpdateHp();}}}
+#else   // MS2_GMS2
+// The body of UpdateHp again: the image expands it at this one call.
+__forceinline void UpperHpBarEntity::UpdateHpHere()
+{
+    if (m_clip == 0)
+        return;
+    if (m_id == 0)
+        return;
+    if (!GetVisible())
+        return;
+    PCBase* actor = efd::DynamicCast<PCBase, GameObject>(static_cast<GameObject*>(WorldService::GetInstance()->FindObjectById(m_id)));
+    if (actor == 0)
+    {
+        m_id = 0;
+        m_hp = 0;
+        return;
+    }
+    MS2Ptr<ASEffectManager> obj;
+    if (m_buffs.Lookup(m_id, obj))
+        ((class ASEffectManager*)(class ASDisplayObject*)(obj.operator->()))->Update();
+    __int64 cur = 0;
+    __int64 max = 0;
+    CStringW hp;
+    CStringW shield;
+    int stage = 0;
+    bool normal = (m_kind == 0);
+    GetHpBarValues(actor, normal, &stage, &cur, &max, &hp, &shield);
+    if (m_hp == cur)
+    {
+        CNpc* npc = efd::DynamicCast<CNpc, PCBase>(reinterpret_cast<PCBase*>(actor));
+        if (npc != 0 && cur > 0 && npc->IsClass4Or6() != 0 && npc->vfunc_65() != 0)
+            m_clip.operator->()->SetBoolMember("m_delayHide", true);
+        return;
+    }
+    m_clip.operator->()->Invoke("update", cur, hp, stage, shield);
+    m_hp = cur;
+}
+
+void UIUpperHpBar::vfunc_15(){UISwfEntity::vfunc_15();if(m_30==0)return;{UpperHpBarEntity* entities=m_entities;for(unsigned int i=0;i<4;++i){UpperHpBarEntity& entity=entities[static_cast<unsigned int>(i)];entity.UpdateHpHere();}}}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141B4C330, UIUpperHpBar, vfunc_15, 133, 0x4E60939D);
 
 // @0x141b4c3c0

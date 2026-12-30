@@ -70,6 +70,7 @@ UITalkCinematic* FindTalkCinematic(int nId);
 
 #ifdef MS2_GMS2
 #include "ms2/client/ms2/uiservice.h"
+#include "ms2/placeholder/unk_1402a9d70.h"
 #endif  // MS2_GMS2
 
 void FUN_1422bce00(Scaleform::GFx::Value* pValue, unsigned __int64 n);   // GallerySet: 64-bit value
@@ -83,6 +84,15 @@ extern unsigned DAT_143af62d8;                                  // client area h
 int FUN_1409e1b80(ASTooltip* pTip, int nSkillId, int n);
 
 static bool s_bValid;                                           // 0x143af3588 the tables were read
+
+#ifdef MS2_GMS2
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag2("stun");
+static Unk_1402a9d70 s_unk1402a9d70_3(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 
 // the exe's is a member of the dialog's script (this, hidden return slot in rdx); a free function put the slot in rcx
 struct Unk_JcInvokeSkill { Scaleform::GFx::Value FUN_1419dc5e0(const char* szMethod, unsigned __int64 n, ASObj& obj); };

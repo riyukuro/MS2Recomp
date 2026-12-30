@@ -6,6 +6,12 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\pvpmanager.cpp"    // assumed
 #include "ms2/placeholder/ms2stdafx.h"
 
+#ifdef MS2_GMS2
+#include <map>
+struct Unk_PvpEntryItem;
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_PvpEntryItem*, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_PvpEntryItem*> >, false> >::~_Tree
+#endif  // MS2_GMS2
+
 #include "pvpmanager.h"
 
 #include "ms2/placeholder/coutpacket.h"
@@ -117,10 +123,18 @@ void CPVPManager::SendCancelRequest()
         }
         COutPacket packet(static_cast<int>(SendOp::Pvp), 0);
         packet.WriteUInt8(0xb);
+#ifndef MS2_GMS2
         FUN_140710590(packet);
     }
     }
 }
+#else   // MS2_GMS2
+        FUN_140710590(packet);
+        return;
+    }
+    }
+}
+#endif  // !MS2_GMS2
 
 // @0x141281610
 Unk_PvpTimerBlock::~Unk_PvpTimerBlock()

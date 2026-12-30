@@ -47,7 +47,7 @@ public:
     int FUN_140c877e0(int nItemId, int nRarity, int nCount); // BOOL
     int GetItemCount(int nItemId, int nRarity);            // owned count of an item id (usable ones)
     int GetStackRoom(int nItemId);                         // room left in the stacks of an item id
-    unsigned FindEmptySlot();                               // first free slot (-1: none)
+    unsigned /*GMS2 int*/ FindEmptySlot();                               // first free slot (-1: none)
     int FindSlotForItem(ItemPtr spItem, int nNeed);           // slot a stack of the item can go to
     void GetAllItems(ATL::CAtlArray<ItemPtr>& result);    // all items
     bool /*GMS2 int*/ UseItemById(int nItemId);                        // use the usable item of that id

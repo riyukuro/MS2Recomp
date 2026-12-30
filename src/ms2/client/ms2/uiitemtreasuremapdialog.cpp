@@ -334,7 +334,9 @@ void UIItemTreasureMapDialog::StartAppraise()
         return;
     }
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     {
+#endif  // !MS2_GMS2
         CStringW strArg;
         if (m_bFree != 0)
             strArg = L"free";
@@ -346,7 +348,9 @@ void UIItemTreasureMapDialog::StartAppraise()
         SetChildVisible((*m_board).FUN_1422bb890(), "m_desc1", 0);
         SetChildVisible((*m_board).FUN_1422bb890(), "m_desc2", 0);
         SetChildEnabled((*m_board).FUN_1422bb890(), "m_submit", 0);
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
 }
 
 // Back to the select page.

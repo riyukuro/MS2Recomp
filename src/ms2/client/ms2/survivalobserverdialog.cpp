@@ -35,9 +35,16 @@ struct SurvivalObserverConstants
     Common::Constants::Value<int> m_nFinishObserverTime;    // ms until a watcher leaves a finished game
     int GetFinishObserverTime()
     {
+#ifndef MS2_GMS2
         if (!m_nFinishObserverTime.m_defined)
             m_nFinishObserverTime.Error("constants is not set");
         return m_nFinishObserverTime.m_value;
+#else   // MS2_GMS2
+        Common::Constants::Value<int>& kValue = m_nFinishObserverTime;
+        if (!kValue.m_defined)
+            kValue.Error("constants is not set");
+        return kValue.m_value;
+#endif  // !MS2_GMS2
     }
 };
 #define SURVIVAL_CONSTANTS (reinterpret_cast<SurvivalObserverConstants*>(DAT_143aac5c8))
@@ -66,6 +73,12 @@ UISurvivalObserverDialog::~UISurvivalObserverDialog()
 CString UISurvivalObserverDialog::GetTypeName()
 {
     return "SurvivalObserverDialog";
+}
+
+// @gms 0x1407d35b0 ?OnLoadInit@UISurvivalObserverDialog@@UEAAXXZ
+void UISurvivalObserverDialog::OnLoadInit()
+{
+    UIObject::OnLoadInit();
 }
 
 // @gms 0x1407d35c0 ?OnLoadComplete@UISurvivalObserverDialog@@UEAAXXZ

@@ -12,6 +12,10 @@
 // ---- callees in ?\adbannerdata.cpp and the shared glue ----
 int GetLanguage();                                                // the current banner slot
 
+#ifdef MS2_GMS2
+inline Unk_AdbPtr::Unk_AdbPtr(const Unk_AdbPtr& o) { m_p = o.m_p; AddRef(); }
+#endif  // MS2_GMS2
+
 // @0x14096b300
 CAdBannerManagerCli::CAdBannerManagerCli()
 {

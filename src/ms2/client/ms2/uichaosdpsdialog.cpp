@@ -130,10 +130,14 @@ int UIChaosDPSDialog::FUN_140e055b0(ASObj& obj, CPartyMember* pMember, unsigned 
     ((class AScript&)(obj)).SetWStringMember("name", user.GetName());
     double dMeter = ParseDoubleW(CBattleRecordManager::GetInstance()->GetRecordValueText(m_nGroup, pMember->FUN_141637bb0(), m_nMode));
     obj.FUN_140e06d60("meterValue", dMeter);
+#ifndef MS2_GMS2
     {
+#endif  // !MS2_GMS2
         CStringW strMeter = CBattleRecordManager::GetInstance()->FUN_140a04830(m_nGroup, pMember->FUN_141637bb0(), m_nMode);
         ((class AScript&)(obj)).SetWStringMember("meterText", strMeter);
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
     return 1;
 }
 

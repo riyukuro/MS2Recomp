@@ -28,6 +28,13 @@ class Unk_CashShopUIMgr { public: };
 void* FUN_140aadf80();                                              // the screen
 class Unk_McApp { public: RECT GetWindowRect(); };              // C3: the screen rect, the definer's member (0x140ad4c30, unit_140ad1860_mousecontroller)
 
+#ifdef MS2_GMS2
+extern RECT g_rcWindow;                                             // the game window on the screen
+
+// @gms 0x1405c1b50 ?FindCashShopDialog@@YAPEAVUICashShopDialog@@H@Z
+MS2_GMS2_FIND_UI(UICashShopDialog*, FindCashShopDialog, UICashShopDialog, int)
+#endif  // MS2_GMS2
+
 IMPLEMENT_DYNAMIC(CCashChargeDialog, CDialogEx)
 
 // The UCRT's header-inline memcpy_s / memmove_s of this TU (0x<memcpy_s> / 0x<memmove_s>), kept alive through ATL::Checked.
@@ -91,7 +98,11 @@ void CCashChargeDialog::Navigate(CString strUrl)
 // @0x140b04cf0
 void CCashChargeDialog::CenterOnScreen()
 {
+#ifndef MS2_GMS2
     RECT rcScreen = ((Unk_McApp*)FUN_140aadf80())->GetWindowRect();
+#else   // MS2_GMS2
+    RECT rcScreen = g_rcWindow;
+#endif  // !MS2_GMS2
     RECT rcWindow;
     GetWindowRect(&rcWindow);
     int x = ((rcScreen.right - rcScreen.left) - (rcWindow.right - rcWindow.left)) / 2 + rcScreen.left;
@@ -115,11 +126,19 @@ END_MESSAGE_MAP()
 // @0x140b04ed0
 void CCashChargeDialog::OnClose()
 {
+#ifndef MS2_GMS2
     {
         Unk_CashShopRef ref(FindCashShopDialog(0x4ebc));
         if (ref.FUN_140b051c0() != 0)
             ((class UICashShopDialog*)(class UICashShopDialog*)(ref.FUN_140b051d0()))->FUN_141035920(0);
     }
+#else   // MS2_GMS2
+    {
+        MS2Ptr<UICashShopDialog> spShop(FindCashShopDialog(0x4ebd));
+        if (spShop.get() != 0)
+            spShop->FUN_141035920(0);
+    }
+#endif  // !MS2_GMS2
     CWnd::OnClose();
 }
 
@@ -145,6 +164,7 @@ void CCashChargeDialog::OnWindowClosing(BOOL bIsChildWindow, BOOL* pbCancel)
     ::SendMessageA(m_hWnd, WM_CLOSE, 0, 0);
 }
 
+#ifndef MS2_GMS2
 // @0x140b04f80
 UICashShopDialog* FindCashShopDialog(int nId)
 {
@@ -156,6 +176,7 @@ UICashShopDialog* FindCashShopDialog(int nId)
     }
     return 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x140b05020
 Unk_CashShopRef::Unk_CashShopRef(UICashShopDialog* pDialog)

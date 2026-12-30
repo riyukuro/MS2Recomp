@@ -6,6 +6,23 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\uidebuggingdialog.cpp"    // assumed
 
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#include <efd/StdContainers.h>
+#include <efd/utf8string.h>
+// The lookup of a sequence name is one shared copy of the engine's map, which the image calls.
+template <>
+__declspec(noinline) bool efd::map<efd::UInt32, efd::utf8string>::find(const efd::UInt32& kKey, efd::utf8string& kValue) const
+{
+    const_iterator it = find(kKey);
+    if (end() != it)
+    {
+        kValue = it->second;
+        return true;
+    }
+    return false;
+}
+#endif  // MS2_GMS2
 #include <efd/Point3.h>
 #include "uidebuggingdialog.h"
 #include "pcbase.h"
@@ -100,7 +117,14 @@ void* FUN_140876480(void* pOut, int nCat);
 void* FUN_14208a860(unsigned __int64 nSize, unsigned nCat);
 CStringW FUN_14016a730(const char* sz, int n);                          // narrow text -> CStringW
 // The animation service view that returns the npc model name.
+#ifndef MS2_GMS2
 struct Unk_EmModelLoader { efd::utf8string GetCurrentSequenceName(const egf::EntityID& kId); };   // C3: as equipmodel.cpp defines it
+#else   // MS2_GMS2
+#include <egmAnimation/AnimationService.h>
+#include <NiActorManager.h>
+// The image expands the lookup here: the name of the sequence the entity plays, an empty name without one.
+// MS2_GMS2_LIB forceinline egmAnimation::AnimationService::GetTargetAnimation of:Unk_EmModelLoader
+#endif  // !MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
 float FromPercent(float fValue);                                       // table value of a speed
@@ -229,7 +253,7 @@ void UIDebuggingDialog::vfunc_33(void* p, float fX, float fY)
                     Unk_DbgNpc* pNpc = static_cast<Unk_DbgNpc*>((CNpc*)((ATL::CRBTree<unsigned int, efd::SmartPointer<CNpc>, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<efd::SmartPointer<CNpc>>>*)(void*)(pMap))->GetValueAt((struct __POSITION*)(pos)));
                     if (pNpc == 0)
                         continue;
-                    MS2Ptr<CNpcData> spData = pNpc->GetNpcData();
+                    MS2Ptr<CNpcData /*GMS2 NpcDataCli*/> spData = pNpc->GetNpcData();
                     if (!spData)
                         continue;
                     ecr::SceneGraphService* pSceneSvc = FUN_1413f98b0();
@@ -256,7 +280,7 @@ void UIDebuggingDialog::vfunc_33(void* p, float fX, float fY)
                                 m_nTargetId = pNpc->GetObjectId();
                                 NoticeMessage kMarker;   // C3: was Unk_DbgMarker
                                 reinterpret_cast<CString&>(((Unk_DbgMarker&)(kMarker)).m_pName) = ((struct Unk_DbgConfig*)GetCommonResource())->m_strMarkerEffect;
-                                ((Unk_DbgMarker&)(kMarker)).m_nType = pNpc->IsBoss() != 0 ? 6 : 5;
+                                ((Unk_DbgMarker&)(kMarker)).m_nType = pNpc->IsBoss() != 0 ? 6 /*GMS2 4*/ : 5 /*GMS2 3*/;
                                 ((class NoticeMessage*)(struct Unk_DbgMarker*)(&((Unk_DbgMarker&)(kMarker))))->SetActor(pNpc->GetObjectId());
                                 m_nMarkerId = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(*reinterpret_cast<Unk_EffectTarget*>(&((Unk_DbgMarker&)(kMarker))));
                                 bFound = true;
@@ -290,7 +314,11 @@ void UIDebuggingDialog::vfunc_72()
         Unk_DbgNpc* pNpc = reinterpret_cast<Unk_DbgNpc*>(WorldService::GetInstance()->FindNpcById(m_nTargetId));
         if (pNpc != 0)
         {
+#ifndef MS2_GMS2
             efd::utf8string kModel = reinterpret_cast<Unk_EmModelLoader*>(FUN_141b6f910())->GetCurrentSequenceName(pNpc->GetEntityID());
+#else   // MS2_GMS2
+            efd::utf8string kModel = static_cast<Unk_EmModelLoader*>(FUN_141b6f910())->GetTargetAnimation(pNpc->GetEntityID());
+#endif  // !MS2_GMS2
             CStringW strNpcName = pNpc->vfunc_77().GetLength() == 0 ? L"Noname" : (LPCWSTR)pNpc->vfunc_77();
             FUN_141286050("m_npcName", strNpcName);
             FUN_141286050("m_aniName", FUN_14016a730(kModel.c_str(), 0));
@@ -305,7 +333,7 @@ void UIDebuggingDialog::vfunc_72()
             CStringW strMoveSpeed;
             strMoveSpeed.Format(L"%.1f/%.1f", (double)pNpc->vfunc_95(), (double)FromPercent /*GMS2 float*/(pNpc->GetNpcData()->m_fRunSpeed));
             FUN_141286050("m_moveSpeedS", strMoveSpeed);
-            MS2Ptr<CNpcData> spData = pNpc->GetNpcData();
+            MS2Ptr<CNpcData /*GMS2 NpcDataCli*/> spData = pNpc->GetNpcData();
             if (spData.get() != 0)
             {
                 float fBase = spData->m_fRunSpeed;

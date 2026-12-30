@@ -1562,7 +1562,11 @@ int FUN_14125c5d0(Unk_StatusState* p, int nNpcId, int* pnType, int* pnValue)
         MS2Ptr<CNpcData> spNpc = FindNpcData(nNpcId);
         if (spNpc.IsNull())
             return 0;
-        if (spNpc->GetLevel() >= 50)
+
+#ifdef MS2_GMS2
+        CNpcData* pNpc = spNpc.get();
+#endif  // MS2_GMS2
+        if (spNpc /*GMS2 pNpc*/->GetLevel() >= 50)
         {
             if ((unsigned short)pPlayer->vfunc_78() >= 50)
             {
@@ -1572,11 +1576,15 @@ int FUN_14125c5d0(Unk_StatusState* p, int nNpcId, int* pnType, int* pnValue)
         }
         else
         {
-#ifndef MS2_GMS2
+
+#ifdef MS2_GMS2
+            char* pConstants = reinterpret_cast<char*>(GetClientConstants());
+#endif  // MS2_GMS2
             int nLevel = (unsigned short)pPlayer->vfunc_78();
-            if (abs(nLevel - spNpc->GetLevel()) > *reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(GetClientConstants()) + 0xcf88 /*GMS2 0xd178*/)->Get())
+#ifndef MS2_GMS2
+            if (abs(nLevel - spNpc->GetLevel()) > *reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(GetClientConstants()) + 0xcf88)->Get())
 #else   // MS2_GMS2
-            if (*reinterpret_cast<Common::Constants::Value<int>*>(reinterpret_cast<char*>(GetClientConstants()) + 0xd178)->Get() < abs((unsigned short)pPlayer->vfunc_78() - spNpc->GetLevel()))
+            if (abs(nLevel - pNpc->GetLevel()) > *reinterpret_cast<Common::Constants::Value<int>*>(pConstants + 0xd178)->Get())
 #endif  // !MS2_GMS2
                 return 0;
             *pnType = 0;
@@ -2428,7 +2436,7 @@ void FUN_14125eb00(Unk_GraphicState* p, int nWidth, int nHeight)
         Unk_GoModeSource* pModes = pRenderer->GetModes();
         if (pModes != 0)
         {
-            unsigned nFound = 0xffffffff;
+            unsigned /*GMS2 int*/ nFound = 0xffffffff /*GMS2 -1*/;
             for (unsigned i = 0; i < pModes->GetModeCount(); i++)
             {
                 Unk_GoRawMode* pMode = pModes->GetMode(i);
@@ -2440,7 +2448,7 @@ void FUN_14125eb00(Unk_GraphicState* p, int nWidth, int nHeight)
                         nFound = i;
                 }
             }
-            if (nFound != 0xffffffff)
+            if (nFound != 0xffffffff /*GMS2 -1*/)
             {
                 p->m_nResIdx = nFound;
                 p->m_nWidth = nWidth;

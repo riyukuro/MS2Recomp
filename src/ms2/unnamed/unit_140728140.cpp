@@ -261,9 +261,14 @@ bool CPetDataTable::LoadProperties()
         PetPtr spPet(new CPetData);
         if (!spPet->Load(pNode))
         {
+#ifndef MS2_GMS2
             unsigned int nId = spPet->GetId();
             FUN_1401e0850<CString, unsigned>(GetLogString(), 1, 0x13, L"xml 형식이 잘못 되었습니다[<ms2> {0}][petID={1}] loading Failed!",
                           strPath, nId);
+#else   // MS2_GMS2
+            FUN_1401e0850<CString, unsigned>(GetLogString(), 1, 0x13, L"xml 형식이 잘못 되었습니다[<ms2> {0}][petID={1}] loading Failed!",
+                          strPath, spPet->m_nId);
+#endif  // !MS2_GMS2
             continue;
         }
         m_pets.SetAt(spPet->GetId(), spPet);

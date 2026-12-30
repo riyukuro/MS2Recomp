@@ -16,6 +16,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/client/ms2/worldservice.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/ugcasrow_gms2.h"
+#endif  // MS2_GMS2
+
 // Game context: FUN_141bd0cc0 returns the local player (the tooltip owner).
 
 MS2Ptr<CItemData> FUN_14053f870(int nItemId);           // item template data by id
@@ -83,7 +87,7 @@ int UGCItemSlot::vfunc_26(ASObj& obj)
     MS2Ptr<CItemData> spData = FUN_14053f870(m_spItem->GetItemId());
     if (!spData)
         return 0;
-    obj.SetBoolMember(s_strItemCash, spData->IsCashItem());
+    obj.SetBoolMember /*GMS2 obj.SetIntMember*/(s_strItemCash, spData->IsCashItem());
     int nState = GetItemUsableState(m_spItem.get());
     if (nState == 1)
         obj.SetBoolMember(s_strItemLock, true);
@@ -93,7 +97,11 @@ int UGCItemSlot::vfunc_26(ASObj& obj)
         obj.SetBoolMember(s_strItemConditionLock, true);
     obj.SetIntMember(s_strIndex, m_nIndex);
     obj.SetIntMember(s_strItemCount, 0);
+#ifndef MS2_GMS2
     obj.FUN_1409adc90(s_strItemGrade, m_spItem->GetRarity());
+#else   // MS2_GMS2
+    static_cast<UgcAsRow&>(obj).SetIntMemberHere(s_strItemGrade, m_spItem->GetRarity());
+#endif  // !MS2_GMS2
     obj.SetWStringMember(s_strIconPath, FUN_14016a730(m_spItem->GetIconPath(), 0));
     obj.SetIntMember(s_strItemNew, 0);
     return 1;

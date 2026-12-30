@@ -24,15 +24,6 @@ int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731
 #ifdef MS2_GMS2
 #include "ms2/commonfiles/citemoptiontable.h"
 enum eItemRank;
-// Checks of data files against the item tables; the option check always passes in the client.
-struct CDataVerifier
-{
-    static int ItemGift(int nItemId, int nRank)
-    {
-        CString strInfo;
-        return TSingleton<CItemOptionTable>::s_instance->FUN_1405f5e90(nItemId, nRank, "CDataVerifier::ItemGift", strInfo);
-    }
-};
 #endif  // MS2_GMS2
 // @0x1405b38e0
 ItemGift::ItemGift() {}
@@ -62,7 +53,8 @@ int ItemGift::ValidateItem(CString& error)
         error = (const wchar_t*)StringFormat<unsigned int>(L"ItemGift::ValidateItem no foldable item:{0}", m_itemId);
         return 0;
     }
-    if (!CDataVerifier::ItemGift(m_itemId, m_rank))
+    CString strError;  // the option check always passes in the client
+    if (!TSingleton<CItemOptionTable>::GetInstance()->FUN_1405f5e90(m_itemId, m_rank, "CDataVerifier::ItemGift", strError))
     {
         error = (const wchar_t*)StringFormat(L"ItemGift::ValidateItem CItemOptionTable Check item:{0} grade:{1}", m_itemId, (eItemRank&)m_rank);
         return 0;

@@ -343,6 +343,7 @@ inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, CStringW a1, 
     return FUN_1422bb8f0(szMethod, args);
 }
 
+#ifndef MS2_GMS2
 // @0x140ed11b0
 inline Scaleform::GFx::Value AScript::FUN_140ed11b0(const char* szMethod, unsigned int a1)
 {
@@ -351,6 +352,18 @@ inline Scaleform::GFx::Value AScript::FUN_140ed11b0(const char* szMethod, unsign
     FUN_1422bccb0(&args[0], a1);
     return FUN_1422bb8f0(szMethod, args);
 }
+#else   // MS2_GMS2
+// a call with arguments goes through two templates, each handing the result on by value
+template <class A> __forceinline Scaleform::GFx::Value CallWithArgs(AScript* pScript, const char* szMethod, A a1)
+{
+    ASArgList args;
+    args.resize(1);
+    FUN_1422bccb0(&args[0], a1);
+    return pScript->FUN_1422bb8f0(szMethod, args);
+}
+template <class A> __forceinline Scaleform::GFx::Value CallMethod(AScript* pScript, const char* szMethod, A a1) { return CallWithArgs(pScript, szMethod, a1); }
+inline Scaleform::GFx::Value AScript::FUN_140ed11b0(const char* szMethod, unsigned int a1) { return CallMethod(this, szMethod, a1); }
+#endif  // !MS2_GMS2
 
 // @0x140ed1250
 inline Scaleform::GFx::Value AScript::Invoke(const char* szMethod, unsigned __int64 a1, CStringW a2)
@@ -368,6 +381,11 @@ MS2_EMIT_CRT_MEMMOVE_S_COPY(1);
 // ---- the skill window (UISkillBookTreeDialog) ----
 
 typedef Delegate<bool(int, const CMsgBoxData&)> SkillBoxDelegate;
+
+#ifdef MS2_GMS2
+CStringW FUN_140719a80(__int64);                       // number text
+template <> __forceinline void CMsgBoxData::Append(__int64 v) { m_args.Add(FUN_140719a80(v)); }   // expanded in the image
+#endif  // MS2_GMS2
 typedef Delegate<void(const Scaleform::GFx::FunctionHandler::Params&)> SkillClickDelegate;
 
 // job code -> (rank -> skill points), and job code -> extra skill points (data of other units).
@@ -1554,7 +1572,7 @@ void UISkillBookTreeDialog::RequireSkillEffect(int nSkillId, int bFlag)
 #ifndef MS2_GMS2
             m_30->Invoke("requireSkillEffect", (int)spRequire->GetID(), bFlag, CStringW(strText));
 #else   // MS2_GMS2
-            m_30->Invoke("requireSkillEffect", (unsigned long)spRequire->GetID(), bFlag, CStringW(strText));
+            m_30->Invoke("requireSkillEffect", (unsigned long)spRequire->m_nId, bFlag, CStringW(strText));
 #endif  // !MS2_GMS2
         }
     }
@@ -1866,7 +1884,7 @@ CStringW UISkillBookTreeDialog::GetLevelText(MS2Ptr<JobSkill> spSkill)
     unsigned short nUnused = 0;
     unsigned short nTierLevel = nTier;
 #else   // MS2_GMS2
-    unsigned short nTierLevel = nTier + pPlayer->FUN_1416749a0()->GetSkillLevel(spSkill->GetID());
+    unsigned short nTierLevel = nTier + pPlayer->FUN_1416749a0()->GetSkillLevel(spSkill->m_nId);
 #endif  // !MS2_GMS2
     if (IsChangedSkill(spSkill))
     {
@@ -1880,6 +1898,18 @@ CStringW UISkillBookTreeDialog::GetLevelText(MS2Ptr<JobSkill> spSkill)
     return FUN_14028dfa0(CStringW(L"s_mag_skillbook_job_and_level"), nLevel, spData->FUN_1407e9ac0 /*GMS2 GetMaxLevel*/());
 }
 
+
+#ifdef MS2_GMS2
+// Place and highlight of a skill in the skill tree. The id is read through a pointer argument in the image: both are expanded functions.
+static inline NiPoint3 GetSkillPosition(JobData* pData, JobSkill* pSkill)
+{
+    return pData->GetUiPosition(pSkill->GetID());
+}
+static inline bool IsSkillHighlighted(JobData* pData, JobSkill* pSkill)
+{
+    return pData->IsUiHighlight(pSkill->GetID());
+}
+#endif  // MS2_GMS2
 // @0x140ece300
 int UISkillBookTreeDialog::FillSkill(MS2Ptr<JobSkill> spSkill, ASObj& info)
 {
@@ -1906,8 +1936,8 @@ int UISkillBookTreeDialog::FillSkill(MS2Ptr<JobSkill> spSkill, ASObj& info)
     bool bNew = spSkill->m_bChanged != 0;
     bool bChange = IsChangedSkill(spSkill);
     bool bDisable = IsDisabled(spSkill);
-    NiPoint3 pos = ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetJobClass()->GetData()->GetUiPosition(spSkill->GetID());
-    bool bHighlight = !bDisable && ((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetJobClass()->GetData()->IsUiHighlight(spSkill->GetID());
+    NiPoint3 pos = GetSkillPosition(((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetJobClass()->GetData().get(), spSkill.get());
+    bool bHighlight = !bDisable && IsSkillHighlighted(((class PC*)(class MyPC*)(pPlayer))->GetJobSystem()->GetJobClass()->GetData().get(), spSkill.get());
 #endif  // !MS2_GMS2
     int nIndex = 0;
     m_slotOrder.Lookup(spSkill->GetID(), nIndex);
@@ -2006,13 +2036,11 @@ bool UISkillBookTreeDialog::CanUpgrade(MS2Ptr<JobSkill> spSkill, int bCheck)
         return false;
     return true;
 #else   // MS2_GMS2
-    unsigned short nLevel = spSkill->m_nLevel;
-    int nSkillId = spSkill->m_nId;
     if (!spSkill->m_bLearned)
-        return CanLearn(nSkillId, nLevel, bCheck);
-    if (CanLevelUp(nSkillId, nLevel, bCheck))
-        return true;
-    return false;
+        return CanLearn(spSkill->m_nId, spSkill->m_nLevel, bCheck);
+    if (!CanLevelUp(spSkill->m_nId, spSkill->m_nLevel, bCheck))
+        return false;
+    return true;
 #endif  // !MS2_GMS2
 }
 
@@ -2033,9 +2061,11 @@ bool UISkillBookTreeDialog::CanLevelUp(int nSkillId, unsigned short nLevel, int 
     return CanReachLevel(nSkillId, nLevel + 1, bCheck);
 #else   // MS2_GMS2
     MS2Ptr<SkillData> spData = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
-    if (spData && spData->GetMaxLevel() > nLevel)
-        return CanReachLevel(nSkillId, ++nLevel, bCheck);
-    return false;
+    if (!spData)
+        return false;
+    if (spData->GetMaxLevel() <= nLevel)
+        return false;
+    return CanReachLevel(nSkillId, ++nLevel, bCheck);
 #endif  // !MS2_GMS2
 }
 
@@ -2325,7 +2355,11 @@ void UISkillBookTreeDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const CStri
         if (IsLearnable(spSkill))
             nNext = nNext + 1;
         ASTooltip tooltip(pPlayer, 0x10, 2);
+#ifndef MS2_GMS2
         if (tooltip.FUN_1409e1c50(spSkill->GetID(), nNext, 1) != 0)
+#else   // MS2_GMS2
+        if (tooltip.FUN_1409e1c50(spSkill->m_nId, nNext, 1) != 0)
+#endif  // !MS2_GMS2
         {
             tooltip.SetTooltipAlign(7);
             tooltip.FUN_1409c0dc0("enablePuton", "");

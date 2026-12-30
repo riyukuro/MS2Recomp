@@ -39,7 +39,7 @@ struct Unk_OgMaterialEntry
 {
     char m_pad[0x540];
     unsigned m_nState;
-    bool IsActive() const { return m_nState - 1 <= 2; }
+    bool /*GMS2 __declspec(noinline) bool*/ IsActive() const { return m_nState - 1 <= 2; }
 };
 class Unk_CubeKind   // C3: member view for the former free stand-ins
 {

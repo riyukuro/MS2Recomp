@@ -322,7 +322,7 @@ public:
     void NotifyPage(int nEvent);                                 // notify the shown page
     void SelectSlot(int nSlot);                                  // select a slot, notify 10
     void FUN_140c624d0();                                           // notify 11
-    int GetSlot() const { return m_nSlot; }                   // the selected equip slot
+    int /*GMS2 __declspec(noinline) int*/ GetSlot() const { return m_nSlot; }                   // the selected equip slot
     void OnLeaveTab();                                           // the shown page: close
     void ShowTabPage(unsigned nTab, const Scaleform::GFx::Value& root);   // show the page of tab nTab
 

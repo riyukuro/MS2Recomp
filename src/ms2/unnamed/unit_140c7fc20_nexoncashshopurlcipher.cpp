@@ -49,13 +49,17 @@ MS2_CHECK_SIZE(Unk_SeedCbc, 0xbc);
 // @0x140c7fc20 - copy n bytes into a fresh word buffer (rounded up to words)
 void* FUN_140c7fc20(const unsigned* pSrc, int n)
 {
-    int nWords;
+    int /*GMS2 __int64*/ nWords;
     if (n % 4 != 0)
         nWords = n / 4 + 1;
     else
         nWords = n / 4;
+#ifndef MS2_GMS2
     unsigned* pDst = (unsigned*)malloc((__int64)nWords << 2);
-    for (int i = 0; i < nWords; i++)
+#else   // MS2_GMS2
+    unsigned* pDst = (unsigned*)malloc(nWords * 4);
+#endif  // !MS2_GMS2
+    for (int /*GMS2 __int64*/ i = 0; i < nWords; i++)
         pDst[i] = pSrc[i];
     return pDst;
 }

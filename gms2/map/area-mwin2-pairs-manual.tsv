@@ -1,0 +1,15 @@
+1412d5ce0	1422c6240	FindMovie, new and the constructor expanded: the helper, not the constructor
+1412e27f0	1422de460	the child object by name for the data provider
+140dbd8f0	1419f3a40	GetEffectManager: reads the member, tests for an object and builds the manager (CreateEffectManager expanded)
+14023c590	14026a1f0	the amount of a price record while it is unused, in front of MarkUsed
+1408c68b0	0	the clear of the token map (objrows), not its range erase
+1406bab60	140caa1e0	CStatPointManager::GetStatPoints: the map lookup in front of GetExtra; 1406baab1 is no function start
+1402b8c90	1403bae00	GetPayType: the switch from the price kind to the pay type
+140dd3540	141a0f520	UIMessenger text field handler: the copy the dialog registers, directly before the event handler that follows it
+1412ce250	1422adf30	UnloadDamageTextMovie: removes key 1 under the lock; 1412cb8f0 allocates tree nodes
+140266ba0	1402c3d80	Unk_MinBytes::CheckA: the length is at least the limit, between the range check and the maximum
+140acbd20	141421040	the item id of the item in a slot
+140acbdd0	1414210f0	the uid of the item in a slot
+140a47fa0	141325d70	OnClickItemGet: packet 1 with the number of received bonuses
+140c84f30	1417f2cb0	the debug range view, empty here: only the handle is released
+14003b010	140050820	the picture loop of the multi-threaded video decoder: four arguments in both versions

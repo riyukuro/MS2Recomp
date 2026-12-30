@@ -1,0 +1,4 @@
+#kms	symbol	unit
+14261a730	?UpdateWideCursor@EditorKit@Text@GFx@Scaleform@@	ms2/scaleform/gfx/sfr_gfx_07.cpp
+1425ae4c0	?SetResult@FontResult@FontLib@GFx@Scaleform@@	ms2/scaleform/gfx/sfr_gfx_02d.cpp
+142740f10	??0SysVertexFormat@D3D9@Render@Scaleform@@	ms2/scaleform/d3d9/sfr_d3d9_01d.cpp

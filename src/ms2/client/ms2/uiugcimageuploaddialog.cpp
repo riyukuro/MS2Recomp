@@ -56,7 +56,15 @@ UIItemBlueprintCreateDialog* FUN_1418a6920();                   // the create di
 #else   // MS2_GMS2
 #include "ms2/client/ms2/uiservice.h"
 MS2_GMS2_FIND_UI(UIItemBlueprintCreateDialog*, FindBlueprintCreateDialog, UIItemBlueprintCreateDialog, int)
-__forceinline UIItemBlueprintCreateDialog* FUN_1418a6920() { return FindBlueprintCreateDialog(0x4f89); }
+__forceinline UIItemBlueprintCreateDialog* FUN_1418a6920()
+{
+    if (TSingleton<CUIService>::GetInstance() == 0)
+        return 0;
+    MS2Ptr<UIObject> spFound = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)0x4f89);
+    if (spFound.get() == 0)
+        return 0;
+    return dynamic_cast<UIItemBlueprintCreateDialog*>((UIObject*)spFound);
+}
 #endif  // !MS2_GMS2
 void FUN_14151f200();
 int FUN_140d74e80(CStringW& tag);                               // a "terms" message box tag answered with yes

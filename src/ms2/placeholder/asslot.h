@@ -27,7 +27,7 @@ public:
     void SetItemPet(int n);                                           // itemPet
     void SetItemCash(int n);                                           // itemCash
     void SetItemSkin(int n);                                           // itemSkin
-    void SetItemPcBang(bool b);                                          // itemPcBang
+    void SetItemPcBang(bool /*GMS2 int*/ b);                                          // itemPcBang
     void SetItemVIP(int n);                                           // itemVIP
     void SetItemWedding(int n);                                           // itemWedding
     void SetItemLock(int n);                                           // itemLock

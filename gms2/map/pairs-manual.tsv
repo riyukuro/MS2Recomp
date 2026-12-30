@@ -1080,7 +1080,8 @@
 1406aafc0	140c862c0	Unk_PCItemCooldowns::FindItemByUid
 140419560	140718d00	ParseTimeSpan
 140481980	14083f3d0	ReplaceRange
-1409d67d0	141272c60	CExpEffectInfo::Update
+1409d6600	141272c60	CExpEffectInfo::Update (the checks, then UpdateMove expanded)
+1409d67d0	141272cb0	CExpEffectInfo::UpdateMove
 140a80a20	141383b00	AddDialogLimit
 140a80ad0	141383b90	the opposite of AddDialogLimit
 140c4d5f0	14177d230	CSoundEventMgr::StartEnvironmentSounds
@@ -1094,3 +1095,4 @@
 1403c2bd0	0	the tail of GetLevelChar
 1412d9630	1422ccb50	DragSlotBag::AddSlot
 1412d9b30	0	a map insert, not DragSlotBag::AddSlot
+140e44030	141ad9e50	CUIService::FUN_141ad9e50, not the constructor of NotifyOpenDialogByScene (that one is expanded in it)

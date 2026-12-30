@@ -258,6 +258,12 @@ int skill::AutoTargeting::Load(TiXmlElement* pElem)
     return 1;
 }
 
+// @gms 0x140465fc0 ?Save@AutoTargeting@skill@@QEAAHPEAX@Z
+int skill::AutoTargeting::Save(void* pParent)
+{
+    return 1;
+}
+
 // @gms 0x140465fd0 ??0ChangeSkill@skill@@QEAA@XZ
 skill::ChangeSkill::ChangeSkill()
 {

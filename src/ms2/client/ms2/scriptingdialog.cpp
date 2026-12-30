@@ -13,7 +13,7 @@ CString Unk_FileConcat(const CString& left, const char* right);     // left + ri
 IMPLEMENT_DYNAMIC(CScriptingDialog, CDialogEx)
 
 // @gms 0x140595950 ??0CScriptingDialog@@QEAA@PEAVCWnd@@@Z
-CScriptingDialog::CScriptingDialog(CWnd* pParent) : CDialogEx(0xbc2, pParent), m_bPopup(false)
+CScriptingDialog::CScriptingDialog(CWnd* pParent) : CDialogEx(0xbc2, pParent), m_bPopup(false), m_rcPopup(0, 0, 0, 0)
 {
     m_nWidth = 0;
     m_nHeight = 0;
@@ -60,7 +60,12 @@ void CScriptingDialog::AppendLog(const CString& strText)
     {
         CString strLine(strText);
         strLine.Replace("'", "\\'");
+#ifndef MS2_GMS2
         m_browser->GetMainFrame()->ExecuteJavaScript((const char*)Unk_FileConcat("app.appendLog('" + strLine, "');"), "", 0);
+#else   // MS2_GMS2
+        CString strScript = "app.appendLog('" + strLine + "');";
+        m_browser->GetMainFrame()->ExecuteJavaScript((const char*)strScript, "", 0);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -115,11 +120,16 @@ void CScriptingDialog::OnPopupSize(CefRefPtr<CefBrowser> browser, const CefRect&
 void CScriptingDialog::OnPaint(CefRefPtr<CefBrowser> browser, PaintElementType type, const RectList& dirtyRects,
                                const void* buffer, int width, int height)
 {
-    for (CefRect area : dirtyRects)
+    for each (CefRect area in dirtyRects)
     {
         RECT rc = {area.x, area.y, area.x + area.width, area.y + area.height};
         ::InvalidateRect(GetSafeHwnd(), &rc, FALSE);
     }
+}
+
+// @gms 0x1405965f0 ?OnBrowserClosed@CScriptingDialog@@MEAAXV?$scoped_refptr@VCefBrowser@@@@@Z
+void CScriptingDialog::OnBrowserClosed(CefRefPtr<CefBrowser> browser)
+{
 }
 
 // @gms 0x140596630 ?OnAfterCreated@CScriptingDialog@@UEAAXV?$scoped_refptr@VCefBrowser@@@@@Z

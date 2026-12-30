@@ -1,0 +1,5 @@
+#unit	function (KMS)	callers of other parts that hold it inline (global image), 0: none (the image calls it over the border)
+client/ms2/functioncubeobject.cpp	1412278b0	0
+client/ms2/triggeractioncli.cpp	140de4ff0	0
+client/ms2/triggeractioncli.cpp	140de5a60	0
+client/ms2/triggeractioncli.cpp	140de5a80	0

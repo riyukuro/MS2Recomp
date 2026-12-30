@@ -81,7 +81,7 @@ MS2_CHECK_SIZE(Unk_SocketCommand,24);
 class CSocketThread : public CPtred,public CThread {
 public:
     CSocketThread(); virtual ~CSocketThread();
-    unsigned int vfunc_1(void*,Unk_140659080&) override;
+    unsigned /*GMS2 signed*/ int vfunc_1(void*,Unk_140659080&) override;
     void EnsureThreadStarted(); int FUN_141269b30(HANDLE); void ProcessCommands();
     void HandleSocketError(CSimpleSocket*,int);
     HANDLE AddSocket(CSimpleSocket*); int RemoveSocket(CSimpleSocket*);

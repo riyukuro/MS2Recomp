@@ -242,7 +242,7 @@ struct RowText : public AScript
         data.AddWString(szValue);
         ((Scaleform::GFx::Value*)(void*)(&m_value))->SetMember(szName, data.PopValue());
     }
-    __forceinline void PutText(const char* szName, const CStringW& strValue)
+    __forceinline void PutText(const char* szName, CStringW strValue)
     {
         ASData data;
         data.AddWString(strValue);
@@ -255,15 +255,11 @@ static __forceinline void PutTextHere(ASObj& row, const char* szName, const wcha
     static_cast<RowText&>(row).Put(szName, szValue);
 }
 
-static __forceinline void PutStringHere(ASObj& row, const char* szName, const CStringW& strValue)
-{
-    static_cast<RowText&>(row).PutText(szName, strValue);
-}
-
 static __forceinline void FillOwnRowHere(CMesoMarketProductCli* p, ASObj& row)
 {
     p->FillCommonRow(row);
-    if (CMsTime(GetServerTime()) >= p->m_40)
+    CMsTime now(GetServerTime());
+    if (now >= p->m_40)
     {
         PutTextHere(row, "subText", L"$s_mesoMarket_own_product_expired");
         PutTextHere(row, "buttonText", L"$s_mesoMarket_cancel_sell_expired");
@@ -275,7 +271,7 @@ static __forceinline void FillOwnRowHere(CMesoMarketProductCli* p, ASObj& row)
             CStringW strKey(L"s_mesoMarket_endSellTime");
             FUN_141b70f90(CMsTime(p->m_40), GetStringCommonByKey(strKey), strTime);
         }
-        PutStringHere(row, "subText", strTime);
+        static_cast<RowText&>(row).PutText("subText", strTime);
         PutTextHere(row, "buttonText", L"$s_mesoMarket_cancel_sale");
     }
 }
@@ -460,14 +456,7 @@ void CMesoMarketMan::OnMesoMarketMarketList(CInPacket& packet)
     m_mapMarket.RemoveAll();
     ReadProductArray(packet, m_arrMarket);
     for (unsigned i = 0; i < m_arrMarket.GetCount(); ++i)
-#ifndef MS2_GMS2
         m_mapMarket.SetAt(m_arrMarket[i]->GetValue18(), m_arrMarket[i]);
-#else   // MS2_GMS2
-    {
-        const MS2Ptr<CMesoMarketProductCli>& sp = m_arrMarket[i];
-        m_mapMarket.SetAt(sp->GetValue18(), sp);
-    }
-#endif  // !MS2_GMS2
 }
 
 // @0x140d6efb0

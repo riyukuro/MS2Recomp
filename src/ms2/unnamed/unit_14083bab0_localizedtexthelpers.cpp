@@ -23,7 +23,7 @@ class CFileSystem;
 
 int GetLanguage();                                                    // client language (localepath.cpp)
 int GetFallbackLanguages(int nCountry, ATL::CAtlArray<int, ATL::CDefaultElementTraits<int>>& rLanguages);     // fallback language list of a country
-CStringA FUN_1406522f0(int nLanguage);                                  // language code text
+CStringA FUN_1406522f0 /*GMS2 FUN_140652030*/(int nLanguage);                                  // language code text
 CStringA ToCString(const char* psz, int n);
 class Unk_Be790Xml;
 class TiXmlElement;
@@ -54,8 +54,12 @@ CStringW FUN_14083bab0(const CMsTime& time, CStringW strSep)
 {
     int nLang = GetLanguage();
     CStringW strOut;
+#ifndef MS2_GMS2
     if (operator==(strSep, L"/"))
         strSep = GetDateSeparator(nLang);
+#else   // MS2_GMS2
+    strSep = GetDateSeparator(nLang);
+#endif  // !MS2_GMS2
     switch (nLang)
     {
     case 2:
@@ -352,7 +356,7 @@ CStringW GetLocalizedText(CStringW str)
     for (unsigned i = 0; i < arrLang.GetCount(); ++i)
     {
         int nLang = arrLang[i];
-        CStringA strName = FUN_1406522f0(nLang);
+        CStringA strName = FUN_1406522f0 /*GMS2 FUN_140652030*/(nLang);
         XmlGetAttr((class TiXmlElement*)(pElem), ToCString(strName, 0), strText);
         if (!strText.IsEmpty())
             return strText;

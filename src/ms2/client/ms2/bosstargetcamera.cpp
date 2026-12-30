@@ -274,13 +274,22 @@ void CBossTargetCamera::vfunc_39(double fTime)
             }
             else
             {
+#ifndef MS2_GMS2
                 if (m_data.m_lerpDelayDistanceMin <= fDist)
+#else   // MS2_GMS2
+                if (fDist >= m_data.m_lerpDelayDistanceMin)
+#endif  // !MS2_GMS2
                 {
                     float fRange = m_data.m_lerpDelayDistanceMax - m_data.m_lerpDelayDistanceMin;
                     if (!IsNearlyEqual(fRange, 0))
                     {
                         float fRatio = (fDist - m_data.m_lerpDelayDistanceMin) / fRange;
+#ifndef MS2_GMS2
                         fLerp = fRatio * m_data.m_lerpSpeedMin + (1.0f - fRatio) * m_data.m_lerpSpeedMax;
+#else   // MS2_GMS2
+                        fLerp = fRatio * m_data.m_lerpSpeedMin;
+                        fLerp += (1.0f - fRatio) * m_data.m_lerpSpeedMax;
+#endif  // !MS2_GMS2
                     }
                 }
             }

@@ -173,8 +173,12 @@ bool GameEventUserValue::Has(int type, unsigned int id) { return Get(type, id).g
 // @0x14041fa70
 void GameEventUserValue::Reset(int type, unsigned int id)
 {
+#ifndef MS2_GMS2
     CMsTime now(GetServerTime());
     Set(type, id, CStringW(L""), now);
+#else   // MS2_GMS2
+    Set(type, id, CStringW(L""), GetServerTime());
+#endif  // !MS2_GMS2
 }
 
 // @0x14041faf0

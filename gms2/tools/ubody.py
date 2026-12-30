@@ -3,8 +3,10 @@
 another unit: the mirror of the unit gets their body (uiids.py).
 
 gms2/map/unitbody*.tsv: unit, KMS address of the helper, file that defines it, declarations its body needs (separated by ` | `), symbol.
-The body is read from that file, so there is one source. It stands in front of the first function of the unit, or of the first one
-behind the declaration of the helper. Rows of *-auto-unitbody.tsv were chosen by a program: their bodies get line numbers of their
+The body is read from that file, so there is one source. `visible` among the declarations: the function is called in the image, the body
+is only for the compiler to see (inline, not expanded; for functions which are inline or templates in src/). It stands in front of the first function of the unit, or of the first one
+behind the declaration of the helper. `part:N` among the declarations: only part N of a unit compiled in parts (unitparts.py) gets the
+body; the source of the unit has to name MS2_GMS2_PART. Rows of *-auto-unitbody.tsv were chosen by a program: their bodies get line numbers of their
 own, so the build can see which of them the unit cannot take and leaves it out (gmatch.py).
 
 gms2/map/relcopy.tsv: unit, class the unit does not know in the image (placeholder/ms2ptr_impl.h): the lines behind its last function.
@@ -75,6 +77,11 @@ def gms(text):
     return "\n".join(out)
 
 
+def seen(b):
+    """the body as one the compiler sees but does not expand: it learns that the function keeps no address of its arguments"""
+    return b and [b[0].replace("__forceinline ", "inline __declspec(noinline) ", 1)] + b[1:]
+
+
 def body(path, kms, convert):
     """the lines of the definition behind `// @0x<kms>` in a file of src/, or None"""
     if path not in _texts:
@@ -142,7 +149,8 @@ def place(text, rows, get):
                 if top is None: top = tops(lines, at)
                 w = next((i for i in top if i > d), None)
                 if w is not None: use = later.setdefault(w, [])
-        use += ["#ifndef MS2_GMS2_UB_" + r[0]] + ["#line %d" % (LINES + 1000 * k)] * r[4] + r[2] + b + ["#endif"]
+        part = next((x[5:] for x in r[2] if x.startswith("part:")), None)
+        use += ["#ifndef MS2_GMS2_UB_" + r[0] if part is None else "#if !defined(MS2_GMS2_UB_%s) && MS2_GMS2_PART == %s" % (r[0], part)] + ["#line %d" % (LINES + 1000 * k)] * r[4] + [x for x in r[2] if not x.startswith("part:")] + b + ["#endif"]
     out, no = [], 0
     for i, ln in enumerate(lines):
         m = re.match(r"#line (\d+)", ln)
@@ -160,7 +168,9 @@ def at_line(name, n):
 
 def add(text, name, convert):
     rows = ROWS.get(name)
-    if rows: text = place(text, rows, lambda r: body(r[1], r[0], convert))
+    if rows:
+        text = place(text, [(r[0], r[1], [x for x in r[2] if x != "visible"]) + r[3:] for r in rows],
+                     lambda r: (seen if (r[0], r[1], r[3]) in {(q[0], q[1], q[3]) for q in rows if "visible" in q[2]} else list)(body(r[1], r[0], convert) or []))
     if name in UNKNOWN:
         text += "\n#ifdef MS2_GMS2_UNKNOWN_CLASS\n%s#endif\n" % "".join("MS2_GMS2_UNKNOWN_CLASS(%s)\n" % t for t in UNKNOWN[name])
     return text

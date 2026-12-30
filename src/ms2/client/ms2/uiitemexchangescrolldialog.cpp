@@ -777,7 +777,7 @@ int UIItemExchangeScrollDialog::GetMaxMakeCount()
         return 0;
     int nMax = 0;
     MS2Ptr<CExchangeItemInfo> spInfo(m_spExchange);
-    const Unk_ExchangeItemRef* pRecipe = &spInfo->m_receipe;
+    const Unk_ExchangeItemRef* pRecipe = &spInfo->m_receipe; /*GMS2 {*/
     Unk_InventoryItemKey key;
     key.m_id = pRecipe->m_nId;
     key.m_extra = 1;
@@ -824,7 +824,7 @@ int UIItemExchangeScrollDialog::GetMaxMakeCount()
             nStack = spData->GetSlotMax();
     }
     nMax = nStack < nMax ? nStack : nMax;
-    return nMax;
+    return nMax; /*GMS2 }*/
 }
 
 // @0x140f55670

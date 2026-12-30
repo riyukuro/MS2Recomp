@@ -29,7 +29,17 @@
 // The crash reporter DLL (CrashReporter_64.dll) import; the exe calls through its IAT slot (0x142cce1a8).
 extern "C" void (__cdecl* __imp_CrashReporter_RegisterLogFile)(const wchar_t*);
 
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
+
 std::map<int, MS2Ptr<CTextLogFile> > CFileLogger::ms_files;
+#ifdef MS2_GMS2
+// The log paths are emptied in place, the set's own member is called when the program ends.
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tset_traits<CStringW, std::less<CStringW>, std::allocator<CStringW>, false> >::clear
+// MS2_GMS2_LIB forceinline std::set<CStringW>::clear as:LogPathsHere
+#endif  // MS2_GMS2
+
 std::set<CStringW> CFileLogger::ms_paths;
 CRITICAL_SECTION CFileLogger::ms_cs;
 int CFileLogger::ms_nLastId;
@@ -147,7 +157,11 @@ void CFileLogger::FUN_140392430()
             SHFileOperationW(&op);
         }
     }
+#ifndef MS2_GMS2
     ms_paths.clear();
+#else   // MS2_GMS2
+    static_cast<LogPathsHere&>(ms_paths).clear();
+#endif  // !MS2_GMS2
     LeaveCriticalSection(&ms_cs);
 }
 

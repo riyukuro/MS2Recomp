@@ -128,7 +128,7 @@ void UIKillCount::OnNpcKilled(void* pKilled)
         __int64 nCur = pMob->FUN_141670a00(4);
         if (0 < nMax && nCur == 0)
         {
-            if (pMob->IsDead() == 0)
+            if (pMob->IsDead /*GMS2 IsDeadState*/() == 0)
             {
                 PCBase* pPlayer = ((class PCBase*)((class WorldService*)(class Unk_KcWorld*)(((class Unk_KcWorld*)WorldService::GetInstance())))->GetLocalPlayer());
                 if (pPlayer != 0)

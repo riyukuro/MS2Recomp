@@ -6,7 +6,6 @@
 #define MS2_THIS_FILE ""
 #include "ms2/placeholder/ms2stdafx.h"
 #include <math.h>
-#include <bitset>
 #include <string>
 #include <set>
 #include "ms2/placeholder/citemdata.h"
@@ -19,7 +18,6 @@
 #include "ms2/placeholder/termtagcontext.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/cguidecondition.h"
-#include "ms2/placeholder/iclientplatform.h"
 #include "ms2/client/ms2/worldservice.h"
 
 // ---- questions an item passes on to its table row ----
@@ -27,7 +25,9 @@
 // The part of CItem which is needed here.
 struct Unk_FwItem
 {
-    char m_pad0[0x100];
+    char m_pad0[0x64];
+    int m_nRank;                        // +0x64
+    char m_pad68[0x98];
     CItemData* m_pData;                 // +0x100
 };
 static __forceinline CItemData* RowOf(const void* pItem) { return static_cast<const Unk_FwItem*>(pItem)->m_pData; }
@@ -36,17 +36,48 @@ bool Unk_GmsItem::F_140337c80() { return RowOf(this)->IsSkillItem() != 0; }
 int Unk_GmsItem::F_140337ce0() { return RowOf(this)->FUN_14053cbc0(); }
 int Unk_GmsItem::F_140337d00() { return RowOf(this)->IsInstallItem(); }
 int Unk_GmsItem::F_140337d40() { return RowOf(this)->IsRideItem(); }
+int Unk_GmsItem::F_140337d60() { return RowOf(this)->FUN_14053ccc0(); }
 int Unk_GmsItem::F_140337da0() { return RowOf(this)->IsScoreItem(); }
 int Unk_GmsItem::F_140337dc0() { return RowOf(this)->FUN_14053cd50(); }
 int Unk_GmsItem::F_140338070() { return RowOf(this) != 0 && RowOf(this)->IsCashItem() ? 1 : 0; }
-int Unk_GmsItem::F_1403384a0() { return RowOf(this) != 0 ? RowOf(this)->IsPetItem() : 0; }
-int Unk_GmsItem::F_1403384c0() { return RowOf(this) != 0 ? RowOf(this)->IsRideItem() : 0; }
-int Unk_GmsItem::F_1403384e0() { return RowOf(this) != 0 ? RowOf(this)->HasFunction() : 0; }
-int Unk_GmsItem::F_140338750() { return RowOf(this) != 0 ? RowOf(this)->HasMaidId() : 0; }
+int Unk_GmsItem::F_1403384a0()
+{
+    if (RowOf(this) == 0)
+        return 0;
+    return RowOf(this)->IsPetItem();
+}
+int Unk_GmsItem::F_1403384c0()
+{
+    if (RowOf(this) == 0)
+        return 0;
+    return RowOf(this)->IsRideItem();
+}
+int Unk_GmsItem::F_1403384e0()
+{
+    if (RowOf(this) == 0)
+        return 0;
+    return RowOf(this)->HasFunction();
+}
+int Unk_GmsItem::F_140338750()
+{
+    if (RowOf(this) == 0)
+        return 0;
+    return RowOf(this)->HasMaidId();
+}
 int Unk_GmsItem::F_1403387d0() { return RowOf(this) != 0 && RowOf(this)->FUN_14053e460() ? 1 : 0; }
-int Unk_GmsItem::F_140338a30() { return RowOf(this) != 0 ? RowOf(this)->FUN_14053d840() : 0; }
+int Unk_GmsItem::F_140338a30()
+{
+    if (RowOf(this) == 0)
+        return 0;
+    return RowOf(this)->FUN_14053d840();
+}
 int Unk_GmsItem::F_140338a50() { return RowOf(this) != 0 ? RowOf(this)->GetType() == 0xe : 0; }
-int Unk_GmsItem::F_14033aa90() { return RowOf(this) != 0 ? RowOf(this)->GetSkillId() : 0; }
+int Unk_GmsItem::F_14033aa90()
+{
+    if (RowOf(this) == 0)
+        return 0;
+    return RowOf(this)->GetSkillId();
+}
 
 // The same questions under the names the inventory, the pets and the message box use.
 class Unk_InventoryItem
@@ -69,11 +100,27 @@ int Unk_InventoryItem::IsRemakeSkillItem() { return RowOf(this)->FUN_140343ca0()
 // @gms 0x140337ce0 ?FUN_140337ce0@Unk_InventoryItem@@QEAAHXZ
 int Unk_InventoryItem::FUN_140337ce0() { return RowOf(this)->FUN_14053cbc0(); }
 // @gms 0x1403384c0 ?IsRideItem@Unk_InventoryItem@@QEAAHXZ
-int Unk_InventoryItem::IsRideItem() { return RowOf(this) != 0 ? RowOf(this)->IsRideItem() : 0; }
+int Unk_InventoryItem::IsRideItem()
+{
+    if (RowOf(this) == 0)
+        return 0;
+    return RowOf(this)->IsRideItem();
+}
 // @gms 0x14033aa90 ?GetSkillId@Unk_InventoryItem@@QEAAHXZ
-int Unk_InventoryItem::GetSkillId() { return RowOf(this) != 0 ? RowOf(this)->GetSkillId() : 0; }
+int Unk_InventoryItem::GetSkillId()
+{
+    if (RowOf(this) == 0)
+        return 0;
+    return RowOf(this)->GetSkillId();
+}
 // @gms 0x14033aab0 ?GetSkillLevel@Unk_InventoryItem@@QEAAGXZ
-unsigned short Unk_InventoryItem::GetSkillLevel() { return RowOf(this) != 0 ? RowOf(this)->GetSkillLevel() : 0; }
+unsigned short Unk_InventoryItem::GetSkillLevel()
+{
+    const Unk_FwItem* pItem = reinterpret_cast<const Unk_FwItem*>(this);
+    if (pItem->m_pData == 0)
+        return 0;
+    return pItem->m_pData->GetSkillLevel(pItem->m_nRank);
+}
 
 // ---- one body, a second name ----
 
@@ -140,15 +187,6 @@ void Unk_JobSkipField::Parse(CStringW str)
         m_n4 = values[1];
 }
 
-// The tags of a field; the global client has one, NoTombAnimation.
-struct Unk_DeadFieldTags { bool HasPropertyTag(size_t nTag); };
-bool Unk_DeadFieldTags::HasPropertyTag(size_t nTag)
-{
-    if ((int)nTag >= 1)
-        return false;
-    return reinterpret_cast<const std::bitset<1>*>(reinterpret_cast<const char*>(this) + 0x1c8)->test((int)nTag);
-}
-
 // @gms 0x140a910d0 ?GetItemEnchantDialog@@YAPEAXI@Z
 MS2_GMS2_FIND_UI_AS(, void*, GetItemEnchantDialog, UIItemEnchantDialog, unsigned)
 
@@ -199,7 +237,12 @@ CStringW TermTagContext::GetName()
 
 class Unk_MpGmsItem { public: int IsSurvivalItem(); };
 // @gms 0x140338800 ?IsSurvivalItem@Unk_MpGmsItem@@QEAAHXZ
-int Unk_MpGmsItem::IsSurvivalItem() { return RowOf(this) != 0 ? RowOf(this)->IsSurvivalItem() : 0; }
+int Unk_MpGmsItem::IsSurvivalItem()
+{
+    if (RowOf(this) == 0)
+        return 0;
+    return RowOf(this)->IsSurvivalItem();
+}
 
 // ---- the survival mode ----
 
@@ -224,12 +267,6 @@ void SurvivalWorldService::SetFogRefresh(bool b)
     *(reinterpret_cast<bool*>(this) + 0xa00) = b;
     reinterpret_cast<WorldService*>(this)->FUN_141bd6810(1);
 }
-
-// ---- the platform: a dungeon stage means nothing to a platform without a report of its own ----
-
-void IClientPlatform::OnDungeonStart() {}
-void IClientPlatform::OnDungeonEnd() {}
-void IClientPlatform::vfunc_gms57() {}
 
 // ---- the optional values of the guide conditions ----
 

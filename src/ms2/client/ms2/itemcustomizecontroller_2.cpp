@@ -21,6 +21,14 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\itemcustomizecontroller.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "iteminfoslot.h"
+
+#ifdef MS2_GMS2
+#if MS2_GMS2_PART == 0   // the bag was a file of its own
+#include "ms2/client/ms2/itemenchantslotbag_gms2.h"
+#else
+class ItemEnchantSlotBag;
+#endif
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/citem.h"
 #include "ms2/placeholder/astooltip.h"
@@ -136,7 +144,13 @@ template<> inline ItemInfoSlotCanFn& ItemInfoSlotCanFn::operator=(const Delegate
 
 ItemEnchantSlotBag* FUN_1414151d0(NotifyContext::BindData* p);
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(ItemEnchantSlotBag);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 0
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(ItemEnchantSlotBag);
+#endif
+#endif  // !MS2_GMS2
 
 // Header-defined statics (same in every obj that includes the shared item header).
 static CString s_sortNames[] = {"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
@@ -145,7 +159,13 @@ static CString s_stun("stun");
 #include "ms2/placeholder/unk_1402a9d70.h"   // C3: the real ATL::CAtlMap<UINT, CString>
 static Unk_1402a9d70 s_condition(17, 0.75f, 0.25f, 2.25f, 10);
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(ItemInfoSlot);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 1
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(ItemInfoSlot);
+#endif
+#endif  // !MS2_GMS2
 static CString s_itemCount("itemCount");
 
 static CString s_sortNames2[] = {"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
@@ -248,6 +268,7 @@ ItemInfoSlot::CreateParam::CreateParam()
 ItemInfoSlot::ItemInfoSlot(const CString& strName, MS2Ptr<CItem> spItem, int nIndex, int nIconType, int nFlags)
     : MS2DragSlot(strName, nIndex), m_nItemId(0), m_spItem(spItem), m_nTipArg(-1)
 {
+#ifndef MS2_GMS2
     int n1;
     if (nIconType != 0)
         n1 = nIconType;
@@ -260,6 +281,10 @@ ItemInfoSlot::ItemInfoSlot(const CString& strName, MS2Ptr<CItem> spItem, int nIn
     else
         n2 = 0x20;
     m_nFlags = n2;
+#else   // MS2_GMS2
+    m_nIconType = nIconType != 0 ? nIconType : 0x415;
+    m_nFlags = nFlags != 0 ? nFlags : 0x20;
+#endif  // !MS2_GMS2
     UpdateItemId();
     SetEnabled(false);
 }
@@ -269,6 +294,7 @@ ItemInfoSlot::ItemInfoSlot(const CString& strName, CreateParam* pParam)
     : MS2DragSlot(strName, pParam->m_nIndex), m_nItemId(0), m_spItem(pParam->m_spItem),
       m_strSlotText(pParam->m_strSlotText), m_strTip(pParam->m_strTip), m_nTipArg(pParam->m_nTipArg)
 {
+#ifndef MS2_GMS2
     int n1;
     if (pParam->m_nIconType != 0)
         n1 = pParam->m_nIconType;
@@ -281,6 +307,10 @@ ItemInfoSlot::ItemInfoSlot(const CString& strName, CreateParam* pParam)
     else
         n2 = 0x20;
     m_nFlags = n2;
+#else   // MS2_GMS2
+    m_nIconType = pParam->m_nIconType != 0 ? pParam->m_nIconType : 0x415;
+    m_nFlags = pParam->m_nFlags != 0 ? pParam->m_nFlags : 0x20;
+#endif  // !MS2_GMS2
     m_strCount = pParam->m_strCount;
     UpdateItemId();
     SetEnabled(pParam->m_bEnabled);

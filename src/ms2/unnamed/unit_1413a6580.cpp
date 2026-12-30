@@ -127,6 +127,7 @@ void CGuideConditionInput::vfunc_4()
 }
 MS2_REPLACE_METHOD(0x1413A67D0, CGuideConditionInput, vfunc_4, 36, 0x0C16BB1F);
 
+#ifndef MS2_GMS2
 // @0x1413a6800
 CStringW CGuideConditionInput::vfunc_7()
 {
@@ -135,6 +136,7 @@ CStringW CGuideConditionInput::vfunc_7()
     return str;
 }
 MS2_REPLACE_METHOD(0x1413A6800, CGuideConditionInput, vfunc_7, 167, 0xFEF9E619);
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionActionInput -------------------------------------------------------------------------------------------
 
@@ -155,13 +157,19 @@ MS2_REPLACE_METHOD(0x1413A6910, CGuideConditionActionInput, GetTypeName, 61, 0x9
 int CGuideConditionActionInput::vfunc_3()
 {
     int nKey = 0;
+#ifndef MS2_GMS2
     int nAltKey0, nAltKey1, nAltKey2;
+#endif  // !MS2_GMS2
     nKey = ((class CKeyTable*)(class Unk_GcKeyBinds*)(reinterpret_cast<Unk_GcKeyBinds*>(GetKeyTable())))->FindKeyByActionAndPriority(m_n20, 0);
     if (nKey != 0)
     {
         if (reinterpret_cast<Unk_GcKeyboard*>(FUN_14025e7c0())->IsKeyDown(nKey, false, 0))
             return ApplyNot(1);
+#ifndef MS2_GMS2
         nAltKey0 = 0;
+#else   // MS2_GMS2
+        int nAltKey0 = 0;
+#endif  // !MS2_GMS2
         if (((class CKeyTable*)reinterpret_cast<Unk_GcKeyBinds*>(GetKeyTable()))->GetPairKey(nKey, nAltKey0) != 0 && reinterpret_cast<Unk_GcKeyboard*>(FUN_14025e7c0())->IsKeyDown(nAltKey0, false, 0))
             return ApplyNot(1);
     }
@@ -170,7 +178,11 @@ int CGuideConditionActionInput::vfunc_3()
     {
         if (reinterpret_cast<Unk_GcKeyboard*>(FUN_14025e7c0())->IsKeyDown(nKey, false, 0))
             return ApplyNot(1);
+#ifndef MS2_GMS2
         nAltKey1 = 0;
+#else   // MS2_GMS2
+        int nAltKey1 = 0;
+#endif  // !MS2_GMS2
         if (((class CKeyTable*)reinterpret_cast<Unk_GcKeyBinds*>(GetKeyTable()))->GetPairKey(nKey, nAltKey1) != 0 && reinterpret_cast<Unk_GcKeyboard*>(FUN_14025e7c0())->IsKeyDown(nAltKey1, false, 0))
             return ApplyNot(1);
     }
@@ -179,7 +191,11 @@ int CGuideConditionActionInput::vfunc_3()
     {
         if (reinterpret_cast<Unk_GcKeyboard*>(FUN_14025e7c0())->IsKeyDown(nKey, false, 0))
             return ApplyNot(1);
+#ifndef MS2_GMS2
         nAltKey2 = 0;
+#else   // MS2_GMS2
+        int nAltKey2 = 0;
+#endif  // !MS2_GMS2
         if (((class CKeyTable*)reinterpret_cast<Unk_GcKeyBinds*>(GetKeyTable()))->GetPairKey(nKey, nAltKey2) != 0 && reinterpret_cast<Unk_GcKeyboard*>(FUN_14025e7c0())->IsKeyDown(nAltKey2, false, 0))
             return ApplyNot(1);
     }

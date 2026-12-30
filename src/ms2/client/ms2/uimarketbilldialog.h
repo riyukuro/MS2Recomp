@@ -40,8 +40,6 @@ public:
 #ifndef MS2_GMS2
     float FillFeeTexts(MS2Ptr<ASTextField> spFee, MS2Ptr<ASTextField> spFeeText, const PaymentMap& mapPay);   // 0x140ea7e70 fill the fee texts; the height they gained
     float FillPaybackTexts(MS2Ptr<ASTextField> spPayback, MS2Ptr<ASTextField> spPaybackText, const PaymentMap& mapPay);   // 0x140ea8ab0 the same for the random payback
-#else   // MS2_GMS2
-    inline int FillFeeTexts(ASTextField* spFee, ASTextField* spFeeText, const PaymentMap& mapPay);   // the lines the fee texts gained as a height; there is no random payback
 #endif  // !MS2_GMS2
     MS2Ptr<TMarketBillDataParam> GetParam();                   // 0x140ea8da0 a copy of the parameter
     void InitData();                                           // 0x140ea8df0 "initData": hand the bill rows and the texts to the movie

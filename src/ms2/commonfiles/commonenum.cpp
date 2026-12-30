@@ -1170,6 +1170,10 @@ int Parse_140219400(const CStringA& value) {
     return 0;
 }
 #endif  // !MS2_GMS2
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<CStringA, unsigned, CommonEnumNoCaseLess, std::allocator<std::pair<const CStringA, unsigned> >, false> >::erase/2
+#endif  // MS2_GMS2
+
 std::map<CStringA,unsigned,CommonEnumNoCaseLess> cache; // 0x143aac740, inferred
 
 // cashproductdata's enum table (.text$di 0x1400b48d0): its constructor is 0x140220190 (defined
@@ -1190,21 +1194,15 @@ static Unk_CashEnumTable s_enumTable;
 // The constructor empties the map in place, the map's own clear is only called when the program ends.
 struct Unk_CashEnumCacheHere : std::map<CStringA, unsigned, CommonEnumNoCaseLess>
 {
-    __forceinline void ClearHere()
+    __forceinline void ClearHere() noexcept
     {
-        _Nodeptr pHead = _Get_data()._Myhead;
-        _Nodeptr pNode = pHead->_Parent;
-        for (_Nodeptr pNext = pNode; !pNext->_Isnil; pNode = pNext)
-        {
-            _Erase(pNext->_Right);
-            pNext = pNext->_Left;
-            _Alnode_traits::destroy(_Getal(), std::addressof(pNode->_Myval));
-            _Node::_Freenode0(_Getal(), pNode);
-        }
-        pHead->_Parent = pHead;
-        pHead->_Left = pHead;
-        pHead->_Right = pHead;
-        _Get_data()._Mysize = 0;
+        auto& data = _Get_data();
+        _Nodeptr pHead = data._Myhead;
+        _Erase(data._Root());
+        data._Root() = pHead;
+        data._Lmost() = pHead;
+        data._Rmost() = pHead;
+        data._Mysize = 0;
     }
 };
 #endif  // MS2_GMS2
@@ -1269,7 +1267,12 @@ int Parse_14021af40(const CStringA& value)
 {
     if (value.IsEmpty())
         return -1;
+#ifndef MS2_GMS2
     if (cache.find(value) != cache.end()) {
+#else   // MS2_GMS2
+    std::map<CStringA,unsigned,CommonEnumNoCaseLess>::iterator itEnd = cache.end();
+    if (cache.find(value) != itEnd) {
+#endif  // !MS2_GMS2
         (void)((!!0)||(_wassert(L"0",L"e:\\build\\kr\\22_04\\ms2code\\commonfiles\\commonenum.cpp",0x431),0));
         return cache[value];
     }

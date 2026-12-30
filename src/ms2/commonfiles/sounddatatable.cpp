@@ -27,8 +27,12 @@ template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_
 CString GetXmlPath(const CString& strDir, const CString& strFile);   // returns its hidden pointer in rax
 CString Unk_ReadString(class Unk_XmlNode*, char const*, CString);   // C3: was FUN_14015f710
 int GetIntAttr(TiXmlElement* pElem, const char* pszName, int nDefault);                     // integer attribute
+
+#ifdef MS2_GMS2
+int XmlGetAttr(TiXmlElement* pElem, const char* pszName, int& nValue);
+#endif  // MS2_GMS2
 int GetRegion();                                                      // current language id
-CString FUN_1406522f0(int nLanguage);                                     // language id -> file name suffix
+CString FUN_1406522f0 /*GMS2 FUN_140652030*/(int nLanguage);                                     // language id -> file name suffix
 CString ToCString(const char* psz, int nFlags);                       // path conversion
 void XmlSetAttr(class TiXmlElement *, char const *, class ATL::CStringT<char, class StrTraitMFC_DLL<char, class ATL::ChTraitsCRT<char>>> const &);
 void XmlSetAttr(class TiXmlElement*, char const*, int);   // C3: was FUN_140873ca0
@@ -222,15 +226,16 @@ void CSoundDataTable::SetLanguage(int nLanguage)
 {
     CString strFile;
 #ifndef MS2_GMS2
-    strFile.Format("soundDataTable_%s.xml", (const char*)FUN_1406522f0(nLanguage));
-#else   // MS2_GMS2
-    {
-        CString strLanguage = FUN_1406522f0(nLanguage);
-        strFile.Format("soundDataTable_%s.xml", (const char*)strLanguage);
-    }
-#endif  // !MS2_GMS2
+    strFile.Format("soundDataTable_%s.xml", (const char*)FUN_1406522f0 /*GMS2 FUN_140652030*/(nLanguage));
     CString strDir("Table");
     m_strPath = GetXmlPath(strDir, strFile);
+#else   // MS2_GMS2
+    {
+        CString strLanguage = FUN_1406522f0 /*GMS2 FUN_140652030*/(nLanguage);
+        strFile.Format("soundDataTable_%s.xml", (const char*)strLanguage);
+    }
+    m_strPath = GetXmlPath("Table", strFile);
+#endif  // !MS2_GMS2
 }
 
 // @0x140818460
@@ -316,6 +321,16 @@ void CSoundDataTable::SetTriggerVoiceSounds(const SoundList& list)
     }
 }
 
+#ifdef MS2_GMS2
+inline int Unk_IntAttr(TiXmlElement* pElem, const char* pszName, int nDefault)
+{
+    int nValue;
+    if (XmlGetAttr(pElem, pszName, nValue) != TIXML_SUCCESS)
+        return nDefault;
+    return nValue;
+}
+#endif  // MS2_GMS2
+
 // @0x140818c30
 int CSoundDataTable::ParseSection(TiXmlElement* pRoot, const char* pszTag, int nType, SoundMap& map)
 {
@@ -331,7 +346,11 @@ int CSoundDataTable::ParseSection(TiXmlElement* pRoot, const char* pszTag, int n
     {
         CString strId;
         strId = Unk_ReadString((class Unk_XmlNode*)(pElem), "id", CString(""));
+#ifndef MS2_GMS2
         int nLengthMs = GetIntAttr(pElem, "lengthms", 0);
+#else   // MS2_GMS2
+        int nLengthMs = Unk_IntAttr(pElem, "lengthms", 0);
+#endif  // !MS2_GMS2
         CSoundDataEntry* pEntry = &map[strId];
         pEntry->nType = nType;
         pEntry->strName = strId;

@@ -180,7 +180,11 @@ UIGameMenuDialog* FindGameMenuDialog(int);   // C3: was FindGameMenuDialog
 #include "ms2/client/ms2/uiservice.h"
 #endif  // MS2_GMS2
 
+#ifndef MS2_GMS2
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140178270 (std::vector<int>)
+#else   // MS2_GMS2
+#include "ms2/placeholder/xmlattr.h"
+#endif  // !MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

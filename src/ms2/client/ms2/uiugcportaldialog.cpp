@@ -297,7 +297,7 @@ void UIUGCPortalDialog::FUN_140fb1040()
     std::set<int>* pRemembered = reinterpret_cast<std::set<int>*>(&reinterpret_cast<WorldMapManager*>(GetWorldMapManager())->GetPortalFields());
     WorldMapManager::TileGroups* pEntries = &reinterpret_cast<WorldMapManager*>(GetWorldMapManager())->GetTileGroups();   // C3: was Unk_UgcpMgr::FUN_141b978c0
     WorldMapManager::TileGroups::iterator it;
-    std::vector<int> ids;
+    std::vector<int /*GMS2 unsigned int*/> ids;
     for (it = pEntries->begin(); it != pEntries->end(); it++)
     {
         if (!FUN_140fb1860(it->first))
@@ -311,27 +311,27 @@ void UIUGCPortalDialog::FUN_140fb1040()
                 continue;
             if (Unk_ArrayFind<unsigned int>(DAT_143ab3058, spEntry.operator->()->m_34) == -1)
                 continue;
-            ids.push_back(reinterpret_cast<const int&>(spEntry.operator->()->m_34));
+            ids.push_back(reinterpret_cast<const int /*GMS2 unsigned int*/&>(spEntry.operator->()->m_34));
         }
     }
     std::set<int>& remembered = *pRemembered;
     std::set<int>::iterator kEnd = remembered.end();
     for (std::set<int>::iterator k = remembered.begin(); k != kEnd; ++k)
     {
-        int nId = *k;
+        int /*GMS2 unsigned int*/ nId = *k;
         if (Unk_ArrayFind<unsigned int>(DAT_143ab3058, reinterpret_cast<const unsigned int&>(nId)) == -1)
             continue;
         ids.push_back(nId);
     }
     std::sort(ids.begin(), ids.end(), Unk_UgcpNameLess());
-    std::vector<int>& sorted = ids;
-    std::vector<int>::const_iterator mEnd = sorted.end();
-    for (std::vector<int>::const_iterator m = sorted.begin(); m != mEnd; ++m)
+    std::vector<int /*GMS2 unsigned int*/>& sorted = ids;
+    std::vector<int /*GMS2 unsigned int*/>::const_iterator mEnd = sorted.end();
+    for (std::vector<int /*GMS2 unsigned int*/>::const_iterator m = sorted.begin(); m != mEnd; ++m)
     {
         unsigned int nId = *m;
         ASObj item(2);
-        item.SetWStringMember("id", StringFormat(L"{0}", nId));
-        item.SetWStringMember("label", CStringTable::GetInstance()->FUN_141811980(3, nId));
+        item.SetWStringMember /*GMS2 item.PutWString*/("id", StringFormat(L"{0}", nId));
+        item.SetWStringMember /*GMS2 item.PutWString*/("label", CStringTable::GetInstance()->FUN_141811980(3, nId));
         spCombo.operator->()->AddItemRow(item);
     }
     spCombo.operator->()->SetSelectedIndex(0);

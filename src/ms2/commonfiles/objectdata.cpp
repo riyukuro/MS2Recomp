@@ -54,6 +54,10 @@ extern int DAT_1439ed00c;                                               // row c
 
 typedef ATL::CAtlMap<unsigned, CObjectDataPtr> CObjectDataMap;
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<CStringA, ATL::CElementTraits<CStringA> >::SetCount
+#endif  // MS2_GMS2
+
 static CObjectDataMap s_cache;                                          // 0x143ab0a50
 static CLockCriticalSection s_lock;                                     // 0x143ab0a20
 

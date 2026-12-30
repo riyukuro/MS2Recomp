@@ -28,7 +28,17 @@ class GFxSceneService { public: int GetSubSceneId(); };  // C3: member view (0x1
 // The target's name-tag anchor record.
 class Unk_PopupTarget : public CPtred {};   // a UINameTag::Entity (its anchor getter FUN_141a5e5d0 is called through that class)
 class MyPC; class PCBase;
+#ifndef MS2_GMS2
 template <> MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source);
+#else   // MS2_GMS2
+template <> inline MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source)      // expanded in the caller; class 0x6200004
+{
+    void* pCast = 0;
+    if (Source != 0 && reinterpret_cast<efd::IBase*>(Source)->TypeCast(0x6200004, &pCast))
+        return static_cast<MyPC*>(pCast);
+    return 0;
+}
+#endif  // !MS2_GMS2
 
 // The popup clip: ASGameEntity plus the helpers this unit calls.
 class Unk_EpEntity : public ASGameEntity

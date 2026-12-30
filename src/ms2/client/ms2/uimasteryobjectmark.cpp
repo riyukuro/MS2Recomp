@@ -51,7 +51,23 @@ public:
 int FUN_141277f40();
 float FUN_1412762d0(const NiPoint3& pt);                 // the screen y offset of a world point
 int FUN_1408a1360(Vector3 a, Vector3 b);        // the two points are on the same side
+#ifndef MS2_GMS2
 namespace Common { class Constants { public: template<class T> class Value { public: T* Get(); }; }; }   // C3: view of clientconstants.h; Value<float>::Get() is 0x140298f40
+#else   // MS2_GMS2
+// The getter is only declared: the image calls it everywhere in this unit.
+namespace Common
+{
+class Constants
+{
+public:
+    template <class T> class Value
+    {
+    public:
+        T* Get();
+    };
+};
+}
+#endif  // !MS2_GMS2
 class Unk_AuCfgValue
 {
 public:

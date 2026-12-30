@@ -94,7 +94,12 @@ class RTHandle
 {
 public:
     bool   NextCapture(RenderNotify* render);
+#ifndef MS2_GMS2
     Entry* GetRenderEntry() const;
+#else   // MS2_GMS2
+    Entry* GetRenderEntry() const;
+    ~RTHandle();
+#endif  // !MS2_GMS2
 private:
     void* pData;
 };
@@ -102,7 +107,12 @@ private:
 class Renderer2D
 {
 public:
+#ifndef MS2_GMS2
     ContextImpl::RenderNotify* GetContextNotify() const;
+#else   // MS2_GMS2
+    ContextImpl::RenderNotify* GetContextNotify() const;
+    void Display(class TreeRoot* pRoot);
+#endif  // !MS2_GMS2
 };
 } }
 class Unk_BgDispHandle;
@@ -114,9 +124,16 @@ public:
     Unk_BgHandleRef(const Unk_BgHandleRef& r);                              // 0x14127c160
     Scaleform::RefCountImpl* m_p;                                           // the handle data (RefCountImpl AddRef 0x14257dc30)
 };
+#ifndef MS2_GMS2
 class Unk_BgDispBase : public Unk_BgHandleRef
 {
 public:
+#else   // MS2_GMS2
+class Unk_BgDispBase
+{
+public:
+    Unk_BgHandleRef m_ref;
+#endif  // !MS2_GMS2
     Unk_BgDispBase(const Unk_BgDispBase& r);                                // 0x14127c3d0
 };
 class Unk_BgDispHandle : public Unk_BgDispBase

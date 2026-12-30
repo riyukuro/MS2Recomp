@@ -198,10 +198,10 @@ void UIHomeInfoEditDialog::OnConfirm()
                     FUN_140710590(packet);
                 }
                 else
-                {
+                { /*GMS2 {*/
                     Unk_MsgBoxPtr box = CreateMessageBox(0, CStringW(strMessage), 0, CStringW(L""));
                     if (box.get() != 0)
-                        FUN_14151f150(box);
+                        FUN_14151f150(box); /*GMS2 }*/
                     return;
                 }
             }

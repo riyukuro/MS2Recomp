@@ -70,6 +70,17 @@ class Unk_SingletonObj* GetCommonResource();   // C3: was GetCommonResource
 
 // A Constants::Value<int> seen through its Read (the inline COMDAT 0x140ad5c50 lives in another unit).
 class Unk_SSGConstValue { public: int GetValue(void); }; class Unk_CcConstValue : public Unk_SSGConstValue {};
+
+#ifdef MS2_GMS2
+// The read of a constant, visible here: expanded where the inliner still has room, called elsewhere.
+inline int Unk_SSGConstValue::GetValue()
+{
+    Common::Constants::Value<int>* pValue = reinterpret_cast<Common::Constants::Value<int>*>(this);
+    if (!pValue->m_defined)
+        pValue->Error("constants is not set");
+    return pValue->m_value;
+}
+#endif  // MS2_GMS2
 // C3: the former option-entry member view. 0x140298f40 is Common::Constants::Value<float>::Get()
 // (clientconstants.h). Its body is the generic Value<T>::Get() instantiated in
 // unit_1402ab440_constantsblocks.cpp, and the callers read the float through the
@@ -248,8 +259,12 @@ MS2_REPLACE_METHOD(0x141022F60, StateCashCall, vfunc_5, 412, 0x78998610);
 void StateCashCall::vfunc_3(double fTime)
 {
     State::vfunc_3(fTime);
+#ifndef MS2_GMS2
     __declspec(align(16)) Vector3 kPoint = DAT_143b01a60;
     m_pOwner->vfunc_68(&kPoint, fTime, 0, 0, 0);
+#else   // MS2_GMS2
+    reinterpret_cast<Unk_PCBaseMoveSlot*>(m_pOwner)->Move(efd::Point3::ZERO, fTime, 0, 0, 0);
+#endif  // !MS2_GMS2
     m_nElapsed += (int)FUN_14028d260((float)fTime);
     if (m_nElapsed >= m_nEnd)
     {
@@ -457,7 +472,7 @@ MS2_REPLACE_METHOD(0x141023B50, StateCashCall, GetEffectName, 202, 0x0E80E190);
 // @0x141023c20
 int StateCashCall::GetDuration()
 {
-    int nDuration = reinterpret_cast<Unk_CcConstValue*>(&static_cast<Client::Constants*>(GetClientConstants())->TaxiCallDuration)->GetValue();
+    int /*GMS2 unsigned*/ nDuration = reinterpret_cast<Unk_CcConstValue*>(&static_cast<Client::Constants*>(GetClientConstants())->TaxiCallDuration)->GetValue();
     switch (GetCallType()) {
     case 2:
     case 3:

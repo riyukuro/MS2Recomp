@@ -69,6 +69,19 @@ int XmlGetAttr(class TiXmlElement*, char const*, __int64&);   // C3: was FUN_140
 int XmlGetAttr(class TiXmlElement *, char const *, class ATL::CStringT<wchar_t, class StrTraitMFC_DLL<wchar_t, class ATL::ChTraitsCRT<wchar_t>>> &);
 int ConvertPriceType(int nPriceType);                          // the xml priceType -> the runtime enum
 enum eShopSaleTag { eShopSaleTag_None = 0 }; template <class E> int XmlValue(TiXmlElement*, const char*, E&);   // "saleTag"
+
+#ifdef MS2_GMS2
+int XmlQuery(TiXmlElement* pElem, const char* pszName, int& nOut);
+// The image reads the tag in the function itself.
+template <class E> inline int XmlValue(TiXmlElement* pElem, const char* pszName, E& eOut)
+{
+    int nValue = 0;
+    int nResult = XmlQuery(pElem, pszName, nValue);
+    if (nResult == 0)
+        eOut = (E)nValue;
+    return nResult;
+}
+#endif  // MS2_GMS2
    // the feature/locale singleton
 CString GetXmlPath(const CString& strDir, const CString& strFile);        // Table/<file>
 class Unk_1401d3200;

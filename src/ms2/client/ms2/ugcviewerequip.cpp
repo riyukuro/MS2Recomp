@@ -647,6 +647,23 @@ void CUgcViewerBanner::vfunc_4()
     TSingleton<CUgcManager>::GetInstance()->FUN_141888770(spEntity, spTexture);
 }
 
+#ifdef MS2_GMS2
+// The type check of the graphics library, expanded in this unit.
+inline bool Unk_NiIsKindOf(const NiRTTI* pkRTTI, const NiObject* pkObject)
+{
+    for (const NiRTTI* p = pkObject->GetRTTI(); p; p = p->GetBaseRTTI())
+    {
+        if (p == pkRTTI)
+            return true;
+    }
+    return false;
+}
+inline NiObject* Unk_NiCast(const NiRTTI* pkRTTI, const NiObject* pkObject)
+{
+    return Unk_NiIsKindOf(pkRTTI, pkObject) ? const_cast<NiObject*>(pkObject) : 0;
+}
+#endif  // MS2_GMS2
+
 // @0x1418a0b10
 void CUgcViewerBanner::vfunc_5()
 {
@@ -666,7 +683,14 @@ void CUgcViewerBanner::vfunc_5()
         {
             if (NiAVObject* pMesh = pRoot->GetObjectByName(strMesh.c_str()))
             {
+#ifndef MS2_GMS2
                 NiTexturingProperty* pProperty = NiDynamicCast(NiTexturingProperty, pMesh->GetProperty(NiProperty::TEXTURING));
+#else   // MS2_GMS2
+                NiTexturingProperty* pProperty = 0;
+                NiProperty* pRaw = pMesh->GetProperty(NiProperty::TEXTURING);
+                if (pRaw)
+                    pProperty = static_cast<NiTexturingProperty*>(Unk_NiCast(&NiTexturingProperty::ms_RTTI, pRaw));
+#endif  // !MS2_GMS2
                 if (pProperty != 0)
                 {
                     NiTexturingProperty::Map* pMap = pProperty->GetDecalMap(0);

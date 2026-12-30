@@ -298,7 +298,11 @@ using namespace guilddef4;
 #endif  // !MS2_GMS2
 #define MP_COPY(T)    template MS2Ptr<T>::MS2Ptr(const MS2Ptr<T>&);
 #define MP_INT(T)     template MS2Ptr<T>::MS2Ptr(int);
+#ifndef MS2_GMS2
 #define MP_RAW(T)     template MS2Ptr<T>::MS2Ptr(T*);
+#else   // MS2_GMS2
+#define MP_RAW(T)     template MS2Ptr<T>::MS2Ptr(T*, int);
+#endif  // !MS2_GMS2
 #define MP_DEF(T)     template MS2Ptr<T>::MS2Ptr();
 #define MP_DTOR(T)    template MS2Ptr<T>::~MS2Ptr();
 #define MP_ASSIGN(T)  template MS2Ptr<T>& MS2Ptr<T>::operator=(const MS2Ptr<T>&);

@@ -44,6 +44,11 @@
 class Unk_140166410;
 
 static CString s_strStun = "stun";
+
+#ifdef MS2_GMS2
+static CString s_strMarketSortName[8] = { "None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd" };
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static Unk_1402a9d70 s_cond(17, 0.75f, 0.25f, 2.25f, 10);
 static UICommon::CMyPCKeyInputController s_keyController;
 
@@ -305,7 +310,7 @@ void UIBlackMarketDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const CString
     if (strMethod.CompareNoCase("getRegisterItemTooltip") == 0)
     {
         __int64 nUid = FUN_141b71960(pArgs->FUN_1422b8d30());
-        ASTooltip tip(((Unk_LocalPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer()), 0x80, 2);
+        ASTooltip tip(((Unk_LocalPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer()), 0x80, 2); /*GMS2 {*/
         MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(nUid);
         if (spItem.get())
         {
@@ -314,7 +319,7 @@ void UIBlackMarketDialog::vfunc_45(Scaleform::GFx::Value* pRetVal, const CString
                 tip.SetEnablePreview(spItem);
                 *pRetVal = tip.GetValue();
             }
-        }
+        } /*GMS2 }*/
     }
     else if (strMethod.CompareNoCase("getEquipmentItemTooltip") == 0)
     {
@@ -482,7 +487,11 @@ void UIBlackMarketDialog::OnDetailButtonClick(const Scaleform::GFx::FunctionHand
 {
     if (!IsCurrentPage(m_spMesoSearchSingle.get()) && !IsCurrentPage(m_spMesoRegister.get()))
         return;
+#ifndef MS2_GMS2
     const CString& strUrl = reinterpret_cast<Unk_Cfg*>(GetClientConstants())->m_6198.operator CString();
+#else   // MS2_GMS2
+    const CString& strUrl = GetClientConstants()->MesoMarketTokenDetailUrl;
+#endif  // !MS2_GMS2
     if (strUrl.IsEmpty() == true)
         return;
     FUN_1418fe1c0(strUrl);
@@ -503,4 +512,15 @@ void Unk_BlackMarketAnchor(void* pDst, const void* pSrc)
 // MS2-RANGE: 0x142cbce10-0x142cbce90 .text$yd
 static CString s_strPremiumSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strSkillTag2("skill");
+#endif  // MS2_GMS2
 static CString s_strSkill = "skill";
+
+#ifdef MS2_GMS2
+static CString s_strStunTag2("stun");
+#endif  // MS2_GMS2

@@ -234,7 +234,11 @@ std::map<std::pair<int, int>, unsigned> g_packetThrottle;     // 0x143ab0ab0
 // @0x140710500
 COutPacket::COutPacket(int nType, int nUnk)
 {
+#ifndef MS2_GMS2
     m_aBuffer.SetCount(0x100, -1);
+#else   // MS2_GMS2
+    reinterpret_cast<Unk_PacketBuffer&>(m_aBuffer).SetCount(0x100, -1);
+#endif  // !MS2_GMS2
     FUN_140710740(nType, nUnk, true);
 }
 // @0x140710590
@@ -287,7 +291,11 @@ MS2_REPLACE_METHOD(0x140710740, COutPacket, FUN_140710740, 152, 0x978D8940);
 void FUN_1407107e0(COutPacket* packet, int type, int unk, const void* data, int count)
 {
     packet->m_aBuffer.RemoveAll();
+#ifndef MS2_GMS2
     packet->m_aBuffer.SetCount(0x100, -1);
+#else   // MS2_GMS2
+    reinterpret_cast<Unk_PacketBuffer&>(packet->m_aBuffer).SetCount(0x100, -1);
+#endif  // !MS2_GMS2
     packet->FUN_140710740(type, unk, true);
     packet->WriteBytes(data, count);
 }

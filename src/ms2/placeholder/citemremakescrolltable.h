@@ -21,6 +21,10 @@ public:
     virtual ~CItemRemakeScrollTable();                      // 0x140615640
 
     int Load();                                             // 0x140615700 parses Table/itemRemakeScroll.xml (always 1)
+
+#ifdef MS2_GMS2
+    int LoadTable();                                        // body of Load, expanded there
+#endif  // MS2_GMS2
     int Reload();                                           // 0x140615b70 clears the map and loads again
     CItemRemakeScrollDataPtr GetData(int nId);              // 0x140615bf0 the row of a scroll id (null when missing)
 

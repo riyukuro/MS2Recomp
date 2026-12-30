@@ -38,6 +38,7 @@
 
 #ifdef MS2_GMS2
 // MS2_GMS2_LIB forceinline ATL::CAtlMap<CString, CString, ATL::CStringElementTraitsI<CString> >::GetStartPosition
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<CString, CQuestConditionCheckerUserFind::Handler, ATL::CStringElementTraitsI<CString> >::Lookup/mutable
 #endif  // MS2_GMS2
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -50,11 +51,12 @@ int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_14
 CString Unk_ReadString(class Unk_XmlNode*, char const*, CString);   // C3: was FUN_14015f710
 CLogString* GetLogString();                                                                // the log singleton
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
+#ifndef MS2_GMS2
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140177de0 (CAtlArray<int>), FUN_1401782a0 (std::vector<unsigned>)
-
-#ifdef MS2_GMS2
-template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim);
-#endif  // MS2_GMS2
+#else   // MS2_GMS2
+#include "ms2/placeholder/splitlist_gms2.h"
+template <> void XmlSplit(const CString& str, std::vector<unsigned int>& out, const char* pszDelim);
+#endif  // !MS2_GMS2
 void Unk_ParseExtra(CString strBody, CConditionDict* pDict);                                // "k=v,k=v" into a dictionary
 int FUN_140718170(const CString& str);
 unsigned int ParseUInt(const CString& str);

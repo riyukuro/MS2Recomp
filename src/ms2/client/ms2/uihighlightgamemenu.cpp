@@ -463,7 +463,8 @@ void UIHighlightGameMenu::vfunc_43()
         int nHeight = FUN_1418dd0d0() + 0x24;
         pDlg->vfunc_2(2, 8, -1 * nHeight + m_nMargin);
 #else   // MS2_GMS2
-        pDlg->vfunc_2(2, 8, -(FUN_1418dd0d0() + 0x2c));
+        int nHeight = FUN_1418dd0d0() + 0x2c;
+        pDlg->vfunc_2(2, 8, -nHeight);
 #endif  // !MS2_GMS2
     }
 }

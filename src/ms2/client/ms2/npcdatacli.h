@@ -65,6 +65,7 @@ public:
     MS2Ptr<NpcDataCli> Find(unsigned nId);                  // 0x140a7cab0
 #else   // MS2_GMS2
     static MS2Ptr<NpcDataCli> Find(unsigned nId);           // reads the npc's own file at the first request, no table object
+    static unsigned GetEmotionId(unsigned nId);
 #endif  // !MS2_GMS2
     void LoadAll();                                         // 0x140a7cbf0
     void IndexAllRegions();                                 // 0x140a7cc70

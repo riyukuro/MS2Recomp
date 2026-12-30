@@ -165,8 +165,10 @@ void CMyCharacter::FUN_140d9f1c0(CInPacket& packet)
 // @0x140d9f200
 void CMyCharacter::OnTitlesPacket(CInPacket& packet)
 {
+#ifndef MS2_GMS2
     m_titles.Decode(packet);
     reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyDebugState));
+#endif  // !MS2_GMS2
 }
 
 // @0x140d9f2c0
@@ -259,6 +261,7 @@ bool CMyCharacter::FUN_140d9f5d0(int nIndex)
 // @0x140d9f600
 CStringW CMyCharacter::FUN_140d9f600(int nIndex)
 {
+#ifndef MS2_GMS2
     switch (nIndex)
     {
     case 0:
@@ -272,6 +275,9 @@ CStringW CMyCharacter::FUN_140d9f600(int nIndex)
     default:
         return L"";
     }
+#else   // MS2_GMS2
+    return L"";
+#endif  // !MS2_GMS2
 }
 
 // @0x140d9f710

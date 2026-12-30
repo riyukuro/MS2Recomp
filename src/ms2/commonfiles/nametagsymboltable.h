@@ -280,7 +280,7 @@ public:
     int IsShown(unsigned short nId);                                    // 0x1406c5c80 hideSymbol set and the condition holds not
     unsigned int CheckCondition(unsigned short nId);                    // 0x1406c5d60 the own player fulfils the condition
     CStringW GetIconRanked(unsigned short nId, Unk_NametagActor* pActor);   // 0x1406c61a0
-    CStringW GetIcon(unsigned short nId, Unk_NametagActor* pActor);     // 0x1406c6360
+    CStringW GetIcon(unsigned short nId, Unk_NametagActor* pActor /*GMS2 pActor, int nUnused*/);     // 0x1406c6360
     CStringW GetIconName(unsigned short nId, void* pUnused);            // 0x1406c66d0 the plain icon name
 
 #ifndef MS2_GMS2

@@ -1,3 +1,13 @@
 #kms	symbol	unit
-140bd8fa0	?TooltipText@CTab@UICloset@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ	client/ms2/uiclosetdialog.cpp
-1409ac2c0	?GetSalePriceFromData@ASBillData@@QEAA_JPEAVAScript@@@Z	client/ms2/asbilldata.cpp
+141043760	??0Unk_NodeWalker@@QEAA@PEAVNiAVObject@@@Z	client/ms2/uichaoslightdialog.cpp
+1410447b0	?FUN_1410447b0@Unk_NodeWalker@@QEAAXPEAVNiAVObject@@@Z	client/ms2/uichaoslightdialog.cpp
+1410446c0	?FUN_1410446c0@Unk_NodeWalker@@QEAAPEAVNiAVObject@@_N@Z	client/ms2/uichaoslightdialog.cpp
+141043760	??0Unk_NodeWalker@@QEAA@PEAVNiAVObject@@@Z	client/ms2/textureoverrideeffectparam.cpp
+1410447b0	?FUN_1410447b0@Unk_NodeWalker@@QEAAXPEAVNiAVObject@@@Z	client/ms2/textureoverrideeffectparam.cpp
+1410446c0	?FUN_1410446c0@Unk_NodeWalker@@QEAAPEAVNiAVObject@@_N@Z	client/ms2/textureoverrideeffectparam.cpp
+141044210	?QueueChildren@Unk_NodeWalker@@QEAAXPEAVNiNode@@@Z	client/ms2/textureoverrideeffectparam.cpp
+1410479a0	?FUN_1410479a0@@YAXPEAVNiObjectNET@@AEBVNiFixedString@@AEBVNiColor@@@Z	client/ms2/chaoslighttransitiondata.cpp
+140966ea0	?GetPlanarDistance@@YAMVPoint3@efd@@0@Z	client/ms2/mapmetamanager.cpp
+141192780	?GetHorizontalDirection@@YA?AVPoint3@efd@@V12@0_N@Z	client/ms2/mapmetamanager.cpp
+1422ebb80	?SelectFontConfig@NiGFxLocalizeManager@@QEAA_NPEAVLoader@GFx@Scaleform@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	gfxui/nigfxlocalizemanager.cpp
+1422ebf10	?FindFontConfig@NiGFxLocalizeManager@@QEAAPEAVFontConfig@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	gfxui/nigfxlocalizemanager.cpp

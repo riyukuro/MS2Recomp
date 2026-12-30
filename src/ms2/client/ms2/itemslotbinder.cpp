@@ -73,16 +73,11 @@ CString ItemSlotBinder::FUN_140d43510(const void* pItem)
 {
 #ifndef MS2_GMS2
     MS2Ptr<CItem> item(new CItem);
-#else   // MS2_GMS2
-    CItem* item = new CItem;
-#endif  // !MS2_GMS2
     if (item->FUN_14052b130(((Unk_SlotBindInfo*)pItem)->vfunc_0(), ((Unk_SlotBindInfo*)pItem)->vfunc_1(), 0) != 0)
     {
         item->SetCountClamped(((Unk_SlotBindInfo*)pItem)->vfunc_2());
-#ifndef MS2_GMS2
         if (((Unk_SlotBindInfo*)pItem)->vfunc_3() != 0)
             item->SetTransferCount(0);
-#endif  // !MS2_GMS2
         m_20++;
         CString strName = StringFormat("{0}_{1}", m_18, m_20);
         CreateItemInfoSlot(strName, MS2Ptr<CItem>(item), 0, m_24, m_28);
@@ -90,6 +85,10 @@ CString ItemSlotBinder::FUN_140d43510(const void* pItem)
         return strName;
     }
     return "";
+#else   // MS2_GMS2
+    Unk_SlotBindInfo* pInfo = (Unk_SlotBindInfo*)pItem;
+    return BindNewItem(pInfo->vfunc_0(), pInfo->vfunc_1(), pInfo->vfunc_2());
+#endif  // !MS2_GMS2
 }
 
 // @0x140d43790

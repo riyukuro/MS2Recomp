@@ -54,6 +54,9 @@ public:
 };
 MS2_CHECK_SIZE(CItemMergeOptionVariation, 0x28);
 #else   // MS2_GMS2
+unsigned FUN_140767ff0();                       // a random number
+float FUN_140768090();                          // a random share, 0 to 1
+
 // GMS2: a range is given as numbers or as rates.
 template <class T> struct Unk_MergeRangeOf
 {
@@ -72,6 +75,13 @@ template <class T> struct Unk_MergeRangeOf
         if (m_min > value)
             return 0;
         return m_max >= value;
+    }
+    // a random value of the range
+    T Roll() const
+    {
+        if (m_max > m_min)
+            return (T)(FUN_140768090() * (float)(m_max - m_min) + (float)m_min);
+        return m_min;
     }
     T m_min;
     T m_max;
@@ -97,6 +107,32 @@ template <class T> struct MergePoolRecord
 {
     MergePoolRecord();
     ~MergePoolRecord();
+
+#ifdef MS2_GMS2
+    // every option of the pool
+    void GetAll(ATL::CAtlArray<MS2Ptr<T> >& options)
+    {
+        if (!m_pool.empty())
+        {
+            for (typename std::map<unsigned, MergePoolEntry<T> >::iterator it = m_pool.begin(); it != m_pool.end(); ++it)
+                options.Add(it->second.m_spOption);
+        }
+    }
+    // one option by the weights
+    bool Pick(MS2Ptr<T>& spOption)
+    {
+        if (m_nTotal != 0)
+        {
+            typename std::map<unsigned, MergePoolEntry<T> >::iterator it = m_pool.lower_bound(FUN_140767ff0() % (unsigned)m_nTotal + 1);
+            if (it != m_pool.end())
+            {
+                spOption = it->second.m_spOption;
+                return true;
+            }
+        }
+        return false;
+    }
+#endif  // MS2_GMS2
     std::map<unsigned, MergePoolEntry<T> > m_pool;
     int m_nTotal;
 };
@@ -177,7 +213,7 @@ MS2_CHECK_OFFSET(CItemMergeOptionProxy, m_special, 0xb8);
 class CItemMergeOption : public CPtred
 {
 public:
-    CItemMergeOption() : m_nNormal(0x23), m_nSpecial(0), m_nStatic(0), m_kFirst() {}
+    CItemMergeOption() : m_nNormal(0x23), m_nSpecial(0), m_nStatic(0) {}
 
     int m_nNormal;                                  // +0x18 the stat id of a normal option, 0x23 for a special one
     int m_nSpecial;                                 // +0x1c the special ability id (0 for a normal option)

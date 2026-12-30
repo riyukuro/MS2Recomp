@@ -188,17 +188,29 @@ NiTransform CBirdMovement::vfunc_2(double dTime, const NiTransform& kTarget)
             kUp = -kUp;
             kUp.Unitize();
         }
+#ifndef MS2_GMS2
         efd::Point3 kSide = efd::Point3::ZERO;
+#else   // MS2_GMS2
+        efd::Point3 kSide;
+#endif  // !MS2_GMS2
         efd::Matrix3 kTilt;
         kTilt.MakeIdentity();
         if (kUp == efd::Point3::UNIT_Z)
         {
+#ifndef MS2_GMS2
             kTarget.m_Rotate.GetCol(0, kSide);
+#else   // MS2_GMS2
+            kTarget.m_Rotate.GetCol(0, kSide.x, kSide.y, kSide.z);
+#endif  // !MS2_GMS2
             kTilt.MakeXRotation(1.5707964f * fSlope);
         }
         else if (kUp == -efd::Point3::UNIT_Z)
         {
+#ifndef MS2_GMS2
             kTarget.m_Rotate.GetCol(0, kSide);
+#else   // MS2_GMS2
+            kTarget.m_Rotate.GetCol(0, kSide.x, kSide.y, kSide.z);
+#endif  // !MS2_GMS2
             kTilt.MakeXRotation(1.5707964f * -fSlope);
         }
         else

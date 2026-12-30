@@ -27,14 +27,11 @@ MS2Ptr<CQuestData> GetQuestData(int nQuestId);
 CStringW FUN_141b720b0(int nTitleId, __int64 nUnused);          // the name of a title
 extern int DAT_1439f4840;                                       // code page of the locale
 
-// @gms 0x1406d0cb0 ?IsKnownReference@@YA_NAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@0@Z
-bool IsKnownReference(const CStringW& strKind, const CStringW& strId)
+// @gms 0x1406d0cb0 ?IsKnownReference@@YAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@0@Z
+int IsKnownReference(const CStringW& strKind, const CStringW& strId)
 {
     if (strKind == L"banner")
-        {
-        Unk_BannerPtr spBanner = CFieldBannerData::GetBanner(FUN_140718200(strId));
-        return !(spBanner == 0);
-    }
+        return CFieldBannerData::GetBanner(FUN_140718200(strId)).get() != 0;
     if (strKind == L"item")
         return FUN_14053f870(FUN_140718200(strId)) != 0;
     if (strKind == L"npc")
@@ -46,7 +43,7 @@ bool IsKnownReference(const CStringW& strKind, const CStringW& strId)
     if (strKind == L"interactObj")
         return CInteractObjectData::Get(FUN_1407181a0(strId)) != 0;
     if (strKind == L"continent")
-        return !TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x19, FUN_140718200(strId)).IsEmpty();
+        return TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x19, FUN_140718200(strId)).GetLength() != 0;
     if (strKind == L"skill")
         return SkillDataTable::GetSkillData(FUN_140718200(strId)) != 0;
     if (strKind == L"additional")
@@ -54,49 +51,62 @@ bool IsKnownReference(const CStringW& strKind, const CStringW& strId)
     if (strKind == L"quest")
         return GetQuestData(FUN_140718200(strId)) != 0;
     if (strKind == L"title")
-        return !FUN_141b720b0(FUN_140718200(strId), 0).IsEmpty();
-    return true;                                                // no check for the other kinds
+        return FUN_141b720b0(FUN_140718200(strId), 0).GetLength() != 0;
+    return 1;                                                // no check for the other kinds
+}
+
+// The text of a cell for a message.
+static inline CString ToMessageText(const wchar_t* psz)
+{
+    return FUN_14016a600(psz, DAT_1439f4840);
 }
 
 // A cell with a list of ids, separated by commas; a cell with a range ("a-b") is not checked.
-// @gms 0x1406d0730 ?CheckReferences@@YA_NAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V12@@Z
-bool CheckReferences(const CStringW& strKind, CStringW strIds)
+// @gms 0x1406d0730 ?CheckReferences@@YAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
+int CheckReferences(const CStringW& strKind, CStringW& strIds)
 {
     if (strIds.Find(L"-", 0) != -1)
-        return true;
+        return 1;
     ATL::CAtlArray<CStringW> aIds;
     FUN_14025a680(strIds, aIds, L",");
     for (size_t i = 0; i < aIds.GetCount(); i++)
     {
         if (!IsKnownReference(strKind, aIds[i]))
         {
-            AfxMessageBox(Unk_SocketFormat("Constraints Error! [{1}:{0}]", FUN_14016a600(strKind, DAT_1439f4840), FUN_14016a600(aIds[i], DAT_1439f4840)), 0, 0);
-            return false;
+            CString strId = ToMessageText(aIds[i]);
+            CString strName = ToMessageText(strKind);
+            AfxMessageBox(Unk_SocketFormat("Constraints Error! [{1}:{0}]", strName, strId), 0, 0);
+            return 0;
         }
     }
-    return true;
+    return 1;
 }
 
 // Two cells that belong together: the items and the grade of each.
-// @gms 0x1406d0930 ?CheckItemRanks@@YA_NV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@0@Z
-bool CheckItemRanks(CStringW strItems, CStringW strRanks)
+// @gms 0x1406d0930 ?CheckItemRanks@@YAHAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@0@Z
+int CheckItemRanks(CStringW& strItems, CStringW& strRanks)
 {
     ATL::CAtlArray<CStringW> aItems;
     ATL::CAtlArray<CStringW> aRanks;
     FUN_14025a680(strItems, aItems, L",");
     FUN_14025a680(strRanks, aRanks, L",");
     if (aItems.GetCount() != aRanks.GetCount())
-        return false;
+        return 0;
     for (size_t i = 0; i < aItems.GetCount(); i++)
     {
         int nItemId = FUN_140718200(aItems[i]);
         int nRank = FUN_1407181a0(aRanks[i]);
-        if (FUN_14053f870(nItemId) == 0 || !TSingleton<CItemOptionTable>::GetInstance()->IsRankAllowed(nItemId, nRank))
+        if (FUN_14053f870(nItemId) == 0)
         {
-            AfxMessageBox(Unk_SocketFormat("Constraints Error! [{1}:{0}]", "item rank", FUN_14016a600(aItems[i], DAT_1439f4840)), 0, 0);
-            return false;
+            AfxMessageBox(Unk_SocketFormat("Constraints Error! [{1}:{0}]", "item rank", ToMessageText(aItems[i])), 0, 0);
+            return 0;
+        }
+        if (!TSingleton<CItemOptionTable>::GetInstance()->IsRankAllowed(nItemId, nRank))
+        {
+            AfxMessageBox(Unk_SocketFormat("Constraints Error! [{1}:{0}]", "item rank", ToMessageText(aItems[i])), 0, 0);
+            return 0;
         }
     }
-    return true;
+    return 1;
 }
 #endif  // MS2_GMS2

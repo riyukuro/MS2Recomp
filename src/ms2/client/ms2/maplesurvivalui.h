@@ -168,7 +168,7 @@ private:
     std::vector<MS2Ptr<ASUIComponent> > m_slots;   // +0x2d0 the slots of the page: they own the tooltip callbacks
     bool m_bSquad;                            // +0x2e8
     CString m_strPassItemSlot;                // +0x2f0 the name of the slot of the firework item
-    __int64 m_nPassItemUid;                   // +0x2f8
+    unsigned __int64 m_nPassItemUid;          // +0x2f8
 };
 
 // Puts on and takes off the skins of the three kinds, with the player's figure as a preview.
@@ -282,6 +282,7 @@ public:
     virtual ~UISurvivalObserverDialog();
     virtual CString GetTypeName();
     virtual int vfunc_13();
+    virtual void OnLoadInit();
     virtual void OnLoadComplete();
     virtual int vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);
     virtual int vfunc_48() { return UICLASS_SURVIVAL_OBSERVER; }
@@ -391,8 +392,8 @@ public:
 };
 
 // The options file: an attribute of a child node, 0 when it was read; the set makes the child on demand.
-int XmlGetChildAttr(TiXmlElement* pNode, const char* szChild, const char* szAttr, __int64* pnValue);   // @gms 0x14049d580 ?XmlGetChildAttr@@YAHPEAVTiXmlElement@@PEBD1PEA_J@Z
-void XmlSetChildAttr(TiXmlElement* pNode, const char* szChild, const char* szAttr, const __int64& nValue, bool bCreate);   // @gms 0x14049d7e0 ?XmlSetChildAttr@@YAXPEAVTiXmlElement@@PEBD1AEB_J_N@Z
+int XmlGetChildAttr(TiXmlElement* pNode, const char* szChild, const char* szAttr, unsigned __int64& nValue);   // @gms 0x14049d580 ?XmlGetChildAttr@@YAHPEAVTiXmlElement@@PEBD1AEA_K@Z
+void XmlSetChildAttr(TiXmlElement* pNode, const char* szChild, const char* szAttr, const unsigned __int64& nValue, bool bCreate);   // @gms 0x14049d7e0 ?XmlSetChildAttr@@YAXPEAVTiXmlElement@@PEBD1AEB_K_N@Z
 
 // Functions of known classes that the KMS client has no twin of.
 class SurvivalFieldData

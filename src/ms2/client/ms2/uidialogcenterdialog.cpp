@@ -96,7 +96,7 @@ template<> void MS2Ptr<TriggerDebugDialog>::AddRef() const
     if (m_p)
         AddRefImpl(static_cast<CPtred*>(static_cast<TriggerDebugDialog*>(0)));
 }
-template<> MS2Ptr<TriggerDebugDialog>::MS2Ptr(TriggerDebugDialog* p)
+template<> MS2Ptr<TriggerDebugDialog>::MS2Ptr(TriggerDebugDialog* p /*GMS2 p, int bAddRef*/)
 {
     m_p = static_cast<TriggerDebugDialog*>(static_cast<CPtred*>(p));
     AddRef();

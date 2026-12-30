@@ -40,6 +40,10 @@ Scaleform::GFx::Movie*GetMovie(int);                              // the movie o
 void FUN_1422c63f0(Scaleform::GFx::Value& value, int nGroup);   // unbind
 void FUN_1422c6380(Scaleform::GFx::Value& value, int nGroup);   // bind
 void SetString(Scaleform::GFx::Value*, const char*);        // Value::SetString
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+#endif  // MS2_GMS2
 unsigned long GetTickCountMs2();   // C3: was FUN_140869420
 float FUN_14028d280(unsigned);                                  // ms -> seconds
 bool IsUpperTargetId(int nActorId);

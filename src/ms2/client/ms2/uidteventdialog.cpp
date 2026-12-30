@@ -66,7 +66,9 @@ class ASTooltip : public AScript
 {
 public:
     ASTooltip(void* pOwner, int a1, int a2);
-    virtual ~ASTooltip /*GMS2 ASTooltip() {} void GmsASTooltip*/();
+#ifndef MS2_GMS2
+    virtual ~ASTooltip();
+#endif  // !MS2_GMS2
     int FUN_1409e0d40(class CItem* pItem);
 private:
 #ifndef MS2_GMS2
@@ -368,10 +370,20 @@ int UIDTEventDialog::vfunc_84(Unk_DTPtr<RewardItem> pReward)
     if (pReward->m_elapsed > (unsigned int)pStep->b)
         pReward->m_elapsed = (unsigned int)pStep->b;
     CTimeSpan remain(0);
+#ifndef MS2_GMS2
     if ((unsigned int)pStep->b > pReward->m_elapsed)
         remain = (unsigned int)pStep->b - pReward->m_elapsed;
+#else   // MS2_GMS2
+    unsigned int nTotal = (unsigned int)pStep->b, nElapsed = pReward->m_elapsed;
+    if (nTotal > nElapsed)
+        remain = nTotal - nElapsed;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     float fElapsed = (float)pReward->m_elapsed;
     int nGauge = (int)(fElapsed * (100.0f / (float)(unsigned int)pStep->b));
+#else   // MS2_GMS2
+    int nGauge = (int)(100.0f / (float)(unsigned int)pStep->b * pReward->m_elapsed);
+#endif  // !MS2_GMS2
     CStringW strRemain = FormatTimeSpan(&remain);
     int bVibrate = 0;
     if (remain.GetTotalSeconds() <= 10)
@@ -429,13 +441,23 @@ int UIDTEventDialog::vfunc_85(Unk_DTPtr<RewardItem> pReward)
     if (pReward->m_elapsed > (unsigned int)pStep->b)
         pReward->m_elapsed = (unsigned int)pStep->b;
     CTimeSpan remain(0);
+#ifndef MS2_GMS2
     if ((unsigned int)pStep->b > pReward->m_elapsed)
         remain = (unsigned int)pStep->b - pReward->m_elapsed;
+#else   // MS2_GMS2
+    unsigned int nTotal = (unsigned int)pStep->b, nElapsed = pReward->m_elapsed;
+    if (nTotal > nElapsed)
+        remain = nTotal - nElapsed;
+#endif  // !MS2_GMS2
     int bVibrate = 0;
     if (remain.GetTotalSeconds() <= 1)
         bVibrate = 1;
+#ifndef MS2_GMS2
     float fElapsed = (float)pReward->m_elapsed;
     int nGauge = (int)(fElapsed * (100.0f / (float)(unsigned int)pStep->b));
+#else   // MS2_GMS2
+    int nGauge = (int)(100.0f / (float)(unsigned int)pStep->b * pReward->m_elapsed);
+#endif  // !MS2_GMS2
     CStringW strRemain = FormatTimeSpan(&remain);
     ASObj obj(2);
     obj.SetMemberUInt("eventID", pReward->m_ctx->m_id);
@@ -475,8 +497,10 @@ int UIDTEventDialog::vfunc_87(Unk_DTPtr<RewardItem> pReward, unsigned int nStep)
     if (pStep == NULL)
         return 0;
     GameEventUserValue& rTable = pReward->m_ctx->m_b33 ? DAT_143ab3010 : DAT_143ab2fc0;
+#ifndef MS2_GMS2
     __int64 nDefault64 = 0;
-    pReward->m_start = rTable.GetValue<__int64>(700, pReward->m_ctx->m_id, nDefault64);
+#endif  // !MS2_GMS2
+    pReward->m_start = rTable.GetValue<__int64>(700, pReward->m_ctx->m_id, nDefault64 /*GMS2 0LL*/);
     int nDefault2 = 0;
     pReward->m_elapsed = reinterpret_cast<Unk_AttendTable&>(rTable).GetValue(0x2bd, pReward->m_ctx->m_id, nDefault2);
     __int64 now = GetServerTime();
@@ -487,10 +511,20 @@ int UIDTEventDialog::vfunc_87(Unk_DTPtr<RewardItem> pReward, unsigned int nStep)
     if (pReward->m_elapsed > (unsigned int)pStep->b)
         pReward->m_elapsed = (unsigned int)pStep->b;
     CTimeSpan remain(0);
+#ifndef MS2_GMS2
     if ((unsigned int)pStep->b > pReward->m_elapsed)
         remain = (unsigned int)pStep->b - pReward->m_elapsed;
+#else   // MS2_GMS2
+    unsigned int nTotal = (unsigned int)pStep->b, nElapsed = pReward->m_elapsed;
+    if (nTotal > nElapsed)
+        remain = nTotal - nElapsed;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     float fElapsed = (float)pReward->m_elapsed;
     int nGauge = (int)(fElapsed * (100.0f / (float)(unsigned int)pStep->b));
+#else   // MS2_GMS2
+    int nGauge = (int)(100.0f / (float)(unsigned int)pStep->b * pReward->m_elapsed);
+#endif  // !MS2_GMS2
     CStringW strRemain = FormatTimeSpan(&remain);
     int bVibrate = 0;
     if (remain.GetTotalSeconds() <= 1)

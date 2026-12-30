@@ -46,6 +46,7 @@
 #include "ms2/client/ms2/uirewardnotify.h"
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/client/ms2/worldservice.h"
+#include "ms2/placeholder/unk_1402a9d70.h"
 
 class Unk_140166410* FUN_140166410();         // the CFeatureManager instance
 class Unk_SingletonObj* FUN_140939a10();      // the notify system
@@ -74,9 +75,7 @@ struct SurvivalConstants
     Common::Constants::Value<int> m_nDeathEffectTime;
     int GetDeathEffectTime()
     {
-        if (!m_nDeathEffectTime.m_defined)
-            m_nDeathEffectTime.Error("constants is not set");
-        return m_nDeathEffectTime.m_value;
+        return m_nDeathEffectTime.Read();
     }
 };
 
@@ -85,6 +84,10 @@ struct SurvivalConstants
 
 static CStringW s_strSoloBoxTag(L"mapleSurvivalJoin");
 static CStringW s_strSquadBoxTag(L"mapleSurvivalTeamJoin");
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
 static CString s_strApplySound("guildBattle_Apply");
 static CString s_strPopupSound("System_Matching_Popup_01");
 
@@ -161,8 +164,8 @@ void CMapleSurvivalManager::SetState(int nState)
 #define SURVIVAL_ADD_BIND_TEXT(strText) \
     if (nKey == 0) \
     { \
-        strText += L"\n"; \
-        strText += GetStringCommonByKey(L"s_maple_survival_ui_notice_firstmatch_char_bind"); \
+        strText.Append(L"\n"); \
+        strText.Append(GetStringCommonByKey(L"s_maple_survival_ui_notice_firstmatch_char_bind")); \
     }
 
 // The season changed: the open window of the two draws it again.
@@ -193,7 +196,6 @@ static inline CStringW GetNpcFullName(int nNpcId)
 }
 
 // @gms 0x14057ff20 ?OnPacket@CMapleSurvivalManager@@QEAAXAEAVCInPacket@@@Z
-// Not exact: same calls, conditions and constants; the order of the stack slots of the temporary texts and one jump differ.
 void CMapleSurvivalManager::OnPacket(CInPacket& packet)
 {
     CInputStream& stream = packet;
@@ -311,12 +313,11 @@ void CMapleSurvivalManager::OnPacket(CInPacket& packet)
         stream.ReadInt32();
         stream.ReadInt32();
         stream.ReadInt32();
-        if (nActive == 1)
-        {
-            m_nSeasonId = nId;
-            m_nSeasonValue = nValue;
-            SURVIVAL_REFRESH_SEASON();
-        }
+        if (nActive != 1)
+            return;
+        m_nSeasonId = nId;
+        m_nSeasonValue = nValue;
+        SURVIVAL_REFRESH_SEASON();
     }
     else if (nMode == 0x17)         // the player's record
     {
@@ -396,7 +397,13 @@ void CMapleSurvivalManager::OnPacket(CInPacket& packet)
         SURVIVAL_OPEN_KILL_LOG();
         if (UISurvivalKillLogDialog* pDialog = FindSurvivalDialog<UISurvivalKillLogDialog>(UICLASS_SURVIVAL_KILLLOG))
             pDialog->SetAlive(stream.ReadInt32());
-        UsePassItem();
+        if (UIMapleSurvivalPassDialog* pDialog = FindSurvivalDialog<UIMapleSurvivalPassDialog>(UICLASS_SURVIVAL_PASS))
+        {
+            MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(pDialog->GetPassItemUid());
+            if (spItem.get() == 0)
+                return;
+            g_143ab2a90.FUN_140a635f0(spItem.get());
+        }
     }
     else if (nMode == 0x18)         // a new season record: ask for a refresh
     {
@@ -736,7 +743,10 @@ void CMapleSurvivalManager::OnGameFinish(CInPacket& packet)
     int nCount = stream.ReadInt32();
     m_winners.clear();
     for (int i = 0; i < nCount; ++i)
-        m_winners.push_back(stream.ReadInt64());
+    {
+        const __int64 nWinner = stream.ReadInt64();
+        m_winners.push_back(nWinner);
+    }
     if (bObserve)
         ObserveWinner();
     if (WorldService::GetInstance() != 0)

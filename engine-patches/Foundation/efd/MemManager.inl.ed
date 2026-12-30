@@ -1,0 +1,17 @@
+72a
+#if defined(EE_CONFIG_SHIPPING)  // MS2: the global client tests the result here, not in the callers
+    if (!pvNewMem)
+        throw std::bad_alloc();
+#endif
+.
+45a
+#if defined(EE_CONFIG_SHIPPING)  // MS2: the global client tests the result here, not in the callers
+    if (!pvMem)
+        throw std::bad_alloc();
+#endif
+.
+14a
+#if defined(EE_CONFIG_SHIPPING)
+#include <new>  // MS2
+#endif
+.

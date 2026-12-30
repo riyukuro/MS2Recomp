@@ -10,6 +10,14 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\bookslot.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "bookslot.h"
+
+#ifdef MS2_GMS2
+#if MS2_GMS2_PART == 1   // the bag was a file of its own
+#include "ms2/client/ms2/bookslotbag_gms2.h"
+#else
+class BookSlotBag;
+#endif
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/cptred.h"
 #include "ms2/placeholder/asslot.h"
@@ -19,18 +27,30 @@
 #include <efd/MemObject.h>
 
 // ---- out-of-unit callees ----
+#ifndef MS2_GMS2
 class JobSkill : public CPtred
 {
 public:
     unsigned GetID();                                   // 0x140637cc0
 };
+#else   // MS2_GMS2
+#include "ms2/commonfiles/jobsystem.h"
+#endif  // !MS2_GMS2
 // MS2-PIN: ??__Es_pointer@@YAXXZ 0x1400c3480 ; B22: statemanager_statics.h s_pointer init
 // Registry of named bags/slots (GFx bind data).
 
 BookSlotBag* CastToBookSlotBag(NotifyContext::BindData* p);
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(BookSlot);
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(BookSlotBag);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 0
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(BookSlot);
+#else
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(BookSlotBag);
+#endif
+#endif  // !MS2_GMS2
 
 // Header-defined statics (same in every obj that includes the shared item header; here with the null handle before
 // the condition object).

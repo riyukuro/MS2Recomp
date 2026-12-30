@@ -114,6 +114,11 @@ typedef std::map<unsigned long, Unk_CMISStdIntSet> Unk_CMISMapBucketUL;
 // distinct COMDAT names (byte-identical code, less<long> folds with less<int>).
 typedef efd::map<long, egf::EntityPtr> Unk_CMISMapEntityL;
 
+#ifdef MS2_GMS2
+// The bucket map's free node is released by a call.
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned long, Unk_CMISStdIntSet, std::less<unsigned long>, std::allocator<std::pair<const unsigned long, Unk_CMISStdIntSet> >, false> >::_Destroy_if_node/1:_Nodeptr
+#endif  // MS2_GMS2
+
 // operator[] with a temporary key: the exe's try_emplace(key_type&&) copies
 template <class M> void Unk_CMISDriveIndexRv(M& m)
 {

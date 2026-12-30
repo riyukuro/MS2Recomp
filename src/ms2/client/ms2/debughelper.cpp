@@ -86,7 +86,12 @@ void CDebugHelper::FUN_14116beb0(const NiPoint3* pPos, const NiColorA* pColor)
 }
 
 // @0x14116c580
+#ifndef MS2_GMS2
 void CDebugHelper::FUN_14116c580(const NiPoint3* pPos, const NiPoint3* pTarget, const void* pRot, const NiColorA* pColor)
+#else   // MS2_GMS2
+// @gms 0x140953aa0 ?FUN_14116c580@CDebugHelper@@QEAAXPEBVNiPoint3@@0PEBXVNiColorA@@@Z
+void CDebugHelper::FUN_14116c580(const NiPoint3* pPos, const NiPoint3* pTarget, const void* pRot, NiColorA kColorValue)
+#endif  // !MS2_GMS2
 {
     if (m_pRoot == 0)
         FUN_14116be80();
@@ -98,8 +103,13 @@ void CDebugHelper::FUN_14116c580(const NiPoint3* pPos, const NiPoint3* pTarget, 
         NiDataStreamElement::F_FLOAT32_4, 2, 0x12, NiDataStream::USAGE_VERTEX, false, true, 2);
     NiTStridedRandomAccessIterator<NiPoint3> kPts = kPos.begin<NiPoint3>(0);
     NiTStridedRandomAccessIterator<NiColorA> kColors = kColor.begin<NiColorA>(0);
+#ifndef MS2_GMS2
     kColors[0] = *pColor;
     kColors[1] = *pColor;
+#else   // MS2_GMS2
+    kColors[0] = kColorValue;
+    kColors[1] = kColorValue;
+#endif  // !MS2_GMS2
     Vector3 kDir = (*((const Vector3*)pTarget) - (*(const Vector3*)pPos));
     kDir.Unitize();
     kPts[0] = NiPoint3(0.0f, 0.0f, 0.0f);

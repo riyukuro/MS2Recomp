@@ -5,6 +5,8 @@
 #pragma once
 #ifndef MS2_GMS2_SKIP_MATRIX3_MUL_FORCE   // gms2/map/*unitdefs.tsv: the units where the image calls the product (it expands NiTransform's product there)
 #define EE_MS2_MATRIX3_MUL_FORCE    // efd/Win32/Matrix3_Win32.inl: the image has the product of two matrices expanded in most units
+#elif !defined(EE_MS2_MATRIX3_MUL_INLINE)   // a unitdefs row with `inline`: the image expands some calls of the unit and makes others
+#define EE_MS2_MATRIX3_MUL_INLINE __declspec(noinline) inline   // a kept copy, as the image has it in these units
 #endif
 extern "C" __declspec(dllimport) __forceinline void __cdecl _wassert(const wchar_t*, const wchar_t*, unsigned) {}
 

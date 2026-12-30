@@ -59,6 +59,12 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\uichaoslightdialog.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 
+#ifdef MS2_GMS2
+#include <atlcoll.h>
+class NiAVObject;
+// MS2_GMS2_LIB forceinline ATL::CAtlList<NiAVObject*>::RemoveTail
+#endif  // MS2_GMS2
+
 #include "uichaoslightdialog.h"
 
 #include "ms2/placeholder/ms2ptr_impl.h"
@@ -99,6 +105,7 @@ struct Unk_MapController
 };
 
 // The effect node (EffectNode, 400 bytes): the walker skips the subtrees of the ones with mode 1.
+#ifndef MS2_GMS2
 struct Unk_EffectNodeView
 {
     char m_pad_00[0x17c];
@@ -106,6 +113,7 @@ struct Unk_EffectNodeView
     // @0x1410444a0
     int GetMode() { return m_nMode; }
 };
+#endif  // !MS2_GMS2
 
 // CEffect's run-time type test (the effects are NiRefObject-based; the helpers are inline COMDATs of this obj).
 struct Unk_EffectCast
@@ -204,38 +212,86 @@ int UIChaosLightDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Val
     }
     else if (_stricmp("onChangeSliderBoost", szMethod) == 0) {
         ASData data;
+#ifndef MS2_GMS2
         if (data.SetArgsIfAny(pArgs, nArgs))
             m_spParam->m_fFresnelBoost = data.PopFloat();
+#else   // MS2_GMS2
+        if (data.SetArgsIfAny(pArgs, nArgs))
+        {
+            float fValue = data.PopFloat();
+            m_spParam->m_fFresnelBoost = fValue;
+        }
+#endif  // !MS2_GMS2
         return 1;
     }
     else if (_stricmp("onChangeSliderExponent", szMethod) == 0) {
         ASData data;
+#ifndef MS2_GMS2
         if (data.SetArgsIfAny(pArgs, nArgs))
             m_spParam->m_fFresnelExponent = data.PopFloat();
+#else   // MS2_GMS2
+        if (data.SetArgsIfAny(pArgs, nArgs))
+        {
+            float fValue = data.PopFloat();
+            m_spParam->m_fFresnelExponent = fValue;
+        }
+#endif  // !MS2_GMS2
         return 1;
     }
     else if (_stricmp("onChangeSliderDimmer", szMethod) == 0) {
         ASData data;
+#ifndef MS2_GMS2
         if (data.SetArgsIfAny(pArgs, nArgs))
             m_spParam->m_fDimmer = data.PopFloat();
+#else   // MS2_GMS2
+        if (data.SetArgsIfAny(pArgs, nArgs))
+        {
+            float fValue = data.PopFloat();
+            m_spParam->m_fDimmer = fValue;
+        }
+#endif  // !MS2_GMS2
         return 1;
     }
     else if (_stricmp("onChangeSliderRed", szMethod) == 0) {
         ASData data;
+#ifndef MS2_GMS2
         if (data.SetArgsIfAny(pArgs, nArgs))
             m_spParam->m_fRed = data.PopFloat();
+#else   // MS2_GMS2
+        if (data.SetArgsIfAny(pArgs, nArgs))
+        {
+            float fValue = data.PopFloat();
+            m_spParam->m_fRed = fValue;
+        }
+#endif  // !MS2_GMS2
         return 1;
     }
     else if (_stricmp("onChangeSliderGreen", szMethod) == 0) {
         ASData data;
+#ifndef MS2_GMS2
         if (data.SetArgsIfAny(pArgs, nArgs))
             m_spParam->m_fGreen = data.PopFloat();
+#else   // MS2_GMS2
+        if (data.SetArgsIfAny(pArgs, nArgs))
+        {
+            float fValue = data.PopFloat();
+            m_spParam->m_fGreen = fValue;
+        }
+#endif  // !MS2_GMS2
         return 1;
     }
     else if (_stricmp("onChangeSliderBlue", szMethod) == 0) {
         ASData data;
+#ifndef MS2_GMS2
         if (data.SetArgsIfAny(pArgs, nArgs))
             m_spParam->m_fBlue = data.PopFloat();
+#else   // MS2_GMS2
+        if (data.SetArgsIfAny(pArgs, nArgs))
+        {
+            float fValue = data.PopFloat();
+            m_spParam->m_fBlue = fValue;
+        }
+#endif  // !MS2_GMS2
         return 1;
     }
     return 0;
@@ -267,7 +323,7 @@ ChaosLightEffectParam::ChaosLightEffectParam()
 }
 
 // @0x141043a30
-ChaosLightEffectParam& ChaosLightEffectParam::FUN_141043a30(const ChaosLightEffectParam& rSrc)
+ChaosLightEffectParam /*GMS2 __declspec(noinline) ChaosLightEffectParam*/& ChaosLightEffectParam::FUN_141043a30(const ChaosLightEffectParam& rSrc)
 {
     TransitionEffectParam::operator=(rSrc);
     m_fFresnelBoost = rSrc.m_fFresnelBoost;
@@ -283,6 +339,7 @@ ChaosLightEffectParam& ChaosLightEffectParam::FUN_141043a30(const ChaosLightEffe
     return *this;
 }
 
+#ifndef MS2_GMS2
 // @0x141043760
 Unk_NodeWalker::Unk_NodeWalker(NiAVObject* pRoot)
     : m_list(10)
@@ -330,6 +387,7 @@ void Unk_NodeWalker::FUN_1410447b0(NiAVObject* pRoot)
     m_list.RemoveAll();
     m_list.AddTail(pRoot);
 }
+#endif  // !MS2_GMS2
 
 // @0x1410416a0
 ChaosLightEffect::ChaosLightEffect()
@@ -480,7 +538,11 @@ bool /*GMS2 __declspec(noinline) bool*/ FUN_1410420c0()
 void ChaosLightEffect::UpdateBlink()
 {
     ChaosLightEffectParam kParam;
+#ifndef MS2_GMS2
     kParam.FUN_141043a30(m_param);
+#else   // MS2_GMS2
+    kParam = m_param;
+#endif  // !MS2_GMS2
     double dNow = TSingleton<CMainSystem>::GetInstance()->GetGameTime();
     float fDelta = (float)(dNow - m_dLastTick);
     m_dLastTick = dNow;

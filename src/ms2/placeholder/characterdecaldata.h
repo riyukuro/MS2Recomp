@@ -20,7 +20,11 @@ class CharacterDecalData : public CPtred
 {
 public:
     CharacterDecalData();                           // 0x1401e4000
+#ifndef MS2_GMS2
     virtual ~CharacterDecalData() = default;        // 0x1401e4e40 (implicit: no vptr store; pinned)
+#else   // MS2_GMS2
+    virtual ~CharacterDecalData() { }
+#endif  // !MS2_GMS2
     void Read(TiXmlElement* pElem);       // XML read
 #ifndef MS2_GMS2
     std::vector<MS2Ptr<ItemCustom> >* GetCustoms();      // &customs

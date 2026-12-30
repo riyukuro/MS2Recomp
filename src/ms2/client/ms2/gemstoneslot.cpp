@@ -44,17 +44,37 @@ CStringW FUN_14062ad80(MS2Ptr<CItem> spItem);               // the gemstone desc
 // The child clip lookup is uicashattenddialog's Unk_CadNode::FUN_140bc7400<Unk_CadCheck> (0x140bc7450): the exe folds the
 // movie clip instantiations into that one body. Its result is MS2Ptr<Unk_CadCheck>; this view of it is MS2Ptr<ASMovieClip>
 // for every member, and its dtor is the same body (0x1409b4a90, folded with MS2Ptr<ASMovieClip>'s).
+#ifndef MS2_GMS2
 class Unk_CadCheck;
-template<> class MS2Ptr<Unk_CadCheck> : public MS2Ptr<ASMovieClip> { public: ~MS2Ptr /*GMS2 MS2Ptr() {} void GmsMS2Ptr*/(); };
+template<> class MS2Ptr<Unk_CadCheck> : public MS2Ptr<ASMovieClip> { public: ~MS2Ptr(); };
 class Unk_CadNode : public ASDisplayObjectContainer { public:
-    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName /*GMS2 strName) { return FUN_140bc74a0<T>(m_value, strName); } template<class T> MS2Ptr<T> FUN_140bc74a0(const Scaleform::GFx::Value& v, const CString& strChild*/);
+    template<class T> MS2Ptr<T> FUN_140bc7400(const CString& strName);
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/finderdeep_gms2.h"
+// Every lookup is a template of the original header; its body is visible here, as in the image.
+typedef ASMovieClip Unk_CadCheck;
+class Unk_CadNode : public ASDisplayObjectContainer
+{
+public:
+    template <class T> MS2Ptr<T> FUN_140bc7400(const CString& strName) { return FUN_140bc74a0<T>(m_value, strName); }
+    template <class T> MS2_GMS2_FINDER_DEEP_AS(FUN_140bc74a0, FUN_140bc74a0<T>, T)
+};
+#endif  // !MS2_GMS2
 // The child lookups of the AS container wrappers (defined in unit_140cff310_gfxutilwrappers).
 class Unk_Finder : public ASDisplayObjectContainer
 {
 public:
+#ifndef MS2_GMS2
     MS2Ptr<ASDisplayObject> FindDisplayObject(const CString& strName);                  // child display object
     MS2Ptr<ASDisplayObjectContainer> FindDisplayObjectContainer(const CString& strName);         // child container
+#else   // MS2_GMS2
+    MS2Ptr<ASDisplayObject> FindDisplayObject(const CString& strName) { return FUN_140d02410(m_value, strName); }
+    MS2Ptr<ASDisplayObjectContainer> FindDisplayObjectContainer(const CString& strName) { return FUN_140d026e0(m_value, strName); }
+    // the deep searches; their bodies are visible here, as in the image
+    MS2_GMS2_FINDER_DEEP(FUN_140d02410, ASDisplayObject)
+    MS2_GMS2_FINDER_DEEP(FUN_140d026e0, ASDisplayObjectContainer)
+#endif  // !MS2_GMS2
 };
 
 // ---- dynamic initializers (.text$di) ----

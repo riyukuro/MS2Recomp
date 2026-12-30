@@ -126,6 +126,12 @@ CStringW FUN_14016a730(const char* sz, int n);
 static CString s_strStun = "stun";
 static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static UICommon::CMyPCKeyInputController s_keyController;
 #endif
@@ -257,8 +263,10 @@ int UIDevelopDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value*
 
 #ifdef MS2_GMS2
         ASData data;
-        if (data.SetArgsIfAny(pArgs, nArgs))
-            g_nReloadMagicData = data.PopBool();
+        if (data.SetArgsIfAny(pArgs, nArgs)) {
+            bool bOn = data.PopBool();
+            g_nReloadMagicData = bOn;
+        }
 #endif  // MS2_GMS2
         return 1;
     }
@@ -352,7 +360,7 @@ void UIDevelopDialog::OnClickReloadNpcExtent()
         CNpc* pNpc = pMap->GetValueAt(pos);
         if (pNpc != 0)
         {
-            MS2Ptr<CNpcData> kData(pNpc->GetNpcData());
+            MS2Ptr<CNpcData /*GMS2 NpcDataCli*/> kData(pNpc->GetNpcData());
             if (kData == 0)
                 continue;
             pNpc->FUN_141670d50(efd::Point2(kData.operator->()->m_capsule.m_fRadius, kData.operator->()->m_capsule.m_fHeight));

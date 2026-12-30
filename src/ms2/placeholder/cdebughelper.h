@@ -16,7 +16,11 @@ public:
     virtual ~CDebugHelper();                                        // 0x14116be20
     void FUN_14116be80();                                           // find the scene root
     void FUN_14116beb0(const NiPoint3* pPos, const NiColorA* pColor);   // one POINTS mesh
+#ifndef MS2_GMS2
     void FUN_14116c580(const NiPoint3* pPos, const NiPoint3* pTarget, const void* pRot, const NiColorA* pColor);   // one LINES mesh
+#else   // MS2_GMS2
+    void FUN_14116c580(const NiPoint3* pPos, const NiPoint3* pTarget, const void* pRot, NiColorA kColorValue);          // one LINES mesh
+#endif  // !MS2_GMS2
     void ClearMeshes();                                             // 0x14116cd50
 
     NiNode* m_pRoot;                                                // +0x8

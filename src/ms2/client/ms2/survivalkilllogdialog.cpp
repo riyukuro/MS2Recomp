@@ -2,6 +2,7 @@
 // First restored from the 2019 32-bit client, then corrected against the 64-bit image.
 // MS2-UNIT: ?\survivalkilllogdialog.cpp
 #ifdef MS2_GMS2
+#include "ms2/placeholder/cmypckeyinputcontroller.h"
 #define MS2_THIS_FILE ""
 #include "ms2/placeholder/ms2stdafx.h"
 #include "maplesurvivalui.h"
@@ -21,6 +22,13 @@
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/client/ms2/worldservice.h"
 
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+static CString s_strStunTag2("stun");
 static CString s_strKillSound = "BattleField_Kill";
 static CString s_strKillPlayerSound = "System_KillPlayer";
 
@@ -178,26 +186,27 @@ void UISurvivalKillLogDialog::InitCounts(int nKill, int nAssist, int nAlive)
 // @gms 0x1407d2c30 ?SetWatchTarget@UISurvivalKillLogDialog@@QEAAXAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 void UISurvivalKillLogDialog::SetWatchTarget(const CStringW& strName)
 {
-    if (UISurvivalGameResultDialog* pDialog = FindSurvivalDialog<UISurvivalGameResultDialog>(UICLASS_SURVIVAL_RESULT))
-    {
-        MS2Ptr<CProxyGameObject> spTarget = WorldService::GetInstance()->FindProxyObjectByName(strName);
-        if (spTarget.get() != 0)
-            pDialog->m_nWatchTarget = (__int64)spTarget->GetCharacterId();
-    }
+    UISurvivalGameResultDialog* pDialog = FindSurvivalDialog<UISurvivalGameResultDialog>(UICLASS_SURVIVAL_RESULT);
+    if (pDialog == 0)
+        return;
+    MS2Ptr<CProxyGameObject> spTarget = WorldService::GetInstance()->FindProxyObjectByName(strName);
+    if (spTarget.get() == 0)
+        return;
+    pDialog->m_nWatchTarget = (__int64)spTarget->GetCharacterId();
 }
 
 // @gms 0x1407d2d60 ?RefreshObserverCount@UISurvivalKillLogDialog@@QEAAXXZ
 void UISurvivalKillLogDialog::RefreshObserverCount()
 {
-    int nObservers = 0;
     PCBase* pMe = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
     if (pMe == 0)
         return;
+    int nObservers = 0;
     __int64 nMyId = pMe->FUN_141656a80();
     ATL::CRBMap<unsigned, Unk_WsV118>* pMap = WorldService::GetInstance()->GetPlayerMap();
     for (POSITION pos = pMap->GetHeadPosition(); pos != 0; pMap->GetNext(pos))
     {
-        TPtr<PCBase> spPlayer = *reinterpret_cast<TPtr<PCBase>*>(&pMap->GetValueAt(pos));
+        TPtr<PCBase> spPlayer(reinterpret_cast<TPtr<PCBase>*>(&pMap->GetValueAt(pos))->get());
         if (spPlayer == 0)
             continue;
         if (spPlayer->GetCurStateId() != STATE_OBSERVER)
@@ -205,8 +214,9 @@ void UISurvivalKillLogDialog::RefreshObserverCount()
         StateObserver* pState = static_cast<StateObserver*>(spPlayer->FUN_14166ccb0());
         if (pState == 0)
             continue;
-        if (nMyId == pState->m_spObserve->m_nTarget)
-            ++nObservers;
+        if (nMyId != pState->m_spObserve->m_nTarget)
+            continue;
+        ++nObservers;
     }
     if (m_nObservers == nObservers || m_30.IsNull())
         return;
@@ -236,7 +246,10 @@ void UISurvivalKillLogDialog::vfunc_43()
     UIDialog::vfunc_43();
     MS2Ptr<ASGameEntity> spEntity(dynamic_cast<ASGameEntity*>((AScript*)m_30));
     if (spEntity.get() != 0)
-        spEntity->vfunc_2(3, 0x3c, spEntity->GetHeightCeil() / 2);
+    {
+        int nHeight = spEntity->GetHeightCeil();
+        spEntity->vfunc_2(3, 0x3c, nHeight / 2);
+    }
 }
 
 #endif  // MS2_GMS2

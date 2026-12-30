@@ -44,7 +44,7 @@ struct Unk_RayCastInfo
     efd::Point3 m_origin;                               // +0x00
     efd::Point3 m_dir;                                  // +0x0c
     float m_maxDist;                                    // +0x18
-    int m_groups;                                       // +0x1c
+    int /*GMS2 unsigned*/ m_groups;                                       // +0x1c
     void* m_20;
     void* m_28;
     void* m_hitEntity;                                  // +0x30
@@ -397,7 +397,9 @@ float StateLadder::UpdateClimb()
                 efd::Point3 kTop = FUN_1417d99e0();
                 if (kTop == efd::Point3::ZERO)
                     return 0.0f;
+#ifndef MS2_GMS2
                 {
+#endif  // !MS2_GMS2
                     kTop.z = kTop.z + 5.0f;
                     NiPoint3 kPos = m_pOwner->vfunc_18();
                     kPos.z = kPos.z + fMove;
@@ -418,7 +420,9 @@ float StateLadder::UpdateClimb()
                         else
                             m_n10 = 0x2a;
                     }
+#ifndef MS2_GMS2
                 }
+#endif  // !MS2_GMS2
             }
             else if (m_pLadder != pFound)
                 m_pLadder = pFound;
@@ -487,15 +491,23 @@ void StateLadder::FUN_1417d9240(float fDist)
         float fRatio = m_step3.FUN_1417d7b00();
         if (fRatio <= 0.5f)
         {
+#ifndef MS2_GMS2
             efd::Point3 kStep = m_step3.m_b - m_step3.m_a;
             kStep *= fRatio * 2.0f;
             kPos = m_step3.m_a + kStep;
+#else   // MS2_GMS2
+            kPos = m_step3.m_a + (m_step3.m_b - m_step3.m_a) * (fRatio * 2.0f);
+#endif  // !MS2_GMS2
         }
         else if (fRatio < 1.0f)
         {
+#ifndef MS2_GMS2
             efd::Point3 kStep = m_step3.m_c - m_step3.m_b;
             kStep *= (fRatio - 0.5f) * 2.0f;
             kPos = m_step3.m_b + kStep;
+#else   // MS2_GMS2
+            kPos = m_step3.m_b + (m_step3.m_c - m_step3.m_b) * ((fRatio - 0.5f) * 2.0f);
+#endif  // !MS2_GMS2
         }
         else if (fRatio == 1.0f)
         {
@@ -513,9 +525,13 @@ void StateLadder::FUN_1417d9240(float fDist)
         }
         else
         {
+#ifndef MS2_GMS2
             efd::Point3 kStep = m_step0.m_c - m_step0.m_a;
             kStep *= fRatio;
             kPos = m_step0.m_a + kStep;
+#else   // MS2_GMS2
+            kPos = m_step0.m_a + (m_step0.m_c - m_step0.m_a) * fRatio;
+#endif  // !MS2_GMS2
         }
     }
     else if (m_n10 == 0x30)
@@ -523,15 +539,23 @@ void StateLadder::FUN_1417d9240(float fDist)
         float fRatio = m_step1.FUN_1417d7b00();
         if (fRatio <= 0.5f)
         {
+#ifndef MS2_GMS2
             efd::Point3 kStep = m_step1.m_b - m_step1.m_a;
             kStep *= fRatio * 2.0f;
             kPos = m_step1.m_a + kStep;
+#else   // MS2_GMS2
+            kPos = m_step1.m_a + (m_step1.m_b - m_step1.m_a) * (fRatio * 2.0f);
+#endif  // !MS2_GMS2
         }
         else if (fRatio < 1.0f)
         {
+#ifndef MS2_GMS2
             efd::Point3 kStep = m_step1.m_c - m_step1.m_b;
             kStep *= (fRatio - 0.5f) * 2.0f;
             kPos = m_step1.m_b + kStep;
+#else   // MS2_GMS2
+            kPos = m_step1.m_b + (m_step1.m_c - m_step1.m_b) * ((fRatio - 0.5f) * 2.0f);
+#endif  // !MS2_GMS2
         }
         else if (fRatio == 1.0f)
         {
@@ -549,9 +573,13 @@ void StateLadder::FUN_1417d9240(float fDist)
         }
         else
         {
+#ifndef MS2_GMS2
             efd::Point3 kStep = m_step2.m_c - m_step2.m_a;
             kStep *= fRatio;
             kPos = m_step2.m_a + kStep;
+#else   // MS2_GMS2
+            kPos = m_step2.m_a + (m_step2.m_c - m_step2.m_a) * fRatio;
+#endif  // !MS2_GMS2
         }
     }
     else
@@ -568,12 +596,18 @@ float StateLadder::FUN_1417d9880(egf::Entity* pLadder)
     reinterpret_cast<egf::Entity*>(pLadder)->GetPropertyValue<efd::Point3>(0xfd95ca52, (efd::Point3&)(kProp));
     float fNear = FUN_14059d930((kAbove.z - kProp.z) + 56.0f);
     float fFar = FUN_14059d930((kAbove.z - kProp.z) + 131.0f);
+#ifndef MS2_GMS2
     float fZ;
     if (fNear < fFar)
         fZ = kProp.z + 56.0f - fDrop;
     else
         fZ = kProp.z + 131.0f - fDrop;
     return fZ;
+#else   // MS2_GMS2
+    if (fNear < fFar)
+        return kProp.z + 56.0f - fDrop;
+    return kProp.z + 131.0f - fDrop;
+#endif  // !MS2_GMS2
 }
 
 // @0x1417d99e0

@@ -551,6 +551,7 @@ void ApplyEffect::ApplyFieldFog()
     }
     MS2Ptr<CFieldDataCli> field = WorldService::GetInstance()->GetFieldData();
     if (reinterpret_cast<Unk_AeFieldInfo*>(field.get()) != 0) {
+#ifndef MS2_GMS2
         bool bFog;
         if (pOption->FUN_1409a8fd0() && reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_bFieldFog != 0) {
             bFog = true;
@@ -558,6 +559,10 @@ void ApplyEffect::ApplyFieldFog()
             bFog = false;
         }
         GetInstance()->SetFogEffect(bFog, &reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_uiFieldFogColor, reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_fFieldFogNear,
+#else   // MS2_GMS2
+        GetInstance()->SetFogEffect(pOption->FUN_1409a8fd0() && reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_bFieldFog != 0,
+            &reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_uiFieldFogColor, reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_fFieldFogNear,
+#endif  // !MS2_GMS2
             reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_fFieldFogFar, reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_fFieldFogDensity);
     }
 }
@@ -572,6 +577,7 @@ void ApplyEffect::ApplyFieldFogEnabled(bool bEnabled)
     }
     MS2Ptr<CFieldDataCli> field = WorldService::GetInstance()->GetFieldData();
     if (reinterpret_cast<Unk_AeFieldInfo*>(field.get()) != 0) {
+#ifndef MS2_GMS2
         bool bFog;
         if (bEnabled && pOption->FUN_1409a8fd0() && reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_bFieldFog != 0) {
             bFog = true;
@@ -579,6 +585,10 @@ void ApplyEffect::ApplyFieldFogEnabled(bool bEnabled)
             bFog = false;
         }
         GetInstance()->SetFogEffect(bFog, &reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_uiFieldFogColor, reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_fFieldFogNear,
+#else   // MS2_GMS2
+        GetInstance()->SetFogEffect(bEnabled && pOption->FUN_1409a8fd0() && reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_bFieldFog != 0,
+            &reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_uiFieldFogColor, reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_fFieldFogNear,
+#endif  // !MS2_GMS2
             reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_fFieldFogFar, reinterpret_cast<Unk_AeFieldInfo*>(field.operator->())->m_fFieldFogDensity);
     }
 }

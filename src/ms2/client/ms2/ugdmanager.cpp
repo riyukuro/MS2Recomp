@@ -35,6 +35,7 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/placeholder/propertycache.h"
 #include "ms2/placeholder/scriptcontext.h"
+#define MS2_GMS2_UTF8_LESS_CALLED_AFTER_SEARCH
 #include "ms2/placeholder/animsvc_gms2.h"
 
 CString FUN_14016a600(const wchar_t* psz, int nCodePage);       // wide to multi-byte
@@ -115,8 +116,9 @@ void UGDManager::NewProject()
 void UGDManager::OpenProject()
 {
     CString strFolder;
-    if (SelectFolder(false, strFolder))
-        SetProject(strFolder);
+    if (!SelectFolder(false, strFolder))
+        return;
+    SetProject(strFolder);
 }
 
 // @gms 0x1406118f0 ?Show@UGDManager@@QEAAXXZ
@@ -127,7 +129,7 @@ void UGDManager::Show()
     m_dialog.ShowWindow(SW_SHOW);
     // The windows of the normal game that the maker does not use.
     int anDialogId[] = {20267, 20185, 20035, 20337, 20227};
-    for (int i = 0; i < 5; ++i)
+    for (unsigned i = 0; i < 5; ++i)
     {
         UIDialog* pDialog = FindDialog(anDialogId[i]);
         if (pDialog != 0)
@@ -149,7 +151,6 @@ static __forceinline Unk_CachedEntity* Cached(const egf::EntityPtr& spEntity)
 // Reads a map file: <ms2> with <cubes>, <decorations> and <objects>. A cube without an item number is a plain model. The
 // name and the tags of a cube go to the cube service; an object without a model is an invisible trigger box, one with a
 // model a trigger actor that starts with its "initial" animation.
-// Not exact: the image calls the compare of the property map once more, and the frame is smaller.
 // @gms 0x140611a60 ?Load@UGDManager@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 void UGDManager::Load(const CString& strFile)
 {
@@ -169,8 +170,8 @@ void UGDManager::Load(const CString& strFile)
     {
         for (TiXmlElement* pCube = pCubes->FirstChildElement("cube"); pCube; pCube = pCube->NextSiblingElement("cube"))
         {
-            int nItemId = 0;
-            int nRotation = 0;
+            int nItemId;      // not set when the attribute is missing, as in the image
+            int nRotation;
             Unk_Int3 pt;
             pt.x = 0;
             pt.y = 0;
@@ -299,7 +300,6 @@ void UGDManager::Load(const CString& strFile)
 
 // Writes the map: the cubes of the cube service, then every other entity whose model name does not start with a capital
 // letter. The objects are not written, and the name of the second group is misspelled, so Load does not find it again.
-// Not exact: only the thread index of the static guards reads differently.
 // @gms 0x140612e30 ?Save@UGDManager@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 void UGDManager::Save(const CString& strFile)
 {
@@ -321,7 +321,7 @@ void UGDManager::Save(const CString& strFile)
         CString strPosition = Unk_SocketFormat("{0},{1},{2}", spCube->position.x, spCube->position.y, spCube->position.z);
         CString strRotation = Unk_SocketFormat("{0},{1},{2}", ptRotation.x, ptRotation.y, ptRotation.z);
         strLine = Unk_SocketFormat("<cube item=\"{0}\" model=\"{1}\" asset=\"{2}\" position=\"{3}\" rotation=\"{4}\" />\n",
-            static_cast<unsigned int>(spCube->item->itemId), spCube->entity->GetModelName().c_str(), "", strPosition, strRotation);
+            reinterpret_cast<const unsigned int&>(spCube->item->itemId), spCube->entity->GetModelName().c_str(), "", strPosition, strRotation);
         file.Write(strLine, strLine.GetLength());
         done.insert(spCube->entity->GetEntityID());
     }
@@ -372,7 +372,8 @@ void UGDManager::SaveCollision()
 void UGDManager::OnPacket(CInPacket& packet)
 {
     CInputStream& in = packet;
-    switch (static_cast<unsigned short>(in.ReadInt16()))
+    unsigned short nType = in.ReadInt16();
+    switch (nType)
     {
     case 0x1f:
         m_dialog.OnLog(packet);
@@ -388,7 +389,6 @@ void UGDManager::OnPacket(CInPacket& packet)
 
 // The commands of the page. The project commands are the page's menu, "action" works on the map file the page has open,
 // and a command text goes to the server.
-// Not exact: same instructions, some link targets do not resolve to the same names.
 // @gms 0x140613dd0 ?OnProcessMessage@UGDManager@@QEAA_NV?$scoped_refptr@VCefBrowser@@@@W4cef_process_id_t@@V?$scoped_refptr@VCefProcessMessage@@@@@Z
 bool UGDManager::OnProcessMessage(CefRefPtr<CefBrowser> browser, CefProcessId source, CefRefPtr<CefProcessMessage> message)
 {
@@ -459,13 +459,30 @@ bool UGDManager::OnProcessMessage(CefRefPtr<CefBrowser> browser, CefProcessId so
     return false;
 }
 
+// A file name for the page: the code page of the file names to UTF-8.
+static __forceinline CStringW AToW(const char* pszText)
+{
+    return FUN_14016a730(pszText, DAT_1439f4840);
+}
+
+static __forceinline CString WToUtf8(const wchar_t* pszText)
+{
+    return FUN_14016a600(pszText, CP_UTF8);
+}
+
+static __forceinline CString ToUtf8(const CString& strText)
+{
+    return WToUtf8(AToW(strText));
+}
+
 // @gms 0x140614ca0 ?SetProject@UGDManager@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 void UGDManager::SetProject(const CString& strFolder)
 {
     m_strProject = strFolder;
     CString strName = m_strProject.Mid(m_strProject.ReverseFind('\\') + 1);
     strName.Replace("'", "\\'");
-    m_dialog.RunScript(Unk_SocketFormat("app.setProject('{0}')", FUN_14016a600(FUN_14016a730(strName, DAT_1439f4840), CP_UTF8)));
+    CString strScript = Unk_SocketFormat("app.setProject('{0}')", ToUtf8(strName));
+    m_dialog.RunScript(strScript);
     m_files.clear();
     m_dialog.RunScript("app.clearFiles()");
     ScanFolder(strFolder, "");
@@ -480,48 +497,45 @@ void UGDManager::Refresh()
 }
 
 // Sends every file of the project in pieces of at most 8 KB. The limit is 1 MB, whatever the text says.
-// Not exact: the frame is 16 bytes smaller in the image, and it clears the vector on the "too large" way too.
 // @gms 0x140614f50 ?Upload@UGDManager@@QEAAXXZ
 void UGDManager::Upload()
 {
-    for (UGDFile& entry : m_files)
+    for each (const UGDFile& entry in m_files)
     {
         CFile file;
         file.Open(entry.strFile.c_str(), 0, NULL);
         ULONGLONG nSize = file.GetLength();
         if (nSize > 0x100000)
         {
-            m_dialog.RunScript(Unk_SocketFormat("app.appendLog('{0} is too large(exceed 100kb) to upload.')", entry.strFile.c_str()));
+            m_dialog.RunScript(StringFormat("app.appendLog('{0} is too large(exceed 100kb) to upload.')", entry.strFile.c_str()));
+            continue;
         }
-        else
+        std::vector<char> data;
+        data.resize(nSize + 1);
+        file.Read(&data[0], static_cast<UINT>(nSize));
+        data[nSize] = 0;
+        int nPiece = 0;
+        for (size_t nPos = 0; nPos < nSize; )
         {
-            std::vector<char> data;
-            data.resize(nSize + 1);
-            file.Read(&data[0], static_cast<UINT>(nSize));
-            data[nSize] = 0;
-            int nPiece = 0;
-            for (size_t nPos = 0; nPos < nSize; )
+            size_t nBytes = nSize - nPos;
+            if (nBytes > 0x2000)
+                nBytes = 0x2000;
+            COutPacket packet(0xb0);
+            packet.Encode2(0x14);
             {
-                size_t nBytes = nSize - nPos;
-                if (nBytes > 0x2000)
-                    nBytes = 0x2000;
-                COutPacket packet(0xb0);
-                packet.Encode2(0x14);
-                {
-                    CString strName(entry.strPath.c_str());
-                    packet.WriteString(strName);
-                }
-                packet.Encode2(nPiece);
-                packet.Encode4(static_cast<int>(nBytes));
-                packet.WriteBytes(&data[nPos], static_cast<int>(nBytes));
-                FUN_140710590(packet);
-                nPos += nBytes;
-                ++nPiece;
+                CString strName(entry.strPath.c_str());
+                packet.WriteString(strName);
             }
-            CString strShown(entry.strPath.c_str());
-            strShown.Replace("\\", "\\\\");
-            m_dialog.RunScript(Unk_SocketFormat("app.appendLog('upload {0} complete.')", strShown));
+            packet.Encode2(nPiece);
+            packet.Encode4(static_cast<int>(nBytes));
+            packet.WriteBytes(&data[nPos], static_cast<int>(nBytes));
+            FUN_140710590(packet);
+            ++nPiece;
+            nPos += nBytes;
         }
+        CString strShown(entry.strPath.c_str());
+        strShown.Replace("\\", "\\\\");
+        m_dialog.RunScript(StringFormat("app.appendLog('upload {0} complete.')", strShown));
     }
     m_dialog.RunScript("app.appendLog('upload finished')");
 }
@@ -544,7 +558,6 @@ inline void UGDManager::Reset()
 }
 
 // Collects the files of a folder and of the folders below it and tells the page their names.
-// Not exact: the order of the two string constructions.
 // @gms 0x140615520 ?ScanFolder@UGDManager@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@0@Z
 void UGDManager::ScanFolder(const CString& strFolder, const CString& strBelow)
 {
@@ -556,21 +569,20 @@ void UGDManager::ScanFolder(const CString& strFolder, const CString& strBelow)
         {
             bMore = find.FindNextFile();
             CString strName = find.GetFileName();
-            if (!find.IsDots())
+            if (find.IsDots())
+                continue;
+            if (find.IsDirectory())
             {
-                if (find.IsDirectory())
-                {
-                    ScanFolder(find.GetFilePath(), strBelow + "\\" + strName);
-                }
-                else
-                {
-                    CString strPath = Unk_SocketFormat("{0}\\{1}", strBelow, strName);
-                    strPath.Replace("\\", "/");
-                    m_files.push_back(UGDFile(strPath, find.GetFilePath()));
-                    strPath.Replace("\\", "\\\\");
-                    strPath.Replace("'", "\\'");
-                    m_dialog.RunScript(Unk_SocketFormat("app.addFile('{0}')", strPath));
-                }
+                ScanFolder(find.GetFilePath(), strBelow + "\\" + strName);
+            }
+            else
+            {
+                CString strPath = Unk_SocketFormat("{0}\\{1}", strBelow, strName);
+                strPath.Replace("\\", "/");
+                m_files.push_back(UGDFile(strPath, find.GetFilePath()));
+                strPath.Replace("\\", "\\\\");
+                strPath.Replace("'", "\\'");
+                m_dialog.RunScript(StringFormat("app.addFile('{0}')", strPath));
             }
         } while (bMore);
     }
@@ -637,7 +649,12 @@ void UGDManager::OnLoadMap(CInPacket& packet)
 {
     CInputStream& in = packet;
     CString strFile = in.ReadString();
+#ifndef MS2_GMS2
     Load(Unk_FileConcat(m_strProject + "\\", strFile));
+#else   // MS2_GMS2
+    CString strPath = Unk_FileConcat(m_strProject + "\\", strFile);
+    Load(strPath);
+#endif  // !MS2_GMS2
 }
 
 // The server moves the camera: mode, field of view, place, direction and three numbers that are not used.
@@ -645,13 +662,17 @@ void UGDManager::OnLoadMap(CInPacket& packet)
 void UGDManager::OnCamera(CInPacket& packet)
 {
     CInputStream& in = packet;
+#ifndef MS2_GMS2
     unsigned short nMode = in.ReadInt16();
+#else   // MS2_GMS2
+    int nMode = (unsigned short)in.ReadInt16();
+#endif  // !MS2_GMS2
     float fFov = in.ReadFloat();
     float afPos[3];
+    float afRot[3];
     afPos[0] = in.ReadFloat();
     afPos[1] = in.ReadFloat();
     afPos[2] = in.ReadFloat();
-    float afRot[3];
     afRot[0] = in.ReadFloat();
     afRot[1] = in.ReadFloat();
     afRot[2] = in.ReadFloat();

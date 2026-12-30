@@ -364,6 +364,20 @@
 #include "ms2/client/ms2/uiwhispernotifydialog.h"
 #include "ms2/client/ms2/pcbase.h"
 #include "ms2/client/ms2/guildmanager.h"
+
+#ifdef MS2_GMS2
+// In place in SendChat: the unit sees the class with its counted base. The header below already uses the pointer.
+class CClubCli;
+template <> __forceinline void MS2Ptr<CClubCli>::Release()
+{
+    if (m_p)
+    {
+        ReleaseImpl(0);
+        m_p = 0;
+    }
+}
+template <> __forceinline MS2Ptr<CClubCli>::~MS2Ptr() { Release(); }
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/clubcli.h"
 #include "ms2/placeholder/citemdata.h"
 #include "ms2/placeholder/commandchat.h"
@@ -397,6 +411,11 @@
 #include "ms2/placeholder/formatstringid.h"
 #include "ms2/placeholder/packethandlermanager.h"
 #include <direct.h>
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/windowservice.h"
+void* FUN_140aadf80();                                              // the window service
+#endif  // MS2_GMS2
 
 template <> MS2Ptr<ASTextInput> UISwfEntity::GetChild<ASTextInput>(const CString& strName);   // 0x140e35bd0, owned by uiinventorydialog
 
@@ -442,6 +461,10 @@ static CString s_strJobCode = "jobCode";                           // 0x143af3f2
 static CString s_strSortValue = "sortValue";                       // 0x143af3ed8
 static CString s_strTabIndex = "tabIndex";                         // 0x143af3e88
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
+
 // ---- unit-local views of exe types ----
 
 // The movie root of every dialog is an ASDialog.
@@ -451,6 +474,7 @@ public:
 };
 
 // "m_subject": the chat type drop-down.
+#ifndef MS2_GMS2
 class ASDropdownMenu : public ASUIComponent
 {
 public:
@@ -462,6 +486,9 @@ public:
     void ClearItems();                                           // remove every entry
     void AddItemRow(const ASObj& item);                          // add an item
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/asdropdownmenu.h"
+#endif  // !MS2_GMS2
 
 // The messenger settings element (messengerdata.cpp's view): children by name.
 class Unk_MdXml
@@ -801,15 +828,15 @@ void UIMessenger::OnLoadComplete()
     ReselectCurrentTab();
 }
 
-#ifndef MS2_GMS2
 // @0x141a0a3a0
 void UIMessenger::vfunc_26()
 {
     UIDialog::vfunc_26();
+#ifndef MS2_GMS2
     m_2e0 = 0;
     m_2f0 = 0;
-}
 #endif  // !MS2_GMS2
+}
 
 // @0x141a0a3f0
 void UIMessenger::vfunc_43()
@@ -1119,11 +1146,19 @@ int UIMessenger::CreateTab(const CStringW& strName, int nClose, int nDetach, int
 }
 
 // @0x141a0e900
+#ifndef MS2_GMS2
 size_t UIMessenger::GetTabs(ATL::CAtlArray<MS2Ptr<TalkTab> >& tabs)
 {
     tabs.Copy(m_tabs);
     return tabs.GetCount();
 }
+#else   // MS2_GMS2
+int UIMessenger::GetTabs(ATL::CAtlArray<MS2Ptr<TalkTab> >& tabs)
+{
+    tabs.Copy(m_tabs);
+    return static_cast<int>(tabs.GetCount());
+}
+#endif  // !MS2_GMS2
 
 // @0x141a0e940
 void UIMessenger::OnInputTextChanged(const Scaleform::GFx::FunctionHandler::Params& params)
@@ -1462,6 +1497,24 @@ int UIMessenger::SendEmoticon(int nEmoticonId)
     return 1;
 }
 
+#ifdef MS2_GMS2
+// The parts of a text between the separators.
+CStringW CopyString(const CStringW& str);
+static __forceinline void SplitTextHere(CStringW& strText, std::vector<CStringW>& parts, const wchar_t* pszSeparator)
+{
+    int nPos = 0;
+    CStringW strPart = strText.Tokenize(pszSeparator, nPos);
+    while (!strPart.IsEmpty())
+    {
+        {
+            const CStringW& strCopy = CopyString(strPart);
+            parts.push_back(strCopy);
+        }
+        strPart = strText.Tokenize(pszSeparator, nPos);
+    }
+}
+#endif  // MS2_GMS2
+
 // MS2-FUNCTIONAL: codegen differs from the exe (functional-first)
 // @0x141a10010
 void UIMessenger::TypeEmoticon(int nType, int nEmoticonId)
@@ -1486,7 +1539,7 @@ void UIMessenger::TypeEmoticon(int nType, int nEmoticonId)
         if (strInput.GetAt(0) != L'/')
             break;
         std::vector<CStringW> parts;
-        FUN_140988d60(strInput, parts, L" ");
+        FUN_140988d60 /*GMS2 SplitTextHere*/(strInput, parts, L" ");
         if (parts.size() < 2)
             break;
         int nChatType = CUserCommandCli::GetInstance()->ChatType(parts[0]);
@@ -2626,13 +2679,21 @@ static CString s_strWhisperSound = "system_notice_whisper";        // 0x143af401
 // The chat line packet body (unit_1407a4f20.cpp's Unk_1407a5330; reader FUN_1407a5500).
 struct Unk_1407a5330
 {
+#ifndef MS2_GMS2
     Unk_1407a5330()
         : m_nAccountId(0), m_nCharId(0), m_nType(0), m_28(0), m_30(0), m_34(0), m_40(0), m_nStringId(0), m_4c(0),
           m_nFieldId(0)
     {
     }
-    __int64 m_nAccountId;                                           // +0x00
-    __int64 m_nCharId;                                              // +0x08
+#else   // MS2_GMS2
+    Unk_1407a5330()
+        : m_nType(0), m_28(0), m_30(0), m_34(0), m_40(0), m_nStringId(0), m_4c(0),
+          m_nFieldId(0)
+    {
+    }
+#endif  // !MS2_GMS2
+    __int64 m_nAccountId /*GMS2 m_nAccountId = 0*/;                                           // +0x00
+    __int64 /*GMS2 unsigned __int64*/ m_nCharId /*GMS2 m_nCharId = 0*/;                                              // +0x08
     CStringW m_strName;                                             // +0x10 the speaker
     CStringW m_strText;                                             // +0x18 (or the string m_nStringId)
     int m_nType;                                                    // +0x20 the chat type
@@ -2829,6 +2890,7 @@ void UIMessengerBrowser::vfunc_8(int nVisible)
         m_windows[i]->vfunc_8(nVisible);
 }
 
+#ifndef MS2_GMS2
 // @0x141a21d60
 int UIMessengerBrowser::vfunc_74(int a1, void* p2, void* p3)
 {
@@ -2842,6 +2904,7 @@ int UIMessengerBrowser::vfunc_74(int a1, void* p2, void* p3)
         bHandled = bHandled || m_windows[i]->vfunc_74(a1, p2, p3) == 1;
     return bHandled == true;
 }
+#endif  // !MS2_GMS2
 
 // @0x141a21e90
 void UIMessengerBrowser::vfunc_43()
@@ -3187,8 +3250,9 @@ void UIMessengerBrowser::vfunc_12()
         return;
     for (unsigned i = 0; i < m_windows.GetCount(); ++i)
     {
-        if (m_windows[i] != 0)
-            m_windows[i]->SelectSubject(7);
+        UIMessenger* pWindow = m_windows[i];
+        if (pWindow != 0)
+            pWindow->SelectSubject(7);
     }
 }
 #endif  // MS2_GMS2
@@ -3253,6 +3317,18 @@ void UIMessengerBrowser::LoadDefaultWindows()
         }
     }
 }
+
+#ifdef MS2_GMS2
+// A new window of the standard size with the tabs, at the mouse cursor.
+// @gms 0x140dde730 ?CreateWindowAtCursor@UIMessengerBrowser@@QEAAXAEBV?$CAtlArray@V?$MS2Ptr@VTalkTab@MessengerData@@@@V?$CElementTraits@V?$MS2Ptr@VTalkTab@MessengerData@@@@@ATL@@@ATL@@@Z
+void UIMessengerBrowser::CreateWindowAtCursor(const ATL::CAtlArray<MS2Ptr<TalkTab> >& tabs)
+{
+    float fX = 0.0f;
+    float fY = 0.0f;
+    ((CWindowService*)FUN_140aadf80())->GetCursorClientPos(&fX, &fY);
+    CreateWindowWithTabs(tabs, fX, fY, 540, 270);
+}
+#endif  // MS2_GMS2
 
 // @0x141a24160
 #ifndef MS2_GMS2
@@ -3519,7 +3595,12 @@ void UIMessengerBrowser::FUN_141a254c0(__int64 nSince, CStringW& strOut)
         CStringW strLine(it->second);
         StripTags(strLine);
         int nLength = strOut.GetLength();
+#ifndef MS2_GMS2
         if (nLength + strLine.GetLength() > 2000)
+#else   // MS2_GMS2
+        nLength += strLine.GetLength();
+        if (nLength > 2000)
+#endif  // !MS2_GMS2
             break;
         strOut.AppendFormat(L"[%2d:%2d:%2d] %s\n", nHour, nMinute, nSecond, (const wchar_t*)strLine);
     }
@@ -3654,6 +3735,15 @@ Unk_MsgHistory& Unk_MsgHistory::operator=(const Unk_MsgHistory& other)
     return *this;
 }
 
+#ifdef MS2_GMS2
+// CAtlArray::Copy as the image expands it in the browser's history; the copies above call it.
+static __forceinline void CopyKeysHere(ATL::CAtlArray<CStringW>& to, const ATL::CAtlArray<CStringW>& from)
+{
+    if (!to.SetCount(from.GetCount())) AtlThrow(E_OUTOFMEMORY);
+    ATL::CElementTraits<CStringW>::CopyElements(to.GetData(), from.GetData(), from.GetCount());
+}
+#endif  // MS2_GMS2
+
 // @0x141a25f70
 void UIMessengerBrowser::FUN_141a25f70(const CStringW& strText, ATL::CAtlArray<CStringW>& history)
 {
@@ -3667,7 +3757,11 @@ void UIMessengerBrowser::FUN_141a25f70(const CStringW& strText, ATL::CAtlArray<C
     const int nMax = 10;
     Unk_MsgHistory entry;
     entry.m_strText = strText;
+#ifndef MS2_GMS2
     entry.m_keys.Copy(history);
+#else   // MS2_GMS2
+    CopyKeysHere(entry.m_keys, history);
+#endif  // !MS2_GMS2
     m_history.push_back(entry);
     if (m_history.size() > nMax)
         m_history.pop_front();
@@ -3718,7 +3812,7 @@ bool UIMessengerBrowser::IsTypeHidden(int nType)
 {
     if (nType == 0x10 && !((CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x19))
         return true;
-    if (m_hiddenTypes.find(nType) != m_hiddenTypes.end())
+    if (m_hiddenTypes.find(nType /*GMS2 (Unk_MessengerChatType&)nType*/) != m_hiddenTypes.end())
         return true;
     return false;
 }
@@ -3726,13 +3820,13 @@ bool UIMessengerBrowser::IsTypeHidden(int nType)
 // @0x141a26560
 void UIMessengerBrowser::HideType(int nType)
 {
-    m_hiddenTypes.insert(nType);
+    m_hiddenTypes.insert(nType /*GMS2 (Unk_MessengerChatType&)nType*/);
 }
 
 // @0x141a265a0
 void UIMessengerBrowser::ShowType(int nType)
 {
-    m_hiddenTypes.erase(nType);
+    m_hiddenTypes.erase(nType /*GMS2 (Unk_MessengerChatType&)nType*/);
 }
 
 // @0x141a265d0
@@ -4074,7 +4168,6 @@ int UIMessenger::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pAr
     else if (_stricmp("eventChangeInput", szMethod) == 0)
     {
         GmsVfunc_95();
-        return 1;
     }
 #endif  // MS2_GMS2
     else if (_stricmp("eventWhisperTarget", szMethod) == 0)
@@ -4943,13 +5036,17 @@ void UIMessenger::vfunc_45(Scaleform::GFx::Value* pRetVal, const CString& strMet
             return;
         if (!reinterpret_cast<Unk_MsgWedding*>(TSingleton<WeddingManager>::GetInstance())->FUN_141b867e0(nWeddingId))
             return;
+#ifndef MS2_GMS2
         {
+#endif  // !MS2_GMS2
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, strText, 0, CStringW(L""));
             spBox->SetButtonPreset(1);
             spBox->Append<__int64>(nWeddingId);
             spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIMessenger::OnBlockConfirm));
             FUN_140d73c60(MS2Ptr<CMsgBoxData>(spBox));
+#ifndef MS2_GMS2
         }
+#endif  // !MS2_GMS2
     }
 }
 

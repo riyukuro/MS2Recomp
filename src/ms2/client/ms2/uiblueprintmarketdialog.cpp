@@ -75,15 +75,26 @@
 #include "ms2/placeholder/ascriptbind_gms2.h"
 #endif  // MS2_GMS2
 
+#ifdef MS2_GMS2
+// The text form of the product key. The original header has the body.
+inline CStringW Unk_MeratProductKey::GetKeyString() const
+{
+    CStringW strKey(L"");
+    if (m_nPremiumId > 0)
+        strKey = StringFormat(L"P_{0}", m_nPremiumId);
+    else if (m_nUgcId > 0)
+        strKey = StringFormat(L"U_{0}", m_nUgcId);
+    else
+        strKey = L"0_0";
+    return strKey;
+}
+#endif  // MS2_GMS2
+
 #define MS2_ASCRIPT_INL_ASSERT(line, expression) \
     (void)((!!(expression)) || (_wassert(_CRT_WIDE(#expression), L"e:\\build\\kr\\22_04\\ms2code\\client\\gfxlib\\ascript.inl", (unsigned)(line)), 0))
 
 // ---- Header statics of the TU (the market sort names, an input map, AS member names); no code of the unit reads them.
 
-#ifndef MS2_GMS2
-#else   // MS2_GMS2
-__forceinline TMarketBillDataParam::TooltipCallback::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
-#endif  // !MS2_GMS2
 // @0x1400ca1f0
 static CStringA s_marketSortNames[8] = { "None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd" };
 // @0x1400ca2c0
@@ -96,6 +107,10 @@ static CStringA s_strJobCode = "jobCode";
 static CStringA s_strSortValue = "sortValue";
 // @0x1400ca410
 static CStringA s_strTabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 
 // ---- out-of-unit callees (UIMeratMarketCommon and the services; the same views as uimeratmarketdialog.cpp) ----
 MS2Ptr<CMeratMarketProduct> FUN_140ec2300(const Unk_MeratProductKey& key, const int& nKind, __int64 nId);   // find a product
@@ -298,8 +313,12 @@ void UIBlueprintMarketDialog::vfunc_26()
     m_nPreviewId = 0;
     m_previewTimer.Init();
     m_saved.Clear();
+#ifndef MS2_GMS2
     int nUIClassID = vfunc_48();
     CMeratMarketMan::GetInstance()->OnDialogClosed(nUIClassID);
+#else   // MS2_GMS2
+    CMeratMarketMan::GetInstance()->OnDialogClosed(vfunc_48());
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140bbab60, UIBlueprintMarketDialog, vfunc_26, 0, 0);
 
@@ -546,7 +565,11 @@ void /*GMS2 __declspec(noinline) void*/ UIBlueprintMarketDialog::BuildPage(int n
     Unk_MmViewScope scope;
     Unk_MeratProductArray& list = CMeratMarketMan::GetInstance()->GetBlueprintList();
     FillPage(nFirst, nLast, items, list, &scope);
-    Scaleform::GFx::Value vResult = ((MS2Ptr<AScript>*)(&m_30))->operator->()->Invoke /*GMS2 InvokeHere*/("buildPage", items);
+#ifndef MS2_GMS2
+    Scaleform::GFx::Value vResult = ((MS2Ptr<AScript>*)(&m_30))->operator->()->Invoke("buildPage", items);
+#else   // MS2_GMS2
+    ((MS2Ptr<AScript>*)(&m_30))->operator->()->InvokeHere("buildPage", items);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140bbc510, UIBlueprintMarketDialog, BuildPage, 0, 0);
 

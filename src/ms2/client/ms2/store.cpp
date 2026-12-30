@@ -99,7 +99,14 @@ extern __int64 DAT_143ab28f8;
 // ---- CStore -----------------------------------------------------------------------------------------------------
 #ifndef MS2_GMS2
 #else   // MS2_GMS2
-// MS2_GMS2_LIB forceinline ATL::CRBTree<__int64, MS2Ptr<CItem> >::RBDelete
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned __int64, MS2Ptr<CItem> >::SwapNode
+// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned __int64, MS2Ptr<CItem> >::RBDelete
+// Called in the image when the slot is emptied.
+template <> __declspec(noinline) MS2Ptr<CItem>& MS2Ptr<CItem>::operator=(int)
+{
+    Release();
+    return *this;
+}
 #endif  // !MS2_GMS2
 // @0x140de11a0
 int CStore::Add(CItem* pItem)

@@ -56,7 +56,7 @@ bool AttendGiftDataGroup::Load(TiXmlElement* pNode, const CString& strContext)
 
 #ifdef MS2_GMS2
         // the option check of the data files; it always passes in the client
-        TSingleton<CItemOptionTable>::s_instance->FUN_1405f5e90(spGift->vfunc_o18_0(), spGift->vfunc_o18_1(), "AttendGiftData.xml", strContext);
+        TSingleton<CItemOptionTable>::GetInstance()->FUN_1405f5e90(spGift->vfunc_o18_0(), spGift->vfunc_o18_1(), "AttendGiftData.xml", strContext);
 #endif  // MS2_GMS2
         m_gifts.push_back(spGift);
     }
@@ -131,8 +131,12 @@ bool AttendGiftDataTable::Load()
             Unk_AdditionalLog<unsigned>(GetLogString(), 1, 0x13, L"AttendGiftDataTable::ReadData FromXel SeasonID={0}", nId);
             continue;
         }
+#ifndef MS2_GMS2
         unsigned nKey = spData->GetId();
         m_data.insert(std::make_pair(nKey, spData));
+#else   // MS2_GMS2
+        m_data.insert(std::make_pair(spData->GetId(), spData));
+#endif  // !MS2_GMS2
     }
     return true;
 }
@@ -151,9 +155,13 @@ MS2_EMIT_CRT_MEMMOVE_S();
 // The full-exe object references the loader under this C++ helper name.
 // Keep the existing named implementation as the single behavior source.
 // MS2-FUNCTIONAL ?FUN_1401ae2f0@@YAXPEAVAttendGiftDataTable@@@Z: forwards to the recovered loader.
+#ifndef MS2_GMS2
 void FUN_1401ae2f0(AttendGiftDataTable* table)
 {
     table->Load();
 }
+#else   // MS2_GMS2
+// The global client calls the loader itself.
+#endif  // !MS2_GMS2
 
 // MS2-PIN: ?FUN_1401ae2f0@@YAXPEAVAttendGiftDataTable@@@Z 0x1401ae2f0

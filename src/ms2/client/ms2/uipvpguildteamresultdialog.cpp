@@ -265,12 +265,10 @@ void UIPvPGuildTeamResultDialog::FUN_1413418a0()
         szType = "item";
     else
         szType = "text";
-#else   // MS2_GMS2
-    const char* szType = "text";
-    if (m_nRewardItem != 0)
-        szType = "item";
-#endif  // !MS2_GMS2
     m_30->Invoke("setRewardText", m_strReward, szType);
+#else   // MS2_GMS2
+    m_30->Invoke("setRewardText", m_strReward, m_nRewardItem != 0 ? "item" : "text");
+#endif  // !MS2_GMS2
     SetGuildMark(pLeft->m_nGuildId, pLeft->m_strMark);
     SetGuildMark(pRight->m_nGuildId, pRight->m_strMark);
     if (m_nRewardItem != 0)

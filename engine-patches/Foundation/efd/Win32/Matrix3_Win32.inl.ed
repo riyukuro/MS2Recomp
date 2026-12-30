@@ -3,7 +3,13 @@
 #if defined(EE_MS2_MATRIX3_MUL_FORCE)
 #define EE_MS2_MATRIX3_MUL_INLINE __forceinline
 #else
+#ifdef MS2_GMS2
+#ifndef EE_MS2_MATRIX3_MUL_INLINE
 #define EE_MS2_MATRIX3_MUL_INLINE inline
+#endif
+#else   // MS2_GMS2
+#define EE_MS2_MATRIX3_MUL_INLINE inline
+#endif  // MS2_GMS2
 #endif
 EE_MS2_MATRIX3_MUL_INLINE Matrix3 Matrix3::operator*(const Matrix3& mat) const
 .

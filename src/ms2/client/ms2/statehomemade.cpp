@@ -231,8 +231,12 @@ void StateHomemade::vfunc_3(double fTime)
 {
     State::vfunc_3(fTime);
     MyPC* pPC;
+#ifndef MS2_GMS2
     Vector3 kZero = DAT_143b01a60;
     m_pOwner->vfunc_68(&kZero, fTime, 0, 0, 0);
+#else   // MS2_GMS2
+    reinterpret_cast<Unk_PCBaseMoveSlot*>(m_pOwner)->Move(efd::Point3::ZERO, fTime, 0, 0, 0);
+#endif  // !MS2_GMS2
     if (m_n48 != 0)
     {
         pPC = FUN_1417b84b0();

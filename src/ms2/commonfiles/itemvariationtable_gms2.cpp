@@ -67,6 +67,50 @@ static inline CItemOptionTable* Table() { return (CItemOptionTable*)GetItemOptio
 
 bool CItemVariationTable::s_bInit;
 
+// @gms 0x1403afce0 ?GetRateVariation@VariationPair@CItemVariationTable@@QEAAMM@Z
+float CItemVariationTable::VariationPair::GetRateVariation(float fRate)
+{
+    if (fRate >= 0.01f)
+    {
+        for (POSITION pos = m_rates.GetHeadPosition(); pos != 0;)
+        {
+            Variation kBand = m_rates.GetNext(pos);
+            if (kBand.fMin <= fRate && kBand.fMax >= fRate)
+                return kBand.fVariation;
+        }
+        // Above the last band that of the last one.
+        POSITION posTail = m_rates.GetTailPosition();
+        if (posTail != 0)
+        {
+            Variation kBand = m_rates.GetAt(posTail);
+            return kBand.fVariation;
+        }
+    }
+    return 0.0f;
+}
+
+// @gms 0x1403afd60 ?GetValueVariation@VariationPair@CItemVariationTable@@QEAAMM@Z
+float CItemVariationTable::VariationPair::GetValueVariation(float fValue)
+{
+    if (fValue >= 1.0f)
+    {
+        for (POSITION pos = m_values.GetHeadPosition(); pos != 0;)
+        {
+            Variation kBand = m_values.GetNext(pos);
+            if (kBand.fMin <= fValue && kBand.fMax >= fValue)
+                return kBand.fVariation;
+        }
+        // Above the last band that of the last one.
+        POSITION posTail = m_values.GetTailPosition();
+        if (posTail != 0)
+        {
+            Variation kBand = m_values.GetAt(posTail);
+            return kBand.fVariation;
+        }
+    }
+    return 0.0f;
+}
+
 // @gms 0x1403afde0 ??0CItemVariationTable@@QEAA@XZ
 CItemVariationTable::CItemVariationTable()
 {
@@ -93,22 +137,8 @@ int CItemVariationTable::LoadAll()
 float CItemVariationTable::GetRateVariation(const CString& strName, float fRate)
 {
     MS2Ptr<VariationPair> spPair = FindVariation(strName);
-    if (spPair != 0 && fRate >= 0.01f)
-    {
-        for (POSITION pos = spPair->m_rates.GetHeadPosition(); pos != 0;)
-        {
-            Variation kBand = spPair->m_rates.GetNext(pos);
-            if (kBand.fMin <= fRate && kBand.fMax >= fRate)
-                return kBand.fVariation;
-        }
-        // Above the last band that of the last one.
-        POSITION posTail = spPair->m_rates.GetTailPosition();
-        if (posTail != 0)
-        {
-            Variation kBand = spPair->m_rates.GetAt(posTail);
-            return kBand.fVariation;
-        }
-    }
+    if (spPair != 0)
+        return spPair->GetRateVariation(fRate);
     return 0.0f;
 }
 
@@ -116,22 +146,8 @@ float CItemVariationTable::GetRateVariation(const CString& strName, float fRate)
 float CItemVariationTable::GetValueVariation(const CString& strName, float fValue)
 {
     MS2Ptr<VariationPair> spPair = FindVariation(strName);
-    if (spPair != 0 && fValue >= 1.0f)
-    {
-        for (POSITION pos = spPair->m_values.GetHeadPosition(); pos != 0;)
-        {
-            Variation kBand = spPair->m_values.GetNext(pos);
-            if (kBand.fMin <= fValue && kBand.fMax >= fValue)
-                return kBand.fVariation;
-        }
-        // Above the last band that of the last one.
-        POSITION posTail = spPair->m_values.GetTailPosition();
-        if (posTail != 0)
-        {
-            Variation kBand = spPair->m_values.GetAt(posTail);
-            return kBand.fVariation;
-        }
-    }
+    if (spPair != 0)
+        return spPair->GetValueVariation(fValue);
     return 0.0f;
 }
 
@@ -154,13 +170,12 @@ static __forceinline int GetLowIndex(CItem* pItem, int nKind)
 {
     int nRank = pItem->GetRarity();
     unsigned short nLevel = pItem->GetLevelLimit();
-    if (nKind != 3)
-    {
-        if (nLevel >= 70)
-            return 10;
-        if (nLevel >= 50)
-            return 2;
-    }
+    if (nKind == 3)
+        return 0;
+    if (nLevel >= 70)
+        return 10;
+    if (nLevel >= 50)
+        return 2;
     return 0;
 }
 static __forceinline int GetHighIndex(CItem* pItem, int nKind)
@@ -185,10 +200,9 @@ static __forceinline int GetHighIndex(CItem* pItem, int nKind)
 }
 static __forceinline unsigned GetGradeIndex(int nKind, unsigned short nLevel)
 {
-    unsigned nIndex = 6;
-    if (nKind != 3 && nLevel >= 70)
-        nIndex = 14;
-    return nIndex;
+    if (nKind == 3)
+        return 6;
+    return nLevel >= 70 ? 14 : 6;
 }
 static inline float RoundTenth(float f) { return (float)(int)(f * 1000.0f + 0.5f) * 0.1f; }
 static inline bool IsRoundedAtLeast(float fValue, float fTop)
@@ -198,6 +212,24 @@ static inline bool IsRoundedAtLeast(float fValue, float fTop)
     return (float)nValue * 0.001f >= (float)nTop * 0.001f;
 }
 
+// A fixed value or a rate range that is filled in.
+template <class T> static inline bool IsSet(const std::pair<T, T>& range) { return range.first > 0 || range.second > 0; }
+
+static inline int IsTopRow(OptionBase* pRow, float fValue)
+{
+    if (pRow->m_value.first > 0 || pRow->m_value.second > 0)
+    {
+        if (fValue >= (float)(pRow->m_value.first + pRow->m_value.second))
+            return 1;
+    }
+    else if (pRow->m_rate.first > 0.0f || pRow->m_rate.second > 0.0f)
+    {
+        float fTop = pRow->m_rate.first + pRow->m_rate.second;
+        if (IsRoundedAtLeast(fValue, fTop))
+            return 1;
+    }
+    return 0;
+}
 // @gms 0x1403b0ab0 ?GetStatRollRange@CItemVariationTable@@QEAAXAEAM0V?$MS2Ptr@VCItem@@@@HH@Z
 void CItemVariationTable::GetStatRollRange(float& fMin, float& fMax, MS2Ptr<CItem> spItem, int nStat, int nGroup)
 {
@@ -262,9 +294,9 @@ void CItemVariationTable::GetStatRollRange(float& fMin, float& fMax, MS2Ptr<CIte
                 int nCategory = spData->model.category;
                 int nSlotType = FUN_140249d80(spData->model.id);
                 CString strFunction = FUN_140249f30(nGroup, spRow->GetName());
+                int nManyJobs = spData->limit.recommendJobs.size() > 1;
                 __int64 lo = 0;
                 __int64 hi = 0;
-                int nManyJobs = spData->limit.recommendJobs.size() > 1;
                 CLua* pLua = DAT_142109e98;
                 pLua->CalcOptionRange(strFunction, nRandom, spRow->GetValueLuaIndex(), nCategory, nSlotType, fLevelFactor, spItem->GetRarity(),
                                       spData->limit.levelLimit, nManyJobs, &lo, &hi);
@@ -284,20 +316,20 @@ void CItemVariationTable::GetStatRollRange(float& fMin, float& fMax, MS2Ptr<CIte
             MS2Ptr<OptionBase> spRow = pList->GetAt(pos);
             if (spRow->m_nId != nStat)
                 continue;
-            if (spRow->m_value.first > 0 || spRow->m_value.second > 0)
+            if (IsSet(spRow->m_value))
             {
                 fMin = (float)spRow->m_value.first;
-                fMax = (float)spRow->m_value.first + (float)spRow->m_value.second;
+                fMax = (float)spRow->m_value.second + fMin;
+                spOption->AddHidden(nGroup, nStat, &fMin);
+                spOption->AddHidden(nGroup, nStat, &fMax);
             }
-            else if (spRow->m_rate.first > 0.0f || spRow->m_rate.second > 0.0f)
+            else if (IsSet(spRow->m_rate))
             {
                 fMin = RoundTenth(spRow->m_rate.first);
                 fMax = RoundTenth(spRow->m_rate.first + spRow->m_rate.second);
+                spOption->AddHidden(nGroup, nStat, &fMin);
+                spOption->AddHidden(nGroup, nStat, &fMax);
             }
-            else
-                continue;
-            spOption->AddHidden(nGroup, nStat, &fMin);
-            spOption->AddHidden(nGroup, nStat, &fMax);
         }
     }
 }
@@ -359,9 +391,9 @@ void CItemVariationTable::GetSpecialRollRange(float& fMin, float& fMax, MS2Ptr<C
                 int nCategory = spData->model.category;
                 int nSlotType = FUN_140249d80(spData->model.id);
                 CString strFunction = FUN_140249f30(nGroup, spRow->GetName());
+                int nManyJobs = spData->limit.recommendJobs.size() > 1;
                 __int64 lo = 0;
                 __int64 hi = 0;
-                int nManyJobs = spData->limit.recommendJobs.size() > 1;
                 CLua* pLua = DAT_142109e98;
                 pLua->CalcOptionRange(strFunction, nRandom, spRow->GetValueLuaIndex(), nCategory, nSlotType, fLevelFactor, spItem->GetRarity(),
                                       spData->limit.levelLimit, nManyJobs, &lo, &hi);
@@ -379,12 +411,12 @@ void CItemVariationTable::GetSpecialRollRange(float& fMin, float& fMax, MS2Ptr<C
             MS2Ptr<OptionBase> spRow = pList->GetAt(pos);
             if (spRow->m_nId != nSpecial)
                 continue;
-            if (spRow->m_value.first > 0 || spRow->m_value.second > 0)
+            if (IsSet(spRow->m_value))
             {
                 fMin = (float)spRow->m_value.first;
                 fMax = (float)(spRow->m_value.first + spRow->m_value.second);
             }
-            else if (spRow->m_rate.first > 0.0f || spRow->m_rate.second > 0.0f)
+            else if (IsSet(spRow->m_rate))
             {
                 fMin = RoundTenth(spRow->m_rate.first);
                 fMax = RoundTenth(spRow->m_rate.first + spRow->m_rate.second);
@@ -433,8 +465,9 @@ int CItemVariationTable::GetStatRollGrade(MS2Ptr<CItem> spItem, int nStat, int n
         float fMin = 0.0f;
         float fMax = 0.0f;
         GetStatRollRange(fMin, fMax, spItem, nStat, nGroup);
-        if (fValue >= fMax)
-            return 1;
+        if (fValue < fMax)
+            return 0;
+        return 1;
     }
     else
     {
@@ -444,9 +477,9 @@ int CItemVariationTable::GetStatRollGrade(MS2Ptr<CItem> spItem, int nStat, int n
             MS2Ptr<OptionBase> spRow = pList->GetAt(pos);
             if (spRow->m_nId != nStat)
                 continue;
-            if (spRow->m_value.first > 0 || spRow->m_value.second > 0)
+            if (IsSet(spRow->m_value))
                 fTop = (float)(spRow->m_value.first + spRow->m_value.second);
-            else if (spRow->m_rate.first > 0.0f || spRow->m_rate.second > 0.0f)
+            else if (IsSet(spRow->m_rate))
                 fTop = spRow->m_rate.first + spRow->m_rate.second;
             spOption->AddHidden(nGroup, nStat, &fTop);
             if (IsRoundedAtLeast(fValue, fTop))
@@ -475,14 +508,18 @@ int CItemVariationTable::GetSpecialRollGrade(MS2Ptr<CItem> spItem, int nSpecial,
         m_values[nKind].Lookup(DAT_143ab1a40[nSpecial].m_strValue, spValues);
         if (spValues != 0)
         {
-            if (IsRoundedAtLeast(fValue, fFactor * (*spValues)[GetGradeIndex(nKind, spItem->GetLevelLimit())]))
+            unsigned short nLevel = spItem->GetLevelLimit();
+            float fTop = fFactor * (*spValues)[GetGradeIndex(nKind, nLevel)];
+            if (IsRoundedAtLeast(fValue, fTop))
                 return 1;
             return 0;
         }
         m_values[nKind].Lookup(DAT_143ab1a40[nSpecial].m_strRate, spValues);
         if (spValues != 0)
         {
-            if (IsRoundedAtLeast(fValue, fFactor * (*spValues)[GetGradeIndex(nKind, spItem->GetLevelLimit())]))
+            unsigned short nLevel = spItem->GetLevelLimit();
+            float fTop = fFactor * (*spValues)[GetGradeIndex(nKind, nLevel)];
+            if (IsRoundedAtLeast(fValue, fTop))
                 return 1;
             return 0;
         }
@@ -494,6 +531,7 @@ int CItemVariationTable::GetSpecialRollGrade(MS2Ptr<CItem> spItem, int nSpecial,
         GetSpecialRollRange(fMin, fMax, spItem, nSpecial, nGroup);
         if (fValue >= fMax)
             return 1;
+        return 0;
     }
     else
     {
@@ -503,16 +541,8 @@ int CItemVariationTable::GetSpecialRollGrade(MS2Ptr<CItem> spItem, int nSpecial,
             MS2Ptr<OptionBase> spRow = pList->GetAt(pos);
             if (spRow->m_nId != nSpecial)
                 continue;
-            if (spRow->m_value.first > 0 || spRow->m_value.second > 0)
-            {
-                if (fValue >= (float)(spRow->m_value.first + spRow->m_value.second))
-                    return 1;
-            }
-            else if (spRow->m_rate.first > 0.0f || spRow->m_rate.second > 0.0f)
-            {
-                if (IsRoundedAtLeast(fValue, spRow->m_rate.first + spRow->m_rate.second))
-                    return 1;
-            }
+            if (IsTopRow(spRow.get(), fValue))
+                return 1;
         }
     }
     return 0;
@@ -679,7 +709,7 @@ int CItemVariationTable::LoadProbability()
 }
 
 // LoadValues calls GrowBuffer, the compiler would inline it here
-template <> bool ATL::CAtlArray<float>::GrowBuffer(size_t nNewSize);
+// MS2_GMS2_LIB noinline ATL::CAtlArray<float>::GrowBuffer
 
 // @gms 0x1403b3ca0 ?LoadValues@CItemVariationTable@@QEAAHH@Z
 int CItemVariationTable::LoadValues(int nKind)

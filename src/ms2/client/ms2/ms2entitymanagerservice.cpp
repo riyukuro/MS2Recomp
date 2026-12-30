@@ -126,7 +126,19 @@ static bool g_backgroundWarning=false;
 #include "ms2/client/ms2/entityworldmanager.h"
 #pragma pop_macro("max")
 #pragma pop_macro("min")
+#ifndef MS2_GMS2
 void SetAssetIdProperty(egf::Entity*,unsigned,efd::AssetID*);
+#else   // MS2_GMS2
+void FUN_140de8a40(egf::Entity* pEntity, unsigned nId, void* pValue);   // save the old asset id in the cache
+struct Unk_AssetIdEntity : public egf::Entity
+{
+    __forceinline void SetAssetId(unsigned nId, efd::AssetID* pValue)   // SetAssetIdProperty in place
+    {
+        FUN_140de8a40(this, nId, pValue);
+        SetPropertyValueUnsafe(nId, pValue, efd::GetClassIDFromType<efd::AssetID>());
+    }
+};
+#endif  // !MS2_GMS2
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
 namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 #define DAT_143b059e8 egf::g_bapiContext
@@ -162,7 +174,11 @@ MS2_CHECK_SIZE(egf::EntityFactoryRequest,0x80);
         m_entityIdToPendingDataMap[id]=data;
         egf::EntityPtr entity=TSingleton<EntityWorldManager>::GetInstance()->FactoryEntity(model,id,isMaster);
         if(initialProps)entity->ApplyProperties(initialProps);
+#ifndef MS2_GMS2
         SetAssetIdProperty(entity.operator->(),0x770e5fc6,&asset);   // through operator-> (0x1408a9280)
+#else   // MS2_GMS2
+        static_cast<Unk_AssetIdEntity*>(entity.operator->())->SetAssetId(0x770e5fc6,&asset);
+#endif  // !MS2_GMS2
         efd::SmartPointer<HardwareInstancingService> instancing(((class HardwareInstancingService*)egf::g_bapiContext.GetSystemServiceAs<Unk_HwService>()));
         if(instancing)instancing->FUN_1413d7d10(id);
         if(addToWorld)TSingleton<EntityWorldManager>::GetInstance()->AddLoadedEntity(id,entity);

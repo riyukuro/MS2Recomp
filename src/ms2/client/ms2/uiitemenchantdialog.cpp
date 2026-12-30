@@ -707,27 +707,27 @@ void UIItemEnchantDialog::OnEnchant(ASData* pData)
         return;
     if (m_expMode == 2) {
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x87) && FUN_1419c89b0(uid) != 0 && IsItemOwnedByMyPC(uid) == 0) {
-            CStringW text = FUN_14028dfa0<CStringW>(CStringW(L"s_itemenchant_binding_character"), pc->vfunc_77());
+            CStringW text = FUN_14028dfa0<CStringW>(CStringW(L"s_itemenchant_binding_character"), pc->vfunc_77()); /*GMS2 {*/
             MS2Ptr<CMsgBoxData> box = CreateMessageBox(1, CStringW(text), 0, CStringW(L""));
             if (box.get() != 0) {
                 box->Append<__int64>(uid);
                 box->FUN_141a024a0(0);
                 box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::OnConfirmEnchantMode6MsgBox));
                 FUN_140d73c60(box);
-            }
+            } /*GMS2 }*/
             return;
         }
         SendRequestItemEnchantMode6(uid);
         return;
     }
-    if (!IsNearlyEqual(m_230, 0)) {
+    if (!IsNearlyEqual(m_230, 0)) { /*GMS2 {*/
         MS2Ptr<CItem> ingredient = g_143ab2a90.FindItemByUid(m_220);
         if (ingredient.get() != 0) {
             int a = (int)m_230;
             int b = 100 - (int)m_23c;
             int c = (int)m_23c;
             int d = item->GetEnchantLevel() + 1;
-            CStringW text = StringFormat((LPCWSTR)GetStringCommon(0x95f), d, c, b, a);
+            CStringW text = StringFormat((LPCWSTR)GetStringCommon(0x95f), d, c, b, a); /*GMS2 {*/
             MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x1a, CStringW(text), 0, CStringW(L""));
             if (box.get() != 0) {
                 box->SetItemById(ingredient->GetItemId(), ingredient->GetRarity(), 1);
@@ -737,10 +737,10 @@ void UIItemEnchantDialog::OnEnchant(ASData* pData)
                 box->FUN_141a024a0(0);
                 box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::FUN_1419c5890));
                 FUN_140d73c60(box);
-            }
+            } /*GMS2 }*/
         } else {
             FUN_1419c4360(uid);
-        }
+        } /*GMS2 }*/
     } else {
         FUN_1419c7a30(uid, 0);
         m_state = 0;
@@ -918,11 +918,25 @@ void UIItemEnchantDialog::GetEnchantableItemUids(ATL::CAtlArray<unsigned __int64
     ATL::CAtlArray<MS2Ptr<CItem> > items;
     g_143ab2a90.GetItemsInCategory(0, items);
     for (size_t i = 0; i < items.GetCount(); ++i) {
+#ifndef MS2_GMS2
         if (items[i]->FUN_140525c60() != 0)
             continue;
         if (items[i]->GetPlusLevel() > 0)
             continue;
+#else   // MS2_GMS2
+        const bool bExcluded = items[i]->FUN_140525c60() != 0;
+        if (bExcluded)
+            continue;
+        const bool bEnchanted = items[i]->GetPlusLevel() > 0;
+        if (bEnchanted)
+            continue;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         if (TSingleton<CItemEnchantLimitTable>::GetInstance()->FUN_14058e230(items[i].get()) != 0) {
+#else   // MS2_GMS2
+        CItemEnchantLimitTable* pLimits = TSingleton<CItemEnchantLimitTable>::GetInstance();
+        if (pLimits->FUN_14058e230(items[i].get()) != 0) {
+#endif  // !MS2_GMS2
             unsigned __int64 uid = items[i]->GetItemUid();
             out.Add(uid);
         }
@@ -936,11 +950,25 @@ void UIItemEnchantDialog::GetEnchantableItemUids(ATL::CAtlArray<unsigned __int64
         MS2Ptr<CItem> item = equip->GetItem();
         if (!item)
             continue;
+#ifndef MS2_GMS2
         if (item->FUN_140525c60() != 0)
             continue;
         if (item->GetPlusLevel() > 0)
             continue;
+#else   // MS2_GMS2
+        const bool bExcluded = item->FUN_140525c60() != 0;
+        if (bExcluded)
+            continue;
+        const bool bEnchanted = item->GetPlusLevel() > 0;
+        if (bEnchanted)
+            continue;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         if (TSingleton<CItemEnchantLimitTable>::GetInstance()->FUN_14058e230(item.get()) != 0) {
+#else   // MS2_GMS2
+        CItemEnchantLimitTable* pLimits = TSingleton<CItemEnchantLimitTable>::GetInstance();
+        if (pLimits->FUN_14058e230(item.get()) != 0) {
+#endif  // !MS2_GMS2
             unsigned __int64 uid = item->GetItemUid();
             out.Add(uid);
         }
@@ -1276,7 +1304,7 @@ void UIItemEnchantDialog::FUN_1419c4360(unsigned __int64 uid)
         int pct = 100 - (int)m_23c;
         int v23c = (int)m_23c;
         int lvl = item->GetEnchantLevel() + 1;
-        CStringW text = StringFormat((LPCWSTR)GetStringCommon(0x95f), lvl, v23c, pct, v230);
+        CStringW text = StringFormat((LPCWSTR)GetStringCommon(0x95f), lvl, v23c, pct, v230); /*GMS2 {*/
         MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x1a, text, 0, CStringW(L""));
         if (box.get() != 0) {
             box->SetItemById(second->GetItemId(), second->GetRarity(), 1);
@@ -1290,13 +1318,13 @@ void UIItemEnchantDialog::FUN_1419c4360(unsigned __int64 uid)
             box->FUN_141a024a0(0);
             box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::FUN_1419c4e00));
             FUN_140d73c60(box);
-        }
+        } /*GMS2 }*/
     } else {
         int v230 = (int)m_230;
         int pct = 100 - (int)m_23c;
         int v23c = (int)m_23c;
         int lvl = item->GetEnchantLevel() + 1;
-        CStringW text = StringFormat((LPCWSTR)GetStringCommon(0x95f), lvl, v23c, pct, v230);
+        CStringW text = StringFormat((LPCWSTR)GetStringCommon(0x95f), lvl, v23c, pct, v230); /*GMS2 {*/
         MS2Ptr<CMsgBoxData> box = CreateMessageBox(1, text, 0, CStringW(L""));
         if (box.get() != 0) {
 #ifndef MS2_GMS2
@@ -1309,7 +1337,7 @@ void UIItemEnchantDialog::FUN_1419c4360(unsigned __int64 uid)
             box->FUN_141a024a0(0);
             box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::FUN_1419c5d20));
             FUN_140d73c60(box);
-        }
+        } /*GMS2 }*/
     }
 }
 
@@ -1358,7 +1386,7 @@ bool UIItemEnchantDialog::FUN_1419c4e00(int result, const CMsgBoxData& box)
                 CStringW rankA = FUN_14183e930(TSingleton<CStringTable>::GetInstance()->GetRankName(rank), TSingleton<CItemDataTable>::GetInstance()->GetTextColor((ItemGradeKey)rank));
                 CStringW rankB = FUN_14183e930(TSingleton<CStringTable>::GetInstance()->GetRankName(need), TSingleton<CItemDataTable>::GetInstance()->GetTextColor((ItemGradeKey)need));
                 CStringW name = FormatItemName(prot.get());
-                CStringW text = FUN_14028dfa0<CStringW, CStringW, CStringW>(CStringW(L"s_itemenchant_protector_rank_warn"), rankA, rankB, name);
+                CStringW text = FUN_14028dfa0<CStringW, CStringW, CStringW>(CStringW(L"s_itemenchant_protector_rank_warn"), rankA, rankB, name); /*GMS2 {*/
                 MS2Ptr<CMsgBoxData> msg = CreateMessageBox(1, text, 0, CStringW(L""));
                 if (msg.get() != 0) {
                     msg->SetButtonPreset(1);
@@ -1366,10 +1394,10 @@ bool UIItemEnchantDialog::FUN_1419c4e00(int result, const CMsgBoxData& box)
                     msg->FUN_141a024a0(0);
                     msg->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::FUN_1419c4a50));
                     FUN_140d73c60(msg);
-                }
+                } /*GMS2 }*/
             } else {
                 int count = GetProtectorCount(m_208);
-                CStringW text = FUN_14028dfa0<CStringW, int>(CStringW(L"s_itemenchant_protector_use_warn"), FormatItemName(prot.get()), count);
+                CStringW text = FUN_14028dfa0<CStringW, int>(CStringW(L"s_itemenchant_protector_use_warn"), FormatItemName(prot.get()), count); /*GMS2 {*/
                 MS2Ptr<CMsgBoxData> msg = CreateMessageBox(1, text, 0, CStringW(L""));
                 if (msg.get() != 0) {
                     msg->Append<__int64>(uid);
@@ -1377,11 +1405,11 @@ bool UIItemEnchantDialog::FUN_1419c4e00(int result, const CMsgBoxData& box)
                     msg->FUN_141a024a0(0);
                     msg->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::FUN_1419c5d20));
                     FUN_140d73c60(msg);
-                }
+                } /*GMS2 }*/
             }
         }
     } else {
-        CStringW text = GetStringByKey(CStringW(L"s_itemenchant_protector_dont_use_warn"));
+        CStringW text = GetStringByKey(CStringW(L"s_itemenchant_protector_dont_use_warn")); /*GMS2 {*/
         MS2Ptr<CMsgBoxData> msg = CreateMessageBox(1, text, 0, CStringW(L""));
         if (msg.get() != 0) {
 #ifndef MS2_GMS2
@@ -1394,7 +1422,7 @@ bool UIItemEnchantDialog::FUN_1419c4e00(int result, const CMsgBoxData& box)
             msg->FUN_141a024a0(0);
             msg->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::FUN_1419c5d20));
             FUN_140d73c60(msg);
-        }
+        } /*GMS2 }*/
     }
     return true;
 }
@@ -1417,7 +1445,7 @@ bool UIItemEnchantDialog::FUN_1419c5890(int result, const CMsgBoxData& box)
         MS2Ptr<CItem> sup = g_143ab2a90.FindItemByUid(m_220);
         if (sup == 0)
             return true;
-        CStringW text = FUN_14028dfa0<CStringW>(CStringW(L"s_itemenchant_super_protector_use_warn"), FormatItemName(sup.get()));
+        CStringW text = FUN_14028dfa0<CStringW>(CStringW(L"s_itemenchant_super_protector_use_warn"), FormatItemName(sup.get())); /*GMS2 {*/
         MS2Ptr<CMsgBoxData> msg = CreateMessageBox(1, text, 0, CStringW(L""));
         if (msg.get() != 0) {
             msg->Append<__int64>(uid);
@@ -1425,7 +1453,7 @@ bool UIItemEnchantDialog::FUN_1419c5890(int result, const CMsgBoxData& box)
             msg->FUN_141a024a0(0);
             msg->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIItemEnchantDialog::FUN_1419c5d20));
             FUN_140d73c60(msg);
-        }
+        } /*GMS2 }*/
     } else {
         FUN_1419c4360(uid);
     }
@@ -2109,7 +2137,7 @@ void UIItemEnchantDialog::FUN_1419c90b0(unsigned int itemId, int count, __int64 
         if (ci->FUN_140523c40(itemId, GetItemRank(itemId), 0)) {
 #else   // MS2_GMS2
         CItem* pNew = ci.get();
-        if (pNew->FUN_140523c40(itemId, GetItemRank(itemId), 0)) {
+        if (pNew->FUN_140523c40(itemId, gms2_GetItemRankOrOne(itemId), 0)) {
 #endif  // !MS2_GMS2
             ci->SetCountClamped(count);
             list.Add(ci);
@@ -2173,7 +2201,11 @@ int UIItemEnchantDialog::FUN_1419c9490(CItem* base, CItem* other)
         return 0;
     if (FUN_1419c1d60() == 0)
         return 0;
+#ifndef MS2_GMS2
     unsigned int have = GetFailStackCount(base);
+#else   // MS2_GMS2
+    int have = GetFailStackCount(base);
+#endif  // !MS2_GMS2
     if (have < m_result.m_count) {
         have += FUN_1419c9630(base, other);
         if (have > m_result.m_count)
@@ -2492,12 +2524,12 @@ void UIItemEventDispatcher::vfunc_21(void* a0)
 }
 
 // @0x1419cbc80
-void UIItemEventDispatcher::vfunc_22(void* a0)
+void UIItemEventDispatcher::vfunc_22(void* a0 /*GMS2 a0, const CString& strSlot*/)
 {
     for (size_t i = 0; i < m_listeners.GetCount(); i++) {
         UIItemEventListener* listener = m_listeners.GetAt(i);
         if (listener != 0 && listener->vfunc_il1() != 0)
-            listener->vfunc_23(a0);
+            listener->vfunc_23(a0 /*GMS2 a0, strSlot*/);
     }
 }
 

@@ -78,7 +78,17 @@ public:
     void LowerLifetime(double);
     void ResetLifetime();
 };
+#ifndef MS2_GMS2
 class Unk_GoDeviceInfo { public: CStringW GetAdapterName(); };   // gameoption.cpp's device info view
+#else   // MS2_GMS2
+class Unk_GoDeviceInfo                                         // the device info holds the adapter name as a wide string
+{
+    char m_pad_00[0x18];
+    CStringW m_strAdapterName;   // +0x18
+public:
+    CStringW GetAdapterName() { return m_strAdapterName; }
+};
+#endif  // !MS2_GMS2
 // (C3: FUN_141245b20 = TSingleton<GPUManager>::GetInstance, gpumanager.h)
 class CrashManagerCli;
 #ifndef MS2_GMS2
@@ -191,7 +201,12 @@ void COptimizer::Update()
             for (std::set<unsigned __int64>::iterator it = m_players.begin(); it != m_players.end(); ++it)
             {
                 const unsigned __int64* pId = &*it;
+#ifndef MS2_GMS2
                 PCBase* pPC = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1530(*pId));
+#else   // MS2_GMS2
+                WorldService* pWorld = WorldService::GetInstance();
+                PCBase* pPC = reinterpret_cast<PCBase*>(pWorld->FUN_141bd1530(*pId));
+#endif  // !MS2_GMS2
                 if (pPC != 0)
                 {
                     ApplyFlagsToPlayer(pPC, preloadMode);
@@ -271,6 +286,7 @@ void COptimizer::WriteSystemInfoToCrashLog()
         reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->AddLogLine(strText);
     }
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("GFXSysAlloc : %d(MB)", ((class GFxService*)(void*)(((void*)GetGFxService())))->GetSysAllocBytesInUse() / 0x100000);
+#ifndef MS2_GMS2
     const char* pszMultiScene;
     if (DAT_143ae2b30 != 0)
     {
@@ -280,7 +296,11 @@ void COptimizer::WriteSystemInfoToCrashLog()
     {
         pszMultiScene = "FALSE";
     }
+#else   // MS2_GMS2
+    const char* pszMultiScene = DAT_143ae2b30 != 0 ? "TRUE" : "FALSE";
+#endif  // !MS2_GMS2
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("bUseMultiSceneUpdate %s", pszMultiScene);
+#ifndef MS2_GMS2
     const char* pszRemoveExtra;
     if (DAT_143ae2b34 != 0)
     {
@@ -290,7 +310,11 @@ void COptimizer::WriteSystemInfoToCrashLog()
     {
         pszRemoveExtra = "FALSE";
     }
+#else   // MS2_GMS2
+    const char* pszRemoveExtra = DAT_143ae2b34 != 0 ? "TRUE" : "FALSE";
+#endif  // !MS2_GMS2
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("bUseRemoveExtraData %s", pszRemoveExtra);
+#ifndef MS2_GMS2
     const char* pszExceptRender;
     if (DAT_143ae2b38 != 0)
     {
@@ -300,7 +324,11 @@ void COptimizer::WriteSystemInfoToCrashLog()
     {
         pszExceptRender = "FALSE";
     }
+#else   // MS2_GMS2
+    const char* pszExceptRender = DAT_143ae2b38 != 0 ? "TRUE" : "FALSE";
+#endif  // !MS2_GMS2
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("bUseExceptRender %s", pszExceptRender);
+#ifndef MS2_GMS2
     const char* pszIndoor;
     if (DAT_143ae2b3c != 0)
     {
@@ -310,7 +338,11 @@ void COptimizer::WriteSystemInfoToCrashLog()
     {
         pszIndoor = "FALSE";
     }
+#else   // MS2_GMS2
+    const char* pszIndoor = DAT_143ae2b3c != 0 ? "TRUE" : "FALSE";
+#endif  // !MS2_GMS2
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("bUseIndoorInstancing %s", pszIndoor);
+#ifndef MS2_GMS2
     const char* pszProgressive;
     if (DAT_143ae2b40 != 0)
     {
@@ -320,7 +352,11 @@ void COptimizer::WriteSystemInfoToCrashLog()
     {
         pszProgressive = "FALSE";
     }
+#else   // MS2_GMS2
+    const char* pszProgressive = DAT_143ae2b40 != 0 ? "TRUE" : "FALSE";
+#endif  // !MS2_GMS2
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("bUseProgressiveLoading %s", pszProgressive);
+#ifndef MS2_GMS2
     const char* pszRemoveShadow;
     if (COptimizer::ms_nModelCulling != 0)
     {
@@ -330,7 +366,11 @@ void COptimizer::WriteSystemInfoToCrashLog()
     {
         pszRemoveShadow = "FALSE";
     }
+#else   // MS2_GMS2
+    const char* pszRemoveShadow = COptimizer::ms_nModelCulling != 0 ? "TRUE" : "FALSE";
+#endif  // !MS2_GMS2
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("bRemoveShadowEntity %s", pszRemoveShadow);
+#ifndef MS2_GMS2
     const char* pszKfm;
     if (DAT_143ae2b48 != 0)
     {
@@ -340,6 +380,9 @@ void COptimizer::WriteSystemInfoToCrashLog()
     {
         pszKfm = "FALSE";
     }
+#else   // MS2_GMS2
+    const char* pszKfm = DAT_143ae2b48 != 0 ? "TRUE" : "FALSE";
+#endif  // !MS2_GMS2
     reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2f0("bMS2KFM %s", pszKfm);
     TSingleton<GPUManager>::GetInstance()->LogGpuMemory();
 }
@@ -803,7 +846,11 @@ void COptimizer::ApplyModeToAllPlayers(int nFlags)
             Unk_OptObjMap* pMap = ((class Unk_OptObjMap*)((class WorldService*)(class Unk_OptWorld*)(reinterpret_cast<Unk_OptWorld*>(WorldService::GetInstance())))->GetPlayerMap());
             for (POSITION pos = ((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(class Unk_OptObjMap*)(pMap))->GetHeadPosition(); pos != 0; ((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(class Unk_OptObjMap*)(pMap))->GetNext(pos))
             {
+#ifndef MS2_GMS2
                 TPtr<PC> spActor(reinterpret_cast<TPtr<PC>&>(((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(class Unk_OptObjMap*)(pMap))->GetValueAt(pos)));
+#else   // MS2_GMS2
+                TPtr<PC> spActor(reinterpret_cast<TPtr<PC>&>(((ATL::CRBTree<unsigned int, Unk_WsV118, ATL::CElementTraits<unsigned int>, ATL::CElementTraits<Unk_WsV118>>*)(class Unk_OptObjMap*)(pMap))->GetValueAt(pos)).get());
+#endif  // !MS2_GMS2
                 ApplyFlagsToPlayer(spActor.get(), nFlags);
             }
         }

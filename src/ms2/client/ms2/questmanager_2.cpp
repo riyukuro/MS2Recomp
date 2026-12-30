@@ -1027,6 +1027,20 @@ void CQuestManager::GetQuestsFilteredVec(std::vector<MS2Ptr<CQuest>>& out, int s
 }
 MS2_REPLACE_METHOD(0x1416cbb20, CQuestManager, GetQuestsFilteredVec, 603, 0x95FC889F);
 
+#ifdef MS2_GMS2
+// takes the quest at pos out of `from` and of `other`; pos goes on to the next one
+static inline void RemoveQuestAt(ATL::CRBMap<unsigned, MS2Ptr<CQuest>>& from, POSITION& pos, ATL::CRBMap<unsigned, MS2Ptr<CQuest>>& other)
+{
+    POSITION cur = pos;
+    from.GetNext(pos);
+    MS2Ptr<CQuest> quest = from.GetValueAt(cur);
+    from.RemoveAt(cur);
+    POSITION posDone = reinterpret_cast<POSITION>(other.Lookup(quest->GetQuestId()));
+    if (posDone != 0)
+        other.RemoveAt(posDone);
+}
+#endif  // MS2_GMS2
+
 // The quest packet (opcode handled by the field packet dispatcher at 0x141539a05): one mode byte, then the payload.
 // @0x1416cbd90
 void CQuestManager::OnQuest(CInPacket& packet)
@@ -1275,19 +1289,18 @@ void CQuestManager::OnQuest(CInPacket& packet)
         }
     } else if (mode == 0x26) {
         POSITION pos = m_quests110.GetHeadPosition();
+#ifndef MS2_GMS2
         while (pos != 0) {
             POSITION cur = pos;
             m_quests110.GetNext(pos);
             MS2Ptr<CQuest> quest = m_quests110.GetValueAt(cur);
             m_quests110.RemoveAt(cur);
-#ifndef MS2_GMS2
             m_quests140.RemoveKey(quest->GetQuestId());
-#else   // MS2_GMS2
-            POSITION posDone = reinterpret_cast<POSITION>(m_quests140.Lookup(quest->GetQuestId()));
-            if (posDone != 0)
-                m_quests140.RemoveAt(posDone);
-#endif  // !MS2_GMS2
         }
+#else   // MS2_GMS2
+        while (pos != 0)
+            RemoveQuestAt(m_quests110, pos, m_quests140);
+#endif  // !MS2_GMS2
     }
     if (refresh != 0) WorldService::GetInstance()->FUN_141bd3860();
 }

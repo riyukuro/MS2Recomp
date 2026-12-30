@@ -39,9 +39,11 @@ public:
     virtual int vfunc_3();                                  // 3 0x1413a56d0: 0
     virtual void vfunc_4();                                 // 4 0x1413a56e0
     virtual void vfunc_5();                                 // 5 0x1413a56f0: logs "Nothing TestCase"
+#ifndef MS2_GMS2
     virtual bool vfunc_6(Unk_GcCondList* pFailed);          // 6 0x1413a5740: false (AllOf collects the failed conditions)
     virtual CStringW vfunc_7();                       // 7 0x1413a5760: description
     virtual int vfunc_8();                                  // 8 0x1413a5810: 0
+#endif  // !MS2_GMS2
 
     int ApplyNotBool(bool bResult);
     int ApplyNot(int nResult);                         // 0x1413a55a0 like ApplyNotBool for an int result (negated when m_b1c)
@@ -68,8 +70,10 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a9c20
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a9c70
     virtual int vfunc_3();                                  // 3 0x1413a9d40
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413a9df0
     virtual int vfunc_8();                                  // 8 0x1413a9ec0
+#endif  // !MS2_GMS2
 
     int m_nRangeBeg;                                        // +0x28
     int m_nRangeEnd;                                        // +0x2c
@@ -85,8 +89,10 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a9670
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a96c0: itemType / minValue / maxValue
     virtual int vfunc_3();                                  // 3 0x1413a9770
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413a9820
     virtual int vfunc_8();                                  // 8 0x1413a98f0: 0
+#endif  // !MS2_GMS2
 
     int m_nItemType;                                        // +0x28
     int m_nMin;                                             // +0x2c
@@ -119,7 +125,9 @@ public:
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a6670
     virtual int vfunc_3();                                  // 3 0x1413a66c0
     virtual void vfunc_4();                                 // 4 0x1413a67d0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                       // 7 0x1413a6800
+#endif  // !MS2_GMS2
 
     unsigned m_nTick;                                           // +0x28
     int m_nDeadline;                                        // +0x2c
@@ -231,7 +239,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a7ec0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a7f10
     virtual int vfunc_3();                                  // 3 0x1413a7f50
+#ifndef MS2_GMS2
     virtual int vfunc_8();                                  // 8 0x1413a7f90
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuideConditionQuestComplete, 0x28);
 
@@ -244,7 +254,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a8020
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a8070
     virtual int vfunc_3();                                  // 3 0x1413a80b0
+#ifndef MS2_GMS2
     virtual int vfunc_8();                                  // 8 0x1413a80f0
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuideConditionQuestProgress, 0x28);
 
@@ -257,7 +269,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a8180
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a81d0
     virtual int vfunc_3();                                  // 3 0x1413a8210
+#ifndef MS2_GMS2
     virtual int vfunc_8();                                  // 8 0x1413a8260
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuideConditionDead, 0x28);
 
@@ -283,8 +297,10 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a6070
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a6480: dialogName / dialogID / isOpen / subIndex / control
     virtual int vfunc_3();                                  // 3 0x1413a6140
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413a6300
     virtual int vfunc_8();                                  // 8 0x1413a6430
+#endif  // !MS2_GMS2
 
     int m_nIsOpen;                                          // +0x28 "isOpen" (1)
     unsigned m_nDialogID;                                   // +0x2c "dialogID"
@@ -313,7 +329,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a6e90
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a6f30: the "cube" children (pos="x,y,z" range=75)
     virtual int vfunc_3();                                  // 3 0x1413a70e0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413a7220
+#endif  // !MS2_GMS2
 
     ATL::CAtlArray<Unk_GuideCube> m_arrCube;                // +0x28
 };
@@ -350,7 +368,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a83d0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a8460: "isEquip"
     virtual int vfunc_3();                                  // 3 0x1413a84b0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413a8530
+#endif  // !MS2_GMS2
 
     int m_nIsEquip;                                         // +0x28
     int m_pad_2c;
@@ -400,7 +420,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a8960
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a89b0: slotType / slotName / itemID / itemRangeBeginID / itemRangeLastID
     virtual int vfunc_3();                                  // 3 0x1413a8aa0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413a8da0
+#endif  // !MS2_GMS2
 
     unsigned m_nSlotType;                                   // +0x28
     int m_pad_2c;
@@ -432,8 +454,10 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a9020
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a9070: "itemType"
     virtual int vfunc_3();                                  // 3 0x1413a90d0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413a9260
     virtual int vfunc_8();                                  // 8 0x1413a9310: 0
+#endif  // !MS2_GMS2
 
     int m_nItemType;                                        // +0x28
     int m_pad_2c;
@@ -449,7 +473,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a9380
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a93d0: itemId / itemType / iconType
     virtual int vfunc_3();                                  // 3 0x1413a9480
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413a9540
+#endif  // !MS2_GMS2
 
     int m_nItemId;                                          // +0x28
     int m_nItemType;                                        // +0x2c
@@ -545,7 +571,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413aa340
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413aa390
     virtual int vfunc_3();                                  // 3 0x1413aa500
+#ifndef MS2_GMS2
     virtual bool vfunc_6(Unk_GcCondList* pFailed);          // 6 0x1413aa440: true; appends the failing conditions
+#endif  // !MS2_GMS2
 
     Unk_GcCondList m_conds;                                 // +0x28
 };
@@ -560,7 +588,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413aa5e0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413aa630: achieveType
     virtual int vfunc_3();                                  // 3 0x1413aa680
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413aa6c0
+#endif  // !MS2_GMS2
 
     Unk_GcOptInt m_type;                                    // +0x28
 };
@@ -575,8 +605,10 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413aa840
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413aa890: id (kind 13)
     virtual int vfunc_3();                                  // 3 0x1413aa8f0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413aa990
     virtual int vfunc_8();                                  // 8 0x1413aaa40: 0
+#endif  // !MS2_GMS2
 
     int m_nGuideId;                                         // +0x28
 };
@@ -591,8 +623,10 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413aaab0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413aab00: id (kind 2)
     virtual int vfunc_3();                                  // 3 0x1413aab60
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413aaba0
     virtual int vfunc_8();                                  // 8 0x1413aac50
+#endif  // !MS2_GMS2
 
     int m_nGuideId;                                         // +0x28
 };
@@ -607,7 +641,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413aace0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413aad30: slotIndex / skillID
     virtual int vfunc_3();                                  // 3 0x1413aadb0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413aae10
+#endif  // !MS2_GMS2
 
     int m_nSlotIndex;                                       // +0x28
     int m_nSkillId;                                         // +0x2c
@@ -645,7 +681,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413ab140
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413ab190: kind 4
     virtual int vfunc_3();                                  // 3 0x1413ab1d0
+#ifndef MS2_GMS2
     virtual int vfunc_8();                                  // 8 0x1413ab240: 0
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuideConditionMyPlayerLevel, 0x28);
 
@@ -669,7 +707,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413ab3b0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413ab400: itemId / minCount / maxCount
     virtual int vfunc_3();                                  // 3 0x1413ab490
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413ab5b0
+#endif  // !MS2_GMS2
 
     int m_nItemId;                                          // +0x28
     Unk_GcOptInt m_min;                                     // +0x2c
@@ -686,7 +726,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413ab7b0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413ab800: pos / isAttachable
     virtual int vfunc_3();                                  // 3 0x1413ab870
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413ab9e0
+#endif  // !MS2_GMS2
 
     Unk_GcOptVec3 m_pos;                                    // +0x28
     Unk_GcOptBool m_attachable;                             // +0x38
@@ -702,7 +744,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413abbe0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413abc30: iconType
     virtual int vfunc_3();                                  // 3 0x1413abc90
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413abce0
+#endif  // !MS2_GMS2
 
     int m_nIconType;                                        // +0x28
 };
@@ -717,7 +761,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413abdf0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413abe40: interactId / distance / state
     virtual int vfunc_3();                                  // 3 0x1413abec0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413ac050
+#endif  // !MS2_GMS2
 
     int m_nInteractId;                                      // +0x28
     float m_fDistance;                                      // +0x2c
@@ -734,7 +780,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413ac180
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413ac1d0: entityId (throws on 0)
     virtual int vfunc_3();                                  // 3 0x1413ac290
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413ac2f0
+#endif  // !MS2_GMS2
 
     int m_nEntityId;                                        // +0x28
 };
@@ -750,7 +798,9 @@ public:
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413ac450: slotIdx / isIndoor / isOutdoor
     virtual int vfunc_3();                                  // 3 0x1413ac4f0: 1
     virtual void vfunc_5();                                 // 5 0x1413ac510
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413ac520
+#endif  // !MS2_GMS2
 
     int m_nSlotIdx;                                         // +0x28
     bool m_bIndoor;                                         // +0x2c
@@ -780,7 +830,9 @@ public:
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413ac840: dateTime
     virtual int vfunc_3();                                  // 3 0x1413ac890
     virtual void vfunc_5();                                 // 5 0x1413ac8e0: logs the times
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413acbe0
+#endif  // !MS2_GMS2
 
     CMsTime m_time;                                      // +0x28
 };
@@ -807,7 +859,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413acea0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413acef0: moneyType
     virtual int vfunc_3();                                  // 3 0x1413ad020
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413ad250
+#endif  // !MS2_GMS2
 
     int m_nMoneyType;                                       // +0x28
     int m_pad_2c;
@@ -825,7 +879,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413adb60
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413adbb0
     virtual int vfunc_3();                                  // 3 0x1413adbf0
+#ifndef MS2_GMS2
     virtual int vfunc_8();                                  // 8 0x1413adc50
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuideConditionBattleState, 0x28);
 
@@ -882,7 +938,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413ad840
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413ad890
     virtual int vfunc_3();                                  // 3 0x1413ad8d0
+#ifndef MS2_GMS2
     virtual int vfunc_8();                                  // 8 0x1413ad940
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuideConditionJobCode, 0x28);
 
@@ -927,7 +985,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413ae9f0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413aea40
     virtual int vfunc_3();                                  // 3 0x1413aea80
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413aebb0
+#endif  // !MS2_GMS2
 
     CStringA m_strPageName;                                 // +0x28
 };
@@ -941,7 +1001,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413adeb0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413adf00
     virtual int vfunc_3();                                  // 3 0x1413adf50
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413adfd0
+#endif  // !MS2_GMS2
 
     CStringA m_strMenuName;                                 // +0x28
 };
@@ -1047,7 +1109,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413aed00
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413af0c0: dialogName / childName (rejects "not")
     virtual int vfunc_3();                                  // 3 0x1413aedb0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413af190
+#endif  // !MS2_GMS2
 
     CStringA m_strDialog;                                   // +0x28
     CAtlArray<CString> m_children;                          // +0x30
@@ -1062,7 +1126,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413af2e0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413af560: dialogID / childName / dialogName
     virtual int vfunc_3();                                  // 3 0x1413af3b0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413af5e0
+#endif  // !MS2_GMS2
 
     unsigned m_nDialogId;                                   // +0x28
     int m_pad_2c;
@@ -1079,7 +1145,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413af7a0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413af880
     virtual int vfunc_3();                                  // 3 0x1413af830
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413af8d0
+#endif  // !MS2_GMS2
 
     int m_nMode;                                            // +0x28
     int m_pad_2c;
@@ -1095,7 +1163,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413af9e0
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413afa70
     virtual int vfunc_3();                                  // 3 0x1413afab0
+#ifndef MS2_GMS2
     virtual int vfunc_8();                                  // 8 0x1413afb10
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuideConditionEnterDungeon, 0x28);
 
@@ -1108,7 +1178,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413afb80
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413afc10
     virtual int vfunc_3();                                  // 3 0x1413afc50
+#ifndef MS2_GMS2
     virtual int vfunc_8();                                  // 8 0x1413afca0
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CGuideConditionChatEmoticon, 0x28);
 
@@ -1121,7 +1193,9 @@ public:
     virtual CStringW GetTypeName();                             // 1 0x1413a5a00
     virtual void vfunc_2(TiXmlElement* pElem);             // 2 0x1413a5ad0
     virtual int vfunc_3();                                  // 3 0x1413a5bb0
+#ifndef MS2_GMS2
     virtual CStringW vfunc_7();                             // 7 0x1413a5c80
+#endif  // !MS2_GMS2
 
     int m_n28;                                              // +0x28
     Unk_GcOptInt m_a;                                       // +0x2c

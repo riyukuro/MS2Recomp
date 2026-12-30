@@ -42,13 +42,25 @@ static egf::EntityID s_dat_143acbc50(0);                                        
 #ifndef MS2_GMS2
 class UISelectSuperWorldChatDialog { public: MS2Ptr<ASMultiSelectTileCacheList> FUN_140e8d030(const CString& strName, MS2Ptr<ASMultiSelectTileCacheList>& out); };   // C3: the tile-list binder (0x140e8d030, uisidepopuptalk_2.cpp)
 #else   // MS2_GMS2
+template <> __forceinline MS2Ptr<ASMultiSelectTileCacheList>& MS2Ptr<ASMultiSelectTileCacheList>::operator=(const MS2Ptr<ASMultiSelectTileCacheList>& other)   // expanded in this unit
+{
+    other.AddRef();
+    Release();
+    m_p = other.m_p;
+    return *this;
+}
 class UISelectSuperWorldChatDialog : public UISwfEntity
 {
 public:
+    __forceinline MS2Ptr<ASMultiSelectTileCacheList> GetTileList(const CString& strName)
+    {
+        if (m_30 == 0)
+            return 0;
+        return m_30->FUN_140e159f0<ASMultiSelectTileCacheList>(strName);
+    }
     __forceinline MS2Ptr<ASMultiSelectTileCacheList> FUN_140e8d030(const CString& strName, MS2Ptr<ASMultiSelectTileCacheList>& out)
     {
-        AScript* pRoot = m_30.get();
-        out = pRoot == 0 ? MS2Ptr<ASMultiSelectTileCacheList>() : pRoot->FUN_140e159f0<ASMultiSelectTileCacheList>(strName);
+        out = GetTileList(strName);
         return out;
     }
 };
@@ -61,6 +73,21 @@ public:
 // C3: Unk_140acd6e0 (the button view) is ASButton itself.
 class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(const CString& strName, MS2Ptr<T>& out); };   // C3: the child binder (0x140bc6d10, uicashattenddialog.cpp)
 class UIItemTreasureMapDialog { public: MS2Ptr<ASMovieClip> FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out); };   // bind a child
+
+#ifdef MS2_GMS2
+template <> __forceinline MS2Ptr<ASMovieClip>& MS2Ptr<ASMovieClip>::operator=(const MS2Ptr<ASMovieClip>& other)   // expanded in this unit
+{
+    other.AddRef();
+    Release();
+    m_p = other.m_p;
+    return *this;
+}
+__forceinline MS2Ptr<ASMovieClip> UIItemTreasureMapDialog::FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out)
+{
+    out = reinterpret_cast<UISwfEntity*>(this)->GetChild<ASMovieClip>(strName);
+    return out;
+}
+#endif  // MS2_GMS2
 
 // ---- unit-local placeholders (unrecovered helpers) ----
 
@@ -171,9 +198,9 @@ void UISelectItemBoxDialog::OnLoadComplete()
         nDropBoxId = reinterpret_cast<ItemFunctionArgs*>(&reinterpret_cast<Unk_SibItemData*>(item->GetData())->m_args)->FUN_1408d1fd0(1, 0);
     } else {
         int nDefault = 0;
-        m_nSelectCount = reinterpret_cast<CXmlData*>(&reinterpret_cast<Unk_SibItemData*>(item->GetData())->m_props)->GetInt(L"selectCount", nDefault);
+        m_nSelectCount = reinterpret_cast<CXmlData*>(&reinterpret_cast<Unk_SibItemData*>(item->GetData())->m_props)->GetInt /*GMS2 GetUInt*/(L"selectCount", nDefault);
         int nDefault2 = 0;
-        nDropBoxId = reinterpret_cast<CXmlData*>(&reinterpret_cast<Unk_SibItemData*>(item->GetData())->m_props)->GetInt(L"individualDropBoxId", nDefault2);
+        nDropBoxId = reinterpret_cast<CXmlData*>(&reinterpret_cast<Unk_SibItemData*>(item->GetData())->m_props)->GetInt /*GMS2 GetUInt*/(L"individualDropBoxId", nDefault2);
     }
     if (nDropBoxId == 0 || m_nSelectCount == 0)
         return;
@@ -253,8 +280,10 @@ void UISelectItemBoxDialog::FUN_140f9a230(const Scaleform::GFx::FunctionHandler:
 #ifndef MS2_GMS2
         strIndices += GetFontName(selected[i]);
 #else   // MS2_GMS2
-        CString strIndex = GetFontName(selected[i]);
-        strIndices += strIndex;
+        {
+            CString strIndex = GetFontName(selected[i]);
+            strIndices += strIndex;
+        }
 #endif  // !MS2_GMS2
         if (i < selected.GetCount() - 1U)
             strIndices += L",";

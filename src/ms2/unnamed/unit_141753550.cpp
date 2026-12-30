@@ -48,12 +48,17 @@ class CameraMgr   // C3: member view for the former free stand-ins
 public:
     bool FUN_140aed0b0();
 };
+#ifndef MS2_GMS2
 class NiAlphaProperty   // C3: member view for the former free stand-ins
 {
 public:
     bool GetAlphaBlending() const;
 };
+#else   // MS2_GMS2
+#include <NiAlphaProperty.h>
+#endif  // !MS2_GMS2
 struct Unk_BoundView { NiPoint3 m_kCenter; float m_fRadius; };   // NiBound's layout (its members are protected)
+#ifndef MS2_GMS2
 class NiNode   // C3: member view for the former free stand-ins
 {
 public:
@@ -61,13 +66,20 @@ public:
     unsigned int GetArrayCount() const;
     class NiAVObject* GetAt(unsigned int) const;
 };
+#else   // MS2_GMS2
+#include <NiNode.h>
+#endif  // !MS2_GMS2
 int FUN_140ad02f0(int a, int b);                        // combine
 unsigned int FUN_141568f60(class NiAVObject*);   // C3: was FUN_141568f60
+#ifndef MS2_GMS2
 class NiMaterialProperty   // C3: member view for the former free stand-ins
 {
 public:
     float GetAlpha() const;
 };
+#else   // MS2_GMS2
+#include <NiMaterialProperty.h>
+#endif  // !MS2_GMS2
 bool IsNearlyEqual(float a, float b);                   // approx equal                                   // material has alpha test?
 
 // @0x141753550
@@ -108,7 +120,12 @@ void ShadowCullingProcess::Process(NiAVObject* obj)
     saved = m_kPlanes.GetActivePlaneState();
     for (i = 0; i < 6; ++i) {
         if (m_kPlanes.IsPlaneActive(i)) {
+#ifndef MS2_GMS2
             int r = ClassifyBoundAgainstPlane((const NiBound*)((void*)&((class NiAVObject*)(class NiAVObject*)(obj))->GetWorldBound()), m_kPlanes.GetPlane(i));
+#else   // MS2_GMS2
+            const NiBound& kBound = obj->GetWorldBound();
+            int r = kBound.WhichSide(m_kPlanes.GetPlane(i));
+#endif  // !MS2_GMS2
             if (r == 2) break;
             if (r == 1) m_kPlanes.DisablePlane(i);
         }

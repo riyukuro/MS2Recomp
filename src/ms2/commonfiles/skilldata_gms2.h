@@ -224,6 +224,7 @@ namespace skill
         AutoTargeting();
         virtual int vfunc_0();
         int Load(TiXmlElement* pElem);
+        int Save(void* pParent);
 
         float m_fMaxDegree;                                 // +0x08
         float m_fMaxDistance;                               // +0x0c
@@ -380,7 +381,10 @@ public:
     __int64 m_nRecoverySpValue;                             // +0xc30
     float m_fRecoverySpRate;                                // +0xc38
     __int64 m_nc40;                                         // +0xc40
-    ATL::CAtlArray<int> m_arrc48;                           // +0xc48
+    __int64 m_nc48;                                         // +0xc48 the destructor frees nothing here
+    __int64 m_nc50;                                         // +0xc50
+    __int64 m_nc58;                                         // +0xc58
+    int m_nc60;                                             // +0xc60
     skill::SplashManualActive m_splashManualActive;         // +0xc68
     skill::Combo m_combo;                                   // +0xc90
     skill::AutoTargeting m_autoTargeting;                   // +0xcf8

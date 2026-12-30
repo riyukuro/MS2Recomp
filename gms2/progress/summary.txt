@@ -1,31 +1,60 @@
-59936 functions of 1910 units: exact 56728 near 1820 miss 1156 ref 104 nosym 74 callee 54; exact+callee 94.7%
-rows paired by their own evidence: 51356 of 54468 exact or callee (94.3%)
-rows named by objname.py because an object of ours has the same code, so exact by selection: 5426 of 5468 exact or callee (99.2%)
+72226 functions of 1785 units that have a row: exact 71805 near 247 miss 158 nosym 8 ref 7 callee 1; exact+callee 99.4%
+rows paired by their own evidence: 66341 of 66755 exact or callee (99.4%)
+rows named by objname.py because an object of ours has the same code, so exact by selection: 5465 of 5471 exact or callee (99.9%)
 
 share of the whole image, primary functions
-bucket	functions	paired	in units we build	exact or callee	same code as KMS (matched there, not exact here)	exact by count	by bytes	with same code by count	by bytes
-all	71014	58365	52407	49326	14795	69.5%	52.1%	90.3%	68.1%
-game	39409	33686	38565	36260	113	92.0%	78.8%	92.3%	78.8%
-engine	14024	11561	1544	1421	10505	10.1%	8.8%	85.0%	73.3%
-scaleform	10888	9119	9853	9305	1043	85.5%	76.9%	95.0%	82.2%
-boundary	2853	502	2196	2117	128	74.2%	60.9%	78.7%	62.8%
-lib:Lua	977	933	3	2	878	0.2%	0.0%	90.1%	65.7%
-cri	966	933	2	2	862	0.2%	0.0%	89.4%	5.4%
-lib:CEF	929	896	125	120	784	12.9%	18.5%	97.3%	93.7%
-lib:Crypto++	267	248	53	47	199	17.6%	9.4%	92.1%	78.0%
-lib:expat	157	108	1	1	88	0.6%	0.6%	56.7%	30.9%
-lib:libjpeg	151	151	1	0	140	0.0%	0.0%	92.7%	83.6%
-lib:libpng	104	25	0	0	1	0.0%	0.0%	1.0%	0.2%
-lib:fmt	80	27	2	2	1	2.5%	0.3%	3.8%	0.6%
-lib:PathEngine / PhysX	63	45	47	39	2	61.9%	36.2%	65.1%	40.2%
-crt	46	46	0	0	0	0.0%	0.0%	0.0%	0.0%
-lib:zlib	31	30	0	0	21	0.0%	0.0%	67.7%	57.7%
-lib:PCRE	25	16	0	0	7	0.0%	0.0%	28.0%	3.4%
-lib:Other	23	23	4	4	19	17.4%	6.5%	100.0%	100.0%
-lib:Unidentified	10	10	5	5	4	50.0%	7.4%	90.0%	100.0%
-lib:nxa	5	3	3	0	0	0.0%	0.0%	0.0%	0.0%
-lib:TinyXml	3	0	0	0	0	0.0%	0.0%	0.0%	0.0%
-lib:PC-bang check	3	3	3	1	0	33.3%	2.5%	33.3%	2.5%
+part	functions	paired	in units we build	exact or callee	same code as KMS (matched there, not exact here)	exact by count	by bytes	with same code by count	by bytes	exact in the engine objects of the full exe	exact with these by count	by bytes	with same code by count	by bytes	the code is there	by count	by bytes	proven exact	by count	by bytes
+all	70910	58373	54322	53915	13858	76.0%	71.6%	95.6%	88.6%	16377	99.1%	96.4%	99.2%	96.6%	70412	99.3%	96.6%	70291	99.1%	96.4%
+game	45222	36170	43858	43697	1243	96.6%	97.3%	99.4%	97.6%	1333	99.6%	97.8%	99.6%	97.8%	45042	99.6%	97.8%	45029	99.6%	97.8%
+engine	11529	10174	194	170	9337	1.5%	0.7%	82.5%	71.5%	11254	99.1%	98.4%	99.5%	99.0%	11493	99.7%	99.3%	11424	99.1%	98.4%
+scaleform	10306	8564	10238	10019	66	97.2%	90.2%	97.9%	90.5%	66	97.9%	90.3%	97.9%	90.5%	10088	97.9%	90.5%	10085	97.9%	90.3%
+cri	1206	1140	7	7	1083	0.6%	0.1%	90.4%	37.9%	1129	94.2%	74.7%	94.8%	75.2%	1147	95.1%	75.4%	1136	94.2%	74.7%
+lib:Lua	905	862	0	0	858	0.0%	0.0%	94.8%	77.7%	905	100.0%	100.0%	100.0%	100.0%	905	100.0%	100.0%	905	100.0%	100.0%
+lib:CEF	805	776	2	1	785	0.1%	0.1%	97.6%	95.9%	790	98.3%	98.2%	100.0%	100.0%	805	100.0%	100.0%	791	98.3%	98.2%
+lib:Crypto++	221	215	12	12	194	5.4%	1.2%	93.2%	76.7%	206	98.6%	99.1%	99.1%	99.3%	219	99.1%	99.3%	218	98.6%	99.1%
+lib:expat	159	108	1	1	88	0.6%	0.5%	56.0%	30.6%	158	100.0%	100.0%	100.0%	100.0%	159	100.0%	100.0%	159	100.0%	100.0%
+lib:libjpeg	151	151	1	0	140	0.0%	0.0%	92.7%	83.6%	149	98.7%	92.5%	98.7%	92.5%	150	99.3%	94.7%	149	98.7%	92.5%
+lib:libpng	113	25	1	1	1	0.9%	0.1%	1.8%	0.3%	112	100.0%	100.0%	100.0%	100.0%	113	100.0%	100.0%	113	100.0%	100.0%
+lib:fmt	90	32	3	2	2	2.2%	0.4%	4.4%	0.8%	86	97.8%	98.5%	97.8%	98.5%	89	98.9%	99.3%	88	97.8%	98.5%
+lib:TinyXml	85	55	5	5	33	5.9%	1.8%	44.7%	19.4%	79	98.8%	99.7%	100.0%	100.0%	85	100.0%	100.0%	84	98.8%	99.7%
+crt	58	54	0	0	0	0.0%	0.0%	0.0%	0.0%	50	86.2%	84.5%	86.2%	84.5%	57	98.3%	94.9%	50	86.2%	84.5%
+lib:zlib	36	31	0	0	21	0.0%	0.0%	58.3%	43.1%	36	100.0%	100.0%	100.0%	100.0%	36	100.0%	100.0%	36	100.0%	100.0%
+lib:PCRE	24	16	0	0	7	0.0%	0.0%	29.2%	3.4%	24	100.0%	100.0%	100.0%	100.0%	24	100.0%	100.0%	24	100.0%	100.0%
+
+of the engine objects, proven only in the linked exe (link-time code): 1105 functions, 488424 bytes
+
+of the engine objects, functions of which a unit of ours has a second copy that is not exact: 22 functions, 4371 bytes
+
+functions without unwind data (gms2/map/leaves.tsv, found by covote.py and gapleaf.py), not part of the shares above
+part	functions	bytes	with a row	proven exact	by count	by bytes
+all	23451	686201	23411	23146	98.7%	97.1%
+game	12158	301639	12141	12072	99.3%	99.4%
+engine	5446	157586	5443	5351	98.3%	95.0%
+scaleform	2975	111878	2972	2962	99.6%	99.7%
+boundary	2055	63688	2042	2009	97.8%	97.7%
+cri	283	18261	279	265	93.6%	88.7%
+lib:Lua	151	7089	151	149	98.7%	100.0%
+lib:CEF	115	10635	115	77	67.0%	43.2%
+lib:expat	95	5534	95	94	98.9%	98.8%
+lib:Crypto++	46	1793	46	46	100.0%	100.0%
+lib:libjpeg	29	944	29	29	100.0%	100.0%
+lib:nxa	28	741	28	24	85.7%	65.7%
+lib:libpng	21	2256	21	21	100.0%	100.0%
+lib:PathEngine / PhysX	13	795	13	13	100.0%	100.0%
+lib:PCRE	9	822	9	9	100.0%	100.0%
+crt	8	443	8	6	75.0%	96.4%
+lib:zlib	7	1642	7	7	100.0%	100.0%
+lib:fmt	6	337	6	6	100.0%	100.0%
+lib:Unidentified	5	102	5	5	100.0%	100.0%
+lib:TinyXml	1	16	1	1	100.0%	100.0%
+
+3 linked rows of engine.tsv are open functions of status.tsv under another symbol, and stay open
+
+the same as it was counted up to count 24 (parts of functions.tsv, without the engine objects)
+game	39426	33716	39306	39159	65	99.3%	97.8%	99.5%	97.8%	0	99.3%	97.8%	99.5%	97.8%
+engine	14024	11552	1635	1611	10450	11.5%	11.9%	86.0%	75.3%	0	11.5%	11.9%	86.0%	75.3%
+scaleform	10888	9117	10625	10405	243	95.6%	89.1%	97.8%	90.6%	0	95.6%	89.1%	97.8%	90.6%
+boundary	2734	495	2483	2470	101	90.3%	82.2%	94.0%	83.6%	0	90.3%	82.2%	94.0%	83.6%
 
 units that do not compile (0)
 

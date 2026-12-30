@@ -95,6 +95,10 @@ class TaxiStationAction : public ActionKeyObject
 {
 public:
     TaxiStationAction();
+
+#ifdef MS2_GMS2
+    virtual __declspec(noinline) ~TaxiStationAction() = default;    // called by the deleting destructor
+#endif  // MS2_GMS2
     int vfunc_1() override;
     void vfunc_2() override;
     int vfunc_5() override;

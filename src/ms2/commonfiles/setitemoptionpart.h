@@ -61,7 +61,7 @@ public:
     typedef ATL::CAtlMap<int, MS2Ptr<SpecialOption>, Unk_EnchantKeyTraits> SpecialMap;
 
     SetItemOptionPart();
-    virtual ~SetItemOptionPart() {}
+    virtual ~SetItemOptionPart() = default;
     ATL::CAtlArray<int>& GetEffectIds();
     ATL::CAtlArray<unsigned short>& GetEffectLevels();
     void AddStat(int nStat, MS2Ptr<StatOption> spOption);

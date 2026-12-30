@@ -85,7 +85,12 @@ int XmlGetAttr(class TiXmlElement*, char const*, float&);   // C3: was FUN_14087
 int XmlGetBool(class TiXmlElement*, char const*, int&);   // C3: was FUN_140873710
 int XmlQuery(class TiXmlElement*, char const*, int&);   // C3: was FUN_140873890
 CString FUN_140188f50(const char*, int);
+#ifndef MS2_GMS2
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140177e40 (CAtlArray<float>)
+#else   // MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<float>::GrowBuffer
+#include "ms2/placeholder/splitlist_gms2.h"
+#endif  // !MS2_GMS2
 const CString& GetStatName(unsigned nStat);                               // xml name of the nStat-th stat
 
 
@@ -419,7 +424,7 @@ int RideeData::Basic::FUN_140782fb0(TiXmlElement* pRoot)
 {
     TiXmlElement* pBasic = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("basic"));
     if (pBasic == 0)
-        return 1;
+        return 0;
     Unk_RiderPtr spRider(Unk_SocketNew(0));
     XmlGetAttr((class TiXmlElement*)(pBasic), "id", *(unsigned int*)&static_cast<int&>(m_nId));
     m_nType = FUN_140785190(FUN_140188f50(((class TiXmlElement*)(class TiXmlElement*)(pBasic))->Attribute("type"), 0));
@@ -1053,7 +1058,11 @@ void LoadRidingEffectDummy(CRideeDataPtr spData)
             for (unsigned __int64 i = 0; i < spData->m_effectDummies.size(); i++)
             {
                 CEffectDummy* pExisting = &spData->m_effectDummies[i];
+#ifndef MS2_GMS2
                 if (pExisting->GetName() == strName)
+#else   // MS2_GMS2
+                if (pExisting->m_strName.compare((const char*)strName) == 0)
+#endif  // !MS2_GMS2
                 {
                     pExisting->Parse(pDummy);
                     bFound = true;

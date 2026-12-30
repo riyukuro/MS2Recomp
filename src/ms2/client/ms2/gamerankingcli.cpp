@@ -63,6 +63,11 @@ template <class A, class B> CStringW FormatStringId(int nId, const A& a, const B
 template <class A> CStringW FormatStringId(int nId, const A& a);
 CStringW GetStringCommon(int nId);
 CStringW FUN_14083bab0(const CMsTime& t, CStringW strSep);                   // date text
+// A new row is made in place in TPtrValue<CGameRankingData>::Make.
+template <> __forceinline TPtredDummy<CGameRankingData>* TPtrValue<CGameRankingData>::Allocate(void*)
+{
+    return new TPtredDummy<CGameRankingData>();
+}
 #endif  // MS2_GMS2
 CStringW FUN_14083bdc0(const CMsTime& t, bool bSeconds, CStringW strSep, CStringW strSep2);    // date + time text
 CString FUN_14016a600(const wchar_t* psz, int nCodePage);                   // narrows a string
@@ -271,16 +276,17 @@ void CGameRankingData::Convert(int nType, MS2Ptr<GameRankingItem::IRankItem> spI
             m_18 = p->m_50;
             m_image = p->m_30;
             FUN_141028be0(p->m_id, FUN_14016a600(p->m_30, 0), 1, CString(""));
-            __int64 nElapsed = GetServerTime() - p->m_time;                                 // the last play
-            __int64 nDay = nElapsed / 86400;
+            __int64 nElapsed = GetServerTime() - p->m_time;                                    // the last play
+            ATL::CTimeSpan kElapsed(nElapsed);
+            __int64 nDay = kElapsed.GetDays();
             if (nDay > 0)
                 m_60 = FormatStringId<__int64>(0x3e5, nDay);
             else {
-                int nHour = (int)(nElapsed / 3600) - (int)nDay * 24;
+                int nHour = kElapsed.GetHours();
                 if (nHour > 0)
                     m_60 = FormatStringId<int>(0x3e6, nHour);
                 else {
-                    int nMinute = (int)(nElapsed / 60) - (int)(nElapsed / 3600) * 60;
+                    int nMinute = kElapsed.GetMinutes();
                     if (nMinute > 0)
                         m_60 = FormatStringId<int>(0x3e7, nMinute);
                     else

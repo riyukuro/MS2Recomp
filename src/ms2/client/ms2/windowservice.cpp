@@ -150,6 +150,10 @@ public:
 class GFxManager { public: MS2Ptr<ASMouseCursor> GetMouseCursor(int nMovieId); };
 class Unk_AltStringMgr* GetGFxManager();
 template <class T> T* Unk_MessageBoxDialog(int);
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UILoginDialog*, FindLoginDialog, UILoginDialog, int)
+#endif  // MS2_GMS2
 float Floor(float f);                                       // floor(float)
 void FUN_14209cc20(void*, void*);
 template <typename A> CStringW BlockFormat(int nId, const A& a);
@@ -369,10 +373,15 @@ void CWindowService::ApplyWindowMode(bool bFullscreen, unsigned nWidth, unsigned
         ShowWindow(GetWindowRef(), 0);
         SetWindowLongA(GetWindowRef(), -16, dwStyle);
         SetWindowPos(GetWindowRef(), 0, 0, 0, nOuterW, nOuterH, 0x23);
+#ifndef MS2_GMS2
         int nPosX = (int)(Floor((float)(nScreenW - nOuterW) * 0.5f) < 0.0f
                               ? 0.0f : Floor((float)(nScreenW - nOuterW) * 0.5f));
         int nPosY = (int)(Floor((float)(nScreenH - nOuterH) * 0.5f) < 0.0f
                               ? 0.0f : Floor((float)(nScreenH - nOuterH) * 0.5f));
+#else   // MS2_GMS2
+        int nPosX = (int)(0.0f > floor((float)(nScreenW - nOuterW) * 0.5f) ? 0.0f : floor((float)(nScreenW - nOuterW) * 0.5f));
+        int nPosY = (int)(0.0f > floor((float)(nScreenH - nOuterH) * 0.5f) ? 0.0f : floor((float)(nScreenH - nOuterH) * 0.5f));
+#endif  // !MS2_GMS2
         SetWindowPos(GetWindowRef(), HWND_NOTOPMOST, nPosX, nPosY, nOuterW, nOuterH, 0);
         ShowWindow(GetWindowRef(), nShowCmd);
     }
@@ -534,15 +543,23 @@ LRESULT CALLBACK Unk_WindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPar
                     strReason += L" : ";
                 CStringW strCode;
                 strCode.Format(L"%d", nCode);
+#ifndef MS2_GMS2
                 unsigned nFormatId;
                 if (DAT_143ab2858 != 0)
                     nFormatId = 0xc69;
                 else
                     nFormatId = 0x20f;
                 CStringW strMessage = FormatStringId<CStringW>((int)nFormatId, strReason + strCode);
+#else   // MS2_GMS2
+                CStringW strMessage = FormatStringId<CStringW>(DAT_143ab2858 != 0 ? 0xc85 : 0x21b, strReason + strCode);
+#endif  // !MS2_GMS2
                 if (DAT_143ab2858 != 0)
                 {
+#ifndef MS2_GMS2
                     UILoginDialog* pLogin = Unk_MessageBoxDialog<UILoginDialog>(0x4e22);
+#else   // MS2_GMS2
+                    UILoginDialog* pLogin = FindLoginDialog(0x4e22);
+#endif  // !MS2_GMS2
                     if (pLogin != 0)
                         pLogin->FUN_1419e21e0(strMessage);
                 }

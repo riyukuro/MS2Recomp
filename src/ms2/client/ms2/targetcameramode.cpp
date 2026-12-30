@@ -781,10 +781,17 @@ BOOL CTargetCameraMode::vfunc_38(Vector3 ptPos, Vector3 ptRot)
             {
                 Vector3 ptDir = (m_78 - aptCorner[i]);
                 float fLen = ptDir.Unitize();
+#ifndef MS2_GMS2
                 if (isinf(fLen))
                     fLen = 1.0f;
+#endif  // !MS2_GMS2
                 efd::Point3 ptBack = -reinterpret_cast<const efd::Point3&>(ptDir);
+#ifndef MS2_GMS2
                 Vector3 ptHit = g_143b01a60;
+#else   // MS2_GMS2
+                Vector3 ptHit;
+                ptHit = g_143b01a60;
+#endif  // !MS2_GMS2
                 if (((CPhysXHelper*)GetPhysXHelper())->RayCastFromPoint(aptCorner[i], ptHit, ptDir, fLen, 0x209) == 0)
                 {
                     if (((CPhysXHelper*)GetPhysXHelper())->RayCastFromPoint(m_78, ptHit, reinterpret_cast<Vector3&>(ptBack), fLen, 0x209))

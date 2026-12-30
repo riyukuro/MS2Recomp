@@ -47,13 +47,15 @@ inline float FUN_1409f2310(float f) { return Cos(f); }
 #endif
 // The list reader with its body (a template in a header of the original): the image keeps the lists in registers across the calls.
 #ifndef MS2_GMS2_SKIP_Unk_SplitImplA
+template <class T> T Unk_TokenTo(const CString& strTok);     // a token as a value of the list
+template <> inline CString Unk_TokenTo<CString>(const CString& strTok) { return strTok; }
 inline void Unk_SplitImplA(CString& str, ATL::CAtlArray<CString>* pOut, const char* pszSep)
 {
     int nPos = 0;
     CString strTok = str.Tokenize(pszSep, nPos);
     while (!strTok.IsEmpty())
     {
-        pOut->Add(CString(strTok));
+        pOut->Add(Unk_TokenTo<CString>(strTok));
         strTok = str.Tokenize(pszSep, nPos);
     }
 }

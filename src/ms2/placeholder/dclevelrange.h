@@ -44,7 +44,11 @@ inline Unk_DcLevelRange::Unk_DcLevelRange()
 #ifndef MS2_GMS2_SKIP_Unk_DcLevelRange__FUN_1407790e0
 inline bool Unk_DcLevelRange::FUN_1407790e0(unsigned short nLevel) const
 {
-    return m_nLow <= nLevel && nLevel <= m_nHigh;
+    if (m_nLow > nLevel)
+        return false;
+    if (m_nHigh < nLevel)
+        return false;
+    return true;
 }
 #endif
 #endif  // MS2_GMS2

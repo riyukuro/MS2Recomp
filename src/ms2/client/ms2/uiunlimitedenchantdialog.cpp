@@ -253,8 +253,12 @@ void UIUnlimitedEnchantDialog::FUN_140fb6310(CInPacket* pPacket)
         return;
     {
         MS2Ptr<CItem> spResult(new CItem());
+#ifndef MS2_GMS2
         if (!spResult->FUN_140523c40(spTarget->GetItemId(), spTarget->GetRarity(), 0))
             return;
+#else   // MS2_GMS2
+        if (spResult->FUN_140523c40(spTarget->GetItemId(), spTarget->GetRarity(), 0) != 0)
+#endif  // !MS2_GMS2
         {
             spResult->ReadFromStream(*pPacket);
             int nFlags = 0x535 /*GMS2 0x515*/;
@@ -271,7 +275,7 @@ void UIUnlimitedEnchantDialog::FUN_140fb6310(CInPacket* pPacket)
             __int64 nFee = 0;
 #else   // MS2_GMS2
             {
-                CStringW strFee = FUN_14083cb20(FUN_1409404f0(nFee));
+                CStringW strFee = FUN_1409404f0(nFee);
                 data.SetWStringMember("fee", FUN_14028dfa0(CStringW(L"s_unlimited_enchant_fee"), strFee));
             }
 #endif  // !MS2_GMS2
@@ -489,7 +493,7 @@ void UIUnlimitedEnchantDialog::SendLimitBreakMode1(MS2Ptr<CItem> spItem)
 // @0x140fb7690
 void UIUnlimitedEnchantDialog::FUN_140fb7690(__int64 nUid)
 {
-    unsigned nSelected = 0xffffffff;
+    unsigned /*GMS2 int*/ nSelected = 0xffffffff;
     for (unsigned i = 0; i < m_items.GetCount(); i++)
     {
         MS2Ptr<CItem> spItem = m_items.GetAt(i);

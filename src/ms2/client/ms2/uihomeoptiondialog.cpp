@@ -158,11 +158,7 @@ int UIHomeOptionDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Val
                 SetHomeOpenType(nOpenType, CStringW(strPassword));
             }
             for (int i = 0; i < 9; ++i)
-#ifndef MS2_GMS2
                 SetPermissionRow(i, data.PopInt());
-#else   // MS2_GMS2
-                SetPermissionRow(i, static_cast<unsigned char>(data.PopInt()));
-#endif  // !MS2_GMS2
         }
     }
     else if (_stricmp("onKickUser", szMethod) == 0)
@@ -218,7 +214,10 @@ void UIHomeOptionDialog::FUN_140fa97a0()
             SetMemberInt(&obj, "opentype", spHouse->m_n40);
 #else   // MS2_GMS2
         if (spHouse.get() != 0)
-            obj.SetIntMember("password", spHouse->m_n38 > GetServerTime());   // set until the password runs out
+        {
+            __int64 nEnd = spHouse->m_n38;   // when the password runs out
+            obj.SetIntMember("password", GetServerTime() < nEnd);
+        }
 #endif  // !MS2_GMS2
     }
     {
@@ -235,7 +234,7 @@ void UIHomeOptionDialog::FUN_140fa97a0()
                 nValue = 0;
             else
                 nValue = nLevel + 1;
-            obj.SetIntMember(FUN_140223190(nRow), nValue);
+            obj.SetIntMember /*GMS2 obj.PutInt*/(FUN_140223190(nRow), nValue);
         }
     }
     m_30->Invoke("setData", obj);

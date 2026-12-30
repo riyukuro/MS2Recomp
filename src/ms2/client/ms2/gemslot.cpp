@@ -41,6 +41,14 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\gemslot.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "gemslot.h"
+
+#ifdef MS2_GMS2
+#if MS2_GMS2_PART == 1   // the bag was a file of its own
+#include "ms2/client/ms2/gemslotbag_gms2.h"
+#else
+class GemSlotBag;
+#endif
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "ms2/ms2format.h"
 #include "ms2/placeholder/citem.h"
@@ -90,13 +98,25 @@ bool EquipGem(MS2Ptr<CItem> spItem, int nSlot, int nFlag);   // put the gem item
 
 // Registry of named bags/slots (GFx bind data).
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(GemSlot);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 0
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(GemSlot);
+#endif
+#endif  // !MS2_GMS2
 
 // Header-defined statics (same in every obj that includes the shared item header).
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/gfxui/notifyhandler.h"   // C3: Unk_NotifyContext::FUN_1422c8e90/f10/f70
 class PC { public: class Unk_MyPCEquip * GetGemEquip(void); };
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(GemSlotBag);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 1
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(GemSlotBag);
+#endif
+#endif  // !MS2_GMS2
 
 GemSlotBag* FUN_14126e9a0(NotifyContext::BindData* p);
 

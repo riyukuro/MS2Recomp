@@ -60,7 +60,11 @@ static CLockCriticalSection s_lock;
 static ATL::CAtlMap<unsigned int, CSkillTierOptionPtr> s_options;
 
 // @0x1400bcea0
+#ifndef MS2_GMS2
 static ATL::CAtlArray<CSkillTierOptionManager::TierId> s_tierIds;
+#else   // MS2_GMS2
+ATL::CAtlArray<CSkillTierOptionManager::TierId> s_tierIds;
+#endif  // !MS2_GMS2
 
 // @0x1400bced0
 static CString s_shopSort[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};

@@ -18,6 +18,17 @@ class Unk_CadScript : public AScript { public: template<class T> MS2Ptr<T> FUN_1
 void SetChildVisible(const Scaleform::GFx::Value&,CString,int);
 class Unk_TimerPlayer {public:static void* Get(){return TSingleton<RoomTimerManager>::s_instance;}};
 int GetServerTick();   // C3: was GetServerTick
+
+#ifdef MS2_GMS2
+// In place in the lookup of the child: the old gauge is released before the new one is stored.
+template <> __forceinline MS2Ptr<ASGaugeControl>& MS2Ptr<ASGaugeControl>::operator=(const MS2Ptr<ASGaugeControl>& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+#endif  // MS2_GMS2
 // The leaf was recovered first, before implementing this base.
 // @0x140edea60
 UITimerBase::UITimerBase():m_start(0),m_duration(0),m_offset(0){}
@@ -45,11 +56,8 @@ MS2_REPLACE_METHOD(0x140EDEBA0, UITimerBase, FUN_140edeba0, 68, 0x45EC88D5);
 
 // @0x140edec30
 UITimerGaugeDialog::UITimerGaugeDialog(){m_2c=19;m_80=0;SetFlag(0,1);}
-#ifndef MS2_GMS2
 // @0x140eded00
 UITimerGaugeDialog::~UITimerGaugeDialog(){}
-#else   // MS2_GMS2
-#endif  // !MS2_GMS2
 // @0x140eded70
 CString UITimerGaugeDialog::GetTypeName(){return "TimerGaugeDialog";}
 MS2_REPLACE_METHOD(0x140EDED70, UITimerGaugeDialog, GetTypeName, 61, 0x19138386);

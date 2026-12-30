@@ -1,0 +1,18 @@
+#unit	function (KMS)	the function itself: the image only calls it, so its body stays in its own part (no other part may see it)
+client/ms2/animationcallbackmanager.cpp	140997710	140512c80
+client/ms2/itemloadinfo.cpp	140d31860	*
+client/ms2/magicdata.cpp	14146ce30	140af6670
+commonfiles/additionalactionadditional.cpp	140170b90	1401d4c90
+commonfiles/skillleveldata.cpp	1408018d0	1404653a0
+commonfiles/itemdefaultdata.cpp	140585c40	14035f150
+client/ms2/reactor.cpp	140b7ec60	140424140
+client/ms2/skillslot.cpp	141760980	140c3b270
+client/ms2/magicdata.cpp	14145c300	140af4480
+client/ms2/mesh.cpp	14147bb30	*
+client/ms2/mesh.cpp	14147bcc0	*
+commonfiles/unlimitedenchantoption.cpp	1408c3140	1404bed90
+client/ms2/gameoptionstruct.cpp	14125c880	0
+client/ms2/storeslot.cpp	141808b10	0
+client/ms2/magicdata.cpp	14145bd70	140aebe60
+client/ms2/effectservice.cpp	1411a4800	140969e60
+client/ms2/state.cpp	1417b7dc0	0

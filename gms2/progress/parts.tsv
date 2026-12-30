@@ -1,0 +1,15 @@
+#part	name	functions	bytes	exact	exact bytes	with code of ours, exact or not
+#game	name	functions	bytes
+part	Game code	45222	13780157	45029	13471523	45207
+part	Engine (Gamebryo and its framework)	11529	4415117	11424	4345727	11518
+part	Scaleform	10306	2998378	10085	2708080	10306
+part	CRI movie and sound	1206	539810	1136	403059	1205
+part	Other libraries	2647	810835	2617	801376	2645
+part	The whole exe	70910	22544297	70291	21729765	70881
+game	Matched	45027	13468131
+game	Matched, with one class or overload whose original form we inferred	2	3392
+game	Matches only with stand-in names or in a test form of the source, so not counted as matched	21	86882
+game	Not matched, proven to behave the same	129	164191
+game	The same, under an assumption that is written down	22	45763
+game	Not matched and not proven yet	6	7827
+game	Left out on purpose: the module of the client's protection	15	3971

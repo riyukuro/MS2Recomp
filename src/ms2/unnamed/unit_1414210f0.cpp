@@ -3,6 +3,12 @@
 // combined" test, and the "item has any of the five costume flags" test.
 // MS2-UNIT: unit_1414210f0
 // MS2-RANGE: 0x1414210f0-0x141421740 .text$mn
+#ifdef MS2_GMS2
+// The image calls them.
+#define MS2_GMS2_SKIP_CEquipItem__GetItem
+#define MS2_GMS2_SKIP_CItem__GetItemId
+#endif  // MS2_GMS2
+
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\avatarcustomize.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/ms2recover.h"
@@ -21,6 +27,19 @@ class Unk_AvPlayers;
 class Unk_AvPlayers { public: AvatarPC* GetLocalPlayer(); };
 MS2Ptr<CEquipItem> FUN_1414211a0(int nSlot, AvatarPC* pAvatar);
 void FUN_140d73bc0(int nTable, int nId, void* pListener, CStringW strExtra);    // pop the system message nTable
+
+#ifdef MS2_GMS2
+// @gms 0x140acbd20 ?FUN_141421040@@YAHHPEAVAvatarPC@@@Z
+int FUN_141421040(int nSlot, AvatarPC* pAvatar)
+{
+    {
+        MS2Ptr<CEquipItem> spEquip = FUN_1414211a0(nSlot, pAvatar);
+        if (spEquip.get())
+            return spEquip->GetItem()->GetItemId();
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 
 // @0x1414210f0
 __int64 GetEquippedItemUid(int nSlot, AvatarPC* pAvatar)
@@ -87,3 +106,12 @@ int FUN_141421690(CItem* pItem)
     }
     return 0;
 }
+
+#ifdef MS2_GMS2
+// The slot is one of the head's own parts: face decoration, hair, face, ear (or none).
+// @gms 0x140acc2d0 ?IsHeadPartSlot@@YAHAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+int IsHeadPartSlot(const CString& strSlot)
+{
+    return strSlot == "" || strSlot == "FD" || strSlot == "HR" || strSlot == "FA" || strSlot == "ER";
+}
+#endif  // MS2_GMS2

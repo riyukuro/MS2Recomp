@@ -196,9 +196,13 @@ void UIItemLockDialog::vfunc_67()
     ReleaseSlotBinds();
     ((class Unk_ItemEventSystem*)(class Unk_LdItemEvents*)(((class Unk_LdItemEvents*)GetItemEventDispatcher())))->FUN_1419caeb0(static_cast<UIItemEventListener*>(this));
     reinterpret_cast<CItemLockManager*>(FUN_140535310())->FUN_140612780();
+#ifndef MS2_GMS2
     CString strArg("item_lock");
     CString strEvent("dialog_close");
     TSingleton<CBigDataLogSystem>::GetInstance()->SendLog(strEvent, strArg);
+#else   // MS2_GMS2
+    TSingleton<CBigDataLogSystem>::GetInstance()->SendLog("dialog_close", "item_lock");
+#endif  // !MS2_GMS2
 }
 
 // @0x140f572c0

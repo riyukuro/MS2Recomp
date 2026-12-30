@@ -20,6 +20,11 @@ public:
     bool FUN_14116d7a0(unsigned nMask);                      // 0x14116d7a0 bit mask of the modifier states in effect
     bool IsEscapePressed();                                    // 0x14116d840
     bool IsEnterPressed(bool bAlt);                           // 0x14116d890
+
+#ifdef MS2_GMS2
+    bool IsEscapeReleased();
+    bool IsEnterReleased();
+#endif  // MS2_GMS2
     bool IsKeyDown(int nKey, bool bDebugOnly, int nLevel);   // 0x14116d950 key held (group-aware)
     bool WasKeyPressed(int nKey, bool bDebugOnly, int nLevel);   // 0x14116d9c0 key pressed this frame
     bool WasKeyReleased(int nKey, bool bDebugOnly, int nLevel);   // 0x14116da30 key released this frame

@@ -1,0 +1,4 @@
+#gms_va	kms_va	symbol	how
+1402406a0	0	-	the copying instance, see pairs-obj.tsv
+1402e3aa0	14040a700	??$_Emplace_reallocate@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@?$vector@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$allocator@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@std@@QEAAPEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@QEAV23@$$QEAV23@@Z	the callers append rvalues
+140948920	0	-	the map of numbers, see the objrows; the tree of its original pair is 140566cd0

@@ -44,6 +44,10 @@ static UICommon::CMyPCKeyInputController s_breakKeys;
 static const CString s_breakJob("jobCode");
 static const CString s_breakSortValue("sortValue");
 static const CString s_breakTab("tabIndex");
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 static const CString s_breakSound("Extract_ItemChoice");
 class Unk_BreakTemplate {
 public:   // C3: GetSkinType, GetSellPrice, FUN_14053cbc0 are CItemData's (cast at the call)
@@ -260,7 +264,11 @@ void FUN_140530c90(MS2Ptr<CItemData> item,int grade,int enhance,CIngredientConta
         if(!extra.IsEmpty()) {
             int percent=((class Unk_BreakRecipe*)GetLuaClient())->CalcMeratSkinItemBreakRefundPercent();
             for(size_t i=0;i<extra.FUN_14026bee0();++i) { MS2Ptr<CIngredientInfo> p=extra.FUN_14026bdc0(i); if(p==0) continue;
+#ifndef MS2_GMS2
                 unsigned amount=(reinterpret_cast<Unk_BreakIngredient*>(p.operator->())->count*percent)/100<1?1:(reinterpret_cast<Unk_BreakIngredient*>(p.operator->())->count*percent)/100; if(percent==0) amount=0; reinterpret_cast<Unk_BreakIngredient*>(p.operator->())->count=amount*enhance;
+#else   // MS2_GMS2
+                unsigned amount=(reinterpret_cast<Unk_BreakIngredient*>(p.operator->())->count*percent)/100; if(amount<1) amount=1; if(percent==0) amount=0; reinterpret_cast<Unk_BreakIngredient*>(p.operator->())->count=amount*enhance;
+#endif  // !MS2_GMS2
             }
             for(size_t i=0;i<reinterpret_cast<const std::vector<MS2Ptr<CIngredientInfo>>&>(output.ingredients).size();++i) for(size_t j=0;j<extra.FUN_14026bee0();++j) {
                 MS2Ptr<CIngredientInfo> p=extra.FUN_14026bdc0(j); if(p==0) continue;
@@ -385,6 +393,15 @@ void CItemBreakManager::FUN_140532220() {
     }
 }
 MS2_REPLACE_METHOD(0x140532220, CItemBreakManager, FUN_140532220, 138, 0xD7B9754F);
+
+#ifdef MS2_GMS2
+// The switch of UpdateActiveDialogSlot, expanded where an item leaves the list.
+static __forceinline void NotifyBreakDialogSlot(int type, int index) {
+    switch(type) { case 1: { UIItemBreakDialog* p=Unk_BreakDialog<UIItemBreakDialog>(0x4e8e); if(p) p->OnBagSlotChanged(index); } break;
+    case 2: { UIItemBreakDonationDialog* p=Unk_BreakDialog<UIItemBreakDonationDialog>(0x4e8f); if(p) p->OnBagSlotChanged(index); }
+    }
+}
+#endif  // MS2_GMS2
 // @0x1405322b0
 void CItemBreakManager::OnItemDismantlePacket(Unk_BreakPacket& packet) {
     if(!IsBreakDialogOpen()) return;
@@ -398,7 +415,11 @@ void CItemBreakManager::OnItemDismantlePacket(Unk_BreakPacket& packet) {
         unsigned __int64 id=(&packet.input)->vfunc_4(); int index=ItemBreakCommon::FUN_140530a10(items,id);
         if(index>=0) { ItemBreakCommon::Ptr p=items[index]; if(p.get()) p->FUN_1405306f0(); }
         for(size_t i=0;i<pending.GetCount();++i) if(pending.GetAt(i)==id) { pending.GetAt(i)=0; break; }
+#ifndef MS2_GMS2
         UpdateActiveDialogSlot(index); UIInventoryDialog* p=Unk_BreakDialog<UIInventoryDialog>(0x4e2d); if(p) p->RefreshItemSlot(id);
+#else   // MS2_GMS2
+        NotifyBreakDialogSlot(type,index); UIInventoryDialog* p=Unk_BreakDialog<UIInventoryDialog>(0x4e2d); if(p) p->RefreshItemSlot(id);
+#endif  // !MS2_GMS2
     } else if(mode==3) {
         int value=(&packet.input)->vfunc_1(); if(type!=value) { MS2_ASSERT_AT(1306,"m_type == type" && 0); return; }
         ItemBreakCommon::FUN_140530b00(items,100); ForwardPacketToDialog(packet); RefreshActiveDialog();
@@ -481,8 +502,12 @@ void CItemBreakManager::AddItemWithConfirm(ItemPtr item,int arg) {
         CStringW option; bool flag=false; FUN_1409e4950(item,option,&flag);
         if(item->GetRarity()>=5 && flag==1) {
             CStringW warning=GetStringCommonByKey(L"s_itembreak_high_sa_option_item"); CStringW text; text.Append(option); text.Append(L"\n"); text.Append(warning);
+#ifndef MS2_GMS2
             MS2Ptr<CMsgBoxData> box=CreateMessageBox(0x11,text,0,L"");
             if(box) { box->SetCallback(Delegate<bool(int,const CMsgBoxData&)>(this,&CItemBreakManager::OnConfirmMessageBoxResult));
+#else   // MS2_GMS2
+            if(MS2Ptr<CMsgBoxData> box=CreateMessageBox(0x10,text,0,L"")) { box->SetCallback(Delegate<bool(int,const CMsgBoxData&)>(this,&CItemBreakManager::OnConfirmMessageBoxResult));
+#endif  // !MS2_GMS2
                 box->SetItemUid(item->GetItemUid()); box->SetItemEntry(item,item->FUN_140527b10(),1,0,-1,-1,1); box->SetButtonLabelIds(0x475,0x476,0);
                 box->Append(arg); box->Append(item->GetItemUid()); box->Append(((unsigned)item->GetCount())); FUN_140d73c60(box);
             }

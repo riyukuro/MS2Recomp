@@ -185,6 +185,20 @@ void StateSyncObject::vfunc_1(COutputStream& kOut)
     kOut.WriteInt32(m_nA0);
 }
 
+#ifdef MS2_GMS2
+// Both constrained reads of the packet are expanded in StateSyncObject::vfunc_2.
+template <class T> inline Unk_140203550<T>::Unk_140203550(T constraintMin, T constraintMax)
+    : minimum(constraintMin), maximum(constraintMax) {}
+template <class T> inline bool Unk_140203550<T>::Check(T value) const { return value >= minimum && value <= maximum; }
+template <class Constraint> inline unsigned char Unk_Read8(void* packet, Constraint constraint)
+{
+    unsigned char value = static_cast<CInPacket*>(packet)->ReadUInt8();
+    if (!constraint.Check(value))
+        throw Exception(13);
+    return value;
+}
+#endif  // MS2_GMS2
+
 // @0x140835bd0
 void StateSyncObject::vfunc_2(CInPacket& kIn)
 {

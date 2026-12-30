@@ -502,8 +502,13 @@ void MS2RenderListProcessor::ApplyEffectMaterial(NiRenderObject* pkObject, MS2Sa
     Unk_MaterialEntry* pkEntry = ((struct Unk_MaterialEntry*)NiMaterial::DynamicCast(&MS2StandardMaterial::ms_RTTI, pkObject->GetActiveMaterial()));
     if (!pkEntry)
         return;
+#ifndef MS2_GMS2
     if (!pkEntry->IsActive())
         return;
+#else   // MS2_GMS2
+    if (!reinterpret_cast<const MS2StandardMaterial*>(pkEntry)->IsCharacterMaterial())
+        return;
+#endif  // !MS2_GMS2
 
     std::map<NiNodePtr, int>::const_iterator it = ((class PostProcessingService*)Unk_AeFeatureMgr::FUN_1409a8b20())->m_kRootModes.find((NiNode*)pkObject->GetRoot());
     if (it == ((class PostProcessingService*)Unk_AeFeatureMgr::FUN_1409a8b20())->m_kRootModes.end())

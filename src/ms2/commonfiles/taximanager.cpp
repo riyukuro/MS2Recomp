@@ -46,7 +46,9 @@ public:
     Unk_TaxiPtr(int);                                       // m_p = NULL
     Unk_TaxiPtr(T* p);                                      // m_p = p; AddRef
     Unk_TaxiPtr(const Unk_TaxiPtr& o);                      // copy + AddRef
+#ifndef MS2_GMS2
     Unk_TaxiPtr(Unk_TaxiPtr&& o);                           // steal
+#endif  // !MS2_GMS2
     ~Unk_TaxiPtr();
     T* operator->() const;
 
@@ -64,7 +66,9 @@ template <class T> Unk_TaxiPtr<T>::Unk_TaxiPtr() { m_p = 0; }
 template <class T> Unk_TaxiPtr<T>::Unk_TaxiPtr(int) { m_p = 0; }
 template <class T> Unk_TaxiPtr<T>::Unk_TaxiPtr(T* p) { m_p = p; AddRef(); }
 template <class T> Unk_TaxiPtr<T>::Unk_TaxiPtr(const Unk_TaxiPtr& o) { m_p = o.m_p; AddRef(); }
+#ifndef MS2_GMS2
 template <class T> Unk_TaxiPtr<T>::Unk_TaxiPtr(Unk_TaxiPtr&& o) { m_p = o.m_p; o.m_p = 0; }
+#endif  // !MS2_GMS2
 template <class T> Unk_TaxiPtr<T>::~Unk_TaxiPtr() { Release(); }
 template <class T> T* Unk_TaxiPtr<T>::operator->() const { return m_p; }
 template <class T> void Unk_TaxiPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }

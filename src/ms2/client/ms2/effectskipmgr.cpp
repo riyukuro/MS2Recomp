@@ -22,10 +22,6 @@
 #include "ms2/commonfiles/filesystem.h"
 #include "ms2/client/ms2/camera.h"
 #include "ms2/placeholder/nipoint3.h"
-
-#ifdef MS2_GMS2
-// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign/1:_Ptr
-#endif  // MS2_GMS2
 class TiXmlElement;
 #include "ms2/placeholder/tixmlelement.h"   // C3 #12: was a local TiXml view
 
@@ -399,9 +395,15 @@ void EffectSkipMgr::LoadBenchmark()
         return;
     }
     CString strName;
+
+#ifdef MS2_GMS2
+    int nTime;
+#endif  // MS2_GMS2
     for (TiXmlElement* pE = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("e")); pE != 0; pE = ((class TiXmlElement*)((class Unk_XmlNode*)(pE))->NextSibling("e")))
     {
+#ifndef MS2_GMS2
         int nTime;
+#endif  // !MS2_GMS2
         XmlGetAttr((class TiXmlElement*)(pE), "p", strName);
         XmlGetAttr((class TiXmlElement*)(pE), "t", reinterpret_cast<int&>(nTime));
         strName.MakeLower();

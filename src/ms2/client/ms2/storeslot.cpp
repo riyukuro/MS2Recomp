@@ -14,6 +14,14 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\storeslot.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "storeslot.h"
+
+#ifdef MS2_GMS2
+#if MS2_GMS2_PART == 1   // the bag was a file of its own
+#include "ms2/client/ms2/storeslotbag_gms2.h"
+#else
+class StoreSlotBag;
+#endif
+#endif  // MS2_GMS2
 #include "store.h"
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/citem.h"
@@ -105,7 +113,11 @@ void* GetGameRule();   // C3: was GetGameRule
 
 extern std::set<unsigned __int64> DAT_143ab2a30;        // ids of the characters of the account
 
+#ifndef MS2_GMS2
 bool FUN_1406344b0(MS2Ptr<CItem> spItem, const __int64* pCharacter, ItemUtilTransfer::TOutBindingParam* pOut);
+#else   // MS2_GMS2
+bool FUN_1406344b0(MS2Ptr<CItem> spItem, const __int64& nCharacter, ItemUtilTransfer::TOutBindingParam* pOut);
+#endif  // !MS2_GMS2
 
 class Unk_Restrictions* FUN_1409331e0();   // C3: was FUN_1409331e0
 CStringW GetStringCommon(int nStringId);                    // a string table text
@@ -150,7 +162,13 @@ void* FUN_14208a860(unsigned __int64 nSize, unsigned nCategory);
 
 // Registry of named bags/slots (GFx bind data).
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(StoreSlot);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 0
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(StoreSlot);
+#endif
+#endif  // !MS2_GMS2
 
 static CString s_strUpdateIconSearchOn = "updateIconSearchOn";
 static CStringW s_strDestroyStoreItem = L"destroy_store_item";
@@ -168,7 +186,13 @@ static CStringW s_strDestroyStoreItem = L"destroy_store_item";
 
 static CString s_strSystemNoticeErrorWarningBag = "system_notice_error_warningBag";
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(StoreSlotBag);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 1
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(StoreSlotBag);
+#endif
+#endif  // !MS2_GMS2
 
 // The second copy of the header statics (a second header of the unit defines the same ones).
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
@@ -214,6 +238,17 @@ int StoreSlot::GetStoreItemType()
     return 0;
 }
 
+
+#ifdef MS2_GMS2
+// The skill of the stored item, expanded where the keys are collected.
+static __forceinline int SkillIdOfStoreItem(StoreSlot* pSlot)
+{
+    MS2Ptr<CItem> spItem = MS2_STORE_TABLE.Find(pSlot->GetStoreItemId());
+    if (spItem.get())
+        return ((Unk_GmsItem*)gms2_raw(spItem))->F_14033aa90();
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x1418089a0
 void StoreSlot::vfunc_6(void* p)
 {
@@ -228,7 +263,11 @@ void StoreSlot::vfunc_6(void* p)
     if (IsType2ItemId(spItem->GetItemId()))
 #endif  // !MS2_GMS2
         ((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>, ATL::CElementTraits<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>>*)(void*)(p))->Add(FUN_140719210(nType));
+#ifndef MS2_GMS2
     AddCooldownKeys((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>*)p, GetStoreItemType());
+#else   // MS2_GMS2
+    AddCooldownKeys((ATL::CAtlArray<ATL::CStringT<char, StrTraitMFC_DLL<char, ATL::ChTraitsCRT<char>>>>*)p, SkillIdOfStoreItem(this));
+#endif  // !MS2_GMS2
 }
 
 // @0x141808b10
@@ -464,7 +503,11 @@ int StoreSlot::vfunc_26(MS2Ptr<CItem> spItem)
     CStringW strMsg;
     ItemUtilTransfer::TOutBindingParam param;
     __int64 nCharacter = pPlayer->FUN_141656a80();
+#ifndef MS2_GMS2
     if (!FUN_1406344b0(spItem, &nCharacter, &param))
+#else   // MS2_GMS2
+    if (!FUN_1406344b0(spItem, nCharacter, &param))
+#endif  // !MS2_GMS2
     {
         CStringW strName(param.name);
         bool bAllow = ((struct Unk_InventoryAccount*)GetGameRule())->FUN_140a6a0d0() && spItem->HasSkin() != 0;
@@ -678,21 +721,34 @@ int StoreSlotBag::FindSlotIndexByItemName(CStringW strSearch)
     for (std::pair<const int, CString> entry : m_slots)
     {
         StoreSlot* pSlot = efd::DynamicCast<StoreSlot>(GetSlotByName(entry.second));
+        if (pSlot != 0)
 #else   // MS2_GMS2
     for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos))
     {
-        CString strName(m_slots.GetAt(pos)->m_value);
+        CString strName(m_slots.GetValueAt(pos));
         StoreSlot* pSlot = efd::DynamicCast<StoreSlot>(GetSlotByName(strName));
+        if (pSlot == 0)
+            continue;
+        else
 #endif  // !MS2_GMS2
-        if (pSlot != 0)
         {
             int nIndex = pSlot->FUN_141808b10(strSearch);
+#ifndef MS2_GMS2
             if (nIndex == -1)
                 continue;
             if (nResult == -1)
                 nResult = nIndex;
             else
                 nResult = nResult < nIndex ? nResult : nIndex;
+#else   // MS2_GMS2
+            if (nIndex != -1)
+            {
+                if (nResult == -1)
+                    nResult = nIndex;
+                else
+                    nResult = nResult < nIndex ? nResult : nIndex;
+            }
+#endif  // !MS2_GMS2
         }
     }
     return nResult;

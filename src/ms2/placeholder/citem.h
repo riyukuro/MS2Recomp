@@ -59,7 +59,11 @@ public:
     MS2Ptr<CItemTransfer> Clone();
     void SetItem(CItem*);
     void InitFromItem(CItem*);
+#ifndef MS2_GMS2
     CItemTransfer& operator=(const CItemTransfer&);     // 0x140635cf0
+#else   // MS2_GMS2
+    CItemTransfer& operator=(const CItemTransfer&) = default;
+#endif  // !MS2_GMS2
     int FUN_140634cc0();
     int DecrementTransferCount();
     int IncrementTransferCount();
@@ -105,6 +109,7 @@ public:
     unsigned m_b40 : 1;
     unsigned m_b41 : 1;
     unsigned m_b42 : 1;
+    unsigned m_nFlagRest : 21;                          // only copied
 #endif  // MS2_GMS2
     int m_nCount;                                       // +0x30 remaining transfers
     int m_nMax;                                         // +0x34 transfers used
@@ -173,6 +178,7 @@ public:
   int IsRemakeSkillItem();                         // subtype 2
   int GetSkillMainType();                          // 0 active, 1 passive, 2 emotion, 3 free; 4: no skill
   CString GetBlackMarketCategory();
+  int IsOfGroup3();
   int IsSkinOfGroup3();                            // <property skin> of an item of group 3
   int IsShopMusicScore();                          // a music score with fixed notes
   int IsNotCustomNote();                           // anything but a score to write notes into
@@ -522,7 +528,7 @@ public:
 #ifdef MS2_GMS2
 #include "ms2/placeholder/citemdata.h"   // the bodies below look into the item's row
 // GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
-CString FUN_1405451e0(int nType);   // the name of an equip slot type
+CString GetSlotName(int nType);   // the name of an equip slot type
 #ifndef MS2_GMS2_SKIP_CItem__GetLevelLimit
 inline unsigned short CItem::GetLevelLimit()
 {
@@ -575,7 +581,7 @@ inline int CItem::GetLockState()
 inline void CItem::FUN_140526c10(int v)
 {
     m_68 = v;
-    m_strEquipSlot = FUN_1405451e0(v);
+    m_strEquipSlot = GetSlotName(v);
 }
 #endif
 #ifndef MS2_GMS2_SKIP_CItem__GetUnlockTime

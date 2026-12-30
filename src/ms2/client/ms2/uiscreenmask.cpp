@@ -20,8 +20,10 @@ template <class T> MS2Ptr<T> Unk_ASCreate(int nMovieId, const Scaleform::GFx::Va
 template <> MS2Ptr<ASUIComponent> Unk_ASCreate<ASUIComponent>(int nMovieId, const Scaleform::GFx::Value& v); // 0x140acca70
 
 // This assignment COMDAT belongs to the earlier unit at 0x140c74dd0.
+#ifndef MS2_GMS2
 template <> template <>
 MS2Ptr<AScript>& MS2Ptr<AScript>::operator=<ASUIComponent>(const MS2Ptr<ASUIComponent>&);
+#endif  // !MS2_GMS2
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ms2ptr_impl.h"

@@ -183,6 +183,20 @@ float FUN_140718450(const CString& str);                            // parses a 
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);   // C3: was FUN_14015eb90
 CString FUN_140188f50(const char* psz, int nCodePage);                 // multi-byte to string
 CString FUN_1409a2470(const char* pszUtf8, int nCodePage);          // UTF-8 to the client code page (0 = default)
+
+#ifdef MS2_GMS2
+extern int DAT_1439f4840;                                             // the default code page
+CStringW FUN_14016a730(const char* psz, int nCodePage);               // narrow to wide
+CString FUN_14016a600(const wchar_t* psz, int nCodePage);             // wide to narrow
+
+// The conversion, expanded at its caller here.
+static inline CString Utf8ToCodePage(const char* pszUtf8, int nCodePage)
+{
+    int cp = (nCodePage == 0) ? DAT_1439f4840 : nCodePage;
+    CStringW strWide = FUN_14016a730(pszUtf8, 65001);
+    return FUN_14016a600(strWide, cp);
+}
+#endif  // MS2_GMS2
 CSoundService* GetSoundService();                                     // the sound service                                   // normalises a sound path
 // The application object: the sound switch byte and the session.
 int IsJobSoundDisabled(Unk_SoundFlag* pFlag);
@@ -246,11 +260,6 @@ template <class A, class B, class C, class D, class E> inline void Unk_SoundLog(
                                                    fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(e)};
     log->FUN_1406530d0(level, category, format, fmt::ArgList(fmt::internal::make_type(a, b, c, d, e), args));
 }
-
-#ifdef MS2_GMS2
-// The image calls the assignment from a C string in this file.
-// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign/1:_Ptr
-#endif  // MS2_GMS2
 
 #ifndef MS2_HOOK_DLL
 // File statics of this TU (initialised by the .text$di entries).
@@ -896,7 +905,7 @@ template <class T> void Unk_AdditionalLog(class CLogString*, int, int, const wch
 template <class T> void Unk_FileLog(class CLogString*, int, int, const wchar_t*, const T&);   // C3: was FUN_1403a1280 (T = const char*)
 
 // The category names of the designer project (index = event category slot).
-static const char* s_apszCategory[11] = {"effect", "environment", "bgm", "UISound", "npcVoice", "SystemVoice",
+static /*GMS2 extern*/ const char* s_apszCategory[11] = {"effect", "environment", "bgm", "UISound", "npcVoice", "SystemVoice",
                                          "mobVoice", "EmotionVoice", "SystemAlert", "effectSpecialSkill", "PCVoice"};
 static int s_nParamHistoryOffset = -1;                              // @0x1439f86a8
 FMOD_RESULT F_CALLBACK OnMusicCallback(FMOD_MUSIC_CALLBACKTYPE type, void* param1, void* param2, void* userdata);
@@ -1471,7 +1480,7 @@ void CSoundEventMgr::FUN_14177ce30(Unk_EntityPtr spEntity, int bOn)
             static_cast<egf::Entity*>(spEntity)->GetPropertyValue<efd::utf8string>(0xed530c5f, strEvent);
             if (bOn != 0)
             {
-                if (it->second->GetName() != FUN_1409a2470(strEvent.c_str(), 0))
+                if (it->second->GetName /*GMS2 GetEventName*/() != FUN_1409a2470 /*GMS2 Utf8ToCodePage*/(strEvent.c_str(), 0))
                 {
                     // the entity's sound event changed: replace the sound
                     RemoveEnvironmentSound(Unk_EntityPtr(spEntity));

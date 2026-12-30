@@ -61,9 +61,10 @@ struct SurvivalResultConstants
     }
     int GetFinishObserverTime()
     {
-        if (!m_nFinishObserverTime.m_defined)
-            m_nFinishObserverTime.Error("constants is not set");
-        return m_nFinishObserverTime.m_value;
+        Common::Constants::Value<int>& kValue = m_nFinishObserverTime;
+        if (!kValue.m_defined)
+            kValue.Error("constants is not set");
+        return kValue.m_value;
     }
 };
 #define SURVIVAL_CONSTANTS (reinterpret_cast<SurvivalResultConstants*>(DAT_143aac5c8))
@@ -201,7 +202,11 @@ void UISurvivalGameResultDialog::OnLoadComplete()
     if (!m_30.IsNull())
     {
         AScript obj(2);
-        int bVisible = CanWatch();
+        int bVisible;
+        if (!reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xb3))
+            bVisible = 0;
+        else
+            bVisible = !SURVIVAL_EVENT(SurvivalObserverShutdownEvent, 0x1258)->IsShutdown(DAT_143ab2914);
         obj.FUN_1409adc90("visibleWatchButton", bVisible);
         m_30->Invoke("initData", obj.FUN_1422bb890());
     }
@@ -369,6 +374,18 @@ void UISurvivalGameResultDialog::vfunc_72()
     StartSquadTimer();
 }
 
+// Nobody is left to watch: the button is grey.
+static __forceinline void DisableWatchButton(const MS2Ptr<AScript>& spMovie)
+{
+    MS2Ptr<ASMovieClip> spBottom = FindMovieClip(spMovie.get(), "m_bottom");
+    if (!spBottom)
+        return;
+    MS2Ptr<ASButton> spWatch = spBottom->FUN_140acce30<ASButton>("m_btnWatch");
+    if (!spWatch)
+        return;
+    spWatch->SetEnabled(0);
+}
+
 // The whole squad is dead: the window closes after a while and nobody is left to watch.
 // @gms 0x1407d0830 ?StartSquadTimer@UISurvivalGameResultDialog@@QEAAXXZ
 void UISurvivalGameResultDialog::StartSquadTimer()
@@ -391,13 +408,7 @@ void UISurvivalGameResultDialog::StartSquadTimer()
     if (CPartyManager::GetInstance()->FUN_141631dd0() > 0)
         return;
     m_timer.Start(SURVIVAL_CONSTANTS->GetFinishObserverTime());
-    MS2Ptr<ASMovieClip> spBottom = FindMovieClip(m_30.get(), "m_bottom");
-    if (spBottom.get() == 0)
-        return;
-    MS2Ptr<ASButton> spWatch = spBottom->FUN_140acce30<ASButton>("m_btnWatch");
-    if (spWatch.get() == 0)
-        return;
-    spWatch->SetEnabled(0);
+    DisableWatchButton(m_30);
 }
 
 // @gms 0x1407d0a60 ?Show@UISurvivalGameResultDialog@@QEAAXHHHHHHHHHHHHHHHHHHHAEBV?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@MMMM@Z
@@ -503,7 +514,7 @@ void UISurvivalGameResultDialog::Populate()
     {
         if (m_nRank == 1)
             strMessage = FUN_14028dfa0(L"s_maple_survival_ui_result_message_victory");
-        else if (m_nRank >= 2 && m_nRank <= SURVIVAL_CONSTANTS->GetTopN())
+        else if (m_nRank >= 2 && m_nRank <= *SURVIVAL_CONSTANTS->m_nTopN.Get())
             strMessage = FUN_14028dfa0(L"s_maple_survival_ui_result_message_top_n");
         else
             strMessage = FUN_14028dfa0(L"s_maple_survival_ui_result_message_etc");
@@ -511,10 +522,12 @@ void UISurvivalGameResultDialog::Populate()
     else
         strMessage = m_strMessage;
 
-    int nHour = m_nSeconds / 3600;
-    int nLeft = m_nSeconds - nHour * 3600;
+    int nLeft = m_nSeconds;
+    int nHour = nLeft / 3600;
+    nLeft -= nHour * 3600;
     int nMinute = nLeft / 60;
-    int nSecond = nLeft - nMinute * 60;
+    nLeft -= nMinute * 60;
+    int nSecond = nLeft;
     CStringW strTime = StringFormat(L"{0:02d}:{1:02d}:{2:02d}", nHour, nMinute, nSecond);
 
     CStringW strDelta;
@@ -545,9 +558,14 @@ void UISurvivalGameResultDialog::Populate()
         {
             if (m_items.size() > i)
             {
+#ifndef MS2_GMS2
                 m_spSlot[i]->vfunc_3(1);
-                ItemAble& item = m_items[i];
-                m_spSlot[i]->SetItem(item.vfunc_o18_0(), item.vfunc_o18_1(), item.vfunc_o18_2());
+                m_spSlot[i]->SetItem(m_items[i].vfunc_o18_0(), m_items[i].vfunc_o18_1(), m_items[i].vfunc_o18_2());
+#else   // MS2_GMS2
+                auto& rItem = m_items[i];
+                m_spSlot[i]->vfunc_3(1);
+                m_spSlot[i]->SetItem(rItem.vfunc_o18_0(), rItem.vfunc_o18_1(), rItem.vfunc_o18_2());
+#endif  // !MS2_GMS2
             }
             else
                 m_spSlot[i]->vfunc_3(0);
@@ -557,7 +575,7 @@ void UISurvivalGameResultDialog::Populate()
 
 // Watching is on as a feature and not switched off by an event.
 // @gms 0x1407d1a90 ?CanWatch@UISurvivalGameResultDialog@@QEAAHXZ
-int UISurvivalGameResultDialog::CanWatch()
+__declspec(noinline) int UISurvivalGameResultDialog::CanWatch()
 {
     return reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xb3)
         && !SURVIVAL_EVENT(SurvivalObserverShutdownEvent, 0x1258)->IsShutdown(DAT_143ab2914);

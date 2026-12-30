@@ -23,8 +23,6 @@
 // --- game rules
 CLockCriticalSection CGameRule::m_620;
 std::unordered_map<CStringW, MS2Ptr<TermTagContext> > CGameRule::m_650;
-CLockCriticalSection CGameRule::m_710;
-MS2Ptr<DungeonRoomShutdownContext> CGameRule::m_740;
 MS2Ptr<LongTermAttendGiftContext> CGameRule::m_ef8;
 CLockCriticalSection CGameRule::m_f08;
 Unk_GameRuleRateMap<unsigned long> CGameRule::m_f38;
@@ -66,6 +64,5 @@ int CMeratMarketPremiumProduct::m_nHomeSoldCount;
 
 // --- constants of the KMS constants file that the GMS2 file does not have
 Common::Constants::Value<unsigned int> Common::Constants::DeleteAccountPendingDay;
-Common::Constants::Value<std::vector<unsigned int> > Common::Constants::LapenShardOpenQuestID;
 Common::Constants::Value<int> Common::Constants::PvpOnePunchRewardItem;
 #endif  // MS2_GMS2

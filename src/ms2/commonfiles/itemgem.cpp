@@ -886,10 +886,9 @@ int CGemFishing::GetDataId()
 // @gms 0x140369f20 ?GetFishingRodId@CGemFishing@@QEAAHXZ
 int CGemFishing::GetFishingRodId()
 {
-    MS2Ptr<CGemFishingData> spData(dynamic_cast<CGemFishingData*>(GetItemGemPropertyTable()->GetGemData(m_nDataId).get()));
-    if (spData.get() == 0)
-        return 0;
-    return spData->m_nFishingRodId;
+    if (MS2Ptr<CGemFishingData> spData = dynamic_cast<CGemFishingData*>(GetItemGemPropertyTable()->GetGemData(m_nDataId).get()))
+        return spData->m_nFishingRodId;
+    return 0;
 }
 #endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1405A5BE0, CGemFishing, GetDataId, 14, 0xA25B27BF);

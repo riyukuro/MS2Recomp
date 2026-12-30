@@ -112,9 +112,19 @@ MS2_EMIT_CRT_MEMMOVE_S();
 
 template <> MS2Ptr<ASScrollingList> UISwfEntity::GetChild<ASScrollingList>(const CString& strName);   // 0x140c02900, owned by uiinventorydialog
 static UICommon::CMyPCKeyInputController s_keyInput;
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_strChapterClose("QuestChapter_Close");
 static CString s_strChapterOpen("QuestChapter_Open");
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 static CString s_strSkill2 = "skill";
 static CString s_strStun2 = "stun";
 static Unk_1402a9d70 s_unk1402a9d70b(17, 0.75f, 0.25f, 2.25f, 10);
@@ -123,6 +133,8 @@ static Unk_1402a9d70 s_unk1402a9d70b(17, 0.75f, 0.25f, 2.25f, 10);
 using ATL::CAtlArray;
 
 #ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<int>::RelocateElements
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<int>::GrowBuffer
 // MS2_GMS2_LIB forceinline ATL::CAtlArray<int>::Add/1
 #endif  // MS2_GMS2
 #ifndef MS2_GMS2
@@ -230,6 +242,10 @@ int FUN_14074bc90(int nQuestId);                                // the quest typ
 int FUN_1416e8060(int nChapter);                                // the chapter is hidden
 int FUN_14074b030(CQuestData* pData);                           // the quest id
 int FUN_14074b070(CQuestData* pData);                           // the repeat kind
+
+#ifdef MS2_GMS2
+int Unk_GetQuestRepeatKind(int nQuestId);                       // the same by quest id
+#endif  // MS2_GMS2
 int FUN_14074b050(CQuestData* pData);                           // the quest type
 int HasProperty(CQuestData* pData, int nKind);
 template <class T> int Unk_ArrayFind(const ATL::CAtlArray<T>& rArray, const T& rValue);   // index of the value, -1 if absent
@@ -717,7 +733,7 @@ void UIQuestDialog::RefreshList()
             if (strContinent.GetLength() != 0)
             {
                 ASObj node(2);
-                node.SetWStringMember /*GMS2 node.PutWString*/("label", strContinent);
+                node.SetWStringMember("label", strContinent);
                 node.FUN_140e35d00("type", 0);
                 node.FUN_1409c0dc0("rendererClassName", "qd_renderer_continent");
                 nodes.PushObj(node);
@@ -734,7 +750,7 @@ void UIQuestDialog::RefreshList()
                 {
                     unsigned nCode = TSingleton<QuestDataTable>::GetInstance()->GetChapterContinentCode((*spIds.operator->())[0]);
                     ASObj node(2);
-                    node.SetWStringMember("code", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x1a, nCode));
+                    node.SetWStringMember /*GMS2 node.PutWString*/("code", TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x1a, nCode));
                     node.SetWStringMember /*GMS2 node.PutWString*/("field", strRegion);
                     node.FUN_140e35d00("type", 0);
                     node.FUN_1409c0dc0("rendererClassName", "qd_renderer_region");
@@ -889,7 +905,7 @@ int UIQuestDialog::HasAvailable(int nQuestId)
 // @0x141a9c430
 int UIQuestDialog::HasPinned(int nQuestId)
 {
-    if (Unk_ArrayFind<int>(m_pinned, nQuestId) != -1)
+    if (Unk_ArrayFind<int /*GMS2 unsigned*/>(m_pinned, nQuestId) != -1)
         return 1;
     return 0;
 }
@@ -1299,9 +1315,13 @@ int UIQuestDialog::AddQuestNode(int nChapter, ASArray& rNodes)
         MS2Ptr<CQuest> spQuest(quests[j]);
         if (spQuest->IsRewarded() != 0)
         {
+#ifndef MS2_GMS2
             bool bRepeat = FUN_14074b070(spQuest->GetData().operator->()) == 2
                 || FUN_14074b070(spQuest->GetData().operator->()) == 3;
             if (bRepeat)
+#else   // MS2_GMS2
+            if (Unk_GetQuestRepeatKind(spQuest->GetQuestId()) == 2 || Unk_GetQuestRepeatKind(spQuest->GetQuestId()) == 3)
+#endif  // !MS2_GMS2
                 continue;
         }
         if (bProgressOnly != 0)
@@ -1314,7 +1334,7 @@ int UIQuestDialog::AddQuestNode(int nChapter, ASArray& rNodes)
         node.SetIntMember("regist", spQuest->GetTrackingState());
         node.SetIntMember("forceRegist", FUN_14074b790(spQuest->GetQuestId()));
         node.SetBoolMember("progress", spQuest->GetState() == 1);
-        node.SetWStringMember("label", QuestListLabel(spQuest->GetQuestId()));
+        node.SetWStringMember /*GMS2 node.PutWString*/("label", QuestListLabel(spQuest->GetQuestId()));
         node.SetIntMember("isNew", HasPinned(spQuest->GetQuestId()));
         node.SetStringMember("icon", QuestStateName(spQuest.get()));
         node.FUN_1409c0dc0("rendererClassName", "qd_renderer_questList");
@@ -1576,16 +1596,12 @@ void UIQuestDialog::GetChapterIDs(CAtlArray<int>& rOut)
 #ifndef MS2_GMS2
     int bSubTabOne = IsSubTabOne();
 #else   // MS2_GMS2
-    int nFilter = GetSubTabFilter();
+    bool bSubTabOne = GetSubTabFilter() == 1;
 #endif  // !MS2_GMS2
     for (size_t i = 0; i < chapters.GetCount(); i++)
     {
         unsigned nChapter = chapters[i];
-#ifndef MS2_GMS2
         if (bSubTabOne != 0)
-#else   // MS2_GMS2
-        if (nFilter == 1)
-#endif  // !MS2_GMS2
         {
             if (((class CQuestManager*)(class CQuestManager*)(((class CQuestManager*)FUN_140764020())))->HasQuestInGroup(nChapter) == 0)
                 continue;
@@ -1655,9 +1671,13 @@ void UIQuestDialog::GroupChapters(QuestGroups& rOut)
             MS2Ptr<CQuest> spQuest(quests[j]);
             if (spQuest->IsRewarded() != 0)
             {
+#ifndef MS2_GMS2
                 bool bRepeat = FUN_14074b070(spQuest->GetData().operator->()) == 2
                     || FUN_14074b070(spQuest->GetData().operator->()) == 3;
                 if (bRepeat)
+#else   // MS2_GMS2
+                if (Unk_GetQuestRepeatKind(spQuest->GetQuestId()) == 2 || Unk_GetQuestRepeatKind(spQuest->GetQuestId()) == 3)
+#endif  // !MS2_GMS2
                     continue;
             }
             if (bProgressOnly != 0 && spQuest->GetState() != 1)
@@ -1734,7 +1754,11 @@ void UIQuestDialog::CollectRecommended(CAtlArray<MS2Ptr<CQuestData> >& rOut)
                 if (HasProperty(spData.operator->(), 1) != 0)
                     continue;
                 sorted.Insert(spData->m_level, spData);
+#ifndef MS2_GMS2
                 seenQuests.SetAt(FUN_14074b030(spData.operator->()), 1);
+#else   // MS2_GMS2
+                seenQuests.SetAt(spData->m_id, 1);
+#endif  // !MS2_GMS2
                 seenChapters.SetAt(nChapter, 1);
                 break;
             }
@@ -1761,7 +1785,11 @@ void UIQuestDialog::CollectRecommended(CAtlArray<MS2Ptr<CQuestData> >& rOut)
                         continue;
                     sorted.Insert(spNext->m_level, spNext);
                     seenChapters.SetAt(nChapter, 1);
+#ifndef MS2_GMS2
                     seenQuests.SetAt(FUN_14074b030(spNext.operator->()), 1);
+#else   // MS2_GMS2
+                    seenQuests.SetAt(spNext->m_id, 1);
+#endif  // !MS2_GMS2
                     bFound = 1;
                 }
                 if (bFound != 0)

@@ -126,11 +126,7 @@ public:
                 remainder += weight;
                 continue;
             }
-#ifndef MS2_GMS2
             unsigned scaled = weight * rate;
-#else   // MS2_GMS2
-            unsigned scaled = (int)(weight * rate);
-#endif  // !MS2_GMS2
             Register(scaled, it->second.value);
             remainder -= scaled - weight;
         }

@@ -934,7 +934,7 @@ static void Rw_NpcLink(unsigned int nId, CStringW& strText, CStringW& strOut)
 #ifndef MS2_GMS2
     if ((spNpc.get() ? true : false) && spNpc->m_bBossNotifyDefault)
 #else   // MS2_GMS2
-    if ((spNpc.get() ? true : false) && spNpc->m_gms1c8)
+    if ((spNpc.get() ? true : false) && spNpc->m_basic.m_gms1c8)
 #endif  // !MS2_GMS2
     {
         int bMonster = nId / 10000000 != 1;

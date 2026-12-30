@@ -189,6 +189,12 @@ unsigned CItemDrop::GetCountScaled(float fRate)
     return m_count.GetValueScaled(fRate, fRate);
 }
 
+// @gms 0x140273770 ?HasGrade@CItemDrop@@QEAAHW4ItemDropGrade@@@Z
+BOOL CItemDrop::HasGrade(ItemDropGrade nGrade)
+{
+    return m_grade.Query(nGrade);
+}
+
 // @gms 0x140273800 ?GetDropRank@CItemDrop@@UEAAHHH_N@Z
 int CItemDrop::GetDropRank(int nArg, int nLevel, bool bAssist)
 {
@@ -344,7 +350,7 @@ ItemDropIndividualGroup::ItemDropIndividualGroup()
 }
 
 // @gms 0x140274a40 ??1ItemDropIndividualGroup@@QEAA@XZ
-ItemDropIndividualGroup::~ItemDropIndividualGroup()
+__declspec(noinline) ItemDropIndividualGroup::~ItemDropIndividualGroup()
 {
     for (size_t i = 0; i < m_items.size(); ++i)
         delete m_items[i];
@@ -389,6 +395,14 @@ void ItemDropIndividualGroup::Add(CIndividualDrop* pDrop)
     m_items.push_back(pDrop);
 }
 
+// @gms 0x140274f90 ??1ItemDropIndividualBox@@QEAA@XZ
+ItemDropIndividualBox::~ItemDropIndividualBox()
+{
+    for each (auto& group in m_groups)
+        delete group.second;
+    m_groups.clear();
+}
+
 bool ItemDropResult::operator<(ItemDropResult& o)
 {
     if (m_itemId < o.m_itemId)
@@ -403,9 +417,10 @@ unsigned int ItemDropResult::vfunc_o18_0()
     return m_itemId;
 }
 
+// An entry without a rank of its own takes the item's one.
 int ItemDropResult::vfunc_o18_1()
 {
-    return m_rank;
+    return m_rank ? m_rank : GetItemRank(m_itemId);
 }
 
 unsigned int ItemDropResult::vfunc_o18_2()
@@ -530,14 +545,14 @@ void ItemDropTable::DropGlobal(unsigned nBoxId, ItemDropContext& ctx, std::vecto
     int nLevel = ctx.GetLevel();
     typedef std::multimap<GlobalBoxKey, ItemDropGlobalBox*>::iterator BoxIter;
     GlobalBoxKey key(nBoxId, nLevel);
-    BoxIter itFirst = m_globalBoxes.lower_bound(key);
-    BoxIter itLast = m_globalBoxes.upper_bound(key);
-    if (itFirst == itLast)
+    BoxIter it = m_globalBoxes.lower_bound(key);
+    BoxIter itEnd = m_globalBoxes.upper_bound(key);
+    if (it == itEnd)
         return;
     bool bSmart = false;
     if ((unsigned)ctx.m_job > 1)
         bSmart = ((CItemOptionTable*)GetItemOptionTable())->RollSmartDrop(ctx.m_level);
-    for (BoxIter it = itFirst; it != itLast; ++it)
+    for (; it != itEnd; ++it)
     {
         ItemDropGlobalBox* pBox = it->second;
         if (pBox == 0)
@@ -638,8 +653,7 @@ void ItemDropTable::DropIndividual(unsigned nBoxId, ItemDropContext& ctx, std::v
     ItemDropIndividualBox* pBox = it->second;
     if (pBox == 0)
         return;
-    for each (auto& group in pBox->m_groups)
-        DropIndividualGroup(group.second, ctx, out);
+    std::for_each(pBox->m_groups.begin(), pBox->m_groups.end(), [&](auto& group) { DropIndividualGroup(group.second, ctx, out); });
 }
 
 // @gms 0x140276180 ?GetBoxItems@ItemDropTable@@QEAA_NIAEAV?$vector@VItemDropResult@@V?$allocator@VItemDropResult@@@std@@@std@@@Z
@@ -861,7 +875,7 @@ bool ItemDropTable::HasServerDrop(unsigned nBoxId)
 // @gms 0x140277810 ?LoadIndividualBoxes@ItemDropTable@@QEAA_NXZ
 bool ItemDropTable::LoadIndividualBoxes()
 {
-    for (auto& box : m_individualBoxes)
+    for each (auto& box in m_individualBoxes)
         delete box.second;
     m_individualBoxes.clear();
     std::vector<CString> files;
@@ -888,7 +902,7 @@ bool ItemDropTable::LoadIndividualBoxes()
             Unk_AchieveLog<CString>(GetLogString(), 1, 0x13, L"xml \ud615\uc2dd\uc774 \uc798\ubabb \ub418\uc5c8\uc2b5\ub2c8\ub2e4[<ms2> {0}]", strPath);
             return false;
         }
-        for (TiXmlElement* pElem : ((TiXmlElement*)((Unk_XmlNode*)pRoot)->FirstChild("individualDropBox")))
+        for (TiXmlElement* pElem = ((TiXmlElement*)((Unk_XmlNode*)pRoot)->FirstChild("individualDropBox")); pElem != 0; pElem = pElem->NextSiblingElement("individualDropBox"))
         {
             if (!IsElementAvailable((struct Unk_XmlElement*)pElem))
                 continue;
@@ -934,8 +948,7 @@ bool ItemDropTable::LoadIndividualBoxes()
             }
             CIndividualDrop* pDrop = new CIndividualDrop;
             pDrop->Init(pParam);
-            if (pDrop->m_pData)
-                pGroup->Add(pDrop);
+            pGroup->Add(pDrop);
         }
     }
     return true;
@@ -1101,8 +1114,9 @@ bool ItemDropTable::IsRandomGroup(ItemDropIndividualGroup* pGroup)
             bool bSmart = smartModes[i];
             int nGender = genders[j];
             std::set<int> seen;
-            for each (CIndividualDrop* pDrop in pGroup->m_items)
+            for (std::vector<CIndividualDrop*>::iterator it = pGroup->m_items.begin(), itEnd = pGroup->m_items.end(); it != itEnd; ++it)
             {
+                CIndividualDrop* pDrop = *it;
                 if (pDrop == 0)
                     continue;
                 MS2Ptr<CItemData> pItem = FUN_14053f870(pDrop->GetItemId());
@@ -1182,7 +1196,7 @@ bool ItemDropTable::HasItem(unsigned nBoxId, int nItemId, int nRank)
                 continue;
             if (pItem->property.skin == 0 && pItem->FUN_14053cbc0())
             {
-                if (pDrop->m_grade.Query((ItemDropGrade)nRank))
+                if (pDrop->HasGrade((ItemDropGrade)nRank))
                     return true;
             }
             else

@@ -32,7 +32,12 @@
 // MS2-PIN: ??$_Convert_size@_K@std@@YA_K_K@Z 0x1414fab40
 // MS2-PIN: ??0?$vector@PEAVSceneGraphData@SceneGraphService@ecr@@V?$CustomAllocator@PEAVSceneGraphData@SceneGraphService@ecr@@@efd@@@std@@QEAA@XZ 0x1414faba0
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\ms2scenegraphservice.cpp"
+#ifndef MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
+#else   // MS2_GMS2
+#include "ms2/placeholder/ms2stdafx.h"
+#include "ms2/placeholder/utf8less_gms2.h"
+#endif  // !MS2_GMS2
 #include <atlcoll.h>
 #include <NiDX9Renderer.h>
 #include <NiMesh.h>
@@ -47,7 +52,20 @@
 #include <egf/egfClassIDs.h>
 #include <ecr/RenderService.h>
 #include <ecr/SceneGraphCacheResponse.h>
+#ifndef MS2_GMS2
 #include "ms2scenegraphservice.h"
+#else   // MS2_GMS2
+#include "ms2scenegraphservice.h"
+// Names the protected type of the asset map for the line below.
+struct Unk_SceneAsset : public ecr::SceneGraphService
+{
+    typedef ecr::SceneGraphService::AssetData Type;
+};
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<efd::utf8string, efd::SmartPointer<Unk_SceneAsset::Type>, std::less<efd::utf8string>, efd::CustomAllocator<std::pair<const efd::utf8string, efd::SmartPointer<Unk_SceneAsset::Type> > >, false> >::_Eqrange<efd::utf8string>/constant called:0
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<efd::utf8string, efd::SmartPointer<Unk_SceneAsset::Type>, std::less<efd::utf8string>, efd::CustomAllocator<std::pair<const efd::utf8string, efd::SmartPointer<Unk_SceneAsset::Type> > >, false> >::equal_range/mutable
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<efd::utf8string, efd::SmartPointer<Unk_SceneAsset::Type>, std::less<efd::utf8string>, efd::CustomAllocator<std::pair<const efd::utf8string, efd::SmartPointer<Unk_SceneAsset::Type> > >, false> >::_Insert_nohint<std::pair<const efd::utf8string, efd::SmartPointer<Unk_SceneAsset::Type> >&, std::_Tree_node<std::pair<const efd::utf8string, efd::SmartPointer<Unk_SceneAsset::Type> >, void*>*>/3 called:this3
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<efd::utf8string, efd::utf8string, std::less<efd::utf8string>, efd::CustomAllocator<std::pair<const efd::utf8string, efd::utf8string > >, false> >::_Insert_nohint<std::pair<const efd::utf8string, efd::utf8string >&, std::_Tree_node<std::pair<const efd::utf8string, efd::utf8string >, void*>*>/3 called:this3
+#endif  // !MS2_GMS2
 #include "ms2animationservice.h"
 #include "animationcallbackmanager.h"
 #include "multisceneupdater.h"
@@ -533,7 +551,12 @@ void MS2SceneGraphService::UpdateBucket(int iBucket)
     if (uiPerThread != 0)
     {
         efd::UInt32 uiJob = 0;
+#ifndef MS2_GMS2
         for (efd::UInt32 ui = 0; ui < uiThreads - 1; ++ui)
+#else   // MS2_GMS2
+        int nLast = uiThreads - 1;                          // the job that takes the rest
+        for (efd::UInt32 ui = 0; ui < nLast; ++ui)
+#endif  // !MS2_GMS2
         {
             MultiSceneUpdater::GetInstance()->m_pProcs[uiJob].m_nFirst = ui * uiPerThread;
             MultiSceneUpdater::GetInstance()->m_pProcs[uiJob].m_nCount = (ui + 1) * uiPerThread;

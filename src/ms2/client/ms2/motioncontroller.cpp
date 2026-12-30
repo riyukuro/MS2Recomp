@@ -132,12 +132,9 @@ bool /*GMS2 void*/ CMotionController::vfunc_5(double fTime)
         fTiltAngle = pTilt->m_fAngle;
     }
 #else   // MS2_GMS2
-    // The global client has an own angle for up and down.
-    const skill::MotionProperty& kMotion = reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property;
-    float fTiltSpeed = kMotion.m_fMoveDistance;
-    float fTiltAngle = kMotion.m_fMoveAngle;
+    // The global client asks the skill for its motion at every use, and has an own angle for up and down.
 #endif  // !MS2_GMS2
-    if (IsNearlyEqual(fTiltSpeed, 0) && IsNearlyEqual(m_pData->m_fSpeedScale, 0))
+    if (IsNearlyEqual(fTiltSpeed /*GMS2 reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property.m_fMoveDistance*/, 0) && IsNearlyEqual(m_pData->m_fSpeedScale, 0))
     {
         kDir = m_pData->m_kStart;
     }
@@ -159,9 +156,9 @@ bool /*GMS2 void*/ CMotionController::vfunc_5(double fTime)
             kBase = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(GameObject::RotationToDirection(reinterpret_cast<const NiPoint3&>(m_pData->m_kDir))));
         }
         Unk_EfdMatrix3 mxTilt;
-        reinterpret_cast<efd::Matrix3*>(&mxTilt)->MakeZRotation((fTiltAngle * 3.1415927f) / 180.0f);
+        reinterpret_cast<efd::Matrix3*>(&mxTilt)->MakeZRotation((fTiltAngle /*GMS2 reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property.m_fMoveAngle*/ * 3.1415927f) / 180.0f);
         kDir = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(*reinterpret_cast<efd::Matrix3*>(&mxTilt) * reinterpret_cast<const efd::Point3&>(kBase)));
-        float fRad = (fTiltAngle /*GMS2 kMotion.m_fMoveVAngle*/ * 3.1415927f) / 180.0f;
+        float fRad = (fTiltAngle /*GMS2 reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property.m_fMoveVAngle*/ * 3.1415927f) / 180.0f;
         if (0.0f < fRad)
         {
             efd::Point3 kAxis = reinterpret_cast<const efd::Point3&>(kDir).Cross(reinterpret_cast<const efd::Point3&>(DAT_143a08cf8));
@@ -225,18 +222,13 @@ int CArcMotionController::vfunc_2(Unk_MotionData* pData, PCBase* pTarget)
         fAngle = pTilt->m_fAngle;
     }
 #else   // MS2_GMS2
-    // The global client has an own angle for up and down, and the highest point of the arc comes from the skill data (Korean: 100 high,
-    // in the middle).
-    const skill::MotionProperty& kMotion = reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property;
-    float fSpeed = kMotion.m_fMoveDistance;
-    float fAngle = kMotion.m_fMoveAngle;
-    float fCtrlHeight = kMotion.m_fMoveHeight;
-    float fCtrlWeight = kMotion.m_fMoveMid;
+    // The global client asks the skill for its motion at every use. It has an own angle for up and down, and the highest point of the arc
+    // comes from the skill data (Korean: 100 high, in the middle).
 #endif  // !MS2_GMS2
     Unk_EfdMatrix3 mxTilt;
-    reinterpret_cast<efd::Matrix3*>(&mxTilt)->MakeZRotation((fAngle * 3.1415927f) / 180.0f);
+    reinterpret_cast<efd::Matrix3*>(&mxTilt)->MakeZRotation((fAngle /*GMS2 reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property.m_fMoveAngle*/ * 3.1415927f) / 180.0f);
     kRot = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(*reinterpret_cast<efd::Matrix3*>(&mxTilt) * reinterpret_cast<const efd::Point3&>(kBase)));
-    float fRad = (fAngle /*GMS2 kMotion.m_fMoveVAngle*/ * 3.1415927f) / 180.0f;
+    float fRad = (fAngle /*GMS2 reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property.m_fMoveVAngle*/ * 3.1415927f) / 180.0f;
     if (0.0f < fRad)
     {
         efd::Point3 kAxis = reinterpret_cast<const efd::Point3&>(kRot).Cross(reinterpret_cast<const efd::Point3&>(DAT_143a08cf8));
@@ -245,11 +237,15 @@ int CArcMotionController::vfunc_2(Unk_MotionData* pData, PCBase* pTarget)
         kRot = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(*reinterpret_cast<efd::Matrix3*>(&mxTilt) * reinterpret_cast<const efd::Point3&>(kRot)));
     }
     m_kDir = kRot;
+
+#ifdef MS2_GMS2
+    float fSpeed = reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property.m_fMoveDistance;
+#endif  // MS2_GMS2
     if (!IsNearlyEqual(m_pData->m_fSpeedScale, 0))
         fSpeed = m_pData->m_fSpeedScale;
     m_kEndPos = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pTarget->vfunc_18())))) + reinterpret_cast<const efd::Point3&>(m_kDir) * fSpeed));
-    m_fCtrlHeight = fCtrlHeight;
-    m_fCtrlWeight = fCtrlWeight;
+    m_fCtrlHeight = fCtrlHeight /*GMS2 reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property.m_fMoveHeight*/;
+    m_fCtrlWeight = fCtrlWeight /*GMS2 reinterpret_cast<CSkillRecord*>(m_pData)->GetMotionData()->m_property.m_fMoveMid*/;
     m_kCtrlPos = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(m_kStartPos) * m_fCtrlWeight + reinterpret_cast<const efd::Point3&>(m_kEndPos) * (1.0f - m_fCtrlWeight)));
     m_kCtrlPos.z = m_kCtrlPos.z + m_fCtrlHeight;
     m_kMove = reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(pTarget->vfunc_18()));

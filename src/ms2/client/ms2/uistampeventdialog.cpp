@@ -72,7 +72,20 @@ CStringW FUN_1416e5660(int);
 CStringW GetQuestName(int);
 CStringW GetStringCommonByKey(const CStringW&);
 void ParseIntArray(CStringW&, ATL::CAtlArray<int>&, const wchar_t*);
+#ifndef MS2_GMS2
 namespace Common { template <class T> int FindElement(const ATL::CAtlArray<T>& arr, const T& value); }
+#else   // MS2_GMS2
+namespace Common
+{
+template <class T> __forceinline int FindElement(const ATL::CAtlArray<T>& arr, const T& v)   // index of the value, -1 = absent
+{
+    for (int i = 0; i < (int)arr.GetCount(); i++)
+        if (arr[i] == v)
+            return i;
+    return -1;
+}
+}
+#endif  // !MS2_GMS2
 CString FUN_14016a600(const wchar_t*, int);
 MS2Ptr<CItemData> FUN_14053f870(int);
 
@@ -295,7 +308,11 @@ void UIStampEventDialog::SetCompleteReward(MS2Ptr<StampEventContext> spContext)
     if (m_30.IsNull()) return;
     ASObj row(2);
     row.SetMemberUInt("id", spContext->m_item.m_itemId);
+#ifndef MS2_GMS2
     row.FUN_1409adc90("rank", static_cast<ItemAble&>(spContext->m_item).vfunc_o18_1());
+#else   // MS2_GMS2
+    row.FUN_1409adc90("rank", spContext->m_item.FieldRank());
+#endif  // !MS2_GMS2
     row.SetIntMember("active", CanClaimCompleteReward());
     row.SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spContext->m_item.m_itemId));
     row.SetStringMember("icon", GetItemIconPath(spContext->m_item.m_itemId));

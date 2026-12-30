@@ -152,6 +152,10 @@ inline float FUN_1411f0e30(float fValue, float fRate)
     return (float)((double)fValue * (double)fRate + 0.000001);
 }
 
+#ifdef MS2_GMS2
+inline float AddEpsilon(float fValue) { return (float)(fValue + 0.000001); }
+#endif  // MS2_GMS2
+
 // The mesh name suffixes the ctor fills once.
 ATL::CAtlList<CString> s_meshSuffixes(10); // shared with equipmodel.cpp
 
@@ -323,10 +327,15 @@ extern int DAT_143ae2b58;                               // the optimizer debug l
 #else   // MS2_GMS2
 template <> __forceinline MS2Ptr<CEquipmentSlotLayerInfo>& MS2Ptr<CEquipmentSlotLayerInfo>::AssignRaw(CEquipmentSlotLayerInfo* p)
 {
-    MS2Ptr tmp(p);
+    if (p != 0)
+        CPtred::AddRefPtred(p);
     CEquipmentSlotLayerInfo* pOld = m_p;
-    m_p = tmp.m_p;
-    tmp.m_p = pOld;
+    m_p = p;
+    if (pOld != 0 && CPtred::ReleasePtred(pOld) == 0)
+    {
+        CPtred::AddRefPtred(pOld);
+        CPtred::DeletePtred(pOld);
+    }
     return *this;
 }
 #endif  // !MS2_GMS2
@@ -831,6 +840,17 @@ float CEquipment::GetStatRate(int nStat)
     MS2Ptr<StatOption> spOption = m_pPC->GetSetItems()->GetOption(nStat);
     if (spOption != 0 && spOption->HasRate())
         fValue += spOption->GetRate();
+    return fValue;
+}
+
+// @gms 0x140982f70 ?GetStatValue@CEquipment@@QEAA_JH@Z
+__int64 CEquipment::GetStatValue(int nStat)
+{
+    float fValue = m_statValues[nStat];
+    fValue += m_pPC->FUN_1416749a0()->GetStatValue(nStat);
+    MS2Ptr<StatOption> spOption = m_pPC->GetSetItems()->GetOption(nStat);
+    if (spOption != 0 && spOption->HasValue())
+        fValue += spOption->GetValue();
     return fValue;
 }
 #endif  // !MS2_GMS2
@@ -1357,10 +1377,17 @@ void CEquipment::FUN_1411e3000(ATL::CAtlList<MS2Ptr<CEquipItem> >& items, int nM
                 continue;
             if (bCheck != 0 && FUN_1411ef780(spItem, i) == 0 && FUN_141421690(spItem->GetItem().get()) == 0)
                 continue;
+#ifndef MS2_GMS2
             Unk_EquipItemData* pData = spItem->GetItemData();
             if (pData == NULL)
                 continue;
             if (pData->property.flag08) {
+#else   // MS2_GMS2
+            MS2Ptr<Unk_EquipItemData> pData(spItem->GetItemData());
+            if (pData == 0)
+                continue;
+            if (pData->property.flag08) {
+#endif  // !MS2_GMS2
                 bDone = true;
             } else {
                 if (bNotFitting && spItem->HasTag(s_tagMissMatch) != 0)
@@ -2930,14 +2957,16 @@ void CEquipment::FUN_1411edbb0()
 // @0x1411ec480
 void CEquipment::FUN_1411ec480(bool bForce)
 {
+#ifndef MS2_GMS2
     const int nGroups = 3;
-    std::map<unsigned, std::vector<__int64> > pieces[nGroups];
+#endif  // !MS2_GMS2
+    std::map<unsigned, std::vector<__int64 /*GMS2 unsigned __int64*/> > pieces[nGroups /*GMS2 3*/];
     for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos)) {
         MS2Ptr<CEquipmentSlot> spSlot = m_slots.GetValueAt(pos);
         for (int i = 0; i <= 2; i++) {
             if (spSlot->m_bShown[i] == 0)
                 continue;
-            std::map<unsigned, std::vector<__int64> >& setPieces = pieces[i];
+            std::map<unsigned, std::vector<__int64 /*GMS2 unsigned __int64*/> >& setPieces = pieces[i];
             MS2Ptr<CEquipItem> spItem = spSlot->m_items[i];
             if (spItem == 0)
                 continue;
@@ -2951,7 +2980,7 @@ void CEquipment::FUN_1411ec480(bool bForce)
             std::vector<SetItemInfoPtr> sets;
             SetItemTable::GetInstance()->GetSetItemInfos(pData->GetOriginOrItemId(), sets);
             for (size_t j = 0; j < sets.size(); j++) {
-                std::vector<__int64>& uids = setPieces[sets[j]->GetId()];
+                std::vector<__int64 /*GMS2 unsigned __int64*/>& uids = setPieces[sets[j]->GetId()];
 #else   // MS2_GMS2
             Unk_EquipItemData* pData = spItem->GetItemData();
             if (!gms2_HasSetItem(pData))
@@ -2959,11 +2988,15 @@ void CEquipment::FUN_1411ec480(bool bForce)
             unsigned nSets = (unsigned)pData->property.array130.GetCount();
             for (unsigned j = 0; j < nSets; j++) {
                 unsigned nSetId = pData->property.array130[j];
-                std::vector<__int64>& uids = setPieces[nSetId];
+                std::vector<__int64 /*GMS2 unsigned __int64*/>& uids = setPieces[nSetId];
 #endif  // !MS2_GMS2
                 if (uids.capacity() < 0x14)
                     uids.reserve(0x14);
+#ifndef MS2_GMS2
                 uids.push_back(spItem->GetItemUid());
+#else   // MS2_GMS2
+                uids.insert(uids.end(), spItem->GetItemUid());
+#endif  // !MS2_GMS2
             }
         }
     }
@@ -2973,8 +3006,8 @@ void CEquipment::FUN_1411ec480(bool bForce)
     CString strAnimation;
     bool bShowEffect = false;
     for (unsigned i = 0; i < 3; i++) {
-        std::map<unsigned, std::vector<__int64> >& setPieces = pieces[i];
-        for (std::map<unsigned, std::vector<__int64> >::iterator it = setPieces.begin(); it != setPieces.end(); it++) {
+        std::map<unsigned, std::vector<__int64 /*GMS2 unsigned __int64*/> >& setPieces = pieces[i];
+        for (std::map<unsigned, std::vector<__int64 /*GMS2 unsigned __int64*/> >::iterator it = setPieces.begin(); it != setPieces.end(); it++) {
 #ifndef MS2_GMS2
             SetItemInfoPtr spSet = SetItemTable::GetInstance()->GetSetItemInfo(it->first);
 #else   // MS2_GMS2
@@ -3064,8 +3097,13 @@ void CEquipment::FUN_1411e5c10()
     MS2Ptr<CEquipItem> spCap = FUN_1411e1860(6, 6, 0);
     if (spCap == 0 || spCap->FUN_1411dc0d0() == 0)
         return;
+#ifndef MS2_GMS2
     Unk_EquipItemData* pCapData = spCap->GetItemData();
     if (pCapData == NULL)
+#else   // MS2_GMS2
+    MS2Ptr<Unk_EquipItemData> pCapData(spCap->GetItemData());
+    if (pCapData == 0)
+#endif  // !MS2_GMS2
         return;
     ATL::CAtlArray<MS2Ptr<CEquipModel> > capModels;
     spCap->GetModels(capModels);
@@ -3077,15 +3115,24 @@ void CEquipment::FUN_1411e5c10()
     MS2Ptr<CEquipItem> spHair = FUN_1411e1860(1, 6, 0);
     if (spHair == 0 || spHair->FUN_1411dc0d0() == 0)
         return;
+#ifndef MS2_GMS2
     Unk_EquipItemData* pHairData = spHair->GetItemData();
     if (pHairData == NULL)
+#else   // MS2_GMS2
+    MS2Ptr<Unk_EquipItemData> pHairData(spHair->GetItemData());
+    if (pHairData == 0)
+#endif  // !MS2_GMS2
         return;
     ATL::CAtlArray<MS2Ptr<CEquipModel> > hairModels;
     spHair->GetModels(hairModels);
     if (hairModels.IsEmpty())
         return;
     float fScale = static_cast<ModelPart*>(FUN_141200ab0(hairModels[0].operator->()))->capscale;
+#ifndef MS2_GMS2
     if (!pCapData->FUN_14053ec70()->IsCapAttach()) {
+#else   // MS2_GMS2
+    if (pCapData->customize.attach == 0) {
+#endif  // !MS2_GMS2
         FUN_1411ef2e0(capModels[0].get(), pRecord->m_kCapPos[0], pRecord->m_kCapRot[0]);
         for (size_t i = 0; i < capModels.GetCount(); i++) {
             capModels[i]->vfunc_22(fScale);
@@ -3104,7 +3151,7 @@ void CEquipment::FUN_1411e5c10()
             if (pCapTransform != NULL) {
                 NiPoint3& kCapRot = pCapTransform->rotation;
 #else   // MS2_GMS2
-            if (!pHairData->FUN_14053ec70()->capTransforms.IsEmpty()) {
+            if (!pHairData->customize.capTransforms.IsEmpty()) {
 #endif  // !MS2_GMS2
                 NiTransform kTransform;
                 kTransform.MakeIdentity();
@@ -3113,8 +3160,8 @@ void CEquipment::FUN_1411e5c10()
                 kTransform.m_Rotate.FromEulerAnglesXYZ(kCapRot.x, kCapRot.y, kCapRot.z);
                 kTransform.m_Translate = pHairData->FUN_14053ec70()->handle->position;
 #else   // MS2_GMS2
-                kTransform.m_Rotate = pHairData->FUN_14053ec70()->capTransforms[0].m_Rotate;
-                kTransform.m_Translate = pHairData->FUN_14053ec70()->capTransforms[0].m_Translate;
+                kTransform.m_Rotate = reinterpret_cast<const NiTransform&>(pHairData->customize.capTransforms[0]).m_Rotate;
+                kTransform.m_Translate = reinterpret_cast<const NiTransform&>(pHairData->customize.capTransforms[0]).m_Translate;
 #endif  // !MS2_GMS2
                 if (pRecord->m_kCapRot[0] != DAT_143b01a60) {
                     NiPoint3 kRot = pRecord->m_kCapRot[0];
@@ -3138,7 +3185,11 @@ void CEquipment::FUN_1411e5c10()
             }
         }
         for (size_t i = 0; i < capModels.GetCount(); i++) {
+#ifndef MS2_GMS2
             if (pCapData->FUN_14053ec70()->IsCapAttach()) {
+#else   // MS2_GMS2
+            if (pCapData->customize.attach == 1) {
+#endif  // !MS2_GMS2
                 int nResult = 0;
                 std::set<NiAVObjectPtr>* pRoots = GetRoots(capModels[i].operator->());
                 const std::set<NiAVObjectPtr>& rRoots = *pRoots;
@@ -3148,7 +3199,12 @@ void CEquipment::FUN_1411e5c10()
                     if (spRoot == NULL)
                         continue;
                     NiTransform kWorld = spRoot->GetWorldTransform();
+#ifndef MS2_GMS2
                     NiPoint3 kDir = kWorld.m_Rotate * -DAT_143a08cf8;
+#else   // MS2_GMS2
+                    NiPoint3 kDown = -DAT_143a08cf8;
+                    NiPoint3 kDir = kWorld.m_Rotate * kDown;
+#endif  // !MS2_GMS2
                     NiPoint3 kOrigin = kWorld.m_Translate - kDir * 400.0f;
                     NiPick kPick(0, 8);
                     if (FUN_141424d00(spHair, &kOrigin, &kDir, &kPick, &nResult) != 0) {
@@ -3181,10 +3237,8 @@ void CEquipment::FUN_1411e5c10()
                             kTransform.m_Translate = pCapTransform->position;
                         }
 #else   // MS2_GMS2
-                        if (!pHairData->FUN_14053ec70()->capTransforms.IsEmpty()) {
-                            kTransform.m_Rotate = pHairData->FUN_14053ec70()->capTransforms[0].m_Rotate;
-                            kTransform.m_Translate = pHairData->FUN_14053ec70()->capTransforms[0].m_Translate;
-                        }
+                        kTransform.m_Rotate = reinterpret_cast<const NiTransform&>(pHairData->customize.capTransforms[0]).m_Rotate;
+                        kTransform.m_Translate = reinterpret_cast<const NiTransform&>(pHairData->customize.capTransforms[0]).m_Translate;
 #endif  // !MS2_GMS2
                         spRoot->SetLocalTransform(kTransform);
                         spRoot->UpdateWorldData();
@@ -3214,13 +3268,13 @@ int IsTwoHandItemId(int nItemId);
 // @0x1411e76c0
 void CEquipment::FUN_1411e76c0(double fTime)
 {
-    int bStats = 0;
-    int bGems = 0;
-    int bExpired = 0;
 
 #ifdef MS2_GMS2
     m_gms00 = 1;
 #endif  // MS2_GMS2
+    int bStats = 0;
+    int bGems = 0;
+    int bExpired = 0;
     int bPvp = CFieldData::FUN_1403744a0(WorldService::GetInstance()->GetFieldId());
     if (m_50 != 0) {
         m_skillStats.RemoveAll();
@@ -3243,8 +3297,9 @@ void CEquipment::FUN_1411e76c0(double fTime)
             spItem->Update(fTime);
 
 #ifdef MS2_GMS2
-            if (spItem->GetItem()->GetData()->model.friendly != 1)
-                m_gms00 = spItem->GetItem()->GetData()->model.friendly;
+            int nFriendly = spItem->GetItem()->GetData()->model.friendly;
+            if (nFriendly != 1)
+                m_gms00 = nFriendly;
 #endif  // MS2_GMS2
 #ifndef MS2_GMS2
             MS2Ptr<CItem> spCItem = spItem->GetItem();
@@ -3357,9 +3412,11 @@ void CEquipment::FUN_1411e76c0(double fTime)
                             if (bPvp) {
                                 MS2Ptr<StatOption> spSum(new StatOption);
                                 if (spCItem->GetStatus()->AddStatValues(spSum, k)) {
-                                    MS2Ptr<StatOption> spEnchant = spCItem->GetStatus()->GetEnchant()->GetOption(k);
-                                    if (spEnchant.get() != 0)
-                                        spSum->Accumulate(spEnchant);
+                                    {
+                                        MS2Ptr<StatOption> spEnchant = spCItem->GetStatus()->GetEnchant()->GetOption(k);
+                                        if (spEnchant.get() != 0)
+                                            spSum->Accumulate(spEnchant);
+                                    }
                                     m_statValues[k] += spSum->GetValue();
                                     m_options.m_statRate[k] += spSum->GetRate();
                                 }
@@ -3416,7 +3473,8 @@ void CEquipment::FUN_1411e76c0(double fTime)
                 __int64 nBase = (__int64)((double)spBase->m_nValue * fRate + 0.000001);
                 m_statValues[eType] += floor((double)nBase) * (double)(spPetItem->GetPetLevel() - 1);
                 float fBase = (float)(fRate * spBase->m_fRate + 0.000001);
-                m_options.m_statRate[eType] += (float)(spPetItem->GetPetLevel() - 1) * floorf(fBase);
+                fBase = floorf(fBase);
+                m_options.m_statRate[eType] += fBase * (float)(spPetItem->GetPetLevel() - 1);
             }
         }
         for (unsigned k = 0; k < 0xb4; k++) {
@@ -3425,10 +3483,12 @@ void CEquipment::FUN_1411e76c0(double fTime)
             m_options.m_sa[1][eType] += spPetItem->GetStatus()->GetSpecialRate(eType, 3, 9);
             MS2Ptr<SpecialOption> spBase(new SpecialOption);
             if (spPetItem->GetStatus()->GetSpecialValue(spBase, eType, 0, 0, 1)) {
-                float fBase = (float)(fRate * spBase->GetRate() + 0.000001);
-                m_options.m_sa[1][eType] += (float)(spPetItem->GetPetLevel() - 1) * floorf(fBase);
-                float fValue = (float)(spBase->GetValue() * fRate + 0.000001);
-                m_options.m_sa[0][eType] += (float)(spPetItem->GetPetLevel() - 1) * floorf(fValue);
+                float fBase = FUN_1411f0e30(spBase->GetRate(), fRate);
+                fBase = floorf(fBase);
+                m_options.m_sa[1][eType] += fBase * (float)(spPetItem->GetPetLevel() - 1);
+                float fValue = AddEpsilon(spBase->GetValue() * fRate);
+                fValue = floorf(fValue);
+                m_options.m_sa[0][eType] += fValue * (float)(spPetItem->GetPetLevel() - 1);
             }
         }
 #endif  // !MS2_GMS2

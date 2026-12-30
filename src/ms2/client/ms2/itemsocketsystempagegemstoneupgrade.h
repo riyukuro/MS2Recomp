@@ -74,6 +74,10 @@ public:
     MS2Ptr<TGemStoneInEquip> FUN_140f7a380(__int64);
     void OnGameEventChanged(NotifyObject*);
 
+#ifdef MS2_GMS2
+    void ReleaseRoot();                                         // 0x140876870 not called in the image
+#endif  // MS2_GMS2
+
     CString m_gemsName;                                         // +0x38
     CString m_selectedName;                                     // +0x40
     CString m_nextName;                                         // +0x48

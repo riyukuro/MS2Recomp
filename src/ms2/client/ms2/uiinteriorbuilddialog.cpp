@@ -76,6 +76,10 @@ CStringW BlockFormat(int nId);                                          // strin
 template <class A> CStringW FormatStringId(int nId, const A& a);             // string table text with one argument
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140177de0 (CAtlArray<int>)
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/xmlattr.h"
+#endif  // MS2_GMS2
+
 CStringW FUN_14028dee0(int nId, const fmt::ArgList& args);              // string table text, formatted
 FMT_VARIADIC_W(CStringW, FUN_14028dee0, int)
 
@@ -237,7 +241,7 @@ void UIInteriorBuildDialog::OnUseItem()
     unsigned char nWidth = ((unsigned char)((class CubeMapInformationService*)(((class Unk_IbHome*)Unk_AkoHouseSvc::GetInstance())))->FUN_1410c3470());
     unsigned char nLength = ((unsigned char)((class CubeMapInformationService*)(((class Unk_IbHome*)Unk_AkoHouseSvc::GetInstance())))->FUN_1410c34b0());
     ATL::CAtlArray<int> aSize;
-    XmlSplit(spPackage->m_strIndoorSizeType, aSize, "x");
+    XmlSplit /*GMS2 XmlSplitImpl*/(spPackage->m_strIndoorSizeType, aSize, "x");
     if (((ATL::CAtlArray<int, ATL::CElementTraits<int>>*)&static_cast<class ATL::CAtlArray<int, class ATL::CElementTraits<int>>&>(aSize))->GetCount() < 3)
     {
         FUN_140d73bc0(0xb9d, 1, static_cast<IMessageListener*>(this), CStringW(L"indoorSizeDifferent"));

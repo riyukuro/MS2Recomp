@@ -44,8 +44,13 @@ public:
     int HasNpc(int nNpcId);                                // 0x140c9ae80
     int HasInteractObject(unsigned nObjectId);             // 0x140c9aef0
     bool CanShowBeam();                                   // the beam may be shown
+#ifndef MS2_GMS2
     Vector3 FUN_140c9b0a0(const Vector3& pos);   // the beam's end point towards pos
     CStringW GetDistanceText(const Vector3& pos);     // the distance text to pos
+#else   // MS2_GMS2
+    Vector3 FUN_140c9b0a0(Vector3 pos);   // the beam's end point towards pos
+    CStringW GetDistanceText(Vector3 pos);     // the distance text to pos
+#endif  // !MS2_GMS2
 
 private:
     MS2_LAYOUT_FRIEND;

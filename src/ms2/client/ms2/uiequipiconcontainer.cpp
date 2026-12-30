@@ -129,7 +129,9 @@ MS2Ptr<ASEquipIcon> UIEquipIconContainer::EquipItem(const CStringA& nSlot, MS2Pt
                 MS2Ptr<CItem> pOne = mapItems.GetValueAt(pos);
                 if (pOne == 0)
                     continue;
-                if (((CItem*)pOne)->GetItemId() == pOther->GetItemId())
+                ASEquipIcon* pOtherIcon = pOther.get();
+                int nItem = pOne->GetItemId();
+                if (nItem == pOtherIcon->GetItemId())
                     bRemove = false;
             }
             if (bRemove)

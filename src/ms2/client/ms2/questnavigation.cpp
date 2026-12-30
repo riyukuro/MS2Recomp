@@ -411,7 +411,7 @@ int CQuestNavigationMap::InitTraceTable()
 #else   // MS2_GMS2
                             Unk_QnLog(GetLogString(), 2, 0x13,
                                       L"QuestNavigationMap InitTraceTable Zero Count NpcID:{0} QuestID:{1}",
-                                      spCond->m_code.m_ids[i], static_cast<unsigned>(FUN_14074b030(spQuest.operator->())));
+                                      spCond->m_code.m_ids[i], reinterpret_cast<const unsigned&>(spQuest->m_id));
 #endif  // !MS2_GMS2
                         }
                     }
@@ -434,7 +434,7 @@ int CQuestNavigationMap::InitTraceTable()
 #else   // MS2_GMS2
                             Unk_QnLog(GetLogString(), 2, 0x13,
                                       L"QuestNavigationMap InitTraceTable Zero Count Interact ObjectID:{0} QuestID:{1}",
-                                      spCond->m_code.m_ids[i], static_cast<unsigned>(FUN_14074b030(spQuest.operator->())));
+                                      spCond->m_code.m_ids[i], reinterpret_cast<const unsigned&>(spQuest->m_id));
 #endif  // !MS2_GMS2
                         }
                     }
@@ -508,13 +508,15 @@ int CQuestNavigationMap::ClassifyCondition(int nType)
 template class MS2Ptr<CQuest>;   // the usual release stays a function of its own
 struct Unk_QnQuest : CQuest {};
 template <> __forceinline MS2Ptr<Unk_QnQuest>::~MS2Ptr() { Release(); }
-struct Unk_QnQuestManager   // the virtual functions of CQuestManagerCommon up to the quest search
+struct Unk_QnQuestManagerHead { virtual void vfunc_0() = 0; void* m_8; };
+struct Unk_QnQuestManagerCommon   // the virtual functions of CQuestManagerCommon up to the quest search
 {
     virtual int vfunc_o10_0(int, int) = 0;
     virtual int vfunc_o10_1(int) = 0;
     virtual int vfunc_o10_2(int) = 0;
     virtual MS2Ptr<Unk_QnQuest> vfunc_o10_3(int) = 0;
 };
+struct Unk_QnQuestManager : Unk_QnQuestManagerHead, Unk_QnQuestManagerCommon {};
 #endif  // MS2_GMS2
 // @0x140c92730
 MS2Ptr<QuestNavigation::TraceContext> CQuestNavigationMap::TraceQuest(int nQuestId)
@@ -594,39 +596,9 @@ MS2Ptr<QuestNavigation::TraceContext> CQuestNavigationMap::TraceQuest(int nQuest
         }
     }
     int nNearest = NearestMap(maps);
-#ifndef MS2_GMS2
     MS2Ptr<QuestNavigation::TraceContext> spResult(0);
     contexts.Lookup(nNearest, spResult);
     return spResult;
-#else   // MS2_GMS2
-    // Not exact: one register of the lookup differs.
-    struct Hold
-    {
-        QuestNavigation::TraceContext* p;
-        __forceinline Hold() { p = 0; }
-        __forceinline void Set(const MS2Ptr<QuestNavigation::TraceContext>& o)
-        {
-            if (o.get())
-                CPtred::AddRefPtred((CPtred*)o.get());
-            p = o.get();
-        }
-        __forceinline ~Hold()
-        {
-            if (p)
-            {
-                if (CPtred::ReleasePtred((CPtred*)p) == 0)
-                {
-                    CPtred::AddRefPtred((CPtred*)p);
-                    CPtred::DeletePtred((CPtred*)p);
-                }
-            }
-        }
-    };
-    Hold result;
-    if (const ATL::CAtlMap<unsigned, MS2Ptr<QuestNavigation::TraceContext> >::CPair* pPair = contexts.Lookup(nNearest))
-        result.Set(pPair->m_value);
-    return result.p;
-#endif  // !MS2_GMS2
 }
 
 // @0x140c92fc0

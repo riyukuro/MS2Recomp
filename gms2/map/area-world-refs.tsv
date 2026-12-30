@@ -1,0 +1,22 @@
+#symbol	gms_va
+?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV12@QEBD@Z	140160e10
+??1?$CAtlArray@V?$MS2Ptr@VTriggerActionCli@@@@V?$CElementTraits@V?$MS2Ptr@VTriggerActionCli@@@@@ATL@@@ATL@@QEAA@XZ	1401d4ce0
+??$AssignCalled@VCSkillRecord@@VUnk_PCBaseComp_b18@@@@YAAEAV?$MS2Ptr@VCSkillRecord@@@@AEAV0@AEBV?$MS2Ptr@VUnk_PCBaseComp_b18@@@@@Z	1401c9b30
+??$AssignCalled@VCSkillRecord@@V1@@@YAAEAV?$MS2Ptr@VCSkillRecord@@@@AEAV0@AEBV0@@Z	1401c9b30
+??1?$_Tree@V?$_Tmap_traits@HHU?$less@H@std@@V?$CustomAllocator@U?$pair@$$CBHH@std@@@efd@@$0A@@std@@@std@@QEAA@XZ	140566cd0
+?SetCount@?$CAtlArray@V?$MS2Ptr@VASButton@@@@V?$CElementTraits@V?$MS2Ptr@VASButton@@@@@ATL@@@ATL@@QEAA_N_KH@Z	1402e5010
+??1?$CAtlMap@IV?$MS2Ptr@VCItemData@@@@V?$CElementTraits@I@ATL@@V?$CElementTraits@V?$MS2Ptr@VCItemData@@@@@3@@ATL@@QEAA@XZ	1401c9770
+??$AssignCalled@VCItem@@@@YAAEAV?$MS2Ptr@VCItem@@@@AEAV0@AEBV0@@Z	1401c9b30
+?allocate@?$allocator@V?$MS2Ptr@VCIngredientInfo@@@@@std@@QEAAPEAV?$MS2Ptr@VCIngredientInfo@@@@_K@Z	1401df010
+?FindCheckoutDialog@@YAPEAVUICheckoutDialog@NexonArena@@H@Z	1406a4a10
+??1?$HashSetBase@U?$StringLH_HashNode@KUNoCaseHashFunctor@String@Scaleform@@@Scaleform@@UNodeHashF@12@UNodeAltHashF@12@U?$AllocatorLH@K$01@2@V?$HashsetCachedNodeEntry@U?$StringLH_HashNode@KUNoCaseHashFunctor@String@Scaleform@@@Scaleform@@UNodeHashF@12@@2@@Scaleform@@QEAA@XZ	1414e0070
+?Clear@?$HashSetBase@U?$StringLH_HashNode@KUNoCaseHashFunctor@String@Scaleform@@@Scaleform@@UNodeHashF@12@UNodeAltHashF@12@U?$AllocatorLH@K$01@2@V?$HashsetCachedNodeEntry@U?$StringLH_HashNode@KUNoCaseHashFunctor@String@Scaleform@@@Scaleform@@UNodeHashF@12@@2@@Scaleform@@QEAAXXZ	1414e0070
+?UpdateUIElement@Ime01UIElementSink@IME@GFx@Scaleform@@UEAA_KI@Z	14134d780
+?FUN_1423d9490@IME@GFx@Scaleform@@YA_KPEAXUIme01ItemPtr@123@_K@Z	14134c080
+?RemoveAll@?$CAtlMap@UUnk_ScreenKey@@MVUnk_ScreenKeyTraits@@V?$CElementTraits@M@ATL@@@ATL@@QEAAXXZ	1409db7b0	fix
+??$_Emplace_reallocate@AEBV?$MS2Ptr@VMS2ActorUpdater@@@@@?$vector@V?$MS2Ptr@VMS2ActorUpdater@@@@V?$allocator@V?$MS2Ptr@VMS2ActorUpdater@@@@@std@@@std@@QEAAPEAV?$MS2Ptr@VMS2ActorUpdater@@@@QEAV2@AEBV2@@Z	1401dc0a0	fix
+??1?$_Tree@V?$_Tset_traits@PEAVIWorldServiceCallback@@U?$less@PEAVIWorldServiceCallback@@@std@@V?$allocator@PEAVIWorldServiceCallback@@@3@$0A@@std@@@std@@QEAA@XZ	14027bd70	fix
+??$_Buynode@AEAU?$pair@$$CB_KV?$MS2Ptr@VUIDebugTooltip@@@@@std@@@?$_Tree_comp_alloc@V?$_Tmap_traits@_KV?$MS2Ptr@VUIDebugTooltip@@@@U?$less@_K@std@@V?$allocator@U?$pair@$$CB_KV?$MS2Ptr@VUIDebugTooltip@@@@@std@@@3@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CB_KV?$MS2Ptr@VUIDebugTooltip@@@@@std@@PEAX@1@AEAU?$pair@$$CB_KV?$MS2Ptr@VUIDebugTooltip@@@@@1@@Z	1404507b0	fix
+??$_Insert_at@AEAU?$pair@$$CBHV?$set@VEntityID@egf@@U?$less@VEntityID@egf@@@std@@V?$allocator@VEntityID@egf@@@4@@std@@@std@@PEAU?$_Tree_node@U?$pair@$$CBHV?$set@VEntityID@egf@@U?$less@VEntityID@egf@@@std@@V?$allocator@VEntityID@egf@@@4@@std@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@HV?$set@VEntityID@egf@@U?$less@VEntityID@egf@@@std@@V?$allocator@VEntityID@egf@@@4@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$set@VEntityID@egf@@U?$less@VEntityID@egf@@@std@@V?$allocator@VEntityID@egf@@@4@@std@@@std@@@2@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBHV?$set@VEntityID@egf@@U?$less@VEntityID@egf@@@std@@V?$allocator@VEntityID@egf@@@4@@std@@@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBHV?$set@VEntityID@egf@@U?$less@VEntityID@egf@@@std@@V?$allocator@VEntityID@egf@@@4@@std@@@std@@PEAX@1@AEAU?$pair@$$CBHV?$set@VEntityID@egf@@U?$less@VEntityID@egf@@@std@@V?$allocator@VEntityID@egf@@@4@@std@@@1@1@Z	1402f4060	fix
+??1?$map@VEntityID@egf@@VVisibleObjectRecord@WsReal@@U?$less@VEntityID@egf@@@std@@V?$allocator@U?$pair@$$CBVEntityID@egf@@VVisibleObjectRecord@WsReal@@@std@@@6@@std@@QEAA@XZ	140eec0b0	fix
+??1?$set@PEAVIWorldServiceCallback@@U?$less@PEAVIWorldServiceCallback@@@std@@V?$allocator@PEAVIWorldServiceCallback@@@3@@std@@QEAA@XZ	14027bd70	fix

@@ -20,6 +20,7 @@
 class Unk_PvpTimer
 {
 public:
+#ifndef MS2_GMS2
     Unk_PvpTimer(int nId, float fA, float fB, float fC, int nE)         // 0x141281090
     {
         m_0 = 0;
@@ -37,6 +38,7 @@ public:
         reinterpret_cast<ATL::CAtlMap<unsigned __int64, int>&>(*this).SetOptimalLoad(fA, fB, fC, false);
     }
     ~Unk_PvpTimer() noexcept(false) { try { reinterpret_cast<ATL::CAtlMap<unsigned __int64, int>&>(*this).RemoveAll(); } catch (...) {} }         // 0x1412814e0
+#endif  // !MS2_GMS2
 
     // 0x1412818f0 = the real CAtlMap<unsigned __int64, int>::SetOptimalLoad (the ctor calls it through the map view)
     // (was) FUN_14101af70 = CAtlMap<unsigned __int64, int>::UpdateRehashThresholds (private)
@@ -48,6 +50,7 @@ public:
     void OnMessage(int nMessage, CInPacket& packet);                // OnMessage
 
     MS2_LAYOUT_FRIEND;
+#ifndef MS2_GMS2
     unsigned __int64 m_0;
     unsigned __int64 m_8;
     int m_nId;                                                          // +0x10
@@ -60,6 +63,9 @@ public:
     int m_nE;                                                           // +0x34
     void* m_38;
     void* m_40;
+#else   // MS2_GMS2
+    ATL::CAtlMap<unsigned __int64, int> m_ranks;                        // the rank of a character
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(Unk_PvpTimer, 0x48);
 
@@ -87,7 +93,9 @@ MS2_CHECK_SIZE(Unk_PvpEntryItem, 0x28);
 class Unk_PvpTimerBlock
 {
 public:
+#ifndef MS2_GMS2
     Unk_PvpTimerBlock() : m_timer(0x11, 0.75f, 0.25f, 2.25f, 10) {}     // 0x1412813f0
+#endif  // !MS2_GMS2
     ~Unk_PvpTimerBlock();                                               // 0x141281610
 
     MS2_LAYOUT_FRIEND;
@@ -100,7 +108,11 @@ MS2_CHECK_SIZE(Unk_PvpTimerBlock, 0x60);
 class Unk_PvpEntryTable
 {
 public:
+#ifndef MS2_GMS2
     Unk_PvpEntryTable() { Clear(); }                            // 0x141281490
+#else   // MS2_GMS2
+    __declspec(noinline) Unk_PvpEntryTable() { Clear(); }
+#endif  // !MS2_GMS2
     ~Unk_PvpEntryTable() {}                                             // 0x141281670
 
     void Clear();                                               // clear

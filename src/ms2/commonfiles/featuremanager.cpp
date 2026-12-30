@@ -919,8 +919,8 @@ bool CFeatureManager::IsFeatureEnabled(int nFeature)
 }
 
 #ifdef MS2_GMS2
-// The test of IsFeatureEnabled without CheckInit, expanded in its callers
-static __forceinline bool IsFeatureOn(const ATL::CAtlMap<Unk_FeatureId, bool>& mapOn, int nFeature)
+// The test of IsFeatureEnabled without CheckInit, expanded in its callers (the id by reference: the image tests the bins again for each id)
+static __forceinline bool IsFeatureOn(const ATL::CAtlMap<Unk_FeatureId, bool>& mapOn, const int& nFeature)
 {
     if (nFeature == 0)
         return false;
@@ -944,9 +944,16 @@ bool CFeatureManager::FUN_14036d650()
 // @0x14036d690
 bool CFeatureManager::IsRedMeratFeatureEnabled(int nFeature)
 {
+#ifndef MS2_GMS2
     if (!FUN_14036d650())
         return false;
     return GetInstance()->IsFeatureEnabled(nFeature);
+#else   // MS2_GMS2
+    CFeatureManager* pManager = s_instance;
+    if (!IsFeatureOn(pManager->m_idOn, 0x50))
+        return false;
+    return IsFeatureOn(pManager->m_idOn, nFeature);
+#endif  // !MS2_GMS2
 }
 
 // @0x14036d6d0
@@ -1018,11 +1025,17 @@ int CFeatureManager::GetFeatureIdByName(const CStringW& strName)
 
 #ifdef MS2_GMS2
 // The user command "EnableFeature". Both switch maps are written; the levels of the feature table stay as they are.
-// @gms 0x14029a520 ?SetFeatureEnabled@CFeatureManager@@QEAA_NV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@_N@Z
-bool CFeatureManager::SetFeatureEnabled(CStringW strName, bool bOn)
+static inline Unk_FeatureId Unk_FindFeatureId(const CStringW& strName)
 {
     Unk_FeatureId nId = (Unk_FeatureId)0;
     CFeatureTable::GetInstance()->m_map.Lookup(strName, nId);
+    return nId;
+}
+
+// @gms 0x14029a520 ?SetFeatureEnabled@CFeatureManager@@QEAA_NV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@_N@Z
+bool CFeatureManager::SetFeatureEnabled(CStringW strName, bool bOn)
+{
+    Unk_FeatureId nId = Unk_FindFeatureId(strName);
     if (nId == 0)
         return false;
     m_idOn.SetAt(nId, bOn);
@@ -1101,6 +1114,7 @@ unsigned short CFeatureManager::FUN_14036dc60()
 // @0x14036dc80
 unsigned short CFeatureManager::GetLevelCapClamped()
 {
+#ifndef MS2_GMS2
     if (IsFeatureEnabled(0x2c))
         return std::min<unsigned short>(s_nBaseLevelCap, s_nLevelCap99);
     else if (IsFeatureEnabled(0x2b))
@@ -1116,6 +1130,23 @@ unsigned short CFeatureManager::GetLevelCapClamped()
     else if (IsFeatureEnabled(0x26))
         return std::min<unsigned short>(s_nBaseLevelCap, s_nLevelCap55);
     return 0x32;
+#else   // MS2_GMS2
+    if (IsFeatureOn(m_idOn, 0x39))
+        return std::min<unsigned short>(s_nBaseLevelCap, s_nLevelCap99);
+    if (IsFeatureOn(m_idOn, 0x38))
+        return std::min<unsigned short>(s_nBaseLevelCap, s_nLevelCap90);
+    if (IsFeatureOn(m_idOn, 0x37))
+        return std::min<unsigned short>(s_nBaseLevelCap, s_nLevelCap80);
+    if (IsFeatureOn(m_idOn, 0x36))
+        return std::min<unsigned short>(s_nBaseLevelCap, s_nLevelCap70);
+    if (IsFeatureOn(m_idOn, 0x35))
+        return std::min<unsigned short>(s_nBaseLevelCap, s_nLevelCap65);
+    if (IsFeatureOn(m_idOn, 0x34))
+        return std::min<unsigned short>(s_nBaseLevelCap, s_nLevelCap60);
+    if (IsFeatureOn(m_idOn, 0x33))
+        return std::min<unsigned short>(s_nBaseLevelCap, s_nLevelCap55);
+    return 0x32;
+#endif  // !MS2_GMS2
 }
 
 // @0x14036de00

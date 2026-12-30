@@ -26,7 +26,11 @@
 int FUN_140718200(const CStringW& value);           // _wtoi (packetlogger.cpp)
 
 // @0x140159740
+#ifndef MS2_GMS2
 CPtred::CPtred() : m_nRef(0), m_pad_10(0) {}
+#else   // MS2_GMS2
+CPtred::CPtred() { memset(this, 0, sizeof(CPtred)); }   // the same form as the inline one of cptred.h
+#endif  // !MS2_GMS2
 // @0x140159840
 CPtred::~CPtred() {}
 

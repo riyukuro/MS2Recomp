@@ -63,6 +63,8 @@ public:
     struct Entry
     {
         Entry() : m_nKind(0), m_nId(0), m_nValue(0), m_nCount(0), m_nGender(2) {}
+        Entry(int nKind, unsigned nId, int nValue, int nCount, int nGender)
+            : m_nKind(nKind), m_nId(nId), m_nValue(nValue), m_nCount(nCount), m_nGender(nGender) {}
         int m_nKind;                    // +0x00 "type1", "type2"
         unsigned m_nId;                 // +0x04 "id1", "id2"
         int m_nValue;                   // +0x08 "value1", "value2": item rank or effect level

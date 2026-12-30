@@ -191,7 +191,7 @@ template <> inline MS2Ptr<ASMovieClip> UISwfEntity::GetChild<ASMovieClip>(const 
 {
     if (m_30 == 0)
         return 0;
-    return m_30->FUN_1409b4560(strName);
+    return m_30->FUN_140acce30<ASMovieClip>(strName);
 }
 #endif
 #ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASTextField
@@ -200,7 +200,7 @@ template <> inline MS2Ptr<ASTextField> UISwfEntity::GetChild<ASTextField>(const 
 {
     if (m_30 == 0)
         return 0;
-    return m_30->FUN_1409b4620(strName);
+    return m_30->FUN_140acce30<ASTextField>(strName);
 }
 #endif
 #ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASScrollingList
@@ -245,7 +245,7 @@ template <> inline MS2Ptr<ASDropdownMenu> UISwfEntity::GetChild<ASDropdownMenu>(
 {
     if (m_30 == 0)
         return 0;
-    return m_30->GetDropdownMenu(strName);
+    return m_30->FUN_140acce30<ASDropdownMenu>(strName);
 }
 #endif
 #ifndef MS2_GMS2_SKIP_UISwfEntity__GetChild_ASTileList

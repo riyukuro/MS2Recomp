@@ -69,7 +69,11 @@ int Unk_IntTriple::Get(int nIndex)
 // @0x140267dc0
 void Unk_IntTriple::WriteArray(Unk_IntArr* pArr)
 {
+#ifndef MS2_GMS2
     FUN_1402237c0((struct Unk_LevelArray*)(pArr));
+#else   // MS2_GMS2
+    reinterpret_cast<ATL::CAtlArray<int>*>(pArr)->RemoveAll();
+#endif  // !MS2_GMS2
     reinterpret_cast<ATL::CAtlArray<int>*>(pArr)->SetCount(3, -1);
     for (int i = 0; i < 3; ++i) {
         (*reinterpret_cast<ATL::CAtlArray<int>*>(pArr))[i] = m_v[i];

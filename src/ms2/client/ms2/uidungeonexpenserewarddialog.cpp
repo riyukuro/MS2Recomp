@@ -14,6 +14,11 @@
 #include "hook/ms2hook.h"
 #include "ms2/commonfiles/dungeonroom.h"
 #include "ms2/placeholder/asbutton.h"  // C3: ASButton::FUN_1422ce240
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/coutpacket.h"
+void FUN_140710590(COutPacket& packet);     // send
+#endif  // MS2_GMS2
 // C3: Unk_140acd6e0 (the button view) is ASButton itself.
 class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(const CString& strName, MS2Ptr<T>& out); };   // C3: the child binder (0x140bc6d10, uicashattenddialog.cpp)
 
@@ -121,6 +126,12 @@ void UIDungeonExpenseRewardDialog::FUN_140f3ae40(int nRoomId, int nUnused)
 // @0x140f3aee0
 void UIDungeonExpenseRewardDialog::OnAccept(const Scaleform::GFx::FunctionHandler::Params& params)
 {
+
+#ifdef MS2_GMS2
+    COutPacket packet(static_cast<int>(SendOp::RoomDungeon), 0);
+    packet.WriteUInt8(9);       // the paid reward is taken
+    FUN_140710590(packet);
+#endif  // MS2_GMS2
     vfunc_68();
 }
 

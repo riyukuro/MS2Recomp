@@ -59,7 +59,6 @@ __int64 FUN_14088dcc0()
 }
 
 // @0x14088dcf0
-#ifndef MS2_GMS2
 int GetUgcKind(MS2Ptr<CItemData> spItemData)
 {
     if (spItemData->FUN_14053cbc0())
@@ -72,9 +71,11 @@ int GetUgcKind(MS2Ptr<CItemData> spItemData)
         return 9;
     return 0;
 }
-#else   // MS2_GMS2
+
+#ifdef MS2_GMS2
 // @gms 0x1404a9e00 ?GetUgcKind@@YAHH@Z
-// The global client asks by item id; the kinds are the same.
+// The global client asks by item id; the kinds are the same. The form above is an overload nobody calls there: the linker
+// drops it, but it is in the file, and as another user of the pointer's destructor it keeps that one a call in FUN_14088de00.
 int IsEquipItemId(int nItemId);
 int IsInstallItemId(int nItemId);
 int IsRideItemId(int nItemId);
@@ -92,7 +93,7 @@ int GetUgcKind(int nItemId)
         return 9;
     return 0;
 }
-#endif  // !MS2_GMS2
+#endif  // MS2_GMS2
 
 // @0x14088de00
 int FUN_14088de00(MS2Ptr<CItemData> spItemData)

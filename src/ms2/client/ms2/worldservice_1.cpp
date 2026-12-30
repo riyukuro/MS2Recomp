@@ -107,6 +107,15 @@
 #include "ms2/client/ms2/interactobject.h"               // the CInteract*Object kinds the interact object loader makes
 #include "ms2/placeholder/cinteractwebobject.h"
 #include "ms2/commonfiles/masterytable.h"                // CMasteryTable::Find (0x14066aa00)
+
+#ifdef MS2_GMS2
+// The functions of this file read these members through the stand-in types of worldservice.h (same layout), as in the other build.
+#define m_048 (reinterpret_cast<std::set<void*>&>(m_048))
+#define m_1d8 (reinterpret_cast<std::map<unsigned __int64, Unk_WsV1d8>&>(m_1d8))
+#define m_900 (reinterpret_cast<std::map<unsigned __int64, int>&>(m_900))
+#define m_980 (reinterpret_cast<std::map<unsigned __int64, Unk_WsV980>&>(m_980))
+#define m_990 (reinterpret_cast<std::map<unsigned __int64, Unk_WsV990>&>(m_990))
+#endif  // MS2_GMS2
 // C3 #29b: the CAtlMap members the loops below walk, with worldservice_4's real types (the same mangled names as
 // worldservice_4 / unit_141bf99b8, so each call binds to its own member's COMDAT slot). m_350 / m_738 / m_780 / m_2f8
 // use Unk_Ws1M1 / M738 / M780 / M2f8 below; m_208 / m_848 use worldservice.h's own map types.
@@ -148,7 +157,7 @@ typedef ATL::CAtlMap<Unk_WsMapKey7, MS2Ptr<Unk_WsMapV7> > Unk_Ws1M7;
 typedef ATL::CAtlMap<__int64, efd::SmartPointer<Unk_WsMapV8> > Unk_Ws1M8;
 typedef ATL::CAtlMap<__int64, MS2Ptr<Unk_WsMapV9> > Unk_Ws1M9;
 typedef ATL::CAtlMap<__int64, MS2Ptr<Unk_WsMapV10> > Unk_Ws1M10;
-typedef ATL::CAtlMap<__int64, MS2Ptr<Unk_WsMapV11> > Unk_Ws1M11;
+typedef ATL::CAtlMap<__int64 /*GMS2 unsigned __int64*/, MS2Ptr<Unk_WsMapV11> > Unk_Ws1M11;
 // The CRBMap families of worldservice_tail.h (its F3-F17), whose ICF-folded members the maps below call.
 class Unk_WsTargetF7 : public CPtred {};    // F7 value (m_708)
 class Unk_WsMarker : public CPtred {};      // F9 value (m_4e0)
@@ -223,7 +232,6 @@ typedef ATL::CAtlMap<unsigned __int64, efd::SmartPointer<CSkillMagicControlGuide
 // MS2_GMS2_LIB noinline ATL::CAtlMap<int, MS2Ptr<Unk_WsEffect848> >::Rehash
 // MS2_GMS2_LIB noinline ATL::CAtlMap<int, MS2Ptr<Unk_WsEffect848> >::FreeNode
 // MS2_GMS2_LIB noinline ATL::CAtlMap<int, MS2Ptr<Unk_WsEffect848> >::RemoveAll
-// MS2_GMS2_LIB forceinline ATL::CRBTree<MS2Ptr<Unk_FcTag>, MS2Ptr<Unk_FcArea> >::RemoveAll
 // An object behind a smart pointer whose release and assignments stay calls (map load and field unload).
 class Unk_GmsHeld : public CPtred {};
 template <> __declspec(noinline) void MS2Ptr<Unk_GmsHeld>::Release()
@@ -279,8 +287,8 @@ class Unk_GmsInteract : public CPtred {};
 // MS2_GMS2_LIB forceinline ATL::CAtlMap<int, MS2Ptr<CPortal> >::RemoveKey
 // MS2_GMS2_LIB forceinline ATL::CAtlMap<int, MS2Ptr<CProxyGameObject> >::RemoveNode
 // MS2_GMS2_LIB forceinline ATL::CAtlMap<int, MS2Ptr<CProxyGameObject> >::RemoveKey
-// MS2_GMS2_LIB forceinline ATL::CAtlMap<__int64, MS2Ptr<Unk_WsMapV11> >::RemoveNode
-// MS2_GMS2_LIB forceinline ATL::CAtlMap<__int64, MS2Ptr<Unk_WsMapV11> >::RemoveAtPos
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<unsigned __int64, MS2Ptr<Unk_WsMapV11> >::RemoveNode
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<unsigned __int64, MS2Ptr<Unk_WsMapV11> >::RemoveAtPos
 // OnEntityRemoved: the removals from four trees are expanded, the one from the vibrator map is called.
 // MS2_GMS2_LIB forceinline ATL::CRBTree<CStringA, MS2Ptr<Unk_WsMarker> >::SwapNode
 // MS2_GMS2_LIB forceinline ATL::CRBTree<CStringA, MS2Ptr<Unk_WsMarker> >::RBDelete
@@ -288,6 +296,14 @@ class Unk_GmsInteract : public CPtred {};
 // MS2_GMS2_LIB forceinline ATL::CRBTree<egf::Entity*, MS2Ptr<Unk_WsMarker> >::RBDelete
 // MS2_GMS2_LIB forceinline ATL::CRBTree<egf::Entity*, MS2Ptr<Unk_WsMarker> >::RemoveAt
 // MS2_GMS2_LIB forceinline ATL::CRBMap<egf::Entity*, MS2Ptr<Unk_WsMarker> >::RemoveKey
+template <> __forceinline void MS2Ptr<CLiftableObject>::Release()
+{
+    if (m_p)
+    {
+        ReleaseImpl(0);
+        m_p = 0;
+    }
+}
 // MS2_GMS2_LIB forceinline ATL::CRBTree<CStringA, MS2Ptr<CLiftableObject> >::SwapNode
 // MS2_GMS2_LIB forceinline ATL::CRBTree<CStringA, MS2Ptr<CLiftableObject> >::RBDelete
 class Unk_WsPropEntity;   // the entity as the removal from m_6d8 sees it
@@ -299,53 +315,27 @@ class Unk_WsPropEntity;   // the entity as the removal from m_6d8 sees it
 // MS2_GMS2_LIB forceinline ATL::CRBTree<egf::Entity*, Unk_WsPropEntity*>::RemoveAt
 // MS2_GMS2_LIB forceinline ATL::CRBMap<egf::Entity*, Unk_WsPropEntity*>::Lookup/mutable
 // MS2_GMS2_LIB forceinline ATL::CRBMap<egf::Entity*, Unk_WsPropEntity*>::RemoveKey
-// MS2_GMS2_LIB noinline ATL::CAtlMap<__int64, MS2Ptr<Unk_WsMapV11> >::RemoveKey
+// MS2_GMS2_LIB noinline ATL::CAtlMap<unsigned __int64, MS2Ptr<Unk_WsMapV11> >::RemoveKey
 // MS2_GMS2_LIB noinline ATL::CRBTree<egf::Entity*, egf::Entity*>::Find
 // MS2_GMS2_LIB noinline std::list<efd::utf8string, efd::CustomAllocator<efd::utf8string> >::~list
 // the target list of a random effect grows in place
 // MS2_GMS2_LIB forceinline ATL::CAtlArray<int>::Add/1
 // The destructor of the service: the clean-up of these members is expanded in it.
 // MS2_GMS2_LIB forceinline ATL::CRBTree<int, int>::~CRBTree
-// MS2_GMS2_LIB forceinline ATL::CRBTree<CString, Unk_WsV7c8>::~CRBTree
+// MS2_GMS2_LIB noinline ATL::CRBTree<CStringA, efd::SmartPointer<CReactor> >::RemoveAll
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CString, efd::SmartPointer<CReactor> >::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_WsV708>::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned __int64, Unk_WsV6d8>::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned __int64, Unk_WsV6a8>::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<CString, Unk_WsV678>::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned __int64, Unk_WsPod8>::~CRBTree
-// MS2_GMS2_LIB forceinline ATL::CRBTree<CString, Unk_WsV5e8>::~CRBTree
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CString, efd::SmartPointer<egf::Entity> >::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<int, Unk_WsV570>::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<int, Unk_WsV540>::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<CString, Unk_WsV510>::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned __int64, Unk_WsV4e0>::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<CString, Unk_WsV4b0>::~CRBTree
 // MS2_GMS2_LIB forceinline ATL::CRBTree<Unk_WsP16, Unk_WsP16>::~CRBTree
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsVad0, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsVad0> >, false> >::_Tidy
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsVad0, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsVad0> >, false> >::~_Tree
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsVab0, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsVab0> >, false> >::_Tidy
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsVab0, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsVab0> >, false> >::~_Tree
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV990, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV990> >, false> >::clear
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV990, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV990> >, false> >::erase/2
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV990, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV990> >, false> >::_Tidy
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV990, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV990> >, false> >::~_Tree
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV980, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV980> >, false> >::clear
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV980, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV980> >, false> >::erase/2
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV980, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV980> >, false> >::_Tidy
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV980, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV980> >, false> >::~_Tree
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned __int64, int, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, int> >, false> >::clear
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, int, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, int> >, false> >::erase/2
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, int, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, int> >, false> >::_Tidy
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, int, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, int> >, false> >::~_Tree
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV2e8, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV2e8> >, false> >::clear
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV2e8, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV2e8> >, false> >::erase/2
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV2e8, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV2e8> >, false> >::_Tidy
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned __int64, Unk_WsV2e8, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, Unk_WsV2e8> >, false> >::~_Tree
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<int, Unk_WsV1f8, std::less<int>, std::allocator<std::pair<const int, Unk_WsV1f8> >, false> >::clear
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<int, Unk_WsV1f8, std::less<int>, std::allocator<std::pair<const int, Unk_WsV1f8> >, false> >::erase/2
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<int, Unk_WsV1f8, std::less<int>, std::allocator<std::pair<const int, Unk_WsV1f8> >, false> >::_Tidy
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<int, Unk_WsV1f8, std::less<int>, std::allocator<std::pair<const int, Unk_WsV1f8> >, false> >::~_Tree
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<int, std::set<unsigned __int64>, std::less<int>, std::allocator<std::pair<const int, std::set<unsigned __int64>> >, false> >::erase/2
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<int, std::set<unsigned __int64>, std::less<int>, std::allocator<std::pair<const int, std::set<unsigned __int64>> >, false> >::_Tidy
-// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<int, std::set<unsigned __int64>, std::less<int>, std::allocator<std::pair<const int, std::set<unsigned __int64>> >, false> >::~_Tree
 // MS2_GMS2_LIB noinline std::vector<Unk_WsV9a0, std::allocator<Unk_WsV9a0> >::_Tidy
 inline CGlobalKeyTextCallback::CGlobalKeyTextCallback() {}
 // the node stack of the scene walk below
@@ -442,11 +432,16 @@ inline float Unk_WsPlanarDistanceA(Vector3 a, Vector3 b)
     a.z = 0.0f;
     b.z = 0.0f;
     a = (b - a);
+#ifndef MS2_GMS2
     return a.Length();
+#else   // MS2_GMS2
+    float fLength = a.Length();
+    return fLength;
+#endif  // !MS2_GMS2
 }
 // the tree step the "closest" searches call out of line
 struct Unk_NpcNode;
-struct Unk_NpcTree { Unk_NpcNode* Successor(Unk_NpcNode* p); };
+struct Unk_NpcTree { Unk_NpcNode* Successor(Unk_NpcNode* p) throw(); };
 inline void* Unk_WsNext(void* map, void* pos) { return static_cast<Unk_NpcTree*>(map)->Successor(static_cast<Unk_NpcNode*>(pos)); }
 inline void* Unk_WsQueryClass(void* p, unsigned nId)
 {
@@ -960,6 +955,31 @@ inline efd::Point3 CameraMgr::FUN_140a17e10()
         return *reinterpret_cast<const efd::Point3*>(pMode + 0x2c);
     return efd::Point3::ZERO;
 }
+struct Unk_CameraModeTurnView
+{
+    virtual void vfunc_0();
+    virtual int vfunc_1();
+    virtual void vfunc_2();
+    virtual void vfunc_3();
+    virtual void vfunc_4();
+    virtual void vfunc_5();
+    virtual void vfunc_6();
+    virtual void vfunc_7();
+    virtual void vfunc_8();
+    virtual void vfunc_9();
+    virtual void vfunc_10();
+    virtual void vfunc_11();
+    virtual void vfunc_12();
+    virtual void vfunc_13();
+    virtual void vfunc_14();
+    virtual void vfunc_15();
+    virtual void vfunc_16(float f);
+};
+inline void CameraMgr::FUN_140af9b40(float f)
+{
+    if (Unk_CameraModeTurnView* pMode = *reinterpret_cast<Unk_CameraModeTurnView**>(reinterpret_cast<char*>(this) + 0x120))
+        pMode->vfunc_16(f);
+}
 #endif  // MS2_GMS2
 class CMainSystem   // C3: member view for the former free stand-ins
 {
@@ -994,14 +1014,14 @@ public:
     struct Unk_ChaosOpt* FUN_140e09150();
 };
 // @0x141bbbe00
+#ifndef MS2_GMS2
 void WorldService::FUN_141bbbe00()
 {
     ((struct Unk_WsE09150*)((class Unk_ChaosSettings*)(void*)(((void*)TSingleton<CGameOption>::GetInstance())))->FUN_140e09150())->m_14 = true;
     ((struct Unk_WsE09150*)((class Unk_ChaosSettings*)(void*)(((void*)TSingleton<CGameOption>::GetInstance())))->FUN_140e09150())->m_15 = true;
 }
 MS2_REPLACE_METHOD(0x141BBBE00, WorldService, FUN_141bbbe00, 48, 0xB6B93DC7);
-
-#ifdef MS2_GMS2
+#else   // MS2_GMS2
 class SurvivalFieldData   // maplesurvivalui.h
 {
 public:
@@ -1013,7 +1033,16 @@ __forceinline void Unk_WsShowOptions(bool b)
     ((struct Unk_WsE09150*)((class Unk_ChaosSettings*)(void*)(((void*)TSingleton<CGameOption>::GetInstance())))->FUN_140e09150())->m_14 = b;
     ((struct Unk_WsE09150*)((class Unk_ChaosSettings*)(void*)(((void*)TSingleton<CGameOption>::GetInstance())))->FUN_140e09150())->m_15 = b;
 }
-#endif  // MS2_GMS2
+// both display options are off on a survival map played in squads
+// @gms 0x140eca3a0 ?FUN_141bbbe00@WorldService@@QEAAXXZ
+void WorldService::FUN_141bbbe00()
+{
+    if (reinterpret_cast<SurvivalFieldData*>(m_298.operator->())->IsSquadField())
+        Unk_WsShowOptions(false);
+    else
+        Unk_WsShowOptions(true);
+}
+#endif  // !MS2_GMS2
 
 void FUN_141610450(int);
 #ifndef MS2_GMS2
@@ -1309,8 +1338,13 @@ void WorldService::GetLiftableTargetBoxes(void* pOut)
 {
     for (void* pos = reinterpret_cast<Unk_Ws1F1*>(&m_540)->GetHeadPosition(); pos; reinterpret_cast<Unk_Ws1F1*>(&m_540)->GetNext(reinterpret_cast<POSITION&>(pos)))
     {
+#ifndef MS2_GMS2
         MS2Ptr<Unk_AkoLiftTarget> sp = *static_cast<MS2Ptr<Unk_AkoLiftTarget>*>(FUN_141c00680(&m_540, pos));
         static_cast<std::vector<MS2Ptr<MS2ActorUpdater> >*>(pOut)->push_back(reinterpret_cast<const MS2Ptr<MS2ActorUpdater>&>(sp));
+#else   // MS2_GMS2
+        MS2Ptr<CLiftableTargetBox> sp = *static_cast<MS2Ptr<CLiftableTargetBox>*>(FUN_141c00680(&m_540, pos));
+        static_cast<std::vector<MS2Ptr<CLiftableTargetBox> >*>(pOut)->push_back(sp);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x141BC5980, WorldService, GetLiftableTargetBoxes, 152, 0x449A17B8);
@@ -2470,9 +2504,6 @@ typedef ATL::CAtlList<Unk_WsListObjPtr> Unk_WsListInPlace;
 // MS2_GMS2_LIB forceinline ATL::CAtlList<Unk_WsListObjPtr>::AddTail/1
 // The removal of a field object calls the AddTail of the timed effects.
 // MS2_GMS2_LIB noinline ATL::CAtlList<efd::SmartPointer<GameObject> >::AddTail/1
-// The shutdown calls the clear of the callback set, its body does not go in place there.
-typedef std::_Tree<std::_Tset_traits<IWorldServiceCallback*, std::less<IWorldServiceCallback*>, std::allocator<IWorldServiceCallback*>, 0> > Unk_WsCallbackTree;
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tset_traits<IWorldServiceCallback*, std::less<IWorldServiceCallback*>, std::allocator<IWorldServiceCallback*>, 0> >::clear
 #endif  // MS2_GMS2
 
 
@@ -3480,6 +3511,11 @@ public:
     virtual void vfunc_0();
     virtual unsigned long AddRef();
     virtual unsigned long Release();
+
+#ifdef MS2_GMS2
+    void IncRefCount() { AddRef(); }
+    void DecRefCount() { Release(); }
+#endif  // MS2_GMS2
 };
 // Camera settings read from an entity: cameramode.h's Unk_CameraSetting (ctor 0x140ae7ce0), 0x28 bytes.
 #include "ms2/client/ms2/cameramode.h"
@@ -3912,15 +3948,7 @@ int WorldService::LoadMap(int mapId, int arg2, int arg3)
     ((class CubeMapInformationService*)(void*)(guard2.data()))->FUN_1410b76d0();
     ((MS2Ptr<Unk_WsPtredaa0>*)(void*)(&m_aa0))->AssignRaw((class Unk_WsPtredaa0*)(new CRandomTargetEffectController));
     ApplyFieldFog();
-#ifndef MS2_GMS2
     FUN_141bbbe00();
-#else   // MS2_GMS2
-    // GMS2: both display options are off on a survival map played in squads
-    if (reinterpret_cast<SurvivalFieldData*>(m_298.operator->())->IsSquadField())
-        Unk_WsShowOptions(false);
-    else
-        Unk_WsShowOptions(true);
-#endif  // !MS2_GMS2
     return 1;
 }
 MS2_REPLACE_METHOD(0x141BBBE40, WorldService, LoadMap, 904, 0x3AEC04B1);
@@ -4010,11 +4038,6 @@ MS2_REPLACE_METHOD(0x141BBC1D0, WorldService, FUN_141bbc1d0, 772, 0x62C357B0);
 
 struct Unk_WsA_Iter { void* p; };
 typedef std::map<egf::EntityID, efd::SmartPointer<egf::Entity> > Unk_Ws1EntMap;   // m_2e8 as the exe's find/end see it
-
-#ifdef MS2_GMS2
-// the image calls the erase of one element
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<egf::EntityID, efd::SmartPointer<egf::Entity>, std::less<egf::EntityID>, std::allocator<std::pair<const egf::EntityID, efd::SmartPointer<egf::Entity> > >, false> >::erase/const_iterator
-#endif  // MS2_GMS2
 struct Unk_WsA_IdPair { unsigned __int64 key; egf::Entity* value; };
 void FUN_141beed10(void* map, void* result, const Unk_WsA_IdPair* pr);          // m_2e8.insert
 #ifndef MS2_GMS2
@@ -5574,7 +5597,11 @@ int WorldService::FUN_141bc7aa0(int id, std::set<unsigned __int64>& out)
 {
     if (id > 0)
     {
+#ifndef MS2_GMS2
         out = m_1e8[id];
+#else   // MS2_GMS2
+        reinterpret_cast<std::set<egf::EntityID>&>(out) = m_1e8[id];   // the caller holds the ids as numbers
+#endif  // !MS2_GMS2
         return !out.empty();
     }
     return 0;
@@ -6296,7 +6323,6 @@ float GetDistance2D(NiPoint3 a, NiPoint3 b);                                    
 //
 // Finds the closest force zone around the actor and accumulates its push / lift velocity.
 // @0x141bc8420
-#ifndef MS2_GMS2
 bool WorldService::FUN_141bc8420(Unk_WsB_Actor* actor, float dt, int* lifted, Vector3* velocity)
 {
     bool changed = false;
@@ -6404,7 +6430,12 @@ bool WorldService::FUN_141bc8420(Unk_WsB_Actor* actor, float dt, int* lifted, Ve
     return changed;
 }
 MS2_REPLACE_METHOD(0x141BC8420, WorldService, FUN_141bc8420, 2511, 0xCF1BD1FE);
-#else   // MS2_GMS2
+
+#ifdef MS2_GMS2
+// INFERRED, not seen in the global client: the overload above has no caller, and no code for it was found in the image. It is kept because
+// of the code generation only: GetPushAwayDirection calls Point3::Unitize in the image, and our build does that only when
+// this file has another user of it. The overload is that other user here; the original may have had a different one.
+//
 // The global client returns the velocity itself, leaves out knocked down players and holds the parameters by a
 // smart pointer while it looks at them.
 class Unk_WsGmsZone : public CPtred
@@ -6420,9 +6451,8 @@ public:
 MS2_GMS2_CHECK_OFFSET(Unk_WsGmsZone, m_push, 0xc8);
 __forceinline float Unk_WsZoneDistance(const Vector3& a, const Vector3& b)
 {
-    float y = a.y - b.y;
-    float x = a.x - b.x;
-    return sqrtf(x * x + y * y);
+    efd::Point2 d(a.x - b.x, a.y - b.y);
+    return d.Length();
 }
 Vector3 WorldService::FUN_141bc8420(Unk_WsB_Actor* actor, float dt, int* lifted)
 {
@@ -6502,7 +6532,9 @@ Vector3 WorldService::FUN_141bc8420(Unk_WsB_Actor* actor, float dt, int* lifted)
             {
                 efd::Point2 dir(playerPos.x - zonePos.x, playerPos.y - zonePos.y);
                 dir.Unitize();
-                float amount = (zone->m_push * dt < best - zone->m_inner) ? zone->m_push * dt : best - zone->m_inner;
+                float amount = zone->m_push * dt;
+                if (amount > best - zone->m_inner)
+                    amount = best - zone->m_inner;
                 velocity = efd::Point3(dir.x * amount, dir.y * amount, 0.0f);
             }
         }
@@ -6510,7 +6542,9 @@ Vector3 WorldService::FUN_141bc8420(Unk_WsB_Actor* actor, float dt, int* lifted)
         {
             efd::Point2 dir(playerPos.x - zonePos.x, playerPos.y - zonePos.y);
             dir.Unitize();
-            float amount = (zone->m_outer - best < zone->m_push * dt) ? zone->m_outer - best : zone->m_push * dt;
+            float amount = zone->m_push * dt;
+            if (amount > zone->m_outer - best)
+                amount = zone->m_outer - best;
             velocity = efd::Point3(dir.x * amount, dir.y * amount, 0.0f);
         }
         if (zone->m_lift != 0.0f)
@@ -6527,7 +6561,7 @@ Vector3 WorldService::FUN_141bc8420(Unk_WsB_Actor* actor, float dt, int* lifted)
     }
     return reinterpret_cast<const Vector3&>(velocity);
 }
-#endif  // !MS2_GMS2
+#endif  // MS2_GMS2
 
 // Detaches and deletes the attached objects found below a scene root.
 // @0x141bc7100
@@ -7775,15 +7809,6 @@ inline void* GetControllerManager(void* p) { return *reinterpret_cast<void**>(st
 inline float Unk_SeqAccess::FUN_140a53fa0(NiControllerSequence* p) { return *reinterpret_cast<float*>(reinterpret_cast<char*>(p) + 0x78); }
 inline int Unk_AkoLiftTarget::GetId() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x18); }
 inline int Unk_PpInteract::IsGuildPoster() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x34) == 7; }
-// AddMarker, expanded at its one call from the map load.
-static __forceinline void Unk_WsAddMarkerInPlace(void* pNames, void* pEntities, MS2Ptr<Unk_WsB_Marker> marker)
-{
-    typedef ATL::CRBMap<CString, MS2Ptr<Unk_GmsHeld> > MarkerNameMap;
-    static_cast<MarkerNameMap*>(pNames)->SetAt(reinterpret_cast<CBreakableObject*>(marker.operator->())->GetName(), reinterpret_cast<MS2Ptr<Unk_GmsHeld>&>(marker));
-    typedef ATL::CRBMap<egf::Entity*, MS2Ptr<Unk_GmsHeld> > MarkerEntityMap;
-    static_cast<MarkerEntityMap*>(pEntities)->SetAt(reinterpret_cast<CBreakableObject*>(marker.operator->())->GetEntity().data(), reinterpret_cast<MS2Ptr<Unk_GmsHeld>&>(marker));
-}
-// The map load that follows is not exact: the image keeps a zero in a register in two places.
 #endif  // MS2_GMS2
 // @0x141bcda90
 void WorldService::FUN_141bcda90()
@@ -7803,8 +7828,13 @@ void WorldService::FUN_141bcda90()
             {
                 egf::Entity* ent = tags->GetAt(p);
                 {
+#ifndef MS2_GMS2
                     MS2Ptr<Unk_WsC_ActorUpdater> updater(static_cast<Unk_WsC_ActorUpdater*>(new MS2ActorUpdater(ent->GetEntityID())));
                     reinterpret_cast<Unk_WsC_UpdaterVec&>(m_9a0).push_back(static_cast<MS2Ptr<Unk_WsC_ActorUpdater>&&>(updater));
+#else   // MS2_GMS2
+                    MS2Ptr<MS2ActorUpdater> updater(new MS2ActorUpdater(ent->GetEntityID()));
+                    reinterpret_cast<Unk_Ws1UpdVec&>(m_9a0).push_back(updater);
+#endif  // !MS2_GMS2
                 }
                 bool hasAnim = false;
                 ent->GetPropertyValue<bool>(0x8e5775cc, hasAnim);
@@ -7861,11 +7891,7 @@ void WorldService::FUN_141bcda90()
                 egf::Entity* ent = tags->GetAt(p);
                 MS2Ptr<CBreakableObject> obj(new CBreakableObject);
                 if (obj->vfunc_1(ent, 2) != 0)
-#ifndef MS2_GMS2
                     AddMarker(reinterpret_cast<MS2Ptr<Unk_WsB_Marker>&>(obj));
-#else   // MS2_GMS2
-                    Unk_WsAddMarkerInPlace(&m_4b0, &m_4e0, reinterpret_cast<MS2Ptr<Unk_WsB_Marker>&>(obj));
-#endif  // !MS2_GMS2
             }
         }
     }
@@ -8185,11 +8211,19 @@ ChaosLightEffectLayerManager* WorldService::GetChaosLightEffectLayerManager() { 
 MS2_REPLACE_METHOD(0x141BD3680, WorldService, GetChaosLightEffectLayerManager, 33, 0x0F2105E9);
 
 // @0x141bd36b0
+#ifndef MS2_GMS2
 ATL::CRBMap<unsigned, Unk_WsV118>* WorldService::GetPlayerMap() { return &m_118; }
+#else   // MS2_GMS2
+ATL::CRBMap<unsigned, Unk_WsV118>* WorldService::GetPlayerMap() { return reinterpret_cast<ATL::CRBMap<unsigned, Unk_WsV118>*>(&m_118); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BD36B0, WorldService, GetPlayerMap, 17, 0xA6391362);
 
 // @0x141bd36d0
+#ifndef MS2_GMS2
 ATL::CRBMap<unsigned, Unk_WsV148>* WorldService::GetNpcMap() { return &m_148; }
+#else   // MS2_GMS2
+ATL::CRBMap<unsigned, Unk_WsV148>* WorldService::GetNpcMap() { return reinterpret_cast<ATL::CRBMap<unsigned, Unk_WsV148>*>(&m_148); }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141BD36D0, WorldService, GetNpcMap, 17, 0x3A7EB6D2);
 
 // How far pt lies outside the world bounds: the per-axis unit offsets are summed into *pOut; true if inside.
@@ -9687,12 +9721,6 @@ void FUN_14098beb0(void* npc, float v);                 // set +0x14 and notify
 // m_980 / m_990 as their real types (the members keep the size-equal stand-ins of worldservice.h); pNpc is the shower /
 // hider of FadeEntity
 #include "worldservice_real.h"
-
-#ifdef MS2_GMS2
-// the two maps share one erase in the image, called
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<egf::EntityID, efd::SmartPointer<CEntityShower>, std::less<egf::EntityID>, std::allocator<std::pair<const egf::EntityID, efd::SmartPointer<CEntityShower> > >, false> >::erase/const_iterator
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<egf::EntityID, efd::SmartPointer<CEntityHider>, std::less<egf::EntityID>, std::allocator<std::pair<const egf::EntityID, efd::SmartPointer<CEntityHider> > >, false> >::erase/const_iterator
-#endif  // MS2_GMS2
 #define WS_MAP980 (reinterpret_cast<WsReal::Map980&>(m_980))
 #define WS_MAP990 (reinterpret_cast<WsReal::Map990&>(m_990))
 #define WS_SHOWER(p) (reinterpret_cast<CEntityShower*&>(p))
@@ -9901,8 +9929,7 @@ void WorldService::ShowDebugTooltip(MS2Ptr<CInteractObject> spObj)
     }
 }
 #else   // MS2_GMS2
-// the image expands both forms of [] here and calls the range erase
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned __int64, MS2Ptr<UIDebugTooltip>, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, MS2Ptr<UIDebugTooltip> > >, false> >::erase/2
+// the image expands both forms of [] here
 // MS2_GMS2_LIB forceinline std::map<unsigned __int64, MS2Ptr<UIDebugTooltip>, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, MS2Ptr<UIDebugTooltip> > > >::operator[]/&&
 // MS2_GMS2_LIB forceinline std::map<unsigned __int64, MS2Ptr<UIDebugTooltip>, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, MS2Ptr<UIDebugTooltip> > > >::operator[]/const&
 void WorldService::ShowDebugTooltip(MS2Ptr<CInteractObject> spObj)
@@ -10274,11 +10301,6 @@ __int64 GetServerTime();                                // tick count (64 bit)
 void FUN_141851f90(void*, float);   // C3: was FUN_141851f90
 // m_ab0 is std::map<egf::EntityID, __int64> in the exe (entity id -> expiry tick), declared with a u64 key in the header.
 typedef std::map<egf::EntityID, __int64> Unk_WsExpireMap;
-
-#ifdef MS2_GMS2
-// the image calls the range erase of this map
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<egf::EntityID, __int64, std::less<egf::EntityID>, std::allocator<std::pair<const egf::EntityID, __int64> >, false> >::erase/2
-#endif  // MS2_GMS2
 // finish the timed entries of m_ab0: show the entity again and drop the entry
 // @0x141bda780
 void WorldService::ExpireTimedEntities()
@@ -10881,12 +10903,22 @@ void WorldService::FUN_141bc3560()
     // Movers (m_738): test against every tag range until one accepts.
     for (void* mp = reinterpret_cast<Unk_Ws1M738*>(&m_738)->GetStartPosition(); mp != 0; reinterpret_cast<Unk_Ws1M738*>(&m_738)->GetNext(reinterpret_cast<POSITION&>(mp)))
     {
+#ifndef MS2_GMS2
         Unk_WsF_Mover* mover = (Unk_WsF_Mover*)FUN_141bf7c50((unsigned __int64*)FUN_141c00370(&m_738, mp));
         if (mover == 0)
             continue;
+#else   // MS2_GMS2
+        CUGCBallObject* pBall = reinterpret_cast<CUGCBallObject*>(static_cast<Unk_WsEntity738*>(reinterpret_cast<Unk_Ws1M738*>(&m_738)->GetValueAt(static_cast<POSITION>(mp))));
+        if (pBall == 0)
+            continue;
+#endif  // !MS2_GMS2
         for (void* tp = ((void*)((ATL::CRBTree<MS2Ptr<Unk_FcTag>, MS2Ptr<Unk_FcArea>, ATL::CElementTraits<MS2Ptr<Unk_FcTag>>, ATL::CElementTraits<MS2Ptr<Unk_FcArea>>>*)(void*)(&m_3f0))->GetHeadPosition()); tp != 0; reinterpret_cast<Unk_Ws1F3f0*>(&m_3f0)->GetNext(reinterpret_cast<POSITION&>(tp)))
         {
+#ifndef MS2_GMS2
             int accepted = ((class CUGCBallObject*)(class Unk_WsF_Mover*)(mover))->FUN_140ded420((struct Unk_UbTag*)(((struct Unk_WsF_TagObj*)FUN_1410a7150((struct Unk_SPtr*)(((Unk_WsF_KeyPtr*)&((ATL::CRBTree<MS2Ptr<Unk_FcTag>, MS2Ptr<Unk_FcArea>, ATL::CElementTraits<MS2Ptr<Unk_FcTag>>, ATL::CElementTraits<MS2Ptr<Unk_FcArea>>>*)(void*)(&m_3f0))->GetKeyAt((struct __POSITION*)(tp))))))), ((void*)(Unk_FcArea*)*((Unk_WsF_ValPtr*)&((ATL::CRBTree<MS2Ptr<Unk_FcTag>, MS2Ptr<Unk_FcArea>, ATL::CElementTraits<MS2Ptr<Unk_FcTag>>, ATL::CElementTraits<MS2Ptr<Unk_FcArea>>>*)(void*)(&m_3f0))->GetValueAt((struct __POSITION*)(tp)))));
+#else   // MS2_GMS2
+            int accepted = pBall->FUN_140ded420(reinterpret_cast<Unk_UbTag*>(static_cast<Unk_FcTag*>(reinterpret_cast<Unk_Ws1F3f0*>(&m_3f0)->GetKeyAt(static_cast<POSITION>(tp)))), static_cast<Unk_FcArea*>(reinterpret_cast<Unk_Ws1F3f0*>(&m_3f0)->GetValueAt(static_cast<POSITION>(tp))));
+#endif  // !MS2_GMS2
             if (accepted)
                 break;
         }
@@ -11236,12 +11268,21 @@ efd::AsyncResult WorldService::OnTick()
     }
     for (std::vector<Unk_WsV9a0>::iterator it = m_9a0.begin(); it != m_9a0.end(); ++it)
     {
+#ifndef MS2_GMS2
         float distance = ((Unk_WsG_Updater*)FUN_141bf7db0(&*it))->UpdateDistA(m_2d8.data() ? focusPos : cameraPos);
         if (reinterpret_cast<const efd::Point3&>(focusPos) == reinterpret_cast<const efd::Point3&>(cameraPos))
             ((Unk_WsG_Updater*)FUN_141bf7db0(&*it))->SetDistB(distance);
         else
             ((Unk_WsG_Updater*)FUN_141bf7db0(&*it))->UpdateDistB(cameraPos);
         ((Unk_WsG_Updater*)FUN_141bf7db0(&*it))->FUN_1414a85d0(dt);
+#else   // MS2_GMS2
+        float distance = (reinterpret_cast<MS2Ptr<MS2ActorUpdater>&>(*it))->UpdateDistA(m_2d8.data() ? focusPos : cameraPos);
+        if (reinterpret_cast<const efd::Point3&>(focusPos) == reinterpret_cast<const efd::Point3&>(cameraPos))
+            (reinterpret_cast<MS2Ptr<MS2ActorUpdater>&>(*it))->SetDistB(distance);
+        else
+            (reinterpret_cast<MS2Ptr<MS2ActorUpdater>&>(*it))->UpdateDistB(cameraPos);
+        (reinterpret_cast<MS2Ptr<MS2ActorUpdater>&>(*it))->FUN_1414a85d0(dt);
+#endif  // !MS2_GMS2
     }
 
     // ---- m_900: once every entry's flag word is cleared, release the fog and drop m_910 ----
@@ -11520,10 +11561,7 @@ CStringA ToCString(const char* s, int codePage);            // CStringA(const ch
 // MS2_GMS2_LIB noinline ATL::CRBTree<unsigned, efd::SmartPointer<GameObject> >::RemoveAll
 // MS2_GMS2_LIB noinline ATL::CAtlMap<int, MS2Ptr<CProxyGameObject> >::RemoveAll
 // MS2_GMS2_LIB noinline ATL::CAtlMap<int, efd::SmartPointer<Unk_WsEntity738> >::RemoveAll
-// MS2_GMS2_LIB noinline ATL::CRBTree<CStringA, efd::SmartPointer<CReactor> >::RemoveAll
 // MS2_GMS2_LIB noinline ATL::CAtlMap<unsigned __int64, MS2Ptr<Unk_GoField> >::RemoveAll
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<egf::EntityID, WsReal::VisibleObjectRecord, std::less<egf::EntityID>, std::allocator<std::pair<egf::EntityID const, WsReal::VisibleObjectRecord>>, false> >::clear
-// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<int, std::pair<egf::EntityID, unsigned int>, std::less<int>, std::allocator<std::pair<int const, std::pair<egf::EntityID, unsigned int>>>, false> >::clear
 #endif  // MS2_GMS2
 // The m_3a0 / m_0b8 / m_178 values as the reset loops hold them (copy ctor and dtor are the exe COMDATs).
 typedef MS2Ptr<CRegionSkillObject> Unk_WsH_Ref3a0;
@@ -11944,7 +11982,11 @@ void WorldService::FUN_141bbd640(const egf::EntityChangeMessage* pMsg, efd::Cate
     }
 
     // entities drawn through hardware instancing are handled by the instancing service and need nothing else
+#ifndef MS2_GMS2
     ATL::CComPtr<Unk_WsI_Instancing> instancing((Unk_WsI_Instancing*)egf::g_bapiContext.GetSystemServiceAs<Unk_HwService>());
+#else   // MS2_GMS2
+    efd::SmartPointer<Unk_WsI_Instancing> instancing((Unk_WsI_Instancing*)egf::g_bapiContext.GetSystemServiceAs<Unk_HwService>());
+#endif  // !MS2_GMS2
     if (reinterpret_cast<HardwareInstancingService*>(static_cast<Unk_WsI_Instancing*>(instancing))->FUN_1413d6890(pEntity) != 0)
     {
         ((class HardwareInstancingService*)(class Unk_WsI_Instancing*)(instancing))->MarkExcludedVisited(pEntity->GetEntityID());

@@ -13,6 +13,10 @@ public:
  void Reset();void SetClip(MS2Ptr<ASUIComponent>);
  bool DestroyEntity(const int&);void AddBuff(MS2Ptr<AdditionalCli>);void UpdateBuff(MS2Ptr<AdditionalCli>);
  void RemoveBuff(PCBase*,const int&);void RemoveBuffDisplays();void UpdateHp();
+
+#ifdef MS2_GMS2
+ __forceinline void UpdateHpHere();
+#endif  // MS2_GMS2
  void FUN_141b4b860();void FUN_141b4b950(bool);void SetHpTextVisible(bool);void SetVisible(bool);
  bool GetVisible();const int& GetKind();const int& GetId();
  MS2Ptr<ASUIComponent> GetClip();

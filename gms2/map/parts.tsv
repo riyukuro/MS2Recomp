@@ -22,6 +22,8 @@
 #hand	client/ms2/ponytailphysxhelper.cpp	the helper functions begin a second file: the controller calls GetPartModels without knowing its body
 #hand	client/ms2/effectservice.cpp	the last two parts are one: seven rows more
 #hand	commonfiles/questdata.cpp	second part (the quest table) starts at 140429a00: the first part does not see its functions
+#hand	client/ms2/uibeautyshopstyledialog.cpp	the shared functions of the beauty shops are a file of their own in front of the dialog
+#hand	client/ms2/fishingmanager.cpp	the fishing line does not see the body of CFishingManager::FindCube: a file of its own
 client/ms2/achievemanager.cpp	1404e9970	1404ec1c0	140935c20	140939030	??0CAchieveManager@@QEAA@XZ
 client/ms2/achievemanager.cpp	1404ec5b0	1404f0e20	14093add0	1409404f0	??0CAchieveUIData@@QEAA@XZ
 client/ms2/actionkeyobject.cpp	1404f4710	1404f65c0	140951c70	140953770	??0Unk_ActionKeyManager@@QEAA@XZ
@@ -45,12 +47,12 @@ client/ms2/avatarpc.cpp	140557750	140558fa0	1409f92d0	1409faac0	?CreateAvatarRid
 client/ms2/bonerotateinterpolator.cpp	140570380	140571140	140a31c40	140a33100	??0BoneRotateInterpolator@@QEAA@XZ
 client/ms2/bonerotateinterpolator.cpp	140571560	1405722f0	140a347c0	140a35900	??0CBoneRotateManager@@QEAA@XZ
 client/ms2/bookslot.cpp	140572820	140572a20	140a365c0	140a367a0	??0BookSlot@@QEAA@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HV?$MS2Ptr@VJobSkill@@@@@Z
-client/ms2/bookslot.cpp	1405730d0	1405732a0	140a36e20	140a37060	??1BookSlotBag@@UEAA@XZ
+client/ms2/bookslot.cpp	140572e20	1405732a0	140a36c30	140a37060	?FUN_140a36c30@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV?$CAtlList@V?$MS2Ptr@VJobSkill@@@@V?$CElementTraits@V?$MS2Ptr@VJobSkill@@@@@ATL@@@2@@Z
+client/ms2/camera.cpp	1405b2500	1405b36e0	140ae7940	140ae9550	??0Camera@@QEAA@XZ
+client/ms2/camera.cpp	1405b3990	1405b9d90	140ae9b10	140af1f70	??0CameraMgr@@QEAA@XZ
 client/ms2/cashinventorybag.cpp	1405c1e10	1405c1ef0	140b05680	140b057a0	?FUN_140b05680@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 client/ms2/cashinventorybag.cpp	1405c2230	1405c58e0	140b05e40	140b08fe0	??0CCashMarketMan@@QEAA@XZ
 client/ms2/cashinventorybag.cpp	1405c5dc0	1405c6280	140b0ceb0	140b0d440	??0CashInventorySlot@@QEAA@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HHH@Z
-client/ms2/cinematiccomponent.cpp	1408fa070	1408ff0c0	14107cf00	141081980	?vfunc_2@CCinematicComponent@@UEAAHH@Z
-client/ms2/cinematiccomponent.cpp	1408ff4e0	1408ff5c0	1410819f0	1410830c0	?AddTalkImage@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 client/ms2/colorboostdata.cpp	14090d340	14090d3c0	14109b6b0	14109b770	??0CColorBoostData@@QEAA@MMM@Z
 client/ms2/colorboostdata.cpp	14090d4b0	14090d8c0	14109b900	14109bb20	??0UIColorBoostDialog@@QEAA@XZ
 client/ms2/colorboostdata.cpp	14090da90	14090dc40	14109bd60	14109be30	??0CColorBoostManager@@QEAA@XZ
@@ -66,6 +68,8 @@ client/ms2/equipmodel.cpp	140991e30	140996f00	1411ffa10	141207fd0	??0CEquipModel
 client/ms2/equipmodel.cpp	140acd320	140acd4f0	1412014f0	141201620	?FUN_1412014f0@@YAXPEAVCEquipModel@@PEAX@Z
 client/ms2/equipslot.cpp	140997170	1409983a0	14120c0e0	14120d510	??0EquipSlot@@QEAA@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HV?$MS2Ptr@VPCInfo@@@@HHH@Z
 client/ms2/equipslot.cpp	1409986f0	140998d60	14120d7c0	14120df40	?CreateEquipSlotBag@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V?$MS2Ptr@VPCInfo@@@@HH@Z
+client/ms2/fishingmanager.cpp	1406dced0	1406ddc40	140cd7e40	140cd8c20	??1Unk_FishLine@@QEAA@XZ
+client/ms2/fishingmanager.cpp	1406ddce0	1406e26a0	140cd8d50	140cddc70	?Reset@Unk_FishRecord@@QEAAXXZ
 client/ms2/functioncubeobject.cpp	1409a5530	1409a84e0	141225270	14122d840	??0FunctionCubeData@@QEAA@XZ
 client/ms2/functioncubeobject.cpp	1409ad430	1409b08c0	14122ef20	141232430	??0CFunctionCubeService@@QEAA@XZ
 client/ms2/gameeventmanagercli.cpp	1406e7f70	1406e9040	140ceaa70	140cebb30	??0GameEventManagerCli@@QEAA@XZ
@@ -100,13 +104,11 @@ client/ms2/hardwareinstancingservice.cpp	140aa5140	140aa9140	1413d42a0	1413d84e0
 client/ms2/invenslot.cpp	140ab6590	140abd040	1414043e0	14140c100	?ShowUseStoreCountInput@@YAX_JHHHH@Z
 client/ms2/invenslot.cpp	140abead0	140abf6a0	14140eca0	14140f990	?CreateSlotBag@@YAPEAVInventorySlotBag@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HH@Z
 client/ms2/itembreakslot.cpp	140abfa00	140abfed0	14140ff10	141410480	??0ItemBreakSlot@@QEAA@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z
-client/ms2/itembreakslot.cpp	140ac0210	140ac0420	141410780	1414109a0	?FUN_1414106d0@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+client/ms2/itembreakslot.cpp	140ac0210	140ac0420	1414106d0	1414109f0	?FUN_1414106d0@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 client/ms2/itemcustomizecontroller_2.cpp	140ac33e0	140ac36f0	141414d60	141414fd0	?FUN_141414d60@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV?$CAtlArray@_KV?$CElementTraits@_K@ATL@@@2@@Z
 client/ms2/itemcustomizecontroller_2.cpp	140ac39c0	140ac4ac0	141415390	141416740	??0CreateParam@ItemInfoSlot@@QEAA@XZ
-client/ms2/itemloadinfo.cpp	14070e280	14070e410	140d31670	140d317a0	??0CItemLoadInfo@@QEAA@XZ
-client/ms2/itemloadinfo.cpp	14070e580	1407101d0	140d31910	140d33100	?vfunc_1@CItemLoader@@UEAAIPEAXAEAVUnk_140659080@@@Z
 client/ms2/itemlockslot.cpp	140715b40	140715ff0	140d418e0	140d41e00	??0ItemLockSlot@@QEAA@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HV?$MS2Ptr@VCItem@@@@@Z
-client/ms2/itemlockslot.cpp	140716380	1407164e0	140d42100	140d42220	?FUN_140d42050@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+client/ms2/itemlockslot.cpp	140716380	1407164e0	140d42050	140d42380	?FUN_140d42050@@YAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 client/ms2/itemservice.cpp	140ac7d00	140ac93d0	141419df0	14141b680	??0CItemService@@QEAA@XZ
 client/ms2/itemservice.cpp	140ac99d0	140aca1f0	14141f6e0	14141ff80	??0CreateParam@ItemSlotBag@@QEAA@XZ
 client/ms2/lightningeffectparam.cpp	140ae7ff0	140ae8240	14144b880	14144bb00	?vfunc_1@LightningEffectParam@@UEAAXPEAVTiXmlElement@@@Z
@@ -126,8 +128,6 @@ client/ms2/mesh.cpp	140b0a3f0	140b0b090	14147af80	14147ba30	??0CMesh@@QEAA@_N0II
 client/ms2/mesh.cpp	140b0b210	140b0b4b0	14147bb30	14147bcc0	?AddStream@CMesh@@QEAAXAEBVNiFixedString@@IW4Format@NiDataStreamElement@@IEW4Usage@NiDataStream@@PEBX_N@Z
 client/ms2/ms2clientplatformbase.cpp	1406a0d40	1406a1110	140c74e70	140c75430	??0CUserReportData@@QEAA@XZ
 client/ms2/ms2clientplatformbase.cpp	1406a1240	1406a1dd0	140c75640	140c76c30	??1CClientPlatformBase@@UEAA@XZ
-client/ms2/ms2lightservice.cpp	140b2b140	140b2be80	1414bfc40	1414c0820	??0MS2LightService@@QEAA@XZ
-client/ms2/ms2lightservice.cpp	140b2c0c0	140b2c210	1414c0af0	1414c0bb0	?HandleEntityExitWorld@MS2LightService@@QEAAXPEBVEntityChangeMessage@egf@@VCategory@efd@@@Z
 client/ms2/ms2renderservice.cpp	140b36530	140b390d0	1414ea490	1414ee3b0	?Warning@CRenderCallback@@UEAAXPEBD@Z
 client/ms2/ms2renderservice.cpp	140b393e0	140b394d0	1414ee750	1414ee810	?OnPreInit@MS2PickService@@UEAA?AW4SyncResult@efd@@PEAVIDependencyRegistrar@3@@Z
 client/ms2/ms2shadowclickgenerator.cpp	140b40620	140b42100	1415084c0	14150a4c0	?HandleSpotLight@MS2ShadowClickGenerator@@MEAA_NPEAVNiShadowGenerator@@PEAVNiSpotLight@@_N2@Z
@@ -157,6 +157,7 @@ client/ms2/postprocessing/postprocessingservice.cpp	140bca8f0	140bca960	1416a244
 client/ms2/postprocessing/postprocessingservice.cpp	140bcaa10	140bcab00	1416a2590	1416a2690	??0OverdrawRenderStep@@QEAA@_KI@Z
 client/ms2/postprocessing/postprocessingservice.cpp	140bcac90	140bcb0e0	1416a2880	1416a2c60	??0PostProcessEffect@@QEAA@_KI@Z
 client/ms2/postprocessing/postprocessingservice.cpp	140bcb7e0	140bd2790	1416a3020	1416ac440	??0PostProcessingService@@QEAA@XZ
+client/ms2/postprocessing/postprocessingservice.cpp	140bd3f30	140bd3f30	1416b4990	1416b4990	?setupRenderClick@@YA?AV?$SmartPointer@VNiViewRenderClick@@@efd@@PEAVNiDefaultClickRenderStep@@PEBDP6A_NPEAVNiRenderClick@@PEAX@Z3PEAVNiTexture@@W4FilterMode@NiTexturingProperty@@W4ClampMode@7@PEAVNiRenderedTexture@@1555@Z
 client/ms2/postprocessing/postshimmerrenderstep.cpp	1406b0ac0	1406b0f60	140c8efe0	140c8f5a0	??0PostShimmerRenderStep@@QEAA@_KI@Z
 client/ms2/postprocessing/postshimmerrenderstep.cpp	1406b1070	1406b14f0	140c8f980	140c90040	??0PostShimmerEffectParam@@QEAA@XZ
 client/ms2/postprocessing/worldfadeoutrenderstep.cpp	140bd7280	140bd7570	1416bad00	1416bb0a0	??0WorldFadeOutRenderStep@@QEAA@_KI@Z
@@ -213,6 +214,8 @@ client/ms2/ugcmapitem.cpp	140768cb0	140768dc0	140dfc300	140dfc420	?SetLook@CUGCM
 client/ms2/ugcmapitem.cpp	140768e40	140769980	140dfc4e0	140dfcd00	?FUN_140dfc4e0@Unk_CubeStock@@QEAAXXZ
 client/ms2/uiattendgiftdialog.cpp	1408d6020	1408d9ef0	14102b4d0	14102f180	??0UIAttendGiftDialog@@QEAA@XZ
 client/ms2/uiattendgiftdialog.cpp	1408da3b0	1408da930	141030e20	141031320	??0UIBannerAdvertisingDialog@@QEAA@XZ
+client/ms2/uibeautyshopstyledialog.cpp	14081dce0	14081fd70	140f01070	140f02bc0	?FUN_140f01070@@YAHH@Z
+client/ms2/uibeautyshopstyledialog.cpp	14081fd80	1408266e0	140f02bd0	140f0ffff	??0UIBeautyShopStyleDialog@@QEAA@XZ
 client/ms2/uibingoeventdialog.cpp	14061e1e0	140624c30	140bad0a0	140bb46e0	??0UIBingoEventDialog@@QEAA@XZ
 client/ms2/uibingoeventdialog.cpp	140625620	1406256b0	140bb7fd0	140bb8100	?FUN_140bb7fd0@Unk_BingoPanel@@QEAAXXZ
 client/ms2/uiblackmarketpage.cpp	140826750	140826df0	140f0be80	140f0c400	??0BlackMarketRequest@@QEAA@XZ
@@ -258,8 +261,6 @@ client/ms2/uimentoringrewardpage.cpp	1407a5a50	1407a7090	140e5db70	140e5f3a0	??0
 client/ms2/uimentoringrewardpage.cpp	1407a73f0	1407a82a0	140e62260	140e632b0	??1ASMentoringRewardPage@@UEAA@XZ
 client/ms2/uimessenger.cpp	140dce5c0	140ddb3e0	141a08af0	141a17c90	??0UIMessenger@@QEAA@PEAVUIMessengerBrowser@@AEBVTiXmlDocument@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@H@Z
 client/ms2/uimessenger.cpp	140ddba00	140de1e90	141a20f90	141a27ca0	??0UIMessengerBrowser@@QEAA@XZ
-client/ms2/uiminimapentity.cpp	140de2680	140df7100	141a30f30	141a45ed0	??0UIMinimapEntity@@QEAA@AEBH@Z
-client/ms2/uiminimapentity.cpp	140df7730	140df79d0	141a46c90	141a47190	?RemoveEntities@UIMinimapDialog@@QEAAXAEAV?$CAtlMap@HV?$MS2Ptr@VUIMinimapEntity@@@@V?$CElementTraits@H@ATL@@V?$CElementTraits@V?$MS2Ptr@VUIMinimapEntity@@@@@3@@ATL@@@Z
 client/ms2/uipartydialog.cpp	140e01050	140e06450	141a738f0	141a79840	??0ASPartyVotePage@@QEAA@V?$MS2Ptr@VASMovieClip@@@@@Z
 client/ms2/uipartydialog.cpp	140e06870	140e07ab0	141a7b050	141a7c2a0	??0UIPartyDPSDialog@@QEAA@XZ
 client/ms2/uipartydialog.cpp	140e07c90	140e07f20	141a7c4c0	141a7c6e0	??0UIPerformanceDialog@@QEAA@XZ
@@ -310,7 +311,7 @@ commonfiles/additionalactionadditional.cpp	1401d3d30	1401d3e40	140175f80	1401761
 commonfiles/blackmarketitemoption.cpp	1401e3bf0	1401e5890	1401bcbf0	1401c06d0	?FUN_1401bcbf0@@YA_JPEAVCItem@@_J@Z
 commonfiles/blackmarketitemoption.cpp	1401e71b0	1401e7df0	1401c3aa0	1401c43e0	??0CBlackMarketTable@@QEAA@XZ
 commonfiles/buffercryptmanager.cpp	1401ed390	1401ed850	1401cd3b0	1401cd8f0	?Init@CXORCrypter@@UEAAXXZ
-commonfiles/buffercryptmanager.cpp	1401eda30	1401edac0	1401cddd0	1401cde60	?EncryptBuffer@@YAXPEAVCBufferCryptManager@@PEAEHHPEAI@Z
+commonfiles/buffercryptmanager.cpp	1401ed930	1401edac0	1401cdc50	1401cde60	??0CBufferCryptManager@@QEAA@XZ
 commonfiles/classobject.cpp	1401fa100	1401fa330	1401f7f50	1401f7fe0	?CreateClassObject@@YAPEAVClassObject@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 commonfiles/classobject.cpp	1401fa600	1401faec0	1401f8450	1401f9e60	?GetTypeName@ClassObject@@UEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
 commonfiles/clubcommon.cpp	140203eb0	1402094d0	14020c3a0	140211b20	??0PacketInvite@Club@@QEAA@XZ
@@ -345,8 +346,6 @@ commonfiles/guilddef_5.cpp	14031f130	14031f160	1404f2510	1404f2650	?Unk_Sdd_2510
 commonfiles/guilddef_5.cpp	14031f830	14031f950	1404f2f50	1404f30d0	?Unk_Sdd_2f50@@YAPEAXPEAUGuildEvent@CGuildXmlData@@I@Z
 commonfiles/item.cpp	140336440	14033cf40	140523b00	14052b910	??1CItem@@UEAA@XZ
 commonfiles/item.cpp	14033d2d0	14033d9c0	14052dfa0	14052e810	?Reload@CItemBreakIngredientTable@@QEAAHXZ
-commonfiles/itemdefaultdata.cpp	14035d440	14035dee0	140583fa0	1405849c0	?Load@CItemDefaultData@@SAXXZ
-commonfiles/itemdefaultdata.cpp	14035ea90	14035ec40	140585730	140585820	??0TDefaultItems@CItemDefaultData@@QEAA@H@Z
 commonfiles/itemgem.cpp	140367b20	14036aea0	1405a3a90	1405a67e0	?vfunc_5@CGemBase@@UEAAHPEAVPC@@V?$MS2Ptr@VCItem@@@@@Z
 commonfiles/itemgem.cpp	14036b0f0	14036b400	1405a6a40	1405a6d50	??0CGemPetSkin@@QEAA@AEBV0@@Z
 commonfiles/itemgem.cpp	14036b490	14036c1a0	1405a6e00	1405a7d60	??0CGemMeta@@QEAA@AEBV0@@Z
@@ -354,16 +353,12 @@ commonfiles/itemgempropertytable.cpp	14036c810	14036d260	1405abe50	1405ac9e0	?Lo
 commonfiles/itemgempropertytable.cpp	14036d310	14036d4c0	1405aca90	1405acd40	??0CGemCharEffectData@@QEAA@XZ
 commonfiles/itemlapensharddata.cpp	140370290	140371e10	1405b4080	1405b5dd0	??0CItemLapenshardData@@QEAA@XZ
 commonfiles/itemlapensharddata.cpp	140371ea0	140372280	1405b5ec0	1405b6360	?Write@Unk_LapenItem@@QEBAXPEAVCOutputStream@@@Z
-commonfiles/itemmergeoptiontable.cpp	1403738d0	140374060	1405beb40	1405bf2e0	??0CItemMergeOptionProxy@@QEAA@XZ
-commonfiles/itemmergeoptiontable.cpp	140374210	140378e30	1405bf410	1405c1090	??1CItemMergeOptionData@@UEAA@XZ
 commonfiles/itemsocketsystemutil.cpp	14039b570	1403a0000	140626bc0	14062d890	?Matches@EnableSocketUnlockFunction@CItemSocketSystemUtil@@QEAA_NV?$MS2Ptr@VCItem@@@@@Z
 commonfiles/itemsocketsystemutil.cpp	1403a02d0	1403a13e0	14062fa00	1406303e0	??0CItemStatus@@QEAA@III@Z
 commonfiles/itemsocketsystemutil.cpp	1403a3db0	1403ad770	140630ea0	1406334d0	?gms2_FormatSpecialRate@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HMPEAVCItemData@@@Z
 commonfiles/itemsocketsystemutil.cpp	1403ada70	1403afc10	140633700	140635b90	?CanDestroyItem@@YA_NV?$MS2Ptr@VCItem@@@@@Z
 commonfiles/localepath.cpp	1403bda30	1403be190	14064efc0	14064f390	??0CLocaleLanguage@@QEAA@XZ
 commonfiles/localepath.cpp	1403bea40	1403c0030	1406500b0	140652330	?TryMakeUpper@@YA_NAEAV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
-commonfiles/logstring.cpp	1403c0290	1403c0370	1406525e0	1406526f0	??0CLogCustomGroup@@QEAA@V?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
-commonfiles/logstring.cpp	1403c0670	1403c31c0	140652a40	140654f70	?Init@CLogString@@QEAAXV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
 commonfiles/maid.cpp	1403da2b0	1403dabe0	14067d2a0	14067def0	??1CMaid@@UEAA@XZ
 commonfiles/maid.cpp	1403dae40	1403dbc20	14067e9d0	14067f920	??0CMaidExpTable@@QEAA@XZ
 commonfiles/matchpartyrecruitschcond.cpp	1403e2a30	1403e3060	1406943b0	140694b70	??0CMatchPartyRecruitSchCond@@QEAA@XZ
@@ -385,8 +380,6 @@ commonfiles/questmasktable.cpp	1404375b0	140437a50	140768090	1407684c0	?FUN_1407
 commonfiles/rankugcmarketbuy.cpp	140437b90	140437d90	140768690	1407688c0	??0CRankUgcMarketBuy@@QEAA@XZ
 commonfiles/rankugcmarketbuy.cpp	140437f50	1404382c0	140768b80	140769000	??0CRankingArenaDataTable@@QEAA@XZ
 commonfiles/rankugcmarketbuy.cpp	140438450	140438750	1407694c0	140769780	??0CRankViewer@@QEAA@XZ
-commonfiles/shutdowneventvalue.cpp	140458370	1404588c0	1407d1080	1407d1500	??0CShutdownEventValue@@QEAA@XZ
-commonfiles/shutdowneventvalue.cpp	140458a90	140459a20	1407d16a0	1407d24e0	?AddId@@YA_NPEAVCShutdownEventKeySetA@@I@Z
 commonfiles/skillattackdata.cpp	14045b0e0	14045b160	1407e0f90	1407e10c0	?GetPush@SkillDamage@@QEBA?AW4SkillPushType@@H@Z
 commonfiles/skillattackdata.cpp	14045b3e0	14045b4d0	1407e1220	1407e12f0	?Load@SkillChain@@QEAAHPEAVTiXmlElement@@@Z
 commonfiles/skillleveldata.cpp	140465950	140465d30	140802ef0	140802ff0	?Load@Unk_SkillBlockA4@@QEAAHPEAVTiXmlElement@@@Z
@@ -407,8 +400,6 @@ commonfiles/userproxy.cpp	1404c8230	1404c9a60	1408e7180	1408e9440	?vfunc_3@CPlat
 commonfiles/userproxy.cpp	1404c9c40	1404d00f0	1408e97e0	1408f2300	?WriteToStream@UserPlayCommonInfoData@@QEAAXAEAVCOutputStream@@@Z
 gfxui/asbutton.cpp	1412da630	1412da660	1422cdde0	1422cde30	??0ASButton@@QEAA@AEBVValue@GFx@Scaleform@@H@Z
 gfxui/asbutton.cpp	1412da6b0	1412da900	1422cdf50	1422ce320	?AddClickHandler@ASButton@@QEAAXAEBV?$Delegate@$$A6AXAEBUParams@FunctionHandler@GFx@Scaleform@@@Z@@PEAX@Z
-gfxui/ascript.cpp	1412cf630	1412cfaf0	1422ba6e0	1422baea0	??0AScript@@QEAA@AEAVValue@GFx@Scaleform@@H@Z
-gfxui/ascript.cpp	1412cfe20	1412d0320	1422bb2b0	1422bb9f0	?GetWString@AScript@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@PEBD@Z
 gfxui/asdisplayobject.cpp	1412d21b0	1412d21e0	1422bf7c0	1422bf810	??0ASDisplayObject@@QEAA@AEBVValue@GFx@Scaleform@@H@Z
 gfxui/asdisplayobject.cpp	1412d2230	1412d3400	1422bf840	1422c1560	?vfunc_2@ASDisplayObject@@UEAAXHHH@Z
 gfxui/asdisplayobjectcontainer.cpp	1412d6050	1412d6080	1422c6570	1422c65c0	??0ASDisplayObjectContainer@@QEAA@AEBVValue@GFx@Scaleform@@H@Z
@@ -450,10 +441,6 @@ guess/uilapenshardsystemdialog.cpp	1406881e0	140689330	140c61110	140c627a0	??0Ta
 guess/uilapenshardsystemdialog.cpp	140689600	14068e990	140c63710	140c69fb0	??0LapenshardSourceItemSlotBagPanel@@QEAA@PEAVUILapenshardUpgradeTab@@@Z
 guess/winhttpclient.cpp	1404dc030	1404e1ab0	140920b30	140925900	??1CWinHttpClient@@QEAA@XZ
 guess/winhttpclient.cpp	1404e5140	1404e51c0	14092c0a0	14092c190	??0SpecialNPCInfo@@QEAA@XZ
-unnamed/unit_1402ab440_constantsblocks.cpp	140253a20	14025e930	1402ab440	1402b8590	?vfunc_0@Constants@Common@@UEAAXXZ
-unnamed/unit_1402ab440_constantsblocks.cpp	140261ff0	140262350	1402bb260	1402bbc60	?Lookup@Constants@Common@@QEAA_NAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAG@Z
-unnamed/unit_14092cb30_nxa.cpp	1404e5a60	1404e5b40	14092cb30	14092cbf0	?LoadModule@@YA_NPEAPEAUHINSTANCE__@@PEB_W@Z
-unnamed/unit_14092cb30_nxa.cpp	1404e6290	1404e6ab0	14092d8f0	14092f2c0	?FUN_14092d8f0@@YA_NPEAPEAUHINSTANCE__@@@Z
 unnamed/unit_140a93d00_chromasdkclasses.cpp	14058bd30	14058bdf0	140a93da0	140a93ee0	?Update@ChromaEffectBase@ChromaSDK@@QEAAXXZ
 unnamed/unit_140a93d00_chromasdkclasses.cpp	14058bf50	14058c1d0	140a94360	140a94c00	?GetInterval@ChromaEffectBase@ChromaSDK@@UEAAKXZ
 unnamed/unit_140a93d00_chromasdkclasses.cpp	14058c420	14058c480	140a95420	140a958a0	?GetInterval@ChromaEffectCharacter@ChromaSDK@@UEAAKXZ
@@ -466,7 +453,8 @@ unnamed/unit_140a93d00_chromasdkclasses.cpp	14058e400	14058e640	140a9a4b0	140a9a
 unnamed/unit_140a93d00_chromasdkclasses.cpp	14058e6c0	14058e9a0	140a9a8d0	140a9ad10	??0ChromaEffectRipple@ChromaSDK@@QEAA@XZ
 unnamed/unit_140a93d00_chromasdkclasses.cpp	14058ea20	14058eb40	140a9ade0	140a9af40	??0ChromaEffectSurviveWinner@ChromaSDK@@QEAA@XZ
 unnamed/unit_140a93d00_chromasdkclasses.cpp	14058ec00	14058ec50	140a9b090	140a9b100	??0ChromaEffectTalking@ChromaSDK@@QEAA@XZ
-unnamed/unit_140a93d00_chromasdkclasses.cpp	14058ee60	1405929a0	140a9b420	140aa0670	??0ChromaLinkEffect@ChromaSDK@@QEAA@XZ
+unnamed/unit_140a93d00_chromasdkclasses.cpp	14058ee60	14058f210	140a9b420	140a9b9e0	??0ChromaLinkEffect@ChromaSDK@@QEAA@XZ
+unnamed/unit_140a93d00_chromasdkclasses.cpp	14058f2f0	1405929a0	140a9b9f0	140aa0670	??1ChromaManagerImpl@ChromaSDK@@UEAA@XZ
 unnamed/unit_140a93d00_chromasdkclasses.cpp	1405931d0	140593230	140aaa6a0	140aaa740	?SetChromaManager@ChromaSDK@@YAXPEAVIChromaManager@1@@Z
 unnamed/unit_140b0f4c0_petactor.cpp	140421bf0	1404221a0	140b118f0	140b11e90	?FUN_140b11c20@@YAHPEAUUnk_PetFoodBook@@PEAVPCBase@@@Z
 unnamed/unit_140b0f4c0_petactor.cpp	1405c80e0	1405c9cd0	140b0f840	140b11760	??1CPet@@UEAA@XZ
@@ -487,3 +475,11 @@ unnamed/unit_14116d540_inputkeyhandler.cpp	140954570	140954b00	14116d7a0	14116de
 unnamed/unit_14116d540_inputkeyhandler.cpp	140954ba0	140954bd0	14116e030	14116e080	?FUN_14116e030@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAX@Z
 unnamed/unit_1413a9df0.cpp	140a8c8a0	140a8e030	1413a9f10	1413abec0	?CreateObject@CGuideConditionContinentCode@@SAPEAVClassObject@@XZ
 unnamed/unit_1413a9df0.cpp	140a8e340	140a8eca0	1413ac120	1413ace40	?CreateObject@CGuideConditionLastClosedTextTip@@SAPEAVClassObject@@XZ
+client/ms2/midimessage.cpp	140731e60	140731ff0	140d75430	140d75720	??1CMidiMessage@@UEAA@XZ
+client/ms2/midimessage.cpp	140732030	140732f00	140d75750	140d7e5f0	?Update@Unk_MidiDevice@@QEAAXXZ
+client/ms2/trademanagerex_1.cpp	140cbd370	140cbdc10	14185b130	14185b5c0	??0Unk_TradeItemTable@@QEAA@XZ
+client/ms2/trademanagerex_1.cpp	140cbdca0	140cc0290	14185b780	14185d8b0	??0CTradeManagerEx@@QEAA@XZ
+commonfiles/adventureleveltablehelper.cpp	1401d7820	1401d7a70	140195470	140195890	??0CAdventureLevelTableHelper@@QEAA@XZ
+commonfiles/adventureleveltablehelper.cpp	1401d7a80	1401d8cb0	1401958a0	1401968b0	?IsEmptyReward@@YA_NPEAUCAdventureLevelReward@@@Z
+scaleform/d3d9/sfr_d3d9_01d.cpp	1415ed050	1415eddf0	14273c230	1427407a0	?GetDesc@VertexShaderDesc@D3D9@Render@Scaleform@@SAPEBU1234@W4ShaderType@1234@@Z
+scaleform/d3d9/sfr_d3d9_01d.cpp	1415ee810	1415ef4c0	142740f10	142741ac0	??0SysVertexFormat@D3D9@Render@Scaleform@@

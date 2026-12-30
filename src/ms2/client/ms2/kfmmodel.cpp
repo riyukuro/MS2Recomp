@@ -36,6 +36,14 @@
 #include "ms2/placeholder/nipoint3.h"
 #include <NiSequenceData.h>
 #include <NiTextKeyExtraData.h>
+
+#ifdef MS2_GMS2
+#include <egmAnimation/KFMCache.h>
+// The image expands the release of the cached models in the vector's destructor.
+// MS2_GMS2_LIB forceinline std::_Destroy_range1<efd::CustomAllocator<egmAnimation::KFMCache::KFMCacheHandle > >/4:false_type
+// MS2_GMS2_LIB forceinline std::_Destroy_range<efd::CustomAllocator<egmAnimation::KFMCache::KFMCacheHandle > >/3
+// MS2_GMS2_LIB forceinline std::vector<egmAnimation::KFMCache::KFMCacheHandle, efd::CustomAllocator<egmAnimation::KFMCache::KFMCacheHandle > >::_Destroy/2
+#endif  // MS2_GMS2
 #include <egmAnimation/AnimationService.h>
 #include <egf/EntityManager.h>
 #include <egf/EntityIDFactory.h>
@@ -78,7 +86,12 @@ extern char DAT_143afbbb0;      // NiMesh::ms_RTTI
 extern char DAT_143afc8c0;      // RTTI of the joint-carrying scene component
 extern char DAT_143afafe0;      // NiFloatsExtraData::ms_RTTI
 class MS2ActorManager { public: static const NiRTTI ms_RTTI; };   // C3: was extern char DAT_143ac2fc0
+#ifndef MS2_GMS2
 extern efd::AssetID DAT_143a0acf8;   // the invalid asset id
+#else   // MS2_GMS2
+#define DAT_143a0acf8 g_kNullAssetHere      // the null asset of this source file, see hardwareinstancingservice.cpp
+extern efd::AssetID DAT_143a0acf8;   // the invalid asset id
+#endif  // !MS2_GMS2
 
 // ---- unit-local views of exe objects ----
 // The animation service (singleton behind FUN_141b6f910).
@@ -88,6 +101,21 @@ class Unk_KfmAnimSvc : public Unk_AnimSvc
 {
 public:
     // C3: SetTargetAnimation is Unk_AnimSvc's (the AnimationService view)
+
+#ifdef MS2_GMS2
+    // Plays a sequence by its id (the global client builds it into the caller).
+    bool SetTargetAnimation(const egf::EntityID& kId, unsigned int nSeq, float fSpeed, bool bLoop)
+    {
+        ActorEntry* pEntry;
+        if (!ContainsEntity(kId, pEntry))
+            return false;
+        pEntry->m_currentSequenceID = nSeq;
+        NiActorManager* pActorManager = pEntry->m_spActorManager;
+        if (!pActorManager)
+            return false;
+        return pActorManager->SetTargetAnimation(nSeq, fSpeed, bLoop);
+    }
+#endif  // MS2_GMS2
 };
 egmAnimation::AnimationService* FUN_141b6f910();
 
@@ -344,7 +372,11 @@ int CKfmModel::vfunc_4(CString strPath)
     m_unk_f0.operator=((NiAVObject*)0);
     m_nState = 0;
     m_spNode.operator=((NiNode*)0);
+#ifndef MS2_GMS2
     SetAssetIdProperty(m_spEntity.operator->(), 0x12383cea, &kNew);
+#else   // MS2_GMS2
+    static_cast<Unk_CachedEntity*>(m_spEntity.operator->())->SetPropertyValueHere<efd::AssetID, false>(0x12383cea, kNew);
+#endif  // !MS2_GMS2
     bool bFlag = false;
     SetCachedBoolProperty((class Unk_CachedEntity*)(m_spEntity.operator->()), 0xa0b6b179, bFlag);
     if (TSingleton<EntityWorldManager>::GetInstance()->FindEntity(GetEntityID()) != 0)
@@ -701,9 +733,15 @@ void CKfmModel::vfunc_19(double fTime)
 void CKfmModel::vfunc_32(int n)
 {
     CEquipModel::vfunc_32(n);
+#ifndef MS2_GMS2
     egf::EntityID kId = GetEntityID();
+#else   // MS2_GMS2
+    egf::Entity* pEntity = m_spEntity;
+    egf::EntityID kId = pEntity ? pEntity->GetEntityID() : 0;
+    const egf::EntityID nId = kId;
+#endif  // !MS2_GMS2
     efd::utf8string kAnim(n != 0 ? "Attack_Idle_A" : "Idle_A");
-    efd::utf8string kCur = FUN_141b6f910()->GetCurrentAnimation(kId);
+    efd::utf8string kCur = FUN_141b6f910()->GetCurrentAnimation(kId /*GMS2 nId*/);
     if (FUN_141b6f910()->GetAnimationIdFromName(kId, kAnim) != NiActorManager::INVALID_SEQUENCE_ID) {
         bool bSame = (kAnim == kCur);
         static_cast<Unk_KfmAnimSvc*>(FUN_141b6f910())->PlayAnimation(kId, kAnim, 1.0f, bSame);
@@ -873,9 +911,15 @@ void CKfmModel::SetPonyTailOffset(const CString& strBone, float x, float y, floa
 // @0x141440270
 void CKfmModel::PlaySequence(unsigned int nSeq)
 {
+#ifndef MS2_GMS2
     bool bEmpty = FUN_140de8ea0(FUN_141b6f910()->GetAnimationNameFromId(GetEntityID(), nSeq), efd::utf8string::NullString());
     if (bEmpty)
         static_cast<Unk_KfmAnimSvc*>(FUN_141b6f910())->SetTargetAnimation(GetEntityID(), nSeq, 1.0f, false);
+#else   // MS2_GMS2
+    int nDiff = FUN_141b6f910()->GetAnimationNameFromId(GetEntityID(), nSeq).compare(efd::utf8string::NullString());
+    if (nDiff != 0)
+        static_cast<Unk_KfmAnimSvc*>(FUN_141b6f910())->SetTargetAnimation(GetEntityID(), nSeq, 1.0f, false);
+#endif  // !MS2_GMS2
 }
 
 // @0x141440380

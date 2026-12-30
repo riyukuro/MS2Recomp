@@ -6,7 +6,7 @@
 #define MS2_THIS_FILE ""
 
 #include "ms2/placeholder/ms2stdafx.h"
-#include <atlbase.h>
+#include <efd/SmartPointer.h>
 #include "uiscenetest.h"
 #include "ms2/placeholder/asdata.h"
 #include "ms2/placeholder/cinputkeyhandler.h"
@@ -16,9 +16,12 @@
 
 // The engine's service of a class id (slot 5 = cast, slot 14 of the host = service by id).
 #define ST_V(n) virtual void vfunc_##n();
-class Unk_StService : public IUnknown
+class Unk_StService
 {
 public:
+    ST_V(0)
+    virtual void IncRefCount();
+    virtual void DecRefCount();
     ST_V(3) ST_V(4)
     virtual bool vfunc_5(unsigned int nId, void* ppOut);
     ST_V(6) ST_V(7) ST_V(8) ST_V(9) ST_V(10) ST_V(11) ST_V(12) ST_V(13) ST_V(14) ST_V(15)
@@ -83,7 +86,7 @@ int UISceneTest::vfunc_13()
     {
         if (TSingleton<CInputKeyHandler>::GetInstance()->WasKeyPressed(0x22, false, 0))
         {
-            ATL::CComPtr<Unk_StService> spTracker(
+            efd::SmartPointer<Unk_StService> spTracker(
                 GetTracker(reinterpret_cast<Unk_StMain*>(TSingleton<CMainSystem>::GetInstance())->m_pHost));
             if (spTracker != 0)
                 spTracker->vfunc_16();

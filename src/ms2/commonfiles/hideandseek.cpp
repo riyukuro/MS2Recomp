@@ -47,7 +47,7 @@ struct Unk_RegMarker {};
 // ---- dynamic initializers (.text$di) ----
 
 // @0x1400b8ec0
-static std::map<unsigned, std::vector<int> > s_ridingTable;
+static std::map<unsigned, std::vector<int /*GMS2 unsigned*/> > s_ridingTable;
 
 // @0x1400b8ef0
 static CLockCriticalSection s_lock;
@@ -190,13 +190,13 @@ HideAndSeek::ObjectData::~ObjectData()
 }
 
 // @0x14050a770
-void HideAndSeek::GetRidingObjects(unsigned nMapCode, std::vector<int>& out)
+void HideAndSeek::GetRidingObjects(unsigned nMapCode, std::vector<int /*GMS2 unsigned*/>& out)
 {
     if (Unk_LockGuard guard = s_lock) {} else
     {
         if (s_ridingTable.empty())
             LoadHideAndSeek();
-        std::map<unsigned, std::vector<int> >::iterator it = s_ridingTable.find(nMapCode);
+        std::map<unsigned, std::vector<int /*GMS2 unsigned*/> >::iterator it = s_ridingTable.find(nMapCode);
         if (it != s_ridingTable.end())
 #ifndef MS2_GMS2
             out = it->second;
@@ -235,7 +235,7 @@ void HideAndSeek::LoadHideAndSeek()
             continue;
         unsigned nMapCode = 0;
         XmlGetAttr((class TiXmlElement*)(pNode), "mapCode", nMapCode);
-        std::vector<int> objects;
+        std::vector<int /*GMS2 unsigned*/> objects;
         CString strObjects(((class TiXmlElement*)(pNode))->Attribute("ridingObject"));
         XmlSplitImpl<unsigned>(strObjects, reinterpret_cast<std::vector<unsigned>&>(objects), ",");
 #ifndef MS2_GMS2
@@ -249,7 +249,7 @@ void HideAndSeek::LoadHideAndSeek()
 #endif  // !MS2_GMS2
         {
             if (nMapCode > 0)
-                s_ridingTable.insert(std::pair<unsigned, std::vector<int> >(nMapCode, objects));
+                s_ridingTable.insert(std::pair<unsigned, std::vector<int /*GMS2 unsigned*/> >(nMapCode, objects));
         }
     }
 }

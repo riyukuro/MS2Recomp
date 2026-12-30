@@ -151,6 +151,10 @@ void CGameOptionInputDefault::vfunc_4(int n)
 }
 MS2_REPLACE_METHOD(0x141250C80, CGameOptionInputDefault, vfunc_4, 49, 0x11C004CC);
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/gettabcomponent_gms2.h"
+#endif  // MS2_GMS2
+
 // @0x141250cc0
 void CGameOptionInputDefault::RefreshKeyList(int nCategory)
 {
@@ -194,8 +198,12 @@ void CGameOptionInputDefault::RefreshKeyList(int nCategory)
     }
     static_cast<ASObj*>(static_cast<AScript*>(spList.operator ASScrollingList*()))->FUN_140e06d60("scrollPosition", dScroll);
     spList.operator ASScrollingList*()->vfunc_24(true);
+#ifndef MS2_GMS2
     MS2Ptr<ASUIComponent> spTab = GetOptionDialog()->GetTabComponent(m_nType);
     if (static_cast<ASUIComponent*>(spTab) != 0)
+#else   // MS2_GMS2
+    if (MS2Ptr<ASUIComponent> spTab = GetOptionDialog()->GetTabComponent(m_nType))
+#endif  // !MS2_GMS2
         static_cast<AScript*>(spTab.operator->())->Invoke("refreshScrollBar");
 }
 
@@ -639,10 +647,6 @@ void CGameOptionInputDefault::FUN_141252970()
 }
 MS2_REPLACE_METHOD(0x141252970, CGameOptionInputDefault, FUN_141252970, 355, 0xF2819452);
 
-
-#ifdef MS2_GMS2
-inline int CKeyTable::FUN_140a700b0() { return *reinterpret_cast<int*>(reinterpret_cast<char*>(this) + 0x1a8); }
-#endif  // MS2_GMS2
 // @0x141252ae0
 void CGameOptionInputDefault::FUN_141252ae0()
 {

@@ -419,7 +419,11 @@ void mpvsl_DecTaskOne(__int64, unsigned __int64, int *);
 void * m2vsl_DuplicateObj(void *, int);
 void FUN_140089fa0(::cri07_decfields *);
 void FUN_140089fc0(::cri07_decfields *, int, int);
+#ifndef MS2_GMS2
 void m2vsl_DecTaskOne(__int64, unsigned __int64, int *);
+#else   // MS2_GMS2
+void m2vsl_DecTaskOne(__int64, unsigned __int64, struct cri07_slice_result *);
+#endif  // !MS2_GMS2
 unsigned __int64 FUN_1400b09d0(unsigned __int64, char const *);
 namespace Scaleform { namespace GFx { namespace AS3 { namespace InstanceTraits { namespace fl { void FUN_142402060(::Scaleform::GFx::AS3::ThunkInfo const &, ::Scaleform::GFx::AS3::VM &, ::Scaleform::GFx::AS3::Value const &, ::Scaleform::GFx::AS3::Value &, unsigned int, ::Scaleform::GFx::AS3::Value const *); } } } } }
 namespace Scaleform { namespace GFx { namespace AS3 { void FUN_1424292c0(::Scaleform::GFx::AS3::ThunkInfo const &, ::Scaleform::GFx::AS3::VM &, ::Scaleform::GFx::AS3::Value const &, ::Scaleform::GFx::AS3::Value &, unsigned int, ::Scaleform::GFx::AS3::Value const *); } } }

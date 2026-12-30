@@ -45,6 +45,26 @@ ASStat::ASStat(int nType) : ASObj(nType)
     FUN_1409adbe0("essential", m_essential);
 }
 
+#ifdef MS2_GMS2
+// @gms 0x140551360 ?AddTitle@ASStat@@QEAAXH_J@Z
+void ASStat::AddTitle(int nStat, __int64 nValue)
+{
+    CStringW strName = BlockFormat<CStringW, __int64>(0x58c, GetStatCommonText(nStat), nValue);
+    ASObj row(2);
+    row.SetWStringMember("statName", strName);
+    m_title.PushBack(row.GetValue());
+}
+
+// @gms 0x140551490 ?AddHiddenText@ASStat@@QEAAXH_J@Z
+void ASStat::AddHiddenText(int nStat, __int64 nValue)
+{
+    CStringW strName = GetStringCommon(0x58d);
+    ASObj row(2);
+    row.SetWStringMember("statName", strName);
+    m_hidden.PushBack(row.GetValue());
+}
+#endif  // MS2_GMS2
+
 // @0x1409f04f0
 void ASStat::AddCompare(int nStat, __int64 nValue)
 {

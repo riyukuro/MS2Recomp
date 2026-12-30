@@ -24,7 +24,9 @@ NiAVObject* NiAVObject::GetObjectByNameExcluding(const NiFixedString& kName,
 //------------------------------------------------------------------------------------------------
 .
 55a
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: no shader studio in the global client
     NiGetStudioShaderContext().RemoveNifPath(this);  // MS2: drop the object's nif path record
+#endif
 .
 50a
     m_uiMS2Unknown = 0; // MS2

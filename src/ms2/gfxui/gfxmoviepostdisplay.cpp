@@ -13,6 +13,11 @@
 #include "hook/ms2hook.h"
 #include "ms2/placeholder/gfxmanager.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/asdisplayobject.h"
+#include "ms2/placeholder/asmoviecliploader.h"
+#endif  // MS2_GMS2
+
 // The UISwfEntityManager slots the movies call (vftable 0x143112518; the shared placeholder declares no virtuals). Both
 // take the swf key and the AS root object by value (the callee destroys them).
 class Unk_SwfEntityManagerSlots

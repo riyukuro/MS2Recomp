@@ -167,16 +167,24 @@ void UIItemSocketSystemDialog::OnLoadComplete()
     UIModalDialog::OnLoadComplete();
     if (m_30.get() != 0)
     {
+#ifndef MS2_GMS2
         std::vector<std::pair<int, CStringW> > tabs;
-        tabs.reserve(5 /*GMS2 4*/);
+        tabs.reserve(5);
         tabs.push_back(std::pair<int, CStringW>(0, L"gemstone_upgrade"));
         tabs.push_back(std::pair<int, CStringW>(1, L"gemstone_puton_off"));
         tabs.push_back(std::pair<int, CStringW>(2, L"socket_unlock"));
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xa7))
             tabs.push_back(std::pair<int, CStringW>(3, L"socket_transfer"));
-#ifndef MS2_GMS2
         if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x10f))
             tabs.push_back(std::pair<int, CStringW>(4, L"gemstone_swap"));
+#else   // MS2_GMS2
+        std::vector<std::pair<eItemSocketTab, CStringW> > tabs;
+        tabs.reserve(4);
+        tabs.push_back(std::pair<eItemSocketTab, CStringW>(ITEM_SOCKET_TAB_UPGRADE, L"gemstone_upgrade"));
+        tabs.push_back(std::pair<eItemSocketTab, CStringW>(ITEM_SOCKET_TAB_PUTON_OFF, L"gemstone_puton_off"));
+        tabs.push_back(std::pair<eItemSocketTab, CStringW>(ITEM_SOCKET_TAB_UNLOCK, L"socket_unlock"));
+        if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xb9))
+            tabs.push_back(std::pair<eItemSocketTab, CStringW>(ITEM_SOCKET_TAB_TRANSFER, L"socket_transfer"));
 #endif  // !MS2_GMS2
         int nSelected = 0;
         ASDataProvider array(2);
@@ -186,8 +194,8 @@ void UIItemSocketSystemDialog::OnLoadComplete()
             int nCount = (int)tabs.size();
             for (int i = 0; i < nCount; i++)
             {
-                std::pair<int, CStringW>& tab = tabs[i];
-                const int& nTabId = tab.first;
+                std::pair<int /*GMS2 eItemSocketTab*/, CStringW>& tab = tabs[i];
+                const int /*GMS2 eItemSocketTab*/& nTabId = tab.first;
                 const CStringW& strName = tab.second;
                 FUN_1418fff20(&array, nTabId, strLabel + strName, strTip + strName);
                 if (nTabId == m_nTab)

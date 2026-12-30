@@ -125,7 +125,8 @@ void CItemDefaultData::Load()
 #else   // MS2_GMS2
             CStringW strName;
             XmlQuery(pSlot, "name", strName);
-            CString strSlot = FUN_14016a600(strName, DAT_1439f4840);
+            const wchar_t* pszName = strName;
+            CString strSlot = FUN_14016a600(pszName, DAT_1439f4840);
 #endif  // !MS2_GMS2
             for (TiXmlElement* pItem = ((class TiXmlElement*)((class Unk_XmlNode*)(pSlot))->FirstChild("item")); pItem != 0; pItem = ((class TiXmlElement*)((class Unk_XmlNode*)(pItem))->NextSibling("item"))) {
                 if (!IsElementAvailable((struct Unk_XmlElement*)(pItem)))

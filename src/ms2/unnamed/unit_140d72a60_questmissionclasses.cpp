@@ -261,8 +261,16 @@ void CWeddingMission::ShowRewards(int reward)
     UIRewardNotify* notify = FindRewardNotify(0x4e5d);
     if (notify != 0) {
         CStringW msg = FUN_14028dfa0<__int64>(CStringW(L"s_system_quest_reward_wedding_exp"), data->m_complete.m_weddingExp);
+
+#ifdef MS2_GMS2
+        {
+#endif  // MS2_GMS2
         CStringW image = L"./Data/Resource/Image/ETC/wedding.png";
         notify->FUN_141ac1580(image, msg, 0);
+
+#ifdef MS2_GMS2
+        }
+#endif  // MS2_GMS2
     }
 }
 

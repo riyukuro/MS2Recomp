@@ -1,0 +1,5 @@
+#gms_va	kms_va	why
+14012a830	0	copy constructor of std::bad_alloc: compiler's library, not of the item drop table
+1415f7470	0	constructor of _com_error: compiler's library (comsuppw), not of the post processing service
+140565800	0	_Insert_at of the map SmartPointer<Entity> -> TransparencyElement*: the only caller of the equal code is BGTransparencyMgr, and it frees nodes with that map's _Destroy_if_node (1405675e0)
+140565f90	0	_Insert_hint of the same map: called by three functions of BGTransparencyMgr, calls its _Insert_nohint (140566180)

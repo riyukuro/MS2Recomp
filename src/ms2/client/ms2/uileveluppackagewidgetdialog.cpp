@@ -47,7 +47,7 @@
 
 // ---- statics (init order: the widget list, the header statics, a second copy of them, the key controller) ----
 
-static ATL::CAtlArray<UIEventWidgetDialog*> s_widgets;                  // 0x143abee78
+static /*GMS2 ::*/ ATL::CAtlArray<UIEventWidgetDialog*> s_widgets;                  // 0x143abee78
 
 #include "ms2/placeholder/header_statics_a.h"
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};

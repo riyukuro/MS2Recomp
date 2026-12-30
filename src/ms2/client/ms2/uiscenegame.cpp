@@ -146,7 +146,16 @@ class UISceneGameMaker : public UISceneEntity { public: UISceneGameMaker(); };  
 
 // The finders of the windows that lose their contents when the player leaves the game, expanded in the image.
 template <class T> MS2_GMS2_FIND_UI(T*, Unk_SSGGetDialog, T, int)
-MS2_GMS2_FIND_UI(UIClosetDialog*, Unk_FindCloset, UIClosetDialog, int)
+__forceinline UIClosetDialog* Unk_FindCloset(int nId)
+{
+    CUIService* pService = TSingleton<CUIService>::GetInstance();
+    if (pService == 0)
+        return 0;
+    MS2Ptr<UIObject> spFound = pService->FindObject((eUIClassID)nId);
+    if (spFound.get() == 0)
+        return 0;
+    return dynamic_cast<UIClosetDialog*>((UIObject*)spFound);
+}
 #endif  // MS2_GMS2
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1016,7 +1025,13 @@ class CGameOption   // C3: member view for the former free stand-ins
 {
 public:
     int LoadCharacterOption();
+#ifndef MS2_GMS2
     struct Unk_InterfaceFlag* GetInterfaceChar();
+#else   // MS2_GMS2
+    struct Unk_InterfaceFlag* GetInterfaceChar() { return reinterpret_cast<struct Unk_InterfaceFlag*>(m_interfaceChar); }
+    unsigned char m_pad[0x30];
+    unsigned char m_interfaceChar[0x30];
+#endif  // !MS2_GMS2
 };
 struct Unk_GpState* GetGamepadState(class Unk_GpSettings*);   // C3: was GetGamepadState
 void SetGamepadEnabled(struct Unk_GpState*, bool, bool);   // C3: was (char*, char, int)
@@ -1063,46 +1078,13 @@ __forceinline void UIUpperHudDialog::SetInputMode(int nMode)
 }
 
 // The mouse control switch: the controller and the hud button follow it.
-__forceinline void FUN_14125bd20(Unk_InterfaceFlag* p, bool b)
+__forceinline /*GMS2 __declspec(noinline)*/ void FUN_14125bd20(Unk_InterfaceFlag* p, bool b)
 {
     p->m_b = b;
     TSingleton<CMouseController>::GetInstance()->SetEnabled(b);
     UIUpperHudDialog* pHud = Unk_GsFindUI<UIUpperHudDialog>((eUIClassID)20159);
     if (pHud != 0)
         pHud->SetInputMode(b == false);
-}
-
-// The Escape key in the game: the first thing that can be closed is closed, the game menu opens when nothing is left.
-__forceinline int CloseOnEscape()
-{
-    if (GetGFxManager()->CloseTooltips() != 0)
-        return 1;
-    UICutSceneMovie* pMovie = FindCutSceneMovie(20095);
-    if (pMovie != 0 && pMovie->FUN_1419102c0() != 0)
-        return 0;
-    UIGuideEvent* pGuide = FindGuideEvent(20051);
-    if (pGuide != 0 && pGuide->SkipTextTip() != 0)
-        return 1;
-    if (TSingleton<CUIService>::GetInstance()->IsTextFieldFocused() != 0)
-        return 0;
-    if (FUN_141274ff0() != 0)
-    {
-        if (*reinterpret_cast<unsigned char*>(reinterpret_cast<Unk_ChaosSettings*>(TSingleton<CGameOption>::GetInstance())->FUN_140e09150()) == 0)
-            return 0;
-        CloseAllDialogs();
-    }
-    else
-    {
-        if (TSingleton<CFishingManager>::GetInstance()->FUN_140954150() != 0)
-        {
-            TSingleton<CFishingManager>::GetInstance()->ToggleFishing(0);
-            return 1;
-        }
-        if (FUN_141275080() == 0)
-            return 0;
-        TSingleton<CUIService>::GetInstance()->ToggleDialog((eUIClassID)20001);
-    }
-    return 1;
 }
 #endif  // MS2_GMS2
 void* GetGFxLanguage();   // C3: was GetGFxLanguage
@@ -1641,7 +1623,7 @@ int UISceneGamePlay::HandleDebugHotkeys()
         return 1;
     }
     else if (((Unk_GsLogin*)FUN_14025e7c0())->IsEscapePressed()) {
-        return FUN_1418fcb70 /*GMS2 CloseOnEscape*/();
+        return FUN_1418fcb70();
     }
     else if (((Unk_GsLogin*)FUN_14025e7c0())->IsActionKeyPressed(0x61a91, 0, 0)) {
         ((CKeyTable*)(Unk_GsHk*)(((class Unk_GsHk*)GetKeyTable())))->FUN_14142b300(0x61a91);

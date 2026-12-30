@@ -13,6 +13,13 @@
 
 template <class F> class Delegate;
 
+#ifdef MS2_GMS2
+// How the constructor from a free function is declared; a unit whose image expands it sets __forceinline.
+#ifndef MS2_GMS2_DELEGATE_FN
+#define MS2_GMS2_DELEGATE_FN
+#endif
+#endif  // MS2_GMS2
+
 template <class R, class A1, class A2>
 class Delegate<R(A1, A2)>
 {
@@ -62,11 +69,19 @@ public:
         : m_pImpl(new DelegateImpl<std::pair<C*, R (C::*)(A1, A2)> >(std::make_pair(obj, f)))
     {
     }
+#ifndef MS2_GMS2
     // A free function (microgamemanagercli.cpp: Delegate<bool(int, const CMsgBoxData&)>, 0x140b76b10).
     explicit Delegate(R (*f)(A1, A2))
         : m_pImpl(new DelegateImpl<R (*)(A1, A2)>(f))
     {
     }
+#else   // MS2_GMS2
+    // A free function (microgamemanagercli.cpp: Delegate<bool(int, const CMsgBoxData&)>, 0x140b76b10).
+    MS2_GMS2_DELEGATE_FN explicit Delegate(R (*f)(A1, A2))
+        : m_pImpl(new DelegateImpl<R (*)(A1, A2)>(f))
+    {
+    }
+#endif  // !MS2_GMS2
     // A captureless lambda by value (uisystemmenudialog.cpp 0x141b15070): converts to the function pointer, then as above.
     template <class L>
     explicit Delegate(L l)
@@ -132,6 +147,10 @@ public:
         template <class C, class M> static R Call(std::pair<C*, M>& p, A1 a1) { return (p.first->*p.second)(a1); }
         static R Call(R (*&pfn)(A1), A1 a1) { return pfn(a1); }   // a free function (ugcmanager_5.cpp)
 
+#ifdef MS2_GMS2
+        template <class T> static R Call(R (*&pfn)(T), A1 a1) { return pfn(a1); }   // its parameter type differs from A1
+#endif  // MS2_GMS2
+
         F m_f;
     };
 
@@ -147,6 +166,15 @@ public:
         : m_pImpl(new DelegateImpl<R (*)(A1)>(f))
     {
     }
+
+#ifdef MS2_GMS2
+    // A free function whose parameter type differs from A1 (the url functions of ugcmanager_4.cpp take CString by value).
+    template <class T>
+    explicit Delegate(R (*f)(T))
+        : m_pImpl(new DelegateImpl<R (*)(T)>(f))
+    {
+    }
+#endif  // MS2_GMS2
     Delegate(const Delegate& o);        // declared (appended by the uiobject.cpp agent): a user copy ctor makes a by-value
                                         // Delegate argument go by reference to a caller temp that the callee destroys
                                         // (UIObject::OnLoadComplete 0x14131ec00); without it the ABI passes it in a register

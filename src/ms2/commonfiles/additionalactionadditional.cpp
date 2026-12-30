@@ -357,6 +357,7 @@
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/cstringtable.h"
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tset_traits<unsigned int, std::less<unsigned int>, std::allocator<unsigned int>, false> >::clear
 #endif  // MS2_GMS2
 class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
@@ -901,7 +902,7 @@ unsigned AdditionalLevelData::GetID()
 #ifndef MS2_GMS2
     return m_pParent->GetID();
 #else   // MS2_GMS2
-    return m_nID;
+    return m_prop.m_nID;
 #endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140171820, AdditionalLevelData, GetID, 28, 0x38E5F7D7);
@@ -909,14 +910,14 @@ MS2_REPLACE_METHOD(0x140171820, AdditionalLevelData, GetID, 28, 0x38E5F7D7);
 // @0x140171850
 unsigned short AdditionalLevelData::GetLevel()
 {
-    return m_nLevel;
+    return m_nLevel /*GMS2 m_prop.m_nLevel*/;
 }
 MS2_REPLACE_METHOD(0x140171850, AdditionalLevelData, GetLevel, 15, 0x5A25BA0C);
 
 // @0x140171870
 int AdditionalLevelData::GetGroup()
 {
-    return m_nGroup;
+    return m_nGroup /*GMS2 m_prop.m_nGroup*/;
 }
 MS2_REPLACE_METHOD(0x140171870, AdditionalLevelData, GetGroup, 14, 0xBA6447E3);
 
@@ -926,7 +927,7 @@ bool AdditionalLevelData::IsBuff()
 #ifndef MS2_GMS2
     return !m_pParent->IsDebuff();
 #else   // MS2_GMS2
-    return m_nBuffType == 1;
+    return m_prop.m_nBuffType == 1;
 #endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140171890, AdditionalLevelData, IsBuff, 58, 0xD2D99F17);
@@ -937,7 +938,7 @@ BuffMainType AdditionalLevelData::GetMainType()
 #ifndef MS2_GMS2
     return m_pParent->GetMainType();
 #else   // MS2_GMS2
-    return m_eMainType;
+    return m_prop.m_eMainType;
 #endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1401718d0, AdditionalLevelData, GetMainType, 28, 0x8D70E619);
@@ -1409,55 +1410,63 @@ MS2_REPLACE_METHOD(0x140172a30, AdditionalLevelData, Load, 9369, 0xE0D30C1F);
 #endif  // !MS2_GMS2
 
 // @0x140174ee0
-bool AdditionalLevelData::HasRevival()
+bool /*GMS2 int*/ AdditionalLevelData::HasRevival()
 {
+#ifndef MS2_GMS2
     return m_motion.m_nRevival != 0;
+#else   // MS2_GMS2
+    return m_prop.m_motion.m_nRevival;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140174ee0, AdditionalLevelData, HasRevival, 48, 0xC578185F);
 
 // @0x140174f20
-bool AdditionalLevelData::IsRecovery()
+bool /*GMS2 int*/ AdditionalLevelData::IsRecovery()
 {
-    if (m_nDotCondition != 0 && m_nIntervalTick < 1)
+    if (m_nDotCondition /*GMS2 m_prop.m_nDotCondition*/ != 0 && m_nIntervalTick /*GMS2 m_prop.m_nIntervalTick*/ < 1)
         return false;
-    return m_recovery.m_fRecoveryRate > 0 || m_recovery.m_fHpRate > 0 || m_recovery.m_nHpValue > 0 ||
-           m_recovery.m_fSpRate > 0 || m_recovery.m_nSpValue > 0 || m_recovery.m_fEpRate > 0 ||
+    return m_recovery /*GMS2 m_prop.m_recovery*/.m_fRecoveryRate > 0 || m_recovery /*GMS2 m_prop.m_recovery*/.m_fHpRate > 0 || m_recovery /*GMS2 m_prop.m_recovery*/.m_nHpValue > 0 ||
+           m_recovery /*GMS2 m_prop.m_recovery*/.m_fSpRate > 0 || m_recovery /*GMS2 m_prop.m_recovery*/.m_nSpValue > 0 || m_recovery /*GMS2 m_prop.m_recovery*/.m_fEpRate > 0 ||
+#ifndef MS2_GMS2
            m_recovery.m_nEpValue > 0;
+#else   // MS2_GMS2
+           m_prop.m_recovery.m_nEpValue > 0 || m_prop.m_recovery.m_fHpConsumeRate > 0 || m_prop.m_recovery.m_fSpConsumeRate > 0;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140174f20, AdditionalLevelData, IsRecovery, 176, 0xD78B1BF1);
 
 // @0x140174fe0
-bool AdditionalLevelData::IsDotDamage()
+bool /*GMS2 int*/ AdditionalLevelData::IsDotDamage()
 {
-    if (m_nDotCondition != 0 && m_nIntervalTick < 1)
+    if (m_nDotCondition /*GMS2 m_prop.m_nDotCondition*/ != 0 && m_nIntervalTick /*GMS2 m_prop.m_nIntervalTick*/ < 1)
         return false;
-    return m_dotDamage.m_fRate > 0 || m_dotDamage.m_nValue > 0 || m_dotDamage.m_fDamageByTargetMaxHP > 0 ||
-           m_dotDamage.m_nSpValue > 0 || m_dotDamage.m_nEpValue > 0;
+    return m_dotDamage /*GMS2 m_prop.m_dotDamage*/.m_fRate > 0 || m_dotDamage /*GMS2 m_prop.m_dotDamage*/.m_nValue > 0 || m_dotDamage /*GMS2 m_prop.m_dotDamage*/.m_fDamageByTargetMaxHP > 0 ||
+           m_dotDamage /*GMS2 m_prop.m_dotDamage*/.m_nSpValue > 0 || m_dotDamage /*GMS2 m_prop.m_dotDamage*/.m_nEpValue > 0;
 }
 MS2_REPLACE_METHOD(0x140174fe0, AdditionalLevelData, IsDotDamage, 136, 0x154BFAC0);
 
 // @0x140175070
-bool AdditionalLevelData::HasDuration()
+bool /*GMS2 int*/ AdditionalLevelData::HasDuration()
 {
-    return m_nIntervalTick > 0 || m_nDurationTick > 0.0f;
+    return m_nIntervalTick /*GMS2 m_prop.m_nIntervalTick*/ > 0 || m_nDurationTick /*GMS2 m_prop.m_nDurationTick*/ > 0.0f;
 }
 MS2_REPLACE_METHOD(0x140175070, AdditionalLevelData, HasDuration, 67, 0x07D8EA23);
 
 // @0x1401750c0
-bool AdditionalLevelData::IsExp()
+bool /*GMS2 int*/ AdditionalLevelData::IsExp()
 {
-    if (m_nDotCondition != 0 && m_nIntervalTick < 1)
+    if (m_nDotCondition /*GMS2 m_prop.m_nDotCondition*/ != 0 && m_nIntervalTick /*GMS2 m_prop.m_nIntervalTick*/ < 1)
         return false;
-    return m_nExpValue > 0;
+    return m_nExpValue /*GMS2 m_prop.m_nExpValue*/ > 0;
 }
 MS2_REPLACE_METHOD(0x1401750c0, AdditionalLevelData, IsExp, 74, 0x686A1053);
 
 // @0x140175110
-bool AdditionalLevelData::IsDotBuff()
+bool /*GMS2 int*/ AdditionalLevelData::IsDotBuff()
 {
-    if (m_nDotCondition != 0 && m_nIntervalTick < 1)
+    if (m_nDotCondition /*GMS2 m_prop.m_nDotCondition*/ != 0 && m_nIntervalTick /*GMS2 m_prop.m_nIntervalTick*/ < 1)
         return false;
-    return m_dotBuff.m_nBuffID != 0 && m_dotBuff.m_nBuffLevel != 0;
+    return m_dotBuff /*GMS2 m_prop.m_dotBuff*/.m_nBuffID != 0 && m_dotBuff /*GMS2 m_prop.m_dotBuff*/.m_nBuffLevel != 0;
 }
 MS2_REPLACE_METHOD(0x140175110, AdditionalLevelData, IsDotBuff, 90, 0x02CC46B3);
 
@@ -1485,35 +1494,35 @@ MS2_REPLACE_METHOD(0x1401751f0, AdditionalLevelData, IsSpread, 33, 0x2C4D1636);
 // @0x140175220
 bool AdditionalLevelData::HasOverlapKeepEffect()
 {
-    return m_motion.m_overlapKeepEffect.HasKeep();
+    return m_motion /*GMS2 m_prop.m_motion*/.m_overlapKeepEffect.HasKeep();
 }
 MS2_REPLACE_METHOD(0x140175220, AdditionalLevelData, HasOverlapKeepEffect, 33, 0xDBC9A076);
 
 // @0x140175250
 bool AdditionalLevelData::IsKeepCondition99()
 {
-    return m_nKeepCondition == 99;
+    return m_nKeepCondition /*GMS2 m_prop.m_nKeepCondition*/ == 99;
 }
 MS2_REPLACE_METHOD(0x140175250, AdditionalLevelData, IsKeepCondition99, 45, 0xCB9429B6);
 
 // @0x140175290
 bool AdditionalLevelData::IsHideBuffIcon()
 {
-    return IsKeepCondition99() || m_ui.m_bIsHideCooltime;
+    return IsKeepCondition99() || m_ui /*GMS2 m_prop.m_ui*/.m_bIsHideCooltime;
 }
 MS2_REPLACE_METHOD(0x140175290, AdditionalLevelData, IsHideBuffIcon, 70, 0x1C424E11);
 
 // @0x1401752e0
 bool /*GMS2 int*/ AdditionalLevelData::IsInfinitySP()
 {
-    return m_ui.m_bInfinitySP;
+    return m_ui /*GMS2 m_prop.m_ui*/.m_bInfinitySP;
 }
 MS2_REPLACE_METHOD(0x1401752e0, AdditionalLevelData, IsInfinitySP, 18, 0x3D345621);
 
 // @0x140175300
 bool /*GMS2 int*/ AdditionalLevelData::IsVisibleItemOption()
 {
-    return m_ui.m_bVisibleItemOption;
+    return m_ui /*GMS2 m_prop.m_ui*/.m_bVisibleItemOption;
 }
 MS2_REPLACE_METHOD(0x140175300, AdditionalLevelData, IsVisibleItemOption, 18, 0x01DAD13E);
 
@@ -1568,7 +1577,7 @@ MS2_REPLACE_METHOD(0x140175320, AdditionalLevelData, LoadOverlapKeepEffect, 911,
 // @0x1401756c0
 CString AdditionalLevelData::GetIcon()
 {
-    return m_ui.m_strIcon;
+    return m_ui /*GMS2 m_prop.m_ui*/.m_strIcon;
 }
 MS2_REPLACE_METHOD(0x1401756c0, AdditionalLevelData, GetIcon, 68, 0x21AB1E14);
 
@@ -1594,7 +1603,7 @@ unsigned short AdditionalLevelData::GetKeyLevel(unsigned __int64 nKey)
 // @0x140175790
 bool AdditionalLevelData::HasSA(SAType eType) const
 {
-    return m_status.m_mapSA.find(eType) != m_status.m_mapSA.end();
+    return m_status /*GMS2 m_prop.m_status*/.m_mapSA.find(eType) != m_status /*GMS2 m_prop.m_status*/.m_mapSA.end();
 }
 MS2_REPLACE_METHOD(0x140175790, AdditionalLevelData, HasSA, 90, 0x98781FA0);
 

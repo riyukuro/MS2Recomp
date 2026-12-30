@@ -42,7 +42,11 @@ MS2_CHECK_SIZE(StateLocalController, 0x50);
 class StatePcGuideObjectController : public StateLocalController
 {
 public:
+#ifndef MS2_GMS2
     StatePcGuideObjectController();                         // 0x1410a6bb0
+#else   // MS2_GMS2
+    StatePcGuideObjectController() {}
+#endif  // !MS2_GMS2
     // ~StatePcGuideObjectController() is implicit: 0x1410a6df0 only calls the base dtor 0x1410a6dc0
     virtual void vfunc_0() override;                        // 0 0x1417b7a00
 

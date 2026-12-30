@@ -35,6 +35,11 @@
 #include <vector>
 #include "ms2/commonfiles/contentshutdown.h"  // C3: CContentShutdown::Get
 
+#ifdef MS2_GMS2
+// The bill list taken by value is let go in place.
+template <> __forceinline MS2Ptr<TMarketBillDataParam>::~MS2Ptr() { Release(); }
+#endif  // MS2_GMS2
+
 MS2_EMIT_CRT_MEMMOVE_S();
 
 // ---- statics of the market's shared headers (the two sort name tables, then the key controller) ----
@@ -176,6 +181,13 @@ void PaybackManagerClient::TogglePaybackDialog()
         (((CUIService*)(TSingleton<CUIService>::GetInstance()))->ToggleDialog((eUIClassID)(0x4f93)));
 }
 
+
+#ifdef MS2_GMS2
+int PaybackManagerClient::FUN_140a8b320() const
+{
+    return m_nLevel;
+}
+#endif  // MS2_GMS2
 // @0x140a8b340
 unsigned PaybackManagerClient::GetMerat() const
 {

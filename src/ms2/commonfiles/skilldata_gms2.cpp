@@ -113,6 +113,13 @@ int SkillData::LoadFile()
     return 1;
 }
 
+// Nobody calls it: the name is invented, and it can as well be a method of the class.
+// @gms 0x140462a20 ?Unk_LoadSkillText@@YAHPEAVSkillData@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
+int Unk_LoadSkillText(SkillData*, CStringW)
+{
+    return 0;
+}
+
 // @gms 0x140462a40 ?GetSkillData@SkillDataTable@@SA?AV?$MS2Ptr@VSkillData@@@@I@Z
 MS2Ptr<SkillData> SkillDataTable::GetSkillData(unsigned nSkillId)
 {
@@ -193,12 +200,11 @@ TPtrValue<SkillDataTable::SkillMap> SkillDataTable::FindGroup(unsigned nGroupId)
 unsigned SkillDataTable::GetWeaponSkillId(unsigned nSkillId)
 {
     MS2Ptr<SkillData> spSkill = GetSkillData(nSkillId);
-    if (spSkill && spSkill->m_basic.m_kinds.m_nWeaponDependency != 0)
-    {
-        PC* pPC = static_cast<PC*>(WorldService::GetInstance()->GetLocalPlayer());
-        if (pPC != 0)
-            return pPC->GetNormalAttackSkillId();
-    }
+    if (!spSkill || spSkill->m_basic.m_kinds.m_nWeaponDependency == 0)
+        return nSkillId;
+    PC* pPC = static_cast<PC*>(WorldService::GetInstance()->GetLocalPlayer());
+    if (pPC != 0)
+        return pPC->GetNormalAttackSkillId();
     return nSkillId;
 }
 

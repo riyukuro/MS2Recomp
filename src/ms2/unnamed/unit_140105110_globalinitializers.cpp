@@ -39,11 +39,27 @@ template Matrix4x4<float> Matrix4x4<float>::Identity;       // 0x140105150
 // Winsock start-up object (ctor 0x141803bb0: version 2.0, result unused).
 struct Unk_WsaStartup
 {
-    int m_nResult;
+    int /*GMS2 volatile int*/ m_nResult;
     Unk_WsaStartup();
     ~Unk_WsaStartup();
 };
 static Unk_WsaStartup s_wsaStartup;
+
+#ifdef MS2_GMS2
+__forceinline Unk_WsaStartup::Unk_WsaStartup()
+{
+    WSADATA wsaData;
+    WSAStartup(MAKEWORD(2, 0), &wsaData);
+}
+
+// The clean-up stands in the exit function: it waits for the running socket threads to end, five seconds at most.
+__forceinline Unk_WsaStartup::~Unk_WsaStartup()
+{
+    for (int i = 0; m_nResult && i < 50; i++)
+        Sleep(100);
+    WSACleanup();
+}
+#endif  // MS2_GMS2
 
 static CString s_str_binding("binding");
 static CString s_str_characterName("characterName");

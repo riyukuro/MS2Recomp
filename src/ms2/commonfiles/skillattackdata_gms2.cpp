@@ -8,6 +8,8 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/commonfiles/skillattackdata.h"
 
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<SkillActionSkill>>::~CAtlArray
+
 class Unk_XmlNode
 {
 public:

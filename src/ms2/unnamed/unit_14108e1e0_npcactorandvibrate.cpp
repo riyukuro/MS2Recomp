@@ -413,12 +413,30 @@ unsigned int NpcConstantValue(Unk_NpcConstant<unsigned>* pValue);
 
 static CString s_strSortTypeNames1[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill1 = "skill";
+
+#ifdef MS2_GMS2
+static CString s_strStunTag("stun");
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_strStun1 = "stun";
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+#endif  // MS2_GMS2
 static egf::EntityID s_pointer1(0);
 static Unk_1402a9d70 s_condition1(17, 0.75f, 0.25f, 2.25f, 10);
 
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+#endif  // MS2_GMS2
 static CString s_strSkill2 = "skill";
+
+#ifdef MS2_GMS2
+static CString s_strStunTag2("stun");
+#endif  // MS2_GMS2
 static CString s_strStun2 = "stun";
 static egf::EntityID s_pointer2(0);
 static Unk_1402a9d70 s_condition2(17, 0.75f, 0.25f, 2.25f, 10);
@@ -598,7 +616,7 @@ int CNpc::vfunc_10()
         }
         WorldService::GetInstance()->AddCombatBgmTracker(GetEntityID());
         ((class COptimizer*)GetOptimizer())->AddSuppressor(GetEntityID());
-        if ((m_spNpcData->m_nClass == 3 || m_spNpcData->m_nClass == 4) && vfunc_116 /*GMS2 gms_vfunc_136*/() == 0)
+        if ((m_spNpcData->m_nClass /*GMS2 m_basic.m_nClass*/ == 3 || m_spNpcData->m_nClass /*GMS2 m_basic.m_nClass*/ == 4) && vfunc_116 /*GMS2 gms_vfunc_136*/() == 0)
             ((class COptimizer*)GetOptimizer())->FUN_14109ac50(0);
     }
     m_strED0 = m_spNpcData->m_dead.GetRandomDefaultAction();
@@ -607,16 +625,16 @@ int CNpc::vfunc_10()
     UpdateQuestVisibility();
     if (m_unk_15c == 0) {
         BuildCollision();
-        if (!m_spNpcData->m_strKeepEffect.IsEmpty()) {
+        if (!m_spNpcData->m_strKeepEffect /*GMS2 m_basic.m_strKeepEffect*/.IsEmpty()) {
             NoticeMessage kQuery;
-            kQuery.m_strName = m_spNpcData->m_strKeepEffect;
+            kQuery.m_strName = m_spNpcData->m_strKeepEffect /*GMS2 m_basic.m_strKeepEffect*/;
             kQuery.SetActor(GetObjectId());
             kQuery.m_nObject = m_spNpcData->IsBoss() ? 6 /*GMS2 4*/ : 5 /*GMS2 3*/;
             m_nE54 = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(reinterpret_cast<Unk_EffectTarget&>(kQuery));
         }
-        if (!m_spNpcData->m_strCreateEffect.IsEmpty()) {
+        if (!m_spNpcData->m_strCreateEffect /*GMS2 m_basic.m_strCreateEffect*/.IsEmpty()) {
             NoticeMessage kQuery;
-            kQuery.m_strName = m_spNpcData->m_strCreateEffect;
+            kQuery.m_strName = m_spNpcData->m_strCreateEffect /*GMS2 m_basic.m_strCreateEffect*/;
             kQuery.SetActor(GetObjectId());
             kQuery.m_nObject = m_spNpcData->IsBoss() ? 6 /*GMS2 4*/ : 5 /*GMS2 3*/;
             TSingleton<CEffectService>::GetInstance()->InsertEffect(reinterpret_cast<Unk_EffectTarget&>(kQuery));
@@ -626,11 +644,11 @@ int CNpc::vfunc_10()
     Unk_PCBaseComp_a88* pEmoticon;
     Unk_PCBaseComp_a88* pDead = pEmoticon = static_cast<Unk_PCBaseComp_a88*>(vfunc_83().get());   // dead copy, as in the exe
     if (pEmoticon != NULL) {
-        if (!m_spNpcData->m_strIcon.IsEmpty()) {
-            if (m_spNpcData->m_strIcon != "empty") {
+        if (!m_spNpcData->m_strIcon /*GMS2 m_basic.m_strIcon*/.IsEmpty()) {
+            if (m_spNpcData->m_strIcon /*GMS2 m_basic.m_strIcon*/ != "empty") {
                 pEmoticon->FUN_140f49470();
                 pEmoticon->FUN_14192f8b0(0);
-                pEmoticon->FUN_14192f8d0(m_spNpcData->m_strIcon);
+                pEmoticon->FUN_14192f8d0(m_spNpcData->m_strIcon /*GMS2 m_basic.m_strIcon*/);
                 pEmoticon->vfunc_2();
             }
         } else if (0 < m_spNpcData->GetKind()) {
@@ -708,7 +726,7 @@ void CNpc::vfunc_47(bool b)
     else
         GameObject::vfunc_47(b);
 #else   // MS2_GMS2
-    GameObject::vfunc_47(m_spNpcData->m_nSkipFrame ? b : false);
+    GameObject::vfunc_47(m_spNpcData->m_basic.m_nSkipFrame == 0 ? false : b);
 #endif  // !MS2_GMS2
 }
 
@@ -741,7 +759,7 @@ Unk_PCBaseFxLib* CNpc::vfunc_70()
 // @0x14108fd90
 int CNpc::vfunc_64()
 {
-    return m_spNpcData->m_nHitImmune;
+    return m_spNpcData->m_nHitImmune /*GMS2 m_basic.m_nHitImmune*/;
 }
 
 // @0x14108fdc0
@@ -769,7 +787,7 @@ MS2Ptr<Unk_PCBaseComp_a58> CNpc::vfunc_80()
     if (((class COptimizer*)GetOptimizer())->FUN_1409f7ea0() != 0 && FUN_14123dbd0() == 0)
         return MS2Ptr<Unk_PCBaseComp_a58>(0);
     if (m_spA58 == 0) {
-        bool bHpBar = GetNpcData()->m_bHpBar;
+        bool bHpBar = GetNpcData()->m_bHpBar /*GMS2 m_basic.m_bHpBar*/;
         if (bHpBar) {
             Unk_PCBaseComp_a58* pBar = (m_spA58 = reinterpret_cast<const MS2Ptr<Unk_PCBaseComp_a58>&>(static_cast<const MS2Ptr<UIHpBar::Entity>&>(GetHpBarEntity(m_unk_70)))).get();
             if (pBar != 0)
@@ -790,14 +808,14 @@ MS2Ptr<Unk_PCBaseComp_a78> CNpc::vfunc_82()
 #ifndef MS2_GMS2
     if (GetNpcData().operator->()->GetNametag()) {
 #else   // MS2_GMS2
-    if (GetNpcData().operator->()->m_bNametag) {
+    if (GetNpcData().operator->()->m_basic.m_bNametag) {
 #endif  // !MS2_GMS2
         Unk_PCBaseComp_a78* pTag = (m_spA78 = reinterpret_cast<const MS2Ptr<Unk_PCBaseComp_a78>&>(static_cast<const MS2Ptr<UINameTag::Entity>&>(CreateNameTagEntity(m_unk_70)))).get();
         if (pTag != 0) {
 #ifndef MS2_GMS2
             m_spA78->FUN_141a5e4c0(GetNpcData()->GetUnknown12());
 #else   // MS2_GMS2
-            m_spA78->FUN_141a5e4c0(GetNpcData()->m_nNametagSize);
+            m_spA78->FUN_141a5e4c0(GetNpcData()->m_basic.m_nNametagSize);
 #endif  // !MS2_GMS2
             m_spA78->FUN_141a5e500(((class NpcDataCli*)(class NpcDataCli*)(GetNpcData().operator->()))->GetClassConstant());
             m_spA78->vfunc_2();
@@ -1111,7 +1129,7 @@ void CNpc::ApplySyncBlock(CByteBuffer& buf)
     } else if (nState == 0x16) {
         int nTalking = TSingleton<UITalkManager>::GetInstance()->GetTalking();
         if (FUN_14166cc80() == 0x49 && nTalking == 0) {
-            if (GetNpcData()->m_bLookAtMyPCWhenTalking) {
+            if (GetNpcData()->m_bLookAtMyPCWhenTalking /*GMS2 m_lookTarget.m_bLookAtMyPCWhenTalking*/) {
                 if (reinterpret_cast<CQuestManager*>(FUN_140764020())->IsPortalSummonRequestActive() != 0) {
                     Vector3 ptTarget = reinterpret_cast<CQuestManager*>(FUN_140764020())->GetTargetObjectPosition();
                     if (reinterpret_cast<const efd::Point3&>(ptTarget) != efd::Point3::ZERO)
@@ -1121,7 +1139,7 @@ void CNpc::ApplySyncBlock(CByteBuffer& buf)
             return;
         }
         if (FUN_14166cc80() == 0x48 && nTalking != 0) {
-            if (GetNpcData()->m_bLookAtMyPCWhenTalking) {
+            if (GetNpcData()->m_bLookAtMyPCWhenTalking /*GMS2 m_lookTarget.m_bLookAtMyPCWhenTalking*/) {
                 PCBase* pPlayer = (PCBase*)WorldService::GetInstance()->GetLocalPlayer();
                 if (pPlayer != NULL)
                     LookAtPoint(static_cast<const efd::Point3&>(pPlayer->vfunc_18()), 0);
@@ -1132,7 +1150,7 @@ void CNpc::ApplySyncBlock(CByteBuffer& buf)
         return;
     } else if (nState == 0x38) {
         if (reinterpret_cast<CQuestManager*>(FUN_140764020())->IsPortalSummonRequestActive() != 0) {
-            if (GetNpcData()->m_bLookAtMyPCWhenTalking) {
+            if (GetNpcData()->m_bLookAtMyPCWhenTalking /*GMS2 m_lookTarget.m_bLookAtMyPCWhenTalking*/) {
                 Vector3 ptTarget = reinterpret_cast<CQuestManager*>(FUN_140764020())->GetTargetObjectPosition();
                 if (reinterpret_cast<const efd::Point3&>(ptTarget) != efd::Point3::ZERO)
                     LookAtPoint(reinterpret_cast<const efd::Point3&>(ptTarget), 0);
@@ -1292,7 +1310,7 @@ int CNpc::GetNpcClass()
 {
     if (m_spNpcData == 0)
         return 0;
-    return m_spNpcData->m_nClass;
+    return m_spNpcData->m_nClass /*GMS2 m_basic.m_nClass*/;
 }
 
 // @0x141093510
@@ -1445,7 +1463,7 @@ void CNpc::FUN_141093eb0()
 void CNpc::PlayStartSound()
 {
     if (m_spNpcData.get() != 0)
-        ((class CEffectService*)(class CEffectService*)(TSingleton<CEffectService>::GetInstance()))->PlayVoiceAt(m_spNpcData->m_strSoundStart, *(class NiPoint3 const*)&static_cast<class efd::Point3 const&>(vfunc_18()));
+        ((class CEffectService*)(class CEffectService*)(TSingleton<CEffectService>::GetInstance()))->PlayVoiceAt(m_spNpcData->m_strSoundStart /*GMS2 m_basic.m_strSoundStart*/, *(class NiPoint3 const*)&static_cast<class efd::Point3 const&>(vfunc_18()));
 }
 
 // @0x141094050
@@ -1454,7 +1472,7 @@ void CNpc::PlayEndSound()
     if (MS2Ptr<Unk_PCBaseComp_aa8> spBalloon = vfunc_85())
         spBalloon->vfunc_3();
     if (m_spNpcData.get() != 0)
-        ((class CEffectService*)(class CEffectService*)(TSingleton<CEffectService>::GetInstance()))->PlayVoiceAt(m_spNpcData->m_strSoundEnd, *(class NiPoint3 const*)&static_cast<class efd::Point3 const&>(vfunc_18()));
+        ((class CEffectService*)(class CEffectService*)(TSingleton<CEffectService>::GetInstance()))->PlayVoiceAt(m_spNpcData->m_strSoundEnd /*GMS2 m_basic.m_strSoundEnd*/, *(class NiPoint3 const*)&static_cast<class efd::Point3 const&>(vfunc_18()));
 }
 
 // The ui an npc type opens on talk (0: none).
@@ -1590,8 +1608,8 @@ int CNpc::vfunc_69()
 #else   // MS2_GMS2
     if (spData.get() == 0)
         return 0;
-    if (spData->m_nEmotionId != 0)
-        return spData->m_nEmotionId;
+    if (spData->m_basic.m_nEmotionId != 0)
+        return spData->m_basic.m_nEmotionId;
     return spData->GetId();
 #endif  // !MS2_GMS2
 }
@@ -2052,8 +2070,8 @@ void CNpc::vfunc_33(void* a, efd::Point3 kHit)
         if (nOwnerRel == 1) {
             float fFadeIn = DAT_1439f6ff4;
             float fFadeOut = DAT_1439f6ff8;
-            AddColorBoost(m_spNpcData->m_fDamagedColorScale, fFadeIn, fFadeOut);
-            float fAmp = m_spNpcData->m_fDamagedVibrateAmp;
+            AddColorBoost(m_spNpcData->m_fDamagedColorScale /*GMS2 m_basic.m_fDamagedColorScale*/, fFadeIn, fFadeOut);
+            float fAmp = m_spNpcData->m_fDamagedVibrateAmp /*GMS2 m_basic.m_fDamagedVibrateAmp*/;
 #ifndef MS2_GMS2
             if (pAttack != 0)
                 fAmp = fAmp * pAttack->m_damage.m_fDamagedVibrateRatio;
@@ -2062,8 +2080,8 @@ void CNpc::vfunc_33(void* a, efd::Point3 kHit)
             if (pHit != 0)
                 fAmp = fAmp * pHit->m_damage.m_fDamagedVibrateRatio;
 #endif  // !MS2_GMS2
-            if (0.0f < m_spNpcData->m_fDamagedVibrateDuration && 0.0f < fAmp)
-                m_vibrate.Start(fNow, fNow + m_spNpcData->m_fDamagedVibrateDuration, fAmp);
+            if (0.0f < m_spNpcData->m_fDamagedVibrateDuration /*GMS2 m_basic.m_fDamagedVibrateDuration*/ && 0.0f < fAmp)
+                m_vibrate.Start(fNow, fNow + m_spNpcData->m_fDamagedVibrateDuration /*GMS2 m_basic.m_fDamagedVibrateDuration*/, fAmp);
             if (bBoss)
                 reinterpret_cast<MyPC*>(pPlayer)->FUN_14152e240(GetObjectId());
         }
@@ -2078,7 +2096,7 @@ void CNpc::vfunc_33(void* a, efd::Point3 kHit)
             float fVolume = ReadConstant(*pVolume);
 #endif  // !MS2_GMS2
             TSingleton<CEffectService>::GetInstance()->PlayHitSound(static_cast<CDamageRecord*>(a)->GetAttackMaterial(),
-                m_spNpcData->m_nDefenceMaterial, nOwnerRel, vfunc_18(), fVolume);
+                m_spNpcData->m_nDefenceMaterial /*GMS2 m_basic.m_nDefenceMaterial*/, nOwnerRel, vfunc_18(), fVolume);
         }
     }
     if (kHit == efd::Point3::ZERO) {
@@ -2133,7 +2151,7 @@ void CNpc::vfunc_34(void* p)
         MS2Ptr<AdditionalCli> spBuff = reinterpret_cast<AdditionalCliList&>(m_unk_748).FUN_14096fc80(static_cast<CDotDamageRecord*>(p)->m_nEffectLevel);
         if (spBuff.IsNull())
             break;
-        int nMaterial = spBuff->GetLevelData()->m_dotDamage.m_nSoundMaterial;
+        int nMaterial = spBuff->GetLevelData()->m_dotDamage /*GMS2 m_prop.m_dotDamage*/.m_nSoundMaterial;
         if (nMaterial == 0)
             break;
 #ifndef MS2_GMS2
@@ -2143,7 +2161,7 @@ void CNpc::vfunc_34(void* p)
         Common::Constants::Value<float>* pVolume = nOwnerRel == 1 ? &GetClientConstants()->VolumeMyPcToNpc : &GetClientConstants()->VolumePcToNpc;
         float fVolume = ReadConstant(*pVolume);
 #endif  // !MS2_GMS2
-        TSingleton<CEffectService>::GetInstance()->PlayHitSound(nMaterial, m_spNpcData->m_nDefenceMaterial,
+        TSingleton<CEffectService>::GetInstance()->PlayHitSound(nMaterial, m_spNpcData->m_nDefenceMaterial /*GMS2 m_basic.m_nDefenceMaterial*/,
             nOwnerRel, vfunc_18(), fVolume);
     } while (0);
 #ifndef MS2_GMS2
@@ -2207,7 +2225,7 @@ void CNpc::vfunc_35(void* p)
         float fVolume = ReadConstant(*pVolume);
 #endif  // !MS2_GMS2
         TSingleton<CEffectService>::GetInstance()->PlayHitSound(static_cast<CSplashDamageRecord*>(p)->GetAttackMaterial(),
-            m_spNpcData->m_nDefenceMaterial, nOwnerRel, vfunc_18(), fVolume);
+            m_spNpcData->m_nDefenceMaterial /*GMS2 m_basic.m_nDefenceMaterial*/, nOwnerRel, vfunc_18(), fVolume);
         m_spSkillRow = static_cast<CSplashDamageRecord*>(p)->m_spLevel;
         m_nD80 = static_cast<CSplashDamageRecord*>(p)->GetAttackData()->m_nDirection;
     }
@@ -2241,9 +2259,9 @@ void CNpc::FUN_141098fb0(int nKind)
 {
     CString strEffect;
     if (nKind == 0)
-        strEffect = m_spNpcData->m_strDeadEffect;
+        strEffect = m_spNpcData->m_strDeadEffect /*GMS2 m_basic.m_strDeadEffect*/;
     else if (nKind == 1)
-        strEffect = m_spNpcData->m_strDamageEffect;
+        strEffect = m_spNpcData->m_strDamageEffect /*GMS2 m_basic.m_strDamageEffect*/;
     if (!strEffect.IsEmpty()) {
         NoticeMessage kQuery;
         kQuery.m_strName = strEffect;
@@ -2257,9 +2275,13 @@ void CNpc::FUN_141098fb0(int nKind)
     }
 }
 
+#ifdef MS2_GMS2
+// @gms 0x14090c540 ?TurnTowardYaw@CNpc@@QEAAXM@Z
+#endif  // MS2_GMS2
+
 // Turns toward the target yaw (+0x934) at the row's rotation speed.
 // @0x141099170
-void CNpc::TurnTowardTargetYaw(float fTime)
+void CNpc::TurnTowardTargetYaw /*GMS2 TurnTowardYaw*/(float fTime)
 {
     NiPoint3 kRot = vfunc_20();
     if (((class COptimizer*)GetOptimizer())->FUN_14109a9d0() != 0 && IsNearlyEqual(kRot.z, m_f934))
@@ -2402,7 +2424,7 @@ void CNpc::vfunc_125(int bShow)
     if (bShow != 0) {
         FUN_141098fb0(0);
         if (m_spNpcData.get() != 0)
-            ((class CEffectService*)(class CEffectService*)(TSingleton<CEffectService>::GetInstance()))->PlayVoiceAt(m_spNpcData->m_strSoundDead, *(class NiPoint3 const*)&static_cast<class efd::Point3 const&>(vfunc_18()));
+            ((class CEffectService*)(class CEffectService*)(TSingleton<CEffectService>::GetInstance()))->PlayVoiceAt(m_spNpcData->m_strSoundDead /*GMS2 m_basic.m_strSoundDead*/, *(class NiPoint3 const*)&static_cast<class efd::Point3 const&>(vfunc_18()));
     }
     if (GetNpcData()->GetCorpseHitAble()) {
         float fWidth = m_spNpcData->m_corpse.m_shape.m_fWidth;
@@ -2645,7 +2667,27 @@ void CNpc::FUN_141099ab0()
 }
 
 #ifdef MS2_GMS2
-// Not exact: the turn speed is in another register in the image.
+// The turn of TurnTowardTargetYaw as the step function of the npc has it: compiled into it.
+static __forceinline void TurnNpcToTargetYaw(CNpc& npc, float fTime)
+{
+    NiPoint3 kRot = npc.vfunc_20();
+    if (((class COptimizer*)GetOptimizer())->FUN_14109a9d0() != 0 && IsNearlyEqual(kRot.z, npc.m_f934))
+        return;
+    npc.m_f934 = NormalizeAngle(npc.m_f934);
+    float fDelta = NormalizeAngle(npc.m_f934 - kRot.z);
+    float fAbs = FUN_14059d930(fDelta);
+    CNpcData* pData = npc.m_spNpcData.get();
+    float fSpeed = fAbs / 0.1f;
+    float fMax = pData->m_fRotationSpeed;
+    float fRate = fMax < fSpeed ? fMax : fSpeed;
+    float fStep = GetSign(fDelta) * fTime * fRate;
+    if (FUN_14059d930(fDelta) < FUN_14059d930(fStep))
+        kRot.z = npc.m_f934;
+    else
+        kRot.z = kRot.z + fStep;
+    kRot.z = NormalizeAngle(kRot.z);
+    npc.vfunc_21(reinterpret_cast<efd::Point3&>(kRot));
+}
 #endif  // MS2_GMS2
 
 // @0x1410952f0
@@ -2654,9 +2696,9 @@ void CNpc::vfunc_53(float fTime)
     PCBase::vfunc_53(fTime);
     float fNow = (float)((class CMainSystem*)(class CMainSystem*)(reinterpret_cast<CMainSystem*>(TSingleton<CMainSystem>::GetInstance())))->GetGameTime();
     if (IsBoss() && m_unk_15c == 0 && m_spNpcData.get() != 0) {
-        if (m_unk_c4 <= m_spNpcData->m_fBossSoundDistance)
+        if (m_unk_c4 <= m_spNpcData->m_fBossSoundDistance /*GMS2 m_basic.m_fBossSoundDistance*/)
             WorldService::GetInstance()->StartCombatBgm(GetEntityID());
-        else if (m_unk_c4 >= m_spNpcData->m_fBossSoundEndDistance)
+        else if (m_unk_c4 >= m_spNpcData->m_fBossSoundEndDistance /*GMS2 m_basic.m_fBossSoundEndDistance*/)
             WorldService::GetInstance()->FUN_141bc7fe0(GetEntityID());
     }
     if (m_pD60 == NULL) {
@@ -2671,7 +2713,11 @@ void CNpc::vfunc_53(float fTime)
             vfunc_19(kNewPos);
         }
     }
-    TurnTowardTargetYaw /*GMS2 CNpc::TurnTowardTargetYaw*/(fTime);
+#ifndef MS2_GMS2
+    TurnTowardTargetYaw(fTime);
+#else   // MS2_GMS2
+    TurnNpcToTargetYaw(*this, fTime);
+#endif  // !MS2_GMS2
     FUN_141097a30();
     UpdateMonologue(fTime);
 #ifndef MS2_GMS2
@@ -2723,7 +2769,7 @@ void CNpc::vfunc_53(float fTime)
     #ifndef MS2_GMS2
             m_spA78->FUN_141a5e4c0(GetNpcData()->GetUnknown12());
 #else   // MS2_GMS2
-            m_spA78->FUN_141a5e4c0(GetNpcData()->m_nNametagSize);
+            m_spA78->FUN_141a5e4c0(GetNpcData()->m_basic.m_nNametagSize);
 #endif  // !MS2_GMS2
                 m_spA78->FUN_141a5e500(((class NpcDataCli*)(class NpcDataCli*)(GetNpcData().operator->()))->GetClassConstant());
                 m_spA78->vfunc_2();

@@ -346,7 +346,7 @@ void UIPvPObserverDialog::FUN_141a91b40()
         bEnable = 0;
     // The camera buttons are off for the two fighters and in a duel match.
     bool bDuel = m_1d4;
-    m_30->Invoke("setCameraEnable", bDuel ? 0 : bEnable);
+    m_30->Invoke("setCameraEnable", !bDuel ? bEnable : 0);
 #endif  // !MS2_GMS2
     m_30->Invoke("setDuelMode", m_1d4);
 #ifndef MS2_GMS2

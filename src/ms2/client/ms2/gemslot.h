@@ -49,6 +49,7 @@ MS2_CHECK_SIZE(GemSlot, 0xa8);
 MS2_CHECK_OFFSET(GemSlot, m_spPC, 0x90);
 MS2_CHECK_OFFSET(GemSlot, m_nGemType, 0xa0);
 
+#ifndef MS2_GMS2
 // 0xe0 bytes. vftable (16 slots, ??_G 0x14126eb70 sized delete 0xe0).
 class GemSlotBag : public DragSlotBag
 {
@@ -74,3 +75,4 @@ public:
 MS2_CHECK_SIZE(GemSlotBag, 0xe0);
 MS2_CHECK_OFFSET(GemSlotBag, m_spPC, 0x88);
 MS2_CHECK_OFFSET(GemSlotBag, m_mapSlot, 0x98);
+#endif  // !MS2_GMS2

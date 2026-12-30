@@ -219,10 +219,20 @@ void CToolSmoothCameraMode::vfunc_8(double fTime)
     float fScale = fStep;
     if (reinterpret_cast<const efd::Point3&>(m_148) != reinterpret_cast<const efd::Point3&>(g_143b01a60))
     {
+#ifndef MS2_GMS2
         m_148 = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(m_148) * fScale));
+#else   // MS2_GMS2
+        const efd::Point3& ptStep = reinterpret_cast<const efd::Point3&>(m_148) * fScale;
+        m_148 = reinterpret_cast<const Vector3&>(ptStep);
+#endif  // !MS2_GMS2
         m_c0.m_pos = m_d8.m_pos = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(m_d8.m_pos) + reinterpret_cast<const efd::Point3&>(m_148)));
     }
+#ifndef MS2_GMS2
     if (reinterpret_cast<const efd::Point3&>(m_13c) != reinterpret_cast<const efd::Point3&>(g_143b01a60))
+#else   // MS2_GMS2
+    bool bTurned = reinterpret_cast<const efd::Point3&>(m_13c) != reinterpret_cast<const efd::Point3&>(g_143b01a60);
+    if (bTurned)
+#endif  // !MS2_GMS2
     {
         m_13c = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(m_13c) * fScale));
         Vector3 ptRot = FUN_140af8260();
@@ -230,9 +240,19 @@ void CToolSmoothCameraMode::vfunc_8(double fTime)
         ptRot.z = ptRot.z - m_13c.y;
         m_d8.m_rot = ptRot;
     }
+#ifndef MS2_GMS2
     if (reinterpret_cast<const efd::Point3&>(ptMove) != reinterpret_cast<const efd::Point3&>(g_143b01a60))
+#else   // MS2_GMS2
+    bool bDragged = reinterpret_cast<const efd::Point3&>(ptMove) != reinterpret_cast<const efd::Point3&>(g_143b01a60);
+    if (bDragged)
+#endif  // !MS2_GMS2
     {
+#ifndef MS2_GMS2
         ptMove = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(ptMove) * fScale));
+#else   // MS2_GMS2
+        const efd::Point3& ptTurn = reinterpret_cast<const efd::Point3&>(ptMove) * fScale;
+        ptMove = reinterpret_cast<const Vector3&>(ptTurn);
+#endif  // !MS2_GMS2
         Vector3 ptRot = m_c0.m_rot;
         ptRot.y = ptRot.y - ptMove.y;
         ptRot.z = ptRot.z - ptMove.z;
@@ -252,7 +272,13 @@ void CToolSmoothCameraMode::vfunc_8(double fTime)
         reinterpret_cast<const efd::Matrix3&>(kRot).GetCol(2, reinterpret_cast<efd::Point3&>(ptForward));
         ptForward.Unitize();
         Vector3 ptPos = m_d8.m_pos;
+#ifndef MS2_GMS2
         ptPos = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(ptPos) + (reinterpret_cast<const efd::Point3&>(ptRight) * m_130.x + reinterpret_cast<const efd::Point3&>(ptForward) * m_130.y) * 1000.0f * ((float)fTime)));
+#else   // MS2_GMS2
+        Vector3 ptMoveForward = ptForward * m_130.y;
+        Vector3 ptMoveRight = ptRight * m_130.x;
+        ptPos = ptPos + (ptMoveForward + ptMoveRight) * 1000.0f * (float)fTime;
+#endif  // !MS2_GMS2
         m_d8.m_pos = ptPos;
     }
     vfunc_39(fTime);

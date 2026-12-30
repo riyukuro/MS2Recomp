@@ -72,7 +72,7 @@ class CByteBuffer : public CIOBuffer, public CInputStream, public COutputStream 
     __forceinline void ResetInPlace() { m_uLength = 0; m_uOffset = 0; }
     __forceinline void GrowInPlace(int nMore)
     {
-        size_t uNeed = m_uOffset + nMore;
+        unsigned uNeed = m_uOffset + nMore;
         size_t uRoom = m_aByteBuff.GetCount();
         if (uNeed > uRoom)
         {

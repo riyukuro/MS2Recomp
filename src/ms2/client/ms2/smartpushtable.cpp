@@ -99,6 +99,31 @@ inline int FUN_140811a50(TiXmlElement* pNode, const char* pszName, int* pOut)
 #undef MS2_THIS_FILE
 #define MS2_THIS_FILE ""
 
+
+#ifdef MS2_GMS2
+int FUN_140718200(const CStringW& str);   // string to int
+
+// @gms 0x14046c8a0 ?SplitWide@@YAXAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEAV?$vector@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V?$allocator@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@std@@@std@@PEB_W@Z
+static void SplitWide(CStringW& strText, std::vector<CStringW>& out, const wchar_t* pszDelimiter)
+{
+    int nPos = 0;
+    CStringW strToken = strText.Tokenize(pszDelimiter, nPos);
+    while (!strToken.IsEmpty())
+    {
+        {
+            const CStringW strPart(strToken);
+            out.push_back(strPart);
+        }
+        strToken = strText.Tokenize(pszDelimiter, nPos);
+    }
+}
+
+// The text in the code page of the client.
+static __forceinline CString Unk_ToAnsi(const wchar_t* psz)
+{
+    return FUN_14016a600(psz, DAT_1439f4840);
+}
+#endif  // MS2_GMS2
 // @0x140810730
 void CSmartPushTable::Load()
 {
@@ -124,6 +149,7 @@ void CSmartPushTable::Load()
         XmlGetAttr((class TiXmlElement*)(pNode), "actionValue", spData->m_nActionValue);
         XmlGetAttr((class TiXmlElement*)(pNode), "requireMerat", spData->m_nRequireMerat);
         XmlGetAttr((class TiXmlElement*)(pNode), "imgPath", spData->m_strImgPath);
+#ifndef MS2_GMS2
         CString strItem;
         XmlGetAttr((class TiXmlElement*)(pNode), "requireItem", strItem);
         if (strItem.GetLength() != 0)
@@ -140,6 +166,27 @@ void CSmartPushTable::Load()
                 spData->m_requireItem.m_b = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(idTag[1]);
             spData->m_requireItem.m_c = ParseUInt(parts[2]);
         }
+#else   // MS2_GMS2
+        CStringW strItem;
+        XmlGetAttr((class TiXmlElement*)(pNode), "requireItem", strItem);
+        if (strItem.GetLength() != 0)
+        {
+            std::vector<CStringW> parts;
+            SplitWide(strItem, parts, L",");
+            if (parts.size() != 3)
+                continue;
+            std::vector<CStringW> idTag;
+            SplitWide(parts[0], idTag, L":");
+            if (idTag.size() > 0)
+                spData->m_requireItem.m_a = FUN_140718200(idTag[0]);
+            if (idTag.size() > 1)
+            {
+                CString strTag = Unk_ToAnsi(idTag[1]);
+                spData->m_requireItem.m_b = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(strTag);
+            }
+            spData->m_requireItem.m_c = FUN_140718200(parts[2]);
+        }
+#endif  // !MS2_GMS2
         m_data.SetAt(spData->m_nId, spData);
     }
     LoadPackages();

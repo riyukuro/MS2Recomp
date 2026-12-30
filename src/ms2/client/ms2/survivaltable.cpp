@@ -126,8 +126,20 @@ bool CSurvivalPassReward::Load(TiXmlElement* pNode)
         if (strType == "item")
             entry.m_nKind = KIND_ITEM;
         else if (strType == "genderItem")
-        {
             entry.m_nKind = KIND_GENDER_ITEM;
+        else if (strType == "additionalEffect")
+            entry.m_nKind = KIND_EFFECT;
+        else
+            continue;
+        if (entry.m_nKind != KIND_GENDER_ITEM)
+        {
+            XmlGetAttr(pNode, strIdName, entry.m_nId);
+            XmlGetAttr(pNode, strValueName, entry.m_nValue);
+            XmlGetAttr(pNode, strCountName, entry.m_nCount);
+            m_entries.push_back(entry);
+        }
+        else
+        {
             std::vector<unsigned> ids, values, counts;
             ReadIdList(pNode, strIdName, ids);
             XmlTokenList(pNode, strValueName, values);
@@ -150,16 +162,7 @@ bool CSurvivalPassReward::Load(TiXmlElement* pNode)
                 female.m_nGender = 1;
                 m_entries.push_back(female);
             }
-            continue;
         }
-        else if (strType == "additionalEffect")
-            entry.m_nKind = KIND_EFFECT;
-        else
-            continue;
-        XmlGetAttr(pNode, strIdName, entry.m_nId);
-        XmlGetAttr(pNode, strValueName, entry.m_nValue);
-        XmlGetAttr(pNode, strCountName, entry.m_nCount);
-        m_entries.push_back(entry);
     }
     return true;
 }

@@ -297,6 +297,11 @@ void UIBlueMarbleGameDialog::vfunc_79(void* p)
 #undef BM_PKT
 }
 
+#ifdef MS2_GMS2
+// @gms 0x140836350 ?vfunc_49@UIBlueMarbleGameDialog@@UEAAXPEAVValue@GFx@Scaleform@@PEAVASData@@@Z
+void UIBlueMarbleGameDialog::vfunc_49(Scaleform::GFx::Value*, ASData*) {}   // the window has no tooltips of its own
+#endif  // MS2_GMS2
+
 // @0x140f22350
 int UIBlueMarbleGameDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs)
 {

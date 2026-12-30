@@ -69,6 +69,20 @@ static Unk_1402a9d70 s_unkTab(17, 0.75f, 0.25f, 2.25f, 10);
 static CString s_strJobCode = "jobCode";
 static CString s_strSortValue = "sortValue";
 static CString s_strTabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cmypckeyinputcontroller.h"
+static CString s_strMarketSortName[8] = { "None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd" };
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+#endif  // MS2_GMS2
 static CString s_strSortTypeNames2[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill2 = "skill";
 static CString s_strStun2 = "stun";
@@ -335,6 +349,12 @@ void UIChatEmoticonDialog::FUN_140bd1720()
 }
 MS2_REPLACE_METHOD(0x140BD1720, UIChatEmoticonDialog, FUN_140bd1720, 824, 0xF2D1AA76);
 
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::map<int, std::list<MS2Ptr<UIChatEmoticonInfo> >, std::less<int>, std::allocator<std::pair<const int, std::list<MS2Ptr<UIChatEmoticonInfo> > > > >::_Try_emplace<const int&>
+// MS2_GMS2_LIB forceinline std::map<int, std::list<MS2Ptr<UIChatEmoticonInfo> >, std::less<int>, std::allocator<std::pair<const int, std::list<MS2Ptr<UIChatEmoticonInfo> > > > >::try_emplace<>/2:const
+// MS2_GMS2_LIB noinline std::map<int, std::list<MS2Ptr<UIChatEmoticonInfo> >, std::less<int>, std::allocator<std::pair<const int, std::list<MS2Ptr<UIChatEmoticonInfo> > > > >::operator[]/const&
+#endif  // MS2_GMS2
 // @0x140bd1a60
 void UIChatEmoticonDialog::FUN_140bd1a60()
 {
@@ -418,16 +438,29 @@ void UIChatEmoticonDialog::FUN_140bd1fc0()
             if (!spEmo)
                 continue;
             if (m_emoticons.find(spEmo->m_nCategoryId) == m_emoticons.end())
+#ifndef MS2_GMS2
                 m_tabs.push_back(reinterpret_cast<const UIChatEmoticonTab&>(spEmo->m_nCategoryId));
+#else   // MS2_GMS2
+                // Here the newest comes first in every list.
+                m_tabs.push_front(reinterpret_cast<const UIChatEmoticonTab&>(spEmo->m_nCategoryId));
+#endif  // !MS2_GMS2
             if (bNew)
                 m_setNewTabs.insert(spEmo->m_nCategoryId);
             MS2Ptr<UIChatEmoticonInfo> spInfo(new UIChatEmoticonInfo);
             spInfo->m_bNew = bNew;
             spInfo->m_nEmoticonId = spEmo->m_nId;
+#ifndef MS2_GMS2
             m_emoticons[spEmo->m_nCategoryId].push_back(spInfo);
+#else   // MS2_GMS2
+            m_emoticons.try_emplace(spEmo->m_nCategoryId).first->second.push_front(spInfo);
+#endif  // !MS2_GMS2
         }
     }
+#ifndef MS2_GMS2
     std::list<MS2Ptr<UIChatEmoticonInfo> >& favourites = m_emoticons[s_nFavouriteTab];
+#else   // MS2_GMS2
+    std::list<MS2Ptr<UIChatEmoticonInfo> >& favourites = m_emoticons.try_emplace(s_nFavouriteTab).first->second;
+#endif  // !MS2_GMS2
     const std::list<unsigned>& ids = spCli->GetIds();
     for (std::list<unsigned>::const_iterator itId = ids.begin(); itId != ids.end(); ++itId)
     {
@@ -438,7 +471,11 @@ void UIChatEmoticonDialog::FUN_140bd1fc0()
         MS2Ptr<UIChatEmoticonInfo> spInfo(new UIChatEmoticonInfo);
         spInfo->m_bNew = false;
         spInfo->m_nEmoticonId = spEmo->m_nId;
+#ifndef MS2_GMS2
         favourites.push_back(spInfo);
+#else   // MS2_GMS2
+        favourites.push_front(spInfo);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x140BD1FC0, UIChatEmoticonDialog, FUN_140bd1fc0, 1620, 0x8C5378AD);

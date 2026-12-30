@@ -14,11 +14,22 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifndef MS2_GMS2
 class UICashShopDialog   // C3: member view for the former free stand-ins
+#else   // MS2_GMS2
+#include "ms2/client/ms2/uiobject.h"
+#include "ms2/client/ms2/uiservice.h"
+#include "ms2/placeholder/ms2ptr_impl.h"
+class UICashShopDialog : public UIObject
+#endif  // !MS2_GMS2
 {
 public:
     void SetUnlockState(int);
 };
+
+#ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UICashShopDialog*, FindCashShopDialog, UICashShopDialog, int)
+#endif  // MS2_GMS2
 void* FUN_140aadf80();                                              // the screen
 class Unk_McApp { public: RECT GetWindowRect(); };              // C3: the screen rect, the definer's member (0x140ad4c30, unit_140ad1860_mousecontroller)
 
@@ -110,9 +121,15 @@ END_MESSAGE_MAP()
 void CCashUnlockDialog::OnClose()
 {
     {
+#ifndef MS2_GMS2
         Unk_CashShopRef ref(FindCashShopDialog(0x4ebc));
         if (ref.FUN_140b051c0() != 0)
             ((class UICashShopDialog*)(class UICashShopDialog*)(ref.FUN_140b051d0()))->SetUnlockState(0);
+#else   // MS2_GMS2
+        MS2Ptr<UICashShopDialog> spShop(FindCashShopDialog(0x4ebd));
+        if (spShop.get() != 0)
+            spShop->SetUnlockState(0);
+#endif  // !MS2_GMS2
     }
     CWnd::OnClose();
 }

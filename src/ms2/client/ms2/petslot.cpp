@@ -237,13 +237,30 @@ int PetSlot::vfunc_13()
     return 0;
 }
 
+
+#ifdef MS2_GMS2
+static __forceinline UIItemAutoUseOptionDialog* FindAutoUseDialog(int nId)
+{
+    if (TSingleton<CUIService>::GetInstance() != 0)
+    {
+        MS2Ptr<UIObject> spDialog = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)nId);
+        if (spDialog.get() != 0)
+            return dynamic_cast<UIItemAutoUseOptionDialog*>((UIObject*)spDialog);
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x140dbb340
 int PetSlot::vfunc_14()
 {
     MS2Ptr<CItem> spItem = ((class CPetManager*)GetPetManager())->GetInventory()->GetItemByUid(GetPetItemUid());
     if (spItem == 0)
         return 0;
+#ifndef MS2_GMS2
     Unk_PsPane* pPane = ((class Unk_PsPane*)FUN_140cbe1c0(0x4ef4));
+#else   // MS2_GMS2
+    Unk_PsPane* pPane = ((class Unk_PsPane*)FindAutoUseDialog(0x4ef7));
+#endif  // !MS2_GMS2
     if (pPane != 0 && pPane->FUN_141924630() != 0)
     {
         pPane->FUN_140f4fc40(GetPetItemId());
@@ -324,14 +341,17 @@ int PetSlot::vfunc_0(void* p)
 
 #ifdef MS2_GMS2
     // a skill book shows the skill it teaches
-    if (spItem->GetData()->FUN_140343fa0())
+    if (spItem->GetData()->GetSubtype() == 8)
     {
         ASTooltip tip(pPlayer, 0x80, 2);
-        if (tip.FUN_1409e1ff0(spItem.get(), spItem->GetData()->skill.skillId) == 0)
-            return 0;
-        *static_cast<Scaleform::GFx::Value*>(p) = tip.GetValue();
-        return 1;
+        if (tip.FUN_1409e1ff0(spItem.get(), spItem->GetData()->skill.skillId) != 0)
+        {
+            *static_cast<Scaleform::GFx::Value*>(p) = tip.GetValue();
+            return 1;
+        }
     }
+    else
+    {
 #endif  // MS2_GMS2
     MS2Ptr<CItem> spWorn = pPlayer->FUN_14152e2f0(spItem);
     if (spWorn.get() ? true : false)
@@ -359,6 +379,10 @@ int PetSlot::vfunc_0(void* p)
         *static_cast<Scaleform::GFx::Value*>(p) = tip.GetValue();
         return 1;
     }
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
     return 0;
 }
 

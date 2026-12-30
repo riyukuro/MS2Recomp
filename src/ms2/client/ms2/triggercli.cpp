@@ -16,6 +16,11 @@
 // MS2-PIN: ?AddRefImpl@?$MS2Ptr@VCFileBuffer@@@@AEBAXPEAX@Z 0x14119e6d0 ; manual
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\triggercli.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/tinystr.h"   // before the document: one name for the empty text
+#define MS2_GMS2_TIXML_STRING
+#endif  // MS2_GMS2
 #include "triggercli.h"
 #include <set>
 #include <efd/ISystemService.h>
@@ -345,14 +350,14 @@ int TriggerCli::CheckObjects(std::vector<CStringW>& rErrors)
         if (pObject == 0)
         {
             strMsg = FormatStringId(0xafb, rId.first, GetErrorText(0xd), rId.second);
-            rErrors.push_back(strMsg);
+            rErrors.push_back(strMsg /*GMS2 std::move(strMsg)*/);
             continue;
         }
         if (HasFunctionCube(pObject->m_nItemId) == 0 || IsTriggerControlEnabled(pObject->m_nItemId) == 0 ||
             FUN_140707660(pObject->m_nItemId) != 0)
         {
             strMsg = FormatStringId(0xafb, rId.first, GetErrorText(0xd), rId.second);
-            rErrors.push_back(strMsg);
+            rErrors.push_back(strMsg /*GMS2 std::move(strMsg)*/);
             continue;
         }
     }

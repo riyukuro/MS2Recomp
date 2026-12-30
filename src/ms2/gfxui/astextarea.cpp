@@ -52,7 +52,11 @@ MS2_REPLACE_METHOD(0x1422E4680, ASTextArea, IsScrolledToEnd, 148, 0x165DC057);
 // @0x1422e4720
 void ASTextArea::ScrollToEnd()
 {
+#ifndef MS2_GMS2
     SetPosition(GetTextField()->GetMaxScrollV());
+#else   // MS2_GMS2
+    PutInt("position", GetTextField()->GetMaxScrollV());
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1422E4720, ASTextArea, ScrollToEnd, 94, 0x3285D998);
 

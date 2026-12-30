@@ -62,6 +62,10 @@
 // MS2-PINS-END tplpin
 // MS2-PIN: ?get@?$MS2Ptr@VTriggerTransitionCli@@@@QEBAPEAVTriggerTransitionCli@@XZ 0x140deb850
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\triggeractioncli.cpp"
+
+#ifdef MS2_GMS2
+#define EE_MS2_ASSETID_COPY_FORCE    // the copy constructor is expanded in place here
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/placeholder/classobject.h"   // C3: ClassObjectRegistrar (0x140316aa0)
 #include <efd/Point3.h>
@@ -176,10 +180,13 @@ inline float CameraMgr::FUN_140ad4b40()
     return 0.0f;
 }
 
+// The image calls the one-argument assign of the std::string locals.
 // expanded in SetArgs, the TriggerTransitionCli ctor and LoadActions
 // MS2_GMS2_LIB forceinline ATL::CAtlArray<CStringW>::Copy
+// MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<MS2Ptr<TriggerActionCli> >::CopyElements
 // MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<TriggerActionCli> >::Copy
 // MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<TriggerActionCli> >::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<TriggerActionCli> >::CallDestructors
 #endif  // MS2_GMS2
 
 // @0x140de4d10
@@ -676,6 +683,20 @@ bool FUN_140de6db0(TriggerObject* pObj)
     return b;
 }
 
+#ifdef MS2_GMS2
+// Puts the url into the asset id; a url that ends in ':' (nothing after the scheme) is not stored.
+static inline void StoreAssetUrn(efd::AssetID* pAsset, const efd::utf8string& strUrn)
+{
+    unsigned __int64 nLen = strUrn.length();
+    if (nLen != 0)
+    {
+        if (strUrn[nLen - 1] == ':')
+            return;
+    }
+    *reinterpret_cast<efd::utf8string*>(reinterpret_cast<char*>(pAsset) + 0x8) = strUrn;   // m_urn, private
+}
+#endif  // MS2_GMS2
+
 // @0x140de6e00
 void TriggerObjectMesh::vfunc_2(Unk_TriggerEvent* pEvent, bool bSkipFx)
 {
@@ -701,13 +722,21 @@ void TriggerObjectMesh::vfunc_2(Unk_TriggerEvent* pEvent, bool bSkipFx)
                 efd::AssetID kNew;
                 {
                     efd::utf8string kUrn(((std::basic_string<char, std::char_traits<char>, std::allocator<char>>*)&static_cast<class std::basic_string<char, struct std::char_traits<char>, class std::allocator<char>> const&>(strModel))->c_str());
+#ifndef MS2_GMS2
                     kNew = kUrn;
+#else   // MS2_GMS2
+                    StoreAssetUrn(&kNew, kUrn);
+#endif  // !MS2_GMS2
                 }
                 efd::AssetID kCur;
                 TRIG_ENT()->GetPropertyValue<efd::AssetID>(0x770e5fc6, kCur);
                 if (FUN_140de8e70(&kCur, &kNew))
                 {
+#ifndef MS2_GMS2
                     reinterpret_cast<Unk_CachedEntity*>(TRIG_ENT())->SetPropertyValue<float>(0x2d7cad2d, fSkin);
+#else   // MS2_GMS2
+                    TRIG_ENT()->SetPropertyValue<float>(0x2d7cad2d, fSkin);
+#endif  // !MS2_GMS2
                     SetAssetIdProperty(TRIG_ENT(), 0x770e5fc6, &kNew);
                 }
             }
@@ -1393,18 +1422,16 @@ void TriggerStateCli::SaveArgs(void* pElem, const ATL::CAtlArray<CStringW>& rArg
 
 // ---- TriggerTransitionCli ----
 
+#ifndef MS2_GMS2
 // @0x140dec890
 TriggerTransitionCli::TriggerTransitionCli(const MS2Ptr<TriggerConditionCli>& spCond,
                                            const ATL::CAtlArray<MS2Ptr<TriggerActionCli> >& rActions,
                                            CStringW strTarget)
     : m_spCond(spCond), m_strTarget(strTarget)
 {
-#ifndef MS2_GMS2
     m_actions.Copy(rActions);
-#else   // MS2_GMS2
-    m_actions.Append(rActions);
-#endif  // !MS2_GMS2
 }
+#endif  // !MS2_GMS2
 
 // The exe dtor only destroys members and bases; a user-provided body adds a vptr store.
 // MS2-PIN: ??1TriggerTransitionCli@@UEAA@XZ 0x140dec9a0

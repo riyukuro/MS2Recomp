@@ -187,10 +187,6 @@
 
 // ---- Header statics of the TU (market sort names, state names, an input map, ...); no code of the unit reads them.
 
-#ifndef MS2_GMS2
-#else   // MS2_GMS2
-__forceinline TMarketBillDataParam::TooltipCallback::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
-#endif  // !MS2_GMS2
 // @0x1400ee9d0
 static CStringA s_marketSortNames[8] = { "None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd" };
 // @0x1400eeaa0
@@ -644,7 +640,21 @@ MS2_GMS2_FIND_UI_CALLED(UIMarketBillDialog*, FindMarketBillDialog, UIMarketBillD
 MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
 // used for the blueprint market window only (class id 0x4f8d); the image keeps it as a function
 template <class T> __declspec(noinline) T* Unk_MmGetDialogOf() { return Unk_MmGetDialog<T>(0x4f8d); }
-template <class T> __forceinline T* Unk_MmGetDialogOfHere() { return Unk_MmGetDialog<T>(0x4f8d); }   // expanded at its one use here
+__forceinline Unk_MeratProductKey KeyFromOid(const CStringW& strOid)
+{
+    Unk_MeratProductKey key;
+    key.ParseOid(CStringW(strOid));
+    return key;
+}
+template <class T> __forceinline T* Unk_MmGetDialogOfHere()   // expanded at its one use here
+{
+    if (TSingleton<CUIService>::GetInstance() == 0)
+        return 0;
+    MS2Ptr<UIObject> spFound = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)0x4f8d);
+    if (spFound.get() == 0)
+        return 0;
+    return dynamic_cast<T*>((UIObject*)spFound);
+}
 #endif  // MS2_GMS2
 
 void FUN_141349ae0(MS2Ptr<CItem> spItem, int nLogId, const CStringA& strDetail);
@@ -766,12 +776,12 @@ void UIMeratMarketDialog::OnLoadComplete()
         BuildTabs(tabs);
         data.FUN_1409adbe0("arrTab", Scaleform::GFx::Value(tabs.GetValue()));
         data.SetIntMember("selectedTabIndex", m_250);
-        data.SetIntMember("unitPageCount", 5);
+        data.SetIntMember /*GMS2 data.PutInt*/("unitPageCount", 5);
         FUN_1418bee30(&data, 10000);
-        data.SetIntMember("myModelIndex", 0);
+        data.SetIntMember /*GMS2 data.PutInt*/("myModelIndex", 0);
         static_cast<Unk_MmEnumSetter&>(data).FUN_1413133c0("modelCount", 5);
         static_cast<Unk_MmEnumSetter&>(data).FUN_141313320("equipContCount", 7);
-        data.SetIntMember("bgAlpha", 100);
+        data.SetIntMember /*GMS2 data.PutInt*/("bgAlpha", 100);
         int nGender = pPC->GetGender();
         const CStringW& strMannequin = CStringW(nGender == 0 ? L"$s_meratmarket_radio_mannequin_female"
                                                              : L"$s_meratmarket_radio_mannequin_male");
@@ -1336,8 +1346,12 @@ void UIMeratMarketDialog::vfunc_67()
     Refresh7710(false);
     m_62c = 0;
     m_630.Empty();
+#ifndef MS2_GMS2
     int nUiId = vfunc_48();
     ((CMeratMarketMan*)GetMeratMarketMan())->OnDialogClosed(nUiId);
+#else   // MS2_GMS2
+    ((CMeratMarketMan*)GetMeratMarketMan())->OnDialogClosed(vfunc_48());
+#endif  // !MS2_GMS2
     TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4ec5);
     TSingleton<UIStatusEventDispatcher>::GetInstance()->FUN_141b0cd90(static_cast<UIStatusEventListener*>(this));
     TSingleton<UIUGCEventDispatcher>::GetInstance()->RemoveListener(static_cast<UIUGCEventListener*>(this));
@@ -1705,8 +1719,12 @@ void UIMeratMarketDialog::RefreshMyShop()
         MS2Ptr<AScript> spPage = GetPage(4);
         if (spPage.get() != 0)
         {
+#ifndef MS2_GMS2
             CStringA strName("m_itemCounter");
             m_5a0 = spPage->FUN_1409b4620(strName);
+#else   // MS2_GMS2
+            m_5a0 = spPage->FUN_1409b4620("m_itemCounter");
+#endif  // !MS2_GMS2
         }
     }
     if (m_5a0)
@@ -2047,13 +2065,23 @@ void UIMeratMarketDialog::PreviewEquipProduct(MS2Ptr<CMeratMarketProduct> spProd
     MS2Ptr<UIEquipIconContainer> spIcons = GetEquipIcon(nSlotKind);
     if ((bool)spData.operator CItemData*()) {
         if (spData->FUN_14053d2f0 /*GMS2 IsWeaponModel*/()) {
+#ifndef MS2_GMS2
             int nHand = 0;
             if (spIcons.get() != 0)
                 nHand = spIcons->GetHandSlot(spData);
-            if (nHand != 0 /*GMS2 0x14*/) {
+            if (nHand != 0) {
                 nEvent = nHand;
                 spItem->FUN_140526c10(nHand);
             }
+#else   // MS2_GMS2
+            if (spIcons.get() != 0) {
+                int nHand = spIcons->GetHandSlot(spData);
+                if (nHand != 0x14) {
+                    nEvent = nHand;
+                    spItem->FUN_140526c10(nHand);
+                }
+            }
+#endif  // !MS2_GMS2
         }
     }
 
@@ -2074,6 +2102,18 @@ void UIMeratMarketDialog::PreviewEquipProduct(MS2Ptr<CMeratMarketProduct> spProd
     SetPreviewItem(spItem, spData, nIndex, nSlotKind, spProduct);
     m_dirty.SetFlag(8);
 }
+
+#ifdef MS2_GMS2
+// shows an item on its avatar and notes it as the one in preview; expanded where it is used
+static __forceinline void PutPreviewItem(UIMeratMarketDialog* pDialog, MS2Ptr<CItem>& spItem, MS2Ptr<CMeratMarketProduct>& spProduct,
+                                         MS2Ptr<CItemData>& spPick, UIAvatarBase*& pAvatar, int& nIndex, int& nSlotKind)
+{
+    pDialog->AddPreviewSlot(spItem, spProduct, s_slotPackage, nIndex, nSlotKind, spPick);
+    pDialog->ShowAvatarItem(pAvatar, nSlotKind, spPick, 0);
+    pDialog->SetPreviewItem(spItem, spPick, nIndex, nSlotKind, spProduct);
+    pDialog->m_dirty.SetFlag(8);
+}
+#endif  // MS2_GMS2
 
 // @0x1412f29f0
 void UIMeratMarketDialog::PreviewBoxProduct(MS2Ptr<CMeratMarketProduct> spProduct, MS2Ptr<CItemData> spData)
@@ -2155,10 +2195,14 @@ void UIMeratMarketDialog::PreviewBoxProduct(MS2Ptr<CMeratMarketProduct> spProduc
         return;
     int nIndex = FindPreview(pAvatar);
     int nSlotKind = SlotKindOf(nIndex, spPick);
-    AddPreviewSlot(spItem, spProduct, 0x79 /*GMS2 s_slotPackage*/, nIndex, nSlotKind, spPick);
+#ifndef MS2_GMS2
+    AddPreviewSlot(spItem, spProduct, 0x79, nIndex, nSlotKind, spPick);
     ShowAvatarItem(pAvatar, nSlotKind, spPick, 0);
     SetPreviewItem(spItem, spPick, nIndex, nSlotKind, spProduct);
     m_dirty.SetFlag(8);
+#else   // MS2_GMS2
+    PutPreviewItem(this, spItem, spProduct, spPick, pAvatar, nIndex, nSlotKind);
+#endif  // !MS2_GMS2
 }
 
 // @0x1412f3750
@@ -2776,7 +2820,11 @@ void UIMeratMarketDialog::InitAvatars()
         }
     }
     LoadRenderTarget();
+#ifndef MS2_GMS2
     MS2Ptr<UIAvatarBase> spRidee(new UIAvatarRidee());
+#else   // MS2_GMS2
+    MS2Ptr<UIAvatarBase> spRidee(new UIAvatarRidee(static_cast<CItemData*>(0)));
+#endif  // !MS2_GMS2
     if (spRidee.get())
     {
         spRidee->vfunc_1(this);
@@ -3156,9 +3204,15 @@ void UIMeratMarketDialog::ShowSeller(__int64 nSellerId, const CStringW& strName,
     if (strName.IsEmpty())
     {
         ShowSellerShop(nSellerId, bForce);
+
+#ifdef MS2_GMS2
+        return;
+#endif  // MS2_GMS2
     }
+#ifndef MS2_GMS2
     else
     {
+#endif  // !MS2_GMS2
         CStringW strFiltered;
         if (CBanTextChecker* pChecker = TSingleton<CommonString>::GetInstance()->GetChecker())
         {
@@ -3177,14 +3231,25 @@ void UIMeratMarketDialog::ShowSeller(__int64 nSellerId, const CStringW& strName,
             }
         }
         MS2Ptr<CUgcCharBookMark> spShop = ((CMeratMarketMan*)GetMeratMarketMan())->FindBookMark(nSellerId);
+#ifndef MS2_GMS2
         if (spShop == 0)
             return;
+#else   // MS2_GMS2
+        if (spShop != 0)
+        {
+#endif  // !MS2_GMS2
         Unk_MmProductArray& products = (Unk_MmProductArray&)spShop.operator->()->m_list;
         if (products.IsEmpty() && bForce == 0)
         {
             ((CMeratMarketMan*)GetMeratMarketMan())->SendMeretMarketMode25(nSellerId);
+#ifndef MS2_GMS2
             return;
         }
+#else   // MS2_GMS2
+        }
+        else
+        {
+#endif  // !MS2_GMS2
         ASArray rows(2);
         Unk_MmProductArray matches;
         size_t nCount = products.GetCount();
@@ -3209,7 +3274,12 @@ void UIMeratMarketDialog::ShowSeller(__int64 nSellerId, const CStringW& strName,
                 spPage->Invoke("updateNoticeText", CStringW(strEmpty));
             }
         }
+#ifndef MS2_GMS2
     }
+#else   // MS2_GMS2
+        }
+        }
+#endif  // !MS2_GMS2
 }
 
 // @0x1412fb410
@@ -3372,7 +3442,7 @@ void UIMeratMarketDialog::BuildJobList(ASArray& list, int nSelectedJob, int& nSe
 }
 
 // @0x1412fd0c0
-void /*GMS2 __forceinline void*/ UIMeratMarketDialog::SetGenderData(ASObj& data, int nGender)
+void UIMeratMarketDialog::SetGenderData(ASObj& data, int nGender)
 {
     data.SetIntMember("male", 0);
     data.SetIntMember("female", 1);
@@ -3414,7 +3484,14 @@ void UIMeratMarketDialog::SetGenderSelection(ASObj& data, bool bUseMine, int nGe
         if (pPC != 0)
             nGender = pPC->GetGender();
     }
+#ifndef MS2_GMS2
     SetGenderData(genderData, nGender);
+#else   // MS2_GMS2
+    genderData.PutInt("male", 0);
+    genderData.PutInt("female", 1);
+    genderData.PutInt("all", 2);
+    genderData.PutInt("selectGender", nGender);
+#endif  // !MS2_GMS2
     data.FUN_1409adbe0("genderData", Scaleform::GFx::Value(genderData.GetValue()));
 }
 
@@ -4032,19 +4109,20 @@ void UIMeratMarketDialog::OnClickBuy(const CStringA& strMovie, ASData& data)
     AScript* pRowObj = click.FUN_140ec2a90();
     int nCount = GetPriceType(spProduct, pRowObj);
     FUN_140ec0c70(strMovie, spProduct, spParam, spRow->GetValue(), nSeller, nCount);
-    if (spProduct->HasLimit() == 0)
-        return;
-    // The row shows a stale buy limit: it is filled again.
-    bool bReached = spProduct->m_premium.IsBuyLimitReached();
-    if (bReached != bRowSoldOut)
+    if (spProduct->HasLimit() != 0)
     {
-        MS2Ptr<ASMeratMarketProductBase> spItem = ASMeratMarketProductBase::FUN_1409bbf30(spRow->GetProductType(), FUN_1422db730());
-        if (spItem)
+        // The row shows a stale buy limit: it is filled again.
+        bool bReached = spProduct->m_premium.IsBuyLimitReached();
+        if (bReached != bRowSoldOut)
         {
-            spItem->vfunc_6(bReached);
-            MS2Ptr<AScript> spRenderer = click.FUN_140ec2900();
-            if (((MS2Ptr<AScript>*)(void*)(&spRenderer))->get())
-                spRenderer->Invoke("updateData", Scaleform::GFx::Value(spItem->GetValue()));
+            MS2Ptr<ASMeratMarketProductBase> spItem = ASMeratMarketProductBase::FUN_1409bbf30(spRow->GetProductType(), FUN_1422db730());
+            if (spItem)
+            {
+                spItem->vfunc_6(bReached);
+                MS2Ptr<AScript> spRenderer = click.FUN_140ec2900();
+                if (((MS2Ptr<AScript>*)(void*)(&spRenderer))->get())
+                    spRenderer->Invoke("updateData", Scaleform::GFx::Value(spItem->GetValue()));
+            }
         }
     }
 }
@@ -4194,8 +4272,12 @@ void UIMeratMarketDialog::OnClickRecipe(ASData& data)
     unsigned nItemId = ParseUInt(data.FUN_1422b8d30());
     float fX = data.PopFloat();
     float fY = data.PopFloat();
+#ifndef MS2_GMS2
     Unk_MeratProductKey key;
     key.ParseOid(CStringW(strKey));
+#else   // MS2_GMS2
+    Unk_MeratProductKey key(strKey);
+#endif  // !MS2_GMS2
     MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
     if (spItem == 0 || spItem->GetMaidId() <= 0)
         return;
@@ -4213,7 +4295,11 @@ void UIMeratMarketDialog::OnClickRecipe(ASData& data)
     fY = fDlgY + 240.0f;
     Unk_MeratRecipeDialog* pDialog = ((class Unk_MeratRecipeDialog*)GetMaidRecipeListDialog(0x4ecb));
     if (pDialog != 0) {
+#ifndef MS2_GMS2
         pDialog->FUN_1412db660(spItem->GetMaidId(), fX, fY);
+#else   // MS2_GMS2
+        pDialog->FUN_1412db660(spItem->maid.maidID, fX, fY);
+#endif  // !MS2_GMS2
         if (pDialog->vfunc_55() == 0)
             pDialog->FUN_1412db6c0();
         else
@@ -4712,8 +4798,14 @@ void UIMeratMarketDialog::OnClickCancelSale(ASData& data)
 void UIMeratMarketDialog::OnClickRemoveSale(ASData& data)
 {
     CStringW strKey = FUN_14016a730(data.FUN_1422b8d30(), 0);
+#ifndef MS2_GMS2
     Unk_MeratProductKey key;
     key.ParseOid(CStringW(strKey));
+#else   // MS2_GMS2
+    Unk_MeratProductKey key;
+    key = KeyFromOid(strKey);
+    {
+#endif  // !MS2_GMS2
     MS2Ptr<CMeratMarketProduct> spProduct = ((CMeratMarketMan*)GetMeratMarketMan())->FindProduct(key);
     if (spProduct.get() != 0) {
         int nState = spProduct->m_ugc.m_n28;
@@ -4741,7 +4833,7 @@ void UIMeratMarketDialog::OnClickRemoveSale(ASData& data)
                 TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)0x4ec5);
             }
         }
-    }
+    } /*GMS2 }*/
 }
 
 // @0x141304f20
@@ -4820,14 +4912,14 @@ void UIMeratMarketDialog::OnShowHistory()
                     strText.Append(strLine);
             }
         }
-    }
+    } /*GMS2 {*/
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x10, strText, 0, CStringW(L""));
     if (spBox.operator CMsgBoxData*() != 0)
     {
         spBox->SetTitle(GetStringCommon(0xa31));
         ((class CMsgBoxData*)(class CMsgBoxData*)(spBox.operator->()))->SetSize(0x26c, 0x226);
         FUN_140d73c60(spBox);
-    }
+    } /*GMS2 }*/
 }
 
 // @0x141305a20
@@ -4928,9 +5020,15 @@ bool UIMeratMarketDialog::OnAskCancelSale(int nButton, const CMsgBoxData& box)
 {
     if (nButton == 0) {
         CStringW strOid = box.FUN_141a02fd0(0, CStringW());
+#ifndef MS2_GMS2
         Unk_MeratProductKey key;
         key.ParseOid(CStringW(strOid));
         reinterpret_cast<CMeratMarketMan*>(GetMeratMarketMan())->SendMeretMarketMode15(key);
+#else   // MS2_GMS2
+        Unk_MeratProductKey key;
+        key = KeyFromOid(strOid);
+        reinterpret_cast<CMeratMarketMan*>(GetMeratMarketMan())->SendMeretMarketMode15(key);
+#endif  // !MS2_GMS2
     }
     return true;
 }
@@ -4940,9 +5038,15 @@ bool UIMeratMarketDialog::OnAskRegisterSale(int nButton, const CMsgBoxData& box)
 {
     if (nButton == 0) {
         CStringW strOid = box.FUN_141a02fd0(0, CStringW());
+#ifndef MS2_GMS2
         Unk_MeratProductKey key;
         key.ParseOid(CStringW(strOid));
         reinterpret_cast<CMeratMarketMan*>(GetMeratMarketMan())->SendMeretMarketMode14(key);
+#else   // MS2_GMS2
+        Unk_MeratProductKey key;
+        key = KeyFromOid(strOid);
+        reinterpret_cast<CMeratMarketMan*>(GetMeratMarketMan())->SendMeretMarketMode14(key);
+#endif  // !MS2_GMS2
     }
     return true;
 }
@@ -4952,9 +5056,15 @@ bool UIMeratMarketDialog::OnAskRemoveSale(int nButton, const CMsgBoxData& box)
 {
     if (nButton == 0) {
         CStringW strOid = box.FUN_141a02fd0(0, CStringW());
+#ifndef MS2_GMS2
         Unk_MeratProductKey key;
         key.ParseOid(CStringW(strOid));
         reinterpret_cast<CMeratMarketMan*>(GetMeratMarketMan())->SendMeretMarketMode19(key);
+#else   // MS2_GMS2
+        Unk_MeratProductKey key;
+        key = KeyFromOid(strOid);
+        reinterpret_cast<CMeratMarketMan*>(GetMeratMarketMan())->SendMeretMarketMode19(key);
+#endif  // !MS2_GMS2
     }
     return true;
 }
@@ -5839,22 +5949,8 @@ int UIMeratMarketDialog::CurrentListId(int nUnused)
     return 0;
 }
 
-// @0x14130abd0
-int UIMeratMarketDialog::DefaultTab()
-{
-    if (m_query.IsActive())
-    {
-        return ResolveTab(m_250);
-    }
-    int nTab = TabFromName(reinterpret_cast<CGameEventValueMeratMarketOpenTab*>(TSingleton<CGameEventValueManager>::GetInstance()->MeratMarketOpenTab())->GetTab());
-    if (nTab < 0 || nTab >= 9)
-        return ResolveTab(m_250);
-    if (nTab == 7 && !HasLimitedTab())
-        return ResolveTab(0);
-    return ResolveTab(nTab);
-}
-
-// @0x14130aca0
+#ifdef MS2_GMS2
+// The image has it expanded in DefaultTab.
 int UIMeratMarketDialog::ResolveTab(int nTab)
 {
     if (nTab != 0)
@@ -5871,6 +5967,42 @@ int UIMeratMarketDialog::ResolveTab(int nTab)
         return 3;
     return 6;
 }
+#endif  // MS2_GMS2
+
+// @0x14130abd0
+int UIMeratMarketDialog::DefaultTab()
+{
+    if (m_query.IsActive())
+    {
+        return ResolveTab(m_250);
+    }
+    int nTab = TabFromName(reinterpret_cast<CGameEventValueMeratMarketOpenTab*>(TSingleton<CGameEventValueManager>::GetInstance()->MeratMarketOpenTab())->GetTab());
+    if (nTab < 0 || nTab >= 9)
+        return ResolveTab(m_250);
+    if (nTab == 7 && !HasLimitedTab())
+        return ResolveTab(0);
+    return ResolveTab(nTab);
+}
+
+// @0x14130aca0
+#ifndef MS2_GMS2
+int UIMeratMarketDialog::ResolveTab(int nTab)
+{
+    if (nTab != 0)
+        return nTab;
+    bool bBlue = FUN_1406a56f0();
+    bool bHome = bBlue;
+    if (bHome)
+        return 0;
+    bool bRed = IsRedMeratEnabled();
+    if (bRed)
+        return 2;
+    bool bUgc = IsUgcMarketEnabled();
+    if (bUgc)
+        return 3;
+    return 6;
+}
+#endif  // !MS2_GMS2
 
 // @0x14130ad20
 int UIMeratMarketDialog::SlotKindOfPreview(UIAvatarBase* pPreview, MS2Ptr<CItemData> spData)
@@ -6272,10 +6404,7 @@ void UIMeratMarketDialog::BuildItemList(int nKind)
                     int nLast = (int)(list.GetCount() - 1);
                     FillPage(0, nLast < 0 ? 0 : nLast, itemsA, list, &scope);
 #else   // MS2_GMS2
-                    int nLast = (int)list.GetCount() - 1;
-                    if (nLast < 0)
-                        nLast = 0;
-                    FillPage(0, nLast, itemsA, list, &scope);
+                    FillPage(0, 0 <= (int)list.GetCount() - 1 ? (int)list.GetCount() - 1 : 0, itemsA, list, &scope);
 #endif  // !MS2_GMS2
                 }
             }
@@ -6290,10 +6419,7 @@ void UIMeratMarketDialog::BuildItemList(int nKind)
                     int nLast = (int)(list.GetCount() - 1);
                     FillPage(0, nLast < 0 ? 0 : nLast, itemsB, list, &scope);
 #else   // MS2_GMS2
-                    int nLast = (int)list.GetCount() - 1;
-                    if (nLast < 0)
-                        nLast = 0;
-                    FillPage(0, nLast, itemsB, list, &scope);
+                    FillPage(0, 0 <= (int)list.GetCount() - 1 ? (int)list.GetCount() - 1 : 0, itemsB, list, &scope);
 #endif  // !MS2_GMS2
                 }
             }
@@ -6425,6 +6551,18 @@ void UIMeratMarketDialog::ShowSearchPage(int nPage, int nFrom, int nTo, int nCou
     }
 }
 
+
+#ifdef MS2_GMS2
+__forceinline Scaleform::GFx::Value AScript::FUN_1413124f0(const char* szMethod, const ASArray& a1, int a2, bool a3)
+{
+    ASArgList args;
+    args.resize(3);
+    FUN_1422bce40(&args[0], a1);
+    FUN_1422bccb0(&args[1], a2);
+    SetBoolean(&args[2], a3);
+    return FUN_1422bb8f0(szMethod, args);
+}
+#endif  // MS2_GMS2
 // @0x14130db60
 void UIMeratMarketDialog::FUN_14130db60()
 {
@@ -6438,8 +6576,12 @@ void UIMeratMarketDialog::FUN_14130db60()
     ATL::CAtlArray<MS2Ptr<CMeratMarketProduct> >* pList = &((class Unk_MeratMarketMan*)GetMeratMarketMan())->m_products;
     ASArray items(2);
     Unk_MmViewScope scope(m_spWeaponType);
+#ifndef MS2_GMS2
     int nKind = 1;
     int nResult = FillBannerProducts(nKind, items, *pList, &scope);
+#else   // MS2_GMS2
+    int nResult = FillBannerProducts(1, items, *pList, &scope);
+#endif  // !MS2_GMS2
     spPage->FUN_1413124f0("buildItemList", items, nResult, true);
 }
 
@@ -6550,7 +6692,7 @@ void UIMeratMarketDialog::OnRemoveItem(MS2Ptr<CMeratMarketProduct> spProduct)
         MS2Ptr<AScript> spPage = GetPage(4);
         if (spPage.get() != 0)
         {
-            int nIndex = spProduct->m_key == m_model.m_key ? m_model.m_nIndex : -1;
+            int /*GMS2 unsigned*/ nIndex = spProduct->m_key == m_model.m_key ? m_model.m_nIndex : -1;
             spPage->FUN_141312710("removeItemComplete", FUN_140719530(spProduct->m_ugc.m_n20), nIndex);
         }
     }
@@ -6584,13 +6726,13 @@ void UIMeratMarketDialog::OnUpdateItem(MS2Ptr<CMeratMarketProduct> spProduct)
             if (FillProductRow(row, spProduct, &scope) != 0)
                 spPage->Invoke("updateItemData", row.GetValue());
         }
-    }
+    } /*GMS2 {*/
     MS2Ptr<CItem> spItem = CreateProductItem(spProduct.get());
     if (((void*)((MS2Ptr<CItem>*)(void*)(&spItem))->get()) != 0)
     {
         CUIService::GetInstance()->CloseDialog(static_cast<eUIClassID>(0x4ec5));
         FUN_141349ae0(spItem, 0xa35 /*GMS2 0xa4f*/, DAT_143ad76a8);
-    }
+    } /*GMS2 }*/
 }
 
 // @0x14130ea00
@@ -6899,10 +7041,15 @@ bool UIMeratMarketDialog::FillSearchData(MS2Ptr<CMeratMarketSchCond> spCond, ASc
     spCond->m_18 = m_254;
     int nGenderValue = bGenderFilter ? nGender : 2;
     int nJobValue = bJobFilter ? nJob : 200;
+#ifndef MS2_GMS2
     int nGenderCode = FUN_140222b30(nGenderValue, 0);
     spCond->m_1c = nGenderCode;
     int nJobCode = FUN_1402227e0(nJobValue, 0);
     spCond->m_20 = nJobCode;
+#else   // MS2_GMS2
+    spCond->m_1c = FUN_140222b30(nGenderValue, 0);
+    spCond->m_20 = FUN_1402227e0(nJobValue, 0);
+#endif  // !MS2_GMS2
     spCond->m_44 = 0;
     int nCurrency = CurrencyOf(m_250);
     spCond->m_38 = nCurrency;
@@ -7106,6 +7253,18 @@ void UIMeratMarketDialog::ResetUgcTermsAgreed()
     m_638 = false;
 }
 
+#ifdef MS2_GMS2
+// The child lookup of a button group (the same template as in uiweddinghallreservationpageschedule.cpp).
+template <class T> MS2Ptr<T> Unk_NewChild(int nMovieId, const Scaleform::GFx::Value& v) { return MS2Ptr<T>(new T(v, nMovieId)); }
+template <class T> __declspec(noinline) MS2Ptr<T> AScript::FUN_140fe4370(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return Unk_NewChild<T>(m_nMovieId, v);
+    return MS2Ptr<T>(0);
+}
+#endif  // MS2_GMS2
+
 // @0x141311ec0
 template <class T>
 MS2Ptr<T> UIMeratMarketDialog::FUN_141311ec0(const CString& strName)
@@ -7137,6 +7296,7 @@ UIInteriorPreviewDialog* GetInteriorPreviewDialog(int nUiId)
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1413124f0
 Scaleform::GFx::Value AScript::FUN_1413124f0(const char* szMethod, const ASArray& a1, int a2, bool a3)
 {
@@ -7147,6 +7307,7 @@ Scaleform::GFx::Value AScript::FUN_1413124f0(const char* szMethod, const ASArray
     SetBoolean(&args[2], a3);
     return FUN_1422bb8f0(szMethod, args);
 }
+#endif  // !MS2_GMS2
 
 // @0x1413125d0
 Scaleform::GFx::Value AScript::FUN_1413125d0(const char* szMethod, const ASArray& a1, int a2, bool a3, Scaleform::GFx::Value a4)

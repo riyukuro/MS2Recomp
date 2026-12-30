@@ -1496,7 +1496,11 @@ unsigned int FUN_1423cb400(void *, char const *);
 unsigned int FUN_1423cb5b0(void *, unsigned int);
 unsigned int FUN_1423cb600(void *, __int64);
 bool FUN_1423cb650(void *);
+#ifndef MS2_GMS2
 void FUN_1423cb920(void *, unsigned long);
+#else   // MS2_GMS2
+void FUN_1423cb920(void *, unsigned long, const char *);
+#endif  // !MS2_GMS2
 void FUN_1423cb970(void *);
 bool FUN_1423cb980(__int64 *, __int64, unsigned int);
 void FUN_1423cbe90(__int64 *, unsigned int);
@@ -1579,7 +1583,11 @@ void FUN_1423d5740(unsigned __int64 *, unsigned char const *);
 void FUN_1423d5910(void *, char const *);
 unsigned int FUN_1423d61c0(void *, char const *);
 void FUN_1423d61f0(void *, char const *, char const *);
+#ifndef MS2_GMS2
 unsigned __int64 FUN_1423d64b0(__int64);
+#else   // MS2_GMS2
+bool FUN_1423d64b0(__int64);
+#endif  // !MS2_GMS2
 void FUN_1423d7130(void *);
 void FUN_1423d7140(unsigned __int64 *);
 void FUN_1423d7410(void *);

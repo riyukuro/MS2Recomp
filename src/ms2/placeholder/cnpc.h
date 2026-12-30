@@ -193,7 +193,7 @@ public:
     void FUN_141097a30();                                   // follow the dead body's pose
     void FUN_141097b40(unsigned short nGroup);              // the dead body's collision group
     void FUN_141098fb0(int nKind);                          // dead (0) / damage (1) effect
-    void TurnTowardTargetYaw(float fTime);                        // turn toward m_f934
+    void TurnTowardTargetYaw /*GMS2 TurnTowardYaw*/(float fTime);                        // turn toward m_f934
     void UpdateMonologue(float fTime);                        // monologue timer
     void ResetMonologueTimer();                                   // restart the monologue timer
     void BuildCollision();                                   // build the npc's collision

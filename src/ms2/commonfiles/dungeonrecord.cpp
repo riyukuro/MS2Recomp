@@ -89,7 +89,7 @@ DungeonRecord::DungeonRecord()
 #ifndef MS2_GMS2
       m_68(0), m_pRoom(0)
 #else   // MS2_GMS2
-      m_68Expire(0), m_68(0xffff), m_pRoom(0)
+      m_68Expire(0), m_68(-1), m_pRoom(0)
 #endif  // !MS2_GMS2
 {
 }
@@ -215,7 +215,7 @@ CInputStream& operator>>(CInputStream& in, DungeonRecord& record)
     in >> record.m_68;
 #else   // MS2_GMS2
     reinterpret_cast<Unk_OSInput&>(in).Read8(reinterpret_cast<unsigned __int64&>(record.m_68Expire));
-    reinterpret_cast<Unk_OSInput&>(in).Read3(record.m_68);
+    reinterpret_cast<Unk_OSInput&>(in).Read3(reinterpret_cast<unsigned short&>(record.m_68));
 #endif  // !MS2_GMS2
     in >> record.m_flags;
     record.ResolveRoom();

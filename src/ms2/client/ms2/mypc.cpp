@@ -82,6 +82,14 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\mypc.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include <efd/Point3.h>
+
+#ifdef MS2_GMS2
+#include <set>
+// The global client expands the end of a set and calls only clear().
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned int, std::less<unsigned int>, std::allocator<unsigned int>, false> >::erase/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned int, std::less<unsigned int>, std::allocator<unsigned int>, false> >::_Tidy
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned int, std::less<unsigned int>, std::allocator<unsigned int>, false> >::~_Tree
+#endif  // MS2_GMS2
 #include "mypc.h"
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
@@ -968,15 +976,15 @@ MyPC::MyPC()
 {
     m_kSkillSystem.Init(this);
     SetOwner(&m_unk_6d8, this);
+
+#ifdef MS2_GMS2
+    m_b15d6 = 0;
+#endif  // MS2_GMS2
     m_spHomePrivilege.AssignRaw(new CHomePrivilege);
     m_spHomePrivilege->SetOwner(this);
     DAT_143ab2e20.FUN_1408fbab0();
     DAT_143ab2e50.FUN_140dfc4e0();
     reinterpret_cast<StatePcGuideObjectController&>(m_kStateCtl).SetOwner(this);
-
-#ifdef MS2_GMS2
-    m_b15d6 = 0;
-#endif  // MS2_GMS2
 }
 
 // @0x141520ab0
@@ -1152,6 +1160,18 @@ void MyPC::vfunc_110()
 MS2_REPLACE_METHOD(0x1415216A0, MyPC, vfunc_110, 18, 0x491EF149);
 
 #ifdef MS2_GMS2
+static __forceinline const float& MaxOf(const float& a, const float& b)
+{
+    if (a > b)
+        return a;
+    return b;
+}
+
+static __forceinline const float& MinOf(const float& a, const float& b)
+{
+    return a < b ? a : b;
+}
+
 // The turn keys act once per key report, not once per frame.
 // @gms 0x140b548e0 ?FUN_14166dad0@MyPC@@UEAAMAEBVPoint3@efd@@0@Z
 float MyPC::FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir)
@@ -1161,9 +1181,9 @@ float MyPC::FUN_14166dad0(const efd::Point3& kLook, const efd::Point3& kDir)
         if (kLook.x != 0.0f && m_n15d8 != 0)
         {
             float fTime = TSingleton<CMainSystem>::GetInstance()->GetLastGameTimeDelta();
-            fTime = (std::min)((std::max)(fTime, 0.0f), 1.0f / 15.0f);
+            float fTurn = MinOf(MaxOf(fTime, 0.0f), 1.0f / 15.0f) * 100.0f * kLook.x;
             m_n15d8 = 0;
-            return fTime * 100.0f * kLook.x + m_f934;
+            return fTurn + m_f934;
         }
         return m_f934;
     }
@@ -1176,7 +1196,8 @@ float MyPC::GetYawOfMove()
     efd::Point3 kDir;
     efd::Point3 kSide;
     vfunc_67(&kDir, &kSide);
-    return FUN_14166dad0(FUN_14123c360(), kSide);
+    efd::Point3 kLook = FUN_14123c360();
+    return FUN_14166dad0(kLook, kSide);
 }
 #endif  // MS2_GMS2
 
@@ -1186,7 +1207,7 @@ float MyPC::GetYawOfMove()
 // @gms 0x140b5bc00 ?TurnTowardTargetYaw@MyPC@@UEAAXM@Z
 void MyPC::TurnTowardTargetYaw(float fTime)
 {
-    vfunc_20();
+    const efd::Point3& kRot = vfunc_20();
     PC::TurnTowardTargetYaw(fTime);
 }
 #endif  // MS2_GMS2
@@ -1280,11 +1301,6 @@ public:
     char m_pad_40[0x13c /*GMS2 0x17c*/ - 0x40];
     unsigned int m_nElapsed;                                // +0x13c
 };
-
-#ifdef MS2_GMS2
-inline int Unk_RowId(SkillData* pRow) { return pRow->GetId(); }
-inline unsigned short Unk_RowLevel(const SkillLevelData* pLevel) { return pLevel->m_nLevel; }
-#endif  // MS2_GMS2
 // Cast a skill record: check the cooldown, the item a bound item skill uses, then start the skill state.
 // @0x141521fc0
 bool /*GMS2 int*/ MyPC::vfunc_102(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRecord, int nRemap*/)
@@ -1374,8 +1390,8 @@ bool /*GMS2 int*/ MyPC::vfunc_102(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRecord,
     reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyUseSKill(spRecord->m_spRow->GetId(),
         spRecord->m_spLevel.operator->()->GetLevel())));
 #else   // MS2_GMS2
-    reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyUseSKill(Unk_RowId(spRecord->m_spRow.get()),
-        Unk_RowLevel(spRecord->m_spLevel.get()))));
+    reinterpret_cast<NotifySystem*>(FUN_140939a10())->Post(MS2Ptr<NotifyObject>(new NotifyUseSKill(spRecord->m_spRow->m_nId,
+        spRecord->m_spLevel->m_nLevel)));
 #endif  // !MS2_GMS2
     m_kSkillSystem.FUN_141766cc0(spRecord);
     if (nStarted != 0)
@@ -1403,8 +1419,7 @@ bool /*GMS2 int*/ MyPC::vfunc_102(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRecord,
 #ifndef MS2_GMS2
     m_kSkillSystem.FUN_141767990(spRecord->m_spRow->GetId(), spRecord->m_spLevel.operator->()->GetLevel());
 #else   // MS2_GMS2
-    const SkillLevelData* pLevel = spRecord->m_spLevel.get();
-    m_kSkillSystem.FUN_141767990(spRecord->m_spRow->GetId(), pLevel->m_nLevel);
+    m_kSkillSystem.FUN_141767990(spRecord->m_spRow->m_nId, spRecord->m_spLevel->m_nLevel);
 #endif  // !MS2_GMS2
     if (bSend != 0)
         FUN_141525ff0(spRecord, fDelay);
@@ -3163,7 +3178,12 @@ bool /*GMS2 int*/ MyPC::FUN_141525580(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRec
         Unk_MyPCEmotion* pItem = GetHeldItem();
         if (pItem == 0)
             return false;
+#ifndef MS2_GMS2
         if (((class CItemData*)(class Unk_ItemEquipData*)(pItem->GetData()))->FUN_14053dc90() != spRecord->GetSkillId())
+#else   // MS2_GMS2
+        const CSkillRecord* pRecord = spRecord.get();
+        if (((class CItemData*)(class Unk_ItemEquipData*)(pItem->GetData()))->FUN_14053dc90() != pRecord->m_nSkillId)
+#endif  // !MS2_GMS2
             return false;
     }
     if (spRow->IsEmotion /*GMS2 m_basic.m_kinds.HasEmotion*/())
@@ -3172,7 +3192,11 @@ bool /*GMS2 int*/ MyPC::FUN_141525580(MS2Ptr<CSkillRecord> spRecord /*GMS2 spRec
             return false;
     }
     Unk_MyPCSkillMotion* pMotion = reinterpret_cast<Unk_MyPCSkillMotion*>(spRecord->GetMotionData());
+#ifndef MS2_GMS2
     if (pMotion != 0 && !IsNearlyEqual(pMotion->m_fB8, 0.0f) && GetPhysicsBody() == 0)
+#else   // MS2_GMS2
+    if (!IsNearlyEqual(pMotion->m_fB8, 0.0f) && GetPhysicsBody() == 0)
+#endif  // !MS2_GMS2
         return false;
     if (FUN_141675ed0() != 0 && spRow->m_bDisableWater /*GMS2 m_basic.m_kinds.m_bDisableWater*/)
         return false;
@@ -3651,6 +3675,13 @@ int MyPC::FUN_141529620()
     return m_n15d0;
 }
 MS2_REPLACE_METHOD(0x141529620, MyPC, FUN_141529620, 17, 0xACFFB766);
+
+#ifdef MS2_GMS2
+// @gms 0x140b53460 ?OnPickUpMeso@MyPC@@QEAAX_J@Z
+void MyPC::OnPickUpMeso(__int64 nMeso)
+{
+}
+#endif  // MS2_GMS2
 
 // @0x141529640
 PCBase* MyPC::FindTalkableNpc()
@@ -4363,14 +4394,9 @@ void MyPC::vfunc_121(MS2Ptr<RideOffAction> spAction)
                 if (pTarget->GetClassID() == 0x6200003 && pTarget->GetRidee() != 0)
                 {
                     // a mounted pc: ride along with it
-#ifndef MS2_GMS2
                     if (FUN_1415279d0(pTarget) == 0)
                         return;
                     SendRequestRideMode3(pTarget->GetObjectId());
-#else   // MS2_GMS2
-                    if (FUN_1415279d0(pTarget) != 0)
-                        SendRequestRideMode3(pTarget->GetObjectId());
-#endif  // !MS2_GMS2
                 }
                 else
                     vfunc_59(0x20, spHold, 0, 0);
@@ -4453,10 +4479,14 @@ void MyPC::vfunc_121(MS2Ptr<RideOffAction> spAction)
 #endif  // !MS2_GMS2
 #ifndef MS2_GMS2
             if (spClimb.get() != 0 && this->FUN_14165b500(1) != 0)
-#else   // MS2_GMS2
-            if (spClimb && this->FUN_14165b500(1) != 0)
-#endif  // !MS2_GMS2
                 FUN_1416788d0();
+#else   // MS2_GMS2
+            if (spClimb)
+            {
+                if (this->FUN_14165b500(1) != 0)
+                    FUN_1416788d0();
+            }
+#endif  // !MS2_GMS2
         }
             break;
         case 0x13:
@@ -5247,8 +5277,18 @@ void MyPC::UnequipLapenshard(Unk_MyPCLapenSlot nSlot)
         m_map16f8.Lookup(nItemId, nCount);
         if (nCount == 1)
             m_map16f8.RemoveKey(nItemId);
+#ifndef MS2_GMS2
         else
             m_map16f8.SetAt(nItemId, (int)nCount - 1 < 0 ? 0 : nCount - 1);
+#else   // MS2_GMS2
+        else
+        {
+            int nLeft = nCount - 1;
+            if (nLeft < 0)
+                nLeft = 0;
+            m_map16f8.SetAt(nItemId, nLeft);
+        }
+#endif  // !MS2_GMS2
         MS2Ptr<CItemLapenshardData> spData = reinterpret_cast<CItemLapenshardTable*>(GetLapenshardTable())->Get(nItemId);
         if (spData == 0)
             return;

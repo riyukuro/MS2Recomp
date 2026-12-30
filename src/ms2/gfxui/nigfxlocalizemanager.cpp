@@ -29,6 +29,15 @@ CString Unk_ReadString(Unk_XmlNode* pNode, const char* pszName, CString strDefau
 int XmlGetAttr(class TiXmlElement* pElem, const char* pszName, CString& strOut);      // 0x1408733e0
 int XmlGetAttr(class TiXmlElement* pElem, const char* pszName, CStringW& strOut);     // 0x140873420
 
+#ifdef MS2_GMS2
+// The loaders are called in place.
+template <>
+__forceinline bool Delegate<bool(TiXmlDocument&)>::operator()(TiXmlDocument& doc) const
+{
+    return m_pImpl->vfunc_2(doc);
+}
+#endif  // MS2_GMS2
+
 // @0x1422eb480
 NiGFxLocalizeManager::NiGFxLocalizeManager()
     : m_pConfig(0), m_pConfigSet(0)
@@ -89,7 +98,9 @@ MS2_REPLACE_METHOD(0x1422EB790, NiGFxLocalizeManager, AddString, 188, 0x3EEA964A
 // @gms 0x1412e99c0 ?HasString@NiGFxLocalizeManager@@QEAA_NAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 bool NiGFxLocalizeManager::HasString(const CString& strKey)
 {
-    return m_strings.Lookup(strKey) != 0;
+    if (m_strings.Lookup(strKey))
+        return true;
+    return false;
 }
 #endif  // MS2_GMS2
 

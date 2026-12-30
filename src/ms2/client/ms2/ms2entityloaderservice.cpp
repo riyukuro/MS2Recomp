@@ -69,11 +69,16 @@ MS2EntityLoaderService::~MS2EntityLoaderService()
 struct ELSAccess : egf::EntityLoaderService
 {
     static bool GetBlockEntities(egf::EntityLoaderService* svc, const egf::BlockIdentification* blk, void* outList);
+
+#ifdef MS2_GMS2
+    LoadedWorldMap& GetLoadedBlocks() { return m_loaded; }
+#endif  // MS2_GMS2
 };
 
 // @0x1414b3f50
 bool GetBlockInfo(MS2EntityLoaderService* svc, const egf::BlockIdentification& key, unsigned* outA, int* outB)
 {
+#ifndef MS2_GMS2
     Unk_ELSIt it;
     Find((char*)svc + 0x80, &it, (void*)&key);
     Unk_ELSIt e;
@@ -81,6 +86,13 @@ bool GetBlockInfo(MS2EntityLoaderService* svc, const egf::BlockIdentification& k
         char* info = (char*)FUN_1414b4430((char*)FUN_1414b4410(&it) + 0x38);
         unsigned a = *(unsigned*)(info + 8);
         unsigned b = (unsigned)(u64)FUN_1414b4a70(info + 0x28);
+#else   // MS2_GMS2
+    auto& loaded = static_cast<ELSAccess*>(static_cast<egf::EntityLoaderService*>(svc))->GetLoadedBlocks();
+    auto it = loaded.find(key);
+    if (it != loaded.end()) {
+        unsigned a = it->second->m_enteredWorldCount;
+        unsigned b = (unsigned)it->second->m_newEntities.size();
+#endif  // !MS2_GMS2
         if (b > 0) {
             *outA = a;
             *outB = b;
@@ -95,6 +107,7 @@ bool GetBlockInfo(MS2EntityLoaderService* svc, const egf::BlockIdentification& k
 // @0x1414b4030
 bool ELSAccess::GetBlockEntities(egf::EntityLoaderService* svc, const egf::BlockIdentification* blk, void* outList)
 {
+#ifndef MS2_GMS2
     egf::BlockIdentification req = static_cast<ELSAccess*>(svc)->GetRequestID(*blk);
     Unk_ELSIt it;
     Find((char*)svc + 0x80, &it, &req);
@@ -102,7 +115,19 @@ bool ELSAccess::GetBlockEntities(egf::EntityLoaderService* svc, const egf::Block
     if (FUN_1414b43d0(&it, FUN_1414b48b0((char*)svc + 0x80, &e))) {
         Unk_ELSBlockInfo* info = (Unk_ELSBlockInfo*)FUN_1414b4430((char*)FUN_1414b4410(&it) + 0x38);
         for (Unk_ELSIdSet::const_iterator it2 = info->ids.begin(); it2 != info->ids.end(); ++it2)
+#else   // MS2_GMS2
+    ELSAccess* pLoader = static_cast<ELSAccess*>(svc);
+    egf::BlockIdentification req = pLoader->GetRequestID(*blk);
+    LoadedWorldMap::const_iterator it = pLoader->m_loaded.find(req);
+    if (it != pLoader->m_loaded.end()) {
+        const EntityIdSet& ids = it->second->m_entities;
+        for (EntityIdSet::const_iterator it2 = ids.begin(); it2 != ids.end(); ++it2)
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
             ((std::list<egf::EntityID>*)outList)->push_back(*(const egf::EntityID*)FUN_140a16d80(&it2));
+#else   // MS2_GMS2
+            ((std::list<egf::EntityID>*)outList)->push_back(*it2);
+#endif  // !MS2_GMS2
         return true;
     }
     return false;

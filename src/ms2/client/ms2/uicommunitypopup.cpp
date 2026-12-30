@@ -18,6 +18,10 @@
 #include "ms2/client/ms2/uiservice.h"
 // This unit includes the shared header statics in a different order.
 #include "ms2/placeholder/unk_1402a9d70.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/ascriptbind_gms2.h"
+#endif  // MS2_GMS2
 static CString s_skill("skill");
 static CString s_stun("stun");
 static Unk_1402a9d70 s_condition(17,0.75f,0.25f,2.25f,10);
@@ -30,6 +34,17 @@ class CMainSystem;
 __int64 GetServerTime();
 class UIWebBrowserPopup : public UIWebBrowserBase { };
 class Unk_PopupUIManager { public: };
+
+#ifdef MS2_GMS2
+// The child lookup of the script object: called, its body is known here as in the image.
+inline __declspec(noinline) MS2Ptr<ASMovieClip> AScript::FUN_1409b4560(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<ASMovieClip>::Own(v, m_nMovieId);
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x140beafe0
 UIWebBrowserPopup* GetWebBrowserPopup(int id) {
     if (reinterpret_cast<Unk_PopupUIManager*>(TSingleton<CUIService>::GetInstance())) {
@@ -172,7 +187,11 @@ void UICommunityPopup::FUN_140bea730() {
 #ifdef MS2_GMS2
         return;
 #endif  // MS2_GMS2
+#ifndef MS2_GMS2
     } else {
+#else   // MS2_GMS2
+    }
+#endif  // !MS2_GMS2
         m_movie->vfunc_3(1);
         m_field->SetTextHTMLW(m_text);
         m_width = (int)m_field->GetTextWidth();
@@ -186,7 +205,9 @@ void UICommunityPopup::FUN_140bea730() {
         m_pending = false;
         FUN_140bea540();
     }
+#ifndef MS2_GMS2
 }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140BEA730, UICommunityPopup, FUN_140bea730, 549, 0xBC351929);
 // @0x140bea960
 void UICommunityPopup::FUN_140bea960(const Scaleform::GFx::FunctionHandler::Params&) {

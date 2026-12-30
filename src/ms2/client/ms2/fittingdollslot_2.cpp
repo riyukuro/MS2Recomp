@@ -133,6 +133,18 @@ void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
 void FUN_140710590(COutPacket& packet);                     // send the packet
 void FUN_14121b840(int nResult);                            // the notice of a doll item result (fittingdollslot#1)
 
+#ifdef MS2_GMS2
+CString GetSlotName(int nType);                             // its name
+CStringW FUN_14016a730(const char* sz, int nCodePage);      // as a wide string
+
+// A CString goes into a packet as a wide string.
+static __forceinline void gms2_WriteUnicodeStringA(COutPacket* pPacket, const CString& strValue)
+{
+    CStringW strText = FUN_14016a730(strValue, 0);
+    pPacket->WriteUnicodeString(strText);
+}
+#endif  // MS2_GMS2
+
 extern Unk_Inventory g_143ab2a90;
 
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(FittingDollSlot);
@@ -232,7 +244,11 @@ int FittingDollSlot::vfunc_0(void* p)
     {
         tip.SetEnablePuton(GetStringCommon(0x75c));
         if (IsEnabled() == true)
+#ifndef MS2_GMS2
             tip.SetEnablePreview(MS2Ptr<CItem>(pItem));
+#else   // MS2_GMS2
+            tip.SetEnablePreview(pItem);
+#endif  // !MS2_GMS2
         *static_cast<Scaleform::GFx::Value*>(p) = tip.GetValue();
         return 1;
     }
@@ -304,7 +320,7 @@ void FittingDollSlot::vfunc_9()
     {
         ASObj obj(m_value18, 2);
         if (obj.IsUndefinedOrNull() == 0)
-            obj.SetStringMember("m_strSlotType", FUN_1405451e0(m_nSlot));
+            obj.SetStringMember("m_strSlotType", FUN_1405451e0 /*GMS2 GetSlotName*/(m_nSlot));
     }
 }
 MS2_REPLACE_METHOD(0x14121dc90, FittingDollSlot, vfunc_9, 177, 0x60A25617);
@@ -389,7 +405,11 @@ int FittingDollSlot::DestroyDollItem()
         COutPacket packet(static_cast<int>(SendOp::FittingDoll), 0);
         packet.WriteUInt8(7);
         packet.WriteInt64(m_nDollId);
+#ifndef MS2_GMS2
         packet.WriteUInt8((char)m_nSlot);
+#else   // MS2_GMS2
+        gms2_WriteUnicodeStringA(&packet, GetSlotName(m_nSlot));     // the global client sends the name of the slot
+#endif  // !MS2_GMS2
         FUN_140710590(packet);
     }
     else

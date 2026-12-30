@@ -87,6 +87,7 @@ UIMeratMarketDialog* FindMeratMarketDialog(int nUIClassID);            // the di
 
 #ifdef MS2_GMS2
 MS2_GMS2_FIND_UI(UIMeratMarketDialog*, FindMeratMarketDialog, UIMeratMarketDialog, int)
+template <> MS2_GMS2_FIND_UI(UIAttendGiftDialog*, FindDTDialog<UIAttendGiftDialog>, UIAttendGiftDialog, int)
 #endif  // MS2_GMS2
 UIWebBrowser* FindWebBrowser(int nUIClassID);    // the dialog of a class id
 
@@ -120,7 +121,9 @@ template<> inline void Delegate<void(const CStringA&)>::Reset() {
 template<> inline bool Delegate<void(const CStringA&)>::is_valid() const { return m_pImpl != 0; }
 template<> inline bool Delegate<void(const CStringA&)>::IsSet() const { return is_valid(); }
 template<> inline void Delegate<void(const CStringA&)>::operator()(const CStringA& a1) const {
+#ifndef MS2_GMS2
     if(m_pImpl==0) Unk_140657820();
+#endif  // !MS2_GMS2
     m_pImpl->vfunc_2(a1);
 }
 template<> inline Delegate<void(const std::string&)>::Delegate(const Delegate& o) {
@@ -144,7 +147,9 @@ template<> inline void Delegate<void(const std::string&)>::Reset() {
 template<> inline bool Delegate<void(const std::string&)>::is_valid() const { return m_pImpl != 0; }
 template<> inline bool Delegate<void(const std::string&)>::IsSet() const { return is_valid(); }
 template<> inline void Delegate<void(const std::string&)>::operator()(const std::string& a1) const {
+#ifndef MS2_GMS2
     if(m_pImpl==0) Unk_140657820();
+#endif  // !MS2_GMS2
     m_pImpl->vfunc_2(a1);
 }
 
@@ -912,7 +917,11 @@ void CopyBrowserPixels(unsigned char* pDest, int nDestWidth, int nDestHeight, co
         nHeight = nDestHeight - nDestY;
     }
     for (i = 0; i < nHeight; i++) {
+#ifndef MS2_GMS2
         memcpy(pDest + ((i + nDestY) * nDestWidth + nDestX) * 4, pSrc + ((i + y) * nSrcWidth + x) * 4, nWidth << 2);
+#else   // MS2_GMS2
+        memcpy(pDest + ((i + nDestY) * nDestWidth + nDestX) * 4, pSrc + ((i + y) * nSrcWidth + x) * 4, nWidth * 4);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE(0x1416155B0, CopyBrowserPixels, 365, 0);

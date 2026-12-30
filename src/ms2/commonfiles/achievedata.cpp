@@ -644,6 +644,13 @@ inline bool Unk_ArrayEqual(const ATL::CAtlArray<CStringW>& a, const ATL::CAtlArr
 bool CAchieveData::s_bInit;                                             // 0x143aab3a0
 #endif
 static /*GMS2 ::*/ ATL::CAtlMap<unsigned, MS2Ptr<CAchieveData> > s_mapData;         // 0x143aab3e0 (achievement id -> data)
+
+#ifdef MS2_GMS2
+// The image expands the append to the load order list in Load.
+// MS2_GMS2_LIB forceinline ATL::CAtlList<MS2Ptr<CAchieveData> >::GetFreeNode
+// MS2_GMS2_LIB forceinline ATL::CAtlList<MS2Ptr<CAchieveData> >::NewNode/3
+// MS2_GMS2_LIB forceinline ATL::CAtlList<MS2Ptr<CAchieveData> >::AddTail/1
+#endif  // MS2_GMS2
 #ifndef MS2_HOOK_DLL   // s_listData: the exe's object at 0x143aab428, which other units reach as DAT_143aab428 (the hook DLL binds it)
 ATL::CAtlList<MS2Ptr<CAchieveData> > DAT_143aab428;                 // 0x143aab428 (load order)
 #else
@@ -679,11 +686,9 @@ inline void CAchieveData::SetInit(bool bInit)
 // @0x140164110
 #ifndef MS2_GMS2
 Unk_AchieveReward::Unk_AchieveReward() : m_nType(0), m_nCode(0), m_nValue(0), m_nRank(1), m_nSubJob(1)
-#else   // MS2_GMS2
-Unk_AchieveReward::Unk_AchieveReward() : m_nType(0), m_nCode(0), m_nValue(0), m_nRank(1), m_nSubJob(0)
-#endif  // !MS2_GMS2
 {
 }
+#endif  // !MS2_GMS2
 // @0x140164650
 Unk_AchieveReward::~Unk_AchieveReward()
 {

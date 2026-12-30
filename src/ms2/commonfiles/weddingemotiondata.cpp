@@ -38,6 +38,10 @@ unsigned int GetUIntAttr(TiXmlElement* pElem, const char* pszName, unsigned int 
 CString Unk_ReadString(class Unk_XmlNode*, char const*, CString);   // C3: was FUN_14015f710
 void Unk_CoupleEmotionSplit(CString& str, std::vector<CString>& vec, const char* pszDelim);   // split into strings
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/splitvector_gms2.h"
+#endif  // MS2_GMS2
+
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's init flag (symbols-manual.tsv)
 bool WeddingEmotionTable::s_bInit;
 #endif
@@ -97,7 +101,11 @@ int WeddingEmotionTable::Load()
         if (strAnim.IsEmpty())
             continue;
         std::vector<CString> unused;
+#ifndef MS2_GMS2
         Unk_CoupleEmotionSplit(strAnim, spData->m_anim, ",");
+#else   // MS2_GMS2
+        VectorSplit(strAnim, &spData->m_anim, ",");
+#endif  // !MS2_GMS2
         if (spData->m_anim.empty())
             continue;
         m_map.insert(std::make_pair(nCode, spData));

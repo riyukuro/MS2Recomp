@@ -106,6 +106,21 @@ MS2_CHECK_OFFSET(CAdBannerManager, m_typeNames, 0x20);
 inline Unk_AdbPtr::~Unk_AdbPtr() { Release(); }
 #endif
 #ifndef MS2_GMS2_SKIP_Unk_AdbPtr__ctor
-inline Unk_AdbPtr::Unk_AdbPtr(const Unk_AdbPtr& o) { m_p = o.m_p; AddRef(); }
+__forceinline Unk_AdbPtr::Unk_AdbPtr(const Unk_AdbPtr& o) { m_p = o.m_p; AddRef(); }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_AdbPtr__AddRef
+inline void Unk_AdbPtr::AddRef() const { if (m_p) AddRefImpl(0); }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_AdbPtr__AddRefImpl
+inline void Unk_AdbPtr::AddRefImpl(void*) const { Reference(m_p); }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_AdbPtr__Reference
+inline void Unk_AdbPtr::Reference(AdBannerData* p) { CPtred::AddRefPtred(p); }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_AdbPtr__Release
+inline void Unk_AdbPtr::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_AdbPtr__ReleaseImpl
+inline void Unk_AdbPtr::ReleaseImpl(void*) { if (CPtred::ReleasePtred(m_p) == 0) { Reference(m_p); CPtred::DeletePtred(m_p); } }
 #endif
 #endif  // MS2_GMS2

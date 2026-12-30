@@ -42,6 +42,7 @@
 #ifdef MS2_GMS2
 #include "ms2/placeholder/stringless_gms2.h"
 // MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<std::string, std::list<NiAVObjectPtr>, std::less<std::string>, std::allocator<std::pair<const std::string, std::list<NiAVObjectPtr>> >, false> >::_Insert_nohint<std::pair<const std::string, std::list<NiAVObjectPtr>>&, std::_Tree_node<std::pair<const std::string, std::list<NiAVObjectPtr>>, void*>*>/3 called:3
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<std::string, std::list<NiAVObjectPtr>, std::less<std::string>, std::allocator<std::pair<const std::string, std::list<NiAVObjectPtr>> >, false> >::erase/2
 #endif  // MS2_GMS2
 MS2_EMIT_CRT_MEMMOVE_S();
 
@@ -103,8 +104,12 @@ CItemLoader::~CItemLoader()
         CloseHandle(m_hStop);
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x14070e580 ?vfunc_1@CItemLoader@@UEAAHPEAXAEAVUnk_140659080@@@Z
+#endif  // MS2_GMS2
 // @0x140d31910
-unsigned CItemLoader::vfunc_1(void*, Unk_140659080& start)
+unsigned /*GMS2 int*/ CItemLoader::vfunc_1(void*, Unk_140659080& start)
 {
     m_hStop = CreateEventA(0, 0, 0, 0);
     if (m_hStop == 0)
@@ -279,10 +284,18 @@ void CItemLoader::LoadNext(CItemLoader* pLoader)
             }
             std::map<std::string, std::list<NiAVObjectPtr> >& nifs = info->m_nifs;
             NiAVObjectPtr nif(0);
+#ifndef MS2_GMS2
             for (size_t i = 0; i < data->GetModelOrEmpty()->GetGroupCount(); ++i)
+#else   // MS2_GMS2
+            for (int i = 0; i < data->GetModelOrEmpty()->GetGroupCount(); ++i)
+#endif  // !MS2_GMS2
             {
                 const ModelGroup* pGroup = data->GetModelOrEmpty()->GetGroup(i);
+#ifndef MS2_GMS2
                 for (size_t j = 0; j < pGroup->GetPartCount(); ++j)
+#else   // MS2_GMS2
+                for (int j = 0; j < (int)pGroup->GetPartCount(); ++j)
+#endif  // !MS2_GMS2
                 {
                     const ModelPart* pPart = pGroup->GetPart(j);
                     if (pPart->isNif == 1)
@@ -303,7 +316,11 @@ void CItemLoader::LoadNext(CItemLoader* pLoader)
                             const CString& strPath = FUN_141425220(pPart->name0, 1);
                             ITEMLOADER_LOAD_NIF(strPath)
                         }
+#ifndef MS2_GMS2
                         else if (data->GetEquipSubtype() == 12)
+#else   // MS2_GMS2
+                        else if (data->model.IsEarring())
+#endif  // !MS2_GMS2
                         {
                             const CString& strPath = FUN_1414253b0(pPart->name0, 1);
                             ITEMLOADER_LOAD_NIF(strPath)

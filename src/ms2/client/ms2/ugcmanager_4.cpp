@@ -78,6 +78,10 @@
 #include "ms2/placeholder/blindmanager.h"
 #include "ms2/placeholder/formatstringid.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/ugcasrow_gms2.h"
+#endif  // MS2_GMS2
+
 // ---- callees ------------------------------------------------------------------------------------------------------
 
 void FUN_141275260(int nStringId, int nA, int nB);          // system message
@@ -189,8 +193,13 @@ int FUN_14088db90(int nType);
 template <class T> T* Unk_MMDialog(int nId);   // C3: was FUN_140b72de0 (<UICharacterListDialog>, mentoringmanager.cpp)
 
 // The download paths of the uploaded kinds 0xc9 / 0xd1.
+#ifndef MS2_GMS2
 CString FUN_141027880(const CString& strPath);
 CString FUN_141027a20(const CString& strPath);
+#else   // MS2_GMS2
+CString FUN_141027880(CString strPath);
+CString FUN_141027a20(CString strPath);
+#endif  // !MS2_GMS2
 
 // ---- the item records the download requests read ----
 
@@ -230,13 +239,22 @@ R ThrowInvalidCall()
 
 typedef Delegate<CString(const CString&)> Unk_UgcUrlFn;
 
+#ifdef MS2_GMS2
+// The url functions take the string by value here.
+// @gms 0x140ce4e90 ??_G?$DelegateImpl@P6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@@Z@?$Delegate@$$A6A?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEBV12@@Z@@UEAAPEAXI@Z
+#endif  // MS2_GMS2
+
 template <> inline Unk_UgcUrlFn::DelegateImplBase::DelegateImplBase()
 {
 }
 template <> inline Unk_UgcUrlFn::DelegateImplBase::~DelegateImplBase()
 {
 }
+#ifndef MS2_GMS2
 template <> template <> inline CString Unk_UgcUrlFn::DelegateImpl<CString (*)(const CString&)>::vfunc_2(const CString& a1)
+#else   // MS2_GMS2
+template <> template <> inline CString Unk_UgcUrlFn::DelegateImpl<CString (*)(CString)>::vfunc_2(const CString& a1)
+#endif  // !MS2_GMS2
 {
     return m_f(a1);
 }
@@ -2444,7 +2462,12 @@ MS2_REPLACE_METHOD(0x1418881e0, CUgcManager, FUN_1418881e0, 569, 0xBC422A61);
 // @0x141888420
 int CUgcManager::ApplyBannerTexture(int nBannerId, CString strPath)
 {
+#ifndef MS2_GMS2
     efd::SmartPointer<egf::Entity> spEntity = WorldService::GetInstance()->GetBannerEntity(nBannerId);
+#else   // MS2_GMS2
+    WorldService* pWorld = WorldService::GetInstance();
+    efd::SmartPointer<egf::Entity> spEntity = pWorld->GetBannerEntity(nBannerId);
+#endif  // !MS2_GMS2
     if (spEntity == 0)
         return 0;
     NiTexture* pTexture = LoadCachedTexture(FUN_14016a730(strPath, 0));
@@ -2609,6 +2632,18 @@ bool CUgcManager::IsReserveChanged()
 }
 MS2_REPLACE_METHOD(0x141888dc0, CUgcManager, IsReserveChanged, 15, 0x43A40A0D);
 
+
+#ifdef MS2_GMS2
+// FillUploadSlotRow as the loop over the hours has it, with the setters in it.
+static inline int FillUploadSlotRowHere(ASObj& obj, int nState, CStringW strName, int bSelected)
+{
+    UgcAsRow& row = static_cast<UgcAsRow&>(obj);
+    row.SetIntMemberHere("state", nState);
+    row.SetIntMemberHere("selected", bSelected);
+    row.SetWStringMemberHere("name", strName);
+    return 1;
+}
+#endif  // MS2_GMS2
 // @0x141888de0
 // The AS rows of the 24 hours of a banner's day: reserved (by state), past, or free (selected when picked).
 void CUgcManager::FUN_141888de0(int nBannerId, const Unk_BannerDay& day, CRBMap<int, int>& selected, ASArray* pArray)
@@ -2660,7 +2695,7 @@ void CUgcManager::FUN_141888de0(int nBannerId, const Unk_BannerDay& day, CRBMap<
             strName = pPlayer->vfunc_77();
         }
         ASObj obj(2);
-        if (FillUploadSlotRow(obj, nState, strName, bSelected))
+        if (FillUploadSlotRow /*GMS2 FillUploadSlotRowHere*/(obj, nState, strName, bSelected))
             pArray->PushValue(obj.GetValue());
     }
 }

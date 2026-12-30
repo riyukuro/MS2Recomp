@@ -66,6 +66,11 @@ namespace ecr { class SceneGraphCacheResponse; }
 extern bool (*g_pfnMS2SceneGraphCacheFilter)(const ecr::SceneGraphCacheResponse*);   // C3: was DAT_143b09498, the asset filter set by OnInit
 typedef std::map<NiString, TiXmlDocument> XmlDocMap;
 
+#ifdef MS2_GMS2
+// the reload path calls the map's erase in the image
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<NiString, TiXmlDocument, std::less<NiString>, std::allocator<std::pair<const NiString, TiXmlDocument> >, false> >::erase/const_iterator
+#endif  // MS2_GMS2
+
 // Elements of the XML preload files (TinyXML nodes of the game's copy; unrecovered class).
 class Unk_XmlNode
 {
@@ -122,6 +127,15 @@ class MS2SceneGraphService { public: bool RemoveUnusedCacheAssetData(efd::utf8st
 ecr::SceneGraphService* FUN_1413f98b0();                                // the scene graph service
 class CLogString* GetLogString();   // C3: was FUN_140166440
 void Unk_AdditionalLog(CLogString* pLog, int nLevel, int nCategory, const wchar_t* pszText);   // C3: was FUN_1401859c0
+
+#ifdef MS2_GMS2
+#include "ms2_gms2_log.h"
+// The log call without arguments is expanded.
+inline void Unk_AdditionalLog(CLogString* log, int level, int category, const wchar_t* format)
+{
+    gms2_WriteLog(log, level, category, format, fmt::ArgList());
+}
+#endif  // MS2_GMS2
 
 // Cached preload table entry of a KF file: 16 bytes (time at +0, text key name at +8).
 // Event handed to the asset filter: load state at +0x40, the asset's refcount base at +0x48.
@@ -379,10 +393,20 @@ int FUN_1414a90c0(NiString kPath, NiString kAnim, NiTextKey** ppEntries)
         XmlDocMap::iterator it = s_mapXml.find(kPath);
         if (it != s_mapXml.end())
         {
+#ifndef MS2_GMS2
             if (s_nReloading != 0)
                 s_mapXml.erase(it);
             else
                 pRoot = reinterpret_cast<Unk_XmlNode*>(&it->second)->FirstChild("ms2");
+#else   // MS2_GMS2
+            if (s_nReloading != 0)
+                s_mapXml.erase(it);
+            else
+            {
+                Unk_XmlNode* pDoc = reinterpret_cast<Unk_XmlNode*>(&it->second);
+                pRoot = pDoc->FirstChild("ms2");
+            }
+#endif  // !MS2_GMS2
         }
         if (pRoot == 0)
         {

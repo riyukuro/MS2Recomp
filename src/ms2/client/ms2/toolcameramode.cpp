@@ -116,7 +116,11 @@ void CToolCameraMode::vfunc_24(Unk_CameraTargetEntity* p, int n)
     float fHeight = 0.0f;
     if (n == 0)
         fDist = 600.0f;
+#ifndef MS2_GMS2
     ptPos = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(ptPos) + reinterpret_cast<const efd::Point3&>(ptAxis) * (-fDist)));
+#else   // MS2_GMS2
+    ptPos = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(ptPos) + -fDist * reinterpret_cast<const efd::Point3&>(ptAxis)));
+#endif  // !MS2_GMS2
     vfunc_3(ptPos);
     NiAVObject* pNode = FUN_141b6efc0(reinterpret_cast<GameObject*>(p)->GetEntity());
     if (!pNode)
@@ -128,7 +132,12 @@ void CToolCameraMode::vfunc_24(Unk_CameraTargetEntity* p, int n)
     fHeight = (((class NiBound*)&(kBound))->GetCenter().z - ptPos.z < 0.0f) ? 0.0f : ((class NiBound*)&(kBound))->GetCenter().z - ptPos.z;
     if (n != 0)
     {
+#ifndef MS2_GMS2
         ptPos = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>((reinterpret_cast<const efd::Point3&>(ptPos) + reinterpret_cast<const efd::Point3&>(ptAxis) * (-fDist)) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(Vector3(0.0f, 0.0f, fHeight)))));
+#else   // MS2_GMS2
+        const efd::Point3& kPos = reinterpret_cast<const efd::Point3&>(ptPos);
+        ptPos = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>((kPos + reinterpret_cast<const efd::Point3&>(ptAxis) * -fDist) + efd::Point3(0.0f, 0.0f, fHeight)));
+#endif  // !MS2_GMS2
         vfunc_3(ptPos);
     }
     m_88 = 0;
@@ -177,9 +186,15 @@ void CToolCameraMode::vfunc_8(double fTime)
         Vector3 ptForward;
         reinterpret_cast<const efd::Matrix3&>(kRot).GetCol(2, reinterpret_cast<efd::Point3&>(ptForward));
         ptForward.Unitize();
+#ifndef MS2_GMS2
         efd::Point3 ptPos = FUN_1409f2540();
         reinterpret_cast<Vector3&>(ptPos) = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(reinterpret_cast<Vector3&>(ptPos)) + (reinterpret_cast<const efd::Point3&>(ptRight) * m_78.x + reinterpret_cast<const efd::Point3&>(ptForward) * m_78.y) * 1000.0f * ((float)fTime)));
         vfunc_3(reinterpret_cast<Vector3&>(ptPos));
+#else   // MS2_GMS2
+        Vector3 ptPos = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(FUN_1409f2540()));
+        ptPos = ptPos + (ptRight * m_78.x + ptForward * m_78.y) * 1000.0f * (float)fTime;
+        vfunc_3(ptPos);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x1418532e0, CToolCameraMode, vfunc_8, 1177, 0xB27624DC);

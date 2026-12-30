@@ -1367,7 +1367,9 @@ CStringW BuyCubeAction::vfunc_6() { return GetStringCommon(0x635); }
 CStringW BuyCubeAction::vfunc_6()
 {
     int nKind = 0;
-    return GetStringCommon(FUN_1408a0890(WorldService::GetInstance()->GetFieldId(), m_n18, &nKind) && nKind == 2 ? 0x64e : 0x64d);
+    if (!FUN_1408a0890(WorldService::GetInstance()->GetFieldId(), m_n18, &nKind) || nKind != 2)
+        return GetStringCommon(0x64d);
+    return GetStringCommon(0x64e);
 }
 #endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140957160, BuyCubeAction, vfunc_6, 58, 0xE8BBC9CB);

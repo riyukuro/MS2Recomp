@@ -12,6 +12,17 @@
 class ItemSocketSystemPageBase;
 class CInPacket;
 
+
+#ifdef MS2_GMS2
+// The tabs of the window by the page they show (the names are invented).
+enum eItemSocketTab
+{
+    ITEM_SOCKET_TAB_UPGRADE,
+    ITEM_SOCKET_TAB_PUTON_OFF,
+    ITEM_SOCKET_TAB_UNLOCK,
+    ITEM_SOCKET_TAB_TRANSFER,
+};
+#endif  // MS2_GMS2
 class UIItemSocketSystemDialog : public UIModalDialog
 {
 public:

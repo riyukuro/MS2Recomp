@@ -6,6 +6,10 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\trademanagerex.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "trademanagerex.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/tradeslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/citem.h"
 #include "hook/ms2hook.h"

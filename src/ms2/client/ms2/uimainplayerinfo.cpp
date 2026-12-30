@@ -41,6 +41,10 @@ static Unk_AsTimer s_refreshTimer;                                              
 #include "ms2/placeholder/cstringtable.h"
 #include "ms2/client/ms2/cubecraft_2.h"
 #include "ms2/client/ms2/skillslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/skillslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/skillsystem.h"   // C3: CSkillSystem::GetSkillSet
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/placeholder/cgameoption.h"
@@ -277,7 +281,7 @@ class Unk_MpRideeCtl : public Unk_PCCubeCraft
 };
 struct Unk_MpWeaponRow { char m_pad_00[0x18]; __int64 m_18; };
 class Cube;
-template <> MS2Ptr<Cube>::MS2Ptr(Cube* p);                              // 0x140884fb0
+template <> MS2Ptr<Cube>::MS2Ptr(Cube* p /*GMS2 p, int bAddRef*/);                              // 0x140884fb0
 template <> MS2Ptr<Cube>::~MS2Ptr();                                    // 0x140885120
 template <> MS2Ptr<Cube>::operator Cube*() const;                       // 0x140885330
 template <> Cube* MS2Ptr<Cube>::operator->() const;                     // 0x140885350
@@ -1532,15 +1536,21 @@ void UIMainPlayerInfo::InitPlayerInfo()
     Unk_MpPC* pPc = ((Unk_MpPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPc == 0)
         return;
-    if (((JobSystem*)((PC*)(Unk_MpPC*)(pPc))->GetJobSystem())->GetJobData /*GMS2 GetJobClass*/() == 0)
+#ifndef MS2_GMS2
+    if (((JobSystem*)((PC*)(Unk_MpPC*)(pPc))->GetJobSystem())->GetJobData() == 0)
         return;
+#else   // MS2_GMS2
+    JobClassPtr spJob = ((JobSystem*)((PC*)(Unk_MpPC*)(pPc))->GetJobSystem())->GetJobClass();
+    if (spJob == 0)
+        return;
+#endif  // !MS2_GMS2
     if (m_playerInfo.get() != 0)
     {
         reinterpret_cast<Unk_MpInfoClip*>(m_playerInfo.operator->())->vfunc_24(true);
         ASObj obj(2);
         obj.SetIntMember("riding", pPc->IsRiding());
         obj.FUN_1409c48f0("level", pPc->vfunc_78());
-        obj.FUN_140bd0d90("jobCode", pPc->GetSubJob());
+        obj.FUN_140bd0d90 /*GMS2 obj.PutInt*/("jobCode", pPc->GetSubJob());
         obj.SetWStringMember("jobName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(6, pPc->GetSubJob()));
         obj.SetWStringMember("name", GetPlayerNameWithTitles());
         obj.FUN_1409c1180("curHP", pPc->FUN_141670a00(4));

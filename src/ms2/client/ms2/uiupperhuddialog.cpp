@@ -104,6 +104,15 @@ class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(co
 #ifndef MS2_GMS2
 class UIHomeSummonDialog { public: MS2Ptr<ASTextInput> FUN_14129a040(const CString& strName, MS2Ptr<ASTextInput>& out); };   // C3: the text-input binder (0x14129a040, unit_141299650_uihomesummondialog.cpp)
 #else   // MS2_GMS2
+// The assignment of the found text input is expanded.
+template <>
+__forceinline MS2Ptr<ASTextInput>& MS2Ptr<ASTextInput>::operator=(const MS2Ptr<ASTextInput>& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
 class UIHomeSummonDialog
 {
 public:
@@ -135,6 +144,10 @@ static UICommon::CMyPCKeyInputController s_keyInput;                            
 static CString s_jobCode = "jobCode";                                                               // @0x1400f1270
 static CString s_sortValue = "sortValue";                                                           // @0x1400f12a0
 static CString s_tabIndex = "tabIndex";                                                             // @0x1400f12d0
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 static CString s_maidFinish = "maid_Finish";                                                        // @0x1400f1300
 static egf::EntityID s_handle(0);                                                             // @0x1400f1330
 static CString s_skill2 = "skill";                                                                  // @0x1400f1350
@@ -534,11 +547,8 @@ void UIUpperHudDialog::SendPcBangBonus(const Scaleform::GFx::FunctionHandler::Pa
 {
     if (TSingleton<CUIService>::GetInstance()->IsDialogOpen((eUIClassID)0x4ecf))
     {
+#ifndef MS2_GMS2
         TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4ecf);
-
-#ifdef MS2_GMS2
-        return;
-#endif  // MS2_GMS2
     }
     else
     {
@@ -547,6 +557,15 @@ void UIUpperHudDialog::SendPcBangBonus(const Scaleform::GFx::FunctionHandler::Pa
         packet.Encode1(1);
         FUN_140710590(packet);
     }
+#else   // MS2_GMS2
+        TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4ed0);
+        return;
+    }
+    COutPacket packet(static_cast<int>(SendOp::PcBangBonus), 0);
+    packet.Encode1(0);
+    packet.Encode1(1);
+    FUN_140710590(packet);
+#endif  // !MS2_GMS2
 }
 
 // @0x141356dc0
@@ -1488,20 +1507,20 @@ Unk_HudMotionBlur* FUN_14135dde0(NiObject* pObject, const NiRTTI* pRTTI);
 bool FUN_14135df60(NiObject* pObject, const NiRTTI* pRTTI);
 
 #ifdef MS2_GMS2
+inline bool gms2_IsKindOf(const NiRTTI* pRTTI, const NiObject* pObject)
+{
+    for (const NiRTTI* pCur = pObject->GetRTTI(); pCur; pCur = pCur->GetBaseRTTI())
+    {
+        if (pCur == pRTTI)
+            return true;
+    }
+    return false;
+}
 inline Unk_HudMotionBlur* gms2_CastMotionBlur(const NiRTTI* pRTTI, NiObject* pObject)
 {
     if (pObject == 0)
         return 0;
-    bool bKind = false;
-    for (const NiRTTI* pCur = pObject->GetRTTI(); pCur; pCur = pCur->GetBaseRTTI())
-    {
-        if (pCur == pRTTI)
-        {
-            bKind = true;
-            break;
-        }
-    }
-    return bKind ? reinterpret_cast<Unk_HudMotionBlur*>(pObject) : 0;
+    return gms2_IsKindOf(pRTTI, pObject) ? reinterpret_cast<Unk_HudMotionBlur*>(pObject) : 0;
 }
 #endif  // MS2_GMS2
 bool FUN_14135dba0(const NiFixedString& kName, const Unk_ShaderVec4* pv, int n);
@@ -2044,6 +2063,7 @@ void FUN_14135db70(const NiFixedString& kName, const Unk_ShaderColor* pv, int n)
 // @0x14135dba0
 bool FUN_14135dba0(const NiFixedString& kName, const Unk_ShaderVec4* pv, int n)
 {
+#ifndef MS2_GMS2
     for (int i = 0; i < n; i++)
     {
         if (!pv[i].IsFinite())
@@ -2051,6 +2071,7 @@ bool FUN_14135dba0(const NiFixedString& kName, const Unk_ShaderVec4* pv, int n)
             throw 13;
         }
     }
+#endif  // !MS2_GMS2
     if (NiShaderFactory::UpdateGlobalShaderConstant(kName, n * sizeof(Unk_ShaderVec4), pv))
         return true;
     return false;
@@ -2492,12 +2513,7 @@ void UIWebBrowserBase::vfunc_25(void* p1, TPtr<Unk_UISwfEntity_25> p2, void* p3,
         {
             void* pTarget = p2->vfunc_24(p3);
             if (pTarget != 0)
-#ifndef MS2_GMS2
                 reinterpret_cast<Scaleform::Render::D3D9::Texture*>(pTarget)->Initialize(reinterpret_cast<IDirect3DTexture9 *>(((class NiDX9TextureData*)(class Unk_HudBrowserTex*)(pTex))->GetD3DTexture()));
-#else   // MS2_GMS2
-                // the texture of the renderer data, read in place
-                reinterpret_cast<Scaleform::Render::D3D9::Texture*>(pTarget)->Initialize(*reinterpret_cast<IDirect3DTexture9**>(reinterpret_cast<char*>(pTex) + 0x70));
-#endif  // !MS2_GMS2
         }
     }
 }

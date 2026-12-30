@@ -17,6 +17,8 @@ import gpaths as gp
 
 FILE = os.path.join(gp.MAP, "noinline.tsv")
 NOT = {0x141853bc0}        # expanded in a caller that is exact with it (the pairs of the callers counted are weak)
+NOT.add(0x140c74ac0)       # its own part of the unit (parts.tsv): only the deleting destructor of the image expands it
+NOT.add(0x140f6c6e0)       # the same
 TAG = re.compile(r"^//[^\n]*@0x([0-9a-f]{9})\b[^\n]*\n((?://[^\n]*\n)*)", re.M)
 ROWS = {ln.split("\t")[0] for ln in open(FILE) if ln[0] != "#"} if os.path.exists(FILE) else set()
 

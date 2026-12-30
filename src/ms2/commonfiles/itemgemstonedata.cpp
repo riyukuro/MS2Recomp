@@ -59,8 +59,35 @@ void FUN_140275080(CString&, void*, const char*);                        // spli
 #ifndef MS2_GMS2
 #else   // MS2_GMS2
 CString FUN_14016a600(const wchar_t* psz, int nCodePage);                 // wide -> narrow
+
+static __forceinline CString ToNarrow(const CStringW& str)
+{
+    return FUN_14016a600(str, 0);
+}
+static __forceinline CString ToText(const char* psz)
+{
+    return psz;
+}
+static __forceinline CString ToTagName(const CString& str)
+{
+    return ToText(str);
+}
+static __forceinline void SplitText(CStringW& str, std::vector<CString>* pOut, const wchar_t* pszSep)
+{
+    int nPos = 0;
+    CStringW strToken = str.Tokenize(pszSep, nPos);
+    while (!strToken.IsEmpty())
+    {
+        pOut->push_back(ToNarrow(strToken));
+        strToken = str.Tokenize(pszSep, nPos);
+    }
+}
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
 template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim);   // 0x140177f30
+#else   // MS2_GMS2
+#include "ms2/placeholder/splitlist_gms2.h"
+#endif  // !MS2_GMS2
 
 // The three-argument log call of this unit (FMT_VARIADIC wrapper over CLogString::FUN_1406530d0).
 // @0x1405b1bd0
@@ -164,7 +191,9 @@ int CItemGemStoneUpgradeTable::Load()
             }
         }
         data->m_ingredients.Reserve(4);
+#ifndef MS2_GMS2
         CIngredientContainer* pIngredients = &data->m_ingredients;
+#endif  // !MS2_GMS2
         for (unsigned i = 0; i < 4; i++)
         {
             CString strNumber = FUN_140719210(i + 1);
@@ -183,13 +212,7 @@ int CItemGemStoneUpgradeTable::Load()
 #ifndef MS2_GMS2
                         FUN_140275080(strValue, &tokens, ":");
 #else   // MS2_GMS2
-                        int nPos = 0;
-                        CStringW strToken = strValue.Tokenize(L":", nPos);
-                        while (!strToken.IsEmpty())
-                        {
-                            tokens.push_back(FUN_14016a600(strToken, 0));
-                            strToken = strValue.Tokenize(L":", nPos);
-                        }
+                        SplitText(strValue, &tokens, L":");
 #endif  // !MS2_GMS2
                         if (tokens.size() > 0)
                             nId = ParseUInt(tokens[0]);
@@ -197,12 +220,16 @@ int CItemGemStoneUpgradeTable::Load()
 #ifndef MS2_GMS2
                             nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(tokens[1]);
 #else   // MS2_GMS2
-                            nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(CString((const char*)tokens[1]));
+                            nTag = TSingleton<CItemDataTable>::GetInstance()->GetTagByName(ToTagName(tokens[1]));
 #endif  // !MS2_GMS2
                     }
                     Unk_IngRef info(new CIngredientInfo(nId, nAmount, 0));
                     Unk_GemIngredientTag(info.operator->(), nTag);
+#ifndef MS2_GMS2
                     pIngredients->AddIngredient(info);
+#else   // MS2_GMS2
+                    data->m_ingredients.AddIngredient(info);
+#endif  // !MS2_GMS2
                 }
             }
         }
@@ -268,6 +295,7 @@ CItemGemStoneUpgradeTable::DataPtr CItemGemStoneUpgradeTable::FindData(unsigned 
     return data;
 }
 
+#ifndef MS2_GMS2
 // @0x1405b1b50
 int CItemGemStoneUpgradeTable::Reload()
 {
@@ -282,6 +310,7 @@ int CItemGemStoneUpgradeTable::Reload()
     }
     return nResult;
 }
+#endif  // !MS2_GMS2
 
 #ifndef MS2_GMS2
 // @0x1405b27c0

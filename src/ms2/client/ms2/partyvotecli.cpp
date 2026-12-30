@@ -154,10 +154,10 @@ void PartyVoteCli::AddVote(unsigned __int64 member, bool accepted)
 }
 
 // @0x140a89560
-size_t PartyVoteCli::GetYesCount() { return yes.size(); }
+size_t /*GMS2 int*/ PartyVoteCli::GetYesCount() { return yes.size(); }
 
 // @0x140a89590
-size_t PartyVoteCli::GetNoCount() { return no.size(); }
+size_t /*GMS2 int*/ PartyVoteCli::GetNoCount() { return no.size(); }
 
 // @0x140a895c0
 bool PartyVoteCli::HasVoted()

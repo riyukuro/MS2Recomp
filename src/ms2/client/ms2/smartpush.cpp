@@ -472,7 +472,7 @@ void CSmartPushAutoFishing::vfunc_3()
         return;
     unsigned nSale = CGameRule::GetInstance()->FUN_140479900();
     CStringW strText;
-    CStringW strTitle;
+    CStringW strTitle; /*GMS2 {*/
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x24, strText, 0, CStringW(L""));
     if (spBox)
     {
@@ -497,7 +497,7 @@ void CSmartPushAutoFishing::vfunc_3()
         Unk_SetBoxUInt(spBox.operator->(), "saleRate", nSale);
         Unk_SetBoxInt(spBox.operator->(), "packageCount", nCount);
         FUN_140d73c60(spBox);
-    }
+    } /*GMS2 }*/
 }
 
 // @0x140dd03e0
@@ -724,7 +724,7 @@ void CSmartPushAutoPlayInstrument::vfunc_3()
         return;
     unsigned nSale = CGameRule::GetInstance()->GetAutoPlayInstrumentSale();
     CStringW strText;
-    CStringW strTitle;
+    CStringW strTitle; /*GMS2 {*/
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x24, strText, 0, CStringW(L""));
     if (spBox)
     {
@@ -750,7 +750,7 @@ void CSmartPushAutoPlayInstrument::vfunc_3()
         Unk_SetBoxUInt(spBox.operator->(), "saleRate", nSale);
         Unk_SetBoxInt(spBox.operator->(), "packageCount", nCount);
         FUN_140d73c60(spBox);
-    }
+    } /*GMS2 }*/
 }
 
 // @0x140dd1800
@@ -1183,12 +1183,16 @@ void CSmartPushAutoInteraction::vfunc_3()
     }
     int nUse = 0;
     nUse = std::min(nHave, nAvail);
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x26, strText, 0, L"");
     if (spBox)
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x25, strText, 0, L""))
+#endif  // !MS2_GMS2
     {
         MS2Ptr<CItem> spItem(new CItem);
         int nItem = m_data->m_requireItem.GetItemId();
-        if (static_cast<CItem*>(spItem)->FUN_140523c40(nItem, GetItemRank(nItem), 0))
+        if (static_cast<CItem*>(spItem)->FUN_140523c40(nItem, GetItemRank /*GMS2 gms2_GetItemRankOrOne*/(nItem), 0))
         {
             static_cast<CItem*>(spItem)->SetCountClamped(m_data->m_requireItem.m_c);
             Unk_SetBoxString(spBox.operator->(), "buffIcon", m_data->m_strImgPath);

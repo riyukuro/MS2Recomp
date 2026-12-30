@@ -15,6 +15,11 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+// The image expands the log call of the table loader in this file.
+template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
+#endif  // MS2_GMS2
+
 int XmlGetAttr(class TiXmlElement* pElem, const char* pszName, CString& out);
 
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's singleton (symbols-manual.tsv)

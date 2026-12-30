@@ -5,6 +5,10 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2renderview.h"
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline NiTPointerAllocator<size_t>::Deallocate
+#endif  // MS2_GMS2
+
 #ifdef __clang__
 static volatile unsigned __int64 s_msZero;
 static const NiRTTI* msBaseRTTI() { return (const NiRTTI*)((unsigned __int64)&Ni3DRenderView::ms_RTTI + s_msZero); }

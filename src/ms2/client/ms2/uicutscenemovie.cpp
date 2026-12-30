@@ -278,7 +278,12 @@ void UICutSceneMovie::vfunc_15()
         return;
     if (m_bIntroStory && (m_pExit.get() ? true : false) && !reinterpret_cast<ASDisplayObject*>(m_pExit.operator->())->GetVisible()) {
         if (MS2Ptr<ASVideoPlayer> pPlayer = GetChild<ASVideoPlayer>("m_videoPlayer")) {
+#ifndef MS2_GMS2
             if (pPlayer->GetTime() >= *reinterpret_cast<Common::Constants::Value<float>*>(&((class Unk_1401d3200*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_3c00)->Get())
+#else   // MS2_GMS2
+            float fTime = pPlayer->GetTime();
+            if (fTime >= *reinterpret_cast<Common::Constants::Value<float>*>(&((class Unk_1401d3200*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_3c00)->Get())
+#endif  // !MS2_GMS2
                 ShowSkipButton();
         }
     }
@@ -443,14 +448,20 @@ void UICutSceneMovie::Exit()
 #ifdef MS2_GMS2
         return;
 #endif  // MS2_GMS2
+#ifndef MS2_GMS2
     } else {
+#else   // MS2_GMS2
+    }
+#endif  // !MS2_GMS2
         COutPacket packet(static_cast<int>(SendOp::Trigger), 0);
         packet.Encode1(9 /*GMS2 8*/);
         packet.Encode1(5);
         packet.Encode4(m_nCutSceneId);
         FUN_140710590(packet);
     }
+#ifndef MS2_GMS2
 }
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x141910220, UICutSceneMovie, Exit, 143, 0x5F0400FE);
 
 // @0x1419102c0

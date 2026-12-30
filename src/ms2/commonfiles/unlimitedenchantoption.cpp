@@ -218,7 +218,7 @@ bool UnlimitedEnchantTable::Load()
                 spInfo->m_stats.insert(std::make_pair(nOption, spOption));
             }
             Unk_SocketSpecialStat nSpecial = (Unk_SocketSpecialStat)0;
-            float fSpecialRate = 0;
+            float fSpecialRate = 0 /*GMS2 0, fSpecialValue = 0*/;
             XmlValue(pNode, StringFormat<int>("sa_option{0}", i), nSpecial);
             XmlGetAttr((class TiXmlElement*)(pNode), StringFormat<int>("sa_rate{0}", i), reinterpret_cast<float&>(fSpecialRate));
 #ifndef MS2_GMS2
@@ -227,7 +227,6 @@ bool UnlimitedEnchantTable::Load()
                 MS2Ptr<BaseOption> spOption(new BaseOption);
                 spOption->SetRate(fSpecialRate);
 #else   // MS2_GMS2
-            float fSpecialValue = 0;
             XmlGetAttr(pNode, StringFormat<int>("sa_value{0}", i), fSpecialValue);
             if (nSpecial != 0 && (!IsNearlyEqual(fSpecialRate, 0) || !IsNearlyEqual(fSpecialValue, 0)))
             {

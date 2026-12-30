@@ -20,8 +20,19 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/gfxui/uimsg.h"
 #include "ms2/client/ms2/uiitemcoloringdialog.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/unk_1402a9d70.h"
+#endif  // MS2_GMS2
 #ifndef MS2_HOOK_DLL
 static CString s_strItemSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};   // @0x140115140
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 #endif
 #include "ms2/placeholder/header_statics_a.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
@@ -619,7 +630,11 @@ void UIItemColoringDialog::BuildItems()
             MS2Ptr<CItem> spItem = spEquip->GetItem();
             if (spItem == 0)
                 continue;
+#ifndef MS2_GMS2
             Unk_EquipItemData* pData = spEquip->GetItemData();
+#else   // MS2_GMS2
+            MS2Ptr<Unk_EquipItemData> pData = spEquip->GetItemData();
+#endif  // !MS2_GMS2
             if (pData == 0)
                 continue;
             if (spEquip->FUN_1411dcda0() == 0)
@@ -898,8 +913,12 @@ int UIItemColoringDialog::FUN_1419af980()
     m_14 = nCoupons;
     int nCount = (int)m_2a8.GetCount();
     if (m_10 != 0 && nCoupons < nCount) {
+#ifndef MS2_GMS2
         int nPaid = nCount - nCoupons;
         unsigned __int64 nPrice = (unsigned)(nPaid * GetSalePrice(GetPricePerItem()));
+#else   // MS2_GMS2
+        unsigned __int64 nPrice = (unsigned)((nCount - nCoupons) * GetSalePrice(GetPricePerItem()));
+#endif  // !MS2_GMS2
         CStringW strText;
         CStringW strPrice = GetFeePriceText(pFee, reinterpret_cast<const unsigned*>(&nPrice));
         strText = FUN_14028dfa0(CStringW(L"s_beauty_msg_ask_coupon_and_merat_confirm"), nCount, GetCouponName(), nCoupons, strPrice);

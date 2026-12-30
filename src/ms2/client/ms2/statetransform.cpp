@@ -123,8 +123,12 @@ StateTransformDoll::~StateTransformDoll()
 void StateTransformDoll::vfunc_4(StateData* pData)
 {
     const char* pszEffect = "CH/Common/Eff_FittingDoll.xml";
+#ifndef MS2_GMS2
     int nNow = GetTickCountMs2();
     m_nEndTime = nNow + (int)FUN_14028d260(1.0f);
+#else   // MS2_GMS2
+    m_nEndTime = (int)FUN_14028d260(1.0f) + GetTickCountMs2();
+#endif  // !MS2_GMS2
     Unk_EffectQuery query;
     query.m_strName = pszEffect;
     query.m_nObject = ((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetObjectKind((class Unk_WsC_GameObj*)(m_pOwner));

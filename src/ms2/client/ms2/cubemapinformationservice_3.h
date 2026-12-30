@@ -92,8 +92,14 @@ struct Unk_CMISElem458;
 // release each handle. Without these specializations ~CAtlArray (0x141123490 / 0x141123450) ran the pointer
 // flavour and freed the buffer without releasing the designs and blueprints.
 struct Unk_CMISHandle16;
+#ifndef MS2_GMS2
 void FUN_14112dc70(Unk_CMISHandle16* pElements, unsigned __int64 nElements);
 void FUN_14112dcd0(Unk_CMISHandle16* pElements, unsigned __int64 nElements);
+#else   // MS2_GMS2
+// they throw nothing, as every CallDestructors
+__declspec(nothrow) void FUN_14112dc70(Unk_CMISHandle16* pElements, unsigned __int64 nElements);
+__declspec(nothrow) void FUN_14112dcd0(Unk_CMISHandle16* pElements, unsigned __int64 nElements);
+#endif  // !MS2_GMS2
 template <> inline void ATL::CAtlArray<Unk_CMISElem388*>::CallDestructors(Unk_CMISElem388** pElements, size_t nElements) throw()
 {
     FUN_14112dcd0(reinterpret_cast<Unk_CMISHandle16*>(pElements), nElements);

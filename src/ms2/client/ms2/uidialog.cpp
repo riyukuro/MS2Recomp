@@ -71,6 +71,10 @@ ATL::CAtlList<Unk_UIType> DAT_143af2258(10);                      // 0x143af2258
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill = "skill";
 static CString s_strStun = "stun";
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_strDialogClose = "dialog_close";                   // 0x143af2290 default close sound (m_d0)
 static CString s_strDialogOpen = "dialog_open";                     // 0x143af2288 default open sound (m_c8)
 
@@ -104,10 +108,19 @@ public:
 //
 //
 //
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/finderdeep_gms2.h"
+#endif  // MS2_GMS2
 class Unk_Finder : public ASDisplayObjectContainer   // C3: was Unk_ASChildFinder; the definer view (unit_140cff310_gfxutilwrappers)
 {
 public:
+#ifndef MS2_GMS2
     MS2Ptr<ASButton> FindButton(const CString& strName);    // recursive getChildByName (the ASButton instance, the only T here)
+#else   // MS2_GMS2
+    MS2_GMS2_FINDER_DEEP(FUN_140d01e70, ASButton)
+    MS2Ptr<ASButton> FindButton(const CString& strName) { return FUN_140d01e70(m_value, strName); }
+#endif  // !MS2_GMS2
 };
 class ASUIComponentEx : public ASUIComponent
 {
@@ -508,7 +521,11 @@ MS2_REPLACE_METHOD(0x1419247d0, UIDialog, vfunc_55, 58, 0x0D2345C6);
 // @0x141924810
 int UIDialog::vfunc_56()
 {
+#ifndef MS2_GMS2
     return IsFlagSet(0);
+#else   // MS2_GMS2
+    return m_a0.to_ulong() & 1;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141924810, UIDialog, vfunc_56, 26, 0x73B4958C);
 
@@ -966,8 +983,10 @@ MS2_REPLACE_METHOD(0x141925c50, UIDialog, vfunc_41, 264, 0xD6367043);
 // @0x141925d60
 void UIDialog::vfunc_42(GfxException* pException)
 {
+#ifndef MS2_GMS2
     if (pException)
         MessageBoxA(NULL, pException->what(), "Exception", 0);
+#endif  // !MS2_GMS2
     vfunc_67();
 }
 MS2_REPLACE_METHOD(0x141925d60, UIDialog, vfunc_42, 83, 0x709A9474);

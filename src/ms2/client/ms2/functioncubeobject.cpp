@@ -2201,10 +2201,14 @@ void CNurturingCubeObject::ShowErrorNotice(int nError)
     switch (nError)
     {
     case 1:
+#ifndef MS2_GMS2
     {
         CStringW strKey(L"s_error_nurturing_invalid_item");
         ShowNoticeOnce(GetStringCommonByKey(strKey));
     }
+#else   // MS2_GMS2
+        ShowNoticeOnce(GetStringCommonByKey(L"s_error_nurturing_invalid_item"));
+#endif  // !MS2_GMS2
         break;
     case 2:
         ShowNoticeOnce(FUN_14028dfa0<CStringW>(CStringW(L"s_error_nurturing_eat_maxcount"), FUN_1401aa6a0(GetPetNpcId())));
@@ -2567,7 +2571,15 @@ static int FUN_141239e40(int nState)
 
 
 #ifdef MS2_GMS2
-// not exact: the cube packets 1409ad770 (order of the web link part)
+// Shows the page in the game's web browser window; false without the window.
+static bool OpenWebUrl(const CString& strUrl)
+{
+    UIWebBrowserBase* pUi = ((class UIWebBrowserBase*)FindWebBrowser(0x4e6b));
+    if (pUi == 0)
+        return false;
+    pUi->Navigate(strUrl);
+    return true;
+}
 #endif  // MS2_GMS2
 // The cube packets: 2 = list of cubes, 3 = one cube, 6 = use result, 9 / 10 = homemade progress, 0xb-0xe = nurturing.
 // @0x14122f270
@@ -2629,6 +2641,7 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
                     {
                         FUN_1418fe220(strA);
                     }
+#ifndef MS2_GMS2
                     else if (nValue == 1)
                     {
                         if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0x3b))
@@ -2647,6 +2660,22 @@ void CFunctionCubeService::FUN_14122f270(CInPacket* pPacket)
                             break;
                         pUi->Navigate(strA, true);
                     }
+#else   // MS2_GMS2
+                    else if (nValue == 1)
+                    {
+                        if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0x48))
+                            break;
+                        if (!OpenWebUrl(strA))
+                            break;
+                    }
+                    else if (nValue == 2)
+                    {
+                        if (!((class CFeatureManager*)(void*)(((void*)FUN_140166410())))->IsFeatureEnabled(0x69))
+                            return;
+                        if (!OpenWebUrl(strA))
+                            return;
+                    }
+#endif  // !MS2_GMS2
                 }
             }
         }

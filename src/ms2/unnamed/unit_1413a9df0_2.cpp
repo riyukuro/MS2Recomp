@@ -277,6 +277,7 @@ int CGuideConditionHasMoney::vfunc_3()
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1413ad250
 CStringW CGuideConditionHasMoney::vfunc_7()
 {
@@ -303,6 +304,7 @@ CStringW CGuideConditionHasMoney::vfunc_7()
     str.Append(StringFormat(L"moneyType({0}), value({1})", strType, m_n20));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413ad3b0
 ClassObject* CGuideConditionGuildPvpPeriod::CreateObject()
@@ -411,11 +413,13 @@ int CGuideConditionJobCode::vfunc_3()
     return ApplyNotBool(reinterpret_cast<PC*>(pPlayer)->GetJobGroupId() == m_n20);
 }
 
+#ifndef MS2_GMS2
 // @0x1413ad940
 int CGuideConditionJobCode::vfunc_8()
 {
     return 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413ad950
 ClassObject* CreateObject()
@@ -480,11 +484,13 @@ int CGuideConditionBattleState::vfunc_3()
     return ApplyNot(pPlayer->vfunc_65());
 }
 
+#ifndef MS2_GMS2
 // @0x1413adc50
 int CGuideConditionBattleState::vfunc_8()
 {
     return 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413adc60
 ClassObject* CGuideConditionSummonPet::CreateObject()
@@ -556,6 +562,7 @@ int CGuideConditionMenuExpand::vfunc_3()
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1413adfd0
 CStringW CGuideConditionMenuExpand::vfunc_7()
 {
@@ -563,6 +570,7 @@ CStringW CGuideConditionMenuExpand::vfunc_7()
     str.Append(StringFormat<CStringW>(L"menuName({0})", FUN_14016a730(m_strMenuName, 0)));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413ae0c0
 ClassObject* CGuideConditionSelectItemEnchant::CreateObject()
@@ -771,6 +779,7 @@ int CGuideConditionMentoringPage::vfunc_3()
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1413aebb0
 CStringW CGuideConditionMentoringPage::vfunc_7()
 {
@@ -778,6 +787,7 @@ CStringW CGuideConditionMentoringPage::vfunc_7()
     str.Append(StringFormat<CStringW>(L"pageName({0})", FUN_14016a730(m_strPageName, 0)));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413aeca0
 ClassObject* FUN_1413aeca0()
@@ -844,6 +854,7 @@ void CGuideConditionButtonSelected::vfunc_2(TiXmlElement* pElem)
     Unk_SplitA(strChild, &m_children, ".");
 }
 
+#ifndef MS2_GMS2
 // @0x1413af190
 CStringW CGuideConditionButtonSelected::vfunc_7()
 {
@@ -851,6 +862,7 @@ CStringW CGuideConditionButtonSelected::vfunc_7()
     str.Append(StringFormat<CStringW>(L"dialogName({0})", FUN_14016a730(m_strDialog, 0)));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413af280
 ClassObject* FUN_1413af280()
@@ -908,6 +920,7 @@ void CGuideConditionContract::vfunc_2(TiXmlElement* pElem)
     XmlGetAttr(reinterpret_cast<TiXmlElement*>(pElem), "dialogName", m_strDialog);
 }
 
+#ifndef MS2_GMS2
 // @0x1413af5e0
 CStringW CGuideConditionContract::vfunc_7()
 {
@@ -915,6 +928,7 @@ CStringW CGuideConditionContract::vfunc_7()
     str.Append(StringFormat(L"dialogName({0}), dialogName({1}), dialogName({2})", m_nDialogId, FUN_14016a730(m_strChild, 0), FUN_14016a730(m_strDialog, 0)));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413af740
 ClassObject* FUN_1413af740()
@@ -947,6 +961,7 @@ void CGuideConditionHomeMode::vfunc_2(TiXmlElement* pElem)
     FUN_1413b1f30(pElem, "mode", m_nMode);
 }
 
+#ifndef MS2_GMS2
 // @0x1413af8d0
 CStringW CGuideConditionHomeMode::vfunc_7()
 {
@@ -954,6 +969,7 @@ CStringW CGuideConditionHomeMode::vfunc_7()
     str.Append(StringFormat(L"mode({0})", reinterpret_cast<const Unk_GcModeId&>(m_nMode)));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413af980
 ClassObject* CGuideConditionEnterDungeon::CreateObject()
@@ -988,11 +1004,13 @@ int CGuideConditionEnterDungeon::vfunc_3()
     return ApplyNotBool(nState == 0 || nState == 1);
 }
 
+#ifndef MS2_GMS2
 // @0x1413afb10
 int CGuideConditionEnterDungeon::vfunc_8()
 {
     return 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413afb20
 ClassObject* CGuideConditionChatEmoticon::CreateObject()
@@ -1029,11 +1047,13 @@ int CGuideConditionChatEmoticon::vfunc_3()
     return 0;
 }
 
+#ifndef MS2_GMS2
 // @0x1413afca0
 int CGuideConditionChatEmoticon::vfunc_8()
 {
     return 0;
 }
+#endif  // !MS2_GMS2
 // MS2-PIN: ??0CMsTime@@QEAA@_J@Z 0x1406c47a0
 // MS2-PIN: ??GCMsTime@@QEBA?AVCTimeSpan@ATL@@AEBV0@@Z 0x1406c4a20
 // MS2-PIN: ??1?$Unk_MentorPtr@VUIMentoringPage@@@@QEAA@XZ 0x140e60460

@@ -30,7 +30,6 @@
 ?CallConstructors@?$CAtlArray@DV?$CElementTraits@D@ATL@@@ATL@@CAXPEAD_K@Z	1401e1750
 ??0Unk_TiXmlDocumentNode@@QEAA@H@Z	140498c00
 ?assign@Unk_TiXmlDocumentText@@QEAAAEAU1@PEBD_K@Z	140497cb0
-?HasPropertyTag@Unk_DeadFieldTags@@QEAA_N_K@Z	1402a0150
 ?ReadXmlString@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAVUnk_XmlNode@@PEBDV12@@Z	1401c8860
 ?CallGetStringByKey@@YA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V12@@Z	140405840
 ?FUN_140a33480@Unk_EfdMatrix3@@QEBA?AU1@AEBU1@@Z	140137b20
@@ -46,3 +45,8 @@ Discord_Initialize	1416453cc
 Discord_RunCallbacks	1416453d2
 Discord_UpdatePresence	1416453d8
 Discord_ClearPresence	1416453de
+??0efdPhysXSDM@efdPhysX@@QEAA@XZ	140195db0
+?ClearEntityList@@YAXAEAV?$list@VEntityID@egf@@V?$allocator@VEntityID@egf@@@std@@@std@@@Z	1404258a0
+?Initialize@LoggerSingleton@efd@@SAXV?$SmartPointer@VLogger@efd@@@2@@Z	140158b60
+??$_Insert_nohint@AEAU?$pair@$$CBHV?$SmartPointer@VEntity@egf@@@efd@@@std@@PEAU?$_Tree_node@U?$pair@$$CBHV?$SmartPointer@VEntity@egf@@@efd@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@HV?$SmartPointer@VEntity@egf@@@efd@@U?$less@H@std@@V?$CustomAllocator@U?$pair@$$CBHV?$SmartPointer@VEntity@egf@@@efd@@@std@@@2@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBHV?$SmartPointer@VEntity@egf@@@efd@@@std@@@std@@@std@@@std@@_N@1@_NAEAU?$pair@$$CBHV?$SmartPointer@VEntity@egf@@@efd@@@1@PEAU?$_Tree_node@U?$pair@$$CBHV?$SmartPointer@VEntity@egf@@@efd@@@std@@PEAX@1@@Z	1409455d0
+?_Destroy_if_node@?$_Tree@V?$_Tmap_traits@KV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@K@2@V?$allocator@U?$pair@$$CBKV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@std@@@2@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBKV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@std@@PEAX@2@@Z	14094a610

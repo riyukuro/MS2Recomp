@@ -343,6 +343,10 @@ bool CNpcShopProductCli::CheckBuyPeriod(CStringW& strError)
                         strError = GetStringCommonByKey(L"s_err_invalid_item_cannot_buy_by_period");
                     }
                 }
+
+#ifdef MS2_GMS2
+                return false;
+#endif  // MS2_GMS2
             }
             else
             {
@@ -366,8 +370,8 @@ bool CNpcShopProductCli::CheckBuyPeriod(CStringW& strError)
                         strDate = FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_err_cannot_buy_period_fmt_date_to_end"), strEndText);
                     }
                 }
-                std::set<int>& setDays = m_c8->m_setDays;
-                std::set<int>::iterator it = setDays.begin();
+                std::set<int /*GMS2 Unk_WeekDay*/>& setDays = m_c8->m_setDays;
+                std::set<int /*GMS2 Unk_WeekDay*/>::iterator it = setDays.begin();
                 CStringW strDays;
                 for (; it != setDays.end(); ++it)
                 {

@@ -204,6 +204,10 @@ static UICommon::CMyPCKeyInputController s_keyInputB;
 static CString s_strJobCode = "jobCode";
 static CString s_strSortValue = "sortValue";
 static CString s_strTabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 // The ASSlot TU: the AS member names of the slot data, then the common header statics.
 static CString s_strDisable = "disable";
 static CString s_strDisableDrag = "disableDrag";
@@ -600,11 +604,35 @@ class SkillLevelData : public CPtred   // C3: member view (real class not in thi
 public:
     float GetCooldown();
 };
+
+#ifdef MS2_GMS2
+namespace skill
+{
+class Kinds                                                     // member view
+{
+public:
+    int IsPassive();
+
+private:
+    char m_data[0x80];
+};
+}   // namespace skill
+#endif  // MS2_GMS2
 class SkillData : public CPtred   // C3: member view (real class not in this TU)
 {
 public:
+#ifndef MS2_GMS2
     bool FUN_1407e9de0();
+#else   // MS2_GMS2
+    int FUN_1407e9de0() { return m_kinds.IsPassive(); }
+#endif  // !MS2_GMS2
     MS2Ptr<SkillLevelData> GetLevelData(unsigned short nLevel);
+
+#ifdef MS2_GMS2
+private:
+    char m_pad_18[0x80 - 0x18];
+    skill::Kinds m_kinds;                                       // +0x80
+#endif  // MS2_GMS2
 };
 #ifndef MS2_GMS2
 class Unk_SlotSkillRow : public CPtred
@@ -672,8 +700,18 @@ class Unk_SlotEquipSet : public CEquipment
 class JobSkill : public CPtred   // C3: member view (real class not in this TU)
 {
 public:
+#ifndef MS2_GMS2
     unsigned int GetID();
     int GetJobLevel();
+#else   // MS2_GMS2
+    unsigned int GetID() { return m_nId; }
+    int GetJobLevel();
+
+private:
+    int m_bChanged;                                             // +0x18
+    int m_bLearned;                                             // +0x1c
+    unsigned m_nId;                                             // +0x20
+#endif  // !MS2_GMS2
 };
 class Unk_SlotSkillInfo : public CPtred
 {
@@ -729,7 +767,17 @@ class CItemStatus   // C3: member view (real class not in this TU)
 {
 public:
     Unk_ItemPlusInfo* GetUnlimitedEnchantInfo();
+#ifndef MS2_GMS2
     CItemEnchantInfo* GetEnchant();
+#else   // MS2_GMS2
+    CItemEnchantInfo* GetEnchant() { return m_spEnchant; }
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+private:
+    char m_pad_00[0x28];
+    MS2Ptr<CItemEnchantInfo> m_spEnchant;                       // +0x28
+#endif  // MS2_GMS2
 };
 // C3: Unk_ItemEnchantData = CItemStatus (CItem::m_spStatus +0xf8)
 
@@ -816,7 +864,7 @@ ASSlot::~ASSlot()
 }
 
 // @0x1409c1ce0
-void ASSlot::SetItemPet(int n)
+void /*GMS2 __declspec(noinline) void*/ ASSlot::SetItemPet(int n)
 {
     SetIntMember(s_strItemPet, n);
 }
@@ -834,9 +882,13 @@ void ASSlot::SetItemSkin(int n)
 }
 
 // @0x1409c1da0
-void ASSlot::SetItemPcBang(bool b)
+void ASSlot::SetItemPcBang(bool /*GMS2 int*/ b)
 {
+#ifndef MS2_GMS2
     SetIntMember(s_strItemPcBang, b != false);
+#else   // MS2_GMS2
+    SetIntMember(s_strItemPcBang, b);
+#endif  // !MS2_GMS2
 }
 
 // @0x1409c1e00
@@ -852,7 +904,7 @@ void ASSlot::SetItemWedding(int n)
 }
 
 // @0x1409c1e80
-void ASSlot::SetItemLock(int n)
+void /*GMS2 __declspec(noinline) void*/ ASSlot::SetItemLock(int n)
 {
     SetIntMember(s_strItemLock, n);
 }
@@ -1127,8 +1179,7 @@ void ASSlot::FUN_1409c2af0(CItem* pItem, void* pPlayer)
     SetRemainTime(((Unk_SlotSkillCooldowns*)((MyPC*)(Unk_SlotPc*)(pPc))->GetSkillSystem())->FUN_141765fe0(pItem->GetData()->GetSkillId(), 0));
     SetTotalTime(((SkillLevelData*)(spLevel).operator->())->GetCooldown());
 #else   // MS2_GMS2
-    Unk_SlotSkillLevelRow* pLevelRow = (Unk_SlotSkillLevelRow*)spLevel.operator->();
-    if (pLevelRow->m_nUseCoolDownShowUI == 0)
+    if (((Unk_SlotSkillLevelRow*)spLevel.operator->())->m_nUseCoolDownShowUI == 0)
         return;
     Unk_SlotSkillRow* pRow = (Unk_SlotSkillRow*)spRow.operator->();
     unsigned __int64 nKey = pRow->m_nCooldownKey;
@@ -1136,7 +1187,7 @@ void ASSlot::FUN_1409c2af0(CItem* pItem, void* pPlayer)
     if ((nGroup != 0 && nGroup == pRow->m_nCooldownGroupID) || nKey != 0)
     {
         SetRemainTime(((Unk_SlotSkillCooldowns*)((MyPC*)(Unk_SlotPc*)(pPc))->GetSkillSystem())->FUN_141765fe0(pItem->GetData()->GetSkillId(), 0));
-        SetTotalTime(pLevelRow->m_fCooldownTime);
+        SetTotalTime(((Unk_SlotSkillLevelRow*)spLevel.operator->())->m_fCooldownTime);
     }
 #endif  // !MS2_GMS2
     SetCooldownStrings();
@@ -1275,8 +1326,13 @@ void ASSlot::SetItemQuestMark(CItem* pItem)
 void ASSlot::FUN_1409c34e0(CItem* pItem)
 {
     Unk_SlotInventoryDialog* pInventory = reinterpret_cast<Unk_SlotInventoryDialog*>(Unk_BreakDialog<UIInventoryDialog>(0x4e2d));
+#ifndef MS2_GMS2
     if (pInventory != NULL && pInventory->vfunc_55() == 0)
     {
+#else   // MS2_GMS2
+    if (pInventory == NULL || pInventory->vfunc_55() != 0)
+        return;
+#endif  // !MS2_GMS2
         int nMode = pInventory->GetMode();
         switch (nMode)
         {
@@ -1304,7 +1360,6 @@ void ASSlot::FUN_1409c34e0(CItem* pItem)
             }
             int nPetId = pItem->GetData()->GetPetId();
             MS2Ptr<CPetData> spPet = TSingleton<CPetDataTable>::GetInstance()->Find(nPetId);
-#ifndef MS2_GMS2
             if (spPet.IsNull())
             {
                 SetItemSeal(1);
@@ -1315,16 +1370,14 @@ void ASSlot::FUN_1409c34e0(CItem* pItem)
                 SetItemSeal(1);
                 break;
             }
-#else   // MS2_GMS2
-            if (spPet.IsNull() || !spPet->m_bEnablePetExtraction)
-                SetItemSeal(1);
-#endif  // !MS2_GMS2
             break;
         }
         default:
             break;
         }
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x1409c3750
@@ -1374,8 +1427,13 @@ int ASSlot::FUN_1409c3860(CItem* pItem, void* pPlayer, int nFlags)
         int bPet = spData->FUN_14053e900 /*GMS2 GetGemSystem*/() == 11;
         SetItemPetSkin(bPet);
         SetItemCash(spData->IsCashItem());
+#ifndef MS2_GMS2
         SetItemSkin(spData->HasSkinType());
         SetItemPcBang(spData->IsPCBangItem());
+#else   // MS2_GMS2
+        SetItemSkin(spData->property.skin);
+        SetItemPcBang(spData->pcBang.PCBang);
+#endif  // !MS2_GMS2
         SetItemVIP(spData->IsVipItem());
         SetItemWedding(spData->HasWeddingLimit());
         SetIconPathString(pItem->GetIconPath());
@@ -1432,7 +1490,11 @@ int ASSlot::FUN_1409c3860(CItem* pItem, void* pPlayer, int nFlags)
             {
                 int nUsable = GetItemUsableState(pItem);
                 if (nUsable == 1)
+#ifndef MS2_GMS2
                     SetItemLock(1);
+#else   // MS2_GMS2
+                    SetIntMember(s_strItemLock, 1);
+#endif  // !MS2_GMS2
                 else if (nUsable == 2)
                     SetDisable(1);
                 else if (nUsable == 3)
@@ -1542,13 +1604,26 @@ int ASSlot::SetItemById(int nItemId, int nRarity, int nCount)
             SetItemPetRankAndDisableShadow(nRarity);
     }
     else
+#ifndef MS2_GMS2
         SetItemPet(spData->IsPetItem());
+#else   // MS2_GMS2
+        SetIntMember(s_strItemPet, spData->IsPetItem());
+#endif  // !MS2_GMS2
     SetItemCash(spData->IsCashItem());
+#ifndef MS2_GMS2
     SetItemSkin(spData->HasSkinType());
     SetItemPcBang(spData->IsPCBangItem());
+#else   // MS2_GMS2
+    SetItemSkin(spData->property.skin);
+    SetItemPcBang(spData->pcBang.PCBang);
+#endif  // !MS2_GMS2
     SetItemVIP(spData->IsVipItem());
     SetItemWedding(spData->HasWeddingLimit());
+#ifndef MS2_GMS2
     SetIconPathString(spData->GetIconPath());
+#else   // MS2_GMS2
+    SetIconPathString(spData->property.slotIcon);
+#endif  // !MS2_GMS2
     SetItemName(TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItemId));
     SetItemCountValue(nCount);
     DisableDrag();
@@ -1913,6 +1988,15 @@ Unk_MeratButtonHelper* GetPaybackManager()
     return reinterpret_cast<Unk_MeratButtonHelper*>(TSingleton<PaybackManagerClient>::s_instance);
 }
 
+
+#ifdef MS2_GMS2
+inline ASMeratMarketHomeProduct::ASMeratMarketHomeProduct(Scaleform::GFx::Value& v, int nMovieId)
+    : ASMeratMarketLimitedProduct(static_cast<const Scaleform::GFx::Value&>(v), nMovieId)
+{
+    m_nProductType = 2;
+}
+
+#endif  // MS2_GMS2
 // @0x1409bbc30
 MS2Ptr<ASMeratMarketProductBase> ASMeratMarketProductBase::CreateFromValue(Scaleform::GFx::Value& v, const int& nMovieId)
 {
@@ -2175,7 +2259,7 @@ bool ASMeratMarketProduct::vfunc_1(MS2Ptr<Unk_MeratEquipEntry> spEntry, const Un
     {
         Unk_MeratUgc& ugc = spEntry->m_ugc;
         SetStringMember("createtime", FUN_1407194b0(ugc.m_nCreateTime));
-        FUN_1409adc90("itemGrade", ugc.m_nItemGrade);
+        FUN_1409adc90 /*GMS2 PutInt*/("itemGrade", ugc.m_nItemGrade);
         int nGender = FUN_140222b90(ugc.m_nGender);
         SetIntMember("gender", nGender);
         SetStringMember("sn", FUN_140719530(ugc.m_nAccountId));
@@ -2645,12 +2729,16 @@ ASMeratMarketHomeProduct::ASMeratMarketHomeProduct(const Scaleform::GFx::Value& 
     m_nProductType = 2;
 }
 
+#ifndef MS2_GMS2
 // @0x1409bfd10
 ASMeratMarketHomeProduct::ASMeratMarketHomeProduct(Scaleform::GFx::Value& v, int nMovieId)
     : ASMeratMarketLimitedProduct(v, nMovieId)
 {
     m_nProductType = 2;
 }
+#else   // MS2_GMS2
+// in front of CreateFromValue, its only caller
+#endif  // !MS2_GMS2
 
 // @0x1409bfd70
 bool ASMeratMarketHomeProduct::vfunc_1(MS2Ptr<Unk_MeratEquipEntry> spEntry, const Unk_MeratViewOpt* pOpt)

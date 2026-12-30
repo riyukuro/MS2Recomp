@@ -144,7 +144,7 @@ public:
     void SetEventRange(const CMsTime& start, const CMsTime& end);   // 0x1402e3430
     CStringW GetValuesText();                   // 0x1402e34c0
     bool ParsePartTime(const CStringW& text, ATL::CAtlArray<Unk_DayTimeRange>& ranges);   // 0x1402e3560
-    bool ParseDayOfWeek(const CStringW& text, std::set<int>& days);    // 0x1402e3810
+    bool ParseDayOfWeek(const CStringW& text, std::set<int /*GMS2 Unk_WeekDay*/>& days);    // 0x1402e3810
     void SetFlag(int kind);               // sets the flag `kind` in the set at +0x8c
     int GetID();                                // 0x1402e1d00 the event id (m_id); named by the gameeventmanagercli asserts
     CMsTime GetBeginTime();                    // the begin time (gameeventbase.cpp)
@@ -169,7 +169,7 @@ protected:
     CStringW m_90;          // +0x90 "partTime"
     ATL::CAtlArray<Unk_DayTimeRange> m_98;  // +0x98 the parsed partTime ranges
     CStringW m_b8;          // +0xb8 "dayOfWeek"
-    std::set<int> m_c0;     // +0xc0 the parsed days of the week (1..7)
+    std::set<int /*GMS2 Unk_WeekDay*/> m_c0;     // +0xc0 the parsed days of the week (1..7)
 };
 MS2_CHECK_SIZE(GameEvent, 0xd0);
 MS2_CHECK_OFFSET(GameEvent, m_id, 0x18);

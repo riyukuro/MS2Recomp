@@ -158,6 +158,50 @@ void Unk_GlideMove::Set(StateData* pData)
     }
 }
 
+// @gms 0x140c669b0 ?GetAniRight@Unk_GlideMove@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString Unk_GlideMove::GetAniRight()
+{
+    return m_strAniRight;
+}
+
+// @gms 0x140c66980 ?GetAniLeft@Unk_GlideMove@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString Unk_GlideMove::GetAniLeft()
+{
+    return m_strAniLeft;
+}
+
+// @gms 0x140c66a10 ?GetMotionEffect@Unk_GlideMove@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+CString Unk_GlideMove::GetMotionEffect()
+{
+    return m_strMotionEffect;
+}
+
+// @gms 0x140c66a60 ?GetSway@Unk_GlideMove@@QEAAMXZ
+float Unk_GlideMove::GetSway()
+{
+    if (IsNearlyEqual(m_fVibrateAmplitude, 0))
+        return 0.0f;
+    if (IsNearlyEqual(m_fVibrateFrequency, 0))
+        return 0.0f;
+    return m_fVibrateAmplitude * cosf((m_fTime * 3.1415927f * 2.0f) / m_fVibrateFrequency);
+}
+
+// @gms 0x140c66ac0 ?GetVerticalSpeed@Unk_GlideMove@@QEAAMXZ
+float Unk_GlideMove::GetVerticalSpeed()
+{
+    float fBonus = 0.0f;
+    PC* pActor = efd::DynamicCast<PC, PCBase>(m_pOwner);
+    if (pActor != 0)
+        fBonus = pActor->FUN_141662930(0x73);
+    return m_fVerticalVelocity * (fBonus + 1.0f);
+}
+
+// @gms 0x140c66b40 ?GetDirection@Unk_GlideMove@@QEAA?AVPoint3@efd@@XZ
+efd::Point3 Unk_GlideMove::GetDirection()
+{
+    return m_pOwner->CalcMoveDirectionNoYaw(m_pOwner->FUN_14123c360());
+}
+
 inline float Unk_GlideMove::GetHorizontalSpeed()
 {
     float fForward = m_fHorizontalAccelerate * m_fTime;

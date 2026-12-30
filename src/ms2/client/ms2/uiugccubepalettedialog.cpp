@@ -410,7 +410,11 @@ public:
 #include "ms2/placeholder/cstringtable.h"
 #include "ms2/client/ms2/uioxquizdialog.h"
 #include <efd/SmartPointer.h>   // C3: efd::SmartPointer<CubeMapInformationService>::operator->
+#ifndef MS2_GMS2
 class ASTextInput : public ASMovieClip { public: CStringW GetText(); };   // C3: member view (astextinput.h clashes with the local ASUIComponent)
+#else   // MS2_GMS2
+#include "ms2/placeholder/astextinput.h"
+#endif  // !MS2_GMS2
 #include <NiPick.h>
 #include <NiMesh.h>
 #include <ecr/PickService.h>
@@ -1636,7 +1640,7 @@ void UIUGCCubePaletteDialog::FillSubCategoryList(int nCubeType, unsigned int nMa
 }
 
 // @0x140eee630 (the hot keys of the palette; the player must not be building)
-int UIUGCCubePaletteDialog::FUN_140eee630()
+int /*GMS2 __declspec(noinline) int*/ UIUGCCubePaletteDialog::FUN_140eee630()
 {
     if (((class CInputKeyHandler*)((class Unk_KeySvc*)FUN_14025e7c0()))->WasKeyPressed(0x39, 0, 0) != 0)
     {
@@ -1798,8 +1802,8 @@ void UIUGCCubePaletteDialog::UpdateCubePreview(int nRow)
                 if ((unsigned)nNeed < (unsigned)nHave)
                     obj.SetBoolMember("destroy", true);
             }
-            obj.SetIntMember("selectedindex", nRow);
-            Scaleform::GFx::Value res = pDlg->FUN_140acd1f0("previewCube", AScript(obj));
+            obj.SetIntMember("selectedindex", nRow); /*GMS2 {*/
+            Scaleform::GFx::Value res = pDlg->FUN_140acd1f0("previewCube", AScript(obj)); /*GMS2 }*/
         }
         else
         {
@@ -1905,10 +1909,6 @@ void UIUGCCubePaletteDialog::FUN_140eefdd0(int nIndex)
     m_timer.Arm(nIndex);
 }
 
-
-#ifdef MS2_GMS2
-__declspec(noinline)
-#endif  // MS2_GMS2
 // @0x140eefe00
 void UIUGCCubePaletteDialog::FUN_140eefe00()
 {
@@ -2073,7 +2073,20 @@ void UGCKeyMode1::vfunc_7(void*, float, float, float f)
     if (pDlg != 0)
     {
         if (f > 0.0f)
+#ifndef MS2_GMS2
             FUN_140ef3f70();
+#else   // MS2_GMS2
+        {
+            // the wheel handler holds this body itself, the hot key calls it
+            void* pWorld = ((class WorldService*)(class Unk_WorldMgr*)(reinterpret_cast<Unk_WorldMgr*>(WorldService::GetInstance())))->GetLocalPlayer();
+            if (pWorld == 0)
+                return;
+            void* pEditor = ((class Unk_CubeHolder*)((class MyPC*)(void*)(pWorld))->GetActiveCubeCraft());
+            if (pEditor == 0)
+                return;
+            ((class Unk_PCCubeCraft*)(void*)(pEditor))->FUN_1410ac1c0();
+        }
+#endif  // !MS2_GMS2
         else
             FUN_140ef3fc0();
     }
@@ -2420,7 +2433,7 @@ void FUN_140ef3f00()
 }
 
 // @0x140ef3f70
-void FUN_140ef3f70()
+void /*GMS2 __declspec(noinline) void*/ FUN_140ef3f70()
 {
     void* pWorld = ((class WorldService*)(class Unk_WorldMgr*)(reinterpret_cast<Unk_WorldMgr*>(WorldService::GetInstance())))->GetLocalPlayer();
     if (pWorld == 0)

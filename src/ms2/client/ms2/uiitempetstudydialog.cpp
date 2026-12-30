@@ -183,7 +183,7 @@ int UIItemPetStudyDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::V
         {
             if (reinterpret_cast<CItemTransfer*>(m_spPet->GetTransfer())->HasBinding() == 0)
             {
-                CStringW strMessage = FUN_14028dfa0<CStringW>(CStringW(L"s_msg_transfer_bind_pet_study"), pPC->vfunc_77());
+                CStringW strMessage = FUN_14028dfa0<CStringW>(CStringW(L"s_msg_transfer_bind_pet_study"), pPC->vfunc_77()); /*GMS2 {*/
                 MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x11, CStringW(strMessage), 0, CStringW(s_strStudyBindPet));
                 if (box.get() != 0)
                 {
@@ -192,7 +192,7 @@ int UIItemPetStudyDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::V
                     box->SetButtonLabelIds(0x477, 0x478, 0);
                     FUN_140d73c60(box);
                     return 1;
-                }
+                } /*GMS2 }*/
             }
         }
         SendStudyRequest();
@@ -332,7 +332,9 @@ void UIItemPetStudyDialog::FUN_140e55f90(ItemScrollSlot& slot, DragSlot* pDrag)
         MS2Ptr<CItem> spBox = g_143ab2a90.FindItemByUid(m_nOwner);
         if (spBox == 0 || spBox->GetData() == 0)
             return;
+#ifndef MS2_GMS2
         {
+#endif  // !MS2_GMS2
             ((class ItemScrollSlot*)(class ItemScrollSlot*)(&slot))->SetItem(spPet);
             slot.vfunc_10();
             m_spPet = spPet;
@@ -341,7 +343,9 @@ void UIItemPetStudyDialog::FUN_140e55f90(ItemScrollSlot& slot, DragSlot* pDrag)
             ((class AScript&)(obj)).SetWStringMember("petName", CStringW(strName));
             ((class AScript&)(obj)).SetWStringMember("petGUID", FUN_141b71910(spPet->GetItemUid()));
             m_30->Invoke("selectPet", obj.GetValue());
+#ifndef MS2_GMS2
         }
+#endif  // !MS2_GMS2
     }
 }
 

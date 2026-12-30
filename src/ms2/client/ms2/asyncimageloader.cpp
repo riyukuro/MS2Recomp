@@ -194,8 +194,12 @@ void CAsyncImageLoader::FUN_140a58b90()
     }
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x14057b2f0 ?vfunc_1@CAsyncImageLoader@@UEAAHPEAXAEAVUnk_140659080@@@Z
+#endif  // MS2_GMS2
 // @0x140a58d70
-unsigned int CAsyncImageLoader::vfunc_1(void*, Unk_140659080& start)
+unsigned /*GMS2 signed*/ int CAsyncImageLoader::vfunc_1(void*, Unk_140659080& start)
 {
     m_28 = CreateEventA(0, 0, 0, 0);
     if (m_28 == 0)

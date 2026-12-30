@@ -118,6 +118,12 @@
 #include "ms2/client/ms2/filepreload_1.h"
 #include "ms2/client/ms2/nifeffectparam.h"
 #include "ms2/client/ms2/effectservice.h"
+
+#ifdef MS2_GMS2
+#include "ms2/fmt/format.h"
+#include "ms2/ms2format.h"
+#include "ms2/commonfiles/logstring.h"
+#endif  // MS2_GMS2
 class TiXmlElement;
 class TiXmlElement   // C3: member view for the former free stand-ins
 {
@@ -153,6 +159,8 @@ private:
     void* m_pad_00; void* m_pad_08; void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 };
 #else   // MS2_GMS2
+// The image calls it in this unit.
+// MS2_GMS2_LIB noinline ATL::CAtlList<NiAVObject*>::RemoveTail
 #include "ms2/placeholder/nodequeue_gms2.h"
 #endif  // !MS2_GMS2
 typedef Unk_NodeQueue Unk_SceneWalker;   // C3: was a local stand-in for Unk_NodeQueue
@@ -316,7 +324,12 @@ bool CSwooshEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarge
                 nPenalty = 2;
             else if (fFps <= 60.0f)
                 nPenalty = 1;
+#ifndef MS2_GMS2
             nLevel = (std::max<int>)(0, nLevel - nPenalty);
+#else   // MS2_GMS2
+            nLevel -= nPenalty;
+            nLevel = (int)nLevel <= 0 ? 0 : nLevel;
+#endif  // !MS2_GMS2
         }
             break;
         }
@@ -367,7 +380,11 @@ bool CSwooshEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarge
             if (pFound == 0)
                 return false;
             int nVerts = m_nCurveSamples << 1;
+#ifndef MS2_GMS2
             int nTris = m_nCurveSamples * 2 + 2;
+#else   // MS2_GMS2
+            int nTris = nVerts + 2;
+#endif  // !MS2_GMS2
             m_nUVSets = pFound->GetSemanticCount(NiCommonSemantics::TEXCOORD());
             m_spMesh = new (efd::MemHint(efd::MemHint::NONE)) CMesh(false, true, m_nUVSets, nTris, nVerts, 0x15);
             NiAVObject* pMeshObj = m_spMesh->GetMesh();
@@ -416,7 +433,11 @@ bool CSwooshEffect::vfunc_3(const CEffectParam* pParam, Unk_EffectTarget* pTarge
     else
     {
         int nVerts = m_nCurveSamples << 1;
+#ifndef MS2_GMS2
         int nTris = m_nCurveSamples * 2 + 2;
+#else   // MS2_GMS2
+        int nTris = nVerts + 2;
+#endif  // !MS2_GMS2
         m_spMesh = new (efd::MemHint(efd::MemHint::NONE)) CMesh(false, true, m_nUVSets, nTris, nVerts, 0x15);
         m_spMesh->GetMesh()->SetName("SwooshEffect");
         NiPointer<NiTexturingProperty> spTexture = new (efd::MemHint(efd::MemHint::NONE)) NiTexturingProperty;
@@ -561,7 +582,12 @@ int CSwooshEffect::vfunc_8(void* p)
 void CSwooshEffect::UpdateTrail()
 {
     double dNow = TSingleton<CMainSystem>::GetInstance()->GetGameTime();
+#ifndef MS2_GMS2
     double dElapsed = dNow - m_dLastSample;
+#else   // MS2_GMS2
+    double dLast = m_dLastSample;
+    double dElapsed = dNow - dLast;
+#endif  // !MS2_GMS2
     if (dElapsed >= (double)m_fInterval)
     {
         m_dLastSample = m_dLastSample + dElapsed;
@@ -570,7 +596,12 @@ void CSwooshEffect::UpdateTrail()
         const Vector3& kHeadB = reinterpret_cast<const Vector3&>(m_spTrail2->GetWorldTranslate());
         m_kPointsB.push_back(kHeadB);
         unsigned short nPoints = (unsigned short)m_kPointsA.size();
+#ifndef MS2_GMS2
         if (nPoints < 4)
+#else   // MS2_GMS2
+        const bool bTooFewPoints = nPoints < 4;
+        if (bTooFewPoints)
+#endif  // !MS2_GMS2
             return;
         {
             float fPerSegment = (float)(unsigned)m_nCurveSamples / (float)(unsigned)m_nSegments;

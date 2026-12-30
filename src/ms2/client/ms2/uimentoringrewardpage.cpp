@@ -59,6 +59,10 @@ CStringW FUN_14028dfa0(const CStringW&,const fmt::ArgList&);
 FMT_VARIADIC_W(CStringW,FUN_14028dfa0,CStringW)
 class Unk_MentorRewards : public MentoringDataTable { };struct Unk_NametagFlags* FUN_1406c7610();   // C3: was FUN_1406c7610
 template <class T> T Clamp(const T&,T,T);CString GetFontName(unsigned);
+
+#ifdef MS2_GMS2
+template <class T> __forceinline T Clamp(const T& v,T lo,T hi){ if(v<lo)return lo;if(v>hi)return hi;return v; }
+#endif  // MS2_GMS2
 void SetChildText(const Scaleform::GFx::Value&,CString,CStringW);
 // @0x140e5db70
 UIMentoringDialog::UIMentoringDialog():m_page(0),m_pages(17,0.75f,0.25f,2.25f,10) {
@@ -177,7 +181,11 @@ void ASMentoringRewardPage::Refresh(){
  const size_t count=3;std::vector<unsigned> values;((class Unk_MentorRewards*)FUN_1406c7610())->GetAttendRewardCoins(values);if(values.size()!=count)return;
  SetChildText((*m_script).FUN_1422bb890(),"m_benefitDesc",FUN_14028dfa0(L"s_mentoring_reward_coin_desc",values[0],values[1],values[2]));
  bool available=TSingleton<CMentoringManager>::GetInstance()->FUN_140b71610();int level=TSingleton<CMentoringManager>::GetInstance()->FUN_140b715c0();unsigned index=Clamp<unsigned>((unsigned&)level,0,2);
+#ifndef MS2_GMS2
  m_coin->SetTextA(GetFontName(values[index]));m_button->SetEnabled((int)available);
+#else   // MS2_GMS2
+ {CString font=GetFontName(values[index]);m_coin->SetTextA(font);}m_button->SetEnabled((int)available);
+#endif  // !MS2_GMS2
  m_effect1->vfunc_4(available);m_effect2->vfunc_4(available);m_effect3->vfunc_4(available);
 }
 MS2_REPLACE_METHOD(0x140E62CC0, ASMentoringRewardPage, Refresh, 822, 0x5E175E0C);

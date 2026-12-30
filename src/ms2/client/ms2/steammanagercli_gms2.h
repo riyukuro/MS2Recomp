@@ -53,11 +53,11 @@ class CSteamManagerCli : public CThread, public TSingleton<CSteamManagerCli>
 public:
     CSteamManagerCli();
     virtual ~CSteamManagerCli();
-    virtual unsigned int vfunc_1(void* pUser, Unk_140659080& start);    // the thread: the Steam callbacks, ten times a second
+    virtual int vfunc_1(void* pUser, Unk_140659080& start);    // the thread: the Steam callbacks, ten times a second
     void Stop();                                                // ends the thread
-    int Start();                                                // 0: Steam runs and the player owns the game; 1: leave
+    bool Start();                                               // false: Steam runs and the player owns the game; true: leave
     void Shutdown();                                            // ends the thread and the API
-    static unsigned __int64 GetSteamId();
+    unsigned __int64 GetSteamId();
     int GetPadKind();                                           // a value of Unk_PadKind
     void OnMicroTxnAuthorizationResponse(Unk_SteamTxnAnswer* pAnswer);
 

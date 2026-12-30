@@ -51,6 +51,20 @@
 #include "ms2/placeholder/asbuttonbar.h"
 #include "ms2/scaleform/include/gfx/gfx_value.h"
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<CStringW, MS2Ptr<WeddingGuest>, std::less<CStringW>, std::allocator<std::pair<const CStringW, MS2Ptr<WeddingGuest> > >, false> >::find/mutable
+// MS2_GMS2_LIB forceinline std::map<CStringW, MS2Ptr<WeddingGuest>, std::less<CStringW>, std::allocator<std::pair<const CStringW, MS2Ptr<WeddingGuest> > > >::_Try_emplace<const CStringW&>
+// MS2_GMS2_LIB forceinline std::map<CStringW, MS2Ptr<WeddingGuest>, std::less<CStringW>, std::allocator<std::pair<const CStringW, MS2Ptr<WeddingGuest> > > >::try_emplace<>/2:const
+// MS2_GMS2_LIB forceinline std::map<CStringW, MS2Ptr<WeddingGuest>, std::less<CStringW>, std::allocator<std::pair<const CStringW, MS2Ptr<WeddingGuest> > > >::operator[]/1:const
+template <> __forceinline MS2Ptr<WeddingGuest>& MS2Ptr<WeddingGuest>::operator=(const MS2Ptr<WeddingGuest>& other)   // expanded in this unit
+{
+    other.AddRef();
+    Release();
+    m_p = other.m_p;
+    return *this;
+}
+#endif  // MS2_GMS2
+
 // The second copy of the notice board sort names (this unit's own static table).
 static CString s_sortNames[] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
 
@@ -308,7 +322,12 @@ void UIWeddingGuestDialog::RemoveGuest(const CStringW& strName)
 // @0x140fcdb30
 bool UIWeddingGuestDialog::IsGuestSelected(const CStringW& strName)
 {
+#ifndef MS2_GMS2
     std::map<CStringW, GuestPtr>::iterator it = m_guests.find(strName);
+#else   // MS2_GMS2
+    const std::map<CStringW, GuestPtr>& guests = m_guests;
+    std::map<CStringW, GuestPtr>::const_iterator it = guests.find(strName);
+#endif  // !MS2_GMS2
     if (it != m_guests.end())
         return true;
     return false;
@@ -701,7 +720,12 @@ bool UIWeddingGuestPageStranger::vfunc_4(const char* szMethod, const Scaleform::
         {
             bool bSelected = data.PopBool();
             CStringW strName = data.FUN_1422b8f40();
+#ifndef MS2_GMS2
             std::map<CStringW, GuestPtr>::iterator it = m_strangers.find(strName);
+#else   // MS2_GMS2
+            const std::map<CStringW, GuestPtr>& strangers = m_strangers;
+            std::map<CStringW, GuestPtr>::const_iterator it = strangers.find(strName);
+#endif  // !MS2_GMS2
             if (it != m_strangers.end())
             {
                 GuestPtr spGuest = it->second;

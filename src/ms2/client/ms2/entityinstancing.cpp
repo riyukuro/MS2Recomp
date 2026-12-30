@@ -192,6 +192,10 @@
 #include <NiCloningProcess.h>
 #include <ecr/RenderService.h>
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+#include <NiBooleanExtraData.h>
+#endif  // MS2_GMS2
 class NiNode;
 namespace egf { class Entity; }
 

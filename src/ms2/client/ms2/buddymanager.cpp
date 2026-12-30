@@ -79,6 +79,16 @@ template <class T> CStringW FormatStringId(int nId, const T& arg);   // C3: was 
 CStringW GetStringCommon(int);
 CStringW BlockFormat(int);
 template <class T> void Unk_AkoMessage(int,int,int,const T&);   // C3: was FUN_140961010
+
+#ifdef MS2_GMS2
+void FUN_141275460(int nStringId, int nA, int nB, const fmt::ArgList& args);
+
+template <class T> void Unk_AkoMessage(int nStringId, int nA, int nB, const T& x)
+{
+    const fmt::internal::ArgArray<1>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(x)};
+    FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(x), values));
+}
+#endif  // MS2_GMS2
 void FUN_1412751b0(const CStringW&,int);
 int PlaySystemSound(const CString&,const CString&);
 void ShowMessageBox(CStringW,int,void*,CStringW);
@@ -93,11 +103,16 @@ UICommunityDialog* FUN_140ae5990(int);
 UICommunityQueryDialog* FUN_140ae5a30(int);
 
 #ifdef MS2_GMS2
+MS2_GMS2_FIND_UI(UIGameMenuDialog*, FindGameMenuDialog, UIGameMenuDialog, int)
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
 MS2_GMS2_FIND_UI(UICommunityQueryDialog*, FUN_140ae5a30_x, UICommunityQueryDialog, int)
 #define FUN_140ae5a30 FUN_140ae5a30_x
 #endif  // MS2_GMS2
 // @0x140ae2e90
 void CBuddyManager::OnBuddy(Unk_BuddyInput& input) {
+#ifndef MS2_GMS2
     unsigned position=input.vfunc_0();
     Unk_BuddyResponse response; reinterpret_cast<Unk_SPDB*>(&response)->ReadFrom(reinterpret_cast<Unk_SPDReader&>(input)); reinterpret_cast<CInPacket&>(input).SetOffset(position);
     Ptr buddy(0); int field=0; int channel=0;
@@ -171,6 +186,82 @@ void CBuddyManager::OnBuddy(Unk_BuddyInput& input) {
     case 13: {
         unsigned count=(&input.stream)->vfunc_3();
         for(unsigned i=0;i<count;++i) { CStringW message; CStringW name=(&input.stream)->vfunc_8(); CStringW action=(&input.stream)->vfunc_8(); __int64 id=(&input.stream)->vfunc_4();
+#else   // MS2_GMS2
+    CInPacket& packet=reinterpret_cast<CInPacket&>(input);
+    unsigned position=packet.GetOffset();
+    Unk_BuddyResponse response; reinterpret_cast<Unk_SPDB*>(&response)->ReadFrom(reinterpret_cast<Unk_SPDReader&>(input)); packet.SetOffset(position);
+    Ptr buddy(0); int field=0; int channel=0;
+    packet.ReadUInt8();
+    switch(response.protocol) {
+    case 15: FUN_140ae5190(); break;
+    case 1: {
+        unsigned count=packet.ReadInt32();
+        for(unsigned i=0;i<count;++i) { buddy.AssignRaw(new CBuddy); if(buddy.get()) { buddy->ReadFromPacket(input); AddBuddy(buddy); } }
+        break;
+    }
+    case 8: case 9: {
+        position=packet.GetOffset(); __int64 id=packet.ReadInt64(); packet.SetOffset(position);
+        buddy=FindById(id);
+        if(buddy==0) {
+            buddy.AssignRaw(new CBuddy);
+            if(buddy.get()) {
+                buddy->ReadFromPacket(input);
+                if(response.protocol==9 && reinterpret_cast<Unk_BuddyOptions*>(TSingleton<CGameOption>::GetInstance())->GetSettings().autoReject && buddy->FUN_1401cc5d0()) {
+                    Unk_BuddyRequest request; request.protocol=4; request.id=id; SendBuddyRequest(request); return;
+                }
+                AddBuddy(buddy); buddy->SetIsNew(1);
+            }
+        } else { field=buddy->FUN_1401cc3e0(); channel=buddy->FUN_1401cc3a0(); buddy->ReadFromPacket(input); }
+        break;
+    }
+    }
+    switch(response.protocol) {
+    case 2: if(response.result==0) Unk_AkoMessage<CStringW>(0x619,1,1,response.name); break;
+    case 9:
+        if(response.result==0) {
+            if((buddy->flags>>1)&1) { Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_3(buddy->id); }
+            else if(buddy->flags&1) { PlaySystemSound(s_buddyRequest,""); FUN_1412751b0(GetStringCommon(0x620),0xb); Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_1(buddy->id); }
+            else if((buddy->flags>>2)&1) { Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_4(buddy->id,0); }
+        } break;
+    case 8:
+        if(buddy.get()) { Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_9(buddy->GetId()); }
+        if(buddy->IsFriend() && (field!=buddy->FUN_1401cc3e0() || channel!=buddy->FUN_1401cc3a0())) { Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_10(buddy->GetId(),field); } break;
+    case 7:
+        if(response.result==0) { buddy=FindById(response.id); if(buddy.get()) {
+            if(buddy->FUN_1401cc660()) Unk_AkoMessage<CStringW>(0x61b,1,1,buddy->name);
+            else { CStringW message(L""); if(buddy->FUN_1401cc5d0()) message=FormatStringId<CStringW>(0x61c,buddy->name); else message=FormatStringId<CStringW>(0x61e,buddy->name); FUN_1412751b0(message,0xb); }
+            Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_5(buddy->id); RemoveBuddy(buddy);
+        }} break;
+    case 6:
+        if(response.result==0) { buddy=FindById(response.id); if(buddy.get()) {
+            CStringW message=FormatStringId<CStringW>(0x61f,buddy->name); FUN_1412751b0(message,0xb);
+            Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_6(buddy->id);
+            __int64 id=buddy->FUN_1401cc230(); RemoveBuddy(buddy); Unk_BuddyNotifications* next=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); next->vfunc_7(id);
+        }} break;
+    case 3:
+        if(response.result==0) { buddy=FindById(response.id); if(buddy.get()) {
+            buddy->flags&=~1u; buddy->SetIsNew(1); PlaySystemSound(s_buddyAgree,"");
+            CStringW message=FormatStringId<CStringW>(0x616,buddy->name); FUN_1412751b0(message,0xb);
+            Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_3(buddy->id);
+        }} break;
+    case 4:
+        if(response.result==0) { buddy=FindById(response.id); if(buddy.get()) {
+            PlaySystemSound(s_buddyDeny,""); CStringW message=FormatStringId<CStringW>(0x61a,buddy->name); FUN_1412751b0(message,0xb);
+            Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_2(buddy->id); RemoveBuddy(buddy);
+        }} break;
+    case 5:
+        if(response.result==0) { buddy=FindById(response.id); if(buddy.get()) {
+            buddy->flags|=4; buddy->SetIsNew(1); CStringW message=FormatStringId<CStringW>(0x617,buddy->name); FUN_1412751b0(message,0xb);
+            Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_4(buddy->id,1);
+        }} break;
+    case 11:
+        buddy=FindById(response.id); if(buddy.get()) { buddy->flags&=~2u; buddy->SetIsNew(1); CStringW message=FormatStringId<CStringW>(0x616,buddy->name); FUN_1412751b0(message,0xb); Unk_BuddyNotifications* events=reinterpret_cast<Unk_BuddyNotifications*>(TSingleton<UIBuddyEventDispatcher>::GetInstance()); events->vfunc_3(buddy->id); } break;
+    case 12:
+        if(response.result==0) { CStringW message=FormatStringId<CStringW>(0x617,response.name); FUN_1412751b0(message,0xb); } else if(response.result==10) Unk_AkoMessage<CStringW>(0x633,1,1,response.name); break;
+    case 13: {
+        unsigned count=packet.ReadInt32();
+        for(unsigned i=0;i<count;++i) { CStringW message; CStringW name=packet.ReadUnicodeString(); CStringW action=packet.ReadUnicodeString(); __int64 id=packet.ReadInt64();
+#endif  // !MS2_GMS2
             if(operator==(action, "approved")) { buddy=FindByName(name); if(buddy.get()) buddy->SetIsNew(1); message=FormatStringId<CStringW>(0x5fd,name); }
             else if(operator==(action, "declined")) message=FormatStringId<CStringW>(0x602,name);
             else if(operator==(action, "removed")) message=FormatStringId<CStringW>(0x605,name);

@@ -34,7 +34,11 @@ void EncodeVector3(COutPacket* pPacket, const Vector3* pPt);    // writes the th
 struct Unk_UtilFloat3;
 void FUN_140710590(COutPacket& packet);                             // send
 struct Unk_UbPoint { float x, y, z; };                         // plain three-float point (no ctor)
+#ifndef MS2_GMS2
 struct Unk_PayloadPoint { Unk_PayloadPoint(); float values[3]; }; struct Unk_PayloadReader { template<class T> T ReadPoint(); };   // C3: unit_1401f9eb0's packet reader (ReadPoint 0x140204500); was Unk_UbPointReader
+#else   // MS2_GMS2
+struct Unk_PayloadPoint { Unk_PayloadPoint() {} float x, y, z; };
+#endif  // !MS2_GMS2
 NxVec3 Point3ToNxVec3(const efd::Point3& kPt);               // Point3 -> NxVec3 (C3: was const Vector3&)
 Vector3 FUN_141b6e150(const Unk_UtilFloat3* pVec);          // NxVec3 -> Point3 (the definer's signature)
 struct Unk_UbBoxView                                                // CBoxCollision vtable view: vfunc_3 takes its points by implicit conversion (NiPoint3(const efd::Point3&), 0x14027dcf0)
@@ -302,16 +306,38 @@ void CUGCBallObject::FUN_140dee220(CInPacket* pPacket)
     ((class CPhysXHelper*)GetPhysXHelper())->Unlock();
 }
 
+#ifdef MS2_GMS2
+// The rotation matrix of a quaternion, expanded in its only user here.
+// MS2_GMS2_LIB forceinline efd::Quaternion::ToRotation as:QuatToMatrix
+#endif  // MS2_GMS2
+
 // @0x140dee3e0
 void CUGCBallObject::FUN_140dee3e0(const NxQuat& kQuat, efd::Point3& kEuler)
 {
     NiQuaternion kQ;
     NiPhysXTypes::NxQuatToNiQuaternion(kQuat, kQ);
     NiMatrix3 kRot;
+#ifndef MS2_GMS2
     kQ.ToRotation(kRot);
+#else   // MS2_GMS2
+    QuatToMatrix(kQ, kRot);
+#endif  // !MS2_GMS2
     kRot.ToEulerAnglesXYZ(kEuler.x, kEuler.y, kEuler.z);
     kEuler *= -57.295776f;
 }
+
+#ifdef MS2_GMS2
+
+// Reads a point from the packet; expanded in the reader below.
+static __forceinline Unk_PayloadPoint ReadPointHere(CInPacket& packet)
+{
+    Unk_PayloadPoint kPoint;
+    kPoint.x = packet.ReadFloat();
+    kPoint.y = packet.ReadFloat();
+    kPoint.z = packet.ReadFloat();
+    return kPoint;
+}
+#endif  // MS2_GMS2
 
 // @0x140dee4a0
 void FUN_140dee4a0(CInPacket& packet)
@@ -323,7 +349,11 @@ void FUN_140dee4a0(CInPacket& packet)
     {
         int nObjectId = packet.ReadInt32();
         __int64 nOwner = packet.ReadInt64();
+#ifndef MS2_GMS2
         Unk_PayloadPoint kPos = reinterpret_cast<Unk_PayloadReader*>(&packet)->ReadPoint<Unk_PayloadPoint>();
+#else   // MS2_GMS2
+        Unk_PayloadPoint kPos = ReadPointHere(packet);
+#endif  // !MS2_GMS2
         float fRadius = packet.ReadFloat();
         CUGCBallObject* pBall = new (efd::MemHint(efd::MemHint::NONE)) CUGCBallObject;
         if (!pBall->Init(nOwner, nObjectId, reinterpret_cast<Unk_UbPoint&>(kPos), fRadius))

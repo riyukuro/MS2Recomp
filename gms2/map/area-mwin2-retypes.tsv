@@ -1,0 +1,9 @@
+#kms symbol	GMS2 return code	why
+?FUN_141a03090@CMsgBoxData@@QEBA_NXZ	H	the caller tests eax
+?FUN_141a03100@CMsgBoxData@@QEBA_NXZ	H	the caller tests eax
+?GetYesCount@PartyVoteCli@@QEAA_KXZ	H	reads 32 bits
+?GetNoCount@PartyVoteCli@@QEAA_KXZ	H	reads 32 bits
+?FUN_141a04a30@CMsgBoxData@@QEAAHXZ	_N	ends in a tail call of the callback
+?MPVSL_DecPicture@@YA_K_JPEA_J@Z	I	returns the 32-bit error code of the callee as it is
+?parseMb@@YA_K_J@Z	H	returns a 32-bit flag, tested and copied as an int by the caller
+?CreateASInstanceNoCtor@AvmDisplayObj@AS3@GFx@Scaleform@@QEAA_N_N@Z	-only	no caller sets a second argument

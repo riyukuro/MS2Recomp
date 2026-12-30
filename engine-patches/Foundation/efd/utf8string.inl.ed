@@ -176,6 +176,14 @@ EE_MS2_UTF8_ASSIGN_CSTR_INLINE utf8string& utf8string::operator=(const char* rhs
 73c
 EE_MS2_UTF8_CHAR_CTOR_INLINE utf8string::utf8string(const char* src_sz)
 .
+51a
+#endif  // MS2_GMS2
+.
+50a
+#ifdef MS2_GMS2
+EE_MS2_UTF8_DTOR_INLINE utf8string::~utf8string()
+#else   // MS2_GMS2
+.
 45c
 EE_MS2_UTF8_COPY_INLINE utf8string::utf8string(const utf8string& rhs)
 .
@@ -202,6 +210,14 @@ EE_MS2_UTF8_COPY_INLINE utf8string::utf8string(const utf8string& rhs)
 #else
 #define EE_MS2_UTF8_EQ_INLINE inline
 #endif
+#ifdef MS2_GMS2
+// MS2: EE_MS2_UTF8_DTOR_CALL = TUs whose exe calls the out-of-line destructor
+#if defined(EE_MS2_UTF8_DTOR_CALL)
+#define EE_MS2_UTF8_DTOR_INLINE inline __declspec(noinline)
+#else
+#define EE_MS2_UTF8_DTOR_INLINE inline
+#endif
+#endif  // MS2_GMS2
 // MS2: utf8string(const char*) 0x1409989e0
 #if defined(EE_MS2_UTF8_CHAR_CTOR_CALL)
 #define EE_MS2_UTF8_CHAR_CTOR_INLINE inline __declspec(noinline)

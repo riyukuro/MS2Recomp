@@ -77,8 +77,19 @@ class Unk_GroundOwner : public PCBase
 public:
 };
 typedef efd::SmartPointer<Unk_WsC_GameObj> Unk_ObjectRef;   // 0x140a000f0 stores the pointer and adds a reference
+#ifndef MS2_GMS2
 template <> efd::SmartPointer<Unk_WsC_GameObj>::SmartPointer(Unk_WsC_GameObj* pObject);
 template <> efd::SmartPointer<Unk_WsC_GameObj>::~SmartPointer();
+#else   // MS2_GMS2
+// The reference counting part of a game object; the pointer functions are expanded.
+class Unk_WsC_GameObj
+{
+public:
+    virtual void DeleteThis() const;
+    virtual void IncRefCount() const;
+    virtual void DecRefCount() const;
+};
+#endif  // !MS2_GMS2
 unsigned FUN_141b71120(Unk_ObjectRef kRef);
 class Unk_AvModeSvc* GetOptimizer();   // C3: was GetOptimizer
 class COptimizer   // C3: member view for the former free stand-ins

@@ -23,8 +23,9 @@ RideOnAction::RideOnAction()
     m_b28 = false;
 }
 #else   // MS2_GMS2
-RideOnAction::RideOnAction() : m_nType(0), m_n1c(0), m_n20(0), m_n24(0)
+RideOnAction::RideOnAction() : m_n1c(0), m_n20(0), m_n24(0)
 {
+    m_nType = 0;
 }
 #endif  // !MS2_GMS2
 // @0x14077dd80
@@ -55,9 +56,13 @@ MS2_REPLACE_METHOD(0x14077DE30, RideOnAction, vfunc_2, 112, 0xBBE81F7C);
 // @0x14077deb0
 MS2Ptr<RideOnAction> ReadRideOnAction(CInputStream* pStream)
 {
+#ifndef MS2_GMS2
     unsigned int nType = pStream->ReadUInt8();
+#else   // MS2_GMS2
+    int nType = pStream->ReadUInt8();
+#endif  // !MS2_GMS2
     MS2Ptr<RideOnAction> pAction(0);
-    switch (nType /*GMS2 (unsigned char)nType*/) {
+    switch (nType) {
     case 0:
         pAction.AssignRaw(new RideOnAction());
         break;

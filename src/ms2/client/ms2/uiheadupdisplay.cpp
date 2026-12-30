@@ -25,6 +25,10 @@ MS2Ptr<ASGameEntity> CreateGameEntity(int n, const Scaleform::GFx::Value& v);   
 
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+#endif  // MS2_GMS2
+
 // @0x141986b50
 UIHeadUpDisplay::UIHeadUpDisplay()
     : m_68(0)
@@ -48,7 +52,11 @@ MS2_REPLACE_METHOD(0x141986C00, UIHeadUpDisplay, GetTypeName, 61, 0x0B1F24FC);
 // @0x141986c50
 void UIHeadUpDisplay::vfunc_41(const Scaleform::GFx::Value& root)
 {
+#ifndef MS2_GMS2
     m_30 = CreateGameEntity(m_28, root);
+#else   // MS2_GMS2
+    m_30.AssignRaw(CreateGameEntity(m_28, root).get());
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141986C50, UIHeadUpDisplay, vfunc_41, 99, 0xA8B7BC6F);
 

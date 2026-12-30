@@ -44,7 +44,11 @@ int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FUN_140873220
 int XmlGetAttr(class TiXmlElement*, char const*, __int64&);   // C3: was FUN_1408732e0
 CString Unk_ReadString(class Unk_XmlNode*, char const*, CString);   // C3: was FUN_14015f710
+#ifndef MS2_GMS2
 template <class C> void XmlSplit(const CString&, C&, const char*);         // split into unsigneds
+#else   // MS2_GMS2
+#include "ms2/placeholder/splitlist_gms2.h"
+#endif  // !MS2_GMS2
 template <class C> int XmlTokenList(TiXmlElement*, const char*, C&);                // list attribute
 // C3: FUN_140178570 is XmlTokenList<ATL::CAtlArray<int> >
 #ifndef MS2_GMS2
@@ -215,6 +219,7 @@ bool CMasteryInteriorTable::LoadArea()
         CStringA strValue = Unk_ReadString((class Unk_XmlNode*)(pRow), "value", CStringA(""));
         ATL::CAtlArray<unsigned> sizes;
         XmlSplit(strValue, sizes, ",");
+#ifndef MS2_GMS2
         if (sizes.GetCount() != 2)
         {
             spInfo->m_nWidth = 0;
@@ -225,6 +230,19 @@ bool CMasteryInteriorTable::LoadArea()
             spInfo->m_nWidth = sizes[0];
             spInfo->m_nLength = sizes[1];
         }
+#else   // MS2_GMS2
+        const unsigned* pSizes = sizes.GetData();
+        if (sizes.GetCount() != 2)
+        {
+            spInfo->m_nWidth = 0;
+            spInfo->m_nLength = 0;
+        }
+        else
+        {
+            spInfo->m_nWidth = pSizes[0];
+            spInfo->m_nLength = pSizes[1];
+        }
+#endif  // !MS2_GMS2
         if (spInfo->m_nArea >= m_nMaxArea)
             m_nMaxArea = spInfo->m_nArea;
         m_mapArea.SetAt(spInfo->m_nArea, spInfo);
@@ -322,7 +340,7 @@ unsigned CMasteryInteriorTable::GetMasteryValue(int nGrade)
 }
 
 // @0x140663250
-__int64 /*GMS2 int*/ CMasteryInteriorTable::GetMasteryTotal(unsigned short nGrade, __int64 /*GMS2 int*/ nCurrent)
+__int64 /*GMS2 int*/ CMasteryInteriorTable::GetMasteryTotal(unsigned short nGrade, __int64 nCurrent)
 {
     int nTotal = 0;
     for (int i = 1; i <= nGrade; ++i)

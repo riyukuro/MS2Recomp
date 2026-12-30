@@ -137,10 +137,14 @@ CString Unk_TextureFrame::GetBaseTexturePath(const CString& strDir)
     if (m_strFile[0] == '.')
         return m_strFile;
     if (!strDir.IsEmpty())
+#ifndef MS2_GMS2
     {
         CString strPath = Unk_SocketFormat<CString>(m_strFile, strDir);
         return StringFormat<CString>("./Data/Resource/Model/Textures/{0}", strPath);
     }
+#else   // MS2_GMS2
+        return StringFormat("./Data/Resource/Model/Textures/{0}", StringFormat((const char*)m_strFile, strDir));
+#endif  // !MS2_GMS2
     return StringFormat<CString>("./Data/Resource/Model/Textures/{0}", m_strFile);
 }
 MS2_REPLACE_METHOD(0x141847960, Unk_TextureFrame, GetBaseTexturePath, 248, 0x1E15214E);
@@ -153,10 +157,14 @@ CString Unk_TextureFrame::GetControlTexturePath(const CString& strDir)
     if (m_strControl[0] == '.')
         return m_strControl;
     if (!strDir.IsEmpty())
+#ifndef MS2_GMS2
     {
         CString strPath = Unk_SocketFormat<CString>(m_strControl, strDir);
         return StringFormat<CString>("./Data/Resource/Model/Textures/{0}", strPath);
     }
+#else   // MS2_GMS2
+        return StringFormat("./Data/Resource/Model/Textures/{0}", StringFormat((const char*)m_strControl, strDir));
+#endif  // !MS2_GMS2
     return StringFormat<CString>("./Data/Resource/Model/Textures/{0}", m_strControl);
 }
 MS2_REPLACE_METHOD(0x141847A60, Unk_TextureFrame, GetControlTexturePath, 328, 0x6F047299);

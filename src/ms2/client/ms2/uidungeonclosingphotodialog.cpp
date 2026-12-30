@@ -651,8 +651,12 @@ void UIDungeonClosingPhotoDialog::FUN_140e10800(int result, CStringW name)
 {
     if (result == 0)
         return;
+#ifndef MS2_GMS2
     CBuddyManager::Ptr buddy = TSingleton<CBuddyManager>::GetInstance()->FindByName(name);
     if (buddy.get()) {
+#else   // MS2_GMS2
+    if (CBuddyManager::Ptr buddy = TSingleton<CBuddyManager>::GetInstance()->FindByName(name)) {
+#endif  // !MS2_GMS2
         if (buddy->FUN_1401cc5d0() == 1) {
             Unk_AkoMessage<CStringW>(0x61a, 1, 1, name);
             return;

@@ -39,7 +39,20 @@ public:
 bool IsNearlyEqual(float a, float b);                       // nearly equal
 void DetachFromParent(class NiAVObject*);   // C3: was DetachFromParent
 void SetNodeAlpha(NiAVObject* pNode, float fAlpha, bool bFlag);  // apply an alpha to the node tree
+#ifndef MS2_GMS2
 void FUN_140a01250(efd::Point3 kAngles, efd::Point3* pForward, efd::Point3* pRight);   // euler angles -> axes
+#else   // MS2_GMS2
+// The forward and right axes of a z rotation in degrees (basecollision.cpp).
+__forceinline void FUN_140a01250(efd::Point3 kAngles, efd::Point3* pForward, efd::Point3* pRight)
+{
+    efd::Point3 kForwardAxis = -efd::Point3::UNIT_Y;
+    efd::Point3 kRightAxis = -efd::Point3::UNIT_X;
+    efd::Matrix3 kMat;
+    kMat.MakeZRotation(-kAngles.z * 3.1415927f / 180.0f);
+    *pForward = kMat * kForwardAxis;
+    *pRight = kMat * kRightAxis;
+}
+#endif  // !MS2_GMS2
 Vector3 FUN_140a0b080(const Vector3& kEnd, const Vector3& kStart, const Vector3& kUp);   // look-at angles; C3: the definer's signature (beameffect)
 
 #ifdef MS2_GMS2
@@ -196,7 +209,11 @@ void CTailEffectObject::FUN_140acee90()
     spInfo->m_nEffectId = nHandle;
 
     NiNodePtr spBase(((NiNode*)NiObject::DynamicCast(&NiNode::ms_RTTI, (class NiObject const*)(FUN_141b6ef70(m_pOwner->GetEntityID())))));
+#ifndef MS2_GMS2
     if (!spBase)
+#else   // MS2_GMS2
+    if (spBase == 0)
+#endif  // !MS2_GMS2
         return;
 
     efd::Point3 ptBase = spBase->GetWorldTranslate();
@@ -213,7 +230,11 @@ void CTailEffectObject::FUN_140acee90()
         spBase = spLast->m_spNode;
         ptBase = spLast->m_spNode->GetWorldTranslate();
     } while (0);
+#ifndef MS2_GMS2
     if (!spBase)
+#else   // MS2_GMS2
+    if (spBase == 0)
+#endif  // !MS2_GMS2
         return;
 
     NiTransform kBase = spBase->GetWorldTransform();
@@ -434,8 +455,13 @@ bool CTailEffectObject::vfunc_1()
 {
     if (m_pOwner == 0)
         return false;
+#ifndef MS2_GMS2
     if (((class PCBase*)(class GameObject*)(m_pOwner))->IsDead())
         return true;
+#else   // MS2_GMS2
+    if (((class PCBase*)(class GameObject*)(m_pOwner))->IsDeadState() || ((class PCBase*)(class GameObject*)(m_pOwner))->FUN_140bac4d0())
+        return true;
+#endif  // !MS2_GMS2
     return false;
 }
 

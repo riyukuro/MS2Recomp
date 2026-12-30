@@ -74,11 +74,19 @@ CFunctionCubeService* GetFunctionCubeService();
 // The animation service: the name of the sequence of an actor, the cached actor manager.
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
+#ifndef MS2_GMS2
 class Unk_SeqAccess   // C3: member view for the former free stand-ins
 {
 public:
     static float FUN_140a53fa0(class NiControllerSequence*);
 };
+#else   // MS2_GMS2
+class Unk_SeqAccess : public NiControllerSequence
+{
+public:
+    static float FUN_140a53fa0(class NiControllerSequence* p) { return static_cast<Unk_SeqAccess*>(p)->m_fOffset; }
+};
+#endif  // !MS2_GMS2
 
 
 // The use request of one cube (id + count), serialized by FUN_1401fc610.
@@ -211,6 +219,10 @@ void StateUseFurniture::vfunc_4(StateData* pData)
         m_vPos = *reinterpret_cast<const Vector3*>(&pPC->vfunc_18());
 }
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/rotationrows_gms2.h"
+#endif  // MS2_GMS2
+
 // @0x141283340
 void StateUseFurniture::vfunc_3(double fTime)
 {
@@ -258,7 +270,7 @@ void StateUseFurniture::vfunc_3(double fTime)
                 kEuler = Vector3(static_cast<CHomemadeCubeObject*>(m_spCube.operator->())->GetFunctionCubeData()->m_vAC.x,
                     static_cast<CHomemadeCubeObject*>(m_spCube.operator->())->GetFunctionCubeData()->m_vAC.y,
                     static_cast<CHomemadeCubeObject*>(m_spCube.operator->())->GetFunctionCubeData()->m_vAC.z);
-                Unk_NiMatrix3 kAdd;
+                Unk_NiMatrix3 /*GMS2 RotationRows*/ kAdd;
                 EulerToMatrix(reinterpret_cast<efd::Point3 const &>(kEuler), reinterpret_cast<NiMatrix3 &>(kAdd));
                 Unk_NiMatrix3 kProd(reinterpret_cast<const Unk_EfdMatrix3&>(static_cast<const efd::Matrix3&>(reinterpret_cast<const efd::Matrix3&>(kRot) * reinterpret_cast<const efd::Matrix3&>(kAdd))));
                 kRot = kProd;
@@ -312,12 +324,12 @@ void StateUseFurniture::vfunc_8(double fTime)
         pPC->vfunc_59(3, 0, 0, 0);
     else
     {
-        MS2Ptr<CSkillRecord> spRec = pPC->vfunc_104(true, false /*GMS2 true*/, false);
+        MS2Ptr<CSkillRecord> spRec = pPC /*GMS2 m_pOwner*/->vfunc_104(true, false /*GMS2 true*/, false);
         if (spRec.get() != 0)
         {
             spRec->m_vPos50 = m_vPos;
-            pPC->vfunc_19(reinterpret_cast<const efd::Point3&>(m_vPos));
-            pPC->vfunc_102(spRec /*GMS2 spRec, 1*/);
+            pPC /*GMS2 m_pOwner*/->vfunc_19(reinterpret_cast<const efd::Point3&>(m_vPos));
+            pPC /*GMS2 m_pOwner*/->vfunc_102(spRec /*GMS2 spRec, 1*/);
         }
     }
 }
@@ -363,8 +375,16 @@ void StateUseFurniture::vfunc_5(int n)
             pPC->vfunc_19(reinterpret_cast<const efd::Point3&>(m_vPos));
         }
         efd::Point3 kRot = reinterpret_cast<const efd::Point3&>(DAT_143b01a60);
+#ifndef MS2_GMS2
         kRot.z = pPC->vfunc_20().z;
         pPC->SetRotationAndTargetYaw(kRot);
+#else   // MS2_GMS2
+        // the rotation goes first here, then the yaw it was made of
+        float fYaw = pPC->vfunc_20().z;
+        kRot.z = fYaw;
+        pPC->vfunc_21(kRot);
+        pPC->SetTargetYaw(fYaw);
+#endif  // !MS2_GMS2
     }
     m_spCube = 0;
     m_spFurniture = 0;
@@ -382,7 +402,11 @@ void StateUseFurniture::AnimActivated(NiActorManager* pkManager, unsigned int eS
     if (m_n64 == 0)
     {
         efd::utf8string kName = reinterpret_cast<egmAnimation::AnimationService*>(FUN_141b6f910())->GetAnimationNameFromId(m_pOwner->GetEntityID(), eSequenceID);
+#ifndef MS2_GMS2
         if (UfEqual((const char*)static_cast<CHomemadeCubeObject*>(m_spCube.get())->GetFunctionCubeData()->m_strModel, kName))
+#else   // MS2_GMS2
+        if ((const char*)static_cast<CHomemadeCubeObject*>(m_spCube.get())->GetFunctionCubeData()->m_strModel == kName)
+#endif  // !MS2_GMS2
             m_n64 = 1;
     }
 }

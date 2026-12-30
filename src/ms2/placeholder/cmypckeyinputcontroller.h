@@ -12,6 +12,12 @@
 
 namespace UICommon {
 
+#ifdef MS2_GMS2
+// The layers that can block the input. The sets of layers are sets of this enum in GMS2: their insert is the one of the
+// enum sets, not the one of the int sets.
+enum Unk_InputBlockLayer { Unk_InputBlockLayer_None = 0 };
+#endif  // MS2_GMS2
+
 class CMyPCKeyInputController
 {
 public:
@@ -22,14 +28,14 @@ public:
     void FUN_141900f70(int nRelease, int nLayer);               // skill channel
     void FUN_141900ff0(int nRelease, int nLayer);               // attack channel
     void FUN_141901070(int nRelease, int nLayer);               // movement channel
-    int FUN_141901170(int nRelease, int nLayer, std::set<int>* pSet);   // add / remove the layer; 1 when the set changed
+    int FUN_141901170(int nRelease, int /*GMS2 Unk_InputBlockLayer*/ nLayer, std::set<int /*GMS2 Unk_InputBlockLayer*/>* pSet);   // add / remove the layer; 1 when the set changed
     void FUN_1419012a0();                                       // forget all layers
 
 private:
     MS2_LAYOUT_FRIEND;
-    std::set<int> m_move;                                       // +0x08
-    std::set<int> m_skill;                                      // +0x18
-    std::set<int> m_attack;                                     // +0x28
+    std::set<int /*GMS2 Unk_InputBlockLayer*/> m_move;                                       // +0x08
+    std::set<int /*GMS2 Unk_InputBlockLayer*/> m_skill;                                      // +0x18
+    std::set<int /*GMS2 Unk_InputBlockLayer*/> m_attack;                                     // +0x28
     int m_nMove;                                                // +0x38
     int m_nSkill;                                               // +0x3c
     int m_nAttack;                                              // +0x40

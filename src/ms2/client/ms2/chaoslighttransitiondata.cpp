@@ -234,7 +234,7 @@ void FUN_141047ac0(NiObjectNET* pObject, const NiFixedString& kKey, float fValue
 
 // @0x1410461b0
 ChaosLightEffectLayer::ChaosLightEffectLayer(NiMesh* pMesh, void* pTexture, const ChaosLightEffectParam* pParam)
-    : Layer(pParam != 0 ? pParam->m_nLayer : 0xffffffff), m_spMesh(0), m_spTexture(0), m_bActive(false)
+    : Layer(pParam != 0 ? pParam->m_nLayer : 0xffffffff /*GMS2 -1*/), m_spMesh(0), m_spTexture(0), m_bActive(false)
 {
     m_spMesh = pMesh;
     m_spTexture = (NiTexture*)pTexture;
@@ -279,8 +279,13 @@ void ChaosLightEffectLayer::FUN_141046410(const ChaosLightEffectParam& rParam)
     m_param.FUN_141043a30(rParam);
     if (!m_bActive)
         return;
+#ifndef MS2_GMS2
     Unk_Vec3Cli kColor(m_param.m_fRed, m_param.m_fGreen, m_param.m_fBlue);
     FUN_1410479a0(m_spMesh, DAT_143ae5170, reinterpret_cast<const NiColor&>(kColor));
+#else   // MS2_GMS2
+    NiColor kColor(m_param.m_fRed, m_param.m_fGreen, m_param.m_fBlue);
+    FUN_1410479a0(m_spMesh, DAT_143ae5170, kColor);
+#endif  // !MS2_GMS2
     FUN_141047ac0(m_spMesh, DAT_143ae5158, m_param.m_fFresnelBoost);
     FUN_141047ac0(m_spMesh, DAT_143ae5160, m_param.m_fFresnelExponent);
     FUN_141047ac0(m_spMesh, DAT_143ae5168, m_param.m_fDimmer);

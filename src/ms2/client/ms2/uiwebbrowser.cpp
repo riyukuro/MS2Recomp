@@ -52,6 +52,9 @@
 
 #ifdef MS2_GMS2
 #include <math.h>
+// the guide lookup is in place here
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<CString, MS2Ptr<WebGuide>, ATL::CStringElementTraits<CString> >::GetNode
+// MS2_GMS2_LIB forceinline ATL::CAtlMap<CString, MS2Ptr<WebGuide>, ATL::CStringElementTraits<CString> >::Lookup/2
 #endif  // MS2_GMS2
 
 // ---- header statics ----
@@ -116,11 +119,13 @@ CString UIWebBrowser::GetTypeName()
     return CString("WebBrowser");
 }
 
+#ifndef MS2_GMS2
 // @0x141b4f670
 int UIWebBrowser::vfunc_65()
 {
     return UIDialog::vfunc_65();
 }
+#endif  // !MS2_GMS2
 
 // @0x141b4f690
 void UIWebBrowser::OnLoadInit()
@@ -296,7 +301,11 @@ void UIWebBrowser::SetBrowserSize(int nWidth, int nHeight)
 void UIWebBrowser::FUN_141b50830(const Scaleform::GFx::FunctionHandler::Params& params)
 {
     void* pUserData = params.pUserData;
+#ifndef MS2_GMS2
     int nKind = UserDataToInt(pUserData);
+#else   // MS2_GMS2
+    int nKind = static_cast<int>(reinterpret_cast<intptr_t>(pUserData));
+#endif  // !MS2_GMS2
     reinterpret_cast<Unk_WbBrowserMgr*>(TSingleton<CWebBrowserService>::GetInstance())->FUN_141b78760(m_nBrowserId, nKind);
 }
 

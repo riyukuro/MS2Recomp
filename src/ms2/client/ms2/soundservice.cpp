@@ -225,8 +225,13 @@ FMOD_RESULT CreateEventSystem(FMOD::EventSystem** ppSystem)
 
 // FMOD_RESULT to text (the SDK's FMOD_ErrorString)
 // @0x1417b0e10
+#ifndef MS2_GMS2
 const char* FUN_1417b0e10(FMOD_RESULT nResult)
 {
+#else   // MS2_GMS2
+static const char* FUN_1417b0e10(FMOD_RESULT nResult)
+{
+#endif  // !MS2_GMS2
     switch ((int)nResult)
     {
 #include "soundservice_errors.inc"

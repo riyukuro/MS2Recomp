@@ -267,11 +267,16 @@ egf::EntityPtr EntityWorldManager::FUN_1411ce7c0(efd::utf8string modelName, efd:
         if (!Unk_IsFinite(rotation)) rotation = efd::Point3::ZERO;
         ((egf::Entity*)entity)->SetPropertyValue<efd::Point3>(0xfd95ca52, position);
         ((egf::Entity*)entity)->SetPropertyValue<efd::Point3>(0x68c7c29d, rotation);
-        static_cast<Unk_CachedEntity*>((egf::Entity*)entity)->SetPropertyValue /*GMS2 SetPropertyValueHere*/<float>(0x2d7cad2d, scale); /*GMS2 {*/
+#ifndef MS2_GMS2
+        static_cast<Unk_CachedEntity*>((egf::Entity*)entity)->SetPropertyValue<float>(0x2d7cad2d, scale);
+#else   // MS2_GMS2
+        static_cast<Unk_CachedEntity*>((egf::Entity*)entity)->SetPropertyValueHere<float, false>(0x2d7cad2d, scale);
+        {
+#endif  // !MS2_GMS2
         bool enable = enabled == 0 ? true : false;
-        SetCachedBoolProperty((class Unk_CachedEntity*)((egf::Entity*)entity), 0x2a7fd9f4, enable); /*GMS2 }*/
+        SetCachedBoolProperty((class Unk_CachedEntity*)((egf::Entity*)entity), 0x2a7fd9f4, enable); /*GMS2 }{*/
         bool show = visible != 0 ? true : false;
-        SetCachedBoolProperty((class Unk_CachedEntity*)((egf::Entity*)entity), 0x7e5f4195, show);
+        SetCachedBoolProperty((class Unk_CachedEntity*)((egf::Entity*)entity), 0x7e5f4195, show); /*GMS2 }*/
         if (assetName.length() != 0) {
             efd::AssetID asset;
             {
@@ -379,7 +384,9 @@ void EntityWorldManager::AddLoadedEntity(egf::EntityID id, egf::Entity* entity) 
 // The image calls the block assignment here.
 __declspec(noinline) egf::BlockIdentification& Unk_AssignBlock(egf::BlockIdentification& kTo, const egf::BlockIdentification& kFrom)
 {
-    return kTo = kFrom;
+    kTo.m_blockAsset.MS2AssignInline(kFrom.m_blockAsset);
+    kTo.m_instance = kFrom.m_instance;
+    return kTo;
 }
 #endif  // MS2_GMS2
 // Not hooked: creates world records and an engine message with DLL-local RTTI.

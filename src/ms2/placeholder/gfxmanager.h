@@ -58,7 +58,7 @@ public:
     void Shutdown();                                           // shutdown (GFxService::OnShutdown)
     void OnDeviceLost();                                           // render device lost
     bool OnDeviceRestored();                                           // render device restored (false = failed)
-    void FUN_1422ae7d0();                                           // hand the HAL and the Renderer2D to every movie
+    void /*GMS2 __declspec(noinline) void*/ FUN_1422ae7d0();                                           // hand the HAL and the Renderer2D to every movie
     void FUN_1422ae920(int n);                                      // m_184 =
     int FUN_1422ae940();                                            // m_184: nonzero = advance in one step
     void SetMoviesVisible(int bVisible);                               // "setVisible" of every movie clip loader
@@ -92,6 +92,10 @@ public:
     int FUN_1422aff10(float fScale);                                // scale every movie except the background
     void SetMoviesScale(float fScale);                               // the same without the viewport (if it differs from movie 2's)
     GFxMovie* FindMovie(int nMovieId);                          // the movie of a movie id (NULL if not loaded)
+
+#ifdef MS2_GMS2
+    GFxMovie* FindMovieHere(int nMovieId);
+#endif  // MS2_GMS2
     GFxVideo* GetVideo();                                      // m_spVideo
     Unk_NotifyContext* GetNotifyContext();                             // the notify context (SmartPointer at +0x98)
     Scaleform::GFx::Loader* GetLoader();                        // the loader

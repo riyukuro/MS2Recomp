@@ -16,3 +16,17 @@
 1407cea20	client/ms2/uisteamcashshopdialog.cpp	??1CBanner@Steam@@UEAA@XZ	name	75
 140578690	client/ms2/discordmanagercli_gms2.cpp	??_GCDiscordManagerCli@@UEAAPEAXI@Z	name	99
 140578650	client/ms2/discordmanagercli_gms2.cpp	??_G?$TSingleton@VCDiscordManagerCli@@@@UEAAPEAXI@Z	name	54
+141846950	unnamed/unit_140105110_globalinitializers.cpp	??__Fs_wsaStartup@@YAXXZ	fix-name	58
+1400a3f30	client/ms2/camera.cpp	??__Es_testValues@@YAXXZ	fix-name	12
+1418387c0	client/ms2/camera.cpp	??__Fs_testValues@@YAXXZ	fix-name	12
+1400dc820	client/ms2/ms2animationservice.cpp	??__Es_mapCache@@YAXXZ	fix-name	12
+141843710	client/ms2/ms2animationservice.cpp	??__Fs_mapCache@@YAXXZ	fix-name	44
+1400e82c0	client/ms2/stateskill.cpp	??__Es_mapPause@@YAXXZ	fix-name	12
+141846550	client/ms2/stateskill.cpp	??__Fs_mapPause@@YAXXZ	fix-name	12
+140597630	client/ms2/skillpointsimulator_gms2.cpp	??0CSkillPointSimulator@@QEAA@XZ	fix-name	835
+1412cf060	gfxui/asdata.cpp	?RemoveHead@?$CAtlList@VValue@GFx@Scaleform@@V?$CElementTraits@VValue@GFx@Scaleform@@@ATL@@@ATL@@QEAA?AVValue@GFx@Scaleform@@XZ	fix	151
+1411848d0	unnamed/instances_gms2.cpp	??A?$map@Vutf8string@efd@@V?$SmartPointer@VAssetData@SceneGraphService@ecr@@@2@U?$less@Vutf8string@efd@@@std@@V?$CustomAllocator@U?$pair@$$CBVutf8string@efd@@V?$SmartPointer@VAssetData@SceneGraphService@ecr@@@2@@std@@@2@@std@@QEAAAEAV?$SmartPointer@VAssetData@SceneGraphService@ecr@@@efd@@AEBVutf8string@3@@Z	fix	183
+1411cab40	unnamed/instances_gms2.cpp	?find@?$map@Vutf8string@efd@@PEAUSceneData@PropService@ecrPhysX@@U?$less@Vutf8string@efd@@@std@@@efd@@QEBA_NAEBVutf8string@2@AEAPEAUSceneData@PropService@ecrPhysX@@@Z	fix	151
+1400eb7a0	unnamed/unit_141803210.cpp	??__Es_crashDumper@@YAXXZ	fix	282
+1403875f0	commonfiles/itemoptiondata_gms2.cpp	??$_Insert_range@PEAV?$MS2Ptr@VOptionBase@CItemOptionData@@@@@?$vector@PEAVOptionBase@CItemOptionData@@V?$allocator@PEAVOptionBase@CItemOptionData@@@std@@@std@@AEAAXV?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@PEAVOptionBase@CItemOptionData@@@std@@@std@@@1@PEAV?$MS2Ptr@VOptionBase@CItemOptionData@@@@1Uforward_iterator_tag@1@@Z	fix	602
+14031f124	commonfiles/guilddef_2.cpp	??_ECGuildXmlData@@W7EAAPEAXI@Z	fix	9

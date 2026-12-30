@@ -42,12 +42,21 @@ MinimapViewport::MinimapViewport()
 unsigned MinimapViewport::InitFromFieldMinimap(int nScale)
 {
     ResetScale();
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = reinterpret_cast<Unk_MvWorld*>(WorldService::GetInstance())->GetFieldData();
     if (spField ? true : false)
     {
         if (spField->m_spMinimap ? true : false)
         {
             MS2Ptr<CMinimap> spMinimap = spField->m_spMinimap;
+#else   // MS2_GMS2
+    MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+    if (spField ? true : false)
+    {
+        if (static_cast<CFieldDataCli*>(spField.get())->m_spMinimap ? true : false)
+        {
+            MS2Ptr<CMinimap> spMinimap = static_cast<CFieldDataCli*>(spField.get())->m_spMinimap;
+#endif  // !MS2_GMS2
             m_kFrustum = spMinimap->m_frustum;
             m_rcImage = spMinimap->m_rcImage;
             m_rcScreen = spMinimap->m_rcScreen;
@@ -55,8 +64,12 @@ unsigned MinimapViewport::InitFromFieldMinimap(int nScale)
             NiPoint3 kAxisY(0.0f, 0.0f, 0.0f);
             NiPoint3 kAxisZ(0.0f, 0.0f, 0.0f);
             NiPoint3 kAxisX(0.0f, 0.0f, 0.0f);
+#ifndef MS2_GMS2
             Unk_MvRot3 kRot = reinterpret_cast<const Unk_MvRot3&>(spMinimap->m_vecCamRot);
             GetCameraAxes(kRot, kAxisX, kAxisY, kAxisZ);
+#else   // MS2_GMS2
+            GetCameraAxes(reinterpret_cast<const Unk_MvRot3&>(spMinimap->m_vecCamRot), kAxisX, kAxisY, kAxisZ);
+#endif  // !MS2_GMS2
             BuildMatrix(spMinimap->m_vecCamPos, kAxisX, kAxisY, kAxisZ);
 
             if (GetRectWidth(spMinimap->m_rcImage) <= 0.0f)
@@ -73,9 +86,15 @@ unsigned MinimapViewport::InitFromFieldMinimap(int nScale)
 void MinimapViewport::BuildMatrix(const NiPoint3& kCamPos, const NiPoint3& kAxisX, const NiPoint3& kAxisY,
                                     const NiPoint3& kAxisZ)
 {
+#ifndef MS2_GMS2
     float fDotX = -kAxisX.Dot(kCamPos);
     float fDotZ = -kAxisZ.Dot(kCamPos);
     float fDotY = -kAxisY.Dot(kCamPos);
+#else   // MS2_GMS2
+    float fDotX = -(kAxisX * kCamPos);
+    float fDotZ = -(kAxisZ * kCamPos);
+    float fDotY = -(kAxisY * kCamPos);
+#endif  // !MS2_GMS2
 
     float fSumLR = m_kFrustum.m_fRight + m_kFrustum.m_fLeft;
     float fSumTB = m_kFrustum.m_fTop + m_kFrustum.m_fBottom;

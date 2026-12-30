@@ -139,13 +139,13 @@ void UIHomeResizeDialog::OnShrinkArea()
                 ShowSystemNotice(GetStringCommonByKey(strKey), 1, 1);
                 return;
             }
-            CStringW strMsg = FUN_14028dfa0<int, int>(CStringW(L"s_home_shrink_area_messagebox"), nArea, spPrev->m_nArea);
+            CStringW strMsg = FUN_14028dfa0<int, int>(CStringW(L"s_home_shrink_area_messagebox"), nArea, spPrev->m_nArea); /*GMS2 {*/
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, CStringW(strMsg), 0, CStringW(L""));
             if (spBox.get() != 0) {
                 spBox->SetButtonPreset(1);
                 spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIHomeResizeDialog::SendRequestCubeMode38));
                 FUN_140d73c60(spBox);
-            }
+            } /*GMS2 }*/
         }
     }
 }
@@ -164,13 +164,13 @@ void UIHomeResizeDialog::OnShrinkHeight()
                 ShowSystemNotice(GetStringCommonByKey(strKey), 1, 1);
                 return;
             }
-            CStringW strMsg = FUN_14028dfa0<int, int>(CStringW(L"s_home_shrink_height_messagebox"), nHeight, spPrev->m_nHeight);
+            CStringW strMsg = FUN_14028dfa0<int, int>(CStringW(L"s_home_shrink_height_messagebox"), nHeight, spPrev->m_nHeight); /*GMS2 {*/
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, CStringW(strMsg), 0, CStringW(L""));
             if (spBox.get() != 0) {
                 spBox->SetButtonPreset(1);
                 spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIHomeResizeDialog::SendRequestCubeMode45));
                 FUN_140d73c60(spBox);
-            }
+            } /*GMS2 }*/
         }
     }
 }

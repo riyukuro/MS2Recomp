@@ -1,0 +1,8 @@
+#kms	symbol	unit
+140b08f50	?FUN_140b08f50@CCashMarketMan@@QEAAXAEAVCInPacket@@@Z	client/ms2/cashinventorybag.cpp
+140b06980	?FUN_140b06980@CCashMarketMan@@QEAAXHH@Z	client/ms2/cashinventorybag.cpp
+140b06180	?SendCashMode0@CCashMarketMan@@QEAAXXZ	client/ms2/cashinventorybag.cpp
+141464670	?GetTotalDuration@CMagic@@QEAAHXZ	client/ms2/magicdata.cpp
+1417683d0	?ApplySkillSet@CSkillSystem@@QEAAXXZ	client/ms2/skillslot.cpp
+140d31860	??1CItemLoader@@UEAA@XZ	client/ms2/itemloadinfo.cpp
+1417b7dc0	??1State@@UEAA@XZ	client/ms2/state.cpp

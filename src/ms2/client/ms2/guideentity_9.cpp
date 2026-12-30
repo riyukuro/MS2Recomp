@@ -42,6 +42,10 @@ int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FU
 int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731e0
 int XmlGetAttr(class TiXmlElement*, char const*, bool&);   // C3: was FUN_1408730a0
 #include "ms2/placeholder/tixmlelement.h"   // C3: was a local TiXml view; the shared reduced view has the same names
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<MS2Ptr<CGuideCondition> >::GrowBuffer
+#endif  // MS2_GMS2
 //
 //
 //
@@ -319,11 +323,7 @@ CGuideCondition::~CGuideCondition()
 }
 
 // @0x1413a5570
-
-#ifdef MS2_GMS2
-__declspec(noinline)
-#endif  // MS2_GMS2
-int EvaluateCondition(CGuideCondition* pCond)
+int /*GMS2 __declspec(noinline) int*/ EvaluateCondition(CGuideCondition* pCond)
 {
     return pCond->vfunc_3();
 }
@@ -372,12 +372,15 @@ void CGuideCondition::vfunc_5()
     FUN_1412751b0(str, 20);
 }
 
+#ifndef MS2_GMS2
 // @0x1413a5740
 bool CGuideCondition::vfunc_6(Unk_GcCondList* pFailed)
 {
     return false;
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413a5760
 CStringW CGuideCondition::vfunc_7()
 {
@@ -385,12 +388,15 @@ CStringW CGuideCondition::vfunc_7()
     str.Append(StringFormat(L"value({0})", m_n20));
     return str;
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413a5810
 int CGuideCondition::vfunc_8()
 {
     return 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x1413a5820
 CStringW CGuideCondition::FUN_1413a5820()
@@ -462,17 +468,18 @@ int CGuideConditionTrigger::vfunc_3()
         return ApplyNot(((class Unk_GeMgr*)FUN_1409331e0())->FUN_14138c210(m_n28, m_range) != 0);
     return ApplyNot(((class CGuideManager*)FUN_1409331e0())->CheckTrigger((CGuideManager::TriggerType)m_n28, m_a, m_b) != 0);
 #else   // MS2_GMS2
-    int bRaised;
+    int bHit;
     if (IsRangeSet((const Unk_MergeRange*)&m_range))
-        bRaised = ((class Unk_GeMgr*)FUN_1409331e0())->FUN_14138c210(m_n28, m_range);
+        bHit = ((class Unk_GeMgr*)FUN_1409331e0())->FUN_14138c210(m_n28, m_range) ? 1 : 0;
     else
-        bRaised = ((class CGuideManager*)FUN_1409331e0())->CheckTrigger((CGuideManager::TriggerType)m_n28, m_a, m_b);
-    if (m_b1c)
-        bRaised ^= 1;
-    return bRaised;
+        bHit = ((class CGuideManager*)FUN_1409331e0())->CheckTrigger((CGuideManager::TriggerType)m_n28, m_a, m_b) ? 1 : 0;
+    if (!m_b1c)
+        return bHit;
+    return !bHit;
 #endif  // !MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // @0x1413a5c80
 CStringW CGuideConditionTrigger::vfunc_7()
 {
@@ -485,6 +492,7 @@ CStringW CGuideConditionTrigger::vfunc_7()
     str.Append(StringFormat<int, int>(L" ,range({0}-{1})", m_range.m_nMin, m_range.m_nMax));
     return str;
 }
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionTimeout -----------------------------------------------------------------------------------------------
 
@@ -622,6 +630,7 @@ int CGuideEntity::CheckCancel(unsigned* pnFailed)
     return 1;
 }
 
+#ifndef MS2_GMS2
 // @0x1413a2f30
 void CGuideEntity::GetFailedText(CStringW& strOut, bool bTrigger, unsigned nIdx)
 {
@@ -638,7 +647,9 @@ void CGuideEntity::GetFailedText(CStringW& strOut, bool bTrigger, unsigned nIdx)
         strOut = GE_CONDS(m_condOpen)[nIdx]->vfunc_7();
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413a30a0
 void CGuideEntity::GetCloseText(CStringW& strOut, unsigned nIdx)
 {
@@ -646,7 +657,9 @@ void CGuideEntity::GetCloseText(CStringW& strOut, unsigned nIdx)
         return;
     strOut = GE_CONDS(m_condClose)[nIdx]->vfunc_7();
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413a3150
 void CGuideEntity::GetCancelText(CStringW& strOut, unsigned nIdx)
 {
@@ -654,6 +667,7 @@ void CGuideEntity::GetCancelText(CStringW& strOut, unsigned nIdx)
         return;
     strOut = GE_CONDS(m_condCancel)[nIdx]->vfunc_7();
 }
+#endif  // !MS2_GMS2
 
 // @0x1413a3210
 void CGuideEntity::StartActions()
@@ -737,6 +751,7 @@ void CGuideEntity::SetState(int nState)
 }
 #endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1413a36b0
 void CGuideEntity::UpdateConditions()
 {
@@ -744,6 +759,7 @@ void CGuideEntity::UpdateConditions()
     PruneConditions(m_condClose);
     PruneConditions(m_condCancel);
 }
+#endif  // !MS2_GMS2
 
 // @0x1413a3710
 void FUN_1413a3710(CGuideEntity* pEntity)
@@ -767,6 +783,7 @@ void CGuideEntity::MoveStartedConditions()
     GE_REFS(m_condOpen).Append(GE_REFS(keep));
 }
 
+#ifndef MS2_GMS2
 // @0x1413a3820
 void CGuideEntity::CollectTriggerValues(std::map<int, int>& mapValues)
 {
@@ -783,6 +800,7 @@ void CGuideEntity::CollectTriggerValues(std::map<int, int>& mapValues)
             it->second = 0;
     }
 }
+#endif  // !MS2_GMS2
 
 // @0x1413a3960
 void CGuideEntity::LoadConditions(TiXmlElement* pElem, Unk_GcCondList& list)
@@ -808,6 +826,7 @@ void CGuideEntity::LoadActions(TiXmlElement* pElem, CAtlArray<MS2Ptr<CGuideActio
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1413a3b00
 void CGuideEntity::PruneConditions(Unk_GcCondList& list)
 {
@@ -820,6 +839,7 @@ void CGuideEntity::PruneConditions(Unk_GcCondList& list)
     GE_CONDS(list).RemoveAll();
     GE_CONDS(list).Append(GE_REFS(keep));
 }
+#endif  // !MS2_GMS2
 
 // @0x1413a3be0
 void CGuideEntity::ResetConditions(Unk_GcCondList& list)

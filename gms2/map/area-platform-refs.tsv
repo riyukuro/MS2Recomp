@@ -269,9 +269,9 @@
 ??$_Insert_at@AEAU?$pair@$$CBKV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@std@@PEAU?$_Tree_node@U?$pair@$$CBKV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@KV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@U?$less@K@2@V?$allocator@U?$pair@$$CBKV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@std@@@2@$0A@@std@@@std@@IEAA?AV?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBKV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@std@@@std@@@std@@@1@_NPEAU?$_Tree_node@U?$pair@$$CBKV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@std@@PEAX@1@AEAU?$pair@$$CBKV?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@@1@1@Z	1409421d0
 ??1?$CAtlArray@V?$MS2Ptr@VCEffectParam@@@@V?$CElementTraits@V?$MS2Ptr@VCEffectParam@@@@@ATL@@@ATL@@QEAA@XZ	1401d4ce0
 ??1?$CAtlArray@V?$Unk_TalkContentPtr@VCScriptContent@@@@V?$CElementTraits@V?$Unk_TalkContentPtr@VCScriptContent@@@@@ATL@@@ATL@@QEAA@XZ	1401cc0f0
-??1?$CAtlMap@FHV?$CElementTraits@F@ATL@@V?$CElementTraits@H@2@@ATL@@QEAA@XZ	1401c9790
-??1?$CAtlMap@FURewardItem@CObjectData@@V?$CElementTraits@F@ATL@@V?$CElementTraits@URewardItem@CObjectData@@@4@@ATL@@QEAA@XZ	1401c5460
-??1?$CAtlMap@F_KV?$CElementTraits@F@ATL@@V?$CElementTraits@_K@2@@ATL@@QEAA@XZ	1401c5460
+??1?$CAtlMap@GHV?$CElementTraits@G@ATL@@V?$CElementTraits@H@2@@ATL@@QEAA@XZ	1401c9790
+??1?$CAtlMap@GURewardItem@CObjectData@@V?$CElementTraits@G@ATL@@V?$CElementTraits@URewardItem@CObjectData@@@4@@ATL@@QEAA@XZ	1401c5460
+??1?$CAtlMap@G_KV?$CElementTraits@G@ATL@@V?$CElementTraits@_K@2@@ATL@@QEAA@XZ	1401c5460
 ??1?$CAtlMap@HV?$TPtrValue@V?$CAtlList@V?$MS2Ptr@VCKeySettingParam@@@@V?$CElementTraits@V?$MS2Ptr@VCKeySettingParam@@@@@ATL@@@ATL@@@@V?$CElementTraits@H@ATL@@V?$CElementTraits@V?$TPtrValue@V?$CAtlList@V?$MS2Ptr@VCKeySettingParam@@@@V?$CElementTraits@V?$MS2Ptr@VCKeySettingParam@@@@@ATL@@@ATL@@@@@3@@ATL@@QEAA@XZ	1401e9610
 ??1?$CAtlMap@HW4Unk_LimitValue@@V?$CElementTraits@H@ATL@@V?$CElementTraits@W4Unk_LimitValue@@@3@@ATL@@QEAA@XZ	1401c9790
 ??1?$CAtlMap@IUUnk_PetOption@@V?$CElementTraits@I@ATL@@V?$CElementTraits@UUnk_PetOption@@@3@@ATL@@QEAA@XZ	1401c5460
@@ -281,7 +281,6 @@
 ??1?$auto_ptr@V?$CRBMap@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@W4PVPStringId@@V?$CStringElementTraits@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@2@V?$CElementTraits@W4PVPStringId@@@2@@ATL@@@std@@QEAA@XZ	140487ae0
 ??1?$vector@V?$MS2Ptr@VASButton@@@@V?$allocator@V?$MS2Ptr@VASButton@@@@@std@@@std@@QEAA@XZ	1401def20
 ??1?$vector@V?$MS2SvrPtr@VCArcadeMainData@@@@V?$allocator@V?$MS2SvrPtr@VCArcadeMainData@@@@@std@@@std@@QEAA@XZ	14033dbc0
-??_7Unk_GfxLogBase@@6B@	141905d30
 ?Add@?$CAtlArray@V?$MS2Ptr@VUnk_MeratEquipEntry@@@@V?$CElementTraits@V?$MS2Ptr@VUnk_MeratEquipEntry@@@@@ATL@@@ATL@@QEAA_KAEBV?$MS2Ptr@VUnk_MeratEquipEntry@@@@@Z	14031f9a0
 ?FUN_140c1bfe0@UIGamePadMenuDialog@@QEAAXPEAVNotifyObject@@@Z	140661290
 ?FUN_140e771b0@UIPopupNpcTalkDialog@@QEAAXPEAVNotifyObject@@@Z	1407b7350
@@ -336,3 +335,4 @@
 ?AppendInt64@CMsgBoxData@@QEAAX_J@Z	14076cd30
 ??$_Insert_nohint@AEAU?$pair@$$CBIUEntry@?$ItemDropPicker@H@@@std@@PEAU?$_Tree_node@U?$pair@$$CBIUEntry@?$ItemDropPicker@H@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@IUEntry@?$ItemDropPicker@H@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIUEntry@?$ItemDropPicker@H@@@std@@@4@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIUEntry@?$ItemDropPicker@H@@@std@@@std@@@std@@@std@@_N@1@_NAEAU?$pair@$$CBIUEntry@?$ItemDropPicker@H@@@1@PEAU?$_Tree_node@U?$pair@$$CBIUEntry@?$ItemDropPicker@H@@@std@@PEAX@1@@Z	1401d4730
 ?clear@?$_Tree@V?$_Tmap_traits@IUEntry@?$ItemDropPicker@H@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIUEntry@?$ItemDropPicker@H@@@std@@@4@$0A@@std@@@std@@QEAAXXZ	1401d7510
+?g_nArgc@@3HA	1421227d0

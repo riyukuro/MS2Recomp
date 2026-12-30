@@ -82,11 +82,12 @@ public:
 
 // The popup menu on a character (UI id 0x4e39) and its parameter block.
 // The popup-menu request (0x80 bytes; the members are opaque here, no array: /GS).
+#ifndef MS2_GMS2
 class Unk_PopupMenuInfo
 {
 public:
     Unk_PopupMenuInfo(float x, float y, int nKind, int nMenuId, int a5, CString strKey, void* p);   // 0x140c302f0
-    ~Unk_PopupMenuInfo /*GMS2 Unk_PopupMenuInfo() {} void GmsUnk_PopupMenuInfo*/();                                                                         // 0x140c304c0
+    ~Unk_PopupMenuInfo();                                                                         // 0x140c304c0
 private:
     float m_x, m_y;
     int m_a, m_b, m_c;
@@ -96,6 +97,9 @@ private:
     __int64 m_50, m_58, m_60, m_68, m_70, m_78;
 };
 MS2_CHECK_SIZE(Unk_PopupMenuInfo, 0x80);
+#else   // MS2_GMS2
+#include "ms2/placeholder/popupmenuinfo_gms2.h"
+#endif  // !MS2_GMS2
 class UIPopUpMenu
 {
 public:
@@ -364,7 +368,11 @@ void UIPartySearchDialog::OnLoadComplete()
     ASObj root(2);
     ASArray sorts(2);
     CMatchPartyRecruit* pRecruit = &TSingleton<CPartyManager>::GetInstance()->GetRecruitment();
+#ifndef MS2_GMS2
     SetAlreadyRegisterMemberSearch(&root, pRecruit);
+#else   // MS2_GMS2
+    root.PutBool("alreadyRegisterMemberSearch", !FUN_140695080(pRecruit));
+#endif  // !MS2_GMS2
     int nIndex = 0;
     FUN_140f8ef30(&sorts, m_180->kind, &nIndex);
     root.FUN_1409adbe0 /*GMS2 root.PutValue*/("arrSortMemberSearch", sorts.GetValue());
@@ -498,9 +506,9 @@ int UIPartySearchDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Va
             {
                 bOk = true;
                 FUN_140f8e340(nStart, nCount);
-            }
+            } /*GMS2 {*/
             Scaleform::GFx::Value vResult(bOk);
-            ((Scaleform::GFx::Value*)(void*)(&ret))->SetMember("result", vResult);
+            ((Scaleform::GFx::Value*)(void*)(&ret))->SetMember("result", vResult); /*GMS2 }*/
         }
         return 1;
     }
@@ -515,9 +523,9 @@ int UIPartySearchDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Va
             if (IsSearchDelayElapsed() != 0)
                 bOk = true;
             if (bOk)
-                QueueSearch(nPage);
+                QueueSearch(nPage); /*GMS2 {*/
             Scaleform::GFx::Value vResult(bOk);
-            ((Scaleform::GFx::Value*)(void*)(&ret))->SetMember("result", vResult);
+            ((Scaleform::GFx::Value*)(void*)(&ret))->SetMember("result", vResult); /*GMS2 }*/
         }
         return 1;
     }

@@ -109,6 +109,11 @@
 #include <utility>
 #include <vector>
 
+
+#ifdef MS2_GMS2
+// The constructors of this file clear the two fields behind the table pointer as one block.
+inline CPtred::CPtred() { memset(&m_nRef, 0, 0x10); }
+#endif  // MS2_GMS2
 // The exe's AddRefImpl/ReleaseImpl for these pointees upcast to CPtred inline (no Unk_SocketRef::Base call).
 // MS2-FUNCTIONAL: equivalent to the generic bodies; only the conversion is spelled implicitly.
 #define MS2_SOCKETPTR_DIRECT(X) \
@@ -275,6 +280,10 @@ CMagicData::CMagicData()
 #endif  // !MS2_GMS2
 }
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<efd::Point3>::RemoveAll
+#endif  // MS2_GMS2
+
 // @0x14145c030
 Vector3 CMagicData::FUN_14145c030(void* pRandom)
 {
@@ -306,13 +315,18 @@ Unk_MagicListPtr FUN_14145c250(unsigned nMagicId)
 #ifndef MS2_GMS2
     if (FUN_1401d1320(&s_magicCache))
         FUN_14145c4b0();
-#else   // MS2_GMS2
-    if (DAT_1439ed00c == 0 || DAT_143adca50.IsEmpty() || g_nReloadMagicData != 0 || FUN_1401d1320(&s_magicCache))
-        LoadMagicPath();
-#endif  // !MS2_GMS2
     Unk_MagicListPtr list(0);
     DAT_143adca50.Lookup(nMagicId, list);
     return list;
+#else   // MS2_GMS2
+    if (DAT_1439ed00c == 0 || DAT_143adca50.IsEmpty() || g_nReloadMagicData != 0 || FUN_1401d1320(&s_magicCache))
+        LoadMagicPath();
+    {
+        Unk_MagicListPtr list(0);
+        DAT_143adca50.Lookup(nMagicId, list);
+        return list;
+    }
+#endif  // !MS2_GMS2
 }
 
 // MS2-FUNCTIONAL: bytes differ from the exe (operand order / temporaries / SEH state layout); behaviour equivalent
@@ -321,14 +335,10 @@ Unk_SocketPtr<CMagicData> FUN_14145c300(unsigned nMagicId, int nIndex);
 // @0x14145c300
 Unk_SocketPtr<CMagicData> FUN_14145c300(unsigned nMagicId, int nIndex)
 {
-    Unk_CriticalSectionLock lock(s_magicLock, 1);
 #ifndef MS2_GMS2
+    Unk_CriticalSectionLock lock(s_magicLock, 1);
     if (FUN_1401d1320(&s_magicCache))
         FUN_14145c4b0();
-#else   // MS2_GMS2
-    if (DAT_1439ed00c == 0 || DAT_143adca50.IsEmpty() || g_nReloadMagicData != 0 || FUN_1401d1320(&s_magicCache))
-        LoadMagicPath();
-#endif  // !MS2_GMS2
     Unk_MagicListPtr list(0);
     if (DAT_143adca50.Lookup(nMagicId, list)) {
         if (list->IsEmpty())
@@ -337,14 +347,25 @@ Unk_SocketPtr<CMagicData> FUN_14145c300(unsigned nMagicId, int nIndex)
         return list->GetAt(nIndex);
     }
     return Unk_SocketPtr<CMagicData>(0);
+#else   // MS2_GMS2
+    {
+        Unk_CriticalSectionLock lock(s_magicLock, 1);
+        if (DAT_1439ed00c == 0 || DAT_143adca50.IsEmpty() || g_nReloadMagicData != 0 || FUN_1401d1320(&s_magicCache))
+            LoadMagicPath();
+        Unk_MagicListPtr list(0);
+        if (DAT_143adca50.Lookup(nMagicId, list))
+        {
+            if (list->IsEmpty())
+                return Unk_SocketPtr<CMagicData>(0);
+            nIndex = (int)((unsigned long long)nIndex % list->GetCount());
+            return list->GetAt(nIndex);
+        }
+    }
+    return Unk_SocketPtr<CMagicData>(0);
+#endif  // !MS2_GMS2
 }
 #endif
 
-
-#ifdef MS2_GMS2
-// A scoped lock is followed by a branch that is never taken.
-static __forceinline int NeverHere() { return 0; }
-#endif  // MS2_GMS2
 // @0x14145c4b0
 void FUN_14145c4b0()
 {
@@ -359,8 +380,8 @@ int LoadMagicPath()
     Unk_CriticalSectionLock lock(s_magicLock, 1);
     DAT_143adca50.RemoveAll();
 #else   // MS2_GMS2
+    if (Unk_LockGuard guard = s_magicLock) { __assume(0); } else
     {
-        Unk_CriticalSectionLock lock(s_magicLock, 1); if (NeverHere()) __assume(0);
         DAT_143adca50.RemoveAll();
     }
 #endif  // !MS2_GMS2
@@ -393,10 +414,12 @@ int LoadMagicPath()
             XmlGetAttr((class TiXmlElement*)(pMove), "direction", strDirection);
             if (!strDirection.IsEmpty())
                 *reinterpret_cast<efd::Point3*>(&data->m_ptDirection) = FUN_14028f060(CString(strDirection));
-#else   // MS2_GMS2
-            *reinterpret_cast<efd::Point3*>(&data->m_ptDirection) = FUN_14028f060(CString(reinterpret_cast<TiXmlElement*>(pMove)->Attribute("direction")));
-#endif  // !MS2_GMS2
             efd::Point3::UnitizeVector(reinterpret_cast<efd::Point3&>(data->m_ptDirection));
+#else   // MS2_GMS2
+            efd::Point3& ptDirection = data->m_ptDirection;
+            ptDirection = FUN_14028f060(CString(reinterpret_cast<TiXmlElement*>(pMove)->Attribute("direction")));
+            efd::Point3::UnitizeVector(ptDirection);
+#endif  // !MS2_GMS2
             XmlGetAttr((class TiXmlElement*)(pMove), "dirRotZDegree", data->m_fDirRotZ);
             *reinterpret_cast<efd::Point3*>(&data->m_ptControl[0]) = FUN_14028f060(CString(reinterpret_cast<TiXmlElement*>(pMove)->Attribute("controlValue0")));
             *reinterpret_cast<efd::Point3*>(&data->m_ptControl[1]) = FUN_14028f060(CString(reinterpret_cast<TiXmlElement*>(pMove)->Attribute("controlValue1")));
@@ -441,8 +464,8 @@ int LoadMagicPath()
     defaultList->Add(defaultData);
     DAT_143adca50.SetAt(nDefaultId, defaultList);
 #else   // MS2_GMS2
+        if (Unk_LockGuard guard = s_magicLock) { __assume(0); } else
         {
-            Unk_CriticalSectionLock lock(s_magicLock, 1); if (NeverHere()) __assume(0);
             DAT_143adca50.SetAt(nId, list);
         }
     }
@@ -743,7 +766,11 @@ MS2_CHECK_OFFSET(Unk_MagicEffectReq, m_bFlag31, 0x31);
 // A 24 byte effect file handle (dtor 0x140a90120).
 
 // A 64 byte seeded random generator (ctor 0x140768290, dtor 0x1401cdc30).
+#ifndef MS2_GMS2
 class Unk_Random { public: Unk_Random(unsigned nSeedX, unsigned nSeedY, unsigned nSeedZ); ~Unk_Random(); void* m_pad[8]; };
+#else   // MS2_GMS2
+class Unk_Random { public: Unk_Random(unsigned nSeedX, unsigned nSeedY, unsigned nSeedZ); ~Unk_Random() {} void* m_pad[2]; CLockCriticalSection m_lock; };
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(Unk_Random, 0x40);
 
 
@@ -871,8 +898,12 @@ void CMagic::FUN_14145d9d0()
     int nSeedZ = nSeedX * nSeedY * m_spSkill->m_nOwnerId;
     Unk_Random kRandom(nSeedX, nSeedY, nSeedZ);
     Vector3 kRandomPoint = m_data.FUN_14145c030(&kRandom);
+#ifndef MS2_GMS2
     m_ptPredicted = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(((reinterpret_cast<const efd::Point3&>(m_ptStart) + reinterpret_cast<const efd::Point3&>(m_ptDirection) * kRandomPoint.y * ((m_ptTarget - m_ptStart).Length()))
         + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(GetAxisZ())) * kRandomPoint.z) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(GetAxisX())) * kRandomPoint.x));
+#else   // MS2_GMS2
+    m_ptPredicted = m_ptStart + m_ptDirection * kRandomPoint.y * (m_ptTarget - m_ptStart).Length() + GetAxisZ() * kRandomPoint.z + GetAxisX() * kRandomPoint.x;
+#endif  // !MS2_GMS2
     int bRandomized;
     if (0.0f < m_fTotalTime && reinterpret_cast<const efd::Point3&>(m_ptStart) != reinterpret_cast<const efd::Point3&>(m_ptPredicted) && (kRandomPoint.x != 0.0f || kRandomPoint.z != 0.0f))
         bRandomized = 1;
@@ -888,7 +919,11 @@ void CMagic::FUN_14145ddd0(Vector3 ptStart)
     m_ptStart = ptStart;
     m_ptLast = m_ptStart;
     m_ptCurrent = m_ptStart;
+#ifndef MS2_GMS2
     ((ATL::CAtlArray<efd::Point3, ATL::CElementTraits<efd::Point3>>*)(void*)(&m_arr1A8))->RemoveAll();
+#else   // MS2_GMS2
+    ((ATL::CAtlArray<efd::Point3, ATL::CElementTraits<efd::Point3>>*)(void*)(&m_arr1A8))->SetCount(0);
+#endif  // !MS2_GMS2
     SetPosition(m_ptStart);
     UpdateTargetPosition();
 }
@@ -956,7 +991,17 @@ template <> MS2Ptr<NpcDataCli>::~MS2Ptr();                                 // 0x
 template <> NpcDataCli* MS2Ptr<NpcDataCli>::operator->() const;           // 0x140965990
 class CNpc : public GameObject { public: MS2Ptr<NpcDataCli> GetNpcData(); };   // C3: view of the real class
 class Unk_MagicNpc : public Unk_MagicEntity { public: };
+#ifndef MS2_GMS2
 class Unk_CameraTargetEntity* FUN_140a38a00(class Unk_BossObject*);   // C3: was FUN_140a38a00
+#else   // MS2_GMS2
+__forceinline class Unk_CameraTargetEntity* FUN_140a38a00(class Unk_BossObject* pObject)      // expanded in the caller
+{
+    class Unk_CameraTargetEntity* pValue = 0;
+    if (pObject != 0 && reinterpret_cast<efd::IBase*>(pObject)->TypeCast(0x6200028, (void**)&pValue))
+        return pValue;
+    return 0;
+}
+#endif  // !MS2_GMS2
 float /*GMS2 __forceinline float FUN_14109ace0() { return -1.0f + (2.0f * (float)rand()) / 32767.0f; } float*/ FUN_14109ace0();                                                      // random in [-1, 1]
 #define DAT_143a08cf8 (*(Vector3*)&efd::Point3::UNIT_Z) // C3: was extern Vector3 DAT_143a08cf8; the up axis
 
@@ -967,12 +1012,59 @@ struct Unk_MagicConstants { char m_pad00[0x13a0]; Unk_MagicConstValue m_hitRange
 struct Unk_MagicHitRef { void* m_pad; Unk_MagicEntity* m_p; };       // 16 byte smart pointer to a hit entity
 typedef ATL::CAtlArray<efd::SmartPointer<GameObject> > Unk_MagicHitArr;   // the hit list
 class MyPC;
+#ifndef MS2_GMS2
 template <> MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source);   // MyPC is only a view here
 class Unk_WsC_GameObj;
 template <> efd::SmartPointer<Unk_WsC_GameObj>::operator Unk_WsC_GameObj*() const;   // SmartPointer get
 template <> MyPC* efd::DynamicCast<MyPC, GameObject>(GameObject* Source);   // cast to class 0x6200004
+#else   // MS2_GMS2
+// the casts are expanded in the callers, all but the one of a plain object
+template <> __forceinline MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source)      // class 0x6200004
+{
+    void* pCast = 0;
+    if (Source != 0 && reinterpret_cast<efd::IBase*>(Source)->TypeCast(0x6200004, &pCast))
+        return reinterpret_cast<MyPC*>(pCast);
+    return 0;
+}
+template <> __declspec(noinline) MyPC* efd::DynamicCast<MyPC, GameObject>(GameObject* Source)      // class 0x6200004, called
+{
+    void* pCast = 0;
+    if (Source != 0 && reinterpret_cast<efd::IBase*>(Source)->TypeCast(0x6200004, &pCast))
+        return reinterpret_cast<MyPC*>(pCast);
+    return 0;
+}
+template <> __forceinline PCBase* efd::DynamicCast<PCBase, GameObject>(GameObject* Source)      // class 0x6200013
+{
+    void* pCast = 0;
+    if (Source != 0 && reinterpret_cast<efd::IBase*>(Source)->TypeCast(0x6200013, &pCast))
+        return reinterpret_cast<PCBase*>(pCast);
+    return 0;
+}
+template <> __forceinline PC* efd::DynamicCast<PC, PCBase>(PCBase* Source)      // class 0x6200003
+{
+    void* pCast = 0;
+    if (Source != 0 && reinterpret_cast<efd::IBase*>(Source)->TypeCast(0x6200003, &pCast))
+        return reinterpret_cast<PC*>(pCast);
+    return 0;
+}
+class Unk_WsC_GameObj;
+template <> __forceinline efd::SmartPointer<Unk_WsC_GameObj>::operator Unk_WsC_GameObj*() const
+{
+    return m_pObject;
+}
+#endif  // !MS2_GMS2
 class Unk_MagicPC;
+#ifndef MS2_GMS2
 template <> CNpc* efd::DynamicCast<CNpc, PCBase>(PCBase* Source);   // cast to the npc-side class (null for a player); CNpc is only a view here
+#else   // MS2_GMS2
+template <> __forceinline CNpc* efd::DynamicCast<CNpc, PCBase>(PCBase* Source)      // class 0x6200028
+{
+    void* pCast = 0;
+    if (Source != 0 && reinterpret_cast<efd::IBase*>(Source)->TypeCast(0x6200028, &pCast))
+        return reinterpret_cast<CNpc*>(pCast);
+    return 0;
+}
+#endif  // !MS2_GMS2
 struct Unk_MagicItemData { char m_pad00[0x10c /*GMS2 0x2e4*/]; int m_nEffectId; }; // +0x10c effect id of the weapon
 class CItem : public CPtred   // C3: member view for the former free stand-ins
 {
@@ -1374,7 +1466,8 @@ void CMagic::FUN_141462900(unsigned nNow)
     // a ray attack: no magic path, and an effect along the ray
     if (reinterpret_cast<SkillTargetRecord*>(m_spSkill.operator->())->FUN_141759090() != 0)
         return;
-    if (pRow->m_strRay.IsEmpty())
+    bool bNoRay = pRow->m_strRay.IsEmpty();
+    if (bNoRay)
         return;
 #endif  // !MS2_GMS2
     Unk_MagicEntity* pOwner = reinterpret_cast<Unk_MagicEntity*>(WorldService::GetInstance()->FUN_141bd1200(m_spSkill->m_nOwnerId));
@@ -1425,12 +1518,26 @@ void CMagic::FUN_141462900(unsigned nNow)
             unsigned* pId = &(*((ATL::CAtlArray<unsigned int, ATL::CElementTraits<unsigned int>>*)(void*)(&m_arr288)))[i];
             Unk_MagicEntity* pEnt = reinterpret_cast<Unk_MagicEntity*>(WorldService::GetInstance()->FUN_141bd1200(*pId));
             if (pEnt != NULL) {
+#ifndef MS2_GMS2
                 Unk_NiPoint3 ptHit(DAT_143b01a60);
+#else   // MS2_GMS2
+                NiPoint3 ptHit(DAT_143b01a60);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
                 if (FUN_141467100(pEnt, reinterpret_cast<Vector3*>(&ptHit)) == 0)
                     *reinterpret_cast<NiPoint3*>(&ptHit) = static_cast<NiPoint3&&>(*const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&static_cast<const Unk_NiPoint3&>(reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(pEnt->vf18_GetPosition())) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(pEnt->vf37_GetExtent()))))))));
+#else   // MS2_GMS2
+                if (FUN_141467100(pEnt, &ptHit) == 0)
+                    ptHit = pEnt->vf18_GetPosition() + pEnt->vf37_GetExtent();
+#endif  // !MS2_GMS2
                 if (pRow->m_n11c == 2) {
+#ifndef MS2_GMS2
                     float fDist = GetPlanarDistance(m_ptStart, Vector3(reinterpret_cast<const Vector3&>(ptHit)));
                     *reinterpret_cast<NiPoint3*>(&ptHit) = static_cast<NiPoint3&&>(*const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&static_cast<const Unk_NiPoint3&>(reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(m_ptStart) + reinterpret_cast<const efd::Point3&>(m_ptDirection) * fDist))))));
+#else   // MS2_GMS2
+                    float fDist = GetPlanarDistance(m_ptStart, ptHit);
+                    ptHit = m_ptStart + m_ptDirection * fDist;
+#endif  // !MS2_GMS2
                 }
                 reinterpret_cast<ATL::CAtlArray<efd::Point3>*>(&aPoints)->Add(*reinterpret_cast<const efd::Point3*>(reinterpret_cast<Vector3*>(&ptHit)));
             }
@@ -1488,12 +1595,26 @@ void CMagic::FUN_141462900(unsigned nNow)
             unsigned* pId = &(*((ATL::CAtlArray<unsigned int, ATL::CElementTraits<unsigned int>>*)(void*)(&m_arr288)))[i];
             Unk_MagicEntity* pEnt = reinterpret_cast<Unk_MagicEntity*>(WorldService::GetInstance()->FUN_141bd1200(*pId));
             if (pEnt != NULL) {
+#ifndef MS2_GMS2
                 Unk_NiPoint3 ptHit(DAT_143b01a60);
+#else   // MS2_GMS2
+                NiPoint3 ptHit(DAT_143b01a60);
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
                 if (FUN_141467100(pEnt, reinterpret_cast<Vector3*>(&ptHit)) == 0)
                     *reinterpret_cast<NiPoint3*>(&ptHit) = static_cast<NiPoint3&&>(*const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&static_cast<const Unk_NiPoint3&>(reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(pEnt->vf18_GetPosition())) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(pEnt->vf37_GetExtent()))))))));
+#else   // MS2_GMS2
+                if (FUN_141467100(pEnt, &ptHit) == 0)
+                    ptHit = pEnt->vf18_GetPosition() + pEnt->vf37_GetExtent();
+#endif  // !MS2_GMS2
                 if (pRow->m_n11c == 2) {
+#ifndef MS2_GMS2
                     float fDist = GetPlanarDistance(m_ptStart, Vector3(reinterpret_cast<const Vector3&>(ptHit)));
                     *reinterpret_cast<NiPoint3*>(&ptHit) = static_cast<NiPoint3&&>(*const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&static_cast<const Unk_NiPoint3&>(reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(m_ptStart) + reinterpret_cast<const efd::Point3&>(m_ptDirection) * fDist))))));
+#else   // MS2_GMS2
+                    float fDist = GetPlanarDistance(m_ptStart, ptHit);
+                    ptHit = m_ptStart + m_ptDirection * fDist;
+#endif  // !MS2_GMS2
                 }
                 reinterpret_cast<ATL::CAtlArray<efd::Point3>*>(&aPoints)->Add(*reinterpret_cast<const efd::Point3*>(reinterpret_cast<Vector3*>(&ptHit)));
             }
@@ -1573,7 +1694,8 @@ void CMagic::FUN_1414609e0()
 #else   // MS2_GMS2
     if (pRow != NULL)
     {
-        bFollowHand = !pRow->m_strRay.IsEmpty();
+        if (!pRow->m_strRay.IsEmpty())
+            bFollowHand = 1;
         if (m_n53C != 0 && !pRow->m_str270.IsEmpty())
             bBeam = 1;
     }
@@ -1598,7 +1720,9 @@ void CMagic::FUN_1414609e0()
             efd::Point3 kBack = -kAim;
             efd::Point3 kSide = kBack.UnitCross(efd::Point3::UNIT_Z);
             efd::Point3 kUp = kSide.UnitCross(kBack);
-            reinterpret_cast<efd::Matrix3&>(matRot) = efd::Matrix3(kSide, kBack, kUp);
+            reinterpret_cast<efd::Matrix3&>(matRot).SetCol(0, kSide);
+            reinterpret_cast<efd::Matrix3&>(matRot).SetCol(1, kBack);
+            reinterpret_cast<efd::Matrix3&>(matRot).SetCol(2, kUp);
         } else {
             ((efd::Matrix3*)(struct Unk_NiMatrix3*)(&matRot))->MakeIdentity();
         }
@@ -1706,7 +1830,12 @@ void CMagic::FUN_1414614d0()
     } else {
         reinterpret_cast<efd::Point3&>(ptRight) = reinterpret_cast<const efd::Point3&>(ptAxis).UnitCross(reinterpret_cast<const efd::Point3&>(DAT_143a08cf8));
     }
+#ifndef MS2_GMS2
     efd::Point3 ptUp = reinterpret_cast<const efd::Point3&>(ptRight).UnitCross(reinterpret_cast<const efd::Point3&>(ptAxis));
+#else   // MS2_GMS2
+    efd::Point3 ptUp;
+    ptUp = reinterpret_cast<const efd::Point3&>(ptRight).UnitCross(reinterpret_cast<const efd::Point3&>(ptAxis));
+#endif  // !MS2_GMS2
     reinterpret_cast<efd::Matrix3&>(matRotation).SetCol(0, reinterpret_cast<const efd::Point3&>(ptRight));
     reinterpret_cast<efd::Matrix3&>(matRotation).SetCol(1, reinterpret_cast<const efd::Point3&>(ptAxis));
     reinterpret_cast<efd::Matrix3&>(matRotation).SetCol(2, reinterpret_cast<const efd::Point3&>(ptUp));
@@ -1807,10 +1936,10 @@ void CMagic::FUN_141462490(unsigned nNow)
     Unk_MagicEntity* pOwner = reinterpret_cast<Unk_MagicEntity*>(WorldService::GetInstance()->FUN_141bd1200(m_spSkill->m_nOwnerId));
     efd::SmartPointer<Ridee> kRidee((class Ridee*)FUN_141468360(pOwner));
     if (kRidee != NULL) {
-        if (efd::DynamicCast<MyPC, PCBase>(kRidee->GetRider()) == NULL)
+        if (efd::DynamicCast<MyPC, PCBase /*GMS2 GameObject*/>(kRidee->GetRider()) == NULL)
             return;
     } else {
-        if (efd::DynamicCast<MyPC, PCBase>(reinterpret_cast<PCBase*>(pOwner)) == NULL)
+        if (efd::DynamicCast<MyPC, PCBase /*GMS2 GameObject*/>(reinterpret_cast<PCBase /*GMS2 GameObject*/*>(pOwner)) == NULL)
             return;
     }
     if (reinterpret_cast<SkillTargetRecord*>(m_spSkill.operator->())->FUN_141759090() == 0) {
@@ -1925,15 +2054,25 @@ void CMagic::PlayHitEffects(void* pHits, int nHits)
             }
             for (int i = 0; i < nHits; ++i) {
                 Unk_MagicEntity* pHit = reinterpret_cast<Unk_MagicEntity*>(reinterpret_cast<efd::SmartPointer<Unk_WsC_GameObj>*>(&(*reinterpret_cast<Unk_MagicHitArr*>(pHits))[i])->operator Unk_WsC_GameObj*());
-                if (MyPC* pMy = efd::DynamicCast<MyPC, GameObject>(reinterpret_cast<GameObject*>(pHit)))
+                if (MyPC* pMy = efd::DynamicCast<MyPC, GameObject /*GMS2 PCBase*/>(reinterpret_cast<GameObject /*GMS2 PCBase*/*>(pHit)))
                     continue;
                 Unk_MagicNpc* pNpc = ((class Unk_MagicNpc*)FUN_140a38a00((class Unk_BossObject*)(pHit)));
                 if (pNpc != NULL) {
+#ifndef MS2_GMS2
                     float fRange = reinterpret_cast<Common::Constants::Value<float>*>(&((struct Unk_MagicConstants*)GetClientConstants())->m_hitRange)->Read();
                     TSingleton<CEffectService>::GetInstance()->PlayHitSound(nEffect, reinterpret_cast<CNpc*>(pNpc)->GetNpcData()->m_nHitEffect, nType, reinterpret_cast<const NiPoint3&>(static_cast<const Vector3&>(pNpc->vf18_GetPosition())), fRange);
+#else   // MS2_GMS2
+                    TSingleton<CEffectService>::GetInstance()->PlayHitSound(nEffect, reinterpret_cast<CNpc*>(pNpc)->GetNpcData()->m_nHitEffect, nType, reinterpret_cast<const NiPoint3&>(static_cast<const Vector3&>(pNpc->vf18_GetPosition())),
+                        reinterpret_cast<Common::Constants::Value<float>*>(&((struct Unk_MagicConstants*)GetClientConstants())->m_hitRange)->Read());
+#endif  // !MS2_GMS2
                 } else {
+#ifndef MS2_GMS2
                     float fRange = reinterpret_cast<Common::Constants::Value<float>*>(&((struct Unk_MagicConstants*)GetClientConstants())->m_hitRange)->Read();
                     TSingleton<CEffectService>::GetInstance()->PlayHitSound(nEffect, 1, nType, reinterpret_cast<const NiPoint3&>(static_cast<const Vector3&>(pHit->vf18_GetPosition())), fRange);
+#else   // MS2_GMS2
+                    TSingleton<CEffectService>::GetInstance()->PlayHitSound(nEffect, 1, nType, reinterpret_cast<const NiPoint3&>(static_cast<const Vector3&>(pHit->vf18_GetPosition())),
+                        reinterpret_cast<Common::Constants::Value<float>*>(&((struct Unk_MagicConstants*)GetClientConstants())->m_hitRange)->Read());
+#endif  // !MS2_GMS2
                 }
             }
         }
@@ -1963,8 +2102,13 @@ void CMagic::FUN_141464d00(unsigned nNow, const Unk_MagicSkillRow* pRow)
 {
     if (!FUN_141464410())
         return;
+#ifndef MS2_GMS2
     int nEnd = reinterpret_cast<SkillTargetRecord*>(m_spSkill.operator->())->GetStartTick() + (int)FUN_14028d260(m_data.m_fDelayTime);
     unsigned nDue = nEnd - reinterpret_cast<Unk_MagicTime*>(TSingleton<CMainSystem>::GetInstance())->FUN_1414734a0();
+#else   // MS2_GMS2
+    unsigned nDue = reinterpret_cast<SkillTargetRecord*>(m_spSkill.operator->())->GetStartTick() - reinterpret_cast<Unk_MagicTime*>(TSingleton<CMainSystem>::GetInstance())->FUN_1414734a0()
+        + (int)FUN_14028d260(m_data.m_fDelayTime);
+#endif  // !MS2_GMS2
     if (nNow < nDue)
         return;
     m_n1CC = 1;
@@ -2056,7 +2200,7 @@ void CMagic::FUN_141464d00(unsigned nNow, const Unk_MagicSkillRow* pRow)
     efd::SmartPointer<Ridee> kRidee((class Ridee*)FUN_141468360(pOwner));
     if (kRidee != NULL)
         pReporter = ((struct Unk_MagicEntity*)kRidee->GetRider());
-    void* pPC = efd::DynamicCast<MyPC, PCBase>(reinterpret_cast<PCBase*>(pReporter));
+    void* pPC = efd::DynamicCast<MyPC, PCBase /*GMS2 GameObject*/>(reinterpret_cast<PCBase /*GMS2 GameObject*/*>(pReporter));
     if (pPC != NULL)
         ((class MyPC*)(void*)(pPC))->FUN_14152e0c0();
     COutPacket packet(static_cast<int>(SendOp::Skill), 0);
@@ -2084,8 +2228,23 @@ void CMagic::FUN_141464d00(unsigned nNow, const Unk_MagicSkillRow* pRow)
 }
 
 // ---- callees of the box piercing pick (unit-local; names invented) ----
+#ifndef MS2_GMS2
 float FUN_141198810();                                              // random in [0, 1]
 template <> PC* efd::DynamicCast<PC, Unk_WsC_GameObj>(efd::SmartPointer<Unk_WsC_GameObj>& spSource);   // the hit entity (null when gone)
+#else   // MS2_GMS2
+__forceinline float FUN_141198810()      // random in [0, 1]
+{
+    return (float)rand() / 32767.0f;
+}
+template <> __forceinline PC* efd::DynamicCast<PC, Unk_WsC_GameObj>(efd::SmartPointer<Unk_WsC_GameObj>& spSource)   // the hit entity (null when gone)
+{
+    void* pCast = 0;
+    efd::IBase* pSource = reinterpret_cast<efd::IBase*>(spSource.operator Unk_WsC_GameObj*());
+    if (pSource != 0 && pSource->TypeCast(0x6200003, &pCast))
+        return reinterpret_cast<PC*>(pCast);
+    return 0;
+}
+#endif  // !MS2_GMS2
 
 // @0x141465b30
 void CMagic::FUN_141465b30(unsigned nNow, const Unk_MagicSkillRow* pRow)
@@ -2200,11 +2359,18 @@ void CMagic::FUN_141465b30(unsigned nNow, const Unk_MagicSkillRow* pRow)
     }
     if (!FUN_141464490() && m_n528 == 2) {
         m_n1CC = 1;
+#ifndef MS2_GMS2
         efd::Point3 ptSide = -reinterpret_cast<const efd::Point3&>(m_ptDirection);
         float fAngle = FUN_14109ace0() * (FUN_141198810() * 1.5707964f * 0.5f + 0.7853982f);
         Unk_NiMatrix3 matRot;
         reinterpret_cast<efd::Matrix3&>(matRot).MakeZRotation(fAngle);
         ptSide = static_cast<const efd::Point3&>(reinterpret_cast<const efd::Matrix3&>(matRot) * ptSide);
+#else   // MS2_GMS2
+        efd::Point3 ptSide = -m_ptDirection;
+        efd::Matrix3 matRot;
+        matRot.MakeZRotation(FUN_14109ace0() * (FUN_141198810() * 1.5707964f * 0.5f + 0.7853982f));
+        ptSide = matRot * ptSide;
+#endif  // !MS2_GMS2
         ptSide.Unitize();
         m_data.m_fVelocity = m_data.m_fVelocity * 1.2f;
         m_ptTarget = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(m_ptCurrent) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<Vector3&>(ptSide))) * m_data.m_fVelocity * m_fRemainTime));
@@ -2391,6 +2557,7 @@ MS2_REPLACE_METHOD(0x141464b40, CMagic, FUN_141464b40, 435, 0xE5AFB908);
 // @0x141467f60
 void FUN_141467f60(Vector3 ptPos, Vector3 ptDirection, NiTransform* pOut)
 {
+#ifndef MS2_GMS2
     Unk_NiMatrix3 matRotation;
     ((efd::Matrix3*)(struct Unk_NiMatrix3*)(&matRotation))->MakeIdentity();
     if (reinterpret_cast<const efd::Point3&>(ptDirection) != reinterpret_cast<const efd::Point3&>(DAT_143b01a60)) {
@@ -2422,6 +2589,38 @@ void FUN_141467f60(Vector3 ptPos, Vector3 ptDirection, NiTransform* pOut)
     pOut->m_fScale = 1.0f;
     reinterpret_cast<Unk_NiMatrix3&>(pOut->m_Rotate) = matRotation;
     *reinterpret_cast<NiPoint3*>(&pOut->m_Translate) = static_cast<NiPoint3&&>(*const_cast<NiPoint3*>(reinterpret_cast<const NiPoint3*>(&static_cast<const Unk_NiPoint3&>(ptPos))));
+#else   // MS2_GMS2
+    efd::Matrix3 matRotation;
+    matRotation.MakeIdentity();
+    if (ptDirection != DAT_143b01a60) {
+        efd::Point3 ptAxis = ptDirection;
+        efd::Point3 ptRight = DAT_143b01a60;
+        if (ptAxis == DAT_143a08cf8) {
+            ptRight = DAT_143a08cd8;
+        } else if (ptAxis == -DAT_143a08cf8) {
+            ptRight = -DAT_143a08cd8;
+        } else {
+            ptRight = ptAxis.UnitCross(DAT_143a08cf8);
+        }
+        efd::Point3 ptUp = ptRight.UnitCross(ptAxis);
+        matRotation.SetCol(0, ptRight);
+        matRotation.SetCol(1, ptAxis);
+        matRotation.SetCol(2, ptUp);
+        float fAngleX, fAngleY, fAngleZ;
+        matRotation.ToEulerAnglesXYZ(fAngleX, fAngleY, fAngleZ);
+        if (0.0f < fAngleZ) {
+            efd::Matrix3 matFlip;
+            matFlip.MakeIdentity();
+            matFlip.SetEntry(0, 0, -1.0f);
+            matRotation.MakeIdentity();
+            matRotation.MakeZRotation(6.2831855f - fAngleZ);
+            matRotation = matFlip * matRotation;
+        }
+    }
+    pOut->m_fScale = 1.0f;
+    pOut->m_Rotate = matRotation;
+    pOut->m_Translate = ptPos;
+#endif  // !MS2_GMS2
 }
 
 // @0x141461a80
@@ -2606,7 +2805,11 @@ int CMagic::GetTotalDuration()
     if (m_spCaster.get() != NULL) {
         pModel = ((CMagicService*)FUN_1410a7630())->FindModel(m_spCaster->m_nTagId, m_spCaster->m_nTagSub).get();
         if (pModel != NULL)
+#ifndef MS2_GMS2
             nExtra = pModel->GetTotalDuration();
+#else   // MS2_GMS2
+            nExtra = pModel->m_spMagic->GetTotalDuration();
+#endif  // !MS2_GMS2
     }
 #ifndef MS2_GMS2
     nFlight = (int)FUN_14028d260(m_fTotalTime);
@@ -2733,7 +2936,19 @@ MS2_REPLACE_METHOD(0x141467AE0, CMagicModel, IsFinished, 59, 0xDE7175D1);
 // @0x141467b30
 int CMagicModel::GetTotalDuration()
 {
+#ifndef MS2_GMS2
     return m_spMagic->GetTotalDuration();
+#else   // MS2_GMS2
+    CMagic* pMagic = m_spMagic.get();
+    int nExtra = 0;
+    CMagicModel* pModel;
+    if (pMagic->m_spCaster.get() != NULL) {
+        pModel = ((CMagicService*)FUN_1410a7630())->FindModel(pMagic->m_spCaster->m_nTagId, pMagic->m_spCaster->m_nTagSub).get();
+        if (pModel != NULL)
+            nExtra = pModel->GetTotalDuration();
+    }
+    return (int)FUN_14028d260(pMagic->m_fTotalTime) + (int)FUN_14028d260(pMagic->GetSpawnTime()) + pMagic->m_data.m_nMoveEndHoldDuration + nExtra;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x141467B30, CMagicModel, GetTotalDuration, 39, 0xBC2D2B81);
 

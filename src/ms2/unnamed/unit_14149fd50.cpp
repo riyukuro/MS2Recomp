@@ -678,7 +678,11 @@ void DestroyExpTable()
 {
     if (TSingleton<CExpTable>::s_instance != 0)
     {
+#ifndef MS2_GMS2
         delete (Unk_VirtualDtor*)GetExpTable();
+#else   // MS2_GMS2
+        delete (Unk_VirtualDtor*)TSingleton<CExpTable>::GetInstance();
+#endif  // !MS2_GMS2
         TSingleton<CExpTable>::s_instance = 0;
     }
 }

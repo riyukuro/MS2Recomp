@@ -95,8 +95,12 @@ void MMLParser::Parse()
                 spToken->m_nType = 0;
                 int nPitch = ToMidiNote(nNote);
                 spToken->m_nPitch = nPitch;
+#ifndef MS2_GMS2
                 int nVolume = ToMidiVolume(m_nVolume);
                 spToken->m_nValue = nVolume;
+#else   // MS2_GMS2
+                spToken->m_nValue = ToMidiVolume(m_nVolume);
+#endif  // !MS2_GMS2
             }
             else if (nClass == 4)
             {
@@ -111,8 +115,12 @@ void MMLParser::Parse()
                 {
                     if (spPrev->m_nValue == spToken->m_nValue)
                     {
+#ifndef MS2_GMS2
                         double* pdTime = &spPrev->m_dTime;
                         *pdTime = *pdTime + spToken->m_dTime;
+#else   // MS2_GMS2
+                        spPrev->m_dTime += spToken->m_dTime;
+#endif  // !MS2_GMS2
                         bTie = false;
                         continue;
                     }
@@ -132,12 +140,20 @@ void MMLParser::Parse()
             if (nPitch < 0xc || 0x77 < nPitch)
                 continue;
             MS2Ptr<MMLToken> spToken(new MMLToken());
+#ifndef MS2_GMS2
             double dTime = NoteLengthToMs(m_nLength, m_bDotted);
             spToken->m_dTime = dTime;
+#else   // MS2_GMS2
+            spToken->m_dTime = NoteLengthToMs(m_nLength, m_bDotted);
+#endif  // !MS2_GMS2
             spToken->m_nType = 0;
             spToken->m_nPitch = nPitch;
+#ifndef MS2_GMS2
             int nVolume = ToMidiVolume(m_nVolume);
             spToken->m_nValue = nVolume;
+#else   // MS2_GMS2
+            spToken->m_nValue = ToMidiVolume(m_nVolume);
+#endif  // !MS2_GMS2
             if (bTie && !m_tokens.empty())
             {
                 MS2Ptr<MMLToken> spPrev = *m_tokens.rbegin();
@@ -145,8 +161,12 @@ void MMLParser::Parse()
                 {
                     if (spPrev->m_nValue == spToken->m_nValue)
                     {
+#ifndef MS2_GMS2
                         double* pdTime = &spPrev->m_dTime;
                         *pdTime = *pdTime + spToken->m_dTime;
+#else   // MS2_GMS2
+                        spPrev->m_dTime += spToken->m_dTime;
+#endif  // !MS2_GMS2
                         bTie = false;
                         continue;
                     }
@@ -284,6 +304,7 @@ void MMLParser::Parse()
                     m_tokens.push_back(spToken);
                 }
             }
+#ifndef MS2_GMS2
             else if (nClass == 0xd)
             {
                 nPos = nPos + 1;
@@ -330,6 +351,9 @@ void MMLParser::Parse()
                 spToken->m_nValue = nSecond;
                 m_tokens.push_back(spToken);
             }
+#else   // MS2_GMS2
+            // The two commands with two numbers (Y and I) are not read: the letter is skipped like an unknown character.
+#endif  // !MS2_GMS2
             else
             {
                 nPos = nPos + 1;

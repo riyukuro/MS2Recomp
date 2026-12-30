@@ -1206,4 +1206,17 @@ void SkillMotionData::Load(TiXmlElement* pElem)
     XmlGetAttr((class TiXmlElement*)(pElem), "aniSkipTime", reinterpret_cast<float&>(m_fAniSkipTime));
 }
 
+#else   // MS2_GMS2
+// Header statics (header_statics_a.h); the rest of the unit is in skillleveldata_gms2.cpp.
+static CString s_sortNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
+static CString s_strSkill = "skill";
+static CString s_strStun = "stun";
+static Unk_1402a9d70 s_condition(17, 0.75f, 0.25f, 2.25f, 10);
 #endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2

@@ -202,8 +202,16 @@ int CItemEnchantTransformTable::CanTransform(MS2Ptr<CItem> spItem)
 {
     if (spItem == 0)
         return 0;
+#ifndef MS2_GMS2
     CEnchantTransformDataPtr spData = GetInstance()->Find(spItem->GetItemId(), (EnchantTransformRank)spItem->GetRarity(),
         spItem->GetRequiredLevel(), spItem->GetEnchantLevel(), reinterpret_cast<CItemData*>(spItem->GetData())->GetEquipSubtype());
+#else   // MS2_GMS2
+    CItem* pItem = spItem.get();
+    CItemEnchantTransformTable* pTable = GetInstance();
+    CItemData* pData = reinterpret_cast<CItemData*>(pItem->GetData());
+    CEnchantTransformDataPtr spData = pTable->Find(pItem->GetItemId(), (EnchantTransformRank)pItem->GetRarity(),
+        pItem->GetRequiredLevel(), pItem->GetEnchantLevel(), pData->model.category);
+#endif  // !MS2_GMS2
     if (spData == 0)
         return 0;
     if (spItem->GetLockState() == 0)
@@ -246,8 +254,15 @@ CEnchantTransformDataPtr CItemEnchantTransformTable::FindByItem(MS2Ptr<CItem> sp
 {
     if (spItem == 0)
         return CEnchantTransformDataPtr(0);
+#ifndef MS2_GMS2
     return Find(spItem->GetItemId(), (EnchantTransformRank)spItem->GetRarity(), spItem->GetRequiredLevel(),
                          spItem->GetEnchantLevel(), reinterpret_cast<CItemData*>(spItem->GetData())->GetEquipSubtype());
+#else   // MS2_GMS2
+    CItem* pItem = spItem.get();
+    CItemData* pData = reinterpret_cast<CItemData*>(pItem->GetData());
+    return Find(pItem->GetItemId(), (EnchantTransformRank)pItem->GetRarity(), pItem->GetRequiredLevel(),
+                         pItem->GetEnchantLevel(), pData->model.category);
+#endif  // !MS2_GMS2
 }
 
 // @0x140592620

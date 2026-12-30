@@ -171,6 +171,22 @@ MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, 
 class Unk_SmPlayer : public PC { };                        // the job of the player
 class UICashAttendDialog { public: template <class T> MS2Ptr<T> FUN_140bc6d10(const CString& strName, MS2Ptr<T>& out); };   // bind a child
 class UIItemTreasureMapDialog { public: MS2Ptr<ASMovieClip> FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out); };   // bind a child
+
+#ifdef MS2_GMS2
+// Both are expanded at the uses of this unit.
+template <> __forceinline MS2Ptr<ASMovieClip>& MS2Ptr<ASMovieClip>::operator=(const MS2Ptr<ASMovieClip>& other)
+{
+    other.AddRef();
+    Release();
+    m_p = other.m_p;
+    return *this;
+}
+__forceinline MS2Ptr<ASMovieClip> UIItemTreasureMapDialog::FUN_140c57ce0(const CString& strName, MS2Ptr<ASMovieClip>& out)
+{
+    out = reinterpret_cast<UISwfEntity*>(this)->GetChild<ASMovieClip>(strName);
+    return out;
+}
+#endif  // MS2_GMS2
 class Unk_SmPlayers { public: Unk_SmPlayer* GetLocalPlayer(); };
 
 #ifdef MS2_GMS2
@@ -386,8 +402,12 @@ void UISystemMailNotifyDialog::ShowMail(int nMailId)
     {
         FUN_1412a5eb0(&rewards[0]);
         MS2Ptr<ASMDragTarget> spSlot;
+#ifndef MS2_GMS2
         ASMDragTarget* pSlotClip = static_cast<Unk_SmNode*>(static_cast<ASDisplayObjectContainer*>(m_event.operator->()))->GetChild<ASMDragTarget>("m_slot", spSlot).get();
         if (pSlotClip != 0)
+#else   // MS2_GMS2
+        if (static_cast<Unk_SmNode*>(static_cast<ASDisplayObjectContainer*>(m_event.operator->()))->GetChild<ASMDragTarget>("m_slot", spSlot) != 0)
+#endif  // !MS2_GMS2
             spSlot->SetBinding(m_strSlot);
         SetNestedChildText((&*m_event)->FUN_1422bb890(), "content", "m_title", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, rewards[0].m_nItemId));
         CStringW strAttach;

@@ -14,7 +14,11 @@
 998@56s "Nex" "A"
 995,996c
     // MS2: set instead of list.
+#if defined(EE_CONFIG_SHIPPING)
+    for (unsigned int ui = 0; ui < m_kUnaffectedReceiverList.GetSize(); ui++)
+#else
     for (unsigned int ui = 0; ui < uiUnaffectedCount; ui++)
+#endif
 .
 955@54s "" " // MS2: set"
 955@41s "Tail" ""

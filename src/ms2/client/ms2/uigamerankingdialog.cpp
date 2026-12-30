@@ -138,7 +138,16 @@ __forceinline Unk_RankCatPtr UIGameRankingDialog::FindCategoryHere(int nCategory
 MS2_GMS2_FIND_UI(Unk_PopupMenu*, FindPopupMenu, UIPopUpMenu, int)
 #endif  // MS2_GMS2
 
+#ifndef MS2_GMS2
 template <> MS2Ptr<ASButtonBar> UISwfEntity::GetChild<ASButtonBar>(const CString& strName);   // 0x140c02870, owned by uiinventorydialog
+#else   // MS2_GMS2
+template <> inline MS2Ptr<ASButtonBar> UISwfEntity::GetChild<ASButtonBar>(const CString& strName)
+{
+    if (m_30 == 0)
+        return 0;
+    return m_30->FUN_140acce30<ASButtonBar>(strName);
+}
+#endif  // !MS2_GMS2
 
 template <> MS2Ptr<ASScrollingList> UISwfEntity::GetChild<ASScrollingList>(const CString& strName);   // 0x140c02900, owned by uiinventorydialog
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
@@ -1453,7 +1462,13 @@ void UIGameRankingDialog::FUN_140e355d0(Scaleform::GFx::Value* pRet, int nRow, i
     }
 
 #ifdef MS2_GMS2
-    if (nType != 0xd)   // a survival row has no party
+    switch (nType)
+    {
+    case 0xd:   // a survival row has no party
+        strText += FUN_14028dfa0(CStringW(L"s_gameranking_survivalinfo_recent_playtime"), m_rows[nRow].operator->()->m_60);
+        strText += FUN_14028dfa0(CStringW(L"s_gameranking_survivalinfo_win_count"), m_rows[nRow].operator->()->m_18);
+        break;
+    default:
 #endif  // MS2_GMS2
     for (int i = 0; i < 10; i++)
     {
@@ -1466,10 +1481,7 @@ void UIGameRankingDialog::FUN_140e355d0(Scaleform::GFx::Value* pRet, int nRow, i
     }
 
 #ifdef MS2_GMS2
-    else
-    {
-        strText += FUN_14028dfa0(CStringW(L"s_gameranking_survivalinfo_recent_playtime"), m_rows[nRow].operator->()->m_60);
-        strText += FUN_14028dfa0(CStringW(L"s_gameranking_survivalinfo_win_count"), m_rows[nRow].operator->()->m_18);
+        break;
     }
 #endif  // MS2_GMS2
     tooltip.SetText(strText);

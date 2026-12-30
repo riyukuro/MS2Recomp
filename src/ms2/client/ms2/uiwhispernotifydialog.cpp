@@ -331,7 +331,7 @@ void UIWhisperNotifyDialog::AddSystemWhisper(const Unk_WhisperInfo* pInfo, int n
     if (nMode == 1)
         strText += strExtra;
     static_cast<Unk_WhisperScript*>(m_30.operator->())->FUN_141b52b40("addSystemWhisper", Unk_SocketFormat<unsigned int>("{0}", reinterpret_cast<const unsigned int&>(pInfo->m_nId)),
-                                                                      sender->m_strPortrait, CStringW(strText));
+                                                                      sender->m_strPortrait /*GMS2 m_basic.m_strPortrait*/, CStringW(strText));
     m_systemTimes.SetAt(pInfo->m_nId, GetTickCountMs2());
     // CMsTime, not CTime: the exe formats the hour/minute in the server time zone (ctor 0x1406c47a0,
     // GetMinute 0x1406c4f80, GetHour 0x1406c4f10).

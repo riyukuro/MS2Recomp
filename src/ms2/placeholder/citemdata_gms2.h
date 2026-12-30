@@ -11,6 +11,9 @@
 #include <map>
 #include "ms2/placeholder/itemcustom.h"
 #include "ms2/commonfiles/dungeonmatch.h"   // ItemDummyInfo
+
+enum eItemRank;
+
 class EquipItem : public CPtred     // a further look of the item, from a level on
 {
 public:
@@ -150,6 +153,12 @@ struct ItemInstallData              // <install ...>
 };
 MS2_GMS2_CHECK_SIZE(ItemInstallData, 0x70);
 
+// Function tags of an item ("functionTags" of the property node).
+enum ItemFunctionTag {
+    ITEM_FUNCTION_TAG_NONE = 0,
+    ITEM_FUNCTION_TAG_PIECE = 1,    // L"piece"
+};
+
 struct ItemProperty                 // <property ...>
 {
     ItemProperty();                 // 0x1403516a0
@@ -187,8 +196,8 @@ struct ItemProperty                 // <property ...>
     CString blackMarketCategory;    // +0x88
     int iconCode;                   // +0x90
     int representOption;            // +0x94 (default -1; 0x23 when the attribute is not known)
-    ATL::CAtlMap<unsigned, __int64> sellPrice;          // +0x98 by grade
-    ATL::CAtlMap<unsigned, __int64> sellPriceCustom;    // +0xe0 by grade
+    ATL::CAtlMap<eItemRank, __int64> sellPrice;         // +0x98 by grade
+    ATL::CAtlMap<eItemRank, __int64> sellPriceCustom;   // +0xe0 by grade
     int reference;                  // +0x128
     unsigned gearScore;             // +0x12c
     ATL::CAtlArray<int> array130;   // +0x130
@@ -206,7 +215,7 @@ struct ItemProperty                 // <property ...>
     ATL::CAtlArray<int> array1a0;   // +0x1a0
     int moveDisable;                // +0x1c0
     bool disableDrop;               // +0x1c4
-    std::set<int> functionTags;     // +0x1c8
+    std::set<ItemFunctionTag> functionTags;     // +0x1c8
 };
 MS2_GMS2_CHECK_SIZE(ItemProperty, 0x1d8);
 MS2_GMS2_CHECK_OFFSET(ItemProperty, type, 0x70);
@@ -356,6 +365,9 @@ MS2_GMS2_CHECK_OFFSET(ModelPart, entries, 0x140);
 struct ModelDecal                   // <decal> of a slot (the KMS CharacterDecalData)
 {
     ModelDecal();                   // 0x14034e060
+#ifdef MS2_GMS2_MODELGROUP_EXPANDED
+    __forceinline ~ModelDecal() {}
+#endif
     int Read(TiXmlElement* pElem);  // 0x14034e0c0
     CString name0;                  // +0x00
     CString name8;                  // +0x08
@@ -366,6 +378,9 @@ MS2_GMS2_CHECK_SIZE(ModelDecal, 0x30);
 struct ModelGroup                   // <slot> element, 0x80 bytes
 {
     ModelGroup();                   // 0x14034e4b0
+#ifdef MS2_GMS2_MODELGROUP_EXPANDED
+    __forceinline ~ModelGroup() {}  // the unit expands the destructors of a group and its decal
+#endif
     void Load(TiXmlElement* pElem); // 0x14034e560
     const ModelFloatList* GetFloatList(int nIndex) const;   // 0x14034e800
     const ModelPart* GetPart(int nIndex) const { return &parts[nIndex]; }
@@ -497,7 +512,7 @@ struct ItemFunction                 // <function name parameter ...>
     bool HasName() { return !name.IsEmpty(); }
     bool HasXmlValues();
     int GetBoxId();                 // the KMS form
-    bool GetBoxIds(std::vector<int>& ids);  // 0x140353940
+    bool GetBoxIds(std::vector<unsigned>& ids);  // 0x140353940
     CStringW name;                  // +0x00
     ItemFunctionArgs parameter;     // +0x08
     CXmlData xml;                   // +0x78
@@ -697,6 +712,7 @@ public:
     int CanRegisterMeratMarket();    // 0x14053db80
     int GetSkillId();    // 0x14053dc20
     unsigned short GetSkillLevel();    // 0x14053dc40
+    unsigned short GetSkillLevel(int nRank);    // GMS2 only: the row has one level for all ranks
     int GetPetId();    // 0x14053dc60
     int FUN_14053dc90();    // 0x14053dc90
     int GetBankId();    // 0x14053dce0

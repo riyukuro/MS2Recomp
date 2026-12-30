@@ -196,11 +196,22 @@ public:
     void SetCallback(Delegate<bool(int, const CMsgBoxData&)> cb);
     void FUN_141a024a0(int n);
     __int64 FUN_141a02f10(int nIndex, __int64 nDefault) const;
+#ifndef MS2_GMS2
 private:
-    unsigned char m_pad[0x2a0 /*GMS2 0x278*/ - sizeof(CPtred)];
+    unsigned char m_pad[0x2a0 - sizeof(CPtred)];
 };
 template <> void CMsgBoxData::Append<int>(int);
 template <> void CMsgBoxData::Append<__int64>(__int64);
+#else   // MS2_GMS2
+private:
+    unsigned char m_pad_10[0x228 - sizeof(CPtred)];
+    ATL::CAtlArray<CStringW> m_args;
+    unsigned char m_pad_end[0x278 - 0x228 - sizeof(ATL::CAtlArray<CStringW>)];
+};
+CStringW FUN_140719a80(__int64 n);
+template <> inline void CMsgBoxData::Append<int>(int n) { m_args.Add(FUN_140719630(n)); }
+template <> inline void CMsgBoxData::Append<__int64>(__int64 n) { m_args.Add(FUN_140719a80(n)); }
+#endif  // !MS2_GMS2
 typedef Delegate<bool(int, const CMsgBoxData&)> Unk_UcMsgCallback;
 typedef MS2Ptr<CMsgBoxData> Unk_UcMsgBoxPtr;
 Unk_UcMsgBoxPtr CreateMessageBox(int nType, CStringW text, void* p, CStringW tag);
@@ -313,6 +324,14 @@ private:
 MS2_CHECK_SIZE(CUserReportData, 0x118);
 MS2_CHECK_OFFSET(CUserReportData, m_68, 0x68);
 MS2_CHECK_OFFSET(CUserReportData, m_74, 0x74);
+
+#ifdef MS2_GMS2
+// The setters stand inline in the global client.
+inline void CUserReportData::SetField28(int nKind) { *(int*)&m_pad_28 = nKind; }
+inline void CUserReportData::SetTitle(CStringW strReporterName) { *(CStringW*)&m_pad_30 = strReporterName; }
+inline void CUserReportData::SetFielda0(__int64 nTargetId) { *(__int64*)&m_pad_a0 = nTargetId; }
+inline void CUserReportData::SetFieldb8(CStringW strTargetName) { *(CStringW*)&m_pad_b8 = strTargetName; }
+#endif  // MS2_GMS2
 
 // @0x1418fcee0
 // Report the owner of the plot the player stands on (type 4, kind 2).
@@ -631,7 +650,7 @@ MS2_REPLACE(0x1418fd740, FUN_1418fd740, 1739, 0xCB108862);
 // @0x1418fde20
 // Open the confirmation box (string 0x879 with a1) with two ids and a number and call back with nCallback.
 void FUN_1418fde20(__int64 nId0, __int64 nId1, int nValue, const CStringW& strArg, Unk_UcMsgCallback cb)
-{
+{ /*GMS2 {*/
     Unk_UcMsgBoxPtr spBox = CreateMessageBox(1, FormatStringId<CStringW>(0x879, strArg), 0, CStringW(L""));
     if (spBox.get() != 0)
     {
@@ -640,7 +659,7 @@ void FUN_1418fde20(__int64 nId0, __int64 nId1, int nValue, const CStringW& strAr
         spBox->Append<int>(nValue);
         spBox->SetCallback(cb);
         FUN_140d73c60(spBox);
-    }
+    } /*GMS2 }*/
 }
 
 // ---- client options, the UI manager and the wallet ----
@@ -1521,7 +1540,9 @@ bool FUN_141900750(ASObj* pObj)
     {
         int nChannel = GetCurrentChannel() > 1 ? GetCurrentChannel() : 1;
         bool bShowChannel = false;
+#ifndef MS2_GMS2
         bShowChannel = true;
+#endif  // !MS2_GMS2
         CStringW strName;
         CStringW strIcon;
         CServerListTable::InfoPtr ref = TSingleton<CServerListTable>::GetInstance()->GetServer(((class UIServerListDialog*)(class Unk_UcServerDlg*)(pServerDlg))->GetServerId());
@@ -1530,10 +1551,8 @@ bool FUN_141900750(ASObj* pObj)
             strName = reinterpret_cast<Unk_UcServerRec*>(ref.operator->())->m_strName;
             strIcon = reinterpret_cast<Unk_UcServerRec*>(ref.operator->())->m_strIcon;
         }
-#ifndef MS2_GMS2
         if (bShowChannel)
             strName.Append(StringFormat<int>(L" <font size='15'>| CH.{0}</font>", nChannel));
-#endif  // !MS2_GMS2
         pObj->SetWStringMember("name", strName);
         pObj->SetWStringMember("iconPath", strIcon);
     }
@@ -1583,7 +1602,7 @@ int UICommon::CMyPCKeyInputController::FUN_141900ed0(int nRelease, int* pCount, 
 }
 
 // @0x141901170
-int UICommon::CMyPCKeyInputController::FUN_141901170(int nRelease, int nLayer, std::set<int>* pSet)
+int UICommon::CMyPCKeyInputController::FUN_141901170(int nRelease, int /*GMS2 Unk_InputBlockLayer*/ nLayer, std::set<int /*GMS2 Unk_InputBlockLayer*/>* pSet)
 {
     if (nRelease != 0)
     {
@@ -1607,7 +1626,7 @@ int UICommon::CMyPCKeyInputController::FUN_141901170(int nRelease, int nLayer, s
 // @0x141900f70
 void UICommon::CMyPCKeyInputController::FUN_141900f70(int nRelease, int nLayer)
 {
-    if (FUN_141901170(nRelease, nLayer, &m_skill) == 0)
+    if (FUN_141901170(nRelease, nLayer /*GMS2 static_cast<Unk_InputBlockLayer>(nLayer)*/, &m_skill) == 0)
         return;
     int nBlock = FUN_141900ed0(nRelease, &m_nSkill, 1);
     reinterpret_cast<Unk_UcUiMgr*>(TSingleton<CUIService>::GetInstance())->FUN_141adbdc0(nBlock);
@@ -1616,7 +1635,7 @@ void UICommon::CMyPCKeyInputController::FUN_141900f70(int nRelease, int nLayer)
 // @0x141900ff0
 void UICommon::CMyPCKeyInputController::FUN_141900ff0(int nRelease, int nLayer)
 {
-    if (FUN_141901170(nRelease, nLayer, &m_attack) == 0)
+    if (FUN_141901170(nRelease, nLayer /*GMS2 static_cast<Unk_InputBlockLayer>(nLayer)*/, &m_attack) == 0)
         return;
     int nBlock = FUN_141900ed0(nRelease, &m_nAttack, 1);
     GetKeyTable()->SetMode(nBlock);
@@ -1625,7 +1644,7 @@ void UICommon::CMyPCKeyInputController::FUN_141900ff0(int nRelease, int nLayer)
 // @0x141901070
 void UICommon::CMyPCKeyInputController::FUN_141901070(int nRelease, int nLayer)
 {
-    if (FUN_141901170(nRelease, nLayer, &m_move) == 0)
+    if (FUN_141901170(nRelease, nLayer /*GMS2 static_cast<Unk_InputBlockLayer>(nLayer)*/, &m_move) == 0)
         return;
     PCBase* pPC = static_cast<PCBase*>(WorldService::GetInstance()->GetLocalPlayer());
     int nBlock = FUN_141900ed0(nRelease, &m_nMove, 1);
@@ -2007,7 +2026,19 @@ bool IsBlueprintShopAvailable(bool bMessage)
 MS2_REPLACE(0x1419025f0, IsBlueprintShopAvailable, 91, 0xD61ABD29);
 
 // The pet / enchant part of an item (FUN_1405278a0: the record at +0xf8).
+#ifndef MS2_GMS2
 class CItemStatus { public: CItemEnchantInfo* GetEnchant(); };   // C3: member view (itemsocketsystemutil.cpp), m_spEnchant.get()
+#else   // MS2_GMS2
+class CItemStatus   // member view
+{
+public:
+    CItemEnchantInfo* GetEnchant() { return m_pEnchant; }
+
+private:
+    char m_pad[0x30];
+    CItemEnchantInfo* m_pEnchant;   // +0x30
+};
+#endif  // !MS2_GMS2
 class Unk_UcItemExtra : public CPtred
 {
 public:

@@ -149,6 +149,12 @@ public:
 // ---- UGCCube ----
 
 #ifdef MS2_GMS2
+// The image calls the forwarding copy of the splitter here.
+template <> __declspec(noinline) inline void XmlSplit<ATL::CAtlArray<unsigned int> >(const CString& str, ATL::CAtlArray<unsigned int>& arr, const char* pszDelim)
+{
+    XmlSplitImpl(str, arr, pszDelim);
+}
+
 // @gms 0x140766bc0 ?HasCommonCategory@@YA_NAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@0@Z
 // Two lists of string ids name a common category: a name of the first holds a name of the second.
 bool HasCommonCategory(const CStringW& strFilter, const CStringW& strTag)
@@ -165,8 +171,15 @@ bool HasCommonCategory(const CStringW& strFilter, const CStringW& strTag)
         {
             CStringW strA = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x32, filters[i]);
             CStringW strB = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x32, tags[j]);
+#ifndef MS2_GMS2
             if (!strA.IsEmpty() && !strB.IsEmpty() && strB.Find(strA) != -1)
                 return true;
+#else   // MS2_GMS2
+            if (strA.IsEmpty() || strB.IsEmpty())
+                continue;
+            if (strB.Find(strA) != -1)
+                return true;
+#endif  // !MS2_GMS2
         }
     }
     return false;
@@ -287,11 +300,15 @@ CStringW UGCCube::GetIconPath()                                                 
         {
             MS2Ptr<CNpcData> spData = FindNpcData(spNpc.operator->()->npcId);
             if (spData.get())
-                return FUN_14016a730(spData->m_strPortrait, 0);
+                return FUN_14016a730(spData->m_strPortrait /*GMS2 m_basic.m_strPortrait*/, 0);
         }
     }
     if (itemData.get() != 0)
+#ifndef MS2_GMS2
         return FUN_14016a730(itemData->GetIconPath(), 0);
+#else   // MS2_GMS2
+        return FUN_14016a730(itemData->property.slotIcon, 0);
+#endif  // !MS2_GMS2
     return L"";
 }
 
@@ -715,8 +732,8 @@ unsigned UGCCubePalette::FUN_140df1a40(CubeArray& out, Unk_CubePaletteFilter& fi
                     continue;
             }
 #else   // MS2_GMS2
-            const ItemMap::CPair* pItem = mapItems.Lookup(spCube->GetItemId());
-            if (pItem != 0 && !pItem->m_value)
+            bool bShown = false;
+            if (mapItems.Lookup(spCube->GetItemId(), bShown) && !bShown)
                 continue;
 #endif  // !MS2_GMS2
         }
@@ -850,15 +867,15 @@ void UGCCubePalette::FUN_140df2250()                                            
 // @gms 0x140765520 ?FUN_140df2250@UGCCubePalette@@AEAAXXZ
 void UGCCubePalette::FUN_140df2250()
 {
+    wchar_t szName[256] = { 0 };
     wchar_t szDrive[3] = { 0 };
     wchar_t szDir[260] = { 0 };
-    wchar_t szName[256] = { 0 };
     ATL::CAtlArray<CString> files;
     FindFiles(".xml", "./Data/Xml/item/", files, "", false);
     mapItems.RemoveAll();
     ATL::CAtlList<CStringW> tabs;
     TSingleton<UGCCubeCategoryTable>::GetInstance()->GetTabCategories(tabs);
-    for (unsigned int i = 0; i < files.GetCount(); ++i)
+    for (size_t i = 0; i < files.GetCount(); ++i)
     {
         _wsplitpath(FUN_14016a730(files[i], 0), szDrive, szDir, szName, 0);
         MS2Ptr<CItemData> spData = FUN_14053f870(_wtoi(szName));
@@ -884,7 +901,11 @@ bool UGCCubePalette::IsOutsideTabs(const ATL::CAtlList<CStringW>& tabs, const CS
 
 void UGCCubePalette::FUN_140df23f0(CubeArray& out, Unk_CubePaletteFilter* pFilter)             // @0x140df23f0
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = reinterpret_cast<Unk_CubeWorld*>(WorldService::GetInstance())->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldDataCli> spField = CFieldDataCli::Find(WorldService::GetInstance()->GetFieldId());
+#endif  // !MS2_GMS2
     if (spField == 0)
         return;
     Unk_CubeUsage usage;
@@ -950,7 +971,11 @@ void UGCCubePalette::FUN_140df23f0(CubeArray& out, Unk_CubePaletteFilter* pFilte
 
 void UGCCubePalette::FUN_140df2bc0(CubeArray& out, Unk_CubePaletteFilter* pFilter)             // @0x140df2bc0
 {
+#ifndef MS2_GMS2
     MS2Ptr<CFieldDataCli> spField = reinterpret_cast<Unk_CubeWorld*>(WorldService::GetInstance())->GetFieldData();
+#else   // MS2_GMS2
+    MS2Ptr<CFieldDataCli> spField = CFieldDataCli::Find(WorldService::GetInstance()->GetFieldId());
+#endif  // !MS2_GMS2
     if (spField == 0)
         return;
     Unk_FieldIdListPtr spList;

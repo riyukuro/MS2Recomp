@@ -342,8 +342,12 @@ CFilePreload::~CFilePreload() {
     Stop();
     if(semaphore) CloseHandle(semaphore);
 }
+
+#ifdef MS2_GMS2
+// @gms 0x1409994f0 ?vfunc_1@CFilePreload@@UEAAHPEAXAEAVUnk_140659080@@@Z
+#endif  // MS2_GMS2
 // @0x14120fb80
-unsigned CFilePreload::vfunc_1(void* user,Unk_140659080& startup) {
+unsigned /*GMS2 int*/ CFilePreload::vfunc_1(void* user,Unk_140659080& startup) {
     startup.FUN_1401d42d0();
     while(state!=3) {
         WaitForSingleObject(semaphore,INFINITE);

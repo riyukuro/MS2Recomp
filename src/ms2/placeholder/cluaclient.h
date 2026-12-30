@@ -7,7 +7,17 @@
 #include "ms2/commonfiles/os.h"
 #include "ms2/commonfiles/luautil.h"
 
-class CLuaClient : public CLua, public TSingleton<CLuaClient>
+#ifdef MS2_GMS2
+// The formulas of the item options: a level between CLua and the client class.
+class CLuaItemOption : public CLua
+{
+public:
+    virtual ~CLuaItemOption() {}
+    virtual void Validate();
+};
+#endif  // MS2_GMS2
+
+class CLuaClient : public CLua /*GMS2 CLuaItemOption*/, public TSingleton<CLuaClient>
 {
 public:
     CLuaClient();                                           // 0x14067a440

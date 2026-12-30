@@ -709,13 +709,17 @@ void StatePlayInstrument::PlayLevelAnimation(int nLevel)
     FUN_140de0780(strAnim);
 }
 
+#ifdef MS2_GMS2
+static __forceinline CString ToUtf8Text(const char* psz, bool bFlag) { return FUN_1409a2360(psz, bFlag); }
+#endif  // MS2_GMS2
+
 // @0x140de0780
 void StatePlayInstrument::FUN_140de0780(const CString& strAnim)
 {
     PCBase* pPC = FUN_1417b8370();
     if (pPC == 0)
         return;
-    efd::utf8string kAnim((const char*)FUN_1409a2360(strAnim, 0));
+    efd::utf8string kAnim((const char*)FUN_1409a2360 /*GMS2 ToUtf8Text*/(strAnim, 0));
     m_pOwner->PlayAnimation(kAnim, reinterpret_cast<PC*>(pPC)->FUN_14165eb80(), false, false);
     m_strLastAnim = strAnim;
     if (m_spEntity)

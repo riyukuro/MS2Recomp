@@ -436,8 +436,7 @@ void UICoupleActionDialog::FUN_140becef0()
         SkillData* pSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nId);
         if (pSkill == 0) continue;
         if (!GetSkillKind(pSkill)->IsCoupleAction()) continue;
-        if (nNew != 0)
-            nFocus = nId;
+        nFocus = nNew == 0 ? nFocus : nId;   // the last new one
         CString strName = GetSkillName(pSkill);
         ASObj action(2);
         action.SetMemberUInt("id", nId);

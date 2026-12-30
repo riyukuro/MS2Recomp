@@ -85,6 +85,10 @@
 #include "ms2/placeholder/xmlattr.h"
 #include "ms2/placeholder/wcformat.h"
 #include "ms2/client/ms2/iteminfoslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/itemslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/asslot.h"
 #include "ms2/placeholder/citem.h"
 #include "ms2/placeholder/cgameoption.h"
@@ -131,6 +135,7 @@ class TiXmlParsingData;
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascriptbind_gms2.h"
+#include "ms2/placeholder/unk_1402a9d70.h"
 #endif  // MS2_GMS2
 
 
@@ -148,8 +153,21 @@ struct Unk_QnTracking;
 
 // ---- statics (.text$di) ----
 static CString s_strTooltipAlign = "tooltipAlign";
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+#endif  // MS2_GMS2
 static CString s_strSkill = "skill";
+
+#ifdef MS2_GMS2
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 static CString s_strStun = "stun";
 
 // The UCRT's `static __inline memcpy_s` copy of this TU (kept alive by the pointer below).
@@ -287,6 +305,19 @@ MS2_GMS2_FIND_UI_CALLED(UIGameRankingDialog*, FUN_140b2d030, UIGameRankingDialog
 template <class T> MS2_GMS2_FIND_UI(T*, Unk_GetUI, T, int)
 template <> MS2_GMS2_FIND_UI_CALLED(UIDungeonRoomDialog*, Unk_GetUI<UIDungeonRoomDialog>, UIDungeonRoomDialog, int)
 MS2_GMS2_FIND_UI(void*, FindGuildDialog, UIGuildDialog, int)
+// The slot callback of the storage bag is assigned in place.
+template <> inline Delegate<void(ItemInfoSlot&, ASSlot&)>& Delegate<void(ItemInfoSlot&, ASSlot&)>::operator=(const Delegate& o)
+{
+    if (this == &o)
+        return *this;
+    if (m_pImpl != 0)
+        delete m_pImpl;
+    if (o.m_pImpl == 0)
+        m_pImpl = 0;
+    else
+        m_pImpl = o.m_pImpl->vfunc_1();
+    return *this;
+}
 #endif  // MS2_GMS2
 
 // ---- the dialog ----
@@ -915,8 +946,12 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
                 return 1;
             if (pPlayer->vfunc_77() != strName)
                 return 1;
+#ifndef MS2_GMS2
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(5, GetStringByKey(CStringW(L"s_guild_ui_memo")), static_cast<IMessageListener*>(this), CStringW(L"changeMemo"));
             if (spBox.get() != 0)
+#else   // MS2_GMS2
+            if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(5, GetStringByKey(CStringW(L"s_guild_ui_memo")), static_cast<IMessageListener*>(this), CStringW(L"changeMemo")))
+#endif  // !MS2_GMS2
             {
                 spBox->SetInput(0, L"", 0x14, 0, 0);
                 FUN_140d73c60(spBox);
@@ -929,7 +964,11 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
         if (data.SetArgsIfAny(pArgs, nArgs))
         {
             CStringW strName = data.FUN_1422b8f40();
+#ifndef MS2_GMS2
             if (strName == CGuildManager::GetInstance()->GetMasterMember()->data.GetName())
+#else   // MS2_GMS2
+            if (strName.Compare(CGuildManager::GetInstance()->GetMasterMember()->data.GetName()) == 0)
+#endif  // !MS2_GMS2
             {
                 ShowSystemNotice(BlockFormat(0x3e1), 1, 1);
                 return 1;
@@ -956,7 +995,11 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
         {
             CStringW strName = data.FUN_1422b8f40();
             int nGrade = data.PopInt();
+#ifndef MS2_GMS2
             if (strName == CGuildManager::GetInstance()->GetMasterMember()->data.GetName())
+#else   // MS2_GMS2
+            if (strName.Compare(CGuildManager::GetInstance()->GetMasterMember()->data.GetName()) == 0)
+#endif  // !MS2_GMS2
             {
                 ShowSystemNotice(BlockFormat(0x3e1), 1, 1);
                 return 1;
@@ -971,7 +1014,11 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
         if (data.SetArgsIfAny(pArgs, nArgs))
         {
             CStringW strName = data.FUN_1422b8f40();
+#ifndef MS2_GMS2
             if (strName == CGuildManager::GetInstance()->GetMasterMember()->data.GetName())
+#else   // MS2_GMS2
+            if (strName.Compare(CGuildManager::GetInstance()->GetMasterMember()->data.GetName()) == 0)
+#endif  // !MS2_GMS2
             {
                 ShowSystemNotice(BlockFormat(0x3e1), 1, 1);
                 return 1;
@@ -1171,16 +1218,16 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
             MS2Ptr<CGuildXmlData::GuildSkill> spSkill = CGuildXmlData::GetInstance()->GetSkill(nSkillId, nLevel);
             if (spSkill == 0)
                 return 1;
+#ifndef MS2_GMS2
             CStringW strMsg;
             CStringW strCost = FUN_140763e10(CGuildManager::GetInstance()->GetSkillCostWithEventDiscount(spSkill->f18, spSkill->f1c));
             CStringW strName = CStringTable::GetInstance()->FUN_141812290(spSkill->f34, (unsigned short)spSkill->f38, CString("name"));
-#ifndef MS2_GMS2
             if (spSkill->FUN_1404d4e80())
                 strMsg = FUN_14028dfa0<CStringW, CStringW>(CStringW(L"s_guild_ui_skill_use_skill_event"), strCost, strName);
             else
                 strMsg = FUN_14028dfa0<CStringW, CStringW>(CStringW(L"s_guild_ui_skill_use_skill"), strCost, strName);
 #else   // MS2_GMS2
-            strMsg = FUN_14028dfa0<CStringW, CStringW>(CStringW(L"s_guild_ui_skill_use_skill"), strCost, strName);
+            CStringW strMsg = FUN_14028dfa0<CStringW, CStringW>(CStringW(L"s_guild_ui_skill_use_skill"), FUN_140763e10(CGuildManager::GetInstance()->GetSkillCostWithEventDiscount(spSkill->f18, spSkill->f1c)), CStringTable::GetInstance()->FUN_141812290(spSkill->f34, (unsigned short)spSkill->f38, CString("name")));
 #endif  // !MS2_GMS2
             CReservedWordTable::GetInstance()->ReplaceValueWords(strMsg);
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x1f, CStringW(strMsg), 0, CStringW(L""));
@@ -1232,16 +1279,16 @@ int UIGuildDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value* p
             MS2Ptr<CGuildXmlData::GuildSkill> spNext = CGuildXmlData::GetInstance()->GetSkill(nSkillId, nNextLevel);
             if (spNext == 0)
                 return 1;
+#ifndef MS2_GMS2
             CStringW strCost = FUN_140763e10(spNext->f24);
             CStringW strName = CStringTable::GetInstance()->FUN_141812290(spSkill->f34, (unsigned short)spSkill->f38, CString("name"));
             CStringW strMsg;
-#ifndef MS2_GMS2
             if (spNext->FUN_1404d4e80())
                 strMsg = FUN_14028dfa0<CStringW, CStringW, int>(CStringW(L"s_guild_ui_event_skill_upgrade_popup"), strCost, strName, nNextLevel);
             else
                 strMsg = FUN_14028dfa0<CStringW, CStringW, int>(CStringW(L"s_guild_ui_skill_upgrade_popup"), strCost, strName, nNextLevel);
 #else   // MS2_GMS2
-            strMsg = FUN_14028dfa0<CStringW, CStringW, int>(CStringW(L"s_guild_ui_skill_upgrade_popup"), strCost, strName, nNextLevel);
+            CStringW strMsg = FUN_14028dfa0<CStringW, CStringW, int>(CStringW(L"s_guild_ui_skill_upgrade_popup"), FUN_140763e10(spNext->f24), CStringTable::GetInstance()->FUN_141812290(spSkill->f34, (unsigned short)spSkill->f38, CString("name")), nNextLevel);
 #endif  // !MS2_GMS2
             MS2Ptr<CMsgBoxData> spBox = FUN_140d73f20(CStringW(strMsg), 1);
             spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIGuildDialog::OnUpgradeSkillConfirm));
@@ -1356,13 +1403,13 @@ int UIGuildDialog::FUN_1419681b0(const char* szMethod, const Scaleform::GFx::Val
     }
     else if (_stricmp("OnSearchGuildByName", szMethod) == 0)
     {
-        CStringW strMsg = GetStringCommonByKey(L"s_guild_ui_search_search_name");
+        CStringW strMsg = GetStringCommonByKey(L"s_guild_ui_search_search_name"); /*GMS2 {*/
         MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(5, strMsg, static_cast<IMessageListener*>(this), CStringW(L"serachGuildName"));
         if (spBox.get() != 0)
         {
             spBox->SetButtonPreset(2);
             FUN_140d73c60(spBox);
-        }
+        } /*GMS2 }*/
     }
     else if (_stricmp("OnSearchPrePage", szMethod) == 0)
     {
@@ -1720,7 +1767,7 @@ void UIGuildDialog::CreateChampionshipPage()
     if (m_championshipPage.get() != 0)
     {
         bool bInform = reinterpret_cast<bool&>(reinterpret_cast<Unk_GoEtc*>(CGameOption::GetInstance()->GetEtc())->m_n00);
-        m_championshipPage->Invoke("SetInformArena", bInform);
+        m_championshipPage->InvokeHere("SetInformArena", bInform);
         CStringW strTitle;
         CStringW strPeriod;
         Unk_GuildSeason* pSeason = CGuildManager::GetInstance()->GetSeason();
@@ -2029,6 +2076,14 @@ void UIGuildDialog::UpdateChampionshipRating()
         m_pvpHistoryPage->Invoke("setSeasonResult", strResult);
 }
 
+
+#ifdef MS2_GMS2
+// the line of the master: level, job and grade
+template <> inline __declspec(noinline) CStringW FUN_14028dee0<unsigned short, CStringW, CStringW>(int nId, const unsigned short& nLevel, const CStringW& strJob, const CStringW& strGrade)
+{
+    return FormatStringId<unsigned short, CStringW, CStringW>(nId, nLevel, strJob, strGrade);
+}
+#endif  // MS2_GMS2
 // @0x14196c860
 void UIGuildDialog::SetMasterInfo()
 {
@@ -2040,8 +2095,16 @@ void UIGuildDialog::SetMasterInfo()
     if (spMaster.get() != 0)
     {
         MS2Ptr<CGuildGrade> spGrade = CGuildManager::GetInstance()->GetGrade(spMaster->fb4);
+#ifndef MS2_GMS2
         if (spGrade.get() != 0)
             strGrade = FUN_14028dee0<unsigned short, CStringW, CStringW>(0x3d9, spMaster->data.f1c, CStringTable::GetInstance()->FUN_141811980(6, spMaster->data.f18), spGrade->name);
+#else   // MS2_GMS2
+        if (spGrade.get() != 0)
+        {
+            const CStringW& strName = spGrade->name;
+            strGrade = FUN_14028dee0<unsigned short, CStringW, CStringW>(0x3ec, spMaster->data.f1c, CStringTable::GetInstance()->FUN_141811980(6, spMaster->data.f18), strName);
+        }
+#endif  // !MS2_GMS2
         strMark = FUN_14016a730(FUN_141028be0(spMaster->data.f08, spMaster->data.GetCode(), 1, CString("")), 0);
         m_30->Invoke("setMasterInfo", spMaster->data.GetName());
         if (m_infoPage.get() != 0)
@@ -2129,7 +2192,11 @@ void UIGuildDialog::FUN_14196d0c0(int nPage)
         CStringW strCapacity = StringFormat<int, int>(L"{0} / {1}", spGuild->f44, spGuild->f30);
         objGuild.SetWStringMember("capacityText", strCapacity);
         MS2Ptr<CGuildJoinRequestForChar> spRequest = CGuildManager::GetInstance()->FUN_1413c8000(spGuild->f18);
+#ifndef MS2_GMS2
         if (spRequest.get() != 0)
+#else   // MS2_GMS2
+        if (!spRequest.IsNull())
+#endif  // !MS2_GMS2
         {
             objGuild.SetStringMember("requestSn", FUN_140719530(spRequest->f18));
             objGuild.SetIntMember("state", 1);
@@ -2294,7 +2361,7 @@ void UIGuildDialog::FUN_141973220()
             bComplete = true;
         CStringW strDesc = FUN_14028dfa0<CStringW, CStringW, int>(L"s_guild_raid_history_desc", CStringTable::GetInstance()->FUN_141811980(0x14, nRaidId), reinterpret_cast<Unk_GdWorld*>(WorldService::GetInstance())->GetMyPCName(), nCount);
         ASObj objHistory(2);
-        objHistory.SetBoolMember("isComplete", bComplete);
+        objHistory.SetBoolMember /*GMS2 objHistory.PutBool*/("isComplete", bComplete);
         objHistory.SetWStringMember("text", strDesc);
         arrHistory.PushValue(objHistory.GetValue());
     }
@@ -2420,8 +2487,8 @@ void UIGuildDialog::FUN_14196e590()
         objSkill.SetIntMember("type", nType);
         objSkill.SetWStringMember("skillName", CStringTable::GetInstance()->FUN_141812290(spData->f34, (unsigned short)spData->f38, "name"));
         objSkill.SetWStringMember("requireFund", FUN_140763e10(nRequire));
-        objSkill.SetBoolMember("isEnough", bEnough);
-        objSkill.SetBoolMember("isMaster", bMaster);
+        objSkill.SetBoolMember /*GMS2 objSkill.PutBool*/("isEnough", bEnough);
+        objSkill.SetBoolMember /*GMS2 objSkill.PutBool*/("isMaster", bMaster);
 #ifndef MS2_GMS2
         int nSale = bEvent ? 0 : reinterpret_cast<CGameEventValueGuildSkillSale*>(TSingleton<CGameEventValueManager>::GetInstance()->GuildSkillSale())->GetRate();
 #else   // MS2_GMS2
@@ -2550,7 +2617,11 @@ void UIGuildDialog::FUN_14196f830()
         objSkill.SetWStringMember("skillInfo", strInfo);
         objSkill.SetWStringMember("skillDesc", CStringTable::GetInstance()->FUN_141812290(spData->f34, (unsigned short)spData->f38, "tooltipDescription"));
         int nBuffRemain = 0;
+#ifndef MS2_GMS2
         MS2Ptr<AdditionalCli> spBuff = reinterpret_cast<AdditionalCliList*>(pPlayer->FUN_1416749a0())->FUN_14096fe60(spData->f34, (unsigned short)spData->f38, 0, true, 1);
+#else   // MS2_GMS2
+        MS2Ptr<AdditionalCli> spBuff = reinterpret_cast<AdditionalCliList*>(pPlayer->FUN_1416749a0())->FUN_14096fe60(spData->f34, (unsigned short)spData->f38, 0, true);
+#endif  // !MS2_GMS2
         if (spBuff.get() != 0)
             nBuffRemain = spBuff->GetRemainTicks() / 1000;
         int nState = 0;
@@ -2629,20 +2700,21 @@ void UIGuildDialog::FUN_141970900()
             unsigned __int64 nTick = GetTickCountMs2();
             int nExpire = (int)(nTick + (30 - (tNow - spCustom->f20)) * 1000);
 #else   // MS2_GMS2
-            int nExpire = (int)(GetTickCountMs2() + (spCustom->f20 - (int)GetServerTime() + 30) * 1000);
+            __int64 tNow = GetServerTime();
+            int nExpire = (int)(GetTickCountMs2() + (spCustom->f20 - tNow + 30) * 1000);
 #endif  // !MS2_GMS2
             m_requests.insert(std::make_pair(nExpire, spCustom->f18));
         }
         ASObj objEvent(2);
         objEvent.SetIntMember("id", spEvent->f18);
         objEvent.SetWStringMember("eventName", CStringTable::GetInstance()->FUN_141811980(3, spEvent->f1c));
-        int nMaxUser = spField->vfunc_2();
+        int nMaxUser = spField->vfunc_2 /*GMS2 GetCapacity*/();
         CStringW strMaxUser = FUN_14028dfa0<int>(L"s_guild_ui_event_max_user_count", nMaxUser);
         objEvent.SetWStringMember("maxUserText", strMaxUser);
         objEvent.SetWStringMember("eventDesc", CStringTable::GetInstance()->FUN_141811980(0x26, spEvent->f18));
         objEvent.SetWStringMember("imgpath", spEvent->f20);
         objEvent.SetIntMember("state", nState);
-        objEvent.SetBoolMember("isOpenTag", bOpen);
+        objEvent.SetBoolMember /*GMS2 objEvent.PutBool*/("isOpenTag", bOpen);
         arrEvents.PushValue(objEvent.GetValue());
     }
     m_eventPage->InvokeWithArray("buildGuildEvent", arrEvents);
@@ -2698,8 +2770,12 @@ void UIGuildDialog::FUN_141971490()
                 spArea->SetTextW(FUN_14028dfa0<int>(L"s_home_info_area", spHouse->f24));
             ASArray arrFacility(2);
             std::vector<int>& arrIds = spHouse->f38;
+#ifndef MS2_GMS2
             size_t i = 0;
             while (i < arrIds.size())
+#else   // MS2_GMS2
+            for (size_t i = 0; i < arrIds.size(); )
+#endif  // !MS2_GMS2
             {
                 ASObj objFacility(2);
                 objFacility.SetWStringMember("facility1", CStringTable::GetInstance()->FUN_141811980(0x37, arrIds[i]));
@@ -2769,7 +2845,7 @@ void UIGuildDialog::FUN_141971ac0()
         objNpc.SetIntMember("type", *it);
         objNpc.SetWStringMember("shopName", strName);
         objNpc.SetWStringMember("condition", strCondition);
-        objNpc.SetBoolMember("canUpgrade", bCanUpgrade);
+        objNpc.SetBoolMember /*GMS2 objNpc.PutBool*/("canUpgrade", bCanUpgrade);
         objNpc.SetWStringMember("upgradeCost", strCost);
         arrNpc.PushValue(objNpc.GetValue());
     }
@@ -2784,7 +2860,7 @@ void UIGuildDialog::UpdateSkillInfo()
     if (m_1b0.empty())
         return;
     if (m_skillPage == NULL)
-        return;
+        return; /*GMS2 {*/
     ASArray arrSkill(2);
     for (std::set<int>::iterator it = m_1b0.begin(), itEnd = m_1b0.end(); it != itEnd; ++it)
     {
@@ -2814,7 +2890,7 @@ void UIGuildDialog::UpdateSkillInfo()
             return;
         }
     }
-    m_skillPage->InvokeWithArray("updateSkillInfo", arrSkill);
+    m_skillPage->InvokeWithArray("updateSkillInfo", arrSkill); /*GMS2 }*/
 }
 
 // @0x141975c80
@@ -2826,7 +2902,7 @@ void UIGuildDialog::FUN_141975c80()
         return;
     PCBase* pPlayer = ((PCBase*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == 0)
-        return;
+        return; /*GMS2 {*/
     ASArray arrSkill(2);
     for (std::set<int>::iterator it = m_1c0.begin(), itEnd = m_1c0.end(); it != itEnd; ++it)
     {
@@ -2838,7 +2914,11 @@ void UIGuildDialog::FUN_141975c80()
             continue;
         int nRemainDuration = 0;
         int nRemainCool = 0;
+#ifndef MS2_GMS2
         MS2Ptr<AdditionalCli> spBuff = reinterpret_cast<AdditionalCliList*>(pPlayer->FUN_1416749a0())->FUN_14096fe60(spData->f34, (unsigned short)spData->f38, 0, true, 1);
+#else   // MS2_GMS2
+        MS2Ptr<AdditionalCli> spBuff = reinterpret_cast<AdditionalCliList*>(pPlayer->FUN_1416749a0())->FUN_14096fe60(spData->f34, (unsigned short)spData->f38, 0, true);
+#endif  // !MS2_GMS2
         if (spBuff.get() != 0)
             nRemainDuration = spBuff->GetRemainTicks() / 1000;
         int nDuration = spData->f2c;
@@ -2858,7 +2938,7 @@ void UIGuildDialog::FUN_141975c80()
             return;
         }
     }
-    m_skillPage2->InvokeWithArray("updateSkillInfo", arrSkill);
+    m_skillPage2->InvokeWithArray("updateSkillInfo", arrSkill); /*GMS2 }*/
 }
 
 // @0x141972520
@@ -3043,7 +3123,7 @@ void UIGuildDialog::FUN_141974240()
     ASArray arrHistory(2);
     ATL::CAtlArray<MS2Ptr<CGuildPVPHistoryData>> arr;
     CGuildManager::GetInstance()->GetPvpHistoryNewestFirst(arr);
-    std::set<__int64> guildIds;
+    std::set<__int64 /*GMS2 unsigned __int64*/> guildIds;
     for (size_t i = 0; i < arr.GetCount(); i++)
     {
         ASObj objHistory(2);
@@ -3060,8 +3140,8 @@ void UIGuildDialog::FUN_141974240()
     m_pvpHistoryPage->InvokeWithArray("buildHistory", arrHistory);
     if (guildIds.empty())
         return;
-    std::set<__int64>::iterator it = guildIds.begin();
-    std::set<__int64>::iterator itEnd = guildIds.end();
+    std::set<__int64 /*GMS2 unsigned __int64*/>::iterator it = guildIds.begin();
+    std::set<__int64 /*GMS2 unsigned __int64*/>::iterator itEnd = guildIds.end();
     TSingleton<CWebBrowserService>::GetInstance()->ExpandUrlPrefix(m_strMarkRequestIds, "api:/data/guild?guilds=");
     for (; it != itEnd; ++it)
     {
@@ -3119,7 +3199,7 @@ void UIGuildDialog::ShowChampionGuildConfirm()
 #else   // MS2_GMS2
         strSeason = CGuildManager::GetInstance()->GetSeason()->name;
 #endif  // !MS2_GMS2
-    CStringW strMsg = FormatStringId<CStringW, CStringW>(0x3fa, strSeason, strGuild);
+    CStringW strMsg = FormatStringId<CStringW, CStringW>(0x3fa, strSeason, strGuild); /*GMS2 {*/
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(0x1f, strMsg, static_cast<IMessageListener*>(this), CStringW(L"checkChampionGuild"));
     if (spBox.get() != 0)
     {
@@ -3127,7 +3207,7 @@ void UIGuildDialog::ShowChampionGuildConfirm()
         spBox->SetCheckbox0(GetStringCommon(0x9d0), 1);
         spBox->SetAgreement(false);
         FUN_140d73c60(spBox);
-    }
+    } /*GMS2 }*/
 }
 
 // @0x141974ba0
@@ -3644,10 +3724,15 @@ int FillPvpHistoryRow(ASObj& obj, const MS2Ptr<CGuildPVPHistoryData>& spHistory)
                 strRight += arrRight[j].second;
             }
             obj.SetWStringMember(StringFormat<int>("right{0}", i + 1), strRight);
+#ifndef MS2_GMS2
             bool bRoundWin = false;
             if (spHistory->fa8[i] == 'W')
                 bRoundWin = true;
             obj.SetBoolMember(StringFormat<int>("result{0}", i + 1), bRoundWin);
+#else   // MS2_GMS2
+            char cResult = spHistory->fa8[i];
+            obj.SetBoolMember(StringFormat<int>("result{0}", i + 1), cResult == 'W');
+#endif  // !MS2_GMS2
         }
     }
     else
@@ -3688,10 +3773,15 @@ int FillPvpHistoryRow(ASObj& obj, const MS2Ptr<CGuildPVPHistoryData>& spHistory)
                 strLeft += arrRight[j].second;
             }
             obj.SetWStringMember(StringFormat<int>("left{0}", i + 1), strLeft);
+#ifndef MS2_GMS2
             bool bRoundWin = false;
             if (spHistory->fa8[i] == 'L')
                 bRoundWin = true;
             obj.SetBoolMember(StringFormat<int>("result{0}", i + 1), bRoundWin);
+#else   // MS2_GMS2
+            char cResult = spHistory->fa8[i];
+            obj.SetBoolMember(StringFormat<int>("result{0}", i + 1), cResult == 'L');
+#endif  // !MS2_GMS2
         }
     }
     obj.SetWStringMember("time", strTime);
@@ -3774,7 +3864,7 @@ int FUN_1419771b0(ASObj& obj, const MS2Ptr<CGuildMember>& spMember)
     MS2Ptr<CGuildGrade> spGrade = CGuildManager::GetInstance()->GetGrade(spMember->fb4);
     if (spGrade.get() != 0)
         strGrade = spGrade->name;
-    CStringW strInfo = FUN_14028dee0<unsigned short, CStringW, CStringW>(0x3d9, pData->f1c, CStringTable::GetInstance()->FUN_141811980(6, pData->f18), strGrade);
+    CStringW strInfo = FUN_14028dee0 /*GMS2 FormatStringId*/<unsigned short, CStringW, CStringW>(0x3d9, pData->f1c, CStringTable::GetInstance()->FUN_141811980(6, pData->f18), strGrade);
     obj.SetWStringMember("memberInfo", strInfo);
     bool bMaster = false;
     if (CGuildManager::GetInstance()->IsMaster(pData->GetName()))

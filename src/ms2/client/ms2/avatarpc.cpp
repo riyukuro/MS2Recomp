@@ -380,11 +380,20 @@ EE_IMPLEMENT_CONCRETE_CLASS_INFO(AvatarPC);
 #include "ms2/client/ms2/effectservice.h"   // C3: CEffectService::FUN_1411a49c0/4a00/6060
 #undef MS2_STATICS_A_BEFORE_CONDITION
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(AvatarPet);
+#endif  // !MS2_GMS2
 
 static CString s_strSortTypeNamesPet[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkillPet = "skill";
 static CString s_strStunPet = "stun";
+
+#ifdef MS2_GMS2
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+#include "ms2/placeholder/cmypckeyinputcontroller.h"
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+#endif  // MS2_GMS2
 
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(AvatarRidee);
 
@@ -441,6 +450,22 @@ AvatarPC* FUN_1409f3570(unsigned nType)
     return 0;
 }
 
+#ifdef MS2_GMS2
+// The item numbers of a text ("1, 2, 3").
+__forceinline void SplitItemIds(const CString& str, ATL::CAtlArray<unsigned int>& arr, const char* pszSep)
+{
+    int nPos = 0;
+    CString strToken = str.Tokenize(pszSep, nPos);
+    while (!strToken.IsEmpty())
+    {
+        arr.Add(atoi(strToken));
+        strToken = str.Tokenize(pszSep, nPos);
+    }
+}
+
+MS2Ptr<CNpcData> FindNpcData(int nId);   // the npc's data row
+#endif  // MS2_GMS2
+
 // @0x1409f3650
 // The preview avatar factory (user proxy, default outfit, ground probe).
 AvatarPC* CreatePreviewAvatar(int nGender, int nPreset)
@@ -474,7 +499,11 @@ AvatarPC* CreatePreviewAvatar(int nGender, int nPreset)
     aEquip[1] = FUN_141b6dea0(kUser.m_58[1]);
     if ((unsigned int)nPreset > 0)
     {
+#ifndef MS2_GMS2
         MS2Ptr<ItemColorEx> kPreset = TSingleton<CItemDataTable>::GetInstance()->GetPaletteColor(nPreset, 0);
+#else   // MS2_GMS2
+        MS2Ptr<ItemColorEx> kPreset = TSingleton<CItemDataTable>::GetInstance()->GetPaletteColor(nPreset, 0).get();
+#endif  // !MS2_GMS2
         if (kPreset.get() != 0)
         {
             aEquip[0] = FUN_141b6dea0(kPreset->m_aValues[0]);
@@ -487,7 +516,7 @@ AvatarPC* CreatePreviewAvatar(int nGender, int nPreset)
     Unk_AvTextCfg* pCfg = (nGender == 0) ? &((class Unk_AvGlobals*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_cfgMale : &((class Unk_AvGlobals*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_cfgFemale;
     CString strItems(*pCfg);
     ATL::CAtlArray<unsigned int> kItemIds;
-    XmlSplit(strItems, kItemIds, ", ");
+    XmlSplit /*GMS2 SplitItemIds*/(strItems, kItemIds, ", ");
     for (size_t i = 0; i < kItemIds.GetCount(); i++)
     {
         MS2Ptr<CItem> spItem(new CItem());
@@ -778,7 +807,7 @@ bool /*GMS2 int*/ AvatarPC::vfunc_102(MS2Ptr<CSkillRecord> spSkill /*GMS2 spSkil
 {
     if (spSkill == 0 || spSkill->GetSkillId() == 0)
         return false /*GMS2 0*/;
-    if (spSkill->m_ref->FUN_1407e9bd0 /*GMS2 GetState*/() != 0)
+    if (spSkill->m_ref->FUN_1407e9bd0 /*GMS2 m_basic.m_kinds.HasState*/() != 0)
     {
         int nState = spSkill->m_ref->FUN_1407e9bd0 /*GMS2 GetState*/();
         if (nState == 0x26)
@@ -789,8 +818,9 @@ bool /*GMS2 int*/ AvatarPC::vfunc_102(MS2Ptr<CSkillRecord> spSkill /*GMS2 spSkil
             ATL::CRBMap<unsigned, int>& rItems = spSkill->m_spLevel->m_targetItem.m_mapItem;
             if (rItems.GetCount() > 0)
             {
+                unsigned nItem = rItems.GetKeyAt(rItems.GetHeadPosition());
                 MS2Ptr<CItem> spItem(new CItem);
-                spItem->FUN_140523c40(rItems.GetKeyAt(rItems.GetHeadPosition()), 1, 0);
+                spItem->FUN_140523c40(nItem, 1, 0);
                 ((CItemData*)spItem->GetData())->IsRideItem();
             }
 #endif  // MS2_GMS2
@@ -1183,6 +1213,7 @@ Unk_AvTextCfg::operator CString()
 
 // ---- AvatarPet ----------------------------------------------------------------------------------------------------
 
+#ifndef MS2_GMS2
 // @0x1409f8510
 AvatarPet* CreateAvatarPet(CItemData* pData)
 {
@@ -1228,7 +1259,7 @@ void AvatarPet::vfunc_62(MS2Ptr<CItemData> spData)
         MS2Ptr<CPetData> kPet = TSingleton<CPetDataTable>::GetInstance()->Find(((class CItemData*)(spData.operator->()))->GetPetId());
         if (kPet == 0)
             return;
-        int nNpcId = kPet->GetId /*GMS2 GetNpcId*/();
+        int nNpcId = kPet->GetId();
         MS2Ptr<CNpcData> kNpc = FindNpcData(nNpcId);
         if (kNpc.get() != 0)
         {
@@ -1304,7 +1335,7 @@ void AvatarPet::FUN_1409f8e10()
     MS2Ptr<CPetData> kPet = TSingleton<CPetDataTable>::GetInstance()->Find(((class CItemData*)(m_spItemData.operator->()))->GetPetId());
     if (kPet == 0)
         return;
-    MS2Ptr<NpcDataCli> kNpc = ((NpcDataTableCli*)GetNpcDataTableCli())->Find(kPet->GetId /*GMS2 GetNpcId*/());
+    MS2Ptr<NpcDataCli> kNpc = ((NpcDataTableCli*)GetNpcDataTableCli())->Find(kPet->GetId());
     if (kNpc == 0)
         return;
     if (!kNpc->m_strKeepEffect.IsEmpty())
@@ -1312,7 +1343,7 @@ void AvatarPet::FUN_1409f8e10()
         NoticeMessage kRequest;   // C3: was Unk_AvEffectRequest
         reinterpret_cast<CString&>(reinterpret_cast<Unk_AvEffectRequest*>(&kRequest)->m_pName) = kNpc->m_strKeepEffect;
         kRequest.SetActor(GetObjectId());
-        reinterpret_cast<Unk_AvEffectRequest*>(&kRequest)->m_nKind = kNpc->IsBoss() ? 6 /*GMS2 4*/ : 5 /*GMS2 3*/;
+        reinterpret_cast<Unk_AvEffectRequest*>(&kRequest)->m_nKind = kNpc->IsBoss() ? 6 : 5;
         m_nEffect = TSingleton<CEffectService>::GetInstance()->FUN_1411a49c0(*reinterpret_cast<Unk_EffectTarget*>(&kRequest));
     }
 }
@@ -1337,6 +1368,7 @@ unsigned int FUN_1409f9060()
     }
     return 0;
 }
+#endif  // !MS2_GMS2
 
 // @0x1409f92d0
 AvatarRidee* CreateAvatarRideeFromItem(MS2Ptr<CItemData> spData, MS2Ptr<CItem> spItem)

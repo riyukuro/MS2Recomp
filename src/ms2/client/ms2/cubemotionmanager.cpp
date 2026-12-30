@@ -93,6 +93,7 @@ struct Unk_CmFinished : ATL::CAtlList<egf::EntityID>
 #endif  // !MS2_GMS2
 
 // Transparency material attached to a mesh (0x38 bytes); slots 2 and 4 are used here.
+#ifndef MS2_GMS2
 class TransparencyStandardMaterial : public efd::MemObject
 {
 public:
@@ -104,6 +105,9 @@ public:
     virtual void vfunc_4(float fAlpha);                         // MS2: slot 4 (0x20) set alpha
     char m_pad_08[0x38 - 8];
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/transparencymaterial.h"
+#endif  // !MS2_GMS2
 
 // A scene-graph walk over a model: the exe's iterator helpers (construct 0x14098cb80, next 0x14098e0d0, destroy 0x14098cf00).
 #ifndef MS2_GMS2
@@ -210,7 +214,7 @@ Unk_CmFade::Unk_CmFade(egf::EntityID id, float fFrom, float fTo, unsigned nMs, b
                 if (pMesh != 0 && (pMat = ((void*)((class NiRenderObject*)(void*)(pMesh))->GetActiveMaterial())) != 0 && ((void*)NiMaterial::DynamicCast(&MS2StandardMaterial::ms_RTTI, (class NiMaterial const*)(pMat))) != 0)
                 {
                     TransparencyStandardMaterial* pMaterial = new (efd::MemHint(efd::MemHint::PLATFORM_NONE)) TransparencyStandardMaterial((NiRenderObject*)pMesh);
-                    pMaterial->vfunc_2(0);
+                    pMaterial->vfunc_2(0 /*GMS2 *static_cast<const NiBound*>(0)*/);
                     pMaterial->vfunc_4(m_fFrom);
                     m_materials.push_back(pMaterial);
                 }

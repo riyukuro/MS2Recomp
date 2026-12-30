@@ -13,6 +13,8 @@
                entries run in command-line order; for a cross-TU dependency the exe resolves by its own obj order)
   --force-multiple  link with /force:multiple (a duplicate definition keeps the first instead of failing: LNK2005);
                off by default since TAG 17, whose links had no duplicate
+  --keep FILE  /opt:ref /opt:noicf plus the lines of FILE (`/include:<name>` of functions that stay without a reference):
+               equal functions are not folded (the global client was linked that way, gms2/fullexe/keep.py)
   Always: the asm objs and libs of asm.py (<OUT>/asm/*.obj, *.lib: hookglue.lib's ms2::hook::Register) and the SDK
   data libs (dinput8; uuid; the DirectX SDK's dxguid).
   --max-held   wait until at most N heavy slots are held before taking one (default slots - 2: leave the gates a free slot);
@@ -63,6 +65,7 @@ def main():
     ap.add_argument("--shim", action="store_true")
     ap.add_argument("--before")
     ap.add_argument("--force-multiple", action="store_true")
+    ap.add_argument("--keep")
     ap.add_argument("--max-held", type=int, default=heavy_lock.nslots() - 2)
     a = ap.parse_args()
     rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(OUT, "order.tsv")) if l[0] != "#"]
@@ -152,6 +155,9 @@ def main():
         if dropped:
             print("alias: %d stale lines dropped -> %s" % (len(dropped), tagged("aliasdrop.tsv")))
         rsp += kept
+    if a.keep:
+        rsp = [x.replace("/opt:icf", "/opt:noicf") for x in rsp]
+        rsp += open(a.keep, encoding="latin-1").read().splitlines()
     if a.order:
         rsp.append('"/order:@%s"' % wine(os.path.join(OUT, "order.txt")))
     open(tagged("link.rsp"), "w").write("\n".join(rsp) + "\n")

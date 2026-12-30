@@ -149,7 +149,7 @@ public:
     void AddSlot(int nIndex);                 // create the slot of nIndex (vfunc_16), bind it, add it to m_slots
     void RemoveSlot(int nIndex);                 // remove the slot of nIndex
     void RemoveSlotEntry(CString strName, int nIndex);   // unbind strName, erase nIndex from m_slots
-    size_t GetSlotCount();                         // m_slots.size()
+    size_t /*GMS2 int*/ GetSlotCount();                         // m_slots.size()
     CString GetSlotName(int nIndex) const;        // the slot name of nIndex ("" if there is none)
     DragSlot* GetSlot(int nIndex);            // the slot of nIndex
     DragSlot* GetSlotByName(const CString& strName);   // the bound slot of a name (null if it is not a DragSlot)

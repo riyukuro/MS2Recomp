@@ -692,11 +692,15 @@ int CFameTable::HasGrades(Unk_FameAlliance nAlliance)
 }
 
 // @0x14035ab40
-void CFameTable::GetMaxGradePoint(Unk_FameAlliance nAlliance)
+void /*GMS2 int*/ CFameTable::GetMaxGradePoint(Unk_FameAlliance nAlliance)
 {
     CheckInit();
     int nGrade = GetMaxGrade(nAlliance);
+#ifndef MS2_GMS2
     GetGradePoint(nAlliance, nGrade);
+#else   // MS2_GMS2
+    return GetGradePoint(nAlliance, nGrade);
+#endif  // !MS2_GMS2
 }
 
 // @0x14035ab90

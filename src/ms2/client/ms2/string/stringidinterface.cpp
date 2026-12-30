@@ -274,6 +274,10 @@ CStringW FUN_141026920(int nKind)
 
 // ---- statics (.text$di) -----------------------------------------------------------------------------------------
 
+#ifndef MS2_GMS2
 CString DAT_143accfc0("ua-maplestory2.nexon.com");
+#else   // MS2_GMS2
+CString DAT_143accfc0("ua.maplestory2.nx.com");
+#endif  // !MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142cab540-0x142cab560 .text$yd

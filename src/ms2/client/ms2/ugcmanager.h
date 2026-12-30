@@ -257,7 +257,7 @@ template <> inline void MS2Ptr<CUgcDownloadCtrl>::Release()
         m_p = 0;
     }
 }
-template <> inline MS2Ptr<CUgcDownloadCtrl>::MS2Ptr(CUgcDownloadCtrl* p)
+template <> inline MS2Ptr<CUgcDownloadCtrl>::MS2Ptr(CUgcDownloadCtrl* p /*GMS2 p, int bAddRef*/)
 {
     m_p = static_cast<CUgcDownloadCtrl*>(static_cast<CPtred*>(p));
     AddRef();

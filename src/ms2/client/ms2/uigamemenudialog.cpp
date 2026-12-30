@@ -1172,6 +1172,14 @@ void UIGameMenuDialog::vfunc_49(Scaleform::GFx::Value* pRetVal, ASData* pArgs)
     }
 }
 
+#ifdef MS2_GMS2
+// the stat point manager handle of the player
+inline MS2Ptr<CStatPointManager> MyPC::GetStatPointManager()
+{
+    return *reinterpret_cast<MS2Ptr<CStatPointManager>*>(reinterpret_cast<char*>(this) + 0x26b8);
+}
+#endif  // MS2_GMS2
+
 // @0x141937ca0
 void UIGameMenuDialog::vfunc_oa0_29()
 {
@@ -1354,9 +1362,9 @@ void UIGameMenuDialog::UpdateSkillUpgradeNotify()
         }
     }
 #else   // MS2_GMS2
-    int bHas = 0;
     int types[2] = { 0, 1 };
-    for (unsigned i = 0; i < 2; i++) {
+    int bHas = 0;
+    for (size_t i = 0; i < 2; i++) {
         JobSkillList list;
         if (((JobSystem*)((class PC*)(class PCBase*)(pPc))->GetJobSystem())->GetSkills(list, 0, types[i], 1) != 0) {
             for (POSITION pos = list.GetHeadPosition(); pos != 0; list.GetNext(pos)) {
@@ -2687,10 +2695,12 @@ static __forceinline bool IsOwnHome(efd::SmartPointer<CubeMapInformationService>
 bool UIGameMenuDialog::FUN_14193e9c0()
 {
     efd::SmartPointer<CubeMapInformationService> grid(egf::g_bapiContext.GetSystemServiceAs<CubeMapInformationService>());
+#ifndef MS2_GMS2
     if ((grid == (CubeMapInformationService*)0) != 0)
         return false;
-#ifndef MS2_GMS2
     bool bField = ((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410d2f10() != 0 && ((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3180() == DAT_143ab2820;
+#else   // MS2_GMS2
+    if (grid != (CubeMapInformationService*)0) {
 #endif  // !MS2_GMS2
     void* pDlg1;
     if (((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3650() == 0 && bField /*GMS2 IsOwnHome(grid)*/ && (pDlg1 = ((void*)GetHomeInfoDialog(0x4ed8))) != 0) {
@@ -2711,7 +2721,7 @@ bool UIGameMenuDialog::FUN_14193e9c0()
     if (((class CubeMapInformationService*)(class Unk_GmGrid*)(grid.operator->()))->FUN_1410c3600(2) != 0 && bField /*GMS2 IsOwnHome(grid)*/ && (pDlg4 = ((void*)GetHomeInfoDialog(0x4ed8))) != 0) {
         ((class UIHomeInfoDialog*)(void*)(pDlg4))->FUN_1412c7600();
         return true;
-    }
+    } /*GMS2 }*/
     return false;
 }
 

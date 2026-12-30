@@ -108,7 +108,7 @@ namespace Client { class Constants; } template<class T> class TSingleton; templa
 unsigned int Unk_ColorValue(struct Unk_ConstColor const&);   // C3: was FUN_14056d500
 
 // @0x140a7d630
-unsigned NpcConstantValue(Unk_NpcConstant<unsigned>* p)
+unsigned /*GMS2 __declspec(noinline) unsigned*/ NpcConstantValue(Unk_NpcConstant<unsigned>* p)
 {
     return Unk_ColorValue(*(struct Unk_ConstColor const*)(p->Get()));
 }
@@ -134,37 +134,37 @@ bool NpcDataCli::Different(const NpcDataCli* pOther)
 {
     if (CNpcData::operator!=(*pOther))
         return true;
-    if (m_strIcon != pOther->m_strIcon)
+    if (m_strIcon /*GMS2 m_basic.m_strIcon*/ != pOther->m_strIcon /*GMS2 m_basic.m_strIcon*/)
         return true;
-    if (m_strMinimapIcon != pOther->m_strMinimapIcon)
+    if (m_strMinimapIcon /*GMS2 m_basic.m_strMinimapIcon*/ != pOther->m_strMinimapIcon /*GMS2 m_basic.m_strMinimapIcon*/)
         return true;
-    if (m_strShopIcon != pOther->m_strShopIcon)
+    if (m_strShopIcon /*GMS2 m_basic.m_strShopIcon*/ != pOther->m_strShopIcon /*GMS2 m_basic.m_strShopIcon*/)
         return true;
-    if (m_strSoundStart != pOther->m_strSoundStart)
+    if (m_strSoundStart /*GMS2 m_basic.m_strSoundStart*/ != pOther->m_strSoundStart /*GMS2 m_basic.m_strSoundStart*/)
         return true;
-    if (m_strSoundEnd != pOther->m_strSoundEnd)
+    if (m_strSoundEnd /*GMS2 m_basic.m_strSoundEnd*/ != pOther->m_strSoundEnd /*GMS2 m_basic.m_strSoundEnd*/)
         return true;
-    if (m_strSoundDead != pOther->m_strSoundDead)
+    if (m_strSoundDead /*GMS2 m_basic.m_strSoundDead*/ != pOther->m_strSoundDead /*GMS2 m_basic.m_strSoundDead*/)
         return true;
-    if (m_strRegenEffect != pOther->m_strRegenEffect)
+    if (m_strRegenEffect /*GMS2 m_basic.m_strRegenEffect*/ != pOther->m_strRegenEffect /*GMS2 m_basic.m_strRegenEffect*/)
         return true;
-    if (m_strDeadEffect != pOther->m_strDeadEffect)
+    if (m_strDeadEffect /*GMS2 m_basic.m_strDeadEffect*/ != pOther->m_strDeadEffect /*GMS2 m_basic.m_strDeadEffect*/)
         return true;
-    if (m_strDamageEffect != pOther->m_strDamageEffect)
+    if (m_strDamageEffect /*GMS2 m_basic.m_strDamageEffect*/ != pOther->m_strDamageEffect /*GMS2 m_basic.m_strDamageEffect*/)
         return true;
-    if (m_strCreateEffect != pOther->m_strCreateEffect)
+    if (m_strCreateEffect /*GMS2 m_basic.m_strCreateEffect*/ != pOther->m_strCreateEffect /*GMS2 m_basic.m_strCreateEffect*/)
         return true;
-    if (m_strKeepEffect != pOther->m_strKeepEffect)
+    if (m_strKeepEffect /*GMS2 m_basic.m_strKeepEffect*/ != pOther->m_strKeepEffect /*GMS2 m_basic.m_strKeepEffect*/)
         return true;
-    if (m_strIllust != pOther->m_strIllust)
+    if (m_strIllust /*GMS2 m_basic.m_strIllust*/ != pOther->m_strIllust /*GMS2 m_basic.m_strIllust*/)
         return true;
-    if (m_bHpBar != pOther->m_bHpBar)
+    if (m_bHpBar /*GMS2 m_basic.m_bHpBar*/ != pOther->m_bHpBar /*GMS2 m_basic.m_bHpBar*/)
         return true;
-    if (m_bAttackDamage != pOther->m_bAttackDamage)
+    if (m_bAttackDamage /*GMS2 m_basic.m_bAttackDamage*/ != pOther->m_bAttackDamage /*GMS2 m_basic.m_bAttackDamage*/)
         return true;
-    if (m_bNametag != pOther->m_bNametag)
+    if (m_bNametag /*GMS2 m_basic.m_bNametag*/ != pOther->m_bNametag /*GMS2 m_basic.m_bNametag*/)
         return true;
-    if (m_nGender != pOther->m_nGender)
+    if (m_nGender /*GMS2 m_basic.m_nGender*/ != pOther->m_nGender /*GMS2 m_basic.m_nGender*/)
         return true;
     return false;
 }
@@ -174,22 +174,22 @@ bool NpcDataCli::LoadXml(TiXmlElement* pElem)
 {
     if (!CNpcData::LoadXml(pElem))
         return false;
-    XmlGetAttr((class TiXmlElement*)(pElem), "iconName", m_strIcon);
-    XmlGetAttr((class TiXmlElement*)(pElem), "minimapIconName", m_strMinimapIcon);
-    XmlGetAttr((class TiXmlElement*)(pElem), "shopIconName", m_strShopIcon);
-    XmlGetAttr((class TiXmlElement*)(pElem), "npcSoundStart", m_strSoundStart);
-    XmlGetAttr((class TiXmlElement*)(pElem), "npcSoundEnd", m_strSoundEnd);
-    XmlGetAttr((class TiXmlElement*)(pElem), "npcSoundDead", m_strSoundDead);
-    XmlGetAttr((class TiXmlElement*)(pElem), "regenEffect", m_strRegenEffect);
-    XmlGetAttr((class TiXmlElement*)(pElem), "deadEffect", m_strDeadEffect);
-    XmlGetAttr((class TiXmlElement*)(pElem), "damageEffect", m_strDamageEffect);
-    XmlGetAttr((class TiXmlElement*)(pElem), "createEffect", m_strCreateEffect);
-    XmlGetAttr((class TiXmlElement*)(pElem), "keepEffect", m_strKeepEffect);
-    XmlGetAttr((class TiXmlElement*)(pElem), "illust", m_strIllust);
-    XmlGetAttr((class TiXmlElement*)(pElem), "hpBar", reinterpret_cast<bool&>(m_bHpBar));
-    XmlGetAttr((class TiXmlElement*)(pElem), "attackDamage", reinterpret_cast<bool&>(m_bAttackDamage));
-    XmlGetAttr((class TiXmlElement*)(pElem), "nametag", reinterpret_cast<bool&>(m_bNametag));
-    XmlGetAttr((class TiXmlElement*)(pElem), "gender", reinterpret_cast<int&>(m_nGender));
+    XmlGetAttr((class TiXmlElement*)(pElem), "iconName", m_strIcon /*GMS2 m_basic.m_strIcon*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "minimapIconName", m_strMinimapIcon /*GMS2 m_basic.m_strMinimapIcon*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "shopIconName", m_strShopIcon /*GMS2 m_basic.m_strShopIcon*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "npcSoundStart", m_strSoundStart /*GMS2 m_basic.m_strSoundStart*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "npcSoundEnd", m_strSoundEnd /*GMS2 m_basic.m_strSoundEnd*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "npcSoundDead", m_strSoundDead /*GMS2 m_basic.m_strSoundDead*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "regenEffect", m_strRegenEffect /*GMS2 m_basic.m_strRegenEffect*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "deadEffect", m_strDeadEffect /*GMS2 m_basic.m_strDeadEffect*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "damageEffect", m_strDamageEffect /*GMS2 m_basic.m_strDamageEffect*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "createEffect", m_strCreateEffect /*GMS2 m_basic.m_strCreateEffect*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "keepEffect", m_strKeepEffect /*GMS2 m_basic.m_strKeepEffect*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "illust", m_strIllust /*GMS2 m_basic.m_strIllust*/);
+    XmlGetAttr((class TiXmlElement*)(pElem), "hpBar", reinterpret_cast<bool&>(m_bHpBar /*GMS2 m_basic.m_bHpBar*/));
+    XmlGetAttr((class TiXmlElement*)(pElem), "attackDamage", reinterpret_cast<bool&>(m_bAttackDamage /*GMS2 m_basic.m_bAttackDamage*/));
+    XmlGetAttr((class TiXmlElement*)(pElem), "nametag", reinterpret_cast<bool&>(m_bNametag /*GMS2 m_basic.m_bNametag*/));
+    XmlGetAttr((class TiXmlElement*)(pElem), "gender", reinterpret_cast<int&>(m_nGender /*GMS2 m_basic.m_nGender*/));
     {
         CEffectDummy dummy;
         size_t nCount = TSingleton<CommonEffectDummy>::GetInstance()->Clear();
@@ -232,13 +232,13 @@ bool NpcDataCli::LoadXml(TiXmlElement* pElem)
 // @0x140a7c8d0
 bool NpcDataCli::GetNametag()
 {
-    return m_bNametag;
+    return m_bNametag /*GMS2 m_basic.m_bNametag*/;
 }
 
 // @0x140a7c8f0
 bool NpcDataCli::IsFemale()
 {
-    return m_nGender == 1;
+    return m_nGender /*GMS2 m_basic.m_nGender*/ == 1;
 }
 
 // @0x140a7c930
@@ -256,9 +256,14 @@ int NpcDataCli::GetUnknown12()
 // @0x140a7c970
 unsigned NpcDataCli::GetClassConstant()
 {
-    if (m_nFriendly != 0)
+    if (m_nFriendly /*GMS2 m_basic.m_nFriendly*/ != 0)
+#ifndef MS2_GMS2
         return NpcConstantValue(&reinterpret_cast<Unk_NpcConstants*>(reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_friendly);
     switch (GetClass())
+#else   // MS2_GMS2
+        return *reinterpret_cast<Unk_NpcConstants*>(TSingleton<Client::Constants>::GetInstance())->m_friendly.Get();
+    switch (m_basic.m_nClass)
+#endif  // !MS2_GMS2
     {
     case 1:
         return NpcConstantValue(&reinterpret_cast<Unk_NpcConstants*>(reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_class1);
@@ -356,18 +361,16 @@ void NpcDataTableCli::Load(int nFile)
         m_mapNpc[pData->GetId()] = pData;
 }
 
-#ifdef MS2_GMS2
-MS2Ptr<CNpcData> FindNpcData(int nNpcId);
-#endif  // MS2_GMS2
-
+#ifndef MS2_GMS2
 // @0x140a7d1a0
 CStringA NpcDataTableCli::GetIllust(unsigned nId)
 {
-    MS2Ptr<NpcDataCli /*GMS2 CNpcData*/> pData = Find /*GMS2 FindNpcData*/(nId);
+    MS2Ptr<NpcDataCli> pData = Find(nId);
     if (pData.get() != 0)
         return pData->m_strIllust;
     return CStringA("");
 }
+#endif  // !MS2_GMS2
 
 // @0x140a7d260
 void NpcDataTableCli::Collect(std::map<unsigned, MS2Ptr<NpcDataCli> >& mapOut)

@@ -12,6 +12,17 @@
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ms2ptr_impl.h"
+
+inline void WeaponAttachTransformNode::SetBasePosition(const NiPoint3& kPos)
+{
+    SetTranslate(m_kBasePos = kPos);
+}
+
+inline void WeaponAttachTransformNode::SetBaseRotate(const NiMatrix3& kRotate)
+{
+    SetRotate(kRotate);
+    m_kBaseRotate = kRotate;
+}
 #endif  // MS2_GMS2
 
 // @0x141b76a90

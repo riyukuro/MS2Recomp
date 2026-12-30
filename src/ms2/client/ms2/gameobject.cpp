@@ -136,7 +136,17 @@ Vector3 FUN_141b6e150(const Unk_UtilFloat3* pVec);   // C3: util.cpp's definitio
 float GetDistance(Vector3 a, Vector3 b);   // C3: actionkeyobject.cpp's definition (0x140966f00)
 
 // Scene picking (GetPickService).
+#ifndef MS2_GMS2
 struct Unk_McPickHit { Vector3* GetPoint(); };
+#else   // MS2_GMS2
+struct Unk_McPickHit
+{
+    Vector3* GetPoint() { return &m_pt; }
+    void* m_pad_00;
+    void* m_pad_08;
+    Vector3 m_pt;                                       // +0x10 hit point
+};
+#endif  // !MS2_GMS2
 class Unk_GoPicker
 {
 public:
@@ -235,10 +245,15 @@ GameObject::~GameObject()
     if (m_pUnk130)
     {
         // delete m_pUnk130 (the gate's destructor is the plain member FUN_14176f390)
+#ifndef MS2_GMS2
         CMeshUpdateGate* pTmp = m_pUnk130;
         CMeshUpdateGate* pGate = pTmp;
         pGate ? FUN_14123ed90(pGate, 1) : 0;
         m_pUnk130 = 0;
+#else   // MS2_GMS2
+        delete m_pUnk130;
+        m_pUnk130 = 0;
+#endif  // !MS2_GMS2
     }
 }
 
@@ -552,7 +567,11 @@ void GameObject::vfunc_23(int n)
                 return;
         }
         bool bHide = n == 0 ? true : false;
+#ifndef MS2_GMS2
         SetCachedBoolProperty(reinterpret_cast<Unk_CachedEntity*>(GO_ENTITY()), 0xa0b6b179, bHide);
+#else   // MS2_GMS2
+        reinterpret_cast<Unk_CachedEntity*>(GO_ENTITY())->SetPropertyValueByKey<bool>(0xa0b6b179, bHide);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x14123c5c0, GameObject, vfunc_23, 140, 0x130E38CD);
@@ -1066,7 +1085,11 @@ MS2_REPLACE_METHOD(0x14123de70, GameObject, vfunc_51, 59, 0xEB312823);
 void GameObject::vfunc_52(double fTime)
 {
     float fScale = GetScale() / GetScaleAC();
+#ifndef MS2_GMS2
     if (fScale != m_fScaleA8)
+#else   // MS2_GMS2
+    if (m_fScaleA8 != fScale)
+#endif  // !MS2_GMS2
     {
         int bShrink = m_fScaleA8 - fScale > 0.0f ? 0 : 1;
         float fStep = 3.0f * (float)fTime;

@@ -272,7 +272,7 @@ void AdditionalCli::FUN_14096c3f0()
     if (!m_spLevel->GetParent()->GetFlag48())
         return;
     Unk_AcStanceInfo info;
-    info.m_a = m_spLevel->m_nDurationTick;
+    info.m_a = m_spLevel->m_nDurationTick /*GMS2 m_prop.m_nDurationTick*/;
     info.m_b = std::min<unsigned long>(GetRemainTicks(), info.m_a);
     UIStanceBar* pBar = Unk_AcFindUI<UIStanceBar>((eUIClassID)20378);
     if (pBar)
@@ -337,7 +337,7 @@ void AdditionalCli::Update()
     {
         RemoveKeepEffect();
     }
-    else if (!m_nKeepEffect && !m_spLevel->m_motion.m_strKeepEffect.IsEmpty())
+    else if (!m_nKeepEffect && !m_spLevel->m_prop.m_motion.m_strKeepEffect.IsEmpty())
     {
         PlayKeepEffect();
     }
@@ -399,7 +399,7 @@ void AdditionalCli::PlayKeepEffect()
     if (m_spLevel == 0)
         return;
 #endif  // MS2_GMS2
-    if (m_spLevel->m_motion.m_strKeepEffect.IsEmpty())
+    if (m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_strKeepEffect.IsEmpty())
         return;
 
 #ifdef MS2_GMS2
@@ -407,11 +407,11 @@ void AdditionalCli::PlayKeepEffect()
         return;
 #endif  // MS2_GMS2
     NoticeMessage kTarget;   // C3: was Unk_EffectTarget
-    ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion.m_strKeepEffect;
+    ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_strKeepEffect;
     ((NoticeMessage&)(kTarget)).SetActor(m_pOwner->GetObjectId());
     ((Unk_EffectTarget&)(kTarget)).m_nKind = WorldService::GetInstance()->FUN_141bd19d0(m_nCasterId);
     ((Unk_EffectTarget&)(kTarget)).m_b30 = true;
-    ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion.m_bIgnoreOptimalHideStartEffect /*GMS2 m_motion.m_bIgnoreOptimalHideKeepEffect*/;
+    ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_bIgnoreOptimalHideStartEffect /*GMS2 .m_bIgnoreOptimalHideKeepEffect*/;
     kTarget.SetLookupId(m_nCasterId);
     m_nKeepEffect = CEffectService::GetInstance()->FUN_1411a49c0(((Unk_EffectTarget&)(kTarget)));
 }
@@ -519,14 +519,14 @@ void AdditionalCli::PlayInvokeEffect()
     if (IsEffectDisabledByState())
         return;
 #endif  // MS2_GMS2
-    if (!m_spLevel->m_motion.m_strInvokeEffect.IsEmpty())
+    if (!m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_strInvokeEffect.IsEmpty())
     {
         Unk_WsC_GameObj* pCaster = WorldService::GetInstance()->FUN_141bd1200(m_nCasterId);
         if (pCaster != 0 && pCaster->vfunc_25() != 0)
             return;
         NoticeMessage kTarget;   // C3: was Unk_EffectTarget
-        ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion.m_strInvokeEffect;
-        ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion.m_bIgnoreOptimalHideStartEffect /*GMS2 m_motion.m_bIgnoreOptimalHideInvokeEffect*/;
+        ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_strInvokeEffect;
+        ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_bIgnoreOptimalHideStartEffect /*GMS2 .m_bIgnoreOptimalHideInvokeEffect*/;
         ((NoticeMessage&)(kTarget)).SetActor(m_pOwner->GetObjectId());
         ((Unk_EffectTarget&)(kTarget)).m_nKind = WorldService::GetInstance()->FUN_141bd19d0(m_nCasterId);
         kTarget.SetLookupId(m_nCasterId);
@@ -616,7 +616,7 @@ int AdditionalCli::GetSortOrder()
     if (m_spLevel == 0)
         return 0;
     int nOrder = 0;
-    if (m_spLevel->m_ui.m_nPriority != 0)
+    if (m_spLevel->m_ui /*GMS2 m_prop.m_ui*/.m_nPriority != 0)
         nOrder += 20;
     else if (m_spLevel->IsKeepCondition99())
         nOrder += 10;
@@ -634,7 +634,7 @@ void AdditionalCli::UpdateBuffUI()
     bool bMe = IsUpperTargetId(m_nCasterId);
     if (m_spLevel->m_ui.FUN_1401927c0(bMe))
 #else   // MS2_GMS2
-    if (m_spLevel->m_ui.m_eIconOnOff)
+    if (m_spLevel->m_prop.m_ui.m_eIconOnOff)
 #endif  // !MS2_GMS2
     {
         if (efd::DynamicCast<MyPC>(m_pOwner))
@@ -665,7 +665,7 @@ void AdditionalCli::UpdateShieldBar()
         return;
     if (m_spLevel == 0)
         return;
-    if (m_spLevel->m_shield.m_fHpByTargetMaxHP > 0.0f || m_spLevel->m_shield.m_nHpValue > 0)
+    if (m_spLevel->m_shield /*GMS2 m_prop.m_shield*/.m_fHpByTargetMaxHP > 0.0f || m_spLevel->m_shield /*GMS2 m_prop.m_shield*/.m_nHpValue > 0)
     {
         MS2Ptr<Unk_PCBaseComp_a68> spBar = GetOwner()->vfunc_81();
         if (spBar.get())
@@ -689,9 +689,9 @@ bool AdditionalCli::FUN_14096d6b0()
         return false;
 #else   // MS2_GMS2
     AdditionalLevelData* pLevel = m_spLevel.get();
-    if (pLevel->m_motion.m_strKeepEffect.IsEmpty())
+    if (pLevel->m_prop.m_motion.m_strKeepEffect.IsEmpty())
         return false;
-    if (pLevel->m_fCoolDownTime > 0.0f || pLevel->m_nDurationTick > 0)
+    if (pLevel->m_prop.m_fCoolDownTime > 0.0f || pLevel->m_prop.m_nDurationTick > 0)
         return false;
 #endif  // !MS2_GMS2
     return true;
@@ -718,7 +718,7 @@ void AdditionalCli::PlayStartEffect()
 {
     if (IsPortraitOwner())
         return;
-    if (m_spLevel->m_motion.m_strStartEffect.IsEmpty())
+    if (m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_strStartEffect.IsEmpty())
         return;
 
 #ifdef MS2_GMS2
@@ -731,8 +731,8 @@ void AdditionalCli::PlayStartEffect()
         if (pCaster != 0 && pCaster->vfunc_25() != 0)
             return;
         NoticeMessage kTarget;   // C3: was Unk_EffectTarget
-        ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion.m_strStartEffect;
-        ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion.m_bIgnoreOptimalHideStartEffect;
+        ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_strStartEffect;
+        ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_bIgnoreOptimalHideStartEffect;
         ((NoticeMessage&)(kTarget)).SetActor(m_pOwner->GetObjectId());
         ((Unk_EffectTarget&)(kTarget)).m_nKind = WorldService::GetInstance()->FUN_141bd19d0(m_nCasterId);
         kTarget.SetLookupId(m_nCasterId);
@@ -745,7 +745,7 @@ void AdditionalCli::PlayStopEffect(int nCaster)
 {
     if (IsPortraitOwner())
         return;
-    if (m_spLevel->m_motion.m_strStopEffect.IsEmpty())
+    if (m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_strStopEffect.IsEmpty())
         return;
 
 #ifdef MS2_GMS2
@@ -753,8 +753,8 @@ void AdditionalCli::PlayStopEffect(int nCaster)
         return;
 #endif  // MS2_GMS2
     NoticeMessage kTarget;   // C3: was Unk_EffectTarget
-    ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion.m_strStopEffect;
-    ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion.m_bIgnoreOptimalHideStartEffect /*GMS2 m_motion.m_bIgnoreOptimalHideStopEffect*/;
+    ((Unk_EffectTarget&)(kTarget)).m_strName = m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_strStopEffect;
+    ((Unk_EffectTarget&)(kTarget)).m_b31 = m_spLevel->m_motion /*GMS2 m_prop.m_motion*/.m_bIgnoreOptimalHideStartEffect /*GMS2 .m_bIgnoreOptimalHideStopEffect*/;
     ((NoticeMessage&)(kTarget)).SetActor(m_pOwner->GetObjectId());
     ((Unk_EffectTarget&)(kTarget)).m_nKind = WorldService::GetInstance()->FUN_141bd19d0(nCaster);
     kTarget.SetLookupId(nCaster);
@@ -768,6 +768,11 @@ int AdditionalCli::IsPortraitOwner()
 }
 
 #ifdef MS2_GMS2
+static inline bool HasState(const std::set<Unk_RequireState>& kStates, Unk_RequireState eState)
+{
+    return kStates.find(eState) != kStates.end();
+}
+
 // @gms 0x1405038e0 ?IsEffectDisabledByState@AdditionalCli@@QEAAHXZ
 int AdditionalCli::IsEffectDisabledByState()
 {
@@ -776,27 +781,9 @@ int AdditionalCli::IsEffectDisabledByState()
     AdditionalLevelData* pLevel = m_spLevel.get();
     if (!pLevel)
         return 0;
-    int nState = m_pOwner->GetCurStateId();
-    std::set<int>& kStates = pLevel->m_motion.m_setDisableEffectStates;
-    if (kStates.find(nState) != kStates.end())
+    Unk_RequireState eState = (Unk_RequireState)m_pOwner->GetCurStateId();
+    if (HasState(pLevel->m_prop.m_motion.m_setDisableEffectStates, eState))
         return 1;
-    return 0;
-}
-#endif  // MS2_GMS2
-
-#ifdef MS2_GMS2
-// Whether the player is using one of the skills the level asks for; an effect that is on stays on only then.
-static __forceinline int GetEnabledByRequireSkill(MyPC* pMyPC, const MS2Ptr<AdditionalLevelData>& spLevel, const int& bEnabled)
-{
-    if (pMyPC->GetCurStateId() == 16)
-    {
-        for (unsigned i = 0; i < spLevel->m_beginCondition.m_arrRequireSkillCodes.GetCount(); ++i)
-        {
-            unsigned nSkill = spLevel->m_beginCondition.m_arrRequireSkillCodes[i];
-            if (nSkill != 0 && pMyPC->GetCurrentSkillId() == nSkill)
-                return bEnabled;
-        }
-    }
     return 0;
 }
 #endif  // MS2_GMS2
@@ -811,7 +798,7 @@ void AdditionalCli::FUN_14096db40()
 #endif  // MS2_GMS2
     if (!m_bEnabled)
         return;
-    if (!m_spLevel->m_bImmediateActiveRequireSkill)
+    if (!m_spLevel->m_bImmediateActiveRequireSkill /*GMS2 m_prop.m_bImmediateActiveRequireSkill*/)
         return;
     MyPC* pMyPC = efd::DynamicCast<MyPC>(m_pOwner);
     if (!pMyPC)
@@ -833,7 +820,26 @@ void AdditionalCli::FUN_14096db40()
 #else   // MS2_GMS2
     if (m_spLevel->m_beginCondition.m_arrRequireSkillCodes.IsEmpty())
         return;
-    m_bEnabled = GetEnabledByRequireSkill(pMyPC, m_spLevel, m_bEnabled);
+    // An effect that is on stays on only while the player uses one of the skills the level asks for.
+    if (pMyPC->GetCurStateId() != 16)
+    {
+        m_bEnabled = 0;
+    }
+    else
+    {
+        bool bFound = false;
+        for (unsigned i = 0; i < m_spLevel->m_beginCondition.m_arrRequireSkillCodes.GetCount(); ++i)
+        {
+            unsigned nSkill = m_spLevel->m_beginCondition.m_arrRequireSkillCodes[i];
+            if (nSkill != 0 && pMyPC->GetCurrentSkillId() == nSkill)
+            {
+                bFound = true;
+                break;
+            }
+        }
+        if (!bFound)
+            m_bEnabled = 0;
+    }
 #endif  // !MS2_GMS2
     if (m_bEnabled == 0 && m_spLevel->IsKeepCondition99())
         StopEffects(m_nCasterId);
@@ -850,5 +856,5 @@ AdditionalCustomCli::AdditionalCustomCli(PCBase* pOwner, int nKey, int nId, unsi
     m_nOverlapCount = nCount;
     m_spLevel = SkillDataTableCli::GetInstance()->FUN_140aafef0(nId, 1);
     if (m_spLevel.get())
-        m_nOverlapCount = m_spLevel->m_nMaxBuffCount < nCount ? m_spLevel->m_nMaxBuffCount : nCount;
+        m_nOverlapCount = m_spLevel->m_nMaxBuffCount /*GMS2 m_prop.m_nMaxBuffCount*/ < nCount ? m_spLevel->m_nMaxBuffCount /*GMS2 m_prop.m_nMaxBuffCount*/ : nCount;
 }

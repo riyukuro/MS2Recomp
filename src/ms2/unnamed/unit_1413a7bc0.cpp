@@ -148,6 +148,7 @@ int CGuideConditionQuestComplete::vfunc_3()
 }
 MS2_REPLACE_METHOD(0x1413A7F50, CGuideConditionQuestComplete, vfunc_3, 51, 0x8AC757D6);
 
+#ifndef MS2_GMS2
 // @0x1413a7f90
 int CGuideConditionQuestComplete::vfunc_8()
 {
@@ -156,6 +157,7 @@ int CGuideConditionQuestComplete::vfunc_8()
     return m_n20;
 }
 MS2_REPLACE_METHOD(0x1413A7F90, CGuideConditionQuestComplete, vfunc_8, 31, 0xA6486D72);
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionQuestProgress -------------------------------------------------------------------------------------------
 
@@ -189,6 +191,7 @@ int CGuideConditionQuestProgress::vfunc_3()
 }
 MS2_REPLACE_METHOD(0x1413A80B0, CGuideConditionQuestProgress, vfunc_3, 51, 0x6667D788);
 
+#ifndef MS2_GMS2
 // @0x1413a80f0
 int CGuideConditionQuestProgress::vfunc_8()
 {
@@ -197,6 +200,7 @@ int CGuideConditionQuestProgress::vfunc_8()
     return m_n20;
 }
 MS2_REPLACE_METHOD(0x1413A80F0, CGuideConditionQuestProgress, vfunc_8, 31, 0xA6486D72);
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionDead ----------------------------------------------------------------------------------------------------
 
@@ -237,12 +241,14 @@ int CGuideConditionDead::vfunc_3()
 }
 MS2_REPLACE_METHOD(0x1413A8210, CGuideConditionDead, vfunc_3, 66, 0x63E40D3D);
 
+#ifndef MS2_GMS2
 // @0x1413a8260
 int CGuideConditionDead::vfunc_8()
 {
     return 0;
 }
 MS2_REPLACE_METHOD(0x1413A8260, CGuideConditionDead, vfunc_8, 8, 0x7F371472);
+#endif  // !MS2_GMS2
 
 // ---- CGuideConditionConstructMode -------------------------------------------------------------------------------------------
 

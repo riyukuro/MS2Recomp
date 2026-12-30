@@ -29,7 +29,7 @@ inline int StoreInt64(__int64 v, unsigned char* dst) { *(__int64*)dst = v; retur
 inline int StoreBytes(const void* data, unsigned count, unsigned char* dst) { memcpy(dst, data, count); return count; }  // @0x14020aec0
 inline int StoreString(const CString& s, unsigned char* dst)                                              // @0x14020b020
 { *(unsigned short*)dst = (unsigned short)s.GetLength(); memcpy(dst + 2, (const char*)s, (size_t)s.GetLength()); return GetStringSize(s); }
-inline int StoreUnicodeString(const CStringW& s, unsigned char* dst)                                             // @0x14020b170
+inline int /*GMS2 unsigned*/ StoreUnicodeString(const CStringW& s, unsigned char* dst)                                             // @0x14020b170
 { *(unsigned short*)dst = (unsigned short)s.GetLength(); memcpy(dst + 2, (const wchar_t*)s, (size_t)s.GetLength() * 2); return GetUnicodeStringSize(s); }
 inline int StoreFloat(float v, unsigned char* dst) { *(float*)dst = v; int n = (int)(__int64)v; return GetInt32Size(n); }  // @0x14020b410
 // Writes the three floats of a point through the virtual float encoder (slot 5).
@@ -55,37 +55,48 @@ struct Unk_PacketBuffer {
     char* bytes;
     size_t used, room;
     int step;
-    __forceinline void Resize(size_t want)
+    __declspec(noinline) bool SetCount(size_t want, int growBy) { return Resize(want, growBy); }
+    __forceinline bool Resize(size_t want, int growBy)
     {
+        if (growBy != -1) step = growBy;
         if (want == 0) {
             if (bytes) { free(bytes); bytes = 0; }
             used = 0;
             room = 0;
-            return;
+        } else if (want <= room) {
+            used = want;
+        } else {
+            if (!Grow(want)) return false;
+            used = want;
         }
+        return true;
+    }
+    __forceinline bool Grow(size_t want)
+    {
         if (want > room) {
-            size_t extra = step;
             if (!bytes) {
-                extra = extra > want ? extra : want;
-                bytes = static_cast<char*>(calloc(extra, 1));
-                if (!bytes) return;
-                room = extra;
-            }
-            else {
+                size_t total = (size_t)step > want ? (size_t)step : want;
+                bytes = static_cast<char*>(calloc(total, 1));
+                if (!bytes) return false;
+                room = total;
+            } else {
+                size_t extra = step;
                 if (extra == 0) {
                     extra = used / 8;
                     extra = extra < 4 ? 4 : (extra > 1024 ? 1024 : extra);
                 }
-                size_t total = want < room + extra ? room + extra : want;
+                size_t total;
+                if (want < room + extra) total = room + extra;
+                else total = want;
                 char* moved = static_cast<char*>(calloc(total, 1));
-                if (!moved) return;
-                Checked::memmove_s(moved, used, bytes, used);
+                if (!moved) return false;
+                ATL::CDefaultElementTraits<char>::RelocateElements(moved, bytes, used);
                 free(bytes);
                 bytes = moved;
                 room = total;
             }
         }
-        used = want;
+        return true;
     }
 };
 // @0x14020b630. The GMS2 image calls it everywhere, 1,923 times.
@@ -96,7 +107,7 @@ inline __declspec(noinline) void COutPacket::EnsureBufferCapacity(unsigned n)
     if (neededBufferSize > m_aBuffer.GetCount()) {
         size_t newSize = m_aBuffer.GetCount();
         do { newSize <<= 1; } while (neededBufferSize > newSize);
-        reinterpret_cast<Unk_PacketBuffer&>(m_aBuffer).Resize(newSize);
+        reinterpret_cast<Unk_PacketBuffer&>(m_aBuffer).Resize(newSize, -1);
     }
 }
 #endif  // !MS2_GMS2

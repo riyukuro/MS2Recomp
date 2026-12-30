@@ -695,7 +695,7 @@ static bool ImageJsonTranscode(ImageJsonStringStream& input, ImageJsonBuffer& ou
     output.Put(input.Take());
     return true;
 }
-void ImageJsonWriter::WriteString(const char* str, unsigned length) {
+void /*GMS2 inline void*/ ImageJsonWriter::WriteString(const char* str, unsigned length) {
     static const char escape[256] = {
         'u','u','u','u','u','u','u','u','b','t','n','u','f','r','u','u',
         'u','u','u','u','u','u','u','u','u','u','u','u','u','u','u','u',
@@ -1021,7 +1021,11 @@ template<class Output> bool ImageJsonValidateUtf8(ImageJsonStringStream& input, 
 template<class Output> static bool ImageJsonValidateInput(ImageJsonStringStream& input, Output& output) {
     return ImageJsonValidateUtf8(input, output);
 }
+#ifndef MS2_GMS2
 template<unsigned flags, class Output> void ImageJsonReader::ParseStringToStream(ImageJsonStringStream& stream, Output& output) {
+#else   // MS2_GMS2
+template<unsigned flags, class Output> __forceinline void ImageJsonReader::ParseStringToStream(ImageJsonStringStream& stream, Output& output) {
+#endif  // !MS2_GMS2
     static const char escape[256] = {
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

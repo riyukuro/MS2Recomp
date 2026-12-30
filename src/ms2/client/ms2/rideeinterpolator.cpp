@@ -24,6 +24,30 @@ void EulerToMatrix(const efd::Point3& kEuler, NiMatrix3& kOut);    // euler angl
 void FUN_140a0b1f0(const NiMatrix3&, efd::Point3&);   // C3: rotation to euler angles (degrees, negated)
 class Unk_RiApp;
 
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/rotationrows_gms2.h"
+
+// The engine's cast is expanded here: the walk over the class records and the cast itself.
+static __forceinline bool IsKind(const NiRTTI* pkRTTI, const NiObjectNET* pkObject)
+{
+    const NiRTTI* pkTmp = pkObject->GetRTTI();
+    while (pkTmp)
+    {
+        if (pkTmp == pkRTTI)
+            return true;
+        pkTmp = pkTmp->GetBaseRTTI();
+    }
+    return false;
+}
+
+static __forceinline NiNode* CastNode(NiObjectNET* pkObject)
+{
+    if (!pkObject)
+        return 0;
+    return IsKind(&NiNode::ms_RTTI, pkObject) ? (NiNode*)pkObject : 0;
+}
+#endif  // MS2_GMS2
 RideeInterpolator::RideeInterpolator()
     : NiTransformInterpolator()
 {
@@ -58,7 +82,11 @@ bool RideeInterpolator::Update(float fTime, NiObjectNET* pkInterpTarget, NiQuatT
     MS2SvrPtr<CRideeData> spData = spRidee->GetData();
     if (spData == 0)
         return false;
+#ifndef MS2_GMS2
     efd::SmartPointer<NiNode> spNode(NiDynamicCast(NiNode, pkInterpTarget));
+#else   // MS2_GMS2
+    efd::SmartPointer<NiNode> spNode(CastNode(pkInterpTarget));
+#endif  // !MS2_GMS2
     NiAVObject* pRoot = FUN_141b6ef70(pBody->GetEntityID());
     if ((spNode ? true : false) && pRoot != 0)
     {
@@ -75,9 +103,15 @@ bool RideeInterpolator::Update(float fTime, NiObjectNET* pkInterpTarget, NiQuatT
         NiMatrix3 kRot = kXform.m_Rotate;
         efd::Point3 kEuler;
         efd::Point3 kSeatRot(spModel->m_vRotation.x, spModel->m_vRotation.y, spModel->m_vRotation.z);
+#ifndef MS2_GMS2
         NiMatrix3 kSeat;
         EulerToMatrix(kSeatRot, kSeat);
         kRot = kRot * kSeat;
+#else   // MS2_GMS2
+        RotationRows kSeat;
+        EulerToMatrix(kSeatRot, reinterpret_cast<NiMatrix3&>(kSeat));
+        kRot = kRot * reinterpret_cast<NiMatrix3&>(kSeat);
+#endif  // !MS2_GMS2
         FUN_140a0b1f0(static_cast<const NiMatrix3&>(kRot), reinterpret_cast<efd::Point3&>(kEuler));
         efd::Point3 kX;
         ((efd::Matrix3*)(class NiMatrix3 const*)(&kRot))->GetCol(0, *(class efd::Point3*)(&kX));

@@ -17,6 +17,14 @@
 #include "ms2/placeholder/ms2stdafx.h"
 #include <errno.h>
 #include <string.h>
+
+#ifdef MS2_GMS2
+#include <set>
+// The global client expands the end of a set and calls only clear().
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned int, std::less<unsigned int>, std::allocator<unsigned int>, false> >::erase/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned int, std::less<unsigned int>, std::allocator<unsigned int>, false> >::_Tidy
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned int, std::less<unsigned int>, std::allocator<unsigned int>, false> >::~_Tree
+#endif  // MS2_GMS2
 #include "ms2/placeholder/setitemtable.h"
 #include "logstring.h"
 #include "ms2/placeholder/tixmldocument.h"
@@ -27,7 +35,6 @@
 #include "ms2/commonfiles/filesystem.h"
 
 #ifdef MS2_GMS2
-#include <set>
 #include "ms2_gms2_log.h"
 #include "ms2/commonfiles/setitemoptionpart.h"
 #include "ms2/commonfiles/stat.h"
@@ -224,6 +231,10 @@ void SetItemTable::SetInit(bool b)
     s_bInit = b;
 }
 #else   // MS2_GMS2
+// The name tables of the market sort enums (header statics).
+static CString s_sortNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
+static CString s_premiumSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd"};
+
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);
 int XmlGetAttr(class TiXmlElement*, char const*, int&);
 int XmlGetAttr(class TiXmlElement*, char const*, __int64&);
@@ -333,7 +344,7 @@ int SetItemTable::LoadSets()
         }
         CString strItems = XmlText(pNode, "itemIDs");
         ATL::CAtlArray<unsigned> items;
-        XmlSplitImpl<unsigned>(strItems, items, ",");
+        XmlSplit(strItems, items, ",");
         for (unsigned j = 0; j < items.GetCount(); j++)
         {
             if (spInfo->m_items.insert(items[j]).second == false)
@@ -396,7 +407,7 @@ int SetItemTable::LoadOptions()
             {
                 CString strIds;
                 if (XmlGetAttr(pPart, "additionalEffectID", strIds) == 0)
-                    XmlSplitImpl<unsigned>(strIds, (ATL::CAtlArray<unsigned>&)spPart->m_effectIds, ",");
+                    XmlSplit(strIds, (ATL::CAtlArray<unsigned>&)spPart->m_effectIds, ",");
             }
             {
                 CString strLevels;
@@ -478,7 +489,8 @@ void SetItemTable::CheckSkinItems()
     for (POSITION pos = m_spSets->GetStartPosition(); pos != NULL; m_spSets->GetNext(pos))
     {
         SetItemInfoPtr spInfo = m_spSets->GetValueAt(pos);
-        for (std::set<unsigned>::iterator it = spInfo->m_items.begin(); it != spInfo->m_items.end(); ++it)
+        std::set<unsigned>& items = spInfo->m_items;
+        for (std::set<unsigned>::iterator it = items.begin(); it != items.end(); ++it)
         {
             unsigned nItemId = *it;
             MS2Ptr<CItemData> spItem = FUN_14053f870(nItemId);
@@ -498,7 +510,7 @@ void SetItemTable::CheckSkinItems()
                 Unk_SetItemLog(GetLogString(), 2, 0x13,
                                SET_READ_ERROR L"[<ms2> {0}] SetitemIDs should use item that itemID and originID is same. "
                                               L"setID = {1}, itemID = {2}, originID = {3}",
-                               strPath, spInfo->m_nId, nItemId, (unsigned)spItem->model.originID);
+                               strPath, spInfo->m_nId, nItemId, reinterpret_cast<const unsigned&>(spItem->model.originID));
             }
         }
     }

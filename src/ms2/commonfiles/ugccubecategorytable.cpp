@@ -276,6 +276,15 @@ bool UGCCubeCategoryTable::LoadTrophies()
 }
 #endif  // !MS2_GMS2
 
+#ifdef MS2_GMS2
+// The menu loop leaves out elements that a feature or the locale switches off.
+static inline bool IsSkipped(TiXmlElement* pElement)
+{
+    bool bAvailable = IsElementAvailable((struct Unk_XmlElement*)(pElement)) != 0;
+    return !bAvailable;
+}
+#endif  // MS2_GMS2
+
 // @0x140886af0
 void UGCCubeCategoryTable::LoadMenus()
 {
@@ -294,7 +303,12 @@ void UGCCubeCategoryTable::LoadMenus()
             {
                 for (TiXmlElement* pMenu = ((class TiXmlElement*)((class Unk_XmlNode*)(pMenus))->FirstChild("menu")); pMenu != 0; pMenu = ((class TiXmlElement*)((class Unk_XmlNode*)(pMenu))->NextSibling("menu")))
                 {
+#ifndef MS2_GMS2
                     if (!IsElementAvailable((struct Unk_XmlElement*)(pMenu)))
+#else   // MS2_GMS2
+                    const bool bSkip = IsSkipped(pMenu);
+                    if (bSkip)
+#endif  // !MS2_GMS2
                         continue;
                     int nName = 0;
                     XmlGetAttr((class TiXmlElement*)(pMenu), "name", *(unsigned int*)&static_cast<int&>(nName));

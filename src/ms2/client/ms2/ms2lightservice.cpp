@@ -65,12 +65,21 @@ class Unk_AeGraphicOption;
 class Unk_AeGameOption { public: Unk_AeGraphicOption* GetGraphicOption(); };
 struct Unk_GraphicState;
 bool IsHdrEnabled(const Unk_GraphicState* p);
+#ifndef MS2_GMS2
 class Unk_AeFeatureState { public: bool IsActive() const; };
+#else   // MS2_GMS2
+class Unk_AeFeatureState { public: bool IsActive() const { return m_bActive; } unsigned char m_pad0[0x90]; bool m_bActive; };
+#endif  // !MS2_GMS2
 class Unk_AeFeatureMgr   // C3: member view for the former free stand-ins
 {
 public:
     static class Unk_AeFeatureMgr* FUN_1409a8b20();
 };
+
+#ifdef MS2_GMS2
+// The list's destructor is called, not expanded, in the image.
+// MS2_GMS2_LIB noinline std::list<efd::utf8string, efd::CustomAllocator<efd::utf8string> >::~list
+#endif  // MS2_GMS2
 
 // ---- static initializers (.text$di, in this order) ----
 // Light entities added while a world loads (SetLightAddedCallback(QueueLight)); CreateQueuedLights empties it.
@@ -378,8 +387,12 @@ void MS2LightService::UpdateLightShadow(egf::Entity* pEntity)
             if (pEntity->GetPropertyValue(kPropertyID_StandardModelLibrary_CastShadows, bCastShadows) == PropertyResult_OK)
                 m_lightShadow.insert(std::make_pair(pEntity->GetEntityID(), bCastShadows));
         }
+#ifndef MS2_GMS2
         bool bOff = false;
         pEntity->SetPropertyValue(kPropertyID_StandardModelLibrary_CastShadows, bOff);
+#else   // MS2_GMS2
+        pEntity->SetPropertyValue(kPropertyID_StandardModelLibrary_CastShadows, false);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x1414C0670, MS2LightService, UpdateLightShadow, 393, 0x8A98B89F);
@@ -485,6 +498,14 @@ void MS2LightService::RemoveRenderedEntity(egf::Entity* pEntity, NiAVObject* pAV
 }
 MS2_REPLACE_METHOD(0x1414C0BB0, MS2LightService, RemoveRenderedEntity, 421, 0x7C9D8B1A);
 
+#ifdef MS2_GMS2
+// Empties the list; a function of its own in the image.
+static __declspec(noinline) void ClearEntityList(std::list<egf::EntityID>& ids)
+{
+    ids.clear();
+}
+#endif  // MS2_GMS2
+
 #ifndef MS2_HOOK_DLL
 // @0x1414c0d60
 bool MS2LightService::CreateQueuedLights()
@@ -560,7 +581,11 @@ bool MS2LightService::CreateQueuedLights()
         TSingleton<CEffectService>::GetInstance()->AttachEntityLight(entityID, pEntity);
         UpdateShadowCaster(pLight, pEntity);
     }
+#ifndef MS2_GMS2
     s_queuedLights.clear();
+#else   // MS2_GMS2
+    ClearEntityList(s_queuedLights);
+#endif  // !MS2_GMS2
     SetLightAddedCallback(0);
     UpdateRelightingMode();
     UpdateLightShadows();

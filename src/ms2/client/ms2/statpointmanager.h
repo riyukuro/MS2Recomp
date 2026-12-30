@@ -30,7 +30,11 @@ public:
     int GetStatPoints(Unk_StatKey nStat);        // 0x140caa1e0 points spent on one stat (0 when none)
     unsigned GetExtra(Unk_ExtraKey nKey);   // 0x140caa220 value of the per-key table (0 when none)
     int GetTotal();                         // 0x140caa260
+#ifndef MS2_GMS2
     void RequestAdd(int nStat, int nAmount);   // 0x140caa280 sends opcode 0x99 mode 2 unless the stat limit is reached
+#else   // MS2_GMS2
+    void RequestAdd(int nStat);                // one point at a time: the packet has no amount
+#endif  // !MS2_GMS2
     void RequestReset();                    // 0x140caa3b0 sends opcode 0x99 mode 3 when points were spent
 
 private:

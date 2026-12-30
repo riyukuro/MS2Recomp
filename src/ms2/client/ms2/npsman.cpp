@@ -58,6 +58,10 @@ CNPSMan* TSingleton<CNPSMan>::s_instance = 0;                   // 0x143abf520
 CNPSMan::CNPSMan()
     : m_hPlayer(0), m_nMode(0), m_str18(L""), m_str20(L""), m_bArmed(false), m_bShown(false)
 {
+
+#ifdef MS2_GMS2
+    m_nMode = 0;
+#endif  // MS2_GMS2
 }
 
 // @0x140db8e30
@@ -89,14 +93,17 @@ void CNPSMan::ShowSurvey()
 #ifndef MS2_GMS2
     OpenSurveyWindowA((const char*)m_strSurveyUrl, 1, (const char*)StringFormat(DAT_142e36cd4, *reinterpret_cast<const unsigned __int64*>(&m_hPlayer)), DAT_1439f5dd0);
 #else   // MS2_GMS2
+    const wchar_t* pszParameters = 0;
     CStringW strParameters = GetLanguageParameter();
-    OpenSurveyW(m_nMode, m_hPlayer, m_str18, m_str20, strParameters.IsEmpty() ? 0 : (const wchar_t*)strParameters);
+    if (!strParameters.IsEmpty())
+        pszParameters = strParameters;
+    OpenSurveyW(m_nMode, m_hPlayer, m_str18, m_str20, pszParameters);
 #endif  // !MS2_GMS2
     m_bShown = true;
 }
 
 #ifdef MS2_GMS2
-// @gms 0x1407443c0 ?GetLanguageParameter@CNPSMan@@SA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
+// @gms 0x1407443c0 ?GetLanguageParameter@CNPSMan@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
 CStringW CNPSMan::GetLanguageParameter()
 {
     switch (GetLanguage())
@@ -114,7 +121,7 @@ CStringW CNPSMan::GetLanguageParameter()
 }
 
 // The American service has one code per connection region and platform.
-// @gms 0x140744220 ?GetGameCode@CNPSMan@@SAIXZ
+// @gms 0x140744220 ?GetGameCode@CNPSMan@@QEAAIXZ
 unsigned int CNPSMan::GetGameCode()
 {
     switch (GetRegion())
@@ -128,24 +135,25 @@ unsigned int CNPSMan::GetGameCode()
     default:
         return 0;
     }
-    bool bSecondPlatform = false;
+    BOOL bSecondPlatform = FALSE;
     CClientPlatformNexonAmerica* pPlatform = dynamic_cast<CClientPlatformNexonAmerica*>(GetClientPlatform());
     if (pPlatform && pPlatform->m_nPlatform == 2)
-        bSecondPlatform = true;
+        bSecondPlatform = TRUE;
     const Unk_GoConnect* pConnect = &TSingleton<CGameOption>::s_instance->m_connect;
-    if (!pConnect)
-        return 238105;
-    CStringW strRegion = pConnect->m_str00;
-    if (strRegion.Compare(L"uswest") == 0)
-        return bSecondPlatform ? 243105 : 238105;
-    if (strRegion.Compare(L"useast") == 0)
-        return bSecondPlatform ? 244105 : 239105;
-    if (strRegion.Compare(L"eu") == 0)
-        return bSecondPlatform ? 245105 : 240105;
-    if (strRegion.Compare(L"oc") == 0)
-        return bSecondPlatform ? 247105 : 242105;
-    if (strRegion.Compare(L"br") == 0)
-        return bSecondPlatform ? 246105 : 241105;
+    if (pConnect)
+    {
+        CStringW strRegion = pConnect->m_str00;
+        if (strRegion.Compare(L"uswest") == 0)
+            return bSecondPlatform ? 243105 : 238105;
+        if (strRegion.Compare(L"useast") == 0)
+            return bSecondPlatform ? 244105 : 239105;
+        if (strRegion.Compare(L"eu") == 0)
+            return bSecondPlatform ? 245105 : 240105;
+        if (strRegion.Compare(L"oc") == 0)
+            return bSecondPlatform ? 247105 : 242105;
+        if (strRegion.Compare(L"br") == 0)
+            return bSecondPlatform ? 246105 : 241105;
+    }
     return 238105;
 }
 #endif  // MS2_GMS2

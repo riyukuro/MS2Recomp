@@ -33,6 +33,10 @@
 #include <atlcoll.h>
 #include "ms2/client/ms2/pcbase.h"
 #include "ms2/client/ms2/storeslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/storeslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/partymanager.h"
 #include "ms2/client/ms2/uimessagebox.h"
 #include "ms2/client/ms2/uimessageboxdata.h"
@@ -210,19 +214,15 @@ class Unk_StCandList { public: char m_pad[0x40]; };
 
 // ---- UIStatusEventListener -------------------------------------------------------------------------------------------
 
-
 #ifdef MS2_GMS2
-__declspec(noinline)   // the same for the constructor
+__declspec(noinline)
 #endif  // MS2_GMS2
+
 // @0x141b0cc00
 UIStatusEventListener::UIStatusEventListener()
 {
 }
 
-
-#ifdef MS2_GMS2
-__declspec(noinline)   // own source file in the original: the dialogs of this unit call it
-#endif  // MS2_GMS2
 // @0x141b0cc20
 UIStatusEventListener::~UIStatusEventListener()
 {

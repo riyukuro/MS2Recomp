@@ -18,7 +18,9 @@
 static CString s_commonSortNames[]={"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
 
 // This formatter constructor belongs to 0x14020a410 in an earlier unit.
+#ifndef MS2_GMS2
 template<> fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t>>::MakeValue(const wchar_t*);
+#endif  // !MS2_GMS2
 
 __int64 GetServerTime();
 COutputStream & FUN_14070fa20(COutputStream &, unsigned __int64);  // C3: the definition's signature
@@ -174,8 +176,12 @@ void PacketLogQueue::PrintPacketLogs() {
         if(entry.type!=0) text.AppendFormat(L"{{\"type\":%d, \"loopback\":%d, \"time\":\"%I64u\"}},\r\n",entry.type,entry.loopback,entry.time);
     }
     text+=L"]";
+#ifndef MS2_GMS2
     const wchar_t* raw=text;
     static_cast<Unk_CommonLog*>(GetLogString())->Log(0,0,12,raw);
+#else   // MS2_GMS2
+    static_cast<Unk_CommonLog*>(GetLogString())->Log(0,0,12,static_cast<const wchar_t*>(text));
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14026DE30, PacketLogQueue, PrintPacketLogs, 312, 0xD695911F);
 // @0x14026df70

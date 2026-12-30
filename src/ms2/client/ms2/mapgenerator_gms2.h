@@ -55,7 +55,7 @@ struct CubeCell
 {
     CubeCell() {}
     CubeCell(int nX, int nY, int nZ) : x(nX), y(nY), z(nZ) {}
-    bool operator==(const CubeCell& other) const { return x == other.x && y == other.y && z == other.z; }
+    bool operator==(const CubeCell& other) const;
     bool operator<(const CubeCell& other) const;            // x, then y, then z
 
     unsigned x, y, z;
@@ -108,6 +108,9 @@ class MapPainter
 public:
     struct Block
     {
+        Block() {}
+        Block(const char* szName, int eType) : m_strName(szName), m_eType(eType) {}
+
         CStringA m_strName;                                 // model name of the cube
         int m_eType;                                        // MapBlockType
     };
@@ -122,7 +125,7 @@ public:
     void AddBlock(const char* szName, int eType);
     int GetBlockType(unsigned nBlock) const;
     egf::EntityPtr CreateBlock(unsigned nBlock, int& eType) const;
-    static egf::EntityPtr CreateBlockEntity(const char* szName);
+    egf::EntityPtr CreateBlockEntity(const char* szName) const;
     void ClearWater(CubeField& field) const;
     void ClearObjects(CubeField& field) const;
 
@@ -152,7 +155,7 @@ public:
     void FindCliffs(CubeField& field, CubeCellArray& cells);
 };
 
-// Perion, Ludibrium and Ellinia share their functions (one address in the image) and differ in the block list.
+// Ludibrium and Ellinia are Perion with another block list.
 class PerionPainter : public MapPainter
 {
 public:
@@ -161,20 +164,16 @@ public:
     virtual void PaintGround(CubeField& field, MapGenParams& params);
 };
 
-class LudibriumPainter : public MapPainter
+class LudibriumPainter : public PerionPainter
 {
 public:
     LudibriumPainter();
-    virtual bool MakeTerrain(CubeField& field, MapGenParams& params);
-    virtual void PaintGround(CubeField& field, MapGenParams& params);
 };
 
-class ElliniaPainter : public MapPainter
+class ElliniaPainter : public PerionPainter
 {
 public:
     ElliniaPainter();
-    virtual bool MakeTerrain(CubeField& field, MapGenParams& params);
-    virtual void PaintGround(CubeField& field, MapGenParams& params);
 };
 
 class CavePainter : public MapPainter
@@ -227,7 +226,11 @@ public:
     struct BlockSorter
     {
         void Sort(PendingArray& blocks, int nSort);
-        bool operator()(const Pending* pA, const Pending* pB) const { return m_pKeys->find(pA)->second < m_pKeys->find(pB)->second; }
+        bool operator()(const Pending* pA, const Pending* pB) const
+        {
+            const int nKey = m_pKeys->find(pA)->second;
+            return nKey < m_pKeys->find(pB)->second;
+        }
 
         std::map<const Pending*, int>* m_pKeys;
     };

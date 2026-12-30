@@ -5,10 +5,15 @@
 554a
     // MS2: m_uiMeshSize is 32-bit (v2525 NxU32), so the NIF field loads straight into it, as in the exe
 .
-524c
-    // x64 port: m_uiMeshSize is a size_t; the NIF field is 32 bits
+524a
+#else
     unsigned int uiMeshSize = (unsigned int)m_uiMeshSize;
     NiStreamSaveBinary(kStream, uiMeshSize);
+#endif
+.
+523a
+    // x64 port: m_uiMeshSize is a size_t; the NIF field is 32 bits
+#if defined(EE_CONFIG_SHIPPING)
 .
 350a
     m_pkTriangleMesh = 0;  // MS2: the mesh is not cached on the descriptor
@@ -25,6 +30,10 @@
             m_kMeshName = m_kMeshName;
 .
 249a
+#else
+    if (bCheckPlatform && (GetBit(COOKED_FOR_WIN32_MASK) || GetBit(COOKED_FOR_PS3_MASK) ||
+        GetBit(COOKED_FOR_XENON_MASK)))
+    {
         switch (NiSystemDesc::GetSystemDesc().GetPlatformID())
         {
             case NiSystemDesc::NI_WIN32: if (!GetBit(COOKED_FOR_WIN32_MASK)) goto ms2TriBadPlatform; break;
@@ -35,10 +44,10 @@
     }
     if (false)  // MS2: reached by goto from the platform switch
     { ms2TriBadPlatform:
+#endif
 .
-248c
-    if (bCheckPlatform && (GetBit(COOKED_FOR_WIN32_MASK) || GetBit(COOKED_FOR_PS3_MASK) ||
-        GetBit(COOKED_FOR_XENON_MASK)))
+247a
+#if defined(EE_CONFIG_SHIPPING)  // MS2: the global client keeps the call
 .
 241,246c
     // MS2: no early return for an already-created mesh (it is never cached, see the end).
@@ -55,6 +64,10 @@
         EE_UNUSED_ARG(bKeepData);
 .
 129a
+#else
+    if (bCheckPlatform && (GetBit(COOKED_FOR_WIN32_MASK) || GetBit(COOKED_FOR_PS3_MASK) ||
+        GetBit(COOKED_FOR_XENON_MASK)))
+    {
         switch (NiSystemDesc::GetSystemDesc().GetPlatformID())
         {
             case NiSystemDesc::NI_WIN32: if (!GetBit(COOKED_FOR_WIN32_MASK)) goto ms2ConvexBadPlatform; break;
@@ -65,10 +78,10 @@
     }
     if (false)  // MS2: reached by goto from the platform switch
     { ms2ConvexBadPlatform:
+#endif
 .
-128c
-    if (bCheckPlatform && (GetBit(COOKED_FOR_WIN32_MASK) || GetBit(COOKED_FOR_PS3_MASK) ||
-        GetBit(COOKED_FOR_XENON_MASK)))
+127a
+#if defined(EE_CONFIG_SHIPPING)  // MS2: the global client keeps the call
 .
 121,126c
     // MS2: no early return for an already-created mesh (it is never cached, see the end).

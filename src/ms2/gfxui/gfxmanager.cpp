@@ -11,7 +11,11 @@
 #define GFX_USE_VIDEO_WIN32               // sfvideo.h (GFxVideo)
 #define SF_GFX_PLAYERIMPL                   // gfx_movieimpl.h: MovieImpl : Movie (the focused text field queries)
 #include "ms2/placeholder/ms2stdafx.h"
+#ifndef MS2_GMS2
 #pragma float_control(precise, on)
+#else   // MS2_GMS2
+// The global client's build of this library uses the game's /fp:fast.
+#endif  // !MS2_GMS2
 // The exe calls strcmp (SFstrcmp, pinned below), wcslen (GetImeCompositionString) and memset (CRBTree::NewNode) out of line; /Oi would expand them inline.
 #pragma function(strcmp, memset)
 #pragma function(wcslen)
@@ -332,7 +336,11 @@ bool GFxManager::OnDeviceRestored()
         if (spMovie) {
             if (!spMovie->vfunc_13()) {
                 m_lock.Unlock();
+#ifndef MS2_GMS2
                 throw 0xd;
+#else   // MS2_GMS2
+                return false;
+#endif  // !MS2_GMS2
             }
         }
     }
@@ -753,6 +761,7 @@ int GFxManager::FUN_1422aff10(float fScale)
 MS2_REPLACE_METHOD(0x1422AFF10, GFxManager, FUN_1422aff10, 315, 0x2A3E71D8);
 
 // @0x1422b0060
+#ifndef MS2_GMS2
 void GFxManager::SetMoviesScale(float fScale)
 {
     float fCurScale = GetMovieScale(2);
@@ -769,6 +778,34 @@ void GFxManager::SetMoviesScale(float fScale)
     }
     m_lock.Unlock();
 }
+#else   // MS2_GMS2
+// FindMovie, expanded in place
+__forceinline GFxMovie* GFxManager::FindMovieHere(int nMovieId)
+{
+    m_lock.DoLock();
+    NiPointer<GFxMovie> spMovie = 0;
+    m_mapMovies.Lookup(nMovieId, spMovie);
+    m_lock.Unlock();
+    return spMovie;
+}
+
+void GFxManager::SetMoviesScale(float fScale)
+{
+    float fCurScale = GetMovieScale(2);
+    if (fCurScale != fScale) {
+        m_lock.DoLock();
+        for (POSITION pos = m_mapMovies.GetHeadPosition(); pos != NULL; m_mapMovies.GetNext(pos)) {
+            NiPointer<GFxMovie> spMovie = m_mapMovies.GetValueAt(pos);
+            if (spMovie) {
+                if (spMovie == FindMovieHere(4))
+                    continue;
+                spMovie->SetScale(fScale);
+            }
+        }
+        m_lock.Unlock();
+    }
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x1422B0060, GFxManager, SetMoviesScale, 303, 0x364D4078);
 
 // @0x1422b01a0

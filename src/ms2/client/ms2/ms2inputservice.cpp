@@ -168,10 +168,15 @@ efd::AsyncResult MS2InputService::OnTick()
         {
             if (m_spGamePad)
             {
+#ifndef MS2_GMS2
                 float fX = (float)m_spGamePad->GetStickAxisValue(NiInputGamePad::NIGP_STICK_LEFT | NiInputGamePad::NIGP_STICK_AXIS_H);
                 int nX = (int)(fX * FUN_140d8bde0());
                 float fY = (float)m_spGamePad->GetStickAxisValue(NiInputGamePad::NIGP_STICK_LEFT | NiInputGamePad::NIGP_STICK_AXIS_V);
                 int nY = (int)(fY * FUN_140d8be10());
+#else   // MS2_GMS2
+                int nX = (int)(m_spGamePad->GetStickAxisValue(NiInputGamePad::NIGP_STICK_LEFT | NiInputGamePad::NIGP_STICK_AXIS_H) * FUN_140d8bde0());
+                int nY = (int)(m_spGamePad->GetStickAxisValue(NiInputGamePad::NIGP_STICK_LEFT | NiInputGamePad::NIGP_STICK_AXIS_V) * FUN_140d8be10());
+#endif  // !MS2_GMS2
                 ((class Unk_RsApp*)FUN_140aadf80())->MoveCursor(nX, nY);
                 if (m_nLeftDown != 0)
                 {

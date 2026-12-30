@@ -13,7 +13,7 @@
 
 // The wrapper of a child object, for units in which the wrapper's class is only declared.
 #define MS2_AS_MAKE(T)                                                                                              \
-    template <> template <> MS2Ptr<T> MS2AsMaker<T>::Make<T>(const Scaleform::GFx::Value& v, int nMovieId, ...)     \
+    template <> template <> MS2Ptr<T> MS2AsMaker<T>::Make<T>(Scaleform::GFx::Value& v, int nMovieId, ...)     \
     {                                                                                                               \
         return MS2Ptr<T>(new T(v, nMovieId));                                                                       \
     }
@@ -24,7 +24,4 @@ MS2_AS_MAKE(ASTextField)
 MS2_AS_MAKE(ASTextInput)
 MS2_AS_MAKE(ASTileList)
 #undef MS2_AS_MAKE
-
-// The tooltip callback of the market bill dialog.
-TMarketBillDataParam::TooltipCallback::~Delegate() { delete m_pImpl; }
 #endif  // MS2_GMS2

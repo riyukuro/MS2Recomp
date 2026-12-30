@@ -234,11 +234,15 @@ __int64 FUN_14028d260(float fSecond);                           // seconds -> ti
 #define GetCurrentTick() GetTickCountMs2()
 
 // assert() of the inline Cooldown members in chromaeffectplaying.h
+#ifndef MS2_GMS2
 #define CHROMA_ASSERT_H(line, expression)                                                                         \
     (void)((!!(expression)) ||                                                                                  \
            (_wassert(_CRT_WIDE(#expression),                                                                    \
                      L"e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\razerchroma\\chromaeffectplaying.h",            \
                      (unsigned)(line)), 0))
+#else   // MS2_GMS2
+#define CHROMA_ASSERT_H(line, expression) ((void)0)   // a release assert
+#endif  // !MS2_GMS2
 
 namespace ChromaSDK {
 
@@ -257,6 +261,7 @@ template <class T, class U> T* chroma_cast(U* p)
 // ================================================================================================================
 // ChromaEffectBase
 
+#ifndef MS2_GMS2
 // @0x140a93d00
 ChromaEffectBase::ChromaEffectBase()
 {
@@ -311,6 +316,7 @@ DWORD ChromaEffectBase::GetInterval()
 {
     return 100;
 }
+#endif  // !MS2_GMS2
 
 // ================================================================================================================
 // ChromaEffectCharacter
@@ -1323,7 +1329,11 @@ void ChromaLinkEffect::Create()
         else
         {
             effect.Color = pImpl->GetColor(0);
+#ifndef MS2_GMS2
             RemoveFlag(FLAG_HIT);
+#else   // MS2_GMS2
+            m_nFlags &= ~FLAG_HIT;
+#endif  // !MS2_GMS2
         }
     }
     else if (m_nFlags & FLAG_RAINBOW)
@@ -1348,8 +1358,14 @@ void ChromaLinkEffect::Create()
 // @0x140a9b860
 void ChromaLinkEffect::CreateRainbow()
 {
+#ifndef MS2_GMS2
     ChromaLink::CUSTOM_EFFECT_TYPE effect = {};
     int nLeds = (m_nFrame / 2) % (ChromaLink::MAX_LEDS + 1);
+#else   // MS2_GMS2
+    size_t nFrame = m_nFrame;
+    ChromaLink::CUSTOM_EFFECT_TYPE effect = {};
+    int nLeds = (nFrame / 2) % (ChromaLink::MAX_LEDS + 1);
+#endif  // !MS2_GMS2
     switch (nLeds)
     {
     case 5:
@@ -1368,7 +1384,11 @@ void ChromaLinkEffect::CreateRainbow()
         m_effectId = GUID_NULL;
     m_nFrame++;
     if (m_nFrame >= ChromaLink::MAX_LEDS * 6 + 6)
+#ifndef MS2_GMS2
         RemoveFlag(FLAG_RAINBOW);
+#else   // MS2_GMS2
+        m_nFlags &= ~FLAG_RAINBOW;
+#endif  // !MS2_GMS2
 }
 
 // @0x140a9b9e0

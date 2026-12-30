@@ -273,10 +273,10 @@ CString UIChatBalloon::Entity::FUN_1418fb7e0()
     CNpc* pNpc = efd::DynamicCast<CNpc, PCBase>(pActor);
     if (pNpc != 0)
     {
-        MS2Ptr<CNpcData> info(pNpc->GetNpcData());
+        MS2Ptr<CNpcData /*GMS2 NpcDataCli*/> info(pNpc->GetNpcData());
         if (info.get() != 0)
         {
-            CString str(info->m_strPortrait);
+            CString str(info->m_strPortrait /*GMS2 m_basic.m_strPortrait*/);
             if (str.GetLength() != 0)
                 return str;
         }
@@ -291,10 +291,10 @@ CString UIChatBalloon::Entity::FUN_1418fb7e0()
             CubeSpawnObject* pPet = FUN_1418fc490(pActor);
             if (pPet != 0)
             {
-                MS2Ptr<CNpcData> info(pPet->GetNpc());
+                MS2Ptr<CNpcData /*GMS2 NpcDataCli*/> info(pPet->GetNpc());
                 if (info.get() != 0)
                 {
-                    CString str(info->m_strPortrait);
+                    CString str(info->m_strPortrait /*GMS2 m_basic.m_strPortrait*/);
                     if (str.GetLength() != 0)
                         return str;
                 }
@@ -534,25 +534,26 @@ void FUN_1418fc840(MS2Ptr<ASDropdownMenu> list, int nItemId, int nSelRank)
 // Lists every grade (1 to 6) that the option table allows for the item; the item row itself is not read.
 void FUN_1418fc840(MS2Ptr<ASDropdownMenu> list, int nItemId, int nSelRank)
 {
-    if (list == 0)
-        return;
-    list->ClearItems();
-    int nSel = 0;
-    for (int i = 1; i < 7; i++)
+    if (list.get() != 0)
     {
-        if (TSingleton<CItemOptionTable>::GetInstance()->IsRankAllowed(nItemId, i) == 0)
-            continue;
-        ASObj row(2);
-        row.SetWStringMember("label", TSingleton<CStringTable>::GetInstance()->GetRankName(i));
-        row.PutInt("itemRank", i);
-        if (i == nSelRank)
-            nSel = list->GetItemCount();
-        list->AddItemRow(row);
+        list->ClearItems();
+        int nSel = 0;
+        for (int i = 1; i < 7; i++)
+        {
+            if (TSingleton<CItemOptionTable>::GetInstance()->IsRankAllowed(nItemId, i) == 0)
+                continue;
+            ASObj row(2);
+            row.SetWStringMember("label", TSingleton<CStringTable>::GetInstance()->GetRankName(i));
+            row.PutInt("itemRank", i);
+            if (i == nSelRank)
+                nSel = list->GetItemCount();
+            list->AddItemRow(row);
+        }
+        unsigned int nCount = list->GetItemCount();
+        list->SetMenuRowCount(nCount > 1 ? nCount : 1);
+        list->SetSelectedIndex(nSel);
+        reinterpret_cast<Unk_CbCtl*>(list.operator->())->vfunc_24(true);
     }
-    unsigned int nCount = list->GetItemCount();
-    list->SetMenuRowCount(nCount > 1 ? nCount : 1);
-    list->SetSelectedIndex(nSel);
-    reinterpret_cast<Unk_CbCtl*>(list.operator->())->vfunc_24(true);
 }
 #endif  // !MS2_GMS2
 

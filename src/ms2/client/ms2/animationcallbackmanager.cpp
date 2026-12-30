@@ -57,6 +57,14 @@
 // MS2-PIN: ??C?$SmartPointer@VNiControllerManager@@@efd@@QEBAPEAVNiControllerManager@@XZ 0x140998ef0 ; hand
 // MS2-FUNCTIONAL: CAnimationCallbackItem dtor is explicit in the shared header (the exe one is implicit).
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+#include <NiTMap.h>
+#include <NiSequenceData.h>
+
+// The image removes a loaded sequence from the pending map in place.
+// MS2_GMS2_LIB forceinline NiTMapBase<NiTPointerAllocator<size_t>, unsigned int, efd::SmartPointer<NiSequenceData>, NiTMapHashFunctor<unsigned int>, NiTMapEqualsFunctor<unsigned int> >::RemoveAt
+#endif  // MS2_GMS2
 #include "animationcallbackmanager.h"
 #include "gameobject.h"
 #include "pcbase.h"
@@ -336,7 +344,11 @@ void FUN_140997ab0(egf::EntityPtr spEntity, NiActorManager::CallbackObject* pCb)
     for (unsigned int i = 0; i < nIds; i++)
     {
         unsigned int uiSeq = pIds[i];
+#ifndef MS2_GMS2
         NiSequenceData* pSeqData = static_cast<Unk_CbActorMgr*>(pMgr)->GetSequenceData(uiSeq);
+#else   // MS2_GMS2
+        NiSequenceData* pSeqData = pMgr->GetSequenceData(uiSeq);
+#endif  // !MS2_GMS2
         if (pSeqData == 0)
             continue;
         NiTextKeyExtraData* pTextKeys = pSeqData->GetTextKeys();
@@ -351,6 +363,7 @@ void FUN_140997ab0(egf::EntityPtr spEntity, NiActorManager::CallbackObject* pCb)
                 continue;
             if (kText.Contains("emo_") || kText.Contains("-GlobalRatio"))
             {
+#ifndef MS2_GMS2
                 efd::AssetID kAsset;
                 spEntity->GetPropertyValue(0x12383cea, kAsset);
                 efd::AssetLocatorService* pLocator =
@@ -362,7 +375,6 @@ void FUN_140997ab0(egf::EntityPtr spEntity, NiActorManager::CallbackObject* pCb)
                 }
                 const char* pszResult = kResult.c_str();
                 const char* pszKey = (const char*)kText;
-#ifndef MS2_GMS2
                 Unk_FileLog(GetLogString(), 12, 0x13, L"skip text {0} - [{1}]", pszKey, pszResult);
 #endif  // !MS2_GMS2
                 continue;

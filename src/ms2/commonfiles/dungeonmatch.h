@@ -13,7 +13,7 @@ class TiXmlElement;     // game TinyXML element
 struct ItemDummyInfo
 {
     ItemDummyInfo();                        // 0x1403142a0
-    void Load(TiXmlElement* pElem);        // 0x140314350
+    void /*GMS2 bool*/ Load(TiXmlElement* pElem);        // 0x140314350
 
 #ifdef MS2_GMS2
     bool Save(TiXmlElement* pElem) const;

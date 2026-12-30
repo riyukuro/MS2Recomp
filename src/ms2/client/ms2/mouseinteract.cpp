@@ -183,8 +183,23 @@ struct Unk_WsC_TagPtr                                     // smart pointer to th
 {
     void* m_pVt;
     Unk_PCEntList* m_p;
+#ifndef MS2_GMS2
     ~Unk_WsC_TagPtr();                                    // 0x1409f20e0
     Unk_PCEntList* operator->() const;                      // 0x1409f2190
+#else   // MS2_GMS2
+    ~Unk_WsC_TagPtr()                                     // the list is the value of a counted object (+0x18)
+    {
+        if (m_p != 0) {
+            CPtred* p = (CPtred*)((char*)m_p - 0x18);
+            if (CPtred::ReleasePtred(p) == 0) {
+                CPtred::AddRefPtred(p);
+                CPtred::DeletePtred(p);
+            }
+            m_p = 0;
+        }
+    }
+    Unk_PCEntList* operator->() const { return m_p; }
+#endif  // !MS2_GMS2
 };
 
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
@@ -324,7 +339,7 @@ PCBase* CMouseInteractNpc::FindTarget(const Unk_Vec3* pOrigin, const Unk_Vec3* p
             continue;
         if (ref->vfunc_116() == 0)
             continue;
-        MS2Ptr<CNpcData> spRec(((class CNpc*)(class PCBase*)(ref.operator->()))->GetNpcData());
+        MS2Ptr<CNpcData /*GMS2 NpcDataCli*/> spRec(((class CNpc*)(class PCBase*)(ref.operator->()))->GetNpcData());
         if (!spRec)
             continue;
         int bPick = 0;

@@ -10,7 +10,11 @@
 
 .
 607c
+#if defined(EE_CONFIG_SHIPPING)  // MS2: the global client does not ask for the compiler's text
+        NULL, NULL);
+#else
         &pkErrors, NULL);
+#endif
 .
 591,592c
     // MS2: NULL-initialized; the constant table is fetched after compiling (exe 0x14280a000)
@@ -28,7 +32,13 @@
     }
 
 .
-520c
+519,520c
+            uiFlags, &pkCode,
+#if defined(EE_CONFIG_SHIPPING)  // MS2: the global client does not ask for the compiler's text
+            NULL,
+#else
+            &pkErrors,
+#endif
             NULL);
 .
 476,477c

@@ -52,7 +52,7 @@ class CItemLoader : public CThread, public TSingleton<CItemLoader>
 public:
     CItemLoader();                                                  // 0x140d317a0
     virtual ~CItemLoader();                                         //  0 0x140d31860 (??_G 0x140d38670)
-    virtual unsigned vfunc_1(void* pUser, Unk_140659080& start);    //  1 0x140d31910 the worker loop
+    virtual unsigned /*GMS2 int*/ vfunc_1(void* pUser, Unk_140659080& start);    //  1 0x140d31910 the worker loop
 
     void Shutdown();                                                // 0x140d319d0 wake and join the thread, drop the queues
     void ClearPending();                                            // 0x140d31a60

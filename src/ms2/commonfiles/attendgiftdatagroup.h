@@ -38,27 +38,27 @@ private:
     T* m_p;
 };
 
-template <class T> Unk_AttendPtr<T>::Unk_AttendPtr() { m_p = 0; }
-template <class T> Unk_AttendPtr<T>::Unk_AttendPtr(int) { m_p = 0; }
-template <class T> Unk_AttendPtr<T>::Unk_AttendPtr(T* p) { m_p = p; AddRef(); }
-template <class T> Unk_AttendPtr<T>::Unk_AttendPtr(const Unk_AttendPtr& o) { m_p = o.m_p; AddRef(); }
-template <class T> Unk_AttendPtr<T>::Unk_AttendPtr(Unk_AttendPtr&& o) { m_p = o.m_p; o.m_p = 0; }
-template <class T> Unk_AttendPtr<T>::~Unk_AttendPtr() { Release(); }
-template <class T> Unk_AttendPtr<T>& Unk_AttendPtr<T>::operator=(const Unk_AttendPtr& o)
+template <class T> Unk_AttendPtr /*GMS2 inline Unk_AttendPtr*/<T>::Unk_AttendPtr() { m_p = 0; }
+template <class T> Unk_AttendPtr /*GMS2 inline Unk_AttendPtr*/<T>::Unk_AttendPtr(int) { m_p = 0; }
+template <class T> Unk_AttendPtr /*GMS2 inline Unk_AttendPtr*/<T>::Unk_AttendPtr(T* p) { m_p = p; AddRef(); }
+template <class T> Unk_AttendPtr /*GMS2 inline Unk_AttendPtr*/<T>::Unk_AttendPtr(const Unk_AttendPtr& o) { m_p = o.m_p; AddRef(); }
+template <class T> Unk_AttendPtr /*GMS2 inline Unk_AttendPtr*/<T>::Unk_AttendPtr(Unk_AttendPtr&& o) { m_p = o.m_p; o.m_p = 0; }
+template <class T> Unk_AttendPtr /*GMS2 inline Unk_AttendPtr*/<T>::~Unk_AttendPtr() { Release(); }
+template <class T> Unk_AttendPtr /*GMS2 inline Unk_AttendPtr*/<T>& Unk_AttendPtr<T>::operator=(const Unk_AttendPtr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> T* Unk_AttendPtr<T>::get() const { return m_p; }
-template <class T> T* Unk_AttendPtr<T>::operator->() const { return m_p; }
-template <class T> bool Unk_AttendPtr<T>::operator==(T* p) const { return m_p == p; }
-template <class T> void Unk_AttendPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void Unk_AttendPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-template <class T> void Unk_AttendPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
-template <class T> void Unk_AttendPtr<T>::AddRefImpl(void*) const { Ref(m_p); }
-template <class T> void Unk_AttendPtr<T>::ReleaseImpl(void*)
+template <class T> T /*GMS2 inline T*/* Unk_AttendPtr<T>::get() const { return m_p; }
+template <class T> T /*GMS2 inline T*/* Unk_AttendPtr<T>::operator->() const { return m_p; }
+template <class T> bool /*GMS2 inline bool*/ Unk_AttendPtr<T>::operator==(T* p) const { return m_p == p; }
+template <class T> void /*GMS2 inline void*/ Unk_AttendPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ Unk_AttendPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <class T> void /*GMS2 inline void*/ Unk_AttendPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
+template <class T> void /*GMS2 inline void*/ Unk_AttendPtr<T>::AddRefImpl(void*) const { Ref(m_p); }
+template <class T> void /*GMS2 inline void*/ Unk_AttendPtr<T>::ReleaseImpl(void*)
 {
     if (CPtred::ReleasePtred(m_p) == 0) { Ref(m_p); CPtred::DeletePtred(m_p); }
 }

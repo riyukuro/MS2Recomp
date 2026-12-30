@@ -20,6 +20,7 @@
 class ASData;
 
 // Breadth-first walk over a node's subtree (0x30 bytes). Shared with TextureOverrideEffect (its own declaration).
+#ifndef MS2_GMS2
 class Unk_NodeWalker
 {
 public:
@@ -31,6 +32,9 @@ public:
 private:
     ATL::CAtlList<NiAVObject*> m_list;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/nodewalker_gms2.h"
+#endif  // !MS2_GMS2
 MS2_CHECK_SIZE(Unk_NodeWalker, 0x30);
 
 const ChaosLightEffectParam* FUN_141041e90();                       // 0x141041e90 the override param

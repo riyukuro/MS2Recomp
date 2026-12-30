@@ -414,7 +414,7 @@ void TabContentsPetCollect::vfunc_5(void* pOut, void* pName, void* pData)
                 strPlace += TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, *pField);
             }
             if (0 < strPlace.GetLength())
-                strTip += FUN_14028dfa0<CStringW>(CStringW(L"s_pet_collect_pet_tooltip_capture_place"), strPlace);
+                strTip += FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_pet_collect_pet_tooltip_capture_place"), strPlace);
         }
         {
             CStringW strPlace;
@@ -440,7 +440,7 @@ void TabContentsPetCollect::vfunc_5(void* pOut, void* pName, void* pData)
                 strPlace += TSingleton<CStringTable>::GetInstance()->FUN_141811980(3, *pField);
             }
             if (0 < strPlace.GetLength())
-                strTip += FUN_14028dfa0<CStringW>(CStringW(L"s_pet_collect_pet_tooltip_event_capture_place"), strPlace);
+                strTip += FUN_14028dfa0 /*GMS2 FormatKeyText*/<CStringW>(CStringW(L"s_pet_collect_pet_tooltip_event_capture_place"), strPlace);
         }
         if (spPet->m_nSlotNum > 0)
             strTip += FUN_14028dfa0<unsigned int>(CStringW(L"s_pet_collect_pet_tooltip_bag_size"), spPet->m_nSlotNum);

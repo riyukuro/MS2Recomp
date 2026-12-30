@@ -316,6 +316,19 @@ void UIFishingBookDialog::SetFish(int nFishId)
     m_30->FUN_140acd1f0("setFish", AScript(obj));
 }
 
+#ifdef MS2_GMS2
+// the medal of a fish, as the list asks for it
+static __forceinline int MedalOfFish(int nFishId)
+{
+    MS2Ptr<CFishData> fish = TSingleton<CFishingTable>::GetInstance()->GetFish(nFishId);
+    if (fish.IsNull() != 0)
+        return 0;
+    int nA = TSingleton<CFishingManager>::GetInstance()->GetFishSizeGrade(nFishId);
+    int nB = TSingleton<CFishingManager>::GetInstance()->GetFishSizeGrade(fish->m_nCompanion);
+    return (std::max)(nA, nB);
+}
+#endif  // MS2_GMS2
+
 // @0x140f42790
 void UIFishingBookDialog::FUN_140f42790(int nTab)
 {
@@ -346,7 +359,7 @@ void UIFishingBookDialog::FUN_140f42790(int nTab)
                 obj.SetWStringMember("iconPath", fish->GetIconPath());
                 obj.SetIntMember("acquire", IsFishKnown(fish->m_nId));
                 obj.FUN_1409adc90("grade", fish->m_nRank);
-                obj.FUN_140f43b40("medal", GetFishMedal(fish->m_nId));
+                obj.FUN_140f43b40("medal", GetFishMedal /*GMS2 MedalOfFish*/(fish->m_nId));
                 obj.SetIntMember("isNew", IsFishNew(fish->m_nId));
             }
             spBag->AddItem(obj);

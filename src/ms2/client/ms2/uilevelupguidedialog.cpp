@@ -14,6 +14,14 @@
 // MS2-PINS-END tplpin
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\uilevelupguidedialog.cpp"
 #define MS2_ASUICOMPONENT_SLOTS   // ASTileList::vfunc_24 (validateNow)
+
+#ifdef MS2_GMS2
+#include <afx.h>
+#include <atlcoll.h>
+// MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<CString>::RelocateElements
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::Add/1
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "uilevelupguidedialog.h"
 #include "ms2/placeholder/header_statics_a.h"
@@ -693,7 +701,7 @@ void UILevelUpGuideDialog::BuildBossTooltip(MS2Ptr<RecommendContnets> spRow, Sca
 #ifndef MS2_GMS2
     tip.SetWStringMember("text", FUN_14028dfa0<CStringW, unsigned short>(CStringW(L"s_recommend_contents_tooltip_boss"), FUN_1401aa6a0(nNpc), spNpc->GetLevel()));
 #else   // MS2_GMS2
-    tip.SetWStringMember("text", FUN_14028dfa0<CStringW, unsigned short>(CStringW(L"s_recommend_contents_tooltip_boss"), FUN_1401aa6a0(nNpc), spNpc->m_nLevel));
+    tip.SetWStringMember("text", FUN_14028dfa0<CStringW, unsigned short>(CStringW(L"s_recommend_contents_tooltip_boss"), FUN_1401aa6a0(nNpc), spNpc->m_basic.m_nLevel));
 #endif  // !MS2_GMS2
     tip.FUN_1409c0e60("enableLClick", L"");
     tip.SetTooltipClass("WorldMapTooltip_Boss");
@@ -729,14 +737,24 @@ void UILevelUpGuideDialog::BuildDungeonTooltip(MS2Ptr<RecommendContnets> spRow, 
     if (GetMovie(m_28) == 0)
         return;
     DungeonRoomPtr spRoom = TSingleton<DungeonRoomTable>::GetInstance()->GetRoom((unsigned)spRow->m_code);
+#ifndef MS2_GMS2
     if (!spRoom)
         return;
+#else   // MS2_GMS2
+    if (spRoom)
+    {
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     CStringW strText = FormatStringId<CStringW>(0x9c9, TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, spRoom->GetDungeonRoomID()));
+#else   // MS2_GMS2
+    CStringW strName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x14, spRoom->GetDungeonRoomID());
+    CStringW strText = FormatStringId<CStringW>(0x9c9, strName);
+#endif  // !MS2_GMS2
     CStringW strLevel;
     if (Unk_LgActorLevel(pPlayer) >= spRoom->m_limitPlayerLevel)
-        strLevel = FormatStringId<unsigned short, int>(0x747, spRoom->m_limitPlayerLevel, spRoom->m_gearScore /*GMS2 m_maxUserCount*/);
+        strLevel = FormatStringId<unsigned short, int /*GMS2 unsigned int*/>(0x747, spRoom->m_limitPlayerLevel, spRoom->m_gearScore /*GMS2 m_maxUserCount*/);
     else
-        strLevel = FormatStringId<unsigned short, int>(0x748, spRoom->m_limitPlayerLevel, spRoom->m_gearScore /*GMS2 m_maxUserCount*/);
+        strLevel = FormatStringId<unsigned short, int /*GMS2 unsigned int*/>(0x748, spRoom->m_limitPlayerLevel, spRoom->m_gearScore /*GMS2 m_maxUserCount*/);
     ASObj rank(2);
     rank.SetMemberUInt("rank", spRoom->GetRoomIndex());
     rank.SetWStringMember("level", strLevel);
@@ -750,19 +768,19 @@ void UILevelUpGuideDialog::BuildDungeonTooltip(MS2Ptr<RecommendContnets> spRow, 
     tip.SetTooltipAlign(1);
     tip.SetWStringMember("text", strText);
     tip.FUN_1409eb1d0("ranks", ranks);
-    *pRetVal = tip.GetValue();
+    *pRetVal = tip.GetValue(); /*GMS2 }*/
 }
 #endif  // MS2_GMS2
 
 // @0x140f87a30
 int UILevelUpGuideDialog::FUN_140f87a30(MS2Ptr<RecommendContnets> spRow)
 {
-#ifndef MS2_GMS2
     for (unsigned short nLevel = spRow->m_minLevel; nLevel <= spRow->m_maxLevel; nLevel++) {
-#else   // MS2_GMS2
-    for (unsigned short nLevel = spRow->m_minLevel; spRow->m_maxLevel >= nLevel; nLevel++) {
-#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
         if (m_1c8.FUN_1407790e0(nLevel))
+#else   // MS2_GMS2
+        if (m_1c8.m_nLow <= nLevel && m_1c8.m_nHigh >= nLevel)
+#endif  // !MS2_GMS2
             return 1;
     }
     return 0;

@@ -35,6 +35,7 @@
 #include "ms2/client/ms2/uiservice.h"
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/ms2format.h"
+#include "ms2/placeholder/ascriptbind_gms2.h"
 
 // One banner record of the ad manager (the strings are wide).
 class Unk_CashBannerRecord : public CPtred
@@ -168,7 +169,7 @@ void UICashShopJpDialog::OnLoadComplete()
         BuildBanners(banners);
     TSingleton<CCashMarketMan>::GetInstance()->SendCashMode1();
     TSingleton<CCashMarketMan>::GetInstance()->SendCashMode0();
-    m_spDetailButton = m_30->FUN_140acce30<ASButton>("m_detailButton");
+    m_30->FUN_140bbe640<ASButton>("m_detailButton", m_spDetailButton);
     if (m_spDetailButton)
         m_spDetailButton->AddClickHandler(Unk_CashClickDelegate(this, &UICashShopJpDialog::OnDetailClick), 0);
 }
@@ -248,7 +249,7 @@ void UICashShopJpDialog::UpdateProducts()
 {
     if (m_30 == NULL)
         return;
-    ASArray arr(2);
+    ASDataProvider arr(2);
     ATL::CAtlArray<MS2Ptr<CCashSaleProduct> >& products = TSingleton<CCashMarketMan>::GetInstance()->FUN_14103d2c0();
     for (size_t i = 0; i < products.GetCount(); i++) {
         MS2Ptr<CCashSaleProduct> spProduct = products[i];
@@ -258,7 +259,7 @@ void UICashShopJpDialog::UpdateProducts()
         if (spItem == 0)
             continue;
         ASObj obj(2);
-        obj.SetStringMember("productSN", Unk_SocketFormat("{0}", spProduct->m_data.m_n18));
+        obj.SetStringMember("productSN", Unk_SocketFormat<unsigned>("{0}", spProduct->m_data.m_n18));
         obj.SetWStringMember("itemName", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, spProduct->m_data.m_n28));
         obj.SetStringMember("iconPath", *spItem->property.GetSlotIcon());
         obj.PutInt("saleTag", spProduct->m_data.m_n38);
@@ -271,7 +272,7 @@ void UICashShopJpDialog::UpdateProducts()
             obj.PutBool("soldout", spProduct->m_data.m_n78 >= spProduct->m_data.m_n74);
         arr.PushValue(obj.GetValue());
     }
-    m_30->Invoke("setProduct", arr);
+    m_30->InvokeHere("setProduct", arr);
 }
 
 // @gms 0x140630a60 ?HasWaiting@UICashShopJpDialog@@QEAAHXZ
@@ -284,11 +285,10 @@ int UICashShopJpDialog::HasWaiting()
 void UICashShopJpDialog::OnBannerImage(CString strSide, CString strPath)
 {
     BannerMap::const_iterator it = m_banners.find(strSide);
-    if (it != m_banners.end()) {
+    if (it != m_banners.end())
         it->second->m_strPath = strPath;
-        if (FUN_1422dc430() != 0)
-            ShowBanner(strSide);
-    }
+    if (FUN_1422dc430() != 0)
+        ShowBanner(strSide);
 }
 
 // @gms 0x140630b20 ?OnBannerClick@UICashShopJpDialog@@QEAAXV?$MS2Ptr@VCCashBannerInfo@NexonJapan@@@@@Z
@@ -391,7 +391,7 @@ bool UICashShopJpDialog::OnBuy(MS2Ptr<TMarketBillDataParam> spParam, const Payme
         return true;
     }
     int nFirstId = 0;
-    std::vector<int> ids;
+    std::vector<unsigned> ids;
     size_t nBills = bills.GetCount();
     for (size_t i = 0; i < nBills; i++) {
         MS2Ptr<ASBillData> spBill = bills[i];
@@ -400,7 +400,7 @@ bool UICashShopJpDialog::OnBuy(MS2Ptr<TMarketBillDataParam> spParam, const Payme
         MS2Ptr<ASCashShopBillData> spCashBill(dynamic_cast<ASCashShopBillData*>(spBill.get()));
         if (spCashBill == 0)
             continue;
-        int nProductId = spCashBill->GetProductId();
+        unsigned nProductId = spCashBill->GetProductId();
         MS2Ptr<CCashSaleProduct> spProduct = TSingleton<CCashMarketMan>::GetInstance()->FindSaleProduct(nProductId);
         if (spProduct == 0)
             continue;
@@ -408,10 +408,10 @@ bool UICashShopJpDialog::OnBuy(MS2Ptr<TMarketBillDataParam> spParam, const Payme
         int nReason = 0;
         if (!CanReceiveItem(spProduct->m_data.m_n28, &nReason, &nTab)) {
             CStringW strText;
-            if (nTab < 0)
-                strText = GetStringCommon(nReason);
-            else
+            if (nTab > -1)
                 strText = FormatStringId<CStringW>(nReason, TSingleton<CStringTable>::GetInstance()->GetInventoryTabName(nTab));
+            else
+                strText = GetStringCommon(nReason);
             {
                 MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, CStringW(strText), 0, CStringW(L""));
                 if (spBox.get() != 0) {
@@ -436,7 +436,7 @@ bool UICashShopJpDialog::OnBuy(MS2Ptr<TMarketBillDataParam> spParam, const Payme
     if (nFirstId != 0)
         TSingleton<CCashMarketMan>::GetInstance()->SendCashMode2(nFirstId, 1);
     // The ids are written behind the end of the queue, which does not grow: of several products only the first is bought.
-    if (!ids.empty())
+    if (ids.begin() != ids.end())
         std::copy(ids.begin(), ids.end(), m_waiting.end());
     return true;
 }
@@ -593,6 +593,35 @@ bool UICashShopJpDialog::OpenBillDialog(const CString& strName, ATL::CAtlArray<u
     return true;
 }
 
+// The callbacks of the bill data are assigned in place here. The gift callback stays empty: nothing in this dialog sets it.
+inline TMarketBillDataParam::TooltipCallback::DelegateImplBase::DelegateImplBase()
+{
+}
+template <> inline TMarketBillDataParam::BuyCallback& TMarketBillDataParam::BuyCallback::operator=(const Delegate& o)
+{
+    if (this == &o)
+        return *this;
+    if (m_pImpl != 0)
+        delete m_pImpl;
+    if (o.m_pImpl == 0)
+        m_pImpl = 0;
+    else
+        m_pImpl = o.m_pImpl->vfunc_1();
+    return *this;
+}
+inline TMarketBillDataParam::TooltipCallback& TMarketBillDataParam::TooltipCallback::operator=(const Delegate& o)
+{
+    if (this == &o)
+        return *this;
+    if (m_pImpl != 0)
+        delete m_pImpl;
+    if (o.m_pImpl == 0)
+        m_pImpl = 0;
+    else
+        m_pImpl = o.m_pImpl->vfunc_1();
+    return *this;
+}
+
 // @gms 0x140632e30 ?CreateBillParam@UICashShopJpDialog@@QEAA?AV?$MS2Ptr@VTCashShopBillDataParam@@@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 MS2Ptr<TCashShopBillDataParam> UICashShopJpDialog::CreateBillParam(const CString& strName)
 {
@@ -606,7 +635,6 @@ MS2Ptr<TCashShopBillDataParam> UICashShopJpDialog::CreateBillParam(const CString
     spParam->m_nType = 3;
     spParam->m_dgBuy = TMarketBillDataParam::BuyCallback(this, &UICashShopJpDialog::OnBuy);
     spParam->m_dgTooltip = TMarketBillDataParam::TooltipCallback(this, &UICashShopJpDialog::OnBillTooltip);
-    reinterpret_cast<Unk_CashGiftDelegate&>(spParam->m_dgGift) = Unk_CashGiftDelegate(this, &UICashShopJpDialog::OnGift);
     return spParam;
 }
 

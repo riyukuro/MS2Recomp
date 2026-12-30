@@ -26,6 +26,10 @@
 #include "ms2/commonfiles/filesystem.h"
 #include "ms2/placeholder/mstime.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/parseintarray_gms2.h"
+#endif  // MS2_GMS2
+
 namespace UICommon {
 class CAlignmentInfo : public CPtred {
 public:
@@ -55,6 +59,18 @@ public:
     CStringW GetStringValue(int, int, const CStringW&);
 };
 extern GameEventUserValue DAT_143ab2fc0;
+
+#ifdef MS2_GMS2
+CStringW FUN_140718600(const CStringW& str);
+// The text of an event value; the default once its time has passed.
+template <> inline CStringW GameEventVariable::GetValue<CStringW>(const CStringW& strDefault)
+{
+    CMsTime now(GetServerTime());
+    if (m_time <= now)
+        return strDefault;
+    return FUN_140718600(m_value);
+}
+#endif  // MS2_GMS2
 void ParseIntArray(CStringW&, ATL::CAtlArray<int>&, const wchar_t*);
 template<class T> bool Contains(T& values, int n) {
     if (values.GetCount() == 0) return false;
@@ -379,9 +395,13 @@ int UISnowmanEventDialog::GetCurSnowflakeCount(int index)
     MS2Ptr<SnowmanContext> context = ((CGameRule*)GetGameRule())->GetSnowman();
     if (context == NULL)
         return 0;
+#ifndef MS2_GMS2
     CStringW values = reinterpret_cast<Unk_LtaTable&>(DAT_143ab2fc0).GetStringValue(0x6a4, context->m_eventId, L"");
+#else   // MS2_GMS2
+    CStringW values = DAT_143ab2fc0.GetValue<CStringW>(0x6a4, context->m_eventId, L"");
+#endif  // !MS2_GMS2
     ATL::CAtlArray<int> ints;
-    ParseIntArray(values, ints, L",");
+    ParseIntArray /*GMS2 ParseIntArrayCalled*/(values, ints, L",");
     BOOL valid;
     if (index >= 0 && index <= (int)ints.GetCount() - 1)
         valid = TRUE;
@@ -399,9 +419,13 @@ int UISnowmanEventDialog::GetCurDailyCompleteCount(int index)
     MS2Ptr<SnowmanContext> context = ((CGameRule*)GetGameRule())->GetSnowman();
     if (context == NULL)
         return 0;
+#ifndef MS2_GMS2
     CStringW values = reinterpret_cast<Unk_LtaTable&>(DAT_143ab2fc0).GetStringValue(0x6a5, context->m_eventId, L"");
+#else   // MS2_GMS2
+    CStringW values = DAT_143ab2fc0.GetValue<CStringW>(0x6a5, context->m_eventId, L"");
+#endif  // !MS2_GMS2
     ATL::CAtlArray<int> ints;
-    ParseIntArray(values, ints, L",");
+    ParseIntArray /*GMS2 ParseIntArrayCalled*/(values, ints, L",");
     BOOL valid;
     if (index >= 0 && index <= (int)ints.GetCount() - 1)
         valid = TRUE;
@@ -419,9 +443,13 @@ int UISnowmanEventDialog::GetCurAccumCompleteCount(int index)
     MS2Ptr<SnowmanContext> context = ((CGameRule*)GetGameRule())->GetSnowman();
     if (context == NULL)
         return 0;
+#ifndef MS2_GMS2
     CStringW values = reinterpret_cast<Unk_LtaTable&>(DAT_143ab2fc0).GetStringValue(0x6a6, context->m_eventId, L"");
+#else   // MS2_GMS2
+    CStringW values = DAT_143ab2fc0.GetValue<CStringW>(0x6a6, context->m_eventId, L"");
+#endif  // !MS2_GMS2
     ATL::CAtlArray<int> ints;
-    ParseIntArray(values, ints, L",");
+    ParseIntArray /*GMS2 ParseIntArrayCalled*/(values, ints, L",");
     BOOL valid;
     if (index >= 0 && index <= (int)ints.GetCount() - 1)
         valid = TRUE;
@@ -440,8 +468,12 @@ bool UISnowmanEventDialog::IsAccumRewardReceived(int index)
     if (context == NULL)
         return false;
     ATL::CAtlArray<int> ints;
+#ifndef MS2_GMS2
     CStringW values = reinterpret_cast<Unk_LtaTable&>(DAT_143ab2fc0).GetStringValue(0x6a7, context->m_eventId, L"");
-    ParseIntArray(values, ints, L",");
+#else   // MS2_GMS2
+    CStringW values = DAT_143ab2fc0.GetValue<CStringW>(0x6a7, context->m_eventId, L"");
+#endif  // !MS2_GMS2
+    ParseIntArray /*GMS2 ParseIntArrayCalled*/(values, ints, L",");
     return Contains(ints, index);
 }
 MS2_REPLACE_METHOD(0x140E963F0, UISnowmanEventDialog, IsAccumRewardReceived, 266, 0x0AF304C2);

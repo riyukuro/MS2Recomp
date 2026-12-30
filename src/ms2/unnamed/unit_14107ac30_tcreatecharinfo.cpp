@@ -102,6 +102,12 @@ class CameraMgr   // C3: member view for the former free stand-ins
 public:
     int FUN_140a18070();
     NiPoint3 FUN_140af0250();   // camera world direction; C3: the definer's signature (camera.cpp)
+
+#ifdef MS2_GMS2
+private:
+    char m_pad_000[0x1b0];
+    int m_1b0;                  // +0x1b0
+#endif  // MS2_GMS2
 };
 class Unk_AvPhysicsSvc* GetPhysXHelper();   // C3: was GetPhysXHelper
 bool UpdateGlobalShaderConstantFloats(class NiFixedString&, float const*, int);   // C3: was FUN_1409a5770
@@ -123,6 +129,14 @@ void SetSunDirection(const Vector3& kDir);
 void FUN_14107b2d0();
 //
 void SetGlobalShaderConstant(NiFixedString* pName, void* pData, int n);
+
+#ifdef MS2_GMS2
+// The release client passes the vector on without the check of its numbers.
+inline void SetGlobalShaderConstant(NiFixedString* pName, void* pData, int n)
+{
+    NiShaderFactory::UpdateGlobalShaderConstant(*pName, (unsigned int)((__int64)n * 0xc), pData);
+}
+#endif  // MS2_GMS2
 bool FUN_14107cb00(NiFixedString* pName, void* pData, int n);
 
 // scene graph walker (0x30 bytes, unrecovered class; softparticlesmanager.cpp and ms2outlinepreprocessor.cpp declare
@@ -139,6 +153,8 @@ public:
 };
 MS2_CHECK_SIZE(Unk_NodeQueue, 0x30);
 #else   // MS2_GMS2
+// The image calls it in this unit.
+// MS2_GMS2_LIB noinline ATL::CAtlList<NiAVObject*>::RemoveTail
 #include "ms2/placeholder/nodequeue_gms2.h"
 #endif  // !MS2_GMS2
 NiObject** GetCurrentNode(Unk_NodeQueue& rWalker);
@@ -243,7 +259,8 @@ void TCreateCharInfo::FUN_14107ae00()
 #ifndef MS2_GMS2
         if (spItem->FUN_140523c40(0x9a1d21, 1, 0))
 #else   // MS2_GMS2
-        if (spItem->FUN_140523c40(CItemDefaultData::FUN_140583f00(m_nGender), 1, 0))
+        int nItemId = CItemDefaultData::FUN_140583f00(m_nGender);
+        if (spItem->FUN_140523c40(nItemId, 1, 0))
 #endif  // !MS2_GMS2
         {
             Unk_UserProxyItemData* pData = spItem->GetProxy();
@@ -464,7 +481,8 @@ bool FUN_14107c030(int nId, MS2Ptr<Unk_PCArg125> spSrc, PC* pPC)
 #ifndef MS2_GMS2
             if (spItem->FUN_140523c40(0x9a1d21, 1, 0))
 #else   // MS2_GMS2
-            if (spItem->FUN_140523c40(CItemDefaultData::FUN_140583f00(kInfo.m_nGender), 1, 0))
+            int nItemId = CItemDefaultData::FUN_140583f00(spSrc->m_nGender);
+            if (spItem->FUN_140523c40(nItemId, 1, 0))
 #endif  // !MS2_GMS2
             {
                 Unk_UserProxyItemData* pData = spItem->GetProxy();
@@ -590,7 +608,11 @@ NiObject* FindNodeByName(NiObject* pRoot, const CString* pName)
     NiFixedString kRoot("Scene Root");
     NiFixedString kName((const char*)*pName);
     NiObject* pNode;
+#ifndef MS2_GMS2
     while ((pNode = GetNextNode(kWalker, bDescend)) != 0)
+#else   // MS2_GMS2
+    while ((pNode = kWalker.Next(bDescend)) != 0)
+#endif  // !MS2_GMS2
     {
         if (NiObject::DynamicCast(&EffectNode::ms_RTTI, (class NiObject const*)(pNode)) != 0 || NiObject::DynamicCast(&NiPSParticleSystem::ms_RTTI, (class NiObject const*)(pNode)) != 0)
         {
@@ -613,10 +635,12 @@ NiObject* FindNodeByName(NiObject* pRoot, const CString* pName)
 }
 
 // @0x14107cad0
+#ifndef MS2_GMS2
 void SetGlobalShaderConstant(NiFixedString* pName, void* pData, int n)
 {
     FUN_14107cb00(pName, pData, n);
 }
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x14107cad0, SetGlobalShaderConstant, 44, 0x6803A96B);
 
 // @0x14107cb00

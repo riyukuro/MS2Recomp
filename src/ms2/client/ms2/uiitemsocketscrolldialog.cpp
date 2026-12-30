@@ -83,6 +83,18 @@ typedef Delegate<void(ItemScrollSlot&)> SsRemoveFn;
 typedef Delegate<void(ItemScrollSlot&, DragSlot*)> SsDropFn;
 typedef Delegate<bool(int, const CMsgBoxData&)> SsMsgBoxFn;
 
+#ifdef MS2_GMS2
+// The global client copies the callback of a message box in place.
+template <>
+inline SsMsgBoxFn::Delegate(const Delegate& o)
+{
+    if (o.m_pImpl == 0)
+        m_pImpl = 0;
+    else
+        m_pImpl = o.m_pImpl->vfunc_1();
+}
+#endif  // MS2_GMS2
+
 extern Unk_Inventory g_143ab2a90;
 
 class Unk_SsPackets
@@ -483,8 +495,13 @@ void UIItemSocketScrollDialog::OnClickAction()
         if (pSocket->GetMaxSlot() < nCount)
         {
             unsigned nMax = pSocket->GetMaxSlot();
+#ifndef MS2_GMS2
             MS2Ptr<CMsgBoxData> box = FUN_140b191a0(FUN_14028dfa0<unsigned, unsigned, unsigned>(CStringW(L"s_itemsocket_scroll_ask_continue_socket_unlock"), nCount, nMax, nMax),
                                                     1, SsMsgBoxFn(this, &UIItemSocketScrollDialog::FUN_140f65a40), nTargetUid);
+#else   // MS2_GMS2
+            FUN_140b191a0(FUN_14028dfa0<unsigned, unsigned, unsigned>(CStringW(L"s_itemsocket_scroll_ask_continue_socket_unlock"), nCount, nMax, nMax),
+                                                    1, SsMsgBoxFn(this, &UIItemSocketScrollDialog::FUN_140f65a40), nTargetUid);
+#endif  // !MS2_GMS2
             return;
         }
         if (!pSocket->CanExpandSlotsTo(nCount))

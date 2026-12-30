@@ -41,6 +41,10 @@ public:
     virtual void vfunc_12();                                    // 12 0x1418e3160 reload the customize controller
     virtual int vfunc_13();                                     // 13 0x1418e3050 enter key
     virtual void vfunc_15();                                    // 15 0x1418e2e90 per-frame
+
+#ifdef MS2_GMS2
+    virtual void OnLoadInit();
+#endif  // MS2_GMS2
     virtual void OnLoadComplete();                              // 22 0x1418e2430
     virtual void vfunc_26();                                    // 26 0x1418e3120
     virtual int vfunc_28(const char* szMethod, const Scaleform::GFx::Value* pArgs, unsigned int nArgs);
@@ -64,7 +68,7 @@ public:
 #ifndef MS2_GMS2
     void GetItemTabAndCategory(CItemData* pData, int* pnCategory, int* pnTab);
 #else   // MS2_GMS2
-    void GetItemTabAndCategory(const class ItemModelData* pModel, int* pnTab, int* pnCategory);
+    void GetItemTabAndCategory(int* pnTab, int* pnCategory, const class ItemModelData* pModel);
 #endif  // !MS2_GMS2
 #ifndef MS2_GMS2
     int FUN_1418e4380(int nTab, int nCategory, MS2Ptr<CItemData> spData);

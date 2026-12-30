@@ -325,7 +325,11 @@ void UIIndividualPvPDialog::FUN_1412cb4e0(const Scaleform::GFx::FunctionHandler:
     PCBase* pPC = ((class PCBase*)((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer());
     if (pPC == 0)
         return;
+#ifndef MS2_GMS2
     if (reinterpret_cast<AdditionalCliList*>(pPC->FUN_1416749a0())->FUN_140970020(0x5f5e107, 0, 0, 1) != 0)
+#else   // MS2_GMS2
+    if (reinterpret_cast<AdditionalCliList*>(pPC->FUN_1416749a0())->FUN_140970020(0x5f5e107, 0, 0) != 0)
+#endif  // !MS2_GMS2
     {
         ShowMessageBox(GetStringCommon(0x429), 0, 0, L"");
         return;

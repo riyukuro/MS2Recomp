@@ -212,6 +212,10 @@
 #include "ms2/client/ms2/maplesurvivalui.h"
 #endif  // MS2_GMS2
 #include "ms2/client/ms2/invenslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/inventoryslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/client/ms2/mypc.h"
 #include "ms2/client/ms2/pcbase.h"
 #include "ms2/client/ms2/uimessagebox.h"
@@ -951,7 +955,11 @@ int UIInventoryDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
             if (0 < CountStackableItems(nTab))
             {
                 MS2Ptr<CMsgBoxData> box = FUN_140d73e40(1, 0x2a1, 0, CStringW(L""));
+#ifndef MS2_GMS2
                 if (box.get() != 0)
+#else   // MS2_GMS2
+                if (!box.IsNull())
+#endif  // !MS2_GMS2
                 {
                     box->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIInventoryDialog::OnSortConfirm));
                     box->SetButtonPreset(1);
@@ -1640,11 +1648,13 @@ void UIInventoryDialog::FUN_14199ba10()
     int nCount = g_143ab2a90.GetSlotCount(m_194);
     FUN_14140ed60(m_188);
     CreateSlotBag(m_188, m_194, nCount);
-    MS2Ptr<ASTileList> spBag = GetChild<ASTileList>("m_itemBag");
-    if (spBag != 0)
     {
-        spBag->SetStringMember("bagId", m_188);
-        spBag->vfunc_24(true);
+        MS2Ptr<ASTileList> spBag = GetChild<ASTileList>("m_itemBag");
+        if (spBag != 0)
+        {
+            spBag->SetStringMember("bagId", m_188);
+            spBag->vfunc_24(true);
+        }
     }
     m_19c &= ~4;
 }
@@ -1800,7 +1810,11 @@ void UIInventoryDialog::FUN_14199c2b0(CStringW strText)
                 pDlg->Invoke("moveScroll", nSlot);
 #endif  // !MS2_GMS2
             }
+#ifndef MS2_GMS2
             else
+#else   // MS2_GMS2
+            if (nSlot == -1)
+#endif  // !MS2_GMS2
             {
                 if (m_1e0.get() != 0)
                 {
@@ -2472,6 +2486,17 @@ public:
 class Unk_IbAnalytics;
 // The UI message to the inventory ("openWindowPos", the ui id).
 typedef UIMsg Unk_IbUIMsg;
+
+#ifdef MS2_GMS2
+// The child lookup of the script object: called, its body is known here as in the image.
+inline __declspec(noinline) MS2Ptr<ASDropdownMenu> AScript::GetDropdownMenu(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<ASDropdownMenu>::Own(v, m_nMovieId);
+    return 0;
+}
+#endif  // MS2_GMS2
 // "m_bundleTypeDropdown" / "m_bundleRankDropdown": slot 24 (+0xc0) redraws.
 class Unk_IbDropdown : public ASDropdownMenu
 {
@@ -2821,7 +2846,7 @@ void UIItemBreakDialog::OnLoadComplete()
             ASObj rank(2);
             int nRankId = nRank;
             rank.SetIntMember /*GMS2 rank.PutInt*/("rank", nRank);
-            rank.SetWStringMember("label", StringFormat(L"{0} {1}", TSingleton<CStringTable>::GetInstance()->GetRankName(nRankId), strOrBelow));
+            rank.SetWStringMember /*GMS2 rank.PutWString*/("label", StringFormat(L"{0} {1}", TSingleton<CStringTable>::GetInstance()->GetRankName(nRankId), strOrBelow));
             spRank->AddItemRow(rank);
         }
         unsigned nRows = spRank->GetItemCount();

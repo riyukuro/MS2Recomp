@@ -189,7 +189,11 @@ int UIWeddingInvitationDialog::vfunc_28(const char* szMethod, const Scaleform::G
             __int64 nTotal = nCount * GetWeddingInvitationMeso();
             unsigned __int64 nCountArg = m_guests.size();
             CStringW strMessage = FUN_14028dfa0(CStringW(L"s_wedding_invitation_send"), nCountArg, nTotal);
+#ifndef MS2_GMS2
             MS2Ptr<CMsgBoxData> box = ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)>(this, &UIWeddingInvitationDialog::SendInvitation), CStringW(strMessage));
+#else   // MS2_GMS2
+            ShowYesNoMessageBox(Delegate<bool(int, const CMsgBoxData&)>(this, &UIWeddingInvitationDialog::SendInvitation), CStringW(strMessage));
+#endif  // !MS2_GMS2
         }
         return 1;
     }

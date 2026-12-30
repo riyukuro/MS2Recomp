@@ -14,7 +14,7 @@ public:
     __declspec(noinline)
 #endif  // MS2_GMS2
     UIItemEventListener();                          // 0x1419cad20
-    virtual /*GMS2 __declspec(noinline) virtual*/ ~UIItemEventListener();                 // 0x1419cad40 (scalar deleting 0x1419cc570)
+    virtual ~UIItemEventListener();                 // 0x1419cad40 (scalar deleting 0x1419cc570)
 
     virtual int vfunc_il1();                         // 1  0x1419cad60 return 1
     virtual void vfunc_2(void*) {}                  // 2  0x140be5490
@@ -38,7 +38,11 @@ public:
     virtual void vfunc_20(void*) {}                 // 20 0x140be5550
     virtual void vfunc_21(void*) {}                 // 21 0x140be95e0
     virtual void vfunc_22(void*) {}                 // 22 0x140be5420
+#ifndef MS2_GMS2
     virtual void vfunc_23(void*) {}                 // 23 0x140be5440
+#else   // MS2_GMS2
+    virtual void vfunc_23(void*, const CString&) {}   // the item, the name of its slot
+#endif  // !MS2_GMS2
     virtual void vfunc_24(void*) {}                 // 24 0x140be5410
     virtual void vfunc_25(void*) {}                 // 25 0x140be5430
     virtual void vfunc_26(int) {}                   // 26 0x140be53e0

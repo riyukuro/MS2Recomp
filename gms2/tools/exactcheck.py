@@ -2,6 +2,7 @@
 """Is an exact row of the last full gmatch.py run really the function? Checks what the byte compare masks.
 
     exactcheck.py [--out F]       F: one line per finding (default build-gms2/exactcheck.tsv), summary on stdout
+    exactcheck.py --log F         only the exact rows of a unit.sh log, findings on stdout (for a check right after a compile)
     exactcheck.py --learn         also write what the exact functions say about their callees and data:
                                   gms2/map/refs.tsv (symbols without an address) and gms2/map/pairs-exact.tsv (pairs to replace)
     exactcheck.py --apply         also give the rows with a finding the state "ref" in gms2/progress/status.tsv and write summary.txt again;
@@ -11,11 +12,13 @@ It works straight from the objects of that run and the image:
   call      a call or jump goes to another function than the symbol table has for the callee (byte-identical copies pass)
   data      the same for a data symbol
   literal   a string or a pool constant has other bytes in the image
-  split     a symbol without an address goes to different targets in different exact functions; the minority is listed
+  split     a symbol without an address goes to different targets in different exact functions; the minority is listed (not for an import that
+            has two slots because the image names its library in two descriptors)
 """
 import argparse
 import collections
 import concurrent.futures as cf
+import glob
 import os
 import struct
 
@@ -37,6 +40,40 @@ def thunk(va):
         if not b or b[0] != 0xE9: break
         va += 5 + struct.unpack("<i", b[1:])[0]
     return va
+
+
+def imports():
+    """Address of an import slot -> (library, name or number); the image names one library in two descriptors, so one import has two slots."""
+    global IMP
+    if IMP is None:
+        IMP = {}; b = open(gp.GEXE, "rb").read(); pe = struct.unpack_from("<I", b, 0x3C)[0]
+        n, opt = struct.unpack_from("<H", b, pe + 6)[0], struct.unpack_from("<H", b, pe + 20)[0]
+        sec = [struct.unpack_from("<4I", b, pe + 24 + opt + 40 * i + 8) for i in range(n)]
+        at = lambda rva: next(rva - va + raw for vs, va, rs, raw in sec if va <= rva < va + max(vs, rs))
+        text = lambda o: b[o:b.index(b"\0", o)]
+        base, p = struct.unpack_from("<Q", b, pe + 48)[0], at(struct.unpack_from("<I", b, pe + 24 + 120)[0])
+        while True:
+            ilt, _, _, dll, iat = struct.unpack_from("<5I", b, p); p += 20
+            if not dll: break
+            for k in range(1 << 16):
+                v = struct.unpack_from("<Q", b, at(ilt or iat) + 8 * k)[0]
+                if not v: break
+                IMP[base + iat + 8 * k] = text(at(dll)).lower(), v & 0xFFFF if v >> 63 else text(at(v) + 2)
+    return IMP
+
+
+IMP = None
+
+
+def same_static(name, a, b):
+    """A name that several files have for themselves (static) stands once in the table: b is this file's copy when it holds the same."""
+    if name.startswith("??__F"):
+        x, y = EXE.read(a, 4), EXE.read(b, 4)
+        return x == y and x[:1] in (b"\xc2", b"\xc3") or BM.same_code(EXE, a, b)    # an empty one is a bare return
+    pa, pb = (EXE.read(x, 8) for x in (a, b))
+    if not pa or not pb or len(pa) < 8 or len(pb) < 8: return False
+    ta, tb = ((EXE.read(struct.unpack("<Q", x)[0], 256) or b"").split(b"\0")[0] for x in (pa, pb))    # a pointer to a text
+    return len(ta) > 3 and ta == tb
 
 
 def one(t):
@@ -63,21 +100,41 @@ def one(t):
             if tgt in want or call and thunk(tgt) in {thunk(w) for w in want}: yes[name] += 1; continue
             if call and any(BM.same_code(EXE, w, thunk(tgt)) for w in want): continue
             if not call and thunk(tgt) in {thunk(w) for w in want}: continue      # the address of a function, once by its jump
+            if name.startswith("__imp_") and imports().get(tgt, 0) == imports().get(min(want), 1): continue
+            if not call and o.syms[tsi][4] == 3 and any(same_static(name, w, tgt) for w in want): continue
             if call: tgt = thunk(tgt)
             out.append(("call" if call else "data", va, unit, sym, off, name, "%x" % min(want), "%x" % tgt))
         try: hits = BM.literal_mismatches(o, sym, va, EXE)
         except Exception as e: out.append(("error", va, unit, sym, 0, repr(e)[:60], "", "")); continue
         for off, name, lit, xb in hits:
-            if BM.literal_benign(sym, name, lit, xb): continue
+            # "pinned-initializer" is about the Korean exe's shifted initializers: here a start value names its own string
+            if BM.literal_benign(sym, name, lit, xb) not in ("", "pinned-initializer"): continue
             w = name.startswith("??_C@_1")
             f = lambda b: b.hex() if name.startswith(tuple(BM.POOL_CONSTS)) else ascii(b.decode("utf-16-le" if w else "cp949", "replace").split("\0")[0])
             out.append(("literal", va, unit, sym, off, name[:40], f(lit), f(xb)))
     return out, refs, n, yes
 
 
+def of_log(log):
+    unit = {ln.split("\t")[0]: ln.split("\t")[1] for ln in open(os.path.join(gp.BUILD, "status-base.tsv"))}
+    for f in glob.glob(os.path.join(gp.MAP, "*-*-objrows.tsv")):    # newer than the status file
+        for c in (ln.split("\t") for ln in open(f) if not ln.startswith("#")):
+            if len(c) > 2: unit["%x" % int(c[0], 16)] = c[1]
+    d, n = collections.defaultdict(list), 0
+    for ln in open(log):
+        w = ln.split()
+        if len(w) > 3 and w[0] in ("exact", "callee") and w[1] in unit: d[unit[w[1]]].append((int(w[1], 16), w[3], unit[w[1]]))
+    init()
+    for u, rows in sorted(d.items()):
+        out, _, k, _ = one((os.path.join(gp.OBJ if hasattr(gp, "OBJ") else os.path.join(gp.BUILD, "obj"), u[:-4].replace("/", "~") + ".obj"), rows)); n += k
+        for r in sorted(out): print("%s\t%x\t%s\t%s\t%x\t%s\t%s\t%s" % r)
+    print("%d functions checked" % n)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default=os.path.join(gp.BUILD, "exactcheck.tsv")); 
-    ap.add_argument("--learn", action="store_true"); ap.add_argument("--apply", action="store_true"); a = ap.parse_args()
+    ap.add_argument("--learn", action="store_true"); ap.add_argument("--apply", action="store_true"); ap.add_argument("--log"); a = ap.parse_args()
+    if a.log: return of_log(a.log)
     d = collections.defaultdict(list)
     for ln in open(os.path.join(gp.PROGRESS, "status.tsv")):
         if ln[0] == "#": continue
@@ -88,10 +145,12 @@ def main():
         for o, refs, k, y in mp.map(one, sorted(d.items()), chunksize=8):
             out += o; n += k; yes += y
             for name, tgt, *w in refs: votes[name][tgt].append(w)
+    init()
     for name, t in votes.items():
         if len(t) > 1:
             best = max(t, key=lambda x: len(t[x]))
-            out += [("split", va, unit, sym, 0, name, "%x" % best, "%x" % x) for x, ws in t.items() if x != best for va, unit, sym in ws]
+            out += [("split", va, unit, sym, 0, name, "%x" % best, "%x" % x) for x, ws in t.items() if x != best and not BM.same_code(EXE, best, x)
+                    and not (name.startswith("__imp_") and imports().get(best, 0) == imports().get(x, 1)) for va, unit, sym in ws]
     with open(a.out, "w") as f:
         f.write("#kind\tva\tunit\tsymbol\toffset\treference\tours\timage\n")
         for r in sorted(out): f.write("%s\t%x\t%s\t%s\t%x\t%s\t%s\t%s\n" % r)
@@ -129,7 +188,8 @@ def main():
         old = open(os.path.join(gp.PROGRESS, "summary.txt")).read()
         head = "%s: %s; exact+callee %.1f%%" % (old.split("\n")[0].split(":")[0], " ".join("%s %d" % t for t in n.most_common()),
                                                 100 * (n["exact"] + n["callee"]) / max(len(rows), 1))
-        gm.write_summary(head, [(int(c[0], 16), c[2]) for c in rows], [x for x in old.split("do not compile")[1].split("\n")[1:-1] if x]); print(head)
+        gm.write_summary(head, [(int(c[0], 16), c[2]) for c in rows], [x for x in old.split("do not compile")[1].split("\n")[1:-1] if x],
+                         {int(c[0], 16): c[4].strip() for c in rows}); print(head)
 
 
 if __name__ == "__main__":

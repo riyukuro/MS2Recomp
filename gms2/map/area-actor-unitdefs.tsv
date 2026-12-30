@@ -1,0 +1,72 @@
+#unit	macro	text	why
+unit_14092f420_accountsessionstate.cpp	MS2_GMS2_SKIP_CMsTime__ctor	1	the image calls the time constructor in the day check
+lighteffectparam.cpp	MS2_GMS2_SKIP_CMainSystem__GetGameTime	1	the image calls it in this unit
+cashchargedialog.cpp	MS2_GMS2_SKIP_CUIService__FindObject	1	the image calls it in this unit
+stateladder.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls it in this unit
+unit_140b0e5f0_coupleeffectsystem.cpp	MS2_GMS2_SKIP_Timer__IsExpired	1	the image calls it in this unit
+statefall.cpp	MS2_GMS2_SKIP_GameObjectController__SetKVelocity	1	the image calls it in this unit
+statejump.cpp	MS2_GMS2_SKIP_GameObjectController__SetKVelocity	1	the image calls it in this unit
+stateemotionidle.cpp	MS2_GMS2_SKIP_MyPC__GetSkillSystem	1	the image calls it in this unit
+itemgempropertytable.cpp	MS2_GMS2_SKIP_CCacheData__ctor	1	the image calls it in this unit
+magicdata.cpp	MS2_GMS2_SKIP_CPtred__ctor	1	the unit has its own form of the constructor
+effectservice.cpp	MS2_GMS2_UB_1411b8570	1	the image calls the constructor in this unit
+effectservice.cpp	MS2_GMS2_UB_140a53170	1	the image calls SetObjectCode in this unit
+petslot.cpp	MS2_GMS2_SKIP_CUIService__FindObject	1	the image calls it in this unit
+transitioneffectparam.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls it in this unit
+equipment.cpp	MS2_GMS2_UB_1411dd400	1	the image calls CEquipItem::Update in this unit
+equipment.cpp	MS2_GMS2_UB_1409703d0	1	the image calls IsItemSlotDisabled in this unit
+pc.cpp	MS2_GMS2_SKIP_CLogString__FUN_1406530d0	1	the image calls it in this unit
+state.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+statespawn.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+stateswim.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+stateswimdash.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+meshinstancing.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+nifeffectparam.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the conversion from a C string is expanded in the image of this unit
+ms2animationservice.cpp	EE_MS2_STR_ASSIGN_PTR_FORCE	1	the string assignment is expanded in the image of this unit
+ms2animationservice.cpp	EE_MS2_UTF8_COPY_FORCE	1	the string copy is expanded in the image of this unit
+maid.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image expands the split in this unit
+skillbasic_gms2.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image expands the split in this unit
+ugcmapdata_1.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image expands the split in this unit
+uicharactercreateselectdialog.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the forwarding copy in this unit
+gameevent.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the forwarding copy in this unit
+gamerule.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the forwarding copy in this unit
+setitemtable.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the forwarding copy in this unit
+skillblocks_gms2.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the forwarding copy in this unit
+vipgoods.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the forwarding copy in this unit
+itemrepackingscrolldata.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the list attribute reader in this unit
+itemsocketscrolldata.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the list attribute reader in this unit
+jobtable_gms2.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the list attribute reader in this unit
+invenslot.cpp	MS2_GMS2_UB_140a700b0	1	the body comes from the header
+mypc.cpp	MS2_GMS2_UB_140a700b0	1	the body comes from the header
+statemanager.cpp	EE_MS2_STR_ASSIGN_PTR_FORCE	1	the string assignment is expanded in this unit
+statetaxicalldata.cpp	EE_MS2_STR_ASSIGN_PTR_FORCE	1	the string assignment is expanded in this unit
+statecashcalldata.cpp	EE_MS2_STR_ASSIGN_PTR_FORCE	1	the string assignment is expanded in this unit
+statehomemade.cpp	EE_MS2_STR_ASSIGN_PTR_FORCE	1	the string assignment is expanded in this unit
+statehomeconvenient.cpp	EE_MS2_STR_ASSIGN_PTR_FORCE	1	the string assignment is expanded in this unit
+itemremakescrolldata.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image calls the list attribute reader in this unit
+mesh.cpp	EE_MS2_MESH_PRIMITIVE_COUNT_FORCE	1	the image expands the update of the cached primitive count here
+rewardpreviewitem.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image expands the split in this unit
+astooltip.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image expands the split in this unit
+animationcallbackmanager.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the image expands the string constructor in this unit
+randomtargeteffect.cpp	MS2_GMS2_SKIP_CEffectService__FUN_1411a6060	1	the image calls it in this unit
+meshinstancing.cpp	EE_MS2_UTF8_COPY_FORCE	1	the string copy is expanded in the image of this unit
+statetransform.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the image expands utf8string(const char*) for the effect names
+meshinstancing.cpp	MS2_GMS2_UB_14112e120	1	the image calls the entity name helper at both places
+itemdefaultdata.cpp	MS2_GMS2_SKIP_CItemData__FUN_14053d2b0	1	the test for a whole-body garment is a call in the image of this unit
+bookslot.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	its body holds a second use of the Value assignment, which the image expands here
+ms2flatmodelmanager.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the string constructor is expanded in the image of this unit
+pc.cpp	MS2_GMS2_UB_140aaadb0	1	the image calls the constructor of the random target effect in this unit
+pc.cpp	MS2_GMS2_UB_140743430	1	the image calls the constructor of the battle record in this unit
+meshinstancing.cpp	EE_MS2_NEWIFACE_ALLOC_FORCE	1	the image expands the allocation of a new array in this unit
+groundeffectdata.cpp	MS2_GMS2_UB_141671480	1	the image calls it in this unit
+ms2animationservice.cpp	EE_MS2_STR_COPY_ASSIGN_FORCE	1	the string assignment is expanded in the image of this unit
+kfmmodel.cpp	MS2_GMS2_SKIP_EntityWorldManager__FindEntity	1	the image calls it in this unit
+jobsystemcli_gms2.cpp	MS2_GMS2_SKIP_CItem__GetData	1	the image calls it in this unit
+unit_140f7d060_itemsocketsystempagesocketunlock.cpp	MS2_GMS2_SKIP_CMsgBoxData__SetCallback	1	the image calls it in this unit
+skilltieroptionmanager.cpp	MS2_GMS2_SKIP_XmlSplitImplCall	1	the image expands the split in this unit
+statesyncobject.cpp	MS2_GMS2_UB_1402c44b0	1	the image calls this check in this unit
+statesyncobject.cpp	MS2_GMS2_UB_1402c4830	1	goes with the row before
+npcdata.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls it in this unit
+avatarpet_gms2.cpp	EE_MS2_UTF8_CHAR_CTOR_FORCE	1	the image expands the text constructor of the sequence name
+unit_14116e3f0_customizedmeshdecaltextures.cpp	EE_MS2_TEXPROP_SETBASE_INLINE	__declspec(noinline) inline	the image calls the out-of-line copy
+decoeditservice.cpp	MS2_GMS2_GAMEOBJECT_CLASSINFO_CALL	1	the class info initializer of the decoration item calls the function of its parent class

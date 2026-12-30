@@ -213,14 +213,6 @@ static __forceinline int UBV_Start(CUGCBuildValidator* p, int nMode, unsigned* p
     }
     return 1;
 }
-
-// The item may stand on the cube.
-static __forceinline int UBV_CanStack(const Cube* pCube, CItemData* pItem, int nIndoorMask)
-{
-    unsigned nStack = pCube->FUN_1408b4e90(nIndoorMask);
-    unsigned nMask = FUN_1408a0190(pItem->GetSubtype());
-    return (nStack & nMask) != 0;
-}
 #endif  // MS2_GMS2
 // @0x140880790
 int CUGCBuildValidator::vfunc_1(int nMode, unsigned* pErr)
@@ -617,7 +609,7 @@ int CUGCBuildValidatorCli::vfunc_5(unsigned* pErr)
         if ((m_itemData->install.placeable & m_pCube->field44) == 0)
             return 0;
         MS2Ptr<CFieldDataCli> spField = ((class Unk_1403ed2d0*)WorldService::GetInstance())->GetFieldData();
-        if (UBV_CanStack(m_pCube, m_itemData.operator->(), spField->m_nIndoorMask) == 0)
+        if ((m_pCube->FUN_1408b4e90(spField->m_nIndoorMask) & FUN_1408a0190(m_itemData->property.subtype)) == 0)
 #endif  // !MS2_GMS2
             return 0;
     }
@@ -870,7 +862,7 @@ int CUGCBuildValidatorCli::vfunc_13(unsigned* pErr)
 #ifndef MS2_GMS2
         if ((((class Cube*)(class Cube*)(m_pCube))->FUN_1408b4e90() & FUN_1408a0190(((class CItemData*)(class CItemData*)(m_itemData.operator->()))->GetSubtype())) == 0)
 #else   // MS2_GMS2
-        if (UBV_CanStack(m_pCube, m_itemData.operator->(), spField->m_nIndoorMask) == 0)
+        if ((m_pCube->FUN_1408b4e90(spField->m_nIndoorMask) & FUN_1408a0190(m_itemData->property.subtype)) == 0)
 #endif  // !MS2_GMS2
             return 0;
     }
@@ -930,8 +922,10 @@ int CUGCBuildValidatorCli::vfunc_14(unsigned* pErr)
 {
     *pErr = 0x1d;
     MS2Ptr<CFieldDataCli> spField = ((class Unk_1403ed2d0*)WorldService::GetInstance())->GetFieldData();
+#ifndef MS2_GMS2
     if (!spField)
         return 0;
+#endif  // !MS2_GMS2
     MS2Ptr<Cube> spCube(m_pCubeService->GetCubeAtCell((Unk_Int3&)m_point));
     if (!spCube)
         return 0;

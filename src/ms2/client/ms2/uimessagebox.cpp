@@ -264,7 +264,17 @@ template <class T> T* Unk_InvGetDialogById(int nId);   // C3: was FUN_14140e820
 void PlayItemSoundByUid(__int64 nUid);
 void RequestSellItem(__int64, int, void*);   // C3: was RequestSellItem
 void FUN_1409e4950(MS2Ptr<CItem> spItem, CStringW& strOut, bool* pOut);
+#ifndef MS2_GMS2
 template <class T> void Unk_AkoMessage(int, int, int, const T&);   // C3: was FUN_140961010
+#else   // MS2_GMS2
+#include "ms2/ms2format.h"
+void FUN_141275460(int nStringId, int nA, int nB, const fmt::ArgList& args);
+template <class T> __forceinline void Unk_AkoMessage(int nStringId, int nA, int nB, const T& x)
+{
+    const fmt::internal::ArgArray<1>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(x)};
+    FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(x), values));
+}
+#endif  // !MS2_GMS2
 int FUN_141276a30(const CStringW& strName, CStringW& strError);  // validate a character name
 bool RequestCoupleEmotion(__int64, int);   // C3: was FUN_140b845a0
 int UseItem(MS2Ptr<CItem> spItem, int n);
@@ -2239,8 +2249,13 @@ int UIMessageBox::HandleChangeCharNameButton(int nButton, const CStringW& strNam
         if (FUN_141276a30(strName, strError) == 0)
         {
             UIMessageBox* pBox = GetMessageBoxLayer();
+#ifndef MS2_GMS2
             if (pBox)
                 pBox->UpdateErrorMessage(strError);
+#else   // MS2_GMS2
+            if (pBox && pBox->m_30.get())
+                pBox->m_30->Invoke("onProcessFunction", "updateErrorMsg", strError);
+#endif  // !MS2_GMS2
             return 0;
         }
         __int64 nUid = spData->GetItemUid();
@@ -2272,8 +2287,13 @@ int UIMessageBox::HandleChangeInvalidCharNameButton(int nButton, const CStringW&
         if (FUN_141276a30(strName, strError) == 0)
         {
             UIMessageBox* pBox = GetMessageBoxLayer();
+#ifndef MS2_GMS2
             if (pBox)
                 pBox->UpdateErrorMessage(strError);
+#else   // MS2_GMS2
+            if (pBox != 0 && pBox->m_30.get() != 0)
+                pBox->m_30->Invoke("onProcessFunction", "updateErrorMsg", strError);
+#endif  // !MS2_GMS2
             return 0;
         }
         Unk_MessageBoxNameDialog* pDialog = static_cast<Unk_MessageBoxNameDialog*>(Unk_MMDialog<UICharacterListDialog>(0x4ef1));
@@ -2527,7 +2547,15 @@ int UIMessageBox::HandleCoupleDanceRequestButton(int nButton)
 // ---- template / helper zone ----
 
 // The count check of the store / inventory "tag,count" boxes (defined in itembreakmanager.cpp).
+#ifndef MS2_GMS2
 template <class A, class B> inline void Unk_BreakMessage(int nId, int nA, int nB, const A& a, const B& b);
+#else   // MS2_GMS2
+template <class A, class B> __forceinline void Unk_BreakMessage(int nId, int nA, int nB, const A& a, const B& b)
+{
+    const fmt::internal::ArgArray<2>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(a), fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(b)};
+    FUN_141275460(nId, nA, nB, fmt::ArgList(fmt::internal::make_type(a, b), values));
+}
+#endif  // !MS2_GMS2
 
 // @0x141a00180
 static int IsItemCountValid(MS2Ptr<CItem> spItem, int nCount)

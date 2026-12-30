@@ -34,8 +34,8 @@ StatOption::StatOption()
 // @gms 0x140239170 ?Clear@StatOption@@UEAAXXZ
 void StatOption::Clear()
 {
-    m_nValue = 0;
     m_fRate = 0.0f;
+    m_nValue = 0;
 }
 
 // @gms 0x140239180 ?IsSet@StatOption@@UEBA_NXZ
@@ -196,6 +196,18 @@ float InvokeEffectOption::GetAmount()
 float InvokeEffectOption::GetCount()
 {
     return m_nB;
+}
+
+// @gms 0x140239650 ?SetAmount@InvokeEffectOption@@QEAAXM@Z
+void InvokeEffectOption::SetAmount(float fRate)
+{
+    m_fC = fRate;
+}
+
+// @gms 0x140239660 ?SetCount@InvokeEffectOption@@QEAAXM@Z
+void InvokeEffectOption::SetCount(float fValue)
+{
+    m_nB = fValue;
 }
 
 // @gms 0x140239670 ?Assign@InvokeEffectOption@@QEAAXV?$MS2Ptr@VInvokeEffectOption@@@@@Z

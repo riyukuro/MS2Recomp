@@ -45,6 +45,10 @@ static CStringA s_strJobCode = "jobCode";
 static CStringA s_strSortValue = "sortValue";
 static CStringA s_strTabIndex = "tabIndex";
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
+
 // ---- out-of-unit callees (names describe uses) ----
 
 // The free-function Delegate ctors (COMDATs of an earlier obj).
@@ -257,6 +261,14 @@ void UIPaybackDialog::FUN_140e6f8c0()
     }
 }
 
+#ifdef MS2_GMS2
+// The merat given back up to the player's level.
+static inline __int64 GetMeratSoFar(PaybackManagerClient* pManager, __int64 nNow)
+{
+    return TSingleton<PaybackTable>::GetInstance()->GetMeratUpTo(pManager->FUN_140a8b320(), pManager->GetMerat(), nNow);
+}
+#endif  // MS2_GMS2
+
 // @0x140e6fba0
 void UIPaybackDialog::FUN_140e6fba0()
 {
@@ -270,9 +282,7 @@ void UIPaybackDialog::FUN_140e6fba0()
     CStringW strText = FUN_14028dfa0(CStringW(L"s_payback_dialog_maret"), strCurrent, strTotal);
 #else   // MS2_GMS2
     CStringW strTotal = FUN_1409404f0(TSingleton<PaybackTable>::GetInstance()->GetMeratTotal(reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->GetMerat(), nNow));
-    unsigned nMerat = reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->GetMerat();
-    CStringW strCurrent = FUN_1409404f0(
-        TSingleton<PaybackTable>::GetInstance()->GetMeratUpTo(reinterpret_cast<PaybackManagerClient*>(GetPaybackManager())->FUN_140a8b320(), nMerat, nNow));
+    CStringW strCurrent = FUN_1409404f0(GetMeratSoFar(reinterpret_cast<PaybackManagerClient*>(GetPaybackManager()), nNow));
     CStringW strText = FormatKeyText(CStringW(L"s_payback_dialog_maret"), strCurrent, strTotal);
 #endif  // !MS2_GMS2
     if (TSingleton<PaybackTable>::GetInstance()->IsLocaleEnabled())

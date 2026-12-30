@@ -401,19 +401,29 @@ void CBaseCollision::Detect(MS2Ptr<CDetectContext> spCtx)
                 }
                 else if (nStatSort == 3)
                 {
+#ifndef MS2_GMS2
                     float fCurA = (float)pA->GetStat(2, nStat);
                     float fRateA = fCurA / (float)pA->GetStat(0, nStat);
                     float fCurB = (float)pB->GetStat(2, nStat);
                     float fRateB = fCurB / (float)pB->GetStat(0, nStat);
+#else   // MS2_GMS2
+                    float fRateA = (float)pA->GetStat(2, nStat) / (float)pA->GetStat(0, nStat);
+                    float fRateB = (float)pB->GetStat(2, nStat) / (float)pB->GetStat(0, nStat);
+#endif  // !MS2_GMS2
                     if (fRateA > fRateB)
                         SwapTargets(spCtx->m_arrTargets[i], spCtx->m_arrTargets[j]);
                 }
                 else if (nStatSort == 4)
                 {
+#ifndef MS2_GMS2
                     float fCurA = (float)pA->GetStat(2, nStat);
                     float fRateA = fCurA / (float)pA->GetStat(0, nStat);
                     float fCurB = (float)pB->GetStat(2, nStat);
                     float fRateB = fCurB / (float)pB->GetStat(0, nStat);
+#else   // MS2_GMS2
+                    float fRateA = (float)pA->GetStat(2, nStat) / (float)pA->GetStat(0, nStat);
+                    float fRateB = (float)pB->GetStat(2, nStat) / (float)pB->GetStat(0, nStat);
+#endif  // !MS2_GMS2
                     if (fRateA < fRateB)
                         SwapTargets(spCtx->m_arrTargets[i], spCtx->m_arrTargets[j]);
                 }
@@ -843,7 +853,11 @@ static int FilterTarget(GameObject* pSelf, GameObject* pTarget, unsigned int nFl
         {
             if (pOtherPC != NULL)
             {
+#ifndef MS2_GMS2
                 if (pOtherPC->FUN_141670a00(4) > 0)
+#else   // MS2_GMS2
+                if (pOtherPC->FUN_141670a00(4) > 0 && pOtherPC->FUN_140bac4d0() == 0)      // not one that is knocked out
+#endif  // !MS2_GMS2
                     return 1;
             }
             else

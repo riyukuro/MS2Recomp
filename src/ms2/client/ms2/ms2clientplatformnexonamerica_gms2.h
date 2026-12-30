@@ -38,7 +38,7 @@ public:
     virtual int vfunc_17() override;                            // checks the launch arguments
     virtual void vfunc_20(int a1, int a2) override;             // sends the login request
     virtual void vfunc_21(void* a1) override;                   // keeps the number of the BypassKey packet
-    virtual void* vfunc_28() override;
+    virtual void vfunc_28() override;
     virtual void vfunc_29() override;
     virtual void vfunc_30() override;
     virtual void vfunc_31(CStringA strHost, int nPort, int nError) override;   // the connection failed

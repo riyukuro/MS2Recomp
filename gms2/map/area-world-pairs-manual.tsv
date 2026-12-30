@@ -1,0 +1,3 @@
+#gms_va	kms_va	why
+140133be0	0	the engine string reserve(1024) in a function of its own, called by the engine only; the append(const char*) it was paired with is inlined
+140dca7e0	0	the global client has it in the file of FillObj (uimessageboxdata.cpp), tag there; KMS 141a03130

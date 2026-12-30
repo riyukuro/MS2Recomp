@@ -171,7 +171,11 @@ FieldPropertySightRange::FieldPropertySightRange(float fRange)
 }
 
 // @0x140381030
+#ifndef MS2_GMS2
 FieldPropertySightRange::FieldPropertySightRange(float a, float b, float c, float d, unsigned char e, unsigned char f, unsigned char g)
+#else   // MS2_GMS2
+FieldPropertySightRange::FieldPropertySightRange(float a, float b, float c, float d, bool e, unsigned char f, bool g)
+#endif  // !MS2_GMS2
 {
     m_f18 = a;
     m_f1c = b;
@@ -219,12 +223,22 @@ float FUN_1403812c0(FieldPropertySightRange* p) { return p->m_f1c; }
 float FUN_1403812e0(FieldPropertySightRange* p) { return p->m_f20; }
 // @0x140381300
 float FUN_140381300(FieldPropertySightRange* p) { return p->m_f24; }
+#ifndef MS2_GMS2
 // @0x140381320
 unsigned char FUN_140381320(FieldPropertySightRange* p) { return p->m_b28; }
+#else   // MS2_GMS2
+// @0x140381320
+bool FUN_140381320(FieldPropertySightRange* p) { return p->m_b28; }
+#endif  // !MS2_GMS2
 // @0x140381340
 float GetAlpha(FieldPropertySightRange* p) { return (float)p->m_b29 * 0.01f; }
+#ifndef MS2_GMS2
 // @0x140381370
 unsigned char FUN_140381370(FieldPropertySightRange* p) { return p->m_b2a; }
+#else   // MS2_GMS2
+// @0x140381370
+bool FUN_140381370(FieldPropertySightRange* p) { return p->m_b2a; }
+#endif  // !MS2_GMS2
 
 // @0x140381390
 FieldPropertyWeather::FieldPropertyWeather() { m_nWeather = 0; }

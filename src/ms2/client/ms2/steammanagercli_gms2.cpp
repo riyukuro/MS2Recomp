@@ -8,15 +8,10 @@
 #include "ms2/client/ms2/steammanagercli_gms2.h"
 #include "ms2/client/ms2/ms2inputservice.h"
 #include "ms2/placeholder/coutpacket.h"
+#include "ms2/placeholder/cthread_start_gms2.h"
 #include "ms2/ms2format.h"
 #include "ms2/ms2recover.h"
 
-class Unk_140659080                                             // the start of a thread, as its creator waits for it
-{
-public:
-    int Fail(int nError);
-    void FUN_1401d42d0();
-};
 class CLogString* GetLogString();
 void FUN_140710590(COutPacket& rPacket);                        // send
 template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
@@ -151,10 +146,10 @@ CSteamManagerCli::~CSteamManagerCli()
         CloseHandle(m_hWake);
 }
 
-// @gms 0x14059f120 ?vfunc_1@CSteamManagerCli@@UEAAIPEAXAEAVUnk_140659080@@@Z
-unsigned int CSteamManagerCli::vfunc_1(void*, Unk_140659080& start)
+// @gms 0x14059f120 ?vfunc_1@CSteamManagerCli@@UEAAHPEAXAEAVUnk_140659080@@@Z
+int CSteamManagerCli::vfunc_1(void*, Unk_140659080& start)
 {
-    m_hWake = CreateEventW(0, FALSE, FALSE, 0);
+    m_hWake = CreateEventA(0, FALSE, FALSE, 0);
     if (m_hWake == 0)
     {
         start.Fail(E_FAIL);
@@ -180,25 +175,27 @@ void CSteamManagerCli::Stop()
 }
 
 // The app id 0 stands for the one of the file steam_appid.txt.
-// @gms 0x14059f260 ?Start@CSteamManagerCli@@QEAAHXZ
-int CSteamManagerCli::Start()
+// @gms 0x14059f260 ?Start@CSteamManagerCli@@QEAA_NXZ
+bool CSteamManagerCli::Start()
 {
     if (SteamAPI_RestartAppIfNecessary(0))
-        return 1;
+        return true;
     if (!SteamAPI_Init())
-        return 1;
+        return true;
     if (GetSteamContext()->m_pClient == 0)
-        return 1;
+        return true;
     GetSteamContext()->m_pClient->SetWarningMessageHook(OnSteamWarning);
     if (GetSteamContext()->m_pUser == 0)
-        return 1;
+        return true;
     if (!GetSteamContext()->m_pUser->IsLoggedOn())
-        return 1;
+        return true;
     if (GetSteamContext()->m_pController == 0)
-        return 1;
+        return true;
     if (!GetSteamContext()->m_pController->Init())
-        return 1;
-    return CThread::Start(0, 0, 0, 0, 0) == 0;
+        return true;
+    if (CThread::Start(0, 0, 0, 0, 0))
+        return false;
+    return true;
 }
 
 // @gms 0x14059f4a0 ?Shutdown@CSteamManagerCli@@QEAAXXZ
@@ -208,7 +205,7 @@ void CSteamManagerCli::Shutdown()
     SteamAPI_Shutdown();
 }
 
-// @gms 0x14059f580 ?GetSteamId@CSteamManagerCli@@SA_KXZ
+// @gms 0x14059f580 ?GetSteamId@CSteamManagerCli@@QEAA_KXZ
 unsigned __int64 CSteamManagerCli::GetSteamId()
 {
     if (GetSteamContext()->m_pUser == 0)
@@ -221,12 +218,14 @@ unsigned __int64 CSteamManagerCli::GetSteamId()
 int CSteamManagerCli::GetPadKind()
 {
     ISteamController* pController = GetSteamContext()->m_pController;
-    if (pController == 0)
-        return PADKIND_NONE;
-    int nType = pController->GetInputTypeForHandle(pController->GetControllerForGamepadIndex(0));
-    if (nType == STEAM_INPUT_PS4)
-        return PADKIND_NONE;
-    return nType == STEAM_INPUT_CONTROLLER ? PADKIND_STEAM : PADKIND_XINPUT;
+    if (pController != 0)
+    {
+        unsigned __int64 nHandle = pController->GetControllerForGamepadIndex(0);
+        int nType = pController->GetInputTypeForHandle(nHandle);
+        if (nType != STEAM_INPUT_PS4)
+            return nType == STEAM_INPUT_CONTROLLER ? PADKIND_STEAM : PADKIND_XINPUT;
+    }
+    return PADKIND_NONE;
 }
 
 // Tells the server whether the player has paid.

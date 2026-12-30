@@ -9,9 +9,20 @@
 // the three-value AScript::Invoke.
 #include "ms2/placeholder/ms2stdafx.h"
 // The GFx UI library is built with /fp:precise (IEEE-ordered float compares); the per-unit build uses the game's /fp:fast.
+#ifndef MS2_GMS2
 #pragma float_control(precise, on)
 #include <windowsx.h>
 #include <shlwapi.h>
+#else   // MS2_GMS2
+// The global client's build of this library uses the game's /fp:fast.
+#include <windowsx.h>
+#include <shlwapi.h>
+#include <atlcoll.h>
+#include "ms2/placeholder/gfxvalue.h"
+// MS2_GMS2_LIB forceinline ATL::CAtlList<Scaleform::GFx::Value>::GetFreeNode
+// MS2_GMS2_LIB forceinline ATL::CAtlList<Scaleform::GFx::Value>::NewNode/3
+// MS2_GMS2_LIB forceinline ATL::CAtlList<Scaleform::GFx::Value>::AddTail/1
+#endif  // !MS2_GMS2
 
 #include "gfxmovietooltip.h"
 #include "ms2/placeholder/asdata.h"

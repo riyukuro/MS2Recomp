@@ -155,7 +155,7 @@ struct Unk_UserProxyClubPacket {
   void Encode(COutputStream &);
   void Decode(CInPacket &);
   void GetClubs(ATL::CAtlArray<MS2Ptr<Club::NameInfo>> &);
-  __int64 m_0, m_8;
+  __int64 /*GMS2 unsigned __int64*/ m_0, m_8;
   CStringW m_10;
   __int64 m_18;
   Club::UserClub m_20;

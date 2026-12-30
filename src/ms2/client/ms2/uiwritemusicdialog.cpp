@@ -1244,8 +1244,15 @@ void UIWriteMusicDialog::LoadMmlFile(const CStringW& strPath)
             CStringW strText = FUN_14028dfa0(L"s_writemusic_error_loadfile_maxlength", nTotal, nMax);
             ShowMessageBox(strText, 0, 0, CStringW(L""));
         }
+#ifndef MS2_GMS2
         CStringW strSep(L" ");
         SetTabFromText(strMelody, chords, strSep, -1);
+#else   // MS2_GMS2
+        {
+            CStringW strSep(L" ");
+            SetTabFromText(strMelody, chords, strSep, -1);
+        }
+#endif  // !MS2_GMS2
     }
     else
     {
@@ -1655,7 +1662,11 @@ void UIWriteMusicDialog::DrawPianoRollPage()
             NoteMap::const_iterator itNoteEnd = notes.end();
             for (NoteMap::const_iterator itNote = notes.begin(); itNote != itNoteEnd; ++itNote)
             {
+#ifndef MS2_GMS2
                 std::pair<unsigned, MS2Ptr<MMLToken> > note = *itNote;
+#else   // MS2_GMS2
+                std::pair<unsigned, MS2Ptr<MMLToken> > note(itNote->first, itNote->second);
+#endif  // !MS2_GMS2
                 if (note.second->m_nPitch < 0x18 || note.second->m_nPitch >= 0x78)
                     continue;
                 int x = nLeft;

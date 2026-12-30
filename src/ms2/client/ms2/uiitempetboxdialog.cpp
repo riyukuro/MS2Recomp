@@ -470,7 +470,7 @@ bool UIItemPetBoxDialog::InitItemData()
         return false;
     if (data->function.name != L"OpenPetBox")
         return false;
-    std::vector<int> ids = PETBOX_ATTR(data)->GetIntArray(L"unCommonBoxId", std::vector<int>());
+    std::vector<int /*GMS2 unsigned*/> ids = PETBOX_ATTR(data)->GetIntArray(L"unCommonBoxId", std::vector<int /*GMS2 unsigned*/>());
     std::vector<ItemDropResult> drops;
     for (size_t i = 0; i < ids.size(); ++i)
         TSingleton<ItemDropTable>::GetInstance()->GetBoxItems(ids[i], drops);
@@ -618,8 +618,12 @@ void UIItemPetBoxDialog::ShowPetCards()
         if (m_previewMulti == 0)
             return;
         MS2Ptr<ASMovieClip> movie = m_previewMulti->FUN_1409b4560("m_petCardMovie");
+#ifndef MS2_GMS2
         if (movie == 0)
             return;
+#else   // MS2_GMS2
+        if (movie != 0) {
+#endif  // !MS2_GMS2
         size_t n = PETBOX_ITEMS.size();
         size_t cap = 10;
         size_t count = (std::min)(cap, n);
@@ -644,6 +648,10 @@ void UIItemPetBoxDialog::ShowPetCards()
         }
         m_previewMulti->vfunc_3(1);
         m_previewMulti->vfunc_12(1);
+
+#ifdef MS2_GMS2
+        }
+#endif  // MS2_GMS2
     }
 }
 

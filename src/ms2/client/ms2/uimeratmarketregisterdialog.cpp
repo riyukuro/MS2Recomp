@@ -62,6 +62,10 @@ static UICommon::CMyPCKeyInputController s_keyController;
 static CString s_jobCode = "jobCode";
 static CString s_sortValue = "sortValue";
 static CString s_tabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 #endif
 static CString s_marketItemChoice = "Market_ItemChoice";
 

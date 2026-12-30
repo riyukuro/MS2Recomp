@@ -167,6 +167,17 @@ void CConsoleCameraMode::vfunc_9()
 }
 MS2_REPLACE_METHOD(0x14109ec30, CConsoleCameraMode, vfunc_9, 474, 0x7049B776);
 
+#ifdef MS2_GMS2
+// The angle and the wanted angle from degrees.
+static inline void SetAngle(float& fAngle, float& fWanted, float fDegree)
+{
+    fDegree = NormalizeDegrees(fDegree);
+    float fRadian = fDegree * 3.14159265f / 180.0f;
+    fAngle = fRadian;
+    fWanted = fRadian;
+}
+#endif  // MS2_GMS2
+
 // @0x14109ee10
 void CConsoleCameraMode::vfunc_8(double fTime)
 {
@@ -258,12 +269,12 @@ void CConsoleCameraMode::vfunc_8(double fTime)
                 float fDegree = m_68 * 180.0f / 3.14159265f + fYaw * m_114;
 #ifndef MS2_GMS2
                 NormalizeDegrees(&fDegree);
-#else   // MS2_GMS2
-                fDegree = NormalizeDegrees(fDegree);
-#endif  // !MS2_GMS2
                 float fRadian = fDegree * 3.14159265f / 180.0f;
                 m_68 = fRadian;
                 m_10c = fRadian;
+#else   // MS2_GMS2
+                SetAngle(m_68, m_10c, fDegree);
+#endif  // !MS2_GMS2
                 m_108 = 1;
             }
             if (fPitch != 0.0f || m_108)

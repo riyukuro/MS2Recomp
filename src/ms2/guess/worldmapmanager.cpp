@@ -223,25 +223,25 @@ inline UIWorldMap::AddtionalInfo::IntPair::IntPair()
     m_0 = 0;
     m_4 = 0;
 }
-template <class T> __forceinline T* Unk_WmNewRecord()
+template <class T> inline T* Unk_WmNewRecord()
 {
     T* p = new T();
     InitRefCount(p);
     return p;
 }
-template <> __forceinline MS2Ptr<UIWorldMap::AddtionalInfo>::MS2Ptr(const Unk_BmNewTag&)
+template <> inline MS2Ptr<UIWorldMap::AddtionalInfo>::MS2Ptr(const Unk_BmNewTag&)
 {
     m_p = Unk_WmNewRecord<UIWorldMap::AddtionalInfo>();
 }
-template <> __forceinline MS2Ptr<UIWorldMap::FieldSearchInfo>::MS2Ptr(const Unk_BmNewTag&)
+template <> inline MS2Ptr<UIWorldMap::FieldSearchInfo>::MS2Ptr(const Unk_BmNewTag&)
 {
     m_p = Unk_WmNewRecord<UIWorldMap::FieldSearchInfo>();
 }
-template <> __forceinline MS2Ptr<UIWorldMap::IconInfo>::MS2Ptr(const Unk_BmNewTag&)
+template <> inline MS2Ptr<UIWorldMap::IconInfo>::MS2Ptr(const Unk_BmNewTag&)
 {
     m_p = Unk_WmNewRecord<UIWorldMap::IconInfo>();
 }
-template <> __forceinline MS2Ptr<UIWorldMap::MapTile>::MS2Ptr(const Unk_BmNewTag&)
+template <> inline MS2Ptr<UIWorldMap::MapTile>::MS2Ptr(const Unk_BmNewTag&)
 {
     m_p = Unk_WmNewRecord<UIWorldMap::MapTile>();
 }
@@ -293,7 +293,6 @@ CStringW FUN_1401aa6a0(int nNpcId);                                         // t
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/npcname_gms2.h"
-// MS2_GMS2_LIB noinline std::map<unsigned int, MS2Ptr<UIWorldMap::MapTile>, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, MS2Ptr<UIWorldMap::MapTile> > > >::operator[]/1:const
 __forceinline MS2Ptr<UIWorldMap::MapTile> WorldMapManager::FindMapTileHere(unsigned key)
 {
     if (m_48.find(key) != m_48.end())
@@ -420,12 +419,21 @@ int UIWorldMap::DisplaySetting::FUN_141b95080(MS2Ptr<CQuestData> spQuest)
     }
     if (IsEpicQuest(spQuest.operator->()))
         return m_18[0];
+#ifndef MS2_GMS2
     else if (FUN_140764080(spQuest.operator->()))
         return 1;
     else if (FUN_1407640c0(spQuest.operator->()))
         return m_18[2];
     else
         return m_18[1];
+#else   // MS2_GMS2
+    if (FUN_140764080(spQuest.operator->()))
+        return 1;
+    int nMarked = FUN_1407640c0(spQuest.operator->());
+    if (nMarked)
+        return m_18[2];
+    return m_18[1];
+#endif  // !MS2_GMS2
 }
 
 // @0x141b95270
@@ -469,6 +477,21 @@ WorldMapManager::~WorldMapManager()
 bool WorldMapTileLess(const MS2Ptr<UIWorldMap::MapTile>& a, const MS2Ptr<UIWorldMap::MapTile>& b);
 int FUN_141b9d850(TiXmlElement* pNode, const char* pszName, int* pOut);
 void CopyMapTile(UIWorldMap::MapTile* pThis, MS2Ptr<UIWorldMap::MapTile> spTile);
+
+#ifdef MS2_GMS2
+// The attribute readers of the map tiles tell whether the attribute is there; the loader does not ask.
+template <class T> static inline bool ReadAttribute(TiXmlElement* pElement, const char* pszName, T& value)
+{
+    const int nResult = XmlGetAttr(pElement, pszName, value);
+    return nResult == 0;
+}
+
+template <class T> static inline bool QueryAttribute(TiXmlElement* pElement, const char* pszName, T& value)
+{
+    const int nResult = XmlQuery(pElement, pszName, value);
+    return nResult == 0;
+}
+#endif  // MS2_GMS2
 
 // @0x141b95640
 int WorldMapManager::LoadWorldMapFiles()
@@ -519,17 +542,17 @@ int WorldMapManager::LoadWorldMapFiles()
             if (!spField)
                 continue;
             spTile->m_38 = WorldOfField(spField->GetContinentCode());
-            XmlGetAttr((class TiXmlElement*)(pNode), "x", spTile->m_24);
-            XmlGetAttr((class TiXmlElement*)(pNode), "y", spTile->m_28);
-            XmlGetAttr((class TiXmlElement*)(pNode), "z", spTile->m_2c);
-            XmlGetAttr((class TiXmlElement*)(pNode), "size", spTile->m_30);
-            XmlQuery((class TiXmlElement*)(pNode), "type", spTile->m_20);
-            XmlQuery((class TiXmlElement*)(pNode), "public", spTile->m_21);
-            XmlQuery((class TiXmlElement*)(pNode), "default", bDefault);
+            XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "x", spTile->m_24);
+            XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "y", spTile->m_28);
+            XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "z", spTile->m_2c);
+            XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "size", spTile->m_30);
+            XmlQuery /*GMS2 QueryAttribute*/((class TiXmlElement*)(pNode), "type", spTile->m_20);
+            XmlQuery /*GMS2 QueryAttribute*/((class TiXmlElement*)(pNode), "public", spTile->m_21);
+            XmlQuery /*GMS2 QueryAttribute*/((class TiXmlElement*)(pNode), "default", bDefault);
             FUN_141b9d850(pNode, "tileType", &spTile->m_18);
-            XmlGetAttr((class TiXmlElement*)(pNode), "dungeon", reinterpret_cast<unsigned&>(spTile->m_70));
-            XmlGetAttr((class TiXmlElement*)(pNode), "quest", reinterpret_cast<unsigned&>(spTile->m_74));
-            XmlGetAttr((class TiXmlElement*)(pNode), "customContinent", spTile->m_78);
+            XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "dungeon", reinterpret_cast<unsigned&>(spTile->m_70));
+            XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "quest", reinterpret_cast<unsigned&>(spTile->m_74));
+            XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "customContinent", spTile->m_78);
             spTile->m_50 = 0;
             spTile->m_54 = 0;
             spTile->m_58 = 0;
@@ -660,7 +683,9 @@ int WorldMapManager::LoadFieldTiles()
         if (pRoot == 0)
             continue;
         TiXmlElement* pField = ((class TiXmlElement*)FUN_14028f8d0((struct Unk_XmlElement*)(pRoot)));
-        if (pField == 0 || !IsElementAvailable((struct Unk_XmlElement*)(pField)))
+        if (pField == 0)
+            continue;
+        if (!IsElementAvailable((struct Unk_XmlElement*)(pField)))
             continue;
         TiXmlElement* pProperty = ((class TiXmlElement*)((class Unk_XmlNode*)(pField))->FirstChild("property"));
         if (pProperty == 0)
@@ -668,7 +693,10 @@ int WorldMapManager::LoadFieldTiles()
         XmlGetAttr(pProperty, "continentCode", spInfo->m_2c);
         XmlGetAttr(pProperty, "mapSearch", nMapSearch);
         unsigned nMapped = 0;
-        spInfo->m_28 = CFieldMetaTable::GetInstance()->GetParentField(nId, &nMapped) ? nMapped : nId;
+        if (CFieldMetaTable::GetInstance()->GetParentField(nId, &nMapped))
+            spInfo->m_28 = nMapped;
+        else
+            spInfo->m_28 = nId;
         MS2Ptr<UIWorldMap::MapTile> spTile = GetInstance()->FindMapTileByKey(spInfo->m_28);
         if (!spTile || nMapSearch == 0)
             continue;
@@ -1164,7 +1192,11 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
         MS2Ptr<CFieldDataCli> spData = CFieldDataCli::Find(nField);
         if (!spData)
             continue;
+#ifndef MS2_GMS2
         MS2Ptr<NpcDataCli> spNpc = ((class NpcDataTableCli*)GetNpcDataTableCli())->Find(nNpcId);
+#else   // MS2_GMS2
+        MS2Ptr<CNpcData> spNpc = FindNpcData(nNpcId);
+#endif  // !MS2_GMS2
         if (!spNpc)
             continue;
         if (!CFieldMetaTable /*GMS2 ((CFeatureManager*)FUN_140166410())->IsFeatureEnabledByName(spNpc->m_strFeature) || !CFieldMetaTable*/::GetInstance()->FUN_1406fbb50(nNpcId, nField))
@@ -1200,9 +1232,10 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
                 bFound = TRUE;
             }
         }
+#ifndef MS2_GMS2
         else if (spNpc->GetFriendly() == 1 || spNpc->GetFriendly() == 2)
         {
-            if (spNpc->m_strIcon.GetLength() == 0 && spNpc->GetKind() == 0)
+            if (spNpc->m_strIcon /*GMS2 m_basic.m_strIcon*/.GetLength() == 0 && spNpc->GetKind() == 0)
                 continue;
             if (FUN_14083fec0(strName, search) == -1)
                 continue;
@@ -1216,13 +1249,13 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
         {
             if (FUN_14083fec0(strName, search) == -1)
                 continue;
-            if (spNpc->m_nClass == 6 || spNpc->m_nClass == 7)
+            if (spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ == 6 || spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ == 7)
             {
                 unsigned nOutdoor = 0;
                 if (CFieldMetaTable::GetInstance()->GetParentField(nField, &nOutdoor) == 0)
                     continue;
             }
-            if (spNpc->m_nClass == 4)
+            if (spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ == 4)
             {
                 CMsTime when;
                 if (CFieldMetaTable::GetInstance()->FUN_1406fc620(nNpcId, when) != 0)
@@ -1236,7 +1269,7 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
             ASObj item(2);
             item.SetWStringMember("text", strName);
             item.SetMemberUInt("id", nField);
-            switch (spNpc->m_nClass)
+            switch (spNpc->m_nClass /*GMS2 m_basic.m_nClass*/)
             {
             case 4: case 6: bosses.PushObj(item); break;
             case 3: case 7: elites.PushObj(item); break;
@@ -1244,6 +1277,56 @@ int WorldMapManager::BuildNameSearch(CStringW search, ASObj* script)
             }
             bFound = TRUE;
         }
+#else   // MS2_GMS2
+        else
+        {
+            int nFriendly = spNpc->GetFriendly();
+            if (nFriendly == 1 || nFriendly == 2)
+            {
+                if (spNpc->m_basic.m_strIcon.GetLength() == 0 && spNpc->GetKind() == 0)
+                    continue;
+                if (FUN_14083fec0(strName, search) == -1)
+                    continue;
+                ASObj item(2);
+                item.SetWStringMember("text", strName);
+                item.SetMemberUInt("id", nField);
+                npcs.PushObj(item);
+                bFound = TRUE;
+            }
+            else if (nFriendly == 0)
+            {
+                if (FUN_14083fec0(strName, search) == -1)
+                    continue;
+                if (spNpc->m_basic.m_nClass == 6 || spNpc->m_basic.m_nClass == 7)
+                {
+                    unsigned nOutdoor = 0;
+                    if (CFieldMetaTable::GetInstance()->GetParentField(nField, &nOutdoor) == 0)
+                        continue;
+                }
+                if (spNpc->m_basic.m_nClass == 4)
+                {
+                    CMsTime when;
+                    if (CFieldMetaTable::GetInstance()->FUN_1406fc620(nNpcId, when) != 0)
+                    {
+                        CStringW strTime = FUN_140f48210(when.GetHour(), when.GetMinute());
+                        CStringW strFormat = GetStringCommonByKey(L"s_spawnnpc_guarantee");
+                        strName += L" ";
+                        strName += StringFormat<CStringW>(strFormat, strTime);
+                    }
+                }
+                ASObj item(2);
+                item.SetWStringMember("text", strName);
+                item.SetMemberUInt("id", nField);
+                switch (spNpc->m_basic.m_nClass)
+                {
+                case 4: case 6: bosses.PushObj(item); break;
+                case 3: case 7: elites.PushObj(item); break;
+                default: monsters.PushObj(item); break;
+                }
+                bFound = TRUE;
+            }
+        }
+#endif  // !MS2_GMS2
     }
     script->FUN_140c16160("map", maps);
     script->FUN_140c16160("dungeon", dungeons);
@@ -1481,7 +1564,11 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
         for (POSITION npcPos = ids.GetHeadPosition(); npcPos != 0; ids.GetNext(npcPos))
         {
             unsigned nNpcId = ids.GetAt(npcPos);
+#ifndef MS2_GMS2
             MS2Ptr<NpcDataCli> spNpc = ((class NpcDataTableCli*)GetNpcDataTableCli())->Find(nNpcId);
+#else   // MS2_GMS2
+            MS2Ptr<CNpcData> spNpc = FindNpcData(nNpcId);
+#endif  // !MS2_GMS2
             if (!spNpc)
                 continue;
 
@@ -1512,9 +1599,10 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
                     }
                 }
             }
+#ifndef MS2_GMS2
             else if (spNpc->GetFriendly() == 1 || spNpc->GetFriendly() == 2)
             {
-                if (spNpc->m_strIcon.GetLength() == 0 && spNpc->GetKind() == 0)
+                if (spNpc->m_strIcon /*GMS2 m_basic.m_strIcon*/.GetLength() == 0 && spNpc->GetKind() == 0)
                     continue;
                 ASObj item(2);
                 item.SetWStringMember("text", strName);
@@ -1523,7 +1611,7 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
             else if (spNpc->GetFriendly() == 0)
             {
                 ASObj item(2);
-                if (spNpc->m_nClass == 4)
+                if (spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ == 4)
                 {
                     CMsTime when;
                     if (CFieldMetaTable::GetInstance()->FUN_1406fc620(nNpcId, when) != 0)
@@ -1547,13 +1635,61 @@ int WorldMapManager::BuildFieldDetails(unsigned field, ASObj* script)
                     }
                 }
                 item.SetWStringMember("text", strName);
-                switch (spNpc->m_nClass)
+                switch (spNpc->m_nClass /*GMS2 m_basic.m_nClass*/)
                 {
                 case 4: case 6: bosses.PushObj(item); break;
                 case 3: case 7: elites.PushObj(item); break;
                 default: monsters.PushObj(item); break;
                 }
             }
+#else   // MS2_GMS2
+            else
+            {
+                int nFriendly = spNpc->GetFriendly();
+                if (nFriendly == 1 || nFriendly == 2)
+                {
+                    if (spNpc->m_basic.m_strIcon.GetLength() == 0 && spNpc->GetKind() == 0)
+                        continue;
+                    ASObj item(2);
+                    item.SetWStringMember("text", strName);
+                    npcs.PushObj(item);
+                }
+                else if (nFriendly == 0)
+                {
+                    ASObj item(2);
+                    if (spNpc->m_basic.m_nClass == 4)
+                    {
+                        CMsTime when;
+                        if (CFieldMetaTable::GetInstance()->FUN_1406fc620(nNpcId, when) != 0)
+                        {
+                            CStringW strTime;
+                            CMsTime now(GetServerTime());
+                            int bSameDay = 1;
+                            if (when.GetYear() != now.GetYear())
+                                bSameDay = 0;
+                            if (when.GetMonth() != now.GetMonth())
+                                bSameDay = 0;
+                            if (when.GetDay() != now.GetDay())
+                                bSameDay = 0;
+                            if (bSameDay == 0)
+                                strTime = FormatMonthDay(when);
+                            else
+                                strTime = ClockText(when.GetHour(), when.GetMinute());
+                            CStringW strFormat = GetStringCommonByKey(L"s_spawnnpc_guarantee");
+                            strName += L" ";
+                            strName += StringFormat<CStringW>(strFormat, strTime);
+                        }
+                    }
+                    item.SetWStringMember("text", strName);
+                    switch (spNpc->m_basic.m_nClass)
+                    {
+                    case 4: case 6: bosses.PushObj(item); break;
+                    case 3: case 7: elites.PushObj(item); break;
+                    default: monsters.PushObj(item); break;
+                    }
+                }
+            }
+#endif  // !MS2_GMS2
         }
     }
     ATL::CAtlList<unsigned> indoorFields(10);
@@ -1679,6 +1815,11 @@ int WorldMapQuestTier(MS2Ptr<CQuestData> spQuest, const int& a, const int& b, co
         case 1:
         case 6:
             return FUN_1407640c0(spQuest.operator->()) ? c : b;
+
+#ifdef MS2_GMS2
+        default:
+            return b;
+#endif  // MS2_GMS2
         }
     }
     return b;

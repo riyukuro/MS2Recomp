@@ -927,6 +927,23 @@ int CInstrumentManager::PlayScoreFile(const CString& strName, int nTime, int nPr
     return nLast;
 }
 
+#ifdef MS2_GMS2
+// The lines of a score, separated by colons.
+static __forceinline void SplitScoreLines(CString& strText, std::vector<CString>& lines)
+{
+    int nPos = 0;
+    CString strToken = strText.Tokenize(":", nPos);
+    while (!strToken.IsEmpty())
+    {
+        {
+            CString strPart(strToken);
+            lines.push_back(strPart);
+        }
+        strToken = strText.Tokenize(":", nPos);
+    }
+}
+#endif  // MS2_GMS2
+
 // @0x140d092c0
 int CInstrumentManager::PlayScoreText(const CString& strText, int nTime, int nProgram, int nPercussion, int nChannel,
                                       int nKey, unsigned nOwner)
@@ -936,7 +953,11 @@ int CInstrumentManager::PlayScoreText(const CString& strText, int nTime, int nPr
         nProgram = m_programOverride.Value();
 #endif  // !MS2_GMS2
     std::vector<CString> lines;
+#ifndef MS2_GMS2
     Unk_CoupleEmotionSplit(const_cast<CString&>(strText), lines, ":");
+#else   // MS2_GMS2
+    SplitScoreLines(const_cast<CString&>(strText), lines);
+#endif  // !MS2_GMS2
     unsigned nLast = nTime;
     Unk_MidiTrack track;
     if (m_events.find(nOwner) != m_events.end())

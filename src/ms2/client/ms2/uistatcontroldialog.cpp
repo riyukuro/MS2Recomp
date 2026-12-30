@@ -283,7 +283,7 @@ void UIStatControlDialog::vfunc_22(void* pItem)
 }
 
 // @0x14134f0e0
-void UIStatControlDialog::vfunc_il23(void* pItem)
+void UIStatControlDialog::vfunc_il23(void* pItem /*GMS2 pItem, const CString& strSlot*/)
 {
     if (vfunc_55() != 0 || pItem == 0)
         return;

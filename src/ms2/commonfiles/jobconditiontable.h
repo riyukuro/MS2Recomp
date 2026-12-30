@@ -47,29 +47,29 @@ private:
     T* m_p;
 };
 
-template <class T> Unk_JobPtr<T>::Unk_JobPtr() { m_p = 0; }
-template <class T> Unk_JobPtr<T>::Unk_JobPtr(int) { m_p = 0; }
-template <class T> Unk_JobPtr<T>::Unk_JobPtr(const Unk_JobNewTag&) { m_p = 0; Make(); }
-template <class T> Unk_JobPtr<T>::Unk_JobPtr(const Unk_JobPtr& o) { m_p = o.m_p; AddRef(); }
-template <class T> Unk_JobPtr<T>::Unk_JobPtr(Unk_JobPtr&& o) { m_p = o.m_p; o.m_p = 0; }
-template <class T> Unk_JobPtr<T>::~Unk_JobPtr() { Release(); }
-template <class T> Unk_JobPtr<T>& Unk_JobPtr<T>::operator=(const Unk_JobPtr& o)
+template <class T> Unk_JobPtr /*GMS2 inline Unk_JobPtr*/<T>::Unk_JobPtr() { m_p = 0; }
+template <class T> Unk_JobPtr /*GMS2 inline Unk_JobPtr*/<T>::Unk_JobPtr(int) { m_p = 0; }
+template <class T> Unk_JobPtr /*GMS2 inline Unk_JobPtr*/<T>::Unk_JobPtr(const Unk_JobNewTag&) { m_p = 0; Make(); }
+template <class T> Unk_JobPtr /*GMS2 inline Unk_JobPtr*/<T>::Unk_JobPtr(const Unk_JobPtr& o) { m_p = o.m_p; AddRef(); }
+template <class T> Unk_JobPtr /*GMS2 inline Unk_JobPtr*/<T>::Unk_JobPtr(Unk_JobPtr&& o) { m_p = o.m_p; o.m_p = 0; }
+template <class T> Unk_JobPtr /*GMS2 inline Unk_JobPtr*/<T>::~Unk_JobPtr() { Release(); }
+template <class T> Unk_JobPtr /*GMS2 inline Unk_JobPtr*/<T>& Unk_JobPtr<T>::operator=(const Unk_JobPtr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> T* Unk_JobPtr<T>::get() const { return m_p; }
-template <class T> T* Unk_JobPtr<T>::operator->() const { return m_p; }
-template <class T> void Unk_JobPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void Unk_JobPtr<T>::Make() { Release(); m_p = Create(0); }
-template <class T> void Unk_JobPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
-template <class T> T* Unk_JobPtr<T>::Allocate(void*) { return new T(); }
-template <class T> T* Unk_JobPtr<T>::Create(void*) { return static_cast<T*>(InitRefCount(Allocate(0))); }
-template <class T> void Unk_JobPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
-template <class T> void Unk_JobPtr<T>::AddRefImpl(void*) const { Ref(m_p); }
-template <class T> void Unk_JobPtr<T>::ReleaseImpl(void*)
+template <class T> T /*GMS2 inline T*/* Unk_JobPtr<T>::get() const { return m_p; }
+template <class T> T /*GMS2 inline T*/* Unk_JobPtr<T>::operator->() const { return m_p; }
+template <class T> void /*GMS2 inline void*/ Unk_JobPtr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ Unk_JobPtr<T>::Make() { Release(); m_p = Create(0); }
+template <class T> void /*GMS2 inline void*/ Unk_JobPtr<T>::Release() { if (m_p) { ReleaseImpl(0); m_p = 0; } }
+template <class T> T /*GMS2 inline T*/* Unk_JobPtr<T>::Allocate(void*) { return new T(); }
+template <class T> T /*GMS2 inline T*/* Unk_JobPtr<T>::Create(void*) { return static_cast<T*>(InitRefCount(Allocate(0))); }
+template <class T> void /*GMS2 inline void*/ Unk_JobPtr<T>::Ref(CPtred* p) { CPtred::AddRefPtred(p); }
+template <class T> void /*GMS2 inline void*/ Unk_JobPtr<T>::AddRefImpl(void*) const { Ref(m_p); }
+template <class T> void /*GMS2 inline void*/ Unk_JobPtr<T>::ReleaseImpl(void*)
 {
     if (CPtred::ReleasePtred(m_p) == 0) { Ref(m_p); CPtred::DeletePtred(m_p); }
 }

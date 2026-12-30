@@ -234,7 +234,11 @@ CString ToCString(const char* psz, int n);
 
 // ---- unit statics (.text$di) -----------------------------------------------------------------------------------------------------
 static /*GMS2 ::*/ ATL::CAtlMap<int, MS2Ptr<CAchieveUIData> > s_mapUIData;                      // 0x143ab35c0 (achieveDescription.xml rows)
+#ifndef MS2_GMS2
 static CAchieveCategory::List s_aCategory;                                          // 0x143ab3658 (the top-level category nodes)
+#else   // MS2_GMS2
+CAchieveCategory::List s_aCategory;                                          // 0x143ab3658 (the top-level category nodes)
+#endif  // !MS2_GMS2
 static CLockCriticalSection s_lockTables;                                           // 0x143ab3588
 static /*GMS2 ::*/ ATL::CAtlMap<ULONGLONG, MS2Ptr<CAchieveUIData::SpecialRewardDesc> > s_mapSpecial;   // 0x143ab3610 (id << 32 | grade)
 static CStringA s_aszCondition[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };   // 0x143ab3500

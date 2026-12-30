@@ -179,7 +179,9 @@ class ASTooltip : public AScript
 {
 public:
     ASTooltip(int a1, int a2);
-    virtual ~ASTooltip /*GMS2 ASTooltip() {} void GmsASTooltip*/();
+#ifndef MS2_GMS2
+    virtual ~ASTooltip();
+#endif  // !MS2_GMS2
     int ApplyTextTooltip(const CStringW& strText);     // set the text (0: empty)
     void SetTooltipAlign(int nType);                  // tooltip layout
 private:
@@ -452,7 +454,7 @@ CStringW FUN_1409eb450(int n);
 #ifdef MS2_GMS2
 CStringW FUN_1407196b0(long n);
 CStringW FUN_14083cb20(const CStringW& str);
-inline CStringW FUN_1409eb450(int n) { return FUN_14083cb20(FUN_1407196b0(n)); }
+__forceinline CStringW FUN_1409eb450(int n) { return FUN_14083cb20(FUN_1407196b0(n)); }
 #endif  // MS2_GMS2
 void ShowSystemNotice(const CStringW& strText, int nA, int nB);
 void FUN_1412752d0(const CStringW& strKey, int nType);
@@ -485,7 +487,17 @@ MS2Ptr<CMsgBoxData> FUN_140f0a930(CStringW strText, int nType, Delegate<bool(int
 bool FUN_140f096f0(ASObj& obj, MS2Ptr<CItemData> spData, int nIndex, unsigned nMerat, int nGender);
 bool FUN_140f09810(ASObj& obj, bool bEnabled);
 // ---- more stand-ins ----
+#ifndef MS2_GMS2
 template <class T> void Unk_AkoMessage(int nId, int nA, int nB, const T& rArg);
+#else   // MS2_GMS2
+#include "ms2/ms2format.h"
+void FUN_141275460(int nStringId, int nA, int nB, const fmt::ArgList& args);
+template <class T> __forceinline void Unk_AkoMessage(int nStringId, int nA, int nB, const T& x)
+{
+    const fmt::internal::ArgArray<1>::Type values = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(x)};
+    FUN_141275460(nStringId, nA, nB, fmt::ArgList(fmt::internal::make_type(x), values));
+}
+#endif  // !MS2_GMS2
 CStringW FUN_1418fe870(int nKind, int* pnZero, unsigned nItemId);                 // the item icon url
 extern Unk_Inventory g_143ab2a90;                                            // the player's inventory
 // C3: Unk_140acd6e0 (the button view) is ASButton itself.
@@ -1265,7 +1277,9 @@ void UIBeautyShopDialog::UpdateFee(Unk_BSFee* pFee, unsigned* pPrice)
 {
     if (m_30 == 0)
         return;
+#ifndef MS2_GMS2
     unsigned __int64 nBase;
+#endif  // !MS2_GMS2
     int nLevel = GetPlayerLevel();
     int nEvent = GetSaleEventId();
     int nRes = ((CGameRule*)GetGameRule())->GetSaleIndex(nEvent, nLevel);
@@ -1277,7 +1291,7 @@ void UIBeautyShopDialog::UpdateFee(Unk_BSFee* pFee, unsigned* pPrice)
     }
     else
     {
-        nBase = *pPrice;
+        nBase /*GMS2 unsigned __int64 nBase*/ = *pPrice;
         unsigned nSale = ((CGameRule*)GetGameRule())->GetDiscountedPrice(nEvent, (unsigned)nBase, nLevel);
         bool bDiscount = nBase != nSale;
         if (bDiscount)

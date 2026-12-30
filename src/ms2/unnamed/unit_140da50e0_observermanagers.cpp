@@ -69,24 +69,30 @@ void Unk_140657820();                                           // invalid call 
 // @0x140daec00
 template<> void Delegate<void(CInPacket&)>::operator()(CInPacket& a1) const
 {
+#ifndef MS2_GMS2
     if (m_pImpl == 0)
         Unk_140657820();
+#endif  // !MS2_GMS2
     m_pImpl->vfunc_2(a1);
 }
 
 // @0x140daec40
 template<> void Delegate<void(GameEventVariable*)>::operator()(GameEventVariable* a1) const
 {
+#ifndef MS2_GMS2
     if (m_pImpl == 0)
         Unk_140657820();
+#endif  // !MS2_GMS2
     m_pImpl->vfunc_2(a1);
 }
 
 // @0x140daec80
 template<> void Delegate<void(NotifyObject*)>::operator()(NotifyObject* a1) const
 {
+#ifndef MS2_GMS2
     if (m_pImpl == 0)
         Unk_140657820();
+#endif  // !MS2_GMS2
     m_pImpl->vfunc_2(a1);
 }
 

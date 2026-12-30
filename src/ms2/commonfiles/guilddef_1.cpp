@@ -115,7 +115,12 @@ void FUN_140791e40(void*,Unk_GuildRef*,int);
 // @0x1404c5c80
  Unk_GuildSeason::Unk_GuildSeason()
 {
+#ifndef MS2_GMS2
     Reset();
+#else   // MS2_GMS2
+    id = 0;                                     // the name and the times are empty already
+    memset(points, 0, sizeof(points));
+#endif  // !MS2_GMS2
 }
 
 // @0x1404c5cf0
@@ -2296,7 +2301,13 @@ void CGuildInfo::FUN_1404d2a10(CInPacket* packet)
 void CGuildInfo::FUN_1404d2b00(int a,void* b)
 {
     if(Unk_LockGuard guard=lock) { __assume(0); } else if(f360) {
+#ifndef MS2_GMS2
         f360->ReadShop(a,(CInPacket*)b);
+#else   // MS2_GMS2
+        // ReadShop is expanded here
+        MS2Ptr<CGuildNpcShop> ref=f360->GetOrCreateShop(a);
+        if(ref!=0) ref->Read((CInPacket*)b);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -2373,8 +2384,8 @@ void CGuildInfo::SetStorageHistory(void* list)
     }
 #else   // MS2_GMS2
     ATL::CAtlArray<MS2Ptr<CGuildStorage::CGuildStroageHistory>>& entries = *(ATL::CAtlArray<MS2Ptr<CGuildStorage::CGuildStroageHistory>>*)list;
-    const __int64 n = (int)entries.GetCount();
-    for (__int64 i = 0; i < n; ++i)
+    int n = (int)entries.GetCount();
+    for (int i = 0; i < n; ++i)
         storage.f38.push_front(entries[i]);
 #endif  // !MS2_GMS2
 }
@@ -2525,7 +2536,14 @@ void CGuildInfo::ResetCustomEvents()
     Unk_CriticalSectionLock guard(lock,1);
     f280.RemoveAll();
     std::vector<int> v;
+#ifndef MS2_GMS2
     TSingleton<CGuildXmlData>::GetInstance()->GetEventIds(v);
+#else   // MS2_GMS2
+    // GetEventIds is expanded here
+    CGuildXmlData* xml=TSingleton<CGuildXmlData>::GetInstance();
+    v.reserve(xml->event.size());
+    for(auto i=xml->event.begin(),e=xml->event.end();i!=e;++i) v.push_back(i->first);
+#endif  // !MS2_GMS2
     for(unsigned __int64 i=0;i<v.size();++i) {
         MS2Ptr<CGuildCustomEvent> ref(new CGuildCustomEvent);
         ref->f18=v[i];

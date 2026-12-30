@@ -36,7 +36,7 @@ int FUN_140b7f6a0(void* pSvc, const egf::EntityID& kId);   // 0x140b7f6a0 sequen
 #include "ms2/placeholder/animsequence_gms2.h"
 void FUN_141275260(int nStringId, int nA, int nB);                      // the system notice of a string id
 int PlaySystemSound(const CString& strSound, const CString& strArg);    // play a ui sound
-extern CString DAT_143aea1c8;                                           // sound: not enough stamina
+static CString s_strNoticeEp("system_notice_error_ep");                 // sound: not enough stamina
 #endif  // MS2_GMS2
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();                                     // 0x141b6f910 the animation service
@@ -132,7 +132,7 @@ void StateSwimDash::vfunc_3(double fTime)
         CSkillSystem::FUN_141769440(7);
 #else   // MS2_GMS2
         FUN_141275260(0x48, 1, 0);
-        PlaySystemSound(DAT_143aea1c8, "");
+        PlaySystemSound(s_strNoticeEp, "");
 #endif  // !MS2_GMS2
         return;
     }

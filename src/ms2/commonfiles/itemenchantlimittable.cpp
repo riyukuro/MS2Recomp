@@ -117,7 +117,7 @@ CString Unk_EnchantStatSet::FUN_14058d890()
 #ifndef MS2_GMS2
         str += Unk_SocketFormat("{0}", spOption->GetValue());
 #else   // MS2_GMS2
-        str += Unk_SocketFormat("{0}", spOption->m_fRate);                  // the rate here as well
+        str += Unk_SocketFormat("{0}", spOption->m_nValue);
 #endif  // !MS2_GMS2
     }
     return str;
@@ -132,7 +132,11 @@ CString Unk_EnchantStatSet::FUN_14058d9f0()
         MS2Ptr<BaseOption> spOption = m_stats.GetValueAt(pos);
         if (str.GetLength() != 0)
             str += ",";
+#ifndef MS2_GMS2
         str += Unk_SocketFormat("{0}", spOption->GetRate());
+#else   // MS2_GMS2
+        str += Unk_SocketFormat("{0}", spOption->m_fRate);
+#endif  // !MS2_GMS2
     }
     return str;
 }

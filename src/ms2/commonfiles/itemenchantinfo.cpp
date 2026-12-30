@@ -9,6 +9,10 @@
 #include "hook/ms2hook.h"
 
 #ifdef MS2_GMS2
+#include <algorithm>
+#endif  // MS2_GMS2
+
+#ifdef MS2_GMS2
 #include "ms2/commonfiles/featuremanager.h"
 #endif  // MS2_GMS2
 template<class Map> void CopyEnchantMap(Map& to,const Map& from) {
@@ -21,7 +25,7 @@ template<class Map> void CopyEnchantMap(Map& to,const Map& from) {
 #ifdef MS2_GMS2
 inline int CItemEnchantInfo::Version()
 {
-    return TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0x113) ? 1 : 0;
+    return reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0x113) ? 1 : 0;
 }
 #endif  // MS2_GMS2
 // @0x14058c160
@@ -102,17 +106,6 @@ int CItemEnchantInfo::GetCharge() {
 }
 MS2_REPLACE_METHOD(0x14058C730, CItemEnchantInfo, GetCharge, 14, 0xBA6447E3);
 
-#ifdef MS2_GMS2
-// Keeps a charge between 0 and 10000.
-static __forceinline void ClampCharge(int& nCharge)
-{
-    if (nCharge < 0)
-        nCharge = 0;
-    else
-        nCharge = nCharge > 10000 ? 10000 : nCharge;
-}
-#endif  // MS2_GMS2
-
 // @0x14058c750
 void CItemEnchantInfo::AddCharge(int charge) {
     m_charge+=charge;
@@ -120,7 +113,8 @@ void CItemEnchantInfo::AddCharge(int charge) {
     if (m_charge<0) m_charge=0;
     if (m_charge>10000) m_charge=10000;
 #else   // MS2_GMS2
-    ClampCharge(m_charge);
+    if (m_charge<0) m_charge=0;
+    else if (m_charge>10000) m_charge=10000;
 #endif  // !MS2_GMS2
     SetVersion(Version());
 }
@@ -133,7 +127,8 @@ void CItemEnchantInfo::SetCharge(int charge) {
     if (m_charge<0) m_charge=0;
     if (m_charge>10000) m_charge=10000;
 #else   // MS2_GMS2
-    ClampCharge(m_charge);
+    if (m_charge<0) m_charge=0;
+    else if (m_charge>10000) m_charge=10000;
 #endif  // !MS2_GMS2
     SetVersion(Version());
 }

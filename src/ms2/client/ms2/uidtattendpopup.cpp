@@ -47,6 +47,16 @@ struct Unk_DTNoticePrefix {void* p0;void* p8;void* p10;int kind;};
 class Unk_DTUIManager {public: };
 template<class T> T* FindDTDialog(int id){if(reinterpret_cast<Unk_DTUIManager*>(TSingleton<CUIService>::GetInstance())){MS2Ptr<UIObject> p=TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)id);if(p.get())return dynamic_cast<T*>((UIObject*)p);}return 0;}
 
+#ifdef MS2_GMS2
+// binds an item slot and hands it back
+class Unk_BingoClip { public: MS2Ptr<ASItemSlot> GetItemSlot(const CString& strName); };
+template <class T> MS2Ptr<T> AScript::FUN_140bc7100(const CString& strName, MS2Ptr<T>& outChild)
+{
+    outChild = reinterpret_cast<Unk_BingoClip*>(this)->GetItemSlot(strName);
+    return outChild;
+}
+#endif  // MS2_GMS2
+
 // @0x140c032b0
 UIDTAttendPopup::UIDTAttendPopup(){
  m_2c=0x19;m_80=1;SetFlag(0,1);
@@ -92,7 +102,13 @@ MS2_REPLACE_METHOD(0x140C038D0, UIDTAttendPopup, OnLoadComplete, 1593, 0x97BC552
 void UIDTAttendPopup::vfunc_26(){UIDialog::vfunc_26();m_item=0;m_time=0;m_icon=0;}
 MS2_REPLACE_METHOD(0x140C03F70, UIDTAttendPopup, vfunc_26, 87, 0x322058B9);
 // @0x140c03fd0
+#ifndef MS2_GMS2
 void UIDTAttendPopup::vfunc_72(){if(!FUN_141924630())return;if(!reinterpret_cast<Unk_IntervalTimer&>(m_tick).Check(1000))return;{MS2Ptr<GameEventAttendGiftCli> e=GetCurrent();if(e==0||e->IsCheckedInToday()){vfunc_67();return;}unsigned remain=e->FUN_140ce3a20();if(remain==0)Request();else SetTime(remain);}}
+#else   // MS2_GMS2
+void UIDTAttendPopup::vfunc_72(){if(!FUN_141924630())return;if(!reinterpret_cast<Unk_IntervalTimer&>(m_tick).Check(1000))return;
+    MS2Ptr<GameEventAttendGiftCli> e=GetCurrent();if(e==0||e->IsCheckedInToday()){vfunc_67();return;}unsigned remain=e->FUN_140ce3a20();if(remain==0)Request();else SetTime(remain);
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140C03FD0, UIDTAttendPopup, vfunc_72, 233, 0xFA61125E);
 // @0x140c040c0
 void UIDTAttendPopup::AddEntry(MS2Ptr<GameEventAttendGiftCli> e){if(!e->FUN_140ce3510())return;m_entries.insert(std::make_pair((unsigned long)e->GetID(),e));RefreshVisibility();}

@@ -20,7 +20,7 @@ public:
     int ContainsPoint(const Vector3& pt) const;                   // 0x140d039a0
 
 private:
-    void BuildWire(NiMesh* pMesh, const Vector3* pPoints, unsigned int nCount);   // 0x140d056f0
+    void BuildWire(NiMesh* pMesh, const Vector3* pPoints, unsigned /*GMS2 signed*/ int nCount);   // 0x140d056f0
 
     MS2_LAYOUT_FRIEND;
     friend class CBaseCollision;        // the detect/intersect shape tests read the ring geometry

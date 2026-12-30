@@ -68,6 +68,21 @@ uibeautyshopdialog.cpp	MS2_GMS2_UB_140cd32f0	1	Customize::SetColors is called in
 uiitemautouseoptiondialog.cpp	MS2_GMS2_UB_1422ccd20	1	DragSlotBag::GetSlotCount is called in the image of this unit
 uilogindialog.cpp	MS2_GMS2_UB_1406521f0	1	GetRegionCode is called in the image of this unit
 uiitemmultiopenboxdialog.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the wide string writer in this unit
-uiguilddialog.cpp	MS2_GMS2_SKIP_CFieldData__vfunc_2	1	the image calls the capacity getter
 uimessagebox.cpp	MS2_GMS2_UB_1422d48f0	1	the image calls the bring to front helper
 uimessagebox.cpp	MS2_GMS2_UB_141a03470	1	the image calls 140dcab80 in 140dc1560
+uigamerankingdialog.cpp	MS2_GMS2_EXPAND_TPtredDummy	1	the image has the box constructor of the ranking row in place
+uiclosetdialog.cpp	MS2_GMS2_SKIP_AScript__SetStringMember	1	the image calls the string setter in 14063eef0
+uicheckoutdialog_gms2.cpp	MS2_GMS2_SKIP_FUN_14028dfa0	1	the image calls it in this unit
+uicashshopdialog.cpp	MS2_GMS2_SKIP_CMsgBoxData__Append	1	the image calls it in this unit
+uicommon.cpp	MS2_GMS2_SKIP_Unk_UGCGroup__dtor	1	the image expands the destructor of the plot group (140d29270)
+uiguilddialog.cpp	MS2_GMS2_SKIP_AScript__SetBoolMember	1	the image calls it for the pvp history rows
+uigamerankingdialog.cpp	MS2_GMS2_SKIP_UISwfEntity__GetChild_ASButtonBar	1	the unit has its own body
+uirankpvpdialog.cpp	MS2_GMS2_SKIP_UISwfEntity__GetChild_ASMovieClip	1	the unit has its own body
+uihudentity.cpp	MS2_GMS2_SKIP_Timer__Start	1	Timer::Start is called in the image of this unit (140852280)
+uibingoeventdialog.cpp	MS2_GMS2_SKIP_UISwfEntity__GetChild_ASMovieClip	1	the unit has its own body, which calls the clip's lookup
+gamerankingcli.cpp	MS2_GMS2_EXPAND_TPtredDummy	1	the image has the box constructor of the ranking row in place
+gamerankingcli.cpp	MS2_GMS2_EXPAND_CGameRankingData	1	the image has the constructor of the ranking row in place
+uidungeonroomdialog.cpp	MS2_GMS2_SKIP_UISwfEntity__GetChild_ASMovieClip	1	the unit has its own body, which looks the clip up like the other controls
+uibingoeventdialog.cpp	MS2_GMS2_SKIP_AScript__FUN_1409b4560	1	the unit has its own body, which is always called
+uibingoeventdialog.cpp	MS2_GMS2_SKIP_AScript__FUN_1409b4620	1	the unit has its own body, which is always called
+uicameraeditdialog.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	the image calls it in this unit

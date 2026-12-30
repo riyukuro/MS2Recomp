@@ -152,10 +152,12 @@ CollisionPtr CSkillCollisionManager::GetCached(Unk_SkillSrc* pSrc, int nLevel, i
     CollisionPtr spShape(0);
     CStringA strKey;
     strKey.Format("%x,%d,%d,%d,%d", pSrc, pSrc->GetSkillId(), pSrc->GetLevel(), nLevel, nIndex);
+#ifndef MS2_GMS2
     const int& nShape = pInfo->m_nShape;
+#endif  // !MS2_GMS2
     if (m_mapCache.Lookup(strKey, spShape))
     {
-        if (spShape->m_nShape == 3 && nShape == 3)
+        if (spShape->m_nShape == 3 && nShape /*GMS2 pInfo->m_nShape*/ == 3)
         {
             CFrustumCollision* pF = static_cast<CFrustumCollision*>(spShape.get());
             pF->m_fNearHalfWidth = pInfo->m_f18 * 0.5f;
@@ -165,14 +167,14 @@ CollisionPtr CSkillCollisionManager::GetCached(Unk_SkillSrc* pSrc, int nLevel, i
             spShape->vfunc_4();
             return spShape;
         }
-        else if (spShape->m_nShape == 1 && nShape == 1)
+        else if (spShape->m_nShape == 1 && nShape /*GMS2 pInfo->m_nShape*/ == 1)
         {
             CBoxCollision* pB = static_cast<CBoxCollision*>(spShape.get());
             pB->m_ptBox = Vector3(pInfo->m_f18, pInfo->m_f10 + fZOffset, pInfo->m_f14);
             spShape->vfunc_4();
             return spShape;
         }
-        else if (spShape->m_nShape == 2 && nShape == 2)
+        else if (spShape->m_nShape == 2 && nShape /*GMS2 pInfo->m_nShape*/ == 2)
         {
             CCylinderCollision* pC = static_cast<CCylinderCollision*>(spShape.get());
             pC->m_fRadius = pInfo->m_f10;
@@ -180,7 +182,7 @@ CollisionPtr CSkillCollisionManager::GetCached(Unk_SkillSrc* pSrc, int nLevel, i
             spShape->vfunc_4();
             return spShape;
         }
-        else if (spShape->m_nShape == 4 && nShape == 4)
+        else if (spShape->m_nShape == 4 && nShape /*GMS2 pInfo->m_nShape*/ == 4)
         {
             CHoleCylinderCollision* pH = static_cast<CHoleCylinderCollision*>(spShape.get());
             pH->m_fInner = pInfo->m_f18;
@@ -192,7 +194,7 @@ CollisionPtr CSkillCollisionManager::GetCached(Unk_SkillSrc* pSrc, int nLevel, i
         else
             m_mapCache.RemoveKey(strKey);
     }
-    if (nShape == 3)
+    if (nShape /*GMS2 pInfo->m_nShape*/ == 3)
     {
         CFrustumCollision* pF = new CFrustumCollision();
         pF->m_fNearHalfWidth = pInfo->m_f18 * 0.5f;
@@ -202,14 +204,14 @@ CollisionPtr CSkillCollisionManager::GetCached(Unk_SkillSrc* pSrc, int nLevel, i
         m_mapCache.SetAt(strKey, pF);
         spShape.AssignRaw(pF);
     }
-    else if (nShape == 1)
+    else if (nShape /*GMS2 pInfo->m_nShape*/ == 1)
     {
         CBoxCollision* pB = new CBoxCollision();
         pB->m_ptBox = Vector3(pInfo->m_f18, pInfo->m_f10 + fZOffset, pInfo->m_f14);
         m_mapCache.SetAt(strKey, pB);
         spShape.AssignRaw(pB);
     }
-    else if (nShape == 2)
+    else if (nShape /*GMS2 pInfo->m_nShape*/ == 2)
     {
         CCylinderCollision* pC = new CCylinderCollision();
         pC->m_fRadius = pInfo->m_f10;
@@ -217,7 +219,7 @@ CollisionPtr CSkillCollisionManager::GetCached(Unk_SkillSrc* pSrc, int nLevel, i
         m_mapCache.SetAt(strKey, pC);
         spShape.AssignRaw(pC);
     }
-    else if (nShape == 4)
+    else if (nShape /*GMS2 pInfo->m_nShape*/ == 4)
     {
         CHoleCylinderCollision* pH = new CHoleCylinderCollision();
         pH->m_fInner = pInfo->m_f18;

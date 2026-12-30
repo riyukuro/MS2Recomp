@@ -155,9 +155,13 @@ void StateFall::vfunc_3(double fTime)
     efd::Point3 kDir = m_pOwner->CalcMoveDirectionNoYaw(m_pOwner->FUN_14123c360());
     if (kDir != efd::Point3::ZERO)
     {
+#ifndef MS2_GMS2
         float fSpeed = m_pOwner->vfunc_95();
         efd::Point3 kVel = kDir * (fSpeed * *reinterpret_cast<Common::Constants::Value<float>*>(&((class Unk_FallConsts*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_scale)->Get());
         reinterpret_cast<GameObjectController*>(m_pOwner->GetPhysicsBody())->SetKVelocity(kVel);
+#else   // MS2_GMS2
+        reinterpret_cast<GameObjectController*>(m_pOwner->GetPhysicsBody())->SetKVelocity(kDir * (m_pOwner->vfunc_95() * *reinterpret_cast<Common::Constants::Value<float>*>(&((class Unk_FallConsts*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_scale)->Get()));
+#endif  // !MS2_GMS2
     }
     efd::Point3 kMove = efd::Point3::ZERO;
     m_pOwner->vfunc_68(&kMove, fTime, 0, 0, 0);

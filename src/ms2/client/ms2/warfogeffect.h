@@ -11,9 +11,18 @@
 #include "ms2/placeholder/cptred.h"
 #include "ms2/client/ms2/mesh.h"
 
+#ifdef MS2_GMS2
+class FieldPropertySightRange;
+float FUN_1403812a0(FieldPropertySightRange* pRange);            // radius
+bool FUN_140381320(FieldPropertySightRange* pRange);
+float GetAlpha(FieldPropertySightRange* pRange);
+bool FUN_140381370(FieldPropertySightRange* pRange);
+#endif  // MS2_GMS2
+
 // The effect parameter block passed to Update (a row of the effect table); only the accessors the effect uses.
 struct Unk_WarFogParam
 {
+#ifndef MS2_GMS2
     // @0x1403812a0
     float FUN_1403812a0() const { return m_radius; }
     // @0x140381320
@@ -22,6 +31,17 @@ struct Unk_WarFogParam
     float GetAlpha() const { return m_alpha * 0.01f; }
     // @0x140381370
     bool FUN_140381370() const { return m_flag2a; }
+#else   // MS2_GMS2
+    // The row is the sight range property of the field; its accessors are functions of that unit.
+    float FUN_1403812a0() const { return ::FUN_1403812a0(GetRange()); }
+    bool FUN_140381320() const { return ::FUN_140381320(GetRange()); }
+    float GetAlpha() const { return ::GetAlpha(GetRange()); }
+    bool FUN_140381370() const { return ::FUN_140381370(GetRange()); }
+    FieldPropertySightRange* GetRange() const
+    {
+        return reinterpret_cast<FieldPropertySightRange*>(const_cast<Unk_WarFogParam*>(this));
+    }
+#endif  // !MS2_GMS2
 
     char m_pad_00[0x18];
     float m_radius;                 // +0x18
@@ -42,8 +62,8 @@ struct Unk_WarFogRay
     efd::Point3 m_dir;              // +0x0c
     float m_distance;               // +0x18
     unsigned int m_mask;            // +0x1c (ctor -1)
-    unsigned __int64 m_pad_20, m_pad_28;                    // +0x20 (five zeroed qwords)
-    unsigned __int64 m_pad_30, m_pad_38, m_pad_40;
+    unsigned /*GMS2 signed*/ __int64 m_pad_20, m_pad_28;                    // +0x20 (five zeroed qwords)
+    unsigned /*GMS2 signed*/ __int64 m_pad_30, m_pad_38, m_pad_40;
     int m_flags;                    // +0x48
     efd::Point3 m_hit;              // +0x4c
     efd::Point3 m_normal;           // +0x58

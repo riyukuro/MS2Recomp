@@ -26,6 +26,10 @@
 // Partial: the plain scalar field accessors. The constructor, serializer and smart-pointer slot helpers are not
 // recovered yet (their pointee types and the COMDAT glue are still open).
 #include "ms2/placeholder/ms2stdafx.h"
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+#endif  // MS2_GMS2
 #include "ms2/placeholder/citem.h"
 #include "ms2/placeholder/citemdata.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
@@ -290,6 +294,7 @@ int CItem::FUN_140526c30()
 MS2_REPLACE_METHOD(0x140526C30, CItem, FUN_140526c30, 14, 0xD1D12A47);
 
 #ifdef MS2_GMS2
+CString GetSlotName(int nType);   // the name of an equip slot type (itemdatastruct.cpp)
 int GetSlotType(CString strName);                  // the number of a slot name
 
 // @gms 0x140339430 ?SetEquipSlotName@CItem@@QEAAXV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
@@ -320,7 +325,7 @@ void CItem::FUN_140526c10(int v)
     m_68 = v;
 
 #ifdef MS2_GMS2
-    m_strEquipSlot = FUN_1405451e0(v);
+    m_strEquipSlot = GetSlotName(v);
 #endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140526C10, CItem, FUN_140526c10, 22, 0x2659249B);
@@ -893,6 +898,19 @@ CItem::CItem()
 // @0x140523b00
 CItem::~CItem()
 {
+
+#ifdef MS2_GMS2
+    m_spProxy = 0;
+    m_spStatus = 0;
+    m_spData = 0;
+    m_spUgc = 0;
+    m_spGem = 0;
+    m_spTransfer = 0;
+    m_spMusic = 0;
+    m_spSocket = 0;
+    m_spCouple = 0;
+    m_spBinding = 0;
+#endif  // MS2_GMS2
 }
 
 bool /*GMS2 int*/ FUN_14053f8c0(unsigned int);  // C3: the definition's signature
@@ -1024,25 +1042,21 @@ int CItem::IsMeso()
 }
 MS2_REPLACE_METHOD(0x1405258F0, CItem, IsMeso, 34, 0xB579842C);
 
-
-#ifdef MS2_GMS2
-// The item id, 0 without item data; expanded.
-static __forceinline unsigned GetIdOfData(const MS2Ptr<CItemData>& spData)
-{
-    unsigned nItemId = 0;
-    if (spData != 0)
-        nItemId = spData->GetItemId();
-    return nItemId;
-}
-#endif  // MS2_GMS2
 // @0x140525920
 int CItem::IsMerat()
 {
 #ifndef MS2_GMS2
     return FUN_14053f940(GetItemId());
 #else   // MS2_GMS2
-    return IsItem90000011(GetIdOfData(m_spData)) || IsItem90000004(GetIdOfData(m_spData)) || IsItem90000015(GetIdOfData(m_spData))
-        || IsItem90000016(GetIdOfData(m_spData));
+    unsigned nItemId = 0;
+    if (IsItem90000011(m_spData != 0 ? m_spData->GetItemId() : 0) || IsItem90000004(m_spData != 0 ? m_spData->GetItemId() : 0)
+        || IsItem90000015(m_spData != 0 ? m_spData->GetItemId() : 0))
+        return 1;
+    if (m_spData != 0)
+        nItemId = m_spData->GetItemId();
+    if (IsItem90000016(nItemId))
+        return 1;
+    return 0;
 #endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140525920, CItem, IsMerat, 34, 0xA303E991);
@@ -1416,10 +1430,10 @@ struct Unk_TierPrices
 };
 
 // The custom sell price of a grade, 0 when there is none; expanded.
-static __forceinline __int64 GetCustomSellPrice(const ItemProperty& kProperty, unsigned nGrade)
+static __forceinline __int64 GetCustomSellPrice(const ItemProperty& kProperty, const eItemRank& kRank)
 {
     __int64 nPrice = 0;
-    kProperty.sellPriceCustom.Lookup(nGrade, nPrice);
+    kProperty.sellPriceCustom.Lookup(kRank, nPrice);
     return nPrice;
 }
 
@@ -1445,13 +1459,13 @@ __int64 CItem::GetSellPrice()
     return m_spData->GetSellPrice(GetRarity());
 #else   // MS2_GMS2
     __int64 nPrice = m_spData->property.GetSellPrice(m_64);
-    if (m_spData->FUN_14053cbc0() && !m_spData->HasSkinType())
+    if (m_spData->FUN_14053cbc0())
     {
-        if (GetCustomSellPrice(m_spData->property, reinterpret_cast<const unsigned&>(m_64)) == 0 && (unsigned short)m_spData->limit.levelLimit >= 0x39)
+        if (!m_spData->HasSkinType() && GetCustomSellPrice(m_spData->property, reinterpret_cast<const eItemRank&>(m_64)) == 0 && (unsigned short)m_spData->limit.levelLimit >= 0x39)
         {
             nPrice = ReadTierPrice(reinterpret_cast<Unk_TierPrices*>(GetClientConstants())->m_tierItems[GetRarity()]);
-            nPrice = (__int64)(TSingleton<CGloabalFactor>::GetInstance()->GetMultiControlFactor(3, m_64) * (float)nPrice);
         }
+        nPrice = (__int64)(TSingleton<CGloabalFactor>::GetInstance()->GetMultiControlFactor(3, m_64) * (float)nPrice);
     }
     return nPrice;
 #endif  // !MS2_GMS2
@@ -2564,9 +2578,15 @@ int CItem::GetSkillMainType()
 #else   // MS2_GMS2
     MS2Ptr<SkillData> spSkill = SkillDataTable::GetSkillData(m_spData.get() == 0 ? 0 : m_spData->GetSkillId());
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     if (spSkill == 0)
         return 4;
     return spSkill->m_basic.m_kinds.m_eMainType;
+#else   // MS2_GMS2
+    if (spSkill != 0)
+        return spSkill->m_basic.m_kinds.m_eMainType;
+    return 4;
+#endif  // !MS2_GMS2
 }
 
 // @gms 0x14033aa40 ?GetBlackMarketCategory@CItem@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
@@ -2575,6 +2595,12 @@ CString CItem::GetBlackMarketCategory()
     if (m_spData.get() == 0)
         return "";
     return m_spData->property.blackMarketCategory;
+}
+
+// @gms 0x1403380a0 ?IsOfGroup3@CItem@@QEAAHXZ
+int CItem::IsOfGroup3()
+{
+    return m_spData.get() != 0 && m_spData->FUN_140344970();
 }
 
 // @gms 0x1403380d0 ?IsSkinOfGroup3@CItem@@QEAAHXZ
@@ -2848,7 +2874,7 @@ CStringW CItem::FUN_140527b10()
         ItemGachaBoxTable* pTable = TSingleton<ItemGachaBoxTable>::GetInstance();
         if (pTable != 0)
         {
-            int nSeason = pTable->GetSeasonByCoinOrBoxItemId(m_spData->GetOpenGachaBoxParam0());
+            unsigned nSeason = pTable->GetSeasonByCoinOrBoxItemId(m_spData->GetOpenGachaBoxParam0());
             if (nSeason != 0)
                 return FUN_14028dfa0(CStringW(L"s_common_gacha_item_name"), strName, nSeason);
             return strName;
@@ -2859,7 +2885,7 @@ CStringW CItem::FUN_140527b10()
         ItemGachaBoxTable* pTable = TSingleton<ItemGachaBoxTable>::GetInstance();
         if (pTable != 0)
         {
-            int nSeason = pTable->GetSeasonByCoinOrBoxItemId(GetItemId());
+            unsigned nSeason = pTable->GetSeasonByCoinOrBoxItemId(GetItemId());
             if (nSeason != 0)
                 return FUN_14028dfa0(CStringW(L"s_common_gacha_item_name"), strName, nSeason);
             return strName;
@@ -2874,21 +2900,19 @@ CStringW CItem::FUN_140527b10()
     // A title item shows how many of its titles are collected.
     CStringW strFull;
     unsigned nMax = m_spData->title.maxCount;
-    unsigned nCount = m_7c;
-    if (nMax == 0)
+    if (nMax != 0)
     {
-        strFull.Format(L"%s", (LPCWSTR)strName);
-    }
-    else if (nCount < nMax)
-    {
-        if (nCount == 0)
-            strFull = FormatStringId(0x588, strName);
-        else
+        unsigned nCount = m_7c;
+        if (nMax <= nCount)
+            strFull = FormatStringId(0x58a, strName);
+        else if (nCount != 0)
             strFull = FormatStringId(0x589, nCount, strName);
+        else
+            strFull = FormatStringId(0x588, strName);
     }
     else
     {
-        strFull = FormatStringId(0x58a, strName);
+        strFull.Format(L"%s", (LPCWSTR)strName);
     }
     unsigned short nUnlimited = GetStatus()->GetUnlimitedEnchantInfo()->GetLevel();
     if (nUnlimited > 0)
@@ -3067,6 +3091,15 @@ CStringW CItem::GetMusicWriter()
 }
 MS2_REPLACE_METHOD(0x140529890, CItem, GetMusicWriter, 261, 0x7DA563E5);
 
+
+#ifdef MS2_GMS2
+static inline bool IsCustomMusicItem(CItem* pItem)
+{
+    if (!pItem->GetData()->IsScoreItem())
+        return false;
+    return pItem->GetData()->musicScore.isCustomNote == true;
+}
+#endif  // MS2_GMS2
 // @0x1405299a0
 int CItem::GetMusicDuration()
 {
@@ -3084,7 +3117,7 @@ int CItem::GetMusicDuration()
         return 0;
     return spIng->GetPlayTime();
 #else   // MS2_GMS2
-    if (FUN_140525680() == 0)
+    if (!IsCustomMusicItem(this))
         return m_spData->musicScore.GetPlayTime();
     if (m_spMusic == NULL)
         return 0;
@@ -3241,6 +3274,15 @@ int CompareItems(MS2Ptr<CItem> spFirst, MS2Ptr<CItem> spSecond)
         return 1;
 }
 
+#ifdef MS2_GMS2
+static inline bool IsCustomScore(const MS2Ptr<CItemData>& spData)
+{
+    if (!spData->IsScoreItem())
+        return false;
+    return spData->musicScore.isCustomNote == true;
+}
+#endif  // MS2_GMS2
+
 // @0x140529aa0
 CStringW CItem::FUN_140529aa0()
 {
@@ -3261,7 +3303,7 @@ CStringW CItem::FUN_140529aa0()
         return CStringW(L"");
     return spIng->GetRecommendCategoryName();
 #else   // MS2_GMS2
-    if (FUN_140525680() == 0)
+    if (!IsCustomScore(m_spData))
         return m_spData->musicScore.GetRecommendCategoryName();
     if (m_spMusic == NULL)
         return CStringW(L"");
@@ -3807,8 +3849,9 @@ void Unk_GmsItemSetIds::GetSetItemIds(ATL::CAtlArray<int>& sets)
     CItemData* pData = ((CItem*)this)->GetData();
     if (pData == 0)
         return;
-    for (unsigned i = 0; i < pData->property.array130.GetCount(); i++)
-        sets.Add(pData->property.array130[i]);
+    const ATL::CAtlArray<int>& ids = pData->property.array130;
+    for (unsigned i = 0; i < ids.GetCount(); i++)
+        sets.Add(ids[i]);
 }
 #endif  // MS2_GMS2
 
@@ -3858,12 +3901,19 @@ int gms2_IsItemTitleComplete(CItem* pItem)
     return nMax != 0 && nMax <= (unsigned)pItem->m_7c ? 1 : 0;
 }
 
+static __forceinline bool Unk_IsTitleFull(unsigned nMax, unsigned nCount)
+{
+    if (nMax == 0)
+        return false;
+    return nMax <= nCount;
+}
+
 // @gms 0x140339620 ?gms2_SetItemTitleCount@@YAXPEAVCItem@@H@Z
 void gms2_SetItemTitleCount(CItem* pItem, int nCount)
 {
     unsigned nMax = pItem->m_spData->title.maxCount;
     pItem->m_7c = (unsigned)nCount < nMax ? nCount : nMax;
     if (pItem->m_spStatus != 0)
-        pItem->m_spStatus->SetGroup3Active(gms2_IsItemTitleComplete(pItem) != 0);
+        pItem->m_spStatus->SetGroup3Active(Unk_IsTitleFull(pItem->m_spData->title.maxCount, pItem->m_7c));
 }
 #endif  // MS2_GMS2

@@ -203,7 +203,11 @@ public:
     virtual void vfunc_19(void*);                         // 0x1419cbaa0
     virtual void vfunc_20(void*);                         // 0x1419cbb40
     virtual void vfunc_21(void*);                         // 0x1419cbbe0
+#ifndef MS2_GMS2
     virtual void vfunc_22(void*);                         // 0x1419cbc80
+#else   // MS2_GMS2
+    virtual void vfunc_22(void*, const CString&);   // the item, the name of its slot
+#endif  // !MS2_GMS2
     virtual void vfunc_23(void*);                         // 0x1419cbd20
     virtual void vfunc_24(void*);                         // 0x1419cbdc0
     virtual void vfunc_25(int);                           // 0x1419cbe60

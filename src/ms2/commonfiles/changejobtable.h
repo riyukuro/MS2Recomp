@@ -57,7 +57,15 @@ template<> struct Unk_SocketRef<ChangeJobData> {
         else result = &static_cast<TPtredDummy<ChangeJobData>*>(p)->value;
         return result;
     }
+#ifndef MS2_GMS2
     static ChangeJobData* Create(void*) { return Value(InitRefCount(New(NULL))); }
+#else   // MS2_GMS2
+    static ChangeJobData* Create(void*) {
+        TPtredDummy<ChangeJobData>* p = New(NULL);
+        InitRefCount(p);
+        return &p->value;
+    }
+#endif  // !MS2_GMS2
 };
 MS2_SOCKETPTR_BOXED(ChangeJobData)
 MS2_CHECK_SIZE(TPtredDummy<ChangeJobData>, 0x98);

@@ -73,3 +73,30 @@ public:
     ATL::CAtlArray<Unk_CommonPriceRecord> m_records;
 };
 MS2_CHECK_SIZE(Unk_CommonPriceRecordList, 0x20);
+
+#ifdef MS2_GMS2
+// GMS2 build (/O2): the image has these in place in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+#ifndef MS2_GMS2_SKIP_Unk_CommonPrice__ctor
+inline Unk_CommonPrice::Unk_CommonPrice() : m_type(0), m_subType(0), m_amount(0) {}
+inline Unk_CommonPrice::Unk_CommonPrice(int type, int subType, __int64 amount) : m_type(type), m_subType(subType), m_amount(amount) {}
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_CommonPrice__Write
+inline void Unk_CommonPrice::Write(COutputStream* pOut)
+{
+    pOut->WriteUInt8((unsigned char)m_type);
+    pOut->WriteUInt8((unsigned char)m_subType);
+    pOut->WriteInt64(m_amount);
+}
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_CommonPrice__Read
+inline void Unk_CommonPrice::Read(CInputStream* pIn)
+{
+    m_type = pIn->ReadUInt8();
+    m_subType = pIn->ReadUInt8();
+    m_amount = pIn->ReadInt64();
+}
+#endif
+#ifndef MS2_GMS2_SKIP_Unk_CommonPriceRecord__ctor
+inline Unk_CommonPriceRecord::Unk_CommonPriceRecord() : m_usedTime(0) {}
+#endif
+#endif  // MS2_GMS2

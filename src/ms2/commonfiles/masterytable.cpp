@@ -344,7 +344,12 @@ int CMasteryTable::Factor(int nReceipeId, unsigned nValue)
         DifferentialPtr spFactor(0);
         if (m_differentials.Lookup(nDifference, spFactor))
         {
+#ifndef MS2_GMS2
             float fReward = (float)(unsigned)(spReceipe->m_nRewardMastery * spFactor->m_nFactor) / 10000.0f;
+#else   // MS2_GMS2
+            unsigned nReward = spReceipe->m_nRewardMastery;
+            float fReward = (float)(nReward * spFactor->m_nFactor) / 10000.0f;
+#endif  // !MS2_GMS2
             return (unsigned)(fReward + 0.5f);
         }
     }
@@ -619,6 +624,11 @@ int CMasteryTable::IsOther(ReceipePtr spReceipe)
     return IsProduction(ReceipePtr(spReceipe)) == 0;
 }
 
+#ifdef MS2_GMS2
+// The mastery types of the player's own home, whose objects have a count of their own there.
+static inline bool IsHomeMastery(int nType) { return nType == 5 || nType == 6; }
+#endif  // MS2_GMS2
+
 // @0x14066bc40
 int CMasteryTable::LimitState(int nReceipeId)
 {
@@ -641,7 +651,7 @@ int CMasteryTable::LimitState(int nReceipeId)
     int nHeld = 0;
     int nFactor = 1;
     // In a player's own home the home objects have a count of their own.
-    if (((class CubeMapInformationService*)GetCubeMapInformationService())->FUN_1410d2f10() && (sp->m_nType == 5 || sp->m_nType == 6)
+    if (((class CubeMapInformationService*)GetCubeMapInformationService())->FUN_1410d2f10() && IsHomeMastery(sp->m_nType)
         && (nFactor = ((class CubeMapInformationService*)GetCubeMapInformationService())->FUN_1410d5640()) == 0)
         gms2_g_142042670.Lookup(nReceipeId, nHeld);
     else
@@ -720,16 +730,16 @@ CStringW CMasteryTable::SuccessDescription(int nType, int nReceipeId, int nColor
     switch (LimitState(nReceipeId))
     {
     case 0:
+#ifndef MS2_GMS2
         return FUN_14028dfa0<CStringW>(CStringW(L"s_mastery_success_prop_green"), strText);
+#else   // MS2_GMS2
+        return FormatKeyText(CStringW(L"s_mastery_success_prop_green"), strText);
+#endif  // !MS2_GMS2
     case 1:
         return FUN_14028dfa0<CStringW>(CStringW(L"s_mastery_success_prop_yellow"), strText);
     case 2:
     case 3:
-#ifndef MS2_GMS2
         return FUN_14028dfa0<CStringW>(CStringW(L"s_mastery_success_prop_red"), strText);
-#else   // MS2_GMS2
-        return FormatKeyText(CStringW(L"s_mastery_success_prop_red"), strText);
-#endif  // !MS2_GMS2
     }
     return CStringW(L"");
 }

@@ -32,7 +32,7 @@ def units():
     flags = {r[0]: r[1:] for r in gengine.rows("flags.tsv")}
     for obj, tool, cwd, src, fs in gengine.rows("compile.tsv"):
         if tool in ("vc9", "vc9c", "vc9v") and obj.startswith("obj/"):
-            args = [gengine.sub(x) for x in flags[fs] if x != "/Z7"] + ["/DMS2_GMS2"]
+            args = [gengine.sub(x) for x in flags[fs] if x != "/Z7"] + ["/DMS2_GMS2", "/I" + os.path.join(R, "gms2", "include")]
             yield obj[4:].replace("/", "~"), tool, gengine.sub(cwd), gengine.sub(src), args
 
 

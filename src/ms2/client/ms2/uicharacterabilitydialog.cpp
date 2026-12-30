@@ -574,7 +574,7 @@ void UICharacterAbilityDialog::BuildAbilityTable()
                 continue;
             ASObj item(2);
             item.SetMemberUInt("id", a->m_nId);
-            item.SetStringMember("iconPath", CString(skill->m_ui.m_strIcon));
+            item.SetStringMember("iconPath", CString(skill->m_ui /*GMS2 m_prop.m_ui*/.m_strIcon));
             item.FUN_1409c48f0("requireLevel", a->m_nRequireLevel);
             item.SetIntMember("disableAbility", GetCharacterAbilityManager()->FUN_140f2a100(a->m_nId));
             item.SetIntMember("learnAbility", GetCharacterAbilityManager()->FUN_140f2a0b0(a->m_nId));

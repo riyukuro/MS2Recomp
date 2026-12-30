@@ -48,6 +48,15 @@ class Unk_BitSet11
 public:
     Unk_BitSet11();
     Unk_BitRef GetBitRef(unsigned nPos);
+
+#ifdef MS2_GMS2
+    bool GetBit(int nPos) const
+    {
+        if ((unsigned)nPos >= 11)
+            return false;
+        return ((unsigned char)m_bits[nPos / 8] & (1 << (nPos % 8))) != 0;
+    }
+#endif  // MS2_GMS2
     char m_bits[2];
 };
 
@@ -187,7 +196,11 @@ void ShowTermsMessageBox(void* p, int nBit, const CStringW& strA, const CStringW
         box->SetTitle(strA);
         box->SetCheckbox0(GetStringCommon(0x9d0), 1);
         g_1439f5a0c = nBit;
+#ifndef MS2_GMS2
         box->SetAgreement(g_143ac2fb8.GetBitRef(nBit).FUN_140d750f0());
+#else   // MS2_GMS2
+        box->SetAgreement(g_143ac2fb8.GetBit(nBit));
+#endif  // !MS2_GMS2
         FUN_140d73c60(box);
     }
 }
@@ -205,7 +218,11 @@ Unk_MsgBoxPtr ShowTermsMessageBoxWithCallback(int nBit, const CStringW& strA, co
     box->SetButtonPreset(1);
     box->SetTitle(strA);
     box->SetCheckbox0(GetStringCommon(0x9d0), 1);
+#ifndef MS2_GMS2
     box->SetAgreement(g_143ac2fb8.GetBitRef(nBit).FUN_140d750f0());
+#else   // MS2_GMS2
+    box->SetAgreement(g_143ac2fb8.GetBit(nBit));
+#endif  // !MS2_GMS2
     box->SetCallback(cb);
     FUN_140d73c60(box);
     return box;

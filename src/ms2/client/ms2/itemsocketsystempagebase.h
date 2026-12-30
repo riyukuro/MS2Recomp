@@ -4,6 +4,10 @@
 #include "ms2/placeholder/asdisplayobject.h"
 #include <atlcoll.h>
 #include "ms2/client/ms2/iteminfoslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/itemslotbag_gms2.h"
+#endif  // MS2_GMS2
 class CItem;
 class ItemInfoSlot;
 class CInPacket;

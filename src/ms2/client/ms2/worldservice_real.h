@@ -58,7 +58,11 @@ public:
 MS2_CHECK_SIZE(VisibleObjectRecord, 0x20);
 
 class Rec1f8 : public CPtred {};                        // unidentified MS2Ptr pointee (not m_1f8's: its values are pair<EntityID,unsigned>)
+#ifndef MS2_GMS2
 class Recad0 : public CPtred {};                        // m_ad0 values (held through MS2Ptr)
+#else   // MS2_GMS2
+typedef UIDebugTooltip Recad0;                          // m_ad0 values (held through MS2Ptr)
+#endif  // !MS2_GMS2
 // The tail holds 7 MS2Ptr<T>::Release/ReleaseImpl pairs (0x141c28c80..0x141c28e00 / 0x141c28ee0..0x141c290c0, called by the
 // ~MS2Ptr COMDATs 0x141bf5570..0x141bf5690) whose Reference<T> COMDATs are 0x141c1f620..0x141c1f6c0, except FieldProperty's
 // (0x140b28640). In that order T = MS2ActorUpdater, Rec1f8 (unidentified), Recad0 (= m_aa0's pointee too: ~MS2Ptr 0x141bf55d0), m_a80's,

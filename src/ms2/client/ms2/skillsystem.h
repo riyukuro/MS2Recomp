@@ -190,6 +190,7 @@ public:
     // The checks of one use, see skillsystem_gms2.cpp.
     int GetCastSkillId(MS2Ptr<CSkill> spUse);               // the jump skill of a skill while the owner is in the air
     int GetOutputSkillId(MS2Ptr<CSkill> spUse);             // the skill the running combo turns it into
+    int AddSkill(unsigned nSkillId, unsigned short nLevel); // keeps a new object of a skill; 0 when the skill or level does not exist
     MS2Ptr<CSkill> GetSkill(unsigned nSkillId);             // the kept object of a skill at the owner's level
     MS2Ptr<CSkill> MakeSkillUse(int nSkillId, unsigned short nLevel, int nRemap, int nKey, bool bItemSkill);
     int CheckRemapped(MS2Ptr<CSkill> spUse, int* pError);

@@ -1,3 +1,6 @@
 21a
+#if !defined(EE_CONFIG_SHIPPING) // MS2: the global client expands the lookup by itself
 namespace efd { typedef efd::map<efd::utf8string, efd::UInt8>::_Mybase MS2MetricsKeyTree; } EE_MS2_FIND(efd::MS2MetricsKeyTree) /* MS2: see utf8string.inl */
+#endif
+#line 23 // MS2 __LINE__ (linefix)
 .

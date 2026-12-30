@@ -1,0 +1,12 @@
+661a
+#endif  // MS2_GMS2
+.
+660a
+#ifdef MS2_GMS2
+// MS2: a TU whose exe calls the out-of-line copy defines the switch
+#if !defined(EE_MS2_TEXPROP_SETBASE_INLINE)
+#define EE_MS2_TEXPROP_SETBASE_INLINE inline
+#endif
+EE_MS2_TEXPROP_SETBASE_INLINE void NiTexturingProperty::SetBaseTexture(NiTexture* pkTexture)
+#else   // MS2_GMS2
+.

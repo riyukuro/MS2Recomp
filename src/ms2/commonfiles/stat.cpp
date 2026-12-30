@@ -74,8 +74,7 @@ AdditionalProperties::AdditionalProperties()
 // @gms 0x140477e10 ?Clear@AdditionalProperties@@QEAAXXZ
 void AdditionalProperties::Clear()
 {
-    m_ui.Clear();
-    m_nExpValue = 0;
+    AdditionalUIBlock::Clear();
     AdditionalBasicProperty::Clear();
     m_status.Clear();
     m_finalStatus.Clear();
@@ -293,6 +292,9 @@ StatDefinition::StatDefinition(int nId, CStringA strName, int nValueType, CStrin
 {
 }
 #else   // MS2_GMS2
+// @gms 0x140478010 ??0StatDefinition@@QEAA@XZ
+StatDefinition::StatDefinition() : m_nId(0), m_strName(""), m_nValueTextId(0), m_nRateTextId(0), m_nCommonTextId(0) {}
+
 // @gms 0x1404780e0 ??0StatDefinition@@QEAA@HV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HHH@Z
 StatDefinition::StatDefinition(int nId, CStringA strName, int nValueTextId, int nRateTextId, int nCommonTextId)
     : m_nId(nId), m_strName(strName), m_nValueTextId(nValueTextId), m_nRateTextId(nRateTextId), m_nCommonTextId(nCommonTextId)

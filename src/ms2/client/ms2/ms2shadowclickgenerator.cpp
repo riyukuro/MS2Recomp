@@ -921,7 +921,11 @@ void MS2ShadowVisitor::AdditiveListHelperAtl(NiNode* pkNode, MS2CasterList* pkOb
         Unk_ShadowModelNode* pkModel;
         if (((class COptimizer*)GetOptimizer())->IsModelCullingOn() &&
             (pkModel = (Unk_ShadowModelNode*)NiObject::DynamicCast(&EffectNode::ms_RTTI, pkNode)) != 0 &&
+#ifndef MS2_GMS2
             pkModel->GetMode() == 1 && !pkModel->FUN_14144e250())
+#else   // MS2_GMS2
+            pkModel->GetMode() == 1 && !((LightUnaffectedNode*)(NiNode*)pkModel)->IsTemplate())
+#endif  // !MS2_GMS2
             return;
 
         if (bIncludeAppCulled || !pkNode->GetAppCulled())

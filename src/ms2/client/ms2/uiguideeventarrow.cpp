@@ -248,7 +248,15 @@ class UIGameMenuDialog : public UIObject {};
 #include "ms2/client/ms2/uiservice.h"
 MS2_GMS2_FIND_UI(UIMinimapDialog*, FindMinimapDialog, UIMinimapDialog, int)
 MS2_GMS2_FIND_UI(UIMessengerBrowser*, FindMessengerBrowser, UIMessengerBrowser, int)
-MS2_GMS2_FIND_UI(UIHouseMark*, FindHouseMarkById, UIHouseMark, int)
+__forceinline UIHouseMark* FindHouseMarkById(int nId)
+{
+    if (TSingleton<CUIService>::GetInstance() == 0)
+        return 0;
+    MS2Ptr<UIObject> spFound = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)nId);
+    if (spFound.IsNull())
+        return 0;
+    return dynamic_cast<UIHouseMark*>((UIObject*)spFound);
+}
 __forceinline Unk_CMISHouseMark* FindHouseMark() { return (Unk_CMISHouseMark*)FindHouseMarkById(0x4e89); }
 __forceinline void* FUN_1413b1c60(const CString& strName)
 {
@@ -289,12 +297,27 @@ CString UIGuideEvent::GetGuideVoice(unsigned int id)
     return voice;
 }
 
+
+#ifdef MS2_GMS2
+// The child lookup of the script object: called, its body is known here as in the image.
+template <> inline __declspec(noinline) MS2Ptr<AScript> AScript::FUN_141311f50<AScript>(const CString& strName)
+{
+    Scaleform::GFx::Value v = GetMember(strName);
+    if (v.IsObject())
+        return MS2AsMaker<AScript>::Own(v, m_nMovieId);
+    return MS2Ptr<AScript>(0);
+}
+#endif  // MS2_GMS2
 // @0x14195c1a0
 MS2Ptr<AScript> UIGuideEvent::FindChildScript(const CString& name)
 {
     if (m_30 == NULL)
         return MS2Ptr<AScript>(0);
+#ifndef MS2_GMS2
     return ((AScript*)GuideAS(m_30))->FUN_141311f50<AScript>(name);
+#else   // MS2_GMS2
+    return ((AScript*)GuideAS(m_30))->FUN_140acce30<AScript>(name);
+#endif  // !MS2_GMS2
 }
 
 // @0x14195c230
@@ -604,7 +627,12 @@ int UIGuideEventArrowDialog::vfunc_2(void* out)
     case 11: if (GetMessengerTargetPosition(out) == 0) return 0; break;
     case 12: if (GetCubeTypePosition(out) == 0) return 0; break;
     }
+#ifndef MS2_GMS2
     (*((Vector3*)out) += m_pos);
+#else   // MS2_GMS2
+    Vector3& position = *(Vector3*)out;
+    position += m_pos;
+#endif  // !MS2_GMS2
     return 1;
 }
 
@@ -678,7 +706,12 @@ static UIObject* GuideUIByName2(const CString& name)
 // @0x14195e320
 int UIGuideEventArrowDialog::GetTargetPosition(void* out)
 {
+#ifndef MS2_GMS2
     *(Vector3*)out = reinterpret_cast<const Vector3&>(DAT_143b01a60);
+#else   // MS2_GMS2
+    Vector3& position = *(Vector3*)out;
+    position = reinterpret_cast<const Vector3&>(DAT_143b01a60);
+#endif  // !MS2_GMS2
     UIObject* ui = 0;
     if (m_38 != 0)
         ui = GuideUIById(m_38);
@@ -760,7 +793,13 @@ int UIGuideEventArrowDialog::GetInventoryItemPosition(void* out)
             int row = (slot - start) / nCols;
             float fx = (float)(col * 0x3f);
             float fy = (float)(row * 0x3e);
+#ifndef MS2_GMS2
             (*((Vector3*)out) += Vector3(fx + 17.0f, fy + 99.0f, 0.0f));
+#else   // MS2_GMS2
+            Vector3* pos = (Vector3*)out;
+            pos->x += fx + 17.0f;
+            pos->y += fy + 99.0f;
+#endif  // !MS2_GMS2
             return 1;
         } else {
             return 0;
@@ -871,10 +910,20 @@ int UIGuideEventArrowDialog::GetMessengerTargetPosition(void* out)
     UIMessengerBrowser* messenger = FindMessengerBrowser(0x4e61);
     if (messenger == 0)
         return 0;
+#ifndef MS2_GMS2
     UISwfEntity* sub = reinterpret_cast<UISwfEntity*>(messenger->GetFirstWindow());
+#else   // MS2_GMS2
+    void* window = messenger->GetFirstWindow();
+    UISwfEntity* sub = reinterpret_cast<UISwfEntity*>(window);
+#endif  // !MS2_GMS2
     if (sub == 0)
         return 0;
+#ifndef MS2_GMS2
     return GetElementPathPosition(sub, out);
+#else   // MS2_GMS2
+    int found = GetElementPathPosition(sub, out);
+    return found;
+#endif  // !MS2_GMS2
 }
 
 // @0x14195f5a0  cube palette

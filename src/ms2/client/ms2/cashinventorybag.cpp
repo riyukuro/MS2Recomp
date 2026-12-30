@@ -43,6 +43,14 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\cashinventorybag.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "cashinventorybag.h"
+
+#ifdef MS2_GMS2
+#if MS2_GMS2_PART == 0   // the bag was a file of its own
+#include "ms2/client/ms2/cashinventorybag_gms2.h"
+#else
+class CashInventoryBag;
+#endif
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ccashmarketman.h"
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/citem.h"
@@ -216,7 +224,13 @@ template <> inline void fmt::format_arg(BasicFormatter<wchar_t>& f, const wchar_
 }
 
 // @0x1400c6cf0
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(CashInventoryBag);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 0
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(CashInventoryBag);
+#endif
+#endif  // !MS2_GMS2
 
 // Header-defined statics (same in every obj that includes the shared header).
 #include "ms2/placeholder/header_statics_a.h"
@@ -230,7 +244,13 @@ static CString s_strCashInventoryToBag("cash_InventorytoBag");                  
 static CString s_strCashBuy("cash_Buy");                                                            // 0x1400c70a0
 
 // @0x1400c70d0
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(CashInventorySlot);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 2
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(CashInventorySlot);
+#endif
+#endif  // !MS2_GMS2
 
 // Second and third copy of the header statics.
 static CString s_strSortTypeNames3[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
@@ -1158,8 +1178,12 @@ void CashInventorySlot::FUN_140b0d440()
         int nMsg = spProd->m_data.m_n50 != 0 ? 0xa57 : 0xa56;
         UICashShopDialog* pShop = FindCashShopDialog /*GMS2 FindCashShopDialog_x*/(0x4ebc);
         CStringW strPickup = StringFormat(L"pickup:{0},{1}", spProd->m_n1c, reinterpret_cast<const unsigned&>(spProd->m_n18));
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> spBox = FUN_140d73e40(0x1d, nMsg, pShop != 0 ? (void*)((char*)pShop + 0x18) : 0, CStringW(strPickup));
         if (spBox.get() != 0)
+#else   // MS2_GMS2
+        if (MS2Ptr<CMsgBoxData> spBox = FUN_140d73e40(0x1c, nMsg, pShop != 0 ? (void*)((char*)pShop + 0x18) : 0, CStringW(strPickup)))
+#endif  // !MS2_GMS2
         {
             int bFlag = spProd->m_data.m_n50 != 0 && spProd->m_strA8.GetLength() == 0;
             ((class CMsgBoxData*)(class CMsgBoxData*)(spBox.operator->()))->SetRetraction(bFlag);
@@ -1178,11 +1202,13 @@ MS2_EMIT_CRT_MEMMOVE_S();
 // MS2-PIN: ?SendCashMode3@CCashMarketMan@@QEAAXHHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@0@Z 0x140b062c0
 // MS2-PIN: ?SendCashMode4@CCashMarketMan@@QEAAXHHH@Z 0x140b063b0
 // MS2-PIN: ?SendCashMode7@CCashMarketMan@@QEAAXHHHH@Z 0x140b064c0
+#ifndef MS2_GMS2
 // MS2-FUNCTIONAL: full-exe entry forwards packet handling to the recovered market manager method.
 void FUN_140b06020(void* self, CInPacket& packet)
 {
     reinterpret_cast<CCashMarketMan*>(self)->OnCash(packet);
 }
+#endif  // !MS2_GMS2
 
 // The exe exposes these cash-mode helpers under the older manager type name.
 class Unk_CashMgr
@@ -1209,7 +1235,9 @@ void Unk_CashMgr::FUN_140b064c0(int a, int b, int c, int flags)
     reinterpret_cast<CCashMarketMan*>(this)->SendCashMode7(a, b, c, flags);
 }
 
+#ifndef MS2_GMS2
 // MS2-PIN: ?FUN_140b06020@@YAXPEAXAEAVCInPacket@@@Z 0x140b06020
+#endif  // !MS2_GMS2
 // MS2-PIN: ?FUN_140b062c0@Unk_CashMgr@@QEAAXHHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@0@Z 0x140b062c0
 // MS2-PIN: ?FUN_140b063b0@Unk_CashMgr@@QEAAXIHH@Z 0x140b063b0
 // MS2-PIN: ?FUN_140b064c0@Unk_CashMgr@@QEAAXHHHH@Z 0x140b064c0

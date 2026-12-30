@@ -38,6 +38,7 @@ public:
 MS2_CHECK_SIZE(ItemLockSlot, 0xa0);
 MS2_CHECK_OFFSET(ItemLockSlot, m_spItem, 0x90);
 
+#ifndef MS2_GMS2
 // 0x88 bytes. vftable (16 slots, ??_G 0x140d423d0 sized delete 0x88).
 class ItemLockSlotBag : public DragSlotBag
 {
@@ -53,3 +54,4 @@ public:
     virtual DragSlot* vfunc_16(int nIndex);             // 16 0x140d42220 new ItemLockSlot holding the manager's item
 };
 MS2_CHECK_SIZE(ItemLockSlotBag, 0x88);
+#endif  // !MS2_GMS2

@@ -44,7 +44,11 @@ public:
   return (m_d[pos/8]&(1<<(pos%8)))!=0;
  }
  // @0x140e26b80
+#ifndef MS2_GMS2
  void SetAll(unsigned char v){for(int i=3;i>=0;i--)m_d[i]=v; if(v)FUN_140e26be0();}
+#else   // MS2_GMS2
+ void SetAll(unsigned char v){for(ptrdiff_t i=3;0<=i;--i)m_d[i]=v; if(v)FUN_140e26be0();}
+#endif  // !MS2_GMS2
  // @0x140e26be0
  void FUN_140e26be0(){if(0)return;m_d[3]&=0;}
  void Read(Unk_RewardStream*);

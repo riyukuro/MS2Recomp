@@ -282,6 +282,11 @@ void CPet::vfunc_126(int a, int b)
     ((class GameObjectController*)(class Unk_PCBaseBody*)(m_unk_150))->SetCollisionGroup(5);
 }
 
+#ifdef MS2_GMS2
+// @gms 0x1405c8350 ?gms_vfunc_136@CPet@@UEAAHXZ
+int CPet::gms_vfunc_136() { return 1; }
+#endif  // MS2_GMS2
+
 // @0x140b0f9b0
 int CPet::vfunc_116()
 {
@@ -858,14 +863,17 @@ unsigned HasAdditionalSkill(int nItemId, PCBase* pPC)
     }
 #else   // MS2_GMS2
     // one conditionSkill record holds a list of effects: all of them must be active
-    for (unsigned i = 0; i < spLevel->m_vConditionSkill.GetCount(); i++)
+    const auto& vCondition = spLevel->m_vConditionSkill;
+    for (unsigned i = 0; i < vCondition.GetCount(); i++)
     {
-        MS2Ptr<SkillActionSkill> spSkill = spLevel->m_vConditionSkill[i];
+        MS2Ptr<SkillActionSkill> spSkill = vCondition[i];
         if (spSkill == 0)
             continue;
         for (unsigned j = 0; j < spSkill->m_arrSkillID.GetCount(); j++)
         {
-            if (!pPC->FUN_1416749a0()->FUN_140970020(spSkill->m_arrSkillID[j], spSkill->m_arrLevel[j], 0, 1))
+            const unsigned short& nLevel = spSkill->m_arrLevel[j];
+            const auto& nSkillId = spSkill->m_arrSkillID[j];
+            if (!pPC->FUN_1416749a0()->FUN_140970020(nSkillId, nLevel, 0))
                 return 0;
         }
         return spSkill->m_arrSkillID.GetCount() != 0;

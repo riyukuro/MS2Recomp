@@ -43,7 +43,17 @@
 // SetTargetAnimation (0x1409a20a0), Reset (0x1409a1cd0) and NiControllerManager::SetSequenceDataValue (0x1409a1f80)
 // are their inlines, first instantiated here.
 #include "ms2/placeholder/ms2stdafx.h"
+#ifndef MS2_GMS2
 #include "animationmanager.h"
+#else   // MS2_GMS2
+#include <efd/utf8string.h>
+// The global client calls the string's append of a moved string.
+// The image expands the clearing of the sequence map in NiActorManager::Reset.
+#include <NiTMap.h>
+#include <NiControllerSequence.h>
+// MS2_GMS2_LIB forceinline NiTMapBase<NiTPointerAllocator<size_t>, unsigned int, efd::SmartPointer<NiControllerSequence>, NiTMapHashFunctor<unsigned int>, NiTMapEqualsFunctor<unsigned int> >::RemoveAll
+#include "animationmanager.h"
+#endif  // !MS2_GMS2
 #include "gameobject.h"
 #include "ms2actormanager.h"
 #include "ms2/placeholder/cmainsystem.h"
@@ -61,6 +71,11 @@
 class PC { public: void FUN_141659790(class ATL::CStringT<char, class StrTraitMFC_DLL<char, class ATL::ChTraitsCRT<char>>> const &); };
 // ---- exe data ----
 extern int DAT_1439f4840;                       // default code page (localepath.cpp)
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<const efd::utf8string, unsigned int> > > >::operator--/0
+// MS2_GMS2_LIB forceinline std::_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<const efd::utf8string, unsigned int> > > >::operator++/0
+#endif  // MS2_GMS2
 
 // ---- exe functions outside this unit ----
 class Unk_GameClock;
@@ -478,12 +493,33 @@ CString FUN_1409a1620(const char* psz, int nCodePage)
     return WideToUtf8((const wchar_t*)str);
 }
 
+
+#ifdef MS2_GMS2
+static __forceinline CString Utf8FromWide(const wchar_t* psz)
+{
+    return FUN_14016a600(psz, CP_UTF8);
+}
+
+static inline CString AnsiToUtf8(const char* psz, int nCodePage)
+{
+    CStringW str = FUN_14016a730(psz, nCodePage);
+    return Utf8FromWide((const wchar_t*)str);
+}
+#endif  // MS2_GMS2
 CString FUN_1409a2360(const char* psz, int nCodePage)
 {
     int cp = (nCodePage == 0) ? DAT_1439f4840 : nCodePage;
+#ifndef MS2_GMS2
     return FUN_1409a1620(psz, cp);
+#else   // MS2_GMS2
+    return AnsiToUtf8(psz, cp);
+#endif  // !MS2_GMS2
 }
 
+
+#ifdef MS2_GMS2
+// @0x1409a23d0
+#endif  // MS2_GMS2
 CString FUN_1409a23d0(const char* pszUtf8, int nCodePage)
 {
     int cp = (nCodePage == 0) ? DAT_1439f4840 : nCodePage;

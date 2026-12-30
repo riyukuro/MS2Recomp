@@ -81,7 +81,7 @@ public:
     bool IsCleared(int nId);                                // 0x14138caa0
 
 #ifdef MS2_GMS2
-    bool HasTutorialSave();                                 // the account finished the tutorial of this job group before
+    int HasTutorialSave();                                  // the account finished the tutorial of this job group before
 #endif  // MS2_GMS2
     int GetStateChanged();                                  // 0x14138cc20
     void ResetClearState();                                 // 0x14138cc40

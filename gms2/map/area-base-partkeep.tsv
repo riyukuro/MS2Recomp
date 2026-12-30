@@ -1,0 +1,12 @@
+#unit	function (KMS)	callers of other parts that hold it inline (global image), *: every part, 0: none
+commonfiles/maid.cpp	14067ed80	0
+client/ms2/midimessage.cpp	140d75430	0
+unnamed/unit_140a93d00_chromasdkclasses.cpp	140a9b420	0
+client/ms2/cashinventorybag.cpp	140b055c0	0
+client/ms2/equipslot.cpp	14120e090	0
+client/ms2/equipslot.cpp	14120e0c0	0
+client/ms2/gemslot.cpp	14126e930	0
+client/ms2/gemslot.cpp	14126e960	0
+client/ms2/skillslot.cpp	1417638f0	0
+client/ms2/cashinventorybag.cpp	140b05720	0
+client/ms2/cashinventorybag.cpp	140b05ac0	0

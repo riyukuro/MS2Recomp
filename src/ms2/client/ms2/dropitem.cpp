@@ -50,6 +50,7 @@
 #ifdef MS2_GMS2
 #include "ms2/placeholder/propertycache.h"
 int IsType3ItemId(int nItemId);
+// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/2:_Ptr
 #endif  // MS2_GMS2
 
 // ---- unit-local views of exe objects and unrecovered callees ----
@@ -119,7 +120,7 @@ void FUN_1412751b0(const CStringW& strText, int nSeconds);          // center no
 template <class T> T* Unk_DmgFindUI(int nId);
 #else   // MS2_GMS2
 #include "ms2/client/ms2/uiservice.h"
-template <class T> MS2_GMS2_FIND_UI(T*, Unk_DmgFindUI, T, int)
+template <class T> __declspec(noinline) MS2_GMS2_FIND_UI(T*, Unk_DmgFindUI, T, int)
 #endif  // !MS2_GMS2
 #include "ms2/client/ms2/uirewardnotify.h"
 class UIRewardNotify* FindRewardNotify(int);   // C3: was FindRewardNotify
@@ -157,6 +158,11 @@ class Unk_GoAttachment { public: char m_pad[0xb4]; NxBox m_box; };     // +0xb4 
                       // the item kind
 namespace egmAnimation { class AnimationService; }
 egmAnimation::AnimationService* FUN_141b6f910();
+
+#ifdef MS2_GMS2
+#define MS2_GMS2_UTF8_LESS_CALLED           // PlayAnimation, the last function here, calls the comparison of the sequence names
+#include "ms2/placeholder/animsvc_gms2.h"
+#endif  // MS2_GMS2
 class Unk_AvSeqCtl   // C3: member view for the former free stand-ins
 {
 public:
@@ -440,6 +446,13 @@ int CDropItem::InitWithOwners(int nObjectId, int nItemId, int nAmount, int nRari
     return InitDrop(nObjectId, nItemId, nAmount, nRarity, nOwnerObjId /*GMS2 nOwnerObjId, nExtra*/);
 }
 
+
+#ifdef MS2_GMS2
+static __forceinline void SetBoolHere(Unk_CachedEntity* pEntity, const unsigned nId, const bool& bValue)
+{
+    pEntity->SetPropertyValueHere<bool>(nId, bValue);
+}
+#endif  // MS2_GMS2
 // @0x14118d2a0
 int CDropItem::vfunc_10()
 {
@@ -457,7 +470,7 @@ int CDropItem::vfunc_10()
 #ifndef MS2_GMS2
         SetCachedBoolProperty((class Unk_CachedEntity*)(GetEntity()), 0x2a7fd9f4, bValue);
 #else   // MS2_GMS2
-        ((class Unk_CachedEntity*)(GetEntity()))->SetPropertyValueHere<bool>(0x2a7fd9f4, bValue);
+        SetBoolHere((class Unk_CachedEntity*)(GetEntity()), 0x2a7fd9f4, bValue);
 #endif  // !MS2_GMS2
         FUN_141851f90(FUN_141b6efc0(GetEntity()), 0.0f);
         FUN_141b6efc0(GetEntity())->Update((float)((class CMainSystem*)(void*)(((void*)TSingleton<CMainSystem>::GetInstance())))->GetGameTime(), true);
@@ -678,7 +691,11 @@ void CDropItem::SetState(int nState)
                     kDir.y = ((float)(kRand.FUN_1407684c0() % 0x168) * 3.1415927f) / 180.0f + 1.0f;
                     reinterpret_cast<Vector3&>(kDir).Unitize();
                 }
+#ifndef MS2_GMS2
                 kTargetPos = reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<Vector3&>(kBase))) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<Vector3&>(kDir))) * fDistance))));
+#else   // MS2_GMS2
+                kTargetPos = kBase + fDistance * kDir;
+#endif  // !MS2_GMS2
             }
         }
         else
@@ -687,7 +704,11 @@ void CDropItem::SetState(int nState)
             kRot.MakeZRotation(((float)(kRand.FUN_1407684c0() % 0x168) * 3.1415927f) / 180.0f);
             NiPoint3 kDir = efd::Point3::UNIT_Y * kRot;
             float fDistance = fDropBase + (float)(kRand.FUN_1407684c0() % nDropRange);
+#ifndef MS2_GMS2
             kTargetPos = reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<Vector3&>(kBase))) + reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>(reinterpret_cast<Vector3&>(kDir))) * fDistance))));
+#else   // MS2_GMS2
+            kTargetPos = kBase + fDistance * kDir;
+#endif  // !MS2_GMS2
             m_f27c = GetDistance(m_posOrigin, reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(NiPoint3(kTargetPos))));
         }
         NxGroupsMask kMask;
@@ -873,7 +894,9 @@ void CDropItem::SetState(int nState)
         m_pfnState = &CDropItem::FUN_141192200;
 
 #ifdef MS2_GMS2
-        // The image hands the mesos to the local player here when this is the one who picked them up; the function called is empty.
+        MyPC* pPlayer = (MyPC*)WorldService::GetInstance()->GetLocalPlayer();
+        if (pPlayer != 0 && pPlayer->GetObjectId() == m_n188)
+            pPlayer->OnPickUpMeso(m_n64Meso);
 #endif  // MS2_GMS2
     }
     else if (nState == 0)
@@ -881,8 +904,10 @@ void CDropItem::SetState(int nState)
         m_n188 = 0;
 
 #ifdef MS2_GMS2
-        if (m_n130 != 0)
-            FUN_141b6f910()->SetTargetAnimation(GetEntityID(), efd::utf8string("Co_Rotate_A"));
+        {
+            efd::utf8string strAnimation("Co_Rotate_A");
+            PlayAnimation(strAnimation);
+        }
 #endif  // MS2_GMS2
         m_pfnState = &CDropItem::FUN_141191a10;
         NiTransform kXform;
@@ -1255,7 +1280,7 @@ void CDropItem::SetMutationStep(int nStep)
     if (pData->mutation.assets.GetCount() == 0 || nStep >= (int)pData->mutation.assets.GetCount() || nStep == m_n13c)
         return;
     m_n13c = nStep;
-    CString strUrn(pData->mutation.assets[nStep]);
+    CString strUrn(pData->mutation.assets[m_n13c]);
     if (!strUrn.IsEmpty())
     {
         strUrn = "urn:gamebryo-scenegraph:" + strUrn;
@@ -1571,6 +1596,13 @@ void CDropItem::FUN_1411925e0(efd::Point3 kAxis, float fDegrees)
 #ifndef MS2_GMS2
 // @0x141192840
 void CDropItem::FUN_141192840(int nValue) { m_n294 = nValue; }
+#else   // MS2_GMS2
+// @gms 0x140960fb0 ?PlayAnimation@CDropItem@@QEAAXAEBVutf8string@efd@@@Z
+void CDropItem::PlayAnimation(const efd::utf8string& strAnimation)
+{
+    if (m_n130 != 0)
+        FUN_141b6f910()->SetTargetAnimation(GetEntityID(), strAnimation);
+}
 #endif  // !MS2_GMS2
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142caca70-0x142cacb40 .text$yd

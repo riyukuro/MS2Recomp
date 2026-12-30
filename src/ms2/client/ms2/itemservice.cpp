@@ -50,6 +50,10 @@
 #include "nifmodel.h"
 #include "nifeffectparam.h"
 #include "iteminfoslot.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/itemslotbag_gms2.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
@@ -217,7 +221,7 @@ MS2Ptr<CEquipItem> CItemService::CreateEquipItem(CItem* pItem, PC* pPC, __int64 
     int nGender = pPC->GetGender();
     if (!reinterpret_cast<CItemData *>(pItem->GetData())->FUN_14053cae0(nGender, nWeapon))
 #else   // MS2_GMS2
-    bool bHair = reinterpret_cast<CItemData *>(pItem->GetData())->GetModelOrEmpty()->GetFirstGroupName().Compare("EA") == 0;
+    bool bHair = reinterpret_cast<CItemData *>(pItem->GetData())->GetModelOrEmpty()->GetFirstGroupName() == "EA";
     int nGender = pPC->GetGender();
     if (!pItem->HasModelFor(nGender, nWeapon))
 #endif  // !MS2_GMS2
@@ -588,13 +592,19 @@ void ResizeItemSlotBag(ItemSlotBag* pBag, int nCount)
         return;
     for (POSITION pos = pBag->m_slots.GetHeadPosition(); pos != NULL; pBag->m_slots.GetNext(pos))
     {
-        ItemInfoSlot* pSlot = CastToItemInfoSlot /*GMS2 CastSlotHere*/(reinterpret_cast<NotifyContext::BindData *>(pBag->GetSlotByName(pBag->m_slots.GetAt(pos)->m_value)));
+        CString strName = pBag->m_slots.GetValueAt(pos);
+        ItemInfoSlot* pSlot = CastToItemInfoSlot /*GMS2 CastSlotHere*/(reinterpret_cast<NotifyContext::BindData *>(pBag->GetSlotByName(strName)));
 #endif  // !MS2_GMS2
         if (pSlot == 0)
             continue;
         int nIndex = pSlot->GetIndex();
+#ifndef MS2_GMS2
         MS2Ptr<CItem> spItem = pBag->m_spParam.get() != 0 ? pBag->m_spParam->m_pfnGetItem(pBag->m_pItems, nIndex)
                                                            : MS2Ptr<CItem>(0);
+#else   // MS2_GMS2
+        MS2Ptr<CItem> spItem = pBag->m_spParam.get() != 0 ? pBag->m_spParam->m_pfnGetItem(pBag->m_pItems, nIndex)
+                                                           : MS2Ptr<CItem>((CItem*)0);
+#endif  // !MS2_GMS2
         pSlot->SetItem(spItem);
     }
 }

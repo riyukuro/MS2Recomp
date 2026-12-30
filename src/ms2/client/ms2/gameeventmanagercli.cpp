@@ -189,14 +189,25 @@ void GameEventManagerCli::Packet1(CInPacket& packet)
     }
 }
 
+#ifdef MS2_GMS2
+// the image has the lookup of Find inline in Packet2 only
+__forceinline MS2Ptr<GameEvent> GameEventManagerCli::FindHere(int nId)
+{
+    MS2Ptr<GameEvent> gameEvent;
+    if (m_events.Lookup(nId, gameEvent))
+        return gameEvent;
+    return MS2Ptr<GameEvent>(0);
+}
+#endif  // MS2_GMS2
+
 // @0x140ceb2a0
-void GameEventManagerCli::Packet2(CInPacket& packet)
+void /*GMS2 __declspec(noinline) void*/ GameEventManagerCli::Packet2(CInPacket& packet)
 {
     int nCount = packet.ReadInt32();
     for (int i = 0; i < nCount; ++i)
     {
         int nId = packet.ReadInt32();
-        MS2Ptr<GameEvent> gameEvent = Find(nId);
+        MS2Ptr<GameEvent> gameEvent = Find /*GMS2 FindHere*/(nId);
         if (gameEvent.get())
         {
             Remove(gameEvent);
@@ -352,6 +363,20 @@ bool CGameMenuItem::HasId(int nId)
 }
 MS2_REPLACE_METHOD(0x140CF0B50, CGameMenuItem, HasId, 144, 0xCEC3A800);
 
+
+#ifdef MS2_GMS2
+// The dialog of a class id, expanded in the checks of the menu item.
+template <class T> static __forceinline T* FindDialogHere(int nId)
+{
+    if (TSingleton<CUIService>::GetInstance() != 0)
+    {
+        MS2Ptr<UIObject> spObject = TSingleton<CUIService>::GetInstance()->FindObject((eUIClassID)nId);
+        if (spObject.get() != 0)
+            return dynamic_cast<T*>((UIObject*)spObject);
+    }
+    return 0;
+}
+#endif  // MS2_GMS2
 // @0x140cf0bf0
 bool CGameMenuItem::IsVisible()
 {
@@ -369,14 +394,14 @@ bool CGameMenuItem::IsVisible()
         break;
     case GAMEMENU_FILTER_ATTEND_GIFT:
     {
-        UIAttendGiftDialog* pDialog = FindDTDialog<UIAttendGiftDialog>(0x4eb8);
+        UIAttendGiftDialog* pDialog = FindDTDialog /*GMS2 FindDialogHere*/<UIAttendGiftDialog>(0x4eb8);
         if (pDialog && pDialog->HasActiveEvents())
             return true;
         break;
     }
     case GAMEMENU_FILTER_CASH_ATTEND:
     {
-        UICashAttendDialog* pDialog = FindCliDialog<UICashAttendDialog>(0x4eb9);
+        UICashAttendDialog* pDialog = FindCliDialog /*GMS2 FindDialogHere*/<UICashAttendDialog>(0x4eb9);
         if (pDialog && pDialog->HasActiveEvents())
             return true;
         break;
@@ -869,7 +894,9 @@ int CGameMenuTable::RegisterDefs()
         pDef->m_isEnabled.Bind(pTimeRun, &UITimeRunEventDialog::FUN_140ee3290);
         m_defs.SetAt(pDef->m_nId, pDef);
     }
+#ifndef MS2_GMS2
     UIMentoringDialog* pMentoring = Unk_MMDialog<UIMentoringDialog>(0x4f4b);
+#endif  // !MS2_GMS2
     {
         CGameMenuDef* pDef = new CGameMenuDef();
         pDef->m_nId = 42;
@@ -878,7 +905,11 @@ int CGameMenuTable::RegisterDefs()
         pDef->m_strTooltip = L"s_tooltip_gamemenu_mentoring";
         pDef->m_nUiId = 0x4f4b;
         pDef->m_onClick.Bind(pGameMenu, &UIGameMenuDialog::FUN_14193c930);
+#ifndef MS2_GMS2
         pDef->m_isEnabled.Bind(pMentoring, &UIMentoringDialog::IsAvailable);
+#else   // MS2_GMS2
+        // no check here: the entry is always enabled
+#endif  // !MS2_GMS2
         m_defs.SetAt(pDef->m_nId, pDef);
     }
     UIDailyMissionDialog* pDailyMission = FindUIDialog<UIDailyMissionDialog>(0x4f53);
@@ -1113,7 +1144,7 @@ int CGameMenuTable::RegisterDefs()
         m_defs.SetAt(pDef->m_nId, pDef);
     }
 #else   // MS2_GMS2
-    if (CFeatureManager::GetInstance()->IsFeatureEnabled(0x122))
+    if (CFeatureManager::GetInstance()->IsFeatureEnabled(0x122) == true)
     {
         CGameMenuDef* pDef = new CGameMenuDef();
         pDef->m_nId = 62;

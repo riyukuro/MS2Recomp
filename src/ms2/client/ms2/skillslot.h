@@ -112,6 +112,7 @@ MS2_CHECK_OFFSET(SkillSlot, m_nSkillId, 0xa8);
 MS2_CHECK_OFFSET(SkillSlot, m_kKeys, 0xc0);
 MS2_CHECK_OFFSET(SkillSlot, m_spTween, 0x140);
 
+#ifndef MS2_GMS2
 // 0x90 bytes. vftable (16 slots, ??_G 0x141763d10 sized delete 0x90), UIUGCEventListener @+0x88 (vfunc_o88).
 class SkillSlotBag : public DragSlotBag, public UIUGCEventListener
 {
@@ -133,9 +134,11 @@ public:
     void FUN_141763bd0(int nSkillId, int nFlags);       // refresh the cooldown of the slots of a skill
 };
 MS2_CHECK_SIZE(SkillSlotBag, 0x90);
+#endif  // !MS2_GMS2
 
 #ifdef MS2_GMS2
 // GMS2 build (/O2): the image has these inlined in other units. A unit that defines one itself gets the SKIP macro (gmatch.py).
+class SkillSlotBag;
 #ifndef MS2_GMS2_SKIP_FUN_141763cb0
 inline SkillSlotBag* FUN_141763cb0(NotifyContext::BindData* p)
 {

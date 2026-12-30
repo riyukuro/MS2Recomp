@@ -197,10 +197,10 @@
 #include "ms2/placeholder/ms2ptr_impl.h"   // C3: MS2Ptr<CFileBuffer> COMDATs (BufferPtr)
 
 #ifdef MS2_GMS2
-// The path lists call the comparison of two strings.
+// The path lists call the comparison of two strings, the search for a texture path has it expanded.
 // @gms 0x1402b1a70 ??$?MDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@0@Z
 template <>
-__declspec(noinline) bool std::operator< <char, std::char_traits<char>, std::allocator<char> >(const std::string& left, const std::string& right)
+inline bool std::operator< <char, std::char_traits<char>, std::allocator<char> >(const std::string& left, const std::string& right) noexcept
 {
     const char* pRight = right.c_str();
     const char* pLeft = left.c_str();
@@ -577,6 +577,7 @@ CFileSystem::BufferPtr CFileSystem::GetFileBuffer(const char* path, int cacheMod
     __time64_t now;
     FUN_140396290(&now);
     BufferPtr buffer;
+#ifndef MS2_GMS2
     {
         Unk_CriticalSectionLock guard(cacheLock, 1);
         if (cache.Lookup(path, buffer)) {
@@ -585,14 +586,28 @@ CFileSystem::BufferPtr CFileSystem::GetFileBuffer(const char* path, int cacheMod
         }
     }
     if (buffer.get() != nullptr) return buffer;
+#else   // MS2_GMS2
+    CFileBuffer* pCached;
+    {
+        Unk_CriticalSectionLock guard(cacheLock, 1);
+        const bool bFound = cache.Lookup(path, buffer);
+        pCached = nullptr;
+        if (bFound) {
+            pCached = buffer.get();
+            SetLastAccessTime(buffer.operator->(), now);
+            ++buffer->m_field34;
+        }
+    }
+    if (pCached != nullptr) return buffer;
+#endif  // !MS2_GMS2
     std::string normalized(static_cast<const char*>(FUN_140188f50(path, 0)));
     if (normalized.empty()) return BufferPtr(0);
     if (FUN_140398190() && !IsConfigPath(CString(path))) {
-#ifndef MS2_GMS2
         if (FUN_14039bf70()) buffer = FUN_14039c810(normalized, flag);
+#ifndef MS2_GMS2
         if (buffer == nullptr) buffer = FUN_14039cc50(normalized, flag);
 #else   // MS2_GMS2
-        buffer = FUN_14039cc50(normalized, flag);
+        else buffer = FUN_14039cc50(normalized, flag);
 #endif  // !MS2_GMS2
     } else buffer = FUN_14039c810(normalized, flag);
     if (buffer == nullptr) cacheMode = 0;
@@ -617,7 +632,7 @@ CFileSystem::BufferPtr CFileSystem::GetFileBuffer(const char* path, int cacheMod
 #ifndef MS2_GMS2
 bool CFileSystem::FUN_140398190() { return packed; }
 #else   // MS2_GMS2
-bool CFileSystem::FUN_140398190() { return packed != 0; }
+int CFileSystem::FUN_140398190() { return packed; }
 #endif  // !MS2_GMS2
 MS2_REPLACE_METHOD(0x140398190, CFileSystem, FUN_140398190, 15, 0x3367C6B5);
 #ifndef MS2_GMS2
@@ -881,8 +896,10 @@ bool CFileSystem::FindTexturePath(const char* directory, const char* reference, 
             if (candidate.length() < capacity) {
                 wsprintfA(result, "%s", candidate.c_str());
                 return true;
+#ifndef MS2_GMS2
             } else {
                 throw 13;
+#endif  // !MS2_GMS2
             }
         } else {
             int kind = 3;
@@ -896,8 +913,10 @@ bool CFileSystem::FindTexturePath(const char* directory, const char* reference, 
                     if (path.length() < capacity) {
                         wsprintfA(result, "%s", path.c_str());
                         return true;
+#ifndef MS2_GMS2
                     } else {
                         throw 13;
+#endif  // !MS2_GMS2
                     }
                 }
             }
@@ -1366,13 +1385,21 @@ void CFileSystem::FUN_14039d530(CString& pattern, CString& directory, ATL::CAtlA
                     if (all) {
                         std::string path = (*archive)->GetPath() + '/';
                         path.append(it->first.c_str());
+#ifndef MS2_GMS2
                         CString text(path.c_str());
                         output.Add(text);
+#else   // MS2_GMS2
+                        output.Add(path.c_str());
+#endif  // !MS2_GMS2
                     } else if (it->first.find(filter, 0) != std::string::npos) {
                         std::string path = (*archive)->GetPath() + '/';
                         path.append(it->first.c_str());
+#ifndef MS2_GMS2
                         CString text(path.c_str());
                         output.Add(text);
+#else   // MS2_GMS2
+                        output.Add(path.c_str());
+#endif  // !MS2_GMS2
                     }
                 }
             }
@@ -1610,13 +1637,19 @@ MS2_REPLACE_METHOD(0x14039f3b0, CFileSystem, IsConfigPath, 218, 0xB960F3ED);
 bool CFileSystem::CheckNotInLanguageFolder(const std::string& strPath, const std::string& strName)
 {
     HANDLE hFile = CreateFileA(strPath.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
-    if (hFile == INVALID_HANDLE_VALUE)
-        return true;
-    CloseHandle(hFile);
-    char szText[0x800];
-    sprintf_s(szText, "[%s]\n \xc7\xd8\xb4\xe7 \xc6\xc4\xc0\xcf\xc0\xcc \xb4\xd9\xb1\xb9\xbe\xee \xc6\xfa\xb4\xf5\xbf\xa1\xb5\xb5 \xc1\xb8\xc0\xe7\xc7\xd5\xb4\xcf\xb4\xd9.\n", static_cast<const char*>(CString(strName.c_str())));
-    MessageBoxA(nullptr, szText, "error", MB_OK);
-    return false;
+    if (hFile != INVALID_HANDLE_VALUE)
+    {
+        CloseHandle(hFile);
+        char szText[0x800];
+        {
+            CString strFile(strName.c_str());
+            sprintf_s(szText, sizeof(szText), "[%s]\n \xc7\xd8\xb4\xe7 \xc6\xc4\xc0\xcf\xc0\xcc \xb4\xd9\xb1\xb9\xbe\xee \xc6\xfa\xb4\xf5\xbf\xa1\xb5\xb5 \xc1\xb8\xc0\xe7\xc7\xd5\xb4\xcf\xb4\xd9.\n",
+                      static_cast<const char*>(strFile));
+        }
+        MessageBoxA(nullptr, szText, "error", MB_OK);
+        return false;
+    }
+    return true;
 }
 #endif  // MS2_GMS2
 // @0x14039f4b0

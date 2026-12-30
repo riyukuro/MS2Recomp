@@ -15,14 +15,14 @@ template <class T> MS2Ptr<T> AScript::FUN_140bbe640(const CString& strName, MS2P
 #ifndef MS2_GMS2_SKIP_AScript__FUN_140beaf20
 template <class T> MS2Ptr<T> AScript::FUN_140beaf20(const CString& strName, MS2Ptr<T>& outChild)
 {
-    outChild = FUN_1409b4620(strName);
+    outChild = FUN_140acce30<T>(strName);
     return outChild;
 }
 #endif
 #ifndef MS2_GMS2_SKIP_AScript__FUN_140bc71c0
 template <class T> MS2Ptr<T> AScript::FUN_140bc71c0(const CString& strName, MS2Ptr<T>& outChild)
 {
-    outChild = FUN_1409b4560(strName);
+    outChild = FUN_140acce30<T>(strName);
     return outChild;
 }
 #endif
@@ -36,7 +36,7 @@ template <class T> MS2Ptr<T> AScript::FUN_140bc7340(const CString& strName, MS2P
 #ifndef MS2_GMS2_SKIP_AScript__FUN_140bbe7c0
 template <class T> MS2Ptr<T> AScript::FUN_140bbe7c0(const CString& strName, MS2Ptr<T>& outChild)
 {
-    outChild = GetDropdownMenu(strName);
+    outChild = FUN_140acce30<T>(strName);
     return outChild;
 }
 #endif

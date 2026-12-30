@@ -173,7 +173,11 @@ void Unk_MidiDevice::Update()
             continue;
         while (q.Front().m_time <= now)
         {
+#ifndef MS2_GMS2
             SendShort(q.Front().m_msg);
+#else   // MS2_GMS2
+            SendShortHere(q.Front().m_msg);
+#endif  // !MS2_GMS2
             q.PopFront();
         }
     }
@@ -200,7 +204,12 @@ MMRESULT Unk_MidiDevice::Close()
 // @0x140d75890
 void Unk_MidiDevice::SendShort(unsigned int dwMsg)
 {
+#ifndef MS2_GMS2
     midiOutShortMsg(m_hMidiOut, dwMsg);
+#else   // MS2_GMS2
+    const auto pSend = &midiOutShortMsg;
+    pSend(m_hMidiOut, dwMsg);
+#endif  // !MS2_GMS2
 }
 
 // @0x140d758c0

@@ -143,6 +143,9 @@ inline Unk_GoConnect* CGameOption::FUN_140cfd260()
     return &m_connect;
 }
 #endif
+#ifndef MS2_GMS2_SKIP_CGameOption__FUN_140cfd280
+inline Unk_LgState* CGameOption::FUN_140cfd280() { return &m_language; }
+#endif
 #ifndef MS2_GMS2_SKIP_CGameOption__GetStatus
 inline Unk_StatusState* CGameOption::GetStatus() { return &m_status; }
 #endif

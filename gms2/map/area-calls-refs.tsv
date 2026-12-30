@@ -52,7 +52,6 @@
 ??$_Insert_nohint@AEAU?$pair@$$CBIUEntry@?$Unk_ItemOptionPicker@PEAVOptionBase@CItemOptionData@@@@@std@@PEAU?$_Tree_node@U?$pair@$$CBIUEntry@?$Unk_ItemOptionPicker@PEAVOptionBase@CItemOptionData@@@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@IUEntry@?$Unk_ItemOptionPicker@PEAVOptionBase@CItemOptionData@@@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIUEntry@?$Unk_ItemOptionPicker@PEAVOptionBase@CItemOptionData@@@@@std@@@4@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIUEntry@?$Unk_ItemOptionPicker@PEAVOptionBase@CItemOptionData@@@@@std@@@std@@@std@@@std@@_N@1@_NAEAU?$pair@$$CBIUEntry@?$Unk_ItemOptionPicker@PEAVOptionBase@CItemOptionData@@@@@1@PEAU?$_Tree_node@U?$pair@$$CBIUEntry@?$Unk_ItemOptionPicker@PEAVOptionBase@CItemOptionData@@@@@std@@PEAX@1@@Z	14027b5c0
 ??$_Insert_nohint@AEAU?$pair@$$CBUUnk_MergeKey@@V?$MS2Ptr@VCItemMergeOptionData@@@@@std@@PEAU?$_Tree_node@U?$pair@$$CBUUnk_MergeKey@@V?$MS2Ptr@VCItemMergeOptionData@@@@@std@@PEAX@2@@?$_Tree@V?$_Tmap_traits@UUnk_MergeKey@@V?$MS2Ptr@VCItemMergeOptionData@@@@U?$less@UUnk_MergeKey@@@std@@V?$allocator@U?$pair@$$CBUUnk_MergeKey@@V?$MS2Ptr@VCItemMergeOptionData@@@@@std@@@4@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBUUnk_MergeKey@@V?$MS2Ptr@VCItemMergeOptionData@@@@@std@@@std@@@std@@@std@@_N@1@_NAEAU?$pair@$$CBUUnk_MergeKey@@V?$MS2Ptr@VCItemMergeOptionData@@@@@1@PEAU?$_Tree_node@U?$pair@$$CBUUnk_MergeKey@@V?$MS2Ptr@VCItemMergeOptionData@@@@@std@@PEAX@1@@Z	140379cd0
 ??$_Insert_nohint@AEBHU_Not_a_node_tag@std@@@?$_Tree@V?$_Tset_traits@HU?$less@H@std@@V?$CustomAllocator@H@efd@@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@H@std@@@std@@@std@@_N@1@_NAEBHU_Not_a_node_tag@1@@Z	140946540
-??$_Insert_nohint@AEBHU_Not_a_node_tag@std@@@?$_Tree@V?$_Tset_traits@HU?$less@H@std@@V?$allocator@H@2@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@H@std@@@std@@@std@@_N@1@_NAEBHU_Not_a_node_tag@1@@Z	1401d4a10
 ??$_Insert_nohint@AEBQEAVEntity@egf@@U_Not_a_node_tag@std@@@?$_Tree@V?$_Tset_traits@PEAVEntity@egf@@U?$less@PEAVEntity@egf@@@std@@V?$CustomAllocator@PEAVEntity@egf@@@efd@@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@PEAVEntity@egf@@@std@@@std@@@std@@_N@1@_NAEBQEAVEntity@egf@@U_Not_a_node_tag@1@@Z	140566330
 ??$_Insert_nohint@AEBQEAVNiTexturingProperty@@U_Not_a_node_tag@std@@@?$_Tree@V?$_Tset_traits@PEAVNiTexturingProperty@@U?$less@PEAVNiTexturingProperty@@@std@@V?$allocator@PEAVNiTexturingProperty@@@3@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@PEAVNiTexturingProperty@@@std@@@std@@@std@@_N@1@_NAEBQEAVNiTexturingProperty@@U_Not_a_node_tag@1@@Z	1402f5650
 ??$_Insert_nohint@HU_Not_a_node_tag@std@@@?$_Tree@V?$_Tset_traits@HU?$less@H@std@@V?$CustomAllocator@H@efd@@$0A@@std@@@std@@IEAA?AU?$pair@V?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@H@std@@@std@@@std@@_N@1@_N$$QEAHU_Not_a_node_tag@1@@Z	140946540
@@ -157,7 +156,6 @@
 ??_M@YAXPEAX_K1P6AX0@Z@Z	1415f56d0
 ??_U@YAPEAX_K@Z	1415f4c16
 ??_V@YAXPEAX@Z	1415f4c1c
-?Add@?$CAtlArray@W4eItemRank@@V?$CElementTraits@W4eItemRank@@@ATL@@@ATL@@QEAA_KAEBW4eItemRank@@@Z	14168c440
 ?AddClickHandler@ASButtonGroup@@QEAAXAEBV?$Delegate@$$A6AXAEBUParams@FunctionHandler@GFx@Scaleform@@@Z@@PEAX@Z	1412da6b0
 ?AddItem@ASButtonBar@@QEAAXAEBVAScript@@@Z	1412e2a50
 ?AddItemRow@ASDropdownMenu@@QEAAXAEBVAScript@@@Z	1412e2a50
@@ -289,7 +287,6 @@
 ?GetEquipSlot@CItem@@QEAAIH@Z	14033a070
 ?GetEventFund@CGuildInfo@@QEAAHXZ	1402eac80
 ?GetGemId@CGemBase@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ	140367ab0
-?GetInt@CXmlData@@QEAAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@AEBH@Z	140477410
 ?GetItemCount@ASDropdownMenu@@QEAAIXZ	1412e2b50
 ?GetItemEnchantDialog@@YAPEAXI@Z	140a910d0
 ?GetMaxSocketCount@CItemSocketTable@@QEAAIHHV?$MS2Ptr@VCItem@@@@@Z	14039fce0

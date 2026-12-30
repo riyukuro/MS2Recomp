@@ -225,6 +225,10 @@ public:
     MS2Ptr<CEquipItem> GetEquipItemLayer1(int nSlot);            // kind 1
     MS2Ptr<CEquipItem> GetEquipItemLayer5(int nSlot);            // kind 5
     MS2Ptr<CEquipItem> GetEquipItemLayer4(int nSlot);            // kind 4
+
+#ifdef MS2_GMS2
+    MS2Ptr<CEquipItem> GetEquipItemKind4(int nSlot);
+#endif  // MS2_GMS2
     void FUN_141656580(MS2Ptr<CItem> spItem, __int64 n);
     void FUN_1416565f0(MS2Ptr<CItem> spItem, int n);
     void FUN_141656660(MS2Ptr<CEquipItem> spItem, int n);

@@ -234,7 +234,7 @@ template <> void MS2Ptr<CLogDialog>::Release()
         m_p = 0;
     }
 }
-template <> MS2Ptr<CLogDialog>::MS2Ptr(CLogDialog* p)
+template <> MS2Ptr<CLogDialog>::MS2Ptr(CLogDialog* p /*GMS2 p, int bAddRef*/)
 {
     m_p = static_cast<CLogDialog*>(static_cast<CPtred*>(p));
     AddRef();

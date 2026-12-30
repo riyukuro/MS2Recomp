@@ -76,6 +76,10 @@ static CString s_strJobCode = "jobCode";
 static CString s_strSortValue = "sortValue";
 static CString s_strTabIndex = "tabIndex";
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
+
 // ---- unit-local views of exe types ----
 
 #include "ms2/placeholder/asmultiselecttilecachelist.h"   // C3: the list control is ASTileCacheList (ctor 0x1422cf590; was the stand-in Unk_AqList)
@@ -216,8 +220,13 @@ int FUN_140bfa200(int nQuest)
 // @0x140bfa2d0 the quest row order
 bool CompareQuestOrder(MS2Ptr<CQuestData> spA, MS2Ptr<CQuestData> spB)
 {
+#ifndef MS2_GMS2
     int nStateA = FUN_140bfa200(FUN_14074b030(spA.get()));
     int nStateB = FUN_140bfa200(FUN_14074b030(spB.get()));
+#else   // MS2_GMS2
+    int nStateA = FUN_140bfa200(spA->m_id);
+    int nStateB = FUN_140bfa200(spB->m_id);
+#endif  // !MS2_GMS2
     if (nStateA == nStateB)
     {
         int nRepeatA = FUN_14074b070(spA.get());
@@ -232,6 +241,17 @@ bool CompareQuestOrder(MS2Ptr<CQuestData> spA, MS2Ptr<CQuestData> spB)
 // The string table formatter; its <CStringW, int> variadic instance is 0x140bfa7f0 (pinned).
 
 typedef Delegate<bool(int, const CMsgBoxData&)> AqAnswerDelegate;
+
+#ifdef MS2_GMS2
+template <>
+__forceinline AqAnswerDelegate::Delegate(const AqAnswerDelegate& o)
+{
+    if (o.m_pImpl == 0)
+        m_pImpl = 0;
+    else
+        m_pImpl = o.m_pImpl->vfunc_1();
+}
+#endif  // MS2_GMS2
 
 // @0x140bfab20 a message box with a text, a result callback and the quest id as its argument
 MS2Ptr<CMsgBoxData> FUN_140bfab20(CStringW strText, int nType, AqAnswerDelegate cb, int nQuest)
@@ -701,7 +721,11 @@ void UIAllianceQuestDialog::FUN_140bf8c30(unsigned nQuest)
     else
     {
         CStringW strText = FUN_14028dfa0(L"s_alliance_quest_completion_ticket_use", TSingleton<CStringTable>::GetInstance()->FUN_141811980(1, nItem), nCost);
+#ifndef MS2_GMS2
         MS2Ptr<CMsgBoxData> spBox = FUN_140bfab20(CStringW(strText), 1, AqAnswerDelegate(this, &UIAllianceQuestDialog::SendQuestMode33), nQuest);
+#else   // MS2_GMS2
+        FUN_140bfab20(CStringW(strText), 1, AqAnswerDelegate(this, &UIAllianceQuestDialog::SendQuestMode33), nQuest);
+#endif  // !MS2_GMS2
         // spBox's scope exit is the exe's FUN_140534d60: an explicit call on top released the box twice
     }
 }

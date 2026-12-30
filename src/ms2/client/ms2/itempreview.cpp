@@ -11,6 +11,10 @@ static CString s_jobCode = "jobCode";
 static CString s_sortValue = "sortValue";
 static CString s_tabIndex = "tabIndex";
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
+
 #include "itempreview.h"
 #include "ms2/client/ms2/uiavatarbase.h"
 #include "ms2/client/ms2/uiitempreviewdialog.h"
@@ -31,6 +35,11 @@ static CString s_tabIndex = "tabIndex";
 #include "ms2/placeholder/socketptr.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::_Move_unchecked1<MS2Ptr<CItem>*, MS2Ptr<CItem>*>/4:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Move_unchecked<MS2Ptr<CItem>*, MS2Ptr<CItem>*>
+#endif  // MS2_GMS2
 // C3: ItemFunctionArgs (citemdata.h) replaces the local member view
 using UIMeratMarketCommon::WeaponType;
 
@@ -151,7 +160,11 @@ int ItemPreview::InitWithItem(MS2Ptr<CItem> spItem)
     {
         m_spPreview->SetItemUid(GenerateUniqueId());
         m_spPreview->SetObjectId(GetAvatarObjectId());
+#ifndef MS2_GMS2
         AddWornItem(m_spPreview);
+#else   // MS2_GMS2
+        m_items.push_back(m_spPreview);     // an item already shown in the same slot stays in the list
+#endif  // !MS2_GMS2
         return 1;
     }
     return 0;
@@ -408,8 +421,16 @@ void ItemPreview::SetupCameraForItem(MS2Ptr<CItem> spItem)
     }
     else if (spData->IsPetItem())
         m_spAvatar->vfunc_19(FUN_141b48480(0xb, 0 /*GMS2 ""*/), 0);
+#ifndef MS2_GMS2
     else if (spData->IsGemItem())
         m_spAvatar->vfunc_19(GetPreviewFrameWidth(spData->FUN_14053e900()), 0);
+#else   // MS2_GMS2
+    else if (spData->IsGemItem())
+    {
+        int nGemSystem = spData->FUN_14053e900();
+        m_spAvatar->vfunc_19(GetPreviewFrameWidth(nGemSystem), 0);
+    }
+#endif  // !MS2_GMS2
 
     Unk_ModelViewCamera kCamera;
     UIAvatarPC* pAvatarPC = dynamic_cast<UIAvatarPC*>((UIAvatarBase*)m_spAvatar);
@@ -547,7 +568,11 @@ MS2Ptr<UIAvatarBase> ItemPreview::FUN_140d3e450(MS2Ptr<CItemData> spData, int nU
         return 0;
     int nGender = ((class PC*)(class PC*)(m_pPC))->GetGender();
     bool bShowEquip = true;
+#ifndef MS2_GMS2
     if (spData->IsGemItem() && spData->FUN_14053e900() == 5)
+#else   // MS2_GMS2
+    if (spData->IsGemItem() && spData->gem.system == 5)
+#endif  // !MS2_GMS2
         bShowEquip = false;
     MS2Ptr<WeaponType> spFilter(new WeaponType(m_pPC));
     UIAvatarPC* pAvatar = 0;
@@ -651,7 +676,11 @@ void ItemPreview::ApplyItemToAvatar(MS2Ptr<CItem> spItem)
         }
         else
         {
+#ifndef MS2_GMS2
             for (size_t i = 0; i < spData->GetModelOrEmpty()->GetGroupCount(); ++i)
+#else   // MS2_GMS2
+            for (int i = 0; i < (int)spData->GetModelOrEmpty()->GetGroupCount(); ++i)
+#endif  // !MS2_GMS2
             {
                 int nType = spData->GetModelOrEmpty()->GetGroup(i)->GetType();
                 if (nType == 0x13)
@@ -704,6 +733,22 @@ void ItemPreview::ClearPackageData()
 }
 MS2_REPLACE_METHOD(0x140D3F3B0, ItemPreview, ClearPackageData, 73, 0xD3320356);
 
+
+#ifdef MS2_GMS2
+// ItemPreview::IsItemWorn, expanded in place.
+template <class TItems> static __forceinline bool HasItemOfSameId(const TItems& items, MS2Ptr<CItem> spItem)
+{
+    for (size_t i = 0; i < items.size(); ++i)
+    {
+        if (items[i] == 0)
+            continue;
+        int nItemId = items[i]->GetItemId();
+        if (nItemId == spItem->GetItemId())
+            return true;
+    }
+    return false;
+}
+#endif  // MS2_GMS2
 // @0x140d3f400
 bool ItemPreview::TryOnItem(MS2Ptr<CItem> spItem)
 {
@@ -712,8 +757,13 @@ bool ItemPreview::TryOnItem(MS2Ptr<CItem> spItem)
     MS2Ptr<CItemData> spItemData = FUN_14053f870(spItem->GetItemId());
     if (spItemData == 0)
         return false;
+#ifndef MS2_GMS2
     if (IsItemWorn(spItem) == true)
         return false;
+#else   // MS2_GMS2
+    if (HasItemOfSameId(m_items, spItem) == true)
+        return false;
+#endif  // !MS2_GMS2
     ClearPackageData();
     bool bDefault = false;
     if (IsPackageItem(spItemData))
@@ -737,7 +787,7 @@ bool ItemPreview::TryOnItem(MS2Ptr<CItem> spItem)
         ApplyItemToAvatar(m_spPreview);
         AddWornItem(m_spPreview);
 #else   // MS2_GMS2
-        AddWornItem(m_spPreview);
+        m_items.push_back(m_spPreview);
         ApplyItemToAvatar(m_spPreview);
 #endif  // !MS2_GMS2
         spItem->SetItemUid(m_spPreview->GetItemUid());

@@ -33,6 +33,10 @@ class Unk_XmlNode   // C3: member view for the former element stand-ins
 {
 public:
     class Unk_XmlNode* FirstChild(char const*);
+
+#ifdef MS2_GMS2
+    class TiXmlElement* FindChild(const char* pszName) { return reinterpret_cast<class TiXmlElement*>(FirstChild(pszName)); }
+#endif  // MS2_GMS2
     class Unk_XmlNode* NextSibling(char const*);
 };
 CString Unk_ReadString(class Unk_XmlNode*, char const*, CString);   // C3: was FUN_14015f710
@@ -146,7 +150,7 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
     if (m_eType == Unk_InteractObjectType_None)
         return false;
 
-    if (TiXmlElement* pMesh = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("mesh")))
+    if (TiXmlElement* pMesh = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("mesh")))
     {
         XmlGetAttr((class TiXmlElement*)(pMesh), "normalCollision", reinterpret_cast<int&>(m_mesh.m_nNormalCollision));
         XmlGetAttr((class TiXmlElement*)(pMesh), "reactableCollision", reinterpret_cast<int&>(m_mesh.m_nReactableCollision));
@@ -154,25 +158,25 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
         CString strShape = Unk_ReadString((class Unk_XmlNode*)(pMesh), "shapeDimension", CString(""));
         FUN_14028c2d0(strShape, (efd::Point3 *)&m_mesh.m_shapeDimension);
     }
-    if (TiXmlElement* pUi = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("ui")))
+    if (TiXmlElement* pUi = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("ui")))
     {
         m_ui.m_strSwf = Unk_ReadString((class Unk_XmlNode*)(pUi), "swf", CString(""));
         m_ui.m_strValue = Unk_ReadString((class Unk_XmlNode*)(pUi), "value", CString(""));
     }
-    if (TiXmlElement* pGathering = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("gathering")))
+    if (TiXmlElement* pGathering = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("gathering")))
         XmlGetAttr((class TiXmlElement*)(pGathering), "receipeID", reinterpret_cast<int&>(m_gathering.m_nReceipeId));
-    if (TiXmlElement* pValidate = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("validate")))
+    if (TiXmlElement* pValidate = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("validate")))
     {
         m_validate.m_nFieldId = GetIntAttr(pValidate, "fieldID", 0);
         m_validate.m_fInteractionDistance = GetFloatAttr(pValidate, "interactionDistance", 0);
     }
-    if (TiXmlElement* pQuest = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("quest")))
+    if (TiXmlElement* pQuest = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("quest")))
     {
         CString strQuests = Unk_ReadString((class Unk_XmlNode*)(pQuest), "maskQuestID", CString(""));
         CString strStates = Unk_ReadString((class Unk_XmlNode*)(pQuest), "maskQuestState", CString(""));
         ParseQuestMask(strQuests, strStates, &m_maskUse);
     }
-    if (TiXmlElement* pItem = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("item")))
+    if (TiXmlElement* pItem = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("item")))
     {
         XmlGetAttr((class TiXmlElement*)(pItem), "code", reinterpret_cast<unsigned int&>(m_item.m_nCode));
 #ifndef MS2_GMS2
@@ -202,7 +206,7 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
         }
 #endif  // !MS2_GMS2
     }
-    if (TiXmlElement* pCondition = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("conditionAdditionalEffect")))
+    if (TiXmlElement* pCondition = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("conditionAdditionalEffect")))
     {
         CString strId;
         XmlGetAttr((class TiXmlElement*)(pCondition), "id", strId);
@@ -230,25 +234,25 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
             }
         }
     }
-    if (TiXmlElement* pTime = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("time")))
+    if (TiXmlElement* pTime = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("time")))
     {
         XmlGetAttr((class TiXmlElement*)(pTime), "resetTime", reinterpret_cast<unsigned long&>(m_nResetTime));
         XmlGetAttr((class TiXmlElement*)(pTime), "reactTime", reinterpret_cast<unsigned long&>(m_nReactTime));
         XmlGetAttr((class TiXmlElement*)(pTime), "hideTime", reinterpret_cast<unsigned long&>(m_nHideTime));
     }
-    if (TiXmlElement* pUser = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("user")))
+    if (TiXmlElement* pUser = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("user")))
     {
         XmlTokenList(pUser, "reactAni", m_user.m_aReactAni);
         XmlGetAttr((class TiXmlElement*)(pUser), "successAni", m_user.m_strSuccessAni);
         XmlGetAttr((class TiXmlElement*)(pUser), "failAni", m_user.m_strFailAni);
     }
-    if (TiXmlElement* pReward = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("reward")))
+    if (TiXmlElement* pReward = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("reward")))
     {
         XmlGetAttr((class TiXmlElement*)(pReward), "exp", reinterpret_cast<__int64&>(m_reward.m_nExp));
         m_reward.m_firstExp.Load(pReward, "firstExpType", "firstRelativeExpRate");
         m_reward.m_exp.Load(pReward, "expType", "relativeExpRate");
     }
-    if (TiXmlElement* pDrop = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("drop")))
+    if (TiXmlElement* pDrop = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("drop")))
     {
 #ifndef MS2_GMS2
         XmlTokenList(pDrop, "globalDropBoxId", m_drop.m_aGlobalDropBoxId);
@@ -279,7 +283,7 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
         XmlGetAttr((class TiXmlElement*)(pDrop), "dropHeight", reinterpret_cast<int&>(m_drop.m_nDropHeight));
         XmlGetAttr((class TiXmlElement*)(pDrop), "dropDistance", reinterpret_cast<int&>(m_drop.m_nDropDistance));
     }
-    if (TiXmlElement* pSpawn = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("spawn")))
+    if (TiXmlElement* pSpawn = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("spawn")))
     {
         CString strCode = Unk_ReadString((class Unk_XmlNode*)(pSpawn), "code", CString(""));
         CString strCount = Unk_ReadString((class Unk_XmlNode*)(pSpawn), "count", CString(""));
@@ -315,7 +319,7 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
             m_aSpawn.Add(spawn);
         }
     }
-    if (TiXmlElement* pSkill = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("skill")))
+    if (TiXmlElement* pSkill = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("skill")))
     {
         XmlGetAttr((class TiXmlElement*)(pSkill), "code", reinterpret_cast<unsigned int&>(m_skill.m_nCode));
         XmlGetAttr((class TiXmlElement*)(pSkill), "level", reinterpret_cast<unsigned short&>(m_skill.m_nLevel));
@@ -324,14 +328,14 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
         XmlGetAttr((class TiXmlElement*)(pSkill), "interval", reinterpret_cast<unsigned long&>(m_skill.m_nInterval));
         XmlGetAttr((class TiXmlElement*)(pSkill), "prop", reinterpret_cast<unsigned int&>(m_skill.m_nProp));
     }
-    if (TiXmlElement* pAdditional = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("additionalEffect")))
+    if (TiXmlElement* pAdditional = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("additionalEffect")))
     {
-        if (TiXmlElement* pModify = ((class TiXmlElement*)((class Unk_XmlNode*)(pAdditional))->FirstChild("modify")))
+        if (TiXmlElement* pModify = ((class TiXmlElement*)((class Unk_XmlNode*)(pAdditional))->FirstChild /*GMS2 FindChild*/("modify")))
         {
             XmlGetAttr((class TiXmlElement*)(pModify), "code", reinterpret_cast<unsigned int&>(m_modify.m_nCode));
             XmlGetAttr((class TiXmlElement*)(pModify), "modifyTime", reinterpret_cast<int&>(m_modify.m_nModifyTime));
         }
-        if (TiXmlElement* pInvoke = ((class TiXmlElement*)((class Unk_XmlNode*)(pAdditional))->FirstChild("invoke")))
+        if (TiXmlElement* pInvoke = ((class TiXmlElement*)((class Unk_XmlNode*)(pAdditional))->FirstChild /*GMS2 FindChild*/("invoke")))
         {
             CString strCode;
             CString strLevel;
@@ -366,32 +370,32 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
             }
         }
     }
-    if (TiXmlElement* pEffect = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("effect")))
+    if (TiXmlElement* pEffect = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("effect")))
     {
         m_effect.m_strNormal = Unk_ReadString((class Unk_XmlNode*)(pEffect), "normal", CString(""));
         m_effect.m_strReactable = Unk_ReadString((class Unk_XmlNode*)(pEffect), "reactable", CString(""));
         m_effect.m_strSuccess = Unk_ReadString((class Unk_XmlNode*)(pEffect), "success", CString(""));
         m_effect.m_strInteraction = Unk_ReadString((class Unk_XmlNode*)(pEffect), "interaction", CString(""));
-        if (TiXmlElement* pMask = ((class TiXmlElement*)((class Unk_XmlNode*)(pEffect))->FirstChild("maskNormal")))
+        if (TiXmlElement* pMask = ((class TiXmlElement*)((class Unk_XmlNode*)(pEffect))->FirstChild /*GMS2 FindChild*/("maskNormal")))
         {
             CString strQuests = Unk_ReadString((class Unk_XmlNode*)(pMask), "maskQuestID", CString(""));
             CString strStates = Unk_ReadString((class Unk_XmlNode*)(pMask), "maskQuestState", CString(""));
             ParseQuestMask(strQuests, strStates, &m_effect.m_maskNormal);
         }
-        if (TiXmlElement* pMask = ((class TiXmlElement*)((class Unk_XmlNode*)(pEffect))->FirstChild("maskReactable")))
+        if (TiXmlElement* pMask = ((class TiXmlElement*)((class Unk_XmlNode*)(pEffect))->FirstChild /*GMS2 FindChild*/("maskReactable")))
         {
             CString strQuests = Unk_ReadString((class Unk_XmlNode*)(pMask), "maskQuestID", CString(""));
             CString strStates = Unk_ReadString((class Unk_XmlNode*)(pMask), "maskQuestState", CString(""));
             ParseQuestMask(strQuests, strStates, &m_effect.m_maskReactable);
         }
-        if (TiXmlElement* pMask = ((class TiXmlElement*)((class Unk_XmlNode*)(pEffect))->FirstChild("maskInteraction")))
+        if (TiXmlElement* pMask = ((class TiXmlElement*)((class Unk_XmlNode*)(pEffect))->FirstChild /*GMS2 FindChild*/("maskInteraction")))
         {
             CString strQuests = Unk_ReadString((class Unk_XmlNode*)(pMask), "maskQuestID", CString(""));
             CString strStates = Unk_ReadString((class Unk_XmlNode*)(pMask), "maskQuestState", CString(""));
             ParseQuestMask(strQuests, strStates, &m_effect.m_maskInteraction);
         }
     }
-    if (TiXmlElement* pRoom = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("room")))
+    if (TiXmlElement* pRoom = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("room")))
     {
         XmlGetAttr((class TiXmlElement*)(pRoom), "privateRoomID", reinterpret_cast<int&>(m_room.m_nPrivateRoomId));
         XmlGetAttr((class TiXmlElement*)(pRoom), "portalLifeTime", reinterpret_cast<unsigned long&>(m_room.m_nPortalLifeTime));
@@ -399,32 +403,32 @@ bool CInteractObjectData::Load(TiXmlElement* pElem)
         XmlGetAttr((class TiXmlElement*)(pRoom), "bossNpcID", reinterpret_cast<unsigned int&>(m_room.m_nBossNpcId));
         XmlGetAttr((class TiXmlElement*)(pRoom), "hideBossName", reinterpret_cast<int&>(m_room.m_nHideBossName));
     }
-    if (TiXmlElement* pHome = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("homePrivilege")))
+    if (TiXmlElement* pHome = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("homePrivilege")))
         XmlGetAttr((class TiXmlElement*)(pHome), "check", reinterpret_cast<int&>(m_homePrivilege.m_nCheck));
-    if (TiXmlElement* pWeb = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("webOpen")))
+    if (TiXmlElement* pWeb = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("webOpen")))
     {
         XmlGetAttr((class TiXmlElement*)(pWeb), "type", reinterpret_cast<int&>(m_webOpen.m_nType));
         m_webOpen.m_strUrl = Unk_ReadString((class Unk_XmlNode*)(pWeb), "url", CString(""));
     }
-    if (TiXmlElement* pUrl = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("displayURL")))
+    if (TiXmlElement* pUrl = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("displayURL")))
     {
         m_displayUrl.m_strIndirectUrl = Unk_ReadString((class Unk_XmlNode*)(pUrl), "indirectURL", CString(""));
         m_displayUrl.m_nType = GetIntAttr(pUrl, "type", 0);
     }
-    if (TiXmlElement* pDisplay = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("display")))
+    if (TiXmlElement* pDisplay = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("display")))
     {
         m_display.m_strMinimapIcon = Unk_ReadString((class Unk_XmlNode*)(pDisplay), "minimapIcon", CString(""));
         m_display.m_nNotice = GetIntAttr(pDisplay, "notice", 0);
     }
-    if (TiXmlElement* pArena = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("arena")))
+    if (TiXmlElement* pArena = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("arena")))
         m_arena.m_nCanInteractTeamId = GetIntAttr(pArena, "canInteractTeamId", 0);
-    if (TiXmlElement* pPortal = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("portal")))
+    if (TiXmlElement* pPortal = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("portal")))
         m_portal.m_nTargetPortalId = GetIntAttr(pPortal, "targetPortalId", 0);
-    if (TiXmlElement* pGuild = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("guild")))
+    if (TiXmlElement* pGuild = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("guild")))
         m_guild.m_nHousePosterId = GetIntAttr(pGuild, "housePosterId", 0);
-    if (TiXmlElement* pWeapon = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("weapon")))
+    if (TiXmlElement* pWeapon = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("weapon")))
         m_weapon.m_nWeaponItemId = GetUIntAttr(pWeapon, "weaponItemId", 0);
-    if (TiXmlElement* pMastery = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild("mastery")))
+    if (TiXmlElement* pMastery = ((class TiXmlElement*)((class Unk_XmlNode*)(pElem))->FirstChild /*GMS2 FindChild*/("mastery")))
     {
         XmlValue(pMastery, "type", m_mastery.m_eType);
         XmlGetAttr((class TiXmlElement*)(pMastery), "value", reinterpret_cast<int&>(m_mastery.m_nValue));
@@ -488,7 +492,11 @@ MS2Ptr<CInteractObjectData> CInteractObjectData::Get(int nId)
     }
     else
     {
+#ifndef MS2_GMS2
         if (!GetFileSystem()->FUN_140398190() && s_table.Lookup(nId, spData))
+#else   // MS2_GMS2
+        if (!TSingleton<CFileSystem>::GetInstance()->FUN_140398190() && s_table.Lookup(nId, spData))
+#endif  // !MS2_GMS2
         {
             if (FUN_1401d1320(spData.operator->()))
             {

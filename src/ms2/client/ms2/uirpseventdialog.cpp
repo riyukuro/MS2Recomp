@@ -68,6 +68,10 @@ template <> inline CStringW GameEventVariable::GetValue<CStringW>(const CStringW
 }
 #endif  // MS2_GMS2
 void ParseIntArray(CStringW&, ATL::CAtlArray<int>&, const wchar_t*);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/parseintarray_gms2.h"
+#endif  // MS2_GMS2
 MS2Ptr<CItemData> FUN_14053f870(int);
 class Unk_PCBaseComp_ac8 : public CPtred { };
 class Unk_RpsMode : public Unk_ActionKeyManager { };
@@ -314,7 +318,7 @@ void UIRpsEventDialog::FUN_140e83200(ATL::CAtlArray<int>& received) {
 #else   // MS2_GMS2
     CStringW values = DAT_143ab2fc0.GetValue<CStringW>(0x709, event->m_48, L"");
 #endif  // !MS2_GMS2
-    ParseIntArray(values, received, L",");
+    ParseIntArray /*GMS2 ParseIntArrayCalled*/(values, received, L",");
 }
 MS2_REPLACE_METHOD(0x140e83200, UIRpsEventDialog, FUN_140e83200, 201, 0xDA46B974);
 // @0x140e832d0
@@ -354,7 +358,7 @@ void UIRpsEventDialog::FUN_140e83370(MS2Ptr<RpsContext> event) {
             obj.FUN_1409adc90("itemRank", entry.m_rank);
 #endif  // !MS2_GMS2
             obj.SetMemberUInt("itemCount", entry.m_count);
-            obj.SetBoolMember("itemPiece", item->IsPieceItem());
+            obj.SetBoolMember /*GMS2 obj.PutInt*/("itemPiece", item->IsPieceItem());
             obj.SetStringMember("iconPath", GetItemIconPath(entry.m_itemId));
             items.PushValue(obj.GetValue());
         }

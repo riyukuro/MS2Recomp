@@ -5,9 +5,12 @@
 #ifdef MS2_GMS2
 #define MS2_THIS_FILE ""
 #define MS2_GMS2_SKIP_CCacheData__ctor 1
+#define MS2_GMS2_SKIP_CCacheData__dtor 1
 #include <map>
 #include <set>
 #include <vector>
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tset_traits<unsigned int, std::less<unsigned int>, std::allocator<unsigned int>, false> >::clear
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned int, std::less<unsigned int>, std::allocator<unsigned int>, false> >::~_Tree
 #include "ms2/commonfiles/skillxml_gms2.h"
 #include "ms2/commonfiles/additionalactionadditional.h"
 #include "ms2/commonfiles/skilloverlapcompare.h"
@@ -80,32 +83,38 @@ int AdditionalLevelData::HasChainSkill()
 // @gms 0x1401ccd90 ?IsBuff@AdditionalLevelData@@QEAA_NXZ
 bool AdditionalLevelData::IsBuff()
 {
-    return m_nBuffType == 1;
+    return m_prop.m_nBuffType == 1;
 }
 
 // @gms 0x1401ccde0 ?GetInfinitySP@AdditionalLevelData@@QEAAHXZ
 int AdditionalLevelData::GetInfinitySP()
 {
-    return m_ui.m_bInfinitySP;
+    return m_prop.m_ui.m_bInfinitySP;
+}
+
+// @gms 0x1401cce00 ?IsMainType@AdditionalLevelData@@QEAA_NW4BuffMainType@@@Z
+bool AdditionalLevelData::IsMainType(BuffMainType eType)
+{
+    return (m_prop.m_eMainType & eType) != 0;
 }
 
 // @gms 0x1401cce10 ?GetCinematicPlay@AdditionalLevelData@@QEAAHXZ
 int AdditionalLevelData::GetCinematicPlay()
 {
-    return m_ui.m_bCinematicPlay;
+    return m_prop.m_ui.m_bCinematicPlay;
 }
 
 // The name shown for the effect.
 // @gms 0x1401cce50 ?GetName@AdditionalLevelData@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
 CStringW AdditionalLevelData::GetName()
 {
-    return TSingleton<CStringTable>::s_instance->FUN_141812290(m_nID, m_nLevel, "name");
+    return TSingleton<CStringTable>::s_instance->FUN_141812290(m_prop.m_nID, m_prop.m_nLevel, "name");
 }
 
 // @gms 0x1401cceb0 ?GetTooltipDescription@AdditionalLevelData@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
 CStringW AdditionalLevelData::GetTooltipDescription()
 {
-    return TSingleton<CStringTable>::s_instance->FUN_141812290(m_nID, m_nLevel, "tooltipDescription");
+    return TSingleton<CStringTable>::s_instance->FUN_141812290(m_prop.m_nID, m_prop.m_nLevel, "tooltipDescription");
 }
 
 // Loads the effect files of a level and of all skills and effects it starts.
@@ -117,21 +126,23 @@ void PreloadAdditionalEffects()
 {
     ATL::CAtlArray<CString> files;
     FindFiles(".xml", "./data/xml/additionaleffect", files, "");
-    int nPathLen = CString("./data/xml/additionaleffect/").GetLength();
+    size_t nPathLen = CString("./data/xml/additionaleffect/").GetLength();
     for (unsigned i = 0; i < files.GetCount(); i++)
     {
         const char* pszFile = files[i];
         if (pszFile == 0)
             continue;
-        pszFile += nPathLen;
-        if (*pszFile != '1')
+        const char* pszId = pszFile + nPathLen;
+        if (*pszId != '1')
             continue;
-        int nId = atoi(pszFile);
+        int nId = atoi(pszId);
         if (nId >= 100000000)
             continue;
         SkillDataTableCli::GetAdditional(nId);
     }
 }
+
+CStringW FUN_14016a730(const char* sz, int nCodePage);
 
 // Puts every effect that has a file on the list of the files to read ahead. Nothing calls it.
 // @gms 0x1401cd090 ?QueueAdditionalEffects@@YAXXZ
@@ -139,13 +150,13 @@ void QueueAdditionalEffects()
 {
     ATL::CAtlArray<CString> files;
     FindFiles(".xml", "./Data/Xml/AdditionalEffect/", files, "");
-    char szName[0x200] = "";
-    char szDrive[4] = "";
-    char szDir[0x208] = "";
-    for (unsigned i = 0; i < files.GetCount(); i++)
+    wchar_t szName[0x100] = L"";
+    wchar_t szDrive[3] = L"";
+    wchar_t szDir[0x104] = L"";
+    for (size_t i = 0; i < files.GetCount(); i++)
     {
-        _splitpath(files[i], szDrive, szDir, szName, 0);
-        TSingleton<CFilePreload>::GetInstance()->FUN_141210770(atoi(szName));
+        _wsplitpath(FUN_14016a730(files[i], 0), szDrive, szDir, szName, 0);
+        TSingleton<CFilePreload>::GetInstance()->FUN_141210770(_wtoi(szName));
     }
 }
 
@@ -155,18 +166,18 @@ void SkillDataTableCli::PreloadAdditional(unsigned nId, unsigned short nLevel, i
     MS2Ptr<AdditionalLevelData> spLevel = FUN_140aafef0(nId, nLevel);
     if (spLevel == 0)
         return;
-    if (!FUN_1411a4800(spLevel->m_motion.m_strStartEffect, nPriority))
+    if (!FUN_1411a4800(spLevel->m_prop.m_motion.m_strStartEffect, nPriority))
         Unk_EffectLog(GetLogString(), 2, 0x13, L"AdditionalEffect Failed PreLoad startEffect: ID:{0} Level:{1} {2}", nId, nLevel,
-                      spLevel->m_motion.m_strStartEffect);
-    if (!FUN_1411a4800(spLevel->m_motion.m_strKeepEffect, nPriority))
+                      spLevel->m_prop.m_motion.m_strStartEffect);
+    if (!FUN_1411a4800(spLevel->m_prop.m_motion.m_strKeepEffect, nPriority))
         Unk_EffectLog(GetLogString(), 2, 0x13, L"AdditionalEffect Failed PreLoad keepEffect: ID:{0} Level:{1} {2}", nId, nLevel,
-                      spLevel->m_motion.m_strKeepEffect);
-    if (!FUN_1411a4800(spLevel->m_motion.m_strStopEffect, nPriority))
+                      spLevel->m_prop.m_motion.m_strKeepEffect);
+    if (!FUN_1411a4800(spLevel->m_prop.m_motion.m_strStopEffect, nPriority))
         Unk_EffectLog(GetLogString(), 2, 0x13, L"AdditionalEffect Failed PreLoad stopEffect: ID:{0} Level:{1} {2}", nId, nLevel,
-                      spLevel->m_motion.m_strStopEffect);
-    if (!FUN_1411a4800(spLevel->m_motion.m_strInvokeEffect, nPriority))
+                      spLevel->m_prop.m_motion.m_strStopEffect);
+    if (!FUN_1411a4800(spLevel->m_prop.m_motion.m_strInvokeEffect, nPriority))
         Unk_EffectLog(GetLogString(), 2, 0x13, L"AdditionalEffect Failed PreLoad invokeEffect: ID:{0} Level:{1} {2}", nId, nLevel,
-                      spLevel->m_motion.m_strInvokeEffect);
+                      spLevel->m_prop.m_motion.m_strInvokeEffect);
     for (unsigned i = 0; i < spLevel->m_vSkill.GetCount(); i++)
     {
         MS2Ptr<SkillActionSkill> spSkill = spLevel->m_vSkill[i];
@@ -193,14 +204,33 @@ void SkillDataTableCli::PreloadAdditional(unsigned nId, unsigned short nLevel, i
 }
 
 // The value of an actor state name, 0 for an unknown name.
-static int FindActorState(const CString& strName)
+static Unk_RequireState FindActorState(const CString& strName)
 {
     for (int i = 0; i < _countof(s_gosNames); i++)
     {
         if (strName.Compare(s_gosNames[i].first) == 0)
             return s_gosNames[i].second;
     }
+    return gosNone;
+}
+
+// One of the three parties of the condition waits for an event.
+static int HasEvent(const skill::BeginCondition& kCondition)
+{
+    if (kCondition.m_owner.m_nEventCondition != 0)
+        return 1;
+    if (kCondition.m_caster.m_nEventCondition != 0)
+        return 1;
+    if (kCondition.m_targetCondition.m_nEventCondition != 0)
+        return 1;
     return 0;
+}
+
+// Nobody calls it, the name is invented.
+// @gms 0x1401d2ca0 ?Unk_AcceptAdditionalName@@YAHV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z
+int Unk_AcceptAdditionalName(CStringW)
+{
+    return 1;
 }
 
 // The level or one of the effects it starts waits for an event. Nothing calls it.
@@ -209,19 +239,23 @@ int HasEventCondition(AdditionalLevelData* pLevel)
 {
     if (pLevel == 0)
         return 0;
-    if (pLevel->m_beginCondition.m_owner.m_nEventCondition != 0 || pLevel->m_beginCondition.m_caster.m_nEventCondition != 0
-        || pLevel->m_beginCondition.m_targetCondition.m_nEventCondition != 0)
-        return 1;
-    for (unsigned i = 0; i < pLevel->m_vAdditional.GetCount(); i++)
+    int bResult = HasEvent(pLevel->m_beginCondition);
+    if (bResult == 0)
     {
-        MS2Ptr<SkillActionSkill> spAdditional = pLevel->m_vAdditional[i];
-        if (spAdditional == 0)
-            continue;
-        if (spAdditional->m_beginCondition.m_owner.m_nEventCondition != 0 || spAdditional->m_beginCondition.m_caster.m_nEventCondition != 0
-            || spAdditional->m_beginCondition.m_targetCondition.m_nEventCondition != 0)
-            return 1;
+        for (unsigned i = 0; i < pLevel->m_vAdditional.GetCount(); i++)
+        {
+            MS2Ptr<SkillActionSkill> spAdditional = pLevel->m_vAdditional[i];
+            if (spAdditional != 0)
+            {
+                if (HasEvent(spAdditional->m_beginCondition) != 0)
+                {
+                    bResult = 1;
+                    break;
+                }
+            }
+        }
     }
-    return 0;
+    return bResult;
 }
 
 // All event conditions the level waits for: its own and those of the effects it starts.
@@ -230,26 +264,27 @@ void CollectEventConditions(AdditionalLevelData* pLevel)
 {
     if (pLevel == 0)
         return;
-    pLevel->m_setEventConditions.insert(pLevel->m_beginCondition.m_owner.m_nEventCondition);
-    pLevel->m_setEventConditions.insert(pLevel->m_beginCondition.m_caster.m_nEventCondition);
-    pLevel->m_setEventConditions.insert(pLevel->m_beginCondition.m_targetCondition.m_nEventCondition);
+    pLevel->m_prop.m_setEventConditions.insert(pLevel->m_beginCondition.m_owner.m_nEventCondition);
+    pLevel->m_prop.m_setEventConditions.insert(pLevel->m_beginCondition.m_caster.m_nEventCondition);
+    pLevel->m_prop.m_setEventConditions.insert(pLevel->m_beginCondition.m_targetCondition.m_nEventCondition);
     for (unsigned i = 0; i < pLevel->m_vAdditional.GetCount(); i++)
     {
         MS2Ptr<SkillActionSkill> spAdditional = pLevel->m_vAdditional[i];
         if (spAdditional == 0)
             continue;
-        pLevel->m_setEventConditions.insert(spAdditional->m_beginCondition.m_owner.m_nEventCondition);
-        pLevel->m_setEventConditions.insert(spAdditional->m_beginCondition.m_caster.m_nEventCondition);
-        pLevel->m_setEventConditions.insert(spAdditional->m_beginCondition.m_targetCondition.m_nEventCondition);
+        pLevel->m_prop.m_setEventConditions.insert(spAdditional->m_beginCondition.m_owner.m_nEventCondition);
+        std::set<int>& setEvents = pLevel->m_prop.m_setEventConditions;
+        setEvents.insert(spAdditional->m_beginCondition.m_caster.m_nEventCondition);
+        setEvents.insert(spAdditional->m_beginCondition.m_targetCondition.m_nEventCondition);
     }
-    pLevel->m_setEventConditions.erase(0);
+    pLevel->m_prop.m_setEventConditions.erase(0);
     // the events 101-103 also listen to the plain event they belong to
-    if (pLevel->m_setEventConditions.find(0x65) != pLevel->m_setEventConditions.end())
-        pLevel->m_setEventConditions.insert(0x10);
-    if (pLevel->m_setEventConditions.find(0x66) != pLevel->m_setEventConditions.end())
-        pLevel->m_setEventConditions.insert(0x11);
-    if (pLevel->m_setEventConditions.find(0x67) != pLevel->m_setEventConditions.end())
-        pLevel->m_setEventConditions.insert(0xa);
+    if (pLevel->m_prop.m_setEventConditions.find(0x65) != pLevel->m_prop.m_setEventConditions.end())
+        pLevel->m_prop.m_setEventConditions.insert(0x10);
+    if (pLevel->m_prop.m_setEventConditions.find(0x66) != pLevel->m_prop.m_setEventConditions.end())
+        pLevel->m_prop.m_setEventConditions.insert(0x11);
+    if (pLevel->m_prop.m_setEventConditions.find(0x67) != pLevel->m_prop.m_setEventConditions.end())
+        pLevel->m_prop.m_setEventConditions.insert(0xa);
 }
 
 #if __has_include("names/additional_effect.inl")   // the key names of the global client, not part of the public tree
@@ -287,12 +322,11 @@ int AdditionalData::Load(unsigned nId)
                           L"Status \uac2f\uc218\uac00 \ubaa8\uc790\ub78d\ub2c8\ub2e4[<m_beginCondition>]", fmt::ArgList());
             return 0;
         }
-        AdditionalLevelData* pLevel = spLevel;
 #if __has_include("names/additional_effect.inl")
 #define EFFECT_LOAD_BODY
 #include "names/additional_effect.inl"
 #else
-        pLevel->m_nID = nId;
+        spLevel->m_prop.m_nID = nId;
 #endif
         for (TiXmlElement* p = SkillXmlChild(pElem, "conditionSkill"); p != 0; p = SkillXmlNext(p, "conditionSkill"))
         {
@@ -309,7 +343,7 @@ int AdditionalData::Load(unsigned nId)
             spLevel->m_vSkill.Add(spSkill);
         }
         CollectEventConditions(spLevel);
-        spData->m_levels.SetAt(spLevel->m_nLevel, spLevel);
+        spData->m_levels.SetAt(spLevel->m_prop.m_nLevel, spLevel);
     }
     if (Unk_LockGuard guard = SkillDataTableCli::m_csAdditional) {} else
     {
@@ -320,9 +354,9 @@ int AdditionalData::Load(unsigned nId)
             MS2Ptr<AdditionalLevelData> spLevel = spData->m_levels.GetValueAt(spData->m_levels.GetHeadPosition());
             if (spLevel != 0)
             {
-                for (unsigned i = 0; i < spLevel->m_arrGroupIDs.GetCount(); i++)
+                for (unsigned i = 0; i < spLevel->m_prop.m_arrGroupIDs.GetCount(); i++)
                 {
-                    unsigned nGroupId = spLevel->m_arrGroupIDs[i];
+                    unsigned nGroupId = spLevel->m_prop.m_arrGroupIDs[i];
                     TPtrValue<SkillDataTableCli::AdditionalMap> spGroup;
                     if (!SkillDataTableCli::m_additionalGroups.Lookup(nGroupId, spGroup))
                     {
@@ -341,25 +375,24 @@ int AdditionalData::Load(unsigned nId)
 // @gms 0x1401d31d0 ?AddAdditionalLevel@SkillDataTableCli@@SAHV?$MS2Ptr@VAdditionalLevelData@@@@@Z
 int SkillDataTableCli::AddAdditionalLevel(MS2Ptr<AdditionalLevelData> spLevel)
 {
+    MS2Ptr<AdditionalData> spData;
     if (Unk_LockGuard guard = m_csAdditional) {} else
     {
-        MS2Ptr<AdditionalData> spData;
-        if (m_additionals.Lookup(spLevel->m_nID) == 0)
+        auto pPair = m_additionals.Lookup(spLevel->m_prop.m_nID);
+        if (pPair != 0)
         {
-            spData = new AdditionalData;
-            m_additionals.SetAt(spLevel->m_nID, spData);
+            spData = pPair->m_value;
         }
         else
         {
-            m_additionals.Lookup(spLevel->m_nID, spData);
+            spData.AssignRaw(new AdditionalData);
+            m_additionals.SetAt(spLevel->m_prop.m_nID, spData);
         }
-        if (spData->m_levels.Lookup(spLevel->m_nLevel) == 0)
-        {
-            spData->m_levels.SetAt(spLevel->m_nLevel, spLevel);
-            return 1;
-        }
+        if (spData->m_levels.Lookup(spLevel->m_prop.m_nLevel) != 0)
+            return 0;
+        spData->m_levels.SetAt(spLevel->m_prop.m_nLevel, spLevel);
     }
-    return 0;
+    return 1;
 }
 
 // Forgets the effects read so far. Nothing calls it.
@@ -394,12 +427,12 @@ MS2Ptr<AdditionalLevelData> SkillDataTableCli::FUN_140aafef0(int nId, unsigned s
                 return spLevel;
             if (spLevel != 0)
             {
-                for (unsigned i = 0; i < spLevel->m_arrGroupIDs.GetCount(); i++)
+                for (unsigned i = 0; i < spLevel->m_prop.m_arrGroupIDs.GetCount(); i++)
                 {
-                    unsigned nGroupId = spLevel->m_arrGroupIDs[i];
+                    unsigned nGroupId = spLevel->m_prop.m_arrGroupIDs[i];
                     TPtrValue<AdditionalMap> spGroup;
                     if (m_additionalGroups.Lookup(nGroupId, spGroup))
-                        spGroup->RemoveKey(spLevel->m_nID);
+                        spGroup->RemoveKey(spLevel->m_prop.m_nID);
                 }
             }
         }
@@ -434,12 +467,12 @@ MS2Ptr<AdditionalData> SkillDataTableCli::GetAdditional(unsigned nId)
                 MS2Ptr<AdditionalLevelData> spLevel = spData->m_levels.GetValueAt(spData->m_levels.GetHeadPosition());
                 if (spLevel != 0)
                 {
-                    for (unsigned i = 0; i < spLevel->m_arrGroupIDs.GetCount(); i++)
+                    for (unsigned i = 0; i < spLevel->m_prop.m_arrGroupIDs.GetCount(); i++)
                     {
-                        unsigned nGroupId = spLevel->m_arrGroupIDs[i];
+                        unsigned nGroupId = spLevel->m_prop.m_arrGroupIDs[i];
                         TPtrValue<AdditionalMap> spGroup;
                         if (m_additionalGroups.Lookup(nGroupId, spGroup))
-                            spGroup->RemoveKey(spLevel->m_nID);
+                            spGroup->RemoveKey(spLevel->m_prop.m_nID);
                     }
                 }
             }

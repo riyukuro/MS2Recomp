@@ -23,6 +23,14 @@
 #include "ms2/commonfiles/hideandseek.h"   // C3: HideAndSeek::Info
 
 // The header statics of the including TU: the sort type names and the skill / stun marks.
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+static CString s_strStunTag2("stun");
+#endif  // MS2_GMS2
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 static CString s_strSkill = "skill";
 static CString s_strStun = "stun";
@@ -183,7 +191,11 @@ void UIWatchAGameDialog::OnActionButtonClick(const Scaleform::GFx::FunctionHandl
 {
     if (m_30 == 0)
         return;
+#ifndef MS2_GMS2
     int nIndex = UserDataToInt(params.pUserData);
+#else   // MS2_GMS2
+    int nIndex = (int)(__int64)params.pUserData;
+#endif  // !MS2_GMS2
     if (nIndex >= 4 /*GMS2 2*/ || nIndex < 0)
         return;
     switch (nIndex)

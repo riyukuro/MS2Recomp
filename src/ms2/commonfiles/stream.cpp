@@ -38,7 +38,11 @@ inline int GetInt16Size(const short&) { return 2; }
 inline int GetInt32Size(const int&) { return 4; }
 inline int GetInt64Size(const __int64&) { return 8; }
 inline __int64 GetStringSize(const CString& s) { return (__int64)s.GetLength() + 2; }
+#ifndef MS2_GMS2
 inline __int64 GetUnicodeStringSize(const CStringW& s) { int n = s.GetLength() * 2; return n + 2; }
+#else   // MS2_GMS2
+inline __int64 GetUnicodeStringSize(const CStringW& s) { __int64 n = s.GetLength() * 2; return n + 2; }
+#endif  // !MS2_GMS2
 inline int FUN_14020ac40(unsigned char v, unsigned char* dst) { *dst = v; return FUN_14020abc0(v); }
 inline int StoreInt16(short v, unsigned char* dst) { *(short*)dst = v; return GetInt16Size(v); }
 inline int StoreInt32(int v, unsigned char* dst) { *(int*)dst = v; return GetInt32Size(v); }
@@ -62,6 +66,8 @@ inline int CIOBuffer::Decodef(float& value, const unsigned char* data, unsigned 
 { if (size < sizeof(float)) MS2_DECODE_FAIL("Decodef"); value = *(const float*)data; return 4; }
 inline int CIOBuffer::DecodeBuffer(void* dest, int count, const unsigned char* data, unsigned size)
 { if (size < (unsigned)count) MS2_DECODE_FAIL("DecodeBuffer"); memcpy(dest, data, (unsigned)count); return count; }
+inline void CByteBuffer::AppendRemainingTo(CByteBuffer& dest) { dest.WriteBytes(&m_aByteBuff[0] + m_uOffset, m_uLength - m_uOffset); }
+inline CByteBuffer& Unk_CompressedStream::FUN_140714de0() { return m_raw; }
 #endif  // MS2_GMS2
 // @0x140838d50
 std::string CByteBuffer::ToHex() const {
@@ -107,8 +113,11 @@ bool CByteBuffer::Uncompress(CByteBuffer& dest) const {
 #ifndef MS2_GMS2
     if(length<=4) return false;
 #else   // MS2_GMS2
-    if(length<4) return false;
-    if(length==4) {if(source[0]==0&&source[1]==0&&source[2]==0&&source[3]==0)return false;return false;}
+    if(length<=4) {
+        if(length<4) return false;
+        if(source[0]==0&&source[1]==0&&source[2]==0&&source[3]==0) return false;
+        return false;
+    }
 #endif  // !MS2_GMS2
     unsigned n=(source[0]<<24)|(source[1]<<16)|(source[2]<<8)|source[3];
     unsigned long len=n>1?n:1;

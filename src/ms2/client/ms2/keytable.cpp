@@ -1150,16 +1150,21 @@ MS2_REPLACE_METHOD(0x14142C0C0, CKeyTable, IsSkillKeyDown, 415, 0x7B9191EF);
 // @0x14142c270
 int CKeyTable::IsActionKeyDown(int nAction)
 {
-
-#ifdef MS2_GMS2
-    if (m_blockedActions.find((Unk_KeyActionId)nAction) != m_blockedActions.end())
-        return 0;
-#endif  // MS2_GMS2
+#ifndef MS2_GMS2
     __int64 nCode = nAction;
     POSITION pos = m_actionKeys.FindFirstWithKey(nCode);
+#else   // MS2_GMS2
+    if (m_blockedActions.find((Unk_KeyActionId)nAction) != m_blockedActions.end())
+        return 0;
+    POSITION pos = m_actionKeys.FindFirstWithKey(nAction);
+#endif  // !MS2_GMS2
     while (pos != 0)
     {
+#ifndef MS2_GMS2
         int nKey = m_actionKeys.GetNextValueWithKey(pos, nCode);
+#else   // MS2_GMS2
+        int nKey = m_actionKeys.GetNextValueWithKey(pos, nAction);
+#endif  // !MS2_GMS2
         if (FUN_140a58540()->IsKeyDownGated(nKey, 0))
             return 1;
     }

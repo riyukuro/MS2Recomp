@@ -56,7 +56,16 @@ void ShowSystemNotice(const CStringW& strText, int nType, int nFlag);  // post a
 #ifndef MS2_GMS2
 class PC { public: int GetSubJob(); MS2Ptr<CPvPInfo> GetPvPInfo(); };   // C3: member view (pc.cpp / fittingdollpc.h); the job of a player, the PvP info
 #else   // MS2_GMS2
-class PC { public: int GetSubJob(); MS2Ptr<CPvPInfo> GetPvPInfo(); void ReadTailCount(CInPacket& packet); };   // member view (fittingdollpc.h)
+class PC                                                            // member view (fittingdollpc.h)
+{
+public:
+    int GetSubJob();
+    MS2Ptr<CPvPInfo> GetPvPInfo() { return m_spInteractMode; }
+    void ReadTailCount(CInPacket& packet);
+private:
+    unsigned char m_pad_0000[0x2850];
+    MS2Ptr<CPvPInfo> m_spInteractMode;                              // +0x2850 the pvp point / team / mode
+};
 #endif  // !MS2_GMS2
 
 bool FUN_14101c5b0(Unk_PvpEntryItem* pA, Unk_PvpEntryItem* pB);
@@ -180,7 +189,8 @@ void Unk_PvpEntryBlock::OnMessage(int nMessage, CInPacket& packet)
 #ifdef MS2_GMS2
     else if (nMessage == 0x76)
     {
-        PC* pPlayer = reinterpret_cast<PC*>(WorldService::GetInstance()->FUN_141bd1530(packet.ReadInt64()));
+        __int64 nObjectId = packet.ReadInt64();
+        PC* pPlayer = reinterpret_cast<PC*>(WorldService::GetInstance()->FUN_141bd1530(nObjectId));
         if (pPlayer != 0)
             pPlayer->ReadTailCount(packet);
     }
@@ -379,8 +389,12 @@ void Unk_PvpEntryTable::Clear()
     for (size_t i = 0; i < m_items.size(); ++i)
     {
         Unk_PvpEntryItem* pItem = m_items[i];
+#ifndef MS2_GMS2
         Unk_PvpEntryItem* pDelete = pItem;
         pDelete ? pDelete->FUN_14101eea0(1) : 0;
+#else   // MS2_GMS2
+        delete pItem;
+#endif  // !MS2_GMS2
     }
     m_items.clear();
     m_targets.clear();

@@ -145,13 +145,25 @@ void ASDisplayObjectContainer::SwapChildrenAt(int nIndex1, int nIndex2)
 }
 MS2_REPLACE_METHOD(0x1422C6E50, ASDisplayObjectContainer, SwapChildrenAt, 76, 0x9EA4565D);
 
+#ifdef MS2_GMS2
+// RemoveChild as RemoveFromParent expands it.
+static __forceinline Scaleform::GFx::Value RemoveChildHere(ASDisplayObjectContainer& container, Scaleform::GFx::Value child)
+{
+    return container.Invoke("removeChild", child);
+}
+#endif  // MS2_GMS2
+
 // @0x1422c6eb0
 void ASDisplayObjectContainer::RemoveFromParent()
 {
     Scaleform::GFx::Value parent = GetParent();
     if (parent.IsObject()) {
         ASDisplayObjectContainer container(parent, 2);
+#ifndef MS2_GMS2
         container.RemoveChild(m_value);
+#else   // MS2_GMS2
+        RemoveChildHere(container, m_value);
+#endif  // !MS2_GMS2
     }
 }
 MS2_REPLACE_METHOD(0x1422C6EB0, ASDisplayObjectContainer, RemoveFromParent, 188, 0x95ED2739);

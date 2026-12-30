@@ -25,8 +25,10 @@
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 
 // The distance slider ("m_sliderDistance") is ASSlider; this unit owns its GetChild instance. The value is a float.
+#ifndef MS2_GMS2
 MS2Ptr<ASSlider> CreateSlider(int nId, const Scaleform::GFx::Value& v);
 extern template class MS2Ptr<ASSlider>;                              // instances owned by uiupperhuddialog.cpp
+#endif  // !MS2_GMS2
 
 void FUN_140710590(COutPacket& packet);
 void ShowSystemNotice(const CStringW& strMsg, int a, int b);           // show a notice message
@@ -35,9 +37,11 @@ void ShowSystemNotice(const CStringW& strMsg, int a, int b);           // show a
 extern template class MS2Ptr<CBanTextChecker>;
 #endif
 
+#ifndef MS2_GMS2
 // The child getters are defined below (0x140fafed0 / 0x140faff90); declared first so OnApply does not instantiate.
 template <> MS2Ptr<ASSlider> AScript::FUN_140fafed0<ASSlider>(const CString& strName);
 template <> MS2Ptr<ASSlider> UISwfEntity::GetChild<ASSlider>(const CString& strName);
+#endif  // !MS2_GMS2
 
 // @0x140faf840
 UIUGCCubeNoticeDialog::UIUGCCubeNoticeDialog()
@@ -119,6 +123,7 @@ void UIUGCCubeNoticeDialog::OnApply()
 }
 MS2_REPLACE_METHOD(0x140FAFBD0, UIUGCCubeNoticeDialog, OnApply, 760, 0x571ABD56);
 
+#ifndef MS2_GMS2
 // @0x140fafed0
 template <> MS2Ptr<ASSlider> AScript::FUN_140fafed0<ASSlider>(const CString& strName)
 {
@@ -135,6 +140,7 @@ template <> MS2Ptr<ASSlider> UISwfEntity::GetChild<ASSlider>(const CString& strN
         return MS2Ptr<ASSlider>(0);
     return m_30->FUN_140fafed0<ASSlider>(strName);
 }
+#endif  // !MS2_GMS2
 
 // @0x140fb0060
 int UIUGCCubeNoticeDialog::vfunc_48()

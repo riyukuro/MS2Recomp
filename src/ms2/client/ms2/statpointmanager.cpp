@@ -121,11 +121,15 @@ int CStatPointManager::GetTotal()
 MS2_REPLACE_METHOD(0x140CAA260, CStatPointManager, GetTotal, 14, 0xA25B27BF);
 
 // @0x140caa280
+#ifndef MS2_GMS2
 void CStatPointManager::RequestAdd(int nStat, int nAmount)
+#else   // MS2_GMS2
+void CStatPointManager::RequestAdd(int nStat)
+#endif  // !MS2_GMS2
 {
     if (m_nRemaining == 0)
         return;
-    if ((unsigned)(GetStatPoints((Unk_StatKey)nStat) + nAmount) > (unsigned)GetClientConstants()->StatPointLimit[nStat])
+    if ((unsigned)(GetStatPoints((Unk_StatKey)nStat) + nAmount /*GMS2 1*/) > (unsigned)GetClientConstants()->StatPointLimit[nStat])
     {
         ShowSystemNotice(GetStringCommonByKey(L"s_char_info_limit_stat_point"), 1, 1);
     }
@@ -134,7 +138,9 @@ void CStatPointManager::RequestAdd(int nStat, int nAmount)
         COutPacket packet(static_cast<int>(SendOp::AttributePoint), 0);
         packet.WriteUInt8(2);
         packet.WriteUInt8((unsigned char)nStat);
+#ifndef MS2_GMS2
         packet.WriteInt32(nAmount);
+#endif  // !MS2_GMS2
         FUN_140710590(packet);
     }
 }

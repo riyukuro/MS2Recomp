@@ -930,14 +930,14 @@ int UIMailListDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value
         ASData data;
         if (data.SetArgsIfAny(pArgs, nArgs) != 0)
         {
-            CStringW strIds = FUN_14016a730(data.FUN_1422b8d30(), 0);
+            CStringW strIds = FUN_14016a730(data.FUN_1422b8d30(), 0); /*GMS2 {*/
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, GetStringCommon(0x22d), 0, CStringW(L""));
             if (spBox.get() != 0)
             {
                 spBox->AddStringArg(CStringW(strIds));
                 spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIMailListDialog::SendMailMode18));
                 FUN_140d73c60(spBox);
-            }
+            } /*GMS2 }*/
         }
     }
     else if (_stricmp("onDeleteList", szMethod) == 0)
@@ -975,14 +975,14 @@ int UIMailListDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Value
         ASData data;
         if (data.SetArgsIfAny(pArgs, nArgs) != 0)
         {
-            CStringW strIds = FUN_14016a730(data.FUN_1422b8d30(), 0);
+            CStringW strIds = FUN_14016a730(data.FUN_1422b8d30(), 0); /*GMS2 {*/
             MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, GetStringCommon(0x22f), 0, CStringW(L""));
             if (spBox.get() != 0)
             {
                 spBox->AddStringArg(CStringW(strIds));
                 spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIMailListDialog::SendMailMode19));
                 FUN_140d73c60(spBox);
-            }
+            } /*GMS2 }*/
         }
     }
     else if (_stricmp("onClickMailCheckbox", szMethod) == 0)
@@ -1037,8 +1037,14 @@ void UIMailListDialog::FUN_1419e6410(__int64 nMailId)
     if (nMailId == 0)
     {
         FUN_140d73bc0(0x23d, 0, 0, CStringW(L""));
+#ifndef MS2_GMS2
         return;
     }
+#else   // MS2_GMS2
+    }
+    else
+    {
+#endif  // !MS2_GMS2
     CUserMail::MailPtr spMail = g_143ab2ee0.FindMailById(nMailId);
     if (spMail == 0)
         return;
@@ -1062,13 +1068,17 @@ void UIMailListDialog::FUN_1419e6410(__int64 nMailId)
         if (spMail->HasAttachment() != 0)
             nStrId = 0x237;
     }
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, GetStringCommon(nStrId), 0, CStringW(L""));
     if (spBox.get() != 0)
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, GetStringCommon(nStrId), 0, CStringW(L"")))
+#endif  // !MS2_GMS2
     {
         spBox->AddStringArg(FUN_141b71910(nMailId));
         spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIMailListDialog::SendMailMode13));
         FUN_140d73c60(spBox);
-    }
+    } /*GMS2 }*/
 }
 MS2_REPLACE_METHOD(0x1419E6410, UIMailListDialog, FUN_1419e6410, 902, 0xCFF9DD01); // FUN_1419e6410
 
@@ -1304,6 +1314,11 @@ bool UIMailListDialog::OnBuyAd(unsigned __int64 nMailId)
         CUIService::GetInstance()->FUN_141add1f0();
         return false;
     }
+
+#ifdef MS2_GMS2
+    else
+    {
+#endif  // MS2_GMS2
     int nCurrency = 3;
     ATL::CAtlArray<MS2Ptr<ASBillData> >& bills = spParam->m_bills;
     for (size_t i = 0; i < 5; i++)
@@ -1328,6 +1343,10 @@ bool UIMailListDialog::OnBuyAd(unsigned __int64 nMailId)
     pBillDialog->SetParam(spBase);
     CUIService::GetInstance()->OpenDialog((eUIClassID)0x4f17);
     return true;
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1419E8080, UIMailListDialog, OnBuyAd, 1421, 0x80A67988); // OnBuyAd
 

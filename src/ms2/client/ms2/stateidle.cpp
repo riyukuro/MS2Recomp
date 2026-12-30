@@ -1032,8 +1032,12 @@ void StateJumpNpc::vfunc_4(StateData* pData)
     if (m_pNpc == 0)
         return;
     CString strAnim = m_pNpc->FUN_141093530();
+#ifndef MS2_GMS2
     efd::utf8string kName((const char*)strAnim);
     m_pNpc->PlayAnimation(kName, 1.0f, false, false);
+#else   // MS2_GMS2
+    m_pNpc->PlayAnimation(efd::utf8string((const char*)strAnim), 1.0f, false, false);
+#endif  // !MS2_GMS2
 }
 
 // ---- StatePuppetNpc ----

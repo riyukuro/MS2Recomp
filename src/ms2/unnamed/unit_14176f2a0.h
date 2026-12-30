@@ -11,6 +11,10 @@ class CMeshUpdateGate
 public:
     CMeshUpdateGate();                                          // 0x14176f2a0
     void ReleaseProcess();                                       // release the update process
+
+#ifdef MS2_GMS2
+    ~CMeshUpdateGate();                                          // the same code as ReleaseProcess
+#endif  // MS2_GMS2
     bool FUN_14176f410(egf::Entity* pEntity, float fInterval);  // toggle the entity's scene graph on a due tick
     bool FUN_14176f500(egf::Entity* pEntity, float fInterval, float fDuration);
     void FUN_14176f680(egf::Entity* pEntity);                   // end an active pass

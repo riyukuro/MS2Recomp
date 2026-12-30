@@ -76,7 +76,11 @@ void MS2VelocityMaterialSwapProcessor::PreRenderProcessList(const NiVisibleArray
             int nActive = 0;
             Unk_MaterialEntry* pkEntry = ((struct Unk_MaterialEntry*)NiMaterial::DynamicCast(&MS2StandardMaterial::ms_RTTI, ((class NiMaterial*)((class NiRenderObject*)(class NiRenderObject*)(pkObject))->GetActiveMaterial())));
             if (pkEntry != 0)
+#ifndef MS2_GMS2
                 nActive = pkEntry->IsActive();
+#else   // MS2_GMS2
+                nActive = reinterpret_cast<const MS2StandardMaterial*>(pkEntry)->IsCharacterMaterial();
+#endif  // !MS2_GMS2
             if (m_nMode == 1 && nActive == 0)
             {
                 FUN_1415156b0(this, pkObject);

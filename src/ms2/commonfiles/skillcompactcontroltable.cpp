@@ -62,6 +62,15 @@ bool IsElementAvailable(struct Unk_XmlElement*);   // C3: was IsElementAvailable
 enum Unk_JobGroupID { Unk_JobGroupID_None = 0 }; template <class E> int XmlValue(TiXmlElement*, const char*, E&);
 int XmlGetAttr(class TiXmlElement*, char const*, __int64&);   // C3: was FUN_1408732e0
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FUN_140873220
+
+#ifdef MS2_GMS2
+// The job a row is for; the default when the attribute cannot be read.
+inline Unk_JobGroupID GetJobAttr(TiXmlElement* pElem, const char* pszName, Unk_JobGroupID nDefault)
+{
+    Unk_JobGroupID nValue = nDefault;
+    return XmlValue(pElem, pszName, nValue) == 0 ? nValue : nDefault;
+}
+#endif  // MS2_GMS2
 unsigned char FUN_1401d1320(CCacheData*);                                 // the file changed since it was loaded
 
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's flag (symbols.tsv); a local copy stays false -> "is not initialized" box
@@ -115,8 +124,12 @@ int CSkillCompactControlTable::Load()
     {
         Unk_CcSkillListPtr spList;
         spList = Unk_SocketNew(0);
+#ifndef MS2_GMS2
         Unk_CcJob nCode = Unk_CcJob_None;
         XmlValue(pJob, "code", *(Unk_JobGroupID*)&nCode);
+#else   // MS2_GMS2
+        Unk_CcJob nCode = (Unk_CcJob)GetJobAttr(pJob, "code", Unk_JobGroupID_None);
+#endif  // !MS2_GMS2
         __int64 nBaseSP = 50;
         XmlGetAttr((class TiXmlElement*)(pJob), "baseSP", nBaseSP);
         for (TiXmlElement* pSkill = ((class TiXmlElement*)((class Unk_XmlNode*)(pJob))->FirstChild("skill")); pSkill != 0; pSkill = ((class TiXmlElement*)((class Unk_XmlNode*)(pSkill))->NextSibling("skill")))

@@ -10,8 +10,8 @@
 #include "hook/ms2hook.h"
 
 // ---- out-of-unit types and globals ----
-class CClientPlatformNexonKorea : public IClientPlatform { public: CClientPlatformNexonKorea(); virtual ~CClientPlatformNexonKorea(); char m_pad_08[0x30]; };     // ctor 0x140c77ab0
-class CClientPlatformTencent : public IClientPlatform { public: CClientPlatformTencent(); virtual ~CClientPlatformTencent(); char m_pad_08[0x30]; };           // ctor 0x140c7cd70
+class CClientPlatformNexonKorea : public IClientPlatform { public: CClientPlatformNexonKorea(); virtual ~CClientPlatformNexonKorea(); char m_pad_08[0x30 /*GMS2 0x10*/]; };     // ctor 0x140c77ab0
+class CClientPlatformTencent : public IClientPlatform { public: CClientPlatformTencent(); virtual ~CClientPlatformTencent(); char m_pad_08[0x30 /*GMS2 0x28*/]; };           // ctor 0x140c7cd70
 extern int DAT_143ab0248;                       // client country (0 Nexon Korea, 3 Tencent)
 extern IClientPlatform* DAT_143ac2fd8;          // the live platform (read by FUN_140d86260)
 int IsNexonPlatform();                            // the Nexon platform enabled predicate
@@ -26,6 +26,16 @@ void DestroyTencentPlatform();
 #ifdef MS2_GMS2
 #include "ms2/client/ms2/ms2clientplatformnexonamerica_gms2.h"
 #include "ms2/client/ms2/ms2clientplatformnexonjapan_gms2.h"
+
+inline IClientPlatform* CreateNexonJapanPlatform()
+{
+    IClientPlatform* pPlatform;
+    if (TSingleton<CClientPlatformNexonJapan>::s_instance != 0)
+        pPlatform = TSingleton<CClientPlatformNexonJapan>::GetInstance();
+    else
+        pPlatform = new CClientPlatformNexonJapan;
+    return pPlatform;
+}
 #endif  // MS2_GMS2
 // @0x140d86270
 bool CreateClientPlatform()
@@ -38,13 +48,12 @@ bool CreateClientPlatform()
 
 #ifdef MS2_GMS2
     case 1:
-        DAT_143ac2fd8 = TSingleton<CClientPlatformNexonJapan>::s_instance;
-        if (DAT_143ac2fd8 == 0)
-            DAT_143ac2fd8 = new CClientPlatformNexonJapan;
+        DAT_143ac2fd8 = CreateNexonJapanPlatform();
         break;
     case 2:                                     // without a launcher (the argument --nxapp) the client does not start
-        DAT_143ac2fd8 = TSingleton<CClientPlatformNexonAmerica>::s_instance;
-        if (DAT_143ac2fd8 == 0)
+        if (TSingleton<CClientPlatformNexonAmerica>::s_instance != 0)
+            DAT_143ac2fd8 = TSingleton<CClientPlatformNexonAmerica>::GetInstance();
+        else
             DAT_143ac2fd8 = new CClientPlatformNexonAmerica;
         bResult = TSingleton<CClientPlatformNexonAmerica>::GetInstance()->m_nPlatform != NXA_PLATFORM_NONE;
         break;

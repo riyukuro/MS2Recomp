@@ -18,7 +18,7 @@ int AddSkillPauseRow(Unk_SkillPauseRow& kRow);
 // @gms 0x140466a70 ??0SkillLevelData@@QEAA@XZ
 SkillLevelData::SkillLevelData()
     : m_nSkillId(0), m_nLevel(0), m_nc18(1), m_nc1c(0), m_nc20(0), m_nc24(0), m_nc28(0), m_nRecoverySpValue(0), m_fRecoverySpRate(0),
-      m_nc40(0)
+      m_nc40(0), m_nc48(0), m_nc50(0), m_nc58(0), m_nc60(0)
 {
 }
 
@@ -164,10 +164,23 @@ int SkillLevelData::HasTargetItem()
 {
     if (m_targetItem.m_mapItem.GetCount() > 0)
     {
-        if (IsPetItemId(m_targetItem.m_mapItem.GetKeyAt(m_targetItem.m_mapItem.GetHeadPosition())))
+        int nItemId = m_targetItem.m_mapItem.GetKeyAt(m_targetItem.m_mapItem.GetHeadPosition());
+        if (IsPetItemId(nItemId))
             return 1;
     }
     return 0;
+}
+
+static inline CString GetAttackEffect(SkillAttackData* pAttack, int nKind)
+{
+    switch (nKind)
+    {
+    case 1:
+        return pAttack->m_damage.m_strEffectHit;
+    case 2:
+        return pAttack->m_arrow.m_strEffect;
+    }
+    return "";
 }
 
 // @gms 0x140467330 ?GetMotionEffect@SkillLevelData@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HHH@Z
@@ -187,13 +200,7 @@ CString SkillLevelData::GetMotionEffect(int nKind, int nMotion, int nAttack)
         }
         if (SkillAttackData* pAttack = pMotion->GetAttack(nAttack))
         {
-            switch (nKind)
-            {
-            case 1:
-                return pAttack->m_damage.m_strEffectHit;
-            case 2:
-                return pAttack->m_arrow.m_strEffect;
-            }
+            return GetAttackEffect(pAttack, nKind);
         }
     }
     return "";
@@ -218,21 +225,29 @@ int SkillLevelData::Load(TiXmlElement* pElem)
         Unk_AdditionalLog<unsigned>(GetLogString(), 1, 0x13, L"\uc2a4\ud0ac \ub808\ubca8\uc774 \uc798\ubabb\ub418\uc5c8\uc2b5\ub2c8\ub2e4.[Skill Level Data - [{0}]]", m_nSkillId);
         return 0;
     }
-    if (!m_beginCondition.Load(pElem))
+    const bool bBeginCondition = m_beginCondition.Load(pElem);
+    if (!bBeginCondition)
         return 0;
-    if (!m_changeSkill.Load(pElem))
+    const bool bChangeSkill = m_changeSkill.Load(pElem);
+    if (!bChangeSkill)
         return 0;
-    if (!m_magicControl.Load(pElem))
+    const bool bMagicControl = m_magicControl.Load(pElem);
+    if (!bMagicControl)
         return 0;
-    if (!m_autoTargeting.Load(pElem))
+    const bool bAutoTargeting = m_autoTargeting.Load(pElem);
+    if (!bAutoTargeting)
         return 0;
-    if (!m_push.LoadPush(pElem))
+    const bool bPush = m_push.LoadPush(pElem);
+    if (!bPush)
         return 0;
-    if (!m_consume.Load(pElem))
+    const bool bConsume = m_consume.Load(pElem);
+    if (!bConsume)
         return 0;
-    if (!m_targetItem.Load(pElem))
+    const bool bTargetItem = m_targetItem.Load(pElem);
+    if (!bTargetItem)
         return 0;
-    if (!m_upgrade.Load(pElem))
+    const bool bUpgrade = m_upgrade.Load(pElem);
+    if (!bUpgrade)
         return 0;
     TiXmlElement* pDetect = SkillXmlChild(pElem, "detectProperty");
     if (pDetect != 0 && !m_detect.Load(pDetect))
@@ -240,11 +255,14 @@ int SkillLevelData::Load(TiXmlElement* pElem)
     TiXmlElement* pSensor = SkillXmlChild(pElem, "sensorProperty");
     if (pSensor != 0 && !m_sensor.Load(pSensor))
         return 0;
-    if (!m_splashManualActive.Load(pElem))
+    const bool bSplash = m_splashManualActive.Load(pElem);
+    if (!bSplash)
         return 0;
-    if (!m_glide.LoadGlideProperty(pElem))
+    const bool bGlide = m_glide.LoadGlideProperty(pElem);
+    if (!bGlide)
         return 0;
-    if (!m_combo.Load(pElem))
+    const bool bCombo = m_combo.Load(pElem);
+    if (!bCombo)
         return 0;
     TiXmlElement* pRecovery = SkillXmlChild(pElem, "recoveryProperty");
     if (pRecovery != 0)

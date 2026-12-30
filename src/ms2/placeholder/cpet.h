@@ -30,6 +30,10 @@ public:
     virtual void vfunc_126(int a, int b) override;          // 0x140b0f970
     virtual int vfunc_127() override;                       // 0x140b11460
     virtual int vfunc_128() override;                      // 0x140b10140
+
+#ifdef MS2_GMS2
+    virtual int gms_vfunc_136() override;
+#endif  // MS2_GMS2
     virtual MS2Ptr<UITamingBar::Entity> vfunc_129();        // 0x140b11050 the taming bar entity (created on demand)
 
     int FUN_140b10150();                                    // the pet is unusable by its owner (hidden / forbidden)

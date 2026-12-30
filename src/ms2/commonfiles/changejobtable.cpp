@@ -62,6 +62,21 @@ ChangeJobData::~ChangeJobData()
 {
 }
 
+#ifdef MS2_GMS2
+// Reads an attribute and tells whether it is there; the loader does not ask.
+template <class T> static inline bool ReadAttribute(TiXmlElement* pElement, const char* pszName, T& value)
+{
+    const int nResult = XmlGetAttr(pElement, pszName, value);
+    return nResult == 0;
+}
+
+// The text of a string table entry goes straight to the member.
+static inline void SetText(CStringW& strText, int nKind, int nId)
+{
+    strText = TSingleton<CStringTable>::GetInstance()->FUN_141811980(nKind, nId);
+}
+#endif  // MS2_GMS2
+
 // @0x1401d6550
 void CChangeJobTable::Load()
 {
@@ -77,31 +92,47 @@ void CChangeJobTable::Load()
     for (TiXmlElement* pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pRoot))->FirstChild("subjob")); pNode != 0; pNode = ((class TiXmlElement*)((class Unk_XmlNode*)(pNode))->NextSibling("subjob")))
     {
         CStringW strFeature;
-        XmlGetAttr((class TiXmlElement*)(pNode), "feature", strFeature);
+        XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "feature", strFeature);
         if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(strFeature))
             continue;
         DataPtr spData(Unk_SocketNew(0));
         int nValue = 0;
-        XmlGetAttr((class TiXmlElement*)(pNode), "subJobCode", reinterpret_cast<int&>(nValue));
+        XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "subJobCode", reinterpret_cast<int&>(nValue));
         spData->m_nSubJobCode = static_cast<Unk_SubJobCode>(nValue);
-        XmlGetAttr((class TiXmlElement*)(pNode), "changeSubJobCode", reinterpret_cast<int&>(nValue));
+        XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "changeSubJobCode", reinterpret_cast<int&>(nValue));
         spData->m_nChangeSubJobCode = nValue;
-        XmlGetAttr((class TiXmlElement*)(pNode), "startquestid", reinterpret_cast<int&>(nValue));
+        XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "startquestid", reinterpret_cast<int&>(nValue));
         spData->m_nStartQuestId = nValue;
-        XmlGetAttr((class TiXmlElement*)(pNode), "endquestid", reinterpret_cast<int&>(nValue));
+        XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "endquestid", reinterpret_cast<int&>(nValue));
         spData->m_nEndQuestId = nValue;
+#ifndef MS2_GMS2
         spData->m_strJobName = TSingleton<CStringTable>::GetInstance()->FUN_141811980(6, spData->m_nChangeSubJobCode);
+#else   // MS2_GMS2
+        SetText(spData->m_strJobName, 6, spData->m_nChangeSubJobCode);
+#endif  // !MS2_GMS2
         XmlQuery((class TiXmlElement*)(pNode), "movie", spData->m_strMovie);
         int nStringId = 0;
-        XmlGetAttr((class TiXmlElement*)(pNode), "desc", reinterpret_cast<int&>(nStringId));
+        XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "desc", reinterpret_cast<int&>(nStringId));
+#ifndef MS2_GMS2
         spData->m_strDesc = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x4f, nStringId);
-        XmlGetAttr((class TiXmlElement*)(pNode), "skilldesc1", reinterpret_cast<int&>(nStringId));
+#else   // MS2_GMS2
+        SetText(spData->m_strDesc, 0x4f, nStringId);
+#endif  // !MS2_GMS2
+        XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "skilldesc1", reinterpret_cast<int&>(nStringId));
+#ifndef MS2_GMS2
         spData->m_strSkillDesc1 = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x4f, nStringId);
-        XmlGetAttr((class TiXmlElement*)(pNode), "skilldesc2", reinterpret_cast<int&>(nStringId));
+#else   // MS2_GMS2
+        SetText(spData->m_strSkillDesc1, 0x4f, nStringId);
+#endif  // !MS2_GMS2
+        XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "skilldesc2", reinterpret_cast<int&>(nStringId));
+#ifndef MS2_GMS2
         spData->m_strSkillDesc2 = TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x4f, nStringId);
+#else   // MS2_GMS2
+        SetText(spData->m_strSkillDesc2, 0x4f, nStringId);
+#endif  // !MS2_GMS2
         ATL::CAtlArray<CString> tokens1;
         CString strSkills1;
-        XmlGetAttr((class TiXmlElement*)(pNode), "skillID1", strSkills1);
+        XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "skillID1", strSkills1);
         Unk_SplitA(const_cast<CStringA&>(strSkills1), (ATL::CAtlArray<CStringA>*)&(tokens1), ",");
         for (size_t i = 0; i < tokens1.GetCount(); i++)
         {
@@ -109,7 +140,7 @@ void CChangeJobTable::Load()
         }
         ATL::CAtlArray<CString> tokens2;
         CString strSkills2;
-        XmlGetAttr((class TiXmlElement*)(pNode), "skillID2", strSkills2);
+        XmlGetAttr /*GMS2 ReadAttribute*/((class TiXmlElement*)(pNode), "skillID2", strSkills2);
         Unk_SplitA(const_cast<CStringA&>(strSkills2), (ATL::CAtlArray<CStringA>*)&(tokens2), ",");
         for (size_t i = 0; i < tokens2.GetCount(); i++)
         {

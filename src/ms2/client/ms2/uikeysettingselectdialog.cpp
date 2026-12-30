@@ -158,12 +158,11 @@ void UIKeySettingSelectDialog::FUN_140c58690(const Scaleform::GFx::FunctionHandl
     {
         // both boxes close the window from their callback
         m_nAskGamepad = 0;
-        MS2InputService* pInput = TSingleton<MS2InputService>::s_instance;
-        reinterpret_cast<MS2NiInputSystemAccess*>(pInput->GetInputSystem())->SetGamePadPollEnabled(true);
-        pInput->DetectGamePad();
-        if (pInput->GetGamePad() != 0)
+        reinterpret_cast<MS2NiInputSystemAccess*>(TSingleton<MS2InputService>::s_instance->GetInputSystem())->SetGamePadPollEnabled(true);
+        TSingleton<MS2InputService>::s_instance->DetectGamePad();
+        if (TSingleton<MS2InputService>::s_instance->GetGamePad() != 0)
         {
-            CStringW strPad = pInput->GetPadKindDisplayName();
+            CStringW strPad = TSingleton<MS2InputService>::s_instance->GetPadKindDisplayName();
             ShowMessageBoxWithCallback(FUN_14028dfa0(CStringW(L"s_gameoption_input_gamepad_use_select"), strPad), 1,
                 Delegate<bool(int, const CMsgBoxData&)>(this, &UIKeySettingSelectDialog::OnAskUseGamepad));
         }

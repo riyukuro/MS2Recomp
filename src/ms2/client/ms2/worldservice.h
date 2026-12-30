@@ -228,7 +228,19 @@ struct Unk_WsVa00 : std::pair<CStringA, CStringW> {};
 struct Unk_WsVa18 : std::pair<CStringA, TPtrValue<CGameRankingData> > {};
 struct Unk_WsVab0 { __int64 m_expireTick; };
 struct Unk_WsVac0 { void* p; };
+#ifndef MS2_GMS2
 struct Unk_WsVad0 { void* p0; void* p1; };
+#else   // MS2_GMS2
+class UIDebugTooltip;
+typedef MS2Ptr<UIDebugTooltip> Unk_WsVad0;
+// The std members of the class have their real key and value types in this build: how the compiler expands their clean-up in
+// the destructor depends on them.
+class IWorldServiceCallback;
+class CEntityShower;
+class CEntityHider;
+class CReactor;
+namespace WsReal { class VisibleObjectRecord; class Ent738; }   // worldservice_real.h
+#endif  // !MS2_GMS2
 // Target of the MS2Ptr members (some CPtred subclass; TYPE? per member).
 class Unk_WsPtred : public CPtred {};
 class CPortal;                                           // m_350 value (FindPortalByDestMap)
@@ -458,11 +470,11 @@ public:
     bool FUN_141bcb150(); // 0x141bcb150
     bool FUN_141bcb1a0(); // 0x141bcb1a0
     bool FUN_141bcb210(); // 0x141bcb210
-#ifndef MS2_GMS2
     bool FUN_141bc8420(class Unk_WsB_Actor* actor, float dt, int* lifted, Vector3* velocity); // 0x141bc8420
-#else   // MS2_GMS2
+
+#ifdef MS2_GMS2
     Vector3 FUN_141bc8420(class Unk_WsB_Actor* actor, float dt, int* lifted);   // 0x141bc8420
-#endif  // !MS2_GMS2
+#endif  // MS2_GMS2
     void FUN_141bc7100(class Unk_WsB_SceneObj* root); // 0x141bc7100
     void ApplyDecalTextures(egf::Entity* entity, NiNode* root); // 0x141bc7490
     // ---- helper C (0x141bcb300-0x141bd2fff) ----
@@ -631,21 +643,38 @@ public:
     efd::Category m_category;                           // +0x030 own globally unique category (OnInit)
     efd::Category m_038;                                // +0x038
     int m_040;                                          // +0x040
+#ifndef MS2_GMS2
     std::set<void*> m_048;                              // +0x048 ctor 0x141bf32d0 / dtor 0x141bf5ed0 TYPE?
+#else   // MS2_GMS2
+    std::set<IWorldServiceCallback*> m_048;             // +0x048
+#endif  // !MS2_GMS2
     ATL::CAtlList<efd::SmartPointer<egfPhysX::EntityActorData> > m_058;   // +0x058 0x141bef200 / 0x141bf4960 (C3: was CAtlList<Unk_WsV058>)
     std::list<Unk_WsElem> m_088;                        // +0x088 0x141bf2fa0 / 0x141bf5c60 TYPE?
     std::list<Unk_WsElem> m_098;                        // +0x098 same type as m_088
     Vector3 m_0a8;                              // +0x0a8 copy of DAT_143b01a60 (a point constant)
     float m_0b4;                                        // +0x0b4 3000.0f
+#ifndef MS2_GMS2
     ATL::CRBMap<unsigned __int64, Unk_WsV0b8> m_0b8;      // +0x0b8 0x141beff50 / 0x141bf4d50
     ATL::CRBMap<unsigned, Unk_WsV0e8> m_0e8;              // +0x0e8 0x141befd10 / 0x141bf4bd0
     ATL::CRBMap<unsigned, Unk_WsV118> m_118;              // +0x118 0x141befd40 / 0x141bf4bf0
     ATL::CRBMap<unsigned, Unk_WsV148> m_148;              // +0x148 0x141befce0 / 0x141bf4bb0
+#else   // MS2_GMS2
+    ATL::CRBMap<unsigned __int64, efd::SmartPointer<GameObject> > m_0b8;   // +0x0b8
+    ATL::CRBMap<unsigned, efd::SmartPointer<GameObject> > m_0e8;   // +0x0e8
+    ATL::CRBMap<unsigned, efd::SmartPointer<GameObject> > m_118;   // +0x118
+    ATL::CRBMap<unsigned, efd::SmartPointer<GameObject> > m_148;   // +0x148
+#endif  // !MS2_GMS2
     ATL::CAtlList<efd::SmartPointer<GameObject> > m_178;   // +0x178 0x140963ae0 / 0x1409647c0 (shared; the dtor releases the objects)
     ATL::CRBMap<unsigned, Unk_WsV1a8> m_1a8;           // +0x1a8 0x141befcb0 / 0x141bf4b90
+#ifndef MS2_GMS2
     std::map<unsigned __int64, Unk_WsV1d8> m_1d8;      // +0x1d8 0x141bf30e0 / 0x141bf5d50
     std::map<int, std::set<unsigned __int64> > m_1e8;   // +0x1e8 0x141bf2ff0 / 0x141bf5cb0
     std::map<int, Unk_WsV1f8> m_1f8;                   // +0x1f8 0x141bf2fc0 / 0x141bf5c90
+#else   // MS2_GMS2
+    std::map<egf::EntityID, WsReal::VisibleObjectRecord> m_1d8;   // +0x1d8
+    std::map<int, std::set<egf::EntityID> > m_1e8;      // +0x1e8
+    std::map<int, std::pair<egf::EntityID, unsigned> > m_1f8;   // +0x1f8
+#endif  // !MS2_GMS2
     ATL::CAtlMap<unsigned, Unk_WsV208> m_208;            // +0x208 0x141bef530 / 0x141bf4a10
     CString m_250;                                      // +0x250
     CString m_258;                                      // +0x258
@@ -671,7 +700,11 @@ public:
     int m_2d0;                                          // +0x2d0
     efd::SmartPointer<efd::ISystemService> m_2d8;       // +0x2d8 dtor 0x140dc13f0 TYPE?
     bool m_2e0;                                         // +0x2e0
+#ifndef MS2_GMS2
     std::map<unsigned __int64, Unk_WsV2e8> m_2e8;         // +0x2e8 0x141bf30b0 / 0x141bf5d30
+#else   // MS2_GMS2
+    std::map<egf::EntityID, efd::SmartPointer<egf::Entity> > m_2e8;   // +0x2e8
+#endif  // !MS2_GMS2
     ATL::CAtlMap<unsigned __int64, Unk_WsV2f8> m_2f8;    // +0x2f8 0x141befad0 / 0x141bf4b30
 #ifndef MS2_GMS2
     Unk_WsNiPtr<CWireframeManager> m_340;               // +0x340 0x141bf1020 / 0x141bf54e0 (OnInit: new CWireframeManager)
@@ -696,16 +729,29 @@ public:
 #else   // MS2_GMS2
     static ATL::CAtlMap<unsigned __int64, Unk_WsV5a0> m_5a0;   // not a member in GMS2
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     ATL::CRBMap<CString, Unk_WsV5e8> m_5e8;               // +0x5e8 0x141befe30 / 0x141bf4c90
     ATL::CRBMap<CString, Unk_WsV5e8> m_618;               // +0x618 same type as m_5e8
+#else   // MS2_GMS2
+    ATL::CRBMap<CString, efd::SmartPointer<egf::Entity> > m_5e8;   // +0x5e8
+    ATL::CRBMap<CString, efd::SmartPointer<egf::Entity> > m_618;   // +0x618
+#endif  // !MS2_GMS2
     ATL::CRBMap<unsigned __int64, Unk_WsPod8> m_648;    // +0x648 0x140cb6ab0 / 0x140cb6cd0 (shared)
     ATL::CRBMap<CString, Unk_WsV678> m_678;              // +0x678 0x141befe90 / 0x141bf4cd0
     ATL::CRBMap<unsigned __int64, Unk_WsV6a8> m_6a8;     // +0x6a8 0x141befef0 / 0x141bf4d10
     ATL::CRBMap<unsigned __int64, Unk_WsV6d8> m_6d8;    // +0x6d8 0x141befda0 / 0x141bf4c30
     ATL::CRBMap<unsigned, Unk_WsV708> m_708;             // +0x708 0x141befd70 / 0x141bf4c10
+#ifndef MS2_GMS2
     ATL::CAtlMap<unsigned, Unk_WsV738> m_738;             // +0x738 0x141bef350 / 0x141bf49b0
+#else   // MS2_GMS2
+    ATL::CAtlMap<unsigned, efd::SmartPointer<WsReal::Ent738> > m_738;   // +0x738
+#endif  // !MS2_GMS2
     ATL::CAtlMap<unsigned, Unk_WsV780> m_780;            // +0x780 0x141bef800 / 0x141bf4aa0
+#ifndef MS2_GMS2
     ATL::CRBMap<CString, Unk_WsV7c8> m_7c8;               // +0x7c8 0x141befe00 / 0x141bf4c70
+#else   // MS2_GMS2
+    ATL::CRBMap<CString, efd::SmartPointer<CReactor> > m_7c8;   // +0x7c8
+#endif  // !MS2_GMS2
     __int64 m_7f8;                                      // +0x7f8 never touched by the CU (padding or unused)
     int m_800;                                          // +0x800
     int m_804;                                          // +0x804
@@ -736,7 +782,11 @@ public:
     bool m_8f0;                                         // +0x8f0 = true
     int m_8f4;                                          // +0x8f4
     int m_8f8;                                          // +0x8f8
+#ifndef MS2_GMS2
     std::map<unsigned __int64, int> m_900;              // +0x900 0x1413e86d0 / 0x1413e91c0 (shared); value = flag word (insert(make_pair(id, 0)))
+#else   // MS2_GMS2
+    std::map<egf::EntityID, int> m_900;                 // +0x900
+#endif  // !MS2_GMS2
     int m_910;                                          // +0x910
     bool m_914;                                         // +0x914
     bool m_915;                                         // +0x915
@@ -747,8 +797,13 @@ public:
     ATL::CAtlMap<unsigned, Unk_WsV930> m_930;            // +0x930 0x141bef620 / 0x141bf4a40
     int m_978;                                          // +0x978
     int m_97c;                                          // +0x97c
+#ifndef MS2_GMS2
     std::map<unsigned __int64, Unk_WsV980> m_980;       // +0x980 0x141bf3080 / 0x141bf5d10
     std::map<unsigned __int64, Unk_WsV990> m_990;       // +0x990 0x141bf3050 / 0x141bf5cf0
+#else   // MS2_GMS2
+    std::map<egf::EntityID, efd::SmartPointer<CEntityShower> > m_980;   // +0x980
+    std::map<egf::EntityID, efd::SmartPointer<CEntityHider> > m_990;   // +0x990
+#endif  // !MS2_GMS2
     std::vector<Unk_WsV9a0> m_9a0;                     // +0x9a0 0x141bf3390 / 0x141bf5f80
     int m_9b8;                                          // +0x9b8
     int m_9bc;                                          // +0x9bc
@@ -768,13 +823,15 @@ public:
     Unk_WsOptional<float> m_a90;                        // +0xa90 ctor 0x141bf0e70, reset 0x141c2ed00, set 0x141bf68b0
     bool m_a98;                                         // +0xa98
     MS2Ptr<Unk_WsPtredaa0> m_aa0;                           // +0xaa0 0x141bf1650(0) / 0x141bf55d0 TYPE?
-    std::map<unsigned __int64, Unk_WsVab0> m_ab0;       // +0xab0 0x141bf3110 / 0x141bf5d70
 #ifndef MS2_GMS2
+    std::map<unsigned __int64, Unk_WsVab0> m_ab0;       // +0xab0 0x141bf3110 / 0x141bf5d70
     std::map<unsigned, Unk_WsVac0> m_ac0;                 // +0xac0 0x141bf3020 / 0x141bf5cd0
-#else   // MS2_GMS2
-    static std::map<unsigned, Unk_WsVac0> m_ac0;   // not a member in GMS2
-#endif  // !MS2_GMS2
     std::map<unsigned __int64, Unk_WsVad0> m_ad0;        // +0xad0 0x141bf3140 / 0x141bf5d90
+#else   // MS2_GMS2
+    std::map<egf::EntityID, __int64> m_ab0;             // +0xab0
+    static std::map<unsigned, Unk_WsVac0> m_ac0;   // not a member in GMS2
+    std::map<unsigned __int64, MS2Ptr<UIDebugTooltip> > m_ad0;   // +0xad0
+#endif  // !MS2_GMS2
     int m_ae0;                                          // +0xae0
     int m_ae4;                                          // +0xae4
     int m_ae8;                                          // +0xae8
@@ -817,8 +874,9 @@ inline bool WorldService::FUN_141bc7b20(const unsigned __int64& key)
 {
     // exe: m_1d8.find(key) != m_1d8.end() (callers: entityinstancing, 0x14147cb5a ...). merge3: it was recovered as
     // erase(iterator), which crashed in the hook (the exe passes a key pointer in rdx and tests the bool in al).
-    std::map<unsigned __int64, Unk_WsV1d8>::iterator it = m_1d8.find(key);
-    return it != m_1d8.end();
+    std::map<unsigned __int64, Unk_WsV1d8>& objects = reinterpret_cast<std::map<unsigned __int64, Unk_WsV1d8>&>(m_1d8);
+    std::map<unsigned __int64, Unk_WsV1d8>::iterator it = objects.find(key);
+    return it != objects.end();
 }
 #endif
 #ifndef MS2_GMS2_SKIP_WorldService__FUN_141bdb5a0

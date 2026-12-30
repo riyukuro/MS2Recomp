@@ -81,7 +81,7 @@ public:
     CString m_strName;                                      // +0x18 the effect name
     int m_nEffect;                                          // +0x20 the applied effect handle
     int m_nGroup;                                           // +0x24
-    std::vector<__int64> m_uids;                            // +0x28 the uids of the set pieces
+    std::vector<__int64 /*GMS2 unsigned __int64*/> m_uids;                            // +0x28 the uids of the set pieces
 };
 }
 MS2_CHECK_SIZE(Equipment::SetEffectInfo, 0x40);
@@ -115,6 +115,7 @@ public:
 #else   // MS2_GMS2
     float GetAbilityTotal(SAType eType);                      // the special ability total
     float GetStatRate(int nStat);
+    __int64 GetStatValue(int nStat);
 #endif  // !MS2_GMS2
     float FUN_1411e1250(int nOption, unsigned nKey);        // an invoke effect option rate
     float FUN_1411e13e0(int nOption, unsigned nKey);        // an invoke effect option count

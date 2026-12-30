@@ -6,6 +6,7 @@ last address in the KMS image. Every part is compiled alone (the plain functions
 objects are put together into one, so every other tool still finds one object per unit.
 gms2/map/partkeep.tsv (same tool) has the small functions that callers in other parts hold inline in the image (they were in a header): their body
 stays in the parts of these callers too, `*`: in every part, the image has no copy of its own.
+A unit whose text names MS2_GMS2_PART sees the number of the part there, from 0.
 """
 import bisect, collections, functools, os, re, struct
 
@@ -25,7 +26,7 @@ class Parts(list):
 
     def stays(self, va, gms, n):
         w = self.keep.get((va, gms), ())
-        return w is None or any(part_of(self, x, True) == n for x in w)
+        return w is None or any(x and part_of(self, x, True) == n for x in w)      # 0 is no caller: the body stays in its own part only
 
 
 def keep_rows():
@@ -88,11 +89,13 @@ def blocks(L):
     return out
 
 
-def plain(L, b):
-    """(declaration that stands for the function or "", ) of a plain function, None for one that stays in every part"""
+def plain(L, b, own=False):
+    """(declaration that stands for the function or "", ) of a plain function, None for one that stays in every part. own: a row of partkeep.tsv says
+    that the body stays in its own part only, also when it is a __forceinline one"""
     t = "\n".join(L[b[1]:b[2] + 1])
     if "{" not in t: return None
     s = re.sub(r"__declspec\(\w+\)\s*|/\*.*?\*/|//[^\n]*|^#\s*endif", "", t[:t.index("{")], flags=re.S | re.M).strip()
+    if own: s = re.sub(r"^__forceinline\s+", "", s)
     if NOT_PLAIN.match(s) or "#" in s or "(" not in s: return None
     name = s[:s.index("(")].split()
     return "" if name and "::" in name[-1] or re.search(r"::\s*operator\b", s) or re.search(r"\)\s*:\s", s) else s + ";"
@@ -102,7 +105,7 @@ def cut(text, parts, n, path):
     """the text of a unit with the plain functions of part n; the lines keep their numbers"""
     L = text.split("\n")
     for b in reversed(blocks(L)):
-        d = plain(L, b)
+        d = plain(L, b, parts.keep.get((b[4], b[5])) == (0,))
         if d is None or part_of(parts, b[4], b[5]) == n or parts.stays(b[4], b[5], n): continue
         d = " ".join(x.split("//")[0].strip() for x in d.split("\n"))
         e, open_, keep = b[3], 0, []            # a guard of the global client may begin in front of the body and end inside of it, or the reverse
@@ -117,11 +120,12 @@ def cut(text, parts, n, path):
         while t > 2 and (L[t].startswith("//") or not L[t].strip()): t -= 1
         if t > 1 and re.match(r"#\s*endif", L[t]) and L[t - 1].strip() == "__declspec(noinline)" and re.match(r"#\s*if", L[t - 2]):
             L[t - 2:t + 1] = [""] * 3
-    return '#line 1 "%s"\n' % path + "\n".join(L)
+    return ("#define MS2_GMS2_PART %d\n" % n if "MS2_GMS2_PART" in text else "") + '#line 1 "%s"\n' % path + "\n".join(L)
 
 
-def join(objs, out, prefer):
-    """one object of several: sections, symbols and relocations behind each other. prefer {symbol: part}: whose copy of a function keeps its name"""
+def join(objs, out, prefer, length=None):
+    """one object of several: sections, symbols and relocations behind each other. prefer {symbol: part}: whose copy of a function keeps its name.
+    length {symbol: bytes in the image}: the linker took the copy of any one file; a copy of this length goes before a copy of the wrong one"""
     import inl                      # noqa: F401  (puts the folder of bytematch on the path)
     secs, syms, strtab = [], [], bytearray(b"\0\0\0\0")
     owner, offs = {}, {}
@@ -151,6 +155,11 @@ def join(objs, out, prefer):
             aux = [d[o + ssz * (k + 1):o + ssz * (k + 2)].ljust(20, b"\0") for k in range(na)]
             S.append((i, nm, val, sn, typ, cls, aux)); i += 1 + na
         read.append((d, nsec, hdr, st, S, nsym, text))
+    fits = {}
+    for k, (d, nsec, hdr, st, S, nsym, text) in enumerate(read) if length else ():
+        for i, nm, val, sn, typ, cls, aux in S:
+            if sn > 0 and typ == 0x20 and nm in length and struct.unpack_from("<I", d, hdr + 40 * (sn - 1) + 16)[0] - val == length[nm]: fits.setdefault(nm, []).append(k)
+    prefer = dict(prefer, **{nm: ks[0] for nm, ks in fits.items() if prefer.get(nm) not in ks})
     for order in (1, 0):            # first the parts that shall have a name, then the first one with it
         for k, (d, nsec, hdr, st, S, nsym, text) in enumerate(read):
             for i, nm, val, sn, typ, cls, aux in S:

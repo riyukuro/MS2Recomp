@@ -214,7 +214,7 @@ void CPCDataPack::Read(CInputStream& in)
 // @0x14071f8a0
 void CPCDataPack::ReadRecord(CPCData* pData)
 {
-    CByteBuffer buf;
+    CByteBuffer buf /*GMS2 buf(CByteBuffer::kInPlace)*/;
     m_bufRecord.AppendRemainingTo(buf);
     buf.SetOffset(0);
     pData->Read(buf);
@@ -226,6 +226,20 @@ void CPCDataPack::WriteRecord(CPCData* pData)
     pData->Write(m_bufRecord);
 }
 
+
+#ifdef MS2_GMS2
+static __forceinline bool IsAfterZero(const CMsTime& tm)
+{
+    CMsTime tmNull(0);
+    return tm > tmNull;
+}
+
+static __forceinline bool IsZeroTime(const CMsTime& tm)
+{
+    CMsTime tmNull(0);
+    return tm == tmNull;
+}
+#endif  // MS2_GMS2
 // @0x14071f950
 void CPCDataPack::WriteItems(const ItemArray& aEquip, const ItemArray& aExtra, const CMsTime& tmBegin, const CMsTime& tmEnd,
                                 const ItemArray& aMore)
@@ -244,12 +258,18 @@ void CPCDataPack::WriteItems(const ItemArray& aEquip, const ItemArray& aExtra, c
         m_bufItems.WriteInt32(spItem->GetRarity());
         spItem->WriteToStream(m_bufItems);
     }
+#ifndef MS2_GMS2
     bool bTimed = false;
     CMsTime tmNull(0);
     if (tmBegin > tmNull) {
         CMsTime tmNull2(0);
         bTimed = tmEnd == tmNull2 || GetServerTime() < tmEnd.Get();
     }
+#else   // MS2_GMS2
+    bool bTimed = false;
+    if (IsAfterZero(tmBegin))
+        bTimed = IsZeroTime(tmEnd) || GetServerTime() < tmEnd.Get();
+#endif  // !MS2_GMS2
     m_bufItems.WriteBool(bTimed);
     m_bufItems.WriteInt64(tmBegin.Get());
     m_bufItems.WriteInt64(tmEnd.Get());

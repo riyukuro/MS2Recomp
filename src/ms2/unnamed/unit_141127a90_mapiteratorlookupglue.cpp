@@ -487,6 +487,10 @@ char* FUN_141127d10(void* pMap, void* key)
 #endif  // !MS2_GMS2
 }
 
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned int, std::set<int>, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, std::set<int> > >, false> >::clear
+#endif  // MS2_GMS2
 // @0x141127d50
 char* FUN_141127d50(void* pMap, void* key)
 {
@@ -683,7 +687,11 @@ char* FUN_1411281d0(void* pMap, void* key)
 char* FUN_141128210(void* pMap, void* key)
 {
     // real try_emplace (0x14111de60), read through the unit's iterator view
+#ifndef MS2_GMS2
     return (FUN_1411287a0(reinterpret_cast<Unk_IterB<21>*>(const_cast<std::map<Unk_CMISKindA, int>::iterator*>(&static_cast<const std::pair<std::map<Unk_CMISKindA, int>::iterator, bool>&>(((std::map<Unk_CMISKindA, int>*)pMap)->try_emplace(*(const Unk_CMISKindA*)key)).first))) + 4);
+#else   // MS2_GMS2
+    return (char*)&(*(std::map<int, int>*)pMap)[*(const int*)key];
+#endif  // !MS2_GMS2
 }
 
 // @0x141128250

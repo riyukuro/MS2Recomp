@@ -27,7 +27,9 @@ RootRotateInterpolator::RootRotateInterpolator()
     , m_axis(0, 0, 0)
     , m_rotation(0, 0, 0)
 {
+#ifndef MS2_GMS2
     FUN_1409f7320((efd::Matrix3*)&m_matrix);
+#endif  // !MS2_GMS2
     m_bAlwaysUpdate = false;
     ((efd::Matrix3*)(struct Unk_RrMatrix3*)(&m_matrix))->MakeIdentity();
 }
@@ -38,7 +40,9 @@ RootRotateInterpolator::RootRotateInterpolator(const void* pUnused)
     , m_axis(0, 0, 0)
     , m_rotation(0, 0, 0)
 {
+#ifndef MS2_GMS2
     FUN_1409f7320((efd::Matrix3*)&m_matrix);
+#endif  // !MS2_GMS2
     m_bAlwaysUpdate = true;
     ((efd::Matrix3*)(struct Unk_RrMatrix3*)(&m_matrix))->MakeIdentity();
 }
@@ -54,10 +58,16 @@ bool RootRotateInterpolator::Update(float fTime, NiObjectNET* pkInterpTarget, Ni
         ((class NiQuatTransform*)(class NiQuatTransform*)(&m_kTransformValue))->SetRotate(*(class NiMatrix3 const*)(&m_matrix));
         ((class NiQuatTransform*)(class NiQuatTransform*)(&m_kTransformValue))->SetScale(kLocal.m_fScale);
         efd::Quaternion kAxisRot(1.0471976f, m_axis);
+#ifndef MS2_GMS2
         Unk_RrMatrix3 kRot;
         FUN_1409f7320((efd::Matrix3*)&kRot);
         kAxisRot.ToRotation(*(efd::Matrix3*)&kRot);
         NiMatrix3 kMul(*(efd::Matrix3*)&kRot * *(efd::Matrix3*)&m_matrix);
+#else   // MS2_GMS2
+        efd::Matrix3 kRot;
+        kAxisRot.ToRotation(kRot);
+        NiMatrix3 kMul(kRot * *(efd::Matrix3*)&m_matrix);
+#endif  // !MS2_GMS2
         efd::Quaternion kQuat;
         kQuat.FromRotation(*(class efd::Matrix3 const*)(&kMul));
         NiQuaternion kOut(kQuat);
@@ -74,6 +84,7 @@ void RootRotateInterpolator::SetRotation(efd::Point3* pRotation)
     if (m_rotation != *pRotation)
     {
         m_rotation = *pRotation;
+#ifndef MS2_GMS2
         Unk_RrMatrix3 kX, kY, kZ;
         FUN_1409f7320((efd::Matrix3*)&kX);
         FUN_1409f7320((efd::Matrix3*)&kY);
@@ -83,6 +94,14 @@ void RootRotateInterpolator::SetRotation(efd::Point3* pRotation)
         ((efd::Matrix3*)&kZ)->MakeZRotation(pRotation->z * -0.017453292f);
         NiMatrix3 kResult(*(efd::Matrix3*)&kX * *(efd::Matrix3*)&kY * *(efd::Matrix3*)&kZ);
         m_matrix = *(Unk_RrMatrix3*)&kResult;
+#else   // MS2_GMS2
+        NiMatrix3 kX, kY, kZ;
+        kX.MakeXRotation(pRotation->x * -0.017453292f);
+        kY.MakeYRotation(pRotation->y * -0.017453292f);
+        kZ.MakeZRotation(pRotation->z * -0.017453292f);
+        NiMatrix3 kResult(kX * kY * kZ);
+        reinterpret_cast<NiMatrix3&>(m_matrix) = kResult;
+#endif  // !MS2_GMS2
     }
 }
 

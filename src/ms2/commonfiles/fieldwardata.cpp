@@ -24,16 +24,19 @@
 #ifdef MS2_GMS2
 // MS2_GMS2_LIB forceinline std::map<unsigned int, MS2Ptr<FieldWarData>, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, MS2Ptr<FieldWarData> > > >::operator[]/1:const
 // MS2_GMS2_LIB forceinline std::map<unsigned int, MS2Ptr<FieldWarData>, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, MS2Ptr<FieldWarData> > > >::operator[]/&&
-struct Unk_FieldWarMaps   // the second map store of AddData is expanded in the image (not exact: registers)
+// The second map store of AddData is expanded in the image, the first one is a call: this is operator[] of the library
+// (try_emplace returning the pair) written out for the one place.
+struct Unk_FieldWarMaps
 {
     typedef std::map<unsigned, MS2Ptr<FieldWarData> > Map;
-    static __forceinline void Set(Map& map, const unsigned& nKey, const MS2Ptr<FieldWarData>& spData)
+    static __forceinline std::pair<Map::iterator, bool> TryAdd(Map& map, const unsigned& nKey)
     {
         Map::iterator it = map.lower_bound(nKey);
         if (it == map.end() || map.key_comp()(nKey, it->first))
-            it = map.emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(nKey), std::tuple<>());
-        it->second = spData;
+            return std::pair<Map::iterator, bool>(map.emplace_hint(it, std::piecewise_construct, std::forward_as_tuple(nKey), std::forward_as_tuple()), true);
+        return std::pair<Map::iterator, bool>(it, false);
     }
+    static __forceinline MS2Ptr<FieldWarData>& Get(Map& map, const unsigned& nKey) { return TryAdd(map, nKey).first->second; }
 };
 #endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, bool&);   // C3: was FUN_1408730a0
@@ -223,7 +226,7 @@ void /*GMS2 __declspec(noinline) void*/ FieldWarDataTable::AddData(MS2Ptr<FieldW
 #ifndef MS2_GMS2
     m_byFieldID[spData->m_fieldID] = spData;
 #else   // MS2_GMS2
-    Unk_FieldWarMaps::Set(m_byFieldID, spData->m_fieldID, spData);
+    Unk_FieldWarMaps::Get(m_byFieldID, spData->m_fieldID) = spData;
 #endif  // !MS2_GMS2
 }
 

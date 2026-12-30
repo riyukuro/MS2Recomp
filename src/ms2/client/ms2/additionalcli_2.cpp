@@ -39,6 +39,18 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\additionalcli.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include <set>
+
+#ifdef MS2_GMS2
+#include <map>
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned, std::less<unsigned>, std::allocator<unsigned>, 0> >::erase/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned, std::less<unsigned>, std::allocator<unsigned>, 0> >::_Tidy
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned, std::less<unsigned>, std::allocator<unsigned>, 0> >::~_Tree
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned, unsigned short, std::less<unsigned>, std::allocator<std::pair<const unsigned, unsigned short> >, 0> >::erase/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned, unsigned short, std::less<unsigned>, std::allocator<std::pair<const unsigned, unsigned short> >, 0> >::_Tidy
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, 0> >::clear
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, 0> >::_Tidy
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, 0> >::~_Tree
+#endif  // MS2_GMS2
 #include <efd/IBase.h>
 #include <efd/SmartPointer.h>
 #include "ms2/placeholder/ms2ptr_impl.h"
@@ -218,14 +230,14 @@ int AdditionalCliList::Add(MS2Ptr<AdditionalCli> sp)
     if (PC* pPC = efd::DynamicCast<PC>(m_pOwner))
     {
         reinterpret_cast<CEquipment*>(pPC->GetEquipment())->FUN_1411e7640();
-        if (sp->GetLevelData()->m_nCostumeSetID)
-            pPC->GetCostumeManager()->FUN_140b1d360(sp->GetLevelData()->m_nCostumeSetID);
-        if (sp->GetLevelData()->m_nTailEffect)
+        if (sp->GetLevelData()->m_nCostumeSetID /*GMS2 m_prop.m_nCostumeSetID*/)
+            pPC->GetCostumeManager()->FUN_140b1d360(sp->GetLevelData()->m_nCostumeSetID /*GMS2 m_prop.m_nCostumeSetID*/);
+        if (sp->GetLevelData()->m_nTailEffect /*GMS2 m_prop.m_nTailEffect*/)
             pPC->AddAdditionalTailEffect(sp);
     }
     if (MyPC* pMy = GetOwnerMyPC())
     {
-        const unsigned& nSet = sp->GetLevelData()->m_nSkillSetID;
+        const unsigned& nSet = sp->GetLevelData()->m_nSkillSetID /*GMS2 m_prop.m_nSkillSetID*/;
         if (nSet)
         {
             pMy->GetSkillSystem()->AddSkillSet(nSet);
@@ -243,7 +255,7 @@ int AdditionalCliList::Add(MS2Ptr<AdditionalCli> sp)
 #ifndef MS2_GMS2
     if (sp->GetLevelData()->m_shield.m_eUIType)
 #else   // MS2_GMS2
-    if (sp->GetLevelData()->m_shield.m_eUIType == 3)
+    if (sp->GetLevelData()->m_prop.m_shield.m_eUIType == 3)
 #endif  // !MS2_GMS2
     {
         m_spShield = sp;
@@ -277,14 +289,14 @@ void AdditionalCliList::Remove(int nKey, int nCaster)
     if (PC* pPC = efd::DynamicCast<PC>(m_pOwner))
     {
         reinterpret_cast<CEquipment*>(pPC->GetEquipment())->FUN_1411e7640();
-        if (sp->GetLevelData()->m_nCostumeSetID)
-            pPC->GetCostumeManager()->FUN_140b1d890(sp->GetLevelData()->m_nCostumeSetID);
-        if (sp->GetLevelData()->m_nTailEffect)
+        if (sp->GetLevelData()->m_nCostumeSetID /*GMS2 m_prop.m_nCostumeSetID*/)
+            pPC->GetCostumeManager()->FUN_140b1d890(sp->GetLevelData()->m_nCostumeSetID /*GMS2 m_prop.m_nCostumeSetID*/);
+        if (sp->GetLevelData()->m_nTailEffect /*GMS2 m_prop.m_nTailEffect*/)
             pPC->RemoveAdditionalTailEffect(sp);
     }
     if (MyPC* pMy = GetOwnerMyPC())
     {
-        const unsigned& nSet = sp->GetLevelData()->m_nSkillSetID;
+        const unsigned& nSet = sp->GetLevelData()->m_nSkillSetID /*GMS2 m_prop.m_nSkillSetID*/;
         if (nSet)
         {
             pMy->GetSkillSystem()->RemoveSkillSet(nSet);
@@ -301,7 +313,7 @@ void AdditionalCliList::Remove(int nKey, int nCaster)
 #ifndef MS2_GMS2
     if (sp->GetLevelData()->m_shield.m_eUIType)
 #else   // MS2_GMS2
-    if (sp->GetLevelData()->m_shield.m_eUIType == 3)
+    if (sp->GetLevelData()->m_prop.m_shield.m_eUIType == 3)
 #endif  // !MS2_GMS2
     {
         if (m_spShield == sp)
@@ -330,7 +342,7 @@ MS2Ptr<AdditionalCli> AdditionalCliList::DecodeModifyPacket(const Unk_Additional
         sp->UpdateBuffUI();
         if (PC* pPC = efd::DynamicCast<PC>(m_pOwner))
         {
-            if (sp->GetLevelData()->m_nTailEffect)
+            if (sp->GetLevelData()->m_nTailEffect /*GMS2 m_prop.m_nTailEffect*/)
                 pPC->FUN_1416640d0(sp);
             reinterpret_cast<CEquipment*>(pPC->GetEquipment())->FUN_1411e7640();
         }
@@ -355,7 +367,7 @@ void AdditionalCliList::PlayInvokeEffectsByEvent(int nEvent)
         MS2Ptr<AdditionalCli> sp = m_map.GetValueAt(pos);
         if (!sp->m_bEnabled)
             continue;
-        if (sp->GetLevelData()->m_nInvokeEvent == nEvent)
+        if (sp->GetLevelData()->m_nInvokeEvent /*GMS2 m_prop.m_nInvokeEvent*/ == nEvent)
             sp->PlayInvokeEffect();
     }
 }
@@ -389,7 +401,7 @@ MS2Ptr<AdditionalCli> AdditionalCliList::FindEnabledByEventBuffType(int nType)
             continue;
         if (!sp->m_bEnabled)
             continue;
-        if (sp->GetLevelData()->m_nEventBuffType == nType)
+        if (sp->GetLevelData()->m_nEventBuffType /*GMS2 m_prop.m_nEventBuffType*/ == nType)
             return sp;
     }
     return MS2Ptr<AdditionalCli>(0);
@@ -474,7 +486,7 @@ int AdditionalCliList::HasEnabledWithEventBuffType(int nType)
             continue;
         if (!sp->m_bEnabled)
             continue;
-        if (sp->GetLevelData()->m_nEventBuffType == nType)
+        if (sp->GetLevelData()->m_nEventBuffType /*GMS2 m_prop.m_nEventBuffType*/ == nType)
             return 1;
     }
     return 0;
@@ -560,7 +572,7 @@ float AdditionalCliList::GetScaleMultiplier()
         MS2Ptr<AdditionalCli> sp = m_map.GetValueAt(pos);
         if (!sp->m_bEnabled)
             continue;
-        fScale = sp->GetLevelData()->m_motion.m_fScale;
+        fScale = sp->GetLevelData()->m_prop.m_motion.m_fScale;
         if (0.0f != fScale)
             return fScale + 1.0f;
     }
@@ -657,7 +669,13 @@ int AdditionalCliList::FUN_140970a40()
 // @0x140970a60
 int AdditionalCliList::IsSkillUseDisabled(unsigned nSkillId)
 {
+#ifndef MS2_GMS2
     return m_motion.m_setSkillUseDisableIDs.find(nSkillId) != m_motion.m_setSkillUseDisableIDs.end();
+#else   // MS2_GMS2
+    if (m_motion.m_setSkillUseDisableIDs.find(nSkillId) != m_motion.m_setSkillUseDisableIDs.end())
+        return 1;
+    return 0;
+#endif  // !MS2_GMS2
 }
 
 // @0x140970ad0
@@ -841,7 +859,7 @@ unsigned AdditionalCliList::GetIgnoreCollisionGroups()
         const MS2Ptr<AdditionalCli>& sp = m_map.GetValueAt(pos);
         if (!sp->m_bEnabled)
             continue;
-        nGroups |= sp->GetLevelData()->m_motion.m_nIgnoreCollisionGroups;
+        nGroups |= sp->GetLevelData()->m_motion /*GMS2 m_prop.m_motion*/.m_nIgnoreCollisionGroups;
     }
     return nGroups;
 }
@@ -892,7 +910,7 @@ void AdditionalCliList::FUN_1409713b0()
         MS2Ptr<AdditionalCli> sp = m_map.GetValueAt(pos);
         if (!sp->m_bEnabled)
             continue;
-        int nStun = sp->GetLevelData()->m_motion.m_nStun;
+        int nStun = sp->GetLevelData()->m_motion /*GMS2 m_prop.m_motion*/.m_nStun;
         if (nStun)
         {
             int nFlags = 0x40;
@@ -919,7 +937,7 @@ void AdditionalCliList::FUN_1409713b0()
             else if (nStun == 99)
                 nFlags = 0x46;
             m_motion.m_nStun = nStun;
-            m_motion.m_strStunAnimation = sp->GetLevelData()->m_motion.m_strStunAnimation;
+            m_motion.m_strStunAnimation = sp->GetLevelData()->m_motion /*GMS2 m_prop.m_motion*/.m_strStunAnimation;
             m_pOwner->vfunc_59(0x12, new StateStunData(nStun), nFlags, 0);
             return;
         }
@@ -1082,41 +1100,42 @@ void AdditionalCliList::CollectInvokeEffectStats(StatMap& skills, StatMap& effec
         if (!sp->FUN_14096d050())
             continue;
         AdditionalLevelData* pLevel = sp->GetLevelData();
-        if (!pLevel->m_invokeEffect.FUN_140192ac0())
+        auto& invoke = pLevel->m_prop.m_invokeEffect;
+        if (!invoke.FUN_140192ac0())
             continue;
-        for (unsigned i = 0; i < pLevel->m_invokeEffect.m_vTypes.GetCount(); ++i)
+        for (unsigned i = 0; i < invoke.m_vTypes.GetCount(); ++i)
         {
-            Unk_InvokeOptionType nType = (Unk_InvokeOptionType)pLevel->m_invokeEffect.m_vTypes[i];
+            Unk_InvokeOptionType nType = (Unk_InvokeOptionType)invoke.m_vTypes[i];
             ATL::CAtlArray<MS2Ptr<SAInvokeEffectStat> > stats;
-            if (pLevel->m_invokeEffect.m_nSkillID)
+            if (invoke.m_nSkillID)
             {
                 if (FUN_14081d8a0(nType) == 0)
                     continue;
                 MS2Ptr<SAInvokeEffectStat> spStat(0);
-                if (!skills.Lookup(pLevel->m_invokeEffect.m_nSkillID, spStat))
+                if (!skills.Lookup(invoke.m_nSkillID, spStat))
                 {
                     spStat.AssignRaw(new SAInvokeEffectStat);
-                    skills.SetAt(pLevel->m_invokeEffect.m_nSkillID, spStat);
+                    skills.SetAt(invoke.m_nSkillID, spStat);
                 }
                 stats.Add(spStat);
             }
-            else if (pLevel->m_invokeEffect.m_nEffectID)
+            else if (invoke.m_nEffectID)
             {
                 if (FUN_14081d8e0(nType) == 0)
                     continue;
                 MS2Ptr<SAInvokeEffectStat> spStat(0);
-                if (!effects.Lookup(pLevel->m_invokeEffect.m_nEffectID, spStat))
+                if (!effects.Lookup(invoke.m_nEffectID, spStat))
                 {
                     spStat.AssignRaw(new SAInvokeEffectStat);
-                    effects.SetAt(pLevel->m_invokeEffect.m_nEffectID, spStat);
+                    effects.SetAt(invoke.m_nEffectID, spStat);
                 }
                 stats.Add(spStat);
             }
-            else if (pLevel->m_invokeEffect.m_nSkillGroupID)
+            else if (invoke.m_nSkillGroupID)
             {
                 if (FUN_14081d8a0(nType) == 0)
                     continue;
-                TPtrValue<SkillDataTable::SkillMap> spGroup = SkillDataTable::FindGroup(pLevel->m_invokeEffect.m_nSkillGroupID);
+                TPtrValue<SkillDataTable::SkillMap> spGroup = SkillDataTable::FindGroup(invoke.m_nSkillGroupID);
                 if (!spGroup)
                     continue;
                 for (POSITION posId = spGroup->GetStartPosition(); posId != 0; spGroup->GetNext(posId))
@@ -1131,11 +1150,11 @@ void AdditionalCliList::CollectInvokeEffectStats(StatMap& skills, StatMap& effec
                     stats.Add(spStat);
                 }
             }
-            else if (pLevel->m_invokeEffect.m_nEffectGroupID)
+            else if (invoke.m_nEffectGroupID)
             {
                 if (FUN_14081d8e0(nType) == 0)
                     continue;
-                TPtrValue<SkillDataTableCli::AdditionalMap> spGroup = SkillDataTableCli::FindAdditionalGroup(pLevel->m_invokeEffect.m_nEffectGroupID);
+                TPtrValue<SkillDataTableCli::AdditionalMap> spGroup = SkillDataTableCli::FindAdditionalGroup(invoke.m_nEffectGroupID);
                 if (!spGroup)
                     continue;
                 for (POSITION posId = spGroup->GetStartPosition(); posId != 0; spGroup->GetNext(posId))
@@ -1160,16 +1179,16 @@ void AdditionalCliList::CollectInvokeEffectStats(StatMap& skills, StatMap& effec
                 {
                     spOption.AssignRaw(new InvokeEffectOption);
                     spOption->m_nA = nType;
-                    spOption->SetCount(pLevel->m_invokeEffect.m_vValues[i] * sp->m_nOverlapCount);
-                    spOption->SetAmount(pLevel->m_invokeEffect.m_vRates[i] * sp->m_nOverlapCount);
+                    spOption->SetCount(invoke.m_vValues[i] * sp->m_nOverlapCount);
+                    spOption->SetAmount(invoke.m_vRates[i] * sp->m_nOverlapCount);
                     spStat->m_18.SetAt(nType, spOption);
                 }
                 else
                 {
                     MS2Ptr<InvokeEffectOption> spOther(new InvokeEffectOption);
                     spOther->m_nA = nType;
-                    spOther->SetCount(pLevel->m_invokeEffect.m_vValues[i] * sp->m_nOverlapCount);
-                    spOther->SetAmount(pLevel->m_invokeEffect.m_vRates[i] * sp->m_nOverlapCount);
+                    spOther->SetCount(invoke.m_vValues[i] * sp->m_nOverlapCount);
+                    spOther->SetAmount(invoke.m_vRates[i] * sp->m_nOverlapCount);
                     spOption->Accumulate(spOther);
                 }
             }
@@ -1186,7 +1205,11 @@ void AdditionalCliList::FUN_140972380(CSpecialEffectCtx* pCtx)
     if (!pCtx)
         return;
     MS2Ptr<CSpecialEffectFunction> spFn = CSpecialEffectFunctionManager::GetInstance()->Find(pCtx->m_nKind);
+#ifndef MS2_GMS2
     if (spFn == 0)
+#else   // MS2_GMS2
+    if (spFn.get() == 0)
+#endif  // !MS2_GMS2
         return;
     ATL::CAtlList<MS2Ptr<AdditionalCli> > list(10);
     for (POSITION pos = m_map.GetHeadPosition(); pos != 0; m_map.GetNext(pos))
@@ -1196,11 +1219,11 @@ void AdditionalCliList::FUN_140972380(CSpecialEffectCtx* pCtx)
             continue;
         if (!sp->FUN_14096d050())
             continue;
-        if (sp->GetLevelData()->m_specialEffect.m_eType != pCtx->m_nKind)
+        if (sp->GetLevelData()->m_specialEffect /*GMS2 m_prop.m_specialEffect*/.m_eType != pCtx->m_nKind)
             continue;
-        if (sp->GetLevelData()->m_specialEffect.m_fProbability < FUN_140768090())
+        if (sp->GetLevelData()->m_specialEffect /*GMS2 m_prop.m_specialEffect*/.m_fProbability < FUN_140768090())
             continue;
-        pCtx->m_pParam = sp->GetLevelData()->m_specialEffect.m_xml;
+        pCtx->m_pParam = sp->GetLevelData()->m_specialEffect /*GMS2 m_prop.m_specialEffect*/.m_xml;
 
 #ifdef MS2_GMS2
         pCtx->m_spAdditional = sp;
@@ -1374,49 +1397,49 @@ void AdditionalCliList::FUN_140972a00()
         if (sp->m_bSuspended)
             continue;
         AdditionalLevelData* pLevel = sp->m_spLevel.get();
-        if (!IsNearlyEqual(pLevel->m_motion.m_fAlphaBlending, 1.0f))
-            m_motion.m_fAlphaBlending = pLevel->m_motion.m_fAlphaBlending;
-        if (pLevel->m_motion.m_nHide)
+        if (!IsNearlyEqual(pLevel->m_prop.m_motion.m_fAlphaBlending, 1.0f))
+            m_motion.m_fAlphaBlending = pLevel->m_prop.m_motion.m_fAlphaBlending;
+        if (pLevel->m_prop.m_motion.m_nHide)
             m_motion.m_nHide = 1;
-        if (pLevel->m_motion.m_nNoFly)
+        if (pLevel->m_prop.m_motion.m_nNoFly)
             m_motion.m_nNoFly = 1;
-        if (pLevel->m_defensive.m_nInvincible)
-            m_defensive.m_nInvincible = pLevel->m_defensive.m_nInvincible;
-        unsigned nArmor = pLevel->m_motion.m_nSuperArmor;
-        if (FUN_1409726e0(nArmor, pLevel->m_motion.m_eSuperArmorApplyFieldType) && nArmor > m_motion.m_nSuperArmor)
+        if (pLevel->m_prop.m_defensive.m_nInvincible)
+            m_defensive.m_nInvincible = pLevel->m_prop.m_defensive.m_nInvincible;
+        unsigned nArmor = pLevel->m_prop.m_motion.m_nSuperArmor;
+        if (FUN_1409726e0(nArmor, pLevel->m_prop.m_motion.m_eSuperArmorApplyFieldType) && nArmor > m_motion.m_nSuperArmor)
             m_motion.m_nSuperArmor = nArmor;
-        if (pLevel->m_bPvpOnOff)
+        if (pLevel->m_prop.m_bPvpOnOff)
             m_bPvpOnOff = 1;
-        if (pLevel->m_motion.m_nSoundPitch)
-            m_motion.m_nSoundPitch = pLevel->m_motion.m_nSoundPitch;
-        if (pLevel->m_motion.m_nSkillUseDisable)
-            m_motion.m_nSkillUseDisable |= pLevel->m_motion.m_nSkillUseDisable;
-        if (!pLevel->m_motion.m_setSkillUseDisableIDs.empty())
-            m_motion.m_setSkillUseDisableIDs.insert(pLevel->m_motion.m_setSkillUseDisableIDs.begin(),
-                                                    pLevel->m_motion.m_setSkillUseDisableIDs.end());
-        if (pLevel->m_ui.m_bInfinitySP)
+        if (pLevel->m_prop.m_motion.m_nSoundPitch)
+            m_motion.m_nSoundPitch = pLevel->m_prop.m_motion.m_nSoundPitch;
+        if (pLevel->m_prop.m_motion.m_nSkillUseDisable)
+            m_motion.m_nSkillUseDisable |= pLevel->m_prop.m_motion.m_nSkillUseDisable;
+        if (!pLevel->m_prop.m_motion.m_setSkillUseDisableIDs.empty())
+            m_motion.m_setSkillUseDisableIDs.insert(pLevel->m_prop.m_motion.m_setSkillUseDisableIDs.begin(),
+                                                    pLevel->m_prop.m_motion.m_setSkillUseDisableIDs.end());
+        if (pLevel->m_prop.m_ui.m_bInfinitySP)
             m_ui.m_bInfinitySP = 1;
-        if (pLevel->m_motion.m_nConfusionMove)
+        if (pLevel->m_prop.m_motion.m_nConfusionMove)
             m_motion.m_nConfusionMove = 1;
-        if (pLevel->m_nForceApplyTarget)
-            m_nForceApplyTarget |= pLevel->m_nForceApplyTarget;
-        if (pLevel->m_motion.m_bUseFixedZRotation)
+        if (pLevel->m_prop.m_nForceApplyTarget)
+            m_nForceApplyTarget |= pLevel->m_prop.m_nForceApplyTarget;
+        if (pLevel->m_prop.m_motion.m_bUseFixedZRotation)
         {
-            m_motion.m_bUseFixedZRotation = pLevel->m_motion.m_bUseFixedZRotation;
-            m_motion.m_fFixedZRotation = pLevel->m_motion.m_fFixedZRotation;
+            m_motion.m_bUseFixedZRotation = pLevel->m_prop.m_motion.m_bUseFixedZRotation;
+            m_motion.m_fFixedZRotation = pLevel->m_prop.m_motion.m_fFixedZRotation;
         }
-        if (pLevel->m_bDisableRevivalHere)
+        if (pLevel->m_prop.m_bDisableRevivalHere)
             m_bDisableRevivalHere = 1;
         __int64 nResistance = m_status.m_nDeathResistanceHP;
-        m_status.m_nDeathResistanceHP = max(nResistance, pLevel->m_status.m_nDeathResistanceHP);
+        m_status.m_nDeathResistanceHP = max(nResistance, pLevel->m_prop.m_status.m_nDeathResistanceHP);
         for (int i = 0; i < 20; ++i)
         {
-            if (pLevel->m_aItemSlotDisable[i])
+            if (pLevel->m_prop.m_aItemSlotDisable[i])
                 m_aItemSlotDisable[i] = 1;
         }
         if (sp->FUN_14096d050())
         {
-            const AdditionalProperties& kLevel = *pLevel;
+            const AdditionalProperties& kLevel = pLevel->m_prop;
             for (int i = 0; i < 0xb4; ++i)
             {
                 m_status.m_saValue[i] += kLevel.m_status.m_saValue[i] * static_cast<float>(sp->m_nOverlapCount);
@@ -1443,12 +1466,9 @@ void AdditionalCliList::FUN_140972a00()
             m_status.m_fResAspR += kLevel.m_status.m_fResAspR * static_cast<float>(sp->m_nOverlapCount);
         }
         // not behind the test above, which is always true for a switched-on effect with data
-        for (std::map<unsigned, unsigned short>::iterator it = pLevel->m_mapUpgradeSkillLevel.begin(),
-                                                          itEnd = pLevel->m_mapUpgradeSkillLevel.end();
-             it != itEnd; ++it)
+        for each (std::pair<unsigned, unsigned short> kv in pLevel->m_prop.m_mapUpgradeSkillLevel)
         {
-            std::pair<unsigned, unsigned short> kv = *it;
-            m_mapUpgradeSkillLevel[kv.first] += pLevel->m_mapUpgradeSkillLevel[kv.first];
+            m_mapUpgradeSkillLevel[kv.first] += pLevel->m_prop.m_mapUpgradeSkillLevel[kv.first];
         }
     }
     m_bDirty = 0;
@@ -1563,7 +1583,7 @@ void AdditionalCliList::AddBuffUI(MS2Ptr<AdditionalCli> sp)
     bool bMe = IsUpperTargetId(sp->m_nCasterId);
     if (sp->GetLevelData()->m_ui.FUN_1401927c0(bMe))
 #else   // MS2_GMS2
-    if (sp->GetLevelData()->m_ui.m_eIconOnOff != 0)
+    if (sp->GetLevelData()->m_prop.m_ui.m_eIconOnOff != 0)
 #endif  // !MS2_GMS2
     {
         if (IsOwnerMyPC())
@@ -1584,15 +1604,15 @@ void AdditionalCliList::AddBuffUI(MS2Ptr<AdditionalCli> sp)
     }
     if (!IsOwnerPortraitPC())
     {
-        if (sp->GetLevelData()->m_ui.m_bIconBalloonOnOff)
+        if (sp->GetLevelData()->m_ui /*GMS2 m_prop.m_ui*/.m_bIconBalloonOnOff)
         {
             MS2Ptr<Unk_PCBaseComp_a98> spBalloon = m_pOwner->vfunc_84();
             if (spBalloon.get())
-                spBalloon->FUN_14128ecf0(sp->GetKey(), CString(sp->GetLevelData()->m_ui.m_strIcon),
+                spBalloon->FUN_14128ecf0(sp->GetKey(), CString(sp->GetLevelData()->m_ui /*GMS2 m_prop.m_ui*/.m_strIcon),
                                          sp->GetRemainTicks());
         }
     }
-    if (sp->GetLevelData()->m_shield.m_fHpByTargetMaxHP > 0.0f || sp->GetLevelData()->m_shield.m_nHpValue > 0)
+    if (sp->GetLevelData()->m_shield /*GMS2 m_prop.m_shield*/.m_fHpByTargetMaxHP > 0.0f || sp->GetLevelData()->m_shield /*GMS2 m_prop.m_shield*/.m_nHpValue > 0)
 #ifndef MS2_GMS2
         m_pOwner->UpdateShieldBar((int)sp->m_nShieldValue, true);
 #else   // MS2_GMS2
@@ -1621,13 +1641,13 @@ void AdditionalCliList::RemoveBuffUI(MS2Ptr<AdditionalCli> sp)
         if (pDuel)
             pDuel->RemoveBuffEffect(sp->GetKey());
     }
-    if (sp->GetLevelData()->m_ui.m_bIconBalloonOnOff)
+    if (sp->GetLevelData()->m_ui /*GMS2 m_prop.m_ui*/.m_bIconBalloonOnOff)
     {
         MS2Ptr<Unk_PCBaseComp_a98> spBalloon = m_pOwner->vfunc_84();
         if (spBalloon.get())
             spBalloon->FUN_14128edb0(sp->GetKey());
     }
-    if (sp->GetLevelData()->m_shield.m_fHpByTargetMaxHP > 0.0f || sp->GetLevelData()->m_shield.m_nHpValue > 0)
+    if (sp->GetLevelData()->m_shield /*GMS2 m_prop.m_shield*/.m_fHpByTargetMaxHP > 0.0f || sp->GetLevelData()->m_shield /*GMS2 m_prop.m_shield*/.m_nHpValue > 0)
     {
         MS2Ptr<Unk_PCBaseComp_a68> spBar = m_pOwner->vfunc_81();
         if (spBar.get())
@@ -1652,9 +1672,9 @@ void AdditionalCliList::OnPCBangEffectAdded(MS2Ptr<AdditionalCli> sp)
             if (sp->GetLevelData()->HasSA((SAType)2))
                 pLocal->FUN_141658f70((unsigned char)*GetClientConstants()->PCBangAdditionalEffectMeso.Get());
 #else   // MS2_GMS2
-            if (0.0f != sp->GetLevelData()->m_status.m_saRate[1])
+            if (0.0f != sp->GetLevelData()->m_prop.m_status.m_saRate[1])
                 pLocal->FUN_141658f70((unsigned char)*GetClientConstants()->PCBangAdditionalEffectExp.Get());
-            if (0.0f != sp->GetLevelData()->m_status.m_saRate[2])
+            if (0.0f != sp->GetLevelData()->m_prop.m_status.m_saRate[2])
                 pLocal->FUN_141658f70((unsigned char)*GetClientConstants()->PCBangAdditionalEffectMeso.Get());
 #endif  // !MS2_GMS2
         }
@@ -1679,7 +1699,7 @@ void AdditionalCliList::FUN_140974130(MS2Ptr<AdditionalCli> sp)
     PC* pLocal = static_cast<PC*>(WorldService::GetInstance()->GetLocalPlayer());
     if (!pLocal)
         return;
-    if (sp->GetLevelData()->m_nEventBuffType == 3)
+    if (sp->GetLevelData()->m_nEventBuffType /*GMS2 m_prop.m_nEventBuffType*/ == 3)
     {
         efd::SmartPointer<Ridee> spRidee(m_pOwner->GetRidee());
         if (static_cast<bool>(spRidee) && spRidee->FUN_141675ed0())

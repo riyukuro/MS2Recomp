@@ -694,7 +694,11 @@ void UISkillCompactControlDialog::FUN_140fa1400()
 }
 
 // The exe's out-of-line IsNull COMDAT of the list pointer (0x140fa3060, shared by ICF).
+#ifndef MS2_GMS2
 static __declspec(noinline) bool Unk_CcSkillListIsNull(const Unk_CcSkillListPtr& sp)
+#else   // MS2_GMS2
+static inline bool Unk_CcSkillListIsNull(const Unk_CcSkillListPtr& sp)
+#endif  // !MS2_GMS2
 {
     return sp.get() == 0;
 }

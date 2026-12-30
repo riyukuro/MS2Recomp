@@ -17,6 +17,11 @@
 #include "ms2/client/ms2/uimessageboxdata.h"
 #include "ms2/client/ms2/fielddatacli.h"
 #include "ms2/placeholder/asdata.h"
+
+#ifdef MS2_GMS2
+CStringW FUN_140719900(CStringW str);                            // quotes a message argument
+__forceinline void CMsgBoxData::AddStringArg(CStringW str) { m_args.Add(FUN_140719900(str)); }
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"

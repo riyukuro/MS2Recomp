@@ -9,6 +9,10 @@
 #include <atlcoll.h>
 #include "ms2/client/ms2/store.h"
 
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CRBTree<unsigned __int64, MS2Ptr<CItem> >::RemoveAll
+#endif  // MS2_GMS2
+
 
 // CStore (store.h), the store table's class: its ctor, dtor, Initialize and Clear sit here, before store.cpp.
 

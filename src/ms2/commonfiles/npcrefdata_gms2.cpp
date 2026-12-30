@@ -3,6 +3,7 @@
 // MS2-UNIT: ?\npcrefdata_gms2.cpp
 #ifdef MS2_GMS2
 #define MS2_THIS_FILE ""
+#define MS2_GMS2_SKIP_CCacheData__dtor 1                   // called in the image
 #include "ms2/placeholder/ms2stdafx.h"
 #include <atlcoll.h>
 #include "ms2/placeholder/clockcriticalsection.h"

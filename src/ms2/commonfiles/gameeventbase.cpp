@@ -105,6 +105,9 @@
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/parseintarray_gms2.h"
+// The image grows the lists by calls.
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+// MS2_GMS2_LIB noinline ATL::CAtlArray<CStringW>::GrowBuffer
 #endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, CStringW&);   // C3: was FUN_140873420
 
@@ -115,6 +118,24 @@ int XmlGetAttr(class TiXmlElement*, char const*, class CMsTime&);   // C3: was F
 // The string splitters (commonstringtable.cpp / chapterbooktable.cpp).
 void FUN_14025a680(CStringW& text, ATL::CAtlArray<CStringW>& tokens, const wchar_t* pszDelims);
 void ParseIntArray(CStringW& text, ATL::CAtlArray<int>& values, const wchar_t* pszDelims);
+
+#ifdef MS2_GMS2
+// FUN_14025a680, expanded in ParsePartTime.
+static __forceinline CStringW TokenHere(const CStringW& token)
+{
+    return token;
+}
+static __forceinline void SplitTextHere(CStringW& text, ATL::CAtlArray<CStringW>& tokens, const wchar_t* pszDelims)
+{
+    int nPos = 0;
+    CStringW token = text.Tokenize(pszDelims, nPos);
+    while (!token.IsEmpty())
+    {
+        tokens.Add(TokenHere(token));
+        token = text.Tokenize(pszDelims, nPos);
+    }
+}
+#endif  // MS2_GMS2
 
 // @0x1402e1b80
 GameEvent::GameEvent()
@@ -369,11 +390,11 @@ void GameEvent::UpdatePeriod(const CMsTime& now)
     }
     if (bDays) {
         if (bTimes) {
-            int dayOfWeek = start.GetDayOfWeek();
+            int /*GMS2 Unk_WeekDay*/ dayOfWeek = start.GetDayOfWeek /*GMS2 (Unk_WeekDay)start.GetDayOfWeek*/();
             if (m_c0.find(dayOfWeek) == m_c0.end()) {
                 AddDays(start, 1);
                 for (int i = 0; i < 7; i++) {
-                    int day = start.GetDayOfWeek();
+                    int /*GMS2 Unk_WeekDay*/ day = start.GetDayOfWeek /*GMS2 (Unk_WeekDay)start.GetDayOfWeek*/();
                     if (m_c0.find(day) != m_c0.end())
                         break;
                     AddDays(start, 1);
@@ -388,14 +409,14 @@ void GameEvent::UpdatePeriod(const CMsTime& now)
         } else {
             start = CMsTime(now.GetYear(), now.GetMonth(), now.GetDay(), 0, 0, 0);
             for (int i = 0; i < 7; i++) {
-                int day = start.GetDayOfWeek();
+                int /*GMS2 Unk_WeekDay*/ day = start.GetDayOfWeek /*GMS2 (Unk_WeekDay)start.GetDayOfWeek*/();
                 if (m_c0.find(day) != m_c0.end())
                     break;
                 AddDays(start, 1);
             }
             end = AddByUnit(0, start, 1);
             for (int i = 0; i < 7; i++) {
-                int day = end.GetDayOfWeek();
+                int /*GMS2 Unk_WeekDay*/ day = end.GetDayOfWeek /*GMS2 (Unk_WeekDay)end.GetDayOfWeek*/();
                 if (m_c0.find(day) == m_c0.end())
                     break;
                 AddDays(end, 1);
@@ -464,11 +485,11 @@ bool GameEvent::ParsePartTime(const CStringW& text, ATL::CAtlArray<Unk_DayTimeRa
     {
         Unk_DayTime zero(0, 0, 0);
         ATL::CAtlArray<CStringW> tokens;
-        FUN_14025a680(const_cast<CStringW&>(text), tokens, L",");
+        FUN_14025a680 /*GMS2 SplitTextHere*/(const_cast<CStringW&>(text), tokens, L",");
         for (int i = 0; i < (int)tokens.GetCount(); i++) {
             CStringW& token = tokens[i];
             ATL::CAtlArray<CStringW> parts;
-            FUN_14025a680(token, parts, L"-");
+            FUN_14025a680 /*GMS2 SplitTextHere*/(token, parts, L"-");
             if (parts.GetCount() != 2) {
                 MS2_ASSERT_AT(386, FALSE);
                 return false;
@@ -493,7 +514,7 @@ bool GameEvent::ParsePartTime(const CStringW& text, ATL::CAtlArray<Unk_DayTimeRa
 MS2_REPLACE_METHOD(0x1402E3560, GameEvent, ParsePartTime, 675, 0xB1113E01);
 
 // @0x1402e3810
-bool GameEvent::ParseDayOfWeek(const CStringW& text, std::set<int>& days)
+bool GameEvent::ParseDayOfWeek(const CStringW& text, std::set<int /*GMS2 Unk_WeekDay*/>& days)
 {
     days.clear();
     if (text.IsEmpty())
@@ -502,7 +523,7 @@ bool GameEvent::ParseDayOfWeek(const CStringW& text, std::set<int>& days)
         ATL::CAtlArray<int> values;
         ParseIntArray /*GMS2 ParseIntArrayHere*/(const_cast<CStringW&>(text), values, L",");
         for (int i = 0; i < (int)values.GetCount(); i++) {
-            int day = values[i];
+            int /*GMS2 Unk_WeekDay*/ day = values /*GMS2 (Unk_WeekDay)values*/[i];
             if (day < 1 || 7 < day) {
                 MS2_ASSERT_AT(429, FALSE);
                 return false;

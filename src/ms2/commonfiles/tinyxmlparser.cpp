@@ -381,7 +381,11 @@ const char* TiXmlBase::ReadName( const char* p, TIXML_STRING * name, TiXmlEncodi
 	// Oddly, not supported on some comilers,
 	//name->clear();
 	// So use this:
+#ifndef MS2_GMS2
 	name->clear();	// MS2: the exe clears (TiXmlString::clear)
+#else   // MS2_GMS2
+	name->assign("", 0);
+#endif  // !MS2_GMS2
 	assert( p );
 
 	// Names start with letters or underscores.
@@ -794,7 +798,11 @@ TiXmlNode* TiXmlNode::Identify( const char* p, TiXmlEncoding encoding )
 		#ifdef DEBUG_PARSER
 			TIXML_LOG( "XML parsing Element\n" );
 		#endif
+#ifndef MS2_GMS2
 		returnNode = new TiXmlElement();	// MS2: default constructor
+#else   // MS2_GMS2
+		returnNode = new TiXmlElement( "" );
+#endif  // !MS2_GMS2
 	}
 	else
 	{
@@ -1181,7 +1189,11 @@ const char* TiXmlAttribute::Parse( const char* p, TiXmlParsingData* data, TiXmlE
 
 const char* TiXmlText::Parse( const char* p, TiXmlParsingData* data, TiXmlEncoding encoding )
 {
+#ifndef MS2_GMS2
 	value.clear();	// MS2: TiXmlString::clear
+#else   // MS2_GMS2
+	value = "";
+#endif  // !MS2_GMS2
 	TiXmlDocument* document = GetDocument();
 
 	if ( data )

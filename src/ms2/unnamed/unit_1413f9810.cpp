@@ -89,6 +89,10 @@ public:
 class Unk_GameContext { public: efd::ServiceManager* GetServiceManager(); };   // the object at +8 of the main system; returns its service manager
 extern const efd::Matrix3 DAT_143a09600;
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/unk_1402a9d70.h"
+#endif  // MS2_GMS2
 class HardwareInstancingService   // C3: member view for the former free stand-ins
 {
 public:
@@ -132,6 +136,13 @@ void* FUN_1413fb7e0();
 
 // ---- file-scope strings (.text$di) -------------------------------------------------------------------------------------
 // @0x1400f4ea0
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_skill("skill");
 // @0x1400f4ed0
 static CString s_stun("stun");

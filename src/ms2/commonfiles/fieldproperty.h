@@ -91,13 +91,23 @@ class FieldPropertySightRange : public FieldProperty {
 public:
     FieldPropertySightRange();                          // 0x140380ef0
     FieldPropertySightRange(float fRange);              // 0x140380f90
+#ifndef MS2_GMS2
     FieldPropertySightRange(float a, float b, float c, float d, unsigned char e, unsigned char f, unsigned char g);   // 0x140381030
+#else   // MS2_GMS2
+    FieldPropertySightRange(float a, float b, float c, float d, bool e, unsigned char f, bool g);   // 0x140381030
+#endif  // !MS2_GMS2
     // ~FieldPropertySightRange() is implicit (0x140381d60, no vptr store)
     virtual void vfunc_1(Unk_PktOut* out);
     virtual void vfunc_2(Unk_PktIn* in);
     virtual int vfunc_3();                              // 6
     float m_f18, m_f1c, m_f20, m_f24;
+#ifndef MS2_GMS2
     unsigned char m_b28, m_b29, m_b2a;
+#else   // MS2_GMS2
+    bool m_b28;
+    unsigned char m_b29;
+    bool m_b2a;
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(FieldPropertySightRange, 0x30);
 

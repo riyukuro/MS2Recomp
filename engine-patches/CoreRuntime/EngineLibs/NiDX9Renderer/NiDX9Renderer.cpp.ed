@@ -117,8 +117,10 @@ void NiDX9Renderer::SetDeviceLostHeld(bool bHeld)
 3410a
 
         // MS2: MS2RenderService hook (exe 0x1427cd550)
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: nor at its end
         if (DAT_143d6eb40)
             DAT_143d6eb40((Unk_RsRendererSize*)this);
+#endif
 .
 3391c
     return false;
@@ -129,8 +131,10 @@ void NiDX9Renderer::SetDeviceLostHeld(bool bHeld)
 .
 3386a
         // MS2: MS2RenderService hook
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: no call at the start of a frame in the global client
         if (DAT_143d6eb38)
             DAT_143d6eb38(this);
+#endif
 
 .
 3383a
@@ -138,8 +142,10 @@ void NiDX9Renderer::SetDeviceLostHeld(bool bHeld)
 .
 3368c
     // MS2: per-frame counters cleared, no frame while the game holds the device lost
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: the global client only clears them in InitToDefault
     m_uiMS2Unknown_1074 = 0;
     m_uiMS2Unknown_1078 = 0;
+#endif
     // (the held check sits in the frame's condition)
 
 
@@ -209,11 +215,11 @@ const char* NiDX9Renderer::GetDriverName() const
 .
 813d
 806,811d
-775,801c
+768,801c
                 return false;
             }
 .
-765,773d
+765,766d
 754,763c
                 case D3DERR_INVALIDCALL:
                     SetLastErrorString("Creation failed: Could not create "
@@ -320,6 +326,7 @@ const char* NiDX9Renderer::GetDriverName() const
     // MS2: FPU preserve regardless of USE_FPU_PRESERVE (exe 0x1427d0adf or 0x42)
 .
 671a
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: the global client takes the adapter it is given
     // MS2: NVIDIA PerfHUD adapter selection (exe 0x1427d0a4f)
     for (unsigned int i = 0; i < ms_pkSystemDesc->GetAdapterCount(); i++)
     {
@@ -341,6 +348,8 @@ const char* NiDX9Renderer::GetDriverName() const
             break;
         }
     }
+
+#endif
 
 .
 644a
@@ -377,8 +386,21 @@ const char* NiDX9Renderer::GetDriverName() const
     PurgePrePackData();  // MS2: out of line (0x1427d4ae0)
 #line 469 // MS2 __LINE__ (linefix)
 .
+297a
+
+#if defined(EE_CONFIG_SHIPPING)  // MS2: global client
+    m_bMS2DisplayModeChanged = false;
+    m_uiMS2Unknown_1074 = 0;
+    m_uiMS2Unknown_1078 = 0;
+#endif
+.
 164a
     m_bMS2DeviceLostHeld = false;  // MS2: +0x851
+.
+143a
+#if defined(EE_CONFIG_SHIPPING)  // MS2: global client
+    m_acStudioDriverName[0] = '\0';
+#endif
 .
 73a
 // MS2: device hooks installed by MS2RenderService::OnInit (game: ms2renderservice.cpp)

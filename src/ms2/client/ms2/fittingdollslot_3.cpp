@@ -23,7 +23,7 @@
 FittingDollSlotBag* CastToSlotBag(NotifyContext::BindData* p);
 
 #ifdef MS2_GMS2
-CString FUN_1405451e0(int nType);                       // the name of an equip slot type
+CString FUN_1405451e0 /*GMS2 GetSlotName*/(int nType);                       // the name of an equip slot type
 #endif  // MS2_GMS2
 
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(FittingDollSlotBag);
@@ -102,7 +102,7 @@ CString FittingDollSlotBag::vfunc_15(int nIndex)
     Unk_InventoryEquipSlot nSlot = GetEquipSlot(nIndex);
     CString str = StringFormat("{0}.{1}", GetName(), nSlot);
 #else   // MS2_GMS2
-    CString strSlot = FUN_1405451e0(GetEquipSlot(nIndex));
+    CString strSlot = FUN_1405451e0 /*GMS2 ::GetSlotName*/(GetEquipSlot(nIndex));
     CString str;
     str.Format("%s.%s", (const char*)GetName(), (const char*)strSlot);
 #endif  // !MS2_GMS2

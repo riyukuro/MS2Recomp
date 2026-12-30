@@ -32,8 +32,6 @@
 #ifdef MS2_GMS2
 #include "ms2/placeholder/movespeed_gms2.h"
 #include "ms2/client/ms2/skillrecord.h"
-// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/2:_Ptr
-// MS2_GMS2_LIB forceinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
 #endif  // MS2_GMS2
 
 // ---- unit-local views of the exe objects and unrecovered callees --------------------------------------------------------

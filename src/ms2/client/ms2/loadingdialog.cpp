@@ -27,6 +27,10 @@ extern "C" long __cdecl labs(long);
 #include <shlwapi.h>
 #include <atlcomcli.h>
 
+#ifdef MS2_GMS2
+#include <comdef.h>
+#endif  // MS2_GMS2
+
 #include "ms2/placeholder/ms2memfile.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 // this unit's own code (FillWndClass) gets the inline rep stosb
@@ -217,9 +221,17 @@ void CLoadingDialog::CenterRect(RECT* prc, int cx, int cy)
         nH = nScreenY;
     int nWidth = prc->right - prc->left;
     int nHeight = prc->bottom - prc->top;
+#ifndef MS2_GMS2
     prc->left = (int)__max(0.0f, Floor((float)(nScreenX - nWidth) * 0.5f));
+#else   // MS2_GMS2
+    prc->left = (int)__max(0, floor((float)(nScreenX - nWidth) * 0.5f));
+#endif  // !MS2_GMS2
     prc->right = prc->left + nW;
+#ifndef MS2_GMS2
     prc->top = (int)__max(0.0f, Floor((float)(nScreenY - nHeight) * 0.5f));
+#else   // MS2_GMS2
+    prc->top = (int)__max(0, floor((float)(nScreenY - nHeight) * 0.5f));
+#endif  // !MS2_GMS2
     prc->bottom = prc->top + nH;
 }
 
@@ -332,7 +344,11 @@ bool CLoadingDialog::LoadImage(const CString& strPath, CImage* pImage)
     file.GetFileSize();
     GlobalUnlock(hMem);
     IStream* pStream = SHCreateMemStream((const BYTE*)pData, nSize);
+#ifndef MS2_GMS2
     CComPtr<IStream> spStream;
+#else   // MS2_GMS2
+    IStreamPtr spStream;
+#endif  // !MS2_GMS2
     spStream.Attach(pStream);
     pImage->Load(spStream);
     if (pImage->GetBPP() >= 32)

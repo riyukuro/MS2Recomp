@@ -5376,7 +5376,11 @@ void UIItemBlueprintCreateDialog::SetImage(const int& type, MS2Ptr<CUploadFile> 
         if (image.get()) path = image->GetThumbnailPath();
         if (!path.IsEmpty()) SaveIconImage(path);
     }
+#ifndef MS2_GMS2
     reinterpret_cast<AScript*>(m_30.operator->())->FUN_140c38f00("setImage", kind, path);
+#else   // MS2_GMS2
+    reinterpret_cast<AScript*>(m_30.operator->())->InvokeHere("setImage", kind, path);
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140C370A0, UIItemBlueprintCreateDialog, SetImage, 685, 0xE3C97793);
 // @0x140c37360

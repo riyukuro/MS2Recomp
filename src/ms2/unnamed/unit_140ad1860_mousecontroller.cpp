@@ -639,6 +639,7 @@ MS2_REPLACE_METHOD(0x140AD2830, CMouseController, FUN_140ad2830, 636, 0x99999D1E
 // @0x140ad2ac0
 int CMouseController::GetCursorKind(int nX, int nY, CStringW* pStrHint)
 {
+#ifndef MS2_GMS2
     if (m_nMode == 0)
         return 0;
     Vector3 vOrigin;
@@ -649,13 +650,33 @@ int CMouseController::GetCursorKind(int nX, int nY, CStringW* pStrHint)
     if (pPc == 0)
         return 0;
     Vector3 vPos = pPc->vfunc_18();
+#else   // MS2_GMS2
+    const bool bIdle = m_nMode == 0;
+    if (bIdle)
+        return 0;
+    Vector3 vOrigin;
+    Vector3 vDir;
+    const bool bNoRay = !TSingleton<CameraMgr>::GetInstance()->ScreenToRay((class NiPoint2 const&)(const efd::Point2&)efd::Point2((float)nX, (float)nY), *(class NiPoint3*)(&vOrigin), *(class NiPoint3*)(&vDir));
+    if (bNoRay)
+        return 0;
+    Unk_McPc* pPc = ((Unk_McPc*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+    const bool bNoPlayer = pPc == 0;
+    if (bNoPlayer)
+        return 0;
+    const Vector3& vPos = pPc->vfunc_18();
+#endif  // !MS2_GMS2
     Unk_MouseRay ray;
     *reinterpret_cast<efd::Point3*>(&ray.vOrigin) = *reinterpret_cast<const efd::Point3*>(&vOrigin);
     *reinterpret_cast<efd::Point3*>(&ray.vEnd) = *reinterpret_cast<const efd::Point3*>(&vDir);
     for (unsigned long long i = 0; i < m_arrInteract.GetCount(); i++)
     {
         MS2Ptr<CMouseInteract> sp = m_arrInteract[(size_t)i];
+#ifndef MS2_GMS2
         if (sp->vfunc_1(&ray) != 0)
+#else   // MS2_GMS2
+        const bool bHit = sp->vfunc_1(&ray) != 0;
+        if (bHit)
+#endif  // !MS2_GMS2
         {
             float fDist = GetDistance(vPos, reinterpret_cast<const Vector3&>(ray.vPick));
             if (fDist > (float)*reinterpret_cast<Common::Constants::Value<unsigned int>*>(&((struct Unk_McConstTable*)GetClientConstants())->m_pickRange)->Get())

@@ -39,6 +39,10 @@
 #include "ms2/placeholder/uiobject.h"
 #include "ms2/placeholder/cproxygameobject.h"
 #include "ms2/placeholder/coutpacket.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/packet.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/delegate.h"
 #include "ms2/placeholder/notifyobject.h"
 #include "ms2/placeholder/nipoint3.h"
@@ -67,8 +71,26 @@
 
 #include <egf/EntityID.h>   // B22: was class Unk_BuddyHandle (ctor 0x1401cd100 = egf::EntityID(efd::UInt64))
 static CString s_strStun0 = "stun";
+
+#ifdef MS2_GMS2
+static Unk_1402a9d70 s_unk1402a9d70_3(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag3("skill");
+#endif  // MS2_GMS2
 static egf::EntityID s_hNull0(0);   // @0x1400c5a40
+
+#ifdef MS2_GMS2
+static CString s_strStunTag("stun");
+#endif  // MS2_GMS2
 static Unk_1402a9d70 s_condition0(17, 0.75f, 0.25f, 2.25f, 10);
+
+#ifdef MS2_GMS2
+static CString s_strSkillTag("skill");
+static CString s_strStunTag2("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+#endif  // MS2_GMS2
 
 // ---- unit-local views of unrecovered callees ------------------------------------------------------------------------
 
@@ -250,7 +272,7 @@ UIDamageEffect* GetDamageEffect(int nUiId)
 
 
 #ifdef MS2_GMS2
-// @gms 0x14059e1f0 ?x
+// @gms 0x14059e1f0 ?FindSurvivalObserverDialog@@YAPEAVUISurvivalObserverDialog@@H@Z
 static MS2_GMS2_FIND_UI_CALLED(UISurvivalObserverDialog*, FindSurvivalObserverDialog, UISurvivalObserverDialog, int)
 #endif  // MS2_GMS2
 // ---- StateObserverData ----------------------------------------------------------------------------------------------
@@ -607,8 +629,12 @@ void StateObserver::FUN_140ac4dc0(NotifyObject* pNotice)
         return;
     }
 #endif  // MS2_GMS2
+#ifndef MS2_GMS2
     MS2Ptr<CProxyGameObject> spKiller = pWorld->FindProxyObjectByName(strKiller);
     if (spKiller.get() != 0)
+#else   // MS2_GMS2
+    if (MS2Ptr<CProxyGameObject> spKiller = pWorld->FindProxyObjectByName(strKiller))
+#endif  // !MS2_GMS2
         FUN_140ac4c90((__int64)spKiller->GetCharacterId());
     else
         ObserveOther();

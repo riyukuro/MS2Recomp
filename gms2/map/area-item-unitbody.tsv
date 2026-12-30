@@ -10,7 +10,7 @@ uimeratmarketregisterdialog.cpp	1409c1640	ms2/client/ms2/asitemslot.cpp		?ParseO
 uimeratmarketregisterdialog.cpp	140cfe6c0	ms2/client/ms2/gemstoneslot.cpp		?CastToItemInfoSlot@@YAPEAVItemInfoSlot@@PEAVBindData@NotifyContext@@@Z
 uimeratmarketdialog.cpp	1409c10e0	ms2/client/ms2/asitemslot.cpp		?FUN_1409c10e0@ASMeratMarketProductBase@@QEAAXPEBDH@Z
 ugcviewerequip.cpp	140c300a0	ms2/client/ms2/uiinvitementoringdialog.cpp	class Unk_InvUiMgr;	?FindDialog@@YAPEAVUIDialog@@H@Z
-trademanagerex_2.cpp	14185e970	ms2/client/ms2/trademanagerex_3.cpp	class Unk_ItemEventSystem { public: void FUN_1419cae20(UIItemEventListener* pListener); };	??0TradeSlotBag@@QEAA@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
+trademanagerex_2.cpp	14185e970	ms2/client/ms2/trademanagerex_3.cpp	part:1 | class Unk_ItemEventSystem { public: void FUN_1419cae20(UIItemEventListener* pListener); };	??0TradeSlotBag@@QEAA@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 uiitemsocketscrolldialog.cpp	140b191a0	ms2/client/ms2/clubcli.cpp	typedef MS2Ptr<CMsgBoxData> Unk_MsgBoxPtr; void FUN_14151f150(Unk_MsgBoxPtr box);	?FUN_140b191a0@@YA?AV?$MS2Ptr@VCMsgBoxData@@@@V?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HV?$Delegate@$$A6A_NHAEBVCMsgBoxData@@@Z@@_J@Z
 itemcustomizecontroller_1b.cpp	140cd5fd0	ms2/client/ms2/customize.cpp		?GetDragging@CItemCustomizeController@@QEAAHXZ
 asitemslot.cpp	140637cc0	ms2/guess/jobsystem.cpp		?GetID@JobSkill@@QEAAIXZ

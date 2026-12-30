@@ -42,9 +42,17 @@ public:
     void SetVertexCount(unsigned int n);                    // 0x14147b8b0 region-0 range of every vertex stream
     void SetTriangleCount(unsigned int n);                  // 0x14147b9c0 index region + mesh primitive count
     void UpdateBound();                                     // 0x14147ba30 NiBound::ComputeFromData(positions)
+#ifndef MS2_GMS2
     void AddStream(const NiFixedString& kSemantic, unsigned int uiIndex, NiDataStreamElement::Format eFormat,
+#else   // MS2_GMS2
+    NiDataStreamRef* AddStream(const NiFixedString& kSemantic, unsigned int uiIndex, NiDataStreamElement::Format eFormat,
+#endif  // !MS2_GMS2
         unsigned int uiCount, unsigned char ucAccessMask, NiDataStream::Usage eUsage, const void* pvSource,
         bool bForceToolDS);                                 // 0x14147bb30
+
+#ifdef MS2_GMS2
+    void AddUVStreams(unsigned int nUVSets, unsigned int nMaxVerts, unsigned char ucAccessMask);
+#endif  // MS2_GMS2
     NiDataStream* GetDataStream(const NiFixedString& kSemantic, unsigned int uiIndex);  // 0x14147bcc0
 
     NiMesh* GetMesh() const { return m_spMesh; }

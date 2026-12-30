@@ -70,16 +70,13 @@ static int ReadDecal(TiXmlElement* pItem, unsigned nItemId, MS2Ptr<CharacterDeca
 // @gms 0x1401f5680 ?GetItemDecalData@@YA?AV?$MS2Ptr@VCharacterDecalData@@@@I@Z
 MS2Ptr<CharacterDecalData> GetItemDecalData(unsigned nItemId)
 {
-    {
-        MS2Ptr<CharacterDecalData> spFound;
-        if (Unk_LockGuard guard = s_lockDecal) {} else
-        {
-            if (DAT_1439ed00c != 0 && s_mapDecal.Lookup(nItemId, spFound))
-                return spFound;
-        }
-    }
     MS2Ptr<CharacterDecalData> spData;
-    spData = new CharacterDecalData;
+    if (Unk_LockGuard guard = s_lockDecal) { __assume(0); } else
+    {
+        if (DAT_1439ed00c != 0 && s_mapDecal.Lookup(nItemId, spData))
+            return spData;
+    }
+    spData.AssignRaw(new CharacterDecalData);
     CString strPath = GetItemXmlPath(nItemId);
     TiXmlDocument doc;
     if (GetFileSystem()->LoadXmlFile(&doc, strPath, 0, false) == 0)
@@ -132,12 +129,11 @@ static int ReadDecal(TiXmlElement* pItem, unsigned nItemId, MS2Ptr<CharacterDeca
                 efd::Point3 ptRotation;
                 ParseVector3(strPosition, ptPosition);
                 ParseVector3(strRotation, ptRotation);
-                struct { ModelFloat3 position, rotation; CString icon; } custom = {
-                    *(ModelFloat3*)&ptPosition, *(ModelFloat3*)&ptRotation, strIcon };   // a ModelDecalCustom
-                spData->customs.Add((ModelDecalCustom&)custom);
+                ModelDecalCustom custom = { ptPosition, ptRotation, strIcon };
+                spData->customs.Add(custom);
             }
         }
-        break;
+        return 1;
     }
     return 1;
 }

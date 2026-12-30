@@ -155,7 +155,7 @@ void UIGuildHouseUpgradeDialog::FUN_140e39da0()
     MS2Ptr<ASMovieClip> spInfo = GetChild<ASMovieClip>("m_houseInfo");
     if (spInfo.get())
     {
-        MS2Ptr<ASTextField> spArea = spInfo->FUN_1409b4620("m_areaText");
+        MS2Ptr<ASTextField> spArea = spInfo->FUN_1409b4620 /*GMS2 FUN_140acce30<ASTextField>*/("m_areaText");
         if (spArea.get())
             spArea->SetTextW(FUN_14028dfa0<int>(CStringW(L"s_home_info_area"), house->f24));
         ASArray arr(2);

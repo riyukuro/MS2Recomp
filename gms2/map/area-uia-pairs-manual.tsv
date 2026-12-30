@@ -4,7 +4,7 @@
 1406d7e00	140cd0ea0	Customize::Equipment::SendModified: packet 0x23 mode 5
 1406d7ff0	140cd0fd0	Customize::Equipment::SendRemoved: packet 0x23 mode 4
 140d03560	1418c80b0	OnBeautyShopPacket: the beauty shop packets, without the sale id
-14081ce50	1403e8960	std::map<int,int> operator[]
+1402411d0	1403e8960	std::map<int,int> operator[]
 140cfb6e0	1418bcd80	UIAvatarPC::ApplyPose
 14083a3b0	140f26780	Slot::TypeCast, both overloads by the table of Slot
 14083a430	140f26820	SlotBag::TypeCast (const void**)

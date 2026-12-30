@@ -362,8 +362,8 @@ void FUN_1416275e0()
 // @0x1416277e0
 CString GetSwfFileName(CString strName, bool bDebug)
 {
-    int nPacked = GetFileSystem()->FUN_140398190();
 #ifndef MS2_GMS2
+    int nPacked = GetFileSystem()->FUN_140398190();
     if (nPacked == 1)
     {
         if (!bDebug)
@@ -372,7 +372,7 @@ CString GetSwfFileName(CString strName, bool bDebug)
             return StringFormat("..\\GfxDebug\\Debug_{0}.gfx", strName);
     }
 #else   // MS2_GMS2
-    if (nPacked == 1)
+    if (GetFileSystem()->packed == 1)
         return StringFormat("..\\gfx\\{0}.gfx", strName);
 #endif  // !MS2_GMS2
     if (bDebug)

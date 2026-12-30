@@ -402,7 +402,13 @@ extern "C" { alignas(1) unsigned char DAT_143e64c01[0x7ff]; }                  /
 #pragma bss_seg(".bss$cri_143e65400")
 extern "C" { alignas(16) unsigned char DAT_143e65400[0x1]; }                   // 0x143e65400
 #pragma bss_seg(".bss$cri_143e65401")
+#ifndef MS2_GMS2
 extern "C" { alignas(1) unsigned char DAT_143e65401[0x400]; }                  // 0x143e65401
+#else   // MS2_GMS2
+extern "C" { alignas(1) unsigned char DAT_143e65401[0x3ff]; }                  // 0x143e65401
+#pragma bss_seg(".bss$cri_143e65800")
+extern "C" { alignas(1) unsigned char DAT_143e65800[0x1]; }                    // 0x143e65800
+#endif  // !MS2_GMS2
 #pragma bss_seg(".bss$cri_143e65801")
 extern "C" { alignas(1) unsigned char DAT_143e65801[0x1]; }                    // 0x143e65801
 #pragma bss_seg(".bss$cri_143e65802")

@@ -7,6 +7,14 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\trademanagerex.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "trademanagerex.h"
+
+#ifdef MS2_GMS2
+#if MS2_GMS2_PART == 1   // the bag was a file of its own
+#include "ms2/client/ms2/tradeslotbag_gms2.h"
+#else
+class TradeSlotBag;
+#endif
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "ms2/placeholder/citem.h"
 #include "ms2/placeholder/astooltip.h"
@@ -41,7 +49,13 @@ CStringW GetStringCommon(int id);                         // string table lookup
 class TradeSlotBag;
 TradeSlotBag* GetTradeSlotBag(NotifyContext::BindData* p);
 
+#ifndef MS2_GMS2
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(TradeSlot);
+#else   // MS2_GMS2
+#if MS2_GMS2_PART == 0
+EE_IMPLEMENT_CONCRETE_CLASS_INFO(TradeSlot);
+#endif
+#endif  // !MS2_GMS2
 
 // Header-defined statics (same in every obj that includes the shared item header).
 static CString s_sortNames[] = {"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};

@@ -35,7 +35,11 @@ bool IsNightTime(__int64 nTime);                                          // the
 CStringW FormatYearMonthDayHour(const CMsTime& kTime);                               // the date text
 CStringW FUN_1409404f0(__int64 nMerat);                                     // the price text
 
+#ifndef MS2_GMS2
 #include "ms2/placeholder/formatstringid.h"   // C3: FormatStringId<...> over FUN_14028dee0 by its real name (was FormatStringId(int, const ArgList&))
+#else   // MS2_GMS2
+template <class T> CStringW FormatStringId(int nId, const T& arg);   // the image calls it here
+#endif  // !MS2_GMS2
 
 // @0x140fdab30
 // The portrait icon of a partner: its UGC profile image when it is in the field, else the default portrait.

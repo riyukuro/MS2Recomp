@@ -75,6 +75,10 @@ static CString s_strSkill2 = "skill";
 static CString s_strStun2 = "stun";
 static Unk_1402a9d70 s_condition1(17, 0.75f, 0.25f, 2.25f, 10);
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/tixmlprinter.h"
+#endif  // MS2_GMS2
+
 #include "uitriggereditordialog.h"
 #include "ms2/client/ms2/uimessageboxdata.h"
 #include "ms2/placeholder/asbutton.h"
@@ -143,7 +147,7 @@ public:
 // The (int, int, int) invoke helper, defined as Unk_EpEntity:: by uiepprogress.cpp.
 class Unk_EpEntity /*GMS2 Unk_EpEntity : public ASUIComponent*/ { public: Scaleform::GFx::Value FUN_141931d80(const char* szMethod, int a1, int a2, int a3); };
 // The (string, int, int) invoke helper, defined as Unk_FtEntity:: by uiguildflagtooltip.cpp.
-class Unk_FtEntity { public: Scaleform::GFx::Value Invoke(const char* szMethod, CStringW a1, int a2, int a3); };   // a1 by value
+class Unk_FtEntity /*GMS2 Unk_FtEntity : public AScript*/ { public: Scaleform::GFx::Value Invoke(const char* szMethod, CStringW a1, int a2, int a3); };   // a1 by value
 
 extern int g_bAppActive;                                                // 0x143af7d40
 class UIWebBrowser* FindWebBrowser(int);   // C3: was FindWebBrowser
@@ -174,6 +178,20 @@ int GetRandomRange(int nRange, int nMin);                                // rand
 Scaleform::GFx::Movie* GetMovie(int nMovieId);                                     // the GFx movie of a movie id
 void FUN_1422bce40(Scaleform::GFx::Value* pValue, const AScript& obj);
 void FUN_1422bcea0(Scaleform::GFx::Value* pValue, const wchar_t* psz);
+
+#ifdef MS2_GMS2
+void FUN_1422bccb0(Scaleform::GFx::Value* pValue, int n);
+
+inline Scaleform::GFx::Value Unk_FtEntity::Invoke(const char* szMethod, CStringW a1, int a2, int a3)
+{
+    ASArgList args;
+    args.resize(3);
+    FUN_1422bcea0(&args[0], a1);
+    FUN_1422bccb0(&args[1], a2);
+    FUN_1422bccb0(&args[2], a3);
+    return FUN_1422bb8f0(szMethod, args);
+}
+#endif  // MS2_GMS2
 MS2Ptr<CMsgBoxData> FUN_141b30060(CStringW strText, int nType, Unk_TeBoxDelegate cb, const wchar_t* pszTag);
 bool CompareCubeNames(Cube* pLeft, Cube* pRight);
 

@@ -140,7 +140,11 @@ typedef struct std::pair<int const, class MS2Ptr<class UICubeUGCHead>> Unk_Ao117
 typedef struct std::_Tree_node<struct std::pair<int const, class std::map<int, class Unk_PayloadPtr<class CubeOwner>, struct std::less<int>, class std::allocator<struct std::pair<int const, class Unk_PayloadPtr<class CubeOwner>>>>>, void *> * Unk_Ao117450; template<> Unk_Ao117450* std::addressof<Unk_Ao117450>(Unk_Ao117450&) noexcept;
 typedef struct std::pair<int const, class std::map<int, class MS2Ptr<class Cube>, struct std::less<int>, class std::allocator<struct std::pair<int const, class MS2Ptr<class Cube>>>>> Unk_Ao117460; template<> Unk_Ao117460* std::addressof<Unk_Ao117460>(Unk_Ao117460&) noexcept;
 typedef struct std::pair<int const, class efd::set<int, struct std::less<int>>> Unk_Ao117470; template<> Unk_Ao117470* std::addressof<Unk_Ao117470>(Unk_Ao117470&) noexcept;
+#ifndef MS2_GMS2
 typedef struct std::pair<int const, class efd::vector<class efd::SmartPointer<class egf::Entity>>> Unk_Ao117480; template<> Unk_Ao117480* std::addressof<Unk_Ao117480>(Unk_Ao117480&) noexcept;
+#else   // MS2_GMS2
+typedef struct std::pair<int const, class efd::vector<class egf::EntityID>> Unk_Ao117480; template<> Unk_Ao117480* std::addressof<Unk_Ao117480>(Unk_Ao117480&) noexcept;
+#endif  // !MS2_GMS2
 typedef struct std::pair<int const, class egf::EntityID> Unk_Ao117490; template<> Unk_Ao117490* std::addressof<Unk_Ao117490>(Unk_Ao117490&) noexcept;
 typedef struct std::pair<int const, struct Unk_CMISCubeTimer> Unk_Ao1174a0; template<> Unk_Ao1174a0* std::addressof<Unk_Ao1174a0>(Unk_Ao1174a0&) noexcept;
 typedef struct std::_Tree_node<struct std::pair<unsigned int const, int>, void *> * Unk_Ao1174b0; template<> Unk_Ao1174b0* std::addressof<Unk_Ao1174b0>(Unk_Ao1174b0&) noexcept;

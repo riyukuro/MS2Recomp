@@ -31,6 +31,11 @@ enum ItemGradeKey {};
 // The key of the item tag map (a second enum: distinct hash and compare COMDATs).
 enum ItemTagKey {};
 
+#ifdef MS2_GMS2
+// The value type of the attribute tag map (the image passes the value by address: an enum).
+enum ItemAttributeTag { ITEM_ATTRIBUTE_TAG_NONE = 0, ITEM_ATTRIBUTE_TAG_GUILD_STORAGE_ONLY_TO_ME = 1 };
+#endif  // MS2_GMS2
+
 // A colour palette (Table/colorPalette.xml <colorPalette>): its colours in file order and by colour SN.
 class CColorPaletteInfo : public CPtred
 {
@@ -78,10 +83,10 @@ enum ItemTypeColorKey {};
 class ItemColorRow : public CPtred   // <color id ch0 ch1 ch2>, <typeColor ...>
 {
 public:
-    ItemColorRow() : unknown18(0), ch0(0), ch1(0), ch2(0) {}    // 0x14034ce20
+    ItemColorRow();   // 0x14034ce20
     virtual ~ItemColorRow() = default;
     int unknown18;                                          // +0x18
-    unsigned ch0, ch1, ch2;                                 // +0x1c
+    struct Channels { unsigned ch0, ch1, ch2; } color;      // +0x1c
 };
 MS2_GMS2_CHECK_SIZE(ItemColorRow, 0x28);
 
@@ -238,6 +243,7 @@ private:
     friend int LoadPaletteFile(const CString& strPath);                     // 0x14034a040
     friend int LoadColorPalettes();                                         // 0x140349dd0
     friend int ReloadColorPalettes();                                       // 0x14034b1b0
+    void InitAttributeTags();
     friend void ClearItemData();                                            // 0x1403468b0
     // The items, the models and the palettes are in tables of their own; this one keeps only Table/ItemData.xml.
     static ATL::CAtlMap<int, Unk_BmPtr<CColorPaletteInfo> > m_mapPalette;   // 0x14203fcc0
@@ -253,7 +259,7 @@ private:
     ATL::CAtlMap<int, CString> m_mapEnchant;                                // +0x278 by GetEnchantKey
     ATL::CAtlMap<int, CString> m_mapUnlimitedEnchant;                       // +0x2c0 by weapon
     ATL::CAtlMap<ItemTagKey, MS2Ptr<ItemTagParam> > m_mapTag;               // +0x308
-    ATL::CAtlMap<CStringW, int, ATL::CStringElementTraits<CStringW> > m_mapAttributeTag;    // +0x350
+    ATL::CAtlMap<CStringW, ItemAttributeTag, ATL::CStringElementTraits<CStringW> > m_mapAttributeTag;    // +0x350
     ATL::CAtlMap<int, int> m_mapWeaponSpeed;                                // +0x398
     ATL::CAtlMap<int, float> m_mapRevisionRatio;                            // +0x3e0
 #endif  // !MS2_GMS2

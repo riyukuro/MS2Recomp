@@ -18,8 +18,10 @@ extern "C" void* gms2_g_143aab4f8;
 // @gms 0x1415f5b4c ??_L@YAXPEAX_K1P6AX0@Z2@Z
 #ifndef MS2_GMS2_SKIP_GetItemRank
 __forceinline int GetItemRank(int nItemId) { return ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne(nItemId); }
-__forceinline int gms2_GetItemRankRaw(int nItemId) { return ((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRank(nItemId); }
 #endif
+// as an argument of a call the table is asked in place: with a function around it the other arguments are read earlier
+#define gms2_GetItemRankRaw(nItemId) (((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRank(nItemId))
+#define gms2_GetItemRankOrOne(nItemId) (((Unk_GmsItemRankTable*)gms2_g_143aab4f8)->GetRankOrOne(nItemId))
 #ifndef MS2_GMS2_SKIP_GetGamepadState
 __forceinline Unk_GpState* GetGamepadState(Unk_GpSettings* p) { return (Unk_GpState*)((char*)p + 0x1a0); }
 #endif

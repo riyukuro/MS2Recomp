@@ -442,7 +442,7 @@ void GFxMovieBackground::vfunc_4(void* pUnused, const char* szEvent, const Scale
             Scaleform::GFx::Value vArg(pArgs[0]);
             m_spScript = reinterpret_cast<MS2Ptr<AScript>&&>(static_cast<MS2Ptr<ASUIComponent>&&>(Unk_ASCreate<ASUIComponent>(m_18, vArg)));
             if (m_spScript.get() != 0)
-                m_spScript->Invoke("loadBG", GetBackgroundName(), m_nCameraFlag);
+                m_spScript->Invoke /*GMS2 InvokeHere*/("loadBG", GetBackgroundName(), m_nCameraFlag);
             m_spViewport = NiNew MinimapViewport;
             m_n98 = m_spViewport->InitFromFieldMinimap(0);
         }

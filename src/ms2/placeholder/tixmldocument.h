@@ -35,6 +35,7 @@ struct Unk_TiXmlDocumentNode   // = TiXmlNode
     void* m_08; void* m_10; void* m_18; void* m_20; void* m_28; void* m_30;
     void* m_38; void* m_40; void* m_48;
 };
+#ifndef MS2_GMS2_TIXML_STRING
 struct Unk_TiXmlDocumentText   // = TiXmlString
 {
     ~Unk_TiXmlDocumentText() { if (m_rep != &s_nullrep) delete[] (int*)m_rep; }
@@ -42,6 +43,9 @@ struct Unk_TiXmlDocumentText   // = TiXmlString
     void* m_rep;
     static __int64 s_nullrep;
 };
+#else   // tixmlprinter.h came first: one name for the empty text
+typedef TiXmlString Unk_TiXmlDocumentText;
+#endif
 #endif  // MS2_GMS2
 #ifndef MS2_GMS2
 class TiXmlDocument {

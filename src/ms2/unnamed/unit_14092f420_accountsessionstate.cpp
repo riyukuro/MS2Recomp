@@ -137,7 +137,7 @@ class Unk_SkillBook
 public:
     virtual void vfunc_0();
     virtual MS2Ptr<SkillLevelData> vfunc_1(int nSkillId);
-    virtual bool vfunc_2(int nSkillId);
+    virtual bool /*GMS2 int*/ vfunc_2(int nSkillId);
 };
 
 // The "slot in use" restrictions (0x143ab3330).
@@ -345,16 +345,20 @@ unsigned FUN_14092f4e0(int nSkillId)
             {
                 if (reinterpret_cast<Unk_SkillRec*>(spSkill.operator->()->GetSkill())->m_bBlocked)
                     return 0;
-#else   // MS2_GMS2
-            MS2Ptr<CSkill> spUse = reinterpret_cast<MyPC*>(pPc)->GetSkillSystem()->GetSkill(nSkillId);
-            MS2Ptr<SkillLevelData> spSkill(spUse.IsNull() ? 0 : spUse.operator->()->m_spLevel.get());
-            if (spSkill.get() != 0)
-            {
-                if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(spSkill.get()) + 0xce4) != 0)   // blocked, by level here
-                    return 0;
-#endif  // !MS2_GMS2
                 return pPc->FUN_141525480(nSkillId, spSkill.operator->()->HasSequenceName());
             }
+#else   // MS2_GMS2
+            MS2Ptr<CSkill> spUse = reinterpret_cast<MyPC*>(pPc)->GetSkillSystem()->GetSkill(nSkillId);
+            if (spUse != 0)
+            {
+                if (MS2Ptr<SkillLevelData> spSkill = spUse->m_spLevel)
+                {
+                    if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(spSkill.get()) + 0xce4) != 0)   // blocked, by level here
+                        return 0;
+                    return pPc->FUN_141525480(nSkillId, spSkill->HasSequenceName() != 0);
+                }
+            }
+#endif  // !MS2_GMS2
             return pPc->FUN_141525480(nSkillId, true);   // C3: MyPC::FUN_141525480 (mypc.h)
         }
     }
@@ -445,6 +449,16 @@ int FUN_14092f690(int nSkillId, int nItemId, __int64 nItemUid, int nSlot, int nK
     return 1;
 }
 
+#ifdef MS2_GMS2
+// The global client writes the last field of this packet as an unsigned number.
+inline int StoreUInt32(unsigned v, unsigned char* dst) { *(unsigned*)dst = v; return 4; }
+static __forceinline void WriteUInt32(COutPacket& packet, unsigned value)
+{
+    packet.EnsureBufferCapacity(4);
+    packet.m_nLength += StoreUInt32(value, (unsigned char*)&packet.m_aBuffer[0] + packet.m_nLength);
+}
+#endif  // MS2_GMS2
+
 // @0x14092fac0
 int FUN_14092fac0(int nSkillId, int nItemId, __int64 nItemUid, int nSlot)
 {
@@ -506,7 +520,11 @@ int FUN_14092fac0(int nSkillId, int nItemId, __int64 nItemUid, int nSlot)
         packet.WriteInt32(nSkillId);
         packet.WriteInt32(nItemId);
         packet.WriteInt64(nItemUid);
+#ifndef MS2_GMS2
         packet.WriteInt32(-1);
+#else   // MS2_GMS2
+        WriteUInt32(packet, 0xffffffff);
+#endif  // !MS2_GMS2
         FUN_140710590(packet);
     }
     return 1;
@@ -953,7 +971,7 @@ void FUN_140930f20()
 // @0x140930fe0
 void FUN_140930fe0(CInPacket& packet)
 {
-    int nKind = (&reinterpret_cast<Unk_Notice*>(&packet)->m_sub)->vfunc_1();
+    int /*GMS2 unsigned*/ nKind = (&reinterpret_cast<Unk_Notice*>(&packet)->m_sub)->vfunc_1();
     switch (nKind)
     {
     case 0:

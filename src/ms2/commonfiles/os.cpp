@@ -24,7 +24,11 @@ void COSInfo::StartUp() {
         NativeInfo nativeInfo = (NativeInfo)GetProcAddress(GetModuleHandleA("kernel32.dll"), "GetNativeSystemInfo");
         if(nativeInfo) nativeInfo(&m_data->system);
         else GetSystemInfo(&m_data->system);
+#ifndef MS2_GMS2
         if(m_data->system.wProcessorArchitecture == 6 || m_data->system.wProcessorArchitecture == 9) m_data->is64 = true;
+#else   // MS2_GMS2
+        if(6 == m_data->system.wProcessorArchitecture || 9 == m_data->system.wProcessorArchitecture) m_data->is64 = true;
+#endif  // !MS2_GMS2
         m_data->version.dwOSVersionInfoSize = sizeof(OSVERSIONINFOEXA);
         BOOL ok = GetVersionExA((LPOSVERSIONINFOA)&m_data->version);
         if(!ok) {

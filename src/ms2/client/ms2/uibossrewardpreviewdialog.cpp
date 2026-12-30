@@ -212,7 +212,7 @@ void UIBossRewardPreviewDialog::OnLoadComplete()
         GetChildInto<ASTextField>("m_title", m_spTitle);
         MS2Ptr<CNpcData> spNpc = FindNpcData(m_nNpcId);
         if (spNpc.get() != 0)
-            static_cast<Unk_BrmAS*>(static_cast<AScript*>(pDialog))->SetStringMember(s_strIconPath, CString(spNpc->m_strPortrait));
+            static_cast<Unk_BrmAS*>(static_cast<AScript*>(pDialog))->SetStringMember(s_strIconPath, CString(spNpc->m_strPortrait /*GMS2 m_basic.m_strPortrait*/));
     }
     if (MS2Ptr<ASUIComponent> spPreview = GetChild<ASUIComponent>("m_rewardPreview"))
     {
@@ -229,7 +229,7 @@ int UIBossRewardPreviewDialog::SetNpcId(int nNpcId)
     MS2Ptr<CNpcData> spNpc = FindNpcData(nNpcId);
     if (spNpc == 0)
         return 0;
-    if (spNpc->m_nClass != 4 && spNpc->m_nClass != 6)
+    if (spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ != 4 && spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ != 6)
         return 0;
     MS2Ptr<RewardPreviewInfo> spReward = reinterpret_cast<CRewardPreviewTable*>(GetRewardPreviewTable())->GetBoss(nNpcId);
     if (spReward == 0)
@@ -244,7 +244,7 @@ void UIBossRewardPreviewDialog::FUN_140f25bf0()
     MS2Ptr<CNpcData> spNpc = FindNpcData(m_nNpcId);
     if (spNpc == 0)
         return;
-    if (spNpc->m_nClass != 4 && spNpc->m_nClass != 6)
+    if (spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ != 4 && spNpc->m_nClass /*GMS2 m_basic.m_nClass*/ != 6)
         return;
     if (m_spTitle.get() != 0)
     {
@@ -254,8 +254,12 @@ void UIBossRewardPreviewDialog::FUN_140f25bf0()
         }
         else
         {
+#ifndef MS2_GMS2
             unsigned short nLevel = spNpc->GetLevel();
             m_spTitle->SetTextW(FUN_14028dfa0<CStringW, unsigned short>(CStringW(L"s_worldmap_search_map_title"), FUN_1401aa6a0(m_nNpcId), nLevel));
+#else   // MS2_GMS2
+            m_spTitle->SetTextW(FUN_14028dfa0<CStringW, unsigned short>(CStringW(L"s_worldmap_search_map_title"), FUN_1401aa6a0(m_nNpcId), spNpc->m_basic.m_nLevel));
+#endif  // !MS2_GMS2
         }
     }
     MS2Ptr<RewardPreviewInfo> spReward = reinterpret_cast<CRewardPreviewTable*>(GetRewardPreviewTable())->GetBoss(m_nNpcId);

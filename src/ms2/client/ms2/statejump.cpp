@@ -198,7 +198,12 @@ void StateJump::vfunc_3(double fTime)
             {
                 efd::Point3 kJump = m_spJump->m_pos;
                 Vector3 kRot = FUN_140a0b080(reinterpret_cast<const Vector3&>(kJump), reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(m_pOwner->vfunc_18())), reinterpret_cast<const Vector3&>(DAT_143a08cf8));
+#ifndef MS2_GMS2
                 m_pOwner->SetRotationAndTargetYaw(reinterpret_cast<efd::Point3&>(kRot));
+#else   // MS2_GMS2
+                m_pOwner->SetTargetYaw(kRot.z);
+                m_pOwner->vfunc_21(reinterpret_cast<efd::Point3&>(kRot));
+#endif  // !MS2_GMS2
             }
         }
         else
@@ -214,10 +219,17 @@ void StateJump::vfunc_3(double fTime)
                 m_vDir = kWorld;
             }
         }
+#ifndef MS2_GMS2
         float fScale = *reinterpret_cast<Common::Constants::Value<float>*>(reinterpret_cast<char*>(((class Unk_JpConsts*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))) + 0x48e8 /*GMS2 0x4fa0*/)->Get();
         JpBody(m_pOwner)->SetKVelocity((m_vDir * m_pOwner->vfunc_95()) * fScale);
         efd::Point3 kMove = efd::Point3::ZERO;
         m_pOwner->vfunc_68(&kMove, fTime, 0, 0, 0);
+#else   // MS2_GMS2
+        const float fScale = *reinterpret_cast<Common::Constants::Value<float>*>(reinterpret_cast<char*>(((class Unk_JpConsts*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))) + 0x4fa0)->Get();
+        efd::Point3 kVelocity = (m_vDir * m_pOwner->vfunc_95()) * fScale;
+        JpBody(m_pOwner)->SetKVelocity(kVelocity);
+        reinterpret_cast<Unk_PCBaseMoveSlot*>(m_pOwner)->Move(efd::Point3::ZERO, fTime, 0, 0, 0);
+#endif  // !MS2_GMS2
     }
     else
     {
@@ -269,7 +281,10 @@ void StateJump::vfunc_8(double fTime)
 #ifndef MS2_GMS2
         if (!FUN_1417b9460() && pPC != 0 && IsJumpTimeElapsed() && FUN_1417d6620() == 0)
 #else   // MS2_GMS2
-        if (!FUN_1417b9460() && FUN_1417d6620() == 0 && pPC != 0)
+        MS2Ptr<CSkillRecord> spSkill = m_pOwner->vfunc_104(true, true, false);
+        if (spSkill != 0)
+            m_pOwner->vfunc_102(spSkill, 1);
+        else if (FUN_1417d6620() == 0 && pPC != 0)
 #endif  // !MS2_GMS2
         {
             if (pPC->GetRidee())

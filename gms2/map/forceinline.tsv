@@ -261,7 +261,6 @@
 1414800a0	?FUN_1414800a0@CMeshUVPicker@@QEAAPEAVNiMaterial@@_N@Z	client/ms2/meshuvpicker.cpp
 14148a120	?SetWorkingDirectory@MS2@@SAX_N@Z	client/ms2/ms2.cpp
 14148a820	?MessageLoop@MS2@@QEAAXXZ	client/ms2/ms2.cpp
-14148e860	?CreateLogger@MS2@@QEAAPEAVLogger@efd@@XZ	client/ms2/ms2.cpp
 140d8b470	?StartRumble@MS2InputService@@QEAAXXZ	client/ms2/ms2inputservice.cpp
 140d8b600	?IsComboKeyDown@MS2InputService@@QEAAHH@Z	client/ms2/ms2inputservice.cpp
 140d8b6a0	?WasComboKeyPressed@MS2InputService@@QEAAHH@Z	client/ms2/ms2inputservice.cpp
@@ -348,7 +347,6 @@
 1416d0800	?FUN_1416d0800@CQuestManager@@QEAAHH@Z	client/ms2/questmanager_2.cpp
 1416e66f0	?GetCompleteText@CQuestUIData@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ	client/ms2/questuidata.cpp
 1416f5250	?Build@Unk_WeightedPicker@@QEAA_NXZ	client/ms2/randomeffectparam.cpp
-140b7ec60	?deallocate@?$allocator@UUnk_Int3@@@std@@QEAAXQEAUUnk_Int3@@_K@Z	client/ms2/reactor.cpp
 140aad5c0	?OnReconnectResult@CReconnectionManagerCli@@QEAAXH@Z	client/ms2/reconnectionmanagercli.cpp
 1416fc250	?GetTokenArgument@CReservedWordTable@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V23@@Z	client/ms2/reservedwordtable.cpp
 140dc3630	?IsJobValid@RewardPreviewItem@@QEAA_NPEAVPC@@@Z	client/ms2/rewardpreviewitem.cpp
@@ -443,7 +441,6 @@
 14173fc40	?FUN_14173fc40@CSceneStateGame@@QEAAXAEAVCInPacket@@@Z	client/ms2/scenestategame.cpp
 14173fe20	?CheckDebugKeyCombo@CSceneStateGame@@QEAAHXZ	client/ms2/scenestategame.cpp
 140aafd60	?GetAdditional@SkillDataTableCli@@SA?AV?$MS2Ptr@VAdditionalData@@@@I@Z	client/ms2/skilldatatablecli.cpp
-141760980	?GetHotkey@SkillSlot@@QEAAHH@Z	client/ms2/skillslot.cpp
 141764be0	?FUN_141764be0@CSkillSystem@@QEAAHH@Z	client/ms2/skillslot.cpp
 141769440	?FUN_141769440@CSkillSystem@@SAXH@Z	client/ms2/skillslot.cpp
 141769b70	?FUN_141769b70@CSkillSystem@@QEAAHV?$MS2Ptr@VSkillLevelData@@@@PEAUUnk_InventorySkillRequest@@@Z	client/ms2/skillslot.cpp
@@ -479,12 +476,9 @@
 1417f4d20	?PlaySuperArmorEffect@StateSkill@@QEAAXXZ	client/ms2/stateskill.cpp
 1417f5780	?FindCoupleActionDialog@@YAPEAVUICoupleActionDialog@@H@Z	client/ms2/stateskill.cpp
 141813790	?FUN_141813790@CStringTable@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@V23@0@Z	client/ms2/stringtable.cpp
-141814750	?FUN_141814750@CStringTable@@QEAAHV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AEAV?$CAtlMap@HV?$MS2Ptr@VCDesc@CStringTable@@@@V?$CElementTraits@H@ATL@@V?$CElementTraits@V?$MS2Ptr@VCDesc@CStringTable@@@@@3@@3@AEAVCCacheData@@@Z	client/ms2/stringtable.cpp
 141819280	?FUN_141819280@CStringCache@CStringTable@@QEAAHXZ	client/ms2/stringtable.cpp
 141820e00	?FUN_141820e00@@YA?AVNiPoint3@@AEBVPoint3@efd@@000M@Z	client/ms2/swoosheffectparam.cpp
 140cacc30	?FUN_140cacc30@TabContentsPetCollect@@QEAAXXZ	client/ms2/tabcontentspetcollect.cpp
-140cb6180	?MoveSelectedToPool@TabContentsPetCompose@@QEAAHH@Z	client/ms2/tabcontentspetcompose.cpp
-140acc380	?MoveSelectedToPool@TabContentsPetEvolution@@QEAAHH@Z	client/ms2/tabcontentspetevolution.cpp
 140cbb750	?OnAutoItemPick@PetInfoSkill@@QEAAXXZ	client/ms2/tabcontentspetinfo.cpp
 140cbc2f0	?LoadRenderTarget@PetInfoPreview@@QEAAXXZ	client/ms2/tabcontentspetinfo.cpp
 140b95220	?FUN_140b95220@TabContentsPetRemakeOption@@QEAAXAEAV?$CAtlArray@_KV?$CElementTraits@_K@ATL@@@ATL@@@Z	client/ms2/tabcontentspetremakeoption.cpp
@@ -553,7 +547,6 @@
 140bbcb20	?ChangeList@UIBlueprintMarketDialog@@QEAA_NAEAVASData@@_N@Z	client/ms2/uiblueprintmarketdialog.cpp
 140bbd4b0	?OnChangePageRequest@UIBlueprintMarketDialog@@QEAAXAEAVASData@@@Z	client/ms2/uiblueprintmarketdialog.cpp
 140bbeaa0	?Invoke@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDAEBVASDataProvider@@@Z	client/ms2/uiblueprintmarketdialog.cpp
-140bbeb40	?FUN_140bbeb40@AScript@@QEAA?AVValue@GFx@Scaleform@@PEBDAEBVASArray@@H_NV234@@Z	client/ms2/uiblueprintmarketdialog.cpp
 140bbfa10	??0TMeratMarketBillDataParam@@QEAA@XZ	client/ms2/uiblueprintmarketdialog.cpp
 141031890	?UpdateScreenPosition@UIBootyPopup@@QEAAXXZ	client/ms2/uibootypopup.cpp
 1418d6d00	?BuildHomeBlockList@UICommunityDialog@@QEAAXXZ	client/ms2/uibuddyeventlistener.cpp
@@ -664,8 +657,6 @@
 14195b540	?HideSummary@UIGuideEvent@@QEAAXH@Z	client/ms2/uiguideeventarrow.cpp
 141969e80	?CreateCreatePage@UIGuildDialog@@QEAAXXZ	client/ms2/uiguilddialog.cpp
 141969ee0	?CreateJoinPage@UIGuildDialog@@QEAAXXZ	client/ms2/uiguilddialog.cpp
-14196a320	?CreateChampionshipPage@UIGuildDialog@@QEAAXXZ	client/ms2/uiguilddialog.cpp
-14196a3b0	?CreatePvpHistoryPage@UIGuildDialog@@QEAAXXZ	client/ms2/uiguilddialog.cpp
 14196a590	?CreateSkillPage@UIGuildDialog@@QEAAXXZ	client/ms2/uiguilddialog.cpp
 14196a640	?CreateMemberSkillPage@UIGuildDialog@@QEAAXXZ	client/ms2/uiguilddialog.cpp
 14196b0e0	?CreateHousePage@UIGuildDialog@@QEAAXXZ	client/ms2/uiguilddialog.cpp
@@ -674,7 +665,6 @@
 1419754b0	?OpenRealtimeRankPage@UIGuildDialog@@QEAA_NXZ	client/ms2/uiguilddialog.cpp
 141975500	?OpenRankPage@UIGuildDialog@@QEAA_NXZ	client/ms2/uiguilddialog.cpp
 141975550	?OpenPvpRankPage@UIGuildDialog@@QEAA_NXZ	client/ms2/uiguilddialog.cpp
-1412c4930	?Invoke@Unk_FtEntity@@QEAA?AVValue@GFx@Scaleform@@PEBDV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@HH@Z	client/ms2/uiguildflagtooltip.cpp
 140c1f590	?ReleaseBoundIcons@UIHideAndSeekResultDialog@@QEAAXXZ	client/ms2/uihideandseekresultdialog.cpp
 1412c6070	?FUN_1412c6070@UIHomeInfoDialog@@QEAAXXZ	client/ms2/uihomeinfodialog.cpp
 1412c7140	?GetAddressText@UIHomeInfoDialog@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ	client/ms2/uihomeinfodialog.cpp
@@ -695,7 +685,6 @@
 140c2a6a0	?OnBlueprintExport@UIHomeMenuDialog@@QEAAXXZ	client/ms2/uihomemenudialog.cpp
 140c2a720	?OnBlueprintShop@UIHomeMenuDialog@@QEAAXXZ	client/ms2/uihomemenudialog.cpp
 140c2ad90	?GetStateFrameName@UIHomeMenuDialog@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ	client/ms2/uihomemenudialog.cpp
-140fa99b0	?SetHomeOpenType@UIHomeOptionDialog@@QEAAXEV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z	client/ms2/uihomeoptiondialog.cpp
 140fa9a50	?SetPermissionRow@UIHomeOptionDialog@@QEAAXHH@Z	client/ms2/uihomeoptiondialog.cpp
 140fa9bd0	?SendRequestCubeMode49@UIHomeOptionDialog@@QEAAXXZ	client/ms2/uihomeoptiondialog.cpp
 14198b100	?Update@UIHouseMarkEntity@@QEAAXXZ	client/ms2/uihousemark.cpp
@@ -758,7 +747,6 @@
 1419f3370	?OnRideOff@UIMainPlayerInfo@@QEAAXXZ	client/ms2/uimainplayerinfo.cpp
 1419f3590	?FUN_1419f3590@UIMainPlayerInfo@@QEAAXXZ	client/ms2/uimainplayerinfo.cpp
 1419f3630	?OnPrevPage@UIMainPlayerInfo@@QEAA_NXZ	client/ms2/uimainplayerinfo.cpp
-140ea7e70	?FillFeeTexts@UIMarketBillDialog@@QEAAMV?$MS2Ptr@VASTextField@@@@0AEBV?$CAtlMap@W4ePayType@@_JV?$CElementTraits@W4ePayType@@@ATL@@V?$CElementTraits@_J@3@@ATL@@@Z	client/ms2/uimarketbilldialog.cpp
 140ea8ab0	?FillPaybackTexts@UIMarketBillDialog@@QEAAMV?$MS2Ptr@VASTextField@@@@0AEBV?$CAtlMap@W4ePayType@@_JV?$CElementTraits@W4ePayType@@@ATL@@V?$CElementTraits@_J@3@@ATL@@@Z	client/ms2/uimarketbilldialog.cpp
 1419f5c80	?PlayCountSound@UIMassiveEvent@@QEAAXXZ	client/ms2/uimassiveevent.cpp
 1419f5dd0	?FUN_1419f5dd0@UIMassiveEvent@@QEAAXXZ	client/ms2/uimassiveevent.cpp
@@ -854,7 +842,6 @@
 141ac8900	?FUN_141ac8900@UISceneGameBeautyShop@@QEAAXXZ	client/ms2/uiscenegame.cpp
 141ace9e0	?ResetServerDialog@UISceneLobbyServer@@QEAAXXZ	client/ms2/uiscenelobbyselect.cpp
 141acf420	?FUN_141acf420@UISceneLogin@@QEAAXXZ	client/ms2/uiscenelogin.cpp
-141acf7c0	?FUN_141acf7c0@UISceneLogin@@QEAAXXZ	client/ms2/uiscenelogin.cpp
 141acfcc0	?OnEndPopdown@UISceneLogin@@QEAAXXZ	client/ms2/uiscenelogin.cpp
 141acffa0	?Invoke@Unk_LgAS@@QEAA?AVValue@GFx@Scaleform@@PEBDHH@Z	client/ms2/uiscenelogin.cpp
 141ad28f0	?SendLoginRequest@UIServerListDialog@@QEAAXPEAX@Z	client/ms2/uiserverlistdialog.cpp
@@ -926,7 +913,6 @@
 141b5d390	?SendRequestWorldmapMode1@UIWorldMapDialog@@QEAAXXZ	client/ms2/uiworldmapdialog.cpp
 141b6fee0	?FUN_141b6fee0@@YAMPEAVNiSequenceData@@AEBVNiFixedString@@M@Z	client/ms2/util.cpp
 141b71b00	?GetPlayerSkin@@YAPEAVNiObject@@XZ	client/ms2/util.cpp
-141b73ab0	?BuildMesh@CWarFogEffect@@QEAAXPEBUUnk_WarFogParam@@@Z	client/ms2/warfogeffect.cpp
 141b76b30	?CopyMembers@WeaponAttachTransformNode@@QEAAXPEAV1@AEAVNiCloningProcess@@@Z	client/ms2/weaponattachtransformnode.cpp
 141b78140	?MatchURL@CWebBrowserService@@SA_NAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PEAV?$CAtlRegExp@VCAtlRECharTraitsA@ATL@@@3@@Z	client/ms2/webbrowserservice.cpp
 141b91010	?RecreateRenderer@CWindowService@@QEAA_N_NII@Z	client/ms2/windowservice.cpp
@@ -1015,7 +1001,6 @@
 140532220	?FUN_140532220@CItemBreakManager@@QEAAXXZ	commonfiles/itembreakmanager.cpp
 140532ab0	?FUN_140532ab0@CItemBreakManager@@QEAAHXZ	commonfiles/itembreakmanager.cpp
 140540eb0	??1ItemProperty@@QEAA@XZ	commonfiles/itemdata.cpp
-140585c40	?Add@TDefaultItems@CItemDefaultData@@QEAAXHW4Unk_ItemDefaultKind@@V?$MS2Ptr@UDefaultItemData@@@@@Z	commonfiles/itemdefaultdata.cpp
 1405ac260	?ReloadIfChanged@CItemGemPropertyTable@@QEAA_NXZ	commonfiles/itemgempropertytable.cpp
 1405b5610	?Reload@CItemLapenshardTable@@QEAAHXZ	commonfiles/itemlapensharddata.cpp
 140626f20	?FUN_140626f20@@YAGI@Z	commonfiles/itemsocketsystemutil.cpp
@@ -1049,7 +1034,6 @@
 140747350	?FUN_140747350@CQuestManagerCommon@@QEAA_NH@Z	commonfiles/questdata.cpp
 140770af0	?Load@RewardContents@@QEAA_NPEAX@Z	commonfiles/rewardcontentstable.cpp
 1407719b0	?GetMeso@RewardContentsTable@@QEAA_JING@Z	commonfiles/rewardcontentstable.cpp
-140771ad0	?GetItems@RewardContentsTable@@QEAAXIGAEAV?$vector@UItemEntity@@V?$allocator@UItemEntity@@@std@@@std@@@Z	commonfiles/rewardcontentstable.cpp
 14078d140	?vfunc_6@CScriptContent@@UEAAXAEAVCByteBuffer@@@Z	commonfiles/scriptcontent.cpp
 14078d410	?WriteTo@CCinematicDistractor@@QEAAXAEAVCOutputStream@@@Z	commonfiles/scriptcontent.cpp
 1407b0e70	?GetSetCount@CSetItemManager@@QEAAIAEBU?$pair@IW4T@eSetItemLayer@@@std@@@Z	commonfiles/setiteminfo_2.cpp
@@ -1059,7 +1043,6 @@
 140809380	??1CSkillSet@@UEAA@XZ	commonfiles/skillset.cpp
 140873420	?XmlGetAttr@@YAHPEAVTiXmlElement@@PEBDAEAV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z	commonfiles/tinyxmlhelper.cpp
 140874760	?XmlQuery@@YAHPEAVTiXmlElement@@PEBDAEAVPoint3@efd@@@Z	commonfiles/tinyxmlhelper.cpp
-1408b3aa0	?FUN_1408b3aa0@CubeItemInfo@@QEAAXAEAVCInPacket@@@Z	commonfiles/ugcmapoptions.cpp
 1408b4450	?FUN_1408b4450@UserUGCMapInfo@@QEBAXAEAVCOutputStream@@H@Z	commonfiles/ugcmapoptions.cpp
 1408b51d0	?FUN_1408b51d0@Cube@@QEAAHXZ	commonfiles/ugcmapoptions.cpp
 1408b56c0	?FUN_1408b56c0@@YAHV?$MS2Ptr@VCItemData@@@@@Z	commonfiles/ugcmapoptions.cpp
@@ -1078,7 +1061,6 @@
 1422e51c0	?GetVerticalAlignName@ASTextFieldEx@@SA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z	gfxui/astextfieldex.cpp
 1422c6160	?RegisterMouseEvent@ASTooltipManager@@QEAAXAEBVValue@GFx@Scaleform@@@Z	gfxui/astooltipmanager.cpp
 1422c61d0	?UnregisterMouseEvent@ASTooltipManager@@QEAAXAEBVValue@GFx@Scaleform@@@Z	gfxui/astooltipmanager.cpp
-1422c6240	?GetTooltipManager@@YA?AV?$MS2Ptr@VASTooltipManager@@@@H@Z	gfxui/astooltipmanager.cpp
 1422ae7d0	?FUN_1422ae7d0@GFxManager@@QEAAXXZ	gfxui/gfxmanager.cpp
 1422af2d0	?IsTextFieldFocused@GFxManager@@QEAAHH@Z	gfxui/gfxmanager.cpp
 1422af960	?GetImeInputLanguage@GFxManager@@QEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@H@Z	gfxui/gfxmanager.cpp
@@ -1090,7 +1072,6 @@
 1422ebb80	?SelectFontConfig@NiGFxLocalizeManager@@QEAA_NPEAVLoader@GFx@Scaleform@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	gfxui/nigfxlocalizemanager.cpp
 1422c8970	??1BindData@NotifyContext@@UEAA@XZ	gfxui/notifycontext.cpp
 1422e6640	?AddEntity@UIAlignWidget@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	gfxui/uialignwidget.cpp
-1422dbb40	?GetGFxValue@UISwfEntity@@QEAAAEBVValue@GFx@Scaleform@@XZ	gfxui/uiswfentity.cpp
 1422dbf80	?LoadSwfPath@UISwfEntity@@QEAAXAEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@HHH@Z	gfxui/uiswfentity.cpp
 1422dc0b0	?Unload@UISwfEntity@@QEAAXXZ	gfxui/uiswfentity.cpp
 1422d4380	?FindEntityByTypeName@UISwfEntityManager@@QEAAPEAVUISwfEntity@@AEBV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	gfxui/uiswfentitymanager.cpp
@@ -1122,7 +1103,6 @@
 140f832f0	?FUN_140f832f0@ItemSocketSystemPageSocketUnlock@@QEAAXXZ	unnamed/unit_140f7d060_itemsocketsystempagesocketunlock.cpp
 141018260	?FUN_141018260@Unk_PvpTimer@@QEAAX_KHHHI@Z	unnamed/unit_141017950_pvprankinglist.cpp
 14107b2d0	?FUN_14107b2d0@@YAXXZ	unnamed/unit_14107ac30_tcreatecharinfo.cpp
-141084740	?BuildLines@CCylinderCollision@@QEAAXPEAVNiMesh@@PEAVPoint3@efd@@I@Z	unnamed/unit_141083230_cylindercollision.cpp
 14108e300	?Update@CNpcVibrate@@QEAAXMAEAVPoint3@efd@@PEAVCNpc@@@Z	unnamed/unit_14108e1e0_npcactorandvibrate.cpp
 14116f480	?SetFloatsExtraData@@YAXPEAVNiObjectNET@@AEBVNiFixedString@@IPEBM@Z	unnamed/unit_14116e3f0_customizedmeshdecaltextures.cpp
 14123fa70	?SetRestitutionMaterial@GameObjectController@@QEAAXPEAVNxActor@@@Z	unnamed/unit_14123f5b0_gameobjectcontrollerphysxhelpers.cpp
@@ -1147,3 +1127,5 @@
 141661840	?FUN_141661840@PC@@QEAAXHF@Z	client/ms2/pc.cpp
 141477d40	?FUN_141477d40@@YAXPEAUUnk_MakeupProxyData@@PEAVNiFloatsExtraData@@@Z	client/ms2/makeupcontroller.cpp
 141b72480	?GetTextKeyTime@@YAMPEAVNiControllerSequence@@AEBVNiFixedString@@@Z	client/ms2/util.cpp
+140d098a0	?OnPerformEnd@CInstrumentManager@@QEAAXH@Z	client/ms2/instrumentmanager.cpp
+140f8e220	?FUN_140f8e220@UIPartySearchDialog@@QEAAHHHAEAV?$CAtlArray@V?$MS2Ptr@VCMatchPartyRecruit@@@@V?$CElementTraits@V?$MS2Ptr@VCMatchPartyRecruit@@@@@ATL@@@ATL@@@Z	client/ms2/uipartysearchdialog.cpp

@@ -140,6 +140,11 @@ public:
 //   for FUN_141bd0420 (the entities of a model): it is WorldService's own member.
 void* FUN_140b285a0(void* p);
 void* FUN_140b285b0(void* p);
+
+#ifdef MS2_GMS2
+// the entity list of a tag: is there one at all (its count is at +0x10)
+inline bool HasEntity(const void* pList) { return *(const unsigned __int64*)((const char*)pList + 0x10) > 0; }
+#endif  // MS2_GMS2
 // 0x1406c3780 = Unk_Rgb3b::ToColor (rgb bytes -> 0..1 floats, fieldproperty.h)
 void FUN_140b27ec0(void* ent, unsigned id, void* p);
 void FUN_140b27f00(void* ent, unsigned id, void* p);
@@ -235,7 +240,7 @@ void FieldPropertyWeatherCli::vfunc_5() { TSingleton<CEffectService>::GetInstanc
 void FieldPropertyAmbientLightCli::vfunc_4()
 {
     Unk_WsC_TagPtr h = WorldService::GetInstance()->FUN_141bd0420(0x169ea355);
-    if (h == 0 || !FUN_140b285a0(h.operator->()))
+    if (h == 0 || !FUN_140b285a0 /*GMS2 HasEntity*/(h.operator->()))
         return;
     efd::SmartPointer<egf::Entity> ent(*(const efd::SmartPointer<egf::Entity>*)FUN_140b285b0(h.operator->()));
 #ifndef MS2_GMS2
@@ -247,7 +252,12 @@ void FieldPropertyAmbientLightCli::vfunc_4()
         return;
     }
 #endif  // !MS2_GMS2
+#ifndef MS2_GMS2
     FUN_140b27f00(ent.operator->(), 0xb086f4a8, (void*)&static_cast<const Unk_Vec3f&>(m_color.ToColor()));
+#else   // MS2_GMS2
+    Unk_Vec3f kColor = m_color.ToColor();
+    FUN_140b27f00(ent.operator->(), 0xb086f4a8, &kColor);
+#endif  // !MS2_GMS2
 }
 
 // @0x140b27a80
@@ -259,7 +269,7 @@ Unk_Vec3f FieldPropertyAmbientLightCli::GetColor() const { return m_color.ToColo
 void FieldPropertyDirectionalLightCli::vfunc_4()
 {
     Unk_WsC_TagPtr h = WorldService::GetInstance()->FUN_141bd0420(0x628f2cf9);
-    if (h == 0 || !FUN_140b285a0(h.operator->()))
+    if (h == 0 || !FUN_140b285a0 /*GMS2 HasEntity*/(h.operator->()))
         return;
     efd::SmartPointer<egf::Entity> ent(*(const efd::SmartPointer<egf::Entity>*)FUN_140b285b0(h.operator->()));
 #ifndef MS2_GMS2
@@ -295,7 +305,11 @@ void FieldPropertyPhotoStudioCli::vfunc_5() { TSingleton<CUIService>::GetInstanc
 // C3: the map is the real efd::map<unsigned, Unk_PropertyCacheEntry> (find 0x140948250, end 0x1409481f0,
 // const_iterator::operator== 0x140947540, operator[] 0x140947580; glue in actioncameramode, see propertycache.h).
 struct Unk_PropertyCacheEntry {     // C3: was the free FUN_140947490 (the inline ctor of alphaanimation's view)
+#ifndef MS2_GMS2
     Unk_PropertyCacheEntry(unsigned nId, void* pValue, unsigned nType);   // 0x140947490
+#else   // MS2_GMS2
+    Unk_PropertyCacheEntry(unsigned nId, void* pValue, unsigned nType) : m_id(nId), m_pValue(pValue), m_type(nType) {}
+#endif  // !MS2_GMS2
     Unk_PropertyCacheEntry() : m_id(0), m_pValue(NULL), m_type(0) {}   unsigned m_id; void* m_pValue; unsigned m_type;   // () 0x1409474d0
 };
 typedef efd::map<unsigned, Unk_PropertyCacheEntry> Unk_PropertyCacheMap;

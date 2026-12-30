@@ -49,9 +49,9 @@ static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "Price
 extern Unk_MessageBoxStatic g_messageBoxState;                // 0x143af3df8
 #define DAT_143b02320 (*(Unk_MsgPoint2*)&efd::Point2::ZERO) // C3: was extern Unk_MsgPoint2 DAT_143b02320; the zero point both ctor fields start from
 
-static CString s_strDialogOpen = "dialog_open";
-static CString s_strSystemNoticeConfirm = "system_notice_confirm";
-static CString s_strSystemNoticeError = "system_notice_error";
+static /*GMS2 extern*/ CString s_strDialogOpen = "dialog_open";
+static /*GMS2 extern*/ CString s_strSystemNoticeConfirm = "system_notice_confirm";
+static /*GMS2 extern*/ CString s_strSystemNoticeError = "system_notice_error";
 
 // "label" / "index": member names of the drop-down rows, initialised by uimessagebox.cpp.
 extern CString DAT_143af3e28;
@@ -113,6 +113,22 @@ CString GetTextTypeName(int nTextType);                               // the AS 
 CString GetSoundName(int nSound);                                  // the sound event name
 CString ToNarrowString(const CStringW& str);
 bool ParseBoolW(const CStringW& str);
+
+#ifdef MS2_GMS2
+// The image has this function in one file with FillObj (KMS 0x141a03130): the compiler counts the two calls of the string sum.
+// @gms 0x140dca7e0 ?OnChangeTime@CMsgBoxData@@QEAAXPEAVUIMessageBox@@H@Z
+void CMsgBoxData::OnChangeTime(UIMessageBox* pBox, int nSec)
+{
+    bool bShown = pBox != NULL && (pBox->GetScript().get() ? true : false);
+    if (bShown && (m_nFlags & 4) != 0 && m_timer.m_nShowFormat != 0)
+    {
+        m_timer.m_nArmed = nSec;
+        CStringW strTail(L"\n");
+        strTail += StringFormat<int>(m_timer.m_strFormat, nSec);
+        pBox->GetScript()->Invoke("onProcessFunction", "updateMsg", m_strMsg + strTail);
+    }
+}
+#endif  // MS2_GMS2
 
 // @0x141a034d0
 int CMsgBoxData::FillObj(ASObj& obj)
@@ -292,8 +308,13 @@ int CMsgBoxData::IsTimerExpired() const
 #pragma warning(disable : 4715)   // the false path returns the first call's (zero) result
 int CMsgBoxData::FUN_141a04a30()
 {
+#ifndef MS2_GMS2
     if (HasCallback())
         return InvokeCallback(1, &m_movie);
+#else   // MS2_GMS2
+    if (!m_callback.IsNull())
+        return m_callback(1, *this);
+#endif  // !MS2_GMS2
 }
 #pragma warning(pop)
 
@@ -313,8 +334,12 @@ bool CMsgBoxData::IsCheckbox0Checked()
     }
     ASMovieClip root(m_movie, 2);
     MS2Ptr<ASCheckBox> check;
+#ifndef MS2_GMS2
     ASCheckBox* pCheck = root.FUN_140c12010("m_checkbox0", check).get();
     if (pCheck != 0)
+#else   // MS2_GMS2
+    if (root.FUN_140c12010("m_checkbox0", check).get() != 0)
+#endif  // !MS2_GMS2
         return check->IsSelected();
     return false;
 }
@@ -329,8 +354,12 @@ bool CMsgBoxData::IsCheckbox1Checked()
     }
     ASMovieClip root(m_movie, 2);
     MS2Ptr<ASCheckBox> check;
+#ifndef MS2_GMS2
     ASCheckBox* pCheck = root.FUN_140c12010("m_checkbox1", check).get();
     if (pCheck != 0)
+#else   // MS2_GMS2
+    if (root.FUN_140c12010("m_checkbox1", check).get() != 0)
+#endif  // !MS2_GMS2
         return check->IsSelected();
     return false;
 }
@@ -345,8 +374,12 @@ CStringW CMsgBoxData::GetInputText()
     }
     ASMovieClip root(m_movie, 2);
     MS2Ptr<ASTextInput> input;
+#ifndef MS2_GMS2
     ASTextInput* pInput = root.FUN_140bbe940("m_textInput", input).get();
     if (pInput != 0)
+#else   // MS2_GMS2
+    if (root.FUN_140bbe940("m_textInput", input).get() != 0)
+#endif  // !MS2_GMS2
         return input->GetText();
     return CStringW(L"");
 }
@@ -534,7 +567,7 @@ void CMsgBoxData::FillBuffObj(ASObj& obj)
     if (spAttr.get() != 0)
     {
         obj.SetWStringMember("buffDesc", m_buff.m_strDesc);
-        obj.SetStringMember("buffIcon", spAttr->m_ui.m_strIcon);
+        obj.SetStringMember("buffIcon", spAttr->m_ui /*GMS2 m_prop.m_ui*/.m_strIcon);
         obj.SetWStringMember("extraBuffDesc", m_buff.m_strExtra);
     }
 }
@@ -572,7 +605,7 @@ void CMsgBoxData::FillRequireItemsObj(ASObj& obj)
     for (size_t i = 0; i < items.GetCount(); i++)
     {
         MS2Ptr<CItem> spItem(new CItem);
-        if (spItem->FUN_140523c40(items[i].m_itemId, items[i].vfunc_o18_1(), 0))
+        if (spItem->FUN_140523c40(items[i].m_itemId, items[i].vfunc_o18_1 /*GMS2 .FieldRank*/(), 0))
         {
             spItem->SetCountClamped(items[i].m_count);
             CString strBind;

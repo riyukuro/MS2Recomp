@@ -165,7 +165,7 @@ struct Unk_RayCastInfo
     efd::Point3 m_origin;                               // +0x00
     efd::Point3 m_dir;                                  // +0x0c
     float m_maxDist;                                    // +0x18
-    int m_groups;                                       // +0x1c
+    int /*GMS2 unsigned*/ m_groups;                                       // +0x1c
     void* m_20;
     void* m_28;
     void* m_hitEntity;                                  // +0x30
@@ -285,6 +285,11 @@ void StateMicroGameRps::EndOfSequence(NiActorManager*, unsigned int, NiControlle
         pRider->FUN_14166cc40(0x9d);
         pRider->vfunc_59(1, 0, 0, 0);
         break;
+
+#ifdef MS2_GMS2
+    default:
+        break;
+#endif  // MS2_GMS2
     }
 }
 
@@ -324,8 +329,15 @@ void StateMicroGameRps::vfunc_9(double fTime)
     CString strAnim;
     if (!m_pOwner->GetEmotionAnimation(&strKey, strAnim, 0))
         return;
+#ifndef MS2_GMS2
     efd::utf8string kAnim((const char*)strAnim);
     m_pOwner->PlayAnimation(kAnim, 1.0f, false, false);
+#else   // MS2_GMS2
+    {
+        efd::utf8string kAnim((const char*)strAnim);
+        m_pOwner->PlayAnimation(kAnim, 1.0f, false, false);
+    }
+#endif  // !MS2_GMS2
 }
 
 // @0x140b870a0

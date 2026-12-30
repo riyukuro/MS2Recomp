@@ -37,6 +37,10 @@
 #include "ms2/placeholder/fittingdollpc.h"  // C3: PC (efd::DynamicCast<PC, GameObject>)
 #include "ms2/client/ms2/effectservice.h"
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cnpc.h"      // CNpc (efd::DynamicCast<CNpc, GameObject>)
+#endif  // MS2_GMS2
+
 // ---- exe callees (recovered elsewhere / not yet) ----
 unsigned long GetTickCountMs2(void);
 bool IsNearlyEqual(float a, float b);                       // nearly equal
@@ -131,6 +135,49 @@ template<> inline Unk_RtePlayer* ATL::CComPtr<Unk_RtePlayer>::operator=(const AT
 
 typedef ATL::CRBMap<unsigned, ATL::CComPtr<Unk_RtePlayer> > RtePlayerMap;
 typedef ATL::CRBMap<unsigned, ATL::CComPtr<Unk_UpperNpc> > RteNpcMap;
+
+#ifdef MS2_GMS2
+// Pointer to a character of the field maps; the assignment stores the new pointer before it is referenced.
+template <class T>
+class Unk_RteObjPtr
+{
+public:
+    Unk_RteObjPtr() : p(0) {}
+    ~Unk_RteObjPtr()
+    {
+        if (p)
+            p->Release();
+    }
+    void operator=(T* pNew)
+    {
+        if (p != pNew)
+        {
+            T* pOld = p;
+            p = pNew;
+            if (p)
+                p->AddRef();
+            if (pOld)
+                pOld->Release();
+        }
+    }
+    void operator=(const ATL::CComPtr<T>& sp)
+    {
+        if (sp.p != p)
+        {
+            T* pOld = p;
+            p = sp.p;
+            if (p)
+                p->AddRef();
+            if (pOld)
+                pOld->Release();
+        }
+    }
+    operator T*() const { return p; }
+    T* operator->() const { return p; }
+private:
+    T* p;
+};
+#endif  // MS2_GMS2
 
 // @0x140aac710
 CRandomTargetEffect* Unk_RtePlayer::GetEffectPtr() const
@@ -382,9 +429,17 @@ MS2Ptr<CRandomTargetEffect> CRandomTargetEffectController::FindByPlayerMap(unsig
     MS2Ptr<CRandomTargetEffect> spResult(0);
     RtePlayerMap* pMap = reinterpret_cast<RtePlayerMap*>(
         reinterpret_cast<WorldService*>(((class Unk_AttendAvatarMgr*)WorldService::GetInstance()))->GetPlayerMap());
+#ifndef MS2_GMS2
     ATL::CComPtr<Unk_RtePlayer> spObj(NULL);
     pMap->Lookup(nId, spObj);
     if (spObj)
+#else   // MS2_GMS2
+    Unk_RteObjPtr<Unk_RtePlayer> spObj;
+    const RtePlayerMap::CPair* pPair = pMap->Lookup(nId);
+    if (pPair != 0)
+        spObj = pPair->m_value;
+    if (spObj)
+#endif  // !MS2_GMS2
         spResult.AssignRaw(spObj->GetEffectPtr());
     return spResult;
 }
@@ -395,9 +450,17 @@ MS2Ptr<CRandomTargetEffect> CRandomTargetEffectController::FindByNpcMap(unsigned
     MS2Ptr<CRandomTargetEffect> spResult(0);
     RteNpcMap* pMap = reinterpret_cast<RteNpcMap*>(
         reinterpret_cast<WorldService*>(((class Unk_AttendAvatarMgr*)WorldService::GetInstance()))->GetNpcMap());
+#ifndef MS2_GMS2
     ATL::CComPtr<Unk_UpperNpc> spObj(NULL);
     pMap->Lookup(nId, spObj);
     if (spObj)
+#else   // MS2_GMS2
+    Unk_RteObjPtr<Unk_UpperNpc> spObj;
+    const RteNpcMap::CPair* pPair = pMap->Lookup(nId);
+    if (pPair != 0)
+        spObj = pPair->m_value;
+    if (spObj)
+#endif  // !MS2_GMS2
         spResult = spObj->GetEffect();
     return spResult;
 }
@@ -409,7 +472,11 @@ MS2Ptr<CRandomTargetEffect> CRandomTargetEffectController::Find(unsigned nId)
     void* pObj = reinterpret_cast<WorldService*>(((class Unk_AttendAvatarMgr*)WorldService::GetInstance()))->FindObjectById(nId);
     if (Unk_RtePlayer* pPlayer = reinterpret_cast<Unk_RtePlayer*>(efd::DynamicCast<PC, GameObject>(reinterpret_cast<GameObject*>(pObj))))
         spResult.AssignRaw(pPlayer->GetEffectPtr());
+#ifndef MS2_GMS2
     else if (Unk_UpperNpc* pNpc = (Unk_UpperNpc*)FUN_140a38a00((Unk_BossObject*)pObj))
+#else   // MS2_GMS2
+    else if (Unk_UpperNpc* pNpc = reinterpret_cast<Unk_UpperNpc*>(efd::DynamicCast<CNpc, GameObject>(reinterpret_cast<GameObject*>(pObj))))
+#endif  // !MS2_GMS2
         spResult = pNpc->GetEffect();
     return spResult;
 }

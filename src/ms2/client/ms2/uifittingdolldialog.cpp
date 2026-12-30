@@ -85,7 +85,18 @@ template <> MS2Ptr<ASButton> UISwfEntity::GetChild<ASButton>(const CString& strN
 extern Unk_Inventory g_143ab2a90;
 namespace NotifyContext { class BindData; }
 class MS2DragSlot;
+#ifndef MS2_GMS2
 MS2DragSlot* AsDragSlot(NotifyContext::BindData* p);   // C3: the real def (displayslot.cpp), TypeCast(0x6200023)
+#else   // MS2_GMS2
+// The slot behind a drag source (class id 0x6200023, no error for another class); inlined in the image.
+inline MS2DragSlot* AsDragSlot(NotifyContext::BindData* p)
+{
+    void* pSlot = 0;
+    if (p != 0 && (*reinterpret_cast<bool (***)(const void*, unsigned, void**)>(p))[3](p, 0x6200023, &pSlot))
+        return static_cast<MS2DragSlot*>(pSlot);
+    return 0;
+}
+#endif  // !MS2_GMS2
 class InvenSlot   // C3: member view for the former free stand-ins
 {
 public:
@@ -113,11 +124,29 @@ public:
 };
 
 // The doll / player helpers.
+#ifndef MS2_GMS2
 class MyPC* GetMyPC(class Unk_QueryObj*);   // C3: was GetMyPC
+#else   // MS2_GMS2
+// The fitting doll of a queried object (class id 0x6200046, no error for another class); inlined in the image.
+class Unk_QueryObj;
+__forceinline MyPC* GetMyPC(Unk_QueryObj* pObj)
+{
+    void* p = 0;
+    if (pObj != 0 && (*reinterpret_cast<bool (***)(const void*, unsigned, void**)>(pObj))[5](pObj, 0x6200046, &p))
+        return static_cast<MyPC*>(p);
+    return 0;
+}
+#endif  // !MS2_GMS2
 class Unk_AkoFittingDoll   // C3: member view for the former free stand-ins
 {
 public:
+#ifndef MS2_GMS2
     int FUN_140967160();
+#else   // MS2_GMS2
+    int FUN_140967160() { return m_nItemId; }               // the doll's item id
+    char m_pad_0[0x2908];
+    int m_nItemId;                                          // +0x2908
+#endif  // !MS2_GMS2
 };
 void CreateSlotBag(const CString& strDialog, int nHomeId, unsigned __int64 nDollId, bool bEquip);
 void FUN_14121e760(const CString& strDialog);
@@ -438,8 +467,12 @@ int UIFittingDollDialog::CanWearEquipment()
     for (POSITION pos = list.GetHeadPosition(); pos != 0; list.GetNext(pos))
     {
         MS2Ptr<CEquipItem> spEquip = list.GetAt(pos);
+#ifndef MS2_GMS2
         bool bSkip = static_cast<bool>(spEquip->GetItem().get()) && reinterpret_cast<CItemData*>(spEquip->GetItem()->GetData())->FUN_14053d550();
         if (bSkip)
+#else   // MS2_GMS2
+        if (static_cast<bool>(spEquip->GetItem().get()) && reinterpret_cast<CItemData*>(spEquip->GetItem()->GetData())->FUN_14053d550())
+#endif  // !MS2_GMS2
             continue;
         int nResult = pDoll->FUN_14121c870(list.GetAt(pos)->GetItem().get());
         if (nResult != 0)
@@ -456,10 +489,22 @@ int UIFittingDollDialog::CanWearEquipment()
     for (POSITION pos = list.GetHeadPosition(); pos != 0; list.GetNext(pos))
     {
         MS2Ptr<CItem> spItem = list.GetAt(pos)->GetItem();
+#ifndef MS2_GMS2
         if (nType != 0 && !reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053c810())
             continue;
         if (nType == 0 && !reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053c870())
             continue;
+#else   // MS2_GMS2
+        if (nType != 0)
+        {
+            if (!reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053c810())
+                continue;
+        }
+        else if (!reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053c870())
+        {
+            continue;
+        }
+#endif  // !MS2_GMS2
         if (spItem->HasSkin() != nType)
             continue;
         int nResult = pDoll->FUN_14121c910(list.GetAt(pos)->GetItem().get());

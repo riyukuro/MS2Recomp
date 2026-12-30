@@ -83,7 +83,7 @@ public:
     int m_ready;                                                        // +0x14
     int m_received;                                                     // +0x18
     CLockCriticalSection m_lock;                                        // +0x20
-    ATL::CRBMap<__int64, MS2Ptr<CItem> > m_items;                       // +0x50
+    ATL::CRBMap<__int64 /*GMS2 unsigned __int64*/, MS2Ptr<CItem> > m_items;                       // +0x50
     ATL::CAtlArray<MS2Ptr<CItem> > m_slots;                             // +0x80
 };
 MS2_CHECK_SIZE(CStore, 0xa0);

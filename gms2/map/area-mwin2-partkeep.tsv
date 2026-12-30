@@ -1,0 +1,14 @@
+#unit	function (KMS)	callers of other parts that hold it inline, 0: none (called in the image)
+client/ms2/uimentoringmentorpage.cpp	140c74ac0	1406a0cc0
+client/ms2/uimentoringmentorpage.cpp	140c74ca0	0
+client/ms2/uitimergaugedialog.cpp	140edead0	0
+client/ms2/uiquesteventlistener.cpp	141aa8700	0
+client/ms2/uistatuseventlistener.cpp	141b0cc20	0
+commonfiles/buffercryptmanager.cpp	1401cd310	0
+commonfiles/buffercryptmanager.cpp	1401cd350	0
+commonfiles/buffercryptmanager.cpp	1401cd5d0	0
+commonfiles/buffercryptmanager.cpp	1401cd620	0
+commonfiles/buffercryptmanager.cpp	1401cd8b0	0
+commonfiles/buffercryptmanager.cpp	1401cd8f0	0
+scaleform/d3d9/sfr_d3d9_01d.cpp	14273e6f0	0
+scaleform/d3d9/sfr_d3d9_01d.cpp	14273f470	0

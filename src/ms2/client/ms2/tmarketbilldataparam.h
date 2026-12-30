@@ -86,6 +86,10 @@ private:
     DelegateImplBase* m_pImpl;          // +0x00
 };
 
+
+#ifdef MS2_GMS2
+inline Delegate<bool(Scaleform::GFx::Value*, ASData&, MS2Ptr<TMarketBillDataParam>)>::~Delegate() { if (m_pImpl != 0) delete m_pImpl; }
+#endif  // MS2_GMS2
 // The gift callback (+0xc8): the generic four-argument Delegate of delegate.h with the strings by const reference (exe RTTI
 // .?AUDelegateImplBase@?$Delegate@$$A6A_NV?$TPtr@UTMarketBillDataParam@@@@AEBV?$CAtlMap@...@AEBV?$CStringT@...@2@Z@@;
 // operator() 0x140eac620 never destroys them). operator() is defined by the unit that owns the COMDAT (uimarketbilldialog.cpp).

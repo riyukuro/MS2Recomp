@@ -64,7 +64,7 @@ public:
     DungeonRoom* m_pRoom;                           // +0x80 resolved from the room table
 #else   // MS2_GMS2
     __int64 m_68Expire;                             // +0x68
-    unsigned short m_68;                            // +0x70
+    short m_68;                                     // +0x70 -1 when unset
     Unk_PartyBits m_flags;                          // +0x72
     DungeonRoom* m_pRoom;                           // +0x78 resolved from the room table
 #endif  // !MS2_GMS2

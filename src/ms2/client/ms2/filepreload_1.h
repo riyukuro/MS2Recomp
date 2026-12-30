@@ -18,7 +18,18 @@ typedef std::pair<unsigned,unsigned short> Unk_PreloadKey;
 struct Unk_PreloadId {
     Unk_PreloadId(const Unk_PreloadKey& k,int p) : key(k),priority(p) {}
     Unk_PreloadId(unsigned id,unsigned short level,int p) : key(id,level),priority(p) {}
+#ifndef MS2_GMS2
     bool operator<(const Unk_PreloadId& other) const { return key<other.key; }
+#else   // MS2_GMS2
+    bool operator<(const Unk_PreloadId& other) const
+    {
+        if (key.first < other.key.first)
+            return true;
+        if (key.first == other.key.first)
+            return key.second < other.key.second;
+        return false;
+    }
+#endif  // !MS2_GMS2
     Unk_PreloadKey key;
     mutable int priority;
 };
@@ -36,7 +47,7 @@ public:
     typedef TFunctor<void,ParamList<void*,EmptyParam>> Job;
     CFilePreload();
     virtual ~CFilePreload();
-    virtual unsigned vfunc_1(void*,Unk_140659080&);
+    virtual unsigned /*GMS2 int*/ vfunc_1(void*,Unk_140659080&);
     void FUN_14120fcc0();
     void FUN_14120fdb0();
     void FUN_14120fe80();

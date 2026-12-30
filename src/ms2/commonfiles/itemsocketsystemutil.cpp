@@ -659,7 +659,7 @@ struct Unk_SockUidIntByte
 struct Unk_SockUidList
 {
     __int64 m_nUid;
-    std::vector<__int64> m_aUids;
+    std::vector<__int64 /*GMS2 unsigned __int64*/> m_aUids;
 };
 
 MS2_REPLACE(0x1406285D0, FUN_1406285d0, 616, 0x5E21D38A);
@@ -784,7 +784,7 @@ void SetItemUids(Unk_SockUidList& v, const __int64& nUid, const std::vector<MS2P
 MS2_REPLACE(0x140628E20, SetItemUids, 311, 0xF06FA885);
 
 // @0x140628f60
-void SetUids(Unk_SockUidList& v, const __int64& nUid, const std::vector<__int64>& aUids)
+void SetUids(Unk_SockUidList& v, const __int64& nUid, const std::vector<__int64 /*GMS2 unsigned __int64*/>& aUids)
 {
     v.m_nUid = nUid;
     v.m_aUids.clear();
@@ -1517,10 +1517,12 @@ unsigned CItemSocketTable::GetMaxSocketCount(int nSocketId, int nGrade, MS2Ptr<C
         return 0;
     if (nSocketId == 0)
     {
-        unsigned nLevel = spData->GetRequiredLevel();
-        MS2Ptr<CItemData> spRow(spData->GetData());
         int nCount = 0;
-        ((class CLua*)(void*)(((void*)GetLuaClient())))->CalcItemSocketMaxCount(spRow->GetEquipSubtype(), nGrade, (unsigned short)nLevel, spRow->GetSkinType(), &nCount);
+        unsigned short nLevel = (unsigned short)spData->GetRequiredLevel();
+        MS2Ptr<CItemData> spRow(spData->GetData());
+        int nItemType = spRow->GetEquipSubtype();
+        int nSubType = spRow->GetSkinType();
+        ((class CLua*)(void*)(((void*)GetLuaClient())))->CalcItemSocketMaxCount(nItemType, nGrade, nLevel, nSubType, &nCount);
         return nCount;
     }
     MS2Ptr<CItemSocketData> spRow = Find(nSocketId, nGrade);
@@ -1608,6 +1610,7 @@ bool CItemSocketTable::FUN_14062d980(MS2Ptr<CItemData> spData, int nGrade)
 MS2_REPLACE_METHOD(0x14062D980, CItemSocketTable, FUN_14062d980, 454, 0xA0BEA5F1);
 #endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x14062db50
 int CItemSocketTable::Reload()
 {
@@ -1623,6 +1626,7 @@ int CItemSocketTable::Reload()
     return nResult;
 }
 MS2_REPLACE_METHOD(0x14062DB50, CItemSocketTable, Reload, 115, 0x5F0288EB);
+#endif  // !MS2_GMS2
 
 // @0x140626a20
 CItemSocketSystemUtil::EnableSocketUnlockFunction::EnableSocketUnlockFunction()
@@ -2820,9 +2824,16 @@ CStringW FUN_140630ea0(int nSaType, int nValue, CItemData* pData)
             CStringW strLine;
             if (!strResult.IsEmpty())
                 strLine.Append(L"\n   -");
+#ifndef MS2_GMS2
             unsigned short nTier = nValue;
+#endif  // !MS2_GMS2
+#ifndef MS2_GMS2
             strLine.Append(
                 FUN_14028dfa0(CStringW(L"s_item_opt_sa_skill_levelup_tier_v"), strJob, strList, nTier));
+#else   // MS2_GMS2
+            strLine.Append(
+                FUN_14028dfa0(CStringW(L"s_item_opt_sa_skill_levelup_tier_v"), strJob, strList, (unsigned short)nValue));
+#endif  // !MS2_GMS2
             if (bMyJob)
                 strLine =
                     FUN_14028dfa0<CStringW>(CStringW(L"s_item_opt_sa_skill_levelup_tier_v_active"), strLine);
@@ -2927,22 +2938,18 @@ CStringW FUN_140631720(int nStat, float fValue, bool bRate)
 CStringW gms2_FormatGemStat(int nStat, MS2Ptr<StatOption> spOption)
 {
     CStringW str;
-    switch (nStat)
+    if (nStat == 0x1b || nStat == 0x1c)
     {
-    case 0x1b:
-    case 0x1c:
         if (spOption->HasRate())
             str = FUN_1409e0cb0(GetStringCommon(0x503), spOption->GetRate());
         else if (spOption->HasValue ())
             str = FUN_1409e0a10(GetStringCommon(0x4e0), (int)spOption->GetValue());
-        break;
-    default:
-        if (spOption->HasRate())
-            str = FUN_1409e0bf0(nStat, spOption->GetRate());
-        else if (spOption->HasValue ())
-            str = FUN_1409e0970(nStat, (int)spOption->GetValue());
-        break;
+        return str;
     }
+    if (spOption->HasRate())
+        str = FUN_1409e0bf0(nStat, spOption->GetRate());
+    else if (spOption->HasValue ())
+        str = FUN_1409e0970(nStat, (int)spOption->GetValue());
     return str;
 }
 
@@ -3357,7 +3364,12 @@ MS2_REPLACE(0x1406343B0, FUN_1406343b0, 242, 0x380B7BEC);
 
 // Whether the character may take the item; on refusal fills the binding owner.
 // @0x1406344b0
+#ifndef MS2_GMS2
 bool FUN_1406344b0(MS2Ptr<CItem> spItem, const __int64* pCharacterId, ItemUtilTransfer::TOutBindingParam* pOut)
+#else   // MS2_GMS2
+// @gms 0x1403ae8c0 ?FUN_1406344b0@@YA_NV?$MS2Ptr@VCItem@@@@AEB_JPEAUTOutBindingParam@ItemUtilTransfer@@@Z
+bool FUN_1406344b0(MS2Ptr<CItem> spItem, const __int64& nCharacterId, ItemUtilTransfer::TOutBindingParam* pOut)
+#endif  // !MS2_GMS2
 {
     pOut->kind = 0;
     if (spItem == (CItem*)0)
@@ -3374,14 +3386,14 @@ bool FUN_1406344b0(MS2Ptr<CItem> spItem, const __int64* pCharacterId, ItemUtilTr
     }
     if (spItem->GetData()->FUN_14053d7c0())
         bBound = true;
-    if (bBound && pTransfer != 0 && pTransfer->FUN_140635980(pCharacterId) == false)
+    if (bBound && pTransfer != 0 && pTransfer->FUN_140635980(pCharacterId /*GMS2 &nCharacterId*/) == false)
     {
         pOut->kind = 1;
         pTransfer->GetBindingInfo(&pOut->characterId, &pOut->name);
         return false;
     }
     CItemSocket /*GMS2 Unk_ISocketTransfer*/* pSocket = spItem->GetSocket();
-    if (pSocket != 0 && pSocket->AllGemsUsableByCharacter(pCharacterId) == false)
+    if (pSocket != 0 && pSocket->AllGemsUsableByCharacter(pCharacterId /*GMS2 &nCharacterId*/) == false)
     {
         pOut->kind = 2;
         pSocket->GetGemBindOwner(&pOut->characterId, &pOut->name);
@@ -3470,11 +3482,11 @@ unsigned CItemTransfer::ComputeRule(int nType, CItemData* pData, int nId)
     case 0:
         if (nId < pData->limit.tradeLimitRank)
             nRule = 4;
-        else if (pData->property.tradableCount > 0)
-            nRule = 0x10;
+        else
+            nRule = pData->property.tradableCount > 0 ? 0x10 : 0;
         break;
     case 1:
-        nRule = pData->property.tradableCount > 0 ? 0x10 : 0;
+        nRule = pData->property.tradableCount <= 0 ? 0 : 0x10;
         break;
     case 2:
     case 3:
@@ -3492,8 +3504,8 @@ unsigned CItemTransfer::ComputeRule(int nType, CItemData* pData, int nId)
             nRule = 4;
         else if (nId < pData->limit.tradeLimitRank)
             nRule = 4;
-        else if (pData->property.tradableCount > 0)
-            nRule = 0x10;
+        else
+            nRule = pData->property.tradableCount > 0 ? 0x10 : 0;
         break;
     }
     if (nId < pData->limit.tradeLimitRank && (nRule & 4) != 0)
@@ -4024,6 +4036,7 @@ bool HasFlags(unsigned a, unsigned b)
 }
 MS2_REPLACE(0x140635B90, HasFlags, 55, 0xCE1FD842);
 
+#ifndef MS2_GMS2
 // @0x140635cf0
 CItemTransfer& CItemTransfer::operator=(const CItemTransfer& o)
 {
@@ -4049,6 +4062,7 @@ CItemTransfer& CItemTransfer::operator=(const CItemTransfer& o)
     m_spBinding = o.m_spBinding;
     return *this;
 }
+#endif  // !MS2_GMS2
 
 template class MS2Ptr<CItemTransfer>;
 MS2_REPLACE_METHOD(0x140635CF0, CItemTransfer, operator=, 367, 0xBAC8BFAA);

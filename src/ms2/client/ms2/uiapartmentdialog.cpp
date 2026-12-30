@@ -85,13 +85,7 @@ int FUN_1407181a0(const CStringW& strValue);                // _wtoi
 MS2Ptr<CMsgBoxData> FUN_140d73e40(int nType, int nId, void* pListener, CStringW strExtra);
 void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);                // show
 
-// The address number of a room: 1000 rooms to a building, both counted from 1.
-// @gms 0x14050a140 ?x
-int GetAddressNumber(int nBuilding, int nRoom, int* pnNumber)
-{
-    *pnNumber = nBuilding * 1000 + nRoom - 1000;
-    return 1;
-}
+void Unk_JoinHouseNumber(int nBuilding, int nRoom, int* pHouse);  // addresstable.cpp: the address number of a room
 #endif  // MS2_GMS2
 bool FUN_140e45240(const CStringW& s, const char* c);          // case-insensitive equal
 CStringW GetStringCommon(int nStringId);                          // string table text
@@ -212,7 +206,7 @@ int UIApartmentDialog::OnMessage(UISwfEntity* pSender, UIMsg* pMsg)
             if (FUN_14028cb70(strText, aParts, L",", 3) == 0)
                 return 0;
             int nRoom = 0;
-            GetAddressNumber(FUN_1407181a0(aParts[1]), FUN_1407181a0(aParts[2]), &nRoom);
+            Unk_JoinHouseNumber(FUN_1407181a0(aParts[1]), FUN_1407181a0(aParts[2]), &nRoom);
             FUN_1418b6990(nRoom);
             return 1;
         }

@@ -755,18 +755,18 @@ MS2Ptr<CQuestData> GetQuestData(int nQuestId);
 // @gms 0x140e6a750 ?GetSelectedRewardItemId@UITalkCinematic@@QEAAHXZ
 int UITalkCinematic::GetSelectedRewardItemId()
 {
-    MS2Ptr<CQuestData> spQuest = GetQuestData(m_spContent->m_questId);
-    if (!spQuest)
-        return 0;
-    MS2Ptr<ASGameEntity> spEntity(dynamic_cast<ASGameEntity*>((AScript*)m_30));
-    if (!spEntity)
-        return 0;
-    Scaleform::GFx::Value index = spEntity->Invoke("getSelectedRewardIndex");
-    int nIndex = index.GetInt();
-    if (nIndex < 0)
-        return 0;
-    if (nIndex < (int)spQuest->m_complete.m_selectedItems.GetCount())
-        return spQuest->m_complete.m_selectedItems[nIndex].m_itemId;
+    if (MS2Ptr<CQuestData> spQuest = GetQuestData(m_spContent->m_questId))
+    {
+        if (MS2Ptr<ASGameEntity> spEntity = dynamic_cast<ASGameEntity*>((AScript*)m_30))
+        {
+            Scaleform::GFx::Value index = spEntity->Invoke("getSelectedRewardIndex");
+            int nIndex = index.GetInt();
+            if (nIndex < 0)
+                return 0;
+            if ((int)spQuest->m_complete.m_selectedItems.GetCount() > nIndex)
+                return spQuest->m_complete.m_selectedItems[nIndex].m_itemId;
+        }
+    }
     return 0;
 }
 #endif  // MS2_GMS2
@@ -913,6 +913,7 @@ class UICutSceneMovie { public: void PlayScene(int nSceneId, CString strPath); }
 
 #ifdef MS2_GMS2
 MS2_GMS2_FIND_UI(UICutSceneMovie*, FindCutSceneMovie, UICutSceneMovie, int)
+MS2_GMS2_FIND_UI(void*, GetItemEnchantDialog, UIItemEnchantDialog, unsigned int)
 template <class T> MS2_GMS2_FIND_UI(T*, Unk_SSGGetDialog, T, int)
 template <class T> MS2_GMS2_FIND_UI(T*, FindDTDialog, T, int)
 MS2_GMS2_FIND_UI(UIWeddingHallReservationDialog*, GetWeddingHallReservationDialog, UIWeddingHallReservationDialog, int)
@@ -1042,7 +1043,7 @@ void UITalkManager::OnTalkPacket(CInPacket& in)
         m_nParam = in.ReadInt32();
         m_nPage = in.ReadInt32();
         m_nSound = in.ReadInt32();
-        FUN_141b217b0();
+        FUN_141b217b0 /*GMS2 m_ids.Reset*/();
         FUN_141b217e0(nId);
         ReloadScript();
     }
@@ -1052,7 +1053,7 @@ void UITalkManager::OnTalkPacket(CInPacket& in)
         m_nParam = in.ReadInt32();
         m_nPage = in.ReadInt32();
         m_nSound = in.ReadInt32();
-        FUN_141b217b0();
+        FUN_141b217b0 /*GMS2 m_ids.Reset*/();
         ReloadScript();
     }
     else if (nMode == 2)
@@ -1178,7 +1179,11 @@ void UITalkManager::FUN_141b1eb90(CString strDialog, CString strArg)
     if (strDialog.CompareNoCase("JobChangeDialog") == 0)
     {
         int nJob = atoi(strArg);
+#ifndef MS2_GMS2
         if (((const MS2Ptr<JobData>&)TSingleton<JobTable>::GetInstance()->GetJobData(nJob)).IsNull())
+#else   // MS2_GMS2
+        if (TSingleton<JobTable>::GetInstance()->GetJobData((Unk_JobGroupID)nJob).get() == 0)
+#endif  // !MS2_GMS2
             return;
         void* pDlg = ((void*)FindJobChangeDialog(0x4e7c));
         if (pDlg != 0)
@@ -1287,7 +1292,11 @@ void UITalkManager::FUN_141b1eb90(CString strDialog, CString strArg)
         if (pDlg != 0)
         {
             MS2Ptr<WeddingPackage> kRef = TSingleton<WeddingTable>::GetInstance()->FindPackageByPlanner(GetTalkNpcId());
+#ifndef MS2_GMS2
             if (((Unk_ThHallRef*)&(kRef))->FUN_141847330() != 0)
+#else   // MS2_GMS2
+            if (kRef.get() != 0)
+#endif  // !MS2_GMS2
             {
                 ((class UIWeddingHallReservationDialog*)(void*)(pDlg))->SetMode(strArg);
                 ((class UIWeddingHallReservationDialog*)(void*)(pDlg))->SetPackage(((Unk_TcWedding*)kRef.operator->())->m_18);

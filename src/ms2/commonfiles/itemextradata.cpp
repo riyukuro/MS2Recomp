@@ -573,9 +573,10 @@ int CItemExtraData::HasSameKindAndRgb(const CItemExtraData* pOther)
 {
     if (m_nKind != pOther->m_nKind)
         return 0;
+    const int* aOther = pOther->m_aRgb;
     for (unsigned i = 0; i < 3; i++)
     {
-        if (pOther->m_aRgb[i] != m_aRgb[i])
+        if (m_aRgb[i] != aOther[i])
             return 0;
     }
     return 1;
@@ -586,9 +587,10 @@ int CItemExtraData::FUN_140599970(const CItemExtraData* pOther)
 {
     if (m_nKind != pOther->m_nKind)
         return 0;
+    const int* aOther = pOther->m_aRgb;
     for (unsigned i = 0; i < 3; i++)
     {
-        if (pOther->m_aRgb[i] != m_aRgb[i])
+        if (m_aRgb[i] != aOther[i])
             return 0;
     }
     return 1;

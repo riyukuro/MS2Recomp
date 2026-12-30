@@ -99,6 +99,10 @@ class IClientPlatform* GetClientPlatform();   // the client platform (0x140d8626
 struct Unk_NetworkLatency {
     Unk_NetworkLatency();
     void Reset(); void Clear(); void Sent(unsigned sequence); void Received(unsigned sequence);
+
+#ifdef MS2_GMS2
+    void Update(unsigned sequence);
+#endif  // MS2_GMS2
     CLockCriticalSection lock;
     ATL::CRBMap<unsigned,unsigned> sent,samples;
     unsigned minimum,maximum,average;

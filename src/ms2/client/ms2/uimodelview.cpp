@@ -129,6 +129,12 @@ void UIModelView::vfunc_6(float)
     }
 }
 
+#ifdef MS2_GMS2
+
+// The rotation matrix of a quaternion, expanded in the rotation of the camera.
+// MS2_GMS2_LIB forceinline efd::Quaternion::ToRotation as:QuatToMatrix
+#endif  // MS2_GMS2
+
 // @0x140e66c40
 void UIModelView::vfunc_7(float fX, float fY, float fZ)
 {
@@ -145,7 +151,11 @@ void UIModelView::vfunc_7(float fX, float fY, float fZ)
     m_kRotation = kAngle;
     NiQuaternion kQuat;
     FUN_140e69060(&kQuat, (kAngle.x * 3.1415927f) / 180.0f, (kAngle.y * 3.1415927f) / 180.0f, (kAngle.z * 3.1415927f) / 180.0f);
+#ifndef MS2_GMS2
     kQuat.ToRotation(kRotate);
+#else   // MS2_GMS2
+    QuatToMatrix(kQuat, kRotate);
+#endif  // !MS2_GMS2
     NiPoint3 kPos(kRotate * (m_kBackupTranslate - m_kBackupCenter) + m_kBackupCenter);
     NiPoint3 kUp(kRotate * m_kBackupUp);
     m_spCamera->SetTranslate(kPos);

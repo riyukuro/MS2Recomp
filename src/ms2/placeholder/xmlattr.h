@@ -86,9 +86,18 @@ template <> inline float XmlConvert<float>(const CString& str) { return (float)a
 // so every TU instantiates the same body (the linker keeps one COMDAT copy for all callers).
 template <> inline unsigned __int64 XmlConvert<unsigned __int64>(const CString& str) { return _strtoui64(str, NULL, 10); }
 
+#ifdef MS2_GMS2
+// The global client calls the array split in most units; a unit that has it expanded sets the skip macro.
+#ifndef MS2_GMS2_SKIP_XmlSplitImplCall
+#define MS2_XMLSPLIT_CALL __declspec(noinline)
+#else
+#define MS2_XMLSPLIT_CALL
+#endif
+#endif  // MS2_GMS2
+
 // Splits a delimited list (0x140177e70 / 0x140177f30 / 0x140177ff0 / 0x1401780b0 for the arrays, 0x1401781a0 set,
 // 0x140178300 / 0x1401783d0 / 0x1401784a0 vectors) and the forwarding wrappers in front of them.
-template <class T> void XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim)
+template <class T> void /*GMS2 MS2_XMLSPLIT_CALL void*/ XmlSplitImpl(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim)
 {
     int nPos = 0;
     CString strToken = str.Tokenize(pszDelim, nPos);

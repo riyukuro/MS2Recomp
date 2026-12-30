@@ -82,7 +82,12 @@ void MS2TextureDensityProcessor::PreRenderProcessList(const NiVisibleArray* pkIn
         Unk_TexSlot saved;
         if (pBase != NULL) {
             saved.m_spTexture = pBase->GetTexture();
+#ifndef MS2_GMS2
             saved.m_nFilterMode = pBase->GetFilterMode();
+#else   // MS2_GMS2
+            NiTexturingProperty::FilterMode eMode = pBase->GetFilterMode();
+            saved.m_nFilterMode = eMode;
+#endif  // !MS2_GMS2
         } else {
             saved.m_spTexture = 0;
             saved.m_nFilterMode = 0;

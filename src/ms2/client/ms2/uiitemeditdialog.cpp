@@ -261,7 +261,7 @@ void UIItemEditDialog::OnLoadComplete()
 #ifndef MS2_GMS2
         CString strGuide = ((struct Unk_IEConstants*)reinterpret_cast<Unk_SingletonObj1*>(TSingleton<Client::Constants>::GetInstance()))->m_cc50;
 #else   // MS2_GMS2
-        CString strGuide = *GetClientConstants()->mirrorGuideMoviePath.Get();
+        CString strGuide = GetClientConstants()->mirrorGuideMoviePath;
 #endif  // !MS2_GMS2
         m_30->Invoke("initData", strGuide);
     }

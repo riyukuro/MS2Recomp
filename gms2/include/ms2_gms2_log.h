@@ -9,8 +9,14 @@ class Unk_CommonLog;
 void gms2_WriteLog(void* log, int level, int category, const wchar_t* format, const fmt::ArgList& args);   // the member, called as a function
 
 #define MS2_GMS2_LOG_VALUE(x) fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(x)
-#define MS2_GMS2_LOG1(name, log_t)                                                                              \
-    template <class A> inline void name(log_t* log, int level, int category, const wchar_t* format, const A& a) \
+#ifdef MS2_GMS2_FILELOG_CALLED   // the image calls Unk_FileLog in this unit
+#define MS2_GMS2_FILELOG_INLINE __declspec(noinline)
+#else
+#define MS2_GMS2_FILELOG_INLINE inline
+#endif
+#define MS2_GMS2_LOG1(name, log_t) MS2_GMS2_LOG1_AS(inline, name, log_t)
+#define MS2_GMS2_LOG1_AS(how, name, log_t)                                                                      \
+    template <class A> how void name(log_t* log, int level, int category, const wchar_t* format, const A& a) \
     {                                                                                                           \
         const typename fmt::internal::ArgArray<1>::Type values = {MS2_GMS2_LOG_VALUE(a)};                       \
         gms2_WriteLog(log, level, category, format, fmt::ArgList(fmt::internal::make_type(a), values));         \
@@ -38,7 +44,7 @@ MS2_GMS2_LOG1(Unk_AchieveLog, CLogString)
 MS2_GMS2_LOG1(Unk_AdditionalLog, CLogString)
 #endif
 #ifdef MS2_GMS2_LOG_Unk_FileLog_1
-MS2_GMS2_LOG1(Unk_FileLog, CLogString)
+MS2_GMS2_LOG1_AS(MS2_GMS2_FILELOG_INLINE, Unk_FileLog, CLogString)
 #endif
 #ifdef MS2_GMS2_LOG_Unk_FileLog_2
 MS2_GMS2_LOG2(Unk_FileLog, CLogString)
@@ -54,6 +60,12 @@ MS2_GMS2_LOG1(Unk_FeatureLog, CLogString)
 #endif
 #ifdef MS2_GMS2_LOG_Unk_SkillTableLog_2
 MS2_GMS2_LOG2(Unk_SkillTableLog, CLogString)
+#endif
+#ifdef MS2_GMS2_LOG_Unk_ItemDataLog_2
+MS2_GMS2_LOG2(Unk_ItemDataLog, CLogString)
+#endif
+#ifdef MS2_GMS2_LOG_FUN_1401e0850_2
+MS2_GMS2_LOG2(FUN_1401e0850, CLogString)
 #endif
 #ifdef MS2_GMS2_LOG_Unk_BurningLevelupLog_2
 MS2_GMS2_LOG2(Unk_BurningLevelupLog, Unk_CommonLog)

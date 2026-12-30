@@ -345,9 +345,13 @@ void UIAdventureLevelDialog::FUN_140ba34b0()
     Unk_ALPlayer* pPlayer = ((Unk_ALPlayer*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
     if (pPlayer == NULL)
         return;
+#ifndef MS2_GMS2
     float fExp = (float)DAT_143ab2958;
     float fRatio = fExp / FUN_140ba4b50(&((class Unk_ALConfig*)GetClientConstants())->m_expMax);
     m_30->Invoke("setLevelAndExp", pPlayer->vfunc_141(), fRatio);
+#else   // MS2_GMS2
+    m_30->Invoke("setLevelAndExp", pPlayer->vfunc_141(), (float)DAT_143ab2958 / FUN_140ba4b50(&((class Unk_ALConfig*)GetClientConstants())->m_expMax));
+#endif  // !MS2_GMS2
 }
 
 // @0x140ba35a0
@@ -378,8 +382,7 @@ void UIAdventureLevelDialog::FillAbilityList()
 #ifndef MS2_GMS2
         if (reinterpret_cast<AdditionalCliList*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0())->FUN_140970020(pAbility->m_nEffectId, nStep, 0, 1) == 0) {
 #else   // MS2_GMS2
-        AdditionalCliList* pEffects = reinterpret_cast<AdditionalCliList*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0());
-        if (pEffects->FUN_140970020(pAbility->m_nEffectId, nStep, 0, 1) == 0) {
+        if (reinterpret_cast<AdditionalCliList*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0())->FUN_140970020(pAbility->m_nEffectId, nStep, 0) == 0) {
 #endif  // !MS2_GMS2
             if (pAbility->m_nEffectId != reinterpret_cast<CAdventureLevelTableHelper*>(GetAdventureLevelTableHelper())->GetCurrent()->m_nEffectId)
                 bLock = true;

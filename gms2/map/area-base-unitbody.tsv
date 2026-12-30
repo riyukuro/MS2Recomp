@@ -1,0 +1,7 @@
+#unit	kms	file	declarations	symbol
+unit_140e3efd0_uiadpushdialog.cpp	1409b0470	ms2/client/ms2/asbilldata.cpp		?GetKeyString@Unk_MeratProductKey@@QEBA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
+ms2.cpp	1414a5a30	ms2/unnamed/unit_1414a1c30.cpp	extern int DAT_143ae2b48;	?FUN_1414a5a30@COptimizer@@QEAAHXZ
+ms2.cpp	1414a6230	ms2/unnamed/unit_1414a6010.cpp	namespace egmAnimation { class KFMCache; } extern egmAnimation::KFMCache* (*g_pfnMS2CreateKFMCache)();	?SetKFMCacheFactory@@YAXP6APEAVIBase@efd@@XZ@Z
+unit_1413a6580.cpp	1413a56e0	ms2/client/ms2/guideentity_9.cpp		?vfunc_4@CGuideCondition@@UEAAXXZ
+pvpmanager.cpp	14101ef40	ms2/unnamed/unit_14101b7f0_pvpteammembertables.cpp		?Clear@Unk_PvpEntryTable@@QEAAXXZ
+additionaldata_gms2.cpp	140192ce0	ms2/commonfiles/additionalactionadditional.cpp		?Parse@SpecialEffectProperty@AdditionalLevelData@@QEAAXXZ

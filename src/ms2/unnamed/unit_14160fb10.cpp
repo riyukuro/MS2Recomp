@@ -63,7 +63,11 @@ public:
     // slot 1 = NiRefObject::DeleteThis (0x141d16bf0)
     void* m_pad_10; void* m_pad_18; void* m_pad_20; void* m_pad_28;
 public:
+#ifndef MS2_GMS2
     class NiMesh* GetMesh() const;   // C3: was free FUN_140a0afe0
+#else   // MS2_GMS2
+    class NiMesh* GetMesh() const { return static_cast<class NiMesh*>(m_pad_10); }
+#endif  // !MS2_GMS2
 public:
     void SetVertexCount(unsigned int);   // C3: was free FUN_14147b8b0
 public:
@@ -325,14 +329,16 @@ void UpdateVisibility(CObjectShadow* self)
 {
     bool shown = false;
     bool visible = false;
-    int lod = FUN_140ae1c10 /*GMS2 GetShadowQuality*/();
-    if (lod >= self->m_lodHi) {
+#ifndef MS2_GMS2
+    int lod = FUN_140ae1c10();
+#endif  // !MS2_GMS2
+    if (lod /*GMS2 GetShadowQuality()*/ >= self->m_lodHi) {
         if (self->m_bEnabled != 0 && self->m_bFlag31 != 0)
             shown = true;
         if (shown != self->m_bShown)
             self->m_bDirty = true;
     } else {
-        if (self->m_lodLo <= lod && lod < self->m_lodHi) {
+        if (self->m_lodLo <= lod /*GMS2 GetShadowQuality()*/ && lod /*GMS2 GetShadowQuality()*/ < self->m_lodHi) {
             if (self->m_bEnabled != 0 && self->m_bFlag32 == 0 && self->m_bFlag31 != 0)
                 visible = true;
             if (self->m_pOwner != 0 && self->m_pOwner->vfunc_25() != 0) {

@@ -18,6 +18,10 @@
 #include "ms2/ms2recover.h"
 #include "ms2/commonfiles/filesystem.h"
 #include "ms2/placeholder/cinputkeyhandler.h"
+
+#ifdef MS2_GMS2
+#include "ms2/fmt/format.h"
+#endif  // MS2_GMS2
 #include <new>
 #include <efd/Point3.h>
 #include <d3dx9math.h>
@@ -64,8 +68,29 @@ int FUN_140a56ad0(TiXmlElement* node, const char* name, int& out);
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 
 // @0x140a54160
-CFieldDataCli::CFieldDataCli()
+CFieldDataCli /*GMS2 CFieldData*/::CFieldDataCli /*GMS2 CFieldData*/()
+#ifndef MS2_GMS2
     : m_spMinimap(0), m_vecDummyTargetPos(0, 0, 0), m_vecUnk17c(0, 0, 0),
+#else   // MS2_GMS2
+    : m_nFieldID(0), m_nRevivalReturnId(0), m_nEnterReturnId(0), m_nMapCategoryCode(0), m_nContinentCode(0),
+      m_nRegionCode(0), m_bFog(false), m_fFogNear(1000.0f), m_fFogFar(10000.0f), m_bHeightFog(false),
+      m_nHeightFogColor(0), m_fHeightFogUpper(0), m_fHeightFogLower(-500.0f), m_fHeightFogPercentage(100.0f),
+      m_bHdr(false), m_fHdrThreshold(0), m_fHdrOffset(0), m_fHdrMiddleGray(0), m_fHdrBloomScale(0),
+      m_fHdrGlowScale(0.1f), m_bUnk238(false), m_fZoomOutHeightOffset(60.0f), m_fZoomInHeightOffset(95.0f),
+      m_bUseFileSetting(false), m_fShadowIntensity(1.0f), m_fShadowSimple(1.0f), m_boundMax(-FLT_MAX),
+      m_boundMin(FLT_MAX), m_nGlobalSplit(0), m_fFov(40.0f), m_nUseDummyTarget(0), m_gmsd8(false),
+      m_nUseTimeEvent(0), m_nHomeReturnable(1), m_nDeathPenalty(1), m_nMinimapInvisible(0), m_nAutoRevivalType(0),
+      m_nAutoRevivalTime(0), m_nOnlyDarkTomb(0), m_nMapLevel(1), m_nDropRank(1), m_nLimitContent(0),
+      m_bMapSearch(true), m_nFallDamage(1), m_nUseEPSkill(1), m_nUsePet(1), m_nUseRidee(1), m_nUseOptimalHide(1),
+      m_nPkMode(0), m_nAutoFindTaxiStation(1), m_nEnterMinLevel(0), m_nEnterMaxLevel(0), m_nMassiveEventField(0),
+      m_nRecoveryFullHP(0), m_nEnterAdminLevel(0), m_nChannelGroupId(0), m_nWebFinder(0),
+      m_nCashTaxiNotDeparture(0), m_nCashTaxiNotDestination(0), m_nCashCallMedicProhibit(0),
+      m_nCashCallMarketProhibit(0), m_nRecallOtherUserProhibit(0), m_nCheckFly(0), m_nCheckClimb(1), m_nLimitMove(0),
+      m_nCheckPartyObserve(0), m_nDoNotRevivalHere(0), m_fCubeSkillIntervalTime(0), m_nSkillUseDisableMask(0),
+      m_nInfinityMeratRevival(1), m_nExploreType(0), m_nTutorialType(0), m_gms1cc(0), m_gms1d0(0), m_gms1d4(0),
+      m_gms1e0(0), m_nRequireQuest(0), m_bMinimapPing(false), m_bPopupMenu(true), m_bGemSystem(true), m_nCapacity(0),
+      m_spMinimap(0), m_vecDummyTargetPos(0, 0, 0), m_vecUnk17c(0, 0, 0),
+#endif  // !MS2_GMS2
       m_nBgmId(0), m_nBgmParam(0), m_fBgmValue(0), m_nBossBgmId(0), m_nBossBgmParam(0), m_fBossBgmValue(0),
       m_nVScroll(1), m_nHScroll(1), m_nUseEffLight(0), m_nFieldName(1), m_nEffectLOD(1), m_nInstancingGrid(0),
       m_bFastGlow(true /*GMS2 false*/), m_nFastShimmer(1 /*GMS2 0*/), m_nGlobalNameTag(0), m_nShowHitEffect(1), m_nApplyCameraOption(1),
@@ -84,7 +109,7 @@ CFieldDataCli::CFieldDataCli()
 }
 
 // @0x140a54540
-CFieldDataCli::~CFieldDataCli()
+CFieldDataCli /*GMS2 CFieldData*/::~CFieldDataCli /*GMS2 CFieldData*/()
 {
 }
 
@@ -298,12 +323,20 @@ bool CFieldDataCli::vfunc_1(TiXmlElement* node)
 }
 #endif  // !MS2_GMS2
 
+
+#ifdef MS2_GMS2
+CStringW StringFormat(const wchar_t* pszFormat, const fmt::ArgList& args);
+inline CStringW StringFormat(const wchar_t* pszFormat) { return StringFormat(pszFormat, fmt::ArgList()); }
+#endif  // MS2_GMS2
 // @0x140a55d20   (EH-less helper: fills a CStringW with the localized string 0x99d unless a flag is set)
 int FUN_140a55d20(CFieldDataCli* self, CStringW* out)
 {
     extern void* FUN_14025e7c0();
     extern CStringW GetStringCommon(int id);
+#ifndef MS2_GMS2
     extern CStringW StringFormat(const wchar_t*);
+#else   // MS2_GMS2
+#endif  // !MS2_GMS2
     if (reinterpret_cast<CInputKeyHandler*>(FUN_14025e7c0())->IsDebugMode())
         return 1;
     if (self->m_nEnterAdminLevel > 0)

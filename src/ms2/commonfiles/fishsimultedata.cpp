@@ -48,7 +48,16 @@ int XmlQuery(class TiXmlElement *, char const *, class ATL::CStringT<char, class
 #ifndef MS2_GMS2
 int Unk_ReadFilterValue(class Unk_XmlNode*, const char*, ATL::CAtlArray<CStringW>*);   // C3: was FUN_14015f480 (the achievedata def): list of strings
 #else   // MS2_GMS2
-void Unk_SplitImplW(CString&, ATL::CAtlArray<CStringW>*, const char*);
+inline void Unk_SplitImplW(CString& str, ATL::CAtlArray<CStringW>* pOut, const char* pszSep)
+{
+    int nPos = 0;
+    CString strTok = str.Tokenize(pszSep, nPos);
+    while (!strTok.IsEmpty())
+    {
+        pOut->Add(CStringW(strTok));
+        strTok = str.Tokenize(pszSep, nPos);
+    }
+}
 inline int Unk_ReadFilterValue(class Unk_XmlNode* pNode, const char* pszName, ATL::CAtlArray<CStringW>* pOut)
 {
     CString str;
@@ -101,6 +110,9 @@ int XmlQuery(TiXmlElement* pElement, const char* pszName, int& nOut);
 
 template <> inline int XmlConvert<int>(const CString& str) { return atoi(str); }
 
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+// MS2_GMS2_LIB noinline ATL::CAtlArray<unsigned>::GrowBuffer
+
 // The split functions, inlined in the loaders.
 template <class T> static __forceinline void SplitInline(const CString& str, ATL::CAtlArray<T>& arr, const char* pszDelim)
 {
@@ -140,9 +152,11 @@ int CFishData::Load(TiXmlElement* pNode)
 #ifndef MS2_GMS2
     Unk_ReadRank((class Unk_XmlNode*)(pNode), "rank", &m_nRank);
 #else   // MS2_GMS2
-    int nRank = 0;
-    if (XmlQuery(pNode, "rank", nRank) == 0)
-        m_nRank = nRank;
+    {
+        int nRank = 0;
+        if (XmlQuery(pNode, "rank", nRank) == 0)
+            m_nRank = nRank;
+    }
 #endif  // !MS2_GMS2
     XmlGetAttr((class TiXmlElement*)(pNode), "ignoreSpotMastery", reinterpret_cast<int&>(m_nIgnoreSpotMastery));
     XmlGetAttr((class TiXmlElement*)(pNode), "fishingBook", reinterpret_cast<int&>(m_nFishingBook));

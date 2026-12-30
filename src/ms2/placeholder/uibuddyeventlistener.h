@@ -22,8 +22,10 @@ public:
     virtual void vfunc_buddy_9(__int64 nId) {}              //  9
     virtual void vfunc_buddy_10(__int64 nId, int n) {}      // 10
     virtual void vfunc_buddy_11(__int64 nId) {}             // 11
+#ifndef MS2_GMS2
     virtual void vfunc_buddy_12(__int64 nId) {}             // 12
     virtual void vfunc_buddy_13(__int64 nId) {}             // 13
     virtual void vfunc_buddy_14() {}                        // 14
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(UIBuddyEventListener, 0x8);

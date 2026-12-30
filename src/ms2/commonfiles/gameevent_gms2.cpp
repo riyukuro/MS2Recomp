@@ -26,6 +26,10 @@
 #define MS2_GE_OUT(out) (*reinterpret_cast<COutputStream*>(out))
 #define MS2_GE_R(in) (&(in)->reader)
 
+// The image grows the lists by calls.
+// MS2_GMS2_LIB noinline ATL::CAtlArray<int>::GrowBuffer
+// MS2_GMS2_LIB noinline ATL::CAtlArray<unsigned>::GrowBuffer
+
 // ---- out-of-unit helpers ----
 int XmlGetAttr(TiXmlElement* pElem, const char* pszName, unsigned& nOut);
 int XmlGetAttr(TiXmlElement* pElem, const char* pszName, int& nOut);
@@ -88,7 +92,7 @@ inline void Unk_PlayRewardsLog(CLogString* pLog, const wchar_t* pszFormat, const
     const fmt::internal::ArgArray<3>::Type args = {fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(v0),
                                                    fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(v1),
                                                    fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(v2)};
-    pLog->LogDebug(0, 0, 0x5f, pszFormat, fmt::ArgList(fmt::internal::make_type(v0, v1, v2), args));
+    pLog->FUN_1406535b0(0, 0, 0x5f, pszFormat, fmt::ArgList(fmt::internal::make_type(v0, v1, v2), args));
 }
 template <class T0, class T1, class T2, class T3>
 inline void Unk_PlayRewardsLog(CLogString* pLog, const wchar_t* pszFormat, const T0& v0, const T1& v1, const T2& v2, const T3& v3)
@@ -97,7 +101,7 @@ inline void Unk_PlayRewardsLog(CLogString* pLog, const wchar_t* pszFormat, const
                                                    fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(v1),
                                                    fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(v2),
                                                    fmt::internal::MakeValue<fmt::BasicFormatter<wchar_t> >(v3)};
-    pLog->LogDebug(0, 0, 0x5f, pszFormat, fmt::ArgList(fmt::internal::make_type(v0, v1, v2, v3), args));
+    pLog->FUN_1406535b0(0, 0, 0x5f, pszFormat, fmt::ArgList(fmt::internal::make_type(v0, v1, v2, v3), args));
 }
 
 // ---- GameEventDungeonHelpBonusReward ----
@@ -1112,7 +1116,9 @@ void GameEventSurvivalPlayRewards::vfunc_2()
         if (range.GetCount() > 0)
         {
             unsigned nFirst = range[0];
-            unsigned nLast = range.GetCount() > 1 ? range[1] : nFirst;
+            unsigned nLast = nFirst;
+            if (range.GetCount() > 1)
+                nLast = range[1];
             for (unsigned nRank = nFirst; nRank <= nLast; ++nRank)
                 ranks.Add(nRank);
         }
@@ -1126,9 +1132,11 @@ void GameEventSurvivalPlayRewards::vfunc_2()
             unsigned nRank = ranks[i];
             MS2Ptr<ItemEntity> spItem;
             if (m_spContext->m_items.Lookup(nRank, spItem))
+            {
                 Unk_PlayRewardsLog(GetLogString(), L"{0} duplicated rank value. [rank:{1}] ge_id={2}", L"GameEventSurvivalPlayRewards::OnInit", nRank, (unsigned)m_id);
-            else
-                m_spContext->m_items.SetAt(nRank, MS2Ptr<ItemEntity>(new ItemEntity(nItemId, nGrade, nCount, false, false, false, false)));
+                continue;
+            }
+            m_spContext->m_items.SetAt(nRank, MS2Ptr<ItemEntity>(new ItemEntity(nItemId, nGrade, nCount, false, false, false, false)));
         }
     }
 }

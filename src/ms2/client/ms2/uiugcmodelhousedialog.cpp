@@ -24,6 +24,7 @@ class Unk_UmPlayer;
 #ifdef MS2_GMS2
 #include "ms2/commonfiles/featuremanager.h"
 #include "ms2/placeholder/aswindow.h"
+#include "ms2/placeholder/ms2ptr_impl.h"
 class Unk_140166410* FUN_140166410();
 #endif  // MS2_GMS2
 
@@ -82,12 +83,15 @@ void UIUGCModelHouseDialog::OnLoadComplete()
     UIDialog::OnLoadComplete();
 
 #ifdef MS2_GMS2
-    if (reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(0xdc))
+    if (TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabled(0xdc))
     {
-        ASDialog* pMovie = dynamic_cast<ASDialog*>(static_cast<AScript*>(m_30));
+        ASDialog* pMovie = dynamic_cast<ASDialog*>(m_30.get());
         if (pMovie != 0)
         {
-            pMovie->vfunc_13(CString("empty"));
+            {
+                CString strLabel("empty");
+                pMovie->vfunc_13(strLabel);
+            }
             pMovie->vfunc_19();
         }
     }

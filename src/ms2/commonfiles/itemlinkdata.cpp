@@ -136,7 +136,12 @@ CHyperLinkData* FUN_1405bda30(ATL::CAtlArray<__int64>& arrValues)
     __int64 nOwner = arrValues[1];
     int nItemId = (int)arrValues[4];
     int nRarity = (int)arrValues[5];
+#ifndef MS2_GMS2
     return new CLinkItemID(nOwner, nItemId, nRarity);
+#else   // MS2_GMS2
+    CLinkItemID* pLink = new CLinkItemID(nOwner, nItemId, nRarity);
+    return pLink;
+#endif  // !MS2_GMS2
 }
 
 // @0x1405bdb00
@@ -164,7 +169,12 @@ CHyperLinkData* FUN_1405bdba0(ATL::CAtlArray<__int64>& arrValues)
         return 0;
     __int64 nOwner = arrValues[1];
     __int64 nGuid = arrValues[3];
+#ifndef MS2_GMS2
     return new CLinkItemGUID(nOwner, nGuid);
+#else   // MS2_GMS2
+    CLinkItemGUID* pLink = new CLinkItemGUID(nOwner, nGuid);
+    return pLink;
+#endif  // !MS2_GMS2
 }
 
 // @0x1405bdc50
@@ -188,7 +198,12 @@ CHyperLinkData* FUN_1405bdce0(ATL::CAtlArray<__int64>& arrValues)
     __int64 nOwner = arrValues[1];
     int nLow = (int)arrValues[4];
     int nHigh = (int)arrValues[5];
+#ifndef MS2_GMS2
     return new CLinkSerialID(nOwner, nLow, nHigh);
+#else   // MS2_GMS2
+    CLinkSerialID* pLink = new CLinkSerialID(nOwner, nLow, nHigh);
+    return pLink;
+#endif  // !MS2_GMS2
 }
 
 // @0x1405bddb0
@@ -216,7 +231,12 @@ CHyperLinkData* FUN_1405bde50(ATL::CAtlArray<__int64>& arrValues)
         return 0;
     __int64 nOwner = arrValues[1];
     __int64 nSerial = arrValues[3];
+#ifndef MS2_GMS2
     return new CLinkBlackMarketSN(nOwner, nSerial);
+#else   // MS2_GMS2
+    CLinkBlackMarketSN* pLink = new CLinkBlackMarketSN(nOwner, nSerial);
+    return pLink;
+#endif  // !MS2_GMS2
 }
 
 // @0x1405bdf00
@@ -241,6 +261,11 @@ CHyperLinkData* FUN_1405bdfb0(ATL::CAtlArray<__int64>& arrValues)
     CString strName = FUN_1407194b0(arrValues[3]);
     bool bFlag = (arrValues[4] == 1) ? true : false;
     int nCount = (int)arrValues[7];
+#ifndef MS2_GMS2
     return new CLinkMeratMarketProduct(nOwner, strName, bFlag, nCount);
+#else   // MS2_GMS2
+    CLinkMeratMarketProduct* pLink = new CLinkMeratMarketProduct(nOwner, strName, bFlag, nCount);
+    return pLink;
+#endif  // !MS2_GMS2
 }
 

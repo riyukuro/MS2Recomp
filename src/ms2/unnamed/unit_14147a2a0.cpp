@@ -17,9 +17,11 @@
 extern "C" float (__cdecl* __imp_cosf)(float);
 extern "C" float (__cdecl* __imp_sinf)(float);
 extern "C" float (__cdecl* __imp_tanf)(float);
+#ifndef MS2_GMS2
 #define cosf(x) __imp_cosf(x)
 #define sinf(x) __imp_sinf(x)
 #define tanf(x) __imp_tanf(x)
+#endif  // !MS2_GMS2
 #include "ms2/client/ms2/physxhelper.h"
 #include "hook/ms2hook.h"
 

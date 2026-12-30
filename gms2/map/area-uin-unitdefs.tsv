@@ -13,3 +13,13 @@ uiugccubenoticedialog.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands t
 uiweddingguestdialog.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the wide string writer in this unit (1408b0b60)
 uiweddingpage.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the wide string writer in this unit (1408b8990)
 weddingmanager.cpp	MS2_GMS2_PACKET_WSTR	__forceinline	the image expands the wide string writer in this unit (140eb4be0)
+gfxmovie.cpp	MS2_GMS2_SKIP_ASFunction__ctor	1	the constructor is called in the image
+asyncimageloader.cpp	EE_MS2_STR_ASSIGN_PTR_FORCE	1	the image expands the string assignment in this unit (14057b840)
+notifyswfentity.cpp	MS2_GMS2_SKIP_ASData__ctor	1	the image calls it in this unit
+notifyswfentity.cpp	MS2_GMS2_SKIP_ASData__AddInt	1	the image calls it in this unit
+fontconfig.cpp	MS2_SF_UPPERBIT_INLINE	1	the image expands the bit scan in this unit (1412f48a0)
+nigfxlocalizemanager.cpp	MS2_GMS2_SKIP_FontConfigSet__ctor	1	the constructor is called in the image
+bgtransparencymgr.cpp	MS2_GMS2_SKIP_Timer__IsExpired	1	the image calls it in this unit (140562c40)
+asequipicon.cpp	MS2_GMS2_SKIP_CItem__GetItemId	1	the image calls the item's id getter from this unit
+mapmetamanager.cpp	MS2_GMS2_SKIP_IsNearlyEqual	1	the image calls it in this unit
+gfxmovietooltip.cpp	MS2_SF_PTR_COPY	__forceinline	the image has the copies of the movie pointer expanded

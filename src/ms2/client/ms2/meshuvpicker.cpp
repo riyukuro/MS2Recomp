@@ -100,8 +100,15 @@ bool CMeshUVPicker::PickUV(NiRenderObject* pMesh, NiCamera* pCamera, float fX, f
     RenderPickPass(pMesh, pExtras, pCamera, fX, fY, true);
     Unk_UVTexel kTexel;
     ReadTexel(2, &kTexel);
+#ifndef MS2_GMS2
     *pU = kTexel.GetComponent(0);
     *pV = kTexel.GetComponent(1);
+#else   // MS2_GMS2
+    float fTexelU = kTexel.GetX();
+    float fTexelV = kTexel.GetY();
+    *pU = fTexelU;
+    *pV = fTexelV;
+#endif  // !MS2_GMS2
     const float kEpsilon = 0.001f;
     if (*pU < kEpsilon && *pV < kEpsilon)
         return false;
@@ -119,12 +126,21 @@ bool CMeshUVPicker::PickUVAndPosition(NiRenderObject* pMesh, NiCamera* pCamera, 
     RenderPickPass(pMesh, pExtras, pCamera, fX, fY, false);
     Unk_UVTexel kTexel;
     ReadTexel(0, &kTexel);
+#ifndef MS2_GMS2
     *reinterpret_cast<NiPoint3*>(pPos0) = NiPoint3(kTexel.GetComponent(0), kTexel.GetComponent(1), kTexel.GetComponent(2));
     ReadTexel(1, &kTexel);
     *reinterpret_cast<NiPoint3*>(pPos1) = NiPoint3(kTexel.GetComponent(0), kTexel.GetComponent(1), kTexel.GetComponent(2));
     ReadTexel(2, &kTexel);
     *pUV = NiPoint2(kTexel.GetComponent(0), kTexel.GetComponent(1));
     *pIndex = kTexel.GetComponent(2);
+#else   // MS2_GMS2
+    *reinterpret_cast<NiPoint3*>(pPos0) = NiPoint3(kTexel.GetX(), kTexel.GetY(), kTexel.GetZ());
+    ReadTexel(1, &kTexel);
+    *reinterpret_cast<NiPoint3*>(pPos1) = NiPoint3(kTexel.GetX(), kTexel.GetY(), kTexel.GetZ());
+    ReadTexel(2, &kTexel);
+    *pUV = NiPoint2(kTexel.GetX(), kTexel.GetY());
+    *pIndex = kTexel.GetZ();
+#endif  // !MS2_GMS2
     const float kEpsilon = 0.001f;
     if (pUV->x < kEpsilon && pUV->y < kEpsilon)
         return false;
@@ -396,10 +412,21 @@ bool CMeshUVPicker::ReadTexel(int nTarget, Unk_ShaderVec4* pTexel)
     D3DLOCKED_RECT kLocked;
     if (pReadBack->LockRect(0, &kLocked, &kRect, D3DLOCK_READONLY) >= 0)
     {
+#ifndef MS2_GMS2
         float afValue[4];
         D3DXFloat16To32Array(afValue, (D3DXFLOAT16*)kLocked.pBits, 4);
         pReadBack->UnlockRect(0);
         pTexel->Assign(afValue[0], afValue[1], afValue[2], afValue[3]);
+#else   // MS2_GMS2
+        float afValue[4];
+        D3DXFloat16To32Array(afValue, (D3DXFLOAT16*)kLocked.pBits, 4);
+        pReadBack->UnlockRect(0);
+        float* pfTexel = reinterpret_cast<float*>(pTexel);
+        pfTexel[0] = afValue[0];
+        pfTexel[1] = afValue[1];
+        pfTexel[2] = afValue[2];
+        pfTexel[3] = afValue[3];
+#endif  // !MS2_GMS2
     }
     return true;
 }

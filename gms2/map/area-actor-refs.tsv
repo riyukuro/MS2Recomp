@@ -1,0 +1,9 @@
+#symbol	gms_va
+??$_Emplace_reallocate@_J@?$vector@_JV?$allocator@_J@std@@@std@@QEAAPEA_JQEA_J$$QEA_J@Z	1404e9170
+?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV12@QEBD@Z	140160e10
+?g_rcWindow@@3UtagRECT@@A	14212ced8
+?IsRising@CArcController@@QEBA_NXZ	14051bb80
+?Rehash@?$CAtlMap@W4MergeSpecialOption@@VCItemMergeOptionVariation@@V?$CElementTraits@W4MergeSpecialOption@@@ATL@@V?$CElementTraits@VCItemMergeOptionVariation@@@4@@ATL@@QEAAXI@Z	14037a6d0
+?memcpy_s@Checked@ATL@@YAXPEAX_KPEBX1@Z	1404e5050
+??1CMeshUpdateGate@@QEAA@XZ	140c44ea0
+??0ItemColorRow@@QEAA@XZ	14034ce20

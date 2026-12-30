@@ -12,6 +12,10 @@
 #include "uitradedialogex.h"
 #include "trademanagerex.h"
 
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/tradeslotbag_gms2.h"
+#endif  // MS2_GMS2
+
 #include <algorithm>
 
 #include "ms2/placeholder/asdata.h"

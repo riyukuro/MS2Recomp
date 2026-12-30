@@ -374,8 +374,7 @@ void UIAdventureLevelOldDialog::FillAbilityList()
 #ifndef MS2_GMS2
         if (reinterpret_cast<Unk_ALAbilityMgr*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0())->FUN_140970020(pAbility->m_0, nStep, 0, 1) == 0) {
 #else   // MS2_GMS2
-        Unk_ALAbilityMgr* pMgr = reinterpret_cast<Unk_ALAbilityMgr*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0());
-        if (pMgr->FUN_140970020(pAbility->m_0, nStep, 0, 1) == 0) {
+        if (reinterpret_cast<Unk_ALAbilityMgr*>(reinterpret_cast<PCBase*>(pPlayer)->FUN_1416749a0())->FUN_140970020(pAbility->m_0, nStep, 0) == 0) {
 #endif  // !MS2_GMS2
             if (pAbility->m_0 != *reinterpret_cast<int*>(reinterpret_cast<CAdventureLevelTableHelper*>(GetAdventureLevelTableHelper())->GetCurrent()))
                 bLock = true;

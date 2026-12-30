@@ -834,6 +834,7 @@ int FUN_14151f6e0();
 static std::pair<int, int> GetAspectRatio(int nWidth, int nHeight);
 #include "ms2/placeholder/formatstringid.h"   // C3: FormatStringId<...> over FUN_14028dee0 by its real name (was FormatStringId(int, const ArgList&))
 
+#ifndef MS2_GMS2
 // @0x14124ff50
 MS2Ptr<ASUIComponent> UIGameOptionDialog::GetTabComponent(int nIndex)
 {
@@ -849,6 +850,11 @@ MS2Ptr<ASUIComponent> UIGameOptionDialog::GetTabComponent(int nIndex)
     }
     return MS2Ptr<ASUIComponent>(0);
 }
+#else   // MS2_GMS2
+#define MS2_GMS2_LATE_Unk_ASCreate
+#include "ms2_gms2_late.h"
+#include "ms2/client/ms2/gettabcomponent_gms2.h"
+#endif  // !MS2_GMS2
 
 // @0x14124e120
 MS2Ptr<ASTextField> Unk_GoDialog::GetTabTextField(CString name, int nIndex)
@@ -1410,6 +1416,21 @@ void CGameOptionGraphicDefault::FillResolutionCombo()
                         spCombo->SetScrollBar(L"export_scroll");
                     else
                         spCombo->SetMenuRowCount(nRows);
+
+#ifdef MS2_GMS2
+                    // the global client's order is local to this function (its sort steps know the registers of the ones they call)
+                    struct Unk_GoResModeLess
+                    {
+                        bool operator()(const Unk_GoResMode& a, const Unk_GoResMode& b) const
+                        {
+                            const std::pair<int, int>& l = a.m_size;
+                            const std::pair<int, int>& r = b.m_size;
+                            if (l.first == r.first)
+                                return l.second < r.second;
+                            return l.first < r.first;
+                        }
+                    };
+#endif  // MS2_GMS2
                     std::sort(modes.begin(), modes.end(), Unk_GoResModeLess());
                     int nSelectedId = 0;                        // set, never read
                     int nSelected = 0;
@@ -1931,6 +1952,15 @@ void CGameOption::SaveCharacterSettings()
     WriteCharacterFile();
 }
 
+
+#ifdef MS2_GMS2
+// A text of one code page in another one.
+static inline CString ConvertCodePage(const char* szText, int nFrom, int nTo)
+{
+    CStringW strWide = FUN_14016a730(szText, nFrom);
+    return FUN_14016a600(strWide, nTo);
+}
+#endif  // MS2_GMS2
 // @0x141243630
 void CGameOption::FUN_141243630()
 {
@@ -1949,7 +1979,8 @@ void CGameOption::FUN_141243630()
         reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2b0(FUN_1409a23d0((const char*)strText, 0));
 #else   // MS2_GMS2
         // The file text is UTF-8; the report takes the text of the current code page.
-        reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2b0(FUN_14016a600(FUN_14016a730((const char*)strText, 65001), DAT_1439f4840));
+        const char* szText = strText;
+        reinterpret_cast<CCrashManager*>(TSingleton<CrashManagerCli>::GetInstance())->FUN_1401ce2b0(ConvertCodePage(szText, 65001, DAT_1439f4840));
 #endif  // !MS2_GMS2
         delete[] pBuf;
         fclose(pFile);
@@ -2232,6 +2263,7 @@ MS2_REPLACE_METHOD(0x14124D890, CGameOptionGraphicDefault, vfunc_14, 106, 0xDC75
 #ifdef MS2_GMS2
 #include "ms2/placeholder/optiontab_gms2.h"
 MS2_GMS2_OPTION_LOOKUP(Unk_GpDialog, GetTabCheckBox, ASCheckBox)
+MS2_GMS2_OPTION_LOOKUP(Unk_PiDialog, GetTabRadioButton, ASRadioButton)
 MS2_GMS2_OPTION_LOOKUP(Unk_GpDialog, GetTabSlider, ASSlider)
 MS2_GMS2_OPTION_LOOKUP(Unk_LgDialog, FUN_140cfcf10, ASDropdownMenu)
 #endif  // MS2_GMS2

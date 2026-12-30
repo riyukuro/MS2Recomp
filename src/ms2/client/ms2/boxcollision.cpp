@@ -24,6 +24,16 @@ extern "C" float (__cdecl* __imp_sinf)(float);
 #include <NiMesh.h>
 #include <NiDataStreamElementLock.h>
 #include <NiCommonSemantics.h>
+
+#ifdef MS2_GMS2
+// The image has the product of two matrices expanded, other inline functions of the SDK it calls.
+#include <Nx.h>
+#undef NX_INLINE
+#define NX_INLINE __forceinline
+#include <NxMat33.h>
+#undef NX_INLINE
+#define NX_INLINE inline
+#endif  // MS2_GMS2
 #include <NxPhysics.h>
 #include <NiPhysXTypes.h>
 #include <efd/Point3.h>

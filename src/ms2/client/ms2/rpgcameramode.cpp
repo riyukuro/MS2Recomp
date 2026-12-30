@@ -44,6 +44,18 @@ static Unk_1402a9d70 s_condition(17, 0.75f, 0.25f, 2.25f, 10);
 
 // ---- unit-local placeholders ----
 
+#ifdef MS2_GMS2
+// Keeps a value inside a range; the second test is only made when the first one fails.
+static inline const float& KeepInRange(const float& f, const float& fMin, const float& fMax)
+{
+    if (f <= fMin)
+        return fMin;
+    if (f >= fMax)
+        return fMax;
+    return f;
+}
+#endif  // MS2_GMS2
+
 #define g_143a08cf8 (*(const Vector3*)&efd::Point3::UNIT_Z)   // NiPoint3::UNIT_Z
 
 // Lower bound of the per-frame yaw input (-0.1f): a named constant in the obj's own .rdata (0x142f5c218), bound to the
@@ -253,11 +265,19 @@ void CRPGCameraMode::vfunc_8(double fTime)
             if (fZoom != 0.0f)
             {
                 m_84 += fZoom * 2000.0f;
+#ifndef MS2_GMS2
                 m_84 = efd::Clamp(m_84, -50.0f, 50.0f);
+#else   // MS2_GMS2
+                m_84 = KeepInRange(m_84, -50.0f, 50.0f);
+#endif  // !MS2_GMS2
             }
             if (fYaw != 0.0f || fPitch != 0.0f)
             {
+#ifndef MS2_GMS2
                 m_68 += efd::Clamp(fYaw, g_142f5c218, 0.1f);
+#else   // MS2_GMS2
+                m_68 += KeepInRange(fYaw, -0.1f, 0.1f);
+#endif  // !MS2_GMS2
                 m_6c -= fPitch;
                 Vector3 ptCenter = m_78;
                 ptPos = m_d8.m_pos;

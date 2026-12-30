@@ -68,6 +68,10 @@ public:
     void FUN_1416634a0(__int64 nCharId);                    // PC member (scenestategame OnAddUser)
     int FUN_141527eb0();                                    // (scenestategame storage update)
     int FUN_141529620();
+
+#ifdef MS2_GMS2
+    void OnPickUpMeso(__int64 nMeso);   // empty in the image
+#endif  // MS2_GMS2
     int FUN_14152e060();                                    // 0x14152e060 the id of the actor held (state 0x20), else 0 (scenestategame 0x79)
     MS2Ptr<CHomePrivilege> GetHomePrivilege();                 // 0x140967010 the house privileges (+0x1628; scenestategame taxi)
 private:

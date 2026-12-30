@@ -183,19 +183,19 @@ void Unk_CommonIntPair::Parse(CStringW strText)
 #ifdef MS2_GMS2
 // Only in the global client: whether a skill tab can be used with a job. A skill that has no data, or one of another job, makes the
 // answer no; a tab without skills fits every job that has data.
-// @gms 0x14023ce40 ?IsForJob@CSkillBookTreeTabConfig@@QEBA_NH@Z
-bool CSkillBookTreeTabConfig::IsForJob(int nJobGroup) const
+// @gms 0x14023ce40 ?IsForJob@CSkillBookTreeTabConfig@@QEBAHH@Z
+BOOL CSkillBookTreeTabConfig::IsForJob(int nJobGroup) const
 {
     MS2Ptr<JobData> spJob = TSingleton<JobTable>::GetInstance()->GetJobData(nJobGroup);
     if (spJob == 0)
-        return false;
-    for (POSITION pos = m_slots.GetStartPosition(); pos;)
+        return FALSE;
+    for (POSITION pos = m_slots.GetStartPosition(); pos != NULL; m_slots.GetNext(pos))
     {
-        unsigned nSkillId = m_slots.GetNext(pos)->m_key;
+        unsigned nSkillId = m_slots.GetKeyAt(pos);
         MS2Ptr<SkillData> spSkill = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillData(nSkillId);
         if (spSkill == 0 || !spJob->HasSkill(nSkillId))
-            return false;
+            return FALSE;
     }
-    return true;
+    return TRUE;
 }
 #endif  // MS2_GMS2

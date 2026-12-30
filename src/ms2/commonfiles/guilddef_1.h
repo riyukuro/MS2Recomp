@@ -113,7 +113,7 @@ public:
     void ReadPacket(CInPacket* in);
     void Write(COutputStream& out);
     void ReadStream(CInputStream& in);
-    int f18,f1c; unsigned char f20; __int64 f28,f30; CStringW f38,f40; int f48,f4c,f50,f54; CStringW f58[5],f80[5]; unsigned char fa8[5]; __int64 fb0,fb8;
+    int f18,f1c; unsigned char f20; __int64 /*GMS2 unsigned __int64*/ f28,f30; CStringW f38,f40; int f48,f4c,f50,f54; CStringW f58[5],f80[5]; unsigned char fa8[5]; __int64 fb0,fb8;
 };
 MS2_CHECK_SIZE(CGuildPVPHistoryData,0xc0);
 class CGuildGrade : public CPtred {

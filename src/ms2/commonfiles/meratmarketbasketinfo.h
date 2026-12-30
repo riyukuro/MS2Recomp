@@ -390,7 +390,11 @@ MS2_CHECK_OFFSET(CMeratMarketPacket::BuyPacket, m_n88, 0x88);
 struct CMeratMarketPacket::ErrorPacket : public CPtred
 {
     ErrorPacket();                                          // 0x1406a6a40
+#ifndef MS2_GMS2
     ErrorPacket(int nKind, int nError, const Unk_MeratProductKey& key, __int64 nValue);    // 0x1406a6ac0
+#else   // MS2_GMS2
+    ErrorPacket(int nKind, int nError, Unk_MeratProductKey key, __int64 nValue);    // 0x1406a6ac0
+#endif  // !MS2_GMS2
     void Write(COutputStream& stream);                      // 0x1406a6b60
     void Read(CInPacket& packet);                           // 0x1406a6c00
 

@@ -38,6 +38,11 @@ extern CString DAT_143b0ae38;
 // @0x140135b40
 const NiRTTI GFxMovie::ms_RTTI("GFxMovie", 0);
 
+#ifdef MS2_GMS2
+// The image expands the maps' release in their exit functions.
+// MS2_GMS2_LIB forceinline ATL::CRBTree<CString, CString>::~CRBTree
+#endif  // MS2_GMS2
+
 // NotifyContext binding registry. Slot name -> bound slot; FUN_1422c8de0 logs "Unremoved binding slot : %s" for what is
 // left in it at shutdown.
 #ifndef MS2_HOOK_DLL
@@ -45,10 +50,18 @@ const NiRTTI GFxMovie::ms_RTTI("GFxMovie", 0);
 CRBMap<CString, efd::SmartPointer<NotifyContext::BindData> > Unk_NotifyContext::ms_mapBindings;
 // Names skipped by the pending-name pass (FUN_1422c90d0 looks every binding's name up here).
 // @0x140135b90
+#ifndef MS2_GMS2
 std::set<CString> Unk_NotifyContext::ms_setPushed;
+#else   // MS2_GMS2
+CRBMap<CString, CString> Unk_NotifyContext::ms_setPushed;
+#endif  // !MS2_GMS2
 // Names whose bindings are refreshed by FUN_1422c90d0 (walked, then cleared).
 // @0x140135bc0
+#ifndef MS2_GMS2
 std::set<CString> Unk_NotifyContext::ms_setChanged;
+#else   // MS2_GMS2
+CRBMap<CString, CString> Unk_NotifyContext::ms_setChanged;
+#endif  // !MS2_GMS2
 #endif
 
 // @0x140135bf0

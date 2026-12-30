@@ -15,7 +15,6 @@ namespace Steam
     class CProduct : public CPtred
     {
     public:
-        CProduct() : m_nId(0), m_nOriginalPrice(0), m_nSalePrice(0), m_nSaleTag(0) { }
         unsigned m_nId;                                             // +0x18
         __int64 m_nOriginalPrice;                                   // +0x20
         __int64 m_nSalePrice;                                       // +0x28
@@ -29,6 +28,7 @@ namespace Steam
     {
     public:
         CBanner() : m_strImage(""), m_strPath(""), m_strType(""), m_strValue("") { }
+        virtual ~CBanner() { }
         CString m_strImage;                                         // +0x18 the image name of the record
         CString m_strPath;                                          // +0x20 the file of the image
         CString m_strType;                                          // +0x28
@@ -53,6 +53,7 @@ public:
     virtual int vfunc_65();                                         // 65
     virtual void vfunc_67();                                        // 67 close
     virtual int vfunc_73();                                         // 73 the shop may be shut down
+    virtual bool vfunc_75();                                        // 75 feature 0xd6
     virtual void vfunc_79(void* pPacket);                           // 79 packets
 
     void OnBannerImage(CString strSide, CString strPath);           // a banner image arrived

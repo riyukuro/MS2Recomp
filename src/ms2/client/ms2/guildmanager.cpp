@@ -706,9 +706,8 @@ bool CGuildManager::FUN_1413b8540(int amount)
 #ifndef MS2_GMS2
     __int64 cost = *GetClientConstants()->guildDonateMeso.Get() * amount;
 #else   // MS2_GMS2
-    int total = amount;
-    total *= *GetClientConstants()->guildDonateMeso.Get();
-    __int64 cost = total;
+    const int& meso = *GetClientConstants()->guildDonateMeso.Get();
+    __int64 cost = amount * meso;
 #endif  // !MS2_GMS2
     __int64 fund = cost;
     fund += fund * ((float)bonusRate / 10000.0f);
@@ -2987,6 +2986,7 @@ void CGuildManager::OnPacketPvpHistory(CInPacket& packet)
     int count = packet.ReadInt32();
     for (int i = 0; i < count; i++) {
         int has = packet.ReadUInt8();
+#ifndef MS2_GMS2
         if (has == 1) {
             MS2Ptr<CGuildPVPHistoryData> history(new CGuildPVPHistoryData());
             history->ReadPacket(&packet);
@@ -2994,6 +2994,18 @@ void CGuildManager::OnPacketPvpHistory(CInPacket& packet)
             if (m_pvpHistory.size() > 10)
                 m_pvpHistory.pop_front();
             m_lastPvpHistoryId = history->fb8;
+#else   // MS2_GMS2
+        switch (has) {
+        case 1: {
+            MS2Ptr<CGuildPVPHistoryData> history(new CGuildPVPHistoryData());
+            history->ReadPacket(&packet);
+            m_pvpHistory.push_back(history);
+            if (m_pvpHistory.size() > 10)
+                m_pvpHistory.pop_front();
+            m_lastPvpHistoryId = history->fb8;
+            break;
+        }
+#endif  // !MS2_GMS2
         }
     }
     if (UIGuildDialog* dialog = ((class UIGuildDialog*)FindGuildDialog(0x4e4f)))

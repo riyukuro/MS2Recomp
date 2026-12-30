@@ -67,7 +67,7 @@ public:
     typedef Delegate<void(CLogStringCtx*)> Callback;
     CLogString();
     virtual ~CLogString();
-    virtual unsigned int vfunc_1(void*,Unk_140659080&);
+    virtual unsigned /*GMS2 signed*/ int vfunc_1(void*,Unk_140659080&);
     void Init(CStringW name);
     void StopThread(); void SignalWork();
     void FUN_1406530d0(int,int,const wchar_t*,const fmt::ArgList&);

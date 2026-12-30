@@ -34,10 +34,18 @@
 #include "ms2/placeholder/clientconstants.h"
 #include "ms2/placeholder/unk_1402a9d70.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/emptyscope.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 namespace egmAnimation { class AnimationService; }
 #include <egmAnimation/AnimationService.h>   // C3: AnimationService::GetActorManager
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline efd::Quaternion::ToRotation as:QuatToMatrix
+#endif  // MS2_GMS2
 
 // @0x140a31af0
 static __inline errno_t ms2_memcpy_s_copy1(void* const d, size_t const dsz, void const* const s, size_t const ssz)
@@ -86,6 +94,15 @@ class Unk_BrAnimSvc { public: };   // the animation service
 egmAnimation::AnimationService * FUN_141b6f910(void);  // C3: the definition's signature
 NiAVObject* FUN_141b6ef70(egf::EntityID kId);           // the scene node of an entity
 int FUN_1409a8f90(float const*);   // C3: was FUN_1409a8f90
+
+#ifdef MS2_GMS2
+static inline int IsFiniteScale(const float* pfValue)
+{
+    if ((_fpclass((double)*pfValue) & 0x207) != 0)
+        return 0;
+    return 1;
+}
+#endif  // MS2_GMS2
 void FUN_140a01250(efd::Point3 kEuler, efd::Point3* pForward, efd::Point3* pRight);   // the axes of the euler rotation
 
 // ---- header statics of neighbouring TUs (.text$di) ----
@@ -183,6 +200,10 @@ bool BoneRotateInterpolator::Update(float fTime, NiObjectNET* pkInterpTarget, Ni
     GameObject* pObject = (GameObject*)WorldService::GetInstance()->FUN_141bd1200(m_nObjectId);
     if (pObject == 0)
         return false;
+
+#ifdef MS2_GMS2
+    EmptyScope scope;  // own epilogues of the returns: inferred, see EmptyScope (49 lines off without it)
+#endif  // MS2_GMS2
     m_pTarget = NiDynamicCast(NiAVObject, pkInterpTarget);
     if (m_pTarget != 0)
     {
@@ -237,7 +258,7 @@ bool BoneRotateInterpolator::Update(float fTime, NiObjectNET* pkInterpTarget, Ni
             if (Unk_IsFiniteQuat(m_kTransformValue.GetRotate()) == 0)
                 nBadValue = 1;
             float fScale = m_kTransformValue.GetScale();
-            if (FUN_1409a8f90((float const*)(&fScale)) == 0)
+            if (FUN_1409a8f90 /*GMS2 IsFiniteScale*/((float const*)(&fScale)) == 0)
                 nBadValue = 1;
             if (nBadValue != 0)
             {
@@ -316,7 +337,11 @@ bool BoneRotateInterpolator::Update(float fTime, NiObjectNET* pkInterpTarget, Ni
                 }
                 NiQuaternion kOut(kBlend);
                 m_kTransformValue.SetRotate(kOut);
+#ifndef MS2_GMS2
                 kBlend.ToRotation(m_kLastRotate);
+#else   // MS2_GMS2
+                QuatToMatrix(kBlend, m_kLastRotate);
+#endif  // !MS2_GMS2
                 NiActorManager* pActor = reinterpret_cast<egmAnimation::AnimationService*>(FUN_141b6f910())->GetActorManager(pObject->GetEntityID());
                 if (pActor != 0)
                 {
@@ -330,7 +355,7 @@ bool BoneRotateInterpolator::Update(float fTime, NiObjectNET* pkInterpTarget, Ni
                 if (Unk_IsFiniteQuat(m_kTransformValue.GetRotate()) == 0)
                     nBadValue = 1;
                 float fScale = m_kTransformValue.GetScale();
-                if (FUN_1409a8f90((float const*)(&fScale)) == 0)
+                if (FUN_1409a8f90 /*GMS2 IsFiniteScale*/((float const*)(&fScale)) == 0)
                     nBadValue = 1;
                 if (nBadValue != 0)
                 {

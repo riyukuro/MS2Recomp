@@ -783,8 +783,6 @@
 1406afc00	140c8a7a0	order	6	yes	src/ms2/client/ms2/petmanager.cpp
 1406b7520	140c9d670	order	1	yes	src/ms2/client/ms2/roomstagedungeoncli.cpp
 1406b9b20	140ca7090	order	1	open	src/ms2/unnamed/unit_140ca6fc0_oncecallbacktimer.cpp
-1406baab1	140caa1e0	order	2	open	src/ms2/client/ms2/statpointmanager.cpp
-1406bab01	140caa220	order	2	open	src/ms2/client/ms2/statpointmanager.cpp
 1406c09d0	140cb43f0	order	1	yes	src/ms2/client/ms2/tabcontentspetcompose.cpp
 1406c7810	140cbcb90	order	1	yes	src/ms2/client/ms2/tabcontentspetinfo.cpp
 1406c8050	140cbd490	order	1	yes	src/ms2/client/ms2/tabcontentspetinfo.cpp

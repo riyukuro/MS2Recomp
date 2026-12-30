@@ -1,5 +1,14 @@
 145c
     NiDeclareDefaultIndexedBitfieldEntry(ALPHATEST,  1, PSSMWHICHLIGHT, 4)
+#if defined(EE_CONFIG_SHIPPING)  // MS2: the global client's text list ends with ALPHATEST
+    NiDeclareBitfieldEntry(GBNB_RESERVED5, 2, ALPHATEST)
+    NIBITFIELD_TYPE GBNB_RESERVED5_INDEX = 4;
+    NiDeclareDefaultIndexedBitfieldEntryFunctions(GBNB_RESERVED5, 2, BITFIELDSTART)
+    NiDeclareLastBitfieldEntry(HEIGHTFOG, 1, GBNB_RESERVED5)
+    NIBITFIELD_TYPE HEIGHTFOG_INDEX = 4;
+    NiDeclareDefaultIndexedBitfieldEntryFunctions(HEIGHTFOG, 1, BITFIELDSTART)
+#else
     NiDeclareDefaultIndexedBitfieldEntry(GBNB_RESERVED5, 2, ALPHATEST, 4)
     NiDeclareDefaultLastIndexedBitfieldEntry(HEIGHTFOG, 1, GBNB_RESERVED5, 4)       
+#endif
 .

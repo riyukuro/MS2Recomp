@@ -35,6 +35,10 @@ static CString s_shopSort[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "
 static CString s_jobCode = "jobCode";
 static CString s_sortValue = "sortValue";
 static CString s_tabIndex = "tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 template<> inline bool MS2Ptr<ASCheckBox>::IsNull() const { return m_p == 0; }
 // The page entity's copy and assignment are this unit's inline COMDATs.
 template<> inline MS2Ptr<ASGameEntity>::MS2Ptr(const MS2Ptr& o) : m_p(o.m_p) { AddRef(); }
@@ -60,10 +64,11 @@ public:
         return MS2Ptr<T>(0);
     }
 #else   // MS2_GMS2
+    template<class T> static MS2Ptr<T> NewEntity(int nUiId, const Scaleform::GFx::Value& root) { return MS2Ptr<T>(new T(root, nUiId)); }
     template<class T> __declspec(noinline) MS2Ptr<T> GetChild(const CString& name) {
         Scaleform::GFx::Value child = reinterpret_cast<AScript*>(this)->GetMember(name);
         if (child.IsObject())
-            return MS2Ptr<T>(new T(child, m_id));
+            return NewEntity<T>(m_id, child);
         return MS2Ptr<T>(0);
     }
 #endif  // !MS2_GMS2

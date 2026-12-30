@@ -32,7 +32,7 @@ public:
     CMsTime(const CMsTime&);                                        // 0x1406c4760
     CMsTime& operator+=(ATL::CTimeSpan span);                       // 0x1406c49a0
     CMsTime& operator-=(ATL::CTimeSpan span);                       // 0x1406c49e0
-    ATL::CTimeSpan operator-(const CMsTime&) const;                 // 0x1406c4a20
+    ATL::CTimeSpan operator-(const CMsTime&) const /*GMS2 const throw()*/;                 // 0x1406c4a20
     CMsTime operator-(ATL::CTimeSpan span) const;                   // 0x1406c4a80
     CMsTime operator+(ATL::CTimeSpan span) const;                   // 0x1406c4ae0
     bool operator==(const CMsTime&) const /*GMS2 const throw()*/;                          // 0x1406c4b40

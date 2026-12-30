@@ -5,4 +5,3 @@
 140d3fea0	?AddWornItem@ItemPreview@@QEAAXV?$MS2Ptr@VCItem@@@@@Z	client/ms2/itempreview.cpp
 1409c0e60	?FUN_1409c0e60@AScript@@QEAAXPEBDPEB_W@Z	client/ms2/asitemslot.cpp
 14052dfa0	?Reload@CItemBreakIngredientTable@@QEAAHXZ	commonfiles/item.cpp
-140ea7e70	?FillFeeTexts@UIMarketBillDialog@@QEAAHPEAVASTextField@@0AEBV?$CAtlMap@W4ePayType@@_JV?$CElementTraits@W4ePayType@@@ATL@@V?$CElementTraits@_J@3@@ATL@@@Z	client/ms2/uimarketbilldialog.cpp

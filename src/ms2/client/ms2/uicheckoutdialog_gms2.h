@@ -38,6 +38,7 @@ class CProduct : public CPtred
 {
 public:
     CProduct() : m_nId(0), m_nPrice(0), m_nSalePrice(0), m_nSaleTag(0), m_bPrepaid(false) { }
+    virtual ~CProduct() { }
     unsigned m_nId;                                             // +0x18
     __int64 m_nPrice;                                           // +0x20
     __int64 m_nSalePrice;                                       // +0x28 what is paid
@@ -52,6 +53,7 @@ class CBanner : public CPtred
 {
 public:
     CBanner() : m_strImage(""), m_strPath(""), m_strType(""), m_strValue("") { }
+    virtual ~CBanner() { }
     CString m_strImage;                                         // +0x18 the image name of the record
     CString m_strPath;                                          // +0x20 the file of the image
     CString m_strType;                                          // +0x28
@@ -131,6 +133,7 @@ private:
     MS2Ptr<ASUIComponent> m_spTarget;                           // +0x198 "m_renderTarget"
     MS2Ptr<ASLoader> m_spImage;                                 // +0x1a8 the page image
     CString m_strPayUrl;                                        // +0x1b8 the page, later the last one seen
+    static bool ms_bNavigated;                                  // set with every address, nothing reads it
     bool m_bSuccess;                                            // +0x1c0 the success page was seen, not reported yet
 };
 MS2_GMS2_CHECK_SIZE(UICheckoutWebDialog, 0x1c8);

@@ -103,7 +103,7 @@ MS2_CHECK_SIZE(Unk_BSFee, 0x38);
 
 #ifdef MS2_GMS2
 class TShopPaymentAttr;
-// The part both sides share (npcshopdata.h; the fields stand in the derived view below).
+// The part both sides share (npcshopdata.h): all the fields, so its destructor frees them.
 class CBeautyShopDataCommon : public CPtred
 {
 public:
@@ -111,6 +111,16 @@ public:
     void Reset();
     TShopPaymentAttr& GetPayment();
     TShopPaymentAttr& GetRecolorPayment();
+
+    int m_18;                                   // +0x18 the sale event id
+    int m_1c;                                   // +0x1c shop kind (1: hair)
+    int m_20;                                   // +0x20 the beauty coupon item id (0: none)
+    int m_24;
+    int m_28;                                   // +0x28 the returned coupon item id
+    int m_2c;                                   // +0x2c the coupon's event id
+    unsigned char m_30;                         // +0x30 the page selects a style first (the exe reads it with movzx)
+    Unk_BSFee m_38;                             // +0x38 the price
+    Unk_BSFee m_70;                             // +0x70 the recolor price
 };
 #endif  // MS2_GMS2
 
@@ -119,7 +129,9 @@ class CBeautyShopDataCli /*GMS2 CBeautyShopDataCli : public CBeautyShopDataCommo
 {
 public:
     CBeautyShopDataCli();
-    virtual ~CBeautyShopDataCli /*GMS2 CBeautyShopDataCli() {} void GmsCBeautyShopDataCli*/();
+#ifndef MS2_GMS2
+    virtual ~CBeautyShopDataCli();
+#endif  // !MS2_GMS2
     // the fee row: CBeautyShopDataCommon::FUN_1406e3dc0 (npcshopdata.h), called through the base
     Unk_BSFee* GetRecolorPayment();                 // the second fee row
     void Read(CInPacket& packet);      // read the shop
@@ -127,7 +139,6 @@ public:
     MS2_LAYOUT_FRIEND;
 #ifndef MS2_GMS2
     char m_pad_08[0x10];
-#endif  // !MS2_GMS2
     int m_18;                                   // +0x18 the sale event id
     int m_1c;                                   // +0x1c shop kind (1: hair)
     int m_20;                                   // +0x20 the beauty coupon item id (0: none)
@@ -135,11 +146,7 @@ public:
     int m_28;                                   // +0x28 the returned coupon item id
     int m_2c;                                   // +0x2c the coupon's event id
     unsigned char m_30;                         // +0x30 the page selects a style first (the exe reads it with movzx)
-#ifndef MS2_GMS2
     char m_pad_31[0x88 - 0x11];
-#else   // MS2_GMS2
-    Unk_BSFee m_38;                             // +0x38 the price
-    Unk_BSFee m_70;                             // +0x70 the recolor price
 #endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CBeautyShopDataCli, 0xa8);

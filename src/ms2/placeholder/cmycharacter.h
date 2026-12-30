@@ -57,7 +57,9 @@ public:
     ATL::CAtlMap<int, __int64> m_times;                             // +0x28
     std::map<unsigned long, unsigned> m_states;                               // +0x70
     MS2Ptr<CChatEmoticonCli> m_spChatEmoticon;                      // +0x80
+#ifndef MS2_GMS2
     Unk_UserProxyBits m_titles;                                     // +0x90
+#endif  // !MS2_GMS2
 };
 MS2_CHECK_SIZE(CMyCharacter, 0x98);
 

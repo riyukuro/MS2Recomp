@@ -98,7 +98,7 @@ CCrashManager::CCrashManager()
     __imp_CrashReporter_SetStrInfoA(L"Build", m_strBuild.GetBuffer());
     m_strProduct = "MapleStory2";
     m_strName = m_strProduct;
-    char szCountry[7] = "\n";
+    char szCountry[8] = "\n";
     if (GetLocaleInfoA(LOCALE_SYSTEM_DEFAULT, LOCALE_ICOUNTRY, szCountry, 7) != 0)
     {
         int nCountry = atoi(szCountry);
@@ -195,7 +195,11 @@ CStringW CCrashManager::GetDumpPath()
     if (!strDir.IsEmpty() && GetFileAttributesW(strDir) != INVALID_FILE_ATTRIBUTES)
     {
         CString strBuild = m_strBuild;
+#ifndef MS2_GMS2
         strBuild.Format("%s %s", (LPCSTR)FormatCompileDate(CString("Apr 13 2022")), "17:36:51");
+#else   // MS2_GMS2
+        strBuild.Format("%s %s", (LPCSTR)FormatCompileDate(CString("Mar 16 2020")), "19:18:08");
+#endif  // !MS2_GMS2
         strBuild.Remove(':');
         strBuild.Replace(' ', '_');
         int nSecond = time.GetSecond();

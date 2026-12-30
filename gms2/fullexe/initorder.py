@@ -3,13 +3,14 @@
     initorder.py [--write FILE] [--before RULES]
 FILE: state, image index, our index, gms_va, unit, symbol. RULES: lines for link.py --before that bring the units that are out
 of order to their place in the image's table (take a link made without rules).
-The image's table gives the order, gms2/map/inits.tsv the unit and name of the entries we know.
+The image's table gives the order, gms2/map/inits.tsv and its parts the unit and name of the entries we know.
 States: same (the unit that owns it runs it), other-unit, missing (known, ours does not run it), unknown (in the image's table, in no unit), twice (a unit in
 parts runs one initialiser more than once: the object is constructed twice), extra (ours only).
 Also printed: how many objs have to move to run in the image's order."""
 import array, bisect, collections, os, re, sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(R, "gms2", "tools"), os.path.join(R, "tools", "fullexe")]
+import gpaths  # noqa: E402
 import inl  # noqa: E402
 import pefile  # noqa: E402
 from common import OUT, tagged  # noqa: E402
@@ -61,10 +62,9 @@ def our_table():
 
 
 inits = {}
-for l in open(os.path.join(R, "gms2", "map", "inits.tsv"), encoding="latin1"):
-    if l[0] != "#":
-        va, u, s = l.split("\t")[:3]
-        inits[int(va, 16)] = (u.rsplit(".", 1)[0].replace("/", "~"), s)
+for l in gpaths.lines("inits.tsv"):      # the rows of the parts come last and replace those of the main file
+    va, u, s = l.split("\t")[:3]
+    inits[int(va, 16)] = (u.rsplit(".", 1)[0].replace("/", "~"), s)
 image, ours = image_table(inits), our_table()
 at, by = {}, collections.defaultdict(list)
 rows = []

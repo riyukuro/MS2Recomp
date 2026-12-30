@@ -8,6 +8,7 @@
 #include "ms2/placeholder/cptred.h"
 #include "ms2/placeholder/idatacheck_gms2.h"
 #include "ms2/placeholder/ascript.h"
+#include "ms2/placeholder/npcrace_gms2.h"
 
 class TiXmlElement;
 enum SkillCompareSign;
@@ -64,7 +65,6 @@ namespace skill
     {
     public:
         SubConditionTarget();
-        ~SubConditionTarget();
         virtual int vfunc_0();
         int Load(TiXmlElement* pElem);
         int HasCondition() const;                           // any condition is given
@@ -82,8 +82,8 @@ namespace skill
         ATL::CAtlArray<CompareStat> m_arrCompareStat;       // +0xe8
         CompareRange m_compareRange;                        // +0x108
         CString m_strNpcRace;                               // +0x128
-        std::set<int> m_setNpcRace;                         // +0x130
-        std::set<int> m_setNpcRank;                         // +0x140
+        std::set<ENpcRace> m_setNpcRace;                    // +0x130
+        std::set<ENpcRank> m_setNpcRank;                    // +0x140
         std::set<unsigned> m_setNpcID;                      // +0x150
         unsigned m_nHasSkillID;                             // +0x160
         unsigned short m_nHasSkillLevel;                    // +0x164
@@ -117,7 +117,6 @@ namespace skill
     {
     public:
         BeginCondition();
-        ~BeginCondition();
         virtual int vfunc_0();
         int Load(TiXmlElement* pElem);
 

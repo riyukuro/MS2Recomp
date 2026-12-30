@@ -82,6 +82,10 @@ public:
     void FUN_141192200(double fTime, GameObject* pTarget);                  // state 4
     void FUN_1411923a0(double fTime, GameObject* pTarget);                  // state 5: grow in
     void FUN_1411925e0(efd::Point3 kAxis, float fDegrees);           // spin the model
+#ifdef MS2_GMS2
+    void PlayAnimation(const efd::utf8string& strAnimation);                // 0x140960fb0 when the model has animations
+#endif  // MS2_GMS2
+
     void FUN_141192840(int nValue);                                         // 0x141192840 m_n294
 
 #ifdef MS2_GMS2

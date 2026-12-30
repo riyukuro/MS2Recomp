@@ -37,7 +37,12 @@ public:
         QuestRewardItem& operator=(const QuestRewardItem&) = default;
 #endif  // !MS2_GMS2
         // implicit dtor: 0x140758db0 has no vftable store, ??_G 0x140759fa0
+#ifndef MS2_GMS2
         int m_itemId, m_count, m_job;
+#else   // MS2_GMS2
+        unsigned m_itemId;                                // the constructor's stores are only grouped as in the image with this type
+        int m_count, m_job;
+#endif  // !MS2_GMS2
 
 #ifdef MS2_GMS2
         int m_equip;                                      // +0x24 "equip"; m_count holds the rank, m_job the count
@@ -286,15 +291,29 @@ public:
     ATL::CAtlMap<int, Unk_SocketPtr<NavigationData> > m_navigation;   // +0x3a8 (17 bins, 0.75, 0.25, 2.25, block 10)
 #else   // MS2_GMS2
     unsigned char GetKind() const { return m_2c; }
-    int m_type;                                     // +0x30
-    int m_20;                                       // +0x34
-    int m_2c;                                       // +0x38
-    int m_id;                                       // +0x3c
-    int m_level;                                    // +0x40
-    int m_28;                                       // +0x44
-    int m_2d;                                       // +0x48
-    int m_2e;                                       // +0x4c
-    int m_2f;                                       // +0x50
+    // The <basic> record begins with numbers of its own constructor: in the image they are cleared as one block,
+    // after the virtual tables of the quest are set.  The fields keep their plain names for the rest of the code.
+    struct BasicNumbers
+    {
+        BasicNumbers() : m_type(0), m_20(0), m_2c(0), m_id(0), m_level(0), m_28(0), m_2d(0), m_2e(0), m_2f(0) {}
+        int m_type, m_20, m_2c, m_id, m_level, m_28, m_2d, m_2e, m_2f;
+    };
+    union
+    {
+        BasicNumbers m_basic;
+        struct
+        {
+            int m_type;                                     // +0x30
+            int m_20;                                       // +0x34
+            int m_2c;                                       // +0x38
+            int m_id;                                       // +0x3c
+            int m_level;                                    // +0x40
+            int m_28;                                       // +0x44
+            int m_2d;                                       // +0x48
+            int m_2e;                                       // +0x4c
+            int m_2f;                                       // +0x50
+        };
+    };
     int m_gms54;
     CStringW m_strFeature;                          // +0x58
     CStringA m_strLocale;                           // +0x60

@@ -20,7 +20,14 @@ void* FUN_14027f260(struct Unk_Ref16* pRef);                    // the raw point
 
 typedef ATL::CRBMap<unsigned __int64, TPtrValue<CUserLimitGroup::HistoryList> > Unk_UlgHistMap;
 // Defined out of line by the exe (0x140280740); declared only, so this unit does not emit the box's vftable.
+#ifndef MS2_GMS2
 template <> TPtrValue<CUserLimitGroup::HistoryList>& TPtrValue<CUserLimitGroup::HistoryList>::operator=(const Unk_GrNewTag&);
+#endif  // !MS2_GMS2
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlList<MS2Ptr<CUserLimitHistory> >::AddTail/1
+// MS2_GMS2_LIB noinline ATL::CRBTree<unsigned __int64, TPtrValue<CUserLimitGroup::HistoryList> >::FreeNode
+#endif  // MS2_GMS2
 
 // @0x140269440
 CUserLimitGroup::CUserLimitGroup(int groupId)
@@ -43,7 +50,11 @@ void CUserLimitGroup::RemoveExpired(__int64 now)
         POSITION posCur = pos;
         static_cast<const Unk_UlgHistMap&>(m_histories).GetNext(pos);
         TPtrValue<HistoryList> bucket(static_cast<const Unk_UlgHistMap&>(m_histories).GetValueAt(posCur));
+#ifndef MS2_GMS2
         if (FUN_14027eca0((struct Unk_Ref16*)(&bucket), 0) != 0)
+#else   // MS2_GMS2
+        if (bucket.get() == 0)
+#endif  // !MS2_GMS2
         {
             m_histories.RemoveAt(posCur);
             continue;
@@ -76,7 +87,11 @@ void CUserLimitGroup::Add(MS2Ptr<CUserLimitHistory> history)
     __int64 productId = history->m_productId;
     TPtrValue<HistoryList> bucket(0);
     static_cast<const Unk_UlgHistMap&>(m_histories).Lookup(productId, bucket);
+#ifndef MS2_GMS2
     if (FUN_14027eca0((struct Unk_Ref16*)(&bucket), 0) != 0)
+#else   // MS2_GMS2
+    if (bucket.get() == 0)
+#endif  // !MS2_GMS2
     {
         bucket = Unk_GrNewTag(0);
         m_histories.SetAt(productId, bucket);
@@ -90,6 +105,7 @@ int CUserLimitGroup::GetCount(__int64 productId)
     int total = 0;
     TPtrValue<HistoryList> bucket(0);
     static_cast<const Unk_UlgHistMap&>(m_histories).Lookup(productId, bucket);
+#ifndef MS2_GMS2
     if (FUN_14027f260((struct Unk_Ref16*)&bucket) != 0)
     {
         for (POSITION pos = bucket->GetHeadPosition(); pos != 0; bucket->GetNext(pos))
@@ -99,5 +115,16 @@ int CUserLimitGroup::GetCount(__int64 productId)
                 total = total + history->m_count;
         }
     }
+#else   // MS2_GMS2
+    if (bucket.get() != 0)
+    {
+        for (POSITION pos = bucket->GetHeadPosition(); pos != 0; bucket->GetNext(pos))
+        {
+            MS2Ptr<CUserLimitHistory> history(bucket->GetAt(pos));
+            if (history != 0)
+                total += history->m_count;
+        }
+    }
+#endif  // !MS2_GMS2
     return total;
 }

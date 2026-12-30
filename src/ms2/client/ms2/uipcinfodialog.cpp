@@ -207,6 +207,11 @@ struct Unk_PciRange
 // A by-value copy of the 0x118 byte stat blocks.
 struct Unk_PciStatBlock { __int64 m_a[0x23]; };
 
+#ifdef MS2_GMS2
+struct Unk_PciStatRates { float m_a[0x23]; };     // the parts of the option table
+struct Unk_PciAbilities { float m_a[0xb4]; };
+#endif  // MS2_GMS2
+
 int FUN_14028cb70(const CStringW& strText, ATL::CAtlArray<CStringW>& arrOut, const wchar_t* pszSep, int nExpected);
 void FUN_14151f200();
 void ShowMessageBox(CStringW strText, int nType, void* pListener, CStringW strTag);
@@ -324,13 +329,31 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
     spInfo->m_38 = data.m_n3d4;
     spInfo->m_aIds.Copy(reinterpret_cast<const ATL::CAtlArray<unsigned int>&>(data.m_arr3d8));
     spInfo->m_60 = data.m_n44;
+#ifndef MS2_GMS2
     *reinterpret_cast<Unk_PciStatBlock*>(spInfo->m_aStats0) = *reinterpret_cast<const Unk_PciStatBlock*>(data.m_a48);
     *reinterpret_cast<Unk_PciStatBlock*>(spInfo->m_aStats1) = *reinterpret_cast<const Unk_PciStatBlock*>(data.m_a160);
     *reinterpret_cast<Unk_PciStatBlock*>(spInfo->m_aStats2) = *reinterpret_cast<const Unk_PciStatBlock*>(data.m_a278);
-#ifndef MS2_GMS2
     spInfo->m_3b0 = reinterpret_cast<const std::map<SAType, int>&>(data.m_map390);
 #else   // MS2_GMS2
-    spInfo->m_3b0 = data.m_map390;
+    // the copied blocks and a few values below have names: the image counts that many (fitted by measurement)
+    Unk_PciStatBlock& stats0 = *reinterpret_cast<Unk_PciStatBlock*>(spInfo->m_aStats0);
+    const Unk_PciStatBlock& sentStats0 = *reinterpret_cast<const Unk_PciStatBlock*>(data.m_a48);
+    stats0 = sentStats0;
+    Unk_PciStatBlock& stats1 = *reinterpret_cast<Unk_PciStatBlock*>(spInfo->m_aStats1);
+    const Unk_PciStatBlock& sentStats1 = *reinterpret_cast<const Unk_PciStatBlock*>(data.m_a160);
+    stats1 = sentStats1;
+    Unk_PciStatBlock& stats2 = *reinterpret_cast<Unk_PciStatBlock*>(spInfo->m_aStats2);
+    const Unk_PciStatBlock& sentStats2 = *reinterpret_cast<const Unk_PciStatBlock*>(data.m_a278);
+    stats2 = sentStats2;
+    Unk_PciStatRates& rates = *reinterpret_cast<Unk_PciStatRates*>(spInfo->m_3b0.m_statRate);
+    const Unk_PciStatRates& sentRates = *reinterpret_cast<const Unk_PciStatRates*>(data.m_map390.m_statRate);
+    rates = sentRates;
+    Unk_PciAbilities& abilities0 = *reinterpret_cast<Unk_PciAbilities*>(spInfo->m_3b0.m_sa[0]);
+    const Unk_PciAbilities& sentAbilities0 = *reinterpret_cast<const Unk_PciAbilities*>(data.m_map390.m_sa[0]);
+    abilities0 = sentAbilities0;
+    Unk_PciAbilities& abilities1 = *reinterpret_cast<Unk_PciAbilities*>(spInfo->m_3b0.m_sa[1]);
+    const Unk_PciAbilities& sentAbilities1 = *reinterpret_cast<const Unk_PciAbilities*>(data.m_map390.m_sa[1]);
+    abilities1 = sentAbilities1;
 #endif  // !MS2_GMS2
     spInfo->m_3c0 = 0;
     spInfo->m_3c4 = data.m_n3c;
@@ -344,7 +367,12 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
     spInfo->m_3c8 = data.m_n3fc;
     spInfo->m_3d8 = data.m_n408;
     spInfo->m_3dc = data.m_n40c;
+#ifndef MS2_GMS2
     spInfo->m_530 = data.m_n40;
+#else   // MS2_GMS2
+    auto& shown530 = spInfo->m_530;
+    shown530 = data.m_n40;
+#endif  // !MS2_GMS2
     spInfo->m_nGuildRank = data.m_n418;
     spInfo->m_strGuildEmblemPath = data.m_str428;
     spInfo->m_strGuildName = data.m_str420;
@@ -391,7 +419,12 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
             continue;
         }
         Unk_InventoryEquipSlot nSlot = (Unk_InventoryEquipSlot)spItem->FUN_140526c30();
-        if (nSlot == 0 /*GMS2 0x14*/)
+#ifndef MS2_GMS2
+        if (nSlot == 0)
+#else   // MS2_GMS2
+        bool bNoSlot = nSlot == 0x14;
+        if (bNoSlot)
+#endif  // !MS2_GMS2
             nSlot = (Unk_InventoryEquipSlot)spItem->FUN_140527a20();
         if (spItem->HasSkin() != 0)
             spInfo->m_mapEquip1.SetAt(nSlot, spItem);
@@ -408,7 +441,12 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
             continue;
         if (spItem->HasSkin() != 0)
             continue;
+#ifndef MS2_GMS2
         if (!spItem->FUN_140528980())
+#else   // MS2_GMS2
+        bool bNoRange = !spItem->FUN_140528980();
+        if (bNoRange)
+#endif  // !MS2_GMS2
             continue;
         unsigned int nMin = spItem->FUN_140529070();
         unsigned int nMax = spItem->FUN_140529090();
@@ -487,11 +525,17 @@ void UIPCInfoDialog::FUN_14132c330(CPCDataPack* pPack)
         int nAddMin = 0;
         int nAddMax = 0;
         ((class CLua*)GetLuaClient())->CalcOHItemAdditionalLevel(nLow, nHigh, nLowMax, nHighMax, &nAddMin, &nAddMax);
-        nLeftMin = nAddMin;
-        nLeftMax = nAddMax;
+        nAttackMin += nAddMin;
+        nAttackMax += nAddMax;
     }
-    spInfo->m_3cc = nAttackMin + nLeftMin;
-    spInfo->m_3d0 = nAttackMax + nLeftMax;
+    else
+    {
+        nAttackMin += nLeftMin;
+        nAttackMax += nLeftMax;
+    }
+    int& nShownMin = spInfo->m_3cc;
+    nShownMin = nAttackMin;
+    spInfo->m_3d0 = nAttackMax;
 #endif  // !MS2_GMS2
 
     spInfo->m_aItems.Copy(aGems);
@@ -1787,7 +1831,7 @@ float UIPCInfoDialog::GetBasicStat(int nStat, float* pfBase, float* pfBonus, flo
 MS2_REPLACE_METHOD(0x141335940, UIPCInfoDialog, GetBasicStat, 981, 0x24B9E42C);
 
 // @0x141335d20
-float UIPCInfoDialog::GetSpecialStat(int nStat, bool bTenth, float* pfBase, float* pfBonus, float* pfTotal)
+float UIPCInfoDialog::GetSpecialStat(int nStat, bool /*GMS2 int*/ bTenth, float* pfBase, float* pfBonus, float* pfTotal)
 {
     if (m_spInfo == 0)
         return 0.0f;
@@ -1799,14 +1843,13 @@ float UIPCInfoDialog::GetSpecialStat(int nStat, bool bTenth, float* pfBase, floa
         fValue = (float)nValue / 10.0f;
     else
         fValue = (float)nValue;
-#else   // MS2_GMS2
-    float fValue;
-    if (bTenth)
-        fValue = RateToPercent(m_spInfo->m_3b0.m_sa[0][nStat]);
-    else
-        fValue = m_spInfo->m_3b0.m_sa[1][nStat];
-#endif  // !MS2_GMS2
     *pfBonus = fValue;
+#else   // MS2_GMS2
+    if (bTenth)
+        *pfBonus = RateToPercent(m_spInfo->m_3b0.m_sa[0][nStat]);
+    else
+        *pfBonus = m_spInfo->m_3b0.m_sa[1][nStat];
+#endif  // !MS2_GMS2
     *pfTotal = *pfBase + *pfBonus;
     return *pfTotal;
 }
@@ -1986,11 +2029,13 @@ MS2_REPLACE_METHOD(0x141336DE0, UIPCInfoDialog, GetEquipBagKindForTab, 75, 0xC50
 void UIPCInfoDialog::FUN_141336e40(ASArray& aTabs, int nTab, const CStringW& strLabel, const CStringW& strFrame,
                                    const CStringW& strTooltip)
 {
-    ASObj tab(2);
+    ASObj tab(2); /*GMS2 {*/
     tab.SetIntMember("tabIndex", nTab);
     tab.SetWStringMember("label", strLabel);
     tab.SetWStringMember("equipFrame", strFrame);
+#ifndef MS2_GMS2
     {
+#endif  // !MS2_GMS2
         ASObj tooltip(2);
         tooltip.FUN_1409c0dc0("className", "export_common_tooltip_tooltipText");
         tooltip.SetWStringMember("id", strTooltip);

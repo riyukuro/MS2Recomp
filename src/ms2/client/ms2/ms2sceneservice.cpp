@@ -141,8 +141,12 @@ efd::Bool MS2SceneService::RemoveScene(const efd::utf8string& sceneName)
     efd::utf8string (*pfnDecorate)(const efd::utf8string&) = GetSceneNameDecorator();
     if (pfnDecorate)
     {
+#ifndef MS2_GMS2
         efd::utf8string kBase("PhysXDefaultSceneName");
         key = pfnDecorate(kBase);
+#else   // MS2_GMS2
+        key = pfnDecorate("PhysXDefaultSceneName");
+#endif  // !MS2_GMS2
     }
     if (key == sceneName)
     {
@@ -153,8 +157,12 @@ efd::Bool MS2SceneService::RemoveScene(const efd::utf8string& sceneName)
         key = "PhysXItemSceneName";
         if (pfnDecorate)
         {
+#ifndef MS2_GMS2
             efd::utf8string kBase("PhysXItemSceneName");
             key = pfnDecorate(kBase);
+#else   // MS2_GMS2
+            key = pfnDecorate("PhysXItemSceneName");
+#endif  // !MS2_GMS2
         }
         if (key == sceneName)
             m_pScenes[1] = 0;

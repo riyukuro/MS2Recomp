@@ -197,6 +197,16 @@ public:
     struct Unk_PCEquipSet* GetEquipment();
 };
 #include "ms2/client/ms2/equipment.h"   // CEquipment (was a local member view)
+
+#ifdef MS2_GMS2
+inline CGemStoneItem::CGemStoneItem() : m_equipment(0), m_gemstone(0), m_locked(false) {}
+inline void CGemStoneItem::SetGemStoneInfo(MS2Ptr<CItem> equipment, MS2Ptr<CItem> gemstone, bool locked)
+{
+    m_equipment = equipment;
+    m_gemstone = gemstone;
+    m_locked = locked;
+}
+#endif  // MS2_GMS2
 //
 //
 //
@@ -391,7 +401,7 @@ class GemStoneUpgradeResult : public GemStoneInEquip {
 public:
     GemStoneUpgradeResult() : m_spInfo(0), m_nGemUid(0), m_nGrade(1), m_bSuccess(false) {}
     MS2Ptr<TSocketGemStoneInfo> m_spInfo;   // +0x18
-    __int64 m_nGemUid;                  // +0x28
+    __int64 /*GMS2 unsigned __int64*/ m_nGemUid;                  // +0x28
     int m_nGrade;                       // +0x30
     bool m_bSuccess;                    // +0x34
 };
@@ -419,6 +429,27 @@ void FUN_140629d60(struct Unk_SockMsgF&, class CInPacket&);   // C3: was FUN_140
 void FUN_140629a30(struct Unk_SockMsgGem&, class CInPacket&);   // C3: was FUN_140629a30
 
 
+
+#ifdef MS2_GMS2
+// expanded in every page's setup, unlike the buttons' one
+template <> __forceinline MS2Ptr<ASMovieClip>& MS2Ptr<ASMovieClip>::operator=(const MS2Ptr<ASMovieClip>& o)
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
+// MS2Ptr<T> friend (ascript.h): the assignment of a control that only one place of a page's setup has
+struct Unk_MS2PtrAccess
+{
+    template <class T> static __forceinline void Assign(MS2Ptr<T>& to, const MS2Ptr<T>& from)
+    {
+        from.AddRef();
+        to.Release();
+        to.m_p = from.m_p;
+    }
+};
+#endif  // MS2_GMS2
 // The slot callback delegate's out-of-line members (delegate.h declares them only; the exe copies are COMDATs of
 // other units).
 template <> inline Delegate<void(ItemInfoSlot&, ASSlot&)>::~Delegate()
@@ -427,7 +458,7 @@ template <> inline Delegate<void(ItemInfoSlot&, ASSlot&)>::~Delegate()
         delete m_pImpl;
 }
 
-template <> inline Delegate<void(ItemInfoSlot&, ASSlot&)>& Delegate<void(ItemInfoSlot&, ASSlot&)>::operator=(const Delegate& o)
+template <> inline /*GMS2 __forceinline*/ Delegate<void(ItemInfoSlot&, ASSlot&)>& Delegate<void(ItemInfoSlot&, ASSlot&)>::operator=(const Delegate& o)
 {
     if (this != &o) {
         if (m_pImpl != 0)
@@ -506,14 +537,20 @@ void ItemSocketSystemPageBase::vfunc_8(CInPacket* packet)
     int operation = packet->ReadUInt8();
     Unk_SocketPageResult result = static_cast<Unk_SocketPageResult>(packet->ReadInt32());
     int code = static_cast<int>(result);
+#ifndef MS2_GMS2
     if (code >= 5) {
         if (code > 12)
             goto ShowError;
+#else   // MS2_GMS2
+    if (code >= 5 && code <= 12) {
+#endif  // !MS2_GMS2
         ShowMessageBox(FUN_14028dfa0(CStringW(L"s_itemsocketsystem_error_server_default_msgbox"), operation, result), 0, 0, CStringW(L""));
         return;
     }
+#ifndef MS2_GMS2
 ShowError:
     {
+#endif  // !MS2_GMS2
         CStringW key;
         switch (result) {
         case 1: key = L"s_itemsocketsystem_error_invalid_target"; break;
@@ -534,7 +571,9 @@ ShowError:
         }
         if (!key.IsEmpty())
             FUN_1412752d0(key, 1);
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
 }
 
 // @0x140f6cce0
@@ -793,11 +832,11 @@ void ItemSocketSystemPageBase::BuildIngredientRows(const CString& name, CIngredi
             continue;
         CString binding = FUN_1422cc860(name, static_cast<int>(i));
         ASObj row(2);
-        row.SetStringMember("binding", binding);
+        row.SetStringMember /*GMS2 row.PutString*/("binding", binding);
         unsigned owned = GetOwnedItemCount(item, excluded);
         unsigned baseNeeded = item->GetCount();
         unsigned needed = enabled != 0 ? FUN_140627b80(baseNeeded, rate) : baseNeeded;
-        row.SetWStringMember("countText", GetIngredientCountText(owned, needed));
+        row.SetWStringMember /*GMS2 row.PutWString*/("countText", GetIngredientCountText(owned, needed));
         rows.PushValue(row.GetValue());
 #ifndef MS2_GMS2
         if (owned < needed) {
@@ -951,7 +990,11 @@ void ItemSocketSystemPageGemStoneManage::vfunc_7(MS2Ptr<AScript> root)
     }
     bool isDebug = ((class CInputKeyHandler*)(class Unk_SocketPageDebug*)(reinterpret_cast<Unk_SocketPageDebug*>(((class Unk_SocketPageDebug*)FUN_14025e7c0()))))->IsDebugMode();
     int debug = isDebug ? 1 : 0;
+#ifndef MS2_GMS2
     m_debugButton = reinterpret_cast<AScript*>(m_root.operator->())->FUN_140acce30<ASButton>("m_debugBtnFillIngredient");
+#else   // MS2_GMS2
+    Unk_MS2PtrAccess::Assign(m_debugButton, reinterpret_cast<AScript*>(m_root.operator->())->FUN_140acce30<ASButton>("m_debugBtnFillIngredient"));
+#endif  // !MS2_GMS2
     if (m_debugButton.get() != 0) {
         m_debugButton->vfunc_3(debug);
         if (debug != 0)
@@ -1218,7 +1261,7 @@ void ItemSocketSystemPageGemStoneManage::SelectEquipment(MS2Ptr<CItem> item)
     CItemSocket* socket = item->GetSocket();
     unsigned open = socket->GetOpenSlotCount();
     ASObj data(2);
-    data.SetWStringMember("itemName", m_selected->FUN_140528160());
+    data.SetWStringMember /*GMS2 data.PutWString*/("itemName", m_selected->FUN_140528160());
     data.SetMemberUInt("openCount", open);
     FUN_140f71ea0(data);
     m_root->Invoke("playSelect", data.GetValue());
@@ -1389,7 +1432,8 @@ void ItemSocketSystemPageGemStoneManage::FUN_140f72460(CInPacket* packet)
     int nSlot = result.m_nSlot;
 
 #ifdef MS2_GMS2
-    item->GetSocket()->SetGemInfo(nSlot, MS2Ptr<TSocketGemStoneInfo>(info));
+    CItemSocket* socket = item->GetSocket();
+    socket->SetGemInfo(nSlot, info);
 #endif  // MS2_GMS2
     ClearListSelection(m_gemControl);
     MS2Ptr<CGemStoneItem> record = GetGemAt(m_sockets, nSlot);
@@ -1427,7 +1471,8 @@ void ItemSocketSystemPageGemStoneManage::FUN_140f727e0(CInPacket* packet)
     int nSlot = result.m_nSlot;
 
 #ifdef MS2_GMS2
-    item->GetSocket()->RemoveGem(nSlot);
+    CItemSocket* pSocket = item->GetSocket();
+    pSocket->RemoveGem(nSlot);
 #endif  // MS2_GMS2
     ClearListSelection(m_gemControl);
     MS2Ptr<CGemStoneItem> record = GetGemAt(m_sockets, nSlot);
@@ -1632,7 +1677,11 @@ void ItemSocketSystemPageGemStoneUpgrade::vfunc_7(MS2Ptr<AScript> root)
     if (m_root == 0)
         return;
     FUN_140f75c50();
+#ifndef MS2_GMS2
     m_bag = reinterpret_cast<Unk_GsClip*>(m_root.operator->())->GetItemBag("m_itemBag");
+#else   // MS2_GMS2
+    Unk_MS2PtrAccess::Assign(m_bag, reinterpret_cast<Unk_GsClip*>(m_root.operator->())->GetItemBag("m_itemBag"));
+#endif  // !MS2_GMS2
     bool isDebug = ((class CInputKeyHandler*)(class Unk_SocketPageDebug*)(reinterpret_cast<Unk_SocketPageDebug*>(((class Unk_SocketPageDebug*)FUN_14025e7c0()))))->IsDebugMode();
     int debug = isDebug ? 1 : 0;
     m_debugAction = reinterpret_cast<AScript*>(m_root.operator->())->FUN_140acce30<ASButton>("m_debugBtnAction");
@@ -2397,6 +2446,10 @@ void ItemSocketSystemPageGemStoneUpgrade::FUN_140f79c50(ItemInfoSlot& slot, ASTo
     }
 }
 
+
+#ifdef MS2_GMS2
+static inline bool IsItemUid(CItem* pItem, __int64 nUid) { return nUid == pItem->GetItemUid(); }
+#endif  // MS2_GMS2
 // @0x140f79e10
 bool ItemSocketSystemPageGemStoneUpgrade::FUN_140f79e10(MS2Ptr<TGemStoneInEquip> record, MS2Ptr<CItem> owner, int* out)
 {
@@ -2406,7 +2459,11 @@ bool ItemSocketSystemPageGemStoneUpgrade::FUN_140f79e10(MS2Ptr<TGemStoneInEquip>
         return true;
     if (record == 0 || record->IsIncomplete() == true)
         return true;
+#ifndef MS2_GMS2
     if (record->m_equipment == 0 || record->m_equipment->GetItemUid() != owner->GetItemUid()) {
+#else   // MS2_GMS2
+    if (record->m_equipment == 0 || !IsItemUid(owner.get(), record->m_equipment->GetItemUid())) {
+#endif  // !MS2_GMS2
         FUN_1412752d0(L"s_itemsocketsystem_error_invalid_target", 1);
         return false;
     }
@@ -2476,6 +2533,11 @@ void ItemSocketSystemPageGemStoneUpgrade::OnGameEventChanged(NotifyObject* notif
     if (changed != 0 && (changed->m_eventName == "SaleGemStoneUpgrade"))
         FUN_140f78110(m_selected);
 }
+
+#ifdef MS2_GMS2
+// @gms 0x140876870 ?ReleaseRoot@ItemSocketSystemPageGemStoneUpgrade@@QEAAXXZ
+void ItemSocketSystemPageGemStoneUpgrade::ReleaseRoot() { m_root = 0; }
+#endif  // MS2_GMS2
 
 // @0x140f7b1f0
 ItemSocketSystemPageBase::SaleParam::SaleParam() : enabled(0), value1c(0), rate(0), value24(7) {}

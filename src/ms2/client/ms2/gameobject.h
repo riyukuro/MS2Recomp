@@ -63,7 +63,18 @@ struct Unk_GoModelKey
 // slot 8 = ??_G 0x14123edd0. ClassInfo object 0x143ad4cb0.
 class GameObject : public efd::IBase, public NiActorManager::CallbackObject
 {
+#ifndef MS2_GMS2
     EE_DECLARE_CLASS1(GameObject, 0x06200002, efd::IBase);
+#else   // MS2_GMS2
+// Some class info initializers call the function of the parent class, others expand it (a choice per unit).
+#ifdef MS2_GMS2_GAMEOBJECT_CLASSINFO_CALL
+#define SetupClassInfo __declspec(noinline) SetupClassInfo
+#endif
+    EE_BEGIN_DECLARE_CLASS(GameObject, 0x06200002);
+#undef SetupClassInfo
+        EE_INCLUDE_CLASS(efd::IBase);
+    EE_END_DECLARE_CLASS();
+#endif  // !MS2_GMS2
     EE_DECLARE_CONCRETE_ATOMIC_REFCOUNT;   // +0x10
 
 public:

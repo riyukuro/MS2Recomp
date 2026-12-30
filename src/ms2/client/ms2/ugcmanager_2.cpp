@@ -37,6 +37,10 @@ static CString s_strJobCode = "jobCode";
 static CString s_strSortValue = "sortValue";
 static CString s_strTabIndex = "tabIndex";
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
+
 #include <io.h>
 #include <urlmon.h>
 #include <wininet.h>
@@ -102,12 +106,16 @@ void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the
 void* GetGameRule();   // C3: was GetGameRule
 
 // The start handshake of CThread::vfunc_1.
+#ifndef MS2_GMS2
 class Unk_140659080
 {
 public:
     void FUN_1401d42d0();                                   // the thread is running
     int Fail(int nResult);                                  // the thread failed to start
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/cthread_startup.h"
+#endif  // !MS2_GMS2
 
 // The thread profiler scope of a worker thread (client\ms2\util.cpp).
 void InitThread();
@@ -1412,49 +1420,18 @@ CUgcDownloadDown::~CUgcDownloadDown()
 
 
 #ifdef MS2_GMS2
-// The start handshake of a worker thread, in place: +0x18 the ready event, +0x20 the resume event, +0x28 the error.
-struct Unk_ThreadStart
-{
-    char m_head[0x18];
-    HANDLE m_hReady;
-    HANDLE m_hResume;
-    int m_nError;
-};
-static __forceinline int Unk_StartFailed(Unk_140659080& start, int nError)
-{
-    Unk_ThreadStart* pStart = reinterpret_cast<Unk_ThreadStart*>(&start);
-    CloseHandle(pStart->m_hResume);
-    pStart->m_nError = nError;
-    SetEvent(pStart->m_hReady);
-    return -1;
-}
-static __forceinline void Unk_StartDone(Unk_140659080& start)
-{
-    Unk_ThreadStart* pStart = reinterpret_cast<Unk_ThreadStart*>(&start);
-    HANDLE hResume = pStart->m_hResume;
-    pStart->m_nError = 0;
-    SetEvent(pStart->m_hReady);
-    WaitForSingleObject(hResume, INFINITE);
-    CloseHandle(hResume);
-}
-
+// @gms 0x140ccfe20 ?vfunc_1@CUgcDownloadDown@@UEAAHPEAXAEAVUnk_140659080@@@Z
 #endif  // MS2_GMS2
 // @0x141874c20
-unsigned int CUgcDownloadDown::vfunc_1(void* pParam, Unk_140659080& start)
+unsigned /*GMS2 signed*/ int CUgcDownloadDown::vfunc_1(void* pParam, Unk_140659080& start)
 {
     m_hEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     if (m_hEvent == NULL)
     {
-#ifndef MS2_GMS2
         start.Fail(E_FAIL);
         return -1;
     }
     start.FUN_1401d42d0();
-#else   // MS2_GMS2
-        return Unk_StartFailed(start, E_FAIL);
-    }
-    Unk_StartDone(start);
-#endif  // !MS2_GMS2
     while (FALSE != TRUE)
     {
         WaitForSingleObject(m_hSemaphore, INFINITE);
@@ -1471,8 +1448,12 @@ unsigned int CUgcDownloadDown::vfunc_1(void* pParam, Unk_140659080& start)
             if (m_mapActive.GetCount() >= 10)
                 continue;
             int nActive = 0;
+#ifndef MS2_GMS2
             POSITION pos = m_mapWait.GetHeadPosition();
             while (pos)
+#else   // MS2_GMS2
+            for (POSITION pos = m_mapWait.GetHeadPosition(); pos;)
+#endif  // !MS2_GMS2
             {
                 POSITION posCur = pos;
                 m_mapWait.GetNext(pos);

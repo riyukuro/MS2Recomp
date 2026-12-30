@@ -228,6 +228,35 @@ void UIUGCCubeBillDialog::SendRequestCube()
     TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4f29);
 }
 
+#ifdef MS2_GMS2
+// The bill is read from the packet as a chain.
+static __forceinline CInputStream& operator>>(CInputStream& in, unsigned char& value)
+{
+    value = in.ReadUInt8();
+    return in;
+}
+static __forceinline CInputStream& operator>>(CInputStream& in, int& value)
+{
+    value = in.ReadInt32();
+    return in;
+}
+static __forceinline CInputStream& operator>>(CInputStream& in, ePayType& value)
+{
+    value = static_cast<ePayType>(in.ReadUInt8());
+    return in;
+}
+static __forceinline CInputStream& operator>>(CInputStream& in, __int64& value)
+{
+    value = in.ReadInt64();
+    return in;
+}
+static __forceinline CInputStream& operator>>(CInputStream& in, bool& value)
+{
+    value = in.ReadBool();
+    return in;
+}
+#endif  // MS2_GMS2
+
 // The server's bill for a cube.
 // @0x140ee8190
 void FUN_140ee8190(CInPacket& packet)
@@ -237,12 +266,23 @@ void FUN_140ee8190(CInPacket& packet)
     UIUGCCubeBillDialog::s_cost.PendingCost::Assign(UIUGCCubeBillDialog::s_pending);
     UIUGCCubeBillDialog::s_cost.m_nKind = 1;
     UIUGCCubeBillDialog::s_cost.m_map.RemoveAll();
+#ifndef MS2_GMS2
     unsigned char nCount = packet.ReadUInt8();
     UIUGCCubeBillDialog::s_cost.m_nArg = packet.ReadInt32();
+#else   // MS2_GMS2
+    unsigned char nCount;
+    packet >> nCount >> UIUGCCubeBillDialog::s_cost.m_nArg;
+#endif  // !MS2_GMS2
     for (int i = 0; i < (int)nCount; ++i)
     {
+#ifndef MS2_GMS2
         ePayType eType = (ePayType)packet.ReadUInt8();
         __int64 nAmount = packet.ReadInt64();
+#else   // MS2_GMS2
+        ePayType eType;
+        __int64 nAmount;
+        packet >> eType >> nAmount;
+#endif  // !MS2_GMS2
         UIUGCCubeBillDialog::s_cost.m_map.SetAt(eType, nAmount);
     }
     TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4f27);
@@ -282,15 +322,31 @@ void FUN_140ee83f0(CInPacket& packet)
     UIUGCCubeBillDialog::s_cost.PendingCost::Assign(UIUGCCubeBillDialog::s_pending);
     UIUGCCubeBillDialog::s_cost.m_nKind = 3;
     UIUGCCubeBillDialog::s_cost.m_map.RemoveAll();
+#ifndef MS2_GMS2
     unsigned char nCount = packet.ReadUInt8();
     UIUGCCubeBillDialog::s_cost.m_nArg = packet.ReadInt32();
+#else   // MS2_GMS2
+    unsigned char nCount;
+    packet >> nCount >> UIUGCCubeBillDialog::s_cost.m_nArg;
+#endif  // !MS2_GMS2
     for (int i = 0; i < (int)nCount; ++i)
     {
+#ifndef MS2_GMS2
         ePayType eType = (ePayType)packet.ReadUInt8();
         __int64 nAmount = packet.ReadInt64();
+#else   // MS2_GMS2
+        ePayType eType;
+        __int64 nAmount;
+        packet >> eType >> nAmount;
+#endif  // !MS2_GMS2
         UIUGCCubeBillDialog::s_cost.m_map.SetAt(eType, nAmount);
     }
+#ifndef MS2_GMS2
     bool bPreview = packet.ReadBool();
+#else   // MS2_GMS2
+    bool bPreview;
+    packet >> bPreview;
+#endif  // !MS2_GMS2
     UIUGCCubeBillDialog::s_cost.m_bPreview = bPreview;
     TSingleton<CUIService>::GetInstance()->CloseDialog((eUIClassID)0x4f27);
     if (nCount > 0 || bPreview == 1)

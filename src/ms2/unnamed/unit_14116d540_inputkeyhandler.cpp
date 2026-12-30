@@ -54,12 +54,16 @@ MS2InputService* FUN_140a58540();                           // TSingleton<MS2Inp
 void FUN_1412751b0(const CStringW& text, int nType);        // chat/system line
 
 class Unk_ResourceMgr* GetNifLoadingService();   // C3: was GetNifLoadingService
+#ifndef MS2_GMS2
 class NiMaterialInstance { public: void ClearCachedShader(void); }; class Unk_KhSkinView : public NiMaterialInstance {};
 class NiRenderObject   // C3: member view for the former free stand-ins
 {
 public:
     class NiMaterialInstance const* GetActiveMaterialInstance() const;
 };
+#else   // MS2_GMS2
+#include <NiRenderObject.h>
+#endif  // !MS2_GMS2
 
 extern int DAT_143ab2914;                                   // the GM level
 extern int g_bAppActive;                                   // input enabled
@@ -183,6 +187,34 @@ bool CInputKeyHandler::IsEnterPressed(bool bAlt)
     return false;
 }
 MS2_REPLACE_METHOD(0x14116D890, CInputKeyHandler, IsEnterPressed, 180, 0x2308ADB8);
+
+#ifdef MS2_GMS2
+// The released counterparts of the two tests above. No caller is left in the image.
+// @gms 0x140954620 ?IsEscapeReleased@CInputKeyHandler@@QEAA_NXZ
+bool CInputKeyHandler::IsEscapeReleased()
+{
+    if (FUN_140a58540()->WasKeyReleasedGated(1))
+        return true;
+    if (GetKeyTable()->IsActionKeyReleased(0x49409) != 0)
+        return true;
+    return false;
+}
+
+// @gms 0x1409546f0 ?IsEnterReleased@CInputKeyHandler@@QEAA_NXZ
+bool CInputKeyHandler::IsEnterReleased()
+{
+    if (FUN_140a58540()->WasKeyReleasedGated(0x1c))
+        return true;
+    if (GetKeyTable()->IsActionKeyReleased(0x49408) != 0)
+        return true;
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0xc9) == true
+        && *reinterpret_cast<unsigned char*>(GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance()))) != 0
+        && reinterpret_cast<Unk_KhUI*>(TSingleton<CUIService>::GetInstance())->IsTextFieldFocused() == 0
+        && GetKeyTable()->IsActionKeyPressed(0x493e2) != 0)
+        return true;
+    return false;
+}
+#endif  // MS2_GMS2
 
 // @0x14116d950
 bool CInputKeyHandler::IsKeyDown(int nKey, bool bDebugOnly, int nLevel)
@@ -386,6 +418,10 @@ bool RestoreOriginalTextures(NiAVObject* pObject)
     pTexturing->SetShaderMap(1, 0);
     pTexturing->SetShaderMap(2, 0);
     pObject->UpdateProperties();
+#ifndef MS2_GMS2
     ((class Unk_KhSkinView*)((class NiRenderObject*)(class NiAVObject*)(pObject))->GetActiveMaterialInstance())->ClearCachedShader();
+#else   // MS2_GMS2
+    const_cast<NiMaterialInstance*>(static_cast<NiRenderObject*>(pObject)->GetActiveMaterialInstance())->ClearCachedShader();
+#endif  // !MS2_GMS2
     return true;
 }

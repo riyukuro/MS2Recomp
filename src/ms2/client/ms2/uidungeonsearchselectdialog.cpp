@@ -78,6 +78,10 @@ void SetChildText(const Scaleform::GFx::Value& root, CString strName, CStringW s
 
 // ---- the radio's MS2Ptr and child-binding COMDATs (first instantiated here) ----
 
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::vector<MS2Ptr<ASItemRendererBase>, std::allocator<MS2Ptr<ASItemRendererBase> > >::_Destroy
+#endif  // MS2_GMS2
 // @0x140e28f30
 template <> inline MS2Ptr<ASRadioButton>::MS2Ptr() { m_p = 0; }
 // @0x140e28ef0
@@ -112,6 +116,7 @@ template <> MS2Ptr<ASRadioButton> AScript::FUN_140e159f0<ASRadioButton>(const CS
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascriptbind_gms2.h"
+#include "ms2/placeholder/erasekey_gms2.h"
 #endif  // MS2_GMS2
 // @0x140e28c80
 template <> MS2Ptr<ASRadioButton> AScript::FUN_140bbe640<ASRadioButton>(const CString& strName, MS2Ptr<ASRadioButton>& outChild)
@@ -317,7 +322,11 @@ void UIDungeonSearchSelectDialog::FUN_140e288f0(const Scaleform::GFx::FunctionHa
     if (check->IsSelected())
         m_selected.insert(nDungeon);
     else
+#ifndef MS2_GMS2
         m_selected.erase(nDungeon);
+#else   // MS2_GMS2
+        EraseKey(m_selected, nDungeon);
+#endif  // !MS2_GMS2
 }
 
 // @0x140e28a40

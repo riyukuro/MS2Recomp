@@ -445,9 +445,14 @@ void UIHomeSaveSlotDialog::FUN_140fab520(int nSlot)
         return;
     CStringW strMsg = FUN_14028dfa0(CStringW(L"s_home_save_messagebox"), nSlot);
     CStringW strTitle = GetStringCommonByKey(L"s_home_save_title_empty");
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(5, CStringW(strMsg), 0, CStringW(L""));
     if (spBox.get() != 0)
     {
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(5, CStringW(strMsg), 0, CStringW(L"")))
+    {
+#endif  // !MS2_GMS2
         spBox->Append<int>(nSlot);
         spBox->SetButtonLabels(GetStringCommonByKey(L"s_home_save_btn_text"), GetStringCommonByKey(L"s_word_cancel"), L"");
         spBox->SetInput(0, strTitle, 0x14, 1, 1);
@@ -462,9 +467,14 @@ void UIHomeSaveSlotDialog::AskLoadSlot(int nSlot)
     if (nSlot < 0 || nSlot > 5)
         return;
     CStringW strMsg = FUN_14028dfa0(CStringW(L"s_home_load_messagebox"), nSlot);
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, CStringW(strMsg), 0, CStringW(L""));
     if (spBox.get() != 0)
     {
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, CStringW(strMsg), 0, CStringW(L"")))
+    {
+#endif  // !MS2_GMS2
         spBox->Append<int>(nSlot);
         spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIHomeSaveSlotDialog::OnLoadConfirmed));
         FUN_140d73c60(spBox);
@@ -478,9 +488,14 @@ void UIHomeSaveSlotDialog::FUN_140fabae0(int nSlot)
         return;
     CStringW strMsg = FUN_14028dfa0(CStringW(L"s_home_save_messagebox"), nSlot);
     CStringW strTitle = GetStringCommonByKey(L"s_home_save_title_empty");
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(5, CStringW(strMsg), 0, CStringW(L""));
     if (spBox.get() != 0)
     {
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(5, CStringW(strMsg), 0, CStringW(L"")))
+    {
+#endif  // !MS2_GMS2
         spBox->Append<int>(nSlot);
         spBox->SetButtonLabels(GetStringCommonByKey(L"s_home_save_btn_text"), GetStringCommonByKey(L"s_word_cancel"), L"");
         spBox->SetInput(0, strTitle, 0x14, 1, 1);
@@ -495,9 +510,14 @@ void UIHomeSaveSlotDialog::FUN_140fabe80(int nSlot)
     if (nSlot < 0 || nSlot > 5)
         return;
     CStringW strMsg = FUN_14028dfa0(CStringW(L"s_home_blueprint_load_messagebox"), nSlot);
+#ifndef MS2_GMS2
     MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, CStringW(strMsg), 0, CStringW(L""));
     if (spBox.get() != 0)
     {
+#else   // MS2_GMS2
+    if (MS2Ptr<CMsgBoxData> spBox = CreateMessageBox(1, CStringW(strMsg), 0, CStringW(L"")))
+    {
+#endif  // !MS2_GMS2
         spBox->Append<int>(nSlot);
         spBox->SetCallback(Delegate<bool(int, const CMsgBoxData&)>(this, &UIHomeSaveSlotDialog::SendRequestCubeMode65));
         FUN_140d73c60(spBox);

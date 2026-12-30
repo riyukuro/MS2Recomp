@@ -27,9 +27,11 @@ public:
     virtual void vfunc_9(__int64 nId);                      //  9 0x1418d99f0
     virtual void vfunc_10(__int64 nId, int n);              // 10 0x1418d9a80
     virtual void vfunc_11(__int64 nId);                     // 11 0x1418d9b10
+#ifndef MS2_GMS2
     virtual void vfunc_12(__int64 nId);                     // 12 0x1418d9ba0
     virtual void vfunc_13(__int64 nId);                     // 13 0x1418d9c30
     virtual void vfunc_14();                                // 14 0x1418d9cc0
+#endif  // !MS2_GMS2
     void AddListener(UIBuddyEventListener* pListener);    // add a listener unless it is registered
     void RemoveListener(UIBuddyEventListener* pListener);    // remove a listener
 private:

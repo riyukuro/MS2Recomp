@@ -14,6 +14,8 @@ public:
     int F_140337d00();     // IsInstallItem
 // @gms 0x140337d40 ?F_140337d40@Unk_GmsItem@@QEAAHXZ
     int F_140337d40();     // IsRideItem
+// @gms 0x140337d60 ?F_140337d60@Unk_GmsItem@@QEAAHXZ
+    int F_140337d60();     // FUN_14053ccc0
 // @gms 0x140337da0 ?F_140337da0@Unk_GmsItem@@QEAAHXZ
     int F_140337da0();     // IsScoreItem
 // @gms 0x140337dc0 ?F_140337dc0@Unk_GmsItem@@QEAAHXZ

@@ -556,8 +556,12 @@ void CGroupChatManager::Invite(unsigned oid, CStringW name) {
     if (chat == 0)
         return;
     if (chat->HasMemberByName(name)) {
+#ifndef MS2_GMS2
         Unk_MessageBoxPtr box = CreateMessageBox(0, GetStringCommon(0x816), 0, CStringW(L""));
         if (box.operator CMsgBoxData*() != 0)
+#else   // MS2_GMS2
+        if (Unk_MessageBoxPtr box = CreateMessageBox(0, GetStringCommon(0x836), 0, CStringW(L"")))
+#endif  // !MS2_GMS2
             FUN_140d73c60(box);
         return;
     }
@@ -569,8 +573,12 @@ void CGroupChatManager::Invite(unsigned oid, CStringW name) {
         {
             return;
         }
+#ifndef MS2_GMS2
         Unk_MessageBoxPtr box = CreateMessageBox(0, text, 0, text);
         if (box.operator CMsgBoxData*() != 0)
+#else   // MS2_GMS2
+        if (Unk_MessageBoxPtr box = CreateMessageBox(0, text, 0, text))
+#endif  // !MS2_GMS2
             FUN_140d73c60(box);
     }
     int len = name.GetLength();

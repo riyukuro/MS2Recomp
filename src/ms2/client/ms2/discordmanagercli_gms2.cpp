@@ -75,6 +75,11 @@ inline bool IsDiscordOn()
     return ((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(DISCORD_FEATURE);
 }
 
+inline CStringA ToUtf8(const wchar_t* pszText)
+{
+    return FUN_14016a600(pszText, CP_UTF8);
+}
+
 // ---- the events of the library ----
 
 // @gms 0x1405785a0 ?OnDiscordReady@@YAXPEBUDiscordUser@@@Z
@@ -118,6 +123,14 @@ static void OnDiscordJoinRequest(const DiscordUser*)
 
 // ---- CDiscordManagerCli ----
 
+// The checked access of a constant.
+template<class T> T* Common::Constants::Value<T>::Get()
+{
+    if (!m_defined)
+        Error("constants is not set");
+    return &m_value;
+}
+
 // @gms 0x140577c60 ??0CDiscordManagerCli@@QEAA@XZ
 CDiscordManagerCli::CDiscordManagerCli()
 {
@@ -137,7 +150,7 @@ void CDiscordManagerCli::Initialize()
         handlers.joinGame = OnDiscordJoinGame;
         handlers.spectateGame = OnDiscordSpectateGame;
         handlers.joinRequest = OnDiscordJoinRequest;
-        Discord_Initialize(TSingleton<Client::Constants>::GetInstance()->DiscordAppID.m_value, &handlers, 1, 0);
+        Discord_Initialize(*TSingleton<Client::Constants>::GetInstance()->DiscordAppID.Get(), &handlers, 1, 0);
     }
 }
 
@@ -176,54 +189,54 @@ void CDiscordManagerCli::UpdatePresence()
         return;
     if (GetInstance() == 0)
         return;
-    if (GetInstance()->m_nReady == 0) {
-        Discord_ClearPresence();
-        return;
-    }
-    CStringW strPlace;
-    CStringW strRegion;
-    CStringA strState;
-    CStringA strDetails;
-    DiscordRichPresence presence;
-    memset(&presence, 0, sizeof(presence));
-    int nScene = ((class GFxSceneService*)(void*)CUserMail::GetGFxSceneService())->GetSceneId();
+    if (GetInstance()->m_nReady != 0) {
+        CStringW strPlace;
+        CStringW strRegion;
+        CStringA strState;
+        CStringA strDetails;
+        DiscordRichPresence presence;
+        memset(&presence, 0, sizeof(presence));
+        int nScene = ((class GFxSceneService*)(void*)CUserMail::GetGFxSceneService())->GetSceneId();
 
-    // the first line: "<region> <map>"
-    strPlace = *WorldService::GetInstance()->FUN_141bd3080();
-    if (strPlace.IsEmpty())
-        strPlace = FUN_14016a600(GetStringCommonByKey(L"s_discord_msg_move_field"), CP_UTF8);
-    else if (((nScene - 0x6200009) & ~4) == 0)                  // 0x6200009 the login, 0x620000d
-        strPlace = FUN_14016a600(GetStringCommonByKey(L"s_discord_msg_standby"), CP_UTF8);
-    if (GetRegion() == 2) {
-        strRegion = *(CStringW*)TSingleton<CGameOption>::GetInstance()->FUN_140cfd260();
-        if (strRegion.IsEmpty())
-            strRegion = "stage";
-        strRegion = GetStringCommonByKey(StringFormat(L"s_gameoption_region_{0}", strRegion));
-    } else {
-        strRegion = GetStringCommonByKey(StringFormat(L"s_gameoption_region_{0}", DAT_143ab0258));
-    }
-    strDetails = FUN_14016a600(FUN_14028dfa0(CStringW(L"s_discord_msg_details"), strRegion, strPlace), CP_UTF8);
-
-    // the second line: alone or the party with its size
-    MyPC* pPlayer = static_cast<MyPC*>(static_cast<PC*>(WorldService::GetInstance()->GetLocalPlayer()));
-    if (pPlayer != 0 && pPlayer->IsInParty()) {
-        int nMax = DISCORD_PARTY_MAX;
-        if (FUN_140930b40()) {
-            if (MS2Ptr<DungeonRoom> spRoom = TSingleton<DungeonRoomTable>::GetInstance()->GetRoom(DAT_143ab2884))
-                nMax = spRoom->m_maxUserCount;
+        // the first line: "<region> <map>"
+        strPlace = *WorldService::GetInstance()->FUN_141bd3080();
+        if (strPlace.IsEmpty())
+            strPlace = ToUtf8(GetStringCommonByKey(L"s_discord_msg_move_field"));
+        else if (((nScene - 0x6200009) & ~4) == 0)                  // 0x6200009 the login, 0x620000d
+            strPlace = ToUtf8(GetStringCommonByKey(L"s_discord_msg_standby"));
+        if (GetRegion() == 2) {
+            strRegion = *(CStringW*)TSingleton<CGameOption>::GetInstance()->FUN_140cfd260();
+            if (strRegion.IsEmpty())
+                strRegion = "stage";
+            strRegion = GetStringCommonByKey(StringFormat(L"s_gameoption_region_{0}", strRegion));
+        } else {
+            strRegion = GetStringCommonByKey(StringFormat(L"s_gameoption_region_{0}", DAT_143ab0258));
         }
-        // The text ends here in the image too: the library gets the address of a string that is gone.
-        presence.partyId = Unk_SocketFormat("{0:02}", TSingleton<CPartyManager>::GetInstance()->GetPartyId());
-        presence.partySize = TSingleton<CPartyManager>::GetInstance()->GetMemberCount();
-        presence.partyMax = nMax;
-        strState = FUN_14016a600(GetStringCommonByKey(L"s_discord_msg_party"), CP_UTF8);
+        strDetails = ToUtf8(FUN_14028dfa0(CStringW(L"s_discord_msg_details"), strRegion, strPlace));
+
+        // the second line: alone or the party with its size
+        MyPC* pPlayer = static_cast<MyPC*>(static_cast<PC*>(WorldService::GetInstance()->GetLocalPlayer()));
+        if (pPlayer != 0 && pPlayer->IsInParty()) {
+            int nMax = DISCORD_PARTY_MAX;
+            if (FUN_140930b40()) {
+                if (MS2Ptr<DungeonRoom> spRoom = TSingleton<DungeonRoomTable>::GetInstance()->GetRoom(DAT_143ab2884))
+                    nMax = spRoom->m_maxUserCount;
+            }
+            // The text ends here in the image too: the library gets the address of a string that is gone.
+            presence.partyId = Unk_SocketFormat("{0:02}", static_cast<unsigned>(TSingleton<CPartyManager>::GetInstance()->GetPartyId()));
+            presence.partySize = TSingleton<CPartyManager>::GetInstance()->GetMemberCount();
+            presence.partyMax = nMax;
+            strState = ToUtf8(GetStringCommonByKey(L"s_discord_msg_party"));
+        } else {
+            strState = ToUtf8(GetStringCommonByKey(L"s_discord_msg_solo"));
+        }
+        presence.startTimestamp = s_nStartTime;
+        presence.state = strState;
+        presence.details = strDetails;
+        Discord_UpdatePresence(&presence);
     } else {
-        strState = FUN_14016a600(GetStringCommonByKey(L"s_discord_msg_solo"), CP_UTF8);
+        Discord_ClearPresence();
     }
-    presence.startTimestamp = s_nStartTime;
-    presence.state = strState;
-    presence.details = strDetails;
-    Discord_UpdatePresence(&presence);
 }
 
 #endif  // MS2_GMS2

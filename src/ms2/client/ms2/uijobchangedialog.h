@@ -32,7 +32,7 @@ public:
         virtual ~JobPreview() = default;                //  0 0x1419dcd10 (??_G 0x1419dcf00; no vptr store)
         int m_nDifficulty;                              // +0x18
         int m_pad_1c;
-        ATL::CAtlArray<int> m_skills;                   // +0x20 skill ids
+        ATL::CAtlArray<int /*GMS2 unsigned int*/> m_skills;                   // +0x20 skill ids
         ATL::CAtlArray<unsigned short> m_levels;        // +0x40 their levels
     };
 

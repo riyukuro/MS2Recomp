@@ -139,7 +139,9 @@ class ASTooltip : public AScript
 {
 public:
     ASTooltip(int a1, int a2);
-    virtual ~ASTooltip /*GMS2 ASTooltip() {} void GmsASTooltip*/();
+#ifndef MS2_GMS2
+    virtual ~ASTooltip();
+#endif  // !MS2_GMS2
     int ApplyTextTooltip(const CStringW& strText);     // set the text (0: empty)
     void SetTooltipAlign(int nType);                  // tooltip layout
 private:
@@ -402,7 +404,7 @@ bool FUN_140f09810(ASObj& obj, bool bEnabled);
 // ---- the beauty shop helpers ----
 
 // @0x140f01070
-int /*GMS2 __declspec(noinline) int*/ FUN_140f01070(int nShopKind)
+int FUN_140f01070(int nShopKind)
 {
     switch (nShopKind)
     {
@@ -432,7 +434,7 @@ inline unsigned GetMaxSlotCount();
 
 // The name of a beauty item (0x9a1d21: the default hair).
 // @0x140f010c0
-CStringW /*GMS2 inline CStringW*/ GetItemName(int nItemId)
+CStringW GetItemName(int nItemId)
 {
 #ifndef MS2_GMS2
     if (nItemId == 0x9a1d21)
@@ -460,13 +462,13 @@ __int64 GetExtendPrice()
 }
 
 // @0x140f011b0
-unsigned /*GMS2 __declspec(noinline) unsigned*/ GetMaxSlotCount()
+unsigned GetMaxSlotCount()
 {
     return FUN_140f011f0() + *reinterpret_cast<Common::Constants::Value<unsigned int>*>(&((struct Unk_BSConstants*)GetClientConstants())->m_maxExtend)->Get();
 }
 
 // @0x140f011f0
-int /*GMS2 __declspec(noinline) int*/ FUN_140f011f0()
+int FUN_140f011f0()
 {
     return FUN_140ec2b60(&((struct Unk_BSConstants*)GetClientConstants())->m_baseSlots);
 }
@@ -1485,7 +1487,7 @@ void UIBeautyShopStyleDialog::FUN_140f07520(Unk_BSFee* pFee, unsigned* pPrice)
         CStringW strDefault = GetStringCommonByKey(L"s_beauty_fee_default");
         m_30->Invoke("setFee", CStringW(strDefault), CStringW(strDefault), bSale, false);
         return;
-    }
+    } /*GMS2 {*/
     unsigned __int64 nPrice = *pPrice;
     unsigned nSale = ((CGameRule*)GetGameRule())->GetDiscountedPrice(nEvent, (unsigned)nPrice, nLevel);
     bool bDiscount = nPrice != nSale;
@@ -1499,7 +1501,7 @@ void UIBeautyShopStyleDialog::FUN_140f07520(Unk_BSFee* pFee, unsigned* pPrice)
     {
         CStringW strPrice = GetFeePriceText(pFee, (const unsigned*)&nPrice);
         m_30->Invoke("setFee", CStringW(strPrice), FUN_1409eb450(nSale), bSale, bDiscount);
-    }
+    } /*GMS2 }*/
 }
 
 // @0x140f07960
@@ -1783,8 +1785,12 @@ int UIBeautyShopStyleDialog::FUN_140f08be0()
     unsigned nFee = 0;
     Unk_BSFee* pFee = GetFee(&nFee);
     unsigned nSale = ((CGameRule*)GetGameRule())->GetDiscountedPrice(nEvent, nFee, GetPlayerLevel());
+#ifndef MS2_GMS2
     unsigned __int64 nPrice = nSale;
     bool bCanPay = CanPayFee(pFee, (const unsigned*)&nPrice);
+#else   // MS2_GMS2
+    bool bCanPay = CanPayFee(pFee, (const unsigned*)&static_cast<const unsigned __int64&>(nSale));
+#endif  // !MS2_GMS2
     bool bFree = false;
     if (!bCanPay && !bFree)
     {
@@ -1818,12 +1824,8 @@ void UIBeautyShopStyleDialog::FUN_140f08f70()
         return;
     if (m_198.get())
     {
-#ifndef MS2_GMS2
         int nSlot = FUN_140f01070(GetShopKind());
         m_198->RestoreSlot(nSlot);
-#else   // MS2_GMS2
-        m_198->RestoreSlot(FUN_140f01070(GetShopKind()));
-#endif  // !MS2_GMS2
     }
     FUN_140f08ba0();
     reinterpret_cast<ASCoreList*>(m_items.operator->())->SetSelectedIndex(-1);

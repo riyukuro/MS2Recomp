@@ -58,6 +58,10 @@ static CString s_strJobCode = "jobCode";
 static CString s_strSortValue = "sortValue";
 static CString s_strTabIndex = "tabIndex";
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
+
 // ---- unit-local views of exe objects ----
 
 // The movie root of the dialog (RTTI .?AVASDialog@@; the type of UIDialog::m_90). Only the "height" accessors and slot 24
@@ -507,28 +511,139 @@ void UIMarketBillDialog::FUN_140ea7900()
         m_90->vfunc_24(true);
     }
 #else   // MS2_GMS2
-    int nGrow = 0;
     MS2Ptr<ASTextField> spFee = m_30->FUN_1409b4620("m_totalFee");
     MS2Ptr<ASTextField> spFeeText = m_30->FUN_1409b4620("m_totalFeeText");
     if (spFee.get() && spFeeText.get())
-        nGrow = FillFeeTexts(spFee.get(), spFeeText.get(), m_mapPrice);
-    if (m_90.get() && nGrow != 0)
     {
-        float fHeight = reinterpret_cast<ASDisplayObject*>(m_90.operator->())->GetHeight();
-        reinterpret_cast<ASDisplayObject*>(m_90.operator->())->SetHeightFloat(fHeight + (float)nGrow);
-        m_90->vfunc_24(true);
+        // The fee texts (names and amounts, one pay type per line) are filled here; there is no random payback.
+        int nOldHeight = spFee->GetHeightCeil();
+        CStringW strNames;
+        CStringW strAmounts;
+        CStringW strTotals;
+        int nLines = 0;
+        const CStringW& strLf = L"\n";
+        if (m_bBlueprint)
+        {
+            for (POSITION pos = m_mapPrice.GetStartPosition(); pos; m_mapPrice.GetNext(pos))
+            {
+                int nPayType = m_mapPrice.GetKeyAt(pos);
+                __int64 nValue = m_mapPrice.GetValueAt(pos);
+                if (nPayType == 3)
+                {
+                    CStringW strPoolNames;
+                    CStringW strPoolAmounts;
+                    int nKey = FUN_1406a6140();
+                    std::vector<std::pair<int, __int64> > vecRows;
+                    vecRows.push_back(std::pair<int, __int64>(nKey, nValue));
+                    FUN_140eabdc0(&strPoolNames, &strPoolAmounts, vecRows);
+                    strNames.Append(strPoolNames);
+                    strAmounts.Append(strPoolAmounts);
+                }
+                else
+                {
+                    if (!strNames.IsEmpty())
+                        strNames.Append(strLf);
+                    strNames.Append(GetCurrencyName(nPayType, -1));
+                    if (!strAmounts.IsEmpty())
+                        strAmounts.Append(strLf);
+                    strAmounts.Append(FUN_1418fec00(nPayType, nValue, 0));
+                }
+                if (!strTotals.IsEmpty())
+                    strTotals.Append(strLf);
+                strTotals.Append(FUN_1418fec00(nPayType, nValue, 0));
+                ++nLines;
+            }
+        }
+        else
+        {
+            for (POSITION pos = m_mapPrice.GetStartPosition(); pos; m_mapPrice.GetNext(pos))
+            {
+                int nPayType = m_mapPrice.GetKeyAt(pos);
+                __int64 nValue = m_mapPrice.GetValueAt(pos);
+                if (nPayType == 3)
+                {
+                    CStringW strPoolNames;
+                    CStringW strPoolAmounts;
+                    FUN_140eabc00(&strPoolNames, &strPoolAmounts, nValue);
+                    strNames.Append(strPoolNames);
+                    strAmounts.Append(strPoolAmounts);
+                }
+                else
+                {
+                    if (!strNames.IsEmpty())
+                        strNames.Append(strLf);
+                    strNames.Append(GetCurrencyName(nPayType, -1));
+                    if (!strAmounts.IsEmpty())
+                        strAmounts.Append(strLf);
+                    strAmounts.Append(FUN_1418fec00(nPayType, nValue, 0));
+                }
+                if (!strTotals.IsEmpty())
+                    strTotals.Append(strLf);
+                strTotals.Append(FUN_1418fec00(nPayType, nValue, 0));
+                ++nLines;
+            }
+        }
+        if (strTotals.IsEmpty())
+        {
+            int nCurrency = m_spParam.get() ? m_spParam->m_nCurrency : 1;
+            strNames.Append(GetCurrencyName(nCurrency, -1));
+            strAmounts.Append(FUN_1418fec00(nCurrency, 0, 0));
+            strTotals = FUN_1418fec00(nCurrency, 0, 0);
+            ++nLines;
+        }
+        CStringW strNameText = FormatStringId<CStringW>(0x9b8, strNames);
+        CStringW strAmountText = FormatStringId<CStringW, CStringW>(0x9b9, strAmounts, strTotals);
+        if (nLines > 1)
+        {
+            int nExtra = nLines - 1;
+            for (int i = 0; i < nExtra; ++i)
+                strNameText.Append(strLf);
+        }
+        CStringW strGiveNames;
+        CStringW strGiveAmounts;
+        if (!m_mapPayback.IsEmpty())
+        {
+            CStringW strUnused;
+            for (POSITION pos = m_mapPayback.GetStartPosition(); pos; m_mapPayback.GetNext(pos))
+            {
+                int nPayType = m_mapPayback.GetKeyAt(pos);
+                __int64 nValue = m_mapPayback.GetValueAt(pos);
+                if (nValue <= 0)
+                    continue;
+                if (!strGiveNames.IsEmpty())
+                    strGiveNames.Append(strLf);
+                strGiveNames.Append(GetCurrencyName(nPayType, -1));
+                if (!strGiveAmounts.IsEmpty())
+                    strGiveAmounts.Append(strLf);
+                strGiveAmounts.Append(FUN_1418fec00(nPayType, nValue, 0));
+            }
+            if (!strGiveAmounts.IsEmpty())
+            {
+                strNameText.Append(strLf);
+                strAmountText.Append(strLf);
+                strNameText.Append(FUN_14028dfa0<CStringW>(L"s_bill_givename_total", strGiveNames));
+                strAmountText.Append(FUN_14028dfa0<CStringW>(L"s_bill_givepoint_total", strGiveAmounts));
+            }
+        }
+        spFeeText->SetTextHTMLW(strNameText);
+        spFee->SetTextHTMLW(strAmountText);
+        spFeeText->SetXFloat(spFee->GetX());
+        int nGrow = spFee->GetHeightCeil() - nOldHeight;
+        if (m_90.get() && nGrow != 0)
+        {
+            float fHeight = reinterpret_cast<ASDisplayObject*>(m_90.operator->())->GetHeight();
+            reinterpret_cast<ASDisplayObject*>(m_90.operator->())->SetHeightFloat(fHeight + (float)nGrow);
+            m_90->vfunc_24(true);
+        }
     }
 #endif  // !MS2_GMS2
     m_bDirty = false;
 }
 
+#ifndef MS2_GMS2
 // Fill the fee texts (names and amounts, one pay type per line); the height they gained.
 // @0x140ea7e70
-#ifndef MS2_GMS2
 float UIMarketBillDialog::FillFeeTexts(MS2Ptr<ASTextField> spFee, MS2Ptr<ASTextField> spFeeText, const PaymentMap& mapPay)
-#else   // MS2_GMS2
-int UIMarketBillDialog::FillFeeTexts(ASTextField* spFee, ASTextField* spFeeText, const PaymentMap& mapPay)
-#endif  // !MS2_GMS2
 {
     int nOldHeight = spFee->GetHeightCeil();
     CStringW strNames;
@@ -642,16 +757,11 @@ int UIMarketBillDialog::FillFeeTexts(ASTextField* spFee, ASTextField* spFeeText,
     spFeeText->SetTextHTMLW(strNameText);
     spFee->SetTextHTMLW(strAmountText);
     spFeeText->SetXFloat(spFee->GetX());
-#ifndef MS2_GMS2
     int nNewHeight = spFee->GetHeightCeil();
     int nDiff = nNewHeight - nOldHeight;
     return (float)nDiff;
-#else   // MS2_GMS2
-    return spFee->GetHeightCeil() - nOldHeight;
-#endif  // !MS2_GMS2
 }
 
-#ifndef MS2_GMS2
 // The same for the random payback (one line per pay type).
 // @0x140ea8ab0
 float UIMarketBillDialog::FillPaybackTexts(MS2Ptr<ASTextField> spPayback, MS2Ptr<ASTextField> spPaybackText, const PaymentMap& mapPay)

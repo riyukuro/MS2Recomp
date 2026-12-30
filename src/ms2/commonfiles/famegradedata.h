@@ -165,7 +165,7 @@ public:
     int GetNextGradePoint(Unk_FameAlliance nAlliance, int nGrade);       // 0x14035a960 points needed for grade + 1 (INT_MAX when none)
     int GetMaxGrade(Unk_FameAlliance nAlliance);                         // 0x14035aa20
     int HasGrades(Unk_FameAlliance nAlliance);                           // 0x14035aad0
-    void GetMaxGradePoint(Unk_FameAlliance nAlliance);                   // 0x14035ab40
+    void /*GMS2 int*/ GetMaxGradePoint(Unk_FameAlliance nAlliance);                   // 0x14035ab40
     int GetGradePoint(Unk_FameAlliance nAlliance, int nGrade);           // 0x14035ab90 points needed for the grade (INT_MAX when none)
     unsigned PickRandomLog(Unk_FameAlliance nAlliance, int nGrade, Unk_FameLogFilter* pOwned);  // 0x14035ac50 (name invented)
     int IsLogOfAlliance(unsigned nLogId, Unk_FameAlliance nAlliance);        // 0x14035ae50

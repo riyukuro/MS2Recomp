@@ -169,6 +169,13 @@ extern CAdventureLevelMission DAT_142ceaec8;
 CAdventureLevelReward DAT_142ceae98;           // 0x14186c7a8
 CAdventureLevelAbility DAT_142ceaea8;
 CAdventureLevelMission DAT_142ceaec8;
+
+// The image calls the destructors of the maps from this unit's own.
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned __int64, unsigned __int64, std::less<unsigned __int64>, std::allocator<std::pair<const unsigned __int64, unsigned __int64> >, false> >::~_Tree
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned, Unk_ALValue, std::less<unsigned>, std::allocator<std::pair<const unsigned, Unk_ALValue> >, false> >::~_Tree
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned, CAdventureLevelReward, std::less<unsigned>, std::allocator<std::pair<const unsigned, CAdventureLevelReward> >, false> >::~_Tree
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned, CAdventureLevelAbility, std::less<unsigned>, std::allocator<std::pair<const unsigned, CAdventureLevelAbility> >, false> >::~_Tree
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned, CAdventureLevelMission, std::less<unsigned>, std::allocator<std::pair<const unsigned, CAdventureLevelMission> >, false> >::~_Tree
 #endif  // MS2_GMS2
 
 #define s_defReward DAT_142ceae98
@@ -418,11 +425,27 @@ std::vector<unsigned>& CAdventureLevelTable::GetAbilityIds()
     return m_vecAbilityIds;
 }
 
+#ifdef MS2_GMS2
+// The search of GetAbility, expanded in the comparison below
+static __forceinline const CAdventureLevelAbility* FindAbility(std::map<unsigned, CAdventureLevelAbility>& mapAbility, unsigned nEffectId)
+{
+    std::map<unsigned, CAdventureLevelAbility>::iterator it = mapAbility.find(nEffectId);
+    if (it == mapAbility.end())
+        return &s_defAbility;
+    return &it->second;
+}
+#endif  // MS2_GMS2
+
 // @0x140196b70  ability ids ordered by required level (ties keep file order)
 static bool AbilityLess(const unsigned& a, const unsigned& b)
 {
+#ifndef MS2_GMS2
     const CAdventureLevelAbility* pA = GetTable()->GetAbility(a);
     const CAdventureLevelAbility* pB = GetTable()->GetAbility(b);
+#else   // MS2_GMS2
+    const CAdventureLevelAbility* pA = FindAbility(GetTable()->m_mapAbility, a);
+    const CAdventureLevelAbility* pB = FindAbility(GetTable()->m_mapAbility, b);
+#endif  // !MS2_GMS2
     if (pA->m_nRequireLevel == pB->m_nRequireLevel)
         return pA->m_nId < pA->m_nId;   // sic: the exe compares the first row with itself
     return pA->m_nRequireLevel < pB->m_nRequireLevel;
@@ -558,8 +581,12 @@ void CAdventureLevelTableHelper::FindCurrent()
     for (std::vector<unsigned>::iterator it = ids.begin(); it != ids.end(); ++it)
     {
         const CAdventureLevelAbility* pAbility = GetTable()->GetAbility(*it);
+#ifndef MS2_GMS2
         MS2Ptr<AdditionalLevelData> spAttr = reinterpret_cast<SkillDataTableCli*>(GetEffectMgr())->FUN_140aafef0(pAbility->m_nEffectId, 1);
-        if (spAttr->m_nEventBuffType != 3)
+#else   // MS2_GMS2
+        MS2Ptr<AdditionalLevelData> spAttr = SkillDataTableCli::FUN_140aafef0(pAbility->m_nEffectId, 1);
+#endif  // !MS2_GMS2
+        if (spAttr->m_nEventBuffType /*GMS2 m_prop.m_nEventBuffType*/ != 3)
             continue;
         m_pCurrent = const_cast<CAdventureLevelAbility*>(pAbility);
         break;
@@ -582,6 +609,7 @@ CAdventureLevelAbility* CAdventureLevelTableHelper::GetCurrent()
 
 MS2_EMIT_CRT_MEMMOVE_S();
 
+#ifndef MS2_GMS2
 // The exe also carries the unused members of these containers (tree erase / destroy paths), instantiated by the table's
 // ctor/dtor and loaders.
 template class std::map<unsigned, CAdventureLevelAbility>;
@@ -598,6 +626,7 @@ void Unk_ALTreeAnchor(std::map<unsigned long long, unsigned long long>& s, std::
     s.erase(s.begin());
     m.erase(m.begin());
 }
+#endif  // !MS2_GMS2
 // MS2-PIN: ??$destroy@U?$pair@$$CBIUCAdventureLevelMission@@@std@@@?$_Default_allocator_traits@V?$allocator@U?$_Tree_node@U?$pair@$$CBIUCAdventureLevelMission@@@std@@PEAX@std@@@std@@@std@@SAXAEAV?$allocator@U?$_Tree_node@U?$pair@$$CBIUCAdventureLevelMission@@@std@@PEAX@std@@@1@QEAU?$pair@$$CBIUCAdventureLevelMission@@@1@@Z 0x14019b570 ; sfk: symbols.tsv binds this to 0x14019b580 with the Ability copy
 // MS2-PIN: ?end@?$_Tree@V?$_Tmap_traits@IUCAdventureLevelAbility@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIUCAdventureLevelAbility@@@std@@@3@$0A@@std@@@std@@QEBA?AV?$_Tree_const_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBIUCAdventureLevelAbility@@@std@@@std@@@std@@@2@XZ 0x1401a1e20 ; sfk: byte-identical COMDAT fold (was the look-alike guess)
 // MS2-PIN: ?_Getcomp@?$_Tree_comp_alloc@V?$_Tmap_traits@IUCAdventureLevelAbility@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIUCAdventureLevelAbility@@@std@@@3@$0A@@std@@@std@@QEAAAEAU?$less@I@2@XZ 0x1401a03c0 ; gp1: by its exe callers

@@ -312,7 +312,7 @@ void UIMaidDialog::SetData()
     m_strSpecialTitle = spDesc->specialTitle;
     if (pNpc->GetNpcData().get())
     {
-        CString strFace = pNpc->GetNpcData()->m_strPortrait;
+        CString strFace = pNpc->GetNpcData()->m_strPortrait /*GMS2 m_basic.m_strPortrait*/;
         if (strFace.GetLength() != 0)
             obj.SetStringMember /*GMS2 obj.PutString*/("maidFace", CString(strFace));
     }

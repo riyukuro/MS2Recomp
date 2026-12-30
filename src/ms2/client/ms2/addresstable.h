@@ -71,7 +71,15 @@ template<> struct Unk_SocketRef<Unk_AddressBlockMap> {
         else result = &static_cast<TPtredDummy<Unk_AddressBlockMap>*>(p)->value;
         return result;
     }
+#ifndef MS2_GMS2
     static Unk_AddressBlockMap* Create(void*) { return Value(InitRefCount(New(NULL))); }
+#else   // MS2_GMS2
+    static Unk_AddressBlockMap* Create(void*) {
+        TPtredDummy<Unk_AddressBlockMap>* p = New(NULL);
+        InitRefCount(p);
+        return &p->value;
+    }
+#endif  // !MS2_GMS2
 };
 MS2_SOCKETPTR_BOXED(Unk_AddressBlockMap)
 MS2_CHECK_OFFSET(TPtredDummy<Unk_AddressBlockMap>, value, 0x18);

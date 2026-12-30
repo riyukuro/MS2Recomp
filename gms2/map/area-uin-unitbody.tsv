@@ -57,3 +57,14 @@ unit_140f32290_charactercustomizepayloadwriters.cpp	1405471d0	ms2/commonfiles/it
 equipment.cpp	1409703d0	ms2/client/ms2/additionalcli_2.cpp		?IsItemSlotDisabled@AdditionalCliList@@QEAAHH@Z
 meratmarketbasketinfo.cpp	1405565f0	ms2/commonfiles/itemdatatable.cpp		?GetMusicScore@CItemDataTable@@QEAA?AV?$MS2Ptr@VItemMusicScore@@@@I@Z
 bookslot.cpp	140637cc0	ms2/guess/jobsystem.cpp		?GetID@JobSkill@@QEAAIXZ
+gfxservice.cpp	14151e740	ms2/client/ms2/ms2visualtrackermanager.cpp	extern int DAT_143b0d788;	?FUN_14151e740@@YAHXZ
+unit_1413a7bc0.cpp	1413a56e0	ms2/client/ms2/guideentity_9.cpp		?vfunc_4@CGuideCondition@@UEAAXXZ
+unit_1413a76f0.cpp	1413a56e0	ms2/client/ms2/guideentity_9.cpp		?vfunc_4@CGuideCondition@@UEAAXXZ
+textureoverrideeffectparam.cpp	141044210	ms2/client/ms2/uichaoslightdialog.cpp		?QueueChildren@Unk_NodeWalker@@QEAAXPEAVNiNode@@@Z
+textureoverrideeffectparam.cpp	1410446c0	ms2/client/ms2/uichaoslightdialog.cpp	class EffectNode { public: static const NiRTTI ms_RTTI; }; struct Unk_EffectNodeView { char m_pad_00[0x17c]; int m_nMode; int GetMode() { return m_nMode; } };	?FUN_1410446c0@Unk_NodeWalker@@QEAAPEAVNiAVObject@@_N@Z
+textureoverrideeffectparam.cpp	1410447b0	ms2/client/ms2/uichaoslightdialog.cpp		?FUN_1410447b0@Unk_NodeWalker@@QEAAXPEAVNiAVObject@@@Z
+mapmetamanager.cpp	140966ea0	ms2/client/ms2/actionkeyobject.cpp		?GetPlanarDistance@@YAMVPoint3@efd@@0@Z
+mapmetamanager.cpp	141192780	ms2/client/ms2/dropitem.cpp		?GetHorizontalDirection@@YA?AVPoint3@efd@@V12@0_N@Z
+gfxmovieugc.cpp	14127c160	ms2/client/ms2/gfxmoviebackground.cpp		??0Unk_BgHandleRef@@QEAA@AEBV0@@Z
+gfxmovieugc.cpp	14127cc80	ms2/client/ms2/gfxmoviebackground.cpp		?GetObj@Unk_BgDispHandle@@QEAAPEAXXZ
+beameffect.cpp	140a01250	ms2/client/ms2/basecollision.cpp		?FUN_140a01250@@YAXVPoint3@efd@@PEAV12@1@Z

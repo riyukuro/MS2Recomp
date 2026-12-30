@@ -68,7 +68,8 @@ void DragSlotBag::FUN_1422cca90()
         DragSlot* pSlot = GetSlotByName(slot.second);
 #else   // MS2_GMS2
     for (POSITION pos = m_slots.GetHeadPosition(); pos != NULL; m_slots.GetNext(pos)) {
-        DragSlot* pSlot = GetSlotByName(m_slots.GetValueAt(pos));
+        CString strName = m_slots.GetValueAt(pos);
+        DragSlot* pSlot = GetSlotByName(strName);
 #endif  // !MS2_GMS2
         if (pSlot != NULL)
             pSlot->PushBinding();
@@ -110,12 +111,12 @@ void DragSlotBag::RemoveSlotEntry(CString strName, int nIndex)
 }
 
 // @0x1422ccd20
-size_t DragSlotBag::GetSlotCount()
+size_t /*GMS2 int*/ DragSlotBag::GetSlotCount()
 {
 #ifndef MS2_GMS2
     return m_slots.size();
 #else   // MS2_GMS2
-    return m_slots.GetCount();
+    return (int)m_slots.GetCount();
 #endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1422CCD20, DragSlotBag, GetSlotCount, 31, 0x8299EAD7);

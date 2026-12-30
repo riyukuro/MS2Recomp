@@ -31,6 +31,11 @@ public:
     void AddEntity(const CString& strName);                         // add a movie name (once)
     void LayoutEntities(int bAny);                                       // lay the widget's visible movies out
 
+#ifdef MS2_GMS2
+    int HoldsEntity(const CString& strName, int bAny);                   // FUN_1422e65a0, expanded in the layout
+    CAtlList<CString>& GetEntities() { return m_listEntities; }
+#endif  // MS2_GMS2
+
 private:
     MS2_LAYOUT_FRIEND;
     int m_nOffsetX;                                                     // +0x18

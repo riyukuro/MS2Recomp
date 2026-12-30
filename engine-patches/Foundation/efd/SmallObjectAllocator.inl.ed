@@ -1,16 +1,22 @@
 313a
+#if !defined(MS2_GMS2)  // MS2: the global client does not count
         efd::SInt32 iOldSize = (efd::SInt32)stSizeCurrent;
         efd::SInt32 iNewSize = (efd::SInt32)stSizeInBytes;
         InterlockedExchangeAdd((volatile LONG*)&m_iLargeAllocBytes, -iOldSize);
         InterlockedExchangeAdd((volatile LONG*)&m_iLargeAllocBytes, iNewSize);
+#endif
 .
 239a
+#if !defined(MS2_GMS2)  // MS2: the global client does not count
         efd::SInt32 iSize = (efd::SInt32)stSizeInBytes;
         InterlockedExchangeAdd((volatile LONG*)&m_iLargeAllocBytes, -iSize);
+#endif
 .
 196a
+#if !defined(MS2_GMS2)  // MS2: the global client does not count
         efd::SInt32 iSize = (efd::SInt32)stSizeInBytes;
         InterlockedExchangeAdd((volatile LONG*)&m_iLargeAllocBytes, iSize);
+#endif
 .
 21a
     , m_iLargeAllocBytes(0)

@@ -319,7 +319,7 @@ CStringW CNametagSymbolTable::GetIconRanked(unsigned short nId, Unk_NametagActor
 }
 
 // @0x1406c6360
-CStringW CNametagSymbolTable::GetIcon(unsigned short nId, Unk_NametagActor* pActor)
+CStringW CNametagSymbolTable::GetIcon(unsigned short nId, Unk_NametagActor* pActor /*GMS2 pActor, int nUnused*/)
 {
     CheckInit();
     CNametagSymbolDataPtr spData(0);
@@ -575,5 +575,5 @@ CStringW Unk_NtItemMgr::FUN_1406c6360(unsigned short nId, PC* pPc, int n)
 {
     (void)n;
     return reinterpret_cast<CNametagSymbolTable*>(this)->GetIcon(nId,
-        reinterpret_cast<Unk_NametagActor*>(pPc));
+        reinterpret_cast<Unk_NametagActor*>(pPc /*GMS2 pPc), (n*/));
 }

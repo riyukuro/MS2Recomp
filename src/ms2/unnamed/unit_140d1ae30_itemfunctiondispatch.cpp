@@ -677,7 +677,7 @@ bool OnQuestScrollConfirm(int nButton, const CMsgBoxData& box)
     MS2Ptr<CItem> spItem = g_143ab2a90.FindItemByUid(nItemUid);
     if (spItem.IsNull())
         return true;
-    std::vector<int> quests = spItem->GetData()->function.xml.GetIntArray(L"questID", std::vector<int>());
+    std::vector<int /*GMS2 unsigned*/> quests = spItem->GetData()->function.xml.GetIntArray(L"questID", std::vector<int /*GMS2 unsigned*/>());
     for (size_t i = 0; i < quests.size(); i++)
     {
         if (reinterpret_cast<CQuestManagerCommon*>(&reinterpret_cast<Unk_IuQuestMgr*>(((class Unk_IuQuestMgr*)FUN_140764020()))->m_list)->IsQuestActive(quests[i]) != 0)
@@ -1017,7 +1017,7 @@ int FestivalEvent(MS2Ptr<CItem> spItem, PC* pPlayer)
 {
     int bValid = 0;
     int nFieldId = reinterpret_cast<Unk_IuWorld*>(WorldService::GetInstance())->GetFieldId();
-    std::vector<int> vFields = spItem->GetData()->function.xml.GetIntArray(L"fieldID", std::vector<int>());
+    std::vector<int /*GMS2 unsigned*/> vFields = spItem->GetData()->function.xml.GetIntArray(L"fieldID", std::vector<int /*GMS2 unsigned*/>());
     for (size_t i = 0; i < vFields.size(); ++i)
     {
         if (vFields[i] == 0 || vFields[i] == nFieldId)
@@ -1218,7 +1218,7 @@ int QuestScroll(MS2Ptr<CItem> spItem, PC* pPlayer)
         }
         return 1;
     }
-    std::vector<int> quests = spItem->GetData()->function.xml.GetIntArray(L"questID", std::vector<int>());
+    std::vector<int /*GMS2 unsigned*/> quests = spItem->GetData()->function.xml.GetIntArray(L"questID", std::vector<int /*GMS2 unsigned*/>());
     for (size_t i = 0; i < quests.size(); ++i)
     {
         if (reinterpret_cast<CQuestManagerCommon*>(&reinterpret_cast<Unk_IuQuestMgr*>(((class Unk_IuQuestMgr*)FUN_140764020()))->m_list)->IsQuestActive(quests[i]) != 0)

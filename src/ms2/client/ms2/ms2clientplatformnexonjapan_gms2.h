@@ -26,7 +26,7 @@ public:
     virtual int vfunc_17() override;                            // the launch arguments are not checked
     virtual void vfunc_20(int a1, int a2) override;             // no login request
     virtual void vfunc_26(void* a1) override;
-    virtual void* vfunc_28() override;
+    virtual void vfunc_28() override;
     virtual void vfunc_29() override;
     virtual void vfunc_30() override;
     virtual void vfunc_32(void* a1) override;
@@ -40,7 +40,13 @@ public:
     virtual CStringA vfunc_77() override;                       // the user number
 
 private:
-    __int64 m_n10 = 0;                                          // +0x10 only the constructor touches it
+    struct Unk_Pair
+    {
+        int m_n0;
+        int m_n4;
+    };
+
+    Unk_Pair m_10 = {};                                         // +0x10 only the constructor touches it
 };
 MS2_GMS2_CHECK_SIZE(CClientPlatformNexonJapan, 0x18);
 

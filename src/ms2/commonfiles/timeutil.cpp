@@ -31,7 +31,11 @@ class CLogString* GetLogString();
 
 // Unrecovered helpers.
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
+#ifndef MS2_GMS2
 template <class C> void XmlSplit(const CString& str, C& out, const char* pszDelim);   // C3: was FUN_140177de0 (CAtlArray<int>)
+#else   // MS2_GMS2
+#include "ms2/placeholder/splitlist_gms2.h"   // the unit sees the body: the lists stay in registers
+#endif  // !MS2_GMS2
 void ParseIntArray(CStringW& text, ATL::CAtlArray<int>& out, const wchar_t* delimiter);
 #include "ms2/placeholder/formatstringid.h"
 
@@ -191,8 +195,12 @@ int Unk_TimeRange::ContainsServerNow() { return Contains(GetServerTime()); }
 // @0x140869de0
 int Unk_TimeRange::Contains(__int64 time) {
     CMsTime now(time);
+#ifndef MS2_GMS2
     CMsTime zero(0);
     if(now != zero) {
+#else   // MS2_GMS2
+    if(now != 0) {
+#endif  // !MS2_GMS2
         CMsTime start(now.GetYear(), now.GetMonth(), now.GetDay(), startHour, startMinute, 0);
         CMsTime end(now.GetYear(), now.GetMonth(), now.GetDay(), endHour, endMinute, 0);
         if(startHour > endHour) end += ATL::CTimeSpan(1, 0, 0, 0);

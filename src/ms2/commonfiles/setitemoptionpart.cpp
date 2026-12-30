@@ -11,6 +11,10 @@
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+#include <algorithm>
+#endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, int&);   // C3: was FUN_1408731e0
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FUN_140873220
@@ -294,9 +298,7 @@ unsigned SetItemOption::GetMaxCount()
     unsigned nMax = 0;
     for (POSITION pos = m_parts.GetStartPosition(); pos != NULL; m_parts.GetNext(pos))
     {
-        unsigned nLast = nMax;
-        nMax = m_parts.GetKeyAt(pos);
-        nMax = nMax > nLast ? nMax : nLast;
+        nMax = max(m_parts.GetKeyAt(pos), nMax);
     }
     return nMax;
 }

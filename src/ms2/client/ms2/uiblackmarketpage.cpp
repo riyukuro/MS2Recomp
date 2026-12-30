@@ -564,10 +564,7 @@ extern ATL::CRBMap<CStringW, int, ATL::CStringElementTraitsI<CStringW> > g_black
 
 static __forceinline int GetSellEndDays()
 {
-    Client::Constants* pConstants = TSingleton<Client::Constants>::GetInstance();
-    if (!pConstants->BlackMarketSellEndDay.m_defined)
-        pConstants->BlackMarketSellEndDay.Error("constants is not set");
-    return pConstants->BlackMarketSellEndDay.m_value;
+    return *TSingleton<Client::Constants>::GetInstance()->BlackMarketSellEndDay.Get();
 }
 #endif  // MS2_GMS2
 

@@ -222,6 +222,21 @@ CFieldMetaTable::~CFieldMetaTable()
     m_reverse.RemoveAll();
 }
 
+#ifdef MS2_GMS2
+// true if the npc exists and the feature and the locale of its row are active
+static inline bool IsNpcInUse(unsigned nNpcId)
+{
+    MS2Ptr<CNpcData> spNpc = FindNpcData(nNpcId);
+    if (spNpc == 0)
+        return false;
+    if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(spNpc->m_strFeature))
+        return false;
+    if (!spNpc->m_strLocale.IsEmpty() && spNpc->m_strLocale != TSingleton<CFeatureManager>::GetInstance()->GetLocaleName())
+        return false;
+    return true;
+}
+#endif  // MS2_GMS2
+
 // @0x1406f9dd0
 void CFieldMetaTable::LoadFieldMetaData()
 {
@@ -245,13 +260,8 @@ void CFieldMetaTable::LoadFieldMetaData()
         if (FindNpcData(nNpcId) == 0)
             continue;
 #else   // MS2_GMS2
-        MS2Ptr<CNpcData> spNpc = FindNpcData(nNpcId);
-        if (spNpc == 0)
-            continue;
-        if (!TSingleton<CFeatureManager>::GetInstance()->IsFeatureEnabledByName(spNpc->m_strFeature))
-            continue;
         // an npc of another locale has no field entries
-        if (!spNpc->m_strLocale.IsEmpty() && spNpc->m_strLocale != TSingleton<CFeatureManager>::GetInstance()->GetLocaleName())
+        if (!IsNpcInUse(nNpcId))
             continue;
 #endif  // !MS2_GMS2
         for (TiXmlElement* pField = pNpc->FirstChildElement("field"); pField != 0; pField = ((class TiXmlElement*)((class Unk_XmlNode*)(pField))->NextSibling("field")))
@@ -867,7 +877,11 @@ bool CFieldMetaTable::ParseTimeString(CString str, __int64* pTime)
     int nHour = 0;
     int nMinute = 0;
     int nSecond = 0;
+#ifndef MS2_GMS2
     sscanf(str, "%d-%d-%d-%d-%d-%d", &nYear, &nMonth, &nDay, &nHour, &nMinute, &nSecond);
+#else   // MS2_GMS2
+    sscanf_s(str, "%d-%d-%d-%d-%d-%d", &nYear, &nMonth, &nDay, &nHour, &nMinute, &nSecond);
+#endif  // !MS2_GMS2
     if (nYear >= 1900 && nMonth >= 1 && nMonth <= 12 && nDay >= 1 && nDay <= 31 && nHour >= 0 && nHour <= 23 &&
         nMinute >= 0 && nMinute <= 59 && nSecond >= 0 && nSecond <= 59)
     {

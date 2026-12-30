@@ -51,6 +51,16 @@
 #include <map>
 #include <atlcoll.h>
 #include "ms2/placeholder/ms2ptr_impl.h"
+
+#ifdef MS2_GMS2
+// The destructor of the event calls clear() of its set of days itself.
+#include "ms2/placeholder/daytimerange.h"
+#include <set>
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tset_traits<Unk_WeekDay, std::less<Unk_WeekDay>, std::allocator<Unk_WeekDay>, false> >::clear
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<Unk_WeekDay, std::less<Unk_WeekDay>, std::allocator<Unk_WeekDay>, false> >::erase/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<Unk_WeekDay, std::less<Unk_WeekDay>, std::allocator<Unk_WeekDay>, false> >::_Tidy
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<Unk_WeekDay, std::less<Unk_WeekDay>, std::allocator<Unk_WeekDay>, false> >::~_Tree
+#endif  // MS2_GMS2
 #include "ms2/commonfiles/gameevent.h"
 #include "ms2/placeholder/classobject.h"
 #include "ms2/commonfiles/gameeventcontext.h"
@@ -108,8 +118,16 @@ int FUN_140718200(const CStringW& text);                                      //
 int FUN_1407181a0(const CStringW& text);
 bool ParseBoolW(const CStringW& text);                                     // bool
 void FUN_140274fc0(CStringW& text, void* ids, const wchar_t* delims);
+#ifndef MS2_GMS2
 void ParseFloatList(const CStringW& text, ATL::CAtlArray<float>& values, const wchar_t* delims);
+#else   // MS2_GMS2
+#include "ms2/commonfiles/parsefloatlist_gms2.h"
+#endif  // !MS2_GMS2
 void ParseIntArray(CStringW& text, ATL::CAtlArray<int>& values, const wchar_t* delims);
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/parseintarray_gms2.h"
+#endif  // MS2_GMS2
 
 #ifdef MS2_GMS2
 // The list of numbers read in place: the image has it expanded in three of the events below.
@@ -731,12 +749,7 @@ void GameEventSAHotTime::vfunc_2()
     m_e0.Replace(L"\\n", L"\n");
 #else   // MS2_GMS2
     ATL::CAtlArray<int> ids;
-    int pos = 0;
-    CStringW token = m_68.Tokenize(L",", pos);
-    while (!token.IsEmpty()) {
-        ids.Add(_wtoi(token));
-        token = m_68.Tokenize(L",", pos);
-    }
+    SplitNumbers(m_68, ids, L",");
     ATL::CAtlArray<float> rates;
     ATL::CAtlArray<float> values;
     ParseFloatList(m_70, rates, L",");
@@ -1812,11 +1825,11 @@ void GameEventDungeonRoomShutdown::vfunc_2()
 MS2_REPLACE_METHOD(0x1403C0090, GameEventDungeonRoomShutdown, vfunc_2, 255, 0x59566783);
 
 // @0x1403c01a0
-void GameEventDungeonRoomShutdown::OnStart() { ((class CGameRule*)GetGameRule())->SetDungeonRoomShutdown(m_d0); }
+void GameEventDungeonRoomShutdown::OnStart() { ((class CGameRule*)GetGameRule())->SetDungeonRoomShutdown /*GMS2 FUN_140479da0*/(m_d0); }
 MS2_REPLACE_METHOD(0x1403C01A0, GameEventDungeonRoomShutdown, OnStart, 91, 0xA67C7DA7);
 
 // @0x1403c0210
-void GameEventDungeonRoomShutdown::vfunc_6() { ((class CGameRule*)GetGameRule())->SetDungeonRoomShutdown(0); }
+void GameEventDungeonRoomShutdown::vfunc_6() { ((class CGameRule*)GetGameRule())->SetDungeonRoomShutdown /*GMS2 FUN_140479da0*/(0); }
 MS2_REPLACE_METHOD(0x1403C0210, GameEventDungeonRoomShutdown, vfunc_6, 79, 0x6FA85DE5);
 
 // @0x1403c0270
@@ -5299,7 +5312,12 @@ bool GameEventSnowman::ReadSnowmanData(MS2Ptr<SnowmanContext> pContext)
         return false;
     }
     TiXmlElement* root = GetFirstChildElement(&doc);
+#ifndef MS2_GMS2
     if (root == NULL)
+#else   // MS2_GMS2
+    bool bNoRoot = root == NULL;
+    if (bNoRoot)
+#endif  // !MS2_GMS2
     {
         MS2_ASSERT_AT(MS2_LINE(4148), "root" && 0);
         return false;
@@ -5316,7 +5334,12 @@ bool GameEventSnowman::ReadSnowmanData(MS2Ptr<SnowmanContext> pContext)
             return false;
         }
         TiXmlElement* xelCondition = ((class TiXmlElement*)((class Unk_XmlNode*)(xel))->FirstChild("condition"));
+#ifndef MS2_GMS2
         if (xelCondition == NULL)
+#else   // MS2_GMS2
+        bool bNoCondition = xelCondition == NULL;
+        if (bNoCondition)
+#endif  // !MS2_GMS2
         {
             MS2_ASSERT_AT(MS2_LINE(4162), "xelCondition" && 0);
             return false;
@@ -5328,7 +5351,8 @@ bool GameEventSnowman::ReadSnowmanData(MS2Ptr<SnowmanContext> pContext)
         if (!ReadRewardData(((class TiXmlElement*)((class Unk_XmlNode*)(xel))->FirstChild("rewardItems")), snowman->m_items))
 #else   // MS2_GMS2
         TiXmlElement* xelDaily = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(xel)->FirstChild("rewardItems"));
-        if (!ReadRewardData(xelDaily, snowman->m_items))
+        bool bNoDaily = !ReadRewardData(xelDaily, snowman->m_items);
+        if (bNoDaily)
 #endif  // !MS2_GMS2
         {
             MS2_ASSERT_AT(MS2_LINE(4168), "ReadRewardData(xel->FirstChildElement(\"rewardItems\"), snowman->dailyCompelteRewards)" && 0);
@@ -5338,7 +5362,8 @@ bool GameEventSnowman::ReadSnowmanData(MS2Ptr<SnowmanContext> pContext)
         if (!ReadRewardData(((class TiXmlElement*)((class Unk_XmlNode*)(xel))->FirstChild("accumRewardItems")), snowman->m_bonusItems))
 #else   // MS2_GMS2
         TiXmlElement* xelTotal = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(xel)->FirstChild("accumRewardItems"));
-        if (!ReadRewardData(xelTotal, snowman->m_bonusItems))
+        bool bNoTotal = !ReadRewardData(xelTotal, snowman->m_bonusItems);
+        if (bNoTotal)
 #endif  // !MS2_GMS2
         {
             MS2_ASSERT_AT(MS2_LINE(4169), "ReadRewardData(xel->FirstChildElement(\"accumRewardItems\"), snowman->accumCompleteRewards)" && 0);
@@ -5891,7 +5916,13 @@ bool GameEventTreeWatering::ReadTreeWateringData(MS2Ptr<TreeWateringContext> pCo
 {
     {
         TiXmlDocument doc;
+#ifndef MS2_GMS2
         if (GetFileSystem()->LoadXmlFromString(&doc, m_68) == 0)
+#else   // MS2_GMS2
+        CFileSystem* pFileSystem = GetFileSystem();
+        int nLoaded = pFileSystem->LoadXmlFromString(&doc, m_68);
+        if (nLoaded == 0)
+#endif  // !MS2_GMS2
             return false;
         TiXmlElement* pRoot = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(&doc)->FirstChild("ms2"));
         if (pRoot == NULL)
@@ -5902,9 +5933,13 @@ bool GameEventTreeWatering::ReadTreeWateringData(MS2Ptr<TreeWateringContext> pCo
             for (TiXmlElement* pStep = ((class TiXmlElement*)((class Unk_XmlNode*)(pTreeStep))->FirstChild("step")); pStep; pStep = ((class TiXmlElement*)((class Unk_XmlNode*)(pStep))->NextSibling("step")))
             {
                 MS2Ptr<TreeWatering_TreeStep> spStep(new TreeWatering_TreeStep);
-                XmlGetAttr((class TiXmlElement*)(pStep), "step", spStep->m_step);
-                XmlGetAttr((class TiXmlElement*)(pStep), "begin", spStep->m_beginTime);
-                XmlGetAttr((class TiXmlElement*)(pStep), "end", spStep->m_endTime);
+
+#ifdef MS2_GMS2
+                TreeWatering_TreeStep* pData = spStep.get();
+#endif  // MS2_GMS2
+                XmlGetAttr((class TiXmlElement*)(pStep), "step", spStep /*GMS2 pData*/->m_step);
+                XmlGetAttr((class TiXmlElement*)(pStep), "begin", spStep /*GMS2 pData*/->m_beginTime);
+                XmlGetAttr((class TiXmlElement*)(pStep), "end", spStep /*GMS2 pData*/->m_endTime);
                 pContext->m_steps.SetAt(spStep->m_step, spStep);
             }
         }
@@ -5914,15 +5949,25 @@ bool GameEventTreeWatering::ReadTreeWateringData(MS2Ptr<TreeWateringContext> pCo
             for (TiXmlElement* pTime = ((class TiXmlElement*)((class Unk_XmlNode*)(pEmotionDay))->FirstChild("time")); pTime; pTime = ((class TiXmlElement*)((class Unk_XmlNode*)(pTime))->NextSibling("time")))
             {
                 MS2Ptr<TreeWatering_EmotionDay> spDay(new TreeWatering_EmotionDay);
-                XmlGetAttr((class TiXmlElement*)(pTime), "begin", spDay->m_beginTime);
-                XmlGetAttr((class TiXmlElement*)(pTime), "end", spDay->m_endTime);
+
+#ifdef MS2_GMS2
+                TreeWatering_EmotionDay* pData = spDay.get();
+#endif  // MS2_GMS2
+                XmlGetAttr((class TiXmlElement*)(pTime), "begin", spDay /*GMS2 pData*/->m_beginTime);
+                XmlGetAttr((class TiXmlElement*)(pTime), "end", spDay /*GMS2 pData*/->m_endTime);
                 pContext->m_emotionDays.Add(spDay);
             }
         }
     }
     {
         TiXmlDocument doc;
+#ifndef MS2_GMS2
         if (GetFileSystem()->LoadXmlFromString(&doc, m_70) == 0)
+#else   // MS2_GMS2
+        CFileSystem* pFileSystem = GetFileSystem();
+        int nLoaded = pFileSystem->LoadXmlFromString(&doc, m_70);
+        if (nLoaded == 0)
+#endif  // !MS2_GMS2
             return false;
         TiXmlElement* pRoot = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(&doc)->FirstChild("ms2"));
         if (pRoot == NULL)
@@ -5946,7 +5991,13 @@ bool GameEventTreeWatering::ReadTreeWateringData(MS2Ptr<TreeWateringContext> pCo
     }
     {
         TiXmlDocument doc;
+#ifndef MS2_GMS2
         if (GetFileSystem()->LoadXmlFromString(&doc, m_78) == 0)
+#else   // MS2_GMS2
+        CFileSystem* pFileSystem = GetFileSystem();
+        int nLoaded = pFileSystem->LoadXmlFromString(&doc, m_78);
+        if (nLoaded == 0)
+#endif  // !MS2_GMS2
             return false;
         TiXmlElement* pRoot = reinterpret_cast<TiXmlElement*>(reinterpret_cast<Unk_XmlNode*>(&doc)->FirstChild("ms2"));
         if (pRoot == NULL)
@@ -5967,8 +6018,12 @@ bool GameEventTreeWatering::ReadTreeWateringData(MS2Ptr<TreeWateringContext> pCo
             for (TiXmlElement* pStep = ((class TiXmlElement*)((class Unk_XmlNode*)(pTreeResource))->FirstChild("step")); pStep; pStep = ((class TiXmlElement*)((class Unk_XmlNode*)(pStep))->NextSibling("step")))
             {
                 MS2Ptr<TreeWatering_TreeResource> spResource(new TreeWatering_TreeResource);
-                XmlGetAttr((class TiXmlElement*)(pStep), "step", spResource->m_id);
-                XmlGetAttr((class TiXmlElement*)(pStep), "nif_id", spResource->m_20);
+
+#ifdef MS2_GMS2
+                TreeWatering_TreeResource* pData = spResource.get();
+#endif  // MS2_GMS2
+                XmlGetAttr((class TiXmlElement*)(pStep), "step", spResource /*GMS2 pData*/->m_id);
+                XmlGetAttr((class TiXmlElement*)(pStep), "nif_id", spResource /*GMS2 pData*/->m_20);
                 pContext->m_resources.SetAt(spResource->m_id, spResource);
             }
         }
@@ -6199,10 +6254,18 @@ void GameEventBurningLevelup::vfunc_2()
     }
     {
         ATL::CAtlArray<int> ids;
+#ifndef MS2_GMS2
         ParseIntArray(m_78, ids, L",");
+#else   // MS2_GMS2
+        ParseIntArrayHere(m_78, ids, L",");
+#endif  // !MS2_GMS2
         for (size_t i = 0; i < ids.GetCount(); i++)
             m_d0->m_28.insert(ids[i]);
     }
+
+#ifdef MS2_GMS2
+    {
+#endif  // MS2_GMS2
     TiXmlDocument doc;
     if (GetFileSystem()->LoadXmlFromString(&doc, m_80) == 0)
         return;
@@ -6261,6 +6324,10 @@ void GameEventBurningLevelup::vfunc_2()
         m_d0->m_spJumpingItem = spItem;
         m_d0->m_8c = nTargetLevel;
     }
+
+#ifdef MS2_GMS2
+    }
+#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1403D1AD0, GameEventBurningLevelup, vfunc_2, 3286, 0xA544360B);
 

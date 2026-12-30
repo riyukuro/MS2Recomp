@@ -29,6 +29,13 @@ static CString s_strChartSortNames[] = {"None", "Buy", "PriceLow", "PriceHigh", 
 #include "ms2/commonfiles/logstring.h"
 #include "ms2/placeholder/cugcdownloaddown.h"
 #include "ms2/placeholder/cugcdownloadload.h"
+
+#ifdef MS2_GMS2
+// The image calls both list members; they call each other, so the first is declared before.
+template<> __declspec(noinline) void ATL::CAtlList<MS2Ptr<CUgcDownloadLoad::CUgcLoadData>, ATL::CElementTraits<MS2Ptr<CUgcDownloadLoad::CUgcLoadData> > >::RemoveAll() throw();
+// MS2_GMS2_LIB noinline ATL::CAtlList<MS2Ptr<CUgcDownloadLoad::CUgcLoadData> >::FreeNode
+// MS2_GMS2_LIB noinline ATL::CAtlList<MS2Ptr<CUgcDownloadLoad::CUgcLoadData> >::RemoveAll
+#endif  // MS2_GMS2
 #include "ms2/placeholder/exception.h"
 #include "ms2/placeholder/ms2memfile.h"
 #include "ms2/placeholder/zlib125.h"
@@ -88,12 +95,16 @@ int SaveRenderTargetToFileA(ATL::CSimpleStringT<char, 1>* pkPath, D3DXIMAGE_FILE
                             NiRenderTargetGroup* pkGroup, NiRect<unsigned int> kRect);
 
 // The start handshake of CThread::vfunc_1.
+#ifndef MS2_GMS2
 class Unk_140659080
 {
 public:
     void FUN_1401d42d0();                                   // the thread is running
     int Fail(int nResult);                                  // the thread failed to start
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/cthread_startup.h"
+#endif  // !MS2_GMS2
 
 // The unit's log calls (FMT_VARIADIC wrappers over CLogString::FUN_1406530d0).
 template <class T> inline void Unk_UgcLog(CLogString* log, int level, int category, const wchar_t* format,
@@ -1146,9 +1157,13 @@ CUgcDownloadLoad::~CUgcDownloadLoad()
         CloseHandle(m_hEvent);
 }
 
+
+#ifdef MS2_GMS2
+// @gms 0x140cca080 ?vfunc_1@CUgcDownloadLoad@@UEAAHPEAXAEAVUnk_140659080@@@Z
+#endif  // MS2_GMS2
 // The worker: takes up to 10 queued files at a time, turns each into a cached texture and reports the names back.
 // @0x14186d350
-unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
+unsigned /*GMS2 signed*/ int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
 {
     m_hEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     if (m_hEvent == NULL)
@@ -1194,14 +1209,19 @@ unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
                 MS2Ptr<CUgcLoadData> pData = batch.GetAt(pos);
                 if (pData == NULL)
                     continue;
+#ifndef MS2_GMS2
                 if (pData->m_bPackage == 0)
                     continue;
+#else   // MS2_GMS2
+                if (pData->m_bPackage == 1)
+                {
+#endif  // !MS2_GMS2
                 CUgcCompress compress;
                 int nDecompress = compress.Decompress(FUN_14016a730(pData->m_strPath, 0), pData->m_userData);
                 if (nDecompress != 0)
                     continue;
-                NiTexturePtr spTexture = 0;
 #ifndef MS2_GMS2
+                NiTexturePtr spTexture = 0;
                 CStringW strOrgFile = compress.GetOrgFile();
                 if (strOrgFile.GetLength() == 0)
                     continue;
@@ -1215,12 +1235,12 @@ unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
 #endif  // !MS2_GMS2
                 NiDDSReader kReader;
                 NiPixelDataPtr spPixelData = kReader.ReadFile(*pFile, NULL);
+#ifndef MS2_GMS2
                 if (spPixelData != NULL)
                 {
                     if (GetNifLoadingService())
                         spTexture = reinterpret_cast<Unk_UgcTextureCache*>(GetNifLoadingService())->FUN_1415534d0(ToCString(pData->m_strPath, 0), spPixelData, 5);
                 }
-#ifndef MS2_GMS2
                 else
                 {
                     CUgcImageConverter converter;
@@ -1237,6 +1257,11 @@ unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
                             DeleteFileW(strDstFile);
                     }
                 }
+#else   // MS2_GMS2
+                // The global client asks for the texture without a test of the pixel data.
+                NiTexturePtr spTexture = 0;
+                if (GetNifLoadingService())
+                    spTexture = reinterpret_cast<Unk_UgcTextureCache*>(GetNifLoadingService())->FUN_1415534d0(ToCString(pData->m_strPath, 0), spPixelData, 5);
 #endif  // !MS2_GMS2
 #ifndef MS2_GMS2
                 if (spTexture != NULL)
@@ -1248,7 +1273,7 @@ unsigned int CUgcDownloadLoad::vfunc_1(void* pParam, Unk_140659080& start)
                     loaded.AddTail(pData->m_strName);
 #endif  // !MS2_GMS2
                 if (pFile)
-                    EE_DELETE pFile;
+                    EE_DELETE pFile; /*GMS2 }*/
             }
             for (POSITION pos = loaded.GetHeadPosition(); pos != NULL; loaded.GetNext(pos))
             {

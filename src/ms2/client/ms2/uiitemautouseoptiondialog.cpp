@@ -7,6 +7,14 @@
 //
 // File name assumed (the class name; the exe has no assert path for it).
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\uiitemautouseoptiondialog.cpp"    // assumed
+
+#ifdef MS2_GMS2
+#include <afx.h>
+#include <atlcoll.h>
+// MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<CString>::RelocateElements
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::Add/1
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "uiitemautouseoptiondialog.h"
 #include "ms2/placeholder/asdata.h"

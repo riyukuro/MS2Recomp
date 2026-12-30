@@ -143,7 +143,20 @@
 #include "ms2/commonfiles/gameeventuservalue.h"
 #include "ms2/commonfiles/attendgiftdatagroup.h"   // AttendGiftDataGroupPtr, the day group
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/unk_1402a9d70.h"
+#endif  // MS2_GMS2
+
 static CString s_shopSort[]={"None","Buy","Like","PriceLow","PriceHigh","Create","EnumEnd"};
+
+#ifdef MS2_GMS2
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+static CString s_strMarketSortName[8] = { "None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd" };
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+#endif  // MS2_GMS2
 static UICommon::CMyPCKeyInputController s_keyController;
 
 class Unk_140bccd50;
@@ -526,8 +539,8 @@ void UICashAttendDialog::RefreshEventButtons()
 #ifndef MS2_GMS2
         m_eventButtons[i]->SetSelected(events[i]==m_selected.get());
 #else   // MS2_GMS2
-        bool bSelected=events[i].get()==m_selected.get();
-        m_eventButtons[i]->SetSelected(bSelected);
+        int nSelected=events[i]==m_selected.get();
+        m_eventButtons[i]->SetSelected(nSelected);
 #endif  // !MS2_GMS2
         MS2Ptr<ASItemSlot> spSlot;
         if(m_eventButtons[i]->FUN_140bc7100("m_slot",spSlot).get()) {
@@ -594,10 +607,28 @@ void UICashAttendDialog::ResolveSelectedEvent()
     if(m_selected==NULL) m_selected=m_activeEvents[0];
 }
 
+
+#ifdef MS2_GMS2
+static __forceinline CInPacket& operator>>(CInPacket& packet, unsigned long& value)
+{
+    value = reinterpret_cast<Unk_CadReader*>(&packet.m_stream)->vfunc_3();
+    return packet;
+}
+static __forceinline Unk_CadReader& operator>>(Unk_CadReader& in, unsigned char& value)
+{
+    value = in.vfunc_1();
+    return in;
+}
+#endif  // MS2_GMS2
 // @0x140bc5170
 void UICashAttendDialog::OnPacket(CInPacket& packet)
 {
+#ifndef MS2_GMS2
     int kind=reinterpret_cast<Unk_CadReader*>(&packet.m_stream)->vfunc_1();
+#else   // MS2_GMS2
+    unsigned char kind;
+    *reinterpret_cast<Unk_CadReader*>(&packet.m_stream) >> kind;
+#endif  // !MS2_GMS2
     switch(kind) {
     case 5: FUN_140bc5220(packet); break;
     case 6: FUN_140bc5250(packet); break;
@@ -613,7 +644,12 @@ void UICashAttendDialog::FUN_140bc5250(CInPacket& packet) { GetMyCharacter()->FU
 // @0x140bc5280
 void UICashAttendDialog::OnSelectEventPacket(CInPacket& packet)
 {
+#ifndef MS2_GMS2
     unsigned long nEventId=reinterpret_cast<Unk_CadReader*>(&packet.m_stream)->vfunc_3();
+#else   // MS2_GMS2
+    unsigned long nEventId;
+    packet >> nEventId;
+#endif  // !MS2_GMS2
     if(m_events.find(nEventId)==m_events.end()) return;
     SetEventId(nEventId);
     if(FUN_141924630()) FUN_140bc4460();

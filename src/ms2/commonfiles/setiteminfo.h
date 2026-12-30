@@ -55,7 +55,7 @@ class SetItemInfo : public CPtred
 {
 public:
     SetItemInfo();
-    virtual ~SetItemInfo() {}
+    virtual ~SetItemInfo() = default;
 
     bool Load(TiXmlElement* pNode);             // read a <set> element; false when it is invalid
     bool Check();                               // neither id is 0

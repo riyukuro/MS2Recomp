@@ -607,7 +607,16 @@
 // MS2-FUNCTIONAL ?_Construct@?$_Tree_comp_alloc@V?$_Tmap_traits@VNiTransform@@V?$vector@PEAVNiMesh@@@efd@@UUnk_TransformLess@@V?$CustomAllocator@U?$pair@$$CBVNiTransform@@V?$vector@PEAVNiMesh@@@efd@@@std@@@3@$0A@@std@@@std@@QEAAXXZ: body byte-identical; only callee binding differs: the exe's byte-identical STL template copies (map/set/vector of the merger's element types) sit at VAs crossed versus the guessed element type names, and re-pinning cascades into symbol conflicts across unit_141073440/unit_1410799d0 (needs the real element type names)
 // MS2-FUNCTIONAL ?_Construct@?$_Tree_comp_alloc@V?$_Tmap_traits@PEAVNiMesh@@V?$map@EEU?$less@E@std@@@efd@@U?$less@PEAVNiMesh@@@std@@V?$CustomAllocator@U?$pair@QEAVNiMesh@@V?$map@EEU?$less@E@std@@@efd@@@std@@@3@$0A@@std@@@std@@QEAAXXZ: body byte-identical; only callee binding differs: the exe's byte-identical STL template copies (map/set/vector of the merger's element types) sit at VAs crossed versus the guessed element type names, and re-pinning cascades into symbol conflicts across unit_141073440/unit_1410799d0 (needs the real element type names)
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\charactermeshmerger.cpp"
+#ifndef MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
+#else   // MS2_GMS2
+// The element list of a data stream is a shared type: its growth is expanded here, so it is declared before the first use.
+#include <NiTSet.h>
+class NiDataStreamElement;
+template <> __forceinline unsigned int NiTSet<NiDataStreamElement, NiTNewInterface<NiDataStreamElement> >::Add(const NiDataStreamElement&);
+template <> __forceinline void NiTSet<NiDataStreamElement, NiTNewInterface<NiDataStreamElement> >::Realloc(unsigned int);
+#include "ms2/placeholder/ms2stdafx.h"
+#endif  // !MS2_GMS2
 #include "charactermeshmerger.h"
 #include "ms2/ms2recover.h"
 #include "ms2/ms2format.h"
@@ -645,6 +654,35 @@
 #include "ms2/commonfiles/logstring.h"
 #include "ms2/commonfiles/os.h"
 #include "ms2/placeholder/unk_1402a9d70.h"
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned char, unsigned char, std::less<unsigned char>, efd::CustomAllocator<std::pair<const unsigned char, unsigned char> >, false> >::clear
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move_al_unchecked<efd::vector<unsigned char>*, efd::vector<unsigned char>*, efd::CustomAllocator<efd::vector<unsigned char> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move<efd::vector<unsigned char>*, efd::vector<unsigned char>*, efd::CustomAllocator<efd::vector<unsigned char> > >
+// MS2_GMS2_LIB forceinline std::_Uninitialized_copy_al_unchecked<efd::vector<unsigned char>*, efd::vector<unsigned char>*, efd::CustomAllocator<efd::vector<unsigned char> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_copy<efd::vector<unsigned char>*, efd::vector<unsigned char>*, efd::CustomAllocator<efd::vector<unsigned char> > >
+// MS2_GMS2_LIB forceinline std::vector<efd::vector<unsigned char>, efd::CustomAllocator<efd::vector<unsigned char> > >::_Umove_if_noexcept1/4:false_type
+// MS2_GMS2_LIB forceinline std::vector<efd::vector<unsigned char>, efd::CustomAllocator<efd::vector<unsigned char> > >::_Umove_if_noexcept/3
+// MS2_GMS2_LIB forceinline std::vector<efd::vector<unsigned char>, efd::CustomAllocator<efd::vector<unsigned char> > >::_Change_array/3
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move_al_unchecked<efd::set<unsigned char>*, efd::set<unsigned char>*, efd::CustomAllocator<efd::set<unsigned char> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move_al_unchecked<efd::set<NiAVObject*>*, efd::set<NiAVObject*>*, efd::CustomAllocator<efd::set<NiAVObject*> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move_al_unchecked<efd::map<unsigned char, unsigned char>*, efd::map<unsigned char, unsigned char>*, efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move<efd::set<unsigned char>*, efd::set<unsigned char>*, efd::CustomAllocator<efd::set<unsigned char> > >
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move<efd::set<NiAVObject*>*, efd::set<NiAVObject*>*, efd::CustomAllocator<efd::set<NiAVObject*> > >
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move<efd::map<unsigned char, unsigned char>*, efd::map<unsigned char, unsigned char>*, efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >
+// MS2_GMS2_LIB forceinline std::_Uninitialized_copy_al_unchecked<efd::set<unsigned char>*, efd::set<unsigned char>*, efd::CustomAllocator<efd::set<unsigned char> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_copy_al_unchecked<efd::set<NiAVObject*>*, efd::set<NiAVObject*>*, efd::CustomAllocator<efd::set<NiAVObject*> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_copy_al_unchecked<efd::map<unsigned char, unsigned char>*, efd::map<unsigned char, unsigned char>*, efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_copy<efd::set<unsigned char>*, efd::set<unsigned char>*, efd::CustomAllocator<efd::set<unsigned char> > >
+// MS2_GMS2_LIB forceinline std::_Uninitialized_copy<efd::set<NiAVObject*>*, efd::set<NiAVObject*>*, efd::CustomAllocator<efd::set<NiAVObject*> > >
+// MS2_GMS2_LIB forceinline std::_Uninitialized_copy<efd::map<unsigned char, unsigned char>*, efd::map<unsigned char, unsigned char>*, efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >
+// MS2_GMS2_LIB forceinline std::vector<efd::set<unsigned char>, efd::CustomAllocator<efd::set<unsigned char> > >::_Umove_if_noexcept1/4:false_type
+// MS2_GMS2_LIB forceinline std::vector<efd::set<unsigned char>, efd::CustomAllocator<efd::set<unsigned char> > >::_Umove_if_noexcept/3
+// MS2_GMS2_LIB forceinline std::vector<efd::set<NiAVObject*>, efd::CustomAllocator<efd::set<NiAVObject*> > >::_Umove_if_noexcept1/4:false_type
+// MS2_GMS2_LIB forceinline std::vector<efd::set<NiAVObject*>, efd::CustomAllocator<efd::set<NiAVObject*> > >::_Umove_if_noexcept/3
+// MS2_GMS2_LIB forceinline std::vector<efd::map<unsigned char, unsigned char>, efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >::_Umove_if_noexcept1/4:false_type
+// MS2_GMS2_LIB forceinline std::vector<efd::map<unsigned char, unsigned char>, efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >::_Umove_if_noexcept/3
+#endif  // MS2_GMS2
 
 // The header statics (the sort-name table, skill and stun of header_statics_a.h), then the atlas divisor and the condition table.
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
@@ -735,6 +773,7 @@ bool FUN_14098dfc0(NiAVObject* pObject);                    // object is an atta
 bool FUN_140a56f50(struct Unk_Vec3Cli const*, struct Unk_Vec3Cli const*);   // C3: was FUN_140a56f50
 
 #ifdef MS2_GMS2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<NiMesh*, Unk_UVRect, std::less<NiMesh*>, efd::CustomAllocator<std::pair<NiMesh* const, Unk_UVRect> >, false> >::_Copy<_Copy_tag>/2
 // The colours are compared in place, and nothing is left of the test without the engine log.
 __forceinline bool IsColorDifferentHere(const Unk_Vec3Cli* a, const Unk_Vec3Cli* b)
 {
@@ -742,10 +781,31 @@ __forceinline bool IsColorDifferentHere(const Unk_Vec3Cli* a, const Unk_Vec3Cli*
     const NiColor* q = reinterpret_cast<const NiColor*>(b);
     return p->r != q->r || p->g != q->g || p->b != q->b;
 }
+// The destructors of the bone containers are called.
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<unsigned char, unsigned char, std::less<unsigned char>, efd::CustomAllocator<std::pair<const unsigned char, unsigned char> >, false> >::~_Tree
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<NiMesh*, efd::map<unsigned char, unsigned char>, std::less<NiMesh*>, efd::CustomAllocator<std::pair<NiMesh* const, efd::map<unsigned char, unsigned char>> >, false> >::clear
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<NiMesh*, efd::map<unsigned char, unsigned char>, std::less<NiMesh*>, efd::CustomAllocator<std::pair<NiMesh* const, efd::map<unsigned char, unsigned char>> >, false> >::erase/2
+// MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<NiMesh*, efd::map<unsigned char, unsigned char>, std::less<NiMesh*>, efd::CustomAllocator<std::pair<NiMesh* const, efd::map<unsigned char, unsigned char>> >, false> >::_Tidy
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<NiMesh*, efd::map<unsigned char, unsigned char>, std::less<NiMesh*>, efd::CustomAllocator<std::pair<NiMesh* const, efd::map<unsigned char, unsigned char>> >, false> >::~_Tree
+// The list of bone sets is released in place.
+// MS2_GMS2_LIB forceinline std::vector<efd::map<unsigned char, unsigned char>, efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >::_Tidy
+// MS2_GMS2_LIB forceinline std::vector<efd::vector<unsigned char>, efd::CustomAllocator<efd::vector<unsigned char> > >::_Tidy
+// MS2_GMS2_LIB forceinline std::vector<efd::set<NiAVObject*>, efd::CustomAllocator<efd::set<NiAVObject*> > >::_Tidy
+// MS2_GMS2_LIB forceinline NiTSet<NiDataStreamElement, NiTNewInterface<NiDataStreamElement > >::Realloc/1
+// MS2_GMS2_LIB forceinline NiTSet<NiDataStreamElement, NiTNewInterface<NiDataStreamElement > >::Add/1
 // The copies of the bone containers are expanded in their copy constructors.
 // MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<unsigned char, std::less<unsigned char>, efd::CustomAllocator<unsigned char>, false> >::_Copy<_Copy_tag>/2
 // MS2_GMS2_LIB forceinline std::_Tree<std::_Tset_traits<NiAVObject*, std::less<NiAVObject*>, efd::CustomAllocator<NiAVObject*>, false> >::_Copy<_Copy_tag>/2
 // MS2_GMS2_LIB forceinline std::_Tree<std::_Tmap_traits<unsigned char, unsigned char, std::less<unsigned char>, efd::CustomAllocator<std::pair<const unsigned char, unsigned char> >, false> >::_Copy<_Copy_tag>/2
+// MS2_GMS2_LIB forceinline NiTNewInterface<NiDataStream::Region>::Allocate
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move_al_unchecked<Unk_AtlasResult*, Unk_AtlasResult*, efd::CustomAllocator<Unk_AtlasResult > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_move<Unk_AtlasResult*, Unk_AtlasResult*, efd::CustomAllocator<Unk_AtlasResult > >
+// MS2_GMS2_LIB forceinline std::_Uninitialized_copy_al_unchecked<Unk_AtlasResult*, Unk_AtlasResult*, efd::CustomAllocator<Unk_AtlasResult > >/6:_General_ptr_iterator_tag
+// MS2_GMS2_LIB forceinline std::_Uninitialized_copy<Unk_AtlasResult*, Unk_AtlasResult*, efd::CustomAllocator<Unk_AtlasResult > >
+// MS2_GMS2_LIB noinline std::vector<Unk_AtlasResult, efd::CustomAllocator<Unk_AtlasResult> >::_Umove/3
+// MS2_GMS2_LIB forceinline std::vector<Unk_AtlasResult, efd::CustomAllocator<Unk_AtlasResult> >::_Umove_if_noexcept1/4:false_type
+// MS2_GMS2_LIB forceinline std::vector<Unk_AtlasResult, efd::CustomAllocator<Unk_AtlasResult> >::_Umove_if_noexcept/3
+// MS2_GMS2_LIB forceinline std::vector<Unk_AtlasResult, efd::CustomAllocator<Unk_AtlasResult> >::_Change_array/3
 #endif  // MS2_GMS2
 extern const NiPixelFormat DAT_1439fb040;                   // atlas pixel format
 extern NiTexture::FormatPrefs DAT_1439fc800;          // atlas texture format preferences
@@ -1303,18 +1363,30 @@ NiMesh* BuildMergedMesh(const MeshGroups& kBuckets, MergeInfo& kInfo, NiAVObject
     FUN_14104b530(pMerged, kBuckets);
     FUN_14104bbb0(pMerged, kInfo, kBuckets, kRootTransform);
 
+#ifndef MS2_GMS2
     if (kInfo.m_spSkin)
     {
         unsigned int uiTotalBones = 0;
         unsigned int uiMaxBones = 0;
+#else   // MS2_GMS2
+    if (kInfo.m_spSkin)
+    {
+        unsigned int uiMaxBones = 0;
+#endif  // !MS2_GMS2
         for (unsigned int i = 0; i < uiBucketCount; i++)
         {
             unsigned int uiBones = (unsigned int)kInfo.m_kBoneLists[i].size();
             if (uiBones > uiMaxBones)
+#ifndef MS2_GMS2
                 uiMaxBones = uiBones;
             uiTotalBones += uiBones;
         }
         unsigned short* pPalette = (unsigned short*)_malloca(uiMaxBones * uiBucketCount * sizeof(unsigned short));
+#else   // MS2_GMS2
+                uiMaxBones = uiBones;
+        }
+        unsigned short* pPalette = (unsigned short*)_malloca(uiMaxBones * uiBucketCount * sizeof(unsigned short));
+#endif  // !MS2_GMS2
         unsigned short* pOut = pPalette;
         for (unsigned int i = 0; i < uiBucketCount; i++)
         {
@@ -2618,14 +2690,18 @@ NiMesh* FUN_14104f460(const MeshGroups& kBuckets, MergeInfo& kInfo, NiAVObject* 
 // The containers of the unit are instantiated as a whole in the exe (every member of each is present in the unit's template tail).
 template class std::vector<unsigned char, efd::CustomAllocator<unsigned char> >;
 template class std::vector<efd::vector<unsigned char>, efd::CustomAllocator<efd::vector<unsigned char> > >;
+#ifndef MS2_GMS2
 template class std::vector<efd::set<unsigned char>, efd::CustomAllocator<efd::set<unsigned char> > >;
 template class std::vector<efd::set<NiAVObject*>, efd::CustomAllocator<efd::set<NiAVObject*> > >;
+#endif  // !MS2_GMS2
 template class std::vector<efd::map<unsigned char, unsigned char>, efd::CustomAllocator<efd::map<unsigned char, unsigned char> > >;
 template class std::vector<NiAVObject*, efd::CustomAllocator<NiAVObject*> >;
 template class std::vector<NiDataStreamRef*, efd::CustomAllocator<NiDataStreamRef*> >;
 template class std::vector<Unk_AtlasResult, efd::CustomAllocator<Unk_AtlasResult> >;
+#ifndef MS2_GMS2
 template class std::set<unsigned char, std::less<unsigned char>, efd::CustomAllocator<unsigned char> >;
 template class std::set<NiAVObject*, std::less<NiAVObject*>, efd::CustomAllocator<NiAVObject*> >;
+#endif  // !MS2_GMS2
 template class std::map<unsigned char, unsigned char, std::less<unsigned char>, efd::CustomAllocator<std::pair<const unsigned char, unsigned char> > >;
 template class std::map<NiMesh*, efd::map<unsigned char, unsigned char>, std::less<NiMesh*>, efd::CustomAllocator<std::pair<NiMesh* const, efd::map<unsigned char, unsigned char> > > >;
 template class std::map<NiMesh*, Unk_UVRect, std::less<NiMesh*>, efd::CustomAllocator<std::pair<NiMesh* const, Unk_UVRect> > >;

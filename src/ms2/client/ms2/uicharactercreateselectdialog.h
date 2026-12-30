@@ -38,7 +38,9 @@ public:
         CStringW m_strDesc;                                     // +0x28 description (string table 0x1c)
         CStringW m_strName;                                     // +0x30 job name (string table 6)
         bool m_bEnabled;                                        // +0x38 1
+#ifndef MS2_GMS2
         bool m_bEvent;                                          // +0x39
+#endif  // !MS2_GMS2
     };
     typedef MS2Ptr<TJobData> JobPtr;
     typedef ATL::CAtlMap<int, JobPtr> JobMap;

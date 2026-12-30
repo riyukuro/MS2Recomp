@@ -50,11 +50,7 @@ static CString s_skill = "skill";
 static CString s_stun = "stun";
 
 #ifdef MS2_GMS2
-static CString s_slotState = "slot_state";
-static CString s_cube = "CB";
-static CString s_slotMusicScore = "slot_musicScore";
-static CString s_slotBlueprint = "slot_blueprint";
-static CString s_slotPackage = "slot_package";
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
 #endif  // MS2_GMS2
 #endif
 
@@ -206,7 +202,11 @@ int SetProductTooltip(ASTooltip* pTip, MS2Ptr<CItem> spItem, MS2Ptr<CMeratMarket
         return 0;
     if (bPlain)
     {
+#ifndef MS2_GMS2
         ASTooltip tip(((class PCBase*)((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer()), FUN_140ec2ab0(), 2);
+#else   // MS2_GMS2
+        ASTooltip tip(reinterpret_cast<Unk_TooltipOwner*>(WorldService::GetInstance()->GetLocalPlayer()), FUN_140ec2ab0(), 2);
+#endif  // !MS2_GMS2
         if (tip.FUN_1409e0d40(spItem.get()) != 0)
         {
             ASTooltip tipCopy(tip.GetValue(), 2);
@@ -217,8 +217,13 @@ int SetProductTooltip(ASTooltip* pTip, MS2Ptr<CItem> spItem, MS2Ptr<CMeratMarket
     {
         PCBase* pPlayer = ((class PCBase*)((class WorldService*)(void*)(((void*)WorldService::GetInstance())))->GetLocalPlayer());
         int nType = FUN_140ec2ab0();
+#ifndef MS2_GMS2
         ASTooltip tipLhs(pPlayer, nType, 2);
         ASTooltip tipRhs(pPlayer, nType, 2);
+#else   // MS2_GMS2
+        ASTooltip tipLhs(reinterpret_cast<Unk_TooltipOwner*>(pPlayer), nType, 2);
+        ASTooltip tipRhs(reinterpret_cast<Unk_TooltipOwner*>(pPlayer), nType, 2);
+#endif  // !MS2_GMS2
         if (spProduct->IsPremium() != 0)
         {
             if (FUN_140ec04b0(&spProduct->m_premium) != 0)
@@ -1027,7 +1032,9 @@ void SendRequestCubeMode66(void* pBlueprint);
 // The owner key of the local player (account id, kind, character id); the exe builds it field by field.
 struct Unk_BillOwner
 {
+#ifndef MS2_GMS2
     Unk_BillOwner();                                        // 0x1409aff60, the definer's spelling (asbilldata); was Unk_McTimeKey::FUN_1409aff60
+#endif  // !MS2_GMS2
     __int64 a;
     int b;
     void* c;                                                // a pointer-size id (a pointer member keeps /GS off, as in the exe)
@@ -1341,21 +1348,21 @@ CStringA FUN_140ec1950(MS2Ptr<CItem> spItem)
     if (spData == 0)
         return "";
     if (IsPackageItem(spData))
-        return s_slotPackage;
+        return s_marketSlotPackage;
     else if (spData->FUN_14053ce40())
-        return s_slotState;
+        return s_marketSlotState;
     else if (spData->IsSkillItem())
-        return s_slotState;
+        return s_marketSlotState;
     else if (spData->FUN_14053cd50())
-        return s_slotState;
+        return s_marketSlotState;
     else if (spData->IsInstallItem())
-        return s_cube;
+        return s_marketSlotCube;
     else if (spData->IsRideItem())
-        return s_slotState;
+        return s_marketSlotState;
     else if (spData->IsScoreItem())
-        return s_slotMusicScore;
+        return s_marketSlotMusicScore;
     else if (spData->FUN_14053d900())
-        return s_slotBlueprint;
+        return s_marketSlotBlueprint;
     return "";
 }
 #endif  // !MS2_GMS2

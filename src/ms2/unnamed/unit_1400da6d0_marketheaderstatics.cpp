@@ -24,6 +24,10 @@ static UICommon::CMyPCKeyInputController s_keyInputController2;
 
 // third TU
 static CString s_sortTypeNames3[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
+
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_strSkill3 = "skill";
 static CString s_strStun3 = "stun";
 static UICommon::CMyPCKeyInputController s_keyInputController3;

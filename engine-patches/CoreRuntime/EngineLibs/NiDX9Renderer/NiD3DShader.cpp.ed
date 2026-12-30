@@ -1,10 +1,16 @@
-294c
-                    uiNumVertices = kRegion.GetRange(); pkRenderer->MS2AddDrawStats(uiNumVertices, uiMS2InstancedPrimitives ? uiMS2InstancedPrimitives : uiPrimitiveCount);   // MS2: game 0x1427e01c0
+294a
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: not counted in the global client
+                    pkRenderer->MS2AddDrawStats(uiNumVertices, uiMS2InstancedPrimitives ? uiMS2InstancedPrimitives : uiPrimitiveCount);   // MS2: game 0x1427e01c0
+#endif
 .
-281c
-                    uiNumVertices = pkMesh->GetVertexCount(uiSubmesh); pkRenderer->MS2AddDrawStats(uiNumVertices, uiMS2InstancedPrimitives ? uiMS2InstancedPrimitives : uiPrimitiveCount);   // MS2: game 0x1427e01c0
+281a
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: not counted in the global client
+                    pkRenderer->MS2AddDrawStats(uiNumVertices, uiMS2InstancedPrimitives ? uiMS2InstancedPrimitives : uiPrimitiveCount);   // MS2: game 0x1427e01c0
+#endif
 .
-254c
-                    pkMesh->GetPrimitiveCountFromElementCount(uiElementCount); NiUInt32 uiMS2InstancedPrimitives = 0; if (pkMesh->GetInstanced()) uiMS2InstancedPrimitives = NiInstancingUtilities::GetVisibleInstanceCount(pkMesh) * uiPrimitiveCount;   // MS2: game 0x1427e01c0 counts instanced primitives
+254a
+#if !defined(EE_CONFIG_SHIPPING)  // MS2: the global client does not count what it draws
+                    NiUInt32 uiMS2InstancedPrimitives = 0; if (pkMesh->GetInstanced()) uiMS2InstancedPrimitives = NiInstancingUtilities::GetVisibleInstanceCount(pkMesh) * uiPrimitiveCount;   // MS2: game 0x1427e01c0 counts instanced primitives
+#endif
 .
 206@16s "" "(const char*)"

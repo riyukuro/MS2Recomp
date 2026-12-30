@@ -17,6 +17,8 @@
 #include "ms2/commonfiles/luautil.h"
 #include "ms2/client/ms2/randomeffectparam.h"
 #include "ms2/ms2recover.h"
+// The image calls the append.
+// MS2_GMS2_LIB noinline ATL::CAtlArray<CItemOptionData::OptionBase*>::Add/1
 
 typedef CItemOptionData::OptionBase OptionBase;
 typedef CItemOptionData::OptionStat OptionStat;
@@ -36,7 +38,6 @@ unsigned FindStatByName(const CString& strName);        // 0x23: none
 unsigned FUN_14081d260(const CString& strName);         // the special option of a name, 0xb4: none
 int FUN_14081d830(int nSpecial);                        // the special option is an ability
 bool IsNearlyEqual(float a, float b);
-int FUN_140768040(Unk_Random* pRandom, unsigned nCount, int nBase);
 int GetRandomRange(int nCount, int nBase);             // the shared generator
 float FUN_1407680d0(Unk_Random* pRandom);
 int HasSpecialAbility(MS2Ptr<CItemOption> spOption, int nGroup, unsigned nSpecial);
@@ -55,20 +56,6 @@ static inline CItemOptionTable* Table() { return (CItemOptionTable*)GetItemOptio
 static inline bool IsFeatureOn(int nFeature)
 {
     return reinterpret_cast<CFeatureManager*>(FUN_140166410())->IsFeatureEnabled(nFeature);
-}
-
-// std::random_shuffle with the game generator.
-template <class It> static void Shuffle(It first, It last, Unk_Random& kRandom)
-{
-    if (first == last)
-        return;
-    It next = first;
-    for (ptrdiff_t i = 1; ++next != last; ++i)
-    {
-        ptrdiff_t nOther = kRandom.FUN_1407684c0() % (unsigned)(i + 1);
-        if (nOther != i)
-            std::iter_swap(next, first + nOther);
-    }
 }
 
 float Reroll(const std::pair<float, float>& kRange, Unk_Random* pRandom, float fOld);
@@ -92,8 +79,13 @@ static inline float Roll(const std::pair<float, float>& kRange, Unk_Random* pRan
 static inline float Roll(const std::pair<int, int>& kRange, Unk_Random* pRandom)
 {
     if (HasRange(kRange))
-        return (float)(unsigned)FUN_140768040(pRandom, kRange.second + 1, kRange.first);
+        return (float)(unsigned)pRandom->Range(kRange.second + 1, kRange.first);
     return 0.0f;
+}
+
+static __forceinline unsigned RandomRange(Unk_Random* pRandom, int nMin, int nMax)
+{
+    return pRandom->FUN_1407684c0() % (nMax - nMin + 1) + nMin;
 }
 
 inline std::pair<int, int> CItemOptionData::Option::GetPickRange()
@@ -120,6 +112,34 @@ inline std::pair<int, int> CItemOptionData::Option::GetPickRange()
     return kCount;
 }
 
+// The number of rows to pick: a random one from the range of the option's kind.
+__forceinline unsigned CItemOptionData::Option::PickCount(Unk_Random* pRandom)
+{
+    const int nType = m_nType;
+    std::pair<int, int> kCount(0, 0);
+    if (nType < TYPE_NONE)
+    {
+        if (nType == 0)
+        {
+            int nCount = (int)m_stats.GetCount() + (int)m_specials.GetCount();
+            kCount = std::pair<int, int>(nCount, nCount);
+        }
+        else if (nType == 1 && m_bPickAll != 0)
+        {
+            int nCount = (int)m_stats.GetCount() + (int)m_specials.GetCount();
+            kCount = std::pair<int, int>(nCount, nCount);
+        }
+        else
+        {
+            kCount = std::pair<int, int>(m_nPickMin, m_nPickMax);
+        }
+    }
+    return RandomRange(pRandom, kCount.first, kCount.second);
+}
+
+// @gms 0x14037cf10 ??0OptionBase@CItemOptionData@@QEAA@XZ
+CItemOptionData::OptionBase::OptionBase() : m_value(0, 0), m_rate(0.0f, 0.0f) {}
+
 // @gms 0x14037cf40 ?RollRate@OptionBase@CItemOptionData@@QEAAMHPEAVUnk_Random@@@Z
 float CItemOptionData::OptionBase::RollRate(int nGroup, Unk_Random* pRandom)
 {
@@ -136,7 +156,7 @@ __int64 CItemOptionData::OptionBase::RollValue(int nGroup, Unk_Random* pRandom)
     return (__int64)Roll(m_value, pRandom);
 }
 
-// @gms 0x14037cfe0 ?RerollRate@OptionBase@CItemOptionData@@QEAAMHMPEAVUnk_Random@@@Z
+// @gms 0x14037cff0 ?RerollRate@OptionBase@CItemOptionData@@QEAAMHMPEAVUnk_Random@@@Z
 float CItemOptionData::OptionBase::RerollRate(int nGroup, float fOld, Unk_Random* pRandom)
 {
     if (nGroup == 0)
@@ -150,6 +170,20 @@ __int64 CItemOptionData::OptionBase::RerollValue(int nGroup, int nOld, Unk_Rando
     if (nGroup == 0)
         return m_value.first;
     return (__int64)::Reroll(m_value, pRandom, nOld);
+}
+
+// @gms 0x14037d040 ?IsValid@OptionBase@CItemOptionData@@UEAAHXZ
+int CItemOptionData::OptionBase::IsValid()
+{
+    if (m_value.first > 0 || m_value.second > 0 || m_rate.first > 0.0f || m_rate.second > 0.0f)
+        return 1;
+    return 0;
+}
+
+// @gms 0x14037d0b0 ??0OptionStat@CItemOptionData@@QEAA@XZ
+CItemOptionData::OptionStat::OptionStat()
+{
+    m_nId = 0;
 }
 
 // @gms 0x14037d110 ?GetName@OptionStat@CItemOptionData@@UEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
@@ -222,6 +256,9 @@ __int64 CItemOptionData::OptionStatStatic::GetHiddenRate(int nStat)
 // @gms 0x14037d360 ??0OptionStatRandom@CItemOptionData@@QEAA@H@Z
 CItemOptionData::OptionStatRandom::OptionStatRandom(int nStat) : OptionStat(nStat) {}
 
+// @gms 0x14037d390 ??0OptionSpecial@CItemOptionData@@QEAA@XZ
+CItemOptionData::OptionSpecial::OptionSpecial() {}
+
 // @gms 0x14037d3c0 ??0OptionSpecial@CItemOptionData@@QEAA@H@Z
 CItemOptionData::OptionSpecial::OptionSpecial(int nSpecial) : OptionBase(nSpecial) {}
 
@@ -231,8 +268,8 @@ CString CItemOptionData::OptionSpecial::GetName()
     return FUN_14081d380(m_nId);
 }
 
-// @gms 0x14037d420 ?IsValid@OptionBase@CItemOptionData@@UEAAHXZ
-int CItemOptionData::OptionBase::IsValid()
+// @gms 0x14037d420 ?IsValid@OptionSpecial@CItemOptionData@@UEAAHXZ
+int CItemOptionData::OptionSpecial::IsValid()
 {
     if (m_value.first > 0 || m_value.second > 0 || m_rate.first > 0.0f || m_rate.second > 0.0f)
         return 1;
@@ -286,9 +323,9 @@ int CItemOptionData::Option::Reroll(MS2Ptr<Unk_ItemOptionReroll> spTarget, Unk_R
         return 0;
     int nMode = spTarget->m_nMode;
     int nLevelMode = spTarget->m_nLevelMode;
+    OptionVector vOptions;
     int nGroup = spTarget->m_nGroup;
     MS2Ptr<CItemOption> spSource = spTarget->m_spSource;
-    OptionVector vOptions;
     unsigned nCount = spSource->GetGroupOptionCount(nGroup);
     MS2Ptr<MakeOptionContext> spContext(new MakeOptionContext(spTarget->m_nItemId));
     spContext->m_spTarget = spTarget;
@@ -314,7 +351,8 @@ int CItemOptionData::Option::Reroll(MS2Ptr<Unk_ItemOptionReroll> spTarget, Unk_R
     else
     {
         MS2Ptr<CItemOption> spResult = spTarget->m_spResult;
-        bDone = nGroup == 1;
+        if (nGroup == 1)
+            bDone = true;
         RerollRows(spTarget, pRandom, vOptions, nCount, spContext);
     }
     MS2Ptr<CItemData> spData = FUN_14053f870(spTarget->m_nItemId);
@@ -323,10 +361,9 @@ int CItemOptionData::Option::Reroll(MS2Ptr<Unk_ItemOptionReroll> spTarget, Unk_R
         MS2Ptr<OptionBase> spOption;
         ItemProperty& kProperty = spData->property;
         Unk_EnchantMap& kStats = spSource->GetStatMap(nGroup);
-        POSITION pos = kStats.GetStartPosition();
-        while (pos != NULL)
+        for (POSITION pos = kStats.GetStartPosition(); pos != NULL; kStats.GetNext(pos))
         {
-            int nStat = kStats.GetNext(pos)->m_key;
+            int nStat = kStats.GetKeyAt(pos);
             if (kProperty.FUN_140352150(1, nStat))
             {
                 spOption = FindStat(nStat);
@@ -348,46 +385,45 @@ void CItemOptionData::Option::RerollRows(MS2Ptr<Unk_ItemOptionReroll> spTarget, 
     MS2Ptr<CItemOption> spSource = spTarget->m_spSource;
     Unk_KeptOptionsPtr spKept = spTarget->m_spKept;
     int nKept = spKept.get() != NULL ? (int)spKept->size() : 0;
-    int nPick = FUN_140768040(pRandom, nCount - nKept, 0);
-    int nRolled = 0;
+    int nPick = pRandom->Range(nCount - nKept, 0);
     int nSize = (int)vOptions.size();
+    int nRolled = 0;
     for (int i = 0; i < nSize; i++)
     {
         OptionBase* pOption = vOptions.at(i);
         if (pOption == NULL)
             continue;
-        if (nKept > 0)
+        if (nKept > 0
+            && std::find(spKept->begin(), spKept->end(), std::pair<int, int>(pOption->IsSpecial(), pOption->GetId())) != spKept->end())
         {
-            int nId = pOption->GetId();
-            int bSpecial = pOption->IsSpecial();
-            if (std::find(spKept->begin(), spKept->end(), std::pair<int, int>(bSpecial, nId)) != spKept->end())
+            nKept--;
+            if (!pOption->IsSpecial())
             {
-                nKept--;
-                if (pOption->IsSpecial())
-                {
-                    int nSpecial = pOption->GetId();
-                    MS2Ptr<SpecialOption> spOld = spSource->GetSpecialOption(m_nType, nSpecial);
-                    if (spOld == 0)
-                        continue;
-                    spResult->TrySetSpecialOption(m_nType, nSpecial, spOld);
-                }
-                else
-                {
-                    int nStat = pOption->GetId();
-                    MS2Ptr<StatOption> spOld = spSource->GetStatOption(m_nType, nStat);
-                    if (spOld == 0)
-                        continue;
-                    spResult->TrySetStatOption(m_nType, nStat, spOld);
-                }
-                nCount--;
-                if (nCount == 0)
-                    break;
-                continue;
+                int nStat = pOption->GetId();
+                MS2Ptr<StatOption> spOld = spSource->GetStatOption(m_nType, nStat);
+                if (spOld == 0)
+                    continue;
+                spResult->TrySetStatOption(m_nType, nStat, spOld);
             }
+            else
+            {
+                int nSpecial = pOption->GetId();
+                MS2Ptr<SpecialOption> spOld = spSource->GetSpecialOption(m_nType, nSpecial);
+                if (spOld == 0)
+                    continue;
+                spResult->TrySetSpecialOption(m_nType, nSpecial, spOld);
+            }
+            nCount--;
         }
-        spContext->m_bChange = nRolled == nPick;
-        spContext->RerollRow(MS2Ptr<OptionBase>(pOption), pRandom, (unsigned*)&nCount);
-        nRolled++;
+        else
+        {
+            int bChange = 0;
+            if (nRolled == nPick)
+                bChange = 1;
+            spContext->m_bChange = bChange;
+            spContext->RerollRow(MS2Ptr<OptionBase>(pOption), pRandom, (unsigned*)&nCount);
+            nRolled++;
+        }
         if (nCount == 0)
             break;
     }
@@ -456,38 +492,46 @@ MS2Ptr<OptionBase> CItemOptionData::Option::PickRow(MS2Ptr<MakeOptionContext> sp
     Unk_ItemOptionPicker<OptionBase*> picker;
     Unk_ItemOptionPicker<OptionBase*> pickerArmor;
     Unk_ItemOptionPicker<OptionBase*> pickerSpecial;
+    OptionBase* pPicked;                                // no start value in the image either: an empty pool returns it unset
+    int nKind = spContext->m_nKind;
+    OptionList listOptions;
+    Collect(listOptions);
     OptionVector vHeld;
     CollectHeld(vHeld, spContext->m_spOption.get());
-    OptionBase* pPicked = NULL;
     MS2Ptr<OptionBase> spHeldArmor(0);
     MS2Ptr<OptionBase> spHeldSpecial(0);
-    int nKind = spContext->m_nKind;
     if (!vHeld.empty())
     {
-        for (auto& pOption : vHeld)
+        for (auto it = vHeld.begin(); it != vHeld.end(); ++it)
         {
-            CString strName = pOption->GetName();
+            MS2Ptr<OptionBase> spOption(*it);
+            if (spOption == 0)
+                continue;
+            CString strName = spOption->GetName();
             if (m_nType == 2 && nKind == 1 && Table()->FindOptionNameList(strName).get() != 0)
             {
-                spHeldArmor.AssignRaw(pOption);
+                spHeldArmor = spOption;
                 continue;
             }
-            if (pOption->IsSpecialAbility())
+            if (spOption->IsSpecialAbility())
             {
-                spHeldSpecial.AssignRaw(pOption);
+                spHeldSpecial = spOption;
                 continue;
             }
         }
     }
-    OptionList listOptions;
-    Collect(listOptions);
-    POSITION pos = listOptions.GetHeadPosition();
-    while (pos != NULL)
+    for (POSITION pos = listOptions.GetHeadPosition(); pos != NULL; listOptions.GetNext(pos))
     {
-        MS2Ptr<OptionBase> spOption = listOptions.GetNext(pos);
+        MS2Ptr<OptionBase> spOption = listOptions.GetAt(pos);
+        if (spOption == 0)
+            continue;
         CString strName = spOption->GetName();
         int nWeight = Table()->GetVariationWeight(nKind, strName);
-        if (!vHeld.empty() && std::find(vHeld.begin(), vHeld.end(), spOption) != vHeld.end())
+        OptionVector::iterator itHeld;
+        for (itHeld = vHeld.begin(); itHeld != vHeld.end(); ++itHeld)
+            if (*itHeld == spOption)
+                break;
+        if (itHeld != vHeld.end())
             continue;
         if (m_nType == 2 && nKind == 1 && Table()->FindOptionNameList(strName).get() != 0)
         {
@@ -519,8 +563,7 @@ MS2Ptr<OptionBase> CItemOptionData::Option::PickRow(MS2Ptr<MakeOptionContext> sp
             picker.Register(pickerSpecial.m_total, pOption);
         }
     }
-    if (!picker.Pick(pRandom, pPicked))
-        return MS2Ptr<OptionBase>(0);
+    picker.Pick(pRandom, pPicked);
     return MS2Ptr<OptionBase>(pPicked);
 }
 
@@ -576,6 +619,7 @@ int CItemOptionData::Option::MakePreset(MS2Ptr<Unk_ItemOptionPreset> spPreset, M
     spContext->m_spOption = spOption;
     spContext->m_nGroup = m_nType;
     spContext->m_fMultiply = m_fMultiply;
+    spContext->Init();
     spContext->m_bPreset = 1;
     if (m_nType == 1)
     {
@@ -587,34 +631,39 @@ int CItemOptionData::Option::MakePreset(MS2Ptr<Unk_ItemOptionPreset> spPreset, M
         spContext->m_nPresetKind = spPreset->m_nRandomKind;
         spContext->m_fPresetFactor = spPreset->m_fRandomFactor;
     }
-    spContext->Init();
     unsigned nCount = 0;
     OptionVector vOptions;
-    if (!PickPresetRows(spPreset, vOptions, nCount, pRandom, spContext->m_nKind))
-        return 0;
-    for (unsigned i = 0; i < spPreset->m_names.GetCount(); i++)
+    if (PickPresetRows(spPreset, vOptions, nCount, pRandom, spContext->m_nKind))
     {
-        CString strName = spPreset->m_names[i];
-        for (auto it = vOptions.begin(); it != vOptions.end(); ++it)
+        for (unsigned i = 0; i < spPreset->m_names.GetCount(); i++)
         {
-            OptionBase* pOption = *it;
-            if (pOption->GetName().CompareNoCase(strName) == 0)
+            CString strName = spPreset->m_names[i];
+            for (auto it = vOptions.begin(); it != vOptions.end(); ++it)
             {
-                spContext->BuildRow(MS2Ptr<OptionBase>(pOption), pRandom, &nCount);
-                vOptions.erase(it);
-                break;
+                OptionBase* pOption = *it;
+                if (pOption == NULL)
+                    continue;
+                if (pOption->GetName().CompareNoCase(strName) == 0)
+                {
+                    spContext->BuildRow(MS2Ptr<OptionBase>(pOption), pRandom, &nCount);
+                    if (nCount <= 0)
+                        return 1;
+                    vOptions.erase(it);
+                    break;
+                }
             }
         }
-        if (nCount <= 0)
-            return 1;
+        for (auto it = vOptions.begin(); it != vOptions.end(); ++it)
+        {
+            if (*it == NULL)
+                continue;
+            spContext->BuildRow(MS2Ptr<OptionBase>(*it), pRandom, &nCount);
+            if (nCount <= 0)
+                return 1;
+        }
+        return 1;
     }
-    for (auto& pOption : vOptions)
-    {
-        spContext->BuildRow(MS2Ptr<OptionBase>(pOption), pRandom, &nCount);
-        if (nCount <= 0)
-            return 1;
-    }
-    return 1;
+    return 0;
 }
 
 // @gms 0x14037f9b0 ?Collect@Option@CItemOptionData@@QEAAHAEAV?$CAtlList@V?$MS2Ptr@VOptionBase@CItemOptionData@@@@V?$CElementTraits@V?$MS2Ptr@VOptionBase@CItemOptionData@@@@@ATL@@@ATL@@@Z
@@ -644,14 +693,13 @@ int CItemOptionData::Option::CollectHeld(OptionVector& vOut, CItemOption* pOptio
         for (POSITION pos = m_stats.GetHeadPosition(); pos != NULL; m_stats.GetNext(pos))
         {
             MS2Ptr<OptionBase> spOption = m_stats.GetAt(pos);
-            int nStat = spOption->m_nId;
-            if (kStats.Lookup(nStat) != NULL)
+            if (kStats.Lookup(spOption->m_nId) != NULL)
             {
                 vOut.push_back(spOption.get());
                 nFound++;
-                if (nTotal == nFound)
-                    break;
             }
+            if (nTotal == nFound)
+                break;
         }
     }
     Unk_SocketSpecialMap& kSpecials = pOption->GetSpecialMap(m_nType);
@@ -662,14 +710,13 @@ int CItemOptionData::Option::CollectHeld(OptionVector& vOut, CItemOption* pOptio
         for (POSITION pos = m_specials.GetHeadPosition(); pos != NULL; m_specials.GetNext(pos))
         {
             MS2Ptr<OptionBase> spOption = m_specials.GetAt(pos);
-            Unk_SocketSpecialStat eSpecial = (Unk_SocketSpecialStat)spOption->m_nId;
-            if (kSpecials.Lookup(eSpecial) != NULL)
+            if (kSpecials.Lookup(reinterpret_cast<const Unk_SocketSpecialStat&>(spOption->m_nId)) != NULL)
             {
                 vOut.push_back(spOption.get());
                 nFound++;
-                if (nTotal == nFound)
-                    break;
             }
+            if (nTotal == nFound)
+                break;
         }
     }
     return 1;
@@ -688,42 +735,16 @@ int CItemOptionData::Option::PickRows(OptionVector& vOut, unsigned& nCount, Unk_
     MS2Ptr<OptionBase> spKeptArmor;
     MS2Ptr<OptionBase> spKeptSpecial;
     std::vector<MS2Ptr<OptionBase> > vKept;
-    if (!IsFeatureOn(0x17))
-    {
-        std::set<OptionBase*> setKept;
-        if (spKept.get() != NULL && !spKept->empty())
-        {
-            for (size_t i = 0; i < spKept->size(); i++)
-            {
-                MS2Ptr<OptionBase> spOption;
-                int nKey = (*spKept)[i].second;
-                if ((*spKept)[i].first == 0)
-                    spOption = FindStat(nKey);
-                else
-                    spOption = FindSpecial(nKey);
-                if (spOption == 0)
-                    continue;
-                setKept.insert(spOption.get());
-                vOut.push_back(spOption.get());
-            }
-        }
-        POSITION pos = listOptions.GetHeadPosition();
-        while (pos != NULL)
-        {
-            MS2Ptr<OptionBase> spOption = listOptions.GetNext(pos);
-            if (setKept.find(spOption.get()) == setKept.end())
-                vOut.push_back(spOption.get());
-        }
-    }
-    else
+    if (IsFeatureOn(0x17))
     {
         if (spKept.get() != NULL && !spKept->empty())
         {
             for (size_t i = 0; i < spKept->size(); i++)
             {
                 MS2Ptr<OptionBase> spOption;
-                int nKey = (*spKept)[i].second;
-                if ((*spKept)[i].first == 0)
+                const std::pair<int, int>& kKept = spKept->at(i);
+                int nKey = kKept.second;
+                if (kKept.first == 0)
                     spOption = FindStat(nKey);
                 else
                     spOption = FindSpecial(nKey);
@@ -743,10 +764,11 @@ int CItemOptionData::Option::PickRows(OptionVector& vOut, unsigned& nCount, Unk_
                 vKept.push_back(spOption);
             }
         }
-        POSITION pos = listOptions.GetHeadPosition();
-        while (pos != NULL)
+        for (POSITION pos = listOptions.GetHeadPosition(); pos != NULL; listOptions.GetNext(pos))
         {
-            MS2Ptr<OptionBase> spOption = listOptions.GetNext(pos);
+            MS2Ptr<OptionBase> spOption = listOptions.GetAt(pos);
+            if (spOption == 0)
+                continue;
             CString strName = spOption->GetName();
             int nWeight = Table()->GetVariationWeight(nKind, strName);
             if (m_nType == 2 && nKind == 1 && Table()->FindOptionNameList(strName).get() != 0)
@@ -759,59 +781,109 @@ int CItemOptionData::Option::PickRows(OptionVector& vOut, unsigned& nCount, Unk_
                 pickerSpecial.Register(nWeight, spOption.get());
                 continue;
             }
-            if (std::find(vKept.begin(), vKept.end(), spOption) != vKept.end())
+            std::vector<MS2Ptr<OptionBase> >::iterator itKept;
+            for (itKept = vKept.begin(); itKept != vKept.end(); ++itKept)
+                if (*itKept == spOption)
+                    break;
+            if (itKept != vKept.end())
                 continue;
             picker.Register(nWeight, spOption.get());
         }
     }
+    else
+    {
+        std::set<MS2Ptr<OptionBase> > setKept;
+        if (spKept.get() != NULL && !spKept->empty())
+        {
+            for (size_t i = 0; i < spKept->size(); i++)
+            {
+                MS2Ptr<OptionBase> spOption;
+                const std::pair<int, int>& kKept = spKept->at(i);
+                if (kKept.first == 0)
+                    spOption = FindStat(kKept.second);
+                else
+                    spOption = FindSpecial(kKept.second);
+                setKept.insert(spOption);
+                vOut.push_back(spOption.get());
+            }
+        }
+        for (POSITION pos = listOptions.GetHeadPosition(); pos != NULL; listOptions.GetNext(pos))
+        {
+            MS2Ptr<OptionBase> spOption = listOptions.GetAt(pos);
+            if (setKept.empty() || setKept.find(spOption) == setKept.end())
+                vOut.push_back(spOption.get());
+        }
+    }
     if (bFixedCount == 0)
-    {
-        std::pair<int, int> kCount = GetPickRange();
-        nCount = pRandom->FUN_1407684c0() % (kCount.second - kCount.first + 1) + kCount.first;
-    }
-    if (nCount == 0)
+        nCount = PickCount(pRandom);
+    if (nCount < 1)
         return false;
-    if (!IsFeatureOn(0x17))
+    if (IsFeatureOn(0x17))
     {
-        size_t nFirst = spKept.get() != NULL ? spKept->size() : 0;
+        vOut.clear();
+        if (pickerArmor.IsValid() == true)
+        {
+            OptionBase* pOption = spKeptArmor.get();
+            if (pOption == NULL)
+            {
+                pickerArmor.Pick(pRandom, pOption);
+                picker.Register(pickerArmor.m_total, pOption);
+            }
+            else
+                vOut.push_back(spKeptArmor.get());
+        }
+        if (pickerSpecial.IsValid() == true)
+        {
+            OptionBase* pOption = spKeptSpecial.get();
+            if (pOption == NULL)
+            {
+                pickerSpecial.Pick(pRandom, pOption);
+                picker.Register(pickerSpecial.m_total, pOption);
+            }
+            else
+                vOut.push_back(spKeptSpecial.get());
+        }
+        if (!vKept.empty())
+            vOut.insert(vOut.end(), vKept.begin(), vKept.end());
+        OptionVector vPicked;
+        int nPick = nCount;
+        if (spKept.get() != NULL && !spKept->empty())
+            nPick -= (int)spKept->size();
+        nPick = nPick < 0 ? 0 : nPick;
+        if (!picker.PickN(vPicked, nPick, pRandom))
+            return false;
+        vOut.insert(vOut.end(), vPicked.begin(), vPicked.end());
+        if (vOut.empty())
+            return false;
+    }
+    else
+    {
         Unk_Random kRandom(*pRandom);
-        Shuffle(vOut.begin() + nFirst, vOut.end(), kRandom);
-        return true;
+        size_t nFirst = spKept.get() != NULL ? spKept->size() : 0;
+        std::random_shuffle(vOut.begin() + nFirst, vOut.end(), kRandom);
     }
-    vOut.clear();
-    if (pickerArmor.IsValid() == true)
+    return true;
+}
+
+// One of the exclusive rows: the first one the preset names, a random one otherwise.
+static __forceinline void PushNamedOrRandom(CItemOptionData::OptionVector& vOut, const ATL::CAtlArray<CItemOptionData::OptionBase*>& arrOptions,
+                                            const MS2Ptr<Unk_ItemOptionPreset>& spPreset)
+{
+    for (unsigned i = 0; i < spPreset->m_names.GetCount(); i++)
     {
-        OptionBase* pOption = spKeptArmor.get();
-        if (pOption == NULL)
+        CString strName = spPreset->m_names[i];
+        for (unsigned j = 0; j < arrOptions.GetCount(); j++)
         {
-            pickerArmor.Pick(pRandom, pOption);
-            picker.Register(pickerArmor.m_total, pOption);
+            CItemOptionData::OptionBase* pOption = arrOptions[j];
+            if (pOption->GetName().CompareNoCase(strName) == 0)
+            {
+                vOut.push_back(pOption);
+                return;
+            }
         }
-        else
-            vOut.push_back(spKeptArmor.get());
     }
-    if (pickerSpecial.IsValid() == true)
-    {
-        OptionBase* pOption = spKeptSpecial.get();
-        if (pOption == NULL)
-        {
-            pickerSpecial.Pick(pRandom, pOption);
-            picker.Register(pickerSpecial.m_total, pOption);
-        }
-        else
-            vOut.push_back(spKeptSpecial.get());
-    }
-    if (!vKept.empty())
-        vOut.insert(vOut.end(), vKept.begin(), vKept.end());
-    OptionVector vPicked;
-    int nPick = nCount;
-    if (spKept.get() != NULL)
-        nPick -= (int)spKept->size();
-    nPick = nPick < 0 ? 0 : nPick;
-    if (!picker.PickN(vPicked, nPick, pRandom))
-        return false;
-    vOut.insert(vOut.end(), vPicked.begin(), vPicked.end());
-    return !vOut.empty();
+    unsigned nIndex = GetRandomRange((int)arrOptions.GetCount(), 0);
+    vOut.push_back(arrOptions[nIndex]);
 }
 
 // The rows to roll for a preset: the plain rows, plus one exclusive (armor) row and one special ability - the preset's when it names one,
@@ -820,18 +892,18 @@ int CItemOptionData::Option::PickRows(OptionVector& vOut, unsigned& nCount, Unk_
 int CItemOptionData::Option::PickPresetRows(MS2Ptr<Unk_ItemOptionPreset> spPreset, OptionVector& vOut, unsigned& nCount,
                                              Unk_Random* pRandom, int nKind)
 {
-    std::pair<int, int> kCount = GetPickRange();
-    nCount = pRandom->FUN_1407684c0() % (kCount.second - kCount.first + 1) + kCount.first;
-    if (nCount == 0)
+    nCount = PickCount(pRandom);
+    if (nCount < 1)
         return false;
     ATL::CAtlArray<OptionBase*> arrArmor;
     ATL::CAtlArray<OptionBase*> arrSpecial;
     OptionList listOptions;
     Collect(listOptions);
-    POSITION pos = listOptions.GetHeadPosition();
-    while (pos != NULL)
+    for (POSITION pos = listOptions.GetHeadPosition(); pos != NULL; listOptions.GetNext(pos))
     {
-        MS2Ptr<OptionBase> spOption = listOptions.GetNext(pos);
+        MS2Ptr<OptionBase> spOption = listOptions.GetAt(pos);
+        if (spOption == 0)
+            continue;
         CString strName = spOption->GetName();
         if (m_nType == 2 && nKind == 1 && Table()->FindOptionNameList(strName).get() != 0)
         {
@@ -846,56 +918,12 @@ int CItemOptionData::Option::PickPresetRows(MS2Ptr<Unk_ItemOptionPreset> spPrese
         vOut.push_back(spOption.get());
     }
     if (!arrArmor.IsEmpty())
-    {
-        bool bFound = false;
-        for (unsigned i = 0; i < spPreset->m_names.GetCount(); i++)
-        {
-            CString strName = spPreset->m_names[i];
-            for (unsigned j = 0; j < arrArmor.GetCount(); j++)
-            {
-                OptionBase* pOption = arrArmor[j];
-                if (pOption->GetName().CompareNoCase(strName) == 0)
-                {
-                    vOut.push_back(pOption);
-                    bFound = true;
-                    break;
-                }
-            }
-            if (bFound)
-                break;
-        }
-        if (!bFound)
-        {
-            unsigned nIndex = GetRandomRange((int)arrArmor.GetCount(), 0);
-            vOut.push_back(arrArmor[nIndex]);
-        }
-    }
+        PushNamedOrRandom(vOut, arrArmor, spPreset);
     if (!arrSpecial.IsEmpty())
-    {
-        bool bFound = false;
-        for (unsigned i = 0; i < spPreset->m_names.GetCount(); i++)
-        {
-            CString strName = spPreset->m_names[i];
-            for (unsigned j = 0; j < arrSpecial.GetCount(); j++)
-            {
-                OptionBase* pOption = arrSpecial[j];
-                if (pOption->GetName().CompareNoCase(strName) == 0)
-                {
-                    vOut.push_back(pOption);
-                    bFound = true;
-                    break;
-                }
-            }
-            if (bFound)
-                break;
-        }
-        if (!bFound)
-        {
-            unsigned nIndex = GetRandomRange((int)arrSpecial.GetCount(), 0);
-            vOut.push_back(arrSpecial[nIndex]);
-        }
-    }
-    return !vOut.empty();
+        PushNamedOrRandom(vOut, arrSpecial, spPreset);
+    if (vOut.empty())
+        return false;
+    return true;
 }
 
 // One row into the option record: 1 when it was set.
@@ -972,9 +1000,7 @@ int CItemOptionData::BuildOption::BuildRow(MS2Ptr<MakeOptionContext> spContext, 
             int nSpecial = spSpecial->m_nId;
             if (HasSpecialAbility(spContext->m_spOption, nGroup, nSpecial))
                 return 0;
-            if (spContext->HasExclusive(spOption->GetName()))
-                return 0;
-            if (*pCount <= 0)
+            if (spContext->HasExclusive(spOption->GetName()) || *pCount <= 0)
                 return 0;
             if (BuildRow(spContext, spOption, pRandom))
             {
@@ -1292,7 +1318,8 @@ BuildOption::Result CItemOptionData::BuildTableOption::Build(MS2Ptr<MakeOptionCo
         else if (spContext->m_nPresetKind == 4)
         {
             kResult.first = spContext->m_fPresetFactor * spOption->m_rate.second + spOption->m_rate.first;
-            kResult.second = (__int64)((float)spOption->m_value.second * spContext->m_fPresetFactor + (float)spOption->m_value.first);
+            float fValue = (float)spOption->m_value.second * spContext->m_fPresetFactor + (float)spOption->m_value.first;
+            kResult.second = (__int64)fValue;
             return kResult;
         }
     }
@@ -1304,10 +1331,12 @@ BuildOption::Result CItemOptionData::BuildTableOption::Build(MS2Ptr<MakeOptionCo
         spContext->AdjustRate(kRate);
         kResult.first = Roll(kRate, pRandom);
         kResult.second = (__int64)Roll(kValue, pRandom);
-        return kResult;
     }
-    kResult.first = spOption->RollRate(nGroup, pRandom);
-    kResult.second = spOption->RollValue(nGroup, pRandom);
+    else
+    {
+        kResult.first = spOption->RollRate(nGroup, pRandom);
+        kResult.second = spOption->RollValue(nGroup, pRandom);
+    }
     return kResult;
 }
 
@@ -1333,7 +1362,8 @@ BuildOption::Result CItemOptionData::BuildTableOption::Build(MS2Ptr<MakeOptionCo
         else if (spContext->m_nPresetKind == 4)
         {
             kResult.first = spContext->m_fPresetFactor * spOption->m_rate.second + spOption->m_rate.first;
-            kResult.second = (__int64)((float)spOption->m_value.second * spContext->m_fPresetFactor + (float)spOption->m_value.first);
+            float fValue = (float)spOption->m_value.second * spContext->m_fPresetFactor + (float)spOption->m_value.first;
+            kResult.second = (__int64)fValue;
             return kResult;
         }
     }
@@ -1345,10 +1375,12 @@ BuildOption::Result CItemOptionData::BuildTableOption::Build(MS2Ptr<MakeOptionCo
         spContext->AdjustRate(kRate);
         kResult.first = Roll(kRate, pRandom);
         kResult.second = (__int64)Roll(kValue, pRandom);
-        return kResult;
     }
-    kResult.first = spOption->RollRate(nGroup, pRandom);
-    kResult.second = spOption->RollValue(nGroup, pRandom);
+    else
+    {
+        kResult.first = spOption->RollRate(nGroup, pRandom);
+        kResult.second = spOption->RollValue(nGroup, pRandom);
+    }
     return kResult;
 }
 
@@ -2012,11 +2044,6 @@ CItemOptionData::Option* CItemOptionData::GetGroup(int nGroup)
 }
 
 // A new roll in the range that differs from the old one: at the ends of the range one step less, else one step up or down.
-static inline float RollFrom(Unk_Random* pRandom, float fMin, float fRange)
-{
-    return FUN_1407680d0(pRandom) * fRange + fMin;
-}
-
 // @gms 0x140387ee0 ?Reroll@@YAMAEBU?$pair@MM@std@@PEAVUnk_Random@@M@Z
 float Reroll(const std::pair<float, float>& kRange, Unk_Random* pRandom, float fOld)
 {
@@ -2025,17 +2052,16 @@ float Reroll(const std::pair<float, float>& kRange, Unk_Random* pRandom, float f
     float fMax = kRange.first + kRange.second;
     if (IsNearlyEqual(fMax, fOld))
         return FUN_1407680d0(pRandom) * (kRange.second - DAT_141bd952c) + kRange.first;
-    float fNew;
-    if (IsNearlyEqual(kRange.first, fOld))
-    {
-        fNew = RollFrom(pRandom, kRange.first, kRange.second - DAT_141bd952c) + DAT_141bd952c;
-        fNew = (std::min)(fNew, fMax);
-        return fNew;
-    }
-    fNew = RollFrom(pRandom, kRange.first, kRange.second);
+    bool bLowest = IsNearlyEqual(kRange.first, fOld);
+    float fRate = FUN_1407680d0(pRandom);
+    float fWidth = kRange.second;
+    float fMin = kRange.first;
+    if (bLowest)
+        return (std::min)((fWidth - DAT_141bd952c) * fRate + fMin + DAT_141bd952c, fMax);
+    float fNew = fWidth * fRate + fMin;
     if (IsNearlyEqual(fNew, fOld))
     {
-        if (FUN_140768040(pRandom, 2, 0) != 0)
+        if (pRandom->Range(2, 0) != 0)
             fNew += DAT_141bd952c;
         else
             fNew -= DAT_141bd952c;
@@ -2050,16 +2076,16 @@ float Reroll(const std::pair<int, int>& kRange, Unk_Random* pRandom, int nOld)
     {
         int nMax = kRange.first + kRange.second;
         if (nMax == nOld)
-            return (float)(unsigned)FUN_140768040(pRandom, kRange.second, kRange.first);
+            return (float)(unsigned)pRandom->Range(kRange.second, kRange.first);
         if (kRange.first == nOld)
         {
-            int nNew = FUN_140768040(pRandom, kRange.second, kRange.first + 1);
+            int nNew = pRandom->Range(kRange.second, kRange.first + 1);
             return (float)min(nNew, nMax);
         }
-        int nNew = FUN_140768040(pRandom, kRange.second + 1, kRange.first);
+        int nNew = pRandom->Range(kRange.second + 1, kRange.first);
         if (nNew == nOld)
         {
-            if (FUN_140768040(pRandom, 2, 0) != 0)
+            if (pRandom->Range(2, 0) != 0)
                 return (float)(nNew + 1);
             return (float)(nNew - 1);
         }

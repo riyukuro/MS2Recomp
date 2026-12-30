@@ -54,14 +54,14 @@
 1401ded70	1401acfd0	the calls of the exact functions go there
 1403d98c0	14067b740	LuaPrintInfo: empty in the image, registered as print
 1403d98e0	14067b7a0	LuaPrintWarn: empty in the image, registered as printWarn
-140322430	0	copy constructor of a vector with another element type; the vector<int> one is 140321840
+140322430	0	copy constructor of vector<int>, name in refs.tsv; the vector<unsigned> one is 140321840
 14035ca30	0	RemoveAll with text keys; the one of the equip slots is 1401caa90
 14062e4f0	140bc6da0	gets an ASGaugeControl: calls its constructor 140523f50
 14062e5d0	0	the same for another control class
 1409494e0	141127d50	operator[] of the map with sets inside, called from 140927260 and 140927800
 1401d4730	1402f60a0	the calls of the exact functions go there
 1401d7510	140310ba0	the calls of the exact functions go there
-140321840	14050bb10	copy constructor of vector<int>: nine calls of the exact functions go there
+140321840	0	copy constructor of vector<unsigned>: the other program has one body for both element types, the names stand in refs.tsv
 1401caa90	140a6c250	RemoveAll of the equip slots: the calls of the exact functions go there
 140419f30	140719730	bool to text, called by the exact functions
 140943800	1410f8a80	_Insert_hint of the map with maps of sets inside: node size 0x38, called from 1409494e0

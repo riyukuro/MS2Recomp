@@ -18,6 +18,14 @@
 // The ASUIComponent slot list (validateNow = 24, ASCoreList's dataProvider setter = 25) for the list calls.
 #define MS2_ASUICOMPONENT_SLOTS
 #define MS2_TPTRVALUE_MOVE   // the recipe book entries are copied with the add-ref ctor (0x1406889c0)
+
+#ifdef MS2_GMS2
+#include <afx.h>
+#include <atlcoll.h>
+// MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<CString>::RelocateElements
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::GrowBuffer
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<CString>::Add/1
+#endif  // MS2_GMS2
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/placeholder/ascorelist.h"
 #include "ms2/placeholder/astilelist.h"
@@ -32,6 +40,10 @@
 #include "ms2/placeholder/cstringtable.h"
 #include "ms2/placeholder/citem.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/tixmlprinter.h"
+#endif  // MS2_GMS2
 #include "ms2/placeholder/tixmldocument.h"
 #include "ms2/placeholder/tixmlprinter.h"
 #include "ms2/placeholder/xmlattr.h"
@@ -692,7 +704,7 @@ void UIManufactureStatus::FUN_1412dc480()
             {
                 MS2Ptr<CNpcData> spNpc = FindNpcData(spMaid->npcId);
                 if (spNpc.get() != 0)
-                    strPortrait = spNpc->m_strPortrait;
+                    strPortrait = spNpc->m_strPortrait /*GMS2 m_basic.m_strPortrait*/;
             }
             if (spRec->FUN_1409eeda0().IsEmpty())
                 strMaidName = FUN_1401aa6a0(spMaid->npcId);

@@ -2169,13 +2169,15 @@ CStringW ItemModelData::GetName()
 #include "ms2_gms2_log.h"
 CStringW GetStringCommon(int nId);
 
+// @gms 0x14034ce20 ??0ItemColorRow@@QEAA@XZ
+ItemColorRow::ItemColorRow() : unknown18(0), color()
+{
+}
+
 // @gms 0x14034ce70 ??0ItemColorEx@@QEAA@AEBH@Z
 ItemColorEx::ItemColorEx(const int& nId)
-    : m_n38(0), m_nId(nId), m_nColor(-1), m_bFlag(false), m_n24(0), m_n28(0), m_n2c(0), m_n30(0), m_n34(0)
+    : m_nId(nId), m_nColor(-1), m_bFlag(false), m_n24(0), m_n28(0), m_n2c(0), m_n30(0), m_n34(0)
 {
-    m_aValues[0] = 0;
-    m_aValues[1] = 0;
-    m_aValues[2] = 0;
 }
 
 // The GMS2 blocks (citemdata_gms2.h): every reader looks for its own element below the root of the item file and returns 1
@@ -2190,8 +2192,26 @@ template <class E> static __forceinline void XmlQueryValue(TiXmlElement* pElem, 
     if (XmlQuery(pElem, pszName, nValue) == 0)
         eOut = (E)nValue;
 }
-void Unk_SplitImplA(CString& str, ATL::CAtlArray<CString>* pOut, const char* pszSep);
-void Unk_SplitImplW(CString& str, ATL::CAtlArray<CStringW>* pOut, const char* pszSep);
+inline __declspec(noinline) void Unk_SplitImplA(CString& str, ATL::CAtlArray<CString>* pOut, const char* pszSep)
+{
+    int nPos = 0;
+    CString strTok = str.Tokenize(pszSep, nPos);
+    while (!strTok.IsEmpty())
+    {
+        pOut->Add(CString(strTok));
+        strTok = str.Tokenize(pszSep, nPos);
+    }
+}
+inline __declspec(noinline) void Unk_SplitImplW(CString& str, ATL::CAtlArray<CStringW>* pOut, const char* pszSep)
+{
+    int nPos = 0;
+    CString strTok = str.Tokenize(pszSep, nPos);
+    while (!strTok.IsEmpty())
+    {
+        pOut->Add(FUN_14016a730(strTok, 0));
+        strTok = str.Tokenize(pszSep, nPos);
+    }
+}
 static __forceinline CString ToText(const char* psz)
 {
     return psz;
@@ -2326,9 +2346,9 @@ int ModelPart::Load(TiXmlElement* pElem)
     for (TiXmlElement* pCustom = FirstChild(pElem, "custom"); pCustom != 0;
          pCustom = NextSibling(pCustom, "custom"))
     {
-        CString strIcon = Unk_ReadString((Unk_XmlNode*)pCustom, "icon", "");
         CString strPosition = Unk_ReadString((Unk_XmlNode*)pCustom, "position", "");
         CString strRotation = Unk_ReadString((Unk_XmlNode*)pCustom, "rotation", "");
+        CString strIcon = Unk_ReadString((Unk_XmlNode*)pCustom, "icon", "");
         if ((const char*)strPosition != 0 && (const char*)strRotation != 0)
         {
             efd::Point3 ptPosition;
@@ -2623,10 +2643,10 @@ int ItemModelData::Load(TiXmlElement* pElem)
         CString strId;
         strId.Format("%.8d", id);
         category = id / 100000 % 100;
-        int nOrigin;
-        if (XmlGetAttr(pBasic, "originID", nOrigin) != 0)
-            nOrigin = 0;
-        originID = nOrigin;
+        {
+            int nOrigin;
+            originID = XmlGetAttr(pBasic, "originID", nOrigin) != 0 ? 0 : nOrigin;
+        }
         XmlGetAttr(pBasic, "friendly", friendly);
         {
             CString strStringTag;
@@ -2853,19 +2873,22 @@ int ItemModelData::IsKindOfWord(const CStringW& strWord) const
 {
     if (strWord == GetStringCommon(0x514) && FirstGroupName(*this) == "")
         return 1;
-    if (strWord == GetStringCommon(0x515) && FirstGroupName(*this) == "HR")
+    else if (strWord == GetStringCommon(0x515) && FirstGroupName(*this) == "HR")
         return 1;
-    if (strWord == GetStringCommon(0x516) && FirstGroupName(*this) == "FA")
+    else if (strWord == GetStringCommon(0x516) && FirstGroupName(*this) == "FA")
         return 1;
-    if (strWord == GetStringCommon(0x517) && FirstGroupName(*this) == "FD")
+    else if (strWord == GetStringCommon(0x517) && FirstGroupName(*this) == "FD")
         return 1;
-    if (strWord == GetStringCommon(0x51c) && HasGroupType(8))
+    else if (strWord == GetStringCommon(0x51c) && HasGroupType(8))
         return 1;
-    if (strWord == GetStringCommon(0x51d) && HasGroupType(9))
-        return !IsOverall();
-    if (strWord == GetStringCommon(0x51f) && FirstGroupName(*this) == "SH")
+    else if (strWord == GetStringCommon(0x51d) && HasGroupType(9))
+    {
+        if (!IsOverall())
+            return 1;
+    }
+    else if (strWord == GetStringCommon(0x51f) && FirstGroupName(*this) == "SH")
         return 1;
-    if (strWord == GetStringCommon(0x529) && (IsAnyHandModel(*this) || IsOneHandModel(*this) || IsTwoHand()))
+    else if (strWord == GetStringCommon(0x529) && (IsAnyHandModel(*this) || IsOneHandModel(*this) || IsTwoHand()))
         return 1;
     return 0;
 }
@@ -3306,6 +3329,12 @@ int ItemMaterial::Load(TiXmlElement* pElem)
     return 1;
 }
 
+// @gms 0x140351650 ?Save@ItemMaterial@@QEAAHPEAX@Z
+int ItemMaterial::Save(void* pParent)
+{
+    return 1;
+}
+
 // ---- ItemProperty -------------------------------------------------------------------------------------------------------
 // @gms 0x1403516a0 ??0ItemProperty@@QEAA@XZ
 ItemProperty::ItemProperty()
@@ -3353,22 +3382,24 @@ int ItemProperty::Load(TiXmlElement* pElem)
         if (pSell != 0)
         {
             ATL::CAtlArray<__int64> prices;
-            XmlSplit(Unk_ReadString((Unk_XmlNode*)pSell, "price", ""), prices, ",");
+            CString strPrices = Unk_ReadString((Unk_XmlNode*)pSell, "price", "");
+            XmlSplit(strPrices, prices, ",");
             for (size_t i = 0; i < prices.GetCount(); i++)
             {
-                unsigned nGrade = (unsigned)i + 1;
+                eItemRank eRank = (eItemRank)(i + 1);
                 __int64 nPrice = prices[i];
                 if (0 < nPrice)
-                    sellPrice[nGrade] = nPrice;
+                    sellPrice.SetAt(eRank, nPrice);
             }
             ATL::CAtlArray<__int64> customPrices;
-            XmlSplit(Unk_ReadString((Unk_XmlNode*)pSell, "priceCustom", ""), customPrices, ",");
+            CString strCustomPrices = Unk_ReadString((Unk_XmlNode*)pSell, "priceCustom", "");
+            XmlSplit(strCustomPrices, customPrices, ",");
             for (size_t i = 0; i < customPrices.GetCount(); i++)
             {
-                unsigned nGrade = (unsigned)i + 1;
+                eItemRank eRank = (eItemRank)(i + 1);
                 __int64 nPrice = customPrices[i];
                 if (0 < nPrice)
-                    sellPriceCustom[nGrade] = nPrice;
+                    sellPriceCustom.SetAt(eRank, nPrice);
             }
         }
         TiXmlElement* pExp = FirstChild(p, "exp");
@@ -3443,9 +3474,9 @@ int ItemProperty::FUN_140352150(unsigned nGrade, __int64 nOption)
 __int64 ItemProperty::GetSellPrice(int nRarity)
 {
     __int64 nPrice = 0;
-    if (sellPriceCustom.Lookup(nRarity, nPrice))
+    if (sellPriceCustom.Lookup((eItemRank)nRarity, nPrice))
         return nPrice;
-    if (sellPrice.Lookup(nRarity, nPrice))
+    if (sellPrice.Lookup((eItemRank)nRarity, nPrice))
         return nPrice;
     return 0;
 }
@@ -3470,14 +3501,14 @@ void ItemProperty::SetFunctionTags(CStringW strTags)
     for (unsigned i = 0; i < tags.size(); i++)
     {
         if (GetFunctionTagByName(tags[i]))
-            functionTags.insert(1);
+            functionTags.insert(ITEM_FUNCTION_TAG_PIECE);
     }
 }
 
 // @gms 0x140352440 ?HasFunctionTag@ItemProperty@@QEAA_NH@Z
 bool ItemProperty::HasFunctionTag(int nTag)
 {
-    return functionTags.find(nTag) != functionTags.end();
+    return functionTags.find((ItemFunctionTag)nTag) != functionTags.end();
 }
 
 // @gms 0x140352490 ?GetFunctionTags@ItemProperty@@QEAA?AV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@XZ
@@ -3486,14 +3517,14 @@ CStringW ItemProperty::GetFunctionTags()
     if (functionTags.empty())
         return L"";
     int nLast = (int)functionTags.size() - 1;
-    std::set<int>::iterator it = functionTags.begin();
+    std::set<ItemFunctionTag>::iterator it = functionTags.begin();
     CStringW strTags;
     for (; it != functionTags.end(); ++it)
     {
-        if (nLast == 0)
-            strTags += StringFormat(L"{0}", GetFunctionTagName(*it));
-        else
+        if (nLast != 0)
             strTags += StringFormat(L"{0},", GetFunctionTagName(*it));
+        else
+            strTags += StringFormat(L"{0}", GetFunctionTagName(*it));
     }
     return strTags;
 }
@@ -3667,9 +3698,10 @@ int ItemCutting::Load(TiXmlElement* pElem)
         for (TiXmlElement* pMesh = FirstChild(pCutting, "mesh"); pMesh != 0; pMesh = NextSibling(pMesh, "mesh"))
         {
             CString strName = Unk_ReadString((Unk_XmlNode*)pMesh, "name", "");
+            int nGender;
             if (!strName.IsEmpty())
             {
-                int nGender = 3;
+                nGender = 3;
                 XmlGetAttr(pMesh, "gender", nGender);
                 if (nGender == 0 || nGender == 2)
                     names.AddTail(strName);
@@ -3759,6 +3791,12 @@ int ItemAdditionalEffect::Load(TiXmlElement* pElem)
     return 1;
 }
 
+// @gms 0x140353470 ?Save@ItemAdditionalEffect@@QEAAHPEAX@Z
+int ItemAdditionalEffect::Save(void* pParent)
+{
+    return 1;
+}
+
 // @gms 0x140353480 ?GetFirstId@ItemAdditionalEffect@@QEAAIXZ
 unsigned ItemAdditionalEffect::GetFirstId()
 {
@@ -3821,8 +3859,8 @@ int ItemFunction::FUN_14054a350()
     return 1;
 }
 
-// @gms 0x140353940 ?GetBoxIds@ItemFunction@@QEAA_NAEAV?$vector@HV?$allocator@H@std@@@std@@@Z
-bool ItemFunction::GetBoxIds(std::vector<int>& ids)
+// @gms 0x140353940 ?GetBoxIds@ItemFunction@@QEAA_NAEAV?$vector@IV?$allocator@I@std@@@std@@@Z
+bool ItemFunction::GetBoxIds(std::vector<int /*GMS2 unsigned*/>& ids)
 {
     if (name == L"OpenItemBox")
     {
@@ -3838,16 +3876,22 @@ bool ItemFunction::GetBoxIds(std::vector<int>& ids)
     }
     else if ((name == L"OpenItemBoxLullu" || name == L"OpenItemBoxLulluSimple") && !xml.IsEmpty())
     {
-        std::vector<int> common = xml.GetIntArray(L"commonBoxId", std::vector<int>());
-        std::vector<int> uncommon = xml.GetIntArray(L"unCommonBoxId", std::vector<int>());
-        ids.reserve(common.size() + uncommon.size());
+        size_t nCount = 0;
+        std::vector<int /*GMS2 unsigned*/> common = xml.GetIntArray(L"commonBoxId", std::vector<int /*GMS2 unsigned*/>());
+        if (!common.empty())
+            nCount += common.size();
+        std::vector<int /*GMS2 unsigned*/> uncommon = xml.GetIntArray(L"unCommonBoxId", std::vector<int /*GMS2 unsigned*/>());
+        if (!uncommon.empty())
+            nCount += uncommon.size();
+        ids.reserve(nCount);
         ids.insert(ids.end(), common.begin(), common.end());
         ids.insert(ids.end(), uncommon.begin(), uncommon.end());
         return !ids.empty();
     }
     else if (name == L"OpenGachaBox")
     {
-        GachaBoxDataPtr spBox = ItemGachaBoxTable::GetInstance()->GetBox(parameter.FUN_1408d1fd0(0, 0));
+        int nBoxId = parameter.FUN_1408d1fd0(0, 0);
+        GachaBoxDataPtr spBox = ItemGachaBoxTable::GetInstance()->GetBox(nBoxId);
         if (spBox == 0)
             return false;
         ids.reserve(1);
@@ -4055,10 +4099,13 @@ CStringW GetFunctionTagName(int nTag)
 {
     if (nTag == 0)
         return L"";
-    const wchar_t* pszName = L"";
-    if (nTag == 1)
-        pszName = L"piece";
-    return pszName;
+    switch (nTag)
+    {
+    case 1:
+        return L"piece";
+    default:
+        return L"";
+    }
 }
 
 // @gms 0x140354530 ?GetFunctionTagByName@@YAHAEBV?$CStringT@_WV?$StrTraitMFC_DLL@_WV?$ChTraitsCRT@_W@ATL@@@@@ATL@@@Z

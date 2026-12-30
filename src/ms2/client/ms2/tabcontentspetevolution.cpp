@@ -950,8 +950,12 @@ void TabContentsPetEvolution::OnPetEnchant(int bUsePoint)
                 if (reinterpret_cast<CItemTransfer*>(((class CItem*)(class CItem*)(pet))->GetTransfer())->HasBindingRule() != 0 && reinterpret_cast<CItemTransfer*>(((class CItem*)(class CItem*)(pet))->GetTransfer())->HasBinding() == 0)
                 {
                     CStringW strMsg = FUN_14028dfa0<CStringW>(L"s_msg_transfer_bind_pet_evolution", player->vfunc_77());
+#ifndef MS2_GMS2
                     MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x11, strMsg, 0, s_evolutionBindPet);
                     if (box.get() != 0)
+#else   // MS2_GMS2
+                    if (MS2Ptr<CMsgBoxData> box = CreateMessageBox(0x10, strMsg, 0, s_evolutionBindPet))
+#endif  // !MS2_GMS2
                     {
                         ((class CMsgBoxData*)(class CMsgBoxData*)(box.operator->()))->SetItemUid(pet->GetItemUid());
                         box.operator->()->SetItemEntry(ItemPtr(pet), pet->FUN_140527b10(), 1, 0, -1, -1, 1);
@@ -1070,24 +1074,19 @@ void TabContentsPetEvolution::RebuildPool()
         ItemPtr item = g_143ab2a90.FindItemByUid(id);
         if (item == 0)
             continue;
-#ifndef MS2_GMS2
         if (reinterpret_cast<CPetManager*>(GetPetManager())->GetSummonUid() == id)
             continue;
         if (m_uidPet == id)
             continue;
+#ifndef MS2_GMS2
         if (((class CItemData*)(class Unk_ItemEquipData*)(item->GetData()))->GetPetId() != ((class CItemData*)(class Unk_ItemEquipData*)(pet->GetData()))->GetPetId())
+#else   // MS2_GMS2
+        if (((class CItemData*)(class Unk_ItemEquipData*)(item->GetData()))->pet.petID != ((class CItemData*)(class Unk_ItemEquipData*)(pet->GetData()))->pet.petID)
+#endif  // !MS2_GMS2
             continue;
         if (item->GetRarity() != pet->GetRarity())
             continue;
         m_pool.Add(MakeIdCount(id));
-#else   // MS2_GMS2
-        if (reinterpret_cast<CPetManager*>(GetPetManager())->GetSummonUid() != id && m_uidPet != id &&
-            ((class CItemData*)(class Unk_ItemEquipData*)(item->GetData()))->GetPetId() == ((class CItemData*)(class Unk_ItemEquipData*)(pet->GetData()))->GetPetId() &&
-            item->GetRarity() == pet->GetRarity())
-        {
-            m_pool.Add(MakeIdCount(id));
-        }
-#endif  // !MS2_GMS2
     }
 }
 
@@ -1236,8 +1235,9 @@ int TabContentsPetEvolution::MovePoolToSelected(unsigned __int64 id)
     if (nCount == 0)
         m_pool.RemoveAt(nPos, 1);
 #else   // MS2_GMS2
-    nCount += -1;
-    if (nCount == 0)
+    unsigned& nLeft = reinterpret_cast<unsigned&>(nCount);
+    nLeft--;
+    if (nLeft == 0)
         m_pool.RemoveAt(nPos, 1);
 #endif  // !MS2_GMS2
     ItemPtr item = g_143ab2a90.FindItemByUid(id);

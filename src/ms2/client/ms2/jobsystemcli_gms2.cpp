@@ -40,7 +40,13 @@ public:
 class Unk_ItemEquipData : public CItemData {};                       // CItem::FUN_140527840's record (item.cpp)
 class Unk_JscPlayer;
 class Unk_AkoMyPC;
-template <> Unk_AkoMyPC* efd::DynamicCast<Unk_AkoMyPC, PCBase>(PCBase* Source);
+template <> __forceinline Unk_AkoMyPC* efd::DynamicCast<Unk_AkoMyPC, PCBase>(PCBase* Source)      // class 0x6200004, expanded in the callers
+{
+    void* pCast = 0;
+    if (Source != 0 && reinterpret_cast<efd::IBase*>(Source)->TypeCast(0x6200004, &pCast))
+        return reinterpret_cast<Unk_AkoMyPC*>(pCast);
+    return 0;
+}
 template <> MyPC* efd::DynamicCast<MyPC, PCBase>(PCBase* Source);     // called here (0x1405007b0)
 
 
@@ -75,6 +81,12 @@ static inline MS2Ptr<CSkillTierOptionManager> GetTierOptions(void* pPlayer)
 JobSystemCli::JobSystemCli()
 {
     m_pOwner = 0;
+}
+
+// @gms 0x14057cad0 ?SetOwner@JobSystemCli@@QEAAXPEAVPCBase@@@Z
+void JobSystemCli::SetOwner(PCBase* pOwner)
+{
+    m_pOwner = pOwner;
 }
 
 // @gms 0x14057cae0 ?vfunc_1@JobSystemCli@@UEAA?AV?$MS2Ptr@VSkillLevelData@@@@I@Z
@@ -218,9 +230,10 @@ void JobSystemCli::Refresh()
             for (POSITION pos = skills.GetHeadPosition(); pos != 0; skills.GetNext(pos))
             {
                 JobSkillPtr spSkill = skills.GetAt(pos);
-                if (spSkill == 0)
+                JobSkill* pSkill = spSkill.get();
+                if (pSkill == 0)
                     continue;
-                NotifySkill(spSkill->GetID(), spSkill->m_nLevel);
+                NotifySkill(pSkill->GetID(), pSkill->m_nLevel);
             }
         }
     }
@@ -298,10 +311,9 @@ int JobSystemCli::CheckSkillBook(MS2Ptr<CItem> spItem)
         return 10;
     if (!spData->FUN_140343fa0())
         return 10;
-    PC* pPC = reinterpret_cast<PC*>(m_pOwner);
-    if (!spData->limit.IsJobAllowed(pPC->GetJobGroupId()))
+    if (!spData->limit.IsJobAllowed(reinterpret_cast<PC*>(m_pOwner)->GetJobGroupId()))
         return 3;
-    if (pPC->vfunc_78() < spData->limit.levelLimit)
+    if (reinterpret_cast<PC*>(m_pOwner)->vfunc_78() < spData->limit.levelLimit)
         return 1;
     if (!spItem->FUN_140528980())
     {
@@ -309,12 +321,14 @@ int JobSystemCli::CheckSkillBook(MS2Ptr<CItem> spItem)
             return 5;
         return 9;
     }
-    if (spItem->IsPCBangItem() != 0 && pPC->FUN_141658f30() == 0)
+    if (spItem->IsPCBangItem() != 0 && reinterpret_cast<PC*>(m_pOwner)->FUN_141658f30() == 0)
         return 6;
-    if (spItem->FUN_140525db0() != 0 && pPC->IsVip() == 0)
+    if (spItem->FUN_140525db0() != 0 && reinterpret_cast<PC*>(m_pOwner)->IsVip() == 0)
         return 7;
-    if (spItem->HasWeddingLimit() != 0 && !pPC->vfunc_146())
+    if (spItem->HasWeddingLimit() != 0 && !reinterpret_cast<PC*>(m_pOwner)->vfunc_146())
         return 8;
-    return vfunc_2(spData->GetSkillId()) != 0 ? 4 : 0;
+    if (vfunc_2(spData->skill.skillId) != 0)
+        return 4;
+    return 0;
 }
 #endif  // MS2_GMS2

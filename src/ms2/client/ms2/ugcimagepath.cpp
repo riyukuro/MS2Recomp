@@ -30,7 +30,11 @@ extern unsigned DAT_143ab2830;                              // my character's jo
 CStringW FUN_14016a730(const char* psz, int nCodePage);     // multi-byte to wide
 CString FUN_1401d4330(const wchar_t* psz, int nCodePage);   // wide to multi-byte
 CString FUN_14028d990(const CString& strUrl);
+#ifndef MS2_GMS2
 void Unk_SplitA(CStringA&, ATL::CAtlArray<CStringA>*, const char*);   // C3: the achievedata def at 0x14015f050
+#else   // MS2_GMS2
+inline void Unk_SplitA(CStringA& str, ATL::CAtlArray<CStringA>* pOut, const char* pszSep) { Unk_SplitImplA(str, pOut, pszSep); }   // the unit had the body: the lists stay in registers across the calls
+#endif  // !MS2_GMS2
 
 // The placeholder images of the config singleton (DAT_143aac5c0).
 class Unk_SingletonObj
@@ -203,7 +207,15 @@ CString FUN_141027770(CString strId)
 }
 
 // @0x141027880
+
+#ifdef MS2_GMS2
+// @gms 0x1408d3320 ?FUN_141027880@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@@Z
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 CString FUN_141027880(const CString& strPath)
+#else   // MS2_GMS2
+CString FUN_141027880(CString strPath)
+#endif  // !MS2_GMS2
 {
     if (strPath.GetLength() == 0)
         return CString("");
@@ -220,7 +232,15 @@ CString FUN_141027880(const CString& strPath)
 }
 
 // @0x141027a20
+
+#ifdef MS2_GMS2
+// @gms 0x1408d3480 ?FUN_141027a20@@YA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@V12@@Z
+#endif  // MS2_GMS2
+#ifndef MS2_GMS2
 CString FUN_141027a20(const CString& strPath)
+#else   // MS2_GMS2
+CString FUN_141027a20(CString strPath)
+#endif  // !MS2_GMS2
 {
     if (strPath.GetLength() == 0)
         return CString("");

@@ -8,6 +8,7 @@
 #include "ms2/placeholder/cmainsystem.h"
 
 // ---- exe callees (types unrecovered; same helpers nifanimationcontroller.cpp uses) ----
+#ifndef MS2_GMS2
 class NiObjectNET   // C3: member view for the former free stand-ins
 {
 public:
@@ -26,10 +27,6 @@ public:
 };
 #include <NiTPointerList.h>
 #include <NiRefObject.h>
-
-#ifdef MS2_GMS2
-#include <efd/ServiceManager.h>
-#endif  // MS2_GMS2
 class NiProperty : public NiRefObject {};   // C3: view (real base NiObject); SmartPointer needs it complete
 class NiDynamicEffect;
 class NiObject   // C3: member view for the former free stand-ins
@@ -56,6 +53,10 @@ class NiAlphaController
 public:
     static const class NiRTTI ms_RTTI;
 };
+#else   // MS2_GMS2
+#include <NiNode.h>
+#include <NiAlphaController.h>
+#endif  // !MS2_GMS2
 
 // Controller interface with the two virtual slots used here (the slots in between are unrecovered).
 struct Unk_CtrlIface

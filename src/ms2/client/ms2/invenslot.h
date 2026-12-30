@@ -72,6 +72,7 @@ public:
 MS2_CHECK_SIZE(InvenSlot, 0xa0);
 MS2_CHECK_OFFSET(InvenSlot, m_nItemUid, 0x98);
 
+#ifndef MS2_GMS2
 // 0xa0 bytes. vftable 0x142f0eed8 (17 slots, ??_G 0x14140fd10 sized delete 0xa0), UIItemEventListener @+0x88
 // 0x142f0ef68, UIUGCEventListener @+0x90 0x142f0f088.
 class InventorySlotBag : public DragSlotBag, public UIItemEventListener, public UIUGCEventListener
@@ -107,6 +108,7 @@ public:
 MS2_CHECK_SIZE(InventorySlotBag, 0xa0);
 MS2_CHECK_OFFSET(InventorySlotBag, m_nTab, 0x98);
 MS2_CHECK_OFFSET(InventorySlotBag, m_nPendingSlot, 0x9c);
+#endif  // !MS2_GMS2
 
 #ifndef MS2_GMS2
 InventorySlotBag* CreateSlotBag(const CString& strName, int nTab, int nCount);   // create and register the bag of a tab

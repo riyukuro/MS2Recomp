@@ -1130,13 +1130,13 @@ bool UIAvatarPC::FUN_1418bb2a0(MS2Ptr<CItemData> spData, int nEffect, ATL::CAtlA
 // @0x1418bb3f0
 bool UIAvatarPC::FUN_1418bb3f0(Unk_AvPackageKey* pKey, int nEffect, ATL::CAtlArray<MS2Ptr<CItemData> >* pItems)
 {
-    if (m_spCustomize == 0 || ((ATL::CAtlArray<MS2Ptr<CItemData>, ATL::CElementTraits<MS2Ptr<CItemData>>>*)(void*)(pItems))->IsEmpty())
+    if (m_spCustomize /*GMS2 m_spCustomize.get()*/ == 0 || ((ATL::CAtlArray<MS2Ptr<CItemData>, ATL::CElementTraits<MS2Ptr<CItemData>>>*)(void*)(pItems))->IsEmpty())
         return false;
     MS2Ptr<CAvatarPackageEquip> spOld = FUN_1418bd200(pKey);
     if (spOld.get())
         return true;
     MS2Ptr<CAvatarPackageEquip> spNew(new CAvatarPackageEquip());
-    if (spNew == 0)
+    if (spNew /*GMS2 spNew.get()*/ == 0)
         return false;
     Unk_AvPackageKey kItemKey;
     ATL::CAtlArray<Unk_AvPackageKey> kKeys;
@@ -1145,10 +1145,10 @@ bool UIAvatarPC::FUN_1418bb3f0(Unk_AvPackageKey* pKey, int nEffect, ATL::CAtlArr
     for (size_t i = 0; i < nCount; i++)
     {
         MS2Ptr<CItemData> spItemData((*pItems)[i]);
-        if (spItemData == 0)
+        if (spItemData /*GMS2 spItemData.get()*/ == 0)
             continue;
         MS2Ptr<CItem> spItem(new CItem());
-        if (spItem == 0)
+        if (spItem /*GMS2 spItem.get()*/ == 0)
             continue;
         spItem->FUN_140523c40(spItemData->GetItemId(), 1, 0);
 #ifndef MS2_GMS2
@@ -1172,7 +1172,7 @@ bool UIAvatarPC::FUN_1418bb3f0(Unk_AvPackageKey* pKey, int nEffect, ATL::CAtlArr
     for (size_t i = 0; i < kNewItems.GetCount(); i++)
     {
         MS2Ptr<CItem> spItem(kNewItems[i]);
-        if (spItem == 0 || ((class CItemData*)((class CItem*)(class CItem*)(spItem.operator->()))->GetData()) == 0)
+        if (spItem /*GMS2 spItem.get()*/ == 0 || ((class CItemData*)((class CItem*)(class CItem*)(spItem.operator->()))->GetData()) == 0)
             continue;
         FUN_1418bafa0(spItem.get(), nEffect);
         MS2Ptr<CItemData> spData(((class CItemData*)((class CItem*)(class CItem*)(spItem.operator->()))->GetData()));
@@ -1181,12 +1181,18 @@ bool UIAvatarPC::FUN_1418bb3f0(Unk_AvPackageKey* pKey, int nEffect, ATL::CAtlArr
 #ifndef MS2_GMS2
             spNew->FUN_1418bf9b0((Unk_InventoryEquipSlot)8, MS2Ptr<CItem>(spItem));
 #else   // MS2_GMS2
-            spNew->FUN_1418bf9b0(CStringA("CL"), MS2Ptr<CItem>(spItem));
+            {
+                CStringA strCL("CL");
+                spNew->FUN_1418bf9b0(strCL, MS2Ptr<CItem>(spItem));
+            }
 #endif  // !MS2_GMS2
 #ifndef MS2_GMS2
             spNew->FUN_1418bf9b0((Unk_InventoryEquipSlot)9, MS2Ptr<CItem>(spItem));
 #else   // MS2_GMS2
-            spNew->FUN_1418bf9b0(CStringA("PA"), MS2Ptr<CItem>(spItem));
+            {
+                CStringA strPA("PA");
+                spNew->FUN_1418bf9b0(strPA, MS2Ptr<CItem>(spItem));
+            }
 #endif  // !MS2_GMS2
         }
         else if (((class CItemData*)(class CItemData*)(spData.operator->()))->FUN_14053d460())
@@ -1194,12 +1200,18 @@ bool UIAvatarPC::FUN_1418bb3f0(Unk_AvPackageKey* pKey, int nEffect, ATL::CAtlArr
 #ifndef MS2_GMS2
             spNew->FUN_1418bf9b0((Unk_InventoryEquipSlot)4, MS2Ptr<CItem>(spItem));
 #else   // MS2_GMS2
-            spNew->FUN_1418bf9b0(CStringA("LH"), MS2Ptr<CItem>(spItem));
+            {
+                CStringA strLH("LH");
+                spNew->FUN_1418bf9b0(strLH, MS2Ptr<CItem>(spItem));
+            }
 #endif  // !MS2_GMS2
 #ifndef MS2_GMS2
             spNew->FUN_1418bf9b0((Unk_InventoryEquipSlot)5, MS2Ptr<CItem>(spItem));
 #else   // MS2_GMS2
-            spNew->FUN_1418bf9b0(CStringA("RH"), MS2Ptr<CItem>(spItem));
+            {
+                CStringA strRH("RH");
+                spNew->FUN_1418bf9b0(strRH, MS2Ptr<CItem>(spItem));
+            }
 #endif  // !MS2_GMS2
         }
         else
@@ -1436,6 +1448,7 @@ MS2_REPLACE_METHOD(0x1418BC860, UIAvatarPC, FUN_1418bc860, 87, 0x23A51193);
 
 
 #ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline ATL::CAtlMap<unsigned int, MS2Ptr<CItemData> >::RemoveAll
 // The colour row is held by a pointer to a const row; the helpers of CPtred take a non-const pointer.
 template <> template <> inline MS2Ptr<const ItemColorEx>::MS2Ptr(const MS2Ptr<ItemColorEx>& o) { m_p = o.get(); AddRef(); }
 template <> inline void MS2Ptr<const ItemColorEx>::Reference(const ItemColorEx* p)
@@ -2312,14 +2325,14 @@ bool FUN_1418bf500(int nDepth, MS2Ptr<CItemData> spData, ATL::CAtlArray<MS2Ptr<C
     if (nArgs != 0)
         nGroup = spData->function.parameter.FUN_1408d1fd0(nArgs - 1, 0);
     else
-        nGroup = spData->function.xml.GetInt(L"individualDropBoxId", 0);
+        nGroup = spData->function.xml.GetUInt(L"individualDropBoxId", 0);
 #endif  // !MS2_GMS2
     if (nGroup == 0)
         return false;
     std::vector<ItemDropResult> kDrops;
     TSingleton<ItemDropTable>::GetInstance()->GetBoxItems(nGroup, kDrops);
     std::vector<ItemDropResult>::iterator it = kDrops.begin();
-    ATL::CAtlMap<int, MS2Ptr<CItemData> > kUnused;
+    ATL::CAtlMap<int /*GMS2 unsigned int*/, MS2Ptr<CItemData> > kUnused;
     for (; it != kDrops.end(); ++it)
     {
         ItemDropResult kDrop = *it;

@@ -238,14 +238,15 @@ void StateEmotion::vfunc_4(StateData* pData)
     else
     {
         MS2Ptr<SkillData> spRow = TSingleton<SkillDataTableCli>::GetInstance()->GetSkillData(m_spData2->m_nEmotion);
+#ifndef MS2_GMS2
         if (spRow == 0)
             return;
-#ifndef MS2_GMS2
         if (reinterpret_cast<SkillData*>(spRow.operator->())->GetMainType() != 0xe)
-#else   // MS2_GMS2
-        if (spRow->m_basic.m_kinds.IsDynamicAction() == 0)
-#endif  // !MS2_GMS2
             return;
+#else   // MS2_GMS2
+        if (spRow != 0 && spRow->m_basic.m_kinds.IsDynamicAction() != 0)
+        {
+#endif  // !MS2_GMS2
         m_strAnim = reinterpret_cast<SkillData*>(spRow.operator->())->GetParamStr /*GMS2 GetEmotion*/();
         reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670330((float)spRow.operator->()->m_nOffsetNameTag /*GMS2 m_basic.m_kinds.m_fOffsetNameTag*/);
         reinterpret_cast<PCBase*>(m_pOwner)->FUN_141670360((float)spRow.operator->()->m_nOffsetNameTag /*GMS2 m_basic.m_kinds.m_fOffsetHPBar*/);
@@ -257,6 +258,10 @@ void StateEmotion::vfunc_4(StateData* pData)
             efd::utf8string kName(m_strLoop);
             static_cast<PCBase*>(m_pOwner)->PlayAnimation(kName, 1.0f, true, false);
         }
+
+#ifdef MS2_GMS2
+        }
+#endif  // MS2_GMS2
     }
 }
 
@@ -325,7 +330,12 @@ void StateEmotion::vfunc_3(double fTime)
     MyPC* pPC = FUN_1417b84b0();
     if (pPC)
     {
+#ifndef MS2_GMS2
         if (((class CSkillSystem*)((class MyPC*)(class MyPC*)(pPC))->GetSkillSystem())->IsEmotionLearned(m_spData2->m_nEmotion, 1) == 0)
+#else   // MS2_GMS2
+        auto* pData = m_spData2.operator->();
+        if (((class CSkillSystem*)pPC->GetSkillSystem())->IsEmotionLearned(pData->m_nEmotion, 1) == 0)
+#endif  // !MS2_GMS2
         {
             m_pOwner->vfunc_59(1, 0, 0, 0);
             return;
@@ -337,7 +347,11 @@ void StateEmotion::vfunc_3(double fTime)
     }
     else
     {
+#ifndef MS2_GMS2
         reinterpret_cast<Unk_SeiSlots*>(m_pOwner)->vfunc_68(reinterpret_cast<const Unk_SeiPoint&>(DAT_143b01a60), fTime, 0, 0, 0);
+#else   // MS2_GMS2
+        reinterpret_cast<Unk_PCBaseMoveSlot*>(m_pOwner)->Move(efd::Point3::ZERO, fTime, 0, 0, 0);
+#endif  // !MS2_GMS2
     }
 }
 
@@ -555,7 +569,12 @@ void StateTriggerFollowNpc::vfunc_3(double fTime)
     {
         m_pOwner->vfunc_19(reinterpret_cast<Unk_SeiSlots*>(pNpc)->vfunc_18());
         efd::Point3 kRot = reinterpret_cast<Unk_SeiSlots*>(pNpc)->vfunc_20();
+#ifndef MS2_GMS2
         reinterpret_cast<PCBase*>(m_pOwner)->SetRotationAndTargetYaw(kRot);
+#else   // MS2_GMS2
+        reinterpret_cast<PCBase*>(m_pOwner)->SetTargetYaw(kRot.z);
+        reinterpret_cast<PCBase*>(m_pOwner)->vfunc_21(kRot);
+#endif  // !MS2_GMS2
         short nAnim = reinterpret_cast<CNpc*>(pNpc)->FUN_141093510();
         if (nAnim != 0 && m_nAnim != nAnim)
         {
@@ -707,7 +726,7 @@ void StateEmotionIdle::vfunc_4(StateData* pData)
             efd::utf8string kName(m_strNext);
             static_cast<PCBase*>(m_pOwner)->PlayAnimation(kName, 1.0f, true, false);
         }
-        FUN_1417b92a0();
+        FUN_1417b92a0 /*GMS2 return FUN_1417b92a0*/();
     }
 }
 
@@ -720,13 +739,22 @@ void StateEmotionIdle::vfunc_3(double fTime)
     MyPC* pPC = FUN_1417b84b0();
     if (pPC)
     {
+#ifndef MS2_GMS2
         if (((class CSkillSystem*)((class MyPC*)(class MyPC*)(pPC))->GetSkillSystem())->IsEmotionLearned(m_spData2->m_nEmotion, 1) == 0)
+#else   // MS2_GMS2
+        auto* pData = m_spData2.operator->();
+        if (((class CSkillSystem*)pPC->GetSkillSystem())->IsEmotionLearned(pData->m_nEmotion, 1) == 0)
+#endif  // !MS2_GMS2
         {
             m_pOwner->vfunc_59(1, 0, 0, 0);
             return;
         }
     }
+#ifndef MS2_GMS2
     reinterpret_cast<Unk_SeiSlots*>(m_pOwner)->vfunc_68(reinterpret_cast<const Unk_SeiPoint&>(DAT_143b01a60), fTime, 0, 0, 0);
+#else   // MS2_GMS2
+    reinterpret_cast<Unk_PCBaseMoveSlot*>(m_pOwner)->Move(efd::Point3::ZERO, fTime, 0, 0, 0);
+#endif  // !MS2_GMS2
 }
 
 // @0x1417c61a0

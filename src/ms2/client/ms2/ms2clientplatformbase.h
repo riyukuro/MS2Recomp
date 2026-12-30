@@ -226,7 +226,11 @@ public:
     virtual void vfunc_25(void* a1);
     virtual void vfunc_26(void* a1);
     virtual int vfunc_27();
+#ifndef MS2_GMS2
     virtual void* vfunc_28();
+#else   // MS2_GMS2
+    virtual void vfunc_28();
+#endif  // !MS2_GMS2
     virtual void vfunc_29();
     virtual void vfunc_31(CStringA a1, int a2, int a3);
     virtual void vfunc_32(void* a1);
@@ -250,6 +254,12 @@ public:
     virtual int vfunc_52(void* a1, int a2);
     virtual int vfunc_53(void* a1, int a2);
     virtual int vfunc_54(CStringW a1, CStringW a2, int a3, CStringW a4);
+
+#ifdef MS2_GMS2
+    virtual void OnDungeonStart();
+    virtual void OnDungeonEnd();
+    virtual void OnShowDungeonVoiceUi(bool bShow);
+#endif  // MS2_GMS2
     virtual void vfunc_55(float a1);
     virtual void vfunc_56(int a1);
     virtual void vfunc_57(void* a1);

@@ -50,12 +50,34 @@ MS2FlatModelManager::~MS2FlatModelManager()
 {
 }
 
+#ifdef MS2_GMS2
+struct Unk_FmBase
+{
+    virtual void vfunc_0(); virtual void vfunc_1(); virtual void vfunc_2(); virtual void vfunc_3(); virtual void vfunc_4();
+    virtual bool TypeCast(unsigned id, void** ppValue);
+};
+// The lookup of GetAssetFactoryManager, expanded in OnInit.
+__forceinline void* GetAssetFactoryManagerHere(void* sm)
+{
+    Unk_FmBase* pService = (Unk_FmBase*)((Unk_ServiceManager*)sm)->GetSystemService(0x7000022);
+    void* pResult = 0;
+    if (pService && pService->TypeCast(0x7000022, &pResult))
+        return pResult;
+    else
+        return 0;
+}
+#endif  // MS2_GMS2
+
 // @0x140d865d0
 efd::AsyncResult MS2FlatModelManager::OnInit()
 {
     egf::Scheduler* sched = (egf::Scheduler*)GetScheduler(m_pServiceManager);
     if (!m_asset_lookup_in_progress) {
+#ifndef MS2_GMS2
         efd::AssetFactoryManager* afm = (efd::AssetFactoryManager*)GetAssetFactoryManager(m_pServiceManager);
+#else   // MS2_GMS2
+        efd::AssetFactoryManager* afm = (efd::AssetFactoryManager*)GetAssetFactoryManagerHere(m_pServiceManager);
+#endif  // !MS2_GMS2
         if (afm) {
             egf::IScriptFactory* scriptFactory = 0;
             if (sched) {
@@ -121,11 +143,13 @@ void RemoveUnusedModels(egf::FlatModelManager* mgr)
 
 // ---- GetSystemServiceAs<T> style lookups: service = sm->vfunc14(classId), then TypeCast(classId) ----
 // the two efd vtable slots they go through: IBase::TypeCast (slot 5) and ServiceManager::GetSystemService (slot 14)
+#ifndef MS2_GMS2
 struct Unk_FmBase
 {
     virtual void vfunc_0(); virtual void vfunc_1(); virtual void vfunc_2(); virtual void vfunc_3(); virtual void vfunc_4();
     virtual bool TypeCast(unsigned id, void** ppValue);
 };
+#endif  // !MS2_GMS2
 struct Unk_FmServiceManager
 {
     virtual void vfunc_0(); virtual void vfunc_1(); virtual void vfunc_2(); virtual void vfunc_3(); virtual void vfunc_4();

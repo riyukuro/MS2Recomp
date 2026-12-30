@@ -503,7 +503,11 @@ void RestoreDeviceState(IDirect3DStateBlock9* pkBlock)
 
 // Makes every pixel of the surface that matches the colour key fully transparent (copying through a system-memory texture).
 // @0x14184e2e0
+#ifndef MS2_GMS2
 int ApplyColorKeyToSurface(IDirect3DSurface9* pkSurface, const NiColorA* pkKey)
+#else   // MS2_GMS2
+int ApplyColorKeyToSurface(IDirect3DSurface9* pkSurface, NiColorA kKey)
+#endif  // !MS2_GMS2
 {
     NiDX9Renderer* pkRenderer = (NiDX9Renderer*)NiDynamicCast(NiDX9Renderer, NiRenderer::GetRenderer());
     D3DSURFACE_DESC kDesc;
@@ -530,8 +534,13 @@ int ApplyColorKeyToSurface(IDirect3DSurface9* pkSurface, const NiColorA* pkKey)
                     for (unsigned int uiCol = 0; uiCol < kDesc.Width; uiCol += 4)
                     {
                         unsigned int* puiPixel = (unsigned int*)(pucRow + uiCol);
+#ifndef MS2_GMS2
                         if (*puiPixel == ((((unsigned int)(long long)(pkKey->a * 255.0f) & 0xff) << 24) | (((unsigned int)(long long)(pkKey->r * 255.0f) & 0xff) << 16)
                             | (((unsigned int)(long long)(pkKey->g * 255.0f) & 0xff) << 8) | ((unsigned int)(long long)(pkKey->b * 255.0f) & 0xff)))
+#else   // MS2_GMS2
+                        if (*puiPixel == ((((unsigned int)(long long)(kKey.a * 255.0f) & 0xff) << 24) | (((unsigned int)(long long)(kKey.r * 255.0f) & 0xff) << 16)
+                            | (((unsigned int)(long long)(kKey.g * 255.0f) & 0xff) << 8) | ((unsigned int)(long long)(kKey.b * 255.0f) & 0xff)))
+#endif  // !MS2_GMS2
                         {
                             *puiPixel = *puiPixel & 0xffffff;
                         }

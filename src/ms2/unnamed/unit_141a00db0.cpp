@@ -11,6 +11,13 @@
 #include "ms2/placeholder/cstringtable.h"
 #include "ms2/placeholder/ms2ptr_impl.h"
 #include "hook/ms2hook.h"
+
+#ifdef MS2_GMS2
+#ifndef MS2_THIS_FILE
+#define MS2_THIS_FILE ""
+#endif
+#include "ms2/commonfiles/itemdatatable.h"
+#endif  // MS2_GMS2
 #include "ms2/ms2format.h"   // C3: StringFormat<int> (was FUN_1401ceea0)
 
 #ifdef MS2_GMS2
@@ -254,6 +261,11 @@ void CMsgBoxData::SetItem(MS2Ptr<CMsgBoxDataItem> spItem)
 }
 MS2_REPLACE_METHOD(0x141A01E60, CMsgBoxData, SetItem, 119, 0xB6F56F2A);
 
+
+#ifdef MS2_GMS2
+// The assignment of the item is a call in this image.
+template <class T> __declspec(noinline) MS2Ptr<T>& AssignCalled(MS2Ptr<T>& to, const MS2Ptr<T>& kFrom) { return to = kFrom; }
+#endif  // MS2_GMS2
 // @0x141a01ee0
 void CMsgBoxData::SetItemEntry(MS2Ptr<CItem> spItem, const CStringW& strName, int nColorMode, int nCount, int nMax,
                                 int nPrice, int nUnitCount)
@@ -265,7 +277,11 @@ void CMsgBoxData::SetItemEntry(MS2Ptr<CItem> spItem, const CStringW& strName, in
             return;
         m_nFlags |= 1;
         m_spItem->SetName(strName, nColorMode == 1, spItem->GetRarity());
+#ifndef MS2_GMS2
         m_spItem->m_spItem = spItem;
+#else   // MS2_GMS2
+        AssignCalled(m_spItem->m_spItem, spItem);
+#endif  // !MS2_GMS2
         m_spItem->m_nCount = nCount;
         m_spItem->m_nMax = nMax;
         m_spItem->m_nPrice = nPrice;
@@ -698,6 +714,7 @@ bool CMsgBoxData::FUN_141a03100() const
 MS2_REPLACE_METHOD(0x141A03100, CMsgBoxData, FUN_141a03100, 28, 0x0ADD16BD);
 
 // @0x141a03130
+#ifndef MS2_GMS2
 void CMsgBoxData::OnChangeTime(UIMessageBox* pBox, int nSec)
 {
     bool bShown = pBox != NULL && (pBox->GetScript().get() ? true : false);
@@ -710,6 +727,7 @@ void CMsgBoxData::OnChangeTime(UIMessageBox* pBox, int nSec)
     }
 }
 MS2_REPLACE_METHOD(0x141A03130, CMsgBoxData, OnChangeTime, 588, 0x51A7E58A);
+#endif  // !MS2_GMS2
 
 // @0x141a03390
 void CMsgBoxData::OnPopupTimerComplete(UIMessageBox* pBox)

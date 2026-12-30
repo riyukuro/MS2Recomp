@@ -298,6 +298,7 @@ void StateHold::vfunc_3(double fTime)
 void StateHold::vfunc_3(double fTime)
 {
     efd::SmartPointer<NiAVObject> spNode(0);
+    bool bRiding = false;
     PCBase* pTarget = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1200(m_spHold.get()->m_nTargetId));
     if (pTarget != 0)
         spNode = pTarget->FUN_1416757c0(m_spHold.get()->m_strTargetName);
@@ -311,14 +312,14 @@ void StateHold::vfunc_3(double fTime)
             MS2SvrPtr<CRideeData> spData = pRidee->GetData();
             if (spData == 0)
                 return;
-            Unk_RiderPtr spModel = spData->GetPassenger(pTarget->FUN_141676790(m_pOwner->GetObjectId()));
+            int nPassenger = pTarget->FUN_141676790(m_pOwner->GetObjectId());
+            Unk_RiderPtr spModel = spData->GetPassenger(nPassenger);
             if (spModel == 0)
                 return;
             Ridee::FUN_1417083a0(m_pOwner, spNode, spModel);
-            State::vfunc_3(fTime);
-            return;
+            bRiding = true;
         }
-        if (pTarget->GetClassID() != 0x6200045)
+        else if (pTarget->GetClassID() != 0x6200045)
         {
             efd::Point3 kAngles;
             if (spNode->GetWorldRotate().ToEulerAnglesXYZ(kAngles.x, kAngles.y, kAngles.z))
@@ -334,7 +335,7 @@ void StateHold::vfunc_3(double fTime)
     {
         ChangeState(m_nFallbackState, m_nFallbackSub);
     }
-    if (FUN_1417df6a0() == 0)
+    if (!bRiding && FUN_1417df6a0() == 0)
         return;
     State::vfunc_3(fTime);
 }
@@ -403,7 +404,9 @@ void StateHold::vfunc_9(double fTime)
         MS2SvrPtr<CRideeData> spData = pRidee->GetData();
         if (spData == 0)
             return;
+#ifndef MS2_GMS2
         {
+#endif  // !MS2_GMS2
             int nSeat = pPlayer->FUN_141676790(m_pOwner->GetObjectId());
             Unk_RiderPtr spModel = spData->GetPassenger(nSeat);
             if (spModel == 0)
@@ -459,13 +462,34 @@ void StateHold::vfunc_9(double fTime)
                     m_pOwner->PlayAnimation(kAnim, pRidee->FUN_1416713c0(), false, false);
                 }
             }
+#ifndef MS2_GMS2
         }
+#endif  // !MS2_GMS2
         return;
     }
     m_pOwner->PlayAnimationById(0x3e);
     }
 }
 
+
+#ifdef MS2_GMS2
+// The glider item of the survival maps (or its skin) is in the bag and was used.
+static __forceinline bool HasSurvivalGlider(State* pState)
+{
+    unsigned nItemId = SURVIVAL_GLIDER_ITEM;
+    pState->FUN_1417b84b0()->m_kSkinValues.GetUInt(SURVIVAL_SKIN_GLIDER, nItemId);
+    MS2Ptr<CItem> spItem = g_143ab2a90.FUN_140a5e2e0(nItemId);
+    if (spItem == 0)
+        return false;
+    if (!reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053c8b0())
+        return false;
+    if (!spItem->FUN_140528980())
+        return false;
+    if (g_143ab2a90.FUN_140a635f0(spItem.get()) == 1)
+        return true;
+    return false;
+}
+#endif  // MS2_GMS2
 // @0x1417ccca0
 void StateHold::ChangeState(int nState, int nSub)
 {
@@ -478,15 +502,10 @@ void StateHold::ChangeState(int nState, int nSub)
         PCBase* pTarget = reinterpret_cast<PCBase*>(WorldService::GetInstance()->FUN_141bd1200(m_spHold.get()->m_nTargetId));
         if (pTarget != 0 && pTarget->GetClassID() == 0x6200028)
         {
-            void* pCast = 0;
-            CNpc* pNpc = pTarget->TypeCast(0x6200028, &pCast) ? static_cast<CNpc*>(pCast) : 0;
-            if (pNpc != 0 && pNpc->GetNpcId() == 11400002)
+            CNpc* pNpc = 0;
+            if (pTarget->TypeCast(0x6200028, (void**)&pNpc) && pNpc != 0 && pNpc->GetNpcId() == 11400002)
             {
-                unsigned nItemId = SURVIVAL_GLIDER_ITEM;
-                FUN_1417b84b0()->m_kSkinValues.GetUInt(SURVIVAL_SKIN_GLIDER, nItemId);
-                MS2Ptr<CItem> spItem = g_143ab2a90.FUN_140a5e2e0(nItemId);
-                if (spItem && reinterpret_cast<CItemData*>(spItem->GetData())->FUN_14053c8b0() && spItem->FUN_140528980()
-                    && g_143ab2a90.FUN_140a635f0(spItem.get()) == 1)
+                if (HasSurvivalGlider(this))
                     return;
             }
         }

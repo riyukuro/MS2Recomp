@@ -287,8 +287,10 @@ MS2_REPLACE_METHOD(0x14131EE10, UIObject, vfunc_50, 121, 0x7B802993);
 // @0x14131ee90
 void UIObject::vfunc_42(GfxException* pException)
 {
+#ifndef MS2_GMS2
     if (pException)
         MessageBoxA(NULL, pException->what(), "Exception", 0);
+#endif  // !MS2_GMS2
     Unload();
 }
 MS2_REPLACE_METHOD(0x14131EE90, UIObject, vfunc_42, 74, 0x59E38CB2);

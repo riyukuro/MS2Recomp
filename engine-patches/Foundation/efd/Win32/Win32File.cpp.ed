@@ -292,6 +292,15 @@ unsigned int Win32FileW::GetFileSize() const
 .
 233@22s "" "Call"
 233@17s "" "S2M"
+178a
+#endif
+#line 179 // MS2 __LINE__ (linefix)
+.
+177a
+#if defined(EE_CONFIG_SHIPPING)
+                MS2MemcpyCall(pBuffer, &m_pBuffer[m_uiPos], uiAvailBufferBytes);
+#else
+.
 26c
 static __declspec(noinline) SInt32 MS2MemcpyCall(void* d, const void* s, size_t n) { return Memcpy(d, s, n); } // MS2: FileWrite's spill copy is an out-of-line efd::Memcpy call in the exe
 .

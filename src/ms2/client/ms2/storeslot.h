@@ -59,6 +59,7 @@ public:
 MS2_CHECK_SIZE(StoreSlot, 0xa0);
 MS2_CHECK_OFFSET(StoreSlot, m_nStoreItemId, 0x98);
 
+#ifndef MS2_GMS2
 // 0x98 bytes. vftable (17 slots), UIItemEventListener @+0x88.
 class StoreSlotBag : public DragSlotBag, public UIItemEventListener
 {
@@ -84,3 +85,4 @@ public:
 };
 MS2_CHECK_SIZE(StoreSlotBag, 0x98);
 MS2_CHECK_OFFSET(StoreSlotBag, m_nStoreId, 0x90);
+#endif  // !MS2_GMS2

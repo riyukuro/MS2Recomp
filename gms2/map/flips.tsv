@@ -137,7 +137,6 @@ client\ms2\stateskill.cpp	CEffectService__FUN_1411a6060	hide
 unit_140f7d060	CItem__GetData	hide
 unit_141274d10	IsNearlyEqual	hide
 unit_14164dfd0	EntityWorldManager__FindEntity	hide
-?\astooltip.cpp	Constants_Value__Get	show
 ?\tabcontentspetcompose.cpp	Constants_Value__Get	show
 ?\tabcontentspetevolution.cpp	Constants_Value__Get	show
 client\ms2\dropitem.cpp	Constants_Value__Get	show
@@ -154,3 +153,4 @@ unit_14164dfd0	WaterGunBattleInfo__GetFlag	hide
 unit_14164dfd0	WaterGunBattleInfo__GetValue	hide
 unit_14164dfd0	MyPC__GetSkillSystem	hide
 ?\stateglide.cpp	IsNearlyEqual	hide
+?\uiclosetdialog.cpp	AScript__SetStringMember	hide

@@ -247,24 +247,7 @@ static __forceinline void AddName(CAtlArray<CString>& aNames, const char* pszNam
 #define AddMeshName(x) AddName(m_aMeshNames, x)
 
 // The rotation matrix of a quaternion, expanded in the drag function.
-static __forceinline void QuatToMatrix(const efd::Quaternion& kQuat, efd::Matrix3& kRot)
-{
-    float tx = 2.0f * kQuat.GetX();
-    float ty = 2.0f * kQuat.GetY();
-    float tz = 2.0f * kQuat.GetZ();
-    float twx = tx * kQuat.GetW();
-    float twy = ty * kQuat.GetW();
-    float twz = tz * kQuat.GetW();
-    float txx = tx * kQuat.GetX();
-    float txy = ty * kQuat.GetX();
-    float txz = tz * kQuat.GetX();
-    float tyy = ty * kQuat.GetY();
-    float tyz = tz * kQuat.GetY();
-    float tzz = tz * kQuat.GetZ();
-    kRot.SetCol(0, 1.0f - (tyy + tzz), txy + twz, txz - twy);
-    kRot.SetCol(1, txy - twz, 1.0f - (txx + tzz), tyz + twx);
-    kRot.SetCol(2, txz + twy, tyz - twx, 1.0f - (txx + tyy));
-}
+// MS2_GMS2_LIB forceinline efd::Quaternion::ToRotation as:QuatToMatrix
 #endif  // MS2_GMS2
 // @0x140b00960
 void CCapRotationController::vfunc_28()

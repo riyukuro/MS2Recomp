@@ -135,8 +135,12 @@ void UINpcDuelHPBarDialog::FUN_140e6bc10()
     PC* pPc = reinterpret_cast<PC*>(WorldService::GetInstance()->GetLocalPlayer());
     if (pPc != 0) {
         SetChildText(FUN_1422dbc00(), "m_leftName", pPc->vfunc_77());
+#ifndef MS2_GMS2
         Unk_NdJobCode nJob = (Unk_NdJobCode)pPc->GetSubJob();
         CString strJobIcon = Unk_SocketFormat("_{0}", nJob);
+#else   // MS2_GMS2
+        CString strJobIcon = Unk_SocketFormat("_{0}", (Unk_NdJobCode)pPc->GetSubJob());
+#endif  // !MS2_GMS2
         FUN_140cffca0(FUN_1422dbc00(), "m_leftJobIcon", strJobIcon);
         CString strProfile = FUN_141028be0(pPc->FUN_141656a80(), pPc->FUN_1416612e0(), 1, "");
         ((Unk_NdScript*)m_30.operator->())->Invoke("setLeftProfile", strProfile);
@@ -148,7 +152,7 @@ void UINpcDuelHPBarDialog::FUN_140e6bc10()
             TSingleton<CStringTable>::GetInstance()->FUN_141811980(0x11, pNpc->GetNpcData()->GetRace()));
         SetChildHtmlText(FUN_1422dbc00(), "m_rightName", strName);
         SetChildText(FUN_1422dbc00(), "m_rightLevel", StringFormat(L"{0}", pNpc->vfunc_78()));
-        CString strProfile(pNpc->GetNpcData()->m_strPortrait);
+        CString strProfile(pNpc->GetNpcData()->m_strPortrait /*GMS2 m_basic.m_strPortrait*/);
         m_30->Invoke("setRightProfile", strProfile);
         UpdateNpcHpBar();
         m_effects->Clear();
@@ -163,7 +167,7 @@ void UINpcDuelHPBarDialog::FUN_140e6bc10()
             if (!buff->GetLevelData()->m_ui.FUN_1401927c0(bFlag))
                 continue;
 #else   // MS2_GMS2
-            if (buff->GetLevelData()->m_ui.m_eIconOnOff == AdditionalUIIconOnOff_Off)
+            if (buff->GetLevelData()->m_prop.m_ui.m_eIconOnOff == AdditionalUIIconOnOff_Off)
                 continue;
 #endif  // !MS2_GMS2
             AddBuffEffect(buff);

@@ -312,18 +312,9 @@ Unk_IngVec* CIngredientContainer::FUN_14026c230() { return &m_items; }
 
 #ifdef MS2_GMS2
 // FindIngredient, expanded in Merge.
+#include <algorithm>
 static __forceinline Unk_IngRef FindIngredientHere(VIng& items, unsigned key) {
-    VIng::iterator it = items.begin();
-    VIng::iterator end = items.end();
-    for (; it != end; ++it) {
-        unsigned itemKey;
-        {
-            Unk_IngRef item = *reinterpret_cast<Unk_IngRef*>(&*it);
-            if (item == 0) continue;
-            itemKey = item->m_a;
-        }
-        if (itemKey == key) break;
-    }
+    VIng::iterator it = std::find_if(items.begin(), items.end(), [key](MS2Ptr<CIngredientInfo> sp) { if (reinterpret_cast<Unk_IngRef&>(sp) == 0) return false; return reinterpret_cast<Unk_IngRef&>(sp)->m_a == key; });
     if (it != items.end()) return *reinterpret_cast<Unk_IngRef*>(&*it);
     return Unk_IngRef(0);
 }
@@ -357,11 +348,15 @@ void CIngredientContainer::Merge(CIngredientContainer* other) {
 }
 // @0x14026c450
 Unk_IngRef CIngredientContainer::FindIngredient(unsigned key) {
+#ifndef MS2_GMS2
     int keyBuffer;
     VIng::iterator FUN_14027bf30(VIng::iterator, VIng::iterator, int);   // std::find_if with the [key] predicate (commonstruct_2)
     VIng::iterator lower = FUN_14027bf30(reinterpret_cast<VIng&>(m_items).begin(), reinterpret_cast<VIng&>(m_items).end(), *FUN_14026b540(&keyBuffer, key));
     if (lower != reinterpret_cast<VIng&>(m_items).end()) return *reinterpret_cast<Unk_IngRef*>(&*lower);
     return Unk_IngRef(0);
+#else   // MS2_GMS2
+    return FindIngredientHere(reinterpret_cast<VIng&>(m_items), key);
+#endif  // !MS2_GMS2
 }
 // @0x14026c550
 bool Unk_IngHolder::IsDifferentFrom(Unk_IngHolder* other) {
@@ -471,18 +466,13 @@ bool DungeonRewardInfo::HasRewards() {
     if (reinterpret_cast<VItem&>(m_items).size() > 0) return true;
     return false;
 }
-
-#ifdef MS2_GMS2
-// the map's operator[] as a call
-static __declspec(noinline) int& RewardOf(std::map<int, int>& map, const int& key) { return map[key]; }
-#endif  // MS2_GMS2
 // @0x14026ce80
 void DungeonRewardInfo::AddReward(unsigned key, int delta) {
 #ifndef MS2_GMS2
     int* slot = &m_rewards.FUN_14027f180(key);
     *slot = *slot + delta;
 #else   // MS2_GMS2
-    RewardOf(m_rewards, reinterpret_cast<const int&>(key)) += delta;
+    m_rewards[reinterpret_cast<const int&>(key)] += delta;
 #endif  // !MS2_GMS2
 }
 

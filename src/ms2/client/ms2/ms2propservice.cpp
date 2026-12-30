@@ -101,7 +101,14 @@
 // MS2-PIN: ??_7MS2PropService@@6BPropService@ecrPhysX@@@ 0x142f22228 ; unique
 // MS2-PIN: ??_7MS2PropService@@6BIPropertyCallback@egf@@@ 0x142f222d8 ; unique
 // MS2-PINS-END tplpin
+#ifndef MS2_GMS2
 #include "ms2propservice.h"
+#else   // MS2_GMS2
+#include "ms2/placeholder/ms2stdafx.h"
+#include "ms2/placeholder/utf8less_gms2.h"
+#include "ms2propservice.h"
+// MS2_GMS2_LIB noinline std::_Tree<std::_Tmap_traits<efd::utf8string, ecrPhysX::PropService::SceneData*, std::less<efd::utf8string>, efd::CustomAllocator<std::pair<const efd::utf8string, ecrPhysX::PropService::SceneData*> >, false> >::lower_bound/mutable
+#endif  // !MS2_GMS2
 #include "entityworldmanager.h"
 #include "ms2/placeholder/hardwareinstancingservice.h"
 #include <NiPhysXTypes.h>
@@ -110,6 +117,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/client/ms2/entityworldmanager.h"
 #include <egf/Entity.h>  // C3: egf::Entity::GetPropertyValue<bool>
+
+#ifdef MS2_GMS2
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::append/1:_Right
+#endif  // MS2_GMS2
 
 // @0x1414d9cb0
 inline unsigned GetCurrentMap(EntityWorldManager* world) { return world->currentMap; }
@@ -168,9 +179,13 @@ void MS2PropService::OnPropertyUpdate(const efd::ClassID&, egf::Entity* entity,
             egf::EntityID id(entity->GetEntityIDValue());
             auto it = m_props.find(id);
             if (it == m_props.end()) {
+#ifndef MS2_GMS2
                 EE_LOG_AT(0x12, efd::ILogger::kERR2, ("PropService::HandleEntityUpdatedMessage: entity ID %s updated when it was never added to the service",
                                     entity->GetEntityID().ToString().c_str()),
                           "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\ms2propservice.cpp", 0x62);
+#else   // MS2_GMS2
+                // No line in the log for an entity that was never added.
+#endif  // !MS2_GMS2
             } else {
                 PropData* data = it->second;
                 SceneData* scene = NULL;

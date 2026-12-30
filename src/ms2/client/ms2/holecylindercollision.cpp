@@ -76,7 +76,7 @@ int CHoleCylinderCollision::ContainsPoint(const Vector3& pt) const
 }
 
 // @0x140d056f0
-void CHoleCylinderCollision::BuildWire(NiMesh* pMesh, const Vector3* pPoints, unsigned int nCount)
+void CHoleCylinderCollision::BuildWire(NiMesh* pMesh, const Vector3* pPoints, unsigned /*GMS2 signed*/ int nCount)
 {
     pMesh->RemoveAllStreamRefs();
     pMesh->AddStream(NiCommonSemantics::POSITION(), 0, NiDataStreamElement::F_FLOAT32_3, nCount, 0x13,

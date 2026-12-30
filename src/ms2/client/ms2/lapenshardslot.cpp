@@ -24,6 +24,10 @@
 #include "hook/ms2hook.h"
 #include "ms2/ms2format.h"
 #include "ms2/commonfiles/itemlapensharddata.h"
+
+#ifdef MS2_GMS2
+#include "ms2/client/ms2/lapenshardslotbag.h"
+#endif  // MS2_GMS2
 #include <efd/MemHint.h>
 #include <efd/MemObject.h>
 #ifdef __clang__
@@ -328,7 +332,11 @@ int LapenshardSlot::vfunc_0(void* p)
 #ifndef MS2_GMS2
         spItem->FUN_140526bf0(spItem->GetData()->GetRank());
 #else   // MS2_GMS2
-        spItem->FUN_140526bf0(GetItemRank(spItem->GetItemId()));    // at least 1
+    {
+        Unk_GmsItemRankTable* pRanks = (Unk_GmsItemRankTable*)gms2_g_143aab4f8;
+        CItem* pItem = spItem.get();
+        pItem->FUN_140526bf0(pRanks->GetRankOrOne(pItem->GetItemId()));    // at least 1
+    }
 #endif  // !MS2_GMS2
     int nResult = 0;
     ASTooltip tip(pPc, nFlags, 2);

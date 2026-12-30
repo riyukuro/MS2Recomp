@@ -277,6 +277,12 @@ void RainDropOnCubeEmitter::MarkDirty()
     m_bDirty = true;
 }
 
+#ifdef MS2_GMS2
+// The two index lists grow in place.
+// MS2_GMS2_LIB forceinline ATL::CElementTraitsBase<unsigned int>::RelocateElements/3
+// MS2_GMS2_LIB forceinline ATL::CAtlArray<unsigned int>::GrowBuffer
+#endif  // MS2_GMS2
+
 // @0x1416eca00
 void RainDropOnCubeEmitter::Refresh()
 {

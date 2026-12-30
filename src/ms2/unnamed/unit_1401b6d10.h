@@ -104,6 +104,18 @@ template<> struct Unk_SocketRef<Unk_BannerList> {
     static Unk_BannerList* Create(void*) { return Value(InitRefCount(New(NULL))); }
 };
 MS2_SOCKETPTR_BOXED(Unk_BannerList)
+
+#ifdef MS2_GMS2
+// The assignment takes its reference without a second test of the pointer, the copy constructor tests it.
+template<> inline Unk_SocketPtr<Unk_BannerList>& Unk_SocketPtr<Unk_BannerList>::operator=(const Unk_SocketPtr<Unk_BannerList>& v)
+{
+    if (v.p)
+        Reference(CONTAINING_RECORD(v.p, TPtredDummy<Unk_BannerList>, value));
+    Release();
+    p = v.p;
+    return *this;
+}
+#endif  // MS2_GMS2
 MS2_CHECK_SIZE(TPtredDummy<Unk_BannerList>, 0x38);
 MS2_CHECK_OFFSET(TPtredDummy<Unk_BannerList>, value, 0x18);
 

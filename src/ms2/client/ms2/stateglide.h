@@ -37,9 +37,14 @@ public:
     int CheckHeight();                                      // the owner may still go up
     CString GetEffectRun() { if (m_bEffect) return m_strEffectRun; return ""; }
     CString GetEffectIdle() { if (m_bEffect) return m_strEffectIdle; return ""; }
-    CString GetMotionEffect() { return m_strMotionEffect; }
+    CString GetMotionEffect();
     CString GetAniIdle() { return m_strAniIdle; }
+    CString GetAniLeft();
+    CString GetAniRight();
     CString GetAniRun() { return m_strAniRun; }
+    float GetSway();                                        // the up and down of the vibration at the time
+    float GetVerticalSpeed();                               // with the bonus of the additional effects
+    efd::Point3 GetDirection();                             // the direction the owner moves to
 
     PCBase* m_pOwner;                                       // +0x00
     int m_n08;                                              // +0x08 only cleared

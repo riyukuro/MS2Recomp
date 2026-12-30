@@ -30,6 +30,19 @@ Unk_140e45740* GetAlignWidgetManager();
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+
+#ifdef MS2_GMS2
+// The image expands the release of the delegate in its exit function.
+template <>
+__forceinline Delegate<CString(CString, bool)>::~Delegate()
+{
+    if (m_pImpl != 0)
+    {
+        delete m_pImpl;
+        m_pImpl = 0;
+    }
+}
+#endif  // MS2_GMS2
 Delegate<CString(CString, bool)> UISwfEntity::s_swfNameDelegate;   // 0x143b0d2f0
 static CString s_strNoPath = "";                                    // 0x143b0d300 ResolvePath's failure result
 static CString s_strNoKey = "";                                     // 0x143b0d2f8 m_20 while not registered

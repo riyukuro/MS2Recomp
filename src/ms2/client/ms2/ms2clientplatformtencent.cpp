@@ -118,7 +118,11 @@ void CClientPlatformTencent::vfunc_24() {}
 void CClientPlatformTencent::vfunc_33(__int64) {}
 
 // @0x140c7cf50
+#ifndef MS2_GMS2
 void* CClientPlatformTencent::vfunc_28()
+#else   // MS2_GMS2
+void CClientPlatformTencent::vfunc_28()
+#endif  // !MS2_GMS2
 {
     return CClientPlatformBase::vfunc_28();
 }
@@ -326,7 +330,15 @@ void CClientPlatformTencent::vfunc_48(MS2Ptr<CUserReportData> spReport)
 
 // The slots 44/45 open / close a UI class in the base; empty here.
 // @0x140c7e210
+#ifndef MS2_GMS2
 void CClientPlatformTencent::vfunc_45() {}
+#else   // MS2_GMS2
+void CClientPlatformTencent::vfunc_45()
+{
+    if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x128))   // the shop is closed
+        return;
+}
+#endif  // !MS2_GMS2
 // @0x140c7e220
 void CClientPlatformTencent::vfunc_44() {}
 
@@ -342,6 +354,15 @@ int CClientPlatformTencent::vfunc_52(void*, int) { return 0; }
 int CClientPlatformTencent::vfunc_53(void*, int) { return 0; }
 // @0x140c7e2a0
 int CClientPlatformTencent::vfunc_54(CStringW, CStringW, int, CStringW) { return 0; }
+
+#ifdef MS2_GMS2
+// @gms 0x1406a6900 ?OnDungeonStart@CClientPlatformTencent@@UEAAXXZ
+void CClientPlatformTencent::OnDungeonStart() {}
+// @gms 0x1406a6910 ?OnDungeonEnd@CClientPlatformTencent@@UEAAXXZ
+void CClientPlatformTencent::OnDungeonEnd() {}
+// @gms 0x1406a6920 ?OnShowDungeonVoiceUi@CClientPlatformTencent@@UEAAX_N@Z
+void CClientPlatformTencent::OnShowDungeonVoiceUi(bool) {}
+#endif  // MS2_GMS2
 // @0x140c7e2f0
 void CClientPlatformTencent::vfunc_55(float) {}
 // @0x140c7e310
@@ -428,7 +449,7 @@ Unk_ReportData* CopyReportData(Unk_ReportData* pTo, const Unk_ReportData* pFrom)
 // @0x140c7ee40 copies the report into the dialog's private m_data (+0x188)
 void SetReportData(UITencentUserReportDialog* pDialog, const Unk_ReportData* pData)
 {
-    CopyReportData(reinterpret_cast<Unk_ReportData*>(reinterpret_cast<char*>(pDialog) + 0x188), pData);
+    CopyReportData(reinterpret_cast<Unk_ReportData*>(reinterpret_cast<char*>(pDialog) + 0x188 /*GMS2 0x180*/), pData);
 }
 
 // @0x140c7e570 frees the BSTR a holder points at

@@ -1,0 +1,15 @@
+32a
+#endif  // MS2_GMS2
+.
+31a
+#ifdef MS2_GMS2
+    EE_MS2_CLONINGPROCESS_INLINE NiCloningProcess(unsigned int uiHashSize = 37) :
+#else   // MS2_GMS2
+.
+17a
+#ifdef MS2_GMS2
+#if !defined(EE_MS2_CLONINGPROCESS_INLINE)
+#define EE_MS2_CLONINGPROCESS_INLINE inline  // MS2: units whose exe expands the constructor define it as __forceinline
+#endif
+#endif  // MS2_GMS2
+.

@@ -32,8 +32,26 @@
 #include "ms2/placeholder/clientconstants.h"  // C3: Common::Constants::Value<unsigned int>::Get
 #include "ms2/placeholder/cpetdatatable.h"  // C3: CPetDataTable::Find
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/unk_1402a9d70.h"
+#endif  // MS2_GMS2
+
 // The own static (the binding tag of the transfer message box), then the sort type names of the header statics.
 static CStringW s_strTrainingBindPet(L"trainingBindPet");
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/cmypckeyinputcontroller.h"
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag("skill");
+static CString s_strStunTag("stun");
+static Unk_1402a9d70 s_unk1402a9d70(17, 0.75f, 0.25f, 2.25f, 10);
+static UICommon::CMyPCKeyInputController s_keyInputControl;
+static CString s_strSortTypeName2[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+static CString s_strSkillTag2("skill");
+static CString s_strStunTag2("stun");
+static Unk_1402a9d70 s_unk1402a9d70_2(17, 0.75f, 0.25f, 2.25f, 10);
+static CString s_strMarketSortName[8] = { "None", "Buy", "PriceLow", "PriceHigh", "Create", "ChartOrder", "BuyTotal", "EnumEnd" };
+#endif  // MS2_GMS2
 static CString s_strSortTypeNames[] = {"None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd"};
 
 // ---- unit-local views of exe objects ----
@@ -127,7 +145,7 @@ void UIItemPetTrainingDialog::OnLoadComplete()
     if (m_spBox->GetData() == 0)
         return;
     int nDefault = 0;
-    m_nOffsetExp = (unsigned)PT_ATTR(m_spBox->GetData())->GetInt(L"offsetExp", nDefault);
+    m_nOffsetExp = (unsigned)PT_ATTR(m_spBox->GetData())->GetInt /*GMS2 GetUInt*/(L"offsetExp", nDefault);
     if (m_nOffsetExp == 0)
         return;
     FUN_1412761e0(m_30, 1);
@@ -247,7 +265,12 @@ int UIItemPetTrainingDialog::FUN_140e57ed0(MS2Ptr<CItem> spPet, int bMessage)
             ShowSystemNotice(GetStringCommonByKey(L"s_pet_training_dialog_max_level"), 1, 0);
         return 0;
     }
+#ifndef MS2_GMS2
     MS2Ptr<CPetData> spRow = TSingleton<CPetDataTable>::GetInstance()->Find(reinterpret_cast<CItemData*>(spPet->GetData())->GetPetId());
+#else   // MS2_GMS2
+    CPetDataTable* pTable = TSingleton<CPetDataTable>::GetInstance();
+    MS2Ptr<CPetData> spRow = pTable->Find(reinterpret_cast<CItemData*>(spPet->GetData())->GetPetId());
+#endif  // !MS2_GMS2
     if (spRow == 0)
     {
         if (bMessage != 0)

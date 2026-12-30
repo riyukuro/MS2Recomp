@@ -144,6 +144,11 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+#include <NiColor.h>
+#include <NiShaderFactory.h>
+#endif  // MS2_GMS2
+
 // Unit-local 4-float value (r/g/b/a style) that the global colour constant takes.
 class Unk_ShaderVec4
 {
@@ -203,9 +208,14 @@ void PostProcessSetting::ApplyShaderConstants(float fTime)
     UpdateGlobalShaderConstantFloats(*(class NiFixedString*)&static_cast<class NiFixedString const&>(DAT_143ae5368), &m_f40, 1);
     UpdateGlobalShaderConstantFloats(*(class NiFixedString*)&static_cast<class NiFixedString const&>(DAT_143ae5370), &m_f44, 1);
     UpdateGlobalShaderConstantFloats(*(class NiFixedString*)&static_cast<class NiFixedString const&>(DAT_143ae5420), &m_f48, 1);
+#ifndef MS2_GMS2
     Unk_ShaderVec4 kColor;
     kColor.Assign(m_f4c, m_f58, m_f54, m_f50);
     FUN_14135dba0(DAT_143ae5428, &kColor, 1);
+#else   // MS2_GMS2
+    NiColorA kColor(m_f4c, m_f58, m_f54, m_f50);
+    NiShaderFactory::UpdateGlobalShaderConstant(DAT_143ae5428, sizeof(kColor), &kColor);
+#endif  // !MS2_GMS2
 }
 // Atexit thunks of this unit's statics (gap1 yd sweep).
 // MS2-RANGE: 0x142cb4720-0x142cb4740 .text$yd

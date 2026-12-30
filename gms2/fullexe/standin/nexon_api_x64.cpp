@@ -16,6 +16,6 @@ public:
 };
 static INxApi s_api;
 
-API bool nxapi_init(const char*) { return true; }
+API int nxapi_init(const char*) { return 1; }
 API INxApi* nxapi_get_api() { return &s_api; }
 API void nxapi_shutdown() {}

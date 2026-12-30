@@ -46,6 +46,11 @@
 #include "ms2/ms2recover.h"
 #include "hook/ms2hook.h"
 
+#ifdef MS2_GMS2
+// The image calls the assignment from a C string in this file.
+// MS2_GMS2_LIB noinline std::basic_string<char, std::char_traits<char>, efd::CustomAllocator<char> >::assign/1:_Ptr
+#endif  // MS2_GMS2
+
 // @0x1400fbab0
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(CPlaneReflectionSetting);
 

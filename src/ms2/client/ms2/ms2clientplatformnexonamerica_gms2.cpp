@@ -44,6 +44,8 @@ extern CStringW g_143ac2fe0;                                    // the platform 
 extern int g_nWatchError;                                       // 0x142115d84 a second failure code, of the watcher
 extern CString g_strServerAddr;                                 // the address of the login server
 extern int g_nPort;                                             // and its port
+extern int g_nArgc;                                             // the number of arguments, set at the start
+extern int DAT_143ab0240;                                       // the language of the client
 extern int DAT_143ab2858;                                       // a login value received from the server
 
 int FUN_14028c3e0(const CString& strText, CAtlArray<CString>& arrOut, const char* pszDelim, int nMax);   // split
@@ -51,7 +53,7 @@ CString ToCString(const char* psz, int nCodePage);
 CStringW GetStringCommonByKey(const CStringW& strKey);
 void ShowMessageBox(CStringW strText, int nType, void* pArg, CStringW strTag);
 int GetLanguage();
-CString FUN_1406522f0(int nLanguage);                           // the code of a language
+CString FUN_140652030(int nLanguage);                           // the code of a language
 unsigned FUN_14028ba90();
 class CLogString* GetLogString();
 void* FUN_140aadf80();                                          // the window service
@@ -147,8 +149,10 @@ inline CString ResolveHost(CString strHost)
 // ---- CClientPlatformNexonAmerica ----
 
 // @gms 0x1406a1f70 ??0CClientPlatformNexonAmerica@@QEAA@XZ
-CClientPlatformNexonAmerica::CClientPlatformNexonAmerica() : m_nPlatform(NXA_PLATFORM_NONE), m_nBypassKey(0)
+CClientPlatformNexonAmerica::CClientPlatformNexonAmerica()
 {
+    m_nPlatform = NXA_PLATFORM_NONE;
+    m_nBypassKey = 0;
     ReadPlatformArgument();
     ReadTrackingArguments();
     if (m_nPlatform == NXA_PLATFORM_LAUNCHER)
@@ -169,7 +173,7 @@ CClientPlatformNexonAmerica::~CClientPlatformNexonAmerica()
 // @gms 0x1406a2120 ?vfunc_0@CClientPlatformNexonAmerica@@UEAAHXZ
 int CClientPlatformNexonAmerica::vfunc_0()
 {
-    return g_strServerAddr.IsEmpty();
+    return g_strServerAddr.IsEmpty() ? 1 : 0;
 }
 
 // @gms 0x1406a2150 ?vfunc_1@CClientPlatformNexonAmerica@@UEAAHXZ
@@ -185,11 +189,23 @@ const char* CClientPlatformNexonAmerica::vfunc_3()
     return s_szMutexName;
 }
 
+// The text of a login ticket as an ANSI string, and the same for a string object.
+static inline CStringA CopyAnsiText(const char* pszText)
+{
+    CStringA strText(pszText);
+    return strText;
+}
+
+static inline CStringA ToAnsiText(const char* pszText)
+{
+    return CopyAnsiText(pszText);
+}
+
 // @gms 0x1406a2170 ?vfunc_13@CClientPlatformNexonAmerica@@UEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
 CStringA CClientPlatformNexonAmerica::vfunc_13()
 {
     CStringA strTicket("");
-    strTicket = CStringA((const char*)m_strTicket);
+    strTicket = ToAnsiText(m_strTicket);
     return strTicket;
 }
 
@@ -224,17 +240,17 @@ void CClientPlatformNexonAmerica::vfunc_15()
 int CClientPlatformNexonAmerica::vfunc_17()
 {
     RawString rawString;
-    if (__argc < 2) {
+    if (g_nArgc < 2) {
         DAT_143ac2fd0 = 0x7d3;
         g_143ac2fe0 = rawString.Get(RAWSTRING_INVALID_LAUNCH);
         return 0;
     }
     g_strServerAddr = "";
     g_nPort = atoi(__argv[1]);
-    for (int i = 1; i < __argc; i++) {
+    for (int i = 1; i < g_nArgc; i++) {
         ATL::CAtlArray<CString> aParts;
-        if (FUN_14028c3e0(__argv[i], aParts, "=", 2) != 0 && aParts.GetCount() != 0
-            && aParts[0].CompareNoCase("--stage") == 0) {
+        int nParts = FUN_14028c3e0(__argv[i], aParts, "=", 2);
+        if (nParts != 0 && aParts.GetCount() != 0 && aParts[0].CompareNoCase("--stage") == 0) {
             g_strServerAddr = ResolveHost(aParts[1]);
         }
     }
@@ -249,15 +265,15 @@ void CClientPlatformNexonAmerica::vfunc_20(int a1, int a2)
         return;
     }
     Unk_LoginD request;
-    request.m_nBypassKey = m_nBypassKey;
     request.m_nType = a2;
+    request.m_nBypassKey = m_nBypassKey;
     request.m_strTicket = m_strTicket;
     request.m_n18 = a1;
     request.m_n1c = FUN_14028ba90();
     request.m_id.Assign((const Unk_MachineId*)TSingleton<CMachineIDManager>::GetInstance()->GetID());
     request.m_n30 = TSingleton<CMachineIDManager>::GetInstance()->GetValue();
     request.m_n34 = DAT_143ab2858;
-    request.m_strLanguage = FUN_1406522f0(GetLanguage());
+    request.m_strLanguage = FUN_140652030(GetLanguage());
     request.m_nPlatform = m_nPlatform;
     if (a2 == 1)
         GetClientPlatform()->vfunc_22(0x280, "Stage_AuthGameRequest");
@@ -280,17 +296,15 @@ bool CClientPlatformNexonAmerica::vfunc_41(__int64 a1)
     return GetRedMeratBalance() - a1 >= 0;
 }
 
-// @gms 0x1406a2a90 ?vfunc_28@CClientPlatformNexonAmerica@@UEAAPEAXXZ
-void* CClientPlatformNexonAmerica::vfunc_28()
+// @gms 0x1406a2a90 ?vfunc_28@CClientPlatformNexonAmerica@@UEAAXXZ
+void CClientPlatformNexonAmerica::vfunc_28()
 {
-    void* pManager = CClientPlatformBase::vfunc_28();
-    if (MS2Ptr<CAntiHackNGS> spWatcher = GetAntiHackWatcher()) {
-        if (spWatcher->Start() == 0)
-            g_nWatchError = 0x67;
-    } else {
+    CClientPlatformBase::vfunc_28();
+    MS2Ptr<CAntiHackNGS> spWatcher = GetAntiHackWatcher();
+    if (spWatcher == 0)
         g_nWatchError = 0x68;
-    }
-    return pManager;
+    else if (spWatcher->Start() == 0)
+        g_nWatchError = 0x67;
 }
 
 // @gms 0x1406a2b30 ?vfunc_29@CClientPlatformNexonAmerica@@UEAAXXZ
@@ -412,8 +426,10 @@ void CClientPlatformNexonAmerica::vfunc_45()
 {
     if (((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x128))   // the shop is closed: end of the service
         return;
-    TSingleton<CUIService>::GetInstance()->OpenDialog(
-        (eUIClassID)(m_nPlatform == NXA_PLATFORM_STEAM ? UI_STEAM_CASH_SHOP_DIALOG : UI_CHECKOUT_DIALOG));
+    if (m_nPlatform == NXA_PLATFORM_STEAM)
+        TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)UI_STEAM_CASH_SHOP_DIALOG);
+    else
+        TSingleton<CUIService>::GetInstance()->OpenDialog((eUIClassID)UI_CHECKOUT_DIALOG);
 }
 
 // @gms 0x1406a32f0 ?vfunc_47@CClientPlatformNexonAmerica@@UEAAXV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@0@Z
@@ -435,12 +451,18 @@ void CClientPlatformNexonAmerica::vfunc_57(void* a1)
     if (_access(s_pszConfigDir, 0) == 0)
         DeleteFileA(s_pszConfigDir);
     CString strUrl;
-    if (GetLanguage() == 5)
-        strUrl = TSingleton<Client::Constants>::GetInstance()->RegionServerUrl_de.m_value;
-    else if (GetLanguage() == 6)
-        strUrl = TSingleton<Client::Constants>::GetInstance()->RegionServerUrl_bpo.m_value;
-    else
-        strUrl = TSingleton<Client::Constants>::GetInstance()->RegionServerUrl_en.m_value;
+    switch (DAT_143ab0240)
+    {
+    case 5:
+        strUrl = *TSingleton<Client::Constants>::GetInstance()->RegionServerUrl_de.Get();
+        break;
+    case 6:
+        strUrl = *TSingleton<Client::Constants>::GetInstance()->RegionServerUrl_bpo.Get();
+        break;
+    default:
+        strUrl = *TSingleton<Client::Constants>::GetInstance()->RegionServerUrl_en.Get();
+        break;
+    }
     DeleteUrlCacheEntry(strUrl);
     if (URLDownloadToFileA(0, strUrl, s_pszRegionFile, 0, 0) != S_OK)
         SaveDefaultRegions();
@@ -451,7 +473,7 @@ void CClientPlatformNexonAmerica::vfunc_57(void* a1)
 // @gms 0x1406a35d0 ?vfunc_71@CClientPlatformNexonAmerica@@UEAAXPEAX@Z
 void CClientPlatformNexonAmerica::vfunc_71(void* a1)
 {
-    if ((unsigned __int64)a1 - 1 >= 2)
+    if ((unsigned __int64)a1 - 1 > 1)
         return;
     COutPacket packet(NXA_POWER_PACKET, 0);
     packet.Encode1(0);
@@ -486,6 +508,10 @@ void CClientPlatformNexonAmerica::vfunc_51()
     CDiscordManagerCli::DestroyInstance();
 }
 
+struct ServiceIds {
+    CStringA strIds[6];                                         // by the index of vfunc_74
+};
+
 // The service id: the one of the launcher, else a fixed one for the index of vfunc_74. The image has ten digit numbers
 // at the indexes 4 and 5, one pair for the launcher and one for Steam; they are left out here.
 // @gms 0x1406a3720 ?vfunc_75@CClientPlatformNexonAmerica@@UEAA?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
@@ -496,16 +522,20 @@ CStringA CClientPlatformNexonAmerica::vfunc_75()
         return strServiceId;
     if (!m_strTrackingServiceId.IsEmpty())
         return m_strTrackingServiceId;
-    CStringA aServiceIds[2][6];
-    aServiceIds[0][4] = "";
-    aServiceIds[0][5] = "";
-    aServiceIds[1][4] = "";
-    aServiceIds[1][5] = "";
+    ServiceIds aPlatforms[2];
+    aPlatforms[0].strIds[4] = "";
+    aPlatforms[0].strIds[5] = "";
+    aPlatforms[1].strIds[4] = "";
+    aPlatforms[1].strIds[5] = "";
     unsigned nIndex = vfunc_74();
-    if (m_nPlatform == NXA_PLATFORM_LAUNCHER)
-        strServiceId = aServiceIds[0][nIndex];
-    else if (m_nPlatform == NXA_PLATFORM_STEAM)
-        strServiceId = aServiceIds[1][nIndex];
+    switch (m_nPlatform) {
+    case NXA_PLATFORM_LAUNCHER:
+        strServiceId = aPlatforms[0].strIds[nIndex];
+        break;
+    case NXA_PLATFORM_STEAM:
+        strServiceId = aPlatforms[1].strIds[nIndex];
+        break;
+    }
     return strServiceId;
 }
 
@@ -528,11 +558,13 @@ bool CClientPlatformNexonAmerica::LoadRegions(ATL::CAtlArray<Unk_RlPtr>& aRegion
 {
     aRegions.RemoveAll();
     TiXmlDocument doc;
-    if (!doc.LoadFile(s_pszRegionFile, TIXML_ENCODING_UNKNOWN))
-        return false;
-    TiXmlElement* pRoot = GetFirstChildElement(&doc);
-    if (pRoot != 0) {
+    if (doc.LoadFile(s_pszRegionFile, TIXML_ENCODING_UNKNOWN)) {
+        TiXmlElement* pRoot = GetFirstChildElement(&doc);
+        if (pRoot == 0)
+            return true;
         for (TiXmlElement* pElem = pRoot->FirstChildElement("region"); pElem != 0; pElem = pElem->NextSiblingElement("region")) {
+            if (pElem == 0)
+                continue;
             Unk_RlPtr region((Unk_SocketNew(0)));
             XmlGetAttr(pElem, "id", region->m_id);
             XmlGetAttr(pElem, "name", region->m_label);
@@ -541,8 +573,9 @@ bool CClientPlatformNexonAmerica::LoadRegions(ATL::CAtlArray<Unk_RlPtr>& aRegion
             XmlGetAttr(pElem, "status", region->m_status);
             aRegions.Add(region);
         }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // @gms 0x1406a3ca0 ?SaveDefaultRegions@CClientPlatformNexonAmerica@@AEAAXXZ
@@ -553,6 +586,7 @@ void CClientPlatformNexonAmerica::SaveDefaultRegions()
     ((TiXmlNode*)(void*)&doc)->InsertEndChild((const TiXmlNode&)declaration);
     TiXmlElement root("ms2");
 
+    {
     TiXmlElement west("region");
     XmlSetAttr(&west, "id", "uswest");
     XmlSetAttr(&west, "name", "Paperwood (US West)");
@@ -592,9 +626,10 @@ void CClientPlatformNexonAmerica::SaveDefaultRegions()
     XmlSetAttr(&brazil, "icon", "icon_sever_01.png");
     XmlSetAttr(&brazil, "status", "1");
     root.InsertEndChild(brazil);
+    }
 
     ((TiXmlNode*)(void*)&doc)->InsertEndChild(root);
-    doc.SaveFile("./Config/Region.xml");
+    doc.SaveFile("Config/Region.xml");
 }
 
 // @gms 0x1406a4140 ?ReadPlatformArgument@CClientPlatformNexonAmerica@@AEAAXXZ
@@ -602,16 +637,16 @@ void CClientPlatformNexonAmerica::ReadPlatformArgument()
 {
     for (int i = 0; i < __argc; i++) {
         CString strArg(__argv[i]);
-        if (strArg[0] != '-')
-            continue;
-        ATL::CAtlArray<CString> aParts;
-        FUN_14028c3e0(strArg, aParts, "=", 2);
-        if (aParts.GetCount() > 1 && aParts[0].CompareNoCase("--nxapp") == 0) {
-            if (aParts[1].CompareNoCase("nxl") == 0)
-                m_nPlatform = NXA_PLATFORM_LAUNCHER;
-            else if (aParts[1].CompareNoCase("nxsteam") == 0)
-                m_nPlatform = NXA_PLATFORM_STEAM;
-            return;
+        if (strArg[0] == '-') {
+            ATL::CAtlArray<CString> aParts;
+            FUN_14028c3e0(strArg, aParts, "=", 2);
+            if (aParts.GetCount() >= 2 && aParts[0].CompareNoCase("--nxapp") == 0) {
+                if (aParts[1].CompareNoCase("nxl") == 0)
+                    m_nPlatform = NXA_PLATFORM_LAUNCHER;
+                else if (aParts[1].CompareNoCase("nxsteam") == 0)
+                    m_nPlatform = NXA_PLATFORM_STEAM;
+                return;
+            }
         }
     }
 }
@@ -623,13 +658,13 @@ void CClientPlatformNexonAmerica::ReadTicketArgument()
         return;
     for (int i = 0; i < __argc; i++) {
         CString strArg(__argv[i]);
-        if (strArg[0] != '-')
-            continue;
-        ATL::CAtlArray<CString> aParts;
-        Unk_SplitImplA(strArg, &aParts, "=");
-        if (aParts.GetCount() > 1 && aParts[0].CompareNoCase("--ticket") == 0) {
-            m_strTicket = aParts[1];
-            return;
+        if (strArg[0] == '-') {
+            ATL::CAtlArray<CString> aParts;
+            Unk_SplitImplA(strArg, &aParts, "=");
+            if (aParts.GetCount() >= 2 && aParts[0].CompareNoCase("--ticket") == 0) {
+                m_strTicket = aParts[1];
+                return;
+            }
         }
     }
 }
@@ -640,17 +675,17 @@ void CClientPlatformNexonAmerica::ReadTrackingArguments()
 {
     for (int i = 0; i < __argc; i++) {
         CString strArg(__argv[i]);
-        if (strArg[0] != '-')
-            continue;
-        ATL::CAtlArray<CString> aParts;
-        Unk_SplitImplA(strArg, &aParts, "=");
-        if (aParts.GetCount() > 1) {
-            if (aParts[0].CompareNoCase("--tracking_uid") == 0 && aParts[1] != "{tracking_uid}")
-                m_strTrackingUid = aParts[1];
-            if (aParts[0].CompareNoCase("--tracking_sessionid") == 0 && aParts[1] != "{tracking_sessionid}")
-                m_strTrackingSessionId = aParts[1];
-            if (aParts[0].CompareNoCase("--tracking_serviceid") == 0 && aParts[1] != "{tracking_serviceid}")
-                m_strTrackingServiceId = aParts[1];
+        if (strArg[0] == '-') {
+            ATL::CAtlArray<CString> aParts;
+            Unk_SplitImplA(strArg, &aParts, "=");
+            if (aParts.GetCount() >= 2) {
+                if (aParts[0].CompareNoCase("--tracking_uid") == 0 && aParts[1] != "{tracking_uid}")
+                    m_strTrackingUid = aParts[1];
+                if (aParts[0].CompareNoCase("--tracking_sessionid") == 0 && aParts[1] != "{tracking_sessionid}")
+                    m_strTrackingSessionId = aParts[1];
+                if (aParts[0].CompareNoCase("--tracking_serviceid") == 0 && aParts[1] != "{tracking_serviceid}")
+                    m_strTrackingServiceId = aParts[1];
+            }
         }
     }
 }

@@ -1,3 +1,15 @@
+442a
+#endif
+#else   // MS2_GMS2
+inline void NiMesh::UpdateCachedPrimitiveCount()
+#endif  // MS2_GMS2
+.
+441a
+#ifdef MS2_GMS2
+#ifdef EE_MS2_MESH_PRIMITIVE_COUNT_FORCE   // the unit has this body in its callers
+__forceinline void NiMesh::UpdateCachedPrimitiveCount()
+#else
+.
 362a
         if (DAT_143afbba0)
             DAT_143afbba0();

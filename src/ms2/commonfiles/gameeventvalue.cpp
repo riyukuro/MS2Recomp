@@ -775,7 +775,7 @@ bool CGameEventValueItemBox::Add(MS2Ptr<ItemBoxEventContext> spContext)
         return false;
     m_contexts[spContext->m_fieldID] = spContext;
 #else   // MS2_GMS2
-    const ItemBoxEventContext* pContext = spContext.get();
+    const MS2Ptr<ItemBoxEventContext>& pContext = spContext;
     if (m_contexts.find(pContext->m_fieldID) != m_contexts.end())
         return false;
     m_contexts[pContext->m_fieldID] = spContext;
@@ -1010,12 +1010,8 @@ CGameEventValueBattlePetSpawn::CGameEventValueBattlePetSpawn() : m_time(0) {}
 void CGameEventValueBattlePetSpawn::AddSpawn(int eventId, const CStringW& strValues)
 {
     MS2Ptr<CXmlData> spXml(new CXmlData(strValues));
-#ifndef MS2_GMS2
     if (spXml == NULL)
         return;
-#else   // MS2_GMS2
-    if (spXml != NULL) {
-#endif  // !MS2_GMS2
     CStringW strFields = spXml->FUN_14042cad0(L"targetFieldIDs", L"");
     if (strFields.IsEmpty())
         return;
@@ -1063,22 +1059,14 @@ void CGameEventValueBattlePetSpawn::AddSpawn(int eventId, const CStringW& strVal
         }
         m_time = GenerateUniqueId();
     }
-
-#ifdef MS2_GMS2
-    }
-#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1404255B0, CGameEventValueBattlePetSpawn, AddSpawn, 2432, 0x3F609DD6);
 // @0x140425f40
 void CGameEventValueBattlePetSpawn::RemoveSpawn(int eventId, const CStringW& strValues)
 {
     MS2Ptr<CXmlData> spXml(new CXmlData(strValues));
-#ifndef MS2_GMS2
     if (spXml == NULL)
         return;
-#else   // MS2_GMS2
-    if (spXml != NULL) {
-#endif  // !MS2_GMS2
     CStringW strFields = spXml->FUN_14042cad0(L"targetFieldIDs", L"");
     if (strFields.IsEmpty())
         return;
@@ -1111,22 +1099,14 @@ void CGameEventValueBattlePetSpawn::RemoveSpawn(int eventId, const CStringW& str
             m_endTimes.SetAt(fieldId, GenerateUniqueId());
         }
     }
-
-#ifdef MS2_GMS2
-    }
-#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140425F40, CGameEventValueBattlePetSpawn, RemoveSpawn, 1068, 0x6821C565);
 // @0x140426380
 void CGameEventValueBattlePetSpawn::AddImprove(unsigned eventId, const CStringW& strValues)
 {
     MS2Ptr<CXmlData> spXml(new CXmlData(strValues));
-#ifndef MS2_GMS2
     if (spXml == NULL)
         return;
-#else   // MS2_GMS2
-    if (spXml != NULL) {
-#endif  // !MS2_GMS2
     CStringW strFields = spXml->FUN_14042cad0(L"targetFieldIDs", L"");
     ATL::CAtlArray<unsigned> fields;
     FUN_140274fc0(strFields, &fields, L",");
@@ -1145,22 +1125,14 @@ void CGameEventValueBattlePetSpawn::AddImprove(unsigned eventId, const CStringW&
             m_improves.SetAt(fields[i], improve);
         }
     }
-
-#ifdef MS2_GMS2
-    }
-#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x140426380, CGameEventValueBattlePetSpawn, AddImprove, 873, 0x1C53C5B8);
 // @0x1404266f0
 void CGameEventValueBattlePetSpawn::RemoveImprove(int eventId, const CStringW& strValues)
 {
     MS2Ptr<CXmlData> spXml(new CXmlData(strValues));
-#ifndef MS2_GMS2
     if (spXml == NULL)
         return;
-#else   // MS2_GMS2
-    if (spXml != NULL) {
-#endif  // !MS2_GMS2
     CStringW strFields = spXml->FUN_14042cad0(L"targetFieldIDs", L"");
     ATL::CAtlArray<unsigned> fields;
     FUN_140274fc0(strFields, &fields, L",");
@@ -1177,10 +1149,6 @@ void CGameEventValueBattlePetSpawn::RemoveImprove(int eventId, const CStringW& s
             m_improves.RemoveKey(fields[i]);
         }
     }
-
-#ifdef MS2_GMS2
-    }
-#endif  // MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x1404266F0, CGameEventValueBattlePetSpawn, RemoveImprove, 613, 0xCA23B95A);
 // @0x140426960
@@ -1942,6 +1910,7 @@ MS2_REPLACE_METHOD(0x140429FD0, CGameEventValueLimitedQuantity, GetByKey, 254, 0
 // @0x14042a0e0
 void CGameEventValueLimitedQuantity::Add(MS2Ptr<LimitedQuantityContext> spContext)
 {
+#ifndef MS2_GMS2
     Unk_CriticalSectionLock lock(m_lock, 1);
     if (!spContext)
         return;
@@ -1952,6 +1921,19 @@ void CGameEventValueLimitedQuantity::Add(MS2Ptr<LimitedQuantityContext> spContex
         return;
     m_keys[spContext->m_1c] = spContext->m_eventId;
     m_contexts[spContext->m_eventId] = spContext;
+#else   // MS2_GMS2
+    const MS2Ptr<LimitedQuantityContext>& kContext = spContext;
+    Unk_CriticalSectionLock lock(m_lock, 1);
+    if (!spContext)
+        return;
+    if (kContext->m_1c == 0 || kContext->m_eventId == 0)
+        return;
+    std::map<unsigned, unsigned>::iterator it = m_keys.find(kContext->m_1c);
+    if (it != m_keys.end())
+        return;
+    m_keys[kContext->m_1c] = kContext->m_eventId;
+    m_contexts[kContext->m_eventId] = spContext;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14042A0E0, CGameEventValueLimitedQuantity, Add, 377, 0xDEA51D0F);
 // @0x14042a260

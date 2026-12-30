@@ -81,7 +81,7 @@ public:
     __int64 GetAverageStat();                                            // 0x141335780 mean attack
     __int64 GetStatBonus(int nStat);                                   // 0x141335830 bonus of a stat
     float GetBasicStat(int nStat, float* pfBase, float* pfBonus, float* pfTotal);   // 0x141335940 basic stat
-    float GetSpecialStat(int nStat, bool bTenth, float* pfBase, float* pfBonus, float* pfTotal);   // 0x141335d20 special stat
+    float GetSpecialStat(int nStat, bool /*GMS2 int*/ bTenth, float* pfBase, float* pfBonus, float* pfTotal);   // 0x141335d20 special stat
     Scaleform::GFx::Value BuildBasicStatRow(int nStat, int nContainer, int nLabel /*GMS2 nLabel, int bRate*/);    // 0x141335e00 basic stat row
     Scaleform::GFx::Value BuildSpecialStatRow(int nStat, int nContainer, int nLabel /*GMS2 nLabel, int bTenth*/);    // 0x1413363d0 special stat row
     Scaleform::GFx::Value BuildShieldRow(unsigned int nContainer, int nLabel);      // 0x1413369a0 shield row

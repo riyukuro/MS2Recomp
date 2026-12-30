@@ -1,7 +1,12 @@
 812,824c
     // MS2: formats into an alloca buffer (malloc when alloca yields null, 0 when neither) instead of a temp internal_string
+#if !defined(EE_CONFIG_SHIPPING)
     bool heapBuf = false;
     size_t bytesBuf = efd::Vscprintf(format_sz, args) + 1;
+#else  // MS2: the global client
+    int bytesNeeded = efd::Vscprintf(format_sz, args); bool heapBuf = false;
+    size_t bytesBuf = bytesNeeded + 1;
+#endif
     char* pBuf = (char*)alloca(bytesBuf);
     if (!pBuf)
     {
@@ -15,8 +20,13 @@
 .
 793,805c
     // MS2: formats into an alloca buffer (malloc when alloca yields null, 0 when neither) instead of a temp internal_string
+#if !defined(EE_CONFIG_SHIPPING)
     bool heapBuf = false;
     size_t bytesBuf = efd::Vscprintf(format_sz, args) + 1;
+#else  // MS2: the global client
+    int bytesNeeded = efd::Vscprintf(format_sz, args); bool heapBuf = false;
+    size_t bytesBuf = bytesNeeded + 1;
+#endif
     char* pBuf = (char*)alloca(bytesBuf);
     if (!pBuf)
     {

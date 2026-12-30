@@ -33,6 +33,10 @@ CString GetXmlPath(const CString& strDir, const CString& strFile);    // Table/<
 unsigned int GetUIntAttr(TiXmlElement* pElem, const char* pszName, unsigned int nDefault);
 void FUN_140275080(CString& str, void* pOut, const char* pszDelim);      // splits into a std::vector<CString>
 
+#ifdef MS2_GMS2
+#include "ms2/placeholder/splitvector_gms2.h"
+#endif  // MS2_GMS2
+
 #ifndef MS2_HOOK_DLL   // the hook DLL binds the exe's init flag (symbols-manual.tsv)
 bool CCoupleEmotionTable::s_bInit;
 #endif
@@ -50,7 +54,7 @@ inline void Unk_CoupleEmotionLog(CLogString* log, int level, int category, const
 // @0x1402c8940
 inline void Unk_CoupleEmotionSplit(CString& str, std::vector<CString>& vec, const char* pszDelim)
 {
-    FUN_140275080(str, &vec, pszDelim);
+    FUN_140275080 /*GMS2 VectorSplit*/(str, &vec, pszDelim);
 }
 
 // @0x1402c8970

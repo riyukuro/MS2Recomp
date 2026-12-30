@@ -30,7 +30,11 @@
 #include "hook/ms2hook.h"
 
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a service getter stand-in)
+#ifndef MS2_GMS2
 int FUN_14151e740();                                            // GFx allocator bytes in use
+#else   // MS2_GMS2
+extern int DAT_143b0d788;                                       // GFx system allocation total (bytes)
+#endif  // !MS2_GMS2
 class GFxMovieEventHandler { public: static void SetImeEnabled(bool bEnable); };   // gfxmovie.h; IME enable flag
 CLogString* GetLogString();
 
@@ -144,7 +148,11 @@ MS2_REPLACE_METHOD(0x1422E9DF0, GFxService, vfunc_19, 81, 0x819939CB);
 int GFxService::GetSysAllocBytesInUse()
 {
     if (m_pSysAlloc)
+#ifndef MS2_GMS2
         return FUN_14151e740();
+#else   // MS2_GMS2
+        return DAT_143b0d788;
+#endif  // !MS2_GMS2
     return 0;
 }
 MS2_REPLACE_METHOD(0x1422E9E50, GFxService, GetSysAllocBytesInUse, 35, 0x1F721578);

@@ -75,3 +75,8 @@
 140ac2cf0	141413d80	UpdateControllers with the highlight function inlined
 14062e860	140bc74a0	item slot search
 14062eb60	140bc7770	movie clip search
+140b1fda0	0	destructor of a vector of cached scene data, not the response's destructor
+140143c40	0	IMessage::GetParentClassMap with the map made in place
+1412d8d10	1422c90d0	the names changed since the last call are sent to their bindings; the two sets are maps
+141846950	0	exit function of the socket start-up object
+141475810	0	five-number constructor of an engine class, no KMS counterpart

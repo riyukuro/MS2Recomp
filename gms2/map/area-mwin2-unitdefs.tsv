@@ -1,0 +1,18 @@
+#unit	macro	text	why
+aseffect.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	the image calls it in this unit
+uisystemshopdialog.cpp	MS2_GMS2_SKIP_ASData__PopValue	1	the image calls it in this unit
+asloader.cpp	MS2_GMS2_SKIP_AScript__FUN_1422bb890	1	the image calls it in this unit
+uimaillistdialog.cpp	MS2_GMS2_UB_14026a1f0	1	the image calls it in this unit
+uiwritemusicdialog.cpp	MS2_GMS2_UB_1422dfce0	1	the image calls AddItemLabel in this unit
+uirealestatesell.cpp	MS2_GMS2_SKIP_Unk_UGCGroup__dtor	1	the image expands the destructor in this unit
+uipcinfodialog.cpp	MS2_GMS2_UB_140caa1c0	1	the image calls it in this unit
+uipcinfodialog.cpp	MS2_GMS2_UB_140caa1e0	1	the image calls it in this unit
+uimaillistdialog.cpp	MS2_GMS2_UB_1403bae00	1	the image calls GetPayType in this unit
+nifeffectparam.cpp	EE_MS2_CLONINGPROCESS_INLINE	__forceinline	the image expands the constructor in this unit
+uiitemblueprintcreatedialog.cpp	MS2_GMS2_SKIP_FUN_1422bcea0	1	the image calls it in this unit
+asarray.cpp	MS2_GMS2_SKIP_AScript__GetValue	1	the image calls it in this unit
+npcdata.cpp	MS2_GMS2_SKIP_CCacheData__dtor	1	the image calls it in this unit
+uidungeonexpenserewarddialog.cpp	MS2_GMS2_SKIP_FUN_140710590	1	the image calls it in this unit
+itemdata.cpp	MS2_GMS2_MODELGROUP_EXPANDED	1	the image expands the destructors in this unit
+winhttpclient.cpp	_CRT_MEMCPY_S_INLINE	__forceinline	the image expands memcpy_s in the checked copy
+astooltip.cpp	MS2_GMS2_SKIP_CEquipItem__GetItem	1	the image calls it in this unit

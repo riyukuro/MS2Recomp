@@ -19,10 +19,13 @@ statedead.cpp	MS2_GMS2_SKIP_WorldService__GetLocalPlayer	1	the image calls it in
 statedead.cpp	MS2_GMS2_SKIP_GameObject__GetObjectId	1	the image calls it in this unit
 stateglide.cpp	MS2_GMS2_SKIP_GameObjectController__SetKVelocity	1	the image calls it in this unit
 stateglide.cpp	MS2_GMS2_SKIP_PCBase__GetStateMgr	1	the image calls it in this unit
-statecoupleemotion.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
-bonerotateinterpolator.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
 rootrotateinterpolator.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
 camera.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
+bonerotateinterpolator.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image expands some matrix products of this unit and calls others
+bonerotateinterpolator.cpp	EE_MS2_MATRIX3_MUL_INLINE	inline	the image expands some matrix products of this unit and calls others
+statecoupleemotion.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image expands some matrix products of this unit and calls others
+statecoupleemotion.cpp	EE_MS2_MATRIX3_MUL_INLINE	inline	the image expands some matrix products of this unit and calls others
+camera.cpp	EE_MS2_MATRIX3_MUL_INLINE	inline	the kept copy of NiTransform's product stands here with the matrix product expanded
 caprotationcontroller.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
 rideeinterpolator.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit
 effectservice.cpp	MS2_GMS2_SKIP_MATRIX3_MUL_FORCE	1	the image calls the matrix product in this unit

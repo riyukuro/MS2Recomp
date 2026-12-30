@@ -129,6 +129,10 @@ static CString s_strSkill7 = "skill";
 static CString s_strStun7 = "stun";
 static Unk_1402a9d70 s_unk1402a9d70_7(17, 0.75f, 0.25f, 2.25f, 10);
 
+#ifdef MS2_GMS2
+static CString s_strSortTypeName[7] = { "None", "Buy", "Like", "PriceLow", "PriceHigh", "Create", "EnumEnd" };
+#endif  // MS2_GMS2
+
 EE_IMPLEMENT_CONCRETE_CLASS_INFO(CStateService);
 
 static CString s_strSkill8 = "skill";
@@ -810,6 +814,7 @@ bool StateMoveSkill::vfunc_38(StateData* pData)
     return true;
 }
 #else   // MS2_GMS2
+template <> __forceinline MS2Ptr<SkillLevelData>& MS2Ptr<SkillLevelData>::operator=(const MS2Ptr<SkillLevelData>& o) { o.AddRef(); if (m_p) { ReleaseImpl(0); m_p = 0; } m_p = o.m_p; return *this; }
 // @gms 0x140c77160 ?vfunc_38@StateMoveSkill@@QEAAHPEAVStateData@@@Z
 // The level needs motion data too.
 __declspec(noinline) int StateMoveSkill::vfunc_38(StateData* pData)

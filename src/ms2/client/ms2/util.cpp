@@ -71,6 +71,8 @@ FMT_VARIADIC_W(CStringW, FUN_14028dee0, int)
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/clientconstants.h"
+#define MS2_GMS2_UTF8_LESS_CALLED
+#include "ms2/placeholder/animsvc_gms2.h"
 #endif  // MS2_GMS2
 // The exe links _mkdir statically (0x1420b1a80): redeclare it without dllimport
 #if defined(__clang__)
@@ -1279,6 +1281,7 @@ float GetBezierLength(Vector3 kStart, Vector3 kControl, Vector3 kEnd)
 {
     Vector3 kA;
     Vector3 kB;
+#ifndef MS2_GMS2
     kA = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>((kStart - (2.0f * kControl)))) + reinterpret_cast<const efd::Point3&>(kEnd)));
     kA = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(static_cast<const Vector3&>((kStart - (2.0f * kControl)))) + reinterpret_cast<const efd::Point3&>(kEnd)));
     kB = ((2.0f * kControl) - (2.0f * kStart));
@@ -1289,6 +1292,13 @@ float GetBezierLength(Vector3 kStart, Vector3 kControl, Vector3 kEnd)
     float fB = 4.0f * (fAB + (reinterpret_cast<const efd::Point3&>(kA) * reinterpret_cast<const efd::Point3&>(kB)));
     float fBB = (reinterpret_cast<const efd::Point3&>(kB) * reinterpret_cast<const efd::Point3&>(kB));
     float fC = fBB + (reinterpret_cast<const efd::Point3&>(kB) * reinterpret_cast<const efd::Point3&>(kB));
+#else   // MS2_GMS2
+    kA = kStart - 2.0f * kControl + kEnd;
+    kB = 2.0f * kControl - 2.0f * kStart;
+    float fA = 4.0f * (kA * kA + kA * kA);
+    float fB = 4.0f * (kA * kB + kA * kB);
+    float fC = kB * kB + kB * kB;
+#endif  // !MS2_GMS2
     float fSqrtAll = 2.0f * sqrt(fA + fB + fC);
     float fSqrtA = sqrt(fA);
     float fTermA = 2.0f * fA * fSqrtA;
@@ -1351,12 +1361,21 @@ void NormalizeColor(NiColor* pColor)
     IntToDouble(Float3ToArgb(reinterpret_cast<const Unk_UtilFloat3*>(pColor)));
 }
 #else   // MS2_GMS2
+// The colour as 0xffRRGGBB.
+__forceinline unsigned PackOpaqueColor(const NiColor& kColor)
+{
+    unsigned nRed = kColor.r >= 1.0f ? 255 : (kColor.r <= 0.0f ? 0 : (unsigned)(kColor.r * 255.0f + 0.5f));
+    unsigned nGreen = kColor.g >= 1.0f ? 255 : (kColor.g <= 0.0f ? 0 : (unsigned)(kColor.g * 255.0f + 0.5f));
+    unsigned nBlue = kColor.b >= 1.0f ? 255 : (kColor.b <= 0.0f ? 0 : (unsigned)(kColor.b * 255.0f + 0.5f));
+    return 0xff000000 | (nRed << 16) | (nGreen << 8) | nBlue;
+}
+
 // @gms 0x140ea9630 ?NormalizeColor@@YANPEAVNiColor@@@Z
 double NormalizeColor(NiColor* pColor)
 {
     if (pColor->r > 1.0f || pColor->g > 1.0f || pColor->b > 1.0f)
         *pColor = *pColor / 255.0f;
-    return (double)(int)MS2Color(pColor->r, pColor->g, pColor->b, 1.0f).operator unsigned();
+    return (double)(int)PackOpaqueColor(*pColor);
 }
 #endif  // !MS2_GMS2
 
@@ -1469,8 +1488,13 @@ void SetHighlight(NiAVObject* pRoot, bool bEnable, const Unk_Colc& kColor)
     if (pRoot == NULL)
         return;
     Unk_SceneWalker kWalk((NiAVObject*)(pRoot));
+#ifndef MS2_GMS2
     while ((size_t)FUN_1414d3ff0(&kWalk) > 0) {
         NiAVObject* pCurrent = reinterpret_cast<ATL::CAtlList<NiAVObject*>*>(&kWalk)->RemoveHead();
+#else   // MS2_GMS2
+    while (kWalk.m_list.GetCount() > 0) {
+        NiAVObject* pCurrent = kWalk.m_list.RemoveHead();
+#endif  // !MS2_GMS2
         NiObject* pTag = NiObject::DynamicCast(&NiStringExtraData::ms_RTTI, (class NiObject const*)(((class NiObject*)((class NiObjectNET*)(class NiObjectNET*)(pCurrent))->GetExtraData(DAT_143ae51b8))));
         if (pTag != NULL && ((NiStringExtraData*)pTag)->GetValue().ContainsNoCase(DAT_143ae50e8.operator const char*()))
             continue;
@@ -1493,8 +1517,13 @@ void FUN_141b71f20(NiAVObject* pRoot, bool bEnable, unsigned uColor, bool bSkipE
     if (pRoot == NULL)
         return;
     Unk_SceneWalker kWalk((NiAVObject*)(pRoot));
+#ifndef MS2_GMS2
     while ((size_t)FUN_1414d3ff0(&kWalk) > 0) {
         NiAVObject* pCurrent = reinterpret_cast<ATL::CAtlList<NiAVObject*>*>(&kWalk)->RemoveHead();
+#else   // MS2_GMS2
+    while (kWalk.m_list.GetCount() > 0) {
+        NiAVObject* pCurrent = kWalk.m_list.RemoveHead();
+#endif  // !MS2_GMS2
         NiObject* pTag = NiObject::DynamicCast(&NiStringExtraData::ms_RTTI, (class NiObject const*)(((class NiObject*)((class NiObjectNET*)(class NiObjectNET*)(pCurrent))->GetExtraData(DAT_143ae51b8))));
         if (pTag != NULL && ((NiStringExtraData*)pTag)->GetValue().ContainsNoCase(DAT_143ae50e8.operator const char*()))
             continue;
@@ -1617,7 +1646,11 @@ MS2_REPLACE_METHOD(0x141b72470, Unk_UtilColorData, GetGreen, 16, 0x5463A882);
 float GetTextKeyTime(NiControllerSequence* pSeq, const NiFixedString& kKey)
 {
     if (!((efd::FixedString*)&static_cast<class NiFixedString const&>(kKey))->Exists()) {
+#ifndef MS2_GMS2
         return -FLT_MAX;
+#else   // MS2_GMS2
+        return NiControllerSequence::INVALID_TIME;
+#endif  // !MS2_GMS2
     } else {
         NiTextKeyMatch kMatch(kKey);
         return pSeq->GetKeyTimeAt(&kMatch);

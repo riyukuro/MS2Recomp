@@ -97,16 +97,20 @@ class ASGameEntity : public ASDisplayObject { public: virtual void vfunc_2(int, 
 class Unk_RewardOtherDialog : public UIDialog { public: void FUN_1419f6a70(int nType, CStringW strText, int nTime); };
 class UIMassiveEvent* FindMassiveEvent(int);   // C3: was FindMassiveEvent
 
+#ifndef MS2_GMS2
 class Unk_PopupMenuInfo
 {
 public:
     Unk_PopupMenuInfo(float x, float y, int a, int b, int c, CString str, void* p);
-    ~Unk_PopupMenuInfo /*GMS2 Unk_PopupMenuInfo() {} void GmsUnk_PopupMenuInfo*/();
+    ~Unk_PopupMenuInfo();
 private:
     // 0x80 bytes as scalars (an array would add a /GS cookie the exe's frame lacks)
     void* m_00; void* m_08; void* m_10; void* m_18; void* m_20; void* m_28; void* m_30; void* m_38; void* m_40;
     void* m_48; void* m_50; void* m_58; void* m_60; void* m_68; void* m_70; void* m_78;
 };
+#else   // MS2_GMS2
+#include "ms2/placeholder/popupmenuinfo_gms2.h"
+#endif  // !MS2_GMS2
 class Unk_PopupMenu;
 class UIPopUpMenu
 {
@@ -485,8 +489,13 @@ void UIPvPGuildTeamDialog::FUN_14133b900(unsigned nEndTime)
     if (GetServerTick() > nEndTime) {
         CStringW strTime(L"0000");
         m_spComponent->Invoke("setTime", strTime);
+#ifndef MS2_GMS2
     }
     else {
+#else   // MS2_GMS2
+        return;
+    }
+#endif  // !MS2_GMS2
         unsigned nRemain = nEndTime - GetServerTick();
         int nSec = nRemain / 1000;
         int nMin = nSec / 60;
@@ -494,7 +503,9 @@ void UIPvPGuildTeamDialog::FUN_14133b900(unsigned nEndTime)
         CStringW strTime;
         strTime.Format(L"%02d%02d", nMin, nRest);
         m_spComponent->Invoke("setTime", strTime);
+#ifndef MS2_GMS2
     }
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14133B900, UIPvPGuildTeamDialog, FUN_14133b900, 423, 0xE91E54AA);
 

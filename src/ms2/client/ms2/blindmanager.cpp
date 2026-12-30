@@ -5,6 +5,11 @@
 #define MS2_THIS_FILE "e:\\build\\kr\\22_04\\ms2code\\client\\ms2\\blindmanager.cpp"
 #include "ms2/placeholder/ms2stdafx.h"
 #include "ms2/placeholder/blindmanager.h"
+
+#ifdef MS2_GMS2
+#include "ms2/commonfiles/tinystr.h"   // before the document: one name for the empty text
+#define MS2_GMS2_TIXML_STRING
+#endif  // MS2_GMS2
 #include "ms2/placeholder/tixmldocument.h"
 #include "ms2/commonfiles/filesystem.h"
 #include "ms2/commonfiles/featuremanager.h"

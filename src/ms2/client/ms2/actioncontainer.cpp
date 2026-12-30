@@ -96,6 +96,11 @@
 // ---- statics (.text$di): two copies of the shared header statics ------------------------------------------------------
 
 #include "ms2/placeholder/header_statics_a.h"
+
+#ifdef MS2_GMS2
+// The image expands the log call of the table loader in this file.
+template <class T> void Unk_AchieveLog(class CLogString*, int, int, const wchar_t*, const T&);
+#endif  // MS2_GMS2
 int XmlGetAttr(class TiXmlElement*, char const*, unsigned int&);   // C3: was FUN_140873220
 int XmlGetAttr(class TiXmlElement*, char const*, CStringA&);   // C3: was FUN_1408733e0
 

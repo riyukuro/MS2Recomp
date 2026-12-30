@@ -21,7 +21,9 @@ public:
     virtual int vfunc_1();                                          //  1 0x1409acc30 the item id
     virtual __int64 vfunc_6();                                      //  6 0x1409accb0 the payback
     virtual __int64 vfunc_7();                                      //  7 0x1409acdc0 the payback discount
+#ifndef MS2_GMS2
     virtual __int64 vfunc_9();                                      //  9 0x1409aced0 the random payback
+#endif  // !MS2_GMS2
     // @0x140a8e4e0 (inline COMDAT, paybackmanagerclient.cpp)
     MS2Ptr<CMeratMarketProduct> GetProduct() { return m_spProduct; }
     // @0x140d66b00 (inline COMDAT, meratmarketman.cpp)

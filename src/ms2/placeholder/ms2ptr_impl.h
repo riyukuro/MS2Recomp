@@ -11,20 +11,24 @@
 #include "ms2/placeholder/ascript.h"
 #include "ms2/placeholder/cptred.h"
 
-template <class T> MS2Ptr<T>::MS2Ptr() { m_p = 0; }
-template <class T> MS2Ptr<T>::MS2Ptr(int) { m_p = 0; }
+template <class T> MS2Ptr /*GMS2 inline MS2Ptr*/<T>::MS2Ptr() { m_p = 0; }
+template <class T> MS2Ptr /*GMS2 inline MS2Ptr*/<T>::MS2Ptr(int) { m_p = 0; }
+#ifndef MS2_GMS2
 template <class T> MS2Ptr<T>::MS2Ptr(T* p) { m_p = p; AddRef(); }
-template <class T> MS2Ptr<T>::MS2Ptr(const MS2Ptr& o) { m_p = o.m_p; AddRef(); }
-template <class T> MS2Ptr<T>::~MS2Ptr() { Release(); }
-template <class T> MS2Ptr<T>& MS2Ptr<T>::operator=(const MS2Ptr& o)
+#else   // MS2_GMS2
+template <class T> inline MS2Ptr<T>::MS2Ptr(T* p, int bAddRef) { m_p = p; if (bAddRef) AddRef(); }
+#endif  // !MS2_GMS2
+template <class T> MS2Ptr /*GMS2 inline MS2Ptr*/<T>::MS2Ptr(const MS2Ptr& o) { m_p = o.m_p; AddRef(); }
+template <class T> MS2Ptr /*GMS2 inline MS2Ptr*/<T>::~MS2Ptr() { Release(); }
+template <class T> MS2Ptr /*GMS2 inline MS2Ptr*/<T>& MS2Ptr<T>::operator=(const MS2Ptr& o)
 {
     o.AddRef();
     Release();
     m_p = o.m_p;
     return *this;
 }
-template <class T> MS2Ptr<T>& MS2Ptr<T>::operator=(int) { Release(); return *this; }
-template <class T> MS2Ptr<T>& MS2Ptr<T>::AssignRaw(T* p)
+template <class T> MS2Ptr /*GMS2 inline MS2Ptr*/<T>& MS2Ptr<T>::operator=(int) { Release(); return *this; }
+template <class T> MS2Ptr /*GMS2 inline MS2Ptr*/<T>& MS2Ptr<T>::AssignRaw(T* p)
 {
     MS2Ptr tmp(p);
     T* pOld = m_p;
@@ -32,20 +36,20 @@ template <class T> MS2Ptr<T>& MS2Ptr<T>::AssignRaw(T* p)
     tmp.m_p = pOld;
     return *this;
 }
-template <class T> bool MS2Ptr<T>::operator==(T* p) const { return m_p == p; }
-template <class T> T* MS2Ptr<T>::get() const { return m_p; }
-template <class T> MS2Ptr<T>::operator T*() const { return m_p; }
-template <class T> T* MS2Ptr<T>::operator->() const { return m_p; }
-template <class T> T& MS2Ptr<T>::operator*() const { return *m_p; }
-template <class T> bool MS2Ptr<T>::IsNull() const { return m_p == 0; }
-template <class T> void MS2Ptr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
-template <class T> void MS2Ptr<T>::AddRefImpl(void*) const { Reference(m_p); }
-template <class T> void MS2Ptr<T>::Reference(T* p) { CPtred::AddRefPtred((CPtred*)p); }
-template <class T> void MS2Ptr<T>::Release()
+template <class T> bool /*GMS2 inline bool*/ MS2Ptr<T>::operator==(T* p) const { return m_p == p; }
+template <class T> T /*GMS2 inline T*/* MS2Ptr<T>::get() const { return m_p; }
+template <class T> MS2Ptr /*GMS2 inline MS2Ptr*/<T>::operator T*() const { return m_p; }
+template <class T> T /*GMS2 inline T*/* MS2Ptr<T>::operator->() const { return m_p; }
+template <class T> T /*GMS2 inline T*/& MS2Ptr<T>::operator*() const { return *m_p; }
+template <class T> bool /*GMS2 inline bool*/ MS2Ptr<T>::IsNull() const { return m_p == 0; }
+template <class T> void /*GMS2 inline void*/ MS2Ptr<T>::AddRef() const { if (m_p) AddRefImpl(0); }
+template <class T> void /*GMS2 inline void*/ MS2Ptr<T>::AddRefImpl(void*) const { Reference(m_p); }
+template <class T> void /*GMS2 inline void*/ MS2Ptr<T>::Reference(T* p) { CPtred::AddRefPtred((CPtred*)p); }
+template <class T> void /*GMS2 inline void*/ MS2Ptr<T>::Release()
 {
     if (m_p)
     {
-        ReleaseImpl(0);
+        ReleaseImpl(0 /*GMS2 (void*)m_p*/);
         m_p = 0;
     }
 }
@@ -69,7 +73,7 @@ template <class T> void MS2Ptr<T>::ReleaseImpl(void*)
 #ifdef MS2_GMS2_RELMARK
 template <class T> void Gms2ReleaseMark(T*);        // relcopy.py: tells the type of each place, never linked
 #endif
-template <class T> void MS2Ptr<T>::ReleaseImpl(void*)
+template <class T> inline void MS2Ptr<T>::ReleaseImpl(void*)
 {
 #ifdef MS2_GMS2_RELMARK
     if (CPtred::ReleasePtred((CPtred*)m_p) == 0)

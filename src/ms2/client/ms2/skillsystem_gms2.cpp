@@ -45,6 +45,7 @@
 #include "ms2/commonfiles/featuremanager.h"
 #include "ms2/commonfiles/achievedata.h"
 #include "ms2/commonfiles/questdatatable.h"
+#include "ms2/commonfiles/skillconfig.h"
 #include "ms2/placeholder/cquestmanagercommon.h"
 #include "ms2/client/ms2/worldservice.h"
 #include "ms2/client/ms2/additionalclilist.h"
@@ -55,7 +56,10 @@
 #include "ms2/client/ms2/stateskill.h"
 #include "ms2/client/ms2/questmanager_2.h"
 
+// MS2_GMS2_LIB forceinline ATL::CAtlList<unsigned>::AddTailList
+
 int GetServerTick();
+unsigned long GetTickCountMs2();
 class Unk_AvPhysicsSvc* GetPhysXHelper();
 class Unk_140166410* FUN_140166410();                    // the feature manager
 __int64 GenerateUniqueId();
@@ -91,11 +95,29 @@ public:
     int m_kCastRepeat;                                    // +0xc060
 };
 
+// The movement component of the character, see skillslot.cpp.
+class Unk_PCMove
+{
+public:
+    bool IsActionKeyDown(int);
+};
+
 class Unk_ItemEquipData : public CItemData { };            // the record CItem::GetData returns
 class Unk_PCBaseComp_b18 : public CPtred { };             // the record handed out by PCBase::vfunc_103 (a CSkillRecord)
 static CSkillRecord* AsSkillRecord(const MS2Ptr<Unk_PCBaseComp_b18>& sp)
 {
     return static_cast<CSkillRecord*>(static_cast<CPtred*>(sp.get()));
+}
+
+// Keeps a new object of a skill with its level; 0 when the skill data has no such skill or level.
+// @gms 0x140c3da40 ?AddSkill@CSkillSystem@@QEAAHIG@Z
+int CSkillSystem::AddSkill(unsigned nSkillId, unsigned short nLevel)
+{
+    MS2Ptr<CSkill> spNew(new CSkill);
+    if (spNew->Init(nSkillId, nLevel) == 0)
+        return 0;
+    m_mapSkill.SetAt(nSkillId, spNew);
+    return 1;
 }
 
 // @gms 0x140c3db20 ?GetCastSkillId@CSkillSystem@@QEAAHV?$MS2Ptr@VCSkill@@@@@Z
@@ -125,23 +147,12 @@ int CSkillSystem::GetOutputSkillId(MS2Ptr<CSkill> spUse)
     return spUse->GetSkillId();
 }
 
-// Puts a new skill object with its level into the map; false when the skill data has no such skill or level.
-__forceinline bool AddSkill(ATL::CAtlMap<unsigned, MS2Ptr<CSkill>>& mapSkill, unsigned nSkillId, unsigned short nLevel)
-{
-    MS2Ptr<CSkill> spNew(new CSkill);
-    if (spNew->Init(nSkillId, nLevel) == 0)
-        return false;
-    mapSkill.SetAt(nSkillId, spNew);
-    return true;
-}
-
 // @gms 0x140c3dd90 ?GetSkill@CSkillSystem@@QEAA?AV?$MS2Ptr@VCSkill@@@@I@Z
 MS2Ptr<CSkill> CSkillSystem::GetSkill(unsigned nSkillId)
 {
-    ATL::CAtlMap<unsigned, MS2Ptr<CSkill>>& mapSkill = m_mapSkill;
     unsigned short nLevel = m_pOwner->GetSkillLevel(nSkillId);
     MS2Ptr<CSkill> spUse;
-    if (mapSkill.Lookup(nSkillId, spUse) || (AddSkill(mapSkill, nSkillId, nLevel) && mapSkill.Lookup(nSkillId, spUse)))
+    if (m_mapSkill.Lookup(nSkillId, spUse) || (AddSkill(nSkillId, nLevel) && m_mapSkill.Lookup(nSkillId, spUse)))
     {
         if (spUse != 0 && spUse->GetLevel() != nLevel && spUse->SetLevel(nLevel) == 0)
             return MS2Ptr<CSkill>(nullptr);
@@ -359,10 +370,10 @@ int CSkillSystem::CheckUse(MS2Ptr<CSkill> spUse, int nRemap, int nKey, int* pErr
                 return 0;
         }
         MS2Ptr<AdditionalLevelData> spEffect = SkillDataTableCli::FUN_140aafef0(spUse->GetSkillId(), spUse->GetLevel());
-        if (spEffect != 0 && spEffect->m_recovery.HasValue())
+        if (spEffect != 0 && spEffect->m_prop.m_recovery.HasValue())
         {
             int nNotice = 0;
-            if (spEffect->m_recovery.m_nHpValue != 0 || spEffect->m_recovery.m_fHpRate != 0.0f)
+            if (spEffect->m_prop.m_recovery.m_nHpValue != 0 || spEffect->m_prop.m_recovery.m_fHpRate != 0.0f)
             {
                 if (m_pOwner->FUN_141670a30(4) <= m_pOwner->FUN_141670a00(4))
                 {
@@ -370,7 +381,7 @@ int CSkillSystem::CheckUse(MS2Ptr<CSkill> spUse, int nRemap, int nKey, int* pErr
                     nNotice = 0x53c;
                 }
             }
-            else if (spEffect->m_recovery.m_nSpValue != 0 || spEffect->m_recovery.m_fSpRate != 0.0f)
+            else if (spEffect->m_prop.m_recovery.m_nSpValue != 0 || spEffect->m_prop.m_recovery.m_fSpRate != 0.0f)
             {
                 if (m_pOwner->FUN_141670a30(7) <= m_pOwner->FUN_141670a00(7))
                 {
@@ -378,7 +389,7 @@ int CSkillSystem::CheckUse(MS2Ptr<CSkill> spUse, int nRemap, int nKey, int* pErr
                     nNotice = 0x53d;
                 }
             }
-            else if (spEffect->m_recovery.m_nEpValue != 0 || spEffect->m_recovery.m_fEpRate != 0.0f)
+            else if (spEffect->m_prop.m_recovery.m_nEpValue != 0 || spEffect->m_prop.m_recovery.m_fEpRate != 0.0f)
             {
                 if (m_pOwner->FUN_141670a30(10) <= m_pOwner->FUN_141670a00(10))
                 {
@@ -396,6 +407,78 @@ int CSkillSystem::CheckUse(MS2Ptr<CSkill> spUse, int nRemap, int nKey, int* pErr
     if (CheckRemapped(spUse, pError) == 0)
         return 0;
     return 1;
+}
+
+// The next skill of the rotation (0: none). It does not run on survival fields. Here and not in skillslot.cpp: the compiler has to see
+// that GetSkill does not keep the pointer it gets.
+// @gms 0x140c40870 ?FUN_1417674a0@CSkillSystem@@QEAAHH@Z
+int CSkillSystem::FUN_1417674a0(int bAny)
+{
+    if (!((class CFeatureManager*)FUN_140166410())->IsFeatureEnabled(0x1c))
+        return 0;
+    if (WorldService::GetInstance()->GetFieldData()->IsSurvivalField())
+        return 0;
+    if (m_nLapenTick > GetTickCountMs2())
+        return 0;
+    if (m_spCompact == 0)
+        return 0;
+    if (!((class Unk_PCMove*)(void*)(m_pOwner->FUN_14166d240()))->IsActionKeyDown((int)m_spCompact->m_30))
+    {
+        m_nLapenDirty = 1;
+        return 0;
+    }
+    if (((CKeyTable*)GetKeyTable())->IsShortKey(((CKeyTable*)GetKeyTable())->FindKeyByActionAndPriority(m_spCompact->m_30, 0)) != 0)
+        return 0;
+    ATL::CAtlList<unsigned> lstAll(10);
+    lstAll.AddTailList(&m_lstLapenSkills);
+    lstAll.AddTailList(&m_lstLapenChains);
+    for (POSITION pos = lstAll.GetHeadPosition(); pos != 0; lstAll.GetNext(pos))
+    {
+        unsigned nSkillId = lstAll.GetAt(pos);
+        MS2Ptr<CSkill> spUse = GetSkill(nSkillId);
+        if (spUse.IsNull())
+            continue;
+        if (bAny == 0)
+        {
+            float fCool = FUN_141765fe0(spUse->GetSkillId(), 0);
+            int bRecharge = spUse->m_spSkill->GetRechargeMaxCount() != 0;
+            if ((bRecharge == 0 && fCool > 0.0f) || (bRecharge != 0 && GetRechargeRemainCount(spUse->m_spSkill) == 0))
+            {
+                if (spUse->m_spLevel->m_beginCondition.m_nUseCoolDownShowUI != 0)
+                    continue;
+                else
+                {
+                    if (m_nCastAllowed == 0)
+                        continue;
+                }
+            }
+        }
+        // Only the first failure after the key went down is shown.
+        int nShow;
+        if (m_nLapenDirty != 0)
+            nShow = SetShowError(1);
+        else
+            nShow = SetShowError(0);
+        int nId = spUse->GetSkillId();
+        unsigned short nLevel = spUse->GetLevel();
+        m_pOwner->FUN_141526c80(nId, nLevel);
+        if (spUse->GetSkillId() != nId || spUse->GetLevel() != nLevel)
+        {
+            spUse = GetSkill(nId);
+            if (spUse.IsNull())
+                continue;
+        }
+        int nError;
+        if (CheckRemapped(spUse, &nError) != 0)
+        {
+            SetShowError(nShow);
+            return nSkillId;
+        }
+        if (m_nLapenDirty != 0)
+            m_nLapenDirty = 0;
+        SetShowError(nShow);
+    }
+    return 0;
 }
 
 // The cooldown and everything the skill takes; pError gets the stat that is too low.
@@ -447,9 +530,8 @@ int CSkillSystem::CheckCost(MS2Ptr<CSkill> spUse, int* pError)
             }
             else if (i == 7)
                 continue;
-            nCost = reinterpret_cast<AdditionalCliList*>(m_pOwner->FUN_1416749a0())->ApplyConsumeRate(i, nCost);
         }
-        else if (i == 7)
+        if (i == 7)
             nCost = CSkill::GetReducedSp(m_pOwner, spUse->m_spLevel->m_nSkillId, nCost);
         else
             nCost = reinterpret_cast<AdditionalCliList*>(m_pOwner->FUN_1416749a0())->ApplyConsumeRate(i, nCost);
@@ -485,17 +567,116 @@ int CSkillSystem::CheckCost(MS2Ptr<CSkill> spUse, int* pError)
         {
             if (m_pOwner->FUN_141676a10() == 0)
                 return 0;
-            if (TSingleton<CPetManager>::GetInstance()->GetInventory()->FUN_140c877e0(nItemId, nRank, nCount) != 0)
-                continue;
+            if (TSingleton<CPetManager>::GetInstance()->GetInventory()->FUN_140c877e0(nItemId, nRank, nCount) == 0
+                && g_143ab2a90.FUN_140a5ed40(nItemId, nRank, nCount) == 0)
+                return 0;
         }
-        if (g_143ab2a90.FUN_140a5ed40(nItemId, nRank, nCount) == 0)
+        else if (g_143ab2a90.FUN_140a5ed40(nItemId, nRank, nCount) == 0)
             return 0;
     }
     return 1;
 }
 
+// MS2_GMS2_LIB noinline ATL::CRBTree<unsigned, skill::NeedItem, ATL::CElementTraits<unsigned>, ATL::CElementTraits<skill::NeedItem> >::GetNext/mutable
 // The begin conditions of the skill level. Nothing is changed; with m_nShowError the first failed test says why.
 // @gms 0x140c42c60 ?CheckConditions@CSkillSystem@@QEAAHV?$MS2Ptr@VCSkill@@@@@Z
+static __forceinline bool HasJobOf(const CSkillSystem& system, const ATL::CAtlArray<unsigned>& arrJob)
+{
+    if (arrJob.IsEmpty())
+        return true;
+    for (unsigned i = 0; i < arrJob.GetCount(); i++)
+    {
+        if (system.m_pOwner->GetJobSystem()->FindJobClass(arrJob[i]) != 0)
+            return true;
+    }
+    return false;
+}
+static __forceinline bool HasEffectsOf(const CSkillSystem& system, const ATL::CAtlArray<unsigned>& arrEffect)
+{
+    if (arrEffect.IsEmpty())
+        return true;
+    for (unsigned i = 0; i < arrEffect.GetCount(); i++)
+    {
+        if (reinterpret_cast<AdditionalCliList*>(system.m_pOwner->FUN_1416749a0())->HasEnabledWithId(arrEffect[i]) == 0)
+            return false;
+    }
+    return true;
+}
+static __forceinline bool HasWeaponOf(const CSkillSystem& system, const MS2Ptr<CWeaponAction>& spHeld, ATL::CAtlArray<skill::Weapon>& arrWeapon, int& nBlocked)
+{
+    for (unsigned i = 0; i < arrWeapon.GetCount(); i++)
+    {
+        skill::Weapon* pWeapon = &arrWeapon[i];
+        if (spHeld != 0 && (spHeld->m_nRightHand == pWeapon->m_nRightHand || pWeapon->m_nRightHand == 0)
+            && (spHeld->m_nLeftHand == pWeapon->m_nLeftHand || pWeapon->m_nLeftHand == 0))
+        {
+            if (pWeapon->m_nRightHand != 0)
+            {
+                if (reinterpret_cast<AdditionalCliList*>(system.m_pOwner->FUN_1416749a0())->IsItemSlotDisabled(5))
+                {
+                    nBlocked = 1;
+                    continue;
+                }
+            }
+            if (pWeapon->m_nLeftHand != 0)
+            {
+                if (reinterpret_cast<AdditionalCliList*>(system.m_pOwner->FUN_1416749a0())->IsItemSlotDisabled(4))
+                {
+                    nBlocked = 1;
+                    continue;
+                }
+            }
+            return true;
+        }
+    }
+    return false;
+}
+static __forceinline int CheckMapCodes(CSkillSystem& system, skill::BeginCondition& rCond)
+{
+    if (!rCond.m_arrRequireMapCodes.IsEmpty())
+    {
+        int nMapId = WorldService::GetInstance()->GetFieldId();
+        int bFound = 0;
+        for (unsigned i = 0; i < rCond.m_arrRequireMapCodes.GetCount(); i++)
+        {
+            int nCode = rCond.m_arrRequireMapCodes[i];
+            if (nCode == 0)
+                continue;
+            if (nMapId == nCode)
+            {
+                bFound = 1;
+                break;
+            }
+        }
+        if (bFound == 0)
+        {
+            if (system.m_nShowError != 0)
+            {
+                FUN_141275260(0x52, 1, 1);
+                PlaySystemSound(DAT_143aea1d0, "");
+            }
+            return 0;
+        }
+    }
+    return 1;
+}
+static __forceinline int CheckEffectGroups(CSkillSystem& system, skill::BeginCondition& rCond)
+{
+    if (!rCond.m_arrHasNotAdditionalEffectGroup.IsEmpty())
+    {
+        for (unsigned i = 0; i < rCond.m_arrHasNotAdditionalEffectGroup.GetCount(); i++)
+        {
+            int nGroup = rCond.m_arrHasNotAdditionalEffectGroup[i];
+            if (reinterpret_cast<AdditionalCliList*>(system.m_pOwner->FUN_1416749a0())->HasEnabledInGroup(nGroup) != 0)
+            {
+                if (system.m_nShowError != 0)
+                    FUN_141275260(0x58, 1, 1);
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
 int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
 {
     if (m_nShowError != 0 && (m_pOwner->IsDeadState() != 0 || m_pOwner->FUN_140bac4d0() != 0))
@@ -574,35 +755,17 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
             FUN_141275260(0x2d, 1, 1);
         return 0;
     }
-    if (!rCond.m_arrJob.IsEmpty())
+    if (!HasJobOf(*this, rCond.m_arrJob))
     {
-        int bFound = 0;
-        for (unsigned i = 0; i < rCond.m_arrJob.GetCount(); i++)
-        {
-            if (m_pOwner->GetJobSystem()->FindJobClass(rCond.m_arrJob[i]) != 0)
-            {
-                bFound = 1;
-                break;
-            }
-        }
-        if (bFound == 0)
-        {
-            if (m_nShowError != 0)
-                FUN_141275260(0x2f, 1, 1);
-            return 0;
-        }
+        if (m_nShowError != 0)
+            FUN_141275260(0x2f, 1, 1);
+        return 0;
     }
-    if (!rCond.m_arrRequireEffect.IsEmpty())
+    if (!HasEffectsOf(*this, rCond.m_arrRequireEffect))
     {
-        for (unsigned i = 0; i < rCond.m_arrRequireEffect.GetCount(); i++)
-        {
-            if (reinterpret_cast<AdditionalCliList*>(m_pOwner->FUN_1416749a0())->HasEnabledWithId(rCond.m_arrRequireEffect[i]) == 0)
-            {
-                if (m_nShowError != 0)
-                    FUN_141275260(0x56, 1, 1);
-                return 0;
-            }
-        }
+        if (m_nShowError != 0)
+            FUN_141275260(0x56, 1, 1);
+        return 0;
     }
     if (rCond.m_nMoney > DAT_143ab2898)
     {
@@ -628,35 +791,13 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
             return 0;
         }
     }
-    if (!rCond.m_arrRequireMapCodes.IsEmpty())
-    {
-        int nMapId = WorldService::GetInstance()->GetFieldId();
-        int bFound = 0;
-        for (unsigned i = 0; i < rCond.m_arrRequireMapCodes.GetCount(); i++)
-        {
-            int nCode = rCond.m_arrRequireMapCodes[i];
-            if (nCode == 0)
-                continue;
-            if (nMapId == nCode)
-            {
-                bFound = 1;
-                break;
-            }
-        }
-        if (bFound == 0)
-        {
-            if (m_nShowError != 0)
-            {
-                FUN_141275260(0x52, 1, 1);
-                PlaySystemSound(DAT_143aea1d0, "");
-            }
-            return 0;
-        }
-    }
+    if (CheckMapCodes(*this, rCond) == 0)
+        return 0;
     if (!rCond.m_arrRequireMapContinentCodes.IsEmpty())
     {
         int bFound = 0;
-        MS2Ptr<CFieldData> spField = CFieldData::FindField(WorldService::GetInstance()->GetFieldId(), 0);
+        int nMapId = WorldService::GetInstance()->GetFieldId();
+        MS2Ptr<CFieldData> spField = CFieldData::FindField(nMapId, 0);
         if (spField != 0)
         {
             for (unsigned i = 0; i < rCond.m_arrRequireMapContinentCodes.GetCount(); i++)
@@ -688,7 +829,9 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
         for (unsigned i = 0; i < rCond.m_arrRequireDungeonRoomGroupTypes.GetCount(); i++)
         {
             CStringW strType = rCond.m_arrRequireDungeonRoomGroupTypes[i];
-            if (!strType.IsEmpty() && strName.CompareNoCase(strType) == 0)
+            if (strType.IsEmpty())
+                continue;
+            if (strName.CompareNoCase(strType) == 0)
             {
                 bFound = 1;
                 break;
@@ -721,7 +864,7 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
         int nFieldId = WorldService::GetInstance()->GetFieldId();
         ATL::CAtlArray<unsigned> arrQuest;
         TSingleton<QuestDataTable>::GetInstance()->GetQuestIdsByMap(nFieldId, arrQuest);
-        if (arrQuest.IsEmpty())
+        if (arrQuest.GetCount() == 0)
         {
             if (m_nShowError != 0)
                 FUN_141275260(0x58, 1, 1);
@@ -737,19 +880,8 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
             }
         }
     }
-    if (!rCond.m_arrHasNotAdditionalEffectGroup.IsEmpty())
-    {
-        for (unsigned i = 0; i < rCond.m_arrHasNotAdditionalEffectGroup.GetCount(); i++)
-        {
-            int nGroup = rCond.m_arrHasNotAdditionalEffectGroup[i];
-            if (reinterpret_cast<AdditionalCliList*>(m_pOwner->FUN_1416749a0())->HasEnabledInGroup(nGroup) != 0)
-            {
-                if (m_nShowError != 0)
-                    FUN_141275260(0x58, 1, 1);
-                return 0;
-            }
-        }
-    }
+    if (CheckEffectGroups(*this, rCond) == 0)
+        return 0;
     if (!rCond.m_arrRequireAchieveCodes.IsEmpty())
     {
         for (unsigned i = 0; i < rCond.m_arrRequireAchieveCodes.GetCount(); i++)
@@ -769,8 +901,13 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
             }
         }
     }
-    if ((m_pOwner->IsBattleRiding() != 0 && rCond.m_nAllowBattleRidingState == 0)
-        || (m_pOwner->IsBattleRiding() == 0 && rCond.m_nOnlyBattleRidingState != 0))
+    if (m_pOwner->IsBattleRiding() != 0 && rCond.m_nAllowBattleRidingState == 0)
+    {
+        if (m_nShowError != 0)
+            FUN_141275260(0x58, 1, 1);
+        return 0;
+    }
+    if (m_pOwner->IsBattleRiding() == 0 && rCond.m_nOnlyBattleRidingState != 0)
     {
         if (m_nShowError != 0)
             FUN_141275260(0x58, 1, 1);
@@ -819,7 +956,7 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
             return 0;
         }
     }
-    for (POSITION pos = rCond.m_mapItem.GetHeadPosition(); pos != 0; rCond.m_mapItem.GetNextKey(pos))
+    for (POSITION pos = rCond.m_mapItem.GetHeadPosition(); pos != 0; rCond.m_mapItem.GetNext(pos))
     {
         unsigned nItemId = rCond.m_mapItem.GetKeyAt(pos);
         skill::NeedItem kNeed = rCond.m_mapItem.GetValueAt(pos);
@@ -872,36 +1009,9 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
     }
     if (!rCond.m_arrWeapon.IsEmpty())
     {
-        int bMatch = 0;
         int bBlocked = 0;
         MS2Ptr<CWeaponAction> spHeld = m_pOwner->GetWeaponAction();
-        for (unsigned i = 0; i < rCond.m_arrWeapon.GetCount(); i++)
-        {
-            skill::Weapon* pWeapon = &rCond.m_arrWeapon[i];
-            if (spHeld != 0 && (spHeld->m_nRightHand == pWeapon->m_nRightHand || pWeapon->m_nRightHand == 0)
-                && (spHeld->m_nLeftHand == pWeapon->m_nLeftHand || pWeapon->m_nLeftHand == 0))
-            {
-                if (pWeapon->m_nRightHand != 0)
-                {
-                    if (reinterpret_cast<AdditionalCliList*>(m_pOwner->FUN_1416749a0())->IsItemSlotDisabled(5))
-                    {
-                        bBlocked = 1;
-                        continue;
-                    }
-                }
-                if (pWeapon->m_nLeftHand != 0)
-                {
-                    if (reinterpret_cast<AdditionalCliList*>(m_pOwner->FUN_1416749a0())->IsItemSlotDisabled(4))
-                    {
-                        bBlocked = 1;
-                        continue;
-                    }
-                }
-                bMatch = 1;
-                break;
-            }
-        }
-        if (bMatch == 0)
+        if (!HasWeaponOf(*this, spHeld, rCond.m_arrWeapon, bBlocked))
         {
             if (m_nShowError != 0 && bBlocked == 0)
             {
@@ -913,8 +1023,7 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
     }
     if (pSkill->m_basic.m_kinds.m_nSubType == 8)
     {
-        NiPoint3 kPos = m_pOwner->vfunc_18();
-        if (WorldService::GetInstance()->FindPetByKind(reinterpret_cast<const Vector3&>(kPos), m_pOwner->GetObjectId()) != 0)
+        if (WorldService::GetInstance()->FindPetByKind(reinterpret_cast<const Vector3&>(static_cast<const NiPoint3&>(m_pOwner->vfunc_18())), m_pOwner->GetObjectId()) != 0)
         {
             if (m_nShowError != 0)
             {
@@ -934,7 +1043,7 @@ int CSkillSystem::CheckConditions(MS2Ptr<CSkill> spUse)
         }
         return 0;
     }
-    if (reinterpret_cast<AdditionalCliList*>(m_pOwner->FUN_1416749a0())->IsSkillUseDisabled(spUse->m_spSkill->GetId()) != 0)
+    if (reinterpret_cast<AdditionalCliList*>(m_pOwner->FUN_1416749a0())->IsSkillUseDisabled(spUse->m_spSkill->m_nId) != 0)
     {
         if (m_nShowError != 0)
         {

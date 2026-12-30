@@ -17,7 +17,9 @@ public:
     CClientPlatformNexonKorea();                                // 0x140c77ab0
     virtual ~CClientPlatformNexonKorea();                       // 0x140c77bf0
 
+#ifndef MS2_GMS2
     virtual int vfunc_1() override;                             // the feature server type is 4
+#endif  // !MS2_GMS2
     virtual const char* vfunc_3() override;                     // the single-instance mutex name
     virtual int vfunc_4() override;                             // launcher authentication (1 ok, 3 failed)
     virtual void vfunc_6() override;                            // per-frame: the shutdown countdown notices
@@ -31,18 +33,26 @@ public:
     virtual void vfunc_19(int a1, void* a2, void* a3) override; // window message 1234 -> CNXMan
     virtual void vfunc_20(int a1, int a2) override;             // sends the Nexon login request (packet 3)
     virtual void vfunc_26(void* a1) override;                   // a CInPacket*: shutdown time / maintenance notice
+#ifndef MS2_GMS2
     virtual void* vfunc_28() override;
+#else   // MS2_GMS2
+    virtual void vfunc_28() override;
+#endif  // !MS2_GMS2
     virtual void vfunc_29() override;
     virtual void vfunc_30() override;
     virtual void vfunc_32(void* a1) override;
+#ifndef MS2_GMS2
     virtual int vfunc_74() override;                            // the service-id index (4, or 5 for CNXMan's flag)
     virtual CStringA vfunc_75() override;                       // the service id
     virtual CStringA vfunc_76() override;                       // the "/sid:" launch argument
     virtual CStringA vfunc_77() override;                       // the "/nexonsn:" launch argument
 
     std::vector<CStringA> m_strings;                            // +0x18 service ids by vfunc_74 index
+#endif  // !MS2_GMS2
     int m_30;                                                   // +0x30 set by vfunc_18
     int m_34;                                                   // +0x34 tick of the last countdown check
 };
-MS2_CHECK_SIZE(CClientPlatformNexonKorea, 0x38);
+MS2_CHECK_SIZE(CClientPlatformNexonKorea, 0x38 /*GMS2 0x18*/);
+#ifndef MS2_GMS2
 MS2_CHECK_OFFSET(CClientPlatformNexonKorea, m_strings, 0x18);
+#endif  // !MS2_GMS2

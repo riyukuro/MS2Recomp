@@ -130,7 +130,11 @@ void UIFishingFloatDialog::OnLoadComplete()
         int nKeyType = GetGamepadState(reinterpret_cast<Unk_GpSettings*>(TSingleton<CGameOption>::GetInstance()))->m_bUse ? 2 : 0;
         m_30.operator->()->Invoke("setKeyText", TSingleton<CKeyTable>::GetInstance()->GetActionKeyName(0x493e2, nKeyType));
         reinterpret_cast<Unk_FishAS*>(m_30.operator->())->FUN_140f446c0("setFishSize", m_178);
+#ifndef MS2_GMS2
         reinterpret_cast<Unk_PcComp*>(m_30.operator->())->FUN_140caf230("setFishRank", m_17c);
+#else   // MS2_GMS2
+        m_30->InvokeHere("setFishRank", m_17c);
+#endif  // !MS2_GMS2
     }
     StartSound(0);
     PlaySystemSound(s_143aca6e8, "");

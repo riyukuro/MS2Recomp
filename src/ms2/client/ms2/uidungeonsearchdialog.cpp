@@ -107,8 +107,16 @@
 
 #ifdef MS2_GMS2
 #include "ms2/placeholder/ascriptbind_gms2.h"
+#include "ms2/placeholder/aslabel.h"
+#include "ms2/placeholder/finderdeep_gms2.h"
 template <>
-MS2Ptr<ASMovieClip>& MS2Ptr<ASMovieClip>::operator=(const MS2Ptr<ASMovieClip>&);   // one shared copy, always called
+inline __declspec(noinline) MS2Ptr<ASMovieClip>& MS2Ptr<ASMovieClip>::operator=(const MS2Ptr<ASMovieClip>& o)   // one shared copy, always called
+{
+    o.AddRef();
+    Release();
+    m_p = o.m_p;
+    return *this;
+}
 #endif  // MS2_GMS2
 
 // ---- unit-local placeholders (unrecovered classes / helpers; promote to src/ms2/placeholder/ when shared) ----
@@ -320,8 +328,8 @@ public:
     MS2Ptr<ASButton> FindButton(const CString& strName);
     MS2Ptr<ASLabel> FindLabel(const CString& strName);   // C3: the getter returns MS2Ptr<ASLabel>
 #else   // MS2_GMS2
-    MS2Ptr<ASButton> FUN_140d01e70(const Scaleform::GFx::Value& root, const CString& strName);
-    MS2Ptr<ASLabel> FUN_140d029b0(const Scaleform::GFx::Value& root, const CString& strName);
+    MS2_GMS2_FINDER_DEEP(FUN_140d01e70, ASButton)
+    MS2_GMS2_FINDER_DEEP(FUN_140d029b0, ASLabel)
     MS2Ptr<ASButton> FindButton(const CString& strName) { return FUN_140d01e70(m_value, strName); }
     MS2Ptr<ASLabel> FindLabel(const CString& strName) { return FUN_140d029b0(m_value, strName); }
 #endif  // !MS2_GMS2

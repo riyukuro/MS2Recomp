@@ -141,7 +141,7 @@ public:
 };
 namespace egf { class ScriptContext; extern ScriptContext g_bapiContext; }
 #include "ms2/placeholder/scriptcontext.h"   // egf::ScriptContext g_bapiContext (was a local framework view)
-template <> MS2Ptr<Cube>::MS2Ptr(Cube* p);                  // 0x140884fb0
+template <> MS2Ptr<Cube>::MS2Ptr(Cube* p /*GMS2 p, int bAddRef*/);                  // 0x140884fb0
 extern template class MS2Ptr<Cube>;
 
 // Grid helpers.
@@ -292,8 +292,12 @@ void Unk_FishLine::CreateGuide(int nKind, efd::Point3 kPos)
         return;
     ReleaseGuide();
     pGuide->vfunc_10(pRoot, 0);
+#ifndef MS2_GMS2
     NiPoint3 kAt = reinterpret_cast<NiPoint3&>(kPos);
     pGuide->vfunc_2(kAt);
+#else   // MS2_GMS2
+    pGuide->vfunc_2(NiPoint3(reinterpret_cast<NiPoint3&>(kPos)));
+#endif  // !MS2_GMS2
     m_pGuide = pGuide;
     m_nKind = nKind;
     m_waitTimer.Start(1000);
@@ -846,7 +850,7 @@ void CFishingManager::OnNotifyChangeBuff(NotifyObject* pNotify)
     MS2Ptr<AdditionalLevelData> row = TSingleton<SkillDataTableCli>::GetInstance()->FUN_140aafef0(pBuff->m_nId, 1);
     if (row == 0)
         return;
-    if (!(row->m_nEventBuffType == 1))
+    if (!(row->m_nEventBuffType /*GMS2 m_prop.m_nEventBuffType*/ == 1))
         return;
     if (FUN_140954150() != 0 && FUN_140cdbb90() != 0)
         SendFishingMode9();
@@ -1101,7 +1105,11 @@ void CFishingManager::Update()
     {
         int nBuff = FUN_140cdbe80();
         Unk_FmPC* pPC = ((Unk_FmPC*)((WorldService*)(WorldService::GetInstance()))->GetLocalPlayer());
+#ifndef MS2_GMS2
         if (pPC != 0 && reinterpret_cast<AdditionalCliList*>(pPC->FUN_1416749a0())->FUN_140970020(nBuff, 0, 0, 1) == 0)
+#else   // MS2_GMS2
+        if (pPC != 0 && reinterpret_cast<AdditionalCliList*>(pPC->FUN_1416749a0())->FUN_140970020(nBuff, 0, 0) == 0)
+#endif  // !MS2_GMS2
         {
             MS2Ptr<CItem> bait = g_143ab2a90.FUN_140a5e2e0(m_nBaitId);
             if ((bait.get() ? true : false) && CanUseBait(MS2Ptr<CItem>(bait)) != 0)
@@ -1231,7 +1239,11 @@ int CFishingManager::FUN_140cdbe80()
     if (pData == 0)
         return 0;
     MS2Ptr<SkillLevelData> add = reinterpret_cast<SkillDataTable*>(TSingleton<SkillDataTableCli>::GetInstance())->GetSkillLevelData(ItemSkillIdHere(pData), ItemSkillLevelHere(pData));
-    if (add.IsNull() || add->m_vConditionSkill.IsEmpty() || add->m_vConditionSkill[0]->m_arrSkillID.IsEmpty())
+    if (add.IsNull())
+        return 0;
+    if (add->m_vConditionSkill.IsEmpty())
+        return 0;
+    if (add->m_vConditionSkill[0]->m_arrSkillID.IsEmpty())
         return 0;
     return add->m_vConditionSkill[0]->m_arrSkillID[0];
 }

@@ -10,7 +10,11 @@
 // Delegate<void(const Params&)> instance bound to FUN_1422be100.
 #include "ms2/placeholder/ms2stdafx.h"
 // The GFx UI library is built with /fp:precise (IEEE-ordered float compares); the per-unit build uses the game's /fp:fast.
+#ifndef MS2_GMS2
 #pragma float_control(precise, on)
+#else   // MS2_GMS2
+// The global client's build of this library uses the game's /fp:fast.
+#endif  // !MS2_GMS2
 #include <NiRenderTargetGroup.h>
 #include <ecr/RenderService.h>
 #include <ecr/RenderSurface.h>

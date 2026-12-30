@@ -70,6 +70,11 @@
 #include "hook/ms2hook.h"
 #include <efd/Category.h>
 
+#ifdef MS2_GMS2
+// The image empties the pending sequence data map in place.
+// MS2_GMS2_LIB forceinline NiTMapBase<NiTPointerAllocator<size_t>, unsigned int, efd::SmartPointer<NiSequenceData>, NiTMapHashFunctor<unsigned int>, NiTMapEqualsFunctor<unsigned int> >::RemoveAll
+#endif  // MS2_GMS2
+
 NiImplementRTTI(MS2ActorManager, NiActorManager);   // .text$di 0x1400d39e0
 
 // File-scope statics of the unit (dynamic initialisers 0x1400d3a10 / 0x1400d3a40 / 0x1400d3a70; no reader is known).

@@ -110,6 +110,7 @@ bool MS2StandardMaterial::HandleColorOverride(Context& kContext, NiStandardPixel
         pkColor = pkDiffuseTexAccum;
     }
 
+#ifndef MS2_GMS2
     if (m_eMaterialType == 3 || !pkPixDesc->GetCUSTOMMAP01COUNT())
     {
         pkDiffuseTexAccum = pkColor;
@@ -156,6 +157,58 @@ bool MS2StandardMaterial::HandleColorOverride(Context& kContext, NiStandardPixel
     }
 
     return AlphaBlendColors(kContext, pkColor, pkDecal, pkDecalAlpha, pkDiffuseTexAccum);
+#else   // MS2_GMS2
+    if (m_eMaterialType != 3 && pkPixDesc->GetCUSTOMMAP01COUNT())
+    {
+        // decal: custom map 01 (own UV transform), custom map 02 recolours it like the dye
+        NiMaterialResource* pkDecal = NULL;
+        NiMaterialResource* pkDecalSample = NULL;
+        NiMaterialResource* pkDecalColor = NULL;
+        NiMaterialResource* pkDecalAlpha = NULL;
+        NiMaterialResource* pkUV = FindUVSetIndexForTextureEnum(MAP_CUSTOM01, pkPixDesc, apkUVSets);
+        if (!pkUV)
+            return false;
+
+        NiMaterialResource* pkTransform = AddOutputAttribute(kContext.m_spUniforms, "DecalMapTransform",
+            NiShaderAttributeDesc::ATTRIB_TYPE_POINT4);
+        NiMaterialResource* pkDecalUV = NULL;
+        if (!TransformTexCoord(kContext, pkUV, pkTransform, pkDecalUV))
+            return false;
+        if (!InsertTextureSample(kContext, MAP_CUSTOM01, pkDecalUV, pkDecalSample))
+            return false;
+        if (!SplitColorAndOpacity(kContext, pkDecalSample, pkDecalColor, pkDecalAlpha))
+            return false;
+
+        if (pkPixDesc->GetCUSTOMMAP02COUNT())
+        {
+            NiMaterialResource* pkControl = NULL;
+            if (!InsertTextureSample(kContext, MAP_CUSTOM02, pkDecalUV, pkControl))
+                return false;
+
+            NiMaterialResource* pkColor0 = AddOutputAttribute(kContext.m_spUniforms, "DecalOverrideColor0",
+                NiShaderAttributeDesc::ATTRIB_TYPE_COLOR);
+            NiMaterialResource* pkColor1 = AddOutputAttribute(kContext.m_spUniforms, "DecalOverrideColor1",
+                NiShaderAttributeDesc::ATTRIB_TYPE_COLOR);
+            NiMaterialResource* pkColor2 = AddOutputAttribute(kContext.m_spUniforms, "DecalOverrideColor2",
+                NiShaderAttributeDesc::ATTRIB_TYPE_COLOR);
+            if (!DecalColorOverride(kContext, pkDecalColor, pkControl, pkColor0, pkColor1, pkColor2, pkDecal))
+                return false;
+        }
+        else
+        {
+            pkDecal = pkDecalColor;
+        }
+
+        if (!AlphaBlendColors(kContext, pkColor, pkDecal, pkDecalAlpha, pkDiffuseTexAccum))
+            return false;
+    }
+    else
+    {
+        pkDiffuseTexAccum = pkColor;
+    }
+
+    return true;
+#endif  // !MS2_GMS2
 }
 MS2_REPLACE_METHOD(0x14274D9C0, MS2StandardMaterial, HandleColorOverride, 1068, 0xF80811D6);
 
@@ -442,7 +495,12 @@ NiFragmentMaterial::ReturnCode MS2StandardMaterial::GenerateShaderDescArray(
 
         // characters with APPLYMODE set get a world view vector in both stages
         unsigned int uiApplyMode = pkRealMaterialDesc->GetAPPLYMODE();
+#ifndef MS2_GMS2
         if (uiApplyMode && (unsigned int)(m_eMaterialType - 1) <= 2)
+#else   // MS2_GMS2
+        const bool bCharacter = m_eMaterialType == 1 || m_eMaterialType == 2 || m_eMaterialType == 3;
+        if (bCharacter && uiApplyMode)
+#endif  // !MS2_GMS2
         {
             pkVertexDesc->SetOUTPUTWORLDVIEW(1);
             pkPixelDesc->SetWORLDVIEW(1);
@@ -461,6 +519,7 @@ NiFragmentMaterial::ReturnCode MS2StandardMaterial::GenerateShaderDescArray(
 MS2_REPLACE_METHOD(0x14274EC50, MS2StandardMaterial, GenerateShaderDescArray, 370, 0x956EA7EC);
 
 //--------------------------------------------------------------------------------------------------
+#ifndef MS2_GMS2
 // @0x14274ee10
 int MS2StandardMaterial::GetMaterialType(const NiFixedString& kName)
 {
@@ -474,6 +533,27 @@ int MS2StandardMaterial::GetMaterialType(const NiFixedString& kName)
         return 3;
     return 4;
 }
+#else   // MS2_GMS2
+// The body of GetMaterialType, expanded where the name is a literal.
+static __forceinline int FindMaterialType(const NiFixedString& kName)
+{
+    if (kName == "MS2StandardMaterial")
+        return 0;
+    if (kName == "MS2CharacterMaterial")
+        return 1;
+    if (kName == "MS2CharacterSkinMaterial")
+        return 2;
+    if (kName == "MS2CharacterHairMaterial")
+        return 3;
+    return 4;
+}
+
+// @0x14274ee10
+int MS2StandardMaterial::GetMaterialType(const NiFixedString& kName)
+{
+    return FindMaterialType(kName);
+}
+#endif  // !MS2_GMS2
 MS2_REPLACE(0x14274EE10, MS2StandardMaterial::GetMaterialType, 121, 0x6EE5D8FB);
 
 //--------------------------------------------------------------------------------------------------
@@ -1824,7 +1904,7 @@ void MS2StandardMaterial::Init(const NiFixedString& kName)
 
     if (kName == "MS2AlphaBoostMaterial")
     {
-        m_eMaterialType = GetMaterialType("MS2StandardMaterial");
+        m_eMaterialType = GetMaterialType /*GMS2 FindMaterialType*/("MS2StandardMaterial");
         m_bAlphaBoost = true;
     }
     else if (kName == "MS2ChaosMaterial")
@@ -1847,7 +1927,12 @@ void MS2StandardMaterial::Init(const NiFixedString& kName)
         m_eMaterialType = GetMaterialType(kName);
     }
 
+#ifndef MS2_GMS2
     m_bCharacterLighting = (unsigned int)(m_eMaterialType - 1) <= 2;
+#else   // MS2_GMS2
+    int nType = m_eMaterialType;
+    m_bCharacterLighting = nType >= 1 && nType <= 3;
+#endif  // !MS2_GMS2
     SetForcePerPixelLighting(m_bCharacterLighting);
 }
 MS2_REPLACE_METHOD(0x142754010, MS2StandardMaterial, Init, 727, 0xB963B2CE);
@@ -1928,7 +2013,11 @@ bool MS2StandardMaterial::SetupPackingRequirements(NiShader* pkShader, NiMateria
         spShaderDecl->SetEntry(uiEntryCount++, NiShaderDeclaration::SHADERPARAM_NI_BLENDINDICES,
             NiShaderDeclaration::SPTYPE_UBYTE4);
     }
+#ifndef MS2_GMS2
     else if (pkRealMaterialDesc->GetTRANSFORM() == TRANSFORM_INSTANCED)
+#else   // MS2_GMS2
+    if (pkRealMaterialDesc->GetTRANSFORM() == TRANSFORM_INSTANCED)
+#endif  // !MS2_GMS2
     {
         spShaderDecl->SetEntry(0, NiShaderDeclaration::SHADERPARAM_NI_TRANSFORM0,
             NiShaderDeclaration::SPTYPE_FLOAT4, uiStreamCount - 1);
@@ -1951,8 +2040,14 @@ bool MS2StandardMaterial::SetupPackingRequirements(NiShader* pkShader, NiMateria
     }
 
     // USERDEFINED02: second colour stream (VertexBrightness), COLOR semantic index 1
+#ifndef MS2_GMS2
     unsigned int uiSecondColorEntry = 0;
     if (pkRealMaterialDesc->GetUSERDEFINED02())
+#else   // MS2_GMS2
+    const bool bSecondColor = pkRealMaterialDesc->GetUSERDEFINED02();
+    unsigned int uiSecondColorEntry = 0;
+    if (bSecondColor)
+#endif  // !MS2_GMS2
     {
         uiSecondColorEntry = uiEntryCount;
         spShaderDecl->SetEntry(uiEntryCount++, NiShaderDeclaration::SHADERPARAM_NI_COLOR,
@@ -1981,7 +2076,11 @@ bool MS2StandardMaterial::SetupPackingRequirements(NiShader* pkShader, NiMateria
 
     NiSemanticAdapterTable& kTable = pkShader->GetSemanticAdapterTable();
 
+#ifndef MS2_GMS2
     if (pkRealMaterialDesc->GetUSERDEFINED02())
+#else   // MS2_GMS2
+    if (bSecondColor)
+#endif  // !MS2_GMS2
     {
         kTable.SetGenericSemantic(uiSecondColorEntry, NiCommonSemantics::COLOR(), 1);
         kTable.SetRendererSemantic(uiSecondColorEntry, NiCommonSemantics::COLOR(), 1);

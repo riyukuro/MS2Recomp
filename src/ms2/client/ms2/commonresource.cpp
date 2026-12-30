@@ -57,8 +57,10 @@ bool CommonResource::s_bInit;
 // @0x140cc2c70
 CString FUN_140cc2c70(const CString& strName)
 {
+#ifndef MS2_GMS2
     if (strName.IsEmpty())
         return CString("");
+#endif  // !MS2_GMS2
     return StringFormat("{0}{1}.dds", TSingleton<CommonResource>::GetInstance()->m_strIllustPath, strName);
 }
 

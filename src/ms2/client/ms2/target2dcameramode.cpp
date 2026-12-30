@@ -364,8 +364,17 @@ void CTarget2DCameraMode::vfunc_21(float f, int n)
             m_78 = TSingleton<CameraMgr>::GetInstance()->FUN_140a38d60()->vfunc_17();
             m_78.z += vfunc_27();
             ptCenter = m_78;
+#ifndef MS2_GMS2
             Vector3 ptDir = (ptCenter - reinterpret_cast<Vector3&>(ptPos));
             ptDir.Unitize();
+#else   // MS2_GMS2
+            Vector3 ptDir = ptCenter - reinterpret_cast<Vector3&>(ptPos);
+            float fDist = ptDir.Length();
+            if (fDist > 1e-06f)
+                ptDir = ptDir * (1.0f / fDist);
+            else
+                ptDir = Vector3(0.0f, 0.0f, 0.0f);
+#endif  // !MS2_GMS2
             reinterpret_cast<Vector3&>(ptPos) = reinterpret_cast<const Vector3&>(static_cast<const efd::Point3&>(reinterpret_cast<const efd::Point3&>(reinterpret_cast<Vector3&>(ptPos)) + reinterpret_cast<const efd::Point3&>(ptDir) * fStep));
             m_6c = FUN_1418398e0(m_58, m_50, m_54, m_4c * 180.0f / 3.14159265f, 90.0f);
             ptPos.z = ptCenter.z;

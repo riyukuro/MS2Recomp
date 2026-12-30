@@ -93,7 +93,12 @@ void StateJumpTo::vfunc_5(int n)
         {
             NiPoint3 kRot = m_pOwner->vfunc_20();
             kRot.z = m_spJump->m_f38;
+#ifndef MS2_GMS2
             m_pOwner->SetRotationAndTargetYaw(*reinterpret_cast<efd::Point3*>(&kRot));
+#else   // MS2_GMS2
+            m_pOwner->SetTargetYaw(kRot.z);
+            m_pOwner->vfunc_21(*reinterpret_cast<efd::Point3*>(&kRot));
+#endif  // !MS2_GMS2
         }
         m_pOwner->vfunc_19(m_spJump->m_pos);
     }

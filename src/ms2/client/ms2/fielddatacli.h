@@ -26,7 +26,9 @@ inline Unk_Rect4::Unk_Rect4(float fLeft, float fRight, float fTop, float fBottom
 #endif  // MS2_GMS2
 #endif
 
+#ifndef MS2_GMS2
 struct Unk_Vec3Cli : Unk_Vec3f { Unk_Vec3Cli(float x, float y, float z); };   // 0x140a56db0 (forwards to Unk_Vec3f)
+#endif  // !MS2_GMS2
 
 class CMinimap : public CPtred {
 public:
@@ -51,13 +53,10 @@ MS2_CHECK_SIZE(CMinimap, 0x98);
 
 class CFieldDataCli : public CFieldData {
 public:
+#ifndef MS2_GMS2
     CFieldDataCli();                                // 0x140a54160
     virtual ~CFieldDataCli();                       // 0x140a54540, sdd 0x140a56fb0
-#ifndef MS2_GMS2
     virtual bool vfunc_1(TiXmlElement* node);      // 0x140a55500
-#else   // MS2_GMS2
-    bool Load(TiXmlElement* node, int* pnEnabled);  // *pnEnabled = 0: the file has no entry for this feature or locale
-#endif  // !MS2_GMS2
 
     MS2Ptr<CMinimap> m_spMinimap;                   // +0x160
     NiPoint3 m_vecDummyTargetPos;                 // +0x170 <camera dummyTargetPos>
@@ -85,7 +84,6 @@ public:
     int m_nApplyCameraOption;                       // +0x1e8
     float m_fCameraExtraDistance;                   // +0x1ec
     bool m_bNoSkipFrame;                            // +0x1f0
-#ifndef MS2_GMS2
     float m_fFov;                                   // +0x1f4 <fov value>
     int m_nUseDummyTarget;                          // +0x1f8 <camera usedummytarget>
     bool m_bUnk1fc;                                 // +0x1fc
@@ -115,8 +113,8 @@ public:
     int m_nShadowOptionHighLevel;                   // +0x258
     int m_pad25c;
 #else   // MS2_GMS2
-    CString m_strDefaultNameTag;                    // +0x290 <survival defaultNameTag>
-    unsigned short m_nDefaultMark;                  // +0x298 <survival defaultMark>
+    // Its members, constructor and destructor are those of CFieldData.
+    bool Load(TiXmlElement* node, int* pnEnabled);  // *pnEnabled = 0: the file has no entry for this feature or locale
 #endif  // !MS2_GMS2
 
     bool LoadXBlock();                              // 0x140a56690 (xblock xml: fog/heightfog/clientProperty/minimap)
@@ -126,7 +124,6 @@ MS2_CHECK_SIZE(CFieldDataCli, 0x260);
 
 #ifdef MS2_GMS2
 MS2_GMS2_CHECK_SIZE(CFieldDataCli, 0x2a0);
-MS2_GMS2_CHECK_OFFSET(CFieldDataCli, m_strDefaultNameTag, 0x290);
 #endif  // MS2_GMS2
 MS2_CHECK_OFFSET(CFieldDataCli, m_spMinimap, 0x160);
 MS2_CHECK_OFFSET(CFieldDataCli, m_strEnterSystemSound, 0x1a0);

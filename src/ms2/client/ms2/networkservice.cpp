@@ -250,6 +250,14 @@ class CManufactureManager;
 template<> CManufactureManager* TSingleton<CManufactureManager>::GetInstance();
 class CCashMarketMan;
 template<> CCashMarketMan* TSingleton<CCashMarketMan>::GetInstance();
+
+#ifdef MS2_GMS2
+class CCashMarketMan   // member view
+{
+public:
+    void OnCash(CInPacket& packet);
+};
+#endif  // MS2_GMS2
 void FUN_140b06020(void*,CInPacket&);
 class Unk_BreakSelected* GetPetManager();   // C3: was GetPetManager
 class Unk_ClubManager* GetClubClientManager();   // C3: was GetClubClientManager
@@ -467,6 +475,10 @@ static CString s_marketSortNames[]={"None","Buy","PriceLow","PriceHigh","Create"
 static CString s_jobCode="jobCode";
 static CString s_sortValue="sortValue";
 static CString s_tabIndex="tabIndex";
+
+#ifdef MS2_GMS2
+#include "ms2/placeholder/marketslotstatics_gms2.h"   // the eight slot names behind them
+#endif  // MS2_GMS2
 static CString s_warningBag="system_notice_error_warningBag";
 static CString s_storeItemOut="store_itemout";
 CNetworkService* TSingleton<CNetworkService>::s_instance=0;
@@ -750,7 +762,11 @@ void CNetworkService::DispatchPacket(CInPacket& packet) {
     case static_cast<int>(RecvOp::MesoMarket): ((class CMesoMarketMan*)(void*)(((void*)TSingleton<CMesoMarketMan>::GetInstance())))->OnMesoMarket(packet); break;
     case static_cast<int>(RecvOp::DynamicChannel): OnDynamicChannel(packet); break;
     case static_cast<int>(RecvOp::MaidCraftItem): TSingleton<CManufactureManager>::GetInstance()->OnPacket(&packet); break;
+#ifndef MS2_GMS2
     case static_cast<int>(RecvOp::Cash): FUN_140b06020(TSingleton<CCashMarketMan>::GetInstance(),packet); break;
+#else   // MS2_GMS2
+    case static_cast<int>(RecvOp::Cash): TSingleton<CCashMarketMan>::GetInstance()->OnCash(packet); break;
+#endif  // !MS2_GMS2
     case 0xaf: FUN_140d86260()->vfunc_26(packet); break;
     case static_cast<int>(RecvOp::CharMaxCount): OnCharMaxCount(packet); break;
     case static_cast<int>(RecvOp::PartySearch): ((class CPartyManager*)(void*)(((void*)TSingleton<CPartyManager>::GetInstance())))->OnMatchParty(packet); break;
@@ -1097,9 +1113,9 @@ void CNetworkService::OnLoginResult(CInPacket& input) {
 #endif  // !MS2_GMS2
     } else if(result==11||result==12) {
         CStringW text=reply.message;CStringW tag=result==12?s_maintenanceExit:CStringW(L"");text.Replace(L"\\n",L"\n");
-        FUN_140d86260()->vfunc_23(0x38a,"AuthFailed_Maintenance");
+        FUN_140d86260()->vfunc_23(0x38a,"AuthFailed_Maintenance"); /*GMS2 {*/
         Unk_MessageBoxPtr data=CreateMessageBox(0,text,0,tag);
-        if(data.operator CMsgBoxData*()) { MS2_BOX(data)->SetTitle(GetStringCommon(0x8c6));FUN_140d73c60(data); }
+        if(data.operator CMsgBoxData*()) { MS2_BOX(data)->SetTitle(GetStringCommon(0x8c6));FUN_140d73c60(data); } /*GMS2 }*/
     } else if(result==0x18) {
         FUN_140d86260()->vfunc_23(0x38b,"AuthFailed_AdminIP");
         Unk_MessageBoxPtr data=FUN_140d73e40(0,0x221,0,s_maintenanceExit);
@@ -1406,57 +1422,22 @@ void Unk_NetworkLatency::Reset() { minimum=0;maximum=0;average=0;Clear(); }
 void Unk_NetworkLatency::Clear() { if(Unk_LockGuard guard=lock) {} else { sent.RemoveAll();samples.RemoveAll(); } }
 // @0x14153fc30
 void Unk_NetworkLatency::Sent(unsigned sequence) { if(Unk_LockGuard guard=lock) {} else { sent.SetAt(sequence,GetTickCountMs2()); } }
-
-#ifdef MS2_GMS2
-// Received empties its copy of the samples in place at each return; Clear and the destructor call the shared RemoveAll.
-struct Unk_LatencyTag { unsigned value; operator unsigned() const { return value; } };
-// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_LatencyTag>::RemoveAll
-// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_LatencyTag>::~CRBTree
-// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_LatencyTag>::Find
-// MS2_GMS2_LIB forceinline ATL::CRBTree<unsigned, Unk_LatencyTag>::Successor
-typedef ATL::CRBMap<unsigned, Unk_LatencyTag> Unk_LatencyMap;
-struct Unk_LatencyFind : ATL::CRBTree<unsigned, Unk_LatencyTag> {
-    __forceinline CPair* At(unsigned key) { return Find(key); }
-};
-struct Unk_LatencyInsert : ATL::CRBTree<unsigned, unsigned> {
-    __forceinline void Insert(unsigned key, unsigned value) { RBInsert(key, value); }
-};
-__forceinline void Unk_LatencySetAt(Unk_LatencyMap& map, unsigned key, unsigned value)
-{
-    Unk_LatencyFind::CPair* node = reinterpret_cast<Unk_LatencyFind&>(map).At(key);
-    if (node == NULL)
-        reinterpret_cast<Unk_LatencyInsert&>(map).Insert(key, value);
-    else
-        node->m_value.value = value;
-}
-#endif  // MS2_GMS2
-
-#ifdef MS2_GMS2
-// Not exact: the image has the cleanup of the copied entry separately at each return.
-#endif  // MS2_GMS2
 // @0x14153fca0
-void Unk_NetworkLatency::Received(unsigned sequence) {
-    unsigned now=GetTickCountMs2(),start=0,elapsed=0;
 #ifndef MS2_GMS2
-    ATL::CRBMap<unsigned,unsigned> copy;
+void Unk_NetworkLatency::Received(unsigned sequence) {
 #else   // MS2_GMS2
-    Unk_LatencyMap copy;
+// Expanded in Received: the image has the clean-up of the copied map separately at each return, as the returns of an expanded function are.
+__forceinline void Unk_NetworkLatency::Update(unsigned sequence) {
 #endif  // !MS2_GMS2
+    unsigned now=GetTickCountMs2(),start=0,elapsed=0;
+    ATL::CRBMap<unsigned,unsigned> copy;
     if(Unk_LockGuard guard=lock) {} else {
         sent.Lookup(sequence,start);sent.RemoveKey(sequence);
         if(start==0) return;
         elapsed=now-start;
         samples.SetAt(sequence,elapsed);
         if(samples.GetCount()>5) { POSITION head=samples.GetHeadPosition(); samples.RemoveAt(head); }
-#ifndef MS2_GMS2
         CopyMap(copy,samples);
-#else   // MS2_GMS2
-        const Unk_LatencyMap& held = reinterpret_cast<const Unk_LatencyMap&>(samples);
-        for (POSITION pos = held.GetHeadPosition(); pos; held.GetNext(pos)) {
-            const Unk_LatencyTag& value = held.GetValueAt(pos);
-            Unk_LatencySetAt(copy, held.GetKeyAt(pos), value.value);
-        }
-#endif  // !MS2_GMS2
     }
     if(copy.GetCount()<=0) return;
     unsigned minValue=UINT_MAX,maxValue=0,total=0;
@@ -1469,6 +1450,10 @@ void Unk_NetworkLatency::Received(unsigned sequence) {
     minimum=minValue; maximum=maxValue; average=(unsigned)((size_t)total/samples.GetCount());
     FUN_140d86260()->vfunc_60(elapsed);
 }
+
+#ifdef MS2_GMS2
+void Unk_NetworkLatency::Received(unsigned sequence) { Update(sequence); }
+#endif  // MS2_GMS2
 
 // @0x141540130
 inline void CopyMap(ATL::CRBMap<unsigned,unsigned>& target,const ATL::CRBMap<unsigned,unsigned>& source) {

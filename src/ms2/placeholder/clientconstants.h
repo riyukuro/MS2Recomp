@@ -87,6 +87,10 @@ public:
         T Read() { return *Get(); }   // 0x1402bac50 (uint) / bac70 (float) / bac90 (__int64)
         NiPoint3 FUN_141b49fe0() { return NiPoint3(*Get()); }   // 0x141b49fe0 (efd::Point3 only; inline COMDAT, uiugcitemeditdialog.cpp)
         T* Set(const T& v);
+
+#ifdef MS2_GMS2
+        operator T() { return *Get(); }                     // expanded wherever a constant is used as a value
+#endif  // MS2_GMS2
         T m_value;                                          // +0x50
         T m_default;
     };
@@ -1125,7 +1129,7 @@ public:
     Value<int> UgcTagLengthMax;                      // +0xa808
     Value<unsigned int> ChangeJobLevel;              // +0xa860
     CAtlArray<Value<unsigned int>*> tierItems;
-    int m_gmsa8d8[2];
+    int LapenShardOpenQuestID;                       // +0xa8d8
     Value<int> MaidNameLengthMin;                    // +0xa8e0
     Value<int> MaidNameLengthMax;                    // +0xa938
     Value<int> MaidDescLengthMin;                    // +0xa990
@@ -1164,7 +1168,6 @@ public:
     static Value<CString> TencentWebURL;
     static int GlideItemSkillID;
     static int GmGlideSkillID;
-    static Value<std::vector<unsigned int>> LapenShardOpenQuestID;
     static Value<int> PaybackEndDate;
     static Value<unsigned int> DeleteAccountPendingDay;
     static Value<unsigned short> AdventureProtectedRequireLevel;

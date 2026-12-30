@@ -110,7 +110,11 @@ void StateTalk::vfunc_4(StateData* pData)
     Unk_CinNpc* pNpc = (Unk_CinNpc*)((class Unk_CinTalk*)TSingleton<UITalkManager>::GetInstance())->GetTalkNpc();
     int bFirst = 0;
     int bSecond = 0;
+#ifndef MS2_GMS2
     bool bTalk = pNpc != 0 && reinterpret_cast<Unk_TalkNpcData*>(reinterpret_cast<CNpc*>(pNpc)->GetNpcData().operator->())->m_bTalkable != 0;
+#else   // MS2_GMS2
+    int bTalk = pNpc != 0 && reinterpret_cast<Unk_TalkNpcData*>(reinterpret_cast<CNpc*>(pNpc)->GetNpcData().operator->())->m_bTalkable != 0 ? 1 : 0;
+#endif  // !MS2_GMS2
     if (FUN_1417b8560())
     {
         {

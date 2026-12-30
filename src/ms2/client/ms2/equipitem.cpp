@@ -345,7 +345,11 @@ void CEquipItem::FUN_1411dca30(int /*GMS2 CString*/ nKind, ATL::CAtlArray<CStrin
     for (POSITION pos = m_models.GetHeadPosition(); pos != NULL; m_models.GetNext(pos))
     {
         MS2Ptr<CEquipModel>& spModel = m_models.GetAt(pos);
+#ifndef MS2_GMS2
         if (FUN_141202940(MODEL(spModel)) == nKind)
+#else   // MS2_GMS2
+        if (nKind == FUN_141202940(MODEL(spModel)))
+#endif  // !MS2_GMS2
             aOut.Add(((ModelPart*)FUN_141200ab0(MODEL(spModel)))->name0);
     }
 }

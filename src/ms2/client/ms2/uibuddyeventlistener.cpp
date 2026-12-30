@@ -653,6 +653,7 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
                     {
                         Unk_PopupMenuInfo info(fX, fY, 3, 0x63fe, 1, "", 0);
                         pMenu->PopUpMenuForBuddy(info, nTarget);
+                        return 1;
                     }
                 }
             }
@@ -666,6 +667,7 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
                     {
                         Unk_PopupMenuInfo info(fX, fY, 3, 0x1f3fe, 1, "", 0);
                         pMenu->FUN_141a7eb60(info, spProxy, 8);
+                        return 1;
                     }
                 }
             }
@@ -710,22 +712,25 @@ int UICommunityDialog::vfunc_28(const char* szMethod, const Scaleform::GFx::Valu
 #else   // MS2_GMS2
         // The global client has no home block tab: the memo always goes to the buddy list.
         m_1a0 = 0;
-        Unk_BuddyRequest request;
-        request.protocol = 10;
-        request.name = data.FUN_1422b8f40();
-        request.memo = data.FUN_1422b8f40();
-        request.id = FUN_140718350(data.FUN_1422b8d30());
-        if (CBanTextChecker* pChecker = TSingleton<CommonString>::GetInstance()->GetChecker())
         {
-            CStringW strMessage;
-            if (pChecker->CheckBuddyMemo(request.memo, strMessage) != 0)
+            Unk_BuddyRequest request;
+            request.protocol = 10;
+            request.name = data.FUN_1422b8f40();
+            request.memo = data.FUN_1422b8f40();
+            CString strId = data.FUN_1422b8d30();
+            request.id = FUN_140718350(strId);
+            if (CBanTextChecker* pChecker = TSingleton<CommonString>::GetInstance()->GetChecker())
             {
-                CStringW strTag = StringFormat<unsigned __int64>(L"communityBanMemoFail,{0}", reinterpret_cast<const unsigned __int64&>(request.id));
-                ShowMessageBox(strMessage, 0, static_cast<IMessageListener*>(this), strTag);
-                return 1;
+                CStringW strMessage;
+                if (pChecker->CheckBuddyMemo(request.memo, strMessage) != 0)
+                {
+                    CStringW strTag = StringFormat<unsigned __int64>(L"communityBanMemoFail,{0}", reinterpret_cast<const unsigned __int64&>(request.id));
+                    ShowMessageBox(strMessage, 0, static_cast<IMessageListener*>(this), strTag);
+                    return 1;
+                }
             }
+            GetBuddyManager()->SendBuddyRequest(request);
         }
-        GetBuddyManager()->SendBuddyRequest(request);
 #endif  // !MS2_GMS2
         return 1;
     }
@@ -949,6 +954,7 @@ void UICommunityDialog::vfunc_buddy_11(__int64 nId)
 #endif  // !MS2_GMS2
 }
 
+#ifndef MS2_GMS2
 // @0x1418d5c60
 void UICommunityDialog::vfunc_buddy_12(__int64 nId)
 {
@@ -959,7 +965,9 @@ void UICommunityDialog::vfunc_buddy_12(__int64 nId)
         return;
     BuildBuddyList(4);
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418d5cf0
 void UICommunityDialog::vfunc_buddy_13(__int64 nId)
 {
@@ -971,7 +979,9 @@ void UICommunityDialog::vfunc_buddy_13(__int64 nId)
     CString strId = FUN_140719530(spHome->m_18);
     static_cast<Unk_BdScript*>(m_30.operator->())->FUN_1413127f0("updateBanMemo", CString(strId), CString(spHome->m_50));
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418d5e50
 void UICommunityDialog::vfunc_buddy_14()
 {
@@ -979,6 +989,7 @@ void UICommunityDialog::vfunc_buddy_14()
         return;
     BuildBuddyList(4);
 }
+#endif  // !MS2_GMS2
 
 // @0x1418d5e90
 void UICommunityDialog::vfunc_3(MS2Ptr<CProxyGameObject> spActor)
@@ -1014,10 +1025,15 @@ void UICommunityDialog::vfunc_4(MS2Ptr<CProxyGameObject> spActor)
         return;
     }
     m_19c = 1;
+#ifndef MS2_GMS2
     {
         CString strId = FUN_140719530((unsigned __int64)spActor->GetCharacterId());
         m_30->Invoke("removeBuddy", CString(strId));
     }
+#else   // MS2_GMS2
+        CString strId = FUN_140719530((unsigned __int64)spActor->GetCharacterId());
+    m_30->Invoke("removeBuddy", CString(strId));
+#endif  // !MS2_GMS2
 }
 
 // @0x1418d61d0
@@ -1081,10 +1097,7 @@ void UICommunityDialog::BuildBuddyList(int nTab)
 #else   // MS2_GMS2
     m_19c = 1;
     if (nTab == 0)
-    {
         BuildNearbyPlayerList();
-        return;
-    }
 #endif  // !MS2_GMS2
     ASArray arr(2);
     ATL::CAtlArray<CBuddyManager::Ptr> buddies;
@@ -1656,6 +1669,7 @@ void UIBuddyEventDispatcher::vfunc_11(__int64 nId)
     }
 }
 
+#ifndef MS2_GMS2
 // @0x1418d9ba0
 void UIBuddyEventDispatcher::vfunc_12(__int64 nId)
 {
@@ -1666,7 +1680,9 @@ void UIBuddyEventDispatcher::vfunc_12(__int64 nId)
             pListener->vfunc_buddy_12(nId);
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418d9c30
 void UIBuddyEventDispatcher::vfunc_13(__int64 nId)
 {
@@ -1677,7 +1693,9 @@ void UIBuddyEventDispatcher::vfunc_13(__int64 nId)
             pListener->vfunc_buddy_13(nId);
     }
 }
+#endif  // !MS2_GMS2
 
+#ifndef MS2_GMS2
 // @0x1418d9cc0
 void UIBuddyEventDispatcher::vfunc_14()
 {
@@ -1688,6 +1706,7 @@ void UIBuddyEventDispatcher::vfunc_14()
             pListener->vfunc_buddy_14();
     }
 }
+#endif  // !MS2_GMS2
 
 // ---- helper functions ----
 

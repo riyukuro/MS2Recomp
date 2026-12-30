@@ -68,10 +68,21 @@ void FUN_140d73c60(MS2Ptr<CMsgBoxData> box);
 unsigned char FUN_1401d1320(CCacheData* p);                             // file changed since load
 inline CSceneStateMulti* GetSceneStateMulti();
 
+#ifdef MS2_GMS2
+// XmlSplit as a function that is called; the two readers of list attributes expand it.
+template <class C> __declspec(noinline) void XmlSplitCalled(const CString& str, C& out, const char* pszDelim) { XmlSplit(str, out, pszDelim); }
+#endif  // MS2_GMS2
+
 // Is the value in the array.
 template <class C> bool Contains(C& arr, int nValue)
 {
+#ifndef MS2_GMS2
     for (size_t i = 0; i < arr.GetCount(); ++i)
+#else   // MS2_GMS2
+    if (arr.IsEmpty())
+        return false;
+    for (unsigned i = 0; i < arr.GetCount(); ++i)
+#endif  // !MS2_GMS2
     {
         if (arr.GetAt(i) == nValue)
             return true;
@@ -346,7 +357,11 @@ void UICharacterCreateSelectDialog::LoadCharacterCreateSelect()
         XmlGetAttr((class TiXmlElement*)(pSelected), "selectJobCode", reinterpret_cast<int&>(nSelectJob));
         CStringA strRandom;
         XmlGetAttr((class TiXmlElement*)(pSelected), "randomselectJobCode", strRandom);
+#ifndef MS2_GMS2
         XmlSplit(strRandom, m_randomJobs, ",");
+#else   // MS2_GMS2
+        XmlSplitCalled(strRandom, m_randomJobs, ",");
+#endif  // !MS2_GMS2
 #ifndef MS2_GMS2
         ATL::CAtlArray<int> arrEvent;
         XmlTokenList(pSelected, "eventJobCode", arrEvent);
@@ -524,7 +539,11 @@ inline CSceneStateMulti* GetSceneStateMulti()
 
 // @0x140f30770
 UICharacterCreateSelectDialog::TJobData::TJobData()
+#ifndef MS2_GMS2
     : m_nJobCode(0), m_bEnabled(true), m_bEvent(false)
+#else   // MS2_GMS2
+    : m_nJobCode(0), m_bEnabled(true)
+#endif  // !MS2_GMS2
 {
 }
 
